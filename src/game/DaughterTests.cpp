@@ -11,6 +11,7 @@
 #include "cInventory.h"
 #include "utils/sPercent.h"
 #include <memory>
+#include <vector>
 #include <string>
 
 namespace settings {
@@ -136,4 +137,60 @@ TEST_CASE("daughter of a girl that is not controlled by the player can be found 
     // only unique girls are ever selected from the pool (and returned to it); otherwise she is lost
     CHECK(daughter->IsUnique());
     CHECK(mom->GetEvents().IsEmpty());
+}
+
+TEST_CASE("unique daughters of the player can be picked by human or monster") {
+    ensure_game();
+    auto& pool = g_Game->girl_pool();
+    auto make = [](const char* name, bool monster) {
+        auto girl = std::make_shared<sGirl>(false);
+        girl->SetName(name, "", "Daughter");
+        girl->raw_traits().add_inherent_trait(traits::YOUR_DAUGHTER);
+        girl->raw_traits().update();
+        if (monster) girl->set_status(STATUS_CATACOMBS);
+        girl->SetUnique(true);
+        return girl;
+    };
+    auto human = make("Human", false);
+    auto monster = make("Monster", true);
+    REQUIRE(is_your_daughter(*human));
+    REQUIRE(human->is_human());
+    REQUIRE(monster->is_monster());
+    // put away daughters that other tests may have left in the pool
+    std::vector<std::shared_ptr<sGirl>> stash;
+    while (auto other = pool.GetUniqueYourDaughterGirl(-1)) stash.push_back(std::move(other));
+    int before = pool.GetNumYourDaughterGirls();
+    REQUIRE(before == 0);
+    pool.AddGirl(human);
+    pool.AddGirl(monster);
+    REQUIRE(pool.GetNumYourDaughterGirls() == before + 2);
+
+    // 0 asks for a human daughter, 1 for a monster daughter. The documentation used to say the opposite.
+    for (int i = 0; i < 20; ++i) {
+        auto picked = pool.GetUniqueYourDaughterGirl(1);
+        REQUIRE(picked);
+        if (picked == monster) {
+            pool.AddGirl(picked);
+            continue;
+        }
+        pool.AddGirl(picked);
+        FAIL("a human girl was returned when a monster was requested");
+    }
+    for (int i = 0; i < 20; ++i) {
+        auto picked = pool.GetUniqueYourDaughterGirl(0);
+        REQUIRE(picked);
+        CHECK(picked == human);
+        pool.AddGirl(picked);
+    }
+    // -1 takes any of them
+    auto any = pool.GetUniqueYourDaughterGirl(-1);
+    REQUIRE(any);
+    CHECK((any == human || any == monster));
+
+    // clean up for the other tests
+    while (auto rest = pool.GetUniqueYourDaughterGirl(-1)) {
+        if (rest != human && rest != monster) FAIL("unexpected girl");
+    }
+    CHECK(pool.GetNumYourDaughterGirls() == 0);
+    for (auto& girl : stash) pool.AddGirl(std::move(girl));
 }
