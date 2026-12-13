@@ -41,12 +41,16 @@ int Inventory::add_item(const sInventoryItem *item, int count) {
         m_ItemCounts[item].count = count;
     }
 
-    if(m_ItemCounts[item].count > 999) {
-        int cap = m_ItemCounts[item].count - 999;
+    if(m_ItemCounts[item].count > MAX_ITEM_COUNT) {
+        int cap = m_ItemCounts[item].count - MAX_ITEM_COUNT;
         m_ItemCounts[item].count -= cap;
         return count - cap;
     }
     return count;
+}
+
+int Inventory::free_space(const sInventoryItem* item) const {
+    return std::max(0, MAX_ITEM_COUNT - get_num_items(item));
 }
 
 bool Inventory::has_item(const sInventoryItem* item, int count) const {

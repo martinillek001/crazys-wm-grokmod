@@ -42,6 +42,7 @@ set(SRC cEvents.cpp
         cGirlTorture.cpp
         cGold.cpp
         cInventory.cpp
+        cItemTransfer.cpp
         cNameList.cpp
         cObjectiveManager.cpp
         Constants.cpp
@@ -123,6 +124,7 @@ add_executable(WhoreMasterTest EXCLUDE_FROM_ALL ${AllWmObjects} unittest.cpp ../
         cGameTests.cpp
         cTaxesTests.cpp
         cRivalTests.cpp
+        cItemTransferTests.cpp
         AnimationTimingTests.cpp
         )
 target_link_libraries(WhoreMasterTest PUBLIC WmGameObjects)

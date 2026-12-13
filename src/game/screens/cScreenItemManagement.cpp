@@ -35,6 +35,7 @@
 #include "CLog.h"
 #include "interface/cTheme.h"
 #include "character/predicates.h"
+#include "cItemTransfer.h"
 
 namespace settings {
     extern const char* MONEY_SELL_ITEM;
@@ -66,21 +67,11 @@ struct cInventoryProviderPlayer: public IInventoryProvider {
         }
     }
 
-    int take_item(const sInventoryItem *item, int amount) override {
-        return g_Game->player().inventory().remove_item(item, amount);
-    }
-
-    int give_item(const sInventoryItem *item, int amount) override {
-        // Add the item to players inventory
-        int got = g_Game->player().inventory().add_item(item, amount);
-        if (got != amount)
-        {
-            g_Game->push_message("Your inventory is full.", 1);
-        }
-        return amount - got;
-    }
+    item_transfer::IItemHolder& holder() override { return m_Items; }
 
     bool equippable(const sInventoryItem *item, bool equip) const override { return false; }
+private:
+    item_transfer::cPlayerItems m_Items;
 };
 
 struct cInventoryProviderShop : public IInventoryProvider {
@@ -102,35 +93,17 @@ struct cInventoryProviderShop : public IInventoryProvider {
         g_Game->shop().IterateItems(callback);
     }
 
-    int take_item(const sInventoryItem *item, int amount) override {
-        int cost = item->m_Cost;
-        int bought = 0;
-        if (g_Game->gold().afford(cost*amount))
-        {
-            while(bought < amount)
-            {
-                int got = g_Game->shop().BuyItem(item, amount);
-                g_Game->gold().item_cost(got * cost);
-                bought += got;
-                if(got == 0)
-                    break;
-            }
-        }
-        return bought;
-    }
-
-    int give_item(const sInventoryItem *item, int amount) override {
-        g_Game->gold().item_sales(amount * item->m_Cost);
-        return 0;
-    }
+    item_transfer::IItemHolder& holder() override { return m_Items; }
 
     bool equippable(const sInventoryItem *item, bool equip) const override { return false; }
+private:
+    item_transfer::cShopItems m_Items;
 };
 
 
 
 struct cInventoryProviderGirl : public IInventoryProvider {
-    explicit cInventoryProviderGirl(std::shared_ptr<sGirl> girl) : m_Girl(girl) { }
+    explicit cInventoryProviderGirl(std::shared_ptr<sGirl> girl) : m_Girl(girl), m_Items(girl, &AutoUseItems) { }
     FormattedCellData get_data(int filter, const std::string& column) const override {
         if(column == "Name") {
             return mk_text(m_Girl->FullName());
@@ -156,57 +129,17 @@ struct cInventoryProviderGirl : public IInventoryProvider {
         }
     }
 
-    int take_item(const sInventoryItem *item, int amount) override {
-        // find the item
-        int num_taken = m_Girl->remove_item(item, amount);
-        if (item->m_Badness >= 20)    // happy to get rid of bad items
-            m_Girl->happiness(5);
-        else    // sad to see good items go
-        {
-            int happiness = g_Game->inventory_manager().HappinessFromItem(item);
-            m_Girl->happiness(-happiness);
-        }
-
-        return num_taken;
-    }
-
-    int give_item(const sInventoryItem *item, int amount) override {
-        while (amount > 0) {
-            int   goodbad  = item->m_Badness;
-            int   type     = item->m_Type;
-            g_Game->push_message(cScreenItemManagement::GiveItemText(goodbad, m_Girl->pclove(), *m_Girl), 0);
-
-            if (goodbad < 20) {
-                int happiness = g_Game->inventory_manager().HappinessFromItem(item);
-
-                m_Girl->obedience(1);
-                m_Girl->happiness(happiness);
-                m_Girl->pclove(happiness + 1);
-                m_Girl->pcfear(-1);
-            }
-
-            m_Girl->add_item(item);
-            if (AutoUseItems && type != sInventoryItem::Misc) {
-                m_Girl->equip(item, false);
-            }
-
-            --amount;
-        }
-        return 0;
-    }
+    item_transfer::IItemHolder& holder() override { return m_Items; }
 
     bool equippable(const sInventoryItem *item, bool equip) const override {
-        if(!g_Game->inventory_manager().IsItemEquipable(item)) {
-            return false;
-        }
-        if(equip) {
-            return m_Girl->can_equip(item);
-        } else {
-            return m_Girl->inventory().num_equipped(item) > 0;
-        }
+        // Note that 'can_equip' alone only checks for a free slot. It does not notice that the item is already worn,
+        // so girls would be offered to equip and unequip the same item at the same time.
+        return equip ? item_transfer::can_equip_more(*m_Girl, item) : item_transfer::can_unequip(*m_Girl, item);
     }
 
     std::shared_ptr<sGirl> m_Girl;
+private:
+    item_transfer::cGirlItems m_Items;
 };
 
 extern bool g_AllTogle;
@@ -285,9 +218,8 @@ void cScreenItemManagement::init_side(sItemTransferSide& target, int owner, int 
 
     update_details(target);
 
-    // disable the equip/unequip buttons
-    DisableWidget(target.equip_id, true);
-    DisableWidget(target.unequip_id, true);
+    // nothing is selected yet, so there is nothing to equip or unequip
+    update_equip_buttons(target);
 }
 
 void cScreenItemManagement::update_details(const sItemTransferSide& target)
@@ -422,15 +354,9 @@ void cScreenItemManagement::on_select_item(Side side, int selected)
     if (selected != -1)
     {
         const sInventoryItem * item = own_side.items.at(selected);
-        DisableWidget(own_side.equip_id, !m_OwnerList[own_side.selected_owner]->equippable(item, true));
-        DisableWidget(own_side.unequip_id, !m_OwnerList[own_side.selected_owner]->equippable(item, false));
         write_item_text(item, own_side.selected_owner, other_side.selected_owner);
     }
-    else
-    {
-        DisableWidget(own_side.equip_id, true);
-        DisableWidget(own_side.unequip_id, true);
-    }
+    // (the equip buttons are updated together with the other buttons)
 
     update_button_states(Side::Left);
     update_button_states(Side::Right);
@@ -472,8 +398,6 @@ void cScreenItemManagement::change_equip(Side side, bool equip)
         } else {
             targetGirl->unequip(own_side.items[item]);
         }
-        DisableWidget(own_side.equip_id, equip);
-        DisableWidget(own_side.unequip_id, !equip);
         sync_owner_selection(own_side);
         sync_owner_selection(other_side);
     }
@@ -520,11 +444,26 @@ void cScreenItemManagement::update_button_states(Side side)
     HideWidget(data.sellall_id, disable_sellall == 0);
     DisableWidget(data.sellall_id, disable_sellall <= 1);
 
-    if (GetSelectedItemFromList(data.items_id) < 0)
-    {
-        DisableWidget(data.equip_id, true);
-        DisableWidget(data.unequip_id, true);
+    update_equip_buttons(data);
+}
+
+void cScreenItemManagement::update_equip_buttons(const sItemTransferSide& data)
+{
+    // Only show what can be done with the selected item: equip, unequip, or both if she wears some of them, but
+    // not all.
+    bool can_equip = false;
+    bool can_unequip = false;
+    int item_index = GetLastSelectedItemFromList(data.items_id);
+    if(data.selected_owner >= 0 && data.selected_owner < m_OwnerList.size() &&
+       item_index >= 0 && item_index < data.items.size()) {
+        const sInventoryItem* item = data.items[item_index];
+        can_equip = m_OwnerList[data.selected_owner]->equippable(item, true);
+        can_unequip = m_OwnerList[data.selected_owner]->equippable(item, false);
     }
+    HideWidget(data.equip_id, !can_equip);
+    DisableWidget(data.equip_id, !can_equip);
+    HideWidget(data.unequip_id, !can_unequip);
+    DisableWidget(data.unequip_id, !can_unequip);
 }
 
 void cScreenItemManagement::refresh_item_list(Side which_list)
@@ -617,11 +556,15 @@ void cScreenItemManagement::attempt_transfer(Side transfer_from, int num)
     ForAllSelectedItems(from_data.items_id, [&](int selection) {
         // since items sold to shop are simply destroyed, no selection to track here
         const sInventoryItem* item = from_data.items[selection];
-        int sold = m_OwnerList[from_data.selected_owner]->take_item(item, num);
-        int remaining = m_OwnerList[to_data.selected_owner]->give_item(item, sold);
-        // give back remaining items to original owner
-        if(remaining > 0) {
-            remaining = m_OwnerList[from_data.selected_owner]->give_item(item, remaining);
+        auto& from = m_OwnerList[from_data.selected_owner]->holder();
+        auto& to = m_OwnerList[to_data.selected_owner]->holder();
+        // Only what fits and what we can pay for is moved. (Previously, everything was taken from the source first,
+        // and what did not fit was given back -- for the shop at the sell factor, and without restocking it.)
+        auto result = item_transfer::transfer_items(from, to, item, num);
+        if(result.Limit == item_transfer::eLimit::Space) {
+            g_Game->push_message(to.full_message(), 1);
+        } else if(result.Limit == item_transfer::eLimit::Money) {
+            g_Game->push_message("You cannot afford that many.", 1);
         }
     });
 
@@ -629,59 +572,3 @@ void cScreenItemManagement::attempt_transfer(Side transfer_from, int num)
     refresh_item_list(Side::Left);
     refresh_item_list(Side::Right);
 }
-
-std::string cScreenItemManagement::GiveItemText(int goodbad, int HateLove, const sGirl& girl, const std::string& ItemName)
-{
-    std::string message;
-    if (goodbad < 20)
-    {
-        if (HateLove < -80)         message = "She grudgingly accepts the gift, but makes it clear that she still thinks that you rate slightly below a toad in her worldview.";
-        else if (HateLove < -60)    message = "She takes your gift in hand, looks at it, looks at you, than walks away without a word.";
-        else if (HateLove < -40)
-        {
-            if (girl.has_active_trait(traits::YOUR_DAUGHTER))
-            {
-                message = "Are you trying to make up for being an ass dad?"; //hopefully this works.. will add more
-            }
-            else message = "You know, if you wanted to fuck, you shoulda just said so.  That way I'd have had more fun saying no.";
-        }
-        else if (HateLove < -20)
-        {
-            if (girl.has_active_trait(traits::YOUR_DAUGHTER))
-            {
-                message = "You still have a long way to go if you want me to like you dad."; //hopefully this works.. will add more CRAZY
-            }
-            else message = "If you think giving me pretty things will get you between my legs, you're wrong!";
-        }
-        else if (HateLove < 0)        message = "She is shocked you would give her anything nice.";
-        else if (HateLove < 20)        message = "She is happy with the gift.";
-        else if (HateLove < 40)        message = "She is happy with the gift and thanks you.";
-        else if (HateLove < 60)        message = "She is happy with the gift and gives you a big hug.";
-        else if (HateLove < 80)        message = "She is happy with the gift and gives you a big hug and a kiss on the cheek.";
-        else
-        {
-            if (girl.has_active_trait(traits::YOUR_DAUGHTER)) message = "She is happy with the gift and gives you a big hug and a kiss on the cheek saying she loves her daddy."; //hopefully this works.. will add more
-            else if (!likes_men(girl)) message = "She is happy with the gift and gives you a big hug and a kiss on the cheek and says that if you weren't a \"man\" she might have to show you how much she loved that gift.";
-            else /*                                   */    message = "She is happy with the gift and gives you a big hug and kisses you hard.  After the kiss she whispers to you to see her later so she can thank you \"properly\".";
-        }
-    }
-    else
-    {
-        if (HateLove < -80)            message = "'Wow, what's next?  A dead rat?  Your shit sucks almost as bad as your technique!";
-        else if (HateLove < -60)    message = "She takes your gift in hand, looks at it, looks at you, than walks away without a word.";
-        else if (HateLove < -40)    message = "Hey, present for you!' 'Fuck off and die!";
-        else if (HateLove < -20)    message = "'Fuck off, and take your cheap garbage with you!";
-        else if (HateLove < 0)        message = "She doesn't seem happy with the gift.  But has come to expect this kinda thing from you.";
-        else if (HateLove < 20)        message = "She doesn't seem happy with the gift.";
-        else if (HateLove < 40)        message = "She doesn't seem happy with the gift and looks a little sad.";
-        else if (HateLove < 60)        message = "She doesn't seem happy with the gift and looks sad.";
-        else if (HateLove < 80)        message = "She doesn't seem happy with the gift and tears can be seen in her eyes.";
-        else
-        {
-            if (girl.has_active_trait(traits::YOUR_DAUGHTER)) message = "She looks at you and says \"Why would you give me such a thing daddy?\"."; //hopefully this works.. will add more
-            else /*                                   */    message = "She can't belive you would give her such a gift and runs off crying.";
-        }
-    }
-    return message;
-}
-

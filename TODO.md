@@ -51,10 +51,13 @@
 * [x] GetRandomRivalToSabotage function is wrong (done by Whoremaster)
 * [x] async scripts and messages may get scrambled (done by Whoremaster)
 * [x] ffmpeg frame duration off by one (done by Whoremaster)
-* [ ] bugs in shop/inventory screen
-  - [ ] "your inventory is full", but seems to buy anyway
+* [x] bugs in shop/inventory screen (done by Whoremaster)
+  - [x] "your inventory is full", but seems to buy anyway (done by Whoremaster)
   - [ ] "your inventory is full" for sell button
-  - [ ] Equip / unequip shown simultaneously
+    (could not be reproduced: selling only takes items from the player and never adds them to the player's inventory,
+    so that message cannot appear on the sell path. See the "selling items to the shop" tests in
+    cItemTransferTests.cpp. Probably this was the same bug as above, seen after pressing the buy button.)
+  - [x] Equip / unequip shown simultaneously (done by Whoremaster)
 * [ ] gracefully handle missing/corrupt config file
 * [ ] animated webps don't load
 * [ ] WalkTown image appears too early

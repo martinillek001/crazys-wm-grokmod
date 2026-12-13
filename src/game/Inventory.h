@@ -47,8 +47,14 @@ private:
 public:
     explicit Inventory() {};
 
+    /// The maximum number of items of one kind that an inventory can hold.
+    static constexpr int MAX_ITEM_COUNT = 999;
+
     /// adds an item to the inventory. Returns the number of items that were added.
     int add_item(const sInventoryItem* item, int count = 1);
+
+    /// how many more items of this kind can be added before the inventory is full for this item.
+    int free_space(const sInventoryItem* item) const;
 
     /// returns whether the item is present in the inventory
     bool empty() const;
