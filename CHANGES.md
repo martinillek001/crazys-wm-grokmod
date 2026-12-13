@@ -66,6 +66,10 @@ Implemented by Whoremaster (PRs #1-#5).
   out of memory while the interface was loaded. The config is now checked after loading: an unavailable theme is
   replaced by the default theme "Light-16-9", the fallback directory of the theme loader is fixed, and the window size
   is clamped to 320x240 .. 8192x8192. (Implemented by Whoremaster)
+* Fixed an off-by-one in `g_Dice.percent(double)`: it compared `1 + roll` with the threshold, so a 100% chance
+  failed one time in 100000 and 0.001% never happened. As a result, `RandomSelector` (used e.g. by
+  `GetRandomRivalWithGangs` and `GetRandomRivalWithBusinesses`) sometimes selected nothing although there were
+  candidates. (Implemented by Whoremaster)
 
 # Version 7.2.2alpha3
 Bugfix release

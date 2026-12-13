@@ -91,7 +91,12 @@ struct cRng
 *    returns true n percent of the time.
 *    so g_Dice.percent(20.005) will return true 20.005% of the time
 */
-    bool percent(double p) { if(p==0.0) return false; return (1 + random(100000)) < (p * 1000.0); }
+    bool percent(double p) { if(p <= 0.0) return false; return percent_roll(random(100000), p); }
+
+    /// The decision of 'percent(double)' for a given roll 0 <= roll < 100000 (in steps of 0.001%): true for
+    /// p * 1000 of the 100000 possible rolls. (This used to compare '1 + roll', so percent(100.0) failed one time in
+    /// 100000, and percent(0.001) never succeeded.)
+    static bool percent_roll(int roll, double p) { return roll < p * 1000.0; }
     // @}
 /*
  *    we generate d100 rolls a lot
