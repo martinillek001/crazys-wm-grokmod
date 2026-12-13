@@ -63,6 +63,9 @@ public:
     /// Returns a randomly selected item.
     const sInventoryItem* GetRandomItem();
 
+    /// Puts 'count' items on the shelves. Returns how many were added.
+    int AddItem(const sInventoryItem* item, int count);
+
     // Buy an item -- remove `amount` many from the shop's inventory. Returns the amount of items removed from the
     // shop's inventory.
     int BuyItem(const sInventoryItem *item, int amount);

@@ -123,6 +123,10 @@ int cShop::CountItem(const std::string &name) const {
     return m_Inventory.get_num_items(name);
 }
 
+int cShop::AddItem(const sInventoryItem* item, int count) {
+    return m_Inventory.add_item(item, count);
+}
+
 int cShop::BuyItem(const sInventoryItem *item, int amount) {
     return m_Inventory.remove_item(item, amount);
 }

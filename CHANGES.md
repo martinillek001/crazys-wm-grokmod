@@ -53,6 +53,12 @@ Implemented by Whoremaster (PRs #1-#5).
   for no time at all, the last one was missing its duration, and every other frame was off by one position. The
   delay is now the time until the next frame (the last frame uses the frame rate of the stream), timestamps are
   rounded instead of truncated, and missing timestamps no longer produce garbage delays. (Implemented by Whoremaster)
+* Fixed the shop/inventory screen. Buying with a full inventory used to remove the items from the shop and to charge
+  the full price first, and then "sell" what did not fit back at the sell factor, while the items were lost. Now the
+  free space, stock and gold are checked first, and only what fits is bought and paid for. The "inventory is full"
+  message names whose inventory is full. Equip and unequip are no longer offered at the same time for an item that is
+  already worn (only the button that does something is shown). The transfer logic moved to cItemTransfer and is
+  covered by unit tests. (Implemented by Whoremaster)
 
 # Version 7.2.2alpha3
 Bugfix release

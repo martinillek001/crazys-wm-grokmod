@@ -19,6 +19,7 @@
 #pragma once
 
 #include "cGameWindow.h"
+#include "cItemTransfer.h"
 
 class sInventoryItem;
 class IListBox;
@@ -47,8 +48,8 @@ public:
     virtual std::string get_details() const { return "-"; }
     virtual void enumerate_items(const std::function<void(const sInventoryItem *, int)> &callback) const = 0;
 
-    virtual int take_item(const sInventoryItem *item, int amount) = 0;
-    virtual int give_item(const sInventoryItem *item, int amount) = 0;
+    /// the part that moves items around.
+    virtual item_transfer::IItemHolder& holder() = 0;
     virtual bool equippable(const sInventoryItem *item, bool equip) const = 0;
 };
 
@@ -83,10 +84,10 @@ public:
     void init(bool back) override;
     void process() override {};
     void update_button_states(Side side);
+    void update_equip_buttons(const sItemTransferSide& data);
 
     void attempt_transfer(Side transfer_from, int num = 1);
     void refresh_item_list(Side which_list);
-    static std::string GiveItemText(int goodbad, int HateLove, const sGirl& targetgirl, const std::string& ItemName = "");
 
     void write_item_text(const sInventoryItem *item, int owner, int target);
 
