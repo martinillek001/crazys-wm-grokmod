@@ -59,6 +59,13 @@ Implemented by Whoremaster (PRs #1-#5).
   message names whose inventory is full. Equip and unequip are no longer offered at the same time for an item that is
   already worn (only the button that does something is shown). The transfer logic moved to cItemTransfer and is
   covered by unit tests. (Implemented by Whoremaster)
+* The game no longer crashes on startup because of a corrupt config file. A missing, empty or unreadable config.xml
+  already fell back to the defaults, but a config that named an interface theme that does not exist (or is empty) made
+  the theme loader fall back to a directory "Light-16x9" that does not exist, and loading the screens then aborted the
+  game. Window sizes that are too small (for example 1x1) or far too large (for example 999999x999999) crashed or ran
+  out of memory while the interface was loaded. The config is now checked after loading: an unavailable theme is
+  replaced by the default theme "Light-16-9", the fallback directory of the theme loader is fixed, and the window size
+  is clamped to 320x240 .. 8192x8192. (Implemented by Whoremaster)
 
 # Version 7.2.2alpha3
 Bugfix release
