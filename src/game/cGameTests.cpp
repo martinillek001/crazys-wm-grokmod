@@ -347,6 +347,8 @@ TEST_CASE("daughters of girls outside of buildings") {
     girl->clear_pregnancy();
     auto child = std::make_unique<sChild>(false, sChild::Girl, 1);
     child->m_Unborn = 0;
+    // the constructor randomly rolls for multiple births, but we want exactly one daughter
+    child->m_MultiBirth = 1;
     child->m_Age = g_Game->settings().get_integer(settings::PREG_WEEKS_GROW) - 1;
     girl->m_Children.push_back(std::move(child));
     g_Game->AddGirlToRunaways(girl);
