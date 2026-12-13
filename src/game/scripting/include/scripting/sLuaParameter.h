@@ -21,6 +21,8 @@
 #ifndef CRAZYS_WM_MOD_SLUAPARAMETER_HPP
 #define CRAZYS_WM_MOD_SLUAPARAMETER_HPP
 
+#include <memory>
+
 class sGirl;
 class sCustomer;
 
@@ -41,8 +43,13 @@ namespace scripting {
             GIRL, CUSTOMER, RESULT
         };
         Type get_type() const { return type; }
+
+        /// Girls that are owned by a shared pointer are kept alive by their parameter. This is needed for
+        /// parameters of scripts that are not started right away.
+        bool is_deferrable() const { return type == GIRL && girl_owner != nullptr; }
     private:
     Type type;
+    std::shared_ptr<sGirl> girl_owner;
     union {
         sGirl* girl;
         sCustomer* customer;

@@ -6,8 +6,8 @@ function InteractOffice(girl)
         if girl:obey_check(wm.ACTIVITIES.SERVICE) then
             wm.UpdateImage(wm.IMG.MAID)
             if girl:pcfear() > 50 then
-                wm.Dialog("\"I need you to clean my office for me.\" ${name} looks down nervously before slowly coming over to stand in front of you. \"Yes, sir,\" she says quietly.")
-                wm.Dialog("As she begins to clean, she keeps stealing glances at you from the corner of her eye. It's clear that she's still intimidated by you.")
+                Dialog("\"I need you to clean my office for me.\" ${name} looks down nervously before slowly coming over to stand in front of you. \"Yes, sir,\" she says quietly.")
+                Dialog("As she begins to clean, she keeps stealing glances at you from the corner of her eye. It's clear that she's still intimidated by you.")
             end
             local text = ""
             if girl:has_trait(wm.TRAITS.CUTE) then

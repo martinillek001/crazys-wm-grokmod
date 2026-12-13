@@ -49,7 +49,7 @@
 ## Bugs
 * [x] Pregnancies of runaway/prison girls currently don't work (done by Whoremaster)
 * [x] GetRandomRivalToSabotage function is wrong (done by Whoremaster)
-* [ ] async scripts and messages may get scrambled
+* [x] async scripts and messages may get scrambled (done by Whoremaster)
 * [ ] ffmpeg frame duration off by one
 * [ ] bugs in shop/inventory screen
   - [ ] "your inventory is full", but seems to buy anyway

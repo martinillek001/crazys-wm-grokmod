@@ -17,6 +17,8 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 
+#include <algorithm>
+#include <stdexcept>
 #include "scripting.h"
 #include "utils/DirPath.h"
 #include "cScriptManager.h"
@@ -31,7 +33,7 @@
 
 using namespace scripting;
 
-namespace {
+namespace scripting {
     class cAsyncScriptHandle : public IAsyncScriptHandle {
     public:
         bool is_finished() const override { return m_IsFinished; }
@@ -61,14 +63,89 @@ namespace {
 
 sAsyncScriptHandle cScriptManager::RunEventAsync(const sEventTarget& event, std::initializer_list<sLuaParameter> params) const
 {
-    cLuaScript& script = *m_Scripts.at(event.script);
+    // check early, so that errors are reported to the caller, not when the script gets its turn.
+    if(m_Scripts.count(event.script) == 0) {
+        throw std::out_of_range("Unknown script '" + event.script + "'");
+    }
+
     auto handle = std::make_shared<cAsyncScriptHandle>();
+    std::vector<sLuaParameter> param_vector(params);
+
+    // A script that is run by lua code is being waited for, so it needs to start right away.
+    bool top_level = !sLuaThread::is_script_running();
+    if(top_level && m_ActiveScripts > 0) {
+        // Another script is waiting for the player. If we also started now, the messages of the two scripts would be
+        // mixed up. Wait for our turn instead -- unless we cannot guarantee that the parameters survive until then.
+        bool deferrable = std::all_of(param_vector.begin(), param_vector.end(),
+                                      [](const sLuaParameter& p) { return p.is_deferrable(); });
+        if(deferrable) {
+            g_LogFile.info("lua", "Script '", event.function, "' has to wait for the active script to finish");
+            m_Queue.push_back(sQueuedRun{event, std::move(param_vector), handle});
+            return handle;
+        }
+        g_LogFile.warning("scripting", "Script '", event.function, "' cannot be queued, so it is run immediately.");
+    }
+
+    StartScript(event, param_vector, handle, top_level);
+    return handle;
+}
+
+void cScriptManager::StartScript(const sEventTarget& event, const std::vector<sLuaParameter>& params,
+                                 const std::shared_ptr<cAsyncScriptHandle>& handle, bool top_level) const
+{
+    cLuaScript& script = *m_Scripts.at(event.script);
+    if(top_level)
+        ++m_ActiveScripts;
+
     // the handler needs to be set up before the script starts running, because the script might finish
     // right away (i.e. without yielding), in which case the lua thread is already gone when RunAsync returns.
-    script.RunAsync(event.function, params, [handle](sScriptValue val){
-        handle->NotifyDone(std::move(val));
-    });
-    return handle;
+    auto released = std::make_shared<bool>(false);
+    auto release = [this, released, top_level]() {
+        if(top_level && !*released) {
+            *released = true;
+            --m_ActiveScripts;
+        }
+    };
+
+    try {
+        script.RunAsyncParams(event.function, params, [this, handle, release](sScriptValue val){
+            // First tell the listeners, they might start more scripts. These have to take their place in the queue
+            // *behind* the scripts that are already waiting, so we're still active at this point.
+            try {
+                handle->NotifyDone(std::move(val));
+            } catch (...) {
+                release();
+                throw;
+            }
+            release();
+            StartQueuedScripts();
+        });
+    } catch (...) {
+        // the script did not run at all
+        release();
+        throw;
+    }
+}
+
+void cScriptManager::StartQueuedScripts() const
+{
+    // A script might finish right away, which means that this function is called again from within
+    // StartScript. The loop takes care of that case, so we don't want to recurse.
+    if(m_StartingQueuedScripts)
+        return;
+    m_StartingQueuedScripts = true;
+    while(m_ActiveScripts == 0 && !m_Queue.empty()) {
+        auto next = std::move(m_Queue.front());
+        m_Queue.pop_front();
+        try {
+            StartScript(next.Target, next.Params, next.Handle, true);
+        } catch (const std::exception& error) {
+            // Whoever is waiting for the script must not be left hanging
+            g_LogFile.error("scripting", "Could not run queued script '", next.Target.function, "': ", error.what());
+            next.Handle->NotifyDone(std::monostate{});
+        }
+    }
+    m_StartingQueuedScripts = false;
 }
 
 sScriptValue cScriptManager::RunEventSync(const sEventTarget& event, std::initializer_list<sLuaParameter> params) const

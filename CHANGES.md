@@ -43,6 +43,11 @@ Implemented by Whoremaster (PRs #1-#5).
   helper had turned it into picking a random rival with at least one brothel, so gang sabotage missions
   often hit a weaker rival and found no target at all when no rival had a brothel left.
   (Implemented by Whoremaster)
+* Async Lua scripts and their messages no longer get scrambled: scripts that talk to the player now run one
+  after the other (a script started while another waits for the player is queued, scripts started by a
+  script still run as part of it), so their messages and choices are no longer interleaved. The girl used
+  for text interpolation is kept per script instead of per Lua state, an empty `Dialog` no longer hangs
+  the script, and `Office.lua` uses `Dialog` instead of the non-waiting `wm.Dialog`. (Implemented by Whoremaster)
 
 # Version 7.2.2alpha3
 Bugfix release

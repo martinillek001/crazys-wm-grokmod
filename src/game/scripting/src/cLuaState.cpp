@@ -104,6 +104,16 @@ sScriptValue scripting::get_value(lua_State* interpreter, int index) {
     }
 }
 
+namespace {
+    /// How many calls to lua_resume are currently active (they nest if a script starts another one).
+    int g_ScriptRunDepth = 0;
+
+    struct sRunDepthGuard {
+        sRunDepthGuard() { ++g_ScriptRunDepth; }
+        ~sRunDepthGuard() { --g_ScriptRunDepth; }
+    };
+}
+
 cLuaInterpreter::cLuaInterpreter() : cLuaState(luaL_newstate()) {
     if(!get_state())
         throw std::runtime_error("Could not create lua state");
@@ -111,6 +121,11 @@ cLuaInterpreter::cLuaInterpreter() : cLuaState(luaL_newstate()) {
 
     // prepare the threads table
     lua_pushstring(get_state(), "_threads");
+    lua_newtable(get_state());
+    lua_settable(get_state(), LUA_REGISTRYINDEX);
+
+    // and the table for the per-thread girl contexts
+    lua_pushstring(get_state(), "_girl_context");
     lua_newtable(get_state());
     lua_settable(get_state(), LUA_REGISTRYINDEX);
 }
@@ -156,17 +171,21 @@ void sLuaThread::resume(int num_params) {
     lua_pop(InterpreterState, 1);
 
     // now we're ready to call
-    int result = lua_resume(InterpreterState, nullptr, num_params);
+    int result;
+    {
+        sRunDepthGuard guard;
+        result = lua_resume(InterpreterState, nullptr, num_params);
+    }
     if(result != 0 && result != LUA_YIELD) {
         std::string errstr = lua_tostring(InterpreterState, -1);
         lua_pop(InterpreterState, 1);
         g_LogFile.error("scripting", std::move(errstr));
-        // The script is dead. Signal the continuation (without a result) so that anything waiting for this
-        // script (e.g. the global event queue) does not get stuck forever, and clean up the thread.
-        if(DoneHandler) {
-            auto handler = std::move(DoneHandler);
-            DoneHandler = nullptr;
-            destroy();
+        // The script is dead. Clean up the thread, and signal the continuation (without a result) so that anything
+        // waiting for this script (e.g. the queue of scripts) does not get stuck forever.
+        auto handler = std::move(DoneHandler);
+        DoneHandler = nullptr;
+        destroy();
+        if(handler) {
             handler(std::monostate{});
         }
     } else if(result == 0) {
@@ -188,6 +207,7 @@ void sLuaThread::resume(int num_params) {
 }
 
 void sLuaThread::destroy() {
+    clear_girl_context(InterpreterState);
     get_threads_table(InterpreterState);
 
     // remove entry from threads table
@@ -209,6 +229,52 @@ void sLuaThread::get_threads_table(lua_State* L) {
         g_LogFile.error("lua", "Could not get threads table! Got ", lua_typename(L, result_type));
         throw std::runtime_error("Could not get lua threads table");
     }
+}
+
+namespace {
+    /// pushes the table that maps threads to their girl contexts
+    void push_context_table(lua_State* L) {
+        lua_pushstring(L, "_girl_context");
+        int result_type = lua_gettable(L, LUA_REGISTRYINDEX);
+        if(result_type != LUA_TTABLE) {
+            lua_pop(L, 1);
+            throw std::runtime_error("Could not get lua girl context table");
+        }
+    }
+}
+
+void sLuaThread::set_girl_context(lua_State* L, int girl_index) {
+    girl_index = lua_absindex(L, girl_index);
+    push_context_table(L);
+    lua_pushthread(L);
+    lua_pushvalue(L, girl_index);
+    lua_settable(L, -3);
+    lua_pop(L, 1);
+}
+
+void sLuaThread::clear_girl_context(lua_State* L) {
+    push_context_table(L);
+    lua_pushthread(L);
+    lua_pushnil(L);
+    lua_settable(L, -3);
+    lua_pop(L, 1);
+}
+
+bool sLuaThread::push_girl_context(lua_State* L) {
+    push_context_table(L);
+    lua_pushthread(L);
+    lua_rawget(L, -2);
+    if(lua_isnil(L, -1)) {
+        lua_pop(L, 2);
+        return false;
+    }
+    // remove the table below the result
+    lua_remove(L, -2);
+    return true;
+}
+
+bool sLuaThread::is_script_running() {
+    return g_ScriptRunDepth > 0;
 }
 
 sLuaThread* sLuaThread::get_active_thread(lua_State* L) {
