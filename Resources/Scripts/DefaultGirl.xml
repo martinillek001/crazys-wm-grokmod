@@ -3,6 +3,8 @@
     <Event Name="girl:meet:town" Script="MeetTownDefault.lua" Function="MeetTown" />
     <Event Name="girl:meet:studio" Script="MeetCastingTry.lua" Function="MeetCasting" />
     <Event Name="girl:meet:clinic" Script="MeetClinicTry.lua" Function="MeetClinic" />
+    <!-- Runs after the player bought the girl at the slave market, once she has been sent to her destination. -->
+    <Event Name="girl:bought" Script="OnBought.lua" Function="OnBought" />
     <Event Name="girl:gambling-lost:own" Script="GirlLostGamble.lua" Function="LostOwnGamble" />
     <Event Name="girl:gambling-lost:rival" Script="GirlLostGamble.lua" Function="LostRivalGamble" />
 

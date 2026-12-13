@@ -161,6 +161,14 @@ void sLuaThread::resume(int num_params) {
         std::string errstr = lua_tostring(InterpreterState, -1);
         lua_pop(InterpreterState, 1);
         g_LogFile.error("scripting", std::move(errstr));
+        // The script is dead. Signal the continuation (without a result) so that anything waiting for this
+        // script (e.g. the global event queue) does not get stuck forever, and clean up the thread.
+        if(DoneHandler) {
+            auto handler = std::move(DoneHandler);
+            DoneHandler = nullptr;
+            destroy();
+            handler(std::monostate{});
+        }
     } else if(result == 0) {
         // thread is finished -- signal the continuation
         int top = lua_gettop(InterpreterState);

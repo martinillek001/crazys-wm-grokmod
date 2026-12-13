@@ -119,8 +119,9 @@ target_link_libraries(WhoreMasterFuzz PUBLIC WmGameObjects)
 
 add_executable(WhoreMasterTest EXCLUDE_FROM_ALL ${AllWmObjects} unittest.cpp ../engine/text/conditions_tests.cpp
         cGirlsTests.cpp
+        scripting/src/scripting_tests.cpp
         )
 target_link_libraries(WhoreMasterTest PUBLIC WmGameObjects)
-target_include_directories(WhoreMasterTest PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
+target_include_directories(WhoreMasterTest PRIVATE ${CMAKE_CURRENT_SOURCE_DIR} ${CMAKE_CURRENT_SOURCE_DIR}/scripting/src)
 
 set_target_properties(WhoreMaster WhoreMasterFuzz WhoreMasterTest PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/../..")

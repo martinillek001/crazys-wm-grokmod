@@ -23,6 +23,7 @@
 #include <string>
 #include "cLuaState.h"
 #include <initializer_list>
+#include <functional>
 class sGirl;
 
 namespace scripting {
@@ -35,7 +36,10 @@ namespace scripting {
 
         bool CheckFunction(const std::string& function) const;
 
-        sLuaThread* RunAsync(const std::string& event_name, std::initializer_list<sLuaParameter> params);
+        /// Runs a script in asynchronous mode. The optional `done_handler` is installed *before* the script is first
+        /// resumed, so it is also called for scripts that run to completion without ever yielding.
+        sLuaThread* RunAsync(const std::string& event_name, std::initializer_list<sLuaParameter> params,
+                             std::function<void(sScriptValue)> done_handler = nullptr);
         /// Runs a script in synchronous mode. This call blocks until the script has finished. This means
         /// that there cannot be any user interaction in that script.
         sScriptValue RunSynchronous(const std::string& event_name, std::initializer_list<sLuaParameter> params);
@@ -49,6 +53,11 @@ namespace scripting {
         static int Dialog(lua_State* state);
         static int GameOver(lua_State* state);
         static int GivePlayerRandomSpecialItem(lua_State* state);
+        // player inventory
+        static int PlayerHasItem(lua_State* state);
+        static int GetPlayerItemCount(lua_State* state);
+        static int GivePlayerItem(lua_State* state);
+        static int TakePlayerItem(lua_State* state);
         static int AddCustomerToDungeon(lua_State* state);
         static int AddFamilyToDungeon(lua_State* state);
         static int UpdateImage(lua_State* state);

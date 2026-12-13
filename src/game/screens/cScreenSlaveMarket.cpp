@@ -32,8 +32,31 @@
 #include "character/cGirlPool.h"
 #include "xml/util.h"
 #include "text/repo.h"
+#include "events.h"
+#include "scripting/IScriptManager.h"
 
 namespace {
+    using girl_list_t = std::shared_ptr<std::vector<std::shared_ptr<sGirl>>>;
+
+    /// Runs the `girl:bought` event for the girl at `index`. Once that script has finished, this continues with
+    /// the next girl. That way, the scripts of several girls bought at once never run at the same time.
+    void run_bought_events(girl_list_t girls, std::size_t index) {
+        for(; index < girls->size(); ++index) {
+            try {
+                auto handle = (*girls)[index]->TriggerEvent(events::GIRL_BOUGHT);
+                if(!handle || handle->is_finished())
+                    continue;
+                handle->SetDoneCallback([girls, index](const scripting::sScriptValue&) {
+                    run_bought_events(girls, index + 1);
+                });
+                return;
+            } catch (const std::exception& error) {
+                g_LogFile.error("scripting", "Could not run '", events::GIRL_BOUGHT, "' for ",
+                                (*girls)[index]->FullName(), ": ", error.what());
+            }
+        }
+    }
+
     class cSlaveMarketIF : public IInteractionInterface {
     public:
         bool LookupBoolean(const std::string& name) const final {
@@ -512,8 +535,10 @@ bool cScreenSlaveMarket::buy_slaves()
     // `J` end flavor texts
 
     // `J` send them where they need to go
+    auto bought_girls = std::make_shared<std::vector<std::shared_ptr<sGirl>>>();
     for (auto& girl : girls_bought)
     {
+        bought_girls->push_back(girl->shared_from_this());
         std::stringstream sss;
         sss << "Purchased from the Slave Market for " << g_Game->tariff().slave_buy_price(*girl) << " gold.";
         girl->AddMessage(sss.str(), EImageBaseType::PROFILE, EVENT_GOODNEWS);
@@ -532,6 +557,9 @@ bool cScreenSlaveMarket::buy_slaves()
     // `J` now tell the player what happened
     if (numgirls <= 0)    push_message("Error, no girls names in the list", 0);
     else push_message(ss.str(), 0);
+
+    // let the scripts know about the new girls (one after the other, as these may show dialogs)
+    run_bought_events(std::move(bought_girls), 0);
 
     // finish it
     m_SelectedGirl = -1;

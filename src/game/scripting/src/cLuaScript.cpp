@@ -104,6 +104,11 @@ static const luaL_Reg funx [] = {
         { "TakePlayerGold",              cify_int_arg_ret([](int amount) { return g_Game->gold().misc_debit(amount); })},
         { "GameOver",                    cLuaScript::GameOver},
         { "GivePlayerRandomSpecialItem", cLuaScript::GivePlayerRandomSpecialItem},
+        // player inventory
+        { "PlayerHasItem",               cLuaScript::PlayerHasItem},
+        { "GetPlayerItemCount",          cLuaScript::GetPlayerItemCount},
+        { "GivePlayerItem",              cLuaScript::GivePlayerItem},
+        { "TakePlayerItem",              cLuaScript::TakePlayerItem},
         { "AddCustomerToDungeon",        cLuaScript::AddCustomerToDungeon},
         { "AddFamilyToDungeon",          cLuaScript::AddFamilyToDungeon},
         // rng
@@ -191,7 +196,8 @@ cLuaScript::cLuaScript()
     init_event_result(L);
 }
 
-sLuaThread* cLuaScript::RunAsync(const std::string& event_name, std::initializer_list<sLuaParameter> params) {
+sLuaThread* cLuaScript::RunAsync(const std::string& event_name, std::initializer_list<sLuaParameter> params,
+                                 std::function<void(sScriptValue)> done_handler) {
     g_LogFile.info("lua", "Running function '", event_name, "'");
 
     if(m_State.get_top() != 0) {
@@ -220,6 +226,10 @@ sLuaThread* cLuaScript::RunAsync(const std::string& event_name, std::initializer
     for(auto& arg : params) {
         arg.push(ts);
     }
+
+    // The done handler has to be in place before the first resume. If the script finishes without yielding,
+    // the thread is destroyed inside `resume`, and it would be too late to set the handler afterwards.
+    thread->DoneHandler = std::move(done_handler);
 
     // run thread
     thread->resume(params.size());
@@ -337,6 +347,64 @@ int cLuaScript::GivePlayerRandomSpecialItem(lua_State* state) {
         g_Game->push_message(" Your inventory is full\n", COLOR_WARNING);
     }
     return 0;
+}
+
+namespace {
+    /// Reads the optional item amount argument at `index`. Defaults to 1, and has to be a positive integer.
+    int check_item_amount(lua_State* state, int index) {
+        lua_Integer amount = luaL_optinteger(state, index, 1);
+        if(amount < 1) {
+            luaL_error(state, "Item amount has to be at least 1, got %d", (int)amount);
+        }
+        return (int)amount;
+    }
+
+    /// Looks up the item with the given name. Raises a lua error if no such item exists.
+    const sInventoryItem* check_item(lua_State* state, int index) {
+        const char* name = luaL_checkstring(state, index);
+        const sInventoryItem* item = g_Game->inventory_manager().GetItem(name);
+        if(!item) {
+            luaL_error(state, "Unknown item '%s'", name);
+        }
+        return item;
+    }
+}
+
+/// wm.PlayerHasItem(name [, amount = 1]) -> boolean
+/// Like `girl:has_item`, this returns false (and does not raise an error) if the item does not exist.
+int cLuaScript::PlayerHasItem(lua_State* state) {
+    const char* name = luaL_checkstring(state, 1);
+    int amount = check_item_amount(state, 2);
+    lua_pushboolean(state, g_Game->player().has_item(name, amount) != nullptr);
+    return 1;
+}
+
+/// wm.GetPlayerItemCount(name) -> integer
+/// Number of items with the given name that the player owns; 0 if the item does not exist.
+int cLuaScript::GetPlayerItemCount(lua_State* state) {
+    const char* name = luaL_checkstring(state, 1);
+    lua_pushinteger(state, g_Game->player().inventory().get_num_items(std::string(name)));
+    return 1;
+}
+
+/// wm.GivePlayerItem(name [, amount = 1]) -> boolean
+/// Adds the item to the player's inventory. Returns whether all items could be added (false if the inventory is full).
+/// Raises a lua error if the item does not exist.
+int cLuaScript::GivePlayerItem(lua_State* state) {
+    const sInventoryItem* item = check_item(state, 1);
+    int amount = check_item_amount(state, 2);
+    lua_pushboolean(state, g_Game->player().add_item(item, amount));
+    return 1;
+}
+
+/// wm.TakePlayerItem(name [, amount = 1]) -> integer
+/// Removes up to `amount` items from the player's inventory, and returns how many were actually removed.
+/// Raises a lua error if the item does not exist.
+int cLuaScript::TakePlayerItem(lua_State* state) {
+    const sInventoryItem* item = check_item(state, 1);
+    int amount = check_item_amount(state, 2);
+    lua_pushinteger(state, g_Game->player().remove_item(item, amount));
+    return 1;
 }
 
 int cLuaScript::Percent(lua_State* state) {

@@ -24,10 +24,10 @@
 ## Scripting
 * [ ] Extend lua scripting to cover everything the old scripts did
 * [ ] New Commands:
-  - [ ] Player inventory
+  - [x] Player inventory
 * [ ] New Triggers:
-  - [ ] OnBought
-  - [ ] Next Week
+  - [x] OnBought
+  - [x] Next Week
   
 ## Movies
 * [ ] More text variety

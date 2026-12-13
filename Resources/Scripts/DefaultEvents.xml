@@ -2,8 +2,8 @@
     <Event Name="customer:no-pay" Script="PunishCustomer.lua" Function="EventNoPay" />
     <Event Name="customer:gambling-cheat" Script="PunishCustomer.lua" Function="EventCheat" />
     <Event Name="rival-lost" Script="RivalLose.lua" Function="Event" />
-    <!--
-    <Event Name="next-week" Script="RivalLose.lua" Function="Event" />
-    -->
+    <!-- Runs once per week, at the end of the week change (after buildings, rivals, bank, etc. have been processed).
+         Replace the handler to run custom scripts every week. -->
+    <Event Name="next-week" Script="NextWeek.lua" Function="NextWeek" />
     <Event Name="intro" Script="Intro.lua" Function="RunIntro" />
 </EventMapping>
