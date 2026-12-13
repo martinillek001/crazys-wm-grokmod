@@ -19,6 +19,7 @@
 #ifndef __CCOLOR_H
 #define __CCOLOR_H
 
+#include <cstdint>
 #include <string>
 
 struct SDL_Color;

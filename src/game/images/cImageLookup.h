@@ -20,6 +20,7 @@
 #ifndef WM_CIMAGELOOKUP_H
 #define WM_CIMAGELOOKUP_H
 
+#include <cstdint>
 #include "sImageSpec.h"
 
 #include <unordered_map>

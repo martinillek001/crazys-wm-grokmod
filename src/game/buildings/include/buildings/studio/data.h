@@ -20,6 +20,7 @@
 #ifndef WM_DATA_H
 #define WM_DATA_H
 
+#include <cstdint>
 #include "fwd.h"
 #include <array>
 #include <string>

@@ -19,6 +19,7 @@
 #ifndef __cScrollBar_H
 #define __cScrollBar_H
 
+#include <cstdint>
 #include <string>
 #include <memory>
 #include <SDL_video.h>

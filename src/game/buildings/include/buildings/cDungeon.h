@@ -23,6 +23,7 @@
 #define __CDUNGEON_H
 
 
+#include <cstdint>
 #include <string>
 #include <fstream>
 #include <memory>

@@ -26,15 +26,15 @@ TEST_CASE("parse comparison") {
     SUBCASE("parsing comparison condition: >=") {
         auto condition = sCompareCondition::from_string("exp >=50");
         CHECK(condition->Comparison == sCompareCondition::GEQ);
-        CHECK(boost::get<std::string>(condition->Left) == "exp");
-        CHECK(boost::get<int>(condition->Right) == 50);
+        CHECK(std::get<std::string>(condition->Left) == "exp");
+        CHECK(std::get<int>(condition->Right) == 50);
     }
 
     SUBCASE("parsing comparison condition: >") {
         auto condition = sCompareCondition::from_string("\texp > -23");
         CHECK(condition->Comparison == sCompareCondition::GREATER);
-        CHECK(boost::get<std::string>(condition->Left) == "exp");
-        CHECK(boost::get<int>(condition->Right) == -23);
+        CHECK(std::get<std::string>(condition->Left) == "exp");
+        CHECK(std::get<int>(condition->Right) == -23);
     }
 
     SUBCASE("parsing comparison condition: ==") {
@@ -46,22 +46,22 @@ TEST_CASE("parse comparison") {
             condition = sCompareCondition::from_string("exp == 13");
         }
         CHECK(condition->Comparison == sCompareCondition::EQUAL);
-        CHECK(boost::get<std::string>(condition->Left) == "exp");
-        CHECK(boost::get<int>(condition->Right) == 13);
+        CHECK(std::get<std::string>(condition->Left) == "exp");
+        CHECK(std::get<int>(condition->Right) == 13);
     }
 
     SUBCASE("parsing comparison condition: <") {
         auto condition = sCompareCondition::from_string(" exp < +12 ");
         CHECK(condition->Comparison == sCompareCondition::LESS);
-        CHECK(boost::get<std::string>(condition->Left) == "exp");
-        CHECK(boost::get<int>(condition->Right) == 12);
+        CHECK(std::get<std::string>(condition->Left) == "exp");
+        CHECK(std::get<int>(condition->Right) == 12);
     }
 
     SUBCASE("parsing comparison condition: <=") {
         auto condition = sCompareCondition::from_string(" exp <= var");
         CHECK(condition->Comparison == sCompareCondition::LEQ);
-        CHECK(boost::get<std::string>(condition->Left) == "exp");
-        CHECK(boost::get<std::string>(condition->Right) == "var");
+        CHECK(std::get<std::string>(condition->Left) == "exp");
+        CHECK(std::get<std::string>(condition->Right) == "var");
     }
 
     SUBCASE("compare condition invalid") {

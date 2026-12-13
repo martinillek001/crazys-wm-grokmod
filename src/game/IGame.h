@@ -20,6 +20,7 @@
 #ifndef CRAZYS_WM_MOD_GAME_HPP
 #define CRAZYS_WM_MOD_GAME_HPP
 
+#include <cstdint>
 #include <memory>
 #include <list>
 #include <string>

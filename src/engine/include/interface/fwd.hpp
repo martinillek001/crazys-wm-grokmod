@@ -21,6 +21,9 @@
 #define CRAZYS_WM_MOD_FWD_HPP
 
 #include <memory>
+// The name of the underlying struct of TTF_Font differs between SDL_ttf versions,
+// so it cannot be forward-declared portably.
+#include <SDL_ttf.h>
 
 extern "C" {
 struct SDL_Surface;
@@ -28,7 +31,6 @@ struct SDL_Renderer;
 struct SDL_Texture;
 struct SDL_Rect;
 struct AG_Frame;
-typedef struct _TTF_Font TTF_Font;
 }
 
 // our own classes

@@ -20,6 +20,8 @@
 #ifndef WM_HDYNAMICTRAITHANDLE_H
 #define WM_HDYNAMICTRAITHANDLE_H
 
+#include <cstdint>
+
 namespace traits {
     class ITraitsCollection;
 

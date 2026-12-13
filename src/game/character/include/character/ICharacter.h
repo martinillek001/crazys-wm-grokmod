@@ -20,6 +20,7 @@
 #ifndef CRAZYS_WM_MOD_SCHARACTER_HPP
 #define CRAZYS_WM_MOD_SCHARACTER_HPP
 
+#include <cstdint>
 #include <fstream>
 #include <tinyxml2.h>
 #include "Constants.h"
