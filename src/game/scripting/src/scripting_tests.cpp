@@ -796,6 +796,42 @@ namespace {
             end
         end
 
+        -- a girl that is a cum addict (and nothing else), and a scripted answer to the questions
+        local addict = setmetatable({}, {__index = function(_, k)
+            if k == "has_trait" then
+                return function(_, ...)
+                    for _, t in ipairs({...}) do if t == "CUM_ADDICT" then return true end end
+                    return false
+                end
+            end
+            return function() return 0 end
+        end})
+
+        -- Runs LadyOfNegotiableAffection for the cum addict with the given answer ("I don't pay": 0, "party": 1) to the
+        -- first question (all other questions are answered with 1), and tells what happened.
+        local function cum_addict(answer)
+            events = {}
+            local asked, auditions, party_questions = 0, 0, 0
+            local real_choice, real_audition = ChoiceBox, GirlAudition
+            ChoiceBox = function(text, ...)
+                asked = asked + 1
+                if text:find("party", 1, true) then party_questions = party_questions + 1 end
+                ev("choice")
+                if asked == 1 then return answer end
+                return 1
+            end
+            GirlAudition = function(g) auditions = auditions + 1 end
+            local ok, err = pcall(LadyOfNegotiableAffection, addict)
+            ChoiceBox, GirlAudition = real_choice, real_audition
+            if not ok then return "error:" .. tostring(err) end
+            local acquired = 0
+            for _, e in ipairs(events) do if e == "girl" then acquired = acquired + 1 end end
+            return string.format("asked=%d auditions=%d party_questions=%d acquired=%d", asked, auditions, party_questions, acquired)
+        end
+
+        function CumAddictFree() return cum_addict(0) end
+        function CumAddictParty() return cum_addict(1) end
+
         function Run()
             local problems = {}
             local images = 0
@@ -954,4 +990,24 @@ TEST_CASE("pregnancy settings are described correctly") {
     CHECK(contains(monster, "monster"));
     CHECK(!contains(monster, "human"));
     CHECK(!contains(g_Game->settings().get_description(settings::PREG_GOOD_FACTOR), "?"));
+}
+
+TEST_CASE("the cum addict in town is only asked once") {
+    ensure_game();
+    std::ifstream file("Resources/Scripts/MeetTownDefault.lua");
+    REQUIRE(file.good());
+    std::stringstream buffer;
+    buffer << file.rdbuf();
+    sTestScript test(std::string(MEET_TOWN_PREFIX) + buffer.str() + MEET_TOWN_SUFFIX);
+
+    auto run = [&](const char* function) {
+        auto result = test.script.RunSynchronous(function, {});
+        REQUIRE(std::holds_alternative<std::string>(result));
+        return std::get<std::string>(result);
+    };
+    // "I don't pay for sex, girl": she does it for free and joins you
+    CHECK(run("CumAddictFree") == "asked=1 auditions=0 party_questions=0 acquired=1");
+    // "I like parties": the audition follows, and that is the end of it. (It used to go on with a description of the
+    // girl, the normal "party" question and then another audition.)
+    CHECK(run("CumAddictParty") == "asked=1 auditions=1 party_questions=0 acquired=0");
 }

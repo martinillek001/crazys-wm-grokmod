@@ -131,6 +131,9 @@ Implemented by Whoremaster (PRs #1-#5).
   AUTO/ON/OFF and WEBP_ROOT). Builds without libwebpdemux, which includes Windows builds with the bundled libraries
   (they only have the libwebp decoder), just say that animated WebP is not available instead of showing a warning;
   the README explains how to get it on Windows. (Implemented by Whoremaster)
+* The girl in town who is a cum addict no longer asks the second question and holds a second audition after you
+  accept her "I like parties" offer; that answer now ends the encounter after the audition. (Implemented by
+  Whoremaster)
 
 # Version 7.2.2alpha3
 Bugfix release
