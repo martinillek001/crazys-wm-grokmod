@@ -124,6 +124,7 @@ end
 
 ---@param girl wm.Girl
 function DecentCitizen(girl)
+    wm.UpdateImage(wm.IMG.PROFILE)
     Dialog("You notice an attractive woman walking the same way as you. She looks over her shoulder and smiles to herself.")
     GirlDescription(girl)
     if girl:has_trait(wm.TRAITS.FLEET_OF_FOOT) then
@@ -156,6 +157,8 @@ function DefendBrothel(girl)
     Dialog("Your guards are fighting back, but are having a hard time. You watch the fight for a moment and notice that a mage is paralyzing your guards one by one.")
     Dialog("Fortunately, you and your bodyguards have arrived behind the attackers, and they apparently have not detected you.")
     Dialog("You tell your guards to wait until they see the mage fall, and then to attack the enemy gang from behind.")
+    -- the mage is in front of you
+    wm.UpdateImage(wm.IMG.PROFILE)
     local fight = ChoiceBox("You sneak up behind the mage.", "End this quickly. Strike to kill.", "She\'s cute. Strike to capture her.")
     if fight == 0 then
         Dialog("You grin evilly as you strike. \"Die, bitch!\"")
@@ -758,6 +761,7 @@ function GroupStreets(girl, dangerLev)
         return
     elseif (dangerLev == 1) then
         local score = 0
+        wm.UpdateImage(wm.IMG.PROFILE)
         Dialog("A streetwalker notices you walking about the peaceful streets, guarded by a full crew of a dozen toughs.")
         Dialog("She starts laughing. \"What brings a tough guy like you to this neighborhood? You must find us whores pretty scary to need that much backup.\"")
         GirlDescription(girl)
@@ -922,6 +926,7 @@ function GroupStreets(girl, dangerLev)
         LadyOfNegotiableAffection(girl)
         return
     end
+    wm.UpdateImage(wm.IMG.PROFILE)
     Dialog("As your group makes your way through the streets, a beggar girl asks for some money.")
     Dialog(RandomChoice("Girl: \"Please, sir, you are obviously wealthy, and I haven't eaten for two days.\"",
                         "Girl: \"Mister, can you spare a little change for a pretty girl down on her luck?\"",
@@ -1028,6 +1033,7 @@ function GroupShopping(girl, dangerLev)
     elseif dangerLev == 3 then
         Dialog("Despite the dangerous streets, you are determined to get a birthday present for one of your favorite girls.")
         Dialog("She has dropped hints that she wants a pearl necklace from one of the best jewelers in town.")
+        wm.UpdateImage(wm.IMG.PROFILE)
         Dialog("But when you get to the shop, you find it has burned to the ground. You recognize one of the clerks. \"What happened here?\"")
         Dialog("Girl: \"Our owner was paying protection to the local crime boss, but then another gang tried to move in.\"")
         Dialog("The owner refused to pay twice, so they killed him and burned the shop.\"")
@@ -1092,6 +1098,8 @@ end
 
 ---@param girl wm.Girl
 function LadyOfNegotiableAffection(girl)
+    -- she is in view from the first line on
+    wm.UpdateImage(wm.IMG.PROFILE)
     if girl:has_trait(wm.TRAITS.CUM_ADDICT) then
         Dialog("A girl is standing on the street corner. She eyes you hungrily. \"Hey, good-looking...  Wanna party?\"")
         GirlDescription(girl)
@@ -1308,6 +1316,7 @@ end
 
 ---@param girl wm.Girl
 function ShakeDown(girl)
+    wm.UpdateImage(wm.IMG.PROFILE)
     Dialog("A pretty girl approaches you. \"C\'mon, mister, let\'s have some fun!\"")
     girl:add_trait(wm.TRAITS.BRUISES)
     GirlDescription(girl)

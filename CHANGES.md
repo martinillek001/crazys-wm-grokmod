@@ -109,6 +109,9 @@ Implemented by Whoremaster (PRs #1-#5).
   frame rate that the file reports (which is wrong for raw MPEG streams: 25 FPS), and frames without a timestamp are
   placed on the exact timeline of the video instead of each being shown for the rounded duration of a frame (41.67ms
   became 42ms, 0.8% too slow). (Implemented by Whoremaster)
+* The picture of the girl met in town is now shown at the moment she appears in every scenario that presents her,
+  not only when she is described (it was missing for the church defence, the jewellery shop clerk and the first
+  lines of the street, beggar, prostitute and shake down encounters). (Implemented by Whoremaster)
 
 # Version 7.2.2alpha3
 Bugfix release
