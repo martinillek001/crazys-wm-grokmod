@@ -1121,7 +1121,9 @@ function LadyOfNegotiableAffection(girl)
             wm.AcquireGirl(girl)
             return
         else
+            -- the cum addict has been dealt with, don't go on with the questions of the other girls
             GirlAudition(girl)
+            return
         end
     elseif girl:has_trait(wm.TRAITS.HOMELESS) then
         Dialog("A desperate looking girl is sitting on the sidewalk as you go by, a small bundle of possessions at her feet. \"Hey, mister. Can you help a girl out?\"")
