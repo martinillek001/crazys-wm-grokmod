@@ -59,7 +59,7 @@
     cItemTransferTests.cpp. Probably this was the same bug as above, seen after pressing the buy button.)
   - [x] Equip / unequip shown simultaneously (done by Whoremaster)
 * [x] gracefully handle missing/corrupt config file (done by Whoremaster)
-* [ ] animated webps don't load
+* [x] animated webps don't load (done by Whoremaster)
 * [ ] WalkTown image appears too early
 * [ ] Check spawning of "Your daughter" girls
 * [ ] Player seems to impregnate with 100% no matter settings.

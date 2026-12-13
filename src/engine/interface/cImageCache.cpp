@@ -24,6 +24,9 @@
 #include "CLog.h"
 #include "ffmpeg.h"
 #include "interface/AnimationTiming.h"
+#include "interface/WebpAnimation.h"
+#include <fstream>
+#include <iterator>
 
 #include <string>
 #include <stdexcept>
@@ -370,8 +373,8 @@ public:
                                      SWS_BILINEAR | SWS_ACCURATE_RND, nullptr, nullptr, nullptr)) {
         if (!m_Context) {
             g_LogFile.error("ffmpeg", "Impossible to create scale context for the conversion fmt: ",
-                            av_get_pix_fmt_name(src_fmt), " s: ", src_w, "x", src_h, " ->  fmt: ",
-                            av_get_pix_fmt_name(dst_fmt), " s: ", dst_w, "x", dst_h);
+                            ffmpeg::pixel_format_name(src_fmt), " s: ", src_w, "x", src_h, " ->  fmt: ",
+                            ffmpeg::pixel_format_name(dst_fmt), " s: ", dst_w, "x", dst_h);
         }
     }
     ~sConverter() {
@@ -380,6 +383,13 @@ public:
 
     void scale(const AVFrame* src, ffmpeg::sImageBuffer& target) {
         sws_scale(m_Context, src->data, src->linesize, 0, src->height, target.Data, target.Linesize);
+    }
+
+    /// scale a single plane (e.g. RGBA) image
+    void scale(const std::uint8_t* src, int linesize, int height, ffmpeg::sImageBuffer& target) {
+        const std::uint8_t* data[4] = {src, nullptr, nullptr, nullptr};
+        int lines[4] = {linesize, 0, 0, 0};
+        sws_scale(m_Context, data, lines, 0, height, target.Data, target.Linesize);
     }
 private:
     SwsContext* m_Context;
@@ -424,7 +434,7 @@ void ReadMovie(std::string& file_name, sLoadImageParams params, int& last_frame_
 
     AVPixelFormat src_fmt = ctx->pix_fmt;
     if(src_fmt == AV_PIX_FMT_NONE) {
-        g_LogFile.template warning("ffmpeg", "Pixel format not set for file ", file_name, " Note that animated webp's are currently unsupported.");
+        g_LogFile.template warning("ffmpeg", "Pixel format not set for file ", file_name, ", cannot load it.");
         return;
     }
     sConverter converter{ctx->width, ctx->height, src_fmt,
@@ -451,6 +461,44 @@ void ReadMovie(std::string& file_name, sLoadImageParams params, int& last_frame_
         av_packet_unref(&pkt);
     }
     decode_packet(ctx, frame, nullptr, converter_callback);
+}
+
+/// Reads the whole file. Returns an empty vector if it cannot be read.
+static std::vector<std::uint8_t> read_whole_file(const std::string& file_name) {
+    std::ifstream file(file_name, std::ios::binary);
+    if(!file)
+        return {};
+    return {std::istreambuf_iterator<char>(file), std::istreambuf_iterator<char>()};
+}
+
+/// Like ReadMovie, but for animated WebP files, which ffmpeg cannot decode.
+template<class F>
+void ReadWebpAnimation(const std::vector<std::uint8_t>& file_data, sLoadImageParams params, int& last_frame_delay,
+                       F&& callback) {
+    auto animation = webp::decode(file_data.data(), file_data.size());
+    if(animation.Frames.empty() || animation.Width <= 0 || animation.Height <= 0) {
+        throw std::runtime_error("WebP animation does not contain any frames");
+    }
+
+    std::vector<long> end_times;
+    for(const auto& frame : animation.Frames) {
+        end_times.push_back(frame.EndTimeMs);
+    }
+    auto start_times = webp::start_times(end_times);
+    last_frame_delay = webp::last_frame_duration(end_times);
+
+    sImageSize target = ensure_minimum_dimensions(animation.Width, animation.Height, params.MinWidth, params.MinHeight, params.KeepRatio);
+    target = ensure_maximum_dimensions(target.Width, target.Height, params.MaxWidth, params.MaxHeight, params.KeepRatio);
+    keep_ratio_rescaling(animation.Width, animation.Height, target.Width, target.Height);
+
+    sConverter converter{animation.Width, animation.Height, AV_PIX_FMT_RGBA,
+                         target.Width, target.Height, AV_PIX_FMT_RGBA};
+    ffmpeg::sImageBuffer converted(target.Width, target.Height, AV_PIX_FMT_RGBA);
+    for(std::size_t i = 0; i < animation.Frames.size(); ++i) {
+        converter.scale(animation.Frames[i].RGBA.data(), animation.Width * 4, animation.Height, converted);
+        sFrameData data{converted.Data[0], converted.Linesize[0], target.Width, target.Height, start_times[i]};
+        callback(data);
+    }
 }
 
 cAnimatedSurface cImageCache::LoadFfmpeg(std::string movie, sLoadImageParams params) {
@@ -486,7 +534,18 @@ cAnimatedSurface cImageCache::LoadFfmpeg(std::string movie, sLoadImageParams par
     };
     int last_frame_delay = 0;
     try {
-        ReadMovie(movie, params, last_frame_delay, frame_handler);
+        // FFmpeg cannot read animated WebP files
+        std::vector<std::uint8_t> file_data;
+        bool use_webp = false;
+        if(webp::is_supported()) {
+            file_data = read_whole_file(movie);
+            use_webp = webp::is_animated(file_data.data(), file_data.size());
+        }
+        if(use_webp) {
+            ReadWebpAnimation(file_data, params, last_frame_delay, frame_handler);
+        } else {
+            ReadMovie(movie, params, last_frame_delay, frame_handler);
+        }
     } catch (std::exception& error) {
         g_LogFile.error("ffmpeg", "Error when trying to load image/video from '", movie, "': ", error.what());
         return {};

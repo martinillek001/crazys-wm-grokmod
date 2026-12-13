@@ -135,6 +135,13 @@ bool ffmpeg::receive_frame(AVCodecContext* ctx, AVFrame* frame) {
     return true;
 }
 
+const char* ffmpeg::pixel_format_name(AVPixelFormat format) {
+    // av_get_pix_fmt_name returns nullptr for unknown formats (e.g. AV_PIX_FMT_NONE). Streaming a nullptr into the
+    // log turns the log stream bad, and all further log messages are lost.
+    const char* name = av_get_pix_fmt_name(format);
+    return name ? name : "<unknown>";
+}
+
 void ffmpeg::open(AVCodecContext* ctx, const AVCodec* codec, AVDictionary** options) {
     if(!ctx)
         throw std::logic_error("context must not be nullptr");
@@ -146,7 +153,7 @@ void ffmpeg::open(AVCodecContext* ctx, const AVCodec* codec, AVDictionary** opti
 
     /// TODO this message is wrong for audio codecs
     g_LogFile.info("ffmpeg", "Opened video stream with pixel format ",
-                   av_get_pix_fmt_name(ctx->pix_fmt));
+                   pixel_format_name(ctx->pix_fmt));
 }
 
 void ffmpeg::unref(ffmpeg::Frame& frame) {

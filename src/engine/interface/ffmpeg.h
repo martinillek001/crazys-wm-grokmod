@@ -87,6 +87,9 @@ namespace ffmpeg {
         if(!sent) decode_packet(ctx, frame, pkt, std::forward<F>(callback));
     }
 
+    /// Name of a pixel format for logging. Never returns nullptr, unlike av_get_pix_fmt_name.
+    const char* pixel_format_name(AVPixelFormat format);
+
     void open(AVCodecContext* ctx, const AVCodec* codec, AVDictionary** options = nullptr);
     inline void open(CodecContext& ctx, const AVCodec* codec, AVDictionary** options = nullptr) {
         open(ctx.get(), codec, options);
