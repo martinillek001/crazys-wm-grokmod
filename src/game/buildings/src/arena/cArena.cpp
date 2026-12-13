@@ -30,6 +30,10 @@
 
 extern cRng             g_Dice;
 
+namespace settings {
+    extern const char* WORLD_ENCOUNTER_UNIQUE_ARENA;
+}
+
 // // ----- Strut sArena Create / destroy
 sArena::sArena() : cBuilding(BuildingType::ARENA, "Arena")
 {
@@ -38,6 +42,7 @@ sArena::sArena() : cBuilding(BuildingType::ARENA, "Arena")
     m_MatronJob = JOB_DOCTORE;
     m_MeetGirlData.Spawn = SpawnReason::ARENA;
     m_MeetGirlData.Event = events::GIRL_MEET_ARENA;
+    m_MeetGirlData.UniqueChanceSetting = settings::WORLD_ENCOUNTER_UNIQUE_ARENA;
 }
 
 sArena::~sArena() = default;

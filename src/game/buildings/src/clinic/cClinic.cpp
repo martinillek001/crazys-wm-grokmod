@@ -31,6 +31,10 @@
 
 extern cRng    g_Dice;
 
+namespace settings {
+    extern const char* WORLD_ENCOUNTER_UNIQUE_CLINIC;
+}
+
 extern const char* const CarePointsBasicId = "CarePointsBasic";
 extern const char* const CarePointsGoodId = "CarePointsGood";
 extern const char* const DoctorInteractionId = "DoctorInteraction";
@@ -43,6 +47,7 @@ sClinic::sClinic() : cBuilding(BuildingType::CLINIC, "Clinic")
     m_MatronJob = JOB_CHAIRMAN;
     m_MeetGirlData.Spawn = SpawnReason::CLINIC;
     m_MeetGirlData.Event = events::GIRL_MEET_CLINIC;
+    m_MeetGirlData.UniqueChanceSetting = settings::WORLD_ENCOUNTER_UNIQUE_CLINIC;
 
     declare_resource(CarePointsBasicId);
     declare_resource(CarePointsGoodId);

@@ -19,7 +19,7 @@
   - [ ] Torturer
   - [ ] PersonalBedWarmer
   - [ ] Free Time
-* [ ] adjustable unique chance for overworld encounters
+* [x] adjustable unique chance for overworld encounters
 
 ## Scripting
 * [ ] Extend lua scripting to cover everything the old scripts did
