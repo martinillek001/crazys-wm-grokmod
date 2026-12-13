@@ -1087,7 +1087,7 @@ void cJobManager::customer_rape(sGirl& girl, int numberofattackers)
     if (attacktype == SKILL_GROUP || attacktype == SKILL_NORMALSEX)
     {
         Cust.m_IsWoman = false;
-        preg = !girl.calc_group_pregnancy(Cust, false);
+        preg = !girl.calc_group_pregnancy(Cust, 1.0);
     }
     if (attacktype == SKILL_LESBIAN)
     {

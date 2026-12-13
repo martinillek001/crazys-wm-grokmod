@@ -355,19 +355,28 @@ int sLuaGirl::get_first_name(lua_State *L) {
     return 1;
 }
 
+namespace settings {
+    extern const char* PREG_GOOD_FACTOR;
+}
+
 namespace {
     /// The scripts call 'girl:calc_player_pregnancy(good, factor)', i.e. the factor is the third argument on the
     /// stack (after the girl and 'good'). It used to be read as the second one, so all factors were ignored.
     /// Also still accept 'girl:calc_player_pregnancy(factor)'.
+    /// If 'good' is true (both parties enjoyed it), the factor is multiplied by the setting 'pregnancy.good_sex_factor'.
     double get_pregnancy_factor(lua_State* L) {
         int factor_index = 3;
         if (lua_gettop(L) == 2 && lua_isnumber(L, 2)) {
             factor_index = 2;
         }
-        if (lua_gettop(L) < factor_index || lua_isnil(L, factor_index)) {
-            return 1.0;
+        double factor = 1.0;
+        if (lua_gettop(L) >= factor_index && !lua_isnil(L, factor_index)) {
+            factor = luaL_checknumber(L, factor_index);
         }
-        return luaL_checknumber(L, factor_index);
+        if (factor_index == 3 && lua_isboolean(L, 2) && lua_toboolean(L, 2)) {
+            factor *= g_Game->settings().get_float(settings::PREG_GOOD_FACTOR);
+        }
+        return factor;
     }
 }
 
@@ -375,7 +384,8 @@ int sLuaGirl::calc_player_pregnancy(lua_State *L) {
     auto& girl = check_type(L, 1);
 
     double factor = get_pregnancy_factor(L);
-    bool preg = girl.calc_pregnancy(&g_Game->player(), factor);
+    // The scripts announce the pregnancy themselves (they get the result), so don't show a second message here.
+    bool preg = girl.calc_pregnancy(&g_Game->player(), factor, true);
     lua_pushboolean(L, !preg);
     return 1;
 }

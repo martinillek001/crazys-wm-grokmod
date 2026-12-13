@@ -104,6 +104,16 @@ Implemented by Whoremaster (PRs #1-#5).
   monster chances (25% * 25% = 6.25% with the default settings). The factor that scripts pass to
   `calc_player_pregnancy` / `calc_group_pregnancy` was also ignored (the lua call reads it from the wrong argument),
   and fractions of a percent in the pregnancy chances were rounded down. (Implemented by Whoremaster)
+* The 'good sex' argument of the scripting functions calc_player_pregnancy and calc_group_pregnancy now multiplies
+  the pregnancy chance by the setting "Good Preg Factor" (pregnancy.good_sex_factor, default 2), which now also has
+  a description. (Implemented by Whoremaster)
+* Scripts that make the player impregnate a girl no longer cause a second "has gotten pregnant" message in addition
+  to their own dialog. (Implemented by Whoremaster)
+* Fixed the descriptions of the human and monster miscarriage settings, which were swapped. (Implemented by
+  Whoremaster)
+* Girls could never get pregnant from the "tie her up" and "have sex" options of the bed warmer job, or when customers
+  assault and rape them, because the old 'good sex' flag was passed as the chance factor (zero). (Implemented by
+  Whoremaster)
 
 # Version 7.2.2alpha3
 Bugfix release
