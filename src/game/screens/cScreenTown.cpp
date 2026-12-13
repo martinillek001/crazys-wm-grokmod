@@ -188,10 +188,12 @@ void cScreenTown::do_walk()
         return;
     }
 
+    // The picture of the girl is not shown here: She has not been met yet, the scripts start with the guard at the
+    // brothel entrance and only later get to her. (Showing the picture now gave away the girl before the story
+    // had even started.) The scripts show her with wm.UpdateImage when she appears.
     if (m_GirlImage_id != -1)
     {
-        PrepareImage(m_GirlImage_id, *m_MeetingGirl, EImageBaseType::PROFILE);
-        HideWidget(m_GirlImage_id, false);
+        HideWidget(m_GirlImage_id, true);
     }
 
     m_MeetingGirl->TriggerEvent("girl:meet:town");

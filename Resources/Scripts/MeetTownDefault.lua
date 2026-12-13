@@ -510,6 +510,8 @@ end
 
 ---@param girl wm.Girl
 function GirlDescription(girl)
+    -- this is where the player first sees her, so this is where her picture appears
+    wm.UpdateImage(wm.IMG.PROFILE)
     local desc = ""
     local debug = 2
     if girl:has_trait(wm.TRAITS.UNDEAD, wm.TRAITS.SKELETON, wm.TRAITS.ZOMBIE) then
