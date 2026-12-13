@@ -20,6 +20,7 @@
 #include <deque>
 #include <filesystem>
 #include <fstream>
+#include <sstream>
 #include "doctest.h"
 #include "IGame.h"
 #include "cInventory.h"
@@ -725,4 +726,114 @@ TEST_CASE("lua player pregnancy") {
 
     g_Game->settings().set_value(settings::PREG_CHANCE_GIRL, old_girl);
     g_Game->settings().set_value(settings::PREG_CHANCE_PLAYER, old_player);
+}
+
+
+namespace {
+    /// Replaces the game's functions by stand-ins that only record what the script does.
+    const char* MEET_TOWN_PREFIX = R"LUA(
+        local events = {}
+        local function ev(e) events[#events + 1] = e end
+        local names = setmetatable({}, {__index = function(_, k) return k end})
+        local girl_methods = {__index = function(_, k)
+            if k == "has_trait" or k == "obey_check" or k == "skill_check" or k == "check_virginity" then
+                return function() return math.random(100) <= 30 end
+            end
+            return function() return 0 end
+        end}
+        local function new_girl() return setmetatable({}, girl_methods) end
+        local girl = new_girl()
+        wm = setmetatable({
+            TRAITS = names, IMG = names, ACTIVITIES = names, STATUS = names, STATS = names, SKILLS = names,
+            Percent = function(p) return math.random(100) <= p end,
+            Range = function(a, b) return math.random(a, b) end,
+            UpdateImage = function() ev("image") end,
+            AcquireGirl = function() ev("girl") end,
+            CreateRandomGirl = new_girl,
+        }, {__index = function(_, k)
+            -- constants (wm.SPAWN, ...) are in capitals, everything else is a function
+            if k:upper() == k then return names end
+            return function() return 0 end
+        end})
+        function Dialog(text) ev("dialog:" .. tostring(text)) end
+        function ChoiceBox(text, ...) ev("choice") return math.random(0, select('#', ...) - 1) end
+        function RandomChoice(...) local n = select('#', ...) return (select(math.random(1, n), ...)) end
+    )LUA";
+
+    /// Runs the entry points of the script over and over with random decisions, and checks that the picture of
+    /// the girl is shown before she is presented.
+    const char* MEET_TOWN_SUFFIX = R"LUA(
+        local function check(name, first_required)
+            local seen_image, seen_choice = false, false
+            for _, e in ipairs(events) do
+                if e == "image" then
+                    if name == "MeetTown" and not seen_choice then return "image before the guard is done" end
+                    seen_image = true
+                elseif e == "choice" then
+                    seen_choice = true
+                elseif e == "girl" or e:sub(1, 12) == "dialog:Girl:" then
+                    if not seen_image then return "girl presented without an image: " .. e:sub(1, 60) end
+                elseif e:sub(1, 7) == "dialog:" and first_required and not seen_image then
+                    return "text before the image: " .. e:sub(1, 60)
+                end
+            end
+            return nil
+        end
+
+        local entries = {
+            {"MeetTown", function() MeetTown(girl) end},
+            {"DecentCitizen", function() DecentCitizen(girl) end, true},
+            {"LadyOfNegotiableAffection", function() LadyOfNegotiableAffection(girl) end, true},
+            {"ShakeDown", function() ShakeDown(girl) end, true},
+            {"SoloEncounter", function() SoloEncounter(girl) end, true},
+            {"StripperOrWaitress", function() StripperOrWaitress(girl, 1) end},
+            {"DefendBrothel", function() DefendBrothel(girl) end},
+        }
+        for danger = 1, 3 do
+            for _, name in ipairs({"SoloStreets", "SoloShopping", "SoloChurch", "GroupStreets", "GroupStripClub",
+                                   "GroupShopping", "GroupChurch"}) do
+                table.insert(entries, {name .. danger, function() _G[name](girl, danger) end})
+            end
+        end
+
+        function Run()
+            local problems = {}
+            local images = 0
+            for _, entry in ipairs(entries) do
+                for run = 1, 300 do
+                    math.randomseed(run)
+                    events = {}
+                    local ok, err = pcall(entry[2])
+                    if not ok then
+                        problems[#problems + 1] = entry[1] .. ": error " .. tostring(err)
+                    else
+                        local problem = check(entry[1], entry[3])
+                        if problem then problems[#problems + 1] = entry[1] .. ": " .. problem end
+                        for _, e in ipairs(events) do if e == "image" then images = images + 1 break end end
+                    end
+                end
+            end
+            if #problems > 0 then return "problems:" .. #problems .. " first: " .. problems[1] end
+            return "ok:" .. images
+        end
+    )LUA";
+}
+
+TEST_CASE("meeting a girl in town shows her picture when she is presented") {
+    ensure_game();
+    std::ifstream file("Resources/Scripts/MeetTownDefault.lua");
+    REQUIRE(file.good());
+    std::stringstream buffer;
+    buffer << file.rdbuf();
+
+    sTestScript test(std::string(MEET_TOWN_PREFIX) + buffer.str() + MEET_TOWN_SUFFIX);
+    auto result = test.script.RunSynchronous("Run", {});
+    REQUIRE(std::holds_alternative<std::string>(result));
+    auto text = std::get<std::string>(result);
+    INFO(text);
+    CHECK(text.substr(0, 3) == "ok:");
+    // the scenarios do get to the point where she is shown (a good part of all runs)
+    if (text.substr(0, 3) == "ok:") {
+        CHECK(std::stoi(text.substr(3)) > 1000);
+    }
 }

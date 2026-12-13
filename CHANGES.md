@@ -104,6 +104,9 @@ Implemented by Whoremaster (PRs #1-#5).
   monster chances (25% * 25% = 6.25% with the default settings). The factor that scripts pass to
   `calc_player_pregnancy` / `calc_group_pregnancy` was also ignored (the lua call reads it from the wrong argument),
   and fractions of a percent in the pregnancy chances were rounded down. (Implemented by Whoremaster)
+* The picture of the girl met in town is now shown at the moment she appears in every scenario that presents her,
+  not only when she is described (it was missing for the church defence, the jewellery shop clerk and the first
+  lines of the street, beggar, prostitute and shake down encounters). (Implemented by Whoremaster)
 
 # Version 7.2.2alpha3
 Bugfix release
