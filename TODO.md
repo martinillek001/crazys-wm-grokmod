@@ -19,15 +19,15 @@
   - [ ] Torturer
   - [ ] PersonalBedWarmer
   - [ ] Free Time
-* [x] adjustable unique chance for overworld encounters
+* [x] adjustable unique chance for overworld encounters (done by Whoremaster)
 
 ## Scripting
 * [ ] Extend lua scripting to cover everything the old scripts did
 * [ ] New Commands:
-  - [x] Player inventory
+  - [x] Player inventory (done by Whoremaster)
 * [ ] New Triggers:
-  - [x] OnBought
-  - [x] Next Week
+  - [x] OnBought (done by Whoremaster)
+  - [x] Next Week (done by Whoremaster)
   
 ## Movies
 * [ ] More text variety

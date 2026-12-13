@@ -1,3 +1,39 @@
+# Unreleased
+Implemented by Whoremaster (PRs #1-#5).
+
+## Features
+* The unique girl chance is now configurable per overworld encounter location via the
+  `world.encounter.arena.unique_chance`, `world.encounter.clinic.unique_chance` and
+  `world.encounter.studio.unique_chance` settings (default 50%), alongside the existing
+  `world.encounter.unique_chance` for town walks. They are shown in the in-game settings
+  screen and included in the Easy/Medium/Hard presets. (PR #1)
+* New Lua commands for the player inventory: `wm.PlayerHasItem(name [, amount])`,
+  `wm.GetPlayerItemCount(name)`, `wm.GivePlayerItem(name [, amount])` and
+  `wm.TakePlayerItem(name [, amount])`. (PR #3)
+* New Lua triggers: `girl:bought` (OnBought, `OnBought.lua`, fired for each girl bought at the
+  slave market, overridable per girl) and the global event `next-week` (Next Week,
+  `NextWeek.lua`, run during `cGame::NextWeek`). Both default to no-op scripts. (PR #3)
+
+## Engine & Testing
+* `cGame` messaging is decoupled from the window manager via the new `IMessageSink` interface
+  and `has_window_manager()`. Without a UI, messages go to the log, so `cGame::NextWeek()` can
+  run in headless unit tests; behaviour in the game with UI is unchanged. (PR #4)
+* New unit tests: Lua scripting (`scripting_tests.cpp`), headless `cGame::NextWeek()`
+  (`cGameTests.cpp`) and tax calculation (`cTaxesTests.cpp`).
+
+## Bugfixes
+* Fixed building with modern compilers and libraries: missing `<cstdint>` includes, `SDL_ttf`
+  `TTF_Font` declaration, `const AVCodec*` for FFmpeg 5+, `#pragma region` inside if/else chains,
+  `std::get` for `std::variant` in tests, and assignment LHS validation in text actions. (PR #2)
+* Async Lua scripts: scripts that finish without yielding no longer set the done callback on an
+  already destroyed thread; a failing script now also signals completion so it cannot block the
+  global event queue; `cGame::RunNextEvent` no longer pops a queued event twice. (PR #3)
+* City hall influence never reduced taxes because of an integer division (`lowerBy / 100` was
+  always 0). Influence now lowers the tax rate for both the player and rivals, down to the
+  minimum tax rate. (PR #5)
+* The bribery hint in the tax handling never appeared because it checked `m_Influence < 0`;
+  the condition is now `m_Influence <= 0`. (PR #5)
+
 # Version 7.2.2alpha3
 Bugfix release
 * Bedwarmer job now also allowed for slave girls
