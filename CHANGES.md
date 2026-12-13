@@ -91,6 +91,9 @@ Implemented by Whoremaster (PRs #1-#5).
   one frame per call and restarted its timer, so animations played too slowly whenever the screen was updated less
   often than the frames changed. Frames whose time is over are now skipped and the left over time is kept. Also
   replaced the deprecated `av_init_packet` with `av_packet_alloc`. (Implemented by Whoremaster)
+* When walking around town, the picture of the girl you are going to meet is no longer shown right when you press
+  the button, before the story (the guard at the entrance, choosing where to go) has even started. It now appears
+  when she is first described in the story. (Implemented by Whoremaster)
 
 # Version 7.2.2alpha3
 Bugfix release
