@@ -31,3 +31,13 @@ TEST_CASE("bribery hint is shown only without influence") {
     CHECK_FALSE(should_suggest_bribing_officials(19));
     CHECK_FALSE(should_suggest_bribing_officials(100));
 }
+
+TEST_CASE("rival tax rate uses the same fraction scale (hardcoded 6% base, 1% minimum)") {
+    // cRival.cpp: effective_tax_rate(0.06, 0.01, rival->m_Influence)
+    CHECK(effective_tax_rate(0.06, 0.01, 0) == doctest::Approx(0.06));
+    CHECK(effective_tax_rate(0.06, 0.01, 20) == doctest::Approx(0.05));
+    CHECK(effective_tax_rate(0.06, 0.01, 60) == doctest::Approx(0.03));
+    CHECK(effective_tax_rate(0.06, 0.01, 100) == doctest::Approx(0.01));
+    // exactly at the minimum stays at the minimum (old rival code used <= 0.01)
+    CHECK(effective_tax_rate(0.06, 0.01, 100) >= 0.01);
+}

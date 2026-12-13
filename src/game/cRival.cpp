@@ -17,6 +17,7 @@
 * along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 #include "cRival.h"
+#include "cTaxes.h"
 #include <sstream>
 #include "events.h"
 #include "IGame.h"
@@ -208,14 +209,8 @@ void cRivalManager::Update(int& NumPlayerBussiness)
         upkeep -= (curr->m_NumBars)*((g_Dice % 50) + 30);    // upkeep for buying barrels of booze
         upkeep -= (curr->m_NumGangs * 90);
 
-        float taxRate = 0.06f;    // normal tax rate is 6%
-        if (curr->m_Influence > 0)    // can you influence it lower
-        {
-            int lowerBy = curr->m_Influence / 20;
-            float amount = (float)(lowerBy / 100);
-            taxRate -= amount;
-            if (taxRate <= 0.01f) taxRate = 0.01f;
-        }
+        // normal tax rate is 6%, lowered by city hall influence down to 1% (rates are fractions)
+        double taxRate = effective_tax_rate(0.06, 0.01, curr->m_Influence);
         if (income > 0)
         {
             int tmp = income - (g_Dice % (int)(income*0.25f));    // launder up to 25% of gold
