@@ -70,6 +70,10 @@ Implemented by Whoremaster (PRs #1-#5).
   no image data and reports no pixel format), so they were silently dropped and no image was shown. They are now
   decoded with libwebp's animation decoder (libwebpdemux), including transparency and the per-frame durations.
   Builds without libwebpdemux, such as the bundled Windows libraries, still cannot show them. Also fixed the log message about the pixel format of a video, which printed a null pointer if the format is unknown and silenced all further log output. (Implemented by Whoremaster)
+* Fixed an off-by-one in `g_Dice.percent(double)`: it compared `1 + roll` with the threshold, so a 100% chance
+  failed one time in 100000 and 0.001% never happened. As a result, `RandomSelector` (used e.g. by
+  `GetRandomRivalWithGangs` and `GetRandomRivalWithBusinesses`) sometimes selected nothing although there were
+  candidates. (Implemented by Whoremaster)
 
 # Version 7.2.2alpha3
 Bugfix release
