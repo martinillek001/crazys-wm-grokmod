@@ -16,7 +16,7 @@
 * You should have received a copy of the GNU General Public License
 * along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
-#include "cChoiceMessage.h"
+#include "interface/cChoiceMessage.h"
 
 #include <memory>
 #include "interface/CGraphics.h"
@@ -31,57 +31,47 @@ cChoice::cChoice(int x, int y, int width, int height, int ID, std::string questi
         m_Font(GetGraphics().LoadFont(GetTheme().normal_font(), fontsize))
 {
     m_Font.SetColor(GetTheme().get_color(ChoiceMessageTextColor, {0, 0, 0}));
-    Question(std::move(question));
 
-    int MaxWidth = 0, MaxHeight = 0;
-    m_Font.GetSize(m_Question, MaxWidth, MaxHeight);
+    int question_width = 0, line_height = 0;
+    m_Font.GetSize(question.empty() ? "Select Choice" : question, question_width, line_height);
+    int widest = 0;
     for(auto& opt : options) {
         int nw;
-        m_Font.GetSize(opt, nw, MaxHeight);
-        if(nw > MaxWidth)
-            MaxWidth = nw;
+        m_Font.GetSize(opt, nw, line_height);
+        widest = std::max(widest, nw);
     }
-    int newHeight = MaxHeight * options.size() + 2;
 
-    if (newHeight > GetGraphics().GetHeight())
-        newHeight = GetGraphics().GetHeight() - 34;
-    if (MaxWidth > GetGraphics().GetWidth())
-        MaxWidth = GetGraphics().GetWidth() - 2;
+    // The entries have a little room to the right of the text, and the same width, no matter whether there is a scroll bar. The question is wrapped to that width.
+    int text_width = choice_layout::text_width(widest + 4, question_width, GetGraphics().GetWidth());
+    // (RenderMultilineText leaves 10 pixels of padding, and breaks a line that is exactly as wide as the limit)
+    Question(std::move(question), text_width + 11);
+    m_Layout = choice_layout::compute((int)options.size(), line_height, text_width, m_QuestionSurface.GetHeight(),
+                                      GetGraphics().GetWidth(), GetGraphics().GetHeight());
 
-    m_NumDrawnElements = newHeight / MaxHeight;
-    if (m_NumDrawnElements >= options.size()) {
-        m_ScrollDisabled = true;
-        m_eWidth = (MaxWidth);
-    } else
-        m_eWidth = (MaxWidth - (18));
-    m_eHeight = MaxHeight;
-
+    // the widget covers the list including the border
     m_CurrChoice = -1;
-    m_Width = MaxWidth;
-    m_Height = newHeight;
+    m_XPos = m_Layout.border.x;
+    m_YPos = m_Layout.border.y;
+    m_Width = m_Layout.border.w;
+    m_Height = m_Layout.border.h;
     m_FontSize = fontsize;
 
-    m_XPos = ((GetGraphics().GetWidth() / 2) - (m_Width / 2));
-    m_YPos = ((GetGraphics().GetHeight() / 2) - (m_Height / 2));
-
-
-    m_Border = GetGraphics().CreateSurface(m_Width + (m_ScrollDisabled ? 2 : 20), m_Height + 2,
+    auto background = GetTheme().get_color(ChoiceMessageBackgroundColor, {88, 163, 113});
+    m_Border = GetGraphics().CreateSurface(m_Layout.border.w, m_Layout.border.h,
                                            GetTheme().get_color(ChoiceMessageBorderColor, {0, 0, 0}));
-    m_Background = GetGraphics().CreateSurface(m_Width - (m_ScrollDisabled ? 0 : 18), m_Height,
-                                               GetTheme().get_color(ChoiceMessageBackgroundColor, {88, 163, 113}));
-    m_ElementBackground = GetGraphics().CreateSurface(
-            m_eWidth, m_eHeight,GetTheme().get_color(ChoiceMessageBackgroundColor, {88, 163, 113}));
+    m_Background = GetGraphics().CreateSurface(m_Layout.list.w, m_Layout.list.h, background);
+    m_ElementBackground = GetGraphics().CreateSurface(m_Layout.text_width, m_Layout.line_height, background);
     m_ElementSelectedBackground = GetGraphics().CreateSurface(
-            m_eWidth, m_eHeight,GetTheme().get_color(ChoiceMessageSelectedColor, {229, 227, 52}));
+            m_Layout.text_width, m_Layout.line_height, GetTheme().get_color(ChoiceMessageSelectedColor, {229, 227, 52}));
     m_HeaderBackground = GetGraphics().CreateSurface(
-            std::max(120, m_eWidth), 32,GetTheme().get_color(ChoiceMessageHeaderColor, {229, 227, 52}));
+            m_Layout.header.w, m_Layout.header.h, GetTheme().get_color(ChoiceMessageHeaderColor, {229, 227, 52}));
 
-    m_UpOn = LoadUIImage("Buttons", "UpOn.png", 16, 16);
-    m_UpOff = LoadUIImage("Buttons", "UpOff.png", 16, 16);
+    m_UpOn = LoadUIImage("Buttons", "UpOn.png", choice_layout::BUTTON_SIZE, choice_layout::BUTTON_SIZE);
+    m_UpOff = LoadUIImage("Buttons", "UpOff.png", choice_layout::BUTTON_SIZE, choice_layout::BUTTON_SIZE);
     m_CurrUp = m_UpOff;
 
-    m_DownOn = LoadUIImage("Buttons", "DownOn.png", 16, 16);
-    m_DownOff = LoadUIImage("Buttons", "DownOff.png", 16, 16);
+    m_DownOn = LoadUIImage("Buttons", "DownOn.png", choice_layout::BUTTON_SIZE, choice_layout::BUTTON_SIZE);
+    m_DownOff = LoadUIImage("Buttons", "DownOff.png", choice_layout::BUTTON_SIZE, choice_layout::BUTTON_SIZE);
     m_CurrDown = m_DownOff;
 
     for(std::size_t i = 0; i < options.size(); ++i) {
@@ -98,52 +88,43 @@ void cChoice::DrawWidget(const CGraphics &gfx) {
     if (m_Background && m_Border)
     {
         // blit to the screen
-        m_Border.DrawSurface(m_XPos, m_YPos);
-        m_Background.DrawSurface(m_XPos + 1, m_YPos + 1);
+        m_Border.DrawSurface(m_Layout.border.x, m_Layout.border.y);
+        m_Background.DrawSurface(m_Layout.list.x, m_Layout.list.y);
     }
 
     // Draw the heading text
     if (m_HeaderBackground)
     {
-        int y = m_YPos - m_QuestionSurface.GetHeight();
-        // TODO this does not belong into the loop! why is this here?
-        m_HeaderBackground = GetGraphics().CreateSurface(m_Border.GetWidth(), m_QuestionSurface.GetHeight(),
-                                                         GetTheme().get_color(ChoiceMessageHeaderColor, {229, 227, 52}));
-        m_HeaderBackground.DrawSurface(m_XPos, y);
-        m_QuestionSurface.DrawSurface(m_XPos, y);
+        m_HeaderBackground.DrawSurface(m_Layout.header.x, m_Layout.header.y);
+        m_QuestionSurface.DrawSurface(m_Layout.header.x, m_Layout.header.y);
     }
 
-    for (int i = m_Position, j = 0; i < num_choices() && j < m_NumDrawnElements; i++, j++)
+    for (int i = m_Position, j = 0; i < num_choices() && j < m_Layout.num_visible; i++, j++)
     {
-        // Draw the window
-        int y = (m_YPos + 1) + (m_eHeight*j);
+        auto entry = m_Layout.entry(j);
 
         // blit to the screen
         if (i == m_CurrChoice)
-            m_ElementSelectedBackground.DrawSurface(m_XPos + 1, y);
+            m_ElementSelectedBackground.DrawSurface(entry.x, entry.y);
         else
-            m_ElementBackground.DrawSurface(m_XPos + 1, y);
+            m_ElementBackground.DrawSurface(entry.x, entry.y);
 
         // draw the text
-        m_ChoicesSurface.at(i).DrawSurface(m_XPos + 1, y);
+        m_ChoicesSurface.at(i).DrawSurface(entry.x, entry.y);
     }
 
-
     // draw the up and down buttons
-    if (!m_ScrollDisabled)
+    if (m_Layout.scrollable())
     {
-        m_CurrUp.DrawSurface(m_XPos + m_Width - 17, m_YPos + 1);
-        m_CurrDown.DrawSurface(m_XPos + m_Width - 17, m_YPos + m_Height - 17);
+        auto up = m_Layout.up_button();
+        auto down = m_Layout.down_button();
+        m_CurrUp.DrawSurface(up.x, up.y);
+        m_CurrDown.DrawSurface(down.x, down.y);
     }
 }
 
-void cChoice::Question(std::string text) {
-    if (text.length() > 0) {
-        m_QuestionSurface = m_Font.RenderMultilineText(text, m_Width);
-    } else {
-        m_QuestionSurface = m_Font.RenderMultilineText("Select Choice", m_Width);
-    }
-
+void cChoice::Question(std::string text, int wrap_width) {
+    m_QuestionSurface = m_Font.RenderMultilineText(text.empty() ? "Select Choice" : text, wrap_width);
     m_Question = std::move(text);
 }
 
@@ -153,56 +134,56 @@ void cChoice::AddChoice(std::string text, int choiceID) {
 }
 
 void cChoice::HandleMouseMove(bool over, int x, int y) {
-    if(!over) {
+    m_MouseOver = over;
+    m_MouseX = x;
+    m_MouseY = y;
+    UpdateHover();
+}
+
+void cChoice::UpdateHover() {
+    if(!m_MouseOver) {
         m_CurrUp = m_UpOff;
         m_CurrDown = m_DownOff;
         return;
     }
     // check if over the buttons
-    if (!m_ScrollDisabled)
+    if (m_Layout.scrollable())
     {
-        bool up_status = x < m_XPos + m_Width - 1 && y < m_YPos + 17 && x > m_XPos - 16 + m_Width && y > m_YPos + 1;
-        bool down_status = x < m_XPos + m_Width - 1 && y < m_YPos + m_Height - 1 && x > m_XPos - 16 + m_Width &&
-                           y > m_YPos + m_Height - 17;
-
-        m_CurrUp = up_status ? m_UpOn : m_UpOff;
-        m_CurrDown = down_status ? m_DownOn : m_DownOff;
+        m_CurrUp = m_Layout.up_button().contains(m_MouseX, m_MouseY) ? m_UpOn : m_UpOff;
+        m_CurrDown = m_Layout.down_button().contains(m_MouseX, m_MouseY) ? m_DownOn : m_DownOff;
     }
 
     // now highlight the choice the mouse is over
-    m_CurrChoice = FindActive(x, y);
+    m_CurrChoice = FindActive(m_MouseX, m_MouseY);
 }
 
 int cChoice::FindActive(int x, int y) const {
-    for (int i = m_Position, j = 0; i < num_choices() && j < m_NumDrawnElements; i++, j++)
+    for (int i = m_Position, j = 0; i < num_choices() && j < m_Layout.num_visible; i++, j++)
     {
-        int cX = m_XPos + 1;
-        int cY = (m_YPos + 1) + (m_eHeight*j);
-
         // Check if over the item
-        if (x > cX && y > cY && x < cX + m_eWidth && y < cY + m_eHeight)
-        {
-            // then select it and deactivate the choice box;
+        if (m_Layout.entry(j).contains(x, y))
             return i;
-        }
     }
     return -1;
+}
+
+void cChoice::Scroll(int amount) {
+    m_Position = choice_layout::clamp_position(m_Position + amount, num_choices(), m_Layout.num_visible);
+    // the entries moved, but the mouse did not
+    UpdateHover();
 }
 
 bool cChoice::HandleClick(int x, int y, bool press) {
     if(press)  return false;
     // check for scroll buttons
-    if(!m_ScrollDisabled) {
-        // TODO these conditions need to be fixed
-        if (m_CurrUp.RawSurface() == m_UpOn.RawSurface()) {
-            if (m_Position - 1 >= 0)
-                m_Position--;
+    if(m_Layout.scrollable()) {
+        if (m_Layout.up_button().contains(x, y)) {
+            Scroll(-1);
             return true;
         }
 
-        if (m_CurrDown.RawSurface() == m_DownOn.RawSurface()) {
-            if (m_Position + m_NumDrawnElements < num_choices())
-                m_Position++;
+        if (m_Layout.down_button().contains(x, y)) {
+            Scroll(1);
             return true;
         }
     }
@@ -217,6 +198,13 @@ bool cChoice::HandleClick(int x, int y, bool press) {
     if (m_Callback) {
         m_Callback(m_CurrChoice);
     }
+    return true;
+}
+
+bool cChoice::HandleMouseWheel(bool down) {
+    if(!m_Layout.scrollable())
+        return false;
+    Scroll(down ? 1 : -1);
     return true;
 }
 
@@ -239,6 +227,10 @@ bool cChoice::HandleKeyPress(SDL_Keysym key) {
         m_CurrChoice++;
         if (m_CurrChoice > num_choices() - 1)
             m_CurrChoice = 0;
+    }
+    // make sure that the selection can be seen
+    if (m_CurrChoice >= 0) {
+        m_Position = choice_layout::scroll_to_show(m_Position, m_CurrChoice, num_choices(), m_Layout.num_visible);
     }
     return false;
 }

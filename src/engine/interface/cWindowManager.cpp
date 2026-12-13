@@ -22,7 +22,7 @@
 #include "interface/cWindowManager.h"
 #include "CLog.h"
 #include "widgets/cMessageBox.h"
-#include "cChoiceMessage.h"
+#include "interface/cChoiceMessage.h"
 #include "interface/cInterfaceObject.h"
 #include "interface/CGraphics.h"
 #include <tinyxml2.h>
@@ -331,7 +331,10 @@ CGraphics& cWindowManager::GetGraphics()
 }
 
 std::shared_ptr<cModalWindow> cWindowManager::GetModalWindow() {
-    std::shared_ptr<cModalWindow> choice_window = std::dynamic_pointer_cast<cModalWindow>(m_WindowStack.back());
+    // the stack is empty if no screen has been opened yet
+    std::shared_ptr<cModalWindow> choice_window;
+    if(!m_WindowStack.empty())
+        choice_window = std::dynamic_pointer_cast<cModalWindow>(m_WindowStack.back());
     bool is_new = false;
     if(!choice_window) {
         is_new = true;

@@ -64,4 +64,4 @@
 * [x] Check spawning of "Your daughter" girls (done by Whoremaster)
 * [x] Player seems to impregnate with 100% no matter settings. (done by Whoremaster)
 * [x] Investigate video files with 24 FPS frame rate (done by Whoremaster)
-* [ ] InputChoice graphic bugs when list needs scroll bar
+* [x] InputChoice graphic bugs when list needs scroll bar (done by Whoremaster)

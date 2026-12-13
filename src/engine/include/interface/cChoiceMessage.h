@@ -21,6 +21,7 @@
 #include "interface/cSurface.h"
 #include "interface/cFont.h"
 #include "interface/cInterfaceObject.h"
+#include "interface/cChoiceLayout.h"
 
 #include <string>
 #include <memory>
@@ -37,13 +38,20 @@ public:
 
     void DrawWidget(const CGraphics& gfx) override;
 
-    void Question(std::string text);
+    void Question(std::string text, int wrap_width);
     void AddChoice(std::string text, int choiceID);
     void SetCallback(std::function<void(int)> callback);
+
+    const choice_layout::sLayout& layout() const { return m_Layout; }
+    int position() const { return m_Position; }       // the index of the first visible entry
+    int selected() const { return m_CurrChoice; }     // the highlighted entry, or -1
 private:
     void HandleMouseMove(bool over, int x, int y) override;
     bool HandleClick(int x, int y, bool press) override;
     bool HandleKeyPress(SDL_Keysym key) override;
+    bool HandleMouseWheel(bool down) override;
+    void Scroll(int amount);
+    void UpdateHover();
     int FindActive(int x, int y) const;
 
     std::string m_Question;                        // `J` The question at the top of the choice box
@@ -59,12 +67,13 @@ private:
     cFont m_Font;
     int m_FontSize;
 
-    int m_NumDrawnElements;
-    int m_eWidth;
-    int m_eHeight;
-    int m_Position = 0;
+    choice_layout::sLayout m_Layout;
+    int m_Position = 0;                            // the index of the first visible entry
 
-    bool m_ScrollDisabled = false;
+    // where the mouse is
+    bool m_MouseOver = false;
+    int m_MouseX = 0;
+    int m_MouseY = 0;
     // the scroll button
     cSurface m_UpOn;
     cSurface m_DownOn;
