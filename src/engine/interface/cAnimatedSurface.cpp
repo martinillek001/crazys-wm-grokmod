@@ -22,6 +22,8 @@
 #include "CLog.h"
 #include "interface/cImageCache.h"
 #include <chrono>
+#include <vector>
+#include "interface/AnimationTiming.h"
 
 cAnimatedSurface::cAnimatedSurface(std::string file_name, std::vector<sAnimationFrame> frames) :
     m_FileName(std::move(file_name)),
@@ -39,20 +41,25 @@ void cAnimatedSurface::DrawSurface(int x, int y, SDL_Rect * clip) const
 
 void cAnimatedSurface::UpdateFrame()
 {
+    if(m_Frames.empty())
+        return;
+    auto now = std::chrono::high_resolution_clock::now();
     if (m_LastTime.time_since_epoch().count() == 0)
     {
-        m_LastTime = std::chrono::high_resolution_clock::now();
+        m_LastTime = now;
+        return;
     }
-    // TODO improve time keeping, once i now more about when UpdateFrame will be called
-    else if ((std::chrono::high_resolution_clock::now() - m_LastTime) >= std::chrono::milliseconds(m_Frames[m_CurrentFrame].delay)) {
-        m_CurrentFrame++;
-
-        if (m_CurrentFrame >= m_Frames.size()) {
-            m_CurrentFrame = 0;
-        }
-
-        m_LastTime = std::chrono::high_resolution_clock::now();
-    }
+    // Use the time that has actually passed: If UpdateFrame is called less often than the frames change (slow
+    // frame rate of the game, long frames), we skip frames instead of slowing the animation down, and the time
+    // that is left over is not lost. (This used to advance by at most one frame per call, and restart the timer.)
+    auto elapsed = std::chrono::duration_cast<std::chrono::microseconds>(now - m_LastTime).count();
+    m_LastTime = now;
+    std::vector<int> delays;
+    delays.reserve(m_Frames.size());
+    for(const auto& frame : m_Frames) delays.push_back(frame.delay);
+    auto pos = animation::advance_frames(delays, {std::size_t(m_CurrentFrame), m_TimeInFrameUs}, elapsed);
+    m_CurrentFrame = static_cast<int>(pos.Frame);
+    m_TimeInFrameUs = pos.TimeInFrameUs;
 }
 
 int cAnimatedSurface::GetWidth() const {

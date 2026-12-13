@@ -87,6 +87,10 @@ Implemented by Whoremaster (PRs #1-#5).
 * Shop: infinite items now really never run out while the shop carries them (they were stocked 1000 times and could
   be bought out until the next restock), and items sold to the shop are put on its shelves so they can be bought
   back at the full price, instead of being destroyed. (Implemented by Whoremaster)
+* Animations now advance by the time that has actually passed: `cAnimatedSurface::UpdateFrame` moved on by at most
+  one frame per call and restarted its timer, so animations played too slowly whenever the screen was updated less
+  often than the frames changed. Frames whose time is over are now skipped and the left over time is kept. Also
+  replaced the deprecated `av_init_packet` with `av_packet_alloc`. (Implemented by Whoremaster)
 
 # Version 7.2.2alpha3
 Bugfix release

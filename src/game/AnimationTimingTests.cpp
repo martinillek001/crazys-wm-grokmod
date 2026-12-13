@@ -96,3 +96,50 @@ TEST_CASE("animation frames are shown until the next frame starts") {
         CHECK(delays == std::vector<int>{40, 40, 40, 40, 40, 40});
     }
 }
+
+TEST_CASE("looping animations advance by the time that has passed") {
+    using animation::advance_frames;
+    using animation::sFramePosition;
+    std::vector<int> delays = {100, 200, 100};
+
+    SUBCASE("not enough time for the next frame") {
+        auto pos = advance_frames(delays, {0, 0}, 99'000);
+        CHECK(pos.Frame == 0);
+        CHECK(pos.TimeInFrameUs == 99'000);
+    }
+    SUBCASE("left over time is kept") {
+        // the old UpdateFrame restarted the timer, so the 30 ms were lost
+        auto pos = advance_frames(delays, {0, 0}, 130'000);
+        CHECK(pos.Frame == 1);
+        CHECK(pos.TimeInFrameUs == 30'000);
+    }
+    SUBCASE("several frames at once") {
+        // the old UpdateFrame advanced by one frame per call, no matter how much time had passed
+        auto pos = advance_frames(delays, {0, 0}, 350'000);
+        CHECK(pos.Frame == 2);
+        CHECK(pos.TimeInFrameUs == 50'000);
+    }
+    SUBCASE("wrapping around") {
+        auto pos = advance_frames(delays, {2, 50'000}, 60'000);
+        CHECK(pos.Frame == 0);
+        CHECK(pos.TimeInFrameUs == 10'000);
+    }
+    SUBCASE("long pauses skip whole loops") {
+        // 1000 loops of 400 ms plus 150 ms
+        auto pos = advance_frames(delays, {0, 0}, 400'150'000);
+        CHECK(pos.Frame == 1);
+        CHECK(pos.TimeInFrameUs == 50'000);
+    }
+    SUBCASE("time accumulates over many small steps") {
+        sFramePosition pos{0, 0};
+        for(int i = 0; i < 400; ++i) pos = advance_frames(delays, pos, 1'000);
+        CHECK(pos.Frame == 0);
+        CHECK(pos.TimeInFrameUs == 0);
+    }
+    SUBCASE("odd input") {
+        CHECK(advance_frames({}, {3, 5}, 1000).Frame == 0);
+        CHECK(advance_frames({0, 0}, {0, 0}, 1500).Frame == 1);
+        CHECK(advance_frames(delays, {7, 0}, 0).Frame == 0);
+        CHECK(advance_frames(delays, {0, 0}, -5).TimeInFrameUs == 0);
+    }
+}
