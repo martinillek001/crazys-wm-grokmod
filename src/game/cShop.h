@@ -78,7 +78,9 @@ public:
 
     // girl shopping
     bool GirlWantsItem(const sGirl& girl, const sInventoryItem& item) const;
-    bool GirlBuyItem(sGirl& girl, const sInventoryItem& item);  // girl buys selected item if possible; returns true if bought
+    /// girl buys selected item if possible (she can pay, wants room for it and the shop has it; it is taken off the
+    /// shelves); returns true if bought
+    bool GirlBuyItem(sGirl& girl, const sInventoryItem& item);
 private:
     int m_Capacity;                             // basic amount of items the shop carries
     Inventory m_Inventory;
