@@ -66,6 +66,10 @@ Implemented by Whoremaster (PRs #1-#5).
   out of memory while the interface was loaded. The config is now checked after loading: an unavailable theme is
   replaced by the default theme "Light-16-9", the fallback directory of the theme loader is fixed, and the window size
   is clamped to 320x240 .. 8192x8192. (Implemented by Whoremaster)
+* Animations now advance by the time that has actually passed: `cAnimatedSurface::UpdateFrame` moved on by at most
+  one frame per call and restarted its timer, so animations played too slowly whenever the screen was updated less
+  often than the frames changed. Frames whose time is over are now skipped and the left over time is kept. Also
+  replaced the deprecated `av_init_packet` with `av_packet_alloc`. (Implemented by Whoremaster)
 
 # Version 7.2.2alpha3
 Bugfix release

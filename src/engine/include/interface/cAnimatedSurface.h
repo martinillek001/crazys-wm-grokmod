@@ -21,6 +21,7 @@
 #include <string>
 #include <vector>
 #include <chrono>
+#include <cstdint>
 #include "interface/fwd.hpp"
 #include "interface/cSurface.h"
 
@@ -50,7 +51,9 @@ private:
     std::chrono::high_resolution_clock::time_point m_LastTime {};
     std::vector<sAnimationFrame> m_Frames;
 
-    int m_CurrentFrame = 0;                // Current frame in a playing animation
+    int m_CurrentFrame = 0;
+    /// how long the current frame has been shown, in microseconds
+    std::int64_t m_TimeInFrameUs = 0;                // Current frame in a playing animation
 
     std::string m_FileName;
 };

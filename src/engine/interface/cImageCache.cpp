@@ -412,10 +412,12 @@ void ReadMovie(std::string& file_name, sLoadImageParams params, int& last_frame_
     AVRational frame_rate = stream->avg_frame_rate.num > 0 ? stream->avg_frame_rate : stream->r_frame_rate;
     last_frame_delay = animation::frame_duration_ms(frame_rate.num, frame_rate.den);
 
-    AVPacket pkt;
-    av_init_packet(&pkt);
-    pkt.data = nullptr;
-    pkt.size = 0;
+    // av_init_packet and packets on the stack are deprecated; av_packet_alloc exists in all FFmpeg versions we use.
+    std::unique_ptr<AVPacket, void(*)(AVPacket*)> packet(av_packet_alloc(), [](AVPacket* p) { av_packet_free(&p); });
+    if(!packet) {
+        throw std::runtime_error("Could not allocate packet");
+    }
+    AVPacket* pkt = packet.get();
 
     sImageSize target = ensure_minimum_dimensions(ctx->width, ctx->height, params.MinWidth, params.MinHeight, params.KeepRatio);
     target = ensure_maximum_dimensions(target.Width, target.Height, params.MaxWidth, params.MaxHeight, params.KeepRatio);
@@ -442,13 +444,13 @@ void ReadMovie(std::string& file_name, sLoadImageParams params, int& last_frame_
     };
 
     auto frame = ffmpeg::alloc_frame();
-    while (av_read_frame(format.get(), &pkt) >= 0) {
+    while (av_read_frame(format.get(), pkt) >= 0) {
         // check if the packet belongs to a stream we are interested in, otherwise
         // skip it
-        if (pkt.stream_index == stream_index) {
-            decode_packet(ctx, frame, &pkt, converter_callback);
+        if (pkt->stream_index == stream_index) {
+            decode_packet(ctx, frame, pkt, converter_callback);
         }
-        av_packet_unref(&pkt);
+        av_packet_unref(pkt);
     }
     decode_packet(ctx, frame, nullptr, converter_callback);
 }

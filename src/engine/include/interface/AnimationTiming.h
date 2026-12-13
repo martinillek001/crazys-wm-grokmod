@@ -78,6 +78,36 @@ namespace animation {
         }
         return delays;
     }
+
+    struct sFramePosition {
+        std::size_t Frame = 0;          ///< the frame that is shown
+        std::int64_t TimeInFrameUs = 0; ///< how long it has been shown already, in microseconds
+    };
+
+    /// Advances an endlessly looping animation by 'elapsed_us' microseconds: Skips as many frames as needed (frames
+    /// whose time is over are skipped even if nobody saw them), and keeps the time that is left over for the new
+    /// frame. Delays are in ms; delays that are not positive count as 1 ms.
+    inline sFramePosition advance_frames(const std::vector<int>& delays, sFramePosition pos, std::int64_t elapsed_us) {
+        if(delays.empty())
+            return {};
+        if(pos.Frame >= delays.size())
+            pos.Frame = 0;
+        auto delay_us = [&](std::size_t i) -> std::int64_t { return std::int64_t(std::max(1, delays[i])) * 1000; };
+        pos.TimeInFrameUs += std::max<std::int64_t>(0, elapsed_us);
+
+        // after a long pause, skip whole loops at once
+        std::int64_t loop_us = 0;
+        for(std::size_t i = 0; i < delays.size(); ++i) loop_us += delay_us(i);
+        if(pos.TimeInFrameUs >= delay_us(pos.Frame) + loop_us) {
+            pos.TimeInFrameUs = delay_us(pos.Frame) + (pos.TimeInFrameUs - delay_us(pos.Frame)) % loop_us;
+        }
+
+        while(pos.TimeInFrameUs >= delay_us(pos.Frame)) {
+            pos.TimeInFrameUs -= delay_us(pos.Frame);
+            pos.Frame = (pos.Frame + 1) % delays.size();
+        }
+        return pos;
+    }
 }
 
 #endif //WM_ANIMATIONTIMING_H
