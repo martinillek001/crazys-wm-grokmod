@@ -62,6 +62,6 @@
 * [x] animated webps don't load (done by Whoremaster)
 * [x] WalkTown image appears too early (done by Whoremaster)
 * [x] Check spawning of "Your daughter" girls (done by Whoremaster)
-* [ ] Player seems to impregnate with 100% no matter settings.
+* [x] Player seems to impregnate with 100% no matter settings. (done by Whoremaster)
 * [ ] Investigate video files with 24 FPS frame rate
 * [ ] InputChoice graphic bugs when list needs scroll bar

@@ -228,7 +228,7 @@ struct sGirl : public ICharacter, public std::enable_shared_from_this<sGirl>
     void clear_pregnancy();
     void clear_dating();
 
-    bool calc_pregnancy(int chance, int type, const ICharacter& father);
+    bool calc_pregnancy(double chance, int type, const ICharacter& father);
 
     bool calc_pregnancy(cPlayer* player, double factor = 1.0, bool nomessage=false);
     bool calc_pregnancy(const sCustomer& cust, double factor = 1.0);

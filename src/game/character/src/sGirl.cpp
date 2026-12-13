@@ -333,9 +333,9 @@ int sGirl::upd_base_stat(STATS stat_id, int amount, bool usetraits) {
 
 // ----- Pregnancy, insemination & children
 // returns false if she becomes pregnant or true if she does not
-bool sGirl::calc_pregnancy(int chance, int type, const ICharacter& father)
+bool sGirl::calc_pregnancy(double chance, int type, const ICharacter& father)
 {
-    if (g_Dice.percent(100 - chance)) return true;
+    if (g_Dice.percent(100.0 - chance)) return true;
     /*
     *    narrative depends on what it was that Did The Deed
     *    specifically, was it human or not?
@@ -855,11 +855,11 @@ sChild::Gender sChild::RandomGender() {
 
 bool sGirl::calc_pregnancy(cPlayer *player, double factor, bool nomessage)
 {
-    float girl_chance = fertility(*this);
-    sPercent guy_chance = g_Game->settings().get_percent(settings::PREG_CHANCE_PLAYER);
-    float chance = girl_chance * guy_chance.as_percentage() * factor;
+    // Note: both the fertility and the player's chance are percentages. The player's chance is a fraction of the
+    // girl's fertility and not a second percentage that is multiplied on top (which gave 100% for all sensible values)
+    double chance = pregnancy_chance(fertility(*this), g_Game->settings().get_percent(settings::PREG_CHANCE_PLAYER), factor);
     //    now do the calculation
-    bool result = calc_pregnancy(int(chance), STATUS_PREGNANT_BY_PLAYER, *player);
+    bool result = calc_pregnancy(chance, STATUS_PREGNANT_BY_PLAYER, *player);
     if(!result && !nomessage) {
         g_Game->push_message(FullName() + " has gotten pregnant", 0);
     }
@@ -868,40 +868,32 @@ bool sGirl::calc_pregnancy(cPlayer *player, double factor, bool nomessage)
 
 bool sGirl::calc_group_pregnancy(const sCustomer& cust, double factor)
 {
-    double girl_chance = fertility(*this);
-    sPercent guy_chance = g_Game->settings().get_percent(settings::PREG_CHANCE_CUST);
-    float chance = girl_chance * (1.f - std::pow(1.f - float(guy_chance), cust.m_Amount)) * factor;
+    double chance = pregnancy_chance(fertility(*this), g_Game->settings().get_percent(settings::PREG_CHANCE_CUST), factor, cust.m_Amount);
 
     // now do the calculation
-    return calc_pregnancy(int(chance), STATUS_PREGNANT, cust);
+    return calc_pregnancy(chance, STATUS_PREGNANT, cust);
 }
 
 bool sGirl::calc_group_pregnancy(cPlayer* player, double factor)
 {
-    double girl_chance = fertility(*this);
-    sPercent guy_chance = g_Game->settings().get_percent(settings::PREG_CHANCE_PLAYER);
     int n_guys = g_Dice.in_range(3,6); // the player, and a few more dudes
-    float chance = girl_chance * (1.f - std::pow(1.f - float(guy_chance), n_guys)) * factor;
+    double chance = pregnancy_chance(fertility(*this), g_Game->settings().get_percent(settings::PREG_CHANCE_PLAYER), factor, n_guys);
 
     // now do the calculation
-    return calc_pregnancy(int(chance), STATUS_PREGNANT, *player);
+    return calc_pregnancy(chance, STATUS_PREGNANT, *player);
 }
 
 bool sGirl::calc_pregnancy(const sCustomer& cust, double factor)
 {
-    double girl_chance = fertility(*this);
-    sPercent guy_chance = g_Game->settings().get_percent(settings::PREG_CHANCE_CUST);
-    float chance = girl_chance * float(guy_chance) * factor;
+    double chance = pregnancy_chance(fertility(*this), g_Game->settings().get_percent(settings::PREG_CHANCE_CUST), factor);
 
-    return calc_pregnancy(int(chance), STATUS_PREGNANT, cust);
+    return calc_pregnancy(chance, STATUS_PREGNANT, cust);
 }
 
 bool sGirl::calc_insemination(const sCustomer& cust, double factor)
 {
-    double girl_chance = fertility(*this);
-    sPercent guy_chance = g_Game->settings().get_percent(settings::PREG_CHANCE_BEAST);
-    float chance = girl_chance * float(guy_chance) * factor;
-    return calc_pregnancy(int(chance), STATUS_INSEMINATED, cust);
+    double chance = pregnancy_chance(fertility(*this), g_Game->settings().get_percent(settings::PREG_CHANCE_BEAST), factor);
+    return calc_pregnancy(chance, STATUS_INSEMINATED, cust);
 }
 
 bool sGirl::carrying_monster() const    { return(m_States & (1u << STATUS_INSEMINATED)) != 0; }

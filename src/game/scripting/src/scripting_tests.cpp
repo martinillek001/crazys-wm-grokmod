@@ -669,3 +669,60 @@ TEST_CASE("abandoned scripts do not block the queue") {
     other_ui.answer_all();
     CHECK(again->is_finished());
 }
+
+namespace settings {
+    extern const char* PREG_CHANCE_PLAYER;
+    extern const char* PREG_CHANCE_GIRL;
+}
+
+TEST_CASE("lua player pregnancy") {
+    ensure_game();
+    auto old_girl = g_Game->settings().get_percent(settings::PREG_CHANCE_GIRL);
+    auto old_player = g_Game->settings().get_percent(settings::PREG_CHANCE_PLAYER);
+    // 50% fertility and 20% player chance: 10% per try
+    g_Game->settings().set_value(settings::PREG_CHANCE_GIRL, sPercent(0.5f));
+    g_Game->settings().set_value(settings::PREG_CHANCE_PLAYER, sPercent(0.2f));
+
+    // scripts call 'girl:calc_player_pregnancy(good, factor)'. The function returns true if she got pregnant.
+    sTestScript test(R"LUA(
+        local TRIES = 4000
+
+        local function count(girl, call)
+            local n = 0
+            for i = 1, TRIES do
+                girl:clear_pregnancy()
+                if call(girl) then n = n + 1 end
+            end
+            return "count:" .. tostring(n)
+        end
+
+        function Default(girl) return count(girl, function(g) return g:calc_player_pregnancy(false, 1.0) end) end
+        function NoArguments(girl) return count(girl, function(g) return g:calc_player_pregnancy() end) end
+        function FactorZero(girl) return count(girl, function(g) return g:calc_player_pregnancy(false, 0) end) end
+        function FactorDouble(girl) return count(girl, function(g) return g:calc_player_pregnancy(false, 2.0) end) end
+        function FactorOnly(girl) return count(girl, function(g) return g:calc_player_pregnancy(2.0) end) end
+        function Group(girl) return count(girl, function(g) return g:calc_group_pregnancy(false, 0) end) end
+    )LUA");
+
+    auto girl = std::make_shared<sGirl>(true);
+    auto rate = [&](const char* function) {
+        auto result = test.script.RunSynchronous(function, {sLuaParameter(*girl)});
+        REQUIRE(std::holds_alternative<std::string>(result));
+        return std::stod(std::get<std::string>(result).substr(6)) / 4000.0;
+    };
+
+    // (the tolerances are far outside of what randomness gives with 4000 tries)
+    SUBCASE("the settings are used") {
+        CHECK(rate("Default") == doctest::Approx(0.10).epsilon(0.25));
+        CHECK(rate("NoArguments") == doctest::Approx(0.10).epsilon(0.25));
+    }
+    SUBCASE("the factor is used") {
+        CHECK(rate("FactorZero") == 0.0);
+        CHECK(rate("FactorDouble") == doctest::Approx(0.20).epsilon(0.25));
+        CHECK(rate("FactorOnly") == doctest::Approx(0.20).epsilon(0.25));
+        CHECK(rate("Group") == 0.0);
+    }
+
+    g_Game->settings().set_value(settings::PREG_CHANCE_GIRL, old_girl);
+    g_Game->settings().set_value(settings::PREG_CHANCE_PLAYER, old_player);
+}

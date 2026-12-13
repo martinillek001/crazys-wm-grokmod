@@ -98,6 +98,12 @@ Implemented by Whoremaster (PRs #1-#5).
   that went with it, the code for this was computed but never used), and daughters born to girls that the player
   does not control (runaways, prisoners, girls in the pool) are now unique girls. Before, they were put into the
   girl pool but nothing ever picked non-unique girls from it again, so they were lost. (Implemented by Whoremaster)
+* The player impregnated every girl he had sex with, no matter what the pregnancy settings were: the girl's
+  fertility (in percent) was multiplied with the player's chance (also in percent, e.g. 25 * 25 = 625), which always
+  resulted in a chance of over 100%. The player chance is now a fraction of the fertility like the customer and
+  monster chances (25% * 25% = 6.25% with the default settings). The factor that scripts pass to
+  `calc_player_pregnancy` / `calc_group_pregnancy` was also ignored (the lua call reads it from the wrong argument),
+  and fractions of a percent in the pregnancy chances were rounded down. (Implemented by Whoremaster)
 
 # Version 7.2.2alpha3
 Bugfix release

@@ -21,12 +21,19 @@
 #define WM_PREGNANCY_H
 
 #include <string>
+#include "utils/sPercent.h"
 
 class sGirl;
 class sChild;
 class ICharacter;
 
 int fertility(const sGirl& girl);
+
+/// The chance (in percent, 0-100) that a girl with the given fertility (in percent) gets pregnant from one or more
+/// partners, each of which has the given base chance (the "pregnancy.chance.*" settings) to impregnate her.
+/// The result is scaled by 'factor'. The base chance of the partner is a fraction of the girl's fertility,
+/// so e.g. 25% fertility and 25% partner chance results in 6.25%.
+double pregnancy_chance(double fertility, sPercent partner_chance, double factor = 1.0, int num_partners = 1);
 void create_pregnancy(sGirl& girl, int num_children, int type, const ICharacter& father);
 void handle_children(sGirl& girl, std::string& summary, bool PlayerControlled);
 
