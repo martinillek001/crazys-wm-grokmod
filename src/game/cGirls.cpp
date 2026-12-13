@@ -3551,13 +3551,23 @@ sGirl* cGirls::find_girl_by_name(const std::string& name)
             [&](const sGirl& girl){ return girl.m_FileName == name; });
 }
 
+void cGirls::HandleUncontrolledPregnancy(sGirl& girl)
+{
+    std::string summary;
+    handle_children(girl, summary, false);
+}
+
 void cGirls::UncontrolledPregnancies()
 {
-    /*string summary;
-    for(auto current : m_Girls)
-    {
-        handle_children(*current, summary, false);
-    }*/
+    std::vector<const sGirl*> dead;
+    m_Girls->apply([&](sGirl& girl) {
+        HandleUncontrolledPregnancy(girl);
+        if (girl.is_dead()) dead.push_back(&girl);
+    });
+
+    for (auto* girl : dead) {
+        m_Girls->TakeGirl(girl);
+    }
 }
 
 string cGirls::GetHoroscopeName(int month, int day)

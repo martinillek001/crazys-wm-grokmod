@@ -63,7 +63,7 @@ namespace settings {
 
 bool child_is_due(sGirl& girl, sChild& child, std::string& summary, bool PlayerControlled = true);
 void handle_son(sGirl& mom, std::string& summary, bool PlayerControlled);
-void handle_daughter(sGirl& mom, const sChild& child, std::string& summary);
+void handle_daughter(sGirl& mom, const sChild& child, std::string& summary, bool PlayerControlled);
 
 // ----- Pregnancy, insemination & children
 
@@ -538,7 +538,10 @@ void handle_son(sGirl& mom, std::string& summary, bool PlayerControlled)
         else ss << "got his own place in town";
         ss << ".\n";
     }
-    mom.AddMessage(ss.str(), EImageBaseType::PROFILE, EVENT_GOODNEWS);
+    // girls that are not controlled by the player (runaways, prisoners, ...) are not processed by a building
+    // that would clear their events, so don't clutter them with messages nobody reads.
+    if (PlayerControlled)
+        mom.AddMessage(ss.str(), EImageBaseType::PROFILE, EVENT_GOODNEWS);
 }
 
 sPercent calc_incest_chance(const sGirl& mom, const sGirl& sprog, bool is_players)
@@ -664,7 +667,7 @@ void inherit_permanent(sGirl& target, sTraitInfo& info) {
     }
 }
 
-void handle_daughter(sGirl& mom, const sChild& child, std::string& summary) {
+void handle_daughter(sGirl& mom, const sChild& child, std::string& summary, bool PlayerControlled) {
     using namespace traits::properties;
 
     std::stringstream ss;
@@ -760,10 +763,16 @@ void handle_daughter(sGirl& mom, const sChild& child, std::string& summary) {
     // make sure slave daughters have house perc. set to 100, otherwise 60
     sprog->set_default_house_percent();
 
-    // TODO decide where to send the new girl.
-    g_Game->dungeon().AddGirl(sprog, DUNGEON_KID);
     ss << "Her daughter, " << sprog->FullName() << ", has grown of age. ";
-    mom.AddMessage(ss.str(), EImageBaseType::PROFILE, EVENT_GOODNEWS);
+    if (PlayerControlled) {
+        // TODO decide where to send the new girl.
+        g_Game->dungeon().AddGirl(sprog, DUNGEON_KID);
+        mom.AddMessage(ss.str(), EImageBaseType::PROFILE, EVENT_GOODNEWS);
+    } else {
+        // The mother is not under the player's control (runaway, prisoner, ...), so her daughter
+        // doesn't automatically end up in the player's dungeon but becomes a girl that can be found in the world.
+        g_Game->girl_pool().AddGirl(sprog);
+    }
     summary += ss.str();
 }
 
@@ -785,7 +794,7 @@ bool child_is_grown(sGirl& girl, sChild& child, std::string& summary, bool Playe
             return true;
         }
 
-        handle_daughter(girl, child, summary);
+        handle_daughter(girl, child, summary, PlayerControlled);
         return true;
     } else {
         // prepare for the checks
@@ -802,7 +811,7 @@ bool child_is_grown(sGirl& girl, sChild& child, std::string& summary, bool Playe
             }
             else if (aregirls[i] == 0)    // girls next
             {
-                handle_daughter(girl, child, summary);
+                handle_daughter(girl, child, summary, PlayerControlled);
             }
         }
     }

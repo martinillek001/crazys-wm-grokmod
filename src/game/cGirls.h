@@ -141,7 +141,12 @@ public:
     static void CalculateGirlType(sGirl& girl);    // updates a girls fetish type based on her traits and stats
     static bool CheckGirlType(const sGirl& girl, Fetishs type);    // Checks if a girl has this fetish type
 
-    void UncontrolledPregnancies();    // ages children and handles pregnancy for all girls not controlled by player
+    /// Ages children and handles pregnancy for all girls in the general girl pool, i.e. girls that are not controlled
+    /// by the player. Girls that died (e.g. in childbirth) are discarded.
+    void UncontrolledPregnancies();
+    /// Ages children and handles pregnancy for a single girl who is not controlled by the player and
+    /// does not live in a player building (runaways, prisoners, girls in the pool). Does not need girl.m_Building.
+    static void HandleUncontrolledPregnancy(sGirl& girl);
 
     // end mod
 

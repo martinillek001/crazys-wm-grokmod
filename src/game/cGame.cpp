@@ -612,7 +612,7 @@ void cGame::NextWeek()
     }
 
     // go ahead and handle pregnancies for girls not controlled by player
-    girl_pool().UncontrolledPregnancies();
+    UpdateUncontrolledPregnancies();
 
     // Update the shop. This happens very late in the week update, because then we can guarantee that the
     // player always sees a full shop.
@@ -873,6 +873,31 @@ void cGame::UpdateRunaways() {
     }
 }
 
+
+void cGame::UpdateUncontrolledPregnancies() {
+    // girls in the general pool
+    girl_pool().UncontrolledPregnancies();
+
+    // girls in prison. They are not part of any building, so nobody else advances their pregnancies.
+    std::vector<const sGirl*> dead;
+    GetPrison().apply([&](sGirl& girl) {
+        cGirls::HandleUncontrolledPregnancy(girl);
+        if (girl.is_dead()) dead.push_back(&girl);
+    });
+    for (auto* girl : dead) {
+        GetPrison().TakeGirl(girl);
+    }
+
+    // runaways. Same as for prisoners, they are not part of any building.
+    std::vector<sGirl*> dead_runaways;
+    for (auto& girl : m_Runaways) {
+        cGirls::HandleUncontrolledPregnancy(*girl);
+        if (girl->is_dead()) dead_runaways.push_back(girl.get());
+    }
+    for (auto* girl : dead_runaways) {
+        RemoveGirlFromRunaways(girl);
+    }
+}
 
 void cGame::UpdateMarketSlaves()
 {

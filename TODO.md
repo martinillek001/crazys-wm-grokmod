@@ -47,7 +47,7 @@
 * [ ] Choose your job interaction
 
 ## Bugs
-* [ ] Pregnancies of runaway/prison girls currently don't work
+* [x] Pregnancies of runaway/prison girls currently don't work (done by Whoremaster)
 * [ ] GetRandomRivalToSabotage function is wrong
 * [ ] async scripts and messages may get scrambled
 * [ ] ffmpeg frame duration off by one
