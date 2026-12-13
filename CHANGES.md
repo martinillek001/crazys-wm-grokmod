@@ -137,6 +137,12 @@ Implemented by Whoremaster (PRs #1-#5).
 * When a girl sells an item (because she replaces it by a better one) it is now really removed from her inventory
   and put on the shelves of the shop, as when the player sells it; before, she got the money and kept the item.
   Removing an item that she wears also works now. (Implemented by Whoremaster)
+* InputChoice (list of choices from scripts and dialogs): fixed the graphics of lists that need a scroll bar. The
+  scroll column no longer sticks out as a black strip next to the list with buttons floating in it, the question is
+  no longer wider than the list or cut off at the top of the screen, and the text and the scroll buttons no longer
+  touch. The scroll buttons now work by click position instead of the hover state, the mouse wheel scrolls the list,
+  and the selection made with the arrow keys is scrolled into view. The window manager no longer crashes when a
+  choice is opened while no screen is open. (Implemented by Whoremaster)
 
 # Version 7.2.2alpha3
 Bugfix release
