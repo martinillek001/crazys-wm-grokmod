@@ -36,6 +36,8 @@
 #include "character/cPlayer.h"
 #include "utils/algorithms.hpp"
 #include <sstream>
+#include <cmath>
+#include <algorithm>
 
 namespace settings {
     extern const char* PREG_CONTRA_FAIL;
@@ -119,6 +121,13 @@ int fertility(const sGirl& girl) {
     chance += girl.get_trait_modifier(traits::modifiers::FERTILITY);
     g_LogFile.debug("pregnancy", girl.FullName(), "'s fertility: ", chance);
     return chance;
+}
+
+double pregnancy_chance(double fertility, sPercent partner_chance, double factor, int num_partners) {
+    if (fertility <= 0 || factor <= 0 || num_partners <= 0)
+        return 0.0;
+    double any_partner = 1.0 - std::pow(1.0 - double(partner_chance.as_ratio()), num_partners);
+    return std::min(100.0, fertility * any_partner * factor);
 }
 
 void create_pregnancy(sGirl& girl, int num_children, int type, const ICharacter& father) {
