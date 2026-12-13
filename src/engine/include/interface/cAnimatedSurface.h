@@ -47,6 +47,15 @@ public:
     int GetHeight() const;
 
     std::string GetFileName() const { return m_FileName; }
+
+    /// The number of frames and for how long each of them is shown (in ms). The playback time of one loop is their sum.
+    std::size_t GetNumFrames() const { return m_Frames.size(); }
+    std::vector<int> GetFrameDelays() const {
+        std::vector<int> delays;
+        delays.reserve(m_Frames.size());
+        for(const auto& frame : m_Frames) delays.push_back(frame.delay);
+        return delays;
+    }
 private:
     std::chrono::high_resolution_clock::time_point m_LastTime {};
     std::vector<sAnimationFrame> m_Frames;

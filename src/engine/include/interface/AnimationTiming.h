@@ -79,6 +79,75 @@ namespace animation {
         return delays;
     }
 
+    /// The time (in ms) that a typical frame is shown, as given by the timestamps of the frames themselves: the mean
+    /// of the plausible steps between frames with known, increasing timestamps (steps that are less than half or
+    /// more than twice the median step, e.g. a pause in a video with a variable frame rate, are not counted).
+    /// Returns 0 if there are no such steps. Since the timestamps are rounded to whole milliseconds, this is much
+    /// more precise than the rounded duration of a single frame (e.g. 41.67ms for 24 FPS).
+    inline double estimate_frame_step(const std::vector<long>& times) {
+        std::vector<long> steps;
+        for(std::size_t i = 0; i + 1 < times.size(); ++i) {
+            if(times[i] != UNKNOWN_TIME && times[i + 1] != UNKNOWN_TIME && times[i + 1] > times[i])
+                steps.push_back(times[i + 1] - times[i]);
+        }
+        if(steps.empty())
+            return 0.0;
+        std::vector<long> sorted = steps;
+        std::sort(sorted.begin(), sorted.end());
+        double median = sorted[sorted.size() / 2];
+        double sum = 0;
+        int count = 0;
+        for(long step : steps) {
+            if(step >= median / 2 && step <= median * 2) {
+                sum += step;
+                ++count;
+            }
+        }
+        return count > 0 ? sum / count : median;
+    }
+
+    /// Like calc_frame_delays, but for video files: There the duration of the last frame is not given, and it is not
+    /// known exactly how long frames are shown if there are no timestamps. Rather than rounding the duration of a
+    /// frame once and using it for every frame that has no timestamp (24 FPS: 41.67ms, rounded to 42ms, makes the
+    /// video play 0.8% too slow), the missing frames are put at their exact place on the timeline of the video, and
+    /// the delays are the differences of the rounded times, so that the rounding errors do not add up.
+    ///
+    /// The duration of a frame is taken from the timestamps if there are enough of them (the frame rate
+    /// reported for the stream can be wrong, e.g. 25 FPS for raw streams, or an average that is skewed by a start
+    /// offset). Otherwise 'nominal_step_ms' (e.g. 1000 / frame rate) is used, and the default delay if that is not
+    /// positive either. The last frame is shown for one step.
+    inline std::vector<int> calc_video_frame_delays(const std::vector<long>& times, double nominal_step_ms) {
+        std::vector<int> delays(times.size(), DEFAULT_FRAME_DELAY_MS);
+        if(times.empty())
+            return delays;
+
+        double step = estimate_frame_step(times);
+        if(step <= 0) step = nominal_step_ms;
+        if(step <= 0) step = DEFAULT_FRAME_DELAY_MS;
+
+        // The timeline: frames with usable timestamps keep them, all others follow their predecessor by one step.
+        std::vector<double> timeline(times.size());
+        bool have_previous = false;
+        for(std::size_t i = 0; i < times.size(); ++i) {
+            bool usable = times[i] != UNKNOWN_TIME && (!have_previous || times[i] > timeline[i - 1]);
+            if(usable) {
+                timeline[i] = static_cast<double>(times[i]);
+            } else if(have_previous) {
+                timeline[i] = timeline[i - 1] + step;
+            } else {
+                timeline[i] = 0.0;
+            }
+            have_previous = true;
+        }
+
+        auto rounded = [&](double t) { return std::lround(t); };
+        for(std::size_t i = 0; i < times.size(); ++i) {
+            double end = i + 1 < times.size() ? timeline[i + 1] : timeline[i] + step;
+            delays[i] = static_cast<int>(std::max(1L, rounded(end) - rounded(timeline[i])));
+        }
+        return delays;
+    }
+
     struct sFramePosition {
         std::size_t Frame = 0;          ///< the frame that is shown
         std::int64_t TimeInFrameUs = 0; ///< how long it has been shown already, in microseconds

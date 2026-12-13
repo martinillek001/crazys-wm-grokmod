@@ -104,6 +104,11 @@ Implemented by Whoremaster (PRs #1-#5).
   monster chances (25% * 25% = 6.25% with the default settings). The factor that scripts pass to
   `calc_player_pregnancy` / `calc_group_pregnancy` was also ignored (the lua call reads it from the wrong argument),
   and fractions of a percent in the pregnancy chances were rounded down. (Implemented by Whoremaster)
+* Video files whose frame rate is not a whole number of milliseconds per frame (24, 23.976, 29.97 FPS, ...) play
+  with exact timing: The duration of the last frame is now taken from the timestamps of the video and not from the
+  frame rate that the file reports (which is wrong for raw MPEG streams: 25 FPS), and frames without a timestamp are
+  placed on the exact timeline of the video instead of each being shown for the rounded duration of a frame (41.67ms
+  became 42ms, 0.8% too slow). (Implemented by Whoremaster)
 
 # Version 7.2.2alpha3
 Bugfix release

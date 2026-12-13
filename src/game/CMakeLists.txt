@@ -127,6 +127,7 @@ add_executable(WhoreMasterTest EXCLUDE_FROM_ALL ${AllWmObjects} unittest.cpp ../
         cItemTransferTests.cpp
         ConfigTests.cpp
         WebpTests.cpp
+        VideoTimingTests.cpp
         PregnancyChanceTests.cpp
         DaughterTests.cpp
         MeetTownScriptTests.cpp
