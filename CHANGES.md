@@ -104,6 +104,10 @@ Implemented by Whoremaster (PRs #1-#5).
   monster chances (25% * 25% = 6.25% with the default settings). The factor that scripts pass to
   `calc_player_pregnancy` / `calc_group_pregnancy` was also ignored (the lua call reads it from the wrong argument),
   and fractions of a percent in the pregnancy chances were rounded down. (Implemented by Whoremaster)
+* Build: Animated WebP support is now configured by cmake/WebpAnimation.cmake (options WM_ANIMATED_WEBP =
+  AUTO/ON/OFF and WEBP_ROOT). Builds without libwebpdemux, which includes Windows builds with the bundled libraries
+  (they only have the libwebp decoder), just say that animated WebP is not available instead of showing a warning;
+  the README explains how to get it on Windows. (Implemented by Whoremaster)
 
 # Version 7.2.2alpha3
 Bugfix release

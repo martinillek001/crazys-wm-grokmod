@@ -51,16 +51,8 @@ target_link_libraries(WMEngineObjects PUBLIC SDL2::SDL2 lua::lua Boost::headers 
 target_link_libraries(WMEngineObjects PRIVATE SDL2::TTF SDL2::Image doctest::doctest)
 
 # Animated WebP files can not be decoded by FFmpeg, so we use libwebp's animation decoder (libwebpdemux) if available.
-find_library(WEBP_LIBRARY NAMES webp HINTS /usr/lib /usr/lib/x86_64-linux-gnu)
-find_library(WEBPDEMUX_LIBRARY NAMES webpdemux HINTS /usr/lib /usr/lib/x86_64-linux-gnu)
-find_path(WEBP_INCLUDE_DIR webp/demux.h)
-if (WEBP_LIBRARY AND WEBPDEMUX_LIBRARY AND WEBP_INCLUDE_DIR)
-	target_link_libraries(WMEngineObjects PUBLIC ${WEBPDEMUX_LIBRARY} ${WEBP_LIBRARY})
-	target_include_directories(WMEngineObjects PRIVATE ${WEBP_INCLUDE_DIR})
-	target_compile_definitions(WMEngineObjects PUBLIC WM_HAVE_WEBP_DEMUX=1)
-else()
-	message(WARNING "libwebpdemux not found: animated WebP files will not be supported")
-endif()
+include(WebpAnimation)
+wm_setup_webp_animation(WMEngineObjects)
 if (UNIX)
 	target_compile_definitions(WMEngineObjects PUBLIC LINUX=1)
 else()

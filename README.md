@@ -83,6 +83,27 @@ Note that MingW g++ appears to generate faulty code when using maximum `-O3`
 optimization. When building in release mode, be sure to set `CMAKE_CXX_FLAGS_RELEASE`
 to `-O2` to be safe. 
 
+#### Animated WebP files
+Animated WebP files cannot be decoded by FFmpeg, so the game uses libwebp's animation decoder, which lives in
+**libwebpdemux** (together with libwebp). On Linux, the package `libwebp-dev` (see above) is enough, and CMake finds it
+by itself.
+
+The libraries that are bundled for Windows in `deps/SDL2_image` only contain the libwebp *decoder* (`libwebp-7.dll`, as
+used by SDL2_image): it has no animation decoder, and there are neither headers nor import libraries for it. The same is
+true for the FFmpeg in `deps/ffmpeg`. Therefore, a Windows build that only uses the bundled libraries works, but it
+**cannot load animated WebP files** (they are skipped, and CMake says "Animated WebP support: not available").
+Static WebP images are not affected.
+
+To get animated WebP on Windows, provide libwebp and libwebpdemux yourself (for example the MSYS2 package
+`mingw-w64-x86_64-libwebp`, which has headers, import libraries and DLLs) and point CMake to them with
+`-DWEBP_ROOT=C:/msys64/mingw64` (or `CMAKE_PREFIX_PATH`). Then copy `libwebp-*.dll` and `libwebpdemux-*.dll` of that
+installation next to the game. Use *matching* versions of both, and make sure that the `libwebp-7.dll` that is installed
+next to the game is the one from that same installation and not the older bundled one, because `libwebpdemux` loads
+`libwebp` by name. (This is untested on Windows; the bundled DLLs were deliberately not replaced.)
+
+The CMake option `WM_ANIMATED_WEBP` controls this: `AUTO` (the default) uses the libraries if they are found,
+`ON` makes it an error if they are not, and `OFF` does not look for them at all.
+
 ### Visual Studio
 Currently untested, but in principle CMake should be able to generate Visual Studio
 project files that can be used. If you get it working, document your steps here and
