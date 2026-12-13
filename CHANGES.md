@@ -127,6 +127,10 @@ Implemented by Whoremaster (PRs #1-#5).
 * Items that girls buy in their free time (and drugs bought by addicts) are now taken off the shop's shelves, like
   the ones the player buys; before, the shop kept all of them and girls could buy items that it did not even stock.
   (Implemented by Whoremaster)
+* Build: Animated WebP support is now configured by cmake/WebpAnimation.cmake (options WM_ANIMATED_WEBP =
+  AUTO/ON/OFF and WEBP_ROOT). Builds without libwebpdemux, which includes Windows builds with the bundled libraries
+  (they only have the libwebp decoder), just say that animated WebP is not available instead of showing a warning;
+  the README explains how to get it on Windows. (Implemented by Whoremaster)
 
 # Version 7.2.2alpha3
 Bugfix release

@@ -83,9 +83,9 @@ TEST_CASE("frame delays of WebP animations") {
 }
 
 #ifdef LINUX
-// (builds without libwebpdemux cannot decode animations)
+// (builds without libwebpdemux cannot decode animations, these tests are skipped there)
 TEST_CASE("animated WebP files can be decoded") {
-    REQUIRE(webp::is_supported());
+    if(!webp::is_supported()) { MESSAGE("built without libwebpdemux: skipped"); return; }
     auto anim = webp::decode(ANIMATED_WEBP.data(), ANIMATED_WEBP.size());
 
     CHECK(anim.Width == 64);
@@ -123,6 +123,7 @@ TEST_CASE("animated WebP files can be decoded") {
 }
 
 TEST_CASE("the image cache loads animated WebP files") {
+    if(!webp::is_supported()) { MESSAGE("built without libwebpdemux: skipped"); return; }
     const std::string file_name = "webp_test_tmp.webp";
     {
         std::ofstream out(file_name, std::ios::binary);
@@ -148,7 +149,7 @@ TEST_CASE("the image cache loads animated WebP files") {
 }
 
 TEST_CASE("broken WebP data is reported, not decoded") {
-    REQUIRE(webp::is_supported());
+    if(!webp::is_supported()) { MESSAGE("built without libwebpdemux: skipped"); return; }
     CHECK_THROWS_AS(webp::decode(nullptr, 0), std::runtime_error);
     const std::string text = "this is not an image file at all";
     CHECK_THROWS_AS(webp::decode(reinterpret_cast<const std::uint8_t*>(text.data()), text.size()), std::runtime_error);
@@ -179,4 +180,9 @@ TEST_CASE("the loop count of animated WebP files is read") {
     data[anim + 12] = 0x34;
     data[anim + 13] = 0x12;
     CHECK(webp::decode(data.data(), data.size()).LoopCount == 0x1234);
+TEST_CASE("builds without libwebpdemux report that they cannot decode animations") {
+    if(webp::is_supported()) { MESSAGE("built with libwebpdemux: skipped"); return; }
+    // the animation flag of the file header can still be read, so the image loader can tell what is going on
+    CHECK(webp::is_animated(ANIMATED_WEBP.data(), ANIMATED_WEBP.size()));
+    CHECK_THROWS_AS(webp::decode(ANIMATED_WEBP.data(), ANIMATED_WEBP.size()), std::runtime_error);
 }
