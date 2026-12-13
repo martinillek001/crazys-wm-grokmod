@@ -557,7 +557,6 @@ sPercent calc_incest_chance(const sGirl& mom, const sGirl& sprog, bool is_player
 }
 
 std::shared_ptr<sGirl> get_new_daughter(sGirl& mom, bool player_dad) {
-    bool slave = mom.is_slave();
     bool non_human = !mom.is_human();
 
     auto& girl_pool = g_Game->girl_pool();
@@ -760,7 +759,12 @@ void handle_daughter(sGirl& mom, const sChild& child, std::string& summary, bool
         sprog->upd_skill(skill, 0);
     }
 
-    // make sure slave daughters have house perc. set to 100, otherwise 60
+    // a slave's daughter is born into slavery. This has to be set before the default house percentage is chosen
+    // (slave daughters have house perc. set to 100, otherwise 60) and the accommodation level has to follow.
+    if (mom.is_slave()) {
+        sprog->set_slave();
+        sprog->m_AccLevel = g_Game->settings().get_integer(settings::USER_ACCOMODATION_SLAVE);
+    }
     sprog->set_default_house_percent();
 
     ss << "Her daughter, " << sprog->FullName() << ", has grown of age. ";
@@ -771,6 +775,8 @@ void handle_daughter(sGirl& mom, const sChild& child, std::string& summary, bool
     } else {
         // The mother is not under the player's control (runaway, prisoner, ...), so her daughter
         // doesn't automatically end up in the player's dungeon but becomes a girl that can be found in the world.
+        // Only unique girls are ever picked out of the pool again, so she needs to be one.
+        sprog->SetUnique(true);
         g_Game->girl_pool().AddGirl(sprog);
     }
     summary += ss.str();
