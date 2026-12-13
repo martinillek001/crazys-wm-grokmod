@@ -20,6 +20,7 @@
 #ifndef WM_CGAMEWINDOW_H
 #define WM_CGAMEWINDOW_H
 
+#include <cstdint>
 #include "interface/cInterfaceWindowXML.h"
 #include "images/sImageSpec.h"
 

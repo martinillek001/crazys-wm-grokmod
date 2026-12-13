@@ -20,6 +20,7 @@
 #ifndef WM_CBUILDINGSHIFT_H
 #define WM_CBUILDINGSHIFT_H
 
+#include <cstdint>
 #include "IBuildingShift.h"
 #include <vector>
 #include <unordered_map>

@@ -59,7 +59,7 @@ namespace ffmpeg {
 
     // Codec Context
     using CodecContext = std::unique_ptr<AVCodecContext, sFFMpegDel>;
-    CodecContext alloc_context(AVCodec* decoder);
+    CodecContext alloc_context(const AVCodec* decoder);
 
     void load_parameters(AVCodecContext* ctx, AVCodecParameters* params);
     inline void load_parameters(CodecContext& ctx, AVCodecParameters* params) { load_parameters(ctx.get(), params); }

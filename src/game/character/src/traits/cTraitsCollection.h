@@ -1,6 +1,7 @@
 #ifndef WM_CTRAITSCOLLECTION_H
 #define WM_CTRAITSCOLLECTION_H
 
+#include <cstdint>
 #include "ITraitsCollection.h"
 #include "hDynamicTraitHandle.h"
 #include "utils/lookup.h"

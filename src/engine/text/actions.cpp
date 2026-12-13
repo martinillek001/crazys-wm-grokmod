@@ -20,6 +20,7 @@
 #include "actions.h"
 #include "CLog.h"
 #include <cassert>
+#include <cctype>
 #include <algorithm>
 #include <boost/algorithm/string/trim.hpp>
 #include <boost/lexical_cast.hpp>
@@ -78,6 +79,13 @@ std::unique_ptr<IAssignmentAction> IAssignmentAction::from_string(const std::str
     if(lhs.empty()) {
         g_LogFile.error("text", "Trying to parse invalid action '", content, "'");
         throw std::runtime_error("invalid action: lhs of assignment is empty");
+    }
+
+    // variable names may consist of letters, digits, '_' and ':' (used as namespace separator, e.g. 'stat:Dignity')
+    auto is_identifier_char = [](unsigned char c) { return std::isalnum(c) || c == '_' || c == ':'; };
+    if(!std::all_of(begin(lhs), end(lhs), is_identifier_char)) {
+        g_LogFile.error("text", "Trying to parse invalid action '", content, "'");
+        throw std::runtime_error("invalid action: lhs of assignment is not a valid identifier");
     }
 
     auto rhs = std::string(cmp + 1, end(content));

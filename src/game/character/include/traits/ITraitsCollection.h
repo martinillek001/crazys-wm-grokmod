@@ -20,6 +20,7 @@
 #ifndef WM_ITRAITSCOLLECTION_H
 #define WM_ITRAITSCOLLECTION_H
 
+#include <cstdint>
 #include <vector>
 #include <unordered_set>
 #include "utils/lookup.h"

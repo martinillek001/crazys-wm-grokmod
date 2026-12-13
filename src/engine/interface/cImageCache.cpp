@@ -389,7 +389,12 @@ void ReadMovie(std::string& file_name, sLoadImageParams params, F&& callback) {
     auto format = ffmpeg::open_format(file_name.c_str());
     find_stream_info(format);
 
+    // since FFmpeg 5 (libavcodec 59) av_find_best_stream returns a const AVCodec
+#if LIBAVCODEC_VERSION_MAJOR >= 59
+    const AVCodec* dec = nullptr;
+#else
     AVCodec* dec = nullptr;
+#endif
     int stream_index = av_find_best_stream(format.get(), AVMEDIA_TYPE_VIDEO, -1, -1, &dec, 0);
     if (stream_index < 0) {
         throw std::runtime_error("Could not find video stream");

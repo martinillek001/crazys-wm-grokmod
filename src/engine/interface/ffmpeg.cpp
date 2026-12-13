@@ -75,7 +75,7 @@ ffmpeg::Frame ffmpeg::alloc_frame() {
     return Frame{frame};
 }
 
-ffmpeg::CodecContext ffmpeg::alloc_context(AVCodec* decoder) {
+ffmpeg::CodecContext ffmpeg::alloc_context(const AVCodec* decoder) {
     AVCodecContext* dec_ctx = avcodec_alloc_context3(decoder);
     if (!dec_ctx) {
         if(decoder) {
