@@ -104,6 +104,8 @@ Implemented by Whoremaster (PRs #1-#5).
   monster chances (25% * 25% = 6.25% with the default settings). The factor that scripts pass to
   `calc_player_pregnancy` / `calc_group_pregnancy` was also ignored (the lua call reads it from the wrong argument),
   and fractions of a percent in the pregnancy chances were rounded down. (Implemented by Whoremaster)
+* Animated WebP images now play as often as their loop count says and then stay on the last frame (they used to loop
+  forever regardless). A loop count of 0 still means forever. (Implemented by Whoremaster)
 
 # Version 7.2.2alpha3
 Bugfix release

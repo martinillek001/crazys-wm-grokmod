@@ -476,7 +476,7 @@ static std::vector<std::uint8_t> read_whole_file(const std::string& file_name) {
 /// Like ReadMovie, but for animated WebP files, which ffmpeg cannot decode.
 template<class F>
 void ReadWebpAnimation(const std::vector<std::uint8_t>& file_data, sLoadImageParams params, int& last_frame_delay,
-                       F&& callback) {
+                       int& loop_count, F&& callback) {
     auto animation = webp::decode(file_data.data(), file_data.size());
     if(animation.Frames.empty() || animation.Width <= 0 || animation.Height <= 0) {
         throw std::runtime_error("WebP animation does not contain any frames");
@@ -488,6 +488,7 @@ void ReadWebpAnimation(const std::vector<std::uint8_t>& file_data, sLoadImagePar
     }
     auto start_times = webp::start_times(end_times);
     last_frame_delay = webp::last_frame_duration(end_times);
+    loop_count = animation.LoopCount;
 
     sImageSize target = ensure_minimum_dimensions(animation.Width, animation.Height, params.MinWidth, params.MinHeight, params.KeepRatio);
     target = ensure_maximum_dimensions(target.Width, target.Height, params.MaxWidth, params.MaxHeight, params.KeepRatio);
@@ -535,6 +536,7 @@ cAnimatedSurface cImageCache::LoadFfmpeg(std::string movie, sLoadImageParams par
         ++frame_num;
     };
     int last_frame_delay = 0;
+    int loop_count = 0;     // 0 is forever; only animated WebP files tell us how often to play them
     try {
         // FFmpeg cannot read animated WebP files
         std::vector<std::uint8_t> file_data;
@@ -544,7 +546,7 @@ cAnimatedSurface cImageCache::LoadFfmpeg(std::string movie, sLoadImageParams par
             use_webp = webp::is_animated(file_data.data(), file_data.size());
         }
         if(use_webp) {
-            ReadWebpAnimation(file_data, params, last_frame_delay, frame_handler);
+            ReadWebpAnimation(file_data, params, last_frame_delay, loop_count, frame_handler);
         } else {
             ReadMovie(movie, params, last_frame_delay, frame_handler);
         }
@@ -562,7 +564,7 @@ cAnimatedSurface cImageCache::LoadFfmpeg(std::string movie, sLoadImageParams par
 
     long dur = std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - start).count();
     g_LogFile.info("ffmpeg", "Loaded ", movie, " with ", surfaces.size(), " frames in ", dur, "ms");
-    return cAnimatedSurface{std::move(movie), std::move(surfaces)};
+    return cAnimatedSurface{std::move(movie), std::move(surfaces), loop_count};
 }
 #include <iostream>
 cSurface cImageCache::CreateTextSurface(TTF_Font* font, std::string text, sColor color, bool antialias)

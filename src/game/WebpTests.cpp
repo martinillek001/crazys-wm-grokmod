@@ -156,3 +156,27 @@ TEST_CASE("broken WebP data is reported, not decoded") {
     CHECK_THROWS_AS(webp::decode(ANIMATED_WEBP.data(), ANIMATED_WEBP.size() / 2), std::runtime_error);
 }
 #endif
+
+TEST_CASE("the loop count of animated WebP files is read") {
+    if(!webp::is_supported()) return;
+
+    auto forever = webp::decode(ANIMATED_WEBP.data(), ANIMATED_WEBP.size());
+    CHECK(forever.LoopCount == 0);
+
+    // the ANIM chunk is: "ANIM", size 6, background color (4 bytes), loop count (2 bytes, little endian)
+    auto data = ANIMATED_WEBP;
+    std::size_t anim = 0;
+    for(; anim + 4 < data.size(); ++anim) {
+        if(data[anim] == 'A' && data[anim + 1] == 'N' && data[anim + 2] == 'I' && data[anim + 3] == 'M') break;
+    }
+    REQUIRE(anim + 14 < data.size());
+    data[anim + 12] = 3;
+    data[anim + 13] = 0;
+    auto three = webp::decode(data.data(), data.size());
+    CHECK(three.LoopCount == 3);
+    CHECK(three.Frames.size() == forever.Frames.size());
+
+    data[anim + 12] = 0x34;
+    data[anim + 13] = 0x12;
+    CHECK(webp::decode(data.data(), data.size()).LoopCount == 0x1234);
+}

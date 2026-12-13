@@ -82,16 +82,29 @@ namespace animation {
     struct sFramePosition {
         std::size_t Frame = 0;          ///< the frame that is shown
         std::int64_t TimeInFrameUs = 0; ///< how long it has been shown already, in microseconds
+        std::int64_t Loops = 0;         ///< how often the animation has been played completely
     };
 
-    /// Advances an endlessly looping animation by 'elapsed_us' microseconds: Skips as many frames as needed (frames
+    /// Advances a looping animation by 'elapsed_us' microseconds: Skips as many frames as needed (frames
     /// whose time is over are skipped even if nobody saw them), and keeps the time that is left over for the new
     /// frame. Delays are in ms; delays that are not positive count as 1 ms.
-    inline sFramePosition advance_frames(const std::vector<int>& delays, sFramePosition pos, std::int64_t elapsed_us) {
+    /// The animation is played 'loop_count' times and then stays on its last frame. 0 means that it plays forever
+    /// (as for the loop count in animated WebP files).
+    inline sFramePosition advance_frames(const std::vector<int>& delays, sFramePosition pos, std::int64_t elapsed_us,
+                                         std::int64_t loop_count = 0) {
         if(delays.empty())
             return {};
+        const std::size_t last = delays.size() - 1;
+        auto finish = [&]() {
+            pos.Frame = last;
+            pos.TimeInFrameUs = 0;
+            pos.Loops = loop_count;
+            return pos;
+        };
         if(pos.Frame >= delays.size())
             pos.Frame = 0;
+        if(loop_count > 0 && pos.Loops >= loop_count)
+            return finish();
         auto delay_us = [&](std::size_t i) -> std::int64_t { return std::int64_t(std::max(1, delays[i])) * 1000; };
         pos.TimeInFrameUs += std::max<std::int64_t>(0, elapsed_us);
 
@@ -99,12 +112,23 @@ namespace animation {
         std::int64_t loop_us = 0;
         for(std::size_t i = 0; i < delays.size(); ++i) loop_us += delay_us(i);
         if(pos.TimeInFrameUs >= delay_us(pos.Frame) + loop_us) {
-            pos.TimeInFrameUs = delay_us(pos.Frame) + (pos.TimeInFrameUs - delay_us(pos.Frame)) % loop_us;
+            std::int64_t whole_loops = (pos.TimeInFrameUs - delay_us(pos.Frame)) / loop_us;
+            pos.Loops += whole_loops;
+            pos.TimeInFrameUs -= whole_loops * loop_us;
+            if(loop_count > 0 && pos.Loops >= loop_count)
+                return finish();
         }
 
         while(pos.TimeInFrameUs >= delay_us(pos.Frame)) {
             pos.TimeInFrameUs -= delay_us(pos.Frame);
-            pos.Frame = (pos.Frame + 1) % delays.size();
+            if(pos.Frame == last) {
+                ++pos.Loops;
+                if(loop_count > 0 && pos.Loops >= loop_count)
+                    return finish();
+                pos.Frame = 0;
+            } else {
+                ++pos.Frame;
+            }
         }
         return pos;
     }
