@@ -48,6 +48,11 @@ Implemented by Whoremaster (PRs #1-#5).
   script still run as part of it), so their messages and choices are no longer interleaved. The girl used
   for text interpolation is kept per script instead of per Lua state, an empty `Dialog` no longer hangs
   the script, and `Office.lua` uses `Dialog` instead of the non-waiting `wm.Dialog`. (Implemented by Whoremaster)
+* Animated images and videos loaded through ffmpeg no longer show every frame for the duration of the previous
+  one: the delay of a frame was calculated as the time since the previous frame, so the first frame was shown
+  for no time at all, the last one was missing its duration, and every other frame was off by one position. The
+  delay is now the time until the next frame (the last frame uses the frame rate of the stream), timestamps are
+  rounded instead of truncated, and missing timestamps no longer produce garbage delays. (Implemented by Whoremaster)
 
 # Version 7.2.2alpha3
 Bugfix release
