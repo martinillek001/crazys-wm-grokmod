@@ -29,6 +29,12 @@ namespace scripting
 
     class IScriptManager {
     public:
+        /// Gives up on all top level async scripts that are waiting for the player, and on the ones that are queued
+        /// behind them. Use this when whatever the scripts are waiting for is gone (e.g. all windows were closed),
+        /// otherwise the queue would wait forever. Everybody who waits for one of these scripts is told that it is
+        /// finished (without a result). Scripts that are abandoned do not continue, even if they are resumed later.
+        virtual void AbandonActiveScripts() = 0;
+
         using LuaParamsList = std::initializer_list<sLuaParameter>;
 
         virtual ~IScriptManager() = default;

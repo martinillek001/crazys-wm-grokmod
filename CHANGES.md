@@ -74,6 +74,11 @@ Implemented by Whoremaster (PRs #1-#5).
   failed one time in 100000 and 0.001% never happened. As a result, `RandomSelector` (used e.g. by
   `GetRandomRivalWithGangs` and `GetRandomRivalWithBusinesses`) sometimes selected nothing although there were
   candidates. (Implemented by Whoremaster)
+* Lua scripting: triggering a generic event (e.g. `girl:trigger("name.*")`) returned no handle, so `girl:trigger`
+  crashed on a null pointer and the C++ callers could not wait for it; it now returns a handle that finishes when
+  all handlers have finished. Queued async scripts no longer wait forever when the script in front can never be
+  resumed: the new `AbandonActiveScripts()` releases the queue (used after `GameOver` closes all windows).
+  (Implemented by Whoremaster)
 
 # Version 7.2.2alpha3
 Bugfix release

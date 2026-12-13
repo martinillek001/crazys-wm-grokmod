@@ -320,6 +320,11 @@ namespace {
             return 7
         end
 
+        function TriggerAll(girl)
+            girl:trigger("test:multi.*")
+            Dialog("after all")
+        end
+
         function Ask(girl)
             local choice = ChoiceBox("Pick one", "a", "b")
             Dialog("picked " .. choice)
@@ -358,6 +363,9 @@ namespace {
             girl_events->SetEventHandler("test:nested", "test", "Nested");
             girl_events->SetEventHandler("test:ask", "test", "Ask");
             girl_events->SetEventHandler("test:broken", "test", "Broken");
+            girl_events->SetEventHandler("test:multi.a", "test", "Talk");
+            girl_events->SetEventHandler("test:multi.b", "test", "Greet");
+            girl_events->SetEventHandler("test:trigger-all", "test", "TriggerAll");
 
             auto& global = manager->GetGlobalEventMapping();
             global->SetEventHandler("test:global", "test", "Global");
@@ -591,4 +599,73 @@ TEST_CASE("lua scripts use Dialog and ChoiceBox of the API") {
             CHECK(line.find("wm.ChoiceBox(") == std::string::npos);
         }
     }
+}
+
+TEST_CASE("generic triggers run all handlers and can be waited for") {
+    sQueueTest test;
+    sScopedScriptUI scoped_ui(test.ui);
+    auto alice = test.make_girl("Alice");
+
+    SUBCASE("from C++") {
+        // this returned nullptr
+        auto handle = alice->TriggerEvent("test:multi.*");
+        REQUIRE(handle != nullptr);
+        CHECK(!handle->is_finished());
+        bool called = false;
+        handle->SetDoneCallback([&](const sScriptValue&) { called = true; });
+        test.ui.answer();
+        test.ui.answer();
+        // the first handler is done, the second one still waits
+        CHECK(!handle->is_finished());
+        CHECK(!called);
+        test.ui.answer_all();
+        CHECK(handle->is_finished());
+        CHECK(called);
+        CHECK(test.ui.seen().size() == 4);
+    }
+
+    SUBCASE("from lua: girl:trigger waits for all handlers") {
+        // this dereferenced the nullptr
+        auto handle = alice->TriggerEvent("test:trigger-all");
+        REQUIRE(handle != nullptr);
+        test.ui.answer_all();
+        CHECK(handle->is_finished());
+        REQUIRE(test.ui.seen().size() == 5);
+        CHECK(test.ui.seen().back() == "after all");
+    }
+}
+
+TEST_CASE("abandoned scripts do not block the queue") {
+    sQueueTest test;
+    sScopedScriptUI scoped_ui(test.ui);
+    cFakeScriptUI other_ui;
+    auto alice = test.make_girl("Alice");
+    auto bella = test.make_girl("Bella");
+
+    auto talk = alice->TriggerEvent("test:talk");
+    auto queued = bella->TriggerEvent("test:talk");
+    REQUIRE(test.ui.num_pending() == 1);
+    CHECK(!talk->is_finished());
+    CHECK(!queued->is_finished());
+
+    // The window with the message is gone (e.g. PopAll), so nobody will ever answer it.
+    // Without this, every later script would be queued forever.
+    test.manager->AbandonActiveScripts();
+    CHECK(talk->is_finished());
+    CHECK(queued->is_finished());
+
+    sScopedScriptUI scoped_other(other_ui);
+    auto later = alice->TriggerEvent("test:talk");
+    CHECK(other_ui.num_pending() == 1);
+    other_ui.answer_all();
+    CHECK(later->is_finished());
+
+    // if the abandoned script is resumed after all, it does not mess up the bookkeeping
+    test.ui.answer_all();
+    // (its remaining message goes to the current UI)
+    other_ui.answer_all();
+    auto again = bella->TriggerEvent("test:talk");
+    CHECK(other_ui.num_pending() == 1);
+    other_ui.answer_all();
+    CHECK(again->is_finished());
 }

@@ -96,6 +96,32 @@ sScriptValue cEventMapping::RunSynchronous(const sEventID& event, std::initializ
     return RunSyncWithParams(event, params);
 }
 
+namespace {
+    /// Handle for running all handlers of a generic trigger: finished when all of them are finished.
+    class cTriggerGroupHandle : public IAsyncScriptHandle {
+    public:
+        explicit cTriggerGroupHandle(std::size_t count) : m_Remaining(count) {}
+        bool is_finished() const override { return m_Remaining == 0; }
+        const sScriptValue& result() const override { return m_Result; }
+        void SetDoneCallback(std::function<void(const sScriptValue& val)> callback) override {
+            m_Callback = std::move(callback);
+            if(is_finished() && m_Callback)
+                m_Callback(m_Result);
+        }
+        void one_done() {
+            if(m_Remaining == 0)
+                return;
+            --m_Remaining;
+            if(m_Remaining == 0 && m_Callback)
+                m_Callback(m_Result);
+        }
+    private:
+        std::size_t m_Remaining;
+        sScriptValue m_Result = std::monostate{};
+        std::function<void(const sScriptValue& val)> m_Callback;
+    };
+}
+
 sAsyncScriptHandle cEventMapping::RunAsyncWithParams(const sEventID& event, std::initializer_list<sLuaParameter> params) const
 {
     if(!m_Manager) {
@@ -108,12 +134,18 @@ sAsyncScriptHandle cEventMapping::RunAsyncWithParams(const sEventID& event, std:
         auto split_point = event.name.rfind('.');
         auto key = event.name.substr(0, split_point);
         auto& handlers = lookup_with_error(m_Triggers, key, "Could not find trigger");
+        // one handle that is finished when all handlers are (callers, e.g. girl:trigger, need a handle)
+        auto group = std::make_shared<cTriggerGroupHandle>(handlers.size());
         for(auto& handler : handlers) {
-            m_Manager->RunEventAsync(handler, params);
+            auto handle = m_Manager->RunEventAsync(handler, params);
+            if(handle) {
+                handle->SetDoneCallback([group](const sScriptValue&) { group->one_done(); });
+            } else {
+                group->one_done();
+            }
         }
+        return group;
     }
-    g_LogFile.warning("scripting", "Could not find event ", event.name, "to run!");
-    return nullptr;
 }
 
 sScriptValue
