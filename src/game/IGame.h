@@ -66,6 +66,18 @@ namespace tinyxml2
     class XMLElement;
 }
 
+/*!
+ * \brief Receiver for the messages and errors that the game wants to show to the player.
+ * \details The default behaviour of `IGame` is to forward everything to the `window_manager()` (if there is one),
+ *          but a different sink can be installed via `IGame::set_message_sink`, e.g. in headless unit tests.
+ */
+class IMessageSink {
+public:
+    virtual ~IMessageSink() = default;
+    virtual void message(const std::string& text, int color) = 0;
+    virtual void error(const std::string& text) = 0;
+};
+
 class IGame;
 class cErrorContext {
 public:
@@ -158,6 +170,10 @@ public:
     virtual void push_message(std::string text, int color) = 0;
     virtual void error(std::string message) = 0;
     virtual cErrorContext push_error_context(std::string text) = 0;
+
+    /// Replaces the receiver of `push_message` and `error`. Passing `nullptr` restores the default behaviour:
+    /// forward to the window manager if the interface is initialized, otherwise write to the log file.
+    virtual void set_message_sink(std::shared_ptr<IMessageSink> sink) = 0;
 
 
     // customers

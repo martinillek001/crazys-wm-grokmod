@@ -407,6 +407,11 @@ cWindowManager& window_manager()
     return *WindowManager;
 }
 
+bool has_window_manager()
+{
+    return static_cast<bool>(WindowManager);
+}
+
 void InitInterface(CGraphics* g, std::unique_ptr<cTheme> theme) {
     assert(!WindowManager);
     WindowManager = std::make_unique<cWindowManager>(g, std::move(theme));
