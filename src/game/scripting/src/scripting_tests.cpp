@@ -17,6 +17,7 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 
+#include <deque>
 #include <filesystem>
 #include <fstream>
 #include "doctest.h"
@@ -27,6 +28,7 @@
 #include "character/cPlayer.h"
 #include "character/sGirl.h"
 #include "scripting/IScriptManager.h"
+#include "scripting/sLuaParameter.h"
 #include "cLuaScript.h"
 
 using namespace scripting;
@@ -222,5 +224,371 @@ TEST_CASE("default event handlers") {
         // other girls are not affected
         sGirl other(true);
         CHECK(other.m_EventMapping->GetEvent(events::GIRL_BOUGHT).script == "OnBought.lua");
+    }
+}
+
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Async scripts that talk to the player
+// ---------------------------------------------------------------------------------------------------------------------
+
+namespace {
+    /// Stand-in for the player and the modal window: All messages and choices end up in one first-in-first-out
+    /// queue, and the front element is what the player currently sees.
+    class cFakeScriptUI : public IScriptUI {
+    public:
+        void ShowMessage(std::string text, std::function<void()> on_closed) override {
+            m_Pending.push_back({std::move(text), std::move(on_closed), nullptr});
+        }
+
+        void ShowChoice(std::string question, std::vector<std::string> options, std::function<void(int)> on_choice) override {
+            m_Pending.push_back({"?" + question, nullptr, std::move(on_choice)});
+        }
+
+        /// The player dismisses the message in front (or picks the given option, if it is a question).
+        void answer(int choice = 0) {
+            REQUIRE(!m_Pending.empty());
+            auto front = std::move(m_Pending.front());
+            m_Pending.pop_front();
+            m_Seen.push_back(front.Text);
+            if(front.OnChoice) front.OnChoice(choice);
+            else front.OnClosed();
+        }
+
+        /// The player works through everything that is shown, including what is shown as a result of that.
+        void answer_all() {
+            int guard = 0;
+            while(!m_Pending.empty()) {
+                REQUIRE(++guard < 1000);
+                answer();
+            }
+        }
+
+        std::size_t num_pending() const { return m_Pending.size(); }
+        const std::string& front() const { return m_Pending.front().Text; }
+        /// everything the player has seen, in order.
+        const std::vector<std::string>& seen() const { return m_Seen; }
+
+    private:
+        struct sPending {
+            std::string Text;
+            std::function<void()> OnClosed;
+            std::function<void(int)> OnChoice;
+        };
+        std::deque<sPending> m_Pending;
+        std::vector<std::string> m_Seen;
+    };
+
+    /// Replaces the UI of the scripts for the lifetime of the object
+    struct sScopedScriptUI {
+        explicit sScopedScriptUI(IScriptUI& ui) : m_Previous(set_script_ui(&ui)) {}
+        ~sScopedScriptUI() { set_script_ui(m_Previous); }
+        IScriptUI* m_Previous;
+    };
+
+    const char* QUEUE_TEST_SCRIPT = R"LUA(
+        function Greet(girl)
+            Dialog("Hello ${name}")
+            Dialog("Bye ${name}")
+            return girl:name()
+        end
+
+        function Talk(girl)
+            Dialog(girl:name() .. " says 1")
+            Dialog(girl:name() .. " says 2")
+        end
+
+        function Global()
+            Dialog("global 1")
+            Dialog("global 2")
+        end
+
+        function Chain(girl)
+            Dialog("chain 1")
+            girl:trigger("test:nested")
+            Dialog("chain 2")
+        end
+
+        function Nested(girl)
+            Dialog("nested 1")
+            Dialog("nested 2")
+        end
+
+        function Empty()
+            Dialog("")
+            Dialog("after empty")
+            return 7
+        end
+
+        function Ask(girl)
+            local choice = ChoiceBox("Pick one", "a", "b")
+            Dialog("picked " .. choice)
+        end
+
+        function Broken(girl)
+            Dialog("before error")
+            error("this script is supposed to fail")
+        end
+    )LUA";
+
+    /// A script manager with the test script above, and a mapping with some events for girls.
+    struct sQueueTest {
+        sQueueTest() {
+            ensure_game();
+            auto path = std::filesystem::temp_directory_path() / "wm_scripting_queue_test.lua";
+            {
+                std::ofstream out(path);
+                out << QUEUE_TEST_SCRIPT;
+            }
+            manager = IScriptManager::createScriptManager();
+            try {
+                // scripts are loaded relative to the script directory
+                auto relative = std::filesystem::relative(path, std::filesystem::current_path() / "Resources" / "Scripts");
+                manager->LoadScript("test", relative.string());
+            } catch (...) {
+                std::filesystem::remove(path);
+                throw;
+            }
+            std::filesystem::remove(path);
+
+            girl_events = manager->CreateEventMapping("girl-test", "");
+            girl_events->SetEventHandler("test:greet", "test", "Greet");
+            girl_events->SetEventHandler("test:talk", "test", "Talk");
+            girl_events->SetEventHandler("test:chain", "test", "Chain");
+            girl_events->SetEventHandler("test:nested", "test", "Nested");
+            girl_events->SetEventHandler("test:ask", "test", "Ask");
+            girl_events->SetEventHandler("test:broken", "test", "Broken");
+
+            auto& global = manager->GetGlobalEventMapping();
+            global->SetEventHandler("test:global", "test", "Global");
+            global->SetEventHandler("test:empty", "test", "Empty");
+        }
+
+        std::shared_ptr<sGirl> make_girl(const char* name) {
+            auto girl = std::make_shared<sGirl>(true);
+            girl->SetName(name, "", "Test");
+            girl->m_EventMapping = girl_events;
+            return girl;
+        }
+
+        std::unique_ptr<IScriptManager> manager;
+        pEventMapping girl_events;
+        cFakeScriptUI ui;
+    };
+}
+
+TEST_CASE("lua girl context belongs to the running script") {
+    ensure_game();
+    sTestScript test(R"LUA(
+        function Greet()
+            local first = wm.InterpolateString("${name}")
+            coroutine.yield()
+            local second = wm.InterpolateString("${name}")
+            return first .. "/" .. second
+        end
+
+        function NoGirl()
+            return wm.InterpolateString("${name}")
+        end
+    )LUA");
+
+    auto alice = std::make_shared<sGirl>(true);
+    alice->SetName("Alice", "", "Test");
+    auto bella = std::make_shared<sGirl>(true);
+    bella->SetName("Bella", "", "Test");
+    std::string alice_name = alice->Interpolate("${name}");
+    std::string bella_name = bella->Interpolate("${name}");
+    REQUIRE(alice_name != bella_name);
+
+    SUBCASE("scripts that wait do not see the girl of scripts that started in the meantime") {
+        std::string alice_result, bella_result;
+        auto* alice_thread = test.script.RunAsync("Greet", {sLuaParameter(*alice)}, [&](sScriptValue v) {
+            alice_result = std::get<std::string>(v);
+        });
+        auto* bella_thread = test.script.RunAsync("Greet", {sLuaParameter(*bella)}, [&](sScriptValue v) {
+            bella_result = std::get<std::string>(v);
+        });
+        // both are waiting now
+        CHECK(alice_result.empty());
+        CHECK(bella_result.empty());
+        alice_thread->resume(0);
+        bella_thread->resume(0);
+        CHECK(alice_result == alice_name + "/" + alice_name);
+        CHECK(bella_result == bella_name + "/" + bella_name);
+    }
+
+    SUBCASE("scripts without a girl do not get the girl of a previous script") {
+        test.script.RunAsync("Greet", {sLuaParameter(*alice)})->resume(0);
+        CHECK(run_string(test.script, "NoGirl") == "${name}");
+        std::string result;
+        test.script.RunAsync("NoGirl", {}, [&](sScriptValue v) { result = std::get<std::string>(v); });
+        CHECK(result == "${name}");
+    }
+
+    SUBCASE("synchronous scripts") {
+        auto with_girl = [&](sGirl& girl) {
+            auto result = test.script.RunSynchronous("NoGirl", {sLuaParameter(girl)});
+            REQUIRE(std::holds_alternative<std::string>(result));
+            return std::get<std::string>(result);
+        };
+        CHECK(with_girl(*alice) == alice_name);
+        CHECK(with_girl(*bella) == bella_name);
+        // the context does not stay around
+        CHECK(run_string(test.script, "NoGirl") == "${name}");
+    }
+}
+
+TEST_CASE("lua scripts show their messages one after the other") {
+    sQueueTest test;
+    sScopedScriptUI scoped_ui(test.ui);
+    auto& ui = test.ui;
+    auto alice = test.make_girl("Alice");
+    auto bella = test.make_girl("Bella");
+    std::string alice_name = alice->Interpolate("${name}");
+    std::string bella_name = bella->Interpolate("${name}");
+
+    SUBCASE("scripts of several girls") {
+        auto first = alice->TriggerEvent("test:greet");
+        auto second = bella->TriggerEvent("test:greet");
+        auto third = alice->TriggerEvent("test:talk");
+
+        // The player sees the first message of the first script, and nothing from the others yet.
+        REQUIRE(ui.num_pending() == 1);
+        CHECK(ui.front() == "Hello " + alice_name);
+        CHECK(!first->is_finished());
+        CHECK(!second->is_finished());
+        CHECK(!third->is_finished());
+
+        ui.answer();
+        CHECK(ui.front() == "Bye " + alice_name);
+        CHECK(!second->is_finished());
+        ui.answer();
+        // now the first script is done, and the second one begins
+        CHECK(first->is_finished());
+        CHECK(!second->is_finished());
+        REQUIRE(ui.num_pending() == 1);
+        CHECK(ui.front() == "Hello " + bella_name);
+
+        ui.answer_all();
+        CHECK(second->is_finished());
+        CHECK(third->is_finished());
+        CHECK(ui.seen() == std::vector<std::string>{
+            "Hello " + alice_name, "Bye " + alice_name,
+            "Hello " + bella_name, "Bye " + bella_name,
+            alice_name + " says 1", alice_name + " says 2"});
+    }
+
+    SUBCASE("a global event and a girl event") {
+        auto& global = test.manager->GetGlobalEventMapping();
+        auto girl_event = alice->TriggerEvent("test:talk");
+        auto global_event = global->RunAsync("test:global", {});
+        auto another_girl_event = bella->TriggerEvent("test:talk");
+        REQUIRE(ui.num_pending() == 1);
+
+        ui.answer_all();
+        CHECK(girl_event->is_finished());
+        CHECK(global_event->is_finished());
+        CHECK(another_girl_event->is_finished());
+        CHECK(ui.seen() == std::vector<std::string>{
+            alice_name + " says 1", alice_name + " says 2", "global 1", "global 2",
+            bella_name + " says 1", bella_name + " says 2"});
+    }
+
+    SUBCASE("scripts that are started by a script run as part of it") {
+        auto chain = alice->TriggerEvent("test:chain");
+        auto other = bella->TriggerEvent("test:talk");
+        REQUIRE(ui.num_pending() == 1);
+
+        ui.answer_all();
+        CHECK(chain->is_finished());
+        CHECK(other->is_finished());
+        CHECK(ui.seen() == std::vector<std::string>{
+            "chain 1", "nested 1", "nested 2", "chain 2", bella_name + " says 1", bella_name + " says 2"});
+    }
+
+    SUBCASE("choices are part of the order too") {
+        auto ask = alice->TriggerEvent("test:ask");
+        auto talk = bella->TriggerEvent("test:talk");
+        REQUIRE(ui.num_pending() == 1);
+        CHECK(ui.front() == "?Pick one");
+        ui.answer(1);
+        CHECK(!ask->is_finished());
+        CHECK(ui.front() == "picked 1");
+        ui.answer_all();
+        CHECK(ask->is_finished());
+        CHECK(talk->is_finished());
+        CHECK(ui.seen() == std::vector<std::string>{
+            "?Pick one", "picked 1", bella_name + " says 1", bella_name + " says 2"});
+    }
+
+    SUBCASE("scripts that finish right away do not hold up others") {
+        auto& global = test.manager->GetGlobalEventMapping();
+        // The first one is waiting for the player, so the following two are queued.
+        auto talk = alice->TriggerEvent("test:talk");
+        auto empty = global->RunAsync("test:empty", {});
+        auto after = bella->TriggerEvent("test:talk");
+        ui.answer_all();
+        CHECK(talk->is_finished());
+        CHECK(empty->is_finished());
+        CHECK(after->is_finished());
+        REQUIRE(std::holds_alternative<float>(empty->result()));
+        CHECK(std::get<float>(empty->result()) == 7.f);
+    }
+}
+
+TEST_CASE("lua scripts without anything to show do not wait") {
+    sQueueTest test;
+    sScopedScriptUI scoped_ui(test.ui);
+    auto& global = test.manager->GetGlobalEventMapping();
+
+    // An empty message is not shown, so nobody could close it. The script must not wait for that.
+    auto empty = global->RunAsync("test:empty", {});
+    REQUIRE(test.ui.num_pending() == 1);
+    CHECK(test.ui.front() == "after empty");
+    CHECK(!empty->is_finished());
+
+    // ... and it must not block the scripts that come after it
+    auto talk = test.make_girl("Alice")->TriggerEvent("test:talk");
+    CHECK(test.ui.num_pending() == 1);
+
+    test.ui.answer_all();
+    CHECK(empty->is_finished());
+    CHECK(talk->is_finished());
+}
+
+TEST_CASE("lua scripts that fail do not block other scripts") {
+    sQueueTest test;
+    sScopedScriptUI scoped_ui(test.ui);
+    auto broken = test.make_girl("Alice")->TriggerEvent("test:broken");
+    auto talk = test.make_girl("Bella")->TriggerEvent("test:talk");
+    REQUIRE(test.ui.num_pending() == 1);
+    CHECK(test.ui.front() == "before error");
+
+    // the script fails after the message has been closed
+    test.ui.answer();
+    CHECK(broken->is_finished());
+    REQUIRE(test.ui.num_pending() == 1);
+    CHECK(test.ui.front().find("says 1") != std::string::npos);
+
+    test.ui.answer_all();
+    CHECK(talk->is_finished());
+}
+
+TEST_CASE("lua scripts use Dialog and ChoiceBox of the API") {
+    // The low level wm.Dialog and wm.ChoiceBox do not wait for the player. Scripts that use them directly run ahead
+    // of their own messages, so only the functions from API.lua may be used in scripts.
+    for(const auto& entry : std::filesystem::directory_iterator("Resources/Scripts")) {
+        auto name = entry.path().filename().string();
+        if(entry.path().extension() != ".lua" || name == "API.lua" || name == "_api.lua")
+            continue;
+        std::ifstream in(entry.path());
+        std::string line;
+        int line_number = 0;
+        while(std::getline(in, line)) {
+            ++line_number;
+            INFO(name << ":" << line_number << ": " << line);
+            CHECK(line.find("wm.Dialog(") == std::string::npos);
+            CHECK(line.find("wm.ChoiceBox(") == std::string::npos);
+        }
     }
 }

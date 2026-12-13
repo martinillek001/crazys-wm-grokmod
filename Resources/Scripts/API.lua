@@ -8,8 +8,10 @@ function ChoiceBox(question, ...)
 end
 
 function Dialog(text)
-    wm.Dialog(wm.InterpolateString(text))
-    coroutine.yield()
+    -- wm.Dialog tells us whether we have to wait for the message to be closed. (Empty messages are not shown.)
+    if wm.Dialog(wm.InterpolateString(text)) then
+        coroutine.yield()
+    end
 end
 
 

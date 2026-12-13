@@ -196,8 +196,36 @@ cLuaScript::cLuaScript()
     init_event_result(L);
 }
 
+namespace {
+    /// The default way for scripts to talk to the player.
+    class cWindowManagerScriptUI : public IScriptUI {
+    public:
+        void ShowMessage(std::string text, std::function<void()> on_closed) override {
+            window_manager().PushMessage(std::move(text), 0, std::move(on_closed));
+        }
+
+        void ShowChoice(std::string question, std::vector<std::string> options, std::function<void(int)> on_choice) override {
+            window_manager().InputChoice(std::move(question), std::move(options), std::move(on_choice));
+        }
+    };
+
+    cWindowManagerScriptUI g_DefaultScriptUI;
+    IScriptUI* g_ScriptUI = &g_DefaultScriptUI;
+}
+
+IScriptUI* scripting::set_script_ui(IScriptUI* ui) {
+    auto previous = g_ScriptUI;
+    g_ScriptUI = ui ? ui : &g_DefaultScriptUI;
+    return previous == &g_DefaultScriptUI ? nullptr : previous;
+}
+
 sLuaThread* cLuaScript::RunAsync(const std::string& event_name, std::initializer_list<sLuaParameter> params,
                                  std::function<void(sScriptValue)> done_handler) {
+    return RunAsyncParams(event_name, std::vector<sLuaParameter>(params), std::move(done_handler));
+}
+
+sLuaThread* cLuaScript::RunAsyncParams(const std::string& event_name, const std::vector<sLuaParameter>& params,
+                                       std::function<void(sScriptValue)> done_handler) {
     g_LogFile.info("lua", "Running function '", event_name, "'");
 
     if(m_State.get_top() != 0) {
@@ -214,12 +242,13 @@ sLuaThread* cLuaScript::RunAsync(const std::string& event_name, std::initializer
         throw std::runtime_error("Could not find lua function");
     }
 
-    // If the first parameter is a girl, we generate a girl context.
-    if(params.size() > 0) {
+    // If the first parameter is a girl, we generate a girl context. It belongs to this thread only, so that other
+    // scripts that run while this one is waiting for the player cannot mess it up.
+    if(!params.empty()) {
         if (params.begin()->get_type() == sLuaParameter::GIRL) {
-            lua_pushstring(ts.get_state(), "_active_girl");
             params.begin()->push(ts);
-            lua_settable(ts.get_state(), LUA_REGISTRYINDEX);
+            sLuaThread::set_girl_context(ts.get_state(), -1);
+            lua_pop(ts.get_state(), 1);
         }
     }
 
@@ -234,6 +263,38 @@ sLuaThread* cLuaScript::RunAsync(const std::string& event_name, std::initializer
     // run thread
     thread->resume(params.size());
     return thread;
+}
+
+namespace {
+    /// Sets the girl context of the main thread for the duration of a synchronous script call. The context that was
+    /// there before is restored afterwards, in case the script has been called from another synchronous script.
+    class sSyncGirlContext {
+    public:
+        explicit sSyncGirlContext(lua_State* L) : m_State(L) {
+            if(sLuaThread::push_girl_context(L)) {
+                m_Previous = luaL_ref(L, LUA_REGISTRYINDEX);
+            }
+            sLuaThread::clear_girl_context(L);
+        }
+
+        void set(int girl_index) {
+            sLuaThread::set_girl_context(m_State, girl_index);
+        }
+
+        ~sSyncGirlContext() {
+            if(m_Previous != LUA_NOREF) {
+                lua_rawgeti(m_State, LUA_REGISTRYINDEX, m_Previous);
+                sLuaThread::set_girl_context(m_State, -1);
+                lua_pop(m_State, 1);
+                luaL_unref(m_State, LUA_REGISTRYINDEX, m_Previous);
+            } else {
+                sLuaThread::clear_girl_context(m_State);
+            }
+        }
+    private:
+        lua_State* m_State;
+        int m_Previous = LUA_NOREF;
+    };
 }
 
 sScriptValue cLuaScript::RunSynchronous(const std::string& event_name, std::initializer_list<sLuaParameter> params) {
@@ -254,6 +315,13 @@ sScriptValue cLuaScript::RunSynchronous(const std::string& event_name, std::init
 
     for(auto& arg : params) {
         arg.push(m_State);
+    }
+
+    // As for async scripts, a girl as first parameter provides the context for text interpolation. Sync scripts
+    // run on the main thread, so we need to restore the context of whoever called us.
+    sSyncGirlContext girl_context(s);
+    if(params.size() > 0 && params.begin()->get_type() == sLuaParameter::GIRL) {
+        girl_context.set(lua_gettop(s) - static_cast<int>(params.size()) + 1);
     }
 
     // run thread
@@ -299,7 +367,7 @@ int cLuaScript::ChoiceBox(lua_State* state)
         thread->resume(1);
     };
 
-    window_manager().InputChoice(question, std::move(options), callback);
+    g_ScriptUI->ShowChoice(std::move(question), std::move(options), callback);
     return 0;
 }
 
@@ -308,18 +376,26 @@ int cLuaScript::Dialog(lua_State* state)
     std::string text = luaL_checkstring(state, -1);
 
     // check if we have an active girl context. In that case, interpolate into the text.
-    lua_pushstring(state, "_active_girl");
-    int result_type = lua_gettable(state, LUA_REGISTRYINDEX);
-    if(result_type == LUA_TUSERDATA) {
+    if(sLuaThread::push_girl_context(state)) {
         auto& girl = sLuaGirl::check_type(state, -1);
         text = girl.Interpolate(text);
+        lua_pop(state, 1);
     }
 
-    window_manager().PushMessage(text, 0, [state]() {
+    // Nothing to show, so there is nothing to wait for either. (An empty message would never be closed by the player,
+    // so the script would be suspended forever.)
+    if(text.empty()) {
+        lua_pushboolean(state, false);
+        return 1;
+    }
+
+    g_ScriptUI->ShowMessage(std::move(text), [state]() {
         sLuaThread* thread = sLuaThread::get_active_thread(state);
         thread->resume(0);
     });
-    return 0;
+    // tell the caller that it has to wait until the message has been closed
+    lua_pushboolean(state, true);
+    return 1;
 }
 
 int cLuaScript::GameOver(lua_State* state) {
@@ -683,11 +759,10 @@ int cLuaScript::Interpolate(lua_State* state) {
 
     // Interpolates a string
     // check if we have an active girl context. In that case, interpolate into the text.
-    lua_pushstring(state, "_active_girl");
-    int result_type = lua_gettable(state, LUA_REGISTRYINDEX);
-    if(result_type == LUA_TUSERDATA) {
+    if(sLuaThread::push_girl_context(state)) {
         auto& girl = sLuaGirl::check_type(state, -1);
         text = girl.Interpolate(text);
+        lua_pop(state, 1);
     }
     lua_pushstring(state, text.c_str());
     return 1;

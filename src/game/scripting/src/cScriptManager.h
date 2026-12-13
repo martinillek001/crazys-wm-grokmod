@@ -20,13 +20,17 @@
 #ifndef CRAZYS_WM_MOD_CSCRIPTMANAGER_H
 #define CRAZYS_WM_MOD_CSCRIPTMANAGER_H
 
+#include <deque>
 #include <memory>
+#include <vector>
 #include "IScriptManager.h"
 #include "utils/lookup.h"
 
 class sGirl;
 
 namespace scripting {
+    class cAsyncScriptHandle;
+    class sLuaParameter;
 
     class cScriptManager : public IScriptManager {
     public:
@@ -34,6 +38,12 @@ namespace scripting {
         ~cScriptManager() override;
 
         /// Runs an event in async mode.
+        /// Scripts that interact with the player (messages, choices) are suspended until the player has answered.
+        /// To keep the output of different scripts from being mixed up, only one such "top level" script is active at
+        /// a time: If an event is started while another script is waiting, it is put into a queue and started when
+        /// all scripts before it have finished. (The returned handle is finished when the script has run.)
+        /// Scripts that are started by another script (i.e. from within lua code) are not queued, because the
+        /// calling script is waiting for them.
         sAsyncScriptHandle RunEventAsync(const sEventTarget& event, LuaParamsList params) const override;
 
         /// Runs an event in synchronous mode
@@ -61,6 +71,22 @@ namespace scripting {
         id_lookup_t<pEventMapping> m_EventMappings;
 
         pEventMapping m_GlobalEventMapping;
+
+        /// An event that is waiting for its turn.
+        struct sQueuedRun {
+            sEventTarget Target;
+            std::vector<sLuaParameter> Params;
+            std::shared_ptr<cAsyncScriptHandle> Handle;
+        };
+
+        void StartScript(const sEventTarget& event, const std::vector<sLuaParameter>& params,
+                         const std::shared_ptr<cAsyncScriptHandle>& handle, bool top_level) const;
+        void StartQueuedScripts() const;
+
+        mutable std::deque<sQueuedRun> m_Queue;
+        /// the number of top level scripts that have been started but not finished yet.
+        mutable int m_ActiveScripts = 0;
+        mutable bool m_StartingQueuedScripts = false;
     };
 }
 

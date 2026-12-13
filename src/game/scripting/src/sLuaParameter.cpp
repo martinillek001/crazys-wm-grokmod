@@ -18,6 +18,7 @@
  */
 #include "sLuaParameter.h"
 #include "sLuaGirl.h"
+#include "character/sGirl.h"
 #include "cLuaState.h"
 #include "sLuaEventResult.h"
 
@@ -36,7 +37,7 @@ void scripting::sLuaParameter::push(scripting::cLuaState& target) const
     }
 }
 
-scripting::sLuaParameter::sLuaParameter(sGirl* girl) : type(GIRL), data{.girl=girl}
+scripting::sLuaParameter::sLuaParameter(sGirl* girl) : type(GIRL), girl_owner(girl->weak_from_this().lock()), data{.girl=girl}
 {
 }
 

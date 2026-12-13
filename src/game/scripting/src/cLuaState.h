@@ -35,6 +35,22 @@ namespace scripting {
         static sLuaThread* get_active_thread(lua_State* L);
         static void get_threads_table(lua_State* L);
 
+        /// Each running script has its own "girl context", the girl that is used to interpolate texts (e.g. ${name}).
+        /// This associates the value at stack index 'girl_index' of 'L' with the thread 'L'.
+        /// Note that the context has to be per thread: A script that waits for user input is suspended, and in the
+        /// meantime, other scripts (of the same lua state) can be started. They must not change the context of
+        /// the suspended ones.
+        static void set_girl_context(lua_State* L, int girl_index);
+        /// Removes the girl context of the thread 'L'.
+        static void clear_girl_context(lua_State* L);
+        /// If the thread 'L' has a girl context, pushes it onto the stack of 'L' and returns true. Otherwise,
+        /// nothing is pushed and the result is false.
+        static bool push_girl_context(lua_State* L);
+
+        /// Returns whether the lua code of a script is being executed right now, i.e. whether we are currently inside
+        /// a call to 'resume'. (It is false while the done handler of a script is called.)
+        static bool is_script_running();
+
         void resume(int num_params);
         void destroy();
     };

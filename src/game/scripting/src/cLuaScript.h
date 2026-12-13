@@ -24,10 +24,27 @@
 #include "cLuaState.h"
 #include <initializer_list>
 #include <functional>
+#include <vector>
 class sGirl;
 
 namespace scripting {
     class sLuaParameter;
+
+    /// The way in which scripts talk to the player. In the game, this is implemented by the window manager. Both
+    /// message boxes and choice boxes share one first-in-first-out queue, so they are shown in the order in which they
+    /// were requested. The script is suspended until the player has answered.
+    class IScriptUI {
+    public:
+        virtual ~IScriptUI() = default;
+        /// Shows a message. 'on_closed' is called when the player has dismissed it.
+        virtual void ShowMessage(std::string text, std::function<void()> on_closed) = 0;
+        /// Asks the player to choose between the given options. 'on_choice' receives the index of the option.
+        virtual void ShowChoice(std::string question, std::vector<std::string> options,
+                                std::function<void(int)> on_choice) = 0;
+    };
+
+    /// Replaces the UI used by scripts, and returns the previous one. 'nullptr' selects the default (window manager).
+    IScriptUI* set_script_ui(IScriptUI* ui);
 
     class cLuaScript {
     public:
@@ -40,6 +57,9 @@ namespace scripting {
         /// resumed, so it is also called for scripts that run to completion without ever yielding.
         sLuaThread* RunAsync(const std::string& event_name, std::initializer_list<sLuaParameter> params,
                              std::function<void(sScriptValue)> done_handler = nullptr);
+        /// Same as 'RunAsync', but with the parameters in a vector.
+        sLuaThread* RunAsyncParams(const std::string& event_name, const std::vector<sLuaParameter>& params,
+                                   std::function<void(sScriptValue)> done_handler = nullptr);
         /// Runs a script in synchronous mode. This call blocks until the script has finished. This means
         /// that there cannot be any user interaction in that script.
         sScriptValue RunSynchronous(const std::string& event_name, std::initializer_list<sLuaParameter> params);

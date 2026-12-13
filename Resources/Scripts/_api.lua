@@ -11,7 +11,11 @@ wm = {}
 local c = {}
 function c:happiness(change) end
 
+--- Low level function, use the global ChoiceBox instead, which also waits for the answer.
 function wm.ChoiceBox(question, ...) end
+--- Low level function, use the global Dialog instead, which also waits until the message has been closed.
+--- Returns whether the message was shown (and the script has to wait for it).
+---@return boolean
 function wm.Dialog(text) end
 ---@param text string
 ---@return string
