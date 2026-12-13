@@ -23,6 +23,7 @@
 #include "interface/CGraphics.h"
 #include "CLog.h"
 #include "ffmpeg.h"
+#include "interface/AnimationTiming.h"
 
 #include <string>
 #include <stdexcept>
@@ -384,8 +385,10 @@ private:
     SwsContext* m_Context;
 };
 
+/// Decodes all frames of the movie and calls 'callback' with each of them. 'last_frame_delay' is set to the nominal
+/// duration of a single frame in ms, or to 0 if the file does not tell us.
 template<class F>
-void ReadMovie(std::string& file_name, sLoadImageParams params, F&& callback) {
+void ReadMovie(std::string& file_name, sLoadImageParams params, int& last_frame_delay, F&& callback) {
     auto format = ffmpeg::open_format(file_name.c_str());
     find_stream_info(format);
 
@@ -404,6 +407,10 @@ void ReadMovie(std::string& file_name, sLoadImageParams params, F&& callback) {
     auto stream = format->streams[stream_index];
     load_parameters(ctx, stream->codecpar);
     open(ctx, dec);
+
+    // how long does a frame last? Needed for the last frame, which has no successor to tell us.
+    AVRational frame_rate = stream->avg_frame_rate.num > 0 ? stream->avg_frame_rate : stream->r_frame_rate;
+    last_frame_delay = animation::frame_duration_ms(frame_rate.num, frame_rate.den);
 
     AVPacket pkt;
     av_init_packet(&pkt);
@@ -428,7 +435,9 @@ void ReadMovie(std::string& file_name, sLoadImageParams params, F&& callback) {
 
         converter.scale(frame.get(), converted);
         sFrameData data{converted.Data[0], converted.Linesize[0],
-                        target.Width, target.Height, (1000 * frame->best_effort_timestamp * stream->time_base.num) / stream->time_base.den};
+                        target.Width, target.Height,
+                        animation::timestamp_to_ms(frame->best_effort_timestamp, AV_NOPTS_VALUE,
+                                                   stream->time_base.num, stream->time_base.den)};
         callback(data);
     };
 
@@ -447,8 +456,10 @@ void ReadMovie(std::string& file_name, sLoadImageParams params, F&& callback) {
 cAnimatedSurface cImageCache::LoadFfmpeg(std::string movie, sLoadImageParams params) {
     std::vector<sAnimationFrame> surfaces;
     auto start = std::chrono::steady_clock::now();
+    // the surfaces of all frames, and the times at which they start. The delays are calculated when all are known.
+    std::vector<cSurface> frame_surfaces;
+    std::vector<long> frame_times;
     int frame_num = 0;
-    long last_frame = 0;
 
     auto frame_handler = [&](const sFrameData& frame) {
         std::stringstream name;
@@ -469,16 +480,23 @@ cAnimatedSurface cImageCache::LoadFfmpeg(std::string movie, sLoadImageParams par
         name << movie << "@" << frame_num;
         auto surface = AddToCache(sImageCacheKey{std::move(name.str()), frame.Width, frame.Height, false},
                                   std::move(surface_ptr), movie);
-        // TODO is this off by one? first frame seems to be at time "0"
-        surfaces.push_back({std::move(surface), int(frame.Time - last_frame)});
-        last_frame = frame.Time;
+        frame_surfaces.push_back(std::move(surface));
+        frame_times.push_back(frame.Time);
         ++frame_num;
     };
+    int last_frame_delay = 0;
     try {
-        ReadMovie(movie, params, frame_handler);
+        ReadMovie(movie, params, last_frame_delay, frame_handler);
     } catch (std::exception& error) {
         g_LogFile.error("ffmpeg", "Error when trying to load image/video from '", movie, "': ", error.what());
         return {};
+    }
+
+    // A frame is shown until the next one starts, i.e. its delay is the time to the *next* frame. (Using the time since
+    // the previous frame gave every frame the duration of its predecessor, and the first one no duration at all.)
+    auto delays = animation::calc_frame_delays(frame_times, last_frame_delay);
+    for(std::size_t i = 0; i < frame_surfaces.size(); ++i) {
+        surfaces.push_back({std::move(frame_surfaces[i]), delays[i]});
     }
 
     long dur = std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - start).count();

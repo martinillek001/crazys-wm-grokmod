@@ -50,7 +50,7 @@
 * [x] Pregnancies of runaway/prison girls currently don't work (done by Whoremaster)
 * [x] GetRandomRivalToSabotage function is wrong (done by Whoremaster)
 * [x] async scripts and messages may get scrambled (done by Whoremaster)
-* [ ] ffmpeg frame duration off by one
+* [x] ffmpeg frame duration off by one (done by Whoremaster)
 * [ ] bugs in shop/inventory screen
   - [ ] "your inventory is full", but seems to buy anyway
   - [ ] "your inventory is full" for sell button
