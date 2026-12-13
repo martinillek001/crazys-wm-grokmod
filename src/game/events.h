@@ -18,6 +18,9 @@ namespace events {
     // RivalLose.lua: Event
     constexpr const char* RIVAL_LOST = "rival-lost";
 
+    // NextWeek.lua: NextWeek
+    constexpr const char* NEXT_WEEK = "next-week";
+
     // Intro.lua: RunIntro
     constexpr const char* INTRO = "intro";
 
@@ -35,6 +38,9 @@ namespace events {
 
     // MeetClinicTry.lua: MeetClinic
     constexpr const char* GIRL_MEET_CLINIC = "girl:meet:clinic";
+
+    // OnBought.lua: OnBought
+    constexpr const char* GIRL_BOUGHT = "girl:bought";
 
     // GirlLostGamble.lua: LostOwnGamble
     constexpr const char* GIRL_GAMBLING_LOST_OWN = "girl:gambling-lost:own";

@@ -27,6 +27,7 @@
 #include "cGangManager.hpp"
 #include "cRival.h"
 #include "cInventory.h"
+#include "events.h"
 #include "cObjectiveManager.hpp"
 #include "sStorage.h"
 #include "buildings/cDungeon.h"
@@ -603,8 +604,11 @@ void cGame::NextWeek()
     g_LogFile.info("turn", "Update Gold");
     gold().week_end();
 
-    // Process Triggers
-    // RunEvent(EDefaultEvent::NEXT_WEEK);
+    // Process Triggers: this runs the global "next-week" event handler (if there is one).
+    // All the weekly processing is done at this point, so scripts see the final state of the week.
+    if(script_manager().GetGlobalEventMapping()->HasEvent(events::NEXT_WEEK)) {
+        PushEvent(events::NEXT_WEEK);
+    }
 
     // go ahead and handle pregnancies for girls not controlled by player
     girl_pool().UncontrolledPregnancies();
@@ -939,9 +943,11 @@ void cGame::RunNextEvent(const scripting::sEventID& event) {
     m_EventStack->ActiveScript->SetDoneCallback([this](const scripting::sScriptValue& v){
         // if done, start next script if one is available
         if(!m_EventStack->EventStack.empty()) {
-            // handle the next event
-            RunNextEvent(m_EventStack->EventStack.front());
+            // handle the next event. It needs to be removed from the queue *before* it is run, because the
+            // script might finish right away and immediately continue with the following event.
+            auto next = std::move(m_EventStack->EventStack.front());
             m_EventStack->EventStack.pop_front();
+            RunNextEvent(next);
         } else {
             // otherwise, we no longer have an active script
             m_EventStack->ActiveScript = nullptr;

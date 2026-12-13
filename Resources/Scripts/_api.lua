@@ -25,6 +25,23 @@ function wm.GetPlayerSuspicion() end
 function wm.AddPlayerGold(change) end
 function wm.TakePlayerGold(change) end
 function wm.GivePlayerRandomSpecialItem() end
+
+-- Player inventory
+---@param item string name of the item
+---@param amount number? how many of the item the player needs to have (default 1)
+---@return boolean @true if the player has at least `amount` of the item. Unknown items simply return false.
+function wm.PlayerHasItem(item, amount) end
+---@param item string name of the item
+---@return number @how many of the item the player owns (0 for unknown items)
+function wm.GetPlayerItemCount(item) end
+---@param item string name of the item. Raises an error if there is no such item.
+---@param amount number? how many items to add (default 1)
+---@return boolean @true if all items could be added, false if the inventory is full
+function wm.GivePlayerItem(item, amount) end
+---@param item string name of the item. Raises an error if there is no such item.
+---@param amount number? how many items to remove (default 1)
+---@return number @how many items were actually removed
+function wm.TakePlayerItem(item, amount) end
 function wm.AddBeasts(change) end
 function wm.GetBeasts() end
 function wm.AddCustomerToDungeon(reason, daughters, wife) end

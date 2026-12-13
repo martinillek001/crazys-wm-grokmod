@@ -46,6 +46,11 @@ namespace {
 
         void SetDoneCallback(std::function<void(const sScriptValue& val)> callback) override {
             m_Callback = std::move(callback);
+            // The script may already have run to completion (without ever yielding). In that case, nobody would
+            // ever call the callback, so we do it right away.
+            if(m_IsFinished && m_Callback) {
+                m_Callback(m_Result);
+            }
         }
     private:
         std::function<void(const sScriptValue& val)> m_Callback;
@@ -58,10 +63,11 @@ sAsyncScriptHandle cScriptManager::RunEventAsync(const sEventTarget& event, std:
 {
     cLuaScript& script = *m_Scripts.at(event.script);
     auto handle = std::make_shared<cAsyncScriptHandle>();
-    sLuaThread* thread = script.RunAsync(event.function, params);
-    thread->DoneHandler = [handle](sScriptValue val){
+    // the handler needs to be set up before the script starts running, because the script might finish
+    // right away (i.e. without yielding), in which case the lua thread is already gone when RunAsync returns.
+    script.RunAsync(event.function, params, [handle](sScriptValue val){
         handle->NotifyDone(std::move(val));
-    };
+    });
     return handle;
 }
 
