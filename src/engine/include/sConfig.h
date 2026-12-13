@@ -50,7 +50,10 @@ public:
     void set_value(const char* id, T value);
     void set_value(const char* id, std::string value);
 
+    /// Saves the config to the file it was loaded from.
     void save();
+    /// The file the config was loaded from (and is saved to).
+    const std::string& file_name() const;
     static cConfig load(std::string const& filename = "config.xml");
 };
 
@@ -70,4 +73,12 @@ bool is_theme_available(const std::string& theme);
 
 /// The theme that is used when the configured one is not available.
 std::string fallback_theme();
+
+/// Path of a config file given on the command line or by default: relative paths are relative to the working
+/// directory, absolute ones (/x, \x, C:\x, C:/x) are used as they are.
+std::string config_file_path(const std::string& name);
+
+/// Parses a window size typed by the player. Returns 'current' if the text is not a number, otherwise the value
+/// clamped to the allowed range [min_value, max_value].
+int parse_window_dimension(const std::string& text, int current, int min_value, int max_value);
 

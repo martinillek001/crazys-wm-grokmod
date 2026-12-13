@@ -22,6 +22,7 @@
 #include "utils/FileList.h"
 #include "xml/getattr.h"
 #include <algorithm>
+#include <cctype>
 #include <tinyxml2.h>
 #include "Revision.h"
 #include "xml/util.h"
@@ -31,8 +32,10 @@
 struct sConfigData : public cSimpleKeyValue
 {
     explicit sConfigData(const char *filename);
-    void load(const DirPath& source);
+    void load(const std::string& source);
     void validate();
+    void validate_folder(const char* key, const std::string& default_value);
+    std::string FileName;
 };
 
 cConfig::cConfig(const std::string& file_name) : data(std::make_unique<sConfigData>(file_name.c_str())) {
@@ -63,7 +66,9 @@ void cConfig::save() {
     auto* pRoot = doc.NewElement("Config");
     doc.LinkEndChild(pRoot);
     data->save_xml(*pRoot);
-    doc.SaveFile("config.xml");
+    if(doc.SaveFile(data->FileName.c_str()) != tinyxml2::XML_SUCCESS) {
+        g_LogFile.error("engine", "Could not save config file ", data->FileName);
+    }
 }
 
 /*
@@ -86,7 +91,8 @@ sConfigData::sConfigData(const char *a_filename) : cSimpleKeyValue("Entry", "Key
     add_setting("interface.height", "Height", positive(768));
     add_setting("interface.image-styles", "ImageStyles", unbounded((int)EImageStyle::UNKNOWN));
 
-    load(DirPath() << a_filename);
+    FileName = config_file_path(a_filename);
+    load(FileName);
     validate();
 }
 
@@ -141,7 +147,51 @@ std::string fallback_theme() {
     return DEFAULT_THEME;
 }
 
+std::string config_file_path(const std::string& name) {
+    bool absolute = !name.empty() && (name[0] == '/' || name[0] == '\\' ||
+            (name.size() > 2 && std::isalpha(static_cast<unsigned char>(name[0])) && name[1] == ':' &&
+             (name[2] == '\\' || name[2] == '/')));
+    if(absolute)
+        return name;
+    return (DirPath() << name).str();
+}
+
+int parse_window_dimension(const std::string& text, int current, int min_value, int max_value) {
+    std::size_t pos = 0;
+    long value = 0;
+    try {
+        value = std::stol(text, &pos);
+    } catch (std::exception&) {
+        return current;
+    }
+    // allow surrounding white space, but nothing else
+    while(pos < text.size() && std::isspace(static_cast<unsigned char>(text[pos]))) ++pos;
+    if(pos != text.size())
+        return current;
+    return static_cast<int>(std::min<long>(std::max<long>(value, min_value), max_value));
+}
+
+void sConfigData::validate_folder(const char* key, const std::string& default_value) {
+    // the setting may contain several folders, separated like PATH. One that exists is enough.
+    const std::string& value = get_str(key);
+    for(const auto& path : DirPath::split_search_path(value)) {
+        if(DirPath(DirPath::expand_path(path).c_str()).is_directory())
+            return;
+    }
+    if(value == default_value)
+        return;
+    g_LogFile.error("engine", "Config value ", key, " = '", value, "' does not name an existing folder, using '",
+                    default_value, "' instead.");
+    set_value(key, default_value);
+}
+
+const std::string& cConfig::file_name() const { return data->FileName; }
+
 void sConfigData::validate() {
+    validate_folder("folders.characters", (DirPath() << "Resources" << "Characters").str());
+    validate_folder("folders.items", (DirPath() << "Resources" << "Items").str());
+    validate_folder("folders.default_images", (DirPath() << "Resources" << "DefaultImages").str());
+
     // Values that are syntactically fine, but that the game cannot work with, are replaced by defaults.
     if(!is_theme_available(get_str("interface.theme"))) {
         g_LogFile.error("engine", "The interface theme '", get_str("interface.theme"),
@@ -162,8 +212,8 @@ void sConfigData::validate() {
     clamp("interface.height", MIN_WINDOW_HEIGHT, MAX_WINDOW_HEIGHT);
 }
 
-void sConfigData::load(const DirPath& source) {
-    std::string filenamedef = source.c_str();
+void sConfigData::load(const std::string& source) {
+    const std::string& filenamedef = source;
     pXMLDocument doc;
     g_LogFile.info( "engine", "Attempting to load config file: ",filenamedef );
     try {

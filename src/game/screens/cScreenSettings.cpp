@@ -84,8 +84,11 @@ void cScreenSettings::update_settings()
     cfg.set_value("interface.theme", GetSelectedTextFromList(m_ThemeList_id));
     cfg.set_value("interface.fullscreen", IsCheckboxOn(m_Fullscreen_id));
 
-    cfg.set_value("interface.height", std::stoi(GetEditBoxText(m_WindowHeight_id)));
-    cfg.set_value("interface.width", std::stoi(GetEditBoxText(m_WindowWidth_id)));
+    // (std::stoi threw on anything that is not a number)
+    cfg.set_value("interface.height", parse_window_dimension(GetEditBoxText(m_WindowHeight_id), cfg.height(),
+                                                              MIN_WINDOW_HEIGHT, MAX_WINDOW_HEIGHT));
+    cfg.set_value("interface.width", parse_window_dimension(GetEditBoxText(m_WindowWidth_id), cfg.width(),
+                                                             MIN_WINDOW_WIDTH, MAX_WINDOW_WIDTH));
 
     EImageStyle style = EImageStyle(0);
     if(IsCheckboxOn(m_DrawingsCb_id))
@@ -94,7 +97,6 @@ void cScreenSettings::update_settings()
        style = combine(style, EImageStyle::RENDERING);
     if(IsCheckboxOn(m_PhotosCb_id))
        style = combine(style, EImageStyle::PHOTO);
-    cfg.set_value("interface.width", std::stoi(GetEditBoxText(m_WindowWidth_id)));
     cfg.set_value("interface.image-styles", int(style));
 
     cfg.save();

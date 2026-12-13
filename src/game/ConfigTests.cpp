@@ -132,3 +132,65 @@ TEST_CASE("themes that cannot be loaded are replaced by the default theme") {
         CHECK(!is_theme_available("NoSuchTheme"));
     }
 }
+
+TEST_CASE("config files can be given with an absolute path") {
+    // this got "./" in front of it, and was not found
+    std::string path = "/tmp/wm_cfgtest_absolute.xml";
+    {
+        std::ofstream out(path);
+        out << config_with(entry("interface.width", "1366"));
+    }
+    auto cfg = cConfig::load(path);
+    CHECK(cfg.width() == 1366);
+    CHECK(cfg.file_name() == path);
+    std::remove(path.c_str());
+
+    CHECK(config_file_path("/abs/config.xml") == "/abs/config.xml");
+    CHECK(config_file_path("C:\\games\\config.xml") == "C:\\games\\config.xml");
+    CHECK(config_file_path("C:/games/config.xml") == "C:/games/config.xml");
+    CHECK(config_file_path("config.xml") != "config.xml");
+    CHECK(config_file_path("config.xml").find("config.xml") != std::string::npos);
+}
+
+TEST_CASE("the config is saved to the file it was loaded from") {
+    TempConfig file(config_with(entry("interface.width", "1366")));
+    TempConfig default_file("", false);
+    {
+        auto cfg = cConfig::load(file.path);
+        cfg.set_value("interface.width", 1280);
+        cfg.save();
+    }
+    auto reloaded = cConfig::load(file.path);
+    CHECK(reloaded.width() == 1280);
+}
+
+TEST_CASE("folders that do not exist are replaced by the defaults") {
+    TempConfig file(config_with(entry("folders.items", "/nonexistent/wm/items") +
+                                entry("folders.characters", "/nonexistent/a:/nonexistent/b") +
+                                entry("folders.default_images", "") +
+                                entry("folders.saves", "MySaves")));
+    auto cfg = cConfig::load(file.path);
+    CHECK(cfg.items().find("Items") != std::string::npos);
+    CHECK(cfg.items().find("nonexistent") == std::string::npos);
+    CHECK(cfg.characters().find("nonexistent") == std::string::npos);
+    CHECK(cfg.defaultimageloc().find("DefaultImages") != std::string::npos);
+    // the save folder is created when the game is saved, so it is kept
+    CHECK(cfg.saves() == "MySaves");
+
+    SUBCASE("one existing folder in a search path is enough") {
+        TempConfig ok(config_with(entry("folders.items", "/nonexistent/wm/items:Resources/Items")));
+        auto cfg2 = cConfig::load(ok.path);
+        CHECK(cfg2.items() == "/nonexistent/wm/items:Resources/Items");
+    }
+}
+
+TEST_CASE("window sizes typed in the settings are parsed safely") {
+    CHECK(parse_window_dimension("1280", 800, 320, 8192) == 1280);
+    CHECK(parse_window_dimension(" 1280 ", 800, 320, 8192) == 1280);
+    CHECK(parse_window_dimension("abc", 800, 320, 8192) == 800);
+    CHECK(parse_window_dimension("", 800, 320, 8192) == 800);
+    CHECK(parse_window_dimension("12x", 800, 320, 8192) == 800);
+    CHECK(parse_window_dimension("99999999999999999999", 800, 320, 8192) == 800);
+    CHECK(parse_window_dimension("1", 800, 320, 8192) == 320);
+    CHECK(parse_window_dimension("100000", 800, 320, 8192) == 8192);
+}

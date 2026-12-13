@@ -66,6 +66,11 @@ Implemented by Whoremaster (PRs #1-#5).
   out of memory while the interface was loaded. The config is now checked after loading: an unavailable theme is
   replaced by the default theme "Light-16-9", the fallback directory of the theme loader is fixed, and the window size
   is clamped to 320x240 .. 8192x8192. (Implemented by Whoremaster)
+* Config follow-ups: `--config` with an absolute path no longer gets `./` put in front of it (it was not found, so
+  the defaults were used); the config is saved to the file it was loaded from instead of always to `config.xml`;
+  character, item and default image folders that do not exist fall back to the defaults; and the settings screen no
+  longer throws on a window size that is not a number (it keeps the old value, and clamps the new one to the allowed
+  range). (Implemented by Whoremaster)
 
 # Version 7.2.2alpha3
 Bugfix release
