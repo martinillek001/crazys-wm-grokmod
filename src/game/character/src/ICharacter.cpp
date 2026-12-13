@@ -346,13 +346,15 @@ int ICharacter::remove_item(const sInventoryItem* item, int amount)
     }
 
     amount -= num_removed;
-    // try to unequip as many as possible/necessary
-    while(amount > 0) {
+    // try to unequip as many as possible/necessary, and remove those as well. (The amount that is left to remove must
+    // not be counted down while unequipping: The unequipped items are the ones that are removed afterwards.)
+    int unequipped = 0;
+    while(unequipped < amount) {
         if(!unequip(item))
             break;
-        --amount;
+        ++unequipped;
     }
-    num_removed += inventory().remove_item(item, amount);
+    num_removed += inventory().remove_item(item, unequipped);
     return num_removed;
 }
 

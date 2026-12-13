@@ -134,6 +134,9 @@ Implemented by Whoremaster (PRs #1-#5).
 * The girl in town who is a cum addict no longer asks the second question and holds a second audition after you
   accept her "I like parties" offer; that answer now ends the encounter after the audition. (Implemented by
   Whoremaster)
+* When a girl sells an item (because she replaces it by a better one) it is now really removed from her inventory
+  and put on the shelves of the shop, as when the player sells it; before, she got the money and kept the item.
+  Removing an item that she wears also works now. (Implemented by Whoremaster)
 
 # Version 7.2.2alpha3
 Bugfix release

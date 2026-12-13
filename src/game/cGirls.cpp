@@ -26,6 +26,7 @@
 #include "cGangManager.hpp"
 #include "buildings/cBuilding.h"
 #include "IGame.h"
+#include "cShop.h"
 #include "sStorage.h"
 #include "character/sGirl.h"
 #include "character/cCustomers.h"
@@ -52,6 +53,7 @@
 #include "cGirlGangFight.h"
 
 namespace settings {
+    extern const char* MONEY_SELL_ITEM;
     extern const char* USER_HOUSE_PERCENT_FREE;
     extern const char* USER_HOUSE_PERCENT_SLAVE;
     extern const char* USER_ACCOMODATION_FREE;
@@ -1427,13 +1429,19 @@ void cGirls::UseItems(sGirl& girl)
     }
 
     // sell crappy items
-    for(auto& element : girl.inventory().all_items())
+    // (selling removes the items from her inventory, so go through a copy of the list)
+    std::vector<const sInventoryItem*> owned_items;
+    for(auto& element : girl.inventory().all_items()) {
+        owned_items.push_back(element.first);
+    }
+    for(auto* owned : owned_items)
     {
-        int max = cInventory::NumItemSlots(element.first);
+        if (!girl.has_item(owned)) continue;        // already sold
+        int max = cInventory::NumItemSlots(owned);
         if(max < 10) {
-            if (cGirls::GetNumItemType(girl, element.first->m_Type) > max) // MYR: Bug fix, was >=
+            if (cGirls::GetNumItemType(girl, owned->m_Type) > max) // MYR: Bug fix, was >=
             {
-                auto nicerThan = cGirls::GetWorseItem(girl, element.first->m_Type, element.first->m_Cost);    // find a worse item of the same type
+                auto nicerThan = cGirls::GetWorseItem(girl, owned->m_Type, owned->m_Cost);    // find a worse item of the same type
                 if (nicerThan)
                     // `J` zzzzzzzz Add an option to have the girls put the item into "Store Room" instead of selling it
                     cGirls::SellInvItem(girl, nicerThan);
@@ -1586,8 +1594,12 @@ void cGirls::UseItems(sGirl& girl)
 
 void cGirls::SellInvItem(sGirl& girl, const sInventoryItem* item)
 {
-    girl.m_Money += (int)((float)item->m_Cost * 0.5f);
-    girl.unequip(item);
+    // the item leaves her inventory (she takes it off first) and ends up on the shelves of the shop, like the items that
+    // the player sells (cShop::SellItem); she gets the same share of its price as the player
+    if (!item || girl.remove_item(item, 1) < 1) return;
+    girl.m_Money += static_cast<int>(static_cast<double>(item->m_Cost) *
+                                     g_Game->settings().get_percent(settings::MONEY_SELL_ITEM).as_ratio());
+    g_Game->shop().SellItem(item, 1);
 }
 
 const sInventoryItem* cGirls::GetWorseItem(const sGirl& girl, int type, int cost)

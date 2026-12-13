@@ -9,6 +9,7 @@
 #include "cInventory.h"
 #include "cItemTransfer.h"
 #include "cShop.h"
+#include "cGirls.h"
 #include "Inventory.h"
 #include "character/cGirlPool.h"
 #include "character/cPlayer.h"
@@ -401,4 +402,103 @@ TEST_CASE("girls buying things use up the stock of the shop") {
         CHECK(!g_Game->shop().GirlBuyItem(*girl, *item));
         CHECK(game.shop_has(item) == 1);
     }
+}
+
+TEST_CASE("girls selling an item hand it over to the shop") {
+    ShopGame game;
+    auto item = game.ring;
+    auto girl = game.make_girl();
+    REQUIRE(girl);
+    girl->add_item(item, 2);
+    REQUIRE(girl->has_item(item, 2));
+    girl->m_Money = 0;
+    double factor = game.sell_factor();
+
+    SUBCASE("it leaves her inventory, she is paid, and it is on the shelves") {
+        cGirls::SellInvItem(*girl, item);
+        CHECK(girl->inventory().get_num_items(item) == 1);
+        CHECK(girl->m_Money == static_cast<int>(item->m_Cost * factor));
+        CHECK(game.shop_has(item) == 1);
+    }
+    SUBCASE("worn items are taken off first") {
+        girl->equip(item, true);
+        REQUIRE(girl->inventory().num_equipped(item) >= 1);
+        int count = girl->inventory().get_num_items(item);
+        for (int i = 0; i < count; ++i) cGirls::SellInvItem(*girl, item);
+        CHECK(!girl->has_item(item));
+        CHECK(girl->inventory().num_equipped(item) == 0);
+        CHECK(game.shop_has(item) == count);
+        CHECK(girl->m_Money == count * static_cast<int>(item->m_Cost * factor));
+    }
+    SUBCASE("an item that she does not have changes nothing") {
+        cGirls::SellInvItem(*girl, game.potion);
+        CHECK(girl->m_Money == 0);
+        CHECK(game.shop_has(game.potion) == 0);
+        cGirls::SellInvItem(*girl, nullptr);
+        CHECK(girl->m_Money == 0);
+    }
+}
+
+TEST_CASE("girls sell the cheaper one of two items that do not fit") {
+    ShopGame game;
+    // two items of a kind of which she can only wear one
+    const sInventoryItem* dear = g_Game->inventory_manager().GetRandomItem([](const sInventoryItem& i) {
+        return i.m_Type == sInventoryItem::Dress && i.m_Cost > 0;
+    });
+    if (!dear) return;
+    const sInventoryItem* cheap = g_Game->inventory_manager().GetRandomItem([&](const sInventoryItem& i) {
+        return i.m_Type == sInventoryItem::Dress && i.m_Cost > 0 && !i.m_Infinite && i.m_Cost < dear->m_Cost;
+    });
+    if (!cheap) return;
+    g_Game->shop().BuyItem(cheap, 10000);
+
+    auto girl = game.make_girl();
+    girl->add_item(dear);
+    girl->add_item(cheap);
+    girl->m_Money = 0;
+    cGirls::UseItems(*girl);
+
+    CHECK(girl->has_item(dear));
+    CHECK(!girl->has_item(cheap));
+    CHECK(girl->m_Money > 0);
+    CHECK(game.shop_has(cheap) == 1);
+}
+
+TEST_CASE("a girl who replaces an item sells the old one to the shop") {
+    ShopGame game;
+    // eight different rings (she can wear 8), and a more expensive ring than all of them
+    std::vector<const sInventoryItem*> rings;
+    for (int i = 0; i < 8; ++i) {
+        auto ring = g_Game->inventory_manager().GetRandomItem([&](const sInventoryItem& candidate) {
+            return candidate.m_Type == sInventoryItem::Ring && candidate.m_Cost > 0 && !candidate.m_Infinite &&
+                   std::find(rings.begin(), rings.end(), &candidate) == rings.end();
+        });
+        if (!ring) return;
+        rings.push_back(ring);
+    }
+    const sInventoryItem* dear = g_Game->inventory_manager().GetRandomItem([&](const sInventoryItem& candidate) {
+        if (candidate.m_Type != sInventoryItem::Ring || candidate.m_Infinite || std::find(rings.begin(), rings.end(), &candidate) != rings.end())
+            return false;
+        return std::all_of(rings.begin(), rings.end(), [&](auto* r) { return r->m_Cost < candidate.m_Cost; });
+    });
+    if (!dear) return;
+    for (auto* ring : rings) g_Game->shop().BuyItem(ring, 10000);
+
+    auto girl = game.make_girl();
+    for (auto* ring : rings) girl->add_item(ring);
+    girl->m_Money = dear->m_Cost * 2;
+    g_Game->shop().AddItem(dear, 1);
+    REQUIRE(cGirls::GetNumItemType(*girl, sInventoryItem::Ring) == 8);
+
+    REQUIRE(g_Game->shop().GirlBuyItem(*girl, *dear));
+    CHECK(girl->has_item(dear));
+    // one of the old ones was sold: it is gone from her, and in the shop
+    int kept = 0, in_shop = 0;
+    for (auto* ring : rings) {
+        kept += girl->inventory().get_num_items(ring);
+        in_shop += game.shop_has(ring);
+    }
+    CHECK(kept == 7);
+    CHECK(in_shop == 1);
+    CHECK(game.shop_has(dear) == 0);
 }
