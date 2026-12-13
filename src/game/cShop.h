@@ -63,6 +63,12 @@ public:
     /// Returns a randomly selected item.
     const sInventoryItem* GetRandomItem();
 
+    /// Takes an item off the shelves completely (also infinite ones).
+    void RemoveItem(const sInventoryItem* item);
+
+    /// The shop buys 'amount' items from the player: they are put on the shelves.
+    void SellItem(const sInventoryItem* item, int amount);
+
     /// Puts 'count' items on the shelves. Returns how many were added.
     int AddItem(const sInventoryItem* item, int count);
 

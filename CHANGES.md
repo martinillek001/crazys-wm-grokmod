@@ -66,6 +66,9 @@ Implemented by Whoremaster (PRs #1-#5).
   out of memory while the interface was loaded. The config is now checked after loading: an unavailable theme is
   replaced by the default theme "Light-16-9", the fallback directory of the theme loader is fixed, and the window size
   is clamped to 320x240 .. 8192x8192. (Implemented by Whoremaster)
+* Shop: infinite items now really never run out while the shop carries them (they were stocked 1000 times and could
+  be bought out until the next restock), and items sold to the shop are put on its shelves so they can be bought
+  back at the full price, instead of being destroyed. (Implemented by Whoremaster)
 
 # Version 7.2.2alpha3
 Bugfix release

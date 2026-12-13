@@ -88,6 +88,9 @@ void cPlayerItems::give_item(const sInventoryItem* item, int amount) {
 int cShopItems::max_take(const sInventoryItem* item, int wanted, eLimit& limit) const {
     int amount = wanted;
     int stock = g_Game->shop().GetInventory().get_num_items(item);
+    // infinite items never run out (if the shop carries them at all)
+    if(item->m_Infinite && stock > 0)
+        stock = INT_MAX;
     if(stock < amount) {
         amount = stock;
         limit = eLimit::Stock;
@@ -112,13 +115,15 @@ int cShopItems::take_item(const sInventoryItem* item, int amount) {
 }
 
 int cShopItems::free_space(const sInventoryItem*) const {
-    // the shop buys everything, the items are simply destroyed.
+    // the shop buys everything; the items end up on its shelves (see give_item).
     return INT_MAX;
 }
 
 void cShopItems::give_item(const sInventoryItem* item, int amount) {
     // note that this applies the sell factor
     g_Game->gold().item_sales(static_cast<double>(amount) * item->m_Cost);
+    // sold items are no longer destroyed, they can be bought back
+    g_Game->shop().SellItem(item, amount);
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
