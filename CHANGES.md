@@ -84,6 +84,9 @@ Implemented by Whoremaster (PRs #1-#5).
   character, item and default image folders that do not exist fall back to the defaults; and the settings screen no
   longer throws on a window size that is not a number (it keeps the old value, and clamps the new one to the allowed
   range). (Implemented by Whoremaster)
+* Shop: infinite items now really never run out while the shop carries them (they were stocked 1000 times and could
+  be bought out until the next restock), and items sold to the shop are put on its shelves so they can be bought
+  back at the full price, instead of being destroyed. (Implemented by Whoremaster)
 
 # Version 7.2.2alpha3
 Bugfix release

@@ -322,3 +322,43 @@ TEST_CASE("equipping and unequipping items") {
         CHECK(!can_unequip(*girl, misc));
     }
 }
+
+TEST_CASE("infinite shop items never run out") {
+    ShopGame game;
+    auto item = g_Game->inventory_manager().GetItem("Bauble Necklace");
+    REQUIRE(item != nullptr);
+    REQUIRE(item->m_Infinite);
+    // (the shop may have stocked it at the start of the game)
+    g_Game->shop().RemoveItem(item);
+    REQUIRE(game.shop_has(item) == 0);
+    long cost = item->m_Cost;
+    game.set_gold(cost * 3000);
+
+    // not carried at all: nothing to buy
+    CHECK(transfer_items(game.shop, game.player, item, 1).Moved == 0);
+
+    g_Game->shop().AddItem(item, 1);
+    // they used to be stocked 1000 times, and were gone after buying them
+    CHECK(transfer_items(game.shop, game.player, item, 999).Moved == 999);
+    CHECK(transfer_items(game.player, game.shop, item, 999).Moved == 999);
+    CHECK(transfer_items(game.shop, game.player, item, 999).Moved == 999);
+    CHECK(game.shop_has(item) > 0);
+    CHECK(game.player_has(item) == 999);
+}
+
+TEST_CASE("items sold to the shop can be bought back") {
+    ShopGame game;
+    auto item = game.ring;
+    REQUIRE(!item->m_Infinite);
+    g_Game->player().add_item(item, 3);
+    game.set_gold(0);
+
+    CHECK(transfer_items(game.player, game.shop, item, 2).Moved == 2);
+    // they used to be destroyed
+    CHECK(game.shop_has(item) == 2);
+
+    game.set_gold(item->m_Cost * 10);
+    CHECK(transfer_items(game.shop, game.player, item, 5).Moved == 2);
+    CHECK(game.player_has(item) == 3);
+    CHECK(game.shop_has(item) == 0);
+}

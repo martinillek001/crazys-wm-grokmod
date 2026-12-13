@@ -1,3 +1,4 @@
+#include <algorithm>
 /*
  * Copyright 2009, 2010, The Pink Petal Development Team.
  * The Pink Petal Devloment Team are defined as the game's coders
@@ -128,7 +129,24 @@ int cShop::AddItem(const sInventoryItem* item, int count) {
 }
 
 int cShop::BuyItem(const sInventoryItem *item, int amount) {
+    // Infinite items never run out while the shop carries them. (They used to be stocked 1000 times and could be
+    // bought out until the next restock.)
+    if(item && item->m_Infinite && m_Inventory.get_num_items(item) > 0) {
+        return std::max(0, amount);
+    }
     return m_Inventory.remove_item(item, amount);
+}
+
+void cShop::RemoveItem(const sInventoryItem* item) {
+    m_Inventory.remove_item(item, m_Inventory.get_num_items(item));
+}
+
+void cShop::SellItem(const sInventoryItem* item, int amount) {
+    // Items sold to the shop are put on its shelves, so they can be bought back (at the full price). Infinite items
+    // that are already stocked do not change.
+    if(!item || amount <= 0) return;
+    if(item->m_Infinite && m_Inventory.get_num_items(item) > 0) return;
+    m_Inventory.add_item(item, amount);
 }
 
 void cShop::RestockShop() {
@@ -158,6 +176,6 @@ void cShop::RestockShop() {
         }
 
         // check duplicates
-        m_Inventory.add_item(item, item->m_Infinite ? 1000 : 1);
+        m_Inventory.add_item(item, 1);
     }
 }
