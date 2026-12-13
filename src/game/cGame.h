@@ -73,6 +73,7 @@ private:
     // Game Processing
     void HandleTaxes();
     void UpdateRunaways();
+    void UpdateUncontrolledPregnancies();
     void UpdateMarketSlaves();
     void CheckRaid();
     void UpdateBribeInfluence();

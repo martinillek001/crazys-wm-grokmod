@@ -33,6 +33,11 @@ Implemented by Whoremaster (PRs #1-#5).
   minimum tax rate. (PR #5)
 * The bribery hint in the tax handling never appeared because it checked `m_Influence < 0`;
   the condition is now `m_Influence <= 0`. (PR #5)
+* Pregnancies of runaway and prison girls (and of girls in the general girl pool) now progress:
+  `cGirls::UncontrolledPregnancies` had been commented out, and nothing else advanced the
+  pregnancy and the children of girls that are in no building. They now advance every week, give
+  birth without needing a building, and their grown daughters end up in the girl pool instead of the
+  player's dungeon. Girls that die in childbirth are removed. (Implemented by Whoremaster)
 
 # Version 7.2.2alpha3
 Bugfix release
