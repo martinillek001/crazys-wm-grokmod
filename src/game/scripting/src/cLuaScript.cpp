@@ -27,6 +27,7 @@
 #include "CLog.h"
 #include "cNameList.h"
 #include "IGame.h"
+#include "scripting/IScriptManager.h"
 #include "cGold.h"
 #include "cInventory.h"
 #include "sStorage.h"
@@ -402,6 +403,8 @@ int cLuaScript::GameOver(lua_State* state) {
     // TODO how do we handle this message?
     g_Game->push_message("GAME OVER", COLOR_WARNING);
     window_manager().PopAll();
+    // the windows that the waiting scripts were waiting for are gone
+    g_Game->script_manager().AbandonActiveScripts();
     return 0;
 }
 

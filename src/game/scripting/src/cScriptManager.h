@@ -66,6 +66,8 @@ namespace scripting {
 
         void LoadEventMapping(IEventMapping& ev, const tinyxml2::XMLElement& source) override;
         void LoadEventMapping(IEventMapping& ev, const std::string& source_file) override;
+
+        void AbandonActiveScripts() override;
     private:
         id_lookup_t<std::unique_ptr<cLuaScript>> m_Scripts;
         id_lookup_t<pEventMapping> m_EventMappings;
@@ -87,6 +89,10 @@ namespace scripting {
         /// the number of top level scripts that have been started but not finished yet.
         mutable int m_ActiveScripts = 0;
         mutable bool m_StartingQueuedScripts = false;
+        /// handles of the top level scripts that are running (waiting for the player)
+        mutable std::vector<std::shared_ptr<cAsyncScriptHandle>> m_ActiveHandles;
+        /// incremented when scripts are abandoned; scripts of an older generation no longer count as active.
+        mutable int m_Generation = 0;
     };
 }
 

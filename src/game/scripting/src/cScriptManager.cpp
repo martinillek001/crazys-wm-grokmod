@@ -40,6 +40,9 @@ namespace scripting {
         const sScriptValue& result() const override { return m_Result; }
 
         void NotifyDone(sScriptValue value) {
+            // an abandoned script may still finish later; nobody must hear about that a second time.
+            if(m_IsFinished)
+                return;
             m_Result = std::move(value);
             m_IsFinished = true;
             if(m_Callback)
@@ -94,16 +97,24 @@ void cScriptManager::StartScript(const sEventTarget& event, const std::vector<sL
                                  const std::shared_ptr<cAsyncScriptHandle>& handle, bool top_level) const
 {
     cLuaScript& script = *m_Scripts.at(event.script);
-    if(top_level)
+    int generation = m_Generation;
+    if(top_level) {
         ++m_ActiveScripts;
+        m_ActiveHandles.push_back(handle);
+    }
 
     // the handler needs to be set up before the script starts running, because the script might finish
     // right away (i.e. without yielding), in which case the lua thread is already gone when RunAsync returns.
     auto released = std::make_shared<bool>(false);
-    auto release = [this, released, top_level]() {
+    auto release = [this, released, top_level, generation, handle]() {
         if(top_level && !*released) {
             *released = true;
-            --m_ActiveScripts;
+            // after AbandonActiveScripts, this script no longer counts
+            if(generation == m_Generation) {
+                --m_ActiveScripts;
+                m_ActiveHandles.erase(std::remove(m_ActiveHandles.begin(), m_ActiveHandles.end(), handle),
+                                      m_ActiveHandles.end());
+            }
         }
     };
 
@@ -124,6 +135,26 @@ void cScriptManager::StartScript(const sEventTarget& event, const std::vector<sL
         // the script did not run at all
         release();
         throw;
+    }
+}
+
+void cScriptManager::AbandonActiveScripts()
+{
+    if(m_ActiveScripts > 0 || !m_Queue.empty()) {
+        g_LogFile.warning("scripting", "Abandoning ", m_ActiveScripts, " active and ", m_Queue.size(), " queued scripts");
+    }
+    ++m_Generation;
+    m_ActiveScripts = 0;
+    auto active = std::move(m_ActiveHandles);
+    m_ActiveHandles.clear();
+    auto queued = std::move(m_Queue);
+    m_Queue.clear();
+    // The callbacks may start new scripts, which then run normally.
+    for(auto& handle : active) {
+        handle->NotifyDone(std::monostate{});
+    }
+    for(auto& run : queued) {
+        run.Handle->NotifyDone(std::monostate{});
     }
 }
 

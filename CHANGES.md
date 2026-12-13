@@ -66,6 +66,11 @@ Implemented by Whoremaster (PRs #1-#5).
   out of memory while the interface was loaded. The config is now checked after loading: an unavailable theme is
   replaced by the default theme "Light-16-9", the fallback directory of the theme loader is fixed, and the window size
   is clamped to 320x240 .. 8192x8192. (Implemented by Whoremaster)
+* Lua scripting: triggering a generic event (e.g. `girl:trigger("name.*")`) returned no handle, so `girl:trigger`
+  crashed on a null pointer and the C++ callers could not wait for it; it now returns a handle that finishes when
+  all handlers have finished. Queued async scripts no longer wait forever when the script in front can never be
+  resumed: the new `AbandonActiveScripts()` releases the queue (used after `GameOver` closes all windows).
+  (Implemented by Whoremaster)
 
 # Version 7.2.2alpha3
 Bugfix release
