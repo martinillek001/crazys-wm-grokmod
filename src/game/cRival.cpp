@@ -733,10 +733,16 @@ cRival* cRivalManager::GetRandomRivalWithBusinesses()
 // `J` added - hit whoever has the most brothels
 cRival* cRivalManager::GetRandomRivalToSabotage()
 {
-    /// TODO find a good criterion here.
-    return GetRandomRival([](const cRival& rv){
-        return rv.m_NumBrothels > 0;
-    });
+    // Unlike the other "GetRandomRival..." functions this one is not random: as in the original
+    // implementation, the sabotage mission targets the rival with the most brothels.
+    // (The rewrite to a random rival with any brothel lost that behaviour.)
+    // On ties, the first rival in the list wins, same as the original loop.
+    cRival* best = nullptr;
+    for(auto& rival : m_Rivals) {
+        if(best == nullptr || best->m_NumBrothels < rival->m_NumBrothels)
+            best = rival.get();
+    }
+    return best;
 }
 
 // how many businesses are controlled by rivals

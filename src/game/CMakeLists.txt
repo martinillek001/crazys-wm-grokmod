@@ -122,6 +122,7 @@ add_executable(WhoreMasterTest EXCLUDE_FROM_ALL ${AllWmObjects} unittest.cpp ../
         scripting/src/scripting_tests.cpp
         cGameTests.cpp
         cTaxesTests.cpp
+        cRivalTests.cpp
         )
 target_link_libraries(WhoreMasterTest PUBLIC WmGameObjects)
 target_include_directories(WhoreMasterTest PRIVATE ${CMAKE_CURRENT_SOURCE_DIR} ${CMAKE_CURRENT_SOURCE_DIR}/scripting/src)

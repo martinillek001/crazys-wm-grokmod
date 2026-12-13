@@ -38,6 +38,11 @@ Implemented by Whoremaster (PRs #1-#5).
   pregnancy and the children of girls that are in no building. They now advance every week, give
   birth without needing a building, and their grown daughters end up in the girl pool instead of the
   player's dungeon. Girls that die in childbirth are removed. (Implemented by Whoremaster)
+* `cRivalManager::GetRandomRivalToSabotage` again targets the rival with the most brothels, as in the
+  original game (comment: "hit whoever has the most brothels"). The rewrite to the `RandomSelector`
+  helper had turned it into picking a random rival with at least one brothel, so gang sabotage missions
+  often hit a weaker rival and found no target at all when no rival had a brothel left.
+  (Implemented by Whoremaster)
 
 # Version 7.2.2alpha3
 Bugfix release
