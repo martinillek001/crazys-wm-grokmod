@@ -395,10 +395,10 @@ private:
     SwsContext* m_Context;
 };
 
-/// Decodes all frames of the movie and calls 'callback' with each of them. 'last_frame_delay' is set to the nominal
-/// duration of a single frame in ms, or to 0 if the file does not tell us.
+/// Decodes all frames of the movie and calls 'callback' with each of them. 'nominal_step_ms' is set to the nominal
+/// duration of a single frame in ms (not rounded), or to 0 if the file does not tell us.
 template<class F>
-void ReadMovie(std::string& file_name, sLoadImageParams params, int& last_frame_delay, F&& callback) {
+void ReadMovie(std::string& file_name, sLoadImageParams params, double& nominal_step_ms, F&& callback) {
     auto format = ffmpeg::open_format(file_name.c_str());
     find_stream_info(format);
 
@@ -420,7 +420,7 @@ void ReadMovie(std::string& file_name, sLoadImageParams params, int& last_frame_
 
     // how long does a frame last? Needed for the last frame, which has no successor to tell us.
     AVRational frame_rate = stream->avg_frame_rate.num > 0 ? stream->avg_frame_rate : stream->r_frame_rate;
-    last_frame_delay = animation::frame_duration_ms(frame_rate.num, frame_rate.den);
+    nominal_step_ms = (frame_rate.num > 0 && frame_rate.den > 0) ? 1000.0 * frame_rate.den / frame_rate.num : 0.0;
 
     // av_init_packet and packets on the stack are deprecated; av_packet_alloc exists in all FFmpeg versions we use.
     std::unique_ptr<AVPacket, void(*)(AVPacket*)> packet(av_packet_alloc(), [](AVPacket* p) { av_packet_free(&p); });
@@ -535,6 +535,8 @@ cAnimatedSurface cImageCache::LoadFfmpeg(std::string movie, sLoadImageParams par
         ++frame_num;
     };
     int last_frame_delay = 0;
+    double nominal_step_ms = 0.0;
+    bool is_video = false;
     try {
         // FFmpeg cannot read animated WebP files
         std::vector<std::uint8_t> file_data;
@@ -546,7 +548,8 @@ cAnimatedSurface cImageCache::LoadFfmpeg(std::string movie, sLoadImageParams par
         if(use_webp) {
             ReadWebpAnimation(file_data, params, last_frame_delay, frame_handler);
         } else {
-            ReadMovie(movie, params, last_frame_delay, frame_handler);
+            is_video = true;
+            ReadMovie(movie, params, nominal_step_ms, frame_handler);
         }
     } catch (std::exception& error) {
         g_LogFile.error("ffmpeg", "Error when trying to load image/video from '", movie, "': ", error.what());
@@ -555,7 +558,9 @@ cAnimatedSurface cImageCache::LoadFfmpeg(std::string movie, sLoadImageParams par
 
     // A frame is shown until the next one starts, i.e. its delay is the time to the *next* frame. (Using the time since
     // the previous frame gave every frame the duration of its predecessor, and the first one no duration at all.)
-    auto delays = animation::calc_frame_delays(frame_times, last_frame_delay);
+    // For videos, the delays are calculated from the timeline of the video (see calc_video_frame_delays).
+    auto delays = is_video ? animation::calc_video_frame_delays(frame_times, nominal_step_ms)
+                           : animation::calc_frame_delays(frame_times, last_frame_delay);
     for(std::size_t i = 0; i < frame_surfaces.size(); ++i) {
         surfaces.push_back({std::move(frame_surfaces[i]), delays[i]});
     }
