@@ -55,7 +55,8 @@ void cScreenGameConfig::init(bool back) {
 
     if(m_InGameMode) {
         erase_if(m_SettingsList, [](const sKeyValueEntry* kve){
-            return !starts_with(kve->tag, "user");
+            // user settings and the chances for meeting unique girls can be changed during the game
+            return !starts_with(kve->tag, "user") && !starts_with(kve->tag, "world.encounter.");
         });
     }
 
@@ -64,6 +65,7 @@ void cScreenGameConfig::init(bool back) {
              {"gang", {"Gangs", "Defines gang behaviour"}},
              {"user", {"User Settings", "These can be changed by the player during the game"}},
              {"slave_market", {"Slave Market", "Slave Market"}},
+             {"world", {"World", "Encounters and other events in the world around your buildings"}},
              {"pregnancy", {"Pregnancy", "Pregnancy Settings"}},
              {"tax", {"Taxation", "Tax and Money Laundering"}},
              {"movies", {"Movies", "Movies and Studio"}},

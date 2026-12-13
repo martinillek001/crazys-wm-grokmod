@@ -1606,7 +1606,9 @@ void cBuilding::set_background_image(std::string img)
 std::shared_ptr<sGirl> cBuilding::meet_girl() const
 {
     std::shared_ptr<sGirl> girl;
-    if(g_Dice.percent( g_Game->settings().get_percent(settings::WORLD_ENCOUNTER_UNIQUE) )) {
+    const char* unique_setting = m_MeetGirlData.UniqueChanceSetting ? m_MeetGirlData.UniqueChanceSetting
+                                                                    : settings::WORLD_ENCOUNTER_UNIQUE;
+    if(g_Dice.percent( g_Game->settings().get_percent(unique_setting) )) {
         girl = g_Game->GetRandomUniqueGirl(false, false, m_MeetGirlData.Spawn == SpawnReason::ARENA, false, false);
     }
     if(!girl)

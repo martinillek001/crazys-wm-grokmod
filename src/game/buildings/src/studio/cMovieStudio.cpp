@@ -43,6 +43,7 @@ extern cRng             g_Dice;
 namespace settings
 {
     extern const char* USER_MOVIES_AUTO;
+    extern const char* WORLD_ENCOUNTER_UNIQUE_STUDIO;
 }
 
 // // ----- Strut sMovieStudio Create / destroy
@@ -53,6 +54,7 @@ sMovieStudio::sMovieStudio() : cBuilding(BuildingType::STUDIO, "Studio")
     m_MatronJob = JOB_EXECUTIVE;
     m_MeetGirlData.Spawn = SpawnReason::STUDIO;
     m_MeetGirlData.Event = events::GIRL_MEET_STUDIO;
+    m_MeetGirlData.UniqueChanceSetting = settings::WORLD_ENCOUNTER_UNIQUE_STUDIO;
     declare_resource(FluffPointsId);
     declare_resource(StageHandPtsId);
     declare_interaction(DirectorInteractionId);

@@ -27,6 +27,10 @@
     <Setting Name="slave_market.min_weekly_new" Value="8"/>
     <Setting Name="tax.laundry" Value="33"/>
     <Setting Name="world.encounter_chance" Value="75"/>
+    <Setting Name="world.encounter.unique_chance" Value="50"/>
+    <Setting Name="world.encounter.arena.unique_chance" Value="50"/>
+    <Setting Name="world.encounter.clinic.unique_chance" Value="50"/>
+    <Setting Name="world.encounter.studio.unique_chance" Value="50"/>
     <Setting Name="pregnancy.chance.contraception_fail" Value="0"/>
     <Setting Name="gang.min_weekly_new" Value="1"/>
 </Settings>

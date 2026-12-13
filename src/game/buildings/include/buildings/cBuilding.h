@@ -189,6 +189,9 @@ protected:
     struct sMeetGirlData {
         SpawnReason Spawn = SpawnReason::COUNT;
         std::string Event;
+        /// Name of the setting that defines the chance for meeting a unique girl in this building.
+        /// If this is nullptr, settings::WORLD_ENCOUNTER_UNIQUE is used.
+        const char* UniqueChanceSetting = nullptr;
     } m_MeetGirlData;
 
     // resource management
