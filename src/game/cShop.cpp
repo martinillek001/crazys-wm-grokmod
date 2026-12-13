@@ -87,6 +87,9 @@ bool cShop::GirlBuyItem(sGirl& girl, const sInventoryItem& item) {
     // cannot afford it
     if(girl.m_Money < item.m_Cost) return false;
 
+    // the shop must have the item on its shelves
+    if(m_Inventory.get_num_items(&item) <= 0) return false;
+
     if (cGirls::GetNumItemType(girl, item.m_Type) >= MaxItems)
     {
         // if she has enough of this type, she won't buy more unless it's better than what she has
@@ -99,6 +102,8 @@ bool cShop::GirlBuyItem(sGirl& girl, const sInventoryItem& item) {
         cGirls::SellInvItem(girl, nicerThan);
     }
 
+    // she takes the item off the shelves (like the player does), so other buyers cannot get the same one
+    if(BuyItem(&item, 1) < 1) return false;
     girl.m_Money -= item.m_Cost;
     girl.add_item(&item);
     if (AutoEquip) girl.equip(&item, false);    // MYR: Check temp value

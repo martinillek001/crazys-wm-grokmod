@@ -124,6 +124,9 @@ Implemented by Whoremaster (PRs #1-#5).
   Whoremaster)
 * Animated WebP images now play as often as their loop count says and then stay on the last frame (they used to loop
   forever regardless). A loop count of 0 still means forever. (Implemented by Whoremaster)
+* Items that girls buy in their free time (and drugs bought by addicts) are now taken off the shop's shelves, like
+  the ones the player buys; before, the shop kept all of them and girls could buy items that it did not even stock.
+  (Implemented by Whoremaster)
 
 # Version 7.2.2alpha3
 Bugfix release

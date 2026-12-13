@@ -362,3 +362,43 @@ TEST_CASE("items sold to the shop can be bought back") {
     CHECK(game.player_has(item) == 3);
     CHECK(game.shop_has(item) == 0);
 }
+
+TEST_CASE("girls buying things use up the stock of the shop") {
+    ShopGame game;
+    auto item = game.ring;
+    REQUIRE(!item->m_Infinite);
+    auto girl = game.make_girl();
+    REQUIRE(girl);
+
+    SUBCASE("an item that is not on the shelves cannot be bought") {
+        girl->m_Money = item->m_Cost * 10;
+        CHECK(!g_Game->shop().GirlBuyItem(*girl, *item));
+        CHECK(girl->m_Money == item->m_Cost * 10);
+        CHECK(!girl->has_item(item));
+    }
+    SUBCASE("buying removes the item from the shelves") {
+        g_Game->shop().AddItem(item, 2);
+        girl->m_Money = item->m_Cost * 10;
+        REQUIRE(g_Game->shop().GirlBuyItem(*girl, *item));
+        CHECK(girl->m_Money == item->m_Cost * 9);
+        CHECK(girl->has_item(item));
+        CHECK(game.shop_has(item) == 1);
+    }
+    SUBCASE("the last one is gone, nobody else gets it") {
+        g_Game->shop().AddItem(item, 1);
+        auto other = game.make_girl();
+        girl->m_Money = item->m_Cost * 10;
+        other->m_Money = item->m_Cost * 10;
+        CHECK(g_Game->shop().GirlBuyItem(*girl, *item));
+        CHECK(game.shop_has(item) == 0);
+        CHECK(!g_Game->shop().GirlBuyItem(*other, *item));
+        CHECK(other->m_Money == item->m_Cost * 10);
+        CHECK(!other->has_item(item));
+    }
+    SUBCASE("a girl who cannot pay does not take anything") {
+        g_Game->shop().AddItem(item, 1);
+        girl->m_Money = item->m_Cost - 1;
+        CHECK(!g_Game->shop().GirlBuyItem(*girl, *item));
+        CHECK(game.shop_has(item) == 1);
+    }
+}
