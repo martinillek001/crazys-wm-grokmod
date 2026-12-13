@@ -38,7 +38,7 @@ sThemeData::sThemeData(std::string filename) : cSimpleKeyValue("Entry", "Key", "
     add_setting("list_scroll", "List Scroll", positive(3));
     add_setting("text_scroll", "Text Scroll", positive(3));
     add_setting("font", "Font", "comic.ttf");
-    add_setting("directory", "Directory", "Light-16x9");
+    add_setting("directory", "Directory", "Light-16-9");
     add_setting("images", "Image Directory", "Default");
     add_setting("color-scheme", "Color Scheme", "LightColors.xml");
     add_setting("width", "Width", positive(1920));

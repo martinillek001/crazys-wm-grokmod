@@ -58,7 +58,7 @@
     so that message cannot appear on the sell path. See the "selling items to the shop" tests in
     cItemTransferTests.cpp. Probably this was the same bug as above, seen after pressing the buy button.)
   - [x] Equip / unequip shown simultaneously (done by Whoremaster)
-* [ ] gracefully handle missing/corrupt config file
+* [x] gracefully handle missing/corrupt config file (done by Whoremaster)
 * [ ] animated webps don't load
 * [ ] WalkTown image appears too early
 * [ ] Check spawning of "Your daughter" girls

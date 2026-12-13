@@ -54,3 +54,20 @@ public:
     static cConfig load(std::string const& filename = "config.xml");
 };
 
+/// Smallest window sizes with which the interface can be drawn. Smaller windows crash while the interface is
+/// loaded (scaled images get a size of zero, or memory is read out of bounds).
+constexpr int MIN_WINDOW_WIDTH  = 320;
+constexpr int MIN_WINDOW_HEIGHT = 240;
+/// Largest window sizes that are accepted. Larger windows need so much memory for the scaled images that the
+/// game is killed, or creating the image fails.
+constexpr int MAX_WINDOW_WIDTH  = 8192;
+constexpr int MAX_WINDOW_HEIGHT = 8192;
+constexpr const char* DEFAULT_THEME = "Light-16-9";
+
+/// Checks whether 'theme' names an interface theme that can be loaded: a theme file
+/// Resources/Interface/<theme>.xml whose directory exists and contains the interface screens.
+bool is_theme_available(const std::string& theme);
+
+/// The theme that is used when the configured one is not available.
+std::string fallback_theme();
+
