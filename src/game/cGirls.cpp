@@ -1012,7 +1012,7 @@ string cGirls::GetSimpleDetails(const sGirl& girl)
     return ss.str();
 }
 
-// added human check: -1 does not matter, 0 not human, 1 human
+// added human check: -1 does not matter, 0 human, 1 monster (not human)
 std::shared_ptr<sGirl> cGirls::GetUniqueYourDaughterGirl(int Human0Monster1)
 {
     if (GetNumYourDaughterGirls() == 0) return nullptr;
