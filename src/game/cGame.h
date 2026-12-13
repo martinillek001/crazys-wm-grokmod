@@ -58,6 +58,7 @@ public:
     void push_message(std::string text, int color) override;
     void error(std::string message) override;
     cErrorContext push_error_context(std::string text) override;
+    void set_message_sink(std::shared_ptr<IMessageSink> sink) override;
 
 private:
     // Load / Save
@@ -77,6 +78,7 @@ private:
     void UpdateBribeInfluence();
 
     std::vector<std::string> m_ErrorContextStack;
+    std::shared_ptr<IMessageSink> m_MessageSink;
 
     // This keeps track of all unqiue girl files that are used for this game.
     std::unordered_set<std::string> m_GirlFiles;

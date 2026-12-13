@@ -953,13 +953,29 @@ void cGame::error(std::string message) {
     for(auto& ctx : m_ErrorContextStack) {
         message = ctx + " >> " + message;
     }
-    window_manager().PushError(std::move(message));
+    if(m_MessageSink) {
+        m_MessageSink->error(message);
+    } else if(has_window_manager()) {
+        window_manager().PushError(std::move(message));
+    } else {
+        g_LogFile.error("game", message);
+    }
 }
 
 
 void cGame::push_message(std::string text, int color)
 {
-    window_manager().PushMessage(std::move(text), color);
+    if(m_MessageSink) {
+        m_MessageSink->message(text, color);
+    } else if(has_window_manager()) {
+        window_manager().PushMessage(std::move(text), color);
+    } else {
+        g_LogFile.info("game", text);
+    }
+}
+
+void cGame::set_message_sink(std::shared_ptr<IMessageSink> sink) {
+    m_MessageSink = std::move(sink);
 }
 
 

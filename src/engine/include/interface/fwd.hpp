@@ -47,4 +47,8 @@ void ShutdownInterface();
 
 cWindowManager& window_manager();
 
+/// Returns true if the interface has been initialized, i.e. if `window_manager()` may be called.
+/// Headless contexts (unit tests, tools) never initialize the interface.
+bool has_window_manager();
+
 #endif //CRAZYS_WM_MOD_FWD_HPP
