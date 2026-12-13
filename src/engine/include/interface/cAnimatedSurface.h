@@ -35,7 +35,8 @@ class cAnimatedSurface
 {
 public:
     cAnimatedSurface() = default;
-    cAnimatedSurface(std::string file_name, std::vector<sAnimationFrame>);
+    /// 'loop_count' is how often the animation is played. 0 means forever.
+    cAnimatedSurface(std::string file_name, std::vector<sAnimationFrame>, int loop_count = 0);
 
     explicit operator bool() const { return !m_Frames.empty(); }
 
@@ -63,6 +64,8 @@ private:
     int m_CurrentFrame = 0;
     /// how long the current frame has been shown, in microseconds
     std::int64_t m_TimeInFrameUs = 0;                // Current frame in a playing animation
+    std::int64_t m_Loops = 0;                        // how often the animation has been played completely
+    int m_LoopCount = 0;                             // how often it is to be played in total, 0 means forever
 
     std::string m_FileName;
 };

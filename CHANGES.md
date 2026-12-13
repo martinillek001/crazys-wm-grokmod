@@ -122,6 +122,8 @@ Implemented by Whoremaster (PRs #1-#5).
 * Girls could never get pregnant from the "tie her up" and "have sex" options of the bed warmer job, or when customers
   assault and rape them, because the old 'good sex' flag was passed as the chance factor (zero). (Implemented by
   Whoremaster)
+* Animated WebP images now play as often as their loop count says and then stay on the last frame (they used to loop
+  forever regardless). A loop count of 0 still means forever. (Implemented by Whoremaster)
 
 # Version 7.2.2alpha3
 Bugfix release

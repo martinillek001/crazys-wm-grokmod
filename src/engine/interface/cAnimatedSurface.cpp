@@ -25,9 +25,10 @@
 #include <vector>
 #include "interface/AnimationTiming.h"
 
-cAnimatedSurface::cAnimatedSurface(std::string file_name, std::vector<sAnimationFrame> frames) :
-    m_FileName(std::move(file_name)),
-    m_Frames(std::move(frames))
+cAnimatedSurface::cAnimatedSurface(std::string file_name, std::vector<sAnimationFrame> frames, int loop_count) :
+    m_Frames(std::move(frames)),
+    m_LoopCount(std::max(0, loop_count)),
+    m_FileName(std::move(file_name))
 {
 }
 
@@ -57,9 +58,11 @@ void cAnimatedSurface::UpdateFrame()
     std::vector<int> delays;
     delays.reserve(m_Frames.size());
     for(const auto& frame : m_Frames) delays.push_back(frame.delay);
-    auto pos = animation::advance_frames(delays, {std::size_t(m_CurrentFrame), m_TimeInFrameUs}, elapsed);
+    auto pos = animation::advance_frames(delays, {std::size_t(m_CurrentFrame), m_TimeInFrameUs, m_Loops}, elapsed,
+                                         m_LoopCount);
     m_CurrentFrame = static_cast<int>(pos.Frame);
     m_TimeInFrameUs = pos.TimeInFrameUs;
+    m_Loops = pos.Loops;
 }
 
 int cAnimatedSurface::GetWidth() const {

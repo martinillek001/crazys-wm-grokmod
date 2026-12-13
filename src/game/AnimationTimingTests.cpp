@@ -143,3 +143,68 @@ TEST_CASE("looping animations advance by the time that has passed") {
         CHECK(advance_frames(delays, {0, 0}, -5).TimeInFrameUs == 0);
     }
 }
+
+TEST_CASE("animations with a loop count stop on their last frame") {
+    using animation::advance_frames;
+    using animation::sFramePosition;
+    std::vector<int> delays = {100, 200, 100};     // 400 ms per loop
+
+    SUBCASE("a loop count of zero means forever") {
+        sFramePosition pos{0, 0};
+        for(int i = 0; i < 1000; ++i) pos = advance_frames(delays, pos, 90'000, 0);
+        CHECK(pos.Loops == 225);
+        CHECK(pos.Frame == 0);
+        CHECK(pos.TimeInFrameUs == 0);
+    }
+    SUBCASE("before the end it plays as usual") {
+        auto pos = advance_frames(delays, {0, 0}, 350'000, 2);
+        CHECK(pos.Frame == 2);
+        CHECK(pos.TimeInFrameUs == 50'000);
+        CHECK(pos.Loops == 0);
+        pos = advance_frames(delays, pos, 100'000, 2);      // wraps around to the second round
+        CHECK(pos.Frame == 0);
+        CHECK(pos.TimeInFrameUs == 50'000);
+        CHECK(pos.Loops == 1);
+    }
+    SUBCASE("it stops after the last loop") {
+        auto pos = advance_frames(delays, {0, 0}, 399'000, 1);
+        CHECK(pos.Frame == 2);
+        pos = advance_frames(delays, pos, 1'000, 1);
+        CHECK(pos.Frame == 2);                               // does not go back to the first frame
+        CHECK(pos.Loops == 1);
+        pos = advance_frames(delays, pos, 10'000'000, 1);
+        CHECK(pos.Frame == 2);
+        CHECK(pos.Loops == 1);
+    }
+    SUBCASE("it plays exactly as often as asked") {
+        sFramePosition pos{0, 0};
+        int first_frames = 0;                                // how often the animation starts again
+        std::size_t last = 0;
+        for(int i = 0; i < 2000; ++i) {
+            pos = advance_frames(delays, pos, 10'000, 3);
+            if(pos.Frame == 0 && last != 0) ++first_frames;
+            last = pos.Frame;
+        }
+        CHECK(first_frames == 2);                            // 3 plays, i.e. 2 restarts
+        CHECK(pos.Frame == 2);
+        CHECK(pos.Loops == 3);
+    }
+    SUBCASE("a long pause skips the loops, but not past the end") {
+        auto pos = advance_frames(delays, {0, 0}, 1'150'000, 5);   // 2 loops and 350 ms
+        CHECK(pos.Frame == 2);
+        CHECK(pos.TimeInFrameUs == 50'000);
+        CHECK(pos.Loops == 2);
+        pos = advance_frames(delays, {0, 0}, 3'000'000, 5);        // more than five loops
+        CHECK(pos.Frame == 2);
+        CHECK(pos.Loops == 5);
+    }
+    SUBCASE("a single frame") {
+        auto pos = advance_frames({100}, {0, 0}, 250'000, 1);
+        CHECK(pos.Frame == 0);
+        CHECK(pos.Loops == 1);
+        pos = advance_frames({100}, {0, 0}, 250'000, 0);
+        CHECK(pos.Frame == 0);
+        CHECK(pos.Loops == 2);
+        CHECK(pos.TimeInFrameUs == 50'000);
+    }
+}
