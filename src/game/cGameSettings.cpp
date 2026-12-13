@@ -219,8 +219,8 @@ cGameSettings::cGameSettings() : cKeyValueBase("Setting", "Name", "Value")
 
     add_setting(PREG_CONTRA_FAIL, "Contraception Failure", "Chance for a contraceptive to fail", sPercent(0.00f));
     add_setting(PREG_MULTI_CHANCE, "Multi Birth Chance", "Chance for multiple babies in one pregnancy", sPercent(0.01f));
-    add_setting(PREG_MISS_HUMAN, "Miscarriage Chance", "Chance for miscarriage in monster pregnancy", sPercent(0.01f));
-    add_setting(PREG_MISS_MONSTER, "Miscarriage Monster", "Chance for miscarriage in normal pregnancy", sPercent(0.001f));
+    add_setting(PREG_MISS_HUMAN, "Miscarriage Chance", "Chance for miscarriage in human pregnancy", sPercent(0.01f));
+    add_setting(PREG_MISS_MONSTER, "Miscarriage Monster", "Chance for miscarriage in monster pregnancy", sPercent(0.001f));
 
     add_setting(PREG_CHANCE_PLAYER, "Player Chance", "Base chance for getting impregnated by the player.", sPercent(0.25f));
     add_setting(PREG_CHANCE_CUST, "Customer Chance", "Base chance for getting impregnated by a customer.", sPercent(0.25f));
@@ -236,7 +236,7 @@ cGameSettings::cGameSettings() : cKeyValueBase("Setting", "Name", "Value")
                 positive(60));
     add_setting(PREG_COOL_DOWN, "Cool Down", "How long it take after birth until the next pregnancy is possible.",
                 positive(4));
-    add_setting(PREG_GOOD_FACTOR, "Good Preg Factor", "??? FIGURE OUT WHAT THIS DOES ???", 2.f);
+    add_setting(PREG_GOOD_FACTOR, "Good Preg Factor", "Factor for the pregnancy chance if both parties enjoyed the sex (scripts pass this as the 'good' argument of calc_player_pregnancy and calc_group_pregnancy). 1 means no bonus.", 2.f);
 
     add_setting(MONEY_SELL_ITEM, "Sell Item Factor", "Percentage of item's worth (buy price) you get when selling", sPercent(.5f));
     add_setting(MONEY_SELL_SLAVE, "Sell Slave Factor", "Percentage of slave's worth you get when selling", sPercent(.9f));

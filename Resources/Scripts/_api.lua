@@ -75,7 +75,17 @@ function g:remove_trait(trait) end
 
 function g:has_item(item) end
 
+--- Checks whether the girl gets pregnant from sex with the player. Returns true if she did. No message is shown, the
+--- script is expected to tell the player.
+---@param good boolean if both parties enjoyed it; multiplies the chance by the setting "Good Preg Factor"
+---@param factor number|nil multiplier for the chance, default 1
+---@return boolean
 function g:calc_player_pregnancy(good, factor) end
+--- Like calc_player_pregnancy, but the player is one of 3 to 6 men. The girl gets pregnant by one of them
+--- and it is not counted as the player's child.
+---@param good boolean
+---@param factor number|nil
+---@return boolean
 function g:calc_group_pregnancy(good, factor) end
 function g:weeks_pregnant() end
 function g:pregnancy_term() end

@@ -714,13 +714,13 @@ TEST_CASE("lua player pregnancy") {
 
     // (the tolerances are far outside of what randomness gives with 4000 tries)
     SUBCASE("the settings are used") {
-        CHECK(rate("Default") == doctest::Approx(0.10).epsilon(0.25));
-        CHECK(rate("NoArguments") == doctest::Approx(0.10).epsilon(0.25));
+        CHECK(rate("Default") == doctest::Approx(0.10).epsilon(0.25).scale(0.0));
+        CHECK(rate("NoArguments") == doctest::Approx(0.10).epsilon(0.25).scale(0.0));
     }
     SUBCASE("the factor is used") {
         CHECK(rate("FactorZero") == 0.0);
-        CHECK(rate("FactorDouble") == doctest::Approx(0.20).epsilon(0.25));
-        CHECK(rate("FactorOnly") == doctest::Approx(0.20).epsilon(0.25));
+        CHECK(rate("FactorDouble") == doctest::Approx(0.20).epsilon(0.25).scale(0.0));
+        CHECK(rate("FactorOnly") == doctest::Approx(0.20).epsilon(0.25).scale(0.0));
         CHECK(rate("Group") == 0.0);
     }
 
@@ -836,4 +836,120 @@ TEST_CASE("meeting a girl in town shows her picture when she is presented") {
     if (text.substr(0, 3) == "ok:") {
         CHECK(std::stoi(text.substr(3)) > 1000);
     }
+namespace settings {
+    extern const char* PREG_GOOD_FACTOR;
+    extern const char* PREG_MISS_HUMAN;
+    extern const char* PREG_MISS_MONSTER;
+}
+
+namespace {
+    struct sPregnancySink : public IMessageSink {
+        std::vector<std::string> messages;
+        void message(const std::string& text, int) override { messages.push_back(text); }
+        void error(const std::string& text) override { messages.push_back(text); }
+    };
+}
+
+TEST_CASE("lua pregnancy: good sex factor") {
+    ensure_game();
+    auto old_girl = g_Game->settings().get_percent(settings::PREG_CHANCE_GIRL);
+    auto old_player = g_Game->settings().get_percent(settings::PREG_CHANCE_PLAYER);
+    float old_good = g_Game->settings().get_float(settings::PREG_GOOD_FACTOR);
+    // 50% fertility and 10% player chance: 5% per try
+    g_Game->settings().set_value(settings::PREG_CHANCE_GIRL, sPercent(0.5f));
+    g_Game->settings().set_value(settings::PREG_CHANCE_PLAYER, sPercent(0.1f));
+
+    sTestScript test(R"LUA(
+        local TRIES = 6000
+        local function count(girl, call)
+            local n = 0
+            for i = 1, TRIES do
+                girl:clear_pregnancy()
+                if call(girl) then n = n + 1 end
+            end
+            return "count:" .. tostring(n)
+        end
+        function Bad(girl) return count(girl, function(g) return g:calc_player_pregnancy(false, 1.0) end) end
+        function Good(girl) return count(girl, function(g) return g:calc_player_pregnancy(true, 1.0) end) end
+        function GoodNoFactor(girl) return count(girl, function(g) return g:calc_player_pregnancy(true) end) end
+        function GoodAndFactor(girl) return count(girl, function(g) return g:calc_player_pregnancy(true, 0.5) end) end
+        function GoodGroup(girl) return count(girl, function(g) return g:calc_group_pregnancy(true, 0) end) end
+    )LUA");
+
+    auto girl = std::make_shared<sGirl>(true);
+    auto rate = [&](const char* function) {
+        auto result = test.script.RunSynchronous(function, {sLuaParameter(*girl)});
+        REQUIRE(std::holds_alternative<std::string>(result));
+        return std::stod(std::get<std::string>(result).substr(6)) / 6000.0;
+    };
+
+    SUBCASE("default factor of two") {
+        CHECK(g_Game->settings().get_float(settings::PREG_GOOD_FACTOR) == doctest::Approx(2.0));
+        CHECK(rate("Bad") == doctest::Approx(0.05).epsilon(0.3).scale(0.0));
+        CHECK(rate("Good") == doctest::Approx(0.10).epsilon(0.25).scale(0.0));
+        CHECK(rate("GoodNoFactor") == doctest::Approx(0.10).epsilon(0.25).scale(0.0));
+        // the factors are multiplied
+        CHECK(rate("GoodAndFactor") == doctest::Approx(0.05).epsilon(0.3).scale(0.0));
+        // a factor of zero still prevents everything
+        CHECK(rate("GoodGroup") == 0.0);
+    }
+    SUBCASE("the setting is used") {
+        g_Game->settings().set_value(settings::PREG_GOOD_FACTOR, 3.f);
+        CHECK(rate("Good") == doctest::Approx(0.15).epsilon(0.25).scale(0.0));
+        CHECK(rate("Bad") == doctest::Approx(0.05).epsilon(0.3).scale(0.0));
+        g_Game->settings().set_value(settings::PREG_GOOD_FACTOR, 1.f);
+        CHECK(rate("Good") == doctest::Approx(0.05).epsilon(0.3).scale(0.0));
+    }
+
+    g_Game->settings().set_value(settings::PREG_GOOD_FACTOR, old_good);
+    g_Game->settings().set_value(settings::PREG_CHANCE_GIRL, old_girl);
+    g_Game->settings().set_value(settings::PREG_CHANCE_PLAYER, old_player);
+}
+
+TEST_CASE("lua pregnancy: only the script announces it") {
+    ensure_game();
+    auto old_girl = g_Game->settings().get_percent(settings::PREG_CHANCE_GIRL);
+    auto old_player = g_Game->settings().get_percent(settings::PREG_CHANCE_PLAYER);
+    g_Game->settings().set_value(settings::PREG_CHANCE_GIRL, sPercent(1.f));
+    g_Game->settings().set_value(settings::PREG_CHANCE_PLAYER, sPercent(1.f));
+    auto sink = std::make_shared<sPregnancySink>();
+    g_Game->set_message_sink(sink);
+
+    sTestScript test(R"LUA(
+        function Once(girl)
+            girl:clear_pregnancy()
+            return "result:" .. tostring(girl:calc_player_pregnancy(false, 1.0))
+        end
+    )LUA");
+    auto girl = std::make_shared<sGirl>(true);
+    girl->SetName("Preg", "", "Nant");
+
+    // from a script: the result is returned, there is no message from the game, as the script shows its own dialog
+    auto result = test.script.RunSynchronous("Once", {sLuaParameter(*girl)});
+    REQUIRE(std::holds_alternative<std::string>(result));
+    CHECK(std::get<std::string>(result) == "result:true");
+    CHECK(girl->is_pregnant());
+    CHECK(sink->messages.empty());
+
+    // from C++ (e.g. the bed warmer job) there is still the message
+    girl->clear_pregnancy();
+    CHECK(!girl->calc_pregnancy(&g_Game->player(), 1.0));
+    REQUIRE(sink->messages.size() == 1);
+    CHECK(sink->messages[0].find("Preg Nant has gotten pregnant") != std::string::npos);
+
+    g_Game->set_message_sink(nullptr);
+    g_Game->settings().set_value(settings::PREG_CHANCE_GIRL, old_girl);
+    g_Game->settings().set_value(settings::PREG_CHANCE_PLAYER, old_player);
+}
+
+TEST_CASE("pregnancy settings are described correctly") {
+    ensure_game();
+    auto contains = [](const std::string& text, const char* what) { return text.find(what) != std::string::npos; };
+    auto human = g_Game->settings().get_description(settings::PREG_MISS_HUMAN);
+    auto monster = g_Game->settings().get_description(settings::PREG_MISS_MONSTER);
+    CHECK(contains(human, "human"));
+    CHECK(!contains(human, "monster"));
+    CHECK(contains(monster, "monster"));
+    CHECK(!contains(monster, "human"));
+    CHECK(!contains(g_Game->settings().get_description(settings::PREG_GOOD_FACTOR), "?"));
 }

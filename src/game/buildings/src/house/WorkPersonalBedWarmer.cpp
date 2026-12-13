@@ -1182,7 +1182,7 @@ sWorkJobResult WorkPersonalBedWarmer(sGirl& girl, bool Day0Night1, cRng& rng)
             ss << "She is no longer a virgin.\n";
         }
         girl.AddMessage(ss.str(), EBaseImage::BDSM, Day0Night1);
-        if (!girl.calc_pregnancy(&g_Game->player(), false, 1.0))
+        if (!girl.calc_pregnancy(&g_Game->player(), 1.0, true))
         {
             stringstream ssm;
             ssm << girlName << " has gotten pregnant.\n";
@@ -1200,7 +1200,7 @@ sWorkJobResult WorkPersonalBedWarmer(sGirl& girl, bool Day0Night1, cRng& rng)
             ss << "She is no longer a virgin.\n";
         }
         girl.AddMessage(ss.str(), EBaseImage::SEX, Day0Night1);
-        if (!girl.calc_pregnancy(&g_Game->player(), false, 1.0))
+        if (!girl.calc_pregnancy(&g_Game->player(), 1.0, true))
         {
             stringstream ssm;
             ssm << girlName << " has gotten pregnant.\n";

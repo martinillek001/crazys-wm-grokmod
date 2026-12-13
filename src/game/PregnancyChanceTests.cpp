@@ -84,11 +84,11 @@ TEST_CASE("the player does not impregnate every girl") {
     SUBCASE("default settings") {
         sChanceSettings settings(0.25f, 0.25f);
         // 25% fertility times 25% player chance
-        CHECK(impregnation_rate(1.0) == doctest::Approx(0.0625).epsilon(0.3));
+        CHECK(impregnation_rate(1.0) == doctest::Approx(0.0625).epsilon(0.3).scale(0.0));
     }
     SUBCASE("the player chance is respected") {
         sChanceSettings settings(0.5f, 0.1f);
-        CHECK(impregnation_rate(1.0) == doctest::Approx(0.05).epsilon(0.3));
+        CHECK(impregnation_rate(1.0) == doctest::Approx(0.05).epsilon(0.3).scale(0.0));
     }
     SUBCASE("player chance of zero") {
         sChanceSettings settings(1.f, 0.f);
@@ -101,7 +101,7 @@ TEST_CASE("the player does not impregnate every girl") {
     SUBCASE("factor") {
         sChanceSettings settings(0.5f, 0.25f);
         CHECK(impregnation_rate(0.0, 2000) == 0.0);
-        CHECK(impregnation_rate(2.0) == doctest::Approx(0.25).epsilon(0.2));
+        CHECK(impregnation_rate(2.0) == doctest::Approx(0.25).epsilon(0.2).scale(0.0));
     }
     SUBCASE("maximum chances still always result in a pregnancy") {
         sChanceSettings settings(1.f, 1.f);

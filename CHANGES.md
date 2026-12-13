@@ -112,6 +112,16 @@ Implemented by Whoremaster (PRs #1-#5).
 * The picture of the girl met in town is now shown at the moment she appears in every scenario that presents her,
   not only when she is described (it was missing for the church defence, the jewellery shop clerk and the first
   lines of the street, beggar, prostitute and shake down encounters). (Implemented by Whoremaster)
+* The 'good sex' argument of the scripting functions calc_player_pregnancy and calc_group_pregnancy now multiplies
+  the pregnancy chance by the setting "Good Preg Factor" (pregnancy.good_sex_factor, default 2), which now also has
+  a description. (Implemented by Whoremaster)
+* Scripts that make the player impregnate a girl no longer cause a second "has gotten pregnant" message in addition
+  to their own dialog. (Implemented by Whoremaster)
+* Fixed the descriptions of the human and monster miscarriage settings, which were swapped. (Implemented by
+  Whoremaster)
+* Girls could never get pregnant from the "tie her up" and "have sex" options of the bed warmer job, or when customers
+  assault and rape them, because the old 'good sex' flag was passed as the chance factor (zero). (Implemented by
+  Whoremaster)
 
 # Version 7.2.2alpha3
 Bugfix release
