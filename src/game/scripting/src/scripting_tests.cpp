@@ -836,6 +836,8 @@ TEST_CASE("meeting a girl in town shows her picture when she is presented") {
     if (text.substr(0, 3) == "ok:") {
         CHECK(std::stoi(text.substr(3)) > 1000);
     }
+}
+
 namespace settings {
     extern const char* PREG_GOOD_FACTOR;
     extern const char* PREG_MISS_HUMAN;

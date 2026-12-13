@@ -159,7 +159,7 @@ TEST_CASE("broken WebP data is reported, not decoded") {
 #endif
 
 TEST_CASE("the loop count of animated WebP files is read") {
-    if(!webp::is_supported()) return;
+    if(!webp::is_supported()) { MESSAGE("built without libwebpdemux: skipped"); return; }
 
     auto forever = webp::decode(ANIMATED_WEBP.data(), ANIMATED_WEBP.size());
     CHECK(forever.LoopCount == 0);
@@ -180,6 +180,8 @@ TEST_CASE("the loop count of animated WebP files is read") {
     data[anim + 12] = 0x34;
     data[anim + 13] = 0x12;
     CHECK(webp::decode(data.data(), data.size()).LoopCount == 0x1234);
+}
+
 TEST_CASE("builds without libwebpdemux report that they cannot decode animations") {
     if(webp::is_supported()) { MESSAGE("built with libwebpdemux: skipped"); return; }
     // the animation flag of the file header can still be read, so the image loader can tell what is going on
