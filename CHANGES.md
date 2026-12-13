@@ -79,6 +79,11 @@ Implemented by Whoremaster (PRs #1-#5).
   all handlers have finished. Queued async scripts no longer wait forever when the script in front can never be
   resumed: the new `AbandonActiveScripts()` releases the queue (used after `GameOver` closes all windows).
   (Implemented by Whoremaster)
+* Config follow-ups: `--config` with an absolute path no longer gets `./` put in front of it (it was not found, so
+  the defaults were used); the config is saved to the file it was loaded from instead of always to `config.xml`;
+  character, item and default image folders that do not exist fall back to the defaults; and the settings screen no
+  longer throws on a window size that is not a number (it keeps the old value, and clamps the new one to the allowed
+  range). (Implemented by Whoremaster)
 
 # Version 7.2.2alpha3
 Bugfix release

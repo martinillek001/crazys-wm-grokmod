@@ -75,7 +75,7 @@ int main(int ac, char* av[])    // `J` Bookmark - #1 - Entering the game
     // Boost.Program_options or GNU getopt.
     {
        if(ac == 3 && strcmp("--config", av[1]) == 0)
-          cfg = cConfig::load(DirPath::expand_path(av[2]));
+          cfg = cConfig::load(DirPath::expand_path(av[2]));    // absolute paths are kept as they are
     }
 
     bool running = true;
