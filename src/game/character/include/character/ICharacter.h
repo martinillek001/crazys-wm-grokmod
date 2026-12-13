@@ -72,6 +72,8 @@ public:
     int SetBirthDay(int n);
 
     bool IsUnique() const;
+    /// Unique characters are returned to the girl pool when the player lets go of them, and can be found again.
+    void SetUnique(bool unique);
 
     /// Returns an ID that uniquely identifies the character. The returned number is always positive,
     /// so an ID of 0 can be used to signify an empty value.

@@ -509,6 +509,10 @@ bool ICharacter::IsUnique() const {
     return m_IsUnique;
 }
 
+void ICharacter::SetUnique(bool unique) {
+    m_IsUnique = unique;
+}
+
 /* Generate Strings to show stat / skill value changes with */
 void ICharacter::save_statistics() {
     for (int i = 0; i < STATS::NUM_STATS; i++)   m_last_stats[(STATS)i]   = get_stat((STATS)i);

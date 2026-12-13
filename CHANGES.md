@@ -94,6 +94,10 @@ Implemented by Whoremaster (PRs #1-#5).
 * When walking around town, the picture of the girl you are going to meet is no longer shown right when you press
   the button, before the story (the guard at the entrance, choosing where to go) has even started. It now appears
   when she is first described in the story. (Implemented by Whoremaster)
+* Daughters born to a slave are now slaves themselves (including the slave house percentage and accommodation level
+  that went with it, the code for this was computed but never used), and daughters born to girls that the player
+  does not control (runaways, prisoners, girls in the pool) are now unique girls. Before, they were put into the
+  girl pool but nothing ever picked non-unique girls from it again, so they were lost. (Implemented by Whoremaster)
 
 # Version 7.2.2alpha3
 Bugfix release
