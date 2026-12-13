@@ -131,6 +131,9 @@ Implemented by Whoremaster (PRs #1-#5).
   AUTO/ON/OFF and WEBP_ROOT). Builds without libwebpdemux, which includes Windows builds with the bundled libraries
   (they only have the libwebp decoder), just say that animated WebP is not available instead of showing a warning;
   the README explains how to get it on Windows. (Implemented by Whoremaster)
+* When a girl sells an item (because she replaces it by a better one) it is now really removed from her inventory
+  and put on the shelves of the shop, as when the player sells it; before, she got the money and kept the item.
+  Removing an item that she wears also works now. (Implemented by Whoremaster)
 
 # Version 7.2.2alpha3
 Bugfix release
