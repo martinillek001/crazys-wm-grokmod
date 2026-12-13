@@ -119,6 +119,7 @@ target_link_libraries(WhoreMasterFuzz PUBLIC WmGameObjects)
 
 add_executable(WhoreMasterTest EXCLUDE_FROM_ALL ${AllWmObjects} unittest.cpp ../engine/text/conditions_tests.cpp
         cGirlsTests.cpp
+        cTaxesTests.cpp
         )
 target_link_libraries(WhoreMasterTest PUBLIC WmGameObjects)
 target_include_directories(WhoreMasterTest PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})

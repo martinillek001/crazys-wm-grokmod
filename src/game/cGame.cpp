@@ -18,6 +18,7 @@
  */
 
 #include "cGame.h"
+#include "cTaxes.h"
 #include "CLog.h"
 #include "sConfig.h"
 #include "jobs/cJobManager.h"
@@ -760,12 +761,7 @@ void cGame::HandleTaxes() {
     double taxRate      = settings().get_float(settings::TAXES_RATE);
     double min_tax_rate = settings().get_float(settings::TAXES_MINIMUM);
     double laundry_rate = settings().get_float(settings::TAXES_LAUNDRY);
-    if (m_Influence > 0)    // can you influence it lower
-    {
-        int lowerBy = m_Influence / 20;
-        float amount = (float)(lowerBy / 100);
-        taxRate = std::max(min_tax_rate, taxRate - amount);
-    }
+    taxRate = effective_tax_rate(taxRate, min_tax_rate, m_Influence);
     // check for money laundering and apply tax
     int earnings = gold().total_earned();
 
@@ -799,7 +795,7 @@ void cGame::HandleTaxes() {
     *    Otherwise, it just makes the tax rate wobble a bit
     */
     ss << "You were taxed " << tax << " gold. You managed to launder " << laundry << " through various local businesses.";
-    if (m_Influence < 0)    // can you influence it lower
+    if (should_suggest_bribing_officials(m_Influence))    // no influence yet: hint at bribing
     {
         ss << "\nConsider bribing city officials to get a lower tax rate.";
     }
