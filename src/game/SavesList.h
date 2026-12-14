@@ -50,6 +50,10 @@ public:
         sSaveData Data;
     };
     std::vector<sSaveEntry> get_saves(const DirPath& saves_dir) const;
+
+    /// Deletes the save game `file_name` (a file name, not a path) in the folder `saves_dir`, and removes it from the
+    /// list of saves. Returns false if the file could not be deleted, or if the name is not a plain file name.
+    bool DeleteSave(const DirPath& saves_dir, const std::string& file_name);
 private:
     id_lookup_t<sSaveData> m_SaveData;
 };

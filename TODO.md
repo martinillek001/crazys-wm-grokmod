@@ -38,7 +38,7 @@
 
 ## UI
 * [ ] Per building/global anti preg setting
-* [ ] LoadGame delete button
+* [x] LoadGame delete button (done by Whoremaster)
 * [ ] Inventory screen resets
 * [ ] Restore Property Management screen
 
