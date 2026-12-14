@@ -29,6 +29,7 @@
 #include "utils/FileList.h"
 #include <boost/numeric/conversion/cast.hpp>
 #include "Revision.h"
+#include <cstdio>
 
 void SavesList::NotifySaveGame(const std::string& file_name, IGame& game) {
     auto& target = m_SaveData[file_name];
@@ -157,4 +158,20 @@ std::vector<SavesList::sSaveEntry> SavesList::get_saves(const DirPath& saves_dir
     std::sort(begin(target), end(target), [](const sSaveEntry& a, const sSaveEntry& b) -> bool {
         return a.Data.LastSaveTime >= b.Data.LastSaveTime; });
     return target;
+}
+
+bool SavesList::DeleteSave(const DirPath& saves_dir, const std::string& file_name) {
+    // only plain file names inside the saves folder may be deleted
+    if(file_name.empty() || file_name == "." || file_name == ".." ||
+       file_name.find('/') != std::string::npos || file_name.find('\\') != std::string::npos) {
+        return false;
+    }
+
+    DirPath file = saves_dir;
+    file << file_name;
+    if(std::remove(file.c_str()) != 0) {
+        return false;
+    }
+    m_SaveData.erase(file_name);
+    return true;
 }

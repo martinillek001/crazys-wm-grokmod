@@ -143,6 +143,10 @@ Implemented by Whoremaster (PRs #1-#5).
   touch. The scroll buttons now work by click position instead of the hover state, the mouse wheel scrolls the list,
   and the selection made with the arrow keys is scrolled into view. The window manager no longer crashes when a
   choice is opened while no screen is open. (Implemented by Whoremaster)
+* Load Game screen: added a Delete button (also on the Delete key) that deletes the selected saved game. It first
+  asks "Do you really want to delete the saved game ...?" with the answers "No, keep it" and "Yes, delete it", and
+  only deletes the file if "Yes, delete it" is chosen. The button is disabled while no saved game is selected, and
+  the list is refreshed after a deletion. The button images were made for this. (Implemented by Whoremaster)
 
 # Version 7.2.2alpha3
 Bugfix release

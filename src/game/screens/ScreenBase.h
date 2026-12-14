@@ -41,6 +41,7 @@ namespace screens {
         protected:
             int m_BackBtn_id         = -1;
             int m_Background_id      = -1;
+            int m_DeleteGame_id      = -1;
             int m_FileName_id        = -1;
             int m_LoadGame_id        = -1;
             int m_WhoreMaster_id     = -1;

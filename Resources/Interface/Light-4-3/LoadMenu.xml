@@ -7,6 +7,7 @@
     <Column     Name="Money"        Header="Money"                 Offset="187" />
     <Column     Name="WeeksPlayed"  Header="Weeks"                 Offset="243" />
 </ListBox>
-<Button     Name="LoadGame"             Image="Load"                        XPos="150"      YPos="530"      Width="120"     Height="32"  Transparency="true" />
-<Button     Name="BackButton"           Image="Back"                        XPos="330"      YPos="530"      Width="120"     Height="32"  Transparency="true" ReplaceWindow="Main Menu"/>
+<Button     Name="LoadGame"             Image="Load"                        XPos="90"       YPos="530"      Width="120"     Height="32"  Transparency="true" />
+<Button     Name="DeleteGame"           Image="Delete"                      XPos="240"      YPos="530"      Width="120"     Height="32"  Transparency="true" />
+<Button     Name="BackButton"           Image="Back"                        XPos="390"      YPos="530"      Width="120"     Height="32"  Transparency="true" ReplaceWindow="Main Menu"/>
 </Screen>

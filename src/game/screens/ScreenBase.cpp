@@ -18,6 +18,7 @@ cLoadMenuBase::cLoadMenuBase() : cInterfaceWindowXML("LoadMenu.xml") { };
 void cLoadMenuBase::set_ids() {
     m_BackBtn_id         = get_id("BackButton");
     m_Background_id      = get_id("Background");
+    m_DeleteGame_id      = get_id("DeleteGame");
     m_FileName_id        = get_id("FileName");
     m_LoadGame_id        = get_id("LoadGame");
     m_WhoreMaster_id     = get_id("WhoreMaster");

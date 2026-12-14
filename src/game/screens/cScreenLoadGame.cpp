@@ -20,6 +20,7 @@
 #include "utils/FileList.h"
 #include "widgets/IListBox.h"
 #include "SavesList.h"
+#include "interface/cWindowManager.h"
 
 extern std::string g_ReturnText;
 extern int g_ReturnInt;
@@ -48,6 +49,54 @@ void cScreenLoadGame::load_game()
     replace_window("Preparing Game");
 }
 
+namespace {
+    // the answers of the confirmation question; "No" comes first, so that it is the one that is highlighted
+    enum { DELETE_NO = 0, DELETE_YES = 1 };
+}
+
+void cScreenLoadGame::ask_delete()
+{
+    int selection = GetLastSelectedItemFromList(id_saveslist);
+    if (selection == -1 || id_delete < 0)
+    {
+        return;
+    }
+    // remember the file, because the list may change while the question is open
+    m_DeleteCandidate = GetSelectedTextFromList(id_saveslist);
+    if (m_DeleteCandidate.empty())
+    {
+        return;
+    }
+
+    input_choice("Do you really want to delete the saved game '" + m_DeleteCandidate + "'? This cannot be undone.",
+                 {"No, keep it", "Yes, delete it"}, [this](int answer) {
+        if (answer == DELETE_YES && !m_DeleteCandidate.empty())
+        {
+            delete_save(m_DeleteCandidate);
+        }
+        m_DeleteCandidate.clear();
+    });
+}
+
+void cScreenLoadGame::delete_save(const std::string& file_name)
+{
+    SavesList list;
+    list.BuildSaveGameList(m_SavesPath);
+    if (!list.DeleteSave(m_SavesPath, file_name))
+    {
+        push_message("Could not delete the saved game '" + file_name + "'.", 1);
+    }
+    init(false);
+}
+
+void cScreenLoadGame::update_buttons()
+{
+    if (id_delete >= 0)
+    {
+        DisableWidget(id_delete, GetLastSelectedItemFromList(id_saveslist) == -1);
+    }
+}
+
 void cScreenLoadGame::OnKeyPress(SDL_Keysym keysym)
 {
     if(keysym.sym == SDLK_BACKSPACE) {
@@ -61,6 +110,8 @@ void cScreenLoadGame::init(bool back)
     list.BuildSaveGameList(m_SavesPath);
 
     Focused();
+    // a question that was open is not answered any more
+    m_DeleteCandidate.clear();
     auto lb = GetListBox(id_saveslist);
     lb->Clear();
     int i = 0;
@@ -79,14 +130,23 @@ void cScreenLoadGame::init(bool back)
         }, COLOR_NEUTRAL);
         ++i;
     }
+    update_buttons();
 }
 
 void cScreenLoadGame::set_ids() {
     id_saveslist = get_id("FileName");
     int id_load = get_id("LoadGame");
+    // older interface files do not have the delete button
+    id_delete = get_id_optional("DeleteGame");
 
     SetButtonCallback(id_load, [this]() { load_game(); });
     SetButtonHotKey(id_load, SDLK_KP_ENTER);
     SetListBoxDoubleClickCallback(id_saveslist, [this](int sel) { load_game(); });
     SetListBoxHotKeys(id_saveslist, SDLK_UP, SDLK_DOWN);
+    SetListBoxSelectionCallback(id_saveslist, [this](int) { update_buttons(); });
+    if (id_delete >= 0)
+    {
+        SetButtonCallback(id_delete, [this]() { ask_delete(); });
+        SetButtonHotKey(id_delete, SDLK_DELETE);
+    }
 }
