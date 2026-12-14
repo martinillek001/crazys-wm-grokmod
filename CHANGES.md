@@ -143,6 +143,12 @@ Implemented by Whoremaster (PRs #1-#5).
   touch. The scroll buttons now work by click position instead of the hover state, the mouse wheel scrolls the list,
   and the selection made with the arrow keys is scrolled into view. The window manager no longer crashes when a
   choice is opened while no screen is open. (Implemented by Whoremaster)
+* Inventory screen: the owners (player, shop or girl) selected on the left and right side, the selected items and
+  the scroll positions of the lists are now remembered when the screen is left and restored when it is opened again;
+  before, the left side was reset to the player and the left item selection was lost. Girls are remembered as girls,
+  so the selection stays correct if other girls come or go, and if a remembered girl is gone the side falls back to
+  the player or the shop. Opening the screen from the details of a girl still shows that girl on the right.
+  (Implemented by Whoremaster)
 
 # Version 7.2.2alpha3
 Bugfix release
