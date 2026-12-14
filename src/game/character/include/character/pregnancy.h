@@ -27,6 +27,38 @@ class sGirl;
 class sChild;
 class ICharacter;
 
+/// The global anti-preg setting ("user.antipreg").
+enum class EAntiPregMode {
+    PER_GIRL,   ///< each girl's own "Use Anti-Preg" setting decides (default)
+    ALL_ON,     ///< every girl uses anti-preg
+    ALL_OFF     ///< no girl uses anti-preg
+};
+
+/// The mode that corresponds to the value of the setting. Unknown values mean PER_GIRL.
+EAntiPregMode anti_preg_mode_from_string(const std::string& value);
+const char* anti_preg_mode_name(EAntiPregMode mode);
+
+/// Whether the girl would use anti-preg, given her own setting, the global mode and whether anti-preg is suppressed
+/// for her at the moment. This does not look at the stock of potions.
+bool wants_anti_preg(bool girl_setting, EAntiPregMode mode, bool suppressed = false);
+
+/// The global mode of the current game.
+EAntiPregMode anti_preg_mode();
+
+/// Whether the girl uses anti-preg, according to her own setting and the global setting. All anti-preg checks
+/// should use this instead of reading girl.m_UseAntiPreg directly.
+bool girl_uses_anti_preg(const sGirl& girl);
+
+/// Temporarily stops a girl from using anti-preg, e.g. because she has no access to it or forgets it.
+/// The suppression ends when the object is destroyed. Suppressions can be nested.
+class ScopedAntiPregSuppression {
+public:
+    ScopedAntiPregSuppression();
+    ~ScopedAntiPregSuppression();
+    ScopedAntiPregSuppression(const ScopedAntiPregSuppression&) = delete;
+    ScopedAntiPregSuppression& operator=(const ScopedAntiPregSuppression&) = delete;
+};
+
 int fertility(const sGirl& girl);
 
 /// The chance (in percent, 0-100) that a girl with the given fertility (in percent) gets pregnant from one or more

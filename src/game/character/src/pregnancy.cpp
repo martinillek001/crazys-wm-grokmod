@@ -69,9 +69,60 @@ void handle_daughter(sGirl& mom, const sChild& child, std::string& summary, bool
 
 // ----- Pregnancy, insemination & children
 
+namespace settings {
+    extern const char* USER_ANTIPREG;
+}
+
+namespace {
+    int g_AntiPregSuppression = 0;
+}
+
+EAntiPregMode anti_preg_mode_from_string(const std::string& value)
+{
+    if (value == "All on")  return EAntiPregMode::ALL_ON;
+    if (value == "All off") return EAntiPregMode::ALL_OFF;
+    return EAntiPregMode::PER_GIRL;
+}
+
+const char* anti_preg_mode_name(EAntiPregMode mode)
+{
+    switch (mode) {
+        case EAntiPregMode::ALL_ON:  return "All on";
+        case EAntiPregMode::ALL_OFF: return "All off";
+        case EAntiPregMode::PER_GIRL:
+        default:                     return "Per girl";
+    }
+}
+
+bool wants_anti_preg(bool girl_setting, EAntiPregMode mode, bool suppressed)
+{
+    // a girl who cannot use anti-preg at the moment does not use it, whatever the setting says
+    if (suppressed) return false;
+    switch (mode) {
+        case EAntiPregMode::ALL_ON:  return true;
+        case EAntiPregMode::ALL_OFF: return false;
+        case EAntiPregMode::PER_GIRL:
+        default:                     return girl_setting;
+    }
+}
+
+EAntiPregMode anti_preg_mode()
+{
+    if (!g_Game) return EAntiPregMode::PER_GIRL;
+    return anti_preg_mode_from_string(g_Game->settings().get_str(settings::USER_ANTIPREG));
+}
+
+bool girl_uses_anti_preg(const sGirl& girl)
+{
+    return wants_anti_preg(girl.m_UseAntiPreg, anti_preg_mode(), g_AntiPregSuppression > 0);
+}
+
+ScopedAntiPregSuppression::ScopedAntiPregSuppression()  { ++g_AntiPregSuppression; }
+ScopedAntiPregSuppression::~ScopedAntiPregSuppression() { --g_AntiPregSuppression; }
+
 bool UseAntiPreg(const sGirl& girl)
 {
-    if (!girl.m_UseAntiPreg) return false;
+    if (!girl_uses_anti_preg(girl)) return false;
     /*
     *    anti-preg potions, we probably should allow
     *    on-the-fly restocks. You can imagine someone

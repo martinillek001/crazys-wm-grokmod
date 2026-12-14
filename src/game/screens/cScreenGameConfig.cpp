@@ -27,6 +27,11 @@
 #include "utils/FileList.h"
 #include "xml/util.h"
 #include <tinyxml2.h>
+#include "character/pregnancy.h"
+
+namespace settings {
+    extern const char* USER_ANTIPREG;
+}
 
 std::string get_class(const sKeyValueEntry* var) {
     // this const cast should not be necessary, but is required for mingw32
@@ -182,7 +187,20 @@ void cScreenGameConfig::set_ids() {
                 break;
             }
             case 4:
-                input_string([this, setting](std::string v){ m_Settings.set_value(setting->tag, std::move(v)); init(true); });
+                if (std::strcmp(setting->tag, settings::USER_ANTIPREG) == 0) {
+                    // the anti-preg setting has three fixed values
+                    input_choice(setting->name, {anti_preg_mode_name(EAntiPregMode::PER_GIRL),
+                                                 anti_preg_mode_name(EAntiPregMode::ALL_ON),
+                                                 anti_preg_mode_name(EAntiPregMode::ALL_OFF)},
+                                 [this, setting](int c) {
+                                     if (c >= 0 && c < 3) {
+                                         m_Settings.set_value(setting->tag, std::string(anti_preg_mode_name(static_cast<EAntiPregMode>(c))));
+                                     }
+                                     init(true);
+                                 });
+                } else {
+                    input_string([this, setting](std::string v){ m_Settings.set_value(setting->tag, std::move(v)); init(true); });
+                }
                 break;
         }
     });
