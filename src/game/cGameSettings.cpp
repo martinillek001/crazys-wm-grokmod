@@ -76,6 +76,7 @@ namespace settings {
     const char* USER_MOVIES_AUTO         = "user.movies.auto";
     const char* USER_COMBAT_POPUP        = "user.combat-popup";
     const char* USER_SHOW_NUMBERS        = "user.show-numbers";
+    const char* USER_ANTIPREG            = "user.antipreg";
 
     const char* SLAVE_MARKET_MIN = "slave_market.min_weekly_new";
     const char* SLAVE_MARKET_MAX = "slave_market.max_weekly_new";
@@ -205,6 +206,8 @@ cGameSettings::cGameSettings() : cKeyValueBase("Setting", "Name", "Value")
     add_setting(USER_MOVIES_AUTO, "Auto Make Movies", "Whether scenes should automatically be combined to movies", true);
     add_setting(USER_COMBAT_POPUP, "Combat Popup", "Whether combat details are shown in a popup", true);
     add_setting(USER_SHOW_NUMBERS, "Show Numbers", "Whether to show additional numbers in certain game texts.", false);
+    add_setting(USER_ANTIPREG, "Anti-Preg Use", "Who uses anti-pregnancy potions: Per girl (each girl's own setting), All on (every girl), or All off (no girl).",
+                std::string("Per girl"));
 
     add_setting(SLAVE_MARKET_MIN, "Minimum Slaves", "Minimum amount of girls at the slave market",
                 positive(5));

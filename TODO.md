@@ -37,7 +37,7 @@
 
 
 ## UI
-* [ ] Per building/global anti preg setting
+* [x] Per building/global anti preg setting (done by Whoremaster: global switch, per-building dropped by Martin's choice)
 * [x] LoadGame delete button (done by Whoremaster)
 * [x] Inventory screen resets (done by Whoremaster)
 * [ ] Restore Property Management screen

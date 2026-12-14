@@ -1263,7 +1263,7 @@ sWorkJobResult WorkPersonalBedWarmer(sGirl& girl, bool Day0Night1, cRng& rng)
     }
 
     //BSIN - disease risk, mostly a cost, but also an expensive way to cure a girl of serious disease
-    if (diseased && risky && !girl.m_UseAntiPreg)
+    if (diseased && risky && !girl_uses_anti_preg(girl))
     {
         if (girl.lose_trait(traits::CHLAMYDIA, 30))
         {

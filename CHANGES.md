@@ -153,6 +153,12 @@ Implemented by Whoremaster (PRs #1-#5).
   so the selection stays correct if other girls come or go, and if a remembered girl is gone the side falls back to
   the player or the shop. Opening the screen from the details of a girl still shows that girl on the right.
   (Implemented by Whoremaster)
+* Anti-preg: added a global setting "Anti-Preg Use" (user.antipreg) with the values "Per girl" (default: each girl's
+  own Use Anti-Preg setting decides, as before), "All on" (every girl uses anti-preg) and "All off" (no girl uses
+  it). It can be changed in the in-game settings and in the game setup, and is saved with the game; old saves use
+  "Per girl". All anti-preg checks use one decision function, and situations where a girl cannot use anti-preg (a
+  kidnapped girl, a cum addict who forgets it) still override the setting. Potion stock and consumption work as
+  before. (Implemented by Whoremaster)
 
 # Version 7.2.2alpha3
 Bugfix release

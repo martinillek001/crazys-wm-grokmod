@@ -1869,10 +1869,10 @@ void girl_fucks_runaway(sGirl* girl, sCustomer* customer) {
 
 
     //does she get knocked up?
-    bool antiPregStatus = girl->m_UseAntiPreg;
-    girl->m_UseAntiPreg = false;                    //won't have access to this
-    girl->calc_group_pregnancy(*customer, 2);
-    girl->m_UseAntiPreg = antiPregStatus;            //afterwards she'll go back to normal
+    {
+        ScopedAntiPregSuppression no_access;         //won't have access to this
+        girl->calc_group_pregnancy(*customer, 2);
+    }
 
     // player has 6 weeks to retrieve
     girl->run_away();
@@ -2646,16 +2646,15 @@ void cGirls::GirlFucks(sGirl* girl, bool Day0Night1, sCustomer* customer, bool g
             STDchance += 16;                                // less chance than not using but more chance than using
         }
         //Trait modifications
-        else if (girl->has_active_trait(traits::CUM_ADDICT) && girl->m_UseAntiPreg &&
+        else if (girl->has_active_trait(traits::CUM_ADDICT) && girl_uses_anti_preg(*girl) &&
                  g_Dice.percent(girl->lust()) && !g_Dice.percent(girl->intelligence()))
         {
             message += "\n \nShe got over-excited by her desire for cum, and failed to use her anti-preg. ";
-            girl->m_UseAntiPreg = false;    // turn off anti
+            ScopedAntiPregSuppression forgot;    // she did not use it
             contraception = girl->calc_pregnancy(*customer);
             STDchance += (contraception ? 4 : 40);
             if (contraception) message += "Luckily she didn't get pregnant.\n";
             else message += "Sure enough, she got pregnant.";
-            girl->m_UseAntiPreg = true;        // return to normal (as checked in initial if condition)
         }
         else
         {
@@ -2857,16 +2856,15 @@ void cGirls::GirlFucks(sGirl* girl, bool Day0Night1, sCustomer* customer, bool g
             STDchance += ((4 + customer->m_Amount) * 4);    // less chance than not using but more chance than using
         }
         //trait variation
-        else if (girl->has_active_trait(traits::CUM_ADDICT) && girl->m_UseAntiPreg &&
+        else if (girl->has_active_trait(traits::CUM_ADDICT) && girl_uses_anti_preg(*girl) &&
                  g_Dice.percent(girl->lust()) && !g_Dice.percent(girl->intelligence()))
         {
             message += "\n \nShe got over-excited by her desire for cum, and failed to use her anti-preg. ";
-            girl->m_UseAntiPreg = false;    // turn off anti
+            ScopedAntiPregSuppression forgot;    // she did not use it
             contraception = girl->calc_group_pregnancy(*customer, 1.5);
             STDchance += ((4 + customer->m_Amount) * (contraception ? 1 : 10));
             if (contraception) message += "Luckily she didn't get pregnant.\n";
             else message += "Sure enough, she got pregnant.";
-            girl->m_UseAntiPreg = true;        // return to normal (as checked in initial if condition)
         }
         else
         {
