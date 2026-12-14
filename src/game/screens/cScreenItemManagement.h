@@ -38,6 +38,14 @@ struct sItemTransferSide {
     std::vector<const sInventoryItem*> items;
     int selected_owner = -1;
     int selected_item = -2;
+
+    /// What was selected the last time, so that it can be restored when the screen is opened again. Owners are
+    /// remembered by the girl (their position in the list changes when girls come and go), items by the item.
+    std::shared_ptr<sGirl> selected_girl;
+    bool         owner_is_girl = false;
+    const sInventoryItem* selected_item_ptr = nullptr;
+    int owners_scroll = 0;
+    int items_scroll = 0;
 };
 
 class IInventoryProvider {
@@ -47,6 +55,9 @@ public:
     virtual FormattedCellData get_data(int filter, const std::string& column) const = 0;
     virtual std::string get_details() const { return "-"; }
     virtual void enumerate_items(const std::function<void(const sInventoryItem *, int)> &callback) const = 0;
+
+    /// The girl whose inventory this is, or nullptr if it is not a girl's inventory.
+    virtual std::shared_ptr<sGirl> girl() const { return nullptr; }
 
     /// the part that moves items around.
     virtual item_transfer::IItemHolder& holder() = 0;
@@ -69,6 +80,10 @@ private:
 
     void load_ids(sItemTransferSide& target, Side side);
     void init_side(sItemTransferSide& target, int owner, int item);
+
+    void remember_selection(sItemTransferSide& side);
+    int find_owner(const sItemTransferSide& side) const;
+    void restore_item_selection(sItemTransferSide& side);
 
     sItemTransferSide m_LeftData;
     sItemTransferSide m_RightData;

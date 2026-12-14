@@ -147,6 +147,12 @@ Implemented by Whoremaster (PRs #1-#5).
   asks "Do you really want to delete the saved game ...?" with the answers "No, keep it" and "Yes, delete it", and
   only deletes the file if "Yes, delete it" is chosen. The button is disabled while no saved game is selected, and
   the list is refreshed after a deletion. The button images were made for this. (Implemented by Whoremaster)
+* Inventory screen: the owners (player, shop or girl) selected on the left and right side, the selected items and
+  the scroll positions of the lists are now remembered when the screen is left and restored when it is opened again;
+  before, the left side was reset to the player and the left item selection was lost. Girls are remembered as girls,
+  so the selection stays correct if other girls come or go, and if a remembered girl is gone the side falls back to
+  the player or the shop. Opening the screen from the details of a girl still shows that girl on the right.
+  (Implemented by Whoremaster)
 
 # Version 7.2.2alpha3
 Bugfix release

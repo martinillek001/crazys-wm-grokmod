@@ -138,6 +138,7 @@ struct cInventoryProviderGirl : public IInventoryProvider {
     }
 
     std::shared_ptr<sGirl> m_Girl;
+    std::shared_ptr<sGirl> girl() const override { return m_Girl; }
 private:
     item_transfer::cGirlItems m_Items;
 };
@@ -212,7 +213,7 @@ void cScreenItemManagement::init_side(sItemTransferSide& target, int owner, int 
 
     /// this works because here ID == index
     if(owner >= 0) {
-        target.owners_list->SetSelectedIndex(owner, true, true);
+        target.owners_list->SetSelectedID(owner, true, true);
         SetSelectedItemInList(target.items_id, item);
     }
 
@@ -235,9 +236,60 @@ void cScreenItemManagement::update_details(const sItemTransferSide& target)
     }
 }
 
+void cScreenItemManagement::remember_selection(sItemTransferSide& side)
+{
+    side.owner_is_girl = false;
+    side.selected_girl.reset();
+    if(side.selected_owner >= 0 && side.selected_owner < (int)m_OwnerList.size()) {
+        if(auto girl = m_OwnerList[side.selected_owner]->girl()) {
+            side.owner_is_girl = true;
+            side.selected_girl = girl;
+        }
+    }
+    side.owners_scroll = side.owners_list->GetTopPosition();
+    side.items_scroll  = GetListBox(side.items_id)->GetTopPosition();
+
+    int item = GetLastSelectedItemFromList(side.items_id);
+    side.selected_item_ptr = (item >= 0 && item < (int)side.items.size()) ? side.items[item] : nullptr;
+}
+
+int cScreenItemManagement::find_owner(const sItemTransferSide& side) const
+{
+    if(side.owner_is_girl) {
+        for(std::size_t i = 0; i < m_OwnerList.size(); ++i) {
+            if(m_OwnerList[i]->girl() == side.selected_girl) return (int)i;
+        }
+        return -1;      // she is gone
+    }
+    // the player and the shop are always the first two entries
+    if(side.selected_owner == 0 || side.selected_owner == 1) return side.selected_owner;
+    return -1;
+}
+
+void cScreenItemManagement::restore_item_selection(sItemTransferSide& side)
+{
+    if(side.selected_item_ptr) {
+        for(std::size_t i = 0; i < side.items.size(); ++i) {
+            if(side.items[i] == side.selected_item_ptr) {
+                SetSelectedItemInList(side.items_id, (int)i);
+                break;
+            }
+        }
+    }
+    side.items_scroll = std::max(0, std::min(side.items_scroll, GetListBox(side.items_id)->NumItems() - 1));
+    GetListBox(side.items_id)->SetTopPosition(side.items_scroll);
+}
+
 void cScreenItemManagement::init(bool back)    // `J` bookmark
 {
     Focused();
+
+    // Remember what was selected, before the lists are rebuilt. The screen is a single object that lives for the whole
+    // game, so this also works when it is opened again later.
+    if(!m_OwnerList.empty()) {
+        remember_selection(m_LeftData);
+        remember_selection(m_RightData);
+    }
 
     std::string brothel = "Current Brothel: ";
     brothel += active_building().name();
@@ -250,11 +302,11 @@ void cScreenItemManagement::init(bool back)    // `J` bookmark
         if (m_RightData.selected_owner != 1)                                            m_RightData.selected_item = -1;
         if (m_RightData.selected_item < 0 && !g_Game->shop().empty())                    m_RightData.selected_item = 0;
         m_LeftData.selected_owner = 0;    m_RightData.selected_owner = 1;
+        m_LeftData.owner_is_girl = false;
+        m_RightData.owner_is_girl = false;
     }
     playershopinventory = false;
 
-    if (m_RightData.selected_owner < 0)    m_RightData.selected_owner = 1;
-    if (m_LeftData.selected_owner < 0)    m_LeftData.selected_owner = (m_RightData.selected_owner == 0 ? 1 : 0);
 
     // clear list boxes
     ClearListBox(filter_id);
@@ -296,25 +348,49 @@ void cScreenItemManagement::init(bool back)    // `J` bookmark
     for(sDungeonGirl& girl : g_Game->dungeon().girls())
     {
         int i = m_OwnerList.size();
-        if (g_AllTogle && selected_girl().get() == girl.m_Girl.get()) m_RightData.selected_owner = i;
         m_OwnerList.push_back(std::make_unique<cInventoryProviderGirl>(girl.m_Girl));
     }
 
-    if(!back) {
-        init_side(m_LeftData, 0, 0);
-        init_side(m_RightData, 0, 0);
+    // Find the remembered owners again (girls may have come or gone since the last visit).
+    int left_owner = find_owner(m_LeftData);
+    int right_owner = find_owner(m_RightData);
+    bool from_girl_details = false;
+    if (g_AllTogle) {
+        // opened from the details of a girl: show her on the right
+        for(std::size_t i = 2; i < m_OwnerList.size(); ++i) {
+            if (selected_girl() && m_OwnerList[i]->girl() == selected_girl()) {
+                right_owner = (int)i;
+                from_girl_details = true;
+            }
+        }
     }
+    if (right_owner < 0)    right_owner = 1;
+    if (left_owner < 0)     left_owner = (right_owner == 0 ? 1 : 0);
+    if (left_owner == right_owner) {
+        if (from_girl_details) left_owner = (right_owner == 0 ? 1 : 0);
+        else                   right_owner = (left_owner == 1 ? 0 : 1);
+    }
+    m_LeftData.selected_owner = left_owner;
+    m_RightData.selected_owner = right_owner;
 
-    g_AllTogle = false;
-
+    // Always rebuild the lists, also when coming back from another screen, so that they show the current state.
+    init_side(m_LeftData, left_owner, -1);
+    init_side(m_RightData, right_owner, -1);
+    restore_item_selection(m_LeftData);
+    restore_item_selection(m_RightData);
+    for (auto* side : {&m_LeftData, &m_RightData}) {
+        side->owners_scroll = std::max(0, std::min(side->owners_scroll, side->owners_list->NumItems() - 1));
+        side->owners_list->SetTopPosition(side->owners_scroll);
+    }
     update_button_states(Left);
     update_button_states(Right);
+
+    g_AllTogle = false;
 }
 
 void cScreenItemManagement::AddGirlsFromBuilding(cBuilding * brothel) {
     brothel->girls().visit([&](const sGirl& girl){
         int i = m_OwnerList.size();
-        if (g_AllTogle && selected_girl().get() == &girl) m_RightData.selected_owner = i;
         m_OwnerList.push_back(std::make_unique<cInventoryProviderGirl>(brothel->girls().get_ref_counted(&girl)));
     });
 }
