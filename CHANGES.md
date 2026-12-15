@@ -159,6 +159,9 @@ Implemented by Whoremaster (PRs #1-#5).
   "Per girl". All anti-preg checks use one decision function, and situations where a girl cannot use anti-preg (a
   kidnapped girl, a cum addict who forgets it) still override the setting. Potion stock and consumption work as
   before. (Implemented by Whoremaster)
+* The Mistress job now loads: Resources/Data/Jobs/Mistress.xml used DefaultImage="Dominatrix", which is not an image
+  type name (the type is called `dom`), so loading the job failed and the job was replaced by an empty placeholder.
+  (Implemented by Whoremaster)
 
 # Version 7.2.2alpha3
 Bugfix release
