@@ -667,7 +667,7 @@ std::shared_ptr<sGirl> sGirl::LoadFromTemplate(const tinyxml2::XMLElement& root)
         } else {
             girl->m_FullName = girl->m_FileName;
         }
-        g_LogFile.warning("girl", "Girl file for '", girl->m_FileName, "' does not specify first and last name");
+        g_LogFile.debug("girl", "Girl file for '", girl->m_FileName, "' does not specify first and last name");
     }
 
     auto set_statebit = [&](int bitnum, char const* attr) {
@@ -699,7 +699,7 @@ std::shared_ptr<sGirl> sGirl::LoadFromTemplate(const tinyxml2::XMLElement& root)
 
         if (error != tinyxml2::XML_SUCCESS)
         {
-            g_LogFile.log(ELogLevel::ERROR, "Can't find stat '", stat_name, "' for girl '", girl->m_FileName,
+            g_LogFile.log(ELogLevel::DEBUG, "Can't find stat '", stat_name, "' for girl '", girl->m_FileName,
                           "' - Setting it to default(", girl->m_Stats[stat].m_Value, ").");
             continue;
         }
@@ -733,7 +733,7 @@ std::shared_ptr<sGirl> sGirl::LoadFromTemplate(const tinyxml2::XMLElement& root)
             /// TODO (traits) allow inherent / permanent / inactive
             if(trait_name == "Dependant") {
                 trait_name = traits::DEPENDENT;
-                g_LogFile.warning("traits", "Found misspelled trait `Dependant` for girl ", girl->m_FileName);
+                g_LogFile.debug("traits", "Found misspelled trait `Dependant` for girl ", girl->m_FileName);
             } else if(trait_name == "Incorporial") {
                 // common misspelling of "Incorporeal" in older girl files
                 trait_name = traits::INCORPOREAL;

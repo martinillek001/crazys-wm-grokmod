@@ -320,7 +320,7 @@ namespace {
         std::string trait_name = GetStringAttribute(el, "Name");
         if(is_v0 && trait_name == "Dependant") {
             trait_name = traits::DEPENDENT;
-            g_LogFile.warning("traits", "Found misspelled trait `Dependant` for random girl ", target.Name);
+            g_LogFile.debug("traits", "Found misspelled trait `Dependant` for random girl ", target.Name);
         } else if(trait_name == "Incorporial") {
             // common misspelling of "Incorporeal" in older girl files
             trait_name = traits::INCORPOREAL;
@@ -362,13 +362,13 @@ namespace {
         // TODO remove this check at some point
         if(is_v0) {
             if(stat_name == "House") {
-                g_LogFile.warning("girl", "Girl ", target.Name, " specified House stat, which is obsolete.");
+                g_LogFile.debug("girl", "Girl ", target.Name, " specified House stat, which is obsolete.");
                 return;
             } else if(stat_name == "NPCLove") {
-                g_LogFile.warning("girl", "Girl ", target.Name, " specified NPCLove stat, which is obsolete.");
+                g_LogFile.debug("girl", "Girl ", target.Name, " specified NPCLove stat, which is obsolete.");
                 return;
             } else if(stat_name == "PCHate") {
-                g_LogFile.warning("girl", "Girl ", target.Name, " specified PCHate stat, which is obsolete.");
+                g_LogFile.debug("girl", "Girl ", target.Name, " specified PCHate stat, which is obsolete.");
                 return;
             }
         }
