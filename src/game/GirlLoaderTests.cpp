@@ -7,6 +7,7 @@
 #include "character/sGirl.h"
 #include "character/cGirlPool.h"
 #include "traits/ids.h"
+#include "character/predicates.h"
 #include "images/sImageSpec.h"
 #include "jobs/cJobManager.h"
 #include "jobs/IGenericJob.h"
@@ -37,6 +38,10 @@ namespace {
         g_Game->girl_pool().LoadGirlsXML("src/game/test_data/girls/" + file, "src/game/test_data/girls",
                                          [&](const std::string& e) { errors.push_back(e); });
         return errors;
+    }
+    sGirl* load_named(const std::string& file, const std::string& name) {
+        load(file);
+        return find_girl(name);
     }
 }
 
@@ -122,4 +127,38 @@ TEST_CASE("the Mistress job loads from Mistress.xml") {
     CHECK(info.DefaultImage == sImagePreset(EImageBaseType::DOM));
 
     g_Game = std::move(previous);
+}
+
+TEST_CASE("the Virgin attribute of a girl file makes the girl a virgin") {
+    LoaderGame game;
+    // Virgin="1" but no Virgin trait listed
+    auto* girl = load_named("virgin_attr_only.girlsx", "VirginAttrOnly");
+    REQUIRE(girl != nullptr);
+    CHECK(is_virgin(*girl));
+}
+
+TEST_CASE("Virgin attribute and Virgin trait together make the girl a virgin") {
+    LoaderGame game;
+    // Kasumi-like: Virgin="1" and <Trait Name="Virgin" />
+    auto* girl = load_named("kasumi_like.girlsx", "KasumiTest");
+    REQUIRE(girl != nullptr);
+    CHECK(is_virgin(*girl));
+}
+
+TEST_CASE("Virgin=0 overrides a listed Virgin trait") {
+    LoaderGame game;
+    auto* girl = load_named("virgin_attr_no.girlsx", "VirginAttrNo");
+    REQUIRE(girl != nullptr);
+    CHECK(!is_virgin(*girl));
+}
+
+TEST_CASE("without a Virgin attribute the Virgin trait decides") {
+    LoaderGame game;
+    auto* girl = load_named("virgin_trait_only.girlsx", "VirginTraitOnly");
+    REQUIRE(girl != nullptr);
+    CHECK(is_virgin(*girl));
+
+    auto* other = load_named("virgin_none.girlsx", "VirginNone");
+    REQUIRE(other != nullptr);
+    CHECK(!is_virgin(*other));
 }

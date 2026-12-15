@@ -168,6 +168,9 @@ Implemented by Whoremaster (PRs #1-#5).
 * The Mistress job now loads: Resources/Data/Jobs/Mistress.xml used DefaultImage="Dominatrix", which is not an image
   type name (the type is called `dom`), so loading the job failed and the job was replaced by an empty placeholder.
   (Implemented by Whoremaster)
+* Character loading: the `Virgin` attribute of the documented .girlsx format is now honoured. `Virgin="1"`/`"Yes"`
+  gives the girl the Virgin trait, `Virgin="0"`/`"No"` removes it; without the attribute the listed traits decide as
+  before. Previously the attribute was ignored. (Implemented by Whoremaster)
 
 # Version 7.2.2alpha3
 Bugfix release

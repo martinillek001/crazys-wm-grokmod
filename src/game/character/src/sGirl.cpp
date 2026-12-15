@@ -776,6 +776,17 @@ std::shared_ptr<sGirl> sGirl::LoadFromTemplate(const tinyxml2::XMLElement& root)
                 g_Game->settings().get_integer(settings::USER_ACCOMODATION_FREE);
     }
 
+    // The documented .girlsx format has a Virgin attribute (Yes/1 or No/0). Virginity is
+    // represented by the "Virgin" trait, so apply the attribute to that trait. If the attribute
+    // is missing, the traits listed in the file decide as before.
+    if (auto virgin = root.Attribute("Virgin")) {
+        if (strcmp(virgin, "Yes") == 0 || strcmp(virgin, "1") == 0) {
+            girl->raw_traits().add_inherent_trait(traits::VIRGIN);
+        } else if (strcmp(virgin, "No") == 0 || strcmp(virgin, "0") == 0) {
+            girl->raw_traits().remove_inherent_trait(traits::VIRGIN);
+        }
+    }
+
     girl->raw_traits().update();
 
     // load triggers
