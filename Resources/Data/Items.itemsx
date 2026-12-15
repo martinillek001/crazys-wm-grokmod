@@ -2293,7 +2293,7 @@
             Amount="-100" />
         <Effect
             What="Trait"
-            Name="Incorporial"
+            Name="Incorporeal"
             Amount="1" />
     </Item>
     <Item
@@ -5378,7 +5378,7 @@
             Amount="-90" />
         <Effect
             What="Trait"
-            Name="Incorporial"
+            Name="Incorporeal"
             Amount="1" />
         <Effect
             What="Trait"

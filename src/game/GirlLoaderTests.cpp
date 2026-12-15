@@ -1,0 +1,89 @@
+
+#include <string>
+#include <vector>
+#include "doctest.h"
+#include "IGame.h"
+#include "cGirls.h"
+#include "character/sGirl.h"
+#include "character/cGirlPool.h"
+#include "traits/ids.h"
+
+extern std::unique_ptr<IGame> g_Game;
+
+namespace {
+    struct LoaderGame {
+        LoaderGame() {
+            previous = std::move(g_Game);
+            g_Game = IGame::CreateGame();
+            g_Game->NewGame([](std::string) {});
+        }
+        ~LoaderGame() { g_Game = std::move(previous); }
+        std::unique_ptr<IGame> previous;
+    };
+
+    sGirl* find_girl(const std::string& file_name) {
+        for (int i = 0; auto* girl = g_Game->girl_pool().GetGirl(i); ++i) {
+            if (girl->m_FileName == file_name) return girl;
+        }
+        return nullptr;
+    }
+
+    std::vector<std::string> load(const std::string& file) {
+        std::vector<std::string> errors;
+        g_Game->girl_pool().LoadGirlsXML("src/game/test_data/girls/" + file, "src/game/test_data/girls",
+                                         [&](const std::string& e) { errors.push_back(e); });
+        return errors;
+    }
+}
+
+TEST_CASE("a Kasumi-like girl file loads with its known traits") {
+    LoaderGame game;
+    auto errors = load("kasumi_like.girlsx");
+    CHECK(errors.empty());
+    auto* girl = find_girl("KasumiTest");
+    REQUIRE(girl != nullptr);
+    CHECK(girl->has_active_trait(traits::DEPENDENT));   // written as "Dependant"
+    CHECK(girl->has_active_trait("Cute"));
+    CHECK(girl->has_active_trait(traits::VIRGIN));
+}
+
+TEST_CASE("the misspelled trait Incorporial is read as Incorporeal") {
+    LoaderGame game;
+    auto errors = load("incorporial.girlsx");
+    CHECK(errors.empty());
+    auto* girl = find_girl("IncorporialTest");
+    REQUIRE(girl != nullptr);
+    CHECK(girl->has_active_trait(traits::INCORPOREAL));
+    CHECK(girl->has_active_trait("Cute"));
+}
+
+TEST_CASE("an unknown trait is skipped and the girl is still loaded") {
+    LoaderGame game;
+    auto errors = load("unknown_trait.girlsx");
+    CHECK(errors.empty());
+    auto* girl = find_girl("UnknownTraitTest");
+    REQUIRE(girl != nullptr);
+    CHECK(girl->has_active_trait("Cute"));
+    CHECK(girl->has_active_trait(traits::DEPENDENT));
+    CHECK(!girl->has_active_trait("Nervous"));
+}
+
+TEST_CASE("random girl templates accept Incorporial and skip unknown traits") {
+    LoaderGame game;
+    std::vector<std::string> errors;
+    g_Game->girl_pool().LoadRandomGirl("src/game/test_data/girls/incorporial_random.rgirlsx",
+                                       "src/game/test_data/girls",
+                                       [&](const std::string& e) { errors.push_back(e); });
+    CHECK(errors.empty());
+    // Spawning must not fail because of the unknown trait, whichever template is chosen.
+    int incorporeal = 0;
+    for (int i = 0; i < 300; ++i) {
+        std::shared_ptr<sGirl> girl;
+        CHECK_NOTHROW(girl = g_Game->girl_pool().CreateRandomGirl(SpawnReason::RECRUITED, 20));
+        if (girl && girl->m_FileName == "IncorporialRandomTest") {
+            ++incorporeal;
+            CHECK(girl->has_active_trait(traits::INCORPOREAL));
+        }
+    }
+    MESSAGE("spawned IncorporialRandomTest ", incorporeal, " times");
+}
