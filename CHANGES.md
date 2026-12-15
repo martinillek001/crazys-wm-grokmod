@@ -159,6 +159,10 @@ Implemented by Whoremaster (PRs #1-#5).
   "Per girl". All anti-preg checks use one decision function, and situations where a girl cannot use anti-preg (a
   kidnapped girl, a cum addict who forgets it) still override the setting. Potion stock and consumption work as
   before. (Implemented by Whoremaster)
+* Random girls: the traits of a newly created random girl are now updated before her starting items are equipped.
+  Equipping checks whether the girl is dead, and that check reads her active traits, which were still out of date,
+  so the log showed "Accessing dirty traits collection" (for example for an Aggressive Girl with an Assault Rifle
+  on the slave market). (Implemented by Whoremaster)
 
 # Version 7.2.2alpha3
 Bugfix release
