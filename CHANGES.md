@@ -175,6 +175,10 @@ Implemented by Whoremaster (PRs #1-#5).
   missing optional stats in old girl files, the old `Dependant` spelling, obsolete House/PCHate/NPCLove stats,
   missing first/last name, and empty trait-modifier blocks. Genuine errors are still logged as errors. (Implemented
   by Whoremaster)
+* Random girls: the traits of a newly created random girl are now updated before her starting items are equipped.
+  Equipping checks whether the girl is dead, and that check reads her active traits, which were still out of date,
+  so the log showed "Accessing dirty traits collection" (for example for an Aggressive Girl with an Assault Rifle
+  on the slave market). (Implemented by Whoremaster)
 
 # Version 7.2.2alpha3
 Bugfix release

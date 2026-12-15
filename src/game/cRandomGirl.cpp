@@ -179,6 +179,11 @@ std::shared_ptr<sGirl> cRandomGirls::create_from_template(const sRandomGirl& tem
         }
     }
 
+    // The traits added above are not active yet until the collection is updated. Equipping an item
+    // checks whether the girl is dead, which reads the active traits (is Incorporeal?), so update now.
+    // Otherwise that read sees stale traits and logs "Accessing dirty traits collection".
+    newGirl->raw_traits().update();
+
     for (auto& item_candidate : template_.Inventory)
     {
         if (!g_Dice.percent(item_candidate.Chance)) {
