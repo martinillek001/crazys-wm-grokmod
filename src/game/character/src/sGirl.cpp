@@ -691,6 +691,10 @@ std::shared_ptr<sGirl> sGirl::LoadFromTemplate(const tinyxml2::XMLElement& root)
         {
         const char *stat_name = get_stat_name(stat);
         auto error = root.QueryAttribute(stat_name, &girl->m_Stats[stat].m_Value);
+        if (error != tinyxml2::XML_SUCCESS && stat == STAT_EXP) {
+            // older girl files (and the documented .girlsx format) store experience as "Exp"
+            error = root.QueryAttribute("Exp", &girl->m_Stats[stat].m_Value);
+        }
 
         if (error != tinyxml2::XML_SUCCESS)
         {

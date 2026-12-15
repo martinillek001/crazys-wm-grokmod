@@ -159,6 +159,9 @@ Implemented by Whoremaster (PRs #1-#5).
   "Per girl". All anti-preg checks use one decision function, and situations where a girl cannot use anti-preg (a
   kidnapped girl, a cum addict who forgets it) still override the setting. Potion stock and consumption work as
   before. (Implemented by Whoremaster)
+* Character loading: girl files that store experience with the old `Exp` attribute (the documented .girlsx format)
+  now keep that experience; the `Experience` attribute still works too. Previously `Exp` was ignored and the girl
+  got 0 experience. (Implemented by Whoremaster)
 
 # Version 7.2.2alpha3
 Bugfix release
