@@ -159,6 +159,9 @@ Implemented by Whoremaster (PRs #1-#5).
   "Per girl". All anti-preg checks use one decision function, and situations where a girl cannot use anti-preg (a
   kidnapped girl, a cum addict who forgets it) still override the setting. Potion stock and consumption work as
   before. (Implemented by Whoremaster)
+* Character loading: the `Virgin` attribute of the documented .girlsx format is now honoured. `Virgin="1"`/`"Yes"`
+  gives the girl the Virgin trait, `Virgin="0"`/`"No"` removes it; without the attribute the listed traits decide as
+  before. Previously the attribute was ignored. (Implemented by Whoremaster)
 
 # Version 7.2.2alpha3
 Bugfix release
