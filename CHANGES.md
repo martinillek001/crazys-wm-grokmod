@@ -165,6 +165,9 @@ Implemented by Whoremaster (PRs #1-#5).
 * Character loading: girl files that store experience with the old `Exp` attribute (the documented .girlsx format)
   now keep that experience; the `Experience` attribute still works too. Previously `Exp` was ignored and the girl
   got 0 experience. (Implemented by Whoremaster)
+* The Mistress job now loads: Resources/Data/Jobs/Mistress.xml used DefaultImage="Dominatrix", which is not an image
+  type name (the type is called `dom`), so loading the job failed and the job was replaced by an empty placeholder.
+  (Implemented by Whoremaster)
 
 # Version 7.2.2alpha3
 Bugfix release
