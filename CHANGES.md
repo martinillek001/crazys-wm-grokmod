@@ -162,6 +162,9 @@ Implemented by Whoremaster (PRs #1-#5).
 * Character loading: the misspelled trait `Incorporial` is now read as `Incorporeal` (in named and random girl
   files), the same typo is fixed in Resources/Data/Items.itemsx, and a girl file with an unknown trait now logs a
   warning and skips that trait instead of dropping the whole girl. (Implemented by Whoremaster)
+* Character loading: girl files that store experience with the old `Exp` attribute (the documented .girlsx format)
+  now keep that experience; the `Experience` attribute still works too. Previously `Exp` was ignored and the girl
+  got 0 experience. (Implemented by Whoremaster)
 
 # Version 7.2.2alpha3
 Bugfix release

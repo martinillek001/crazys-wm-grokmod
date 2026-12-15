@@ -87,3 +87,19 @@ TEST_CASE("random girl templates accept Incorporial and skip unknown traits") {
     }
     MESSAGE("spawned IncorporialRandomTest ", incorporeal, " times");
 }
+
+TEST_CASE("girl files can store experience as the old Exp attribute") {
+    LoaderGame game;
+    load("exp_old.girlsx");
+    auto* girl = find_girl("ExpOldTest");
+    REQUIRE(girl != nullptr);
+    CHECK(girl->exp() == 321);
+}
+
+TEST_CASE("girl files can store experience as the Experience attribute") {
+    LoaderGame game;
+    load("exp_new.girlsx");
+    auto* girl = find_girl("ExpNewTest");
+    REQUIRE(girl != nullptr);
+    CHECK(girl->exp() == 654);
+}
