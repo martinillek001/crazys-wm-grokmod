@@ -19,6 +19,7 @@
 #include "utils/string.hpp"
 #include "Inventory.h"
 #include "traits/ITraitsCollection.h"
+#include "traits/ITraitsManager.h"
 #include "predicates.h"
 #include "pregnancy.h"
 #include "buildings/cDungeon.h"
@@ -729,6 +730,20 @@ std::shared_ptr<sGirl> sGirl::LoadFromTemplate(const tinyxml2::XMLElement& root)
             if(trait_name == "Dependant") {
                 trait_name = traits::DEPENDENT;
                 g_LogFile.warning("traits", "Found misspelled trait `Dependant` for girl ", girl->m_FileName);
+            } else if(trait_name == "Incorporial") {
+                // common misspelling of "Incorporeal" in older girl files
+                trait_name = traits::INCORPOREAL;
+                g_LogFile.warning("traits", "Found misspelled trait `Incorporial` for girl ", girl->m_FileName,
+                                  ", using `Incorporeal` instead");
+            }
+            try {
+                // check that the trait exists before adding it, so that an unknown trait
+                // can be skipped instead of aborting the whole girl
+                g_Game->traits().lookup(trait_name.c_str());
+            } catch (const std::out_of_range&) {
+                g_LogFile.warning("traits", "Unknown trait '", trait_name, "' for girl ", girl->m_FileName,
+                                  ", skipping this trait");
+                continue;
             }
             girl->raw_traits().add_inherent_trait(trait_name.c_str());
             }

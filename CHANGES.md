@@ -159,6 +159,9 @@ Implemented by Whoremaster (PRs #1-#5).
   "Per girl". All anti-preg checks use one decision function, and situations where a girl cannot use anti-preg (a
   kidnapped girl, a cum addict who forgets it) still override the setting. Potion stock and consumption work as
   before. (Implemented by Whoremaster)
+* Character loading: the misspelled trait `Incorporial` is now read as `Incorporeal` (in named and random girl
+  files), the same typo is fixed in Resources/Data/Items.itemsx, and a girl file with an unknown trait now logs a
+  warning and skips that trait instead of dropping the whole girl. (Implemented by Whoremaster)
 
 # Version 7.2.2alpha3
 Bugfix release

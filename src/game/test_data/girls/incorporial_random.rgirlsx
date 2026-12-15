@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Girls>
+    <Girl Name="IncorporialRandomTest" Desc="test" Human="Yes">
+    <Trait Name="Incorporial" Percent="100" />
+    <Trait Name="NoSuchTraitXYZ" Percent="100" />
+    <Trait Name="Cute" Percent="100" />
+    </Girl>
+</Girls>

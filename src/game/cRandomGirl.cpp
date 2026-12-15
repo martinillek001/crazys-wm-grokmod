@@ -153,7 +153,15 @@ std::shared_ptr<sGirl> cRandomGirls::create_from_template(const sRandomGirl& tem
     {
         std::string name = new_trait.Name;
         if(g_Dice.percent(new_trait.SpawnChance)) {
-            const auto* trait_spec = g_Game->traits().lookup(name.c_str());
+            const ITraitSpec* trait_spec = nullptr;
+            try {
+                trait_spec = g_Game->traits().lookup(name.c_str());
+            } catch (const std::out_of_range&) {
+                // an unknown trait must not prevent the random girl from being created
+                g_LogFile.warning("traits", "Unknown trait '", name, "' for random girl ", template_.Name,
+                                  ", skipping this trait");
+                continue;
+            }
             sPercent inherent_chance = get_chance_with_default(new_trait.InherentChance, trait_spec,
                                                                traits::properties::DEFAULT_CHANCE_INHERENT);
 
@@ -313,6 +321,11 @@ namespace {
         if(is_v0 && trait_name == "Dependant") {
             trait_name = traits::DEPENDENT;
             g_LogFile.warning("traits", "Found misspelled trait `Dependant` for random girl ", target.Name);
+        } else if(trait_name == "Incorporial") {
+            // common misspelling of "Incorporeal" in older girl files
+            trait_name = traits::INCORPOREAL;
+            g_LogFile.warning("traits", "Found misspelled trait `Incorporial` for random girl ", target.Name,
+                              ", using `Incorporeal` instead");
         }
         sRandomGirl::sTraitSpawnInfo info;
         info.Name = std::move(trait_name);
