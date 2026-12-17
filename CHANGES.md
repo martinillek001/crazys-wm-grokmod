@@ -179,6 +179,30 @@ Implemented by Whoremaster (PRs #1-#5).
   Equipping checks whether the girl is dead, and that check reads her active traits, which were still out of date,
   so the log showed "Accessing dirty traits collection" (for example for an Aggressive Girl with an Assault Rifle
   on the slave market). (Implemented by Whoremaster)
+* `IGame` now has a virtual destructor. `g_Game` is a `std::unique_ptr<IGame>` that owns a `cGame`, so starting a new
+  game, loading a game or returning to the main menu deleted the game through the base class: `~cGame` never ran and
+  the game state leaked (undefined behaviour, reported by AddressSanitizer as new-delete-type-mismatch). The game is
+  now also destroyed explicitly in `Shutdown()`, while the log and the interface still exist. (Code review)
+* `IGame::m_Tariff` was never created, so every `g_Game->tariff()` call dereferenced a null pointer. It only worked
+  because `cTariff` has no data members (reported by UndefinedBehaviorSanitizer). It is now created with the game.
+  (Code review)
+* Lua: a script that fails with an error object that is not a string (e.g. `error({})` or `error(nil)`) crashed the
+  game, because `lua_tostring` returned NULL and was turned into a `std::string`. The type of the error object is
+  now logged instead. The same applies to the log message for return values that cannot be converted. (Code review)
+* Lua: when a script finished normally, its thread was only destroyed after the done callback had run, so a callback
+  that threw left a dead thread in the threads table. The thread is now destroyed first, as it already was when a
+  script fails. (Code review)
+* Running a generic trigger synchronously no longer logs "Could not find event ... to run!" after all of its handlers
+  have run successfully. (Code review)
+
+## Performance
+* Animated images and videos no longer allocate and fill a vector of all frame delays and sum up the length of the
+  loop on every draw. `cAnimatedSurface` computes the delays and the loop duration once; `animation::advance_frames`
+  has an overload that takes the precomputed loop duration (`animation::loop_duration_us`). (Code review)
+* Loading a video no longer reads the whole file into memory just to find out whether it is an animated WebP file.
+  Only the first 4 KiB are read for the check; the whole file is only read for animated WebP files. (Code review)
+* Buying from the shop finds the number of items the player can pay with a binary search instead of counting down
+  one item at a time. (Code review)
 
 # Version 7.2.2alpha3
 Bugfix release
