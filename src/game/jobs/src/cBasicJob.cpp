@@ -479,7 +479,6 @@ void cBasicJob::disobey_check(cGirlShift& shift) const {
         shift.set_result(ECheckWorkResult::REFUSE_FEAR);
         shift.data().DebugMessage << "Disobey due to fear.\n";
         if(shift.chance(10)) {
-            girl.obedience(-1);
             girl.pclove(-2);
             girl.pcfear(-1);
         }
@@ -488,7 +487,6 @@ void cBasicJob::disobey_check(cGirlShift& shift) const {
         shift.data().DebugMessage << "Disobey due to dignity.\n";
         if(shift.chance(10)) {
             girl.dignity(-1);
-            girl.obedience(-1);
             girl.pclove(-2);
         }
         girl.happiness(-1);
@@ -497,14 +495,12 @@ void cBasicJob::disobey_check(cGirlShift& shift) const {
         shift.set_result(ECheckWorkResult::REFUSE_HATE);
         if(shift.chance(10)) {
             girl.pclove(1);
-            girl.obedience(-2);
         }
         girl.happiness(1);
     } else if (shift.chance_capped(chances.Rebel)) {
         shift.data().DebugMessage << "Disobey due to rebel.\n";
         shift.set_result(ECheckWorkResult::REFUSES);
         if(shift.chance(10)) {
-            girl.obedience(-1);
             girl.pclove(-1);
         }
     } else if(m_Info.PrimaryAction != EActivity::FUCKING && m_Info.SecondaryAction != EActivity::FUCKING
@@ -512,15 +508,10 @@ void cBasicJob::disobey_check(cGirlShift& shift) const {
         // Her lust got the better of her
         shift.data().DebugMessage << "Disobey due to horniness.\n";
         shift.set_result(ECheckWorkResult::REFUSE_HORNY);
-        if(shift.chance(10)) {
-            girl.obedience(-1);
-        }
 
     } else {
-        // If she was very likely to disobey, but did not, she is getting used to being obedient.
-        if (shift.chance_capped(chances.Rebel)) {
-            girl.gain_attribute(STAT_OBEDIENCE, 1, 3, 33);
-        }
+        // Note: obedience is not changed here any more. Refusing does not lower it, and working builds up
+        // her work habit, which is applied once per week (see obedience::update_weekly).
         // doing things against her wishes uses up pc-love
         if (shift.chance_capped(chances.Hate + chances.Dignity + chances.Fear)) {
             girl.pclove(-1);

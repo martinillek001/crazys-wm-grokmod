@@ -105,6 +105,11 @@ function g:obey_check(action) end
 function g:skill_check(skill, target) end
 
 function g:is_slave() end
+--- Number of shifts she refused to work in the last two weeks
+---@return number
+function g:refused_shifts() end
+--- Forget her recent refusals, e.g. because you already scolded or punished her for them
+function g:clear_refusals() end
 function g:is_pregnant() end
 function g:check_virginity() end
 function g:lose_virginity() end

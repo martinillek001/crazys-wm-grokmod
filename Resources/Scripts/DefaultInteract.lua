@@ -261,7 +261,6 @@ function Refuse(girl)
         Dialog("You say nothing and go about your other business.")
         if girl:has_trait(wm.TRAITS.RECENTLY_SCOLDED) then
             girl:pcfear(-3)
-            girl:obedience(-1)
         end
         wm.SetPlayerDisposition(3)
         girl:pcfear(-1)

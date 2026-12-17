@@ -505,6 +505,7 @@ string cGirls::GetDetailsString(sGirl& girl, bool purchase)
     ss << '\n'   << basestr[2] << (girl.beauty() + girl.charisma()) / 2;
     if(!purchase) {
         ss << '\n' << basestr[1] << girl.rebel();
+        ss << '\n' << "Refused Shifts : \t" << girl.m_ObedienceTracker.recent_refusals() << " (last 2 weeks)";
     } else {
         ss << '\n' << "Obedience : \t" << girl.obedience();
     }

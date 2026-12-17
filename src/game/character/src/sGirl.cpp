@@ -440,6 +440,7 @@ bool sGirl::LoadGirlXML(const tinyxml2::XMLElement* pGirl)
 
     // load the amount of days they are unhappy in a row
     pGirl->QueryIntAttribute("DaysUnhappy", &tempInt); m_DaysUnhappy = tempInt; tempInt = 0;
+    m_ObedienceTracker.load(*pGirl);
 
     // loading the image path
     m_ImageFolder = GetStringAttribute(*pGirl, "ImagePath");
@@ -580,6 +581,7 @@ tinyxml2::XMLElement& sGirl::SaveGirlXML(tinyxml2::XMLElement& elRoot)
     elGirl.SetAttribute("Name", m_FileName.c_str());                        // save the name
     elGirl.SetAttribute("Desc", m_Desc.c_str());                        // save the description
     elGirl.SetAttribute("DaysUnhappy", m_DaysUnhappy);            // save the amount of days they are unhappy
+    m_ObedienceTracker.save(elGirl);
 
     elGirl.SetAttribute("States", m_States);                    // save their states
     SaveXML(elGirl);        // Save their stats

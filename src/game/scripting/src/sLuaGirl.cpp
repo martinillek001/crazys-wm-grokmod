@@ -104,6 +104,8 @@ void sLuaGirl::init(lua_State* L) {
             {"name", sLuaGirl::get_name},
             {"firstname", sLuaGirl::get_first_name},
             {"is_slave", sLuaGirl::is_slave},
+            {"refused_shifts", sLuaGirl::refused_shifts},
+            {"clear_refusals", sLuaGirl::clear_refusals},
             {"is_sex_type_allowed", sLuaGirl::is_sex_type_allowed},
 
             {"make_horny", sLuaGirl::make_horny},
@@ -513,6 +515,18 @@ int sLuaGirl::is_slave(lua_State *L) {
     bool slave = girl.is_slave();
     lua_pushboolean(L, slave);
     return 1;
+}
+
+int sLuaGirl::refused_shifts(lua_State *L) {
+    auto& girl = check_type(L, 1);
+    lua_pushinteger(L, girl.m_ObedienceTracker.recent_refusals());
+    return 1;
+}
+
+int sLuaGirl::clear_refusals(lua_State *L) {
+    auto& girl = check_type(L, 1);
+    girl.m_ObedienceTracker.clear_refusals();
+    return 0;
 }
 
 int sLuaGirl::is_sex_type_allowed(lua_State *L) {

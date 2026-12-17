@@ -472,6 +472,7 @@ void cDungeon::Update()
         handle_children(*girl, summary, true);            // handle pregnancy and children growing up
         cGirls::updateSTD(*girl);                // health loss to STD's - NOTE: Girl can die
         cGirls::updateHappyTraits(*girl);        // Update happiness due to Traits - NOTE: Girl can die
+        obedience::start_new_week(*girl);        // she does not work here, but the week still passes
         updateGirlTurnDungeonStats(&current);    // Update stats
         cGirls::updateGirlTurnStats(*girl);        // Stat Code common to Dugeon and Brothel
 

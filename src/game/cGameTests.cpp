@@ -38,6 +38,8 @@
 #include "cEvents.h"
 #include "jobs/cJobManager.h"
 #include "jobs/IGenericJob.h"
+#include "character/obedience.h"
+#include "cRng.h"
 
 extern std::unique_ptr<IGame> g_Game;
 
@@ -581,4 +583,136 @@ TEST_CASE("estimated refusal chance shown in the job lists") {
         CHECK(jobs.get_job(JOB_MATRON)->EstimateRefuseChance(girl) == -1);
         CHECK(jobs.get_job(JOB_RESTING)->EstimateRefuseChance(girl) == -1);
     }
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// Obedience rework: work habit, refusals and the weekly summary
+// ---------------------------------------------------------------------------------------------------------------
+
+TEST_CASE("work habit gain depends on obedience") {
+    cRng rng;
+    CHECK(obedience::work_habit_gain(0, rng) == 2);
+    CHECK(obedience::work_habit_gain(24, rng) == 2);
+    CHECK(obedience::work_habit_gain(25, rng) == 1);
+    CHECK(obedience::work_habit_gain(49, rng) == 1);
+    CHECK(obedience::work_habit_gain(90, rng) == 0);
+    CHECK(obedience::work_habit_gain(100, rng) == 0);
+
+    // between 50 and 75 she gains with 50% chance, between 75 and 90 with 20% chance
+    int mid = 0, high = 0;
+    for (int i = 0; i < 2000; ++i) {
+        mid += obedience::work_habit_gain(60, rng);
+        high += obedience::work_habit_gain(80, rng);
+    }
+    CHECK(mid > 850);
+    CHECK(mid < 1150);
+    CHECK(high > 300);
+    CHECK(high < 500);
+}
+
+TEST_CASE("weekly obedience update") {
+    HeadlessGame game;
+    auto& brothel = g_Game->buildings().get_building(0);
+    auto& girl = add_cleaner(brothel);
+    girl.set_stat(STAT_OBEDIENCE, 20);
+    auto& tracker = girl.m_ObedienceTracker;
+    cRng rng;
+
+    SUBCASE("a week of work builds up her habit") {
+        obedience::record_shift(girl, false, true);
+        obedience::record_shift(girl, true, true);
+        obedience::update_weekly(girl, rng);
+        CHECK(girl.get_base_stat(STAT_OBEDIENCE) == 22);
+        CHECK(tracker.WorkedLastWeek == 1);
+        CHECK(tracker.AssignedLastWeek == 2);
+        CHECK(tracker.RefusedLastWeek == 1);
+        CHECK_FALSE(tracker.worked_all_shifts_last_week());
+        CHECK(tracker.Log.empty());
+    }
+
+    SUBCASE("refusing every shift neither builds the habit nor lowers obedience") {
+        obedience::record_shift(girl, true, true);
+        obedience::record_shift(girl, true, true);
+        obedience::update_weekly(girl, rng);
+        CHECK(girl.get_base_stat(STAT_OBEDIENCE) == 20);
+        CHECK(tracker.recent_refusals() == 2);
+    }
+
+    SUBCASE("free time and treatments are not work") {
+        obedience::record_shift(girl, false, false);
+        obedience::update_weekly(girl, rng);
+        CHECK(girl.get_base_stat(STAT_OBEDIENCE) == 20);
+        CHECK(tracker.AssignedLastWeek == 0);
+    }
+
+    SUBCASE("refusals are remembered for two weeks") {
+        obedience::record_shift(girl, true, true);
+        obedience::update_weekly(girl, rng);
+        CHECK(tracker.recent_refusals() == 1);
+        obedience::update_weekly(girl, rng);
+        CHECK(tracker.recent_refusals() == 1);
+        obedience::update_weekly(girl, rng);
+        CHECK(tracker.recent_refusals() == 0);
+    }
+
+    SUBCASE("summary lists the reasons") {
+        obedience::change(girl, 2, "work habit");
+        obedience::change(girl, -1, "exhausted");
+        obedience::change(girl, 1, "work habit");
+        CHECK(obedience::summary(tracker) == "Obedience +2 this week (work habit +3, exhausted -1).");
+    }
+}
+
+TEST_CASE("working girls are counted by the obedience system") {
+    HeadlessGame game;
+    auto& brothel = g_Game->buildings().get_building(0);
+    auto& worker = add_cleaner(brothel);
+    auto& resting = add_cleaner(brothel);
+    resting.m_DayJob = JOB_RESTING;
+    resting.m_NightJob = JOB_RESTING;
+    worker.set_stat(STAT_OBEDIENCE, 30);
+    worker.set_stat(STAT_HAPPINESS, 80);
+
+    g_Game->NextWeek();
+    CHECK(game.sink->errors.empty());
+    // an obedient cleaner who loves you does not refuse
+    CHECK(worker.m_ObedienceTracker.WorkedLastWeek == 2);
+    CHECK(worker.m_ObedienceTracker.worked_all_shifts_last_week());
+    CHECK(worker.get_base_stat(STAT_OBEDIENCE) >= 31);
+    CHECK(resting.m_ObedienceTracker.AssignedLastWeek == 0);
+}
+
+TEST_CASE("obedience tracker is saved, and removed traits of old saves are ignored") {
+    HeadlessGame game;
+    auto& brothel = g_Game->buildings().get_building(0);
+    auto& girl = add_cleaner(brothel);
+    girl.m_ObedienceTracker.RefusedLastWeek = 2;
+    girl.m_ObedienceTracker.WorkedLastWeek = 1;
+    girl.m_ObedienceTracker.AssignedLastWeek = 3;
+    girl.m_ObedienceTracker.Praised = true;
+
+    tinyxml2::XMLDocument doc;
+    auto* root = doc.NewElement("Root");
+    doc.InsertEndChild(root);
+    g_Game->SaveGame(*root);
+
+    // a save from before the rework contains the "Refused Job" traits
+    auto saved = saved_brothel_girls(*root);
+    REQUIRE(saved.size() == 1);
+    auto* traits = saved[0]->FirstChildElement("Traits");
+    REQUIRE(traits != nullptr);
+    auto* old_trait = doc.NewElement("Trait");
+    traits->InsertEndChild(old_trait);
+    old_trait->SetAttribute("Name", "Refused Job II");
+    old_trait->SetAttribute("Type", "Dynamic");
+    old_trait->SetAttribute("Remaining", 2);
+    old_trait->SetAttribute("Block", false);
+
+    load_game(game, *root);
+    auto& loaded = *g_Game->buildings().get_building(0).get_girl(0);
+    CHECK(loaded.m_ObedienceTracker.RefusedLastWeek == 2);
+    CHECK(loaded.m_ObedienceTracker.WorkedLastWeek == 1);
+    CHECK(loaded.m_ObedienceTracker.AssignedLastWeek == 3);
+    CHECK(loaded.m_ObedienceTracker.Praised);
+    CHECK(game.sink->errors.empty());
 }

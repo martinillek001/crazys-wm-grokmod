@@ -12,6 +12,7 @@ set(CHARACTER_SRC
         src/pregnancy.cpp
         src/lust.cpp
         src/cGirlPool.cpp
+        src/obedience.cpp
         )
 
 add_library(WmCharacterInterface INTERFACE)

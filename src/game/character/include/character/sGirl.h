@@ -31,6 +31,7 @@
 #include "scripting.h"
 #include "scripting/sLuaParameter.h"
 #include "pregnancy.h"
+#include "obedience.h"
 #include "utils/DirPath.h"
 #include "utils/lookup.h"
 
@@ -185,6 +186,8 @@ struct sGirl : public ICharacter, public std::enable_shared_from_this<sGirl>
 
     bool m_Refused_To_Work_Day;                    // `J` to track better if she refused to work her assigned job
     bool m_Refused_To_Work_Night;                // `J` to track better if she refused to work her assigned job
+
+    sObedienceTracker m_ObedienceTracker;           // week-to-week bookkeeping for the obedience system
 
     static const char    *training_jobs[];
     static const char    *children_type_names[];    // `J` added

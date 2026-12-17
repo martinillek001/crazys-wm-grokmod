@@ -69,6 +69,8 @@ struct sLuaGirl : public sCharacter<sLuaGirl>{
     static int get_name(lua_State* L);
     static int get_first_name(lua_State* L);
     static int is_slave(lua_State* L);
+    static int refused_shifts(lua_State* L);
+    static int clear_refusals(lua_State* L);
     static int is_sex_type_allowed(lua_State* L);
 
     static int has_item(lua_State* L);

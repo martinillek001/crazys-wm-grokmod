@@ -102,20 +102,20 @@ end
 
 ---@param girl wm.Girl
 function ScoldGirl(girl)
-    local spirit = girl:spirit()
-    -- if she has been scolded recently, the effect is diminished
-    if girl:has_trait(wm.TRAITS.RECENTLY_SCOLDED) then
-        spirit = spirit + 10
+    -- scolding only works if she did something wrong: refusing to work in the last two weeks
+    if girl:refused_shifts() == 0 then
+        Dialog("You yell at her, but she has no idea what she did wrong. She has done all her work without complaint.")
         girl:pclove(-1)
         girl:happiness(-1)
+        return
     end
 
-    -- if your last scolding was ineffective, this one will be even less useful
-    if girl:has_trait(wm.TRAITS.REFUSED_JOB_II) then
-        girl:remove_trait(wm.TRAITS.REFUSED_JOB_II)
-        spirit = spirit + 20
-        girl:obedience(-1)
-        girl:pcfear(-1)
+    local spirit = girl:spirit()
+    -- if she has been scolded recently, the effect is diminished (but never turns into the opposite)
+    local repeated = girl:has_trait(wm.TRAITS.RECENTLY_SCOLDED)
+    if repeated then
+        girl:pclove(-1)
+        girl:happiness(-1)
     end
 
     -- if she has been punished recently, the effect is increased
@@ -125,53 +125,54 @@ function ScoldGirl(girl)
         girl:spirit(-1)
     end
 
-    -- if she has disobeyed recently, that status is removed
-    if girl:has_trait(wm.TRAITS.REFUSED_JOB) then
-        girl:remove_trait(wm.TRAITS.REFUSED_JOB)
-        girl:obedience(1)
-    end
-
+    local gain
     if spirit <= 10 then
         Dialog("She is bawling the entire time you yell at her, obviously wanting to do her best")
         girl:happiness(-5)
         girl:confidence(-5)
-        girl:obedience(10)
         girl:spirit(-3)
         girl:pclove(-6)
         girl:pcfear(2)
+        gain = 5
     elseif spirit <= 20 then
         Dialog("She sobs a lot while you yell at her and fearfully listens to your every word")
         girl:happiness(-2)
         girl:confidence(-2)
-        girl:obedience(6)
         girl:spirit(-2)
         girl:pclove(-1)
         girl:pcfear(1)
+        gain = 4
     elseif  spirit <= 30 then
         Dialog("She listens with attention and promises to do better")
         girl:happiness(-1)
         girl:confidence(-1)
-        girl:obedience(5)
         girl:spirit(-2)
         girl:pclove(-1)
+        gain = 3
     elseif spirit <= 50 then
         Dialog("She listens to what you say but barely pays attention")
-        girl:obedience(3)
         girl:spirit(-2)
         girl:pclove(-1)
-
+        gain = 2
     elseif spirit <= 80 then
         Dialog("She looks at you defiantly while you yell at her")
-        girl:obedience(2)
         girl:spirit(-1)
         girl:pclove(-5)
+        gain = 1
     else
         Dialog("She stares you down while you yell at her, daring you to hit her")
-        girl:obedience(-1)
         girl:spirit(-1)
         girl:pclove(-9)
+        gain = 0
     end
 
+    if repeated then
+        gain = math.floor(gain / 2)
+    end
+    girl:obedience(gain)
+
+    -- she has been scolded for these refusals now
+    girl:clear_refusals()
     girl:add_trait(wm.TRAITS.RECENTLY_SCOLDED, 3)
 end
 
@@ -184,26 +185,21 @@ function PunishGirl(girl)
             "\"Nothing.  She's had enough.  Take her back to her room.\""
     )
 
-    -- if she has disobeyed recently, that status is removed
-    local has_reason = false
-    if girl:has_trait(wm.TRAITS.REFUSED_JOB) then
-        girl:remove_trait(wm.TRAITS.REFUSED_JOB)
-        girl:obedience(2)
-        has_reason = true
-    end
-
-    if girl:has_trait(wm.TRAITS.REFUSED_JOB_II) then
-        girl:remove_trait(wm.TRAITS.REFUSED_JOB_II)
-        girl:obedience(5)
-        has_reason = true
-    end
-
-    if girl:has_trait(wm.TRAITS.RECENTLY_SCOLDED) then
-        if has_reason then
+    -- punishment only teaches her something if she refused to work in the last two weeks
+    local has_reason = girl:refused_shifts() > 0
+    if has_reason then
+        girl:obedience(3)
+        -- she was already scolded for it and did not listen
+        if girl:has_trait(wm.TRAITS.RECENTLY_SCOLDED) then
             girl:obedience(2)
         end
-        girl:remove_trait(wm.TRAITS.RECENTLY_SCOLDED)
+        girl:clear_refusals()
+    else
+        -- she has no idea why she is being punished
+        girl:pclove(-3)
+        girl:happiness(-5)
     end
+    girl:remove_trait(wm.TRAITS.RECENTLY_SCOLDED)
 
     if girl:has_trait(wm.TRAITS.RECENTLY_PUNISHED)  then
         if wm.Percent(33) then

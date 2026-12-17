@@ -1414,14 +1414,13 @@ void cJobManager::handle_pre_shift(sGirlShiftData& shift) {
         pre_shift_internal(shift);
     } while (shift.Job != job_id);
 
-    if(is_refused(shift.Refused)) {
-        if(shift.girl().has_active_trait(traits::RECENTLY_SCOLDED)) {
-            shift.girl().add_temporary_trait(traits::REFUSED_JOB_II, 3);
-            shift.girl().obedience(-5);
-            shift.girl().pcfear(-3);
-        } else {
-            shift.girl().add_temporary_trait(traits::REFUSED_JOB, 2);
-        }
+    // remember the outcome for the obedience system; refusing does not lower obedience by itself,
+    // she just does not build up her work habit and gives the player a reason to scold or punish her
+    if(!shift.girl().is_dead()) {
+        bool refused = is_refused(shift.Refused);
+        bool counts = shift.Refused == ECheckWorkResult::ACCEPTS && m_OOPJobs.at(shift.Job) &&
+                      m_OOPJobs.at(shift.Job)->CountsAsWork();
+        obedience::record_shift(shift.girl(), refused, counts);
     }
 }
 
@@ -1577,6 +1576,7 @@ namespace {
         void DoWork(cGirlShift& shift) const override {}
         bool CheckCanWork(cGirlShift& shift) const override { return false; }
         bool CheckRefuseWork(cGirlShift& shift) const override { return false; }
+        bool CountsAsWork() const override { return false; }
     };
 }
 
