@@ -13,7 +13,7 @@ function RepayFinger(girl)
 end
 
 function RepayLick(girl)
-    if girl:skill_check(wm.SKILLS.ORAL, 40) then
+    if girl:skill_check(wm.SKILLS.ORALSEX, 40) then
         wm.UpdateImage(wm.IMG.SUCKBALLS, ImageOptions.HETERO)
         Dialog("She begins by gently licking and kissing the tip of your cock. Her tongue then traces down the length of your shaft and draws circles around your balls.")
         Dialog("She gently sucks each ball into her mouth in turn. She turns her head and slides her lips back forth on your shaft. She kisses the tip again and slowly slides you into her mouth.")
@@ -21,13 +21,13 @@ function RepayLick(girl)
         Dialog("You're not sure how long this pleasure lasted, but soon you feel the volcano about to erupt. She senses it too and pulls your cock from her mouth and gently strokes it with her hands until you explode all over her face.")
         wm.UpdateImage(wm.IMG.CUMSHOT, ImageOptions.HETERO)
         Dialog("What a fantastic way to end your evening.")
-        girl:oral(1)
+        girl:oralsex(1)
     else
         wm.UpdateImage(wm.IMG.ORAL, ImageOptions.HETERO)
         Dialog("Despite her enthusiasm, the blowjob you receive is more uncomfortable than enjoyable. However, ${firstname}" ..
                 " insists that she provide you the 'perfect' experience, so you use this opportunity to impart some wisdom. By the end, her " ..
                 "technique has markedly improved.")
-        girl:oral(5)
+        girl:oralsex(5)
     end
 end
 

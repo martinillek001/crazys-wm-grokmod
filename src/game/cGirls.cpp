@@ -1908,7 +1908,7 @@ void cGirls::GirlFucks(sGirl* girl, bool Day0Night1, sCustomer* customer, bool g
     happymod += girl->get_trait_modifier((std::string("sex:") + get_fetish_name((Fetishs)customer->m_Fetish)).c_str());
 
     girl->m_NumCusts += (int)customer->m_Amount;
-    if (group && (customer->m_SexPref != SKILL_GROUP || customer->m_SexPref != SKILL_STRIP))
+    if (group && customer->m_SexPref != SKILL_GROUP && customer->m_SexPref != SKILL_STRIP)
     {
         // the customer will be an average in all skills for the customers involved in the sex act
         SexType = SKILL_GROUP;

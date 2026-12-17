@@ -52,7 +52,7 @@ const std::array<sAttribute, NUM_STATS>& get_all_stats () {
             sAttribute{"Dignity",      "Dig", "", -100},
             sAttribute{"Lactation",    "Lac", "", -100},
             sAttribute{"Strength",     "Str", ""},
-            sAttribute{"Sanity",       "San", ""}
+            sAttribute{"Sanity",       "San", "", -100}
     };
     return stats;
 }

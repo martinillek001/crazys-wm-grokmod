@@ -58,6 +58,15 @@ Implemented by Whoremaster (PRs #1-#5).
   `GangDungeonActionsTests.cpp`. Behaviour is unchanged, except for the fixes listed under Bugfixes.
 
 ## Bugfixes
+* Bedroom "Repay" action RepayLick (`Bedroom/PleasureHer.lua`) used the non-existent `wm.SKILLS.ORAL` and
+  `girl:oral()`, so the script stopped with a Lua error. It now uses `ORALSEX` / `girl:oralsex()`.
+  (Implemented by Whoremaster)
+* Sanity could not go below 0, although the weekly mood changes, the random girl generator and the description text
+  ("disturbed", "psychopathic", ...) all expect a range of -100 to 100. Its minimum is now -100, also when loading
+  girls and saves. (Implemented by Whoremaster)
+* In `cGirls::GirlFucks` the check `pref != Group || pref != Strip` was always true, so a group customer who wanted a
+  strip show always got group sex instead. Only customers who want neither are now switched to group sex.
+  (Implemented by Whoremaster)
 * The fear check of jobs was done twice in `cBasicJob::calculate_disobey_chance`, so for jobs with a fear rating
   (fighting, catacombs, BDSM scenes, ...) a girl's obedience was lowered twice by her fear. (Implemented by Whoremaster)
 * Auto Rest Girls seemed to pick the wrong girl: the check only ran at the start of each shift, but a girl's tiredness
