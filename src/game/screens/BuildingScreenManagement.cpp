@@ -133,6 +133,8 @@ void IBuildingScreenManagement::on_select_girl(int selection)
 
         DisableWidget(viewdetails_id, false);
         RefreshSelectedJobType();
+        // refusal chances in the job list depend on the selected girl
+        RefreshJobList();
     }
     else
     {
@@ -141,6 +143,7 @@ void IBuildingScreenManagement::on_select_girl(int selection)
         DisableWidget(sellslave_id, true);
         DisableWidget(viewdetails_id, true);
         selected_girl = nullptr;
+        RefreshJobList();
     }
 
     update_image();
@@ -362,6 +365,16 @@ std::string IBuildingScreenManagement::jobname_with_count(JOBS job_id, bool is_n
     std::stringstream text;
     text << g_Game->job_manager().get_job_name(job_id);
     text << " (" << active_building().num_girls_on_job(job_id, is_night) << ")";
+    // show how likely the selected girl is to refuse this job in a single shift
+    if (selected_girl) {
+        const auto* job = g_Game->job_manager().get_job(job_id);
+        if (job && job->IsJobValid(*selected_girl, is_night)) {
+            int refuse = job->EstimateRefuseChance(*selected_girl);
+            if (refuse >= 0) {
+                text << "  [Refuse " << refuse << "%]";
+            }
+        }
+    }
     return text.str();
 }
 

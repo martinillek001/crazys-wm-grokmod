@@ -36,6 +36,8 @@
 #include "character/sGirl.h"
 #include "character/cPlayer.h"
 #include "cEvents.h"
+#include "jobs/cJobManager.h"
+#include "jobs/IGenericJob.h"
 
 extern std::unique_ptr<IGame> g_Game;
 
@@ -539,4 +541,44 @@ TEST_CASE("girls earn money after saving and loading a game") {
     }
     // the wages were paid from the player's gold
     CHECK(g_Game->gold().ival() != gold_before);
+}
+
+TEST_CASE("estimated refusal chance shown in the job lists") {
+    HeadlessGame game;
+    auto& brothel = g_Game->buildings().get_building(0);
+    auto& girl = add_cleaner(brothel);
+    auto& jobs = g_Game->job_manager();
+    const auto* cleaning = jobs.get_job(JOB_CLEANING);
+    REQUIRE(cleaning != nullptr);
+
+    SUBCASE("an obedient girl who loves you does not refuse") {
+        girl.set_stat(STAT_HAPPINESS, 100);
+        CHECK(cleaning->EstimateRefuseChance(girl) == 0);
+    }
+
+    SUBCASE("lower obedience means a higher chance to refuse") {
+        girl.set_stat(STAT_PCLOVE, 0);
+        girl.set_stat(STAT_HAPPINESS, 50);
+        girl.set_stat(STAT_OBEDIENCE, 80);
+        int obedient = cleaning->EstimateRefuseChance(girl);
+        girl.set_stat(STAT_OBEDIENCE, 10);
+        int disobedient = cleaning->EstimateRefuseChance(girl);
+        CHECK(obedient >= 0);
+        CHECK(disobedient <= 100);
+        CHECK(disobedient > obedient);
+    }
+
+    SUBCASE("the estimate does not use random numbers") {
+        girl.set_stat(STAT_OBEDIENCE, 30);
+        girl.set_stat(STAT_PCLOVE, 0);
+        int first = cleaning->EstimateRefuseChance(girl);
+        for (int i = 0; i < 20; ++i) {
+            CHECK(cleaning->EstimateRefuseChance(girl) == first);
+        }
+    }
+
+    SUBCASE("jobs without a refusal check show no chance") {
+        CHECK(jobs.get_job(JOB_MATRON)->EstimateRefuseChance(girl) == -1);
+        CHECK(jobs.get_job(JOB_RESTING)->EstimateRefuseChance(girl) == -1);
+    }
 }

@@ -357,6 +357,16 @@ void cScreenGirlDetails::RefreshJobList()
             btext << '?';
         }
         btext << ")";
+        // show how likely she is to refuse this job in a single shift
+        if (m_SelectedGirl) {
+            const auto* job = g_Game->job_manager().get_job((JOBS)i);
+            if (job && job->IsJobValid(*m_SelectedGirl, m_EditNightShift)) {
+                int refuse = job->EstimateRefuseChance(*m_SelectedGirl);
+                if (refuse >= 0) {
+                    btext << "  [Refuse " << refuse << "%]";
+                }
+            }
+        }
         AddToListBox(m_JobList_id, i, btext.str());
     }
     if (m_SelectedGirl)

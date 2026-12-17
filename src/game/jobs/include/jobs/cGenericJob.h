@@ -80,6 +80,8 @@ protected:
     const cJobManager& job_manager() const;
 
     virtual int CalculateBasicEnjoyment(cGirlShift& girl) const;
+    /// The deterministic part of `CalculateBasicEnjoyment` (no random modifiers).
+    int EstimateBasicEnjoyment(const sGirl& girl) const;
 
     // accessing global settings
     int get_setting_bool(const char* key) const;
