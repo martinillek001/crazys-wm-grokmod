@@ -96,10 +96,17 @@ int cShopItems::max_take(const sInventoryItem* item, int wanted, eLimit& limit) 
         limit = eLimit::Stock;
     }
 
-    // we can only buy what we can pay
+    // we can only buy what we can pay. Binary search for the largest affordable number (this used to count down
+    // one by one, which takes up to 'amount' steps, e.g. for many infinite items).
+    auto can_pay = [&](int n) { return g_Game->gold().afford(static_cast<double>(item->m_Cost) * n); };
     int affordable = amount;
-    while(affordable > 0 && !g_Game->gold().afford(static_cast<double>(item->m_Cost) * affordable)) {
-        --affordable;
+    if(amount > 0 && !can_pay(amount)) {
+        int lo = 0, hi = amount;        // can_pay(lo) is true (0 items are free), can_pay(hi) is false
+        while(hi - lo > 1) {
+            int mid = lo + (hi - lo) / 2;
+            if(can_pay(mid)) lo = mid; else hi = mid;
+        }
+        affordable = lo;
     }
     if(affordable < amount) {
         amount = affordable;

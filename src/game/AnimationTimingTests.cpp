@@ -124,6 +124,14 @@ TEST_CASE("looping animations advance by the time that has passed") {
         CHECK(pos.Frame == 0);
         CHECK(pos.TimeInFrameUs == 10'000);
     }
+    SUBCASE("the loop duration can be precomputed") {
+        // cAnimatedSurface computes it once instead of on every frame
+        CHECK(animation::loop_duration_us(delays) == 400'000);
+        CHECK(animation::loop_duration_us({0, -5, 2}) == 4'000);   // non-positive delays count as 1 ms
+        auto pos = advance_frames(delays, animation::loop_duration_us(delays), {0, 0}, 400'150'000);
+        CHECK(pos.Frame == 1);
+        CHECK(pos.TimeInFrameUs == 50'000);
+    }
     SUBCASE("long pauses skip whole loops") {
         // 1000 loops of 400 ms plus 150 ms
         auto pos = advance_frames(delays, {0, 0}, 400'150'000);
