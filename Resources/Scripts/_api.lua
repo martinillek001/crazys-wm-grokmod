@@ -122,6 +122,10 @@ function g:weekly_flag(name, value) end
 ---@param amount number
 ---@param reason string|nil
 function g:change_obedience(amount, reason) end
+--- Get (and optionally set) how she is kept in the dungeon: "order" or "isolation". nil if she is not in the dungeon.
+---@param regime string|nil
+---@return string|nil
+function g:dungeon_regime(regime) end
 function g:is_pregnant() end
 function g:check_virginity() end
 function g:lose_virginity() end

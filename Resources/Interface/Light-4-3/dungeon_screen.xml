@@ -27,7 +27,7 @@
 <Column     Name="is_addict"      Header="Addict"                     Offset="317"  />
 <Column     Name="has_disease"    Header="Disease"                    Offset="373"  />
 <Column     Name="Duration"       Header="Weeks In"                   Offset="429"  />
-<Column     Name="Feeding"        Header="Feeding"                    Offset="485"  />
+<Column     Name="Regime"         Header="Regime"                     Offset="485"  />
 <Column     Name="Tortured"       Header="Tortured"                   Offset="541"  />
 <Column     Name="Reason"         Header="Reason for Imprisonment"    Offset="597"  />
 </ListBox>                                                                                                                  

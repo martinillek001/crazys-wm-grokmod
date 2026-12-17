@@ -29,6 +29,11 @@
 #include "IGame.h"
 #include "CLog.h"
 #include "xml/util.h"
+#include "character/obedience.h"
+
+namespace settings {
+    extern const char* DUNGEON_TORTURER_DISCIPLINE;
+}
 #include "cGirlGangFight.h"
 #include "character/pregnancy.h"
 #include "character/cPlayer.h"
@@ -97,6 +102,8 @@ tinyxml2::XMLElement& cDungeon::SaveDungeonDataXML(tinyxml2::XMLElement * pRoot)
         elDungeonData.SetAttribute("Feeding", girl.m_Feeding);
         elDungeonData.SetAttribute("Reason", girl.m_Reason);
         elDungeonData.SetAttribute("Weeks", girl.m_Weeks);
+        elDungeonData.SetAttribute("Regime", girl.m_Regime == EDungeonRegime::ISOLATION ? "Isolation" : "Order");
+        elDungeonData.SetAttribute("EverTortured", girl.m_EverTortured);
     }
 
     g_LogFile.log(ELogLevel::DEBUG, "Saving Customers");
@@ -147,6 +154,9 @@ bool cDungeon::LoadDungeonDataXML(const tinyxml2::XMLElement* pDungeon)    // lo
                     pDungeonData->QueryAttribute("Feeding", &girl.m_Feeding);
                     pDungeonData->QueryIntAttribute("Reason", &girl.m_Reason);
                     pDungeonData->QueryIntAttribute("Weeks", &girl.m_Weeks);
+                    girl.m_Regime = pDungeonData->Attribute("Regime", "Isolation") ?
+                                    EDungeonRegime::ISOLATION : EDungeonRegime::ORDER;
+                    pDungeonData->QueryBoolAttribute("EverTortured", &girl.m_EverTortured);
                 }
 
                 PlaceDungeonGirl(std::move(girl));
@@ -310,6 +320,12 @@ FormattedCellData sDungeonGirl::GetDetail(const std::string& detailName) const
     }
     else if (detailName == "Duration")    return mk_num(m_Weeks);
     else if (detailName == "Feeding")     return mk_yesno(m_Feeding);
+    else if (detailName == "Regime")
+    {
+        if (!m_Feeding)                               return mk_text("Starved");
+        if (m_Regime == EDungeonRegime::ISOLATION)    return mk_text("Isolation");
+        return mk_text("Order");
+    }
     else if (detailName == "Tortured")    return mk_yesno(m_Girl->m_Tort);
     else if (detailName == "Kidnapped")
     {
@@ -472,7 +488,6 @@ void cDungeon::Update()
         handle_children(*girl, summary, true);            // handle pregnancy and children growing up
         cGirls::updateSTD(*girl);                // health loss to STD's - NOTE: Girl can die
         cGirls::updateHappyTraits(*girl);        // Update happiness due to Traits - NOTE: Girl can die
-        obedience::start_new_week(*girl);        // she does not work here, but the week still passes
         updateGirlTurnDungeonStats(&current);    // Update stats
         cGirls::updateGirlTurnStats(*girl);        // Stat Code common to Dugeon and Brothel
 
@@ -497,10 +512,28 @@ void cDungeon::Update()
             continue;
         }
 
-        // Have dungeon girls tortured by the Torturer
+        // Have dungeon girls tortured by the Torturer, or kept under non-violent discipline
         if (m_TortureDone)
         {
-            cGirlTorture gt(&current, TorturerGirlref);
+            if (g_Game->settings().get_bool(settings::DUNGEON_TORTURER_DISCIPLINE))
+            {
+                // she enforces the routine without hurting anyone
+                if (girl->get_base_stat(STAT_OBEDIENCE) < 75)
+                    obedience::change(*girl, 2, "discipline");
+                girl->happiness(-1);
+            }
+            else
+            {
+                cGirlTorture gt(&current, TorturerGirlref);
+            }
+        }
+
+        // weekly obedience summary; the week also passes for her obedience bookkeeping
+        {
+            std::string obedience_text = obedience::summary(girl->m_ObedienceTracker);
+            if (!obedience_text.empty())
+                girl->AddMessage(obedience_text, EImageBaseType::JAIL, EVENT_DUNGEON);
+            obedience::start_new_week(*girl);
         }
 
         /*        `J` merged WARNING MESSAGES and SUMMARY MESSAGES
@@ -645,37 +678,36 @@ void cDungeon::updateGirlTurnDungeonStats(sDungeonGirl* d_girl)
     // Sanity check. Abort on dead girl
     if (girl->is_dead()) return;
 
-    if (d_girl->m_Feeding)
+    int base_obedience = girl->get_base_stat(STAT_OBEDIENCE);
+    if (d_girl->m_Feeding && d_girl->m_Regime == EDungeonRegime::ISOLATION)
     {
+        // no contact, basic food: she learns quickly that resisting gets her nowhere, but it wears her down
         girl->tiredness(-10);
-        girl->pcfear(4);
-        girl->pclove(-1);
+        girl->pcfear(3);
         girl->mana(5);
-        girl->bdsm(1);
-
-        if (girl->is_slave())    // Slave being fed
-        {
-            girl->confidence(-2);
-            girl->obedience(2);
-            girl->spirit(-2);
-            girl->pclove(-1);
-            girl->happiness(-1);
-            girl->health(4);
-        }
-        else    // Free girl being fed
-        {
-            girl->confidence(-1);
-            girl->obedience(1);
-            girl->spirit(-1);
-            girl->pclove(-4);
-            girl->happiness(-5);
-            girl->health(1);
-        }
+        girl->spirit(-2);
+        girl->pclove(-2);
+        girl->happiness(-5);
+        girl->health(-1);
+        if (base_obedience < 50)        obedience::change(*girl, 4, "isolation");
+        else if (base_obedience < 75)   obedience::change(*girl, 2, "isolation");
+    }
+    else if (d_girl->m_Feeding)
+    {
+        // order: regular food and a firm routine
+        girl->tiredness(-10);
+        girl->pcfear(2);
+        girl->mana(5);
+        girl->spirit(-1);
+        girl->happiness(-2);
+        girl->health(2);
+        if (base_obedience < 50)        obedience::change(*girl, 3, "dungeon routine");
+        else if (base_obedience < 75 && g_Dice.percent(50))  obedience::change(*girl, 1, "dungeon routine");
     }
     else    // feeding off
     {
         girl->confidence(-2);
-        girl->obedience(2);
+        obedience::change(*girl, 2, "starved");
         girl->spirit(-2);
         girl->health(-5);
         girl->mana(1);
@@ -751,6 +783,11 @@ void cDungeon::SetFeeding(int num, bool allow) {
 }
 
 void cDungeon::ReleaseGirl(int index, cBuilding& target) {
-    auto girl = RemoveGirl(GetGirl(index));
+    auto* dgirl = GetGirl(index);
+    // a girl who does not hate you and was not tortured is grateful to be let out
+    if (dgirl && !dgirl->m_EverTortured && dgirl->m_Girl->pclove() > 0 && !dgirl->m_Girl->is_dead()) {
+        dgirl->m_Girl->upd_temp_stat(STAT_OBEDIENCE, 5);
+    }
+    auto girl = RemoveGirl(dgirl);
     target.add_girl(std::move(girl));
 }

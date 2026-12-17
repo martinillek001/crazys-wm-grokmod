@@ -148,6 +148,7 @@ void cGirlTorture::DoTorture()
     }
 
     m_Girl->m_Tort = true;
+    if (m_DungeonGirl) m_DungeonGirl->m_EverTortured = true;
     if (!m_TorturedByPlayer) m_Dungeon->NumGirlsTort(+1);
 
     /*
@@ -317,6 +318,13 @@ void cGirlTorture::AddTextTorturerGirl()
 
 }
 
+/// Torture breaks resistance quickly at first, but has diminishing returns: the full amount up to 40 obedience,
+/// then less and less, nothing at 100.
+int torture_obedience_gain(int full_amount, int obedience) {
+    int gain = full_amount * (100 - obedience) / 60;
+    return std::max(0, std::min(full_amount, gain));
+}
+
 void cGirlTorture::UpdateStats()
 {
     // do heavy torture
@@ -326,7 +334,7 @@ void cGirlTorture::UpdateStats()
         m_Girl->happiness(-5);
         m_Girl->constitution(1);
         m_Girl->confidence(-5);
-        m_Girl->obedience(10);
+        obedience::change(*m_Girl, torture_obedience_gain(10, m_Girl->get_base_stat(STAT_OBEDIENCE)), "tortured");
         m_Girl->spirit(-5);
         m_Girl->tiredness(5);
         m_Girl->pclove(-8);
@@ -339,7 +347,7 @@ void cGirlTorture::UpdateStats()
     {
         m_Girl->happiness(-2);
         m_Girl->confidence(-2);
-        m_Girl->obedience(4);
+        obedience::change(*m_Girl, torture_obedience_gain(4, m_Girl->get_base_stat(STAT_OBEDIENCE)), "tortured");
         m_Girl->spirit(-2);
         m_Girl->tiredness(2);
         m_Girl->pclove(-3);

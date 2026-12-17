@@ -40,6 +40,7 @@
 #include "jobs/IGenericJob.h"
 #include "character/obedience.h"
 #include "cRng.h"
+#include "cGirlTorture.h"
 
 extern std::unique_ptr<IGame> g_Game;
 
@@ -760,4 +761,56 @@ TEST_CASE("positive ways to raise obedience") {
         CHECK(girl.get_base_stat(STAT_OBEDIENCE) == 60);
         CHECK(girl.obedience() < 60);
     }
+}
+
+TEST_CASE("obedience in the dungeon") {
+    HeadlessGame game;
+    auto girl = g_Game->girl_pool().CreateRandomGirl(SpawnReason::RECRUITED, 20);
+    auto* raw = girl.get();
+    raw->set_slave();
+    raw->set_stat(STAT_OBEDIENCE, 20);
+    raw->set_stat(STAT_HAPPINESS, 50);
+    raw->set_stat(STAT_PCLOVE, 10);
+    raw->set_stat(STAT_HEALTH, 80);
+    raw->set_stat(STAT_TIREDNESS, 0);
+    g_Game->dungeon().AddGirl(std::move(girl), DUNGEON_GIRLWHIM);
+    auto* dgirl = g_Game->dungeon().GetGirl(g_Game->dungeon().GetGirlPos(raw));
+    REQUIRE(dgirl != nullptr);
+
+    SUBCASE("order is the gentle default") {
+        CHECK(dgirl->m_Regime == EDungeonRegime::ORDER);
+        g_Game->dungeon().Update();
+        CHECK(raw->get_base_stat(STAT_OBEDIENCE) == 23);
+        CHECK(raw->health() >= 80);
+    }
+
+    SUBCASE("isolation is faster") {
+        dgirl->m_Regime = EDungeonRegime::ISOLATION;
+        g_Game->dungeon().Update();
+        CHECK(raw->get_base_stat(STAT_OBEDIENCE) == 24);
+    }
+
+    SUBCASE("a girl that was not tortured is grateful when released") {
+        auto& brothel = g_Game->buildings().get_building(0);
+        int before = raw->obedience();
+        g_Game->dungeon().ReleaseGirl(g_Game->dungeon().GetGirlPos(raw), brothel);
+        CHECK(raw->obedience() == before + 5);
+    }
+
+    SUBCASE("a tortured girl is not") {
+        auto& brothel = g_Game->buildings().get_building(0);
+        dgirl->m_EverTortured = true;
+        int before = raw->obedience();
+        g_Game->dungeon().ReleaseGirl(g_Game->dungeon().GetGirlPos(raw), brothel);
+        CHECK(raw->obedience() == before);
+    }
+}
+
+TEST_CASE("torture has diminishing returns") {
+    CHECK(torture_obedience_gain(10, 0) == 10);
+    CHECK(torture_obedience_gain(10, 40) == 10);
+    CHECK(torture_obedience_gain(10, 70) == 5);
+    CHECK(torture_obedience_gain(10, 94) == 1);
+    CHECK(torture_obedience_gain(10, 100) == 0);
+    CHECK(torture_obedience_gain(4, 70) == 2);
 }

@@ -109,6 +109,7 @@ void sLuaGirl::init(lua_State* L) {
             {"worked_all_shifts", sLuaGirl::worked_all_shifts},
             {"weekly_flag", sLuaGirl::weekly_flag},
             {"change_obedience", sLuaGirl::change_obedience},
+            {"dungeon_regime", sLuaGirl::dungeon_regime},
             {"is_sex_type_allowed", sLuaGirl::is_sex_type_allowed},
 
             {"make_horny", sLuaGirl::make_horny},
@@ -551,6 +552,25 @@ int sLuaGirl::weekly_flag(lua_State *L) {
         *flag = lua_toboolean(L, 3);
     }
     lua_pushboolean(L, *flag);
+    return 1;
+}
+
+int sLuaGirl::dungeon_regime(lua_State *L) {
+    auto& girl = check_type(L, 1);
+    auto& dungeon = g_Game->dungeon();
+    int pos = dungeon.GetGirlPos(&girl);
+    if(pos < 0) {
+        lua_pushnil(L);     // she is not in the dungeon
+        return 1;
+    }
+    auto* dgirl = dungeon.GetGirl(pos);
+    if(lua_gettop(L) >= 2) {
+        std::string regime = luaL_checkstring(L, 2);
+        if(regime == "order") dgirl->m_Regime = EDungeonRegime::ORDER;
+        else if(regime == "isolation") dgirl->m_Regime = EDungeonRegime::ISOLATION;
+        else return luaL_error(L, "Unknown dungeon regime '%s'", regime.c_str());
+    }
+    lua_pushstring(L, dgirl->m_Regime == EDungeonRegime::ISOLATION ? "isolation" : "order");
     return 1;
 }
 

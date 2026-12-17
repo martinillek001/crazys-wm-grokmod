@@ -10,13 +10,36 @@ end
 
 
 ---@param girl wm.Girl
+---@param girl wm.Girl
+function DungeonRegimeChoice(girl)
+    local current = girl:dungeon_regime()
+    local regime = ChoiceBox("She is currently kept under " .. (current or "order") .. ". How should she be kept?",
+            "Order: regular food and a firm routine (slow, gentle)",
+            "Isolation: no contact, basic food (faster, but she suffers)",
+            "Leave it as it is")
+    if regime == 0 then
+        girl:dungeon_regime("order")
+        Dialog("Your guards are told to keep her fed and to stick to a strict daily routine.")
+    elseif regime == 1 then
+        girl:dungeon_regime("isolation")
+        Dialog("She is moved to a cell of her own. Nobody is to talk to her.")
+    end
+end
+
 function DungeonInteractChoice(girl)
     wm.UpdateImage(wm.IMG.JAIL)
-    local choice = ChoiceBox("What would you like to do with her?", "Torture", "Chat", "Scold", "Ask", "Force")
+    local choice = ChoiceBox("What would you like to do with her?", "Torture", "Chat", "Scold", "Ask", "Force",
+            "Change how she is kept")
     if choice == 0 then
         girl:torture()
         wm.UpdateImage(wm.IMG.TORTURE)
     elseif choice == 1 then
+        -- talking to her, once a week, builds a bit of trust, unless she hates you
+        if not girl:weekly_flag("talked") and girl:pclove() >= -20 then
+            girl:weekly_flag("talked", true)
+            girl:change_obedience(1, "talked with you")
+            girl:pclove(2)
+        end
         return girl:trigger("girl:chat:dungeon")
     elseif choice == 2 then
         ScoldGirl(girl)
@@ -195,6 +218,8 @@ function DungeonInteractChoice(girl)
         girl:health(-1)
         girl:pcfear(2)
         girl:pclove(-3)
+    elseif choice == 5 then
+        DungeonRegimeChoice(girl)
     end
 end
 

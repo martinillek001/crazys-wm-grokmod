@@ -74,6 +74,7 @@ struct sLuaGirl : public sCharacter<sLuaGirl>{
     static int worked_all_shifts(lua_State* L);
     static int weekly_flag(lua_State* L);
     static int change_obedience(lua_State* L);
+    static int dungeon_regime(lua_State* L);
     static int is_sex_type_allowed(lua_State* L);
 
     static int has_item(lua_State* L);
