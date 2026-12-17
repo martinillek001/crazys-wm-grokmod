@@ -163,9 +163,10 @@ cEventMapping::RunSyncWithParams(const sEventID& event, std::initializer_list<sL
         for(auto& handler : handlers) {
             m_Manager->RunEventSync(handler, params);
         }
+        // all handlers of the generic trigger have run; there is no single result to return.
+        // (Previously this fell through to a misleading "Could not find event" warning every time.)
+        return std::monostate{};
     }
-    g_LogFile.warning("scripting", "Could not find event ", event.name, "to run!");
-    return std::monostate{};
 }
 
 void cEventMapping::SetEventHandler(sEventID id, std::string script, std::string function)

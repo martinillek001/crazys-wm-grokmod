@@ -51,15 +51,14 @@ public:
 
     /// The number of frames and for how long each of them is shown (in ms). The playback time of one loop is their sum.
     std::size_t GetNumFrames() const { return m_Frames.size(); }
-    std::vector<int> GetFrameDelays() const {
-        std::vector<int> delays;
-        delays.reserve(m_Frames.size());
-        for(const auto& frame : m_Frames) delays.push_back(frame.delay);
-        return delays;
-    }
+    const std::vector<int>& GetFrameDelays() const { return m_Delays; }
 private:
     std::chrono::high_resolution_clock::time_point m_LastTime {};
     std::vector<sAnimationFrame> m_Frames;
+    /// The frame delays (ms) and the duration of one loop (us), computed once in the constructor, because
+    /// UpdateFrame runs on every draw of the widget.
+    std::vector<int> m_Delays;
+    std::int64_t m_LoopDurationUs = 0;
 
     int m_CurrentFrame = 0;
     /// how long the current frame has been shown, in microseconds

@@ -53,14 +53,15 @@ IGame::IGame() :
     m_InvManager(new cInventory()),
     m_Girls(new cGirls()),
     m_Traits( ITraitsManager::createTraitsManager() ),
+    m_Tariff( new cTariff() ),      // was never created: every tariff() call dereferenced a null pointer
     m_Shop( new cShop(NUM_SHOPITEMS) ),
-    m_ScriptManager( scripting::IScriptManager::createScriptManager() ),
     m_GameSettings(new cGameSettings()),
+    m_ScriptManager( scripting::IScriptManager::createScriptManager() ),
+    m_MovieManager(new cMovieManager),
+    m_ImageLookup( std::make_unique<cImageLookup>(cfg.defaultimageloc(), DirPath() << "Resources" << "Data" << "ImageTypes.xml") ),
     m_MarketGirls( new cGirlPool() ),
     m_Prison( new cGirlPool() ),
-    m_MovieManager(new cMovieManager),
-    m_SkillCaps( std::make_unique<cSkillCapManager>() ),
-    m_ImageLookup( std::make_unique<cImageLookup>(cfg.defaultimageloc(), DirPath() << "Resources" << "Data" << "ImageTypes.xml") )
+    m_SkillCaps( std::make_unique<cSkillCapManager>() )
 {
     m_Player = std::make_unique<cPlayer>( create_traits_collection() );
     m_ImageLookup->load_file_name_matchers(DirPath() << "Resources" << "Data" << "ImageFiles.xml");

@@ -157,6 +157,9 @@ void Shutdown()
 {
     g_LogFile.log(ELogLevel::NOTIFY, "*** Shutting Down ***");
 
+    // Destroy the game while the log and the interface still exist, instead of during static destruction.
+    g_Game.reset();
+
     ShutdownInterface();
 
     g_LogFile.log(ELogLevel::NOTIFY,"Shutdown Complete");

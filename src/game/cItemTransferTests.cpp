@@ -138,6 +138,20 @@ TEST_CASE("buying items from the shop") {
         CHECK(g_Game->gold().ival() == cost / 2);
     }
 
+    SUBCASE("exactly enough gold buys exactly that many") {
+        // checks the edges of the search for the affordable number of items
+        for(int n = 0; n <= 12; ++n) {
+            CAPTURE(n);
+            game.set_gold(cost * n);
+            g_Game->shop().AddItem(item, 20);
+            g_Game->player().inventory().remove_item(item, game.player_has(item));
+            auto result = transfer_items(game.shop, game.player, item, 10);
+            CHECK(result.Moved == std::min(n, 10));
+            CHECK(game.player_has(item) == std::min(n, 10));
+            CHECK(result.Limit == (n < 10 ? eLimit::Money : eLimit::None));
+        }
+    }
+
     SUBCASE("nothing happens if the player is broke") {
         game.set_gold(0);
         g_Game->shop().AddItem(item, 20);

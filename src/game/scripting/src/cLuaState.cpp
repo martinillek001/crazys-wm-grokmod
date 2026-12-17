@@ -98,8 +98,8 @@ sScriptValue scripting::get_value(lua_State* interpreter, int index) {
     } else if(lua_isnil(interpreter, index)) {
         return std::monostate{};
     } else {
-        const char* top_as_str = lua_tostring(interpreter, index);
-        g_LogFile.error("lua", "Could not convert lua return value to C++ value: ", top_as_str);
+        // lua_tostring returns NULL for tables, functions etc., so log the type name instead.
+        g_LogFile.error("lua", "Could not convert lua return value to C++ value of type ", luaL_typename(interpreter, index));
         return std::monostate{};
     }
 }
@@ -177,7 +177,10 @@ void sLuaThread::resume(int num_params) {
         result = lua_resume(InterpreterState, nullptr, num_params);
     }
     if(result != 0 && result != LUA_YIELD) {
-        std::string errstr = lua_tostring(InterpreterState, -1);
+        // The error object does not have to be a string (e.g. `error({})` or `error(nil)`), in which case
+        // lua_tostring returns NULL. Constructing a std::string from NULL would crash.
+        const char* err_msg = lua_tostring(InterpreterState, -1);
+        std::string errstr = err_msg ? err_msg : std::string("Lua error object of type ") + luaL_typename(InterpreterState, -1);
         lua_pop(InterpreterState, 1);
         g_LogFile.error("scripting", std::move(errstr));
         // The script is dead. Clean up the thread, and signal the continuation (without a result) so that anything
@@ -189,20 +192,22 @@ void sLuaThread::resume(int num_params) {
             handler(std::monostate{});
         }
     } else if(result == 0) {
-        // thread is finished -- signal the continuation
+        // thread is finished -- collect the result, clean up the thread, then signal the continuation.
+        // The thread is destroyed *before* the handler runs (same as in the error branch above), so that a handler
+        // which throws cannot leave a dead thread behind in the threads table.
         int top = lua_gettop(InterpreterState);
+        sScriptValue ret_val = std::monostate{};
         if(top > 0 && DoneHandler) {
-            auto ret_val = get_value(InterpreterState, top);
-            lua_pop(InterpreterState, top);
-            DoneHandler(ret_val);
-        } else if (DoneHandler) {
-            DoneHandler(std::monostate{});
-        } else {
-            lua_pop(InterpreterState, top);
+            ret_val = get_value(InterpreterState, top);
         }
+        lua_pop(InterpreterState, top);
 
-        // clean up the thread
+        auto handler = std::move(DoneHandler);
+        DoneHandler = nullptr;
         destroy();
+        if(handler) {
+            handler(ret_val);
+        }
     }
 }
 

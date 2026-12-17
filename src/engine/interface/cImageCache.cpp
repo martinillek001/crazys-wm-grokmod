@@ -473,6 +473,17 @@ static std::vector<std::uint8_t> read_whole_file(const std::string& file_name) {
     return {std::istreambuf_iterator<char>(file), std::istreambuf_iterator<char>()};
 }
 
+/// Reads at most 'max_bytes' from the start of the file (fewer if the file is shorter).
+static std::vector<std::uint8_t> read_file_header(const std::string& file_name, std::size_t max_bytes) {
+    std::ifstream file(file_name, std::ios::binary);
+    if(!file)
+        return {};
+    std::vector<std::uint8_t> data(max_bytes);
+    file.read(reinterpret_cast<char*>(data.data()), static_cast<std::streamsize>(max_bytes));
+    data.resize(static_cast<std::size_t>(file.gcount()));
+    return data;
+}
+
 /// Like ReadMovie, but for animated WebP files, which ffmpeg cannot decode.
 template<class F>
 void ReadWebpAnimation(const std::vector<std::uint8_t>& file_data, sLoadImageParams params, int& last_frame_delay,
@@ -544,8 +555,14 @@ cAnimatedSurface cImageCache::LoadFfmpeg(std::string movie, sLoadImageParams par
         std::vector<std::uint8_t> file_data;
         bool use_webp = false;
         if(webp::is_supported()) {
-            file_data = read_whole_file(movie);
-            use_webp = webp::is_animated(file_data.data(), file_data.size());
+            // Only the header is needed to decide whether this is an animated WebP file (RIFF header + VP8X chunk
+            // are 30 bytes). Reading the whole file here meant loading every video completely into memory once
+            // more, just to find out that it is not a WebP file.
+            auto header = read_file_header(movie, 4096);
+            use_webp = webp::is_animated(header.data(), header.size());
+            if(use_webp) {
+                file_data = read_whole_file(movie);
+            }
         }
         if(use_webp) {
             ReadWebpAnimation(file_data, params, last_frame_delay, loop_count, frame_handler);

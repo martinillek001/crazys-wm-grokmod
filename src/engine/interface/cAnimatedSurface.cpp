@@ -30,6 +30,9 @@ cAnimatedSurface::cAnimatedSurface(std::string file_name, std::vector<sAnimation
     m_LoopCount(std::max(0, loop_count)),
     m_FileName(std::move(file_name))
 {
+    m_Delays.reserve(m_Frames.size());
+    for(const auto& frame : m_Frames) m_Delays.push_back(frame.delay);
+    m_LoopDurationUs = animation::loop_duration_us(m_Delays);
 }
 
 void cAnimatedSurface::DrawSurface(int x, int y, SDL_Rect * clip) const
@@ -55,11 +58,8 @@ void cAnimatedSurface::UpdateFrame()
     // that is left over is not lost. (This used to advance by at most one frame per call, and restart the timer.)
     auto elapsed = std::chrono::duration_cast<std::chrono::microseconds>(now - m_LastTime).count();
     m_LastTime = now;
-    std::vector<int> delays;
-    delays.reserve(m_Frames.size());
-    for(const auto& frame : m_Frames) delays.push_back(frame.delay);
-    auto pos = animation::advance_frames(delays, {std::size_t(m_CurrentFrame), m_TimeInFrameUs, m_Loops}, elapsed,
-                                         m_LoopCount);
+    auto pos = animation::advance_frames(m_Delays, m_LoopDurationUs,
+                                         {std::size_t(m_CurrentFrame), m_TimeInFrameUs, m_Loops}, elapsed, m_LoopCount);
     m_CurrentFrame = static_cast<int>(pos.Frame);
     m_TimeInFrameUs = pos.TimeInFrameUs;
     m_Loops = pos.Loops;

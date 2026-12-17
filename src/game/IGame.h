@@ -112,7 +112,9 @@ struct Date {
 class IGame {
 public:
     IGame();
-    ~IGame();
+    // virtual: g_Game is a std::unique_ptr<IGame> that owns a cGame. Without this, deleting it (new game, load,
+    // return to main menu) skipped ~cGame and leaked the whole game state (undefined behaviour).
+    virtual ~IGame();
 
     static std::unique_ptr<IGame> CreateGame();
 

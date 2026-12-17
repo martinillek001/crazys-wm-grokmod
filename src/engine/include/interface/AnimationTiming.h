@@ -159,8 +159,17 @@ namespace animation {
     /// frame. Delays are in ms; delays that are not positive count as 1 ms.
     /// The animation is played 'loop_count' times and then stays on its last frame. 0 means that it plays forever
     /// (as for the loop count in animated WebP files).
-    inline sFramePosition advance_frames(const std::vector<int>& delays, sFramePosition pos, std::int64_t elapsed_us,
-                                         std::int64_t loop_count = 0) {
+    /// Duration of one loop of the animation in microseconds, with the same rules for the delays as advance_frames.
+    inline std::int64_t loop_duration_us(const std::vector<int>& delays) {
+        std::int64_t loop_us = 0;
+        for(int d : delays) loop_us += std::int64_t(std::max(1, d)) * 1000;
+        return loop_us;
+    }
+
+    /// Same as advance_frames below, but with the loop duration ('loop_duration_us(delays)') precomputed, so that
+    /// callers that advance the same animation every frame do not have to sum up all delays each time.
+    inline sFramePosition advance_frames(const std::vector<int>& delays, std::int64_t loop_us, sFramePosition pos,
+                                         std::int64_t elapsed_us, std::int64_t loop_count = 0) {
         if(delays.empty())
             return {};
         const std::size_t last = delays.size() - 1;
@@ -178,8 +187,6 @@ namespace animation {
         pos.TimeInFrameUs += std::max<std::int64_t>(0, elapsed_us);
 
         // after a long pause, skip whole loops at once
-        std::int64_t loop_us = 0;
-        for(std::size_t i = 0; i < delays.size(); ++i) loop_us += delay_us(i);
         if(pos.TimeInFrameUs >= delay_us(pos.Frame) + loop_us) {
             std::int64_t whole_loops = (pos.TimeInFrameUs - delay_us(pos.Frame)) / loop_us;
             pos.Loops += whole_loops;
@@ -200,6 +207,11 @@ namespace animation {
             }
         }
         return pos;
+    }
+
+    inline sFramePosition advance_frames(const std::vector<int>& delays, sFramePosition pos, std::int64_t elapsed_us,
+                                         std::int64_t loop_count = 0) {
+        return advance_frames(delays, loop_duration_us(delays), pos, elapsed_us, loop_count);
     }
 }
 

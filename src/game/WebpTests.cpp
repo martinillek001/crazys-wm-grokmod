@@ -63,6 +63,13 @@ TEST_CASE("animated WebP files are detected") {
     CHECK(!webp::is_animated(reinterpret_cast<const std::uint8_t*>(text.data()), text.size()));
 }
 
+TEST_CASE("animated WebP files are detected from their header alone") {
+    // cImageCache::LoadFfmpeg only reads the start of a file to decide whether it is an animated WebP file
+    REQUIRE(ANIMATED_WEBP.size() > 64);
+    CHECK(webp::is_animated(ANIMATED_WEBP.data(), 64));
+    CHECK(webp::is_animated(ANIMATED_WEBP.data(), 30));
+}
+
 TEST_CASE("start times are the end times of the previous frames") {
     CHECK(webp::start_times({}).empty());
     CHECK(webp::start_times({100}) == std::vector<long>{0});
