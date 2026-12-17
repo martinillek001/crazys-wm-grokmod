@@ -208,10 +208,13 @@ namespace screens {
             int m_AdvertisingSlider_id = -1;
             int m_AdvertisingValue_id = -1;
             int m_AutoBuyPotionToggle_id = -1;
+            int m_AutoRestGirlsToggle_id = -1;
+            int m_AutoRestInfo_id    = -1;
             int m_AvailablePotions_id = -1;
             int m_BackBtn_id         = -1;
             int m_BuildRoomsBtn_id   = -1;
             int m_CurrentBrothel_id  = -1;
+            int m_GirlCare_id        = -1;
             int m_Gold_id            = -1;
             int m_PotionCost_id      = -1;
             int m_ProhibitAnalToggle_id = -1;

@@ -504,6 +504,17 @@ bool sGirl::LoadGirlXML(const tinyxml2::XMLElement* pGirl)
     load_job("YesterDayJob", m_YesterDayJob);
     load_job("YesterNightJob", m_YesterNightJob);
 
+    // "Auto Rest Girls": only saved while she is auto resting, so missing attributes mean "not resting"
+    auto load_optional_job = [pGirl](const char* attribute, JOBS& target) {
+        const char* value = pGirl->Attribute(attribute);
+        target = JOB_UNSET;
+        if (value && std::string(value) != "255") {
+            target = get_job_id(value);
+        }
+    };
+    load_optional_job("AutoRestDayJob", m_AutoRestDayJob);
+    load_optional_job("AutoRestNightJob", m_AutoRestNightJob);
+
     // load runayway value
     m_RunAway = pGirl->IntAttribute("RunAway", 0);
     m_Spotted = pGirl->IntAttribute("Spotted", 0);
@@ -609,6 +620,8 @@ tinyxml2::XMLElement& sGirl::SaveGirlXML(tinyxml2::XMLElement& elRoot)
     save_job("PrevNightJob", m_PrevNightJob);
     save_job("YesterDayJob", m_YesterDayJob);
     save_job("YesterNightJob", m_YesterNightJob);
+    if (m_AutoRestDayJob != JOB_UNSET)   save_job("AutoRestDayJob", m_AutoRestDayJob);
+    if (m_AutoRestNightJob != JOB_UNSET) save_job("AutoRestNightJob", m_AutoRestNightJob);
 
     elGirl.SetAttribute("RunAway", m_RunAway);                    // save runnayway vale
     elGirl.SetAttribute("Spotted", m_Spotted);                    // save spotted
@@ -1216,6 +1229,12 @@ FormattedCellData sGirl::GetDetail_Job(std::string const& detailName) const
    {
       ss << job_name << " **";
    }
+   else if (DN_Job == JOB_RESTING && (DN_Day ? m_AutoRestNightJob : m_AutoRestDayJob) != JOB_UNSET)
+   {
+      // "Auto Rest Girls": show the job she will go back to
+      ss << job_name << " (Auto Rest: "
+         << g_Game->job_manager().get_job_brief(DN_Day ? m_AutoRestNightJob : m_AutoRestDayJob) << ")";
+   }
    else if (is_resting() && !was_resting() && m_PrevDayJob != 255 && m_PrevNightJob != 255)
    {
       ss << job_name;
@@ -1339,6 +1358,7 @@ void sGirl::set_job(JOBS job, bool night_shift) {
 
 void sGirl::FullJobReset(JOBS job) {
     m_PrevDayJob = m_PrevNightJob = m_YesterDayJob = m_YesterNightJob = m_DayJob = m_NightJob = job;
+    m_AutoRestDayJob = m_AutoRestNightJob = JOB_UNSET;
 }
 
 int sGirl::get_preg_duration() const {

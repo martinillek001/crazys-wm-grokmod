@@ -38,6 +38,8 @@
 
 ## UI
 * [x] Per building/global anti preg setting (done by Whoremaster: global switch, per-building dropped by Martin's choice)
+* [x] Per building "Auto Rest Girls" switch: free time at 75% tiredness, old jobs back at 50% (done by Whoremaster)
+* [ ] Auto Rest Girls: make the 75% / 50% thresholds configurable (game settings or per building)
 * [x] LoadGame delete button (done by Whoremaster)
 * [x] Inventory screen resets (done by Whoremaster)
 * [ ] Restore Property Management screen
