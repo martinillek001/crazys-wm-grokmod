@@ -630,7 +630,6 @@ void cScreenItemManagement::attempt_transfer(Side transfer_from, int num)
     m_RightData.selected_item = GetLastSelectedItemFromList(m_RightData.items_id);
 
     ForAllSelectedItems(from_data.items_id, [&](int selection) {
-        // since items sold to shop are simply destroyed, no selection to track here
         const sInventoryItem* item = from_data.items[selection];
         auto& from = m_OwnerList[from_data.selected_owner]->holder();
         auto& to = m_OwnerList[to_data.selected_owner]->holder();
