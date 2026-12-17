@@ -677,17 +677,20 @@ int sLuaGirl::clean_building(lua_State* L) {
 int sLuaGirl::trigger_event(lua_State* L) {
     auto& girl = check_type(L, 1);
     const char* event = luaL_checkstring(L, 2);
-    auto async_script_handle = girl.TriggerEvent(event);
-    // if the event handler already ran to completion, there is nothing to wait for
-    if(async_script_handle->is_finished()) {
-        return 0;
+    {
+        // The handle has to be released before lua_yield: lua is compiled as C, so lua_yield leaves this function with
+        // longjmp, which skips the destructors of local objects. A handle that is still alive at that point is leaked.
+        auto async_script_handle = girl.TriggerEvent(event);
+        // if the event handler already ran to completion, there is nothing to wait for
+        if(async_script_handle->is_finished()) {
+            return 0;
+        }
+        async_script_handle->SetDoneCallback([L](const sScriptValue& val) {
+            sLuaThread* thread = sLuaThread::get_active_thread(L);
+            thread->resume(0);
+        });
     }
-    async_script_handle->SetDoneCallback([L](const sScriptValue& val) {
-        sLuaThread* thread = sLuaThread::get_active_thread(L);
-        thread->resume(0);
-    });
-    lua_yield(L, 0);
-    return 0;
+    return lua_yield(L, 0);
 }
 
 

@@ -390,26 +390,21 @@ bool cGoldBase::loadGoldXML(const tinyxml2::XMLElement* pGold)
 
 void cGold::brothel_accounts(cGold &g, int brothel_id)
 {
-    cGoldBase *br_gold = find_brothel_account(brothel_id);
-    if (br_gold)
-    {
-        (*br_gold) += g;
-        return;
-    }
-    g_LogFile.log(ELogLevel::ERROR, "Can't find account record for brothel id ", brothel_id);
+    (*find_brothel_account(brothel_id)) += g;
 }
 
 void cGold::week_end()
 {
-    cGoldBase *bpt;
     g_LogFile.log(ELogLevel::DEBUG, "Week End begins: value    = ", m_value,
             "\n               : income   = ", m_income,
             "\n               : upkeep   = ", m_upkeep,
             "\n               : cash in  = ", m_cash_in,
             "\n               : cash out = ", m_cash_out);
 
-    for (int i = 0; (bpt = brothels[i]); i++)
+    // the accounts of brothels 0, 1, 2, ... up to the first missing id, as before
+    for (int i = 0; brothels.count(i) != 0; i++)
     {
+        cGoldBase* bpt = &brothels.at(i);
         (*this) += (*bpt);
         g_LogFile.log(ELogLevel::DEBUG, "Added Bothel ", i, ": value    = ", m_value,
                       "\n               : income   = ", m_income,
@@ -433,9 +428,7 @@ int cGold::total_income() const
 {
     double sum = cGoldBase::total_income();
     for(auto& bpt : brothels) {
-        if(bpt.second) {
-            sum += bpt.second->total_income();
-        }
+        sum += bpt.second.total_income();
     }
     return int(floor(sum));
 }
@@ -444,9 +437,7 @@ int cGold::total_upkeep() const
 {
     double sum = cGoldBase::total_upkeep();
     for(auto& bpt : brothels) {
-        if(bpt.second) {
-            sum += bpt.second->total_upkeep();
-        }
+        sum += bpt.second.total_upkeep();
     }
     return int(floor(sum));
 }
@@ -455,9 +446,7 @@ int cGold::total_earned() const
 {
     double sum = cGoldBase::total_earned();
     for(auto& bpt : brothels) {
-        if(bpt.second) {
-            sum += bpt.second->total_earned();
-        }
+        sum += bpt.second.total_earned();
     }
     return int(floor(sum));
 }

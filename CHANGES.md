@@ -219,6 +219,10 @@ Implemented by Whoremaster (PRs #1-#5).
   was clicked last once for every selected prisoner. The player can
   torture prisoners from the dungeon screen again; the list is refreshed afterwards, torturing a customer no longer adds
   evil when it is refused (once per week), and the customer torture message starts with "Customer:" again.
+* Memory leaks found with LeakSanitizer: the per-building accounts of `cGold` were allocated with `new` every time a
+  new game started and never deleted (they are now held by value), and `girl:trigger` in Lua leaked the handle of the
+  triggered event whenever it had to wait for it, because `lua_yield` leaves the C function with `longjmp` and skips the
+  destructors of its local objects.
 
 ## Performance
 * Animated images and videos no longer allocate and fill a vector of all frame delays and sum up the length of the
