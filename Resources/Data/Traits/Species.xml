@@ -31,9 +31,7 @@
             <Modifier Name="stat:Constitution" Value="20" />
             <Modifier Name="stat:Intelligence" Value="-50" />
             <Modifier Name="stat:Agility" Value="-20" />
-            <Modifier Name="stat:AskPrice" Value="-1000" />
             <Modifier Name="stat:Beauty" Value="-20" />
-            <Modifier Name="stat:Tiredness" Value="-100" />
             <!--zombies don't get tired-->
             <Modifier Name="stat:Morality" Value="-50" />
             <!--zombies eat people-->
@@ -96,11 +94,9 @@
             <Modifier Name="stat:Charisma" Value="-100" />
             <Modifier Name="stat:Constitution" Value="50" />
             <Modifier Name="stat:Agility" Value="-20" />
-            <Modifier Name="stat:AskPrice" Value="-1000" />
             <!--skeletons don't need money-->
             <Modifier Name="stat:Beauty" Value="-50" />
             <!--She may have great bone structure but thats all she has-->
-            <Modifier Name="stat:Tiredness" Value="-100" />
             <!--skeletons don't get tired-->
             <Modifier Name="stat:Lactation" Value="-1000" />
             <Modifier Name="skill:Beastiality" Value="-33" />
@@ -201,7 +197,6 @@
         <Modifiers>
             <Modifier Name="fetish:NonHuman" Value="20" />
             <Modifier Name="fetish:Freak" Value="5" />
-            <Modifier Name="stat:Tiredness" Value="-1000" />
         </Modifiers>
 
         <Properties>
@@ -469,7 +464,7 @@
             <Modifier Name="stat:Beauty" Value="20" />
             <Modifier Name="stat:Strength" Value="10" />
             <Modifier Name="stat:Constitution" Value="10" />
-            <Modifier Name="skill:Performance" Value="30" />
+            <Modifier Name="skill:Performance" Value="15" />
             <Modifier Name="enjoy:Performing" Value="10" />
             <Modifier Name="fetish:NonHuman" Value="35" />
             <Modifier Name="fetish:Sexy" Value="20" />
@@ -559,6 +554,8 @@
     <Trait Name="Prehensile Tail">
         <description>This girl has a tail that she can use like a third hand.</description>
         <Modifiers>
+            <Modifier Name="skill:Crafting" Value="5" />
+            <Modifier Name="skill:Handjob" Value="5" />
             <Modifier Name="fetish:NonHuman" Value="20" />
             <Modifier Name="fetish:Freak" Value="40" />
         </Modifiers>

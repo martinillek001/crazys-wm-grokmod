@@ -17,7 +17,6 @@
 
         <!-- good traits -->
         <Trait Name="Quick Learner" Value="5"/>
-        <Trait Name="Psychic" Value="10"/>
 
         <!-- bad traits -->
         <Trait Name="Dependent" Value="-50"/> <!-- needs others to do the job -->

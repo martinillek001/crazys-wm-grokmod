@@ -49,6 +49,11 @@
         </GainTrait>
     </Gains>
 
+    <Requirements>
+        <Condition ForbiddenTrait="No Arms" />
+        <Condition ForbiddenTrait="No Legs" />
+    </Requirements>
+
     <Messages>
         <Message Name="refuse">
             <Text>${name} refused to be in your brothel's peep show to${shift}</Text>

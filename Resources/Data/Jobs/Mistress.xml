@@ -18,13 +18,11 @@
 
         <Trait Name="Mute" Value="-20" />
         <Trait Name="Deaf" Value="-10" />
-        <Trait Name="Retarded" Value="-100" />
         <Trait Name="Muscular" Value="5" />
-        <Trait Name="Giant" Value="5" />
         <Trait Name="Tall" Value="2" />
         <Trait Name="Teacher" Value="15" />
-        <Trait Name="Broken Will" Value="-100" />
-        <Trait Name="Mind Fucked" Value="-100" />
+        <Trait Name="Broken Will" Value="-60" />
+        <Trait Name="Mind Fucked" Value="-60" />
         <Trait Name="Dependent" Value="-20" />
         <Trait Name="Meek" Value="-20" />
         <Trait Name="Nervous" Value="-10" />
@@ -32,10 +30,7 @@
         <Trait Name="Fragile" Value="-5" />
         <Trait Name="Delicate" Value="-5" />
         <Trait Name="Tough" Value="5" />
-        <Trait Name="Charismatic" Value="10" />
         <Trait Name="Noble" Value="5" />
-        <Trait Name="Princess" Value="5" />
-        <Trait Name="Queen" Value="5" />
     </Performance>
 
     <Gains XP="15" Skill="3">
@@ -45,6 +40,10 @@
         <GainTrait Trait="Teacher" Threshold="50" Action="" />
         -->
     </Gains>
+
+    <Requirements>
+        <Condition ForbiddenTrait="Retarded" />
+    </Requirements>
 
     <Messages>
         <Message Name="refuse">

@@ -25,10 +25,7 @@
 
         <Mod>work.barmaid</Mod>
 
-        <Trait Name="Charismatic" Value="5"/>
-        <Trait Name="Sexy Air" Value="5"/>
         <Trait Name="Psychic" Value="10"/>
-        <Trait Name="Great Figure" Value="5"/>
         <Trait Name="Great Arse" Value="5"/>
         <Trait Name="Shy" Value="-10"/>
     </Performance>
@@ -78,6 +75,10 @@
         <Skill Name="Performance" Weight="2" />
         <Skill Name="Brewing" Weight="1" />
     </Gains>
+
+    <Requirements>
+        <Condition ForbiddenTrait="No Arms" />
+    </Requirements>
 
     <Messages>
         <Message Name="work">

@@ -21,6 +21,8 @@
     <Trait Name="Missing Nipple">
         <description>This girl has a huge scar where her nipple used to be.</description>
         <Modifiers>
+            <Modifier Name="skill:TittySex" Value="-5" />
+            <Modifier Name="stat:Beauty" Value="-5" />
             <Modifier Name="fetish:Freak" Value="20" />
             <Modifier Name="fetish:Dangerous" Value="10" />
             <Modifier Name="fetish:Sexy" Value="-10" />
@@ -34,6 +36,8 @@
     <Trait Name="Missing Finger">
         <description>This girl is missing a finger.</description>
         <Modifiers>
+            <Modifier Name="skill-cap:Crafting" Value="-5" />
+            <Modifier Name="skill:Handjob" Value="-5" />
             <Modifier Name="fetish:Freak" Value="5" />
         </Modifiers>
         <Properties>
@@ -48,6 +52,9 @@
     <Trait Name="Missing Fingers">
         <description>This girl is missing several fingers.</description>
         <Modifiers>
+            <Modifier Name="skill:Combat" Value="-5" />
+            <Modifier Name="skill-cap:Crafting" Value="-15" />
+            <Modifier Name="skill:Handjob" Value="-15" />
             <Modifier Name="fetish:Freak" Value="10" />
         </Modifiers>
         <Properties>
@@ -78,6 +85,7 @@
     <Trait Name="Missing Toe">
         <description>This girl is missing a toe.</description>
         <Modifiers>
+            <Modifier Name="stat:Agility" Value="-3" />
             <Modifier Name="fetish:Freak" Value="5" />
         </Modifiers>
         <Properties>
@@ -89,6 +97,8 @@
     <Trait Name="Missing Toes">
         <description>This girl is missing several toes.</description>
         <Modifiers>
+            <Modifier Name="skill:Footjob" Value="-10" />
+            <Modifier Name="stat:Agility" Value="-8" />
             <Modifier Name="fetish:Freak" Value="10" />
         </Modifiers>
         <Properties>
@@ -119,7 +129,7 @@
     <Trait Name="No Arms">
         <description>This girl has no arms.</description>
         <Modifiers>
-            <Modifier Name="stat:Charisma" Value="-30" />
+            <Modifier Name="stat:Charisma" Value="-10" />
             <Modifier Name="stat:Beauty" Value="-30" />
             <Modifier Name="skill:Handjob" Value="-100" />
             <Modifier Name="skill-cap:Handjob" Value="-100" />
@@ -145,10 +155,9 @@
         <description>This girl no longer has a clit. This was probably done to help her concentrate on her work.</description>
         <Modifiers>
             <Modifier Name="stat:Libido" Value="-20" />
-            <Modifier Name="enjoy:Fucking" Value="-20" />
             <Modifier Name="fetish:Freak" Value="5" />
             <Modifier Name="fetish:Sexy" Value="-10" />
-            <Modifier Name="enjoy:Fucking" Value="-10" />
+            <Modifier Name="enjoy:Fucking" Value="-20" />
         </Modifiers>
         <Properties>
             <Setting Name="incest:chance" Value="10" />
@@ -159,7 +168,7 @@
     <Trait Name="No Feet">
         <description>This girl has legs but nothing on the ends.</description>
         <Modifiers>
-            <Modifier Name="stat:Charisma" Value="-10" />
+            <Modifier Name="stat:Charisma" Value="-5" />
             <Modifier Name="stat:Beauty" Value="-10" />
             <Modifier Name="skill:Footjob" Value="-100" />
             <Modifier Name="skill-cap:Footjob" Value="-100" />
@@ -179,7 +188,7 @@
     <Trait Name="No Hands">
         <description>This girl has arms but nothing on the ends.</description>
         <Modifiers>
-            <Modifier Name="stat:Charisma" Value="-10" />
+            <Modifier Name="stat:Charisma" Value="-5" />
             <Modifier Name="stat:Beauty" Value="-10" />
             <Modifier Name="skill:Handjob" Value="-100" />
             <Modifier Name="skill-cap:Handjob" Value="-100" />
@@ -203,8 +212,8 @@
     <Trait Name="No Legs">
         <description>This girl has no legs.</description>
         <Modifiers>
-            <Modifier Name="stat:Charisma" Value="-40" />
-            <Modifier Name="stat:Beauty" Value="-40" />
+            <Modifier Name="stat:Charisma" Value="-10" />
+            <Modifier Name="stat:Beauty" Value="-30" />
             <Modifier Name="skill:Footjob" Value="-100" />
             <Modifier Name="skill-cap:Footjob" Value="-100" />
             <Modifier Name="skill:Combat" Value="-75" />
@@ -225,8 +234,9 @@
     </Trait>
 
     <Trait Name="Clipped Tendons">
-        <description>???</description>
+        <description>Her tendons were cut so that she could never run away. She walks with difficulty.</description>
         <Modifiers>
+            <Modifier Name="stat:Agility" Value="-30" />
             <Modifier Name="skill:Combat" Value="-25" />
             <Modifier Name="skill-cap:Combat" Value="-10" />
             <Modifier Name="fetish:Freak" Value="40" />
@@ -289,7 +299,7 @@
         <Modifiers>
             <Modifier Name="skill:Combat" Value="-15" />
             <Modifier Name="skill-cap:Combat" Value="-5" />
-            <Modifier Name="stat:Charisma" Value="-15" />
+            <Modifier Name="stat:Charisma" Value="-5" />
             <Modifier Name="stat:Beauty" Value="-15" />
             <Modifier Name="fetish:Freak" Value="40" />
             <Modifier Name="fetish:Dangerous" Value="-20" />
@@ -330,7 +340,7 @@
         <Modifiers>
             <Modifier Name="skill:Combat" Value="-15" />
             <Modifier Name="skill-cap:Combat" Value="-5" />
-            <Modifier Name="stat:Charisma" Value="-10" />
+            <Modifier Name="stat:Charisma" Value="-5" />
             <Modifier Name="stat:Beauty" Value="-10" />
             <Modifier Name="skill:Footjob" Value="-15" />
             <Modifier Name="fetish:Freak" Value="20" />
@@ -347,7 +357,7 @@
         <Modifiers>
             <Modifier Name="skill:Combat" Value="-15" />
             <Modifier Name="skill-cap:Combat" Value="-5" />
-            <Modifier Name="stat:Charisma" Value="-10" />
+            <Modifier Name="stat:Charisma" Value="-5" />
             <Modifier Name="stat:Beauty" Value="-10" />
             <Modifier Name="fetish:Freak" Value="20" />
             <Modifier Name="fetish:Dangerous" Value="-10" />
@@ -363,7 +373,7 @@
         <Modifiers>
             <Modifier Name="skill:Combat" Value="-25" />
             <Modifier Name="skill-cap:Combat" Value="-10" />
-            <Modifier Name="stat:Charisma" Value="-15" />
+            <Modifier Name="stat:Charisma" Value="-5" />
             <Modifier Name="stat:Beauty" Value="-15" />
             <Modifier Name="skill:Footjob" Value="-20" />
             <Modifier Name="fetish:Freak" Value="40" />
@@ -431,6 +441,8 @@
     <Trait Name="Deaf">
         <description>This girl is deaf and cannot hear.</description>
         <Modifiers>
+            <Modifier Name="skill:Service" Value="-5" />
+            <Modifier Name="skill-cap:Performance" Value="-15" />
             <Modifier Name="fetish:Freak" Value="10" />
             <Modifier Name="fetish:Dangerous" Value="-5" />
         </Modifiers>
@@ -464,7 +476,6 @@
         <description>She thinks she can sing, but no one else does.</description>
         <Modifiers>
             <Modifier Name="skill:Performance" Value="-30" />
-            <Modifier Name="stat:Confidence" Value="-30" />
         </Modifiers>
         <Properties>
             <Setting Name="default:chance:inherent" Value="80"/>
@@ -482,7 +493,7 @@
             <Modifier Name="skill-cap:Magic" Value="-25" />
             <Modifier Name="stat:Spirit" Value="-20" />
             <Modifier Name="stat:Intelligence" Value="-50" />
-            <Modifier Name="stat:Confidence" Value="-60" />
+            <Modifier Name="stat:Confidence" Value="-20" />
             <Modifier Name="fetish:NonHuman" Value="2" />
             <Modifier Name="fetish:Freak" Value="45" />
 

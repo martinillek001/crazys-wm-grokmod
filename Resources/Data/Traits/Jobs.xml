@@ -336,9 +336,10 @@
     <Trait Name="Singer">
         <description>She can sing really well and move customers with just her voice.</description>
         <Modifiers>
+            <Modifier Name="stat:Charisma" Value="5" />
             <Modifier Name="skill:Performance" Value="15" />
             <Modifier Name="skill-cap:Performance" Value="15" />
-            <Modifier Name="stat:Confidence" Value="30" />
+            <Modifier Name="stat:Confidence" Value="10" />
             <Modifier Name="stat:Constitution" Value="5" />
             <Modifier Name="enjoy:Performing" Value="10" />
             <Modifier Name="fetish:Elegant" Value="10" />

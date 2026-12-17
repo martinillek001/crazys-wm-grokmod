@@ -17,10 +17,9 @@
 
         <!-- good traits -->
         <Trait Name="Quick Learner" Value="5"/>
-        <Trait Name="Psychic" Value="10"/>
         <Trait Name="Farmers Daughter" Value="10"/>
         <Trait Name="Country Gal" Value="10"/>
-        <Trait Name="Mixologist" Value="50"/>
+        <Trait Name="Mixologist" Value="30"/>
 
         <!-- bad traits -->
         <Trait Name="Dependent" Value="-50"/> <!-- needs others to do the job -->
@@ -33,7 +32,6 @@
         <Trait Name="One Foot" Value="-20"/>
         <Trait Name="One Hand" Value="-30"/>
         <Trait Name="One Leg" Value="-35"/>
-        <Trait Name="No Arms" Value="-125"/>
         <Trait Name="No Feet" Value="-40"/>
         <Trait Name="No Hands" Value="-50"/>
         <Trait Name="No Legs" Value="-75"/>
@@ -70,6 +68,10 @@
             <Text>Her brewing experience means that ${name} qualifies as a Mixologist.</Text>
         </GainTrait>
     </Gains>
+
+    <Requirements>
+        <Condition ForbiddenTrait="No Arms" />
+    </Requirements>
 
     <Messages>
         <Message Name="work">

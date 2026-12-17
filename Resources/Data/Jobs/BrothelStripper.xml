@@ -84,6 +84,11 @@
         <Skill Name="Strip" Weight="2" />
     </Gains>
 
+    <Requirements>
+        <Condition ForbiddenTrait="No Arms" />
+        <Condition ForbiddenTrait="No Legs" />
+    </Requirements>
+
     <Messages>
         <Message Name="work">
             <Text>${name} was stripping in the brothel.</Text>

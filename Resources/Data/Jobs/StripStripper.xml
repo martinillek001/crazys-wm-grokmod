@@ -85,6 +85,11 @@
         <Stat Name="Confidence" Weight="1" Max="33"/>
     </Gains>
 
+    <Requirements>
+        <Condition ForbiddenTrait="No Arms" />
+        <Condition ForbiddenTrait="No Legs" />
+    </Requirements>
+
     <Messages>
         <Message Name="work">
             <Text>${name} worked as a stripper in the club.</Text>

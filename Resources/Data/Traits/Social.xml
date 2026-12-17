@@ -7,10 +7,9 @@
     </Default>
 
     <Trait InheritChance="10" Name="Charismatic" RandomChance="10" Type="Social">
-        <description>Increased Charisma. She is a natural-born leader, negotiator, diplomat, and fast talker. Damn, she's smooth. (+looks)</description>
+        <description>She is a natural-born leader, negotiator, diplomat and fast talker. Damn, she is smooth. (+charisma)</description>
         <Modifiers>
-            <Modifier Name="stat:Charisma" Value="50" />
-            <Modifier Name="stat:Beauty" Value="10" />
+            <Modifier Name="stat:Charisma" Value="30" />
             <Modifier Name="skill-cap:Performance" Value="10" />
             <Modifier Name="enjoy:Social" Value="15" />
             <Modifier Name="enjoy:Performing" Value="5" />
@@ -25,10 +24,9 @@
 
 
     <Trait InheritChance="10" Name="Charming" RandomChance="20" Type="Social">
-    <description>This girl has a lot of natural appealing wit on her side, in a non-sexual sort of way. Higher Charisma, and Natural Looks. (+looks)</description>
+    <description>This girl has a lot of natural, appealing wit on her side, in a non-sexual sort of way. (+charisma)</description>
     <Modifiers>
-        <Modifier Name="stat:Charisma" Value="30" />
-        <Modifier Name="stat:Beauty" Value="15" />
+        <Modifier Name="stat:Charisma" Value="20" />
         <Modifier Name="skill-cap:Performance" Value="10" />
         <Modifier Name="enjoy:Social" Value="10" />
         <Modifier Name="enjoy:Performing" Value="5" />
@@ -70,7 +68,6 @@
         <Modifier Name="skill:Performance" Value="8" />
         <Modifier Name="skill-cap:Performance" Value="12" />
         <Modifier Name="stat:Confidence" Value="20" />
-        <Modifier Name="stat:Charisma" Value="10" />
         <Modifier Name="stat:Morality" Value="-10" />
         <Modifier Name="enjoy:Teasing" Value="30" />
         <Modifier Name="enjoy:Performing" Value="15" />
@@ -90,12 +87,11 @@
             <Modifier Name="skill-cap:Performance" Value="-10" />
             <Modifier Name="skill-cap:Strip" Value="-15" />
             <Modifier Name="stat:Confidence" Value="-20" />
-            <Modifier Name="enjoy:Social" Value="-20" />
             <Modifier Name="fetish:Cool" Value="-20" />
             <Modifier Name="fetish:Nerd" Value="10" />
             <Modifier Name="enjoy:Teasing" Value="-15" />
             <Modifier Name="enjoy:Performing" Value="-15" />
-            <Modifier Name="enjoy:Social" Value="-15" />
+            <Modifier Name="enjoy:Social" Value="-20" />
         </Modifiers>
         <Properties>
             <Setting Name="level-up:remove-chance" Value="10"/>
@@ -183,8 +179,8 @@
             <Modifier Name="skill-cap:BDSM" Value="-10" />
             <Modifier Name="skill-cap:Beastiality" Value="-10" />
             <Modifier Name="skill-cap:Group" Value="-10" />
-            <Modifier Name="stat:Charisma" Value="20" />
-            <Modifier Name="stat:Beauty" Value="20" />
+            <Modifier Name="stat:Charisma" Value="15" />
+            <Modifier Name="stat:Beauty" Value="10" />
             <Modifier Name="stat:Confidence" Value="10" />
             <Modifier Name="stat:Obedience" Value="-15" />
             <Modifier Name="stat:Refinement" Value="30" />
@@ -227,6 +223,7 @@
     <Trait InheritChance="1" Name="Slut" RandomChance="5" Type="Social">
         <description>She definitely wouldn't make a good wife. A good whore on the other hand...</description>
         <Modifiers>
+            <Modifier Name="stat:Refinement" Value="-10" />
             <Modifier Name="skill-cap:Anal" Value="5" />
             <Modifier Name="skill-cap:BDSM" Value="5" />
             <Modifier Name="skill-cap:NormalSex" Value="5" />
@@ -237,9 +234,7 @@
             <Modifier Name="skill-cap:Footjob" Value="3" />
             <Modifier Name="skill-cap:TittySex" Value="3" />
             <Modifier Name="skill-cap:Strip" Value="8" />
-            <Modifier Name="stat:Charisma" Value="-10" />
             <Modifier Name="stat:Dignity" Value="-5" />
-            <Modifier Name="enjoy:Fucking" Value="10" />
             <Modifier Name="fetish:Sexy" Value="25" />
             <Modifier Name="fetish:Cool" Value="15" />
             <Modifier Name="fetish:Elegant" Value="-30" />

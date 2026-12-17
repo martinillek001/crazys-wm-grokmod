@@ -35,6 +35,11 @@
         <Stat Name="Confidence" Weight="1" Min="20" />
     </Gains>
 
+    <Requirements>
+        <Condition ForbiddenTrait="No Arms" />
+        <Condition ForbiddenTrait="No Hands" />
+    </Requirements>
+
     <Messages>
         <Message Name="refuse">
             <Text>${name} refused to work as a card dealer in the gambling hall to${shift}</Text>

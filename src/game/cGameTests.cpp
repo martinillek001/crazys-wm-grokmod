@@ -31,6 +31,7 @@
 #include "buildings/cDungeon.h"
 #include "cGirls.h"
 #include "cGold.h"
+#include "cInventory.h"
 #include "character/cGirlPool.h"
 #include "character/pregnancy.h"
 #include "character/sGirl.h"
@@ -1025,5 +1026,32 @@ TEST_CASE("therapy treatments can be assigned for the problems they treat") {
         CHECK_FALSE(extreme->IsJobValid(girl, false).IsValid);
         girl.set_stat(STAT_SANITY, -60);
         CHECK(extreme->IsJobValid(girl, false).IsValid);
+    }
+}
+
+TEST_CASE("jobs that a girl's body makes impossible cannot be assigned") {
+    HeadlessGame game;
+    auto& jobs = g_Game->job_manager();
+    sGirl girl(false);
+    girl.set_stat(STAT_HEALTH, 100);
+    const auto* singer = jobs.get_job(JOB_SINGER);
+    const auto* piano = jobs.get_job(JOB_PIANO);
+    REQUIRE(singer);
+    REQUIRE(piano);
+    CHECK(singer->IsJobValid(girl, false).IsValid);
+    CHECK(piano->IsJobValid(girl, false).IsValid);
+
+    girl.gain_trait(traits::MUTE);
+    CHECK_FALSE(singer->IsJobValid(girl, false).IsValid);
+    girl.gain_trait(traits::NO_HANDS);
+    CHECK_FALSE(piano->IsJobValid(girl, false).IsValid);
+}
+
+TEST_CASE("items cannot change AskPrice") {
+    HeadlessGame game;
+    const auto* item = g_Game->inventory_manager().GetItem("Doctor Degree");
+    REQUIRE(item);
+    for(const auto& effect : item->m_Effects) {
+        CHECK_FALSE((effect.m_Affects == sEffect::Stat && effect.m_EffectID == STAT_ASKPRICE));
     }
 }

@@ -19,7 +19,6 @@
         <Mod>work.pornstar</Mod>
         <Trait Name="Lesbian" Value="-15" />
         <Trait Name="Clumsy" Value="-5" />
-        <Trait Name="No Hands" Value="-100" />
     </Performance>
 
     <Gains XP="15" Skill="3">
@@ -46,6 +45,10 @@
             <Text>She has been filmed having sex so often that she is no longer Chaste.</Text>
         </LoseTrait>
     </Gains>
+
+    <Requirements>
+        <Condition ForbiddenTrait="No Hands" />
+    </Requirements>
 
     <Messages>
         <Message Name="work">
