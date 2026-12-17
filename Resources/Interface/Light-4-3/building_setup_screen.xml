@@ -1,5 +1,5 @@
 <Screen Name="Building Setup">
-<Window     Name="Building Setup Window"                                    XPos="287"  YPos="170"  Width="450"     Height="400"    Border="1"/>
+<Window     Name="Building Setup Window"                                    XPos="287"  YPos="170"  Width="450"     Height="440"    Border="1"/>
 <Text       Name="CurrentBrothel"           Text=""                         XPos="7"   YPos="10"   Width="375"     Height="32"     FontSize="12"/>
 <Text       Name="Gold"                     Text="Player Gold: 0"           XPos="300"  YPos="10"   Width="150"     Height="32"     FontSize="12" />
 
@@ -17,19 +17,22 @@
 
 <Text       Name="GirlCare"                 Text="Girls:"                   XPos="37"   YPos="185"   Width="142"     Height="32"     FontSize="14"/>
 <Checkbox   Name="AutoRestGirlsToggle"      Text="Auto Rest Girls"          XPos="52"   YPos="215"   Width="12"      Height="16"     FontSize="9" LeftOrRight="false"/>
-<Text       Name="AutoRestInfo"             Text="Free time at 75% tiredness, back at 50%" XPos="52"   YPos="232"   Width="205"     Height="18"     FontSize="8"/>
+<Text       Name="AutoRestStartValue"       Text="Rest at: 75% tiredness"   XPos="52"   YPos="235"   Width="110"     Height="18"     FontSize="8"/>
+<Slider     Name="AutoRestStartSlider"                                      XPos="165"  YPos="237"   Width="92"                     MinValue="1" MaxValue="20"     Value="15" Increment="1" LiveUpdate="true"/>
+<Text       Name="AutoRestEndValue"         Text="Back to work at: 50%"     XPos="52"   YPos="257"   Width="110"     Height="18"     FontSize="8"/>
+<Slider     Name="AutoRestEndSlider"                                        XPos="165"  YPos="259"   Width="92"                     MinValue="0" MaxValue="19"     Value="10" Increment="1" LiveUpdate="true"/>
 
-<Text       Name="SexRestrictions"          Text="Sex Restrictions:"        XPos="37"    YPos="250"    Width="142"     Height="32"     FontSize="14"/>
-<Checkbox   Name="ProhibitNormalToggle"     Text="Prohibit Normal Sex"      XPos="52"   YPos="285"   Width="12"      Height="16"     FontSize="9" LeftOrRight="false"/>
-<Checkbox   Name="ProhibitBeastToggle"      Text="Prohibit Bestiality"      XPos="179"  YPos="285"   Width="12"      Height="16"     FontSize="9" LeftOrRight="false"/>
-<Checkbox   Name="ProhibitOralToggle"       Text="Prohibit Oral Sex"        XPos="314"  YPos="285"   Width="12"      Height="16"     FontSize="9" LeftOrRight="false"/>
-<Checkbox   Name="ProhibitLesbianToggle"    Text="Prohibit Lesbian"         XPos="52"   YPos="310"   Width="12"      Height="16"     FontSize="9" LeftOrRight="false"/>
-<Checkbox   Name="ProhibitBDSMToggle"       Text="Prohibit BDSM"            XPos="179"  YPos="310"   Width="12"      Height="16"     FontSize="9" LeftOrRight="false"/>
-<Checkbox   Name="ProhibitTittyToggle"      Text="Prohibit Titty Sex"       XPos="314"  YPos="310"   Width="12"      Height="16"     FontSize="9" LeftOrRight="false"/>
-<Checkbox   Name="ProhibitGroupToggle"      Text="Prohibit Group Sex"       XPos="52"   YPos="335"   Width="12"      Height="16"     FontSize="9" LeftOrRight="false"/>
-<Checkbox   Name="ProhibitAnalToggle"       Text="Prohibit Anal"            XPos="179"  YPos="335"   Width="12"      Height="16"     FontSize="9" LeftOrRight="false"/>
-<Checkbox   Name="ProhibitHandJobToggle"    Text="Prohibit Handjob"         XPos="314"  YPos="335"   Width="12"      Height="16"     FontSize="9" LeftOrRight="false"/>
-<Checkbox   Name="ProhibitStripToggle"      Text="Prohibit Strip"           XPos="52"   YPos="360"  Width="12"      Height="16"     FontSize="9" LeftOrRight="false"/>
-<Checkbox   Name="ProhibitFootJobToggle"    Text="Prohibit Footjob"         XPos="314"  YPos="360"  Width="12"      Height="16"     FontSize="9" LeftOrRight="false"/>
+<Text       Name="SexRestrictions"          Text="Sex Restrictions:"        XPos="37"    YPos="290"    Width="142"     Height="32"     FontSize="14"/>
+<Checkbox   Name="ProhibitNormalToggle"     Text="Prohibit Normal Sex"      XPos="52"   YPos="325"   Width="12"      Height="16"     FontSize="9" LeftOrRight="false"/>
+<Checkbox   Name="ProhibitBeastToggle"      Text="Prohibit Bestiality"      XPos="179"  YPos="325"   Width="12"      Height="16"     FontSize="9" LeftOrRight="false"/>
+<Checkbox   Name="ProhibitOralToggle"       Text="Prohibit Oral Sex"        XPos="314"  YPos="325"   Width="12"      Height="16"     FontSize="9" LeftOrRight="false"/>
+<Checkbox   Name="ProhibitLesbianToggle"    Text="Prohibit Lesbian"         XPos="52"   YPos="350"   Width="12"      Height="16"     FontSize="9" LeftOrRight="false"/>
+<Checkbox   Name="ProhibitBDSMToggle"       Text="Prohibit BDSM"            XPos="179"  YPos="350"   Width="12"      Height="16"     FontSize="9" LeftOrRight="false"/>
+<Checkbox   Name="ProhibitTittyToggle"      Text="Prohibit Titty Sex"       XPos="314"  YPos="350"   Width="12"      Height="16"     FontSize="9" LeftOrRight="false"/>
+<Checkbox   Name="ProhibitGroupToggle"      Text="Prohibit Group Sex"       XPos="52"   YPos="375"   Width="12"      Height="16"     FontSize="9" LeftOrRight="false"/>
+<Checkbox   Name="ProhibitAnalToggle"       Text="Prohibit Anal"            XPos="179"  YPos="375"   Width="12"      Height="16"     FontSize="9" LeftOrRight="false"/>
+<Checkbox   Name="ProhibitHandJobToggle"    Text="Prohibit Handjob"         XPos="314"  YPos="375"   Width="12"      Height="16"     FontSize="9" LeftOrRight="false"/>
+<Checkbox   Name="ProhibitStripToggle"      Text="Prohibit Strip"           XPos="52"   YPos="400"  Width="12"      Height="16"     FontSize="9" LeftOrRight="false"/>
+<Checkbox   Name="ProhibitFootJobToggle"    Text="Prohibit Footjob"         XPos="314"  YPos="400"  Width="12"      Height="16"     FontSize="9" LeftOrRight="false"/>
 <Button     Name="BackButton"           Image="Back"                        XPos="459"  YPos="536"      Width="142"     Height="38"     Transparency="true"  PushWindow="<back>" />
 </Screen>

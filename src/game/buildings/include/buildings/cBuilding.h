@@ -117,13 +117,20 @@ public:
     /// also handles auto-buy if no potion is in stock.
     bool provide_anti_preg();
 
-    /// "Auto Rest Girls": if on, girls whose tiredness reaches 75% get free time until it drops to 50%,
-    /// then they go back to their old day and night jobs. See AutoRest.h.
+    /// "Auto Rest Girls": if on, girls whose tiredness reaches `auto_rest_start()` (default 75%) get free time
+    /// until it drops to `auto_rest_end()` (default 50%), then they go back to their old day and night jobs.
+    /// See AutoRest.h.
     bool auto_rest_girls() const { return m_AutoRestGirls; }
     void set_auto_rest_girls(bool enabled) { m_AutoRestGirls = enabled; }
+    int auto_rest_start() const { return m_AutoRestStart; }
+    int auto_rest_end() const { return m_AutoRestEnd; }
+    /// Sets both thresholds; they are brought into their valid ranges (see auto_rest::normalize_thresholds).
+    /// If they collide, the one that was not changed by the player gives way (`end_changed`).
+    void set_auto_rest_thresholds(int start, int end, bool end_changed = false);
 
-    /// Applies the auto rest rules to all girls of the building. Called at the start of every shift.
-    void apply_auto_rest(bool is_night);
+    /// Applies the auto rest rules to all girls of the building. Called at the start and the end of every
+    /// shift, at the end of the week, and when the player turns the switch on or off.
+    void apply_auto_rest();
 
     // rules
     void set_sex_type_allowed(SKILLS sex_type, bool is_allowed=true);
@@ -223,6 +230,8 @@ private:
     bool m_HasDoneEncounter = false;
 
     bool m_AutoRestGirls = false;
+    int  m_AutoRestStart = 75;
+    int  m_AutoRestEnd   = 50;
 
     void do_daily_items(sGirl& girl);
     void handle_accommodation(sGirl& girl);

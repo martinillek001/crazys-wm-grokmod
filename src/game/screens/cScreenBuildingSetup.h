@@ -34,6 +34,7 @@ public:
 private:
     void setup_callbacks() override;
     void set_sex_type_allowed(SKILLS sex_type, bool is_forbidden);
+    void update_auto_rest_widgets();
 
     struct STCB {
         int id;

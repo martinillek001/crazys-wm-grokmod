@@ -18,6 +18,7 @@
  */
 
 #include "AutoRest.h"
+#include <algorithm>
 #include "character/sGirl.h"
 #include "IGame.h"
 #include "jobs/cJobManager.h"
@@ -52,7 +53,18 @@ void auto_rest::clear(sGirl& girl) {
     girl.m_AutoRestDayJob = girl.m_AutoRestNightJob = JOB_UNSET;
 }
 
-auto_rest::EResult auto_rest::update_girl(sGirl& girl, bool enabled, const std::function<bool(JOBS)>& may_interrupt) {
+void auto_rest::normalize_thresholds(int& start, int& end, bool keep_end) {
+    start = std::clamp(start, MIN_START_TIREDNESS, MAX_START_TIREDNESS);
+    end = std::clamp(end, 0, MAX_START_TIREDNESS - THRESHOLD_STEP);
+    if (end > start - THRESHOLD_STEP) {
+        if (keep_end) start = end + THRESHOLD_STEP;
+        else          end = start - THRESHOLD_STEP;
+    }
+}
+
+auto_rest::EResult auto_rest::update_girl(sGirl& girl, bool enabled, const std::function<bool(JOBS)>& may_interrupt,
+                                          int start, int end) {
+    normalize_thresholds(start, end);
     // 1) a shift the player has given a new job by hand is no longer ours
     bool was_resting = is_resting(girl);
     for (bool night : {false, true}) {
@@ -67,7 +79,7 @@ auto_rest::EResult auto_rest::update_girl(sGirl& girl, bool enabled, const std::
 
     // 2) resting girls go back to work when rested, or when the switch was turned off
     if (is_resting(girl)) {
-        if (!enabled || girl.tiredness() <= END_TIREDNESS) {
+        if (!enabled || girl.tiredness() <= end) {
             restore(girl);
             return EResult::BACK_TO_WORK;
         }
@@ -75,7 +87,7 @@ auto_rest::EResult auto_rest::update_girl(sGirl& girl, bool enabled, const std::
     }
 
     // 3) tired girls are sent to rest
-    if (!enabled || girl.tiredness() < START_TIREDNESS) {
+    if (!enabled || girl.tiredness() < start) {
         return EResult::NONE;
     }
 
