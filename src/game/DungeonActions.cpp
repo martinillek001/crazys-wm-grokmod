@@ -1,0 +1,281 @@
+/*
+ * Copyright 2009-2023, The Pink Petal Development Team.
+ * The Pink Petal Development Team are defined as the game's coders
+ * who meet on http://pinkpetal.org
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <http://www.gnu.org/licenses/>.
+ */
+
+#include "DungeonActions.h"
+
+#include <algorithm>
+#include <sstream>
+#include <string>
+#include "IGame.h"
+#include "cGold.h"
+#include "cTariff.h"
+#include "cGirls.h"
+#include "cGirlGangFight.h"
+#include "cGirlTorture.h"
+#include "buildings/cBuilding.h"
+#include "buildings/cDungeon.h"
+#include "character/sGirl.h"
+#include "character/cPlayer.h"
+#include "character/cGirlPool.h"
+#include "interface/constants.h"
+#include "cRng.h"
+
+extern cRng g_Dice;
+
+namespace dungeon {
+
+sSelection select(cDungeon& dungeon, const std::vector<int>& rows)
+{
+    std::vector<int> sorted = rows;
+    std::sort(sorted.begin(), sorted.end());
+    sorted.erase(std::unique(sorted.begin(), sorted.end()), sorted.end());
+
+    sSelection result;
+    int num_girls = dungeon.GetNumGirls();
+    int num_custs = dungeon.GetNumCusts();
+    for (int row : sorted) {
+        if (row < 0) continue;
+        if (row < num_girls) {
+            // note: cDungeon::GetGirl wraps around for out-of-range indices, so check the range ourselves
+            sDungeonGirl* dgirl = dungeon.GetGirl(row);
+            if (dgirl && dgirl->m_Girl) result.Girls.push_back(dgirl->m_Girl.get());
+        } else if (row - num_girls < num_custs) {
+            sDungeonCust* cust = dungeon.GetCust(row - num_girls);
+            if (cust) result.Customers.push_back(cust);
+        }
+    }
+    return result;
+}
+
+bool can_torture(const sSelection& selection)
+{
+    if (selection.empty()) return false;
+    if (g_Game->allow_cheats()) return true;
+    return std::any_of(selection.Girls.begin(), selection.Girls.end(), [](sGirl* g) { return !g->m_Tort; }) ||
+           std::any_of(selection.Customers.begin(), selection.Customers.end(), [](sDungeonCust* c) { return !c->m_Tort; });
+}
+
+namespace {
+    void enslave_customer(cDungeon& dungeon, sDungeonCust* cust)
+    {
+        /*
+        *    mod - docclox - nerfed the cash for selling a customer.
+        *    a fat smelly brothel creeper probably shouldn't raise as much as
+        *    a sexy young slavegirl. Feel free to un-nerf if you disagree.
+        */
+        long gold = (g_Dice % 200) + 63;
+        g_Game->gold().slave_sales(gold);
+        std::stringstream ss;
+        ss << "You force the customer into slavery lawfully for committing a crime against your business and sell them for "
+           << gold << " gold.";
+        g_Game->push_message(ss.str(), 0);
+        g_Game->player().evil(1);
+        dungeon.RemoveCust(cust);
+    }
+}
+
+void enslave(cDungeon& dungeon, const sSelection& selection)
+{
+    int deadcount = 0;
+    std::vector<std::string> submitted;
+
+    for (sGirl* girl : selection.Girls) {
+        if (girl->is_slave()) continue;                    // nothing to do if she's _already_ enslaved
+        if (girl->is_dead()) { deadcount++; continue; }    // likewise, dead girls can't be enslaved
+
+        std::stringstream ss;
+        switch (AttemptEscape(*girl)) {
+        case EGirlEscapeAttemptResult::SUBMITS:
+            cGirls::SetSlaveStats(*girl);
+            submitted.push_back(girl->FullName());
+            break;
+        case EGirlEscapeAttemptResult::STOPPED_BY_GOONS:
+            g_Game->player().evil(5);    // evil up the player for doing a naughty thing and adjust the girl's stats
+            cGirls::SetSlaveStats(*girl);
+            ss << girl->FullName() << " puts up a fight "
+               << "but your goons control her as the enchanted slave tattoo is placed upon her.";
+            g_Game->push_message(ss.str(), COLOR_WARNING);
+            break;
+        case EGirlEscapeAttemptResult::STOPPED_BY_PLAYER:
+            // adjust the girl's stats to reflect her new status and then evil up the player because he forced her into slavery
+            g_Game->player().evil(5);
+            cGirls::SetSlaveStats(*girl);
+            ss << girl->FullName()
+               << " breaks free from your goons' control. You restrain her personally while the slave tattoo placed upon her.";
+            g_Game->push_message(ss.str(), COLOR_WARNING);
+            break;
+        case EGirlEscapeAttemptResult::SUCCESS:
+            ss << "After defeating you goons and you, she escapes to the outside.\n";
+            ss << "She will escape for good in 6 weeks if you don't send someone after her.";
+            girl->run_away();                               // this also removes her from the dungeon
+            g_Game->player().suspicion(15);                 // suspicion goes up
+            g_Game->player().evil(15);                      // so does evil
+            g_Game->push_message(ss.str(), COLOR_WARNING);
+            break;
+        }
+    }
+
+    for (sDungeonCust* cust : selection.Customers) {
+        enslave_customer(dungeon, cust);
+    }
+
+    if (deadcount > 0) g_Game->push_message("There's not much point in using a slave tattoo on a dead body.", 0);
+
+    if (!submitted.empty()) {
+        std::stringstream ss;
+        ss << submitted.front();
+        if (submitted.size() > 1) {
+            for (std::size_t i = 1; i < submitted.size(); ++i) {
+                ss << ", " << submitted[i];
+            }
+            ss << " submit the the enchanted slave tattoo being placed upon them.";
+        } else {
+            ss << " submits the the enchanted slave tattoo being placed upon her.";
+        }
+        g_Game->push_message(ss.str(), 0);
+    }
+}
+
+int sell_slaves(cDungeon& dungeon, const sSelection& selection)
+{
+    int paid = 0, deadcount = 0;
+    std::vector<std::string> girl_names;
+    std::vector<int> sell_gold;
+    // last selected girl first, so that the order of the sale message stays the same as before
+    for (auto it = selection.Girls.rbegin(); it != selection.Girls.rend(); ++it) {
+        sGirl* girl = *it;
+        if (!girl->is_slave()) continue;                    // if she's not a slave, the player isn't allowed to sell her
+        if (girl->is_dead())                                // likewise, dead slaves can't be sold
+        {
+            deadcount++;
+            continue;
+        }
+        // she's a living slave, she's out of here
+        cGirls::UpdateAskPrice(*girl, false);
+        int cost = g_Game->tariff().slave_sell_price(*girl);
+        g_Game->gold().slave_sales(cost);
+        paid += cost;
+        girl_names.push_back(girl->FullName());
+        sell_gold.push_back(cost);
+        auto removed_girl = dungeon.RemoveGirl(girl);       // remove her from the dungeon, add her back into the general pool
+        g_Game->girl_pool().GiveGirl(removed_girl);
+    }
+    if (deadcount > 0) g_Game->push_message("Nobody is currently in the market for dead girls.", COLOR_ATTENTION);
+    if (girl_names.empty()) return 0;
+
+    std::stringstream ss;
+    ss << "You sold ";
+    if (girl_names.size() == 1) { ss << girl_names[0] << " for " << sell_gold[0] << " gold."; }
+    else
+    {
+        ss << girl_names.size() << " slaves:";
+        for (std::size_t i = 0; i < girl_names.size(); i++)
+        {
+            ss << "\n    " << girl_names[i] << "   for " << sell_gold[i] << " gold";
+        }
+        ss << "\nFor a total of " << paid << " gold.";
+    }
+    g_Game->push_message(ss.str(), 0);
+    return paid;
+}
+
+void set_feeding(cDungeon& dungeon, const sSelection& selection, bool feed)
+{
+    for (sGirl* girl : selection.Girls) {
+        sDungeonGirl* dgirl = dungeon.GetGirlByID(girl->GetID());
+        if (dgirl) dgirl->m_Feeding = feed;
+    }
+    for (sDungeonCust* cust : selection.Customers) {
+        cust->m_Feeding = feed;
+    }
+}
+
+bool torture_customer(sDungeonCust& cust)
+{
+    std::stringstream ss;
+    ss << "Customer: ";
+    if (cust.m_Tort && !g_Game->allow_cheats())         // only once a week, unless cheating is enabled
+    {
+        ss << "You may only torture someone once per week.";
+        g_Game->push_message(ss.str(), 0);
+        return false;
+    }
+    cust.m_Tort = true;        // flag the customer as tortured, decrement their health
+    cust.m_Health -= 6;
+    ss << "Screams fill the dungeon ";
+    if (cust.m_Health > 0)
+    {
+        ss << "until the customer is battered, bleeding and bruised.\nYou leave them sobbing "
+           << (cust.m_Health >= 30 ? "uncontrollably." : "and near to death.");
+    }
+    else
+    {
+        cust.m_Health = 0;
+        ss << "gradually growing softer until it stops completely.\nThey are dead.";
+        g_Game->player().evil(2);
+    }
+    g_Game->push_message(ss.str(), 0);
+    return true;
+}
+
+void torture(cDungeon& dungeon, const sSelection& selection)
+{
+    for (sGirl* girl : selection.Girls) {
+        // the torture may make her escape, which removes her from the dungeon; the selection holds
+        // pointers to the girls, so the remaining ones are not affected by that
+        if (dungeon.GetGirlPos(girl) < 0) continue;
+        cGirlTorture gt(girl);
+    }
+    for (sDungeonCust* cust : selection.Customers) {
+        if (cust->m_Tort && !g_Game->allow_cheats()) {
+            torture_customer(*cust);        // only tells the player that this is not possible
+            continue;
+        }
+        g_Game->player().evil(5);
+        torture_customer(*cust);
+    }
+}
+
+int release(cDungeon& dungeon, const sSelection& selection, cBuilding& target)
+{
+    // customers are always possible to release
+    for (auto it = selection.Customers.rbegin(); it != selection.Customers.rend(); ++it) {
+        dungeon.RemoveCust(*it);
+        // player did a nice thing: suss and evil go down :)
+        g_Game->player().suspicion(-5);
+        g_Game->player().evil(-5);
+    }
+
+    // girls only as long as there is room; last selected girl first, as before
+    int released = 0;
+    for (auto it = selection.Girls.rbegin(); it != selection.Girls.rend(); ++it) {
+        if (target.free_rooms() <= 0) {
+            g_Game->push_message("The current building has no more room.\nBuy a new one, get rid of some girls, "
+                                 "or change the building you are currently releasing girls to.", 0);
+            break;
+        }
+        auto girl = dungeon.RemoveGirl(*it);
+        if (!girl) continue;
+        target.add_girl(std::move(girl));
+        ++released;
+    }
+    return released;
+}
+
+}

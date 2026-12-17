@@ -58,13 +58,7 @@ void cScreenGangs::setup_callbacks()
     SetButtonCallback(m_WeaponUpBtn_id, [this]() {
         ForAllSelectedItems(m_GangList_id, [&](int selection) {
             sGang* gang = g_Game->gang_manager().GetGang(selection);
-            if(gang) {
-                int wlev = gang->weapon_level();
-                int cost = g_Game->tariff().goon_weapon_upgrade(wlev);
-                if (g_Game->gold().item_cost(cost) && wlev < 3)
-                {
-                    gang->set_weapon_level(wlev + 1);                }
-            }
+            if(gang) g_Game->gang_manager().UpgradeWeapons(*gang);
         });
         init(false);
     });
@@ -169,20 +163,7 @@ void cScreenGangs::init(bool back)
     DisableWidget(m_BuyHealPotBtn20_id, potions >= 200);
     DisableWidget(m_AutoBuyHealToggle_id, potions < 1);
 
-    int cost = 0;
-    if (g_Game->gang_manager().GetNumGangs() > 0)
-    {
-        for(auto& gang : g_Game->gang_manager().GetPlayerGangs()) {
-            cost += g_Game->tariff().goon_mission_cost(gang->m_MissionID);
-        }
-    }
-    ss.str(""); ss << "Weekly Cost: " << cost;
-    EditTextItem(ss.str(), m_TotalCost_id);
-    if (m_Gold_id >= 0)
-    {
-        ss.str(""); ss << "Gold: " << g_Game->gold().ival();
-        EditTextItem(ss.str(), m_Gold_id);
-    }
+    update_cost_and_gold();
 
     ClearListBox(m_GangList_id);
     int num = 0;
@@ -196,7 +177,7 @@ void cScreenGangs::init(bool back)
 
         Data[0]  = mk_text(gang->name());
         Data[1]  = mk_num(gang->m_Num);
-        Data[2]  = mk_text(short_mission_desc(gang->m_MissionID));
+        Data[2]  = mk_text(gang_mission_short_name(gang->m_MissionID));
 
         Data[3]  = mk_percent(gang->m_Skills[SKILL_COMBAT]);
         Data[4]  = mk_percent(gang->m_Skills[SKILL_MAGIC]);
@@ -259,9 +240,7 @@ void cScreenGangs::update_sliders()
 {
     int s1 = SliderValue(m_GirlsPercSlider_id);
     int s2 = SliderValue(m_ItemsPercSlider_id);
-    g_Game->gang_manager().Gang_Gets_Girls(s1);
-    g_Game->gang_manager().Gang_Gets_Items(s2 - s1);
-    g_Game->gang_manager().Gang_Gets_Beast(100 - s2);
+    g_Game->gang_manager().SetLootShares(s1, s2 - s1);
     ss.str("");
     ss << "Girls : " << g_Game->gang_manager().Gang_Gets_Girls() << "%";
     EditTextItem(ss.str(), m_GangGetsGirls_id);
@@ -293,51 +272,21 @@ void cScreenGangs::on_select_mission(int mission_id)
 
     ForAllSelectedItems(m_GangList_id, [&](int selection) {
         sGang* gang = g_Game->gang_manager().GetGang(selection);
-        /*
-        *                make sure we found the gang - pretty catastrophic
-        *                if not, so log it if we do
-        */
         if (gang == nullptr)
         {
             g_LogFile.log(ELogLevel::ERROR, "No gang for index ", selection);
             return;
         }
-        /*
-        *                if the mission id is -1, nothing else to do
-        *                (moving this to before the recruitment check
-        *                since -1 most likely means nothing selected in
-        *                the missions list)
-        */
+        // -1 most likely means that nothing is selected in the missions list
         if (mission_id == -1) { return; }
-        /*
-        *                if the gang is already doing <whatever>
-        *                then let them get on with it
-        */
-        if (gang->m_MissionID == mission_id) { return; }
-        /*
-        *                if they were recruiting, turn off the
-        *                auto-recruit flag
-        */
-        if (gang->m_MissionID == MISS_RECRUIT && gang->m_AutoRecruit)
-        {
-            gang->m_AutoRecruit = false;
-            gang->m_LastMissID = -1;
-        }
-        gang->m_MissionID = mission_id;
+        g_Game->gang_manager().SetMission(*gang, mission_id);
     });
     init(false);
+}
 
-    int cost = 0;
-    if (g_Game->gang_manager().GetNumGangs() > 0)
-    {
-        for (int i = 0; i < g_Game->gang_manager().GetNumGangs(); i++)
-        {
-            sGang* g = g_Game->gang_manager().GetGang(i);
-            cost += g_Game->tariff().goon_mission_cost(g->m_MissionID);
-        }
-    }
-    ss.str("");
-    ss << "Weekly Cost: " << cost;
+void cScreenGangs::update_cost_and_gold()
+{
+    ss.str(""); ss << "Weekly Cost: " << g_Game->gang_manager().WeeklyMissionCost();
     EditTextItem(ss.str(), m_TotalCost_id);
     if (m_Gold_id >= 0)
     {
@@ -346,52 +295,10 @@ void cScreenGangs::on_select_mission(int mission_id)
     }
 }
 
-std::string cScreenGangs::mission_desc(int mid)
-{
-    switch (mid) {
-    case MISS_GUARDING:        return "Your men will guard your property.";
-    case MISS_SABOTAGE:        return "Your men will move about town and destroy and loot enemy businesses.";
-    case MISS_SPYGIRLS:        return "Your men will spy on your working girls, looking for the ones who take extra for themselves.";
-    case MISS_CAPTUREGIRL:    return "Your men will set out to re-capture any girls who have recently run away.";
-    case MISS_EXTORTION:    return "Sends your men out to force local gangs out of their areas of town.";
-    case MISS_PETYTHEFT:    return "Your men will mug people in the street.";
-    case MISS_GRANDTHEFT:    return "Your men will attempt to rob a bank or other risky place with high rewards.";
-    case MISS_KIDNAPP:        return "Your men will kidnap beggar, homeless or lost girls from the street and also lure other girls into working for you.";
-    case MISS_CATACOMBS:    return "Your men will explore the catacombs for treasure.";
-    case MISS_RECRUIT:        return "Your men will replace their missing men (up to " + std::to_string(sGang::max_members()) + ").";
-    case MISS_TRAINING:        return "Your men will improve their skills slightly (1-" + std::to_string(sGang::max_members()) + " members ok).";
-    case MISS_SERVICE:        return "Your men will help out in the community (1-" + std::to_string(sGang::max_members()) + " members ok).";
-    default:
-        break;
-    }
-    ss.str(""); ss << "Error: unexpected mission ID: " << mid;
-    return ss.str();
-}
-
-std::string cScreenGangs::short_mission_desc(int mid)
-{
-    switch (mid)
-    {
-    case MISS_GUARDING:        return "Guarding";
-    case MISS_SABOTAGE:        return "Sabotaging";
-    case MISS_SPYGIRLS:        return "Watching Girls";
-    case MISS_CAPTUREGIRL:    return "Finding escaped girls";
-    case MISS_EXTORTION:    return "Acquiring Territory";
-    case MISS_PETYTHEFT:    return "Mugging people";
-    case MISS_GRANDTHEFT:    return "Robbing places";
-    case MISS_KIDNAPP:        return "Kidnapping Girls";
-    case MISS_CATACOMBS:    return "Exploring Catacombs";
-    case MISS_TRAINING:        return "Training Skills";
-    case MISS_RECRUIT:        return "Recruiting Men";
-    case MISS_SERVICE:        return "Serving the Community";
-    default:                return "Error: Unknown";
-    }
-}
-
 int cScreenGangs::set_mission_desc(int mid)
 {
     int price = g_Game->tariff().goon_mission_cost(mid);            // OK: get the difficulty-adjusted price for this mission
-    std::string desc = mission_desc(mid);                    // and get a description of the mission
+    std::string desc = gang_mission_description(mid);                    // and get a description of the mission
     ss.str(""); ss << desc << " (" << price << "g)";                // stick 'em both together ...
     EditTextItem(ss.str(), m_MissionDescription_id);                // ... and set the text field
     return price;                                        // return the mission price
@@ -399,20 +306,11 @@ int cScreenGangs::set_mission_desc(int mid)
 
 void cScreenGangs::hire_recruitable()
 {
-    int max_hire = g_Game->gang_manager().GetNumHireableGangs();
-    std::vector<int> translate(max_hire);
-    for(int i = 0; i < max_hire; ++i) {
-        translate[i] = i;
-    }
-
+    std::vector<int> selected;
     ForAllSelectedItems(m_RecruitList_id, [&](int sel_recruit) {
-        if ((g_Game->gang_manager().GetNumGangs() >= g_Game->gang_manager().GetMaxNumGangs()) || (sel_recruit == -1)) return;
-        int translated = translate.at(sel_recruit);
-        g_Game->gang_manager().HireGang(translated);
-        for(int i = sel_recruit; i < max_hire; ++i) {
-            --translate[i];
-        }
+        if (sel_recruit != -1) selected.push_back(sel_recruit);
     });
+    g_Game->gang_manager().HireGangs(std::move(selected));
 
     init(false);
 }
@@ -436,10 +334,7 @@ void cScreenGangs::update_wpn_info() {
         sGang* gang = g_Game->gang_manager().GetGang(selection);
         if(gang) {
             ss << gang->weapon_level() << " ";
-            if ( gang->weapon_level() < 3)
-            {
-                wpn_cost += g_Game->tariff().goon_weapon_upgrade(gang->weapon_level());
-            }
+            wpn_cost += cGangManager::WeaponUpgradeCost(*gang);
         }
     });
 

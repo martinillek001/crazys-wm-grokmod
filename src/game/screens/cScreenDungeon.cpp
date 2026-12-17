@@ -25,12 +25,8 @@
 #include "buildings/cBuildingManager.h"
 #include "buildings/cDungeon.h"
 #include "character/cPlayer.h"
-#include "cTariff.h"
-#include "cGirlGangFight.h"
-#include "cGirlTorture.h"
+#include "DungeonActions.h"
 #include "IGame.h"
-
-extern cRng                    g_Dice;
 
 static std::stringstream ss;
 
@@ -81,12 +77,12 @@ void cScreenDungeon::setup_callbacks()
     });
 
     SetButtonCallback(m_StopFeedingBtn_id, [this]() {
-        stop_feeding();
+        set_feeding(false);
         selection = -1;
     });
 
     SetButtonCallback(m_AllowFoodBtn_id, [this]() {
-        start_feeding();
+        set_feeding(true);
         selection = -1;
     });
 
@@ -98,6 +94,7 @@ void cScreenDungeon::setup_callbacks()
     SetButtonCallback(m_TortureBtn_id, [this]() {
         torture();
         selection = -1;
+        init(false);
     });
 
     SetButtonCallback(m_ReleaseBtn_id, [this]() {
@@ -298,146 +295,23 @@ int cScreenDungeon::view_girl()
     return Return;
 }
 
-int cScreenDungeon::enslave_customer(int girls_removed, int custs_removed)
+dungeon::sSelection cScreenDungeon::selected_prisoners()
 {
-    /*
-    *    mod - docclox - nerfed the cash for selling a customer.
-    *    a fat smelly brothel creeper probably shouldn't raise as much as
-    *    a sexy young slavegirl. Feel free to un-nerf if you disagree.
-    */
-    long gold = (g_Dice % 200) + 63;
-    g_Game->gold().slave_sales(gold);
-    ss.str("");    ss << "You force the customer into slavery lawfully for committing a crime against your business and sell them for " << gold << " gold.";
-    push_message(ss.str(), 0);
-    g_Game->player().evil(1);
-    int customer_index = selection - g_Game->dungeon().GetNumGirls();    // get the index of the about-to-be-sold customer
-    customer_index += girls_removed;
-    customer_index -= custs_removed;
-    sDungeonCust* cust = g_Game->dungeon().GetCust(customer_index);        // get the customer record
-    g_Game->dungeon().RemoveCust(cust);        // remove the customer from the dungeon room for an overload here
-    return 0;
+    std::vector<int> rows;
+    ForAllSelectedItems(m_GirlList_id, [&](int sel) { rows.push_back(sel); });
+    return dungeon::select(g_Game->dungeon(), rows);
 }
+
 int cScreenDungeon::enslave()
 {
-    int numCustsRemoved = 0;
-    int numGirlsRemoved = 0;
-    int deadcount = 0;
-
-    std::vector<std::string> submitted;
-
-    // roll on vectors!
-    ForAllSelectedItems(m_GirlList_id, [&](int selection) {
-        if ((selection - (g_Game->dungeon().GetNumGirls() + numGirlsRemoved)) >= 0)    // it is a customer
-        {
-            enslave_customer(numGirlsRemoved, numCustsRemoved);
-            numCustsRemoved++;
-            return;
-        }
-        // it is a girl
-        sGirl *girl = g_Game->dungeon().GetGirl(selection - numGirlsRemoved)->m_Girl.get();
-        if (girl->is_slave()) return;                    // nothing to do if she's _already_ enslaved
-        if (girl->is_dead()) { deadcount++; return; }    // likewise, dead girls can't be enslaved
-
-        auto result = AttemptEscape(*girl);
-        switch(result) {
-        case EGirlEscapeAttemptResult::SUBMITS:
-            cGirls::SetSlaveStats(*girl);
-            submitted.push_back(girl->FullName());
-            break;
-        case EGirlEscapeAttemptResult::STOPPED_BY_GOONS:
-            g_Game->player().evil(5);    // evil up the player for doing a naughty thing and adjust the girl's stats
-            cGirls::SetSlaveStats(*girl);
-            ss.str("");
-            ss << girl->FullName() << " puts up a fight "
-               << "but your goons control her as the enchanted slave tattoo is placed upon her.";
-            push_message(ss.str(), COLOR_WARNING);    // and queue the message
-            break;
-        case EGirlEscapeAttemptResult::STOPPED_BY_PLAYER:
-            // adjust the girl's stats to reflect her new status and then evil up the player because he forced her into slavery
-            g_Game->player().evil(5);
-            cGirls::SetSlaveStats(*girl);
-            ss.str("");
-            ss << girl->FullName()
-               << " breaks free from your goons' control. You restrain her personally while the slave tattoo placed upon her.";
-            push_message(ss.str(), COLOR_WARNING);
-            break;
-        case EGirlEscapeAttemptResult::SUCCESS:
-            ss.str("");
-            ss << "After defeating you goons and you, she escapes to the outside.\n";
-            ss << "She will escape for good in 6 weeks if you don't send someone after her.";
-            girl->run_away();
-            numGirlsRemoved++;
-            g_Game->player().suspicion(15);                    // suspicion goes up
-            g_Game->player().evil(15);                        // so does evil
-            push_message(ss.str(), COLOR_WARNING);    // add to the message queue
-        }
-    });
-    if (deadcount > 0) push_message("There's not much point in using a slave tattoo on a dead body.", 0);
-
-    if(!submitted.empty()) {
-        ss.str("");
-        ss << submitted.front();
-        if (submitted.size() > 1) {
-            for(int i = 1; i < submitted.size(); ++i) {
-                ss << ", " << submitted[i];
-            }
-            ss << " submit the the enchanted slave tattoo being placed upon them.";
-        } else {
-            ss << " submits the the enchanted slave tattoo being placed upon her.";
-        }
-        push_message(ss.str(), 0);
-    }
-
+    dungeon::enslave(g_Game->dungeon(), selected_prisoners());
     init(false);
     return Return;
 }
 
 void cScreenDungeon::sell_slaves()
 {
-    int paid = 0, count = 0, deadcount = 0;
-    std::vector<int> girl_array;
-    get_selected_girls(&girl_array);  // get and sort array of girls/customers
-    std::vector<std::string> girl_names;
-    std::vector<int> sell_gold;
-    for (int i = girl_array.size(); i-- > 0;)
-    {
-        selection = girl_array[i];
-        if ((selection - g_Game->dungeon().GetNumGirls()) >= 0) continue;    // if this is a customer, we skip to the next list entry
-
-        sGirl *girl = g_Game->dungeon().GetGirl(selection)->m_Girl.get();                                // and get the sGirl
-
-        if (!girl->is_slave()) continue;                    // if she's not a slave, the player isn't allowed to sell her
-        if (girl->is_dead())                                        // likewise, dead slaves can't be sold
-        {
-            deadcount++;
-            continue;
-        }
-        // she's a living slave, she's out of here
-        cGirls::UpdateAskPrice(*girl, false);
-        int cost = g_Game->tariff().slave_sell_price(*girl);                    // get the sell price of the girl. This is a little on the occult side
-        g_Game->gold().slave_sales(cost);
-        paid += cost;
-        count++;
-        auto removed_girl = g_Game->dungeon().RemoveGirl(g_Game->dungeon().GetGirl(selection));    // remove her from the dungeon, add her back into the general pool
-        girl_names.push_back(girl->FullName());
-        sell_gold.push_back(cost);
-        g_Game->girl_pool().GiveGirl(removed_girl);
-    }
-    if (deadcount > 0) push_message("Nobody is currently in the market for dead girls.", COLOR_ATTENTION);
-    if (count <= 0) return;
-
-    ss.str(""); ss << "You sold ";
-    if (count == 1)        { ss << girl_names[0] << " for " << sell_gold[0] << " gold."; }
-    else
-    {
-        ss << count << " slaves:";
-        for (int i = 0; i < count; i++)
-        {
-            ss << "\n    " << girl_names[i] << "   for " << sell_gold[i] << " gold";
-        }
-        ss << "\nFor a total of " << paid << " gold.";
-    }
-    push_message(ss.str(), 0);
+    if (dungeon::sell_slaves(g_Game->dungeon(), selected_prisoners()) <= 0) return;
     selection = -1;
     init(false);
 }
@@ -462,52 +336,13 @@ void cScreenDungeon::select_all_customers()
 }
 
 
-void cScreenDungeon::stop_feeding()
+void cScreenDungeon::set_feeding(bool feed)
 {
-    ForAllSelectedItems(m_GirlList_id, [&](int selection) {
-        g_Game->dungeon().SetFeeding(selection, false);
-        SetSelectedItemColumnText(m_GirlList_id, selection, "No", "Feeding");
+    dungeon::set_feeding(g_Game->dungeon(), selected_prisoners(), feed);
+    ForAllSelectedItems(m_GirlList_id, [&](int sel) {
+        SetSelectedItemColumnText(m_GirlList_id, sel, feed ? "Yes" : "No", "Feeding");
     });
     selection_change();
-}
-
-void cScreenDungeon::start_feeding()
-{
-    ForAllSelectedItems(m_GirlList_id, [&](int selection) {
-        g_Game->dungeon().SetFeeding(selection, true);
-        SetSelectedItemColumnText(m_GirlList_id, selection, "Yes", "Feeding");
-    });
-    selection_change();
-}
-
-void cScreenDungeon::torture_customer(int girls_removed)
-{
-    ss.str("Customer: ");
-    int cust_index = selection - g_Game->dungeon().GetNumGirls() + girls_removed;    // get the index number for the customer
-    sDungeonCust* cust = g_Game->dungeon().GetCust(cust_index);                        // get the customer record from the dungeon
-
-    if (!cust) return;
-    if (cust->m_Tort && !g_Game->allow_cheats())         // don't let the PL torture more than once a day (unless cheating is enabled)
-    {
-        ss << "You may only torture someone once per week.";
-        push_message(ss.str(), 0);
-        return;
-    }
-    cust->m_Tort = true;        // flag the customer as tortured, decrement his health
-    cust->m_Health -= 6;
-    ss << "Screams fill the dungeon ";
-    if (cust->m_Health > 0)
-    {
-        ss << "until the customer is battered, bleeding and bruised.\nYou leave them sobbing "
-            << (cust->m_Health >= 30 ? "uncontrollably." : "and near to death.");
-    }
-    else
-    {
-        cust->m_Health = 0;
-        ss<<" gradually growing softer until it stops completely.\nThey are dead.";
-        g_Game->player().evil(2);
-    }
-    push_message(ss.str(), 0);
 }
 
 /*
@@ -517,45 +352,12 @@ void cScreenDungeon::torture_customer(int girls_removed)
 */
 bool cScreenDungeon::torture_possible()
 {
-    int nNumGirls = g_Game->dungeon().GetNumGirls();
-    bool can_torture = false;
-    ForAllSelectedItems(m_GirlList_id, [&](int nSelection) {
-        bool not_yet_tortured = false;
-        // get the customer or girl under selection and find out if they've been tortured this turn
-        if (nSelection >= nNumGirls)
-        {
-            sDungeonCust* dcust = g_Game->dungeon().GetCust(nSelection - nNumGirls);
-            assert(dcust);
-            if(dcust) not_yet_tortured = !dcust->m_Tort;
-        }
-        else
-        {
-            sDungeonGirl* dgirl = g_Game->dungeon().GetGirl(nSelection);
-            assert(dgirl);
-            if(dgirl) not_yet_tortured = !dgirl->m_Girl->m_Tort;
-        }
-        if (not_yet_tortured) can_torture = true;    // we only need one torturable prisoner so if we found one, we can go home
-    });
-    return false;                            // we only get here if no-one in the list was torturable
+    return dungeon::can_torture(selected_prisoners());
 }
 
 void cScreenDungeon::torture()
 {
-    int pos = 0;
-    int numGirlsRemoved = 0;
-
-    ForAllSelectedItems(m_GirlList_id, [&](int nSelection) {
-        // if it's a customer, we have a separate routine
-        if ((selection - (g_Game->dungeon().GetNumGirls() + numGirlsRemoved)) >= 0)
-        {
-            g_Game->player().evil(5);
-            torture_customer(numGirlsRemoved);
-            return;
-        }
-        // If we get here, it's a girl
-        sDungeonGirl* dgirl = g_Game->dungeon().GetGirl(selection - numGirlsRemoved);
-        cGirlTorture gt(dgirl);
-    });
+    dungeon::torture(g_Game->dungeon(), selected_prisoners());
 }
 
 void cScreenDungeon::change_release(BuildingType building, int index)
@@ -566,34 +368,7 @@ void cScreenDungeon::change_release(BuildingType building, int index)
 
 void cScreenDungeon::release()
 {
-    std::vector<int> girl_array;
-    get_selected_girls(&girl_array);            // get and sort array of girls/customers
-    for (int i = girl_array.size(); i--> 0;)
-    {
-        selection = girl_array[i];
-        // check in case its a customer
-        if ((selection - g_Game->dungeon().GetNumGirls()) >= 0)
-        {
-            int num = selection - g_Game->dungeon().GetNumGirls();
-            sDungeonCust* cust = g_Game->dungeon().GetCust(num);
-            g_Game->dungeon().RemoveCust(cust);
-            // player did a nice thing: suss and evil go down :)
-            g_Game->player().suspicion(-5);
-            g_Game->player().evil(-5);
-            continue;
-        }
-
-        // if there's room, remove her from the dungeon and add her to the current brothel
-        int num = selection;
-        if ((m_ReleaseBuilding->free_rooms()) > 0)
-        {
-            g_Game->dungeon().ReleaseGirl(num, *m_ReleaseBuilding);
-            continue;
-        }
-        // if we run out of space
-        push_message("The current building has no more room.\nBuy a new one, get rid of some girls, or change the building you are currently releasing girls to.", 0);
-        break;        // no point in running round the loop any further we're out of space
-    }
+    dungeon::release(g_Game->dungeon(), selected_prisoners(), *m_ReleaseBuilding);
 }
 
 void cScreenDungeon::talk()
@@ -624,14 +399,6 @@ void cScreenDungeon::update_image()
     {
         HideWidget(m_MainImageId, true);
     }
-}
-
-void cScreenDungeon::get_selected_girls(std::vector<int> *girl_array)
-{  // take passed vector and fill it with sorted list of girl/customer IDs
-    ForAllSelectedItems(m_GirlList_id, [&](int sel) {
-        girl_array->push_back(sel);
-    });
-    sort(girl_array->begin(), girl_array->end());
 }
 
 sGirl* cScreenDungeon::get_image_girl() {

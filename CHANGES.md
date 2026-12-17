@@ -26,6 +26,13 @@ Implemented by Whoremaster (PRs #1-#5).
   `cScreenSlaveMarket` now only collects the selected girls and updates itself. The disposition thresholds are in one
   place (`slave_market::disposition_level`), and the unused `get_buy_slave_string` was removed. Covered by the new
   `SlaveMarketPurchaseTests.cpp`. Behaviour is unchanged, except for the small text fixes listed under Bugfixes.
+* The game logic of the gang and dungeon screens moved out of the user interface. `cGangManager` now has
+  `UpgradeWeapons`, `WeaponUpgradeCost`, `SetMission`, `WeeklyMissionCost`, `SetLootShares` and `HireGangs`, and the
+  mission texts are `gang_mission_description` / `gang_mission_short_name` in `cGangs.h`. The dungeon actions (enslave,
+  sell, feed, torture, release) are in the new `dungeon` namespace (`DungeonActions.h/.cpp`); they work on the selected
+  girls and customers directly instead of on list positions, so removing one prisoner can no longer shift the others.
+  `cScreenGangs` and `cScreenDungeon` now only collect the selection and update themselves. Covered by the new
+  `GangDungeonActionsTests.cpp`. Behaviour is unchanged, except for the fixes listed under Bugfixes.
 
 ## Bugfixes
 * Fixed building with modern compilers and libraries: missing `<cstdint>` includes, `SDL_ttf`
@@ -203,6 +210,15 @@ Implemented by Whoremaster (PRs #1-#5).
 * Slave market: buying girls for a building without any free room now says "The current building has no more room"
   instead of "does not have enough room for all the girls"; the first message was only shown for overfull buildings.
   The clinic checkup text no longer ends with two periods for girls with an unknown disease.
+* Gang screen: upgrading the weapons of several selected gangs at once charged the player for gangs whose weapons
+  were already at the maximum level, without upgrading them.
+* Dungeon screen: selling several customers into slavery at once paid for each of them, but removed customers counted
+  from the one that was clicked last instead of the selected ones, or none at all.
+* Dungeon screen: the torture button was always disabled, because the check for "anyone selected who has not been
+  tortured this week" always returned false. Had it been enabled, it would have tortured the prisoner that
+  was clicked last once for every selected prisoner. The player can
+  torture prisoners from the dungeon screen again; the list is refreshed afterwards, torturing a customer no longer adds
+  evil when it is refused (once per week), and the customer torture message starts with "Customer:" again.
 
 ## Performance
 * Animated images and videos no longer allocate and fill a vector of all frame delays and sum up the length of the

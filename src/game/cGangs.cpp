@@ -302,3 +302,41 @@ void sGang::AddMessage(std::string message, EEventType event_type) {
 int sGang::max_members() {
     return g_Game->settings().get_integer(settings::GANG_MAX_MEMBERS);
 }
+
+std::string gang_mission_description(int mission_id)
+{
+    switch (mission_id) {
+    case MISS_GUARDING:     return "Your men will guard your property.";
+    case MISS_SABOTAGE:     return "Your men will move about town and destroy and loot enemy businesses.";
+    case MISS_SPYGIRLS:     return "Your men will spy on your working girls, looking for the ones who take extra for themselves.";
+    case MISS_CAPTUREGIRL:  return "Your men will set out to re-capture any girls who have recently run away.";
+    case MISS_EXTORTION:    return "Sends your men out to force local gangs out of their areas of town.";
+    case MISS_PETYTHEFT:    return "Your men will mug people in the street.";
+    case MISS_GRANDTHEFT:   return "Your men will attempt to rob a bank or other risky place with high rewards.";
+    case MISS_KIDNAPP:      return "Your men will kidnap beggar, homeless or lost girls from the street and also lure other girls into working for you.";
+    case MISS_CATACOMBS:    return "Your men will explore the catacombs for treasure.";
+    case MISS_RECRUIT:      return "Your men will replace their missing men (up to " + std::to_string(sGang::max_members()) + ").";
+    case MISS_TRAINING:     return "Your men will improve their skills slightly (1-" + std::to_string(sGang::max_members()) + " members ok).";
+    case MISS_SERVICE:      return "Your men will help out in the community (1-" + std::to_string(sGang::max_members()) + " members ok).";
+    default:                return "Error: unexpected mission ID: " + std::to_string(mission_id);
+    }
+}
+
+std::string gang_mission_short_name(int mission_id)
+{
+    switch (mission_id) {
+    case MISS_GUARDING:     return "Guarding";
+    case MISS_SABOTAGE:     return "Sabotaging";
+    case MISS_SPYGIRLS:     return "Watching Girls";
+    case MISS_CAPTUREGIRL:  return "Finding escaped girls";
+    case MISS_EXTORTION:    return "Acquiring Territory";
+    case MISS_PETYTHEFT:    return "Mugging people";
+    case MISS_GRANDTHEFT:   return "Robbing places";
+    case MISS_KIDNAPP:      return "Kidnapping Girls";
+    case MISS_CATACOMBS:    return "Exploring Catacombs";
+    case MISS_TRAINING:     return "Training Skills";
+    case MISS_RECRUIT:      return "Recruiting Men";
+    case MISS_SERVICE:      return "Serving the Community";
+    default:                return "Error: Unknown";
+    }
+}

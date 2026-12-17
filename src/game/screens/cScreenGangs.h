@@ -29,8 +29,6 @@ public:
     void init(bool back) override;
 
     int set_mission_desc(int mid);
-    std::string mission_desc(int mid);
-    std::string short_mission_desc(int mid);
 
     void buy_nets(int buynets);
 
@@ -43,9 +41,9 @@ public:
     void update_sliders();
     void update_wpn_info();
     void update_recruit_btn();
+    void update_cost_and_gold();
 
 private:
     void setup_callbacks() override;
-    int        sel_pos;
     void hire_recruitable();
 };

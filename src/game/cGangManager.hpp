@@ -49,6 +49,23 @@ class cGangManager {
         int  GetHealingRestock() const {return m_KeepHealStocked;}
         int  BuyHealingPotions(int amount, bool autobuy);
 
+        // actions of the gang management screen
+        /// The price of upgrading the weapons of `gang` by one level, or 0 if they are already at the maximum level.
+        static int WeaponUpgradeCost(const sGang& gang);
+        /// Upgrades the weapons of `gang` by one level if they are below the maximum level and the player can pay for
+        /// it. Returns whether they were upgraded; the player is only charged if they were.
+        bool UpgradeWeapons(sGang& gang);
+        /// Sends `gang` on the mission `mission_id`. If the gang was recruiting automatically, that is turned off.
+        void SetMission(sGang& gang, int mission_id);
+        /// The total weekly cost of the missions of all of the player's gangs.
+        int WeeklyMissionCost();
+        /// Sets how the loot of the gangs is shared: `girls` percent girls, `items` percent items and the rest beasts.
+        /// Both values are clamped so that the shares are between 0 and 100 and add up to 100.
+        void SetLootShares(int girls, int items);
+        /// Hires the hireable gangs at `indices` (positions in the list of hireable gangs before any of them is hired).
+        /// Stops once the player has the maximum number of gangs. Returns the number of hired gangs.
+        int HireGangs(std::vector<int> indices);
+
         bool losegang(const sGang& gang);
         void check_gang_recruit(sGang& gang);
         void GangStartOfShift();

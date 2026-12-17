@@ -19,6 +19,7 @@
 
 #pragma once
 
+#include <string>
 #include <vector>
 #include <memory>
 #include <tinyxml2.h>
@@ -64,8 +65,9 @@ public:
     int members() const;
 
     // weapons
+    static constexpr int MAX_WEAPON_LEVEL = 3;
     int weapon_level() const { return m_WpnLevel; }
-    void set_weapon_level(int lvl) { m_WpnLevel = std::min(lvl, 3); }
+    void set_weapon_level(int lvl) { m_WpnLevel = std::min(lvl, MAX_WEAPON_LEVEL); }
 
     int magic()   const  { return m_Skills[SKILL_MAGIC]; }
     int combat()  const  { return m_Skills[SKILL_COMBAT]; }
@@ -121,3 +123,8 @@ private:
 
     cEvents m_Events;
 };
+
+/// The description of a gang mission, as shown to the player when choosing a mission.
+std::string gang_mission_description(int mission_id);
+/// The short name of what a gang on a mission is doing, e.g. "Guarding", as shown in the list of gangs.
+std::string gang_mission_short_name(int mission_id);

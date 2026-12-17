@@ -3,8 +3,10 @@
 #include "buildings/cBuildingManager.h"
 #include "cRival.h"
 #include "cTariff.h"
+#include "cGold.h"
 #include "gang_missions.h"
 #include "IGame.h"
+#include <algorithm>
 #include <fstream>
 #include <utils/DirPath.h>
 #include <utils/string.hpp>
@@ -653,6 +655,67 @@ int cGangManager::BuyNets(int amount, bool autobuy)
     }
 
     return amount;
+}
+
+int cGangManager::WeaponUpgradeCost(const sGang& gang)
+{
+    if (gang.weapon_level() >= sGang::MAX_WEAPON_LEVEL) return 0;
+    return g_Game->tariff().goon_weapon_upgrade(gang.weapon_level());
+}
+
+bool cGangManager::UpgradeWeapons(sGang& gang)
+{
+    // check the level first: the player must not pay for an upgrade that cannot happen
+    if (gang.weapon_level() >= sGang::MAX_WEAPON_LEVEL) return false;
+    if (!g_Game->gold().item_cost(WeaponUpgradeCost(gang))) return false;
+    gang.set_weapon_level(gang.weapon_level() + 1);
+    return true;
+}
+
+void cGangManager::SetMission(sGang& gang, int mission_id)
+{
+    if (gang.m_MissionID == mission_id) return;
+    // if they were recruiting, turn off the auto-recruit flag
+    if (gang.m_MissionID == MISS_RECRUIT && gang.m_AutoRecruit)
+    {
+        gang.m_AutoRecruit = false;
+        gang.m_LastMissID = -1;
+    }
+    gang.m_MissionID = mission_id;
+}
+
+int cGangManager::WeeklyMissionCost()
+{
+    int cost = 0;
+    for (auto& gang : m_PlayersGangs) {
+        cost += g_Game->tariff().goon_mission_cost(gang->m_MissionID);
+    }
+    return cost;
+}
+
+void cGangManager::SetLootShares(int girls, int items)
+{
+    girls = std::max(0, std::min(girls, 100));
+    items = std::max(0, std::min(items, 100 - girls));
+    m_Gang_Gets_Girls = girls;
+    m_Gang_Gets_Items = items;
+    m_Gang_Gets_Beast = 100 - girls - items;
+}
+
+int cGangManager::HireGangs(std::vector<int> indices)
+{
+    // hiring a gang removes it from the list, so later entries move up by one for every gang hired before them
+    std::sort(indices.begin(), indices.end());
+    indices.erase(std::unique(indices.begin(), indices.end()), indices.end());
+    int hired = 0;
+    for (int index : indices) {
+        if (GetNumGangs() >= GetMaxNumGangs()) break;
+        int current = index - hired;
+        if (index < 0 || current >= GetNumHireableGangs()) continue;
+        HireGang(current);
+        ++hired;
+    }
+    return hired;
 }
 
 int cGangManager::BuyHealingPotions(int amount, bool autobuy)
