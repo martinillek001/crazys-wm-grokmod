@@ -45,6 +45,9 @@ Implemented by Whoremaster (PRs #1-#5).
   they would for the player. `scripting::answer_headless_dialogs()` clicks through the queue (messages are closed,
   the first option is picked), and `cGame::NextWeek` calls it at the end of a headless week. The game with UI is
   unchanged. Covered by a new test in `scripting_tests.cpp`. (Implemented by Whoremaster)
+* The test "estimated refusal chance shown in the job lists" failed in about 4 of 60 runs. It used a random girl, and
+  traits like Meek, Dependent or Mind Fucked kept her effective obedience at 100 even when the test set the base value
+  to 10, so both estimates were 0. It now uses a girl without traits. (Implemented by Whoremaster)
 * `cGame` messaging is decoupled from the window manager via the new `IMessageSink` interface
   and `has_window_manager()`. Without a UI, messages go to the log, so `cGame::NextWeek()` can
   run in headless unit tests; behaviour in the game with UI is unchanged. (PR #4)

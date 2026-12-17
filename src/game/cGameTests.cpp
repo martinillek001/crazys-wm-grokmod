@@ -546,7 +546,18 @@ TEST_CASE("girls earn money after saving and loading a game") {
 TEST_CASE("estimated refusal chance shown in the job lists") {
     HeadlessGame game;
     auto& brothel = g_Game->buildings().get_building(0);
-    auto& girl = add_cleaner(brothel);
+    // Not a random girl: traits like Meek, Dependent or Mind Fucked raise her effective obedience, so lowering the
+    // base value would not always lower the obedience the estimate sees (that made this test fail now and then).
+    auto plain = std::make_shared<sGirl>(false);
+    plain->set_stat(STAT_HEALTH, 100);
+    plain->set_stat(STAT_TIREDNESS, 0);
+    plain->set_stat(STAT_OBEDIENCE, 100);
+    plain->set_stat(STAT_PCLOVE, 100);
+    brothel.add_girl(plain);
+    plain->m_DayJob = JOB_CLEANING;
+    plain->m_NightJob = JOB_CLEANING;
+    auto& girl = *plain;
+    REQUIRE(girl.get_mod_stat(STAT_OBEDIENCE) == 0);
     auto& jobs = g_Game->job_manager();
     const auto* cleaning = jobs.get_job(JOB_CLEANING);
     REQUIRE(cleaning != nullptr);
