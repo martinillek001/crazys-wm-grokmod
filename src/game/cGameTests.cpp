@@ -37,6 +37,8 @@
 #include "character/cPlayer.h"
 #include "cEvents.h"
 #include "jobs/cJobManager.h"
+#include "character/sanity.h"
+#include "traits/ids.h"
 #include "jobs/IGenericJob.h"
 #include "character/obedience.h"
 #include "cRng.h"
@@ -943,3 +945,85 @@ TEST_CASE("very horny girls") {
     }
 }
 
+
+// ---------------------------------------------------------------------------------------------------------------
+// Sanity
+// ---------------------------------------------------------------------------------------------------------------
+
+TEST_CASE("sanity affects work and can break a girl") {
+    HeadlessGame game;
+    sGirl girl(false);
+    girl.set_stat(STAT_HEALTH, 100);
+
+    SUBCASE("performance penalty starts below -25") {
+        girl.set_stat(STAT_SANITY, 0);
+        CHECK(sanity::performance_penalty(girl) == 0);
+        girl.set_stat(STAT_SANITY, -25);
+        CHECK(sanity::performance_penalty(girl) == 0);
+        girl.set_stat(STAT_SANITY, -45);
+        CHECK(sanity::performance_penalty(girl) == 10);
+        girl.set_stat(STAT_SANITY, -100);
+        CHECK(sanity::performance_penalty(girl) == 37);
+    }
+
+    SUBCASE("breakdowns only happen below -50") {
+        girl.set_stat(STAT_SANITY, -49);
+        CHECK(sanity::breakdown_chance(girl) == 0);
+        girl.set_stat(STAT_SANITY, -50);
+        CHECK(sanity::breakdown_chance(girl) == 5);
+        girl.set_stat(STAT_SANITY, -100);
+        CHECK(sanity::breakdown_chance(girl) == 30);
+    }
+
+    SUBCASE("a happy girl recovers, a miserable one declines") {
+        girl.set_stat(STAT_SANITY, -10);
+        girl.set_stat(STAT_HAPPINESS, 90);
+        sanity::handle_weekly(girl);
+        CHECK(girl.sanity() == -9);
+        girl.set_stat(STAT_HAPPINESS, 5);
+        sanity::handle_weekly(girl);
+        CHECK(girl.sanity() == -10);
+    }
+
+    SUBCASE("sanity can be negative") {
+        girl.set_stat(STAT_SANITY, -80);
+        CHECK(girl.sanity() == -80);
+    }
+}
+
+TEST_CASE("therapy treatments can be assigned for the problems they treat") {
+    HeadlessGame game;
+    auto& jobs = g_Game->job_manager();
+    sGirl girl(false);
+    girl.set_stat(STAT_HEALTH, 100);
+    girl.set_stat(STAT_SANITY, 0);
+    const auto* therapy = jobs.get_job(JOB_THERAPY);
+    const auto* extreme = jobs.get_job(JOB_EXTHERAPY);
+    const auto* rehab = jobs.get_job(JOB_REHAB);
+    REQUIRE(therapy);
+    REQUIRE(extreme);
+    REQUIRE(rehab);
+
+    // nothing to treat
+    CHECK_FALSE(therapy->IsJobValid(girl, false).IsValid);
+    CHECK_FALSE(extreme->IsJobValid(girl, false).IsValid);
+    CHECK_FALSE(rehab->IsJobValid(girl, false).IsValid);
+
+    SUBCASE("traits") {
+        // These used to be listed in a part of the file that was never read, so the treatments could never be given.
+        girl.gain_trait(traits::NERVOUS);
+        CHECK(therapy->IsJobValid(girl, false).IsValid);
+        girl.gain_trait(traits::ALCOHOLIC);
+        CHECK(rehab->IsJobValid(girl, false).IsValid);
+        girl.gain_trait(traits::MIND_FUCKED);
+        CHECK(extreme->IsJobValid(girl, false).IsValid);
+    }
+
+    SUBCASE("sanity") {
+        girl.set_stat(STAT_SANITY, -10);
+        CHECK(therapy->IsJobValid(girl, false).IsValid);
+        CHECK_FALSE(extreme->IsJobValid(girl, false).IsValid);
+        girl.set_stat(STAT_SANITY, -60);
+        CHECK(extreme->IsJobValid(girl, false).IsValid);
+    }
+}

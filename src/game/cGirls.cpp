@@ -20,6 +20,7 @@
 #include <algorithm>
 #include "cTariff.h"
 #include "cGirls.h"
+#include "character/sanity.h"
 #include <tinyxml2.h>
 #include "utils/algorithms.hpp"
 #include "cGangs.h"
@@ -3527,6 +3528,9 @@ void cGirls::updateGirlTurnStats(sGirl& girl)
 
     // Lust
     handle_weekly_lust(girl);
+
+    // Sanity: slow recovery or decline, and breakdowns of very unstable girls
+    sanity::handle_weekly(girl);
 
     // LOVE love is updated only if happiness is >= 100 or < 50
     if (girl.happiness() >= 100)

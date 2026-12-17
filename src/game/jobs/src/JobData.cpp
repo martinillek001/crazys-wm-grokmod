@@ -23,6 +23,7 @@
 #include "xml/getattr.h"
 #include "utils/streaming_random_selection.hpp"
 #include "cGirls.h"
+#include "character/sanity.h"
 #include "IGame.h"
 #include "traits/ITraitsManager.h"
 #include "traits/ITraitSpec.h"
@@ -46,6 +47,8 @@ float cJobPerformance::eval(const sGirl& girl, bool estimate) const {
 
     performance = 2 * performance / weights;
     performance += 2 * girl.level();
+    // an unstable mind gets in the way of any work
+    performance -= sanity::performance_penalty(girl);
 
     if (!estimate)
     {

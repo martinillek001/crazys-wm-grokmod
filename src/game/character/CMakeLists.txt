@@ -11,6 +11,7 @@ set(CHARACTER_SRC
         src/predicates.cpp
         src/pregnancy.cpp
         src/lust.cpp
+        src/sanity.cpp
         src/cGirlPool.cpp
         src/obedience.cpp
         )
