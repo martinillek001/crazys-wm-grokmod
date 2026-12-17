@@ -15,6 +15,8 @@
 #include "buildings/cBuildingManager.h"
 #include "buildings/brothel/cBrothel.h"
 #include "cEvents.h"
+#include "cLuaScript.h"
+#include <deque>
 
 extern std::unique_ptr<IGame> g_Game;
 
@@ -35,6 +37,36 @@ namespace {
 
         std::unique_ptr<IGame> previous;
         cBuilding* brothel = nullptr;
+    };
+
+    /// Stands in for the player while whole weeks are run: there is no window manager in the tests, but the jobs can
+    /// start Lua events that show dialogs (e.g. a customer who does not pay). Everything that is shown is queued and
+    /// clicked away after the week, the way a player would.
+    class cClickThroughScriptUI : public scripting::IScriptUI {
+    public:
+        cClickThroughScriptUI() : m_Previous(scripting::set_script_ui(this)) {}
+        ~cClickThroughScriptUI() override { scripting::set_script_ui(m_Previous); }
+
+        void ShowMessage(std::string, std::function<void()> on_closed) override {
+            m_Pending.push_back([cb = std::move(on_closed)]() { cb(); });
+        }
+        void ShowChoice(std::string, std::vector<std::string>, std::function<void(int)> on_choice) override {
+            m_Pending.push_back([cb = std::move(on_choice)]() { cb(0); });
+        }
+
+        void answer_all() {
+            int guard = 0;
+            while (!m_Pending.empty()) {
+                REQUIRE(++guard < 10000);
+                auto next = std::move(m_Pending.front());
+                m_Pending.pop_front();
+                next();
+            }
+        }
+
+    private:
+        scripting::IScriptUI* m_Previous;
+        std::deque<std::function<void()>> m_Pending;
     };
 
     std::shared_ptr<sGirl> make_girl(JOBS day, JOBS night, int tiredness) {
@@ -302,6 +334,7 @@ TEST_CASE("the auto rest switch and the remembered jobs survive save and load") 
 
 TEST_CASE("weeks run with auto rest switched on") {
     AutoRestGame game;
+    cClickThroughScriptUI ui;
     game.brothel->set_auto_rest_girls(true);
     for (int i = 0; i < 4; ++i) {
         auto girl = g_Game->girl_pool().CreateRandomGirl(SpawnReason::RECRUITED, 20);
@@ -314,6 +347,7 @@ TEST_CASE("weeks run with auto rest switched on") {
     bool saw_auto_rest = false;
     for (int week = 0; week < 8; ++week) {
         CHECK_NOTHROW(g_Game->NextWeek());
+        ui.answer_all();
         game.brothel->girls().apply([&](sGirl& girl) {
             if (girl.is_dead()) return;
             saw_auto_rest = saw_auto_rest || has_event_containing(girl, "Auto Rest Girls");
@@ -406,6 +440,7 @@ TEST_CASE("between turns the auto rest jobs match the tiredness shown") {
     // working at 98% tiredness until the next turn, while a girl who had already rested down to 44% was still shown
     // on free time, so it looked as if auto rest had picked the wrong girl.
     AutoRestGame game;
+    cClickThroughScriptUI ui;
     game.brothel->set_auto_rest_girls(true);
     for (int i = 0; i < 6; ++i) {
         auto girl = g_Game->girl_pool().CreateRandomGirl(SpawnReason::RECRUITED, 20);
@@ -416,6 +451,7 @@ TEST_CASE("between turns the auto rest jobs match the tiredness shown") {
     }
     for (int week = 0; week < 6; ++week) {
         g_Game->NextWeek();
+        ui.answer_all();
         game.brothel->girls().apply([&](sGirl& girl) {
             if (girl.is_dead()) return;
             INFO("week ", week, ", tiredness ", girl.tiredness());
