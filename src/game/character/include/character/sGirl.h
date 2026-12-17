@@ -293,6 +293,12 @@ public:
     bool unequip(const sInventoryItem* item) override;
     bool can_equip(const sInventoryItem* item) const override;
 
+    /// How willing she is to follow orders for this kind of activity. Higher is more obedient.
+    int obey_score(EActivity action) const;
+    /// Chance in percent that she refuses an order of this kind. `offset` is added to her obey score.
+    int refuse_chance(EActivity action, int offset = 30) const;
+    /// Average refuse chance of her current day and night jobs, as shown in the girl lists.
+    int job_refuse_chance() const;
     bool disobey_check(EActivity action, JOBS job=NUM_JOBS, int offset = 30);
 
     void add_tiredness();

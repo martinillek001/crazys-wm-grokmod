@@ -22,7 +22,7 @@
 <Column     Name="Name"           Header="Girl Name"                  Offset="0"  />
 <Column     Name="Health"         Header="Health"                     Offset="281"  />
 <Column     Name="Happiness"      Header="Happy"                      Offset="351"  />
-<Column     Name="Rebelliousness" Header="Rebel"                      Offset="421"  />
+<Column     Name="Obedience"      Header="Obey"                       Offset="421"  />
 <Column     Name="is_slave"       Header="Slave"                      Offset="491"  />
 <Column     Name="is_addict"      Header="Addict"                     Offset="596"  />
 <Column     Name="has_disease"    Header="Disease"                    Offset="701"  />

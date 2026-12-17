@@ -504,7 +504,8 @@ string cGirls::GetDetailsString(sGirl& girl, bool purchase)
     ss << "\n\n" << basestr[0]; if (girl.age() == 100) ss << "Unknown"; else ss << girl.age();
     ss << '\n'   << basestr[2] << (girl.beauty() + girl.charisma()) / 2;
     if(!purchase) {
-        ss << '\n' << basestr[1] << girl.rebel();
+        ss << '\n' << "Obedience : \t" << girl.obedience();
+        ss << '\n' << "Refuse Chance : \t" << girl.job_refuse_chance() << "% (current jobs)";
         ss << '\n' << "Refused Shifts : \t" << girl.m_ObedienceTracker.recent_refusals() << " (last 2 weeks)";
     } else {
         ss << '\n' << "Obedience : \t" << girl.obedience();
@@ -986,7 +987,7 @@ string cGirls::GetSimpleDetails(const sGirl& girl)
     ss << '\n' << basestr[7] << girl.level();
     ss << '\n' << basestr[8] << girl.exp();
     ss << '\n' << basestr[0]; if (girl.age() == 100) ss << "Unknown"; else ss << girl.age();
-    ss << '\n' << basestr[1] << const_cast<sGirl&>(girl).rebel();
+    ss << '\n' << "Refuse Chance : \t" << girl.job_refuse_chance() << "%";
     ss << '\n' << basestr[3] << girl.constitution();
     ss << '\n' << basestr[4] << girl.health();
     ss << '\n' << basestr[5] << girl.happiness();

@@ -41,6 +41,8 @@
 #include "character/obedience.h"
 #include "cRng.h"
 #include "cGirlTorture.h"
+#include "traits/ITraitsCollection.h"
+#include "traits/ITraitSpec.h"
 
 extern std::unique_ptr<IGame> g_Game;
 
@@ -404,6 +406,13 @@ TEST_CASE("dead girls outside of buildings are removed") {
 namespace {
     /// A free girl that works as a cleaner in the test brothel. Cleaners get a fixed wage, so every girl that
     /// works earns money.
+    /// random girls come with random traits, which can make obedience tests flaky
+    void clear_traits(sGirl& girl) {
+        for (const auto& info : girl.get_trait_info()) {
+            girl.lose_trait(info.trait->name().c_str());
+        }
+    }
+
     sGirl& add_cleaner(cBuilding& brothel) {
         auto girl = g_Game->girl_pool().CreateRandomGirl(SpawnReason::RECRUITED, 20);
         girl->remove_status(STATUS_SLAVE);
@@ -550,6 +559,7 @@ TEST_CASE("estimated refusal chance shown in the job lists") {
     HeadlessGame game;
     auto& brothel = g_Game->buildings().get_building(0);
     auto& girl = add_cleaner(brothel);
+    clear_traits(girl);
     auto& jobs = g_Game->job_manager();
     const auto* cleaning = jobs.get_job(JOB_CLEANING);
     REQUIRE(cleaning != nullptr);
@@ -813,4 +823,70 @@ TEST_CASE("torture has diminishing returns") {
     CHECK(torture_obedience_gain(10, 94) == 1);
     CHECK(torture_obedience_gain(10, 100) == 0);
     CHECK(torture_obedience_gain(4, 70) == 2);
+}
+
+TEST_CASE("one refuse chance replaces rebelliousness") {
+    HeadlessGame game;
+    auto& brothel = g_Game->buildings().get_building(0);
+    auto& girl = add_cleaner(brothel);
+    clear_traits(girl);
+    girl.set_stat(STAT_PCLOVE, 0);
+    girl.set_stat(STAT_PCFEAR, 0);
+    girl.set_stat(STAT_HAPPINESS, 60);
+    girl.set_stat(STAT_SPIRIT, 50);
+
+    SUBCASE("obedience drives the chance") {
+        girl.set_stat(STAT_OBEDIENCE, 0);
+        int low = girl.refuse_chance(EActivity::GENERIC);
+        girl.set_stat(STAT_OBEDIENCE, 50);
+        int mid = girl.refuse_chance(EActivity::GENERIC);
+        girl.set_stat(STAT_OBEDIENCE, 90);
+        int high = girl.refuse_chance(EActivity::GENERIC);
+        CHECK(low > mid);
+        CHECK(mid >= high);
+        CHECK(high == 0);
+        CHECK(low < 100);
+    }
+
+    SUBCASE("love and spirit shift the chance") {
+        girl.set_stat(STAT_OBEDIENCE, 10);
+        int neutral = girl.refuse_chance(EActivity::GENERIC);
+        girl.set_stat(STAT_PCLOVE, 100);
+        CHECK(girl.refuse_chance(EActivity::GENERIC) < neutral);
+        girl.set_stat(STAT_PCLOVE, 0);
+        girl.set_stat(STAT_SPIRIT, 100);
+        CHECK(girl.refuse_chance(EActivity::GENERIC) > neutral);
+    }
+
+    SUBCASE("a broken will always obeys") {
+        girl.set_stat(STAT_OBEDIENCE, 0);
+        girl.gain_trait(traits::BROKEN_WILL);
+        CHECK(girl.refuse_chance(EActivity::GENERIC) == 0);
+        for (int i = 0; i < 50; ++i) {
+            CHECK_FALSE(girl.disobey_check(EActivity::GENERIC));
+        }
+    }
+
+    SUBCASE("the roll matches the chance") {
+        girl.set_stat(STAT_OBEDIENCE, 0);
+        int chance = girl.refuse_chance(EActivity::GENERIC);
+        REQUIRE(chance > 10);
+        REQUIRE(chance < 90);
+        int refused = 0;
+        for (int i = 0; i < 2000; ++i) {
+            girl.set_stat(STAT_PCLOVE, 0);
+            girl.set_stat(STAT_PCFEAR, 0);
+            if (girl.disobey_check(EActivity::GENERIC)) ++refused;
+        }
+        CHECK(refused > 20 * (chance - 5));
+        CHECK(refused < 20 * (chance + 5));
+    }
+
+    SUBCASE("the girl lists show the refuse chance of her jobs") {
+        girl.set_stat(STAT_OBEDIENCE, 20);
+        int expected = g_Game->job_manager().get_job(JOB_CLEANING)->EstimateRefuseChance(girl);
+        CHECK(girl.job_refuse_chance() == expected);
+        auto detail = girl.GetDetail("RefuseChance");
+        CHECK(detail.fmt_ == std::to_string(expected) + "%");
+    }
 }

@@ -1,3 +1,4 @@
+#include <cmath>
 #include "utils/algorithms.hpp"
 #include "character/sGirl.h"
 #include "CLog.h"
@@ -127,68 +128,84 @@ std::string stringtolowerj(std::string name)
     return s;
 }
 
-bool sGirl::disobey_check(EActivity action, JOBS job, int offset)
+int sGirl::obey_score(EActivity action) const
 {
-    int diff;
-    int chance_to_obey = 0;                            // high value - more likely to obey
-    chance_to_obey = -cGirls::GetRebelValue(*this);    // let's start out with the basic rebelliousness
-    chance_to_obey += 100;                            // make it range from 0 to 200
-    chance_to_obey /= 2;                            // get a conventional percentage value
-    /*
-    *    OK, let's factor in having a matron: normally this is done in GetRebelValue
-    *    but matrons have shifts now, so really we want twice the effect for a matron
-    *    on each shift as we'd get from just one. //corrected:(Either that, or we need to make this
-    *    check shift dependent.)//
-    *
-    *    Anyway, the old version added 15 for a matron either shift. Let's add
-    *    10 for each shift. Full coverage gets you 20 points
-    */
-    if (m_Building)
-    { // `J` added building checks
-        if (m_Building->matron_on_shift(SHIFT_DAY)) chance_to_obey += 10;
-        if (m_Building->matron_on_shift(SHIFT_NIGHT)) chance_to_obey += 10;
-    }
-    /*
-    *    This is still confusing - at least it still confuses me
-    *    why not normalise the rebellion -100 to 100 value so it runs
-    *    0 to 100, and invert it so it's basically an obedience check
-    */
+    // One measure of how willing she is to do what she is told, mostly driven by obedience.
+    // The job based refuse chance in cBasicJob uses the same ingredients.
+    int score = obedience();
+    score += std::max(0, pclove() - 50) / 5;
+    if (pclove() < 0) score += pclove() / 5;
+    score += std::max(0, pcfear()) / 10;
+    score -= (spirit() - 50) / 5;
+    if (happiness() < 33) score -= 10;
+    if (tiredness() > 80) score -= 10;
+    score += m_Enjoyment[(int)action] / 3;
+    if (is_slave()) score += 5;
 
-    // TODO maybe get rid of this?
     switch (action)
     {
     case EActivity::FIGHTING:
-        // WD use best stat as many girls have only one stat high
-        diff = std::max(combat(), magic()) - 50;
-        diff /= 3;
-        chance_to_obey += diff;
+        score += (std::max(combat(), magic()) - 50) / 3;
         break;
     case EActivity::FUCKING:
-        // Let's do the same thing here
-        diff = lust();
-        diff /= 5;
-        chance_to_obey += diff;
+        score += lust() / 5;
         break;
     default:
         break;
     }
-    chance_to_obey += m_Enjoyment[(int)action];            // add in her enjoyment level
-    chance_to_obey += pclove() / 5;                   // let's add in some mods for love, fear and hate
-    chance_to_obey += pcfear() / 10;
-    chance_to_obey += offset;                         // Let's add a blanket 30% to all of that
-    int roll = g_Dice.d100();                         // let's get a percentage roll
-    diff = chance_to_obey - roll;
-    bool girl_obeys = (diff >= 0);
-    if (girl_obeys)                                            // there's a price to be paid for relying on love or fear
-    {
-        if (diff < (pclove() / 10)) pclove(-1);    // if the only reason she obeys is love it wears away that love
-        if (diff < (pcfear() / 10)) pcfear(-1);    // just a little bit. And if she's only doing it out of fear
-    }
-    /*
-    *    do we need any more than this, really?
-    *    we can add in some shaping factors if desired
-    */
 
+    if (m_Building)
+    {
+        if (m_Building->matron_on_shift(SHIFT_DAY)) score += 5;
+        if (m_Building->matron_on_shift(SHIFT_NIGHT)) score += 5;
+    }
+    if (g_Game && g_Game->gang_manager().GetGangOnMission(MISS_GUARDING)) score += 5;
+    if (any_active_trait({traits::KIDNAPPED, traits::EMPRISONED_CUSTOMER})) score -= 10;
+
+    if (has_active_trait(traits::RETARDED)) score += 15;
+    if (has_active_trait(traits::MEEK)) score += 10;
+    if (any_active_trait({traits::MIND_FUCKED, traits::DEPENDENT})) score = std::max(score, 60);
+    return score;
+}
+
+int sGirl::refuse_chance(EActivity action, int offset) const
+{
+    if (has_active_trait(traits::BROKEN_WILL)) return 0;
+    float v = static_cast<float>(25 - obey_score(action) - offset) / 20.f;
+    int chance = static_cast<int>(100.f / (std::exp(-v) + 1.f));
+    // same caps as the job refuse chance: below 5% never, above 95% always
+    if (chance < 5) return 0;
+    if (chance > 95) return 100;
+    return chance;
+}
+
+int sGirl::job_refuse_chance() const
+{
+    int total = 0;
+    int count = 0;
+    for (JOBS job : {m_DayJob, m_NightJob}) {
+        if (job < 0 || job >= NUM_JOBS) continue;
+        auto* job_obj = g_Game->job_manager().get_job(job);
+        if (!job_obj) continue;
+        int chance = job_obj->EstimateRefuseChance(*this);
+        if (chance < 0) continue;
+        total += chance;
+        ++count;
+    }
+    if (count == 0) return refuse_chance(EActivity::GENERIC);
+    return total / count;
+}
+
+bool sGirl::disobey_check(EActivity action, JOBS job, int offset)
+{
+    int chance = refuse_chance(action, offset);
+    bool girl_obeys = !g_Dice.percent(chance);
+    if (girl_obeys && chance > 0)                    // there's a price to be paid for relying on love or fear
+    {
+        int margin = 100 - chance;
+        if (pclove() > 0 && margin < pclove() / 2) pclove(-1);    // if love is what keeps her in line, it wears a bit
+        if (pcfear() > 0 && margin < pcfear() / 2) pcfear(-1);    // and the same for fear
+    }
     return !girl_obeys;
 }
 
@@ -1036,6 +1053,7 @@ FormattedCellData sGirl::GetDetail(const std::string& detailName) const
     else if (detailName == "Libido")   return mk_num(libido());
     else if (detailName == "Lust")     return mk_num(lust());
     else if (detailName == "Rebel")    return mk_num(rebel());
+    else if (detailName == "RefuseChance")    return mk_percent(job_refuse_chance());
     else if (detailName == "Looks")
     {
        return mk_percent((get_stat(STAT_BEAUTY) + get_stat(STAT_CHARISMA)) / 2);
