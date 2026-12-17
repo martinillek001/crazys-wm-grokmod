@@ -734,6 +734,7 @@ TEST_CASE("positive ways to raise obedience") {
     HeadlessGame game;
     auto& brothel = g_Game->buildings().get_building(0);
     auto& girl = add_cleaner(brothel);
+    clear_traits(girl);
     girl.set_stat(STAT_OBEDIENCE, 60);
     cRng rng;
 

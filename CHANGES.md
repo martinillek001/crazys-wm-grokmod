@@ -75,6 +75,8 @@ Implemented by Whoremaster (PRs #1-#5).
     jobs) instead of "Rebel", the girl details page shows Obedience and Refuse Chance, and the dungeon list shows
     Obedience. A new girl goes to the dungeon when her refuse chance is 50% or more. `GetRebelValue` and the "Rebel"
     column name stay for compatibility.
+  * The trait **Iron Will** lowers obedience by 15 instead of 50. It still gives +60 spirit, which makes her harder
+    to command on its own.
   * New Lua girl functions: `refused_shifts`, `clear_refusals`, `worked_all_shifts`, `weekly_flag`,
     `change_obedience(amount, reason)` and `dungeon_regime([regime])`.
 
