@@ -10,7 +10,7 @@
     </Config>
 
     <Performance>
-        <Factor Stat="Charisma" Weight="1"/>
+        <Factor Stat="Charisma" Weight="2"/>
         <Factor Stat="Beauty" Weight="1"/>
         <Factor Stat="Confidence" Weight="1"/>
         <Factor Skill="Performance" Weight="3"/>

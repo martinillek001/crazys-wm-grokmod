@@ -98,6 +98,10 @@ public:
 
     static double GetAverageOfAllSkills(const sGirl& girl);    // `J` added
     static double GetAverageOfSexSkills(const sGirl& girl);    // `J` added
+    /// How much her looks count, with a bit of charm: for jobs where she is mainly looked at (stripping). 0-200.
+    static int VisualAppeal(const sGirl& girl);
+    /// How much her charm counts, with a bit of looks: for jobs where she talks to people (bar, hall). 0-200.
+    static int SocialAppeal(const sGirl& girl);
     static double GetAverageOfNSxSkills(const sGirl& girl);    // `J` added
 
     static bool PossiblyGainNewTrait(sGirl& girl, const std::string& Trait, int Amount, const std::string& Message, sImagePreset image = EImageBaseType::PROFILE, EEventType eventtype = EVENT_GAIN_TRAIT);

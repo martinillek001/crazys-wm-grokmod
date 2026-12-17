@@ -117,7 +117,8 @@ bool cGirls::CheckGirlType(const sGirl& girl, Fetishs type)
 
 void cGirls::UpdateAskPrice(sGirl& girl, bool vari)
 {
-    int askPrice = (int)(((girl.beauty() + girl.charisma()) / 2)*0.6f);    // Initial price
+    // Initial price: what customers see is what they pay for first, her charm adds a bit
+    int askPrice = (int)(girl.beauty() * 0.4f + girl.charisma() * 0.2f);
     askPrice += girl.confidence() / 10;        // their confidence will make them think they are worth more
     askPrice += girl.intelligence() / 10;        // if they are smart they know they can get away with a little more
     askPrice += girl.fame() / 2;                // And lastly their fame can be quite useful too
@@ -136,6 +137,8 @@ void cGirls::UpdateAskPrice(sGirl& girl, bool vari)
         // timid girls will charge less, confident girls will charge more
         lowend    += (girl.confidence() / 10) - 7;    // -7 to +3
         highend    += (girl.confidence() / 7);        // +0 to +14
+        // charming girls talk the customers into paying a little more
+        highend    += (girl.charisma() / 10);        // +0 to +10
 
         askPrice += g_Dice.bell(lowend, highend);
 
@@ -1164,6 +1167,16 @@ double cGirls::GetAverageOfAllSkills(const sGirl& girl)
         + girl.herbalism() + girl.lesbian() + girl.magic() + girl.medicine() + girl.normalsex() + girl.oralsex()
         + girl.performance() + girl.service() + girl.strip() + girl.tittysex()) / 22.0);
 }
+int cGirls::VisualAppeal(const sGirl& girl)
+{
+    return (3 * girl.beauty() + girl.charisma()) / 2;
+}
+
+int cGirls::SocialAppeal(const sGirl& girl)
+{
+    return (girl.beauty() + 3 * girl.charisma()) / 2;
+}
+
 double cGirls::GetAverageOfNSxSkills(const sGirl& girl)
 {
     return ((girl.animalhandling() + girl.brewing() + girl.combat() + girl.cooking() + girl.crafting() + girl.farming()
@@ -1929,6 +1942,9 @@ void cGirls::GirlFucks(sGirl* girl, bool Day0Night1, sCustomer* customer, bool g
 
     // her service ability will also make him happier (I.e. does she help clean him well)
     happymod += girl->service() / 10;
+
+    // and a charming girl makes him feel special, a cold one makes him feel like a number
+    happymod += (girl->charisma() - 50) / 10;
 
     customer->happiness(happymod);            // `J` now set customers happiness
 

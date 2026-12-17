@@ -446,7 +446,7 @@ void cWhoreJob::HandleCustomer(cGirlShift& shift, sGirl& girl, cBuilding& brothe
             m_FuckMessage << "Customer chooses her because they are very horny.\n \n";
             acceptsGirl = true;
         }
-        else if (((girl.beauty() + girl.charisma()) / 2) >= 90)    // if she is drop dead gorgeous
+        else if (girl.beauty() >= 90)    // if she is drop dead gorgeous
         {
             m_FuckMessage << "Customer chooses her because they are stunned by her beauty.\n \n";
             acceptsGirl = true;

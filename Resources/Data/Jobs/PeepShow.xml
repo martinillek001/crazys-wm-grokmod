@@ -12,7 +12,7 @@
     <Performance>
         <!-- intel and agility for smarts and speed to cheat; cust service, performance to bluff/cheat, and a bit of magic for 'luck'-->
         <Factor Stat="Charisma" Weight="1"/>
-        <Factor Stat="Beauty" Weight="1"/>
+        <Factor Stat="Beauty" Weight="2"/>
         <Factor Skill="Strip" Weight="1"/>
         <Factor Skill="Performance" Weight="1"/>
         <!-- TODO malus for pregnant -->

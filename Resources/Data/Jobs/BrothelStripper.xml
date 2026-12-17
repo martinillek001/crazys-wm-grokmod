@@ -18,8 +18,8 @@
     </Config>
 
     <Performance>
-        <Factor Stat="Beauty" Weight="2"/>
-        <Factor Stat="Charisma" Weight="2"/>
+        <Factor Stat="Beauty" Weight="3"/>
+        <Factor Stat="Charisma" Weight="1"/>
         <Factor Skill="Performance" Weight="1"/>
         <Factor Skill="Strip" Weight="2"/>
 

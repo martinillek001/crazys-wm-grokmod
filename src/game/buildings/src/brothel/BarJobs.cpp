@@ -25,6 +25,8 @@
 #include "cBuildingManager.h"
 #include "character/lust.h"
 #include "jobs/cJobManager.h"
+#include "cGirls.h"
+#include <algorithm>
 
 
 struct cBarCookJob : public cSimpleJob {
@@ -47,7 +49,7 @@ void cBarCookJob::JobProcessing(sGirl& girl, cGirlShift& shift) const
     // enjoyed the work or not
     shift_enjoyment(shift);
 
-    int roll_max = (girl.beauty() + girl.charisma()) / 4;
+    int roll_max = cGirls::SocialAppeal(girl) / 4;
     shift.data().Earnings += shift.uniform(10, 10 + roll_max);
 }
 
@@ -398,7 +400,7 @@ void cBarWaitressJob::JobProcessing(sGirl& girl, cGirlShift& shift) const {
     //enjoyed the work or not
     shift_enjoyment(shift);
 
-    int roll_max = (girl.beauty() + girl.charisma());
+    int roll_max = cGirls::SocialAppeal(girl);
     roll_max /= 4;
     shift.data().Earnings += shift.uniform(10, 10+roll_max);
 }
@@ -423,7 +425,7 @@ void cBarPianoJob::JobProcessing(sGirl& girl, cGirlShift& shift) const {
 
     //    Job Performance            //
 
-    shift.data().Tips = (int)((shift.performance() / 8.0) * ((shift.rng() % (girl.beauty() + girl.charisma()) / 20.0) + (girl.performance() / 5.0)));
+    shift.data().Tips = (int)((shift.performance() / 8.0) * ((shift.rng() % std::max(1, cGirls::SocialAppeal(girl)) / 20.0) + (girl.performance() / 5.0)));
 
     add_performance_text(shift);
 
@@ -541,7 +543,7 @@ void cBarSingerJob::JobProcessing(sGirl& girl, cGirlShift& shift) const
     shift.building().m_Fame += fame;
     shift.building().m_Happiness += happy;
 
-    int roll_max = (girl.beauty() + girl.charisma()) / 4;
+    int roll_max = cGirls::SocialAppeal(girl) / 4;
     shift.data().Earnings += shift.uniform(10, 10 + roll_max);
 }
 
