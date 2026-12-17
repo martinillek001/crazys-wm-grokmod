@@ -10,7 +10,7 @@
 
 ## Code
 * [ ] Move all remaining game code out of the user interface
-  - [ ] cScreenSlaveMarket
+  - [x] cScreenSlaveMarket (purchase logic in `slave_market::cPurchase`)
   - [ ] cScreenGang 
   - [ ] cScreenDungeon
 * [ ] Improve performance of animations (upscale only when blitting?)

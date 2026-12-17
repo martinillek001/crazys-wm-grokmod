@@ -43,6 +43,7 @@ set(SRC cEvents.cpp
         cGold.cpp
         cInventory.cpp
         cItemTransfer.cpp
+        SlaveMarketPurchase.cpp
         cNameList.cpp
         cObjectiveManager.cpp
         Constants.cpp
@@ -125,6 +126,7 @@ add_executable(WhoreMasterTest EXCLUDE_FROM_ALL ${AllWmObjects} unittest.cpp ../
         cTaxesTests.cpp
         cRivalTests.cpp
         cItemTransferTests.cpp
+        SlaveMarketPurchaseTests.cpp
         ConfigTests.cpp
         WebpTests.cpp
         VideoTimingTests.cpp

@@ -20,6 +20,12 @@ Implemented by Whoremaster (PRs #1-#5).
   run in headless unit tests; behaviour in the game with UI is unchanged. (PR #4)
 * New unit tests: Lua scripting (`scripting_tests.cpp`), headless `cGame::NextWeek()`
   (`cGameTests.cpp`) and tax calculation (`cTaxesTests.cpp`).
+* The game logic of the slave market moved out of the user interface into `slave_market::cPurchase`
+  (`SlaveMarketPurchase.h/.cpp`): checking free rooms and gold, paying, the flavor texts and stat changes of each
+  destination, the effects of the player's disposition, moving the girls and running the `girl:bought` events.
+  `cScreenSlaveMarket` now only collects the selected girls and updates itself. The disposition thresholds are in one
+  place (`slave_market::disposition_level`), and the unused `get_buy_slave_string` was removed. Covered by the new
+  `SlaveMarketPurchaseTests.cpp`. Behaviour is unchanged, except for the small text fixes listed under Bugfixes.
 
 ## Bugfixes
 * Fixed building with modern compilers and libraries: missing `<cstdint>` includes, `SDL_ttf`
@@ -194,6 +200,9 @@ Implemented by Whoremaster (PRs #1-#5).
   script fails. (Code review)
 * Running a generic trigger synchronously no longer logs "Could not find event ... to run!" after all of its handlers
   have run successfully. (Code review)
+* Slave market: buying girls for a building without any free room now says "The current building has no more room"
+  instead of "does not have enough room for all the girls"; the first message was only shown for overfull buildings.
+  The clinic checkup text no longer ends with two periods for girls with an unknown disease.
 
 ## Performance
 * Animated images and videos no longer allocate and fill a vector of all frame delays and sum up the length of the
