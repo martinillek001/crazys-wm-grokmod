@@ -181,14 +181,10 @@ public:
 
 class cGold : public cGoldBase
 {
-    std::map<int, cGoldBase *> brothels;
+    // held by value: the accounts used to be allocated with new and were never deleted
+    std::map<int, cGoldBase> brothels;
     cGoldBase *find_brothel_account(int id) {
-        cGoldBase *ac_pt = brothels[id];
-        if (ac_pt == nullptr) {
-            ac_pt = new cGoldBase(0);
-            brothels[id] = ac_pt;
-        }
-        return ac_pt;
+        return &brothels.try_emplace(id, 0).first->second;
     }
 public:
     cGold() : cGoldBase()         { }
