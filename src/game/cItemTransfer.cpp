@@ -173,7 +173,12 @@ void cGirlItems::give_item(const sInventoryItem* item, int amount) {
         if (goodbad < 20) {
             int happiness = g_Game->inventory_manager().HappinessFromItem(item);
 
-            m_Girl->obedience(1);
+            // the first good gift of the week is a reward that makes her more willing; spamming gifts does not
+            auto& tracker = m_Girl->m_ObedienceTracker;
+            if (!tracker.Rewarded) {
+                tracker.Rewarded = true;
+                obedience::change(*m_Girl, item->m_Cost >= 100 ? 2 : 1, "gift");
+            }
             m_Girl->happiness(happiness);
             m_Girl->pclove(happiness + 1);
             m_Girl->pcfear(-1);

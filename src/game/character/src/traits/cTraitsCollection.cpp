@@ -302,6 +302,8 @@ void cTraitsCollection::load_from_xml(const tinyxml2::XMLElement &root) {
             } else if (elItem.Attribute("Type", "Dynamic")) {
                 bool block = GetBoolAttribute(elItem, "Block");
                 const char* name = GetStringAttribute(elItem, "Name");
+                // these temporary traits were removed with the obedience rework; old saves may still contain them
+                if (std::string(name) == "Refused Job" || std::string(name) == "Refused Job II") continue;
                 int remaining_time = GetIntAttribute(elItem, "Remaining");
                 add_temporary_trait(name, remaining_time, block);
             }

@@ -31,6 +31,7 @@
 #include "scripting.h"
 #include "scripting/sLuaParameter.h"
 #include "pregnancy.h"
+#include "obedience.h"
 #include "utils/DirPath.h"
 #include "utils/lookup.h"
 
@@ -186,6 +187,8 @@ struct sGirl : public ICharacter, public std::enable_shared_from_this<sGirl>
     bool m_Refused_To_Work_Day;                    // `J` to track better if she refused to work her assigned job
     bool m_Refused_To_Work_Night;                // `J` to track better if she refused to work her assigned job
 
+    sObedienceTracker m_ObedienceTracker;           // week-to-week bookkeeping for the obedience system
+
     static const char    *training_jobs[];
     static const char    *children_type_names[];    // `J` added
 
@@ -290,6 +293,12 @@ public:
     bool unequip(const sInventoryItem* item) override;
     bool can_equip(const sInventoryItem* item) const override;
 
+    /// How willing she is to follow orders for this kind of activity. Higher is more obedient.
+    int obey_score(EActivity action) const;
+    /// Chance in percent that she refuses an order of this kind. `offset` is added to her obey score.
+    int refuse_chance(EActivity action, int offset = 30) const;
+    /// Average refuse chance of her current day and night jobs, as shown in the girl lists.
+    int job_refuse_chance() const;
     bool disobey_check(EActivity action, JOBS job=NUM_JOBS, int offset = 30);
 
     void add_tiredness();

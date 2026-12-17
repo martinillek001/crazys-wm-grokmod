@@ -113,6 +113,8 @@ private:
     bool CheckRefuseWork(cGirlShift& shift) const override { return false; };
     double GetPerformance(const sGirl& girl, bool estimate) const override;
     void DoWork(cGirlShift& shift) const override;
+public:
+    bool CountsAsWork() const override { return false; }
 };
 
 struct DoctorJob : public cSimpleJob {

@@ -39,6 +39,8 @@ public:
         m_Info.Description = "She will take some time off, maybe do some shopping or walk around town. If the girl is unhappy she may try to escape.";
     }
 
+    bool CountsAsWork() const override { return false; }
+
     bool CheckCanWork(cGirlShift& girl) const override {
         return true;
     }
@@ -176,6 +178,8 @@ public:
     NullJob(JOBS job, const char* desc) : cGenericJob(job) {
         m_Info.Description = desc;
     }
+
+    bool CountsAsWork() const override { return false; }
 
     double GetPerformance(const sGirl& girl, bool estimate) const override {
         return 0;

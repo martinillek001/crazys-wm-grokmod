@@ -111,6 +111,10 @@ public:
     /// or -1 if the job has no refusal check. Does not use random numbers.
     virtual int EstimateRefuseChance(const sGirl& girl) const { return -1; }
 
+    /// Whether a shift on this job counts as work for the obedience system (work habit, praise).
+    /// False for free time, treatments and other jobs where she does not really work for you.
+    virtual bool CountsAsWork() const { return true; }
+
     /// Handles simple pre-shift setup, before any actual jobs are run.
     /// Note: This function cannot handle any
     /// stateful job processing. Multiple `PreShift` calls for different

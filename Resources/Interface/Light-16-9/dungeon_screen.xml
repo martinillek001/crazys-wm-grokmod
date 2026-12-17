@@ -22,12 +22,12 @@
 <Column     Name="Name"           Header="Girl Name"                  Offset="0"  />
 <Column     Name="Health"         Header="Health"                     Offset="281"  />
 <Column     Name="Happiness"      Header="Happy"                      Offset="351"  />
-<Column     Name="Rebelliousness" Header="Rebel"                      Offset="421"  />
+<Column     Name="Obedience"      Header="Obey"                       Offset="421"  />
 <Column     Name="is_slave"       Header="Slave"                      Offset="491"  />
 <Column     Name="is_addict"      Header="Addict"                     Offset="596"  />
 <Column     Name="has_disease"    Header="Disease"                    Offset="701"  />
 <Column     Name="Duration"       Header="Weeks In"                   Offset="806"  />
-<Column     Name="Feeding"        Header="Feeding"                    Offset="911"  />
+<Column     Name="Regime"         Header="Regime"                     Offset="911"  />
 <Column     Name="Tortured"       Header="Tortured"                   Offset="1016"  />
 <Column     Name="Reason"         Header="Reason for Imprisonment"    Offset="1121"  />
 </ListBox>                                                                                                                  

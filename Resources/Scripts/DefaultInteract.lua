@@ -10,13 +10,36 @@ end
 
 
 ---@param girl wm.Girl
+---@param girl wm.Girl
+function DungeonRegimeChoice(girl)
+    local current = girl:dungeon_regime()
+    local regime = ChoiceBox("She is currently kept under " .. (current or "order") .. ". How should she be kept?",
+            "Order: regular food and a firm routine (slow, gentle)",
+            "Isolation: no contact, basic food (faster, but she suffers)",
+            "Leave it as it is")
+    if regime == 0 then
+        girl:dungeon_regime("order")
+        Dialog("Your guards are told to keep her fed and to stick to a strict daily routine.")
+    elseif regime == 1 then
+        girl:dungeon_regime("isolation")
+        Dialog("She is moved to a cell of her own. Nobody is to talk to her.")
+    end
+end
+
 function DungeonInteractChoice(girl)
     wm.UpdateImage(wm.IMG.JAIL)
-    local choice = ChoiceBox("What would you like to do with her?", "Torture", "Chat", "Scold", "Ask", "Force")
+    local choice = ChoiceBox("What would you like to do with her?", "Torture", "Chat", "Scold", "Ask", "Force",
+            "Change how she is kept")
     if choice == 0 then
         girl:torture()
         wm.UpdateImage(wm.IMG.TORTURE)
     elseif choice == 1 then
+        -- talking to her, once a week, builds a bit of trust, unless she hates you
+        if not girl:weekly_flag("talked") and girl:pclove() >= -20 then
+            girl:weekly_flag("talked", true)
+            girl:change_obedience(1, "talked with you")
+            girl:pclove(2)
+        end
         return girl:trigger("girl:chat:dungeon")
     elseif choice == 2 then
         ScoldGirl(girl)
@@ -195,6 +218,8 @@ function DungeonInteractChoice(girl)
         girl:health(-1)
         girl:pcfear(2)
         girl:pclove(-3)
+    elseif choice == 5 then
+        DungeonRegimeChoice(girl)
     end
 end
 
@@ -212,7 +237,7 @@ function BrothelInteractChoice(girl)
 
     if choice == 0 then
         local reward = ChoiceBox("What?", "Money (100G)",
-                "Let her go to a concert (50G)", "Sent her to see a movie (10G)")
+                "Let her go to a concert (50G)", "Sent her to see a movie (10G)", "Praise her work")
         if reward == 0 then
             Dialog("You give ${firstname} some spending money to cheer her up.")
             girl:give_money(100)
@@ -226,6 +251,8 @@ function BrothelInteractChoice(girl)
             girl:give_money(10)
             local text, image = girl:run_event("girl:free-time:movie")
             Dialog(text)
+        elseif reward == 3 then
+            PraiseGirl(girl)
         end
     elseif choice == 1 then
         return girl:trigger("girl:chat:brothel")
@@ -261,7 +288,6 @@ function Refuse(girl)
         Dialog("You say nothing and go about your other business.")
         if girl:has_trait(wm.TRAITS.RECENTLY_SCOLDED) then
             girl:pcfear(-3)
-            girl:obedience(-1)
         end
         wm.SetPlayerDisposition(3)
         girl:pcfear(-1)

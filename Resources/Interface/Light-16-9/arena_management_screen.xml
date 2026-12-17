@@ -8,7 +8,7 @@
 <Column     Name="NightJob"          Header="Night Job"                  Offset="702" />
 <Column     Name="is_pregnant"       Header="Preg"                       Offset="913" />
 <Column     Name="is_slave"          Header="Slave"                      Offset="983" />
-<Column     Name="Rebel"             Header="Rebel"                      Offset="1053" />
+<Column     Name="RefuseChance" Header="Refuse%"                      Offset="1053" />
 <Column     Name="Age"               Header="Age"                        Offset="1123" />
 <Column     Name="STAT_Constitution" Header="Const."                     Offset="1193" />
 <Column     Name="SKILL_Magic"       Header="Magic"                      Offset="1263" />

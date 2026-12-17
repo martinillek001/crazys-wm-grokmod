@@ -113,6 +113,7 @@ namespace settings {
     const char* MONEY_COST_NET     = "money.cost.net";
 
     const char* TORTURE_INJURY_CHANCE   = "interact.torture_injury_chance";
+    const char* DUNGEON_TORTURER_DISCIPLINE = "interact.torturer_discipline";
 
     const char* BALANCING_HEALTH_REGAIN = "balancing.health.regain";
     const char* BALANCING_FATIGUE_REGAIN = "balancing.fatigue.regain";
@@ -255,6 +256,9 @@ cGameSettings::cGameSettings() : cKeyValueBase("Setting", "Name", "Value")
 
     add_setting(TORTURE_INJURY_CHANCE, "Torture Injury Chance", "Base chance for inflicting permanent damage on a girl during torture.",
                 sPercent(.03f));
+    add_setting(DUNGEON_TORTURER_DISCIPLINE, "Torturer Uses Discipline",
+                "If on, the girl on the Torturer job keeps the dungeon girls under a strict, non-violent routine "
+                "(+2 obedience a week up to 75, a little unhappiness) instead of torturing them.", false);
 
     add_setting(BALANCING_HEALTH_REGAIN, "Weekly Girl Health Regain", "Home many health points girls regain each week.",
                 non_negative(2));

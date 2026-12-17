@@ -32,10 +32,53 @@ Implemented by Whoremaster (PRs #1-#5).
 * The job lists in the building management screen and in the girl details screen now show, for the selected girl,
   the estimated chance that she refuses the job in one shift, e.g. "Cleaning (2)  [Refuse 26%]". It combines the
   fear, dignity, hate and obedience ("rebel") checks of `cBasicJob::calculate_disobey_chance` the same way the shift
-  does, without the random modifiers (the small enjoyment noise and the extra refusal of very horny girls are not
-  included). Jobs that never refuse (free time, matron, treatments, ...) show no number. Note that the
+  does, without the random modifiers (the small enjoyment noise is not included). It also includes the chance that
+  a very horny girl (lust above 80) masturbates instead of working, which can be up to 33% per shift for jobs that
+  are not about sex. Jobs that never refuse (free time, matron, treatments, ...) show no number. Note that the
   "Rebelliousness" value on the girl details page is not used by this check; it depends mainly on obedience.
   (Implemented by Whoremaster)
+
+* **Obedience rework.** Obedience no longer only falls; girls who work grow used to it, and there are now several
+  ways to raise it besides torture. Torture still works, but has diminishing returns and keeps its side effects.
+  (Implemented by Whoremaster)
+  * *Work habit*: at the end of each week a girl who worked at least one shift gains obedience: +2 below 25, +1
+    below 50, +1 with 50% chance below 75, +1 with 20% chance below 90, nothing above. Free time, resting, treatments
+    and healing do not count as work.
+  * *No refusal spiral*: the `Refused Job` and `Refused Job II` traits are gone (old saves drop them on load), and a
+    refusal no longer costs obedience by itself. Refusals are counted instead ("Refused Shifts" on the girl details
+    page, last two weeks), which scolding and punishing use.
+  * *Weekly summary*: every girl gets one message per week that lists all obedience changes and their reasons, e.g.
+    "Obedience +2 this week (work habit +3, exhausted -1)."
+  * *Positive ways*: a matron gives a lasting +1 with a chance that grows with her effect; content girls (happiness
+    80+) and girls who love you (love above 50) slowly grow more obedient; free girls value a fair house share (below
+    40%) and resent a high one (above 60%); the Mistress, practice and personal training give +1; the new interaction
+    **Praise her work** (Reward menu, once a week) gives +1 obedience, love and happiness if she worked all her shifts.
+  * *Scold and punish* now need a reason: they only raise obedience if she refused shifts recently (scolding gives
+    +5 down to 0 depending on her spirit, less if she was scolded recently; punishing gives +3). Without a reason they
+    only cost love and happiness. Both clear her refusal count.
+  * *Gifts*: only the first good gift of a week raises obedience (+1, or +2 for items worth 100 gold or more),
+    instead of +1 for every gift.
+  * *Temporary instead of lasting losses*: drug withdrawal and attacking a customer now lower obedience only
+    temporarily; the random obedience losses at happiness 100 or below 50 are removed (unhappy free girls can still
+    lose 1).
+  * *Dungeon without torture*: a dungeon girl that is fed is kept either in **Order** (default: +3 below 50, +1 with
+    50% chance below 75, health recovers) or in **Isolation** (+4 below 50, +2 below 75, but she loses happiness,
+    spirit, love and a little health). Choose it with "Change how she is kept" in the dungeon interaction menu; the
+    dungeon list shows it in the Regime column. "Chat" in the dungeon gives +1 obedience and +2 love once a week. A
+    girl released without ever being tortured, who likes you, gets a temporary +5. The new setting
+    `interact.torturer_discipline` ("Torturer Uses Discipline", off by default) makes the torturer discipline the
+    girls instead of torturing them (+2 below 75, -1 happiness).
+  * *Torture* gives less the more obedient she already is: the full gain only below 40, nothing at 100.
+  * *One measure*: "Rebelliousness" is replaced by one refuse chance built mainly on obedience
+    (`sGirl::refuse_chance`), used by runaway checks, matron selection, the torturer, the bed warmer, fighting back and
+    the Lua `obey_check`. The girl lists show a **Refuse%** column (the average refuse chance of her day and night
+    jobs) instead of "Rebel", the girl details page shows Obedience and Refuse Chance, and the dungeon list shows
+    Obedience. A new girl goes to the dungeon when her refuse chance is 50% or more. `GetRebelValue` and the "Rebel"
+    column name stay for compatibility.
+  * The trait **Iron Will** lowers obedience by 15 instead of 50. It still gives +60 spirit, which makes her harder
+    to command on its own.
+  * New Lua girl functions: `refused_shifts`, `clear_refusals`, `worked_all_shifts`, `weekly_flag`,
+    `change_obedience(amount, reason)` and `dungeon_regime([regime])`.
 
 ## Engine & Testing
 * `cGame` messaging is decoupled from the window manager via the new `IMessageSink` interface
@@ -58,6 +101,10 @@ Implemented by Whoremaster (PRs #1-#5).
   `GangDungeonActionsTests.cpp`. Behaviour is unchanged, except for the fixes listed under Bugfixes.
 
 ## Bugfixes
+* Reaching sexual release (masturbating, sex at work, ...) raised a girl's lust instead of lowering it, so girls
+  got stuck at 100 lust. Very horny girls then kept masturbating instead of working, which made them refuse up to a
+  third of their shifts in non-sex jobs although the shown refuse chance was low. Release now lowers lust.
+  (Implemented by Whoremaster)
 * The fear check of jobs was done twice in `cBasicJob::calculate_disobey_chance`, so for jobs with a fear rating
   (fighting, catacombs, BDSM scenes, ...) a girl's obedience was lowered twice by her fear. (Implemented by Whoremaster)
 * Auto Rest Girls seemed to pick the wrong girl: the check only ran at the start of each shift, but a girl's tiredness

@@ -12,7 +12,7 @@
 <Column     Name="NightJobShort"        Header="Night"                      Offset="561" />
 <Column     Name="is_pregnant"          Header="Preg"                       Offset="631" />
 <Column     Name="is_slave"             Header="Slave"                      Offset="701" />
-<Column     Name="Rebel"                Header="Rebel"                      Offset="771" />
+<Column     Name="RefuseChance" Header="Refuse%"                      Offset="771" />
 </ListBox>
 <ListBox    Name="ListRight"                                                XPos="1293"      YPos="14"       Width="281"     Height="1012"   FontSize="17" RowHeight="27"  Border="1"  Multi="true"   Events="true" ShowHeaders="true"   HeaderDiv="true"   HeaderClicksSort="true"   >
 <Column     Name="Name"                 Header="Girl Name"                  Offset="0" />
