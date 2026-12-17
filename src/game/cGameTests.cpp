@@ -391,3 +391,152 @@ TEST_CASE("dead girls outside of buildings are removed") {
         CHECK(girl != runaway.get());
     }
 }
+
+// ---------------------------------------------------------------------------------------------------------------
+// Girls keep earning money after a saved game is loaded
+// ---------------------------------------------------------------------------------------------------------------
+
+namespace {
+    /// A free girl that works as a cleaner in the test brothel. Cleaners get a fixed wage, so every girl that
+    /// works earns money.
+    sGirl& add_cleaner(cBuilding& brothel) {
+        auto girl = g_Game->girl_pool().CreateRandomGirl(SpawnReason::RECRUITED, 20);
+        girl->remove_status(STATUS_SLAVE);
+        girl->set_stat(STAT_HEALTH, 100);
+        girl->set_stat(STAT_TIREDNESS, 0);
+        girl->set_stat(STAT_OBEDIENCE, 100);
+        girl->set_stat(STAT_PCLOVE, 100);
+        girl->m_Money = 0;
+        brothel.add_girl(girl);
+        girl->m_DayJob = JOB_CLEANING;
+        girl->m_NightJob = JOB_CLEANING;
+        return *girl;
+    }
+
+    std::vector<tinyxml2::XMLElement*> saved_brothel_girls(tinyxml2::XMLElement& root) {
+        std::vector<tinyxml2::XMLElement*> result;
+        auto* girls = root.FirstChildElement("Buildings")->FirstChildElement("Brothel")->FirstChildElement("Girls");
+        for (auto* el = girls->FirstChildElement("Girl"); el; el = el->NextSiblingElement("Girl")) {
+            result.push_back(el);
+        }
+        return result;
+    }
+
+    /// Replaces the current game by a game loaded from `root`, like the load game screen does.
+    void load_game(HeadlessGame& game, const tinyxml2::XMLElement& root) {
+        g_Game = IGame::CreateGame();
+        g_Game->set_message_sink(game.sink);
+        g_Game->LoadGame(root, [](std::string) {});
+    }
+
+    std::vector<std::uint64_t> ids_of_all_girls() {
+        std::vector<std::uint64_t> ids;
+        for (auto& building : g_Game->buildings().buildings()) {
+            building->girls().apply([&](sGirl& girl) { ids.push_back(girl.GetID()); });
+        }
+        for (auto& girl : g_Game->dungeon().girls()) ids.push_back(girl.m_Girl->GetID());
+        for (auto& girl : g_Game->GetRunaways()) ids.push_back(girl->GetID());
+        g_Game->GetPrison().apply([&](sGirl& girl) { ids.push_back(girl.GetID()); });
+        for (int i = 0; auto* girl = g_Game->girl_pool().GetGirl(i); ++i) ids.push_back(girl->GetID());
+        g_Game->GetSlaveMarket().apply([&](sGirl& girl) { ids.push_back(girl.GetID()); });
+        return ids;
+    }
+}
+
+TEST_CASE("girls created after loading a game do not reuse the ids of loaded girls") {
+    HeadlessGame game;
+    auto& brothel = g_Game->buildings().get_building(0);
+    add_cleaner(brothel);
+    add_cleaner(brothel);
+
+    tinyxml2::XMLDocument doc;
+    auto* root = doc.NewElement("Root");
+    doc.InsertEndChild(root);
+    g_Game->SaveGame(*root);
+
+    // A game that was played for a long time has girls with large ids. When the program is started again, it
+    // counts new ids from the beginning, so they have to skip the ids of the loaded girls.
+    const std::uint64_t large_id = 1'000'000'000'000ull;
+    auto saved = saved_brothel_girls(*root);
+    REQUIRE(saved.size() == 2);
+    saved[0]->SetAttribute("ID", large_id);
+    saved[1]->SetAttribute("ID", large_id + 1);
+
+    load_game(game, *root);
+    auto& loaded = g_Game->buildings().get_building(0);
+    REQUIRE(loaded.num_girls() == 2);
+    CHECK(loaded.get_girl(0)->GetID() == large_id);
+    CHECK(loaded.get_girl(1)->GetID() == large_id + 1);
+
+    for (int i = 0; i < 5; ++i) {
+        auto girl = g_Game->girl_pool().CreateRandomGirl(SpawnReason::RECRUITED, 20);
+        CHECK(girl->GetID() > large_id + 1);
+    }
+}
+
+TEST_CASE("girls earn money after a game with duplicate girl ids is loaded") {
+    HeadlessGame game;
+    auto& brothel = g_Game->buildings().get_building(0);
+    add_cleaner(brothel);
+    add_cleaner(brothel);
+    add_cleaner(brothel);
+
+    tinyxml2::XMLDocument doc;
+    auto* root = doc.NewElement("Root");
+    doc.InsertEndChild(root);
+    g_Game->SaveGame(*root);
+
+    // Saves from earlier versions can contain several girls with the same id: a girl bought after loading a game
+    // could get the id of a girl that was already in the brothel.
+    auto saved = saved_brothel_girls(*root);
+    REQUIRE(saved.size() == 3);
+    saved[1]->SetAttribute("ID", saved[0]->Unsigned64Attribute("ID"));
+    saved[2]->SetAttribute("ID", saved[0]->Unsigned64Attribute("ID"));
+
+    load_game(game, *root);
+    auto& loaded = g_Game->buildings().get_building(0);
+    REQUIRE(loaded.num_girls() == 3);
+
+    SUBCASE("every girl has her own id") {
+        auto ids = ids_of_all_girls();
+        std::sort(ids.begin(), ids.end());
+        CHECK(std::adjacent_find(ids.begin(), ids.end()) == ids.end());
+    }
+
+    SUBCASE("every working girl is paid") {
+        g_Game->NextWeek();
+        CHECK(game.sink->errors.empty());
+        for (int i = 0; i < loaded.num_girls(); ++i) {
+            auto* girl = loaded.get_girl(i);
+            CAPTURE(i);
+            CHECK(girl->m_Money > 0);
+        }
+    }
+}
+
+TEST_CASE("girls earn money after saving and loading a game") {
+    HeadlessGame game;
+    auto& brothel = g_Game->buildings().get_building(0);
+    for (int i = 0; i < 4; ++i) add_cleaner(brothel);
+    g_Game->NextWeek();
+
+    tinyxml2::XMLDocument doc;
+    auto* root = doc.NewElement("Root");
+    doc.InsertEndChild(root);
+    g_Game->SaveGame(*root);
+    load_game(game, *root);
+
+    auto& loaded = g_Game->buildings().get_building(0);
+    REQUIRE(loaded.num_girls() == 4);
+    std::vector<int> money_before;
+    for (int i = 0; i < loaded.num_girls(); ++i) money_before.push_back(loaded.get_girl(i)->m_Money);
+    long gold_before = g_Game->gold().ival();
+
+    g_Game->NextWeek();
+    for (int i = 0; i < loaded.num_girls(); ++i) {
+        CAPTURE(i);
+        CHECK(loaded.get_girl(i)->m_Money > money_before[i]);
+    }
+    // the wages were paid from the player's gold
+    CHECK(g_Game->gold().ival() != gold_before);
+}
