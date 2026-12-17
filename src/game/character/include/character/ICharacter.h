@@ -78,6 +78,9 @@ public:
     /// Returns an ID that uniquely identifies the character. The returned number is always positive,
     /// so an ID of 0 can be used to signify an empty value.
     std::uint64_t GetID() const { return m_CharacterID; }
+    /// Gives the character a new ID that no other character has. Used to repair save games in which
+    /// several characters have the same ID.
+    void AssignNewID();
 
     // -----------------------------------------------------------------------------------------------------------------
     //                                        Inventory

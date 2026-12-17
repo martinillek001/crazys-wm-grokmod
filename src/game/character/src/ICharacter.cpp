@@ -25,6 +25,7 @@
 #include "ICharacter.h"
 #include <tinyxml2.h>
 #include <cmath>
+#include <atomic>
 #include "cRng.h"
 #include "xml/util.h"
 #include "xml/getattr.h"
@@ -35,9 +36,18 @@
 extern cRng g_Dice;
 
 namespace {
+    // The last ID that was handed out. Games are loaded on a background thread, hence atomic.
+    std::atomic<std::uint64_t> last_global_id{0};
+
     std::uint64_t get_global_id() {
-        static std::uint64_t id = 0;
-        return ++id;
+        return ++last_global_id;
+    }
+
+    /// Makes sure that `id`, which was read from a save game, is never handed out to another character.
+    /// The counter starts at zero when the program starts, but a loaded game contains IDs from earlier sessions.
+    void reserve_global_id(std::uint64_t id) {
+        std::uint64_t current = last_global_id.load();
+        while (current < id && !last_global_id.compare_exchange_weak(current, id)) { }
     }
 }
 
@@ -53,6 +63,10 @@ ICharacter::ICharacter(std::unique_ptr<ITraitsCollection> tc, bool unique) :
 }
 
 ICharacter::~ICharacter() = default;
+
+void ICharacter::AssignNewID() {
+    m_CharacterID = get_global_id();
+}
 ICharacter::ICharacter(ICharacter&&) noexcept = default;
 
 
@@ -183,6 +197,7 @@ void ICharacter::LoadXML(const tinyxml2::XMLElement& elRoot)
 {
     elRoot.QueryAttribute("Unique", &m_IsUnique);
     elRoot.QueryAttribute("ID", &m_CharacterID);
+    reserve_global_id(m_CharacterID);
 
     // load name
     auto name_el = elRoot.FirstChildElement("Name");

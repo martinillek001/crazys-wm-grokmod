@@ -47,6 +47,10 @@
 
 #include <chrono>
 #include "character/cSkillCap.h"
+#include "character/cGirlPool.h"
+#include "character/sGirl.h"
+#include "cGirls.h"
+#include <unordered_set>
 
 extern cConfig cfg;
 
@@ -226,6 +230,43 @@ void cGame::LoadGame(const tinyxml2::XMLElement& source, const std::function<voi
 
     // TODO save the shop, and load items again here
     shop().RestockShop();
+
+    EnsureUniqueGirlIDs();
+}
+
+void cGame::EnsureUniqueGirlIDs() {
+    // The girls of the player keep their IDs (movie scenes refer to their actresses by ID). Girls that were created
+    // while loading (e.g. from new girl files), and girls from older saves that got an ID twice, get a new one.
+    // Shift processing finds the data of a girl by her ID, so two working girls with the same ID made one of them
+    // work for the other one, and she did not earn anything.
+    std::unordered_set<std::uint64_t> used;
+    int reassigned = 0;
+    auto check = [&](sGirl& girl) {
+        if (!used.insert(girl.GetID()).second) {
+            girl.AssignNewID();
+            used.insert(girl.GetID());
+            ++reassigned;
+        }
+    };
+
+    for (auto& building : buildings().buildings()) {
+        building->girls().apply(check);
+    }
+    for (auto& girl : dungeon().girls()) {
+        check(*girl.m_Girl);
+    }
+    for (auto& girl : GetRunaways()) {
+        check(*girl);
+    }
+    GetPrison().apply(check);
+    GetSlaveMarket().apply(check);
+    for (int i = 0; auto* girl = girl_pool().GetGirl(i); ++i) {
+        check(*girl);
+    }
+
+    if (reassigned > 0) {
+        g_LogFile.info("prepare", "Gave ", reassigned, " girls a new ID because their ID was already in use");
+    }
 }
 
 

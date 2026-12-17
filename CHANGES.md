@@ -35,6 +35,15 @@ Implemented by Whoremaster (PRs #1-#5).
   `GangDungeonActionsTests.cpp`. Behaviour is unchanged, except for the fixes listed under Bugfixes.
 
 ## Bugfixes
+* After loading a saved game, some girls earned no money for their jobs. Every character has an ID, and the shift
+  processing finds the data of a working girl by her ID. The IDs were counted from 1 again whenever the program
+  started, so girls created after loading a game (new girl files, the slave market, girls bought later) could get the
+  ID of a girl that was already in a building. With two girls of the same ID in a building, one of them worked for the
+  other: her pay went to the other girl and she earned nothing. New IDs now skip all IDs read from the save, and
+  loading a game gives a new ID to every girl whose ID is already taken, which also repairs saves that already contain
+  such duplicates. The player's girls keep their IDs, so the actresses of saved movie scenes are still found. Covered
+  by new save and load tests in `cGameTests.cpp`.
+* `sGirlShiftData::EventType` was not initialised, which UBSan reported when the shift data of a girl was moved.
 * Fixed building with modern compilers and libraries: missing `<cstdint>` includes, `SDL_ttf`
   `TTF_Font` declaration, `const AVCodec*` for FFmpeg 5+, `#pragma region` inside if/else chains,
   `std::get` for `std::variant` in tests, and assignment LHS validation in text actions. (PR #2)

@@ -63,6 +63,8 @@ public:
 private:
     // Load / Save
     void ReadGameAttributesXML(const tinyxml2::XMLElement& el);
+    /// Gives every girl that shares her ID with another girl a new, unused ID.
+    void EnsureUniqueGirlIDs();
 
     void LoadGirlFiles(const DirPath& location, const std::function<void(const std::string&)>& error_handler);
     void LoadItemFiles(DirPath location);
