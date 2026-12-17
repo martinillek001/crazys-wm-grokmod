@@ -416,6 +416,9 @@ namespace {
     sGirl& add_cleaner(cBuilding& brothel) {
         auto girl = g_Game->girl_pool().CreateRandomGirl(SpawnReason::RECRUITED, 20);
         girl->remove_status(STATUS_SLAVE);
+        // random traits (e.g. Iron Will, Rebellious) can make even an obedient girl refuse to work now and then,
+        // which made the tests that expect every cleaner to be paid fail in about 3% of the runs
+        clear_traits(*girl);
         girl->set_stat(STAT_HEALTH, 100);
         girl->set_stat(STAT_TIREDNESS, 0);
         girl->set_stat(STAT_OBEDIENCE, 100);
@@ -558,8 +561,18 @@ TEST_CASE("girls earn money after saving and loading a game") {
 TEST_CASE("estimated refusal chance shown in the job lists") {
     HeadlessGame game;
     auto& brothel = g_Game->buildings().get_building(0);
-    auto& girl = add_cleaner(brothel);
-    clear_traits(girl);
+    // Not a random girl: traits like Meek, Dependent or Mind Fucked raise her effective obedience, so lowering the
+    // base value would not always lower the obedience the estimate sees (that made this test fail now and then).
+    auto plain = std::make_shared<sGirl>(false);
+    plain->set_stat(STAT_HEALTH, 100);
+    plain->set_stat(STAT_TIREDNESS, 0);
+    plain->set_stat(STAT_OBEDIENCE, 100);
+    plain->set_stat(STAT_PCLOVE, 100);
+    brothel.add_girl(plain);
+    plain->m_DayJob = JOB_CLEANING;
+    plain->m_NightJob = JOB_CLEANING;
+    auto& girl = *plain;
+    REQUIRE(girl.get_mod_stat(STAT_OBEDIENCE) == 0);
     auto& jobs = g_Game->job_manager();
     const auto* cleaning = jobs.get_job(JOB_CLEANING);
     REQUIRE(cleaning != nullptr);
@@ -682,16 +695,20 @@ TEST_CASE("working girls are counted by the obedience system") {
     resting.m_DayJob = JOB_RESTING;
     resting.m_NightJob = JOB_RESTING;
     clear_traits(worker);
-    worker.set_stat(STAT_OBEDIENCE, 30);
+    // With obedience 30, cleaning still has a refuse chance of about 25% per shift (15% even at 45), so the worker
+    // sometimes refused and the test failed now and then. At 80 the chance is 0, so she works both shifts for sure.
+    // (The work habit only adds a point by chance at this level; its amounts are tested in "work habit gain depends on obedience".)
+    worker.set_stat(STAT_OBEDIENCE, 80);
     worker.set_stat(STAT_HAPPINESS, 80);
     worker.set_stat(STAT_LUST, 0);
+    REQUIRE(g_Game->job_manager().get_job(JOB_CLEANING)->EstimateRefuseChance(worker) == 0);
 
     g_Game->NextWeek();
     CHECK(game.sink->errors.empty());
     // an obedient cleaner who loves you does not refuse
     CHECK(worker.m_ObedienceTracker.WorkedLastWeek == 2);
     CHECK(worker.m_ObedienceTracker.worked_all_shifts_last_week());
-    CHECK(worker.get_base_stat(STAT_OBEDIENCE) >= 31);
+    CHECK(worker.get_base_stat(STAT_OBEDIENCE) >= 80);
     CHECK(resting.m_ObedienceTracker.AssignedLastWeek == 0);
 }
 
@@ -767,12 +784,17 @@ TEST_CASE("positive ways to raise obedience") {
     }
 
     SUBCASE("drug withdrawal lowers obedience only temporarily") {
-        girl.set_stat(STAT_OBEDIENCE, 60);
-        girl.gain_trait(traits::ALCOHOLIC);
-        girl.m_Withdrawals = 5;
-        cGirls::UseItems(girl);
-        CHECK(girl.get_base_stat(STAT_OBEDIENCE) == 60);
-        CHECK(girl.obedience() < 60);
+        // Not a random girl: a random girl may have traits that keep her from becoming an alcoholic (and they cannot
+        // all be removed), or alcohol in her inventory, which she would drink instead of going through withdrawal.
+        // Both made this test fail now and then.
+        sGirl plain(false);
+        plain.set_stat(STAT_OBEDIENCE, 60);
+        plain.gain_trait(traits::ALCOHOLIC);
+        REQUIRE(plain.has_active_trait(traits::ALCOHOLIC));
+        plain.m_Withdrawals = 5;
+        cGirls::UseItems(plain);
+        CHECK(plain.get_base_stat(STAT_OBEDIENCE) == 60);
+        CHECK(plain.obedience() < 60);
     }
 }
 

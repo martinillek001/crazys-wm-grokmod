@@ -91,6 +91,12 @@ Implemented by Whoremaster (PRs #1-#5).
 * The test "estimated refusal chance shown in the job lists" failed in about 4 of 60 runs. It used a random girl, and
   traits like Meek, Dependent or Mind Fucked kept her effective obedience at 100 even when the test set the base value
   to 10, so both estimates were 0. It now uses a girl without traits. (Implemented by Whoremaster)
+* Three more tests failed now and then, because they relied on random girls: "girls earn money after saving and
+  loading a game" (about 3% of the runs: a girl with traits like Rebellious refused to clean although obedient),
+  "working girls are counted by the obedience system" (about 25%: at obedience 30, cleaning still has a refuse chance
+  of about 25% per shift; it now uses obedience 80, where the chance is 0) and "drug withdrawal lowers obedience only
+  temporarily" (about 3%: some random girls cannot become alcoholics, others had alcohol with them). The test cleaners
+  now lose their traits, and the withdrawal test uses a girl without traits and items.
 * `cGame` messaging is decoupled from the window manager via the new `IMessageSink` interface
   and `has_window_manager()`. Without a UI, messages go to the log, so `cGame::NextWeek()` can
   run in headless unit tests; behaviour in the game with UI is unchanged. (PR #4)
