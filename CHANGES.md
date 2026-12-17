@@ -38,6 +38,13 @@ Implemented by Whoremaster (PRs #1-#5).
   (Implemented by Whoremaster)
 
 ## Engine & Testing
+* Lua dialogs and choice boxes no longer crash without a window manager (headless game, fuzzer, unit tests). They
+  used to call `window_manager()` directly, which crashed in `cWindowManager::GetModalWindow` whenever a script showed
+  a dialog, e.g. `customer:no-pay` when a whore's customer did not pay. This made the Auto Rest week tests crash in
+  about one run in five. Now the dialogs are queued (their text goes to the game messages) and the scripts wait as
+  they would for the player. `scripting::answer_headless_dialogs()` clicks through the queue (messages are closed,
+  the first option is picked), and `cGame::NextWeek` calls it at the end of a headless week. The game with UI is
+  unchanged. Covered by a new test in `scripting_tests.cpp`. (Implemented by Whoremaster)
 * `cGame` messaging is decoupled from the window manager via the new `IMessageSink` interface
   and `has_window_manager()`. Without a UI, messages go to the log, so `cGame::NextWeek()` can
   run in headless unit tests; behaviour in the game with UI is unchanged. (PR #4)

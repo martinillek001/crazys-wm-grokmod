@@ -31,6 +31,7 @@
 #include "scripting/IScriptManager.h"
 #include "scripting/sLuaParameter.h"
 #include "cLuaScript.h"
+#include "interface/fwd.hpp"
 
 using namespace scripting;
 
@@ -1010,4 +1011,23 @@ TEST_CASE("the cum addict in town is only asked once") {
     // "I like parties": the audition follows, and that is the end of it. (It used to go on with a description of the
     // girl, the normal "party" question and then another audition.)
     CHECK(run("CumAddictParty") == "asked=1 auditions=1 party_questions=0 acquired=0");
+}
+
+TEST_CASE("without a window manager, script dialogs wait until they are answered") {
+    // This is what a headless game (and the tests that run whole weeks) uses: no fake UI is installed here.
+    sQueueTest test;
+    REQUIRE(!has_window_manager());
+    auto alice = test.make_girl("Alice");
+
+    auto greet = alice->TriggerEvent("test:greet");
+    auto ask = alice->TriggerEvent("test:ask");
+    // nothing crashes, and the scripts wait as they would for the player
+    CHECK(!greet->is_finished());
+    CHECK(!ask->is_finished());
+
+    // two messages of Greet, then the choice and the message of Ask
+    CHECK(scripting::answer_headless_dialogs() == 4);
+    CHECK(greet->is_finished());
+    CHECK(ask->is_finished());
+    CHECK(scripting::answer_headless_dialogs() == 0);
 }

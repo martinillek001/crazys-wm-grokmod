@@ -39,6 +39,13 @@ namespace scripting {
     class IScriptManager;
     using sScriptValue = std::variant<std::monostate, bool, float, std::string>;
 
+    /// Without a window manager (headless game, tests) the dialogs and choice boxes of scripts cannot be shown. They
+    /// are put into a queue instead (and the text of each dialog goes to the game messages), and the scripts wait as
+    /// they would for the player. This answers the queue: messages are closed and the first option of each choice is
+    /// picked, until nothing is left (answering can make the scripts show more). Returns how many were answered.
+    /// `cGame::NextWeek` calls it at the end of the week.
+    std::size_t answer_headless_dialogs();
+
     /// Specifies what to execute for a given event: The name of the target script (lua file) and the function's name.
     struct sEventTarget {
         std::string script;
