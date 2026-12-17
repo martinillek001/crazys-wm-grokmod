@@ -207,18 +207,25 @@ void cBuilding::RunShift(bool is_night) {
 
 void cBuilding::BeginShift(bool is_night) {
     // before the shift data is set up, so that the shift already uses the new jobs
-    apply_auto_rest(is_night);
+    apply_auto_rest();
     m_Shift->begin_shift(is_night);
     m_AdvertisingLevel = 1.0;  // base multiplier
 }
 
-void cBuilding::apply_auto_rest(bool is_night) {
+void cBuilding::set_auto_rest_thresholds(int start, int end, bool end_changed) {
+    auto_rest::normalize_thresholds(start, end, end_changed);
+    m_AutoRestStart = start;
+    m_AutoRestEnd = end;
+}
+
+void cBuilding::apply_auto_rest() {
     m_Girls->apply([&](sGirl& girl) {
         if (girl.is_dead())
             return;
         JOBS old_day = girl.m_DayJob;
         JOBS old_night = girl.m_NightJob;
-        auto result = auto_rest::update_girl(girl, m_AutoRestGirls, auto_rest::may_interrupt_job);
+        auto result = auto_rest::update_girl(girl, m_AutoRestGirls, auto_rest::may_interrupt_job,
+                                             m_AutoRestStart, m_AutoRestEnd);
         std::stringstream ss;
         auto job_name = [](JOBS job) -> const std::string& { return g_Game->job_manager().get_job_name(job); };
         switch (result) {
@@ -251,6 +258,8 @@ void cBuilding::EndShift(bool Day0Night1)
         GirlEndShift(current, m_Shift->IsNightShift());
     });
     m_Shift->end_shift();
+    // tiredness changed during the shift; check again so that the jobs shown match it
+    apply_auto_rest();
 }
 
 void cBuilding::GirlEndShift(sGirl& girl, bool is_night) {
@@ -490,6 +499,8 @@ void cBuilding::save_settings_xml(tinyxml2::XMLElement& root) const
     root.SetAttribute("AntiPregUsed", m_AntiPregUsed);
     root.SetAttribute("KeepPotionsStocked", m_KeepPotionsStocked);
     root.SetAttribute("AutoRestGirls", m_AutoRestGirls);
+    root.SetAttribute("AutoRestStart", m_AutoRestStart);
+    root.SetAttribute("AutoRestEnd", m_AutoRestEnd);
     root.SetAttribute("Encounter", m_HasDoneEncounter);
 
     for(auto& forbidden : m_ForbiddenSexType) {
@@ -522,6 +533,8 @@ void cBuilding::load_settings_xml(const tinyxml2::XMLElement& root)
     root.QueryIntAttribute("AntiPregUsed", &m_AntiPregUsed);
     root.QueryAttribute("KeepPotionsStocked", &m_KeepPotionsStocked);
     m_AutoRestGirls = root.BoolAttribute("AutoRestGirls", false);
+    set_auto_rest_thresholds(root.IntAttribute("AutoRestStart", auto_rest::START_TIREDNESS),
+                             root.IntAttribute("AutoRestEnd", auto_rest::END_TIREDNESS));
 
     root.QueryIntAttribute("Filthiness", &m_Filthiness);
     root.QueryIntAttribute("SecurityLevel", &m_SecurityLevel);
@@ -1666,6 +1679,9 @@ void cBuilding::EndWeek() {
         girl.DecayTemp();            // update temp stuff
         cGirls::EndDayGirls(*this, girl);
     });
+
+    // the jobs shown until the next turn should match the tiredness shown
+    apply_auto_rest();
 
     // cap filthiness and security at 0
     if (m_Filthiness < 0)       m_Filthiness = 0;

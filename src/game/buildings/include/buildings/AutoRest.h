@@ -33,7 +33,9 @@ class sGirl;
 /// once her tiredness has dropped to `END_TIREDNESS`.
 ///
 /// Rules:
-///  * The check runs at the start of every shift, before the jobs of that shift are set up.
+///  * The check runs at the start of every shift, before the jobs of that shift are set up, and again at the
+///    end of every shift and of the week, so the jobs shown between turns match the tiredness shown.
+///  * The thresholds can be set per building (`START_TIREDNESS` / `END_TIREDNESS` are the defaults).
 ///  * A shift whose job is already free time is left alone, and so are shifts with a job for which
 ///    `may_interrupt` returns false (treatments such as surgery or therapy, which would lose progress).
 ///  * If the player gives a resting girl another job for a shift, that is the player's decision: the
@@ -41,8 +43,15 @@ class sGirl;
 ///    still gets its job back when she has rested.
 ///  * Turning the switch off gives the remembered jobs back at the start of the next shift.
 namespace auto_rest {
-    constexpr int START_TIREDNESS = 75;
-    constexpr int END_TIREDNESS = 50;
+    constexpr int START_TIREDNESS = 75;     //!< default: tiredness at which she gets free time
+    constexpr int END_TIREDNESS = 50;       //!< default: tiredness at which she goes back to work
+    constexpr int THRESHOLD_STEP = 5;       //!< step of the sliders, and smallest gap between the two thresholds
+    constexpr int MIN_START_TIREDNESS = THRESHOLD_STEP;
+    constexpr int MAX_START_TIREDNESS = 100;
+
+    /// Brings the thresholds into their valid ranges: start in [MIN_START_TIREDNESS, MAX_START_TIREDNESS],
+    /// end in [0, start - THRESHOLD_STEP]. If `keep_end` is true and they collide, start is moved instead of end.
+    void normalize_thresholds(int& start, int& end, bool keep_end = false);
 
     enum class EResult {
         NONE,           //!< nothing changed
@@ -61,8 +70,10 @@ namespace auto_rest {
     void clear(sGirl& girl);
 
     /// Applies the auto rest rules to one girl. `enabled` is the building switch. `may_interrupt`
-    /// tells whether a job may be replaced by free time; if empty, every job may.
-    EResult update_girl(sGirl& girl, bool enabled, const std::function<bool(JOBS)>& may_interrupt = {});
+    /// tells whether a job may be replaced by free time; if empty, every job may. She is sent to rest at
+    /// tiredness >= `start` and goes back at tiredness <= `end`.
+    EResult update_girl(sGirl& girl, bool enabled, const std::function<bool(JOBS)>& may_interrupt = {},
+                        int start = START_TIREDNESS, int end = END_TIREDNESS);
 
     /// The default `may_interrupt` used by buildings: every job except treatments.
     bool may_interrupt_job(JOBS job);

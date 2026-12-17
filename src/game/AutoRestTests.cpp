@@ -216,11 +216,11 @@ TEST_CASE("the building applies auto rest to its girls and tells the player") {
     brothel.add_girl(fresh, true);
 
     // switched off: nothing happens
-    brothel.apply_auto_rest(false);
+    brothel.apply_auto_rest();
     CHECK(tired->m_DayJob == JOB_CLEANING);
 
     brothel.set_auto_rest_girls(true);
-    brothel.apply_auto_rest(false);
+    brothel.apply_auto_rest();
     CHECK(tired->m_DayJob == JOB_RESTING);
     CHECK(tired->m_NightJob == JOB_RESTING);
     CHECK(fresh->m_DayJob == JOB_CLEANING);
@@ -228,14 +228,14 @@ TEST_CASE("the building applies auto rest to its girls and tells the player") {
     CHECK_FALSE(has_event_containing(*fresh, "Auto Rest Girls"));
 
     tired->set_stat(STAT_TIREDNESS, 45);
-    brothel.apply_auto_rest(true);
+    brothel.apply_auto_rest();
     CHECK(tired->m_DayJob == JOB_CLEANING);
     CHECK(tired->m_NightJob == JOB_SECURITY);
     CHECK(has_event_containing(*tired, "rested enough"));
 
     SUBCASE("a girl that leaves the building forgets her remembered jobs") {
         tired->set_stat(STAT_TIREDNESS, 90);
-        brothel.apply_auto_rest(false);
+        brothel.apply_auto_rest();
         REQUIRE(auto_rest::is_resting(*tired));
         auto removed = brothel.remove_girl(tired.get());
         CHECK_FALSE(auto_rest::is_resting(*removed));
@@ -324,4 +324,121 @@ TEST_CASE("weeks run with auto rest switched on") {
     }
     // the girls started at 60-90% tiredness, so auto rest must have kicked in at some point
     CHECK(saw_auto_rest);
+}
+
+TEST_CASE("the auto rest thresholds can be set per building") {
+    AutoRestGame game;
+    auto& brothel = *game.brothel;
+    CHECK(brothel.auto_rest_start() == 75);
+    CHECK(brothel.auto_rest_end() == 50);
+
+    SUBCASE("thresholds are kept in range and apart") {
+        int start = 150, end = -10;
+        auto_rest::normalize_thresholds(start, end);
+        CHECK(start == 100);
+        CHECK(end == 0);
+
+        start = 0; end = 0;
+        auto_rest::normalize_thresholds(start, end);
+        CHECK(start == auto_rest::MIN_START_TIREDNESS);
+        CHECK(end == 0);
+
+        // lowering "rest at" below "back at" pushes "back at" down ...
+        brothel.set_auto_rest_thresholds(40, 50, false);
+        CHECK(brothel.auto_rest_start() == 40);
+        CHECK(brothel.auto_rest_end() == 35);
+        // ... and raising "back at" above "rest at" pushes "rest at" up
+        brothel.set_auto_rest_thresholds(40, 60, true);
+        CHECK(brothel.auto_rest_start() == 65);
+        CHECK(brothel.auto_rest_end() == 60);
+        brothel.set_auto_rest_thresholds(100, 100, true);
+        CHECK(brothel.auto_rest_start() == 100);
+        CHECK(brothel.auto_rest_end() == 95);
+    }
+
+    SUBCASE("the building uses its own thresholds") {
+        brothel.set_auto_rest_girls(true);
+        brothel.set_auto_rest_thresholds(60, 20);
+        auto girl = make_girl(JOB_CLEANING, JOB_SECURITY, 60);
+        brothel.add_girl(girl, true);
+        brothel.apply_auto_rest();
+        CHECK(girl->m_DayJob == JOB_RESTING);
+        girl->set_stat(STAT_TIREDNESS, 25);
+        brothel.apply_auto_rest();
+        CHECK(girl->m_DayJob == JOB_RESTING);
+        girl->set_stat(STAT_TIREDNESS, 20);
+        brothel.apply_auto_rest();
+        CHECK(girl->m_DayJob == JOB_CLEANING);
+        CHECK(girl->m_NightJob == JOB_SECURITY);
+    }
+
+    SUBCASE("thresholds survive save and load, old saves get the defaults") {
+        brothel.set_auto_rest_thresholds(90, 30);
+        tinyxml2::XMLDocument doc;
+        auto* root = doc.NewElement("Building");
+        doc.InsertFirstChild(root);
+        brothel.save_settings_xml(*root);
+        sBrothel loaded;
+        loaded.load_settings_xml(*root);
+        CHECK(loaded.auto_rest_start() == 90);
+        CHECK(loaded.auto_rest_end() == 30);
+
+        root->DeleteAttribute("AutoRestStart");
+        root->DeleteAttribute("AutoRestEnd");
+        sBrothel old;
+        old.set_auto_rest_thresholds(90, 30);
+        old.load_settings_xml(*root);
+        CHECK(old.auto_rest_start() == 75);
+        CHECK(old.auto_rest_end() == 50);
+
+        // broken values are repaired
+        root->SetAttribute("AutoRestStart", 30);
+        root->SetAttribute("AutoRestEnd", 80);
+        sBrothel broken;
+        broken.load_settings_xml(*root);
+        CHECK(broken.auto_rest_start() == 30);
+        CHECK(broken.auto_rest_end() == 25);
+    }
+}
+
+TEST_CASE("between turns the auto rest jobs match the tiredness shown") {
+    // Regression: the check only ran at the start of a shift. A girl who got tired during the night shift was shown
+    // working at 98% tiredness until the next turn, while a girl who had already rested down to 44% was still shown
+    // on free time, so it looked as if auto rest had picked the wrong girl.
+    AutoRestGame game;
+    game.brothel->set_auto_rest_girls(true);
+    for (int i = 0; i < 6; ++i) {
+        auto girl = g_Game->girl_pool().CreateRandomGirl(SpawnReason::RECRUITED, 20);
+        girl->set_stat(STAT_TIREDNESS, 40 + 10 * i);
+        game.brothel->add_girl(girl);
+        girl->m_DayJob = JOB_WHOREBROTHEL;
+        girl->m_NightJob = JOB_WHOREBROTHEL;
+    }
+    for (int week = 0; week < 6; ++week) {
+        g_Game->NextWeek();
+        game.brothel->girls().apply([&](sGirl& girl) {
+            if (girl.is_dead()) return;
+            INFO("week ", week, ", tiredness ", girl.tiredness());
+            if (girl.tiredness() >= auto_rest::START_TIREDNESS) {
+                CHECK(girl.m_DayJob == JOB_RESTING);
+                CHECK(girl.m_NightJob == JOB_RESTING);
+            }
+            if (girl.tiredness() <= auto_rest::END_TIREDNESS) {
+                CHECK_FALSE(auto_rest::is_resting(girl));
+            }
+        });
+    }
+}
+
+TEST_CASE("turning auto rest on applies it at once") {
+    AutoRestGame game;
+    auto girl = make_girl(JOB_CLEANING, JOB_SECURITY, 98);
+    game.brothel->add_girl(girl, true);
+    game.brothel->set_auto_rest_girls(true);
+    game.brothel->apply_auto_rest();    // what the checkbox does
+    CHECK(girl->m_DayJob == JOB_RESTING);
+    game.brothel->set_auto_rest_girls(false);
+    game.brothel->apply_auto_rest();
+    CHECK(girl->m_DayJob == JOB_CLEANING);
+    CHECK(girl->m_NightJob == JOB_SECURITY);
 }

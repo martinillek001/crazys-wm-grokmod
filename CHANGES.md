@@ -24,6 +24,10 @@ Implemented by Whoremaster (PRs #1-#5).
   turning the switch off gives the remembered jobs back at the next shift; a girl leaving the building forgets them.
   A matron no longer overwrites the "previous job" of a girl that auto rest already sent to rest. The logic is in
   `auto_rest` (`buildings/AutoRest.h/.cpp`), covered by `AutoRestTests.cpp`. (Implemented by Whoremaster)
+* Auto Rest Girls: the thresholds can now be set per building with two sliders in the building setup screen
+  ("Rest at" 5-100%, "Back to work at" 0-95%, in steps of 5; defaults 75% / 50%). The two always stay at least 5%
+  apart: moving one past the other pushes the other one along. They are saved with the building; older saves get the
+  defaults. Turning the checkbox on or off now takes effect at once. (Implemented by Whoremaster)
 
 ## Engine & Testing
 * `cGame` messaging is decoupled from the window manager via the new `IMessageSink` interface
@@ -46,6 +50,11 @@ Implemented by Whoremaster (PRs #1-#5).
   `GangDungeonActionsTests.cpp`. Behaviour is unchanged, except for the fixes listed under Bugfixes.
 
 ## Bugfixes
+* Auto Rest Girls seemed to pick the wrong girl: the check only ran at the start of each shift, but a girl's tiredness
+  changes a lot during the night shift and at the end of the week. So between turns a girl could be shown working at
+  98% tiredness while another girl who had already rested down to 44% was still shown on free time; both were only
+  corrected at the start of the next turn. The check now also runs at the end of every shift and of the week, so the
+  jobs shown between turns match the tiredness shown. Found with a player's save; covered by a regression test.
 * After loading a saved game, some girls earned no money for their jobs. Every character has an ID, and the shift
   processing finds the data of a working girl by her ID. The IDs were counted from 1 again whenever the program
   started, so girls created after loading a game (new girl files, the slave market, girls bought later) could get the

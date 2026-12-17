@@ -18,6 +18,7 @@
  */
 
 #include "buildings/cBuilding.h"
+#include "buildings/AutoRest.h"
 #include "cScreenBuildingSetup.h"
 #include "interface/cWindowManager.h"
 #include "cGold.h"
@@ -52,6 +53,21 @@ void cScreenBuildingSetup::setup_callbacks()
 
     SetCheckBoxCallback(m_AutoRestGirlsToggle_id, [this](bool on) {
         active_building().set_auto_rest_girls(on);
+        // take effect right away, so the girl list matches the switch
+        active_building().apply_auto_rest();
+        update_auto_rest_widgets();
+    });
+
+    // the sliders count in steps of auto_rest::THRESHOLD_STEP percent
+    SetSliderCallback(m_AutoRestStartSlider_id, [this](int value) {
+        auto& building = active_building();
+        building.set_auto_rest_thresholds(value * auto_rest::THRESHOLD_STEP, building.auto_rest_end(), false);
+        update_auto_rest_widgets();
+    });
+    SetSliderCallback(m_AutoRestEndSlider_id, [this](int value) {
+        auto& building = active_building();
+        building.set_auto_rest_thresholds(building.auto_rest_start(), value * auto_rest::THRESHOLD_STEP, true);
+        update_auto_rest_widgets();
     });
 
     SetSliderCallback(m_AdvertisingSlider_id, [this](int value) {
@@ -59,6 +75,16 @@ void cScreenBuildingSetup::setup_callbacks()
         ss.str(""); ss << "Advertising Budget: " << g_Game->tariff().advertising_costs(value * 50) << " gold / week";
         EditTextItem(ss.str(), m_AdvertisingValue_id);
     });
+}
+
+void cScreenBuildingSetup::update_auto_rest_widgets()
+{
+    const cBuilding& building = active_building();
+    // a threshold may have pushed the other one; move its slider without triggering its callback
+    SliderValue(m_AutoRestStartSlider_id, building.auto_rest_start() / auto_rest::THRESHOLD_STEP);
+    SliderValue(m_AutoRestEndSlider_id, building.auto_rest_end() / auto_rest::THRESHOLD_STEP);
+    EditTextItem("Rest at: " + std::to_string(building.auto_rest_start()) + "% tiredness", m_AutoRestStartValue_id);
+    EditTextItem("Back to work at: " + std::to_string(building.auto_rest_end()) + "%", m_AutoRestEndValue_id);
 }
 
 void cScreenBuildingSetup::init(bool back)
@@ -79,6 +105,12 @@ void cScreenBuildingSetup::init(bool back)
     // setup check boxes
     SetCheckBox(m_AutoBuyPotionToggle_id, building.GetPotionRestock());
     SetCheckBox(m_AutoRestGirlsToggle_id, building.auto_rest_girls());
+    SliderRange(m_AutoRestStartSlider_id, auto_rest::MIN_START_TIREDNESS / auto_rest::THRESHOLD_STEP,
+                auto_rest::MAX_START_TIREDNESS / auto_rest::THRESHOLD_STEP,
+                building.auto_rest_start() / auto_rest::THRESHOLD_STEP, 1);
+    SliderRange(m_AutoRestEndSlider_id, 0, (auto_rest::MAX_START_TIREDNESS - auto_rest::THRESHOLD_STEP) / auto_rest::THRESHOLD_STEP,
+                building.auto_rest_end() / auto_rest::THRESHOLD_STEP, 1);
+    update_auto_rest_widgets();
     for(const auto& data : m_SexTypeAllowedMap) {
         SetCheckBox(data.id, !building.is_sex_type_allowed(data.skill));
     }
