@@ -17,6 +17,7 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 
+#include <algorithm>
 #include "cMatronJob.h"
 #include "character/sGirl.h"
 #include "character/predicates.h"
@@ -141,6 +142,8 @@ void MatronJob::ApplyMatronEffect(cGirlShift& shift) const {
         // temporarily raise obedience of all other girls
         if(&g == &girl) return;
         g.upd_temp_stat(STAT_OBEDIENCE, change);
+        // and give them a chance of a lasting +1 at the end of the week: 25/50/75% depending on her performance
+        g.m_ObedienceTracker.MatronChance = std::max(g.m_ObedienceTracker.MatronChance, 25 * change);
     });
 }
 

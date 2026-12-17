@@ -716,3 +716,48 @@ TEST_CASE("obedience tracker is saved, and removed traits of old saves are ignor
     CHECK(loaded.m_ObedienceTracker.Praised);
     CHECK(game.sink->errors.empty());
 }
+
+TEST_CASE("positive ways to raise obedience") {
+    HeadlessGame game;
+    auto& brothel = g_Game->buildings().get_building(0);
+    auto& girl = add_cleaner(brothel);
+    girl.set_stat(STAT_OBEDIENCE, 60);
+    cRng rng;
+
+    SUBCASE("a matron gives a lasting +1 with the recorded chance") {
+        int gained = 0;
+        for (int i = 0; i < 400; ++i) {
+            girl.set_stat(STAT_OBEDIENCE, 60);
+            girl.m_ObedienceTracker.MatronChance = 50;
+            obedience::update_weekly(girl, rng);
+            gained += girl.get_base_stat(STAT_OBEDIENCE) - 60;
+            CHECK(girl.m_ObedienceTracker.MatronChance == 0);
+        }
+        CHECK(gained > 150);
+        CHECK(gained < 250);
+    }
+
+    SUBCASE("content girls who love you grow more obedient") {
+        int gained = 0;
+        for (int i = 0; i < 200; ++i) {
+            girl.set_stat(STAT_OBEDIENCE, 60);
+            girl.set_stat(STAT_HAPPINESS, 90);
+            girl.set_stat(STAT_PCLOVE, 100);
+            girl.set_stat(STAT_TIREDNESS, 0);
+            cGirls::updateGirlTurnStats(girl);
+            gained += girl.get_base_stat(STAT_OBEDIENCE) - 60;
+        }
+        // 50% for being content and 50% for trusting you: about one point per week
+        CHECK(gained > 150);
+        CHECK(gained < 250);
+    }
+
+    SUBCASE("drug withdrawal lowers obedience only temporarily") {
+        girl.set_stat(STAT_OBEDIENCE, 60);
+        girl.gain_trait(traits::ALCOHOLIC);
+        girl.m_Withdrawals = 5;
+        cGirls::UseItems(girl);
+        CHECK(girl.get_base_stat(STAT_OBEDIENCE) == 60);
+        CHECK(girl.obedience() < 60);
+    }
+}

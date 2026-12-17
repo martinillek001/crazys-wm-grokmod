@@ -37,6 +37,7 @@ void sObedienceTracker::save(tinyxml2::XMLElement& parent) const {
     el.SetAttribute("Praised", Praised);
     el.SetAttribute("Rewarded", Rewarded);
     el.SetAttribute("Talked", Talked);
+    el.SetAttribute("MatronChance", MatronChance);
 }
 
 void sObedienceTracker::load(const tinyxml2::XMLElement& parent) {
@@ -53,6 +54,7 @@ void sObedienceTracker::load(const tinyxml2::XMLElement& parent) {
     Praised            = el->BoolAttribute("Praised", false);
     Rewarded           = el->BoolAttribute("Rewarded", false);
     Talked             = el->BoolAttribute("Talked", false);
+    MatronChance       = el->IntAttribute("MatronChance", 0);
 }
 
 namespace obedience {
@@ -91,6 +93,7 @@ namespace obedience {
         t.AssignedLastWeek = t.AssignedThisWeek;
         t.AssignedThisWeek = 0;
         t.Praised = t.Rewarded = t.Talked = false;
+        t.MatronChance = 0;
         t.Log.clear();
     }
 
@@ -99,6 +102,10 @@ namespace obedience {
         if(t.WorkedThisWeek > 0) {
             // use the base value, so that temporary boosts (matron, items) do not stop the habit from forming
             change(girl, work_habit_gain(girl.get_base_stat(STAT_OBEDIENCE), rng), "work habit");
+        }
+        // a matron keeps the girls in line; some of that sticks
+        if(t.MatronChance > 0 && girl.get_base_stat(STAT_OBEDIENCE) < HABIT_FIFTH_BELOW && rng.percent(t.MatronChance)) {
+            change(girl, 1, "matron");
         }
 
         std::string text = summary(t);

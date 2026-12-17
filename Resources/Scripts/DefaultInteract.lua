@@ -212,7 +212,7 @@ function BrothelInteractChoice(girl)
 
     if choice == 0 then
         local reward = ChoiceBox("What?", "Money (100G)",
-                "Let her go to a concert (50G)", "Sent her to see a movie (10G)")
+                "Let her go to a concert (50G)", "Sent her to see a movie (10G)", "Praise her work")
         if reward == 0 then
             Dialog("You give ${firstname} some spending money to cheer her up.")
             girl:give_money(100)
@@ -226,6 +226,8 @@ function BrothelInteractChoice(girl)
             girl:give_money(10)
             local text, image = girl:run_event("girl:free-time:movie")
             Dialog(text)
+        elseif reward == 3 then
+            PraiseGirl(girl)
         end
     elseif choice == 1 then
         return girl:trigger("girl:chat:brothel")

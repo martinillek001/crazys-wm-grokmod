@@ -106,6 +106,9 @@ void sLuaGirl::init(lua_State* L) {
             {"is_slave", sLuaGirl::is_slave},
             {"refused_shifts", sLuaGirl::refused_shifts},
             {"clear_refusals", sLuaGirl::clear_refusals},
+            {"worked_all_shifts", sLuaGirl::worked_all_shifts},
+            {"weekly_flag", sLuaGirl::weekly_flag},
+            {"change_obedience", sLuaGirl::change_obedience},
             {"is_sex_type_allowed", sLuaGirl::is_sex_type_allowed},
 
             {"make_horny", sLuaGirl::make_horny},
@@ -526,6 +529,36 @@ int sLuaGirl::refused_shifts(lua_State *L) {
 int sLuaGirl::clear_refusals(lua_State *L) {
     auto& girl = check_type(L, 1);
     girl.m_ObedienceTracker.clear_refusals();
+    return 0;
+}
+
+int sLuaGirl::worked_all_shifts(lua_State *L) {
+    auto& girl = check_type(L, 1);
+    lua_pushboolean(L, girl.m_ObedienceTracker.worked_all_shifts_last_week());
+    return 1;
+}
+
+int sLuaGirl::weekly_flag(lua_State *L) {
+    auto& girl = check_type(L, 1);
+    std::string name = luaL_checkstring(L, 2);
+    auto& t = girl.m_ObedienceTracker;
+    bool* flag = nullptr;
+    if(name == "praised") flag = &t.Praised;
+    else if(name == "rewarded") flag = &t.Rewarded;
+    else if(name == "talked") flag = &t.Talked;
+    else return luaL_error(L, "Unknown weekly flag '%s'", name.c_str());
+    if(lua_gettop(L) >= 3) {
+        *flag = lua_toboolean(L, 3);
+    }
+    lua_pushboolean(L, *flag);
+    return 1;
+}
+
+int sLuaGirl::change_obedience(lua_State *L) {
+    auto& girl = check_type(L, 1);
+    int amount = (int)luaL_checkinteger(L, 2);
+    const char* reason = luaL_optstring(L, 3, "interaction");
+    obedience::change(girl, amount, reason);
     return 0;
 }
 

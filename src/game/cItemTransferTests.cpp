@@ -276,6 +276,14 @@ TEST_CASE("giving items to girls") {
         CHECK(game.sink->messages.size() == 2);
     }
 
+    SUBCASE("only the first good gift of the week raises obedience") {
+        girl->set_stat(STAT_OBEDIENCE, 20);
+        transfer_items(game.player, girl_items, item, 3);
+        int expected = item->m_Badness < 20 ? 20 + (item->m_Cost >= 100 ? 2 : 1) : 20;
+        CHECK(girl->get_base_stat(STAT_OBEDIENCE) == expected);
+        CHECK(girl->m_ObedienceTracker.Rewarded == (item->m_Badness < 20));
+    }
+
     SUBCASE("girls have limited space too, and the player keeps what does not fit") {
         girl->add_item(item, Inventory::MAX_ITEM_COUNT - 1);
         auto result = transfer_items(game.player, girl_items, item, 5);

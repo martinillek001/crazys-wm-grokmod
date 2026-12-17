@@ -110,6 +110,18 @@ function g:is_slave() end
 function g:refused_shifts() end
 --- Forget her recent refusals, e.g. because you already scolded or punished her for them
 function g:clear_refusals() end
+--- Whether she worked every shift she had a job for in the last week
+---@return boolean
+function g:worked_all_shifts() end
+--- Get (and optionally set) a flag that is reset every week: "praised", "rewarded" or "talked"
+---@param name string
+---@param value boolean|nil
+---@return boolean
+function g:weekly_flag(name, value) end
+--- Change her obedience and list the change, with its reason, in her weekly summary
+---@param amount number
+---@param reason string|nil
+function g:change_obedience(amount, reason) end
 function g:is_pregnant() end
 function g:check_virginity() end
 function g:lose_virginity() end

@@ -353,6 +353,7 @@ PersonalTraining::PersonalTraining() : cBasicJob(JOB_PERSONALTRAINING, "Personal
 }
 
 void PersonalTraining::DoWork(cGirlShift& shift) const {
+    obedience::change(shift.girl(), 1, "training");
     auto& girl = shift.girl();
     auto brothel = girl.m_Building;
 

@@ -49,6 +49,7 @@ struct sObedienceTracker {
     bool Praised  = false;          ///< player praised her this week
     bool Rewarded = false;          ///< player gave her a gift this week that counted as a reward
     bool Talked   = false;          ///< player talked to her in the dungeon this week
+    int MatronChance = 0;           ///< best chance (percent) of a lasting +1 from a matron on her shifts this week
 
     /// Obedience changes of the current week, with their reason. Not saved.
     std::vector<std::pair<std::string, int>> Log;

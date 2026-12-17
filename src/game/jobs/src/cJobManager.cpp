@@ -921,7 +921,7 @@ bool cJobManager::security_stops_rape(sGirl& girl, sGang *enemy_gang, int day_ni
         // Bad stuff
         SecGuard->happiness(-40);
         SecGuard->confidence(-40);
-        SecGuard->obedience(-10);
+        SecGuard->upd_temp_stat(STAT_OBEDIENCE, -10);   // shaken, but this wears off
         SecGuard->spirit(-40);
         SecGuard->lust_turn_off(40);
         SecGuard->tiredness(60);
@@ -1070,7 +1070,7 @@ void cJobManager::customer_rape(sGirl& girl, int numberofattackers)
     //girl.health(-(g_Dice%10 + 5));  // Oops, can drop health below zero after combat is considered
     girl.happiness(-40);
     girl.confidence(-40);
-    girl.obedience(-10);
+    girl.upd_temp_stat(STAT_OBEDIENCE, -10);   // shaken, but this wears off
     girl.spirit(-40);
     girl.lust_turn_off(40);
     girl.tiredness(60);

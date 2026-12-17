@@ -101,6 +101,26 @@ end
 
 
 ---@param girl wm.Girl
+function PraiseGirl(girl)
+    if girl:weekly_flag("praised") then
+        Dialog("You have already praised her this week. More praise would just sound hollow.")
+        return
+    end
+    girl:weekly_flag("praised", true)
+
+    if girl:worked_all_shifts() then
+        Dialog("You tell ${firstname} that you noticed how reliably she did her work last week, and that you appreciate it. " ..
+               "She beams with pride.")
+        girl:change_obedience(1, "praised")
+        girl:pclove(2)
+        girl:happiness(3)
+    else
+        Dialog("You praise her work, but she knows full well that she skipped some of it. She looks at you with suspicion.")
+        girl:pclove(-1)
+    end
+end
+
+---@param girl wm.Girl
 function ScoldGirl(girl)
     -- scolding only works if she did something wrong: refusing to work in the last two weeks
     if girl:refused_shifts() == 0 then
@@ -169,7 +189,7 @@ function ScoldGirl(girl)
     if repeated then
         gain = math.floor(gain / 2)
     end
-    girl:obedience(gain)
+    girl:change_obedience(gain, "scolded")
 
     -- she has been scolded for these refusals now
     girl:clear_refusals()
@@ -188,10 +208,10 @@ function PunishGirl(girl)
     -- punishment only teaches her something if she refused to work in the last two weeks
     local has_reason = girl:refused_shifts() > 0
     if has_reason then
-        girl:obedience(3)
+        girl:change_obedience(3, "punished")
         -- she was already scolded for it and did not listen
         if girl:has_trait(wm.TRAITS.RECENTLY_SCOLDED) then
-            girl:obedience(2)
+            girl:change_obedience(2, "punished")
         end
         girl:clear_refusals()
     else
