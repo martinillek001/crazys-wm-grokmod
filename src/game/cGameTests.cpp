@@ -681,8 +681,10 @@ TEST_CASE("working girls are counted by the obedience system") {
     auto& resting = add_cleaner(brothel);
     resting.m_DayJob = JOB_RESTING;
     resting.m_NightJob = JOB_RESTING;
+    clear_traits(worker);
     worker.set_stat(STAT_OBEDIENCE, 30);
     worker.set_stat(STAT_HAPPINESS, 80);
+    worker.set_stat(STAT_LUST, 0);
 
     g_Game->NextWeek();
     CHECK(game.sink->errors.empty());
@@ -777,6 +779,7 @@ TEST_CASE("obedience in the dungeon") {
     HeadlessGame game;
     auto girl = g_Game->girl_pool().CreateRandomGirl(SpawnReason::RECRUITED, 20);
     auto* raw = girl.get();
+    clear_traits(*raw);
     raw->set_slave();
     raw->set_stat(STAT_OBEDIENCE, 20);
     raw->set_stat(STAT_HAPPINESS, 50);
@@ -890,3 +893,30 @@ TEST_CASE("one refuse chance replaces rebelliousness") {
         CHECK(detail.fmt_ == std::to_string(expected) + "%");
     }
 }
+
+TEST_CASE("very horny girls") {
+    HeadlessGame game;
+    auto& brothel = g_Game->buildings().get_building(0);
+    auto& girl = add_cleaner(brothel);
+    clear_traits(girl);
+    girl.set_stat(STAT_LIBIDO, 50);
+
+    SUBCASE("release lowers lust") {
+        girl.set_stat(STAT_LUST, 100);
+        girl.lust_release_regular();
+        CHECK(girl.lust() < 100);
+        int after_one = girl.lust();
+        girl.lust_release_spent();
+        CHECK(girl.lust() < after_one);
+    }
+
+    SUBCASE("the shown refuse chance includes masturbating instead of working") {
+        const auto* cleaning = g_Game->job_manager().get_job(JOB_CLEANING);
+        girl.set_stat(STAT_LUST, 50);
+        int calm = cleaning->EstimateRefuseChance(girl);
+        girl.set_stat(STAT_LUST, 100);
+        int horny = cleaning->EstimateRefuseChance(girl);
+        CHECK(horny >= calm + 25);
+    }
+}
+

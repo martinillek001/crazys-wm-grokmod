@@ -53,6 +53,8 @@ public:
     /// enjoyment is needed, so that the random number sequence during shift processing stays unchanged.
     sDisobeyData calculate_disobey_chance(const sGirl& girl, const std::function<int()>& basic_enjoyment) const;
     int EstimateRefuseChance(const sGirl& girl) const override;
+    /// Chance (0..1) that she masturbates instead of working because she is very horny.
+    float horny_refuse_chance(const sGirl& girl) const;
 
 protected:
     void apply_gains(cGirlShift& shift) const;

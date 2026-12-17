@@ -32,8 +32,9 @@ Implemented by Whoremaster (PRs #1-#5).
 * The job lists in the building management screen and in the girl details screen now show, for the selected girl,
   the estimated chance that she refuses the job in one shift, e.g. "Cleaning (2)  [Refuse 26%]". It combines the
   fear, dignity, hate and obedience ("rebel") checks of `cBasicJob::calculate_disobey_chance` the same way the shift
-  does, without the random modifiers (the small enjoyment noise and the extra refusal of very horny girls are not
-  included). Jobs that never refuse (free time, matron, treatments, ...) show no number. Note that the
+  does, without the random modifiers (the small enjoyment noise is not included). It also includes the chance that
+  a very horny girl (lust above 80) masturbates instead of working, which can be up to 33% per shift for jobs that
+  are not about sex. Jobs that never refuse (free time, matron, treatments, ...) show no number. Note that the
   "Rebelliousness" value on the girl details page is not used by this check; it depends mainly on obedience.
   (Implemented by Whoremaster)
 
@@ -98,6 +99,10 @@ Implemented by Whoremaster (PRs #1-#5).
   `GangDungeonActionsTests.cpp`. Behaviour is unchanged, except for the fixes listed under Bugfixes.
 
 ## Bugfixes
+* Reaching sexual release (masturbating, sex at work, ...) raised a girl's lust instead of lowering it, so girls
+  got stuck at 100 lust. Very horny girls then kept masturbating instead of working, which made them refuse up to a
+  third of their shifts in non-sex jobs although the shown refuse chance was low. Release now lowers lust.
+  (Implemented by Whoremaster)
 * The fear check of jobs was done twice in `cBasicJob::calculate_disobey_chance`, so for jobs with a fear rating
   (fighting, catacombs, BDSM scenes, ...) a girl's obedience was lowered twice by her fear. (Implemented by Whoremaster)
 * Auto Rest Girls seemed to pick the wrong girl: the check only ran at the start of each shift, but a girl's tiredness
