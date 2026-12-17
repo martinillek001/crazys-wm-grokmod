@@ -22,6 +22,7 @@
 #define WM_CBASICJOB_H
 
 #include <unordered_map>
+#include <functional>
 
 #include "cGenericJob.h"
 #include "JobData.h"
@@ -48,6 +49,10 @@ public:
     ~cBasicJob() override;
     double GetPerformance(const sGirl& girl, bool estimate) const override;
     sDisobeyData calculate_disobey_chance(cGirlShift& shift) const;
+    /// Calculates the refusal chances for `girl`. `basic_enjoyment` is called once, at the point where the
+    /// enjoyment is needed, so that the random number sequence during shift processing stays unchanged.
+    sDisobeyData calculate_disobey_chance(const sGirl& girl, const std::function<int()>& basic_enjoyment) const;
+    int EstimateRefuseChance(const sGirl& girl) const override;
 
 protected:
     void apply_gains(cGirlShift& shift) const;

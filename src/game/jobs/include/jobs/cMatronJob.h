@@ -36,6 +36,7 @@ protected:
     bool CheckRefuseWork(cGirlShift& girl) const override {
         return false;
     }
+    int EstimateRefuseChance(const sGirl& girl) const override { return -1; }
 
 
     const char* m_WorkerTitle;

@@ -345,7 +345,10 @@ float chance_to_disobey(const sDisobeyData& data) {
 
 
 sDisobeyData cBasicJob::calculate_disobey_chance(cGirlShift& shift) const {
-    auto& girl = shift.girl();
+    return calculate_disobey_chance(shift.girl(), [&](){ return CalculateBasicEnjoyment(shift); });
+}
+
+sDisobeyData cBasicJob::calculate_disobey_chance(const sGirl& girl, const std::function<int()>& basic_enjoyment) const {
     sDisobeyData disobey;
     int obedience = girl.obedience();
     int love = girl.pclove();
@@ -419,19 +422,6 @@ sDisobeyData cBasicJob::calculate_disobey_chance(cGirlShift& shift) const {
     }
 
 
-    // Is she afraid of this job?
-    if(obd_fear > 0) {
-        int trust_offset = std::max(0, girl.pclove() - 50) / 5;
-        if(girl.pcfear() < -50) {
-            trust_offset += (-girl.pcfear() - 50) / 5;
-        }
-        int job_fear = obd_fear - trust_offset - obed_offset - lust;
-        job_fear -= girl.get_trait_modifier(traits::modifiers::FEAR_BONUS);
-        int fear_chance = sigmoid(job_fear, std::max(0, girl.pcfear()), 15, 100);
-        disobey.FearValue = job_fear;
-        disobey.Fear = fear_chance;
-        obedience -= fear_chance / 10;
-    }
 
     // does she just want to spite you?
     if(love < 0) {
@@ -443,7 +433,7 @@ sDisobeyData cBasicJob::calculate_disobey_chance(cGirlShift& shift) const {
         obedience += std::max(0, girl.pclove() - 50) / 5;
     }
 
-    int enjoy = CalculateBasicEnjoyment(shift) + lust / 2;
+    int enjoy = basic_enjoyment() + lust / 2;
     if(girl.happiness() < 33) {
         obedience -= 10;
     }
@@ -454,6 +444,21 @@ sDisobeyData cBasicJob::calculate_disobey_chance(cGirlShift& shift) const {
     if(girl.obedience() < 10)
         disobey.Rebel += 10 - girl.obedience();
     return disobey;
+}
+
+int cBasicJob::EstimateRefuseChance(const sGirl& girl) const {
+    auto chances = calculate_disobey_chance(girl, [&](){ return EstimateBasicEnjoyment(girl); });
+    // mirror cGirlShift::chance_capped: below 5% never triggers, above 95% always does
+    auto capped = [](int percent) {
+        if(percent < 5) return 0.f;
+        if(percent > 95) return 1.f;
+        return static_cast<float>(percent) / 100.f;
+    };
+    float obey = 1.f;
+    for(int c : {chances.Fear, chances.Dignity, chances.Hate, chances.Rebel}) {
+        obey *= 1.f - capped(c);
+    }
+    return static_cast<int>(std::lround(100.f * (1.f - obey)));
 }
 
 void cBasicJob::disobey_check(cGirlShift& shift) const {

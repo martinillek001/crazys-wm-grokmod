@@ -107,6 +107,10 @@ public:
     /// Checks whether the given girl can do this job.
     virtual sJobValidResult IsJobValid(const sGirl& girl, bool night_shift) const = 0;
 
+    /// Estimated chance (in percent) that the girl refuses to work this job in a shift,
+    /// or -1 if the job has no refusal check. Does not use random numbers.
+    virtual int EstimateRefuseChance(const sGirl& girl) const { return -1; }
+
     /// Handles simple pre-shift setup, before any actual jobs are run.
     /// Note: This function cannot handle any
     /// stateful job processing. Multiple `PreShift` calls for different

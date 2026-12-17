@@ -567,8 +567,7 @@ const cJobManager& cGenericJob::job_manager() const {
     return *m_JobManager;
 }
 
-int cGenericJob::CalculateBasicEnjoyment(cGirlShift& shift) const {
-    auto& girl = shift.girl();
+int cGenericJob::EstimateBasicEnjoyment(const sGirl& girl) const {
     int enjoy = m_Info.BaseEnjoyment;
     int happy = girl.happiness();
 
@@ -597,6 +596,17 @@ int cGenericJob::CalculateBasicEnjoyment(cGirlShift& shift) const {
         enjoy += 3;
     }
 
+    if(!m_Info.EnjoymentTraitModifier.empty()) {
+        enjoy += girl.get_trait_modifier(m_Info.EnjoymentTraitModifier.c_str());
+    }
+
+    return enjoy;
+}
+
+int cGenericJob::CalculateBasicEnjoyment(cGirlShift& shift) const {
+    auto& girl = shift.girl();
+    int enjoy = EstimateBasicEnjoyment(girl);
+
     // optimist or pessimist
     if(shift.chance(33)) {
         if(girl.has_active_trait(traits::OPTIMIST)) {
@@ -604,10 +614,6 @@ int cGenericJob::CalculateBasicEnjoyment(cGirlShift& shift) const {
         } else if(girl.has_active_trait(traits::PESSIMIST)) {
             enjoy -= 1;
         }
-    }
-
-    if(!m_Info.EnjoymentTraitModifier.empty()) {
-        enjoy += girl.get_trait_modifier(m_Info.EnjoymentTraitModifier.c_str());
     }
 
     enjoy += shift.uniform(-5, 5);

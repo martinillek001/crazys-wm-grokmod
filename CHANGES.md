@@ -29,6 +29,14 @@ Implemented by Whoremaster (PRs #1-#5).
   apart: moving one past the other pushes the other one along. They are saved with the building; older saves get the
   defaults. Turning the checkbox on or off now takes effect at once. (Implemented by Whoremaster)
 
+* The job lists in the building management screen and in the girl details screen now show, for the selected girl,
+  the estimated chance that she refuses the job in one shift, e.g. "Cleaning (2)  [Refuse 26%]". It combines the
+  fear, dignity, hate and obedience ("rebel") checks of `cBasicJob::calculate_disobey_chance` the same way the shift
+  does, without the random modifiers (the small enjoyment noise and the extra refusal of very horny girls are not
+  included). Jobs that never refuse (free time, matron, treatments, ...) show no number. Note that the
+  "Rebelliousness" value on the girl details page is not used by this check; it depends mainly on obedience.
+  (Implemented by Whoremaster)
+
 ## Engine & Testing
 * `cGame` messaging is decoupled from the window manager via the new `IMessageSink` interface
   and `has_window_manager()`. Without a UI, messages go to the log, so `cGame::NextWeek()` can
@@ -50,6 +58,8 @@ Implemented by Whoremaster (PRs #1-#5).
   `GangDungeonActionsTests.cpp`. Behaviour is unchanged, except for the fixes listed under Bugfixes.
 
 ## Bugfixes
+* The fear check of jobs was done twice in `cBasicJob::calculate_disobey_chance`, so for jobs with a fear rating
+  (fighting, catacombs, BDSM scenes, ...) a girl's obedience was lowered twice by her fear. (Implemented by Whoremaster)
 * Auto Rest Girls seemed to pick the wrong girl: the check only ran at the start of each shift, but a girl's tiredness
   changes a lot during the night shift and at the end of the week. So between turns a girl could be shown working at
   98% tiredness while another girl who had already rested down to 44% was still shown on free time; both were only
