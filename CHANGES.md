@@ -81,6 +81,22 @@ Implemented by Whoremaster (PRs #1-#5).
     `change_obedience(amount, reason)` and `dungeon_regime([regime])`.
 
 ## Engine & Testing
+* Lua dialogs and choice boxes no longer crash without a window manager (headless game, fuzzer, unit tests). They
+  used to call `window_manager()` directly, which crashed in `cWindowManager::GetModalWindow` whenever a script showed
+  a dialog, e.g. `customer:no-pay` when a whore's customer did not pay. This made the Auto Rest week tests crash in
+  about one run in five. Now the dialogs are queued (their text goes to the game messages) and the scripts wait as
+  they would for the player. `scripting::answer_headless_dialogs()` clicks through the queue (messages are closed,
+  the first option is picked), and `cGame::NextWeek` calls it at the end of a headless week. The game with UI is
+  unchanged. Covered by a new test in `scripting_tests.cpp`. (Implemented by Whoremaster)
+* The test "estimated refusal chance shown in the job lists" failed in about 4 of 60 runs. It used a random girl, and
+  traits like Meek, Dependent or Mind Fucked kept her effective obedience at 100 even when the test set the base value
+  to 10, so both estimates were 0. It now uses a girl without traits. (Implemented by Whoremaster)
+* Three more tests failed now and then, because they relied on random girls: "girls earn money after saving and
+  loading a game" (about 3% of the runs: a girl with traits like Rebellious refused to clean although obedient),
+  "working girls are counted by the obedience system" (about 25%: at obedience 30, cleaning still has a refuse chance
+  of about 25% per shift; it now uses obedience 80, where the chance is 0) and "drug withdrawal lowers obedience only
+  temporarily" (about 3%: some random girls cannot become alcoholics, others had alcohol with them). The test cleaners
+  now lose their traits, and the withdrawal test uses a girl without traits and items.
 * `cGame` messaging is decoupled from the window manager via the new `IMessageSink` interface
   and `has_window_manager()`. Without a UI, messages go to the log, so `cGame::NextWeek()` can
   run in headless unit tests; behaviour in the game with UI is unchanged. (PR #4)
@@ -104,6 +120,15 @@ Implemented by Whoremaster (PRs #1-#5).
 * Reaching sexual release (masturbating, sex at work, ...) raised a girl's lust instead of lowering it, so girls
   got stuck at 100 lust. Very horny girls then kept masturbating instead of working, which made them refuse up to a
   third of their shifts in non-sex jobs although the shown refuse chance was low. Release now lowers lust.
+  (Implemented by Whoremaster)
+* Bedroom "Repay" action RepayLick (`Bedroom/PleasureHer.lua`) used the non-existent `wm.SKILLS.ORAL` and
+  `girl:oral()`, so the script stopped with a Lua error. It now uses `ORALSEX` / `girl:oralsex()`.
+  (Implemented by Whoremaster)
+* Sanity could not go below 0, although the weekly mood changes, the random girl generator and the description text
+  ("disturbed", "psychopathic", ...) all expect a range of -100 to 100. Its minimum is now -100, also when loading
+  girls and saves. (Implemented by Whoremaster)
+* In `cGirls::GirlFucks` the check `pref != Group || pref != Strip` was always true, so a group customer who wanted a
+  strip show always got group sex instead. Only customers who want neither are now switched to group sex.
   (Implemented by Whoremaster)
 * The fear check of jobs was done twice in `cBasicJob::calculate_disobey_chance`, so for jobs with a fear rating
   (fighting, catacombs, BDSM scenes, ...) a girl's obedience was lowered twice by her fear. (Implemented by Whoremaster)

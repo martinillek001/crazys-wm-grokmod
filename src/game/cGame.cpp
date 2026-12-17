@@ -660,6 +660,12 @@ void cGame::NextWeek()
     g_LogFile.info("turn", "Update Shop");
     shop().RestockShop();
 
+    // Without a window manager (headless game, tests), nobody can answer the dialogs of the scripts that ran this
+    // week, so they would wait forever. Answer them the way a player clicking through them would.
+    if(!has_window_manager()) {
+        scripting::answer_headless_dialogs();
+    }
+
     // cheat gold
     if (m_IsCheating)    gold().cheat();
     long duration = std::chrono::duration_cast<std::chrono::milliseconds>( std::chrono::steady_clock::now() - start_time_turn ).count();

@@ -18,6 +18,7 @@
  */
 
 #include <stdexcept>
+#include <deque>
 #include <vector>
 
 #include "interface/fwd.hpp"
@@ -199,19 +200,59 @@ cLuaScript::cLuaScript()
 
 namespace {
     /// The default way for scripts to talk to the player.
+    /// What scripts have asked the player while there was no window manager, oldest first.
+    std::deque<std::function<void()>> g_HeadlessDialogs;
+
     class cWindowManagerScriptUI : public IScriptUI {
     public:
         void ShowMessage(std::string text, std::function<void()> on_closed) override {
+            if(!has_window_manager()) {
+                // The callback must not run right away: the script has not yielded yet.
+                if(g_Game) g_Game->push_message(text, 0);
+                g_HeadlessDialogs.push_back(std::move(on_closed));
+                return;
+            }
             window_manager().PushMessage(std::move(text), 0, std::move(on_closed));
         }
 
         void ShowChoice(std::string question, std::vector<std::string> options, std::function<void(int)> on_choice) override {
+            if(!has_window_manager()) {
+                g_LogFile.info("scripting", "No window manager, picking the first option of: ", question);
+                g_HeadlessDialogs.push_back([cb = std::move(on_choice)]() { cb(0); });
+                return;
+            }
             window_manager().InputChoice(std::move(question), std::move(options), std::move(on_choice));
         }
     };
 
     cWindowManagerScriptUI g_DefaultScriptUI;
     IScriptUI* g_ScriptUI = &g_DefaultScriptUI;
+}
+
+std::size_t scripting::answer_headless_dialogs() {
+    // Answering resumes a script, which may show the next dialog or start the next script in the queue. A nested
+    // call (e.g. from a script that runs a week) leaves the work to the outer loop.
+    static bool running = false;
+    if(running) return 0;
+    running = true;
+    std::size_t count = 0;
+    try {
+        while(!g_HeadlessDialogs.empty()) {
+            if(++count > 100000) {
+                g_LogFile.error("scripting", "Scripts keep showing dialogs without a window manager; giving up.");
+                g_HeadlessDialogs.clear();
+                break;
+            }
+            auto next = std::move(g_HeadlessDialogs.front());
+            g_HeadlessDialogs.pop_front();
+            next();
+        }
+    } catch (...) {
+        running = false;
+        throw;
+    }
+    running = false;
+    return count;
 }
 
 IScriptUI* scripting::set_script_ui(IScriptUI* ui) {
@@ -402,7 +443,11 @@ int cLuaScript::Dialog(lua_State* state)
 int cLuaScript::GameOver(lua_State* state) {
     // TODO how do we handle this message?
     g_Game->push_message("GAME OVER", COLOR_WARNING);
-    window_manager().PopAll();
+    if(has_window_manager()) {
+        window_manager().PopAll();
+    } else {
+        g_HeadlessDialogs.clear();
+    }
     // the windows that the waiting scripts were waiting for are gone
     g_Game->script_manager().AbandonActiveScripts();
     return 0;

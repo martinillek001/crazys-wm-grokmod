@@ -116,7 +116,7 @@ bool LoadStatsXML(const tinyxml2::XMLElement* pStats, int * stats, int * statMod
             case STAT_EXP:        max = 32000;    break;
             case STAT_LEVEL:    max = 255;        break;
             case STAT_PCFEAR:        case STAT_PCLOVE:    case STAT_MORALITY:
-            case STAT_REFINEMENT:    case STAT_DIGNITY:    case STAT_LACTATION:
+            case STAT_REFINEMENT:    case STAT_DIGNITY:    case STAT_LACTATION:    case STAT_SANITY:
                 min = -100;        break;
             default:    break;
             }
