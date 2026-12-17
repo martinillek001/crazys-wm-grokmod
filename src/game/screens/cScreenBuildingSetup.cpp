@@ -50,6 +50,10 @@ void cScreenBuildingSetup::setup_callbacks()
         active_building().m_KeepPotionsStocked = on;
     });
 
+    SetCheckBoxCallback(m_AutoRestGirlsToggle_id, [this](bool on) {
+        active_building().set_auto_rest_girls(on);
+    });
+
     SetSliderCallback(m_AdvertisingSlider_id, [this](int value) {
         active_building().m_AdvertisingBudget = value * 50;
         ss.str(""); ss << "Advertising Budget: " << g_Game->tariff().advertising_costs(value * 50) << " gold / week";
@@ -74,6 +78,7 @@ void cScreenBuildingSetup::init(bool back)
 
     // setup check boxes
     SetCheckBox(m_AutoBuyPotionToggle_id, building.GetPotionRestock());
+    SetCheckBox(m_AutoRestGirlsToggle_id, building.auto_rest_girls());
     for(const auto& data : m_SexTypeAllowedMap) {
         SetCheckBox(data.id, !building.is_sex_type_allowed(data.skill));
     }

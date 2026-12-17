@@ -117,6 +117,14 @@ public:
     /// also handles auto-buy if no potion is in stock.
     bool provide_anti_preg();
 
+    /// "Auto Rest Girls": if on, girls whose tiredness reaches 75% get free time until it drops to 50%,
+    /// then they go back to their old day and night jobs. See AutoRest.h.
+    bool auto_rest_girls() const { return m_AutoRestGirls; }
+    void set_auto_rest_girls(bool enabled) { m_AutoRestGirls = enabled; }
+
+    /// Applies the auto rest rules to all girls of the building. Called at the start of every shift.
+    void apply_auto_rest(bool is_night);
+
     // rules
     void set_sex_type_allowed(SKILLS sex_type, bool is_allowed=true);
     bool is_sex_type_allowed(SKILLS sex_type) const;
@@ -213,6 +221,8 @@ private:
 
     // whether an encounter event has already happened this week
     bool m_HasDoneEncounter = false;
+
+    bool m_AutoRestGirls = false;
 
     void do_daily_items(sGirl& girl);
     void handle_accommodation(sGirl& girl);

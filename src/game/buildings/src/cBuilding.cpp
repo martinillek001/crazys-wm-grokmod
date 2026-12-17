@@ -26,6 +26,7 @@
 #include "cGangs.h"
 #include <sstream>
 #include "xml/util.h"
+#include "AutoRest.h"
 #include "jobs/cJobManager.h"
 #include "Inventory.h"
 #include "character/cPlayer.h"
@@ -205,8 +206,40 @@ void cBuilding::RunShift(bool is_night) {
 }
 
 void cBuilding::BeginShift(bool is_night) {
+    // before the shift data is set up, so that the shift already uses the new jobs
+    apply_auto_rest(is_night);
     m_Shift->begin_shift(is_night);
     m_AdvertisingLevel = 1.0;  // base multiplier
+}
+
+void cBuilding::apply_auto_rest(bool is_night) {
+    m_Girls->apply([&](sGirl& girl) {
+        if (girl.is_dead())
+            return;
+        JOBS old_day = girl.m_DayJob;
+        JOBS old_night = girl.m_NightJob;
+        auto result = auto_rest::update_girl(girl, m_AutoRestGirls, auto_rest::may_interrupt_job);
+        std::stringstream ss;
+        auto job_name = [](JOBS job) -> const std::string& { return g_Game->job_manager().get_job_name(job); };
+        switch (result) {
+        case auto_rest::EResult::SENT_TO_REST:
+            ss << "${name} is exhausted (tiredness " << girl.tiredness() << "%), so she gets free time until she has rested"
+               << " (Auto Rest Girls). Day job: " << job_name(old_day) << ", night job: " << job_name(old_night) << ".";
+            girl.AddMessage(ss.str(), EImageBaseType::PROFILE, EVENT_WARNING);
+            break;
+        case auto_rest::EResult::BACK_TO_WORK:
+            if (m_AutoRestGirls)
+                ss << "${name} has rested enough (tiredness " << girl.tiredness() << "%) and goes back to work (Auto Rest Girls). ";
+            else
+                ss << "Auto Rest Girls was turned off, so ${name} goes back to work. ";
+            ss << "Day job: " << job_name(girl.m_DayJob) << ", night job: " << job_name(girl.m_NightJob) << ".";
+            girl.AddMessage(ss.str(), EImageBaseType::PROFILE, EVENT_BACKTOWORK);
+            break;
+        case auto_rest::EResult::CANCELLED:
+        case auto_rest::EResult::NONE:
+            break;
+        }
+    });
 }
 
 void cBuilding::EndShift(bool Day0Night1)
@@ -306,7 +339,8 @@ void cBuilding::GirlEndShift(sGirl& girl, bool is_night) {
         }
         else    // do all other girls with a matron working
         {
-            if (girl.m_PrevNightJob == 255 && girl.m_PrevDayJob == 255) // the girl has been working
+            // the girl has been working (a girl on auto rest is already resting, the matron just helps her recover)
+            if (girl.m_PrevNightJob == 255 && girl.m_PrevDayJob == 255 && !auto_rest::is_resting(girl))
             {
                 girl.m_PrevDayJob = girl.m_DayJob;
                 girl.m_PrevNightJob = girl.m_NightJob;
@@ -364,6 +398,7 @@ void cBuilding::add_girl(std::shared_ptr<sGirl> girl, bool keep_job)
     girl->m_Building = this;
     if (!keep_job) {
         girl->m_DayJob = girl->m_NightJob = JOB_RESTING;
+        auto_rest::clear(*girl);
     }
     girl->FixFreeTimeJobs();
     m_Girls->AddGirl(std::move(girl));
@@ -373,6 +408,8 @@ std::shared_ptr<sGirl> cBuilding::remove_girl(sGirl* girl)
 {
     auto girl_sptr = m_Girls->TakeGirl(girl);
     girl->m_Building = nullptr;
+    // the remembered jobs belong to this building
+    auto_rest::clear(*girl);
     return girl_sptr;
 }
 
@@ -452,6 +489,7 @@ void cBuilding::save_settings_xml(tinyxml2::XMLElement& root) const
     root.SetAttribute("AntiPregPotions", m_AntiPregPotions);
     root.SetAttribute("AntiPregUsed", m_AntiPregUsed);
     root.SetAttribute("KeepPotionsStocked", m_KeepPotionsStocked);
+    root.SetAttribute("AutoRestGirls", m_AutoRestGirls);
     root.SetAttribute("Encounter", m_HasDoneEncounter);
 
     for(auto& forbidden : m_ForbiddenSexType) {
@@ -483,6 +521,7 @@ void cBuilding::load_settings_xml(const tinyxml2::XMLElement& root)
     root.QueryIntAttribute("AntiPregPotions", &m_AntiPregPotions);
     root.QueryIntAttribute("AntiPregUsed", &m_AntiPregUsed);
     root.QueryAttribute("KeepPotionsStocked", &m_KeepPotionsStocked);
+    m_AutoRestGirls = root.BoolAttribute("AutoRestGirls", false);
 
     root.QueryIntAttribute("Filthiness", &m_Filthiness);
     root.QueryIntAttribute("SecurityLevel", &m_SecurityLevel);

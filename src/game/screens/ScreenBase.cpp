@@ -131,10 +131,13 @@ void cBuildingSetupScreenBase::set_ids() {
     m_AdvertisingSlider_id = get_id("AdvertisingSlider");
     m_AdvertisingValue_id = get_id("AdvertisingValue");
     m_AutoBuyPotionToggle_id = get_id("AutoBuyPotionToggle");
+    m_AutoRestGirlsToggle_id = get_id("AutoRestGirlsToggle");
+    m_AutoRestInfo_id    = get_id("AutoRestInfo");
     m_AvailablePotions_id = get_id("AvailablePotions");
     m_BackBtn_id         = get_id("BackButton");
     m_BuildRoomsBtn_id   = get_id("BuildRoomsButton");
     m_CurrentBrothel_id  = get_id("CurrentBrothel");
+    m_GirlCare_id        = get_id("GirlCare");
     m_Gold_id            = get_id("Gold");
     m_PotionCost_id      = get_id("PotionCost");
     m_ProhibitAnalToggle_id = get_id("ProhibitAnalToggle");

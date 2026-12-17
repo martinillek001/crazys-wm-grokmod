@@ -15,6 +15,10 @@
 <Button     Name="BuildRoomsButton"         Image="BuildMoreRooms"          XPos="274"  YPos="150"  Width="120"     Height="32"     Transparency="true" Scale="true"/>
 <Text       Name="RoomAddCost"              Text="Add Rooms: 5000 gold"     XPos="262"  YPos="185"  Width="142"     Height="100"     FontSize="10"/>
 
+<Text       Name="GirlCare"                 Text="Girls:"                   XPos="37"   YPos="185"   Width="142"     Height="32"     FontSize="14"/>
+<Checkbox   Name="AutoRestGirlsToggle"      Text="Auto Rest Girls"          XPos="52"   YPos="215"   Width="12"      Height="16"     FontSize="9" LeftOrRight="false"/>
+<Text       Name="AutoRestInfo"             Text="Free time at 75% tiredness, back at 50%" XPos="52"   YPos="232"   Width="205"     Height="18"     FontSize="8"/>
+
 <Text       Name="SexRestrictions"          Text="Sex Restrictions:"        XPos="37"    YPos="250"    Width="142"     Height="32"     FontSize="14"/>
 <Checkbox   Name="ProhibitNormalToggle"     Text="Prohibit Normal Sex"      XPos="52"   YPos="285"   Width="12"      Height="16"     FontSize="9" LeftOrRight="false"/>
 <Checkbox   Name="ProhibitBeastToggle"      Text="Prohibit Bestiality"      XPos="179"  YPos="285"   Width="12"      Height="16"     FontSize="9" LeftOrRight="false"/>

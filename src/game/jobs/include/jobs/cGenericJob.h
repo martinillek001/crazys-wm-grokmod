@@ -52,6 +52,8 @@ public:
     ~cGenericJob() override;
 
     const sJobInfo& get_info() const final { return m_Info; }
+    /// Treatments (surgery, therapy, training, healing, ...) keep progress across shifts.
+    bool is_treatment() const { return m_JobClass == EJobClass::TREATMENT; }
 
     void Work(sGirlShiftData& shift) final;
     void PreShift(sGirlShiftData& shift) final;

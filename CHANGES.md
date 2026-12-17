@@ -14,6 +14,17 @@ Implemented by Whoremaster (PRs #1-#5).
   slave market, overridable per girl) and the global event `next-week` (Next Week,
   `NextWeek.lua`, run during `cGame::NextWeek`). Both default to no-op scripts. (PR #3)
 
+* New per-building option **Auto Rest Girls** (checkbox in the building setup screen of every building). When it is
+  on, a girl whose tiredness reaches 75% is put on free time for the day and the night shift, and once her tiredness has
+  dropped to 50% she gets her original day and night jobs back. The check runs at the start of every shift. The
+  remembered jobs are shown in the job column ("Free Time (Auto Rest: ...)") and are kept in the save game, as is the
+  switch (old saves load with the switch off). Rules: treatments (surgery, healing, therapy, sex training) are not
+  interrupted; a shift that already is free time is left alone; if the player gives a resting girl another job for a
+  shift by hand, that shift is the player's and is no longer touched, while the other shift still gets its job back;
+  turning the switch off gives the remembered jobs back at the next shift; a girl leaving the building forgets them.
+  A matron no longer overwrites the "previous job" of a girl that auto rest already sent to rest. The logic is in
+  `auto_rest` (`buildings/AutoRest.h/.cpp`), covered by `AutoRestTests.cpp`. (Implemented by Whoremaster)
+
 ## Engine & Testing
 * `cGame` messaging is decoupled from the window manager via the new `IMessageSink` interface
   and `has_window_manager()`. Without a UI, messages go to the log, so `cGame::NextWeek()` can
@@ -232,6 +243,10 @@ Implemented by Whoremaster (PRs #1-#5).
   new game started and never deleted (they are now held by value), and `girl:trigger` in Lua leaked the handle of the
   triggered event whenever it had to wait for it, because `lua_yield` leaves the C function with `longjmp` and skips the
   destructors of its local objects.
+
+* `sGirlShiftData::EventType` was left uninitialized and was read when the shift data of a girl was moved into the
+  shift's map (undefined behaviour reported by UBSan as soon as a building with girls ran a shift in the tests). It now
+  starts as `EVENT_SUMMARY`; every job still sets its own value before it is used.
 
 ## Performance
 * Animated images and videos no longer allocate and fill a vector of all frame delays and sum up the length of the
