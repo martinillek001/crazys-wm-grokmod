@@ -119,6 +119,8 @@ struct sGirl : public ICharacter, public std::enable_shared_from_this<sGirl>
     JOBS m_PrevNightJob   = JOB_UNSET;        // id for what job the girl was doing
     JOBS m_YesterDayJob   = JOB_UNSET;        // id for what job the girl did yesterday
     JOBS m_YesterNightJob = JOB_UNSET;        // id for what job the girl did yesternight
+    JOBS m_AutoRestDayJob   = JOB_UNSET;      // day job to give back after "Auto Rest Girls" (JOB_UNSET if not auto resting)
+    JOBS m_AutoRestNightJob = JOB_UNSET;      // night job to give back after "Auto Rest Girls" (JOB_UNSET if not auto resting)
 
     bool m_UseAntiPreg;                            // if true she will use anit preg measures
 

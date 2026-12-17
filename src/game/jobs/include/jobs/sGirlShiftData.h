@@ -61,7 +61,7 @@ struct sGirlShiftData {
     // partial message building
     std::stringstream EventMessage;
     sImagePreset EventImage;
-    EEventType EventType;
+    EEventType EventType = EVENT_SUMMARY;   // set by the job; initialized so moving the data never reads an indeterminate value
 
     // debug message
     std::stringstream DebugMessage;
