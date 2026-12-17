@@ -21,7 +21,8 @@
 
 #include "ScreenBase.h"
 #include "Constants.h"
-class ITextRepository;
+
+namespace slave_market { class cPurchase; }
 
 class cScreenSlaveMarket : public screens::cSlavemarketScreenBase
 {
@@ -41,7 +42,8 @@ private:
     };
 
     std::vector<RelBtnData> m_ReleaseButtons;
-    std::unique_ptr<ITextRepository> m_TextRepo;
+    /// the game logic of buying girls
+    std::unique_ptr<slave_market::cPurchase> m_Purchase;
 public:
     cScreenSlaveMarket();
     ~cScreenSlaveMarket();
@@ -56,8 +58,4 @@ public:
     int &image_num() { return ImageNum; }
     int &selected_item() { return m_SelectedGirl; }
     bool change_selected_girl(int selected);
-    std::string get_buy_slave_string(sGirl* girl);
-
-    void affect_girl_by_disposition(sGirl& girl) const;
-    void affect_dungeon_girl_by_disposition(sGirl& girl) const;
 };

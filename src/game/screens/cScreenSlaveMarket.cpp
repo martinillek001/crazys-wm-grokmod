@@ -21,81 +21,22 @@
 #include <sstream>
 #include "CLog.h"
 #include "buildings/cBuildingManager.h"
-#include "buildings/cDungeon.h"
 #include "character/cPlayer.h"
 #include "cScreenSlaveMarket.h"
 #include "cTariff.h"
 #include "IGame.h"
 #include "traits/ITraitSpec.h"
 #include "traits/ITraitsCollection.h"
-#include "character/predicates.h"
 #include "character/cGirlPool.h"
-#include "xml/util.h"
-#include "text/repo.h"
-#include "events.h"
-#include "scripting/IScriptManager.h"
+#include "cGirls.h"
+#include "SlaveMarketPurchase.h"
 
-namespace {
-    using girl_list_t = std::shared_ptr<std::vector<std::shared_ptr<sGirl>>>;
-
-    /// Runs the `girl:bought` event for the girl at `index`. Once that script has finished, this continues with
-    /// the next girl. That way, the scripts of several girls bought at once never run at the same time.
-    void run_bought_events(girl_list_t girls, std::size_t index) {
-        for(; index < girls->size(); ++index) {
-            try {
-                auto handle = (*girls)[index]->TriggerEvent(events::GIRL_BOUGHT);
-                if(!handle || handle->is_finished())
-                    continue;
-                handle->SetDoneCallback([girls, index](const scripting::sScriptValue&) {
-                    run_bought_events(girls, index + 1);
-                });
-                return;
-            } catch (const std::exception& error) {
-                g_LogFile.error("scripting", "Could not run '", events::GIRL_BOUGHT, "' for ",
-                                (*girls)[index]->FullName(), ": ", error.what());
-            }
-        }
-    }
-
-    class cSlaveMarketIF : public IInteractionInterface {
-    public:
-        bool LookupBoolean(const std::string& name) const final {
-            throw std::logic_error("N/A");
-        }
-
-        int LookupNumber(const std::string& name) const final {
-            if(name == "Disposition") {
-                return g_Game->player().disposition();
-            } else {
-                throw std::logic_error("N/A");
-            }
-        }
-
-        void TriggerEvent(const std::string& name) const final {
-            throw std::logic_error("N/A");
-        }
-        void SetVariable(const std::string& name, int value) const final {
-            throw std::logic_error("N/A");
-        }
-        void SetVariable(const std::string& name, std::string value) const final {
-            throw std::logic_error("N/A");
-        }
-    };
-
-}
-
-cScreenSlaveMarket::cScreenSlaveMarket()
+cScreenSlaveMarket::cScreenSlaveMarket() : m_Purchase(std::make_unique<slave_market::cPurchase>())
 {
     m_SelectedGirl = -1;
     ImageNum       = -1;
     DetailLevel    = 0;
     sel_pos        = 0;
-
-    m_TextRepo = ITextRepository::create();
-    DirPath path = DirPath() << "Resources" << "Data" << "SlaveMarket.xml";
-    auto doc = LoadXMLDocument(path.c_str());
-
-    m_TextRepo->load(*doc->RootElement());
 }
 
 cScreenSlaveMarket::~cScreenSlaveMarket() = default;
@@ -248,427 +189,21 @@ void cScreenSlaveMarket::process()
 
 bool cScreenSlaveMarket::buy_slaves()
 {
-    std::stringstream ss;
-    std::stringstream sendtotext;
-
-    // set the brothel
-    if (m_TargetBuilding == nullptr) sendtotext << "the Dungeon";
-    else
-    {
-        switch(m_TargetBuilding->type()) {
-        case BuildingType::BROTHEL:
-            sendtotext << "your brothel: " << m_TargetBuilding->name();
-            break;
-        case BuildingType::ARENA:
-            sendtotext << "the Arena";
-            break;
-        case BuildingType::STUDIO:
-            sendtotext << "the Studio";
-            break;
-        case BuildingType::CENTRE:
-            sendtotext << "the Community Centre";
-            break;
-        case BuildingType::FARM:
-            sendtotext << "the Farm";
-            break;
-        case BuildingType::CLINIC:
-            sendtotext << "the Clinic";
-            break;
-        case BuildingType::HOUSE:
-            sendtotext << "your House";
-            break;
-        }
-    }
-
-    // set the girls
-    int numgirls;
-
-    int totalcost = 0;
-    std::vector<sGirl*> girls_bought;
+    // The game logic (room and gold checks, payment, texts, stat changes, moving the girls, scripts) is in
+    // slave_market::cPurchase; the screen only collects the selected girls and updates itself afterwards.
+    std::vector<sGirl*> girls;
     ForAllSelectedItems(m_SlaveList_id, [&](int sel) {
-        auto girl = g_Game->GetSlaveMarket().get_girl(sel);
-        girls_bought.push_back(girl);
-        totalcost += g_Game->tariff().slave_buy_price(*girl);
+        girls.push_back(g_Game->GetSlaveMarket().get_girl(sel));
     });
-    numgirls = girls_bought.size();
 
-    // Check if there is enough room where we want to send her
-    if (m_TargetBuilding)    // Dungeon has no limit so don't bother checking if sending them there.
-    {
-        if (m_TargetBuilding->free_rooms() < 0)
-        {
-            push_message("The current building has no more room.\nChoose another building to send them to.", 0);
-            return false;
-        }
-        if (m_TargetBuilding->free_rooms() < numgirls)
-        {
-            push_message("The current building does not have enough room for all the girls you want to send there.\nChoose another building or select fewer girls at a time to buy.", 0);
-            return false;
-        }
-    }
-
-    // `J` check if we can afford all the girls selected
-    if (!g_Game->gold().slave_cost(totalcost))    // this pays for them if you can afford them
-    {                                    // otherwise this part runs and returns a fail message.
-        std::stringstream text;
-        if (numgirls > 4 && g_Game->gold().ival() < totalcost / 2) text << "Calm down!  ";
-        text << "You don't have enough money to purchase ";
-        switch (numgirls)
-        {
-        case 0: text << "... noone ... Wait? What? Something went wrong.\n\n Please report this to the Pink Petal Devloment Team at http://pinkpetal.org"; break;
-        case 1: text << girls_bought.front()->FullName(); break;
-        case 2: text << "these two"; break;
-        case 3: text << "these three"; break;
-        default: text << numgirls; break;
-        }
-        text << (numgirls <= 1 ? "" : " girls") << ".";
-        push_message(text.str(), 0);
+    auto result = m_Purchase->buy(girls, m_TargetBuilding);
+    if(!result.success())
         return false;
-    }
 
-    // `J` we could afford the girls so lets get to it
-    ss << "You buy ";
-
-    if (numgirls == 1)       ss << "a girl,   " << girls_bought.front()->FullName() << "   and send her to " << sendtotext.str();
-    else if (numgirls == 2)  ss << "two girls,   " << girls_bought.front()->FullName() << "   and   " << girls_bought[1]->FullName() << ". You send them to " << sendtotext.str();
-    else                     ss << numgirls << " girls and send them to " << sendtotext.str();
-    ss << ".\n\n";
-
-    // `J` zzzzzz - add in flavor texts here
-    if (numgirls < 1) ss << "(error, no girls)";
-
-    else if (!m_TargetBuilding) {
-// region //    Send them to the Dungeon        //
-        if (g_Game->player().disposition() >= 80)                //Benevolent
-        {
-            ss << "\"Don't worry " << (numgirls == 1 ? "my dear" : "ladies")
-               << ", I'm only sending you there until I find room for you somewhere better.\"\n";
-        } else if (g_Game->player().disposition() >= 50)            // nice
-        {
-            ss << "\"Don't worry " << (numgirls == 1 ? "my dear" : "ladies")
-               << ", you will not be in there long, I promise.\"\n";
-        } else if (g_Game->player().disposition() >= 10)            //Pleasant
-        {
-            ss << "\"Try to make " << (numgirls == 1 ? "yourself" : "yourselves")
-               << " comfortable, you should not be in there too long.\"\n";
-        } else if (g_Game->player().disposition() >= -10)            // neutral
-        {
-            ss << "\"To the Dungeon with " << (numgirls == 1 ? "you" : "them") << ", I'll see you there shortly.\"\n";
-        } else if (g_Game->player().disposition() >= -50)            // not nice
-        {
-            ss << "\"To the Dungeon with " << (numgirls == 1 ? "you" : "them")
-               << ". I'll enjoy this, but you may not.\"\n";
-
-        } else if (g_Game->player().disposition() >= -80)            //Mean
-        {
-            ss << "\"To the Dungeon with " << (numgirls == 1 ? "you" : "them") << ". Put "
-               << (numgirls == 1 ? "her" : "them") << " in chains and I'll get to them when I am done here.\"\n";
-        } else/*                                        */    //Evil
-        {
-            ss
-                    << "\"You are off to your new home, the Dungeon, where my dreams happen and your dreams become nightmares.\"\n";
-
-        }
-// endregion
-// region //    Send them to a Brothel            //
-    }
-    else if (m_TargetBuilding->type() == BuildingType::BROTHEL)
-    {
-        if(numgirls == 1) {
-            ss << m_TextRepo->get_text("brothel-one", cSlaveMarketIF{});
-        } else {
-            ss << m_TextRepo->get_text("brothel-many", cSlaveMarketIF{});
-        }
-        ss << "\n";
-    }
-// endregion
-// region //    Send them to Your House        //
-    else if  (m_TargetBuilding->type() == BuildingType::HOUSE)
-    {
-        if (g_Game->player().disposition() >= 80)                //Benevolent
-        {
-            ss << "";
-        }
-        else if (g_Game->player().disposition() >= 50)            // nice
-        {
-            ss << "";
-        }
-        else if (g_Game->player().disposition() >= 10)            //Pleasant
-        {
-            ss << "";
-        }
-        else if (g_Game->player().disposition() >= -10)            // neutral
-        {
-            ss << "";
-        }
-        else if (g_Game->player().disposition() >= -50)            // not nice
-        {
-            ss << "";
-        }
-        else if (g_Game->player().disposition() >= -80)            //Mean
-        {
-            ss << "";
-        }
-        else                                            //Evil
-        {
-            ss << "";
-        }
-    }
-// endregion
-// region //    Send them to the Clinic        //
-    else if  (m_TargetBuilding->type() == BuildingType::CLINIC)
-    {
-        ss << (numgirls == 1 ? "She is" : "They are") << " brought to the Clinic where they are given a full checkup.\n";
-        for (auto& girl : girls_bought)
-        {
-            girl->health(100);
-            girl->happiness(100);
-            girl->tiredness(-100);
-            girl->service(std::max(0, g_Dice.bell(-1, 3)));
-            girl->medicine(std::max(0, g_Dice.bell(-2, 3)));
-            girl->morality(std::max(0, g_Dice.bell(-2, 2)));
-            if (has_disease(*girl))
-            {
-                std::vector<std::string> diseases;
-                if (girl->has_active_trait(traits::AIDS))        diseases.emplace_back(traits::AIDS);
-                if (girl->has_active_trait(traits::CHLAMYDIA))    diseases.emplace_back(traits::CHLAMYDIA);
-                if (girl->has_active_trait(traits::HERPES))        diseases.emplace_back(traits::HERPES);
-                if (girl->has_active_trait(traits::SYPHILIS))    diseases.emplace_back(traits::SYPHILIS);
-                ss << girl->FullName() << " has been diagnosed with ";
-                if (diseases.empty())    ss << "an unknown disease.";
-                if (!diseases.empty())    ss << diseases[0];
-                if (diseases.size() >= 2)    ss << " and " << diseases[1];
-                if (diseases.size() >= 3)    ss << " and " << diseases[2];
-                if (diseases.size() >= 4)    ss << " and " << diseases[3];
-                ss << ".\n";
-            }
-        }
-    }
-// endregion
-// region //    Send them to the Studio        //
-    else if  (m_TargetBuilding->type() == BuildingType::STUDIO)
-    {
-        ss << "\"Ok " << (numgirls == 1 ? "my dear" : "ladies") << ", here are a couple of scripts to practice with on your way to the Studio.\"\n";
-        if (numgirls == 1)        // single girl flavor texts
-        {
-            for (auto& girl : girls_bought)
-            {
-                /* */if (girl->has_active_trait(traits::PORN_STAR))
-                {
-                    ss << girl->FullName() << ": \"Script? I don't need a script, just tell me who to fuck and where the camera is and I'll get it done.\"\n";
-                }
-                else if (girl->has_active_trait(traits::ACTRESS))
-                {
-                    ss << girl->FullName() << ": \"This is a rather short script, I'm used to long dialogues. I don't seem to get a lot of lines here, how much camera time do I get?\"\nGuard: \"Don't worry sweetheart, your mouth will get a lot to do.\"\n";
-                }
-                else if (girl->has_active_trait(traits::SHY))
-                {
-                    ss << girl->FullName() << ": \"I can't act, I can barely talk to other people. I get tongue tied whenever I'm around people.\"\nGuard: \"Tongued? Tied? That shouldn't be a problem sweetheart, they can work with anything where you are going.\"\n";
-                    girl->happiness(-10);
-                }
-                else
-                {
-                    ss << girl->FullName() << " spends her time going over the scripts, disgusted at times, turned on at others.";
-                    girl->performance(g_Dice % 4);
-                    girl->libido(g_Dice % 10);
-                }
-            }
-        }
-        else                    // multiple girl flavor texts
-        {
-            std::string pornstarname;    int pornstarnum = 0;
-            std::string actressname;    int actressnum = 0;
-            std::string shygirlname;    int shygirlnum = 0;
-
-            for (auto& girl : girls_bought)
-            {
-                /* */if (girl->has_active_trait(traits::PORN_STAR))    { pornstarnum++; pornstarname = girl->FullName(); }
-                else if (girl->has_active_trait(traits::ACTRESS))    { actressnum++; actressname = girl->FullName(); }
-                else if (girl->has_active_trait(traits::SHY))        { shygirlnum++; shygirlname = girl->FullName(); }
-                girl->lesbian(g_Dice % numgirls);
-                girl->performance(g_Dice % numgirls);
-            }
-            if (actressnum > 0 && pornstarnum > 0)
-            {
-                ss << actressname << ": \"I've been in a few films already, this will be fun.\"\n" << pornstarname << ": \"Its not that kind of film honey.\"\n";
-            }
-            ss << "The girls practice their scripts, playing different roles and with eachother.\n";
-        }
-    }
-// endregion
-// region //    Send them to the Arena            //
-    else if (m_TargetBuilding->type() == BuildingType::ARENA)
-    {
-        ss << "Guard: \"Ok " << (numgirls == 1 ? "sweetheart" : "ladies") << ", we are headed for the Arena where you will train and eventually fight for your new master, " << g_Game->player().FullName() << ". Your first lesson, to carry these heavy packages to the Arena. Load up and march.\"\n";
-        for (auto& girl : girls_bought)
-        {
-            girl->strength(g_Dice % 6);
-            girl->constitution(g_Dice % 3);
-            girl->tiredness(g_Dice % 30);
-        }
-    }
-// endregion
-// region //    Send them to the Centre        //
-    else if (m_TargetBuilding->type() == BuildingType::CENTRE)
-    {
-        ss << "When " << (numgirls == 1 ? "she arrives" : "the girls arrive") << " at the Centre " << (numgirls == 1 ? "she is" : "they are") << " shown around and then assigned to " << (numgirls == 1 ? "clean the dishes.\n" : "various tasks around the Centre.\n");
-        for (auto& girl : girls_bought)
-        {
-            girl->service(g_Dice % 5);
-            girl->morality(g_Dice % 5);
-            girl->cooking(g_Dice % 3);
-        }
-    }
-// endregion
-// region //    Send them to the Farm            //
-    else if (m_TargetBuilding->type() == BuildingType::FARM)
-    {
-        ss << (numgirls == 1 ? "She is" : "The girls are") << " brought to your stall at the town's farmers market until they are ready to go to the Farm. While there, " << (numgirls == 1 ? "she is" : "they are") << " shown the various animals and goods that they will be producing on the farm.\n";
-        for (auto& girl : girls_bought)
-        {
-            girl->farming(g_Dice % 5 + 1);
-            girl->animalhandling(g_Dice % 5 + 1);
-            girl->herbalism(g_Dice % 3);
-        }
-    }
-// endregion
-    // `J` end flavor texts
-
-    // `J` send them where they need to go
-    auto bought_girls = std::make_shared<std::vector<std::shared_ptr<sGirl>>>();
-    for (auto& girl : girls_bought)
-    {
-        bought_girls->push_back(girl->shared_from_this());
-        std::stringstream sss;
-        sss << "Purchased from the Slave Market for " << g_Game->tariff().slave_buy_price(*girl) << " gold.";
-        girl->AddMessage(sss.str(), EImageBaseType::PROFILE, EVENT_GOODNEWS);
-        girl->set_default_house_percent();
-
-        if(m_TargetBuilding) {
-            m_TargetBuilding->add_girl(g_Game->GetSlaveMarket().TakeGirl(girl));
-            affect_girl_by_disposition(*girl);
-        } else    // if something fails this will catch it and send them to the dungeon
-        {
-            g_Game->dungeon().AddGirl(g_Game->GetSlaveMarket().TakeGirl(girl), DUNGEON_NEWSLAVE);
-            affect_dungeon_girl_by_disposition(*girl);
-        }
-    }
-
-    // `J` now tell the player what happened
-    if (numgirls <= 0)    push_message("Error, no girls names in the list", 0);
-    else push_message(ss.str(), 0);
-
-    // let the scripts know about the new girls (one after the other, as these may show dialogs)
-    run_bought_events(std::move(bought_girls), 0);
-
-    // finish it
     m_SelectedGirl = -1;
-    HideWidget(m_GirlImage_id, true);        // hide/show image based on whether a girl is selected
-    if (m_SelectedGirl < 0)                                // if no girl is selected, clear girl info
-    {
-        EditTextItem("No girl selected", m_SlaveDetails_id);
-    }
-
+    HideWidget(m_GirlImage_id, true);        // no girl is selected any more, so clear the girl info
+    EditTextItem("No girl selected", m_SlaveDetails_id);
     return true;
-}
-
-void cScreenSlaveMarket::affect_girl_by_disposition(sGirl& girl) const
-{
-    if (g_Game->player().disposition() >= 80)                // Benevolent
-    {
-        girl.health(g_Dice % 10);
-        girl.happiness(g_Dice % 20);
-        girl.tiredness(-(g_Dice % 10));
-        girl.pclove(g_Dice.bell(-2, 10));
-        girl.pcfear(g_Dice.bell(-5, 1));
-        girl.obedience(g_Dice.bell(-1, 5));
-        girl.confidence(g_Dice.bell(-1, 5));
-        girl.spirit(g_Dice.bell(-2, 10));
-        girl.dignity(g_Dice.bell(-2, 5));
-        girl.morality(g_Dice.bell(-2, 5));
-        girl.refinement(g_Dice.bell(-2, 5));
-        girl.sanity(g_Dice.bell(-1, 5));
-        girl.fame(std::max(0, g_Dice.bell(-1, 1)));
-    }
-    else if (g_Game->player().disposition() >= 50)            // Nice
-    {
-        girl.health(g_Dice % 5);
-        girl.happiness(g_Dice % 10);
-        girl.tiredness(-(g_Dice % 5));
-        girl.pclove(g_Dice.bell(-2, 6));
-        girl.pcfear(g_Dice.bell(-3, 1));
-        girl.obedience(g_Dice.bell(-1, 3));
-        girl.confidence(g_Dice.bell(-1, 3));
-        girl.spirit(g_Dice.bell(-1, 5));
-        girl.dignity(g_Dice.bell(-1, 3));
-        girl.morality(g_Dice.bell(-1, 3));
-        girl.refinement(g_Dice.bell(-1, 3));
-        girl.sanity(g_Dice.bell(-1, 3));
-    }
-    else if (g_Game->player().disposition() >= 10)            // Pleasant
-    {
-        girl.happiness(g_Dice % 5);
-        girl.pclove(g_Dice.bell(-2, 2));
-        girl.pcfear(g_Dice.bell(-1, 1));
-        girl.obedience(g_Dice.bell(-1, 1));
-        girl.confidence(g_Dice.bell(-1, 1));
-        girl.spirit(g_Dice.bell(-1, 1));
-        girl.dignity(g_Dice.bell(-1, 1));
-        girl.morality(g_Dice.bell(-1, 1));
-        girl.refinement(g_Dice.bell(-1, 1));
-        girl.sanity(g_Dice.bell(-1, 1));
-    }
-    else if (g_Game->player().disposition() >= -10)            // Neutral
-    {
-    }
-    else if (g_Game->player().disposition() >= -50)            // Not nice
-    {
-        girl.health(-(g_Dice % 2));
-        girl.happiness(-(g_Dice % 10));
-        girl.tiredness(-(g_Dice % 3));
-        girl.pclove(-(g_Dice % 10));
-        girl.pcfear(g_Dice % 5);
-        girl.obedience(g_Dice.bell(-1, 2));
-        girl.confidence(-(g_Dice % 3));
-        girl.spirit(-(g_Dice % 5));
-        girl.dignity(-(g_Dice % 3));
-        girl.morality(-(g_Dice % 2));
-        girl.refinement(-(g_Dice % 2));
-        girl.sanity(g_Dice.bell(-2, 2));
-        girl.bdsm(std::max(0, g_Dice.bell(-2, 5)));
-    }
-    else if (g_Game->player().disposition() >= -80)            //Mean
-    {
-        girl.health(-(g_Dice % 3));
-        girl.happiness(-(g_Dice % 20));
-        girl.tiredness(-(g_Dice % 5));
-        girl.pclove(-(g_Dice % 20));
-        girl.pcfear(g_Dice % 10);
-        girl.obedience(g_Dice.bell(-1, 4));
-        girl.confidence(-(g_Dice % 5));
-        girl.spirit(-(g_Dice % 10));
-        girl.dignity(-(g_Dice % 10));
-        girl.morality(-(g_Dice % 2));
-        girl.refinement(-(g_Dice % 3));
-        girl.sanity(g_Dice.bell(-3, 1));
-        girl.bdsm(3 + g_Dice % 10);
-    }
-    else                                            // Evil
-    {
-        girl.health(-(g_Dice % 5));
-        girl.happiness(-(g_Dice % 40));
-        girl.tiredness(-(g_Dice % 10));
-        girl.pclove(-(g_Dice % 40));
-        girl.pcfear(g_Dice % 20);
-        girl.obedience(g_Dice.bell(-2, 5));
-        girl.confidence(-(g_Dice % 10));
-        girl.spirit(-(g_Dice % 20));
-        girl.dignity(-(g_Dice % 20));
-        girl.morality(-(g_Dice % 3));
-        girl.refinement(-(g_Dice % 5));
-        girl.sanity(g_Dice.bell(-5, 1));
-        girl.bdsm(5 + g_Dice % 12);
-    }
 }
 
 bool cScreenSlaveMarket::change_selected_girl(int selected)
@@ -734,48 +269,6 @@ bool cScreenSlaveMarket::change_selected_girl(int selected)
     return true;
 }
 
-std::string cScreenSlaveMarket::get_buy_slave_string(sGirl* girl)
-{
-    std::string text = girl->FullName();
-
-    if (active_building().free_rooms() <= 0)
-    {
-        text += " has been sent to your dungeon, since your current brothel is full.";
-    }
-    else if (cGirls::GetRebelValue(*girl) >= 35)
-    {
-        if (g_Game->player().disposition() >= 80)                //Benevolent
-        {
-            text += " accepting her own flaws that to needed be corrected, she goes to the dungeon where she will be waiting for your guidance.";
-        }
-        else if (g_Game->player().disposition() >= 50)            // nice
-        {
-            text += " in your opinion needs to work on her attitude, she has been guided to the dungeon.";
-        }
-        else if (g_Game->player().disposition() >= 10)            //Pleasant
-        {
-            text += " as your newest investment, she was sent to the dungeon to work on her rebellious nature.";
-        }
-        else if (g_Game->player().disposition() >= -10)            // neutral
-        {
-            text += " has been sent to your dungeon, as she is rebellious and poorly trained.";
-        }
-        else if (g_Game->player().disposition() >= -50)            // not nice
-        {
-            text += " as your newest investment that needs your special touch, she was sent to the dungeon.";
-        }
-        else if (g_Game->player().disposition() >= -80)            //Mean
-        {
-            text += " still had some spirit in her eyes left that you decided to stub out. She was dragged to a dungeon cell.";
-        }
-        else                                            //Evil
-        {
-            text += " put up a fight. She was beaten and dragged to your dungeon where you can have some private fun time with her.";
-        }
-    }
-    return text;
-}
-
 void cScreenSlaveMarket::preparescreenitems(sGirl* girl)
 {
 
@@ -785,7 +278,7 @@ void cScreenSlaveMarket::preparescreenitems(sGirl* girl)
 
     // loop through her traits, populating the box
     auto traits = girl->get_trait_info();
-    for (int i = 0; i < traits.size(); i++)
+    for (std::size_t i = 0; i < traits.size(); i++)
     {
         if (!traits[i].active) continue;
         trait_count++;
@@ -798,79 +291,6 @@ void cScreenSlaveMarket::preparescreenitems(sGirl* girl)
     // and finally, highlight the selected entry?
     if (m_TraitListT_id >= 0) EditTextItem(traits_text.str(), m_TraitListT_id);
     if (m_GirlDesc_id >= 0)    EditTextItem(girl->m_Desc, m_GirlDesc_id);
-}
-
-void cScreenSlaveMarket::affect_dungeon_girl_by_disposition(sGirl& girl) const
-{
-    if (g_Game->player().disposition() >= 80)                //Benevolent
-    {
-            // you have a reputation for not torturing so they are not afraid (but you are sending them to a dungeon so...)
-            girl.m_AccLevel = 0;
-            girl.pcfear(g_Dice.bell(-3, 1));
-            girl.pclove(g_Dice.bell(-2, 6));
-            girl.happiness(g_Dice.bell(-5, 10));
-            girl.spirit(g_Dice.bell(-2, 4));
-            girl.obedience(g_Dice.bell(-2, 5));
-
-    } else if (g_Game->player().disposition() >= 50)            // nice
-    {
-        // you have a reputation for not torturing much so they are less afraid (but you are sending them to a dungeon so...)
-        girl.m_AccLevel = 0;
-        girl.pcfear(g_Dice.bell(-2, 2));
-        girl.pclove(g_Dice.bell(-4, 4));
-        girl.happiness(g_Dice.bell(-10, 5));
-        girl.spirit(g_Dice.bell(-2, 2));
-        girl.obedience(g_Dice.bell(-2, 2));
-
-    } else if (g_Game->player().disposition() >= 10)            //Pleasant
-    {
-        bool mas = girl.has_active_trait(traits::MASOCHIST);
-        girl.m_AccLevel = 0;
-        girl.pcfear(g_Dice % 5 + (mas ? 0 : 3));
-        girl.pclove(-(g_Dice % 9) + (mas ? 2 : -2));
-        girl.happiness(-(g_Dice % 6 - (mas ? 2 : 0)));
-        girl.spirit(-(g_Dice % 4 - (mas ? 2 : 0)));
-        girl.obedience(g_Dice % 3 - 1);
-    } else if (g_Game->player().disposition() >= -10)            // neutral
-    {
-        bool mas = girl.has_active_trait(traits::MASOCHIST);
-        girl.m_AccLevel = 0;
-        girl.pcfear(g_Dice % 5 + (mas ? 0 : 3));
-        girl.pclove(-(g_Dice % 9) + (mas ? 2 : -2));
-        girl.happiness(-(g_Dice % 6 - (mas ? 2 : 0)));
-        girl.spirit(-(g_Dice % 4 - (mas ? 2 : 0)));
-        girl.obedience(g_Dice % 3 - 1);
-    } else if (g_Game->player().disposition() >= -50)            // not nice
-    {
-        bool mas = girl.has_active_trait(traits::MASOCHIST);
-        girl.m_AccLevel = 0;
-        girl.pcfear(g_Dice % 10 + (mas ? 0 : 5));
-        girl.pclove(-(g_Dice % 17 - (mas ? 3 : -3)));
-        girl.happiness(-(g_Dice % 12 - (mas ? 3 : 0)));
-        girl.spirit(-(g_Dice % 7 - (mas ? 2 : 0)));
-        girl.obedience(g_Dice % 5 - 2);
-
-    } else if (g_Game->player().disposition() >= -80)            //Mean
-    {
-
-        bool mas = girl.has_active_trait(traits::MASOCHIST);
-        girl.m_AccLevel = 0;
-        girl.pcfear(g_Dice % 20 + (mas ? 0 : 10));
-        girl.pclove(-(g_Dice % 35 - (mas ? 5 : -5)));
-        girl.happiness(-(g_Dice % 25 - (mas ? 5 : 0)));
-        girl.spirit(-(g_Dice % 15 - (mas ? 3 : 0)));
-        girl.obedience(g_Dice % 10 - 3);
-
-    } else/*                                        */    //Evil
-    {
-        bool mas = girl.has_active_trait(traits::MASOCHIST);
-        girl.m_AccLevel = 0;
-        girl.pcfear(g_Dice % 40 + (mas ? 0 : 20));
-        girl.pclove(-(g_Dice % 70 - (mas ? 10 : 10)));
-        girl.happiness(-(g_Dice % 50 - (mas ? 10 : 0)));
-        girl.spirit(-(g_Dice % 30 - (mas ? 5 : 0)));
-        girl.obedience(g_Dice % 20 - 5);
-    }
 }
 
 void cScreenSlaveMarket::update_release_text()
