@@ -9,7 +9,7 @@
 <Column     Name="NightJobRating"    Header="Rating"                     Offset="772" />
 <Column     Name="is_pregnant"       Header="Preg"                       Offset="842" />
 <Column     Name="is_slave"          Header="Slave"                      Offset="912" />
-<Column     Name="Rebel"             Header="Rebel"                      Offset="982" />
+<Column     Name="RefuseChance" Header="Refuse%"                      Offset="982" />
 <Column     Name="Age"               Header="Age"                        Offset="1052" />
 <Column     Name="Looks"             Header="Looks"                      Offset="1122" />
 <Column     Name="STAT_Fame"         Header="Fame"                       Offset="1192" />

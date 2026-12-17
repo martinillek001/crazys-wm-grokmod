@@ -135,6 +135,7 @@ void MistressJob::DoWork(cGirlShift& shift) const {
             shift.add_text("slacker");
             target_girl->upd_temp_stat(STAT_OBEDIENCE, 4);
             target_girl->upd_temp_stat(STAT_PCFEAR, 2);
+            obedience::change(*target_girl, 1, "disciplined by the mistress");
         }
     }
 
@@ -215,6 +216,7 @@ void PracticeJob::DoWork(cGirlShift& shift) const {
     if(mistress)
         shift.data().set_var(mMistressId, mistress->FullName());
     girl.tiredness(2);
+    obedience::change(girl, 1, "training");
 
     shift.data().Wages = 20;
 

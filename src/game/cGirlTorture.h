@@ -30,6 +30,9 @@ class    cPlayer;
 class    cDungeon;
 class    CLog;
 
+/// Obedience gained from one torture session: `full_amount` up to 40 obedience, then less and less, 0 at 100.
+int torture_obedience_gain(int full_amount, int obedience);
+
 class cGirlTorture {
     sGirl            *m_Girl;
     sGirl            *m_Torturer;

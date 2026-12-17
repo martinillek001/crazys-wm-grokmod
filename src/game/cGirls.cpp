@@ -504,7 +504,9 @@ string cGirls::GetDetailsString(sGirl& girl, bool purchase)
     ss << "\n\n" << basestr[0]; if (girl.age() == 100) ss << "Unknown"; else ss << girl.age();
     ss << '\n'   << basestr[2] << (girl.beauty() + girl.charisma()) / 2;
     if(!purchase) {
-        ss << '\n' << basestr[1] << girl.rebel();
+        ss << '\n' << "Obedience : \t" << girl.obedience();
+        ss << '\n' << "Refuse Chance : \t" << girl.job_refuse_chance() << "% (current jobs)";
+        ss << '\n' << "Refused Shifts : \t" << girl.m_ObedienceTracker.recent_refusals() << " (last 2 weeks)";
     } else {
         ss << '\n' << "Obedience : \t" << girl.obedience();
     }
@@ -985,7 +987,7 @@ string cGirls::GetSimpleDetails(const sGirl& girl)
     ss << '\n' << basestr[7] << girl.level();
     ss << '\n' << basestr[8] << girl.exp();
     ss << '\n' << basestr[0]; if (girl.age() == 100) ss << "Unknown"; else ss << girl.age();
-    ss << '\n' << basestr[1] << const_cast<sGirl&>(girl).rebel();
+    ss << '\n' << "Refuse Chance : \t" << girl.job_refuse_chance() << "%";
     ss << '\n' << basestr[3] << girl.constitution();
     ss << '\n' << basestr[4] << girl.health();
     ss << '\n' << basestr[5] << girl.happiness();
@@ -1366,7 +1368,13 @@ bool HandleDrug(sGirl &girl, const char *drug_trait, const char* drug, std::init
             {
                 if(girl.m_Withdrawals > 3) {
                     for (auto& w: withdrawals) {
-                        girl.upd_base_stat(w.stat, w.change);
+                        if (w.stat == STAT_OBEDIENCE) {
+                            // withdrawal makes her irritable, but this wears off once she is clean:
+                            // a temporary loss of a tenth of the listed amount per shift
+                            girl.upd_temp_stat(STAT_OBEDIENCE, std::min(-1, w.change / 10));
+                        } else {
+                            girl.upd_base_stat(w.stat, w.change);
+                        }
                     }
                 }
                 if (!withdraw)
@@ -3462,7 +3470,7 @@ void cGirls::updateGirlTurnStats(sGirl& girl)
     int b = 0;
     if (bonus > 0)                            // bonus is 1-10
     {
-        girl.obedience(-1);                // Base loss for being tired
+        obedience::change(girl, -1, "exhausted");    // Base loss for being tired
         girl.pclove(-1);
         b = bonus / 3 + 1;
         girl.happiness(-b);                // 1-4
@@ -3508,13 +3516,19 @@ void cGirls::updateGirlTurnStats(sGirl& girl)
     if (girl.happiness() >= 100)
     {
         girl.pclove(2);                    // Happy girls love player more
-        girl.obedience(g_Dice%2);            // `J` added
     }
     if (!girl.is_slave() && girl.happiness() < 50)
     {
         girl.pclove(-2);                    // Unhappy FREE girls love player less
-        girl.obedience(-(g_Dice % 2));        // `J` added
     }
+
+    // OBEDIENCE: content girls and girls who trust you follow your lead more willingly
+    if (girl.happiness() >= 80 && g_Dice.percent(50))
+        obedience::change(girl, 1, "content");
+    if (girl.pclove() > 50 && g_Dice.percent(girl.pclove() - 50))
+        obedience::change(girl, 1, "trusts you");
+    if (!girl.is_slave() && girl.happiness() < 40 && g_Dice.percent(50))
+        obedience::change(girl, -1, "unhappy");
 }
 
 // ----- Stream operators

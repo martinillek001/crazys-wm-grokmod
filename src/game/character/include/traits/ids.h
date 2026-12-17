@@ -423,13 +423,6 @@ namespace traits {
     /// Scolding her again will be less effective.
     constexpr const char* RECENTLY_SCOLDED = "Recently Scolded";
 
-    /// She refused to do her job this week.
-    constexpr const char* REFUSED_JOB = "Refused Job";
-
-    /// She refused to do her job even after you have scolded her.         Such
-    /// behaviour should not go unpunished.
-    constexpr const char* REFUSED_JOB_II = "Refused Job II";
-
 
 
     // OtherModifiers.xml

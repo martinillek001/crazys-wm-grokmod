@@ -595,7 +595,8 @@ void ICharacter::lust_achieve_release(int amount) {
         }
     }
 
-    lust(amount);
+    // release lowers her lust (this used to add the amount, so every release made her hornier)
+    lust(-amount);
 }
 
 void ICharacter::lust_turn_off(int amount) {

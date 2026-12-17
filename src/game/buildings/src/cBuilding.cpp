@@ -1678,6 +1678,9 @@ void cBuilding::EndWeek() {
     m_Girls->apply([this](sGirl& girl){
         girl.DecayTemp();            // update temp stuff
         cGirls::EndDayGirls(*this, girl);
+        if (!girl.is_dead()) {
+            obedience::update_weekly(girl, g_Dice);   // work habit and the weekly obedience summary
+        }
     });
 
     // the jobs shown until the next turn should match the tiredness shown

@@ -921,7 +921,7 @@ bool cJobManager::security_stops_rape(sGirl& girl, sGang *enemy_gang, int day_ni
         // Bad stuff
         SecGuard->happiness(-40);
         SecGuard->confidence(-40);
-        SecGuard->obedience(-10);
+        SecGuard->upd_temp_stat(STAT_OBEDIENCE, -10);   // shaken, but this wears off
         SecGuard->spirit(-40);
         SecGuard->lust_turn_off(40);
         SecGuard->tiredness(60);
@@ -1070,7 +1070,7 @@ void cJobManager::customer_rape(sGirl& girl, int numberofattackers)
     //girl.health(-(g_Dice%10 + 5));  // Oops, can drop health below zero after combat is considered
     girl.happiness(-40);
     girl.confidence(-40);
-    girl.obedience(-10);
+    girl.upd_temp_stat(STAT_OBEDIENCE, -10);   // shaken, but this wears off
     girl.spirit(-40);
     girl.lust_turn_off(40);
     girl.tiredness(60);
@@ -1414,14 +1414,13 @@ void cJobManager::handle_pre_shift(sGirlShiftData& shift) {
         pre_shift_internal(shift);
     } while (shift.Job != job_id);
 
-    if(is_refused(shift.Refused)) {
-        if(shift.girl().has_active_trait(traits::RECENTLY_SCOLDED)) {
-            shift.girl().add_temporary_trait(traits::REFUSED_JOB_II, 3);
-            shift.girl().obedience(-5);
-            shift.girl().pcfear(-3);
-        } else {
-            shift.girl().add_temporary_trait(traits::REFUSED_JOB, 2);
-        }
+    // remember the outcome for the obedience system; refusing does not lower obedience by itself,
+    // she just does not build up her work habit and gives the player a reason to scold or punish her
+    if(!shift.girl().is_dead()) {
+        bool refused = is_refused(shift.Refused);
+        bool counts = shift.Refused == ECheckWorkResult::ACCEPTS && m_OOPJobs.at(shift.Job) &&
+                      m_OOPJobs.at(shift.Job)->CountsAsWork();
+        obedience::record_shift(shift.girl(), refused, counts);
     }
 }
 
@@ -1577,6 +1576,7 @@ namespace {
         void DoWork(cGirlShift& shift) const override {}
         bool CheckCanWork(cGirlShift& shift) const override { return false; }
         bool CheckRefuseWork(cGirlShift& shift) const override { return false; }
+        bool CountsAsWork() const override { return false; }
     };
 }
 

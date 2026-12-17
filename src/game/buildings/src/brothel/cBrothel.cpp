@@ -348,7 +348,7 @@ void updateGirlTurnBrothelStats(sGirl& girl)
     {
         if (bonus > 0)                        // Slaves don't get penalties
         {
-            girl.obedience(bonus);            // bonus vs house stat    0: 31-60, 1: 01-30, 2: 00
+            obedience::change(girl, bonus, "low house share");   // 0: 31-60, 1: 01-30, 2: 00
             girl.pcfear(-bonus);
             girl.pclove(bonus);
             bonus = (60 - statHouse) / 15;
@@ -357,7 +357,10 @@ void updateGirlTurnBrothelStats(sGirl& girl)
     }
     else                                    // Free girls
     {
-        girl.obedience(bonus);                // bonus vs house stat    -2: 91-100, -1: 61-90, 0: 31-60, 1: 01-30, 2: 00
+        // obedience: a fair share makes her loyal, taking most of her money makes her resentful
+        if (statHouse < 40)         obedience::change(girl, 1, "fair pay");
+        else if (statHouse > 90)    obedience::change(girl, -2, "high house share");
+        else if (statHouse > 60)    obedience::change(girl, -1, "high house share");
 
         if (bonus > 0)                        // no increase for hate or fear
         {

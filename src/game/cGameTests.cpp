@@ -38,6 +38,11 @@
 #include "cEvents.h"
 #include "jobs/cJobManager.h"
 #include "jobs/IGenericJob.h"
+#include "character/obedience.h"
+#include "cRng.h"
+#include "cGirlTorture.h"
+#include "traits/ITraitsCollection.h"
+#include "traits/ITraitSpec.h"
 
 extern std::unique_ptr<IGame> g_Game;
 
@@ -401,6 +406,13 @@ TEST_CASE("dead girls outside of buildings are removed") {
 namespace {
     /// A free girl that works as a cleaner in the test brothel. Cleaners get a fixed wage, so every girl that
     /// works earns money.
+    /// random girls come with random traits, which can make obedience tests flaky
+    void clear_traits(sGirl& girl) {
+        for (const auto& info : girl.get_trait_info()) {
+            girl.lose_trait(info.trait->name().c_str());
+        }
+    }
+
     sGirl& add_cleaner(cBuilding& brothel) {
         auto girl = g_Game->girl_pool().CreateRandomGirl(SpawnReason::RECRUITED, 20);
         girl->remove_status(STATUS_SLAVE);
@@ -546,18 +558,8 @@ TEST_CASE("girls earn money after saving and loading a game") {
 TEST_CASE("estimated refusal chance shown in the job lists") {
     HeadlessGame game;
     auto& brothel = g_Game->buildings().get_building(0);
-    // Not a random girl: traits like Meek, Dependent or Mind Fucked raise her effective obedience, so lowering the
-    // base value would not always lower the obedience the estimate sees (that made this test fail now and then).
-    auto plain = std::make_shared<sGirl>(false);
-    plain->set_stat(STAT_HEALTH, 100);
-    plain->set_stat(STAT_TIREDNESS, 0);
-    plain->set_stat(STAT_OBEDIENCE, 100);
-    plain->set_stat(STAT_PCLOVE, 100);
-    brothel.add_girl(plain);
-    plain->m_DayJob = JOB_CLEANING;
-    plain->m_NightJob = JOB_CLEANING;
-    auto& girl = *plain;
-    REQUIRE(girl.get_mod_stat(STAT_OBEDIENCE) == 0);
+    auto& girl = add_cleaner(brothel);
+    clear_traits(girl);
     auto& jobs = g_Game->job_manager();
     const auto* cleaning = jobs.get_job(JOB_CLEANING);
     REQUIRE(cleaning != nullptr);
@@ -593,3 +595,329 @@ TEST_CASE("estimated refusal chance shown in the job lists") {
         CHECK(jobs.get_job(JOB_RESTING)->EstimateRefuseChance(girl) == -1);
     }
 }
+
+// ---------------------------------------------------------------------------------------------------------------
+// Obedience rework: work habit, refusals and the weekly summary
+// ---------------------------------------------------------------------------------------------------------------
+
+TEST_CASE("work habit gain depends on obedience") {
+    cRng rng;
+    CHECK(obedience::work_habit_gain(0, rng) == 2);
+    CHECK(obedience::work_habit_gain(24, rng) == 2);
+    CHECK(obedience::work_habit_gain(25, rng) == 1);
+    CHECK(obedience::work_habit_gain(49, rng) == 1);
+    CHECK(obedience::work_habit_gain(90, rng) == 0);
+    CHECK(obedience::work_habit_gain(100, rng) == 0);
+
+    // between 50 and 75 she gains with 50% chance, between 75 and 90 with 20% chance
+    int mid = 0, high = 0;
+    for (int i = 0; i < 2000; ++i) {
+        mid += obedience::work_habit_gain(60, rng);
+        high += obedience::work_habit_gain(80, rng);
+    }
+    CHECK(mid > 850);
+    CHECK(mid < 1150);
+    CHECK(high > 300);
+    CHECK(high < 500);
+}
+
+TEST_CASE("weekly obedience update") {
+    HeadlessGame game;
+    auto& brothel = g_Game->buildings().get_building(0);
+    auto& girl = add_cleaner(brothel);
+    girl.set_stat(STAT_OBEDIENCE, 20);
+    auto& tracker = girl.m_ObedienceTracker;
+    cRng rng;
+
+    SUBCASE("a week of work builds up her habit") {
+        obedience::record_shift(girl, false, true);
+        obedience::record_shift(girl, true, true);
+        obedience::update_weekly(girl, rng);
+        CHECK(girl.get_base_stat(STAT_OBEDIENCE) == 22);
+        CHECK(tracker.WorkedLastWeek == 1);
+        CHECK(tracker.AssignedLastWeek == 2);
+        CHECK(tracker.RefusedLastWeek == 1);
+        CHECK_FALSE(tracker.worked_all_shifts_last_week());
+        CHECK(tracker.Log.empty());
+    }
+
+    SUBCASE("refusing every shift neither builds the habit nor lowers obedience") {
+        obedience::record_shift(girl, true, true);
+        obedience::record_shift(girl, true, true);
+        obedience::update_weekly(girl, rng);
+        CHECK(girl.get_base_stat(STAT_OBEDIENCE) == 20);
+        CHECK(tracker.recent_refusals() == 2);
+    }
+
+    SUBCASE("free time and treatments are not work") {
+        obedience::record_shift(girl, false, false);
+        obedience::update_weekly(girl, rng);
+        CHECK(girl.get_base_stat(STAT_OBEDIENCE) == 20);
+        CHECK(tracker.AssignedLastWeek == 0);
+    }
+
+    SUBCASE("refusals are remembered for two weeks") {
+        obedience::record_shift(girl, true, true);
+        obedience::update_weekly(girl, rng);
+        CHECK(tracker.recent_refusals() == 1);
+        obedience::update_weekly(girl, rng);
+        CHECK(tracker.recent_refusals() == 1);
+        obedience::update_weekly(girl, rng);
+        CHECK(tracker.recent_refusals() == 0);
+    }
+
+    SUBCASE("summary lists the reasons") {
+        obedience::change(girl, 2, "work habit");
+        obedience::change(girl, -1, "exhausted");
+        obedience::change(girl, 1, "work habit");
+        CHECK(obedience::summary(tracker) == "Obedience +2 this week (work habit +3, exhausted -1).");
+    }
+}
+
+TEST_CASE("working girls are counted by the obedience system") {
+    HeadlessGame game;
+    auto& brothel = g_Game->buildings().get_building(0);
+    auto& worker = add_cleaner(brothel);
+    auto& resting = add_cleaner(brothel);
+    resting.m_DayJob = JOB_RESTING;
+    resting.m_NightJob = JOB_RESTING;
+    clear_traits(worker);
+    worker.set_stat(STAT_OBEDIENCE, 30);
+    worker.set_stat(STAT_HAPPINESS, 80);
+    worker.set_stat(STAT_LUST, 0);
+
+    g_Game->NextWeek();
+    CHECK(game.sink->errors.empty());
+    // an obedient cleaner who loves you does not refuse
+    CHECK(worker.m_ObedienceTracker.WorkedLastWeek == 2);
+    CHECK(worker.m_ObedienceTracker.worked_all_shifts_last_week());
+    CHECK(worker.get_base_stat(STAT_OBEDIENCE) >= 31);
+    CHECK(resting.m_ObedienceTracker.AssignedLastWeek == 0);
+}
+
+TEST_CASE("obedience tracker is saved, and removed traits of old saves are ignored") {
+    HeadlessGame game;
+    auto& brothel = g_Game->buildings().get_building(0);
+    auto& girl = add_cleaner(brothel);
+    girl.m_ObedienceTracker.RefusedLastWeek = 2;
+    girl.m_ObedienceTracker.WorkedLastWeek = 1;
+    girl.m_ObedienceTracker.AssignedLastWeek = 3;
+    girl.m_ObedienceTracker.Praised = true;
+
+    tinyxml2::XMLDocument doc;
+    auto* root = doc.NewElement("Root");
+    doc.InsertEndChild(root);
+    g_Game->SaveGame(*root);
+
+    // a save from before the rework contains the "Refused Job" traits
+    auto saved = saved_brothel_girls(*root);
+    REQUIRE(saved.size() == 1);
+    auto* traits = saved[0]->FirstChildElement("Traits");
+    REQUIRE(traits != nullptr);
+    auto* old_trait = doc.NewElement("Trait");
+    traits->InsertEndChild(old_trait);
+    old_trait->SetAttribute("Name", "Refused Job II");
+    old_trait->SetAttribute("Type", "Dynamic");
+    old_trait->SetAttribute("Remaining", 2);
+    old_trait->SetAttribute("Block", false);
+
+    load_game(game, *root);
+    auto& loaded = *g_Game->buildings().get_building(0).get_girl(0);
+    CHECK(loaded.m_ObedienceTracker.RefusedLastWeek == 2);
+    CHECK(loaded.m_ObedienceTracker.WorkedLastWeek == 1);
+    CHECK(loaded.m_ObedienceTracker.AssignedLastWeek == 3);
+    CHECK(loaded.m_ObedienceTracker.Praised);
+    CHECK(game.sink->errors.empty());
+}
+
+TEST_CASE("positive ways to raise obedience") {
+    HeadlessGame game;
+    auto& brothel = g_Game->buildings().get_building(0);
+    auto& girl = add_cleaner(brothel);
+    clear_traits(girl);
+    girl.set_stat(STAT_OBEDIENCE, 60);
+    cRng rng;
+
+    SUBCASE("a matron gives a lasting +1 with the recorded chance") {
+        int gained = 0;
+        for (int i = 0; i < 400; ++i) {
+            girl.set_stat(STAT_OBEDIENCE, 60);
+            girl.m_ObedienceTracker.MatronChance = 50;
+            obedience::update_weekly(girl, rng);
+            gained += girl.get_base_stat(STAT_OBEDIENCE) - 60;
+            CHECK(girl.m_ObedienceTracker.MatronChance == 0);
+        }
+        CHECK(gained > 150);
+        CHECK(gained < 250);
+    }
+
+    SUBCASE("content girls who love you grow more obedient") {
+        int gained = 0;
+        for (int i = 0; i < 200; ++i) {
+            girl.set_stat(STAT_OBEDIENCE, 60);
+            girl.set_stat(STAT_HAPPINESS, 90);
+            girl.set_stat(STAT_PCLOVE, 100);
+            girl.set_stat(STAT_TIREDNESS, 0);
+            cGirls::updateGirlTurnStats(girl);
+            gained += girl.get_base_stat(STAT_OBEDIENCE) - 60;
+        }
+        // 50% for being content and 50% for trusting you: about one point per week
+        CHECK(gained > 150);
+        CHECK(gained < 250);
+    }
+
+    SUBCASE("drug withdrawal lowers obedience only temporarily") {
+        girl.set_stat(STAT_OBEDIENCE, 60);
+        girl.gain_trait(traits::ALCOHOLIC);
+        girl.m_Withdrawals = 5;
+        cGirls::UseItems(girl);
+        CHECK(girl.get_base_stat(STAT_OBEDIENCE) == 60);
+        CHECK(girl.obedience() < 60);
+    }
+}
+
+TEST_CASE("obedience in the dungeon") {
+    HeadlessGame game;
+    auto girl = g_Game->girl_pool().CreateRandomGirl(SpawnReason::RECRUITED, 20);
+    auto* raw = girl.get();
+    clear_traits(*raw);
+    raw->set_slave();
+    raw->set_stat(STAT_OBEDIENCE, 20);
+    raw->set_stat(STAT_HAPPINESS, 50);
+    raw->set_stat(STAT_PCLOVE, 10);
+    raw->set_stat(STAT_HEALTH, 80);
+    raw->set_stat(STAT_TIREDNESS, 0);
+    g_Game->dungeon().AddGirl(std::move(girl), DUNGEON_GIRLWHIM);
+    auto* dgirl = g_Game->dungeon().GetGirl(g_Game->dungeon().GetGirlPos(raw));
+    REQUIRE(dgirl != nullptr);
+
+    SUBCASE("order is the gentle default") {
+        CHECK(dgirl->m_Regime == EDungeonRegime::ORDER);
+        g_Game->dungeon().Update();
+        CHECK(raw->get_base_stat(STAT_OBEDIENCE) == 23);
+        CHECK(raw->health() >= 80);
+    }
+
+    SUBCASE("isolation is faster") {
+        dgirl->m_Regime = EDungeonRegime::ISOLATION;
+        g_Game->dungeon().Update();
+        CHECK(raw->get_base_stat(STAT_OBEDIENCE) == 24);
+    }
+
+    SUBCASE("a girl that was not tortured is grateful when released") {
+        auto& brothel = g_Game->buildings().get_building(0);
+        int before = raw->obedience();
+        g_Game->dungeon().ReleaseGirl(g_Game->dungeon().GetGirlPos(raw), brothel);
+        CHECK(raw->obedience() == before + 5);
+    }
+
+    SUBCASE("a tortured girl is not") {
+        auto& brothel = g_Game->buildings().get_building(0);
+        dgirl->m_EverTortured = true;
+        int before = raw->obedience();
+        g_Game->dungeon().ReleaseGirl(g_Game->dungeon().GetGirlPos(raw), brothel);
+        CHECK(raw->obedience() == before);
+    }
+}
+
+TEST_CASE("torture has diminishing returns") {
+    CHECK(torture_obedience_gain(10, 0) == 10);
+    CHECK(torture_obedience_gain(10, 40) == 10);
+    CHECK(torture_obedience_gain(10, 70) == 5);
+    CHECK(torture_obedience_gain(10, 94) == 1);
+    CHECK(torture_obedience_gain(10, 100) == 0);
+    CHECK(torture_obedience_gain(4, 70) == 2);
+}
+
+TEST_CASE("one refuse chance replaces rebelliousness") {
+    HeadlessGame game;
+    auto& brothel = g_Game->buildings().get_building(0);
+    auto& girl = add_cleaner(brothel);
+    clear_traits(girl);
+    girl.set_stat(STAT_PCLOVE, 0);
+    girl.set_stat(STAT_PCFEAR, 0);
+    girl.set_stat(STAT_HAPPINESS, 60);
+    girl.set_stat(STAT_SPIRIT, 50);
+
+    SUBCASE("obedience drives the chance") {
+        girl.set_stat(STAT_OBEDIENCE, 0);
+        int low = girl.refuse_chance(EActivity::GENERIC);
+        girl.set_stat(STAT_OBEDIENCE, 50);
+        int mid = girl.refuse_chance(EActivity::GENERIC);
+        girl.set_stat(STAT_OBEDIENCE, 90);
+        int high = girl.refuse_chance(EActivity::GENERIC);
+        CHECK(low > mid);
+        CHECK(mid >= high);
+        CHECK(high == 0);
+        CHECK(low < 100);
+    }
+
+    SUBCASE("love and spirit shift the chance") {
+        girl.set_stat(STAT_OBEDIENCE, 10);
+        int neutral = girl.refuse_chance(EActivity::GENERIC);
+        girl.set_stat(STAT_PCLOVE, 100);
+        CHECK(girl.refuse_chance(EActivity::GENERIC) < neutral);
+        girl.set_stat(STAT_PCLOVE, 0);
+        girl.set_stat(STAT_SPIRIT, 100);
+        CHECK(girl.refuse_chance(EActivity::GENERIC) > neutral);
+    }
+
+    SUBCASE("a broken will always obeys") {
+        girl.set_stat(STAT_OBEDIENCE, 0);
+        girl.gain_trait(traits::BROKEN_WILL);
+        CHECK(girl.refuse_chance(EActivity::GENERIC) == 0);
+        for (int i = 0; i < 50; ++i) {
+            CHECK_FALSE(girl.disobey_check(EActivity::GENERIC));
+        }
+    }
+
+    SUBCASE("the roll matches the chance") {
+        girl.set_stat(STAT_OBEDIENCE, 0);
+        int chance = girl.refuse_chance(EActivity::GENERIC);
+        REQUIRE(chance > 10);
+        REQUIRE(chance < 90);
+        int refused = 0;
+        for (int i = 0; i < 2000; ++i) {
+            girl.set_stat(STAT_PCLOVE, 0);
+            girl.set_stat(STAT_PCFEAR, 0);
+            if (girl.disobey_check(EActivity::GENERIC)) ++refused;
+        }
+        CHECK(refused > 20 * (chance - 5));
+        CHECK(refused < 20 * (chance + 5));
+    }
+
+    SUBCASE("the girl lists show the refuse chance of her jobs") {
+        girl.set_stat(STAT_OBEDIENCE, 20);
+        int expected = g_Game->job_manager().get_job(JOB_CLEANING)->EstimateRefuseChance(girl);
+        CHECK(girl.job_refuse_chance() == expected);
+        auto detail = girl.GetDetail("RefuseChance");
+        CHECK(detail.fmt_ == std::to_string(expected) + "%");
+    }
+}
+
+TEST_CASE("very horny girls") {
+    HeadlessGame game;
+    auto& brothel = g_Game->buildings().get_building(0);
+    auto& girl = add_cleaner(brothel);
+    clear_traits(girl);
+    girl.set_stat(STAT_LIBIDO, 50);
+
+    SUBCASE("release lowers lust") {
+        girl.set_stat(STAT_LUST, 100);
+        girl.lust_release_regular();
+        CHECK(girl.lust() < 100);
+        int after_one = girl.lust();
+        girl.lust_release_spent();
+        CHECK(girl.lust() < after_one);
+    }
+
+    SUBCASE("the shown refuse chance includes masturbating instead of working") {
+        const auto* cleaning = g_Game->job_manager().get_job(JOB_CLEANING);
+        girl.set_stat(STAT_LUST, 50);
+        int calm = cleaning->EstimateRefuseChance(girl);
+        girl.set_stat(STAT_LUST, 100);
+        int horny = cleaning->EstimateRefuseChance(girl);
+        CHECK(horny >= calm + 25);
+    }
+}
+

@@ -70,6 +70,9 @@ protected:
 private:
     bool CheckCanWork(cGirlShift& girl) const override { return true; }
     bool CheckRefuseWork(cGirlShift& girl) const override { return false; };
+public:
+    bool CountsAsWork() const override { return false; }
+private:
 
     void on_pre_shift(cGirlShift& shift) const override;
 

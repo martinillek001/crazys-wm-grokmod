@@ -56,6 +56,12 @@ struct sDungeonCust
 };
 
 // Keeps track of girls in the dungeon
+/// How a (fed) girl is kept in the dungeon. A girl who is not fed is starved, whatever her regime.
+enum class EDungeonRegime {
+    ORDER,          ///< fed, firm routine: slow, gentle gain of obedience
+    ISOLATION       ///< no contact, basic food: faster gain, but she becomes unhappy and resentful
+};
+
 struct sDungeonGirl
 {
     sDungeonGirl(std::shared_ptr<sGirl> girl);                        // constructor
@@ -67,6 +73,8 @@ struct sDungeonGirl
     bool            m_Feeding  = true;        // are you feeding them
     int                m_Reason;                // the reason they are here
     int                m_Weeks    = 0;            // the number of weeks they have been here
+    EDungeonRegime  m_Regime   = EDungeonRegime::ORDER;
+    bool            m_EverTortured = false;     // was she tortured during this stay (no gratitude on release)
 
     // customer data
     std::shared_ptr<sGirl> m_Girl;

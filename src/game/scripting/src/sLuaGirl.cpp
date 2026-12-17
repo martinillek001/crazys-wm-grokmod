@@ -104,6 +104,12 @@ void sLuaGirl::init(lua_State* L) {
             {"name", sLuaGirl::get_name},
             {"firstname", sLuaGirl::get_first_name},
             {"is_slave", sLuaGirl::is_slave},
+            {"refused_shifts", sLuaGirl::refused_shifts},
+            {"clear_refusals", sLuaGirl::clear_refusals},
+            {"worked_all_shifts", sLuaGirl::worked_all_shifts},
+            {"weekly_flag", sLuaGirl::weekly_flag},
+            {"change_obedience", sLuaGirl::change_obedience},
+            {"dungeon_regime", sLuaGirl::dungeon_regime},
             {"is_sex_type_allowed", sLuaGirl::is_sex_type_allowed},
 
             {"make_horny", sLuaGirl::make_horny},
@@ -434,7 +440,7 @@ int sLuaGirl::acquire_girl(lua_State* L) {
 /*
 *    OK: how rebellious is this floozy?
 */
-    if(cGirls::GetRebelValue(girl) >= 35) {
+    if(girl.refuse_chance(EActivity::GENERIC, 0) >= 50) {
         text += " has been sent to your dungeon, as she is rebellious and poorly trained.";
         g_Game->push_message(text, 0);
         g_Game->dungeon().AddGirl(std::move(girl_owner), DUNGEON_NEWGIRL);
@@ -513,6 +519,67 @@ int sLuaGirl::is_slave(lua_State *L) {
     bool slave = girl.is_slave();
     lua_pushboolean(L, slave);
     return 1;
+}
+
+int sLuaGirl::refused_shifts(lua_State *L) {
+    auto& girl = check_type(L, 1);
+    lua_pushinteger(L, girl.m_ObedienceTracker.recent_refusals());
+    return 1;
+}
+
+int sLuaGirl::clear_refusals(lua_State *L) {
+    auto& girl = check_type(L, 1);
+    girl.m_ObedienceTracker.clear_refusals();
+    return 0;
+}
+
+int sLuaGirl::worked_all_shifts(lua_State *L) {
+    auto& girl = check_type(L, 1);
+    lua_pushboolean(L, girl.m_ObedienceTracker.worked_all_shifts_last_week());
+    return 1;
+}
+
+int sLuaGirl::weekly_flag(lua_State *L) {
+    auto& girl = check_type(L, 1);
+    std::string name = luaL_checkstring(L, 2);
+    auto& t = girl.m_ObedienceTracker;
+    bool* flag = nullptr;
+    if(name == "praised") flag = &t.Praised;
+    else if(name == "rewarded") flag = &t.Rewarded;
+    else if(name == "talked") flag = &t.Talked;
+    else return luaL_error(L, "Unknown weekly flag '%s'", name.c_str());
+    if(lua_gettop(L) >= 3) {
+        *flag = lua_toboolean(L, 3);
+    }
+    lua_pushboolean(L, *flag);
+    return 1;
+}
+
+int sLuaGirl::dungeon_regime(lua_State *L) {
+    auto& girl = check_type(L, 1);
+    auto& dungeon = g_Game->dungeon();
+    int pos = dungeon.GetGirlPos(&girl);
+    if(pos < 0) {
+        lua_pushnil(L);     // she is not in the dungeon
+        return 1;
+    }
+    auto* dgirl = dungeon.GetGirl(pos);
+    if(lua_gettop(L) >= 2) {
+        std::string regime = luaL_checkstring(L, 2);
+        if(regime == "order") dgirl->m_Regime = EDungeonRegime::ORDER;
+        else if(regime == "isolation") dgirl->m_Regime = EDungeonRegime::ISOLATION;
+        else return luaL_error(L, "Unknown dungeon regime '%s'", regime.c_str());
+    }
+    lua_pushstring(L, dgirl->m_Regime == EDungeonRegime::ISOLATION ? "isolation" : "order");
+    return 1;
+}
+
+int sLuaGirl::change_obedience(lua_State *L) {
+    auto& girl = check_type(L, 1);
+    int amount = (int)luaL_checkinteger(L, 2);
+    const char* reason = luaL_optstring(L, 3, "interaction");
+    obedience::change(girl, amount, reason);
+    return 0;
 }
 
 int sLuaGirl::is_sex_type_allowed(lua_State *L) {

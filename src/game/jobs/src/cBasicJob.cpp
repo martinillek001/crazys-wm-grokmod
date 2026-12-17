@@ -446,6 +446,15 @@ sDisobeyData cBasicJob::calculate_disobey_chance(const sGirl& girl, const std::f
     return disobey;
 }
 
+float cBasicJob::horny_refuse_chance(const sGirl& girl) const {
+    // a very horny girl may masturbate instead of working, unless the job itself is about sex
+    if(m_Info.PrimaryAction == EActivity::FUCKING || m_Info.SecondaryAction == EActivity::FUCKING)
+        return 0.f;
+    if(girl.lust() <= 80)
+        return 0.f;
+    return 0.33f * chance_horny_private(girl, ESexParticipants::SOLO, SKILL_LESBIAN, true).as_ratio();
+}
+
 int cBasicJob::EstimateRefuseChance(const sGirl& girl) const {
     auto chances = calculate_disobey_chance(girl, [&](){ return EstimateBasicEnjoyment(girl); });
     // mirror cGirlShift::chance_capped: below 5% never triggers, above 95% always does
@@ -458,6 +467,7 @@ int cBasicJob::EstimateRefuseChance(const sGirl& girl) const {
     for(int c : {chances.Fear, chances.Dignity, chances.Hate, chances.Rebel}) {
         obey *= 1.f - capped(c);
     }
+    obey *= 1.f - horny_refuse_chance(girl);
     return static_cast<int>(std::lround(100.f * (1.f - obey)));
 }
 
@@ -473,13 +483,13 @@ void cBasicJob::disobey_check(cGirlShift& shift) const {
         shift.data().DebugMessage << " Hate: " << chances.Hate << "%\n";
         shift.data().DebugMessage << " Rebel: " << chances.Rebel << "% [" << m_Obedience.Obedience << " / " << girl.obedience() << "]\n";
         shift.data().DebugMessage << " Lust Bonus: " << chances.Lust << "\n";
+        shift.data().DebugMessage << " Horny: " << static_cast<int>(100.f * horny_refuse_chance(girl)) << "%\n";
     }
 
     if(shift.chance_capped(chances.Fear)) {
         shift.set_result(ECheckWorkResult::REFUSE_FEAR);
         shift.data().DebugMessage << "Disobey due to fear.\n";
         if(shift.chance(10)) {
-            girl.obedience(-1);
             girl.pclove(-2);
             girl.pcfear(-1);
         }
@@ -488,7 +498,6 @@ void cBasicJob::disobey_check(cGirlShift& shift) const {
         shift.data().DebugMessage << "Disobey due to dignity.\n";
         if(shift.chance(10)) {
             girl.dignity(-1);
-            girl.obedience(-1);
             girl.pclove(-2);
         }
         girl.happiness(-1);
@@ -497,30 +506,22 @@ void cBasicJob::disobey_check(cGirlShift& shift) const {
         shift.set_result(ECheckWorkResult::REFUSE_HATE);
         if(shift.chance(10)) {
             girl.pclove(1);
-            girl.obedience(-2);
         }
         girl.happiness(1);
     } else if (shift.chance_capped(chances.Rebel)) {
         shift.data().DebugMessage << "Disobey due to rebel.\n";
         shift.set_result(ECheckWorkResult::REFUSES);
         if(shift.chance(10)) {
-            girl.obedience(-1);
             girl.pclove(-1);
         }
-    } else if(m_Info.PrimaryAction != EActivity::FUCKING && m_Info.SecondaryAction != EActivity::FUCKING
-        && girl.lust() > 80 && will_masturbate(girl, true, sPercent(0.33f))) {
+    } else if(shift.chance(100.f * horny_refuse_chance(girl))) {
         // Her lust got the better of her
         shift.data().DebugMessage << "Disobey due to horniness.\n";
         shift.set_result(ECheckWorkResult::REFUSE_HORNY);
-        if(shift.chance(10)) {
-            girl.obedience(-1);
-        }
 
     } else {
-        // If she was very likely to disobey, but did not, she is getting used to being obedient.
-        if (shift.chance_capped(chances.Rebel)) {
-            girl.gain_attribute(STAT_OBEDIENCE, 1, 3, 33);
-        }
+        // Note: obedience is not changed here any more. Refusing does not lower it, and working builds up
+        // her work habit, which is applied once per week (see obedience::update_weekly).
         // doing things against her wishes uses up pc-love
         if (shift.chance_capped(chances.Hate + chances.Dignity + chances.Fear)) {
             girl.pclove(-1);
