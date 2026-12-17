@@ -21,6 +21,7 @@
 
 #include "ScreenBase.h"
 #include "Constants.h"
+#include "DungeonActions.h"
 
 class cScreenDungeon : public screens::cDungeonScreenBase
 {
@@ -33,7 +34,6 @@ public:
     };
     bool    torture_possible();
     int     enslave();
-    int     enslave_customer(int girls_removed, int custs_removed);
     int     view_girl();
     void    init(bool back) override;
     void    process() override {};
@@ -41,28 +41,24 @@ public:
     void    select_all_customers();
     void    select_all_girls();
     void    sell_slaves();
-    void    stop_feeding();
-    void    start_feeding();
-    void    torture_customer(int girls_removed);
+    void    set_feeding(bool feed);
     void    torture();
     void    change_release(BuildingType type, int index);
     void    release();
     void    talk();
-    void    get_selected_girls(std::vector<int> *sel);
     void    update_image();
 
     sGirl* get_image_girl() override;
 
 private:
-    int        sel_pos;
     int        selection;
-    bool    no_guards;
     enum    {
         Return,
         Continue
     };
 
     void setup_callbacks() override;
+    dungeon::sSelection selected_prisoners();
 
     cBuilding* m_ReleaseBuilding = nullptr;
 };

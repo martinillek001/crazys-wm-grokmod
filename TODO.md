@@ -11,8 +11,8 @@
 ## Code
 * [ ] Move all remaining game code out of the user interface
   - [x] cScreenSlaveMarket (purchase logic in `slave_market::cPurchase`)
-  - [ ] cScreenGang 
-  - [ ] cScreenDungeon
+  - [x] cScreenGang (actions in `cGangManager`, mission texts in `cGangs.h`)
+  - [x] cScreenDungeon (actions in the `dungeon` namespace, `DungeonActions.h`)
 * [ ] Improve performance of animations (upscale only when blitting?)
 * [ ] De-interlacing
 * [ ] Convert job functions to classes
