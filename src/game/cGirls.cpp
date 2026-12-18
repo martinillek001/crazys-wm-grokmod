@@ -92,6 +92,9 @@ void cGirls::CalculateGirlType(sGirl& girl)
     for(int i = 0; i < NUM_FETISH; ++i) {
         ratings[i] = girl.get_trait_modifier( (std::string("fetish:") + get_fetish_name((Fetishs)i)).c_str() );
     }
+    // a highly refined girl reads as elegant even without a matching trait
+    ratings[FETISH_ELEGANT] += std::max(0, girl.refinement() - 50);
+
     girl.m_FetishTypes.clear();
     // can have either BIGBOOBS or SMALLBOOBS fetish
     if (ratings[FETISH_BIGBOOBS] > ratings[FETISH_SMALLBOOBS])
@@ -114,6 +117,22 @@ void cGirls::CalculateGirlType(sGirl& girl)
 bool cGirls::CheckGirlType(const sGirl& girl, Fetishs type)
 {
     return type == FETISH_TRYANYTHING || girl.m_FetishTypes.count(type);
+}
+
+int cGirls::refinement_happiness_mod(int refinement, int customer_class)
+{
+    // refinement runs from -100 (vulgar) over 0 (ordinary) to 100 (aristocratic)
+    if (customer_class == 1)                            // rich: -5 to +5, full bonus from 75
+        return std::max(-5, std::min(5, refinement / 15));
+    if (customer_class == 3 && refinement > 50)         // poor: 0 to -3
+        return -(refinement - 50) / 15;
+    return 0;
+}
+
+int cGirls::refinement_price_bonus(int price, int refinement, int customer_class)
+{
+    if (customer_class != 1 || refinement <= 0) return 0;
+    return price * std::min(refinement, 100) / 400;     // up to +25% from rich clients
 }
 
 void cGirls::UpdateAskPrice(sGirl& girl, bool vari)
@@ -1946,6 +1965,9 @@ void cGirls::GirlFucks(sGirl* girl, bool Day0Night1, sCustomer* customer, bool g
 
     // and a charming girl makes him feel special, a cold one makes him feel like a number
     happymod += (girl->charisma() - 50) / 10;
+
+    // manners matter to rich clients, while poor ones feel looked down upon by a girl who is too refined
+    happymod += refinement_happiness_mod(girl->refinement(), customer->m_Class);
 
     customer->happiness(happymod);            // `J` now set customers happiness
 

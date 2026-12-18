@@ -58,6 +58,7 @@
     <Trait Name="Country Gal">
         <description>This girl spent a lot of time in the country and knows plants and animals.</description>
         <Modifiers>
+            <Modifier Name="stat:Refinement" Value="-5" />
             <Modifier Name="skill-cap:Farming" Value="10" />
             <Modifier Name="skill-cap:AnimalHandling" Value="5" />
             <Modifier Name="fetish:Sexy" Value="10" />
@@ -88,6 +89,7 @@
     <Trait Name="Doctor">
         <description>She has already had extensive medical training.</description>
         <Modifiers>
+            <Modifier Name="stat:Refinement" Value="5" />
             <Modifier Name="stat:Intelligence" Value="15" />
             <Modifier Name="skill:Medicine" Value="10" />
             <Modifier Name="skill-cap:Medicine" Value="10" />
@@ -206,6 +208,7 @@
     <Trait Name="Former Official">
         <description>This girl used to hold an elected office.</description>
         <Modifiers>
+            <Modifier Name="stat:Refinement" Value="10" />
             <Modifier Name="stat:Fame" Value="5" />
             <Modifier Name="enjoy:Service" Value="5" />
             <Modifier Name="enjoy:Social" Value="5" />
@@ -359,6 +362,7 @@
     <Trait Name="Teacher">
         <description>This girl used to be a teacher at a neighborhood school.</description>
         <Modifiers>
+            <Modifier Name="stat:Refinement" Value="10" />
             <Modifier Name="stat:Intelligence" Value="20" />
             <Modifier Name="enjoy:Social" Value="10" />
             <Modifier Name="enjoy:Service" Value="3" />

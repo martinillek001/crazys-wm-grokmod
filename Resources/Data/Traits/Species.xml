@@ -153,6 +153,7 @@
     <Trait Name="Vampire">
         <description>This girl is an undead blood sucker.</description>
         <Modifiers>
+            <Modifier Name="stat:Refinement" Value="10" />
             <Modifier Name="stat:Confidence" Value="10" />
             <Modifier Name="stat:Obedience" Value="-5" />
             <Modifier Name="stat:Charisma" Value="10" />

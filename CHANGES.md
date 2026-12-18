@@ -13,6 +13,16 @@ Implemented by Whoremaster (PRs #1-#5).
   a few weeks of Aggressive (negative morality) or Nervous, -10 happiness. Torture costs Sanity (-3 heavy, -1 light;
   less for masochists). Therapy raises Sanity below 0, Extreme Therapy below -40. Logic in `character/sanity.h/.cpp`.
   (Implemented by Whoremaster)
+* **Refinement is a full stat.** Refinement (manners, culture; -100 vulgar, 0 ordinary, 100 aristocratic) now:
+  - changes how satisfied a client is by his class: rich clients -5..+5, poor ones up to -3 for a girl above 50;
+  - adds up to +25% to what a rich client pays a brothel whore (not on the streets);
+  - is a performance factor for Escort (weight 4), Piano (2), Hall Dealer (1) and Tailor (1), scaled so that 0 is
+    neutral; the escort's business dinner checks table manners next to talent;
+  - makes a girl count as Elegant for clients with that fetish from Refinement 50 on, fully at 100;
+  - grows with Escort and Dealer work and in luxury rooms (level 7+), and drops in slave quarters and on the streets.
+  Noble, Princess, Queen and Elegant give more Refinement (and Noble/Princess less Beauty); Bimbo, Teacher, Former
+  Official, Doctor, Tomboy, Country Gal and Vampire now change it. Piano no longer gives large trait bonuses for
+  royalty that Refinement now covers. (Implemented by Whoremaster)
 * **Trait review.** Every trait and every job bonus or malus of a trait was checked:
   - Body traits (breasts, bottom, figure, tattoos, age, missing limbs) change Beauty, not Charisma.
   - Values that were far too large were brought in line (Charismatic +50 -> +30 Charisma, Fleet of Foot +50 -> +30
@@ -144,6 +154,10 @@ Implemented by Whoremaster (PRs #1-#5).
   `GangDungeonActionsTests.cpp`. Behaviour is unchanged, except for the fixes listed under Bugfixes.
 
 ## Bugfixes
+* Good accommodation removed the Masochist trait with the message that she lost "Homeless"; it now removes Homeless.
+  (Implemented by Whoremaster)
+* Morality as a job performance factor read the -100..100 stat as 0..100, so an ordinary girl (Morality 0) counted as
+  the worst possible in the cleaning jobs, Farm Hand and Counselor. (Implemented by Whoremaster)
 * Treatments swapped adding and removing traits (`cTreatmentJob::apply_result`), so no treatment ever removed or added
   a trait: Anger Management, Cure Diseases, the orientation treatments, Tubes Tied, Fake Orgasm, ... now work.
   (Implemented by Whoremaster)

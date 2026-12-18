@@ -1055,3 +1055,47 @@ TEST_CASE("items cannot change AskPrice") {
         CHECK_FALSE((effect.m_Affects == sEffect::Stat && effect.m_EffectID == STAT_ASKPRICE));
     }
 }
+
+TEST_CASE("refinement matters for rich clients and elegant jobs") {
+    HeadlessGame game;
+
+    SUBCASE("rich clients like manners, poor ones dislike airs") {
+        CHECK(cGirls::refinement_happiness_mod(0, 1) == 0);
+        CHECK(cGirls::refinement_happiness_mod(90, 1) == 5);
+        CHECK(cGirls::refinement_happiness_mod(-100, 1) == -5);
+        CHECK(cGirls::refinement_happiness_mod(90, 2) == 0);
+        CHECK(cGirls::refinement_happiness_mod(40, 3) == 0);
+        CHECK(cGirls::refinement_happiness_mod(100, 3) == -3);
+    }
+
+    SUBCASE("only rich clients pay extra") {
+        CHECK(cGirls::refinement_price_bonus(100, 100, 1) == 25);
+        CHECK(cGirls::refinement_price_bonus(100, 40, 1) == 10);
+        CHECK(cGirls::refinement_price_bonus(100, -50, 1) == 0);
+        CHECK(cGirls::refinement_price_bonus(100, 100, 3) == 0);
+    }
+
+    SUBCASE("a refined girl is a better escort and dealer") {
+        sGirl girl(false);
+        girl.set_stat(STAT_HEALTH, 100);
+        for (auto job : {JOB_ESCORT, JOB_DEALER}) {
+            const auto* data = g_Game->job_manager().get_job(job);
+            REQUIRE(data);
+            girl.set_stat(STAT_REFINEMENT, -60);
+            double crude = data->GetPerformance(girl, true);
+            girl.set_stat(STAT_REFINEMENT, 80);
+            double refined = data->GetPerformance(girl, true);
+            CHECK(refined > crude);
+        }
+    }
+
+    SUBCASE("a very refined girl counts as elegant for customers") {
+        sGirl girl(false);
+        girl.set_stat(STAT_REFINEMENT, 0);
+        cGirls::CalculateGirlType(girl);
+        CHECK_FALSE(cGirls::CheckGirlType(girl, FETISH_ELEGANT));
+        girl.set_stat(STAT_REFINEMENT, 100);
+        cGirls::CalculateGirlType(girl);
+        CHECK(cGirls::CheckGirlType(girl, FETISH_ELEGANT));
+    }
+}

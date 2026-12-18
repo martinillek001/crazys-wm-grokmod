@@ -48,6 +48,7 @@
     <Trait InheritChance="1" Name="Bimbo" RandomChance="2" Type="Mental">
         <description>This girl is, like, a total ditz.</description>
         <Modifiers>
+            <Modifier Name="stat:Refinement" Value="-15" />
             <Modifier Name="stat:Beauty" Value="8" />
             <Modifier Name="stat:Charisma" Value="-10" />
             <Modifier Name="stat:Confidence" Value="10" />
@@ -399,6 +400,7 @@
     <Trait InheritChance="1" Name="Tomboy" RandomChance="5" Type="Mental">
         <description>She's got a feisty personality of a tomboy. Her hobbies and personalities are fairly masculine.</description>
         <Modifiers>
+            <Modifier Name="stat:Refinement" Value="-5" />
             <Modifier Name="stat:Constitution" Value="10" />
             <Modifier Name="stat:Charisma" Value="-10" />
             <Modifier Name="fetish:CuteGirl" Value="-15" />

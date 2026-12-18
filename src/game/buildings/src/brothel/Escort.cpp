@@ -263,7 +263,8 @@ void cEscortJob::JobProcessing(sGirl& girl, cGirlShift& shift) const {
             shift.add_line("regular.service");
             shift.add_line("regular.performance");
             adjust_escort(shift, skill_to_mod(girl.service()));
-            adjust_escort(shift, skill_to_mod(girl.performance()));
+            // a business dinner needs both talent and table manners
+            adjust_escort(shift, (skill_to_mod(girl.performance()) + skill_to_mod(girl.refinement())) / 2);
 
             //random stuff
             shift.add_line("regular.conversation-traits");

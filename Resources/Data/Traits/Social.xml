@@ -45,7 +45,7 @@
     <Modifiers>
         <Modifier Name="stat:Charisma" Value="10" />
         <Modifier Name="stat:Confidence" Value="5" />
-        <Modifier Name="stat:Refinement" Value="10" />
+        <Modifier Name="stat:Refinement" Value="15" />
         <Modifier Name="skill:Performance" Value="5" />
         <Modifier Name="skill-cap:Performance" Value="3" />
         <Modifier Name="enjoy:Fucking" Value="-20" />
@@ -119,10 +119,9 @@
         <description>This blue-blooded girl comes from an aristocratic, high-class background.</description>
         <Modifiers>
             <Modifier Name="stat:Charisma" Value="5" />
-            <Modifier Name="stat:Beauty" Value="5" />
             <Modifier Name="stat:Confidence" Value="5" />
             <Modifier Name="stat:Obedience" Value="-5" />
-            <Modifier Name="stat:Refinement" Value="10" />
+            <Modifier Name="stat:Refinement" Value="20" />
             <Modifier Name="stat:Dignity" Value="10" />
             <Modifier Name="skill-cap:BDSM" Value="-3" />
             <Modifier Name="skill-cap:Beastiality" Value="-3" />
@@ -151,10 +150,10 @@
             <Modifier Name="skill-cap:Beastiality" Value="-8" />
             <Modifier Name="skill-cap:Group" Value="-8" />
             <Modifier Name="stat:Charisma" Value="10" />
-            <Modifier Name="stat:Beauty" Value="10" />
+            <Modifier Name="stat:Beauty" Value="5" />
             <Modifier Name="stat:Confidence" Value="10" />
             <Modifier Name="stat:Obedience" Value="-5" />
-            <Modifier Name="stat:Refinement" Value="20" />
+            <Modifier Name="stat:Refinement" Value="30" />
             <Modifier Name="stat:Dignity" Value="20" />
             <Modifier Name="stat:Fame" Value="10" />
             <Modifier Name="enjoy:Fucking" Value="-10" />
@@ -183,7 +182,7 @@
             <Modifier Name="stat:Beauty" Value="10" />
             <Modifier Name="stat:Confidence" Value="10" />
             <Modifier Name="stat:Obedience" Value="-15" />
-            <Modifier Name="stat:Refinement" Value="30" />
+            <Modifier Name="stat:Refinement" Value="40" />
             <Modifier Name="stat:Dignity" Value="30" />
             <Modifier Name="stat:Fame" Value="15" />
             <Modifier Name="enjoy:Fucking" Value="-10" />

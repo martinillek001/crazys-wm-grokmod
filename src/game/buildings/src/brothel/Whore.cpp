@@ -216,6 +216,10 @@ void cWhoreJob::JobProcessing(sGirl& girl, cGirlShift& shift) const {
     girl.AddMessage(summary, EImageBaseType::PROFILE, shift.is_night_shift() ? EVENT_NIGHTSHIFT : EVENT_DAYSHIFT);
 
     //gain
+    // working the streets wears off her manners
+    if (bStreetWork && num_slept_with > 0 && shift.chance(20))
+        girl.refinement(-1);
+
     //SIN: use a few of the new traits
     if (girl.has_active_trait(traits::NYMPHOMANIAC))
         cGirls::PossiblyGainNewTrait(girl, traits::CUM_ADDICT, girl.oralsex() / 10, "${name} has tasted so much cum she now craves it at all times.");
@@ -280,6 +284,10 @@ void cWhoreJob::HandleCustomer(cGirlShift& shift, sGirl& girl, cBuilding& brothe
         // WD: this is complicated total for 1.7 * pay * num of customers
         // pay += (int)((float)(pay*(Cust.m_Amount))*0.7f);
     }
+
+    // rich clients pay extra for a girl with class
+    if (!bStreetWork)
+        pay += cGirls::refinement_price_bonus(pay, girl.refinement(), Cust.m_Class);
 
     // WD: Has the customer have enough money
     bCustCanPay = Cust.m_Money >= pay;

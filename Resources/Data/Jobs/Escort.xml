@@ -24,6 +24,8 @@
 
         <Factor Stat="Charisma" Weight="6"/>
         <Factor Stat="Beauty" Weight="6"/>
+        <!-- clients of an escort expect manners; Refinement runs from -100 to 100 -->
+        <Factor Stat="Refinement" Weight="4" Min="-100" Max="100"/>
 
         <Mod>work.escort</Mod>
     </Performance>
@@ -32,6 +34,7 @@
         <Skill Name="Performance" Weight="1" Max="60"/>
         <Stat Name="Intelligence" Weight="1" Max="60"/>
         <Stat Name="Confidence" Weight="1" Max="60"/>
+        <Stat Name="Refinement" Weight="1" Max="70"/>
 
         <GainTrait Trait="Charismatic">
             <TraitChangeAmount Value="50" Chance="50">

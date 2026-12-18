@@ -102,6 +102,11 @@ public:
     static int VisualAppeal(const sGirl& girl);
     /// How much her charm counts, with a bit of looks: for jobs where she talks to people (bar, hall). 0-200.
     static int SocialAppeal(const sGirl& girl);
+    /// Customer happiness from her refinement: rich clients value manners, poor ones dislike a girl who is too refined.
+    /// `customer_class` is 1 rich, 2 middle, 3 poor.
+    static int refinement_happiness_mod(int refinement, int customer_class);
+    /// Extra pay a rich client adds for a refined girl.
+    static int refinement_price_bonus(int price, int refinement, int customer_class);
     static double GetAverageOfNSxSkills(const sGirl& girl);    // `J` added
 
     static bool PossiblyGainNewTrait(sGirl& girl, const std::string& Trait, int Amount, const std::string& Message, sImagePreset image = EImageBaseType::PROFILE, EEventType eventtype = EVENT_GAIN_TRAIT);
