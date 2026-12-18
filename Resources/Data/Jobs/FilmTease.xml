@@ -12,8 +12,8 @@
 
 
     <Performance>
-        <Factor Stat="Charisma" Weight="2"/>
-        <Factor Stat="Beauty" Weight="1"/>
+        <Factor Stat="Charisma" Weight="1"/>
+        <Factor Stat="Beauty" Weight="2"/>
         <Factor Stat="Confidence" Weight="1"/>
         <Factor Skill="Performance" Weight="2"/>
         <Factor Skill="Strip" Weight="1"/>
@@ -21,14 +21,13 @@
         <Mod>work.actress</Mod>
 
         <!-- good traits -->
-        <Trait Name="Charismatic" Value="25"/> <!-- can tease -->
+        <Trait Name="Charismatic" Value="15"/> <!-- can tease -->
         <Trait Name="Sexy Air" Value="25"/>    <!-- can tease -->
         <Trait Name="Porn Star" Value="25"/>   <!-- plays to camera well -->
         <Trait Name="Cool Person" Value="10"/> <!-- people love to be around her -->
         <Trait Name="Social Drinker" Value="5"/>   <!-- relaxed -->
-        <Trait Name="Exhibitionist" Value="30"/>   <!-- Loves showing off body -->
+        <Trait Name="Exhibitionist" Value="20"/>   <!-- Loves showing off body -->
         <Trait Name="Cute" Value="15"/>    <!-- Attractive to some -->
-        <Trait Name="Lolita" Value="10"/>
         <Trait Name="Elegant" Value="15"/>
         <Trait Name="Exotic" Value="10"/>
         <Trait Name="Beauty Mark" Value="5"/>

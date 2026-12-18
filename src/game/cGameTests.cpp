@@ -31,12 +31,15 @@
 #include "buildings/cDungeon.h"
 #include "cGirls.h"
 #include "cGold.h"
+#include "cInventory.h"
 #include "character/cGirlPool.h"
 #include "character/pregnancy.h"
 #include "character/sGirl.h"
 #include "character/cPlayer.h"
 #include "cEvents.h"
 #include "jobs/cJobManager.h"
+#include "character/sanity.h"
+#include "traits/ids.h"
 #include "jobs/IGenericJob.h"
 #include "character/obedience.h"
 #include "cRng.h"
@@ -943,3 +946,186 @@ TEST_CASE("very horny girls") {
     }
 }
 
+
+// ---------------------------------------------------------------------------------------------------------------
+// Sanity
+// ---------------------------------------------------------------------------------------------------------------
+
+TEST_CASE("sanity affects work and can break a girl") {
+    HeadlessGame game;
+    sGirl girl(false);
+    girl.set_stat(STAT_HEALTH, 100);
+
+    SUBCASE("performance penalty starts below -25") {
+        girl.set_stat(STAT_SANITY, 0);
+        CHECK(sanity::performance_penalty(girl) == 0);
+        girl.set_stat(STAT_SANITY, -25);
+        CHECK(sanity::performance_penalty(girl) == 0);
+        girl.set_stat(STAT_SANITY, -45);
+        CHECK(sanity::performance_penalty(girl) == 10);
+        girl.set_stat(STAT_SANITY, -100);
+        CHECK(sanity::performance_penalty(girl) == 37);
+    }
+
+    SUBCASE("breakdowns only happen below -50") {
+        girl.set_stat(STAT_SANITY, -49);
+        CHECK(sanity::breakdown_chance(girl) == 0);
+        girl.set_stat(STAT_SANITY, -50);
+        CHECK(sanity::breakdown_chance(girl) == 5);
+        girl.set_stat(STAT_SANITY, -100);
+        CHECK(sanity::breakdown_chance(girl) == 30);
+    }
+
+    SUBCASE("a happy girl recovers, a miserable one declines") {
+        girl.set_stat(STAT_SANITY, -10);
+        girl.set_stat(STAT_HAPPINESS, 90);
+        sanity::handle_weekly(girl);
+        CHECK(girl.sanity() == -9);
+        girl.set_stat(STAT_HAPPINESS, 5);
+        sanity::handle_weekly(girl);
+        CHECK(girl.sanity() == -10);
+    }
+
+    SUBCASE("sanity can be negative") {
+        girl.set_stat(STAT_SANITY, -80);
+        CHECK(girl.sanity() == -80);
+    }
+}
+
+TEST_CASE("therapy treatments can be assigned for the problems they treat") {
+    HeadlessGame game;
+    auto& jobs = g_Game->job_manager();
+    sGirl girl(false);
+    girl.set_stat(STAT_HEALTH, 100);
+    girl.set_stat(STAT_SANITY, 0);
+    const auto* therapy = jobs.get_job(JOB_THERAPY);
+    const auto* extreme = jobs.get_job(JOB_EXTHERAPY);
+    const auto* rehab = jobs.get_job(JOB_REHAB);
+    REQUIRE(therapy);
+    REQUIRE(extreme);
+    REQUIRE(rehab);
+
+    // nothing to treat
+    CHECK_FALSE(therapy->IsJobValid(girl, false).IsValid);
+    CHECK_FALSE(extreme->IsJobValid(girl, false).IsValid);
+    CHECK_FALSE(rehab->IsJobValid(girl, false).IsValid);
+
+    SUBCASE("traits") {
+        // These used to be listed in a part of the file that was never read, so the treatments could never be given.
+        girl.gain_trait(traits::NERVOUS);
+        CHECK(therapy->IsJobValid(girl, false).IsValid);
+        girl.gain_trait(traits::ALCOHOLIC);
+        CHECK(rehab->IsJobValid(girl, false).IsValid);
+        girl.gain_trait(traits::MIND_FUCKED);
+        CHECK(extreme->IsJobValid(girl, false).IsValid);
+    }
+
+    SUBCASE("sanity") {
+        girl.set_stat(STAT_SANITY, -10);
+        CHECK(therapy->IsJobValid(girl, false).IsValid);
+        CHECK_FALSE(extreme->IsJobValid(girl, false).IsValid);
+        girl.set_stat(STAT_SANITY, -60);
+        CHECK(extreme->IsJobValid(girl, false).IsValid);
+    }
+}
+
+TEST_CASE("jobs that a girl's body makes impossible cannot be assigned") {
+    HeadlessGame game;
+    auto& jobs = g_Game->job_manager();
+    sGirl girl(false);
+    girl.set_stat(STAT_HEALTH, 100);
+    const auto* singer = jobs.get_job(JOB_SINGER);
+    const auto* piano = jobs.get_job(JOB_PIANO);
+    REQUIRE(singer);
+    REQUIRE(piano);
+    CHECK(singer->IsJobValid(girl, false).IsValid);
+    CHECK(piano->IsJobValid(girl, false).IsValid);
+
+    girl.gain_trait(traits::MUTE);
+    CHECK_FALSE(singer->IsJobValid(girl, false).IsValid);
+    girl.gain_trait(traits::NO_HANDS);
+    CHECK_FALSE(piano->IsJobValid(girl, false).IsValid);
+}
+
+TEST_CASE("items cannot change AskPrice") {
+    HeadlessGame game;
+    const auto* item = g_Game->inventory_manager().GetItem("Doctor Degree");
+    REQUIRE(item);
+    for(const auto& effect : item->m_Effects) {
+        CHECK_FALSE((effect.m_Affects == sEffect::Stat && effect.m_EffectID == STAT_ASKPRICE));
+    }
+}
+
+TEST_CASE("refinement matters for rich clients and elegant jobs") {
+    HeadlessGame game;
+
+    SUBCASE("rich clients like manners, poor ones dislike airs") {
+        CHECK(cGirls::refinement_happiness_mod(0, 1) == 0);
+        CHECK(cGirls::refinement_happiness_mod(90, 1) == 5);
+        CHECK(cGirls::refinement_happiness_mod(-100, 1) == -5);
+        CHECK(cGirls::refinement_happiness_mod(90, 2) == 0);
+        CHECK(cGirls::refinement_happiness_mod(40, 3) == 0);
+        CHECK(cGirls::refinement_happiness_mod(100, 3) == -3);
+    }
+
+    SUBCASE("only rich clients pay extra") {
+        CHECK(cGirls::refinement_price_bonus(100, 100, 1) == 25);
+        CHECK(cGirls::refinement_price_bonus(100, 40, 1) == 10);
+        CHECK(cGirls::refinement_price_bonus(100, -50, 1) == 0);
+        CHECK(cGirls::refinement_price_bonus(100, 100, 3) == 0);
+    }
+
+    SUBCASE("a refined girl is a better escort and dealer") {
+        sGirl girl(false);
+        girl.set_stat(STAT_HEALTH, 100);
+        for (auto job : {JOB_ESCORT, JOB_DEALER}) {
+            const auto* data = g_Game->job_manager().get_job(job);
+            REQUIRE(data);
+            girl.set_stat(STAT_REFINEMENT, -60);
+            double crude = data->GetPerformance(girl, true);
+            girl.set_stat(STAT_REFINEMENT, 80);
+            double refined = data->GetPerformance(girl, true);
+            CHECK(refined > crude);
+        }
+    }
+
+    SUBCASE("a very refined girl counts as elegant for customers") {
+        sGirl girl(false);
+        girl.set_stat(STAT_REFINEMENT, 0);
+        cGirls::CalculateGirlType(girl);
+        CHECK_FALSE(cGirls::CheckGirlType(girl, FETISH_ELEGANT));
+        girl.set_stat(STAT_REFINEMENT, 100);
+        cGirls::CalculateGirlType(girl);
+        CHECK(cGirls::CheckGirlType(girl, FETISH_ELEGANT));
+    }
+}
+
+TEST_CASE("level, fame and constitution are balanced against looks and skill") {
+    HeadlessGame game;
+
+    SUBCASE("level helps work most until 20") {
+        CHECK(cGirls::level_performance_bonus(0) == 0);
+        CHECK(cGirls::level_performance_bonus(10) == 30);
+        CHECK(cGirls::level_performance_bonus(20) == 60);
+        CHECK(cGirls::level_performance_bonus(30) == 70);
+    }
+
+    SUBCASE("level alone does not max out the price") {
+        sGirl girl(false);
+        for (auto stat : {STAT_BEAUTY, STAT_CHARISMA, STAT_CONFIDENCE, STAT_INTELLIGENCE, STAT_FAME})
+            girl.set_stat(stat, 0);
+        girl.set_stat(STAT_LEVEL, 10);
+        cGirls::UpdateAskPrice(girl, false);
+        CHECK(girl.askprice() == 30);
+        girl.set_stat(STAT_BEAUTY, 100);
+        cGirls::UpdateAskPrice(girl, false);
+        CHECK(girl.askprice() == 70);
+    }
+
+    SUBCASE("stamina limits how many customers she takes") {
+        CHECK(cGirls::customers_per_shift(100, 100, 100, 100) == 8);
+        CHECK(cGirls::customers_per_shift(100, 100, 100, 20) == 4);
+        CHECK(cGirls::customers_per_shift(50, 50, 0, 100) == 4);
+        CHECK(cGirls::customers_per_shift(0, 0, 0, 0) == 2);
+    }
+}

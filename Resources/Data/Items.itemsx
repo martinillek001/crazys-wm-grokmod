@@ -5641,10 +5641,6 @@
         Infinite="false">
         <Effect
             What="Stat"
-            Name="AskPrice"
-            Amount="50000" /> 
-        <Effect
-            What="Stat"
             Name="Exp"
             Amount="255" />            
         <Effect

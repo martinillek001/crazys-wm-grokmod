@@ -25,15 +25,14 @@
         <Factor Stat="Agility" Weight="1"/>
 
         <!-- good traits -->
-        <Trait Name="Charismatic" Value="15"/>
+        <Trait Name="Charismatic" Value="5"/>
         <Trait Name="Sexy Air" Value="10"/>
         <Trait Name="Cool Person" Value="10"/> <!-- people love to be around her -->
         <Trait Name="Cute" Value="5"/>
         <Trait Name="Charming" Value="20"/>    <!-- people like charming people -->
         <Trait Name="Quick Learner" Value="5"/>
         <Trait Name="Psychic" Value="10"/>
-        <Trait Name="Fleet of Foot" Value="5"/>    <!-- faster at taking orders and droping them off -->
-        <Trait Name="Waitress" Value="40"/>
+        <Trait Name="Waitress" Value="25"/>
         <Trait Name="Natural Pheromones" Value="15"/>
         <Trait Name="Agile" Value="5"/>
         <Trait Name="Flexible" Value="5"/>
@@ -57,10 +56,8 @@
         <Trait Name="One Foot" Value="-20"/>
         <Trait Name="One Hand" Value="-15"/>
         <Trait Name="One Leg" Value="-40"/>
-        <Trait Name="No Arms" Value="-100"/>
         <Trait Name="No Feet" Value="-30"/>
         <Trait Name="No Hands" Value="-15"/>
-        <Trait Name="No Legs" Value="-100"/>
         <Trait Name="Blind" Value="-60"/>
         <Trait Name="Deaf" Value="-40"/>
         <Trait Name="Retarded" Value="-60"/>
@@ -124,6 +121,11 @@
         <Skill Name="Performance" Weight="1" />
         <Stat Name="Confidence" Weight="1" Max="50" />
     </Gains>
+
+    <Requirements>
+        <Condition ForbiddenTrait="No Arms" />
+        <Condition ForbiddenTrait="No Legs" />
+    </Requirements>
 
     <Messages>
         <Message Name="work">

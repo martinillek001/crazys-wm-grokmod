@@ -44,7 +44,6 @@
         <description>She has some type of image tattooed on her body, be it a bird, a heart, or the name of an old lover.</description>
         <Modifiers>
             <Modifier Name="stat:Beauty" Value="-10" />
-            <Modifier Name="stat:Charisma" Value="-10" />
             <Modifier Name="fetish:Cool" Value="10" />
             <Modifier Name="fetish:Dangerous" Value="5" />
         </Modifiers>
@@ -54,7 +53,6 @@
         <description>She has some small tattoos on her body. If you ask nicely, she may show you.</description>
         <Modifiers>
             <Modifier Name="stat:Beauty" Value="-5" />
-            <Modifier Name="stat:Charisma" Value="-5" />
             <Modifier Name="fetish:Cool" Value="25" />
             <Modifier Name="fetish:Elegant" Value="-5" />
             <Modifier Name="fetish:Dangerous" Value="5" />
@@ -156,7 +154,6 @@
         <description>She has tattoos over most of her body. It is very hard for her to cover them all.</description>
         <Modifiers>
             <Modifier Name="stat:Beauty" Value="-15" />
-            <Modifier Name="stat:Charisma" Value="-15" />
             <Modifier Name="fetish:Cool" Value="30" />
             <Modifier Name="fetish:Elegant" Value="-20" />
             <Modifier Name="fetish:Dangerous" Value="15" />
@@ -185,7 +182,6 @@
     <Trait Name="Bruises">
         <description>This girl has bruises all over her body.</description>
         <Modifiers>
-            <Modifier Name="stat:Charisma" Value="-5" />
             <Modifier Name="stat:Beauty" Value="-5" />
 
             <Modifier Name="enjoy:Fighting" Value="-25" />

@@ -1,14 +1,18 @@
 <!DOCTYPE Treatment SYSTEM "treatment.dtd">
 <Treatment Name="Therapy" ShortName="Thrp" Title="Patient">
     <Description>
-        She will go to therapy to get over her mental problems. (Nervous, Dependent, Pessimist)
+        She will go to therapy to get over her mental problems. (Nervous, Dependent, Pessimist, Sanity below 0)
     </Description>
 
     <Therapy Duration="4" FightChance="10" Title="therapy" SuccessBonus="4">
-        <RemoveTrait Trait="Nervous">She is no longer Nervous all the time.</RemoveTrait>
-        <RemoveTrait Trait="Dependent">She is no longer Dependent on others.</RemoveTrait>
-        <RemoveTrait Trait="Pessimist">She is no longer a Pessimist about everything.</RemoveTrait>
     </Therapy>
+
+    <Outcomes>
+        <LoseTrait Trait="Nervous">She is no longer Nervous all the time.</LoseTrait>
+        <LoseTrait Trait="Dependent">She is no longer Dependent on others.</LoseTrait>
+        <LoseTrait Trait="Pessimist">She is no longer a Pessimist about everything.</LoseTrait>
+        <GainAttribute Attribute="Sanity" Min="5" Max="15" Threshold="0">Her mind is calmer and more stable.</GainAttribute>
+    </Outcomes>
 
     <Messages>
         <Message Name="therapy">

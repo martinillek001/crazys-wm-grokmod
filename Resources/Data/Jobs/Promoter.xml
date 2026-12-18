@@ -19,10 +19,7 @@
 
         <!-- useful traits -->
         <Trait Name="Actress" Value="10"/>
-        <Trait Name="Charismatic" Value="10"/>
-        <Trait Name="Charming" Value="10"/>
         <Trait Name="Cool Person" Value="10"/>
-        <Trait Name="Elegant" Value="5"/>
         <Trait Name="Exhibitionist" Value="15"/>   <!-- Advertising topless -->
         <Trait Name="Fearless" Value="5"/>
         <Trait Name="Flexible" Value="5"/>
@@ -30,17 +27,11 @@
         <Trait Name="Great Arse" Value="5"/>
         <Trait Name="Great Figure" Value="5"/>
         <Trait Name="Idol" Value="20"/>
-        <Trait Name="Natural Pheromones" Value="10"/>
         <Trait Name="Optimist" Value="5"/>
         <Trait Name="Porn Star" Value="20"/>
-        <Trait Name="Priestess" Value="10"/>   <!-- used to preaching to the masses -->
-        <Trait Name="Princess" Value="5"/>
         <Trait Name="Psychic" Value="10"/>
-        <Trait Name="Queen" Value="10"/>
         <Trait Name="Quick Learner" Value="5"/>
         <Trait Name="Sexy Air" Value="10"/>
-        <Trait Name="Shape Shifter" Value="20"/>   <!-- she can show what is playing -->
-        <Trait Name="Singer" Value="10"/>
         <Trait Name="Slut" Value="10"/>
         <Trait Name="Your Daughter" Value="20"/>
         <Trait Name="Your Wife" Value="20"/>

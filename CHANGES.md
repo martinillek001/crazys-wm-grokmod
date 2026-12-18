@@ -2,6 +2,49 @@
 Implemented by Whoremaster (PRs #1-#5).
 
 ## Features
+* **Charisma and Beauty have separate roles.** Beauty is how she looks, Charisma is how she talks and charms.
+  Stripping, peep shows and the film sex scenes now weigh looks first; advertising, customer service, the hall
+  entertainer and the acting films weigh charm first. Strippers and the XXX entertainer earn with
+  `cGirls::VisualAppeal` (looks 3:1), the bar and hall jobs with `cGirls::SocialAppeal` (charm 3:1). AskPrice starts
+  from 0.4 x Beauty + 0.2 x Charisma, and charm adds up to +10 to what she can talk a customer into. Charisma changes
+  how satisfied a sex customer is (-5..+5). (Implemented by Whoremaster)
+* **Sanity matters.** Below -25 it lowers her job performance (up to -37 at -100). Each week a happy, healthy girl
+  recovers 1 point and a very unhappy one loses 1. Below -50 she can have a breakdown (5% a week at -50, 30% at -100):
+  a few weeks of Aggressive (negative morality) or Nervous, -10 happiness. Torture costs Sanity (-3 heavy, -1 light;
+  less for masochists). Therapy raises Sanity below 0, Extreme Therapy below -40. Logic in `character/sanity.h/.cpp`.
+  (Implemented by Whoremaster)
+* **Level, Fame and Constitution rebalanced.** Level used to add +10 AskPrice per level, so any girl hit the price cap
+  of 100 at level 10 and looks no longer mattered; it now adds +3 per level up to 20 (+60). In job performance a level
+  is worth 3 up to level 20 (where level-up stat gains stop) and 1 after that, instead of 2. Fame adds Fame/4 to
+  AskPrice (was /2) and Fame/10 to a sex customer's satisfaction (was /5, more than her sex skill could give).
+  Constitution is her stamina: a whore takes at most 3 + Constitution/20 customers a shift (3..8), next to the limit
+  from looks, charm and fame (`cGirls::customers_per_shift`). (Implemented by Whoremaster)
+* **Refinement is a full stat.** Refinement (manners, culture; -100 vulgar, 0 ordinary, 100 aristocratic) now:
+  - changes how satisfied a client is by his class: rich clients -5..+5, poor ones up to -3 for a girl above 50;
+  - adds up to +25% to what a rich client pays a brothel whore (not on the streets);
+  - is a performance factor for Escort (weight 4), Piano (2), Hall Dealer (1) and Tailor (1), scaled so that 0 is
+    neutral; the escort's business dinner checks table manners next to talent;
+  - makes a girl count as Elegant for clients with that fetish from Refinement 50 on, fully at 100;
+  - grows with Escort and Dealer work and in luxury rooms (level 7+), and drops in slave quarters and on the streets.
+  Noble, Princess, Queen and Elegant give more Refinement (and Noble/Princess less Beauty); Bimbo, Teacher, Former
+  Official, Doctor, Tomboy, Country Gal and Vampire now change it. Piano no longer gives large trait bonuses for
+  royalty that Refinement now covers. (Implemented by Whoremaster)
+* **Trait review.** Every trait and every job bonus or malus of a trait was checked:
+  - Body traits (breasts, bottom, figure, tattoos, age, missing limbs) change Beauty, not Charisma.
+  - Values that were far too large were brought in line (Charismatic +50 -> +30 Charisma, Fleet of Foot +50 -> +30
+    Agility, Masochist +50 -> +20 Constitution, Pessimist -60 -> -25 Spirit, ...).
+  - Traits that did nothing although their name says what they do now have an effect (Fat, Clumsy, Deaf, missing
+    fingers/toes/nipple, Clipped Tendons, Sharp-Eyed, Flight, Prehensile Tail, Idiot Savant). Battery Operated now
+    really never gets tired.
+  - Effects that could never work were removed (AskPrice and Tiredness on traits), duplicate entries merged.
+  - Jobs a girl's body makes impossible (no arms as a waitress, mute as a singer, ...) can no longer be assigned
+    (`ForbiddenTrait` requirements) instead of giving -100 to -1000 performance.
+  - Job bonuses of a trait were lowered where the trait already raises the stats that job uses (no more counting the
+    same thing twice), and capped at +30. Psychic no longer helps with cooking, farming or cleaning.
+  The full list with reasons is in `Docs&Tools/trait-review-2026-12.md`. (Implemented by Whoremaster)
+* **AskPrice is only calculated.** It comes from Beauty, Charisma, Confidence, Intelligence, Fame and Level. Items can
+  no longer change it (5 items had an AskPrice effect, up to +50000), like traits already could not.
+  (Implemented by Whoremaster)
 * The unique girl chance is now configurable per overworld encounter location via the
   `world.encounter.arena.unique_chance`, `world.encounter.clinic.unique_chance` and
   `world.encounter.studio.unique_chance` settings (default 50%), alongside the existing
@@ -117,6 +160,18 @@ Implemented by Whoremaster (PRs #1-#5).
   `GangDungeonActionsTests.cpp`. Behaviour is unchanged, except for the fixes listed under Bugfixes.
 
 ## Bugfixes
+* Good accommodation removed the Masochist trait with the message that she lost "Homeless"; it now removes Homeless.
+  (Implemented by Whoremaster)
+* Morality as a job performance factor read the -100..100 stat as 0..100, so an ordinary girl (Morality 0) counted as
+  the worst possible in the cleaning jobs, Farm Hand and Counselor. (Implemented by Whoremaster)
+* Treatments swapped adding and removing traits (`cTreatmentJob::apply_result`), so no treatment ever removed or added
+  a trait: Anger Management, Cure Diseases, the orientation treatments, Tubes Tied, Fake Orgasm, ... now work.
+  (Implemented by Whoremaster)
+* Therapy, Extreme Therapy and Rehab listed their traits in a part of the file that was never read, so they had no
+  outcomes and could not be assigned. (Implemented by Whoremaster)
+* The message of a treatment outcome ("She is no longer Aggressive.") was never loaded and never shown.
+  (Implemented by Whoremaster)
+* FilmMusic listed Beauty twice as a performance factor. (Implemented by Whoremaster)
 * Reaching sexual release (masturbating, sex at work, ...) raised a girl's lust instead of lowering it, so girls
   got stuck at 100 lust. Very horny girls then kept masturbating instead of working, which made them refuse up to a
   third of their shifts in non-sex jobs although the shown refuse chance was low. Release now lowers lust.

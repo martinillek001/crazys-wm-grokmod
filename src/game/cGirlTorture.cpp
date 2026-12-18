@@ -340,6 +340,8 @@ void cGirlTorture::UpdateStats()
         m_Girl->pclove(-8);
         m_Girl->pcfear(5);
         m_Girl->bdsm(1);
+        // it leaves scars on her mind as well (a masochist takes it better)
+        m_Girl->sanity(m_Girl->has_active_trait(traits::MASOCHIST) ? -1 : -3);
     }
 
     // do safer torture
@@ -352,6 +354,7 @@ void cGirlTorture::UpdateStats()
         m_Girl->tiredness(2);
         m_Girl->pclove(-3);
         m_Girl->pcfear(3);
+        if (!m_Girl->has_active_trait(traits::MASOCHIST)) m_Girl->sanity(-1);
     }
 }
 

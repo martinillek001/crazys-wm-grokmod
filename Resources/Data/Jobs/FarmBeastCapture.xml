@@ -18,7 +18,7 @@
         <Factor Stat="Agility" Weight="1"/>
         <Factor Stat="Constitution" Weight="1"/>
 
-        <Trait Name="Hunter" Value="40"/>
+        <Trait Name="Hunter" Value="30"/>
         <Trait Name="Adventurer" Value="10"/>
         <Trait Name="Angel" Value="5"/>
         <Trait Name="Agile" Value="5"/>

@@ -14,6 +14,7 @@
         <Factor Skill="Service" Weight="1"/>
         <Factor Skill="Magic" Weight="1"/>
         <Factor Stat="Intelligence" Weight="1"/>
+        <Factor Stat="Refinement" Weight="1" Min="-100" Max="100"/> <!-- taste in fashion -->
     </Performance>
 
     <Gains XP="10" Skill="3">

@@ -12,6 +12,9 @@
     <Trait Name="Fat">
         <description>She is a very heavy girl.</description>
         <Modifiers>
+            <Modifier Name="stat:Beauty" Value="-5" />
+            <Modifier Name="stat:Constitution" Value="10" />
+            <Modifier Name="stat:Agility" Value="-15" />
             <Modifier Name="fetish:Lolita" Value="-20" />
             <Modifier Name="fetish:NiceFigure" Value="-40" />
             <Modifier Name="fetish:Freak" Value="25" />
@@ -44,7 +47,6 @@
     <Trait Name="Great Figure">
         <description>This girl has a really good figure.</description>
         <Modifiers>
-            <Modifier Name="stat:Charisma" Value="10" />
             <Modifier Name="stat:Beauty" Value="20" />
             <Modifier Name="enjoy:Social" Value="10" />
             <Modifier Name="enjoy:Performing" Value="5" />
@@ -62,8 +64,7 @@
     <Trait Name="Hourglass Figure">
         <description>Her body has the highly desirable shape of an hourglass - big tits, thin waist, wide hips and ass.</description>
         <Modifiers>
-            <Modifier Name="stat:Charisma" Value="5" />
-            <Modifier Name="stat:Beauty" Value="10" />
+            <Modifier Name="stat:Beauty" Value="15" />
             <Modifier Name="enjoy:Social" Value="10" />
             <Modifier Name="enjoy:Performing" Value="5" />
             <Modifier Name="fetish:Sexy" Value="25" />

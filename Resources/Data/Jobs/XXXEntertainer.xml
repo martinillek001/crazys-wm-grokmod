@@ -58,6 +58,11 @@
         </GainTrait>
     </Gains>
 
+    <Requirements>
+        <Condition ForbiddenTrait="No Arms" />
+        <Condition ForbiddenTrait="No Legs" />
+    </Requirements>
+
     <Messages>
         <Message Name="refuse">
             <Text>${name} refused to provide sexual entertainment in the gambling hall to${shift}</Text>

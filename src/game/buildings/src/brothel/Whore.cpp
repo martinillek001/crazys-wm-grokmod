@@ -126,8 +126,7 @@ void cWhoreJob::JobProcessing(sGirl& girl, cGirlShift& shift) const {
     // there would be NO point in doing this, if it defaults to NumCusts++ since it is basically the same effect.    -PP
 
     // Max number on customers the girl can fuck
-    int b = girl.beauty(), c = girl.charisma(), f = girl.fame();
-    int NumCusts = std::min(8, 2 + ((b + c + f + 1) / 50));
+    int NumCusts = cGirls::customers_per_shift(girl.beauty(), girl.charisma(), girl.fame(), girl.constitution());
     int num_slept_with = 0;
     int oral_score = 0;
     
@@ -216,6 +215,10 @@ void cWhoreJob::JobProcessing(sGirl& girl, cGirlShift& shift) const {
     girl.AddMessage(summary, EImageBaseType::PROFILE, shift.is_night_shift() ? EVENT_NIGHTSHIFT : EVENT_DAYSHIFT);
 
     //gain
+    // working the streets wears off her manners
+    if (bStreetWork && num_slept_with > 0 && shift.chance(20))
+        girl.refinement(-1);
+
     //SIN: use a few of the new traits
     if (girl.has_active_trait(traits::NYMPHOMANIAC))
         cGirls::PossiblyGainNewTrait(girl, traits::CUM_ADDICT, girl.oralsex() / 10, "${name} has tasted so much cum she now craves it at all times.");
@@ -280,6 +283,10 @@ void cWhoreJob::HandleCustomer(cGirlShift& shift, sGirl& girl, cBuilding& brothe
         // WD: this is complicated total for 1.7 * pay * num of customers
         // pay += (int)((float)(pay*(Cust.m_Amount))*0.7f);
     }
+
+    // rich clients pay extra for a girl with class
+    if (!bStreetWork)
+        pay += cGirls::refinement_price_bonus(pay, girl.refinement(), Cust.m_Class);
 
     // WD: Has the customer have enough money
     bCustCanPay = Cust.m_Money >= pay;
@@ -446,7 +453,7 @@ void cWhoreJob::HandleCustomer(cGirlShift& shift, sGirl& girl, cBuilding& brothe
             m_FuckMessage << "Customer chooses her because they are very horny.\n \n";
             acceptsGirl = true;
         }
-        else if (((girl.beauty() + girl.charisma()) / 2) >= 90)    // if she is drop dead gorgeous
+        else if (girl.beauty() >= 90)    // if she is drop dead gorgeous
         {
             m_FuckMessage << "Customer chooses her because they are stunned by her beauty.\n \n";
             acceptsGirl = true;

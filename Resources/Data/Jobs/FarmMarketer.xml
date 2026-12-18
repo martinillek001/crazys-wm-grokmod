@@ -17,11 +17,10 @@
         <Factor Skill="Farming" Weight="2"/>
 
         <!-- good traits -->
-        <Trait Name="Charismatic" Value="15"/>
         <Trait Name="Sexy Air" Value="5"/>
         <Trait Name="Cool Person" Value="10"/>  <!-- people love to be around her -->
         <Trait Name="Cute" Value="5"/>
-        <Trait Name="Charming" Value="15"/>  <!-- people like charming people -->
+        <Trait Name="Charming" Value="5"/>  <!-- people like charming people -->
         <Trait Name="Quick Learner" Value="5"/>
         <Trait Name="Psychic" Value="10"/>
 

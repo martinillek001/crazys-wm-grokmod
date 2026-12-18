@@ -381,7 +381,7 @@ bool sGirl::calc_pregnancy(double chance, int type, const ICharacter& father)
 
 void sGirl::add_tiredness()
 {
-    if (any_active_trait({traits::INCORPOREAL, traits::SKELETON, traits::ZOMBIE}))
+    if (any_active_trait({traits::INCORPOREAL, traits::SKELETON, traits::ZOMBIE, traits::BATTERY_OPERATED}))
     {
         set_stat(STAT_TIREDNESS, 0);    return;
     }
@@ -414,7 +414,7 @@ int sGirl::get_stat(STATS stat_id) const
     if (stat_id < 0) return 0;
     if (stat_id == STAT_HEALTH && has_active_trait(traits::INCORPOREAL))    return 100;
     else if (stat_id == STAT_TIREDNESS &&
-             any_active_trait({traits::INCORPOREAL, traits::SKELETON, traits::ZOMBIE}))
+             any_active_trait({traits::INCORPOREAL, traits::SKELETON, traits::ZOMBIE, traits::BATTERY_OPERATED}))
         return 0;
     // Generic calculation
     return ICharacter::get_stat(stat_id);
@@ -1327,7 +1327,7 @@ void sGirl::set_stat(STATS stat, int amount)
         break;
     case STAT_TIREDNESS:
         // Health and tiredness need the incorporeal sanity check
-        if (any_active_trait({traits::INCORPOREAL, traits::SKELETON, traits::ZOMBIE})) {
+        if (any_active_trait({traits::INCORPOREAL, traits::SKELETON, traits::ZOMBIE, traits::BATTERY_OPERATED})) {
             amount = 0;
             return;
         }
