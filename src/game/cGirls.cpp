@@ -119,6 +119,22 @@ bool cGirls::CheckGirlType(const sGirl& girl, Fetishs type)
     return type == FETISH_TRYANYTHING || girl.m_FetishTypes.count(type);
 }
 
+int cGirls::level_performance_bonus(int level)
+{
+    // stats grow with levels only up to 20, experience still helps a little after that
+    if (level <= 20) return 3 * std::max(0, level);
+    return 60 + (level - 20);
+}
+
+int cGirls::customers_per_shift(int beauty, int charisma, int fame, int constitution)
+{
+    // how many want her: looks, charm and fame
+    int attraction = std::min(8, 2 + (beauty + charisma + fame + 1) / 50);
+    // how many she can take: stamina
+    int stamina = 3 + std::max(0, constitution) / 20;   // 3 to 8
+    return std::min(attraction, stamina);
+}
+
 int cGirls::refinement_happiness_mod(int refinement, int customer_class)
 {
     // refinement runs from -100 (vulgar) over 0 (ordinary) to 100 (aristocratic)
@@ -141,8 +157,9 @@ void cGirls::UpdateAskPrice(sGirl& girl, bool vari)
     int askPrice = (int)(girl.beauty() * 0.4f + girl.charisma() * 0.2f);
     askPrice += girl.confidence() / 10;        // their confidence will make them think they are worth more
     askPrice += girl.intelligence() / 10;        // if they are smart they know they can get away with a little more
-    askPrice += girl.fame() / 2;                // And lastly their fame can be quite useful too
-    if (girl.level() > 0)    askPrice += girl.level() * 10;  // MYR: Was * 1
+    askPrice += girl.fame() / 4;                // And lastly their fame can be quite useful too (+0 to +25)
+    // experience adds to the price, but looks and charm should still matter at high levels
+    if (girl.level() > 0)    askPrice += std::min(girl.level(), 20) * 3;   // +0 to +60
 
     if (askPrice > 100) askPrice = 100;
     if (askPrice < 0) askPrice = 0;
@@ -1957,8 +1974,8 @@ void cGirls::GirlFucks(sGirl* girl, bool Day0Night1, sCustomer* customer, bool g
 
     // If the girls skill < 50 then it will be unsatisfying otherwise it will be satisfying
     happymod += (girl->get_skill(SexType) - 50) / 5;
-    // If the girl is famous then he will be slightly happier
-    happymod += girl->fame() / 5;
+    // If the girl is famous then he will be slightly happier, but her skill should matter more (+0 to +10)
+    happymod += girl->fame() / 10;
 
     // her service ability will also make him happier (I.e. does she help clean him well)
     happymod += girl->service() / 10;

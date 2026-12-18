@@ -46,7 +46,7 @@ float cJobPerformance::eval(const sGirl& girl, bool estimate) const {
     }
 
     performance = 2 * performance / weights;
-    performance += 2 * girl.level();
+    performance += cGirls::level_performance_bonus(girl.level());
     // an unstable mind gets in the way of any work
     performance -= sanity::performance_penalty(girl);
 

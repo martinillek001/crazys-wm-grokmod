@@ -102,6 +102,11 @@ public:
     static int VisualAppeal(const sGirl& girl);
     /// How much her charm counts, with a bit of looks: for jobs where she talks to people (bar, hall). 0-200.
     static int SocialAppeal(const sGirl& girl);
+    /// Job performance from her level: 3 per level up to 20 (where level-up stat gains stop), then 1.
+    static int level_performance_bonus(int level);
+    /// Whore customers in one shift: the smaller of how many want her (looks, charm, fame) and how many her body can take
+    /// (constitution).
+    static int customers_per_shift(int beauty, int charisma, int fame, int constitution);
     /// Customer happiness from her refinement: rich clients value manners, poor ones dislike a girl who is too refined.
     /// `customer_class` is 1 rich, 2 middle, 3 poor.
     static int refinement_happiness_mod(int refinement, int customer_class);

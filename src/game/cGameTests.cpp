@@ -1099,3 +1099,33 @@ TEST_CASE("refinement matters for rich clients and elegant jobs") {
         CHECK(cGirls::CheckGirlType(girl, FETISH_ELEGANT));
     }
 }
+
+TEST_CASE("level, fame and constitution are balanced against looks and skill") {
+    HeadlessGame game;
+
+    SUBCASE("level helps work most until 20") {
+        CHECK(cGirls::level_performance_bonus(0) == 0);
+        CHECK(cGirls::level_performance_bonus(10) == 30);
+        CHECK(cGirls::level_performance_bonus(20) == 60);
+        CHECK(cGirls::level_performance_bonus(30) == 70);
+    }
+
+    SUBCASE("level alone does not max out the price") {
+        sGirl girl(false);
+        for (auto stat : {STAT_BEAUTY, STAT_CHARISMA, STAT_CONFIDENCE, STAT_INTELLIGENCE, STAT_FAME})
+            girl.set_stat(stat, 0);
+        girl.set_stat(STAT_LEVEL, 10);
+        cGirls::UpdateAskPrice(girl, false);
+        CHECK(girl.askprice() == 30);
+        girl.set_stat(STAT_BEAUTY, 100);
+        cGirls::UpdateAskPrice(girl, false);
+        CHECK(girl.askprice() == 70);
+    }
+
+    SUBCASE("stamina limits how many customers she takes") {
+        CHECK(cGirls::customers_per_shift(100, 100, 100, 100) == 8);
+        CHECK(cGirls::customers_per_shift(100, 100, 100, 20) == 4);
+        CHECK(cGirls::customers_per_shift(50, 50, 0, 100) == 4);
+        CHECK(cGirls::customers_per_shift(0, 0, 0, 0) == 2);
+    }
+}

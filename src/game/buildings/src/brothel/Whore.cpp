@@ -126,8 +126,7 @@ void cWhoreJob::JobProcessing(sGirl& girl, cGirlShift& shift) const {
     // there would be NO point in doing this, if it defaults to NumCusts++ since it is basically the same effect.    -PP
 
     // Max number on customers the girl can fuck
-    int b = girl.beauty(), c = girl.charisma(), f = girl.fame();
-    int NumCusts = std::min(8, 2 + ((b + c + f + 1) / 50));
+    int NumCusts = cGirls::customers_per_shift(girl.beauty(), girl.charisma(), girl.fame(), girl.constitution());
     int num_slept_with = 0;
     int oral_score = 0;
     

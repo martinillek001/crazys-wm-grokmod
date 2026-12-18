@@ -13,6 +13,12 @@ Implemented by Whoremaster (PRs #1-#5).
   a few weeks of Aggressive (negative morality) or Nervous, -10 happiness. Torture costs Sanity (-3 heavy, -1 light;
   less for masochists). Therapy raises Sanity below 0, Extreme Therapy below -40. Logic in `character/sanity.h/.cpp`.
   (Implemented by Whoremaster)
+* **Level, Fame and Constitution rebalanced.** Level used to add +10 AskPrice per level, so any girl hit the price cap
+  of 100 at level 10 and looks no longer mattered; it now adds +3 per level up to 20 (+60). In job performance a level
+  is worth 3 up to level 20 (where level-up stat gains stop) and 1 after that, instead of 2. Fame adds Fame/4 to
+  AskPrice (was /2) and Fame/10 to a sex customer's satisfaction (was /5, more than her sex skill could give).
+  Constitution is her stamina: a whore takes at most 3 + Constitution/20 customers a shift (3..8), next to the limit
+  from looks, charm and fame (`cGirls::customers_per_shift`). (Implemented by Whoremaster)
 * **Refinement is a full stat.** Refinement (manners, culture; -100 vulgar, 0 ordinary, 100 aristocratic) now:
   - changes how satisfied a client is by his class: rich clients -5..+5, poor ones up to -3 for a girl above 50;
   - adds up to +25% to what a rich client pays a brothel whore (not on the streets);
