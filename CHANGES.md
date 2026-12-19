@@ -1,4 +1,6 @@
-# Unreleased
+# Velvet Crown 1.0 alpha
+The first release under the new name. The engine underneath is still 7.2.2, so saves from 7.2.2 load.
+
 Implemented by Whoremaster (PRs #1-#5).
 
 ## Features

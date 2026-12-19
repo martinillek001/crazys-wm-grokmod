@@ -27,7 +27,7 @@ CLog::CLog() {
         std::cerr << "Could not open game log file!" << std::endl;
     }
 
-    m_ofile << VERSION_STRING << '\n';
+    m_ofile << VERSION_STRING << " (engine " << ENGINE_VERSION << ")\n";
     m_ofile << "------------------------------------------------------------------------------------------------------------------------" << std::endl;
 
     // set up streams

@@ -76,7 +76,7 @@ void cScreenMainMenu::init(bool back)
     DisableWidget(continue_id, !m_HasAutosave);
     // the load screen lists the autosave too
     DisableWidget(load_id, fla.size() < 1);
-    if (version_id >= 0) EditTextItem(VERSION_STRING, version_id);
+    if (version_id >= 0) EditTextItem(std::string("Version ") + GAME_VERSION, version_id);
 
     // what the saves are, for the card under Continue and the tooltip of Load Game
     m_Autosave.reset();
