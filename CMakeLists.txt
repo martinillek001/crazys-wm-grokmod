@@ -1,6 +1,8 @@
 cmake_minimum_required(VERSION 3.12)
 project(WM VERSION 7.2.2.2)
 set(PROJECT_VERSION_TYPE alpha)
+# the version of Velvet Crown that the player sees; the engine version above stays, because saves are checked against it
+set(GAME_VERSION "1.0 alpha")
 
 # this needs to happen before the find_package calls, because they register the dlls
 # for install under windows
