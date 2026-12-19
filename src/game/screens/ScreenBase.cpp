@@ -71,17 +71,11 @@ cTurnSummaryBase::cTurnSummaryBase() : cGameWindow("TurnSummary.xml") { };
 
 void cTurnSummaryBase::set_ids() {
     m_BackBtn_id         = get_id("BackButton");
-    m_Background_id      = get_id("Background");
-    m_Category_id        = get_id("Category");
-    m_CurrentBrothel_id  = get_id("CurrentBrothel");
-    m_Event_id           = get_id("Event");
-    m_GoTo_id            = get_id("GoTo");
-    m_ImagePath_id       = get_id("ImagePath");
-    m_Item_id            = get_id("Item");
-    m_LabelDesc_id       = get_id("LabelDesc");
-    m_LabelEvent_id      = get_id("LabelEvent");
-    m_LabelItem_id       = get_id("LabelItem");
-    m_NextWeek_id        = get_id("NextWeek");
+    m_ContinueBtn_id     = get_id("ContinueButton");
+    m_EventImage_id      = get_id("EventImage");
+    m_FightBtn_id        = get_id("FightButton");
+    m_OpenBtn_id         = get_id("OpenButton");
+    m_PlaceBtn_id        = get_id("PlaceButton");
 
     setup_callbacks();
 }

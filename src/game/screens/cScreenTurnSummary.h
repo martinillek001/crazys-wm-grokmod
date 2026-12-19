@@ -18,61 +18,82 @@
 */
 #pragma once
 
+#include <deque>
+#include <memory>
 #include "ScreenBase.h"
 #include "cEvents.h"
-#include <deque>
+#include "cSummaryFeed.h"
+#include "images/sImageSpec.h"
 
+class cBuilding;
+
+/*!
+ * \brief The week summary: everything that happened in the last week, as one feed.
+ * \details What needs the player's attention (warnings and dangers) comes first, then the reports of each building
+ * with its girls, the gangs, the dungeon and the rivals. Filters on the left narrow it down; the selected entry is
+ * shown in full on the right, with its picture and buttons that open the girl, the building or the gangs. The events
+ * are the same as before; only the way they are shown changed.
+ */
 class cScreenTurnSummary : public screens::cTurnSummaryBase
 {
-private:
-    enum SummaryCategory {
-        Summary_GIRLS,
-        Summary_GANGS,
-        Summary_BUILDINGS,
-        Summary_DUNGEON,
-        Summary_RIVALS,
-    };
-
-    SummaryCategory m_ActiveCategory = SummaryCategory::Summary_GIRLS;
-    std::shared_ptr<const CombatReport> m_ActiveReport;
-
 public:
     cScreenTurnSummary();
+    ~cScreenTurnSummary() override;
 
     void init(bool back) override;
     void process() override;
 
-    void Fill_Items_GANGS();
-    void Fill_Items_BUILDINGS();
-    void Fill_Items_DUNGEON();
-    void Fill_Items_GIRLS(cBuilding * building);
+    void Draw(const CGraphics& gfx) override;
+    void MouseClick(int x, int y, bool down) override;
+    void MouseWheel(int x, int y, bool down) override;
+    void UpdateWindow(int x, int y) override;
+    void OnKeyPress(SDL_Keysym keysym) override;
+    bool GetCustomTooltip(int x, int y, const void*& key, sTooltipContent& content) const override;
 
-    void Fill_Events(sGirl* girl);
-    void Fill_Events_Gang(int gang_id);
-    void Fill_Events_Buildings(int building_id);
+    /// Reads the events of the week again. With `reset`, the filter and the selection start over.
+    void rebuild(bool reset);
+    /// Opens what an entry is about: the girl, the building or the gangs.
+    void go_to(int entry);
 
-    void change_category(SummaryCategory);
-
-    void change_item(int selection);
-
-    void change_event(int selection);
-
-    void goto_selected();
-
-    void Fill_Items_RIVALS();
-    void Fill_Events_Rivals();
-
-    void set_backdrop(const std::string& bd);
+    // for tests
+    cSummaryFeed& feed() { return *m_Feed; }
+    int open_button() const { return m_OpenBtn_id; }
+    int place_button() const { return m_PlaceBtn_id; }
+    int fight_button() const { return m_FightBtn_id; }
+    int continue_button() const { return m_ContinueBtn_id; }
+    int image_widget() const { return m_EventImage_id; }
 
 private:
+    /// What a feed entry is about, for the pictures and the buttons.
+    struct sSubject {
+        cBuilding* building = nullptr;
+        std::shared_ptr<sGirl> girl;
+        int gang = -1;
+        std::vector<sImageSpec> images;                             ///< one per report
+        std::vector<std::shared_ptr<const CombatReport>> fights;    ///< one per report; null if it was no fight
+    };
+    std::vector<sSubject> m_Subjects;
+    std::unique_ptr<cSummaryFeed> m_Feed;
+    int m_Week = -1;
+    SDL_Rect m_ImagePlaced{0, 0, 0, 0};
+    std::string m_ImageFile;
+    bool m_ClickOnWidget = false;
+
     // Tracking recently presented images
     struct sRecent {
-        const CEvent* Event;
+        std::uint64_t Key;
+        int Report;
         int Week;
         std::string Image;
     };
     std::deque<sRecent> m_RecentImages;
 
-    void present_image(const CEvent& event);
     void setup_callbacks() override;
+    void update_area();
+    void on_select(int entry, int report);
+    void place_widgets();
+    void go_to_place(int entry);
+    void show_fight();
+    std::string pick_image(const sSubject& subject, std::uint64_t key, int report);
+    bool widget_at(int x, int y) const;
 };

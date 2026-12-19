@@ -85,19 +85,6 @@ namespace {
     const sColor BG_900{0x14, 0x11, 0x1A};
     const sColor RULE{0x2E, 0x27, 0x36};
 
-    const char* building_icon(BuildingType type) {
-        switch (type) {
-            case BuildingType::BROTHEL: return "b-brothel";
-            case BuildingType::STUDIO:  return "b-studio";
-            case BuildingType::CLINIC:  return "b-clinic";
-            case BuildingType::ARENA:   return "b-arena";
-            case BuildingType::CENTRE:  return "b-centre";
-            case BuildingType::HOUSE:   return "b-house";
-            case BuildingType::FARM:    return "b-farm";
-        }
-        return "buildings";
-    }
-
     bool has_game() {
         return g_Game && g_Game->buildings().num_buildings() > 0;
     }
@@ -145,6 +132,19 @@ EHudSection hud_section_of(const std::string& name) {
         return EHudSection::TOWN;
     if (name == "Item Management") return EHudSection::ITEMS;
     return EHudSection::NONE;
+}
+
+const char* hud_building_icon(BuildingType type) {
+    switch (type) {
+        case BuildingType::BROTHEL: return "b-brothel";
+        case BuildingType::STUDIO:  return "b-studio";
+        case BuildingType::CLINIC:  return "b-clinic";
+        case BuildingType::ARENA:   return "b-arena";
+        case BuildingType::CENTRE:  return "b-centre";
+        case BuildingType::HOUSE:   return "b-house";
+        case BuildingType::FARM:    return "b-farm";
+    }
+    return "buildings";
 }
 
 std::string format_hud_gold(long long value) {
@@ -616,7 +616,7 @@ void cHud::open_dropdown() {
         }
         const cBuilding& building = buildings.get_building(i);
         cButton* button = GetButton(id);
-        button->SetLabel(building.name(), building_icon(building.type()), EButtonStyle::NAV);
+        button->SetLabel(building.name(), hud_building_icon(building.type()), EButtonStyle::NAV);
         button->SetSelected(&building == active);
         button->SetPosition(m_DropdownRect.x + pad, y, m_DropdownRect.w - 2 * pad, row_h);
         HideWidget(id, false);

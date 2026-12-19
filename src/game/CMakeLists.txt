@@ -15,6 +15,7 @@ set(SCREENS_SRC
         screens/cHud.cpp
         screens/cJobPicker.cpp
         screens/cTownMap.cpp
+        screens/cSummaryFeed.cpp
         screens/cScreenGirlDetails.cpp
         screens/cScreenItemManagement.cpp
         screens/cScreenLoadGame.cpp
@@ -155,6 +156,7 @@ add_executable(WhoreMasterTest EXCLUDE_FROM_ALL ${AllWmObjects} unittest.cpp ../
         HudTests.cpp
         JobPickerTests.cpp
         TownMapTests.cpp
+        WeekSummaryTests.cpp
         ClinicCentreTests.cpp
         )
 target_link_libraries(WhoreMasterTest PUBLIC WmGameObjects)

@@ -28,6 +28,7 @@
 
 class cBuilding;
 class cHudReadout;
+enum class BuildingType;
 
 /// Sections of the game that the HUD's navigation leads to.
 enum class EHudSection { NONE, OFFICE, BUILDINGS, GIRLS, GANGS, DUNGEON, TOWN, ITEMS };
@@ -37,6 +38,9 @@ EHudSection hud_section_of(const std::string& window_name);
 
 /// Gold as it is shown in the HUD, with thin groups: 48 210, -1 500.
 std::string format_hud_gold(long long value);
+
+/// The kit icon of a kind of building, e.g. "b-brothel".
+const char* hud_building_icon(BuildingType type);
 
 /*!
  * \brief The bar at the top of every game screen: navigation, the active building, gold, week and Next Week.

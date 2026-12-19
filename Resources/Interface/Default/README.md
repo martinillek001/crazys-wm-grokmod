@@ -58,3 +58,18 @@ leaves the screen.
 
 The pictures and `town_map.xml` (where each building stands) are in `Resources/Themes/Default/TownMap`. They are made
 from the redesign renders by `Docs&Tools/TownMap/make_town_map.py`.
+
+## The week summary
+
+The week summary draws its three panels itself (`cSummaryFeed`). In the middle is one feed of the week: first what needs
+attention (dangers, then warnings and refusals), then each building with its girls, then the gangs, the dungeon and the
+rivals. Each building, girl, gang and prisoner has one line with all their reports of the week; a girl's shift is one
+report with its customers and the money it made. On the left, filters narrow the feed down: Important (I), All (0), one
+type (1 to 5; the same key shows all again) or one building; Q and E step through them. On the right is the selected
+line: a chip per report (A and D, or the arrow keys, switch between them), its picture, its whole text, and buttons that
+open the girl, the building, the gangs or the dungeon (Space, or a double click on the line). A click on the picture or F
+shows it on the whole screen. Continue (Enter) and Escape go back to where you were; N plays the next week. O sorts the
+girls of a clinic by treatment and those of a studio by job, as before.
+
+The screen's widgets in `TurnSummary.xml` are only the picture and the buttons; the screen puts them where the feed
+says.

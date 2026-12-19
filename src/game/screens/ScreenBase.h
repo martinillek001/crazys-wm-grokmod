@@ -121,17 +121,11 @@ namespace screens {
     
         protected:
             int m_BackBtn_id         = -1;
-            int m_Background_id      = -1;
-            int m_Category_id        = -1;
-            int m_CurrentBrothel_id  = -1;
-            int m_Event_id           = -1;
-            int m_GoTo_id            = -1;
-            int m_ImagePath_id       = -1;
-            int m_Item_id            = -1;
-            int m_LabelDesc_id       = -1;
-            int m_LabelEvent_id      = -1;
-            int m_LabelItem_id       = -1;
-            int m_NextWeek_id        = -1;
+            int m_ContinueBtn_id     = -1;
+            int m_EventImage_id      = -1;
+            int m_FightBtn_id        = -1;
+            int m_OpenBtn_id         = -1;
+            int m_PlaceBtn_id        = -1;
     };
 
     class cBankScreenBase : public cInterfaceWindowXML 
