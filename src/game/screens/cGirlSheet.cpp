@@ -532,6 +532,7 @@ namespace {
     constexpr int CHIP_GAP = 6;
     constexpr int CHIP_PAD = 10;
     constexpr int NOTE_LINE_H = 19;
+    constexpr int TEXT_LINE_H = 22;
     constexpr int WHEEL_STEP = 64;
 
     int row_height(sSheetRow::EKind kind) {
@@ -638,6 +639,28 @@ int cGirlSheetView::change_width() const {
     return m_Paint.Width("+00", m_Paint.Font(EFontWeight::REGULAR, 12)) + kit_px(8);
 }
 
+std::vector<std::string> cGirlSheetView::wrap(const std::string& text, cFont& font, int width) const {
+    std::vector<std::string> lines;
+    for (const auto& paragraph : lines_of(text)) {
+        std::string line;
+        std::stringstream words(paragraph);
+        std::string word;
+        bool any = false;
+        while (words >> word) {
+            any = true;
+            std::string candidate = line.empty() ? word : line + " " + word;
+            if (!line.empty() && m_Paint.Width(candidate, font) > width) {
+                lines.push_back(line);
+                line = word;
+            } else {
+                line = std::move(candidate);
+            }
+        }
+        if (!line.empty() || !any) lines.push_back(line);
+    }
+    return lines;
+}
+
 void cGirlSheetView::layout() {
     m_Tabs.clear();
     m_Sections.clear();
@@ -694,7 +717,14 @@ void cGirlSheetView::layout() {
             y += per_column * h;
         }
 
-        if (!section.note.empty()) y += kit_px(6) + (int)lines_of(section.note).size() * kit_px(NOTE_LINE_H);
+        if (!section.text.empty()) {
+            if (n > 0 || !chips.empty()) y += kit_px(8);
+            y += (int)wrap(section.text, m_Paint.Font(EFontWeight::REGULAR, 14), width).size() * kit_px(TEXT_LINE_H);
+        }
+        if (!section.note.empty()) {
+            y += kit_px(6) + (int)wrap(section.note, m_Paint.Font(EFontWeight::REGULAR, 12), width).size() *
+                             kit_px(NOTE_LINE_H);
+        }
         m_Sections.push_back(SDL_Rect{0, top, width, y - top});
         m_Rows.push_back(std::move(rows));
         m_Chips.push_back(std::move(chips));
@@ -777,8 +807,8 @@ void cGirlSheetView::draw_tabs() {
         if (current) m_Paint.Fill(SDL_Rect{r.x, bottom - kit_px(3), r.w, kit_px(3)}, BRASS);
     }
 
-    // the key that turns the pages, if there is room for it
-    if (!m_Tabs.empty()) {
+    // the key that turns the pages, if there are pages to turn and room for it
+    if (m_Tabs.size() > 1) {
         cFont& small = m_Paint.Font(EFontWeight::REGULAR, 12);
         const std::string hint = "next page";
         const int kw = m_Paint.KeyWidth("S");
@@ -826,13 +856,22 @@ void cGirlSheetView::draw_section(int index, const sSheetSection& section, int t
         draw_row(section.rows[r], RowRect(index, r), index == m_HoverSection && r == m_HoverRow);
     }
 
-    if (!section.note.empty()) {
-        cFont& small = m_Paint.Font(EFontWeight::REGULAR, 12);
-        int y = top + m_Sections[index].h - (int)lines_of(section.note).size() * kit_px(NOTE_LINE_H);
-        for (const auto& line : lines_of(section.note)) {
-            m_Paint.DrawText(m_Paint.Fit(line, small, width), small, TEXT_500, x, y);
-            y += kit_px(NOTE_LINE_H);
+    cFont& small = m_Paint.Font(EFontWeight::REGULAR, 12);
+    const auto note = section.note.empty() ? std::vector<std::string>{} : wrap(section.note, small, width);
+    const int note_top = top + m_Sections[index].h - (int)note.size() * kit_px(NOTE_LINE_H);
+    if (!section.text.empty()) {
+        cFont& body = m_Paint.Font(EFontWeight::REGULAR, 14);
+        const auto lines = wrap(section.text, body, width);
+        int y = note_top - (note.empty() ? 0 : kit_px(6)) - (int)lines.size() * kit_px(TEXT_LINE_H);
+        for (const auto& line : lines) {
+            m_Paint.DrawText(m_Paint.Fit(line, body, width), body, TEXT_200, x, y);
+            y += kit_px(TEXT_LINE_H);
         }
+    }
+    int y = note_top;
+    for (const auto& line : note) {
+        m_Paint.DrawText(m_Paint.Fit(line, small, width), small, TEXT_500, x, y);
+        y += kit_px(NOTE_LINE_H);
     }
 }
 

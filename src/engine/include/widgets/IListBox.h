@@ -57,6 +57,8 @@ public:
     virtual void SetCellBadgeProvider(badge_provider_t provider) = 0;
     /// Where the cell is on the screen; w and h are 0 if the row is not in view or the column does not exist.
     virtual SDL_Rect GetCellRect(int id, const std::string& column) const = 0;
+    /// The row under the mouse (its id), or -1.
+    virtual int HoveredRow() const = 0;
 
     // Content
     virtual void Clear() = 0;

@@ -1,25 +1,45 @@
 <Screen Name="Transfer Screen">
-<Window     Name="Transfer Girls"                                           XPos="10"      YPos="14"       Width="1005"    Height="740"    Border="1"  />
-<Text       Name="LabelLeft"            Text="Buildings"                    XPos="15"      YPos="2"        Width="150"     Height="32"     FontSize="11"  />
-<Text       Name="LabelRight"           Text="Buildings"                    XPos="855"     YPos="2"        Width="150"     Height="32"     FontSize="11"  />
-<ListBox    Name="BrothelLeft"                                              XPos="7"       YPos="35"       Width="150"     Height="260"    FontSize="10" RowHeight="19" Border="1"  Multi="false"   Events="true" />
-<ListBox    Name="ListLeft"                                                 XPos="165"     YPos="10"       Width="487"     Height="720"    FontSize="10" RowHeight="19" Border="1"  Multi="true"   Events="true"   ShowHeaders="true"   HeaderDiv="true"   HeaderClicksSort="true"   >
-<Column     Name="Name"                 Header="Girl Name"                  Offset="0" />
-<Column     Name="Health"               Header="Health"                     Offset="150" />
-<Column     Name="Happiness"            Header="Happy"                      Offset="187" />
-<Column     Name="Tiredness"            Header="Tired"                      Offset="224" />
-<Column     Name="DayJobShort"          Header="Day"                        Offset="261" />
-<Column     Name="NightJobShort"        Header="Night"                      Offset="298" />
-<Column     Name="is_pregnant"          Header="Preg"                       Offset="335" />
-<Column     Name="is_slave"             Header="Slave"                      Offset="372" />
-<Column     Name="RefuseChance" Header="Refuse%"                      Offset="409" />
+<Window     Name="Transfer Girls" XPos="10" YPos="14" Width="1005" Height="740" Border="1" />
+<Text       Name="LabelLeft" Text="Building" XPos="7" YPos="7" Width="426" Height="26" FontSize="13" />
+<ListBox    Name="BrothelLeft" XPos="7" YPos="40" Width="426" Height="159" FontSize="10" RowHeight="19" Border="1" Events="true" Multi="false" ShowHeaders="true" HeaderDiv="true" HeaderClicksSort="false" >
+    <Column Name="Name" Header="Building" Offset="0" />
+    <Column Name="Girls" Header="Girls" Offset="288" />
+    <Column Name="Free" Header="Free rooms" Offset="342" />
 </ListBox>
-<ListBox    Name="ListRight"                                                XPos="690"      YPos="10"       Width="150"     Height="720"   FontSize="10" RowHeight="19"  Border="1"  Multi="true"   Events="true" ShowHeaders="true"   HeaderDiv="true"   HeaderClicksSort="true"   >
-<Column     Name="Name"                 Header="Girl Name"                  Offset="0" />
+<Text       Name="GirlsLeftHeader" Text="Girls" XPos="7" YPos="208" Width="426" Height="26" FontSize="13" />
+<ListBox    Name="ListLeft" XPos="7" YPos="239" Width="426" Height="490" FontSize="10" RowHeight="19" Border="1" Events="true" Multi="true" ShowHeaders="true" HeaderDiv="true" HeaderClicksSort="true" >
+    <Column Name="Name" Header="Girl" Offset="0" />
+    <Column Name="DayJobShort" Header="Day" Offset="96" />
+    <Column Name="NightJobShort" Header="Night" Offset="147" />
+    <Column Name="Health" Header="Health" Offset="197" />
+    <Column Name="Happiness" Header="Happy" Offset="233" />
+    <Column Name="Tiredness" Header="Tired" Offset="269" />
+    <Column Name="RefuseChance" Header="Refuse%" Offset="305" />
+    <Column Name="is_slave" Header="Slave" Offset="347" />
+    <Column Name="is_pregnant" Header="Preg" Offset="379" />
 </ListBox>
-<ListBox    Name="BrothelRight"                                             XPos="847"      YPos="35"       Width="150"     Height="260"    FontSize="10" RowHeight="19" Border="1"  Multi="false"   Events="true" />
-<Button     Name="ShiftRight"           Icon="arrow-right" Style="secondary"                  XPos="652"      YPos="300"      Width="37"      Height="50"     Transparency="true" Tooltip="Move right" TooltipText="Move the selected girls to the building on the right."/>
-<Button     Name="ShiftLeft"            Icon="arrow-left" Style="secondary"                   XPos="652"      YPos="400"      Width="37"      Height="50"     Transparency="true" Tooltip="Move left" TooltipText="Move the selected girls to the building on the left."/>
-<Button     Name="BackButton"           Label="Back" Icon="back" Style="secondary"                        XPos="847"      YPos="690"      Width="150"     Height="40"     Transparency="true" PushWindow="<back>" />
-
+<Text       Name="ShiftHint" Text="Drag girls to the other side, or select them and Move." XPos="441" YPos="284" Width="123" Height="45" FontSize="10" Color="TextMutedColor" />
+<Button     Name="ShiftRight" Label="Move right" Icon="arrow-right" Style="secondary" XPos="441" YPos="334" Width="123" Height="36" Tooltip="Move right" TooltipText="Move the selected girls to the building on the right." IconPosition="right" />
+<Button     Name="ShiftLeft" Label="Move left" Icon="arrow-left" Style="secondary" XPos="441" YPos="377" Width="123" Height="36" Tooltip="Move left" TooltipText="Move the selected girls to the building on the left." />
+<Text       Name="MoveNote" Text="Girls who move start resting there." XPos="441" YPos="421" Width="123" Height="40" FontSize="9" Color="TextMutedColor" />
+<Text       Name="Legend" Text="" XPos="441" YPos="10" Width="123" Height="263" FontSize="9" />
+<Button     Name="BackButton" Label="Back" Icon="back" Style="secondary" XPos="441" YPos="690" Width="123" Height="40" PushWindow="<back>" />
+<Text       Name="LabelRight" Text="Building" XPos="571" YPos="7" Width="426" Height="26" FontSize="13" />
+<ListBox    Name="BrothelRight" XPos="571" YPos="40" Width="426" Height="159" FontSize="10" RowHeight="19" Border="1" Events="true" Multi="false" ShowHeaders="true" HeaderDiv="true" HeaderClicksSort="false" >
+    <Column Name="Name" Header="Building" Offset="0" />
+    <Column Name="Girls" Header="Girls" Offset="288" />
+    <Column Name="Free" Header="Free rooms" Offset="342" />
+</ListBox>
+<Text       Name="GirlsRightHeader" Text="Girls" XPos="571" YPos="208" Width="426" Height="26" FontSize="13" />
+<ListBox    Name="ListRight" XPos="571" YPos="239" Width="426" Height="490" FontSize="10" RowHeight="19" Border="1" Events="true" Multi="true" ShowHeaders="true" HeaderDiv="true" HeaderClicksSort="true" >
+    <Column Name="Name" Header="Girl" Offset="0" />
+    <Column Name="DayJobShort" Header="Day" Offset="96" />
+    <Column Name="NightJobShort" Header="Night" Offset="147" />
+    <Column Name="Health" Header="Health" Offset="197" />
+    <Column Name="Happiness" Header="Happy" Offset="233" />
+    <Column Name="Tiredness" Header="Tired" Offset="269" />
+    <Column Name="RefuseChance" Header="Refuse%" Offset="305" />
+    <Column Name="is_slave" Header="Slave" Offset="347" />
+    <Column Name="is_pregnant" Header="Preg" Offset="379" />
+</ListBox>
 </Screen>
