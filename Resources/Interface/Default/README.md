@@ -77,3 +77,20 @@ girls of a clinic by treatment and those of a studio by job, as before.
 
 The screen's widgets in `TurnSummary.xml` are only the picture and the buttons; the screen puts them where the feed
 says.
+
+## The office
+
+The office draws itself (`cOfficeView`, with the shared `cKitPainter`) as an overview of the empire. "Needs your
+attention" lists what needs the player, the most urgent first: debt, badly hurt girls and prisoners, dangers of last
+week, runaways, buildings that lost money, filthy buildings, brothels with low security, exhausted and unhappy girls, an
+objective that is about to run out, then chances (free rooms, walking around town). Each line has buttons that go
+where it can be fixed; the arrow keys pick a line and Enter does its first action. "Your buildings" is a table of the
+buildings with their girls, filth, security and profit of last week; a click on a row manages it. "Last week" shows
+the income and expenses of the buildings; on screens too narrow for it next to the cards it is the first card. The
+cards show the objective, the gangs and their missions, the prisoners, and the player (interactions, bank,
+disposition, suspicion). The game is the same as before: only the way it is shown changed.
+
+The visible widgets in `player_office_screen.xml` are Week Summary, Game Rules and Menu, which the screen puts in the
+title row, and Buy 1 / Buy 10, which it puts at the bottom of the "You" card. The other buttons are hidden and keep
+their keys (N, G, I, D, B, T, M, S, Escape); the key chips in the title row are the game's F keys. A building screen's
+"Your Office" (Escape) goes back to the office that is already open instead of opening another one.

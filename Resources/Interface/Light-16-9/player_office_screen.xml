@@ -1,33 +1,21 @@
 <Screen Name="Player's Office">
-    <Window                                                     XPos="18"       YPos="20"       Width="1883"    Height="1041"    Border="1"  />
-    <Text       Name="DateLbl"              Text="Date"         XPos="14"       YPos="3"        Width="984"     Height="56"     FontSize="28" />
-    <Image      Name="Background"           File="office.jpg"   XPos="14"       YPos="50"       Width="1500"    Height="900"    Dir="Backdrops" />
-    <Image      Name="d"                    File="DarkContrast.png"   XPos="28"       YPos="62"       Width="380"     Height="380"    Dir="Widgets" />
+<!-- The office: an overview of the empire. The screen draws it itself (cOfficeView): what needs attention, the buildings,
+     the money of last week and the cards for the objective, gangs, dungeon and you. The visible buttons are placed by the
+     screen: Week Summary, Game Rules and Menu in the title row, Buy 1 / Buy 10 on the "You" card. The hidden buttons keep
+     their hotkeys (N, G, I, D, B, T) and are reached from the HUD and the key chips. -->
+    <Window                                                     XPos="0"        YPos="0"        Width="1920"    Height="1080"   Border="0"  />
 
-    <Text       Name="InfoLbl"              Text="Info"         XPos="42"       YPos="75"       Width="370"    Height="340"     FontSize="18"  Red="255" Green="255" Blue="255" />
-    <Button     Name="Next Week"            Label="Next Week" Icon="next-week" Style="primary"    XPos="1546"     YPos="14"       Width="240"     Height="48" Tooltip="End the week" TooltipText="Your girls work, gangs do their missions and you get the weekly report. The game saves first; hold Ctrl to skip the save." Hidden="true" />
+    <Button     Name="Turn Summary"         Label="Week Summary" Icon="list" Style="secondary"     XPos="1390"     YPos="18"       Width="200"     Height="40"      PushWindow="Turn Summary" Tooltip="Weekly report" TooltipText="What happened last week to your girls, buildings, gangs and rivals."/>
+    <Button     Name="Settings"             Label="Game Rules" Icon="settings" Style="secondary"   XPos="1600"     YPos="18"       Width="170"     Height="40"      PushWindow="UserSettings" Tooltip="Game rules" TooltipText="Change the rules of this game. The window size is in Settings of the main menu."/>
+    <Button     Name="Menu"                 Label="Menu" Icon="menu" Style="secondary"             XPos="1780"     YPos="18"       Width="120"     Height="40"      PushWindow="Game Menu" Tooltip="Game menu" TooltipText="Save the game or quit to the main menu."/>
 
-    <Button     Name="Settings"             Label="Settings" Icon="settings" Style="secondary" XPos="1546"     YPos="474"      Width="240"     Height="48"      PushWindow="UserSettings" Tooltip="Game rules" TooltipText="Change the rules of this game."/>
-    <Button     Name="Gang Management"      Label="Gang Management" Icon="gangs" Style="secondary"       XPos="1546"     YPos="544"      Width="240"     Height="48"      PushWindow="Gangs" Tooltip="Gangs" TooltipText="Hire gangs, send them on missions and buy their equipment."/>
-    <Button     Name="InventoryButton"      Label="Manage Inventory" Icon="items" Style="secondary"    XPos="1546"     YPos="614"      Width="240"     Height="48"      PushWindow="Item Management" Tooltip="Items" TooltipText="Shop, and give items to your girls or take them away."/>
+    <Button     Name="BuyInteract"          Label="Buy 1" Icon="buy" Style="secondary"             XPos="28"       YPos="881"      Width="120"     Height="34" Tooltip="Buy 1 interaction" TooltipText="Costs 1,000 gold. You need an interaction each time you talk to a girl. You get new ones every week."/>
+    <Button     Name="BuyInteract10"        Label="Buy 10" Icon="buy" Style="secondary"            XPos="160"      YPos="881"      Width="120"     Height="34" Tooltip="Buy 10 interactions" TooltipText="Costs 10,000 gold."/>
 
-    <Button     Name="Dungeon"              Label="Visit Dungeon" Icon="dungeon" Style="secondary"     XPos="1546"     YPos="704"      Width="240"     Height="48"      PushWindow="Dungeon" Tooltip="Dungeon" TooltipText="Your prisoners: captured girls and customers who misbehaved."/>
-    <Button     Name="Turn Summary"         Label="Turn Summary" Icon="list" Style="secondary"     XPos="1546"     YPos="84"       Width="240"     Height="48"      PushWindow="Turn Summary" Tooltip="Weekly report" TooltipText="What happened last week to your girls, buildings, gangs and rivals."/>
-
-    <Button     Name="Visit Buildings"      Label="Visit Buildings" Icon="buildings" Style="secondary" XPos="1546"  YPos="774"      Width="240"     Height="48"      ReplaceWindow="Building Management" Tooltip="Your buildings" TooltipText="Manage your brothels and other buildings."/>
-    <Button     Name="Visit Town"           Label="Visit Town" Icon="town" Style="secondary"   XPos="1546"     YPos="844"      Width="240"     Height="48"      PushWindow="Town" Tooltip="Town" TooltipText="Buy buildings and visit the slave market, shop, bank, mayor and prison."/>
-
-    <Button     Name="Menu"                 Label="Menu" Icon="menu" Style="secondary"        XPos="1546"     YPos="934"      Width="240"     Height="48"      PushWindow="Game Menu" Tooltip="Game menu" TooltipText="Save the game or quit to the main menu."/>
-
-    <Text       Name="InteractText"         Text=""             XPos="28"       YPos="825"      Width="253"     Height="56" FontSize="18" Red="255" Green="255" Blue="255" />
-    <Button     Name="BuyInteract"          Label="Buy" Icon="buy" Style="secondary"         XPos="28"       YPos="881"      Width="101"     Height="45" Tooltip="Buy 1 interaction" TooltipText="Costs 1,000 gold. You need an interaction each time you talk to a girl. You get new ones every week."/>
-    <Button     Name="BuyInteract10"        Label="Buy 10" Icon="buy" Style="secondary"       XPos="166"      YPos="881"      Width="101"     Height="45" Tooltip="Buy 10 interactions" TooltipText="Costs 10,000 gold."/>
-
-    <ListBox    Name="BuildingList"                             XPos="800"     YPos="474"      Width="690"     Height="452"    FontSize="17"       RowHeight="30"      Border="1"          Events="true"      Multi="true"   ShowHeaders="true"   HeaderDiv="true"   HeaderClicksSort="true"   >
-        <Column Name="Name"     Header="Building"                 Offset="0" />
-        <Column Name="Rooms"    Header="Rooms"                    Offset="200" />
-        <Column Name="Security" Header="Sec."                     Offset="300" />
-        <Column Name="Filth"    Header="Filth"                    Offset="400" />
-        <Column Name="Profit"   Header="Profit"                   Offset="500" />
-    </ListBox>
+    <Button     Name="Next Week"            Label="Next Week" Icon="next-week" Style="primary"      XPos="1546"     YPos="14"       Width="240"     Height="48" Tooltip="End the week" TooltipText="Your girls work, gangs do their missions and you get the weekly report. The game saves first; hold Ctrl to skip the save." Hidden="true" />
+    <Button     Name="Gang Management"      Label="Gang Management" Icon="gangs" Style="secondary" XPos="1546"     YPos="544"      Width="240"     Height="48"      PushWindow="Gangs" Tooltip="Gangs" TooltipText="Hire gangs, send them on missions and buy their equipment." Hidden="true" />
+    <Button     Name="InventoryButton"      Label="Manage Inventory" Icon="items" Style="secondary" XPos="1546"    YPos="614"      Width="240"     Height="48"      PushWindow="Item Management" Tooltip="Items" TooltipText="Shop, and give items to your girls or take them away." Hidden="true" />
+    <Button     Name="Dungeon"              Label="Visit Dungeon" Icon="dungeon" Style="secondary" XPos="1546"     YPos="704"      Width="240"     Height="48"      PushWindow="Dungeon" Tooltip="Dungeon" TooltipText="Your prisoners: captured girls and customers who misbehaved." Hidden="true" />
+    <Button     Name="Visit Buildings"      Label="Visit Buildings" Icon="buildings" Style="secondary" XPos="1546" YPos="774"      Width="240"     Height="48"      PushWindow="Building Management" Tooltip="Your buildings" TooltipText="Manage your brothels and other buildings." Hidden="true" />
+    <Button     Name="Visit Town"           Label="Visit Town" Icon="town" Style="secondary"       XPos="1546"     YPos="844"      Width="240"     Height="48"      PushWindow="Town" Tooltip="Town" TooltipText="Buy buildings and visit the slave market, shop, bank, mayor and prison." Hidden="true" />
 </Screen>

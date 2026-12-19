@@ -18,26 +18,138 @@
  */
 
 #include "cScreenPlayerOffice.h"
+#include <algorithm>
 #include <sstream>
 #include "IGame.h"
 #include "character/cPlayer.h"
 #include "character/sGirl.h"
 #include "cGold.h"
 #include "sStorage.h"
+#include "cGangs.h"
 #include "cGangManager.hpp"
 #include "cObjectiveManager.hpp"
 #include "buildings/cBuildingManager.h"
+#include "buildings/cDungeon.h"
+#include "jobs/cJobManager.h"
+#include "interface/CGraphics.h"
+#include "interface/cTheme.h"
+#include "interface/cWindowManager.h"
 #include "InterfaceProcesses.h"
-
-cScreenPlayerOffice::cScreenPlayerOffice() = default;
+#include "cHud.h"
+#include "cOfficeView.h"
+#include "cScreenTown.h"
+#include "cScreenTurnSummary.h"
 
 std::string get_objective();
 
+namespace {
+    // what the office shows as a problem; the game's own rules are unchanged
+    constexpr int HURT = 30;            // health at or below: badly hurt (as the girls table marks it)
+    constexpr int EXHAUSTED = 80;       // tiredness at or above
+    constexpr int UNHAPPY = 30;         // happiness at or below
+    constexpr int FILTHY = 50;          // as the town map's badge
+    constexpr int LOW_SECURITY = 10;    // as the town map's badge, for brothels with girls
+    constexpr int DEADLINE = 2;         // weeks left of an objective
+    constexpr int MAX_NAMES = 4;
+
+    const char* const DOT = " \xC2\xB7 ";
+
+    std::string with_thousands(long long value) {
+        std::string digits = std::to_string(value < 0 ? -value : value);
+        std::string result;
+        int count = 0;
+        for (auto it = digits.rbegin(); it != digits.rend(); ++it) {
+            if (count > 0 && count % 3 == 0) result.insert(result.begin(), ' ');
+            result.insert(result.begin(), *it);
+            ++count;
+        }
+        return value < 0 ? "\xE2\x88\x92" + result : result;
+    }
+
+    std::string signed_gold(long long value) { return (value > 0 ? "+" : "") + with_thousands(value); }
+
+    std::string plural(long long count, const char* one, const char* many) {
+        return std::to_string(count) + " " + (count == 1 ? one : many);
+    }
+
+    std::string jobs_text(const sGirl& girl) {
+        const auto& jobs = g_Game->job_manager();
+        std::string day = jobs.get_job_name(girl.m_DayJob);
+        std::string night = jobs.get_job_name(girl.m_NightJob);
+        if (day.empty()) return night;
+        if (night.empty() || night == day) return day;
+        return day + " / " + night;
+    }
+
+    const char* type_name(BuildingType type) {
+        switch (type) {
+            case BuildingType::BROTHEL: return "Brothel";
+            case BuildingType::STUDIO:  return "Movie studio";
+            case BuildingType::CLINIC:  return "Clinic";
+            case BuildingType::ARENA:   return "Arena";
+            case BuildingType::CENTRE:  return "Community centre";
+            case BuildingType::HOUSE:   return "Your house";
+            case BuildingType::FARM:    return "Farm";
+        }
+        return "Building";
+    }
+
+    bool had_danger(const cBuilding& building) {
+        if (building.m_Events.HasDanger()) return true;
+        bool danger = false;
+        building.girls().visit([&](const sGirl& girl) { danger = danger || girl.GetEvents().HasDanger(); });
+        return danger;
+    }
+
+    bool unsafe(const cBuilding& building) {
+        return building.type() == BuildingType::BROTHEL && building.num_girls() > 0 && building.security() < LOW_SECURITY;
+    }
+
+    /// "Ivy 22, Mela 28 and 2 more"
+    template<class T, class F>
+    std::string names(const std::vector<T>& list, F describe) {
+        std::string text;
+        const int shown = std::min((int)list.size(), MAX_NAMES);
+        for (int i = 0; i < shown; ++i) text += (i > 0 ? ", " : "") + describe(list[i]);
+        if ((int)list.size() > shown) text += " and " + std::to_string(list.size() - shown) + " more";
+        return text;
+    }
+
+    struct sGirlAt {
+        std::shared_ptr<sGirl> girl;
+        cBuilding* building;
+        int value;
+    };
+
+    sOfficeLine line(std::string label, std::string value, sColor dot = kit_color::TEXT_500,
+                     sColor value_color = kit_color::TEXT_300, std::string tooltip = {}) {
+        sOfficeLine l;
+        l.label = std::move(label);
+        l.value = std::move(value);
+        l.dot = dot;
+        l.value_color = value_color;
+        l.tooltip = std::move(tooltip);
+        return l;
+    }
+
+    std::string mission_name(int mission) {
+        if (mission == MISS_DUNGEON) return "Breaking girls";
+        std::string name = gang_mission_short_name(mission);
+        return name.rfind("Error", 0) == 0 ? "On a mission" : name;
+    }
+}
+
+cScreenPlayerOffice::cScreenPlayerOffice() = default;
+cScreenPlayerOffice::~cScreenPlayerOffice() = default;
+
 void cScreenPlayerOffice::setup_callbacks()
 {
+    m_View = std::make_unique<cOfficeView>();
+
     SetButtonCallback(m_BuyInteract_id, [this]() { buy_interactions(1); });
     SetButtonCallback(m_BuyInteract10_id, [this]() { buy_interactions(10); });
 
+    // the office's letters stay as they were
     SetButtonHotKey(m_Menu_id, SDLK_ESCAPE);
     SetButtonHotKey(m_VisitTown_id, SDLK_t);
     SetButtonHotKey(m_VisitBuildings_id, SDLK_b);
@@ -55,78 +167,690 @@ void cScreenPlayerOffice::setup_callbacks()
         push_window("Turn Summary");
         g_Game->NextWeek();
     });
-
-    SetListBoxDoubleClickCallback(m_BuildingList_id, [&](int index){
-        auto* tgt = g_Game->buildings().buildings().at(index).get();
-        set_active_building(tgt);
-        replace_window("Building Management");
-    });
 }
 
 void cScreenPlayerOffice::init(bool back)
 {
-    std::stringstream ss;
-
-    ss << "Day: " << g_Game->date().day << " Month: " << g_Game->date().month << " Year: " << g_Game->date().year,
-    EditTextItem(ss.str(), m_DateLbl_id);
-
-    ss.str("");
-    ss << "Gold: \t" << g_Game->gold().ival()
-       << "\nBank account: \t" << g_Game->GetBankMoney();
-    ss << "\nDisposition: \t" << g_Game->player().disposition_text();
-    ss << "\nSuspicion: \t" << g_Game->player().suss_text();
-    ss << "\nGirls: \t" << get_total_player_girls();
-    ss << "\nGangs: \t" << g_Game->gang_manager().GetNumGangs();
-    ss << "\nBeasts: \t" << g_Game->storage().beasts();
-    ss << "\nBusinesses: \t" << g_Game->gang_manager().GetNumBusinessExtorted();
-    ss << "\nRunaways: \t" << g_Game->GetNumRunaways();
-    if (g_Game->GetNumRunaways() > 0)
-    {
-        for(const auto& rgirl : g_Game->GetRunaways())
-        {
-            ss << "\n\t" << rgirl->FullName() << " (" << rgirl->m_RunAway << ")";
-        }
-    }
-
-    ss << "\nCurrent Objective: \t" << get_objective();
-
-    EditTextItem(ss.str(), m_InfoLbl_id, true);
-
-    ss.str(""); ss << "Interactions Left: ";
-    if (g_Game->allow_cheats()) ss << "\nInfinite Cheat";
-    else ss << g_Game->GetTalkCount() << "\nBuy more for 1000 each.";
-    EditTextItem(ss.str(), m_InteractText_id);
-
-    if (m_BuyInteract_id >= 0) DisableWidget(m_BuyInteract_id, g_Game->allow_cheats() || g_Game->gold().ival() < 1000);
-    if (m_BuyInteract10_id >= 0) DisableWidget(m_BuyInteract10_id, g_Game->allow_cheats() || g_Game->gold().ival() < 10000);
-
-    ClearListBox(m_BuildingList_id);
-    auto& building_list = g_Game->buildings().buildings();
-    for(int i = 0; i < building_list.size(); ++i) {
-        auto& bld = building_list.at(i);
-        std::vector<FormattedCellData> data;
-        data.push_back(mk_text(bld->name()));
-        data.push_back(FormattedCellData{bld->num_girls(), std::to_string(bld->num_girls()) + "/" + std::to_string(bld->m_NumRooms)});
-        data.push_back(mk_num(bld->security()));
-        data.push_back(mk_num(bld->filthiness()));
-        data.push_back(mk_num(bld->m_Finance.total_profit()));
-        AddToListBox(m_BuildingList_id, i, data);
-    }
-
     Focused();
+    refresh();
 }
 
-std::shared_ptr<cInterfaceWindow> screens::cPlayerOfficeScreenBase::create() {
-    return std::make_shared<cScreenPlayerOffice>();
+void cScreenPlayerOffice::process()
+{
+    if (!m_View) return;
+    update_area();
+    // e.g. another building made active in the HUD
+    if (signature() != m_Signature) refresh();
+    place_widgets();
+}
+
+std::vector<long long> cScreenPlayerOffice::signature() const
+{
+    return {(long long)g_Game->get_weeks_played(), g_Game->gold().ival(), g_Game->GetBankMoney(),
+            g_Game->GetTalkCount(), (long long)(std::intptr_t)window_manager().GetActiveBuilding(),
+            g_Game->buildings().num_buildings(), get_total_player_girls(), g_Game->gang_manager().GetNumGangs(),
+            g_Game->dungeon().GetNumGirls() + g_Game->dungeon().GetNumCusts(), g_Game->CanWalkAround() ? 1 : 0};
+}
+
+void cScreenPlayerOffice::refresh()
+{
+    if (!m_View) return;
+    m_Signature = signature();
+    update_area();
+    m_View->SetContent(build());
+
+    // the interactions are bought with the buttons in the player's card
+    const bool cheats = g_Game->allow_cheats();
+    if (m_BuyInteract_id >= 0) DisableWidget(m_BuyInteract_id, cheats || !g_Game->gold().afford(1000));
+    if (m_BuyInteract10_id >= 0) DisableWidget(m_BuyInteract10_id, cheats || !g_Game->gold().afford(10000));
+    place_widgets();
 }
 
 void cScreenPlayerOffice::buy_interactions(int num)
 {
     if (g_Game->gold().misc_debit(1000 * num)) g_Game->AddTalkCount(num);
-    init(false);
+    refresh();
 }
 
+// ---------------------------------------------------------------------------------------------------------------------
+//  Where the buttons go
+// ---------------------------------------------------------------------------------------------------------------------
 
+void cScreenPlayerOffice::open_girl(const std::shared_ptr<sGirl>& girl, cBuilding* building)
+{
+    if (!girl || girl->is_dead()) return;
+    if (building) set_active_building(building);
+    set_active_girl(girl);
+    push_window("Girl Details");
+}
+
+void cScreenPlayerOffice::open_girls(cBuilding* building)
+{
+    if (building) set_active_building(building);
+    push_window("Girl Management");
+}
+
+void cScreenPlayerOffice::manage(cBuilding* building)
+{
+    if (building) set_active_building(building);
+    push_window("Building Management");
+}
+
+void cScreenPlayerOffice::open_summary(bool important)
+{
+    push_window("Turn Summary");
+    if (!important) return;
+    if (auto* summary = dynamic_cast<cScreenTurnSummary*>(window_manager().GetWindow())) {
+        summary->feed().SetFilter(sFeedFilter::important_only());
+    }
+}
+
+void cScreenPlayerOffice::open_town(const char* place)
+{
+    push_window("Town");
+    if (place) push_window(place);
+}
+
+void cScreenPlayerOffice::walk_around()
+{
+    push_window("Town");
+    if (auto* town = dynamic_cast<cScreenTown*>(window_manager().GetWindow())) {
+        // as the town's own walk button
+        town->do_walk();
+        g_Game->DoWalkAround();
+        town->init(false);
+    }
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+//  What the office shows
+// ---------------------------------------------------------------------------------------------------------------------
+
+sOfficeContent cScreenPlayerOffice::build()
+{
+    sOfficeContent content;
+    auto& buildings = g_Game->buildings();
+    // the girls in the buildings; the prisoners are on the dungeon card
+    const int girls = buildings.total_girls();
+    const int gangs = g_Game->gang_manager().GetNumGangs();
+    content.note = "Week " + std::to_string(g_Game->get_weeks_played() + 1) + DOT +
+                   plural(buildings.num_buildings(), "building", "buildings") + DOT + plural(girls, "girl", "girls") +
+                   DOT + plural(gangs, "gang", "gangs");
+
+    auto key = [&](const char* k, const char* label, const char* tooltip, std::function<void()> run) {
+        content.keys.push_back(sOfficeKey{k, label, tooltip, std::move(run)});
+    };
+    key("F1", "Girls", "The girls of the active building, and their jobs.", [this]() {
+        push_window("Brothel Management");
+        push_window("Girl Management");
+    });
+    key("F2", "Gangs", "Hire gangs and send them on missions.", [this]() { push_window("Gangs"); });
+    key("F3", "Dungeon", "Your prisoners.", [this]() { push_window("Dungeon"); });
+    key("F4", "Slave market", "Buy girls for your buildings.", [this]() { open_town("Slave Market"); });
+    key("F10", "Town", "The town map: buy buildings, visit the shops.", [this]() { open_town(nullptr); });
+
+    content.alerts = build_alerts();
+
+    // the buildings, in the order of the building list
+    cBuilding* active = window_manager().GetActiveBuilding();
+    sOfficeFinance& finance = content.finance;
+    for (int i = 0; i < buildings.num_buildings(); ++i) {
+        cBuilding* building = &buildings.get_building(i);
+        sOfficeBuilding row;
+        row.name = building->name();
+        row.icon = hud_building_icon(building->type());
+        row.type = type_name(building->type());
+        row.active = building == active;
+        row.girls = building->num_girls();
+        row.rooms = building->num_rooms();
+        row.filth = building->filthiness();
+        row.security = building->security();
+        row.profit = building->m_Finance.total_profit();
+        row.dirty = row.filth >= FILTHY;
+        row.unsafe = unsafe(*building);
+        row.danger = had_danger(*building);
+        row.open = [this, building]() { manage(building); };
+        content.buildings.push_back(std::move(row));
+
+        const long income = building->m_Finance.total_earned();
+        const long expenses = building->m_Finance.total_upkeep();
+        finance.income += income;
+        finance.expenses += expenses;
+        if (income > 0) finance.income_by.push_back(sOfficeMoney{building->name(), income});
+        if (expenses > 0) finance.expenses_by.push_back(sOfficeMoney{building->name(), expenses});
+    }
+    finance.profit = finance.income - finance.expenses;
+    auto largest_first = [](std::vector<sOfficeMoney>& lines) {
+        std::stable_sort(lines.begin(), lines.end(), [](const sOfficeMoney& a, const sOfficeMoney& b) {
+            return a.value > b.value;
+        });
+        // the rest in one line
+        if (lines.size() > 6) {
+            long rest = 0;
+            for (std::size_t i = 5; i < lines.size(); ++i) rest += lines[i].value;
+            lines.resize(5);
+            lines.push_back(sOfficeMoney{"Other buildings", rest});
+        }
+    };
+    largest_first(finance.income_by);
+    largest_first(finance.expenses_by);
+    finance.note = g_Game->get_weeks_played() == 0 ? "No week played yet"
+                                                   : "Week " + std::to_string(g_Game->get_weeks_played());
+
+    // the same as a card, for narrow screens
+    sOfficeCard& money = content.finance_card;
+    money.kicker = "Last week";
+    money.icon = "coins";
+    money.title = signed_gold(finance.profit);
+    money.title_color = finance.profit > 0 ? kit_color::GAIN : finance.profit < 0 ? kit_color::LOSS : kit_color::TEXT_100;
+    money.subtitle = "Profit of your buildings";
+    money.lines.push_back(line("Income", with_thousands(finance.income), kit_color::GAIN));
+    money.lines.push_back(line("Expenses", with_thousands(finance.expenses), kit_color::LOSS));
+    if (!content.buildings.empty()) {
+        auto best = std::max_element(content.buildings.begin(), content.buildings.end(),
+                                     [](const sOfficeBuilding& a, const sOfficeBuilding& b) { return a.profit < b.profit; });
+        auto worst = std::min_element(content.buildings.begin(), content.buildings.end(),
+                                      [](const sOfficeBuilding& a, const sOfficeBuilding& b) { return a.profit < b.profit; });
+        money.lines.push_back(line(best->name, signed_gold(best->profit), kit_color::TEXT_500,
+                                   best->profit > 0 ? kit_color::GAIN : kit_color::TEXT_300, "Your best building last week."));
+        if (worst != best) {
+            money.lines.push_back(line(worst->name, signed_gold(worst->profit), kit_color::TEXT_500,
+                                       worst->profit < 0 ? kit_color::LOSS : kit_color::TEXT_300,
+                                       "Your weakest building last week."));
+        }
+    }
+    money.tooltip = "Only your buildings: gangs, bribes and taxes are paid from your gold and are not counted here.";
+
+    content.cards.push_back(objective_card());
+    content.cards.push_back(gangs_card());
+    content.cards.push_back(dungeon_card());
+    content.cards.push_back(player_card());
+    return content;
+}
+
+std::vector<sOfficeAlert> cScreenPlayerOffice::build_alerts()
+{
+    std::vector<sOfficeAlert> alerts;
+    auto add = [&](EOfficeTone tone, const char* icon, std::string title, std::string detail,
+                   std::vector<sOfficeAction> actions) {
+        sOfficeAlert alert;
+        alert.tone = tone;
+        alert.icon = icon;
+        alert.title = std::move(title);
+        alert.detail = std::move(detail);
+        alert.actions = std::move(actions);
+        alerts.push_back(std::move(alert));
+    };
+    auto action = [](std::string label, const char* icon, std::string tooltip, std::function<void()> run) {
+        return sOfficeAction{std::move(label), icon, std::move(tooltip), std::move(run)};
+    };
+
+    auto& buildings = g_Game->buildings();
+
+    // debt
+    const long long gold = g_Game->gold().ival();
+    if (gold < 0) {
+        const long bank = g_Game->GetBankMoney();
+        add(EOfficeTone::DANGER, "coins", "You are in debt",
+            "Gold " + with_thousands(gold) + (bank > 0 ? DOT + std::string("you have ") + with_thousands(bank) + " in the bank"
+                                                      : DOT + std::string("the costs come every week")),
+            {action("Bank", "b-bank", "Take gold out of the bank, or put it in.", [this]() { open_town("Bank"); })});
+    }
+
+    // the girls
+    std::vector<sGirlAt> hurt, tired, unhappy;
+    for (int i = 0; i < buildings.num_buildings(); ++i) {
+        cBuilding* building = &buildings.get_building(i);
+        building->girls().visit([&](const sGirl& girl) {
+            if (girl.is_dead()) return;
+            auto shared = std::const_pointer_cast<sGirl>(girl.shared_from_this());
+            if (girl.health() <= HURT) hurt.push_back({shared, building, girl.health()});
+            else if (girl.tiredness() >= EXHAUSTED) tired.push_back({shared, building, girl.tiredness()});
+            if (girl.happiness() <= UNHAPPY) unhappy.push_back({shared, building, girl.happiness()});
+        });
+    }
+    std::stable_sort(hurt.begin(), hurt.end(), [](const sGirlAt& a, const sGirlAt& b) { return a.value < b.value; });
+    std::stable_sort(tired.begin(), tired.end(), [](const sGirlAt& a, const sGirlAt& b) { return a.value > b.value; });
+    std::stable_sort(unhappy.begin(), unhappy.end(), [](const sGirlAt& a, const sGirlAt& b) { return a.value < b.value; });
+    auto name_value = [](const sGirlAt& g) { return g.girl->FirstName() + " " + std::to_string(g.value); };
+
+    if (hurt.size() == 1) {
+        const sGirlAt g = hurt.front();
+        add(EOfficeTone::DANGER, "health", g.girl->FullName() + " is badly hurt",
+            "Health " + std::to_string(g.value) + DOT + g.building->name() + DOT + jobs_text(*g.girl),
+            {action("Open", "girls", "Her details: health, jobs and items.", [this, g]() { open_girl(g.girl, g.building); }),
+             action("Girls", "list", "Change her jobs, e.g. to rest.", [this, g]() { open_girls(g.building); })});
+    } else if (hurt.size() > 1) {
+        const sGirlAt g = hurt.front();
+        add(EOfficeTone::DANGER, "health", std::to_string(hurt.size()) + " girls are badly hurt",
+            "Health: " + names(hurt, name_value),
+            {action("Girls", "list", "The girls of " + g.building->name() + ", where the worst hurt works.",
+                    [this, g]() { open_girls(g.building); }),
+             action("Open " + g.girl->FirstName(), "girls", "The worst hurt of them.",
+                    [this, g]() { open_girl(g.girl, g.building); })});
+    }
+
+    // prisoners who could die
+    std::vector<sGirlAt> prisoners;
+    for (auto& prisoner : g_Game->dungeon().girls()) {
+        if (prisoner.m_Girl && !prisoner.m_Girl->is_dead() && prisoner.m_Girl->health() <= HURT) {
+            prisoners.push_back({prisoner.m_Girl, nullptr, prisoner.m_Girl->health()});
+        }
+    }
+    if (!prisoners.empty()) {
+        add(EOfficeTone::DANGER, "dungeon",
+            prisoners.size() == 1 ? prisoners.front().girl->FullName() + " is badly hurt in the dungeon"
+                                  : std::to_string(prisoners.size()) + " prisoners are badly hurt",
+            "Health: " + names(prisoners, name_value),
+            {action("Dungeon", "dungeon", "Your prisoners.", [this]() { push_window("Dungeon"); })});
+    }
+
+    // what went wrong last week
+    int dangers = 0;
+    for (int i = 0; i < buildings.num_buildings(); ++i) {
+        cBuilding& building = buildings.get_building(i);
+        if (building.m_Events.HasDanger()) ++dangers;
+        building.girls().visit([&](const sGirl& girl) { if (girl.GetEvents().HasDanger()) ++dangers; });
+    }
+    if (dangers > 0) {
+        add(EOfficeTone::DANGER, "warning",
+            dangers == 1 ? "Something dangerous happened last week" : std::to_string(dangers) + " dangerous events last week",
+            "The week summary lists them first",
+            {action("Read", "list", "The week summary, only what needs you.", [this]() { open_summary(true); })});
+    }
+
+    // runaways
+    const auto& runaways = g_Game->GetRunaways();
+    if (!runaways.empty()) {
+        std::vector<std::string> list;
+        for (const auto& girl : runaways) list.push_back(girl->FullName());
+        add(EOfficeTone::WARNING, "exit",
+            runaways.size() == 1 ? list.front() + " ran away" : std::to_string(runaways.size()) + " girls ran away",
+            "A gang on \"Finding escaped girls\" can bring them back",
+            {action("Gangs", "gangs", "Send a gang to find them.", [this]() { push_window("Gangs"); })});
+    }
+
+    // the buildings
+    std::vector<cBuilding*> losing, filthy, unguarded;
+    for (int i = 0; i < buildings.num_buildings(); ++i) {
+        cBuilding* building = &buildings.get_building(i);
+        if (building->m_Finance.total_profit() < 0) losing.push_back(building);
+        if (building->filthiness() >= FILTHY) filthy.push_back(building);
+        if (unsafe(*building)) unguarded.push_back(building);
+    }
+    std::stable_sort(losing.begin(), losing.end(), [](cBuilding* a, cBuilding* b) {
+        return a->m_Finance.total_profit() < b->m_Finance.total_profit();
+    });
+    std::stable_sort(filthy.begin(), filthy.end(), [](cBuilding* a, cBuilding* b) { return a->filthiness() > b->filthiness(); });
+    if (!losing.empty()) {
+        cBuilding* b = losing.front();
+        const auto& f = b->m_Finance;
+        add(EOfficeTone::WARNING, "loss",
+            losing.size() == 1 ? b->name() + " lost " + with_thousands(-f.total_profit()) + " last week"
+                               : std::to_string(losing.size()) + " buildings lost money last week",
+            losing.size() == 1 ? "Income " + with_thousands(f.total_earned()) + DOT + "expenses " + with_thousands(f.total_upkeep())
+                               : names(losing, [](cBuilding* x) { return x->name() + " " + with_thousands(x->m_Finance.total_profit()); }),
+            {action("Manage", "buildings", "Its girls, rooms and money.", [this, b]() { manage(b); })});
+    }
+    if (!filthy.empty()) {
+        cBuilding* b = filthy.front();
+        add(EOfficeTone::WARNING, "filth",
+            filthy.size() == 1 ? b->name() + " is filthy" : std::to_string(filthy.size()) + " buildings are filthy",
+            filthy.size() == 1 ? "Filth " + std::to_string(b->filthiness()) + DOT + "a girl on a cleaning job brings it down"
+                               : names(filthy, [](cBuilding* x) { return x->name() + " " + std::to_string(x->filthiness()); }),
+            {action("Girls", "list", "Give a girl of " + b->name() + " a cleaning job.", [this, b]() { open_girls(b); })});
+    }
+    if (!unguarded.empty()) {
+        cBuilding* b = unguarded.front();
+        add(EOfficeTone::WARNING, "shield-low",
+            unguarded.size() == 1 ? b->name() + " has low security" : std::to_string(unguarded.size()) + " brothels have low security",
+            unguarded.size() == 1 ? "Security " + std::to_string(b->security()) + DOT + "a girl on security raises it"
+                                  : names(unguarded, [](cBuilding* x) { return x->name() + " " + std::to_string(x->security()); }),
+            {action("Girls", "list", "Give a girl of " + b->name() + " a security job.", [this, b]() { open_girls(b); })});
+    }
+
+    if (!tired.empty()) {
+        const sGirlAt g = tired.front();
+        add(EOfficeTone::WARNING, "tiredness",
+            tired.size() == 1 ? g.girl->FullName() + " is exhausted" : std::to_string(tired.size()) + " girls are exhausted",
+            tired.size() == 1 ? "Tiredness " + std::to_string(g.value) + DOT + g.building->name() + DOT + "rest helps"
+                              : "Tiredness: " + names(tired, name_value),
+            {action("Girls", "list", "Let them rest for a shift.", [this, g]() { open_girls(g.building); })});
+    }
+    if (!unhappy.empty()) {
+        const sGirlAt g = unhappy.front();
+        add(EOfficeTone::WARNING, "happiness",
+            unhappy.size() == 1 ? g.girl->FullName() + " is unhappy" : std::to_string(unhappy.size()) + " girls are unhappy",
+            unhappy.size() == 1 ? "Happiness " + std::to_string(g.value) + DOT + g.building->name()
+                                : "Happiness: " + names(unhappy, name_value),
+            {action("Open", "girls", "Her details.", [this, g]() { open_girl(g.girl, g.building); })});
+    }
+
+    // the objective
+    if (sObjective* obj = g_Game->get_objective()) {
+        if (obj->m_Limit >= 0 && obj->m_Limit <= DEADLINE) {
+            std::string text = get_objective();
+            text = text.substr(0, text.find('\n'));
+            add(EOfficeTone::WARNING, "flag",
+                obj->m_Limit <= 1 ? "Objective: last week" : "Objective: " + std::to_string(obj->m_Limit) + " weeks left",
+                text, {});
+        }
+    }
+
+    // chances
+    int free_rooms = 0;
+    std::vector<cBuilding*> with_rooms;
+    for (int i = 0; i < buildings.num_buildings(); ++i) {
+        cBuilding* building = &buildings.get_building(i);
+        if (building->type() != BuildingType::BROTHEL) continue;
+        const int free = building->num_rooms() - building->num_girls();
+        if (free > 0) {
+            free_rooms += free;
+            with_rooms.push_back(building);
+        }
+    }
+    if (free_rooms > 0) {
+        add(EOfficeTone::INFO, "free-room",
+            with_rooms.size() == 1 ? plural(free_rooms, "free room", "free rooms") + " in " + with_rooms.front()->name()
+                                   : plural(free_rooms, "free room", "free rooms") + " in " + std::to_string(with_rooms.size()) + " brothels",
+            "Empty rooms still cost upkeep",
+            {action("Slave market", "b-slave-market", "Buy girls for the empty rooms.", [this]() { open_town("Slave Market"); })});
+    }
+    if (g_Game->CanWalkAround()) {
+        add(EOfficeTone::INFO, "walk", "You can walk around town",
+            std::string("Once a week") + DOT + "you may meet a girl who wants to work for you",
+            {action("Walk", "walk", "Walk around town now.", [this]() { walk_around(); })});
+    }
+
+    // the most urgent first
+    std::stable_sort(alerts.begin(), alerts.end(), [](const sOfficeAlert& a, const sOfficeAlert& b) {
+        return a.tone > b.tone;
+    });
+    return alerts;
+}
+
+sOfficeCard cScreenPlayerOffice::objective_card()
+{
+    sOfficeCard card;
+    card.kicker = "Objective";
+    card.icon = "flag";
+    sObjective* obj = g_Game->get_objective();
+    if (!obj) {
+        card.title = "None right now";
+        card.title_color = kit_color::TEXT_300;
+        card.subtitle = "A new one can come any week";
+        return card;
+    }
+    const int target = obj->m_Target;
+    int now = -1;
+    switch (obj->m_Objective) {
+        case OBJECTIVE_REACHGOLDTARGET:
+            card.title = "Bank " + with_thousands(target) + " gold";
+            now = (int)std::min<long>(g_Game->GetBankMoney(), 2000000000L);
+            break;
+        case OBJECTIVE_GETNEXTBROTHEL:
+            card.title = "Buy the next brothel";
+            break;
+        case OBJECTIVE_LAUNCHSUCCESSFULATTACK:
+            card.title = "Win an attack";
+            break;
+        case OBJECTIVE_HAVEXGOONS:
+            card.title = "Have " + plural(target, "gang", "gangs");
+            now = g_Game->gang_manager().GetNumGangs();
+            break;
+        case OBJECTIVE_STEALXAMOUNTOFGOLD:
+            card.title = "Steal " + with_thousands(target) + " gold";
+            now = obj->m_SoFar;
+            break;
+        case OBJECTIVE_CAPTUREXCATACOMBGIRLS:
+            card.title = "Capture " + std::to_string(target) + " catacomb girls";
+            now = obj->m_SoFar;
+            break;
+        case OBJECTIVE_HAVEXMONSTERGIRLS:
+            card.title = "Have " + std::to_string(target) + " monster girls";
+            now = get_total_player_monster_girls();
+            break;
+        case OBJECTIVE_KIDNAPXGIRLS:
+            card.title = "Kidnap " + plural(target, "girl", "girls");
+            now = obj->m_SoFar;
+            break;
+        case OBJECTIVE_EXTORTXNEWBUSINESS:
+            card.title = "Control " + plural(target, "business", "businesses");
+            now = obj->m_SoFar;
+            break;
+        case OBJECTIVE_HAVEXAMOUNTOFGIRLS:
+            card.title = "Have " + plural(target, "girl", "girls");
+            now = get_total_player_girls();
+            break;
+        default:
+            card.title = "Objective";
+            break;
+    }
+    const std::string time = obj->m_Limit < 0 ? "No time limit"
+                                              : obj->m_Limit <= 1 ? "Last week" : std::to_string(obj->m_Limit) + " weeks left";
+    card.subtitle = time;
+    if (now >= 0 && target > 0) {
+        card.lines.push_back(line("Now", with_thousands(now), now >= target ? kit_color::GAIN : kit_color::WARN));
+        card.lines.push_back(line("Goal", with_thousands(target), kit_color::INFO));
+        card.progress = std::clamp((float)now / (float)target, 0.f, 1.f);
+        card.progress_left = with_thousands(now) + " / " + with_thousands(target);
+        card.progress_right = obj->m_Limit < 0 ? "" : time;
+    }
+    if (obj->m_Limit >= 0) {
+        card.lines.push_back(line("Time left", time, obj->m_Limit <= DEADLINE ? kit_color::WARN : kit_color::INFO,
+                                  obj->m_Limit <= DEADLINE ? kit_color::WARN : kit_color::TEXT_300));
+    }
+    card.tooltip = get_objective();
+    return card;
+}
+
+sOfficeCard cScreenPlayerOffice::gangs_card()
+{
+    sOfficeCard card;
+    card.kicker = "Gangs";
+    card.icon = "gangs";
+    auto& gangs = g_Game->gang_manager().GetPlayerGangs();
+    int men = 0;
+    for (const auto& gang : gangs) men += gang->m_Num;
+    if (gangs.empty()) {
+        card.title = "No gangs";
+        card.title_color = kit_color::TEXT_300;
+        card.subtitle = "Hire one to guard and earn";
+    } else {
+        card.title = plural((long long)gangs.size(), "gang", "gangs");
+        card.subtitle = plural(men, "man", "men") + DOT + plural(g_Game->gang_manager().GetNumBusinessExtorted(),
+                                                                  "business", "businesses");
+        for (const auto& gang : gangs) {
+            card.lines.push_back(line(gang->name(), mission_name(gang->m_MissionID), kit_color::INFO, kit_color::TEXT_300,
+                                      plural(gang->m_Num, "man", "men") + ", " + mission_name(gang->m_MissionID) + "."));
+        }
+    }
+    card.actions.push_back(sOfficeAction{"Gangs", "gangs", "Hire gangs, send them on missions and equip them.",
+                                         [this]() { push_window("Gangs"); }});
+    return card;
+}
+
+sOfficeCard cScreenPlayerOffice::dungeon_card()
+{
+    sOfficeCard card;
+    card.kicker = "Dungeon";
+    card.icon = "dungeon";
+    cDungeon& dungeon = g_Game->dungeon();
+    const int girls = dungeon.GetNumGirls();
+    const int customers = dungeon.GetNumCusts();
+    if (girls + customers == 0) {
+        card.title = "Empty";
+        card.title_color = kit_color::TEXT_300;
+        card.subtitle = "No prisoners";
+    } else {
+        card.title = plural(girls + customers, "prisoner", "prisoners");
+        card.subtitle = plural(girls, "girl", "girls") + DOT + plural(customers, "customer", "customers");
+        for (auto& prisoner : dungeon.girls()) {
+            if (!prisoner.m_Girl) continue;
+            const bool hurt = prisoner.m_Girl->health() <= HURT;
+            card.lines.push_back(line(prisoner.m_Girl->FullName(),
+                                      prisoner.m_Weeks == 0 ? std::string("new") : plural(prisoner.m_Weeks, "week", "weeks"),
+                                      hurt ? kit_color::LOSS : kit_color::TEXT_500, kit_color::TEXT_300,
+                                      "Health " + std::to_string(prisoner.m_Girl->health()) + ", " +
+                                      plural(prisoner.m_Weeks, "week", "weeks") + " in the dungeon."));
+        }
+    }
+    card.actions.push_back(sOfficeAction{"Dungeon", "dungeon", "Your prisoners: break, release or sell them.",
+                                         [this]() { push_window("Dungeon"); }});
+    return card;
+}
+
+sOfficeCard cScreenPlayerOffice::player_card()
+{
+    sOfficeCard card;
+    card.kicker = "You";
+    card.icon = "crown";
+    const int talks = g_Game->GetTalkCount();
+    if (g_Game->allow_cheats()) {
+        card.title = "Unlimited interactions";
+        card.subtitle = "Cheats are on";
+    } else {
+        card.title = plural(talks, "interaction", "interactions") + " left";
+        card.title_color = talks > 0 ? kit_color::TEXT_100 : kit_color::WARN;
+        card.subtitle = "More cost 1 000 gold each";
+    }
+    card.tooltip = "You need an interaction each time you talk to a girl. You get new ones every week.";
+    card.lines.push_back(line("Bank", with_thousands(g_Game->GetBankMoney()), kit_color::BRASS));
+    card.lines.push_back(line("Disposition", g_Game->player().disposition_text(), kit_color::INFO));
+    card.lines.push_back(line("Suspicion", g_Game->player().suss_text(), kit_color::INFO));
+    card.lines.push_back(line("Beasts", std::to_string(g_Game->storage().beasts()), kit_color::TEXT_500));
+    if (g_Game->GetNumRunaways() > 0) {
+        card.lines.push_back(line("Runaways", std::to_string(g_Game->GetNumRunaways()), kit_color::LOSS, kit_color::LOSS));
+    }
+    card.widget_rows = 1;
+    return card;
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+//  Drawing and input
+// ---------------------------------------------------------------------------------------------------------------------
+
+void cScreenPlayerOffice::update_area()
+{
+    const CGraphics& gfx = window_manager().GetGraphics();
+    const int top = HasHud() ? window_manager().GetTheme().hud_height() : 0;
+    SDL_Rect area{0, top, gfx.GetWidth(), gfx.GetHeight() - top};
+    const SDL_Rect& now = m_View->Area();
+    if (area.x != now.x || area.y != now.y || area.w != now.w || area.h != now.h) m_View->SetArea(area);
+
+    // the buttons of the title row, at their own widths
+    int width = 0;
+    int shown = 0;
+    for (int id : {m_TurnSummary_id, m_Settings_id, m_Menu_id}) {
+        cUIWidget* widget = id >= 0 ? GetWidget(id) : nullptr;
+        if (!widget || widget->IsHidden()) continue;
+        width += widget->GetWidth();
+        ++shown;
+    }
+    if (shown > 1) width += (shown - 1) * window_manager().GetTheme().ui_px(8);
+    m_View->SetHeaderWidth(width);
+}
+
+void cScreenPlayerOffice::place_widgets()
+{
+    if (!m_View) return;
+    const cTheme& theme = window_manager().GetTheme();
+    const SDL_Rect header = m_View->HeaderButtons();
+    int x = header.x;
+    for (int id : {m_TurnSummary_id, m_Settings_id, m_Menu_id}) {
+        cUIWidget* widget = id >= 0 ? GetWidget(id) : nullptr;
+        if (!widget || widget->IsHidden()) continue;
+        widget->SetPosition(x, header.y, widget->GetWidth(), header.h);
+        x += widget->GetWidth() + theme.ui_px(8);
+    }
+
+    // Buy 1 and Buy 10 at the bottom of the player's card
+    const auto& cards = m_View->Cards();
+    for (int c = 0; c < (int)cards.size(); ++c) {
+        if (cards[c]->widget_rows <= 0) continue;
+        const SDL_Rect row = m_View->CardWidgets(c);
+        const int gap = theme.ui_px(8);
+        const int w = (row.w - gap) / 2;
+        if (cUIWidget* one = m_BuyInteract_id >= 0 ? GetWidget(m_BuyInteract_id) : nullptr) {
+            one->SetPosition(row.x, row.y, w, row.h);
+        }
+        if (cUIWidget* ten = m_BuyInteract10_id >= 0 ? GetWidget(m_BuyInteract10_id) : nullptr) {
+            ten->SetPosition(row.x + w + gap, row.y, row.w - w - gap, row.h);
+        }
+    }
+}
+
+bool cScreenPlayerOffice::widget_at(int x, int y) const
+{
+    for (const auto& widget : m_Widgets) {
+        if (widget->IsHidden()) continue;
+        if (widget->IsOver(x, y)) return true;
+    }
+    return false;
+}
+
+void cScreenPlayerOffice::Draw(const CGraphics& gfx)
+{
+    if (!m_View) {
+        cPlayerOfficeScreenBase::Draw(gfx);
+        return;
+    }
+    place_widgets();
+    m_View->Draw();
+    for (auto& widget : m_Widgets) widget->Draw(gfx);
+}
+
+void cScreenPlayerOffice::MouseClick(int x, int y, bool down)
+{
+    if (!m_View) {
+        cPlayerOfficeScreenBase::MouseClick(x, y, down);
+        return;
+    }
+    if (down) {
+        m_ClickOnWidget = widget_at(x, y);
+        if (m_ClickOnWidget || !m_View->MouseDown(x, y)) cPlayerOfficeScreenBase::MouseClick(x, y, down);
+        return;
+    }
+    if (m_ClickOnWidget) {
+        m_ClickOnWidget = false;
+        cPlayerOfficeScreenBase::MouseClick(x, y, down);
+        return;
+    }
+    if (!m_View->MouseUp(x, y)) cPlayerOfficeScreenBase::MouseClick(x, y, down);
+}
+
+void cScreenPlayerOffice::MouseWheel(int x, int y, bool down)
+{
+    if (m_View && !widget_at(x, y) && m_View->Wheel(x, y, down)) return;
+    cPlayerOfficeScreenBase::MouseWheel(x, y, down);
+}
+
+void cScreenPlayerOffice::UpdateWindow(int x, int y)
+{
+    cPlayerOfficeScreenBase::UpdateWindow(x, y);
+    if (!m_View) return;
+    if (widget_at(x, y)) m_View->MouseMove(-1, -1);
+    else m_View->MouseMove(x, y);
+}
+
+void cScreenPlayerOffice::OnKeyPress(SDL_Keysym keysym)
+{
+    if (m_View && m_View->Key(keysym)) {
+        MarkKeyHandled();
+        return;
+    }
+    cPlayerOfficeScreenBase::OnKeyPress(keysym);
+}
+
+bool cScreenPlayerOffice::GetCustomTooltip(int x, int y, const void*& key, sTooltipContent& content) const
+{
+    if (!m_View || widget_at(x, y)) return false;
+    return m_View->TooltipAt(x, y, key, content);
+}
+
+std::shared_ptr<cInterfaceWindow> screens::cPlayerOfficeScreenBase::create() {
+    return std::make_shared<cScreenPlayerOffice>();
+}
 
 static std::string fmt_objective(std::stringstream &ss, std::string desc, int limit, int sofar = -1)
 {

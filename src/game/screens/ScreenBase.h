@@ -706,16 +706,10 @@ namespace screens {
             virtual void setup_callbacks() = 0;
     
         protected:
-            int m_Background_id      = -1;
-            int m_BuildingList_id    = -1;
             int m_BuyInteract10_id   = -1;
             int m_BuyInteract_id     = -1;
-            int m_D_id               = -1;
-            int m_DateLbl_id         = -1;
             int m_Dungeon_id         = -1;
             int m_GangManagement_id  = -1;
-            int m_InfoLbl_id         = -1;
-            int m_InteractText_id    = -1;
             int m_InventoryBtn_id    = -1;
             int m_Menu_id            = -1;
             int m_NextWeek_id        = -1;

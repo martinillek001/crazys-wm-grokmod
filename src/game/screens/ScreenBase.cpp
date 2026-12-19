@@ -485,16 +485,10 @@ void cMovieMarketScreenBase::set_ids() {
 cPlayerOfficeScreenBase::cPlayerOfficeScreenBase() : cGameWindow("player_office_screen.xml") { };
 
 void cPlayerOfficeScreenBase::set_ids() {
-    m_Background_id      = get_id("Background");
-    m_BuildingList_id    = get_id("BuildingList");
     m_BuyInteract10_id   = get_id("BuyInteract10");
     m_BuyInteract_id     = get_id("BuyInteract");
-    m_D_id               = get_id("d");
-    m_DateLbl_id         = get_id("DateLbl");
     m_Dungeon_id         = get_id("Dungeon");
     m_GangManagement_id  = get_id("Gang Management");
-    m_InfoLbl_id         = get_id("InfoLbl");
-    m_InteractText_id    = get_id("InteractText");
     m_InventoryBtn_id    = get_id("InventoryButton");
     m_Menu_id            = get_id("Menu");
     m_NextWeek_id        = get_id("Next Week");

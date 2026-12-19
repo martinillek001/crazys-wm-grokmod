@@ -1,0 +1,509 @@
+/*
+ * Tests for the office: what needs attention (in order, with buttons that open where it is fixed), the buildings, the
+ * money of last week, the cards, the keys and the buttons the screen places itself. Drawing uses SDL's "dummy" video
+ * driver, so it needs neither a display nor a graphics card. If the video cannot be initialized, the tests do nothing.
+ * If the environment variable WM_UI_SHOTS is set to a folder, screenshots are written there.
+ */
+#include <cstdlib>
+#include <memory>
+#include <string>
+#include <SDL.h>
+#include "doctest.h"
+#include "IGame.h"
+#include "cGangs.h"
+#include "cGangManager.hpp"
+#include "buildings/cBuildingManager.h"
+#include "buildings/cDungeon.h"
+#include "buildings/brothel/cBrothel.h"
+#include "buildings/house/cHouse.h"
+#include "character/sGirl.h"
+#include "interface/CGraphics.h"
+#include "interface/cTheme.h"
+#include "interface/cTooltip.h"
+#include "interface/cWindowManager.h"
+#include "screens/cScreenBrothelManagement.h"
+#include "screens/cScreenPlayerOffice.h"
+#include "screens/cOfficeView.h"
+#include "screens/cHud.h"
+#include "widgets/cButton.h"
+
+extern std::unique_ptr<IGame> g_Game;
+
+namespace {
+    class cEmptyScreen : public cInterfaceWindow {
+    public:
+        explicit cEmptyScreen(std::string name) : cInterfaceWindow(std::move(name)) {}
+        void process() override {}
+    };
+
+    struct sSilentSink : public IMessageSink {
+        void message(const std::string& text, int) override { messages.push_back(text); }
+        void error(const std::string&) override {}
+        std::vector<std::string> messages;
+    };
+
+    std::shared_ptr<sGirl> make_girl(const char* first, const char* last) {
+        auto girl = std::make_shared<sGirl>(false);
+        girl->SetName(first, "", last);
+        girl->set_stat(STAT_HEALTH, 100);
+        girl->set_stat(STAT_HAPPINESS, 100);
+        girl->set_stat(STAT_TIREDNESS, 0);
+        return girl;
+    }
+
+    /// A game with a brothel (a hurt girl, an unhappy one, filth, free rooms, money lost), a house, a gang and a
+    /// prisoner, and the office on top.
+    struct sOfficeUi {
+        explicit sOfficeUi(int width = 1920, int height = 1080, bool problems = true) : width(width), height(height) {
+            previous = std::move(g_Game);
+            g_Game = IGame::CreateGame();
+            sink = std::make_shared<sSilentSink>();
+            g_Game->set_message_sink(sink);
+            g_Game->NewGame([](std::string) {});
+            brothel = &g_Game->buildings().AddBuilding(std::unique_ptr<cBuilding>(new sBrothel()));
+            brothel->m_NumRooms = 20;
+            brothel->set_name("The Golden Rose");
+            house = &g_Game->buildings().AddBuilding(std::unique_ptr<cBuilding>(new sHouse()));
+            house->m_NumRooms = 20;
+            house->set_name("Your House");
+            if (problems) add_problems();
+
+            SDL_setenv("SDL_VIDEODRIVER", "dummy", 1);
+            SDL_setenv("SDL_AUDIODRIVER", "dummy", 1);
+            if (!gfx.InitGraphics("test", width, height, false)) return;
+            auto theme = std::make_unique<cTheme>();
+            theme->load("Default");
+            gfx.SetTheme(*theme);
+            InitInterface(&gfx, std::move(theme));
+            window_manager().SetActiveBuilding(brothel);
+            window_manager().SetHud(std::make_shared<cHud>());
+            for (const char* name : {"Girl Details", "Girl Management", "Building Management", "Brothel Management",
+                                     "Gangs", "Dungeon", "Town", "Slave Market", "Bank", "Turn Summary",
+                                     "UserSettings", "Game Menu", "Item Management"}) {
+                auto empty = std::make_shared<cEmptyScreen>(name);
+                empty->SetHasHud(true);
+                window_manager().add_window(empty);
+            }
+            auto made = std::make_shared<cScreenPlayerOffice>();
+            made->SetHasHud(true);
+            screen = made.get();
+            window_manager().add_window(made);
+            window_manager().PopAll();
+            window_manager().push("Player's Office");
+            window_manager().UpdateCurrent();
+            ok = true;
+        }
+        ~sOfficeUi() {
+            if (ok) ShutdownInterface();
+            g_Game = std::move(previous);
+        }
+
+        void add_problems() {
+            ivy = make_girl("Ivy", "Thorne");
+            ivy->set_stat(STAT_HEALTH, 22);
+            brothel->add_girl(ivy);
+            mela = make_girl("Mela", "Ross");
+            mela->set_stat(STAT_HAPPINESS, 20);
+            brothel->add_girl(mela);
+            brothel->add_girl(make_girl("Lyra", "Vale"));
+            brothel->m_Filthiness = 64;
+            brothel->m_SecurityLevel = 50;
+            brothel->m_Finance.brothel_work(4200);
+            brothel->m_Finance.building_upkeep(5000);
+            house->m_Finance.brothel_work(900);
+
+            auto gang = std::make_unique<sGang>("The Red Fist");
+            gang->m_Num = 12;
+            gang->m_MissionID = MISS_GUARDING;
+            g_Game->gang_manager().AddGang(std::move(gang));
+
+            auto prisoner = make_girl("Sable", "Night");
+            g_Game->dungeon().AddGirl(prisoner, DUNGEON_GIRLWHIM);
+        }
+
+        cOfficeView& view() { return screen->view(); }
+        const std::vector<sOfficeAlert>& alerts() { return view().Content().alerts; }
+        int alert(const std::string& title) {
+            for (std::size_t i = 0; i < alerts().size(); ++i) {
+                if (alerts()[i].title == title) return (int)i;
+            }
+            return -1;
+        }
+        std::string top() { return window_manager().GetWindow()->name(); }
+        void back_to_office() {
+            window_manager().PopToWindow("Player's Office");
+            window_manager().UpdateCurrent();
+        }
+        cUIWidget* widget(int id) { return screen->GetWidget(id); }
+
+        void move(int x, int y) { window_manager().UpdateMouseMovement(x, y); }
+        void click(int x, int y) {
+            move(x, y);
+            window_manager().OnMouseClick(x, y, true);
+            window_manager().OnMouseClick(x, y, false);
+        }
+        void click(const SDL_Rect& r) { REQUIRE(r.w > 0); click(r.x + r.w / 2, r.y + r.h / 2); }
+        void click(cUIWidget* w) { REQUIRE(w); click(SDL_Rect{w->GetXPos(), w->GetYPos(), w->GetWidth(), w->GetHeight()}); }
+        void press(SDL_Keycode key, Uint16 mod = KMOD_NONE) {
+            SDL_Keysym sym{SDL_GetScancodeFromKey(key), key, mod, 0};
+            window_manager().OnKeyEvent(sym, true);
+            window_manager().OnKeyEvent(sym, false);
+        }
+        void save(const std::string& name) {
+            const char* folder = std::getenv("WM_UI_SHOTS");
+            window_manager().UpdateCurrent();
+            if (!folder) return;
+            SDL_Renderer* renderer = gfx.GetRenderer();
+            SDL_SetRenderDrawColor(renderer, 20, 17, 26, 255);
+            SDL_RenderClear(renderer);
+            window_manager().Draw();
+            SDL_Surface* shot = SDL_CreateRGBSurfaceWithFormat(0, width, height, 32, SDL_PIXELFORMAT_ARGB8888);
+            SDL_RenderReadPixels(renderer, nullptr, SDL_PIXELFORMAT_ARGB8888, shot->pixels, shot->pitch);
+            SDL_SaveBMP(shot, (std::string(folder) + "/" + name + ".bmp").c_str());
+            SDL_FreeSurface(shot);
+        }
+
+        int width;
+        int height;
+        CGraphics gfx;
+        bool ok = false;
+        std::unique_ptr<IGame> previous;
+        std::shared_ptr<sSilentSink> sink;
+        cBuilding* brothel = nullptr;
+        cBuilding* house = nullptr;
+        std::shared_ptr<sGirl> ivy;
+        std::shared_ptr<sGirl> mela;
+        cScreenPlayerOffice* screen = nullptr;
+    };
+
+    bool inside(const SDL_Rect& inner, const SDL_Rect& outer) {
+        return inner.x >= outer.x && inner.y >= outer.y && inner.x + inner.w <= outer.x + outer.w &&
+               inner.y + inner.h <= outer.y + outer.h;
+    }
+
+    bool overlaps(const SDL_Rect& a, const SDL_Rect& b) {
+        return a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
+    }
+
+    SDL_Rect rect_of(cUIWidget* w) { return SDL_Rect{w->GetXPos(), w->GetYPos(), w->GetWidth(), w->GetHeight()}; }
+}
+
+TEST_CASE("the office shows what needs attention first") {
+    sOfficeUi ui;
+    if (!ui.ok) return;
+    const auto& alerts = ui.alerts();
+
+    // dangers first, then warnings, then chances
+    int hurt = ui.alert("Ivy Thorne is badly hurt");
+    int filthy = ui.alert("The Golden Rose is filthy");
+    int unhappy = ui.alert("Mela Ross is unhappy");
+    int losing = ui.alert("The Golden Rose lost 800 last week");
+    int rooms = ui.alert("17 free rooms in The Golden Rose");
+    REQUIRE(hurt == 0);
+    REQUIRE(filthy > 0);
+    REQUIRE(unhappy > 0);
+    REQUIRE(losing > 0);
+    REQUIRE(rooms > 0);
+    CHECK(alerts[hurt].tone == EOfficeTone::DANGER);
+    CHECK(alerts[hurt].detail.find("Health 22") == 0);
+    CHECK(alerts[filthy].tone == EOfficeTone::WARNING);
+    CHECK(alerts[filthy].detail.find("Filth 64") == 0);
+    CHECK(alerts[rooms].tone == EOfficeTone::INFO);
+    CHECK(losing < rooms);
+    CHECK(unhappy < rooms);
+    for (std::size_t i = 1; i < alerts.size(); ++i) CHECK(alerts[i - 1].tone >= alerts[i].tone);
+    // nothing that is fine
+    CHECK(ui.alert("Lyra Vale is unhappy") < 0);
+    CHECK(ui.alert("The Golden Rose has low security") < 0);
+
+    // the buildings with their numbers, the money of last week
+    const auto& content = ui.view().Content();
+    REQUIRE(content.buildings.size() == 2);
+    CHECK(content.buildings[0].name == "The Golden Rose");
+    CHECK(content.buildings[0].active);
+    CHECK(content.buildings[0].girls == 3);
+    CHECK(content.buildings[0].dirty);
+    CHECK(content.buildings[0].profit == -800);
+    CHECK_FALSE(content.buildings[1].active);
+    CHECK(content.finance.income == 5100);
+    CHECK(content.finance.expenses == 5000);
+    CHECK(content.finance.profit == 100);
+    REQUIRE(content.finance.income_by.size() == 2);
+    CHECK(content.finance.income_by[0].label == "The Golden Rose");
+
+    // the cards
+    REQUIRE(content.cards.size() == 4);
+    CHECK(content.cards[0].kicker == "Objective");
+    CHECK(content.cards[1].kicker == "Gangs");
+    CHECK(content.cards[1].title == "1 gang");
+    REQUIRE(content.cards[1].lines.size() == 1);
+    CHECK(content.cards[1].lines[0].label == "The Red Fist");
+    CHECK(content.cards[2].kicker == "Dungeon");
+    CHECK(content.cards[2].title == "1 prisoner");
+    CHECK(content.cards[3].kicker == "You");
+    ui.save("office_1080p");
+}
+
+TEST_CASE("each line of the office opens where it is fixed") {
+    sOfficeUi ui;
+    if (!ui.ok) return;
+    window_manager().SetActiveBuilding(ui.house);
+    ui.screen->refresh();
+
+    // the hurt girl: her details, in her building
+    int hurt = ui.alert("Ivy Thorne is badly hurt");
+    REQUIRE(hurt >= 0);
+    REQUIRE(ui.alerts()[hurt].actions.size() == 2);
+    CHECK(ui.alerts()[hurt].actions[0].label == "Open");
+    ui.click(ui.view().ActionRect(hurt, 0));
+    CHECK(ui.top() == "Girl Details");
+    CHECK(window_manager().GetActiveGirl() == ui.ivy);
+    CHECK(window_manager().GetActiveBuilding() == ui.brothel);
+    ui.back_to_office();
+
+    // or the girls of her building
+    ui.click(ui.view().ActionRect(ui.alert("Ivy Thorne is badly hurt"), 1));
+    CHECK(ui.top() == "Girl Management");
+    ui.back_to_office();
+
+    // a filthy building: its girls, to give one a cleaning job
+    window_manager().SetActiveBuilding(ui.house);
+    ui.screen->refresh();
+    int filthy = ui.alert("The Golden Rose is filthy");
+    REQUIRE(filthy >= 0);
+    ui.click(ui.view().ActionRect(filthy, 0));
+    CHECK(ui.top() == "Girl Management");
+    CHECK(window_manager().GetActiveBuilding() == ui.brothel);
+    ui.back_to_office();
+
+    // money lost: the building
+    ui.click(ui.view().ActionRect(ui.alert("The Golden Rose lost 800 last week"), 0));
+    CHECK(ui.top() == "Building Management");
+    ui.back_to_office();
+
+    // free rooms: the slave market, over the town
+    ui.click(ui.view().ActionRect(ui.alert("17 free rooms in The Golden Rose"), 0));
+    CHECK(ui.top() == "Slave Market");
+    window_manager().Pop();
+    CHECK(ui.top() == "Town");
+    ui.back_to_office();
+
+    // a building row opens the building, and makes it the active one
+    ui.click(ui.view().BuildingRect(1));
+    CHECK(ui.top() == "Building Management");
+    CHECK(window_manager().GetActiveBuilding() == ui.house);
+    ui.back_to_office();
+
+    // the buttons of the cards
+    ui.click(ui.view().CardActionRect(1, 0));
+    CHECK(ui.top() == "Gangs");
+    ui.back_to_office();
+
+    // the key chips do what their F key does
+    ui.click(ui.view().KeyRect(2));
+    CHECK(ui.top() == "Dungeon");
+    ui.back_to_office();
+    CHECK(ui.top() == "Player's Office");
+}
+
+TEST_CASE("from the office to a building and back") {
+    sOfficeUi ui;
+    if (!ui.ok) return;
+    // the real building screens instead of the empty ones
+    ui.brothel->set_background_image("Brothel0.jpg");
+    ui.house->set_background_image("Brothel1.jpg");
+    auto dispatch = std::make_shared<CBuildingScreenDispatch>();
+    dispatch->set_name("Building Management");
+    window_manager().add_window(dispatch);
+    for (auto page : {std::pair<const char*, BuildingType>{"Brothel Management", BuildingType::BROTHEL},
+                      std::pair<const char*, BuildingType>{"Player House", BuildingType::HOUSE}}) {
+        auto screen = std::make_shared<IBuildingScreen>(page.second);
+        screen->set_name(page.first);
+        screen->SetHasHud(true);
+        window_manager().add_window(screen);
+    }
+    auto only_the_office_left = [&]() {
+        // nothing under the office: "Your Office" did not open a second one
+        window_manager().Pop();
+        return window_manager().GetWindow() == nullptr;
+    };
+
+    // a row of the table opens the building's own screen, over the office
+    ui.click(ui.view().BuildingRect(0));
+    CHECK(ui.top() == "Brothel Management");
+    // Escape is its "Your Office": the office that is already open
+    ui.press(SDLK_ESCAPE);
+    REQUIRE(ui.top() == "Player's Office");
+    CHECK(only_the_office_left());
+
+    window_manager().push("Player's Office");
+    ui.click(ui.view().BuildingRect(1));
+    CHECK(ui.top() == "Player House");
+    CHECK(window_manager().GetActiveBuilding() == ui.house);
+    ui.press(SDLK_ESCAPE);
+    REQUIRE(ui.top() == "Player's Office");
+    CHECK(only_the_office_left());
+
+    // B, as before, now over the office too
+    window_manager().push("Player's Office");
+    window_manager().SetActiveBuilding(ui.brothel);
+    ui.press(SDLK_b);
+    CHECK(ui.top() == "Brothel Management");
+    ui.press(SDLK_ESCAPE);
+    REQUIRE(ui.top() == "Player's Office");
+    CHECK(only_the_office_left());
+}
+
+TEST_CASE("the arrow keys pick a line of the office and Enter does its first action") {
+    sOfficeUi ui;
+    if (!ui.ok) return;
+    cOfficeView& view = ui.view();
+    REQUIRE(ui.alerts().size() >= 3);
+    CHECK(view.Current() == 0);
+
+    ui.press(SDLK_UP);
+    CHECK(view.Current() == 0);
+    ui.press(SDLK_DOWN);
+    ui.press(SDLK_DOWN);
+    CHECK(view.Current() == 2);
+    const std::string picked = ui.alerts()[2].title;
+
+    // the line stays picked when the office reads the game again
+    ui.screen->refresh();
+    CHECK(ui.alerts()[view.Current()].title == picked);
+
+    // Enter on the hurt girl opens her
+    ui.press(SDLK_UP);
+    ui.press(SDLK_UP);
+    CHECK(view.Current() == 0);
+    ui.press(SDLK_RETURN);
+    CHECK(ui.top() == "Girl Details");
+    CHECK(window_manager().GetActiveGirl() == ui.ivy);
+    ui.back_to_office();
+
+    // the office's letters still work
+    ui.press(SDLK_g);
+    CHECK(ui.top() == "Gangs");
+    ui.back_to_office();
+    ui.press(SDLK_d);
+    CHECK(ui.top() == "Dungeon");
+    ui.back_to_office();
+    ui.press(SDLK_m);
+    CHECK(ui.top() == "Turn Summary");
+    ui.back_to_office();
+    ui.press(SDLK_t);
+    CHECK(ui.top() == "Town");
+    ui.back_to_office();
+}
+
+TEST_CASE("buying interactions in the office") {
+    sOfficeUi ui;
+    if (!ui.ok) return;
+    if (g_Game->allow_cheats()) return;
+    cUIWidget* one = ui.widget(ui.screen->buy_button());
+    cUIWidget* ten = ui.widget(ui.screen->buy10_button());
+    REQUIRE(one);
+    REQUIRE(ten);
+
+    // both sit at the bottom of the "You" card
+    const auto& cards = ui.view().Cards();
+    int you = -1;
+    for (int c = 0; c < (int)cards.size(); ++c) {
+        if (cards[c]->kicker == "You") you = c;
+    }
+    REQUIRE(you >= 0);
+    CHECK(inside(rect_of(one), ui.view().CardRect(you)));
+    CHECK(inside(rect_of(ten), ui.view().CardRect(you)));
+    CHECK_FALSE(overlaps(rect_of(one), rect_of(ten)));
+
+    g_Game->gold().misc_credit(20000 - g_Game->gold().ival());
+    ui.screen->refresh();
+    const int talks = g_Game->GetTalkCount();
+    CHECK_FALSE(one->IsDisabled());
+    ui.click(one);
+    CHECK(g_Game->GetTalkCount() == talks + 1);
+    CHECK(g_Game->gold().ival() == 19000);
+    CHECK(cards[you]->title == std::to_string(talks + 1) + " interactions left");
+
+    ui.click(ten);
+    CHECK(g_Game->GetTalkCount() == talks + 11);
+    CHECK(g_Game->gold().ival() == 9000);
+    // not enough gold for 10 more
+    CHECK(ten->IsDisabled());
+    CHECK_FALSE(one->IsDisabled());
+}
+
+TEST_CASE("the office fits the screen below the HUD") {
+    for (auto size : {std::pair<int, int>{1920, 1080}, std::pair<int, int>{1366, 768}}) {
+        CAPTURE(size.first);
+        sOfficeUi ui(size.first, size.second);
+        if (!ui.ok) return;
+        cOfficeView& view = ui.view();
+        const int bar = window_manager().GetTheme().hud_height();
+        const SDL_Rect screen{0, bar, size.first, size.second - bar};
+        CHECK(view.Area().y == bar);
+        CHECK(inside(view.AttentionRect(), screen));
+        CHECK(inside(view.BuildingsRect(), screen));
+        CHECK_FALSE(overlaps(view.AttentionRect(), view.BuildingsRect()));
+        for (int c = 0; c < (int)view.Cards().size(); ++c) {
+            CAPTURE(c);
+            CHECK(inside(view.CardRect(c), screen));
+            CHECK_FALSE(overlaps(view.CardRect(c), view.AttentionRect()));
+            CHECK_FALSE(overlaps(view.CardRect(c), view.BuildingsRect()));
+        }
+
+        // Week Summary, Game Rules and Menu in the title row, next to each other
+        cUIWidget* summary = ui.widget(ui.screen->summary_button());
+        cUIWidget* rules = ui.widget(ui.screen->rules_button());
+        cUIWidget* menu = ui.widget(ui.screen->menu_button());
+        REQUIRE(summary);
+        CHECK(summary->GetYPos() >= bar);
+        CHECK(summary->GetYPos() < view.AttentionRect().y);
+        CHECK(summary->GetXPos() + summary->GetWidth() <= rules->GetXPos());
+        CHECK(rules->GetXPos() + rules->GetWidth() <= menu->GetXPos());
+        CHECK(menu->GetXPos() + menu->GetWidth() <= size.first);
+        for (int k = 0; k < (int)view.Content().keys.size(); ++k) {
+            SDL_Rect key = view.KeyRect(k);
+            if (key.w > 0) CHECK_FALSE(overlaps(key, rect_of(summary)));
+        }
+
+        if (size.first == 1920) {
+            CHECK(view.FinanceAsPanel());
+            CHECK(view.Cards().size() == 4);
+            CHECK(inside(view.FinanceRect(), screen));
+            ui.save("office_1080p_layout");
+        } else {
+            ui.save("office_768p");
+            // too narrow for the panel: "Last week" is the first card
+            CHECK_FALSE(view.FinanceAsPanel());
+            REQUIRE(view.Cards().size() == 5);
+            CHECK(view.Cards()[0]->kicker == "Last week");
+        }
+    }
+}
+
+TEST_CASE("an office with nothing to fix") {
+    sOfficeUi ui(1920, 1080, false);
+    if (!ui.ok) return;
+    // a new game: only the chances
+    for (const auto& alert : ui.alerts()) CHECK(alert.tone == EOfficeTone::INFO);
+    CHECK(ui.alert("20 free rooms in The Golden Rose") >= 0);
+    const auto& cards = ui.view().Content().cards;
+    REQUIRE(cards.size() == 4);
+    CHECK(cards[1].title == "No gangs");
+    CHECK(cards[2].title == "Empty");
+
+    // the tooltips of the drawn parts
+    const void* key = nullptr;
+    sTooltipContent content;
+    SDL_Rect chip = ui.view().KeyRect(0);
+    REQUIRE(chip.w > 0);
+    CHECK(ui.screen->GetCustomTooltip(chip.x + chip.w / 2, chip.y + chip.h / 2, key, content));
+    CHECK(content.title == "Girls");
+    CHECK(content.shortcut == "F1");
+    SDL_Rect action = ui.view().ActionRect(0, 0);
+    REQUIRE(action.w > 0);
+    CHECK(ui.screen->GetCustomTooltip(action.x + action.w / 2, action.y + action.h / 2, key, content));
+    CHECK(content.shortcut == "Enter");
+    ui.save("office_new_game");
+}
