@@ -19,14 +19,25 @@
 
 #pragma once
 
+#include <cstdint>
+#include <memory>
 #include "ScreenBase.h"
+#include "cTownMap.h"
 
-class static_brothel_data;
+struct static_brothel_data;
+class cBuilding;
 
+/*!
+ * \brief The town: an illustrated map with the player's buildings, the ones for sale and the places of the town.
+ * \details A click on a building opens a card with its numbers and what can be done there; a double click does the
+ * first of these directly. The actions are the ones the old building buttons had: buying a building, opening it, or
+ * opening the bank, the shop and so on. Nothing about them changed.
+ */
 class cScreenTown : public screens::cTownScreenBase
 {
 public:
     cScreenTown();
+    ~cScreenTown() override;
 
     void init(bool back) override;
     void process() override;
@@ -35,13 +46,31 @@ public:
 
     sGirl* get_image_girl() override;
 
+    void Draw(const CGraphics& gfx) override;
+    void MouseClick(int x, int y, bool down) override;
+    void MouseWheel(int x, int y, bool down) override;
+    void UpdateWindow(int x, int y) override;
+    void OnKeyPress(SDL_Keysym keysym) override;
+    bool GetCustomTooltip(int x, int y, const void*& key, sTooltipContent& content) const override;
+
+    /// What the map shows for a lot: whose it is, its numbers and what can be done there.
+    sTownLotInfo lot_info(const sTownLot& lot) const;
+
+    // for tests
+    cTownMap& town_map() { return *m_Map; }
+
 private:
     bool m_first_walk;
     std::shared_ptr<sGirl> m_MeetingGirl;
+    std::unique_ptr<cTownMap> m_Map;
+    std::uint32_t m_LastFrame = 0;
+    bool m_ClickOnWidget = false;
 
     void setup_callbacks() override;
-    bool buy_building(static_brothel_data* bck);
-    void check_building(int BrothelNum);
-    /// Tooltips of the building buttons: the name of an owned building, or the price and requirements of one for sale.
-    void update_building_tooltips();
+    void buy_building(int slot);
+    void on_lot_action(const sTownLot& lot, int action);
+    /// The building of a brothel slot or of another building that can be bought, if the player owns it.
+    cBuilding* owned_building(int slot) const;
+    bool widget_at(int x, int y) const;
+    void update_viewport();
 };

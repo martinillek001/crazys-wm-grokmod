@@ -32,10 +32,11 @@ enum class EButtonStyle {
     PRIMARY,      ///< the main action of a screen: brass, dark label
     SECONDARY,    ///< everything else
     DANGER,       ///< actions that hurt or cannot be undone: red
-    GHOST         ///< no box until the mouse is over it
+    GHOST,        ///< no box until the mouse is over it
+    NAV           ///< a navigation item or toggle: no box until hovered; the selected one is underlined in brass
 };
 
-/// Reads "primary", "secondary", "danger" or "ghost" (any case). Anything else gives SECONDARY.
+/// Reads "primary", "secondary", "danger", "ghost" or "nav" (any case). Anything else gives SECONDARY.
 EButtonStyle button_style_from_string(const std::string& name);
 const char* button_style_name(EButtonStyle style);
 
@@ -81,6 +82,9 @@ public:
     bool IsKitButton() const { return !m_Label.empty() || !m_Icon.empty(); }
     bool IsPressed() const { return m_Pressed; }
     bool IsHovered() const { return m_Hover; }
+    /// For NAV buttons: marks the current page or the active toggle.
+    void SetSelected(bool selected) { m_Selected = selected; }
+    bool IsSelected() const { return m_Selected; }
 
 private:
     cSurface m_OffImage;
@@ -98,6 +102,7 @@ private:
     bool m_IconAfterLabel = false;
     bool m_Hover = false;
     bool m_Pressed = false;
+    bool m_Selected = false;
     // the label, rendered in white and tinted when drawn; rendered again when the font size changes
     cSurface m_LabelSurface;
     int m_LabelFontSize = -1;

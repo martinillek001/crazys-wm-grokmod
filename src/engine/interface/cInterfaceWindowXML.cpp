@@ -29,6 +29,7 @@
 #include "interface/cWindowManager.h"
 #include "include/interface/cTheme.h"
 #include <optional>
+#include "interface/CGraphics.h"
 
 cInterfaceWindowXML::cInterfaceWindowXML(const char* base_file) :
         cInterfaceWindow(base_file),
@@ -49,6 +50,20 @@ void cInterfaceWindowXML::load(cWindowManager* wm)
     }
 
     cInterfaceWindow::load(wm);
+
+    // a screen with the HUD bar is laid out in the rest of the screen below the bar
+    struct sLayoutArea {
+        sLayoutArea(cWindowManager& wm, bool below_hud) : theme(wm.EditTheme()) {
+            if (below_hud) {
+                int top = theme.hud_height();
+                theme.set_layout_area(top, wm.GetGraphics().GetHeight() - top);
+            }
+        }
+        ~sLayoutArea() { theme.set_layout_area(0, 0); }
+        cTheme& theme;
+    } area(*wm, HasHud());
+    // widgets are placed relative to the window; without a <Window> element, that starts at the layout's origin
+    SetPosition(m_XPos, wm->GetTheme().layout_top(), m_Width, m_Height);
 
     if(doc->RootElement()->Attribute("Extends")) {
         std::string base_source = wm->GetTheme().screen_file(doc->RootElement()->Attribute("Extends"));
@@ -132,6 +147,7 @@ void cInterfaceWindowXML::read_listbox_definition(const tinyxml2::XMLElement& el
     std::vector<int> column_offset;
     std::vector<bool> column_skip;
     std::vector<std::string> column_name, column_header;
+    std::vector<std::string> picker_columns;
     for (auto& sub_el : IterateChildElements(el))
     {
         std::string tag = sub_el.Value();
@@ -143,6 +159,7 @@ void cInterfaceWindowXML::read_listbox_definition(const tinyxml2::XMLElement& el
             int offset = read_width(sub_el, "Offset", 0);
             bool skip = sub_el.BoolAttribute("Skip", false);
             std::string header = GetDefaultedStringAttribute(sub_el, "Header", name.c_str());
+            if (sub_el.BoolAttribute("Picker", false)) picker_columns.push_back(name);
 
             column_name.push_back(std::move(name));
             column_header.push_back(std::move(header));
@@ -158,6 +175,7 @@ void cInterfaceWindowXML::read_listbox_definition(const tinyxml2::XMLElement& el
     if (!column_name.empty())
       box->DefineColumns(column_name, column_header,
                          column_offset, column_skip);
+    for (auto& picker : picker_columns) box->SetColumnPicker(picker, true);
 }
 
 void cInterfaceWindowXML::read_text_item(const tinyxml2::XMLElement& el)
@@ -188,7 +206,7 @@ void cInterfaceWindowXML::read_text_item(const tinyxml2::XMLElement& el)
 void cInterfaceWindowXML::read_window_definition(const tinyxml2::XMLElement& el)
 {
     CreateWindow(read_x_coordinate(el, "XPos"),
-                 read_y_coordinate(el, "YPos"),
+                 window_manager().GetTheme().layout_top() + read_y_coordinate(el, "YPos"),
                  read_width(el, "Width", std::nullopt),
                  read_height(el, "Height", std::nullopt),
                  GetIntAttribute(el, "Border"));
@@ -297,8 +315,36 @@ void cInterfaceWindowXML::read_button_definition(const tinyxml2::XMLElement& el)
     if(const char* pw = el.Attribute("ReplaceWindow")) {
         SetButtonNavigation(id, pw, true);
     }
-    register_id(id, GetStringAttribute(el, "Name"));
+    std::string name = GetStringAttribute(el, "Name");
+    register_id(id, name);
     read_tooltip(id, el);
+    read_button_hotkey(id, el, name);
+    // e.g. a screen's own Next Week, which the HUD bar now has; its key still works
+    HideWidget(id, el.BoolAttribute("Hidden", false));
+}
+
+void cInterfaceWindowXML::read_button_hotkey(int id, const tinyxml2::XMLElement& el, const std::string& name)
+{
+    SDL_Keycode key = SDLK_UNKNOWN;
+    if (const char* key_name = el.Attribute("HotKey")) {
+        key = SDL_GetKeyFromName(key_name);
+        if (key == SDLK_UNKNOWN) {
+            g_LogFile.warning("interface", "Unknown HotKey '", key_name, "' of button '", name, "'");
+            return;
+        }
+    } else {
+        // Escape goes back on every screen: buttons that lead back get it unless they name another key
+        const char* push = el.Attribute("PushWindow");
+        bool goes_back = (push && std::string(push) == "<back>") || name == "BackButton";
+        if (!goes_back) return;
+        key = SDLK_ESCAPE;
+    }
+    SetButtonHotKey(id, key);
+    // the tooltip then shows the key, so it also needs to say what the button does
+    cButton* button = GetButton(id);
+    if (button && button->GetTooltipTitle().empty() && !button->GetLabel().empty()) {
+        SetWidgetTooltip(id, button->GetLabel(), button->GetTooltipBody());
+    }
 }
 
 void cInterfaceWindowXML::read_slider_definition(const tinyxml2::XMLElement& el)

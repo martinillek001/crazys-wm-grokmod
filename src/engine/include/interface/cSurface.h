@@ -18,6 +18,7 @@
  */
 #pragma once
 
+#include <cstdint>
 #include <string>
 #include <memory>
 #include "interface/fwd.hpp"
@@ -44,6 +45,10 @@ public:
     /// Draws the image scaled and multiplied by `tint`. A white image (such as a kit icon) comes out in that colour.
     /// `clip` is the part of the image to draw; all of it if null.
     void DrawTinted(int x, int y, int width, int height, const sColor& tint, const SDL_Rect* clip = nullptr) const;
+    /// Draws the image scaled into `dst`, its alpha multiplied by `alpha` and its colours by `tint`. With `additive`,
+    /// it lightens what is below instead of covering it (e.g. to highlight a building under the mouse).
+    void DrawBlended(const SDL_Rect& dst, std::uint8_t alpha, const sColor& tint, bool additive = false,
+                     const SDL_Rect* clip = nullptr) const;
 
     cSurface FillRect(SDL_Rect area, sColor color) const;
     cSurface BlitOther(const cSurface& source, SDL_Rect* src_rect=nullptr, SDL_Rect* dst_rect=nullptr) const;

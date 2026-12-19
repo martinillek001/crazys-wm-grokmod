@@ -204,8 +204,8 @@ int cTheme::calc_x(int relative_x) const {
     return (relative_x * m_ScreenWidth) / m_BaseWidth;
 }
 
-int cTheme::calc_y(int relative_x) const {
-    return (relative_x * m_ScreenHeight) / m_BaseHeight;
+int cTheme::calc_y(int relative_y) const {
+    return (relative_y * layout_height()) / m_BaseHeight;
 }
 
 int cTheme::calc_w(int relative_w) const {
@@ -213,7 +213,21 @@ int cTheme::calc_w(int relative_w) const {
 }
 
 int cTheme::calc_h(int relative_h) const {
-    return (relative_h * m_ScreenHeight) / m_BaseHeight;
+    return (relative_h * layout_height()) / m_BaseHeight;
+}
+
+int cTheme::hud_height() const {
+    return ui_px(56);
+}
+
+void cTheme::set_layout_area(int top, int height) {
+    if(height <= 0) {
+        m_LayoutTop = 0;
+        m_LayoutHeight = 0;
+    } else {
+        m_LayoutTop = top;
+        m_LayoutHeight = height;
+    }
 }
 
 const std::string& cTheme::image_dir() const {

@@ -21,6 +21,7 @@
 
 #include <string>
 #include <list>
+#include <map>
 #include <vector>
 #include <functional>
 #include <SDL_keyboard.h>
@@ -57,6 +58,7 @@ struct sColumnData {
     int width = -1;             // width of the column
     int sort;                   // sorting index, in case display order does not correspond to internal data order.
     bool skip = false;          // if true, this column will not be shown
+    bool picker = false;        // a click on a cell opens a picker (see cListBox::SetColumnPicker)
 
     cSurface header_gfx;        // pre-rendered column header
 };
@@ -67,6 +69,19 @@ public:
     cListBox(cInterfaceWindow* parent, int ID, int x, int y, int width, int height, int BorderSize, bool MultiSelect, bool events, bool ShowHeaders = false,
             bool HeaderDiv = true, bool HeaderSort = true, int fontsize = 10, int rowheight = LISTBOX_ITEMHEIGHT);
     ~cListBox() override;
+
+    // cells that open a picker (see IListBox)
+    void SetColumnPicker(const std::string& column, bool picker) override;
+    void SetCellClickCallback(std::function<void(int id, const std::string& column)> callback) override;
+    void SetActiveColumn(const std::string& column) override { m_ActiveColumn = column; }
+    const std::string& GetActiveColumn() const override { return m_ActiveColumn; }
+    void SetCellBadgeProvider(badge_provider_t provider) override { m_BadgeProvider = std::move(provider); }
+    SDL_Rect GetCellRect(int id, const std::string& column) const override;
+    /// The column at the screen position x, or nullptr.
+    const sColumnData* ColumnAt(int x) const;
+    /// The cell under the mouse: row id and column name; the id is -1 if the mouse is not on a picker cell.
+    int HoveredPickerRow() const { return m_HoverRow; }
+    const std::string& HoveredPickerColumn() const { return m_HoverColumn; }
 
     bool IsOver(int x, int y) const override;
     bool HandleClick(int x, int y, bool press) override;
@@ -235,6 +250,19 @@ private:
 
     void UpdatePositionsAfterSort();
     bool HandleSetFocus(bool focus) override { return true; }
+    void HandleMouseMove(bool over, int x, int y) override;
+
+    // picker cells
+    std::function<void(int, const std::string&)> m_CellClickCallback;
+    badge_provider_t m_BadgeProvider;
+    std::string m_ActiveColumn;
+    int m_HoverRow = -1;
+    std::string m_HoverColumn;
+    std::map<std::string, cSurface> m_BadgeText;
+    /// The screen rectangle of a picker cell in the row whose top left corner is (row_x, row_y).
+    SDL_Rect picker_cell(int row_x, int row_y, const sColumnData& column) const;
+    void draw_picker_cell(const cListItem& item, int row_x, int row_y, const sColumnData& column,
+                          const cSurface& text);
 public:
     bool CanTakeFocus() const override { return true; }
 };

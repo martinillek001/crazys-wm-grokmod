@@ -16,357 +16,37 @@
 * You should have received a copy of the GNU General Public License
 * along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
-#pragma region //    Includes and Externs            //
-#include <iostream>
-#include <functional>
 #include "cScreenTurnSummary.h"
-
+#include <algorithm>
+#include <functional>
+#include <map>
 #include "buildings/cBuildingManager.h"
 #include "buildings/cDungeon.h"
 #include "cGangs.h"
 #include "cGangManager.hpp"
-
-#include "InterfaceProcesses.h"
-
-#include "widgets/cImageItem.h"
-#include "widgets/cTextItem.h"
-#include "IGame.h"
-#include "jobs/cJobManager.h"
-#include <sstream>
+#include "cGold.h"
+#include "cObjectiveManager.hpp"
 #include "cRival.h"
+#include "IGame.h"
 #include "images/cImageLookup.h"
+#include "interface/CGraphics.h"
+#include "interface/cTheme.h"
+#include "interface/cWindowManager.h"
+#include "jobs/cJobManager.h"
+#include "widgets/cButton.h"
+#include "widgets/cImageItem.h"
+#include "cHud.h"
 
-#pragma endregion
-#pragma region //    Local Variables            //
+std::string get_objective();    // the text of the objective, as the office shows it
 
-static bool    Item_Change = false;
-static int    Event = -1;
-static int    Image = -1;
-static int summarysortorder = 0;    // the order girls get sorted in the summary lists
-#pragma endregion
+namespace {
+    int summarysortorder = 0;    // the order girls get sorted in the summary lists
 
-
-const sGirl* find_girl_by_name(cBuilding& source, std::string name)
-{
-    return source.girls().get_first_girl(HasName(std::move(name))) ;
-}
-
-cScreenTurnSummary::cScreenTurnSummary() = default;
-
-void cScreenTurnSummary::init(bool back)
-{
-    Focused();
-    if (selected_girl() &&!back)
-    {
-        if(selected_girl()->is_dead())
-            set_active_girl(nullptr);
-        else if (selected_girl()->m_DayJob == JOB_INDUNGEON)    m_ActiveCategory = Summary_DUNGEON;
-        else if(selected_girl()->m_Building) {
-            m_ActiveCategory = Summary_GIRLS;
-            set_active_building(selected_girl()->m_Building);
-        }
-    }
-
-    EditTextItem(active_building().name(), m_CurrentBrothel_id);
-    
-    
-    
-    
-    // Clear everything
-    ClearListBox(m_Category_id);
-    ClearListBox(m_Item_id);
-    ClearListBox(m_Event_id);
-    EditTextItem("", m_LabelDesc_id);
-
-    AddToListBox(m_Category_id, Summary_BUILDINGS, "BUILDINGS");
-    AddToListBox(m_Category_id, Summary_RIVALS, "RIVALS");
-    AddToListBox(m_Category_id, Summary_GANGS, "GANGS");
-    AddToListBox(m_Category_id, Summary_DUNGEON, "DUNGEON");
-    for(int i = 0; i < g_Game->buildings().num_buildings(); ++i) {
-        AddToListBox(m_Category_id, Summary_GIRLS + 10 * i, g_Game->buildings().get_building(i).name());
-    }
-    change_category(m_ActiveCategory);
-}
-
-
-void cScreenTurnSummary::process()
-{
-    // process a change of the selected item within the category, e.g. selecting a different girl.
-    if (Item_Change)
-    {
-        change_item(0);
-        Item_Change = false;
-    }
-
-    // this runs every frame, so only render the text again when it changed
-    const std::string& name = active_building().name();
-    auto label = GetTextItem(m_CurrentBrothel_id);
-    if (label && label->m_Text != name) {
-        EditTextItem(name, m_CurrentBrothel_id);
-    }
-}
-
-
-void cScreenTurnSummary::change_category(SummaryCategory new_category)
-{
-    SummaryCategory old = m_ActiveCategory;
-    m_ActiveCategory = new_category;
-    ClearListBox(m_Item_id);
-    ClearListBox(m_Event_id);
-    switch(new_category) {
-    case Summary_GANGS:
-        Fill_Items_GANGS();
-        break;
-    case Summary_BUILDINGS:
-        Fill_Items_BUILDINGS();
-        break;
-    case Summary_DUNGEON:
-        Fill_Items_DUNGEON();
-        break;
-    case Summary_GIRLS:
-        Fill_Items_GIRLS(&active_building());
-        break;
-    case Summary_RIVALS:
-        Fill_Items_RIVALS();
-    }
-
-    // if the category has not changed, keep the selected item
-    int new_item = 0;
-    if (m_ActiveCategory == old) {
-        new_item = GetSelectedItemFromList(m_Item_id);
-    }
-    if (new_item >= GetListBoxSize(m_Item_id) || new_item < 0) new_item = 0;
-    SetSelectedItemInList(m_Item_id, new_item);
-
-    std::string sorttext = "ITEM";
-    if (summarysortorder == 1 && m_ActiveCategory == Summary_GIRLS)
-    {
-        if (active_building().type() == BuildingType::STUDIO)    { sorttext += " (Jobs)"; }
-        if (active_building().type() == BuildingType::CLINIC)    { sorttext += " (Triage)"; }
-    }
-    EditTextItem(sorttext, m_LabelItem_id);
-
-    change_item(0);
-}
-
-void cScreenTurnSummary::change_event(int selection)
-{
-    Event = selection;
-    if(selection < 0 || selection >= GetListBoxSize(m_Event_id)) {
-        set_backdrop("");
-        return;
-    }
-
-    m_ActiveReport = nullptr;
-
-    std::string text;
-    if (selected_girl() && (m_ActiveCategory == Summary_DUNGEON || m_ActiveCategory == Summary_GIRLS)) {
-        if (!selected_girl()->GetEvents().IsEmpty()) {
-            const CEvent& event = selected_girl()->GetEvents().GetMessage(selection);
-            text = event.GetMessage();
-            if (selected_girl()) {
-                present_image(event);
-            } else{
-                set_backdrop("");
-            }
-
-            if(event.IsCombat()) {
-                m_ActiveReport = event.GetReport();
-            }
-        } else {
-            set_backdrop("");
-        }
-    } else if (m_ActiveCategory == Summary_GANGS) {
-        int active_gang = GetSelectedItemFromList(m_Item_id);
-        auto* gang = g_Game->gang_manager().GetGang(active_gang);
-        if (gang && !gang->GetEvents().IsEmpty()) {
-            const CEvent& event = gang->GetEvents().GetMessage(selection);
-            text = event.GetMessage();
-            if(event.IsCombat()) {
-                m_ActiveReport = event.GetReport();
-            }
-        }
-        set_backdrop("");
-    } else if (m_ActiveCategory == Summary_BUILDINGS) {
-        auto building_id = GetSelectedItemFromList(m_Item_id);
-        if(building_id < 0 || building_id >= g_Game->buildings().num_buildings())
-            building_id = 0;
-        cBuilding * brothel = &g_Game->buildings().get_building(building_id);
-        if (!brothel->m_Events.IsEmpty()) {
-            text = brothel->m_Events.GetMessage(selection).GetMessage();
-            EditTextItem(brothel->name(), m_CurrentBrothel_id);
-        }
-        set_backdrop(brothel->background_image());
-    } else if (m_ActiveCategory == Summary_RIVALS) {
-        if (!g_Game->rivals().GetEvents().IsEmpty()) {
-            text = g_Game->rivals().GetEvents().GetMessage(selection).GetMessage();
-            EditTextItem("Rival", m_CurrentBrothel_id);
-        }
-        set_backdrop("");
-    }
-    EditTextItem(text, m_LabelDesc_id);
-}
-
-void cScreenTurnSummary::change_item(int selection)
-{
-    ClearListBox(m_Event_id);
-    switch(m_ActiveCategory) {
-    case Summary_GANGS:
-        Fill_Events_Gang(selection);
-        break;
-    case Summary_BUILDINGS:
-        if(selection != -1) {
-            Fill_Events_Buildings(selection);
-        }
-        break;
-    case Summary_DUNGEON: {
-        auto girl = g_Game->dungeon().GetGirlByID(GetSelectedItemFromList(m_Item_id));
-        if (girl) {
-            set_active_girl(girl->m_Girl);
-        }
-        Fill_Events(selected_girl().get());
-    }
-        break;
-    case Summary_GIRLS: {
-        auto girl = find_girl_by_name(active_building(), GetSelectedTextFromList(m_Item_id));
-        if (girl && girl->m_Building) {
-            set_active_girl(girl->m_Building->girls().get_ref_counted(girl));
-        } else {
-            set_active_girl(nullptr);
-        }
-        Fill_Events(selected_girl().get());
-    }
-        break;
-    case Summary_RIVALS:
-        Fill_Events_Rivals();
-        break;
-    }
-
-    Event = 0;
-    if(GetListBoxSize(m_Event_id) > 0) {
-        SetSelectedItemInList(m_Event_id, Event);
-    } else {
-        change_event(-1);
-    }
-}
-
-void cScreenTurnSummary::goto_selected()
-{
-    if(m_ActiveReport) {
-        for(auto& turn : m_ActiveReport->rounds) {
-            push_message(turn, 0);
-        }
-        return;
-    }
-    std::string selectedName = GetSelectedTextFromList(m_Item_id);
-    std::uint64_t selectedID = GetSelectedItemFromList(m_Item_id);
-    switch (m_ActiveCategory)
-    {
-    case Summary_RIVALS:
-        break;
-
-    case Summary_GANGS:
-        push_window("Gangs");
-        break;
-
-    case Summary_GIRLS: {
-        auto girl = find_girl_by_name(active_building(), selectedName);
-        if (girl) {
-            set_active_girl(active_building().girls().get_ref_counted(girl));
-            push_window("Girl Details");
-        }
-        break;
-    }
-    case Summary_DUNGEON: {
-        sDungeonGirl * dg   = g_Game->dungeon().GetGirlByID(selectedID);
-        if (dg) {
-            auto girl = dg->m_Girl;
-            if(girl) {
-                set_active_girl(std::move(girl));
-                push_window("Girl Details");
-            }
-        } else {
-            push_window("Dungeon");
-        }
-    }
-    break;
-    case Summary_BUILDINGS: {
-        // set active building?
-        auto bld_id = GetSelectedItemFromList(m_Item_id);
-        // TODO disable the goto button if nothing is selected!
-        if(bld_id == -1)
-            return;
-
-        auto bld = &g_Game->buildings().get_building(bld_id);
-        set_active_building(bld);
-        push_window("Building Management");
-    }
-    }
-}
-
-void cScreenTurnSummary::Fill_Items_GANGS()
-{
-    for (int i = 0; i < g_Game->gang_manager().GetNumGangs(); i++)
-        AddToListBox(m_Item_id, i, g_Game->gang_manager().GetGang(i)->name());
-}
-
-void cScreenTurnSummary::Fill_Items_BUILDINGS()
-{
-    for (int i = 0; i < g_Game->buildings().num_buildings(); i++) {
-        cBuilding& next = g_Game->buildings().get_building(i);
-        AddToListBox(m_Item_id, i, next.name());
-    }
-}
-
-void cScreenTurnSummary::Fill_Events(sGirl* girl)
-{
-    if (girl == nullptr) return;
-    auto& events = girl->GetEvents();
-    if (!events.IsEmpty())
-    {
-        for (int l = 0; l < events.GetNumEvents(); l++)
-        {
-            std::string              sTitle = events.GetMessage(l).TitleText();
-            unsigned int    uiListboxColour = events.GetMessage(l).ListboxColour();
-            AddToListBox(m_Event_id, l, sTitle, uiListboxColour);
-        }
-    }
-    if (GetListBoxSize(m_Event_id) > 0) SetSelectedItemInList(m_Event_id, 0);
-}
-
-void cScreenTurnSummary::Fill_Events_Gang(int gang_id)
-{
-    sGang* gang = g_Game->gang_manager().GetGang(gang_id);
-    if (gang == nullptr) return;
-    auto& events = gang->GetEvents();
-    if (!events.IsEmpty())
-    {
-        events.DoSort();                        // Sort Events to put Warnings & Dangers first.
-
-        for (int l = 0; l < gang->GetEvents().GetNumEvents(); l++)
-        {
-            std::string            sTitle = events.GetMessage(l).TitleText();
-            unsigned int    uiListboxColour = events.GetMessage(l).ListboxColour();
-            AddToListBox(m_Event_id, l, sTitle, uiListboxColour);
-        }
-    }
-    if (GetListBoxSize(m_Event_id) > 0) SetSelectedItemInList(m_Event_id, 0);
-}
-void cScreenTurnSummary::Fill_Events_Buildings(int building_id)
-{
-    auto& pSelectedBrothel = g_Game->buildings().get_building(building_id);
-    if (!pSelectedBrothel.m_Events.IsEmpty())
-    {
-        pSelectedBrothel.m_Events.DoSort();                        // Sort Events to put Warnings & Dangers first.
-
-        for (int l = 0; l < pSelectedBrothel.m_Events.GetNumEvents(); l++)
-        {
-            std::string            sTitle = pSelectedBrothel.m_Events.GetMessage(l).TitleText();
-            unsigned int    uiListboxColour = pSelectedBrothel.m_Events.GetMessage(l).ListboxColour();
-            AddToListBox(m_Event_id, l, sTitle, uiListboxColour);
-        }
-    }
-}
+    const sColor TEXT_100{0xF2, 0xEC, 0xE4};
+    const sColor BRASS{0xD9, 0xA4, 0x41};
+    const sColor GAIN{0x4C, 0xBF, 0x82};
+    const sColor LOSS{0xEF, 0x6B, 0x6F};
+    const sColor WARN{0xEE, 0x8A, 0x3C};
 
 struct EventRating {
     double ordering;
@@ -498,167 +178,677 @@ EventRating studio_rating_default(const sGirl& g)
 
 
 
-void cScreenTurnSummary::Fill_Items_GIRLS(cBuilding * building)
-{
-    std::vector<const sGirl*> all_girls;
-    all_girls.reserve(building->num_girls());
-    building->girls().visit([&](const sGirl& g){
-        all_girls.push_back(&g);
-    });
+    struct sEventLabel {
+        const char* label;
+        const char* icon;
+    };
 
-    std::function<EventRating(const sGirl& g)> rating_fn = default_rating;
-    if (summarysortorder == 1 && building->type() == BuildingType::CLINIC) {
-        rating_fn = clinic_rating;
-    } else if (building->type() == BuildingType::STUDIO) {
-        rating_fn = summarysortorder == 1 ? studio_rating_job : studio_rating_default;
-    } else if (building->type() == BuildingType::BROTHEL) {
-        rating_fn = brothel_rating;
-    }
-
-    std::sort(begin(all_girls), end(all_girls), [&](const sGirl* a, const sGirl* b) {
-        return rating_fn(*a).ordering > rating_fn(*b).ordering;
-    });
-
-    for(auto& girl : all_girls) {
-        AddToListBox(m_Item_id, girl->GetID(), girl->FullName(), rating_fn(*girl).color);
-        if (selected_girl().get() == girl) {
-            SetSelectedItemInList(m_Item_id, girl->GetID());
+    /// What the feed calls a kind of event, and its icon.
+    sEventLabel event_label(EEventType type) {
+        switch (type) {
+            case EVENT_DAYSHIFT:    return {"Day shift", "day"};
+            case EVENT_NIGHTSHIFT:  return {"Night shift", "night"};
+            case EVENT_WARNING:     return {"Warning", "warning"};
+            case EVENT_DANGER:      return {"Danger", "warning"};
+            case EVENT_GOODNEWS:    return {"Good news", "star"};
+            case EVENT_SUMMARY:     return {"Summary", "list"};
+            case EVENT_DUNGEON:     return {"Dungeon", "dungeon"};
+            case EVENT_MATRON:      return {"Matron's report", "user-check"};
+            case EVENT_GANG:        return {"Gang report", "gangs"};
+            case EVENT_BUILDING:    return {"Building report", "buildings"};
+            case EVENT_NOWORK:      return {"Refused to work", "dismiss"};
+            case EVENT_BACKTOWORK:  return {"Back to work", "check"};
+            case EVENT_LEVELUP:     return {"Level up", "star"};
+            case EVENT_GAIN_TRAIT:  return {"New trait", "fame"};
+            case EVENT_LOSE_TRAIT:  return {"Lost a trait", "fame"};
+            case EVENT_RIVAL:       return {"Rivals", "shield-low"};
+            case EVENT_DEBUG:       return {"Debug", "info"};
+            default:                break;
         }
-    }
-}
-
-void cScreenTurnSummary::Fill_Items_DUNGEON()
-{
-    cDungeon* pDungeon = &g_Game->dungeon();
-    std::vector<sGirl*> all_girls;
-    all_girls.reserve(pDungeon->GetNumGirls());
-    for(auto& girl : pDungeon->girls()) {
-        all_girls.push_back(girl.m_Girl.get());
+        return {"Report", "info"};
     }
 
-    std::function<EventRating(const sGirl& g)> rating_fn = default_rating;
-
-    std::sort(begin(all_girls), end(all_girls), [&](sGirl* a, sGirl* b) {
-        return rating_fn(*a).ordering > rating_fn(*b).ordering;
-    });
-
-    for(auto& girl : all_girls) {
-        AddToListBox(m_Item_id, girl->GetID(), girl->FullName(), rating_fn(*girl).color);
-        if (selected_girl().get() == girl) {
-            SetSelectedItemInList(m_Item_id, girl->GetID());
-        }
+    EFeedTone tone_of(const CEvent& event) {
+        if (event.IsDanger())   return EFeedTone::DANGER;
+        if (event.IsWarning())  return EFeedTone::WARNING;
+        if (event.IsGoodNews()) return EFeedTone::GOOD;
+        return EFeedTone::NEUTRAL;
     }
-}
 
-void cScreenTurnSummary::Fill_Items_RIVALS() {
-    //
-}
-
-void cScreenTurnSummary::Fill_Events_Rivals() {
-    auto& rivals = g_Game->rivals();
-    if (!rivals.GetEvents().IsEmpty())
-    {
-        for (int l = 0; l < rivals.GetEvents().GetNumEvents(); l++)
-        {
-            std::string     sTitle          = rivals.GetEvents().GetMessage(l).TitleText();
-            unsigned int    uiListboxColour = rivals.GetEvents().GetMessage(l).ListboxColour();
-            AddToListBox(m_Event_id, l, sTitle, uiListboxColour);
-        }
+    std::string trimmed(const std::string& text) {
+        std::size_t start = text.find_first_not_of(" \t\r\n");
+        if (start == std::string::npos) return {};
+        std::size_t end = text.find_last_not_of(" \t\r\n");
+        return text.substr(start, end - start + 1);
     }
-    if (GetListBoxSize(m_Event_id) > 0) SetSelectedItemInList(m_Event_id, 0);
-}
 
-void cScreenTurnSummary::set_backdrop(const std::string& bd) {
-    if(bd.empty()) {
-        SetImage(m_Background_id, "");
-    } else {
-        SetImage(m_Background_id, "Backdrops", bd);
+    /// A report of the feed, made from one or more events of the game.
+    struct sMerged {
+        sFeedReport report;
+        EEventType type = EVENT_NONE;
+        sImageSpec image;
+        std::shared_ptr<const CombatReport> fight;
+        bool has_summary = false;       ///< a shift that already got its money summary
+    };
+
+    sMerged start_report(const CEvent& event, bool picture) {
+        sMerged merged;
+        sEventLabel label = event_label(event.GetEvent());
+        merged.report.label = label.label;
+        merged.report.icon = label.icon;
+        merged.report.text = trimmed(event.GetMessage());
+        merged.report.tone = tone_of(event);
+        merged.report.picture = picture;
+        merged.type = event.GetEvent();
+        merged.image = event.GetImage();
+        merged.fight = event.GetReport();
+        return merged;
     }
-    if (m_ImagePath_id >= 0)    EditTextItem("", m_ImagePath_id);
-}
 
-void cScreenTurnSummary::present_image(const CEvent& event) {
-    cImageItem* image_item = GetImage(m_Background_id);
-    std::uint64_t seed = reinterpret_cast<std::intptr_t>(&event) + g_Game->get_weeks_played();
+    void append(sMerged& merged, const CEvent& event) {
+        std::string text = trimmed(event.GetMessage());
+        if (!text.empty()) merged.report.text += (merged.report.text.empty() ? "" : "\n\n") + text;
+        merged.report.tone = std::max(merged.report.tone, tone_of(event));
+    }
 
-    std::string image_file;
-    auto found_recent = std::find_if(begin(m_RecentImages), end(m_RecentImages), [&](const sRecent& r){
-        return r.Event == &event && r.Week == g_Game->get_weeks_played();
-    });
-    if(found_recent != m_RecentImages.end()) {
-        image_file = found_recent->Image;
-    } else {
-        // try several times to find an image that has not been used recently.
-        for(int tries = 0; tries < 5; ++tries) {
-            image_file = g_Game->image_lookup().find_image(selected_girl()->GetImageFolder().str(),
-                                                           event.GetImage(), seed + 43*tries);
-            bool recent_use = std::any_of(begin(m_RecentImages), end(m_RecentImages), [&](const sRecent& r) {
-                return r.Image == image_file;
-            });
-            if(!recent_use) {
-                break;
+    /*!
+     * A girl's events as reports: each shift is one report with all its customers and the money it made at the end,
+     * and warnings, refusals and good news are reports of their own, so that they stand out. A fight is always a
+     * report of its own, so that it can be watched.
+     */
+    std::vector<sMerged> girl_reports(const cEvents& events) {
+        std::vector<sMerged> out;
+        std::map<EEventType, int> shift;
+        int previous = -1;
+        for (int i = 0; i < events.GetNumEvents(); ++i) {
+            const CEvent& event = events.GetMessage(i);
+            const EEventType type = event.GetEvent();
+            if (!event.IsCombat()) {
+                if (type == EVENT_SUMMARY && previous >= 0) {
+                    sMerged& last = out[previous];
+                    if (!last.has_summary && last.type != EVENT_SUMMARY && !last.fight) {
+                        append(last, event);
+                        last.has_summary = true;
+                        continue;
+                    }
+                }
+                if (type == EVENT_DAYSHIFT || type == EVENT_NIGHTSHIFT) {
+                    auto found = shift.find(type);
+                    if (found != shift.end() && !out[found->second].has_summary && !out[found->second].fight) {
+                        append(out[found->second], event);
+                        previous = found->second;
+                        continue;
+                    }
+                }
             }
+            out.push_back(start_report(event, true));
+            if (type == EVENT_SUMMARY) out.back().report.label = "This week";
+            previous = (int)out.size() - 1;
+            if (type == EVENT_DAYSHIFT || type == EVENT_NIGHTSHIFT) shift[type] = previous;
         }
-        m_RecentImages.push_back({&event, (int)g_Game->get_weeks_played(), image_file});
-        // add the image to the recently-used list, and trim the list
-        if(m_RecentImages.size() > 100) {
-            m_RecentImages.pop_front();
-        }
+        return out;
     }
-    PrepareImage(m_Background_id, image_file);
-    if (m_ImagePath_id >= 0){
-        std::string t;
-        if (image_item) {
-            t = image_item->GetImageFileName();
+
+    /// The events of a building, a gang or the rivals as reports: one per kind of event, each fight on its own.
+    std::vector<sMerged> reports_by_type(const cEvents& events, bool picture) {
+        std::vector<sMerged> out;
+        std::map<EEventType, int> by_type;
+        for (int i = 0; i < events.GetNumEvents(); ++i) {
+            const CEvent& event = events.GetMessage(i);
+            if (!event.IsCombat()) {
+                auto found = by_type.find(event.GetEvent());
+                if (found != by_type.end() && !out[found->second].fight) {
+                    append(out[found->second], event);
+                    continue;
+                }
+            }
+            out.push_back(start_report(event, picture));
+            if (!event.IsCombat()) by_type[event.GetEvent()] = (int)out.size() - 1;
         }
-        EditTextItem(t, m_ImagePath_id);
+        return out;
+    }
+
+    const char* building_type_name(BuildingType type) {
+        switch (type) {
+            case BuildingType::BROTHEL: return "Brothel";
+            case BuildingType::STUDIO:  return "Movie Studio";
+            case BuildingType::CLINIC:  return "Clinic";
+            case BuildingType::ARENA:   return "Arena";
+            case BuildingType::CENTRE:  return "Community Centre";
+            case BuildingType::HOUSE:   return "House";
+            case BuildingType::FARM:    return "Farm";
+        }
+        return "Building";
+    }
+
+    std::uint64_t make_key(int kind, const void* subject, int index) {
+        std::uint64_t key = (std::uint64_t)(std::uintptr_t)subject;
+        key ^= (std::uint64_t)(index + 1) * 0x9E3779B97F4A7C15ull;
+        key ^= (std::uint64_t)kind << 58;
+        return key;
+    }
+
+    std::string jobs_text(const sGirl& girl) {
+        const auto& jobs = g_Game->job_manager();
+        std::string day = jobs.get_job_name(girl.m_DayJob);
+        std::string night = jobs.get_job_name(girl.m_NightJob);
+        if (day.empty()) return night;
+        if (night.empty() || night == day) return day;
+        return day + " / " + night;
+    }
+
+    std::string plural(int count, const char* one, const char* many) {
+        return std::to_string(count) + " " + (count == 1 ? one : many);
     }
 }
 
-void cScreenTurnSummary::setup_callbacks() {
-/*
-    SetButtonCallback(next_id, [this]() {
-        cycle_building(1);
-        change_category(m_ActiveCategory);
-    });
-    SetButtonCallback(prev_id, [this]() {
-        cycle_building(-1);
-        change_category(m_ActiveCategory);
-    });
-    */
-    SetButtonCallback(m_NextWeek_id, [this]() {
-        if (!is_ctrl_held()) { AutoSaveGame(); }
-        g_Game->NextWeek();
-        init(true);
-    });
-    SetButtonHotKey(m_NextWeek_id, SDLK_RETURN);
+cScreenTurnSummary::cScreenTurnSummary() = default;
+cScreenTurnSummary::~cScreenTurnSummary() = default;
 
-    SetListBoxHotKeys(m_Category_id, SDLK_e, SDLK_q);
-    SetListBoxSelectionCallback(m_Category_id, [this](int selection) {
-        int sc = selection % 10;
-        if(sc == Summary_GIRLS) {
-            set_active_building( &g_Game->buildings().get_building(selection / 10) );
-        }
-        change_category((SummaryCategory)sc);
-    });
+void cScreenTurnSummary::setup_callbacks()
+{
+    m_Feed = std::make_unique<cSummaryFeed>();
+    m_Feed->SetCallbacks([this](int entry, int report) { on_select(entry, report); },
+                         [this](int entry) { go_to(entry); });
 
-    SetListBoxHotKeys(m_Item_id, SDLK_a, SDLK_d);
-    SetListBoxSelectionCallback(m_Item_id, [this](int selection) {
-        change_item(selection);
-    });
+    SetButtonCallback(m_OpenBtn_id, [this]() { go_to(m_Feed->Selected()); });
+    SetButtonHotKey(m_OpenBtn_id, SDLK_SPACE);
+    SetButtonCallback(m_PlaceBtn_id, [this]() { go_to_place(m_Feed->Selected()); });
+    SetButtonCallback(m_FightBtn_id, [this]() { show_fight(); });
 
-    SetListBoxHotKeys(m_Event_id, SDLK_w, SDLK_s);
-    SetListBoxSelectionCallback(m_Event_id, [this](int selection) {
-        change_event(selection);
-    });
-
-    SetButtonCallback(m_GoTo_id, [this]() { goto_selected(); });
-    SetButtonHotKey(m_GoTo_id, SDLK_SPACE);
-
+    // sorts the girls of a clinic by treatment, and those of a studio by job
     AddKeyCallback(SDLK_o, [this]() {
         summarysortorder = summarysortorder == 0 ? 1 : 0;
-        change_category(m_ActiveCategory);
+        rebuild(false);
     });
+}
+
+void cScreenTurnSummary::init(bool back)
+{
+    Focused();
+    const int week = (int)g_Game->get_weeks_played();
+    // coming back from a girl or a building keeps the filter and the selection
+    rebuild(!back || week != m_Week);
+}
+
+void cScreenTurnSummary::process()
+{
+    if (!m_Feed) return;
+    // the screen opens before the week is played, so that the week's messages show above it; read the new events
+    if ((int)g_Game->get_weeks_played() != m_Week) rebuild(true);
+    update_area();
+    place_widgets();
+}
+
+void cScreenTurnSummary::update_area()
+{
+    const CGraphics& gfx = window_manager().GetGraphics();
+    const int top = HasHud() ? window_manager().GetTheme().hud_height() : 0;
+    SDL_Rect area{0, top, gfx.GetWidth(), gfx.GetHeight() - top};
+    const SDL_Rect& now = m_Feed->Area();
+    if (area.x != now.x || area.y != now.y || area.w != now.w || area.h != now.h) {
+        m_Feed->SetArea(area);
+        m_ImagePlaced = {0, 0, 0, 0};
+    }
+}
+
+void cScreenTurnSummary::rebuild(bool reset)
+{
+    update_area();
+    m_Week = (int)g_Game->get_weeks_played();
+    m_Subjects.clear();
+    std::vector<sFeedSection> sections;
+    std::vector<sFeedEntry> entries;
+    auto add = [&](sFeedEntry entry, sSubject subject) {
+        entries.push_back(std::move(entry));
+        m_Subjects.push_back(std::move(subject));
+    };
+
+    auto& buildings = g_Game->buildings();
+    const int num_buildings = buildings.num_buildings();
+    for (int i = 0; i < num_buildings; ++i) {
+        cBuilding& building = buildings.get_building(i);
+        sections.push_back(sFeedSection{building.name(), hud_building_icon(building.type()), true});
+    }
+    const int gang_section = (int)sections.size();
+    sections.push_back(sFeedSection{"Gangs", "gangs", false});
+    const int dungeon_section = (int)sections.size();
+    sections.push_back(sFeedSection{"Dungeon", "dungeon", false});
+    const int rival_section = (int)sections.size();
+    sections.push_back(sFeedSection{"Rivals", "shield-low", false});
+
+    long long profit = 0;
+    long long customers = 0;
+    for (int i = 0; i < num_buildings; ++i) {
+        cBuilding& building = buildings.get_building(i);
+        profit += building.m_Finance.total_profit();
+        customers += building.m_TotalCustomers;
+
+        // the building's own reports, in one line
+        building.m_Events.DoSort();      // warnings and dangers first
+        if (!building.m_Events.IsEmpty()) {
+            sFeedEntry entry;
+            entry.kind = EFeedKind::BUILDING;
+            entry.section = i;
+            entry.title = building.name();
+            entry.tag = building_type_name(building.type());
+            entry.key = make_key(1, &building, 0);
+            sSubject subject;
+            subject.building = &building;
+            for (auto& merged : reports_by_type(building.m_Events, !building.background_image().empty())) {
+                entry.reports.push_back(std::move(merged.report));
+                subject.images.push_back(merged.image);
+                subject.fights.push_back(merged.fight);
+            }
+            add(std::move(entry), std::move(subject));
+        }
+
+        // its girls, in the order the old lists had
+        std::vector<const sGirl*> girls;
+        building.girls().visit([&](const sGirl& girl) {
+            if (!girl.GetEvents().IsEmpty()) girls.push_back(&girl);
+        });
+        std::function<EventRating(const sGirl& g)> rating_fn = default_rating;
+        if (summarysortorder == 1 && building.type() == BuildingType::CLINIC) {
+            rating_fn = clinic_rating;
+        } else if (building.type() == BuildingType::STUDIO) {
+            rating_fn = summarysortorder == 1 ? studio_rating_job : studio_rating_default;
+        } else if (building.type() == BuildingType::BROTHEL) {
+            rating_fn = brothel_rating;
+        }
+        std::stable_sort(girls.begin(), girls.end(), [&](const sGirl* a, const sGirl* b) {
+            return rating_fn(*a).ordering > rating_fn(*b).ordering;
+        });
+        for (const sGirl* girl : girls) {
+            sFeedEntry entry;
+            entry.kind = EFeedKind::GIRL;
+            entry.section = i;
+            entry.title = girl->FullName();
+            entry.tag = jobs_text(*girl);
+            entry.go_label = "Open";
+            entry.key = make_key(2, girl, 0);
+            sSubject subject;
+            subject.building = &building;
+            subject.girl = building.girls().get_ref_counted(girl);
+            for (auto& merged : girl_reports(girl->GetEvents())) {
+                entry.reports.push_back(std::move(merged.report));
+                subject.images.push_back(merged.image);
+                subject.fights.push_back(merged.fight);
+            }
+            add(std::move(entry), std::move(subject));
+        }
+    }
+
+    auto& gangs = g_Game->gang_manager();
+    for (int g = 0; g < gangs.GetNumGangs(); ++g) {
+        sGang* gang = gangs.GetGang(g);
+        if (!gang || gang->GetEvents().IsEmpty()) continue;
+        cEvents& events = gang->GetEvents();
+        events.DoSort();
+        sFeedEntry entry;
+        entry.kind = EFeedKind::GANG;
+        entry.section = gang_section;
+        entry.title = gang->name();
+        entry.key = make_key(3, gang, 0);
+        sSubject subject;
+        subject.gang = g;
+        for (auto& merged : reports_by_type(events, false)) {
+            entry.reports.push_back(std::move(merged.report));
+            subject.images.push_back(merged.image);
+            subject.fights.push_back(merged.fight);
+        }
+        add(std::move(entry), std::move(subject));
+    }
+
+    for (auto& prisoner : g_Game->dungeon().girls()) {
+        const std::shared_ptr<sGirl>& girl = prisoner.m_Girl;
+        if (!girl || girl->GetEvents().IsEmpty()) continue;
+        sFeedEntry entry;
+        entry.kind = EFeedKind::DUNGEON;
+        entry.section = dungeon_section;
+        entry.title = girl->FullName();
+        entry.tag = "In the dungeon";
+        entry.go_label = "Open";
+        entry.key = make_key(4, girl.get(), 0);
+        sSubject subject;
+        subject.girl = girl;
+        for (auto& merged : girl_reports(girl->GetEvents())) {
+            entry.reports.push_back(std::move(merged.report));
+            subject.images.push_back(merged.image);
+            subject.fights.push_back(merged.fight);
+        }
+        add(std::move(entry), std::move(subject));
+    }
+
+    const cEvents& rivals = g_Game->rivals().GetEvents();
+    if (!rivals.IsEmpty()) {
+        sFeedEntry entry;
+        entry.kind = EFeedKind::RIVAL;
+        entry.section = rival_section;
+        entry.title = "Your rivals";
+        entry.can_go = false;
+        entry.key = make_key(5, nullptr, 0);
+        sSubject subject;
+        for (auto& merged : reports_by_type(rivals, false)) {
+            entry.reports.push_back(std::move(merged.report));
+            subject.images.push_back(merged.image);
+            subject.fights.push_back(merged.fight);
+        }
+        add(std::move(entry), std::move(subject));
+    }
+
+    // the numbers of the week
+    const int attention = (int)std::count_if(entries.begin(), entries.end(), [](const sFeedEntry& e) { return e.important(); });
+    std::vector<sFeedStat> stats;
+    stats.push_back(sFeedStat{"Building profit", (profit > 0 ? "+" : "") + format_hud_gold(profit),
+                              profit > 0 ? GAIN : (profit < 0 ? LOSS : TEXT_100),
+                              "What your buildings earned last week, minus what they cost."});
+    stats.push_back(sFeedStat{"Customers", format_hud_gold(customers), TEXT_100,
+                              "Customers who came to your buildings last week."});
+    stats.push_back(sFeedStat{"Need attention", std::to_string(attention), attention > 0 ? WARN : GAIN,
+                              "Entries with a warning or a danger. They come first in the list."});
+    if (sObjective* objective = g_Game->get_objective()) {
+        std::string value = objective->m_Limit > 0 ? plural(objective->m_Limit, "week left", "weeks left") : "In progress";
+        stats.push_back(sFeedStat{"Objective", value, BRASS, get_objective()});
+    }
+
+    std::string heading = m_Week > 0 ? "Week " + std::to_string(m_Week) + " Summary" : "Week Summary";
+    std::string note = plural((int)entries.size(), "entry", "entries");
+    if (attention > 0) note += " \xC2\xB7 " + std::to_string(attention) + " need attention";
+    m_Feed->SetContent(std::move(heading), std::move(note), std::move(stats), std::move(sections), std::move(entries),
+                       reset);
+}
+
+void cScreenTurnSummary::on_select(int entry, int report)
+{
+    m_ImageFile.clear();
+    m_ImagePlaced = {0, 0, 0, 0};
+    m_Feed->SetPictureNote("");
+    const bool valid = entry >= 0 && entry < (int)m_Subjects.size() && entry < (int)m_Feed->entries().size();
+
+    std::string open_label;
+    std::string open_icon;
+    std::string open_text;
+    std::string place_label;
+    std::string place_icon;
+    std::string place_text;
+    bool fight = false;
+    if (valid) {
+        const sSubject& subject = m_Subjects[entry];
+        const sFeedEntry& item = m_Feed->entries()[entry];
+        if (report >= 0 && report < (int)item.reports.size()) {
+            if (item.reports[report].picture) {
+                if (subject.girl) {
+                    m_ImageFile = pick_image(subject, item.key, report);
+                } else if (subject.building) {
+                    m_ImageFile = window_manager().GetTheme().get_image("Backdrops", subject.building->background_image());
+                }
+                if (m_ImageFile.empty()) m_Feed->SetPictureNote("No picture for this report");
+            }
+            fight = report < (int)subject.fights.size() && subject.fights[report] != nullptr;
+        }
+        switch (item.kind) {
+            case EFeedKind::BUILDING:
+                open_label = "Go to " + subject.building->name();
+                open_icon = "map-pin";
+                open_text = "Manage the building: its girls, rooms and money.";
+                break;
+            case EFeedKind::GIRL:
+                open_label = "Open " + subject.girl->FirstName();
+                open_icon = "girls";
+                open_text = "Her details: stats, skills, traits and jobs.";
+                place_label = "Go to " + subject.building->name();
+                place_icon = "map-pin";
+                place_text = "The building where she works.";
+                break;
+            case EFeedKind::DUNGEON:
+                open_label = "Open " + subject.girl->FirstName();
+                open_icon = "girls";
+                open_text = "Her details: stats, skills and traits.";
+                place_label = "Open the dungeon";
+                place_icon = "dungeon";
+                place_text = "Everyone you keep in the dungeon.";
+                break;
+            case EFeedKind::GANG:
+                open_label = "Open gangs";
+                open_icon = "gangs";
+                open_text = "Your gangs, their members and missions.";
+                break;
+            case EFeedKind::RIVAL:
+                break;
+        }
+    }
+
+    auto set_button = [this](int id, const std::string& label, const std::string& icon, const std::string& text) {
+        if (id < 0) return;
+        HideWidget(id, label.empty());
+        if (label.empty()) return;
+        if (cButton* button = GetButton(id)) button->SetLabel(label, icon, EButtonStyle::SECONDARY);
+        SetWidgetTooltip(id, label, text);
+    };
+    set_button(m_OpenBtn_id, open_label, open_icon, open_text);
+    set_button(m_PlaceBtn_id, place_label, place_icon, place_text);
+    HideWidget(m_FightBtn_id, !fight);
+    place_widgets();
+}
+
+void cScreenTurnSummary::place_widgets()
+{
+    if (!m_Feed) return;
+    const cTheme& theme = window_manager().GetTheme();
+
+    // the picture, loaded at the size of its place
+    if (cImageItem* image = GetImage(m_EventImage_id)) {
+        const SDL_Rect r = m_Feed->ImageRect();
+        const bool show = r.w > 0 && r.h > 0 && !m_ImageFile.empty();
+        HideWidget(m_EventImage_id, !show);
+        const bool moved = r.x != m_ImagePlaced.x || r.y != m_ImagePlaced.y || r.w != m_ImagePlaced.w || r.h != m_ImagePlaced.h;
+        if (show && moved) {
+            image->SetPosition(r.x, r.y, r.w, r.h);
+            PrepareImage(m_EventImage_id, m_ImageFile);
+            m_ImagePlaced = r;
+        }
+    }
+
+    // the buttons share their row
+    const SDL_Rect row = m_Feed->ButtonRow();
+    std::vector<int> shown;
+    for (int id : {m_OpenBtn_id, m_PlaceBtn_id, m_FightBtn_id}) {
+        cUIWidget* widget = id >= 0 ? GetWidget(id) : nullptr;
+        if (widget && !widget->IsHidden()) shown.push_back(id);
+    }
+    if (!shown.empty() && row.w > 0) {
+        const int gap = theme.ui_px(12);
+        const int n = (int)shown.size();
+        const int w = (row.w - gap * (n - 1)) / n;
+        for (int i = 0; i < n; ++i) GetWidget(shown[i])->SetPosition(row.x + i * (w + gap), row.y, w, row.h);
+    }
+    const SDL_Rect cont = m_Feed->ContinueRect();
+    if (cUIWidget* button = m_ContinueBtn_id >= 0 ? GetWidget(m_ContinueBtn_id) : nullptr) {
+        if (cont.w > 0) button->SetPosition(cont.x, cont.y, cont.w, cont.h);
+    }
+}
+
+std::string cScreenTurnSummary::pick_image(const sSubject& subject, std::uint64_t key, int report)
+{
+    const int week = (int)g_Game->get_weeks_played();
+    auto found = std::find_if(m_RecentImages.begin(), m_RecentImages.end(), [&](const sRecent& r) {
+        return r.Key == key && r.Report == report && r.Week == week;
+    });
+    if (found != m_RecentImages.end()) return found->Image;
+    if (!subject.girl || report >= (int)subject.images.size()) return {};
+
+    // try several times to find an image that has not been used recently
+    const std::uint64_t seed = key + 7919u * (std::uint64_t)report + (std::uint64_t)week;
+    std::string image_file;
+    for (int tries = 0; tries < 5; ++tries) {
+        image_file = g_Game->image_lookup().find_image(subject.girl->GetImageFolder().str(), subject.images[report],
+                                                       seed + 43 * tries);
+        bool recent_use = std::any_of(m_RecentImages.begin(), m_RecentImages.end(), [&](const sRecent& r) {
+            return r.Image == image_file;
+        });
+        if (!recent_use) break;
+    }
+    m_RecentImages.push_back({key, report, week, image_file});
+    if (m_RecentImages.size() > 100) m_RecentImages.pop_front();
+    return image_file;
+}
+
+void cScreenTurnSummary::go_to(int entry)
+{
+    if (!m_Feed || entry < 0 || entry >= (int)m_Subjects.size()) return;
+    const sFeedEntry& item = m_Feed->entries()[entry];
+    if (!item.can_go) return;
+    // a copy: opening another screen may read the events again
+    const sSubject subject = m_Subjects[entry];
+    switch (item.kind) {
+        case EFeedKind::BUILDING:
+            set_active_building(subject.building);
+            push_window("Building Management");
+            break;
+        case EFeedKind::GIRL:
+            if (!subject.girl || subject.girl->is_dead()) return;
+            set_active_building(subject.building);
+            set_active_girl(subject.girl);
+            push_window("Girl Details");
+            break;
+        case EFeedKind::DUNGEON:
+            if (!subject.girl || subject.girl->is_dead()) return;
+            set_active_girl(subject.girl);
+            push_window("Girl Details");
+            break;
+        case EFeedKind::GANG:
+            push_window("Gangs");
+            break;
+        case EFeedKind::RIVAL:
+            break;
+    }
+}
+
+void cScreenTurnSummary::go_to_place(int entry)
+{
+    if (!m_Feed || entry < 0 || entry >= (int)m_Subjects.size()) return;
+    const sSubject subject = m_Subjects[entry];
+    switch (m_Feed->entries()[entry].kind) {
+        case EFeedKind::GIRL:
+            set_active_building(subject.building);
+            push_window("Building Management");
+            break;
+        case EFeedKind::DUNGEON:
+            push_window("Dungeon");
+            break;
+        default:
+            break;
+    }
+}
+
+void cScreenTurnSummary::show_fight()
+{
+    const int entry = m_Feed ? m_Feed->Selected() : -1;
+    if (entry < 0 || entry >= (int)m_Subjects.size()) return;
+    const int report = m_Feed->SelectedReport();
+    const auto& fights = m_Subjects[entry].fights;
+    if (report < 0 || report >= (int)fights.size() || !fights[report]) return;
+    // keep it alive while the messages are pushed
+    std::shared_ptr<const CombatReport> fight = fights[report];
+    for (const auto& round : fight->rounds) push_message(round, 0);
+}
+
+bool cScreenTurnSummary::widget_at(int x, int y) const
+{
+    for (const auto& widget : m_Widgets) {
+        if (widget->get_id() == m_EventImage_id || widget->IsHidden()) continue;
+        if (widget->IsOver(x, y)) return true;
+    }
+    return false;
+}
+
+void cScreenTurnSummary::Draw(const CGraphics& gfx)
+{
+    if (!m_Feed) {
+        cTurnSummaryBase::Draw(gfx);
+        return;
+    }
+    place_widgets();
+    m_Feed->Draw();
+    if (m_Feed->IsFullscreen()) {
+        // only the picture, over a dark screen
+        m_Feed->DrawBackdrop();
+        cImageItem* image = GetImage(m_EventImage_id);
+        if (image && !image->IsHidden()) {
+            const SDL_Rect box = m_Feed->ImageRect();
+            if (image->m_Image && box.w > 0 && box.h > 0) {
+                // a still picture grows to fill the screen, up to a point
+                const int w = image->m_Image.GetWidth();
+                const int h = image->m_Image.GetHeight();
+                const float scale = std::min({(float)box.w / (float)w, (float)box.h / (float)h, 2.5f});
+                const int dw = (int)((float)w * scale);
+                const int dh = (int)((float)h * scale);
+                image->m_Image.DrawScaled(box.x + (box.w - dw) / 2, box.y + (box.h - dh) / 2, dw, dh);
+            } else {
+                image->Draw(gfx);
+            }
+        }
+        m_Feed->DrawOverlay();
+        return;
+    }
+    for (auto& widget : m_Widgets) widget->Draw(gfx);
+    m_Feed->DrawOverlay();
+}
+
+void cScreenTurnSummary::MouseClick(int x, int y, bool down)
+{
+    if (!m_Feed) {
+        cTurnSummaryBase::MouseClick(x, y, down);
+        return;
+    }
+    const std::uint32_t now = SDL_GetTicks();
+    if (down) {
+        if (m_Feed->IsFullscreen()) {
+            m_ClickOnWidget = false;
+            m_Feed->MouseDown(x, y, now);
+            return;
+        }
+        m_ClickOnWidget = widget_at(x, y);
+        if (m_ClickOnWidget || !m_Feed->MouseDown(x, y, now)) cTurnSummaryBase::MouseClick(x, y, down);
+        return;
+    }
+    if (m_ClickOnWidget) {
+        m_ClickOnWidget = false;
+        cTurnSummaryBase::MouseClick(x, y, down);
+        return;
+    }
+    if (!m_Feed->MouseUp(x, y, now)) cTurnSummaryBase::MouseClick(x, y, down);
+}
+
+void cScreenTurnSummary::MouseWheel(int x, int y, bool down)
+{
+    if (m_Feed && (m_Feed->IsFullscreen() || !widget_at(x, y)) && m_Feed->Wheel(x, y, down)) return;
+    cTurnSummaryBase::MouseWheel(x, y, down);
+}
+
+void cScreenTurnSummary::UpdateWindow(int x, int y)
+{
+    cTurnSummaryBase::UpdateWindow(x, y);
+    if (!m_Feed) return;
+    if (!m_Feed->IsFullscreen() && widget_at(x, y)) m_Feed->MouseMove(-1, -1);
+    else m_Feed->MouseMove(x, y);
+}
+
+void cScreenTurnSummary::OnKeyPress(SDL_Keysym keysym)
+{
+    // the feed first: e.g. Escape closes the picture before it leaves the screen
+    if (m_Feed && m_Feed->Key(keysym)) {
+        MarkKeyHandled();
+        return;
+    }
+    cTurnSummaryBase::OnKeyPress(keysym);
+}
+
+bool cScreenTurnSummary::GetCustomTooltip(int x, int y, const void*& key, sTooltipContent& content) const
+{
+    if (!m_Feed || widget_at(x, y)) return false;
+    return m_Feed->TooltipAt(x, y, key, content);
 }
 
 std::shared_ptr<cInterfaceWindow> screens::cTurnSummaryBase::create() {

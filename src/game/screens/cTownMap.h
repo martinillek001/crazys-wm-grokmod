@@ -1,0 +1,358 @@
+/*
+ * Copyright 2026, The Pink Petal Development Team.
+ * The Pink Petal Development Team are defined as the game's coders
+ * who meet on http://pinkpetal.org
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <http://www.gnu.org/licenses/>.
+ */
+
+#ifndef WM_CTOWNMAP_H
+#define WM_CTOWNMAP_H
+
+#include <array>
+#include <cstdint>
+#include <functional>
+#include <map>
+#include <memory>
+#include <string>
+#include <vector>
+#include <SDL_keyboard.h>
+#include <SDL_rect.h>
+#include "interface/cFont.h"
+#include "interface/cSurface.h"
+#include "interface/sColor.h"
+
+struct sTooltipContent;
+
+// ---------------------------------------------------------------------------------------------------------------------
+//  The layout of the map: where the buildings stand (Resources/Themes/<theme>/TownMap/town_map.xml)
+// ---------------------------------------------------------------------------------------------------------------------
+
+/// What kind of place a lot is: a brothel slot, another building that can be bought, the player's house, or a place
+/// of the town that only opens a screen.
+enum class ETownLotKind { BROTHEL, OWNABLE, HOME, SERVICE };
+
+/// A building on the map. Coordinates are map pixels at zoom 1.
+struct sTownLot {
+    std::string name;               ///< e.g. "golden_rose", "brothel_2", "bank"
+    ETownLotKind kind = ETownLotKind::SERVICE;
+    float x = 0;                    ///< the centre of the plot, where the sprite's anchor goes
+    float y = 0;
+    float sort_y = 0;               ///< lots are drawn from the smallest sort_y up
+    float anchor_x = 0;             ///< the point of the sprite that sits on (x, y)
+    float anchor_y = 0;
+    float height = 0;               ///< how far the building rises above (x, y)
+    bool aura = false;              ///< whether there are ownership auras for it
+    std::array<SDL_FPoint, 4> polygon{};    ///< the corners of the plot
+};
+
+struct sTownMapLayout {
+    int width = 0;
+    int height = 0;
+    int tile_size = 1024;
+    int rows = 0;
+    int cols = 0;
+    std::vector<sTownLot> lots;     ///< in drawing order
+
+    /// The index of the lot with this name, or -1.
+    int index_of(const std::string& name) const;
+    /// The box around all buildings, roofs included.
+    SDL_FRect town_box() const;
+};
+
+/// Reads the layout from an XML file. Throws std::runtime_error if it cannot.
+sTownMapLayout load_town_map_layout(const std::string& file);
+
+bool point_in_polygon(const std::array<SDL_FPoint, 4>& polygon, float x, float y);
+/// Whether a map point is on the lot: on its plot, or on the building that stands on it.
+bool lot_contains(const sTownLot& lot, float x, float y);
+
+// ---------------------------------------------------------------------------------------------------------------------
+//  The camera
+// ---------------------------------------------------------------------------------------------------------------------
+
+/*!
+ * \brief Which part of the map is shown, and how large.
+ * \details The zoom is the number of screen pixels per map pixel. The camera never shows anything beyond the edge of
+ * the map. A zoom can be animated: Update moves it towards the target, keeping the map point under the mouse in place.
+ */
+class cTownCamera {
+public:
+    static constexpr float ZOOM_STEP = 1.25f;
+    static constexpr std::uint32_t ZOOM_TIME = 180;     ///< milliseconds for a smooth zoom
+
+    void SetViewport(const SDL_Rect& viewport);
+    void SetWorld(float width, float height);
+    /// The largest zoom, and the smallest one beside the zoom at which the map fills the viewport.
+    void SetZoomLimits(float min_zoom, float max_zoom);
+
+    const SDL_Rect& viewport() const { return m_Viewport; }
+    float zoom() const { return m_Zoom; }
+    /// Where an animated zoom ends.
+    float target_zoom() const { return m_Animating ? m_ToZoom : m_Zoom; }
+    float min_zoom() const;
+    float max_zoom() const { return m_MaxZoom; }
+    /// The map point at the top left of the viewport.
+    float left() const { return m_Left; }
+    float top() const { return m_Top; }
+
+    SDL_FPoint ToScreen(float x, float y) const;
+    SDL_FPoint ToMap(float x, float y) const;
+
+    /// Moves the map by (dx, dy) screen pixels, the way it follows the mouse when it is dragged.
+    void PanBy(float dx, float dy);
+    void CenterOn(float x, float y);
+    /// The largest zoom (within the limits) that shows the whole box, centred on it.
+    void Fit(const SDL_FRect& box);
+    /// Zooms to `zoom` (within the limits); the map point under the screen point (sx, sy) stays there. Animated if
+    /// `duration` is not 0.
+    void ZoomAt(float zoom, float sx, float sy, std::uint32_t now, std::uint32_t duration = 0);
+    /// Zooms in (steps > 0) or out by ZOOM_STEP per step from the current target.
+    void Step(int steps, float sx, float sy, std::uint32_t now, std::uint32_t duration = ZOOM_TIME);
+    /// Moves an animated zoom on. Returns true while it is running.
+    bool Update(std::uint32_t now);
+    bool animating() const { return m_Animating; }
+
+private:
+    void clamp();
+    void set_zoom_keeping(float zoom, float sx, float sy, float mx, float my);
+
+    SDL_Rect m_Viewport{0, 0, 0, 0};
+    float m_WorldW = 1;
+    float m_WorldH = 1;
+    float m_MinZoom = 0.5f;
+    float m_MaxZoom = 1.0f;
+    float m_Zoom = 1.0f;
+    float m_Left = 0;
+    float m_Top = 0;
+
+    bool m_Animating = false;
+    float m_FromZoom = 1;
+    float m_ToZoom = 1;
+    float m_AnchorSX = 0;
+    float m_AnchorSY = 0;
+    float m_AnchorMX = 0;
+    float m_AnchorMY = 0;
+    std::uint32_t m_Start = 0;
+    std::uint32_t m_Duration = 0;
+};
+
+// ---------------------------------------------------------------------------------------------------------------------
+//  What the map shows about each lot. The town screen fills it in from the game; the map only shows it.
+// ---------------------------------------------------------------------------------------------------------------------
+
+enum class ETownLotState {
+    HIDDEN,         ///< e.g. a brothel slot that only appears once the previous brothel is bought
+    OWNED,          ///< the player's building (or house)
+    FOR_SALE,       ///< can be bought now
+    LOCKED,         ///< for sale, but the player lacks the gold or the businesses
+    SERVICE         ///< a place of the town, such as the bank
+};
+
+/// Status badges above a building, most severe first.
+enum class ETownBadge { CRITICAL, LOSS, FILTH, SECURITY_LOW, WALK };
+
+/// The kit image of a badge, e.g. "badge_critical".
+const char* town_badge_image(ETownBadge badge);
+/// What a badge means, for the card.
+const char* town_badge_text(ETownBadge badge);
+
+struct sTownFact {
+    std::string label;
+    std::string value;
+    sColor color{0xF2, 0xEC, 0xE4};
+};
+
+struct sTownLotAction {
+    int id = 0;                     ///< passed back to the screen
+    std::string label;
+    std::string key;                ///< the key that does it while the card is open, e.g. "Enter" or "2"
+    SDL_Keycode keycode = SDLK_UNKNOWN;
+    bool enabled = true;
+};
+
+struct sTownLotInfo {
+    ETownLotState state = ETownLotState::HIDDEN;
+    std::string icon;               ///< kit icon, e.g. "b-brothel"
+    std::string medallion;          ///< the middle part of the medallion images, e.g. "brothel"
+    std::string title;              ///< the name on the plate and the card
+    std::string type;               ///< e.g. "Brothel"
+    std::string status;             ///< e.g. "Your active building", "For sale"
+    std::string description;
+    std::vector<sTownFact> facts;
+    std::string price;              ///< for sale: the price, e.g. "10,000"
+    std::string lock_text;          ///< locked: the short reason on the map, e.g. "Needs 18 more businesses"
+    std::string requirement;        ///< locked: the whole reason, for the card
+    std::vector<sTownLotAction> actions;    ///< the first one is done by Enter and a double click
+    std::vector<ETownBadge> badges;
+    bool active = false;            ///< the building that the other screens show
+};
+
+// ---------------------------------------------------------------------------------------------------------------------
+//  The map itself
+// ---------------------------------------------------------------------------------------------------------------------
+
+/*!
+ * \brief The town as an illustrated map: the buildings, who owns them, and a card with the details of the one that
+ * was clicked.
+ * \details The map is drawn and handles the mouse and keys itself, below the screen's widgets. The card is drawn
+ * above them. All game actions go back to the screen through the action callback, which does what the old building
+ * buttons did.
+ */
+class cTownMap {
+public:
+    using info_fn = std::function<sTownLotInfo(const sTownLot& lot)>;
+    using action_fn = std::function<void(const sTownLot& lot, int action)>;
+
+    /// Below this zoom, buildings get a round medallion instead of a name plate.
+    static constexpr float MEDALLION_ZOOM = 0.45f;
+    /// From this zoom on, the background tiles at zoom 1 are used instead of the half size picture.
+    static constexpr float TILE_ZOOM = 0.55f;
+    /// A press only becomes a drag after the mouse has moved this far (kit pixels).
+    static constexpr int DRAG_START = 6;
+    static constexpr std::uint32_t DOUBLE_CLICK = 400;
+    /// Panning with the keys, in screen pixels per second.
+    static constexpr float KEY_PAN_SPEED = 900;
+
+    /// `layout_file` is town_map.xml; the images are next to it.
+    explicit cTownMap(std::string layout_file);
+    ~cTownMap();
+
+    bool IsLoaded() const { return m_Loaded; }
+    const sTownMapLayout& layout() const { return m_Layout; }
+    cTownCamera& camera() { return m_Camera; }
+    const cTownCamera& camera() const { return m_Camera; }
+
+    void SetCallbacks(info_fn info, action_fn action);
+    /// Sets the part of the screen that the map fills. The first time, the camera shows the whole town.
+    void SetViewport(const SDL_Rect& viewport);
+    /// Asks the screen again what to show for each lot, e.g. after a building was bought.
+    void Refresh();
+    const sTownLotInfo& info(int lot) const { return m_Infos.at(lot); }
+
+    /// Draws the map into its viewport.
+    void Draw(std::uint32_t now);
+    /// Draws the card of the selected building. Call it after the widgets of the screen.
+    void DrawCard();
+
+    // input; each returns true if the map used it
+    bool MouseDown(int x, int y, std::uint32_t now);
+    bool MouseUp(int x, int y, std::uint32_t now);
+    void MouseMove(int x, int y);
+    bool Wheel(int x, int y, bool down, std::uint32_t now);
+    bool Key(const SDL_Keysym& key, std::uint32_t now);
+    /// Pans while arrow or WASD keys are held: `dx` and `dy` are -1, 0 or 1.
+    void PanHeld(float dx, float dy, float seconds, bool fast);
+    /// Whether the card or the map should get the click at (x, y) before the widgets of the screen.
+    bool CardContains(int x, int y) const;
+
+    void Select(int lot);
+    void CloseCard();
+    bool IsCardOpen() const { return m_Selected >= 0; }
+    int Selected() const { return m_Selected; }
+    int Hovered() const { return m_Hovered; }
+    bool IsDragging() const { return m_Dragging; }
+    bool IsPressed() const { return m_Pressed; }
+    /// For the mouse over a widget of the screen: no building is under it.
+    void ClearHover() { m_Hovered = -1; }
+    /// The key to the colours at the bottom of the map.
+    const SDL_Rect& LegendRect() const { return m_LegendRect; }
+    /// Shows the lot in the middle of the map.
+    void CenterOnLot(int lot);
+    /// The lot at a screen point; the one in front if several overlap. -1 for none.
+    int LotAt(int x, int y) const;
+    /// Where the lot's building is on the screen (its sprite).
+    SDL_Rect LotScreenRect(int lot) const;
+    /// The card on the screen, and its buttons (for tests).
+    SDL_Rect CardRect() const;
+    SDL_Rect ActionRect(int index) const;
+    SDL_Rect CloseRect() const;
+    /// The tooltip for the building under the mouse.
+    bool TooltipAt(int x, int y, const void*& key, sTooltipContent& content) const;
+
+private:
+    struct sImages;
+    struct sPiece {
+        cSurface surface;
+        int x;
+        int y;
+    };
+
+    void load();
+    void layout_card();
+    void run_action(int index);
+    cSurface& text(const std::string& text, cFont& font, const sColor& color);
+    void draw_background();
+    void draw_lot(int index, std::uint32_t now);
+    void draw_label(int index);
+    void draw_legend();
+    void draw_badges(const std::vector<ETownBadge>& badges, int cx, int bottom);
+    SDL_Rect sprite_rect(const sTownLot& lot) const;
+
+    std::string m_LayoutFile;
+    std::string m_Directory;
+    bool m_Loaded = false;
+    bool m_Placed = false;      ///< whether the camera was set up for the first time
+    sTownMapLayout m_Layout;
+    cTownCamera m_Camera;
+    std::unique_ptr<sImages> m_Images;
+    std::vector<sTownLotInfo> m_Infos;
+    info_fn m_InfoFn;
+    action_fn m_ActionFn;
+
+    int m_Hovered = -1;
+    int m_Selected = -1;
+    int m_MouseX = -1;
+    int m_MouseY = -1;
+
+    // mouse buttons
+    bool m_Pressed = false;
+    bool m_Dragging = false;
+    int m_PressX = 0;
+    int m_PressY = 0;
+    int m_LastX = 0;
+    int m_LastY = 0;
+    int m_PressedAction = -1;
+    bool m_PressedClose = false;
+    int m_LastClickLot = -1;
+    std::uint32_t m_LastClickTime = 0;
+
+    std::vector<SDL_Rect> m_LabelRects;     ///< where the name plates were drawn, per lot
+    SDL_Rect m_LegendRect{0, 0, 0, 0};
+
+    // the card; its position follows the building, only its size is kept here
+    SDL_Rect m_CardRect{0, 0, 0, 0};
+    std::vector<sPiece> m_CardPieces;
+    std::vector<SDL_Rect> m_ActionRects;    ///< relative to the card
+    std::vector<sPiece> m_ActionLabels;
+    std::vector<sPiece> m_ActionKeys;
+    std::vector<SDL_Rect> m_FactRects;
+    std::vector<ETownBadge> m_CardBadges;
+    std::vector<SDL_Point> m_CardBadgeAt;
+    int m_HoveredAction = -1;
+    bool m_HoveredClose = false;
+
+    // text that is drawn every frame
+    std::map<std::string, cSurface> m_TextCache;
+    std::unique_ptr<cFont> m_PlateFont;
+    std::unique_ptr<cFont> m_PriceFont;
+    std::unique_ptr<cFont> m_SmallFont;
+    std::unique_ptr<cFont> m_TitleFont;
+    std::unique_ptr<cFont> m_SubtitleFont;
+    std::unique_ptr<cFont> m_BodyFont;
+    std::unique_ptr<cFont> m_ValueFont;
+    std::unique_ptr<cFont> m_ButtonFont;
+};
+
+#endif //WM_CTOWNMAP_H

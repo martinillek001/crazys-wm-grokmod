@@ -126,7 +126,11 @@ TEST_CASE("every therapy makes progress with a counselor") {
 
         CHECK_NOTHROW(g_Game->NextWeek());
         CHECK(patient->m_DayJob == job);
-        CHECK(patient->get_treatment_progress() > 0);
+        // a patient may fight with her counselor (a fixed chance per shift, up to 25 %), which takes the night's
+        // progress away again; otherwise the week brings progress
+        bool fought = has_event_containing(*patient, "fought");
+        CHECK((patient->get_treatment_progress() > 0 || fought));
+        CHECK(has_event_containing(*patient, "in progress"));
         CHECK_FALSE(has_event_containing(*patient, "waiting room"));
     }
 }

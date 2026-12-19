@@ -58,26 +58,6 @@ namespace {
         return "toast_info";
     }
 
-    const char* icon_name(EToastKind kind) {
-        switch (kind) {
-            case EToastKind::SUCCESS: return "check";
-            case EToastKind::WARNING: return "warning";
-            case EToastKind::DANGER:  return "warning";
-            case EToastKind::INFO:    break;
-        }
-        return "info";
-    }
-
-    sColor kind_color(EToastKind kind) {
-        switch (kind) {
-            case EToastKind::SUCCESS: return {0x4C, 0xBF, 0x82};
-            case EToastKind::WARNING: return {0xEE, 0x8A, 0x3C};
-            case EToastKind::DANGER:  return {0xEF, 0x6B, 0x6F};
-            case EToastKind::INFO:    break;
-        }
-        return {0x6A, 0xA8, 0xE0};
-    }
-
     cFont make_font(CGraphics& gfx, const std::string& file, int size, const sColor& color) {
         cFont font = gfx.LoadFont(file, size);
         font.SetColor(color);
@@ -90,6 +70,26 @@ namespace {
         auto end = text.find_last_not_of(" \t\r\n");
         return text.substr(start, end - start + 1);
     }
+}
+
+const char* toast_icon(EToastKind kind) {
+    switch (kind) {
+        case EToastKind::SUCCESS: return "check";
+        case EToastKind::WARNING: return "warning";
+        case EToastKind::DANGER:  return "warning";
+        case EToastKind::INFO:    break;
+    }
+    return "info";
+}
+
+sColor toast_color(EToastKind kind) {
+    switch (kind) {
+        case EToastKind::SUCCESS: return {0x4C, 0xBF, 0x82};
+        case EToastKind::WARNING: return {0xEE, 0x8A, 0x3C};
+        case EToastKind::DANGER:  return {0xEF, 0x6B, 0x6F};
+        case EToastKind::INFO:    break;
+    }
+    return {0x6A, 0xA8, 0xE0};
 }
 
 EToastKind toast_kind_from_color(int color) {
@@ -178,6 +178,35 @@ void cToastQueue::fill(std::uint32_t now) {
         m_Visible.push_back(sEntry{std::move(m_Waiting.front()), now});
         m_Waiting.pop_front();
     }
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+//  cToastLog
+// ---------------------------------------------------------------------------------------------------------------------
+
+void cToastLog::Add(sToast toast, std::string stamp) {
+    ++m_Version;
+    if (!m_Entries.empty() && m_Entries.front().toast == toast && m_Entries.front().stamp == stamp) {
+        ++m_Entries.front().count;
+        // seen before, but it came again
+        if (m_Unread == 0) m_Unread = 1;
+        return;
+    }
+    m_Entries.push_front(sToastLogEntry{std::move(toast), std::move(stamp), 1});
+    if (m_Entries.size() > MAX_ENTRIES) m_Entries.pop_back();
+    m_Unread = std::min(m_Unread + 1, m_Entries.size());
+}
+
+void cToastLog::MarkRead() {
+    if (m_Unread == 0) return;
+    m_Unread = 0;
+    ++m_Version;
+}
+
+void cToastLog::Clear() {
+    m_Entries.clear();
+    m_Unread = 0;
+    ++m_Version;
 }
 
 std::vector<SDL_Rect> layout_toasts(const std::vector<int>& heights, int width, int gap, int margin,
@@ -271,9 +300,9 @@ std::vector<SDL_Rect> cToastView::Draw(const std::vector<sToast>& toasts) {
             m_GFX->CreateSurface(box.w, box.h, BACKGROUND_COLOR).DrawSurface(box.x, box.y);
         }
 
-        if (const cSurface& icon = m_Kit->icon(icon_name(toast.kind))) {
+        if (const cSurface& icon = m_Kit->icon(toast_icon(toast.kind))) {
             icon.DrawTinted(box.x + m_Theme->ui_px(ICON_X), box.y + (box.h - icon_size) / 2, icon_size, icon_size,
-                            kind_color(toast.kind));
+                            toast_color(toast.kind));
         }
         if (const cSurface& close = m_Kit->icon("close")) {
             close.DrawTinted(box.x + box.w - m_Theme->ui_px(CLOSE_RIGHT) - close_size, box.y + (box.h - close_size) / 2,

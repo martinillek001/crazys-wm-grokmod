@@ -4,8 +4,8 @@
 <Column     Name="Health"               Header="Health"                     Offset="150" />
 <Column     Name="Happiness"            Header="Happy"                      Offset="187" />
 <Column     Name="Tiredness"            Header="Tired"                      Offset="224" />
-<Column     Name="DayJob"               Header="Day Job"                    Offset="261" />
-<Column     Name="NightJob"             Header="Night Job"                  Offset="373" />
+<Column     Name="DayJob"               Header="Day Job"                    Offset="261" Picker="true" />
+<Column     Name="NightJob"             Header="Night Job"                  Offset="373" Picker="true" />
 <Column     Name="is_pregnant"          Header="Preg"                       Offset="485" />
 <Column     Name="is_slave"             Header="Slave"                      Offset="522" />
 <Column     Name="RefuseChance" Header="Refuse%"                      Offset="559" />

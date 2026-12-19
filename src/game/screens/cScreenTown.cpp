@@ -19,14 +19,18 @@
 #include "buildings/cBuildingManager.h"
 #include "cScreenTown.h"
 #include "interface/cWindowManager.h"
-#include <iostream>
+#include "interface/CGraphics.h"
+#include "interface/cTheme.h"
+#include "interface/cTooltip.h"
+#include <SDL_keyboard.h>
+#include <SDL_timer.h>
 #include "cGangs.h"
 #include "cGangManager.hpp"
-#include "utils/FileList.h"
 #include "cObjectiveManager.hpp"
 #include "IGame.h"
 #include <sstream>
 #include "cGirls.h"
+#include "character/sGirl.h"
 #include "InterfaceProcesses.h"
 
 extern bool                        g_AllTogle;
@@ -70,6 +74,79 @@ namespace {
         }
         return value < 0 ? "-" + result : result;
     }
+
+    const sColor TEXT_100{0xF2, 0xEC, 0xE4};
+    const sColor GAIN{0x4C, 0xBF, 0x82};
+    const sColor LOSS{0xEF, 0x6B, 0x6F};
+    const sColor WARNING{0xEE, 0x8A, 0x3C};
+
+    // the map's thresholds for status badges; they only decide what is shown
+    constexpr int FILTH_BADGE = 50;
+    constexpr int SECURITY_BADGE = 10;
+
+    enum ETownAction {
+        ACT_MANAGE, ACT_GIRLS, ACT_SETUP, ACT_MAKE_ACTIVE, ACT_BUY, ACT_OPEN, ACT_WALK
+    };
+
+    /// The slot in brothel_data of a lot of the map, -1 for the others.
+    int slot_of(const std::string& lot) {
+        if (lot == "golden_rose") return 0;
+        if (lot.rfind("brothel_", 0) == 0) {
+            int number = std::atoi(lot.c_str() + 8);
+            return number >= 2 && number <= 7 ? number - 1 : -1;
+        }
+        if (lot == "centre") return 7;
+        if (lot == "farm") return 8;
+        if (lot == "arena") return 9;
+        if (lot == "studio") return 10;
+        if (lot == "clinic") return 11;
+        return -1;
+    }
+
+    struct sTypeText {
+        const char* name;
+        const char* icon;
+        const char* medallion;
+        const char* description;
+    };
+
+    sTypeText type_text(BuildingType type) {
+        switch (type) {
+            case BuildingType::BROTHEL: return {"Brothel", "b-brothel", "brothel",
+                "Girls serve customers here: in the bar, the gambling hall and the bedrooms."};
+            case BuildingType::CENTRE:  return {"Community Centre", "b-centre", "centre",
+                "Girls do charity work here, and get counselling, rehab and therapy."};
+            case BuildingType::FARM:    return {"Farm", "b-farm", "farm",
+                "Girls grow crops, raise animals and make food, drinks and goods here."};
+            case BuildingType::ARENA:   return {"Arena", "b-arena", "arena",
+                "Girls fight here to entertain the crowds, and train their combat skills."};
+            case BuildingType::STUDIO:  return {"Movie Studio", "b-studio", "studio",
+                "Girls film scenes here for the movies you sell."};
+            case BuildingType::CLINIC:  return {"Clinic", "b-clinic", "clinic",
+                "Doctors and nurses treat your girls here, and surgeons can change their bodies."};
+            case BuildingType::HOUSE:   return {"House", "b-house", "house",
+                "Your home. Girls here keep house, recruit and train for you, and serve you personally."};
+        }
+        return {"Building", "b-brothel", "brothel", ""};
+    }
+
+    sTownLotAction action(int id, std::string label, std::string key, SDL_Keycode code, bool enabled = true) {
+        sTownLotAction result;
+        result.id = id;
+        result.label = std::move(label);
+        result.key = std::move(key);
+        result.keycode = code;
+        result.enabled = enabled;
+        return result;
+    }
+
+    /// Something went badly last week, e.g. an attack, a girl who ran away or got hurt.
+    bool had_danger(const cBuilding& building) {
+        if (building.m_Events.HasDanger()) return true;
+        bool danger = false;
+        building.girls().visit([&](const sGirl& girl) { danger = danger || girl.GetEvents().HasDanger(); });
+        return danger;
+    }
 }
 
 cScreenTown::cScreenTown()
@@ -77,40 +154,33 @@ cScreenTown::cScreenTown()
     m_first_walk = true;
 }
 
+cScreenTown::~cScreenTown() = default;
 
 void cScreenTown::setup_callbacks()
 {
-    SetButtonCallback(m_Brothel0_id, [this]() { check_building(0); });
-    SetButtonCallback(m_Brothel1_id, [this]() { check_building(1); });
-    SetButtonCallback(m_Brothel2_id, [this]() { check_building(2); });
-    SetButtonCallback(m_Brothel3_id, [this]() { check_building(3); });
-    SetButtonCallback(m_Brothel4_id, [this]() { check_building(4); });
-    SetButtonCallback(m_Brothel5_id, [this]() { check_building(5); });
-    SetButtonCallback(m_Brothel6_id, [this]() { check_building(6); });
-    SetButtonCallback(m_Centre_id,   [this]() { check_building(7); });
-    SetButtonCallback(m_Farm_id,     [this]() { check_building(8); });
-    SetButtonCallback(m_Arena_id,    [this]() { check_building(9); });
-    SetButtonCallback(m_Studio_id,   [this]() { check_building(10); });
-    SetButtonCallback(m_Clinic_id,   [this]() { check_building(11); });
     SetButtonCallback(m_NextWeek_id, [this]() {
         if (!is_ctrl_held()) { AutoSaveGame(); }
         // need to switch the windows first, so that any new events will show up!
         push_window("Turn Summary");
         g_Game->NextWeek();
     });
-    SetButtonCallback(m_House_id,    [this]() {
-        set_active_building(g_Game->buildings().building_with_type(BuildingType::HOUSE));
-        window_manager().PopAll();
-        push_window("Player House");
-    });
-    SetButtonCallback(m_Shop_id, [this]() {
-        g_AllTogle = false;
-        push_window("Item Management");
-    });
     SetButtonCallback(m_WalkBtn_id, [this]() {
         do_walk();
         g_Game->DoWalkAround();
         init(false);
+    });
+    auto centre_zoom = [this](int steps) {
+        if (!m_Map) return;
+        const SDL_Rect& vp = m_Map->camera().viewport();
+        m_Map->camera().Step(steps, vp.x + vp.w / 2.f, vp.y + vp.h / 2.f, SDL_GetTicks());
+    };
+    SetButtonCallback(m_ZoomInBtn_id, [centre_zoom]() { centre_zoom(1); });
+    SetButtonCallback(m_ZoomOutBtn_id, [centre_zoom]() { centre_zoom(-1); });
+    SetButtonCallback(m_ShowActiveBtn_id, [this]() {
+        if (!m_Map) return;
+        for (int i = 0; i < (int)m_Map->layout().lots.size(); ++i) {
+            if (m_Map->info(i).active) m_Map->CenterOnLot(i);
+        }
     });
 
     m_MainImageId = m_GirlImage_id;
@@ -122,49 +192,269 @@ cBuilding& init_building(const static_brothel_data* data) {
     return building;
 }
 
+void cScreenTown::update_viewport()
+{
+    if (!m_Map) {
+        m_Map = std::make_unique<cTownMap>(window_manager().GetTheme().get_image("TownMap", "town_map.xml"));
+        m_Map->SetCallbacks([this](const sTownLot& lot) { return lot_info(lot); },
+                            [this](const sTownLot& lot, int act) { on_lot_action(lot, act); });
+    }
+    const CGraphics& gfx = window_manager().GetGraphics();
+    // the map fills the screen below the HUD
+    const int top = HasHud() ? window_manager().GetTheme().hud_height() : 0;
+    m_Map->SetViewport(SDL_Rect{0, top, gfx.GetWidth(), gfx.GetHeight() - top});
+}
+
 void cScreenTown::init(bool back)
 {
     Focused();
 
-    // buttons enable/disable
-    DisableWidget(m_WalkBtn_id, !g_Game->CanWalkAround());
+    bool can_walk = g_Game->CanWalkAround();
+    DisableWidget(m_WalkBtn_id, !can_walk);
+    if (m_WalkBtn_id >= 0) {
+        SetWidgetTooltip(m_WalkBtn_id, "Walk around town",
+                         can_walk ? "Once a week. You may meet a girl who wants to work for you."
+                                  : "You already walked around town this week. You can again next week.");
+    }
 
-    int num_brothels = g_Game->buildings().num_buildings(BuildingType::BROTHEL);
-    HideWidget(m_Brothel2_id, num_brothels < 2);
-    HideWidget(m_Brothel3_id, num_brothels < 3);
-    HideWidget(m_Brothel4_id, num_brothels < 4);
-    HideWidget(m_Brothel5_id, num_brothels < 5);
-    HideWidget(m_Brothel6_id, num_brothels < 6);
-
-    std::string brothel = "Current Brothel: ";
-    brothel += active_building().name();
-    EditTextItem(brothel, m_CurrentBrothel_id);
-
-    update_building_tooltips();
+    update_viewport();
+    m_Map->Refresh();
 }
 
-void cScreenTown::update_building_tooltips()
+cBuilding* cScreenTown::owned_building(int slot) const
 {
-    // in the same order as brothel_data
-    const int ids[] = {m_Brothel0_id, m_Brothel1_id, m_Brothel2_id, m_Brothel3_id, m_Brothel4_id, m_Brothel5_id,
-                       m_Brothel6_id, m_Centre_id, m_Farm_id, m_Arena_id, m_Studio_id, m_Clinic_id};
-    const int businesses = g_Game->gang_manager().GetNumBusinessExtorted();
-    for (int i = 0; i < 12; ++i) {
-        if (ids[i] < 0) continue;
-        const auto& data = brothel_data[i];
-        auto type = data.data.type;
-        int num = type == BuildingType::BROTHEL ? i : 0;
-        if (g_Game->buildings().num_buildings(type) > num) {
-            auto building = g_Game->buildings().building_with_type(type, num);
-            SetWidgetTooltip(ids[i], building ? building->name() : get_building_type_name(type), "Manage this building.");
-        } else {
-            std::stringstream body;
-            body << "Costs " << with_thousands(data.price) << " gold and has " << data.data.rooms << " rooms.";
-            if (data.business > 0) {
-                body << " You need to control " << data.business << " businesses; you control " << businesses << ".";
-            }
-            SetWidgetTooltip(ids[i], std::string(get_building_type_name(type)) + " for sale", body.str());
+    const auto& data = brothel_data[slot];
+    auto type = data.data.type;
+    int num = type == BuildingType::BROTHEL ? slot : 0;
+    if (g_Game->buildings().num_buildings(type) <= num) return nullptr;
+    return g_Game->buildings().building_with_type(type, num);
+}
+
+sTownLotInfo cScreenTown::lot_info(const sTownLot& lot) const
+{
+    sTownLotInfo info;
+    const int slot = slot_of(lot.name);
+    cBuilding* active = window_manager().GetActiveBuilding();
+
+    auto add_fact = [&](std::string label, std::string value, sColor color = TEXT_100) {
+        info.facts.push_back(sTownFact{std::move(label), std::move(value), color});
+    };
+    auto fill_owned = [&](cBuilding& building) {
+        auto text = type_text(building.type());
+        info.state = ETownLotState::OWNED;
+        info.icon = text.icon;
+        info.medallion = text.medallion;
+        info.title = building.name();
+        info.type = text.name;
+        info.active = &building == active;
+        info.status = info.active ? "Active building" : "Yours";
+        info.description = text.description;
+
+        const long profit = building.m_Finance.total_profit();
+        add_fact("Girls / rooms", std::to_string(building.num_girls()) + " / " + std::to_string(building.num_rooms()));
+        add_fact("Profit last week", (profit > 0 ? "+" : "") + with_thousands(profit),
+                 profit > 0 ? GAIN : (profit < 0 ? LOSS : TEXT_100));
+        add_fact("Filth", std::to_string(building.filthiness()),
+                 building.filthiness() >= FILTH_BADGE ? WARNING : TEXT_100);
+        const bool low_security = building.type() == BuildingType::BROTHEL && building.num_girls() > 0 &&
+                                  building.security() < SECURITY_BADGE;
+        add_fact("Security", std::to_string(building.security()), low_security ? WARNING : TEXT_100);
+
+        if (had_danger(building)) info.badges.push_back(ETownBadge::CRITICAL);
+        if (profit < 0) info.badges.push_back(ETownBadge::LOSS);
+        if (building.filthiness() >= FILTH_BADGE) info.badges.push_back(ETownBadge::FILTH);
+        if (low_security) info.badges.push_back(ETownBadge::SECURITY_LOW);
+
+        info.actions.push_back(action(ACT_MANAGE, "Manage", "Enter", SDLK_1));
+        info.actions.push_back(action(ACT_GIRLS, "Girls", "2", SDLK_2));
+        if (building.type() != BuildingType::HOUSE) {
+            info.actions.push_back(action(ACT_SETUP, "Setup", "3", SDLK_3));
         }
+        if (!info.active) info.actions.push_back(action(ACT_MAKE_ACTIVE, "Set active", "4", SDLK_4));
+    };
+
+    if (lot.name == "player_house") {
+        cBuilding* house = g_Game->buildings().building_with_type(BuildingType::HOUSE);
+        if (!house) return info;
+        fill_owned(*house);
+        info.title = "Your House";
+        return info;
+    }
+
+    if (slot >= 0) {
+        const auto& data = brothel_data[slot];
+        const auto type = data.data.type;
+        const int num = type == BuildingType::BROTHEL ? slot : 0;
+        const int owned = g_Game->buildings().num_buildings(type);
+        if (owned > num) {
+            if (cBuilding* building = g_Game->buildings().building_with_type(type, num)) fill_owned(*building);
+            return info;
+        }
+        // brothels are bought in order: only the next one is for sale
+        if (owned < num) return info;
+
+        auto text = type_text(type);
+        const long gold = g_Game->gold().ival();
+        const int businesses = g_Game->gang_manager().GetNumBusinessExtorted();
+        const bool rich = g_Game->gold().afford(data.price);
+        const bool enough = businesses >= data.business;
+        info.state = rich && enough ? ETownLotState::FOR_SALE : ETownLotState::LOCKED;
+        info.icon = text.icon;
+        info.medallion = text.medallion;
+        info.title = text.name;
+        info.type = text.name;
+        info.status = "For sale";
+        info.description = text.description;
+        info.price = with_thousands(data.price);
+        add_fact("Price", with_thousands(data.price) + " gold", rich ? GAIN : LOSS);
+        add_fact("Businesses", data.business > 0 ? std::to_string(businesses) + " of " + std::to_string(data.business)
+                                                 : "none needed", enough ? GAIN : LOSS);
+        add_fact("Rooms", std::to_string(data.data.rooms));
+        add_fact("Your gold", with_thousands(gold));
+
+        if (!enough) {
+            info.lock_text = "Needs " + std::to_string(data.business - businesses) + " more businesses";
+        } else if (!rich) {
+            info.lock_text = "Needs " + with_thousands(data.price - gold) + " more gold";
+        }
+        if (!rich || !enough) {
+            std::string need;
+            if (!rich) need = with_thousands(data.price - gold) + " more gold";
+            if (!enough) {
+                need += (need.empty() ? "" : " and ") + std::string("control of ") +
+                        std::to_string(data.business - businesses) + " more businesses";
+            }
+            info.requirement = "You need " + need + " to buy it.";
+            if (!enough) info.requirement += " Gangs that extort businesses win you more.";
+        }
+        info.actions.push_back(action(ACT_BUY, "Buy for " + with_thousands(data.price) + " gold", "Enter", SDLK_1,
+                                      info.state == ETownLotState::FOR_SALE));
+        return info;
+    }
+
+    // the places of the town
+    struct sPlace { const char* lot; const char* title; const char* icon; const char* medallion; const char* action;
+                    const char* description; };
+    static const sPlace places[] = {
+            {"shop", "Shop", "b-shop", "shop", "Open the shop",
+             "Buy and sell items, and hand them out to your girls."},
+            {"slave_market", "Slave Market", "b-slave-market", "slave_market", "See the slaves",
+             "Buy slaves to work in your buildings."},
+            {"town_hall", "Mayor's Office", "b-mayor", "town_hall", "Visit the mayor",
+             "See who has influence in town, and set your bribes."},
+            {"bank", "Bank", "b-bank", "bank", "Open the bank",
+             "Deposit and withdraw gold."},
+            {"prison", "Prison", "b-prison", "prison", "Visit the prison",
+             "Pay for the release of a prisoner. She then works for you."},
+            {"city_gate", "City Gate", "b-gate", "city_gate", "Walk around town",
+             "Walk around town once a week. You may meet a girl who wants to work for you."},
+    };
+    for (const auto& place : places) {
+        if (lot.name != place.lot) continue;
+        info.state = ETownLotState::SERVICE;
+        info.icon = place.icon;
+        info.medallion = place.medallion;
+        info.title = place.title;
+        info.type = "Town";
+        info.description = place.description;
+        if (lot.name == "city_gate") {
+            const bool can_walk = g_Game->CanWalkAround();
+            info.status = can_walk ? "You can walk this week" : "Already walked this week";
+            if (can_walk) info.badges.push_back(ETownBadge::WALK);
+            info.actions.push_back(action(ACT_WALK, place.action, "Enter", SDLK_1, can_walk));
+        } else {
+            info.actions.push_back(action(ACT_OPEN, place.action, "Enter", SDLK_1));
+        }
+        return info;
+    }
+    return info;
+}
+
+void cScreenTown::on_lot_action(const sTownLot& lot, int act)
+{
+    const int slot = slot_of(lot.name);
+    cBuilding* building = lot.name == "player_house" ? g_Game->buildings().building_with_type(BuildingType::HOUSE)
+                                                     : (slot >= 0 ? owned_building(slot) : nullptr);
+    switch (act) {
+        case ACT_MANAGE:
+            if (!building) return;
+            set_active_building(building);
+            m_Map->CloseCard();
+            window_manager().PopAll();
+            push_window(building->type() == BuildingType::HOUSE ? "Player House" : "Building Management");
+            return;
+        case ACT_GIRLS:
+            if (!building) return;
+            set_active_building(building);
+            m_Map->CloseCard();
+            window_manager().PopAll();
+            push_window("Girl Management");
+            return;
+        case ACT_SETUP:
+            if (!building) return;
+            set_active_building(building);
+            m_Map->CloseCard();
+            push_window("Building Setup");
+            return;
+        case ACT_MAKE_ACTIVE:
+            if (!building) return;
+            set_active_building(building);
+            m_Map->Refresh();
+            return;
+        case ACT_BUY:
+            if (slot >= 0) buy_building(slot);
+            return;
+        case ACT_WALK:
+            m_Map->CloseCard();
+            do_walk();
+            g_Game->DoWalkAround();
+            init(false);
+            return;
+        case ACT_OPEN:
+            m_Map->CloseCard();
+            if (lot.name == "shop") {
+                g_AllTogle = false;
+                push_window("Item Management");
+            } else if (lot.name == "slave_market") {
+                push_window("Slave Market");
+            } else if (lot.name == "town_hall") {
+                push_window("Mayor");
+            } else if (lot.name == "bank") {
+                push_window("Bank");
+            } else if (lot.name == "prison") {
+                push_window("Prison");
+            }
+            return;
+        default:
+            return;
+    }
+}
+
+void cScreenTown::buy_building(int slot)
+{
+    static_brothel_data* data = brothel_data + slot;
+    // the card showed the price, the rooms and the requirements; its button only works if they are met
+    if (!g_Game->gold().afford(data->price) || g_Game->gang_manager().GetNumBusinessExtorted() < data->business) {
+        m_Map->Refresh();
+        return;
+    }
+    auto bought = [this, data](cBuilding& building) {
+        std::string type = type_text(data->data.type).name;
+        push_notice("You bought the " + (data->data.type == BuildingType::BROTHEL ? building.name() : type) +
+                    "\nIt has " + std::to_string(data->data.rooms) + " rooms. Click it on the map to manage it.",
+                    COLOR_POSITIVE);
+        init(false);
+    };
+    if (data->data.type == BuildingType::BROTHEL) {
+        input_string([this, data, bought](const std::string& name) {
+            if (g_Game->get_objective() && g_Game->get_objective()->m_Objective == OBJECTIVE_GETNEXTBROTHEL)
+                g_Game->objective_manager().PassObjective();
+            cBuilding& building = init_building(data);
+            building.set_name(name);
+            bought(building);
+        }, "", "Enter a name for your new brothel.");
+    } else {
+        bought(init_building(data));
     }
 }
 
@@ -172,6 +462,84 @@ void cScreenTown::process()
 {
     // TODO figure out a way to display the event graphics!
     if (m_MainImageId != -1) HideWidget(m_MainImageId, true);
+
+    // arrows and WASD move the map while they are held
+    const std::uint32_t now = SDL_GetTicks();
+    const float seconds = m_LastFrame ? (float)(now - m_LastFrame) / 1000.f : 0.f;
+    m_LastFrame = now;
+    if (!m_Map) return;
+    const Uint8* keys = SDL_GetKeyboardState(nullptr);
+    if (!keys) return;
+    float dx = (float)((keys[SDL_SCANCODE_RIGHT] || keys[SDL_SCANCODE_D]) - (keys[SDL_SCANCODE_LEFT] || keys[SDL_SCANCODE_A]));
+    float dy = (float)((keys[SDL_SCANCODE_DOWN] || keys[SDL_SCANCODE_S]) - (keys[SDL_SCANCODE_UP] || keys[SDL_SCANCODE_W]));
+    m_Map->PanHeld(dx, dy, seconds, keys[SDL_SCANCODE_LSHIFT] || keys[SDL_SCANCODE_RSHIFT]);
+}
+
+bool cScreenTown::widget_at(int x, int y) const
+{
+    for (const auto& widget : m_Widgets) {
+        if (widget->IsOver(x, y)) return true;
+    }
+    return false;
+}
+
+void cScreenTown::Draw(const CGraphics& gfx)
+{
+    // the map instead of the window's background, then the buttons over it, then the card over everything
+    if (m_Map) m_Map->Draw(SDL_GetTicks());
+    for (auto& widget : m_Widgets) widget->Draw(gfx);
+    if (m_Map) m_Map->DrawCard();
+}
+
+void cScreenTown::MouseClick(int x, int y, bool down)
+{
+    if (!m_Map) {
+        cTownScreenBase::MouseClick(x, y, down);
+        return;
+    }
+    const std::uint32_t now = SDL_GetTicks();
+    if (down) {
+        // the card is above the buttons, and the buttons are above the map
+        m_ClickOnWidget = !m_Map->CardContains(x, y) && widget_at(x, y);
+        if (m_ClickOnWidget || !m_Map->MouseDown(x, y, now)) cTownScreenBase::MouseClick(x, y, down);
+        return;
+    }
+    if (m_ClickOnWidget) {
+        m_ClickOnWidget = false;
+        cTownScreenBase::MouseClick(x, y, down);
+        return;
+    }
+    if (!m_Map->MouseUp(x, y, now)) cTownScreenBase::MouseClick(x, y, down);
+}
+
+void cScreenTown::MouseWheel(int x, int y, bool down)
+{
+    if (m_Map && (m_Map->CardContains(x, y) || !widget_at(x, y)) && m_Map->Wheel(x, y, down, SDL_GetTicks())) return;
+    cTownScreenBase::MouseWheel(x, y, down);
+}
+
+void cScreenTown::UpdateWindow(int x, int y)
+{
+    cTownScreenBase::UpdateWindow(x, y);
+    if (!m_Map) return;
+    if (m_Map->IsPressed() || m_Map->CardContains(x, y) || !widget_at(x, y)) m_Map->MouseMove(x, y);
+    else m_Map->ClearHover();
+}
+
+void cScreenTown::OnKeyPress(SDL_Keysym keysym)
+{
+    // the map first: Escape closes the card before it leaves the screen
+    if (m_Map && m_Map->Key(keysym, SDL_GetTicks())) {
+        MarkKeyHandled();
+        return;
+    }
+    cTownScreenBase::OnKeyPress(keysym);
+}
+
+bool cScreenTown::GetCustomTooltip(int x, int y, const void*& key, sTooltipContent& content) const
+{
+    if (!m_Map || widget_at(x, y)) return false;
+    return m_Map->TooltipAt(x, y, key, content);
 }
 
 std::string cScreenTown::walk_no_luck()
@@ -238,70 +606,6 @@ void cScreenTown::do_walk()
     }
 
     m_MeetingGirl->TriggerEvent("girl:meet:town");
-}
-
-bool cScreenTown::buy_building(static_brothel_data* bck)
-{
-    std::locale syslocale("");
-    std::stringstream ss;
-    ss.imbue(syslocale);
-
-    if (!g_Game->gold().afford(bck->price) || g_Game->gang_manager().GetNumBusinessExtorted() < bck->business)
-    {    // can't buy it
-        ss << ("This building costs ") << bck->price << (" gold and you need to control at least ") << bck->business << (" businesses.");
-        if (!g_Game->gold().afford(bck->price))
-            ss << "\n" << ("You need ") << (bck->price - g_Game->gold().ival()) << (" more gold to afford it.");
-        if (g_Game->gang_manager().GetNumBusinessExtorted() < bck->business)
-            ss << "\n" << ("You need to control ") << (bck->business - g_Game->gang_manager().GetNumBusinessExtorted()) << (" more businesses.");
-        push_message(ss.str(), 0);
-        return false;
-    }
-    else    // can buy it
-    {
-        ss << ("Do you wish to purchase this building for ") << bck->price << (" gold? It has ") << bck->data.rooms << (" rooms.");
-        push_message(ss.str(), 2);
-        input_choice("", std::vector<std::string>{"Buy It", "Don't Buy It"}, [this, bck](int selection) {
-            if(selection != 0) return;
-            if (bck->data.type == BuildingType::BROTHEL) {
-                input_string([this, bck](const std::string& name){
-                    if (g_Game->get_objective() && g_Game->get_objective()->m_Objective == OBJECTIVE_GETNEXTBROTHEL)
-                        g_Game->objective_manager().PassObjective();
-                    init_building(bck).set_name(name);
-                    init(false);
-                    }, "", "Enter a name for your new brothel.");
-            } else {
-                init_building(bck);
-                init(false);
-            }
-        });
-        return true;
-    }
-}
-
-// player clicked on one of the brothels
-void cScreenTown::check_building(int BrothelNum)
-{
-    auto data = brothel_data[BrothelNum];
-    auto type = data.data.type;
-    int num = BrothelNum;
-    if(type != BuildingType::BROTHEL) {
-        num = 0;
-    }
-
-    auto num_owned = g_Game->buildings().num_buildings(type);
-
-    if (num_owned == num)    // player doesn't own this brothel... can he buy it?
-    {
-        buy_building(brothel_data + BrothelNum);
-    }
-    else if(num_owned > num)   // player owns this brothel... go to it
-    {
-        auto own_building = g_Game->buildings().building_with_type(type, num);
-        assert(own_building);
-        set_active_building(own_building);
-        window_manager().PopAll();
-        push_window("Building Management");
-    }
 }
 
 sGirl* cScreenTown::get_image_girl() {
