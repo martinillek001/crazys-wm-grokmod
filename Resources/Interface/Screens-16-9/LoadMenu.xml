@@ -1,0 +1,18 @@
+<Screen>
+<Window     Name="LoadMenu" XPos="0" YPos="0" Width="1920" Height="1080" Border="0" />
+<Image      Name="Background" File="menu_soft.jpg" XPos="0" YPos="0" Width="1920" Height="1080" Dir="Backdrops" />
+<Text       Name="Panel" Text="" XPos="430" YPos="126" Width="1060" Height="828" FontSize="14" />
+<Text       Name="Title" Text="Load Game" XPos="460" YPos="138" Width="1000" Height="64" FontSize="44" Red="217" Green="164" Blue="65" />
+<Text       Name="LoadHint" Text="Your saved games, the newest first. Double-click one or press Enter to load it." XPos="460" YPos="206" Width="1000" Height="30" FontSize="16" Color="TextMutedColor" />
+<ListBox    Name="FileName" XPos="460" YPos="246" Width="1000" Height="590" FontSize="17" RowHeight="30" Border="1" ShowHeaders="true" HeaderDiv="true" HeaderClicksSort="true" >
+    <Column Name="Name" Header="Save" Offset="0" />
+    <Column Name="WeeksPlayed" Header="Week" Offset="330" />
+    <Column Name="Money" Header="Gold" Offset="410" />
+    <Column Name="Buildings" Header="Buildings" Offset="530" />
+    <Column Name="Girls" Header="Girls" Offset="640" />
+    <Column Name="Saved" Header="Saved" Offset="720" />
+</ListBox>
+<Button     Name="LoadGame" Label="Load" Icon="load" Style="primary" XPos="460" YPos="863" Width="280" Height="56" Transparency="true" Tooltip="Load" TooltipText="Load the selected save. (Enter)" />
+<Button     Name="DeleteGame" Label="Delete" Icon="close" Style="danger" XPos="980" YPos="863" Width="220" Height="56" Transparency="true" Tooltip="Delete save" TooltipText="Delete the selected save. You confirm first." />
+<Button     Name="BackButton" Label="Back" Icon="back" Style="secondary" XPos="1220" YPos="863" Width="240" Height="56" Transparency="true" ReplaceWindow="Main Menu" />
+</Screen>

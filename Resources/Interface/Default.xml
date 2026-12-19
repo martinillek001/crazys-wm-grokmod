@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
-    The theme of the new interface (see the UI kit in Resources/Themes/Default/Kit).
-    Screens that have been redesigned are in Resources/Interface/Default. All others are taken from Light-16-9 until
-    they are redesigned too.
+    The theme of the interface (see the UI kit in Resources/Themes/Default/Kit); the game has no other.
+    The screens are taken from Screens-16-9, on windows closer to 4:3 than to 16:9 from Screens-4-3. A screen file in
+    Resources/Interface/Default replaces both.
 -->
 <Config>
     <Entry Key="font" Value="Inter-Regular.ttf" />
@@ -16,7 +16,10 @@
     <Entry Key="list_scroll" Value="3" />
     <Entry Key="text_scroll" Value="3" />
     <Entry Key="directory" Value="Default" />
-    <Entry Key="fallback-directory" Value="Light-16-9" />
+    <Entry Key="fallback-directory" Value="Screens-16-9" />
+    <Entry Key="fallback-directory-4-3" Value="Screens-4-3" />
+    <Entry Key="width-4-3" Value="1024" />
+    <Entry Key="height-4-3" Value="768" />
     <Entry Key="color-scheme" Value="DefaultColors.xml" />
     <Entry Key="images" Value="Default" />
 </Config>

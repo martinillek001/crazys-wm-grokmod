@@ -1,7 +1,15 @@
 # Screens of the new interface
 
-This folder holds the screens of the `Default` theme (`Resources/Interface/Default.xml`). A screen that is not here yet
-is loaded from `Resources/Interface/Light-16-9`, so screens can be redesigned one at a time.
+`Default` (`Resources/Interface/Default.xml`) is the only theme; the old Light and Dark themes and their colour
+schemes are gone, and a config that still names one gets `Default` (with a warning in the log). The screens are in
+`Resources/Interface/Screens-16-9`; on windows closer to 4:3 than to 16:9 (narrower than 1.55 : 1, e.g. 1024 x 768 or
+1280 x 1024) they come from `Resources/Interface/Screens-4-3`, whose layouts are 1024 x 768. A screen file in this
+folder would replace both.
+
+The backdrop behind all windows (`Resources/Themes/Default/Backdrops/background.jpg`) is the town at dusk, dark and
+blurred. The main menu shows the town's brothel street (`main_menu.jpg`), loading, a new game and its preparation the
+same picture blurred (`menu_soft.jpg`); the 4:3 layouts use square crops (`*_square.jpg`). They are cut from the
+renders in the redesign's `menu` folder, made from the same models as the town map.
 
 A redesigned screen keeps the file name, the window `Name` and the widget names of the old one, so that the game code
 finds its widgets. Buttons use `Label`, `Icon` and `Style`. The old button pictures (`Image`, `On`, `Off`,

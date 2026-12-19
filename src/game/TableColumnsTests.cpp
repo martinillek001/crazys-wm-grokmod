@@ -64,7 +64,7 @@ TEST_CASE("every column of the girl tables has a value") {
         {"centre_management_screen.xml", "GirlList"}, {"clinic_management_screen.xml", "GirlList"},
         {"farm_management_screen.xml", "GirlList"}, {"house_management_screen.xml", "GirlList"},
         {"studio_management_screen.xml", "GirlList"}};
-    for (const char* theme : {"Light-16-9", "Light-4-3"}) {
+    for (const char* theme : {"Screens-16-9", "Screens-4-3"}) {
         int checked = 0;
         for (const auto& table : tables) {
             for (const auto& column : columns(theme, table.file, table.list)) {

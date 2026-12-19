@@ -45,10 +45,13 @@ sThemeData::sThemeData(std::string filename) : cSimpleKeyValue("Entry", "Key", "
     add_setting("ui-font-semibold", "UI Font Semibold", "Inter-SemiBold.ttf");
     add_setting("ui-font-bold", "UI Font Bold", "Inter-Bold.ttf");
     add_setting("heading-font", "Heading Font", "Cinzel-Bold.ttf");
-    add_setting("directory", "Directory", "Light-16-9");
+    add_setting("directory", "Directory", "Screens-16-9");
     add_setting("fallback-directory", "Fallback Directory", "");
+    add_setting("fallback-directory-4-3", "Fallback Directory for 4:3 windows", "");
+    add_setting("width-4-3", "Width of the 4:3 layouts", positive(1024));
+    add_setting("height-4-3", "Height of the 4:3 layouts", positive(768));
     add_setting("images", "Image Directory", "Default");
-    add_setting("color-scheme", "Color Scheme", "LightColors.xml");
+    add_setting("color-scheme", "Color Scheme", "DefaultColors.xml");
     add_setting("width", "Width", positive(1920));
     add_setting("height", "Height", positive(1080));
 
@@ -144,6 +147,12 @@ void cTheme::load(std::string source) {
     m_FallbackDirectory = data.get_str("fallback-directory");
     m_BaseWidth = data.get_integer("width");
     m_BaseHeight = data.get_integer("height");
+    m_Fallback169 = m_FallbackDirectory;
+    m_Width169 = m_BaseWidth;
+    m_Height169 = m_BaseHeight;
+    m_Fallback43 = data.get_str("fallback-directory-4-3");
+    m_Width43 = data.get_integer("width-4-3");
+    m_Height43 = data.get_integer("height-4-3");
     m_Font = data.get_str("font");
     // a font from Resources/Fonts, or a path from the game's folder (the old themes use segoeui.ttf there)
     if(!m_Font.empty()) {
@@ -189,6 +198,12 @@ void cTheme::load(std::string source) {
 void cTheme::set_screen_size(int width, int height) {
     m_ScreenWidth = width;
     m_ScreenHeight = height;
+    if(m_Fallback43.empty() || width <= 0 || height <= 0) return;
+    // 4:3 is 1.33 and 16:9 is 1.78; 16:10 (1.6) still gets the wide layouts
+    const bool narrow = width * 100 < height * 155;
+    m_FallbackDirectory = narrow ? m_Fallback43 : m_Fallback169;
+    m_BaseWidth = narrow ? m_Width43 : m_Width169;
+    m_BaseHeight = narrow ? m_Height43 : m_Height169;
 }
 
 sColor cTheme::get_color(const std::string& lookup, const sColor& fallback) const {

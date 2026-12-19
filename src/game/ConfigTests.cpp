@@ -52,11 +52,11 @@ TEST_CASE("an empty or malformed config file uses the defaults") {
 
 TEST_CASE("a valid config file is read as it is") {
     TempConfig file(config_with(entry("interface.width", "1366") + entry("interface.height", "768") +
-                                entry("interface.theme", "Light-4-3") + entry("folders.saves", "MySaves")));
+                                entry("interface.theme", "Default") + entry("folders.saves", "MySaves")));
     auto cfg = cConfig::load(file.path);
     CHECK(cfg.width() == 1366);
     CHECK(cfg.height() == 768);
-    CHECK(cfg.theme() == "Light-4-3");
+    CHECK(cfg.theme() == "Default");
     CHECK(cfg.saves() == "MySaves");
 }
 
@@ -117,13 +117,13 @@ TEST_CASE("themes that cannot be loaded are replaced by the default theme") {
         auto cfg = cConfig::load(file.path);
         CHECK(cfg.theme() == DEFAULT_THEME);
     }
-    SUBCASE("themes that exist are kept") {
-        for(const char* theme : {"Light-16-9", "Light-4-3", "Dark-16-9", "Dark-4-3"}) {
+    SUBCASE("the old themes become the Default theme") {
+        for(const char* theme : {"Screens-16-9", "Screens-4-3", "Dark-16-9", "Dark-4-3"}) {
             CAPTURE(theme);
-            CHECK(is_theme_available(theme));
+            CHECK_FALSE(is_theme_available(theme));
             TempConfig file(config_with(entry("interface.theme", theme)));
             auto cfg = cConfig::load(file.path);
-            CHECK(cfg.theme() == theme);
+            CHECK(cfg.theme() == DEFAULT_THEME);
         }
     }
     SUBCASE("the default theme is available") {

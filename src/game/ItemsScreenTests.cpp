@@ -418,7 +418,7 @@ TEST_CASE("items: the filter shows one kind of item, and how many of that kind e
 TEST_CASE("items: the lists, buttons and the card do not overlap") {
     struct sSize { int w; int h; const char* theme; };
     for (auto [w, h, theme] : {sSize{1920, 1080, "Default"}, sSize{1366, 768, "Default"}, sSize{1024, 768, "Default"},
-                               sSize{1024, 768, "Light-4-3"}}) {
+                               sSize{1024, 768, "Default"}}) {
         sItemsUi ui(w, h, theme);
         if (!ui.ok) return;
         INFO(w << "x" << h << " " << theme);

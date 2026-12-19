@@ -168,7 +168,7 @@ namespace {
             SDL_setenv("SDL_AUDIODRIVER", "dummy", 1);
             if (!gfx.InitGraphics("test", width, height, false)) return;
             auto theme = std::make_unique<cTheme>();
-            theme->load("Light-16-9");
+            theme->load("Default");
             gfx.SetTheme(*theme);
             InitInterface(&gfx, std::move(theme));
             window_manager().SetTooltipDelay(0);
@@ -396,15 +396,13 @@ TEST_CASE("every kit image exists at both sizes") {
     CHECK(count > 100);
 }
 
-TEST_CASE("every theme finds the fonts and colours of the new interface") {
-    for (const char* name : {"Light-16-9", "Light-4-3", "Dark-16-9", "Dark-4-3"}) {
-        CAPTURE(name);
+TEST_CASE("the theme finds the fonts and colours of the new interface") {
+    {
         cTheme theme;
-        theme.load(name);
+        theme.load("Default");
         CHECK(theme.ui_font().find("Inter-Regular.ttf") != std::string::npos);
         CHECK(theme.ui_font(EFontWeight::SEMIBOLD).find("Inter-SemiBold.ttf") != std::string::npos);
         CHECK(theme.heading_font().find("Cinzel-Bold.ttf") != std::string::npos);
-        CHECK(theme.normal_font() == "segoeui.ttf");
         sColor missing{1, 2, 3};
         for (const char* color : {"TooltipTitle", "TooltipText", "TooltipHint", "TooltipKey"}) {
             CAPTURE(color);
@@ -466,7 +464,7 @@ TEST_CASE("a tooltip over a real screen") {
 
 TEST_CASE("tooltip texts are short enough") {
     // a title must fit on one line of a tooltip, the text on about four
-    for (const char* theme : {"Light-16-9", "Light-4-3"}) {
+    for (const char* theme : {"Screens-16-9", "Screens-4-3"}) {
         DirPath folder;
         folder << "Resources" << "Interface" << theme;
         FileList files(folder, "*.xml");

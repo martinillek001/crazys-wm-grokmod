@@ -28,7 +28,7 @@ namespace {
             SDL_setenv("SDL_AUDIODRIVER", "dummy", 1);
             if (!gfx.InitGraphics("test", SCREEN_W, SCREEN_H, false)) return;
             auto theme = std::make_unique<cTheme>();
-            theme->load("Light-16-9");
+            theme->load("Default");
             gfx.SetTheme(*theme);
             InitInterface(&gfx, std::move(theme));
             window = std::make_shared<cModalWindow>();
@@ -143,10 +143,12 @@ TEST_CASE("a long list of choices is drawn completely and does not overlap the s
         }
     }
     // the question, the entries and the buttons are all drawn on the screen
-    CHECK(pixel(shot, l.border.x, l.border.y + 3) == 0);        // the border
+    const uint32_t border = pixel(shot, l.border.x, l.border.y + 3);     // the border, in the theme's colour
+    CHECK(border != 0);
+    CHECK(border != background);
     CHECK(pixel(shot, l.header.x + 1, l.header.y) != 0);         // the very first row of the header
     CHECK(pixel(shot, l.header.x + l.header.w - 1, l.header.y + l.header.h - 1) != 0);
-    CHECK(pixel(shot, l.border.x + l.border.w - 1, l.border.y + 5) == 0);     // nothing outside the border
+    CHECK(pixel(shot, l.border.x + l.border.w - 1, l.border.y + 5) == border);    // nothing outside the border
     CHECK(pixel(shot, l.border.x + l.border.w + 1, l.border.y + 5) == 0);
     CHECK(pixel(shot, l.up_button().x + 8, l.up_button().y + 8) != background);
     CHECK(pixel(shot, l.down_button().x + 8, l.down_button().y + 8) != background);

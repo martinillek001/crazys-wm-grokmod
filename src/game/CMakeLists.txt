@@ -102,7 +102,7 @@ make_generated_file(
 make_generated_file(
         TARGET "generate_screens_ids"
         SCRIPT "screens.py"
-        SOURCE "Interface/Light-16-9"
+        SOURCE "Interface/Screens-16-9"
         SOURCE_FILE_TYPE "xml"
         OUTPUT "screens/ScreenBase.cpp")
 

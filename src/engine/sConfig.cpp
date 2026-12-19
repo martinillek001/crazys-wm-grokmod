@@ -131,7 +131,7 @@ bool is_theme_available(const std::string& theme) {
     }
     // The theme file says in which directory the screens are. If it does not say, the theme loader uses its
     // default. A theme may take the screens it does not have yet from a fallback directory.
-    std::string directory = theme_entry(theme, "directory", "Light-16-9");
+    std::string directory = theme_entry(theme, "directory", "Screens-16-9");
     if(directory.empty() || directory.find("..") != std::string::npos) {
         return false;
     }
@@ -201,8 +201,9 @@ void sConfigData::validate() {
 
     // Values that are syntactically fine, but that the game cannot work with, are replaced by defaults.
     if(!is_theme_available(get_str("interface.theme"))) {
-        g_LogFile.error("engine", "The interface theme '", get_str("interface.theme"),
-                        "' is not available, using '", fallback_theme(), "' instead.");
+        // e.g. one of the old Light and Dark themes, which were removed: there is only one interface now
+        g_LogFile.warning("engine", "The interface theme '", get_str("interface.theme"),
+                          "' is not available, using '", fallback_theme(), "' instead.");
         set_value("interface.theme", fallback_theme());
     }
 
