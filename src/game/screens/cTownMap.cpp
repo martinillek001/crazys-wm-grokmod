@@ -911,8 +911,21 @@ void cTownMap::layout_card() {
         y = add_lines(*m_BodyFont, info.requirement, LOSS, pad + px(16) + px(10), y, inner - px(26), 4) + px(14);
     }
 
-    // the buttons: the first one across, the others below it side by side
+    // the buttons: the first one across, the others below it side by side (in rows of two if they do not fit in
+    // one row; an odd last one then goes across)
     const int button_h = px(BUTTON_H);
+    const int gap = px(8);
+    const int others = (int)info.actions.size() - 1;
+    int per_row = std::max(1, others);
+    if (others >= 3) {
+        const int w = (inner - (others - 1) * gap) / others;
+        for (std::size_t i = 1; i < info.actions.size(); ++i) {
+            int label_w = 0, key_w = 0, h = 0;
+            m_ButtonFont->GetSize(info.actions[i].label, label_w, h);
+            m_SubtitleFont->GetSize(info.actions[i].key, key_w, h);
+            if (label_w + px(8) + key_w + px(24) > w) per_row = 2;
+        }
+    }
     for (std::size_t i = 0; i < info.actions.size(); ++i) {
         const sTownLotAction& action = info.actions[i];
         SDL_Rect r;
@@ -920,11 +933,12 @@ void cTownMap::layout_card() {
             r = SDL_Rect{pad, y, inner, button_h};
             y += button_h + px(8);
         } else {
-            const int others = (int)info.actions.size() - 1;
-            const int gap = px(8);
-            const int w = (inner - (others - 1) * gap) / others;
-            r = SDL_Rect{pad + (int)(i - 1) * (w + gap), y, w, button_h};
-            if (i + 1 == info.actions.size()) y += button_h + px(8);
+            const int index = (int)i - 1;
+            const int row_start = index - index % per_row;
+            const int in_row = std::min(per_row, others - row_start);
+            const int w = (inner - (in_row - 1) * gap) / in_row;
+            r = SDL_Rect{pad + (index - row_start) * (w + gap), y, w, button_h};
+            if (index - row_start + 1 == in_row) y += button_h + px(8);
         }
         m_ActionRects.push_back(r);
         const sColor label_color = i == 0 ? (action.enabled ? BG_900 : TEXT_300) : (action.enabled ? TEXT_100 : TEXT_300);

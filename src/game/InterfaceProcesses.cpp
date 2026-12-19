@@ -30,6 +30,7 @@
 #include "cNameList.h"
 #include "sConfig.h"
 #include "SavesList.h"
+#include <fstream>
 
 extern cRng g_Dice;
 extern cConfig cfg;
@@ -57,7 +58,20 @@ void LoadNames()
 
 void AutoSaveGame()
 {
-    SaveGameXML(DirPath(DirPath::expand_path(cfg.saves()).c_str()) << "autosave.gam");
+    auto save_dir = DirPath::expand_path(cfg.saves());
+    SaveGameXML(DirPath(save_dir.c_str()) << "autosave.gam");
+    // what Continue on the main menu shows: the week, the gold, the buildings
+    SavesList list;
+    DirPath list_file = DirPath(save_dir.c_str()) << ".saves.xml";
+    if (std::ifstream(list_file.c_str()).good()) {
+        try {
+            list.LoadXML(list_file.c_str());
+        } catch (const std::exception&) {
+            // a broken list: it starts again with the autosave
+        }
+    }
+    list.NotifySaveGame("autosave.gam", *g_Game);
+    list.SaveXML(list_file.c_str());
 }
 
 void SaveGame()

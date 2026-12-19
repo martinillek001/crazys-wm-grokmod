@@ -21,7 +21,9 @@ void cLoadMenuBase::set_ids() {
     m_DeleteGame_id      = get_id("DeleteGame");
     m_FileName_id        = get_id("FileName");
     m_LoadGame_id        = get_id("LoadGame");
-    m_WhoreMaster_id     = get_id("WhoreMaster");
+    m_LoadHint_id        = get_id("LoadHint");
+    m_Panel_id           = get_id("Panel");
+    m_Title_id           = get_id("Title");
 
     setup_callbacks();
 }
@@ -81,21 +83,6 @@ void cTurnSummaryBase::set_ids() {
     m_FightBtn_id        = get_id("FightButton");
     m_OpenBtn_id         = get_id("OpenButton");
     m_PlaceBtn_id        = get_id("PlaceButton");
-
-    setup_callbacks();
-}
-
-cBankScreenBase::cBankScreenBase() : cInterfaceWindowXML("bank_screen.xml") { };
-
-void cBankScreenBase::set_ids() {
-    m_BackBtn_id         = get_id("BackButton");
-    m_BankDetails_id     = get_id("BankDetails");
-    m_BankIcon_id        = get_id("BankIcon");
-    m_DepositAllBtn_id   = get_id("DepositAllButton");
-    m_DepositBtn_id      = get_id("DepositButton");
-    m_ScreenHeader_id    = get_id("ScreenHeader");
-    m_WithdrawAllBtn_id  = get_id("WithdrawAllButton");
-    m_WithdrawBtn_id     = get_id("WithdrawButton");
 
     setup_callbacks();
 }
@@ -209,17 +196,24 @@ cGalleryScreenBase::cGalleryScreenBase() : cGameWindow("gallery_screen.xml") { }
 
 void cGalleryScreenBase::set_ids() {
     m_BackBtn_id         = get_id("BackButton");
+    m_FilterHint_id      = get_id("FilterHint");
     m_Futa_id            = get_id("Futa");
+    m_GalleryHeader_id   = get_id("GalleryHeader");
     m_GirlImage_id       = get_id("GirlImage");
+    m_Grid_id            = get_id("Grid");
     m_ImageData_id       = get_id("ImageData");
     m_ImageList_id       = get_id("ImageList");
     m_ImageName_id       = get_id("ImageName");
     m_ImageSource_id     = get_id("ImageSource");
     m_NextBtn_id         = get_id("NextButton");
+    m_ParticipantsLabel_id = get_id("ParticipantsLabel");
     m_Participants_id    = get_id("Participants");
     m_Pregnant_id        = get_id("Pregnant");
     m_PrevBtn_id         = get_id("PrevButton");
     m_TiedUp_id          = get_id("TiedUp");
+    m_TypeHeader_id      = get_id("TypeHeader");
+    m_ViewBtn_id         = get_id("ViewButton");
+    m_ViewHint_id        = get_id("ViewHint");
 
     setup_callbacks();
 }
@@ -417,9 +411,11 @@ cMainMenuBase::cMainMenuBase() : cInterfaceWindowXML("main_menu.xml") { };
 
 void cMainMenuBase::set_ids() {
     m_Background_id      = get_id("Background");
+    m_ContinueInfo_id    = get_id("ContinueInfo");
     m_Continue_id        = get_id("Continue");
     m_LoadGame_id        = get_id("Load Game");
     m_NewGame_id         = get_id("New Game");
+    m_Panel_id           = get_id("Panel");
     m_QuitGame_id        = get_id("Quit Game");
     m_ReadMe_id          = get_id("ReadMe");
     m_Settings_id        = get_id("Settings");
@@ -430,38 +426,30 @@ void cMainMenuBase::set_ids() {
     setup_callbacks();
 }
 
-cMayorScreenBase::cMayorScreenBase() : cInterfaceWindowXML("mayor_screen.xml") { };
-
-void cMayorScreenBase::set_ids() {
-    m_BackBtn_id         = get_id("BackButton");
-    m_BribeBtn_id        = get_id("BribeButton");
-    m_MayorDetails_id    = get_id("MayorDetails");
-    m_MayorIcon_id       = get_id("MayorIcon");
-    m_ScreenHeader_id    = get_id("ScreenHeader");
-
-    setup_callbacks();
-}
-
 cMovieMakerScreenBase::cMovieMakerScreenBase() : cInterfaceWindowXML("movie_maker_screen.xml") { };
 
 void cMovieMakerScreenBase::set_ids() {
     m_AddScene_id        = get_id("AddScene");
     m_AutoCreateMovies_id = get_id("AutoCreateMovies");
     m_BackBtn_id         = get_id("BackButton");
-    m_MakeThisMovie_id   = get_id("MakeThisMovie");
     m_MarketResearch_id  = get_id("MarketResearch");
-    m_MovieDetailTxt_id  = get_id("MovieDetail_txt");
+    m_MoveEarlier_id     = get_id("MoveEarlier");
+    m_MoveLater_id       = get_id("MoveLater");
     m_MovieDetails_id    = get_id("MovieDetails");
+    m_MovieHeader_id     = get_id("MovieHeader");
     m_MovieNameTxt_id    = get_id("MovieName_txt");
     m_MovieName_id       = get_id("MovieName");
-    m_Movie_id           = get_id("Movie");
     m_PredictedAudience_id = get_id("PredictedAudience");
+    m_PredictionHint_id  = get_id("PredictionHint");
     m_Prediction_id      = get_id("Prediction");
     m_ReleaseMovieBtn_id = get_id("ReleaseMovieButton");
     m_RemoveScene_id     = get_id("RemoveScene");
+    m_ScenesHeader_id    = get_id("ScenesHeader");
+    m_ScenesHint_id      = get_id("ScenesHint");
     m_ScenesList_id      = get_id("ScenesList");
-    m_Scenes_id          = get_id("Scenes");
     m_ScrapScene_id      = get_id("ScrapScene");
+    m_TimelineHint_id    = get_id("TimelineHint");
+    m_Timeline_id        = get_id("Timeline");
 
     setup_callbacks();
 }
@@ -535,131 +523,6 @@ void cPrisonScreenBase::set_ids() {
     m_ReleaseBtn_id      = get_id("ReleaseButton");
     m_ScreenHeader_id    = get_id("ScreenHeader");
     m_ShowMoreBtn_id     = get_id("ShowMoreButton");
-
-    setup_callbacks();
-}
-
-cPropertyManagementBase::cPropertyManagementBase() : cInterfaceWindowXML("property_management.xml") { };
-
-void cPropertyManagementBase::set_ids() {
-    m_BackBtn_id         = get_id("BackButton");
-    m_PArName_id         = get_id("P_Ar_Name");
-    m_PB0AdvAmnt_id      = get_id("P_B0_AdvAmnt");
-    m_PB0AdvSlid_id      = get_id("P_B0_AdvSlid");
-    m_PB0Name_id         = get_id("P_B0_Name");
-    m_PB0NoAnal_id       = get_id("P_B0_NoAnal");
-    m_PB0NoBdsm_id       = get_id("P_B0_NoBDSM");
-    m_PB0NoBeast_id      = get_id("P_B0_NoBeast");
-    m_PB0NoGroup_id      = get_id("P_B0_NoGroup");
-    m_PB0NoHandJob_id    = get_id("P_B0_NoHandJob");
-    m_PB0NoLes_id        = get_id("P_B0_NoLes");
-    m_PB0NoNorm_id       = get_id("P_B0_NoNorm");
-    m_PB0NoOral_id       = get_id("P_B0_NoOral");
-    m_PB0NoTitty_id      = get_id("P_B0_NoTitty");
-    m_PB0PotA_id         = get_id("P_B0_Pot_A");
-    m_PB0PotB_id         = get_id("P_B0_Pot_B");
-    m_PB1AdvAmnt_id      = get_id("P_B1_AdvAmnt");
-    m_PB1AdvSlid_id      = get_id("P_B1_AdvSlid");
-    m_PB1Name_id         = get_id("P_B1_Name");
-    m_PB1NoAnal_id       = get_id("P_B1_NoAnal");
-    m_PB1NoBdsm_id       = get_id("P_B1_NoBDSM");
-    m_PB1NoBeast_id      = get_id("P_B1_NoBeast");
-    m_PB1NoGroup_id      = get_id("P_B1_NoGroup");
-    m_PB1NoHandJob_id    = get_id("P_B1_NoHandJob");
-    m_PB1NoLes_id        = get_id("P_B1_NoLes");
-    m_PB1NoNorm_id       = get_id("P_B1_NoNorm");
-    m_PB1NoOral_id       = get_id("P_B1_NoOral");
-    m_PB1NoTitty_id      = get_id("P_B1_NoTitty");
-    m_PB1PotA_id         = get_id("P_B1_Pot_A");
-    m_PB1PotB_id         = get_id("P_B1_Pot_B");
-    m_PB2AdvAmnt_id      = get_id("P_B2_AdvAmnt");
-    m_PB2AdvSlid_id      = get_id("P_B2_AdvSlid");
-    m_PB2Name_id         = get_id("P_B2_Name");
-    m_PB2NoAnal_id       = get_id("P_B2_NoAnal");
-    m_PB2NoBdsm_id       = get_id("P_B2_NoBDSM");
-    m_PB2NoBeast_id      = get_id("P_B2_NoBeast");
-    m_PB2NoGroup_id      = get_id("P_B2_NoGroup");
-    m_PB2NoHandJob_id    = get_id("P_B2_NoHandJob");
-    m_PB2NoLes_id        = get_id("P_B2_NoLes");
-    m_PB2NoNorm_id       = get_id("P_B2_NoNorm");
-    m_PB2NoOral_id       = get_id("P_B2_NoOral");
-    m_PB2NoTitty_id      = get_id("P_B2_NoTitty");
-    m_PB2PotA_id         = get_id("P_B2_Pot_A");
-    m_PB2PotB_id         = get_id("P_B2_Pot_B");
-    m_PB3AdvAmnt_id      = get_id("P_B3_AdvAmnt");
-    m_PB3AdvSlid_id      = get_id("P_B3_AdvSlid");
-    m_PB3Name_id         = get_id("P_B3_Name");
-    m_PB3NoAnal_id       = get_id("P_B3_NoAnal");
-    m_PB3NoBdsm_id       = get_id("P_B3_NoBDSM");
-    m_PB3NoBeast_id      = get_id("P_B3_NoBeast");
-    m_PB3NoGroup_id      = get_id("P_B3_NoGroup");
-    m_PB3NoHandJob_id    = get_id("P_B3_NoHandJob");
-    m_PB3NoLes_id        = get_id("P_B3_NoLes");
-    m_PB3NoNorm_id       = get_id("P_B3_NoNorm");
-    m_PB3NoOral_id       = get_id("P_B3_NoOral");
-    m_PB3NoTitty_id      = get_id("P_B3_NoTitty");
-    m_PB3PotA_id         = get_id("P_B3_Pot_A");
-    m_PB3PotB_id         = get_id("P_B3_Pot_B");
-    m_PB4AdvAmnt_id      = get_id("P_B4_AdvAmnt");
-    m_PB4AdvSlid_id      = get_id("P_B4_AdvSlid");
-    m_PB4Name_id         = get_id("P_B4_Name");
-    m_PB4NoAnal_id       = get_id("P_B4_NoAnal");
-    m_PB4NoBdsm_id       = get_id("P_B4_NoBDSM");
-    m_PB4NoBeast_id      = get_id("P_B4_NoBeast");
-    m_PB4NoGroup_id      = get_id("P_B4_NoGroup");
-    m_PB4NoHandJob_id    = get_id("P_B4_NoHandJob");
-    m_PB4NoLes_id        = get_id("P_B4_NoLes");
-    m_PB4NoNorm_id       = get_id("P_B4_NoNorm");
-    m_PB4NoOral_id       = get_id("P_B4_NoOral");
-    m_PB4NoTitty_id      = get_id("P_B4_NoTitty");
-    m_PB4PotA_id         = get_id("P_B4_Pot_A");
-    m_PB4PotB_id         = get_id("P_B4_Pot_B");
-    m_PB5AdvAmnt_id      = get_id("P_B5_AdvAmnt");
-    m_PB5AdvSlid_id      = get_id("P_B5_AdvSlid");
-    m_PB5Name_id         = get_id("P_B5_Name");
-    m_PB5NoAnal_id       = get_id("P_B5_NoAnal");
-    m_PB5NoBdsm_id       = get_id("P_B5_NoBDSM");
-    m_PB5NoBeast_id      = get_id("P_B5_NoBeast");
-    m_PB5NoGroup_id      = get_id("P_B5_NoGroup");
-    m_PB5NoHandJob_id    = get_id("P_B5_NoHandJob");
-    m_PB5NoLes_id        = get_id("P_B5_NoLes");
-    m_PB5NoNorm_id       = get_id("P_B5_NoNorm");
-    m_PB5NoOral_id       = get_id("P_B5_NoOral");
-    m_PB5NoTitty_id      = get_id("P_B5_NoTitty");
-    m_PB5PotA_id         = get_id("P_B5_Pot_A");
-    m_PB5PotB_id         = get_id("P_B5_Pot_B");
-    m_PB6AdvAmnt_id      = get_id("P_B6_AdvAmnt");
-    m_PB6AdvSlid_id      = get_id("P_B6_AdvSlid");
-    m_PB6Name_id         = get_id("P_B6_Name");
-    m_PB6NoAnal_id       = get_id("P_B6_NoAnal");
-    m_PB6NoBdsm_id       = get_id("P_B6_NoBDSM");
-    m_PB6NoBeast_id      = get_id("P_B6_NoBeast");
-    m_PB6NoGroup_id      = get_id("P_B6_NoGroup");
-    m_PB6NoHandJob_id    = get_id("P_B6_NoHandJob");
-    m_PB6NoLes_id        = get_id("P_B6_NoLes");
-    m_PB6NoNorm_id       = get_id("P_B6_NoNorm");
-    m_PB6NoOral_id       = get_id("P_B6_NoOral");
-    m_PB6NoTitty_id      = get_id("P_B6_NoTitty");
-    m_PB6PotA_id         = get_id("P_B6_Pot_A");
-    m_PB6PotB_id         = get_id("P_B6_Pot_B");
-    m_PCeName_id         = get_id("P_Ce_Name");
-    m_PClName_id         = get_id("P_Cl_Name");
-    m_PHoAdvAmnt_id      = get_id("P_Ho_AdvAmnt");
-    m_PHoAdvSlid_id      = get_id("P_Ho_AdvSlid");
-    m_PHoName_id         = get_id("P_Ho_Name");
-    m_PHoNoAnal_id       = get_id("P_Ho_NoAnal");
-    m_PHoNoBdsm_id       = get_id("P_Ho_NoBDSM");
-    m_PHoNoBeast_id      = get_id("P_Ho_NoBeast");
-    m_PHoNoGroup_id      = get_id("P_Ho_NoGroup");
-    m_PHoNoHandJob_id    = get_id("P_Ho_NoHandJob");
-    m_PHoNoLes_id        = get_id("P_Ho_NoLes");
-    m_PHoNoNorm_id       = get_id("P_Ho_NoNorm");
-    m_PHoNoOral_id       = get_id("P_Ho_NoOral");
-    m_PHoNoTitty_id      = get_id("P_Ho_NoTitty");
-    m_PHoPotA_id         = get_id("P_Ho_Pot_A");
-    m_PHoPotB_id         = get_id("P_Ho_Pot_B");
-    m_PStName_id         = get_id("P_St_Name");
-    m_PotionCost_id      = get_id("PotionCost");
 
     setup_callbacks();
 }

@@ -37,6 +37,8 @@ class cRowDrag {
 public:
     /// A press at (x, y): if it is on a row of `list`, a drag from `side` may start.
     void Press(IListBox* list, int side, int x, int y);
+    /// A press at (x, y) on something that is not a list row, such as a card: a drag of `row` from `side` may start.
+    void Start(int side, int row, int x, int y);
     /// The mouse moved.
     void Move(int x, int y);
     /// Forgets the drag.

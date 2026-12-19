@@ -20,6 +20,10 @@
 #include "SavesList.h"
 #include "IGame.h"
 #include "cGold.h"
+#include "buildings/cBuildingManager.h"
+#include "buildings/IBuilding.h"
+#include <ctime>
+#include <fstream>
 #include <chrono>
 #include <algorithm>
 #include <tinyxml2.h>
@@ -35,6 +39,9 @@ void SavesList::NotifySaveGame(const std::string& file_name, IGame& game) {
     auto& target = m_SaveData[file_name];
     target.Money = game.gold().ival();
     target.WeeksPlayed = game.get_weeks_played();
+    target.Buildings = game.buildings().num_buildings();
+    target.Girls = game.buildings().total_girls();
+    target.Name = target.Buildings > 0 ? game.buildings().get_building(0).name() : std::string();
 
     auto now_time = std::chrono::system_clock::now().time_since_epoch();
     long sec_since_epoch = std::chrono::duration_cast<std::chrono::seconds>(now_time).count();
@@ -53,6 +60,9 @@ void SavesList::SaveXML(const std::string& target_file) {
         entry_tag.SetAttribute("Money", entry.second.Money);
         entry_tag.SetAttribute("WeeksPlayed", entry.second.WeeksPlayed);
         entry_tag.SetAttribute("LastSaveTime", entry.second.LastSaveTime);
+        if(entry.second.Buildings >= 0) entry_tag.SetAttribute("Buildings", entry.second.Buildings);
+        if(entry.second.Girls >= 0) entry_tag.SetAttribute("Girls", entry.second.Girls);
+        if(!entry.second.Name.empty()) entry_tag.SetAttribute("Name", entry.second.Name.c_str());
     }
 
     doc.SaveFile(target_file.c_str());
@@ -70,7 +80,11 @@ void SavesList::LoadXML(const std::string& source_file) {
         data.Money = GetIntAttribute(entry, "Money");
         data.WeeksPlayed = GetIntAttribute(entry, "WeeksPlayed");
         data.LastSaveTime = GetIntAttribute(entry, "LastSaveTime");
-        m_SaveData.emplace(file, data);
+        // written since the load screens show more
+        data.Buildings = entry.IntAttribute("Buildings", -1);
+        data.Girls = entry.IntAttribute("Girls", -1);
+        if(const char* name = entry.Attribute("Name")) data.Name = name;
+        m_SaveData[file] = data;
     }
 }
 
@@ -80,18 +94,18 @@ void SavesList::BuildSaveGameList(const std::string& saves_path) {
 
     DirPath list_file;
     list_file << saves_path << ".saves.xml";
-    // TODO check that file exists
-    try {
-        LoadXML(list_file.c_str());
-    } catch (std::runtime_error& rte) {
-        // can ignore, we are going to build it anyway
+    if(std::ifstream(list_file.c_str()).good()) {
+        try {
+            LoadXML(list_file.c_str());
+        } catch (std::runtime_error& rte) {
+            // can ignore, we are going to build it anyway
+        }
     }
 
     bool built = false;
     for (int i = 0; i < fl.size(); i++)
     {
-        // ignore autosave, and all the save games for which we have data
-        if(fl[i].leaf() == "autosave.gam") continue;
+        // ignore the save games for which we have data
         if(m_SaveData.count(fl[i].leaf()) > 0) continue;
 
         auto temp_game = IGame::CreateGame();
@@ -174,4 +188,28 @@ bool SavesList::DeleteSave(const DirPath& saves_dir, const std::string& file_nam
     }
     m_SaveData.erase(file_name);
     return true;
+}
+
+std::string describe_save_time(long long saved, long long now) {
+    if(saved <= 0) return "";
+    const long long ago = now - saved;
+    if(ago >= 0 && ago < 60) return "just now";
+    if(ago >= 0 && ago < 3600) {
+        long long minutes = ago / 60;
+        return std::to_string(minutes) + (minutes == 1 ? " minute ago" : " minutes ago");
+    }
+    std::time_t saved_t = static_cast<std::time_t>(saved);
+    std::time_t now_t = static_cast<std::time_t>(now);
+    std::tm saved_tm = *std::localtime(&saved_t);
+    std::tm now_tm = *std::localtime(&now_t);
+    char clock[16];
+    std::snprintf(clock, sizeof(clock), "%d:%02d", saved_tm.tm_hour, saved_tm.tm_min);
+    if(saved_tm.tm_year == now_tm.tm_year && saved_tm.tm_yday == now_tm.tm_yday) return std::string("today at ") + clock;
+    std::time_t yesterday_t = now_t - 24 * 3600;
+    std::tm yesterday_tm = *std::localtime(&yesterday_t);
+    if(saved_tm.tm_year == yesterday_tm.tm_year && saved_tm.tm_yday == yesterday_tm.tm_yday) {
+        return std::string("yesterday at ") + clock;
+    }
+    static const char* months[] = {"Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"};
+    return std::to_string(saved_tm.tm_mday) + " " + months[saved_tm.tm_mon] + " " + std::to_string(saved_tm.tm_year + 1900);
 }

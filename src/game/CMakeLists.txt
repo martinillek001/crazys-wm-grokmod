@@ -6,7 +6,6 @@ add_subdirectory(jobs)
 
 set(SCREENS_SRC
         screens/BuildingScreenManagement.cpp
-        screens/cScreenBank.cpp
         screens/cScreenBrothelManagement.cpp
         screens/cScreenBuildingSetup.cpp
         screens/cScreenDungeon.cpp
@@ -22,13 +21,13 @@ set(SCREENS_SRC
         screens/cMissionPicker.cpp
         screens/cItemCard.cpp
         screens/cRowDrag.cpp
+        screens/cMenuPanel.cpp
         screens/cDestinationRow.cpp
         screens/cScreenGirlDetails.cpp
         screens/cScreenItemManagement.cpp
         screens/cScreenLoadGame.cpp
         screens/cScreenLoadGame.hpp
         screens/cScreenMainMenu.cpp
-        screens/cScreenMayor.cpp
         screens/cScreenMovieMaker.cpp
         screens/cScreenMarketResearch.cpp
         screens/cScreenNewGame.cpp
@@ -173,6 +172,9 @@ add_executable(WhoreMasterTest EXCLUDE_FROM_ALL ${AllWmObjects} unittest.cpp ../
         GangsScreenTests.cpp
         ItemsScreenTests.cpp
         TransferScreenTests.cpp
+        MainMenuTests.cpp
+        GalleryTests.cpp
+        MovieMakerTests.cpp
         )
 target_link_libraries(WhoreMasterTest PUBLIC WmGameObjects)
 # the engine's widgets, for the tests of how lists look (ListBoxTests)

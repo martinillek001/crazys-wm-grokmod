@@ -32,10 +32,16 @@
 #include "cGirls.h"
 #include "character/sGirl.h"
 #include "InterfaceProcesses.h"
+#include "cGold.h"
+#include "cRival.h"
+#include "cTaxes.h"
+#include "character/cGirlPool.h"
 
 extern bool                        g_AllTogle;
 
 namespace settings {
+    extern const char* TAXES_RATE;
+    extern const char* TAXES_MINIMUM;
     extern const char* WORLD_ENCOUNTER_CHANCE;
     extern const char* WORLD_ENCOUNTER_UNIQUE;
 }
@@ -79,13 +85,15 @@ namespace {
     const sColor GAIN{0x4C, 0xBF, 0x82};
     const sColor LOSS{0xEF, 0x6B, 0x6F};
     const sColor WARNING{0xEE, 0x8A, 0x3C};
+    const sColor BRASS{0xD9, 0xA4, 0x41};
 
     // the map's thresholds for status badges; they only decide what is shown
     constexpr int FILTH_BADGE = 50;
     constexpr int SECURITY_BADGE = 10;
 
     enum ETownAction {
-        ACT_MANAGE, ACT_GIRLS, ACT_SETUP, ACT_MAKE_ACTIVE, ACT_BUY, ACT_OPEN, ACT_WALK
+        ACT_MANAGE, ACT_GIRLS, ACT_SETUP, ACT_MAKE_ACTIVE, ACT_BUY, ACT_OPEN, ACT_WALK,
+        ACT_DEPOSIT, ACT_WITHDRAW, ACT_DEPOSIT_ALL, ACT_WITHDRAW_ALL, ACT_BRIBE, ACT_STOP_BRIBES
     };
 
     /// The slot in brothel_data of a lot of the map, -1 for the others.
@@ -167,7 +175,7 @@ void cScreenTown::setup_callbacks()
     SetButtonCallback(m_WalkBtn_id, [this]() {
         do_walk();
         g_Game->DoWalkAround();
-        init(false);
+        refresh();
     });
     auto centre_zoom = [this](int steps) {
         if (!m_Map) return;
@@ -206,6 +214,13 @@ void cScreenTown::update_viewport()
 }
 
 void cScreenTown::init(bool back)
+{
+    // a new visit starts on the map; coming back (from an amount prompt) keeps the card with fresh numbers
+    if (!back && m_Map) m_Map->CloseCard();
+    refresh();
+}
+
+void cScreenTown::refresh()
 {
     Focused();
 
@@ -340,10 +355,11 @@ sTownLotInfo cScreenTown::lot_info(const sTownLot& lot) const
              "Buy and sell items, and hand them out to your girls."},
             {"slave_market", "Slave Market", "b-slave-market", "slave_market", "See the slaves",
              "Buy slaves to work in your buildings."},
-            {"town_hall", "Mayor's Office", "b-mayor", "town_hall", "Visit the mayor",
-             "See who has influence in town, and set your bribes."},
-            {"bank", "Bank", "b-bank", "bank", "Open the bank",
-             "Deposit and withdraw gold."},
+            {"town_hall", "Mayor's Office", "b-mayor", "town_hall", "Set bribes\u2026",
+             "Bribes buy influence: lower taxes, fewer raids, and guards who look away. Influence is worked out "
+             "at the end of each week."},
+            {"bank", "Bank", "b-bank", "bank", "Deposit\u2026",
+             "Gold in the bank earns 0.2% a week. Your gold objectives count the gold in the bank."},
             {"prison", "Prison", "b-prison", "prison", "Visit the prison",
              "Pay for the release of a prisoner. She then works for you."},
             {"city_gate", "City Gate", "b-gate", "city_gate", "Walk around town",
@@ -357,7 +373,47 @@ sTownLotInfo cScreenTown::lot_info(const sTownLot& lot) const
         info.title = place.title;
         info.type = "Town";
         info.description = place.description;
-        if (lot.name == "city_gate") {
+        if (lot.name == "bank") {
+            const long banked = g_Game->GetBankMoney();
+            const long on_hand = g_Game->gold().ival();
+            info.status = with_thousands(banked) + " gold in the bank";
+            add_fact("In the bank", with_thousands(banked) + " gold", BRASS);
+            add_fact("On hand", with_thousands(on_hand) + " gold", on_hand < 0 ? LOSS : TEXT_100);
+            add_fact("Interest", "+" + with_thousands((long)(banked * 0.002f)) + " a week", banked > 0 ? GAIN : TEXT_100);
+            // the amounts start at all of it, so Enter twice moves everything
+            info.actions.push_back(action(ACT_DEPOSIT, place.action, "Enter", SDLK_1, on_hand > 0));
+            info.actions.push_back(action(ACT_DEPOSIT_ALL, "Deposit all", "2", SDLK_2, on_hand > 0));
+            info.actions.push_back(action(ACT_WITHDRAW_ALL, "Withdraw all", "3", SDLK_3, banked > 0));
+            info.actions.push_back(action(ACT_WITHDRAW, "Withdraw\u2026", "4", SDLK_4, banked > 0));
+        } else if (lot.name == "town_hall") {
+            const int influence = g_Game->GetInfluence();
+            const int bribes = g_Game->GetBribeRate();
+            info.status = "Your influence " + std::to_string(influence) + "%";
+            add_fact("Your influence", std::to_string(influence) + "%", influence > 0 ? GAIN : TEXT_100);
+            add_fact("Bribes", bribes > 0 ? with_thousands(bribes) + " gold a week" : "None");
+            const double tax = effective_tax_rate(g_Game->settings().get_float(settings::TAXES_RATE),
+                                                  g_Game->settings().get_float(settings::TAXES_MINIMUM), influence);
+            add_fact("Taxes", std::to_string((int)std::lround(tax * 100)) + "% of income");
+            // the rivals with the most influence
+            std::vector<std::pair<int, std::string>> rivals;
+            for (auto& rival : g_Game->rivals().GetRivals()) {
+                if (rival->m_Influence > 0) rivals.emplace_back(rival->m_Influence, rival->m_Name);
+            }
+            std::sort(rivals.begin(), rivals.end(), [](const auto& a, const auto& b) { return a.first > b.first; });
+            if (rivals.empty()) {
+                add_fact("Rivals", "No influence");
+            } else {
+                add_fact("Strongest rival", rivals.front().second + " " + std::to_string(rivals.front().first) + "%",
+                         WARNING);
+            }
+            info.actions.push_back(action(ACT_BRIBE, place.action, "Enter", SDLK_1));
+            info.actions.push_back(action(ACT_STOP_BRIBES, "Stop bribes", "2", SDLK_2, bribes > 0));
+        } else if (lot.name == "prison") {
+            const int prisoners = (int)g_Game->GetPrison().num();
+            info.status = prisoners == 0 ? "No prisoners" : std::to_string(prisoners) + (prisoners == 1 ? " prisoner"
+                                                                                                         : " prisoners");
+            info.actions.push_back(action(ACT_OPEN, place.action, "Enter", SDLK_1));
+        } else if (lot.name == "city_gate") {
             const bool can_walk = g_Game->CanWalkAround();
             info.status = can_walk ? "You can walk this week" : "Already walked this week";
             if (can_walk) info.badges.push_back(ETownBadge::WALK);
@@ -409,7 +465,29 @@ void cScreenTown::on_lot_action(const sTownLot& lot, int act)
             m_Map->CloseCard();
             do_walk();
             g_Game->DoWalkAround();
-            init(false);
+            refresh();
+            return;
+        case ACT_DEPOSIT:
+            input_integer([this](int amount) { deposit(amount); }, std::max(0, (int)g_Game->gold().ival()));
+            return;
+        case ACT_WITHDRAW:
+            input_integer([this](int amount) { withdraw(amount); }, (int)g_Game->GetBankMoney());
+            return;
+        case ACT_DEPOSIT_ALL:
+            deposit(g_Game->gold().ival());
+            return;
+        case ACT_WITHDRAW_ALL:
+            withdraw(g_Game->GetBankMoney());
+            return;
+        case ACT_BRIBE:
+            input_integer([this](int amount) {
+                if (amount >= 0) g_Game->SetBribeRate(amount);
+                m_Map->Refresh();
+            }, g_Game->GetBribeRate());
+            return;
+        case ACT_STOP_BRIBES:
+            g_Game->SetBribeRate(0);
+            m_Map->Refresh();
             return;
         case ACT_OPEN:
             m_Map->CloseCard();
@@ -418,10 +496,6 @@ void cScreenTown::on_lot_action(const sTownLot& lot, int act)
                 push_window("Item Management");
             } else if (lot.name == "slave_market") {
                 push_window("Slave Market");
-            } else if (lot.name == "town_hall") {
-                push_window("Mayor");
-            } else if (lot.name == "bank") {
-                push_window("Bank");
             } else if (lot.name == "prison") {
                 push_window("Prison");
             }
@@ -429,6 +503,48 @@ void cScreenTown::on_lot_action(const sTownLot& lot, int act)
         default:
             return;
     }
+}
+
+void cScreenTown::deposit(long amount)
+{
+    if (amount <= 0) {
+        m_Map->Refresh();
+        return;
+    }
+    if (g_Game->gold().misc_debit(amount)) g_Game->DepositInBank(amount);
+    else push_notice("You don't have that much gold", COLOR_WARNING);
+    m_Map->Refresh();
+}
+
+void cScreenTown::withdraw(long amount)
+{
+    if (amount <= 0) {
+        m_Map->Refresh();
+        return;
+    }
+    if (amount <= g_Game->GetBankMoney()) {
+        g_Game->WithdrawFromBank(amount);
+        g_Game->gold().misc_credit(amount);
+    } else {
+        push_notice("Your account doesn't have that much gold", COLOR_WARNING);
+    }
+    m_Map->Refresh();
+}
+
+void cScreenTown::open_place(const std::string& name)
+{
+    int lot = m_Map->layout().index_of(name);
+    if (lot < 0) return;
+    m_Map->Refresh();
+    m_Map->CenterOnLot(lot);
+    m_Map->Select(lot);
+}
+
+void open_town_place(const std::string& name)
+{
+    window_manager().PopToWindow("Player's Office");
+    window_manager().push("Town");
+    if (auto* town = dynamic_cast<cScreenTown*>(window_manager().GetWindow())) town->open_place(name);
 }
 
 void cScreenTown::buy_building(int slot)
@@ -444,7 +560,7 @@ void cScreenTown::buy_building(int slot)
         push_notice("You bought the " + (data->data.type == BuildingType::BROTHEL ? building.name() : type) +
                     "\nIt has " + std::to_string(data->data.rooms) + " rooms. Click it on the map to manage it.",
                     COLOR_POSITIVE);
-        init(false);
+        refresh();
     };
     if (data->data.type == BuildingType::BROTHEL) {
         input_string([this, data, bought](const std::string& name) {

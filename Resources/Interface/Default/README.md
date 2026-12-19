@@ -170,3 +170,45 @@ different buildings and girls selected on the side they leave. Girls can be drag
 building in the list there. A building that is full takes as many girls as it has rooms for and says so; the girls
 who moved are selected where they are now. Moving takes the girls by row, so a sorted list moves the right girls
 (it used to move others when the list was sorted).
+
+## The bank and the mayor
+
+The bank and the mayor's office are cards on the town map now, not screens of their own (`bank_screen.xml`,
+`mayor_screen.xml` and their screens are gone). The bank's card shows the gold in the bank, the gold on hand and the
+interest a week, with Deposit… (Enter), Deposit all (2), Withdraw all (3) and Withdraw… (4); the two with dots ask
+for an amount. The mayor's card shows your influence, your bribes a week, the tax rate it gives and the strongest
+rival's influence, with Set bribes… (Enter) and Stop bribes (2). After an amount prompt the card stays open with the
+new numbers; a new visit to the town starts with no card open. F8 and F9, and the office's Bank action, open the town
+with the card of the mayor or the bank.
+
+## Making movies
+
+The scenes that are ready are on the left, with their kind (tease, soft, hard, extreme). The movie is a timeline of
+up to five scene cards on the right, in the order the audience sees them: type, actress, director, content and camera
+quality, and a warning on a scene whose type came earlier, because a repeat counts less (the first one counts in
+full, so the best one should come first). Scenes go into the movie with R (at the end) or by dragging them to a place
+in the timeline; cards are dragged along it to change the order, or back to the list to take them out. A click selects
+a card; the arrow keys choose another, Shift and an arrow (or the two arrow buttons) move it, and F takes it out. Under
+the timeline: the name (a name the player typed stays when the scenes change), the ticket price and revenue a week
+the test screening finds, the director, cast and crew, and how each audience would like it. Scrapping works on all
+selected scenes. On small screens, a card leaves out the director (it is in the card's tooltip).
+
+## The main menu and loading a game
+
+Under Continue, a card says what it continues: the first building's name, the week, the gold, the buildings and the
+girls, and when it was saved ("Saved 5 minutes ago", "yesterday at 9:15"). The load screen lists every save with the
+same numbers, the autosave included, the newest first and selected, so Enter (or a double click) loads it; Delete
+removes one after asking, Escape goes back. The numbers come from the list of saves (`.saves.xml` in the saves folder),
+which the autosave now updates too and which keeps the buildings, girls and name as well; saves listed by an older
+version show "-" for what they do not have until they are saved again. Both screens put a dark panel over the
+picture, so that their texts can be read.
+
+## The gallery
+
+The kinds of a girl's pictures are on the left with two counts: Own, the pictures made for that kind, and All, with
+the pictures of other kinds that stand in for it when the game needs one. The pictures of the chosen kind are a grid
+of thumbnails (read a few per frame, so the screen does not stall); a stand-in has a "Stand-in" mark. Left and Right
+choose a picture (the grid scrolls along, the wheel scrolls it too), Up and Down choose a kind, a click chooses a
+picture, and Space, Enter, a second click or "Show large" show it large; Space or Escape show the grid again. The
+checkboxes and "With" choose which pictures fit best (pregnant, futa, tied up, who else is in them). Under the
+picture: its file, its source, and its kind, who is in it and its flags.

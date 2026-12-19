@@ -22,6 +22,8 @@
 
 #include "interface/cInterfaceWindowXML.h"
 #include "utils/DirPath.h"
+#include <string>
+#include <vector>
 
 class cScreenLoadGame : public cInterfaceWindowXML
 {
@@ -30,10 +32,19 @@ public:
     void init(bool back) override;
     void process() override {};
     void set_ids() override;
+    void Draw(const CGraphics& gfx) override;
+
+    /// How a save is named in the list: the file without ".gam", the autosave as "Autosave" with its building.
+    static std::string save_title(const std::string& file, const std::string& name);
+    /// The file of the selected save, empty if none.
+    std::string selected_file();
+    int list_id() const { return id_saveslist; }
 private:
     // UI IDs
     int id_saveslist;
     int id_delete = -1;
+    int m_HintId = -1;
+    std::vector<std::string> m_Files;   ///< the file of each row
     void load_game();
     void ask_delete();
     void delete_save(const std::string& file_name);

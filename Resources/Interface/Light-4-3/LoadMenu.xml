@@ -1,13 +1,18 @@
 <Screen>
-<Window     Name="LoadMenu"                                                 XPos="212"      YPos="84"       Width="600"     Height="600" Border="1"  />
-<Image      Name="Background"           File="building_mgt_bg.jpg"          XPos="0"        YPos="0"        Width="600"     Height="600" Dir="Backdrops" />
-<Text       Name="WhoreMaster"          Text="Whore Master"                 XPos="145"      YPos="0"        Width="600"     Height="86"  FontSize="48"  Red="200"   Green="30"  Blue="30"    />
-<ListBox    Name="FileName"                                                 XPos="156"      YPos="100"      Width="300"     Height="400" FontSize="11" RowHeight="19" Border="1" ShowHeaders="true"   HeaderDiv="true"   HeaderClicksSort="true">
-    <Column     Name="Name"         Header="Name"                  Offset="0" />
-    <Column     Name="Money"        Header="Money"                 Offset="187" />
-    <Column     Name="WeeksPlayed"  Header="Weeks"                 Offset="243" />
+<Window     Name="LoadMenu" XPos="212" YPos="84" Width="600" Height="600" Border="1" />
+<Image      Name="Background" File="building_mgt_bg.jpg" XPos="0" YPos="0" Width="600" Height="600" Dir="Backdrops" />
+<Text       Name="Panel" Text="" XPos="17" YPos="6" Width="566" Height="589" FontSize="10" />
+<Text       Name="Title" Text="Load Game" XPos="33" YPos="14" Width="534" Height="45" FontSize="26" Red="217" Green="164" Blue="65" />
+<Text       Name="LoadHint" Text="Your saved games, the newest first. Double-click one or press Enter to load it." XPos="33" YPos="63" Width="534" Height="21" FontSize="10" Color="TextMutedColor" />
+<ListBox    Name="FileName" XPos="33" YPos="91" Width="534" Height="419" FontSize="10" RowHeight="21" Border="1" ShowHeaders="true" HeaderDiv="true" HeaderClicksSort="true" >
+    <Column Name="Name" Header="Save" Offset="0" />
+    <Column Name="WeeksPlayed" Header="Week" Offset="176" />
+    <Column Name="Money" Header="Gold" Offset="219" />
+    <Column Name="Buildings" Header="Buildings" Offset="283" />
+    <Column Name="Girls" Header="Girls" Offset="342" />
+    <Column Name="Saved" Header="Saved" Offset="384" />
 </ListBox>
-<Button     Name="LoadGame"             Label="Load" Icon="load" Style="primary"                        XPos="90"       YPos="530"      Width="120"     Height="32"  Transparency="true" Tooltip="Load" TooltipText="Load the selected save."/>
-<Button     Name="DeleteGame"           Label="Delete" Icon="close" Style="danger"                      XPos="240"      YPos="530"      Width="120"     Height="32"  Transparency="true" Tooltip="Delete save" TooltipText="Delete the selected save. You confirm first."/>
-<Button     Name="BackButton"           Label="Back" Icon="back" Style="secondary"                        XPos="390"      YPos="530"      Width="120"     Height="32"  Transparency="true" ReplaceWindow="Main Menu"/>
+<Button     Name="LoadGame" Label="Load" Icon="load" Style="primary" XPos="33" YPos="530" Width="149" Height="40" Transparency="true" Tooltip="Load" TooltipText="Load the selected save. (Enter)" />
+<Button     Name="DeleteGame" Label="Delete" Icon="close" Style="danger" XPos="311" YPos="530" Width="117" Height="40" Transparency="true" Tooltip="Delete save" TooltipText="Delete the selected save. You confirm first." />
+<Button     Name="BackButton" Label="Back" Icon="back" Style="secondary" XPos="439" YPos="530" Width="128" Height="40" Transparency="true" ReplaceWindow="Main Menu" />
 </Screen>

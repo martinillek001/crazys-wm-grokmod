@@ -394,7 +394,7 @@ std::vector<sOfficeAlert> cScreenPlayerOffice::build_alerts()
         add(EOfficeTone::DANGER, "coins", "You are in debt",
             "Gold " + with_thousands(gold) + (bank > 0 ? DOT + std::string("you have ") + with_thousands(bank) + " in the bank"
                                                       : DOT + std::string("the costs come every week")),
-            {action("Bank", "b-bank", "Take gold out of the bank, or put it in.", [this]() { open_town("Bank"); })});
+            {action("Bank", "b-bank", "Take gold out of the bank, or put it in.", []() { open_town_place("bank"); })});
     }
 
     // the girls

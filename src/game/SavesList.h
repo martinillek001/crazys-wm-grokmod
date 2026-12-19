@@ -29,10 +29,18 @@ class IGame;
 class DirPath;
 
 struct sSaveData {
-    int WeeksPlayed;
-    int Money;
-    int LastSaveTime;
+    int WeeksPlayed = 0;
+    int Money = 0;
+    int LastSaveTime = 0;
+    /// What the load screens show of a save; -1 or empty if it was saved by an older version.
+    int Buildings = -1;
+    int Girls = -1;
+    std::string Name;       ///< the name of the first building
 };
+
+/// When a game was saved, for the load screens: "just now", "5 minutes ago", "today at 14:02", "yesterday at 9:15",
+/// or the date, e.g. "3 Dec 2026". `saved` and `now` are seconds since the epoch.
+std::string describe_save_time(long long saved, long long now);
 
 
 class SavesList {
@@ -49,6 +57,7 @@ public:
         std::string File;
         sSaveData Data;
     };
+    /// The saves that still exist, the newest first. The autosave is one of them.
     std::vector<sSaveEntry> get_saves(const DirPath& saves_dir) const;
 
     /// Deletes the save game `file_name` (a file name, not a path) in the folder `saves_dir`, and removes it from the

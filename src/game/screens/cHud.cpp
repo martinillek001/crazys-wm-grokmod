@@ -128,7 +128,7 @@ EHudSection hud_section_of(const std::string& name) {
         return EHudSection::BUILDINGS;
     if (name == "Gangs") return EHudSection::GANGS;
     if (name == "Dungeon") return EHudSection::DUNGEON;
-    if (name == "Town" || name == "Slave Market" || name == "Mayor" || name == "Bank" || name == "Prison")
+    if (name == "Town" || name == "Slave Market" || name == "Prison")
         return EHudSection::TOWN;
     if (name == "Item Management") return EHudSection::ITEMS;
     return EHudSection::NONE;

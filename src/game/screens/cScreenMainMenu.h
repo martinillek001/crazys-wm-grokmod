@@ -19,6 +19,8 @@
 #pragma once
 
 #include "interface/cInterfaceWindowXML.h"
+#include "SavesList.h"
+#include <optional>
 
 class cScreenMainMenu : public cInterfaceWindowXML
 {
@@ -28,11 +30,26 @@ public:
     cScreenMainMenu(std::string saves_path);
     void init(bool back) override;
     void process() override {};
+    void Draw(const CGraphics& gfx) override;
+
+    /// What the card under Continue says: a title and up to two lines.
+    struct sContinueCard {
+        std::string title;
+        std::string facts;
+        std::string saved;
+    };
+    sContinueCard continue_card() const;
+    int continue_button() const { return continue_id; }
+    int load_button() const { return load_id; }
 
 private:
     int continue_id;
     int load_id;
     int version_id;
+    int continue_info_id = -1;
 
     std::string m_SaveGamesPath;
+    bool m_HasAutosave = false;
+    std::optional<sSaveData> m_Autosave;
+    long long m_Now = 0;
 };

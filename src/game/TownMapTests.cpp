@@ -24,8 +24,11 @@
 #include "screens/cScreenTown.h"
 #include "screens/cTownMap.h"
 #include "screens/cHud.h"
+#include "widgets/cScreenGetInput.h"
+#include "cGold.h"
 
 extern std::unique_ptr<IGame> g_Game;
+extern cScreenGetInput* g_GetInput;
 
 namespace {
     const char* LAYOUT = "Resources/Themes/Default/TownMap/town_map.xml";
@@ -200,13 +203,18 @@ namespace {
             InitInterface(&gfx, std::move(theme));
             window_manager().SetActiveBuilding(brothel);
             window_manager().SetHud(std::make_shared<cHud>());
-            for (const char* name : {"Player's Office", "Building Management", "Girl Management", "Building Setup", "Bank",
-                                     "Item Management", "Slave Market", "Mayor", "Prison", "Player House",
+            for (const char* name : {"Player's Office", "Building Management", "Girl Management", "Building Setup",
+                                     "Item Management", "Slave Market", "Prison", "Player House",
                                      "Turn Summary", "Main Menu"}) {
                 auto empty = std::make_shared<cEmptyScreen>(name);
                 empty->SetHasHud(true);
                 window_manager().add_window(empty);
             }
+            // the dialog that asks for an amount
+            auto input = std::make_shared<cScreenGetInput>();
+            input->set_name("GetInput");
+            g_GetInput = input.get();
+            window_manager().add_window(input);
             auto made = std::make_shared<cScreenTown>();
             made->set_name("Town");
             made->SetHasHud(true);
@@ -220,6 +228,7 @@ namespace {
             ok = true;
         }
         ~sTownUi() {
+            g_GetInput = nullptr;
             if (ok) ShutdownInterface();
             g_Game = std::move(previous);
         }
@@ -468,7 +477,16 @@ TEST_CASE("Back from what a building card opens") {
             ui.press(SDLK_RETURN);
             CHECK(ui.top() != "Town");
             CHECK(back() == "Town");
+            // the bank and the mayor only ask for an amount: their card stays, with fresh numbers
+            const bool asks = std::string(lot) == "bank" || std::string(lot) == "town_hall";
+            CHECK(ui.map().IsCardOpen() == asks);
         }
+    }
+    SUBCASE("a new visit to the town starts on the map") {
+        open_card("bank");
+        window_manager().PopToWindow("Player's Office");
+        window_manager().push("Town");
+        CHECK_FALSE(ui.map().IsCardOpen());
     }
 }
 
@@ -510,13 +528,14 @@ TEST_CASE("buying and visiting from the town map") {
         CHECK(ui.top() == "Town");
         ui.save("town_map_card_bought");
     }
-    SUBCASE("a double click on the bank opens it") {
+    SUBCASE("a double click on the bank asks how much to deposit") {
         ui.map().CenterOnLot(ui.lot("bank"));
         SDL_Point bank = ui.on("bank");
         ui.click(bank);
         CHECK(ui.map().Selected() == ui.lot("bank"));
         ui.click(bank);
-        CHECK(ui.top() == "Bank");
+        CHECK(ui.top() == "GetInput");
+        CHECK(g_Game->GetBankMoney() == 0);     // nothing moves before the amount is given
     }
     SUBCASE("the card of a place opens it with Enter") {
         ui.map().CenterOnLot(ui.lot("slave_market"));
@@ -532,7 +551,7 @@ TEST_CASE("buying and visiting from the town map") {
         sTooltipContent content;
         REQUIRE(ui.town->GetCustomTooltip(bank.x, bank.y, key, content));
         CHECK(content.title == "Bank");
-        CHECK(content.body.find("double-click to open the bank") != std::string::npos);
+        CHECK(content.body.find("double-click to deposit") != std::string::npos);
         CHECK(key != nullptr);
     }
 }
@@ -606,4 +625,120 @@ TEST_CASE("moving around the town map") {
         SDL_FPoint p = camera.ToScreen(rose.x, rose.y - rose.height / 2);
         CHECK(std::abs(p.x - 960) < 2);
     }
+}
+
+namespace {
+    std::string fact(const sTownLotInfo& info, const std::string& label) {
+        for (const auto& f : info.facts) {
+            if (f.label == label) return f.value;
+        }
+        return "<none>";
+    }
+    bool enabled(const sTownLotInfo& info, const std::string& label) {
+        for (const auto& a : info.actions) {
+            if (a.label == label) return a.enabled;
+        }
+        FAIL("no action " << label);
+        return false;
+    }
+}
+
+TEST_CASE("the bank is a card on the map: deposit and withdraw without leaving it") {
+    sTownUi ui;
+    if (!ui.ok) return;
+    g_Game->gold().misc_debit(g_Game->gold().ival());
+    g_Game->gold().misc_credit(5000);
+    ui.town->open_place("bank");
+    REQUIRE(ui.map().Selected() == ui.lot("bank"));
+    REQUIRE(ui.top() == "Town");
+    const sTownLotInfo* info = &ui.map().info(ui.lot("bank"));
+    CHECK(fact(*info, "In the bank") == "0 gold");
+    CHECK(fact(*info, "On hand") == "5,000 gold");
+    CHECK(enabled(*info, "Deposit all"));
+    CHECK_FALSE(enabled(*info, "Withdraw all"));
+
+    // 2: deposit all; the card shows it at once
+    ui.press(SDLK_2);
+    CHECK(g_Game->GetBankMoney() == 5000);
+    CHECK(g_Game->gold().ival() == 0);
+    info = &ui.map().info(ui.lot("bank"));
+    CHECK(fact(*info, "In the bank") == "5,000 gold");
+    CHECK(fact(*info, "Interest") == "+10 a week");
+    CHECK(info->status == "5,000 gold in the bank");
+    CHECK(ui.map().IsCardOpen());
+    // the buttons fit: in rows of two under the first one, the last one across
+    for (int i = 1; i < (int)info->actions.size(); ++i) {
+        SDL_Rect b = ui.map().ActionRect(i);
+        CHECK(b.w > 0);
+        CHECK(b.x + b.w <= ui.map().CardRect().x + ui.map().CardRect().w);
+    }
+    CHECK(ui.map().ActionRect(1).y == ui.map().ActionRect(2).y);
+    CHECK(ui.map().ActionRect(3).y > ui.map().ActionRect(2).y);
+    ui.save("town_bank_card");
+
+    // 4: withdraw an amount
+    ui.press(SDLK_4);
+    REQUIRE(ui.top() == "GetInput");
+    g_GetInput->m_IntegerCallback(1200);
+    window_manager().Pop();
+    CHECK(ui.top() == "Town");
+    CHECK(g_Game->GetBankMoney() == 3800);
+    CHECK(g_Game->gold().ival() == 1200);
+    CHECK(fact(ui.map().info(ui.lot("bank")), "On hand") == "1,200 gold");
+    // more than there is: nothing moves
+    ui.press(SDLK_4);
+    REQUIRE(ui.top() == "GetInput");
+    g_GetInput->m_IntegerCallback(999999);
+    window_manager().Pop();
+    CHECK(g_Game->GetBankMoney() == 3800);
+
+    // 3: withdraw all
+    ui.press(SDLK_3);
+    CHECK(g_Game->GetBankMoney() == 0);
+    CHECK(g_Game->gold().ival() == 5000);
+}
+
+TEST_CASE("the mayor is a card on the map: influence, taxes and bribes") {
+    sTownUi ui;
+    if (!ui.ok) return;
+    ui.town->open_place("town_hall");
+    REQUIRE(ui.map().Selected() == ui.lot("town_hall"));
+    const sTownLotInfo* info = &ui.map().info(ui.lot("town_hall"));
+    CHECK(fact(*info, "Your influence") == std::to_string(g_Game->GetInfluence()) + "%");
+    CHECK(fact(*info, "Bribes") == "None");
+    CHECK(fact(*info, "Taxes").find("% of income") != std::string::npos);
+    CHECK_FALSE(enabled(*info, "Stop bribes"));
+
+    // Enter: set the bribes
+    ui.press(SDLK_RETURN);
+    REQUIRE(ui.top() == "GetInput");
+    g_GetInput->m_IntegerCallback(300);
+    window_manager().Pop();
+    CHECK(g_Game->GetBribeRate() == 300);
+    info = &ui.map().info(ui.lot("town_hall"));
+    CHECK(fact(*info, "Bribes") == "300 gold a week");
+    CHECK(enabled(*info, "Stop bribes"));
+    ui.town->town_map().Select(ui.lot("town_hall"));
+    ui.save("town_mayor_card");
+
+    // 2: stop them
+    ui.press(SDLK_2);
+    CHECK(g_Game->GetBribeRate() == 0);
+    CHECK(fact(ui.map().info(ui.lot("town_hall")), "Bribes") == "None");
+}
+
+TEST_CASE("F8 and F9 open the town with the card of the mayor or the bank") {
+    sTownUi ui;
+    if (!ui.ok) return;
+    window_manager().PopToWindow("Player's Office");
+    REQUIRE(ui.top() == "Player's Office");
+    open_town_place("bank");
+    CHECK(ui.top() == "Town");
+    CHECK(ui.map().Selected() == ui.lot("bank"));
+    open_town_place("town_hall");
+    CHECK(ui.top() == "Town");
+    CHECK(ui.map().Selected() == ui.lot("town_hall"));
+    // Back goes to the office
+    window_manager().Pop();
+    CHECK(ui.top() == "Player's Office");
 }
