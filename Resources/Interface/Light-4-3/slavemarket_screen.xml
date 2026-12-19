@@ -1,11 +1,11 @@
 <Screen Name="Slave Market">
 <Window     Name="Slave Market Window"                                      XPos="10"       YPos="14"       Width="1005"    Height="740"    Border="1"  />
-<Text       Name="SlaveMarket"          Text="Slave Market"                 XPos="7"       YPos="2"        Width="150"     Height="32"     FontSize="18"   Red="128"          />
-<Text       Name="SlaveDetails"         Text=""                             XPos="7"       YPos="35"       Width="150"     Height="600"    FontSize="9"          />
-<Button     Name="ShowMoreButton"       Label="More Details" Icon="more" Style="secondary"                    XPos="34"       YPos="640"      Width="90"     Height="24"     Transparency="true" Tooltip="More details" TooltipText="Switches between three pages of details." Shortcut="S"/>
-<Text       Name="TraitListT"           Text="Traits"                       XPos="7"       YPos="670"      Width="187"     Height="100"    FontSize="10"          />
+<Text       Name="SlaveMarket"          Text="Slave Market"                 XPos="7"       YPos="2"        Width="320"     Height="32"     FontSize="18"   Red="128"          />
+<Text       Name="SlaveDetails"         Text=""                             XPos="7"       YPos="38"       Width="320"     Height="692"    FontSize="9"          />
+<Button     Name="ShowMoreButton"       Label="More Details" Icon="more" Style="secondary"                    XPos="7"       YPos="698"      Width="108"     Height="32"     Transparency="true" Tooltip="More details" TooltipText="Switches between three pages of details." Shortcut="S"/>
+<Text       Name="TraitListT"           Text="Traits"                       XPos="7"       YPos="698"      Width="320"     Height="32"    FontSize="10"          />
 
-<Image      Name="GirlImage"            File=""                             XPos="157"      YPos="10"       Width="690"     Height="650"    MinWidth="240" MinHeight="320" />
+<Image      Name="GirlImage"            File=""                             XPos="337"      YPos="10"       Width="505"     Height="598"    MinWidth="240" MinHeight="320" />
 
 <Text       Name="Gold"                 Text="Gold: 0"                      XPos="847"     YPos="2"        Width="157"     Height="32"     FontSize="15"          />
 <ListBox    Name="SlaveList"                                                XPos="847"     YPos="35"       Width="150"     Height="255" FontSize="10" RowHeight="19" Border="1" Events="true" Multi="true" ShowHeaders="true" HeaderDiv="true" HeaderClicksSort="true">
@@ -17,22 +17,22 @@
 
 <!-- Where bought girls go: the screen labels these with the names of your buildings, shows only those you own,
      highlights the chosen one and lays them out in a row under the picture. The dungeon has no room limit. -->
-<Text       Name="ReleaseTo"            Text="Send bought girls to"         XPos="244"      YPos="670"      Width="300"     Height="22"  FontSize="13"  />
-<Text       Name="RoomsFree"            Text=""                             XPos="554"      YPos="670"      Width="700"     Height="22"  FontSize="13"  />
-<Button     Name="Brothel0"             Icon="b-brothel" Style="nav"     XPos="244"      YPos="696"      Width="160"     Height="28"  Transparency="true" Tooltip="Send bought girls here" TooltipText="Girls you buy go to this building, if it has free rooms."/>
-<Button     Name="Brothel1"             Icon="b-brothel" Style="nav"     XPos="244"      YPos="696"      Width="160"     Height="28"  Transparency="true" Tooltip="Send bought girls here" TooltipText="Girls you buy go to this building, if it has free rooms."/>
-<Button     Name="Brothel2"             Icon="b-brothel" Style="nav"     XPos="244"      YPos="696"      Width="160"     Height="28"  Transparency="true" Tooltip="Send bought girls here" TooltipText="Girls you buy go to this building, if it has free rooms."/>
-<Button     Name="Brothel3"             Icon="b-brothel" Style="nav"     XPos="244"      YPos="696"      Width="160"     Height="28"  Transparency="true" Tooltip="Send bought girls here" TooltipText="Girls you buy go to this building, if it has free rooms."/>
-<Button     Name="Brothel4"             Icon="b-brothel" Style="nav"     XPos="244"      YPos="696"      Width="160"     Height="28"  Transparency="true" Tooltip="Send bought girls here" TooltipText="Girls you buy go to this building, if it has free rooms."/>
-<Button     Name="Brothel5"             Icon="b-brothel" Style="nav"     XPos="244"      YPos="696"      Width="160"     Height="28"  Transparency="true" Tooltip="Send bought girls here" TooltipText="Girls you buy go to this building, if it has free rooms."/>
-<Button     Name="Brothel6"             Icon="b-brothel" Style="nav"     XPos="244"      YPos="696"      Width="160"     Height="28"  Transparency="true" Tooltip="Send bought girls here" TooltipText="Girls you buy go to this building, if it has free rooms."/>
-<Button     Name="Studio"               Icon="b-studio" Style="nav"      XPos="244"      YPos="696"      Width="160"     Height="28"  Transparency="true" Tooltip="Send bought girls here" TooltipText="Girls you buy go to this building, if it has free rooms."/>
-<Button     Name="Arena"                Icon="b-arena" Style="nav"       XPos="244"      YPos="696"      Width="160"     Height="28"  Transparency="true" Tooltip="Send bought girls here" TooltipText="Girls you buy go to this building, if it has free rooms."/>
-<Button     Name="Centre"               Icon="b-centre" Style="nav"      XPos="244"      YPos="696"      Width="160"     Height="28"  Transparency="true" Tooltip="Send bought girls here" TooltipText="Girls you buy go to this building, if it has free rooms."/>
-<Button     Name="Clinic"               Icon="b-clinic" Style="nav"      XPos="244"      YPos="696"      Width="160"     Height="28"  Transparency="true" Tooltip="Send bought girls here" TooltipText="Girls you buy go to this building, if it has free rooms."/>
-<Button     Name="Farm"                 Icon="b-farm" Style="nav"        XPos="244"      YPos="696"      Width="160"     Height="28"  Transparency="true" Tooltip="Send bought girls here" TooltipText="Girls you buy go to this building, if it has free rooms."/>
-<Button     Name="House"                Icon="b-house" Style="nav"       XPos="244"      YPos="696"      Width="160"     Height="28"  Transparency="true" Tooltip="Send bought girls here" TooltipText="Girls you buy go to this building, if it has free rooms."/>
-<Button     Name="Dungeon"              Label="Dungeon" Icon="dungeon" Style="nav" XPos="244"      YPos="696"      Width="160"     Height="28"  Transparency="true" Tooltip="Send bought girls to the dungeon" TooltipText="There is no room limit. They arrive as prisoners; from the dungeon you can release them to a building later."/>
+<Text       Name="ReleaseTo"            Text="Send bought girls to"         XPos="337"      YPos="616"      Width="200"     Height="22"  FontSize="13"  />
+<Text       Name="RoomsFree"            Text=""                             XPos="540"      YPos="616"      Width="302"     Height="22"  FontSize="13"  />
+<Button     Name="Brothel0"             Icon="b-brothel" Style="nav"     XPos="337"      YPos="644"      Width="160"     Height="28"  Transparency="true" Tooltip="Send bought girls here" TooltipText="Girls you buy go to this building, if it has free rooms."/>
+<Button     Name="Brothel1"             Icon="b-brothel" Style="nav"     XPos="337"      YPos="644"      Width="160"     Height="28"  Transparency="true" Tooltip="Send bought girls here" TooltipText="Girls you buy go to this building, if it has free rooms."/>
+<Button     Name="Brothel2"             Icon="b-brothel" Style="nav"     XPos="337"      YPos="644"      Width="160"     Height="28"  Transparency="true" Tooltip="Send bought girls here" TooltipText="Girls you buy go to this building, if it has free rooms."/>
+<Button     Name="Brothel3"             Icon="b-brothel" Style="nav"     XPos="337"      YPos="644"      Width="160"     Height="28"  Transparency="true" Tooltip="Send bought girls here" TooltipText="Girls you buy go to this building, if it has free rooms."/>
+<Button     Name="Brothel4"             Icon="b-brothel" Style="nav"     XPos="337"      YPos="644"      Width="160"     Height="28"  Transparency="true" Tooltip="Send bought girls here" TooltipText="Girls you buy go to this building, if it has free rooms."/>
+<Button     Name="Brothel5"             Icon="b-brothel" Style="nav"     XPos="337"      YPos="644"      Width="160"     Height="28"  Transparency="true" Tooltip="Send bought girls here" TooltipText="Girls you buy go to this building, if it has free rooms."/>
+<Button     Name="Brothel6"             Icon="b-brothel" Style="nav"     XPos="337"      YPos="644"      Width="160"     Height="28"  Transparency="true" Tooltip="Send bought girls here" TooltipText="Girls you buy go to this building, if it has free rooms."/>
+<Button     Name="Studio"               Icon="b-studio" Style="nav"      XPos="337"      YPos="644"      Width="160"     Height="28"  Transparency="true" Tooltip="Send bought girls here" TooltipText="Girls you buy go to this building, if it has free rooms."/>
+<Button     Name="Arena"                Icon="b-arena" Style="nav"       XPos="337"      YPos="644"      Width="160"     Height="28"  Transparency="true" Tooltip="Send bought girls here" TooltipText="Girls you buy go to this building, if it has free rooms."/>
+<Button     Name="Centre"               Icon="b-centre" Style="nav"      XPos="337"      YPos="644"      Width="160"     Height="28"  Transparency="true" Tooltip="Send bought girls here" TooltipText="Girls you buy go to this building, if it has free rooms."/>
+<Button     Name="Clinic"               Icon="b-clinic" Style="nav"      XPos="337"      YPos="644"      Width="160"     Height="28"  Transparency="true" Tooltip="Send bought girls here" TooltipText="Girls you buy go to this building, if it has free rooms."/>
+<Button     Name="Farm"                 Icon="b-farm" Style="nav"        XPos="337"      YPos="644"      Width="160"     Height="28"  Transparency="true" Tooltip="Send bought girls here" TooltipText="Girls you buy go to this building, if it has free rooms."/>
+<Button     Name="House"                Icon="b-house" Style="nav"       XPos="337"      YPos="644"      Width="160"     Height="28"  Transparency="true" Tooltip="Send bought girls here" TooltipText="Girls you buy go to this building, if it has free rooms."/>
+<Button     Name="Dungeon"              Label="Dungeon" Icon="dungeon" Style="nav" XPos="337"      YPos="644"      Width="160"     Height="28"  Transparency="true" Tooltip="Send bought girls to the dungeon" TooltipText="There is no room limit. They arrive as prisoners; from the dungeon you can release them to a building later."/>
 
 <Button     Name="BackButton"           Label="Back" Icon="back" Style="secondary"                        XPos="847"      YPos="690"      Width="150"     Height="40"     Transparency="true"  PushWindow="<back>"/>
 </Screen>

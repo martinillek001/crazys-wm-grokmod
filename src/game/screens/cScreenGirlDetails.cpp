@@ -450,11 +450,7 @@ void cScreenGirlDetails::refresh_sheet()
 void cScreenGirlDetails::update_sheet_area()
 {
     // the sheet goes where the XML puts the old detail text
-    cUIWidget* place = m_GirlDescription_id >= 0 ? GetWidget(m_GirlDescription_id) : nullptr;
-    if (!place) return;
-    const SDL_Rect area{place->GetXPos(), place->GetYPos(), place->GetWidth(), place->GetHeight()};
-    const SDL_Rect& now = m_Sheet->Area();
-    if (area.x != now.x || area.y != now.y || area.w != now.w || area.h != now.h) m_Sheet->SetArea(area);
+    m_Sheet->FollowWidget(m_GirlDescription_id >= 0 ? GetWidget(m_GirlDescription_id) : nullptr);
 }
 
 void cScreenGirlDetails::Draw(const CGraphics& gfx)

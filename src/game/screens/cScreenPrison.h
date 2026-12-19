@@ -19,14 +19,30 @@
 
 #pragma once
 
+#include <memory>
 #include "ScreenBase.h"
+
+class cGirlSheetView;
 
 class cScreenPrison : public screens::cPrisonScreenBase
 {
 public:
     cScreenPrison();
+    ~cScreenPrison() override;
 
     void init(bool back) override;
+
+    void Draw(const CGraphics& gfx) override;
+    void MouseClick(int x, int y, bool down) override;
+    void MouseWheel(int x, int y, bool down) override;
+    void UpdateWindow(int x, int y) override;
+    void OnKeyPress(SDL_Keysym keysym) override;
+    bool GetCustomTooltip(int x, int y, const void*& key, sTooltipContent& content) const override;
+
+    // for tests
+    cGirlSheetView& sheet() { return *m_Sheet; }
+    int list_id() const { return m_PrisonList_id; }
+    int release_button_id() const { return m_ReleaseBtn_id; }
     void more_button();
     void release_button();
     int PrisonReleaseCost(sGirl& girl);
@@ -36,6 +52,8 @@ public:
 
 private:
     int selection  = -1;
-    int DetailLevel = 0;
     void setup_callbacks() override;
+    /// the selected prisoner's sheet, in place of the old detail text
+    std::unique_ptr<cGirlSheetView> m_Sheet;
+    const sGirl* m_SheetGirl = nullptr;
 };

@@ -21,12 +21,16 @@
 #include "interface/cTooltip.h"
 #include "interface/cWindowManager.h"
 #include "screens/cScreenGirlDetails.h"
+#include "screens/cScreenPrison.h"
+#include "character/cGirlPool.h"
+#include "cGold.h"
 #include "screens/cGirlSheet.h"
 #include "screens/cHud.h"
 #include "widgets/cButton.h"
 #include "widgets/cImageItem.h"
 #include "widgets/cCheckBox.h"
 #include "widgets/cSlider.h"
+#include "widgets/cListBox.h"
 
 extern std::unique_ptr<IGame> g_Game;
 
@@ -175,12 +179,13 @@ namespace {
         /// With `cover`, the picture is covered, so that the shot shows only the interface.
         void save(const std::string& name, bool cover = true) {
             draw();
-            if (cover) {
-                for (auto& [kind, r] : controls()) {
-                    if (kind.rfind("picture", 0) != 0) continue;
-                    SDL_SetRenderDrawColor(gfx.GetRenderer(), 42, 36, 49, 255);
-                    SDL_RenderFillRect(gfx.GetRenderer(), &r);
-                }
+            cInterfaceWindow* top = window_manager().GetWindow();
+            for (int i = 0; cover && top && i < (int)top->NumWidgets(); ++i) {
+                auto* image = dynamic_cast<cImageItem*>(top->GetWidget(i));
+                if (!image || image->IsHidden() || image->GetWidth() < 200) continue;
+                SDL_Rect r{image->GetXPos(), image->GetYPos(), image->GetWidth(), image->GetHeight()};
+                SDL_SetRenderDrawColor(gfx.GetRenderer(), 42, 36, 49, 255);
+                SDL_RenderFillRect(gfx.GetRenderer(), &r);
             }
             const char* folder = std::getenv("WM_UI_SHOTS");
             if (!folder) return;
@@ -351,4 +356,61 @@ TEST_CASE("girl details: the buttons and sliders do not overlap") {
         }
         if (size.first == 1366) ui.save("details_768p");
     }
+}
+
+TEST_CASE("prison: every prisoner is listed, with her sheet and what her release costs") {
+    sDetailsUi ui;
+    if (!ui.ok) return;
+    // three prisoners; the list used to skip every second one
+    for (const char* name : {"Ada", "Bea", "Cora"}) {
+        auto prisoner = make_girl(name, "Vane");
+        g_Game->GetPrison().AddGirl(prisoner);
+    }
+    g_Game->gold().misc_credit(1000000);
+    auto made = std::make_shared<cScreenPrison>();
+    made->SetHasHud(true);
+    cScreenPrison* prison = made.get();
+    window_manager().add_window(made);
+    window_manager().push("Prison");
+    window_manager().UpdateCurrent();
+    REQUIRE(ui.top() == "Prison");
+
+    auto* list = prison->GetListBox(prison->list_id());
+    REQUIRE(list);
+    CHECK(list->NumItems() == 3);
+
+    // the first one is selected and her sheet shows, as a buyer sees her
+    cGirlSheetView& sheet = prison->sheet();
+    REQUIRE(sheet.Sheet().pages.size() == 3);
+    CHECK(sheet.Sheet().pages[SHEET_OVERVIEW].sections[1].title == "At a glance");
+    cButton* release = prison->GetButton(prison->release_button_id());
+    REQUIRE(release);
+    CHECK(release->GetLabel().find("gold") != std::string::npos);
+    CHECK_FALSE(release->IsDisabled());
+
+    // another one: her sheet, from the top of the same page
+    sheet.SetPage(SHEET_STATS);
+    prison->SetSelectedItemInList(prison->list_id(), 2, true);
+    CHECK(sheet.Page() == SHEET_STATS);
+    ui.press(SDLK_s);
+    CHECK(sheet.Page() == SHEET_JOBS);
+
+    // the sheet sits beside the list and the buttons
+    ui.draw();
+    const SDL_Rect area = sheet.Area();
+    REQUIRE(area.w > 0);
+    for (int i = 0; i < (int)prison->NumWidgets(); ++i) {
+        cUIWidget* w = prison->GetWidget(i);
+        if (!w || w->IsHidden()) continue;
+        if (!dynamic_cast<cButton*>(w) && !dynamic_cast<cListBox*>(w)) continue;
+        INFO("widget " << i);
+        CHECK_FALSE(overlap(area, SDL_Rect{w->GetXPos(), w->GetYPos(), w->GetWidth(), w->GetHeight()}));
+    }
+    sheet.SetPage(SHEET_OVERVIEW);
+    ui.save("prison_sheet");
+
+    // releasing her takes her out of the prison and the list
+    ui.click(release->GetXPos() + release->GetWidth() / 2, release->GetYPos() + release->GetHeight() / 2);
+    CHECK(g_Game->GetPrison().num() == 2);
+    CHECK(list->NumItems() == 2);
 }

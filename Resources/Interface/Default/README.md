@@ -123,3 +123,14 @@ money, family, fetish categories, likes and dislikes, training, traits in progre
 job, her building first). It shows the same facts as the three pages of the old text. S turns the pages, Shift+S
 opens the job ratings, the wheel scrolls a page, and the mouse over a line explains it where there is more to say.
 The sheet goes where the XML puts `GirlDescription`; `MoreButton` stays in the XML but is hidden.
+
+## The slave market and the prison
+
+The slave market and the prison show the selected girl on the same sheet as the girl's details, as a buyer sees
+her: status chips (slave or free, virgin, addicted, diseased), facts at a glance (level, age, looks, obedience,
+constitution, worth, pay per customer), her traits as chips with their descriptions, and her skills as bars. The
+sheet goes where the XML puts `SlaveDetails` (market) or `GirlDescription` (prison); S turns its pages, Shift+S
+opens the job ratings. `ShowMoreButton` and `TraitListT` stay in the XML but are hidden.
+
+The prison lists every prisoner with what her release costs (greyed out if you cannot pay it), selects the first one,
+and the release button says the price. It used to skip every second prisoner and always released the first one.

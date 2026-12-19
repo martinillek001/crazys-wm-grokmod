@@ -25,6 +25,8 @@
 #include "screens/cScreenSlaveMarket.h"
 #include "screens/cHud.h"
 #include "widgets/cButton.h"
+#include "widgets/cImageItem.h"
+#include "screens/cGirlSheet.h"
 
 extern std::unique_ptr<IGame> g_Game;
 
@@ -127,6 +129,16 @@ namespace {
             SDL_SetRenderDrawColor(renderer, 20, 17, 26, 255);
             SDL_RenderClear(renderer);
             window_manager().Draw();
+            // the picture of the girl is covered, so that the shot shows only the interface
+            if (cInterfaceWindow* top = window_manager().GetWindow()) {
+                for (int i = 0; i < (int)top->NumWidgets(); ++i) {
+                    auto* image = dynamic_cast<cImageItem*>(top->GetWidget(i));
+                    if (!image || image->IsHidden()) continue;
+                    SDL_Rect r{image->GetXPos(), image->GetYPos(), image->GetWidth(), image->GetHeight()};
+                    SDL_SetRenderDrawColor(renderer, 42, 36, 49, 255);
+                    SDL_RenderFillRect(renderer, &r);
+                }
+            }
             SDL_Surface* shot = SDL_CreateRGBSurfaceWithFormat(0, 1920, 1080, 32, SDL_PIXELFORMAT_ARGB8888);
             SDL_RenderReadPixels(renderer, nullptr, SDL_PIXELFORMAT_ARGB8888, shot->pixels, shot->pitch);
             SDL_SaveBMP(shot, (std::string(folder) + "/" + name + ".bmp").c_str());
@@ -259,4 +271,54 @@ TEST_CASE("the dungeon releases girls to the building chosen in its row") {
     CHECK(ui.clinic->num_girls() == 1);
     // the clinic stays chosen
     CHECK(dungeon->release_target() == ui.clinic);
+}
+
+TEST_CASE("slave market: the selected girl's sheet, as a buyer sees her") {
+    sMarketUi ui;
+    if (!ui.ok) return;
+    window_manager().push("Slave Market");
+    window_manager().UpdateCurrent();
+    cGirlSheetView& sheet = ui.market->sheet();
+    REQUIRE(sheet.Sheet().pages.size() == 3);
+
+    // a buyer sees what the old text showed: no condition, money, home, family or preferences, but her traits
+    std::vector<std::string> overview, stats;
+    for (const auto& section : sheet.Sheet().pages[SHEET_OVERVIEW].sections) overview.push_back(section.title);
+    for (const auto& section : sheet.Sheet().pages[SHEET_STATS].sections) stats.push_back(section.title);
+    CHECK(overview == std::vector<std::string>{"", "At a glance", "Traits", "Skills", "Sex skills"});
+    CHECK(stats == std::vector<std::string>{"Stats", "Fetish categories", "Traits in progress"});
+
+    // it is the selected girl's
+    const int selected = ui.market->selected_item();
+    REQUIRE(selected >= 0);
+    sGirl* girl = g_Game->GetSlaveMarket().get_girl(selected);
+    REQUIRE(girl);
+    const auto& glance = sheet.Sheet().pages[SHEET_OVERVIEW].sections[1].rows;
+    REQUIRE_FALSE(glance.empty());
+    CHECK(glance[0].label == "Level");
+    CHECK(glance[0].value == std::to_string(girl->level()));
+
+    // the sheet is where the text was, beside the picture and the row of buildings
+    window_manager().Draw();
+    const SDL_Rect area = sheet.Area();
+    REQUIRE(area.w > 0);
+    for (int i = 0; i < (int)ui.market->NumWidgets(); ++i) {
+        cUIWidget* w = ui.market->GetWidget(i);
+        if (!w || w->IsHidden()) continue;
+        if (!dynamic_cast<cImageItem*>(w) && !dynamic_cast<cButton*>(w)) continue;
+        INFO("widget " << i);
+        const bool overlap = area.x < w->GetXPos() + w->GetWidth() && w->GetXPos() < area.x + area.w &&
+                             area.y < w->GetYPos() + w->GetHeight() && w->GetYPos() < area.y + area.h;
+        CHECK_FALSE(overlap);
+    }
+    ui.save("market_sheet");
+
+    // after buying everyone, the sheet says that no girl is selected
+    while (g_Game->GetSlaveMarket().num() > 0) {
+        ui.market->change_selected_girl(0);
+        window_manager().GetWindow()->SetSelectedItemInList(ui.market->list_id(), 0, true);
+        if (!ui.market->buy_slaves()) break;
+        ui.market->init(true);
+    }
+    if (g_Game->GetSlaveMarket().num() == 0) CHECK(sheet.Sheet().pages.empty());
 }

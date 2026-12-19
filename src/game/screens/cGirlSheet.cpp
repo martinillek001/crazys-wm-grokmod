@@ -32,6 +32,9 @@
 #include "interface/cNineSlice.h"
 #include "interface/cTooltip.h"
 #include "interface/cWindowManager.h"
+#include "interface/cInterfaceObject.h"
+#include "traits/ITraitSpec.h"
+#include "traits/ITraitsCollection.h"
 
 using namespace kit_color;
 
@@ -140,11 +143,17 @@ namespace {
         return row;
     }
 
-    sSheetSection overview_status(sGirl& girl) {
+    sSheetSection overview_status(sGirl& girl, bool purchase) {
         sSheetSection status;
         if (girl.is_slave()) status.chips.push_back({"Slave", ESheetTone::INFO, "She is branded a slave."});
         else status.chips.push_back({"Free", ESheetTone::MUTED, "She is not a slave."});
         if (is_virgin(girl)) status.chips.push_back({"Virgin", ESheetTone::INFO, ""});
+        if (purchase) {
+            // what a buyer sees, as in the old text
+            if (is_addict(girl)) status.chips.push_back({"Addicted", ESheetTone::DANGER, "She has an addiction."});
+            if (has_disease(girl)) status.chips.push_back({"Diseased", ESheetTone::DANGER, "She has a disease."});
+            return status;
+        }
 
         const int to_go = girl.get_preg_duration() - girl.m_WeeksPreg;
         if (girl.has_status(STATUS_PREGNANT)) {
@@ -185,11 +194,47 @@ namespace {
         return status;
     }
 
-    sSheetPage overview_page(sGirl& girl) {
+    /// Her traits as chips, for screens without a list of their own.
+    sSheetSection traits_section(const sGirl& girl) {
+        sSheetSection traits;
+        traits.title = "Traits";
+        traits.icon = "star";
+        for (const auto& info : girl.get_trait_info()) {
+            if (!info.active || !info.trait) continue;
+            std::string label = info.trait->display_name();
+            if (info.remaining_time > 0) label += " (" + std::to_string(info.remaining_time) + ")";
+            traits.chips.push_back({label, info.type == sTraitInfo::DYNAMIC ? ESheetTone::INFO : ESheetTone::MUTED,
+                                    info.trait->desc()});
+        }
+        if (traits.chips.empty()) traits.rows.push_back(text_row("None."));
+        return traits;
+    }
+
+    sSheetPage overview_page(sGirl& girl, bool purchase) {
         sSheetPage page;
         page.name = "Overview";
-        page.sections.push_back(overview_status(girl));
+        page.sections.push_back(overview_status(girl, purchase));
 
+        if (purchase) {
+            sSheetSection glance;
+            glance.title = "At a glance";
+            glance.icon = "list";
+            glance.columns = 2;
+            glance.rows.push_back(fact("Level", std::to_string(girl.level())));
+            glance.rows.push_back(fact("Age", girl.age() == 100 ? "Unknown" : std::to_string(girl.age())));
+            glance.rows.push_back(fact("Looks", std::to_string((girl.beauty() + girl.charisma()) / 2),
+                                       ESheetTone::NEUTRAL, "Her beauty and charisma together."));
+            glance.rows.push_back(fact("Obedience", std::to_string(girl.obedience())));
+            glance.rows.push_back(fact("Constitution", std::to_string(girl.constitution())));
+            glance.rows.push_back(fact("Worth", std::to_string(int(g_Game->tariff().slave_price(girl, true))) + " gold"));
+            cGirls::UpdateAskPrice(girl, false);
+            glance.rows.push_back(fact("Pay per customer", std::to_string(girl.askprice()) + " gold",
+                                       ESheetTone::NEUTRAL, "What a customer would pay her on average."));
+            page.sections.push_back(glance);
+            page.sections.push_back(traits_section(girl));
+        }
+
+        if (!purchase) {
         sSheetSection condition;
         condition.title = "Condition";
         condition.icon = "health";
@@ -230,6 +275,7 @@ namespace {
         glance.rows.push_back(fact("Refused shifts", std::to_string(girl.m_ObedienceTracker.recent_refusals()) +
                                    " in 2 weeks", ESheetTone::NEUTRAL, "Shifts she refused to work in the last two weeks."));
         page.sections.push_back(glance);
+        }
 
         struct sSkill { SKILLS skill; const char* label; };
         const sSkill skills[] = {
@@ -266,7 +312,7 @@ namespace {
         return text;
     }
 
-    sSheetPage stats_page(sGirl& girl) {
+    sSheetPage stats_page(sGirl& girl, bool purchase) {
         sSheetPage page;
         page.name = "Stats";
 
@@ -285,6 +331,7 @@ namespace {
         stats.rows.back().tooltip = "How much she fears you.";
         page.sections.push_back(stats);
 
+        if (!purchase) {
         sSheetSection home;
         home.title = "Home and money";
         home.icon = "rooms";
@@ -334,6 +381,7 @@ namespace {
         if (count[CHILD09_ABORTIONS] > 0) family.rows.push_back(fact("Abortions", std::to_string(count[CHILD09_ABORTIONS])));
         if (family.rows.empty()) family.rows.push_back(text_row("No children."));
         page.sections.push_back(family);
+        }
 
         sSheetSection fetish;
         fetish.title = "Fetish categories";
@@ -342,6 +390,7 @@ namespace {
         if (fetish.chips.empty()) fetish.rows.push_back(text_row("None."));
         page.sections.push_back(fetish);
 
+        if (!purchase) {
         sSheetSection likes;
         likes.title = "Likes and dislikes";
         likes.icon = "happiness";
@@ -370,6 +419,7 @@ namespace {
         }
         if (training.rows.empty()) training.rows.push_back(text_row("She hasn't started any special training."));
         page.sections.push_back(training);
+        }
 
         sSheetSection progress;
         progress.title = "Traits in progress";
@@ -455,10 +505,10 @@ namespace {
     }
 }
 
-sGirlSheet build_girl_sheet(sGirl& girl) {
+sGirlSheet build_girl_sheet(sGirl& girl, bool purchase) {
     sGirlSheet sheet;
-    sheet.pages.push_back(overview_page(girl));
-    sheet.pages.push_back(stats_page(girl));
+    sheet.pages.push_back(overview_page(girl, purchase));
+    sheet.pages.push_back(stats_page(girl, purchase));
     sheet.pages.push_back(jobs_page(girl));
     return sheet;
 }
@@ -519,6 +569,13 @@ namespace {
 void cGirlSheetView::SetArea(const SDL_Rect& area) {
     m_Area = area;
     layout();
+}
+
+void cGirlSheetView::FollowWidget(cUIWidget* widget) {
+    if (!widget) return;
+    if (!widget->IsHidden()) widget->SetHidden(true);
+    const SDL_Rect area{widget->GetXPos(), widget->GetYPos(), widget->GetWidth(), widget->GetHeight()};
+    if (area.x != m_Area.x || area.y != m_Area.y || area.w != m_Area.w || area.h != m_Area.h) SetArea(area);
 }
 
 void cGirlSheetView::SetSheet(sGirlSheet sheet, bool same_girl) {
@@ -669,8 +726,15 @@ bool cGirlSheetView::row_at(int x, int y, int& section, int& row) const {
 }
 
 void cGirlSheetView::Draw() {
-    if (m_Area.w <= 0 || m_Area.h <= 0 || m_Sheet.pages.empty()) return;
+    if (m_Area.w <= 0 || m_Area.h <= 0) return;
     m_Paint.BeginFrame();
+    if (m_Sheet.pages.empty()) {
+        if (!m_EmptyText.empty()) {
+            cFont& font = m_Paint.Font(EFontWeight::REGULAR, 15);
+            m_Paint.DrawText(m_Paint.Fit(m_EmptyText, font, m_Area.w), font, TEXT_500, m_Area.x, m_Area.y + kit_px(8));
+        }
+        return;
+    }
     draw_tabs();
 
     const SDL_Rect content = ContentRect();

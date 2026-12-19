@@ -26,6 +26,7 @@
 
 struct sGirl;
 struct sTooltipContent;
+class cUIWidget;
 
 // ---------------------------------------------------------------------------------------------------------------------
 //  What the sheet of a girl shows: pages of sections with bars, facts and job ratings. It is filled in from the same
@@ -88,9 +89,11 @@ enum ESheetPage { SHEET_OVERVIEW = 0, SHEET_STATS = 1, SHEET_JOBS = 2 };
 /*!
  * \brief The sheet of a girl: her condition, skills, stats, home, family, preferences and job ratings.
  * \details The same facts as the three pages of the old detail text, as bars, facts and ratings. Like the text it
- * updates her ask price.
+ * updates her ask price. `purchase` is for a girl the player does not have yet (slave market, prison): like the old
+ * text it leaves out what only her owner knows (condition, money, home, family, preferences), and it lists her
+ * traits, as those screens have no list of their own for them.
  */
-sGirlSheet build_girl_sheet(sGirl& girl);
+sGirlSheet build_girl_sheet(sGirl& girl, bool purchase = false);
 
 /*!
  * \brief Shows a sheet: tabs for its pages, and the sections of the current page, which scroll with the wheel.
@@ -101,6 +104,11 @@ class cGirlSheetView {
 public:
     void SetArea(const SDL_Rect& area);
     const SDL_Rect& Area() const { return m_Area; }
+    /// Takes the place of a widget of the screen (the old detail text), and hides it.
+    void FollowWidget(cUIWidget* widget);
+
+    /// What the view says when it has no sheet, e.g. "No girl selected".
+    void SetEmptyText(std::string text) { m_EmptyText = std::move(text); }
 
     /// Replaces what is shown. The page stays; the scroll stays only for the same girl.
     void SetSheet(sGirlSheet sheet, bool same_girl);
@@ -143,6 +151,7 @@ private:
     mutable cKitPainter m_Paint;
     SDL_Rect m_Area{0, 0, 0, 0};
     sGirlSheet m_Sheet;
+    std::string m_EmptyText;
     int m_Page = 0;
     int m_Scroll = 0;
     int m_ContentHeight = 0;
