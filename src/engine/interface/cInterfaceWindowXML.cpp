@@ -128,6 +128,7 @@ void cInterfaceWindowXML::read_listbox_definition(const tinyxml2::XMLElement& el
 
     auto box = AddListBox(x, y, w, h, border_size, events, multi, show_headers, header_div, header_sort, fontsize, rowheight);
     register_id(box->get_id(), name);
+    read_tooltip(box->get_id(), el);
 
     // Check for column definitions
     std::vector<int> column_offset;
@@ -182,6 +183,7 @@ void cInterfaceWindowXML::read_text_item(const tinyxml2::XMLElement& el)
     *    make a note of the ID
     */
     register_id(id, GetStringAttribute(el, "Name"));
+    read_tooltip(id, el);
 }
 
 
@@ -205,6 +207,7 @@ void cInterfaceWindowXML::read_editbox_definition(const tinyxml2::XMLElement& el
                el.IntAttribute("Border", 0),
                read_height(el, "FontSize", 16));
     register_id(id, GetStringAttribute(el, "Name"));
+    read_tooltip(id, el);
 }
 
 void cInterfaceWindowXML::read_checkbox_definition(const tinyxml2::XMLElement& el)
@@ -219,6 +222,7 @@ void cInterfaceWindowXML::read_checkbox_definition(const tinyxml2::XMLElement& e
                 read_height(el, "FontSize", 11),
                 el.BoolAttribute("LeftOrRight", true));
     register_id(id, GetStringAttribute(el, "Name"));
+    read_tooltip(id, el);
 }
 
 void cInterfaceWindowXML::read_image_definition(const tinyxml2::XMLElement& el)
@@ -247,6 +251,7 @@ void cInterfaceWindowXML::read_image_definition(const tinyxml2::XMLElement& el)
                       min_width, min_height);
     HideWidget(id, el.BoolAttribute("Hidden", false));
     register_id(id, GetStringAttribute(el, "Name"));
+    read_tooltip(id, el);
 }
 
 void cInterfaceWindowXML::read_button_definition(const tinyxml2::XMLElement& el)
@@ -280,6 +285,7 @@ void cInterfaceWindowXML::read_button_definition(const tinyxml2::XMLElement& el)
         SetButtonNavigation(id, pw, true);
     }
     register_id(id, GetStringAttribute(el, "Name"));
+    read_tooltip(id, el);
 }
 
 void cInterfaceWindowXML::read_slider_definition(const tinyxml2::XMLElement& el)
@@ -297,6 +303,20 @@ void cInterfaceWindowXML::read_slider_definition(const tinyxml2::XMLElement& el)
     DisableWidget(id, el.BoolAttribute("Disabled", false));
     HideWidget(id, el.BoolAttribute("Hidden", false));
     register_id(id, GetStringAttribute(el, "Name"));
+    read_tooltip(id, el);
+}
+
+void cInterfaceWindowXML::read_tooltip(int id, const tinyxml2::XMLElement& el)
+{
+    const char* title = el.Attribute("Tooltip");
+    const char* body = el.Attribute("TooltipText");
+    if (title || body) {
+        SetWidgetTooltip(id, title ? title : "", body ? body : "");
+    }
+    // for keys that the screen handles itself, so that the widget does not know about them
+    if (const char* key = el.Attribute("Shortcut")) {
+        if (auto widget = GetWidget(id)) widget->SetShortcutHint(key);
+    }
 }
 
 void cInterfaceWindowXML::register_id(int id, std::string name)

@@ -56,12 +56,15 @@ void IBuildingScreen::set_ids()
     switch(m_Type) {
         case BuildingType::ARENA:
             GetButton(walk_id)->SetImages("arenaTryouts");
+            SetWidgetTooltip(walk_id, "Hold tryouts", "Once a week. You may meet a girl who wants to work here.");
             break;
         case BuildingType::CLINIC:
             GetButton(walk_id)->SetImages("WalkAroundER");
+            SetWidgetTooltip(walk_id, "Walk around the ER", "Once a week. You may meet a girl who wants to work here.");
             break;
         case BuildingType::STUDIO:
             GetButton(walk_id)->SetImages("HoldCasting");
+            SetWidgetTooltip(walk_id, "Hold a casting", "Once a week. You may meet a girl who wants to work here.");
             break;
         case BuildingType::BROTHEL:
         case BuildingType::HOUSE:

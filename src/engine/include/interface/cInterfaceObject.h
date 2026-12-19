@@ -38,7 +38,9 @@ public:
     int GetHeight() const { return m_Height; }
 
 protected:
-    int m_XPos, m_YPos;
+    // a window that never gets a position (such as cModalWindow) adds its widgets at an offset of 0
+    int m_XPos = 0;
+    int m_YPos = 0;
     int m_Width = -1;
     int m_Height = -1;
 };
@@ -66,6 +68,23 @@ public:
     // Focus
     bool SetFocus(bool focus) { if(HandleSetFocus(focus)) {m_HasFocus = focus; return true;} return false; }
     bool HasFocus() const { return m_HasFocus; }
+
+    // Tooltip
+    /// Sets the text shown when the mouse rests on this widget: `title` is one short line, `body` may be longer.
+    void SetTooltip(std::string title, std::string body = {}) {
+        m_TooltipTitle = std::move(title);
+        m_TooltipBody = std::move(body);
+    }
+    const std::string& GetTooltipTitle() const { return m_TooltipTitle; }
+    const std::string& GetTooltipBody() const { return m_TooltipBody; }
+    /// Name of the key that does the same as this widget, shown in its tooltip. Empty if there is no such key.
+    virtual std::string GetShortcutName() const { return m_ShortcutHint; }
+    /// Sets the key name shown in the tooltip, for keys that the window handles instead of the widget.
+    void SetShortcutHint(std::string key) { m_ShortcutHint = std::move(key); }
+    /// A widget has a tooltip if it has a text or a keyboard shortcut to show.
+    bool HasTooltip() const {
+        return !m_TooltipTitle.empty() || !m_TooltipBody.empty() || !GetShortcutName().empty();
+    }
 
     const cTheme& GetTheme() const;
 
@@ -125,6 +144,9 @@ private:
     bool m_Disabled = false;
     bool m_HasFocus = false;
     cInterfaceWindow* m_Parent = nullptr;
+    std::string m_TooltipTitle;
+    std::string m_TooltipBody;
+    std::string m_ShortcutHint;
 
     virtual void DrawWidget(const CGraphics& gfx) = 0;
     virtual bool HandleClick(int x, int y, bool press) { return false; }

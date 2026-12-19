@@ -27,7 +27,9 @@ set(INTERFACE_SRC
 		interface/cTimer.cpp
         interface/ffmpeg.cpp
         interface/cTheme.cpp
-        interface/WebpAnimation.cpp)
+        interface/WebpAnimation.cpp
+        interface/cNineSlice.cpp
+        interface/cTooltip.cpp)
 
 set(WIDGETS_SRC
         widgets/cButton.cpp

@@ -1,17 +1,17 @@
 <Screen Name="Town">
 <Window     Name="Town Screen Window"                                       XPos="10"      YPos="14"       Width="1005"    Height="740"    Border="1"  />
 <Image      Name="TownMap"              File="townmap.png"                  XPos="7"       YPos="10"       Width="774"    Height="720"     Dir="Backdrops" />
-<Button     Name="Next Week"            Image="NextWeek"                    XPos="825"     YPos="10"       Width="120"     Height="32"     Transparency="true"/>
+<Button     Name="Next Week"            Image="NextWeek"                    XPos="825"     YPos="10"       Width="120"     Height="32"     Transparency="true" Tooltip="End the week" TooltipText="Your girls work, gangs do their missions and you get the weekly report. The game saves first; hold Ctrl to skip the save."/>
 <Button     Name="BackButton"           Image="Back"                        XPos="847"     YPos="690"      Width="150"     Height="40"     Transparency="true"  PushWindow="<back>"/>
-<Button     Name="WalkButton"           Image="WalkAround"                  XPos="862"     YPos="600"      Width="120"     Height="32"     Transparency="true" />
+<Button     Name="WalkButton"           Image="WalkAround"                  XPos="862"     YPos="600"      Width="120"     Height="32"     Transparency="true" Tooltip="Walk around town" TooltipText="Once a week. You may meet a girl who wants to work for you."/>
 
 <Text       Name="CurrentBrothel"       Text=""                             XPos="790"     YPos="50"       Width="225"     Height="32"  FontSize="12"  />
-<Button     Name="SlaveMarket"          Image="SlaveMarket"     Disabled="" XPos="411"     YPos="432"      Width="36"      Height="48"  Transparency="true" PushWindow="Slave Market"/>
-<Button     Name="Shop"                 Image="Shop"            Disabled="" XPos="537"     YPos="368"      Width="36"      Height="48"  Transparency="true"/>
-<Button     Name="MayorsOffice"         Image="MayorsOffice"    Disabled="" XPos="529"     YPos="21"       Width="36"      Height="48"  Transparency="true" PushWindow="Mayor"/>
-<Button     Name="Bank"                 Image="Bank"            Disabled="" XPos="624"     YPos="95"       Width="36"      Height="48"  Transparency="true" PushWindow="Bank"/>
-<Button     Name="House"                Image="House"           Disabled="" XPos="213"     YPos="421"      Width="36"      Height="48"  Transparency="true"/>
-<Button     Name="Prison"               Image="Prison"          Disabled="" XPos="655"     YPos="189"      Width="36"      Height="48"  Transparency="true" PushWindow="Prison"/>
+<Button     Name="SlaveMarket"          Image="SlaveMarket"     Disabled="" XPos="411"     YPos="432"      Width="36"      Height="48"  Transparency="true" PushWindow="Slave Market" Tooltip="Slave market" TooltipText="Buy slaves."/>
+<Button     Name="Shop"                 Image="Shop"            Disabled="" XPos="537"     YPos="368"      Width="36"      Height="48"  Transparency="true" Tooltip="Shop" TooltipText="Buy and sell items."/>
+<Button     Name="MayorsOffice"         Image="MayorsOffice"    Disabled="" XPos="529"     YPos="21"       Width="36"      Height="48"  Transparency="true" PushWindow="Mayor" Tooltip="Mayor's office" TooltipText="See who has influence in town and set your bribes."/>
+<Button     Name="Bank"                 Image="Bank"            Disabled="" XPos="624"     YPos="95"       Width="36"      Height="48"  Transparency="true" PushWindow="Bank" Tooltip="Bank" TooltipText="Deposit and withdraw gold."/>
+<Button     Name="House"                Image="House"           Disabled="" XPos="213"     YPos="421"      Width="36"      Height="48"  Transparency="true" Tooltip="Your house"/>
+<Button     Name="Prison"               Image="Prison"          Disabled="" XPos="655"     YPos="189"      Width="36"      Height="48"  Transparency="true" PushWindow="Prison" Tooltip="Prison" TooltipText="Pay for the release of a prisoner. She then works for you."/>
 <Button     Name="Clinic"               Image="Clinic"          Disabled="" XPos="387"     YPos="74"       Width="36"      Height="48"  Transparency="true"/>
 <Button     Name="Studio"               Image="Studio"          Disabled="" XPos="110"     YPos="253"      Width="36"      Height="48"  Transparency="true"/>
 <Button     Name="Arena"                Image="Arena"           Disabled="" XPos="395"     YPos="547"      Width="36"      Height="48"  Transparency="true"/>

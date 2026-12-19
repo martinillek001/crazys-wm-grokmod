@@ -42,4 +42,6 @@ private:
     void setup_callbacks() override;
     bool buy_building(static_brothel_data* bck);
     void check_building(int BrothelNum);
+    /// Tooltips of the building buttons: the name of an owned building, or the price and requirements of one for sale.
+    void update_building_tooltips();
 };

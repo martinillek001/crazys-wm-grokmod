@@ -78,6 +78,12 @@ public:
     cUIWidget* GetWidget(int id);
     std::size_t NumWidgets() const;
 
+    // Tooltips
+    /// Sets the tooltip of widget `id`. Does nothing if there is no such widget.
+    void SetWidgetTooltip(int id, std::string title, std::string body = {});
+    /// The topmost visible widget at (x, y) that has a tooltip, or nullptr.
+    const cUIWidget* GetTooltipWidgetAt(int x, int y) const;
+
     // Buttons
     void AddButton(const std::string& image, int& ID, int x, int y, int width, int height);
     int AddButton(const std::string& OffImage, const std::string& DisabledImage, const std::string& OnImage,

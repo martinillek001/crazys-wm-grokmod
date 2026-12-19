@@ -5,23 +5,23 @@
     <Image      Name="d"                    File="DarkContrast.png"   XPos="20" YPos="45"       Width="300"     Height="300"    Dir="Widgets" />
 
     <Text       Name="InfoLbl"              Text="Info"         XPos="30"      YPos="45"       Width="300"    Height="300"     FontSize="14"  Red="255" Green="255" Blue="255" />
-    <Button     Name="Next Week"            Image="NextWeek"    XPos="825"     YPos="45"       Width="150"     Height="40"     />
-    <Button     Name="Turn Summary"         Image="TurnSum"     XPos="825"     YPos="95"       Width="150"     Height="40"      PushWindow="Turn Summary"/>
+    <Button     Name="Next Week"            Image="NextWeek"    XPos="825"     YPos="45"       Width="150"     Height="40" Tooltip="End the week" TooltipText="Your girls work, gangs do their missions and you get the weekly report. The game saves first; hold Ctrl to skip the save."/>
+    <Button     Name="Turn Summary"         Image="TurnSum"     XPos="825"     YPos="95"       Width="150"     Height="40"      PushWindow="Turn Summary" Tooltip="Weekly report" TooltipText="What happened last week to your girls, buildings, gangs and rivals."/>
 
-    <Button     Name="Settings"             Image="SettingsBtn" XPos="825"     YPos="280"      Width="150"     Height="40"      PushWindow="UserSettings"/>
-    <Button     Name="Gang Management"      Image="Staff"       XPos="825"     YPos="330"      Width="150"     Height="40"      PushWindow="Gangs"/>
-    <Button     Name="InventoryButton"      Image="GiveGift"    XPos="825"     YPos="380"      Width="150"     Height="40"      PushWindow="Item Management"/>
+    <Button     Name="Settings"             Image="SettingsBtn" XPos="825"     YPos="280"      Width="150"     Height="40"      PushWindow="UserSettings" Tooltip="Game rules" TooltipText="Change the rules of this game."/>
+    <Button     Name="Gang Management"      Image="Staff"       XPos="825"     YPos="330"      Width="150"     Height="40"      PushWindow="Gangs" Tooltip="Gangs" TooltipText="Hire gangs, send them on missions and buy their equipment."/>
+    <Button     Name="InventoryButton"      Image="GiveGift"    XPos="825"     YPos="380"      Width="150"     Height="40"      PushWindow="Item Management" Tooltip="Items" TooltipText="Shop, and give items to your girls or take them away."/>
 
-    <Button     Name="Dungeon"              Image="Dungeon"     XPos="825"     YPos="430"      Width="150"     Height="40"      PushWindow="Dungeon"/>
+    <Button     Name="Dungeon"              Image="Dungeon"     XPos="825"     YPos="430"      Width="150"     Height="40"      PushWindow="Dungeon" Tooltip="Dungeon" TooltipText="Your prisoners: captured girls and customers who misbehaved."/>
 
-    <Button     Name="Visit Buildings"      Image="VisitBuildings" XPos="825"  YPos="480"      Width="150"     Height="40"      ReplaceWindow="Building Management"/>
-    <Button     Name="Visit Town"           Image="VisitTown"   XPos="825"     YPos="530"      Width="150"     Height="40"      PushWindow="Town"/>
+    <Button     Name="Visit Buildings"      Image="VisitBuildings" XPos="825"  YPos="480"      Width="150"     Height="40"      ReplaceWindow="Building Management" Tooltip="Your buildings" TooltipText="Manage your brothels and other buildings."/>
+    <Button     Name="Visit Town"           Image="VisitTown"   XPos="825"     YPos="530"      Width="150"     Height="40"      PushWindow="Town" Tooltip="Town" TooltipText="Buy buildings and visit the slave market, shop, bank, mayor and prison."/>
 
-    <Button     Name="Menu"                 Image="Menu"        XPos="825"     YPos="580"      Width="150"     Height="40"      PushWindow="Game Menu"/>
+    <Button     Name="Menu"                 Image="Menu"        XPos="825"     YPos="580"      Width="150"     Height="40"      PushWindow="Game Menu" Tooltip="Game menu" TooltipText="Save the game or quit to the main menu."/>
 
     <Text       Name="InteractText"         Text=""             XPos="28"       YPos="510"      Width="253"     Height="56" FontSize="14" Red="255" Green="255" Blue="255" />
-    <Button     Name="BuyInteract"          Image="Buy"         XPos="28"       YPos="552"      Width="60"     Height="25"  />
-    <Button     Name="BuyInteract10"        Image="Buy10"       XPos="166"      YPos="552"      Width="60"     Height="25"  />
+    <Button     Name="BuyInteract"          Image="Buy"         XPos="28"       YPos="552"      Width="60"     Height="25" Tooltip="Buy 1 interaction" TooltipText="Costs 1,000 gold. You need an interaction each time you talk to a girl. You get new ones every week."/>
+    <Button     Name="BuyInteract10"        Image="Buy10"       XPos="166"      YPos="552"      Width="60"     Height="25" Tooltip="Buy 10 interactions" TooltipText="Costs 10,000 gold."/>
 
     <ListBox    Name="BuildingList"                             XPos="340"     YPos="45"      Width="450"     Height="300"    FontSize="12"       RowHeight="20"      Border="1"          Events="true"      Multi="true"   ShowHeaders="true"   HeaderDiv="true"   HeaderClicksSort="true"   >
         <Column Name="Name"     Header="Building"                 Offset="0" />

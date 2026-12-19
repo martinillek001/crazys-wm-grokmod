@@ -23,6 +23,8 @@
 #include "CLog.h"
 #include "utils/FileList.h"
 #include <tinyxml2.h>
+#include <algorithm>
+#include <cmath>
 #include "xml/util.h"
 #include "xml/getattr.h"
 
@@ -38,6 +40,11 @@ sThemeData::sThemeData(std::string filename) : cSimpleKeyValue("Entry", "Key", "
     add_setting("list_scroll", "List Scroll", positive(3));
     add_setting("text_scroll", "Text Scroll", positive(3));
     add_setting("font", "Font", "comic.ttf");
+    add_setting("ui-font", "UI Font", "Inter-Regular.ttf");
+    add_setting("ui-font-medium", "UI Font Medium", "Inter-Medium.ttf");
+    add_setting("ui-font-semibold", "UI Font Semibold", "Inter-SemiBold.ttf");
+    add_setting("ui-font-bold", "UI Font Bold", "Inter-Bold.ttf");
+    add_setting("heading-font", "Heading Font", "Cinzel-Bold.ttf");
     add_setting("directory", "Directory", "Light-16-9");
     add_setting("images", "Image Directory", "Default");
     add_setting("color-scheme", "Color Scheme", "LightColors.xml");
@@ -83,6 +90,36 @@ std::string cTheme::normal_font() const {
     return m_Font;
 }
 
+namespace {
+    /// Finds a font file in Resources/Fonts. Returns an empty string if there is none.
+    std::string find_font(const std::string& file) {
+        if(file.empty()) return {};
+        DirPath path;
+        path << "Resources" << "Fonts" << file;
+        if(path.exists()) return path.str();
+        g_LogFile.warning("theme", "Font ", path.str(), " not found, using the theme's normal font instead.");
+        return {};
+    }
+}
+
+std::string cTheme::ui_font(EFontWeight weight) const {
+    const std::string& font = m_UIFonts[static_cast<int>(weight)];
+    return font.empty() ? m_Font : font;
+}
+
+std::string cTheme::heading_font() const {
+    return m_HeadingFont.empty() ? m_Font : m_HeadingFont;
+}
+
+float cTheme::ui_scale() const {
+    if(m_ScreenHeight <= 0) return 1.f;
+    return std::max(0.875f, static_cast<float>(m_ScreenHeight) / 1080.f);
+}
+
+int cTheme::ui_px(int layout_px) const {
+    return static_cast<int>(std::lround(layout_px * ui_scale()));
+}
+
 void cTheme::load(std::string source) {
     auto data = sThemeData(std::move(source));
     m_ListScroll = data.get_integer("list_scroll");
@@ -91,6 +128,11 @@ void cTheme::load(std::string source) {
     m_BaseWidth = data.get_integer("width");
     m_BaseHeight = data.get_integer("height");
     m_Font = data.get_str("font");
+    m_UIFonts[static_cast<int>(EFontWeight::REGULAR)] = find_font(data.get_str("ui-font"));
+    m_UIFonts[static_cast<int>(EFontWeight::MEDIUM)] = find_font(data.get_str("ui-font-medium"));
+    m_UIFonts[static_cast<int>(EFontWeight::SEMIBOLD)] = find_font(data.get_str("ui-font-semibold"));
+    m_UIFonts[static_cast<int>(EFontWeight::BOLD)] = find_font(data.get_str("ui-font-bold"));
+    m_HeadingFont = find_font(data.get_str("heading-font"));
     m_ImageDirectory = data.get_str("images");
 
     // load interface colors

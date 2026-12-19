@@ -43,6 +43,7 @@ public:
 
     void SetCallback(std::function<void()>);
     void SetHotKey(SDL_Keycode key);
+    std::string GetShortcutName() const override;
 
     void SetImages(const std::string& OffImage, const std::string& DisabledImage, const std::string& OnImage);
     void SetImages(const std::string& base_name);

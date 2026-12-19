@@ -24,9 +24,12 @@
 #include <memory>
 #include <functional>
 #include <map>
+#include <cstdint>
 #include "interface/fwd.hpp"
+#include "interface/cTooltip.h"
 
 class cModalWindow;
+class cUIKit;
 class cBuilding;
 struct SDL_Keysym;
 class sGirl;
@@ -59,6 +62,8 @@ public:
     // this function is called when a key is pressed
     void OnKeyEvent(SDL_Keysym key, bool down);
     void UpdateMouseMovement(int x, int y);
+    /// The mouse left the game window, so no tooltip should show.
+    void OnMouseLeave();
     void OnMouseClick(int x, int y, bool down);
     void OnMouseWheel(int x, int y, bool mouseWheelDown = false);
     void OnTextInput(const char* text);
@@ -72,6 +77,14 @@ public:
 
     CGraphics& GetGraphics();
     const cTheme& GetTheme() const;
+    /// The images of the new interface (panels, tooltips, toasts), loaded when first needed.
+    cUIKit& GetUIKit();
+
+    // tooltips
+    /// Milliseconds the mouse has to rest on a widget before its tooltip shows.
+    void SetTooltipDelay(std::uint32_t delay_ms);
+    /// The tooltip for the widget under the mouse if it is due to show now, otherwise an empty one.
+    sTooltipContent GetVisibleTooltip();
 
     cBuilding* GetActiveBuilding() const;
     void SetActiveBuilding(cBuilding*);
@@ -126,6 +139,16 @@ private:
     // keep track of the state of control keys
     bool m_IsCtrlHeld = false;
     bool m_IsShiftHeld = false;
+
+    // the last known mouse position; negative if the mouse is outside of the window
+    int m_MouseX = -1;
+    int m_MouseY = -1;
+
+    // tooltips
+    std::unique_ptr<cUIKit> m_UIKit;
+    std::unique_ptr<cTooltipView> m_TooltipView;
+    cTooltipTimer m_TooltipTimer;
+    void DrawTooltip();
 };
 
 

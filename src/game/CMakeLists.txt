@@ -142,6 +142,7 @@ add_executable(WhoreMasterTest EXCLUDE_FROM_ALL ${AllWmObjects} unittest.cpp ../
         SavesListTests.cpp
         GirlLoaderTests.cpp
         ChoiceTests.cpp
+        TooltipTests.cpp
         ClinicCentreTests.cpp
         )
 target_link_libraries(WhoreMasterTest PUBLIC WmGameObjects)

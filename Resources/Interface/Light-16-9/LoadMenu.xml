@@ -7,7 +7,7 @@
     <Column     Name="Money"        Header="Money"                 Offset="351" />
     <Column     Name="WeeksPlayed"  Header="Weeks"                 Offset="456" />
 </ListBox>
-<Button     Name="LoadGame"             Image="Load"                        XPos="170"      YPos="745"      Width="225"     Height="45"  Transparency="true" />
-<Button     Name="DeleteGame"           Image="Delete"                      XPos="450"      YPos="745"      Width="225"     Height="45"  Transparency="true" />
+<Button     Name="LoadGame"             Image="Load"                        XPos="170"      YPos="745"      Width="225"     Height="45"  Transparency="true" Tooltip="Load" TooltipText="Load the selected save."/>
+<Button     Name="DeleteGame"           Image="Delete"                      XPos="450"      YPos="745"      Width="225"     Height="45"  Transparency="true" Tooltip="Delete save" TooltipText="Delete the selected save. You confirm first."/>
 <Button     Name="BackButton"           Image="Back"                        XPos="730"      YPos="745"      Width="225"     Height="45"  Transparency="true" ReplaceWindow="Main Menu"/>
 </Screen>

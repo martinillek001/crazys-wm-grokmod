@@ -156,6 +156,25 @@ cUIWidget* cInterfaceWindow::GetWidget(int id)
     return m_Widgets[id].get();
 }
 
+void cInterfaceWindow::SetWidgetTooltip(int id, std::string title, std::string body)
+{
+    if (auto widget = GetWidget(id)) {
+        widget->SetTooltip(std::move(title), std::move(body));
+    }
+}
+
+const cUIWidget* cInterfaceWindow::GetTooltipWidgetAt(int x, int y) const
+{
+    // widgets are drawn in order, so the last one is on top
+    for (auto it = m_Widgets.rbegin(); it != m_Widgets.rend(); ++it) {
+        const auto& widget = *it;
+        if (widget->IsOver(x, y) && widget->HasTooltip()) {
+            return widget.get();
+        }
+    }
+    return nullptr;
+}
+
 cButton* cInterfaceWindow::GetButton(int id)
 {
     if (id == -1) return nullptr;

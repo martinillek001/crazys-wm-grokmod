@@ -30,12 +30,12 @@
 </ListBox>
 
     <Text       Name="TicketPrice_txt"          Text="Ticket Price"           XPos="577"      YPos="350"       Width="326"     Height="20"     FontSize="12"            />
-    <Button     Name="IncreaseTicketPrice"      Image="plus_24x24"                 XPos="577"      YPos="380"      Width="18"      Height="24"     Transparency="true"/>
-    <Button     Name="DecreaseTicketPrice"      Image="minus_24x24"               XPos="607"      YPos="380"      Width="18"      Height="24"     Transparency="true"/>
+    <Button     Name="IncreaseTicketPrice"      Image="plus_24x24"                 XPos="577"      YPos="380"      Width="18"      Height="24"     Transparency="true" Tooltip="Raise ticket price" TooltipText="For the selected movie."/>
+    <Button     Name="DecreaseTicketPrice"      Image="minus_24x24"               XPos="607"      YPos="380"      Width="18"      Height="24"     Transparency="true" Tooltip="Lower ticket price" TooltipText="For the selected movie."/>
     <Text       Name="Promo_txt"                Text="Points: "               XPos="682"      YPos="350"       Width="120"     Height="20"     FontSize="12"            />
-    <Button     Name="AdCampaign"               Image="AdCampaign"            XPos="682"      YPos="380"      Width="120"      Height="32"     Transparency="true"/>
+    <Button     Name="AdCampaign"               Image="AdCampaign"            XPos="682"      YPos="380"      Width="120"      Height="32"     Transparency="true" Tooltip="Ad campaign" TooltipText="Spend a promotion point on the selected movie."/>
     <Text       Name="Survey_txt"               Text="Points: "               XPos="825"      YPos="350"       Width="326"     Height="20"     FontSize="12"            />
-    <Button     Name="Survey"                   Image="Survey"                XPos="825"      YPos="380"      Width="120"      Height="32"     Transparency="true"/>
+    <Button     Name="Survey"                   Image="Survey"                XPos="825"      YPos="380"      Width="120"      Height="32"     Transparency="true" Tooltip="Survey" TooltipText="Spend a research point to learn what the selected audience wants."/>
 
     <Text       Name="Prediction"               Text="Predicted Audience"           XPos="600"      YPos="12"       Width="326"     Height="20"     FontSize="12"            />
     <ListBox    Name="PredictionList"                                               XPos="600"      YPos="35"       Width="326"     Height="280"    FontSize="10"       RowHeight="21"      Border="1"          Events="false"      Multi="false"   ShowHeaders="true"   HeaderDiv="true"   HeaderClicksSort="true"   >

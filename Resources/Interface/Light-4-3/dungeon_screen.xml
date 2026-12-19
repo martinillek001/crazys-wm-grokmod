@@ -3,19 +3,19 @@
 <Text       Name="DungeonHeader"        Text="Dungeon Screen"               XPos="7"       YPos="2"        Width="375"     Height="32"     FontSize="18"  />
 <Text       Name="Gold"                 Text="Player Gold: 0"               XPos="600"      YPos="2"        Width="225"     Height="32"     FontSize="18"  />
 <Image      Name="GirlImage"            File=""                             XPos="772"     YPos="10"       Width="225"     Height="300"     />
-<Button     Name="DetailsButton"        Image="ViewDetails"                 XPos="825"     YPos="320"      Width="120"     Height="32"     Transparency="true" />
+<Button     Name="DetailsButton"        Image="ViewDetails"                 XPos="825"     YPos="320"      Width="120"     Height="32"     Transparency="true" Tooltip="Details" TooltipText="Details of the selected girl."/>
 
-<Button     Name="StopFeedingButton"    Image="NoFeed"                      XPos="787"     YPos="500"      Width="90"     Height="24"     Transparency="true" />
-<Button     Name="AllowFoodButton"      Image="Feed"                        XPos="892"     YPos="500"      Width="90"     Height="24"     Transparency="true" />
-<Button     Name="BrandSlaveButton"     Image="ForceSlave"                  XPos="787"     YPos="550"      Width="90"     Height="24"     Transparency="true" />
-<Button     Name="SellButton"           Image="SellSlave"                   XPos="892"     YPos="550"      Width="90"     Height="24"     Transparency="true" />
-<Button     Name="TortureButton"        Image="Torture"                     XPos="787"     YPos="600"      Width="90"     Height="24"     Transparency="true" />
-<Button     Name="ReleaseButton"        Image="Release"                     XPos="892"     YPos="600"      Width="90"     Height="24"     Transparency="true" />
-<Button     Name="InteractButton"       Image="Talk"                        XPos="825"     YPos="400"      Width="120"     Height="32"     Transparency="true" />
+<Button     Name="StopFeedingButton"    Image="NoFeed"                      XPos="787"     YPos="500"      Width="90"     Height="24"     Transparency="true" Tooltip="Stop feeding" TooltipText="The selected prisoners get no food."/>
+<Button     Name="AllowFoodButton"      Image="Feed"                        XPos="892"     YPos="500"      Width="90"     Height="24"     Transparency="true" Tooltip="Feed" TooltipText="The selected prisoners get food again."/>
+<Button     Name="BrandSlaveButton"     Image="ForceSlave"                  XPos="787"     YPos="550"      Width="90"     Height="24"     Transparency="true" Tooltip="Make slave" TooltipText="Put the slave tattoo on the selected girls. A girl may fight back and escape. Selected customers are sold into slavery."/>
+<Button     Name="SellButton"           Image="SellSlave"                   XPos="892"     YPos="550"      Width="90"     Height="24"     Transparency="true" Tooltip="Sell slaves" TooltipText="Sell the selected slaves. Free girls cannot be sold."/>
+<Button     Name="TortureButton"        Image="Torture"                     XPos="787"     YPos="600"      Width="90"     Height="24"     Transparency="true" Tooltip="Torture" TooltipText="Each prisoner can be tortured once a week."/>
+<Button     Name="ReleaseButton"        Image="Release"                     XPos="892"     YPos="600"      Width="90"     Height="24"     Transparency="true" Tooltip="Release" TooltipText="Girls go to the building chosen below, if it has room. Customers go free, which lowers your evil and the suspicion against you."/>
+<Button     Name="InteractButton"       Image="Talk"                        XPos="825"     YPos="400"      Width="120"     Height="32"     Transparency="true" Tooltip="Interact" TooltipText="Talk to the selected girl. Uses one interaction."/>
 <Text       Name="InteractCount"        Text="Interactions Left: 0"         XPos="825"     YPos="432"      Width="120"     Height="15"     FontSize="6"  />
 
-<Button     Name="SelectAllGirls"       Image="SelectAllGirls"              XPos="7"       YPos="670"      Width="120"     Height="32"     Transparency="true" />
-<Button     Name="SelectAllCust"        Image="SelectAllCust"               XPos="7"       YPos="706"      Width="120"     Height="32"     Transparency="true" />
+<Button     Name="SelectAllGirls"       Image="SelectAllGirls"              XPos="7"       YPos="670"      Width="120"     Height="32"     Transparency="true" Tooltip="Select all girls"/>
+<Button     Name="SelectAllCust"        Image="SelectAllCust"               XPos="7"       YPos="706"      Width="120"     Height="32"     Transparency="true" Tooltip="Select all customers"/>
 <Button     Name="BackButton"           Image="Back"                        XPos="847"     YPos="690"      Width="150"     Height="40"     Transparency="true" PushWindow="<back>"/>
 
 <ListBox    Name="GirlList"                                                 XPos="7"       YPos="35"       Width="765"     Height="632"    FontSize="11"       RowHeight="21"      Border="1"          Events="true"      Multi="true"   ShowHeaders="true"   HeaderDiv="true"   HeaderClicksSort="true"   >
@@ -33,17 +33,17 @@
 </ListBox>                                                                                                                  
 <Text       Name="ReleaseTo"            Text="Send Girl to: Brothel 0"      XPos="262"      YPos="670"      Width="262"     Height="24"  FontSize="12"  />
 <Text       Name="RoomsFree"            Text="Room for # more girls."       XPos="562"      YPos="670"      Width="150"     Height="24"  FontSize="12"  />
-<Button     Name="Brothel0"             Image="Brothel"         Disabled="" XPos="244"      YPos="692"      Width="28"      Height="38"  Transparency="true" Scale="true"  />
-<Button     Name="Brothel1"             Image="Brothel2"        Disabled="" XPos="281"      YPos="692"      Width="28"      Height="38"  Transparency="true" Scale="true"  />      
-<Button     Name="Brothel2"             Image="Brothel3"        Disabled="" XPos="319"      YPos="692"      Width="28"      Height="38"  Transparency="true" Scale="true"  />      
-<Button     Name="Brothel3"             Image="Brothel4"        Disabled="" XPos="356"      YPos="692"      Width="28"      Height="38"  Transparency="true" Scale="true"  />      
-<Button     Name="Brothel4"             Image="Brothel5"        Disabled="" XPos="394"      YPos="692"      Width="28"      Height="38"  Transparency="true" Scale="true"  />
-<Button     Name="Brothel5"             Image="Brothel6"        Disabled="" XPos="431"      YPos="692"      Width="28"      Height="38"  Transparency="true" Scale="true"  />
-<Button     Name="Brothel6"             Image="Brothel7"        Disabled="" XPos="469"      YPos="692"      Width="28"      Height="38"  Transparency="true" Scale="true"  />
-<Button     Name="Studio"               Image="Studio"          Disabled="" XPos="506"      YPos="692"      Width="28"      Height="38"  Transparency="true" Scale="true"  />
-<Button     Name="Arena"                Image="Arena"           Disabled="" XPos="543"      YPos="692"      Width="28"      Height="38"  Transparency="true" Scale="true"  />
-<Button     Name="Centre"               Image="Centre"          Disabled="" XPos="581"      YPos="692"      Width="28"      Height="38"  Transparency="true" Scale="true"  />      
-<Button     Name="Clinic"               Image="Clinic"          Disabled="" XPos="618"      YPos="692"      Width="28"      Height="38"  Transparency="true" Scale="true"  />
-<Button     Name="Farm"                 Image="Farm"            Disabled="" XPos="656"      YPos="692"      Width="28"      Height="38"  Transparency="true" Scale="true"  />
-<Button     Name="House"                Image="House"           Disabled="" XPos="693"      YPos="692"      Width="28"      Height="38"  Transparency="true" Scale="true"  />
+<Button     Name="Brothel0"             Image="Brothel"         Disabled="" XPos="244"      YPos="692"      Width="28"      Height="38"  Transparency="true" Scale="true" Tooltip="Release girls here" TooltipText="Girls you release from the dungeon go to this building."/>
+<Button     Name="Brothel1"             Image="Brothel2"        Disabled="" XPos="281"      YPos="692"      Width="28"      Height="38"  Transparency="true" Scale="true" Tooltip="Release girls here" TooltipText="Girls you release from the dungeon go to this building."/>      
+<Button     Name="Brothel2"             Image="Brothel3"        Disabled="" XPos="319"      YPos="692"      Width="28"      Height="38"  Transparency="true" Scale="true" Tooltip="Release girls here" TooltipText="Girls you release from the dungeon go to this building."/>      
+<Button     Name="Brothel3"             Image="Brothel4"        Disabled="" XPos="356"      YPos="692"      Width="28"      Height="38"  Transparency="true" Scale="true" Tooltip="Release girls here" TooltipText="Girls you release from the dungeon go to this building."/>      
+<Button     Name="Brothel4"             Image="Brothel5"        Disabled="" XPos="394"      YPos="692"      Width="28"      Height="38"  Transparency="true" Scale="true" Tooltip="Release girls here" TooltipText="Girls you release from the dungeon go to this building."/>
+<Button     Name="Brothel5"             Image="Brothel6"        Disabled="" XPos="431"      YPos="692"      Width="28"      Height="38"  Transparency="true" Scale="true" Tooltip="Release girls here" TooltipText="Girls you release from the dungeon go to this building."/>
+<Button     Name="Brothel6"             Image="Brothel7"        Disabled="" XPos="469"      YPos="692"      Width="28"      Height="38"  Transparency="true" Scale="true" Tooltip="Release girls here" TooltipText="Girls you release from the dungeon go to this building."/>
+<Button     Name="Studio"               Image="Studio"          Disabled="" XPos="506"      YPos="692"      Width="28"      Height="38"  Transparency="true" Scale="true" Tooltip="Release girls here" TooltipText="Girls you release from the dungeon go to this building."/>
+<Button     Name="Arena"                Image="Arena"           Disabled="" XPos="543"      YPos="692"      Width="28"      Height="38"  Transparency="true" Scale="true" Tooltip="Release girls here" TooltipText="Girls you release from the dungeon go to this building."/>
+<Button     Name="Centre"               Image="Centre"          Disabled="" XPos="581"      YPos="692"      Width="28"      Height="38"  Transparency="true" Scale="true" Tooltip="Release girls here" TooltipText="Girls you release from the dungeon go to this building."/>      
+<Button     Name="Clinic"               Image="Clinic"          Disabled="" XPos="618"      YPos="692"      Width="28"      Height="38"  Transparency="true" Scale="true" Tooltip="Release girls here" TooltipText="Girls you release from the dungeon go to this building."/>
+<Button     Name="Farm"                 Image="Farm"            Disabled="" XPos="656"      YPos="692"      Width="28"      Height="38"  Transparency="true" Scale="true" Tooltip="Release girls here" TooltipText="Girls you release from the dungeon go to this building."/>
+<Button     Name="House"                Image="House"           Disabled="" XPos="693"      YPos="692"      Width="28"      Height="38"  Transparency="true" Scale="true" Tooltip="Release girls here" TooltipText="Girls you release from the dungeon go to this building."/>
 </Screen>

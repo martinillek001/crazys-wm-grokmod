@@ -85,6 +85,21 @@ void cButton::SetHotKey(SDL_Keycode key)
     m_HotKey = key;
 }
 
+std::string cButton::GetShortcutName() const
+{
+    switch (m_HotKey) {
+        case SDLK_UNKNOWN:  return cUIWidget::GetShortcutName();
+        case SDLK_RETURN:   return "Enter";
+        case SDLK_KP_ENTER: return "Enter";
+        case SDLK_ESCAPE:   return "Esc";
+        case SDLK_LEFT:     return "\xE2\x86\x90";   // left arrow
+        case SDLK_RIGHT:    return "\xE2\x86\x92";   // right arrow
+        case SDLK_UP:       return "\xE2\x86\x91";   // up arrow
+        case SDLK_DOWN:     return "\xE2\x86\x93";   // down arrow
+        default:            return SDL_GetKeyName(m_HotKey);
+    }
+}
+
 bool cButton::HandleClick(int x, int y, bool press)
 {
     if(press)        return false;

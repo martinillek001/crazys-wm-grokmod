@@ -51,6 +51,8 @@ private:
      *    populates the maps so we can get the IDs from strings
      */
     void register_id(int id, std::string name);
+    /// Reads the optional attributes `Tooltip` (title), `TooltipText` (longer text) and `Shortcut` (key name) of a widget.
+    void read_tooltip(int id, const tinyxml2::XMLElement& el);
     /*
      *    XML reading stuff
      */
