@@ -4,8 +4,10 @@ This folder holds the screens of the `Default` theme (`Resources/Interface/Defau
 is loaded from `Resources/Interface/Light-16-9`, so screens can be redesigned one at a time.
 
 A redesigned screen keeps the file name, the window `Name` and the widget names of the old one, so that the game code
-finds its widgets. Buttons use `Label`, `Icon` and `Style` instead of `Image` (see
-`Docs&Tools/Button Converter/convert_buttons.py`).
+finds its widgets. Buttons use `Label`, `Icon` and `Style`. The old button pictures (`Image`, `On`, `Off`,
+`Disabled`) are no longer read and their files are gone; a button that only names a picture logs a warning. Old screen
+files can be converted with `Docs&Tools/Button Converter/convert_buttons.py`. Of the pictures in
+`Resources/Themes/Default/Buttons`, only the arrows of the old choice list are left.
 
 ## Attributes of the new interface
 

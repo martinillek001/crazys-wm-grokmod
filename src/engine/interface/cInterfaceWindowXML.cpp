@@ -282,30 +282,16 @@ void cInterfaceWindowXML::read_image_definition(const tinyxml2::XMLElement& el)
 void cInterfaceWindowXML::read_button_definition(const tinyxml2::XMLElement& el)
 {
     int id;
-    const char* base_img = el.Attribute("Image");
-    std::string on, off, disabled;
-    if (base_img) {
-        std::string img_base = base_img;
-        on       = img_base + "On.png";
-        off      = img_base + "Off.png";
-        disabled = img_base + "Disabled.png";
-    }
-
-    if(const char* on_ = el.Attribute("On"))           { on = on_; }
-    if(const char* off_ = el.Attribute("Off"))         { off = off_; }
-    if(const char* dis_ = el.Attribute("Disabled"))    { disabled = dis_; }
-
-
-
-    // a button of the new interface: Label, Icon and Style instead of images
+    // buttons are drawn from their Label, Icon and Style; the old button pictures are gone
     const char* label = el.Attribute("Label");
     const char* icon = el.Attribute("Icon");
     bool kit_button = label || icon;
-    if(kit_button) {
-        on.clear(); off.clear(); disabled.clear();
+    if(!kit_button && (el.Attribute("Image") || el.Attribute("On") || el.Attribute("Off"))) {
+        g_LogFile.warning("interface", "Button '", GetStringAttribute(el, "Name"),
+                          "' names a button picture, which is no longer drawn. Give it a Label or an Icon.");
     }
 
-    id = AddButton(off, disabled, on,
+    id = AddButton("", "", "",
                    read_x_coordinate(el, "XPos"),
                    read_y_coordinate(el, "YPos"),
                    read_width(el, "Width", std::nullopt),

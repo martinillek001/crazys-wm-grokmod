@@ -235,10 +235,6 @@ TEST_CASE("a button with an icon and a label") {
         SDL_FreeSurface(ghost);
     }
 
-    SUBCASE("images replace the new look") {
-        button->SetImages("Back");
-        CHECK_FALSE(button->IsKitButton());
-    }
     SDL_FreeSurface(normal);
 }
 

@@ -75,7 +75,7 @@ namespace {
         }
 
         int add_button(int x, int y, int& presses) {
-            int id = window->AddButton("BackOff.png", "BackDisabled.png", "BackOn.png", x, y, 200, 40);
+            int id = window->AddButton("", "", "", x, y, 200, 40);
             window->SetButtonCallback(id, [&presses]() { ++presses; });
             return id;
         }

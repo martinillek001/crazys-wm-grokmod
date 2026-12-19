@@ -118,14 +118,6 @@ void cInterfaceWindow::Draw(const CGraphics& gfx)
     for (auto& widget : m_Widgets) widget->Draw(gfx);
 }
 
-void cInterfaceWindow::AddButton(const std::string& image, int& ID, int x, int y, int width, int height)
-{
-    std::string on = image + "On.png";
-    std::string off = image + "Off.png";
-    std::string disabled = image + "Disabled.png";
-    ID = AddButton(off, disabled, on, x, y, width, height);
-}
-
 int
 cInterfaceWindow::AddButton(const std::string& OffImage, const std::string& DisabledImage, const std::string& OnImage, int x, int y,
                             int width, int height)

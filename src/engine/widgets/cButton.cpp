@@ -111,13 +111,6 @@ cButton::cButton(cInterfaceWindow* parent, const std::string& OffImage, const st
     m_CurrImage = &m_OffImage;
 }
 
-void cButton::SetImages(const std::string& base_name) {
-    std::string on = base_name + "On.png";
-    std::string off = base_name + "Off.png";
-    std::string disabled = base_name + "Disabled.png";
-    SetImages(off, disabled, on);
-}
-
 
 void cButton::SetImages(const std::string& OffImage, const std::string& DisabledImage, const std::string& OnImage) {
     // images replace the look of the new interface

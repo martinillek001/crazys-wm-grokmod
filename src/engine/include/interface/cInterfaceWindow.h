@@ -117,7 +117,6 @@ public:
     const cUIWidget* GetTooltipWidgetAt(int x, int y) const;
 
     // Buttons
-    void AddButton(const std::string& image, int& ID, int x, int y, int width, int height);
     int AddButton(const std::string& OffImage, const std::string& DisabledImage, const std::string& OnImage,
                   int x, int y, int width, int height);
     void SetButtonCallback(int id, std::function<void()>);

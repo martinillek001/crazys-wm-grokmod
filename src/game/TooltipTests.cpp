@@ -181,7 +181,7 @@ namespace {
         }
 
         int add_button(int x, int y, int w, int h) {
-            return window->AddButton("BackOff.png", "BackDisabled.png", "BackOn.png", x, y, w, h);
+            return window->AddButton("", "", "", x, y, w, h);
         }
 
         /// Draws everything on a light grey screen and returns a copy of it.
