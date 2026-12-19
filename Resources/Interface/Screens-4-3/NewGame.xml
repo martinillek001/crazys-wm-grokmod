@@ -1,7 +1,7 @@
 <Screen Name="New Game">
 <Window     Name="NewGame"                                                  XPos="0"      YPos="0"       Width="1024"     Height="768" Border="0"  />
 <Image      Name="Background"           File="menu_soft_4_3.jpg"          XPos="0"        YPos="0"        Width="1024"     Height="768" Dir="Backdrops" />
-<Text       Name="Whore Master"         Text="Whore Master"                 XPos="357"      YPos="84"        Width="600"     Height="86"  FontSize="48"  Red="200"   Green="30"  Blue="30"    />
+<Text       Name="Whore Master"         Text="Velvet Crown"                 XPos="357"      YPos="84"        Width="600"     Height="86"  FontSize="48"  Red="200"   Green="30"  Blue="30"    />
 <Text       Name="Label1"               Text="Brothel Name"                 XPos="474"      YPos="176"       Width="225"     Height="32"  FontSize="12"  />
 <EditBox    Name="BrothelName"                                              XPos="406"      YPos="208"       Width="225"     Height="32"  FontSize="12" Border="1"  />
 <Text       Name="Label2"               Text="Player First Name"            XPos="466"      YPos="272"      Width="225"     Height="32"  FontSize="12"  />

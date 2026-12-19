@@ -427,7 +427,7 @@ function GetBestialityMessage(girl, customer)
         if choice == 1 then
             message = message .. "the ravenous " .. RandomChoice("tentacles.", ", sex-starved essences of lust.", "Balhannoth. (Monster Manual 4, pg. 15.)", "priest.", "Yugoloth.")
         elseif choice == 2 then
-            message = message .. RandomChoice("an evil", "a misunderstood") .. " " .. RandomChoice("tengu.", "Whore Master developer.", "school girl.", "garden hose.", "thought.")
+            message = message .. RandomChoice("an evil", "a misunderstood") .. " " .. RandomChoice("tengu.", "Velvet Crown developer.", "school girl.", "garden hose.", "thought.")
         elseif choice == 3 then
             message = message .. "a major " .. RandomChoice("demon", "devil", "oni", "fire elemental", "god", "Mr. Coffee") .. " from the outer planes."
         elseif choice == 4 then
@@ -778,7 +778,7 @@ function GetBDSMMessage(girl, customer)
         elseif choice == 16 then
             message = message .. "the ... thing living " .. RandomChoice("in the underwear drawer", "in the sex-toy box", "under the bed", "in her shadow", "in her psyche") .. "."
         elseif choice == 17 then
-            message = message .. "the senior member of the cult of " .. RandomChoice("tentacles.", "unending pain.", "joy and happiness.", "Whore Master developers.", "eunuchs.")
+            message = message .. "the senior member of the cult of " .. RandomChoice("tentacles.", "unending pain.", "joy and happiness.", "Velvet Crown developers.", "eunuchs.")
         elseif choice == 18 then
             message = message .. "this weirdo who appeared out of this blue box called a " .. RandomChoice("TARDIS.", "TARDIS.", "TURDIS.")
             if wm.Percent(50) then

@@ -254,7 +254,7 @@ void cHud::load(cWindowManager* root) {
 
     m_WordmarkFont = std::make_unique<cFont>(gfx.LoadFont(theme.heading_font(), theme.ui_px(WORDMARK_FONT)));
     m_WordmarkFont->SetColor(BRASS);
-    m_Wordmark = m_WordmarkFont->RenderText("WHOREMASTER");
+    m_Wordmark = m_WordmarkFont->RenderText("VELVET CROWN");
 
     for (auto& item : m_Nav) {
         item.id = AddButton("", "", "", 0, 0, 1, 1);

@@ -182,3 +182,5 @@ target_include_directories(WhoreMasterTest PRIVATE ${CMAKE_CURRENT_SOURCE_DIR} $
                            ${CMAKE_CURRENT_SOURCE_DIR}/../engine)
 
 set_target_properties(WhoreMaster WhoreMasterFuzz WhoreMasterTest PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/../..")
+# the game is called Velvet Crown; the targets keep their old names
+set_target_properties(WhoreMaster PROPERTIES OUTPUT_NAME "VelvetCrown")

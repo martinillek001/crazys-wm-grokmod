@@ -2,7 +2,7 @@
 <Window     Name="Main Menu" XPos="0" YPos="0" Width="1024" Height="768" Border="0" />
 <Image      Name="Background" File="main_menu_4_3.jpg" XPos="0" YPos="0" Width="1024" Height="768" Dir="Backdrops" />
 <Text       Name="Panel" Text="" XPos="60" YPos="93" Width="352" Height="583" FontSize="10" />
-<Text       Name="WhoreMaster" Text="Whore Master" XPos="68" YPos="87" Width="342" Height="86" FontSize="48" Red="217" Green="164" Blue="65" />
+<Text       Name="WhoreMaster" Text="Velvet Crown" XPos="68" YPos="87" Width="342" Height="86" FontSize="48" Red="217" Green="164" Blue="65" />
 <Text       Name="Version" Text="Version" XPos="176" YPos="164" Width="214" Height="24" FontSize="10" Color="TextMutedColor" />
 <Button     Name="Continue" Label="Continue" Icon="chevron-right" Style="primary" XPos="140" YPos="191" Width="192" Height="57" Transparency="true" Tooltip="Continue" TooltipText="Load the autosave. The game saves itself each time you press Next Week." IconPosition="right" />
 <Text       Name="ContinueInfo" Text="" XPos="87" YPos="256" Width="299" Height="65" FontSize="10" />
