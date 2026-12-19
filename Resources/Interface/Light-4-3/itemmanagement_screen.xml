@@ -1,42 +1,47 @@
 <Screen>
-<Window     Name="Item Management Window"                                   XPos="10"       YPos="14"       Width="1005"    Height="740"    Border="1"  />
-<Text       Name="OwnersLeftHeader"     Text="Owner"                        XPos="226"      YPos="0"        Width="90"     Height="32"  FontSize="13"  />
-<ListBox    Name="OwnersLeftList"                                           XPos="165"       YPos="24"       Width="225"     Height="282" FontSize="10" RowHeight="19" Border="1" Events="true" Multi="false" ShowHeaders="true" HeaderDiv="true" HeaderClicksSort="false" >
-<Column     Name="Name"                 Header="Name"                       Offset="0"  />
-<Column     Name="Number"               Header="Items"                      Offset="135"  />
-<Column     Name="CatNum"               Header="Cat."                       Offset="172"  />
-</ListBox>                                                                                                                  
-<Text       Name="ItemsLeftHeader"      Text="Inventory"                    XPos="214"       YPos="302"      Width="90"     Height="32"  FontSize="13"  />
-<ListBox    Name="ItemsLeftList"                                            XPos="165"       YPos="328"      Width="225"     Height="402" FontSize="10" RowHeight="19" Border="1"       Events="true" Multi="true"  />
-<Text       Name="OwnersRightHeader"    Text="Owner"                        XPos="677"      YPos="0"        Width="90"     Height="32"  FontSize="13"  />
-<ListBox    Name="OwnersRightList"                                          XPos="607"      YPos="24"       Width="225"     Height="282" FontSize="10" RowHeight="19" Border="1"      Events="true" Multi="false" ShowHeaders="true" HeaderDiv="true" HeaderClicksSort="false" >
-<Column     Name="Name"                 Header="Name"                       Offset="0"  />
-<Column     Name="Number"               Header="Items"                      Offset="135"  />
-<Column     Name="CatNum"               Header="Cat."                       Offset="172"  />
-</ListBox>                                                                                                                  
-<Text       Name="ItemsRightHeader"     Text="Inventory"                    XPos="666"      YPos="302"      Width="90"      Height="32"     FontSize="13"  />
-<ListBox    Name="ItemsRightList"                                           XPos="607"      YPos="328"      Width="225"     Height="402"    FontSize="10" RowHeight="19" Border="1"          Events="true" Multi="true"  />
-<Text       Name="CurrentBrothel"       Text=""                             XPos="394"      YPos="0"        Width="375"     Height="32"     FontSize="10"  />
-<ListBox    Name="FilterList"                                               XPos="450"      YPos="20"       Width="97"      Height="242"    FontSize="10" RowHeight="19" Border="1"          Events="true" Multi="false"  />
-<Button     Name="Sell10LeftButton"     Label="Sell 10" Icon="sell" Style="secondary"                      XPos="402"      YPos="30"       Width="36"      Height="22"     Transparency="true" Tooltip="Sell 10" TooltipText="Sell 10 of the selected item."/>
-<Button     Name="Sell10RightButton"    Label="Sell 10" Icon="sell" Style="secondary"                      XPos="559"      YPos="30"       Width="36"      Height="22"     Transparency="true" Tooltip="Sell 10" TooltipText="Sell 10 of the selected item."/>
-<Button     Name="SellAllLeftButton"    Label="Sell All" Icon="sell" Style="secondary"                     XPos="402"      YPos="55"       Width="36"      Height="22"     Transparency="true" Tooltip="Sell all" TooltipText="Sell every piece of the selected item."/>
-<Button     Name="SellAllRightButton"   Label="Sell All" Icon="sell" Style="secondary"                     XPos="559"      YPos="55"       Width="36"      Height="22"     Transparency="true" Tooltip="Sell all" TooltipText="Sell every piece of the selected item."/>
-<Button     Name="Buy10LeftButton"      Label="Buy 10" Icon="buy" Style="secondary"                       XPos="402"      YPos="175"      Width="36"      Height="22"     Transparency="true" Tooltip="Buy 10" TooltipText="Buy 10 of the selected item."/>
-<Button     Name="Buy10RightButton"     Label="Buy 10" Icon="buy" Style="secondary"                       XPos="559"      YPos="175"      Width="36"      Height="22"     Transparency="true" Tooltip="Buy 10" TooltipText="Buy 10 of the selected item."/>
-<Button     Name="ShiftLeftButton"      Icon="arrow-left" Style="secondary"                   XPos="402"      YPos="250"      Width="36"      Height="48"     Transparency="true" Tooltip="Move to the left" TooltipText="Move the selected items to the owner on the left."/>
-<Button     Name="ShiftRightButton"     Icon="arrow-right" Style="secondary"                  XPos="559"      YPos="250"      Width="36"      Height="48"     Transparency="true" Tooltip="Move to the right" TooltipText="Move the selected items to the owner on the right."/>
-<Text       Name="ShiftHeader"          Text="Transfer Item(s)"             XPos="450"      YPos="262"      Width="112"     Height="25"     FontSize="12"  />
-<Text       Name="PlayerGold"           Text="Your Gold"                    XPos="412"      YPos="305"      Width="187"     Height="32"     FontSize="12"  />
-<Text       Name="ItemDesc"             Text=""                             XPos="394"      YPos="350"      Width="210"     Height="250"    FontSize="9"  />
-<Image      Name="IndicateLeft"         File="imgArrowLeft.png"             XPos="391"      YPos="622"      Width="33"      Height="60"     Dir="Widgets" />
-<Button     Name="EquipLeftButton"      Label="Equip/Use" Icon="check" Style="secondary"                       XPos="403"      YPos="620"      Width="60"      Height="32"     Transparency="true" Tooltip="Equip" TooltipText="She puts on the selected item."/>
-<Button     Name="UnequipLeftButton"    Label="Unequip" Icon="minus" Style="secondary"                     XPos="403"      YPos="652"      Width="60"      Height="32"     Transparency="true" Tooltip="Take off" TooltipText="She takes off the selected item and keeps it."/>
-<Image      Name="IndicateRight"        File="imgArrowRight.png"            XPos="573"      YPos="622"      Width="33"      Height="60"     Dir="Widgets" />
-<Button     Name="EquipRightButton"     Label="Equip/Use" Icon="check" Style="secondary"                       XPos="534"      YPos="620"      Width="60"      Height="32"     Transparency="true" Tooltip="Equip" TooltipText="She puts on the selected item."/>
-<Button     Name="UnequipRightButton"   Label="Unequip" Icon="minus" Style="secondary"                     XPos="534"      YPos="652"      Width="60"      Height="32"     Transparency="true" Tooltip="Take off" TooltipText="She takes off the selected item and keeps it."/>
-<Checkbox   Name="AutoUseItems"         Text="Auto Use"                     XPos="443"      YPos="700"      Width="12"      Height="16"     FontSize="10" />
-<Text       Name="OwnersLeftDetails"    Text=" "                            XPos="7"       YPos="10"       Width="150"     Height="720"    FontSize="9" />
-<Text       Name="OwnersRightDetails"   Text=" "                            XPos="840"     YPos="10"       Width="150"     Height="720"    FontSize="9" />
-<Button     Name="BackButton"           Label="Back" Icon="back" Style="secondary"                        XPos="847"     YPos="690"      Width="150"     Height="40"     Transparency="true"  PushWindow="<back>"/>
+<Window     Name="Item Management Window" XPos="10" YPos="14" Width="1005" Height="740" Border="1" />
+<Text       Name="FilterHeader" Text="Show" XPos="7" YPos="7" Width="117" Height="26" FontSize="13" />
+<ListBox    Name="FilterList" XPos="7" YPos="40" Width="117" Height="370" FontSize="10" RowHeight="19" Border="1" Events="true" Multi="false" />
+<Checkbox   Name="AutoUseItems" Text="Auto Use" XPos="7" YPos="424" Width="12" Height="16" FontSize="10" Tooltip="Auto Use" TooltipText="Girls put on or use the items they get from you right away (not misc items)." />
+<Text       Name="OwnersLeftHeader" Text="Owner" XPos="132" YPos="7" Width="299" Height="26" FontSize="13" />
+<ListBox    Name="OwnersLeftList" XPos="132" YPos="40" Width="299" Height="213" FontSize="10" RowHeight="19" Border="1" Events="true" Multi="false" ShowHeaders="true" HeaderDiv="true" HeaderClicksSort="false" >
+    <Column Name="Name" Header="Owner" Offset="0" />
+    <Column Name="Number" Header="Items" Offset="181" />
+    <Column Name="CatNum" Header="Shown" Offset="235" />
+</ListBox>
+<Text       Name="ItemsLeftHeader" Text="Items" XPos="132" YPos="260" Width="299" Height="26" FontSize="13" />
+<ListBox    Name="ItemsLeftList" XPos="132" YPos="290" Width="299" Height="320" FontSize="10" RowHeight="19" Border="1" Events="true" Multi="true" ShowHeaders="true" HeaderDiv="true" HeaderClicksSort="true" >
+    <Column Name="Name" Header="Item" Offset="0" />
+    <Column Name="Type" Header="Type" Offset="141" />
+    <Column Name="Count" Header="Qty" Offset="213" />
+    <Column Name="Worn" Header="Worn" Offset="246" />
+</ListBox>
+<Button     Name="EquipLeftButton" Label="Put on / Use" Icon="check" Style="secondary" XPos="132" YPos="618" Width="107" Height="32" Tooltip="Put on or use" TooltipText="She puts on the selected item, or uses it up if it is a consumable." />
+<Button     Name="UnequipLeftButton" Label="Take off" Icon="minus" Style="secondary" XPos="244" YPos="618" Width="107" Height="32" Tooltip="Take off" TooltipText="She takes off the selected item and keeps it." />
+<Text       Name="ShiftHeader" Text="Drag items to the other side, or select them and Move." XPos="439" YPos="10" Width="246" Height="21" FontSize="10" Color="TextMutedColor" />
+<Button     Name="ShiftLeftButton" Label="Move left" Icon="arrow-left" Style="secondary" XPos="439" YPos="40" Width="120" Height="32" Tooltip="Move to the left" TooltipText="Move the selected items to the owner on the left." />
+<Button     Name="ShiftRightButton" Label="Move right" Icon="arrow-right" Style="secondary" XPos="564" YPos="40" Width="120" Height="32" Tooltip="Move to the right" TooltipText="Move the selected items to the owner on the right." IconPosition="right" />
+<Button     Name="Buy10LeftButton" Label="Buy 10" Icon="buy" Style="secondary" XPos="439" YPos="78" Width="120" Height="28" Tooltip="Buy 10" TooltipText="Buy 10 of the selected item." />
+<Button     Name="Sell10LeftButton" Label="Sell 10" Icon="sell" Style="secondary" XPos="439" YPos="78" Width="120" Height="28" Tooltip="Sell 10" TooltipText="Sell 10 of the selected item." />
+<Button     Name="SellAllLeftButton" Label="Sell all" Icon="sell" Style="secondary" XPos="439" YPos="112" Width="120" Height="28" Tooltip="Sell all" TooltipText="Sell every piece of the selected item." />
+<Button     Name="Buy10RightButton" Label="Buy 10" Icon="buy" Style="secondary" XPos="564" YPos="78" Width="120" Height="28" Tooltip="Buy 10" TooltipText="Buy 10 of the selected item." />
+<Button     Name="Sell10RightButton" Label="Sell 10" Icon="sell" Style="secondary" XPos="564" YPos="78" Width="120" Height="28" Tooltip="Sell 10" TooltipText="Sell 10 of the selected item." />
+<Button     Name="SellAllRightButton" Label="Sell all" Icon="sell" Style="secondary" XPos="564" YPos="112" Width="120" Height="28" Tooltip="Sell all" TooltipText="Sell every piece of the selected item." />
+<Text       Name="ItemDesc" Text="" XPos="439" YPos="152" Width="246" Height="526" FontSize="9" />
+<Text       Name="OwnersRightHeader" Text="Owner" XPos="692" YPos="7" Width="299" Height="26" FontSize="13" />
+<ListBox    Name="OwnersRightList" XPos="692" YPos="40" Width="299" Height="213" FontSize="10" RowHeight="19" Border="1" Events="true" Multi="false" ShowHeaders="true" HeaderDiv="true" HeaderClicksSort="false" >
+    <Column Name="Name" Header="Owner" Offset="0" />
+    <Column Name="Number" Header="Items" Offset="181" />
+    <Column Name="CatNum" Header="Shown" Offset="235" />
+</ListBox>
+<Text       Name="ItemsRightHeader" Text="Items" XPos="692" YPos="260" Width="299" Height="26" FontSize="13" />
+<ListBox    Name="ItemsRightList" XPos="692" YPos="290" Width="299" Height="320" FontSize="10" RowHeight="19" Border="1" Events="true" Multi="true" ShowHeaders="true" HeaderDiv="true" HeaderClicksSort="true" >
+    <Column Name="Name" Header="Item" Offset="0" />
+    <Column Name="Type" Header="Type" Offset="141" />
+    <Column Name="Count" Header="Qty" Offset="213" />
+    <Column Name="Worn" Header="Worn" Offset="246" />
+</ListBox>
+<Button     Name="EquipRightButton" Label="Put on / Use" Icon="check" Style="secondary" XPos="692" YPos="618" Width="107" Height="32" Tooltip="Put on or use" TooltipText="She puts on the selected item, or uses it up if it is a consumable." />
+<Button     Name="UnequipRightButton" Label="Take off" Icon="minus" Style="secondary" XPos="804" YPos="618" Width="107" Height="32" Tooltip="Take off" TooltipText="She takes off the selected item and keeps it." />
+<Button     Name="BackButton" Label="Back" Icon="back" Style="secondary" XPos="848" YPos="690" Width="150" Height="40" PushWindow="<back>" />
 </Screen>

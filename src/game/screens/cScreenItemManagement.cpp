@@ -36,6 +36,11 @@
 #include "interface/cTheme.h"
 #include "character/predicates.h"
 #include "cItemTransfer.h"
+#include "cGirlSheet.h"
+#include "cItemCard.h"
+#include "Inventory.h"
+#include "cKitPainter.h"
+#include "cRowDrag.h"
 
 namespace settings {
     extern const char* MONEY_SELL_ITEM;
@@ -45,17 +50,31 @@ namespace settings {
 // TODO make this a config
 static bool AutoUseItems = false;
 
+namespace {
+    /// Whether the filter of the item lists shows an item of this type (0 shows all; consumables include makeup).
+    bool filter_shows(int filter, int type) {
+        return filter == 0 || type == filter || (filter == sInventoryItem::Food && type == sInventoryItem::Makeup);
+    }
+    /// How many kinds of items an inventory has that the filter shows.
+    int kinds_shown(const Inventory& inventory, int filter) {
+        int kinds = 0;
+        for (const auto& entry : inventory.all_items()) {
+            if (filter_shows(filter, entry.first->m_Type)) ++kinds;
+        }
+        return kinds;
+    }
+}
+
 
 struct cInventoryProviderPlayer: public IInventoryProvider {
     FormattedCellData get_data(int filter, const std::string& column) const override {
         if(column == "Name") {
-            return mk_text("Player");
+            return mk_text("You");
         } else if (column == "Number") {
             int num_items = g_Game->player().inventory().get_num_items();
             return mk_num(num_items);
         } else if (column == "CatNum") {
-            int numtype = g_Game->player().inventory().get_num_of_type(filter);
-            return mk_num(numtype);
+            return mk_num(kinds_shown(g_Game->player().inventory(), filter));
         }
         assert(false);
     }
@@ -82,8 +101,7 @@ struct cInventoryProviderShop : public IInventoryProvider {
             int num_items = g_Game->shop().GetInventory().get_num_items();
             return mk_num(num_items);
         } else if (column == "CatNum") {
-            int numtype = g_Game->shop().GetInventory().get_num_of_type(filter);
-            return mk_num(numtype);
+            return mk_num(kinds_shown(g_Game->shop().GetInventory(), filter));
         }
         assert(false);
     }
@@ -111,8 +129,7 @@ struct cInventoryProviderGirl : public IInventoryProvider {
             int num_items = m_Girl->inventory().get_num_items();
             return mk_num(num_items);
         } else if (column == "CatNum") {
-            int numtype = m_Girl->inventory().get_num_of_type(filter);
-            return mk_num(numtype);
+            return mk_num(kinds_shown(m_Girl->inventory(), filter));
         }
         assert(false);
     }
@@ -146,10 +163,13 @@ private:
 extern bool g_AllTogle;
 extern bool playershopinventory;
 
-cScreenItemManagement::cScreenItemManagement() : cGameWindow("itemmanagement_screen.xml")
+cScreenItemManagement::cScreenItemManagement() : cGameWindow("itemmanagement_screen.xml"),
+    m_Card(std::make_unique<cGirlSheetView>()), m_Drag(std::make_unique<cRowDrag>())
 {
-
+    m_Card->SetEmptyText("Select an item to see what it does.");
 }
+
+cScreenItemManagement::~cScreenItemManagement() = default;
 
 static int filter = 0;
 
@@ -166,6 +186,8 @@ void cScreenItemManagement::load_ids(sItemTransferSide& target, Side side)
     target.owners_list  = GetListBox(get_id("Owners" + side_str + "List"));
     target.items_id     = get_id("Items" + side_str + "List");
     target.detail_id     = get_id("Owners" + side_str + "Details", "*Optional*");
+    target.header_id     = get_id("Items" + side_str + "Header", "*Optional*");
+    SortColumns(target.items_id, {"Name", "Type", "Count", "Worn"});
 
     // even though it seems weird that buy and sell have the same source, note that when the left
     // sell button is visible, only the right buy button will be shown and vice versa, so in practice
@@ -183,8 +205,6 @@ void cScreenItemManagement::load_ids(sItemTransferSide& target, Side side)
 
 void cScreenItemManagement::set_ids()
 {
-    curbrothel_id    = get_id("CurrentBrothel");
-    gold_id            = get_id("PlayerGold");
     desc_id            = get_id("ItemDesc");
     filter_id        = get_id("FilterList");
     autouse_id        = get_id("AutoUseItems");
@@ -291,10 +311,6 @@ void cScreenItemManagement::init(bool back)    // `J` bookmark
         remember_selection(m_RightData);
     }
 
-    std::string brothel = "Current Brothel: ";
-    brothel += active_building().name();
-    EditTextItem(brothel, curbrothel_id);
-
     if (playershopinventory)    // `J` to set player and shop when pressing ctrl-I to get to inventory
     {
         if (m_LeftData.selected_owner != 0)                                                m_LeftData.selected_item = -1;
@@ -384,6 +400,7 @@ void cScreenItemManagement::init(bool back)    // `J` bookmark
     }
     update_button_states(Left);
     update_button_states(Right);
+    update_card();
 
     g_AllTogle = false;
 }
@@ -395,31 +412,51 @@ void cScreenItemManagement::AddGirlsFromBuilding(cBuilding * brothel) {
     });
 }
 
-void cScreenItemManagement::write_item_text(const sInventoryItem* item, int owner, int target)
+int cScreenItemManagement::owner_index(const std::shared_ptr<sGirl>& girl) const
 {
-    std::stringstream ss;
-    std::stringstream iCost;
-    std::stringstream iSell;
-    std::stringstream iType;
+    for (std::size_t i = 0; i < m_OwnerList.size(); ++i) {
+        if (m_OwnerList[i]->girl() == girl) return (int)i;
+    }
+    return -1;
+}
 
-    if (item == nullptr || owner < 0) {
-        EditTextItem("", desc_id);
+void cScreenItemManagement::update_card()
+{
+    const sItemTransferSide& own = m_CardSide == Left ? m_LeftData : m_RightData;
+    const sItemTransferSide& other = m_CardSide == Left ? m_RightData : m_LeftData;
+    int index = GetLastSelectedItemFromList(own.items_id);
+    if (index < 0 || index >= (int)own.items.size() || own.selected_owner < 0 ||
+        own.selected_owner >= (int)m_OwnerList.size()) {
+        m_CardItem = nullptr;
+        m_Card->SetSheet(sGirlSheet{}, false);
         return;
     }
-    else
-    {
-        iCost << item->m_Cost << " gold";
-        iSell << int(((float)item->m_Cost) * g_Game->settings().get_percent(settings::MONEY_SELL_ITEM).as_ratio()) << " gold";
-        iType << item->m_Type;
-    }
-    ss << "Item Name:      " << item->m_Name;
-    ss << "\nCost:  " << iCost.str();
-    if (target == 1) ss << "Sell for:  " << iSell.str();
-    ss << "\nType:  " << iType.str();
-    ss << "\n \n" << item->m_Desc;
 
-    EditTextItem(ss.str(), desc_id);
-};
+    sItemCardContext context;
+    context.item = own.items[index];
+    context.auto_use = AutoUseItems;
+    const int count = index < (int)own.counts.size() ? own.counts[index] : 0;
+    auto owner_girl = m_OwnerList[own.selected_owner]->girl();
+    std::shared_ptr<sGirl> other_girl;
+    if (other.selected_owner >= 0 && other.selected_owner < (int)m_OwnerList.size()) {
+        other_girl = m_OwnerList[other.selected_owner]->girl();
+    }
+    if (owner_girl) {
+        context.girl = owner_girl.get();
+        context.girl_has_it = true;
+        context.other_side_takes = other.selected_owner >= 0;
+        context.count_label = "She has";
+    } else {
+        context.girl = other_girl.get();
+        context.count_label = own.selected_owner == 0 ? "You have" : "In the shop";
+    }
+    context.count_value = count >= Inventory::MAX_ITEM_COUNT || (own.selected_owner == 1 && context.item->m_Infinite)
+                          ? "plenty" : std::to_string(count);
+
+    const bool same = context.item == m_CardItem;
+    m_CardItem = context.item;
+    m_Card->SetSheet(build_item_card(context), same);
+}
 
 void cScreenItemManagement::on_select_item(Side side, int selected)
 {
@@ -427,15 +464,13 @@ void cScreenItemManagement::on_select_item(Side side, int selected)
     auto& other_side = side == Side::Right ? m_LeftData : m_RightData;
     own_side.selected_item = GetLastSelectedItemFromList(own_side.items_id);
 
-    if (selected != -1)
-    {
-        const sInventoryItem * item = own_side.items.at(selected);
-        write_item_text(item, own_side.selected_owner, other_side.selected_owner);
-    }
+    // the card shows the item selected last, on either side
+    if (selected != -1) m_CardSide = side;
     // (the equip buttons are updated together with the other buttons)
 
     update_button_states(Side::Left);
     update_button_states(Side::Right);
+    update_card();
 }
 
 void cScreenItemManagement::on_select_filter(int selection)
@@ -479,6 +514,7 @@ void cScreenItemManagement::change_equip(Side side, bool equip)
     }
     refresh_item_list(side);
     update_button_states(Right);
+    update_card();
 }
 
 void cScreenItemManagement::update_button_states(Side side)
@@ -544,11 +580,6 @@ void cScreenItemManagement::update_equip_buttons(const sItemTransferSide& data)
 
 void cScreenItemManagement::refresh_item_list(Side which_list)
 {
-    // good enough place as any to update the cost shown on the screen
-    std::string temp = "PLAYER GOLD: ";
-    temp += g_Game->gold().sval();
-    EditTextItem(temp, gold_id);
-
     sItemTransferSide& data = (which_list == Side::Left) ? m_LeftData : m_RightData;
     sItemTransferSide& other = (which_list == Side::Right) ? m_LeftData : m_RightData;
 
@@ -558,6 +589,7 @@ void cScreenItemManagement::refresh_item_list(Side which_list)
     int selected_item = GetListBox(data.items_id)->GetSelectedIndex();
     ClearListBox(data.items_id);
     data.items.clear();
+    data.counts.clear();
 
     int selection = data.owners_list->GetSelectedID();
 
@@ -577,33 +609,36 @@ void cScreenItemManagement::refresh_item_list(Side which_list)
     {
         int i = 0;
         m_OwnerList[selection]->enumerate_items([this, selection, &data, &i](const sInventoryItem* item, int amount) {
-            std::stringstream it;
-            it << item->m_Name;
-            if(amount > 1 && amount < 999) {
-                it << " (" << amount << ")";
-            }
+            if (!filter_shows(filter, item->m_Type)) return;
+            std::vector<FormattedCellData> row(4);
+            row[0] = mk_text(item->m_Name);
+            row[1] = mk_text(item_type_name(item->m_Type));
+            // the shop has some items without end
+            row[2] = amount >= 999 ? mk_text("plenty") : mk_num(amount);
+            int worn = 0;
+            if (auto girl = m_OwnerList[selection]->girl()) worn = girl->inventory().num_equipped(item);
+            row[3] = worn <= 0 ? mk_text("") : mk_text(worn == amount ? "yes" : std::to_string(worn) + " of " + std::to_string(amount));
+            AddToListBox(data.items_id, i, std::move(row));
+            std::string color_lookup = "ItemRarity_";
+            color_lookup[color_lookup.size()-1] = char(item->m_Rarity) + '0';
+            SetSelectedItemTextColor(data.items_id, i,
+                                     window_manager().GetTheme().get_color(color_lookup, {0, 0, 0}));
 
-            if(m_OwnerList[selection]->equippable(item, false)) {
-                it << " [Eq.]";
-            }
-            int item_type = item->m_Type;
-            if ((filter == 0)  // unfiltered?
-                || (item_type == filter)  // matches filter exactly?
-                || ((filter == sInventoryItem::Food) && (item_type == sInventoryItem::Makeup))  // passes "consumable" filter?
-                    ) {  // passed the filter, so add it
-                AddToListBox(data.items_id, i, it.str());
-                std::string color_lookup = "ItemRarity_";
-                color_lookup[color_lookup.size()-1] = char(item->m_Rarity) + '0';
-                SetSelectedItemTextColor(data.items_id, i,
-                                         window_manager().GetTheme().get_color(color_lookup, {0, 0, 0}));
-
-                data.items.push_back(item);
-                ++i;
-            }
+            data.items.push_back(item);
+            data.counts.push_back(amount);
+            ++i;
         });
+
+        // whose items these are
+        if (data.header_id >= 0) {
+            std::string owner = std::get<std::string>(m_OwnerList[selection]->get_data(filter, "Name").val_);
+            std::string heading = owner == "You" ? "Your items" : owner == "Shop" ? "In the shop" : owner + "'s items";
+            if (filter != 0) heading += " \xC2\xB7 filtered";
+            EditTextItem(heading, data.header_id);
+        }
     }
 
-    SortListItems(data.items_id, "");
+    SortListItems(data.items_id, "Name");
 
     if(selected_item >= 0 && selected_item < GetListBox(data.items_id)->NumItems())
         GetListBox(data.items_id)->SetSelectedIndex(selected_item, true, true);
@@ -611,12 +646,12 @@ void cScreenItemManagement::refresh_item_list(Side which_list)
 
     if (data.selected_item < 0)
     {
-        write_item_text(nullptr, -1, -1);
         DisableWidget(data.shift_id, true);
     }
 
     update_button_states(Left);
     update_button_states(Right);
+    update_card();
 }
 
 void cScreenItemManagement::attempt_transfer(Side transfer_from, int num)
@@ -646,4 +681,141 @@ void cScreenItemManagement::attempt_transfer(Side transfer_from, int num)
     // update the item lists
     refresh_item_list(Side::Left);
     refresh_item_list(Side::Right);
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+//  the card of the selected item
+// ---------------------------------------------------------------------------------------------------------------------
+
+void cScreenItemManagement::Draw(const CGraphics& gfx)
+{
+    cGameWindow::Draw(gfx);
+    // the card of the item in place of the description text, on its own panel (also on the light legacy themes)
+    if (cUIWidget* desc = GetWidget(desc_id)) {
+        if (!desc->IsHidden()) desc->SetHidden(true);
+        SDL_Rect panel{desc->GetXPos(), desc->GetYPos(), desc->GetWidth(), desc->GetHeight()};
+        cKitPainter kit;
+        kit.Panel(panel, "card");
+        const int pad = kit_px(16);
+        SDL_Rect inner{panel.x + pad, panel.y + pad, panel.w - 2 * pad, panel.h - 2 * pad};
+        const SDL_Rect& area = m_Card->Area();
+        if (inner.x != area.x || inner.y != area.y || inner.w != area.w || inner.h != area.h) m_Card->SetArea(inner);
+    }
+    m_Card->Draw();
+    draw_drag();
+}
+
+SDL_Rect cScreenItemManagement::drop_area(Side side) const
+{
+    const sItemTransferSide& data = side == Left ? m_LeftData : m_RightData;
+    auto* self = const_cast<cScreenItemManagement*>(this);
+    return cRowDrag::Around(data.owners_list, self->GetWidget(data.items_id));
+}
+
+bool cScreenItemManagement::drop_on(Side to, int x, int y) const
+{
+    return cRowDrag::Contains(drop_area(to), x, y);
+}
+
+bool cScreenItemManagement::dragging() const
+{
+    return m_Drag->Active();
+}
+
+void cScreenItemManagement::MouseClick(int x, int y, bool down)
+{
+    if (down ? m_Card->MouseDown(x, y) : m_Card->MouseUp(x, y)) return;
+    if (down) {
+        // a press on an item may start a drag to the other side
+        m_Drag->Cancel();
+        m_Drag->Press(GetListBox(m_LeftData.items_id), Left, x, y);
+        m_Drag->Press(GetListBox(m_RightData.items_id), Right, x, y);
+        cGameWindow::MouseClick(x, y, down);
+        return;
+    }
+
+    auto drop = m_Drag->Release();
+    Side from = drop.side == Left ? Left : Right;
+    Side to = from == Left ? Right : Left;
+    if (!drop.active || !drop_on(to, x, y)) {
+        cGameWindow::MouseClick(x, y, down);
+        return;
+    }
+
+    // dropped on the other side: the dragged item moves (or all selected items, if it is one of them)
+    sItemTransferSide& source = from == Left ? m_LeftData : m_RightData;
+    sItemTransferSide& target = to == Left ? m_LeftData : m_RightData;
+    cRowDrag::SelectDragged(*GetListBox(source.items_id), drop.row);
+
+    // dropped on one of the owners there: the item goes to her
+    IListBox* owners = target.owners_list;
+    if (owners && owners->IsOver(x, y)) {
+        int owner = owners->HoveredRow();
+        if (owner >= 0 && owner != source.selected_owner && owner != target.selected_owner) {
+            owners->SetSelectedID(owner, true, true);
+        }
+    }
+    attempt_transfer(from, 1);
+}
+
+void cScreenItemManagement::draw_drag()
+{
+    if (!m_Drag->Active()) return;
+    Side from = m_Drag->Side() == Left ? Left : Right;
+    Side to = from == Left ? Right : Left;
+    const sItemTransferSide& source = from == Left ? m_LeftData : m_RightData;
+    const sItemTransferSide& target = to == Left ? m_LeftData : m_RightData;
+    const int row = m_Drag->Row();
+    const int mx = m_Drag->X();
+    const int my = m_Drag->Y();
+
+    // what moves: the item under the mouse, or all selected items if it is one of them
+    int count = cRowDrag::Moving(*GetListBox(source.items_id), row);
+    std::string what;
+    if (count > 1) {
+        what = std::to_string(count) + " items";
+    } else if (row >= 0 && row < (int)source.items.size()) {
+        what = source.items[row]->m_Name;
+    }
+
+    // what letting go does: the owner under the mouse, or the one shown there
+    const bool over = drop_on(to, mx, my);
+    std::string hint = "Drop it on the other side";
+    if (over) {
+        IListBox* owners = target.owners_list;
+        int owner = owners && owners->IsOver(mx, my) ? owners->HoveredRow() : -1;
+        if (owner < 0 || owner >= (int)m_OwnerList.size() || owner == source.selected_owner) {
+            owner = target.selected_owner;
+        }
+        const bool from_shop = source.selected_owner == 1;
+        if (owner == 0) {
+            hint = from_shop ? "Release to buy it" : "Release to take it";
+        } else if (owner == 1) {
+            hint = "Release to sell it";
+        } else if (owner > 1 && owner < (int)m_OwnerList.size() && m_OwnerList[owner]->girl()) {
+            const std::string name = m_OwnerList[owner]->girl()->FirstName();
+            hint = from_shop ? "Release to buy it for " + name : "Release to give it to " + name;
+        } else {
+            hint = "Release to move it";
+        }
+    }
+    m_Drag->Draw(drop_area(to), over, what, hint);
+}
+
+void cScreenItemManagement::MouseWheel(int x, int y, bool down)
+{
+    if (m_Card->Wheel(x, y, down)) return;
+    cGameWindow::MouseWheel(x, y, down);
+}
+
+void cScreenItemManagement::UpdateWindow(int x, int y)
+{
+    cGameWindow::UpdateWindow(x, y);
+    m_Card->MouseMove(x, y);
+    m_Drag->Move(x, y);
+}
+
+bool cScreenItemManagement::GetCustomTooltip(int x, int y, const void*& key, sTooltipContent& content) const
+{
+    return m_Card->TooltipAt(x, y, key, content);
 }

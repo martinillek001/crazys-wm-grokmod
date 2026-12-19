@@ -71,7 +71,8 @@ struct sSheetSection {
     int columns = 1;
     std::vector<sSheetChip> chips;  ///< above the lines
     std::vector<sSheetRow> rows;
-    std::string note;               ///< small text under the lines; '\n' starts a new line
+    std::string text;               ///< a paragraph under the lines, wrapped to the width; '\n' starts a new line
+    std::string note;               ///< small text at the end, wrapped; '\n' starts a new line
 };
 
 struct sSheetPage {
@@ -147,6 +148,8 @@ private:
     void draw_row(const sSheetRow& row, const SDL_Rect& r, bool hover);
     void draw_change(const sSheetRow& row, int right, int mid);
     int change_width() const;
+    /// The lines of a text wrapped to `width` pixels in a font.
+    std::vector<std::string> wrap(const std::string& text, cFont& font, int width) const;
 
     mutable cKitPainter m_Paint;
     SDL_Rect m_Area{0, 0, 0, 0};

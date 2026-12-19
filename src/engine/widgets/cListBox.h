@@ -83,7 +83,7 @@ public:
     int HoveredPickerRow() const { return m_HoverRow; }
     const std::string& HoveredPickerColumn() const { return m_HoverColumn; }
     /// The row under the mouse (its id), or -1.
-    int HoveredRow() const { return m_HoverListRow; }
+    int HoveredRow() const override { return m_HoverListRow; }
     /// The width of the space for the state icons at the left of the rows.
     int StateGutter() const { return m_Gutter; }
 

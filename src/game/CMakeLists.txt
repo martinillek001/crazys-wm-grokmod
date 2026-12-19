@@ -20,6 +20,8 @@ set(SCREENS_SRC
         screens/cOfficeView.cpp
         screens/cGirlSheet.cpp
         screens/cMissionPicker.cpp
+        screens/cItemCard.cpp
+        screens/cRowDrag.cpp
         screens/cDestinationRow.cpp
         screens/cScreenGirlDetails.cpp
         screens/cScreenItemManagement.cpp
@@ -169,6 +171,8 @@ add_executable(WhoreMasterTest EXCLUDE_FROM_ALL ${AllWmObjects} unittest.cpp ../
         TableColumnsTests.cpp
         ClinicCentreTests.cpp
         GangsScreenTests.cpp
+        ItemsScreenTests.cpp
+        TransferScreenTests.cpp
         )
 target_link_libraries(WhoreMasterTest PUBLIC WmGameObjects)
 # the engine's widgets, for the tests of how lists look (ListBoxTests)

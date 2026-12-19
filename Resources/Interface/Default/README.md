@@ -146,3 +146,27 @@ as before (the old mission list stays in the XML, hidden, for these keys). The t
 same columns in the same places, so that gangs for hire compare at a glance; red and orange rows are explained under
 the table. Upgrading weapons says the level and the price, firing is red and on the right, and the right column has
 the mission of the selected gang, the supplies, and the catacomb loot as a bar split by the two handles.
+
+## Items
+
+The selected item has a card in the middle column, in place of the old description text (`ItemDesc` keeps its place
+in the XML and the screen hides it). The card says what the item is (type, where it is found, worn, used up, wears off),
+what it costs and sells for, and how many the owner has. With a girl on either side, each stat and skill it changes
+shows her value now and after ("40 → 54"), with what the traits it gives or takes add to it (Cute adds Charisma
+and Beauty), up to what the value can reach; for an item she wears, what it adds and her value now. Under that, what
+giving it to her does (happiness, love, fear, and obedience if it is her first good gift of the week), or what taking
+it away does. The tables have Type, Qty and Worn columns, the owner tables say how many kinds of items the filter
+shows, and the heading over each item table says whose items they are. Items can be dragged from one side to the
+other (on the items, or on an owner there, who then gets them); it does what the Move button does, buying and selling
+with the shop included. The player's row is called "You".
+
+## Moving girls between buildings
+
+Both sides are the same: a building list with how many girls each building has and its free rooms, and under it the
+girls of the chosen building with the same columns on both sides (the right side used to show only names). The
+screen opens with the building in use on the left and another one on the right. The middle column explains the colours
+of the rows (needed here, nothing to do, can go, resting), and has the Move buttons, which work only with two
+different buildings and girls selected on the side they leave. Girls can be dragged to the other side, or onto a
+building in the list there. A building that is full takes as many girls as it has rooms for and says so; the girls
+who moved are selected where they are now. Moving takes the girls by row, so a sorted list moves the right girls
+(it used to move others when the list was sorted).

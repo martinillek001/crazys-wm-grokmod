@@ -18,11 +18,15 @@
 */
 #pragma once
 
+#include <memory>
+#include <SDL_rect.h>
 #include "cGameWindow.h"
 #include "cItemTransfer.h"
 
-class sInventoryItem;
+struct sInventoryItem;
 class IListBox;
+class cGirlSheetView;
+class cRowDrag;
 
 struct sItemTransferSide {
     int sell10_id;
@@ -34,8 +38,10 @@ struct sItemTransferSide {
     int equip_id;
     int unequip_id;
     int detail_id;      // `J` Added for .06.02.39
+    int header_id;      // the heading over the items: whose they are
 
     std::vector<const sInventoryItem*> items;
+    std::vector<int> counts;    // how many of each item the owner has
     int selected_owner = -1;
     int selected_item = -2;
 
@@ -66,15 +72,13 @@ public:
 
 class cScreenItemManagement : public cGameWindow
 {
-private:
+public:
     enum Side {
         Left = 0,
         Right = 1
     };
-
-    int curbrothel_id;    // Current Brothel text
-    int gold_id;        // Player Gold text
-    int desc_id;        // Item Description text
+private:
+    int desc_id;        // Item Description text: the card of the selected item goes there
     int filter_id;        // Filter list
     int autouse_id;        // Autouse items checkbox
 
@@ -93,8 +97,22 @@ private:
     std::vector<std::unique_ptr<IInventoryProvider>> m_OwnerList;
 
     void AddGirlsFromBuilding(cBuilding * brothel);
+
+    /// The card of the item selected last, on the side where it was selected.
+    std::unique_ptr<cGirlSheetView> m_Card;
+    Side m_CardSide = Left;
+    const sInventoryItem* m_CardItem = nullptr;
+    void update_card();
+
+    /// An item dragged from the items of one side to the other side, which moves it there (like the Move button).
+    std::unique_ptr<cRowDrag> m_Drag;
+    /// Where the items of a side can be dropped: its owners and its items.
+    SDL_Rect drop_area(Side side) const;
+    bool drop_on(Side to, int x, int y) const;
+    void draw_drag();
 public:
     cScreenItemManagement();
+    ~cScreenItemManagement() override;
 
     void init(bool back) override;
     void process() override {};
@@ -104,8 +122,6 @@ public:
     void attempt_transfer(Side transfer_from, int num = 1);
     void refresh_item_list(Side which_list);
 
-    void write_item_text(const sInventoryItem *item, int owner, int target);
-
     void change_equip(Side, bool equip);
 
     void on_select_filter(int selection);
@@ -114,4 +130,17 @@ public:
     void sync_owner_selection(const sItemTransferSide& side);
 
     void update_details(const sItemTransferSide& target);
+
+    void Draw(const CGraphics& gfx) override;
+    void MouseClick(int x, int y, bool down) override;
+    void MouseWheel(int x, int y, bool down) override;
+    void UpdateWindow(int x, int y) override;
+    bool GetCustomTooltip(int x, int y, const void*& key, sTooltipContent& content) const override;
+
+    // for tests
+    cGirlSheetView& card() { return *m_Card; }
+    const sItemTransferSide& side(Side which) const { return which == Left ? m_LeftData : m_RightData; }
+    int filter_list_id() const { return filter_id; }
+    int owner_index(const std::shared_ptr<sGirl>& girl) const;
+    bool dragging() const;
 };
