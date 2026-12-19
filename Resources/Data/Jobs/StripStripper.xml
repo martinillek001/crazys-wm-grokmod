@@ -18,8 +18,8 @@
     </Config>
 
     <Performance>
-        <Factor Stat="Beauty" Weight="2"/>
-        <Factor Stat="Charisma" Weight="2"/>
+        <Factor Stat="Beauty" Weight="3"/>
+        <Factor Stat="Charisma" Weight="1"/>
         <Factor Skill="Performance" Weight="1"/>
         <Factor Skill="Strip" Weight="2"/>
 
@@ -84,6 +84,11 @@
         <Skill Name="Strip" Weight="2" />
         <Stat Name="Confidence" Weight="1" Max="33"/>
     </Gains>
+
+    <Requirements>
+        <Condition ForbiddenTrait="No Arms" />
+        <Condition ForbiddenTrait="No Legs" />
+    </Requirements>
 
     <Messages>
         <Message Name="work">

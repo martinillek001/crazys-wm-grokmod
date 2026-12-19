@@ -122,6 +122,13 @@ static void do_effects(tinyxml2::XMLElement *parent, sInventoryItem *item)
         eff.m_Amount = el->IntAttribute("Amount", eff.m_Amount);
         eff.m_Duration = el->IntAttribute("Duration", item->m_Special == 2 ? 20 : 0);
 
+        // AskPrice is calculated from her other stats (cGirls::UpdateAskPrice), like traits, items cannot change it
+        if (eff.m_Affects == sEffect::Stat && eff.m_EffectID == STAT_ASKPRICE) {
+            g_LogFile.warning("items", "Item '", item->m_Name, "' tries to change AskPrice, which is calculated from "
+                              "her other stats. The effect is ignored.");
+            continue;
+        }
+
         item->m_Effects.push_back(std::move(eff));
     }
 }

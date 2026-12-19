@@ -10,13 +10,13 @@
     </Config>
 
     <Performance>
-        <Factor Stat="Beauty" Weight="3"/>
+        <Factor Stat="Beauty" Weight="1"/>
         <Factor Stat="Confidence" Weight="3"/>
         <Factor Stat="Intelligence" Weight="3"/>
         <Factor Skill="Service" Weight="3"/>
 
         <Factor Skill="Performance" Weight="4"/>
-        <Factor Stat="Charisma" Weight="4"/>
+        <Factor Stat="Charisma" Weight="5"/>
         <Factor Stat="Fame" Weight="4"/>
 
         <Mod>work.advertising</Mod>

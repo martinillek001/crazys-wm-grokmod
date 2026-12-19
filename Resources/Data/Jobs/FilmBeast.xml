@@ -21,7 +21,7 @@
 
         <!-- Good -->
         <Trait Name="Mind Fucked" Value="10"/>    <!-- Enjoyment and craziness -->
-        <Trait Name="Masochist" Value="35"/>
+        <Trait Name="Masochist" Value="30"/>
         <Trait Name="Broken Will" Value="10"/>
         <Trait Name="Dependent" Value="5"/>
         <Trait Name="Twisted" Value="15"/>
@@ -30,14 +30,14 @@
         <Trait Name="Queen" Value="25"/>
         <Trait Name="Princess" Value="20"/>
         <Trait Name="Noble" Value="15"/>
-        <Trait Name="Idol" Value="25"/>
+        <Trait Name="Idol" Value="15"/>
         <Trait Name="Priestess" Value="25"/>
         <Trait Name="Heroine" Value="15"/>
         <Trait Name="Teacher" Value="15"/>
         <Trait Name="Tsundere" Value="30"/>    <!-- beaten customers wanna see this! -->
         <Trait Name="Yandere" Value="25"/>
 
-        <Trait Name="Iron Will" Value="40"/>   <!-- Try not to put on a show -->
+        <Trait Name="Iron Will" Value="15"/>   <!-- Try not to put on a show -->
         <Trait Name="Fearless" Value="25"/>
 
         <Trait Name="Fragile" Value="-30"/>    <!-- Tends to get hurt too much on set -->

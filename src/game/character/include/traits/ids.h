@@ -70,7 +70,8 @@ namespace traits {
     /// This girl has no legs.
     constexpr const char* NO_LEGS = "No Legs";
 
-    /// ???
+    /// Her tendons were cut so that she could never run away. She walks with
+    /// difficulty.
     constexpr const char* CLIPPED_TENDONS = "Clipped Tendons";
 
     /// This girl was born without nipples.
@@ -309,8 +310,8 @@ namespace traits {
     /// Fear has no effect. (will more likely defend herself)
     constexpr const char* FEARLESS = "Fearless";
 
-    /// This girl isn't the brightest bulb and her personality is lacking, but her
-    /// skills are extremely good.
+    /// This girl isn't the brightest bulb and her personality is lacking, but she can
+    /// get extraordinarily good at a craft or an art.
     constexpr const char* IDIOT_SAVANT = "Idiot Savant";
 
     /// Don't expect her to become less rebellious soon, if ever. Broken Will will
@@ -537,7 +538,7 @@ namespace traits {
     /// This girl is old and looks it.
     constexpr const char* OLD = "Old";
 
-    /// ???
+    /// She is no longer young, and it is starting to show.
     constexpr const char* MIDDLE_AGED = "Middle Aged";
 
     /// She has a visible beauty mark somewhere. Above her lips, on her cheek, maybe
@@ -652,12 +653,12 @@ namespace traits {
 
 
     // Social.xml
-    /// Increased Charisma. She is a natural-born leader, negotiator, diplomat, and fast
-    /// talker. Damn, she's smooth. (+looks)
+    /// She is a natural-born leader, negotiator, diplomat and fast talker. Damn, she is
+    /// smooth. (+charisma)
     constexpr const char* CHARISMATIC = "Charismatic";
 
-    /// This girl has a lot of natural appealing wit on her side, in a non-sexual sort
-    /// of way. Higher Charisma, and Natural Looks. (+looks)
+    /// This girl has a lot of natural, appealing wit on her side, in a non-sexual sort
+    /// of way. (+charisma)
     constexpr const char* CHARMING = "Charming";
 
     /// She's got style and flair. (+looks)

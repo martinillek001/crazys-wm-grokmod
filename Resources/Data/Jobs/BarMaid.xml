@@ -82,6 +82,10 @@
         <Skill Name="Brewing" Weight="1" />
     </Gains>
 
+    <Requirements>
+        <Condition ForbiddenTrait="No Arms" />
+    </Requirements>
+
     <Messages>
         <Message Name="work">
             <Text>${name} worked as a barmaid.</Text>

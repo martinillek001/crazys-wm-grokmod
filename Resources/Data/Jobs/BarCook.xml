@@ -25,8 +25,7 @@
 
         <!-- good traits -->
         <Trait Name="Quick Learner" Value="5"/>
-        <Trait Name="Psychic" Value="10"/>
-        <Trait Name="Chef" Value="30"/>
+        <Trait Name="Chef" Value="20"/>
         <Trait Name="Mixologist" Value="20"/>  <!-- Good with measures -->
 
         <!-- bad traits -->
@@ -40,7 +39,6 @@
         <Trait Name="One Foot" Value="-20"/>
         <Trait Name="One Hand" Value="-30"/>
         <Trait Name="One Leg" Value="-60"/>
-        <Trait Name="No Arms" Value="-125"/>
         <Trait Name="No Feet" Value="-50"/>
         <Trait Name="No Hands" Value="-75"/>
         <Trait Name="No Legs" Value="-40"/>
@@ -71,6 +69,10 @@
         <Stat Name="Confidence" Weight="1" Max="50"/>
         <Stat Name="Intelligence" Weight="1" Max="50"/>
     </Gains>
+
+    <Requirements>
+        <Condition ForbiddenTrait="No Arms" />
+    </Requirements>
 
     <Messages>
         <Message Name="work">

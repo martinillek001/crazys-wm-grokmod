@@ -178,7 +178,7 @@ void cDealerJob::JobProcessing(sGirl& girl, cGirlShift& shift) const {
     shift_enjoyment(shift);
 
     // work out the pay between the house and the girl
-    shift.data().Earnings += shift.uniform(10, (girl.beauty() + girl.charisma()) / 4 + 10);
+    shift.data().Earnings += shift.uniform(10, cGirls::SocialAppeal(girl) / 4 + 10);
 
     // Improve girl
     if (likes_women(girl)) { make_horny(girl, std::min(3, shift.building().num_girls_on_job(JOB_XXXENTERTAINMENT, false))); }
@@ -253,7 +253,7 @@ void cEntertainerJob::JobProcessing(sGirl& girl, cGirlShift& shift) const {
     //    Finish the shift            //
     shift_enjoyment(shift);
 
-    shift.data().Earnings += shift.uniform(10, 10 + (girl.beauty() + girl.charisma()) / 4);
+    shift.data().Earnings += shift.uniform(10, 10 + cGirls::SocialAppeal(girl) / 4);
 }
 
 class cXXXEntertainerJob : public cSimpleJob {
@@ -430,7 +430,7 @@ void cXXXEntertainerJob::JobProcessing(sGirl& girl, cGirlShift& shift) const {
     //    Finish the shift            //
 
     shift_enjoyment(shift);
-    shift.data().Earnings += shift.uniform(10, 10 + (girl.beauty() + girl.charisma()) / 4);
+    shift.data().Earnings += shift.uniform(10, 10 + cGirls::VisualAppeal(girl) / 4);
 }
 
 class cMasseuseJob : public cSimpleJob {
@@ -972,7 +972,7 @@ void cBrothelStripper::JobProcessing(sGirl& girl, cGirlShift& shift) const {
         girl.enjoyment(EActivity::FUCKING, +1);
         // work out the pay between the house and the girl
         shift.data().Earnings += girl.askprice();
-        int roll_max = (girl.beauty() + girl.charisma());
+        int roll_max = cGirls::VisualAppeal(girl);
         roll_max /= 4;
         shift.data().Earnings += shift.uniform(0, roll_max) + 50;
         fame += 1;
@@ -981,7 +981,7 @@ void cBrothelStripper::JobProcessing(sGirl& girl, cGirlShift& shift) const {
     } else if (mast) {
         shift.building().m_Happiness += shift.uniform(60, 130);
         // work out the pay between the house and the girl
-        int roll_max = (girl.beauty() + girl.charisma());
+        int roll_max = cGirls::VisualAppeal(girl);
         roll_max /= 4;
         shift.data().Earnings += 50 + shift.uniform(0, roll_max);
         fame += 1;
@@ -990,7 +990,7 @@ void cBrothelStripper::JobProcessing(sGirl& girl, cGirlShift& shift) const {
     } else {
         shift.building().m_Happiness += shift.uniform(30, 100);
         // work out the pay between the house and the girl
-        int roll_max = (girl.beauty() + girl.charisma());
+        int roll_max = cGirls::VisualAppeal(girl);
         roll_max /= 4;
         shift.data().Earnings += 10 + shift.uniform(0, roll_max);
         //girl.m_Events.AddMessage(ss.str(), EBaseImage::STRIP, Day0Night1);
@@ -1094,7 +1094,7 @@ void ClubBarmaid::JobProcessing(sGirl& girl, cGirlShift& shift) const {
     //enjoyed the work or not
     shift_enjoyment(shift);
 
-    int roll_max = (girl.beauty() + girl.charisma()) / 4;
+    int roll_max = cGirls::SocialAppeal(girl) / 4;
     shift.data().Earnings += 10 + shift.uniform(0, roll_max);
 
     //gained
@@ -1228,7 +1228,7 @@ void ClubStripper::JobProcessing(sGirl& girl, cGirlShift& shift) const {
     }
     shift_enjoyment(shift);
 
-    int roll_max = (girl.beauty() + girl.charisma()) / 4;
+    int roll_max = cGirls::VisualAppeal(girl) / 4;
     shift.data().Earnings += shift.uniform(10, 10 + roll_max);
 
     //lose
@@ -1677,7 +1677,7 @@ void ClubWaitress::JobProcessing(sGirl& girl, cGirlShift& shift) const {
 
     shift_enjoyment(shift);
 
-    int roll_max = (girl.beauty() + girl.charisma()) / 4;
+    int roll_max = cGirls::SocialAppeal(girl) / 4;
     shift.data().Earnings += shift.uniform(10, 10 + roll_max);
 
     girl.oralsex(oral);

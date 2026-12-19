@@ -17,7 +17,6 @@
 
         <!-- good traits -->
         <Trait Name="Quick Learner" Value="5"/>
-        <Trait Name="Psychic" Value="10"/>
         <Trait Name="Farmers Daughter" Value="30"/>
         <Trait Name="Country Gal" Value="10"/>
 
@@ -32,10 +31,8 @@
         <Trait Name="One Foot" Value="-40"/>
         <Trait Name="One Hand" Value="-30"/>
         <Trait Name="One Leg" Value="-60"/>
-        <Trait Name="No Arms" Value="-125"/>
         <Trait Name="No Feet" Value="-60"/>
         <Trait Name="No Hands" Value="-50"/>
-        <Trait Name="No Legs" Value="-100"/>
         <Trait Name="Blind" Value="-30"/>
         <Trait Name="Deaf" Value="-15"/>
         <Trait Name="Retarded" Value="-60"/>
@@ -51,6 +48,11 @@
         <Skill Name="AnimalHandling"/>
         <Skill Name="Handjob"/>
     </Gains>
+
+    <Requirements>
+        <Condition ForbiddenTrait="No Arms" />
+        <Condition ForbiddenTrait="No Legs" />
+    </Requirements>
 
     <Messages>
         <Message Name="work">

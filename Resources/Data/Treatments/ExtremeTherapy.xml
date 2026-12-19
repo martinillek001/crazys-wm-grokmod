@@ -1,7 +1,7 @@
 <!DOCTYPE Treatment SYSTEM "treatment.dtd">
 <Treatment Name="Extreme Therapy" ShortName="EThr" Title="Patient">
     <Description>
-        She will go to extreme therapy to get over her hardcore mental problems. (Mind Fucked, Broken Will)
+        She will go to extreme therapy to get over her hardcore mental problems. (Mind Fucked, Broken Will, Sanity below -40)
     </Description>
 
     <Therapy Duration="5" FightChance="5" Title="therapy" SuccessBonus="4">
@@ -10,6 +10,7 @@
     <Outcomes>
         <LoseTrait Trait="Mind Fucked">She is no longer Mind Fucked.</LoseTrait>
         <LoseTrait Trait="Broken Will">She no longer has a Broken Will.</LoseTrait>
+        <GainAttribute Attribute="Sanity" Min="15" Max="30" Threshold="-40" Priority="1">She is slowly putting the pieces of her mind back together.</GainAttribute>
     </Outcomes>
 
     <Messages>

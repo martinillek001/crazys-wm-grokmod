@@ -12,7 +12,7 @@
     <Performance>
         <Factor Stat="Intelligence" Weight="1"/>
         <Factor Stat="Confidence" Weight="1"/>
-        <Factor Stat="Morality" Weight="1"/>
+        <Factor Stat="Morality" Weight="1" Min="-100" Max="100"/>
         <Factor Stat="Charisma" Weight="1"/>
         <Mod>work.counselor</Mod>
     </Performance>

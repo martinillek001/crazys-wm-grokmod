@@ -156,7 +156,6 @@
         <description>This girl has no interest in sex, her libido does not increase very fast. (-libedo)</description>
         <Modifiers>
             <Modifier Name="stat:Libido" Value="-20" />
-            <Modifier Name="stat:Charisma" Value="-5" />
             <Modifier Name="stat:Refinement" Value="5" />
             <Modifier Name="stat:Dignity" Value="5" />
             <Modifier Name="stat:Spirit" Value="5" />

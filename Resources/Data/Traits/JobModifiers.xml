@@ -3,34 +3,29 @@
     <!-- Advertising job -->
     <Modifier Name="work.advertising">
         <Trait Name="Actress" Value="10"/>
-        <Trait Name="Charismatic" Value="10"/>
-        <Trait Name="Charming" Value="10"/>
         <Trait Name="Cool Person" Value="10"/>
         <Trait Name="Cute" Value="5"/>
         <Trait Name="Director" Value="10"/>
         <Trait Name="Dominatrix" Value="10"/>
         <Trait Name="Elegant" Value="5"/>
-        <Trait Name="Exhibitionist" Value="15"/>   <!-- Advertising topless -->
+        <Trait Name="Exhibitionist" Value="5"/>   <!-- Advertising topless -->
         <Trait Name="Fake Orgasm Expert" Value="10"/>
         <Trait Name="Fearless" Value="5"/>
         <Trait Name="Flexible" Value="5"/>
         <Trait Name="Former Official" Value="10"/>
-        <Trait Name="Idol" Value="20"/>
+        <Trait Name="Idol" Value="10"/>
         <Trait Name="Iron Will" Value="5"/>
         <Trait Name="Natural Pheromones" Value="10"/>
         <Trait Name="Open Minded" Value="5"/>
         <Trait Name="Optimist" Value="5"/>
         <Trait Name="Playful Tail" Value="5"/>
-        <Trait Name="Porn Star" Value="20"/>
+        <Trait Name="Porn Star" Value="15"/>
         <Trait Name="Powerful Magic" Value="20"/>
         <Trait Name="Prehensile Tail" Value="5"/>
         <Trait Name="Priestess" Value="10"/>   <!-- used to preaching to the masses -->
-        <Trait Name="Princess" Value="5"/>
         <Trait Name="Psychic" Value="10"/>
-        <Trait Name="Queen" Value="10"/>
         <Trait Name="Sexy Air" Value="10"/>
-        <Trait Name="Shape Shifter" Value="20"/>   <!-- she can show who is available -->
-        <Trait Name="Singer" Value="10"/>
+        <Trait Name="Shape Shifter" Value="5"/>   <!-- she can show who is available -->
         <Trait Name="Slut" Value="10"/>
         <Trait Name="Strong Magic" Value="10"/>
         <Trait Name="Strong" Value="5"/>
@@ -147,16 +142,12 @@
     </Modifier>
 
     <Modifier Name="work.stripper">
-        <Trait Name="Charismatic" Value="10"/>
-        <Trait Name="Sexy Air" Value="10"/>
         <Trait Name="Cool Person" Value="10"/><!-- people love to be around her -->
         <Trait Name="Cute" Value="5"/>
         <Trait Name="Charming" Value="10"/> <!-- people like charming people -->
-        <Trait Name="Great Figure" Value="5"/>
         <Trait Name="Great Arse" Value="5"/>
         <Trait Name="Quick Learner" Value="5"/>
         <Trait Name="Psychic" Value="10"/>
-        <Trait Name="Long Legs" Value="10"/>
         <Trait Name="Exhibitionist" Value="10"/> <!-- SIN - likes showing off her body -->
         <Trait Name="Dick-Sucking Lips" Value="5"/>
         <Trait Name="Fearless" Value="5"/>
@@ -179,10 +170,8 @@
         <Trait Name="One Foot" Value="-40"/>
         <Trait Name="One Hand" Value="-30"/>
         <Trait Name="One Leg" Value="-60"/>
-        <Trait Name="No Arms" Value="-125"/>
         <Trait Name="No Feet" Value="-60"/>
         <Trait Name="No Hands" Value="-50"/>
-        <Trait Name="No Legs" Value="-150"/>
         <Trait Name="Blind" Value="-30"/>
         <Trait Name="Deaf" Value="-15"/>
         <Trait Name="Retarded" Value="-60"/>
@@ -196,9 +185,9 @@
 
     <Modifier Name="work.beastcare">
         <!-- Good -->
-        <Trait Name="Powerful Magic" Value="35"/>  <!-- Animagical -->
+        <Trait Name="Powerful Magic" Value="30"/>  <!-- Animagical -->
         <Trait Name="Strong Magic" Value="30"/>    <!-- Animal magic spells -->
-        <Trait Name="Farmer" Value="30"/>  <!-- Animal expert -->
+        <Trait Name="Farmer" Value="20"/>  <!-- Animal expert -->
         <Trait Name="Furry" Value="25"/>   <!-- Animal instinct -->
         <Trait Name="Goddess" Value="25"/> <!-- Animal command -->
         <Trait Name="Natural Pheromones" Value="20"/>  <!-- Animal attraction -->
@@ -216,7 +205,7 @@
 
     <Modifier Name="work.masseuse">
         <!-- good traits -->
-        <Trait Name="Charismatic" Value="15"/>
+        <Trait Name="Charismatic" Value="5"/>
         <Trait Name="Sexy Air" Value="10"/>
         <Trait Name="Cool Person" Value="10"/> <!-- people love to be around her -->
         <Trait Name="Cute" Value="5"/>
@@ -243,7 +232,6 @@
         <Trait Name="One Foot" Value="-20"/>
         <Trait Name="One Hand" Value="-40"/>
         <Trait Name="One Leg" Value="-30"/>
-        <Trait Name="No Arms" Value="-200"/>
         <Trait Name="No Feet" Value="-40"/>
         <Trait Name="No Hands" Value="-75"/>
         <Trait Name="No Legs" Value="-60"/>
@@ -333,18 +321,15 @@
     </Modifier>
 
     <Modifier Name="work.cleaning">
-        <Trait Name="Maid" Value="20"/>
+        <Trait Name="Maid" Value="10"/>
         <Trait Name="Powerful Magic" Value="10"/>
         <Trait Name="ClubWaitress" Value="5"/>
         <Trait Name="Strong" Value="5"/>
         <Trait Name="Strong Magic" Value="5"/>
-        <Trait Name="Handyman" Value="5"/>
         <Trait Name="Agile" Value="5"/>
         <Trait Name="Prehensile Tail" Value="3"/>
         <Trait Name="Tomboy" Value="2"/>
-        <Trait Name="Psychic" Value="2"/>
         <Trait Name="Giant" Value="2"/>
-        <Trait Name="Fleet of Foot" Value="2"/>
         <Trait Name="Sharp-Eyed" Value="1"/>
         <Trait Name="Optimist" Value="1"/>
         <Trait Name="Manly" Value="1"/>
@@ -462,11 +447,11 @@
 
     <Modifier Name="work.communityservice">
         <!-- good traits -->
-        <Trait Name="Charismatic" Value="20"/>
+        <Trait Name="Charismatic" Value="5"/>
         <Trait Name="Sexy Air" Value="10"/>
         <Trait Name="Cool Person" Value="10"/> <!-- people love to be around her -->
         <Trait Name="Cute" Value="5"/>
-        <Trait Name="Charming" Value="15"/>    <!-- people like charming people -->
+        <Trait Name="Charming" Value="5"/>    <!-- people like charming people -->
         <Trait Name="Optimist" Value="10"/>
         <Trait Name="Compassionate" Value="15" />
 
@@ -485,21 +470,19 @@
 
     <Modifier Name="work.customerservice">
         <!-- Good traits -->
-        <Trait Name="Charismatic" Value="20"/> <!-- good with people -->
+        <Trait Name="Charismatic" Value="5"/> <!-- good with people -->
         <Trait Name="Psychic" Value="15"/> <!-- knows what will make them happy -->
         <Trait Name="Porn Star" Value="15"/>   <!-- famous for related reasons -->
         <Trait Name="Succubus" Value="15"/>    <!-- likes to sexually entertain -->
         <Trait Name="Titanic Tits" Value="10"/>    <!-- huge distraction for customer not getting laid -->
         <Trait Name="Abnormally Large Boobs" Value="10"/>  <!-- huge distraction for customer not getting laid -->
         <Trait Name="Natural Pheromones" Value="10"/>   <!-- natural turnon -->
-        <Trait Name="Charming" Value="10"/>    <!-- good with people -->
         <Trait Name="Sexy Air" Value="10"/>    <!-- natural turnon -->
         <Trait Name="Idol" Value="10"/>    <!-- famous -->
         <Trait Name="Actress" Value="10"/> <!-- can act the part -->
         <Trait Name="Fallen Goddess" Value="10"/>  <!-- like exotic but better - not too judgemental -->
         <Trait Name="Massive Melons" Value="5"/>   <!-- big distraction for customer not getting laid -->
         <Trait Name="Giant Juggs" Value="5"/>  <!-- big distraction for customer not getting laid -->
-        <Trait Name="Cool Person" Value="5"/>  <!-- good with people -->
         <Trait Name="Social Drinker" Value="5"/>   <!-- gets customers merry -->
         <Trait Name="Exotic" Value="5"/>   <!-- holds their interest -->
         <Trait Name="Cat Girl" Value="5"/> <!-- holds their interest -->
@@ -567,7 +550,6 @@
         <Trait Name="Charming" Value="10"/> <!-- people like charming people -->
         <Trait Name="Quick Learner" Value="5"/>
         <Trait Name="Psychic" Value="20"/> <!-- "How did you know I was bluffing!?" -->
-        <Trait Name="Agile" Value="10"/> <!-- quick hands -->
         <Trait Name="Lolita" Value="10"/> <!-- Customers go easy on her - she's just a girl, right? -->
         <Trait Name="Natural Pheromones" Value="10"/> <!-- Customers can't figure out why they can't focus today -->
         <Trait Name="Powerful Magic" Value="15"/> <!-- Switched your cards!? But I've been over here the whole time. -->
@@ -586,9 +568,7 @@
         <Trait Name="One Foot" Value="-15"/>
         <Trait Name="One Hand" Value="-30"/>
         <Trait Name="One Leg" Value="-20"/>
-        <Trait Name="No Arms" Value="-150"/>
         <Trait Name="No Feet" Value="-25"/>
-        <Trait Name="No Hands" Value="-100"/>
         <Trait Name="No Legs" Value="-50"/>
         <Trait Name="Blind" Value="-60"/>
         <Trait Name="Deaf" Value="-15"/>
@@ -604,18 +584,15 @@
 
     <Modifier Name="work.hallentertainer">
         <!-- good traits -->
-        <Trait Name="Charismatic" Value="15"/>
         <Trait Name="Sexy Air" Value="5"/>
         <Trait Name="Cool Person" Value="5"/> <!-- people love to be around her -->
         <Trait Name="Cute" Value="5"/>
-        <Trait Name="Charming" Value="15"/> <!-- people like charming people -->
+        <Trait Name="Charming" Value="5"/> <!-- people like charming people -->
         <Trait Name="Great Figure" Value="5"/>
         <Trait Name="Great Arse" Value="5"/>
         <Trait Name="Quick Learner" Value="5"/>
         <Trait Name="Psychic" Value="15"/>
         <Trait Name="Fearless" Value="5"/>
-        <Trait Name="Singer" Value="10"/><!-- SIN - another way to entertain -->
-        <Trait Name="Exhibitionist" Value="5"/> <!-- Accidental slips -->
         <Trait Name="Powerful Magic" Value="5"/> <!-- tricks -->
         <Trait Name="Strong Magic" Value="5"/> <!-- tricks -->
         <Trait Name="Flight" Value="5"/> <!-- well i'd be entertained -->
@@ -637,10 +614,8 @@
         <Trait Name="One Foot" Value="-40"/>
         <Trait Name="One Hand" Value="-30"/>
         <Trait Name="One Leg" Value="-60"/>
-        <Trait Name="No Arms" Value="-125"/>
         <Trait Name="No Feet" Value="-60"/>
         <Trait Name="No Hands" Value="-50"/>
-        <Trait Name="No Legs" Value="-150"/>
         <Trait Name="Blind" Value="-30"/>
         <Trait Name="Deaf" Value="-15"/>
         <Trait Name="Retarded" Value="-60"/>
@@ -660,12 +635,10 @@
         <Trait Name="Cool Person" Value="5"/> <!-- people love to be around her -->
         <Trait Name="Cute" Value="5"/>
         <Trait Name="Charming" Value="5"/> <!-- people like charming people -->
-        <Trait Name="Great Figure" Value="10"/>
         <Trait Name="Great Arse" Value="5"/>
         <Trait Name="Quick Learner" Value="5"/>
         <Trait Name="Psychic" Value="10"/>
         <Trait Name="Long Legs" Value="5"/>
-        <Trait Name="Exhibitionist" Value="10"/>
         <Trait Name="Dick-Sucking Lips" Value="5"/>
         <Trait Name="Fearless" Value="5"/>
         <Trait Name="Natural Pheromones" Value="10"/> <!-- SIN - exudes sex -->
@@ -692,10 +665,8 @@
         <Trait Name="One Foot" Value="-40"/>
         <Trait Name="One Hand" Value="-30"/>
         <Trait Name="One Leg" Value="-60"/>
-        <Trait Name="No Arms" Value="-125"/>
         <Trait Name="No Feet" Value="-60"/>
         <Trait Name="No Hands" Value="-50"/>
-        <Trait Name="No Legs" Value="-150"/>
         <Trait Name="Blind" Value="-30"/>
         <Trait Name="Deaf" Value="-15"/>
         <Trait Name="Retarded" Value="-60"/>
@@ -742,12 +713,8 @@
 
     <Modifier Name="work.peepshow">
         <!-- good traits -->
-        <Trait Name="Charismatic" Value="15"/>
-        <Trait Name="Sexy Air" Value="10"/>
+        <Trait Name="Charismatic" Value="5"/>
         <Trait Name="Cool Person" Value="10"/>  <!-- people love to be around her -->
-        <Trait Name="Cute" Value="5"/>
-        <Trait Name="Charming" Value="10"/>  <!-- people like charming people -->
-        <Trait Name="Great Figure" Value="5"/>
         <Trait Name="Great Arse" Value="5"/>
         <Trait Name="Quick Learner" Value="5"/>
         <Trait Name="Psychic" Value="10"/>  <!-- knows what people want to see -->
@@ -773,10 +740,8 @@
         <Trait Name="One Foot" Value="-40"/>
         <Trait Name="One Hand" Value="-30"/>
         <Trait Name="One Leg" Value="-60"/>
-        <Trait Name="No Arms" Value="-125"/>
         <Trait Name="No Feet" Value="-60"/>
         <Trait Name="No Hands" Value="-50"/>
-        <Trait Name="No Legs" Value="-150"/>
         <Trait Name="Blind" Value="-15"/>
         <Trait Name="Deaf" Value="-15"/>
         <Trait Name="Retarded" Value="-60"/>
@@ -830,11 +795,9 @@
 
     <Modifier Name="work.barmaid">
         <!-- good traits -->
-        <Trait Name="Charismatic" Value="15"/>
-        <Trait Name="Sexy Air" Value="5"/>
+        <Trait Name="Charismatic" Value="5"/>
         <Trait Name="Cool Person" Value="10"/> <!-- people love to be around her -->
-        <Trait Name="Cute" Value="5"/>
-        <Trait Name="Charming" Value="15"/>    <!-- people like charming people -->
+        <Trait Name="Charming" Value="5"/>    <!-- people like charming people -->
         <Trait Name="Mixologist" Value="25"/>
         <Trait Name="Dick-Sucking Lips" Value="5"/>
         <Trait Name="Long Legs" Value="5"/>
@@ -855,7 +818,6 @@
         <Trait Name="One Foot" Value="-20"/>
         <Trait Name="One Hand" Value="-15"/>
         <Trait Name="One Leg" Value="-40"/>
-        <Trait Name="No Arms" Value="-100"/>
         <Trait Name="No Feet" Value="-20"/>
         <Trait Name="No Hands" Value="-50"/>
         <Trait Name="No Legs" Value="-40"/>
@@ -870,12 +832,8 @@
     </Modifier>
 
     <Modifier Name="work.sleazywaitress">
-        <Trait Name="Charismatic" Value="10"/>
-        <Trait Name="Sexy Air" Value="10"/>
         <Trait Name="Cool Person" Value="10"/> <!-- people love to be around her -->
-        <Trait Name="Cute" Value="5"/>
-        <Trait Name="Charming" Value="15"/> <!-- people like charming people -->
-        <Trait Name="Great Figure" Value="5"/>
+        <Trait Name="Charming" Value="5"/> <!-- people like charming people -->
         <Trait Name="Great Arse" Value="5"/>
         <Trait Name="Quick Learner" Value="5"/>
         <Trait Name="Psychic" Value="10"/> <!-- knows what people want to hear -->
@@ -903,10 +861,8 @@
         <Trait Name="One Foot" Value="-20"/>
         <Trait Name="One Hand" Value="-15"/>
         <Trait Name="One Leg" Value="-40"/>
-        <Trait Name="No Arms" Value="-100"/>
         <Trait Name="No Feet" Value="-40"/>
         <Trait Name="No Hands" Value="-25"/>
-        <Trait Name="No Legs" Value="-100"/>
         <Trait Name="Blind" Value="-60"/>
         <Trait Name="Deaf" Value="-40"/>
         <Trait Name="Retarded" Value="-60"/>
@@ -945,19 +901,11 @@
 
     <Modifier Name="work.actress">
         <Trait Name="Porn Star" Value="5" />
-        <Trait Name="Actress" Value="40" />             <!-- Can act -->
-        <Trait Name="Charismatic" Value="30"/>
-        <Trait Name="Charming" Value="10"/>
-        <Trait Name="Shape Shifter" Value="10" />
-        <Trait Name="Fake Orgasm Expert" Value="2" />   <!-- Can act -->
-        <Trait Name="Great Figure" Value="10" />
+        <Trait Name="Actress" Value="30" />             <!-- Can act -->
+        <Trait Name="Charismatic" Value="20"/>
         <Trait Name="Good Kisser" Value="5" />
-        <Trait Name="Exhibitionist" Value="5"/>
-        <Trait Name="Singer" Value="3"/>
 
         <!-- High Status -->
-        <Trait Name="Princess" Value="10"/>
-        <Trait Name="Queen" Value="10"/>
         <Trait Name="Goddess" Value="10"/>
         <Trait Name="Angel" Value="10"/>
 
@@ -998,11 +946,9 @@
     </Modifier>
 
     <Modifier Name="work.pornstar">
-        <Trait Name="Porn Star" Value="40" />
+        <Trait Name="Porn Star" Value="30" />
         <Trait Name="Actress" Value="10" />
-        <Trait Name="Shape Shifter" Value="5" />
-        <Trait Name="Fake Orgasm Expert" Value="10" />
-        <Trait Name="Great Figure" Value="15" />
+        <Trait Name="Great Figure" Value="5" />
         <Trait Name="Great Arse" Value="10" />
         <Trait Name="Good Kisser" Value="15" />
         <Trait Name="Exhibitionist" Value="15"/>
@@ -1012,8 +958,6 @@
         <Trait Name="Nymphomaniac" Value="15"/>
         <Trait Name="Cool Person" Value="5"/>
         <Trait Name="Fast Orgasms" Value="5"/>
-        <Trait Name="Sexy Air" Value="10"/>
-        <Trait Name="Charming" Value="5"/>
         <Trait Name="Flexible" Value="5"/>
 
         <Trait Name="Fragile" Value="-5" />
