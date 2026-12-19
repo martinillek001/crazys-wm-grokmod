@@ -24,7 +24,7 @@ set(INTERFACE_SRC
         interface/CGraphics.cpp
         interface/cImageCache.cpp
         interface/cInterfaceWindowXML.cpp
-		interface/cTimer.cpp
+		interface/cFramePacer.cpp
         interface/ffmpeg.cpp
         interface/cTheme.cpp
         interface/WebpAnimation.cpp
