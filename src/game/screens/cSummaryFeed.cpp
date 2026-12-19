@@ -55,6 +55,7 @@ namespace {
     constexpr int CHIP_H = 28;
     constexpr int CHIP_GAP = 8;
     constexpr int IMAGE_MAX_H = 380;
+    constexpr int TEXT_MIN_H = 150;    // the report under a large picture keeps at least this much
     constexpr int BUTTON_H = 44;
     constexpr int FOOTER_H = 80;
     constexpr int CONTINUE_W = 180;
@@ -184,6 +185,41 @@ sColor feed_tone_color(EFeedTone tone) {
 EFeedTone sFeedEntry::tone() const {
     EFeedTone worst = EFeedTone::NEUTRAL;
     for (const auto& report : reports) worst = std::max(worst, report.tone);
+    return worst;
+}
+
+int sFeedEntry::num_tabs() const {
+    return groups.empty() ? (int)reports.size() : (int)groups.size();
+}
+
+int sFeedEntry::tab_of(int report) const {
+    if (report < 0 || report >= (int)reports.size()) return -1;
+    if (groups.empty()) return report;
+    return std::clamp(reports[report].group, 0, (int)groups.size() - 1);
+}
+
+std::pair<int, int> sFeedEntry::tab_range(int tab) const {
+    if (groups.empty()) return {tab, tab};
+    int first = -1, last = -1;
+    for (int i = 0; i < (int)reports.size(); ++i) {
+        if (tab_of(i) != tab) continue;
+        if (first < 0) first = i;
+        last = i;
+    }
+    return {first, last};
+}
+
+const std::string& sFeedEntry::tab_label(int tab) const {
+    static const std::string none;
+    if (groups.empty()) return tab >= 0 && tab < (int)reports.size() ? reports[tab].label : none;
+    return tab >= 0 && tab < (int)groups.size() ? groups[tab].label : none;
+}
+
+EFeedTone sFeedEntry::tab_tone(int tab) const {
+    EFeedTone worst = EFeedTone::NEUTRAL;
+    for (int i = 0; i < (int)reports.size(); ++i) {
+        if (tab_of(i) == tab) worst = std::max(worst, reports[i].tone);
+    }
     return worst;
 }
 
@@ -539,12 +575,21 @@ void cSummaryFeed::layout_detail() {
     int y = r.y + px(TITLE_Y) + m_Fonts->title->GetFontLineSkip() + px(4);
     if (!entry.tag.empty()) y += m_Fonts->note->GetFontLineSkip() + px(2);
     y += px(12);
-    if (entry.reports.size() > 1) {
+    m_PagerPrev = m_PagerNext = m_PagerRow = {0, 0, 0, 0};
+    const int tabs = entry.num_tabs();
+    if (tabs > 1 || entry.reports.size() > 1) {
         int cx = x;
-        for (const auto& report : entry.reports) {
+        for (int t = 0; t < tabs; ++t) {
             int tw = 0, th = 0;
-            m_Fonts->chip->GetSize(report.label, tw, th);
-            int cw = px(12) + px(8) + px(8) + tw + px(14);
+            m_Fonts->chip->GetSize(entry.tab_label(t), tw, th);
+            const auto range = entry.tab_range(t);
+            const int pages = range.first < 0 ? 0 : range.second - range.first + 1;
+            int count_w = 0;
+            if (pages > 1) {
+                m_Fonts->count->GetSize(std::to_string(pages), count_w, th);
+                count_w += px(8);
+            }
+            int cw = px(12) + px(8) + px(8) + tw + count_w + px(14);
             if (cx > x && cx + cw > x + w) {
                 cx = x;
                 y += px(CHIP_H) + px(CHIP_GAP);
@@ -552,10 +597,25 @@ void cSummaryFeed::layout_detail() {
             m_Chips.push_back(SDL_Rect{cx, y, cw, px(CHIP_H)});
             cx += cw + px(CHIP_GAP);
         }
-        y += px(CHIP_H) + px(16);
+        y += px(CHIP_H) + px(12);
+        // the pages of the current tab
+        const auto range = entry.tab_range(entry.tab_of(m_Report));
+        if (range.first >= 0 && range.second > range.first) {
+            const int h = px(CHIP_H);
+            m_PagerRow = {x, y, w, h};
+            m_PagerPrev = {x, y, h, h};
+            m_PagerNext = {x + h + px(4) + px(64) + px(4), y, h, h};
+            y += h + px(12);
+        } else {
+            y += px(4);
+        }
     }
     if (HasPicture()) {
+        // as large as it can be, with room for a few lines of the report under it
+        const int room = row.y - px(16) - y - px(18) - px(TEXT_MIN_H);
         int h = std::min(px(IMAGE_MAX_H), (r.h * 2) / 5);
+        h = std::max(h, std::min(room, w * 3 / 4));
+        h = std::max(0, std::min(h, room));
         m_ImageBox = {x, y, w, h};
         y += h + px(18);
     }
@@ -651,9 +711,13 @@ SDL_Rect cSummaryFeed::FilterRect(const sFeedFilter& filter) const {
     return {0, 0, 0, 0};
 }
 
-SDL_Rect cSummaryFeed::ChipRect(int report) const {
-    if (report < 0 || report >= (int)m_Chips.size()) return {0, 0, 0, 0};
-    return m_Chips[report];
+SDL_Rect cSummaryFeed::ChipRect(int tab) const {
+    if (tab < 0 || tab >= (int)m_Chips.size()) return {0, 0, 0, 0};
+    return m_Chips[tab];
+}
+
+SDL_Rect cSummaryFeed::PagerRect(int direction) const {
+    return direction < 0 ? m_PagerPrev : m_PagerNext;
 }
 
 int cSummaryFeed::line_at(int x, int y) const {
@@ -1033,6 +1097,7 @@ void cSummaryFeed::draw_right() {
             }
         };
         if (m_Selected >= 0 && m_Entries[m_Selected].can_go) hint("Space", "go to");
+        if (m_Selected >= 0 && m_Entries[m_Selected].reports.size() > 1) hint("A / D", "reports");
         if (HasPicture()) hint("F", "picture");
     }
 
@@ -1088,18 +1153,58 @@ void cSummaryFeed::draw_right() {
         if (tag) tag.DrawSurface(x, y);
     }
 
-    // one chip per report
-    for (std::size_t i = 0; i < m_Chips.size() && i < entry.reports.size(); ++i) {
-        const SDL_Rect& c = m_Chips[i];
-        const bool current = (int)i == m_Report;
-        const bool hovered = (int)i == m_HoverChip;
+    // one tab per group of reports, with how many it has
+    const int current_tab = entry.tab_of(m_Report);
+    for (int t = 0; t < (int)m_Chips.size() && t < entry.num_tabs(); ++t) {
+        const SDL_Rect& c = m_Chips[t];
+        const bool current = t == current_tab;
+        const bool hovered = t == m_HoverChip;
         const char* look = current ? "segment_active" : (hovered ? "segment_hover" : "input_normal");
         if (const cNineSlice& chip = kit.get(look)) chip.Draw(c.x, c.y, c.w, c.h, scale);
         else gfx.FillRect(c, current ? ROW_SELECTED_BG : ROW_BG);
         const int dot = px(8);
-        gfx.FillRect(SDL_Rect{c.x + px(12), c.y + (c.h - dot) / 2, dot, dot}, feed_tone_color(entry.reports[i].tone));
-        cSurface& label = text(entry.reports[i].label, *m_Fonts->chip, current ? TEXT_100 : TEXT_300);
-        if (label) label.DrawSurface(c.x + px(12) + dot + px(8), c.y + (c.h - label.GetHeight()) / 2);
+        gfx.FillRect(SDL_Rect{c.x + px(12), c.y + (c.h - dot) / 2, dot, dot}, feed_tone_color(entry.tab_tone(t)));
+        cSurface& label = text(entry.tab_label(t), *m_Fonts->chip, current ? TEXT_100 : TEXT_300);
+        int lx = c.x + px(12) + dot + px(8);
+        if (label) {
+            label.DrawSurface(lx, c.y + (c.h - label.GetHeight()) / 2);
+            lx += label.GetWidth() + px(8);
+        }
+        const auto range = entry.tab_range(t);
+        if (range.first >= 0 && range.second > range.first) {
+            cSurface& count = text(std::to_string(range.second - range.first + 1), *m_Fonts->count, TEXT_500);
+            if (count) count.DrawSurface(lx, c.y + (c.h - count.GetHeight()) / 2);
+        }
+    }
+
+    // the pages of the current tab: previous, "2 of 7", next, and what this page is
+    if (m_PagerRow.w > 0 && report) {
+        const auto range = entry.tab_range(current_tab);
+        const int page = m_Report - range.first + 1;
+        const int pages = range.second - range.first + 1;
+        for (int d : {-1, 1}) {
+            const SDL_Rect& b = d < 0 ? m_PagerPrev : m_PagerNext;
+            const bool enabled = d < 0 ? m_Report > range.first : m_Report < range.second;
+            const bool hovered = enabled && m_HoverPager == d;
+            if (enabled) {
+                if (const cNineSlice& chip = kit.get(hovered ? "segment_hover" : "input_normal")) chip.Draw(b.x, b.y, b.w, b.h, scale);
+            } else {
+                outline(b, RULE, std::max(1, px(1)));
+            }
+            if (const cSurface& arrow = kit.icon(d < 0 ? "chevron-left" : "chevron-right")) {
+                const int size = px(14);
+                arrow.DrawTinted(b.x + (b.w - size) / 2, b.y + (b.h - size) / 2, size, size, enabled ? TEXT_100 : TEXT_500);
+            }
+        }
+        const std::string count = std::to_string(page) + " of " + std::to_string(pages);
+        cSurface& number = text(count, *m_Fonts->count, TEXT_200);
+        const int mid_x = m_PagerPrev.x + m_PagerPrev.w + (m_PagerNext.x - m_PagerPrev.x - m_PagerPrev.w) / 2;
+        if (number) number.DrawSurface(mid_x - number.GetWidth() / 2, m_PagerRow.y + (m_PagerRow.h - number.GetHeight()) / 2);
+        const std::string& what = report->sublabel.empty() ? report->label : report->sublabel;
+        const int wx = m_PagerNext.x + m_PagerNext.w + px(14);
+        cSurface& sub = text(fit(what, *m_Fonts->chip, m_PagerRow.x + m_PagerRow.w - wx), *m_Fonts->chip,
+                             report->tone >= EFeedTone::WARNING ? feed_tone_color(report->tone) : TEXT_100);
+        if (sub) sub.DrawSurface(wx, m_PagerRow.y + (m_PagerRow.h - sub.GetHeight()) / 2);
     }
 
     // the picture box; the screen draws the picture into it
@@ -1155,8 +1260,17 @@ void cSummaryFeed::DrawOverlay() {
         // what the picture is about, at the top
         const sFeedEntry& entry = m_Entries[m_Selected];
         std::string title = entry.title;
-        if (m_Report < (int)entry.reports.size() && entry.reports[m_Report].label != title) {
-            title += DOT + entry.reports[m_Report].label;
+        const int tab = entry.tab_of(m_Report);
+        const std::string& tab_label = entry.tab_label(tab);
+        if (!tab_label.empty() && tab_label != title) {
+            title += DOT + tab_label;
+            const auto range = entry.tab_range(tab);
+            if (range.first >= 0 && range.second > range.first) {
+                const sFeedReport& report = entry.reports[m_Report];
+                if (!report.sublabel.empty()) title += DOT + report.sublabel;
+                title += DOT + std::to_string(m_Report - range.first + 1) + " of " +
+                         std::to_string(range.second - range.first + 1);
+            }
         } else if (entry.section >= 0 && entry.section < (int)m_Sections.size()) {
             title = m_Sections[entry.section].title + DOT + title;
         }
@@ -1164,7 +1278,7 @@ void cSummaryFeed::DrawOverlay() {
         if (heading) heading.DrawSurface(m_Area.x + (m_Area.w - heading.GetWidth()) / 2, m_Area.y + px(18));
 
         // and how to get back, at the bottom
-        cSurface& hint = text("Click anywhere or press Esc to close" + std::string(DOT) + "W / S: previous / next",
+        cSurface& hint = text("Click anywhere or press Esc to close" + std::string(DOT) + "A / D: previous / next report",
                               *m_Fonts->note, TEXT_200);
         if (hint) {
             const int w = hint.GetWidth() + px(40);
@@ -1202,6 +1316,7 @@ void cSummaryFeed::MouseMove(int x, int y) {
     m_Hovered = -1;
     m_HoverGo = false;
     m_HoverChip = -1;
+    m_HoverPager = 0;
     m_HoverImage = false;
     if (m_Fullscreen) return;
     for (std::size_t i = 0; i < m_FilterLines.size(); ++i) {
@@ -1212,6 +1327,7 @@ void cSummaryFeed::MouseMove(int x, int y) {
     for (std::size_t i = 0; i < m_Chips.size(); ++i) {
         if (inside(m_Chips[i], x, y)) m_HoverChip = (int)i;
     }
+    m_HoverPager = inside(m_PagerPrev, x, y) ? -1 : inside(m_PagerNext, x, y) ? 1 : 0;
     m_HoverImage = HasPicture() && inside(m_ImageBox, x, y);
 }
 
@@ -1227,8 +1343,9 @@ bool cSummaryFeed::MouseDown(int x, int y, std::uint32_t now) {
     m_PressedEntry = m_Hovered;
     m_PressedGo = m_HoverGo;
     m_PressedChip = m_HoverChip;
+    m_PressedPager = m_HoverPager;
     m_PressedImage = m_HoverImage;
-    return m_PressedFilter >= 0 || m_PressedEntry >= 0 || m_PressedChip >= 0 || m_PressedImage;
+    return m_PressedFilter >= 0 || m_PressedEntry >= 0 || m_PressedChip >= 0 || m_PressedPager != 0 || m_PressedImage;
 }
 
 bool cSummaryFeed::MouseUp(int x, int y, std::uint32_t now) {
@@ -1246,7 +1363,9 @@ bool cSummaryFeed::MouseUp(int x, int y, std::uint32_t now) {
     const int entry = m_PressedEntry;
     const bool go = m_PressedGo;
     const int chip = m_PressedChip;
+    const int pager = m_PressedPager;
     const bool image = m_PressedImage;
+    m_PressedPager = 0;
     m_PressedFilter = m_PressedEntry = m_PressedChip = -1;
     m_PressedGo = m_PressedImage = false;
 
@@ -1272,15 +1391,27 @@ bool cSummaryFeed::MouseUp(int x, int y, std::uint32_t now) {
         }
         return true;
     }
-    if (chip >= 0 && chip == m_HoverChip) {
-        StepReport(chip - m_Report);
+    if (chip >= 0 && chip == m_HoverChip && m_Selected >= 0) {
+        // a tab opens on its first report, or stays where it is
+        const sFeedEntry& e = m_Entries[m_Selected];
+        if (e.tab_of(m_Report) != chip) {
+            const auto range = e.tab_range(chip);
+            if (range.first >= 0) StepReport(range.first - m_Report);
+        }
+        return true;
+    }
+    if (pager != 0 && pager == m_HoverPager && m_Selected >= 0) {
+        const sFeedEntry& e = m_Entries[m_Selected];
+        const auto range = e.tab_range(e.tab_of(m_Report));
+        const int next = m_Report + pager;
+        if (next >= range.first && next <= range.second) StepReport(pager);
         return true;
     }
     if (image && m_HoverImage) {
         SetFullscreen(true);
         return true;
     }
-    return entry >= 0 || filter >= 0 || chip >= 0 || image;
+    return entry >= 0 || filter >= 0 || chip >= 0 || pager != 0 || image;
 }
 
 bool cSummaryFeed::Wheel(int x, int y, bool down) {
@@ -1388,9 +1519,23 @@ bool cSummaryFeed::TooltipAt(int x, int y, const void*& key, sTooltipContent& co
     for (std::size_t i = 0; i < m_Chips.size(); ++i) {
         if (!inside(m_Chips[i], x, y) || m_Selected < 0) continue;
         key = &m_Chips[i];
-        content.title = m_Entries[m_Selected].reports[i].label;
-        content.body = "Switch between the reports with A and D, or the arrow keys.";
+        const sFeedEntry& e = m_Entries[m_Selected];
+        const auto range = e.tab_range((int)i);
+        const int pages = range.first < 0 ? 0 : range.second - range.first + 1;
+        content.title = e.tab_label((int)i);
+        content.body = pages > 1 ? std::to_string(pages) + " reports, each with its own picture. A and D go through "
+                                   "all the reports of the week."
+                                 : "A and D go through all the reports of the week.";
         content.shortcut.clear();
+        return true;
+    }
+    for (int d : {-1, 1}) {
+        const SDL_Rect& b = d < 0 ? m_PagerPrev : m_PagerNext;
+        if (!inside(b, x, y)) continue;
+        key = &b;
+        content.title = d < 0 ? "Previous report" : "Next report";
+        content.body = "The reports of this tab, one by one.";
+        content.shortcut = d < 0 ? "A" : "D";
         return true;
     }
     if (HasPicture() && inside(m_ImageBox, x, y)) {

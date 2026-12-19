@@ -62,6 +62,12 @@ public:
     int fight_button() const { return m_FightBtn_id; }
     int continue_button() const { return m_ContinueBtn_id; }
     int image_widget() const { return m_EventImage_id; }
+    /// The kind of picture a report asks for; null if there is none.
+    const sImageSpec* report_image(int entry, int report) const {
+        if (entry < 0 || entry >= (int)m_Subjects.size()) return nullptr;
+        const auto& images = m_Subjects[entry].images;
+        return report >= 0 && report < (int)images.size() ? &images[report] : nullptr;
+    }
 
 private:
     /// What a feed entry is about, for the pictures and the buttons.
