@@ -97,6 +97,13 @@ the income and expenses of the buildings; on screens too narrow for it next to t
 cards show the objective, the gangs and their missions, the prisoners, and the player (interactions, bank,
 disposition, suspicion). The game is the same as before: only the way it is shown changed.
 
+In the first week, before there is any money to show, "Getting started" takes the place of "Last week": get your first
+girls, give them jobs, hire a gang, send a gang to extort businesses, and play the week. Each step has the buttons that
+go where it is done and ticks itself when the game shows that it is done (a girl in a building, a girl who does not
+only rest, a hired gang, a gang on extortion or a business extorted), in any order. The step to do now is highlighted
+and its first button is the gold one. On narrow screens the guide is the first card, with the buttons of the current
+step. From the second week on, "Last week" is back; nothing about the guide is saved.
+
 The visible widgets in `player_office_screen.xml` are Week Summary, Game Rules and Menu, which the screen puts in the
 title row, and Buy 1 / Buy 10, which it puts at the bottom of the "You" card. The other buttons are hidden and keep
 their keys (N, G, I, D, B, T, M, S, Escape); the key chips in the title row are the game's F keys. A building screen's

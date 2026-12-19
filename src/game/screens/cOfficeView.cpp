@@ -236,12 +236,39 @@ void cOfficeView::layout() {
         for (int i = 0; i < n; ++i) m_CardRects.push_back(SDL_Rect{cards.x + i * (cw + cg), cards.y, cw, cards.h});
     }
 
-    for (const auto& alert : m_Content.alerts) m_ActionWidths.push_back(action_widths(alert));
+    for (const auto& alert : m_Content.alerts) m_ActionWidths.push_back(action_widths(alert.actions));
+    m_GuideWidths.clear();
+    for (const auto& step : m_Content.guide) m_GuideWidths.push_back(action_widths(step.actions));
 }
 
-std::vector<int> cOfficeView::action_widths(const sOfficeAlert& alert) {
+int cOfficeView::guide_top() const { return m_Finance.y + kit_px(PANEL_HEADER_H) + kit_px(10); }
+
+int cOfficeView::guide_row_h() const {
+    const int n = std::max(1, (int)m_Content.guide.size());
+    const int avail = m_Finance.y + m_Finance.h - kit_px(12) - guide_top();
+    return std::clamp(avail / n, kit_px(34), kit_px(60));
+}
+
+SDL_Rect cOfficeView::GuideStepRect(int step) const {
+    if (!guide_shown() || step < 0 || step >= (int)m_Content.guide.size()) return {0, 0, 0, 0};
+    const int h = guide_row_h();
+    return {m_Finance.x + kit_px(PAD), guide_top() + step * h, m_Finance.w - 2 * kit_px(PAD), h - kit_px(4)};
+}
+
+SDL_Rect cOfficeView::GuideActionRect(int step, int action) const {
+    const SDL_Rect r = GuideStepRect(step);
+    if (r.h <= 0 || step >= (int)m_GuideWidths.size() || m_Content.guide[step].done) return {0, 0, 0, 0};
+    const auto& widths = m_GuideWidths[step];
+    if (action < 0 || action >= (int)widths.size()) return {0, 0, 0, 0};
+    int right = r.x + r.w - kit_px(10);
+    for (int i = 0; i < action; ++i) right -= widths[i] + kit_px(ACTION_GAP);
+    const int h = std::min(kit_px(ACTION_H), r.h - kit_px(6));
+    return {right - widths[action], r.y + (r.h - h) / 2, widths[action], h};
+}
+
+std::vector<int> cOfficeView::action_widths(const std::vector<sOfficeAction>& actions) {
     std::vector<int> widths;
-    for (const auto& action : alert.actions) {
+    for (const auto& action : actions) {
         widths.push_back(std::max(kit_px(ACTION_MIN_W), m_Paint.ButtonWidth(action.label, action.icon, kit_px(ACTION_H))));
     }
     return widths;
@@ -368,6 +395,13 @@ cOfficeView::sHit cOfficeView::hit(int x, int y) const {
             if (inside(CardActionRect(c, a), x, y)) return {EHit::CARD_ACTION, c, a};
         }
     }
+    if (guide_shown() && inside(m_Finance, x, y)) {
+        for (int s = 0; s < (int)m_Content.guide.size(); ++s) {
+            for (int a = 0; a < (int)m_Content.guide[s].actions.size(); ++a) {
+                if (inside(GuideActionRect(s, a), x, y)) return {EHit::GUIDE_ACTION, s, a};
+            }
+        }
+    }
     return {};
 }
 
@@ -391,6 +425,12 @@ void cOfficeView::run(const sHit& target) {
             break;
         case EHit::KEY:
             if (target.index < (int)m_Content.keys.size()) action = m_Content.keys[target.index].run;
+            break;
+        case EHit::GUIDE_ACTION:
+            if (target.index < (int)m_Content.guide.size() &&
+                target.sub < (int)m_Content.guide[target.index].actions.size()) {
+                action = m_Content.guide[target.index].actions[target.sub].run;
+            }
             break;
         case EHit::NONE:
             break;
@@ -486,6 +526,23 @@ bool cOfficeView::TooltipAt(int x, int y, const void*& key, sTooltipContent& con
         if (target.index == m_Current && target.sub == 0) content.shortcut = "Enter";
         return !action.tooltip.empty();
     }
+    if (target.what == EHit::GUIDE_ACTION) {
+        const auto& action = m_Content.guide[target.index].actions[target.sub];
+        key = &action;
+        content.title = action.label;
+        content.body = action.tooltip;
+        return !action.tooltip.empty();
+    }
+    if (guide_shown() && inside(m_Finance, x, y)) {
+        for (int s = 0; s < (int)m_Content.guide.size(); ++s) {
+            if (!inside(GuideStepRect(s), x, y)) continue;
+            const sOfficeGuideStep& step = m_Content.guide[s];
+            key = &step;
+            content.title = step.done ? step.title + " (done)" : step.title;
+            content.body = step.text;
+            return !step.text.empty();
+        }
+    }
     if (target.what == EHit::CARD_ACTION) {
         const auto& action = m_Cards[target.index]->actions[target.sub];
         key = &action;
@@ -551,7 +608,10 @@ void cOfficeView::Draw() {
     draw_title();
     draw_attention();
     draw_buildings();
-    if (m_FinancePanel) draw_finance();
+    if (m_FinancePanel) {
+        if (m_Content.guide.empty()) draw_finance();
+        else draw_guide();
+    }
     for (int i = 0; i < (int)m_Cards.size() && i < (int)m_CardRects.size(); ++i) draw_card(i, *m_Cards[i], m_CardRects[i]);
 }
 
@@ -875,6 +935,72 @@ void cOfficeView::draw_finance() {
     }
     m_Paint.DrawText(m_Paint.Fit("Gangs, bribes and taxes are paid from your gold and are not counted here.", small, w),
                      small, TEXT_500, x, p.y + p.h - kit_px(14) - note_h + kit_px(4));
+}
+
+void cOfficeView::draw_guide() {
+    const SDL_Rect& p = m_Finance;
+    if (p.h <= 0) return;
+    const auto& steps = m_Content.guide;
+    int done = 0;
+    for (const auto& step : steps) done += step.done ? 1 : 0;
+    m_Paint.Panel(p);
+    draw_panel_header(p, "flag", "Getting started", -1,
+                      std::to_string(done) + " of " + std::to_string(steps.size()) + " done \xC2\xB7 they tick themselves",
+                      false);
+
+    // the first step that is not done yet is the one to do now
+    int now = -1;
+    for (int i = 0; i < (int)steps.size(); ++i) {
+        if (!steps[i].done) {
+            now = i;
+            break;
+        }
+    }
+    const bool roomy = guide_row_h() >= kit_px(52);
+    cFont& title = m_Paint.Font(EFontWeight::SEMIBOLD, 14);
+    cFont& text = m_Paint.Font(EFontWeight::REGULAR, 12);
+    cFont& number = m_Paint.Font(EFontWeight::BOLD, 12);
+    for (int i = 0; i < (int)steps.size(); ++i) {
+        const sOfficeGuideStep& step = steps[i];
+        const SDL_Rect r = GuideStepRect(i);
+        const bool current = i == now;
+        if (current) {
+            m_Paint.Fill(r, ROW_HOVER_BG);
+            m_Paint.Fill(SDL_Rect{r.x, r.y, kit_px(3), r.h}, BRASS);
+        }
+        const int mid = r.y + r.h / 2;
+        // a tick, or the step's number in a ring
+        const int size = kit_px(22);
+        const int cx = r.x + kit_px(16);
+        SDL_Rect ring{cx, mid - size / 2, size, size};
+        if (step.done) {
+            m_Paint.Icon("check", cx + kit_px(2), mid - kit_px(9), kit_px(18), GAIN);
+        } else {
+            m_Paint.Outline(ring, current ? BRASS : TEXT_500, std::max(1, kit_px(1)));
+            const std::string n = std::to_string(i + 1);
+            m_Paint.DrawTextMid(n, number, current ? BRASS : TEXT_300, cx + (size - m_Paint.Width(n, number)) / 2, mid);
+        }
+
+        int text_right = r.x + r.w - kit_px(10);
+        for (int a = 0; a < (int)step.actions.size(); ++a) {
+            const SDL_Rect b = GuideActionRect(i, a);
+            if (b.w <= 0) continue;
+            const bool hover = m_Hover.what == EHit::GUIDE_ACTION && m_Hover.index == i && m_Hover.sub == a;
+            const bool pressed = m_Pressed.what == EHit::GUIDE_ACTION && m_Pressed.index == i && m_Pressed.sub == a;
+            const EKitButton look = current && a == 0 ? EKitButton::PRIMARY : EKitButton::SECONDARY;
+            m_Paint.DrawButton(b, step.actions[a].label, step.actions[a].icon, look, hover, pressed && hover);
+            text_right = std::min(text_right, b.x);
+        }
+        const int tx = cx + size + kit_px(14);
+        const int width = std::max(0, text_right - kit_px(12) - tx);
+        const sColor title_color = step.done ? TEXT_300 : TEXT_100;
+        if (roomy && !step.done) {
+            m_Paint.DrawText(m_Paint.Fit(step.title, title, width), title, title_color, tx, mid - kit_px(18));
+            m_Paint.DrawText(m_Paint.Fit(step.text, text, width), text, TEXT_300, tx, mid + kit_px(2));
+        } else {
+            m_Paint.DrawTextMid(m_Paint.Fit(step.title, title, width), title, title_color, tx, mid);
+        }
+    }
 }
 
 void cOfficeView::draw_card(int index, const sOfficeCard& card, const SDL_Rect& r) {

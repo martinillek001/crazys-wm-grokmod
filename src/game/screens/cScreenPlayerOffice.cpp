@@ -161,12 +161,15 @@ void cScreenPlayerOffice::setup_callbacks()
     SetButtonHotKey(m_NextWeek_id, SDLK_n);
     SetButtonHotKey(m_TurnSummary_id, SDLK_m);
 
-    SetButtonCallback(m_NextWeek_id, [this]() {
-        if (!is_ctrl_held()) { AutoSaveGame(); }
-        // need to switch the windows first, so that any new events will show up!
-        push_window("Turn Summary");
-        g_Game->NextWeek();
-    });
+    SetButtonCallback(m_NextWeek_id, [this]() { next_week(); });
+}
+
+void cScreenPlayerOffice::next_week()
+{
+    if (!is_ctrl_held()) { AutoSaveGame(); }
+    // need to switch the windows first, so that any new events will show up!
+    push_window("Turn Summary");
+    g_Game->NextWeek();
 }
 
 void cScreenPlayerOffice::init(bool back)
@@ -361,11 +364,85 @@ sOfficeContent cScreenPlayerOffice::build()
     }
     money.tooltip = "Only your buildings: gangs, bribes and taxes are paid from your gold and are not counted here.";
 
+    // in the first week there is no money yet to show: the guide takes its place
+    content.guide = build_guide();
+    if (!content.guide.empty()) {
+        sOfficeCard guide;
+        guide.kicker = "Getting started";
+        guide.icon = "flag";
+        int done = 0;
+        const sOfficeGuideStep* now = nullptr;
+        for (const auto& step : content.guide) {
+            if (step.done) ++done;
+            else if (!now) now = &step;
+        }
+        guide.title = now ? now->title : "Ready for the week";
+        guide.subtitle = std::to_string(done) + " of " + std::to_string(content.guide.size()) + " steps done";
+        for (const auto& step : content.guide) {
+            guide.lines.push_back(line(step.title, step.done ? "Done" : (&step == now ? "Now" : ""),
+                                       step.done ? kit_color::GAIN : (&step == now ? kit_color::BRASS : kit_color::TEXT_500),
+                                       step.done ? kit_color::GAIN : kit_color::BRASS, step.text));
+        }
+        if (now) guide.actions = now->actions;
+        guide.tooltip = "The first steps of a new game. They tick themselves as you do them, in any order.";
+        content.finance_card = std::move(guide);
+    }
+
     content.cards.push_back(objective_card());
     content.cards.push_back(gangs_card());
     content.cards.push_back(dungeon_card());
     content.cards.push_back(player_card());
     return content;
+}
+
+std::vector<sOfficeGuideStep> cScreenPlayerOffice::build_guide()
+{
+    std::vector<sOfficeGuideStep> steps;
+    if (g_Game->get_weeks_played() > 0) return steps;
+    auto action = [](std::string label, const char* icon, std::string tooltip, std::function<void()> run) {
+        return sOfficeAction{std::move(label), icon, std::move(tooltip), std::move(run)};
+    };
+    auto add = [&](const char* icon, std::string title, std::string text, bool done, std::vector<sOfficeAction> actions) {
+        steps.push_back(sOfficeGuideStep{icon, std::move(title), std::move(text), done, std::move(actions)});
+    };
+    auto& buildings = g_Game->buildings();
+    auto& gangs = g_Game->gang_manager();
+
+    std::vector<sOfficeAction> find_girls{
+            action("Slave market", "b-slave-market", "Buy girls for your brothel.", [this]() { open_town("Slave Market"); })};
+    if (g_Game->CanWalkAround()) {
+        find_girls.push_back(action("Walk", "walk", "Walk around town: you may meet a girl who wants to work for you.",
+                                    [this]() { walk_around(); }));
+    }
+    add("girls", "Get your first girls",
+        "Buy them at the slave market, or walk around town and meet one. They live in your brothel.",
+        buildings.total_girls() > 0, std::move(find_girls));
+
+    const bool working = buildings.total_girls_with([](const sGirl& girl) { return !girl.is_resting(); }) > 0;
+    add("list", "Give them jobs",
+        "On the Girls page, choose what each girl does in the day shift and at night. New girls only rest.",
+        working, {action("Girls", "girls", "The girls of the active building, and their jobs.",
+                         [this]() { open_girls(nullptr); })});
+
+    const int hireable = gangs.GetNumHireableGangs();
+    add("gangs", "Hire a gang",
+        "Gangs guard your buildings and work for you in town." +
+        (hireable > 0 ? std::string(" ") + plural(hireable, "gang is", "gangs are") + " for hire now." : std::string()),
+        gangs.GetNumGangs() > 0, {action("Gangs", "gangs", "Hire gangs and send them on missions.",
+                                         [this]() { push_window("Gangs"); })});
+
+    bool extorting = gangs.GetNumBusinessExtorted() > 0;
+    for (const auto& gang : gangs.GetPlayerGangs()) {
+        if (gang && gang->m_MissionID == MISS_EXTORTION) extorting = true;
+    }
+    add("coins", "Send a gang to extort businesses",
+        "Businesses you control pay you every week, and you need them to buy more buildings.",
+        extorting, {action("Gangs", "gangs", "Choose the gang's mission: Extortion.", [this]() { push_window("Gangs"); })});
+
+    add("next-week", "Play the week",
+        "Next Week (N) plays the week. Then the week summary shows what each girl and gang did.",
+        false, {action("Next Week", "next-week", "Play the week. The game saves first.", [this]() { next_week(); })});
+    return steps;
 }
 
 std::vector<sOfficeAlert> cScreenPlayerOffice::build_alerts()
