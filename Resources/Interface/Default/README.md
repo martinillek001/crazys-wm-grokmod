@@ -16,6 +16,7 @@ finds its widgets. Buttons use `Label`, `Icon` and `Style` instead of `Image` (s
 | `Shortcut` | all | key name shown in the tooltip, for keys that the screen's code handles itself |
 | `HotKey` | Button | key that presses the button, as an SDL key name such as `N` or `Escape`; the tooltip shows it |
 | `Hidden="true"` | Button | the button is not shown, but its key still works (e.g. a screen's own Next Week, which the HUD bar has) |
+| `Color` | Text | a colour of the colour scheme by name, e.g. `TextMutedColor` for text that explains or adds detail; a scheme without that colour uses its `TextColor` |
 | `Picker="true"` | Column of a ListBox | the cells look like a drop-down (a chevron, a box under the mouse, an outline on the active cell of the selected rows) and a click on one tells the screen's code, which opens its own list (e.g. the job list of the girls table) |
 
 A button without `HotKey` that leads back (`PushWindow="<back>"` or the name `BackButton`) gets the Escape key, so
@@ -63,13 +64,85 @@ from the redesign renders by `Docs&Tools/TownMap/make_town_map.py`.
 
 The week summary draws its three panels itself (`cSummaryFeed`). In the middle is one feed of the week: first what needs
 attention (dangers, then warnings and refusals), then each building with its girls, then the gangs, the dungeon and the
-rivals. Each building, girl, gang and prisoner has one line with all their reports of the week; a girl's shift is one
-report with its customers and the money it made. On the left, filters narrow the feed down: Important (I), All (0), one
-type (1 to 5; the same key shows all again) or one building; Q and E step through them. On the right is the selected
-line: a chip per report (A and D, or the arrow keys, switch between them), its picture, its whole text, and buttons that
-open the girl, the building, the gangs or the dungeon (Space, or a double click on the line). A click on the picture or F
+rivals. Each building, girl, gang and prisoner has one line with all their reports of the week. Every event of the game is a
+report of its own, with its own picture, as in the old summary: each customer of a shift shows what she did. On the
+left, filters narrow the feed down: Important (I), All (0), one type (1 to 5; the same key shows all again) or one
+building; Q and E step through them. On the right is the selected line. Its reports are grouped into tabs: the day
+shift (every customer, then what she earned), the night shift, a refusal, good news, and "This week"; a building's or a
+gang's by their kind. A tab with more than one report has a pager under it ("2 of 7", and what this one is, e.g.
+"Oral" or "Pay"). A and D, or the arrow keys, go through all the reports. Then come the report's picture, as large as
+the pane allows, its whole text, and buttons that open the girl, the building, the gangs or the dungeon (Space, or a
+double click on the line). A click on the picture or F
 shows it on the whole screen. Continue (Enter) and Escape go back to where you were; N plays the next week. O sorts the
 girls of a clinic by treatment and those of a studio by job, as before.
 
 The screen's widgets in `TurnSummary.xml` are only the picture and the buttons; the screen puts them where the feed
 says.
+
+## The office
+
+The office draws itself (`cOfficeView`, with the shared `cKitPainter`) as an overview of the empire. "Needs your
+attention" lists what needs the player, the most urgent first: debt, badly hurt girls and prisoners, dangers of last
+week, runaways, buildings that lost money, filthy buildings, brothels with low security, exhausted and unhappy girls, an
+objective that is about to run out, then chances (free rooms, walking around town). Each line has buttons that go
+where it can be fixed; the arrow keys pick a line and Enter does its first action. "Your buildings" is a table of the
+buildings with their girls, filth, security and profit of last week; a click on a row manages it. "Last week" shows
+the income and expenses of the buildings; on screens too narrow for it next to the cards it is the first card. The
+cards show the objective, the gangs and their missions, the prisoners, and the player (interactions, bank,
+disposition, suspicion). The game is the same as before: only the way it is shown changed.
+
+The visible widgets in `player_office_screen.xml` are Week Summary, Game Rules and Menu, which the screen puts in the
+title row, and Buy 1 / Buy 10, which it puts at the bottom of the "You" card. The other buttons are hidden and keep
+their keys (N, G, I, D, B, T, M, S, Escape); the key chips in the title row are the game's F keys. A building screen's
+"Your Office" (Escape) goes back to the office that is already open instead of opening another one.
+
+## Where bought and released girls go
+
+The slave market and the dungeon have a row of buttons under the picture or the list (`cDestinationRow`): one per
+building the player owns, with its name and icon, and on the slave market the dungeon as well. The chosen one is
+underlined and the text next to the heading says how many rooms are free there ("The dungeon has no room limit").
+The slave market's Buy button says where the girls go ("Buy → Dungeon"). The XML has the buttons Brothel0 to
+Brothel6, House, Clinic, Studio, Arena, Centre, Farm and Dungeon at the same place; the screen labels, hides and lays
+them out. The choice stays after buying or releasing.
+
+## Lists and tables
+
+Every list (`cListBox`) draws itself in the kit's look; the XML does not change. The headers are small capitals in a
+quiet colour, cut to the width of their column; the column the list is sorted by has a brass arrow, and a cross in the
+right corner of the header row turns sorting off. Rows alternate with a faint stripe (`row_zebra`), light up under the
+mouse (`row_hover`) and, when selected, take the selection colour with a brass bar on the left. A row with a state
+(the colours in `DefaultColors.xml`) gets a coloured bar and an icon in a narrow strip on the left, so the state can be
+told without the colour: warning, star (emphasis), check (positive) and bell (attention). Text is centred in its row
+and cut at its column. The scrollbar (`cScrollBar`) is a thin track with a thumb (`scroll_track`,
+`scroll_thumb_*`) and arrows at its ends; when everything fits it is not drawn, and the rows use its place.
+
+## The girl's details
+
+The long text on the left of the girl's details is a sheet (`cGirlSheet`) with three tabs: **Overview** (status
+chips, level, condition bars, facts, skills and sex skills as bars with her cap), **Stats** (stats as bars, home and
+money, family, fetish categories, likes and dislikes, training, traits in progress) and **Job ratings** (a letter per
+job, her building first). It shows the same facts as the three pages of the old text. S turns the pages, Shift+S
+opens the job ratings, the wheel scrolls a page, and the mouse over a line explains it where there is more to say.
+The sheet goes where the XML puts `GirlDescription`; `MoreButton` stays in the XML but is hidden.
+
+## The slave market and the prison
+
+The slave market and the prison show the selected girl on the same sheet as the girl's details, as a buyer sees
+her: status chips (slave or free, virgin, addicted, diseased), facts at a glance (level, age, looks, obedience,
+constitution, worth, pay per customer), her traits as chips with their descriptions, and her skills as bars. The
+sheet goes where the XML puts `SlaveDetails` (market) or `GirlDescription` (prison); S turns its pages, Shift+S
+opens the job ratings. `ShowMoreButton` and `TraitListT` stay in the XML but are hidden.
+
+The prison lists every prisoner with what her release costs (greyed out if you cannot pay it), selects the first one,
+and the release button says the price. It used to skip every second prisoner and always released the first one.
+
+## Gangs
+
+The mission of a gang is picked in its row: a click on its mission cell, or Enter for the selected gang, opens a list
+of the missions in three groups (protect, raid and earn, build up) with their weekly cost, how many of your gangs are
+on each, and the description of the mission under the mouse, with what it needs (nets) or brings (businesses you need
+to buy buildings). With several gangs selected, the mission is set for all of them. W and S still step the mission
+as before (the old mission list stays in the XML, hidden, for these keys). The tables have a Weapons column and the
+same columns in the same places, so that gangs for hire compare at a glance; red and orange rows are explained under
+the table. Upgrading weapons says the level and the price, firing is red and on the right, and the right column has
+the mission of the selected gang, the supplies, and the catacomb loot as a bar split by the two handles.

@@ -349,6 +349,77 @@ TEST_CASE("the week summary keys move through the entries and reports") {
     CHECK(ui.selected() == "Ivy Thorne");
 }
 
+TEST_CASE("the week summary shows every event of a shift with its own picture") {
+    sSummaryUi ui;
+    if (!ui.ok) return;
+    auto nyx = make_girl("Nyx", "Vale");
+    ui.brothel->add_girl(nyx);
+    nyx->AddMessage("Customer one wanted her mouth.", EImageBaseType::ORAL, EVENT_NIGHTSHIFT);
+    nyx->AddMessage("Customer two paid extra for anal.", EImageBaseType::ANAL, EVENT_NIGHTSHIFT);
+    nyx->AddMessage("Nyx saw 2 customers this shift.", EImageBaseType::PROFILE, EVENT_NIGHTSHIFT);
+    nyx->AddMessage("Nyx made 120 gold.", EImageBaseType::PROFILE, EVENT_SUMMARY);
+    nyx->AddMessage("Obedience +1 this week.", EImageBaseType::PROFILE, EVENT_SUMMARY);
+    ui.screen->rebuild(true);
+
+    cSummaryFeed& feed = ui.feed();
+    int found = -1;
+    for (std::size_t i = 0; i < feed.entries().size(); ++i) {
+        if (feed.entries()[i].title == "Nyx Vale") found = (int)i;
+    }
+    REQUIRE(found >= 0);
+    const sFeedEntry& entry = feed.entries()[found];
+    // one report per event, as the old summary had them; nothing is merged into one long text
+    REQUIRE(entry.reports.size() == 5);
+    CHECK(entry.reports[0].text == "Customer one wanted her mouth.");
+    CHECK(entry.reports[1].text == "Customer two paid extra for anal.");
+    // the shift is one tab, what she made belongs to it; the week's obedience is a tab of its own
+    REQUIRE(entry.groups.size() == 2);
+    CHECK(entry.groups[0].label == "Night shift");
+    CHECK(entry.groups[1].label == "This week");
+    for (int i = 0; i < 4; ++i) CHECK(entry.reports[i].group == 0);
+    CHECK(entry.reports[4].group == 1);
+    CHECK(entry.reports[0].sublabel == "Oral");
+    CHECK(entry.reports[1].sublabel == "Anal");
+    CHECK(entry.reports[3].sublabel == "Pay");
+    // each customer has the picture of what she did
+    REQUIRE(ui.screen->report_image(found, 0));
+    CHECK(ui.screen->report_image(found, 0)->BasicImage == EImageBaseType::ORAL);
+    CHECK(ui.screen->report_image(found, 1)->BasicImage == EImageBaseType::ANAL);
+    CHECK(ui.screen->report_image(found, 3)->BasicImage == EImageBaseType::PROFILE);
+
+    // two tabs, and the pages of the shift
+    feed.Select(found, 0);
+    window_manager().UpdateCurrent();
+    CHECK(feed.ChipRect(0).w > 0);
+    CHECK(feed.ChipRect(1).w > 0);
+    CHECK(feed.ChipRect(2).w == 0);
+    REQUIRE(feed.PagerRect(1).w > 0);
+    ui.click(feed.PagerRect(1));
+    CHECK(feed.SelectedReport() == 1);
+    ui.click(feed.PagerRect(-1));
+    CHECK(feed.SelectedReport() == 0);
+    // the pager stays in its tab
+    ui.click(feed.PagerRect(-1));
+    CHECK(feed.SelectedReport() == 0);
+    ui.save("summary_shift_pages");
+    // D goes through every report of the week, into the next tab
+    for (int i = 0; i < 4; ++i) ui.press(SDLK_d);
+    CHECK(feed.SelectedReport() == 4);
+    window_manager().UpdateCurrent();
+    CHECK(feed.PagerRect(1).w == 0);
+    ui.click(feed.ChipRect(0));
+    CHECK(feed.SelectedReport() == 0);
+    ui.click(feed.ChipRect(1));
+    CHECK(feed.SelectedReport() == 4);
+    // the picture on the whole screen says which customer it is
+    feed.Select(found, 1);
+    ui.press(SDLK_f);
+    CHECK(feed.IsFullscreen());
+    ui.save("summary_shift_pages_fullscreen");
+    ui.press(SDLK_ESCAPE);
+    CHECK_FALSE(feed.IsFullscreen());
+}
+
 TEST_CASE("the week summary opens what an entry is about") {
     sSummaryUi ui;
     if (!ui.ok) return;
@@ -549,10 +620,18 @@ TEST_CASE("the week summary of real weeks") {
         CHECK(girls > 0);
         for (const auto& entry : feed.entries()) {
             for (const auto& report : entry.reports) ++tones[report.tone];
-            // a shift is one report, with what it made
+            // every event is a report of its own, and a shift is one tab with all of them
             if (entry.kind == EFeedKind::GIRL) {
-                CHECK(std::count_if(entry.reports.begin(), entry.reports.end(),
-                                    [](const sFeedReport& r) { return r.label == "Night shift"; }) <= 1);
+                CHECK(std::count_if(entry.groups.begin(), entry.groups.end(),
+                                    [](const sFeedGroup& g) { return g.label == "Night shift"; }) <= 1);
+                int previous = -1;
+                for (const auto& report : entry.reports) {
+                    CHECK(report.group >= 0);
+                    CHECK(report.group < (int)entry.groups.size());
+                    // the reports of a tab follow each other
+                    CHECK(report.group >= previous);
+                    previous = report.group;
+                }
             }
         }
         ui.press(SDLK_2);

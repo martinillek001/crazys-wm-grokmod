@@ -21,35 +21,41 @@
 
 #include "ScreenBase.h"
 #include "Constants.h"
+#include "cDestinationRow.h"
 
 namespace slave_market { class cPurchase; }
+class cGirlSheetView;
 
 class cScreenSlaveMarket : public screens::cSlavemarketScreenBase
 {
 private:
     int m_SelectedGirl;
-    int DetailLevel;
     int ImageNum;
     int sel_pos;
     void setup_callbacks() override;
 
+    /// where bought girls go; nullptr is the dungeon
     cBuilding* m_TargetBuilding = nullptr;
-
-    struct RelBtnData {
-        int id;
-        BuildingType type;
-        int index;
-    };
-
-    std::vector<RelBtnData> m_ReleaseButtons;
+    /// the "send to" buttons: the player's buildings and the dungeon
+    cDestinationRow m_Destinations;
     /// the game logic of buying girls
     std::unique_ptr<slave_market::cPurchase> m_Purchase;
+    /// the selected girl's sheet, in place of the old detail text
+    std::unique_ptr<cGirlSheetView> m_Sheet;
+    const sGirl* m_SheetGirl = nullptr;
+    void show_sheet(sGirl* girl);
 public:
     cScreenSlaveMarket();
     ~cScreenSlaveMarket();
 
     void init(bool back) override;
     void process() override;
+
+    void Draw(const CGraphics& gfx) override;
+    void MouseClick(int x, int y, bool down) override;
+    void MouseWheel(int x, int y, bool down) override;
+    void UpdateWindow(int x, int y) override;
+    bool GetCustomTooltip(int x, int y, const void*& key, sTooltipContent& content) const override;
 
     bool buy_slaves();            // `J` used when buying slaves
     void update_release_text();
@@ -58,4 +64,13 @@ public:
     int &image_num() { return ImageNum; }
     int &selected_item() { return m_SelectedGirl; }
     bool change_selected_girl(int selected);
+
+    // for tests
+    const cBuilding* target() const { return m_TargetBuilding; }
+    const cDestinationRow& destinations() const { return m_Destinations; }
+    int buy_button() const { return m_BuySlaveBtn_id; }
+    int list_id() const { return m_SlaveList_id; }
+    int dungeon_button() const { return m_Dungeon_id; }
+    int rooms_text_id() const { return m_RoomsFree_id; }
+    cGirlSheetView& sheet() { return *m_Sheet; }
 };

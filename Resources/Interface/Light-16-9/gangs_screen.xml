@@ -1,68 +1,80 @@
 <Screen Name="Gangs">
     <Window     Name="Gang Management Window"                                   XPos="18"       YPos="20"       Width="1883"    Height="1041"    Border="1"  />
-    <Text       Name="txtControlledGangs"   Text="Controlled Gangs"             XPos="14"       YPos="3"        Width="703"     Height="45"     FontSize="34"  />
-    <Text       Name="TotalCost"            Text="Weekly Cost: 0"               XPos="633"      YPos="11"        Width="281"     Height="45"  FontSize="22"  />
-    <Text       Name="Gold"                 Text="Player Gold: 0"               XPos="1124"     YPos="3"        Width="422"     Height="45"     FontSize="34"  />
+    <Text       Name="txtControlledGangs"   Text="Your gangs"                   XPos="14"       YPos="3"        Width="700"     Height="45"     FontSize="34"  />
+    <Text       Name="TotalCost"            Text=""                             XPos="720"      YPos="16"       Width="680"     Height="30"     FontSize="18"  Color="TextMutedColor" />
+    <!-- the HUD shows the gold; the screen hides this -->
+    <Text       Name="Gold"                 Text=""                             XPos="1124"     YPos="3"        Width="200"     Height="30"     FontSize="10"  />
 
-
-<ListBox    Name="GangList"                                                 XPos="14"       YPos="49"       Width="1546"     Height="565" FontSize="17" RowHeight="30" Border="1" Events="true" Multi="true" ShowHeaders="true" HeaderDiv="true" HeaderClicksSort="true" >
-<Column     Name="GangName"     Header="Gang Name"                  Offset="0"  />
-<Column     Name="Mission"      Header="Mission"                    Offset="351"  />
-<Column     Name="Number"       Header="Men"                        Offset="562"  />
-<Column     Name="Combat"       Header="Combat"                     Offset="667"  />
-<Column     Name="Magic"        Header="Magic"                      Offset="772"  />
-<Column     Name="Intelligence" Header="Intel."                     Offset="877"  />
-<Column     Name="Agility"      Header="Agility"                    Offset="982"  />
-<Column     Name="Constitution" Header="Tough"                      Offset="1087"  />
-<Column     Name="Strength"     Header="Strength"                   Offset="1192"  />
-<Column     Name="Service"      Header="Service"                    Offset="1297"  />
-<Column     Name="Charisma"     Header="Charisma"                   Offset="1402"  />
+<!-- The mission of a gang is picked in its row: a click on the mission cell (or Enter) opens the list of missions. -->
+<ListBox    Name="GangList"                                                 XPos="14"       YPos="56"       Width="1386"     Height="394" FontSize="17" RowHeight="30" Border="1" Events="true" Multi="true" ShowHeaders="true" HeaderDiv="true" HeaderClicksSort="true" >
+<Column     Name="GangName"     Header="Gang"                       Offset="0"  />
+<Column     Name="Mission"      Header="Mission"                    Offset="250"   Picker="true" />
+<Column     Name="Number"       Header="Men"                        Offset="500"  />
+<Column     Name="Weapons"      Header="Weapons"                    Offset="556"  />
+<Column     Name="Combat"       Header="Combat"                     Offset="644"  />
+<Column     Name="Magic"        Header="Magic"                      Offset="730"  />
+<Column     Name="Intelligence" Header="Intel."                     Offset="816"  />
+<Column     Name="Agility"      Header="Agility"                    Offset="902"  />
+<Column     Name="Constitution" Header="Tough"                      Offset="988"  />
+<Column     Name="Strength"     Header="Strength"                   Offset="1074"  />
+<Column     Name="Service"      Header="Service"                    Offset="1160"  />
+<Column     Name="Charisma"     Header="Charisma"                   Offset="1246"  />
 </ListBox>
 
-<Image      Name="FireArrow"            File="imgArrowDown.png"             XPos="70"       YPos="598"      Width="84"      Height="62"  Dir="Widgets"/>
-<Button     Name="GangFireButton"       Label="Fire" Icon="dismiss" Style="danger"                        XPos="56"       YPos="661"      Width="112"      Height="45" Tooltip="Fire gang" TooltipText="Dismiss the selected gang."/>
-<Image      Name="HireArrow"            File="imgArrowLeft.png"             XPos="273"      YPos="696"      Width="45"      Height="112"  Dir="Widgets"/>
-<Button     Name="GangHireButton"       Label="Hire" Icon="user-check" Style="secondary"                        XPos="163"      YPos="731"      Width="112"      Height="45" Tooltip="Hire gang" TooltipText="Hire the selected gang from the gangs for hire." Shortcut="Space"/>
+<Text       Name="GangLegend"           Text="Red rows: fewer than 6 men. Orange: fewer than 6 men on training or service, which work with fewer."  XPos="14"  YPos="456"  Width="1386"  Height="28"  FontSize="15"  Color="TextMutedColor" />
 
-<ListBox    Name="RecruitList"                                              XPos="295"      YPos="633"      Width="1265"     Height="256" FontSize="17" RowHeight="30" Border="1" Events="true" Multi="true" ShowHeaders="true" HeaderDiv="true" HeaderClicksSort="true" >
-<Column     Name="GangName"     Header="Recruitable Gang"           Offset="0"  />
-<Column     Name="Number"       Header="Men"                        Offset="281"  />
-<Column     Name="Combat"       Header="Combat"                     Offset="386"  />
-<Column     Name="Magic"        Header="Magic"                      Offset="491"  />
-<Column     Name="Intelligence" Header="Intel."                     Offset="596"  />
-<Column     Name="Agility"      Header="Agility"                    Offset="701"  />
-<Column     Name="Constitution" Header="Tough"                      Offset="806"  />
-<Column     Name="Strength"     Header="Strength"                   Offset="911"  />
-<Column     Name="Service"      Header="Service"                    Offset="1016"  />
-<Column     Name="Charisma"     Header="Charisma"                   Offset="1121"  />
+<!-- what can be done with the selected gangs; firing, which cannot be undone, is red and on the right -->
+<Button     Name="WeaponUpButton"       Label="Upgrade weapons" Icon="security" Style="secondary"            XPos="14"       YPos="492"      Width="250"      Height="45" Tooltip="Upgrade weapons" TooltipText="Better weapons for the selected gangs help them win fights."/>
+<Text       Name="WeaponDescription"    Text=""                             XPos="280"      YPos="502"      Width="860"     Height="30" FontSize="18"  />
+<Button     Name="GangFireButton"       Label="Fire gang" Icon="dismiss" Style="danger"                      XPos="1180"     YPos="492"      Width="220"      Height="45" Tooltip="Fire gang" TooltipText="Dismiss the selected gang. Its men leave for good."/>
+<Image      Name="FireArrow"            File="imgArrowDown.png"             XPos="0"        YPos="0"        Width="40"      Height="40" Dir="Widgets" Hidden="true"/>
+
+<Text       Name="HireHeader"           Text="Gangs for hire"               XPos="14"       YPos="566"      Width="260"     Height="40"     FontSize="26"  />
+<Text       Name="HireHint"             Text=""                             XPos="280"      YPos="576"      Width="880"     Height="30"     FontSize="16"  Color="TextMutedColor" />
+<Button     Name="GangHireButton"       Label="Hire gang" Icon="user-check" Style="primary"                 XPos="1180"     YPos="560"      Width="220"      Height="45" Tooltip="Hire gang" TooltipText="Hire the selected gangs from the gangs for hire. Hiring is free; their mission costs gold each week." Shortcut="Space"/>
+<Image      Name="HireArrow"            File="imgArrowLeft.png"             XPos="0"        YPos="0"        Width="40"      Height="40" Dir="Widgets" Hidden="true"/>
+
+<ListBox    Name="RecruitList"                                              XPos="14"       YPos="616"      Width="1386"     Height="334" FontSize="17" RowHeight="30" Border="1" Events="true" Multi="true" ShowHeaders="true" HeaderDiv="true" HeaderClicksSort="true" >
+<Column     Name="GangName"     Header="Gang"                       Offset="0"  />
+<Column     Name="Number"       Header="Men"                        Offset="500"  />
+<Column     Name="Weapons"      Header="Weapons"                    Offset="556"  />
+<Column     Name="Combat"       Header="Combat"                     Offset="644"  />
+<Column     Name="Magic"        Header="Magic"                      Offset="730"  />
+<Column     Name="Intelligence" Header="Intel."                     Offset="816"  />
+<Column     Name="Agility"      Header="Agility"                    Offset="902"  />
+<Column     Name="Constitution" Header="Tough"                      Offset="988"  />
+<Column     Name="Strength"     Header="Strength"                   Offset="1074"  />
+<Column     Name="Service"      Header="Service"                    Offset="1160"  />
+<Column     Name="Charisma"     Header="Charisma"                   Offset="1246"  />
 </ListBox>
 
-<Text       Name="txtMissions"          Text="Available Missions"           XPos="1588"     YPos="60"        Width="281"     Height="45"  FontSize="25"  />
-<ListBox    Name="MissionList"                                              XPos="1588"     YPos="110"       Width="281"     Height="340" FontSize="17" RowHeight="30" Border="1"          Events="true"  />
-<Text       Name="MissionDescription"   Text=""                             XPos="1588"     YPos="460"      Width="281"     Height="162" FontSize="17"  />
+<!-- right column: the mission of the selected gang, supplies, catacomb loot -->
+<Text       Name="txtMissions"          Text=""                             XPos="1428"     YPos="56"       Width="441"     Height="40"  FontSize="26"  />
+<Text       Name="MissionDescription"   Text=""                             XPos="1428"     YPos="100"      Width="441"     Height="300" FontSize="16"  />
+<!-- hidden: keeps the W and S keys that step the mission of the selected gangs -->
+<ListBox    Name="MissionList"                                              XPos="1428"     YPos="100"      Width="200"     Height="400" FontSize="17" RowHeight="30" Border="1"          Events="true"  />
 
-<Text       Name="WeaponDescription"    Text="Weapon Level: 0"              XPos="1124"      YPos="949"      Width="422"     Height="45" FontSize="18"  />
-<Button     Name="WeaponUpButton"       Label="Weapons" Icon="plus" Style="secondary"                       XPos="1195"     YPos="982"      Width="112"      Height="45" Tooltip="Upgrade weapons" TooltipText="Better weapons for the selected gangs help them win fights."/>
+<Text       Name="SuppliesHeader"       Text="Supplies"                     XPos="1428"     YPos="420"      Width="441"     Height="40"     FontSize="26"  />
+<Text       Name="HealPotDescription"   Text=""                             XPos="1428"     YPos="466"      Width="441"     Height="30" FontSize="17"  />
+<Button     Name="BuyHealPotButton"     Label="Buy 1" Icon="buy" Style="secondary"                       XPos="1428"     YPos="500"      Width="130"      Height="42" Tooltip="Buy 1 healing potion" TooltipText="Gangs use them to heal their men after fights. You can keep up to 200."/>
+<Button     Name="BuyHealPotButton10"   Label="Buy 10" Icon="buy" Style="secondary"                      XPos="1572"     YPos="500"      Width="130"      Height="42" Tooltip="Buy 10 healing potions" TooltipText="Gangs use them to heal their men after fights. You can keep up to 200."/>
+<Button     Name="BuyHealPotButton20"   Label="Buy 20" Icon="buy" Style="secondary"                      XPos="1716"     YPos="500"      Width="130"      Height="42" Tooltip="Buy 20 healing potions" TooltipText="Gangs use them to heal their men after fights. You can keep up to 200."/>
+<Checkbox   Name="AutoBuyHealToggle"    Text="Restock to this number every week"  XPos="1428"  YPos="552"      Width="22"      Height="22" FontSize="16" Tooltip="Restock healing potions" TooltipText="Every week, buy potions back up to the number you have now." />
 
-<Text       Name="HealPotDescription"   Text="Heal Potions (10g each): 0"   XPos="1588"      YPos="562"      Width="281"     Height="45" FontSize="18"  />
-<Button     Name="BuyHealPotButton"     Label="Buy" Icon="buy" Style="secondary"                         XPos="1609"      YPos="591"      Width="101"      Height="45" Tooltip="Buy 1 healing potion" TooltipText="Gangs use them to heal their men after fights. You can keep up to 200."/>
-<Button     Name="BuyHealPotButton10"   Label="Buy 10" Icon="buy" Style="secondary"                       XPos="1609"      YPos="647"      Width="101"      Height="45" Tooltip="Buy 10 healing potions" TooltipText="Gangs use them to heal their men after fights. You can keep up to 200."/>
-<Button     Name="BuyHealPotButton20"   Label="Buy 20" Icon="buy" Style="secondary"                       XPos="1733"      YPos="647"      Width="101"      Height="45" Tooltip="Buy 20 healing potions" TooltipText="Gangs use them to heal their men after fights. You can keep up to 200."/>
-<Checkbox   Name="AutoBuyHealToggle"    Text="Auto Buy"                     XPos="1729"      YPos="600"      Width="22"      Height="22" FontSize="17" Tooltip="Auto buy healing potions" TooltipText="Every week, buy potions back up to the number you have now." />
+<Text       Name="NetDescription"       Text=""                             XPos="1428"     YPos="598"      Width="441"     Height="30" FontSize="17"  />
+<Button     Name="BuyNetsButton"        Label="Buy 1" Icon="buy" Style="secondary"                       XPos="1428"     YPos="632"      Width="130"      Height="42" Tooltip="Buy 1 net" TooltipText="Gangs use nets to catch girls when kidnapping, recapturing runaways or exploring the catacombs. You can keep up to 60."/>
+<Button     Name="BuyNetsButton10"      Label="Buy 10" Icon="buy" Style="secondary"                      XPos="1572"     YPos="632"      Width="130"      Height="42" Tooltip="Buy 10 nets" TooltipText="Gangs use nets to catch girls when kidnapping, recapturing runaways or exploring the catacombs. You can keep up to 60."/>
+<Button     Name="BuyNetsButton20"      Label="Buy 20" Icon="buy" Style="secondary"                      XPos="1716"     YPos="632"      Width="130"      Height="42" Tooltip="Buy 20 nets" TooltipText="Gangs use nets to catch girls when kidnapping, recapturing runaways or exploring the catacombs. You can keep up to 60."/>
+<Checkbox   Name="AutoBuyNetsToggle"    Text="Restock to this number every week"  XPos="1428"  YPos="684"      Width="22"      Height="22" FontSize="16" Tooltip="Restock nets" TooltipText="Every week, buy nets back up to the number you have now." />
 
-<Text       Name="NetDescription"       Text="Nets (5g each): 0"            XPos="1588"      YPos="773"      Width="281"     Height="45" FontSize="18"  />
-<Button     Name="BuyNetsButton"        Label="Buy" Icon="buy" Style="secondary"                         XPos="1609"      YPos="802"      Width="101"      Height="45" Tooltip="Buy 1 net" TooltipText="Gangs use nets to catch girls when kidnapping, recapturing runaways or exploring the catacombs. You can keep up to 60."/>
-<Button     Name="BuyNetsButton10"      Label="Buy 10" Icon="buy" Style="secondary"                       XPos="1609"      YPos="858"      Width="101"      Height="45" Tooltip="Buy 10 nets" TooltipText="Gangs use nets to catch girls when kidnapping, recapturing runaways or exploring the catacombs. You can keep up to 60."/>
-<Button     Name="BuyNetsButton20"      Label="Buy 20" Icon="buy" Style="secondary"                       XPos="1733"      YPos="858"      Width="101"      Height="45" Tooltip="Buy 20 nets" TooltipText="Gangs use nets to catch girls when kidnapping, recapturing runaways or exploring the catacombs. You can keep up to 60."/>
-<Checkbox   Name="AutoBuyNetsToggle"    Text="Auto Buy"                     XPos="1729"      YPos="811"      Width="22"      Height="22" FontSize="17" Tooltip="Auto buy nets" TooltipText="Every week, buy nets back up to the number you have now." />
-
-
-<Text       Name="Catacombs" Text="Catacombs Missions: Get What Percents"   XPos="211"       YPos="914"      Width="562"     Height="22" FontSize="18"  />
-<Slider     Name="GirlsPercSlider"                                          XPos="176"       YPos="949"      Width="633"     MinValue="0"        MaxValue="100" Value="0" Increment="10" LiveUpdate="true" Hidden="false" Disabled="false" Tooltip="Catacomb loot: girls" TooltipText="What gangs on catacomb missions try to bring back: girls up to the first handle, items up to the second, beasts for the rest." />
-<Text       Name="GangGetsGirls"        Text="Girls : 34%"                  XPos="176"       YPos="968"      Width="211"     Height="22" FontSize="18"  />
-<Text       Name="GangGetsItems"        Text="Items : 33%"                  XPos="387"      YPos="968"      Width="211"     Height="22" FontSize="18"  />
-<Text       Name="GangGetsBeast"        Text="Beast : 33%"                  XPos="597"      YPos="968"      Width="211"     Height="22" FontSize="18"  />
-<Slider     Name="ItemsPercSlider"                                          XPos="176"       YPos="1005"      Width="633"     MinValue="0"        MaxValue="100" Value="0" Increment="10" LiveUpdate="true" Hidden="false" Disabled="false" Tooltip="Catacomb loot: items" TooltipText="What gangs on catacomb missions try to bring back: girls up to the first handle, items up to the second, beasts for the rest." />
+<!-- the two handles split the bar: girls up to the first, items up to the second, beasts for the rest -->
+<Text       Name="Catacombs"            Text="Catacomb loot"                XPos="1428"     YPos="736"      Width="441"     Height="40" FontSize="26"  Tooltip="Catacomb loot" TooltipText="What gangs exploring the catacombs try to bring back: girls up to the first handle, items up to the second, beasts for the rest." />
+<Slider     Name="GirlsPercSlider"                                          XPos="1428"     YPos="784"      Width="441"     MinValue="0"        MaxValue="100" Value="0" Increment="10" LiveUpdate="true" Hidden="false" Disabled="false" Tooltip="Catacomb loot: girls" TooltipText="What gangs on catacomb missions try to bring back: girls up to the first handle, items up to the second, beasts for the rest." />
+<Text       Name="LootBar"              Text=""                             XPos="1428"     YPos="812"      Width="441"     Height="14" FontSize="10"  />
+<Slider     Name="ItemsPercSlider"                                          XPos="1428"     YPos="834"      Width="441"     MinValue="0"        MaxValue="100" Value="0" Increment="10" LiveUpdate="true" Hidden="false" Disabled="false" Tooltip="Catacomb loot: items" TooltipText="What gangs on catacomb missions try to bring back: girls up to the first handle, items up to the second, beasts for the rest." />
+<Text       Name="GangGetsGirls"        Text=""                             XPos="1428"     YPos="868"      Width="147"     Height="26" FontSize="17"  Color="TextBrassColor" />
+<Text       Name="GangGetsItems"        Text=""                             XPos="1575"     YPos="868"      Width="147"     Height="26" FontSize="17"  Color="TextInfoColor" />
+<Text       Name="GangGetsBeast"        Text=""                             XPos="1722"     YPos="868"      Width="147"     Height="26" FontSize="17"  Color="TextGainColor" />
 
 <Button     Name="BackButton"           Label="Back" Icon="back" Style="secondary"                        XPos="1588"      YPos="970"      Width="281"     Height="56"       PushWindow="<back>" />
 </Screen>

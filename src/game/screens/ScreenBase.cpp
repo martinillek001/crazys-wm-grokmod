@@ -251,16 +251,21 @@ void cGangsScreenBase::set_ids() {
     m_GangGetsGirls_id   = get_id("GangGetsGirls");
     m_GangGetsItems_id   = get_id("GangGetsItems");
     m_GangHireBtn_id     = get_id("GangHireButton");
+    m_GangLegend_id      = get_id("GangLegend");
     m_GangList_id        = get_id("GangList");
     m_GirlsPercSlider_id = get_id("GirlsPercSlider");
     m_Gold_id            = get_id("Gold");
     m_HealPotDescription_id = get_id("HealPotDescription");
     m_HireArrow_id       = get_id("HireArrow");
+    m_HireHeader_id      = get_id("HireHeader");
+    m_HireHint_id        = get_id("HireHint");
     m_ItemsPercSlider_id = get_id("ItemsPercSlider");
+    m_LootBar_id         = get_id("LootBar");
     m_MissionDescription_id = get_id("MissionDescription");
     m_MissionList_id     = get_id("MissionList");
     m_NetDescription_id  = get_id("NetDescription");
     m_RecruitList_id     = get_id("RecruitList");
+    m_SuppliesHeader_id  = get_id("SuppliesHeader");
     m_TotalCost_id       = get_id("TotalCost");
     m_TxtControlledGangs_id = get_id("txtControlledGangs");
     m_TxtMissions_id     = get_id("txtMissions");
@@ -485,16 +490,10 @@ void cMovieMarketScreenBase::set_ids() {
 cPlayerOfficeScreenBase::cPlayerOfficeScreenBase() : cGameWindow("player_office_screen.xml") { };
 
 void cPlayerOfficeScreenBase::set_ids() {
-    m_Background_id      = get_id("Background");
-    m_BuildingList_id    = get_id("BuildingList");
     m_BuyInteract10_id   = get_id("BuyInteract10");
     m_BuyInteract_id     = get_id("BuyInteract");
-    m_D_id               = get_id("d");
-    m_DateLbl_id         = get_id("DateLbl");
     m_Dungeon_id         = get_id("Dungeon");
     m_GangManagement_id  = get_id("Gang Management");
-    m_InfoLbl_id         = get_id("InfoLbl");
-    m_InteractText_id    = get_id("InteractText");
     m_InventoryBtn_id    = get_id("InventoryButton");
     m_Menu_id            = get_id("Menu");
     m_NextWeek_id        = get_id("Next Week");

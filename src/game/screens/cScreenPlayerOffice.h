@@ -19,16 +19,76 @@
 
 #pragma once
 
+#include <memory>
+#include <vector>
 #include "ScreenBase.h"
 
+class cOfficeView;
+class cBuilding;
+struct sGirl;
+struct sOfficeAlert;
+struct sOfficeCard;
+struct sOfficeContent;
+
+/*!
+ * \brief The office: an overview of the empire.
+ * \details What needs the player first (hurt girls, filthy buildings, money lost, free rooms, ...), each with buttons
+ * that go where it can be fixed; the buildings with their girls, filth, security and profit; the money of last week;
+ * and cards for the objective, the gangs, the dungeon and the player. The view (cOfficeView) draws it; this screen
+ * reads the game and says what the buttons do. The game is the same as before: only the way it is shown changed.
+ */
 class cScreenPlayerOffice : public screens::cPlayerOfficeScreenBase
 {
 public:
     cScreenPlayerOffice();
+    ~cScreenPlayerOffice() override;
 
     void init(bool back) override;
+    void process() override;
+
+    void Draw(const CGraphics& gfx) override;
+    void MouseClick(int x, int y, bool down) override;
+    void MouseWheel(int x, int y, bool down) override;
+    void UpdateWindow(int x, int y) override;
+    void OnKeyPress(SDL_Keysym keysym) override;
+    bool GetCustomTooltip(int x, int y, const void*& key, sTooltipContent& content) const override;
+
+    /// Reads the game again.
+    void refresh();
+
+    // for tests
+    cOfficeView& view() { return *m_View; }
+    int buy_button() const { return m_BuyInteract_id; }
+    int buy10_button() const { return m_BuyInteract10_id; }
+    int summary_button() const { return m_TurnSummary_id; }
+    int rules_button() const { return m_Settings_id; }
+    int menu_button() const { return m_Menu_id; }
+
 private:
     void setup_callbacks() override;
 
     void buy_interactions(int num);
+    void update_area();
+    void place_widgets();
+    bool widget_at(int x, int y) const;
+    std::vector<long long> signature() const;
+
+    sOfficeContent build();
+    std::vector<sOfficeAlert> build_alerts();
+    sOfficeCard objective_card();
+    sOfficeCard gangs_card();
+    sOfficeCard dungeon_card();
+    sOfficeCard player_card();
+
+    // what the buttons do
+    void open_girl(const std::shared_ptr<sGirl>& girl, cBuilding* building);
+    void open_girls(cBuilding* building);
+    void manage(cBuilding* building);
+    void open_summary(bool important);
+    void open_town(const char* place);
+    void walk_around();
+
+    std::unique_ptr<cOfficeView> m_View;
+    std::vector<long long> m_Signature;
+    bool m_ClickOnWidget = false;
 };

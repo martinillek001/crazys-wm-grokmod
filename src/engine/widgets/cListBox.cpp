@@ -17,6 +17,7 @@
 * along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 #include <algorithm>
+#include <cctype>
 #include <map>
 
 #include <SDL_timer.h>              // needed to detect double clicks
@@ -30,6 +31,7 @@
 #include "interface/cTheme.h"
 #include "theme_ids.h"
 #include "interface/cNineSlice.h"
+#include "interface/constants.h"
 using namespace widgets_theme;
 
 namespace {
@@ -139,6 +141,7 @@ cListBox::cListBox(cInterfaceWindow* parent, int ID, int x, int y, int width, in
     }
 
     m_MultiSelect = MultiSelect;
+    m_Gutter = GetTheme().ui_px(18);
 
     m_Divider.h = m_eHeight - (m_BorderSize * 2) - 3;
     m_Divider.y = m_BorderSize + 1;
@@ -232,7 +235,9 @@ bool cListBox::HasMultiSelected() const
 bool cListBox::IsOver(int x, int y) const
 {
     if(x > m_XPos && y > m_YPos && x < m_XPos + m_Width && y < m_YPos + m_Height) {
-        return (m_ShowHeaders && y < m_YPos + m_BorderSize + m_RowHeight) || x < m_XPos + m_Width - 15;
+        // the strip on the right belongs to the scrollbar, when there is one
+        const bool scrolls = m_ScrollBar && m_ScrollBar->m_ItemsTotal > m_ScrollBar->m_ItemsVisible;
+        return (m_ShowHeaders && y < m_YPos + m_BorderSize + m_RowHeight) || x < m_XPos + m_Width - (scrolls ? 15 : 0);
     }
     return false;
 }
@@ -280,8 +285,8 @@ bool cListBox::HandleClick(int x, int y, bool press)
         for (auto& column : m_Columns) {
             if (column.skip) continue;
 
-            int x_start = column.offset - 3;
-            if (x >= m_XPos + x_start && x <= m_XPos + x_start + column.width) {
+            int x_start = cell_x(column) - 3;
+            if (x >= x_start && x <= x_start + column.width) {
                 HandleColumnHeaderClick(column);
                 return true;
             }
@@ -428,6 +433,98 @@ auto cListBox::FindItemAtPosition(int x, int y) -> item_list_t::iterator {
     return m_Items.end();
 }
 
+int cListBox::cell_x(const sColumnData& column) const {
+    return m_XPos + m_BorderSize + 1 + m_Gutter + column.offset;
+}
+
+int cListBox::rows_right() const {
+    // the rows leave room for the scrollbar only when it is there, that is, when they do not all fit
+    const bool scrolls = m_ScrollBar && m_ScrollBar->m_ItemsTotal > m_ScrollBar->m_ItemsVisible;
+    return m_XPos + m_BorderSize + m_eWidth - (scrolls ? 16 : 0);
+}
+
+namespace {
+    /// The states of a row (COLOR_WARNING, ...): a bright colour for the bar on its left and an icon, so that the
+    /// state can be told without the colour.
+    struct sRowState {
+        sColor color{0, 0, 0};
+        const char* icon = nullptr;
+    };
+    bool row_state(int color, sRowState& state) {
+        switch (color) {
+            case COLOR_WARNING:   state = {sColor{0xEF, 0x6B, 0x6F}, "warning"}; return true;
+            case COLOR_EMPHASIS:  state = {sColor{0x6A, 0xA8, 0xE0}, "star"};    return true;
+            case COLOR_POSITIVE:  state = {sColor{0x4C, 0xBF, 0x82}, "check"};   return true;
+            case COLOR_ATTENTION: state = {sColor{0xEE, 0x8A, 0x3C}, "bell"};    return true;
+            default: return false;
+        }
+    }
+    const sColor BRASS{0xD9, 0xA4, 0x41};
+
+    /// Draws a text with its left edge at x, in the middle of a line, cut at `right`.
+    void draw_cut(const cSurface& text, int x, int mid, int right) {
+        if (!text || x >= right) return;
+        SDL_Rect clip{0, 0, std::min(text.GetWidth(), right - x), text.GetHeight()};
+        text.DrawSurface(x, mid - text.GetHeight() / 2, &clip);
+    }
+}
+
+void cListBox::draw_header() {
+    const cTheme& theme = GetTheme();
+    cUIKit& kit = window_manager().GetUIKit();
+    const int x = m_XPos + m_BorderSize;
+    const int y = m_YPos + m_BorderSize;
+    const SDL_Rect head{x, y, m_eWidth, m_RowHeight};
+    GetGraphics().FillRect(head, theme.get_color(ListBoxHeaderBackgroundColor, {25, 100, 144}));
+    const sColor line = theme.get_color(ListBoxHeaderBorderColor, HeaderBorderColor);
+    GetGraphics().FillRect(SDL_Rect{x, y + m_RowHeight - 1, m_eWidth, 1}, line);
+
+    const int mid = y + m_RowHeight / 2;
+    const int right = m_HeaderClicksSort ? x + m_eWidth - 16 : rows_right();
+    for (std::size_t i = 0; i < m_Columns.size(); ++i) {
+        const auto& column = m_Columns[i];
+        if (column.skip) continue;
+        const int cx = cell_x(column) + 2;
+        if (m_HeaderDividers && i > 0) {
+            GetGraphics().FillRect(SDL_Rect{cx - 6, y + m_RowHeight / 4, 1, m_RowHeight / 2}, line);
+        }
+        const bool last = i + 1 == m_Columns.size();
+        draw_cut(column.header_gfx, cx, mid, last ? right : std::min(right, cx + column.width - theme.ui_px(8)));
+        // the sorted column: an arrow after its name
+        if (!m_SortedColumn.empty() && m_SortedColumn == column.name) {
+            const int size = std::max(8, std::min(theme.ui_px(12), m_RowHeight - 8));
+            const int ax = cx + column.header_gfx.GetWidth() + theme.ui_px(4);
+            if (ax + size <= right) {
+                if (const cSurface& arrow = kit.icon(m_SortedDescending ? "chevron-down" : "chevron-up")) {
+                    arrow.DrawTinted(ax, mid - size / 2, size, size, BRASS);
+                }
+            }
+        }
+    }
+    // the corner over the scrollbar puts the rows back in their own order
+    if (m_HeaderClicksSort && !m_SortedColumn.empty()) {
+        const int size = std::max(8, std::min(theme.ui_px(12), m_RowHeight - 8));
+        if (const cSurface& reset = kit.icon("close")) {
+            reset.DrawTinted(x + m_eWidth - 8 - size / 2, mid - size / 2, size, size, sColor{0x9A, 0x8F, 0xA5});
+        }
+    }
+}
+
+void cListBox::draw_state(int color, const SDL_Rect& row, bool selected) {
+    sRowState state;
+    if (!row_state(color, state)) return;
+    // on the stronger colour of a selected row, the icon is light
+    const sColor icon_color = selected ? sColor{0xF2, 0xEC, 0xE4} : state.color;
+    const cTheme& theme = GetTheme();
+    // a bar on the left and the icon in the space before the first column
+    GetGraphics().FillRect(SDL_Rect{row.x, row.y, std::max(2, theme.ui_px(3)), row.h}, state.color);
+    const int size = std::max(8, std::min(theme.ui_px(14), row.h - 6));
+    if (const cSurface& icon = window_manager().GetUIKit().icon(state.icon)) {
+        const int x = row.x + std::max(2, theme.ui_px(3)) + (m_Gutter - std::max(2, theme.ui_px(3)) - size) / 2;
+        icon.DrawTinted(x, row.y + (row.h - size) / 2, size, size, icon_color);
+    }
+}
+
 void cListBox::DrawWidget(const CGraphics& gfx)
 {
     if (m_ScrollChange >= 0)
@@ -437,76 +534,59 @@ void cListBox::DrawWidget(const CGraphics& gfx)
         m_ScrollBar->SetTopValue(m_Position);
     }
 
-    SDL_Rect offset;
+    const cTheme& theme = GetTheme();
+    cUIKit& kit = window_manager().GetUIKit();
+    const float scale = theme.ui_scale();
 
-    // draw the box
-    m_Border.DrawSurface(m_XPos, m_YPos);
-    m_Background.DrawSurface(m_XPos + m_BorderSize, m_YPos + m_BorderSize);
+    // the box: a thin frame around the background
+    GetGraphics().FillRect(SDL_Rect{m_XPos, m_YPos, m_Width, m_Height}, theme.get_color(ListBoxBorderColor, BorderColor));
+    GetGraphics().FillRect(SDL_Rect{m_XPos + m_BorderSize, m_YPos + m_BorderSize, m_Width - 2 * m_BorderSize,
+                                    m_Height - 2 * m_BorderSize},
+                           theme.get_color(ListBoxBackgroundColor, BackgroundColor));
 
-    // Show column header box if enabled
-    if (m_ShowHeaders)
-    {
-        offset.x = m_XPos + m_BorderSize;
-        offset.y = m_YPos + m_BorderSize;
+    if (m_ShowHeaders) draw_header();
 
-        // blit to the screen
-        m_HeaderBackground.DrawSurface(m_XPos + m_BorderSize, m_YPos + m_BorderSize);
-
-        m_Font.SetColor(GetTheme().get_color(ListBoxHeaderTextColor, HeaderTextColor));
-
-        // draw the header text
-        for (int i = 0; i < m_Columns.size(); i++)
-        {
-            if (m_Columns[i].skip) continue;
-            if (!m_SortedColumn.empty() && m_SortedColumn == m_Columns[i].name  )
-            {
-                SDL_Rect sort_offset;
-                sort_offset.x = offset.x + m_Columns[i].offset;
-                sort_offset.y = offset.y + 1;
-                if (i == 0) sort_offset.x += 2 + m_BorderSize;
-                m_HeaderSortBack.DrawSurface(sort_offset.x, sort_offset.y);
-            }
-            m_Columns[i].header_gfx.DrawSurface(offset.x + 3 + m_Columns[i].offset, offset.y + 3);
-        }
-
-        m_Font.SetColor(GetTheme().get_color(ListBoxTextColor, TextColor));
-    }
-
-    // draw the elements
+    // the rows
+    const int left = m_XPos + m_BorderSize;
+    const int right = rows_right();
+    const int top = m_YPos + m_BorderSize + (m_ShowHeaders ? m_RowHeight : 0);
+    const int bar = std::max(2, theme.ui_px(3));
     int pos = 0;
     for (auto item = m_Items.begin(); item != m_Items.end(); ++item, ++pos)
     {
         if ((pos - m_Position) < 0) continue;
         if ((pos - m_Position) >= m_NumDrawnElements) break;
+        const int line = pos - m_Position;
+        const SDL_Rect row{left, top + m_RowHeight * line, right - left, m_RowHeight};
+        const int color = (item->m_Color >= 0 && item->m_Color < (int)m_ElementBackgrounds.size()) ? item->m_Color : 0;
 
-        // Draw the window
-        offset.x = m_XPos + m_BorderSize;
-        offset.y = (m_YPos + m_BorderSize) + (m_RowHeight*(pos - m_Position));
-        if (m_ShowHeaders) // Account for headers if shown
-            offset.y += m_RowHeight;
-
-        // blit to the screen
-        m_ElementBorder.DrawSurface(offset.x, offset.y);
-
-        offset.x = offset.x + 1;
-        offset.y = offset.y + 1;
         if (item->m_Selected) {
-            m_SelectedElementBackgrounds[item->m_Color].DrawSurface(offset.x, offset.y);
-        } else {
-            m_ElementBackgrounds[item->m_Color].DrawSurface(offset.x, offset.y);
+            // the selected rows: the colour of their state, a little stronger, and a brass bar
+            GetGraphics().FillRect(row, theme.get_color(ElementSelected[color], ElementSelectedColors[color]));
+        } else if (color != COLOR_NEUTRAL) {
+            GetGraphics().FillRect(row, theme.get_color(ElementBackgrounds[color], ElementBackgroundColors[color]));
+        } else if (line % 2 == 1) {
+            if (const cNineSlice& zebra = kit.get("row_zebra")) zebra.Draw(row.x, row.y, row.w, row.h, scale);
         }
+        if (!item->m_Selected && item->m_ID == m_HoverListRow) {
+            if (const cNineSlice& hover = kit.get("row_hover")) hover.Draw(row.x, row.y, row.w, row.h, scale);
+        }
+        draw_state(color, row, item->m_Selected);
+        if (item->m_Selected) GetGraphics().FillRect(SDL_Rect{row.x, row.y, bar, row.h}, BRASS);
 
-        // draw the text
+        // the text, in the middle of the row, cut at the scrollbar
+        const int mid = row.y + row.h / 2;
         for (auto& column : m_Columns)
         {
             if (column.skip) continue;
             auto& pre_rendered = item->m_PreRendered.at(column.sort);
             if (column.picker) {
-                draw_picker_cell(*item, offset.x, offset.y, column, pre_rendered);
+                draw_picker_cell(*item, left + 1 + m_Gutter, row.y + 1, column, pre_rendered);
                 continue;
             }
-            if(pre_rendered)
-                pre_rendered.DrawSurface(offset.x + 2 + column.offset, offset.y + 1);
+            const int cx = cell_x(column) + 2;
+            const bool last = &column == &m_Columns.back();
+            draw_cut(pre_rendered, cx, mid, last ? right : std::min(right, cx + column.width - theme.ui_px(4)));
         }
     }
 }
@@ -713,17 +793,19 @@ void cListBox::DefineColumns(std::vector<std::string> name, std::vector<std::str
 {
     m_Columns.clear();
 
-    m_Font.SetColor(GetTheme().get_color(ListBoxHeaderTextColor, HeaderTextColor));
-
-    m_Font.SetFontBold(true);
+    // the headers: small capitals in the semibold font of the kit, quieter than the rows
+    const int header_size = std::max(9, m_FontSize * 3 / 4);
+    cFont header_font = GetGraphics().LoadFont(GetTheme().ui_font(EFontWeight::SEMIBOLD), header_size);
+    header_font.SetColor(GetTheme().get_color(ListBoxHeaderTextColor, HeaderTextColor));
     for (int i = 0; i < name.size(); i++)
     {
         int left = offset[i];
         int right = i == name.size() - 1 ? m_eWidth : offset[i + 1];
-        auto gfx = m_Font.RenderText(header[i]);
+        std::string caps = header[i];
+        for (auto& c : caps) c = (char)std::toupper((unsigned char)c);
+        auto gfx = header_font.RenderText(caps);
         m_Columns.emplace_back(sColumnData{std::move(name[i]), std::move(header[i]), left, right - left, i, skip[i], false, gfx});
     }
-    m_Font.SetFontBold(false);
 
     if (!m_HeaderDividers || !m_ShowHeaders) return;
 
@@ -1085,7 +1167,7 @@ void cListBox::SetCellClickCallback(std::function<void(int, const std::string&)>
 const sColumnData* cListBox::ColumnAt(int x) const {
     for (auto& column : m_Columns) {
         if (column.skip) continue;
-        int start = m_XPos + m_BorderSize + 1 + column.offset - 3;
+        int start = cell_x(column) - 3;
         if (x >= start && x < start + column.width) return &column;
     }
     return nullptr;
@@ -1110,7 +1192,7 @@ SDL_Rect cListBox::GetCellRect(int id, const std::string& column_name) const {
     if (pos >= (int)m_Items.size() || pos < m_Position || pos - m_Position >= m_NumDrawnElements) {
         return SDL_Rect{0, 0, 0, 0};
     }
-    int row_x = m_XPos + m_BorderSize + 1;
+    int row_x = m_XPos + m_BorderSize + 1 + m_Gutter;
     int row_y = m_YPos + m_BorderSize + m_RowHeight * (pos - m_Position) + 1;
     if (m_ShowHeaders) row_y += m_RowHeight;
     if (column->picker) return picker_cell(row_x, row_y, *column);
@@ -1120,7 +1202,12 @@ SDL_Rect cListBox::GetCellRect(int id, const std::string& column_name) const {
 void cListBox::HandleMouseMove(bool over, int x, int y) {
     m_HoverRow = -1;
     m_HoverColumn.clear();
+    m_HoverListRow = -1;
     if (!over) return;
+    if (x < rows_right()) {
+        auto row = FindItemAtPosition(x - m_XPos, y - m_YPos);
+        if (row != m_Items.end()) m_HoverListRow = row->m_ID;
+    }
     const sColumnData* column = ColumnAt(x);
     if (!column || !column->picker) return;
     auto item = FindItemAtPosition(x - m_XPos, y - m_YPos);

@@ -18,6 +18,7 @@
 */
 #include "cScreenTurnSummary.h"
 #include <algorithm>
+#include <cctype>
 #include <functional>
 #include <map>
 #include "buildings/cBuildingManager.h"
@@ -222,90 +223,118 @@ EventRating studio_rating_default(const sGirl& g)
         return text.substr(start, end - start + 1);
     }
 
-    /// A report of the feed, made from one or more events of the game.
-    struct sMerged {
+    /// A report of the feed: one event of the game, with what the screen needs to show it.
+    struct sPage {
         sFeedReport report;
-        EEventType type = EVENT_NONE;
         sImageSpec image;
         std::shared_ptr<const CombatReport> fight;
-        bool has_summary = false;       ///< a shift that already got its money summary
     };
 
-    sMerged start_report(const CEvent& event, bool picture) {
-        sMerged merged;
+    /// The reports of a subject, and the groups (tabs) they are in.
+    struct sPages {
+        std::vector<sFeedGroup> groups;
+        std::vector<sPage> pages;       ///< the pages of a group follow each other
+    };
+
+    sPage make_page(const CEvent& event, bool picture) {
+        sPage page;
         sEventLabel label = event_label(event.GetEvent());
-        merged.report.label = label.label;
-        merged.report.icon = label.icon;
-        merged.report.text = trimmed(event.GetMessage());
-        merged.report.tone = tone_of(event);
-        merged.report.picture = picture;
-        merged.type = event.GetEvent();
-        merged.image = event.GetImage();
-        merged.fight = event.GetReport();
-        return merged;
+        page.report.label = label.label;
+        page.report.icon = label.icon;
+        page.report.text = trimmed(event.GetMessage());
+        page.report.tone = tone_of(event);
+        page.report.picture = picture;
+        page.image = event.GetImage();
+        page.fight = event.GetReport();
+        return page;
     }
 
-    void append(sMerged& merged, const CEvent& event) {
-        std::string text = trimmed(event.GetMessage());
-        if (!text.empty()) merged.report.text += (merged.report.text.empty() ? "" : "\n\n") + text;
-        merged.report.tone = std::max(merged.report.tone, tone_of(event));
+    /// Puts the pages of each group next to each other, the groups in the order they first appear.
+    void order_by_group(sPages& out) {
+        std::stable_sort(out.pages.begin(), out.pages.end(), [](const sPage& a, const sPage& b) {
+            return a.report.group < b.report.group;
+        });
+    }
+
+    /// What a picture shows, e.g. "Oral" or "Waitress"; empty for her profile picture.
+    std::string picture_name(const sImageSpec& image) {
+        if (image.BasicImage == EImageBaseType::PROFILE || image.BasicImage == EImageBaseType::PORTRAIT) return {};
+        std::string name = g_Game->image_lookup().get_display_name(image.BasicImage);
+        if (!name.empty()) name[0] = (char)std::toupper((unsigned char)name[0]);
+        return name;
     }
 
     /*!
-     * A girl's events as reports: each shift is one report with all its customers and the money it made at the end,
-     * and warnings, refusals and good news are reports of their own, so that they stand out. A fight is always a
-     * report of its own, so that it can be watched.
+     * A girl's events, one report each, as the old summary listed them, each with its own picture. They are grouped
+     * into tabs: the day shift (e.g. every customer, then what she earned), the night shift, a refusal, good news, and
+     * "This week" for what is about the whole week.
      */
-    std::vector<sMerged> girl_reports(const cEvents& events) {
-        std::vector<sMerged> out;
-        std::map<EEventType, int> shift;
-        int previous = -1;
+    sPages girl_pages(const cEvents& events) {
+        sPages out;
+        std::map<std::string, int> by_name;
+        auto group = [&](const std::string& label, const std::string& icon) {
+            auto found = by_name.find(label);
+            if (found != by_name.end()) return found->second;
+            out.groups.push_back(sFeedGroup{label, icon});
+            return by_name[label] = (int)out.groups.size() - 1;
+        };
+        int previous_group = -1;
+        EEventType previous_type = EVENT_NONE;
         for (int i = 0; i < events.GetNumEvents(); ++i) {
             const CEvent& event = events.GetMessage(i);
             const EEventType type = event.GetEvent();
-            if (!event.IsCombat()) {
-                if (type == EVENT_SUMMARY && previous >= 0) {
-                    sMerged& last = out[previous];
-                    if (!last.has_summary && last.type != EVENT_SUMMARY && !last.fight) {
-                        append(last, event);
-                        last.has_summary = true;
-                        continue;
-                    }
-                }
-                if (type == EVENT_DAYSHIFT || type == EVENT_NIGHTSHIFT) {
-                    auto found = shift.find(type);
-                    if (found != shift.end() && !out[found->second].has_summary && !out[found->second].fight) {
-                        append(out[found->second], event);
-                        previous = found->second;
-                        continue;
-                    }
-                }
+            sPage page = make_page(event, true);
+            const bool after_work = previous_type == EVENT_DAYSHIFT || previous_type == EVENT_NIGHTSHIFT ||
+                                    previous_type == EVENT_NOWORK;
+            if (type == EVENT_SUMMARY && after_work && previous_group >= 0) {
+                // what a shift earned belongs to the shift
+                page.report.group = previous_group;
+                page.report.sublabel = "Pay";
+            } else if (type == EVENT_SUMMARY) {
+                page.report.group = group("This week", "list");
+                page.report.label = "This week";
+            } else {
+                sEventLabel label = event_label(type);
+                page.report.group = group(label.label, label.icon);
+                if (type == EVENT_DAYSHIFT || type == EVENT_NIGHTSHIFT) page.report.sublabel = picture_name(page.image);
             }
-            out.push_back(start_report(event, true));
-            if (type == EVENT_SUMMARY) out.back().report.label = "This week";
-            previous = (int)out.size() - 1;
-            if (type == EVENT_DAYSHIFT || type == EVENT_NIGHTSHIFT) shift[type] = previous;
+            previous_group = page.report.group;
+            previous_type = type;
+            out.pages.push_back(std::move(page));
         }
+        order_by_group(out);
         return out;
     }
 
-    /// The events of a building, a gang or the rivals as reports: one per kind of event, each fight on its own.
-    std::vector<sMerged> reports_by_type(const cEvents& events, bool picture) {
-        std::vector<sMerged> out;
+    /// The events of a building, a gang or the rivals, one report each, grouped into tabs by their kind.
+    sPages pages_by_type(const cEvents& events, bool picture) {
+        sPages out;
         std::map<EEventType, int> by_type;
         for (int i = 0; i < events.GetNumEvents(); ++i) {
             const CEvent& event = events.GetMessage(i);
-            if (!event.IsCombat()) {
-                auto found = by_type.find(event.GetEvent());
-                if (found != by_type.end() && !out[found->second].fight) {
-                    append(out[found->second], event);
-                    continue;
-                }
+            sPage page = make_page(event, picture);
+            auto found = by_type.find(event.GetEvent());
+            if (found == by_type.end()) {
+                sEventLabel label = event_label(event.GetEvent());
+                out.groups.push_back(sFeedGroup{label.label, label.icon});
+                found = by_type.emplace(event.GetEvent(), (int)out.groups.size() - 1).first;
             }
-            out.push_back(start_report(event, picture));
-            if (!event.IsCombat()) by_type[event.GetEvent()] = (int)out.size() - 1;
+            page.report.group = found->second;
+            if (event.IsCombat()) page.report.sublabel = "Fight";
+            out.pages.push_back(std::move(page));
         }
+        order_by_group(out);
         return out;
+    }
+
+    void add_pages(sPages pages, sFeedEntry& entry, std::vector<sImageSpec>& images,
+                   std::vector<std::shared_ptr<const CombatReport>>& fights) {
+        entry.groups = std::move(pages.groups);
+        for (auto& page : pages.pages) {
+            entry.reports.push_back(std::move(page.report));
+            images.push_back(page.image);
+            fights.push_back(page.fight);
+        }
     }
 
     const char* building_type_name(BuildingType type) {
@@ -435,11 +464,8 @@ void cScreenTurnSummary::rebuild(bool reset)
             entry.key = make_key(1, &building, 0);
             sSubject subject;
             subject.building = &building;
-            for (auto& merged : reports_by_type(building.m_Events, !building.background_image().empty())) {
-                entry.reports.push_back(std::move(merged.report));
-                subject.images.push_back(merged.image);
-                subject.fights.push_back(merged.fight);
-            }
+            add_pages(pages_by_type(building.m_Events, !building.background_image().empty()), entry, subject.images,
+                      subject.fights);
             add(std::move(entry), std::move(subject));
         }
 
@@ -470,11 +496,7 @@ void cScreenTurnSummary::rebuild(bool reset)
             sSubject subject;
             subject.building = &building;
             subject.girl = building.girls().get_ref_counted(girl);
-            for (auto& merged : girl_reports(girl->GetEvents())) {
-                entry.reports.push_back(std::move(merged.report));
-                subject.images.push_back(merged.image);
-                subject.fights.push_back(merged.fight);
-            }
+            add_pages(girl_pages(girl->GetEvents()), entry, subject.images, subject.fights);
             add(std::move(entry), std::move(subject));
         }
     }
@@ -492,11 +514,7 @@ void cScreenTurnSummary::rebuild(bool reset)
         entry.key = make_key(3, gang, 0);
         sSubject subject;
         subject.gang = g;
-        for (auto& merged : reports_by_type(events, false)) {
-            entry.reports.push_back(std::move(merged.report));
-            subject.images.push_back(merged.image);
-            subject.fights.push_back(merged.fight);
-        }
+        add_pages(pages_by_type(events, false), entry, subject.images, subject.fights);
         add(std::move(entry), std::move(subject));
     }
 
@@ -512,11 +530,7 @@ void cScreenTurnSummary::rebuild(bool reset)
         entry.key = make_key(4, girl.get(), 0);
         sSubject subject;
         subject.girl = girl;
-        for (auto& merged : girl_reports(girl->GetEvents())) {
-            entry.reports.push_back(std::move(merged.report));
-            subject.images.push_back(merged.image);
-            subject.fights.push_back(merged.fight);
-        }
+        add_pages(girl_pages(girl->GetEvents()), entry, subject.images, subject.fights);
         add(std::move(entry), std::move(subject));
     }
 
@@ -529,11 +543,7 @@ void cScreenTurnSummary::rebuild(bool reset)
         entry.can_go = false;
         entry.key = make_key(5, nullptr, 0);
         sSubject subject;
-        for (auto& merged : reports_by_type(rivals, false)) {
-            entry.reports.push_back(std::move(merged.report));
-            subject.images.push_back(merged.image);
-            subject.fights.push_back(merged.fight);
-        }
+        add_pages(pages_by_type(rivals, false), entry, subject.images, subject.fights);
         add(std::move(entry), std::move(subject));
     }
 

@@ -181,6 +181,17 @@ void cInterfaceWindowXML::read_listbox_definition(const tinyxml2::XMLElement& el
 void cInterfaceWindowXML::read_text_item(const tinyxml2::XMLElement& el)
 {
     int id;
+    int red = el.IntAttribute("Red", -1);
+    int green = el.IntAttribute("Green", -1);
+    int blue = el.IntAttribute("Blue", -1);
+    // `Color` names a colour of the colour scheme (e.g. "TextMutedColor"); a scheme without it uses its text colour
+    if (const char* color = el.Attribute("Color")) {
+        const cTheme& theme = window_manager().GetTheme();
+        sColor value = theme.get_color(color, theme.get_color("TextColor", {0, 0, 0}));
+        red = value.r;
+        green = value.g;
+        blue = value.b;
+    }
     /*
     *    create the text item
     */
@@ -192,9 +203,7 @@ void cInterfaceWindowXML::read_text_item(const tinyxml2::XMLElement& el)
                 GetStringAttribute(el, "Text"),
                 read_height(el, "FontSize", 11),
                 el.BoolAttribute("ForceScrollbar", false),
-                el.IntAttribute("Red", -1),
-                el.IntAttribute("Green", -1),
-                el.IntAttribute("Blue", -1));
+                red, green, blue);
     /*
     *    make a note of the ID
     */

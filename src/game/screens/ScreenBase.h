@@ -373,16 +373,21 @@ namespace screens {
             int m_GangGetsGirls_id   = -1;
             int m_GangGetsItems_id   = -1;
             int m_GangHireBtn_id     = -1;
+            int m_GangLegend_id      = -1;
             int m_GangList_id        = -1;
             int m_GirlsPercSlider_id = -1;
             int m_Gold_id            = -1;
             int m_HealPotDescription_id = -1;
             int m_HireArrow_id       = -1;
+            int m_HireHeader_id      = -1;
+            int m_HireHint_id        = -1;
             int m_ItemsPercSlider_id = -1;
+            int m_LootBar_id         = -1;
             int m_MissionDescription_id = -1;
             int m_MissionList_id     = -1;
             int m_NetDescription_id  = -1;
             int m_RecruitList_id     = -1;
+            int m_SuppliesHeader_id  = -1;
             int m_TotalCost_id       = -1;
             int m_TxtControlledGangs_id = -1;
             int m_TxtMissions_id     = -1;
@@ -706,16 +711,10 @@ namespace screens {
             virtual void setup_callbacks() = 0;
     
         protected:
-            int m_Background_id      = -1;
-            int m_BuildingList_id    = -1;
             int m_BuyInteract10_id   = -1;
             int m_BuyInteract_id     = -1;
-            int m_D_id               = -1;
-            int m_DateLbl_id         = -1;
             int m_Dungeon_id         = -1;
             int m_GangManagement_id  = -1;
-            int m_InfoLbl_id         = -1;
-            int m_InteractText_id    = -1;
             int m_InventoryBtn_id    = -1;
             int m_Menu_id            = -1;
             int m_NextWeek_id        = -1;

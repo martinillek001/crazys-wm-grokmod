@@ -1053,6 +1053,7 @@ FormattedCellData sGirl::GetDetail(const std::string& detailName) const
     else if (detailName == "Libido")   return mk_num(libido());
     else if (detailName == "Lust")     return mk_num(lust());
     else if (detailName == "Rebel")    return mk_num(rebel());
+    else if (detailName == "Obedience")     return mk_num(obedience());
     else if (detailName == "RefuseChance")    return mk_percent(job_refuse_chance());
     else if (detailName == "Looks")
     {

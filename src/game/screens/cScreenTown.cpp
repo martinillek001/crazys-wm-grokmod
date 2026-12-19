@@ -380,14 +380,15 @@ void cScreenTown::on_lot_action(const sTownLot& lot, int act)
             if (!building) return;
             set_active_building(building);
             m_Map->CloseCard();
-            window_manager().PopAll();
+            // as the Buildings page of the HUD: over the office, where its "Your Office" (Escape) goes back to
+            window_manager().PopToWindow("Player's Office");
             push_window(building->type() == BuildingType::HOUSE ? "Player House" : "Building Management");
             return;
         case ACT_GIRLS:
             if (!building) return;
             set_active_building(building);
             m_Map->CloseCard();
-            window_manager().PopAll();
+            // over the town, so that Back comes back here
             push_window("Girl Management");
             return;
         case ACT_SETUP:

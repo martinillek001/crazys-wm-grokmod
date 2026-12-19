@@ -24,7 +24,7 @@
     <Color Name = "ListBoxHeaderBackground"             R="42"  G="35"  B="51"/>
     <Color Name = "ListBoxHeaderBorder"                 R="117" G="105" B="127"/>
     <Color Name = "ListBoxHeaderBorderH"                R="20"  G="17"  B="26"/>
-    <Color Name = "ListBoxHeaderText"                   R="242" G="236" B="228"/>
+    <Color Name = "ListBoxHeaderText"                   R="185" G="175" B="194"/>
     <Color Name = "ListBoxBorder"                       R="42"  G="35"  B="51"/>
     <Color Name = "ListBoxBackground"                   R="20"  G="17"  B="26"/>
     <Color Name = "ListBoxText"                         R="242" G="236" B="228"/>
@@ -32,16 +32,16 @@
     <Color Name = "ListBoxElementBorderH"               R="117" G="105" B="127"/>
     <Color Name = "ListBoxElementBackground-Neutral"    R="30"  G="25"  B="37"/>
     <Color Name = "ListBoxElementBackground-Neutral2"   R="37"  G="31"  B="45"/>
-    <Color Name = "ListBoxElementBackground-Warning"    R="110" G="38"  B="42"/>
-    <Color Name = "ListBoxElementBackground-Emphasis"   R="34"  G="52"  B="82"/>
-    <Color Name = "ListBoxElementBackground-Positive"   R="28"  G="74"  B="52"/>
-    <Color Name = "ListBoxElementBackground-Attention"  R="112" G="62"  B="24"/>
+    <Color Name = "ListBoxElementBackground-Warning"    R="58"  G="30"  B="38"/>
+    <Color Name = "ListBoxElementBackground-Emphasis"   R="30"  G="38"  B="58"/>
+    <Color Name = "ListBoxElementBackground-Positive"   R="28"  G="48"  B="42"/>
+    <Color Name = "ListBoxElementBackground-Attention"  R="60"  G="42"  B="30"/>
     <Color Name = "ListBoxSelectedElement-Neutral"      R="92"  G="72"  B="38"/>
     <Color Name = "ListBoxSelectedElement-Neutral2"     R="98"  G="77"  B="41"/>
-    <Color Name = "ListBoxSelectedElement-Warning"      R="160" G="52"  B="58"/>
-    <Color Name = "ListBoxSelectedElement-Emphasis"     R="52"  G="82"  B="128"/>
-    <Color Name = "ListBoxSelectedElement-Positive"     R="40"  G="112" B="76"/>
-    <Color Name = "ListBoxSelectedElement-Attention"    R="168" G="92"  B="36"/>
+    <Color Name = "ListBoxSelectedElement-Warning"      R="110" G="38"  B="42"/>
+    <Color Name = "ListBoxSelectedElement-Emphasis"     R="34"  G="52"  B="82"/>
+    <Color Name = "ListBoxSelectedElement-Positive"     R="28"  G="74"  B="52"/>
+    <Color Name = "ListBoxSelectedElement-Attention"    R="112" G="62"  B="24"/>
 
     <Color Name = "MessageBoxBorder"                    R="117" G="105" B="127"/>
     <Color Name = "MessageBoxBackground-Neutral"        R="30"  G="25"  B="37"/>
@@ -52,6 +52,11 @@
     <Color Name = "MessageBoxText"                      R="242" G="236" B="228"/>
 
     <Color Name = "TextColor"                           R="242" G="236" B="228"/>
+    <!-- text that explains or adds detail (XML: Color="TextMutedColor"), and the accents of legends -->
+    <Color Name = "TextMutedColor"                      R="185" G="175" B="194"/>
+    <Color Name = "TextBrassColor"                      R="217" G="164" B="65"/>
+    <Color Name = "TextInfoColor"                       R="106" G="168" B="224"/>
+    <Color Name = "TextGainColor"                       R="76"  G="191" B="130"/>
     <Color Name = "WindowBorder"                        R="42"  G="35"  B="51"/>
     <Color Name = "WindowBackground"                    R="20"  G="17"  B="26"/>
 

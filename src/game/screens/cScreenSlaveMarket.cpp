@@ -30,12 +30,15 @@
 #include "character/cGirlPool.h"
 #include "cGirls.h"
 #include "SlaveMarketPurchase.h"
+#include "widgets/cButton.h"
+#include "cGirlSheet.h"
 
 cScreenSlaveMarket::cScreenSlaveMarket() : m_Purchase(std::make_unique<slave_market::cPurchase>())
 {
     m_SelectedGirl = -1;
     ImageNum       = -1;
-    DetailLevel    = 0;
+    m_Sheet = std::make_unique<cGirlSheetView>();
+    m_Sheet->SetEmptyText("No girl selected");
     sel_pos        = 0;
 }
 
@@ -43,20 +46,8 @@ cScreenSlaveMarket::~cScreenSlaveMarket() = default;
 
 void cScreenSlaveMarket::setup_callbacks()
 {
-    // set up structure with all "release girl to ... " buttons
-    m_ReleaseButtons.emplace_back(RelBtnData{get_id("Brothel0"), BuildingType::BROTHEL, 0});
-    m_ReleaseButtons.emplace_back(RelBtnData{get_id("Brothel1"), BuildingType::BROTHEL, 1});
-    m_ReleaseButtons.emplace_back(RelBtnData{get_id("Brothel2"), BuildingType::BROTHEL, 2});
-    m_ReleaseButtons.emplace_back(RelBtnData{get_id("Brothel3"), BuildingType::BROTHEL, 3});
-    m_ReleaseButtons.emplace_back(RelBtnData{get_id("Brothel4"), BuildingType::BROTHEL, 4});
-    m_ReleaseButtons.emplace_back(RelBtnData{get_id("Brothel5"), BuildingType::BROTHEL, 5});
-    m_ReleaseButtons.emplace_back(RelBtnData{get_id("Brothel6"), BuildingType::BROTHEL, 6});
-    m_ReleaseButtons.emplace_back(RelBtnData{get_id("House"), BuildingType::HOUSE, 0});
-    m_ReleaseButtons.emplace_back(RelBtnData{get_id("Clinic"), BuildingType::CLINIC, 0});
-    m_ReleaseButtons.emplace_back(RelBtnData{get_id("Studio"), BuildingType::STUDIO, 0});
-    m_ReleaseButtons.emplace_back(RelBtnData{get_id("Arena"), BuildingType::ARENA, 0});
-    m_ReleaseButtons.emplace_back(RelBtnData{get_id("Centre"), BuildingType::CENTRE, 0});
-    m_ReleaseButtons.emplace_back(RelBtnData{get_id("Farm"), BuildingType::FARM, 0});
+    // the "send to" row: the player's buildings and the dungeon
+    m_Destinations.add_buttons(*this);
 
     // set button callbacks
     SetButtonCallback(m_BuySlaveBtn_id, [this](){
@@ -66,49 +57,27 @@ void cScreenSlaveMarket::setup_callbacks()
 
     SetButtonHotKey(m_BuySlaveBtn_id, SDLK_SPACE);
 
-    for(const auto& btn: m_ReleaseButtons) {
-        SetButtonCallback(btn.id, [this, btn](){
-            m_TargetBuilding = g_Game->buildings().building_with_type(btn.type, btn.index);
-            update_release_text();});
+    for(const auto& entry: m_Destinations.entries()) {
+        SetButtonCallback(entry.id, [this, entry](){
+            if (cBuilding* building = cDestinationRow::building(entry)) m_TargetBuilding = building;
+            update_release_text();
+        });
     }
 
     SetButtonCallback(m_Dungeon_id, [this]() {
         m_TargetBuilding = nullptr;
-        EditTextItem("Send Girl to: The Dungeon", m_ReleaseTo_id);
-        EditTextItem("", m_RoomsFree_id);
+        update_release_text();
     });
 
-    SetButtonCallback(m_ShowMoreBtn_id, [this]() {
-        sGirl *girl = g_Game->GetSlaveMarket().get_girl(m_SelectedGirl);
-        if(!girl) {
-            EditTextItem("", m_SlaveDetails_id, true);
-            return;
-        }
-        if (DetailLevel == 0)        { DetailLevel = 1; EditTextItem(cGirls::GetMoreDetailsString(*girl, true), m_SlaveDetails_id, true); }
-        else if (DetailLevel == 1)    { DetailLevel = 2; EditTextItem(cGirls::GetThirdDetailsString(*girl), m_SlaveDetails_id, true); }
-        else                        { DetailLevel = 0; EditTextItem(cGirls::GetDetailsString(*girl, true), m_SlaveDetails_id, true); }
-    });
+    // the sheet's tabs and S turn its pages; Shift+S or Ctrl+S shows the job ratings
+    SetButtonCallback(m_ShowMoreBtn_id, [this]() { m_Sheet->NextPage(); });
 
     SetListBoxSelectionCallback(m_SlaveList_id, [this](int sel) { change_selected_girl(sel); });
     SetListBoxHotKeys(m_SlaveList_id, SDLK_a, SDLK_d);
 
     AddKeyCallback(SDLK_s, [this](){
-        sGirl *girl = g_Game->GetSlaveMarket().get_girl(m_SelectedGirl);
-        if(!girl) {
-            EditTextItem("", m_SlaveDetails_id, true);
-            return true;
-        }
-
-        if (is_ctrl_held())
-        {
-            DetailLevel = 2;
-            EditTextItem(cGirls::GetThirdDetailsString(*girl), m_SlaveDetails_id);
-        }
-        else
-        {
-            if (DetailLevel == 0)        { DetailLevel = 1; EditTextItem(cGirls::GetMoreDetailsString(*girl, true), m_SlaveDetails_id); }
-            else                        { DetailLevel = 0; EditTextItem(cGirls::GetDetailsString(*girl, true), m_SlaveDetails_id); }
-        }
+        if (is_ctrl_held() || (SDL_GetModState() & KMOD_SHIFT)) m_Sheet->SetPage(SHEET_JOBS);
+        else m_Sheet->NextPage();
         return true;
     });
 }
@@ -117,6 +86,11 @@ void cScreenSlaveMarket::init(bool back)
 {
     Focused();
     std::stringstream ss;
+
+    // the sheet takes the place of the detail text and the traits; its tabs take the place of "More Details"
+    HideWidget(m_ShowMoreBtn_id, true);
+    HideWidget(m_TraitListT_id, true);
+    show_sheet(nullptr);
 
     //buttons enable/disable
     DisableWidget(m_ShowMoreBtn_id, true);
@@ -129,10 +103,6 @@ void cScreenSlaveMarket::init(bool back)
         m_TargetBuilding = &active_building();
     }
     update_release_text();
-
-    for(const auto& btn: m_ReleaseButtons) {
-        HideWidget(btn.id, g_Game->buildings().num_buildings(btn.type) < btn.index + 1);
-    }
 
     ClearListBox(m_SlaveList_id);    // clear the list
 
@@ -202,7 +172,7 @@ bool cScreenSlaveMarket::buy_slaves()
 
     m_SelectedGirl = -1;
     HideWidget(m_GirlImage_id, true);        // no girl is selected any more, so clear the girl info
-    EditTextItem("No girl selected", m_SlaveDetails_id);
+    show_sheet(nullptr);
     return true;
 }
 
@@ -220,8 +190,7 @@ bool cScreenSlaveMarket::change_selected_girl(int selected)
     if (m_SelectedGirl < 0)
     {
         // if no girl is selected, clear girl info
-        EditTextItem("No girl selected", m_SlaveDetails_id);
-
+        show_sheet(nullptr);
     }
     bool MatchSel = false;
     int first_candidate = -1;
@@ -240,7 +209,7 @@ bool cScreenSlaveMarket::change_selected_girl(int selected)
     if (m_TraitListT_id >= 0) EditTextItem("Traits:", m_TraitListT_id);
     if (m_GirlDesc_id >= 0)    EditTextItem("", m_GirlDesc_id);
     // selection of -1 means nothing selected, so we get to go home early
-    if (m_SelectedGirl == -1) return true;
+    if (m_SelectedGirl == -1) { show_sheet(nullptr); return true; }
     /*
      *    otherwise, we have (potentially) a new girl:
      *    set the global girl pointer
@@ -254,12 +223,7 @@ bool cScreenSlaveMarket::change_selected_girl(int selected)
                 m_SelectedGirl, ')');
         return true;
     }
-    std::string detail;
-
-    if (DetailLevel == 0)        detail = cGirls::GetDetailsString(*girl, true);
-    else if (DetailLevel == 1)    detail = cGirls::GetMoreDetailsString(*girl, true);
-    else                        detail = cGirls::GetThirdDetailsString(*girl);
-    EditTextItem(detail, m_SlaveDetails_id, true);
+    show_sheet(girl);
     ImageNum = -1;                                        // I don't understand where this is used...
 
     preparescreenitems(girl);
@@ -295,14 +259,60 @@ void cScreenSlaveMarket::preparescreenitems(sGirl* girl)
 
 void cScreenSlaveMarket::update_release_text()
 {
-    if(!m_TargetBuilding)
+    // the row of buildings and the dungeon under the picture, with the chosen one highlighted
+    int right = 0;
+    if (cUIWidget* image = GetWidget(m_GirlImage_id)) right = image->GetXPos() + image->GetWidth();
+    m_Destinations.update(*this, m_TargetBuilding, right);
+    EditTextItem(cDestinationRow::rooms_text(m_TargetBuilding), m_RoomsFree_id);
+
+    // the buy button says where they go
+    if (cButton* buy = GetButton(m_BuySlaveBtn_id)) {
+        std::string where = m_TargetBuilding ? m_TargetBuilding->name() : std::string("Dungeon");
+        buy->SetLabel("Buy \xE2\x86\x92 " + where, buy->GetIcon(), buy->GetStyle());
+    }
+}
+
+void cScreenSlaveMarket::show_sheet(sGirl* girl)
+{
+    m_Sheet->FollowWidget(GetWidget(m_SlaveDetails_id));
+    if (!girl) {
+        m_Sheet->SetSheet(sGirlSheet{}, false);
+        m_SheetGirl = nullptr;
         return;
-    std::stringstream  ss;
-    ss << "Send Girl to: " << m_TargetBuilding->name();
-    EditTextItem(ss.str(), m_ReleaseTo_id);
-    ss.str("");
-    ss << "Room for " << m_TargetBuilding->free_rooms() << " more girls.";
-    EditTextItem(ss.str(), m_RoomsFree_id);
+    }
+    const bool same_girl = girl == m_SheetGirl;
+    m_SheetGirl = girl;
+    m_Sheet->SetSheet(build_girl_sheet(*girl, true), same_girl);
+}
+
+void cScreenSlaveMarket::Draw(const CGraphics& gfx)
+{
+    cSlavemarketScreenBase::Draw(gfx);
+    m_Sheet->FollowWidget(GetWidget(m_SlaveDetails_id));
+    m_Sheet->Draw();
+}
+
+void cScreenSlaveMarket::MouseClick(int x, int y, bool down)
+{
+    if (down ? m_Sheet->MouseDown(x, y) : m_Sheet->MouseUp(x, y)) return;
+    cSlavemarketScreenBase::MouseClick(x, y, down);
+}
+
+void cScreenSlaveMarket::MouseWheel(int x, int y, bool down)
+{
+    if (m_Sheet->Wheel(x, y, down)) return;
+    cSlavemarketScreenBase::MouseWheel(x, y, down);
+}
+
+void cScreenSlaveMarket::UpdateWindow(int x, int y)
+{
+    cSlavemarketScreenBase::UpdateWindow(x, y);
+    m_Sheet->MouseMove(x, y);
+}
+
+bool cScreenSlaveMarket::GetCustomTooltip(int x, int y, const void*& key, sTooltipContent& content) const
+{
+    return m_Sheet->TooltipAt(x, y, key, content);
 }
 
 std::shared_ptr<cInterfaceWindow> screens::cSlavemarketScreenBase::create() {

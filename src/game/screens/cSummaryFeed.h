@@ -24,6 +24,7 @@
 #include <map>
 #include <memory>
 #include <string>
+#include <utility>
 #include <vector>
 #include <SDL_keyboard.h>
 #include <SDL_rect.h>
@@ -49,13 +50,22 @@ const char* feed_kind_icon(EFeedKind kind);
 enum class EFeedTone { NEUTRAL, GOOD, WARNING, DANGER };
 sColor feed_tone_color(EFeedTone tone);
 
-/// One report of the week, e.g. a girl's night shift.
+/// One report of the week: one event of the game, e.g. one customer of a girl's night shift.
 struct sFeedReport {
     std::string label;          ///< e.g. "Night shift", "Refused to work"
     std::string icon;           ///< kit icon
     std::string text;           ///< the whole report
     EFeedTone tone = EFeedTone::NEUTRAL;
     bool picture = false;       ///< whether the screen shows a picture with it
+    int group = -1;             ///< the group of reports it belongs to (see sFeedEntry::groups); -1: its own
+    std::string sublabel;       ///< what this one is within its group, e.g. "Oral" or "Pay"
+};
+
+/// Reports that belong together, e.g. all the customers of a night shift. They are one tab of the detail pane, and
+/// its pages.
+struct sFeedGroup {
+    std::string label;          ///< e.g. "Night shift"
+    std::string icon;
 };
 
 /// A line of the feed: a building's report, or a girl, gang or dungeon girl with all their reports of the week.
@@ -64,13 +74,24 @@ struct sFeedEntry {
     int section = 0;            ///< index into the sections
     std::string title;          ///< e.g. the girl's name
     std::string tag;            ///< a short note after the title, e.g. the girl's jobs
-    std::vector<sFeedReport> reports;
+    std::vector<sFeedReport> reports;   ///< the reports of a group follow each other
+    std::vector<sFeedGroup> groups;     ///< empty: each report is a tab of its own
     bool can_go = true;         ///< whether "Go to" leads somewhere
     std::string go_label = "Go to";
     std::uint64_t key = 0;      ///< identifies the subject, so that the selection survives a rebuild
 
     /// The worst tone of its reports.
     EFeedTone tone() const;
+    /// How many tabs the detail pane shows: one per group.
+    int num_tabs() const;
+    /// The tab of a report.
+    int tab_of(int report) const;
+    /// The first and the last report of a tab.
+    std::pair<int, int> tab_range(int tab) const;
+    /// The label of a tab: the group's, or the report's own.
+    const std::string& tab_label(int tab) const;
+    /// The worst tone of a tab.
+    EFeedTone tab_tone(int tab) const;
     /// The report that the line shows: the first one with the worst tone.
     int lead() const;
     bool important() const { return tone() >= EFeedTone::WARNING; }
@@ -195,7 +216,9 @@ public:
     SDL_Rect FilterRect(const sFeedFilter& filter) const;
     SDL_Rect RowRect(int entry) const;
     SDL_Rect GoRect(int entry) const;
-    SDL_Rect ChipRect(int report) const;
+    /// The tab of a group of reports (one per group); the pager below it when the group has more than one.
+    SDL_Rect ChipRect(int tab) const;
+    SDL_Rect PagerRect(int direction) const;
     SDL_Rect TextRect() const { return m_TextRect; }
     int Scroll() const { return m_Scroll; }
     int TextScroll() const { return m_TextScroll; }
@@ -249,6 +272,9 @@ private:
     SDL_Rect m_ImageBox{0, 0, 0, 0};
     SDL_Rect m_TextRect{0, 0, 0, 0};
     std::vector<SDL_Rect> m_Chips;
+    SDL_Rect m_PagerPrev{0, 0, 0, 0};
+    SDL_Rect m_PagerNext{0, 0, 0, 0};
+    SDL_Rect m_PagerRow{0, 0, 0, 0};
 
     std::string m_Heading;
     std::string m_Note;
@@ -277,11 +303,13 @@ private:
     bool m_HoverGo = false;
     int m_HoverFilter = -1;
     int m_HoverChip = -1;
+    int m_HoverPager = 0;
     bool m_HoverImage = false;
     int m_PressedEntry = -1;
     bool m_PressedGo = false;
     int m_PressedFilter = -1;
     int m_PressedChip = -1;
+    int m_PressedPager = 0;
     bool m_PressedImage = false;
     int m_LastClickEntry = -1;
     std::uint32_t m_LastClickTime = 0;

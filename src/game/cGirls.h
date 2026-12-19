@@ -26,6 +26,7 @@
 #include <set>
 #include <iostream>
 #include <string>
+#include <vector>
 #include <tinyxml2.h>
 #include <functional>
 #include <utils/DirPath.h>
@@ -133,6 +134,29 @@ public:
     static std::string GetDetailsString(sGirl& girl, bool purchase = false);
     static std::string GetMoreDetailsString(const sGirl& girl, bool purchase = false);
     static std::string GetThirdDetailsString(const sGirl& girl);
+
+    /// A job and how well she would do it, as rated in the job ratings.
+    struct sJobRating {
+        JOBS job;
+        char mark;          ///< '?' an estimate, '!' how much she needs the service, else a rating
+        double value;       ///< her performance; see JobRatingGrade
+    };
+    /// The job ratings of a kind of building, in groups of related jobs.
+    struct sJobRatings {
+        BuildingType building;
+        std::string title;                              ///< e.g. "Brothel"
+        std::vector<std::vector<sJobRating>> groups;
+    };
+    /// The job ratings of the buildings the player has (brothel and house always), her own building first.
+    static std::vector<sJobRatings> GetJobRatings(const sGirl& girl);
+    /// The letter of a job rating: "I", "S", "A" to "E", "X" (can not do it), "0" (bad input).
+    static const char* JobRatingGrade(double value);
+    /// The fetish categories she belongs to, e.g. "Cute Girl".
+    static std::vector<std::string> GetFetishLabels(const sGirl& girl);
+    /// How she feels about an activity, e.g. "really enjoys"; nullptr if she is indifferent.
+    static const char* EnjoymentWords(int enjoyment);
+    /// How far she is in a training, e.g. "knows the basics of"; nullptr if it is not worth mentioning.
+    static const char* TrainingWords(int training);
     static std::string GetGirlMood(const sGirl& girl);
     static std::string GetSimpleDetails(const sGirl& girl);
 

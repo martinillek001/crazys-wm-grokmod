@@ -1,0 +1,416 @@
+/*
+ * Tests for the girl's details: the sheet with her condition, skills, stats and job ratings in place of the long
+ * text, its pages, scrolling and tooltips, and the screen's buttons around the picture. Drawing uses SDL's "dummy"
+ * video driver, so it needs neither a display nor a graphics card. If the video cannot be initialized, the tests do
+ * nothing. If the environment variable WM_UI_SHOTS is set to a folder, screenshots are written there.
+ */
+#include <cstdlib>
+#include <memory>
+#include <string>
+#include <tuple>
+#include <utility>
+#include <vector>
+#include <SDL.h>
+#include "doctest.h"
+#include "IGame.h"
+#include "buildings/cBuildingManager.h"
+#include "buildings/brothel/cBrothel.h"
+#include "character/sGirl.h"
+#include "interface/CGraphics.h"
+#include "interface/cTheme.h"
+#include "interface/cTooltip.h"
+#include "interface/cWindowManager.h"
+#include "screens/cScreenGirlDetails.h"
+#include "screens/cScreenPrison.h"
+#include "character/cGirlPool.h"
+#include "cGold.h"
+#include "screens/cGirlSheet.h"
+#include "screens/cHud.h"
+#include "widgets/cButton.h"
+#include "widgets/cImageItem.h"
+#include "widgets/cCheckBox.h"
+#include "widgets/cSlider.h"
+#include "widgets/cListBox.h"
+
+extern std::unique_ptr<IGame> g_Game;
+
+namespace {
+    class cEmptyScreen : public cInterfaceWindow {
+    public:
+        explicit cEmptyScreen(std::string name) : cInterfaceWindow(std::move(name)) {}
+        void process() override {}
+    };
+
+    struct sSilentSink : public IMessageSink {
+        void message(const std::string& text, int) override { messages.push_back(text); }
+        void error(const std::string&) override {}
+        std::vector<std::string> messages;
+    };
+
+    std::shared_ptr<sGirl> make_girl(const char* first, const char* last) {
+        auto girl = std::make_shared<sGirl>(false);
+        girl->SetName(first, "", last);
+        girl->set_stat(STAT_HEALTH, 100);
+        girl->set_stat(STAT_HAPPINESS, 100);
+        girl->set_stat(STAT_TIREDNESS, 0);
+        return girl;
+    }
+
+    /// A game with a brothel and two girls, and the details of the first one on top.
+    struct sDetailsUi {
+        explicit sDetailsUi(int width = 1920, int height = 1080) : width(width), height(height) {
+            previous = std::move(g_Game);
+            g_Game = IGame::CreateGame();
+            sink = std::make_shared<sSilentSink>();
+            g_Game->set_message_sink(sink);
+            g_Game->NewGame([](std::string) {});
+            brothel = &g_Game->buildings().AddBuilding(std::unique_ptr<cBuilding>(new sBrothel()));
+            brothel->m_NumRooms = 20;
+            brothel->set_name("The Golden Rose");
+
+            ivy = make_girl("Ivy", "Thorne");
+            ivy->set_stat(STAT_AGE, 23);
+            ivy->set_stat(STAT_LEVEL, 3);
+            ivy->set_stat(STAT_EXP, 120);
+            ivy->set_skill(SKILL_SERVICE, 64);
+            ivy->set_skill(SKILL_PERFORMANCE, 41);
+            ivy->set_skill(SKILL_MAGIC, 12);
+            ivy->set_stat(STAT_CHARISMA, 70);
+            ivy->set_stat(STAT_BEAUTY, 80);
+            ivy->save_statistics();
+            ivy->set_stat(STAT_HEALTH, 22);         // she was hurt this week
+            ivy->set_stat(STAT_TIREDNESS, 75);
+            ivy->set_skill(SKILL_SERVICE, 67);
+            brothel->add_girl(ivy);
+            mela = make_girl("Mela", "Ross");
+            brothel->add_girl(mela);
+
+            SDL_setenv("SDL_VIDEODRIVER", "dummy", 1);
+            SDL_setenv("SDL_AUDIODRIVER", "dummy", 1);
+            if (!gfx.InitGraphics("test", width, height, false)) return;
+            auto theme = std::make_unique<cTheme>();
+            theme->load("Default");
+            gfx.SetTheme(*theme);
+            InitInterface(&gfx, std::move(theme));
+            window_manager().SetActiveBuilding(brothel);
+            window_manager().SetHud(std::make_shared<cHud>());
+            for (const char* name : {"Player's Office", "Girl Management", "Gallery", "Item Management",
+                                     "Info Traits"}) {
+                auto empty = std::make_shared<cEmptyScreen>(name);
+                empty->SetHasHud(true);
+                window_manager().add_window(empty);
+            }
+            auto made = std::make_shared<cScreenGirlDetails>();
+            made->SetHasHud(true);
+            screen = made.get();
+            window_manager().add_window(made);
+            window_manager().ResetCycleList();
+            window_manager().AddToCycleList(ivy);
+            window_manager().AddToCycleList(mela);
+            window_manager().PopAll();
+            window_manager().push("Player's Office");
+            window_manager().push("Girl Details");
+            window_manager().UpdateCurrent();
+            ok = true;
+        }
+        ~sDetailsUi() {
+            if (ok) ShutdownInterface();
+            g_Game = std::move(previous);
+        }
+
+        std::string top() { return window_manager().GetWindow()->name(); }
+        cGirlSheetView& sheet() { return screen->sheet(); }
+        const sSheetPage& page(int index) { return sheet().Sheet().pages.at(index); }
+        /// The line `label` of the current page: section and row, or {-1, -1}.
+        std::pair<int, int> find(const std::string& label) {
+            const auto& sections = page(sheet().Page()).sections;
+            for (int s = 0; s < (int)sections.size(); ++s) {
+                for (int r = 0; r < (int)sections[s].rows.size(); ++r) {
+                    if (sections[s].rows[r].label == label) return {s, r};
+                }
+            }
+            return {-1, -1};
+        }
+        const sSheetRow& row(const std::string& label) {
+            auto [s, r] = find(label);
+            REQUIRE(s >= 0);
+            return page(sheet().Page()).sections[s].rows[r];
+        }
+        void wheel(int x, int y, bool down) {
+            move(x, y);
+            window_manager().OnMouseWheel(x, y, down);
+        }
+        /// The widgets that the player clicks or drags, and the picture, as shown.
+        std::vector<std::pair<std::string, SDL_Rect>> controls() {
+            std::vector<std::pair<std::string, SDL_Rect>> found;
+            for (int i = 0; i < (int)screen->NumWidgets(); ++i) {
+                cUIWidget* w = screen->GetWidget(i);
+                if (!w || w->IsHidden()) continue;
+                std::string kind;
+                if (dynamic_cast<cButton*>(w)) kind = "button";
+                else if (dynamic_cast<cSlider*>(w)) kind = "slider";
+                else if (dynamic_cast<cCheckBox*>(w)) kind = "checkbox";
+                else if (dynamic_cast<cImageItem*>(w)) kind = "picture";
+                else continue;
+                found.emplace_back(kind + " " + std::to_string(i),
+                                   SDL_Rect{w->GetXPos(), w->GetYPos(), w->GetWidth(), w->GetHeight()});
+            }
+            return found;
+        }
+        void move(int x, int y) { window_manager().UpdateMouseMovement(x, y); }
+        void click(int x, int y) {
+            move(x, y);
+            window_manager().OnMouseClick(x, y, true);
+            window_manager().OnMouseClick(x, y, false);
+            window_manager().UpdateCurrent();
+        }
+        void press(SDL_Keycode key, Uint16 mod = KMOD_NONE) {
+            SDL_Keysym sym{SDL_GetScancodeFromKey(key), key, mod, 0};
+            window_manager().OnKeyEvent(sym, true);
+            window_manager().OnKeyEvent(sym, false);
+            window_manager().UpdateCurrent();
+        }
+        void draw() {
+            SDL_Renderer* renderer = gfx.GetRenderer();
+            SDL_SetRenderDrawColor(renderer, 20, 17, 26, 255);
+            SDL_RenderClear(renderer);
+            window_manager().Draw();
+        }
+        /// With `cover`, the picture is covered, so that the shot shows only the interface.
+        void save(const std::string& name, bool cover = true) {
+            draw();
+            cInterfaceWindow* top = window_manager().GetWindow();
+            for (int i = 0; cover && top && i < (int)top->NumWidgets(); ++i) {
+                auto* image = dynamic_cast<cImageItem*>(top->GetWidget(i));
+                if (!image || image->IsHidden() || image->GetWidth() < 200) continue;
+                SDL_Rect r{image->GetXPos(), image->GetYPos(), image->GetWidth(), image->GetHeight()};
+                SDL_SetRenderDrawColor(gfx.GetRenderer(), 42, 36, 49, 255);
+                SDL_RenderFillRect(gfx.GetRenderer(), &r);
+            }
+            const char* folder = std::getenv("WM_UI_SHOTS");
+            if (!folder) return;
+            SDL_Surface* shot = SDL_CreateRGBSurfaceWithFormat(0, width, height, 32, SDL_PIXELFORMAT_ARGB8888);
+            SDL_RenderReadPixels(gfx.GetRenderer(), nullptr, SDL_PIXELFORMAT_ARGB8888, shot->pixels, shot->pitch);
+            SDL_SaveBMP(shot, (std::string(folder) + "/" + name + ".bmp").c_str());
+            SDL_FreeSurface(shot);
+        }
+
+        int width;
+        int height;
+        std::unique_ptr<IGame> previous;
+        std::shared_ptr<sSilentSink> sink;
+        cBuilding* brothel = nullptr;
+        std::shared_ptr<sGirl> ivy;
+        std::shared_ptr<sGirl> mela;
+        CGraphics gfx;
+        bool ok = false;
+        cScreenGirlDetails* screen = nullptr;
+    };
+}
+
+namespace {
+    bool overlap(const SDL_Rect& a, const SDL_Rect& b) {
+        return a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
+    }
+}
+
+TEST_CASE("girl details: a sheet with bars and groups takes the place of the long text") {
+    sDetailsUi ui;
+    if (!ui.ok) return;
+    REQUIRE(ui.top() == "Girl Details");
+    cGirlSheetView& sheet = ui.sheet();
+    REQUIRE(sheet.Sheet().pages.size() == 3);
+    CHECK(ui.page(SHEET_OVERVIEW).name == "Overview");
+    CHECK(ui.page(SHEET_STATS).name == "Stats");
+    CHECK(ui.page(SHEET_JOBS).name == "Job ratings");
+    CHECK(sheet.Page() == SHEET_OVERVIEW);
+
+    // her condition, with what changed since last week
+    const sSheetRow& health = ui.row("Health");
+    CHECK(health.kind == sSheetRow::BAR);
+    CHECK(health.value == "22");
+    CHECK(health.change == -78);
+    CHECK(health.tone == ESheetTone::DANGER);
+    const sSheetRow& tired = ui.row("Tiredness");
+    CHECK(tired.change == 75);
+    CHECK(tired.rising_is_bad);
+    CHECK(ui.row("Age").value == "23");
+    CHECK(ui.row("Level 3").value == "120 / 400 XP");
+
+    // skills in their groups, with her cap
+    const auto& sections = ui.page(SHEET_OVERVIEW).sections;
+    std::vector<std::string> titles;
+    for (const auto& section : sections) titles.push_back(section.title);
+    CHECK(titles == std::vector<std::string>{"", "Condition", "At a glance", "Skills", "Sex skills"});
+    CHECK(sections[3].rows.size() == 11);
+    CHECK(sections[4].rows.size() == 11);
+    const sSheetRow& magic = ui.row("Magic");
+    CHECK(magic.value == "12");
+    if (magic.cap >= 0.f) CHECK(magic.tooltip.find("cap") != std::string::npos);
+
+    // the old text and its button are gone; the sheet is where the text was, beside the picture
+    SDL_Rect area = sheet.Area();
+    CHECK(area.w > 0);
+    CHECK(area.h > 0);
+    for (auto& [kind, r] : ui.controls()) {
+        INFO(kind);
+        CHECK_FALSE(overlap(area, r));
+    }
+    // the first page fits without scrolling
+    ui.draw();
+    CHECK(sheet.MaxScroll() == 0);
+    ui.save("details_overview");
+}
+
+TEST_CASE("girl details: tabs, S and the wheel turn and scroll the pages") {
+    sDetailsUi ui;
+    if (!ui.ok) return;
+    cGirlSheetView& sheet = ui.sheet();
+    ui.draw();
+
+    SDL_Rect stats = sheet.TabRect(SHEET_STATS);
+    REQUIRE(stats.w > 0);
+    ui.click(stats.x + stats.w / 2, stats.y + stats.h / 2);
+    CHECK(sheet.Page() == SHEET_STATS);
+    CHECK(ui.row("Fear of you").kind == sSheetRow::BAR);
+    CHECK(ui.row("Accommodation").kind == sSheetRow::FACT);
+
+    // the stats page is longer than the sheet: the wheel scrolls it, but not from outside
+    ui.draw();
+    REQUIRE(sheet.MaxScroll() > 0);
+    const SDL_Rect content = sheet.ContentRect();
+    ui.wheel(content.x + 20, content.y + 40, true);
+    CHECK(sheet.Scroll() > 0);
+    const int scrolled = sheet.Scroll();
+    ui.wheel(content.x + content.w + 200, content.y + 40, true);
+    CHECK(sheet.Scroll() == scrolled);
+    ui.save("details_stats");
+
+    ui.press(SDLK_s);
+    CHECK(sheet.Page() == SHEET_JOBS);
+    CHECK(sheet.Scroll() == 0);
+    ui.press(SDLK_s);
+    CHECK(sheet.Page() == SHEET_OVERVIEW);
+    ui.press(SDLK_s, KMOD_LSHIFT);
+    CHECK(sheet.Page() == SHEET_JOBS);
+
+    // job ratings: her building first, a letter for each job
+    const auto& jobs = ui.page(SHEET_JOBS).sections;
+    REQUIRE(jobs.size() >= 3);
+    CHECK(jobs.front().title == "Brothel");
+    CHECK(jobs.back().title == "How to read this");
+    const sSheetRow& cleaning = ui.row("Cleaning");
+    CHECK(cleaning.kind == sSheetRow::GRADE);
+    CHECK(cleaning.value == "estimate");
+    CHECK(std::string("ISABCDEX\xE2\x80\x93").find(cleaning.grade) != std::string::npos);
+    ui.save("details_jobs");
+
+    // the next girl: the same page, from the top
+    ui.press(SDLK_d);
+    CHECK(ui.screen->get_image_girl() == ui.mela.get());
+    CHECK(sheet.Page() == SHEET_JOBS);
+    CHECK(sheet.Scroll() == 0);
+    ui.press(SDLK_a);
+    CHECK(ui.screen->get_image_girl() == ui.ivy.get());
+
+    // Escape is Back
+    ui.press(SDLK_ESCAPE);
+    CHECK(ui.top() == "Player's Office");
+}
+
+TEST_CASE("girl details: tooltips explain the level, caps and job ratings") {
+    sDetailsUi ui;
+    if (!ui.ok) return;
+    cGirlSheetView& sheet = ui.sheet();
+    ui.draw();
+    auto [s, r] = ui.find("Level 3");
+    REQUIRE(s >= 0);
+    SDL_Rect level = sheet.RowRect(s, r);
+    const void* key = nullptr;
+    sTooltipContent content;
+    REQUIRE(sheet.TooltipAt(level.x + 10, level.y + level.h / 2, key, content));
+    CHECK(content.title == "Level 3");
+    CHECK(content.body == "She needs 280 more experience for level 4.");
+
+    sheet.SetPage(SHEET_JOBS);
+    ui.draw();
+    std::tie(s, r) = ui.find("Cleaning");
+    REQUIRE(s >= 0);
+    SDL_Rect cleaning = sheet.RowRect(s, r);
+    REQUIRE(sheet.TooltipAt(cleaning.x + 40, cleaning.y + cleaning.h / 2, key, content));
+    CHECK(content.body.find("estimate") != std::string::npos);
+}
+
+TEST_CASE("girl details: the buttons and sliders do not overlap") {
+    for (auto size : {std::pair<int, int>{1920, 1080}, std::pair<int, int>{1366, 768}}) {
+        sDetailsUi ui(size.first, size.second);
+        if (!ui.ok) return;
+        ui.draw();
+        auto controls = ui.controls();
+        CHECK(controls.size() >= 12);
+        for (std::size_t a = 0; a < controls.size(); ++a) {
+            for (std::size_t b = a + 1; b < controls.size(); ++b) {
+                INFO(size.first << ": " << controls[a].first << " and " << controls[b].first);
+                CHECK_FALSE(overlap(controls[a].second, controls[b].second));
+            }
+        }
+        if (size.first == 1366) ui.save("details_768p");
+    }
+}
+
+TEST_CASE("prison: every prisoner is listed, with her sheet and what her release costs") {
+    sDetailsUi ui;
+    if (!ui.ok) return;
+    // three prisoners; the list used to skip every second one
+    for (const char* name : {"Ada", "Bea", "Cora"}) {
+        auto prisoner = make_girl(name, "Vane");
+        g_Game->GetPrison().AddGirl(prisoner);
+    }
+    g_Game->gold().misc_credit(1000000);
+    auto made = std::make_shared<cScreenPrison>();
+    made->SetHasHud(true);
+    cScreenPrison* prison = made.get();
+    window_manager().add_window(made);
+    window_manager().push("Prison");
+    window_manager().UpdateCurrent();
+    REQUIRE(ui.top() == "Prison");
+
+    auto* list = prison->GetListBox(prison->list_id());
+    REQUIRE(list);
+    CHECK(list->NumItems() == 3);
+
+    // the first one is selected and her sheet shows, as a buyer sees her
+    cGirlSheetView& sheet = prison->sheet();
+    REQUIRE(sheet.Sheet().pages.size() == 3);
+    CHECK(sheet.Sheet().pages[SHEET_OVERVIEW].sections[1].title == "At a glance");
+    cButton* release = prison->GetButton(prison->release_button_id());
+    REQUIRE(release);
+    CHECK(release->GetLabel().find("gold") != std::string::npos);
+    CHECK_FALSE(release->IsDisabled());
+
+    // another one: her sheet, from the top of the same page
+    sheet.SetPage(SHEET_STATS);
+    prison->SetSelectedItemInList(prison->list_id(), 2, true);
+    CHECK(sheet.Page() == SHEET_STATS);
+    ui.press(SDLK_s);
+    CHECK(sheet.Page() == SHEET_JOBS);
+
+    // the sheet sits beside the list and the buttons
+    ui.draw();
+    const SDL_Rect area = sheet.Area();
+    REQUIRE(area.w > 0);
+    for (int i = 0; i < (int)prison->NumWidgets(); ++i) {
+        cUIWidget* w = prison->GetWidget(i);
+        if (!w || w->IsHidden()) continue;
+        if (!dynamic_cast<cButton*>(w) && !dynamic_cast<cListBox*>(w)) continue;
+        INFO("widget " << i);
+        CHECK_FALSE(overlap(area, SDL_Rect{w->GetXPos(), w->GetYPos(), w->GetWidth(), w->GetHeight()}));
+    }
+    sheet.SetPage(SHEET_OVERVIEW);
+    ui.save("prison_sheet");
+
+    // releasing her takes her out of the prison and the list
+    ui.click(release->GetXPos() + release->GetWidth() / 2, release->GetYPos() + release->GetHeight() / 2);
+    CHECK(g_Game->GetPrison().num() == 2);
+    CHECK(list->NumItems() == 2);
+}

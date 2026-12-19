@@ -17,6 +17,9 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 #include "cScrollBar.h"
+#include "interface/cTheme.h"
+#include "interface/cWindowManager.h"
+#include "interface/cNineSlice.h"
 #include "utils/DirPath.h"
 #include "interface/CGraphics.h"
 
@@ -172,21 +175,34 @@ void cScrollBar::DrawWidget(const CGraphics& gfx)
     if (m_ItemsTotal != m_ItemsTotalLast)
         UpdateScrollBar();
 
-    // draw buttons
-    m_ImgButtonUp.DrawSurface(m_XPos, m_YPos);
-    m_ImgButtonDown.DrawSurface(m_XPos,  m_YPos + m_Height - m_ImgButtonDown.GetHeight());
+    // everything fits: no bar
+    if (IsDisabled()) return;
 
-    // draw background
-    m_ImgBarBG.DrawSurface(m_XPos, m_YPos + m_ImgButtonUp.GetHeight(), m_RectBG.get());
-
-    // draw bar
-    m_ImgBar.DrawSurface(m_XPos, m_YPos + m_ImgButtonUp.GetHeight() + m_BarTop, m_RectTop.get());
-    m_ImgBar.DrawSurface(m_XPos, m_YPos + m_ImgButtonUp.GetHeight() + m_BarTop + m_RectTop->h, m_RectBottom.get());
-
-    if(!IsDisabled())
-    {
-        // draw notches in the center
-        m_ImgNotches.DrawSurface(m_XPos, m_YPos + m_ImgButtonUp.GetHeight() + m_BarTop + m_RectTop->h - m_NotchOffset);
+    // the kit's thin track and thumb, with small arrows at the ends where the buttons are
+    const cTheme& theme = GetTheme();
+    cUIKit& kit = window_manager().GetUIKit();
+    const float scale = theme.ui_scale();
+    const int button = m_ImgButtonUp.GetHeight();
+    const int w = std::min(m_Width, std::max(4, theme.ui_px(8)));
+    const int x = m_XPos + (m_Width - w) / 2;
+    const sColor dim{0x9A, 0x8F, 0xA5};
+    const sColor bright{0xF2, 0xEC, 0xE4};
+    const int arrow = std::max(6, std::min(m_Width, button) - 2);
+    const int arrow_x = m_XPos + (m_Width - arrow) / 2;
+    if (const cSurface& up = kit.icon("chevron-up")) {
+        up.DrawTinted(arrow_x, m_YPos + (button - arrow) / 2, arrow, arrow, m_HoverPart == 1 ? bright : dim);
+    }
+    if (const cSurface& down = kit.icon("chevron-down")) {
+        down.DrawTinted(arrow_x, m_YPos + m_Height - button + (button - arrow) / 2, arrow, arrow,
+                        m_HoverPart == 3 ? bright : dim);
+    }
+    if (const cNineSlice& track = kit.get("scroll_track")) {
+        track.Draw(x, m_YPos + button, w, m_SectionHeight, scale);
+    }
+    const char* thumb = m_IsBeingDragged ? "scroll_thumb_drag" : m_HoverPart == 2 ? "scroll_thumb_hover"
+                                                                                   : "scroll_thumb_normal";
+    if (const cNineSlice& bar = kit.get(thumb)) {
+        bar.Draw(x, m_YPos + button + m_BarTop, w, m_BarHeight, scale);
     }
 }
 
@@ -258,14 +274,19 @@ void cScrollBar::HandleMouseMove(bool over, int x, int y)
         DragMove(y);
     }
 
+    m_HoverPart = 0;
     if(cUIWidget::IsOver(x, y))
     {
-        if(y > m_YPos+m_ImgButtonUp.GetHeight() && y < m_YPos+m_Height-m_ImgButtonDown.GetHeight())
+        if(y > m_YPos+m_ImgButtonUp.GetHeight() && y < m_YPos+m_Height-m_ImgButtonDown.GetHeight()) {
             m_ImgBar = m_ImgBarOn;  // over scroll section
-        else if(y <= m_YPos+m_ImgButtonUp.GetHeight())
+            m_HoverPart = 2;
+        } else if(y <= m_YPos+m_ImgButtonUp.GetHeight()) {
             m_ImgButtonUp = m_ImgButtonUpOn;  // over up button
-        else if(y >= m_YPos+m_Height-m_ImgButtonDown.GetHeight())
+            m_HoverPart = 1;
+        } else if(y >= m_YPos+m_Height-m_ImgButtonDown.GetHeight()) {
             m_ImgButtonDown = m_ImgButtonDownOn;  // over down button
+            m_HoverPart = 3;
+        }
         return;
     }
 }

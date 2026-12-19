@@ -200,9 +200,9 @@ namespace {
             InitInterface(&gfx, std::move(theme));
             window_manager().SetActiveBuilding(brothel);
             window_manager().SetHud(std::make_shared<cHud>());
-            for (const char* name : {"Office", "Building Management", "Girl Management", "Building Setup", "Bank",
+            for (const char* name : {"Player's Office", "Building Management", "Girl Management", "Building Setup", "Bank",
                                      "Item Management", "Slave Market", "Mayor", "Prison", "Player House",
-                                     "Turn Summary"}) {
+                                     "Turn Summary", "Main Menu"}) {
                 auto empty = std::make_shared<cEmptyScreen>(name);
                 empty->SetHasHud(true);
                 window_manager().add_window(empty);
@@ -213,7 +213,8 @@ namespace {
             town = made.get();
             window_manager().add_window(made);
             window_manager().PopAll();
-            window_manager().push("Office");
+            window_manager().push("Main Menu");
+            window_manager().push("Player's Office");
             window_manager().push("Town");
             window_manager().UpdateCurrent();
             ok = true;
@@ -374,7 +375,7 @@ TEST_CASE("a click on a building opens its card") {
         CHECK_FALSE(ui.map().IsCardOpen());
         CHECK(ui.top() == "Town");
         ui.press(SDLK_ESCAPE);
-        CHECK(ui.top() == "Office");
+        CHECK(ui.top() == "Player's Office");
     }
     SUBCASE("a click on empty ground closes it") {
         SDL_Point empty = ui.empty_point();
@@ -408,6 +409,66 @@ TEST_CASE("a click on a building opens its card") {
         CHECK(ui.top() == "Town");
         CHECK(ui.map().info(ui.lot("player_house")).active);
         CHECK_FALSE(ui.map().info(ui.lot("golden_rose")).active);
+    }
+}
+
+TEST_CASE("Back from what a building card opens") {
+    sTownUi ui;
+    if (!ui.ok) return;
+    window_manager().SetActiveBuilding(ui.house);
+    auto open_card = [&](const char* lot) {
+        // as the Town page of the HUD
+        window_manager().PopToWindow("Player's Office");
+        window_manager().push("Town");
+        window_manager().UpdateCurrent();
+        ui.map().camera().ZoomAt(1.f, 960, 560, 0);
+        ui.map().CenterOnLot(ui.lot(lot));
+        ui.click(ui.on(lot));
+        REQUIRE(ui.map().Selected() == ui.lot(lot));
+    };
+    // what a screen's Back (or Escape) does: the screen under it comes back
+    auto back = [&]() {
+        window_manager().Pop();
+        REQUIRE(window_manager().GetWindow());
+        return ui.top();
+    };
+
+    SUBCASE("Girls, then Back: the town again") {
+        open_card("golden_rose");
+        ui.press(SDLK_2);
+        CHECK(ui.top() == "Girl Management");
+        CHECK(window_manager().GetActiveBuilding() == ui.brothel);
+        CHECK(back() == "Town");
+        CHECK_FALSE(ui.map().IsCardOpen());
+        CHECK(back() == "Player's Office");
+    }
+    SUBCASE("Manage: the building over the office, as the Buildings page") {
+        open_card("golden_rose");
+        ui.press(SDLK_1);
+        CHECK(ui.top() == "Building Management");
+        CHECK(back() == "Player's Office");
+        CHECK(back() == "Main Menu");
+    }
+    SUBCASE("Manage on the house") {
+        open_card("player_house");
+        ui.press(SDLK_1);
+        CHECK(ui.top() == "Player House");
+        CHECK(back() == "Player's Office");
+    }
+    SUBCASE("Setup, then Back: the town again") {
+        open_card("golden_rose");
+        ui.press(SDLK_3);
+        CHECK(ui.top() == "Building Setup");
+        CHECK(back() == "Town");
+    }
+    SUBCASE("the shops, then Back: the town again") {
+        for (const char* lot : {"slave_market", "shop", "bank", "town_hall", "prison"}) {
+            CAPTURE(lot);
+            open_card(lot);
+            ui.press(SDLK_RETURN);
+            CHECK(ui.top() != "Town");
+            CHECK(back() == "Town");
+        }
     }
 }
 

@@ -16,6 +16,11 @@ set(SCREENS_SRC
         screens/cJobPicker.cpp
         screens/cTownMap.cpp
         screens/cSummaryFeed.cpp
+        screens/cKitPainter.cpp
+        screens/cOfficeView.cpp
+        screens/cGirlSheet.cpp
+        screens/cMissionPicker.cpp
+        screens/cDestinationRow.cpp
         screens/cScreenGirlDetails.cpp
         screens/cScreenItemManagement.cpp
         screens/cScreenLoadGame.cpp
@@ -157,9 +162,17 @@ add_executable(WhoreMasterTest EXCLUDE_FROM_ALL ${AllWmObjects} unittest.cpp ../
         JobPickerTests.cpp
         TownMapTests.cpp
         WeekSummaryTests.cpp
+        OfficeTests.cpp
+        DestinationRowTests.cpp
+        ListBoxTests.cpp
+        GirlDetailsTests.cpp
+        TableColumnsTests.cpp
         ClinicCentreTests.cpp
+        GangsScreenTests.cpp
         )
 target_link_libraries(WhoreMasterTest PUBLIC WmGameObjects)
-target_include_directories(WhoreMasterTest PRIVATE ${CMAKE_CURRENT_SOURCE_DIR} ${CMAKE_CURRENT_SOURCE_DIR}/scripting/src)
+# the engine's widgets, for the tests of how lists look (ListBoxTests)
+target_include_directories(WhoreMasterTest PRIVATE ${CMAKE_CURRENT_SOURCE_DIR} ${CMAKE_CURRENT_SOURCE_DIR}/scripting/src
+                           ${CMAKE_CURRENT_SOURCE_DIR}/../engine)
 
 set_target_properties(WhoreMaster WhoreMasterFuzz WhoreMasterTest PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/../..")

@@ -1,12 +1,16 @@
 <Screen Name="Prison">
-<Window     Name="Prison Screen Window"                                     XPos="362"      YPos="170"      Width="300"     Height="400" Border="1"  />
-<Image      Name="PrisonIcon"           File="Prison.png"                   XPos="7"       YPos="10"       Width="37"      Height="50"   Dir="Icons" />
-<Text       Name="ScreenHeader"         Text="Town Prison"                  XPos="52"       YPos="10"       Width="120"     Height="32"                  FontSize="15"                   />
-<ListBox    Name="PrisonList"                                               XPos="7"       YPos="60"       Width="157"     Height="330"  FontSize="10" RowHeight="19"                 Border="1"                  Events="true"                  Multi="false"                   />
+<Window     Name="Prison Screen Window"                                     XPos="197"      YPos="84"       Width="630"     Height="600" Border="1"  />
+<Image      Name="PrisonIcon"           File="Prison.png"                   XPos="7"       YPos="10"       Width="30"      Height="30"   Dir="Icons" />
+<Text       Name="ScreenHeader"         Text="Town Prison"                  XPos="44"       YPos="12"       Width="220"     Height="26"                  FontSize="15"                   />
+<ListBox    Name="PrisonList"                                               XPos="7"       YPos="46"       Width="277"     Height="480"  FontSize="10" RowHeight="19"                 Border="1"                  Events="true"                  Multi="false"  ShowHeaders="true" HeaderDiv="true" HeaderClicksSort="true">
+    <Column Name="Name"     Header="Prisoner"               Offset="0"  />
+    <Column Name="Cost"     Header="Release cost"           Offset="176"  />
+</ListBox>
 
-<Text       Name="GirlDescription"      Text="None Selected"                XPos="172"      YPos="10"       Width="120"     Height="300"                  FontSize="9"                   />
-<Button     Name="ShowMoreButton"       Label="More Details" Icon="more" Style="secondary"                    XPos="172"      YPos="310"      Width="120"     Height="32"  Transparency="true" Tooltip="More details" TooltipText="Switches between three pages of details."/>
-<Button     Name="ReleaseButton"        Label="Release" Icon="unlock" Style="secondary"                     XPos="172"      YPos="358"      Width="120"     Height="32"  Transparency="true" Tooltip="Pay for her release" TooltipText="She joins the building you are managing, or your dungeon if it is full."/>
+<!-- The sheet of the selected prisoner goes where this text is; the screen hides the text and "More Details". -->
+<Text       Name="GirlDescription"      Text=""                             XPos="299"      YPos="10"       Width="320"     Height="580"                  FontSize="9"                   />
+<Button     Name="ShowMoreButton"       Label="More Details" Icon="more" Style="secondary"                    XPos="7"      YPos="540"      Width="135"     Height="40"  Transparency="true" Tooltip="More details" TooltipText="Switches between the pages of her details."/>
+<Button     Name="ReleaseButton"        Label="Release" Icon="unlock" Style="primary"                     XPos="7"      YPos="540"      Width="135"     Height="40"  Transparency="true" Tooltip="Pay for her release" TooltipText="She joins the building you are managing, or your dungeon if it is full."/>
 
-<Button     Name="BackButton"           Label="Back" Icon="back" Style="secondary"                        XPos="384"      YPos="536"      Width="142"     Height="38"  Transparency="true" PushWindow="<back>"/>
+<Button     Name="BackButton"           Label="Back" Icon="back" Style="secondary"                        XPos="150"      YPos="540"      Width="134"     Height="40"  Transparency="true" PushWindow="<back>"/>
 </Screen>
