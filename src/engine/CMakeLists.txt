@@ -47,8 +47,8 @@ SET(XML_SRC xml/getattr.cpp xml/util.cpp)
 configure_file(include/Revision.h.in ${CMAKE_CURRENT_SOURCE_DIR}/include/Revision.h)
 
 add_library(WMEngineObjects OBJECT ${SRC} ${WIDGETS_SRC} ${INTERFACE_SRC} ${XML_SRC})
-target_link_libraries(WMEngineObjects PUBLIC SDL2::SDL2 lua::lua Boost::headers tinyxml2 FFMPEG::FFMPEG)
-target_link_libraries(WMEngineObjects PRIVATE SDL2::TTF SDL2::Image doctest::doctest)
+target_link_libraries(WMEngineObjects PUBLIC SDL2::SDL2 SDL2::TTF lua::lua Boost::headers tinyxml2 FFMPEG::FFMPEG)
+target_link_libraries(WMEngineObjects PRIVATE SDL2::Image doctest::doctest)
 
 # Animated WebP files can not be decoded by FFmpeg, so we use libwebp's animation decoder (libwebpdemux) if available.
 include(WebpAnimation)
