@@ -103,3 +103,14 @@ underlined and the text next to the heading says how many rooms are free there (
 The slave market's Buy button says where the girls go ("Buy → Dungeon"). The XML has the buttons Brothel0 to
 Brothel6, House, Clinic, Studio, Arena, Centre, Farm and Dungeon at the same place; the screen labels, hides and lays
 them out. The choice stays after buying or releasing.
+
+## Lists and tables
+
+Every list (`cListBox`) draws itself in the kit's look; the XML does not change. The headers are small capitals in a
+quiet colour, cut to the width of their column; the column the list is sorted by has a brass arrow, and a cross in the
+right corner of the header row turns sorting off. Rows alternate with a faint stripe (`row_zebra`), light up under the
+mouse (`row_hover`) and, when selected, take the selection colour with a brass bar on the left. A row with a state
+(the colours in `DefaultColors.xml`) gets a coloured bar and an icon in a narrow strip on the left, so the state can be
+told without the colour: warning, star (emphasis), check (positive) and bell (attention). Text is centred in its row
+and cut at its column. The scrollbar (`cScrollBar`) is a thin track with a thumb (`scroll_track`,
+`scroll_thumb_*`) and arrows at its ends; when everything fits it is not drawn, and the rows use its place.

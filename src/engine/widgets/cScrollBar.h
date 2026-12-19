@@ -64,6 +64,8 @@ public:
     void ScrollBy(int newpos);
 
     bool m_IsBeingDragged = false;
+    /// what the mouse is over: 0 nothing, 1 the up arrow, 2 the bar, 3 the down arrow
+    int m_HoverPart = 0;
 private:
     cSurface m_ImgBarBG;  // static class-wide shared images
     cSurface m_ImgBarOn;  // ...

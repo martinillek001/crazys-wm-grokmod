@@ -82,6 +82,10 @@ public:
     /// The cell under the mouse: row id and column name; the id is -1 if the mouse is not on a picker cell.
     int HoveredPickerRow() const { return m_HoverRow; }
     const std::string& HoveredPickerColumn() const { return m_HoverColumn; }
+    /// The row under the mouse (its id), or -1.
+    int HoveredRow() const { return m_HoverListRow; }
+    /// The width of the space for the state icons at the left of the rows.
+    int StateGutter() const { return m_Gutter; }
 
     bool IsOver(int x, int y) const override;
     bool HandleClick(int x, int y, bool press) override;
@@ -251,6 +255,18 @@ private:
     void UpdatePositionsAfterSort();
     bool HandleSetFocus(bool focus) override { return true; }
     void HandleMouseMove(bool over, int x, int y) override;
+
+    /// Space at the left of each row for the icon of its state (warning, good, ...), so that the state is not
+    /// shown by colour alone.
+    int m_Gutter = 0;
+    /// The row under the mouse (its id) for the hover highlight; -1 if none.
+    int m_HoverListRow = -1;
+    /// The left edge of the cells of a column on the screen.
+    int cell_x(const sColumnData& column) const;
+    /// The right edge of the rows on the screen; the scrollbar is to the right of it.
+    int rows_right() const;
+    void draw_header();
+    void draw_state(int color, const SDL_Rect& row, bool selected);
 
     // picker cells
     std::function<void(int, const std::string&)> m_CellClickCallback;
