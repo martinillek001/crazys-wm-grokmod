@@ -41,3 +41,20 @@ filters as you type. Enter or a click gives the job, Shift gives it for the day 
 
 The keys of the old job lists still work: Z and C pick the day or the night job, E and Q give the previous or next job,
 W and S the first job of the previous or next group, and Enter opens the list for the active job.
+
+## The town map
+
+The town screen draws the town itself (`cTownMap`), below its buttons: the background, the buildings in front of each
+other, and over each building a name plate. Yours have a gold plate and a gold aura, the ones for sale a blue plate with
+the price or, if you cannot buy them yet, what is missing. The places of the town (bank, shop and so on) have a grey
+plate. Zoomed far out, the plates become round medallions. Badges above a building show what needs attention: a bad
+event last week, a loss, filth or no security; at the city gate, that you can walk around town.
+
+A click on a building opens its card with its numbers and buttons: Manage (Enter), Girls (2), Setup (3) and Set active
+(4) for yours, Buy for one for sale (it buys at once; a brothel asks for its name), and the place's screen for the
+others. A double click does the first button directly, except buying. Drag or the arrow keys and WASD move the map
+(Shift is faster), the wheel and + or - zoom, Home shows the active building, and Escape closes the card before it
+leaves the screen.
+
+The pictures and `town_map.xml` (where each building stands) are in `Resources/Themes/Default/TownMap`. They are made
+from the redesign renders by `Docs&Tools/TownMap/make_town_map.py`.

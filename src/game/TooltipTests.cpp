@@ -421,10 +421,13 @@ TEST_CASE("tooltips in the screen files") {
     SUBCASE("are read from the XML") {
         auto screen = std::make_shared<cPlainScreen>("town_screen.xml");
         screen->load(&window_manager());
-        auto bank = screen->GetWidget(screen->get_id("Bank"));
-        REQUIRE(bank);
-        CHECK(bank->GetTooltipTitle() == "Bank");
-        CHECK(bank->GetTooltipBody() == "Deposit and withdraw gold.");
+        auto walk = screen->GetWidget(screen->get_id("WalkButton"));
+        REQUIRE(walk);
+        CHECK(walk->GetTooltipTitle() == "Walk around town");
+        CHECK(walk->GetTooltipBody() == "Once a week. You may meet a girl who wants to work for you.");
+        auto zoom = screen->GetWidget(screen->get_id("ZoomInButton"));
+        REQUIRE(zoom);
+        CHECK(zoom->GetTooltipTitle() == "Zoom in");
     }
 
     SUBCASE("a shortcut that the screen handles is read too") {

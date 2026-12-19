@@ -42,6 +42,7 @@ class cSlider;
 class cWindowManager;
 class sGirl;
 class cBuilding;
+struct sTooltipContent;
 
 namespace tinyxml2 {
     class XMLElement;
@@ -87,6 +88,11 @@ public:
     /// everywhere and gets the keys first.
     virtual bool WantsMouseAt(int x, int y) const { return false; }
     virtual bool IsCapturingInput() const { return false; }
+
+    /// A tooltip for something that the window draws itself rather than as a widget, such as a building on the town
+    /// map. Only asked where no widget has a tooltip. `key` names the thing under the mouse, so that the tooltip waits
+    /// again when the mouse moves to another one. Returns false if there is nothing at (x, y).
+    virtual bool GetCustomTooltip(int x, int y, const void*& key, sTooltipContent& content) const { return false; }
 
     void Reset();
 

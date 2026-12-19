@@ -1022,29 +1022,12 @@ namespace screens {
             virtual void setup_callbacks() = 0;
     
         protected:
-            int m_Arena_id           = -1;
             int m_BackBtn_id         = -1;
-            int m_Bank_id            = -1;
-            int m_Brothel0_id        = -1;
-            int m_Brothel1_id        = -1;
-            int m_Brothel2_id        = -1;
-            int m_Brothel3_id        = -1;
-            int m_Brothel4_id        = -1;
-            int m_Brothel5_id        = -1;
-            int m_Brothel6_id        = -1;
-            int m_Centre_id          = -1;
-            int m_Clinic_id          = -1;
-            int m_CurrentBrothel_id  = -1;
-            int m_Farm_id            = -1;
             int m_GirlImage_id       = -1;
-            int m_House_id           = -1;
-            int m_MayorsOffice_id    = -1;
             int m_NextWeek_id        = -1;
-            int m_Prison_id          = -1;
-            int m_Shop_id            = -1;
-            int m_SlaveMarket_id     = -1;
-            int m_Studio_id          = -1;
-            int m_TownMap_id         = -1;
+            int m_ShowActiveBtn_id   = -1;
             int m_WalkBtn_id         = -1;
+            int m_ZoomInBtn_id       = -1;
+            int m_ZoomOutBtn_id      = -1;
     };
 }

@@ -1,0 +1,1236 @@
+/*
+ * Copyright 2026, The Pink Petal Development Team.
+ * The Pink Petal Development Team are defined as the game's coders
+ * who meet on http://pinkpetal.org
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <http://www.gnu.org/licenses/>.
+ */
+
+#include "cTownMap.h"
+#include <algorithm>
+#include <cmath>
+#include <limits>
+#include <sstream>
+#include <stdexcept>
+#include <SDL_render.h>
+#include <SDL_surface.h>
+#include <tinyxml2.h>
+#include "CLog.h"
+#include "xml/util.h"
+#include "interface/CGraphics.h"
+#include "interface/cImageCache.h"
+#include "interface/cNineSlice.h"
+#include "interface/cTheme.h"
+#include "interface/cTooltip.h"
+#include "interface/cWindowManager.h"
+
+namespace {
+    // sizes in kit layout pixels (1920 x 1080)
+    constexpr int CARD_W = 360;
+    constexpr int CARD_PAD = 20;
+    constexpr int CARD_GAP = 18;            // between the building and the card
+    constexpr int EDGE = 12;                // space to the edges of the map
+    constexpr int MEDALLION = 48;
+    constexpr int CARD_MEDALLION = 52;
+    constexpr int PLATE_H = 28;
+    constexpr int PLATE_PAD = 12;
+    constexpr int PLATE_ICON = 16;
+    constexpr int PLATE_TEXT_MAX = 190;
+    constexpr int TAG_H = 24;
+    constexpr int BADGE = 24;
+    constexpr int BUTTON_H = 40;
+    constexpr int DESCRIPTION_LINES = 4;
+    constexpr int MASK_STEP = 2;            // the hit mask has one point per 2 x 2 pixels of the sprite
+    constexpr std::uint8_t OPAQUE = 250;    // the building itself; its baked shadow is far below this
+
+    const sColor TEXT_100{0xF2, 0xEC, 0xE4};
+    const sColor TEXT_300{0xB9, 0xAF, 0xC2};
+    const sColor BRASS{0xD9, 0xA4, 0x41};
+    const sColor BG_900{0x14, 0x11, 0x1A};
+    const sColor RULE{0x2E, 0x27, 0x36};
+    const sColor LOSS{0xEF, 0x6B, 0x6F};
+    const sColor WHITE{0xFF, 0xFF, 0xFF};
+
+    const cTheme& theme() { return window_manager().GetTheme(); }
+    int px(int value) { return theme().ui_px(value); }
+
+    std::unique_ptr<cFont> make_font(const std::string& file, int size) {
+        auto font = std::make_unique<cFont>(window_manager().GetGraphics().LoadFont(file, px(size)));
+        font->SetColor(TEXT_100);
+        return font;
+    }
+
+    ETownLotKind kind_from_string(const std::string& text) {
+        if (text == "brothel") return ETownLotKind::BROTHEL;
+        if (text == "ownable") return ETownLotKind::OWNABLE;
+        if (text == "home") return ETownLotKind::HOME;
+        return ETownLotKind::SERVICE;
+    }
+
+    bool inside(const SDL_Rect& r, int x, int y) {
+        return r.w > 0 && x >= r.x && y >= r.y && x < r.x + r.w && y < r.y + r.h;
+    }
+
+    std::string lower_first(std::string text) {
+        if (!text.empty()) text[0] = (char)std::tolower((unsigned char)text[0]);
+        return text;
+    }
+
+    /// The extent of a convex polygon along the vertical line at x; false if the line misses it.
+    bool vertical_extent(const std::array<SDL_FPoint, 4>& polygon, float x, float& lo, float& hi) {
+        lo = std::numeric_limits<float>::max();
+        hi = std::numeric_limits<float>::lowest();
+        for (std::size_t i = 0; i < polygon.size(); ++i) {
+            const SDL_FPoint& a = polygon[i];
+            const SDL_FPoint& b = polygon[(i + 1) % polygon.size()];
+            if (x < std::min(a.x, b.x) || x > std::max(a.x, b.x)) continue;
+            float y = a.x == b.x ? a.y : a.y + (x - a.x) / (b.x - a.x) * (b.y - a.y);
+            if (a.x == b.x) { lo = std::min({lo, a.y, b.y}); hi = std::max({hi, a.y, b.y}); continue; }
+            lo = std::min(lo, y);
+            hi = std::max(hi, y);
+        }
+        return lo <= hi;
+    }
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+//  Layout
+// ---------------------------------------------------------------------------------------------------------------------
+
+int sTownMapLayout::index_of(const std::string& name) const {
+    for (std::size_t i = 0; i < lots.size(); ++i) {
+        if (lots[i].name == name) return (int)i;
+    }
+    return -1;
+}
+
+SDL_FRect sTownMapLayout::town_box() const {
+    if (lots.empty()) return SDL_FRect{0, 0, (float)width, (float)height};
+    float left = std::numeric_limits<float>::max();
+    float right = std::numeric_limits<float>::lowest();
+    float top = left;
+    float bottom = right;
+    for (const auto& lot : lots) {
+        for (const auto& p : lot.polygon) {
+            left = std::min(left, p.x);
+            right = std::max(right, p.x);
+            bottom = std::max(bottom, p.y);
+        }
+        top = std::min(top, lot.y - lot.height);
+    }
+    // room for the name plates above the roofs
+    top -= 90;
+    left -= 40;
+    right += 40;
+    bottom += 30;
+    return SDL_FRect{left, top, right - left, bottom - top};
+}
+
+sTownMapLayout load_town_map_layout(const std::string& file) {
+    auto doc = LoadXMLDocument(file);
+    const tinyxml2::XMLElement* root = doc->RootElement();
+    if (!root || std::string(root->Value()) != "TownMap") throw std::runtime_error("Not a town map: " + file);
+    sTownMapLayout layout;
+    layout.width = root->IntAttribute("Width");
+    layout.height = root->IntAttribute("Height");
+    layout.tile_size = root->IntAttribute("TileSize", 1024);
+    layout.rows = root->IntAttribute("Rows");
+    layout.cols = root->IntAttribute("Cols");
+    if (layout.width <= 0 || layout.height <= 0) throw std::runtime_error("The town map has no size: " + file);
+    for (auto* el = root->FirstChildElement("Lot"); el; el = el->NextSiblingElement("Lot")) {
+        sTownLot lot;
+        lot.name = el->Attribute("Name") ? el->Attribute("Name") : "";
+        lot.kind = kind_from_string(el->Attribute("Kind") ? el->Attribute("Kind") : "");
+        lot.x = el->FloatAttribute("X");
+        lot.y = el->FloatAttribute("Y");
+        lot.sort_y = el->FloatAttribute("SortY", lot.y);
+        lot.anchor_x = el->FloatAttribute("AnchorX");
+        lot.anchor_y = el->FloatAttribute("AnchorY");
+        lot.height = el->FloatAttribute("Height");
+        lot.aura = el->BoolAttribute("Aura");
+        std::istringstream points(el->Attribute("Polygon") ? el->Attribute("Polygon") : "");
+        for (auto& p : lot.polygon) {
+            char comma = 0;
+            if (!(points >> p.x >> comma >> p.y) || comma != ',') {
+                throw std::runtime_error("The lot '" + lot.name + "' has no plot in " + file);
+            }
+        }
+        layout.lots.push_back(std::move(lot));
+    }
+    std::stable_sort(layout.lots.begin(), layout.lots.end(),
+                     [](const sTownLot& a, const sTownLot& b) { return a.sort_y < b.sort_y; });
+    return layout;
+}
+
+bool point_in_polygon(const std::array<SDL_FPoint, 4>& polygon, float x, float y) {
+    bool in = false;
+    for (std::size_t i = 0, j = polygon.size() - 1; i < polygon.size(); j = i++) {
+        const SDL_FPoint& a = polygon[i];
+        const SDL_FPoint& b = polygon[j];
+        if ((a.y > y) != (b.y > y) && x < (b.x - a.x) * (y - a.y) / (b.y - a.y) + a.x) in = !in;
+    }
+    return in;
+}
+
+bool lot_contains(const sTownLot& lot, float x, float y) {
+    if (point_in_polygon(lot.polygon, x, y)) return true;
+    // the building rises from its plot: a point above the plot, up to the roof, is on it too
+    float lo, hi;
+    if (!vertical_extent(lot.polygon, x, lo, hi)) return false;
+    return y <= hi && y >= std::min(lo, lot.y - lot.height);
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+//  Camera
+// ---------------------------------------------------------------------------------------------------------------------
+
+void cTownCamera::SetViewport(const SDL_Rect& viewport) {
+    if (m_Viewport.w <= 0 || m_Viewport.h <= 0) {
+        m_Viewport = viewport;
+        m_Zoom = std::max(min_zoom(), std::min(m_Zoom, m_MaxZoom));
+        clamp();
+        return;
+    }
+    // keep the middle of the map where it is
+    SDL_FPoint centre = ToMap(m_Viewport.x + m_Viewport.w / 2.f, m_Viewport.y + m_Viewport.h / 2.f);
+    m_Viewport = viewport;
+    m_Animating = false;
+    m_Zoom = std::max(min_zoom(), std::min(m_Zoom, m_MaxZoom));
+    CenterOn(centre.x, centre.y);
+}
+
+void cTownCamera::SetWorld(float width, float height) {
+    m_WorldW = std::max(1.f, width);
+    m_WorldH = std::max(1.f, height);
+    clamp();
+}
+
+void cTownCamera::SetZoomLimits(float min_zoom_, float max_zoom_) {
+    m_MinZoom = min_zoom_;
+    m_MaxZoom = std::max(min_zoom_, max_zoom_);
+    m_Zoom = std::max(min_zoom(), std::min(m_Zoom, m_MaxZoom));
+    clamp();
+}
+
+float cTownCamera::min_zoom() const {
+    // the map always fills the viewport
+    float cover = 0;
+    if (m_Viewport.w > 0 && m_Viewport.h > 0) {
+        cover = std::max(m_Viewport.w / m_WorldW, m_Viewport.h / m_WorldH);
+    }
+    return std::min(m_MaxZoom, std::max(m_MinZoom, cover));
+}
+
+SDL_FPoint cTownCamera::ToScreen(float x, float y) const {
+    return SDL_FPoint{m_Viewport.x + (x - m_Left) * m_Zoom, m_Viewport.y + (y - m_Top) * m_Zoom};
+}
+
+SDL_FPoint cTownCamera::ToMap(float x, float y) const {
+    return SDL_FPoint{m_Left + (x - m_Viewport.x) / m_Zoom, m_Top + (y - m_Viewport.y) / m_Zoom};
+}
+
+void cTownCamera::clamp() {
+    const float view_w = m_Viewport.w / m_Zoom;
+    const float view_h = m_Viewport.h / m_Zoom;
+    if (view_w >= m_WorldW) m_Left = (m_WorldW - view_w) / 2;
+    else m_Left = std::max(0.f, std::min(m_Left, m_WorldW - view_w));
+    if (view_h >= m_WorldH) m_Top = (m_WorldH - view_h) / 2;
+    else m_Top = std::max(0.f, std::min(m_Top, m_WorldH - view_h));
+}
+
+void cTownCamera::PanBy(float dx, float dy) {
+    m_Left -= dx / m_Zoom;
+    m_Top -= dy / m_Zoom;
+    clamp();
+    if (m_Animating) {
+        // the zoom goes on around the same screen point
+        SDL_FPoint anchor = ToMap(m_AnchorSX, m_AnchorSY);
+        m_AnchorMX = anchor.x;
+        m_AnchorMY = anchor.y;
+    }
+}
+
+void cTownCamera::CenterOn(float x, float y) {
+    if (m_Animating) {
+        m_Zoom = m_ToZoom;
+        m_Animating = false;
+    }
+    m_Left = x - m_Viewport.w / m_Zoom / 2;
+    m_Top = y - m_Viewport.h / m_Zoom / 2;
+    clamp();
+}
+
+void cTownCamera::Fit(const SDL_FRect& box) {
+    m_Animating = false;
+    float zoom = m_MaxZoom;
+    if (box.w > 0 && box.h > 0 && m_Viewport.w > 0 && m_Viewport.h > 0) {
+        zoom = std::min(m_Viewport.w / box.w, m_Viewport.h / box.h);
+    }
+    m_Zoom = std::max(min_zoom(), std::min(zoom, m_MaxZoom));
+    CenterOn(box.x + box.w / 2, box.y + box.h / 2);
+}
+
+void cTownCamera::set_zoom_keeping(float zoom, float sx, float sy, float mx, float my) {
+    m_Zoom = zoom;
+    m_Left = mx - (sx - m_Viewport.x) / m_Zoom;
+    m_Top = my - (sy - m_Viewport.y) / m_Zoom;
+    clamp();
+}
+
+void cTownCamera::ZoomAt(float zoom, float sx, float sy, std::uint32_t now, std::uint32_t duration) {
+    zoom = std::max(min_zoom(), std::min(zoom, m_MaxZoom));
+    SDL_FPoint anchor = ToMap(sx, sy);
+    if (duration == 0) {
+        m_Animating = false;
+        set_zoom_keeping(zoom, sx, sy, anchor.x, anchor.y);
+        return;
+    }
+    m_FromZoom = m_Zoom;
+    m_ToZoom = zoom;
+    m_AnchorSX = sx;
+    m_AnchorSY = sy;
+    m_AnchorMX = anchor.x;
+    m_AnchorMY = anchor.y;
+    m_Start = now;
+    m_Duration = duration;
+    m_Animating = true;
+}
+
+void cTownCamera::Step(int steps, float sx, float sy, std::uint32_t now, std::uint32_t duration) {
+    float zoom = target_zoom() * std::pow(ZOOM_STEP, (float)steps);
+    // land exactly on the limits and on 1:1
+    if (std::abs(zoom - 1.f) < 0.06f) zoom = 1.f;
+    ZoomAt(zoom, sx, sy, now, duration);
+}
+
+bool cTownCamera::Update(std::uint32_t now) {
+    if (!m_Animating) return false;
+    float t = m_Duration == 0 ? 1.f : std::min(1.f, (float)(now - m_Start) / (float)m_Duration);
+    if (now < m_Start) t = 0;
+    float eased = 1.f - (1.f - t) * (1.f - t) * (1.f - t);
+    set_zoom_keeping(m_FromZoom + (m_ToZoom - m_FromZoom) * eased, m_AnchorSX, m_AnchorSY, m_AnchorMX, m_AnchorMY);
+    if (t >= 1.f) m_Animating = false;
+    return m_Animating;
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+//  Badges
+// ---------------------------------------------------------------------------------------------------------------------
+
+const char* town_badge_image(ETownBadge badge) {
+    switch (badge) {
+        case ETownBadge::CRITICAL:     return "badge_critical";
+        case ETownBadge::LOSS:         return "badge_loss";
+        case ETownBadge::FILTH:        return "badge_filth";
+        case ETownBadge::SECURITY_LOW: return "badge_security_low";
+        case ETownBadge::WALK:         return "badge_walk";
+    }
+    return "badge_more";
+}
+
+const char* town_badge_text(ETownBadge badge) {
+    switch (badge) {
+        case ETownBadge::CRITICAL:     return "Something bad happened here last week.";
+        case ETownBadge::LOSS:         return "It lost money last week.";
+        case ETownBadge::FILTH:        return "It is getting filthy.";
+        case ETownBadge::SECURITY_LOW: return "It has almost no security.";
+        case ETownBadge::WALK:         return "You can walk around town this week.";
+    }
+    return "";
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+//  The map
+// ---------------------------------------------------------------------------------------------------------------------
+
+struct cTownMap::sImages {
+    cSurface overview;                      // the whole map at half size
+    std::vector<cSurface> tiles;            // rows x cols at zoom 1
+    std::vector<cSurface> sprites;          // per lot
+    std::vector<cSurface> aura_owned;
+    std::vector<cSurface> aura_free;
+    std::vector<std::vector<std::uint8_t>> masks;   // per lot: 1 where the building is
+    std::vector<int> mask_w;
+    std::vector<int> mask_h;
+};
+
+cTownMap::cTownMap(std::string layout_file) : m_LayoutFile(std::move(layout_file)) {
+    auto slash = m_LayoutFile.find_last_of("/\\");
+    m_Directory = slash == std::string::npos ? std::string(".") : m_LayoutFile.substr(0, slash);
+}
+
+cTownMap::~cTownMap() = default;
+
+void cTownMap::SetCallbacks(info_fn info, action_fn action) {
+    m_InfoFn = std::move(info);
+    m_ActionFn = std::move(action);
+}
+
+void cTownMap::load() {
+    if (m_Loaded) return;
+    m_Loaded = true;
+    try {
+        m_Layout = load_town_map_layout(m_LayoutFile);
+    } catch (std::exception& error) {
+        g_LogFile.error("interface", "Could not load the town map: ", error.what());
+        m_Layout = sTownMapLayout{};
+        m_Layout.width = 1920;
+        m_Layout.height = 1080;
+    }
+    m_Camera.SetWorld((float)m_Layout.width, (float)m_Layout.height);
+    m_Camera.SetZoomLimits(0.3f, 1.0f);
+
+    CGraphics& gfx = window_manager().GetGraphics();
+    auto load_image = [&](const std::string& file, bool transparent) {
+        sLoadImageParams params;
+        params.Transparency = transparent;
+        return gfx.LoadImage(m_Directory + "/" + file, params);
+    };
+    m_Images = std::make_unique<sImages>();
+    m_Images->overview = load_image("bg_z05.jpg", false);
+    for (int r = 0; r < m_Layout.rows; ++r) {
+        for (int c = 0; c < m_Layout.cols; ++c) {
+            m_Images->tiles.push_back(load_image("bg_z1_r" + std::to_string(r) + "_c" + std::to_string(c) + ".jpg", false));
+        }
+    }
+    for (const auto& lot : m_Layout.lots) {
+        cSurface sprite = load_image("sprite_" + lot.name + ".png", true);
+        // where the building itself is, so that a click hits what is seen
+        std::vector<std::uint8_t> mask;
+        int mask_w = 0;
+        int mask_h = 0;
+        if (sprite && sprite.RawSurface() && sprite.RawSurface()->surface()) {
+            SDL_Surface* rgba = SDL_ConvertSurfaceFormat(sprite.RawSurface()->surface(), SDL_PIXELFORMAT_RGBA32, 0);
+            if (rgba) {
+                mask_w = (rgba->w + MASK_STEP - 1) / MASK_STEP;
+                mask_h = (rgba->h + MASK_STEP - 1) / MASK_STEP;
+                mask.assign((std::size_t)mask_w * mask_h, 0);
+                SDL_LockSurface(rgba);
+                for (int y = 0; y < rgba->h; ++y) {
+                    const auto* row = static_cast<const std::uint8_t*>(rgba->pixels) + y * rgba->pitch;
+                    for (int x = 0; x < rgba->w; ++x) {
+                        if (row[x * 4 + 3] >= OPAQUE) mask[(y / MASK_STEP) * mask_w + x / MASK_STEP] = 1;
+                    }
+                }
+                SDL_UnlockSurface(rgba);
+                SDL_FreeSurface(rgba);
+            }
+        }
+        m_Images->sprites.push_back(sprite);
+        m_Images->masks.push_back(std::move(mask));
+        m_Images->mask_w.push_back(mask_w);
+        m_Images->mask_h.push_back(mask_h);
+        m_Images->aura_owned.push_back(lot.aura ? load_image("aura_owned_" + lot.name + ".png", true) : cSurface{});
+        m_Images->aura_free.push_back(lot.aura ? load_image("aura_free_" + lot.name + ".png", true) : cSurface{});
+    }
+
+    const std::string medium = theme().ui_font(EFontWeight::MEDIUM);
+    const std::string semibold = theme().ui_font(EFontWeight::SEMIBOLD);
+    const std::string bold = theme().ui_font(EFontWeight::BOLD);
+    m_PlateFont = make_font(semibold, 14);
+    m_PriceFont = make_font(bold, 13);
+    m_SmallFont = make_font(bold, 11);
+    m_TitleFont = make_font(theme().heading_font(), 21);
+    m_SubtitleFont = make_font(medium, 13);
+    m_BodyFont = make_font(theme().ui_font(EFontWeight::REGULAR), 14);
+    m_ValueFont = make_font(semibold, 17);
+    m_ButtonFont = make_font(semibold, 14);
+    m_Infos.assign(m_Layout.lots.size(), sTownLotInfo{});
+}
+
+void cTownMap::SetViewport(const SDL_Rect& viewport) {
+    load();
+    m_Camera.SetViewport(viewport);
+    if (!m_Placed) {
+        // the first time, the whole town
+        m_Camera.Fit(m_Layout.town_box());
+        m_Placed = true;
+    }
+}
+
+void cTownMap::Refresh() {
+    load();
+    m_Infos.assign(m_Layout.lots.size(), sTownLotInfo{});
+    if (m_InfoFn) {
+        for (std::size_t i = 0; i < m_Layout.lots.size(); ++i) m_Infos[i] = m_InfoFn(m_Layout.lots[i]);
+    }
+    if (m_Selected >= 0 && m_Infos[m_Selected].state == ETownLotState::HIDDEN) m_Selected = -1;
+    if (m_Hovered >= 0 && m_Infos[m_Hovered].state == ETownLotState::HIDDEN) m_Hovered = -1;
+    if (m_Selected >= 0) layout_card();
+}
+
+cSurface& cTownMap::text(const std::string& value, cFont& font, const sColor& color) {
+    std::ostringstream key;
+    key << &font << '/' << (int)color.r << ',' << (int)color.g << ',' << (int)color.b << '/' << value;
+    auto found = m_TextCache.find(key.str());
+    if (found != m_TextCache.end()) return found->second;
+    font.SetColor(color);
+    cSurface& surface = m_TextCache[key.str()];
+    if (!value.empty()) surface = font.RenderText(value);
+    return surface;
+}
+
+SDL_Rect cTownMap::sprite_rect(const sTownLot& lot) const {
+    int index = (int)(&lot - m_Layout.lots.data());
+    float w = 0;
+    float h = 0;
+    if (m_Images && index >= 0 && index < (int)m_Images->sprites.size() && m_Images->sprites[index]) {
+        w = (float)m_Images->sprites[index].GetWidth();
+        h = (float)m_Images->sprites[index].GetHeight();
+    }
+    SDL_FPoint a = m_Camera.ToScreen(lot.x - lot.anchor_x, lot.y - lot.anchor_y);
+    SDL_FPoint b = m_Camera.ToScreen(lot.x - lot.anchor_x + w, lot.y - lot.anchor_y + h);
+    int x0 = (int)std::lround(a.x);
+    int y0 = (int)std::lround(a.y);
+    return SDL_Rect{x0, y0, (int)std::lround(b.x) - x0, (int)std::lround(b.y) - y0};
+}
+
+SDL_Rect cTownMap::LotScreenRect(int lot) const {
+    if (lot < 0 || lot >= (int)m_Layout.lots.size()) return SDL_Rect{0, 0, 0, 0};
+    return sprite_rect(m_Layout.lots[lot]);
+}
+
+int cTownMap::LotAt(int x, int y) const {
+    const SDL_Rect& vp = m_Camera.viewport();
+    if (!inside(vp, x, y) || inside(m_LegendRect, x, y)) return -1;
+    auto shown = [&](int i) { return i < (int)m_Infos.size() && m_Infos[i].state != ETownLotState::HIDDEN; };
+    // the name plates are drawn above everything
+    for (int i = (int)m_Layout.lots.size() - 1; i >= 0; --i) {
+        if (shown(i) && i < (int)m_LabelRects.size() && inside(m_LabelRects[i], x, y)) return i;
+    }
+    SDL_FPoint point = m_Camera.ToMap((float)x, (float)y);
+    for (int i = (int)m_Layout.lots.size() - 1; i >= 0; --i) {
+        if (!shown(i)) continue;
+        const sTownLot& lot = m_Layout.lots[i];
+        if (point_in_polygon(lot.polygon, point.x, point.y)) return i;
+        if (m_Images && i < (int)m_Images->masks.size() && !m_Images->masks[i].empty()) {
+            // sprite pixels at zoom 1 are map pixels
+            int u = (int)std::floor(point.x - (lot.x - lot.anchor_x)) / MASK_STEP;
+            int v = (int)std::floor(point.y - (lot.y - lot.anchor_y)) / MASK_STEP;
+            if (u >= 0 && v >= 0 && u < m_Images->mask_w[i] && v < m_Images->mask_h[i] &&
+                m_Images->masks[i][(std::size_t)v * m_Images->mask_w[i] + u]) {
+                return i;
+            }
+        } else if (lot_contains(lot, point.x, point.y)) {
+            return i;
+        }
+    }
+    return -1;
+}
+
+void cTownMap::CenterOnLot(int lot) {
+    if (lot < 0 || lot >= (int)m_Layout.lots.size()) return;
+    const sTownLot& l = m_Layout.lots[lot];
+    m_Camera.CenterOn(l.x, l.y - l.height / 2);
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+//  Drawing the map
+// ---------------------------------------------------------------------------------------------------------------------
+
+void cTownMap::draw_background() {
+    const SDL_Rect& vp = m_Camera.viewport();
+    const float zoom = m_Camera.zoom();
+    if ((zoom < TILE_ZOOM || m_Images->tiles.empty()) && m_Images->overview) {
+        // only the part that is seen
+        SDL_FPoint a = m_Camera.ToMap((float)vp.x, (float)vp.y);
+        SDL_FPoint b = m_Camera.ToMap((float)(vp.x + vp.w), (float)(vp.y + vp.h));
+        a.x = std::max(0.f, a.x);
+        a.y = std::max(0.f, a.y);
+        b.x = std::min((float)m_Layout.width, b.x);
+        b.y = std::min((float)m_Layout.height, b.y);
+        if (b.x <= a.x || b.y <= a.y) return;
+        const float sx = (float)m_Images->overview.GetWidth() / (float)m_Layout.width;
+        const float sy = (float)m_Images->overview.GetHeight() / (float)m_Layout.height;
+        SDL_Rect src{(int)std::floor(a.x * sx), (int)std::floor(a.y * sy), 0, 0};
+        src.w = std::max(1, (int)std::ceil(b.x * sx) - src.x);
+        src.h = std::max(1, (int)std::ceil(b.y * sy) - src.y);
+        SDL_FPoint top_left = m_Camera.ToScreen(src.x / sx, src.y / sy);
+        SDL_FPoint bottom_right = m_Camera.ToScreen((src.x + src.w) / sx, (src.y + src.h) / sy);
+        SDL_Rect dst{(int)std::lround(top_left.x), (int)std::lround(top_left.y), 0, 0};
+        dst.w = (int)std::lround(bottom_right.x) - dst.x;
+        dst.h = (int)std::lround(bottom_right.y) - dst.y;
+        m_Images->overview.DrawScaled(dst.x, dst.y, dst.w, dst.h, &src);
+        return;
+    }
+    const int size = m_Layout.tile_size;
+    for (int r = 0; r < m_Layout.rows; ++r) {
+        for (int c = 0; c < m_Layout.cols; ++c) {
+            const cSurface& tile = m_Images->tiles[(std::size_t)r * m_Layout.cols + c];
+            if (!tile) continue;
+            // edges from the map coordinates, so that neighbouring tiles meet without a gap
+            SDL_FPoint a = m_Camera.ToScreen((float)(c * size), (float)(r * size));
+            SDL_FPoint b = m_Camera.ToScreen((float)(c * size + tile.GetWidth()), (float)(r * size + tile.GetHeight()));
+            SDL_Rect dst{(int)std::lround(a.x), (int)std::lround(a.y), 0, 0};
+            dst.w = (int)std::lround(b.x) - dst.x;
+            dst.h = (int)std::lround(b.y) - dst.y;
+            if (dst.x >= vp.x + vp.w || dst.y >= vp.y + vp.h || dst.x + dst.w <= vp.x || dst.y + dst.h <= vp.y) continue;
+            tile.DrawScaled(dst.x, dst.y, dst.w, dst.h);
+        }
+    }
+}
+
+void cTownMap::draw_lot(int index, std::uint32_t now) {
+    const sTownLot& lot = m_Layout.lots[index];
+    const sTownLotInfo& info = m_Infos[index];
+    const cSurface& sprite = m_Images->sprites[index];
+    if (!sprite) return;
+    SDL_Rect dst = sprite_rect(lot);
+    const SDL_Rect& vp = m_Camera.viewport();
+    if (dst.x >= vp.x + vp.w || dst.y >= vp.y + vp.h || dst.x + dst.w <= vp.x || dst.y + dst.h <= vp.y) return;
+
+    const bool focus = index == m_Hovered || index == m_Selected;
+    const bool locked = info.state == ETownLotState::LOCKED;
+    // a building that cannot be bought yet is a little darker
+    sprite.DrawBlended(dst, 255, locked ? sColor{0xB4, 0xAE, 0xBE} : WHITE);
+    if (focus) sprite.DrawBlended(dst, index == m_Selected ? 44 : 34, WHITE, true);
+
+    // gold: yours, blue: for sale; it breathes slowly
+    const cSurface* aura = nullptr;
+    if (info.state == ETownLotState::OWNED) aura = &m_Images->aura_owned[index];
+    else if (info.state == ETownLotState::FOR_SALE || locked) aura = &m_Images->aura_free[index];
+    if (aura && *aura) {
+        float pulse = 0.875f + 0.125f * std::sin((float)(now % 2000) / 2000.f * 6.2831853f);
+        float alpha = focus ? 1.f : pulse * (locked ? 0.5f : 1.f);
+        aura->DrawBlended(dst, (std::uint8_t)std::lround(alpha * 255), WHITE);
+        if (focus) aura->DrawBlended(dst, 110, WHITE, true);
+    }
+}
+
+void cTownMap::draw_badges(const std::vector<ETownBadge>& badges, int cx, int bottom) {
+    if (badges.empty()) return;
+    cUIKit& kit = window_manager().GetUIKit();
+    const float scale = theme().ui_scale();
+    const int size = px(BADGE);
+    const int gap = px(4);
+    const int shown = std::min<int>((int)badges.size(), badges.size() > 3 ? 2 : 3);
+    const int count = shown + (badges.size() > (std::size_t)shown ? 1 : 0);
+    int x = cx - (count * size + (count - 1) * gap) / 2;
+    const int y = bottom - size;
+    for (int i = 0; i < shown; ++i) {
+        if (const cNineSlice& image = kit.get(town_badge_image(badges[i]))) image.Draw(x, y, size, size, scale);
+        x += size + gap;
+    }
+    if (count > shown) {
+        if (const cNineSlice& more = kit.get("badge_more")) more.Draw(x, y, size, size, scale);
+        cSurface& label = text("+" + std::to_string(badges.size() - shown), *m_SmallFont, TEXT_100);
+        if (label) label.DrawSurface(x + (size - label.GetWidth()) / 2, y + (size - label.GetHeight()) / 2);
+    }
+}
+
+void cTownMap::draw_label(int index) {
+    const sTownLot& lot = m_Layout.lots[index];
+    const sTownLotInfo& info = m_Infos[index];
+    cUIKit& kit = window_manager().GetUIKit();
+    const float scale = theme().ui_scale();
+    const bool locked = info.state == ETownLotState::LOCKED;
+    const bool for_sale = info.state == ETownLotState::FOR_SALE || locked;
+    SDL_Rect& area = m_LabelRects[index];
+
+    if (m_Camera.zoom() < MEDALLION_ZOOM) {
+        // zoomed out: a round medallion in the middle of the building
+        const char* state = info.state == ETownLotState::OWNED ? "owned" : (for_sale ? "free" : "neutral");
+        const int size = px(MEDALLION);
+        SDL_FPoint centre = m_Camera.ToScreen(lot.x, lot.y - lot.height * 0.55f);
+        int x = (int)std::lround(centre.x) - size / 2;
+        int y = (int)std::lround(centre.y) - size / 2;
+        if (const cNineSlice& medal = kit.get("medallion_" + info.medallion + "_" + state)) {
+            medal.Draw(x, y, size, size, scale);
+            if (locked) {
+                // a small lock in the corner
+                if (const cSurface& lock = kit.icon("lock")) {
+                    int lock_size = px(16);
+                    window_manager().GetGraphics().FillRect(
+                            SDL_Rect{x + size - lock_size - px(2), y + size - lock_size - px(2), lock_size + px(4), lock_size + px(4)}, BG_900);
+                    lock.DrawTinted(x + size - lock_size, y + size - lock_size, lock_size, lock_size, TEXT_300);
+                }
+            }
+        }
+        area = SDL_Rect{x, y, size, size};
+        draw_badges(info.badges, x + size, y + px(6));
+        return;
+    }
+
+    // the name plate above the roof
+    const sColor icon_color = info.state == ETownLotState::OWNED ? BRASS : TEXT_300;
+    std::string name = for_sale ? info.type : info.title;
+    cSurface* label = &text(name, *m_PlateFont, TEXT_100);
+    if (*label && label->GetWidth() > px(PLATE_TEXT_MAX)) {
+        // a long name is cut
+        std::string cut = name;
+        while (cut.size() > 3) {
+            cut.pop_back();
+            label = &text(cut + "\u2026", *m_PlateFont, TEXT_100);
+            if (label->GetWidth() <= px(PLATE_TEXT_MAX)) break;
+        }
+    }
+    const int icon = px(PLATE_ICON);
+    const int pad = px(PLATE_PAD);
+    const int flag = info.active ? px(14) + px(6) : 0;
+    const int width = pad + icon + px(6) + (*label ? label->GetWidth() : 0) + flag + pad;
+    const int height = px(PLATE_H);
+    SDL_FPoint roof = m_Camera.ToScreen(lot.x, lot.y - lot.height);
+    const int x = (int)std::lround(roof.x) - width / 2;
+    int tag_h = for_sale ? px(TAG_H) - px(4) : 0;
+    const int y = (int)std::lround(roof.y) - px(10) - height - tag_h;
+
+    const char* plate = info.state == ETownLotState::OWNED ? "nameplate_owned"
+                        : (for_sale ? "nameplate_free" : "nameplate_civic");
+    if (const cNineSlice& image = kit.get(plate)) image.Draw(x, y, width, height, scale);
+    const int mid = y + height / 2;
+    if (const cSurface& symbol = kit.icon(info.icon)) symbol.DrawTinted(x + pad, mid - icon / 2, icon, icon, icon_color);
+    int text_x = x + pad + icon + px(6);
+    if (*label) label->DrawSurface(text_x, mid - label->GetHeight() / 2);
+    if (info.active) {
+        if (const cSurface& pin = kit.icon("flag")) {
+            int size = px(14);
+            pin.DrawTinted(text_x + label->GetWidth() + px(6), mid - size / 2, size, size, BRASS);
+        }
+    }
+    area = SDL_Rect{x, y, width, height};
+
+    if (for_sale) {
+        // the price, or what is missing
+        const bool show_price = !locked || info.lock_text.empty();
+        const sColor tag_color = locked ? TEXT_300 : BG_900;
+        cSurface& tag_text = text(show_price ? info.price : info.lock_text, locked ? *m_PlateFont : *m_PriceFont, tag_color);
+        const int tag_icon = px(14);
+        const int tag_w = px(10) + tag_icon + px(5) + (tag_text ? tag_text.GetWidth() : 0) + px(12);
+        const int tag_y = y + height - px(4);
+        const int tag_x = x + width / 2 - tag_w / 2;
+        if (const cNineSlice& image = kit.get(locked ? "lock_tag" : "price_tag")) image.Draw(tag_x, tag_y, tag_w, px(TAG_H), scale);
+        const int tag_mid = tag_y + px(TAG_H) / 2;
+        if (const cSurface& symbol = kit.icon(locked ? "lock" : "coins")) {
+            symbol.DrawTinted(tag_x + px(10), tag_mid - tag_icon / 2, tag_icon, tag_icon, locked ? TEXT_300 : BG_900);
+        }
+        if (tag_text) tag_text.DrawSurface(tag_x + px(10) + tag_icon + px(5), tag_mid - tag_text.GetHeight() / 2);
+        SDL_Rect tag{tag_x, tag_y, tag_w, px(TAG_H)};
+        SDL_UnionRect(&area, &tag, &area);
+    }
+    draw_badges(info.badges, x + width / 2, y - px(4));
+}
+
+void cTownMap::draw_legend() {
+    cUIKit& kit = window_manager().GetUIKit();
+    const float scale = theme().ui_scale();
+    const SDL_Rect& vp = m_Camera.viewport();
+    struct sEntry { const char* plate; const char* icon; const char* label; };
+    const sEntry entries[] = {
+            {"nameplate_owned", nullptr, "Yours"},
+            {"nameplate_free", nullptr, "For sale"},
+            {"lock_tag", "lock", "Not yet affordable"},
+            {"nameplate_civic", nullptr, "Town"},
+    };
+    const int swatch_w = px(24);
+    const int swatch_h = px(18);
+    const int gap = px(16);
+    std::vector<cSurface*> labels;
+    int width = px(18);
+    for (const auto& entry : entries) {
+        labels.push_back(&text(entry.label, *m_SubtitleFont, TEXT_300));
+        width += swatch_w + px(8) + labels.back()->GetWidth() + gap;
+    }
+    cSurface& help = text("Drag to move \u00B7 Wheel to zoom \u00B7 Click a building", *m_SubtitleFont, TEXT_300);
+    width += px(4) + help.GetWidth() + px(18);
+    const int height = px(36);
+    const int x = vp.x + (vp.w - width) / 2;
+    const int y = vp.y + vp.h - px(EDGE) - height - px(6);
+    m_LegendRect = SDL_Rect{x, y, width, height};
+    if (const cNineSlice& pill = kit.get("field_pill")) pill.Draw(x, y, width, height, scale);
+    const int mid = y + height / 2;
+    int cx = x + px(18);
+    for (std::size_t i = 0; i < labels.size(); ++i) {
+        if (const cNineSlice& plate = kit.get(entries[i].plate)) plate.Draw(cx, mid - swatch_h / 2, swatch_w, swatch_h, scale);
+        if (entries[i].icon) {
+            if (const cSurface& icon = kit.icon(entries[i].icon)) {
+                int size = px(11);
+                icon.DrawTinted(cx + (swatch_w - size) / 2, mid - size / 2, size, size, TEXT_300);
+            }
+        }
+        cx += swatch_w + px(8);
+        labels[i]->DrawSurface(cx, mid - labels[i]->GetHeight() / 2);
+        cx += labels[i]->GetWidth() + gap;
+    }
+    window_manager().GetGraphics().FillRect(SDL_Rect{cx - gap / 2, mid - px(9), std::max(1, px(1)), px(18)}, RULE);
+    help.DrawSurface(cx + px(4), mid - help.GetHeight() / 2);
+}
+
+void cTownMap::Draw(std::uint32_t now) {
+    load();
+    if (!m_Images) return;
+    m_Camera.Update(now);
+    // the cache is only emptied here, while nobody holds on to its text
+    if (m_TextCache.size() > 600) m_TextCache.clear();
+    CGraphics& gfx = window_manager().GetGraphics();
+    SDL_Renderer* renderer = gfx.GetRenderer();
+    const SDL_Rect& vp = m_Camera.viewport();
+    if (vp.w <= 0 || vp.h <= 0) return;
+
+    SDL_Rect previous_clip;
+    SDL_RenderGetClipRect(renderer, &previous_clip);
+    const bool had_clip = SDL_RenderIsClipEnabled(renderer);
+    SDL_RenderSetClipRect(renderer, &vp);
+
+    gfx.FillRect(vp, BG_900);
+    draw_background();
+    for (int i = 0; i < (int)m_Layout.lots.size(); ++i) {
+        if (i < (int)m_Infos.size() && m_Infos[i].state != ETownLotState::HIDDEN) draw_lot(i, now);
+    }
+    m_LabelRects.assign(m_Layout.lots.size(), SDL_Rect{0, 0, 0, 0});
+    for (int i = 0; i < (int)m_Layout.lots.size(); ++i) {
+        if (i < (int)m_Infos.size() && m_Infos[i].state != ETownLotState::HIDDEN) draw_label(i);
+    }
+    draw_legend();
+
+    SDL_RenderSetClipRect(renderer, had_clip ? &previous_clip : nullptr);
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+//  The card
+// ---------------------------------------------------------------------------------------------------------------------
+
+void cTownMap::Select(int lot) {
+    if (lot < 0 || lot >= (int)m_Infos.size() || m_Infos[lot].state == ETownLotState::HIDDEN) {
+        CloseCard();
+        return;
+    }
+    m_Selected = lot;
+    m_HoveredAction = -1;
+    m_HoveredClose = false;
+    m_PressedAction = -1;
+    m_PressedClose = false;
+    layout_card();
+}
+
+void cTownMap::CloseCard() {
+    m_Selected = -1;
+    m_CardPieces.clear();
+    m_ActionRects.clear();
+    m_ActionLabels.clear();
+    m_ActionKeys.clear();
+    m_HoveredAction = -1;
+    m_PressedAction = -1;
+    m_HoveredClose = false;
+    m_PressedClose = false;
+}
+
+void cTownMap::layout_card() {
+    m_CardPieces.clear();
+    m_ActionRects.clear();
+    m_ActionLabels.clear();
+    m_ActionKeys.clear();
+    m_FactRects.clear();
+    m_CardBadges.clear();
+    m_CardBadgeAt.clear();
+    if (m_Selected < 0) return;
+    const sTownLotInfo& info = m_Infos[m_Selected];
+    const int pad = px(CARD_PAD);
+    const int width = px(CARD_W);
+    const int inner = width - 2 * pad;
+
+    auto add = [&](cSurface surface, int x, int y) {
+        int h = surface ? surface.GetHeight() : 0;
+        if (surface) m_CardPieces.push_back({std::move(surface), x, y});
+        return h;
+    };
+    auto render = [&](cFont& font, const std::string& value, const sColor& color) {
+        font.SetColor(color);
+        return value.empty() ? cSurface{} : font.RenderText(value);
+    };
+    auto add_lines = [&](cFont& font, const std::string& value, const sColor& color, int x, int y, int max_width,
+                         std::size_t max_lines) {
+        auto lines = font.break_lines(value, max_width);
+        for (std::size_t i = 0; i < lines.size() && i < max_lines; ++i) {
+            std::string shown = lines[i];
+            if (i + 1 == max_lines && lines.size() > max_lines) shown += "\u2026";
+            add(render(font, shown, color), x, y);
+            y += font.GetFontLineSkip();
+        }
+        return y;
+    };
+
+    // the building, what it is and whose
+    const int medal = px(CARD_MEDALLION);
+    const int title_x = pad + medal + px(14);
+    const int title_w = width - title_x - pad - px(28);
+    int y = pad;
+    int text_y = y + px(2);
+    text_y = add_lines(*m_TitleFont, info.title, TEXT_100, title_x, text_y, title_w, 2);
+    // e.g. "Brothel · Active building"; a building for sale is called by its type already
+    std::string subtitle = info.type == info.title ? std::string() : info.type;
+    if (!info.status.empty()) subtitle += (subtitle.empty() ? "" : " \u00B7 ") + info.status;
+    text_y = add_lines(*m_SubtitleFont, subtitle, info.state == ETownLotState::OWNED ? BRASS : TEXT_300,
+                       title_x, text_y + px(2), title_w, 2);
+    y = std::max(y + medal, text_y) + px(14);
+
+    // what it is for
+    if (!info.description.empty()) {
+        y = add_lines(*m_BodyFont, info.description, TEXT_100, pad, y, inner, DESCRIPTION_LINES) + px(12);
+    }
+
+    // the numbers
+    if (!info.facts.empty()) {
+        const int column = (inner - px(12)) / 2;
+        int row_y = y;
+        for (std::size_t i = 0; i < info.facts.size(); ++i) {
+            const sTownFact& fact = info.facts[i];
+            int x = pad + (int)(i % 2) * (column + px(12));
+            if (i % 2 == 0 && i > 0) row_y += m_SubtitleFont->GetFontLineSkip() + m_ValueFont->GetFontLineSkip() + px(10);
+            add(render(*m_SubtitleFont, fact.label, TEXT_300), x, row_y);
+            add(render(*m_ValueFont, fact.value, fact.color), x, row_y + m_SubtitleFont->GetFontLineSkip());
+            m_FactRects.push_back(SDL_Rect{x, row_y, column, 0});
+        }
+        y = row_y + m_SubtitleFont->GetFontLineSkip() + m_ValueFont->GetFontLineSkip() + px(14);
+    }
+
+    // what needs attention
+    for (ETownBadge badge : info.badges) {
+        m_CardBadges.push_back(badge);
+        m_CardBadgeAt.push_back(SDL_Point{pad, y});
+        int line = add_lines(*m_BodyFont, town_badge_text(badge), TEXT_100, pad + px(BADGE) + px(10),
+                             y + (px(BADGE) - m_BodyFont->GetFontLineSkip()) / 2, inner - px(BADGE) - px(10), 2);
+        y = std::max(y + px(BADGE), line) + px(6);
+    }
+    if (!info.badges.empty()) y += px(6);
+
+    // why it cannot be bought
+    if (!info.requirement.empty()) {
+        m_CardBadges.push_back(ETownBadge::CRITICAL);
+        m_CardBadgeAt.push_back(SDL_Point{-1, y});   // a lock, see DrawCard
+        y = add_lines(*m_BodyFont, info.requirement, LOSS, pad + px(16) + px(10), y, inner - px(26), 4) + px(14);
+    }
+
+    // the buttons: the first one across, the others below it side by side
+    const int button_h = px(BUTTON_H);
+    for (std::size_t i = 0; i < info.actions.size(); ++i) {
+        const sTownLotAction& action = info.actions[i];
+        SDL_Rect r;
+        if (i == 0) {
+            r = SDL_Rect{pad, y, inner, button_h};
+            y += button_h + px(8);
+        } else {
+            const int others = (int)info.actions.size() - 1;
+            const int gap = px(8);
+            const int w = (inner - (others - 1) * gap) / others;
+            r = SDL_Rect{pad + (int)(i - 1) * (w + gap), y, w, button_h};
+            if (i + 1 == info.actions.size()) y += button_h + px(8);
+        }
+        m_ActionRects.push_back(r);
+        const sColor label_color = i == 0 ? (action.enabled ? BG_900 : TEXT_300) : (action.enabled ? TEXT_100 : TEXT_300);
+        cSurface label = render(*m_ButtonFont, action.label, label_color);
+        cSurface key = render(*m_SubtitleFont, action.key, i == 0 && action.enabled ? sColor{0x4A, 0x3A, 0x1E} : TEXT_300);
+        int label_w = label ? label.GetWidth() : 0;
+        int key_w = key ? key.GetWidth() + px(8) : 0;
+        int start = r.x + (r.w - label_w - key_w) / 2;
+        if (label) m_ActionLabels.push_back({std::move(label), start, r.y + (r.h - m_ButtonFont->GetFontLineSkip()) / 2});
+        else m_ActionLabels.push_back({cSurface{}, 0, 0});
+        if (key) m_ActionKeys.push_back({std::move(key), start + label_w + px(8), r.y + (r.h - m_SubtitleFont->GetFontLineSkip()) / 2});
+        else m_ActionKeys.push_back({cSurface{}, 0, 0});
+    }
+    y += px(2);
+    if (info.actions.empty()) y += px(6);
+    m_CardRect = SDL_Rect{0, 0, width, y + pad - px(10)};
+}
+
+SDL_Rect cTownMap::CloseRect() const {
+    SDL_Rect card = CardRect();
+    if (card.w == 0) return card;
+    const int size = px(28);
+    return SDL_Rect{card.x + card.w - px(CARD_PAD) - size + px(8), card.y + px(CARD_PAD) - px(8), size, size};
+}
+
+SDL_Rect cTownMap::ActionRect(int index) const {
+    SDL_Rect card = CardRect();
+    if (card.w == 0 || index < 0 || index >= (int)m_ActionRects.size()) return SDL_Rect{0, 0, 0, 0};
+    SDL_Rect r = m_ActionRects[index];
+    r.x += card.x;
+    r.y += card.y;
+    return r;
+}
+
+SDL_Rect cTownMap::CardRect() const {
+    if (m_Selected < 0 || m_CardRect.w == 0) return SDL_Rect{0, 0, 0, 0};
+    const sTownLot& lot = m_Layout.lots[m_Selected];
+    const SDL_Rect& vp = m_Camera.viewport();
+    const int w = m_CardRect.w;
+    const int h = m_CardRect.h;
+    float left = lot.polygon[0].x;
+    float right = lot.polygon[0].x;
+    for (const auto& p : lot.polygon) {
+        left = std::min(left, p.x);
+        right = std::max(right, p.x);
+    }
+    // next to the building, on the side where it fits
+    SDL_FPoint a = m_Camera.ToScreen(left, lot.y - lot.height / 2);
+    SDL_FPoint b = m_Camera.ToScreen(right, lot.y - lot.height / 2);
+    const int edge = px(EDGE);
+    int x = (int)std::lround(b.x) - px(CARD_GAP) / 2;
+    if (x + w > vp.x + vp.w - edge) x = (int)std::lround(a.x) + px(CARD_GAP) / 2 - w;
+    if (x < vp.x + edge) x = vp.x + vp.w - edge - w;
+    x = std::max(vp.x + edge, x);
+    int y = (int)std::lround(a.y) - h / 2;
+    y = std::max(vp.y + edge, std::min(y, vp.y + vp.h - edge - h));
+    return SDL_Rect{x, y, w, h};
+}
+
+bool cTownMap::CardContains(int x, int y) const {
+    return inside(CardRect(), x, y);
+}
+
+void cTownMap::DrawCard() {
+    if (m_Selected < 0 || !m_Images) return;
+    const sTownLotInfo& info = m_Infos[m_Selected];
+    cUIKit& kit = window_manager().GetUIKit();
+    CGraphics& gfx = window_manager().GetGraphics();
+    const float scale = theme().ui_scale();
+    const SDL_Rect r = CardRect();
+    if (r.w == 0) return;
+
+    if (const cNineSlice& shadow = kit.get("shadow_e2_r12")) shadow.Draw(r.x, r.y, r.w, r.h, scale);
+    if (const cNineSlice& card = kit.get("card")) card.Draw(r.x, r.y, r.w, r.h, scale);
+    else gfx.FillRect(r, BG_900);
+
+    const char* state = info.state == ETownLotState::OWNED ? "owned"
+                        : (info.state == ETownLotState::FOR_SALE || info.state == ETownLotState::LOCKED ? "free" : "neutral");
+    if (const cNineSlice& medal = kit.get("medallion_" + info.medallion + "_" + state)) {
+        medal.Draw(r.x + px(CARD_PAD), r.y + px(CARD_PAD), px(CARD_MEDALLION), px(CARD_MEDALLION), scale);
+    }
+    for (const auto& piece : m_CardPieces) {
+        if (piece.surface) piece.surface.DrawSurface(r.x + piece.x, r.y + piece.y);
+    }
+    for (std::size_t i = 0; i < m_CardBadges.size(); ++i) {
+        const SDL_Point& at = m_CardBadgeAt[i];
+        if (at.x < 0) {
+            if (const cSurface& lock = kit.icon("lock")) {
+                int size = px(16);
+                lock.DrawTinted(r.x + px(CARD_PAD), r.y + at.y + px(2), size, size, LOSS);
+            }
+            continue;
+        }
+        if (const cNineSlice& badge = kit.get(town_badge_image(m_CardBadges[i]))) {
+            badge.Draw(r.x + at.x, r.y + at.y, px(BADGE), px(BADGE), scale);
+        }
+    }
+
+    // close
+    SDL_Rect close = CloseRect();
+    if (m_HoveredClose) {
+        if (const cNineSlice& hover = kit.get("btn_ghost_hover_s")) hover.Draw(close.x, close.y, close.w, close.h, scale);
+    }
+    if (const cSurface& cross = kit.icon("close")) {
+        int size = px(16);
+        cross.DrawTinted(close.x + (close.w - size) / 2, close.y + (close.h - size) / 2, size, size,
+                         m_HoveredClose ? TEXT_100 : TEXT_300);
+    }
+
+    // buttons
+    for (std::size_t i = 0; i < info.actions.size() && i < m_ActionRects.size(); ++i) {
+        const sTownLotAction& action = info.actions[i];
+        SDL_Rect b = ActionRect((int)i);
+        std::string style = i == 0 ? "btn_primary_" : "btn_secondary_";
+        std::string look = !action.enabled ? "disabled"
+                           : ((int)i == m_PressedAction && (int)i == m_HoveredAction ? "pressed"
+                              : ((int)i == m_HoveredAction ? "hover" : "normal"));
+        if (const cNineSlice& image = kit.get(style + look + "_m")) image.Draw(b.x, b.y, b.w, b.h, scale);
+        const sPiece& label = m_ActionLabels[i];
+        if (label.surface) label.surface.DrawSurface(r.x + label.x, r.y + label.y);
+        const sPiece& key = m_ActionKeys[i];
+        if (key.surface && action.enabled) key.surface.DrawSurface(r.x + key.x, r.y + key.y);
+    }
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+//  Input
+// ---------------------------------------------------------------------------------------------------------------------
+
+void cTownMap::run_action(int index) {
+    if (m_Selected < 0 || index < 0 || index >= (int)m_Infos[m_Selected].actions.size()) return;
+    const sTownLotAction action = m_Infos[m_Selected].actions[index];
+    if (!action.enabled || !m_ActionFn) return;
+    const int lot = m_Selected;
+    m_ActionFn(m_Layout.lots[lot], action.id);
+}
+
+bool cTownMap::MouseDown(int x, int y, std::uint32_t now) {
+    m_MouseX = x;
+    m_MouseY = y;
+    if (CardContains(x, y)) {
+        m_PressedClose = inside(CloseRect(), x, y);
+        m_PressedAction = -1;
+        for (int i = 0; i < (int)m_ActionRects.size(); ++i) {
+            if (inside(ActionRect(i), x, y)) m_PressedAction = i;
+        }
+        return true;
+    }
+    if (!inside(m_Camera.viewport(), x, y)) return false;
+    m_Pressed = true;
+    m_Dragging = false;
+    m_PressX = m_LastX = x;
+    m_PressY = m_LastY = y;
+    return true;
+}
+
+bool cTownMap::MouseUp(int x, int y, std::uint32_t now) {
+    m_MouseX = x;
+    m_MouseY = y;
+    if (m_PressedClose || m_PressedAction >= 0) {
+        bool close = m_PressedClose && inside(CloseRect(), x, y);
+        int action = m_PressedAction >= 0 && inside(ActionRect(m_PressedAction), x, y) ? m_PressedAction : -1;
+        m_PressedClose = false;
+        m_PressedAction = -1;
+        if (close) CloseCard();
+        else if (action >= 0) run_action(action);
+        return true;
+    }
+    if (!m_Pressed) return CardContains(x, y);
+    m_Pressed = false;
+    if (m_Dragging) {
+        m_Dragging = false;
+        return true;
+    }
+    int lot = LotAt(x, y);
+    if (lot < 0) {
+        CloseCard();
+        m_LastClickLot = -1;
+        return true;
+    }
+    const sTownLotInfo& info = m_Infos[lot];
+    // a double click does what the card's first button does; buying always goes through the card
+    const bool quick = info.state == ETownLotState::OWNED || info.state == ETownLotState::SERVICE;
+    if (lot == m_LastClickLot && now - m_LastClickTime <= DOUBLE_CLICK && quick && !info.actions.empty()) {
+        m_LastClickLot = -1;
+        Select(lot);
+        run_action(0);
+        return true;
+    }
+    Select(lot);
+    m_LastClickLot = lot;
+    m_LastClickTime = now;
+    return true;
+}
+
+void cTownMap::MouseMove(int x, int y) {
+    m_MouseX = x;
+    m_MouseY = y;
+    if (m_Pressed) {
+        if (!m_Dragging && (std::abs(x - m_PressX) > px(DRAG_START) || std::abs(y - m_PressY) > px(DRAG_START))) {
+            m_Dragging = true;
+            m_LastX = m_PressX;
+            m_LastY = m_PressY;
+        }
+        if (m_Dragging) {
+            m_Camera.PanBy((float)(x - m_LastX), (float)(y - m_LastY));
+            m_LastX = x;
+            m_LastY = y;
+            m_Hovered = -1;
+            return;
+        }
+    }
+    m_HoveredClose = false;
+    m_HoveredAction = -1;
+    if (CardContains(x, y)) {
+        m_Hovered = -1;
+        m_HoveredClose = inside(CloseRect(), x, y);
+        for (int i = 0; i < (int)m_ActionRects.size(); ++i) {
+            if (inside(ActionRect(i), x, y) && m_Infos[m_Selected].actions[i].enabled) m_HoveredAction = i;
+        }
+        return;
+    }
+    m_Hovered = LotAt(x, y);
+}
+
+bool cTownMap::Wheel(int x, int y, bool down, std::uint32_t now) {
+    if (CardContains(x, y)) return true;
+    if (!inside(m_Camera.viewport(), x, y)) return false;
+    m_Camera.Step(down ? -1 : 1, (float)x, (float)y, now);
+    return true;
+}
+
+bool cTownMap::Key(const SDL_Keysym& key, std::uint32_t now) {
+    const SDL_Rect& vp = m_Camera.viewport();
+    const float cx = vp.x + vp.w / 2.f;
+    const float cy = vp.y + vp.h / 2.f;
+    if (m_Selected >= 0) {
+        const auto& actions = m_Infos[m_Selected].actions;
+        if (key.sym == SDLK_ESCAPE) {
+            CloseCard();
+            return true;
+        }
+        if ((key.sym == SDLK_RETURN || key.sym == SDLK_KP_ENTER) && !actions.empty()) {
+            run_action(0);
+            return true;
+        }
+        for (int i = 0; i < (int)actions.size(); ++i) {
+            if (actions[i].keycode != SDLK_UNKNOWN && actions[i].keycode == key.sym) {
+                run_action(i);
+                return true;
+            }
+        }
+    }
+    switch (key.sym) {
+        case SDLK_PLUS:
+        case SDLK_EQUALS:
+        case SDLK_KP_PLUS:
+            m_Camera.Step(1, cx, cy, now);
+            return true;
+        case SDLK_MINUS:
+        case SDLK_KP_MINUS:
+            m_Camera.Step(-1, cx, cy, now);
+            return true;
+        case SDLK_HOME:
+        case SDLK_SPACE:
+            for (int i = 0; i < (int)m_Infos.size(); ++i) {
+                if (m_Infos[i].active) {
+                    CenterOnLot(i);
+                    break;
+                }
+            }
+            return true;
+        // these pan while they are held, see PanHeld
+        case SDLK_LEFT: case SDLK_RIGHT: case SDLK_UP: case SDLK_DOWN:
+        case SDLK_a: case SDLK_d: case SDLK_w: case SDLK_s:
+            return true;
+        default:
+            return false;
+    }
+}
+
+void cTownMap::PanHeld(float dx, float dy, float seconds, bool fast) {
+    if (dx == 0 && dy == 0) return;
+    const float distance = KEY_PAN_SPEED * (fast ? 2.f : 1.f) * std::min(seconds, 0.1f);
+    // the keys move the view, so the map goes the other way
+    m_Camera.PanBy(-dx * distance, -dy * distance);
+}
+
+bool cTownMap::TooltipAt(int x, int y, const void*& key, sTooltipContent& content) const {
+    if (m_Dragging || CardContains(x, y)) return false;
+    int lot = LotAt(x, y);
+    if (lot < 0 || lot == m_Selected) return false;
+    const sTownLotInfo& info = m_Infos[lot];
+    key = &m_Layout.lots[lot];
+    content.title = info.title;
+    std::string body = info.type;
+    if (!info.status.empty()) body += (body.empty() ? "" : " \u00B7 ") + info.status;
+    if (!info.price.empty()) body += " \u00B7 " + info.price + " gold";
+    if (!info.lock_text.empty()) body += "\n" + info.lock_text + ".";
+    body += "\nClick for details";
+    const bool quick = info.state == ETownLotState::OWNED || info.state == ETownLotState::SERVICE;
+    if (quick && !info.actions.empty() && info.actions.front().enabled) {
+        body += ", double-click to " + lower_first(info.actions.front().label);
+    }
+    body += ".";
+    content.body = body;
+    content.shortcut.clear();
+    return true;
+}

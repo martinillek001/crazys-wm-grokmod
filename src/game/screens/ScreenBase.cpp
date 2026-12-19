@@ -738,30 +738,13 @@ void cSlavemarketScreenBase::set_ids() {
 cTownScreenBase::cTownScreenBase() : cGameWindow("town_screen.xml") { };
 
 void cTownScreenBase::set_ids() {
-    m_Arena_id           = get_id("Arena");
     m_BackBtn_id         = get_id("BackButton");
-    m_Bank_id            = get_id("Bank");
-    m_Brothel0_id        = get_id("Brothel0");
-    m_Brothel1_id        = get_id("Brothel1");
-    m_Brothel2_id        = get_id("Brothel2");
-    m_Brothel3_id        = get_id("Brothel3");
-    m_Brothel4_id        = get_id("Brothel4");
-    m_Brothel5_id        = get_id("Brothel5");
-    m_Brothel6_id        = get_id("Brothel6");
-    m_Centre_id          = get_id("Centre");
-    m_Clinic_id          = get_id("Clinic");
-    m_CurrentBrothel_id  = get_id("CurrentBrothel");
-    m_Farm_id            = get_id("Farm");
     m_GirlImage_id       = get_id("GirlImage");
-    m_House_id           = get_id("House");
-    m_MayorsOffice_id    = get_id("MayorsOffice");
     m_NextWeek_id        = get_id("Next Week");
-    m_Prison_id          = get_id("Prison");
-    m_Shop_id            = get_id("Shop");
-    m_SlaveMarket_id     = get_id("SlaveMarket");
-    m_Studio_id          = get_id("Studio");
-    m_TownMap_id         = get_id("TownMap");
+    m_ShowActiveBtn_id   = get_id("ShowActiveButton");
     m_WalkBtn_id         = get_id("WalkButton");
+    m_ZoomInBtn_id       = get_id("ZoomInButton");
+    m_ZoomOutBtn_id      = get_id("ZoomOutButton");
 
     setup_callbacks();
 }

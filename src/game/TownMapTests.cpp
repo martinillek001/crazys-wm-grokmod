@@ -1,0 +1,548 @@
+/*
+ * Tests for the town map: its layout file, hit testing, the camera, and the real town screen (who owns what, the card
+ * of a building, its buttons and keys, dragging and zooming). Drawing uses SDL's "dummy" video driver, so it needs
+ * neither a display nor a graphics card. If the video cannot be initialized, those tests do nothing. If the
+ * environment variable WM_UI_SHOTS is set to a folder, screenshots are written there.
+ */
+
+#include <cmath>
+#include <cstdlib>
+#include <fstream>
+#include <memory>
+#include <string>
+#include <SDL.h>
+#include "doctest.h"
+#include "IGame.h"
+#include "cGangManager.hpp"
+#include "buildings/cBuildingManager.h"
+#include "buildings/brothel/cBrothel.h"
+#include "buildings/house/cHouse.h"
+#include "interface/CGraphics.h"
+#include "interface/cTheme.h"
+#include "interface/cTooltip.h"
+#include "interface/cWindowManager.h"
+#include "screens/cScreenTown.h"
+#include "screens/cTownMap.h"
+#include "screens/cHud.h"
+
+extern std::unique_ptr<IGame> g_Game;
+
+namespace {
+    const char* LAYOUT = "Resources/Themes/Default/TownMap/town_map.xml";
+
+    bool file_exists(const std::string& path) {
+        std::ifstream file(path);
+        return file.good();
+    }
+}
+
+TEST_CASE("the town map layout") {
+    sTownMapLayout layout = load_town_map_layout(LAYOUT);
+    CHECK(layout.width == 4960);
+    CHECK(layout.height == 2720);
+    CHECK(layout.rows * layout.tile_size >= layout.height);
+    CHECK(layout.cols * layout.tile_size >= layout.width);
+    REQUIRE(layout.lots.size() == 19);
+
+    // every place of the old town screen has its building
+    for (const char* name : {"golden_rose", "brothel_2", "brothel_3", "brothel_4", "brothel_5", "brothel_6", "brothel_7",
+                             "centre", "farm", "arena", "studio", "clinic", "player_house", "shop", "slave_market",
+                             "town_hall", "bank", "prison", "city_gate"}) {
+        CAPTURE(name);
+        int index = layout.index_of(name);
+        REQUIRE(index >= 0);
+        const sTownLot& lot = layout.lots[index];
+        CHECK(lot.height > 100);
+        CHECK(file_exists(std::string("Resources/Themes/Default/TownMap/sprite_") + name + ".png"));
+        if (lot.aura) {
+            CHECK(file_exists(std::string("Resources/Themes/Default/TownMap/aura_owned_") + name + ".png"));
+            CHECK(file_exists(std::string("Resources/Themes/Default/TownMap/aura_free_") + name + ".png"));
+        }
+        // the plot is around the point where the building stands
+        CHECK(point_in_polygon(lot.polygon, lot.x, lot.y + 20));
+    }
+    CHECK(layout.lots[layout.index_of("bank")].kind == ETownLotKind::SERVICE);
+    CHECK(layout.lots[layout.index_of("brothel_2")].kind == ETownLotKind::BROTHEL);
+    CHECK(layout.lots[layout.index_of("arena")].kind == ETownLotKind::OWNABLE);
+    CHECK(layout.lots[layout.index_of("player_house")].kind == ETownLotKind::HOME);
+    CHECK_FALSE(layout.lots[layout.index_of("bank")].aura);
+    CHECK(layout.lots[layout.index_of("arena")].aura);
+
+    // drawn from the back to the front
+    for (std::size_t i = 1; i < layout.lots.size(); ++i) CHECK(layout.lots[i - 1].sort_y <= layout.lots[i].sort_y);
+
+    SDL_FRect box = layout.town_box();
+    CHECK(box.x > 0);
+    CHECK(box.y > 0);
+    CHECK(box.x + box.w < layout.width);
+    CHECK(box.y + box.h < layout.height);
+
+    CHECK_THROWS(load_town_map_layout("Resources/Themes/Default/TownMap/no_such_file.xml"));
+}
+
+TEST_CASE("hit testing a lot") {
+    sTownLot lot;
+    lot.x = 100;
+    lot.y = 100;
+    lot.height = 80;
+    lot.polygon = {SDL_FPoint{40, 100}, SDL_FPoint{100, 130}, SDL_FPoint{160, 100}, SDL_FPoint{100, 70}};
+    CHECK(point_in_polygon(lot.polygon, 100, 100));
+    CHECK(point_in_polygon(lot.polygon, 60, 100));
+    CHECK_FALSE(point_in_polygon(lot.polygon, 45, 80));
+    CHECK_FALSE(point_in_polygon(lot.polygon, 100, 140));
+    // the building above the plot belongs to it, up to its roof
+    CHECK(lot_contains(lot, 100, 40));
+    CHECK(lot_contains(lot, 60, 30));
+    CHECK_FALSE(lot_contains(lot, 100, 10));
+    CHECK_FALSE(lot_contains(lot, 100, 135));
+    CHECK_FALSE(lot_contains(lot, 170, 60));
+}
+
+TEST_CASE("the town map camera") {
+    cTownCamera camera;
+    camera.SetWorld(4960, 2720);
+    camera.SetZoomLimits(0.3f, 1.0f);
+    camera.SetViewport(SDL_Rect{0, 56, 1920, 1024});
+
+    // it never shows anything beyond the map
+    CHECK(camera.min_zoom() == doctest::Approx(1920.f / 4960.f));
+    camera.ZoomAt(0.1f, 960, 500, 0);
+    CHECK(camera.zoom() == doctest::Approx(camera.min_zoom()));
+    camera.ZoomAt(5.f, 960, 500, 0);
+    CHECK(camera.zoom() == doctest::Approx(1.f));
+    camera.PanBy(100000, 100000);
+    CHECK(camera.left() == doctest::Approx(0));
+    CHECK(camera.top() == doctest::Approx(0));
+    camera.PanBy(-100000, -100000);
+    CHECK(camera.left() == doctest::Approx(4960 - 1920));
+    CHECK(camera.top() == doctest::Approx(2720 - 1024));
+
+    // map and screen points convert both ways
+    camera.ZoomAt(0.75f, 960, 500, 0);
+    SDL_FPoint map = camera.ToMap(700, 400);
+    SDL_FPoint screen = camera.ToScreen(map.x, map.y);
+    CHECK(screen.x == doctest::Approx(700));
+    CHECK(screen.y == doctest::Approx(400));
+
+    SUBCASE("a zoom keeps the point under the mouse in place") {
+        camera.CenterOn(2480, 1360);
+        SDL_FPoint before = camera.ToMap(800, 600);
+        camera.Step(1, 800, 600, 1000);
+        CHECK(camera.animating());
+        CHECK(camera.target_zoom() == doctest::Approx(0.9375f));
+        camera.Update(1090);
+        CHECK(camera.zoom() > 0.75f);
+        CHECK(camera.zoom() < 0.9375f);
+        camera.Update(2000);
+        CHECK_FALSE(camera.animating());
+        CHECK(camera.zoom() == doctest::Approx(0.9375f));
+        SDL_FPoint after = camera.ToMap(800, 600);
+        CHECK(after.x == doctest::Approx(before.x).epsilon(0.001));
+        CHECK(after.y == doctest::Approx(before.y).epsilon(0.001));
+        // the next step lands on 1:1
+        camera.Step(1, 800, 600, 3000, 0);
+        CHECK(camera.zoom() == doctest::Approx(1.f));
+    }
+    SUBCASE("fitting a box shows all of it") {
+        SDL_FRect box{500, 300, 3600, 1800};
+        camera.Fit(box);
+        SDL_FPoint a = camera.ToScreen(box.x, box.y);
+        SDL_FPoint b = camera.ToScreen(box.x + box.w, box.y + box.h);
+        CHECK(a.x >= -0.5f);
+        CHECK(a.y >= 55.5f);
+        CHECK(b.x <= 1920.5f);
+        CHECK(b.y <= 1080.5f);
+    }
+    SUBCASE("a smaller window keeps the middle of the map") {
+        camera.CenterOn(2000, 1200);
+        camera.SetViewport(SDL_Rect{0, 40, 1366, 728});
+        SDL_FPoint middle = camera.ToMap(683, 40 + 364);
+        CHECK(middle.x == doctest::Approx(2000).epsilon(0.01));
+        CHECK(middle.y == doctest::Approx(1200).epsilon(0.01));
+    }
+}
+
+namespace {
+    struct sSilentSink : public IMessageSink {
+        void message(const std::string& text, int) override { messages.push_back(text); }
+        void error(const std::string&) override {}
+        std::vector<std::string> messages;
+    };
+
+    /// A screen that the town opens, without anything on it.
+    class cEmptyScreen : public cInterfaceWindow {
+    public:
+        explicit cEmptyScreen(std::string name) : cInterfaceWindow(std::move(name)) {}
+        void process() override {}
+    };
+
+    /// A game with a brothel and the house, the interface, the HUD and the real town screen.
+    struct sTownUi {
+        sTownUi() {
+            previous = std::move(g_Game);
+            g_Game = IGame::CreateGame();
+            sink = std::make_shared<sSilentSink>();
+            g_Game->set_message_sink(sink);
+            g_Game->NewGame([](std::string) {});
+            brothel = &g_Game->buildings().AddBuilding(std::unique_ptr<cBuilding>(new sBrothel()));
+            brothel->m_NumRooms = 20;
+            brothel->set_name("The Golden Rose");
+            house = &g_Game->buildings().AddBuilding(std::unique_ptr<cBuilding>(new sHouse()));
+            house->m_NumRooms = 20;
+            house->set_name("Your House");
+
+            SDL_setenv("SDL_VIDEODRIVER", "dummy", 1);
+            SDL_setenv("SDL_AUDIODRIVER", "dummy", 1);
+            if (!gfx.InitGraphics("test", 1920, 1080, false)) return;
+            auto theme = std::make_unique<cTheme>();
+            theme->load("Default");
+            gfx.SetTheme(*theme);
+            InitInterface(&gfx, std::move(theme));
+            window_manager().SetActiveBuilding(brothel);
+            window_manager().SetHud(std::make_shared<cHud>());
+            for (const char* name : {"Office", "Building Management", "Girl Management", "Building Setup", "Bank",
+                                     "Item Management", "Slave Market", "Mayor", "Prison", "Player House",
+                                     "Turn Summary"}) {
+                auto empty = std::make_shared<cEmptyScreen>(name);
+                empty->SetHasHud(true);
+                window_manager().add_window(empty);
+            }
+            auto made = std::make_shared<cScreenTown>();
+            made->set_name("Town");
+            made->SetHasHud(true);
+            town = made.get();
+            window_manager().add_window(made);
+            window_manager().PopAll();
+            window_manager().push("Office");
+            window_manager().push("Town");
+            window_manager().UpdateCurrent();
+            ok = true;
+        }
+        ~sTownUi() {
+            if (ok) ShutdownInterface();
+            g_Game = std::move(previous);
+        }
+
+        cTownMap& map() { return town->town_map(); }
+        int lot(const char* name) { return map().layout().index_of(name); }
+        std::string top() { return window_manager().GetWindow()->name(); }
+
+        /// A point on the building itself.
+        SDL_Point on(const char* name) {
+            int index = lot(name);
+            REQUIRE(index >= 0);
+            const sTownLot& l = map().layout().lots[index];
+            SDL_FPoint p = map().camera().ToScreen(l.x, l.y - l.height * 0.4f);
+            return SDL_Point{(int)p.x, (int)p.y};
+        }
+        /// A point on the map where there is no building, button or card.
+        SDL_Point empty_point() {
+            for (int y = 120; y < 980; y += 37) {
+                for (int x = 10; x < 1900; x += 41) {
+                    if (ui_free(x, y)) return SDL_Point{x, y};
+                }
+            }
+            FAIL("no empty point on the map");
+            return SDL_Point{0, 0};
+        }
+        bool ui_free(int x, int y) {
+            return map().LotAt(x, y) < 0 && !map().CardContains(x, y) && !town->GetCustomTooltip(x, y, dummy_key, dummy);
+        }
+        const void* dummy_key = nullptr;
+        sTooltipContent dummy;
+        void move(int x, int y) { window_manager().UpdateMouseMovement(x, y); }
+        void down(int x, int y) { move(x, y); window_manager().OnMouseClick(x, y, true); }
+        void up(int x, int y) { move(x, y); window_manager().OnMouseClick(x, y, false); }
+        void click(int x, int y) { down(x, y); up(x, y); }
+        void click(SDL_Point p) { click(p.x, p.y); }
+        void click(const SDL_Rect& r) { click(r.x + r.w / 2, r.y + r.h / 2); }
+        void press(SDL_Keycode key, Uint16 mod = KMOD_NONE) {
+            SDL_Keysym sym{SDL_GetScancodeFromKey(key), key, mod, 0};
+            window_manager().OnKeyEvent(sym, true);
+            window_manager().OnKeyEvent(sym, false);
+        }
+        void finish_zoom() { map().camera().Update(SDL_GetTicks() + 10000); }
+        void save(const std::string& name) {
+            const char* folder = std::getenv("WM_UI_SHOTS");
+            window_manager().UpdateCurrent();
+            if (!folder) return;
+            SDL_Renderer* renderer = gfx.GetRenderer();
+            SDL_SetRenderDrawColor(renderer, 20, 17, 26, 255);
+            SDL_RenderClear(renderer);
+            window_manager().Draw();
+            SDL_Surface* shot = SDL_CreateRGBSurfaceWithFormat(0, 1920, 1080, 32, SDL_PIXELFORMAT_ARGB8888);
+            SDL_RenderReadPixels(renderer, nullptr, SDL_PIXELFORMAT_ARGB8888, shot->pixels, shot->pitch);
+            SDL_SaveBMP(shot, (std::string(folder) + "/" + name + ".bmp").c_str());
+            SDL_FreeSurface(shot);
+        }
+
+        CGraphics gfx;
+        bool ok = false;
+        std::unique_ptr<IGame> previous;
+        std::shared_ptr<sSilentSink> sink;
+        cBuilding* brothel = nullptr;
+        cBuilding* house = nullptr;
+        cScreenTown* town = nullptr;
+    };
+}
+
+TEST_CASE("the town map shows who owns what") {
+    sTownUi ui;
+    if (!ui.ok) return;
+    REQUIRE(ui.map().IsLoaded());
+    REQUIRE(ui.map().layout().lots.size() == 19);
+
+    // the map fills the screen below the HUD and starts with the whole town
+    const SDL_Rect& vp = ui.map().camera().viewport();
+    CHECK(vp.x == 0);
+    CHECK(vp.y == window_manager().GetTheme().hud_height());
+    CHECK(vp.w == 1920);
+    CHECK(vp.y + vp.h == 1080);
+    for (const auto& l : ui.map().layout().lots) {
+        SDL_FPoint p = ui.map().camera().ToScreen(l.x, l.y);
+        CHECK(p.x > 0);
+        CHECK(p.x < 1920);
+        CHECK(p.y > vp.y);
+        CHECK(p.y < 1080);
+    }
+
+    auto info = [&](const char* name) -> const sTownLotInfo& { return ui.map().info(ui.lot(name)); };
+    CHECK(info("golden_rose").state == ETownLotState::OWNED);
+    CHECK(info("golden_rose").active);
+    CHECK(info("golden_rose").title == "The Golden Rose");
+    CHECK(info("player_house").state == ETownLotState::OWNED);
+    CHECK_FALSE(info("player_house").active);
+    // the next brothel is for sale, the ones after it do not show yet
+    CHECK(info("brothel_2").state == ETownLotState::LOCKED);
+    CHECK(info("brothel_2").price == "10,000");
+    const int missing = 30 - g_Game->gang_manager().GetNumBusinessExtorted();
+    CHECK(info("brothel_2").lock_text == "Needs " + std::to_string(missing) + " more businesses");
+    CHECK_FALSE(info("brothel_2").requirement.empty());
+    CHECK_FALSE(info("brothel_2").actions.front().enabled);
+    CHECK(info("brothel_3").state == ETownLotState::HIDDEN);
+    CHECK(info("brothel_7").state == ETownLotState::HIDDEN);
+    CHECK(info("bank").state == ETownLotState::SERVICE);
+    CHECK(info("city_gate").state == ETownLotState::SERVICE);
+    CHECK(info("city_gate").badges.size() == 1);
+    ui.save("town_map_overview");
+
+    SUBCASE("with the gold and the businesses, a building is for sale") {
+        g_Game->gold().misc_credit(20000);
+        g_Game->gang_manager().NumBusinessExtorted(16 - g_Game->gang_manager().GetNumBusinessExtorted());
+        ui.town->init(false);
+        CHECK(info("centre").state == ETownLotState::FOR_SALE);
+        CHECK(info("farm").state == ETownLotState::FOR_SALE);
+        CHECK(info("arena").state == ETownLotState::FOR_SALE);
+        CHECK(info("studio").state == ETownLotState::LOCKED);       // needs 20 businesses
+        CHECK(info("brothel_2").state == ETownLotState::LOCKED);    // needs 30 businesses
+        CHECK(info("centre").actions.front().enabled);
+    }
+    SUBCASE("badges show what needs attention") {
+        ui.brothel->m_Filthiness = 80;
+        ui.brothel->m_Finance.building_upkeep(500);
+        ui.town->init(false);
+        const auto& badges = info("golden_rose").badges;
+        CHECK(std::find(badges.begin(), badges.end(), ETownBadge::FILTH) != badges.end());
+        CHECK(std::find(badges.begin(), badges.end(), ETownBadge::LOSS) != badges.end());
+        ui.save("town_map_badges");
+    }
+}
+
+TEST_CASE("a click on a building opens its card") {
+    sTownUi ui;
+    if (!ui.ok) return;
+    // closer, at 1:1
+    ui.map().camera().ZoomAt(1.f, 960, 560, 0);
+    ui.map().CenterOnLot(ui.lot("golden_rose"));
+    ui.save("town_map_zoomed");
+
+    ui.click(ui.on("golden_rose"));
+    REQUIRE(ui.map().IsCardOpen());
+    CHECK(ui.map().Selected() == ui.lot("golden_rose"));
+    SDL_Rect card = ui.map().CardRect();
+    CHECK(card.w > 0);
+    CHECK(card.y >= ui.map().camera().viewport().y);
+    CHECK(card.y + card.h <= 1080);
+    // it does not cover the building
+    SDL_Point building = ui.on("golden_rose");
+    CHECK_FALSE((building.x >= card.x && building.x < card.x + card.w && building.y >= card.y && building.y < card.y + card.h));
+    ui.move(ui.map().ActionRect(0).x + 20, ui.map().ActionRect(0).y + 10);
+    ui.save("town_map_card_owned");
+
+    SUBCASE("Escape closes the card, then goes back") {
+        ui.press(SDLK_ESCAPE);
+        CHECK_FALSE(ui.map().IsCardOpen());
+        CHECK(ui.top() == "Town");
+        ui.press(SDLK_ESCAPE);
+        CHECK(ui.top() == "Office");
+    }
+    SUBCASE("a click on empty ground closes it") {
+        SDL_Point empty = ui.empty_point();
+        ui.click(empty);
+        CHECK_FALSE(ui.map().IsCardOpen());
+        CHECK(ui.top() == "Town");
+    }
+    SUBCASE("the close button closes it") {
+        ui.click(ui.map().CloseRect());
+        CHECK_FALSE(ui.map().IsCardOpen());
+    }
+    SUBCASE("Manage opens the building") {
+        ui.click(ui.map().ActionRect(0));
+        CHECK(ui.top() == "Building Management");
+        CHECK(window_manager().GetActiveBuilding() == ui.brothel);
+    }
+    SUBCASE("Enter does the first action, the numbers the others") {
+        ui.press(SDLK_2);
+        CHECK(ui.top() == "Girl Management");
+    }
+    SUBCASE("a card of another building can make it the active one") {
+        ui.press(SDLK_ESCAPE);
+        ui.map().CenterOnLot(ui.lot("player_house"));
+        ui.click(ui.on("player_house"));
+        REQUIRE(ui.map().Selected() == ui.lot("player_house"));
+        const auto& actions = ui.map().info(ui.lot("player_house")).actions;
+        REQUIRE(actions.size() == 3);
+        CHECK(actions[2].label == "Set active");
+        ui.press(SDLK_4);
+        CHECK(window_manager().GetActiveBuilding() == ui.house);
+        CHECK(ui.top() == "Town");
+        CHECK(ui.map().info(ui.lot("player_house")).active);
+        CHECK_FALSE(ui.map().info(ui.lot("golden_rose")).active);
+    }
+}
+
+TEST_CASE("buying and visiting from the town map") {
+    sTownUi ui;
+    if (!ui.ok) return;
+    ui.map().camera().ZoomAt(0.75f, 960, 560, 0);
+
+    SUBCASE("a locked building cannot be bought, the card says why") {
+        ui.map().CenterOnLot(ui.lot("brothel_2"));
+        ui.click(ui.on("brothel_2"));
+        REQUIRE(ui.map().Selected() == ui.lot("brothel_2"));
+        ui.save("town_map_card_locked");
+        ui.press(SDLK_RETURN);
+        CHECK(g_Game->buildings().num_buildings(BuildingType::BROTHEL) == 1);
+        CHECK(ui.top() == "Town");
+    }
+    SUBCASE("the card's button buys a building at once") {
+        g_Game->gold().misc_credit(20000);
+        g_Game->gang_manager().NumBusinessExtorted(16 - g_Game->gang_manager().GetNumBusinessExtorted());
+        ui.town->init(false);
+        ui.map().CenterOnLot(ui.lot("arena"));
+        // a double click on a building for sale only opens its card
+        SDL_Point arena = ui.on("arena");
+        ui.click(arena);
+        ui.click(arena);
+        REQUIRE(ui.map().Selected() == ui.lot("arena"));
+        CHECK(g_Game->buildings().num_buildings(BuildingType::ARENA) == 0);
+        ui.move(ui.map().ActionRect(0).x + 30, ui.map().ActionRect(0).y + 10);
+        ui.save("town_map_card_for_sale");
+        int gold = g_Game->gold().ival();
+        ui.click(ui.map().ActionRect(0));
+        CHECK(g_Game->buildings().num_buildings(BuildingType::ARENA) == 1);
+        CHECK(g_Game->gold().ival() == gold - 15000);
+        // the card now shows it as the player's
+        CHECK(ui.map().IsCardOpen());
+        CHECK(ui.map().info(ui.lot("arena")).state == ETownLotState::OWNED);
+        CHECK(ui.map().info(ui.lot("arena")).actions.front().label == "Manage");
+        CHECK(ui.top() == "Town");
+        ui.save("town_map_card_bought");
+    }
+    SUBCASE("a double click on the bank opens it") {
+        ui.map().CenterOnLot(ui.lot("bank"));
+        SDL_Point bank = ui.on("bank");
+        ui.click(bank);
+        CHECK(ui.map().Selected() == ui.lot("bank"));
+        ui.click(bank);
+        CHECK(ui.top() == "Bank");
+    }
+    SUBCASE("the card of a place opens it with Enter") {
+        ui.map().CenterOnLot(ui.lot("slave_market"));
+        ui.click(ui.on("slave_market"));
+        REQUIRE(ui.map().Selected() == ui.lot("slave_market"));
+        ui.save("town_map_card_service");
+        ui.press(SDLK_RETURN);
+        CHECK(ui.top() == "Slave Market");
+    }
+    SUBCASE("the tooltip of a building") {
+        SDL_Point bank = ui.on("bank");
+        const void* key = nullptr;
+        sTooltipContent content;
+        REQUIRE(ui.town->GetCustomTooltip(bank.x, bank.y, key, content));
+        CHECK(content.title == "Bank");
+        CHECK(content.body.find("double-click to open the bank") != std::string::npos);
+        CHECK(key != nullptr);
+    }
+}
+
+TEST_CASE("moving around the town map") {
+    sTownUi ui;
+    if (!ui.ok) return;
+    cTownCamera& camera = ui.map().camera();
+    camera.ZoomAt(0.75f, 960, 560, 0);
+    camera.CenterOn(2480, 1300);
+
+    SUBCASE("dragging moves the map and opens no card") {
+        float left = camera.left();
+        float top = camera.top();
+        ui.down(900, 600);
+        ui.move(910, 605);
+        ui.move(1100, 700);
+        ui.up(1100, 700);
+        CHECK(camera.left() == doctest::Approx(left - 200 / 0.75f));
+        CHECK(camera.top() == doctest::Approx(top - 100 / 0.75f));
+        CHECK_FALSE(ui.map().IsCardOpen());
+        CHECK_FALSE(ui.map().IsDragging());
+    }
+    SUBCASE("a small wobble is still a click") {
+        SDL_Point bank = ui.on("bank");
+        ui.down(bank.x, bank.y);
+        ui.up(bank.x + 3, bank.y + 2);
+        CHECK(ui.map().Selected() == ui.lot("bank"));
+    }
+    SUBCASE("the wheel zooms where the mouse is") {
+        SDL_FPoint before = camera.ToMap(600, 400);
+        window_manager().OnMouseWheel(600, 400, false);
+        ui.finish_zoom();
+        CHECK(camera.zoom() == doctest::Approx(0.9375f));
+        SDL_FPoint after = camera.ToMap(600, 400);
+        CHECK(after.x == doctest::Approx(before.x).epsilon(0.001));
+        window_manager().OnMouseWheel(600, 400, true);
+        window_manager().OnMouseWheel(600, 400, true);
+        ui.finish_zoom();
+        CHECK(camera.zoom() == doctest::Approx(0.6f));
+    }
+    SUBCASE("the zoom buttons and keys") {
+        ui.press(SDLK_EQUALS);
+        ui.finish_zoom();
+        CHECK(camera.zoom() == doctest::Approx(0.9375f));
+        ui.press(SDLK_MINUS);
+        ui.press(SDLK_MINUS);
+        ui.finish_zoom();
+        CHECK(camera.zoom() == doctest::Approx(0.6f));
+        // N still ends the week from the HUD: the map does not use it
+        CHECK_FALSE(ui.map().Key(SDL_Keysym{SDL_SCANCODE_N, SDLK_n, KMOD_NONE, 0}, 0));
+    }
+    SUBCASE("held arrow keys pan") {
+        float left = camera.left();
+        float top = camera.top();
+        ui.map().PanHeld(1, 0, 0.05f, false);
+        CHECK(camera.left() == doctest::Approx(left + 900 * 0.05f / 0.75f));
+        // Shift: twice as fast
+        ui.map().PanHeld(0, -1, 0.05f, true);
+        CHECK(camera.top() == doctest::Approx(top - 2 * 900 * 0.05f / 0.75f));
+    }
+    SUBCASE("zoomed out, the buildings get medallions") {
+        camera.ZoomAt(0.1f, 960, 560, 0);
+        CHECK(camera.zoom() < cTownMap::MEDALLION_ZOOM);
+        ui.save("town_map_medallions");
+    }
+    SUBCASE("Home shows the active building") {
+        camera.CenterOn(500, 2500);
+        ui.press(SDLK_HOME);
+        const sTownLot& rose = ui.map().layout().lots[ui.lot("golden_rose")];
+        SDL_FPoint p = camera.ToScreen(rose.x, rose.y - rose.height / 2);
+        CHECK(std::abs(p.x - 960) < 2);
+    }
+}

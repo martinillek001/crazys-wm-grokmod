@@ -384,17 +384,25 @@ sTooltipContent cWindowManager::GetVisibleTooltip()
 {
     // look up the widget every frame, since widgets can appear, vanish or move without the mouse moving
     const cUIWidget* widget = nullptr;
+    // something the screen draws itself, e.g. a building on the town map
+    const void* custom = nullptr;
+    sTooltipContent custom_content;
     if(!m_WindowStack.empty() && m_MouseX >= 0 && m_MouseY >= 0 && ToastAt(m_MouseX, m_MouseY) < 0) {
         if(HudTakesMouseAt(m_MouseX, m_MouseY)) {
             widget = m_Hud->GetTooltipWidgetAt(m_MouseX, m_MouseY);
         } else {
             widget = m_WindowStack.back()->GetTooltipWidgetAt(m_MouseX, m_MouseY);
+            if(!widget && !m_WindowStack.back()->GetCustomTooltip(m_MouseX, m_MouseY, custom, custom_content)) {
+                custom = nullptr;
+            }
         }
     }
     auto now = SDL_GetTicks();
-    m_TooltipTimer.Hover(widget, m_MouseX, m_MouseY, now);
-    if(!widget || !m_TooltipTimer.IsVisible(now))
+    m_TooltipTimer.Hover(widget ? static_cast<const void*>(widget) : custom, m_MouseX, m_MouseY, now);
+    if(!m_TooltipTimer.IsVisible(now))
         return {};
+    if(!widget)
+        return custom ? custom_content : sTooltipContent{};
     return sTooltipContent{widget->GetTooltipTitle(), widget->GetTooltipBody(), widget->GetShortcutName()};
 }
 
