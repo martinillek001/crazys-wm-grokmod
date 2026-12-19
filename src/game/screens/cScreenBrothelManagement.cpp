@@ -80,6 +80,11 @@ void IBuildingScreen::set_ids()
     if( can_walk ) {
         SetButtonCallback(walk_id, [this]() { try_walk(); });
     }
+    // back to the office that is already open under this screen, as the HUD does, instead of opening a second one
+    int office_id = get_id_optional("YourOffice");
+    if (office_id >= 0) {
+        SetButtonCallback(office_id, [this]() { window_manager().PopToWindow("Player's Office"); });
+    }
     SetButtonCallback(prevbrothel_id, [this]() {
         cycle_building(-1);
         replace_window("Building Management");
