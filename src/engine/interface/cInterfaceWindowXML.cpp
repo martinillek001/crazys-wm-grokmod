@@ -147,6 +147,7 @@ void cInterfaceWindowXML::read_listbox_definition(const tinyxml2::XMLElement& el
     std::vector<int> column_offset;
     std::vector<bool> column_skip;
     std::vector<std::string> column_name, column_header;
+    std::vector<std::string> picker_columns;
     for (auto& sub_el : IterateChildElements(el))
     {
         std::string tag = sub_el.Value();
@@ -158,6 +159,7 @@ void cInterfaceWindowXML::read_listbox_definition(const tinyxml2::XMLElement& el
             int offset = read_width(sub_el, "Offset", 0);
             bool skip = sub_el.BoolAttribute("Skip", false);
             std::string header = GetDefaultedStringAttribute(sub_el, "Header", name.c_str());
+            if (sub_el.BoolAttribute("Picker", false)) picker_columns.push_back(name);
 
             column_name.push_back(std::move(name));
             column_header.push_back(std::move(header));
@@ -173,6 +175,7 @@ void cInterfaceWindowXML::read_listbox_definition(const tinyxml2::XMLElement& el
     if (!column_name.empty())
       box->DefineColumns(column_name, column_header,
                          column_offset, column_skip);
+    for (auto& picker : picker_columns) box->SetColumnPicker(picker, true);
 }
 
 void cInterfaceWindowXML::read_text_item(const tinyxml2::XMLElement& el)

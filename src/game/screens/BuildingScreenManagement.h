@@ -21,39 +21,38 @@
 #ifndef CRAZYS_WM_MOD_BUILDINGSCREENMANAGEMENT_H
 #define CRAZYS_WM_MOD_BUILDINGSCREENMANAGEMENT_H
 
+#include <map>
+#include <memory>
+#include <utility>
+#include <vector>
 #include "cGameWindow.h"
 #include "Constants.h"
 
 class cJobManager;
+class cJobPicker;
 
 class IBuildingScreenManagement : public cGameWindow
 {
 public:
     IBuildingScreenManagement(BuildingType type, const char * base_file);
+    ~IBuildingScreenManagement() override;
 
     void process() override;
+
+    // for tests
+    cJobPicker& job_picker() { return *m_JobPicker; }
+    bool is_night_shift() const { return Day0Night1; }
+    int girl_table_id() const { return girllist_id; }
 protected:
     void update_image();
     void ViewSelectedGirl();
-    void RefreshJobList();
 
     void add_job_filter(EJobFilter filter);
     cJobManager& job_manager();
 
-
     int curbrothel_id = -1;        // Current Brothel text
     int girllist_id   = -1;        // Girls listbox
-
-    int joblist_id;            // Job listbox
-    int jobtypelist_id;        // Job Types listbox
-    int jobdesc_id;            // Job Description text
-    int jobtypedesc_id;        // Job Types Description text
-    int jobtypehead_id;        // Job Types header text
-
-    int day_id;                // Day button
-    int night_id;              // Night button
-
-    std::string jobname_with_count(JOBS job_id, bool is_night);
+    int jobdesc_id    = -1;        // the job of the selected girl in the active shift
 
     sGirl* selected_girl = nullptr;
 
@@ -63,21 +62,21 @@ protected:
     std::string job_change_message(const sGirl& girl, JOBS new_job);
 private:
     void OnKeyPress(SDL_Keysym keysym) override;
+    void Draw(const CGraphics& gfx) override;
+    void MouseClick(int x, int y, bool down) override;
+    void MouseWheel(int x, int y, bool down) override;
+    void UpdateWindow(int x, int y) override;
 
-    int gold_id;            // Player Gold
     int girldesc_id;        // Girl Description text
     int firegirl_id;        // Fire Girl button
     int freeslave_id;        // Free Slave Button
     int sellslave_id;        // Sell Slave button
     int viewdetails_id;        // View Details button
 
+    /// What the job list says about a group of jobs, e.g. that the clinic needs a doctor.
     virtual std::string get_job_description(EJobFilter selection);
 
-    void SetShift(int shift);
-
     void init(bool back) override;
-
-    void RefreshSelectedJobType();
 
     void free_girls();
     void fire_girls();
@@ -87,12 +86,30 @@ private:
     sGirl* m_LastSelection = nullptr;
 
     std::vector<EJobFilter> m_JobFilters;
+
+    // jobs in the girls table
+    /// The keyboard works on the day (Z) or the night (C) job; a click on a job cell picks its shift too.
+    void SetShift(bool night);
+    void open_job_picker(int row, bool night);
+    /// Q and E: the previous or next job of this building in this shift, for all selected girls.
+    void step_job(int steps);
+    /// W and S: the first job of the previous or next group.
+    void step_job_type(int steps);
+    void assign_to_selected(JOBS job, bool both_shifts);
+    /// The jobs of this building that can be done in the active shift, in the order of the job list.
+    std::vector<JOBS> shift_jobs() const;
+    std::vector<int> selected_rows();
+    void update_job_description();
+    void refresh_row(int index);
+    /// The rating letters of the day and the night job of the girl in a row, worked out when first drawn.
+    const std::pair<std::string, std::string>& row_ratings(int row);
+
+    std::unique_ptr<cJobPicker> m_JobPicker;
+    std::map<int, std::pair<std::string, std::string>> m_Ratings;
 protected:
     bool Day0Night1 = SHIFT_DAY;
 
     void assign_job(sGirl& girl, JOBS new_job, int girl_selection, bool fulltime);
-
-    void on_select_job(int selection);
 
     void on_select_girl(int selection);
 };

@@ -62,7 +62,7 @@ public:
     void set_name(std::string new_name);
 
     void CreateWindow(int x, int y, int width, int height, int BorderSize);    // and color options latter
-    void UpdateWindow(int x, int y);
+    virtual void UpdateWindow(int x, int y);
     virtual void MouseClick(int x, int y, bool down);
     virtual void MouseWheel(int x, int y, bool down = false);
     void TextInput(const char* text);
@@ -73,6 +73,10 @@ public:
     /// OnKeyPress and handle a key themselves without calling the base version leave it false.
     bool WasKeyHandled() const { return m_KeyHandled; }
     void ResetKeyHandled() { m_KeyHandled = false; }
+protected:
+    /// For screens that handle a key in their own OnKeyPress: the key does not go on to the HUD.
+    void MarkKeyHandled() { m_KeyHandled = true; }
+public:
 
     /// Whether the HUD bar is shown above this window. Such a window is laid out below the bar. Set before loading.
     bool HasHud() const { return m_HasHud; }

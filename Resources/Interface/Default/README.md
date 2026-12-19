@@ -16,6 +16,7 @@ finds its widgets. Buttons use `Label`, `Icon` and `Style` instead of `Image` (s
 | `Shortcut` | all | key name shown in the tooltip, for keys that the screen's code handles itself |
 | `HotKey` | Button | key that presses the button, as an SDL key name such as `N` or `Escape`; the tooltip shows it |
 | `Hidden="true"` | Button | the button is not shown, but its key still works (e.g. a screen's own Next Week, which the HUD bar has) |
+| `Picker="true"` | Column of a ListBox | the cells look like a drop-down (a chevron, a box under the mouse, an outline on the active cell of the selected rows) and a click on one tells the screen's code, which opens its own list (e.g. the job list of the girls table) |
 
 A button without `HotKey` that leads back (`PushWindow="<back>"` or the name `BackButton`) gets the Escape key, so
 Escape goes back one screen everywhere. A button with a key but without a tooltip uses its label as the tooltip title.
@@ -29,3 +30,14 @@ screens have no bar.
 
 The bell keeps the last 50 toasts (the short messages in the bottom right corner), each with the week it came in. Its
 badge counts the ones that came since the log was last opened. Opening the log takes the toasts off the corner.
+
+## Jobs in the girls table
+
+The girl screens of all buildings change jobs in the table: the Day Job and Night Job columns are picker columns, and
+each job shows the girl's rating (S to E) on a coloured square. A click on a job opens the job list below the cell for
+that girl, or for all selected girls if she is one of them. The list shows her best jobs first, then the jobs of each
+group with how many girls already do them, locks the jobs the game would refuse (the reason shows on the right), and
+filters as you type. Enter or a click gives the job, Shift gives it for the day and the night.
+
+The keys of the old job lists still work: Z and C pick the day or the night job, E and Q give the previous or next job,
+W and S the first job of the previous or next group, and Enter opens the list for the active job.

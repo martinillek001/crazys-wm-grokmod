@@ -21,9 +21,12 @@
 #define WM_ILISTBOX_H
 
 #include <functional>
+#include <string>
 #include <vector>
 #include "interface/cInterfaceObject.h"
+#include "interface/sColor.h"
 #include <SDL_keyboard.h>
+#include <SDL_rect.h>
 
 class FormattedCellData;
 
@@ -34,6 +37,26 @@ public:
     virtual void SetSelectionCallback(std::function<void(int)>) = 0;
     virtual void SetDoubleClickCallback(std::function<void(int)>) = 0;
     virtual void SetArrowHotKeys(SDL_Keycode up, SDL_Keycode down) = 0;
+
+    // Cells that open a picker, e.g. the day and night job of a girl
+    /// Makes the cells of `column` look like a drop-down (a chevron, a box under the mouse) and report clicks.
+    virtual void SetColumnPicker(const std::string& column, bool picker) = 0;
+    /// Called with the row's id and the column when a cell of a picker column is clicked, after the row was
+    /// selected. A click on a row that is already selected keeps the other selected rows, so that one picker can
+    /// change all of them.
+    virtual void SetCellClickCallback(std::function<void(int id, const std::string& column)> callback) = 0;
+    /// The picker column that the keyboard works on. Its cells are outlined in the selected rows.
+    virtual void SetActiveColumn(const std::string& column) = 0;
+    virtual const std::string& GetActiveColumn() const = 0;
+    /// A short label on a coloured square before the text of a picker cell, e.g. how well a girl does a job.
+    struct sCellBadge {
+        std::string text;
+        sColor color{0, 0, 0};
+    };
+    using badge_provider_t = std::function<bool(int id, const std::string& column, sCellBadge& badge)>;
+    virtual void SetCellBadgeProvider(badge_provider_t provider) = 0;
+    /// Where the cell is on the screen; w and h are 0 if the row is not in view or the column does not exist.
+    virtual SDL_Rect GetCellRect(int id, const std::string& column) const = 0;
 
     // Content
     virtual void Clear() = 0;

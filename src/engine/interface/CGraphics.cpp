@@ -184,6 +184,14 @@ void CGraphics::RenderTexture(SDL_Texture* texture, SDL_Rect* src, SDL_Rect* dst
     SDL_RenderCopy(m_Renderer, texture, src, dst);
 }
 
+void CGraphics::FillRect(const SDL_Rect& rect, const sColor& color) {
+    Uint8 r, g, b, a;
+    SDL_GetRenderDrawColor(m_Renderer, &r, &g, &b, &a);
+    SDL_SetRenderDrawColor(m_Renderer, color.r, color.g, color.b, 255);
+    SDL_RenderFillRect(m_Renderer, &rect);
+    SDL_SetRenderDrawColor(m_Renderer, r, g, b, a);
+}
+
 SDL_Renderer* CGraphics::GetRenderer() {
     return m_Renderer;
 }

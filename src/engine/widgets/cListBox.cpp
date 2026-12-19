@@ -29,6 +29,7 @@
 #include "interface/cInterfaceWindow.h"
 #include "interface/cTheme.h"
 #include "theme_ids.h"
+#include "interface/cNineSlice.h"
 using namespace widgets_theme;
 
 namespace {
@@ -287,6 +288,24 @@ bool cListBox::HandleClick(int x, int y, bool press)
         }
     }
 
+    // a click on a picker cell of a row that is already selected keeps the selection, so that the picker can
+    // change all selected rows
+    int picker_row = -1;
+    std::string picker_column;
+    const bool modifiers = window_manager().IsShiftHeld() || window_manager().IsCtrlHeld();
+    if (m_CellClickCallback && !modifiers) {
+        auto item = FindItemAtPosition(x - m_XPos, y - m_YPos);
+        const sColumnData* column = ColumnAt(x);
+        if (item != m_Items.end() && column && column->picker) {
+            picker_row = item->m_ID;
+            picker_column = column->name;
+            if (item->m_Selected) {
+                m_CellClickCallback(picker_row, picker_column);
+                return true;
+            }
+        }
+    }
+
     bool deselect = false;
     if (m_MultiSelect)
     {
@@ -355,6 +374,9 @@ bool cListBox::HandleClick(int x, int y, bool press)
 
     if (m_EnableEvents) {
         handle_selection_change();
+    }
+    if (picker_row >= 0 && m_CellClickCallback) {
+        m_CellClickCallback(picker_row, picker_column);
     }
 
     return true;
@@ -479,6 +501,10 @@ void cListBox::DrawWidget(const CGraphics& gfx)
         {
             if (column.skip) continue;
             auto& pre_rendered = item->m_PreRendered.at(column.sort);
+            if (column.picker) {
+                draw_picker_cell(*item, offset.x, offset.y, column, pre_rendered);
+                continue;
+            }
             if(pre_rendered)
                 pre_rendered.DrawSurface(offset.x + 2 + column.offset, offset.y + 1);
         }
@@ -695,7 +721,7 @@ void cListBox::DefineColumns(std::vector<std::string> name, std::vector<std::str
         int left = offset[i];
         int right = i == name.size() - 1 ? m_eWidth : offset[i + 1];
         auto gfx = m_Font.RenderText(header[i]);
-        m_Columns.emplace_back(sColumnData{std::move(name[i]), std::move(header[i]), left, right - left, i, skip[i], gfx});
+        m_Columns.emplace_back(sColumnData{std::move(name[i]), std::move(header[i]), left, right - left, i, skip[i], false, gfx});
     }
     m_Font.SetFontBold(false);
 
@@ -1040,4 +1066,121 @@ void cListBox::UpdateSelectionPosition(int index) {
     if (m_Position < 0) m_Position = 0;
 
     m_ScrollBar->SetTopValue(m_Position);
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+//  picker cells
+// ---------------------------------------------------------------------------------------------------------------------
+
+void cListBox::SetColumnPicker(const std::string& column, bool picker) {
+    for (auto& data : m_Columns) {
+        if (data.name == column) data.picker = picker;
+    }
+}
+
+void cListBox::SetCellClickCallback(std::function<void(int, const std::string&)> callback) {
+    m_CellClickCallback = std::move(callback);
+}
+
+const sColumnData* cListBox::ColumnAt(int x) const {
+    for (auto& column : m_Columns) {
+        if (column.skip) continue;
+        int start = m_XPos + m_BorderSize + 1 + column.offset - 3;
+        if (x >= start && x < start + column.width) return &column;
+    }
+    return nullptr;
+}
+
+SDL_Rect cListBox::picker_cell(int row_x, int row_y, const sColumnData& column) const {
+    const int gap = std::max(2, GetTheme().ui_px(6));
+    return SDL_Rect{row_x + column.offset - 3, row_y + 2, std::max(1, column.width - gap), std::max(1, m_RowHeight - 4)};
+}
+
+SDL_Rect cListBox::GetCellRect(int id, const std::string& column_name) const {
+    const sColumnData* column = nullptr;
+    for (auto& data : m_Columns) {
+        if (data.name == column_name && !data.skip) column = &data;
+    }
+    if (!column) return SDL_Rect{0, 0, 0, 0};
+    int pos = 0;
+    for (auto& item : m_Items) {
+        if (item.m_ID == id) break;
+        ++pos;
+    }
+    if (pos >= (int)m_Items.size() || pos < m_Position || pos - m_Position >= m_NumDrawnElements) {
+        return SDL_Rect{0, 0, 0, 0};
+    }
+    int row_x = m_XPos + m_BorderSize + 1;
+    int row_y = m_YPos + m_BorderSize + m_RowHeight * (pos - m_Position) + 1;
+    if (m_ShowHeaders) row_y += m_RowHeight;
+    if (column->picker) return picker_cell(row_x, row_y, *column);
+    return SDL_Rect{row_x + column->offset - 3, row_y, column->width, m_RowHeight};
+}
+
+void cListBox::HandleMouseMove(bool over, int x, int y) {
+    m_HoverRow = -1;
+    m_HoverColumn.clear();
+    if (!over) return;
+    const sColumnData* column = ColumnAt(x);
+    if (!column || !column->picker) return;
+    auto item = FindItemAtPosition(x - m_XPos, y - m_YPos);
+    if (item == m_Items.end()) return;
+    m_HoverRow = item->m_ID;
+    m_HoverColumn = column->name;
+}
+
+void cListBox::draw_picker_cell(const cListItem& item, int row_x, int row_y, const sColumnData& column,
+                                const cSurface& text) {
+    const cTheme& theme = GetTheme();
+    cUIKit& kit = window_manager().GetUIKit();
+    const float scale = theme.ui_scale();
+    const SDL_Rect cell = picker_cell(row_x, row_y, column);
+    const bool hovered = item.m_ID == m_HoverRow && column.name == m_HoverColumn;
+    const bool active = item.m_Selected && column.name == m_ActiveColumn;
+    const sColor brass{0xD9, 0xA4, 0x41};
+    const sColor dim{0x9A, 0x8F, 0xA5};
+
+    const char* box = active ? "input_focus" : (hovered ? "input_hover" : nullptr);
+    if (box) {
+        if (const cNineSlice& slice = kit.get(box)) slice.Draw(cell.x, cell.y, cell.w, cell.h, scale);
+    }
+
+    const int pad = theme.ui_px(6);
+    const int centre = cell.y + cell.h / 2;
+    int x = cell.x + pad;
+
+    // the badge: a coloured square with a dark label
+    sCellBadge badge;
+    if (m_BadgeProvider && m_BadgeProvider(item.m_ID, column.name, badge) && !badge.text.empty()) {
+        const int size = std::max(8, std::min(cell.h - theme.ui_px(6), theme.ui_px(20)));
+        GetGraphics().FillRect(SDL_Rect{x, centre - size / 2, size, size}, badge.color);
+        cSurface& label = m_BadgeText[badge.text];
+        if (!label) {
+            m_Font.SetFontBold(true);
+            m_Font.SetColor(sColor{0x14, 0x11, 0x1A});
+            label = m_Font.RenderText(badge.text);
+            m_Font.SetFontBold(false);
+            m_Font.SetColor(GetTheme().get_color(ListBoxTextColor, TextColor));
+        }
+        if (label) {
+            int w = std::min(label.GetWidth(), size);
+            SDL_Rect clip{0, 0, w, std::min(label.GetHeight(), size + 4)};
+            label.DrawSurface(x + (size - w) / 2, centre - clip.h / 2, &clip);
+        }
+        x += size + theme.ui_px(8);
+    }
+
+    // the chevron on the right, and the text between
+    const int chevron = theme.ui_px(14);
+    const int chevron_x = cell.x + cell.w - pad - chevron;
+    if (const cSurface& icon = kit.icon("chevron-down")) {
+        icon.DrawTinted(chevron_x, centre - chevron / 2, chevron, chevron, active ? brass : dim);
+    }
+    if (text) {
+        int room = chevron_x - theme.ui_px(4) - x;
+        if (room > 0) {
+            SDL_Rect clip{0, 0, std::min(text.GetWidth(), room), text.GetHeight()};
+            text.DrawSurface(x, centre - text.GetHeight() / 2, &clip);
+        }
+    }
 }

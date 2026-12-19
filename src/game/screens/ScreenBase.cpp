@@ -328,21 +328,14 @@ cGirlManagementBaseBase::cGirlManagementBaseBase() : cInterfaceWindowXML("girl_m
 void cGirlManagementBaseBase::set_ids() {
     m_BackBtn_id         = get_id("BackButton");
     m_CurrentBrothel_id  = get_id("CurrentBrothel");
-    m_DayBtn_id          = get_id("DayButton");
     m_FireBtn_id         = get_id("FireButton");
     m_FreeSlaveBtn_id    = get_id("FreeSlaveButton");
     m_GirlDescription_id = get_id("GirlDescription");
     m_GirlImage_id       = get_id("GirlImage");
-    m_Gold_id            = get_id("Gold");
     m_JobDescription_id  = get_id("JobDescription");
-    m_JobHeader_id       = get_id("JobHeader");
-    m_JobList_id         = get_id("JobList");
-    m_JobTypeDescription_id = get_id("JobTypeDescription");
-    m_JobTypeHeader_id   = get_id("JobTypeHeader");
-    m_JobTypeList_id     = get_id("JobTypeList");
+    m_KeyHints_id        = get_id("KeyHints");
     m_NextBtn_id         = get_id("NextButton");
     m_NextWeek_id        = get_id("Next Week");
-    m_NightBtn_id        = get_id("NightButton");
     m_PrevBtn_id         = get_id("PrevButton");
     m_SellSlaveBtn_id    = get_id("SellSlaveButton");
     m_TransferBtn_id     = get_id("TransferButton");

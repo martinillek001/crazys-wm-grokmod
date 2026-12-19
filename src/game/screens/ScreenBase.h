@@ -477,21 +477,14 @@ namespace screens {
         protected:
             int m_BackBtn_id         = -1;
             int m_CurrentBrothel_id  = -1;
-            int m_DayBtn_id          = -1;
             int m_FireBtn_id         = -1;
             int m_FreeSlaveBtn_id    = -1;
             int m_GirlDescription_id = -1;
             int m_GirlImage_id       = -1;
-            int m_Gold_id            = -1;
             int m_JobDescription_id  = -1;
-            int m_JobHeader_id       = -1;
-            int m_JobList_id         = -1;
-            int m_JobTypeDescription_id = -1;
-            int m_JobTypeHeader_id   = -1;
-            int m_JobTypeList_id     = -1;
+            int m_KeyHints_id        = -1;
             int m_NextBtn_id         = -1;
             int m_NextWeek_id        = -1;
-            int m_NightBtn_id        = -1;
             int m_PrevBtn_id         = -1;
             int m_SellSlaveBtn_id    = -1;
             int m_TransferBtn_id     = -1;
