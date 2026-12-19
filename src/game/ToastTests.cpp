@@ -110,6 +110,60 @@ TEST_CASE("cToastQueue") {
     }
 }
 
+TEST_CASE("cToastLog keeps the latest toasts for later") {
+    cToastLog log;
+    auto toast = [](const char* title) { return sToast{EToastKind::INFO, title, {}}; };
+    CHECK(log.entries().empty());
+    CHECK(log.unread() == 0);
+
+    std::size_t version = log.version();
+    log.Add(toast("a"), "Week 1");
+    log.Add(toast("b"), "Week 1");
+    CHECK(log.version() != version);
+    REQUIRE(log.entries().size() == 2);
+    // newest first
+    CHECK(log.entries()[0].toast.title == "b");
+    CHECK(log.entries()[1].toast.title == "a");
+    CHECK(log.entries()[0].stamp == "Week 1");
+    CHECK(log.unread() == 2);
+
+    SUBCASE("reading") {
+        log.MarkRead();
+        CHECK(log.unread() == 0);
+        log.Add(toast("c"));
+        CHECK(log.unread() == 1);
+        CHECK(log.entries().size() == 3);
+    }
+    SUBCASE("the same toast twice in a row is kept once, with a count") {
+        log.MarkRead();
+        log.Add(toast("b"), "Week 1");
+        REQUIRE(log.entries().size() == 2);
+        CHECK(log.entries()[0].count == 2);
+        // it came again, so there is something new
+        CHECK(log.unread() == 1);
+        log.Add(toast("b"), "Week 1");
+        CHECK(log.entries()[0].count == 3);
+        CHECK(log.unread() == 1);
+        // in another week, it is a new entry
+        log.Add(toast("b"), "Week 2");
+        CHECK(log.entries().size() == 3);
+        CHECK(log.entries()[0].count == 1);
+        CHECK(log.unread() == 2);
+    }
+    SUBCASE("the oldest go when the log is full") {
+        for (int i = 0; i < 60; ++i) log.Add(toast(std::to_string(i).c_str()));
+        CHECK(log.entries().size() == cToastLog::MAX_ENTRIES);
+        CHECK(log.entries().front().toast.title == "59");
+        CHECK(log.entries().back().toast.title == "10");
+        CHECK(log.unread() == cToastLog::MAX_ENTRIES);
+    }
+    SUBCASE("clearing") {
+        log.Clear();
+        CHECK(log.entries().empty());
+        CHECK(log.unread() == 0);
+    }
+}
+
 TEST_CASE("layout_toasts stacks toasts in the bottom right corner") {
     auto rects = layout_toasts({52, 64, 52}, 380, 10, 24, 1920, 1080);
     REQUIRE(rects.size() == 3);

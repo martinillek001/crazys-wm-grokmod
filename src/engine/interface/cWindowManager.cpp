@@ -354,7 +354,9 @@ void cWindowManager::DrawToasts()
 void cWindowManager::PushToast(EToastKind kind, std::string title, std::string text)
 {
     g_LogFile.info("interface", "Toast: ", title, (text.empty() ? "" : " - "), text);
-    m_Toasts.Push(sToast{kind, std::move(title), std::move(text)}, SDL_GetTicks());
+    sToast toast{kind, std::move(title), std::move(text)};
+    m_ToastLog.Add(toast, m_ToastStamp ? m_ToastStamp() : std::string{});
+    m_Toasts.Push(std::move(toast), SDL_GetTicks());
     // place it right away, so that it can be clicked before the next frame is drawn
     if(m_ToastView) m_ToastRects = m_ToastView->Layout(m_Toasts.visible());
 }
@@ -364,6 +366,13 @@ void cWindowManager::PushNotice(const std::string& message, int color)
     sToast toast = make_toast(toast_kind_from_color(color), message);
     if(toast.title.empty()) return;
     PushToast(toast.kind, std::move(toast.title), std::move(toast.text));
+}
+
+void cWindowManager::DismissToasts()
+{
+    m_Toasts.Clear();
+    m_ToastRects.clear();
+    m_ClickOnToast = false;
 }
 
 std::vector<sToast> cWindowManager::GetVisibleToasts() const

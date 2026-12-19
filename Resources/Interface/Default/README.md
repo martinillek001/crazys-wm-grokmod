@@ -24,5 +24,8 @@ Escape goes back one screen everywhere. A button with a key but without a toolti
 
 Game screens (all screens that the game opens from the office) are drawn below the HUD bar at the top: the layout of
 a screen is scaled into the rest of the screen, so the XML keeps its 1920 x 1080 coordinates. The bar has the
-navigation, the active building, gold, the week and Next Week (N). Dialogs, the main menu and the new game screens
-have no bar.
+navigation, the active building, gold, the week, the bell and Next Week (N). Dialogs, the main menu and the new game
+screens have no bar.
+
+The bell keeps the last 50 toasts (the short messages in the bottom right corner), each with the week it came in. Its
+badge counts the ones that came since the log was last opened. Opening the log takes the toasts off the corner.

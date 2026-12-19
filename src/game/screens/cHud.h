@@ -53,9 +53,10 @@ public:
     void Draw(const CGraphics& gfx) override;
     void OnKeyPress(SDL_Keysym keysym) override;
     void MouseClick(int x, int y, bool down) override;
+    void MouseWheel(int x, int y, bool down) override;
 
     bool WantsMouseAt(int x, int y) const override;
-    bool IsCapturingInput() const override { return m_DropdownOpen; }
+    bool IsCapturingInput() const override { return m_DropdownOpen || m_LogOpen; }
 
     // for tests
     int nav_button(EHudSection section) const;
@@ -68,6 +69,16 @@ public:
     bool IsCompact() const { return m_Compact; }
     const std::string& GoldText() const { return m_GoldText; }
     const std::string& WeekText() const { return m_WeekText; }
+    int bell_button() const { return m_BellId; }
+    /// The number on the bell: how many messages came since the log was last opened; empty for none.
+    const std::string& BadgeText() const { return m_BadgeText; }
+    bool IsLogOpen() const { return m_LogOpen; }
+    const SDL_Rect& LogRect() const { return m_LogRect; }
+    /// The first message that the open log shows (0 is the newest) and how many it shows.
+    int LogScroll() const { return m_LogScroll; }
+    int LogRowsShown() const { return m_LogShown; }
+    /// How many of the messages in the open log came since it was opened before.
+    int LogFresh() const { return m_LogFresh; }
 
 private:
     void layout();
@@ -77,6 +88,17 @@ private:
     void go_to(EHudSection section);
     void next_week();
     void update_readouts();
+    void update_badge();
+
+    // the message log under the bell
+    void open_log();
+    void close_log();
+    void build_log();
+    void layout_log();
+    void scroll_log(int by);
+    void draw_log(const CGraphics& gfx);
+    /// Closes the open list or log if (x, y) is outside it. Returns whether something was closed.
+    bool close_popups_outside(int x, int y);
 
     struct sNavItem {
         EHudSection section;
@@ -98,6 +120,42 @@ private:
     std::vector<int> m_DropdownIds;
     SDL_Rect m_DropdownRect{0, 0, 0, 0};
     const cInterfaceWindow* m_DropdownScreen = nullptr;     // the list closes when the screen changes
+
+    // the bell and its message log
+    int m_BellId = -1;
+    std::string m_BadgeText;
+    cSurface m_Badge;
+    struct sLogPiece {
+        cSurface surface;
+        int x;
+        int y;
+    };
+    struct sLogRow {
+        std::vector<sLogPiece> pieces;
+        std::string icon;
+        sColor icon_color{0, 0, 0};
+        int height = 0;
+        sLogPiece stamp{cSurface{}, 0, 0};          // the week, on the right of the title
+        bool new_stamp = true;                      // the week differs from the row above
+    };
+    bool m_LogOpen = false;
+    SDL_Rect m_LogRect{0, 0, 0, 0};
+    std::vector<sLogRow> m_LogRows;
+    std::size_t m_LogVersion = 0;
+    int m_LogScroll = 0;
+    int m_LogShown = 0;
+    int m_LogFresh = 0;
+    bool m_LogMore = false;                                 // older messages below the last one shown
+    cSurface m_LogHeader;
+    cSurface m_LogHeaderNote;
+    cSurface m_LogFooter;
+    cSurface m_LogLine;
+    const cInterfaceWindow* m_LogScreen = nullptr;
+    std::unique_ptr<cFont> m_LogHeaderFont;
+    std::unique_ptr<cFont> m_LogTitleFont;
+    std::unique_ptr<cFont> m_LogTextFont;
+    std::unique_ptr<cFont> m_LogStampFont;
+    std::unique_ptr<cFont> m_BadgeFont;
 
     // what is shown, to render text only when it changes
     std::string m_GoldText;

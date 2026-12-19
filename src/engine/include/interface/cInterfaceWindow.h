@@ -64,7 +64,7 @@ public:
     void CreateWindow(int x, int y, int width, int height, int BorderSize);    // and color options latter
     void UpdateWindow(int x, int y);
     virtual void MouseClick(int x, int y, bool down);
-    void MouseWheel(int x, int y, bool down = false);
+    virtual void MouseWheel(int x, int y, bool down = false);
     void TextInput(const char* text);
     void Draw(const CGraphics& gfx) override;
     /// TODO make this non-virtual

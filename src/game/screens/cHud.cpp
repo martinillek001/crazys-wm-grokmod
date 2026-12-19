@@ -28,6 +28,7 @@
 #include "interface/CGraphics.h"
 #include "interface/cTheme.h"
 #include "interface/cNineSlice.h"
+#include "interface/cToast.h"
 #include "interface/cWindowManager.h"
 #include "widgets/cButton.h"
 
@@ -56,12 +57,33 @@ namespace {
     constexpr int LIST_PAD = 8;
     constexpr int LIST_MIN_W = 260;
     constexpr int MAX_LIST_ROWS = 16;
+    constexpr int BELL_W = 40;
+    constexpr int BADGE_H = 20;
+    constexpr int BADGE_PAD = 6;
+    constexpr int BADGE_FONT = 12;
+    constexpr int LOG_W = 400;
+    constexpr int LOG_PAD = 16;
+    constexpr int LOG_HEADER_H = 48;
+    constexpr int LOG_FOOTER_H = 34;
+    constexpr int LOG_BOTTOM = 24;        // space between the log and the bottom of the screen
+    constexpr int LOG_ROW_PAD = 10;
+    constexpr int LOG_ICON = 20;
+    constexpr int LOG_TEXT_X = 48;
+    constexpr int LOG_STAMP_GAP = 12;
+    constexpr int LOG_LINE_GAP = 2;
+    constexpr int LOG_TEXT_LINES = 3;
+    constexpr int LOG_HEADER_FONT = 15;
+    constexpr int LOG_TITLE_FONT = 14;
+    constexpr int LOG_TEXT_FONT = 13;
+    constexpr int LOG_STAMP_FONT = 12;
 
     const sColor BRASS{0xD9, 0xA4, 0x41};
     const sColor TEXT_100{0xF2, 0xEC, 0xE4};
     const sColor TEXT_300{0xB9, 0xAF, 0xC2};
     const sColor GAIN{0x4C, 0xBF, 0x82};
     const sColor LOSS{0xEF, 0x6B, 0x6F};
+    const sColor BG_900{0x14, 0x11, 0x1A};
+    const sColor RULE{0x2E, 0x27, 0x36};
 
     const char* building_icon(BuildingType type) {
         switch (type) {
@@ -78,6 +100,33 @@ namespace {
 
     bool has_game() {
         return g_Game && g_Game->buildings().num_buildings() > 0;
+    }
+
+    bool inside(const SDL_Rect& r, int x, int y) {
+        return x >= r.x && y >= r.y && x < r.x + r.w && y < r.y + r.h;
+    }
+
+    /// Removes the last character of UTF-8 text.
+    void pop_utf8(std::string& text) {
+        while (!text.empty() && (static_cast<unsigned char>(text.back()) & 0xC0) == 0x80) text.pop_back();
+        if (!text.empty()) text.pop_back();
+    }
+
+    /// At most `max_lines` lines; if there were more, the last one ends with an ellipsis and still fits `width`.
+    std::vector<std::string> limit_lines(std::vector<std::string> lines, std::size_t max_lines, const cFont& font,
+                                         int width) {
+        if (lines.size() <= max_lines) return lines;
+        lines.resize(max_lines);
+        std::string& last = lines.back();
+        int w = 0, h = 0;
+        font.GetSize(last + "\u2026", w, h);
+        while (!last.empty() && w > width) {
+            pop_utf8(last);
+            font.GetSize(last + "\u2026", w, h);
+        }
+        while (!last.empty() && last.back() == ' ') last.pop_back();
+        last += "\u2026";
+        return lines;
     }
 }
 
@@ -225,6 +274,17 @@ void cHud::load(cWindowManager* root) {
         if (m_DropdownOpen) close_dropdown(); else open_dropdown();
     });
 
+    auto font = [&](EFontWeight weight, int size, const sColor& color) {
+        auto result = std::make_unique<cFont>(gfx.LoadFont(theme.ui_font(weight), theme.ui_px(size)));
+        result->SetColor(color);
+        return result;
+    };
+    m_LogHeaderFont = font(EFontWeight::SEMIBOLD, LOG_HEADER_FONT, TEXT_100);
+    m_LogTitleFont = font(EFontWeight::SEMIBOLD, LOG_TITLE_FONT, TEXT_100);
+    m_LogTextFont = font(EFontWeight::REGULAR, LOG_TEXT_FONT, TEXT_300);
+    m_LogStampFont = font(EFontWeight::MEDIUM, LOG_STAMP_FONT, TEXT_300);
+    m_BadgeFont = font(EFontWeight::SEMIBOLD, BADGE_FONT, BG_900);
+
     auto gold = std::make_unique<cHudReadout>(this, (int)NumWidgets(), "coins");
     gold->SetFonts(theme, gfx);
     gold->SetTooltip("Gold", "The gold you have now. The coloured number is the change over the last week.");
@@ -235,6 +295,14 @@ void cHud::load(cWindowManager* root) {
     week->SetFonts(theme, gfx);
     m_Week = week.get();
     AddWidget(std::move(week));
+
+    m_BellId = AddButton("", "", "", 0, 0, 1, 1);
+    GetButton(m_BellId)->SetLabel("", "bell", EButtonStyle::GHOST);
+    SetWidgetTooltip(m_BellId, "Messages", "The short messages of the game, newest first, so you can read them "
+                                           "again after they are gone from the corner.");
+    SetButtonCallback(m_BellId, [this]() {
+        if (m_LogOpen) close_log(); else open_log();
+    });
 
     m_NextWeekId = AddButton("", "", "", 0, 0, 1, 1);
     GetButton(m_NextWeekId)->SetLabel("Next Week", "next-week", EButtonStyle::PRIMARY);
@@ -252,7 +320,13 @@ void cHud::load(cWindowManager* root) {
         m_DropdownIds.push_back(id);
     }
 
+    // the log tells in which week a message came
+    root->SetToastStamp([]() {
+        return has_game() ? "Week " + std::to_string(g_Game->get_weeks_played() + 1) : std::string{};
+    });
+
     update_readouts();
+    update_badge();
     layout();
 }
 
@@ -279,6 +353,9 @@ void cHud::layout() {
     const int next_w = px(NEXT_WEEK_W);
     GetWidget(m_NextWeekId)->SetPosition(right - next_w, control_y, next_w, control_h);
     right -= next_w + px(GROUP_GAP);
+    const int bell_w = px(BELL_W);
+    GetWidget(m_BellId)->SetPosition(right - bell_w, control_y, bell_w, control_h);
+    right -= bell_w + px(PILL_GAP);
     int week_w = m_Week->Wanted(theme);
     m_Week->SetPosition(right - week_w, pill_y, week_w, pill_h);
     right -= week_w + px(PILL_GAP);
@@ -332,6 +409,7 @@ void cHud::layout() {
 
     // the building list opens below the selector
     m_DropdownRect = {x, bar_h + px(4), std::max(selector_w, px(LIST_MIN_W)), 0};
+    if (m_LogOpen) layout_log();
 }
 
 void cHud::update_readouts() {
@@ -394,6 +472,30 @@ void cHud::process() {
     }
     // a list that was opened on another screen closes
     if (m_DropdownOpen && screen != m_DropdownScreen) close_dropdown();
+    if (m_LogOpen && screen != m_LogScreen) close_log();
+
+    // messages that come while the log is open show up in it right away, and count as read
+    if (m_LogOpen && window_manager().GetToastLog().version() != m_LogVersion) {
+        int unread = (int)window_manager().GetToastLog().unread();
+        window_manager().MarkToastsRead();
+        window_manager().DismissToasts();
+        m_LogFresh += unread;
+        build_log();
+        layout_log();
+    }
+    update_badge();
+}
+
+void cHud::update_badge() {
+    std::size_t unread = window_manager().GetToastLog().unread();
+    std::string text = unread == 0 ? std::string{} : unread > 9 ? std::string("9+") : std::to_string(unread);
+    if (text == m_BadgeText) return;
+    m_BadgeText = text;
+    m_Badge = (m_BadgeFont && !text.empty()) ? m_BadgeFont->RenderText(text) : cSurface{};
+    SetWidgetTooltip(m_BellId, "Messages", text.empty() ?
+            "The short messages of the game, newest first, so you can read them again after they are gone from "
+            "the corner." :
+            std::to_string(unread) + (unread == 1 ? " new message." : " new messages.") + " Click to read them.");
 }
 
 void cHud::Draw(const CGraphics& gfx) {
@@ -418,6 +520,17 @@ void cHud::Draw(const CGraphics& gfx) {
         if (std::find(m_DropdownIds.begin(), m_DropdownIds.end(), widget->get_id()) == m_DropdownIds.end())
             widget->Draw(gfx);
     }
+    if (m_Badge) {
+        // a pill with the number on the top right of the bell's icon
+        const cUIWidget* bell = GetWidget(m_BellId);
+        int h = theme.ui_px(BADGE_H);
+        int w = std::max(h, m_Badge.GetWidth() + 2 * theme.ui_px(BADGE_PAD));
+        int x = bell->GetXPos() + bell->GetWidth() / 2 + theme.ui_px(1);
+        int y = bell->GetYPos() + theme.ui_px(1);
+        if (const cNineSlice& badge = kit.get("badge_count")) badge.Draw(x, y, w, h, scale);
+        m_Badge.DrawSurface(x + (w - m_Badge.GetWidth()) / 2, y + (h - m_Badge.GetHeight()) / 2);
+    }
+    if (m_LogOpen) draw_log(gfx);
     if (m_DropdownOpen) {
         if (const cNineSlice& shadow = kit.get("shadow_e2_r8")) {
             shadow.Draw(m_DropdownRect.x, m_DropdownRect.y, m_DropdownRect.w, m_DropdownRect.h, scale);
@@ -431,26 +544,36 @@ void cHud::Draw(const CGraphics& gfx) {
 
 bool cHud::WantsMouseAt(int x, int y) const {
     if (y >= 0 && y < m_Height) return true;
-    if (m_DropdownOpen) {
-        const SDL_Rect& r = m_DropdownRect;
-        return x >= r.x && y >= r.y && x < r.x + r.w && y < r.y + r.h;
-    }
+    if (m_DropdownOpen && inside(m_DropdownRect, x, y)) return true;
+    if (m_LogOpen && inside(m_LogRect, x, y)) return true;
     return false;
 }
 
-void cHud::MouseClick(int x, int y, bool down) {
-    // with the list open, a click anywhere else closes it
-    if (m_DropdownOpen && down) {
-        const SDL_Rect& r = m_DropdownRect;
-        bool in_list = x >= r.x && y >= r.y && x < r.x + r.w && y < r.y + r.h;
-        cUIWidget* selector = GetWidget(m_BuildingId);
-        bool on_selector = selector && selector->IsOver(x, y);
-        if (!in_list && !on_selector) {
-            close_dropdown();
-            return;
-        }
+bool cHud::close_popups_outside(int x, int y) {
+    bool closed = false;
+    if (m_DropdownOpen && !inside(m_DropdownRect, x, y) && !GetWidget(m_BuildingId)->IsOver(x, y)) {
+        close_dropdown();
+        closed = true;
     }
+    if (m_LogOpen && !inside(m_LogRect, x, y) && !GetWidget(m_BellId)->IsOver(x, y)) {
+        close_log();
+        closed = true;
+    }
+    return closed;
+}
+
+void cHud::MouseClick(int x, int y, bool down) {
+    // with the list or the log open, a click anywhere else closes it; on the bar, the click also does its job
+    if (down && close_popups_outside(x, y) && !(y >= 0 && y < m_Height)) return;
     cInterfaceWindow::MouseClick(x, y, down);
+}
+
+void cHud::MouseWheel(int x, int y, bool down) {
+    if (m_LogOpen && inside(m_LogRect, x, y)) {
+        scroll_log(down ? 1 : -1);
+        return;
+    }
+    cInterfaceWindow::MouseWheel(x, y, down);
 }
 
 void cHud::OnKeyPress(SDL_Keysym keysym) {
@@ -459,11 +582,25 @@ void cHud::OnKeyPress(SDL_Keysym keysym) {
         if (keysym.sym == SDLK_ESCAPE) close_dropdown();
         return;
     }
+    if (m_LogOpen) {
+        switch (keysym.sym) {
+            case SDLK_ESCAPE:   close_log(); break;
+            case SDLK_UP:       scroll_log(-1); break;
+            case SDLK_DOWN:     scroll_log(1); break;
+            case SDLK_PAGEUP:   scroll_log(-std::max(1, m_LogShown)); break;
+            case SDLK_PAGEDOWN: scroll_log(std::max(1, m_LogShown)); break;
+            case SDLK_HOME:     scroll_log(-(int)m_LogRows.size()); break;
+            case SDLK_END:      scroll_log((int)m_LogRows.size()); break;
+            default: break;
+        }
+        return;
+    }
     cInterfaceWindow::OnKeyPress(keysym);
 }
 
 void cHud::open_dropdown() {
     if (!has_game()) return;
+    close_log();
     const cTheme& theme = window_manager().GetTheme();
     auto& buildings = g_Game->buildings();
     int count = std::min(buildings.num_buildings(), MAX_LIST_ROWS);
@@ -508,6 +645,7 @@ void cHud::select_building(std::size_t index) {
 
 void cHud::go_to(EHudSection section) {
     close_dropdown();
+    close_log();
     cWindowManager& wm = window_manager();
     wm.PopToWindow("Player's Office");
     switch (section) {
@@ -524,6 +662,7 @@ void cHud::go_to(EHudSection section) {
 
 void cHud::next_week() {
     close_dropdown();
+    close_log();
     if (!has_game()) return;
     cWindowManager& wm = window_manager();
     if (!wm.IsCtrlHeld()) AutoSaveGame();
@@ -537,4 +676,217 @@ void cHud::next_week() {
     // switch to the report first, so that the events of the new week show up there
     wm.push("Turn Summary");
     g_Game->NextWeek();
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+//  the message log
+// ---------------------------------------------------------------------------------------------------------------------
+
+void cHud::open_log() {
+    close_dropdown();
+    cWindowManager& wm = window_manager();
+    m_LogFresh = (int)wm.GetToastLog().unread();
+    wm.MarkToastsRead();
+    // they are all in the log, and would cover it in the corner
+    wm.DismissToasts();
+    m_LogScroll = 0;
+    m_LogOpen = true;
+    m_LogScreen = wm.GetWindow(false);
+    build_log();
+    layout_log();
+    update_badge();
+}
+
+void cHud::close_log() {
+    m_LogOpen = false;
+    m_LogRows.clear();
+    m_LogRect = {0, 0, 0, 0};
+}
+
+void cHud::build_log() {
+    const cTheme& theme = window_manager().GetTheme();
+    auto px = [&](int v) { return theme.ui_px(v); };
+    const cToastLog& log = window_manager().GetToastLog();
+    m_LogVersion = log.version();
+    m_LogRows.clear();
+    m_LogFresh = std::min(m_LogFresh, (int)log.entries().size());
+
+    const int text_x = px(LOG_TEXT_X);
+    const int text_w = px(LOG_W) - text_x - px(LOG_PAD);
+    const std::string* last_stamp = nullptr;
+    for (const auto& entry : log.entries()) {
+        sLogRow row;
+        row.icon = toast_icon(entry.toast.kind);
+        row.icon_color = toast_color(entry.toast.kind);
+        int y = px(LOG_ROW_PAD);
+
+        // the week shows where it changes and on the top row, not on every row
+        row.new_stamp = !last_stamp || *last_stamp != entry.stamp;
+        last_stamp = &entry.stamp;
+        cSurface stamp = entry.stamp.empty() ? cSurface{} : m_LogStampFont->RenderText(entry.stamp);
+        int title_w = text_w - (stamp ? stamp.GetWidth() + px(LOG_STAMP_GAP) : 0);
+        std::string title = entry.toast.title;
+        if (entry.count > 1) title += "  \u00D7" + std::to_string(entry.count);
+        auto title_lines = limit_lines(m_LogTitleFont->break_lines(title, title_w), 2, *m_LogTitleFont, title_w);
+        if (stamp) {
+            int line_h = m_LogTitleFont->GetFontLineSkip();
+            int x = px(LOG_W) - px(LOG_PAD) - stamp.GetWidth();
+            int stamp_y = y + (line_h - stamp.GetHeight()) / 2;
+            row.stamp = {std::move(stamp), x, stamp_y};
+        }
+        for (const auto& line : title_lines) {
+            if (!line.empty()) {
+                if (cSurface rendered = m_LogTitleFont->RenderText(line)) row.pieces.push_back({std::move(rendered), text_x, y});
+            }
+            y += m_LogTitleFont->GetFontLineSkip();
+        }
+        if (!entry.toast.text.empty()) {
+            y += px(LOG_LINE_GAP);
+            auto lines = limit_lines(m_LogTextFont->break_lines(entry.toast.text, text_w), LOG_TEXT_LINES,
+                                     *m_LogTextFont, text_w);
+            for (const auto& line : lines) {
+                if (!line.empty()) {
+                    if (cSurface rendered = m_LogTextFont->RenderText(line)) row.pieces.push_back({std::move(rendered), text_x, y});
+                }
+                y += m_LogTextFont->GetFontLineSkip();
+            }
+        }
+        row.height = y + px(LOG_ROW_PAD);
+        m_LogRows.push_back(std::move(row));
+    }
+
+    m_LogHeader = m_LogHeaderFont->RenderText("Messages");
+    if (m_LogFresh > 0) {
+        m_LogStampFont->SetColor(BRASS);
+        m_LogHeaderNote = m_LogStampFont->RenderText(std::to_string(m_LogFresh) + " new");
+        m_LogStampFont->SetColor(TEXT_300);
+    } else {
+        m_LogHeaderNote = m_LogRows.empty() ? cSurface{} : m_LogStampFont->RenderText("Newest first");
+    }
+    if (m_LogRows.empty()) {
+        // the empty log says what it is for
+        sLogRow row;
+        row.icon = "bell";
+        row.icon_color = TEXT_300;
+        int y = px(LOG_ROW_PAD);
+        if (cSurface rendered = m_LogTitleFont->RenderText("No messages yet")) row.pieces.push_back({std::move(rendered), text_x, y});
+        y += m_LogTitleFont->GetFontLineSkip() + px(LOG_LINE_GAP);
+        for (const auto& line : m_LogTextFont->break_lines("Short messages that show in the bottom right corner stay "
+                                                           "here, so you can read them again.", text_w)) {
+            if (cSurface rendered = m_LogTextFont->RenderText(line)) row.pieces.push_back({std::move(rendered), text_x, y});
+            y += m_LogTextFont->GetFontLineSkip();
+        }
+        row.height = y + px(LOG_ROW_PAD);
+        m_LogRows.push_back(std::move(row));
+    }
+}
+
+void cHud::layout_log() {
+    const cTheme& theme = window_manager().GetTheme();
+    auto px = [&](int v) { return theme.ui_px(v); };
+    const int screen_w = GetGraphics().GetWidth();
+    const int screen_h = GetGraphics().GetHeight();
+    const cUIWidget* bell = GetWidget(m_BellId);
+
+    const int width = px(LOG_W);
+    int x = bell->GetXPos() + bell->GetWidth() - width;
+    x = std::max(px(8), std::min(x, screen_w - px(8) - width));
+    const int top = theme.hud_height() + px(4);
+    const int max_h = std::max(px(160), screen_h - top - px(LOG_BOTTOM));
+
+    int total = 0;
+    for (const auto& row : m_LogRows) total += row.height;
+    const int frame = px(LOG_HEADER_H) + px(LOG_PAD) / 2;
+    const bool scrolls = frame + total > max_h;
+    const int room = max_h - frame - (scrolls ? px(LOG_FOOTER_H) : 0);
+
+    // the last scroll position shows the oldest message at the bottom
+    int max_scroll = (int)m_LogRows.size() - 1;
+    for (int used = 0; max_scroll >= 0; --max_scroll) {
+        used += m_LogRows[max_scroll].height;
+        if (used > room) {
+            ++max_scroll;
+            break;
+        }
+    }
+    max_scroll = std::max(0, std::min(max_scroll, (int)m_LogRows.size() - 1));
+    m_LogScroll = std::max(0, std::min(m_LogScroll, max_scroll));
+
+    int used = 0;
+    m_LogShown = 0;
+    for (std::size_t i = m_LogScroll; i < m_LogRows.size(); ++i) {
+        if (m_LogShown > 0 && used + m_LogRows[i].height > room) break;
+        used += m_LogRows[i].height;
+        ++m_LogShown;
+    }
+    m_LogMore = m_LogScroll + m_LogShown < (int)m_LogRows.size();
+
+    int height = scrolls ? max_h : frame + total;
+    m_LogRect = {x, top, width, height};
+    m_LogLine = GetGraphics().CreateSurface(width - 2 * px(LOG_PAD), std::max(1, px(1)), RULE);
+    if (scrolls) {
+        std::string footer = m_LogMore ? "Scroll for older messages" : "Oldest message";
+        m_LogFooter = m_LogStampFont->RenderText(footer);
+    } else {
+        m_LogFooter = cSurface{};
+    }
+}
+
+void cHud::scroll_log(int by) {
+    if (!m_LogOpen) return;
+    m_LogScroll = std::max(0, m_LogScroll + by);
+    layout_log();
+}
+
+void cHud::draw_log(const CGraphics& gfx) {
+    const cTheme& theme = window_manager().GetTheme();
+    cUIKit& kit = window_manager().GetUIKit();
+    auto px = [&](int v) { return theme.ui_px(v); };
+    const float scale = theme.ui_scale();
+    const SDL_Rect& r = m_LogRect;
+
+    if (const cNineSlice& shadow = kit.get("shadow_e2_r8")) shadow.Draw(r.x, r.y, r.w, r.h, scale);
+    if (const cNineSlice& popover = kit.get("popover")) popover.Draw(r.x, r.y, r.w, r.h, scale);
+
+    const int header_h = px(LOG_HEADER_H);
+    if (m_LogHeader) m_LogHeader.DrawSurface(r.x + px(LOG_PAD), r.y + (header_h - m_LogHeader.GetHeight()) / 2);
+    if (m_LogHeaderNote) {
+        m_LogHeaderNote.DrawSurface(r.x + r.w - px(LOG_PAD) - m_LogHeaderNote.GetWidth(),
+                                    r.y + (header_h - m_LogHeaderNote.GetHeight()) / 2);
+    }
+    if (m_LogLine) m_LogLine.DrawSurface(r.x + px(LOG_PAD), r.y + header_h - 1);
+
+    const cNineSlice& fresh = kit.get("row_hover");
+    const int icon = px(LOG_ICON);
+    const int first_line = m_LogTitleFont->GetFontLineSkip();
+    int y = r.y + header_h;
+    for (int i = m_LogScroll; i < m_LogScroll + m_LogShown; ++i) {
+        const sLogRow& row = m_LogRows[i];
+        // the messages that came since the log was last opened stand out a little
+        if (i < m_LogFresh && fresh) fresh.Draw(r.x + px(6), y + px(2), r.w - px(12), row.height - px(4), scale);
+        if (const cSurface& surface = kit.icon(row.icon)) {
+            surface.DrawTinted(r.x + px(LOG_PAD), y + px(LOG_ROW_PAD) + (first_line - icon) / 2, icon, icon,
+                               row.icon_color);
+        }
+        for (const auto& piece : row.pieces) piece.surface.DrawSurface(r.x + piece.x, y + piece.y);
+        if (row.stamp.surface && (row.new_stamp || i == m_LogScroll)) {
+            row.stamp.surface.DrawSurface(r.x + row.stamp.x, y + row.stamp.y);
+        }
+        y += row.height;
+        if (i + 1 < m_LogScroll + m_LogShown && m_LogLine) m_LogLine.DrawSurface(r.x + px(LOG_PAD), y);
+    }
+
+    if (m_LogFooter) {
+        const int footer_h = px(LOG_FOOTER_H);
+        int footer_y = r.y + r.h - px(LOG_PAD) / 2 - footer_h;
+        if (m_LogLine) m_LogLine.DrawSurface(r.x + px(LOG_PAD), footer_y);
+        int text_x = r.x + (r.w - m_LogFooter.GetWidth()) / 2;
+        m_LogFooter.DrawSurface(text_x, footer_y + (footer_h - m_LogFooter.GetHeight()) / 2);
+        if (m_LogMore) {
+            if (const cSurface& chevron = kit.icon("chevron-down")) {
+                int size = px(16);
+                chevron.DrawTinted(text_x - size - px(6), footer_y + (footer_h - size) / 2, size, size, TEXT_300);
+            }
+        }
+    }
 }

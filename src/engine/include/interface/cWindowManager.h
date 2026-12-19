@@ -123,6 +123,15 @@ public:
     void PushNotice(const std::string& message, int color);
     /// The toasts that are on the screen, oldest first.
     std::vector<sToast> GetVisibleToasts() const;
+    /// Every toast also goes into this log, so that it can be read again later (the HUD's bell).
+    const cToastLog& GetToastLog() const { return m_ToastLog; }
+    void MarkToastsRead() { m_ToastLog.MarkRead(); }
+    /// Takes the toasts off the screen, e.g. because the player reads them in the log. The log keeps them.
+    void DismissToasts();
+    /// Empties the log, e.g. when another game starts.
+    void ClearToastLog() { m_ToastLog.Clear(); }
+    /// Tells when a toast came, e.g. "Week 3", for the log. Without it, entries have no stamp.
+    void SetToastStamp(std::function<std::string()> stamp) { m_ToastStamp = std::move(stamp); }
 
     std::shared_ptr<cModalWindow> GetModalWindow();
 
@@ -176,6 +185,8 @@ private:
 
     // toasts
     cToastQueue m_Toasts;
+    cToastLog m_ToastLog;
+    std::function<std::string()> m_ToastStamp;
     std::unique_ptr<cToastView> m_ToastView;
     std::vector<SDL_Rect> m_ToastRects;     // where the toasts were drawn last
     bool m_ClickOnToast = false;            // a click that started on a toast also ends there

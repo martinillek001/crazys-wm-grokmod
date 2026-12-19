@@ -24,6 +24,7 @@
 #include "utils/FileList.h"
 #include "utils/DirPath.h"
 #include "InterfaceProcesses.h"
+#include "interface/cWindowManager.h"
 #include "cGangs.h"
 #include "cGangManager.hpp"
 #include "cRival.h"
@@ -71,6 +72,8 @@ void cScreenPreparingGame::init(bool back)
     if (g_ReturnInt >= 0)
     {
         resetScreen();
+        // the messages of the previous game do not belong to this one
+        window_manager().ClearToastLog();
 
         m_Loading = true;
         m_IsNewGame = g_ReturnInt;

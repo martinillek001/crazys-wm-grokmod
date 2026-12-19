@@ -39,6 +39,11 @@ enum class EToastKind {
     DANGER      ///< an error; stays until it is closed
 };
 
+/// The name of the kit icon that shows a toast's kind.
+const char* toast_icon(EToastKind kind);
+/// The colour of a toast's icon.
+sColor toast_color(EToastKind kind);
+
 /// Maps the colours of message boxes (COLOR_WARNING, COLOR_POSITIVE, ...) to toast kinds.
 EToastKind toast_kind_from_color(int color);
 
@@ -89,6 +94,38 @@ private:
 
     std::vector<sEntry> m_Visible;
     std::deque<sToast> m_Waiting;
+};
+
+/// A toast in the message log.
+struct sToastLogEntry {
+    sToast toast;
+    std::string stamp;      ///< when it came, in the game's words ("Week 3"); may be empty
+    int count = 1;          ///< how often it came in a row
+};
+
+/*!
+ * \brief Keeps the latest toasts, so that they can be read again after they are gone from the screen.
+ * \details The same toast twice in a row (with the same stamp) is kept once, with a count. The oldest entries go
+ * when there are more than MAX_ENTRIES.
+ */
+class cToastLog {
+public:
+    static constexpr std::size_t MAX_ENTRIES = 50;
+
+    void Add(sToast toast, std::string stamp = {});
+    /// The entries, newest first.
+    const std::deque<sToastLogEntry>& entries() const { return m_Entries; }
+    /// How many of the newest entries came since MarkRead().
+    std::size_t unread() const { return m_Unread; }
+    void MarkRead();
+    void Clear();
+    /// Goes up whenever the log changes, so that a view knows when to draw it again.
+    std::size_t version() const { return m_Version; }
+
+private:
+    std::deque<sToastLogEntry> m_Entries;
+    std::size_t m_Unread = 0;
+    std::size_t m_Version = 0;
 };
 
 /// Places toasts of the given heights in the bottom right corner of the screen, the newest (last) at the bottom.
