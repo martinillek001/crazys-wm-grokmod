@@ -18,9 +18,8 @@
 
         <!-- good traits -->
         <Trait Name="Quick Learner" Value="5"/>
-        <Trait Name="Psychic" Value="10"/>
         <Trait Name="Mixologist" Value="20"/>  <!-- Good with measures -->
-        <Trait Name="Chef" Value="30"/>
+        <Trait Name="Chef" Value="20"/>
 
         <!-- bad traits -->
         <Trait Name="Dependent" Value="-50"/> <!-- needs others to do the job -->

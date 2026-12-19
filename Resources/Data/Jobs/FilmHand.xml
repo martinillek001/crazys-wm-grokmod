@@ -11,15 +11,14 @@
     </Config>
 
     <Performance>
-        <Factor Stat="Beauty" Weight="1"/>
-        <Factor Stat="Charisma" Weight="2"/>
+        <Factor Stat="Beauty" Weight="2"/>
+        <Factor Stat="Charisma" Weight="1"/>
         <Factor Skill="Performance" Weight="2"/>
         <Factor Skill="Handjob" Weight="1"/>
 
         <Mod>work.pornstar</Mod>
         <Trait Name="Lesbian" Value="-15" />
         <Trait Name="Clumsy" Value="-5" />
-        <Trait Name="No Hands" Value="-100" />
     </Performance>
 
     <Gains XP="15" Skill="3">
@@ -46,6 +45,10 @@
             <Text>She has been filmed having sex so often that she is no longer Chaste.</Text>
         </LoseTrait>
     </Gains>
+
+    <Requirements>
+        <Condition ForbiddenTrait="No Hands" />
+    </Requirements>
 
     <Messages>
         <Message Name="work">

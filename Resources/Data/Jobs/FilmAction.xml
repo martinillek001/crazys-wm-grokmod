@@ -20,14 +20,14 @@
 
         <!-- This is currently handled on the C++ side -->
         <!-- Good -->
-        <Trait Name="Charismatic" Value="30"/> <!-- Can act -->
+        <Trait Name="Charismatic" Value="15"/> <!-- Can act -->
         <Trait Name="Incorporeal" Value="20"/> <!-- Can't be hurt -->
         <Trait Name="Construct" Value="20"/>
         <Trait Name="Half-Construct" Value="15"/>
-        <Trait Name="Muscular" Value="35"/>
-        <Trait Name="Strong" Value="35"/>
+        <Trait Name="Muscular" Value="30"/>
+        <Trait Name="Strong" Value="30"/>
         <Trait Name="Tough" Value="30"/>
-        <Trait Name="Fleet of Foot" Value="30"/>
+        <Trait Name="Fleet of Foot" Value="20"/>
         <Trait Name="Agile" Value="30"/>
         <Trait Name="Heroine" Value="20"/> <!-- Exciting -->
         <Trait Name="Brawler" Value="20"/>
@@ -35,7 +35,6 @@
         <Trait Name="Tsundere" Value="15"/>
         <Trait Name="Yandere" Value="15"/>
         <Trait Name="Fearless" Value="15"/>
-        <Trait Name="Iron Will" Value="10"/>
 
         <!-- Bad -->
         <Trait Name="Fragile" Value="-30"/>    <!-- Tends to get hurt on set -->

@@ -23,6 +23,9 @@
         <Condition ForbiddenTrait="AIDS">
             Health laws prohibit anyone with AIDS from working in the Medical profession.
         </Condition>
+        <Condition ForbiddenTrait="No Arms" />
+        <Condition ForbiddenTrait="No Legs" />
+        <Condition ForbiddenTrait="Zombie" />
     </Requirements>
 
     <Performance>
@@ -31,15 +34,15 @@
         <Factor Stat="Charisma" Weight="1"/>
 
         <!-- good traits -->
-        <Trait Name="Charismatic" Value="20"/>
+        <Trait Name="Charismatic" Value="10"/>
         <Trait Name="Sexy Air" Value="10"/>
         <Trait Name="Cool Person" Value="10"/>
         <Trait Name="Cute" Value="5"/>
-        <Trait Name="Charming" Value="15"/>
-        <Trait Name="Nerd" Value="15"/>
+        <Trait Name="Charming" Value="5"/>
+        <Trait Name="Nerd" Value="5"/>
         <Trait Name="Quick Learner" Value="5"/>
         <Trait Name="Psychic" Value="10"/>
-        <Trait Name="Doctor" Value="40"/>
+        <Trait Name="Doctor" Value="20"/>
         <Trait Name="Goddess" Value="10"/> <!-- might be able to heal people easier.. they are a goddess after all -->
         <Trait Name="Optimist" Value="10"/>
         <Trait Name="Priestess" Value="10"/>
@@ -54,16 +57,13 @@
         <Trait Name="Mind Fucked" Value="-50"/>
         <Trait Name="Pessimist" Value="-10"/>
         <Trait Name="Sadistic" Value="-20"/>
-        <Trait Name="Zombie" Value="-100"/>
 
         <Trait Name="One Arm" Value="-40"/>
         <Trait Name="One Foot" Value="-40"/>
         <Trait Name="One Hand" Value="-30"/>
         <Trait Name="One Leg" Value="-60"/>
-        <Trait Name="No Arms" Value="-150"/>
         <Trait Name="No Feet" Value="-60"/>
         <Trait Name="No Hands" Value="-90"/>
-        <Trait Name="No Legs" Value="-150"/>
         <Trait Name="Blind" Value="-75"/>
         <Trait Name="Deaf" Value="-15"/>
         <Trait Name="Retarded" Value="-60"/>

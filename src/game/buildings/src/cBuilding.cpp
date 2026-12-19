@@ -1871,6 +1871,12 @@ void cBuilding::handle_accommodation(sGirl& girl) {
     girl.pcfear(fea);
     girl.sanity(san);
 
+    // her surroundings slowly rub off on her manners
+    if (girl.m_AccLevel >= 7 && girl.refinement() < 50 && g_Dice.percent(10))
+        girl.refinement(1);
+    else if (girl.m_AccLevel <= 1 && girl.refinement() > -50 && g_Dice.percent(10))
+        girl.refinement(-1);
+
 
     // after all the happy, love fear and hate are done, do some other checks.
     int chance = 5 + 3*(mod < 0 ? -mod : mod);
@@ -1887,7 +1893,7 @@ void cBuilding::handle_accommodation(sGirl& girl) {
         mod >= 0 && girl.m_AccLevel >= 5)
     {
         cGirls::PossiblyLoseExistingTrait(
-                girl, traits::MASOCHIST, girl.m_AccLevel * 4,
+                girl, traits::HOMELESS, girl.m_AccLevel * 4,
                 "${name} has gotten used to better surroundings and has lost the \"Homeless\" trait.");
     }
 

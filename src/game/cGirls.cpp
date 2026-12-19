@@ -20,6 +20,7 @@
 #include <algorithm>
 #include "cTariff.h"
 #include "cGirls.h"
+#include "character/sanity.h"
 #include <tinyxml2.h>
 #include "utils/algorithms.hpp"
 #include "cGangs.h"
@@ -91,6 +92,9 @@ void cGirls::CalculateGirlType(sGirl& girl)
     for(int i = 0; i < NUM_FETISH; ++i) {
         ratings[i] = girl.get_trait_modifier( (std::string("fetish:") + get_fetish_name((Fetishs)i)).c_str() );
     }
+    // a highly refined girl reads as elegant even without a matching trait
+    ratings[FETISH_ELEGANT] += std::max(0, girl.refinement() - 50);
+
     girl.m_FetishTypes.clear();
     // can have either BIGBOOBS or SMALLBOOBS fetish
     if (ratings[FETISH_BIGBOOBS] > ratings[FETISH_SMALLBOOBS])
@@ -115,13 +119,47 @@ bool cGirls::CheckGirlType(const sGirl& girl, Fetishs type)
     return type == FETISH_TRYANYTHING || girl.m_FetishTypes.count(type);
 }
 
+int cGirls::level_performance_bonus(int level)
+{
+    // stats grow with levels only up to 20, experience still helps a little after that
+    if (level <= 20) return 3 * std::max(0, level);
+    return 60 + (level - 20);
+}
+
+int cGirls::customers_per_shift(int beauty, int charisma, int fame, int constitution)
+{
+    // how many want her: looks, charm and fame
+    int attraction = std::min(8, 2 + (beauty + charisma + fame + 1) / 50);
+    // how many she can take: stamina
+    int stamina = 3 + std::max(0, constitution) / 20;   // 3 to 8
+    return std::min(attraction, stamina);
+}
+
+int cGirls::refinement_happiness_mod(int refinement, int customer_class)
+{
+    // refinement runs from -100 (vulgar) over 0 (ordinary) to 100 (aristocratic)
+    if (customer_class == 1)                            // rich: -5 to +5, full bonus from 75
+        return std::max(-5, std::min(5, refinement / 15));
+    if (customer_class == 3 && refinement > 50)         // poor: 0 to -3
+        return -(refinement - 50) / 15;
+    return 0;
+}
+
+int cGirls::refinement_price_bonus(int price, int refinement, int customer_class)
+{
+    if (customer_class != 1 || refinement <= 0) return 0;
+    return price * std::min(refinement, 100) / 400;     // up to +25% from rich clients
+}
+
 void cGirls::UpdateAskPrice(sGirl& girl, bool vari)
 {
-    int askPrice = (int)(((girl.beauty() + girl.charisma()) / 2)*0.6f);    // Initial price
+    // Initial price: what customers see is what they pay for first, her charm adds a bit
+    int askPrice = (int)(girl.beauty() * 0.4f + girl.charisma() * 0.2f);
     askPrice += girl.confidence() / 10;        // their confidence will make them think they are worth more
     askPrice += girl.intelligence() / 10;        // if they are smart they know they can get away with a little more
-    askPrice += girl.fame() / 2;                // And lastly their fame can be quite useful too
-    if (girl.level() > 0)    askPrice += girl.level() * 10;  // MYR: Was * 1
+    askPrice += girl.fame() / 4;                // And lastly their fame can be quite useful too (+0 to +25)
+    // experience adds to the price, but looks and charm should still matter at high levels
+    if (girl.level() > 0)    askPrice += std::min(girl.level(), 20) * 3;   // +0 to +60
 
     if (askPrice > 100) askPrice = 100;
     if (askPrice < 0) askPrice = 0;
@@ -136,6 +174,8 @@ void cGirls::UpdateAskPrice(sGirl& girl, bool vari)
         // timid girls will charge less, confident girls will charge more
         lowend    += (girl.confidence() / 10) - 7;    // -7 to +3
         highend    += (girl.confidence() / 7);        // +0 to +14
+        // charming girls talk the customers into paying a little more
+        highend    += (girl.charisma() / 10);        // +0 to +10
 
         askPrice += g_Dice.bell(lowend, highend);
 
@@ -1146,6 +1186,16 @@ double cGirls::GetAverageOfAllSkills(const sGirl& girl)
         + girl.herbalism() + girl.lesbian() + girl.magic() + girl.medicine() + girl.normalsex() + girl.oralsex()
         + girl.performance() + girl.service() + girl.strip() + girl.tittysex()) / 22.0);
 }
+int cGirls::VisualAppeal(const sGirl& girl)
+{
+    return (3 * girl.beauty() + girl.charisma()) / 2;
+}
+
+int cGirls::SocialAppeal(const sGirl& girl)
+{
+    return (girl.beauty() + 3 * girl.charisma()) / 2;
+}
+
 double cGirls::GetAverageOfNSxSkills(const sGirl& girl)
 {
     return ((girl.animalhandling() + girl.brewing() + girl.combat() + girl.cooking() + girl.crafting() + girl.farming()
@@ -1906,11 +1956,17 @@ void cGirls::GirlFucks(sGirl* girl, bool Day0Night1, sCustomer* customer, bool g
 
     // If the girls skill < 50 then it will be unsatisfying otherwise it will be satisfying
     happymod += (girl->get_skill(SexType) - 50) / 5;
-    // If the girl is famous then he will be slightly happier
-    happymod += girl->fame() / 5;
+    // If the girl is famous then he will be slightly happier, but her skill should matter more (+0 to +10)
+    happymod += girl->fame() / 10;
 
     // her service ability will also make him happier (I.e. does she help clean him well)
     happymod += girl->service() / 10;
+
+    // and a charming girl makes him feel special, a cold one makes him feel like a number
+    happymod += (girl->charisma() - 50) / 10;
+
+    // manners matter to rich clients, while poor ones feel looked down upon by a girl who is too refined
+    happymod += refinement_happiness_mod(girl->refinement(), customer->m_Class);
 
     customer->happiness(happymod);            // `J` now set customers happiness
 
@@ -3493,6 +3549,9 @@ void cGirls::updateGirlTurnStats(sGirl& girl)
 
     // Lust
     handle_weekly_lust(girl);
+
+    // Sanity: slow recovery or decline, and breakdowns of very unstable girls
+    sanity::handle_weekly(girl);
 
     // LOVE love is updated only if happiness is >= 100 or < 50
     if (girl.happiness() >= 100)

@@ -20,7 +20,7 @@
 --- @field NO_FEET string This girl has legs but nothing on the ends.
 --- @field NO_HANDS string This girl has arms but nothing on the ends.
 --- @field NO_LEGS string This girl has no legs.
---- @field CLIPPED_TENDONS string ???
+--- @field CLIPPED_TENDONS string Her tendons were cut so that she could never run away. She walks with difficulty.
 --- @field NO_NIPPLES string This girl was born without nipples.
 --- @field NO_TEETH string This girl no longer has any teeth. Customers need not fear any 'accidents' and are willing to use her more roughly. (-looks)
 --- @field ONE_ARM string This girl has only one arm.
@@ -88,7 +88,7 @@
 --- @field BROKEN_WILL string This girl's will is broken, and she is completely obedient. (+obedience, -spirit)
 --- @field DEPENDENT string This girl is rather dependent on other people for survival. Will not strike out on her own. (+obedience)
 --- @field FEARLESS string Fear has no effect. (will more likely defend herself)
---- @field IDIOT_SAVANT string This girl isn't the brightest bulb and her personality is lacking, but her skills are extremely good.
+--- @field IDIOT_SAVANT string This girl isn't the brightest bulb and her personality is lacking, but she can get extraordinarily good at a craft or an art.
 --- @field IRON_WILL string Don't expect her to become less rebellious soon, if ever. Broken Will will remove this trait. (hard to break)
 --- @field MANLY string Higher rebelliousness and resistance to damage; can pass herself off as a man. (-looks, +combat skills)
 --- @field MASOCHIST string She gets sexual gratification from pain, deprivation, degradation, etc. (+BDSM, +constitution)
@@ -150,7 +150,7 @@
 --- @field LOLITA string This girl looks very young and is sexually flirtatious.
 --- @field MILF string This woman has had children before.
 --- @field OLD string This girl is old and looks it.
---- @field MIDDLE_AGED string ???
+--- @field MIDDLE_AGED string She is no longer young, and it is starting to show.
 --- @field BEAUTY_MARK string She has a visible beauty mark somewhere. Above her lips, on her cheek, maybe even on her tits or asscheeks.
 --- @field FRAGILE string This girl is fragile and gets hurt or tired easy. (easy to hurt)
 --- @field TOUGH string This girl is tough, and can take a lot of punishment. (hard to hurt)
@@ -181,8 +181,8 @@
 --- @field BRAWLER string This girl knows how to whoop asses when necessary.
 --- @field FLEET_OF_FOOT string This girl is quick on her feet. She can usually outrun her enemies if she can't beat them.
 --- @field STRONG string This girl can fight well and is tough. (+combat skills/stats)
---- @field CHARISMATIC string Increased Charisma. She is a natural-born leader, negotiator, diplomat, and fast talker. Damn, she's smooth. (+looks)
---- @field CHARMING string This girl has a lot of natural appealing wit on her side, in a non-sexual sort of way. Higher Charisma, and Natural Looks. (+looks)
+--- @field CHARISMATIC string She is a natural-born leader, negotiator, diplomat and fast talker. Damn, she is smooth. (+charisma)
+--- @field CHARMING string This girl has a lot of natural, appealing wit on her side, in a non-sexual sort of way. (+charisma)
 --- @field ELEGANT string She's got style and flair. (+looks)
 --- @field EXHIBITIONIST string She loves to show her body.
 --- @field SHY string This girl has trouble interacting with people she does not know.

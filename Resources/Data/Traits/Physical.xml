@@ -36,7 +36,6 @@
         <description>Her posterior isn't really anything special. Not much to grope or slap whatsoever.</description>
         <Modifiers>
             <Modifier Name="stat:Beauty" Value="-5" />
-            <Modifier Name="stat:Charisma" Value="-5" />
             <Modifier Name="skill:Anal" Value="-10" />
 
             <Modifier Name="fetish:Lolita" Value="20" />
@@ -72,7 +71,6 @@
         <Modifiers>
             <Modifier Name="stat:Constitution" Value="5" />
             <Modifier Name="stat:Beauty" Value="5" />
-            <Modifier Name="stat:Charisma" Value="5" />
             <Modifier Name="skill:Anal" Value="10" />
 
             <Modifier Name="fetish:Sexy" Value="10" />
@@ -135,7 +133,6 @@
             <Modifier Name="stat:Beauty" Value="10" />
             <Modifier Name="stat:Constitution" Value="5" />
             <Modifier Name="stat:Agility" Value="-5" />
-            <Modifier Name="stat:Charisma" Value="2" />
             <Modifier Name="skill:TittySex" Value="7" />
             <Modifier Name="skill-cap:TittySex" Value="8" />
 
@@ -163,7 +160,6 @@
             <Modifier Name="stat:Beauty" Value="8" />
             <Modifier Name="stat:Constitution" Value="5" />
             <Modifier Name="stat:Agility" Value="-5" />
-            <Modifier Name="stat:Charisma" Value="2" />
             <Modifier Name="skill:TittySex" Value="5" />
             <Modifier Name="skill-cap:TittySex" Value="5" />
 
@@ -189,7 +185,6 @@
         <description>This girl's boobs aren't just small - her entire chest area is practically plank-shaped.</description>
         <Modifiers>
             <Modifier Name="stat:Agility" Value="5" />
-            <Modifier Name="stat:Charisma" Value="5" />
             <Modifier Name="skill:TittySex" Value="-25" />
             <Modifier Name="skill-cap:TittySex" Value="-33" />
 
@@ -217,7 +212,6 @@
             <Modifier Name="stat:Beauty" Value="10" />
             <Modifier Name="stat:Constitution" Value="8" />
             <Modifier Name="stat:Agility" Value="-5" />
-            <Modifier Name="stat:Charisma" Value="2" />
             <Modifier Name="skill:TittySex" Value="7" />
             <Modifier Name="skill-cap:TittySex" Value="8" />
 
@@ -270,7 +264,6 @@
         <description>She's only a bit under-endowed. What she lacks in size, she makes up with sensitivity.</description>
         <Modifiers>
             <Modifier Name="stat:Agility" Value="5" />
-            <Modifier Name="stat:Charisma" Value="5" />
             <Modifier Name="skill:TittySex" Value="-20" />
             <Modifier Name="skill-cap:TittySex" Value="-12" />
             <Modifier Name="fetish:BigBoobs" Value="-80" />
@@ -296,7 +289,6 @@
         <description>Her boobs may be small, but some customers like that.</description>
         <Modifiers>
             <Modifier Name="stat:Agility" Value="5" />
-            <Modifier Name="stat:Charisma" Value="5" />
             <Modifier Name="skill:TittySex" Value="-15" />
             <Modifier Name="skill-cap:TittySex" Value="-8" />
 
@@ -352,7 +344,6 @@
         <Modifiers>
             <Modifier Name="stat:Agility" Value="-5" />
             <Modifier Name="stat:Beauty" Value="5" />
-            <Modifier Name="stat:Charisma" Value="5" />
             <Modifier Name="skill:Anal" Value="10" />
 
             <Modifier Name="fetish:Lolita" Value="-20" />
@@ -392,7 +383,6 @@
         <Modifiers>
             <Modifier Name="stat:Constitution" Value="5" />
             <Modifier Name="stat:Beauty" Value="5" />
-            <Modifier Name="stat:Charisma" Value="5" />
             <Modifier Name="skill:Anal" Value="8" />
 
             <Modifier Name="fetish:Lolita" Value="5" />
@@ -412,7 +402,6 @@
         <description>The legendary perfectly peach-shaped ass. Big enough to melt hands, shapely enough to glue eyes to it forever. You can't gaze at it too long without lowering your shades.</description>
         <Modifiers>
             <Modifier Name="stat:Beauty" Value="5" />
-            <Modifier Name="stat:Charisma" Value="5" />
             <Modifier Name="skill:Anal" Value="10" />
 
             <Modifier Name="fetish:Lolita" Value="-25" />
@@ -567,7 +556,7 @@
         <Modifiers>
             <Modifier Name="stat:Obedience" Value="5" />
             <Modifier Name="stat:Charisma" Value="10" />
-            <Modifier Name="stat:Beauty" Value="20" />
+            <Modifier Name="stat:Beauty" Value="15" />
             <Modifier Name="fetish:BigBoobs" Value="-30" />
             <Modifier Name="fetish:CuteGirl" Value="30" />
             <Modifier Name="fetish:Dangerous" Value="-5" />
@@ -588,7 +577,6 @@
     <Trait InheritChance="0" Name="Old" RandomChance="0">
         <description>This girl is old and looks it.</description>
         <Modifiers>
-            <Modifier Name="stat:Charisma" Value="-15" />
             <Modifier Name="stat:Beauty" Value="-15" />
             <Modifier Name="fetish:Lolita" Value="-75" />
             <Modifier Name="fetish:CuteGirl" Value="-40" />
@@ -600,9 +588,8 @@
     </Trait>
 
     <Trait InheritChance="???" Name="Middle Aged" RandomChance="???">
-        <description>???</description>
+        <description>She is no longer young, and it is starting to show.</description>
         <Modifiers>
-            <Modifier Name="stat:Charisma" Value="-5" />
             <Modifier Name="stat:Beauty" Value="-5" />
         </Modifiers>
     </Trait>
@@ -610,7 +597,6 @@
     <Trait InheritChance="1" Name="Beauty Mark" RandomChance="5" Type="Appearance">
         <description>She has a visible beauty mark somewhere. Above her lips, on her cheek, maybe even on her tits or asscheeks.</description>
         <Modifiers>
-            <Modifier Name="stat:Charisma" Value="5" />
             <Modifier Name="stat:Beauty" Value="5" />
             <Modifier Name="fetish:Cool" Value="5" />
             <Modifier Name="fetish:Freak" Value="5" />
@@ -654,6 +640,10 @@
 
     <Trait InheritChance="10" Name="Sharp-Eyed" RandomChance="10" Type="Action">
         <description>This girl can see much more clearly than most people.</description>
+        <Modifiers>
+            <Modifier Name="skill:Crafting" Value="5" />
+            <Modifier Name="skill:Combat" Value="5" />
+        </Modifiers>
         <Excludes>Blind</Excludes>
         <Excludes>Bad Eyesight</Excludes>
     </Trait>
@@ -661,6 +651,7 @@
     <Trait InheritChance="5" Name="Clumsy" RandomChance="20" Type="Action">
         <description>This girl often makes mistakes. Maybe she will learn in time.</description>
         <Modifiers>
+            <Modifier Name="stat:Agility" Value="-10" />
             <Modifier Name="skill:Anal" Value="-10" />
             <Modifier Name="skill:BDSM" Value="-10" />
             <Modifier Name="skill:NormalSex" Value="-10" />
@@ -669,7 +660,6 @@
             <Modifier Name="skill:Group" Value="-10" />
             <Modifier Name="skill:Lesbian" Value="-10" />
             <Modifier Name="stat:Confidence" Value="-10" />
-            <Modifier Name="enjoy:Crafting" Value="-10" />
             <Modifier Name="fetish:CuteGirl" Value="10" />
             <Modifier Name="fetish:Dangerous" Value="-20" />
             <Modifier Name="fetish:Cool" Value="-10" />
@@ -703,7 +693,6 @@
     <Trait InheritChance="50" Name="Exotic" RandomChance="10" Type="Appearance">
         <description>Her skin colour is unusual. It could be natural chocolate, tanned orange, perhaps even alien green or purple.</description>
         <Modifiers>
-            <Modifier Name="stat:Charisma" Value="5" />
             <Modifier Name="stat:Beauty" Value="10" />
             <Modifier Name="fetish:Sexy" Value="10" />
             <Modifier Name="fetish:CuteGirl" Value="10" />

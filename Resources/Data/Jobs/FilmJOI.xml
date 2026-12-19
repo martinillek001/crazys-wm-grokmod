@@ -19,10 +19,10 @@
         <Mod>work.actress</Mod>
 
         <!-- good traits -->
-        <Trait Name="Sexy Air" Value="25"/>    <!-- nice video -->
+        <Trait Name="Sexy Air" Value="15"/>    <!-- nice video -->
         <Trait Name="Agile" Value="10"/>
         <Trait Name="Cool Person" Value="15"/>
-        <Trait Name="Cute" Value="20"/>    <!-- Attractive to some -->
+        <Trait Name="Cute" Value="10"/>    <!-- Attractive to some -->
         <Trait Name="Exotic" Value="15"/>
         <Trait Name="Idol" Value="15"/>
 

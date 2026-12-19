@@ -14,6 +14,7 @@
     <Trait Name="Flight">
         <description>This girl can fly.</description>
         <Modifiers>
+            <Modifier Name="stat:Agility" Value="10" />
             <Modifier Name="fetish:Dangerous" Value="15" />
             <Modifier Name="fetish:NonHuman" Value="20" />
             <Modifier Name="fetish:Freak" Value="20" />

@@ -12,7 +12,7 @@
 
     <Performance>
         <Factor Stat="Charisma" Weight="1"/>
-        <Factor Stat="Beauty" Weight="1"/>
+        <Factor Stat="Beauty" Weight="2"/>
         <Factor Skill="Performance" Weight="1"/>
         <Factor Skill="Strip" Weight="2"/>
         <Mod>work.pornstar</Mod>

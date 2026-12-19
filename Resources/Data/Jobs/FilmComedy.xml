@@ -22,11 +22,9 @@
         <Trait Name="Agile" Value="20"/>
         <Trait Name="Cool Person" Value="10"/>
         <Trait Name="Audacity" Value="10"/>
-        <Trait Name="Cute" Value="20"/>    <!-- Attractive to some -->
+        <Trait Name="Cute" Value="10"/>    <!-- Attractive to some -->
         <Trait Name="Exotic" Value="15"/>
         <Trait Name="Idol" Value="15"/>
-        <Trait Name="Lolita" Value="10"/>
-        <Trait Name="Elegant" Value="10"/>
         <Trait Name="Beauty Mark" Value="5"/>
         <Trait Name="Social Drinker" Value="5"/>   <!-- relaxed -->
 

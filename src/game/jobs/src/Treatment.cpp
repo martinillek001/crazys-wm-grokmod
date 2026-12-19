@@ -87,6 +87,13 @@ sTreatmentResult cTreatmentJob::load_result_from_xml(const tinyxml2::XMLElement&
     }
 
     result.Priority = data.IntAttribute("Priority", 0);
+    // the text of the element is what the player is told when this outcome happens
+    if(const char* text = data.GetText()) {
+        std::string msg = text;
+        auto first = msg.find_first_not_of(" \t\r\n");
+        auto last = msg.find_last_not_of(" \t\r\n");
+        result.Message = first == std::string::npos ? std::string{} : msg.substr(first, last - first + 1);
+    }
     return result;
 }
 
@@ -149,10 +156,10 @@ void cTreatmentJob::apply_result(const sTreatmentResult& result, cGirlShift& shi
     auto& target = shift.girl();
     switch (result.Type) {
         case sTreatmentResult::REMOVE_TRAIT:
-            target.gain_trait(std::get<const ITraitSpec*>(result.Data)->name().c_str());
+            target.lose_trait(std::get<const ITraitSpec*>(result.Data)->name().c_str());
             break;
         case sTreatmentResult::ADD_TRAIT:
-            target.lose_trait(std::get<const ITraitSpec*>(result.Data)->name().c_str());
+            target.gain_trait(std::get<const ITraitSpec*>(result.Data)->name().c_str());
             break;
         case sTreatmentResult::INCREASE_ATTRIBUTE:
         {

@@ -16,10 +16,9 @@
         <Factor Stat="Strength" Weight="1"/>
 
         <!-- good traits -->
-        <Trait Name="Farmer" Value="30"/>
+        <Trait Name="Farmer" Value="15"/>
         <Trait Name="Farmers Daughter" Value="20"/>
         <Trait Name="Country Gal" Value="10"/>
-        <Trait Name="Psychic" Value="5"/>
         <Trait Name="Quick Learner" Value="5"/>
 
         <!-- bad traits -->
@@ -34,10 +33,8 @@
         <Trait Name="One Foot" Value="-40"/>
         <Trait Name="One Hand" Value="-30"/>
         <Trait Name="One Leg" Value="-60"/>
-        <Trait Name="No Arms" Value="-125"/>
         <Trait Name="No Feet" Value="-60"/>
         <Trait Name="No Hands" Value="-50"/>
-        <Trait Name="No Legs" Value="-150"/>
         <Trait Name="Blind" Value="-30"/>
         <Trait Name="Retarded" Value="-30"/>
         <Trait Name="Smoker" Value="-10"/> <!-- would need smoke breaks -->
@@ -83,6 +80,11 @@
         <Stat Name="Constitution" Weight="1" />
         <Stat Name="Strength" Weight="1" />
     </Gains>
+
+    <Requirements>
+        <Condition ForbiddenTrait="No Arms" />
+        <Condition ForbiddenTrait="No Legs" />
+    </Requirements>
 
     <Messages>
         <Message Name="work">

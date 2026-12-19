@@ -37,7 +37,7 @@
     <Trait InheritChance="30" Name="Fleet of Foot" RandomChance="20" Type="Action">
         <description>This girl is quick on her feet. She can usually outrun her enemies if she can't beat them.</description>
         <Modifiers>
-            <Modifier Name="stat:Agility" Value="50" />
+            <Modifier Name="stat:Agility" Value="30" />
             <Modifier Name="skill-cap:Combat" Value="5" />
             <Modifier Name="fetish:Dangerous" Value="10" />
             <Modifier Name="fetish:Sexy" Value="20" />
