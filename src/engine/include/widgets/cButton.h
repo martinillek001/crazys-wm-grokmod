@@ -68,7 +68,6 @@ public:
     bool Activate() override;
 
     void SetImages(const std::string& OffImage, const std::string& DisabledImage, const std::string& OnImage);
-    void SetImages(const std::string& base_name);
 
     /// Makes this a button of the new interface: a box from the UI kit with an icon (a name from KitIcons, may be
     /// empty) and a label drawn with the UI font. Replaces the images of the button.

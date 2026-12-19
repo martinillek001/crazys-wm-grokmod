@@ -1,4 +1,7 @@
-# Whore Master 7
+# Velvet Crown
+A mod of Crazy's Whore Master 7. The game was renamed to Velvet Crown; the build
+targets and the source still use the old name.
+
 Automatically exported from code.google.com/p/crazys-wm-mod
 
 <table>
@@ -11,7 +14,7 @@ Automatically exported from code.google.com/p/crazys-wm-mod
 
 # Outline
 This repository contains the following subdirectories:
-* src - Source code for the WhoreMaster game
+* src - Source code for the game
 * deps - Dependencies that are included in this repository. These are lua and tinyxml, 
 and precompiled versions of SDL for windows
 * cmake - CMake helper scripts to find dependency libraries
@@ -40,7 +43,7 @@ Then configure, build, and run with
 mkdir build ; cd build
 cmake ..
 cmake --build .
-cd .. ; ./build/WhoreMaster
+cd .. ; ./build/VelvetCrown
 ```
 
 By doing an out-of-source build like this, you can easily wipe your
@@ -51,7 +54,7 @@ command
 make clean
 ```
 
-To run the WhoreMaster binary, you need to be at the top of your
+To run the VelvetCrown binary, you need to be at the top of your
 working tree (where this file can be found), otherwise a number of
 hardcoded paths will be wrong.
 

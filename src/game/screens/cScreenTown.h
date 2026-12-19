@@ -51,6 +51,8 @@ public:
     void MouseWheel(int x, int y, bool down) override;
     void UpdateWindow(int x, int y) override;
     void OnKeyPress(SDL_Keysym keysym) override;
+    /// Tab and Shift+Tab go through the player's buildings.
+    bool OnTabKey(bool backwards) override;
     bool GetCustomTooltip(int x, int y, const void*& key, sTooltipContent& content) const override;
 
     /// Shows a place of the town with its card open, e.g. "bank" or "town_hall".

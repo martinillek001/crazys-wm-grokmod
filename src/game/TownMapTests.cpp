@@ -627,6 +627,112 @@ TEST_CASE("moving around the town map") {
     }
 }
 
+TEST_CASE("overlays show the numbers of your buildings") {
+    sTownUi ui;
+    if (!ui.ok) return;
+    cTownMap& map = ui.map();
+    ui.brothel->m_Filthiness = 64;
+    ui.brothel->m_SecurityLevel = 3;
+    ui.brothel->m_Finance.brothel_work(1250);
+    ui.house->m_Finance.building_upkeep(300);
+    ui.town->init(false);
+    window_manager().Draw();
+
+    const sTownLotStats& rose = map.info(ui.lot("golden_rose")).stats;
+    CHECK(rose.known);
+    CHECK(rose.profit == 1250);
+    CHECK(rose.filth == 64);
+    CHECK(rose.filth_high);
+    CHECK(rose.security == 3);
+    CHECK(rose.rooms == 20);
+    CHECK(map.info(ui.lot("player_house")).stats.profit == -300);
+    // only your own buildings have numbers
+    CHECK_FALSE(map.info(ui.lot("bank")).stats.known);
+    CHECK_FALSE(map.info(ui.lot("brothel_2")).stats.known);
+
+    CHECK(map.Overlay() == ETownOverlay::NAMES);
+    REQUIRE(map.OverlayBarRect().w > 0);
+    // the bar is at the top left of the map, below the HUD
+    CHECK(map.OverlayBarRect().x < 100);
+    CHECK(map.OverlayBarRect().y >= map.camera().viewport().y);
+
+    SUBCASE("V goes through them, Shift+V back to the names") {
+        ui.press(SDLK_v);
+        CHECK(map.Overlay() == ETownOverlay::PROFIT);
+        ui.press(SDLK_v);
+        CHECK(map.Overlay() == ETownOverlay::FILTH);
+        ui.press(SDLK_v);
+        ui.press(SDLK_v);
+        CHECK(map.Overlay() == ETownOverlay::GIRLS);
+        ui.press(SDLK_v);
+        CHECK(map.Overlay() == ETownOverlay::NAMES);
+        ui.press(SDLK_v);
+        ui.press(SDLK_v, KMOD_LSHIFT);
+        CHECK(map.Overlay() == ETownOverlay::NAMES);
+    }
+    SUBCASE("a click on the bar chooses one and opens no card") {
+        map.Select(ui.lot("bank"));
+        ui.click(map.OverlayChoiceRect(ETownOverlay::SECURITY));
+        CHECK(map.Overlay() == ETownOverlay::SECURITY);
+        // the card stays: the bar is not the ground
+        CHECK(map.Selected() == ui.lot("bank"));
+        ui.click(map.OverlayChoiceRect(ETownOverlay::NAMES));
+        CHECK(map.Overlay() == ETownOverlay::NAMES);
+    }
+    SUBCASE("the bar explains each choice") {
+        SDL_Rect r = map.OverlayChoiceRect(ETownOverlay::FILTH);
+        const void* key = nullptr;
+        sTooltipContent content;
+        REQUIRE(ui.town->GetCustomTooltip(r.x + r.w / 2, r.y + r.h / 2, key, content));
+        CHECK(content.title == "Filth");
+        CHECK(content.body.find("Shift+V") != std::string::npos);
+    }
+    SUBCASE("the numbers under the names") {
+        map.camera().ZoomAt(0.75f, 960, 560, 0);
+        map.CenterOnLot(ui.lot("golden_rose"));
+        map.SetOverlay(ETownOverlay::PROFIT);
+        window_manager().Draw();
+        // the building can still be clicked
+        SDL_Point on = ui.on("golden_rose");
+        CHECK(map.LotAt(on.x, on.y) == ui.lot("golden_rose"));
+        ui.save("town_overlay_profit");
+        map.SetOverlay(ETownOverlay::GIRLS);
+        ui.save("town_overlay_girls");
+        map.SetOverlay(ETownOverlay::FILTH);
+        map.camera().ZoomAt(0.1f, 960, 560, 0);
+        ui.save("town_overlay_filth_medallions");
+    }
+}
+
+TEST_CASE("Tab goes through your buildings") {
+    sTownUi ui;
+    if (!ui.ok) return;
+    cTownMap& map = ui.map();
+    map.camera().ZoomAt(0.75f, 960, 560, 0);
+    map.camera().CenterOn(500, 2500);
+    const int rose = ui.lot("golden_rose");
+    const int house = ui.lot("player_house");
+
+    // the first Tab shows the active building with its card
+    ui.press(SDLK_TAB);
+    CHECK(map.Selected() == rose);
+    const sTownLot& l = map.layout().lots[rose];
+    SDL_FPoint p = map.camera().ToScreen(l.x, l.y - l.height / 2);
+    CHECK(std::abs(p.x - 960) < 2);
+    // then the next one, the house last, and round again
+    ui.press(SDLK_TAB);
+    CHECK(map.Selected() == house);
+    ui.press(SDLK_TAB);
+    CHECK(map.Selected() == rose);
+    ui.press(SDLK_TAB, KMOD_LSHIFT);
+    CHECK(map.Selected() == house);
+    // the card's keys work on the building that Tab chose
+    CHECK(map.info(house).actions.front().label == "Manage");
+    ui.press(SDLK_ESCAPE);
+    CHECK_FALSE(map.IsCardOpen());
+    CHECK(ui.top() == "Town");
+}
+
 namespace {
     std::string fact(const sTownLotInfo& info, const std::string& label) {
         for (const auto& f : info.facts) {

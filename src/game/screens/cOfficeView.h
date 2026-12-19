@@ -112,6 +112,15 @@ struct sOfficeCard {
 };
 
 /// A key chip in the title row, e.g. "F1 Girls".
+/// A step of the guide for a new game, e.g. "Hire a gang". It is done when the game shows that the player did it.
+struct sOfficeGuideStep {
+    std::string icon;
+    std::string title;
+    std::string text;               ///< why, and where to do it
+    bool done = false;
+    std::vector<sOfficeAction> actions;
+};
+
 struct sOfficeKey {
     std::string key;
     std::string label;
@@ -127,6 +136,8 @@ struct sOfficeContent {
     std::vector<sOfficeBuilding> buildings;
     sOfficeFinance finance;
     sOfficeCard finance_card;       ///< "Last week" as a card, for screens too narrow for the panel
+    /// The first steps of a new game. If there are any, they are shown instead of "Last week", which is still empty.
+    std::vector<sOfficeGuideStep> guide;
     std::vector<sOfficeCard> cards;
 };
 
@@ -185,11 +196,14 @@ public:
     SDL_Rect BuildingRect(int building) const;
     SDL_Rect CardActionRect(int card, int action) const;
     SDL_Rect KeyRect(int key) const;
+    /// A step of the guide, and one of its buttons; empty if the guide is not shown as a panel.
+    SDL_Rect GuideStepRect(int step) const;
+    SDL_Rect GuideActionRect(int step, int action) const;
     int AlertScroll() const { return m_AlertScroll; }
     int BuildingScroll() const { return m_BuildingScroll; }
 
 private:
-    enum class EHit { NONE, ACTION, BUILDING, CARD_ACTION, KEY };
+    enum class EHit { NONE, ACTION, BUILDING, CARD_ACTION, KEY, GUIDE_ACTION };
     struct sHit {
         EHit what = EHit::NONE;
         int index = -1;
@@ -212,7 +226,10 @@ private:
     int table_rows_top() const;
     int table_rows_bottom() const;
     int max_building_scroll() const;
-    std::vector<int> action_widths(const sOfficeAlert& alert);
+    std::vector<int> action_widths(const std::vector<sOfficeAction>& actions);
+    bool guide_shown() const { return m_FinancePanel && !m_Content.guide.empty() && m_Finance.h > 0; }
+    int guide_top() const;
+    int guide_row_h() const;
 
     void draw_title();
     void draw_panel_header(const SDL_Rect& panel, const std::string& icon, const std::string& title, int count,
@@ -221,6 +238,7 @@ private:
     void draw_alert(int index, const SDL_Rect& r);
     void draw_buildings();
     void draw_finance();
+    void draw_guide();
     void draw_money_column(const std::vector<sOfficeMoney>& lines, const std::string& title, const SDL_Rect& r,
                            long scale, const sColor& color);
     void draw_card(int index, const sOfficeCard& card, const SDL_Rect& r);
@@ -241,6 +259,7 @@ private:
     std::vector<SDL_Rect> m_KeyRects;
     // the buttons of each alert, from the right edge of its row: width of each
     std::vector<std::vector<int>> m_ActionWidths;
+    std::vector<std::vector<int>> m_GuideWidths;
 
     int m_Current = 0;
     int m_AlertScroll = 0;

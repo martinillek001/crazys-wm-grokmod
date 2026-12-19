@@ -275,6 +275,15 @@ sTownLotInfo cScreenTown::lot_info(const sTownLot& lot) const
                                   building.security() < SECURITY_BADGE;
         add_fact("Security", std::to_string(building.security()), low_security ? WARNING : TEXT_100);
 
+        info.stats.known = true;
+        info.stats.profit = profit;
+        info.stats.filth = building.filthiness();
+        info.stats.filth_high = building.filthiness() >= FILTH_BADGE;
+        info.stats.security = building.security();
+        info.stats.security_low = low_security;
+        info.stats.girls = building.num_girls();
+        info.stats.rooms = building.num_rooms();
+
         if (had_danger(building)) info.badges.push_back(ETownBadge::CRITICAL);
         if (profit < 0) info.badges.push_back(ETownBadge::LOSS);
         if (building.filthiness() >= FILTH_BADGE) info.badges.push_back(ETownBadge::FILTH);
@@ -293,6 +302,8 @@ sTownLotInfo cScreenTown::lot_info(const sTownLot& lot) const
         if (!house) return info;
         fill_owned(*house);
         info.title = "Your House";
+        // Tab shows the house after the businesses
+        info.order = 1000;
         return info;
     }
 
@@ -303,6 +314,7 @@ sTownLotInfo cScreenTown::lot_info(const sTownLot& lot) const
         const int owned = g_Game->buildings().num_buildings(type);
         if (owned > num) {
             if (cBuilding* building = g_Game->buildings().building_with_type(type, num)) fill_owned(*building);
+            info.order = slot;
             return info;
         }
         // brothels are bought in order: only the next one is for sale
@@ -651,6 +663,11 @@ void cScreenTown::OnKeyPress(SDL_Keysym keysym)
         return;
     }
     cTownScreenBase::OnKeyPress(keysym);
+}
+
+bool cScreenTown::OnTabKey(bool backwards)
+{
+    return m_Map && m_Map->SelectNextOwned(backwards);
 }
 
 bool cScreenTown::GetCustomTooltip(int x, int y, const void*& key, sTooltipContent& content) const

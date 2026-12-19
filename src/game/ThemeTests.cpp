@@ -1,6 +1,6 @@
 /*
- * Tests for the Default theme of the new interface: it takes the screens it does not have yet from Light-16-9, uses
- * the OFL fonts and the dark colours of the UI kit.
+ * Tests for the theme of the interface: the only one, Default. It takes its screens from Screens-16-9, or from
+ * Screens-4-3 on 4:3 windows, and uses the OFL fonts and the dark colours of the UI kit.
  * If the environment variable WM_UI_SHOTS is set to a folder, screenshots of old screens in the new theme are written.
  */
 
@@ -40,30 +40,48 @@ TEST_CASE("the Default theme is the default") {
     CHECK(std::string(DEFAULT_THEME) == "Default");
     CHECK(is_theme_available("Default"));
     CHECK(fallback_theme() == "Default");
-    // the old themes can still be chosen
-    for (const char* theme : {"Light-16-9", "Dark-16-9", "Light-4-3", "Dark-4-3"}) {
+    // the old Light and Dark themes are gone
+    for (const char* theme : {"Screens-16-9", "Dark-16-9", "Screens-4-3", "Dark-4-3"}) {
         CAPTURE(theme);
-        CHECK(is_theme_available(theme));
+        CHECK_FALSE(is_theme_available(theme));
     }
 }
 
-TEST_CASE("the Default theme takes the screens it does not have from Light-16-9") {
+TEST_CASE("the Default theme takes its screens from Screens-16-9, or Screens-4-3 on a 4:3 window") {
     cTheme theme;
     theme.load("Default");
     CHECK(theme.directory() == "Default");
-    CHECK(theme.fallback_directory() == "Light-16-9");
+    CHECK(theme.fallback_directory() == "Screens-16-9");
     std::string town = theme.screen_file("town_screen.xml");
-    CHECK(town.find("Light-16-9") != std::string::npos);
+    CHECK(town.find("Screens-16-9") != std::string::npos);
     CHECK(ends_with(town, "town_screen.xml"));
     CHECK(DirPath(town.c_str()).exists());
-    // its own folder exists, ready for the redesigned screens
+    CHECK(theme.base_width() == 1920);
+    CHECK(theme.base_height() == 1080);
+    // its own folder exists, ready for screens that replace the layouts
     CHECK((DirPath() << "Resources" << "Interface" << "Default").is_directory());
 
-    // an old theme has no fallback and finds everything in its own folder
-    cTheme light;
-    light.load("Light-16-9");
-    CHECK(light.fallback_directory().empty());
-    CHECK(light.screen_file("town_screen.xml") == town);
+    // wide windows keep the 16:9 layouts
+    for (auto size : {std::pair<int, int>{1366, 768}, std::pair<int, int>{2560, 1440}, std::pair<int, int>{1680, 1050}}) {
+        CAPTURE(size.first);
+        theme.set_screen_size(size.first, size.second);
+        CHECK(theme.fallback_directory() == "Screens-16-9");
+    }
+    // 4:3 and 5:4 windows get the 4:3 layouts and their size
+    for (auto size : {std::pair<int, int>{1024, 768}, std::pair<int, int>{1280, 1024}, std::pair<int, int>{1600, 1200}}) {
+        CAPTURE(size.first);
+        theme.set_screen_size(size.first, size.second);
+        CHECK(theme.fallback_directory() == "Screens-4-3");
+        CHECK(theme.base_width() == 1024);
+        CHECK(theme.base_height() == 768);
+        std::string file = theme.screen_file("town_screen.xml");
+        CHECK(file.find("Screens-4-3") != std::string::npos);
+        CHECK(DirPath(file.c_str()).exists());
+    }
+    // and back
+    theme.set_screen_size(1920, 1080);
+    CHECK(theme.fallback_directory() == "Screens-16-9");
+    CHECK(theme.base_width() == 1920);
 }
 
 TEST_CASE("the Default theme uses the bundled fonts and the colours of the kit") {
@@ -73,18 +91,9 @@ TEST_CASE("the Default theme uses the bundled fonts and the colours of the kit")
     CHECK(ends_with(theme.normal_font(), "Inter-Regular.ttf"));
     CHECK(DirPath(theme.normal_font().c_str()).exists());
 
-    // every colour the old schemes define is defined here too
-    auto dark = colour_names("DarkColors.xml");
-    auto light = colour_names("LightColors.xml");
-    auto mine = colour_names("DefaultColors.xml");
-    for (const auto& name : dark) {
-        CAPTURE(name);
-        CHECK(mine.count(name) == 1);
-    }
-    for (const auto& name : light) {
-        CAPTURE(name);
-        CHECK(mine.count(name) == 1);
-    }
+    // the only colour scheme
+    CHECK(colour_names("DefaultColors.xml").size() > 60);
+    CHECK_FALSE((DirPath() << "Resources" << "Interface" << "ColorSchemes" << "LightColors.xml").exists());
     // dark windows with light text, like the kit
     sColor bg = theme.get_color("WindowBackground", sColor(255, 255, 255));
     sColor text = theme.get_color("TextColor", sColor(0, 0, 0));

@@ -325,7 +325,7 @@ TEST_CASE("transfer: girls dragged to the other side move there, or to the build
 TEST_CASE("transfer: the lists, buttons and the colour key do not overlap") {
     struct sSize { int w; int h; const char* theme; };
     for (auto [w, h, theme] : {sSize{1920, 1080, "Default"}, sSize{1366, 768, "Default"}, sSize{1024, 768, "Default"},
-                               sSize{1024, 768, "Light-4-3"}}) {
+                               sSize{1024, 768, "Default"}}) {
         sTransferUi ui(w, h, theme);
         if (!ui.ok) return;
         INFO(w << "x" << h << " " << theme);

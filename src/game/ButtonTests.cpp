@@ -57,7 +57,7 @@ namespace {
             SDL_setenv("SDL_AUDIODRIVER", "dummy", 1);
             if (!gfx.InitGraphics("test", width, height, false)) return;
             auto theme = std::make_unique<cTheme>();
-            theme->load("Light-16-9");
+            theme->load("Default");
             gfx.SetTheme(*theme);
             InitInterface(&gfx, std::move(theme));
             window = window_manager().GetModalWindow();
@@ -235,10 +235,6 @@ TEST_CASE("a button with an icon and a label") {
         SDL_FreeSurface(ghost);
     }
 
-    SUBCASE("images replace the new look") {
-        button->SetImages("Back");
-        CHECK_FALSE(button->IsKitButton());
-    }
     SDL_FreeSurface(normal);
 }
 
@@ -305,7 +301,7 @@ TEST_CASE("button labels and icons in all screens") {
 
     int kit_buttons = 0;
     std::set<std::string> images;
-    for (const char* theme_folder : {"Light-16-9", "Light-4-3"}) {
+    for (const char* theme_folder : {"Screens-16-9", "Screens-4-3"}) {
         DirPath folder;
         folder << "Resources" << "Interface" << theme_folder;
         FileList files(folder, "*.xml");
@@ -327,7 +323,7 @@ TEST_CASE("button labels and icons in all screens") {
                 if (const char* style = el.Attribute("Style")) {
                     CHECK(button_style_name(button_style_from_string(style)) == std::string(style));
                 }
-                if (label && std::string(theme_folder) == "Light-16-9") {
+                if (label && std::string(theme_folder) == "Screens-16-9") {
                     // at full HD, the label fits at the smallest font size
                     int w = 0, h = 0;
                     font.GetSize(label, w, h);

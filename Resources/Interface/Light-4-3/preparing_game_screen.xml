@@ -1,9 +1,0 @@
-<Screen Name="Preparing Game">
-<Window     Name="Preparing Game"                       XPos="212"     YPos="84"       Width="600"     Height="600" Border="1"  />
-<Image      Name="Background"                           XPos="0"       YPos="0"        Width="600"     Height="600" Dir="Backdrops" File="building_mgt_bg.jpg"/>
-<Text       Name="Text1"                Text=""         XPos="75"      YPos="20"       Width="600"     Height="60"  FontSize="22"  />
-<Text       Name="Text2"                Text=""         XPos="75"      YPos="60"       Width="150"     Height="500" FontSize="11"  />
-<Text       Name="Text3"                Text=""         XPos="225"     YPos="100"      Width="225"     Height="90"  FontSize="11"  />
-<Button     Name="BackButton"           Label="Back" Icon="back" Style="secondary"    XPos="330"     YPos="530"      Width="120"     Height="32"  Transparency="true" Scale="true"  />
-
-</Screen>

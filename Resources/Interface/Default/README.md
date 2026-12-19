@@ -1,11 +1,21 @@
 # Screens of the new interface
 
-This folder holds the screens of the `Default` theme (`Resources/Interface/Default.xml`). A screen that is not here yet
-is loaded from `Resources/Interface/Light-16-9`, so screens can be redesigned one at a time.
+`Default` (`Resources/Interface/Default.xml`) is the only theme; the old Light and Dark themes and their colour
+schemes are gone, and a config that still names one gets `Default` (with a warning in the log). The screens are in
+`Resources/Interface/Screens-16-9`; on windows closer to 4:3 than to 16:9 (narrower than 1.55 : 1, e.g. 1024 x 768 or
+1280 x 1024) they come from `Resources/Interface/Screens-4-3`, whose layouts are 1024 x 768. A screen file in this
+folder would replace both.
+
+The backdrop behind all windows (`Resources/Themes/Default/Backdrops/background.jpg`) is the town at dusk, dark and
+blurred. The main menu shows the town's brothel street (`main_menu.jpg`), loading, a new game and its preparation the
+same picture blurred (`menu_soft.jpg`); the 4:3 layouts use square crops (`*_square.jpg`). They are cut from the
+renders in the redesign's `menu` folder, made from the same models as the town map.
 
 A redesigned screen keeps the file name, the window `Name` and the widget names of the old one, so that the game code
-finds its widgets. Buttons use `Label`, `Icon` and `Style` instead of `Image` (see
-`Docs&Tools/Button Converter/convert_buttons.py`).
+finds its widgets. Buttons use `Label`, `Icon` and `Style`. The old button pictures (`Image`, `On`, `Off`,
+`Disabled`) are no longer read and their files are gone; a button that only names a picture logs a warning. Old screen
+files can be converted with `Docs&Tools/Button Converter/convert_buttons.py`. Of the pictures in
+`Resources/Themes/Default/Buttons`, only the arrows of the old choice list are left.
 
 ## Attributes of the new interface
 
@@ -55,7 +65,13 @@ A click on a building opens its card with its numbers and buttons: Manage (Enter
 (4) for yours, Buy for one for sale (it buys at once; a brothel asks for its name), and the place's screen for the
 others. A double click does the first button directly, except buying. Drag or the arrow keys and WASD move the map
 (Shift is faster), the wheel and + or - zoom, Home shows the active building, and Escape closes the card before it
-leaves the screen.
+leaves the screen. Tab and Shift+Tab go through your buildings: the first Tab opens the card of the active building and
+each next one the card of your next building, the house last.
+
+The bar at the top left chooses what is shown under the names of your buildings: only the names, the profit of last
+week (red for a loss), the filth (orange from 50), the security (orange when a brothel with girls has almost none) or
+the girls and rooms with a bar of how full it is. V goes to the next choice and Shift+V back to the names. The line
+under the bar says what the numbers are. The thresholds are the same as the badges' and only decide what is shown.
 
 The pictures and `town_map.xml` (where each building stands) are in `Resources/Themes/Default/TownMap`. They are made
 from the redesign renders by `Docs&Tools/TownMap/make_town_map.py`.
@@ -90,6 +106,13 @@ buildings with their girls, filth, security and profit of last week; a click on 
 the income and expenses of the buildings; on screens too narrow for it next to the cards it is the first card. The
 cards show the objective, the gangs and their missions, the prisoners, and the player (interactions, bank,
 disposition, suspicion). The game is the same as before: only the way it is shown changed.
+
+In the first week, before there is any money to show, "Getting started" takes the place of "Last week": get your first
+girls, give them jobs, hire a gang, send a gang to extort businesses, and play the week. Each step has the buttons that
+go where it is done and ticks itself when the game shows that it is done (a girl in a building, a girl who does not
+only rest, a hired gang, a gang on extortion or a business extorted), in any order. The step to do now is highlighted
+and its first button is the gold one. On narrow screens the guide is the first card, with the buttons of the current
+step. From the second week on, "Last week" is back; nothing about the guide is saved.
 
 The visible widgets in `player_office_screen.xml` are Week Summary, Game Rules and Menu, which the screen puts in the
 title row, and Buy 1 / Buy 10, which it puts at the bottom of the "You" card. The other buttons are hidden and keep

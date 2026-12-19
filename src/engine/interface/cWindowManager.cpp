@@ -307,6 +307,10 @@ bool cWindowManager::HandleFocusKey(const SDL_Keysym& key)
     bool usable = focus && !focus->IsHidden() && !focus->IsDisabled();
 
     if(key.sym == SDLK_TAB) {
+        if(window->OnTabKey((key.mod & KMOD_SHIFT) != 0)) {
+            m_FocusVisible = false;
+            return true;
+        }
         // the first Tab shows where the focus is, e.g. on the list a screen opened with; the next ones move it
         if(!(usable && !m_FocusVisible)) {
             window->TabFocus((key.mod & KMOD_SHIFT) != 0);

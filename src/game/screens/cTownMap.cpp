@@ -60,7 +60,38 @@ namespace {
     const sColor BG_900{0x14, 0x11, 0x1A};
     const sColor RULE{0x2E, 0x27, 0x36};
     const sColor LOSS{0xEF, 0x6B, 0x6F};
+    const sColor GAIN{0x4C, 0xBF, 0x82};
+    const sColor WARNING{0xEE, 0x8A, 0x3C};
     const sColor WHITE{0xFF, 0xFF, 0xFF};
+
+    struct sOverlayText {
+        const char* label;      ///< on the bar
+        const char* icon;
+        const char* caption;    ///< under the bar while the overlay is shown
+        const char* tooltip;
+    };
+    const sOverlayText OVERLAYS[TOWN_OVERLAY_COUNT] = {
+            {"Names", nullptr, "",
+             "Only the names of the buildings."},
+            {"Profit", "profit", "Profit of your buildings last week",
+             "What each of your buildings earned last week, after its costs. Red is a loss."},
+            {"Filth", "filth", "Filth of your buildings \u00B7 orange from 50",
+             "How dirty each of your buildings is. Customers and girls dislike filth; cleaners keep it down."},
+            {"Security", "security", "Security of your buildings \u00B7 orange when too low",
+             "How well each of your buildings is guarded. Orange: a brothel with girls and almost no security."},
+            {"Girls", "girls", "Girls and rooms of your buildings",
+             "How many girls live in each of your buildings, and how many rooms it has."},
+    };
+
+    std::string thousands(long value) {
+        std::string digits = std::to_string(value < 0 ? -value : value);
+        std::string result;
+        for (std::size_t i = 0; i < digits.size(); ++i) {
+            if (i > 0 && (digits.size() - i) % 3 == 0) result += ',';
+            result += digits[i];
+        }
+        return value < 0 ? "-" + result : result;
+    }
 
     const cTheme& theme() { return window_manager().GetTheme(); }
     int px(int value) { return theme().ui_px(value); }
@@ -535,6 +566,45 @@ void cTownMap::CenterOnLot(int lot) {
     m_Camera.CenterOn(l.x, l.y - l.height / 2);
 }
 
+bool cTownMap::SelectNextOwned(bool backwards) {
+    std::vector<int> owned;
+    for (int i = 0; i < (int)m_Infos.size(); ++i) {
+        if (m_Infos[i].state == ETownLotState::OWNED) owned.push_back(i);
+    }
+    if (owned.empty()) return false;
+    std::stable_sort(owned.begin(), owned.end(), [this](int a, int b) { return m_Infos[a].order < m_Infos[b].order; });
+    auto current = std::find(owned.begin(), owned.end(), m_Selected);
+    int next;
+    if (current != owned.end()) {
+        int at = (int)(current - owned.begin());
+        int n = (int)owned.size();
+        next = owned[(at + (backwards ? n - 1 : 1)) % n];
+    } else {
+        // the first press shows the active building
+        auto active = std::find_if(owned.begin(), owned.end(), [this](int lot) { return m_Infos[lot].active; });
+        next = active != owned.end() ? *active : (backwards ? owned.back() : owned.front());
+    }
+    CenterOnLot(next);
+    Select(next);
+    return true;
+}
+
+void cTownMap::CycleOverlay() {
+    m_Overlay = (ETownOverlay)(((int)m_Overlay + 1) % TOWN_OVERLAY_COUNT);
+}
+
+SDL_Rect cTownMap::OverlayChoiceRect(ETownOverlay overlay) const {
+    return m_OverlayRects.at((int)overlay);
+}
+
+int cTownMap::overlay_at(int x, int y) const {
+    if (!inside(m_OverlayBar, x, y)) return -1;
+    for (int i = 0; i < TOWN_OVERLAY_COUNT; ++i) {
+        if (inside(m_OverlayRects[i], x, y)) return i;
+    }
+    return -1;
+}
+
 // ---------------------------------------------------------------------------------------------------------------------
 //  Drawing the map
 // ---------------------------------------------------------------------------------------------------------------------
@@ -658,6 +728,7 @@ void cTownMap::draw_label(int index) {
             }
         }
         area = SDL_Rect{x, y, size, size};
+        draw_overlay_value(index, x + size / 2, y + size - px(2));
         draw_badges(info.badges, x + size, y + px(6));
         return;
     }
@@ -682,7 +753,8 @@ void cTownMap::draw_label(int index) {
     const int height = px(PLATE_H);
     SDL_FPoint roof = m_Camera.ToScreen(lot.x, lot.y - lot.height);
     const int x = (int)std::lround(roof.x) - width / 2;
-    int tag_h = for_sale ? px(TAG_H) - px(4) : 0;
+    const bool value_tag = m_Overlay != ETownOverlay::NAMES && info.stats.known;
+    int tag_h = for_sale || value_tag ? px(TAG_H) - px(4) : 0;
     const int y = (int)std::lround(roof.y) - px(10) - height - tag_h;
 
     const char* plate = info.state == ETownLotState::OWNED ? "nameplate_owned"
@@ -718,7 +790,132 @@ void cTownMap::draw_label(int index) {
         SDL_Rect tag{tag_x, tag_y, tag_w, px(TAG_H)};
         SDL_UnionRect(&area, &tag, &area);
     }
+    if (value_tag) draw_overlay_value(index, x + width / 2, y + height - px(4));
     draw_badges(info.badges, x + width / 2, y - px(4));
+}
+
+void cTownMap::draw_overlay_value(int index, int cx, int top) {
+    const sTownLotInfo& info = m_Infos[index];
+    const sTownLotStats& stats = info.stats;
+    if (m_Overlay == ETownOverlay::NAMES || !stats.known) return;
+    std::string value;
+    std::string icon = OVERLAYS[(int)m_Overlay].icon;
+    sColor color = TEXT_100;
+    float fraction = -1;
+    switch (m_Overlay) {
+        case ETownOverlay::PROFIT:
+            value = (stats.profit > 0 ? "+" : "") + thousands(stats.profit);
+            icon = stats.profit < 0 ? "loss" : "profit";
+            color = stats.profit > 0 ? GAIN : (stats.profit < 0 ? LOSS : TEXT_300);
+            break;
+        case ETownOverlay::FILTH:
+            value = std::to_string(stats.filth);
+            color = stats.filth_high ? WARNING : TEXT_100;
+            break;
+        case ETownOverlay::SECURITY:
+            value = std::to_string(stats.security);
+            if (stats.security_low) {
+                icon = "shield-low";
+                color = WARNING;
+            }
+            break;
+        case ETownOverlay::GIRLS:
+            value = std::to_string(stats.girls) + " / " + std::to_string(stats.rooms);
+            color = stats.girls > 0 ? TEXT_100 : TEXT_300;
+            fraction = stats.rooms > 0 ? std::min(1.f, (float)stats.girls / (float)stats.rooms) : 0.f;
+            break;
+        default:
+            return;
+    }
+    cUIKit& kit = window_manager().GetUIKit();
+    CGraphics& gfx = window_manager().GetGraphics();
+    cSurface& label = text(value, *m_PriceFont, color);
+    const int icon_size = px(14);
+    const int bar_w = fraction >= 0 ? px(26) : 0;
+    const int width = px(10) + icon_size + px(5) + (label ? label.GetWidth() : 0) + (bar_w ? px(7) + bar_w : 0) + px(12);
+    const int height = px(TAG_H);
+    const int x = cx - width / 2;
+    if (const cNineSlice& image = kit.get("lock_tag")) image.Draw(x, top, width, height, theme().ui_scale());
+    const int mid = top + height / 2;
+    if (const cSurface& symbol = kit.icon(icon)) symbol.DrawTinted(x + px(10), mid - icon_size / 2, icon_size, icon_size, color);
+    int tx = x + px(10) + icon_size + px(5);
+    if (label) label.DrawSurface(tx, mid - label.GetHeight() / 2);
+    if (bar_w) {
+        // how full the building is
+        int bx = tx + (label ? label.GetWidth() : 0) + px(7);
+        int bh = std::max(2, px(4));
+        gfx.FillRect(SDL_Rect{bx, mid - bh / 2, bar_w, bh}, sColor{0x4A, 0x41, 0x55});
+        int filled = (int)std::lround(bar_w * fraction);
+        if (filled > 0) gfx.FillRect(SDL_Rect{bx, mid - bh / 2, filled, bh}, BRASS);
+    }
+    SDL_Rect tag{x, top, width, height};
+    SDL_UnionRect(&m_LabelRects[index], &tag, &m_LabelRects[index]);
+}
+
+void cTownMap::draw_overlay_bar() {
+    cUIKit& kit = window_manager().GetUIKit();
+    CGraphics& gfx = window_manager().GetGraphics();
+    const float scale = theme().ui_scale();
+    const SDL_Rect& vp = m_Camera.viewport();
+    const int height = px(40);
+    const int inner = px(32);
+    const int pad = px(4);
+    const int icon_size = px(16);
+
+    cSurface& show = text("Show", *m_SubtitleFont, TEXT_300);
+    cSurface& key = text("V", *m_SmallFont, TEXT_300);
+    std::array<int, TOWN_OVERLAY_COUNT> widths{};
+    int width = px(14) + show.GetWidth() + px(8);
+    for (int i = 0; i < TOWN_OVERLAY_COUNT; ++i) {
+        const bool current = i == (int)m_Overlay;
+        cSurface& label = text(OVERLAYS[i].label, *m_PlateFont, current ? BRASS : TEXT_100);
+        widths[i] = px(12) + (OVERLAYS[i].icon ? icon_size + px(6) : 0) + label.GetWidth() + px(12);
+        width += widths[i];
+    }
+    const int key_w = std::max(px(20), key.GetWidth() + px(10));
+    width += px(10) + key_w + px(10);
+    const int x = vp.x + px(EDGE) + px(12);
+    const int y = vp.y + px(EDGE);
+    m_OverlayBar = SDL_Rect{x, y, width, height};
+    if (const cNineSlice& track = kit.get("segment_track")) track.Draw(x, y, width, height, scale);
+    const int mid = y + height / 2;
+    show.DrawSurface(x + px(14), mid - show.GetHeight() / 2);
+    int cx = x + px(14) + show.GetWidth() + px(8);
+    for (int i = 0; i < TOWN_OVERLAY_COUNT; ++i) {
+        const bool current = i == (int)m_Overlay;
+        const bool hovered = i == m_HoveredOverlay || i == m_PressedOverlay;
+        SDL_Rect r{cx, y + pad, widths[i], inner};
+        m_OverlayRects[i] = r;
+        const char* look = current ? "segment_active" : (hovered ? "segment_hover" : nullptr);
+        if (look) {
+            if (const cNineSlice& image = kit.get(look)) image.Draw(r.x, r.y, r.w, r.h, scale);
+        }
+        const sColor color = current ? BRASS : TEXT_100;
+        int lx = r.x + px(12);
+        if (OVERLAYS[i].icon) {
+            if (const cSurface& symbol = kit.icon(OVERLAYS[i].icon)) symbol.DrawTinted(lx, mid - icon_size / 2, icon_size, icon_size, color);
+            lx += icon_size + px(6);
+        }
+        cSurface& label = text(OVERLAYS[i].label, *m_PlateFont, color);
+        label.DrawSurface(lx, mid - label.GetHeight() / 2);
+        cx += widths[i];
+    }
+    // the key that goes through them
+    gfx.FillRect(SDL_Rect{cx + px(5), mid - px(9), std::max(1, px(1)), px(18)}, RULE);
+    SDL_Rect cap{cx + px(10), mid - px(10), key_w, px(20)};
+    gfx.FillRect(cap, RULE);
+    key.DrawSurface(cap.x + (cap.w - key.GetWidth()) / 2, mid - key.GetHeight() / 2);
+
+    // what the numbers mean
+    const char* caption = OVERLAYS[(int)m_Overlay].caption;
+    if (caption && *caption) {
+        cSurface& line = text(caption, *m_SubtitleFont, TEXT_100);
+        const int ch = px(30);
+        SDL_Rect pill{x, y + height + px(6), line.GetWidth() + px(28), ch};
+        if (const cNineSlice& image = kit.get("field_pill")) image.Draw(pill.x, pill.y, pill.w, pill.h, scale);
+        line.DrawSurface(pill.x + px(14), pill.y + (ch - line.GetHeight()) / 2);
+        SDL_UnionRect(&m_OverlayBar, &pill, &m_OverlayBar);
+    }
 }
 
 void cTownMap::draw_legend() {
@@ -792,6 +989,7 @@ void cTownMap::Draw(std::uint32_t now) {
         if (i < (int)m_Infos.size() && m_Infos[i].state != ETownLotState::HIDDEN) draw_label(i);
     }
     draw_legend();
+    draw_overlay_bar();
 
     SDL_RenderSetClipRect(renderer, had_clip ? &previous_clip : nullptr);
 }
@@ -1087,6 +1285,10 @@ bool cTownMap::MouseDown(int x, int y, std::uint32_t now) {
         }
         return true;
     }
+    if (inside(m_OverlayBar, x, y)) {
+        m_PressedOverlay = overlay_at(x, y);
+        return true;
+    }
     if (!inside(m_Camera.viewport(), x, y)) return false;
     m_Pressed = true;
     m_Dragging = false;
@@ -1105,6 +1307,11 @@ bool cTownMap::MouseUp(int x, int y, std::uint32_t now) {
         m_PressedAction = -1;
         if (close) CloseCard();
         else if (action >= 0) run_action(action);
+        return true;
+    }
+    if (m_PressedOverlay >= 0 || (!m_Pressed && inside(m_OverlayBar, x, y))) {
+        if (m_PressedOverlay >= 0 && overlay_at(x, y) == m_PressedOverlay) m_Overlay = (ETownOverlay)m_PressedOverlay;
+        m_PressedOverlay = -1;
         return true;
     }
     if (!m_Pressed) return CardContains(x, y);
@@ -1153,6 +1360,7 @@ void cTownMap::MouseMove(int x, int y) {
     }
     m_HoveredClose = false;
     m_HoveredAction = -1;
+    m_HoveredOverlay = -1;
     if (CardContains(x, y)) {
         m_Hovered = -1;
         m_HoveredClose = inside(CloseRect(), x, y);
@@ -1161,11 +1369,16 @@ void cTownMap::MouseMove(int x, int y) {
         }
         return;
     }
+    if (inside(m_OverlayBar, x, y)) {
+        m_Hovered = -1;
+        m_HoveredOverlay = overlay_at(x, y);
+        return;
+    }
     m_Hovered = LotAt(x, y);
 }
 
 bool cTownMap::Wheel(int x, int y, bool down, std::uint32_t now) {
-    if (CardContains(x, y)) return true;
+    if (CardContains(x, y) || inside(m_OverlayBar, x, y)) return true;
     if (!inside(m_Camera.viewport(), x, y)) return false;
     m_Camera.Step(down ? -1 : 1, (float)x, (float)y, now);
     return true;
@@ -1211,6 +1424,10 @@ bool cTownMap::Key(const SDL_Keysym& key, std::uint32_t now) {
                 }
             }
             return true;
+        case SDLK_v:
+            if (key.mod & KMOD_SHIFT) m_Overlay = ETownOverlay::NAMES;
+            else CycleOverlay();
+            return true;
         // these pan while they are held, see PanHeld
         case SDLK_LEFT: case SDLK_RIGHT: case SDLK_UP: case SDLK_DOWN:
         case SDLK_a: case SDLK_d: case SDLK_w: case SDLK_s:
@@ -1229,6 +1446,15 @@ void cTownMap::PanHeld(float dx, float dy, float seconds, bool fast) {
 
 bool cTownMap::TooltipAt(int x, int y, const void*& key, sTooltipContent& content) const {
     if (m_Dragging || CardContains(x, y)) return false;
+    if (inside(m_OverlayBar, x, y)) {
+        int choice = overlay_at(x, y);
+        if (choice < 0) return false;
+        key = &m_OverlayRects[choice];
+        content.title = choice == 0 ? "Names only" : OVERLAYS[choice].label;
+        content.body = std::string(OVERLAYS[choice].tooltip) + "\nV shows the next one, Shift+V only the names.";
+        content.shortcut.clear();
+        return true;
+    }
     int lot = LotAt(x, y);
     if (lot < 0 || lot == m_Selected) return false;
     const sTownLotInfo& info = m_Infos[lot];

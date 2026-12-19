@@ -45,7 +45,7 @@ namespace {
             SDL_setenv("SDL_AUDIODRIVER", "dummy", 1);
             if (!gfx.InitGraphics("test", width, height, false)) return;
             auto theme = std::make_unique<cTheme>();
-            theme->load("Light-16-9");
+            theme->load("Default");
             gfx.SetTheme(*theme);
             InitInterface(&gfx, std::move(theme));
             window = window_manager().GetModalWindow();
@@ -75,7 +75,7 @@ namespace {
         }
 
         int add_button(int x, int y, int& presses) {
-            int id = window->AddButton("BackOff.png", "BackDisabled.png", "BackOn.png", x, y, 200, 40);
+            int id = window->AddButton("", "", "", x, y, 200, 40);
             window->SetButtonCallback(id, [&presses]() { ++presses; });
             return id;
         }

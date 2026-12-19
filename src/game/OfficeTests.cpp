@@ -474,11 +474,73 @@ TEST_CASE("the office fits the screen below the HUD") {
             ui.save("office_1080p_layout");
         } else {
             ui.save("office_768p");
-            // too narrow for the panel: "Last week" is the first card
+            // too narrow for the panel: "Last week" is the first card, in the first week the guide
             CHECK_FALSE(view.FinanceAsPanel());
             REQUIRE(view.Cards().size() == 5);
-            CHECK(view.Cards()[0]->kicker == "Last week");
+            CHECK(view.Cards()[0]->kicker == "Getting started");
+            CHECK(view.Content().finance_card.lines.size() == 5);
         }
+    }
+}
+
+TEST_CASE("the first week: a guide instead of last week's money") {
+    sOfficeUi ui(1920, 1080, false);
+    if (!ui.ok) return;
+    cOfficeView& view = ui.view();
+    auto steps = [&]() -> const std::vector<sOfficeGuideStep>& { return view.Content().guide; };
+    auto refresh = [&]() { ui.screen->init(true); };
+    REQUIRE(steps().size() == 5);
+    for (const auto& step : steps()) CHECK_FALSE(step.done);
+    CHECK(steps()[0].title == "Get your first girls");
+    CHECK(steps()[4].title == "Play the week");
+    // the guide is in the panel of last week, its steps one under the other
+    REQUIRE(view.FinanceAsPanel());
+    for (int i = 0; i < 5; ++i) {
+        CAPTURE(i);
+        CHECK(inside(view.GuideStepRect(i), view.FinanceRect()));
+        CHECK(inside(view.GuideActionRect(i, 0), view.GuideStepRect(i)));
+        if (i > 0) CHECK_FALSE(overlaps(view.GuideStepRect(i), view.GuideStepRect(i - 1)));
+    }
+    ui.save("office_guide_start");
+
+    SUBCASE("the buttons go where the step is done") {
+        ui.click(view.GuideActionRect(0, 0));
+        CHECK(ui.top() == "Slave Market");
+        ui.back_to_office();
+        ui.click(view.GuideActionRect(2, 0));
+        CHECK(ui.top() == "Gangs");
+    }
+    SUBCASE("a step's row explains it") {
+        const SDL_Rect r = view.GuideStepRect(2);
+        const void* key = nullptr;
+        sTooltipContent content;
+        REQUIRE(ui.screen->GetCustomTooltip(r.x + kit_px(60), r.y + r.h / 2, key, content));
+        CHECK(content.title == "Hire a gang");
+        CHECK(content.body.find("Gangs guard your buildings") == 0);
+    }
+    SUBCASE("the steps tick themselves") {
+        auto girl = make_girl("Lyra", "Vale");
+        ui.brothel->add_girl(girl);
+        refresh();
+        CHECK(steps()[0].done);
+        CHECK_FALSE(steps()[1].done);
+        girl->m_DayJob = JOB_CLEANING;
+        auto gang = std::make_unique<sGang>("The Red Fist");
+        gang->m_Num = 12;
+        gang->m_MissionID = MISS_GUARDING;
+        sGang* hired = gang.get();
+        g_Game->gang_manager().AddGang(std::move(gang));
+        refresh();
+        CHECK(steps()[1].done);
+        CHECK(steps()[2].done);
+        CHECK_FALSE(steps()[3].done);
+        // a done step has no buttons any more
+        CHECK(view.GuideActionRect(0, 0).w == 0);
+        hired->m_MissionID = MISS_EXTORTION;
+        refresh();
+        CHECK(steps()[3].done);
+        CHECK_FALSE(steps()[4].done);
+        ui.save("office_guide_progress");
     }
 }
 

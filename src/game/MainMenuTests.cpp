@@ -202,7 +202,7 @@ TEST_CASE("when a game was saved, in words") {
 
 TEST_CASE("main menu and load game on small screens") {
     struct sSize { int w; int h; const char* theme; };
-    for (auto [w, h, theme] : {sSize{1366, 768, "Default"}, sSize{1024, 768, "Light-4-3"}}) {
+    for (auto [w, h, theme] : {sSize{1366, 768, "Default"}, sSize{1024, 768, "Default"}}) {
         sMenuUi ui(true, w, h, theme);
         if (!ui.ok) return;
         ui.save(std::string("main_menu_") + std::to_string(w) + "x" + std::to_string(h) + "_" + theme);

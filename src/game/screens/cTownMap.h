@@ -182,6 +182,22 @@ struct sTownLotAction {
     bool enabled = true;
 };
 
+/// What the map can show over the player's buildings instead of only their names (key V).
+enum class ETownOverlay { NAMES, PROFIT, FILTH, SECURITY, GIRLS };
+constexpr int TOWN_OVERLAY_COUNT = 5;
+
+/// The numbers of one of the player's buildings, for the overlays.
+struct sTownLotStats {
+    bool known = false;             ///< false for buildings that are not the player's
+    long profit = 0;                ///< last week
+    int filth = 0;
+    bool filth_high = false;
+    int security = 0;
+    bool security_low = false;
+    int girls = 0;
+    int rooms = 0;
+};
+
 struct sTownLotInfo {
     ETownLotState state = ETownLotState::HIDDEN;
     std::string icon;               ///< kit icon, e.g. "b-brothel"
@@ -197,6 +213,8 @@ struct sTownLotInfo {
     std::vector<sTownLotAction> actions;    ///< the first one is done by Enter and a double click
     std::vector<ETownBadge> badges;
     bool active = false;            ///< the building that the other screens show
+    sTownLotStats stats;
+    int order = 0;                  ///< Tab goes through the player's buildings from the smallest order up
 };
 
 // ---------------------------------------------------------------------------------------------------------------------
@@ -265,11 +283,23 @@ public:
     bool IsDragging() const { return m_Dragging; }
     bool IsPressed() const { return m_Pressed; }
     /// For the mouse over a widget of the screen: no building is under it.
-    void ClearHover() { m_Hovered = -1; }
+    void ClearHover() { m_Hovered = -1; m_HoveredOverlay = -1; }
     /// The key to the colours at the bottom of the map.
     const SDL_Rect& LegendRect() const { return m_LegendRect; }
     /// Shows the lot in the middle of the map.
     void CenterOnLot(int lot);
+    /// Opens the card of the player's next (or previous) building and moves the map to it. The first time, that is
+    /// the active building. Returns false if the player has no building on the map.
+    bool SelectNextOwned(bool backwards = false);
+
+    /// What is shown over the player's buildings.
+    ETownOverlay Overlay() const { return m_Overlay; }
+    void SetOverlay(ETownOverlay overlay) { m_Overlay = overlay; }
+    /// The next overlay (key V), or back to the names (Shift+V).
+    void CycleOverlay();
+    /// The bar that chooses the overlay, and one of its choices (for tests).
+    const SDL_Rect& OverlayBarRect() const { return m_OverlayBar; }
+    SDL_Rect OverlayChoiceRect(ETownOverlay overlay) const;
     /// The lot at a screen point; the one in front if several overlap. -1 for none.
     int LotAt(int x, int y) const;
     /// Where the lot's building is on the screen (its sprite).
@@ -297,6 +327,11 @@ private:
     void draw_lot(int index, std::uint32_t now);
     void draw_label(int index);
     void draw_legend();
+    void draw_overlay_bar();
+    /// The number of the current overlay under a building's name; `top` is where the name ends.
+    void draw_overlay_value(int index, int cx, int top);
+    /// The overlay choice at a screen point, or -1.
+    int overlay_at(int x, int y) const;
     void draw_badges(const std::vector<ETownBadge>& badges, int cx, int bottom);
     SDL_Rect sprite_rect(const sTownLot& lot) const;
 
@@ -330,6 +365,13 @@ private:
 
     std::vector<SDL_Rect> m_LabelRects;     ///< where the name plates were drawn, per lot
     SDL_Rect m_LegendRect{0, 0, 0, 0};
+
+    // the overlay bar at the top left
+    ETownOverlay m_Overlay = ETownOverlay::NAMES;
+    SDL_Rect m_OverlayBar{0, 0, 0, 0};
+    std::array<SDL_Rect, TOWN_OVERLAY_COUNT> m_OverlayRects{};
+    int m_HoveredOverlay = -1;
+    int m_PressedOverlay = -1;
 
     // the card; its position follows the building, only its size is kept here
     SDL_Rect m_CardRect{0, 0, 0, 0};

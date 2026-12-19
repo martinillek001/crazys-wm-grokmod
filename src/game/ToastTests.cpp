@@ -186,7 +186,7 @@ namespace {
             SDL_setenv("SDL_AUDIODRIVER", "dummy", 1);
             if (!gfx.InitGraphics("test", width, height, false)) return;
             auto theme = std::make_unique<cTheme>();
-            theme->load("Light-16-9");
+            theme->load("Default");
             gfx.SetTheme(*theme);
             InitInterface(&gfx, std::move(theme));
             window = window_manager().GetModalWindow();
@@ -265,7 +265,7 @@ TEST_CASE("toasts on the screen") {
 
     SUBCASE("a click on a toast closes it and does not reach the window") {
         bool clicked = false;
-        int button = ui.window->AddButton("BackOff.png", "BackDisabled.png", "BackOn.png",
+        int button = ui.window->AddButton("", "", "",
                                           right - 200, bottom - 40, 200, 40);
         ui.window->SetButtonCallback(button, [&]() { clicked = true; });
         window_manager().OnMouseClick(right - 100, bottom - 20, true);
@@ -286,7 +286,7 @@ TEST_CASE("toasts on the screen") {
 
     SUBCASE("widgets under a toast show no tooltip") {
         window_manager().SetTooltipDelay(0);
-        int button = ui.window->AddButton("BackOff.png", "BackDisabled.png", "BackOn.png",
+        int button = ui.window->AddButton("", "", "",
                                           right - 200, bottom - 40, 200, 40);
         ui.window->SetWidgetTooltip(button, "Back");
         window_manager().UpdateMouseMovement(right - 100, bottom - 20);

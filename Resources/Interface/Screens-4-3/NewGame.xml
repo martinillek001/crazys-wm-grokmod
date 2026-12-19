@@ -1,0 +1,21 @@
+<Screen Name="New Game">
+<Window     Name="NewGame"                                                  XPos="0"      YPos="0"       Width="1024"     Height="768" Border="0"  />
+<Image      Name="Background"           File="menu_soft_4_3.jpg"          XPos="0"        YPos="0"        Width="1024"     Height="768" Dir="Backdrops" />
+<Text       Name="Whore Master"         Text="Velvet Crown"                 XPos="357"      YPos="84"        Width="600"     Height="86"  FontSize="48"  Red="200"   Green="30"  Blue="30"    />
+<Text       Name="Label1"               Text="Brothel Name"                 XPos="474"      YPos="176"       Width="225"     Height="32"  FontSize="12"  />
+<EditBox    Name="BrothelName"                                              XPos="406"      YPos="208"       Width="225"     Height="32"  FontSize="12" Border="1"  />
+<Text       Name="Label2"               Text="Player First Name"            XPos="466"      YPos="272"      Width="225"     Height="32"  FontSize="12"  />
+<EditBox    Name="PlayerName"                                               XPos="406"      YPos="304"      Width="225"     Height="32"  FontSize="12" Border="1"  />
+<Text       Name="Label3"               Text="Player Last Name"             XPos="466"      YPos="336"      Width="225"     Height="32"  FontSize="12"  />
+<EditBox    Name="PlayerSurname"                                            XPos="406"      YPos="368"      Width="225"     Height="32"  FontSize="12" Border="1"  />
+<Text       Name="Label4"               Text="Player Birth Month"           XPos="466"      YPos="432"      Width="225"     Height="32"  FontSize="12"  />
+<Slider     Name="PlayerBirthMonth"                                         XPos="369"      YPos="464"      Width="300"     Height="32"  MinValue="1"        MaxValue="12" Value="1" Increment="1" LiveUpdate="true" Hidden="false" Disabled="false"  />
+<Text       Name="Label5"               Text="Player Birth Day"             XPos="471"      YPos="496"      Width="225"     Height="32"  FontSize="12"  />
+<Slider     Name="PlayerBirthDay"                                           XPos="369"      YPos="528"      Width="300"     Height="32"  MinValue="1"        MaxValue="30" Value="1" Increment="1" LiveUpdate="true" Hidden="false" Disabled="false"  />
+<Text       Name="PlayerBirthMonthNum"  Text="January"                      XPos="377"      YPos="560"      Width="225"      Height="32"  FontSize="12"  />
+<Text       Name="PlayerBirthDayNum"    Text="1"                            XPos="452"      YPos="560"      Width="225"      Height="32"  FontSize="12"  />
+<Text       Name="PlayerHoroscope"      Text="Capricorn"                    XPos="572"      YPos="560"      Width="300"     Height="32"  FontSize="12"  />
+<Button     Name="Ok"                   Label="OK" Icon="check" Style="primary"                          XPos="347"      YPos="614"      Width="120"     Height="32"  Transparency="true"/>
+<Button     Name="Config"               Label="Game Rules" Icon="settings" Style="secondary"                    XPos="452"      YPos="614"      Width="120"     Height="32"  Transparency="true" Tooltip="Game rules" TooltipText="Change the rules before you start."/>
+<Button     Name="Cancel"               Label="Cancel" Icon="close" Style="secondary"                      XPos="579"      YPos="614"      Width="120"     Height="32"  Transparency="true" ReplaceWindow="<back>" />
+</Screen>

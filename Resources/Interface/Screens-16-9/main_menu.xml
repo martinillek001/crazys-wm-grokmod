@@ -1,0 +1,15 @@
+<Screen>
+<Window     Name="Main Menu" XPos="0" YPos="0" Width="1920" Height="1080" Border="0" />
+<Image      Name="Background" File="main_menu.jpg" XPos="0" YPos="0" Width="1920" Height="1080" Dir="Backdrops" />
+<Text       Name="Panel" Text="" XPos="140" YPos="130" Width="660" Height="820" FontSize="14" />
+<Text       Name="WhoreMaster" Text="Velvet Crown" XPos="156" YPos="122" Width="640" Height="121" FontSize="90" Red="217" Green="164" Blue="65" />
+<Text       Name="Version" Text="Version" XPos="358" YPos="230" Width="400" Height="34" FontSize="14" Color="TextMutedColor" />
+<Button     Name="Continue" Label="Continue" Icon="chevron-right" Style="primary" XPos="290" YPos="268" Width="360" Height="80" Transparency="true" Tooltip="Continue" TooltipText="Load the autosave. The game saves itself each time you press Next Week." IconPosition="right" />
+<Text       Name="ContinueInfo" Text="" XPos="190" YPos="360" Width="560" Height="92" FontSize="14" />
+<Button     Name="Load Game" Label="Load Game" Icon="load" Style="secondary" XPos="290" YPos="470" Width="360" Height="80" Transparency="true" PushWindow="Load Game" Tooltip="Load game" />
+<Button     Name="New Game" Label="New Game" Icon="plus" Style="secondary" XPos="290" YPos="568" Width="360" Height="80" Transparency="true" PushWindow="New Game" Tooltip="New game" />
+<Button     Name="Settings" Label="Settings" Icon="settings" Style="secondary" XPos="290" YPos="666" Width="360" Height="80" Transparency="true" PushWindow="Settings" Tooltip="Settings" TooltipText="Window size, theme, folders and picture preferences." />
+<Button     Name="Quit Game" Label="Quit Game" Icon="exit" Style="secondary" XPos="290" YPos="764" Width="360" Height="80" Transparency="true" Tooltip="Quit" />
+<Text       Name="ReadMe" Text="Please read the readme.html" XPos="180" YPos="866" Width="580" Height="30" FontSize="14" Color="TextMutedColor" />
+<Text       Name="VisitUs" Text="Visit us at PinkPetal.org" XPos="180" YPos="898" Width="580" Height="30" FontSize="14" Color="TextMutedColor" />
+</Screen>

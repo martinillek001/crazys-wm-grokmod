@@ -57,6 +57,7 @@ public:
     int ui_px(int layout_px) const;
 
     void load(std::string source);
+    /// Also picks the layouts: a theme with 4:3 layouts uses them on windows that are closer to 4:3 than to 16:9.
     void set_screen_size(int width, int height);
 
     /// Height of the HUD bar at the top of the game screens: 56 kit layout pixels.
@@ -85,6 +86,12 @@ public:
 private:
     std::string m_Directory;
     std::string m_FallbackDirectory;
+    std::string m_Fallback169;
+    std::string m_Fallback43;           ///< the 4:3 layouts, empty if the theme has none
+    int m_Width169 = 1920;
+    int m_Height169 = 1080;
+    int m_Width43 = 1024;
+    int m_Height43 = 768;
     std::string m_ImageDirectory;
 
     int m_BaseWidth;

@@ -1,0 +1,12 @@
+<Screen Name="Town">
+<!-- The town map fills the screen below the HUD. The screen draws it itself (cTownMap): the buildings, who owns them,
+     and a card with the details of the building that was clicked. These buttons float over the map. -->
+<Window     Name="Town Screen Window"                                       XPos="0"       YPos="0"        Width="1024"    Height="768"    Border="0"  />
+<Button     Name="Next Week"            Label="Next Week" Icon="next-week" Style="primary"                    XPos="825"     YPos="10"       Width="120"     Height="32"     Transparency="true" Tooltip="End the week" TooltipText="Your girls work, gangs do their missions and you get the weekly report. The game saves first; hold Ctrl to skip the save." HotKey="N" Hidden="true"/>
+<Button     Name="BackButton"           Label="Back" Icon="back" Style="secondary"                        XPos="847"     YPos="690"      Width="150"     Height="40"     Transparency="true"  PushWindow="<back>" Hidden="true"/>
+<Button     Name="WalkButton"           Label="Walk Around Town" Icon="walk" Style="secondary"            XPos="14"      YPos="718"      Width="170"     Height="36"     Transparency="true" Tooltip="Walk around town" TooltipText="Once a week. You may meet a girl who wants to work for you."/>
+<Button     Name="ShowActiveButton"     Icon="map-pin" Style="secondary"                                  XPos="882"     YPos="718"      Width="36"      Height="36"     Transparency="true" Tooltip="Show your active building" TooltipText="Moves the map to the building that the other screens show. Tab goes through all your buildings." HotKey="Home"/>
+<Button     Name="ZoomOutButton"        Icon="minus" Style="secondary"                                    XPos="926"     YPos="718"      Width="36"      Height="36"     Transparency="true" Tooltip="Zoom out" TooltipText="Or turn the mouse wheel over the map." HotKey="-"/>
+<Button     Name="ZoomInButton"         Icon="plus" Style="secondary"                                     XPos="970"     YPos="718"      Width="36"      Height="36"     Transparency="true" Tooltip="Zoom in" TooltipText="Or turn the mouse wheel over the map." HotKey="="/>
+<Image      Name="GirlImage"            File=""                             XPos="790"     YPos="80"       Width="225"     Height="300" Hidden="true"  />
+</Screen>

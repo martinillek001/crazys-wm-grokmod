@@ -1,0 +1,9 @@
+<Screen Name="Preparing Game">
+<Window     Name="Preparing Game"                   XPos="0"      YPos="0"      Width="1920"     Height="1080"  Border="0"  />
+<Image      Name="Background"                       XPos="0"        YPos="0"        Width="1920"     Height="1080"  Dir="Backdrops" File="menu_soft.jpg"  />
+<Text       Name="Text1"                Text=""     XPos="539"      YPos="146"       Width="1124"     Height="84"   FontSize="42"  />
+<Text       Name="Text2"                Text=""     XPos="539"      YPos="202"       Width="281"      Height="703"  FontSize="21"  />
+<Text       Name="Text3"                Text=""     XPos="820"      YPos="259"      Width="422"      Height="127"  FontSize="21"  />
+<Button     Name="BackButton"           Label="Back" Icon="back" Style="secondary"                        XPos="1016"      YPos="863"      Width="225"     Height="45"  Transparency="true" Scale="true"  />
+
+</Screen>
