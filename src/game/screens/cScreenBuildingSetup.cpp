@@ -145,7 +145,10 @@ void cScreenBuildingSetup::buy_potions(int buypotions)
     int buynum = buypotions;
     int buysum = buynum;
     int antipregnum = 0;
-    if (!g_Game->gold().afford(g_Game->tariff().anti_preg_price(buynum)))    push_message("You don't have enough gold", COLOR_WARNING);
+    if (!g_Game->gold().afford(g_Game->tariff().anti_preg_price(buynum))) {
+        push_notice("Not enough gold\n" + std::to_string(buynum) + " potions cost " +
+                    std::to_string(g_Game->tariff().anti_preg_price(buynum)) + " gold.", COLOR_WARNING);
+    }
     else
     {
         int MaxSupplies = g_Game->MaxSupplies();

@@ -135,7 +135,7 @@ void enslave(cDungeon& dungeon, const sSelection& selection)
         enslave_customer(dungeon, cust);
     }
 
-    if (deadcount > 0) g_Game->push_message("There's not much point in using a slave tattoo on a dead body.", 0);
+    if (deadcount > 0) g_Game->notify("There's not much point in using a slave tattoo on a dead body.", 0);
 
     if (!submitted.empty()) {
         std::stringstream ss;
@@ -176,7 +176,7 @@ int sell_slaves(cDungeon& dungeon, const sSelection& selection)
         auto removed_girl = dungeon.RemoveGirl(girl);       // remove her from the dungeon, add her back into the general pool
         g_Game->girl_pool().GiveGirl(removed_girl);
     }
-    if (deadcount > 0) g_Game->push_message("Nobody is currently in the market for dead girls.", COLOR_ATTENTION);
+    if (deadcount > 0) g_Game->notify("Nobody is currently in the market for dead girls.", COLOR_ATTENTION);
     if (girl_names.empty()) return 0;
 
     std::stringstream ss;
@@ -266,7 +266,7 @@ int release(cDungeon& dungeon, const sSelection& selection, cBuilding& target)
     int released = 0;
     for (auto it = selection.Girls.rbegin(); it != selection.Girls.rend(); ++it) {
         if (target.free_rooms() <= 0) {
-            g_Game->push_message("The current building has no more room.\nBuy a new one, get rid of some girls, "
+            g_Game->notify("The current building has no more room.\nBuy a new one, get rid of some girls, "
                                  "or change the building you are currently releasing girls to.", 0);
             break;
         }

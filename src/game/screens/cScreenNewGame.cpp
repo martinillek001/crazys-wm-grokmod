@@ -81,7 +81,7 @@ void cScreenNewGame::start_game()
     std::string s = GetEditBoxText(m_PlayerSurname_id);
     if (b.empty() || p.empty() || s.empty())
     {
-        push_message("You must enter a name in all 3 boxes.", COLOR_WARNING);
+        push_notice("Enter all three names\nYour first name, your surname and the name of your brothel.", COLOR_WARNING);
         return;
     }
     else    // ready to start the game now

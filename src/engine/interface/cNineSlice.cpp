@@ -152,3 +152,20 @@ const cNineSlice& cUIKit::get(const std::string& name) {
     }
     return result;
 }
+
+const cSurface& cUIKit::icon(const std::string& name) {
+    auto found = m_Icons.find(name);
+    if(found != m_Icons.end())
+        return found->second;
+
+    cSurface& result = m_Icons[name];
+    std::string file = name + (m_Theme->ui_scale() > 1.25f ? "@2x.png" : ".png");
+    try {
+        sLoadImageParams params;
+        params.Transparency = true;
+        result = m_GFX->LoadImage(m_Theme->get_image("KitIcons", file), params);
+    } catch (std::exception& error) {
+        g_LogFile.error("interface", "Could not load UI kit icon ", file, ": ", error.what());
+    }
+    return result;
+}

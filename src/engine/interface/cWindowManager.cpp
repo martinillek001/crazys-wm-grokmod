@@ -151,6 +151,19 @@ void cWindowManager::OnMouseLeave()
 void cWindowManager::OnMouseClick(int x, int y, bool down)
 {
     m_TooltipTimer.Dismiss();
+    // a click on a toast closes it, and does not reach the window below
+    int toast = ToastAt(x, y);
+    if(down) {
+        m_ClickOnToast = toast >= 0;
+        if(m_ClickOnToast) return;
+    } else if(m_ClickOnToast) {
+        m_ClickOnToast = false;
+        if(toast >= 0) {
+            m_Toasts.Close(toast, SDL_GetTicks());
+            if(m_ToastView) m_ToastRects = m_ToastView->Layout(m_Toasts.visible());
+        }
+        return;
+    }
     if(!m_WindowStack.empty())
         m_WindowStack.back()->MouseClick(x, y, down);
 }
@@ -201,14 +214,57 @@ void cWindowManager::Draw()
         }
     }
 
+    DrawToasts();
     DrawTooltip();
+}
+
+int cWindowManager::ToastAt(int x, int y) const
+{
+    for(std::size_t i = 0; i < m_ToastRects.size(); ++i) {
+        const SDL_Rect& r = m_ToastRects[i];
+        if(x >= r.x && y >= r.y && x < r.x + r.w && y < r.y + r.h) return static_cast<int>(i);
+    }
+    return -1;
+}
+
+void cWindowManager::DrawToasts()
+{
+    m_Toasts.Update(SDL_GetTicks(), m_MouseX >= 0 ? ToastAt(m_MouseX, m_MouseY) : -1);
+    if(m_Toasts.num_visible() == 0) {
+        m_ToastRects.clear();
+        return;
+    }
+    if(!m_ToastView) {
+        m_ToastView = std::make_unique<cToastView>(*m_GFX, *m_Theme, GetUIKit());
+    }
+    m_ToastRects = m_ToastView->Draw(m_Toasts.visible());
+}
+
+void cWindowManager::PushToast(EToastKind kind, std::string title, std::string text)
+{
+    g_LogFile.info("interface", "Toast: ", title, (text.empty() ? "" : " - "), text);
+    m_Toasts.Push(sToast{kind, std::move(title), std::move(text)}, SDL_GetTicks());
+    // place it right away, so that it can be clicked before the next frame is drawn
+    if(m_ToastView) m_ToastRects = m_ToastView->Layout(m_Toasts.visible());
+}
+
+void cWindowManager::PushNotice(const std::string& message, int color)
+{
+    sToast toast = make_toast(toast_kind_from_color(color), message);
+    if(toast.title.empty()) return;
+    PushToast(toast.kind, std::move(toast.title), std::move(toast.text));
+}
+
+std::vector<sToast> cWindowManager::GetVisibleToasts() const
+{
+    return m_Toasts.visible();
 }
 
 sTooltipContent cWindowManager::GetVisibleTooltip()
 {
     // look up the widget every frame, since widgets can appear, vanish or move without the mouse moving
     const cUIWidget* widget = nullptr;
-    if(!m_WindowStack.empty() && m_MouseX >= 0 && m_MouseY >= 0) {
+    if(!m_WindowStack.empty() && m_MouseX >= 0 && m_MouseY >= 0 && ToastAt(m_MouseX, m_MouseY) < 0) {
         widget = m_WindowStack.back()->GetTooltipWidgetAt(m_MouseX, m_MouseY);
     }
     auto now = SDL_GetTicks();

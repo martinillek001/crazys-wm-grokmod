@@ -3983,7 +3983,7 @@ void cGirls::FreeGirls(const std::vector<sGirl*>& targets, bool party) {
 
     if(party) {
         if(!g_Game->gold().misc_debit(100 * targets.size())) {
-            g_Game->push_message("You cannot afford the freedom party", COLOR_WARNING);
+            g_Game->notify("You cannot afford the freedom party\nIt costs 100 gold for each girl.", COLOR_WARNING);
             party = false;
         }
     }

@@ -170,6 +170,9 @@ public:
 
     // messages
     virtual void push_message(std::string text, int color) = 0;
+    /// Short feedback that needs no answer, such as "not enough gold". The interface shows it as a toast that goes
+    /// away by itself instead of a message box that has to be closed. The first line is the title.
+    virtual void notify(std::string text, int color) = 0;
     virtual void error(std::string message) = 0;
     virtual cErrorContext push_error_context(std::string text) = 0;
 

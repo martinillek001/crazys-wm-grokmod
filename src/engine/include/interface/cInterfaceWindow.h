@@ -173,6 +173,8 @@ public:
 
     void push_message(std::string text, int color);
     void push_error(std::string text);
+    /// Short feedback that needs no answer, shown as a toast. The first line is the title.
+    void push_notice(const std::string& text, int color);
 
     // initialize the window
     virtual void load(cWindowManager* root);

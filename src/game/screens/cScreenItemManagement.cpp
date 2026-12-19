@@ -637,9 +637,9 @@ void cScreenItemManagement::attempt_transfer(Side transfer_from, int num)
         // and what did not fit was given back -- for the shop at the sell factor, and without restocking it.)
         auto result = item_transfer::transfer_items(from, to, item, num);
         if(result.Limit == item_transfer::eLimit::Space) {
-            g_Game->push_message(to.full_message(), 1);
+            g_Game->notify(to.full_message(), COLOR_WARNING);
         } else if(result.Limit == item_transfer::eLimit::Money) {
-            g_Game->push_message("You cannot afford that many.", 1);
+            g_Game->notify("You cannot afford that many", COLOR_WARNING);
         }
     });
 

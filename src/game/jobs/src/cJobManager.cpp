@@ -386,7 +386,7 @@ bool cJobManager::HandleSpecialJobs(sGirl& Girl, JOBS JobID, JOBS OldJobID, bool
     assert(m_OOPJobs[JobID] != nullptr);
     auto check = m_OOPJobs[JobID]->IsJobValid(Girl, Day0Night1);
     if(!check) {
-        g_Game->push_message(check.Reason, 0);
+        g_Game->notify(check.Reason, COLOR_WARNING);
         return false;
     }
 
@@ -401,21 +401,21 @@ bool cJobManager::HandleSpecialJobs(sGirl& Girl, JOBS JobID, JOBS OldJobID, bool
     else if (JobID == JOB_MATRON)
     {
         if (Girl.m_Building->num_girls_on_job(JOB_MATRON, Day0Night1) > 0)
-            g_Game->push_message("You can only have one matron per brothel.", 0);
+            g_Game->notify("You can only have one matron per brothel.", COLOR_WARNING);
         else
             Girl.m_NightJob = Girl.m_DayJob = JOB_MATRON;
     }
     else if (JobID == JOB_TORTURER)
     {
         if (random_girl_on_job(g_Game->buildings(), JOB_TORTURER, 0))
-            g_Game->push_message("You can only have one torturer among all of your brothels.", 0);
+            g_Game->notify("You can only have one torturer among all of your brothels.", COLOR_WARNING);
         else
             Girl.m_NightJob = Girl.m_DayJob = JOB_TORTURER;
     }
     // Special House Jobs
     else if (JobID == JOB_HEADGIRL)
     {
-        if (Girl.m_Building->num_girls_on_job(JOB_HEADGIRL, Day0Night1) > 0)    g_Game->push_message("There can be only one Head Girl!", 0);
+        if (Girl.m_Building->num_girls_on_job(JOB_HEADGIRL, Day0Night1) > 0)    g_Game->notify("There can be only one Head Girl!", COLOR_WARNING);
         else /*                                 */    Girl.m_NightJob = Girl.m_DayJob = JOB_HEADGIRL;
     }
     else if (JobID == JOB_RECRUITER)
@@ -424,39 +424,39 @@ bool cJobManager::HandleSpecialJobs(sGirl& Girl, JOBS JobID, JOBS OldJobID, bool
     }
     else if (JobID == JOB_FAKEORGASM)
     {
-        if (Girl.has_active_trait(traits::FAKE_ORGASM_EXPERT))    g_Game->push_message("She already has \"Fake Orgasm Expert\".", 0);
+        if (Girl.has_active_trait(traits::FAKE_ORGASM_EXPERT))    g_Game->notify("She already has \"Fake Orgasm Expert\".", COLOR_WARNING);
         else /*                                 */    Girl.m_DayJob = Girl.m_NightJob = JOB_FAKEORGASM;
     }
     else if (JobID == JOB_SO_BISEXUAL)
     {
-        if (Girl.has_active_trait(traits::BISEXUAL))/*      */    g_Game->push_message("She is already Bisexual.", 0);
+        if (Girl.has_active_trait(traits::BISEXUAL))/*      */    g_Game->notify("She is already Bisexual.", COLOR_WARNING);
         else /*                                 */    Girl.m_DayJob = Girl.m_NightJob = JOB_SO_BISEXUAL;
     }
     else if (JobID == JOB_SO_LESBIAN)
     {
-        if (Girl.has_active_trait(traits::LESBIAN))/*       */    g_Game->push_message("She is already a Lesbian.", 0);
+        if (Girl.has_active_trait(traits::LESBIAN))/*       */    g_Game->notify("She is already a Lesbian.", COLOR_WARNING);
         else /*                                 */    Girl.m_DayJob = Girl.m_NightJob = JOB_SO_LESBIAN;
     }
     else if (JobID == JOB_SO_STRAIGHT)
     {
-        if (Girl.has_active_trait(traits::STRAIGHT))/*      */    g_Game->push_message("She is already Straight.", 0);
+        if (Girl.has_active_trait(traits::STRAIGHT))/*      */    g_Game->notify("She is already Straight.", COLOR_WARNING);
         else /*                                 */    Girl.m_DayJob = Girl.m_NightJob = JOB_SO_STRAIGHT;
     }
     else if (JobID == JOB_HOUSEPET)
     {
         if (Girl.is_slave())/*                 */    Girl.m_NightJob = Girl.m_DayJob = JOB_HOUSEPET;
-        else /*                                 */    g_Game->push_message("Only slaves can take this training.", 0);
+        else /*                                 */    g_Game->notify("Only slaves can take this training.", COLOR_WARNING);
     }
 //    else if (JobID == JOB_PONYGIRL)
 //    {
 //        if (Girl.is_slave())    Girl.m_NightJob = Girl.m_DayJob = JOB_PONYGIRL;
-//        else                    g_Game->push_message(("Only slaves can take this training."), 0);
+//        else                    g_Game->notify(("Only slaves can take this training."), COLOR_WARNING);
 //    }
     // Special Farm Jobs
     else if (JobID == JOB_FARMMANGER)
     {
         if (Girl.m_Building->num_girls_on_job(JOB_FARMMANGER, Day0Night1) > 0)
-            g_Game->push_message("There can be only one Farm Manager!", 0);
+            g_Game->notify("There can be only one Farm Manager!", COLOR_WARNING);
         else
             Girl.m_NightJob = Girl.m_DayJob = JOB_FARMMANGER;
     }
@@ -465,13 +465,13 @@ bool cJobManager::HandleSpecialJobs(sGirl& Girl, JOBS JobID, JOBS OldJobID, bool
         if (Day0Night1 == SHIFT_DAY || fulltime)
         {
             if (Girl.m_Building->num_girls_on_job(JOB_MARKETER, SHIFT_DAY) > 0)
-                g_Game->push_message("There can be only one Farm Marketer on each shift!", 0);
+                g_Game->notify("There can be only one Farm Marketer on each shift!", COLOR_WARNING);
             else Girl.m_DayJob = JOB_MARKETER;
         }
         if (Day0Night1 == SHIFT_NIGHT || fulltime)
         {
             if (Girl.m_Building->num_girls_on_job(JOB_MARKETER, SHIFT_NIGHT) > 0)
-                g_Game->push_message("There can be only one Farm Marketer on each shift!", 0);
+                g_Game->notify("There can be only one Farm Marketer on each shift!", COLOR_WARNING);
             else Girl.m_NightJob = JOB_MARKETER;
         }
     }
@@ -479,13 +479,13 @@ bool cJobManager::HandleSpecialJobs(sGirl& Girl, JOBS JobID, JOBS OldJobID, bool
     else if (JobID == JOB_DOCTORE)
     {
         if (Girl.m_Building->num_girls_on_job(JOB_DOCTORE, Day0Night1) > 0)
-            g_Game->push_message("There can be only one Doctore!", 0);
+            g_Game->notify("There can be only one Doctore!", COLOR_WARNING);
         else
             Girl.m_NightJob = Girl.m_DayJob = JOB_DOCTORE;
     }
     else if (JobID == JOB_FIGHTTRAIN && (Girl.combat() > 99 && Girl.magic() > 99 && Girl.agility() > 99 && Girl.constitution() > 99))
     {    // `J` added then modified
-        g_Game->push_message("There is nothing more she can learn here.", 0);
+        g_Game->notify("There is nothing more she can learn here.", COLOR_WARNING);
         if (Girl.m_DayJob == JOB_FIGHTTRAIN)    Girl.m_DayJob = JOB_RESTING;
         if (Girl.m_NightJob == JOB_FIGHTTRAIN)    Girl.m_NightJob = JOB_RESTING;
     }
@@ -493,14 +493,14 @@ bool cJobManager::HandleSpecialJobs(sGirl& Girl, JOBS JobID, JOBS OldJobID, bool
     else if (JobID == JOB_CHAIRMAN)
     {
         if (Girl.m_Building->num_girls_on_job(JOB_CHAIRMAN, Day0Night1)>0)
-            g_Game->push_message("There can be only one Chairman!", 0);
+            g_Game->notify("There can be only one Chairman!", COLOR_WARNING);
         else
             Girl.m_NightJob = Girl.m_DayJob = JOB_CHAIRMAN;
     }
 
     else if (Girl.has_active_trait(traits::AIDS) && (JobID == JOB_DOCTOR || JobID == JOB_NURSE || JobID == JOB_INTERN))
     {
-        g_Game->push_message("Health laws prohibit anyone with AIDS from working in the Medical profession", 0);
+        g_Game->notify("Health laws prohibit anyone with AIDS from working in the Medical profession", COLOR_WARNING);
         if (Girl.m_DayJob == JOB_INTERN || Girl.m_DayJob == JOB_NURSE || Girl.m_DayJob == JOB_DOCTOR)
             Girl.m_DayJob = JOB_RESTING;
         if (Girl.m_NightJob == JOB_INTERN || Girl.m_NightJob == JOB_NURSE || Girl.m_NightJob == JOB_DOCTOR)
@@ -511,8 +511,8 @@ bool cJobManager::HandleSpecialJobs(sGirl& Girl, JOBS JobID, JOBS OldJobID, bool
         if (Girl.medicine() < 50 || Girl.intelligence() < 50)
         {
             std::stringstream ss;
-            ss << Girl.FullName() << " does not have enough training to work as a Doctor. Doctors require 50 Medicine and 50 Intelligence.";
-            g_Game->push_message(ss.str(), 0);
+            ss << Girl.FullName() << " cannot work as a Doctor yet\nDoctors need 50 Medicine and 50 Intelligence.";
+            g_Game->notify(ss.str(), COLOR_WARNING);
         }
         else Girl.m_NightJob = Girl.m_DayJob = JOB_DOCTOR;
     }
@@ -535,13 +535,13 @@ bool cJobManager::HandleSpecialJobs(sGirl& Girl, JOBS JobID, JOBS OldJobID, bool
                 Girl.m_NightJob = JOB_NURSE;
             ss << Girl.FullName() << " has been assigned as a Nurse instead.";
         }
-        g_Game->push_message(ss.str(), 0);
+        g_Game->notify(ss.str(), COLOR_NEUTRAL);
     }
     // Special Centre Jobs
     else if (JobID == JOB_CENTREMANAGER)
     {
         if (Girl.m_Building->num_girls_on_job(JOB_CENTREMANAGER, Day0Night1) >0)
-            g_Game->push_message(("There can be only one Centre Manager!"), 0);
+            g_Game->notify(("There can be only one Centre Manager!"), COLOR_WARNING);
         else
             Girl.m_NightJob = Girl.m_DayJob = JOB_CENTREMANAGER;
     }
@@ -552,36 +552,36 @@ bool cJobManager::HandleSpecialJobs(sGirl& Girl, JOBS JobID, JOBS OldJobID, bool
     else if (JobID == JOB_REHAB)
     {
         if (Girl.m_Building->num_girls_on_job(JOB_COUNSELOR, Day0Night1) < 1)
-            g_Game->push_message(("You must have a counselor for rehab."), 0);
+            g_Game->notify(("You must have a counselor for rehab."), COLOR_WARNING);
         else if (!is_addict(Girl))
-            g_Game->push_message(("She has no addictions."), 0);
+            g_Game->notify(("She has no addictions."), COLOR_WARNING);
         else
             Girl.m_DayJob = Girl.m_NightJob = JOB_REHAB;
     }
     else if (JobID == JOB_ANGER)
     {
         if (Girl.m_Building->num_girls_on_job(JOB_COUNSELOR, Day0Night1) < 1)
-            g_Game->push_message(("You must have a counselor for anger management."), 0);
+            g_Game->notify(("You must have a counselor for anger management."), COLOR_WARNING);
         else if (!Girl.any_active_trait({traits::AGGRESSIVE, traits::TSUNDERE, traits::YANDERE}))
-            g_Game->push_message(("She has no anger issues."), 0);
+            g_Game->notify(("She has no anger issues."), COLOR_WARNING);
         else
             Girl.m_DayJob = Girl.m_NightJob = JOB_ANGER;
     }
     else if (JobID == JOB_EXTHERAPY)
     {
         if (Girl.m_Building->num_girls_on_job(JOB_COUNSELOR, Day0Night1) < 1)
-            g_Game->push_message(("You must have a counselor for extreme therapy."), 0);
+            g_Game->notify(("You must have a counselor for extreme therapy."), COLOR_WARNING);
         else if (!Girl.any_active_trait({traits::MIND_FUCKED, traits::BROKEN_WILL}))
-            g_Game->push_message(("She has no extreme issues."), 0);
+            g_Game->notify(("She has no extreme issues."), COLOR_WARNING);
         else
             Girl.m_DayJob = Girl.m_NightJob = JOB_EXTHERAPY;
     }
     else if (JobID == JOB_THERAPY)
     {
         if (Girl.m_Building->num_girls_on_job(JOB_COUNSELOR, Day0Night1) < 1)
-            g_Game->push_message(("You must have a counselor for therapy."), 0);
+            g_Game->notify(("You must have a counselor for therapy."), COLOR_WARNING);
         else if (!Girl.any_active_trait({traits::NERVOUS, traits::DEPENDENT, traits::PESSIMIST}))
-            g_Game->push_message(("She has no need of therapy."), 0);
+            g_Game->notify(("She has no need of therapy."), COLOR_WARNING);
         else
             Girl.m_DayJob = Girl.m_NightJob = JOB_THERAPY;
     }

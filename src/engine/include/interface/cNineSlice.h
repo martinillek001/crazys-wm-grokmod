@@ -82,7 +82,7 @@ private:
  * \brief The images of the UI kit (panels, tooltips, toasts, buttons, focus rings), drawn with 9-slice scaling.
  * \details The kit lives in the theme's `Kit` image folder. `kit.xml` lists every image with the size of its corners
  * and its outset. Each image exists as `name.png` and at double resolution as `name@2x.png`; the sharper one is used
- * when one layout pixel is drawn larger than 1.25 screen pixels.
+ * when one layout pixel is drawn larger than 1.25 screen pixels. Icons work the same way, in `KitIcons`.
  */
 class cUIKit {
 public:
@@ -93,6 +93,10 @@ public:
 
     /// Whether the kit lists an image called `name`.
     bool has(const std::string& name);
+
+    /// A white icon (24 layout pixels, from the theme's `KitIcons` folder) to be drawn with cSurface::DrawTinted.
+    /// Returns an empty surface if there is no such icon.
+    const cSurface& icon(const std::string& name);
 
 private:
     void load_index();
@@ -107,6 +111,7 @@ private:
     bool m_IndexLoaded = false;
     std::unordered_map<std::string, sEntry> m_Index;
     std::unordered_map<std::string, cNineSlice> m_Loaded;
+    std::unordered_map<std::string, cSurface> m_Icons;
 };
 
 #endif //WM_CNINESLICE_H

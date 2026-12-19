@@ -29,7 +29,8 @@ set(INTERFACE_SRC
         interface/cTheme.cpp
         interface/WebpAnimation.cpp
         interface/cNineSlice.cpp
-        interface/cTooltip.cpp)
+        interface/cTooltip.cpp
+        interface/cToast.cpp)
 
 set(WIDGETS_SRC
         widgets/cButton.cpp

@@ -27,6 +27,7 @@
 #include <cstdint>
 #include "interface/fwd.hpp"
 #include "interface/cTooltip.h"
+#include "interface/cToast.h"
 
 class cModalWindow;
 class cUIKit;
@@ -100,6 +101,13 @@ public:
     void PushMessage(std::string text, int color, std::function<void()> cb = {});
     void PushError(std::string text);
 
+    // toasts: short messages in the bottom right corner that do not block the game
+    void PushToast(EToastKind kind, std::string title, std::string text = {});
+    /// A message as a toast: its first line becomes the title. `color` is one of the message box colours.
+    void PushNotice(const std::string& message, int color);
+    /// The toasts that are on the screen, oldest first.
+    std::vector<sToast> GetVisibleToasts() const;
+
     std::shared_ptr<cModalWindow> GetModalWindow();
 
     // girl selection
@@ -149,6 +157,14 @@ private:
     std::unique_ptr<cTooltipView> m_TooltipView;
     cTooltipTimer m_TooltipTimer;
     void DrawTooltip();
+
+    // toasts
+    cToastQueue m_Toasts;
+    std::unique_ptr<cToastView> m_ToastView;
+    std::vector<SDL_Rect> m_ToastRects;     // where the toasts were drawn last
+    bool m_ClickOnToast = false;            // a click that started on a toast also ends there
+    int ToastAt(int x, int y) const;
+    void DrawToasts();
 };
 
 

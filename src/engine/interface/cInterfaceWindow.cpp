@@ -686,6 +686,11 @@ void cInterfaceWindow::push_message(std::string text, int color)
     window_manager().PushMessage(std::move(text), color);
 }
 
+void cInterfaceWindow::push_notice(const std::string& text, int color)
+{
+    window_manager().PushNotice(text, color);
+}
+
 void cInterfaceWindow::push_error(std::string text) {
     window_manager().PushError(std::move(text));
 }

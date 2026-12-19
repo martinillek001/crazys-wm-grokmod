@@ -1696,7 +1696,7 @@ void cBuilding::EndWeek() {
 std::shared_ptr<sGirl> cBuilding::TryEncounter() {
     if (m_HasDoneEncounter && !g_Game->allow_cheats())
     {
-        g_Game->push_message("You can only do this once per week.", COLOR_WARNING);
+        g_Game->notify("Only once a week\nYou can do this again next week.", COLOR_WARNING);
         return nullptr;
     }
 

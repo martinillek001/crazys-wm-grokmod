@@ -198,7 +198,7 @@ void cScreenTown::do_walk()
 {
     if (!g_Game->CanWalkAround())
     {
-        push_message("You can only do this once per week.", COLOR_WARNING);
+        push_notice("Already walked this week\nYou can walk around town once a week.", COLOR_WARNING);
         return;
     }
     // most of the time, you're not going to find anyone unless you're cheating, of course.
