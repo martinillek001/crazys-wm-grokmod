@@ -1,22 +1,26 @@
 <Screen Name="Gallery">
-<Window     Name="Gallery"                                  XPos="10"       YPos="14"       Width="1005"    Height="740"    Border="1"  />
-
-<Text       Name="ImageName"            Text="Image"        XPos="7"       YPos="2"        Width="592"     Height="24" FontSize="10"  />
-<Text       Name="ImageSource"          Text="Source"       XPos="7"       YPos="16"       Width="1110"     Height="34"    FontSize="10"  />
-<Text       Name="ImageData"            Text="Info"         XPos="7"       YPos="30"       Width="135"      Height="500"   FontSize="10"  />
-<Image      Name="GirlImage"            File=""             XPos="7"       YPos="30"       Width="825"     Height="650"    MinWidth="262"     MinHeight="350" />
-<Button     Name="PrevButton"           Label="Prev" Icon="arrow-left" Style="secondary"        XPos="861"     YPos="650"      Width="54"      Height="32"     Transparency="true" Tooltip="Previous picture"/>
-<Button     Name="NextButton"           Label="Next" Icon="arrow-right" Style="secondary" IconPosition="right"        XPos="930"     YPos="650"      Width="54"      Height="32"     Transparency="true" Tooltip="Next picture"/>
-<Button     Name="BackButton"           Label="Back" Icon="back" Style="secondary"        XPos="847"     YPos="690"      Width="150"     Height="40"     Transparency="true"  PushWindow="<back>"/>
-
-<ListBox    Name="ImageList"                                XPos="847"     YPos="10"       Width="150"     Height="622" FontSize="10" RowHeight="17" Border="1" Events="true" Multi="false" ShowHeaders="true" HeaderDiv="true" HeaderClicksSort="true" >
-    <Column     Name="Name"                 Header="Image Types"                Offset="0" />
-    <Column     Name="All"                  Header="All"                        Offset="75" />
+<Window     Name="Gallery" XPos="10" YPos="14" Width="1005" Height="740" Border="1" />
+<Text       Name="GalleryHeader" Text="Pictures" XPos="7" YPos="7" Width="160" Height="26" FontSize="13" />
+<ListBox    Name="ImageList" XPos="7" YPos="40" Width="160" Height="577" FontSize="9" RowHeight="19" Border="1" Events="true" Multi="false" ShowHeaders="true" HeaderDiv="true" HeaderClicksSort="true" Tooltip="Kinds of pictures" TooltipText="Own: the pictures made for this kind. All: with the pictures that stand in for it when the game needs one." >
+    <Column Name="Name" Header="Kind" Offset="0" />
+    <Column Name="Own" Header="Own" Offset="80" />
+    <Column Name="All" Header="All" Offset="114" />
 </ListBox>
-
-<Checkbox   Name="Pregnant"             Text="Pregnant"           XPos="14"      YPos="690"      Width="22"      Height="22"     FontSize="17" LeftOrRight="false" />
-<Checkbox   Name="Futa"                 Text="Futa"               XPos="150"     YPos="690"      Width="22"      Height="22"     FontSize="17" LeftOrRight="false" />
-<Checkbox   Name="TiedUp"               Text="Tied Up"            XPos="300"     YPos="690"      Width="22"      Height="22"     FontSize="17" LeftOrRight="false" />
-<EditBox    Name="Participants"                                   XPos="500"     YPos="690"      Width="200"     Height="28"     FontSize="14" Border="1"  />
-
+<Text       Name="FilterHint" Text="Show the pictures for a girl who is" XPos="7" YPos="626" Width="160" Height="18" FontSize="9" Color="TextMutedColor" />
+<Checkbox   Name="Pregnant" Text="Pregnant" XPos="7" YPos="650" Width="12" Height="12" FontSize="10" LeftOrRight="false" Tooltip="Pregnant" TooltipText="Prefer the pictures in which she is pregnant." />
+<Checkbox   Name="Futa" Text="Futa" XPos="78" YPos="650" Width="12" Height="12" FontSize="10" LeftOrRight="false" Tooltip="Futa" TooltipText="Prefer the pictures in which she is a futa." />
+<Checkbox   Name="TiedUp" Text="Tied Up" XPos="7" YPos="674" Width="12" Height="12" FontSize="10" LeftOrRight="false" Tooltip="Tied up" TooltipText="Prefer the pictures in which she is tied up." />
+<Text       Name="ParticipantsLabel" Text="With" XPos="7" YPos="701" Width="32" Height="21" FontSize="9" Color="TextMutedColor" />
+<EditBox    Name="Participants" XPos="42" YPos="698" Width="126" Height="24" FontSize="9" Border="1" />
+<Text       Name="TypeHeader" Text="" XPos="179" YPos="7" Width="534" Height="26" FontSize="13" />
+<Text       Name="ViewHint" Text="Arrows choose a picture, Space shows it large." XPos="718" YPos="11" Width="279" Height="21" FontSize="9" Color="TextMutedColor" />
+<Text       Name="Grid" Text="" XPos="179" YPos="40" Width="818" Height="597" FontSize="9" />
+<Image      Name="GirlImage" File="" XPos="179" YPos="40" Width="818" Height="597" MinWidth="263" MinHeight="350" />
+<Text       Name="ImageName" Text="" XPos="179" YPos="643" Width="818" Height="20" FontSize="9" Color="TextMutedColor" />
+<Text       Name="ImageSource" Text="" XPos="585" YPos="690" Width="224" Height="18" FontSize="9" Color="TextMutedColor" />
+<Text       Name="ImageData" Text="" XPos="585" YPos="708" Width="224" Height="18" FontSize="9" Color="TextMutedColor" />
+<Button     Name="PrevButton" Label="Prev" Icon="arrow-left" Style="secondary" XPos="179" YPos="690" Width="80" Height="40" Tooltip="Previous picture" TooltipText="The picture before this one. (Left)" />
+<Button     Name="NextButton" Label="Next" Icon="arrow-right" Style="secondary" XPos="268" YPos="690" Width="80" Height="40" Tooltip="Next picture" TooltipText="The picture after this one. (Right)" IconPosition="right" />
+<Button     Name="ViewButton" Label="Show large" Icon="eye" Style="secondary" XPos="357" YPos="690" Width="139" Height="40" Tooltip="Show large" TooltipText="Show the chosen picture large, or all of them again. (Space)" />
+<Button     Name="BackButton" Label="Back" Icon="back" Style="secondary" XPos="848" YPos="690" Width="150" Height="40" PushWindow="<back>" />
 </Screen>

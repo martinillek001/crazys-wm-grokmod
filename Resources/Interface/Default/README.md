@@ -202,3 +202,13 @@ removes one after asking, Escape goes back. The numbers come from the list of sa
 which the autosave now updates too and which keeps the buildings, girls and name as well; saves listed by an older
 version show "-" for what they do not have until they are saved again. Both screens put a dark panel over the
 picture, so that their texts can be read.
+
+## The gallery
+
+The kinds of a girl's pictures are on the left with two counts: Own, the pictures made for that kind, and All, with
+the pictures of other kinds that stand in for it when the game needs one. The pictures of the chosen kind are a grid
+of thumbnails (read a few per frame, so the screen does not stall); a stand-in has a "Stand-in" mark. Left and Right
+choose a picture (the grid scrolls along, the wheel scrolls it too), Up and Down choose a kind, a click chooses a
+picture, and Space, Enter, a second click or "Show large" show it large; Space or Escape show the grid again. The
+checkboxes and "With" choose which pictures fit best (pregnant, futa, tied up, who else is in them). Under the
+picture: its file, its source, and its kind, who is in it and its flags.

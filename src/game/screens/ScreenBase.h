@@ -291,17 +291,24 @@ namespace screens {
     
         protected:
             int m_BackBtn_id         = -1;
+            int m_FilterHint_id      = -1;
             int m_Futa_id            = -1;
+            int m_GalleryHeader_id   = -1;
             int m_GirlImage_id       = -1;
+            int m_Grid_id            = -1;
             int m_ImageData_id       = -1;
             int m_ImageList_id       = -1;
             int m_ImageName_id       = -1;
             int m_ImageSource_id     = -1;
             int m_NextBtn_id         = -1;
+            int m_ParticipantsLabel_id = -1;
             int m_Participants_id    = -1;
             int m_Pregnant_id        = -1;
             int m_PrevBtn_id         = -1;
             int m_TiedUp_id          = -1;
+            int m_TypeHeader_id      = -1;
+            int m_ViewBtn_id         = -1;
+            int m_ViewHint_id        = -1;
     };
 
     class cGameSetupBase : public cInterfaceWindowXML 
@@ -746,140 +753,6 @@ namespace screens {
             int m_ReleaseBtn_id      = -1;
             int m_ScreenHeader_id    = -1;
             int m_ShowMoreBtn_id     = -1;
-    };
-
-    class cPropertyManagementBase : public cInterfaceWindowXML 
-    {
-        public:
-            cPropertyManagementBase();
-            
-            static std::shared_ptr<cInterfaceWindow> create();
-            
-        private:
-            void process() override { };
-            void set_ids() override;
-            
-            virtual void setup_callbacks() = 0;
-    
-        protected:
-            int m_BackBtn_id         = -1;
-            int m_PArName_id         = -1;
-            int m_PB0AdvAmnt_id      = -1;
-            int m_PB0AdvSlid_id      = -1;
-            int m_PB0Name_id         = -1;
-            int m_PB0NoAnal_id       = -1;
-            int m_PB0NoBdsm_id       = -1;
-            int m_PB0NoBeast_id      = -1;
-            int m_PB0NoGroup_id      = -1;
-            int m_PB0NoHandJob_id    = -1;
-            int m_PB0NoLes_id        = -1;
-            int m_PB0NoNorm_id       = -1;
-            int m_PB0NoOral_id       = -1;
-            int m_PB0NoTitty_id      = -1;
-            int m_PB0PotA_id         = -1;
-            int m_PB0PotB_id         = -1;
-            int m_PB1AdvAmnt_id      = -1;
-            int m_PB1AdvSlid_id      = -1;
-            int m_PB1Name_id         = -1;
-            int m_PB1NoAnal_id       = -1;
-            int m_PB1NoBdsm_id       = -1;
-            int m_PB1NoBeast_id      = -1;
-            int m_PB1NoGroup_id      = -1;
-            int m_PB1NoHandJob_id    = -1;
-            int m_PB1NoLes_id        = -1;
-            int m_PB1NoNorm_id       = -1;
-            int m_PB1NoOral_id       = -1;
-            int m_PB1NoTitty_id      = -1;
-            int m_PB1PotA_id         = -1;
-            int m_PB1PotB_id         = -1;
-            int m_PB2AdvAmnt_id      = -1;
-            int m_PB2AdvSlid_id      = -1;
-            int m_PB2Name_id         = -1;
-            int m_PB2NoAnal_id       = -1;
-            int m_PB2NoBdsm_id       = -1;
-            int m_PB2NoBeast_id      = -1;
-            int m_PB2NoGroup_id      = -1;
-            int m_PB2NoHandJob_id    = -1;
-            int m_PB2NoLes_id        = -1;
-            int m_PB2NoNorm_id       = -1;
-            int m_PB2NoOral_id       = -1;
-            int m_PB2NoTitty_id      = -1;
-            int m_PB2PotA_id         = -1;
-            int m_PB2PotB_id         = -1;
-            int m_PB3AdvAmnt_id      = -1;
-            int m_PB3AdvSlid_id      = -1;
-            int m_PB3Name_id         = -1;
-            int m_PB3NoAnal_id       = -1;
-            int m_PB3NoBdsm_id       = -1;
-            int m_PB3NoBeast_id      = -1;
-            int m_PB3NoGroup_id      = -1;
-            int m_PB3NoHandJob_id    = -1;
-            int m_PB3NoLes_id        = -1;
-            int m_PB3NoNorm_id       = -1;
-            int m_PB3NoOral_id       = -1;
-            int m_PB3NoTitty_id      = -1;
-            int m_PB3PotA_id         = -1;
-            int m_PB3PotB_id         = -1;
-            int m_PB4AdvAmnt_id      = -1;
-            int m_PB4AdvSlid_id      = -1;
-            int m_PB4Name_id         = -1;
-            int m_PB4NoAnal_id       = -1;
-            int m_PB4NoBdsm_id       = -1;
-            int m_PB4NoBeast_id      = -1;
-            int m_PB4NoGroup_id      = -1;
-            int m_PB4NoHandJob_id    = -1;
-            int m_PB4NoLes_id        = -1;
-            int m_PB4NoNorm_id       = -1;
-            int m_PB4NoOral_id       = -1;
-            int m_PB4NoTitty_id      = -1;
-            int m_PB4PotA_id         = -1;
-            int m_PB4PotB_id         = -1;
-            int m_PB5AdvAmnt_id      = -1;
-            int m_PB5AdvSlid_id      = -1;
-            int m_PB5Name_id         = -1;
-            int m_PB5NoAnal_id       = -1;
-            int m_PB5NoBdsm_id       = -1;
-            int m_PB5NoBeast_id      = -1;
-            int m_PB5NoGroup_id      = -1;
-            int m_PB5NoHandJob_id    = -1;
-            int m_PB5NoLes_id        = -1;
-            int m_PB5NoNorm_id       = -1;
-            int m_PB5NoOral_id       = -1;
-            int m_PB5NoTitty_id      = -1;
-            int m_PB5PotA_id         = -1;
-            int m_PB5PotB_id         = -1;
-            int m_PB6AdvAmnt_id      = -1;
-            int m_PB6AdvSlid_id      = -1;
-            int m_PB6Name_id         = -1;
-            int m_PB6NoAnal_id       = -1;
-            int m_PB6NoBdsm_id       = -1;
-            int m_PB6NoBeast_id      = -1;
-            int m_PB6NoGroup_id      = -1;
-            int m_PB6NoHandJob_id    = -1;
-            int m_PB6NoLes_id        = -1;
-            int m_PB6NoNorm_id       = -1;
-            int m_PB6NoOral_id       = -1;
-            int m_PB6NoTitty_id      = -1;
-            int m_PB6PotA_id         = -1;
-            int m_PB6PotB_id         = -1;
-            int m_PCeName_id         = -1;
-            int m_PClName_id         = -1;
-            int m_PHoAdvAmnt_id      = -1;
-            int m_PHoAdvSlid_id      = -1;
-            int m_PHoName_id         = -1;
-            int m_PHoNoAnal_id       = -1;
-            int m_PHoNoBdsm_id       = -1;
-            int m_PHoNoBeast_id      = -1;
-            int m_PHoNoGroup_id      = -1;
-            int m_PHoNoHandJob_id    = -1;
-            int m_PHoNoLes_id        = -1;
-            int m_PHoNoNorm_id       = -1;
-            int m_PHoNoOral_id       = -1;
-            int m_PHoNoTitty_id      = -1;
-            int m_PHoPotA_id         = -1;
-            int m_PHoPotB_id         = -1;
-            int m_PStName_id         = -1;
-            int m_PotionCost_id      = -1;
     };
 
     class cSettingsBase : public cInterfaceWindowXML 

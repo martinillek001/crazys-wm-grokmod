@@ -173,6 +173,7 @@ add_executable(WhoreMasterTest EXCLUDE_FROM_ALL ${AllWmObjects} unittest.cpp ../
         ItemsScreenTests.cpp
         TransferScreenTests.cpp
         MainMenuTests.cpp
+        GalleryTests.cpp
         MovieMakerTests.cpp
         )
 target_link_libraries(WhoreMasterTest PUBLIC WmGameObjects)
