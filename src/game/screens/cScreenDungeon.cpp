@@ -39,31 +39,11 @@ void cScreenDungeon::setup_callbacks()
 {
     m_MainImageId   = get_id("GirlImage");
 
-    struct RelBtn {
-        const char* name;
-        BuildingType type;
-        int index;
-    };
-
-    RelBtn btns[] = {
-            {"Brothel0", BuildingType::BROTHEL, 0},
-            {"Brothel1", BuildingType::BROTHEL, 1},
-            {"Brothel2", BuildingType::BROTHEL, 2},
-            {"Brothel3", BuildingType::BROTHEL, 3},
-            {"Brothel4", BuildingType::BROTHEL, 4},
-            {"Brothel5", BuildingType::BROTHEL, 5},
-            {"Brothel6", BuildingType::BROTHEL, 6},
-            {"House", BuildingType::HOUSE, 0},
-            {"Clinic", BuildingType::CLINIC, 0},
-            {"Studio", BuildingType::STUDIO, 0},
-            {"Arena", BuildingType::ARENA, 0},
-            {"Centre", BuildingType::CENTRE, 0},
-            {"Farm", BuildingType::FARM, 0},
-    };
-
-    for(const auto& btn : btns) {
-        SetButtonCallback(get_id(btn.name), [this, btn]() {
-            change_release(btn.type, btn.index);
+    // the "release to" row: the player's buildings
+    m_Destinations.add_buttons(*this);
+    for(const auto& entry : m_Destinations.entries()) {
+        SetButtonCallback(entry.id, [this, entry]() {
+            change_release(entry.type, entry.index);
         });
     }
 
@@ -94,13 +74,13 @@ void cScreenDungeon::setup_callbacks()
     SetButtonCallback(m_TortureBtn_id, [this]() {
         torture();
         selection = -1;
-        init(false);
+        init(true);         // the building chosen in the "release to" row stays
     });
 
     SetButtonCallback(m_ReleaseBtn_id, [this]() {
         release();
         selection = -1;
-        init(false);
+        init(true);         // the building chosen in the "release to" row stays
     });
 
     SetListBoxSelectionCallback(m_GirlList_id, [this](int selected) {
@@ -175,23 +155,11 @@ void cScreenDungeon::init(bool back)
 
     HideWidget(m_MainImageId, g_Game->dungeon().GetNumGirls() <= 0);
 
-    ss.str("");    ss << "Release Girl to: " << m_ReleaseBuilding->name();
-    EditTextItem(ss.str(), m_ReleaseTo_id);
-    ss.str("");    ss << "Room for " << m_ReleaseBuilding->free_rooms() << " more girls.";
-    EditTextItem(ss.str(), m_RoomsFree_id);
-
-    int mum_brothels = g_Game->buildings().num_buildings(BuildingType::BROTHEL);
-    HideWidget(m_Brothel1_id, mum_brothels < 2);
-    HideWidget(m_Brothel2_id, mum_brothels < 3);
-    HideWidget(m_Brothel3_id, mum_brothels < 4);
-    HideWidget(m_Brothel4_id, mum_brothels < 5);
-    HideWidget(m_Brothel5_id, mum_brothels < 6);
-    HideWidget(m_Brothel6_id, mum_brothels < 7);
-    HideWidget(m_Clinic_id, !g_Game->has_building(BuildingType::CLINIC));
-    HideWidget(m_Studio_id, !g_Game->has_building(BuildingType::STUDIO));
-    HideWidget(m_Arena_id, !g_Game->has_building(BuildingType::ARENA));
-    HideWidget(m_Centre_id, !g_Game->has_building(BuildingType::CENTRE));
-    HideWidget(m_Farm_id, !g_Game->has_building(BuildingType::FARM));
+    // the row of buildings under the list, with the chosen one highlighted
+    int right = 0;
+    if (cUIWidget* list = GetWidget(m_GirlList_id)) right = list->GetXPos() + list->GetWidth();
+    m_Destinations.update(*this, m_ReleaseBuilding, right);
+    EditTextItem(cDestinationRow::rooms_text(m_ReleaseBuilding), m_RoomsFree_id);
 
     // if a selection of girls is stored, try to re-select them
     if (selection >= 0) SetSelectedItemInList(m_GirlList_id, selection);
@@ -305,7 +273,7 @@ dungeon::sSelection cScreenDungeon::selected_prisoners()
 int cScreenDungeon::enslave()
 {
     dungeon::enslave(g_Game->dungeon(), selected_prisoners());
-    init(false);
+    init(true);
     return Return;
 }
 
@@ -313,7 +281,7 @@ void cScreenDungeon::sell_slaves()
 {
     if (dungeon::sell_slaves(g_Game->dungeon(), selected_prisoners()) <= 0) return;
     selection = -1;
-    init(false);
+    init(true);
 }
 
 void cScreenDungeon::select_all_girls()

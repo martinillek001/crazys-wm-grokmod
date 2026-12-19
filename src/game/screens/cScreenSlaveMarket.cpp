@@ -30,6 +30,7 @@
 #include "character/cGirlPool.h"
 #include "cGirls.h"
 #include "SlaveMarketPurchase.h"
+#include "widgets/cButton.h"
 
 cScreenSlaveMarket::cScreenSlaveMarket() : m_Purchase(std::make_unique<slave_market::cPurchase>())
 {
@@ -43,20 +44,8 @@ cScreenSlaveMarket::~cScreenSlaveMarket() = default;
 
 void cScreenSlaveMarket::setup_callbacks()
 {
-    // set up structure with all "release girl to ... " buttons
-    m_ReleaseButtons.emplace_back(RelBtnData{get_id("Brothel0"), BuildingType::BROTHEL, 0});
-    m_ReleaseButtons.emplace_back(RelBtnData{get_id("Brothel1"), BuildingType::BROTHEL, 1});
-    m_ReleaseButtons.emplace_back(RelBtnData{get_id("Brothel2"), BuildingType::BROTHEL, 2});
-    m_ReleaseButtons.emplace_back(RelBtnData{get_id("Brothel3"), BuildingType::BROTHEL, 3});
-    m_ReleaseButtons.emplace_back(RelBtnData{get_id("Brothel4"), BuildingType::BROTHEL, 4});
-    m_ReleaseButtons.emplace_back(RelBtnData{get_id("Brothel5"), BuildingType::BROTHEL, 5});
-    m_ReleaseButtons.emplace_back(RelBtnData{get_id("Brothel6"), BuildingType::BROTHEL, 6});
-    m_ReleaseButtons.emplace_back(RelBtnData{get_id("House"), BuildingType::HOUSE, 0});
-    m_ReleaseButtons.emplace_back(RelBtnData{get_id("Clinic"), BuildingType::CLINIC, 0});
-    m_ReleaseButtons.emplace_back(RelBtnData{get_id("Studio"), BuildingType::STUDIO, 0});
-    m_ReleaseButtons.emplace_back(RelBtnData{get_id("Arena"), BuildingType::ARENA, 0});
-    m_ReleaseButtons.emplace_back(RelBtnData{get_id("Centre"), BuildingType::CENTRE, 0});
-    m_ReleaseButtons.emplace_back(RelBtnData{get_id("Farm"), BuildingType::FARM, 0});
+    // the "send to" row: the player's buildings and the dungeon
+    m_Destinations.add_buttons(*this);
 
     // set button callbacks
     SetButtonCallback(m_BuySlaveBtn_id, [this](){
@@ -66,16 +55,16 @@ void cScreenSlaveMarket::setup_callbacks()
 
     SetButtonHotKey(m_BuySlaveBtn_id, SDLK_SPACE);
 
-    for(const auto& btn: m_ReleaseButtons) {
-        SetButtonCallback(btn.id, [this, btn](){
-            m_TargetBuilding = g_Game->buildings().building_with_type(btn.type, btn.index);
-            update_release_text();});
+    for(const auto& entry: m_Destinations.entries()) {
+        SetButtonCallback(entry.id, [this, entry](){
+            if (cBuilding* building = cDestinationRow::building(entry)) m_TargetBuilding = building;
+            update_release_text();
+        });
     }
 
     SetButtonCallback(m_Dungeon_id, [this]() {
         m_TargetBuilding = nullptr;
-        EditTextItem("Send Girl to: The Dungeon", m_ReleaseTo_id);
-        EditTextItem("", m_RoomsFree_id);
+        update_release_text();
     });
 
     SetButtonCallback(m_ShowMoreBtn_id, [this]() {
@@ -129,10 +118,6 @@ void cScreenSlaveMarket::init(bool back)
         m_TargetBuilding = &active_building();
     }
     update_release_text();
-
-    for(const auto& btn: m_ReleaseButtons) {
-        HideWidget(btn.id, g_Game->buildings().num_buildings(btn.type) < btn.index + 1);
-    }
 
     ClearListBox(m_SlaveList_id);    // clear the list
 
@@ -295,14 +280,17 @@ void cScreenSlaveMarket::preparescreenitems(sGirl* girl)
 
 void cScreenSlaveMarket::update_release_text()
 {
-    if(!m_TargetBuilding)
-        return;
-    std::stringstream  ss;
-    ss << "Send Girl to: " << m_TargetBuilding->name();
-    EditTextItem(ss.str(), m_ReleaseTo_id);
-    ss.str("");
-    ss << "Room for " << m_TargetBuilding->free_rooms() << " more girls.";
-    EditTextItem(ss.str(), m_RoomsFree_id);
+    // the row of buildings and the dungeon under the picture, with the chosen one highlighted
+    int right = 0;
+    if (cUIWidget* image = GetWidget(m_GirlImage_id)) right = image->GetXPos() + image->GetWidth();
+    m_Destinations.update(*this, m_TargetBuilding, right);
+    EditTextItem(cDestinationRow::rooms_text(m_TargetBuilding), m_RoomsFree_id);
+
+    // the buy button says where they go
+    if (cButton* buy = GetButton(m_BuySlaveBtn_id)) {
+        std::string where = m_TargetBuilding ? m_TargetBuilding->name() : std::string("Dungeon");
+        buy->SetLabel("Buy \xE2\x86\x92 " + where, buy->GetIcon(), buy->GetStyle());
+    }
 }
 
 std::shared_ptr<cInterfaceWindow> screens::cSlavemarketScreenBase::create() {

@@ -20,6 +20,7 @@
 #pragma once
 
 #include "ScreenBase.h"
+#include "cDestinationRow.h"
 #include "Constants.h"
 #include "DungeonActions.h"
 
@@ -61,4 +62,14 @@ private:
     dungeon::sSelection selected_prisoners();
 
     cBuilding* m_ReleaseBuilding = nullptr;
+    /// the "release to" buttons: the player's buildings
+    cDestinationRow m_Destinations;
+
+public:
+    // for tests
+    const cBuilding* release_target() const { return m_ReleaseBuilding; }
+    const cDestinationRow& destinations() const { return m_Destinations; }
+    int list_id() const { return m_GirlList_id; }
+    int release_button() const { return m_ReleaseBtn_id; }
+    int rooms_text_id() const { return m_RoomsFree_id; }
 };

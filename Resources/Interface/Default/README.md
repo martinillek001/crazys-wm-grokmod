@@ -94,3 +94,12 @@ The visible widgets in `player_office_screen.xml` are Week Summary, Game Rules a
 title row, and Buy 1 / Buy 10, which it puts at the bottom of the "You" card. The other buttons are hidden and keep
 their keys (N, G, I, D, B, T, M, S, Escape); the key chips in the title row are the game's F keys. A building screen's
 "Your Office" (Escape) goes back to the office that is already open instead of opening another one.
+
+## Where bought and released girls go
+
+The slave market and the dungeon have a row of buttons under the picture or the list (`cDestinationRow`): one per
+building the player owns, with its name and icon, and on the slave market the dungeon as well. The chosen one is
+underlined and the text next to the heading says how many rooms are free there ("The dungeon has no room limit").
+The slave market's Buy button says where the girls go ("Buy → Dungeon"). The XML has the buttons Brothel0 to
+Brothel6, House, Clinic, Studio, Arena, Centre, Farm and Dungeon at the same place; the screen labels, hides and lays
+them out. The choice stays after buying or releasing.

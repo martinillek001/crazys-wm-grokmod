@@ -21,6 +21,7 @@
 
 #include "ScreenBase.h"
 #include "Constants.h"
+#include "cDestinationRow.h"
 
 namespace slave_market { class cPurchase; }
 
@@ -33,15 +34,10 @@ private:
     int sel_pos;
     void setup_callbacks() override;
 
+    /// where bought girls go; nullptr is the dungeon
     cBuilding* m_TargetBuilding = nullptr;
-
-    struct RelBtnData {
-        int id;
-        BuildingType type;
-        int index;
-    };
-
-    std::vector<RelBtnData> m_ReleaseButtons;
+    /// the "send to" buttons: the player's buildings and the dungeon
+    cDestinationRow m_Destinations;
     /// the game logic of buying girls
     std::unique_ptr<slave_market::cPurchase> m_Purchase;
 public:
@@ -58,4 +54,12 @@ public:
     int &image_num() { return ImageNum; }
     int &selected_item() { return m_SelectedGirl; }
     bool change_selected_girl(int selected);
+
+    // for tests
+    const cBuilding* target() const { return m_TargetBuilding; }
+    const cDestinationRow& destinations() const { return m_Destinations; }
+    int buy_button() const { return m_BuySlaveBtn_id; }
+    int list_id() const { return m_SlaveList_id; }
+    int dungeon_button() const { return m_Dungeon_id; }
+    int rooms_text_id() const { return m_RoomsFree_id; }
 };
