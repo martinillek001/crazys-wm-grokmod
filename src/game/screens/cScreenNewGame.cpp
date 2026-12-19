@@ -24,6 +24,7 @@
 #include "cNameList.h"
 #include "InterfaceProcesses.h"
 #include "cShop.h"
+#include "cMenuPanel.h"
 #include <sstream>
 
 extern std::string monthnames[13];
@@ -144,9 +145,18 @@ void cScreenNewGame::update_ui()
 
     SliderValue(m_PlayerBirthDay_id, g_Game->player().BirthDay());
     EditTextItem(std::to_string(g_Game->player().BirthDay()), m_PlayerBirthDayNum_id);
-    SliderValue(m_PlayerBirthDay_id, g_Game->player().BirthMonth());
+    SliderValue(m_PlayerBirthMonth_id, g_Game->player().BirthMonth());
     EditTextItem(monthnames[g_Game->player().BirthMonth()], m_PlayerBirthMonthNum_id);
     EditTextItem(cGirls::GetHoroscopeName(g_Game->player().BirthMonth(), g_Game->player().BirthDay()), m_PlayerHoroscope_id);
+}
+
+void cScreenNewGame::Draw(const CGraphics& gfx)
+{
+    // the picture, a dark panel over it, and the form on the panel
+    const int picture = get_id_optional("Background");
+    const int panel = get_id_optional("Panel");
+    draw_over_menu_panel(gfx, m_Widgets, picture >= 0 ? GetWidget(picture) : nullptr,
+                         panel >= 0 ? GetWidget(panel) : nullptr);
 }
 
 std::shared_ptr<cInterfaceWindow> screens::cNewGameBase::create() {

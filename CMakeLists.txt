@@ -61,7 +61,7 @@ install(FILES Resources/Characters/randoms.rgirlsx DESTINATION Resources/Charact
 if(NOT ${PROJECT_VERSION_TYPE} STREQUAL "alpha")
     install(DIRECTORY Resources/DefaultImages DESTINATION Resources)
 endif()
-install(FILES README.md CHANGES.md "Special Thanks.txt" gpl.txt config.xml segoeui.ttf DESTINATION .)
+install(FILES README.md CHANGES.md "Special Thanks.txt" gpl.txt config.xml DESTINATION .)
 install(TARGETS WhoreMaster lua tinyxml2)
 
 if(UNIX)

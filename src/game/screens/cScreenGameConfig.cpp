@@ -58,6 +58,13 @@ void cScreenGameConfig::init(bool back) {
         return std::strcmp(a->tag, b->tag) <= 0;
     });
 
+    const int hint = get_id_optional("RulesHint");
+    if (hint >= 0) {
+        EditTextItem(m_InGameMode ? "During a game you can change your own settings and the chances of meeting unique "
+                                    "girls. Double-click a rule to change it."
+                                  : "Double-click a rule to change it. OK keeps your changes for the new game.", hint);
+    }
+
     if(m_InGameMode) {
         erase_if(m_SettingsList, [](const sKeyValueEntry* kve){
             // user settings and the chances for meeting unique girls can be changed during the game

@@ -39,7 +39,7 @@ sThemeData::sThemeData(std::string filename) : cSimpleKeyValue("Entry", "Key", "
     using namespace IntWithBoundsFactoryFunctions;
     add_setting("list_scroll", "List Scroll", positive(3));
     add_setting("text_scroll", "Text Scroll", positive(3));
-    add_setting("font", "Font", "comic.ttf");
+    add_setting("font", "Font", "Inter-Regular.ttf");
     add_setting("ui-font", "UI Font", "Inter-Regular.ttf");
     add_setting("ui-font-medium", "UI Font Medium", "Inter-Medium.ttf");
     add_setting("ui-font-semibold", "UI Font Semibold", "Inter-SemiBold.ttf");
@@ -154,7 +154,7 @@ void cTheme::load(std::string source) {
     m_Width43 = data.get_integer("width-4-3");
     m_Height43 = data.get_integer("height-4-3");
     m_Font = data.get_str("font");
-    // a font from Resources/Fonts, or a path from the game's folder (the old themes use segoeui.ttf there)
+    // a font from Resources/Fonts, or a path from the game's folder
     if(!m_Font.empty()) {
         DirPath bundled;
         bundled << "Resources" << "Fonts" << m_Font;

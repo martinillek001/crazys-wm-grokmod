@@ -1,10 +1,11 @@
 <Screen>
     <Window     Name="GameSetup"                                                XPos="75"       YPos="14"       Width="825"    Height="740"    Border="1"  />
-    <Text       Name="ScreenHeader"             Text="Settings"                 XPos="1"        YPos="0"        Width="150"     Height="60"     FontSize="30"  />
-    <Button     Name="OkButton"                 Label="OK" Icon="check" Style="primary"                      XPos="352"      YPos="698"      Width="96"     Height="32"     Transparency="true" Tooltip="Apply" TooltipText="Use these rules and close."/>
-    <Button     Name="RevertButton"             Label="Revert" Icon="back" Style="secondary"                  XPos="497"      YPos="698"      Width="54"      Height="32"     Transparency="true" Tooltip="Revert" TooltipText="Undo the changes you made here."/>
-    <Button     Name="BackButton"               Label="Back" Icon="back" Style="secondary"                    XPos="600"      YPos="698"      Width="120"     Height="32"     Transparency="true"  PushWindow="<back>" />
-    <Button     Name="LoadBtn"                  Label="Load" Icon="load" Style="primary"                    XPos="150"      YPos="698"      Width="120"     Height="32"  Transparency="true" Tooltip="Load preset" TooltipText="Load a set of rules from Resources/Presets."/>
+    <Text       Name="ScreenHeader"             Text="Game Rules"                 XPos="15"        YPos="4"        Width="500"     Height="40"     FontSize="26"  Red="217" Green="164" Blue="65" />
+    <Text       Name="RulesHint" Text="Double-click a rule to change it. OK keeps your changes." XPos="15" YPos="48" Width="795" Height="22" FontSize="11" Color="TextMutedColor" />
+    <Button     Name="OkButton"                 Label="OK" Icon="check" Style="primary"                      XPos="15"      YPos="690"      Width="140"     Height="36"     Transparency="true" Tooltip="Apply" TooltipText="Use these rules and close."/>
+    <Button     Name="RevertButton"             Label="Revert" Icon="back" Style="secondary"                  XPos="540"      YPos="690"      Width="130"      Height="36"     Transparency="true" Tooltip="Revert" TooltipText="Undo the changes you made here."/>
+    <Button     Name="BackButton"               Label="Back" Icon="back" Style="secondary"                    XPos="680"      YPos="690"      Width="130"     Height="36"     Transparency="true"  PushWindow="<back>" />
+    <Button     Name="LoadBtn"                  Label="Load Preset" Icon="load" Style="secondary"                    XPos="165"      YPos="690"      Width="130"     Height="36"  Transparency="true" Tooltip="Load preset" TooltipText="Load a set of rules from Resources/Presets."/>
 
     <ListBox    Name="SettingsList"                                                 XPos="15"       YPos="80"       Width="795"     Height="548"    FontSize="10"       RowHeight="21"      Border="1"          Events="true"      Multi="true"   ShowHeaders="true"   HeaderDiv="true"   HeaderClicksSort="false"   >
         <Column     Name="Name"               Header="Name"                  Offset="0" />

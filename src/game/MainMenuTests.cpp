@@ -5,6 +5,7 @@
  * a graphics card. If the video cannot be initialized, the tests do nothing. If the environment variable WM_UI_SHOTS is
  * set to a folder, screenshots are written there.
  */
+#include <algorithm>
 #include <cstdio>
 #include <cstdlib>
 #include <ctime>
@@ -16,17 +17,22 @@
 #include <SDL.h>
 #include "doctest.h"
 #include "IGame.h"
+#include "character/cPlayer.h"
 #include "SavesList.h"
+#include "sConfig.h"
 #include "interface/CGraphics.h"
 #include "interface/cTheme.h"
 #include "interface/cWindowManager.h"
 #include "screens/cScreenLoadGame.hpp"
 #include "screens/cScreenMainMenu.h"
+#include "screens/cScreenSettings.h"
+#include "screens/cScreenNewGame.h"
 #include "widgets/IListBox.h"
 #include "interface/cInterfaceObject.h"
 
 extern std::unique_ptr<IGame> g_Game;
 extern std::string g_ReturnText;
+extern cConfig cfg;
 
 namespace {
     class cEmptyScreen : public cInterfaceWindow {
@@ -209,5 +215,69 @@ TEST_CASE("main menu and load game on small screens") {
         window_manager().push("Load Game");
         window_manager().UpdateCurrent();
         ui.save(std::string("load_game_") + std::to_string(w) + "x" + std::to_string(h) + "_" + theme);
+    }
+}
+
+TEST_CASE("settings: the window size is picked from a list") {
+    // the list: common sizes that fit on the screen, the screen's own size and the current one, the smallest first
+    auto sizes = cScreenSettings::offered_sizes({1920, 1080}, {1500, 1000});
+    REQUIRE_FALSE(sizes.empty());
+    CHECK(sizes.front() == sWindowSize{1024, 768});
+    CHECK(std::find(sizes.begin(), sizes.end(), sWindowSize{1920, 1080}) != sizes.end());
+    CHECK(std::find(sizes.begin(), sizes.end(), sWindowSize{1500, 1000}) != sizes.end());
+    CHECK(std::find(sizes.begin(), sizes.end(), sWindowSize{2560, 1440}) == sizes.end());
+    CHECK(std::is_sorted(sizes.begin(), sizes.end(), [](const sWindowSize& a, const sWindowSize& b) {
+        return a.width != b.width ? a.width < b.width : a.height < b.height; }));
+    CHECK(cScreenSettings::offered_sizes({0, 0}, {1366, 768}).back() == sWindowSize{3840, 2160});
+    CHECK(cScreenSettings::shape_of({1920, 1080}) == "16:9");
+    CHECK(cScreenSettings::shape_of({1366, 768}) == "16:9");
+    CHECK(cScreenSettings::shape_of({1920, 1200}) == "16:10");
+    CHECK(cScreenSettings::shape_of({1024, 768}) == "4:3");
+    CHECK(cScreenSettings::shape_of({3440, 1440}) == "21:9");
+    CHECK(cScreenSettings::shape_of({1000, 1000}).empty());
+
+    for (auto size : {std::make_pair(1920, 1080), std::make_pair(1024, 768)}) {
+        sMenuUi ui(true, size.first, size.second);
+        if (!ui.ok) return;
+        auto settings = std::make_shared<cScreenSettings>();
+        window_manager().add_window(settings);      // replaces the empty "Settings" of the menu
+        window_manager().push("Settings");
+        window_manager().UpdateCurrent();
+        // no choice of theme any more, and the size of the window is in the list
+        CHECK(settings->get_id_optional("ThemeList") < 0);
+        CHECK(settings->get_id_optional("PreferDefault") < 0);
+        IListBox& list = *settings->GetListBox(settings->size_list());
+        CHECK(list.NumItems() == (int)settings->sizes().size());
+        const int current = settings->GetSelectedItemFromList(settings->size_list());
+        REQUIRE(current >= 0);
+        CHECK(settings->sizes()[current] == sWindowSize{cfg.width(), cfg.height()});
+        // picking another size fills in the width and the height
+        const int other = current == 0 ? 1 : 0;
+        if (other < (int)settings->sizes().size()) {
+            settings->SetSelectedItemInList(settings->size_list(), other, true, true);
+            CHECK(settings->GetEditBoxText(settings->get_id_optional("WindowWidth")) ==
+                  std::to_string(settings->sizes()[other].width));
+            CHECK(settings->GetEditBoxText(settings->get_id_optional("WindowHeight")) ==
+                  std::to_string(settings->sizes()[other].height));
+            settings->SetSelectedItemInList(settings->size_list(), current, true, true);
+        }
+        ui.save("settings_" + std::to_string(size.first) + "x" + std::to_string(size.second));
+    }
+}
+
+TEST_CASE("new game: the form on a panel, the sliders show the birthday") {
+    for (auto size : {std::make_pair(1920, 1080), std::make_pair(1024, 768)}) {
+        sMenuUi ui(true, size.first, size.second);
+        if (!ui.ok) return;
+        auto screen = std::make_shared<cScreenNewGame>();
+        window_manager().add_window(screen);   // replaces the empty "New Game"
+        window_manager().push("New Game");
+        window_manager().UpdateCurrent();
+        REQUIRE(g_Game);
+        // the month slider used to stay on January while the day slider showed the month
+        CHECK(screen->SliderValue(screen->get_id_optional("PlayerBirthMonth")) == g_Game->player().BirthMonth());
+        CHECK(screen->SliderValue(screen->get_id_optional("PlayerBirthDay")) == g_Game->player().BirthDay());
+        CHECK(screen->get_id_optional("Panel") >= 0);
+        ui.save("new_game_" + std::to_string(size.first) + "x" + std::to_string(size.second));
     }
 }

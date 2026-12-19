@@ -28,6 +28,7 @@ public:
     cScreenNewGame();
 
     void init(bool back) override;
+    void Draw(const CGraphics& gfx) override;
 
     void update_ui();
 
