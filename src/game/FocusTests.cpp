@@ -265,10 +265,15 @@ TEST_CASE("Tab over a real screen") {
     window_manager().PopAll();
     window_manager().push(screen->name());
 
-    press(SDLK_TAB);
-    CHECK(screen->GetFocusedWidget() == screen->GetWidget(screen->get_id("Next Week")));
+    // the office's own Next Week is hidden, since the HUD bar has it, so Tab skips it
+    cUIWidget* next_week = screen->GetWidget(screen->get_id("Next Week"));
+    REQUIRE(next_week);
+    CHECK(next_week->IsHidden());
     press(SDLK_TAB);
     CHECK(screen->GetFocusedWidget() == screen->GetWidget(screen->get_id("Turn Summary")));
+    press(SDLK_TAB);
+    CHECK(screen->GetFocusedWidget() != screen->GetWidget(screen->get_id("Turn Summary")));
+    CHECK(screen->GetFocusedWidget() != next_week);
     ui.save("focus_office");
     // Shift+Tab from the first widget goes to the last one
     press(SDLK_TAB, KMOD_LSHIFT);

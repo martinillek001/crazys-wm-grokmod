@@ -53,6 +53,9 @@ private:
     void register_id(int id, std::string name);
     /// Reads the optional attributes `Tooltip` (title), `TooltipText` (longer text) and `Shortcut` (key name) of a widget.
     void read_tooltip(int id, const tinyxml2::XMLElement& el);
+    /// Reads the optional `HotKey` attribute of a button (an SDL key name such as "Escape" or "N"). A button without it
+    /// that leads back (`PushWindow="<back>"` or the name `BackButton`) gets the Escape key.
+    void read_button_hotkey(int id, const tinyxml2::XMLElement& el, const std::string& name);
     /*
      *    XML reading stuff
      */

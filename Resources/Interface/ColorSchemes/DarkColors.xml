@@ -73,6 +73,8 @@
     <Color Name = "ButtonText"                          R="242" G="236" B="228"/>
     <Color Name = "ButtonTextPrimary"                   R="20"  G="17"  B="26"/>
     <Color Name = "ButtonTextDisabled"                  R="154" G="143" B="165"/>
+    <Color Name = "ButtonTextSelected"                  R="217" G="164" B="65"/>
+    <Color Name = "NavText"                             R="185" G="175" B="194"/>
 </InterfaceColors>
 
 <!--

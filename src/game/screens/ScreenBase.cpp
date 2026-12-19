@@ -71,19 +71,11 @@ cTurnSummaryBase::cTurnSummaryBase() : cGameWindow("TurnSummary.xml") { };
 
 void cTurnSummaryBase::set_ids() {
     m_BackBtn_id         = get_id("BackButton");
-    m_Background_id      = get_id("Background");
-    m_Category_id        = get_id("Category");
-    m_CurrentBrothel_id  = get_id("CurrentBrothel");
-    m_Event_id           = get_id("Event");
-    m_GoTo_id            = get_id("GoTo");
-    m_ImagePath_id       = get_id("ImagePath");
-    m_Item_id            = get_id("Item");
-    m_LabelDesc_id       = get_id("LabelDesc");
-    m_LabelEvent_id      = get_id("LabelEvent");
-    m_LabelItem_id       = get_id("LabelItem");
-    m_NextBtn_id         = get_id("NextButton");
-    m_NextWeek_id        = get_id("NextWeek");
-    m_PrevBtn_id         = get_id("PrevButton");
+    m_ContinueBtn_id     = get_id("ContinueButton");
+    m_EventImage_id      = get_id("EventImage");
+    m_FightBtn_id        = get_id("FightButton");
+    m_OpenBtn_id         = get_id("OpenButton");
+    m_PlaceBtn_id        = get_id("PlaceButton");
 
     setup_callbacks();
 }
@@ -253,7 +245,6 @@ void cGangsScreenBase::set_ids() {
     m_BuyNetsBtn20_id    = get_id("BuyNetsButton20");
     m_BuyNetsBtn_id      = get_id("BuyNetsButton");
     m_Catacombs_id       = get_id("Catacombs");
-    m_ControlCatacombs_id = get_id("ControlCatacombs");
     m_FireArrow_id       = get_id("FireArrow");
     m_GangFireBtn_id     = get_id("GangFireButton");
     m_GangGetsBeast_id   = get_id("GangGetsBeast");
@@ -331,21 +322,14 @@ cGirlManagementBaseBase::cGirlManagementBaseBase() : cInterfaceWindowXML("girl_m
 void cGirlManagementBaseBase::set_ids() {
     m_BackBtn_id         = get_id("BackButton");
     m_CurrentBrothel_id  = get_id("CurrentBrothel");
-    m_DayBtn_id          = get_id("DayButton");
     m_FireBtn_id         = get_id("FireButton");
     m_FreeSlaveBtn_id    = get_id("FreeSlaveButton");
     m_GirlDescription_id = get_id("GirlDescription");
     m_GirlImage_id       = get_id("GirlImage");
-    m_Gold_id            = get_id("Gold");
     m_JobDescription_id  = get_id("JobDescription");
-    m_JobHeader_id       = get_id("JobHeader");
-    m_JobList_id         = get_id("JobList");
-    m_JobTypeDescription_id = get_id("JobTypeDescription");
-    m_JobTypeHeader_id   = get_id("JobTypeHeader");
-    m_JobTypeList_id     = get_id("JobTypeList");
+    m_KeyHints_id        = get_id("KeyHints");
     m_NextBtn_id         = get_id("NextButton");
     m_NextWeek_id        = get_id("Next Week");
-    m_NightBtn_id        = get_id("NightButton");
     m_PrevBtn_id         = get_id("PrevButton");
     m_SellSlaveBtn_id    = get_id("SellSlaveButton");
     m_TransferBtn_id     = get_id("TransferButton");
@@ -748,30 +732,13 @@ void cSlavemarketScreenBase::set_ids() {
 cTownScreenBase::cTownScreenBase() : cGameWindow("town_screen.xml") { };
 
 void cTownScreenBase::set_ids() {
-    m_Arena_id           = get_id("Arena");
     m_BackBtn_id         = get_id("BackButton");
-    m_Bank_id            = get_id("Bank");
-    m_Brothel0_id        = get_id("Brothel0");
-    m_Brothel1_id        = get_id("Brothel1");
-    m_Brothel2_id        = get_id("Brothel2");
-    m_Brothel3_id        = get_id("Brothel3");
-    m_Brothel4_id        = get_id("Brothel4");
-    m_Brothel5_id        = get_id("Brothel5");
-    m_Brothel6_id        = get_id("Brothel6");
-    m_Centre_id          = get_id("Centre");
-    m_Clinic_id          = get_id("Clinic");
-    m_CurrentBrothel_id  = get_id("CurrentBrothel");
-    m_Farm_id            = get_id("Farm");
     m_GirlImage_id       = get_id("GirlImage");
-    m_House_id           = get_id("House");
-    m_MayorsOffice_id    = get_id("MayorsOffice");
     m_NextWeek_id        = get_id("Next Week");
-    m_Prison_id          = get_id("Prison");
-    m_Shop_id            = get_id("Shop");
-    m_SlaveMarket_id     = get_id("SlaveMarket");
-    m_Studio_id          = get_id("Studio");
-    m_TownMap_id         = get_id("TownMap");
+    m_ShowActiveBtn_id   = get_id("ShowActiveButton");
     m_WalkBtn_id         = get_id("WalkButton");
+    m_ZoomInBtn_id       = get_id("ZoomInButton");
+    m_ZoomOutBtn_id      = get_id("ZoomOutButton");
 
     setup_callbacks();
 }

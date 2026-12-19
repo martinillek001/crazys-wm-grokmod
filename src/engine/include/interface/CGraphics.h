@@ -61,6 +61,8 @@ public:
 
     SDL_Renderer* GetRenderer();
     void RenderTexture(SDL_Texture* texture, SDL_Rect* src, SDL_Rect* dst);
+    /// Fills a rectangle of the screen with a colour.
+    void FillRect(const SDL_Rect& rect, const sColor& color);
 
 private:
     // scaling

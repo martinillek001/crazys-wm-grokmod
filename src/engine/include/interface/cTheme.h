@@ -59,6 +59,14 @@ public:
     void load(std::string source);
     void set_screen_size(int width, int height);
 
+    /// Height of the HUD bar at the top of the game screens: 56 kit layout pixels.
+    int hud_height() const;
+    /// Makes calc_y and calc_h map the theme's base height onto `height` screen rows instead of the whole screen,
+    /// and puts the layout's origin at the row `top`, e.g. so that a screen fits below the HUD. A height of 0 or
+    /// less goes back to the whole screen. calc_y gives coordinates relative to the origin; add layout_top().
+    void set_layout_area(int top, int height);
+    int layout_top() const { return m_LayoutTop; }
+
     std::string get_image(const std::string& dir, const std::string& filename) const;
 
     /// Tries to get the color for a UI element. If lookup is not found, fallback is returned
@@ -83,6 +91,10 @@ private:
     int m_BaseHeight;
     int m_ScreenWidth = 0;
     int m_ScreenHeight = 0;
+    int m_LayoutTop = 0;
+    int m_LayoutHeight = 0;     //!< 0: the whole screen
+
+    int layout_height() const { return m_LayoutHeight > 0 ? m_LayoutHeight : m_ScreenHeight; }
 
     std::string m_Font;
     std::string m_UIFonts[4];

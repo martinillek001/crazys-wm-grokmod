@@ -1,20 +1,12 @@
 <Screen Name="Turn Summary">
-<Window     Name="Turn Summary"                             XPos="10"       YPos="14"       Width="1005"    Height="740"    Border="1"  />
-<Text       Name="CurrentBrothel"       Text=""             XPos="7"       YPos="2"        Width="592"     Height="32"     FontSize="11"  />
-
-<ListBox    Name="Category"                                 XPos="7"       YPos="30"       Width="150"     Height="102"   FontSize="10" RowHeight="19"  Border="1"          Events="true" Multi="false"  />
-<Text       Name="LabelItem"            Text="Item"         XPos="7"       YPos="140"      Width="150"     Height="20"    FontSize="11"  />
-<ListBox    Name="Item"                                     XPos="7"       YPos="160"      Width="150"     Height="161"   FontSize="10" RowHeight="19"  Border="1"          Events="true" Multi="false"  />
-<Text       Name="LabelEvent"           Text="Event"        XPos="7"       YPos="330"      Width="150"     Height="20"    FontSize="11"  />
-<ListBox    Name="Event"                                    XPos="7"       YPos="350"      Width="150"     Height="380"   FontSize="10" RowHeight="19"  Border="1"          Events="true" Multi="false"  />
-
-<Image      Name="Background"           File=""             XPos="157"      YPos="10"       Width="690"     Height="720"    MinWidth="240" MinHeight="320"/>
-<Text       Name="ImagePath"            Text=""             XPos="157"      YPos="710"     Width="1293"     Height="12"    FontSize="9"/>
-
-<Text       Name="LabelDesc"            Text=""             XPos="847"     YPos="50"       Width="150"     Height="550"    FontSize="9"  />
-<Button     Name="NextWeek"             Label="Next Week" Icon="next-week" Style="primary"    XPos="862"     YPos="10"       Width="120"     Height="32"     Transparency="true" Tooltip="End the week" TooltipText="Your girls work, gangs do their missions and you get the weekly report. The game saves first; hold Ctrl to skip the save."/>
-<Button     Name="PrevButton"           Label="Prev" Icon="arrow-left" Style="secondary"        XPos="861"     YPos="650"      Width="54"      Height="32"     Transparency="true" />
-<Button     Name="NextButton"           Label="Next" Icon="arrow-right" Style="secondary" IconPosition="right"        XPos="930"     YPos="650"      Width="54"      Height="32"     Transparency="true" />
-<Button     Name="GoTo"                 Label="Go To Selected" Icon="chevron-right" Style="secondary" IconPosition="right"        XPos="862"     YPos="600"      Width="120"     Height="32"     Transparency="true" Tooltip="Go to" TooltipText="Open the girl or gang selected in the list."/>
-<Button     Name="BackButton"           Label="Back" Icon="back" Style="secondary"        XPos="847"     YPos="690"      Width="150"     Height="40"     Transparency="true" PushWindow="<back>"/>
+<!-- The week summary. The screen draws its three panels itself (cSummaryFeed): the filters on the left, the events of
+     the week in the middle, the selected one on the right. These widgets sit in the right panel, where the screen
+     puts them: the event's picture, the buttons that open what it is about, and Continue. -->
+<Window     Name="Turn Summary"                                             XPos="0"        YPos="0"        Width="1920"    Height="1080"    Border="0"  />
+<Image      Name="EventImage"           File=""                             XPos="1284"     YPos="200"      Width="592"     Height="360"    MinWidth="300" MinHeight="300" />
+<Button     Name="OpenButton"           Label="Open" Icon="girls" Style="secondary"                       XPos="1284"     YPos="900"      Width="290"     Height="44"     Transparency="true" />
+<Button     Name="PlaceButton"          Label="Go to" Icon="map-pin" Style="secondary"                    XPos="1586"     YPos="900"      Width="290"     Height="44"     Transparency="true" />
+<Button     Name="FightButton"          Label="See the fight" Icon="bolt" Style="secondary"               XPos="1284"     YPos="850"      Width="290"     Height="44"     Transparency="true" Tooltip="See the fight" TooltipText="Every round of the fight, one message after the other." />
+<Button     Name="ContinueButton"       Label="Continue" Icon="check" Style="primary"                     XPos="1620"     YPos="990"      Width="180"     Height="48"     Transparency="true" HotKey="Return" PushWindow="<back>" Tooltip="Continue" TooltipText="Back to where you were. Escape does the same." />
+<Button     Name="BackButton"           Label="Back" Icon="back" Style="secondary"                        XPos="1620"     YPos="990"      Width="180"     Height="48"     Transparency="true" PushWindow="<back>" Hidden="true" />
 </Screen>

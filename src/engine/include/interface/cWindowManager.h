@@ -78,6 +78,17 @@ public:
 
     CGraphics& GetGraphics();
     const cTheme& GetTheme() const;
+    /// For changing the layout area while a screen is loaded (see cTheme::set_layout_area).
+    cTheme& EditTheme();
+
+    // HUD
+    /// Sets the window that is drawn as the HUD bar above every window that has HasHud() set, and loads it.
+    void SetHud(std::shared_ptr<cInterfaceWindow> hud);
+    cInterfaceWindow* GetHud() const { return m_Hud.get(); }
+    /// The HUD is drawn: the screen at the bottom of the visible windows has it.
+    bool IsHudShown() const;
+    /// The HUD is drawn and takes input: no dialog or menu is open above its screen.
+    bool IsHudActive() const;
     /// The images of the new interface (panels, tooltips, toasts), loaded when first needed.
     cUIKit& GetUIKit();
 
@@ -112,6 +123,15 @@ public:
     void PushNotice(const std::string& message, int color);
     /// The toasts that are on the screen, oldest first.
     std::vector<sToast> GetVisibleToasts() const;
+    /// Every toast also goes into this log, so that it can be read again later (the HUD's bell).
+    const cToastLog& GetToastLog() const { return m_ToastLog; }
+    void MarkToastsRead() { m_ToastLog.MarkRead(); }
+    /// Takes the toasts off the screen, e.g. because the player reads them in the log. The log keeps them.
+    void DismissToasts();
+    /// Empties the log, e.g. when another game starts.
+    void ClearToastLog() { m_ToastLog.Clear(); }
+    /// Tells when a toast came, e.g. "Week 3", for the log. Without it, entries have no stamp.
+    void SetToastStamp(std::function<std::string()> stamp) { m_ToastStamp = std::move(stamp); }
 
     std::shared_ptr<cModalWindow> GetModalWindow();
 
@@ -165,11 +185,20 @@ private:
 
     // toasts
     cToastQueue m_Toasts;
+    cToastLog m_ToastLog;
+    std::function<std::string()> m_ToastStamp;
     std::unique_ptr<cToastView> m_ToastView;
     std::vector<SDL_Rect> m_ToastRects;     // where the toasts were drawn last
     bool m_ClickOnToast = false;            // a click that started on a toast also ends there
     int ToastAt(int x, int y) const;
     void DrawToasts();
+
+    // HUD
+    std::shared_ptr<cInterfaceWindow> m_Hud;
+    bool m_ClickOnHud = false;              // a click that started on the HUD also ends there
+    /// The bottom of the windows that are drawn: the last window that is not transparent.
+    cInterfaceWindow* BaseWindow() const;
+    bool HudTakesMouseAt(int x, int y) const;
 
     // keyboard focus
     bool m_FocusVisible = false;

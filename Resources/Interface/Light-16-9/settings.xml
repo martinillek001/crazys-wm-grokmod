@@ -1,32 +1,32 @@
 <Screen Name="Settings">
 <Window     Name="Settings"                                                 XPos="257"       YPos="20"       Width="1406"    Height="1041"    Border="1"  />
 <Text       Name="ScreenHeader"             Text="Settings"                 XPos="3"        YPos="0"        Width="281"     Height="84"     FontSize="56"  />
-<Button     Name="OkButton"                 Label="OK" Icon="check" Style="primary"                      XPos="661"      YPos="982"      Width="180"     Height="45"     Transparency="true"/>
-<Button     Name="RevertButton"             Label="Revert" Icon="back" Style="secondary"                  XPos="932"      YPos="982"      Width="101"      Height="45"     Transparency="true"/>
+<Button     Name="OkButton"                 Label="OK" Icon="check" Style="primary"                      XPos="661"      YPos="982"      Width="180"     Height="45"     Transparency="true" Tooltip="Save settings" />
+<Button     Name="RevertButton"             Label="Revert" Icon="back" Style="secondary"                  XPos="932"      YPos="982"      Width="101"      Height="45"     Transparency="true" Tooltip="Undo changes" TooltipText="Go back to the settings as they were when you opened this screen." />
 <Button     Name="BackButton"               Label="Back" Icon="back" Style="secondary"                    XPos="1124"      YPos="973"      Width="267"     Height="53"     Transparency="true" ReplaceWindow="Main Menu"/>
 
 <Text       Name="CharactersLabel"          Text="Characters"               XPos="14"       YPos="115"      Width="141"     Height="28"     FontSize="17"  />
 <Text       Name="SavesLabel"               Text="Saves"                    XPos="14"       YPos="145"      Width="141"     Height="28"     FontSize="17"  />
 <Text       Name="DefaultImagesLabel"       Text="DefaultImages"            XPos="14"       YPos="175"      Width="141"     Height="28"     FontSize="17"  />
 <Text       Name="ItemsLabel"               Text="Items"                    XPos="14"       YPos="205"      Width="141"     Height="28"     FontSize="17"  />
-<EditBox    Name="Characters"                                               XPos="155"      YPos="112"      Width="422"     Height="28"     FontSize="17" Border="1"  />
-<EditBox    Name="Saves"                                                    XPos="155"      YPos="142"      Width="422"     Height="28"     FontSize="17" Border="1"  />
-<EditBox    Name="DefaultImages"                                            XPos="155"      YPos="172"      Width="422"     Height="28"     FontSize="17" Border="1"  />
-<EditBox    Name="Items"                                                    XPos="155"      YPos="202"      Width="422"     Height="28"     FontSize="17" Border="1"  />
+<EditBox    Name="Characters"                                               XPos="155"      YPos="112"      Width="422"     Height="28"     FontSize="17" Border="1" Tooltip="Folder: characters" />
+<EditBox    Name="Saves"                                                    XPos="155"      YPos="142"      Width="422"     Height="28"     FontSize="17" Border="1" Tooltip="Folder: saves" />
+<EditBox    Name="DefaultImages"                                            XPos="155"      YPos="172"      Width="422"     Height="28"     FontSize="17" Border="1" Tooltip="Folder: default images" />
+<EditBox    Name="Items"                                                    XPos="155"      YPos="202"      Width="422"     Height="28"     FontSize="17" Border="1" Tooltip="Folder: items" />
 <Checkbox   Name="PreferDefault"            Text="Prefer Default"           XPos="365"      YPos="239"      Width="22"      Height="22"     FontSize="17" LeftOrRight="false" />
 
 <Text       Name="ThemeLabel"               Text="Theme"                    XPos="14"       YPos="309"      Width="141"     Height="28"     FontSize="17"  />
 <ListBox    Name="ThemeList"                                                XPos="155"      YPos="309"      Width="295"     Height="84"     FontSize="17" RowHeight="28"   Border="1" Events="true" Multi="false" />
-<Checkbox   Name="Fullscreen"               Text="Fullscreen"               XPos="84"       YPos="408"      Width="22"      Height="22"     FontSize="17" LeftOrRight="false" />
+<Checkbox   Name="Fullscreen"               Text="Fullscreen"               XPos="84"       YPos="408"      Width="22"      Height="22"     FontSize="17" LeftOrRight="false" Tooltip="Fullscreen" />
 
 <Text       Name="WidthLabel"               Text="Window Width"             XPos="14"       YPos="450"      Width="141"     Height="28"     FontSize="17"  />
 <Text       Name="HeightLabel"              Text="Window Height"            XPos="14"       YPos="480"      Width="141"     Height="28"     FontSize="17"  />
-<EditBox    Name="WindowWidth"                                              XPos="155"      YPos="450"      Width="422"     Height="28"     FontSize="17"  Border="1"  />
-<EditBox    Name="WindowHeight"                                             XPos="155"      YPos="480"      Width="422"     Height="28"     FontSize="17"  Border="1"  />
+<EditBox    Name="WindowWidth"                                              XPos="155"      YPos="450"      Width="422"     Height="28"     FontSize="17"  Border="1" Tooltip="Window width" TooltipText="In pixels, used when the game is not in fullscreen." />
+<EditBox    Name="WindowHeight"                                             XPos="155"      YPos="480"      Width="422"     Height="28"     FontSize="17"  Border="1" Tooltip="Window height" TooltipText="In pixels, used when the game is not in fullscreen." />
 
 <Text       Name="StyleLabel"             Text="Image Style Preferences"    XPos="14"       YPos="525"      Width="240"     Height="28"     FontSize="20"  />
-<Checkbox   Name="DrawingsCB"             Text="Drawings / 2D"              XPos="34"       YPos="560"      Width="22"      Height="22"     FontSize="17" LeftOrRight="false" />
-<Checkbox   Name="RenderingsCB"           Text="Renderings / 3D"            XPos="34"       YPos="590"      Width="22"      Height="22"     FontSize="17" LeftOrRight="false" />
-<Checkbox   Name="PhotosCB"               Text="Photos"                     XPos="34"       YPos="620"      Width="22"      Height="22"     FontSize="17" LeftOrRight="false" />
+<Checkbox   Name="DrawingsCB"             Text="Drawings / 2D"              XPos="34"       YPos="560"      Width="22"      Height="22"     FontSize="17" LeftOrRight="false" Tooltip="Prefer drawings" TooltipText="Image styles you prefer. Images in other styles are only shown when a girl has none in a preferred style." />
+<Checkbox   Name="RenderingsCB"           Text="Renderings / 3D"            XPos="34"       YPos="590"      Width="22"      Height="22"     FontSize="17" LeftOrRight="false" Tooltip="Prefer 3D renderings" TooltipText="Image styles you prefer. Images in other styles are only shown when a girl has none in a preferred style." />
+<Checkbox   Name="PhotosCB"               Text="Photos"                     XPos="34"       YPos="620"      Width="22"      Height="22"     FontSize="17" LeftOrRight="false" Tooltip="Prefer photos" TooltipText="Image styles you prefer. Images in other styles are only shown when a girl has none in a preferred style." />
 
 </Screen>

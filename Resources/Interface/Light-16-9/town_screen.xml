@@ -1,28 +1,12 @@
 <Screen Name="Town">
-<Window     Name="Town Screen Window"                                       XPos="18"       YPos="20"       Width="1883"    Height="1041"    Border="1"  />
-<Image      Name="TownMap"              File="townmap.png"                  XPos="14"       YPos="14"       Width="1451"    Height="1012"    Dir="Backdrops" />
-    <Button     Name="Next Week"            Label="Next Week" Icon="next-week" Style="primary"            XPos="1546"     YPos="14"       Width="240"     Height="48" Tooltip="End the week" TooltipText="Your girls work, gangs do their missions and you get the weekly report. The game saves first; hold Ctrl to skip the save."/>
-<Button     Name="BackButton"           Label="Back" Icon="back" Style="secondary"                        XPos="1588"     YPos="970"      Width="281"     Height="56"     Transparency="true"  PushWindow="<back>"/>
-<Button     Name="WalkButton"           Label="Walk Around Town" Icon="walk" Style="secondary"                  XPos="1616"     YPos="844"      Width="225"     Height="45"     Transparency="true" Tooltip="Walk around town" TooltipText="Once a week. You may meet a girl who wants to work for you."/>
-
-<Text       Name="CurrentBrothel"       Text=""                             XPos="1470"     YPos="70"       Width="422"     Height="45"  FontSize="22"  />
-<Button     Name="SlaveMarket"          Image="SlaveMarket"     Disabled="" XPos="770"      YPos="608"      Width="67"      Height="68"  Transparency="true" PushWindow="Slave Market" Tooltip="Slave market" TooltipText="Buy slaves."/>
-<Button     Name="Shop"                 Image="Shop"            Disabled="" XPos="1006"     YPos="518"      Width="67"      Height="68"  Transparency="true" Tooltip="Shop" TooltipText="Buy and sell items."/>
-<Button     Name="MayorsOffice"         Image="MayorsOffice"    Disabled="" XPos="992"      YPos="30"       Width="67"      Height="68"  Transparency="true" PushWindow="Mayor" Tooltip="Mayor's office" TooltipText="See who has influence in town and set your bribes."/>
-<Button     Name="Bank"                 Image="Bank"            Disabled="" XPos="1169"     YPos="134"       Width="67"      Height="68"  Transparency="true" PushWindow="Bank" Tooltip="Bank" TooltipText="Deposit and withdraw gold."/>
-<Button     Name="House"                Image="House"           Disabled="" XPos="399"      YPos="592"      Width="67"      Height="68"  Transparency="true" Tooltip="Your house"/>
-<Button     Name="Prison"               Image="Prison"          Disabled="" XPos="1228"     YPos="266"      Width="67"      Height="68"  Transparency="true" PushWindow="Prison" Tooltip="Prison" TooltipText="Pay for the release of a prisoner. She then works for you."/>
-<Button     Name="Clinic"               Image="Clinic"          Disabled="" XPos="725"      YPos="104"       Width="67"      Height="68"  Transparency="true"/>
-<Button     Name="Studio"               Image="Studio"          Disabled="" XPos="207"      YPos="356"      Width="67"      Height="68"  Transparency="true"/>
-<Button     Name="Arena"                Image="Arena"           Disabled="" XPos="741"      YPos="769"      Width="67"      Height="68"  Transparency="true"/>
-<Button     Name="Centre"               Image="Centre"          Disabled="" XPos="873"      YPos="326"      Width="67"      Height="68"  Transparency="true"/>
-<Button     Name="Farm"                 Image="Farm"            Disabled="" XPos="1214"     YPos="844"      Width="67"      Height="68"  Transparency="true"/>
-<Button     Name="Brothel0"             Image="Brothel"         Disabled="" XPos="680"      YPos="415"      Width="67"      Height="68"  Transparency="true"/>
-<Button     Name="Brothel1"             Image="Brothel2"        Disabled="" XPos="992"      YPos="637"      Width="67"      Height="68"  Transparency="true"/>
-<Button     Name="Brothel2"             Image="Brothel3"        Disabled="" XPos="696"      YPos="281"      Width="67"      Height="68"  Transparency="true"/>
-<Button     Name="Brothel3"             Image="Brothel4"        Disabled="" XPos="843"      YPos="207"      Width="67"      Height="68"  Transparency="true"/>
-<Button     Name="Brothel4"             Image="Brothel5"        Disabled="" XPos="1051"     YPos="326"      Width="67"      Height="68"  Transparency="true"/>
-<Button     Name="Brothel5"             Image="Brothel6"        Disabled="" XPos="1332"     YPos="89"       Width="67"      Height="68"  Transparency="true"/>
-<Button     Name="Brothel6"             Image="Brothel7"        Disabled="" XPos="592"      YPos="45"       Width="67"      Height="68"  Transparency="true"/>
+<!-- The town map fills the screen below the HUD. The screen draws it itself (cTownMap): the buildings, who owns them,
+     and a card with the details of the building that was clicked. These buttons float over the map. -->
+<Window     Name="Town Screen Window"                                       XPos="0"        YPos="0"        Width="1920"    Height="1080"    Border="0"  />
+<Button     Name="Next Week"            Label="Next Week" Icon="next-week" Style="primary"            XPos="1546"     YPos="14"       Width="240"     Height="48" Tooltip="End the week" TooltipText="Your girls work, gangs do their missions and you get the weekly report. The game saves first; hold Ctrl to skip the save." HotKey="N" Hidden="true" />
+<Button     Name="BackButton"           Label="Back" Icon="back" Style="secondary"                        XPos="1588"     YPos="970"      Width="281"     Height="56"     Transparency="true"  PushWindow="<back>" Hidden="true"/>
+<Button     Name="WalkButton"           Label="Walk Around Town" Icon="walk" Style="secondary"            XPos="24"       YPos="1002"     Width="250"     Height="48"     Transparency="true" Tooltip="Walk around town" TooltipText="Once a week. You may meet a girl who wants to work for you."/>
+<Button     Name="ShowActiveButton"     Icon="map-pin" Style="secondary"                                  XPos="1736"     YPos="1002"     Width="48"      Height="48"     Transparency="true" Tooltip="Show your active building" TooltipText="Moves the map to the building that the other screens show." HotKey="Home"/>
+<Button     Name="ZoomOutButton"        Icon="minus" Style="secondary"                                    XPos="1792"     YPos="1002"     Width="48"      Height="48"     Transparency="true" Tooltip="Zoom out" TooltipText="Or turn the mouse wheel over the map." HotKey="-"/>
+<Button     Name="ZoomInButton"         Icon="plus" Style="secondary"                                     XPos="1848"     YPos="1002"     Width="48"      Height="48"     Transparency="true" Tooltip="Zoom in" TooltipText="Or turn the mouse wheel over the map." HotKey="="/>
 <Image      Name="GirlImage"            File=""                             XPos="1462"     YPos="100"       Width="408"     Height="562" Hidden="true"  />
 </Screen>

@@ -48,22 +48,21 @@
 <Button     Name="BuyHealPotButton"     Label="Buy" Icon="buy" Style="secondary"                         XPos="1609"      YPos="591"      Width="101"      Height="45" Tooltip="Buy 1 healing potion" TooltipText="Gangs use them to heal their men after fights. You can keep up to 200."/>
 <Button     Name="BuyHealPotButton10"   Label="Buy 10" Icon="buy" Style="secondary"                       XPos="1609"      YPos="647"      Width="101"      Height="45" Tooltip="Buy 10 healing potions" TooltipText="Gangs use them to heal their men after fights. You can keep up to 200."/>
 <Button     Name="BuyHealPotButton20"   Label="Buy 20" Icon="buy" Style="secondary"                       XPos="1733"      YPos="647"      Width="101"      Height="45" Tooltip="Buy 20 healing potions" TooltipText="Gangs use them to heal their men after fights. You can keep up to 200."/>
-<Checkbox   Name="AutoBuyHealToggle"    Text="Auto Buy"                     XPos="1729"      YPos="600"      Width="22"      Height="22" FontSize="17"  />
+<Checkbox   Name="AutoBuyHealToggle"    Text="Auto Buy"                     XPos="1729"      YPos="600"      Width="22"      Height="22" FontSize="17" Tooltip="Auto buy healing potions" TooltipText="Every week, buy potions back up to the number you have now." />
 
 <Text       Name="NetDescription"       Text="Nets (5g each): 0"            XPos="1588"      YPos="773"      Width="281"     Height="45" FontSize="18"  />
 <Button     Name="BuyNetsButton"        Label="Buy" Icon="buy" Style="secondary"                         XPos="1609"      YPos="802"      Width="101"      Height="45" Tooltip="Buy 1 net" TooltipText="Gangs use nets to catch girls when kidnapping, recapturing runaways or exploring the catacombs. You can keep up to 60."/>
 <Button     Name="BuyNetsButton10"      Label="Buy 10" Icon="buy" Style="secondary"                       XPos="1609"      YPos="858"      Width="101"      Height="45" Tooltip="Buy 10 nets" TooltipText="Gangs use nets to catch girls when kidnapping, recapturing runaways or exploring the catacombs. You can keep up to 60."/>
 <Button     Name="BuyNetsButton20"      Label="Buy 20" Icon="buy" Style="secondary"                       XPos="1733"      YPos="858"      Width="101"      Height="45" Tooltip="Buy 20 nets" TooltipText="Gangs use nets to catch girls when kidnapping, recapturing runaways or exploring the catacombs. You can keep up to 60."/>
-<Checkbox   Name="AutoBuyNetsToggle"    Text="Auto Buy"                     XPos="1729"      YPos="811"      Width="22"      Height="22" FontSize="17"  />
+<Checkbox   Name="AutoBuyNetsToggle"    Text="Auto Buy"                     XPos="1729"      YPos="811"      Width="22"      Height="22" FontSize="17" Tooltip="Auto buy nets" TooltipText="Every week, buy nets back up to the number you have now." />
 
 
-<Checkbox   Name="ControlCatacombs"     Text=" "                            XPos="169"       YPos="914"      Width="22"      Height="22" FontSize="17"  />
 <Text       Name="Catacombs" Text="Catacombs Missions: Get What Percents"   XPos="211"       YPos="914"      Width="562"     Height="22" FontSize="18"  />
-<Slider     Name="GirlsPercSlider"                                          XPos="176"       YPos="949"      Width="633"     MinValue="0"        MaxValue="100" Value="0" Increment="10" LiveUpdate="true" Hidden="false" Disabled="false"  />
+<Slider     Name="GirlsPercSlider"                                          XPos="176"       YPos="949"      Width="633"     MinValue="0"        MaxValue="100" Value="0" Increment="10" LiveUpdate="true" Hidden="false" Disabled="false" Tooltip="Catacomb loot: girls" TooltipText="What gangs on catacomb missions try to bring back: girls up to the first handle, items up to the second, beasts for the rest." />
 <Text       Name="GangGetsGirls"        Text="Girls : 34%"                  XPos="176"       YPos="968"      Width="211"     Height="22" FontSize="18"  />
 <Text       Name="GangGetsItems"        Text="Items : 33%"                  XPos="387"      YPos="968"      Width="211"     Height="22" FontSize="18"  />
 <Text       Name="GangGetsBeast"        Text="Beast : 33%"                  XPos="597"      YPos="968"      Width="211"     Height="22" FontSize="18"  />
-<Slider     Name="ItemsPercSlider"                                          XPos="176"       YPos="1005"      Width="633"     MinValue="0"        MaxValue="100" Value="0" Increment="10" LiveUpdate="true" Hidden="false" Disabled="false"  />
+<Slider     Name="ItemsPercSlider"                                          XPos="176"       YPos="1005"      Width="633"     MinValue="0"        MaxValue="100" Value="0" Increment="10" LiveUpdate="true" Hidden="false" Disabled="false" Tooltip="Catacomb loot: items" TooltipText="What gangs on catacomb missions try to bring back: girls up to the first handle, items up to the second, beasts for the rest." />
 
 <Button     Name="BackButton"           Label="Back" Icon="back" Style="secondary"                        XPos="1588"      YPos="970"      Width="281"     Height="56"       PushWindow="<back>" />
 </Screen>

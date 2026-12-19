@@ -1,0 +1,570 @@
+/*
+ * Tests for the week summary: the feed of the week's events (what needs attention first, the filters, the selection,
+ * the keys, the picture on the whole screen) and the buttons that open the girl, the building or the gangs. Drawing
+ * uses SDL's "dummy" video driver, so it needs neither a display nor a graphics card. If the video cannot be
+ * initialized, the tests do nothing. If the environment variable WM_UI_SHOTS is set to a folder, screenshots are
+ * written there.
+ */
+#include <algorithm>
+#include <cstdlib>
+#include <map>
+#include <memory>
+#include <string>
+#include <SDL.h>
+#include "doctest.h"
+#include "IGame.h"
+#include "cGangs.h"
+#include "cGangManager.hpp"
+#include "cRival.h"
+#include "buildings/cBuildingManager.h"
+#include "buildings/cDungeon.h"
+#include "buildings/brothel/cBrothel.h"
+#include "buildings/house/cHouse.h"
+#include "character/sGirl.h"
+#include "character/cGirlPool.h"
+#include "cGirls.h"
+#include "interface/CGraphics.h"
+#include "interface/cTheme.h"
+#include "interface/cTooltip.h"
+#include "interface/cWindowManager.h"
+#include "screens/cScreenTurnSummary.h"
+#include "screens/cSummaryFeed.h"
+#include "screens/cHud.h"
+#include "widgets/cButton.h"
+#include "widgets/cImageItem.h"
+
+extern std::unique_ptr<IGame> g_Game;
+
+namespace {
+    class cEmptyScreen : public cInterfaceWindow {
+    public:
+        explicit cEmptyScreen(std::string name) : cInterfaceWindow(std::move(name)) {}
+        void process() override {}
+    };
+
+    struct sSilentSink : public IMessageSink {
+        void message(const std::string& text, int) override { messages.push_back(text); }
+        void error(const std::string&) override {}
+        std::vector<std::string> messages;
+    };
+
+    int kit_px(int value) { return window_manager().GetTheme().ui_px(value); }
+
+    std::shared_ptr<sGirl> make_girl(const char* first, const char* last) {
+        auto girl = std::make_shared<sGirl>(false);
+        girl->SetName(first, "", last);
+        girl->set_stat(STAT_HEALTH, 100);
+        girl->set_stat(STAT_HAPPINESS, 100);
+        return girl;
+    }
+
+    /// A game with a brothel, a house, girls, a gang, a prisoner and a rival, each with something to report.
+    struct sSummaryUi {
+        explicit sSummaryUi(bool reports = true) {
+            previous = std::move(g_Game);
+            g_Game = IGame::CreateGame();
+            sink = std::make_shared<sSilentSink>();
+            g_Game->set_message_sink(sink);
+            g_Game->NewGame([](std::string) {});
+            brothel = &g_Game->buildings().AddBuilding(std::unique_ptr<cBuilding>(new sBrothel()));
+            brothel->m_NumRooms = 20;
+            brothel->set_name("The Golden Rose");
+            brothel->set_background_image("Brothel0.jpg");
+            house = &g_Game->buildings().AddBuilding(std::unique_ptr<cBuilding>(new sHouse()));
+            house->m_NumRooms = 20;
+            house->set_name("Your House");
+            if (reports) add_reports();
+
+            SDL_setenv("SDL_VIDEODRIVER", "dummy", 1);
+            SDL_setenv("SDL_AUDIODRIVER", "dummy", 1);
+            if (!gfx.InitGraphics("test", 1920, 1080, false)) return;
+            auto theme = std::make_unique<cTheme>();
+            theme->load("Default");
+            gfx.SetTheme(*theme);
+            InitInterface(&gfx, std::move(theme));
+            window_manager().SetActiveBuilding(brothel);
+            window_manager().SetHud(std::make_shared<cHud>());
+            for (const char* name : {"Office", "Building Management", "Girl Details", "Gangs", "Dungeon"}) {
+                auto empty = std::make_shared<cEmptyScreen>(name);
+                empty->SetHasHud(true);
+                window_manager().add_window(empty);
+            }
+            auto made = std::make_shared<cScreenTurnSummary>();
+            made->SetHasHud(true);
+            screen = made.get();
+            window_manager().add_window(made);
+            window_manager().PopAll();
+            window_manager().push("Office");
+            window_manager().push("Turn Summary");
+            window_manager().UpdateCurrent();
+            ok = true;
+        }
+        ~sSummaryUi() {
+            if (ok) ShutdownInterface();
+            g_Game = std::move(previous);
+        }
+
+        void add_reports() {
+            brothel->AddMessage("Busy week. 212 customers came, and the bar was full every night.", EVENT_SUMMARY);
+            brothel->AddMessage("The building is getting filthy. Nobody is assigned as Cleaner.", EVENT_WARNING);
+
+            auto ivy = make_girl("Ivy", "Thorne");
+            ivy->AddMessage("Ivy worked as a whore in the brothel.\nShe served 6 customers.", EImageBaseType::PROFILE, EVENT_DAYSHIFT);
+            ivy->AddMessage("A customer turned violent. Ivy's health fell to 22.", EImageBaseType::PROFILE, EVENT_DANGER);
+            brothel->add_girl(ivy);
+            auto mela = make_girl("Mela", "Ross");
+            mela->AddMessage("Mela refused to work as a Masseuse tonight.", EImageBaseType::PROFILE, EVENT_NOWORK);
+            brothel->add_girl(mela);
+            auto lyra = make_girl("Lyra", "Vale");
+            lyra->AddMessage("Lyra sang in the bar.", EImageBaseType::PROFILE, EVENT_DAYSHIFT);
+            lyra->AddMessage("Lyra had a great night. The bar was full.", EImageBaseType::PROFILE, EVENT_NIGHTSHIFT);
+            lyra->AddMessage("Lyra reached level 3.", EImageBaseType::PROFILE, EVENT_LEVELUP);
+            brothel->add_girl(lyra);
+            auto quiet = make_girl("Nora", "Still");
+            brothel->add_girl(quiet);     // nothing to report: not in the feed
+
+            auto gang = std::make_unique<sGang>("The Red Fist");
+            gang->GetEvents().AddMessage("The Red Fist fought off a rival gang.\nThey lost 2 men.",
+                                         EVENT_GANG, std::make_shared<CombatReport>(CombatReport{{"Round 1", "Round 2"}}));
+            g_Game->gang_manager().AddGang(std::move(gang));
+
+            auto prisoner = make_girl("Sable", "Night");
+            prisoner->AddMessage("Sable spent the week in chains.", EImageBaseType::PROFILE, EVENT_DUNGEON);
+            g_Game->dungeon().AddGirl(prisoner, DUNGEON_GIRLWHIM);
+
+            g_Game->rivals().AddMessage("The Black Hand bribed the city watch.", EVENT_RIVAL);
+        }
+
+        cSummaryFeed& feed() { return screen->feed(); }
+        std::string top() { return window_manager().GetWindow()->name(); }
+        /// The entry with this title, or -1.
+        int entry(const std::string& title) {
+            const auto& entries = feed().entries();
+            for (std::size_t i = 0; i < entries.size(); ++i) {
+                if (entries[i].title == title) return (int)i;
+            }
+            return -1;
+        }
+        std::string selected() {
+            int s = feed().Selected();
+            return s < 0 ? std::string() : feed().entries()[s].title;
+        }
+        std::vector<std::string> visible() {
+            std::vector<std::string> titles;
+            for (int e : feed().Visible()) titles.push_back(feed().entries()[e].title);
+            return titles;
+        }
+        cUIWidget* widget(int id) { return screen->GetWidget(id); }
+        std::string label(int id) { return screen->GetButton(id)->GetLabel(); }
+        bool shown(int id) { return !widget(id)->IsHidden(); }
+
+        void move(int x, int y) { window_manager().UpdateMouseMovement(x, y); }
+        void down(int x, int y) { move(x, y); window_manager().OnMouseClick(x, y, true); }
+        void up(int x, int y) { move(x, y); window_manager().OnMouseClick(x, y, false); }
+        void click(int x, int y) { down(x, y); up(x, y); }
+        void click(const SDL_Rect& r) { REQUIRE(r.w > 0); click(r.x + r.w / 2, r.y + r.h / 2); }
+        void click(cUIWidget* w) { REQUIRE(w); click(SDL_Rect{w->GetXPos(), w->GetYPos(), w->GetWidth(), w->GetHeight()}); }
+        void press(SDL_Keycode key, Uint16 mod = KMOD_NONE) {
+            SDL_Keysym sym{SDL_GetScancodeFromKey(key), key, mod, 0};
+            window_manager().OnKeyEvent(sym, true);
+            window_manager().OnKeyEvent(sym, false);
+        }
+        void save(const std::string& name) {
+            const char* folder = std::getenv("WM_UI_SHOTS");
+            window_manager().UpdateCurrent();
+            if (!folder) return;
+            SDL_Renderer* renderer = gfx.GetRenderer();
+            SDL_SetRenderDrawColor(renderer, 20, 17, 26, 255);
+            SDL_RenderClear(renderer);
+            window_manager().Draw();
+            SDL_Surface* shot = SDL_CreateRGBSurfaceWithFormat(0, 1920, 1080, 32, SDL_PIXELFORMAT_ARGB8888);
+            SDL_RenderReadPixels(renderer, nullptr, SDL_PIXELFORMAT_ARGB8888, shot->pixels, shot->pitch);
+            SDL_SaveBMP(shot, (std::string(folder) + "/" + name + ".bmp").c_str());
+            SDL_FreeSurface(shot);
+        }
+
+        CGraphics gfx;
+        bool ok = false;
+        std::unique_ptr<IGame> previous;
+        std::shared_ptr<sSilentSink> sink;
+        cBuilding* brothel = nullptr;
+        cBuilding* house = nullptr;
+        cScreenTurnSummary* screen = nullptr;
+    };
+}
+
+TEST_CASE("the week summary shows what needs attention first") {
+    sSummaryUi ui;
+    if (!ui.ok) return;
+    cSummaryFeed& feed = ui.feed();
+
+    // one line for each building, girl, gang and prisoner with all their reports, and one for the rivals
+    CHECK(feed.entries().size() == 7);
+    CHECK(ui.entry("Nora Still") < 0);
+    int lyra = ui.entry("Lyra Vale");
+    REQUIRE(lyra >= 0);
+    CHECK(feed.entries()[lyra].reports.size() == 3);
+    CHECK(feed.entries()[lyra].reports[1].label == "Night shift");
+    CHECK(feed.entries()[lyra].tone() == EFeedTone::GOOD);
+    CHECK(feed.entries()[lyra].tag.empty() == false);
+    int rose = ui.entry("The Golden Rose");
+    REQUIRE(rose >= 0);
+    CHECK(feed.entries()[rose].kind == EFeedKind::BUILDING);
+    CHECK(feed.entries()[rose].tag == "Brothel");
+    REQUIRE(feed.entries()[rose].reports.size() == 2);
+    // warnings first
+    CHECK(feed.entries()[rose].reports[0].label == "Warning");
+    CHECK(feed.entries()[rose].reports[1].label == "Summary");
+
+    // dangers, then warnings, then each building with its girls, then gangs, the dungeon and the rivals
+    std::vector<std::string> order = ui.visible();
+    REQUIRE(order.size() == 7);
+    CHECK(order[0] == "Ivy Thorne");
+    CHECK(order[1] == "The Golden Rose");
+    CHECK(order[2] == "Mela Ross");
+    CHECK(order[3] == "Lyra Vale");
+    CHECK(order[4] == "The Red Fist");
+    CHECK(order[5] == "Sable Night");
+    CHECK(order[6] == "Your rivals");
+
+    // the first one is open, on its worst report
+    CHECK(ui.selected() == "Ivy Thorne");
+    int ivy = ui.entry("Ivy Thorne");
+    CHECK(feed.SelectedReport() == 1);
+    CHECK(feed.entries()[ivy].reports[1].tone == EFeedTone::DANGER);
+    CHECK(feed.Count(sFeedFilter::important_only()) == 3);
+
+    // its buttons open her, and her building
+    CHECK(ui.shown(ui.screen->open_button()));
+    CHECK(ui.label(ui.screen->open_button()) == "Open Ivy");
+    CHECK(ui.shown(ui.screen->place_button()));
+    CHECK(ui.label(ui.screen->place_button()) == "Go to The Golden Rose");
+    CHECK_FALSE(ui.shown(ui.screen->fight_button()));
+    CHECK(ui.shown(ui.screen->continue_button()));
+
+    // everything sits in its panel, below the HUD
+    const int bar = window_manager().GetTheme().hud_height();
+    CHECK(feed.LeftRect().y >= bar);
+    CHECK(feed.LeftRect().x + feed.LeftRect().w < feed.CenterRect().x);
+    CHECK(feed.CenterRect().x + feed.CenterRect().w < feed.RightRect().x);
+    CHECK(feed.RightRect().x + feed.RightRect().w <= 1920);
+    SDL_Rect row = feed.ButtonRow();
+    cUIWidget* open = ui.widget(ui.screen->open_button());
+    CHECK(open->GetYPos() == row.y);
+    CHECK(open->GetXPos() >= feed.RightRect().x);
+    ui.save("summary_feed");
+}
+
+TEST_CASE("the week summary filters") {
+    sSummaryUi ui;
+    if (!ui.ok) return;
+    cSummaryFeed& feed = ui.feed();
+
+    SUBCASE("number keys pick a type, and the same key shows everything again") {
+        ui.press(SDLK_2);
+        CHECK(feed.filter() == sFeedFilter::kind(EFeedKind::GIRL));
+        CHECK(ui.visible() == std::vector<std::string>{"Ivy Thorne", "Mela Ross", "Lyra Vale"});
+        ui.save("summary_filter_girls");
+        ui.press(SDLK_2);
+        CHECK(feed.filter() == sFeedFilter::all());
+        ui.press(SDLK_3);
+        CHECK(ui.visible() == std::vector<std::string>{"The Red Fist"});
+        CHECK(ui.selected() == "The Red Fist");
+        ui.press(SDLK_0);
+        CHECK(ui.visible().size() == 7);
+    }
+    SUBCASE("I shows only what is important") {
+        ui.press(SDLK_i);
+        CHECK(feed.filter() == sFeedFilter::important_only());
+        CHECK(ui.visible().size() == 3);
+        ui.press(SDLK_i);
+        CHECK(ui.visible().size() == 7);
+    }
+    SUBCASE("a click on a building shows its reports and girls") {
+        ui.click(feed.FilterRect(sFeedFilter::section(0)));
+        CHECK(feed.filter() == sFeedFilter::section(0));
+        CHECK(ui.visible() == std::vector<std::string>{"Ivy Thorne", "The Golden Rose", "Mela Ross", "Lyra Vale"});
+        // the house has nothing this week
+        CHECK(feed.Count(sFeedFilter::section(1)) == 0);
+        ui.click(feed.FilterRect(sFeedFilter::all()));
+        CHECK(ui.visible().size() == 7);
+    }
+    SUBCASE("Q and E step through the filters") {
+        CHECK(feed.filter() == sFeedFilter::all());
+        ui.press(SDLK_q);
+        CHECK(feed.filter() == sFeedFilter::important_only());
+        ui.press(SDLK_q);
+        CHECK(feed.filter() == sFeedFilter::important_only());
+        ui.press(SDLK_e);
+        ui.press(SDLK_e);
+        CHECK(feed.filter() == sFeedFilter::kind(EFeedKind::BUILDING));
+    }
+    SUBCASE("a filter without entries says so") {
+        ui.press(SDLK_4);
+        CHECK(ui.visible() == std::vector<std::string>{"Sable Night"});
+        ui.click(feed.FilterRect(sFeedFilter::section(1)));
+        CHECK(ui.visible().empty());
+        CHECK(feed.Selected() == -1);
+        CHECK_FALSE(ui.shown(ui.screen->open_button()));
+        CHECK_FALSE(ui.shown(ui.screen->image_widget()));
+        ui.save("summary_empty_filter");
+    }
+}
+
+TEST_CASE("the week summary keys move through the entries and reports") {
+    sSummaryUi ui;
+    if (!ui.ok) return;
+    cSummaryFeed& feed = ui.feed();
+    REQUIRE(ui.selected() == "Ivy Thorne");
+
+    ui.press(SDLK_s);
+    std::string second = ui.selected();
+    CHECK(second != "Ivy Thorne");
+    ui.press(SDLK_UP);
+    CHECK(ui.selected() == "Ivy Thorne");
+    ui.press(SDLK_UP);
+    CHECK(ui.selected() == "Ivy Thorne");
+
+    // A and D switch between her reports
+    CHECK(feed.SelectedReport() == 1);
+    ui.press(SDLK_a);
+    CHECK(feed.SelectedReport() == 0);
+    ui.press(SDLK_a);
+    CHECK(feed.SelectedReport() == 0);
+    ui.press(SDLK_RIGHT);
+    CHECK(feed.SelectedReport() == 1);
+
+    // a click on a chip too
+    ui.click(feed.ChipRect(0));
+    CHECK(feed.SelectedReport() == 0);
+
+    ui.press(SDLK_END);
+    CHECK(ui.selected() == "Your rivals");
+    // rivals lead nowhere: no buttons, and Space does nothing
+    CHECK_FALSE(ui.shown(ui.screen->open_button()));
+    CHECK_FALSE(ui.shown(ui.screen->place_button()));
+    ui.press(SDLK_SPACE);
+    CHECK(ui.top() == "Turn Summary");
+    ui.press(SDLK_HOME);
+    CHECK(ui.selected() == "Ivy Thorne");
+}
+
+TEST_CASE("the week summary opens what an entry is about") {
+    sSummaryUi ui;
+    if (!ui.ok) return;
+    cSummaryFeed& feed = ui.feed();
+
+    SUBCASE("Space opens the girl, and coming back keeps the place") {
+        ui.press(SDLK_s);
+        ui.press(SDLK_s);
+        std::string third = ui.selected();
+        feed.Select(ui.entry("Lyra Vale"), 2);
+        ui.press(SDLK_SPACE);
+        CHECK(ui.top() == "Girl Details");
+        REQUIRE(window_manager().GetActiveGirl());
+        CHECK(window_manager().GetActiveGirl()->FullName() == "Lyra Vale");
+        window_manager().Pop();
+        CHECK(ui.top() == "Turn Summary");
+        CHECK(ui.selected() == "Lyra Vale");
+        CHECK(feed.SelectedReport() == 2);
+    }
+    SUBCASE("a double click on a building opens it") {
+        window_manager().SetActiveBuilding(ui.house);
+        int rose = ui.entry("The Golden Rose");
+        SDL_Rect r = feed.RowRect(rose);
+        REQUIRE(r.w > 0);
+        ui.click(r.x + kit_px(40), r.y + r.h / 2);
+        CHECK(ui.selected() == "The Golden Rose");
+        CHECK(ui.top() == "Turn Summary");
+        CHECK(ui.label(ui.screen->open_button()) == "Go to The Golden Rose");
+        CHECK_FALSE(ui.shown(ui.screen->place_button()));
+        ui.click(r.x + kit_px(40), r.y + r.h / 2);
+        CHECK(ui.top() == "Building Management");
+        CHECK(window_manager().GetActiveBuilding() == ui.brothel);
+    }
+    SUBCASE("Go to on a line opens it at once") {
+        int gang = ui.entry("The Red Fist");
+        ui.click(feed.GoRect(gang));
+        CHECK(ui.top() == "Gangs");
+    }
+    SUBCASE("the gang's fight can be read round by round") {
+        feed.Select(ui.entry("The Red Fist"));
+        window_manager().UpdateCurrent();
+        CHECK(ui.shown(ui.screen->fight_button()));
+        CHECK(ui.label(ui.screen->open_button()) == "Open gangs");
+        ui.click(ui.widget(ui.screen->fight_button()));
+        // the rounds come as messages over the summary
+        CHECK(ui.top() != "Turn Summary");
+    }
+    SUBCASE("a prisoner opens her, or the dungeon") {
+        feed.Select(ui.entry("Sable Night"));
+        window_manager().UpdateCurrent();
+        CHECK(ui.label(ui.screen->open_button()) == "Open Sable");
+        CHECK(ui.label(ui.screen->place_button()) == "Open the dungeon");
+        ui.click(ui.widget(ui.screen->place_button()));
+        CHECK(ui.top() == "Dungeon");
+    }
+    SUBCASE("Enter continues to where the player was") {
+        ui.press(SDLK_RETURN);
+        CHECK(ui.top() == "Office");
+    }
+    SUBCASE("Escape too") {
+        ui.press(SDLK_ESCAPE);
+        CHECK(ui.top() == "Office");
+    }
+}
+
+TEST_CASE("the week summary shows a report's picture on the whole screen") {
+    sSummaryUi ui;
+    if (!ui.ok) return;
+    cSummaryFeed& feed = ui.feed();
+    feed.Select(ui.entry("The Golden Rose"), 1);
+    window_manager().UpdateCurrent();
+    REQUIRE(feed.HasPicture());
+    auto* image = ui.screen->GetImage(ui.screen->image_widget());
+    REQUIRE(image);
+    CHECK(ui.shown(ui.screen->image_widget()));
+    CHECK(image->GetImageFileName().find("Brothel0.jpg") != std::string::npos);
+    const int small_w = image->GetWidth();
+    CHECK(image->GetXPos() >= feed.RightRect().x);
+    ui.save("summary_building_report");
+
+    // a click on the picture: the whole screen
+    ui.click(feed.ImageRect());
+    CHECK(feed.IsFullscreen());
+    window_manager().UpdateCurrent();
+    CHECK(image->GetWidth() > small_w * 2);
+    ui.save("summary_picture_full");
+    // a key does not reach the screen below
+    ui.press(SDLK_RETURN);
+    CHECK_FALSE(feed.IsFullscreen());
+    CHECK(ui.top() == "Turn Summary");
+
+    // F and Escape
+    ui.press(SDLK_f);
+    CHECK(feed.IsFullscreen());
+    ui.press(SDLK_ESCAPE);
+    CHECK_FALSE(feed.IsFullscreen());
+    CHECK(ui.top() == "Turn Summary");
+    ui.press(SDLK_f);
+    ui.click(500, 500);
+    CHECK_FALSE(feed.IsFullscreen());
+    CHECK(ui.top() == "Turn Summary");
+
+    // the gang's report has no picture
+    feed.Select(ui.entry("The Red Fist"));
+    window_manager().UpdateCurrent();
+    CHECK_FALSE(feed.HasPicture());
+    CHECK_FALSE(ui.shown(ui.screen->image_widget()));
+    ui.press(SDLK_f);
+    CHECK_FALSE(feed.IsFullscreen());
+}
+
+TEST_CASE("the week summary tooltips") {
+    sSummaryUi ui;
+    if (!ui.ok) return;
+    cSummaryFeed& feed = ui.feed();
+    const void* key = nullptr;
+    sTooltipContent content;
+    SDL_Rect important = feed.FilterRect(sFeedFilter::important_only());
+    REQUIRE(important.w > 0);
+    CHECK(ui.screen->GetCustomTooltip(important.x + 10, important.y + 10, key, content));
+    CHECK(content.title == "Important only");
+    CHECK(content.shortcut == "I");
+    // the numbers at the top explain themselves
+    SDL_Rect c = feed.CenterRect();
+    bool found = false;
+    for (int x = c.x; x < c.x + c.w && !found; x += 20) {
+        if (ui.screen->GetCustomTooltip(x, c.y + 110, key, content) && content.title == "Building profit") found = true;
+    }
+    CHECK(found);
+}
+
+TEST_CASE("the week summary scrolls a long week") {
+    sSummaryUi ui(false);
+    if (!ui.ok) return;
+    for (int i = 0; i < 30; ++i) {
+        auto girl = make_girl("Girl", std::to_string(i).c_str());
+        girl->AddMessage("A quiet night.", EImageBaseType::PROFILE, EVENT_NIGHTSHIFT);
+        ui.brothel->add_girl(girl);
+    }
+    ui.screen->rebuild(true);
+    cSummaryFeed& feed = ui.feed();
+    REQUIRE(feed.Visible().size() == 30);
+    CHECK(feed.Scroll() == 0);
+    int last = feed.Visible().back();
+    CHECK(feed.RowRect(last).w == 0);
+
+    // the wheel over the feed
+    SDL_Rect c = feed.CenterRect();
+    window_manager().UpdateMouseMovement(c.x + c.w / 2, c.y + c.h / 2);
+    window_manager().OnMouseWheel(c.x + c.w / 2, c.y + c.h / 2, true);
+    CHECK(feed.Scroll() > 0);
+
+    // the selection stays in view
+    ui.press(SDLK_END);
+    CHECK(feed.Selected() == last);
+    SDL_Rect r = feed.RowRect(last);
+    CHECK(r.w > 0);
+    CHECK(r.h == window_manager().GetTheme().ui_px(64));
+    ui.press(SDLK_HOME);
+    CHECK(feed.Scroll() == 0);
+    ui.save("summary_long");
+}
+
+TEST_CASE("the week summary of an empty week") {
+    sSummaryUi ui(false);
+    if (!ui.ok) return;
+    CHECK(ui.feed().entries().empty());
+    CHECK(ui.feed().Selected() == -1);
+    CHECK_FALSE(ui.shown(ui.screen->open_button()));
+    CHECK(ui.shown(ui.screen->continue_button()));
+    ui.save("summary_nothing");
+}
+
+TEST_CASE("the week summary of real weeks") {
+    sSummaryUi ui(false);
+    if (!ui.ok) return;
+    const JOBS jobs[] = {JOB_WHOREBROTHEL, JOB_BARMAID, JOB_WAITRESS, JOB_MASSEUSE, JOB_CLEANING, JOB_SECURITY};
+    for (int i = 0; i < 12; ++i) {
+        auto girl = g_Game->girl_pool().CreateRandomGirl(SpawnReason::RECRUITED, 20);
+        REQUIRE(girl);
+        ui.brothel->add_girl(girl);
+        girl->m_DayJob = jobs[i % 6];
+        girl->m_NightJob = jobs[(i + 1) % 6];
+    }
+    std::map<EFeedTone, int> tones;
+    for (int week = 1; week <= 3; ++week) {
+        // as the HUD does it: the summary is already open while the week is played
+        REQUIRE_NOTHROW(g_Game->NextWeek());
+        window_manager().PopAll();
+        window_manager().push("Office");
+        window_manager().push("Turn Summary");
+        window_manager().UpdateCurrent();
+        cSummaryFeed& feed = ui.feed();
+        CHECK(feed.entries().size() > 0);
+        CHECK(feed.Selected() >= 0);
+        // every girl who worked reported something, and her entry opens her
+        int girls = feed.Count(sFeedFilter::kind(EFeedKind::GIRL));
+        CHECK(girls > 0);
+        for (const auto& entry : feed.entries()) {
+            for (const auto& report : entry.reports) ++tones[report.tone];
+            // a shift is one report, with what it made
+            if (entry.kind == EFeedKind::GIRL) {
+                CHECK(std::count_if(entry.reports.begin(), entry.reports.end(),
+                                    [](const sFeedReport& r) { return r.label == "Night shift"; }) <= 1);
+            }
+        }
+        ui.press(SDLK_2);
+        CHECK(feed.Visible().size() == (std::size_t)girls);
+        ui.press(SDLK_SPACE);
+        CHECK(ui.top() == "Girl Details");
+        window_manager().Pop();
+        CHECK(ui.top() == "Turn Summary");
+        ui.press(SDLK_END);
+        ui.press(SDLK_d);
+        ui.save("summary_real_week_" + std::to_string(week));
+    }
+    // most of a week is quiet: the important part stays short
+    CHECK(tones[EFeedTone::NEUTRAL] > tones[EFeedTone::WARNING] + tones[EFeedTone::DANGER]);
+}

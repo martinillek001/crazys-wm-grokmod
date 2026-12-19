@@ -1,5 +1,6 @@
 #include <algorithm>
 #include "BuildingScreenManagement.h"
+#include "cJobPicker.h"
 #include "interface/cWindowManager.h"
 #include "buildings/cBuilding.h"
 #include "widgets/IListBox.h"
@@ -21,11 +22,22 @@ namespace settings {
 
 extern    bool            g_AltKeys;    // New hotkeys --PP
 
+namespace {
+    const char* const DAY_COLUMN = "DayJob";
+    const char* const NIGHT_COLUMN = "NightJob";
+
+    bool shift_allows(const sJobInfo& info, bool night) {
+        return !(info.Shift == EJobShift::DAY && night) && !(info.Shift == EJobShift::NIGHT && !night);
+    }
+}
+
 
 IBuildingScreenManagement::IBuildingScreenManagement(BuildingType type, const char * base_file) :
-        cGameWindow(base_file), m_Type(type)
+        cGameWindow(base_file), m_Type(type), m_JobPicker(std::make_unique<cJobPicker>())
 {
 }
+
+IBuildingScreenManagement::~IBuildingScreenManagement() = default;
 
 
 void IBuildingScreenManagement::process()
@@ -78,43 +90,6 @@ void IBuildingScreenManagement::ViewSelectedGirl()
     }
 }
 
-void IBuildingScreenManagement::RefreshJobList()
-{
-    ClearListBox(joblist_id);
-    int job_filter = GetSelectedItemFromList(jobtypelist_id);
-    if (job_filter == -1) return;
-
-    // populate Jobs listbox with jobs in the selected category
-    for (auto i : g_Game->job_manager().get_filter((EJobFilter)job_filter).Contents)
-    {
-        if (g_Game->job_manager().get_job_name(i).empty()) continue;
-        if (g_Game->job_manager().get_job(i)->get_info().Shift == EJobShift::DAY && Day0Night1 ||
-            g_Game->job_manager().get_job(i)->get_info().Shift == EJobShift::NIGHT && !Day0Night1) {
-            continue;
-        }
-        int color = COLOR_NEUTRAL;
-        if(selected_girl && !g_Game->job_manager().get_job(i)->IsJobValid(*selected_girl, Day0Night1)) {
-            color = COLOR_NEUTRAL2;
-        }
-        AddToListBox(joblist_id, i, jobname_with_count((JOBS)i, Day0Night1), color);
-    }
-
-    if (selected_girl)
-    {
-        JOBS sel_job = selected_girl->get_job(Day0Night1);
-        SetSelectedItemInList(joblist_id, sel_job, false);
-
-        std::string change_msg = job_change_message(*selected_girl, selected_girl->m_DayJob);
-        if (!change_msg.empty())
-        {
-            change_msg = "\n** " + change_msg;
-        }
-
-        EditTextItem(g_Game->job_manager().get_job_info(sel_job).Description + change_msg, jobdesc_id);
-        SetSelectedItemText(joblist_id, sel_job, jobname_with_count((JOBS)sel_job, Day0Night1));
-    }
-}
-
 void IBuildingScreenManagement::on_select_girl(int selection)
 {
     if (selection != -1)
@@ -132,9 +107,6 @@ void IBuildingScreenManagement::on_select_girl(int selection)
         DisableWidget(sellslave_id, !slavefound);
 
         DisableWidget(viewdetails_id, false);
-        RefreshSelectedJobType();
-        // refusal chances in the job list depend on the selected girl
-        RefreshJobList();
     }
     else
     {
@@ -143,9 +115,9 @@ void IBuildingScreenManagement::on_select_girl(int selection)
         DisableWidget(sellslave_id, true);
         DisableWidget(viewdetails_id, true);
         selected_girl = nullptr;
-        RefreshJobList();
     }
 
+    update_job_description();
     update_image();
 }
 
@@ -155,19 +127,11 @@ void IBuildingScreenManagement::set_ids() {
     girllist_id  = get_id("GirlList");
 
     viewdetails_id = get_id("ViewDetailsButton");
-    gold_id      = get_id("Gold");
     firegirl_id  = get_id("FireButton");
     freeslave_id = get_id("FreeSlaveButton");
     sellslave_id = get_id("SellSlaveButton");
 
-    day_id       = get_id("DayButton");
-    night_id     = get_id("NightButton");
-
-    jobtypelist_id = get_id("JobTypeList");
-    joblist_id     = get_id("JobList");
     jobdesc_id     = get_id("JobDescription");
-    jobtypehead_id = get_id("JobTypeHeader");
-    jobtypedesc_id = get_id("JobTypeDescription");
     curbrothel_id  = get_id("CurrentBrothel");
 
     auto next_week_id = get_id("Next Week");
@@ -196,86 +160,179 @@ void IBuildingScreenManagement::set_ids() {
     SetButtonCallback(freeslave_id, [this](){  free_girls(); });
     SetButtonCallback(sellslave_id, [this](){  fire_girls(); });
 
-    SetButtonCallback(day_id, [this](){ SetShift(SHIFT_DAY); });
-    SetButtonCallback(night_id, [this](){ SetShift(SHIFT_NIGHT); });
-    SetButtonHotKey(day_id, SDLK_z);
-    SetButtonHotKey(night_id, SDLK_c);
-
-    SetListBoxSelectionCallback(jobtypelist_id, [this](int selection) {
-        if (selection == -1) EditTextItem("Nothing Selected", jobtypedesc_id);
-        else
-        {
-            RefreshJobList();    // populate Jobs listbox with jobs in the selected category
-            EditTextItem(get_job_description((EJobFilter)selection), jobtypedesc_id);
-        }
+    // the jobs are changed in the table: a click on a job cell opens the job list, the keys work on the active shift
+    AddKeyCallback(SDLK_z, [this]() { SetShift(SHIFT_DAY); });
+    AddKeyCallback(SDLK_c, [this]() { SetShift(SHIFT_NIGHT); });
+    AddKeyCallback(SDLK_e, [this]() { step_job(-1); });
+    AddKeyCallback(SDLK_q, [this]() { step_job(1); });
+    AddKeyCallback(SDLK_w, [this]() { step_job_type(-1); });
+    AddKeyCallback(SDLK_s, [this]() { step_job_type(1); });
+    AddKeyCallback(SDLK_RETURN, [this]() {
+        int row = GetSelectedItemFromList(girllist_id);
+        if (row >= 0) open_job_picker(row, Day0Night1);
     });
-    SetListBoxHotKeys(jobtypelist_id, SDLK_w, SDLK_s);
 
-    SetListBoxSelectionCallback(joblist_id, [this](int selection) { on_select_job(selection); });
     SetListBoxSelectionCallback(girllist_id, [this](int selection) { on_select_girl(selection); });
     SetListBoxDoubleClickCallback(girllist_id, [this](int sel){
         ViewSelectedGirl();
     });
     SetListBoxHotKeys(girllist_id, g_AltKeys ? SDLK_a : SDLK_UP, g_AltKeys ? SDLK_d : SDLK_DOWN);
-    SetListBoxHotKeys(joblist_id, SDLK_e, SDLK_q);
+
+    IListBox* table = GetListBox(girllist_id);
+    table->SetCellClickCallback([this](int row, const std::string& column) {
+        open_job_picker(row, column == NIGHT_COLUMN);
+    });
+    table->SetCellBadgeProvider([this](int row, const std::string& column, IListBox::sCellBadge& badge) {
+        const auto& ratings = row_ratings(row);
+        badge.text = column == NIGHT_COLUMN ? ratings.second : ratings.first;
+        badge.color = job_rating_color(badge.text);
+        return !badge.text.empty();
+    });
 }
 
-void IBuildingScreenManagement::on_select_job(int selection)
-{
-    bool fulltime = is_ctrl_held();
-    if (selection != -1)
-    {
-        JOBS new_job = static_cast<JOBS>(selection);
-        EditTextItem(job_manager().get_job_info((JOBS)selection).Description, jobdesc_id);        // first handle the descriptions
-        ForAllSelectedItems(girllist_id, [&](int sel) {
-            auto girl = active_building().get_girl(sel);
-            if(job_manager().is_full_time(new_job))
-                fulltime = true;
-
-            if (girl)
-            {
-                assign_job(*girl, new_job, sel, fulltime);
-            }
-        });
+const std::pair<std::string, std::string>& IBuildingScreenManagement::row_ratings(int row) {
+    auto found = m_Ratings.find(row);
+    if (found != m_Ratings.end()) return found->second;
+    std::pair<std::string, std::string> ratings;
+    if (sGirl* girl = active_building().get_girl(row)) {
+        // resting and unset jobs show no rating
+        auto letter = [&](JOBS job) {
+            return (job == JOB_RESTING || job == JOB_UNSET || job >= NUM_JOBS) ? std::string{} : job_rating(*girl, job).letter;
+        };
+        ratings = {letter(girl->get_job(false)), letter(girl->get_job(true))};
     }
-    else EditTextItem("Nothing Selected", jobdesc_id);
+    return m_Ratings[row] = ratings;
+}
+
+std::vector<int> IBuildingScreenManagement::selected_rows() {
+    std::vector<int> rows;
+    ForAllSelectedItems(girllist_id, [&](int sel) { rows.push_back(sel); });
+    return rows;
+}
+
+void IBuildingScreenManagement::SetShift(bool night)
+{
+    Day0Night1 = night;
+    GetListBox(girllist_id)->SetActiveColumn(night ? NIGHT_COLUMN : DAY_COLUMN);
+    update_job_description();
+}
+
+void IBuildingScreenManagement::open_job_picker(int row, bool night)
+{
+    SetShift(night);
+    std::vector<sGirl*> girls;
+    for (int sel : selected_rows()) {
+        if (sGirl* girl = active_building().get_girl(sel)) girls.push_back(girl);
+    }
+    // a click on a row that is not selected works on that girl only
+    sGirl* clicked = active_building().get_girl(row);
+    if (clicked && std::find(girls.begin(), girls.end(), clicked) == girls.end()) girls = {clicked};
+    if (girls.empty()) return;
+
+    SDL_Rect anchor = GetListBox(girllist_id)->GetCellRect(row, night ? NIGHT_COLUMN : DAY_COLUMN);
+    if (anchor.w == 0) {
+        auto* table = GetListBox(girllist_id);
+        anchor = SDL_Rect{table->GetXPos(), table->GetYPos(), table->GetWidth(), 0};
+    }
+    m_JobPicker->Open(std::move(girls), active_building(), night, m_JobFilters, anchor,
+                      [this](JOBS job, bool both_shifts) { assign_to_selected(job, both_shifts); },
+                      [this](EJobFilter group) { return get_job_description(group); });
+}
+
+std::vector<JOBS> IBuildingScreenManagement::shift_jobs() const
+{
+    std::vector<JOBS> jobs;
+    auto& manager = g_Game->job_manager();
+    for (EJobFilter filter : m_JobFilters) {
+        for (JOBS job : manager.get_filter(filter).Contents) {
+            if (manager.get_job_name(job).empty() || !manager.get_job(job)) continue;
+            if (!shift_allows(manager.get_job_info(job), Day0Night1)) continue;
+            if (std::find(jobs.begin(), jobs.end(), job) == jobs.end()) jobs.push_back(job);
+        }
+    }
+    return jobs;
+}
+
+void IBuildingScreenManagement::step_job(int steps)
+{
+    if (!selected_girl) return;
+    auto jobs = shift_jobs();
+    if (jobs.empty()) return;
+    auto at = std::find(jobs.begin(), jobs.end(), selected_girl->get_job(Day0Night1));
+    int index = at == jobs.end() ? (steps > 0 ? -1 : (int)jobs.size()) : (int)(at - jobs.begin());
+    index = std::max(0, std::min(index + steps, (int)jobs.size() - 1));
+    assign_to_selected(jobs[index], false);
+}
+
+void IBuildingScreenManagement::step_job_type(int steps)
+{
+    if (!selected_girl || m_JobFilters.empty()) return;
+    auto& manager = g_Game->job_manager();
+    JOBS current = selected_girl->get_job(Day0Night1);
+    int group = 0;
+    for (int i = 0; i < (int)m_JobFilters.size(); ++i) {
+        if (manager.is_in_filter(m_JobFilters[i], current)) { group = i; break; }
+    }
+    // the first job of the next group that has one for this shift
+    for (int i = group + steps; i >= 0 && i < (int)m_JobFilters.size(); i += steps) {
+        for (JOBS job : manager.get_filter(m_JobFilters[i]).Contents) {
+            if (manager.get_job_name(job).empty() || !manager.get_job(job)) continue;
+            if (!shift_allows(manager.get_job_info(job), Day0Night1)) continue;
+            assign_to_selected(job, false);
+            return;
+        }
+    }
+}
+
+void IBuildingScreenManagement::assign_to_selected(JOBS job, bool both_shifts)
+{
+    bool fulltime = both_shifts || job_manager().is_full_time(job);
+    for (int sel : selected_rows()) {
+        if (sGirl* girl = active_building().get_girl(sel)) assign_job(*girl, job, sel, fulltime);
+    }
+    update_job_description();
 }
 
 void IBuildingScreenManagement::assign_job(sGirl& girl, JOBS new_job, int girl_selection, bool fulltime)
 {
-    // handle special job requirements and assign
-    JOBS old_job = girl.get_job(Day0Night1);
-
     EJobShift shift = Day0Night1 ? EJobShift::NIGHT : EJobShift::DAY;
     if(fulltime)
         shift = EJobShift::FULL;
 
-    // if assign_job returns false, the job assignment was cancelled
+    // the game says why it cannot be done
     if (auto error = job_manager().assign_job(girl, new_job, shift); !error.empty()) {
         g_Game->notify(error, COLOR_WARNING);
         return;
     }
+    refresh_row(girl_selection);
+}
 
-    SetSelectedItemInList(joblist_id, new_job, false);
-    JOBS day_job   = girl.get_job(false);
-    JOBS night_job = girl.get_job(true);
-    std::stringstream ss;
-    // update the girl's listing to reflect the job change
-    const auto day_job_name = job_manager().get_job_name(day_job);
-    const auto night_job_name = job_manager().get_job_name(night_job);
-    GetListBox(girllist_id)->UpdateRow(girl_selection, &girl, -1);
+void IBuildingScreenManagement::refresh_row(int index)
+{
+    sGirl* girl = active_building().get_girl(index);
+    if (!girl) return;
+    m_Ratings.erase(index);
+    unsigned int color = (girl->health() <= 30 || girl->tiredness() >= 80 || girl->happiness() <= 30) ? COLOR_WARNING : COLOR_NEUTRAL;
+    GetListBox(girllist_id)->UpdateRow(index, girl, color);
+}
 
-    // refresh job worker counts for former job and current job
-    SetSelectedItemText(joblist_id, old_job, jobname_with_count((JOBS)old_job, Day0Night1));
-    SetSelectedItemText(joblist_id, new_job, jobname_with_count((JOBS)new_job, Day0Night1));
-
-    std::string job_change = job_change_message(girl, new_job);
-    // are we changing the job of the active treatment to something different?
-    if(!job_change.empty()) {
-        ss.str("");
-        ss << job_manager().get_job_info(new_job).Description << "\n** " << job_change;
-        EditTextItem(job_change, jobdesc_id);
+void IBuildingScreenManagement::update_job_description()
+{
+    if (jobdesc_id < 0) return;
+    if (!selected_girl) {
+        EditTextItem("", jobdesc_id);
+        return;
     }
+    JOBS job = selected_girl->get_job(Day0Night1);
+    std::stringstream text;
+    text << (Day0Night1 ? "Night: " : "Day: ") << job_manager().get_job_name(job);
+    if (job != JOB_RESTING && job < NUM_JOBS) {
+        text << " (" << job_rating(*selected_girl, job).letter << ")";
+    }
+    text << ". " << job_manager().get_job_info(job).Description;
+    std::string change_msg = job_change_message(*selected_girl, job);
+    if (!change_msg.empty()) text << "\n" << change_msg;
+    EditTextItem(text.str(), jobdesc_id);
 }
 
 std::string IBuildingScreenManagement::job_change_message(const sGirl& girl, JOBS new_job) {
@@ -316,21 +373,15 @@ std::string IBuildingScreenManagement::job_change_message(const sGirl& girl, JOB
 void IBuildingScreenManagement::init(bool back)
 {
     Focused();
+    m_JobPicker->Close();
+    m_Ratings.clear();
     selected_girl = nullptr;
 
     EditTextItem(active_building().name(), curbrothel_id);
     int selection = GetSelectedItemFromList(girllist_id);
 
-    if (gold_id >= 0)
-    {
-        std::stringstream ss;
-        ss.str(""); ss << "Gold: " << g_Game->gold().ival();
-        EditTextItem(ss.str(), gold_id);
-    }
-
     // clear the lists
     ClearListBox(girllist_id);
-    ClearListBox(jobtypelist_id);
 
     for (int i = 0; i < active_building().num_girls(); i++)    // Add girls to list
     {
@@ -345,57 +396,16 @@ void IBuildingScreenManagement::init(bool back)
     DisableWidget(sellslave_id, true);
     DisableWidget(viewdetails_id, true);
 
-    // add the job filters
-    for(auto filter : m_JobFilters) {
-        AddToListBox(jobtypelist_id, filter, g_Game->job_manager().get_filter(filter).Display);
-    }
-    SetSelectedItemInList(jobtypelist_id, m_JobFilters.front());
-
     if (selection >= 0) while (selection > GetListBoxSize(girllist_id) && selection != -1) selection--;
     SetSelectedItemInList(girllist_id, selection >= 0 ? selection : 0);
 
-    DisableWidget(day_id, Day0Night1 == SHIFT_DAY);
-    DisableWidget(night_id, Day0Night1 == SHIFT_NIGHT);
-
+    SetShift(Day0Night1);
     update_image();
-}
-
-std::string IBuildingScreenManagement::jobname_with_count(JOBS job_id, bool is_night)
-{
-    std::stringstream text;
-    text << g_Game->job_manager().get_job_name(job_id);
-    text << " (" << active_building().num_girls_on_job(job_id, is_night) << ")";
-    // show how likely the selected girl is to refuse this job in a single shift
-    if (selected_girl) {
-        const auto* job = g_Game->job_manager().get_job(job_id);
-        if (job && job->IsJobValid(*selected_girl, is_night)) {
-            int refuse = job->EstimateRefuseChance(*selected_girl);
-            if (refuse >= 0) {
-                text << "  [Refuse " << refuse << "%]";
-            }
-        }
-    }
-    return text.str();
 }
 
 void IBuildingScreenManagement::add_job_filter(EJobFilter filter)
 {
     m_JobFilters.push_back(filter);
-}
-
-void IBuildingScreenManagement::RefreshSelectedJobType()
-{
-    int selection = GetSelectedItemFromList(girllist_id);
-    if (selection < 0) return;
-    selected_girl = active_building().get_girl(selection);
-    int job = selected_girl->get_job(Day0Night1);
-    for(auto& filter : m_JobFilters) {
-        if(job_manager().is_in_filter(filter, (JOBS)job)) {
-            SetSelectedItemInList(jobtypelist_id, filter);
-            return;
-        }
-    }
-    SetSelectedItemInList(jobtypelist_id, m_JobFilters.back());
 }
 
 cJobManager& IBuildingScreenManagement::job_manager()
@@ -405,6 +415,13 @@ cJobManager& IBuildingScreenManagement::job_manager()
 
 void IBuildingScreenManagement::OnKeyPress(SDL_Keysym keysym)
 {
+    // the open job list takes all keys, so that typing filters it
+    if (m_JobPicker->IsOpen()) {
+        m_JobPicker->HandleKey(keysym);
+        MarkKeyHandled();
+        return;
+    }
+
     auto key = keysym.sym;
 
     // girl list
@@ -412,15 +429,36 @@ void IBuildingScreenManagement::OnKeyPress(SDL_Keysym keysym)
         ViewSelectedGirl();
     }
     cInterfaceWindowXML::OnKeyPress(keysym);
-
 }
 
-void IBuildingScreenManagement::SetShift(int shift)
+void IBuildingScreenManagement::Draw(const CGraphics& gfx)
 {
-    Day0Night1 = shift;
-    DisableWidget(day_id, shift == SHIFT_DAY);
-    DisableWidget(night_id, shift == SHIFT_NIGHT);
-    RefreshSelectedJobType();
+    cGameWindow::Draw(gfx);
+    m_JobPicker->Draw();
+}
+
+void IBuildingScreenManagement::MouseClick(int x, int y, bool down)
+{
+    if (m_JobPicker->IsOpen() && m_JobPicker->HandleClick(x, y, down)) return;
+    cGameWindow::MouseClick(x, y, down);
+}
+
+void IBuildingScreenManagement::MouseWheel(int x, int y, bool down)
+{
+    if (m_JobPicker->IsOpen()) {
+        m_JobPicker->HandleWheel(x, y, down);
+        return;
+    }
+    cGameWindow::MouseWheel(x, y, down);
+}
+
+void IBuildingScreenManagement::UpdateWindow(int x, int y)
+{
+    if (m_JobPicker->IsOpen()) {
+        m_JobPicker->HandleMouseMove(x, y);
+        return;
+    }
+    cGameWindow::UpdateWindow(x, y);
 }
 
 std::string IBuildingScreenManagement::get_job_description(EJobFilter selection)

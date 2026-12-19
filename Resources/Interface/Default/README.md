@@ -6,3 +6,70 @@ is loaded from `Resources/Interface/Light-16-9`, so screens can be redesigned on
 A redesigned screen keeps the file name, the window `Name` and the widget names of the old one, so that the game code
 finds its widgets. Buttons use `Label`, `Icon` and `Style` instead of `Image` (see
 `Docs&Tools/Button Converter/convert_buttons.py`).
+
+## Attributes of the new interface
+
+| Attribute | Widgets | Meaning |
+|---|---|---|
+| `Label`, `Icon`, `Style`, `IconPosition="right"` | Button | text, icon name and style (`primary`, `secondary`, `danger`, `ghost`) of a kit button |
+| `Tooltip`, `TooltipText` | all | title and longer text of the tooltip |
+| `Shortcut` | all | key name shown in the tooltip, for keys that the screen's code handles itself |
+| `HotKey` | Button | key that presses the button, as an SDL key name such as `N` or `Escape`; the tooltip shows it |
+| `Hidden="true"` | Button | the button is not shown, but its key still works (e.g. a screen's own Next Week, which the HUD bar has) |
+| `Picker="true"` | Column of a ListBox | the cells look like a drop-down (a chevron, a box under the mouse, an outline on the active cell of the selected rows) and a click on one tells the screen's code, which opens its own list (e.g. the job list of the girls table) |
+
+A button without `HotKey` that leads back (`PushWindow="<back>"` or the name `BackButton`) gets the Escape key, so
+Escape goes back one screen everywhere. A button with a key but without a tooltip uses its label as the tooltip title.
+
+## The HUD bar
+
+Game screens (all screens that the game opens from the office) are drawn below the HUD bar at the top: the layout of
+a screen is scaled into the rest of the screen, so the XML keeps its 1920 x 1080 coordinates. The bar has the
+navigation, the active building, gold, the week, the bell and Next Week (N). Dialogs, the main menu and the new game
+screens have no bar.
+
+The bell keeps the last 50 toasts (the short messages in the bottom right corner), each with the week it came in. Its
+badge counts the ones that came since the log was last opened. Opening the log takes the toasts off the corner.
+
+## Jobs in the girls table
+
+The girl screens of all buildings change jobs in the table: the Day Job and Night Job columns are picker columns, and
+each job shows the girl's rating (S to E) on a coloured square. A click on a job opens the job list below the cell for
+that girl, or for all selected girls if she is one of them. The list shows her best jobs first, then the jobs of each
+group with how many girls already do them, locks the jobs the game would refuse (the reason shows on the right), and
+filters as you type. Enter or a click gives the job, Shift gives it for the day and the night.
+
+The keys of the old job lists still work: Z and C pick the day or the night job, E and Q give the previous or next job,
+W and S the first job of the previous or next group, and Enter opens the list for the active job.
+
+## The town map
+
+The town screen draws the town itself (`cTownMap`), below its buttons: the background, the buildings in front of each
+other, and over each building a name plate. Yours have a gold plate and a gold aura, the ones for sale a blue plate with
+the price or, if you cannot buy them yet, what is missing. The places of the town (bank, shop and so on) have a grey
+plate. Zoomed far out, the plates become round medallions. Badges above a building show what needs attention: a bad
+event last week, a loss, filth or no security; at the city gate, that you can walk around town.
+
+A click on a building opens its card with its numbers and buttons: Manage (Enter), Girls (2), Setup (3) and Set active
+(4) for yours, Buy for one for sale (it buys at once; a brothel asks for its name), and the place's screen for the
+others. A double click does the first button directly, except buying. Drag or the arrow keys and WASD move the map
+(Shift is faster), the wheel and + or - zoom, Home shows the active building, and Escape closes the card before it
+leaves the screen.
+
+The pictures and `town_map.xml` (where each building stands) are in `Resources/Themes/Default/TownMap`. They are made
+from the redesign renders by `Docs&Tools/TownMap/make_town_map.py`.
+
+## The week summary
+
+The week summary draws its three panels itself (`cSummaryFeed`). In the middle is one feed of the week: first what needs
+attention (dangers, then warnings and refusals), then each building with its girls, then the gangs, the dungeon and the
+rivals. Each building, girl, gang and prisoner has one line with all their reports of the week; a girl's shift is one
+report with its customers and the money it made. On the left, filters narrow the feed down: Important (I), All (0), one
+type (1 to 5; the same key shows all again) or one building; Q and E step through them. On the right is the selected
+line: a chip per report (A and D, or the arrow keys, switch between them), its picture, its whole text, and buttons that
+open the girl, the building, the gangs or the dungeon (Space, or a double click on the line). A click on the picture or F
+shows it on the whole screen. Continue (Enter) and Escape go back to where you were; N plays the next week. O sorts the
+girls of a clinic by treatment and those of a studio by job, as before.
+
+The screen's widgets in `TurnSummary.xml` are only the picture and the buttons; the screen puts them where the feed
+says.

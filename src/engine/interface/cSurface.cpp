@@ -92,6 +92,27 @@ void cSurface::DrawTinted(int x, int y, int width, int height, const sColor& tin
     SDL_SetTextureColorMod(texture, 255, 255, 255);
 }
 
+void cSurface::DrawBlended(const SDL_Rect& dst, std::uint8_t alpha, const sColor& tint, bool additive,
+                           const SDL_Rect* clip) const {
+    if(!m_Surface) {
+        g_LogFile.error("gfx", "Trying to draw non-existent surface");
+        return;
+    }
+    SDL_Texture* texture = m_Surface->texture(m_GFX->GetRenderer());
+    // the texture is shared through the image cache, so everything is put back after this draw call
+    SDL_BlendMode mode = SDL_BLENDMODE_BLEND;
+    SDL_GetTextureBlendMode(texture, &mode);
+    SDL_SetTextureAlphaMod(texture, alpha);
+    SDL_SetTextureColorMod(texture, tint.r, tint.g, tint.b);
+    if(additive) SDL_SetTextureBlendMode(texture, SDL_BLENDMODE_ADD);
+    SDL_Rect src = clip ? *clip : SDL_Rect{0, 0, GetWidth(), GetHeight()};
+    SDL_Rect target = dst;
+    m_GFX->RenderTexture(texture, &src, &target);
+    SDL_SetTextureBlendMode(texture, mode);
+    SDL_SetTextureColorMod(texture, 255, 255, 255);
+    SDL_SetTextureAlphaMod(texture, 255);
+}
+
 void cSurface::DrawScaled(int x, int y, int width, int height, SDL_Rect* clip) const {
     if(!m_Surface) {
         g_LogFile.error("gfx", "Trying to draw non-existent surface");

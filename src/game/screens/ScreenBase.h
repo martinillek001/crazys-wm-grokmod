@@ -121,19 +121,11 @@ namespace screens {
     
         protected:
             int m_BackBtn_id         = -1;
-            int m_Background_id      = -1;
-            int m_Category_id        = -1;
-            int m_CurrentBrothel_id  = -1;
-            int m_Event_id           = -1;
-            int m_GoTo_id            = -1;
-            int m_ImagePath_id       = -1;
-            int m_Item_id            = -1;
-            int m_LabelDesc_id       = -1;
-            int m_LabelEvent_id      = -1;
-            int m_LabelItem_id       = -1;
-            int m_NextBtn_id         = -1;
-            int m_NextWeek_id        = -1;
-            int m_PrevBtn_id         = -1;
+            int m_ContinueBtn_id     = -1;
+            int m_EventImage_id      = -1;
+            int m_FightBtn_id        = -1;
+            int m_OpenBtn_id         = -1;
+            int m_PlaceBtn_id        = -1;
     };
 
     class cBankScreenBase : public cInterfaceWindowXML 
@@ -375,7 +367,6 @@ namespace screens {
             int m_BuyNetsBtn20_id    = -1;
             int m_BuyNetsBtn_id      = -1;
             int m_Catacombs_id       = -1;
-            int m_ControlCatacombs_id = -1;
             int m_FireArrow_id       = -1;
             int m_GangFireBtn_id     = -1;
             int m_GangGetsBeast_id   = -1;
@@ -480,21 +471,14 @@ namespace screens {
         protected:
             int m_BackBtn_id         = -1;
             int m_CurrentBrothel_id  = -1;
-            int m_DayBtn_id          = -1;
             int m_FireBtn_id         = -1;
             int m_FreeSlaveBtn_id    = -1;
             int m_GirlDescription_id = -1;
             int m_GirlImage_id       = -1;
-            int m_Gold_id            = -1;
             int m_JobDescription_id  = -1;
-            int m_JobHeader_id       = -1;
-            int m_JobList_id         = -1;
-            int m_JobTypeDescription_id = -1;
-            int m_JobTypeHeader_id   = -1;
-            int m_JobTypeList_id     = -1;
+            int m_KeyHints_id        = -1;
             int m_NextBtn_id         = -1;
             int m_NextWeek_id        = -1;
-            int m_NightBtn_id        = -1;
             int m_PrevBtn_id         = -1;
             int m_SellSlaveBtn_id    = -1;
             int m_TransferBtn_id     = -1;
@@ -1032,29 +1016,12 @@ namespace screens {
             virtual void setup_callbacks() = 0;
     
         protected:
-            int m_Arena_id           = -1;
             int m_BackBtn_id         = -1;
-            int m_Bank_id            = -1;
-            int m_Brothel0_id        = -1;
-            int m_Brothel1_id        = -1;
-            int m_Brothel2_id        = -1;
-            int m_Brothel3_id        = -1;
-            int m_Brothel4_id        = -1;
-            int m_Brothel5_id        = -1;
-            int m_Brothel6_id        = -1;
-            int m_Centre_id          = -1;
-            int m_Clinic_id          = -1;
-            int m_CurrentBrothel_id  = -1;
-            int m_Farm_id            = -1;
             int m_GirlImage_id       = -1;
-            int m_House_id           = -1;
-            int m_MayorsOffice_id    = -1;
             int m_NextWeek_id        = -1;
-            int m_Prison_id          = -1;
-            int m_Shop_id            = -1;
-            int m_SlaveMarket_id     = -1;
-            int m_Studio_id          = -1;
-            int m_TownMap_id         = -1;
+            int m_ShowActiveBtn_id   = -1;
             int m_WalkBtn_id         = -1;
+            int m_ZoomInBtn_id       = -1;
+            int m_ZoomOutBtn_id      = -1;
     };
 }
