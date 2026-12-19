@@ -42,9 +42,7 @@ cInterfaceWindowXML::~cInterfaceWindowXML()
 
 void cInterfaceWindowXML::load(cWindowManager* wm)
 {
-    DirPath xml_source = {};
-    xml_source << "Resources" << "Interface" << wm->GetTheme().directory() << m_ScreenName;
-    auto doc = LoadXMLDocument(xml_source.str());
+    auto doc = LoadXMLDocument(wm->GetTheme().screen_file(m_ScreenName));
 
     if(doc->RootElement()->Attribute("Name")) {
         set_name(doc->RootElement()->Attribute("Name"));
@@ -53,9 +51,8 @@ void cInterfaceWindowXML::load(cWindowManager* wm)
     cInterfaceWindow::load(wm);
 
     if(doc->RootElement()->Attribute("Extends")) {
-        DirPath base_source;
-        base_source << "Resources" << "Interface" << wm->GetTheme().directory() << doc->RootElement()->Attribute("Extends");
-        read_definition(*LoadXMLDocument(base_source.str())->RootElement());
+        std::string base_source = wm->GetTheme().screen_file(doc->RootElement()->Attribute("Extends"));
+        read_definition(*LoadXMLDocument(base_source)->RootElement());
     }
 
     read_definition(*doc->RootElement());

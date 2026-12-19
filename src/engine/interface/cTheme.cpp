@@ -46,6 +46,7 @@ sThemeData::sThemeData(std::string filename) : cSimpleKeyValue("Entry", "Key", "
     add_setting("ui-font-bold", "UI Font Bold", "Inter-Bold.ttf");
     add_setting("heading-font", "Heading Font", "Cinzel-Bold.ttf");
     add_setting("directory", "Directory", "Light-16-9");
+    add_setting("fallback-directory", "Fallback Directory", "");
     add_setting("images", "Image Directory", "Default");
     add_setting("color-scheme", "Color Scheme", "LightColors.xml");
     add_setting("width", "Width", positive(1920));
@@ -69,6 +70,21 @@ sThemeData::sThemeData(std::string filename) : cSimpleKeyValue("Entry", "Key", "
 
 const std::string& cTheme::directory() const {
     return m_Directory;
+}
+
+const std::string& cTheme::fallback_directory() const {
+    return m_FallbackDirectory;
+}
+
+std::string cTheme::screen_file(const std::string& file) const {
+    DirPath own;
+    own << "Resources" << "Interface" << m_Directory << file;
+    if(own.exists() || m_FallbackDirectory.empty()) {
+        return own.str();
+    }
+    DirPath fallback;
+    fallback << "Resources" << "Interface" << m_FallbackDirectory << file;
+    return fallback.str();
 }
 
 int cTheme::base_width() const {
@@ -125,9 +141,16 @@ void cTheme::load(std::string source) {
     m_ListScroll = data.get_integer("list_scroll");
     m_TextScroll = data.get_integer("text_scroll");
     m_Directory = data.get_str("directory");
+    m_FallbackDirectory = data.get_str("fallback-directory");
     m_BaseWidth = data.get_integer("width");
     m_BaseHeight = data.get_integer("height");
     m_Font = data.get_str("font");
+    // a font from Resources/Fonts, or a path from the game's folder (the old themes use segoeui.ttf there)
+    if(!m_Font.empty()) {
+        DirPath bundled;
+        bundled << "Resources" << "Fonts" << m_Font;
+        if(bundled.exists()) m_Font = bundled.str();
+    }
     m_UIFonts[static_cast<int>(EFontWeight::REGULAR)] = find_font(data.get_str("ui-font"));
     m_UIFonts[static_cast<int>(EFontWeight::MEDIUM)] = find_font(data.get_str("ui-font-medium"));
     m_UIFonts[static_cast<int>(EFontWeight::SEMIBOLD)] = find_font(data.get_str("ui-font-semibold"));

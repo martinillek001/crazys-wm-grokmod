@@ -417,7 +417,7 @@ void cWindowManager::PushMessage(std::string text, int color, std::function<void
 
     auto window = GetModalWindow();
 
-    DirPath dp = DirPath() << "Resources" << "Interface" << GetTheme().directory() << "popup_message.xml";
+    std::string dp = GetTheme().screen_file("popup_message.xml");
     int x = 32;
     int y = 416;
     int width = 736;

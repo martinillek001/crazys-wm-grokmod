@@ -1,0 +1,82 @@
+<InterfaceColors>
+    <!--
+        Colours of the new interface, from the UI kit's palette:
+        bg-900 #14111A, bg-800 #1E1925, bg-700 #2A2333, line-500 #75697F,
+        text-100 #F2ECE4, text-300 #B9AFC2, text-500 #9A8FA5, brass #D9A441,
+        success #4CBF82, warning #EE8A3C, danger #EF6B6F, info #6AA8E0.
+        Coloured rows are dark tints of these, so that light text stays readable on them.
+    -->
+    <Color Name = "CheckBoxBorder"                      R="117" G="105" B="127"/>
+    <Color Name = "CheckBoxBackground"                  R="30"  G="25"  B="37"/>
+    <Color Name = "CheckBoxText"                        R="242" G="236" B="228"/>
+
+    <Color Name = "ChoiceMessageText"                   R="242" G="236" B="228"/>
+    <Color Name = "ChoiceMessageBorder"                 R="117" G="105" B="127"/>
+    <Color Name = "ChoiceMessageHeader"                 R="42"  G="35"  B="51"/>
+    <Color Name = "ChoiceMessageBackground"             R="30"  G="25"  B="37"/>
+    <Color Name = "ChoiceMessageSelected"               R="92"  G="72"  B="38"/>
+
+    <Color Name = "EditBoxBorder"                       R="117" G="105" B="127"/>
+    <Color Name = "EditBoxBackground"                   R="20"  G="17"  B="26"/>
+    <Color Name = "EditBoxSelected"                     R="42"  G="35"  B="51"/>
+    <Color Name = "EditBoxText"                         R="242" G="236" B="228"/>
+
+    <Color Name = "ListBoxHeaderBackground"             R="42"  G="35"  B="51"/>
+    <Color Name = "ListBoxHeaderBorder"                 R="117" G="105" B="127"/>
+    <Color Name = "ListBoxHeaderBorderH"                R="20"  G="17"  B="26"/>
+    <Color Name = "ListBoxHeaderText"                   R="242" G="236" B="228"/>
+    <Color Name = "ListBoxBorder"                       R="42"  G="35"  B="51"/>
+    <Color Name = "ListBoxBackground"                   R="20"  G="17"  B="26"/>
+    <Color Name = "ListBoxText"                         R="242" G="236" B="228"/>
+    <Color Name = "ListBoxElementBorder"                R="42"  G="35"  B="51"/>
+    <Color Name = "ListBoxElementBorderH"               R="117" G="105" B="127"/>
+    <Color Name = "ListBoxElementBackground-Neutral"    R="30"  G="25"  B="37"/>
+    <Color Name = "ListBoxElementBackground-Neutral2"   R="37"  G="31"  B="45"/>
+    <Color Name = "ListBoxElementBackground-Warning"    R="110" G="38"  B="42"/>
+    <Color Name = "ListBoxElementBackground-Emphasis"   R="34"  G="52"  B="82"/>
+    <Color Name = "ListBoxElementBackground-Positive"   R="28"  G="74"  B="52"/>
+    <Color Name = "ListBoxElementBackground-Attention"  R="112" G="62"  B="24"/>
+    <Color Name = "ListBoxSelectedElement-Neutral"      R="92"  G="72"  B="38"/>
+    <Color Name = "ListBoxSelectedElement-Neutral2"     R="98"  G="77"  B="41"/>
+    <Color Name = "ListBoxSelectedElement-Warning"      R="160" G="52"  B="58"/>
+    <Color Name = "ListBoxSelectedElement-Emphasis"     R="52"  G="82"  B="128"/>
+    <Color Name = "ListBoxSelectedElement-Positive"     R="40"  G="112" B="76"/>
+    <Color Name = "ListBoxSelectedElement-Attention"    R="168" G="92"  B="36"/>
+
+    <Color Name = "MessageBoxBorder"                    R="117" G="105" B="127"/>
+    <Color Name = "MessageBoxBackground-Neutral"        R="30"  G="25"  B="37"/>
+    <Color Name = "MessageBoxBackground-Warning"        R="110" G="38"  B="42"/>
+    <Color Name = "MessageBoxBackground-Emphasis"       R="34"  G="52"  B="82"/>
+    <Color Name = "MessageBoxBackground-Positive"       R="28"  G="74"  B="52"/>
+    <Color Name = "MessageBoxBackground-Attention"      R="112" G="62"  B="24"/>
+    <Color Name = "MessageBoxText"                      R="242" G="236" B="228"/>
+
+    <Color Name = "TextColor"                           R="242" G="236" B="228"/>
+    <Color Name = "WindowBorder"                        R="42"  G="35"  B="51"/>
+    <Color Name = "WindowBackground"                    R="20"  G="17"  B="26"/>
+
+    <!-- text colours of items by rarity, light enough for the dark lists -->
+    <Color Name = "ItemRarity0"                         R="185" G="175" B="194"/>
+    <Color Name = "ItemRarity1"                         R="150" G="190" B="235"/>
+    <Color Name = "ItemRarity2"                         R="120" G="165" B="240"/>
+    <Color Name = "ItemRarity3"                         R="170" G="140" B="250"/>
+    <Color Name = "ItemRarity4"                         R="239" G="107" B="111"/>
+    <Color Name = "ItemRarity5"                         R="238" G="138" B="60"/>
+    <Color Name = "ItemRarity6"                         R="217" G="164" B="65"/>
+    <Color Name = "ItemRarity7"                         R="76"  G="191" B="130"/>
+    <Color Name = "ItemRarity8"                         R="120" G="220" B="170"/>
+
+    <!-- Tooltips. Their box comes from the UI kit (Themes/Default/Kit/tooltip.png) and is always dark. -->
+    <Color Name = "TooltipTitle"                        R="242" G="236" B="228"/>
+    <Color Name = "TooltipText"                         R="185" G="175" B="194"/>
+    <Color Name = "TooltipHint"                         R="154" G="143" B="165"/>
+    <Color Name = "TooltipKey"                          R="217" G="164" B="65"/>
+
+    <!-- Toasts. Their box comes from the UI kit (Themes/Default/Kit/toast_*.png) and is always dark. -->
+    <Color Name = "ToastTitle"                          R="242" G="236" B="228"/>
+    <Color Name = "ToastText"                           R="185" G="175" B="194"/>
+    <!-- Labels and icons of buttons from the UI kit. The boxes are dark, or brass for primary buttons. -->
+    <Color Name = "ButtonText"                          R="242" G="236" B="228"/>
+    <Color Name = "ButtonTextPrimary"                   R="20"  G="17"  B="26"/>
+    <Color Name = "ButtonTextDisabled"                  R="154" G="143" B="165"/>
+</InterfaceColors>
