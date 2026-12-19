@@ -5,10 +5,13 @@
     </Description>
 
     <Therapy Duration="4" FightChance="10" Title="therapy" SuccessBonus="4">
-        <RemoveTrait Trait="Nervous">She is no longer Nervous all the time.</RemoveTrait>
-        <RemoveTrait Trait="Dependent">She is no longer Dependent on others.</RemoveTrait>
-        <RemoveTrait Trait="Pessimist">She is no longer a Pessimist about everything.</RemoveTrait>
     </Therapy>
+
+    <Outcomes>
+        <LoseTrait Trait="Nervous">She is no longer Nervous all the time.</LoseTrait>
+        <LoseTrait Trait="Dependent">She is no longer Dependent on others.</LoseTrait>
+        <LoseTrait Trait="Pessimist">She is no longer a Pessimist about everything.</LoseTrait>
+    </Outcomes>
 
     <Messages>
         <Message Name="therapy">
