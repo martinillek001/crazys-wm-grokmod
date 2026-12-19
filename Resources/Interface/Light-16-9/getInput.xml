@@ -3,5 +3,5 @@
 <Text       Name="Label"                Text="Name"                         XPos="141"      YPos="70"       Width="211"     Height="45"  FontSize="28"  />
 <EditBox    Name="TextField"                                                XPos="141"      YPos="112"       Width="703"    Height="45"  FontSize="22" Border="1"  />
 <Button     Name="Ok"                   Label="OK" Icon="check" Style="primary"                          XPos="211"      YPos="201"      Width="320"     Height="64"  Transparency="true" Scale="true"  />
-<Button     Name="Cancel"               Label="Cancel" Icon="close" Style="secondary"                      XPos="593"      YPos="201"      Width="320"     Height="64"  Transparency="true" Scale="true"  />
+<Button     Name="Cancel"               Label="Cancel" Icon="close" Style="secondary"                      XPos="593"      YPos="201"      Width="320"     Height="64"  Transparency="true" Scale="true" HotKey="Escape" />
 </Screen>

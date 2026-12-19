@@ -297,8 +297,34 @@ void cInterfaceWindowXML::read_button_definition(const tinyxml2::XMLElement& el)
     if(const char* pw = el.Attribute("ReplaceWindow")) {
         SetButtonNavigation(id, pw, true);
     }
-    register_id(id, GetStringAttribute(el, "Name"));
+    std::string name = GetStringAttribute(el, "Name");
+    register_id(id, name);
     read_tooltip(id, el);
+    read_button_hotkey(id, el, name);
+}
+
+void cInterfaceWindowXML::read_button_hotkey(int id, const tinyxml2::XMLElement& el, const std::string& name)
+{
+    SDL_Keycode key = SDLK_UNKNOWN;
+    if (const char* key_name = el.Attribute("HotKey")) {
+        key = SDL_GetKeyFromName(key_name);
+        if (key == SDLK_UNKNOWN) {
+            g_LogFile.warning("interface", "Unknown HotKey '", key_name, "' of button '", name, "'");
+            return;
+        }
+    } else {
+        // Escape goes back on every screen: buttons that lead back get it unless they name another key
+        const char* push = el.Attribute("PushWindow");
+        bool goes_back = (push && std::string(push) == "<back>") || name == "BackButton";
+        if (!goes_back) return;
+        key = SDLK_ESCAPE;
+    }
+    SetButtonHotKey(id, key);
+    // the tooltip then shows the key, so it also needs to say what the button does
+    cButton* button = GetButton(id);
+    if (button && button->GetTooltipTitle().empty() && !button->GetLabel().empty()) {
+        SetWidgetTooltip(id, button->GetLabel(), button->GetTooltipBody());
+    }
 }
 
 void cInterfaceWindowXML::read_slider_definition(const tinyxml2::XMLElement& el)

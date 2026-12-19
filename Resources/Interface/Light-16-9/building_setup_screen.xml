@@ -6,33 +6,33 @@
 <Text       Name="PotionCost"   Text="Anti-Preg Potions: 2 gold each"       XPos="22"   YPos="70"    Width="337"     Height="37"     FontSize="18"/>
 <Button     Name="10PotionsButton"          Label="Buy 10" Icon="buy" Style="secondary"                   XPos="45"   YPos="107"   Width="101"     Height="45"     Transparency="true" Scale="true" Tooltip="Buy 10 anti-pregnancy potions" TooltipText="Girls use them so that they do not get pregnant at work."/>
 <Button     Name="20PotionsButton"          Label="Buy 20" Icon="buy" Style="secondary"                   XPos="157"  YPos="107"   Width="101"     Height="45"     Transparency="true" Scale="true" Tooltip="Buy 20 anti-pregnancy potions" TooltipText="Girls use them so that they do not get pregnant at work."/>
-<Checkbox   Name="AutoBuyPotionToggle"      Text="Auto Buy"                 XPos="141"  YPos="165"   Width="22"      Height="22"     FontSize="17"/>
+<Checkbox   Name="AutoBuyPotionToggle"      Text="Auto Buy"                 XPos="141"  YPos="165"   Width="22"      Height="22"     FontSize="17" Tooltip="Auto buy potions" TooltipText="Buy anti-pregnancy potions automatically whenever this building needs one, so the girls never run out." />
 <Text       Name="AvailablePotions"         Text="You have: 0"              XPos="70"   YPos="188"   Width="337"     Height="56"     FontSize="18"/>
 
-<Slider     Name="AdvertisingSlider"                                        XPos="351"  YPos="90"    Width="478"                     MinValue="0" MaxValue="2000"     Value="0" Increment="100" LiveUpdate="true" Hidden="false" Disabled="false"/>
+<Slider     Name="AdvertisingSlider"                                        XPos="351"  YPos="90"    Width="478"                     MinValue="0" MaxValue="2000"     Value="0" Increment="100" LiveUpdate="true" Hidden="false" Disabled="false" Tooltip="Advertising budget" TooltipText="Gold spent each week to bring more customers to this building." />
 <Text       Name="AdvertisingValue"         Text="0 gold / week"            XPos="422"  YPos="105"   Width="422"     Height="45"     FontSize="18"/>
 
 <Button     Name="BuildRoomsButton"         Label="Add 5 Rooms" Icon="rooms" Style="secondary"          XPos="513"  YPos="211"   Width="225"     Height="45"     Transparency="true" Scale="true" Tooltip="Build 5 rooms" TooltipText="More rooms let more girls live and work here."/>
 <Text       Name="RoomAddCost"              Text="Add Rooms: 5000 gold"     XPos="492"  YPos="260"   Width="267"     Height="141"    FontSize="18"/>
 
 <Text       Name="GirlCare"                 Text="Girls:"                   XPos="70"   YPos="255"   Width="267"     Height="45"     FontSize="27"/>
-<Checkbox   Name="AutoRestGirlsToggle"      Text="Auto Rest Girls"          XPos="98"   YPos="300"   Width="22"      Height="22"     FontSize="17" LeftOrRight="false"/>
+<Checkbox   Name="AutoRestGirlsToggle"      Text="Auto Rest Girls"          XPos="98"   YPos="300"   Width="22"      Height="22"     FontSize="17" LeftOrRight="false" Tooltip="Auto rest girls" TooltipText="A girl who gets too tired takes time off for the day and night shift, and goes back to her jobs once she has rested. Treatments such as surgery are not interrupted." />
 <Text       Name="AutoRestStartValue"       Text="Rest at: 75% tiredness"   XPos="98"   YPos="335"   Width="220"     Height="30"     FontSize="16"/>
-<Slider     Name="AutoRestStartSlider"                                      XPos="320"  YPos="340"   Width="165"                     MinValue="1" MaxValue="20"     Value="15" Increment="1" LiveUpdate="true"/>
+<Slider     Name="AutoRestStartSlider"                                      XPos="320"  YPos="340"   Width="165"                     MinValue="1" MaxValue="20"     Value="15" Increment="1" LiveUpdate="true" Tooltip="Rest at" TooltipText="Tiredness at which a girl takes time off." />
 <Text       Name="AutoRestEndValue"         Text="Back to work at: 50%"     XPos="98"   YPos="370"   Width="220"     Height="30"     FontSize="16"/>
-<Slider     Name="AutoRestEndSlider"                                        XPos="320"  YPos="375"   Width="165"                     MinValue="0" MaxValue="19"     Value="10" Increment="1" LiveUpdate="true"/>
+<Slider     Name="AutoRestEndSlider"                                        XPos="320"  YPos="375"   Width="165"                     MinValue="0" MaxValue="19"     Value="10" Increment="1" LiveUpdate="true" Tooltip="Back to work at" TooltipText="Tiredness at which a resting girl gets her jobs back." />
 
 <Text       Name="SexRestrictions"          Text="Sex Restrictions:"        XPos="70"   YPos="412"   Width="267"     Height="45"     FontSize="27"/>
-<Checkbox   Name="ProhibitNormalToggle"     Text="Prohibit Normal Sex"      XPos="98"   YPos="460"   Width="22"      Height="22"     FontSize="17" LeftOrRight="false"/>
-<Checkbox   Name="ProhibitBeastToggle"      Text="Prohibit Bestiality"      XPos="337"  YPos="460"   Width="22"      Height="22"     FontSize="17" LeftOrRight="false"/>
-<Checkbox   Name="ProhibitOralToggle"       Text="Prohibit Oral Sex"        XPos="590"  YPos="460"   Width="22"      Height="22"     FontSize="17" LeftOrRight="false"/>
-<Checkbox   Name="ProhibitLesbianToggle"    Text="Prohibit Lesbian"         XPos="98"   YPos="495"   Width="22"      Height="22"     FontSize="17" LeftOrRight="false"/>
-<Checkbox   Name="ProhibitBDSMToggle"       Text="Prohibit BDSM"            XPos="337"  YPos="495"   Width="22"      Height="22"     FontSize="17" LeftOrRight="false"/>
-<Checkbox   Name="ProhibitTittyToggle"      Text="Prohibit Titty Sex"       XPos="590"  YPos="495"   Width="22"      Height="22"     FontSize="17" LeftOrRight="false"/>
-<Checkbox   Name="ProhibitGroupToggle"      Text="Prohibit Group Sex"       XPos="98"   YPos="530"   Width="22"      Height="22"     FontSize="17" LeftOrRight="false"/>
-<Checkbox   Name="ProhibitAnalToggle"       Text="Prohibit Anal"            XPos="337"  YPos="530"   Width="22"      Height="22"     FontSize="17" LeftOrRight="false"/>
-<Checkbox   Name="ProhibitHandJobToggle"    Text="Prohibit Handjob"         XPos="590"  YPos="530"   Width="22"      Height="22"     FontSize="17" LeftOrRight="false"/>
-<Checkbox   Name="ProhibitStripToggle"      Text="Prohibit Strip"           XPos="98"   YPos="565"   Width="22"      Height="22"     FontSize="17" LeftOrRight="false"/>
-<Checkbox   Name="ProhibitFootJobToggle"    Text="Prohibit Footjob"         XPos="590"  YPos="565"   Width="22"      Height="22"     FontSize="17" LeftOrRight="false"/>
+<Checkbox   Name="ProhibitNormalToggle"     Text="Prohibit Normal Sex"      XPos="98"   YPos="460"   Width="22"      Height="22"     FontSize="17" LeftOrRight="false" Tooltip="Prohibit normal sex" TooltipText="Girls in this building do not offer normal sex to customers." />
+<Checkbox   Name="ProhibitBeastToggle"      Text="Prohibit Bestiality"      XPos="337"  YPos="460"   Width="22"      Height="22"     FontSize="17" LeftOrRight="false" Tooltip="Prohibit bestiality" TooltipText="Girls in this building do not offer bestiality to customers." />
+<Checkbox   Name="ProhibitOralToggle"       Text="Prohibit Oral Sex"        XPos="590"  YPos="460"   Width="22"      Height="22"     FontSize="17" LeftOrRight="false" Tooltip="Prohibit oral sex" TooltipText="Girls in this building do not offer oral sex to customers." />
+<Checkbox   Name="ProhibitLesbianToggle"    Text="Prohibit Lesbian"         XPos="98"   YPos="495"   Width="22"      Height="22"     FontSize="17" LeftOrRight="false" Tooltip="Prohibit lesbian sex" TooltipText="Girls in this building do not offer lesbian sex to customers." />
+<Checkbox   Name="ProhibitBDSMToggle"       Text="Prohibit BDSM"            XPos="337"  YPos="495"   Width="22"      Height="22"     FontSize="17" LeftOrRight="false" Tooltip="Prohibit BDSM" TooltipText="Girls in this building do not offer BDSM to customers." />
+<Checkbox   Name="ProhibitTittyToggle"      Text="Prohibit Titty Sex"       XPos="590"  YPos="495"   Width="22"      Height="22"     FontSize="17" LeftOrRight="false" Tooltip="Prohibit titty sex" TooltipText="Girls in this building do not offer titty sex to customers." />
+<Checkbox   Name="ProhibitGroupToggle"      Text="Prohibit Group Sex"       XPos="98"   YPos="530"   Width="22"      Height="22"     FontSize="17" LeftOrRight="false" Tooltip="Prohibit group sex" TooltipText="Girls in this building do not offer group sex to customers." />
+<Checkbox   Name="ProhibitAnalToggle"       Text="Prohibit Anal"            XPos="337"  YPos="530"   Width="22"      Height="22"     FontSize="17" LeftOrRight="false" Tooltip="Prohibit anal sex" TooltipText="Girls in this building do not offer anal sex to customers." />
+<Checkbox   Name="ProhibitHandJobToggle"    Text="Prohibit Handjob"         XPos="590"  YPos="530"   Width="22"      Height="22"     FontSize="17" LeftOrRight="false" Tooltip="Prohibit handjobs" TooltipText="Girls in this building do not offer handjobs to customers." />
+<Checkbox   Name="ProhibitStripToggle"      Text="Prohibit Strip"           XPos="98"   YPos="565"   Width="22"      Height="22"     FontSize="17" LeftOrRight="false" Tooltip="Prohibit stripping" TooltipText="Girls in this building do not offer stripping to customers." />
+<Checkbox   Name="ProhibitFootJobToggle"    Text="Prohibit Footjob"         XPos="590"  YPos="565"   Width="22"      Height="22"     FontSize="17" LeftOrRight="false" Tooltip="Prohibit footjobs" TooltipText="Girls in this building do not offer footjobs to customers." />
 <Button     Name="BackButton"               Label="Back" Icon="back" Style="secondary"                    XPos="860"  YPos="754"   Width="267"     Height="53"     Transparency="true"  PushWindow="<back>" />
 </Screen>

@@ -13,8 +13,6 @@
 
     <Text       Name="LabelDesc"            Text=""             XPos="1588"     YPos="70"       Width="281"     Height="773"    FontSize="17"  />
     <Button     Name="NextWeek"             Label="Next Week" Icon="next-week" Style="primary"            XPos="1546"     YPos="14"       Width="240"     Height="48" Tooltip="End the week" TooltipText="Your girls work, gangs do their missions and you get the weekly report. The game saves first; hold Ctrl to skip the save."/>
-    <Button     Name="PrevButton"           Label="Prev" Icon="arrow-left" Style="secondary"        XPos="1614"     YPos="914"      Width="101"      Height="45"     Transparency="true" />
-    <Button     Name="NextButton"           Label="Next" Icon="arrow-right" Style="secondary" IconPosition="right"        XPos="1743"     YPos="914"      Width="101"      Height="45"     Transparency="true" />
     <Button     Name="GoTo"                 Label="Go To Selected" Icon="chevron-right" Style="secondary" IconPosition="right"        XPos="1616"     YPos="844"      Width="225"     Height="45"     Transparency="true" Tooltip="Go to" TooltipText="Open the girl or gang selected in the list."/>
     <Button     Name="BackButton"           Label="Back" Icon="back" Style="secondary"        XPos="1588"     YPos="970"      Width="281"     Height="56"     Transparency="true" PushWindow="<back>"/>
 </Screen>

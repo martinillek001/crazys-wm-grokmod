@@ -131,9 +131,7 @@ namespace screens {
             int m_LabelDesc_id       = -1;
             int m_LabelEvent_id      = -1;
             int m_LabelItem_id       = -1;
-            int m_NextBtn_id         = -1;
             int m_NextWeek_id        = -1;
-            int m_PrevBtn_id         = -1;
     };
 
     class cBankScreenBase : public cInterfaceWindowXML 
@@ -375,7 +373,6 @@ namespace screens {
             int m_BuyNetsBtn20_id    = -1;
             int m_BuyNetsBtn_id      = -1;
             int m_Catacombs_id       = -1;
-            int m_ControlCatacombs_id = -1;
             int m_FireArrow_id       = -1;
             int m_GangFireBtn_id     = -1;
             int m_GangGetsBeast_id   = -1;

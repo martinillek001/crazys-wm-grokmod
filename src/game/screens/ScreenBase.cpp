@@ -81,9 +81,7 @@ void cTurnSummaryBase::set_ids() {
     m_LabelDesc_id       = get_id("LabelDesc");
     m_LabelEvent_id      = get_id("LabelEvent");
     m_LabelItem_id       = get_id("LabelItem");
-    m_NextBtn_id         = get_id("NextButton");
     m_NextWeek_id        = get_id("NextWeek");
-    m_PrevBtn_id         = get_id("PrevButton");
 
     setup_callbacks();
 }
@@ -253,7 +251,6 @@ void cGangsScreenBase::set_ids() {
     m_BuyNetsBtn20_id    = get_id("BuyNetsButton20");
     m_BuyNetsBtn_id      = get_id("BuyNetsButton");
     m_Catacombs_id       = get_id("Catacombs");
-    m_ControlCatacombs_id = get_id("ControlCatacombs");
     m_FireArrow_id       = get_id("FireArrow");
     m_GangFireBtn_id     = get_id("GangFireButton");
     m_GangGetsBeast_id   = get_id("GangGetsBeast");
