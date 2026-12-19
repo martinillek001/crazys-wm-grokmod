@@ -122,7 +122,7 @@ void cScreenBuildingSetup::init(bool back)
     }
 
     EditTextItem(brothel, m_CurrentBrothel_id);
-    ss.str("");    ss << "Anti-Preg Potions: " << g_Game->tariff().anti_preg_price(1) << " gold each.";
+    ss.str("");    ss << g_Game->tariff().anti_preg_price(1) << " gold each.";
     EditTextItem(ss.str(), m_PotionCost_id);
 
     // let's limit advertising budget to multiples of 50 gold (~3 added customers), from 0 - 2000
@@ -131,11 +131,13 @@ void cScreenBuildingSetup::init(bool back)
     EditTextItem(ss.str(), m_AdvertisingValue_id);
 
     if (antipregused < 0) antipregused = 0;
-    ss.str("");    ss << "         You have: " << antipregnum << "\nUsed Last Turn: " << antipregused;
+    ss.str("");    ss << "In stock: " << antipregnum << "\nUsed last week: " << antipregused;
     EditTextItem(ss.str(), m_AvailablePotions_id);
     DisableWidget(m_AutoBuyPotionToggle_id, antipregnum < 1);
 
-    ss.str("");    ss << "Add Rooms: " << g_Game->tariff().add_room_cost(5) << " gold\nCurrent: " << rooms << "\nMaximum: " << maxrooms << std::endl;
+    ss.str("");    ss << "Rooms: " << rooms << " of at most " << maxrooms << "\n";
+    if (rooms >= maxrooms) ss << "This building cannot have more rooms.";
+    else ss << "5 more rooms cost " << g_Game->tariff().add_room_cost(5) << " gold.";
     EditTextItem(ss.str(), m_RoomAddCost_id);
     DisableWidget(m_BuildRoomsBtn_id, rooms >= maxrooms);
 }
@@ -188,7 +190,9 @@ void cScreenBuildingSetup::buy_rooms()
         int rooms = target.m_NumRooms;
         int maxrooms = target.m_MaxNumRooms;
 
-        ss.str(""); ss << "Add Rooms: " << g_Game->tariff().add_room_cost(5) << " gold\nCurrent: " << rooms << "\nMaximum: " << maxrooms << std::endl;
+        ss.str(""); ss << "Rooms: " << rooms << " of at most " << maxrooms << "\n";
+        if (rooms >= maxrooms) ss << "This building cannot have more rooms.";
+        else ss << "5 more rooms cost " << g_Game->tariff().add_room_cost(5) << " gold.";
         EditTextItem(ss.str(), m_RoomAddCost_id);
         DisableWidget(m_BuildRoomsBtn_id, rooms >= maxrooms);
         init(false);

@@ -1,32 +1,41 @@
 <Screen Name="Settings">
-<Window     Name="Settings"                                                 XPos="257"       YPos="20"       Width="1406"    Height="1041"    Border="1"  />
-<Text       Name="ScreenHeader"             Text="Settings"                 XPos="3"        YPos="0"        Width="281"     Height="84"     FontSize="56"  />
-<Button     Name="OkButton"                 Label="OK" Icon="check" Style="primary"                      XPos="661"      YPos="982"      Width="180"     Height="45"     Transparency="true" Tooltip="Save settings" />
-<Button     Name="RevertButton"             Label="Revert" Icon="back" Style="secondary"                  XPos="932"      YPos="982"      Width="101"      Height="45"     Transparency="true" Tooltip="Undo changes" TooltipText="Go back to the settings as they were when you opened this screen." />
-<Button     Name="BackButton"               Label="Back" Icon="back" Style="secondary"                    XPos="1124"      YPos="973"      Width="267"     Height="53"     Transparency="true" ReplaceWindow="Main Menu"/>
+<Window     Name="Settings" XPos="0" YPos="0" Width="1920" Height="1080" Border="0" />
+<Image      Name="Background" File="menu_soft.jpg" XPos="0" YPos="0" Width="1920" Height="1080" Dir="Backdrops" />
+<Text       Name="Panel" Text="" XPos="330" YPos="100" Width="1260" Height="880" FontSize="14" />
+<Text       Name="ScreenHeader" Text="Settings" XPos="370" YPos="112" Width="800" Height="64" FontSize="44" Red="217" Green="164" Blue="65" />
+<Text       Name="RestartHint" Text="The window size and fullscreen take effect the next time you start the game." XPos="370" YPos="180" Width="1180" Height="30" FontSize="16" Color="TextMutedColor" />
 
-<Text       Name="CharactersLabel"          Text="Characters"               XPos="14"       YPos="115"      Width="141"     Height="28"     FontSize="17"  />
-<Text       Name="SavesLabel"               Text="Saves"                    XPos="14"       YPos="145"      Width="141"     Height="28"     FontSize="17"  />
-<Text       Name="DefaultImagesLabel"       Text="DefaultImages"            XPos="14"       YPos="175"      Width="141"     Height="28"     FontSize="17"  />
-<Text       Name="ItemsLabel"               Text="Items"                    XPos="14"       YPos="205"      Width="141"     Height="28"     FontSize="17"  />
-<EditBox    Name="Characters"                                               XPos="155"      YPos="112"      Width="422"     Height="28"     FontSize="17" Border="1" Tooltip="Folder: characters" />
-<EditBox    Name="Saves"                                                    XPos="155"      YPos="142"      Width="422"     Height="28"     FontSize="17" Border="1" Tooltip="Folder: saves" />
-<EditBox    Name="DefaultImages"                                            XPos="155"      YPos="172"      Width="422"     Height="28"     FontSize="17" Border="1" Tooltip="Folder: default images" />
-<EditBox    Name="Items"                                                    XPos="155"      YPos="202"      Width="422"     Height="28"     FontSize="17" Border="1" Tooltip="Folder: items" />
-<Checkbox   Name="PreferDefault"            Text="Prefer Default"           XPos="365"      YPos="239"      Width="22"      Height="22"     FontSize="17" LeftOrRight="false" />
+<Text       Name="DisplayHeading" Text="Display" XPos="370" YPos="232" Width="560" Height="36" FontSize="24" />
+<Checkbox   Name="Fullscreen" Text="Fullscreen" XPos="370" YPos="284" Width="22" Height="22" FontSize="17" LeftOrRight="false" Tooltip="Fullscreen" TooltipText="The game fills your screen and uses its size. The window size below is used when this is off." />
+<Text       Name="SizeLabel" Text="Window size" XPos="370" YPos="326" Width="560" Height="28" FontSize="17" />
+<ListBox    Name="SizeList" XPos="370" YPos="358" Width="560" Height="330" FontSize="17" RowHeight="32" Border="1" Events="true" Multi="false" ShowHeaders="true" HeaderDiv="true" HeaderClicksSort="false" Tooltip="Window size" TooltipText="Pick a size, or type your own below. Sizes narrower than about 3:2 use the 4:3 screens.">
+    <Column Name="Size" Header="Size" Offset="0" />
+    <Column Name="Shape" Header="Shape" Offset="220" />
+    <Column Name="Note" Header="" Offset="320" />
+</ListBox>
+<Text       Name="WidthLabel" Text="Width" XPos="370" YPos="712" Width="80" Height="28" FontSize="17" />
+<EditBox    Name="WindowWidth" XPos="450" YPos="706" Width="150" Height="38" FontSize="17" Border="1" Tooltip="Window width" TooltipText="In pixels, used when the game is not in fullscreen." />
+<Text       Name="HeightLabel" Text="Height" XPos="640" YPos="712" Width="80" Height="28" FontSize="17" />
+<EditBox    Name="WindowHeight" XPos="720" YPos="706" Width="150" Height="38" FontSize="17" Border="1" Tooltip="Window height" TooltipText="In pixels, used when the game is not in fullscreen." />
 
-<Text       Name="ThemeLabel"               Text="Theme"                    XPos="14"       YPos="309"      Width="141"     Height="28"     FontSize="17"  />
-<ListBox    Name="ThemeList"                                                XPos="155"      YPos="309"      Width="295"     Height="84"     FontSize="17" RowHeight="28"   Border="1" Events="true" Multi="false" />
-<Checkbox   Name="Fullscreen"               Text="Fullscreen"               XPos="84"       YPos="408"      Width="22"      Height="22"     FontSize="17" LeftOrRight="false" Tooltip="Fullscreen" />
+<Text       Name="ImagesHeading" Text="Picture styles" XPos="990" YPos="232" Width="560" Height="36" FontSize="24" />
+<Text       Name="StyleLabel" Text="The styles you tick come first. A girl's pictures in other styles are shown only when she has none in yours." XPos="990" YPos="272" Width="560" Height="50" FontSize="16" Color="TextMutedColor" />
+<Checkbox   Name="DrawingsCB" Text="Drawings / 2D" XPos="990" YPos="334" Width="22" Height="22" FontSize="17" LeftOrRight="false" />
+<Checkbox   Name="RenderingsCB" Text="Renderings / 3D" XPos="990" YPos="370" Width="22" Height="22" FontSize="17" LeftOrRight="false" />
+<Checkbox   Name="PhotosCB" Text="Photos" XPos="990" YPos="406" Width="22" Height="22" FontSize="17" LeftOrRight="false" />
 
-<Text       Name="WidthLabel"               Text="Window Width"             XPos="14"       YPos="450"      Width="141"     Height="28"     FontSize="17"  />
-<Text       Name="HeightLabel"              Text="Window Height"            XPos="14"       YPos="480"      Width="141"     Height="28"     FontSize="17"  />
-<EditBox    Name="WindowWidth"                                              XPos="155"      YPos="450"      Width="422"     Height="28"     FontSize="17"  Border="1" Tooltip="Window width" TooltipText="In pixels, used when the game is not in fullscreen." />
-<EditBox    Name="WindowHeight"                                             XPos="155"      YPos="480"      Width="422"     Height="28"     FontSize="17"  Border="1" Tooltip="Window height" TooltipText="In pixels, used when the game is not in fullscreen." />
+<Text       Name="FoldersHeading" Text="Folders" XPos="990" YPos="470" Width="560" Height="36" FontSize="24" />
+<Text       Name="FoldersHint" Text="Change these only if you moved the game's folders." XPos="990" YPos="510" Width="560" Height="28" FontSize="16" Color="TextMutedColor" />
+<Text       Name="CharactersLabel" Text="Characters" XPos="990" YPos="560" Width="150" Height="28" FontSize="17" />
+<EditBox    Name="Characters" XPos="1140" YPos="554" Width="410" Height="38" FontSize="17" Border="1" Tooltip="Folder: characters" />
+<Text       Name="SavesLabel" Text="Saves" XPos="990" YPos="608" Width="150" Height="28" FontSize="17" />
+<EditBox    Name="Saves" XPos="1140" YPos="602" Width="410" Height="38" FontSize="17" Border="1" Tooltip="Folder: saves" />
+<Text       Name="DefaultImagesLabel" Text="Default images" XPos="990" YPos="656" Width="150" Height="28" FontSize="17" />
+<EditBox    Name="DefaultImages" XPos="1140" YPos="650" Width="410" Height="38" FontSize="17" Border="1" Tooltip="Folder: default images" />
+<Text       Name="ItemsLabel" Text="Items" XPos="990" YPos="704" Width="150" Height="28" FontSize="17" />
+<EditBox    Name="Items" XPos="1140" YPos="698" Width="410" Height="38" FontSize="17" Border="1" Tooltip="Folder: items" />
 
-<Text       Name="StyleLabel"             Text="Image Style Preferences"    XPos="14"       YPos="525"      Width="240"     Height="28"     FontSize="20"  />
-<Checkbox   Name="DrawingsCB"             Text="Drawings / 2D"              XPos="34"       YPos="560"      Width="22"      Height="22"     FontSize="17" LeftOrRight="false" Tooltip="Prefer drawings" TooltipText="Image styles you prefer. Images in other styles are only shown when a girl has none in a preferred style." />
-<Checkbox   Name="RenderingsCB"           Text="Renderings / 3D"            XPos="34"       YPos="590"      Width="22"      Height="22"     FontSize="17" LeftOrRight="false" Tooltip="Prefer 3D renderings" TooltipText="Image styles you prefer. Images in other styles are only shown when a girl has none in a preferred style." />
-<Checkbox   Name="PhotosCB"               Text="Photos"                     XPos="34"       YPos="620"      Width="22"      Height="22"     FontSize="17" LeftOrRight="false" Tooltip="Prefer photos" TooltipText="Image styles you prefer. Images in other styles are only shown when a girl has none in a preferred style." />
-
+<Button     Name="OkButton" Label="Save" Icon="check" Style="primary" XPos="370" YPos="880" Width="260" Height="56" Transparency="true" Tooltip="Save settings" TooltipText="Save the settings and go back to the menu." />
+<Button     Name="RevertButton" Label="Revert" Icon="back" Style="secondary" XPos="1090" YPos="880" Width="220" Height="56" Transparency="true" Tooltip="Undo changes" TooltipText="Go back to the settings as they were when you opened this screen." />
+<Button     Name="BackButton" Label="Back" Icon="back" Style="secondary" XPos="1330" YPos="880" Width="220" Height="56" Transparency="true" ReplaceWindow="Main Menu" Tooltip="Back" TooltipText="Back to the menu without saving." />
 </Screen>

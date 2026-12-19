@@ -166,7 +166,7 @@ void cScreenMarketResearch::run_ad_campaign() {
 }
 
 void cScreenMarketResearch::update_ad_button() {
-    EditTextItem("Points: " + std::to_string(g_Game->movie_manager().promotion_points()), m_PromoTxt_id);
+    EditTextItem("Promotion points: " + std::to_string(g_Game->movie_manager().promotion_points()), m_PromoTxt_id);
     if(GetSelectedItemFromList(m_MoviesList_id) != -1) {
         DisableWidget(m_AdCampaign_id, g_Game->movie_manager().promotion_points() <= 0);
     } else {
@@ -175,7 +175,7 @@ void cScreenMarketResearch::update_ad_button() {
 }
 
 void cScreenMarketResearch::update_survey_button() {
-    EditTextItem("Points: " + std::to_string(g_Game->movie_manager().market_research_points()), m_SurveyTxt_id);
+    EditTextItem("Research points: " + std::to_string(g_Game->movie_manager().market_research_points()), m_SurveyTxt_id);
     if(GetSelectedItemFromList(m_GroupsList_id) != -1) {
         DisableWidget(m_Survey_id, g_Game->movie_manager().market_research_points() <= 0);
     } else {

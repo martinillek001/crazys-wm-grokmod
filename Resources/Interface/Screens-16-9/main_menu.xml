@@ -10,6 +10,6 @@
 <Button     Name="New Game" Label="New Game" Icon="plus" Style="secondary" XPos="290" YPos="568" Width="360" Height="80" Transparency="true" PushWindow="New Game" Tooltip="New game" />
 <Button     Name="Settings" Label="Settings" Icon="settings" Style="secondary" XPos="290" YPos="666" Width="360" Height="80" Transparency="true" PushWindow="Settings" Tooltip="Settings" TooltipText="Window size, theme, folders and picture preferences." />
 <Button     Name="Quit Game" Label="Quit Game" Icon="exit" Style="secondary" XPos="290" YPos="764" Width="360" Height="80" Transparency="true" Tooltip="Quit" />
-<Text       Name="ReadMe" Text="Please read the readme.html" XPos="180" YPos="866" Width="580" Height="30" FontSize="14" Color="TextMutedColor" />
+<Text       Name="ReadMe" Text="Tip: rest the mouse on anything to see what it does." XPos="180" YPos="866" Width="580" Height="30" FontSize="14" Color="TextMutedColor" />
 <Text       Name="VisitUs" Text="Visit us at PinkPetal.org" XPos="180" YPos="898" Width="580" Height="30" FontSize="14" Color="TextMutedColor" />
 </Screen>

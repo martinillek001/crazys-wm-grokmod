@@ -72,7 +72,9 @@ namespace screens {
             int m_Label3_id          = -1;
             int m_Label4_id          = -1;
             int m_Label5_id          = -1;
+            int m_NewGameHint_id     = -1;
             int m_Ok_id              = -1;
+            int m_Panel_id           = -1;
             int m_PlayerBirthDayNum_id = -1;
             int m_PlayerBirthDay_id  = -1;
             int m_PlayerBirthMonthNum_id = -1;
@@ -80,7 +82,8 @@ namespace screens {
             int m_PlayerHoroscope_id = -1;
             int m_PlayerName_id      = -1;
             int m_PlayerSurname_id   = -1;
-            int m_WhoreMaster_id     = -1;
+            int m_SignLabel_id       = -1;
+            int m_Title_id           = -1;
     };
 
     class cTransferGirlsBase : public cGameWindow 
@@ -180,6 +183,7 @@ namespace screens {
         protected:
             int m_10PotionsBtn_id    = -1;
             int m_20PotionsBtn_id    = -1;
+            int m_AdvertisingHeading_id = -1;
             int m_AdvertisingSlider_id = -1;
             int m_AdvertisingValue_id = -1;
             int m_AutoBuyPotionToggle_id = -1;
@@ -195,6 +199,7 @@ namespace screens {
             int m_GirlCare_id        = -1;
             int m_Gold_id            = -1;
             int m_PotionCost_id      = -1;
+            int m_PotionsHeading_id  = -1;
             int m_ProhibitAnalToggle_id = -1;
             int m_ProhibitBdsmtoggle_id = -1;
             int m_ProhibitBeastToggle_id = -1;
@@ -207,6 +212,8 @@ namespace screens {
             int m_ProhibitStripToggle_id = -1;
             int m_ProhibitTittyToggle_id = -1;
             int m_RoomAddCost_id     = -1;
+            int m_RoomsHeading_id    = -1;
+            int m_SexHint_id         = -1;
             int m_SexRestrictions_id = -1;
     };
 
@@ -329,6 +336,7 @@ namespace screens {
             int m_LoadBtn_id         = -1;
             int m_OkBtn_id           = -1;
             int m_RevertBtn_id       = -1;
+            int m_RulesHint_id       = -1;
             int m_ScreenHeader_id    = -1;
             int m_SettingsList_id    = -1;
     };
@@ -660,10 +668,13 @@ namespace screens {
             int m_MoviesList_id      = -1;
             int m_PredictionList_id  = -1;
             int m_Prediction_id      = -1;
+            int m_PromoHint_id       = -1;
             int m_PromoTxt_id        = -1;
+            int m_SurveyHint_id      = -1;
             int m_SurveyTxt_id       = -1;
             int m_Survey_id          = -1;
             int m_TargetGroups_id    = -1;
+            int m_TicketHint_id      = -1;
             int m_TicketPriceTxt_id  = -1;
     };
 
@@ -770,26 +781,32 @@ namespace screens {
     
         protected:
             int m_BackBtn_id         = -1;
+            int m_Background_id      = -1;
             int m_CharactersLabel_id = -1;
             int m_Characters_id      = -1;
             int m_DefaultImagesLabel_id = -1;
             int m_DefaultImages_id   = -1;
+            int m_DisplayHeading_id  = -1;
             int m_DrawingsCb_id      = -1;
+            int m_FoldersHeading_id  = -1;
+            int m_FoldersHint_id     = -1;
             int m_Fullscreen_id      = -1;
             int m_HeightLabel_id     = -1;
+            int m_ImagesHeading_id   = -1;
             int m_ItemsLabel_id      = -1;
             int m_Items_id           = -1;
             int m_OkBtn_id           = -1;
+            int m_Panel_id           = -1;
             int m_PhotosCb_id        = -1;
-            int m_PreferDefault_id   = -1;
             int m_RenderingsCb_id    = -1;
+            int m_RestartHint_id     = -1;
             int m_RevertBtn_id       = -1;
             int m_SavesLabel_id      = -1;
             int m_Saves_id           = -1;
             int m_ScreenHeader_id    = -1;
+            int m_SizeLabel_id       = -1;
+            int m_SizeList_id        = -1;
             int m_StyleLabel_id      = -1;
-            int m_ThemeLabel_id      = -1;
-            int m_ThemeList_id       = -1;
             int m_WidthLabel_id      = -1;
             int m_WindowHeight_id    = -1;
             int m_WindowWidth_id     = -1;

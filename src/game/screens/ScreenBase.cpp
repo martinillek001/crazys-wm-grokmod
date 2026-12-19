@@ -40,7 +40,9 @@ void cNewGameBase::set_ids() {
     m_Label3_id          = get_id("Label3");
     m_Label4_id          = get_id("Label4");
     m_Label5_id          = get_id("Label5");
+    m_NewGameHint_id     = get_id("NewGameHint");
     m_Ok_id              = get_id("Ok");
+    m_Panel_id           = get_id("Panel");
     m_PlayerBirthDayNum_id = get_id("PlayerBirthDayNum");
     m_PlayerBirthDay_id  = get_id("PlayerBirthDay");
     m_PlayerBirthMonthNum_id = get_id("PlayerBirthMonthNum");
@@ -48,7 +50,8 @@ void cNewGameBase::set_ids() {
     m_PlayerHoroscope_id = get_id("PlayerHoroscope");
     m_PlayerName_id      = get_id("PlayerName");
     m_PlayerSurname_id   = get_id("PlayerSurname");
-    m_WhoreMaster_id     = get_id("Whore Master");
+    m_SignLabel_id       = get_id("SignLabel");
+    m_Title_id           = get_id("Title");
 
     setup_callbacks();
 }
@@ -112,6 +115,7 @@ cBuildingSetupScreenBase::cBuildingSetupScreenBase() : cGameWindow("building_set
 void cBuildingSetupScreenBase::set_ids() {
     m_10PotionsBtn_id    = get_id("10PotionsButton");
     m_20PotionsBtn_id    = get_id("20PotionsButton");
+    m_AdvertisingHeading_id = get_id("AdvertisingHeading");
     m_AdvertisingSlider_id = get_id("AdvertisingSlider");
     m_AdvertisingValue_id = get_id("AdvertisingValue");
     m_AutoBuyPotionToggle_id = get_id("AutoBuyPotionToggle");
@@ -127,6 +131,7 @@ void cBuildingSetupScreenBase::set_ids() {
     m_GirlCare_id        = get_id("GirlCare");
     m_Gold_id            = get_id("Gold");
     m_PotionCost_id      = get_id("PotionCost");
+    m_PotionsHeading_id  = get_id("PotionsHeading");
     m_ProhibitAnalToggle_id = get_id("ProhibitAnalToggle");
     m_ProhibitBdsmtoggle_id = get_id("ProhibitBDSMToggle");
     m_ProhibitBeastToggle_id = get_id("ProhibitBeastToggle");
@@ -139,6 +144,8 @@ void cBuildingSetupScreenBase::set_ids() {
     m_ProhibitStripToggle_id = get_id("ProhibitStripToggle");
     m_ProhibitTittyToggle_id = get_id("ProhibitTittyToggle");
     m_RoomAddCost_id     = get_id("RoomAddCost");
+    m_RoomsHeading_id    = get_id("RoomsHeading");
+    m_SexHint_id         = get_id("SexHint");
     m_SexRestrictions_id = get_id("SexRestrictions");
 
     setup_callbacks();
@@ -225,6 +232,7 @@ void cGameSetupBase::set_ids() {
     m_LoadBtn_id         = get_id("LoadBtn");
     m_OkBtn_id           = get_id("OkButton");
     m_RevertBtn_id       = get_id("RevertButton");
+    m_RulesHint_id       = get_id("RulesHint");
     m_ScreenHeader_id    = get_id("ScreenHeader");
     m_SettingsList_id    = get_id("SettingsList");
 
@@ -466,10 +474,13 @@ void cMovieMarketScreenBase::set_ids() {
     m_MoviesList_id      = get_id("MoviesList");
     m_PredictionList_id  = get_id("PredictionList");
     m_Prediction_id      = get_id("Prediction");
+    m_PromoHint_id       = get_id("PromoHint");
     m_PromoTxt_id        = get_id("Promo_txt");
+    m_SurveyHint_id      = get_id("SurveyHint");
     m_SurveyTxt_id       = get_id("Survey_txt");
     m_Survey_id          = get_id("Survey");
     m_TargetGroups_id    = get_id("Target_Groups");
+    m_TicketHint_id      = get_id("TicketHint");
     m_TicketPriceTxt_id  = get_id("TicketPrice_txt");
 
     setup_callbacks();
@@ -531,26 +542,32 @@ cSettingsBase::cSettingsBase() : cInterfaceWindowXML("settings.xml") { };
 
 void cSettingsBase::set_ids() {
     m_BackBtn_id         = get_id("BackButton");
+    m_Background_id      = get_id("Background");
     m_CharactersLabel_id = get_id("CharactersLabel");
     m_Characters_id      = get_id("Characters");
     m_DefaultImagesLabel_id = get_id("DefaultImagesLabel");
     m_DefaultImages_id   = get_id("DefaultImages");
+    m_DisplayHeading_id  = get_id("DisplayHeading");
     m_DrawingsCb_id      = get_id("DrawingsCB");
+    m_FoldersHeading_id  = get_id("FoldersHeading");
+    m_FoldersHint_id     = get_id("FoldersHint");
     m_Fullscreen_id      = get_id("Fullscreen");
     m_HeightLabel_id     = get_id("HeightLabel");
+    m_ImagesHeading_id   = get_id("ImagesHeading");
     m_ItemsLabel_id      = get_id("ItemsLabel");
     m_Items_id           = get_id("Items");
     m_OkBtn_id           = get_id("OkButton");
+    m_Panel_id           = get_id("Panel");
     m_PhotosCb_id        = get_id("PhotosCB");
-    m_PreferDefault_id   = get_id("PreferDefault");
     m_RenderingsCb_id    = get_id("RenderingsCB");
+    m_RestartHint_id     = get_id("RestartHint");
     m_RevertBtn_id       = get_id("RevertButton");
     m_SavesLabel_id      = get_id("SavesLabel");
     m_Saves_id           = get_id("Saves");
     m_ScreenHeader_id    = get_id("ScreenHeader");
+    m_SizeLabel_id       = get_id("SizeLabel");
+    m_SizeList_id        = get_id("SizeList");
     m_StyleLabel_id      = get_id("StyleLabel");
-    m_ThemeLabel_id      = get_id("ThemeLabel");
-    m_ThemeList_id       = get_id("ThemeList");
     m_WidthLabel_id      = get_id("WidthLabel");
     m_WindowHeight_id    = get_id("WindowHeight");
     m_WindowWidth_id     = get_id("WindowWidth");
