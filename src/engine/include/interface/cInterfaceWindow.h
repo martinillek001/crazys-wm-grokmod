@@ -94,6 +94,10 @@ public:
     /// again when the mouse moves to another one. Returns false if there is nothing at (x, y).
     virtual bool GetCustomTooltip(int x, int y, const void*& key, sTooltipContent& content) const { return false; }
 
+    /// For a window where Tab goes through things that it draws itself, such as the buildings on the town map,
+    /// instead of moving the focus between its widgets. Returns true if it used the key.
+    virtual bool OnTabKey(bool backwards) { return false; }
+
     void Reset();
 
     void HideWidget(int id, bool hide);

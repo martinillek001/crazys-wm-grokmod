@@ -55,7 +55,13 @@ A click on a building opens its card with its numbers and buttons: Manage (Enter
 (4) for yours, Buy for one for sale (it buys at once; a brothel asks for its name), and the place's screen for the
 others. A double click does the first button directly, except buying. Drag or the arrow keys and WASD move the map
 (Shift is faster), the wheel and + or - zoom, Home shows the active building, and Escape closes the card before it
-leaves the screen.
+leaves the screen. Tab and Shift+Tab go through your buildings: the first Tab opens the card of the active building and
+each next one the card of your next building, the house last.
+
+The bar at the top left chooses what is shown under the names of your buildings: only the names, the profit of last
+week (red for a loss), the filth (orange from 50), the security (orange when a brothel with girls has almost none) or
+the girls and rooms with a bar of how full it is. V goes to the next choice and Shift+V back to the names. The line
+under the bar says what the numbers are. The thresholds are the same as the badges' and only decide what is shown.
 
 The pictures and `town_map.xml` (where each building stands) are in `Resources/Themes/Default/TownMap`. They are made
 from the redesign renders by `Docs&Tools/TownMap/make_town_map.py`.
