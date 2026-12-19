@@ -336,6 +336,7 @@ TEST_CASE("from the office to a building and back") {
     // a row of the table opens the building's own screen, over the office
     ui.click(ui.view().BuildingRect(0));
     CHECK(ui.top() == "Brothel Management");
+    ui.save("building_brothel");
     // Escape is its "Your Office": the office that is already open
     ui.press(SDLK_ESCAPE);
     REQUIRE(ui.top() == "Player's Office");
