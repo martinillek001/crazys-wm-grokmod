@@ -16,6 +16,7 @@ finds its widgets. Buttons use `Label`, `Icon` and `Style` instead of `Image` (s
 | `Shortcut` | all | key name shown in the tooltip, for keys that the screen's code handles itself |
 | `HotKey` | Button | key that presses the button, as an SDL key name such as `N` or `Escape`; the tooltip shows it |
 | `Hidden="true"` | Button | the button is not shown, but its key still works (e.g. a screen's own Next Week, which the HUD bar has) |
+| `Color` | Text | a colour of the colour scheme by name, e.g. `TextMutedColor` for text that explains or adds detail; a scheme without that colour uses its `TextColor` |
 | `Picker="true"` | Column of a ListBox | the cells look like a drop-down (a chevron, a box under the mouse, an outline on the active cell of the selected rows) and a click on one tells the screen's code, which opens its own list (e.g. the job list of the girls table) |
 
 A button without `HotKey` that leads back (`PushWindow="<back>"` or the name `BackButton`) gets the Escape key, so
@@ -134,3 +135,14 @@ opens the job ratings. `ShowMoreButton` and `TraitListT` stay in the XML but are
 
 The prison lists every prisoner with what her release costs (greyed out if you cannot pay it), selects the first one,
 and the release button says the price. It used to skip every second prisoner and always released the first one.
+
+## Gangs
+
+The mission of a gang is picked in its row: a click on its mission cell, or Enter for the selected gang, opens a list
+of the missions in three groups (protect, raid and earn, build up) with their weekly cost, how many of your gangs are
+on each, and the description of the mission under the mouse, with what it needs (nets) or brings (businesses you need
+to buy buildings). With several gangs selected, the mission is set for all of them. W and S still step the mission
+as before (the old mission list stays in the XML, hidden, for these keys). The tables have a Weapons column and the
+same columns in the same places, so that gangs for hire compare at a glance; red and orange rows are explained under
+the table. Upgrading weapons says the level and the price, firing is red and on the right, and the right column has
+the mission of the selected gang, the supplies, and the catacomb loot as a bar split by the two handles.

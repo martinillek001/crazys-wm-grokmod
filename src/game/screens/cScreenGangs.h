@@ -19,12 +19,17 @@
 
 #pragma once
 
+#include <memory>
+#include <vector>
 #include "ScreenBase.h"
+
+class cMissionPicker;
 
 class cScreenGangs : public screens::cGangsScreenBase
 {
 public:
     cScreenGangs();
+    ~cScreenGangs() override;
 
     void init(bool back) override;
 
@@ -39,11 +44,34 @@ public:
     void on_select_gang(int selection);
 
     void update_sliders();
+    void show_loot_shares();
     void update_wpn_info();
     void update_recruit_btn();
     void update_cost_and_gold();
 
+    void Draw(const CGraphics& gfx) override;
+    void MouseClick(int x, int y, bool down) override;
+    void MouseWheel(int x, int y, bool down) override;
+    void UpdateWindow(int x, int y) override;
+    void OnKeyPress(SDL_Keysym keysym) override;
+
+    /// Opens the mission list from the mission cell of a gang's row.
+    void open_mission_picker(int row);
+
+    // for tests
+    cMissionPicker& mission_picker() { return *m_Picker; }
+    int gang_list_id() const { return m_GangList_id; }
+    int recruit_list_id() const { return m_RecruitList_id; }
+    int hire_button_id() const { return m_GangHireBtn_id; }
+    int fire_button_id() const { return m_GangFireBtn_id; }
+    int weapons_button_id() const { return m_WeaponUpBtn_id; }
+
 private:
     void setup_callbacks() override;
     void hire_recruitable();
+    std::vector<int> selected_gangs();
+    void set_mission(const std::vector<int>& gangs, int mission);
+    void draw_loot_bar();
+
+    std::unique_ptr<cMissionPicker> m_Picker;
 };

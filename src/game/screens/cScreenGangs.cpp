@@ -18,7 +18,10 @@
  */
 
 #include "cScreenGangs.h"
+#include <algorithm>
 #include "interface/cWindowManager.h"
+#include "interface/CGraphics.h"
+#include "widgets/IListBox.h"
 #include "cGold.h"
 #include "cTariff.h"
 #include "InterfaceProcesses.h"
@@ -26,21 +29,42 @@
 #include "cGangManager.hpp"
 #include "IGame.h"
 #include "CLog.h"
+#include "cKitPainter.h"
+#include "cMissionPicker.h"
 #include <vector>
 
 static std::stringstream ss;
 
-cScreenGangs::cScreenGangs() = default;
+namespace {
+    const char* const MISSION_COLUMN = "Mission";
+    const char* const DOT = "  \u00B7  ";
+}
+
+cScreenGangs::cScreenGangs() : m_Picker(std::make_unique<cMissionPicker>()) {}
+cScreenGangs::~cScreenGangs() = default;
 
 void cScreenGangs::setup_callbacks()
 {
     //Set the default sort order for columns, so listboxes know the order in which data will be sent
-    std::vector<std::string> RecruitColumns{ "GangName", "Number", "Combat", "Magic", "Intelligence", "Agility", "Constitution", "Charisma", "Strength", "Service" };
+    std::vector<std::string> RecruitColumns{ "GangName", "Number", "Weapons", "Combat", "Magic", "Intelligence", "Agility", "Constitution", "Charisma", "Strength", "Service" };
     SortColumns(m_RecruitList_id, RecruitColumns);
-    
-    std::vector<std::string> GangColumns{ "GangName", "Number", "Mission", "Combat", "Magic", "Intelligence", "Agility", "Constitution", "Charisma", "Strength", "Service" };
+
+    std::vector<std::string> GangColumns{ "GangName", "Number", "Mission", "Weapons", "Combat", "Magic", "Intelligence", "Agility", "Constitution", "Charisma", "Strength", "Service" };
     SortColumns(m_GangList_id, GangColumns);
-    
+
+    // the mission of a gang is picked in its row; the old mission list stays hidden for the W and S keys
+    HideWidget(m_MissionList_id, true);
+    HideWidget(m_FireArrow_id, true);
+    HideWidget(m_HireArrow_id, true);
+    HideWidget(m_Gold_id, true);
+    HideWidget(m_LootBar_id, true);
+    if (IListBox* table = GetListBox(m_GangList_id)) {
+        table->SetActiveColumn(MISSION_COLUMN);
+        table->SetCellClickCallback([this](int row, const std::string& column) {
+            if (column == MISSION_COLUMN) open_mission_picker(row);
+        });
+    }
+
     // set button callbacks
     SetButtonCallback(m_GangFireBtn_id, [this](){
         int selection = GetLastSelectedItemFromList(m_GangList_id);
@@ -81,6 +105,11 @@ void cScreenGangs::setup_callbacks()
     SetListBoxHotKeys(m_RecruitList_id, SDLK_q, SDLK_e);
 
     AddKeyCallback(SDLK_SPACE, [this](){ hire_recruitable(); });
+    // Enter: the mission list of the selected gang
+    AddKeyCallback(SDLK_RETURN, [this]() {
+        int selection = GetLastSelectedItemFromList(m_GangList_id);
+        if (selection >= 0) open_mission_picker(selection);
+    });
 
     SetCheckBoxCallback(m_AutoBuyNetsToggle_id, [this](bool on) {
         int nets = g_Game->gang_manager().GetNets();
@@ -115,48 +144,45 @@ void cScreenGangs::setup_callbacks()
     });
 }
 
+std::vector<int> cScreenGangs::selected_gangs()
+{
+    std::vector<int> rows;
+    ForAllSelectedItems(m_GangList_id, [&](int sel) { if (sel >= 0) rows.push_back(sel); });
+    return rows;
+}
+
 void cScreenGangs::init(bool back)
 {
     Focused();
+    m_Picker->Close();
 
-    int selection = GetLastSelectedItemFromList(m_GangList_id);
+    auto& gangs = g_Game->gang_manager();
+    std::vector<int> selected = selected_gangs();
+    int last = GetLastSelectedItemFromList(m_GangList_id);
 
+    // hidden: it keeps the W and S keys of the old mission list working
     ClearListBox(m_MissionList_id);
-    AddToListBox(m_MissionList_id, 0, "GUARDING");
-    AddToListBox(m_MissionList_id, 1, "SABOTAGE");
-    AddToListBox(m_MissionList_id, 2, "SPY ON GIRLS");
-    AddToListBox(m_MissionList_id, 3, "RECAPTURE");
-    AddToListBox(m_MissionList_id, 4, "ACQUIRE TERRITORY");
-    AddToListBox(m_MissionList_id, 5, "PETTY THEFT");
-    AddToListBox(m_MissionList_id, 6, "GRAND THEFT");
-    AddToListBox(m_MissionList_id, 7, "KIDNAPPING");
-    AddToListBox(m_MissionList_id, 8, "CATACOMBS");
-    AddToListBox(m_MissionList_id, 9, "TRAINING");
-    AddToListBox(m_MissionList_id, 10, "RECRUITING");
-    AddToListBox(m_MissionList_id, 11, "SERVICE");
+    for (int mission = 0; mission < GANG_MISSION_CHOICES; ++mission) {
+        AddToListBox(m_MissionList_id, mission, gang_mission_choice_name(mission));
+    }
 
-    SliderRange(m_GirlsPercSlider_id, 0, 100, g_Game->gang_manager().Gang_Gets_Girls(), 1);
-    SliderRange(m_ItemsPercSlider_id, 0, 100, g_Game->gang_manager().Gang_Gets_Girls() + g_Game->gang_manager().Gang_Gets_Items(), 1);
-    ss.str("");    ss << "Girls : " << g_Game->gang_manager().Gang_Gets_Girls() << "%";    EditTextItem(ss.str(), m_GangGetsGirls_id);
-    ss.str("");    ss << "Items : " << g_Game->gang_manager().Gang_Gets_Items() << "%";    EditTextItem(ss.str(), m_GangGetsItems_id);
-    ss.str("");    ss << "Beasts : " << g_Game->gang_manager().Gang_Gets_Beast() << "%";    EditTextItem(ss.str(), m_GangGetsBeast_id);
+    SliderRange(m_GirlsPercSlider_id, 0, 100, gangs.Gang_Gets_Girls(), 1);
+    SliderRange(m_ItemsPercSlider_id, 0, 100, gangs.Gang_Gets_Girls() + gangs.Gang_Gets_Items(), 1);
+    show_loot_shares();     // only shows them: the shares change when the player moves a handle
 
-    SetCheckBox(m_AutoBuyNetsToggle_id, (g_Game->gang_manager().GetNetRestock() > 0));
-    SetCheckBox(m_AutoBuyHealToggle_id, (g_Game->gang_manager().GetHealingRestock() > 0));
+    SetCheckBox(m_AutoBuyNetsToggle_id, (gangs.GetNetRestock() > 0));
+    SetCheckBox(m_AutoBuyHealToggle_id, (gangs.GetHealingRestock() > 0));
 
-    // weapon upgrades
-    update_wpn_info();
-
-    int nets = g_Game->gang_manager().GetNets();
-    ss.str(""); ss << "Nets (" << g_Game->tariff().nets_price(1) << "g each): " << nets;
+    int nets = gangs.GetNets();
+    ss.str(""); ss << "Nets: " << nets << " of 60" << DOT << g_Game->tariff().nets_price(1) << " gold each";
     EditTextItem(ss.str(), m_NetDescription_id);
     DisableWidget(m_BuyNetsBtn_id, nets >= 60);
     DisableWidget(m_BuyNetsBtn10_id, nets >= 60);
     DisableWidget(m_BuyNetsBtn20_id, nets >= 60);
     DisableWidget(m_AutoBuyNetsToggle_id, nets < 1);
 
-    int potions = g_Game->gang_manager().GetHealingPotions();
-    ss.str(""); ss << "Heal Potions (" << g_Game->tariff().healing_price(1) << "g each): " << potions;
+    int potions = gangs.GetHealingPotions();
+    ss.str(""); ss << "Healing potions: " << potions << " of 200" << DOT << g_Game->tariff().healing_price(1) << " gold each";
     EditTextItem(ss.str(), m_HealPotDescription_id);
     DisableWidget(m_BuyHealPotBtn_id, potions >= 200);
     DisableWidget(m_BuyHealPotBtn10_id, potions >= 200);
@@ -170,30 +196,24 @@ void cScreenGangs::init(bool back)
 
     // loop through the gangs, populating the list box
     g_LogFile.log(ELogLevel::DEBUG, "Setting gang mission descriptions\n");
-    for(auto& gang : g_Game->gang_manager().GetPlayerGangs())
+    for(auto& gang : gangs.GetPlayerGangs())
     {
-        // format the string with the gang name, mission and number of men
-        std::vector<FormattedCellData> Data(11);
+        std::vector<FormattedCellData> Data(12);
 
         Data[0]  = mk_text(gang->name());
         Data[1]  = mk_num(gang->m_Num);
-        Data[2]  = mk_text(gang_mission_short_name(gang->m_MissionID));
+        Data[2]  = mk_text(gang_mission_choice_name(gang->m_MissionID));
+        Data[3]  = mk_num(gang->weapon_level());
+        Data[4]  = mk_percent(gang->m_Skills[SKILL_COMBAT]);
+        Data[5]  = mk_percent(gang->m_Skills[SKILL_MAGIC]);
+        Data[6]  = mk_percent(gang->m_Stats[STAT_INTELLIGENCE]);
+        Data[7]  = mk_percent(gang->m_Stats[STAT_AGILITY]);
+        Data[8]  = mk_percent(gang->m_Stats[STAT_CONSTITUTION]);
+        Data[9]  = mk_percent(gang->m_Stats[STAT_CHARISMA]);
+        Data[10] = mk_percent(gang->m_Stats[STAT_STRENGTH]);
+        Data[11] = mk_percent(gang->m_Skills[SKILL_SERVICE]);
 
-        Data[3]  = mk_percent(gang->m_Skills[SKILL_COMBAT]);
-        Data[4]  = mk_percent(gang->m_Skills[SKILL_MAGIC]);
-        Data[5]  = mk_percent(gang->m_Stats[STAT_INTELLIGENCE]);
-        Data[6]  = mk_percent(gang->m_Stats[STAT_AGILITY]);
-        Data[7]  = mk_percent(gang->m_Stats[STAT_CONSTITUTION]);
-        Data[8]  = mk_percent(gang->m_Stats[STAT_CHARISMA]);
-        Data[9]  = mk_percent(gang->m_Stats[STAT_STRENGTH]);
-        Data[10] = mk_percent(gang->m_Skills[SKILL_SERVICE]);
-
-        //        cerr << "Gang:\t" << Data[0] << "\t" << Data[1] << "\t" << Data[2]
-        //            << "\t" << Data[3] << "\t" << Data[4] << "\t" << Data[5] << "\t" << Data[6] << endl;
-
-        /*
-        *            add the box to the list; red highlight gangs that are low on numbers
-        */
+        // gangs that are low on numbers stand out
         int color = (gang->m_Num < 6 ? COLOR_WARNING : COLOR_NEUTRAL);
         if (gang->m_Num < 6 && (gang->m_MissionID == MISS_SERVICE || gang->m_MissionID == MISS_TRAINING)) color = COLOR_ATTENTION;
         AddToListBox(m_GangList_id, num++, std::move(Data), color);
@@ -202,38 +222,61 @@ void cScreenGangs::init(bool back)
     ClearListBox(m_RecruitList_id);
     num = 0;
 
-    // loop through the gangs, populating the list box
     g_LogFile.log(ELogLevel::DEBUG, "Setting recruitable gang info\n");
-    for (auto& current : g_Game->gang_manager().GetHireableGangs())
+    for (auto& current : gangs.GetHireableGangs())
     {
-        // format the string with the gang name, mission and number of men
-        std::vector<FormattedCellData> Data(10);
+        std::vector<FormattedCellData> Data(11);
         Data[0] = mk_text(current->name());
         Data[1] = mk_num(current->m_Num);
-        Data[2] = mk_percent(current->combat());
-        Data[3] = mk_percent(current->magic());
-        Data[4] = mk_percent(current->intelligence());
-        Data[5] = mk_percent(current->agility());
-        Data[6] = mk_percent(current->constitution());
-        Data[7] = mk_percent(current->charisma());
-        Data[8] = mk_percent(current->strength());
-        Data[9] = mk_percent(current->service());
+        Data[2] = mk_num(current->weapon_level());
+        Data[3] = mk_percent(current->combat());
+        Data[4] = mk_percent(current->magic());
+        Data[5] = mk_percent(current->intelligence());
+        Data[6] = mk_percent(current->agility());
+        Data[7] = mk_percent(current->constitution());
+        Data[8] = mk_percent(current->charisma());
+        Data[9] = mk_percent(current->strength());
+        Data[10] = mk_percent(current->service());
 
-        //           add the box to the list
         int color = current->m_Num < 6 ? COLOR_WARNING : COLOR_NEUTRAL;
         AddToListBox(m_RecruitList_id, num++, std::move(Data), color);
     }
 
-    if (selection == -1 && GetListBoxSize(m_GangList_id) >= 1) selection = 0;
-
-    if (selection >= 0)
-    {
-        while (selection > GetListBoxSize(m_GangList_id) && selection != -1) selection--;
+    // select the same gangs again; the last one selected gets the event, which fills in its mission
+    const int count = GetListBoxSize(m_GangList_id);
+    selected.erase(std::remove_if(selected.begin(), selected.end(), [&](int row) { return row >= count; }), selected.end());
+    if (last >= count) last = count - 1;
+    if (selected.empty() && last >= 0) selected.push_back(last);
+    if (selected.empty() && count > 0) selected.push_back(0);
+    if (!selected.empty() && std::find(selected.begin(), selected.end(), last) == selected.end()) last = selected.back();
+    bool first = true;
+    for (int row : selected) {
+        if (row == last) continue;
+        SetSelectedItemInList(m_GangList_id, row, false, first);
+        first = false;
     }
-    if (selection >= 0) SetSelectedItemInList(m_GangList_id, selection);
+    if (last >= 0) SetSelectedItemInList(m_GangList_id, last, true, first);
+    if (count == 0) {
+        EditTextItem("No gangs", m_TxtMissions_id);
+        EditTextItem("Hire a gang from the list below. Gangs guard your buildings, take over businesses (you need "
+                     "them to buy new buildings), steal, kidnap girls and explore the catacombs.", m_MissionDescription_id);
+        update_wpn_info();
+    }
+
+    ss.str(""); ss << "Your gangs" << DOT << gangs.GetNumGangs() << " of " << gangs.GetMaxNumGangs();
+    EditTextItem(ss.str(), m_TxtControlledGangs_id);
+
+    if (m_HireHint_id >= 0) {
+        int room = gangs.GetMaxNumGangs() - gangs.GetNumGangs();
+        ss.str("");
+        if (gangs.GetNumHireableGangs() <= 0) ss << "No gangs for hire this week.";
+        else if (room <= 0) ss << "You have as many gangs as you can keep. Each brothel you own adds room for one more.";
+        else ss << "Room for " << room << " more" << DOT << "hiring is free" << DOT << "Space or a double-click hires the selected gang";
+        EditTextItem(ss.str(), m_HireHint_id);
+    }
 
     update_recruit_btn();
-    DisableWidget(m_GangFireBtn_id, (g_Game->gang_manager().GetNumGangs() <= 0) || (selection == -1));
+    DisableWidget(m_GangFireBtn_id, (gangs.GetNumGangs() <= 0) || (GetLastSelectedItemFromList(m_GangList_id) == -1));
 }
 
 void cScreenGangs::update_sliders()
@@ -241,14 +284,17 @@ void cScreenGangs::update_sliders()
     int s1 = SliderValue(m_GirlsPercSlider_id);
     int s2 = SliderValue(m_ItemsPercSlider_id);
     g_Game->gang_manager().SetLootShares(s1, s2 - s1);
-    ss.str("");
-    ss << "Girls : " << g_Game->gang_manager().Gang_Gets_Girls() << "%";
+    show_loot_shares();
+}
+
+void cScreenGangs::show_loot_shares()
+{
+    auto& gangs = g_Game->gang_manager();
+    ss.str(""); ss << "Girls " << gangs.Gang_Gets_Girls() << "%";
     EditTextItem(ss.str(), m_GangGetsGirls_id);
-    ss.str("");
-    ss << "Items : " << g_Game->gang_manager().Gang_Gets_Items() << "%";
+    ss.str(""); ss << "Items " << gangs.Gang_Gets_Items() << "%";
     EditTextItem(ss.str(), m_GangGetsItems_id);
-    ss.str("");
-    ss << "Beasts : " << g_Game->gang_manager().Gang_Gets_Beast() << "%";
+    ss.str(""); ss << "Beasts " << gangs.Gang_Gets_Beast() << "%";
     EditTextItem(ss.str(), m_GangGetsBeast_id);
 }
 
@@ -257,51 +303,72 @@ void cScreenGangs::on_select_gang(int selection)
     if (selection != -1)
     {
         sGang* gang = g_Game->gang_manager().GetGang(selection);
-        SetSelectedItemInList(m_MissionList_id, gang->m_MissionID, false);
-        set_mission_desc(gang->m_MissionID);        // set the long description for the mission
+        if (gang) {
+            SetSelectedItemInList(m_MissionList_id, gang->m_MissionID, false);
+            set_mission_desc(gang->m_MissionID);        // set the long description for the mission
+        }
     }
 
     update_wpn_info();
+    DisableWidget(m_GangFireBtn_id, GetLastSelectedItemFromList(m_GangList_id) == -1);
 }
 
 void cScreenGangs::on_select_mission(int mission_id)
 {
-    if(mission_id != -1) {
-        set_mission_desc(mission_id);        // set the textfield with the long description and price for this mission
-    }
+    // -1 most likely means that nothing is selected in the missions list
+    if (mission_id == -1) return;
+    set_mission(selected_gangs(), mission_id);
+}
 
-    ForAllSelectedItems(m_GangList_id, [&](int selection) {
-        sGang* gang = g_Game->gang_manager().GetGang(selection);
+void cScreenGangs::set_mission(const std::vector<int>& rows, int mission)
+{
+    for (int row : rows) {
+        sGang* gang = g_Game->gang_manager().GetGang(row);
         if (gang == nullptr)
         {
-            g_LogFile.log(ELogLevel::ERROR, "No gang for index ", selection);
-            return;
+            g_LogFile.log(ELogLevel::ERROR, "No gang for index ", row);
+            continue;
         }
-        // -1 most likely means that nothing is selected in the missions list
-        if (mission_id == -1) { return; }
-        g_Game->gang_manager().SetMission(*gang, mission_id);
-    });
+        g_Game->gang_manager().SetMission(*gang, mission);
+    }
     init(false);
+}
+
+void cScreenGangs::open_mission_picker(int row)
+{
+    std::vector<int> rows = selected_gangs();
+    // a click on a gang that is not selected works on that gang only
+    if (std::find(rows.begin(), rows.end(), row) == rows.end()) rows = {row};
+    std::vector<const sGang*> chosen;
+    for (int r : rows) {
+        if (const sGang* gang = g_Game->gang_manager().GetGang(r)) chosen.push_back(gang);
+    }
+    if (chosen.empty()) return;
+
+    IListBox* table = GetListBox(m_GangList_id);
+    SDL_Rect anchor = table->GetCellRect(row, MISSION_COLUMN);
+    if (anchor.w == 0) anchor = SDL_Rect{table->GetXPos(), table->GetYPos(), table->GetWidth(), 0};
+    m_Picker->Open(std::move(chosen), anchor, [this, rows](int mission) { set_mission(rows, mission); });
 }
 
 void cScreenGangs::update_cost_and_gold()
 {
-    ss.str(""); ss << "Weekly Cost: " << g_Game->gang_manager().WeeklyMissionCost();
+    ss.str(""); ss << "Missions cost " << g_Game->gang_manager().WeeklyMissionCost() << " gold a week" << DOT
+                   << "you control " << g_Game->gang_manager().GetNumBusinessExtorted() << " businesses";
     EditTextItem(ss.str(), m_TotalCost_id);
-    if (m_Gold_id >= 0)
-    {
-        ss.str(""); ss << "Gold: " << g_Game->gold().ival();
-        EditTextItem(ss.str(), m_Gold_id);
-    }
 }
 
 int cScreenGangs::set_mission_desc(int mid)
 {
-    int price = g_Game->tariff().goon_mission_cost(mid);            // OK: get the difficulty-adjusted price for this mission
-    std::string desc = gang_mission_description(mid);                    // and get a description of the mission
-    ss.str(""); ss << desc << " (" << price << "g)";                // stick 'em both together ...
-    EditTextItem(ss.str(), m_MissionDescription_id);                // ... and set the text field
-    return price;                                        // return the mission price
+    int price = g_Game->tariff().goon_mission_cost(mid);
+    EditTextItem(gang_mission_choice_name(mid), m_TxtMissions_id);
+    ss.str("");
+    ss << price << " gold a week for each gang.\n\n" << gang_mission_description(mid);
+    std::string notes = gang_mission_notes(mid);
+    if (!notes.empty()) ss << "\n\n" << notes;
+    ss << "\n\nTo change it, click the mission in the table, or press Enter, W or S.";
+    EditTextItem(ss.str(), m_MissionDescription_id);
+    return price;
 }
 
 void cScreenGangs::hire_recruitable()
@@ -328,23 +395,31 @@ void cScreenGangs::buy_nets(int buynets)
 }
 
 void cScreenGangs::update_wpn_info() {
-    ss.str("");    ss << "Weapon Level: ";
+    int count = 0;
+    int level = 0;
     int wpn_cost = 0;
     ForAllSelectedItems(m_GangList_id, [&](int selection) {
         sGang* gang = g_Game->gang_manager().GetGang(selection);
         if(gang) {
-            ss << gang->weapon_level() << " ";
+            ++count;
+            level = gang->weapon_level();
             wpn_cost += cGangManager::WeaponUpgradeCost(*gang);
         }
     });
 
-    if(wpn_cost == 0) {
-        DisableWidget(m_WeaponUpBtn_id);
+    ss.str("");
+    if (count == 0) {
+        ss << "Select a gang to upgrade its weapons.";
+    } else if (count == 1) {
+        ss << "Weapons level " << level << " of " << sGang::MAX_WEAPON_LEVEL;
+        if (wpn_cost > 0) ss << DOT << "the next level costs " << wpn_cost << " gold";
+        else ss << DOT << "the best there are";
+    } else {
+        ss << count << " gangs selected";
+        if (wpn_cost > 0) ss << DOT << "better weapons for all of them cost " << wpn_cost << " gold";
+        else ss << DOT << "they have the best weapons there are";
     }
-    else {
-        EnableWidget(m_WeaponUpBtn_id);
-        ss << " Next: " << wpn_cost << "g";
-    }
+    DisableWidget(m_WeaponUpBtn_id, wpn_cost == 0);
     EditTextItem(ss.str(), m_WeaponDescription_id);
 }
 
@@ -353,6 +428,75 @@ void cScreenGangs::update_recruit_btn() {
     DisableWidget(m_GangHireBtn_id, (g_Game->gang_manager().GetNumHireableGangs() <= 0) ||
                                (g_Game->gang_manager().GetNumGangs() >= g_Game->gang_manager().GetMaxNumGangs()) ||
                                (sel_recruit == -1));
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+//  drawing and input: the mission list and the catacomb loot bar
+// ---------------------------------------------------------------------------------------------------------------------
+
+void cScreenGangs::draw_loot_bar()
+{
+    if (m_LootBar_id < 0) return;
+    const cUIWidget* bar = GetWidget(m_LootBar_id);
+    if (!bar) return;
+    CGraphics& gfx = window_manager().GetGraphics();
+    const SDL_Rect r{bar->GetXPos(), bar->GetYPos(), bar->GetWidth(), bar->GetHeight()};
+    if (r.w <= 0 || r.h <= 0) return;
+    auto& gangs = g_Game->gang_manager();
+    gfx.FillRect(r, kit_color::TRACK);
+    // before the first save of a new game no shares are set yet: an empty bar, like the labels say
+    if (gangs.Gang_Gets_Girls() + gangs.Gang_Gets_Items() + gangs.Gang_Gets_Beast() <= 0) return;
+    const int girls = r.w * gangs.Gang_Gets_Girls() / 100;
+    const int items = r.w * (gangs.Gang_Gets_Girls() + gangs.Gang_Gets_Items()) / 100 - girls;
+    gfx.FillRect(SDL_Rect{r.x, r.y, girls, r.h}, kit_color::BRASS);
+    gfx.FillRect(SDL_Rect{r.x + girls, r.y, items, r.h}, kit_color::INFO);
+    gfx.FillRect(SDL_Rect{r.x + girls + items, r.y, r.w - girls - items, r.h}, kit_color::GAIN);
+    // thin gaps between the parts
+    const int gap = std::max(1, kit_px(2));
+    if (girls > 0 && girls < r.w) gfx.FillRect(SDL_Rect{r.x + girls - gap / 2, r.y, gap, r.h}, kit_color::BG_900);
+    if (girls + items > 0 && girls + items < r.w) {
+        gfx.FillRect(SDL_Rect{r.x + girls + items - gap / 2, r.y, gap, r.h}, kit_color::BG_900);
+    }
+}
+
+void cScreenGangs::Draw(const CGraphics& gfx)
+{
+    cGangsScreenBase::Draw(gfx);
+    draw_loot_bar();
+    m_Picker->Draw();
+}
+
+void cScreenGangs::MouseClick(int x, int y, bool down)
+{
+    if (m_Picker->IsOpen() && m_Picker->HandleClick(x, y, down)) return;
+    cGangsScreenBase::MouseClick(x, y, down);
+}
+
+void cScreenGangs::MouseWheel(int x, int y, bool down)
+{
+    // the list stays where it is while the mission list is open over it
+    if (m_Picker->IsOpen()) return;
+    cGangsScreenBase::MouseWheel(x, y, down);
+}
+
+void cScreenGangs::UpdateWindow(int x, int y)
+{
+    if (m_Picker->IsOpen()) {
+        m_Picker->HandleMouseMove(x, y);
+        return;
+    }
+    cGangsScreenBase::UpdateWindow(x, y);
+}
+
+void cScreenGangs::OnKeyPress(SDL_Keysym keysym)
+{
+    // the open mission list takes all keys
+    if (m_Picker->IsOpen()) {
+        m_Picker->HandleKey(keysym);
+        MarkKeyHandled();
+        return;
+    }
+    cGangsScreenBase::OnKeyPress(keysym);
 }
 
 std::shared_ptr<cInterfaceWindow> screens::cGangsScreenBase::create() {
