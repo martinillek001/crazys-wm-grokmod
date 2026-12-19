@@ -170,3 +170,13 @@ different buildings and girls selected on the side they leave. Girls can be drag
 building in the list there. A building that is full takes as many girls as it has rooms for and says so; the girls
 who moved are selected where they are now. Moving takes the girls by row, so a sorted list moves the right girls
 (it used to move others when the list was sorted).
+
+## The bank and the mayor
+
+The bank and the mayor's office are cards on the town map now, not screens of their own (`bank_screen.xml`,
+`mayor_screen.xml` and their screens are gone). The bank's card shows the gold in the bank, the gold on hand and the
+interest a week, with Deposit… (Enter), Deposit all (2), Withdraw all (3) and Withdraw… (4); the two with dots ask
+for an amount. The mayor's card shows your influence, your bribes a week, the tax rate it gives and the strongest
+rival's influence, with Set bribes… (Enter) and Stop bribes (2). After an amount prompt the card stays open with the
+new numbers; a new visit to the town starts with no card open. F8 and F9, and the office's Bank action, open the town
+with the card of the mayor or the bank.

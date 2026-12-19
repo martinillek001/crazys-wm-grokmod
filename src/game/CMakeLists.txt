@@ -6,7 +6,6 @@ add_subdirectory(jobs)
 
 set(SCREENS_SRC
         screens/BuildingScreenManagement.cpp
-        screens/cScreenBank.cpp
         screens/cScreenBrothelManagement.cpp
         screens/cScreenBuildingSetup.cpp
         screens/cScreenDungeon.cpp
@@ -28,7 +27,6 @@ set(SCREENS_SRC
         screens/cScreenLoadGame.cpp
         screens/cScreenLoadGame.hpp
         screens/cScreenMainMenu.cpp
-        screens/cScreenMayor.cpp
         screens/cScreenMovieMaker.cpp
         screens/cScreenMarketResearch.cpp
         screens/cScreenNewGame.cpp

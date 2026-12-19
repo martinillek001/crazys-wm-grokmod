@@ -133,30 +133,6 @@ namespace screens {
             int m_PlaceBtn_id        = -1;
     };
 
-    class cBankScreenBase : public cInterfaceWindowXML 
-    {
-        public:
-            cBankScreenBase();
-            
-            static std::shared_ptr<cInterfaceWindow> create();
-            
-        private:
-            void process() override { };
-            void set_ids() override;
-            
-            virtual void setup_callbacks() = 0;
-    
-        protected:
-            int m_BackBtn_id         = -1;
-            int m_BankDetails_id     = -1;
-            int m_BankIcon_id        = -1;
-            int m_DepositAllBtn_id   = -1;
-            int m_DepositBtn_id      = -1;
-            int m_ScreenHeader_id    = -1;
-            int m_WithdrawAllBtn_id  = -1;
-            int m_WithdrawBtn_id     = -1;
-    };
-
     class cBuildingBaseBase : public cInterfaceWindowXML 
     {
         public:
@@ -611,27 +587,6 @@ namespace screens {
             int m_Version_id         = -1;
             int m_VisitUs_id         = -1;
             int m_WhoreMaster_id     = -1;
-    };
-
-    class cMayorScreenBase : public cInterfaceWindowXML 
-    {
-        public:
-            cMayorScreenBase();
-            
-            static std::shared_ptr<cInterfaceWindow> create();
-            
-        private:
-            void process() override { };
-            void set_ids() override;
-            
-            virtual void setup_callbacks() = 0;
-    
-        protected:
-            int m_BackBtn_id         = -1;
-            int m_BribeBtn_id        = -1;
-            int m_MayorDetails_id    = -1;
-            int m_MayorIcon_id       = -1;
-            int m_ScreenHeader_id    = -1;
     };
 
     class cMovieMakerScreenBase : public cInterfaceWindowXML 

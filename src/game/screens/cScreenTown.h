@@ -53,6 +53,9 @@ public:
     void OnKeyPress(SDL_Keysym keysym) override;
     bool GetCustomTooltip(int x, int y, const void*& key, sTooltipContent& content) const override;
 
+    /// Shows a place of the town with its card open, e.g. "bank" or "town_hall".
+    void open_place(const std::string& name);
+
     /// What the map shows for a lot: whose it is, its numbers and what can be done there.
     sTownLotInfo lot_info(const sTownLot& lot) const;
 
@@ -68,9 +71,17 @@ private:
 
     void setup_callbacks() override;
     void buy_building(int slot);
+    void deposit(long amount);
+    void withdraw(long amount);
     void on_lot_action(const sTownLot& lot, int action);
     /// The building of a brothel slot or of another building that can be bought, if the player owns it.
     cBuilding* owned_building(int slot) const;
     bool widget_at(int x, int y) const;
     void update_viewport();
+    // fresh numbers on the map and the walk button, without closing the card
+    void refresh();
 };
+
+/// Opens the town map over the office with the card of one of its places open, e.g. "bank" or "town_hall".
+void open_town_place(const std::string& name);
+

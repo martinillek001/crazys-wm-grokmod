@@ -78,7 +78,7 @@ namespace {
             window_manager().SetActiveBuilding(brothel);
             window_manager().SetHud(std::make_shared<cHud>());
             for (const char* name : {"Girl Details", "Girl Management", "Building Management", "Brothel Management",
-                                     "Gangs", "Dungeon", "Town", "Slave Market", "Bank", "Turn Summary",
+                                     "Gangs", "Dungeon", "Town", "Slave Market", "Turn Summary",
                                      "UserSettings", "Game Menu", "Item Management"}) {
                 auto empty = std::make_shared<cEmptyScreen>(name);
                 empty->SetHasHud(true);

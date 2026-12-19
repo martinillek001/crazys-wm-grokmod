@@ -85,21 +85,6 @@ void cTurnSummaryBase::set_ids() {
     setup_callbacks();
 }
 
-cBankScreenBase::cBankScreenBase() : cInterfaceWindowXML("bank_screen.xml") { };
-
-void cBankScreenBase::set_ids() {
-    m_BackBtn_id         = get_id("BackButton");
-    m_BankDetails_id     = get_id("BankDetails");
-    m_BankIcon_id        = get_id("BankIcon");
-    m_DepositAllBtn_id   = get_id("DepositAllButton");
-    m_DepositBtn_id      = get_id("DepositButton");
-    m_ScreenHeader_id    = get_id("ScreenHeader");
-    m_WithdrawAllBtn_id  = get_id("WithdrawAllButton");
-    m_WithdrawBtn_id     = get_id("WithdrawButton");
-
-    setup_callbacks();
-}
-
 cBuildingBaseBase::cBuildingBaseBase() : cInterfaceWindowXML("building_base.xml") { };
 
 void cBuildingBaseBase::set_ids() {
@@ -426,18 +411,6 @@ void cMainMenuBase::set_ids() {
     m_Version_id         = get_id("Version");
     m_VisitUs_id         = get_id("VisitUs");
     m_WhoreMaster_id     = get_id("WhoreMaster");
-
-    setup_callbacks();
-}
-
-cMayorScreenBase::cMayorScreenBase() : cInterfaceWindowXML("mayor_screen.xml") { };
-
-void cMayorScreenBase::set_ids() {
-    m_BackBtn_id         = get_id("BackButton");
-    m_BribeBtn_id        = get_id("BribeButton");
-    m_MayorDetails_id    = get_id("MayorDetails");
-    m_MayorIcon_id       = get_id("MayorIcon");
-    m_ScreenHeader_id    = get_id("ScreenHeader");
 
     setup_callbacks();
 }

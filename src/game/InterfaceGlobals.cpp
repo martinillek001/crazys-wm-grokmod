@@ -34,6 +34,7 @@
 #include "interface/cTheme.h"
 #include "screens/ScreenBase.h"
 #include "screens/cHud.h"
+#include "screens/cScreenTown.h"
 
 cScreenGetInput*          g_GetInput          = nullptr;
 
@@ -111,8 +112,6 @@ void LoadInterface(const cConfig& cfg)
     load_window_easy<screens::cTownScreenBase>(false);
     load_window_easy<screens::cSlavemarketScreenBase>(false);
     load_window_easy<screens::cBuildingSetupScreenBase>(false);
-    load_window_easy<screens::cMayorScreenBase>(false);
-    load_window_easy<screens::cBankScreenBase>(false);
     load_window_easy<screens::cPrisonScreenBase>(false);
     load_window_easy<screens::cPlayerOfficeScreenBase>(false);
     load_window_easy<screens::cMovieMakerScreenBase>(false);
@@ -182,17 +181,9 @@ void register_global_nav_keys(cInterfaceWindow& window) {
         window_manager().push("Prison");
     });
 
-    window.AddKeyCallback(SDLK_F8, []() {
-        window_manager().PopToWindow("Player's Office");
-        window_manager().push("Town");
-        window_manager().push("Mayor");
-    });
-
-    window.AddKeyCallback(SDLK_F9, []() {
-        window_manager().PopToWindow("Player's Office");
-        window_manager().push("Town");
-        window_manager().push("Bank");
-    });
+    // the mayor and the bank are cards on the town map
+    window.AddKeyCallback(SDLK_F8, []() { open_town_place("town_hall"); });
+    window.AddKeyCallback(SDLK_F9, []() { open_town_place("bank"); });
 
     window.AddKeyCallback(SDLK_F10, []() {
         window_manager().PopToWindow("Player's Office");
@@ -214,8 +205,6 @@ void register_global_nav_keys(cInterfaceWindow& window) {
     F9 Farm
     p/i Inventory
     F12 House
-    m Mayor
-    b Bank
     u Building Setup
     */
 }
