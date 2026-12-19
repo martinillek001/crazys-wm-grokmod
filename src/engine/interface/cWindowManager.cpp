@@ -135,12 +135,52 @@ void cWindowManager::UpdateCurrent()
     if (!m_WindowStack.empty()) {
         m_WindowStack.back()->update();
     }
+    if (IsHudShown()) {
+        m_Hud->update();
+    }
 }
+
+cInterfaceWindow* cWindowManager::BaseWindow() const
+{
+    for(auto it = m_WindowStack.rbegin(); it != m_WindowStack.rend(); ++it) {
+        if(!(*it)->IsTransparent()) return it->get();
+    }
+    return m_WindowStack.empty() ? nullptr : m_WindowStack.front().get();
+}
+
+bool cWindowManager::IsHudShown() const
+{
+    cInterfaceWindow* base = BaseWindow();
+    return m_Hud && base && base->HasHud();
+}
+
+bool cWindowManager::IsHudActive() const
+{
+    return m_Hud && !m_WindowStack.empty() && m_WindowStack.back()->HasHud();
+}
+
+bool cWindowManager::HudTakesMouseAt(int x, int y) const
+{
+    return IsHudActive() && (m_Hud->IsCapturingInput() || m_Hud->WantsMouseAt(x, y));
+}
+
+void cWindowManager::SetHud(std::shared_ptr<cInterfaceWindow> hud)
+{
+    m_Hud = std::move(hud);
+    if(m_Hud) m_Hud->load(this);
+}
+
+cTheme& cWindowManager::EditTheme() { return *m_Theme; }
 
 void cWindowManager::UpdateMouseMovement(int x, int y)
 {
     m_MouseX = x;
     m_MouseY = y;
+    if(IsHudActive()) {
+        m_Hud->UpdateWindow(x, y);
+        // while the HUD has a drop-down open, the screen below shows no hover
+        if(m_Hud->IsCapturingInput()) return;
+    }
     if(!m_WindowStack.empty())
         m_WindowStack.back()->UpdateWindow(x, y);
 }
@@ -172,6 +212,16 @@ void cWindowManager::OnMouseClick(int x, int y, bool down)
         }
         return;
     }
+    if(down) {
+        m_ClickOnHud = HudTakesMouseAt(x, y);
+    }
+    if(m_ClickOnHud) {
+        if(!down) m_ClickOnHud = false;
+        // keep the HUD alive: a button on it may replace it
+        auto hud = m_Hud;
+        hud->MouseClick(x, y, down);
+        return;
+    }
     if(!m_WindowStack.empty())
         m_WindowStack.back()->MouseClick(x, y, down);
 }
@@ -179,6 +229,10 @@ void cWindowManager::OnMouseClick(int x, int y, bool down)
 void cWindowManager::OnMouseWheel(int x, int y, bool mouseWheelDown)
 {
     m_TooltipTimer.Dismiss();
+    if(HudTakesMouseAt(x, y)) {
+        m_Hud->MouseWheel(x, y, mouseWheelDown);
+        return;
+    }
     if(!m_WindowStack.empty())
         m_WindowStack.back()->MouseWheel(x, y, mouseWheelDown);
 }
@@ -214,8 +268,14 @@ void cWindowManager::Draw()
         if(found == m_WindowStack.rend())
             --found;
 
+        bool hud_drawn = false;
         while(true) {
             (*found)->Draw(*m_GFX);
+            // the HUD belongs to its screen: dialogs and menus above the screen also cover the HUD
+            if(!hud_drawn && m_Hud && (*found)->HasHud()) {
+                m_Hud->Draw(*m_GFX);
+                hud_drawn = true;
+            }
             if(found == m_WindowStack.rbegin())
                 break;
             --found;
@@ -316,7 +376,11 @@ sTooltipContent cWindowManager::GetVisibleTooltip()
     // look up the widget every frame, since widgets can appear, vanish or move without the mouse moving
     const cUIWidget* widget = nullptr;
     if(!m_WindowStack.empty() && m_MouseX >= 0 && m_MouseY >= 0 && ToastAt(m_MouseX, m_MouseY) < 0) {
-        widget = m_WindowStack.back()->GetTooltipWidgetAt(m_MouseX, m_MouseY);
+        if(HudTakesMouseAt(m_MouseX, m_MouseY)) {
+            widget = m_Hud->GetTooltipWidgetAt(m_MouseX, m_MouseY);
+        } else {
+            widget = m_WindowStack.back()->GetTooltipWidgetAt(m_MouseX, m_MouseY);
+        }
     }
     auto now = SDL_GetTicks();
     m_TooltipTimer.Hover(widget, m_MouseX, m_MouseY, now);
@@ -363,8 +427,22 @@ void cWindowManager::OnKeyEvent(SDL_Keysym key, bool down)
     if(down) {
         // holding Ctrl or Shift keeps the tooltip, e.g. while reading "hold Ctrl to skip the save"
         if(!modifier) m_TooltipTimer.Dismiss();
+        if(IsHudActive() && m_Hud->IsCapturingInput()) {
+            auto hud = m_Hud;
+            hud->OnKeyPress(key);
+            return;
+        }
         if(HandleFocusKey(key)) return;
-        GetWindow()->OnKeyPress(key);
+        // keep the window alive: a key may close it
+        auto window = m_WindowStack.empty() ? nullptr : m_WindowStack.back();
+        if(!window) return;
+        window->ResetKeyHandled();
+        window->OnKeyPress(key);
+        // keys that the screen does not use go to the HUD, e.g. N for Next Week
+        if(!window->WasKeyHandled() && IsHudActive() && !m_WindowStack.empty() && m_WindowStack.back() == window) {
+            auto hud = m_Hud;
+            hud->OnKeyPress(key);
+        }
     }
 }
 

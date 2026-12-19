@@ -78,6 +78,17 @@ public:
 
     CGraphics& GetGraphics();
     const cTheme& GetTheme() const;
+    /// For changing the layout area while a screen is loaded (see cTheme::set_layout_area).
+    cTheme& EditTheme();
+
+    // HUD
+    /// Sets the window that is drawn as the HUD bar above every window that has HasHud() set, and loads it.
+    void SetHud(std::shared_ptr<cInterfaceWindow> hud);
+    cInterfaceWindow* GetHud() const { return m_Hud.get(); }
+    /// The HUD is drawn: the screen at the bottom of the visible windows has it.
+    bool IsHudShown() const;
+    /// The HUD is drawn and takes input: no dialog or menu is open above its screen.
+    bool IsHudActive() const;
     /// The images of the new interface (panels, tooltips, toasts), loaded when first needed.
     cUIKit& GetUIKit();
 
@@ -170,6 +181,13 @@ private:
     bool m_ClickOnToast = false;            // a click that started on a toast also ends there
     int ToastAt(int x, int y) const;
     void DrawToasts();
+
+    // HUD
+    std::shared_ptr<cInterfaceWindow> m_Hud;
+    bool m_ClickOnHud = false;              // a click that started on the HUD also ends there
+    /// The bottom of the windows that are drawn: the last window that is not transparent.
+    cInterfaceWindow* BaseWindow() const;
+    bool HudTakesMouseAt(int x, int y) const;
 
     // keyboard focus
     bool m_FocusVisible = false;

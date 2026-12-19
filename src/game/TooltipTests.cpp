@@ -447,12 +447,12 @@ TEST_CASE("a tooltip over a real screen") {
     window_manager().PopAll();
     window_manager().push(screen->name());
 
-    auto next_week = screen->GetWidget(screen->get_id("Next Week"));
-    REQUIRE(next_week);
-    int x = next_week->GetXPos() + next_week->GetWidth() / 2;
-    int y = next_week->GetYPos() + next_week->GetHeight() / 2;
+    auto report = screen->GetWidget(screen->get_id("Turn Summary"));
+    REQUIRE(report);
+    int x = report->GetXPos() + report->GetWidth() / 2;
+    int y = report->GetYPos() + report->GetHeight() / 2;
     window_manager().UpdateMouseMovement(x, y);
-    CHECK(window_manager().GetVisibleTooltip().title == "End the week");
+    CHECK(window_manager().GetVisibleTooltip().title == "Weekly report");
     ui.save("tooltip_office");
 
     // opening another window hides it until the mouse is on a widget there

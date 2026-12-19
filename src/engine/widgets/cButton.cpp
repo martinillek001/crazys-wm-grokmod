@@ -40,6 +40,9 @@ namespace {
     const sColor LABEL_COLOR{0xF2, 0xEC, 0xE4};
     const sColor PRIMARY_LABEL_COLOR{0x14, 0x11, 0x1A};
     const sColor DISABLED_LABEL_COLOR{0x9A, 0x8F, 0xA5};
+    const sColor NAV_LABEL_COLOR{0xB9, 0xAF, 0xC2};
+    const sColor SELECTED_LABEL_COLOR{0xD9, 0xA4, 0x41};
+    constexpr int HUD_HEIGHT = 56;      // nav items in the HUD bar fill its height
 
     int index(EButtonSize size) { return static_cast<int>(size); }
     const char* size_suffix(EButtonSize size) {
@@ -57,6 +60,7 @@ EButtonStyle button_style_from_string(const std::string& name) {
     if (lower == "primary") return EButtonStyle::PRIMARY;
     if (lower == "danger")  return EButtonStyle::DANGER;
     if (lower == "ghost")   return EButtonStyle::GHOST;
+    if (lower == "nav")     return EButtonStyle::NAV;
     return EButtonStyle::SECONDARY;
 }
 
@@ -65,6 +69,7 @@ const char* button_style_name(EButtonStyle style) {
         case EButtonStyle::PRIMARY: return "primary";
         case EButtonStyle::DANGER:  return "danger";
         case EButtonStyle::GHOST:   return "ghost";
+        case EButtonStyle::NAV:     return "nav";
         default:                    return "secondary";
     }
 }
@@ -172,17 +177,32 @@ void cButton::DrawKitButton()
     int box_h = std::min(m_Height, theme.ui_px(button_height(size)));
     int box_y = m_YPos + (m_Height - box_h) / 2;
     const char* state = IsDisabled() ? "disabled" : m_Pressed ? "pressed" : m_Hover ? "hover" : "normal";
-    // a ghost button has no box of its own
-    bool has_box = !(m_Style == EButtonStyle::GHOST && (state == std::string("normal") || state == std::string("disabled")));
-    if (has_box) {
-        std::string name = std::string("btn_") + button_style_name(m_Style) + "_" + state + "_" + size_suffix(size);
-        if (const cNineSlice& box = kit.get(name)) {
-            box.Draw(m_XPos, box_y, m_Width, box_h, scale);
+    if (m_Style == EButtonStyle::NAV) {
+        // nav items have a box only when hovered or selected; in the HUD it fills the bar's height
+        bool hud = m_Height >= theme.ui_px(HUD_HEIGHT) - 1;
+        if (hud) { box_h = m_Height; box_y = m_YPos; }
+        const char* nav_state = m_Selected ? "active" : (!IsDisabled() && (m_Hover || m_Pressed)) ? "hover" : nullptr;
+        if (nav_state) {
+            std::string name = std::string("btn_nav_") + nav_state + (hud ? "_hud" : "_m");
+            if (const cNineSlice& box = kit.get(name)) {
+                box.Draw(m_XPos, box_y, m_Width, box_h, scale);
+            }
+        }
+    } else {
+        // a ghost button has no box of its own
+        bool has_box = !(m_Style == EButtonStyle::GHOST && (state == std::string("normal") || state == std::string("disabled")));
+        if (has_box) {
+            std::string name = std::string("btn_") + button_style_name(m_Style) + "_" + state + "_" + size_suffix(size);
+            if (const cNineSlice& box = kit.get(name)) {
+                box.Draw(m_XPos, box_y, m_Width, box_h, scale);
+            }
         }
     }
 
     sColor color = IsDisabled() ? theme.get_color("ButtonTextDisabled", DISABLED_LABEL_COLOR) :
                    m_Style == EButtonStyle::PRIMARY ? theme.get_color("ButtonTextPrimary", PRIMARY_LABEL_COLOR) :
+                   m_Style == EButtonStyle::NAV && m_Selected ? theme.get_color("ButtonTextSelected", SELECTED_LABEL_COLOR) :
+                   m_Style == EButtonStyle::NAV && !m_Hover ? theme.get_color("NavText", NAV_LABEL_COLOR) :
                    theme.get_color("ButtonText", LABEL_COLOR);
 
     // what fits: icon and label, then the label alone, then a smaller label. The content is centred; at least half

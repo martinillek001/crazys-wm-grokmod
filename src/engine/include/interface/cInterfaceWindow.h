@@ -63,12 +63,26 @@ public:
 
     void CreateWindow(int x, int y, int width, int height, int BorderSize);    // and color options latter
     void UpdateWindow(int x, int y);
-    void MouseClick(int x, int y, bool down);
+    virtual void MouseClick(int x, int y, bool down);
     void MouseWheel(int x, int y, bool down = false);
     void TextInput(const char* text);
     void Draw(const CGraphics& gfx) override;
     /// TODO make this non-virtual
     virtual void OnKeyPress(SDL_Keysym keysym);
+    /// Whether the last call of OnKeyPress found a key callback or widget for the key. Screens that override
+    /// OnKeyPress and handle a key themselves without calling the base version leave it false.
+    bool WasKeyHandled() const { return m_KeyHandled; }
+    void ResetKeyHandled() { m_KeyHandled = false; }
+
+    /// Whether the HUD bar is shown above this window. Such a window is laid out below the bar. Set before loading.
+    bool HasHud() const { return m_HasHud; }
+    void SetHasHud(bool has_hud) { m_HasHud = has_hud; }
+
+    /// For a window that is shown together with another one (the HUD): whether it takes the mouse at (x, y)
+    /// instead of the window below. While it captures input (e.g. an open drop-down), it takes the mouse
+    /// everywhere and gets the keys first.
+    virtual bool WantsMouseAt(int x, int y) const { return false; }
+    virtual bool IsCapturingInput() const { return false; }
 
     void Reset();
 
@@ -218,6 +232,8 @@ protected:
     void input_choice(std::string question, std::vector<std::string> options, std::function<void(int)> callback);
 private:
     cWindowManager* m_WindowManager = nullptr;
+    bool m_KeyHandled = false;
+    bool m_HasHud = false;
 
     std::string m_Name;     // name of the window
 };

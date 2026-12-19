@@ -3,7 +3,7 @@
     <Text       Name="BuildingLabel"        Text=""                 XPos="14"       YPos="3"        Width="984"     Height="56"     FontSize="28"            />
     <Image      Name="Background"           File=""                 XPos="14"       YPos="49"       Width="1434"    Height="928"     />
 
-    <Button     Name="Next Week"            Label="Next Week" Icon="next-week" Style="primary"        XPos="1546"     YPos="14"       Width="240"     Height="48" Tooltip="End the week" TooltipText="Your girls work, gangs do their missions and you get the weekly report. The game saves first; hold Ctrl to skip the save." HotKey="N" />
+    <Button     Name="Next Week"            Label="Next Week" Icon="next-week" Style="primary"        XPos="1546"     YPos="14"       Width="240"     Height="48" Tooltip="End the week" TooltipText="Your girls work, gangs do their missions and you get the weekly report. The game saves first; hold Ctrl to skip the save." HotKey="N" Hidden="true" />
     <Text       Name="BuildingDetails"      Text="Details"          XPos="1448"     YPos="70"       Width="436"     Height="422"    FontSize="16"  />
 
     <Button     Name="Girl Management"      Label="Girl Management" Icon="girls" Style="secondary"           XPos="1546"     YPos="544"      Width="240"     Height="48"     PushWindow="Girl Management" Tooltip="Girls" TooltipText="Jobs and details of the girls in this building."/>

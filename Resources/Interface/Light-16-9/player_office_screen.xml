@@ -5,7 +5,7 @@
     <Image      Name="d"                    File="DarkContrast.png"   XPos="28"       YPos="62"       Width="380"     Height="380"    Dir="Widgets" />
 
     <Text       Name="InfoLbl"              Text="Info"         XPos="42"       YPos="75"       Width="370"    Height="340"     FontSize="18"  Red="255" Green="255" Blue="255" />
-    <Button     Name="Next Week"            Label="Next Week" Icon="next-week" Style="primary"    XPos="1546"     YPos="14"       Width="240"     Height="48" Tooltip="End the week" TooltipText="Your girls work, gangs do their missions and you get the weekly report. The game saves first; hold Ctrl to skip the save."/>
+    <Button     Name="Next Week"            Label="Next Week" Icon="next-week" Style="primary"    XPos="1546"     YPos="14"       Width="240"     Height="48" Tooltip="End the week" TooltipText="Your girls work, gangs do their missions and you get the weekly report. The game saves first; hold Ctrl to skip the save." Hidden="true" />
 
     <Button     Name="Settings"             Label="Settings" Icon="settings" Style="secondary" XPos="1546"     YPos="474"      Width="240"     Height="48"      PushWindow="UserSettings" Tooltip="Game rules" TooltipText="Change the rules of this game."/>
     <Button     Name="Gang Management"      Label="Gang Management" Icon="gangs" Style="secondary"       XPos="1546"     YPos="544"      Width="240"     Height="48"      PushWindow="Gangs" Tooltip="Gangs" TooltipText="Hire gangs, send them on missions and buy their equipment."/>

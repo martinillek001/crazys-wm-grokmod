@@ -33,6 +33,7 @@
 #include "sConfig.h"
 #include "interface/cTheme.h"
 #include "screens/ScreenBase.h"
+#include "screens/cHud.h"
 
 cScreenGetInput*          g_GetInput          = nullptr;
 
@@ -52,8 +53,17 @@ void load_window_easy(bool nonav)
     auto window = T::create();
     if (!nonav) {
         register_global_nav_keys(*window);
+        window->SetHasHud(true);
     }
     window_manager().add_window(std::move(window));
+}
+
+namespace {
+    /// Game screens get the HUD bar; dialogs and the game rules of a new game do not.
+    bool shows_hud(const char* name) {
+        std::string n = name;
+        return n != "GetInput" && n != "GameSetup";
+    }
 }
 
 void LoadInterface(const cConfig& cfg)
@@ -112,6 +122,8 @@ void LoadInterface(const cConfig& cfg)
     load_window<cScreenGameConfig>("GameSetup", false, false);
     load_window<cScreenGameConfig>("UserSettings", false, true);
 
+    window_manager().SetHud(std::make_shared<cHud>());
+
     auto duration = std::chrono::steady_clock::now() - start_time;
     g_LogFile.debug("interface", "Loaded screens in ", std::chrono::duration_cast<std::chrono::milliseconds>(duration).count(), "ms");
 }
@@ -124,6 +136,7 @@ T* load_window(const char* name, bool nonav, Args&&... args)
     auto result = window.get();
     if (!nonav) {
         register_global_nav_keys(*window);
+        window->SetHasHud(shows_hud(name));
     }
     window->set_name(name);
     window_manager().add_window(std::move(window));

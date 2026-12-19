@@ -614,16 +614,17 @@ void cInterfaceWindow::OnKeyPress(SDL_Keysym keysym)
 {
     try {
         if(m_KeyCallbacks.count(keysym.sym) != 0) {
+            m_KeyHandled = true;
             m_KeyCallbacks[keysym.sym]();
             return;
         }
 
         if(m_KeyboardFocusWidget) {
-            if(m_KeyboardFocusWidget->OnKeyPress(keysym)) return;
+            if(m_KeyboardFocusWidget->OnKeyPress(keysym)) { m_KeyHandled = true; return; }
         }
 
         for(auto& wdg : m_Widgets) {
-            if(wdg->OnKeyPress(keysym)) return;
+            if(wdg->OnKeyPress(keysym)) { m_KeyHandled = true; return; }
         }
     } catch (std::exception& exception) {
         g_LogFile.error("interface", "Error when handling KeyPress event of key ", keysym.sym,
