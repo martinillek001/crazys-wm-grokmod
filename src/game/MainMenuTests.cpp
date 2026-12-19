@@ -1,0 +1,213 @@
+/*
+ * Tests for the main menu and the load game screen: Continue shows what it continues (the building, the week, the gold,
+ * the buildings and girls, when it was saved), and the load screen lists every save with the same numbers, the newest
+ * first and selected, so that Enter loads it. Drawing uses SDL's "dummy" video driver, so it needs neither a display nor
+ * a graphics card. If the video cannot be initialized, the tests do nothing. If the environment variable WM_UI_SHOTS is
+ * set to a folder, screenshots are written there.
+ */
+#include <cstdio>
+#include <cstdlib>
+#include <ctime>
+#include <fstream>
+#include <memory>
+#include <string>
+#include <sys/stat.h>
+#include <unistd.h>
+#include <SDL.h>
+#include "doctest.h"
+#include "IGame.h"
+#include "SavesList.h"
+#include "interface/CGraphics.h"
+#include "interface/cTheme.h"
+#include "interface/cWindowManager.h"
+#include "screens/cScreenLoadGame.hpp"
+#include "screens/cScreenMainMenu.h"
+#include "widgets/IListBox.h"
+#include "interface/cInterfaceObject.h"
+
+extern std::unique_ptr<IGame> g_Game;
+extern std::string g_ReturnText;
+
+namespace {
+    class cEmptyScreen : public cInterfaceWindow {
+    public:
+        explicit cEmptyScreen(std::string name) : cInterfaceWindow(std::move(name)) {}
+        void process() override {}
+    };
+
+    /// A saves folder: the autosave (week 34 of the Golden Rose, saved two minutes ago), a save of the Golden Rose
+    /// from yesterday, and an old save that a former version listed without its buildings.
+    struct sSavesFolder {
+        explicit sSavesFolder(bool autosave = true) {
+            static int counter = 0;
+            dir = "menutest_tmp_" + std::to_string(counter++);
+            mkdir(dir.c_str(), 0755);
+            const long long now = (long long)std::time(nullptr);
+            std::string list = "<?xml version=\"1.0\" ?>\n<SavesList>\n";
+            if (autosave) {
+                write("autosave.gam");
+                list += "<SaveGame File=\"autosave.gam\" Money=\"12500\" WeeksPlayed=\"33\" LastSaveTime=\"" +
+                        std::to_string(now - 120) + "\" Buildings=\"3\" Girls=\"18\" Name=\"The Golden Rose\"/>\n";
+            }
+            write("The Golden Rose.gam");
+            list += "<SaveGame File=\"The Golden Rose.gam\" Money=\"8200\" WeeksPlayed=\"30\" LastSaveTime=\"" +
+                    std::to_string(now - 26 * 3600) + "\" Buildings=\"2\" Girls=\"11\" Name=\"The Golden Rose\"/>\n";
+            write("Old.gam");
+            list += "<SaveGame File=\"Old.gam\" Money=\"400\" WeeksPlayed=\"4\" LastSaveTime=\"" +
+                    std::to_string(now - 40 * 24 * 3600) + "\"/>\n";
+            list += "</SavesList>\n";
+            std::ofstream(dir + "/.saves.xml") << list;
+        }
+        ~sSavesFolder() {
+            for (auto& f : {"autosave.gam", "The Golden Rose.gam", "Old.gam", ".saves.xml"}) {
+                std::remove((dir + "/" + f).c_str());
+            }
+            rmdir(dir.c_str());
+        }
+        void write(const std::string& name) { std::ofstream(dir + "/" + name) << "x"; }
+        std::string dir;
+    };
+
+    struct sMenuUi {
+        explicit sMenuUi(bool autosave = true, int width = 1920, int height = 1080, const char* theme_name = "Default") :
+            saves(autosave), width(width), height(height) {
+            previous = std::move(g_Game);
+            SDL_setenv("SDL_VIDEODRIVER", "dummy", 1);
+            SDL_setenv("SDL_AUDIODRIVER", "dummy", 1);
+            if (!gfx.InitGraphics("test", width, height, false)) return;
+            auto theme = std::make_unique<cTheme>();
+            theme->load(theme_name);
+            gfx.SetTheme(*theme);
+            InitInterface(&gfx, std::move(theme));
+            for (const char* name : {"Preparing Game", "New Game", "Settings"}) {
+                window_manager().add_window(std::make_shared<cEmptyScreen>(name));
+            }
+            auto main = std::make_shared<cScreenMainMenu>(saves.dir + "/");
+            main->set_name("Main Menu");
+            menu = main.get();
+            window_manager().add_window(main);
+            auto load = std::make_shared<cScreenLoadGame>(saves.dir + "/");
+            load->set_name("Load Game");
+            loader = load.get();
+            window_manager().add_window(load);
+            window_manager().PopAll();
+            window_manager().push("Main Menu");
+            window_manager().UpdateCurrent();
+            ok = true;
+        }
+        ~sMenuUi() {
+            if (ok) ShutdownInterface();
+            g_Game = std::move(previous);
+        }
+        std::string top() { return window_manager().GetWindow()->name(); }
+        void press(SDL_Keycode key) {
+            SDL_Keysym sym{SDL_GetScancodeFromKey(key), key, KMOD_NONE, 0};
+            window_manager().OnKeyEvent(sym, true);
+            window_manager().OnKeyEvent(sym, false);
+            window_manager().UpdateCurrent();
+        }
+        void save(const std::string& name) {
+            SDL_Renderer* renderer = gfx.GetRenderer();
+            SDL_SetRenderDrawColor(renderer, 20, 17, 26, 255);
+            SDL_RenderClear(renderer);
+            window_manager().Draw();
+            const char* folder = std::getenv("WM_UI_SHOTS");
+            if (!folder) return;
+            SDL_Surface* shot = SDL_CreateRGBSurfaceWithFormat(0, width, height, 32, SDL_PIXELFORMAT_ARGB8888);
+            SDL_RenderReadPixels(renderer, nullptr, SDL_PIXELFORMAT_ARGB8888, shot->pixels, shot->pitch);
+            SDL_SaveBMP(shot, (std::string(folder) + "/" + name + ".bmp").c_str());
+            SDL_FreeSurface(shot);
+        }
+
+        sSavesFolder saves;
+        int width;
+        int height;
+        std::unique_ptr<IGame> previous;
+        CGraphics gfx;
+        bool ok = false;
+        cScreenMainMenu* menu = nullptr;
+        cScreenLoadGame* loader = nullptr;
+    };
+}
+
+TEST_CASE("main menu: Continue shows the game it continues") {
+    sMenuUi ui;
+    if (!ui.ok) return;
+    auto card = ui.menu->continue_card();
+    CHECK(card.title == "The Golden Rose");
+    CHECK(card.facts == "Week 34 \xC2\xB7 12,500 gold \xC2\xB7 3 buildings \xC2\xB7 18 girls");
+    CHECK(card.saved == "Saved 2 minutes ago");
+    CHECK_FALSE(ui.menu->GetWidget(ui.menu->continue_button())->IsDisabled());
+    CHECK_FALSE(ui.menu->GetWidget(ui.menu->load_button())->IsDisabled());
+    CHECK(ui.menu->GetWidget(ui.menu->load_button())->GetTooltipBody() == "Load one of your 3 saved games.");
+    ui.save("main_menu");
+}
+
+TEST_CASE("main menu: without an autosave, Continue is off and the card says how to start") {
+    sMenuUi ui(false);
+    if (!ui.ok) return;
+    auto card = ui.menu->continue_card();
+    CHECK(card.title == "No game to continue yet");
+    CHECK(ui.menu->GetWidget(ui.menu->continue_button())->IsDisabled());
+    CHECK_FALSE(ui.menu->GetWidget(ui.menu->load_button())->IsDisabled());
+}
+
+TEST_CASE("load game: every save with its week, gold, buildings and girls, the newest selected") {
+    sMenuUi ui;
+    if (!ui.ok) return;
+    window_manager().push("Load Game");
+    window_manager().UpdateCurrent();
+    IListBox& list = *ui.loader->GetListBox(ui.loader->list_id());
+    REQUIRE(list.NumItems() == 3);
+    CHECK(ui.loader->selected_file() == "autosave.gam");
+    ui.save("load_game");
+
+    CHECK(cScreenLoadGame::save_title("autosave.gam", "The Golden Rose") == "Autosave \xC2\xB7 The Golden Rose");
+    CHECK(cScreenLoadGame::save_title("autosave.gam", "") == "Autosave");
+    CHECK(cScreenLoadGame::save_title("The Golden Rose.gam", "The Golden Rose") == "The Golden Rose");
+
+    SUBCASE("Enter loads the selected save") {
+        g_ReturnText.clear();
+        ui.press(SDLK_RETURN);
+        CHECK(ui.top() == "Preparing Game");
+        CHECK(g_ReturnText.size() >= std::string("autosave.gam").size());
+        CHECK(g_ReturnText.substr(g_ReturnText.size() - 12) == "autosave.gam");
+    }
+    SUBCASE("Escape goes back to the menu") {
+        ui.press(SDLK_ESCAPE);
+        CHECK(ui.top() == "Main Menu");
+    }
+}
+
+TEST_CASE("when a game was saved, in words") {
+    std::tm noon{};
+    noon.tm_year = 2026 - 1900;
+    noon.tm_mon = 11;
+    noon.tm_mday = 19;
+    noon.tm_hour = 15;
+    noon.tm_min = 30;
+    noon.tm_isdst = -1;
+    const long long now = (long long)std::mktime(&noon);
+    CHECK(describe_save_time(now - 20, now) == "just now");
+    CHECK(describe_save_time(now - 60, now) == "1 minute ago");
+    CHECK(describe_save_time(now - 25 * 60, now) == "25 minutes ago");
+    CHECK(describe_save_time(now - 3 * 3600 - 5 * 60, now) == "today at 12:25");
+    CHECK(describe_save_time(now - 24 * 3600, now) == "yesterday at 15:30");
+    std::tm early = noon;
+    early.tm_mday = 3;
+    early.tm_hour = 10;
+    CHECK(describe_save_time((long long)std::mktime(&early), now) == "3 Dec 2026");
+    CHECK(describe_save_time(0, now).empty());
+}
+
+TEST_CASE("main menu and load game on small screens") {
+    struct sSize { int w; int h; const char* theme; };
+    for (auto [w, h, theme] : {sSize{1366, 768, "Default"}, sSize{1024, 768, "Light-4-3"}}) {
+        sMenuUi ui(true, w, h, theme);
+        if (!ui.ok) return;
+        ui.save(std::string("main_menu_") + std::to_string(w) + "x" + std::to_string(h) + "_" + theme);
+        window_manager().push("Load Game");
+        window_manager().UpdateCurrent();
+        ui.save(std::string("load_game_") + std::to_string(w) + "x" + std::to_string(h) + "_" + theme);
+    }
+}

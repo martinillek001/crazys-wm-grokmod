@@ -192,3 +192,13 @@ a card; the arrow keys choose another, Shift and an arrow (or the two arrow butt
 the timeline: the name (a name the player typed stays when the scenes change), the ticket price and revenue a week
 the test screening finds, the director, cast and crew, and how each audience would like it. Scrapping works on all
 selected scenes. On small screens, a card leaves out the director (it is in the card's tooltip).
+
+## The main menu and loading a game
+
+Under Continue, a card says what it continues: the first building's name, the week, the gold, the buildings and the
+girls, and when it was saved ("Saved 5 minutes ago", "yesterday at 9:15"). The load screen lists every save with the
+same numbers, the autosave included, the newest first and selected, so Enter (or a double click) loads it; Delete
+removes one after asking, Escape goes back. The numbers come from the list of saves (`.saves.xml` in the saves folder),
+which the autosave now updates too and which keeps the buildings, girls and name as well; saves listed by an older
+version show "-" for what they do not have until they are saved again. Both screens put a dark panel over the
+picture, so that their texts can be read.

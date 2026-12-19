@@ -21,7 +21,9 @@ void cLoadMenuBase::set_ids() {
     m_DeleteGame_id      = get_id("DeleteGame");
     m_FileName_id        = get_id("FileName");
     m_LoadGame_id        = get_id("LoadGame");
-    m_WhoreMaster_id     = get_id("WhoreMaster");
+    m_LoadHint_id        = get_id("LoadHint");
+    m_Panel_id           = get_id("Panel");
+    m_Title_id           = get_id("Title");
 
     setup_callbacks();
 }
@@ -402,9 +404,11 @@ cMainMenuBase::cMainMenuBase() : cInterfaceWindowXML("main_menu.xml") { };
 
 void cMainMenuBase::set_ids() {
     m_Background_id      = get_id("Background");
+    m_ContinueInfo_id    = get_id("ContinueInfo");
     m_Continue_id        = get_id("Continue");
     m_LoadGame_id        = get_id("Load Game");
     m_NewGame_id         = get_id("New Game");
+    m_Panel_id           = get_id("Panel");
     m_QuitGame_id        = get_id("Quit Game");
     m_ReadMe_id          = get_id("ReadMe");
     m_Settings_id        = get_id("Settings");

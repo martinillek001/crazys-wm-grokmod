@@ -1,13 +1,15 @@
 <Screen>
-<Window     Name="Main Menu"                                                XPos="398"      YPos="118"       Width="1124"     Height="844" Border="1"  />
-<Image      Name="Background"           File="building_mgt_bg.jpg"          XPos="0"        YPos="0"        Width="1124"     Height="844"  Dir="Backdrops"/>
-<Text       Name="WhoreMaster"          Text="Whore Master"                 XPos="273"      YPos="0"        Width="1124"     Height="121"  FontSize="90"  Red="200"   Green="30"  Blue="30"    />
-<Text       Name="Version"              Text="Version"                      XPos="450"      YPos="112"       Width="1124"     Height="56"  FontSize="14"  />
-<Button     Name="Continue"             Label="Continue" Icon="chevron-right" Style="primary" IconPosition="right"                    XPos="394"      YPos="141"      Width="360"     Height="90"  Transparency="true" Tooltip="Continue" TooltipText="Load the autosave."/>
-<Button     Name="Load Game"            Label="Load Game" Icon="load" Style="secondary"                    XPos="394"      YPos="273"      Width="360"     Height="90"  Transparency="true" PushWindow="Load Game" Tooltip="Load game"/>
-<Button     Name="New Game"             Label="New Game" Icon="plus" Style="secondary"                     XPos="394"      YPos="405"      Width="360"     Height="90"  Transparency="true" PushWindow="New Game" Tooltip="New game"/>
-<Button     Name="Settings"             Label="Settings" Icon="settings" Style="secondary"                    XPos="394"      YPos="537"      Width="360"     Height="90"  Transparency="true" PushWindow="Settings" Tooltip="Settings" TooltipText="Window size, theme, folders and picture preferences."/>
-<Button     Name="Quit Game"            Label="Quit Game" Icon="exit" Style="secondary"                    XPos="394"      YPos="669"      Width="360"     Height="90"  Transparency="true" Tooltip="Quit"/>
-<Text       Name="ReadMe"       Text="Please read the readme.html"          XPos="14"       YPos="802"      Width="562"     Height="56"  FontSize="14"  />
-<Text       Name="VisitUs"      Text="Visit us at PinkPetal.org"            XPos="914"      YPos="802"      Width="562"     Height="56"  FontSize="14"  />
+<Window     Name="Main Menu" XPos="398" YPos="118" Width="1124" Height="844" Border="1" />
+<Image      Name="Background" File="building_mgt_bg.jpg" XPos="0" YPos="0" Width="1124" Height="844" Dir="Backdrops" />
+<Text       Name="Panel" Text="" XPos="232" YPos="12" Width="660" Height="820" FontSize="14" />
+<Text       Name="WhoreMaster" Text="Whore Master" XPos="248" YPos="4" Width="640" Height="121" FontSize="90" Red="217" Green="164" Blue="65" />
+<Text       Name="Version" Text="Version" XPos="450" YPos="112" Width="400" Height="34" FontSize="14" Color="TextMutedColor" />
+<Button     Name="Continue" Label="Continue" Icon="chevron-right" Style="primary" XPos="382" YPos="150" Width="360" Height="80" Transparency="true" Tooltip="Continue" TooltipText="Load the autosave. The game saves itself each time you press Next Week." IconPosition="right" />
+<Text       Name="ContinueInfo" Text="" XPos="282" YPos="242" Width="560" Height="92" FontSize="14" />
+<Button     Name="Load Game" Label="Load Game" Icon="load" Style="secondary" XPos="382" YPos="352" Width="360" Height="80" Transparency="true" PushWindow="Load Game" Tooltip="Load game" />
+<Button     Name="New Game" Label="New Game" Icon="plus" Style="secondary" XPos="382" YPos="450" Width="360" Height="80" Transparency="true" PushWindow="New Game" Tooltip="New game" />
+<Button     Name="Settings" Label="Settings" Icon="settings" Style="secondary" XPos="382" YPos="548" Width="360" Height="80" Transparency="true" PushWindow="Settings" Tooltip="Settings" TooltipText="Window size, theme, folders and picture preferences." />
+<Button     Name="Quit Game" Label="Quit Game" Icon="exit" Style="secondary" XPos="382" YPos="646" Width="360" Height="80" Transparency="true" Tooltip="Quit" />
+<Text       Name="ReadMe" Text="Please read the readme.html" XPos="272" YPos="748" Width="580" Height="30" FontSize="14" Color="TextMutedColor" />
+<Text       Name="VisitUs" Text="Visit us at PinkPetal.org" XPos="272" YPos="780" Width="580" Height="30" FontSize="14" Color="TextMutedColor" />
 </Screen>

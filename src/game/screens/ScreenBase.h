@@ -44,7 +44,9 @@ namespace screens {
             int m_DeleteGame_id      = -1;
             int m_FileName_id        = -1;
             int m_LoadGame_id        = -1;
-            int m_WhoreMaster_id     = -1;
+            int m_LoadHint_id        = -1;
+            int m_Panel_id           = -1;
+            int m_Title_id           = -1;
     };
 
     class cNewGameBase : public cInterfaceWindowXML 
@@ -578,9 +580,11 @@ namespace screens {
     
         protected:
             int m_Background_id      = -1;
+            int m_ContinueInfo_id    = -1;
             int m_Continue_id        = -1;
             int m_LoadGame_id        = -1;
             int m_NewGame_id         = -1;
+            int m_Panel_id           = -1;
             int m_QuitGame_id        = -1;
             int m_ReadMe_id          = -1;
             int m_Settings_id        = -1;
