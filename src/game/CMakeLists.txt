@@ -171,6 +171,7 @@ add_executable(WhoreMasterTest EXCLUDE_FROM_ALL ${AllWmObjects} unittest.cpp ../
         GangsScreenTests.cpp
         ItemsScreenTests.cpp
         TransferScreenTests.cpp
+        MovieMakerTests.cpp
         )
 target_link_libraries(WhoreMasterTest PUBLIC WmGameObjects)
 # the engine's widgets, for the tests of how lists look (ListBoxTests)

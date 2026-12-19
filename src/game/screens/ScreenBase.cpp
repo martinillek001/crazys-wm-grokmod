@@ -421,20 +421,24 @@ void cMovieMakerScreenBase::set_ids() {
     m_AddScene_id        = get_id("AddScene");
     m_AutoCreateMovies_id = get_id("AutoCreateMovies");
     m_BackBtn_id         = get_id("BackButton");
-    m_MakeThisMovie_id   = get_id("MakeThisMovie");
     m_MarketResearch_id  = get_id("MarketResearch");
-    m_MovieDetailTxt_id  = get_id("MovieDetail_txt");
+    m_MoveEarlier_id     = get_id("MoveEarlier");
+    m_MoveLater_id       = get_id("MoveLater");
     m_MovieDetails_id    = get_id("MovieDetails");
+    m_MovieHeader_id     = get_id("MovieHeader");
     m_MovieNameTxt_id    = get_id("MovieName_txt");
     m_MovieName_id       = get_id("MovieName");
-    m_Movie_id           = get_id("Movie");
     m_PredictedAudience_id = get_id("PredictedAudience");
+    m_PredictionHint_id  = get_id("PredictionHint");
     m_Prediction_id      = get_id("Prediction");
     m_ReleaseMovieBtn_id = get_id("ReleaseMovieButton");
     m_RemoveScene_id     = get_id("RemoveScene");
+    m_ScenesHeader_id    = get_id("ScenesHeader");
+    m_ScenesHint_id      = get_id("ScenesHint");
     m_ScenesList_id      = get_id("ScenesList");
-    m_Scenes_id          = get_id("Scenes");
     m_ScrapScene_id      = get_id("ScrapScene");
+    m_TimelineHint_id    = get_id("TimelineHint");
+    m_Timeline_id        = get_id("Timeline");
 
     setup_callbacks();
 }

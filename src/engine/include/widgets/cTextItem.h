@@ -37,6 +37,7 @@ public:
     bool IsOver(int x, int y) const override;
 
     void SetText(std::string text, bool as_table);
+    const std::string& GetText() const { return m_Text; }
     void DrawWidget(const CGraphics& gfx) override;
     void SetHidden(bool mode) override;
 

@@ -34,6 +34,14 @@ void cRowDrag::Press(IListBox* list, int side, int x, int y) {
     m_Active = false;
 }
 
+void cRowDrag::Start(int side, int row, int x, int y) {
+    m_Side = side;
+    m_Row = row;
+    m_StartX = m_X = x;
+    m_StartY = m_Y = y;
+    m_Active = false;
+}
+
 void cRowDrag::Move(int x, int y) {
     if (m_Side < 0) return;
     m_X = x;

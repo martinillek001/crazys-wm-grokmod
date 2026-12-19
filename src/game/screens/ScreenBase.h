@@ -606,20 +606,24 @@ namespace screens {
             int m_AddScene_id        = -1;
             int m_AutoCreateMovies_id = -1;
             int m_BackBtn_id         = -1;
-            int m_MakeThisMovie_id   = -1;
             int m_MarketResearch_id  = -1;
-            int m_MovieDetailTxt_id  = -1;
+            int m_MoveEarlier_id     = -1;
+            int m_MoveLater_id       = -1;
             int m_MovieDetails_id    = -1;
+            int m_MovieHeader_id     = -1;
             int m_MovieNameTxt_id    = -1;
             int m_MovieName_id       = -1;
-            int m_Movie_id           = -1;
             int m_PredictedAudience_id = -1;
+            int m_PredictionHint_id  = -1;
             int m_Prediction_id      = -1;
             int m_ReleaseMovieBtn_id = -1;
             int m_RemoveScene_id     = -1;
+            int m_ScenesHeader_id    = -1;
+            int m_ScenesHint_id      = -1;
             int m_ScenesList_id      = -1;
-            int m_Scenes_id          = -1;
             int m_ScrapScene_id      = -1;
+            int m_TimelineHint_id    = -1;
+            int m_Timeline_id        = -1;
     };
 
     class cMovieMarketScreenBase : public cInterfaceWindowXML 
