@@ -2,7 +2,7 @@
 <Window     Name="Slave Market Window"                                      XPos="18"       YPos="20"       Width="1883"    Height="1041"    Border="1"  />
 <Text       Name="SlaveMarket"          Text="Slave Market"                 XPos="14"       YPos="3"        Width="281"     Height="45"     FontSize="34"   Red="128"          />
 <Text       Name="SlaveDetails"         Text=""                             XPos="14"       YPos="49"       Width="281"     Height="844"    FontSize="13"          />
-<Button     Name="ShowMoreButton"       Image="ShowMore"                    XPos="63"       YPos="900"      Width="169"     Height="34"     Transparency="true" Tooltip="More details" TooltipText="Switches between three pages of details." Shortcut="S"/>
+<Button     Name="ShowMoreButton"       Label="More Details" Icon="more" Style="secondary"                    XPos="63"       YPos="900"      Width="169"     Height="34"     Transparency="true" Tooltip="More details" TooltipText="Switches between three pages of details." Shortcut="S"/>
 <Text       Name="TraitListT"           Text="Traits"                       XPos="14"       YPos="942"      Width="351"     Height="141"    FontSize="13"          />
 
 <Image      Name="GirlImage"            File=""                             XPos="295"      YPos="14"       Width="1293"     Height="914"    MinWidth="450" MinHeight="450" />
@@ -12,7 +12,7 @@
     <Column Name="Name"     Header="Name"                  Offset="0"  />
     <Column Name="Price"    Header="Price"                 Offset="200"  />
 </ListBox>
-<Button     Name="BuySlaveButton"       Image="BuySlave"                    XPos="1616"     YPos="422"      Width="225"     Height="45"  Transparency="true" Tooltip="Buy" TooltipText="Buy the selected girls. They go where the panel below says."/>
+<Button     Name="BuySlaveButton"       Label="Buy Selected Slave" Icon="buy" Style="primary"                    XPos="1616"     YPos="422"      Width="225"     Height="45"  Transparency="true" Tooltip="Buy" TooltipText="Buy the selected girls. They go where the panel below says."/>
 <Text       Name="GirlDesc"             Text=""                             XPos="1588"     YPos="478"      Width="281"     Height="281" FontSize="14"          />
 
 <Text       Name="ReleaseTo"            Text="Send Girl to: Brothel 0"      XPos="517"      YPos="942"      Width="492"     Height="34"  FontSize="22"  />
@@ -32,5 +32,5 @@
 <Button     Name="House"                Image="House"           Disabled="" XPos="1300"      YPos="973"      Width="53"      Height="53"  Transparency="true" Tooltip="Send bought girls here" TooltipText="Girls you buy go to this building."/>
 <Button     Name="Dungeon"              Image="SlaveMarket"     Disabled="" XPos="1370"      YPos="973"      Width="53"      Height="53"  Transparency="true" Tooltip="Send bought girls to the dungeon"/>
 
-<Button     Name="BackButton"           Image="Back"                        XPos="1588"      YPos="970"      Width="281"     Height="56"     Transparency="true"  PushWindow="<back>"/>
+<Button     Name="BackButton"           Label="Back" Icon="back" Style="secondary"                        XPos="1588"      YPos="970"      Width="281"     Height="56"     Transparency="true"  PushWindow="<back>"/>
 </Screen>

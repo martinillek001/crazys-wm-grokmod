@@ -1,6 +1,6 @@
 <Screen Name="Game Menu">
 <Window     Name="In-Game Menu"                            XPos="402"     YPos="240"     Width="220"    Height="204"  Border="1"/>
-<Button     Name="SaveBtn"         Image="Save"            XPos="50"      YPos="36"      Width="120"    Height="32"   Transparency="true" Tooltip="Save"/>
-<Button     Name="QuitBtn"         Image="Quit"            XPos="50"      YPos="86"      Width="120"    Height="32"   Transparency="true" Tooltip="Quit to main menu" TooltipText="Progress since your last save is lost. You confirm first."/>
-<Button     Name="ContinueBtn"     Image="ContinueBtn"     XPos="50"      YPos="136"     Width="120"    Height="32"   Transparency="true"  ReplaceWindow="<back>" Tooltip="Back to the game"/>
+<Button     Name="SaveBtn"         Label="Save Game" Icon="save" Style="secondary"            XPos="50"      YPos="36"      Width="120"    Height="32"   Transparency="true" Tooltip="Save"/>
+<Button     Name="QuitBtn"         Label="Quit" Icon="exit" Style="danger"            XPos="50"      YPos="86"      Width="120"    Height="32"   Transparency="true" Tooltip="Quit to main menu" TooltipText="Progress since your last save is lost. You confirm first."/>
+<Button     Name="ContinueBtn"     Label="Continue" Icon="chevron-right" Style="primary" IconPosition="right"     XPos="50"      YPos="136"     Width="120"    Height="32"   Transparency="true"  ReplaceWindow="<back>" Tooltip="Back to the game"/>
 </Screen>

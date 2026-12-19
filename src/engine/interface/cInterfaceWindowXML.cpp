@@ -18,6 +18,7 @@
 */
 
 #include "interface/cInterfaceWindowXML.h"
+#include "widgets/cButton.h"
 #include "utils/DirPath.h"
 #include "CLog.h"
 #include <tinyxml2.h>
@@ -272,12 +273,27 @@ void cInterfaceWindowXML::read_button_definition(const tinyxml2::XMLElement& el)
 
 
 
+    // a button of the new interface: Label, Icon and Style instead of images
+    const char* label = el.Attribute("Label");
+    const char* icon = el.Attribute("Icon");
+    bool kit_button = label || icon;
+    if(kit_button) {
+        on.clear(); off.clear(); disabled.clear();
+    }
+
     id = AddButton(off, disabled, on,
                    read_x_coordinate(el, "XPos"),
                    read_y_coordinate(el, "YPos"),
                    read_width(el, "Width", std::nullopt),
                    read_height(el, "Height", std::nullopt)
                    );
+    if(kit_button) {
+        cButton* button = GetButton(id);
+        button->SetLabel(label ? label : "", icon ? icon : "",
+                         button_style_from_string(el.Attribute("Style") ? el.Attribute("Style") : ""));
+        const char* icon_position = el.Attribute("IconPosition");
+        button->SetIconAfterLabel(icon_position && std::string(icon_position) == "right");
+    }
     if(const char* pw = el.Attribute("PushWindow")) {
         SetButtonNavigation(id, pw, false);
     }

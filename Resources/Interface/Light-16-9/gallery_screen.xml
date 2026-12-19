@@ -5,9 +5,9 @@
 <Text       Name="ImageSource"          Text="Source"       XPos="14"       YPos="42"       Width="1110"     Height="34"    FontSize="14"  />
 <Text       Name="ImageData"            Text="Info"         XPos="14"       YPos="80"       Width="135"      Height="500"   FontSize="14"  />
 <Image      Name="GirlImage"            File=""             XPos="150"      YPos="80"       Width="1400"     Height="850"   MinWidth="492"     MinHeight="492" />
-<Button     Name="PrevButton"           Image="Prev"        XPos="1614"     YPos="914"      Width="101"      Height="45"    Transparency="true" Tooltip="Previous picture"/>
-<Button     Name="NextButton"           Image="Next"        XPos="1743"     YPos="914"      Width="101"      Height="45"    Transparency="true" Tooltip="Next picture"/>
-<Button     Name="BackButton"           Image="Back"        XPos="1588"     YPos="970"      Width="281"      Height="56"    Transparency="true"  PushWindow="<back>"/>
+<Button     Name="PrevButton"           Label="Prev" Icon="arrow-left" Style="secondary"        XPos="1614"     YPos="914"      Width="101"      Height="45"    Transparency="true" Tooltip="Previous picture"/>
+<Button     Name="NextButton"           Label="Next" Icon="arrow-right" Style="secondary" IconPosition="right"        XPos="1743"     YPos="914"      Width="101"      Height="45"    Transparency="true" Tooltip="Next picture"/>
+<Button     Name="BackButton"           Label="Back" Icon="back" Style="secondary"        XPos="1588"     YPos="970"      Width="281"      Height="56"    Transparency="true"  PushWindow="<back>"/>
 
 <ListBox    Name="ImageList"                                XPos="1588"     YPos="14"       Width="281"     Height="875" FontSize="13" RowHeight="24" Border="1" Events="true" Multi="false" ShowHeaders="true" HeaderDiv="true" HeaderClicksSort="true" >
 <Column     Name="Name"                 Header="Image Types"                Offset="0" />

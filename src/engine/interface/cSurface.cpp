@@ -78,7 +78,7 @@ const std::string& cSurface::GetFileName() const
     return m_Surface->name();
 }
 
-void cSurface::DrawTinted(int x, int y, int width, int height, const sColor& tint) const {
+void cSurface::DrawTinted(int x, int y, int width, int height, const sColor& tint, const SDL_Rect* clip) const {
     if(!m_Surface) {
         g_LogFile.error("gfx", "Trying to draw non-existent surface");
         return;
@@ -87,7 +87,8 @@ void cSurface::DrawTinted(int x, int y, int width, int height, const sColor& tin
     SDL_Rect dst{x, y, width, height};
     // the texture is shared through the image cache, so the tint is only applied for this one draw call
     SDL_SetTextureColorMod(texture, tint.r, tint.g, tint.b);
-    m_GFX->RenderTexture(texture, nullptr, &dst);
+    SDL_Rect src = clip ? *clip : SDL_Rect{0, 0, GetWidth(), GetHeight()};
+    m_GFX->RenderTexture(texture, &src, &dst);
     SDL_SetTextureColorMod(texture, 255, 255, 255);
 }
 

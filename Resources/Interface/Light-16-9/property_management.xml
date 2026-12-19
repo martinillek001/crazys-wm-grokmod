@@ -143,18 +143,18 @@
 <Text    	Name="P_Cl_Name"	Text=""						XPos="14"	YPos="591"	Width="281"	Height="45"	FontSize="22"/>
 
 
-<Button  	Name="BackButton"	Image="Back"					XPos="843"	YPos="759"	Width="225"	Height="45"	Transparency="true"	 PushWindow="<back>"/>
+<Button  	Name="BackButton"	Label="Back" Icon="back" Style="secondary"					XPos="843"	YPos="759"	Width="225"	Height="45"	Transparency="true"	 PushWindow="<back>"/>
 
 <!--
 <Text    	Name="SexRestrictions"	Text="Sex Restrictions:"		XPos="323"	YPos="239"	Width="281"	Height="45"	FontSize="27"/>
 
 
 
-<Button  	Name="10PotionsButton"	Image="Buy10"				XPos="45"	YPos="90"	Width="101"	Height="45"	Transparency="true"	Scale="true" Tooltip="Buy 10 anti-pregnancy potions" TooltipText="Girls use them so that they do not get pregnant at work."/>
-<Button  	Name="20PotionsButton"	Image="Buy20"				XPos="157"	YPos="90"	Width="101"	Height="45"	Transparency="true"	Scale="true" Tooltip="Buy 20 anti-pregnancy potions" TooltipText="Girls use them so that they do not get pregnant at work."/>
+<Button  	Name="10PotionsButton"	Label="Buy 10" Icon="buy" Style="secondary"				XPos="45"	YPos="90"	Width="101"	Height="45"	Transparency="true"	Scale="true" Tooltip="Buy 10 anti-pregnancy potions" TooltipText="Girls use them so that they do not get pregnant at work."/>
+<Button  	Name="20PotionsButton"	Label="Buy 20" Icon="buy" Style="secondary"				XPos="157"	YPos="90"	Width="101"	Height="45"	Transparency="true"	Scale="true" Tooltip="Buy 20 anti-pregnancy potions" TooltipText="Girls use them so that they do not get pregnant at work."/>
 <Text    	Name="AvailablePotions"	Text="You have: 0"			XPos="166"	YPos="143"	Width="225"	Height="45"	FontSize="18"/>
 <Text    	Name="RoomAddCost"	Text="Add Rooms: 5000 gold"		XPos="513"	YPos="195"	Width="225"	Height="45"	FontSize="18"/>
-<Button  	Name="BuildRoomsButton"	Image="BuildMoreRooms"			XPos="729"	YPos="188"	Width="225"	Height="45"	Transparency="true"	Scale="true" Tooltip="Build 5 rooms" TooltipText="More rooms let more girls live and work here."/>
+<Button  	Name="BuildRoomsButton"	Label="Add 5 Rooms" Icon="rooms" Style="secondary"			XPos="729"	YPos="188"	Width="225"	Height="45"	Transparency="true"	Scale="true" Tooltip="Build 5 rooms" TooltipText="More rooms let more girls live and work here."/>
 -->
 
 

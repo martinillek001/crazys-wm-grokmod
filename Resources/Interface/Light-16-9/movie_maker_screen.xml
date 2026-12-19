@@ -28,9 +28,9 @@
     <Column     Name="Revenue"              Header="Revenue"                    Offset="491"  />
 </ListBox>
 
-    <Button     Name="ScrapScene"           Image="minus_24x24"                 XPos="801"      YPos="352"      Width="34"      Height="34"     Transparency="true" Tooltip="Scrap scene" TooltipText="Throw away the selected scene."/>
-<Button     Name="AddScene"             Image="ShiftDown"                   XPos="801"      YPos="456"      Width="67"      Height="68"     Transparency="true" Tooltip="Add to movie" TooltipText="Add the selected scene to the movie."/>
-<Button     Name="RemoveScene"          Image="ShiftUp"                     XPos="801"      YPos="553"      Width="67"      Height="68"     Transparency="true" Tooltip="Remove from movie" TooltipText="Take the selected scene out of the movie."/>
+    <Button     Name="ScrapScene"           Icon="minus" Style="secondary"                 XPos="801"      YPos="352"      Width="34"      Height="34"     Transparency="true" Tooltip="Scrap scene" TooltipText="Throw away the selected scene."/>
+<Button     Name="AddScene"             Icon="arrow-down" Style="secondary"                   XPos="801"      YPos="456"      Width="67"      Height="68"     Transparency="true" Tooltip="Add to movie" TooltipText="Add the selected scene to the movie."/>
+<Button     Name="RemoveScene"          Icon="arrow-up" Style="secondary"                     XPos="801"      YPos="553"      Width="67"      Height="68"     Transparency="true" Tooltip="Remove from movie" TooltipText="Take the selected scene out of the movie."/>
 
 <Text       Name="MovieName_txt"            Text="Name:"                    XPos="984"      YPos="49"       Width="141"     Height="45"    FontSize="22"  />
 <EditBox    Name="MovieName"                                                XPos="1124"      YPos="49"       Width="471"     Height="45"  Border="1"  />
@@ -38,8 +38,8 @@
 <Text       Name="MovieDetails"         Text=""                             XPos="1124"      YPos="98"       Width="773"     Height="281"    FontSize="14"  />
 
 <Checkbox   Name="AutoCreateMovies"     Text="Auto Create Movies"           XPos="1406"      YPos="436"       Width="22"      Height="22"     FontSize="17"                  LeftOrRight="false" />
-<Button     Name="ReleaseMovieButton"   Image="ReleaseMovie"                XPos="1406"      YPos="380"      Width="225"     Height="45"     Transparency="true" Tooltip="Release movie" TooltipText="Release the movie with the scenes it has now."/>
-<Button     Name="BackButton"           Image="Back"                        XPos="1588"     YPos="970"      Width="281"     Height="56"     Transparency="true" PushWindow="<back>"/>
-<Button     Name="MarketResearch"       Image="MarketResearch"              XPos="1124"     YPos="380"      Width="225"     Height="45"     Transparency="true" PushWindow="Market Research" Tooltip="Market research" TooltipText="Ticket prices, ad campaigns and what audiences want."/>
+<Button     Name="ReleaseMovieButton"   Label="Release Movie" Icon="check" Style="primary"                XPos="1406"      YPos="380"      Width="225"     Height="45"     Transparency="true" Tooltip="Release movie" TooltipText="Release the movie with the scenes it has now."/>
+<Button     Name="BackButton"           Label="Back" Icon="back" Style="secondary"                        XPos="1588"     YPos="970"      Width="281"     Height="56"     Transparency="true" PushWindow="<back>"/>
+<Button     Name="MarketResearch"       Label="Market Research" Icon="search" Style="secondary"              XPos="1124"     YPos="380"      Width="225"     Height="45"     Transparency="true" PushWindow="Market Research" Tooltip="Market research" TooltipText="Ticket prices, ad campaigns and what audiences want."/>
 
 </Screen>

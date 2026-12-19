@@ -1,7 +1,7 @@
 <Screen Name="Gangs">
 <Window     Name="Gang Management Window"                                   XPos="10"       YPos="14"       Width="1005"    Height="740"    Border="1"  />
 <Text       Name="txtControlledGangs"   Text="Controlled Gangs"             XPos="7"       YPos="2"        Width="375"     Height="32"     FontSize="18"  />
-<Button     Name="Next Week"            Image="NextWeek"                    XPos="847"     YPos="10"       Width="120"     Height="32"     Transparency="true"/>
+<Button     Name="Next Week"            Label="Next Week" Icon="next-week" Style="primary"                    XPos="847"     YPos="10"       Width="120"     Height="32"     Transparency="true"/>
 <Text       Name="TotalCost"            Text="Weekly Cost: 0"               XPos="337"      YPos="8"        Width="150"     Height="32"  FontSize="12"  />
 <Text       Name="Gold"                 Text="Player Gold: 0"               XPos="600"      YPos="2"        Width="225"     Height="32"     FontSize="18"  />
 
@@ -21,9 +21,9 @@
 </ListBox>
 
 <Image      Name="FireArrow"            File="imgArrowDown.png"             XPos="37"       YPos="425"      Width="45"      Height="44"  Dir="Widgets"/>
-<Button     Name="GangFireButton"       Image="Fire"                        XPos="30"       YPos="470"      Width="60"      Height="32"  Transparency="true" Tooltip="Fire gang" TooltipText="Dismiss the selected gang."/>
+<Button     Name="GangFireButton"       Label="Fire" Icon="dismiss" Style="danger"                        XPos="30"       YPos="470"      Width="60"      Height="32"  Transparency="true" Tooltip="Fire gang" TooltipText="Dismiss the selected gang."/>
 <Image      Name="HireArrow"            File="imgArrowLeft.png"             XPos="145"      YPos="495"      Width="24"      Height="80"  Dir="Widgets"/>
-<Button     Name="GangHireButton"       Image="Hire"                        XPos="87"      YPos="520"      Width="60"      Height="32"  Transparency="true" Tooltip="Hire gang" TooltipText="Hire the selected gang from the gangs for hire." Shortcut="Space"/>
+<Button     Name="GangHireButton"       Label="Hire" Icon="user-check" Style="secondary"                        XPos="87"      YPos="520"      Width="60"      Height="32"  Transparency="true" Tooltip="Hire gang" TooltipText="Hire the selected gang from the gangs for hire." Shortcut="Space"/>
 
 <ListBox    Name="RecruitList"                                              XPos="157"      YPos="450"      Width="675"     Height="182" FontSize="10" RowHeight="19" Border="1" Events="true" Multi="true" ShowHeaders="true" HeaderDiv="true" HeaderClicksSort="true" >
 <Column     Name="GangName"     Header="Recruitable Gang"           Offset="0"  />
@@ -43,18 +43,18 @@
 <Text       Name="MissionDescription"   Text=""                             XPos="847"     YPos="318"      Width="150"     Height="115" FontSize="9"  />
 
 <Text       Name="WeaponDescription"    Text="Weapon Level: 0"              XPos="600"      YPos="675"      Width="225"     Height="32" FontSize="10"  />
-<Button     Name="WeaponUpButton"       Image="UpAds"                       XPos="637"     YPos="698"      Width="60"      Height="32" Transparency="true" Tooltip="Upgrade weapons" TooltipText="Better weapons for the selected gangs help them win fights."/>
+<Button     Name="WeaponUpButton"       Label="Weapons" Icon="plus" Style="secondary"                       XPos="637"     YPos="698"      Width="60"      Height="32" Transparency="true" Tooltip="Upgrade weapons" TooltipText="Better weapons for the selected gangs help them win fights."/>
 
 <Text       Name="HealPotDescription"   Text="Heal Potions (10g each): 0"   XPos="847"      YPos="400"      Width="150"     Height="32" FontSize="10"  />
-<Button     Name="BuyHealPotButton"     Image="Buy"                         XPos="858"      YPos="420"      Width="54"      Height="32" Transparency="true" Tooltip="Buy 1 healing potion" TooltipText="Gangs use them to heal their men after fights. You can keep up to 200."/>
-<Button     Name="BuyHealPotButton10"   Image="Buy10"                       XPos="858"      YPos="460"      Width="54"      Height="32" Transparency="true" Tooltip="Buy 10 healing potions" TooltipText="Gangs use them to heal their men after fights. You can keep up to 200."/>
-<Button     Name="BuyHealPotButton20"   Image="Buy20"                       XPos="924"      YPos="460"      Width="54"      Height="32" Transparency="true" Tooltip="Buy 20 healing potions" TooltipText="Gangs use them to heal their men after fights. You can keep up to 200."/>
+<Button     Name="BuyHealPotButton"     Label="Buy" Icon="buy" Style="secondary"                         XPos="858"      YPos="420"      Width="54"      Height="32" Transparency="true" Tooltip="Buy 1 healing potion" TooltipText="Gangs use them to heal their men after fights. You can keep up to 200."/>
+<Button     Name="BuyHealPotButton10"   Label="Buy 10" Icon="buy" Style="secondary"                       XPos="858"      YPos="460"      Width="54"      Height="32" Transparency="true" Tooltip="Buy 10 healing potions" TooltipText="Gangs use them to heal their men after fights. You can keep up to 200."/>
+<Button     Name="BuyHealPotButton20"   Label="Buy 20" Icon="buy" Style="secondary"                       XPos="924"      YPos="460"      Width="54"      Height="32" Transparency="true" Tooltip="Buy 20 healing potions" TooltipText="Gangs use them to heal their men after fights. You can keep up to 200."/>
 <Checkbox   Name="AutoBuyHealToggle"    Text="Auto Buy"                     XPos="922"      YPos="427"      Width="12"      Height="16" FontSize="10"  />
 
 <Text       Name="NetDescription"       Text="Nets (5g each): 0"            XPos="847"      YPos="550"      Width="150"     Height="32" FontSize="10"  />
-<Button     Name="BuyNetsButton"        Image="Buy"                         XPos="858"      YPos="570"      Width="54"      Height="32" Transparency="true" Tooltip="Buy 1 net" TooltipText="Gangs use nets to catch girls when kidnapping, recapturing runaways or exploring the catacombs. You can keep up to 60."/>
-<Button     Name="BuyNetsButton10"      Image="Buy10"                       XPos="858"      YPos="610"      Width="54"      Height="32" Transparency="true" Tooltip="Buy 10 nets" TooltipText="Gangs use nets to catch girls when kidnapping, recapturing runaways or exploring the catacombs. You can keep up to 60."/>
-<Button     Name="BuyNetsButton20"      Image="Buy20"                       XPos="924"      YPos="610"      Width="54"      Height="32" Transparency="true" Tooltip="Buy 20 nets" TooltipText="Gangs use nets to catch girls when kidnapping, recapturing runaways or exploring the catacombs. You can keep up to 60."/>
+<Button     Name="BuyNetsButton"        Label="Buy" Icon="buy" Style="secondary"                         XPos="858"      YPos="570"      Width="54"      Height="32" Transparency="true" Tooltip="Buy 1 net" TooltipText="Gangs use nets to catch girls when kidnapping, recapturing runaways or exploring the catacombs. You can keep up to 60."/>
+<Button     Name="BuyNetsButton10"      Label="Buy 10" Icon="buy" Style="secondary"                       XPos="858"      YPos="610"      Width="54"      Height="32" Transparency="true" Tooltip="Buy 10 nets" TooltipText="Gangs use nets to catch girls when kidnapping, recapturing runaways or exploring the catacombs. You can keep up to 60."/>
+<Button     Name="BuyNetsButton20"      Label="Buy 20" Icon="buy" Style="secondary"                       XPos="924"      YPos="610"      Width="54"      Height="32" Transparency="true" Tooltip="Buy 20 nets" TooltipText="Gangs use nets to catch girls when kidnapping, recapturing runaways or exploring the catacombs. You can keep up to 60."/>
 <Checkbox   Name="AutoBuyNetsToggle"    Text="Auto Buy"                     XPos="922"      YPos="577"      Width="12"      Height="16" FontSize="10"  />
 
 
@@ -66,5 +66,5 @@
 <Text       Name="GangGetsBeast"        Text="Beast : 33%"                  XPos="319"      YPos="688"      Width="112"     Height="16" FontSize="10"  />
 <Slider     Name="ItemsPercSlider"                                          XPos="94"       YPos="715"      Width="337"     MinValue="0"        MaxValue="100" Value="0" Increment="10" LiveUpdate="true" Hidden="false" Disabled="false"  />
 
-<Button     Name="BackButton"           Image="Back"                        XPos="847"      YPos="690"      Width="150"     Height="40"     Transparency="true"  PushWindow="<back>" />
+<Button     Name="BackButton"           Label="Back" Icon="back" Style="secondary"                        XPos="847"      YPos="690"      Width="150"     Height="40"     Transparency="true"  PushWindow="<back>" />
 </Screen>

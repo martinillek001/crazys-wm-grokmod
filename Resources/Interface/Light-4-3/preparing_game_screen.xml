@@ -4,6 +4,6 @@
 <Text       Name="Text1"                Text=""         XPos="75"      YPos="20"       Width="600"     Height="60"  FontSize="22"  />
 <Text       Name="Text2"                Text=""         XPos="75"      YPos="60"       Width="150"     Height="500" FontSize="11"  />
 <Text       Name="Text3"                Text=""         XPos="225"     YPos="100"      Width="225"     Height="90"  FontSize="11"  />
-<Button     Name="BackButton"           Image="Back"    XPos="330"     YPos="530"      Width="120"     Height="32"  Transparency="true" Scale="true"  />
+<Button     Name="BackButton"           Label="Back" Icon="back" Style="secondary"    XPos="330"     YPos="530"      Width="120"     Height="32"  Transparency="true" Scale="true"  />
 
 </Screen>

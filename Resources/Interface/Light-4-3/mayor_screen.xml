@@ -5,6 +5,6 @@
 <Text       Name="MayorDetails"         Text=""                             XPos="7"       YPos="60"       Width="285"     Height="290"                  FontSize="10"                   />
 
 
-<Button     Name="BribeButton"          Image="Bribe"                       XPos="90"      YPos="358"      Width="120"     Height="32"                  Transparency="true" Tooltip="Set bribes" TooltipText="How much gold you pay every week to gain influence in town."/>
-<Button     Name="BackButton"           Image="Back"                        XPos="384"      YPos="536"      Width="142"     Height="38"  Transparency="true"    PushWindow="<back>"/>
+<Button     Name="BribeButton"          Label="Set Bribery Rate" Icon="coins" Style="secondary"                       XPos="90"      YPos="358"      Width="120"     Height="32"                  Transparency="true" Tooltip="Set bribes" TooltipText="How much gold you pay every week to gain influence in town."/>
+<Button     Name="BackButton"           Label="Back" Icon="back" Style="secondary"                        XPos="384"      YPos="536"      Width="142"     Height="38"  Transparency="true"    PushWindow="<back>"/>
 </Screen>

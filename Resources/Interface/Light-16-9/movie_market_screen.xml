@@ -14,7 +14,7 @@
 <Column     Name="Desire_Hard"          Header="Hard"                    Offset="870"  />
 <Column     Name="Desire_Extreme"       Header="Extr"                    Offset="940"  />
 </ListBox>
-<Button     Name="BackButton"           Image="Back"                        XPos="1588"     YPos="970"      Width="281"     Height="56"     Transparency="true" PushWindow="<back>"/>
+<Button     Name="BackButton"           Label="Back" Icon="back" Style="secondary"                        XPos="1588"     YPos="970"      Width="281"     Height="56"     Transparency="true" PushWindow="<back>"/>
 
 <Text       Name="Movie_txt"        Text="Movies"                     XPos="14"       YPos="457"       Width="773"     Height="28"           FontSize="22"            />
 
@@ -30,12 +30,12 @@
 </ListBox>
 
     <Text       Name="TicketPrice_txt"          Text="Ticket Price"           XPos="1082"      YPos="492"       Width="611"     Height="28"     FontSize="22"            />
-    <Button     Name="IncreaseTicketPrice"      Image="plus_24x24"                 XPos="1082"      YPos="534"      Width="34"      Height="34"     Transparency="true" Tooltip="Raise ticket price" TooltipText="For the selected movie."/>
-    <Button     Name="DecreaseTicketPrice"      Image="minus_24x24"               XPos="1139"      YPos="534"      Width="34"      Height="34"     Transparency="true" Tooltip="Lower ticket price" TooltipText="For the selected movie."/>
+    <Button     Name="IncreaseTicketPrice"      Icon="plus" Style="secondary"                 XPos="1082"      YPos="534"      Width="34"      Height="34"     Transparency="true" Tooltip="Raise ticket price" TooltipText="For the selected movie."/>
+    <Button     Name="DecreaseTicketPrice"      Icon="minus" Style="secondary"               XPos="1139"      YPos="534"      Width="34"      Height="34"     Transparency="true" Tooltip="Lower ticket price" TooltipText="For the selected movie."/>
     <Text       Name="Promo_txt"                Text="Points: "               XPos="1279"      YPos="492"       Width="225"     Height="28"     FontSize="22"            />
-    <Button     Name="AdCampaign"               Image="AdCampaign"            XPos="1279"      YPos="534"      Width="225"      Height="45"     Transparency="true" Tooltip="Ad campaign" TooltipText="Spend a promotion point on the selected movie."/>
+    <Button     Name="AdCampaign"               Label="Ad Campaign" Icon="fame" Style="secondary"            XPos="1279"      YPos="534"      Width="225"      Height="45"     Transparency="true" Tooltip="Ad campaign" TooltipText="Spend a promotion point on the selected movie."/>
     <Text       Name="Survey_txt"               Text="Points: "               XPos="1546"      YPos="492"       Width="611"     Height="28"     FontSize="22"            />
-    <Button     Name="Survey"                   Image="Survey"                XPos="1546"      YPos="534"      Width="225"      Height="45"     Transparency="true" Tooltip="Survey" TooltipText="Spend a research point to learn what the selected audience wants."/>
+    <Button     Name="Survey"                   Label="Survey" Icon="list" Style="secondary"                XPos="1546"      YPos="534"      Width="225"      Height="45"     Transparency="true" Tooltip="Survey" TooltipText="Spend a research point to learn what the selected audience wants."/>
 
     <Text       Name="Prediction"               Text="Predicted Audience"           XPos="1124"      YPos="17"       Width="611"     Height="28"     FontSize="22"            />
     <ListBox    Name="PredictionList"                                               XPos="1124"      YPos="49"       Width="611"     Height="394"    FontSize="17"       RowHeight="30"      Border="1"          Events="false"      Multi="false"   ShowHeaders="true"   HeaderDiv="true"   HeaderClicksSort="true"   >

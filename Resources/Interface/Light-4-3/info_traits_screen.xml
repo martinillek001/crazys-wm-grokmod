@@ -34,6 +34,6 @@
     <Text       Name="HelpLbl"     Text="Traits: An Overview" XPos="730"      YPos="20" Width="270" Height="28" FontSize="18" />
     <Text       Name="HelpText"    Text="TEXT"                XPos="736"      YPos="49" Width="270" Height="800" FontSize="11" />
 
-    <Button     Name="BackButton"           Image="Back"                        XPos="847"      YPos="690"      Width="150"     Height="40"     Transparency="true"  PushWindow="<back>"/>
+    <Button     Name="BackButton"           Label="Back" Icon="back" Style="secondary"                        XPos="847"      YPos="690"      Width="150"     Height="40"     Transparency="true"  PushWindow="<back>"/>
 
 </Screen>

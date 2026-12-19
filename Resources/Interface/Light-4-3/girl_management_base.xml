@@ -1,26 +1,26 @@
 <Screen>
     <Window     Name="Girl Management Window"                           XPos="10"       YPos="14"       Width="1005"    Height="740"    Border="1"  />
-    <Button     Name="Next Week"            Image="NextWeek"            XPos="825"      YPos="10"       Width="120"     Height="32"     Transparency="true" Tooltip="End the week" TooltipText="Your girls work, gangs do their missions and you get the weekly report. The game saves first; hold Ctrl to skip the save."/>
+    <Button     Name="Next Week"            Label="Next Week" Icon="next-week" Style="primary"            XPos="825"      YPos="10"       Width="120"     Height="32"     Transparency="true" Tooltip="End the week" TooltipText="Your girls work, gangs do their missions and you get the weekly report. The game saves first; hold Ctrl to skip the save."/>
     <Text       Name="CurrentBrothel"       Text=""                     XPos="7"        YPos="2"        Width="375"     Height="32"     FontSize="18"  />
     <Text       Name="Gold"                 Text="Player Gold: 0"       XPos="600"      YPos="2"        Width="225"     Height="32"     FontSize="18"  />
     <Image      Name="GirlImage"            File=""                     XPos="772"      YPos="50"       Width="225"     Height="300"     />
-    <Button     Name="ViewDetailsButton"    Image="ViewDetails"         XPos="825"      YPos="360"      Width="120"     Height="32"     Transparency="true" Tooltip="Girl details" TooltipText="Stats, skills, traits and jobs of the selected girl."/>
+    <Button     Name="ViewDetailsButton"    Label="Girl Details" Icon="eye" Style="secondary"         XPos="825"      YPos="360"      Width="120"     Height="32"     Transparency="true" Tooltip="Girl details" TooltipText="Stats, skills, traits and jobs of the selected girl."/>
     <Text       Name="GirlDescription"      Text=""                     XPos="775"      YPos="395"      Width="232"     Height="240"    FontSize="9"  />
-    <Button     Name="TransferButton"       Image="TransferGirls"       XPos="862"      YPos="600"      Width="120"     Height="32"     Transparency="true" PushWindow="Transfer Screen" Tooltip="Transfer girls" TooltipText="Move girls between your buildings."/>
-    <Button     Name="FreeSlaveButton"      Image="FreeSlave"           XPos="675"      YPos="600"      Width="120"     Height="32"     Transparency="true" Tooltip="Free slave" TooltipText="The selected slaves become free girls."/>
-    <Button     Name="SellSlaveButton"      Image="SellSlave"           XPos="675"      YPos="650"      Width="120"     Height="32"     Transparency="true" Tooltip="Sell slave" TooltipText="Sell the selected slaves. You see the price and confirm first."/>
-    <Button     Name="FireButton"           Image="FireGirl"            XPos="675"      YPos="698"      Width="120"     Height="32"     Transparency="true" Tooltip="Fire" TooltipText="Let the selected free girls go. You confirm first."/>
-    <Button     Name="BackButton"           Image="Back"                XPos="847"      YPos="690"      Width="150"     Height="40"     Transparency="true" PushWindow="<back>"/>
+    <Button     Name="TransferButton"       Label="Transfer Girls" Icon="transfer" Style="secondary"       XPos="862"      YPos="600"      Width="120"     Height="32"     Transparency="true" PushWindow="Transfer Screen" Tooltip="Transfer girls" TooltipText="Move girls between your buildings."/>
+    <Button     Name="FreeSlaveButton"      Label="Free Slave" Icon="unlock" Style="secondary"           XPos="675"      YPos="600"      Width="120"     Height="32"     Transparency="true" Tooltip="Free slave" TooltipText="The selected slaves become free girls."/>
+    <Button     Name="SellSlaveButton"      Label="Sell Slave" Icon="sell" Style="danger"           XPos="675"      YPos="650"      Width="120"     Height="32"     Transparency="true" Tooltip="Sell slave" TooltipText="Sell the selected slaves. You see the price and confirm first."/>
+    <Button     Name="FireButton"           Label="Fire Girl" Icon="dismiss" Style="danger"            XPos="675"      YPos="698"      Width="120"     Height="32"     Transparency="true" Tooltip="Fire" TooltipText="Let the selected free girls go. You confirm first."/>
+    <Button     Name="BackButton"           Label="Back" Icon="back" Style="secondary"                XPos="847"      YPos="690"      Width="150"     Height="40"     Transparency="true" PushWindow="<back>"/>
 
     <Text       Name="JobTypeHeader"        Text="Job Types"            XPos="7"        YPos="588"      Width="150"     Height="32"     FontSize="15"  />
     <ListBox    Name="JobTypeList"                                      XPos="7"        YPos="618"      Width="150"     Height="112"    FontSize="10"       RowHeight="22"      Border="1"          Events="true"  />
     <Text       Name="JobHeader"            Text="Jobs"                 XPos="165"      YPos="588"      Width="150"     Height="32"     FontSize="15"  />
     <ListBox    Name="JobList"                                          XPos="165"      YPos="618"      Width="150"     Height="112"    FontSize="10"       RowHeight="22"      Border="1"          Events="true"  />
-    <Button     Name="DayButton"            Image="DayToggle"           XPos="223"      YPos="585"      Width="40"      Height="32"     Transparency="true" Tooltip="Day shift" TooltipText="Show and set the jobs for the day shift."/>
-    <Button     Name="NightButton"          Image="NightToggle"         XPos="262"      YPos="585"      Width="51"      Height="32"     Transparency="true" Tooltip="Night shift" TooltipText="Show and set the jobs for the night shift."/>
+    <Button     Name="DayButton"            Label="Day" Icon="day" Style="secondary"           XPos="223"      YPos="585"      Width="40"      Height="32"     Transparency="true" Tooltip="Day shift" TooltipText="Show and set the jobs for the day shift."/>
+    <Button     Name="NightButton"          Label="Night" Icon="night" Style="secondary"         XPos="262"      YPos="585"      Width="51"      Height="32"     Transparency="true" Tooltip="Night shift" TooltipText="Show and set the jobs for the night shift."/>
     <Text       Name="JobTypeDescription"   Text=""                     XPos="322"      YPos="600"      Width="277"     Height="32"     FontSize="9"  />
     <Text       Name="JobDescription"       Text=""                     XPos="322"      YPos="650"      Width="277"     Height="90"     FontSize="9"  />
 
-    <Button     Name="PrevButton"           Image="Prev"                XPos="861"      YPos="650"      Width="54"      Height="32"     Transparency="true" Tooltip="Previous building"/>
-    <Button     Name="NextButton"           Image="Next"                XPos="930"      YPos="650"      Width="54"      Height="32"     Transparency="true" Tooltip="Next building"/>
+    <Button     Name="PrevButton"           Label="Prev" Icon="arrow-left" Style="secondary"                XPos="861"      YPos="650"      Width="54"      Height="32"     Transparency="true" Tooltip="Previous building"/>
+    <Button     Name="NextButton"           Label="Next" Icon="arrow-right" Style="secondary" IconPosition="right"                XPos="930"      YPos="650"      Width="54"      Height="32"     Transparency="true" Tooltip="Next building"/>
 </Screen>

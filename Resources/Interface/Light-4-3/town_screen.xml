@@ -1,9 +1,9 @@
 <Screen Name="Town">
 <Window     Name="Town Screen Window"                                       XPos="10"      YPos="14"       Width="1005"    Height="740"    Border="1"  />
 <Image      Name="TownMap"              File="townmap.png"                  XPos="7"       YPos="10"       Width="774"    Height="720"     Dir="Backdrops" />
-<Button     Name="Next Week"            Image="NextWeek"                    XPos="825"     YPos="10"       Width="120"     Height="32"     Transparency="true" Tooltip="End the week" TooltipText="Your girls work, gangs do their missions and you get the weekly report. The game saves first; hold Ctrl to skip the save."/>
-<Button     Name="BackButton"           Image="Back"                        XPos="847"     YPos="690"      Width="150"     Height="40"     Transparency="true"  PushWindow="<back>"/>
-<Button     Name="WalkButton"           Image="WalkAround"                  XPos="862"     YPos="600"      Width="120"     Height="32"     Transparency="true" Tooltip="Walk around town" TooltipText="Once a week. You may meet a girl who wants to work for you."/>
+<Button     Name="Next Week"            Label="Next Week" Icon="next-week" Style="primary"                    XPos="825"     YPos="10"       Width="120"     Height="32"     Transparency="true" Tooltip="End the week" TooltipText="Your girls work, gangs do their missions and you get the weekly report. The game saves first; hold Ctrl to skip the save."/>
+<Button     Name="BackButton"           Label="Back" Icon="back" Style="secondary"                        XPos="847"     YPos="690"      Width="150"     Height="40"     Transparency="true"  PushWindow="<back>"/>
+<Button     Name="WalkButton"           Label="Walk Around Town" Icon="walk" Style="secondary"                  XPos="862"     YPos="600"      Width="120"     Height="32"     Transparency="true" Tooltip="Walk around town" TooltipText="Once a week. You may meet a girl who wants to work for you."/>
 
 <Text       Name="CurrentBrothel"       Text=""                             XPos="790"     YPos="50"       Width="225"     Height="32"  FontSize="12"  />
 <Button     Name="SlaveMarket"          Image="SlaveMarket"     Disabled="" XPos="411"     YPos="432"      Width="36"      Height="48"  Transparency="true" PushWindow="Slave Market" Tooltip="Slave market" TooltipText="Buy slaves."/>
