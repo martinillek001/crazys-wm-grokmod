@@ -82,6 +82,16 @@ void TherapyJob::DoWork(cGirlShift& shift) const {
     sGirl* counselor = shift.request_interaction(CounselingInteractionId);
     auto& girl = shift.girl();
 
+    // Each counselor takes two patients per shift. A patient for whom none is left this shift waits
+    // (no progress), but stays in therapy.
+    if (!counselor) {
+        shift.add_text("no-counselor");
+        shift.data().EventType = EVENT_WARNING;
+        shift.set_image(EImageBaseType::PROFILE);
+        shift.generate_event();
+        return;
+    }
+
     // TODO disobey check based on happiness, tiredness, and obedience
     if (shift.chance(BasicFightChance))    // `J` - yes, OR, not and.
     {
@@ -133,7 +143,9 @@ void TherapyJob::DoWork(cGirlShift& shift) const {
     }
     else
     {
-        shift.data().EventMessage << "The " << TreatmentName << " is in progress (${progress}).";
+        // add_literal fills in ${progress}; written straight into the message, the pattern was unknown later on
+        // and the error stopped the rest of the centre's shift
+        shift.add_literal("The " + TreatmentName + " is in progress (${progress}).");
     }
 
     // Improve girl
@@ -158,7 +170,9 @@ double TherapyJob::GetPerformance(const sGirl& girl, bool estimate) const {
 }
 
 bool TherapyJob::CheckCanWork(cGirlShift& shift) const {
-    if (!shift.has_interaction(CounselingInteractionId))
+    // This runs before the shift, when the counselors have not provided their sessions yet
+    // (they do so in the produce phase), so count the counselors assigned to this shift instead.
+    if (shift.building().num_girls_on_job(JOB_COUNSELOR, shift.is_night_shift()) == 0)
     {
         shift.add_text("no-counselor");
         shift.data().EventType = EVENT_WARNING;

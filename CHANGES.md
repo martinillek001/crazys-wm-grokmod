@@ -117,6 +117,19 @@ Implemented by Whoremaster (PRs #1-#5).
   `GangDungeonActionsTests.cpp`. Behaviour is unchanged, except for the fixes listed under Bugfixes.
 
 ## Bugfixes
+* Community Centre: therapy never worked, every patient was sent back to the waiting room. Three bugs: the counselor
+  was looked for before the shift had started (counselors only offer their sessions during the shift), so no
+  counselor was ever found; Rehab, Therapy and Extreme Therapy listed the traits they remove in an old format the game
+  no longer reads, so no patient counted as needing them; and the "in progress" line used `${progress}` where it could
+  not be filled in, which stopped the rest of the centre's shift. A patient now only goes back to the waiting room
+  when no counselor works that shift at all. A counselor takes two patients per shift as before; a patient for whom
+  none is left waits for that shift (no progress) and stays in therapy, instead of the game using a missing counselor.
+  (Implemented by Whoremaster)
+* Clinic: a surgery patient without a free doctor in the day shift asked for a text that did not exist
+  (`surgery.lack-of-doctors`), and the error stopped the rest of the clinic's shift. The text is added. Cure Diseases
+  crashed the game (division by zero) as soon as a doctor treated the patient, because it has no fixed duration, and
+  it lacked the shared surgery texts. It now progresses only by the Constitution-based amount it already had, and uses
+  the shared texts. Covered by `ClinicCentreTests.cpp`. (Implemented by Whoremaster)
 * Reaching sexual release (masturbating, sex at work, ...) raised a girl's lust instead of lowering it, so girls
   got stuck at 100 lust. Very horny girls then kept masturbating instead of working, which made them refuse up to a
   third of their shifts in non-sex jobs although the shown refuse chance was low. Release now lowers lust.

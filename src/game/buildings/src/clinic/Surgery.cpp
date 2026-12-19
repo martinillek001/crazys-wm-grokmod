@@ -27,6 +27,7 @@
 #include <utility>
 #include "character/predicates.h"
 #include "text/repo.h"
+#include <algorithm>
 #include "CLog.h"
 #include "xml/getattr.h"
 #include "xml/util.h"
@@ -103,7 +104,10 @@ void SurgeryJob::DoWork(cGirlShift& shift) const {
             return;
         }
 
-        girl.make_treatment_progress(g_Dice.closed_uniform(90, 110) / m_SurgeryData.Duration);
+        // Treatments without a fixed Duration (Cure Diseases) progress only through additional_progress().
+        if(m_SurgeryData.Duration > 0) {
+            girl.make_treatment_progress(g_Dice.closed_uniform(90, 110) / m_SurgeryData.Duration);
+        }
         // TODO this is an interaction, fix it up
         nursing_effect(shift);
         doctor->AddMessage(girl.Interpolate(get_text("doctor.work", shift)), EImageBaseType::NURSE, EEventType::EVENT_DAYSHIFT);
@@ -115,7 +119,7 @@ void SurgeryJob::DoWork(cGirlShift& shift) const {
             shift.consume_resource(CarePointsBasicId, req_gp);
             girl.make_treatment_progress(g_Dice.closed_uniform(3, 8));
             shift.add_text("recovery.great");
-            girl.health( g_Dice.closed_uniform(25, 50) / m_SurgeryData.Duration );
+            girl.health( g_Dice.closed_uniform(25, 50) / std::max(m_SurgeryData.Duration, 1) );
         } else {
             if(!nursing_effect(shift) && shift.chance(50)) {
                 girl.make_treatment_progress(-g_Dice.closed_uniform(5, 10));

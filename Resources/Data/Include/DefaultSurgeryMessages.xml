@@ -3,6 +3,11 @@
     <Message Name="surgery.success">
         <Text>The surgery was a success.</Text>
     </Message>
+    <Message Name="surgery.lack-of-doctors">
+        <Text>
+        There was no doctor free to operate on ${name} today. She stays in the Clinic and waits for her surgery.
+        </Text>
+    </Message>
     <Message Name="surgery.lack-of-nurses.scars">
         <Text>
         Due to a lack of care by the nurses, ${name}'s wounds have become infected. This surgery will leave Scars.

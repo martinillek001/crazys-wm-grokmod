@@ -29,5 +29,6 @@
         <Message Name="no-effect-possible">
             <Text>${name} doesn't have any diseases to be cured.</Text>
         </Message>
+        <Include>DefaultSurgeryMessages.xml</Include>
     </Messages>
 </Treatment>

@@ -5,9 +5,12 @@
     </Description>
 
     <Therapy Duration="5" FightChance="5" Title="therapy" SuccessBonus="4">
-        <RemoveTrait Trait="Mind Fucked">She is no longer Mind Fucked.</RemoveTrait>
-        <RemoveTrait Trait="Broken Will">She no longer has a Broken Will.</RemoveTrait>
     </Therapy>
+
+    <Outcomes>
+        <LoseTrait Trait="Mind Fucked">She is no longer Mind Fucked.</LoseTrait>
+        <LoseTrait Trait="Broken Will">She no longer has a Broken Will.</LoseTrait>
+    </Outcomes>
 
     <Messages>
         <Message Name="therapy">
