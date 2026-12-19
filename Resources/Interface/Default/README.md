@@ -114,3 +114,12 @@ mouse (`row_hover`) and, when selected, take the selection colour with a brass b
 told without the colour: warning, star (emphasis), check (positive) and bell (attention). Text is centred in its row
 and cut at its column. The scrollbar (`cScrollBar`) is a thin track with a thumb (`scroll_track`,
 `scroll_thumb_*`) and arrows at its ends; when everything fits it is not drawn, and the rows use its place.
+
+## The girl's details
+
+The long text on the left of the girl's details is a sheet (`cGirlSheet`) with three tabs: **Overview** (status
+chips, level, condition bars, facts, skills and sex skills as bars with her cap), **Stats** (stats as bars, home and
+money, family, fetish categories, likes and dislikes, training, traits in progress) and **Job ratings** (a letter per
+job, her building first). It shows the same facts as the three pages of the old text. S turns the pages, Shift+S
+opens the job ratings, the wheel scrolls a page, and the mouse over a line explains it where there is more to say.
+The sheet goes where the XML puts `GirlDescription`; `MoreButton` stays in the XML but is hidden.

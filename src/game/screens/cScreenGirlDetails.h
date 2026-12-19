@@ -18,16 +18,29 @@
  */
 #pragma once
 
+#include <memory>
 #include "ScreenBase.h"
 #include "traits/ITraitsCollection.h"
+
+class cGirlSheetView;
 
 class cScreenGirlDetails : public screens::cGirlDetailsScreenBase
 {
 public:
     cScreenGirlDetails();
+    ~cScreenGirlDetails() override;
 
     void init(bool back) override;
     void process() override;
+
+    void Draw(const CGraphics& gfx) override;
+    void MouseClick(int x, int y, bool down) override;
+    void MouseWheel(int x, int y, bool down) override;
+    void UpdateWindow(int x, int y) override;
+    bool GetCustomTooltip(int x, int y, const void*& key, sTooltipContent& content) const override;
+
+    /// The sheet with her condition, skills, stats and job ratings, in place of the old detail text.
+    cGirlSheetView& sheet() { return *m_Sheet; }
 
     void do_interaction();
 
@@ -50,6 +63,9 @@ private:
 
     void take_gold(sGirl& girl);
     void set_shift(int shift);
+    /// Fills the sheet in again from the girl; the scroll stays if she is the one it showed.
+    void refresh_sheet();
+    void update_sheet_area();
 
     std::shared_ptr<sGirl> m_SelectedGirl = nullptr;
 
@@ -59,5 +75,6 @@ private:
     bool m_EditNightShift = false;
 
     std::vector<sTraitInfo> m_TraitInfoCache;
-    int DetailLevel = 0;
+    std::unique_ptr<cGirlSheetView> m_Sheet;
+    const sGirl* m_SheetGirl = nullptr;
 };

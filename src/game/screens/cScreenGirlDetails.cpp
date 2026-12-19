@@ -27,14 +27,17 @@
 #include "IGame.h"
 #include "CLog.h"
 #include "traits/ITraitSpec.h"
+#include "cGirlSheet.h"
 
 extern bool g_AllTogle;
 
 static std::stringstream ss;
 
-cScreenGirlDetails::cScreenGirlDetails()
+cScreenGirlDetails::cScreenGirlDetails() : m_Sheet(std::make_unique<cGirlSheetView>())
 {
 }
+
+cScreenGirlDetails::~cScreenGirlDetails() = default;
 
 void cScreenGirlDetails::setup_callbacks()
 {
@@ -53,11 +56,8 @@ void cScreenGirlDetails::setup_callbacks()
     SetButtonCallback(m_SendDungeonBtn_id, [this]( ) { send_to_dungeon(); });
     SetButtonCallback(m_ReleaseDungeonBtn_id, [this]( ) { release_from_dungeon(); });
     SetButtonCallback(m_TakeGoldBtn_id, [this]( ) { take_gold(*m_SelectedGirl); });
-    SetButtonCallback(m_MoreBtn_id, [this]( ) {
-        if (DetailLevel == 0)        { DetailLevel = 1; EditTextItem(cGirls::GetMoreDetailsString(*m_SelectedGirl), m_GirlDescription_id, true); }
-        else if (DetailLevel == 1)    { DetailLevel = 2; EditTextItem(cGirls::GetThirdDetailsString(*m_SelectedGirl), m_GirlDescription_id, true); }
-        else                        { DetailLevel = 0; EditTextItem(cGirls::GetDetailsString(*m_SelectedGirl), m_GirlDescription_id, true); }
-    });
+    // the sheet's tabs and the S key turn its pages
+    SetButtonCallback(m_MoreBtn_id, [this]( ) { m_Sheet->NextPage(); });
     SetButtonCallback(m_InventoryBtn_id, [this]( ) {
         if (m_SelectedGirl)
         {
@@ -113,11 +113,10 @@ void cScreenGirlDetails::init(bool back)
 
     EditTextItem(m_SelectedGirl->FullName(), m_GirlName_id);
 
-    std::string detail;
-    if (DetailLevel == 0)        detail = cGirls::GetDetailsString(*m_SelectedGirl);
-    else if (DetailLevel == 1)    detail = cGirls::GetMoreDetailsString(*m_SelectedGirl);
-    else                        detail = cGirls::GetThirdDetailsString(*m_SelectedGirl);
-    EditTextItem(detail, m_GirlDescription_id, true);
+    // the sheet takes the place of the detail text; its tabs take the place of "More Details"
+    HideWidget(m_GirlDescription_id, true);
+    HideWidget(m_MoreBtn_id, true);
+    refresh_sheet();
 
     /// TODO when do we reset the image?
     if(!back && m_SelectedGirl) {
@@ -263,11 +262,7 @@ void cScreenGirlDetails::set_house_percentage(int value)
     ss.str("");
     ss << "House Percentage: " << value << "%";
     EditTextItem(ss.str(), m_HousePercValue_id);
-    if (DetailLevel == 0)                                // Rebelliousness might have changed, so update details
-    {
-        std::string detail = cGirls::GetDetailsString(*m_SelectedGirl);
-        EditTextItem(detail, m_GirlDescription_id, true);
-    }
+    refresh_sheet();                                    // Rebelliousness might have changed, so update details
 }
 
 void cScreenGirlDetails::on_select_job(int selection, bool fulltime)
@@ -416,26 +411,20 @@ void cScreenGirlDetails::OnKeyPress(SDL_Keysym keysym)
         ss.str(""); ss << "House Percentage: " << m_SelectedGirl->house() << "%";
         EditTextItem(ss.str(), m_HousePercValue_id);
         // Rebelliousness might have changed, so update details
-        if (DetailLevel == 0)
-        {
-            std::string detail = cGirls::GetDetailsString(*m_SelectedGirl);
-            EditTextItem(detail, m_GirlDescription_id);
-        }
+        refresh_sheet();
+        MarkKeyHandled();
     }
     if (key == SDLK_s)
     {
-        if (keysym.mod & KMOD_SHIFT)
-        {
-            DetailLevel = 2;
-            EditTextItem(cGirls::GetThirdDetailsString(*m_SelectedGirl), m_GirlDescription_id, true);
-        }
-        else
-        {
-            if (DetailLevel == 0) { DetailLevel = 1; EditTextItem(cGirls::GetMoreDetailsString(*m_SelectedGirl), m_GirlDescription_id, true); }
-            else                  { DetailLevel = 0; EditTextItem(cGirls::GetDetailsString(*m_SelectedGirl), m_GirlDescription_id, true); }
-        }
+        // S: the next page of the sheet; Shift+S: her job ratings
+        if (keysym.mod & KMOD_SHIFT) m_Sheet->SetPage(SHEET_JOBS);
+        else                         m_Sheet->NextPage();
+        MarkKeyHandled();
+        return;
     }
-
+    if (key == SDLK_h || key == SDLK_j) return;
+    // the buttons' keys: A and D for the previous and next girl, Space for the gallery, Escape for Back
+    cGirlDetailsScreenBase::OnKeyPress(keysym);
 }
 
 void cScreenGirlDetails::process()
@@ -447,6 +436,55 @@ void cScreenGirlDetails::process()
 
 sGirl* cScreenGirlDetails::get_image_girl() {
     return m_SelectedGirl.get();
+}
+
+void cScreenGirlDetails::refresh_sheet()
+{
+    if (!m_SelectedGirl) return;
+    update_sheet_area();
+    const bool same_girl = m_SheetGirl == m_SelectedGirl.get();
+    m_SheetGirl = m_SelectedGirl.get();
+    m_Sheet->SetSheet(build_girl_sheet(*m_SelectedGirl), same_girl);
+}
+
+void cScreenGirlDetails::update_sheet_area()
+{
+    // the sheet goes where the XML puts the old detail text
+    cUIWidget* place = m_GirlDescription_id >= 0 ? GetWidget(m_GirlDescription_id) : nullptr;
+    if (!place) return;
+    const SDL_Rect area{place->GetXPos(), place->GetYPos(), place->GetWidth(), place->GetHeight()};
+    const SDL_Rect& now = m_Sheet->Area();
+    if (area.x != now.x || area.y != now.y || area.w != now.w || area.h != now.h) m_Sheet->SetArea(area);
+}
+
+void cScreenGirlDetails::Draw(const CGraphics& gfx)
+{
+    cGirlDetailsScreenBase::Draw(gfx);
+    update_sheet_area();
+    m_Sheet->Draw();
+}
+
+void cScreenGirlDetails::MouseClick(int x, int y, bool down)
+{
+    if (down ? m_Sheet->MouseDown(x, y) : m_Sheet->MouseUp(x, y)) return;
+    cGirlDetailsScreenBase::MouseClick(x, y, down);
+}
+
+void cScreenGirlDetails::MouseWheel(int x, int y, bool down)
+{
+    if (m_Sheet->Wheel(x, y, down)) return;
+    cGirlDetailsScreenBase::MouseWheel(x, y, down);
+}
+
+void cScreenGirlDetails::UpdateWindow(int x, int y)
+{
+    cGirlDetailsScreenBase::UpdateWindow(x, y);
+    m_Sheet->MouseMove(x, y);
+}
+
+bool cScreenGirlDetails::GetCustomTooltip(int x, int y, const void*& key, sTooltipContent& content) const
+{
+    return m_Sheet->TooltipAt(x, y, key, content);
 }
 
 std::shared_ptr<cInterfaceWindow> screens::cGirlDetailsScreenBase::create() {

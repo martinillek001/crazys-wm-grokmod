@@ -705,28 +705,7 @@ string cGirls::GetMoreDetailsString(const sGirl& girl, bool purchase)
     }
 
     ss << "\n \nFETISH CATEGORIES\n";
-    if (CheckGirlType(girl, FETISH_BIGBOOBS))        ss << " |Big Boobs| ";
-    if (CheckGirlType(girl, FETISH_CUTEGIRLS))        ss << " |Cute Girl| ";
-    if (CheckGirlType(girl, FETISH_DANGEROUSGIRLS))    ss << " |Dangerous| ";
-    if (CheckGirlType(girl, FETISH_COOLGIRLS))        ss << " |Cool| ";
-    if (CheckGirlType(girl, FETISH_NERDYGIRLS))        ss << " |Nerd| ";
-    if (CheckGirlType(girl, FETISH_NONHUMAN))        ss << " |Non or part human| ";
-    if (CheckGirlType(girl, FETISH_LOLITA))            ss << " |Lolita| ";
-    if (CheckGirlType(girl, FETISH_ELEGANT))        ss << " |Elegant| ";
-    if (CheckGirlType(girl, FETISH_SEXY))            ss << " |Sexy| ";
-    if (CheckGirlType(girl, FETISH_FIGURE))            ss << " |Nice Figure| ";
-    if (CheckGirlType(girl, FETISH_ARSE))            ss << " |Nice Arse| ";
-    if (CheckGirlType(girl, FETISH_SMALLBOOBS))        ss << " |Small Boobs| ";
-    if (CheckGirlType(girl, FETISH_FREAKYGIRLS))    ss << " |Freaky| ";
-    if (CheckGirlType(girl, FETISH_FUTAGIRLS))        ss << " |Futa| ";
-    if (CheckGirlType(girl, FETISH_TALLGIRLS))        ss << " |Tall| ";
-    if (CheckGirlType(girl, FETISH_SHORTGIRLS))        ss << " |Short| ";
-    if (CheckGirlType(girl, FETISH_FATGIRLS))        ss << " |Fat| ";
-//    if (CheckGirlType(girl, FETISH_OBEDIENCE))        ss << " |Obedient| ";
-//    if (CheckGirlType(girl, FETISH_REBELLIOUS))        ss << " |Rebellious| ";
-//    if (CheckGirlType(girl, FETISH_DEGRADATION))    ss << " |Degraded| ";
-//    if (CheckGirlType(girl, FETISH_MUTILATION))        ss << " |Mutilated| ";
-//    if (CheckGirlType(girl, FETISH_BONDAGE))        ss << " |Restrained| ";
+    for (const auto& label : GetFetishLabels(girl)) ss << " |" << label << "| ";
 
 
     if (!purchase)
@@ -738,17 +717,10 @@ string cGirls::GetMoreDetailsString(const sGirl& girl, bool purchase)
         int enjcount = 0;
         for (auto activity : ActivityRange)
         {
-            int e = girl.enjoyment(activity);
-            /* */if (e < -70)    { text = " hates "; }
-            else if (e < -50)    { text = " really dislikes "; }
-            else if (e < -30)    { text = " dislikes "; }
-            else if (e < -15)    { text = " doesn't particularly enjoy "; }
+            const char* words = EnjoymentWords(girl.enjoyment(activity));
             // if she's indifferent, why specify it? Let's instead skip it.
-            else if (e < 15)    { continue; }
-            else if (e < 30)    { text = " is happy enough with "; }
-            else if (e < 50)    { text = " likes "; }
-            else if (e < 70)    { text = " really enjoys "; }
-            else                { text = " loves "; }
+            if (!words) continue;
+            text = std::string(" ") + words + " ";
             ss << base << text << get_activity_descr(activity) << ".";
             ss << '\n';
             enjcount++;
@@ -760,14 +732,10 @@ string cGirls::GetMoreDetailsString(const sGirl& girl, bool purchase)
         for (int i = 0; i < NUM_TRAININGTYPES; ++i)
         {
             if (strcmp(sGirl::training_jobs[i], "") == 0)            continue;
-            int e = girl.get_training(i);
-            /* */if (e < 0)    { text = " hasn't started "; }
+            const char* words = TrainingWords(girl.get_training(i));
             // if she's indifferent, why specify it? Let's instead skip it.
-            else if (e < 15)    { continue; }
-            else if (e < 30)    { text = " has started "; }
-            else if (e < 50)    { text = " knows the basics of "; }
-            else if (e < 70)    { text = " has knowledge of "; }
-            else                { text = " performs well in"; }
+            if (!words) continue;
+            text = std::string(" ") + words + " ";
             ss << base << text << sGirl::training_jobs[i] << ".";
             ss << '\n';
             tricount++;
@@ -809,144 +777,119 @@ const char* JobRatingLetter(double value)
     else                        return "E    "; // Expect Failure
 }
 
+const char* cGirls::JobRatingGrade(double value)
+{
+    /* */if (value < -500)        return "X";
+    else if (value == 0)        return "0";
+    else if (value >= 350)        return "I";
+    else if (value >= 245)        return "S";
+    else if (value >= 185)        return "A";
+    else if (value >= 145)        return "B";
+    else if (value >= 100)        return "C";
+    else if (value >= 70)        return "D";
+    else                        return "E";
+}
+
 namespace {
     struct sJD {
         JOBS job;
         char mark = '-';
     };
 
-    void JobRating(std::stringstream& jr, const sGirl& girl, std::initializer_list<sJD> jobs) {
+    std::vector<cGirls::sJobRating> JobRating(const sGirl& girl, std::initializer_list<sJD> jobs) {
+        std::vector<cGirls::sJobRating> ratings;
         for(auto& job : jobs) {
-            double value = girl.job_performance(job.job, true);
-
-            jr << JobRatingLetter(value) << "  " << job.mark << "  " << g_Game->job_manager().get_job_name(job.job);
-            if (g_Game->settings().get_bool(settings::USER_SHOW_NUMBERS)) jr << "   ( " << (int) value << " )";
-            jr << '\n';
+            ratings.push_back({job.job, job.mark, girl.job_performance(job.job, true)});
         }
-        jr << '\n';
+        return ratings;
     }
+}
+
+std::vector<cGirls::sJobRatings> cGirls::GetJobRatings(const sGirl& girl)
+{
+    // `J` When modifying Jobs, search for "J-Change-Jobs"  :  found in >> cGirls.cpp > GetJobRatings
+    std::vector<sJobRatings> all;
+    all.push_back({BuildingType::BROTHEL, "Brothel", {
+        JobRating(girl, {{JOB_MATRON, '-'}, {JOB_SECURITY, '-'}, {JOB_EXPLORECATACOMBS, '-'},
+                         {JOB_ADVERTISING, '-'}, {JOB_CUSTOMERSERVICE, '-'}, {JOB_BEASTCARER, '-'}, {JOB_CLEANING, '?'}}),
+        JobRating(girl, {{JOB_BARMAID, '-'}, {JOB_WAITRESS, '-'}, {JOB_SINGER, '-'}, {JOB_PIANO, '-'}, {JOB_ESCORT, '?'}}),
+        JobRating(girl, {{JOB_DEALER, '-'}, {JOB_ENTERTAINMENT, '-'}, {JOB_XXXENTERTAINMENT, '-'}, {JOB_WHOREGAMBHALL, '?'}}),
+        JobRating(girl, {{JOB_SLEAZYBARMAID, '-'}, {JOB_SLEAZYWAITRESS, '-'}, {JOB_BARSTRIPPER, '-'}, {JOB_BARWHORE, '?'}}),
+        JobRating(girl, {{JOB_MASSEUSE, '-'}, {JOB_BROTHELSTRIPPER, '-'}, {JOB_PEEP, '-'}, {JOB_WHOREBROTHEL, '?'}, {JOB_WHORESTREETS, '?'}})}});
+    if (g_Game->has_building(BuildingType::STUDIO))
+    {
+        // TODO the other jobs don't have a useful rating yet
+        all.push_back({BuildingType::STUDIO, "Studio", {
+            JobRating(girl, {{JOB_DIRECTOR, '?'}, {JOB_CAMERAMAGE, '?'}, {JOB_CRYSTALPURIFIER, '?'}, {JOB_FLUFFER, '?'}, {JOB_STAGEHAND, '?'}}),
+            JobRating(girl, {{JOB_FILMACTION, ' '}, {JOB_FILMMUSIC, ' '}, {JOB_FILMCHEF, ' '}, {JOB_FILMTEASE, ' '}}),
+            JobRating(girl, {{JOB_FILMORAL, ' '}}),
+            JobRating(girl, {{JOB_FILMFACEFUCK, ' '}, {JOB_FILMBUKKAKE, ' '}, {JOB_FILMBONDAGE, ' '}, {JOB_FILMPUBLICBDSM, ' '}, {JOB_FILMBEAST, ' '}})}});
+    }
+    if (g_Game->has_building(BuildingType::ARENA))
+    {
+        all.push_back({BuildingType::ARENA, "Arena", {
+            JobRating(girl, {{JOB_DOCTORE, '-'}, {JOB_CITYGUARD, '?'}, {JOB_BLACKSMITH, '-'}, {JOB_COBBLER, '-'}, {JOB_JEWELER, '-'}}),
+            JobRating(girl, {{JOB_FIGHTBEASTS, '-'}, {JOB_FIGHTARENAGIRLS, '?'}, {JOB_FIGHTTRAIN, '!'}})}});
+    }
+    if (g_Game->has_building(BuildingType::CENTRE))
+    {
+        all.push_back({BuildingType::CENTRE, "Centre", {
+            JobRating(girl, {{JOB_CENTREMANAGER, '-'}, {JOB_FEEDPOOR, '-'}, {JOB_COMUNITYSERVICE, '-'}}),
+            JobRating(girl, {{JOB_COUNSELOR, '-'}, {JOB_REHAB, '!'}, {JOB_THERAPY, '!'}, {JOB_EXTHERAPY, '!'}, {JOB_ANGER, '!'}})}});
+    }
+    if (g_Game->has_building(BuildingType::CLINIC))
+    {
+        all.push_back({BuildingType::CLINIC, "Clinic", {
+            JobRating(girl, {{JOB_CHAIRMAN, '-'}, {JOB_DOCTOR, '-'}, {JOB_NURSE, '!'}, {JOB_INTERN, '!'}}),
+            JobRating(girl, {{JOB_GETHEALING, '!'}, {JOB_CUREDISEASES, '!'}, {JOB_GETABORT, '!'},
+                             {JOB_COSMETICSURGERY, '!'}, {JOB_LIPO, '!'}, {JOB_BREASTREDUCTION, '!'}, {JOB_BOOBJOB, '!'},
+                             {JOB_VAGINAREJUV, '!'}, {JOB_FACELIFT, '!'}, {JOB_ASSJOB, '!'}, {JOB_TUBESTIED, '!'}, {JOB_FERTILITY, '!'}})}});
+    }
+    if (g_Game->has_building(BuildingType::FARM))
+    {
+        all.push_back({BuildingType::FARM, "Farm", {
+            JobRating(girl, {{JOB_FARMMANGER, '-'}, {JOB_VETERINARIAN, '-'}, {JOB_MARKETER, '-'}, {JOB_RESEARCH, '!'}, {JOB_FARMHAND, '-'}}),
+            JobRating(girl, {{JOB_FARMER, '-'}, {JOB_GARDENER, '-'}, {JOB_SHEPHERD, '-'}, {JOB_RANCHER, '-'}, {JOB_CATACOMBRANCHER, '-'},
+                             {JOB_BEASTCAPTURE, '-'}, {JOB_MILKER, '-'}, {JOB_MILK, '?'}}),
+            JobRating(girl, {{JOB_BUTCHER, '-'}, {JOB_BAKER, '-'}, {JOB_BREWER, '-'}, {JOB_TAILOR, '-'}, {JOB_MAKEITEM, '-'}, {JOB_MAKEPOTIONS, '-'}})}});
+    }
+    // House_Data += JobRating(*girl, m_JobManager.JP_PersonalBedWarmer(girl, true), "* PersonalBedWarmer");
+    all.push_back({BuildingType::HOUSE, "House", {
+        JobRating(girl, {{JOB_HEADGIRL, '-'}, {JOB_RECRUITER, '-'}, {JOB_PERSONALTRAINING, '!'}, {JOB_TRAINING, '!'},
+                         {JOB_FAKEORGASM, '!'}, {JOB_SO_STRAIGHT, '!'}, {JOB_SO_BISEXUAL, '!'}, {JOB_SO_LESBIAN, '!'}})}});
+
+    // `J` Show the current building first
+    const BuildingType current = girl.m_Building ? girl.m_Building->type() : BuildingType::BROTHEL;
+    std::stable_partition(all.begin(), all.end(), [current](const sJobRatings& r) { return r.building == current; });
+    return all;
 }
 
 string cGirls::GetThirdDetailsString(const sGirl& girl)    // `J` bookmark - Job ratings
 {
     // `J` bookmark - Job Ratings list
-
-    // `J` When modifying Jobs, search for "J-Change-Jobs"  :  found in >> cGirls.cpp > GetThirdDetailsString
-
-    // `J` spiltting the buildings so they can be sorted
     string div = "\n------------------------------------\n\n";
-    std::stringstream Brothel_Data;
-    Brothel_Data << "Brothel Job Ratings\n";
-    JobRating(Brothel_Data, girl, {{JOB_MATRON, '-'}, {JOB_SECURITY, '-'}, {JOB_EXPLORECATACOMBS, '-'},
-                              {JOB_ADVERTISING, '-'}, {JOB_CUSTOMERSERVICE, '-'}, {JOB_BEASTCARER, '-'},
-                              {JOB_CLEANING, '?'}});
-    JobRating(Brothel_Data, girl, {{JOB_BARMAID, '-'}, {JOB_WAITRESS, '-'}, {JOB_SINGER, '-'}, {JOB_PIANO, '-'}, {JOB_ESCORT, '?'}});
-    JobRating(Brothel_Data, girl, {{JOB_DEALER, '-'}, {JOB_ENTERTAINMENT, '-'}, {JOB_XXXENTERTAINMENT, '-'}, {JOB_WHOREGAMBHALL, '?'}});
-    JobRating(Brothel_Data, girl, {{JOB_SLEAZYBARMAID, '-'}, {JOB_SLEAZYWAITRESS, '-'}, {JOB_BARSTRIPPER, '-'}, {JOB_BARWHORE, '?'}});
-    JobRating(Brothel_Data, girl, {{JOB_MASSEUSE, '-'}, {JOB_BROTHELSTRIPPER, '-'}, {JOB_PEEP, '-'}, {JOB_WHOREBROTHEL, '?'}, {JOB_WHORESTREETS, '?'}});
-    Brothel_Data << div;
-
-    //STUDIO
-    stringstream Studio_Data;
-    if (g_Game->has_building(BuildingType::STUDIO))
+    const bool numbers = g_Game->settings().get_bool(settings::USER_SHOW_NUMBERS);
+    string data;
+    bool first = true;
+    for (const auto& building : GetJobRatings(girl))
     {
-        Studio_Data << "Studio Job Ratings\n";
-        JobRating(Studio_Data, girl, {{JOB_DIRECTOR, '?'}, {JOB_CAMERAMAGE, '?'}, {JOB_CRYSTALPURIFIER, '?'}, {JOB_FLUFFER, '?'}, {JOB_STAGEHAND, '?'}});
-        JobRating(Studio_Data, girl, {{JOB_FILMACTION, ' '}, {JOB_FILMMUSIC, ' '}, {JOB_FILMCHEF, ' '}, {JOB_FILMTEASE, ' '}});
-        JobRating(Studio_Data, girl, {{JOB_FILMORAL, ' '}});
-        JobRating(Studio_Data, girl, {{JOB_FILMFACEFUCK, ' '}, {JOB_FILMBUKKAKE, ' '}, {JOB_FILMBONDAGE, ' '}, {JOB_FILMPUBLICBDSM, ' '}, {JOB_FILMBEAST, ' '}});
-        // TODO the other jobs don't have a useful rating yet
-        Studio_Data << div;
-    }
-    //ARENA
-    stringstream Arena_Data;
-    if (g_Game->has_building(BuildingType::ARENA))
-    {
-        Arena_Data << "Arena Job Ratings\n";
-        JobRating(Arena_Data, girl, {{JOB_DOCTORE, '-'}, {JOB_CITYGUARD, '?'}, {JOB_BLACKSMITH, '-'}, {JOB_COBBLER, '-'}, {JOB_JEWELER, '-'}});
-        JobRating(Arena_Data, girl, {{JOB_FIGHTBEASTS, '-'}, {JOB_FIGHTARENAGIRLS, '?'}, {JOB_FIGHTTRAIN, '!'}});
-        Arena_Data << div;
-    }
-    //CENTRE
-    stringstream Centre_Data;
-    if (g_Game->has_building(BuildingType::CENTRE))
-    {
-        Centre_Data << "Centre Job Ratings\n";
-        JobRating(Centre_Data, girl, {{JOB_CENTREMANAGER, '-'}, {JOB_FEEDPOOR, '-'}, {JOB_COMUNITYSERVICE, '-'}});
-        JobRating(Centre_Data, girl, {{JOB_COUNSELOR, '-'}, {JOB_REHAB, '!'}, {JOB_THERAPY, '!'}, {JOB_EXTHERAPY, '!'}, {JOB_ANGER, '!'}});
-        Centre_Data << div;
-    }
-    //CLINIC
-    stringstream Clinic_Data;
-    if (g_Game->has_building(BuildingType::CLINIC))
-    {
-        Clinic_Data << "Clinic Job Ratings\n";
-        JobRating(Clinic_Data, girl, {{JOB_CHAIRMAN, '-'}, {JOB_DOCTOR, '-'}, {JOB_NURSE, '!'}, {JOB_INTERN, '!'}});
-        JobRating(Clinic_Data, girl, {{JOB_GETHEALING, '!'}, {JOB_CUREDISEASES, '!'}, {JOB_GETABORT, '!'},
-                                       {JOB_COSMETICSURGERY, '!'}, {JOB_LIPO, '!'}, {JOB_BREASTREDUCTION, '!'}, {JOB_BOOBJOB, '!'},
-                                       {JOB_VAGINAREJUV, '!'}, {JOB_FACELIFT, '!'}, {JOB_ASSJOB, '!'}, {JOB_TUBESTIED, '!'}, {JOB_FERTILITY, '!'}});
-        Clinic_Data << div;
-    }
-    //FARM
-    stringstream Farm_Data;
-    if (g_Game->has_building(BuildingType::FARM))
-    {
-        Farm_Data << "Farm Job Ratings\n";
-        JobRating(Farm_Data, girl, {{JOB_FARMMANGER, '-'}, {JOB_VETERINARIAN, '-'}, {JOB_MARKETER, '-'}, {JOB_RESEARCH, '!'}, {JOB_FARMHAND, '-'}});
-        JobRating(Farm_Data, girl, {{JOB_FARMER, '-'}, {JOB_GARDENER, '-'}, {JOB_SHEPHERD, '-'}, {JOB_RANCHER, '-'}, {JOB_CATACOMBRANCHER, '-'},
-                                     {JOB_BEASTCAPTURE, '-'}, {JOB_MILKER, '-'}, {JOB_MILK, '?'}});
-        JobRating(Farm_Data, girl, {{JOB_BUTCHER, '-'}, {JOB_BAKER, '-'}, {JOB_BREWER, '-'}, {JOB_TAILOR, '-'}, {JOB_MAKEITEM, '-'}, {JOB_MAKEPOTIONS, '-'}});
-        Farm_Data << div;
-    }
-    //HOUSE
-    stringstream House_Data;
-    House_Data << "House Job Ratings\n";
-    JobRating(House_Data, girl, {{JOB_HEADGIRL, '-'}, {JOB_RECRUITER, '-'}, {JOB_PERSONALTRAINING, '!'}, {JOB_TRAINING, '!'},
-                                 {JOB_FAKEORGASM, '!'}, {JOB_SO_STRAIGHT, '!'}, {JOB_SO_BISEXUAL, '!'}, {JOB_SO_LESBIAN, '!'}});
-
-    // House_Data += JobRating(*girl, m_JobManager.JP_PersonalBedWarmer(girl, true), "* PersonalBedWarmer");
-    House_Data << div;
-
-    // `J` Show the current building first
-    string data = Brothel_Data.str();
-    BuildingType btype = BuildingType::BROTHEL;
-    if(girl.m_Building) {
-        btype = girl.m_Building->type();
-        switch(girl.m_Building->type()) {
-        case BuildingType::ARENA:
-            data = Arena_Data.str();
-            break;
-        case BuildingType::STUDIO:
-            data = Studio_Data.str();
-            break;
-        case BuildingType::CENTRE:
-            data = Centre_Data.str();
-            break;
-        case BuildingType::CLINIC:
-            data = Clinic_Data.str();
-            break;
-        case BuildingType::FARM:
-            data = Farm_Data.str();
-            break;
-        case BuildingType::HOUSE:
-            data = House_Data.str();
-            break;
-        case BuildingType::BROTHEL:
-            data = Brothel_Data.str();
-            break;
+        std::stringstream jr;
+        jr << building.title << " Job Ratings\n";
+        for (const auto& group : building.groups)
+        {
+            for (const auto& rating : group)
+            {
+                jr << JobRatingLetter(rating.value) << "  " << rating.mark << "  " << g_Game->job_manager().get_job_name(rating.job);
+                if (numbers) jr << "   ( " << (int) rating.value << " )";
+                jr << '\n';
+            }
+            jr << '\n';
         }
+        jr << div;
+        data += jr.str();
+        // `J` then show all the other buildings
+        if (first) { data += div; first = false; }
     }
-
-
-    // `J` show all the other buildings
-    data += div;
-    if (btype != BuildingType::BROTHEL) data += Brothel_Data.str();
-    if (btype != BuildingType::STUDIO)    data += Studio_Data.str();
-    if (btype != BuildingType::ARENA)    data += Arena_Data.str();
-    if (btype != BuildingType::CENTRE)    data += Centre_Data.str();
-    if (btype != BuildingType::CLINIC)    data += Clinic_Data.str();
-    if (btype != BuildingType::FARM)    data += Farm_Data.str();
-    if (btype != BuildingType::HOUSE)    data += House_Data.str();
 
     // `J` finish with the explanation
     data += div;
@@ -958,6 +901,45 @@ string cGirls::GetThirdDetailsString(const sGirl& girl)    // `J` bookmark - Job
 
     return data;
 
+}
+
+std::vector<std::string> cGirls::GetFetishLabels(const sGirl& girl)
+{
+    static const std::pair<Fetishs, const char*> labels[] = {
+        {FETISH_BIGBOOBS, "Big Boobs"}, {FETISH_CUTEGIRLS, "Cute Girl"}, {FETISH_DANGEROUSGIRLS, "Dangerous"},
+        {FETISH_COOLGIRLS, "Cool"}, {FETISH_NERDYGIRLS, "Nerd"}, {FETISH_NONHUMAN, "Non or part human"},
+        {FETISH_LOLITA, "Lolita"}, {FETISH_ELEGANT, "Elegant"}, {FETISH_SEXY, "Sexy"}, {FETISH_FIGURE, "Nice Figure"},
+        {FETISH_ARSE, "Nice Arse"}, {FETISH_SMALLBOOBS, "Small Boobs"}, {FETISH_FREAKYGIRLS, "Freaky"},
+        {FETISH_FUTAGIRLS, "Futa"}, {FETISH_TALLGIRLS, "Tall"}, {FETISH_SHORTGIRLS, "Short"}, {FETISH_FATGIRLS, "Fat"},
+    };
+    std::vector<std::string> result;
+    for (const auto& label : labels) {
+        if (CheckGirlType(girl, label.first)) result.emplace_back(label.second);
+    }
+    return result;
+}
+
+const char* cGirls::EnjoymentWords(int e)
+{
+    /* */if (e < -70)    return "hates";
+    else if (e < -50)    return "really dislikes";
+    else if (e < -30)    return "dislikes";
+    else if (e < -15)    return "doesn't particularly enjoy";
+    else if (e < 15)    return nullptr;
+    else if (e < 30)    return "is happy enough with";
+    else if (e < 50)    return "likes";
+    else if (e < 70)    return "really enjoys";
+    else                return "loves";
+}
+
+const char* cGirls::TrainingWords(int e)
+{
+    /* */if (e < 0)        return "hasn't started";
+    else if (e < 15)    return nullptr;
+    else if (e < 30)    return "has started";
+    else if (e < 50)    return "knows the basics of";
+    else if (e < 70)    return "has knowledge of";
+    else                return "performs well in";
 }
 
 string cGirls::GetSimpleDetails(const sGirl& girl)

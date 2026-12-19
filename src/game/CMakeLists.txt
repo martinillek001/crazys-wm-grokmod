@@ -18,6 +18,7 @@ set(SCREENS_SRC
         screens/cSummaryFeed.cpp
         screens/cKitPainter.cpp
         screens/cOfficeView.cpp
+        screens/cGirlSheet.cpp
         screens/cDestinationRow.cpp
         screens/cScreenGirlDetails.cpp
         screens/cScreenItemManagement.cpp
@@ -163,6 +164,7 @@ add_executable(WhoreMasterTest EXCLUDE_FROM_ALL ${AllWmObjects} unittest.cpp ../
         OfficeTests.cpp
         DestinationRowTests.cpp
         ListBoxTests.cpp
+        GirlDetailsTests.cpp
         TableColumnsTests.cpp
         ClinicCentreTests.cpp
         )
