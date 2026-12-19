@@ -1048,6 +1048,17 @@ void cGame::push_message(std::string text, int color)
     }
 }
 
+void cGame::notify(std::string text, int color)
+{
+    if(m_MessageSink) {
+        m_MessageSink->message(text, color);
+    } else if(has_window_manager()) {
+        window_manager().PushNotice(text, color);
+    } else {
+        g_LogFile.info("game", text);
+    }
+}
+
 void cGame::set_message_sink(std::shared_ptr<IMessageSink> sink) {
     m_MessageSink = std::move(sink);
 }

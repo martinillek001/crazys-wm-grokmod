@@ -1,6 +1,6 @@
 <Screen>
 <Window	Name="Clinic Try Window"			XPos="7"  YPos="10"  Width="585" Height="580" Border="1" />
 <Image	Name="Clinic2"	File="Clinic2.jpg"	XPos="1"	YPos="1"	Width="576"	Height="536"	/>
-<Button  	Name="BackButton"	Image="Back"		XPos="450"	YPos="540"	Width="120"	Height="32"	Transparency="true"	Scale="true"	/>
-<Button  	Name="WalkButton"	Image="Begin"		XPos="132"	YPos="540"	Width="120"	Height="32"	Transparency="true"	Scale="true"	/>
+<Button  	Name="BackButton"	Label="Back" Icon="back" Style="secondary"		XPos="450"	YPos="540"	Width="120"	Height="32"	Transparency="true"	Scale="true"	/>
+<Button  	Name="WalkButton"	Label="Begin" Icon="walk" Style="secondary"		XPos="132"	YPos="540"	Width="120"	Height="32"	Transparency="true"	Scale="true"	/>
 </Screen>

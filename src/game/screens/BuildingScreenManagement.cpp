@@ -252,7 +252,7 @@ void IBuildingScreenManagement::assign_job(sGirl& girl, JOBS new_job, int girl_s
 
     // if assign_job returns false, the job assignment was cancelled
     if (auto error = job_manager().assign_job(girl, new_job, shift); !error.empty()) {
-        g_Game->push_message(error, 0);
+        g_Game->notify(error, COLOR_WARNING);
         return;
     }
 

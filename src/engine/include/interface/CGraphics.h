@@ -30,7 +30,7 @@ class SDL_Texture;
 class SDL_Window;
 class SDL_Renderer;
 class sColor;
-class cTimer;
+class cFramePacer;
 
 class CGraphics
 {
@@ -79,9 +79,8 @@ private:
     int m_ScreenWidth;
     int m_ScreenHeight;
 
-    // Time
-    unsigned int m_CurrentTime;
-    std::unique_ptr<cTimer> m_FPS;
+    // Time: frames start at a steady rate, see cFramePacer
+    std::unique_ptr<cFramePacer> m_FramePacer;
 };
 
 #endif

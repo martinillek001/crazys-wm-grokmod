@@ -65,6 +65,14 @@ void cCheckBox::SetCallback(std::function<void(bool)> cb)
     m_Callback = std::move(cb);
 }
 
+bool cCheckBox::Activate()
+{
+    m_StateOn = !m_StateOn;
+    if(m_Callback)
+        m_Callback(m_StateOn);
+    return true;
+}
+
 bool cCheckBox::HandleClick(int x, int y, bool press)
 {
     if (!press) return false;

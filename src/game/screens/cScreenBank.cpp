@@ -64,7 +64,7 @@ void cScreenBank::withdraw_all()
 {
     if (g_Game->GetBankMoney() <= 0)
     {
-        push_message("You have no money to withdraw", COLOR_WARNING);
+        push_notice("Nothing to withdraw\nYour bank account is empty.", COLOR_WARNING);
         return;
     }
     withdraw(g_Game->GetBankMoney());
@@ -74,7 +74,7 @@ void cScreenBank::deposit_all()
 {
     if (g_Game->gold().ival() <= 0)
     {
-        push_message("You have no money to deposit.", COLOR_WARNING);
+        push_notice("Nothing to deposit\nYou have no gold on hand.", COLOR_WARNING);
         return;
     }
     deposit(g_Game->gold().ival());
@@ -83,7 +83,7 @@ void cScreenBank::deposit_all()
 void cScreenBank::deposit(int amount)
 {
     if (g_Game->gold().misc_debit(amount)) g_Game->DepositInBank(amount);
-    else push_message("You don't have that much!", COLOR_WARNING);
+    else push_notice("You don't have that much gold", COLOR_WARNING);
 
     init(false);
 }
@@ -95,7 +95,7 @@ void cScreenBank::withdraw(int amount)
         g_Game->WithdrawFromBank(amount);
         g_Game->gold().misc_credit(amount);
     }
-    else push_message("There isn't that much in your account", COLOR_WARNING);
+    else push_notice("Your account doesn't have that much gold", COLOR_WARNING);
 
     init(false);
 }

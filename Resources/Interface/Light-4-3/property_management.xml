@@ -143,18 +143,18 @@
 <Text    	Name="P_Cl_Name"	Text=""						XPos="7"	YPos="420"	Width="150"	Height="32"	FontSize="12"/>
 
 
-<Button  	Name="BackButton"	Image="Back"					XPos="450"	YPos="540"	Width="120"	Height="32"	Transparency="true"	 PushWindow="<back>"/>
+<Button  	Name="BackButton"	Label="Back" Icon="back" Style="secondary"					XPos="450"	YPos="540"	Width="120"	Height="32"	Transparency="true"	 PushWindow="<back>"/>
 
 <!--
 <Text    	Name="SexRestrictions"	Text="Sex Restrictions:"		XPos="172"	YPos="170"	Width="150"	Height="32"	FontSize="14"/>
 
 
 
-<Button  	Name="10PotionsButton"	Image="Buy10"				XPos="24"	YPos="64"	Width="54"	Height="32"	Transparency="true"	Scale="true"/>
-<Button  	Name="20PotionsButton"	Image="Buy20"				XPos="84"	YPos="64"	Width="54"	Height="32"	Transparency="true"	Scale="true"/>
+<Button  	Name="10PotionsButton"	Label="Buy 10" Icon="buy" Style="secondary"				XPos="24"	YPos="64"	Width="54"	Height="32"	Transparency="true"	Scale="true" Tooltip="Buy 10 anti-pregnancy potions" TooltipText="Girls use them so that they do not get pregnant at work."/>
+<Button  	Name="20PotionsButton"	Label="Buy 20" Icon="buy" Style="secondary"				XPos="84"	YPos="64"	Width="54"	Height="32"	Transparency="true"	Scale="true" Tooltip="Buy 20 anti-pregnancy potions" TooltipText="Girls use them so that they do not get pregnant at work."/>
 <Text    	Name="AvailablePotions"	Text="You have: 0"			XPos="88"	YPos="102"	Width="120"	Height="32"	FontSize="10"/>
 <Text    	Name="RoomAddCost"	Text="Add Rooms: 5000 gold"		XPos="274"	YPos="139"	Width="120"	Height="32"	FontSize="10"/>
-<Button  	Name="BuildRoomsButton"	Image="BuildMoreRooms"			XPos="389"	YPos="134"	Width="120"	Height="32"	Transparency="true"	Scale="true"/>
+<Button  	Name="BuildRoomsButton"	Label="Add 5 Rooms" Icon="rooms" Style="secondary"			XPos="389"	YPos="134"	Width="120"	Height="32"	Transparency="true"	Scale="true" Tooltip="Build 5 rooms" TooltipText="More rooms let more girls live and work here."/>
 -->
 
 

@@ -592,7 +592,11 @@ cAnimatedSurface cImageCache::LoadFfmpeg(std::string movie, sLoadImageParams par
 cSurface cImageCache::CreateTextSurface(TTF_Font* font, std::string text, sColor color, bool antialias)
 {
     assert(font);
-    std::string id = text + color.to_hex() + std::to_string(TTF_GetFontStyle(font));
+    // the face names keep texts in different fonts of the same height apart
+    const char* family = TTF_FontFaceFamilyName(font);
+    const char* style = TTF_FontFaceStyleName(font);
+    std::string id = text + color.to_hex() + std::to_string(TTF_GetFontStyle(font)) +
+                     (family ? family : "") + (style ? style : "");
     sImageCacheKey key{id, -1, TTF_FontHeight(font), antialias};
     auto           lookup = m_SurfaceCache.find(key);
     if(lookup != m_SurfaceCache.end()) {

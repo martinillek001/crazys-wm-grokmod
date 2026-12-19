@@ -4,9 +4,9 @@
 <Text       Name="ScreenHeader"         Text="Town Bank"                    XPos="52"       YPos="10"       Width="240"     Height="32"                  FontSize="15"                   />
 <Text       Name="BankDetails"          Text=" "                            XPos="7"       YPos="60"       Width="285"     Height="100"                 FontSize="10"                   />
 
-<Button     Name="DepositButton"        Image="Deposit"                     XPos="7"       YPos="310"      Width="120"     Height="32"                  Transparency="true"    />
-<Button     Name="DepositAllButton"     Image="DepositAll"                  XPos="7"       YPos="358"      Width="120"     Height="32"                  Transparency="true"    />
-<Button     Name="WithdrawButton"       Image="Withdraw"                    XPos="172"      YPos="310"      Width="120"     Height="32"                  Transparency="true"    />
-<Button     Name="WithdrawAllButton"    Image="WithdrawAll"                 XPos="172"      YPos="358"      Width="120"     Height="32"                  Transparency="true"    />
-<Button     Name="BackButton"           Image="Back"                        XPos="384"      YPos="536"      Width="142"     Height="38"  Transparency="true"     PushWindow="<back>"  />
+<Button     Name="DepositButton"        Label="Deposit" Icon="gold" Style="secondary"                     XPos="7"       YPos="310"      Width="120"     Height="32"                  Transparency="true" Tooltip="Deposit" TooltipText="Put some of your gold into the bank."/>
+<Button     Name="DepositAllButton"     Label="Deposit All" Icon="gold" Style="secondary"                  XPos="7"       YPos="358"      Width="120"     Height="32"                  Transparency="true" Tooltip="Deposit all" TooltipText="Put all your gold into the bank."/>
+<Button     Name="WithdrawButton"       Label="Withdraw" Icon="coins" Style="secondary"                    XPos="172"      YPos="310"      Width="120"     Height="32"                  Transparency="true" Tooltip="Withdraw" TooltipText="Take some gold out of the bank."/>
+<Button     Name="WithdrawAllButton"    Label="Withdraw All" Icon="coins" Style="secondary"                 XPos="172"      YPos="358"      Width="120"     Height="32"                  Transparency="true" Tooltip="Withdraw all" TooltipText="Take all your gold out of the bank."/>
+<Button     Name="BackButton"           Label="Back" Icon="back" Style="secondary"                        XPos="384"      YPos="536"      Width="142"     Height="38"  Transparency="true"     PushWindow="<back>"  />
 </Screen>

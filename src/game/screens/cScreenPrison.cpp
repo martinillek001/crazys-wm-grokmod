@@ -105,7 +105,7 @@ void cScreenPrison::release_button()
     int cost = PrisonReleaseCost(*pgirls);
     if (!g_Game->gold().afford((double)cost))
     {
-        push_message("You don't have enough gold", 0);
+        push_notice("Not enough gold\nHer release costs " + std::to_string(cost) + " gold.", COLOR_WARNING);
         return;
     }
     g_Game->gold().item_cost((double)cost);

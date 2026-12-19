@@ -15,7 +15,7 @@
 <Text       Name="PlayerBirthMonthNum"  Text="January"                      XPos="309"      YPos="669"      Width="422"      Height="45"  FontSize="22"  />
 <Text       Name="PlayerBirthDayNum"    Text="1"                            XPos="450"      YPos="669"      Width="422"      Height="45"  FontSize="22"  />
 <Text       Name="PlayerHoroscope"      Text="Capricorn"                    XPos="675"      YPos="669"      Width="562"     Height="45"  FontSize="22"  />
-<Button     Name="Ok"                   Image="Ok"                          XPos="253"      YPos="745"      Width="225"     Height="45"  Transparency="true"/>
-<Button     Name="Config"               Image="ShowMore"                    XPos="450"      YPos="745"      Width="225"     Height="45"  Transparency="true"/>
-<Button     Name="Cancel"               Image="Cancel"                      XPos="689"      YPos="745"      Width="225"     Height="45"  Transparency="true" ReplaceWindow="<back>" />
+<Button     Name="Ok"                   Label="OK" Icon="check" Style="primary"                          XPos="253"      YPos="745"      Width="225"     Height="45"  Transparency="true"/>
+<Button     Name="Config"               Label="Game Rules" Icon="settings" Style="secondary"                    XPos="450"      YPos="745"      Width="225"     Height="45"  Transparency="true" Tooltip="Game rules" TooltipText="Change the rules before you start."/>
+<Button     Name="Cancel"               Label="Cancel" Icon="close" Style="secondary"                      XPos="689"      YPos="745"      Width="225"     Height="45"  Transparency="true" ReplaceWindow="<back>" />
 </Screen>

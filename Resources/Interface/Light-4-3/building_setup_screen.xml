@@ -4,15 +4,15 @@
 <Text       Name="Gold"                     Text="Player Gold: 0"           XPos="300"  YPos="10"   Width="150"     Height="32"     FontSize="12" />
 
 <Text       Name="PotionCost"   Text="Anti-Preg Potions: 2 gold each"       XPos="12"   YPos="50"   Width="180"     Height="26"     FontSize="10"/>
-<Button     Name="10PotionsButton"          Image="Buy10"                   XPos="24"   YPos="76"   Width="54"      Height="32"     Transparency="true" Scale="true"/>
-<Button     Name="20PotionsButton"          Image="Buy20"                   XPos="84"  YPos="76"   Width="54"      Height="32"     Transparency="true" Scale="true"/>
+<Button     Name="10PotionsButton"          Label="Buy 10" Icon="buy" Style="secondary"                   XPos="24"   YPos="76"   Width="54"      Height="32"     Transparency="true" Scale="true" Tooltip="Buy 10 anti-pregnancy potions" TooltipText="Girls use them so that they do not get pregnant at work."/>
+<Button     Name="20PotionsButton"          Label="Buy 20" Icon="buy" Style="secondary"                   XPos="84"  YPos="76"   Width="54"      Height="32"     Transparency="true" Scale="true" Tooltip="Buy 20 anti-pregnancy potions" TooltipText="Girls use them so that they do not get pregnant at work."/>
 <Checkbox   Name="AutoBuyPotionToggle"      Text="Auto Buy"                 XPos="75"   YPos="117"  Width="12"      Height="16"     FontSize="9"/>
 <Text       Name="AvailablePotions"         Text="You have: 0"              XPos="37"   YPos="134"  Width="180"     Height="40"     FontSize="10"/>
 
 <Slider     Name="AdvertisingSlider"                                        XPos="187"  YPos="64"   Width="255"                     MinValue="0" MaxValue="2000"     Value="0" Increment="100" LiveUpdate="true" Hidden="false" Disabled="false"/>
 <Text       Name="AdvertisingValue"         Text="0 gold / week"            XPos="225"  YPos="75"   Width="225"     Height="32"     FontSize="10"/>
 
-<Button     Name="BuildRoomsButton"         Image="BuildMoreRooms"          XPos="274"  YPos="150"  Width="120"     Height="32"     Transparency="true" Scale="true"/>
+<Button     Name="BuildRoomsButton"         Label="Add 5 Rooms" Icon="rooms" Style="secondary"          XPos="274"  YPos="150"  Width="120"     Height="32"     Transparency="true" Scale="true" Tooltip="Build 5 rooms" TooltipText="More rooms let more girls live and work here."/>
 <Text       Name="RoomAddCost"              Text="Add Rooms: 5000 gold"     XPos="262"  YPos="185"  Width="142"     Height="100"     FontSize="10"/>
 
 <Text       Name="GirlCare"                 Text="Girls:"                   XPos="37"   YPos="185"   Width="142"     Height="32"     FontSize="14"/>
@@ -34,5 +34,5 @@
 <Checkbox   Name="ProhibitHandJobToggle"    Text="Prohibit Handjob"         XPos="314"  YPos="375"   Width="12"      Height="16"     FontSize="9" LeftOrRight="false"/>
 <Checkbox   Name="ProhibitStripToggle"      Text="Prohibit Strip"           XPos="52"   YPos="400"  Width="12"      Height="16"     FontSize="9" LeftOrRight="false"/>
 <Checkbox   Name="ProhibitFootJobToggle"    Text="Prohibit Footjob"         XPos="314"  YPos="400"  Width="12"      Height="16"     FontSize="9" LeftOrRight="false"/>
-<Button     Name="BackButton"           Image="Back"                        XPos="459"  YPos="536"      Width="142"     Height="38"     Transparency="true"  PushWindow="<back>" />
+<Button     Name="BackButton"           Label="Back" Icon="back" Style="secondary"                        XPos="459"  YPos="536"      Width="142"     Height="38"     Transparency="true"  PushWindow="<back>" />
 </Screen>

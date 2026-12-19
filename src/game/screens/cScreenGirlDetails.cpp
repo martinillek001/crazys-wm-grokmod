@@ -297,7 +297,7 @@ void cScreenGirlDetails::release_from_dungeon()
     cBuilding& current_brothel = active_building();
     if (current_brothel.free_rooms() <= 0)
     {
-        push_message("The current brothel has no more room.\nBuy a new one, get rid of some girls, or change the brothel you are currently managing.", 0);
+        push_notice("The building is full\nBuy a new one, get rid of some girls, or manage another building.", COLOR_WARNING);
     }
     else
     {

@@ -56,6 +56,7 @@ public:
     void PushEvent(const scripting::sEventID& event) override;
 
     void push_message(std::string text, int color) override;
+    void notify(std::string text, int color) override;
     void error(std::string message) override;
     cErrorContext push_error_context(std::string text) override;
     void set_message_sink(std::shared_ptr<IMessageSink> sink) override;

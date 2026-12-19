@@ -21,6 +21,7 @@
 #include "interface/CGraphics.h"
 #include "interface/sColor.h"
 #include <SDL_video.h>
+#include <SDL_render.h>
 
 cSurface::cSurface(std::shared_ptr<cCachedSurface> surface, CGraphics* gfx) :
         m_Surface(std::move(surface)),
@@ -75,6 +76,20 @@ cSurface cSurface::FillRect(SDL_Rect area, sColor color) const
 const std::string& cSurface::GetFileName() const
 {
     return m_Surface->name();
+}
+
+void cSurface::DrawTinted(int x, int y, int width, int height, const sColor& tint, const SDL_Rect* clip) const {
+    if(!m_Surface) {
+        g_LogFile.error("gfx", "Trying to draw non-existent surface");
+        return;
+    }
+    SDL_Texture* texture = m_Surface->texture(m_GFX->GetRenderer());
+    SDL_Rect dst{x, y, width, height};
+    // the texture is shared through the image cache, so the tint is only applied for this one draw call
+    SDL_SetTextureColorMod(texture, tint.r, tint.g, tint.b);
+    SDL_Rect src = clip ? *clip : SDL_Rect{0, 0, GetWidth(), GetHeight()};
+    m_GFX->RenderTexture(texture, &src, &dst);
+    SDL_SetTextureColorMod(texture, 255, 255, 255);
 }
 
 void cSurface::DrawScaled(int x, int y, int width, int height, SDL_Rect* clip) const {

@@ -280,7 +280,7 @@ int cScreenDungeon::view_girl()
         // TODO can this happen?
         if(!girl) return Continue;
         else if(girl->is_dead()) {
-            push_message("This is a dead girl. She has ceased to be.", COLOR_WARNING);
+            push_notice("This is a dead girl. She has ceased to be.", COLOR_WARNING);
             return Return;
         }
         // if only a single girl is selected, allow iterating over all

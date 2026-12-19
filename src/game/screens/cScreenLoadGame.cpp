@@ -84,7 +84,7 @@ void cScreenLoadGame::delete_save(const std::string& file_name)
     list.BuildSaveGameList(m_SavesPath);
     if (!list.DeleteSave(m_SavesPath, file_name))
     {
-        push_message("Could not delete the saved game '" + file_name + "'.", 1);
+        window_manager().PushToast(EToastKind::DANGER, "Could not delete the save", file_name);
     }
     init(false);
 }

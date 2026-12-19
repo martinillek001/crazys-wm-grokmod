@@ -22,13 +22,15 @@
 #include "CLog.h"
 #include "utils/DirPath.h"
 #include "interface/sColor.h"
-#include "cTimer.h"
+#include "interface/cFramePacer.h"
+#include <chrono>
+#include <SDL_timer.h>
 #include "interface/cFont.h"
 #include "interface/cTheme.h"
 
 CGraphics::CGraphics() : m_ImageCache(this)
 {
-    m_FPS = std::make_unique<cTimer>();
+    m_FramePacer = std::make_unique<cFramePacer>(FRAMES_PER_SECOND);
 }
 
 CGraphics::~CGraphics()
@@ -41,7 +43,6 @@ CGraphics::~CGraphics()
 
 void CGraphics::Begin()
 {
-    m_FPS->Start();
     if(SDL_RenderClear(m_Renderer)) {
         g_LogFile.error("interface", "Could not clear render: ", SDL_GetError());
     }
@@ -54,11 +55,16 @@ bool CGraphics::End()
 {
     SDL_RenderPresent(m_Renderer);
 
-    // Maintain framerate
-    if((m_FPS->GetTicks() < 1000 / FRAMES_PER_SECOND))
-    {
-        //Sleep the remaining frame time
-        SDL_Delay((1000/FRAMES_PER_SECOND)-m_FPS->GetTicks());
+    // Keep a steady frame rate. Animations and timers use the clock, not the number of frames, so they run at the
+    // same speed at any rate. A minimized window is drawn less often.
+    bool hidden = m_Window && (SDL_GetWindowFlags(m_Window) & (SDL_WINDOW_MINIMIZED | SDL_WINDOW_HIDDEN));
+    m_FramePacer->SetFramesPerSecond(hidden ? HIDDEN_FRAMES_PER_SECOND : FRAMES_PER_SECOND);
+    auto now_us = std::chrono::duration_cast<std::chrono::microseconds>(
+            std::chrono::steady_clock::now().time_since_epoch()).count();
+    auto wait_us = m_FramePacer->WaitAfterFrame(now_us);
+    // SDL_Delay sleeps whole milliseconds; the pacer makes up for the rest with the next frame
+    if (wait_us >= 1000) {
+        SDL_Delay(static_cast<Uint32>(wait_us / 1000));
     }
 
     return true;

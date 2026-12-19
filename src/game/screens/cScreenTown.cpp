@@ -58,6 +58,20 @@ static static_brothel_data brothel_data[] = {
         { 25000, 25, 20, 200, "Clinic.jpg", BuildingType::CLINIC }
 };
 
+namespace {
+    /// 1234567 -> "1,234,567"
+    std::string with_thousands(long value)
+    {
+        std::string digits = std::to_string(value < 0 ? -value : value);
+        std::string result;
+        for (std::size_t i = 0; i < digits.size(); ++i) {
+            if (i > 0 && (digits.size() - i) % 3 == 0) result += ',';
+            result += digits[i];
+        }
+        return value < 0 ? "-" + result : result;
+    }
+}
+
 cScreenTown::cScreenTown()
 {
     m_first_walk = true;
@@ -125,6 +139,33 @@ void cScreenTown::init(bool back)
     std::string brothel = "Current Brothel: ";
     brothel += active_building().name();
     EditTextItem(brothel, m_CurrentBrothel_id);
+
+    update_building_tooltips();
+}
+
+void cScreenTown::update_building_tooltips()
+{
+    // in the same order as brothel_data
+    const int ids[] = {m_Brothel0_id, m_Brothel1_id, m_Brothel2_id, m_Brothel3_id, m_Brothel4_id, m_Brothel5_id,
+                       m_Brothel6_id, m_Centre_id, m_Farm_id, m_Arena_id, m_Studio_id, m_Clinic_id};
+    const int businesses = g_Game->gang_manager().GetNumBusinessExtorted();
+    for (int i = 0; i < 12; ++i) {
+        if (ids[i] < 0) continue;
+        const auto& data = brothel_data[i];
+        auto type = data.data.type;
+        int num = type == BuildingType::BROTHEL ? i : 0;
+        if (g_Game->buildings().num_buildings(type) > num) {
+            auto building = g_Game->buildings().building_with_type(type, num);
+            SetWidgetTooltip(ids[i], building ? building->name() : get_building_type_name(type), "Manage this building.");
+        } else {
+            std::stringstream body;
+            body << "Costs " << with_thousands(data.price) << " gold and has " << data.data.rooms << " rooms.";
+            if (data.business > 0) {
+                body << " You need to control " << data.business << " businesses; you control " << businesses << ".";
+            }
+            SetWidgetTooltip(ids[i], std::string(get_building_type_name(type)) + " for sale", body.str());
+        }
+    }
 }
 
 void cScreenTown::process()
@@ -157,7 +198,7 @@ void cScreenTown::do_walk()
 {
     if (!g_Game->CanWalkAround())
     {
-        push_message("You can only do this once per week.", COLOR_WARNING);
+        push_notice("Already walked this week\nYou can walk around town once a week.", COLOR_WARNING);
         return;
     }
     // most of the time, you're not going to find anyone unless you're cheating, of course.

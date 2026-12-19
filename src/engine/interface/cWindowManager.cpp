@@ -33,6 +33,8 @@
 #include <cassert>
 #include <utility>
 #include "include/interface/cTheme.h"
+#include "interface/cNineSlice.h"
+#include <SDL_timer.h>
 
 extern cScreenGetInput*    g_GetInput;
 
@@ -52,6 +54,8 @@ void cWindowManager::push(const std::string& window_name)
         return;
     }
 
+    m_TooltipTimer.Reset();
+    m_FocusVisible = false;
     m_WindowStack.push_back(windows[window_name]);
     try {
         m_WindowStack.back()->init(false);
@@ -82,6 +86,8 @@ void cWindowManager::replace(const std::string& window_name)
 void cWindowManager::Pop()
 {
     g_LogFile.info("interface", "Pop Window. Current stack size: ", m_WindowStack.size() );
+    m_TooltipTimer.Reset();
+    m_FocusVisible = false;
     m_WindowStack.pop_back();
     if(!m_WindowStack.empty()) {
         g_LogFile.info("interface", "New window is '", m_WindowStack.back()->name(), "', calling init");
@@ -110,6 +116,8 @@ void cWindowManager::PopToWindow(const std::string& window_name)
         return;
     }
 
+    m_TooltipTimer.Reset();
+    m_FocusVisible = false;
     while (!m_WindowStack.empty() && m_WindowStack.back() != windows[window_name]) {
         m_WindowStack.pop_back();
     }
@@ -131,18 +139,46 @@ void cWindowManager::UpdateCurrent()
 
 void cWindowManager::UpdateMouseMovement(int x, int y)
 {
+    m_MouseX = x;
+    m_MouseY = y;
     if(!m_WindowStack.empty())
         m_WindowStack.back()->UpdateWindow(x, y);
 }
 
+void cWindowManager::OnMouseLeave()
+{
+    m_MouseX = -1;
+    m_MouseY = -1;
+}
+
 void cWindowManager::OnMouseClick(int x, int y, bool down)
 {
+    m_TooltipTimer.Dismiss();
+    // using the mouse hides the focus ring, and takes the focus from buttons so that Enter does not press them
+    if(down) {
+        m_FocusVisible = false;
+        if(!m_WindowStack.empty()) m_WindowStack.back()->ClearKeyboardOnlyFocus();
+    }
+    // a click on a toast closes it, and does not reach the window below
+    int toast = ToastAt(x, y);
+    if(down) {
+        m_ClickOnToast = toast >= 0;
+        if(m_ClickOnToast) return;
+    } else if(m_ClickOnToast) {
+        m_ClickOnToast = false;
+        if(toast >= 0) {
+            m_Toasts.Close(toast, SDL_GetTicks());
+            if(m_ToastView) m_ToastRects = m_ToastView->Layout(m_Toasts.visible());
+        }
+        return;
+    }
     if(!m_WindowStack.empty())
         m_WindowStack.back()->MouseClick(x, y, down);
 }
 
 void cWindowManager::OnMouseWheel(int x, int y, bool mouseWheelDown)
 {
+    m_TooltipTimer.Dismiss();
     if(!m_WindowStack.empty())
         m_WindowStack.back()->MouseWheel(x, y, mouseWheelDown);
 }
@@ -185,18 +221,151 @@ void cWindowManager::Draw()
             --found;
         }
     }
+
+    DrawFocusRing();
+    DrawToasts();
+    DrawTooltip();
+}
+
+void cWindowManager::DrawFocusRing()
+{
+    if(!m_FocusVisible || m_WindowStack.empty()) return;
+    cUIWidget* focus = m_WindowStack.back()->GetFocusedWidget();
+    if(!focus || focus->IsHidden()) return;
+    // buttons have rounded corners; lists and text fields are nearly square
+    const cNineSlice& ring = GetUIKit().get(focus->IsKeyboardOnlyFocus() ? "focus_ring_r8" : "focus_ring_r4");
+    if(!ring) return;
+    ring.Draw(focus->GetXPos(), focus->GetYPos(), focus->GetWidth(), focus->GetHeight(), GetTheme().ui_scale());
+}
+
+bool cWindowManager::HandleFocusKey(const SDL_Keysym& key)
+{
+    if(m_WindowStack.empty()) return false;
+    // keep the window alive: pressing a button may close it
+    auto window = m_WindowStack.back();
+    cUIWidget* focus = window->GetFocusedWidget();
+    bool usable = focus && !focus->IsHidden() && !focus->IsDisabled();
+
+    if(key.sym == SDLK_TAB) {
+        // the first Tab shows where the focus is, e.g. on the list a screen opened with; the next ones move it
+        if(!(usable && !m_FocusVisible)) {
+            window->TabFocus((key.mod & KMOD_SHIFT) != 0);
+        }
+        // focusing a text field with fixed options opens a choice window; that one shows no ring
+        m_FocusVisible = !m_WindowStack.empty() && m_WindowStack.back() == window && window->GetFocusedWidget();
+        return true;
+    }
+
+    bool activate_key = key.sym == SDLK_RETURN || key.sym == SDLK_KP_ENTER || key.sym == SDLK_SPACE;
+    if(activate_key && m_FocusVisible && usable) {
+        try {
+            return focus->Activate();
+        } catch (std::exception& exception) {
+            g_LogFile.error("interface", "Error when pressing the focused widget: ", exception.what());
+            PushError(exception.what());
+            return true;
+        }
+    }
+    return false;
+}
+
+int cWindowManager::ToastAt(int x, int y) const
+{
+    for(std::size_t i = 0; i < m_ToastRects.size(); ++i) {
+        const SDL_Rect& r = m_ToastRects[i];
+        if(x >= r.x && y >= r.y && x < r.x + r.w && y < r.y + r.h) return static_cast<int>(i);
+    }
+    return -1;
+}
+
+void cWindowManager::DrawToasts()
+{
+    m_Toasts.Update(SDL_GetTicks(), m_MouseX >= 0 ? ToastAt(m_MouseX, m_MouseY) : -1);
+    if(m_Toasts.num_visible() == 0) {
+        m_ToastRects.clear();
+        return;
+    }
+    if(!m_ToastView) {
+        m_ToastView = std::make_unique<cToastView>(*m_GFX, *m_Theme, GetUIKit());
+    }
+    m_ToastRects = m_ToastView->Draw(m_Toasts.visible());
+}
+
+void cWindowManager::PushToast(EToastKind kind, std::string title, std::string text)
+{
+    g_LogFile.info("interface", "Toast: ", title, (text.empty() ? "" : " - "), text);
+    m_Toasts.Push(sToast{kind, std::move(title), std::move(text)}, SDL_GetTicks());
+    // place it right away, so that it can be clicked before the next frame is drawn
+    if(m_ToastView) m_ToastRects = m_ToastView->Layout(m_Toasts.visible());
+}
+
+void cWindowManager::PushNotice(const std::string& message, int color)
+{
+    sToast toast = make_toast(toast_kind_from_color(color), message);
+    if(toast.title.empty()) return;
+    PushToast(toast.kind, std::move(toast.title), std::move(toast.text));
+}
+
+std::vector<sToast> cWindowManager::GetVisibleToasts() const
+{
+    return m_Toasts.visible();
+}
+
+sTooltipContent cWindowManager::GetVisibleTooltip()
+{
+    // look up the widget every frame, since widgets can appear, vanish or move without the mouse moving
+    const cUIWidget* widget = nullptr;
+    if(!m_WindowStack.empty() && m_MouseX >= 0 && m_MouseY >= 0 && ToastAt(m_MouseX, m_MouseY) < 0) {
+        widget = m_WindowStack.back()->GetTooltipWidgetAt(m_MouseX, m_MouseY);
+    }
+    auto now = SDL_GetTicks();
+    m_TooltipTimer.Hover(widget, m_MouseX, m_MouseY, now);
+    if(!widget || !m_TooltipTimer.IsVisible(now))
+        return {};
+    return sTooltipContent{widget->GetTooltipTitle(), widget->GetTooltipBody(), widget->GetShortcutName()};
+}
+
+void cWindowManager::DrawTooltip()
+{
+    sTooltipContent content = GetVisibleTooltip();
+    if(content.empty())
+        return;
+    if(!m_TooltipView) {
+        m_TooltipView = std::make_unique<cTooltipView>(*m_GFX, *m_Theme, GetUIKit());
+    }
+    m_TooltipView->Draw(content, m_TooltipTimer.anchor_x(), m_TooltipTimer.anchor_y());
+}
+
+void cWindowManager::SetTooltipDelay(std::uint32_t delay_ms)
+{
+    m_TooltipTimer.SetDelay(delay_ms);
+}
+
+cUIKit& cWindowManager::GetUIKit()
+{
+    if(!m_UIKit) {
+        m_UIKit = std::make_unique<cUIKit>(*m_GFX, *m_Theme);
+    }
+    return *m_UIKit;
 }
 
 void cWindowManager::OnKeyEvent(SDL_Keysym key, bool down)
 {
+    bool modifier = false;
     if(key.scancode == SDL_SCANCODE_RCTRL || key.scancode == SDL_SCANCODE_LCTRL) {
         m_IsCtrlHeld = down;
+        modifier = true;
     } else if(key.scancode == SDL_SCANCODE_RSHIFT || key.scancode == SDL_SCANCODE_LSHIFT) {
         m_IsShiftHeld = down;
+        modifier = true;
     }
 
-    if(down)
+    if(down) {
+        // holding Ctrl or Shift keeps the tooltip, e.g. while reading "hold Ctrl to skip the save"
+        if(!modifier) m_TooltipTimer.Dismiss();
+        if(HandleFocusKey(key)) return;
         GetWindow()->OnKeyPress(key);
+    }
 }
 
 void cWindowManager::add_window(std::shared_ptr<cInterfaceWindow> win)
@@ -248,7 +417,7 @@ void cWindowManager::PushMessage(std::string text, int color, std::function<void
 
     auto window = GetModalWindow();
 
-    DirPath dp = DirPath() << "Resources" << "Interface" << GetTheme().directory() << "popup_message.xml";
+    std::string dp = GetTheme().screen_file("popup_message.xml");
     int x = 32;
     int y = 416;
     int width = 736;
@@ -322,6 +491,8 @@ void cWindowManager::InputChoice(std::string question, std::vector<std::string> 
 
 void cWindowManager::PopAll() {
     g_LogFile.info("screens", "Pop all");
+    m_TooltipTimer.Reset();
+    m_FocusVisible = false;
     m_WindowStack.clear();
 }
 

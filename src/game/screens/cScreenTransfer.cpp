@@ -165,7 +165,7 @@ void cScreenTransfer::TransferGirlsRightToLeft(bool rightfirst, int rightBrothel
 
     if (brothela != brothelb && brothel->num_girls() == brothel->m_NumRooms)
     {
-        push_message("Right side building is full", 1);
+        push_notice("The building on the right is full", COLOR_WARNING);
     }
     else
     {
@@ -187,7 +187,7 @@ void cScreenTransfer::TransferGirlsRightToLeft(bool rightfirst, int rightBrothel
         });
 
         if(is_full) {
-            push_message("Right side building is full", 1);
+            push_notice("The building on the right is full", COLOR_WARNING);
         }
 
         // update the girl lists

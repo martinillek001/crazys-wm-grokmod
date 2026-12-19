@@ -25,9 +25,19 @@
 #include "utils/lookup.h"
 #include "sColor.h"
 
+/// Weights of the interface font.
+enum class EFontWeight {
+    REGULAR, MEDIUM, SEMIBOLD, BOLD
+};
+
 class cTheme {
 public:
     const std::string& directory() const;
+    /// Where screens are looked up that the theme's own directory does not have yet. Empty if there is no fallback.
+    const std::string& fallback_directory() const;
+    /// The path of a screen file (such as "town_screen.xml"): in the theme's directory if it is there, otherwise in
+    /// the fallback directory. A theme can so replace the old screens one at a time.
+    std::string screen_file(const std::string& file) const;
     const std::string& image_dir() const;
     int base_width() const;
     int base_height() const;
@@ -35,6 +45,16 @@ public:
     int text_scroll() const;
 
     std::string normal_font() const;
+    /// The font of the new interface (Inter) in the given weight. Falls back to `normal_font()` if the file is missing.
+    std::string ui_font(EFontWeight weight = EFontWeight::REGULAR) const;
+    /// The font for titles (Cinzel). Falls back to `normal_font()` if the file is missing.
+    std::string heading_font() const;
+
+    /// Number of screen pixels in one layout pixel of the UI kit, whose sizes are given for a 1080 pixel high screen.
+    /// It does not go below 0.875, so that text in tooltips and toasts stays readable on small screens.
+    float ui_scale() const;
+    /// Converts a size in kit layout pixels to screen pixels.
+    int ui_px(int layout_px) const;
 
     void load(std::string source);
     void set_screen_size(int width, int height);
@@ -56,14 +76,17 @@ public:
 
 private:
     std::string m_Directory;
+    std::string m_FallbackDirectory;
     std::string m_ImageDirectory;
 
     int m_BaseWidth;
     int m_BaseHeight;
-    int m_ScreenWidth;
-    int m_ScreenHeight;
+    int m_ScreenWidth = 0;
+    int m_ScreenHeight = 0;
 
     std::string m_Font;
+    std::string m_UIFonts[4];
+    std::string m_HeadingFont;
 
     int m_ListScroll;
     int m_TextScroll;

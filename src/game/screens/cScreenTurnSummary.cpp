@@ -29,6 +29,7 @@
 #include "InterfaceProcesses.h"
 
 #include "widgets/cImageItem.h"
+#include "widgets/cTextItem.h"
 #include "IGame.h"
 #include "jobs/cJobManager.h"
 #include <sstream>
@@ -97,7 +98,12 @@ void cScreenTurnSummary::process()
         Item_Change = false;
     }
 
-    EditTextItem(active_building().name(), m_CurrentBrothel_id);
+    // this runs every frame, so only render the text again when it changed
+    const std::string& name = active_building().name();
+    auto label = GetTextItem(m_CurrentBrothel_id);
+    if (label && label->m_Text != name) {
+        EditTextItem(name, m_CurrentBrothel_id);
+    }
 }
 
 

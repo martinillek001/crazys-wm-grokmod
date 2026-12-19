@@ -135,6 +135,10 @@ int main(int ac, char* av[])    // `J` Bookmark - #1 - Entering the game
             else if(vent.type == SDL_TEXTINPUT) {
                 window_manager().OnTextInput(vent.text.text);
             }
+            else if (vent.type == SDL_WINDOWEVENT && vent.window.event == SDL_WINDOWEVENT_LEAVE)
+            {
+                window_manager().OnMouseLeave();
+            }
         }
 
         // Clear the screen

@@ -24,10 +24,13 @@ set(INTERFACE_SRC
         interface/CGraphics.cpp
         interface/cImageCache.cpp
         interface/cInterfaceWindowXML.cpp
-		interface/cTimer.cpp
+		interface/cFramePacer.cpp
         interface/ffmpeg.cpp
         interface/cTheme.cpp
-        interface/WebpAnimation.cpp)
+        interface/WebpAnimation.cpp
+        interface/cNineSlice.cpp
+        interface/cTooltip.cpp
+        interface/cToast.cpp)
 
 set(WIDGETS_SRC
         widgets/cButton.cpp

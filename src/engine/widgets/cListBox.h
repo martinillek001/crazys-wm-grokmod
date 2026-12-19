@@ -235,6 +235,8 @@ private:
 
     void UpdatePositionsAfterSort();
     bool HandleSetFocus(bool focus) override { return true; }
+public:
+    bool CanTakeFocus() const override { return true; }
 };
 
 #endif

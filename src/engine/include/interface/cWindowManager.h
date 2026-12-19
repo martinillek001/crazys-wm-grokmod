@@ -24,9 +24,13 @@
 #include <memory>
 #include <functional>
 #include <map>
+#include <cstdint>
 #include "interface/fwd.hpp"
+#include "interface/cTooltip.h"
+#include "interface/cToast.h"
 
 class cModalWindow;
+class cUIKit;
 class cBuilding;
 struct SDL_Keysym;
 class sGirl;
@@ -59,6 +63,8 @@ public:
     // this function is called when a key is pressed
     void OnKeyEvent(SDL_Keysym key, bool down);
     void UpdateMouseMovement(int x, int y);
+    /// The mouse left the game window, so no tooltip should show.
+    void OnMouseLeave();
     void OnMouseClick(int x, int y, bool down);
     void OnMouseWheel(int x, int y, bool mouseWheelDown = false);
     void OnTextInput(const char* text);
@@ -72,6 +78,19 @@ public:
 
     CGraphics& GetGraphics();
     const cTheme& GetTheme() const;
+    /// The images of the new interface (panels, tooltips, toasts), loaded when first needed.
+    cUIKit& GetUIKit();
+
+    // tooltips
+    /// Milliseconds the mouse has to rest on a widget before its tooltip shows.
+    void SetTooltipDelay(std::uint32_t delay_ms);
+    /// The tooltip for the widget under the mouse if it is due to show now, otherwise an empty one.
+    sTooltipContent GetVisibleTooltip();
+
+    // keyboard focus
+    /// True after Tab, until the mouse is clicked or another window opens. Enter and Space only press the focused
+    /// button while its ring can be seen.
+    bool IsFocusRingVisible() const { return m_FocusVisible; }
 
     cBuilding* GetActiveBuilding() const;
     void SetActiveBuilding(cBuilding*);
@@ -86,6 +105,13 @@ public:
     // message box
     void PushMessage(std::string text, int color, std::function<void()> cb = {});
     void PushError(std::string text);
+
+    // toasts: short messages in the bottom right corner that do not block the game
+    void PushToast(EToastKind kind, std::string title, std::string text = {});
+    /// A message as a toast: its first line becomes the title. `color` is one of the message box colours.
+    void PushNotice(const std::string& message, int color);
+    /// The toasts that are on the screen, oldest first.
+    std::vector<sToast> GetVisibleToasts() const;
 
     std::shared_ptr<cModalWindow> GetModalWindow();
 
@@ -126,6 +152,29 @@ private:
     // keep track of the state of control keys
     bool m_IsCtrlHeld = false;
     bool m_IsShiftHeld = false;
+
+    // the last known mouse position; negative if the mouse is outside of the window
+    int m_MouseX = -1;
+    int m_MouseY = -1;
+
+    // tooltips
+    std::unique_ptr<cUIKit> m_UIKit;
+    std::unique_ptr<cTooltipView> m_TooltipView;
+    cTooltipTimer m_TooltipTimer;
+    void DrawTooltip();
+
+    // toasts
+    cToastQueue m_Toasts;
+    std::unique_ptr<cToastView> m_ToastView;
+    std::vector<SDL_Rect> m_ToastRects;     // where the toasts were drawn last
+    bool m_ClickOnToast = false;            // a click that started on a toast also ends there
+    int ToastAt(int x, int y) const;
+    void DrawToasts();
+
+    // keyboard focus
+    bool m_FocusVisible = false;
+    bool HandleFocusKey(const SDL_Keysym& key);
+    void DrawFocusRing();
 };
 
 

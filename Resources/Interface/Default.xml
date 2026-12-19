@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+    The theme of the new interface (see the UI kit in Resources/Themes/Default/Kit).
+    Screens that have been redesigned are in Resources/Interface/Default. All others are taken from Light-16-9 until
+    they are redesigned too.
+-->
+<Config>
+    <Entry Key="font" Value="Inter-Regular.ttf" />
+    <Entry Key="ui-font" Value="Inter-Regular.ttf" />
+    <Entry Key="ui-font-medium" Value="Inter-Medium.ttf" />
+    <Entry Key="ui-font-semibold" Value="Inter-SemiBold.ttf" />
+    <Entry Key="ui-font-bold" Value="Inter-Bold.ttf" />
+    <Entry Key="heading-font" Value="Cinzel-Bold.ttf" />
+    <Entry Key="width" Value="1920" />
+    <Entry Key="height" Value="1080" />
+    <Entry Key="list_scroll" Value="3" />
+    <Entry Key="text_scroll" Value="3" />
+    <Entry Key="directory" Value="Default" />
+    <Entry Key="fallback-directory" Value="Light-16-9" />
+    <Entry Key="color-scheme" Value="DefaultColors.xml" />
+    <Entry Key="images" Value="Default" />
+</Config>

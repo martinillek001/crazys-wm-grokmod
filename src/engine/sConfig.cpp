@@ -85,7 +85,7 @@ sConfigData::sConfigData(const char *a_filename) : cSimpleKeyValue("Entry", "Key
     add_setting("folders.default_images", "Items Folder", (DirPath() << "Resources" << "DefaultImages").str());
     add_setting("folders.prefer_defaults", "Prefer Defaults", false);
 
-    add_setting("interface.theme", "Interface Theme", "Light-16-9");
+    add_setting("interface.theme", "Interface Theme", DEFAULT_THEME);
     add_setting("interface.fullscreen", "Fullscreen", false);
     add_setting("interface.width", "Width", positive(1024));
     add_setting("interface.height", "Height", positive(768));
@@ -97,23 +97,28 @@ sConfigData::sConfigData(const char *a_filename) : cSimpleKeyValue("Entry", "Key
 }
 
 namespace {
-    std::string theme_directory(const std::string& theme) {
-        // The theme file says in which directory the screens are. If it does not say, the theme loader uses its
-        // default, which is the default theme's directory.
-        std::string directory = DEFAULT_THEME;
+    /// The value of an entry of a theme file, or `fallback` if the file or the entry is missing.
+    std::string theme_entry(const std::string& theme, const std::string& entry, std::string fallback) {
         try {
             auto doc = LoadXMLDocument((DirPath() << "Resources" << "Interface" << theme + ".xml").c_str());
             for(auto& el : IterateChildElements(*doc->RootElement(), "Entry")) {
                 const char* key = el.Attribute("Key");
                 const char* value = el.Attribute("Value");
-                if(key && value && std::string(key) == "directory") {
-                    directory = value;
+                if(key && value && entry == key) {
+                    fallback = value;
                 }
             }
         } catch(std::runtime_error&) {
             // no theme file
         }
-        return directory;
+        return fallback;
+    }
+
+    bool has_screens(const std::string& directory) {
+        if(directory.empty() || directory.find("..") != std::string::npos) {
+            return false;
+        }
+        return (DirPath() << "Resources" << "Interface" << directory << "preparing_game_screen.xml").exists();
     }
 }
 
@@ -124,11 +129,13 @@ bool is_theme_available(const std::string& theme) {
     if(!(DirPath() << "Resources" << "Interface" << theme + ".xml").exists()) {
         return false;
     }
-    std::string directory = theme_directory(theme);
+    // The theme file says in which directory the screens are. If it does not say, the theme loader uses its
+    // default. A theme may take the screens it does not have yet from a fallback directory.
+    std::string directory = theme_entry(theme, "directory", "Light-16-9");
     if(directory.empty() || directory.find("..") != std::string::npos) {
         return false;
     }
-    return (DirPath() << "Resources" << "Interface" << directory << "preparing_game_screen.xml").exists();
+    return has_screens(directory) || has_screens(theme_entry(theme, "fallback-directory", ""));
 }
 
 std::string fallback_theme() {

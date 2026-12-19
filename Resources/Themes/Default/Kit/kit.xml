@@ -1,0 +1,165 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Images of the UI kit, drawn with 9-slice scaling (see cNineSlice in the engine).
+  Sizes are layout pixels for a 1080 pixel high screen. Every image exists as name.png and,
+  twice as large, as name@2x.png. Slice: size of the corners (left top right bottom).
+  Outset: how far the image reaches beyond the widget, for shadows and focus rings.
+-->
+<Kit>
+    <Image Name="panel" Width="48" Height="48" Slice="16 16 16 16" Outset="0 0 0 0" Group="panel" Note="Window / side panel. Flat bg-800 94 %, brass top hairline, brass corner brackets."/>
+    <Image Name="panel_header" Width="48" Height="96" Slice="16 52 16 16" Outset="0 0 0 0" Group="panel" Note="Window with a 48 px title strip. Draw ornament_divider centred on y=47 if wanted."/>
+    <Image Name="card" Width="64" Height="64" Slice="22 22 22 22" Outset="0 0 0 0" Group="panel" Note="Context card (360 px wide on the map). Double brass corner brackets."/>
+    <Image Name="popover" Width="64" Height="64" Slice="22 22 22 22" Outset="0 0 0 0" Group="panel" Note="Opaque card for dropdowns / pickers that cover content (job picker, context menus)."/>
+    <Image Name="tooltip" Width="32" Height="32" Slice="10 10 10 10" Outset="0 0 0 0" Group="panel" Note="Hover tooltip. 300 ms delay, +16/+20 px from cursor."/>
+    <Image Name="toast_info" Width="40" Height="40" Slice="28 10 10 10" Outset="0 0 0 0" Group="panel" Note="Toast, info. Icon 24 px in info colour at x=14."/>
+    <Image Name="toast_success" Width="40" Height="40" Slice="28 10 10 10" Outset="0 0 0 0" Group="panel" Note="Toast, success. Icon 24 px in success colour at x=14."/>
+    <Image Name="toast_warning" Width="40" Height="40" Slice="28 10 10 10" Outset="0 0 0 0" Group="panel" Note="Toast, warning. Icon 24 px in warning colour at x=14."/>
+    <Image Name="toast_danger" Width="40" Height="40" Slice="28 10 10 10" Outset="0 0 0 0" Group="panel" Note="Toast, danger. Icon 24 px in danger colour at x=14."/>
+    <Image Name="input_normal" Width="24" Height="24" Slice="6 6 6 6" Outset="0 0 0 0" Group="input" Note="Text field / dropdown. Height 40 (M)."/>
+    <Image Name="input_hover" Width="24" Height="24" Slice="6 6 6 6" Outset="0 0 0 0" Group="input" Note="Text field / dropdown. Height 40 (M)."/>
+    <Image Name="input_focus" Width="24" Height="24" Slice="6 6 6 6" Outset="0 0 0 0" Group="input" Note="Text field / dropdown. Height 40 (M)."/>
+    <Image Name="input_disabled" Width="24" Height="24" Slice="6 6 6 6" Outset="0 0 0 0" Group="input" Note="Text field / dropdown. Height 40 (M)."/>
+    <Image Name="field_pill" Width="48" Height="32" Slice="16 15 16 15" Outset="0 0 0 0" Group="input" Note="Recessed readout in the HUD (gold, week). Fixed height 32."/>
+    <Image Name="btn_primary_normal_s" Width="32" Height="32" Slice="8 15 8 15" Outset="0 0 0 0" Group="button" Note="primary button, normal, height 32. Label colour #14111A."/>
+    <Image Name="btn_primary_hover_s" Width="32" Height="32" Slice="8 15 8 15" Outset="0 0 0 0" Group="button" Note="primary button, hover, height 32. Label colour #14111A."/>
+    <Image Name="btn_primary_pressed_s" Width="32" Height="32" Slice="8 15 8 15" Outset="0 0 0 0" Group="button" Note="primary button, pressed, height 32. Label colour #14111A. Pressed: move label 1 px down."/>
+    <Image Name="btn_primary_disabled_s" Width="32" Height="32" Slice="8 15 8 15" Outset="0 0 0 0" Group="button" Note="primary button, disabled, height 32. Label colour #9A8FA5."/>
+    <Image Name="btn_secondary_normal_s" Width="32" Height="32" Slice="8 15 8 15" Outset="0 0 0 0" Group="button" Note="secondary button, normal, height 32. Label colour #F2ECE4."/>
+    <Image Name="btn_secondary_hover_s" Width="32" Height="32" Slice="8 15 8 15" Outset="0 0 0 0" Group="button" Note="secondary button, hover, height 32. Label colour #F2ECE4."/>
+    <Image Name="btn_secondary_pressed_s" Width="32" Height="32" Slice="8 15 8 15" Outset="0 0 0 0" Group="button" Note="secondary button, pressed, height 32. Label colour #F2ECE4. Pressed: move label 1 px down."/>
+    <Image Name="btn_secondary_disabled_s" Width="32" Height="32" Slice="8 15 8 15" Outset="0 0 0 0" Group="button" Note="secondary button, disabled, height 32. Label colour #9A8FA5."/>
+    <Image Name="btn_danger_normal_s" Width="32" Height="32" Slice="8 15 8 15" Outset="0 0 0 0" Group="button" Note="danger button, normal, height 32. Label colour #F2ECE4."/>
+    <Image Name="btn_danger_hover_s" Width="32" Height="32" Slice="8 15 8 15" Outset="0 0 0 0" Group="button" Note="danger button, hover, height 32. Label colour #F2ECE4."/>
+    <Image Name="btn_danger_pressed_s" Width="32" Height="32" Slice="8 15 8 15" Outset="0 0 0 0" Group="button" Note="danger button, pressed, height 32. Label colour #F2ECE4. Pressed: move label 1 px down."/>
+    <Image Name="btn_danger_disabled_s" Width="32" Height="32" Slice="8 15 8 15" Outset="0 0 0 0" Group="button" Note="danger button, disabled, height 32. Label colour #9A8FA5."/>
+    <Image Name="btn_ghost_hover_s" Width="32" Height="32" Slice="8 15 8 15" Outset="0 0 0 0" Group="button" Note="ghost button, hover, height 32. Label colour #F2ECE4."/>
+    <Image Name="btn_ghost_pressed_s" Width="32" Height="32" Slice="8 15 8 15" Outset="0 0 0 0" Group="button" Note="ghost button, pressed, height 32. Label colour #F2ECE4. Pressed: move label 1 px down."/>
+    <Image Name="btn_primary_normal_m" Width="32" Height="40" Slice="8 19 8 19" Outset="0 0 0 0" Group="button" Note="primary button, normal, height 40. Label colour #14111A."/>
+    <Image Name="btn_primary_hover_m" Width="32" Height="40" Slice="8 19 8 19" Outset="0 0 0 0" Group="button" Note="primary button, hover, height 40. Label colour #14111A."/>
+    <Image Name="btn_primary_pressed_m" Width="32" Height="40" Slice="8 19 8 19" Outset="0 0 0 0" Group="button" Note="primary button, pressed, height 40. Label colour #14111A. Pressed: move label 1 px down."/>
+    <Image Name="btn_primary_disabled_m" Width="32" Height="40" Slice="8 19 8 19" Outset="0 0 0 0" Group="button" Note="primary button, disabled, height 40. Label colour #9A8FA5."/>
+    <Image Name="btn_secondary_normal_m" Width="32" Height="40" Slice="8 19 8 19" Outset="0 0 0 0" Group="button" Note="secondary button, normal, height 40. Label colour #F2ECE4."/>
+    <Image Name="btn_secondary_hover_m" Width="32" Height="40" Slice="8 19 8 19" Outset="0 0 0 0" Group="button" Note="secondary button, hover, height 40. Label colour #F2ECE4."/>
+    <Image Name="btn_secondary_pressed_m" Width="32" Height="40" Slice="8 19 8 19" Outset="0 0 0 0" Group="button" Note="secondary button, pressed, height 40. Label colour #F2ECE4. Pressed: move label 1 px down."/>
+    <Image Name="btn_secondary_disabled_m" Width="32" Height="40" Slice="8 19 8 19" Outset="0 0 0 0" Group="button" Note="secondary button, disabled, height 40. Label colour #9A8FA5."/>
+    <Image Name="btn_danger_normal_m" Width="32" Height="40" Slice="8 19 8 19" Outset="0 0 0 0" Group="button" Note="danger button, normal, height 40. Label colour #F2ECE4."/>
+    <Image Name="btn_danger_hover_m" Width="32" Height="40" Slice="8 19 8 19" Outset="0 0 0 0" Group="button" Note="danger button, hover, height 40. Label colour #F2ECE4."/>
+    <Image Name="btn_danger_pressed_m" Width="32" Height="40" Slice="8 19 8 19" Outset="0 0 0 0" Group="button" Note="danger button, pressed, height 40. Label colour #F2ECE4. Pressed: move label 1 px down."/>
+    <Image Name="btn_danger_disabled_m" Width="32" Height="40" Slice="8 19 8 19" Outset="0 0 0 0" Group="button" Note="danger button, disabled, height 40. Label colour #9A8FA5."/>
+    <Image Name="btn_ghost_hover_m" Width="32" Height="40" Slice="8 19 8 19" Outset="0 0 0 0" Group="button" Note="ghost button, hover, height 40. Label colour #F2ECE4."/>
+    <Image Name="btn_ghost_pressed_m" Width="32" Height="40" Slice="8 19 8 19" Outset="0 0 0 0" Group="button" Note="ghost button, pressed, height 40. Label colour #F2ECE4. Pressed: move label 1 px down."/>
+    <Image Name="btn_primary_normal_l" Width="32" Height="48" Slice="8 23 8 23" Outset="0 0 0 0" Group="button" Note="primary button, normal, height 48. Label colour #14111A."/>
+    <Image Name="btn_primary_hover_l" Width="32" Height="48" Slice="8 23 8 23" Outset="0 0 0 0" Group="button" Note="primary button, hover, height 48. Label colour #14111A."/>
+    <Image Name="btn_primary_pressed_l" Width="32" Height="48" Slice="8 23 8 23" Outset="0 0 0 0" Group="button" Note="primary button, pressed, height 48. Label colour #14111A. Pressed: move label 1 px down."/>
+    <Image Name="btn_primary_disabled_l" Width="32" Height="48" Slice="8 23 8 23" Outset="0 0 0 0" Group="button" Note="primary button, disabled, height 48. Label colour #9A8FA5."/>
+    <Image Name="btn_secondary_normal_l" Width="32" Height="48" Slice="8 23 8 23" Outset="0 0 0 0" Group="button" Note="secondary button, normal, height 48. Label colour #F2ECE4."/>
+    <Image Name="btn_secondary_hover_l" Width="32" Height="48" Slice="8 23 8 23" Outset="0 0 0 0" Group="button" Note="secondary button, hover, height 48. Label colour #F2ECE4."/>
+    <Image Name="btn_secondary_pressed_l" Width="32" Height="48" Slice="8 23 8 23" Outset="0 0 0 0" Group="button" Note="secondary button, pressed, height 48. Label colour #F2ECE4. Pressed: move label 1 px down."/>
+    <Image Name="btn_secondary_disabled_l" Width="32" Height="48" Slice="8 23 8 23" Outset="0 0 0 0" Group="button" Note="secondary button, disabled, height 48. Label colour #9A8FA5."/>
+    <Image Name="btn_danger_normal_l" Width="32" Height="48" Slice="8 23 8 23" Outset="0 0 0 0" Group="button" Note="danger button, normal, height 48. Label colour #F2ECE4."/>
+    <Image Name="btn_danger_hover_l" Width="32" Height="48" Slice="8 23 8 23" Outset="0 0 0 0" Group="button" Note="danger button, hover, height 48. Label colour #F2ECE4."/>
+    <Image Name="btn_danger_pressed_l" Width="32" Height="48" Slice="8 23 8 23" Outset="0 0 0 0" Group="button" Note="danger button, pressed, height 48. Label colour #F2ECE4. Pressed: move label 1 px down."/>
+    <Image Name="btn_danger_disabled_l" Width="32" Height="48" Slice="8 23 8 23" Outset="0 0 0 0" Group="button" Note="danger button, disabled, height 48. Label colour #9A8FA5."/>
+    <Image Name="btn_ghost_hover_l" Width="32" Height="48" Slice="8 23 8 23" Outset="0 0 0 0" Group="button" Note="ghost button, hover, height 48. Label colour #F2ECE4."/>
+    <Image Name="btn_ghost_pressed_l" Width="32" Height="48" Slice="8 23 8 23" Outset="0 0 0 0" Group="button" Note="ghost button, pressed, height 48. Label colour #F2ECE4. Pressed: move label 1 px down."/>
+    <Image Name="btn_nav_active_m" Width="32" Height="40" Slice="6 19 6 19" Outset="0 0 0 0" Group="button" Note="Active nav item / toggle, height 40. Label + icon in brass."/>
+    <Image Name="btn_nav_hover_m" Width="32" Height="40" Slice="6 19 6 19" Outset="0 0 0 0" Group="button" Note="Hovered nav item, height 40."/>
+    <Image Name="btn_nav_active_hud" Width="32" Height="56" Slice="6 27 6 27" Outset="0 0 0 0" Group="button" Note="Active nav item / toggle, height 56. Label + icon in brass."/>
+    <Image Name="btn_nav_hover_hud" Width="32" Height="56" Slice="6 27 6 27" Outset="0 0 0 0" Group="button" Note="Hovered nav item, height 56."/>
+    <Image Name="focus_ring_r4" Width="40" Height="40" Slice="10 10 10 10" Outset="4 4 4 4" Group="button" Note="Keyboard focus ring: 2 px brass, 2 px gap. Draw over the widget."/>
+    <Image Name="focus_ring_r8" Width="40" Height="40" Slice="10 10 10 10" Outset="4 4 4 4" Group="button" Note="Keyboard focus ring: 2 px brass, 2 px gap. Draw over the widget."/>
+    <Image Name="focus_ring_r12" Width="40" Height="40" Slice="14 14 14 14" Outset="4 4 4 4" Group="button" Note="Keyboard focus ring: 2 px brass, 2 px gap. Draw over the widget."/>
+    <Image Name="focus_ring_pill" Width="40" Height="40" Slice="10 19 10 19" Outset="4 4 4 4" Group="button" Note="Keyboard focus ring: 2 px brass, 2 px gap. Draw over the widget."/>
+    <Image Name="tab_hover" Width="32" Height="40" Slice="6 8 6 8" Outset="0 0 0 0" Group="tab" Note="Tab hover."/>
+    <Image Name="tab_active" Width="32" Height="40" Slice="6 8 6 8" Outset="0 0 0 0" Group="tab" Note="Selected tab: 3 px brass underline."/>
+    <Image Name="tab_strip" Width="16" Height="40" Slice="4 8 4 8" Outset="0 0 0 0" Group="tab" Note="Baseline under a tab row."/>
+    <Image Name="segment_track" Width="32" Height="40" Slice="10 10 10 10" Outset="0 0 0 0" Group="tab" Note="Overlay bar / segmented control frame."/>
+    <Image Name="segment_active" Width="32" Height="32" Slice="8 8 8 8" Outset="0 0 0 0" Group="tab" Note="Selected segment (label in brass)."/>
+    <Image Name="segment_hover" Width="32" Height="32" Slice="8 8 8 8" Outset="0 0 0 0" Group="tab" Note="Hovered segment."/>
+    <Image Name="row_hover" Width="32" Height="32" Slice="6 6 6 6" Outset="0 0 0 0" Group="list" Note="List row hover."/>
+    <Image Name="row_selected" Width="32" Height="32" Slice="10 6 6 6" Outset="0 0 0 0" Group="list" Note="Selected list row (brass bar on the left). Centre is stretched: gradient sits in the left cap."/>
+    <Image Name="row_zebra" Width="16" Height="16" Slice="2 2 2 2" Outset="0 0 0 0" Group="list" Note="Alternate row tint."/>
+    <Image Name="bar_track" Width="24" Height="8" Slice="4 3 4 3" Outset="0 0 0 0" Group="bar" Note="Stat bar track, height 8."/>
+    <Image Name="bar_fill" Width="24" Height="8" Slice="4 3 4 3" Outset="0 0 0 0" Group="bar" Note="Stat bar fill. White: tint with SDL_SetTextureColorMod (success/warning/danger)."/>
+    <Image Name="scroll_track" Width="8" Height="32" Slice="3 4 3 4" Outset="0 0 0 0" Group="bar" Note="Scrollbar track (8 px)."/>
+    <Image Name="scroll_thumb_normal" Width="8" Height="32" Slice="3 4 3 4" Outset="0 0 0 0" Group="bar" Note="Scrollbar thumb, normal."/>
+    <Image Name="scroll_thumb_hover" Width="8" Height="32" Slice="3 4 3 4" Outset="0 0 0 0" Group="bar" Note="Scrollbar thumb, hover."/>
+    <Image Name="scroll_thumb_drag" Width="8" Height="32" Slice="3 4 3 4" Outset="0 0 0 0" Group="bar" Note="Scrollbar thumb, drag."/>
+    <Image Name="checkbox_off" Width="20" Height="20" Slice="0 0 0 0" Outset="0 0 0 0" Group="input" Note="Checkbox 20 px (no slicing)."/>
+    <Image Name="checkbox_off_hover" Width="20" Height="20" Slice="0 0 0 0" Outset="0 0 0 0" Group="input" Note="Checkbox 20 px (no slicing)."/>
+    <Image Name="checkbox_on" Width="20" Height="20" Slice="0 0 0 0" Outset="0 0 0 0" Group="input" Note="Checkbox 20 px (no slicing)."/>
+    <Image Name="checkbox_disabled" Width="20" Height="20" Slice="0 0 0 0" Outset="0 0 0 0" Group="input" Note="Checkbox 20 px (no slicing)."/>
+    <Image Name="hud_bar" Width="64" Height="66" Slice="8 30 8 35" Outset="0 0 0 10" Group="hud" Note="Top HUD bar, 1920 x 56 (+10 px shadow below, outset bottom 10). Brass double rule."/>
+    <Image Name="hud_divider" Width="2" Height="32" Slice="0 0 0 0" Outset="0 0 0 0" Group="hud" Note="Vertical separator between HUD groups."/>
+    <Image Name="badge_count" Width="20" Height="20" Slice="9 9 9 9" Outset="0 0 0 0" Group="hud" Note="Notification count on the bell (Inter 600 12 px, bg-900 text). 3-slice for 2+ digits."/>
+    <Image Name="minimap_frame" Width="48" Height="48" Slice="14 14 14 14" Outset="0 0 0 0" Group="hud" Note="Frame drawn over the 240 x 168 minimap (centre is transparent)."/>
+    <Image Name="minimap_view" Width="24" Height="24" Slice="5 5 5 5" Outset="0 0 0 0" Group="hud" Note="Viewport rectangle on the minimap."/>
+    <Image Name="ornament_divider" Width="160" Height="14" Slice="0 0 0 0" Outset="0 0 0 0" Group="ornament" Note="Centred flourish for title strips and dialog headers."/>
+    <Image Name="ornament_corner" Width="16" Height="16" Slice="0 0 0 0" Outset="0 0 0 0" Group="ornament" Note="Loose corner bracket (rotate 90/180/270 for other corners)."/>
+    <Image Name="shadow_e1_r8" Width="52" Height="52" Slice="22 22 22 22" Outset="8 8 8 8" Group="shadow" Note="Shadow e1 (0 2 4 @ 40 %) for radius 8. Draw under the widget."/>
+    <Image Name="shadow_e1_r12" Width="60" Height="60" Slice="26 26 26 26" Outset="8 8 8 8" Group="shadow" Note="Shadow e1 (0 2 4 @ 40 %) for radius 12. Draw under the widget."/>
+    <Image Name="shadow_e2_r8" Width="132" Height="132" Slice="62 62 62 62" Outset="30 30 30 30" Group="shadow" Note="Shadow e2 (0 6 16 @ 50 %) for radius 8. Draw under the widget."/>
+    <Image Name="shadow_e2_r12" Width="140" Height="140" Slice="66 66 66 66" Outset="30 30 30 30" Group="shadow" Note="Shadow e2 (0 6 16 @ 50 %) for radius 12. Draw under the widget."/>
+    <Image Name="shadow_e3_r8" Width="240" Height="240" Slice="116 116 116 116" Outset="60 60 60 60" Group="shadow" Note="Shadow e3 (0 12 32 @ 60 %) for radius 8. Draw under the widget."/>
+    <Image Name="shadow_e3_r12" Width="248" Height="248" Slice="120 120 120 120" Outset="60 60 60 60" Group="shadow" Note="Shadow e3 (0 12 32 @ 60 %) for radius 12. Draw under the widget."/>
+    <Image Name="nameplate_owned" Width="32" Height="36" Slice="12 14 12 21" Outset="4 2 4 6" Group="map" Note="Building name plate over the sprite (owned). Inter 600 14 px text-100; ring matches the aura."/>
+    <Image Name="nameplate_free" Width="32" Height="36" Slice="12 14 12 21" Outset="4 2 4 6" Group="map" Note="Building name plate over the sprite (free). Inter 600 14 px text-100; ring matches the aura."/>
+    <Image Name="nameplate_civic" Width="32" Height="36" Slice="12 14 12 21" Outset="4 2 4 6" Group="map" Note="Building name plate over the sprite (civic). Inter 600 14 px text-100; ring matches the aura."/>
+    <Image Name="price_tag" Width="32" Height="30" Slice="14 12 14 17" Outset="3 1 3 5" Group="map" Note="Price under the name plate of a building for sale. Coin icon + Inter 600 14 px in bg-900."/>
+    <Image Name="lock_tag" Width="32" Height="30" Slice="14 12 14 17" Outset="3 1 3 5" Group="map" Note="Requirement not met (lock icon + 'Needs 3 businesses', text-300)."/>
+    <Image Name="badge_critical" Width="28" Height="28" Slice="0 0 0 0" Outset="2 1 2 3" Group="map" Note="Status badge 24 px (critical, triangle). Max 3 above a building by severity, the rest as '+N'."/>
+    <Image Name="badge_loss" Width="28" Height="28" Slice="0 0 0 0" Outset="2 1 2 3" Group="map" Note="Status badge 24 px (loss, circle). Max 3 above a building by severity, the rest as '+N'."/>
+    <Image Name="badge_filth" Width="28" Height="28" Slice="0 0 0 0" Outset="2 1 2 3" Group="map" Note="Status badge 24 px (filth, square). Max 3 above a building by severity, the rest as '+N'."/>
+    <Image Name="badge_security_low" Width="28" Height="28" Slice="0 0 0 0" Outset="2 1 2 3" Group="map" Note="Status badge 24 px (security_low, shield). Max 3 above a building by severity, the rest as '+N'."/>
+    <Image Name="badge_free_rooms" Width="28" Height="28" Slice="0 0 0 0" Outset="2 1 2 3" Group="map" Note="Status badge 24 px (free_rooms, circle). Max 3 above a building by severity, the rest as '+N'."/>
+    <Image Name="badge_new_stock" Width="28" Height="28" Slice="0 0 0 0" Outset="2 1 2 3" Group="map" Note="Status badge 24 px (new_stock, circle). Max 3 above a building by severity, the rest as '+N'."/>
+    <Image Name="badge_walk" Width="28" Height="28" Slice="0 0 0 0" Outset="2 1 2 3" Group="map" Note="Status badge 24 px (walk, circle). Max 3 above a building by severity, the rest as '+N'."/>
+    <Image Name="badge_more" Width="28" Height="28" Slice="0 0 0 0" Outset="2 1 2 3" Group="map" Note="'+N' overflow badge; engine prints +N in Inter 700 11 px text-100."/>
+    <Image Name="cursor_default" Width="32" Height="32" Slice="0 0 0 0" Outset="0 0 0 0" Group="cursor" Note="Mouse cursor 'default', hotspot (3, 2) (1x px). SDL_CreateColorCursor."/>
+    <Image Name="cursor_hand" Width="32" Height="32" Slice="0 0 0 0" Outset="0 0 0 0" Group="cursor" Note="Mouse cursor 'hand', hotspot (12, 4) (1x px). SDL_CreateColorCursor."/>
+    <Image Name="cursor_drag" Width="32" Height="32" Slice="0 0 0 0" Outset="0 0 0 0" Group="cursor" Note="Mouse cursor 'drag', hotspot (16, 16) (1x px). SDL_CreateColorCursor."/>
+    <Image Name="cursor_disabled" Width="32" Height="32" Slice="0 0 0 0" Outset="0 0 0 0" Group="cursor" Note="Mouse cursor 'disabled', hotspot (3, 2) (1x px). SDL_CreateColorCursor."/>
+    <Image Name="medallion_brothel_owned" Width="56" Height="56" Slice="0 0 0 0" Outset="4 3 4 5" Group="map" Note="LOD0 medallion (zoomed-out map), brothel, owned. 48 px, centred on the lot."/>
+    <Image Name="medallion_brothel_free" Width="56" Height="56" Slice="0 0 0 0" Outset="4 3 4 5" Group="map" Note="LOD0 medallion (zoomed-out map), brothel, free. 48 px, centred on the lot."/>
+    <Image Name="medallion_brothel_neutral" Width="56" Height="56" Slice="0 0 0 0" Outset="4 3 4 5" Group="map" Note="LOD0 medallion (zoomed-out map), brothel, neutral. 48 px, centred on the lot."/>
+    <Image Name="medallion_studio_owned" Width="56" Height="56" Slice="0 0 0 0" Outset="4 3 4 5" Group="map" Note="LOD0 medallion (zoomed-out map), studio, owned. 48 px, centred on the lot."/>
+    <Image Name="medallion_studio_free" Width="56" Height="56" Slice="0 0 0 0" Outset="4 3 4 5" Group="map" Note="LOD0 medallion (zoomed-out map), studio, free. 48 px, centred on the lot."/>
+    <Image Name="medallion_studio_neutral" Width="56" Height="56" Slice="0 0 0 0" Outset="4 3 4 5" Group="map" Note="LOD0 medallion (zoomed-out map), studio, neutral. 48 px, centred on the lot."/>
+    <Image Name="medallion_arena_owned" Width="56" Height="56" Slice="0 0 0 0" Outset="4 3 4 5" Group="map" Note="LOD0 medallion (zoomed-out map), arena, owned. 48 px, centred on the lot."/>
+    <Image Name="medallion_arena_free" Width="56" Height="56" Slice="0 0 0 0" Outset="4 3 4 5" Group="map" Note="LOD0 medallion (zoomed-out map), arena, free. 48 px, centred on the lot."/>
+    <Image Name="medallion_arena_neutral" Width="56" Height="56" Slice="0 0 0 0" Outset="4 3 4 5" Group="map" Note="LOD0 medallion (zoomed-out map), arena, neutral. 48 px, centred on the lot."/>
+    <Image Name="medallion_centre_owned" Width="56" Height="56" Slice="0 0 0 0" Outset="4 3 4 5" Group="map" Note="LOD0 medallion (zoomed-out map), centre, owned. 48 px, centred on the lot."/>
+    <Image Name="medallion_centre_free" Width="56" Height="56" Slice="0 0 0 0" Outset="4 3 4 5" Group="map" Note="LOD0 medallion (zoomed-out map), centre, free. 48 px, centred on the lot."/>
+    <Image Name="medallion_centre_neutral" Width="56" Height="56" Slice="0 0 0 0" Outset="4 3 4 5" Group="map" Note="LOD0 medallion (zoomed-out map), centre, neutral. 48 px, centred on the lot."/>
+    <Image Name="medallion_clinic_owned" Width="56" Height="56" Slice="0 0 0 0" Outset="4 3 4 5" Group="map" Note="LOD0 medallion (zoomed-out map), clinic, owned. 48 px, centred on the lot."/>
+    <Image Name="medallion_clinic_free" Width="56" Height="56" Slice="0 0 0 0" Outset="4 3 4 5" Group="map" Note="LOD0 medallion (zoomed-out map), clinic, free. 48 px, centred on the lot."/>
+    <Image Name="medallion_clinic_neutral" Width="56" Height="56" Slice="0 0 0 0" Outset="4 3 4 5" Group="map" Note="LOD0 medallion (zoomed-out map), clinic, neutral. 48 px, centred on the lot."/>
+    <Image Name="medallion_farm_owned" Width="56" Height="56" Slice="0 0 0 0" Outset="4 3 4 5" Group="map" Note="LOD0 medallion (zoomed-out map), farm, owned. 48 px, centred on the lot."/>
+    <Image Name="medallion_farm_free" Width="56" Height="56" Slice="0 0 0 0" Outset="4 3 4 5" Group="map" Note="LOD0 medallion (zoomed-out map), farm, free. 48 px, centred on the lot."/>
+    <Image Name="medallion_farm_neutral" Width="56" Height="56" Slice="0 0 0 0" Outset="4 3 4 5" Group="map" Note="LOD0 medallion (zoomed-out map), farm, neutral. 48 px, centred on the lot."/>
+    <Image Name="medallion_house_owned" Width="56" Height="56" Slice="0 0 0 0" Outset="4 3 4 5" Group="map" Note="LOD0 medallion (zoomed-out map), house, owned. 48 px, centred on the lot."/>
+    <Image Name="medallion_house_free" Width="56" Height="56" Slice="0 0 0 0" Outset="4 3 4 5" Group="map" Note="LOD0 medallion (zoomed-out map), house, free. 48 px, centred on the lot."/>
+    <Image Name="medallion_house_neutral" Width="56" Height="56" Slice="0 0 0 0" Outset="4 3 4 5" Group="map" Note="LOD0 medallion (zoomed-out map), house, neutral. 48 px, centred on the lot."/>
+    <Image Name="medallion_shop_owned" Width="56" Height="56" Slice="0 0 0 0" Outset="4 3 4 5" Group="map" Note="LOD0 medallion (zoomed-out map), shop, owned. 48 px, centred on the lot."/>
+    <Image Name="medallion_shop_free" Width="56" Height="56" Slice="0 0 0 0" Outset="4 3 4 5" Group="map" Note="LOD0 medallion (zoomed-out map), shop, free. 48 px, centred on the lot."/>
+    <Image Name="medallion_shop_neutral" Width="56" Height="56" Slice="0 0 0 0" Outset="4 3 4 5" Group="map" Note="LOD0 medallion (zoomed-out map), shop, neutral. 48 px, centred on the lot."/>
+    <Image Name="medallion_slave_market_owned" Width="56" Height="56" Slice="0 0 0 0" Outset="4 3 4 5" Group="map" Note="LOD0 medallion (zoomed-out map), slave_market, owned. 48 px, centred on the lot."/>
+    <Image Name="medallion_slave_market_free" Width="56" Height="56" Slice="0 0 0 0" Outset="4 3 4 5" Group="map" Note="LOD0 medallion (zoomed-out map), slave_market, free. 48 px, centred on the lot."/>
+    <Image Name="medallion_slave_market_neutral" Width="56" Height="56" Slice="0 0 0 0" Outset="4 3 4 5" Group="map" Note="LOD0 medallion (zoomed-out map), slave_market, neutral. 48 px, centred on the lot."/>
+    <Image Name="medallion_town_hall_owned" Width="56" Height="56" Slice="0 0 0 0" Outset="4 3 4 5" Group="map" Note="LOD0 medallion (zoomed-out map), town_hall, owned. 48 px, centred on the lot."/>
+    <Image Name="medallion_town_hall_free" Width="56" Height="56" Slice="0 0 0 0" Outset="4 3 4 5" Group="map" Note="LOD0 medallion (zoomed-out map), town_hall, free. 48 px, centred on the lot."/>
+    <Image Name="medallion_town_hall_neutral" Width="56" Height="56" Slice="0 0 0 0" Outset="4 3 4 5" Group="map" Note="LOD0 medallion (zoomed-out map), town_hall, neutral. 48 px, centred on the lot."/>
+    <Image Name="medallion_bank_owned" Width="56" Height="56" Slice="0 0 0 0" Outset="4 3 4 5" Group="map" Note="LOD0 medallion (zoomed-out map), bank, owned. 48 px, centred on the lot."/>
+    <Image Name="medallion_bank_free" Width="56" Height="56" Slice="0 0 0 0" Outset="4 3 4 5" Group="map" Note="LOD0 medallion (zoomed-out map), bank, free. 48 px, centred on the lot."/>
+    <Image Name="medallion_bank_neutral" Width="56" Height="56" Slice="0 0 0 0" Outset="4 3 4 5" Group="map" Note="LOD0 medallion (zoomed-out map), bank, neutral. 48 px, centred on the lot."/>
+    <Image Name="medallion_prison_owned" Width="56" Height="56" Slice="0 0 0 0" Outset="4 3 4 5" Group="map" Note="LOD0 medallion (zoomed-out map), prison, owned. 48 px, centred on the lot."/>
+    <Image Name="medallion_prison_free" Width="56" Height="56" Slice="0 0 0 0" Outset="4 3 4 5" Group="map" Note="LOD0 medallion (zoomed-out map), prison, free. 48 px, centred on the lot."/>
+    <Image Name="medallion_prison_neutral" Width="56" Height="56" Slice="0 0 0 0" Outset="4 3 4 5" Group="map" Note="LOD0 medallion (zoomed-out map), prison, neutral. 48 px, centred on the lot."/>
+    <Image Name="medallion_city_gate_owned" Width="56" Height="56" Slice="0 0 0 0" Outset="4 3 4 5" Group="map" Note="LOD0 medallion (zoomed-out map), city_gate, owned. 48 px, centred on the lot."/>
+    <Image Name="medallion_city_gate_free" Width="56" Height="56" Slice="0 0 0 0" Outset="4 3 4 5" Group="map" Note="LOD0 medallion (zoomed-out map), city_gate, free. 48 px, centred on the lot."/>
+    <Image Name="medallion_city_gate_neutral" Width="56" Height="56" Slice="0 0 0 0" Outset="4 3 4 5" Group="map" Note="LOD0 medallion (zoomed-out map), city_gate, neutral. 48 px, centred on the lot."/>
+    <Image Name="minimap_dot_owned" Width="16" Height="16" Slice="0 0 0 0" Outset="0 0 0 0" Group="hud" Note="Minimap marker: owned. Centre on the lot position."/>
+    <Image Name="minimap_dot_free" Width="16" Height="16" Slice="0 0 0 0" Outset="0 0 0 0" Group="hud" Note="Minimap marker: free. Centre on the lot position."/>
+    <Image Name="minimap_dot_service" Width="16" Height="16" Slice="0 0 0 0" Outset="0 0 0 0" Group="hud" Note="Minimap marker: service. Centre on the lot position."/>
+    <Image Name="minimap_dot_active" Width="16" Height="16" Slice="0 0 0 0" Outset="0 0 0 0" Group="hud" Note="Minimap marker: active. Centre on the lot position."/>
+</Kit>

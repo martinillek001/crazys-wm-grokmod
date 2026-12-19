@@ -59,4 +59,18 @@
     <Color Name = "ItemRarity6"                         R="150" G="000" B="000"/>
     <Color Name = "ItemRarity7"                         R="000" G="200" B="000"/>
     <Color Name = "ItemRarity8"                         R="000" G="150" B="000"/>
+
+    <!-- Tooltips. Their box comes from the UI kit (Themes/Default/Kit/tooltip.png) and is always dark. -->
+    <Color Name = "TooltipTitle"                        R="242" G="236" B="228"/>
+    <Color Name = "TooltipText"                         R="185" G="175" B="194"/>
+    <Color Name = "TooltipHint"                         R="154" G="143" B="165"/>
+    <Color Name = "TooltipKey"                          R="217" G="164" B="65"/>
+
+    <!-- Toasts. Their box comes from the UI kit (Themes/Default/Kit/toast_*.png) and is always dark. -->
+    <Color Name = "ToastTitle"                          R="242" G="236" B="228"/>
+    <Color Name = "ToastText"                           R="185" G="175" B="194"/>
+    <!-- Labels and icons of buttons from the UI kit. The boxes are always dark, or brass for primary buttons. -->
+    <Color Name = "ButtonText"                          R="242" G="236" B="228"/>
+    <Color Name = "ButtonTextPrimary"                   R="20"  G="17"  B="26"/>
+    <Color Name = "ButtonTextDisabled"                  R="154" G="143" B="165"/>
 </InterfaceColors>
