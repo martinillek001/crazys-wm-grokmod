@@ -100,6 +100,12 @@ std::string cButton::GetShortcutName() const
     }
 }
 
+bool cButton::Activate()
+{
+    if(m_Callback)   m_Callback();
+    return true;
+}
+
 bool cButton::HandleClick(int x, int y, bool press)
 {
     if(press)        return false;

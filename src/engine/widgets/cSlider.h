@@ -93,6 +93,7 @@ public:
     bool HandleMouseWheel(bool down) override;
     bool HandleKeyPress(SDL_Keysym key) override;
     bool HandleSetFocus(bool focus) override;
+    bool CanTakeFocus() const override { return true; }
 
 private:
     SDL_Keycode m_IncreaseHotKey = SDLK_UNKNOWN;

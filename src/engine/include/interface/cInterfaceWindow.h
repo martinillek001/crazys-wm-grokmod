@@ -47,6 +47,10 @@ namespace tinyxml2 {
     class XMLElement;
 }
 
+/// The order in which Tab visits widgets: rows from top to bottom, and left to right within a row. A widget is in the
+/// row of the topmost widget of that row if its top edge is less than half the height of that widget below it.
+std::vector<std::size_t> reading_order(const std::vector<SDL_Rect>& rects);
+
 class cInterfaceWindow : public cInterfaceObject
 {
 public:
@@ -160,9 +164,14 @@ public:
     cListBox* AddListBox( int x, int y, int width, int height, int BorderSize, bool enableEvents, bool MultiSelect = false, bool ShowHeaders = false, bool HeaderDiv = true, bool HeaderSort = true, int fontsize = 10, int rowheight = 20);
     int GetListBoxSize(int ID);
 
+    /// Gives the focus to the next list, text field or slider, as screens expect when they open.
     void Focused();
     bool SetFocusTo(cUIWidget* widget);
-    void TabFocus();
+    /// Moves the keyboard focus to the next (or previous) visible, enabled widget that can take it, in reading order.
+    void TabFocus(bool backwards = false);
+    cUIWidget* GetFocusedWidget() const { return m_KeyboardFocusWidget; }
+    /// Removes the focus from a widget that only gets it from the keyboard (see cUIWidget::IsKeyboardOnlyFocus).
+    void ClearKeyboardOnlyFocus();
 
     void update();
     virtual void process() = 0;

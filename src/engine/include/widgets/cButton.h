@@ -44,6 +44,9 @@ public:
     void SetCallback(std::function<void()>);
     void SetHotKey(SDL_Keycode key);
     std::string GetShortcutName() const override;
+    bool CanTakeFocus() const override { return true; }
+    bool IsKeyboardOnlyFocus() const override { return true; }
+    bool Activate() override;
 
     void SetImages(const std::string& OffImage, const std::string& DisabledImage, const std::string& OnImage);
     void SetImages(const std::string& base_name);
@@ -56,6 +59,8 @@ private:
     SDL_Keycode m_HotKey = SDLK_UNKNOWN;
 
     cSurface* m_CurrImage;
+
+    bool HandleSetFocus(bool focus) override { return true; }
 };
 
 

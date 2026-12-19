@@ -36,6 +36,7 @@ public:
 
     void DrawWidget(const CGraphics& gfx) override;
     bool HandleSetFocus(bool focus) override;
+    bool CanTakeFocus() const override { return true; }
     bool HandleClick(int x, int y, bool press) override;
     bool HandleKeyPress(SDL_Keysym sym) override;
     void HandleTextInput(const char* t) override;

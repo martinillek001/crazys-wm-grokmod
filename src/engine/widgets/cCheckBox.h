@@ -38,6 +38,9 @@ public:
     void DrawWidget(const CGraphics& gfx) override;
 
     void SetCallback(std::function<void(bool)>);
+    bool CanTakeFocus() const override { return true; }
+    bool IsKeyboardOnlyFocus() const override { return true; }
+    bool Activate() override;
 
 private:
     cSurface m_Image;
@@ -48,6 +51,8 @@ private:
     cSurface m_Label;
     bool m_LeftOrRight = false;
     std::function<void(bool)> m_Callback;
+
+    bool HandleSetFocus(bool focus) override { return true; }
 };
 
 #endif

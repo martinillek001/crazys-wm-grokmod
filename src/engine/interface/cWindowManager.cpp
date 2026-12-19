@@ -55,6 +55,7 @@ void cWindowManager::push(const std::string& window_name)
     }
 
     m_TooltipTimer.Reset();
+    m_FocusVisible = false;
     m_WindowStack.push_back(windows[window_name]);
     try {
         m_WindowStack.back()->init(false);
@@ -86,6 +87,7 @@ void cWindowManager::Pop()
 {
     g_LogFile.info("interface", "Pop Window. Current stack size: ", m_WindowStack.size() );
     m_TooltipTimer.Reset();
+    m_FocusVisible = false;
     m_WindowStack.pop_back();
     if(!m_WindowStack.empty()) {
         g_LogFile.info("interface", "New window is '", m_WindowStack.back()->name(), "', calling init");
@@ -115,6 +117,7 @@ void cWindowManager::PopToWindow(const std::string& window_name)
     }
 
     m_TooltipTimer.Reset();
+    m_FocusVisible = false;
     while (!m_WindowStack.empty() && m_WindowStack.back() != windows[window_name]) {
         m_WindowStack.pop_back();
     }
@@ -151,6 +154,11 @@ void cWindowManager::OnMouseLeave()
 void cWindowManager::OnMouseClick(int x, int y, bool down)
 {
     m_TooltipTimer.Dismiss();
+    // using the mouse hides the focus ring, and takes the focus from buttons so that Enter does not press them
+    if(down) {
+        m_FocusVisible = false;
+        if(!m_WindowStack.empty()) m_WindowStack.back()->ClearKeyboardOnlyFocus();
+    }
     // a click on a toast closes it, and does not reach the window below
     int toast = ToastAt(x, y);
     if(down) {
@@ -214,8 +222,51 @@ void cWindowManager::Draw()
         }
     }
 
+    DrawFocusRing();
     DrawToasts();
     DrawTooltip();
+}
+
+void cWindowManager::DrawFocusRing()
+{
+    if(!m_FocusVisible || m_WindowStack.empty()) return;
+    cUIWidget* focus = m_WindowStack.back()->GetFocusedWidget();
+    if(!focus || focus->IsHidden()) return;
+    // buttons have rounded corners; lists and text fields are nearly square
+    const cNineSlice& ring = GetUIKit().get(focus->IsKeyboardOnlyFocus() ? "focus_ring_r8" : "focus_ring_r4");
+    if(!ring) return;
+    ring.Draw(focus->GetXPos(), focus->GetYPos(), focus->GetWidth(), focus->GetHeight(), GetTheme().ui_scale());
+}
+
+bool cWindowManager::HandleFocusKey(const SDL_Keysym& key)
+{
+    if(m_WindowStack.empty()) return false;
+    // keep the window alive: pressing a button may close it
+    auto window = m_WindowStack.back();
+    cUIWidget* focus = window->GetFocusedWidget();
+    bool usable = focus && !focus->IsHidden() && !focus->IsDisabled();
+
+    if(key.sym == SDLK_TAB) {
+        // the first Tab shows where the focus is, e.g. on the list a screen opened with; the next ones move it
+        if(!(usable && !m_FocusVisible)) {
+            window->TabFocus((key.mod & KMOD_SHIFT) != 0);
+        }
+        // focusing a text field with fixed options opens a choice window; that one shows no ring
+        m_FocusVisible = !m_WindowStack.empty() && m_WindowStack.back() == window && window->GetFocusedWidget();
+        return true;
+    }
+
+    bool activate_key = key.sym == SDLK_RETURN || key.sym == SDLK_KP_ENTER || key.sym == SDLK_SPACE;
+    if(activate_key && m_FocusVisible && usable) {
+        try {
+            return focus->Activate();
+        } catch (std::exception& exception) {
+            g_LogFile.error("interface", "Error when pressing the focused widget: ", exception.what());
+            PushError(exception.what());
+            return true;
+        }
+    }
+    return false;
 }
 
 int cWindowManager::ToastAt(int x, int y) const
@@ -312,6 +363,7 @@ void cWindowManager::OnKeyEvent(SDL_Keysym key, bool down)
     if(down) {
         // holding Ctrl or Shift keeps the tooltip, e.g. while reading "hold Ctrl to skip the save"
         if(!modifier) m_TooltipTimer.Dismiss();
+        if(HandleFocusKey(key)) return;
         GetWindow()->OnKeyPress(key);
     }
 }
@@ -440,6 +492,7 @@ void cWindowManager::InputChoice(std::string question, std::vector<std::string> 
 void cWindowManager::PopAll() {
     g_LogFile.info("screens", "Pop all");
     m_TooltipTimer.Reset();
+    m_FocusVisible = false;
     m_WindowStack.clear();
 }
 

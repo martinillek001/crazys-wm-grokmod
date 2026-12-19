@@ -87,6 +87,11 @@ public:
     /// The tooltip for the widget under the mouse if it is due to show now, otherwise an empty one.
     sTooltipContent GetVisibleTooltip();
 
+    // keyboard focus
+    /// True after Tab, until the mouse is clicked or another window opens. Enter and Space only press the focused
+    /// button while its ring can be seen.
+    bool IsFocusRingVisible() const { return m_FocusVisible; }
+
     cBuilding* GetActiveBuilding() const;
     void SetActiveBuilding(cBuilding*);
 
@@ -165,6 +170,11 @@ private:
     bool m_ClickOnToast = false;            // a click that started on a toast also ends there
     int ToastAt(int x, int y) const;
     void DrawToasts();
+
+    // keyboard focus
+    bool m_FocusVisible = false;
+    bool HandleFocusKey(const SDL_Keysym& key);
+    void DrawFocusRing();
 };
 
 

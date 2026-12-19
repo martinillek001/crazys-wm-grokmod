@@ -68,6 +68,13 @@ public:
     // Focus
     bool SetFocus(bool focus) { if(HandleSetFocus(focus)) {m_HasFocus = focus; return true;} return false; }
     bool HasFocus() const { return m_HasFocus; }
+    /// Whether the widget can take the keyboard focus at all, e.g. buttons and lists but not texts and images.
+    virtual bool CanTakeFocus() const { return false; }
+    /// Widgets such as buttons get the keyboard focus only from Tab: opening a window does not give it to them, and
+    /// a mouse click takes it away. Lists, text fields and sliders keep it, because they take the arrow keys or text.
+    virtual bool IsKeyboardOnlyFocus() const { return false; }
+    /// Does what a click does, for Enter and Space on the focused widget. Returns false if the widget has no such action.
+    virtual bool Activate() { return false; }
 
     // Tooltip
     /// Sets the text shown when the mouse rests on this widget: `title` is one short line, `body` may be longer.

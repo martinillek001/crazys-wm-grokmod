@@ -104,12 +104,6 @@ void cScreenNewGame::start_game()
 #endif
 void cScreenNewGame::OnKeyPress(SDL_Keysym keysym)
 {
-    if (keysym.sym == SDLK_TAB)
-    {
-        TabFocus();
-        return;
-    }
-
     if(HasFocus(m_PlayerBirthDay_id)) {
         SDL_Keycode numbers[] = {SDLK_0, SDLK_1, SDLK_2, SDLK_3, SDLK_4, SDLK_5, SDLK_6, SDLK_7, SDLK_8, SDLK_9};
         for (int num = 0; num <= 9; ++num) {

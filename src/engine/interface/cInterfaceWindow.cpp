@@ -302,9 +302,37 @@ cEditBox* cInterfaceWindow::GetEditBox(int id)
 
 void cInterfaceWindow::Focused()
 {
-    // clear edit boxes and set the first one as focused
-    // for (auto & m_EditBoxe : m_EditBoxes)        m_EditBoxe->ClearText();
-    TabFocus();
+    // Moves the focus to the next widget after the focused one that takes it, as Tab used to do. Buttons and check
+    // boxes are skipped: they only get the focus from the keyboard.
+    if(m_Widgets.empty())
+        return;
+    auto try_focus = [this](cUIWidget* widget) { return !widget->IsKeyboardOnlyFocus() && SetFocusTo(widget); };
+
+    bool found  = false;
+    for(auto& widget : m_Widgets) {
+        if(found) {
+            if(try_focus(widget.get())) {
+                return;
+            }
+        }
+        // looking for the originally focused element
+        else if (m_KeyboardFocusWidget == nullptr || widget.get() == m_KeyboardFocusWidget) {
+            found = true;
+        }
+    }
+
+    // Did not find a focusable widget. Try again from the start.
+    for(auto& widget : m_Widgets) {
+        if (try_focus(widget.get())) {
+            return;
+        }
+    }
+}
+
+void cInterfaceWindow::ClearKeyboardOnlyFocus()
+{
+    if(m_KeyboardFocusWidget && m_KeyboardFocusWidget->IsKeyboardOnlyFocus())
+        SetFocusTo(nullptr);
 }
 
 bool cInterfaceWindow::SetFocusTo(cUIWidget* widget)
@@ -695,32 +723,68 @@ void cInterfaceWindow::push_error(std::string text) {
     window_manager().PushError(std::move(text));
 }
 
-void cInterfaceWindow::TabFocus()
+std::vector<std::size_t> reading_order(const std::vector<SDL_Rect>& rects)
 {
-    if(m_Widgets.empty())
-        return;
+    std::vector<std::size_t> by_top(rects.size());
+    for(std::size_t i = 0; i < rects.size(); ++i) by_top[i] = i;
+    std::stable_sort(by_top.begin(), by_top.end(), [&](std::size_t a, std::size_t b) {
+        if(rects[a].y != rects[b].y) return rects[a].y < rects[b].y;
+        return rects[a].x < rects[b].x;
+    });
 
-    // find focused element
-    bool found  = false;
-    for(auto& widget : m_Widgets) {
-        if(found) {
-            if( SetFocusTo(widget.get())) {
-                return;
-            }
+    std::vector<std::size_t> order;
+    order.reserve(rects.size());
+    std::size_t row_start = 0;
+    while(row_start < by_top.size()) {
+        const SDL_Rect& first = rects[by_top[row_start]];
+        std::size_t row_end = row_start + 1;
+        while(row_end < by_top.size() && rects[by_top[row_end]].y < first.y + std::max(1, first.h / 2)) {
+            ++row_end;
         }
-        // looking for the originally focused element
-        else if (m_KeyboardFocusWidget == nullptr || widget.get() == m_KeyboardFocusWidget) {
-            found = true;
+        std::stable_sort(by_top.begin() + row_start, by_top.begin() + row_end,
+                         [&](std::size_t a, std::size_t b) { return rects[a].x < rects[b].x; });
+        order.insert(order.end(), by_top.begin() + row_start, by_top.begin() + row_end);
+        row_start = row_end;
+    }
+    return order;
+}
+
+void cInterfaceWindow::TabFocus(bool backwards)
+{
+    // only widgets that can take the focus count for the rows, so that a large picture does not make one row of
+    // everything next to it
+    std::vector<cUIWidget*> candidates;
+    std::vector<SDL_Rect> rects;
+    for(auto& widget : m_Widgets) {
+        if(!widget->CanTakeFocus()) continue;
+        candidates.push_back(widget.get());
+        rects.push_back(SDL_Rect{widget->GetXPos(), widget->GetYPos(), widget->GetWidth(), widget->GetHeight()});
+    }
+    auto order = reading_order(rects);
+
+    // where the focus is now. Without one, start before the first widget (or after the last one when going back).
+    const std::size_t count = order.size();
+    std::size_t current = count;
+    for(std::size_t i = 0; i < count; ++i) {
+        if(candidates[order[i]] == m_KeyboardFocusWidget) {
+            current = i;
+            break;
         }
     }
 
-    // Did not find a focusable widget. Try again from the start.
-    for(auto& widget : m_Widgets) {
-        if (SetFocusTo(widget.get())) {
+    for(std::size_t step = 1; step <= count; ++step) {
+        std::size_t index;
+        if(current == count) {
+            index = backwards ? count - step : step - 1;
+        } else {
+            index = backwards ? (current + count - step) % count : (current + step) % count;
+        }
+        cUIWidget* widget = candidates[order[index]];
+        if(widget->IsHidden() || widget->IsDisabled())
+            continue;
+        if(widget == m_KeyboardFocusWidget || SetFocusTo(widget))
             return;
-        }
     }
-    // There really is none!
 }
 
 void cInterfaceWindow::AddKeyCallback(SDL_Keycode key, std::function<void()> callback)
