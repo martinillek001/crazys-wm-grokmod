@@ -40,7 +40,9 @@ namespace save_format {
     /// 3: stage 2a, the workshop: the crafts of the arena and the farm move to a building of their own
     /// 4: stage 2c, the law, debts and slavery: the bank deposit becomes gold on hand (the moneylender's savings are
     ///    not safe), the suspicion is no longer negative
-    constexpr int CURRENT = 4;
+    /// 5: stage R2, the class of a brothel and the standard of the rooms: brothels start as harbour dives, the rooms
+    ///    of each building are refitted to the accommodation its girls have
+    constexpr int CURRENT = 5;
 
     /// The format of the save with this root element, or -1 if it is not a save of this game.
     int format_of(const tinyxml2::XMLElement& root);

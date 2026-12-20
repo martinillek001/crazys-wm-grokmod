@@ -49,6 +49,22 @@ function wm.JudgeBribeChance() end
 --- Stage 2c: carries out the court's sentence: 0 pay the fine, 1 give up the girl, 2 bribe the judge. Returns the text.
 ---@return string
 function wm.CourtSentence(choice) end
+--- Stage R2: the customer whose note to the player is past due, e.g. "a docker"; "" if there is none.
+---@return string
+function wm.CustomerDebtWho() end
+--- Stage R2: what that customer owes, the penalty included.
+---@return number
+function wm.CustomerDebtAmount() end
+--- Stage R2: 1 if the player has a gang to send, else 0.
+---@return number
+function wm.CustomerDebtCanCollect() end
+--- Stage R2: 1 if the debt is big enough to take the debtor's daughter as a debt slave, else 0.
+---@return number
+function wm.CustomerDebtCanTakeDaughter() end
+--- Stage R2: deals with the debtor: 0 sell the note to the moneylender, 1 send a gang, 2 take his daughter, 3 forgive
+--- him. Returns the text.
+---@return string
+function wm.CustomerDebtResolve(choice) end
 function wm.GivePlayerRandomSpecialItem() end
 
 -- Player inventory

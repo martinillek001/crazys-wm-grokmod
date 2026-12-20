@@ -14,6 +14,7 @@
  */
 
 #include "Law.h"
+#include "Establishment.h"
 #include <algorithm>
 #include <sstream>
 #include "IGame.h"
@@ -212,6 +213,7 @@ std::string sentence(int choice) {
     std::stringstream ss;
     const long fine = court_fine();
     sGirl* girl = choice == GIVE_GIRL ? scapegoat() : nullptr;
+    bool convicted = true;
     if (choice == GIVE_GIRL && girl) {
         // she takes the blame and goes to prison, from where you can buy her out later
         ss << girl->FullName() << " takes the blame and goes to prison. You can buy her out there later.";
@@ -230,6 +232,7 @@ std::string sentence(int choice) {
         g_Game->gold().fines(bribe);
         if (g_Dice.percent(judge_bribe_chance())) {
             ss << "The judge pockets your " << bribe << " gold and finds no evidence worth the name.";
+            convicted = false;
         } else {
             g_Game->gold().fines(fine);
             ss << "The judge takes your " << bribe << " gold and fines you " << fine << " gold anyway.";
@@ -247,6 +250,11 @@ std::string sentence(int choice) {
     } else {
         g_Game->gold().fines(fine);
         ss << "You pay the court's fine of " << fine << " gold.";
+    }
+    // stage R2: the nobility does not come to a house the court convicted
+    if (convicted) {
+        const std::string fall = establishment::court_sentence();
+        if (!fall.empty()) ss << " " << fall;
     }
     cPlayer& player = g_Game->player();
     if (player.suspicion() > AFTER_COURT_SUSPICION) player.suspicion(AFTER_COURT_SUSPICION - player.suspicion());

@@ -33,6 +33,7 @@
 #include "cTariff.h"
 #include "Moneylender.h"
 #include "Law.h"
+#include "CustomerDebts.h"
 #include "cInventory.h"
 #include "sStorage.h"
 #include "Inventory.h"
@@ -122,6 +123,20 @@ static const luaL_Reg funx [] = {
         { "CourtSentence",               [](lua_State* L) -> int {
             int choice = luaL_checkinteger(L, 1);
             lua_pushstring(L, law::sentence(choice).c_str());
+            return 1;
+        }},
+        // stage R2: a customer who did not pay his note
+        { "CustomerDebtWho",             [](lua_State* L) -> int {
+            auto& book = g_Game->debt_book();
+            lua_pushstring(L, book.HasPending ? book.Pending.Who.c_str() : "");
+            return 1;
+        }},
+        { "CustomerDebtAmount",          cify_no_arg([](){ auto& b = g_Game->debt_book(); return b.HasPending ? b.Pending.Amount : 0; })},
+        { "CustomerDebtCanCollect",      cify_no_arg([](){ return g_Game->debt_book().can_collect() ? 1 : 0; })},
+        { "CustomerDebtCanTakeDaughter", cify_no_arg([](){ return g_Game->debt_book().can_take_daughter() ? 1 : 0; })},
+        { "CustomerDebtResolve",         [](lua_State* L) -> int {
+            int choice = luaL_checkinteger(L, 1);
+            lua_pushstring(L, g_Game->debt_book().resolve(choice).c_str());
             return 1;
         }},
         { "GameOver",                    cLuaScript::GameOver},

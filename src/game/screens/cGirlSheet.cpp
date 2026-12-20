@@ -358,8 +358,12 @@ namespace {
                                      "A gang on the Watching Girls mission finds out how much gold she has."));
         }
         home.rows.push_back(fact("Accommodation", cGirls::Accommodation(girl.m_AccLevel)));
-        home.rows.push_back(fact("Costs", std::to_string((girl.is_slave() ? 5 : 20) * (girl.m_AccLevel + 1)) +
-                                          " gold a week"));
+        home.rows.push_back(fact("Costs", std::to_string(cGirls::AccommodationCost(girl)) + " gold a week"));
+        if (girl.m_Building) {
+            home.rows.push_back(fact("Best room", cGirls::Accommodation(girl.m_Building->max_accommodation()),
+                                     ESheetTone::NEUTRAL, "The rooms of her building allow no better accommodation. "
+                                     "Refit them in the building setup."));
+        }
         home.rows.push_back(fact("She prefers", cGirls::Accommodation(cGirls::PreferredAccom(girl)),
                                  ESheetTone::NEUTRAL, "The marker on the accommodation slider."));
         page.sections.push_back(home);

@@ -71,8 +71,15 @@ public:
     static constexpr double FAME_PRICE_DIVISOR = 45.0;
 private:
     void load_from_xml_internal(const tinyxml2::XMLElement& source, const std::string& file_name) override;
+    /// Stage R2: what happened with the customers of a shift, for her message.
+    struct sTally {
+        int TooPoor = 0;        ///< customers who could not afford her and left
+        int Debtors = 0;        ///< customers who took her without the money and signed a note
+        int Debt = 0;           ///< ...for this much, the penalty included
+        double Discount = 1.0;  ///< the lowest share of her price a house of class paid for her (grade_factor)
+    };
     void HandleCustomer(cGirlShift& shift, sGirl& girl, cBuilding& brothel, int& num_slept_with, int& oral_score,
-                        std::array<int, NUM_SKILLS>& acts, double price) const;
+                        std::array<int, NUM_SKILLS>& acts, double price, sTally& tally) const;
 
     /// TODO get rid of this ugly workaround
     std::string m_CacheShortName;

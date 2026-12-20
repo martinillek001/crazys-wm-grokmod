@@ -29,6 +29,7 @@
 #include "CLog.h"
 #include "traits/ITraitSpec.h"
 #include "cGirlSheet.h"
+#include "Establishment.h"
 
 extern bool g_AllTogle;
 
@@ -141,11 +142,7 @@ void cScreenGirlDetails::init(bool back)
         SliderRange(m_AccomSlider_id, 0, 9, m_SelectedGirl->m_AccLevel, 1);
         SliderMarker(m_AccomSlider_id, cGirls::PreferredAccom(*m_SelectedGirl));
     }
-    if (m_AccomValue_id != -1)
-    {
-        ss.str(""); ss << "Accommodation: " << cGirls::Accommodation(m_SelectedGirl->m_AccLevel);
-        EditTextItem(ss.str(), m_AccomValue_id);
-    }
+    update_accommodation_text();
     DisableWidget(m_InteractBtn_id, (g_Game->GetTalkCount() <= 0));
     if (m_InteractCount_id >= 0)
     {
@@ -256,14 +253,22 @@ void cScreenGirlDetails::init(bool back)
 
 void cScreenGirlDetails::set_accomodation(int value)
 {
-    m_SelectedGirl->m_AccLevel = value;
+    // stage R2: no better room than her building has; the slider goes back to the best one
+    m_SelectedGirl->m_AccLevel = establishment::allowed_accommodation(*m_SelectedGirl, value);
     SliderRange(m_AccomSlider_id, 0, 9, m_SelectedGirl->m_AccLevel, 1);
-    if (m_AccomValue_id != -1)
-    {
-        ss.str(""); ss << "Accommodation: " << cGirls::Accommodation(value);
-        EditTextItem(ss.str(), m_AccomValue_id);
-    }
+    update_accommodation_text();
     init(true);
+}
+
+void cScreenGirlDetails::update_accommodation_text()
+{
+    if (m_AccomValue_id == -1) return;
+    ss.str(""); ss << "Accommodation: " << cGirls::Accommodation(m_SelectedGirl->m_AccLevel);
+    if (m_SelectedGirl->m_Building && m_SelectedGirl->m_AccLevel >= m_SelectedGirl->m_Building->max_accommodation() &&
+        m_SelectedGirl->m_AccLevel < 9) {
+        ss << " (best room)";
+    }
+    EditTextItem(ss.str(), m_AccomValue_id);
 }
 
 void cScreenGirlDetails::set_house_percentage(int value)

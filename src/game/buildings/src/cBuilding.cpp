@@ -108,6 +108,8 @@ void cBuilding::BeginWeek()
     // reset the data
     m_Happiness = m_MiscCustomers = m_TotalCustomers = 0;
     m_RejectCustomersRestrict = m_RejectCustomersDisease = 0;
+    m_ServedByClass[0] = m_ServedByClass[1] = m_ServedByClass[2] = 0;
+    m_PriceTooHigh = m_NewDebtors = m_NewDebt = 0;
 
     m_HasDoneEncounter = false;
     m_Finance.zero();
@@ -422,6 +424,11 @@ void cBuilding::add_girl(std::shared_ptr<sGirl> girl, bool keep_job)
         auto_rest::clear(*girl);
     }
     girl->FixFreeTimeJobs();
+    // stage R2: she gets a room of this building
+    if (establishment::fit_accommodation(*girl)) {
+        girl->AddMessage("${name} moved to " + name() + ", which has no better rooms: her accommodation is now " +
+                         cGirls::Accommodation(girl->m_AccLevel) + ".", EImageBaseType::PROFILE, EVENT_WARNING);
+    }
     m_Girls->AddGirl(std::move(girl));
 }
 
@@ -516,6 +523,11 @@ void cBuilding::save_settings_xml(tinyxml2::XMLElement& root) const
     root.SetAttribute("Encounter", m_HasDoneEncounter);
     if (m_PlayOnCredit) root.SetAttribute("PlayOnCredit", true);
     if (m_ClosedWeeks > 0) root.SetAttribute("ClosedWeeks", m_ClosedWeeks);
+    // stage R2
+    if (m_Class != establishment::EClass::DIVE) root.SetAttribute("Class", static_cast<int>(m_Class));
+    if (m_Equipment != 0) root.SetAttribute("Equipment", m_Equipment);
+    if (m_RoomsStandard != establishment::ERooms::PLAIN)
+        root.SetAttribute("RoomsStandard", static_cast<int>(m_RoomsStandard));
 
     for(auto& forbidden : m_ForbiddenSexType) {
         PushNewElement(root, "ForbiddenSex").SetText(get_skill_name(forbidden));
@@ -549,6 +561,11 @@ void cBuilding::load_settings_xml(const tinyxml2::XMLElement& root)
     m_AutoRestGirls = root.BoolAttribute("AutoRestGirls", false);
     m_PlayOnCredit = root.BoolAttribute("PlayOnCredit", false);
     m_ClosedWeeks = root.IntAttribute("ClosedWeeks", 0);
+    m_Class = static_cast<establishment::EClass>(
+            std::max(0, std::min(establishment::NUM_CLASSES - 1, root.IntAttribute("Class", 0))));
+    m_Equipment = root.UnsignedAttribute("Equipment", 0) & establishment::ALL_EQUIPMENT;
+    m_RoomsStandard = static_cast<establishment::ERooms>(
+            std::max(0, std::min(establishment::NUM_ROOM_STANDARDS - 1, root.IntAttribute("RoomsStandard", 0))));
     set_auto_rest_thresholds(root.IntAttribute("AutoRestStart", auto_rest::START_TIREDNESS),
                              root.IntAttribute("AutoRestEnd", auto_rest::END_TIREDNESS));
 
@@ -1810,12 +1827,25 @@ void cBuilding::end_of_week_update(sGirl& girl) {
     // Natural healing, 2% health and 4% tiredness per day
     girl.upd_base_stat(STAT_HEALTH, g_Game->settings().get_integer(settings::BALANCING_HEALTH_REGAIN), false);
     girl.upd_base_stat(STAT_TIREDNESS, -g_Game->settings().get_integer(settings::BALANCING_FATIGUE_REGAIN), false);
+    // stage R2: the baths
+    if (has_equipment(establishment::BATHS)) {
+        girl.upd_base_stat(STAT_HEALTH, establishment::BATH_HEALTH, false);
+        girl.upd_base_stat(STAT_TIREDNESS, -establishment::BATH_TIREDNESS, false);
+    }
+}
+
+int cBuilding::max_accommodation() const {
+    return establishment::rooms_data(m_RoomsStandard).MaxAccommodation;
 }
 
 void cBuilding::handle_accommodation(sGirl& girl) {
+    // stage R2: no better room than the building has
+    if (establishment::fit_accommodation(girl)) {
+        girl.AddMessage("${name}'s accommodation is now " + cGirls::Accommodation(girl.m_AccLevel) +
+                        ": " + name() + " has no better rooms.", EImageBaseType::PROFILE, EVENT_WARNING);
+    }
     // Gold per accommodation level
-    int gold = (girl.is_slave() ? 0 : 15) + 10 * (girl.m_AccLevel + 1);
-    m_Finance.girl_support(gold);
+    m_Finance.girl_support(cGirls::AccommodationCost(girl));
 
     int preferredaccom = cGirls::PreferredAccom(girl);    // what she wants/expects
     int mod = girl.m_AccLevel - preferredaccom;

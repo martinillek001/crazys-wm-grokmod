@@ -381,7 +381,8 @@ namespace {
 }
 
 TEST_CASE("law measurement: raids come with crime, more with kidnapping and torture, and none without") {
-    constexpr int RUNS = 3;
+    // 6 runs: with 3, the average of the dark games fell below 4 about once in ten
+    constexpr int RUNS = 6;
     double clean = 0, extortion = 0, dark = 0, confiscations = 0;
     for (int run = 0; run < RUNS; ++run) {
         clean += law_year(false, false).raids;
@@ -847,7 +848,7 @@ TEST_CASE("save format 4: the bank deposit becomes gold on hand and the suspicio
 
     auto report = save_format::upgrade(*root);
     CHECK(report.From == 3);
-    CHECK(root->IntAttribute("SaveFormat") == 4);
+    CHECK(root->IntAttribute("SaveFormat") == save_format::CURRENT);
     CHECK(gold->DoubleAttribute("value") == doctest::Approx(1334));
     CHECK(root->IntAttribute("Bank") == 0);
     CHECK(player->IntAttribute("Suspicion") == 0);

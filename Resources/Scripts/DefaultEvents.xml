@@ -11,4 +11,6 @@
     <Event Name="moneylender:assassin" Script="Moneylender.lua" Function="Assassin" />
     <!-- Stage 2c: a raid at high suspicion that found slaves without papers or signs of torture ends in court. -->
     <Event Name="law:court" Script="Court.lua" Function="Court" />
+    <!-- Stage R2: a customer who signed a note at your brothel did not pay it in time. -->
+    <Event Name="debt:customer" Script="DebtCollection.lua" Function="Overdue" />
 </EventMapping>

@@ -113,7 +113,7 @@ public:
     /// `customer_class` is 1 rich, 2 middle, 3 poor.
     static int refinement_happiness_mod(int refinement, int customer_class);
     /// Extra pay a rich client adds for a refined girl.
-    static int refinement_price_bonus(int price, int refinement, int customer_class);
+    static int refinement_price_bonus(int price, int refinement, int customer_class, double max_share = 0.25);
     static double GetAverageOfNSxSkills(const sGirl& girl);    // `J` added
 
     static bool PossiblyGainNewTrait(sGirl& girl, const std::string& Trait, int Amount, const std::string& Message, sImagePreset image = EImageBaseType::PROFILE, EEventType eventtype = EVENT_GAIN_TRAIT);
@@ -200,6 +200,8 @@ public:
     static bool detect_disease_in_customer(cBuilding * brothel, sGirl& girl, sCustomer * Cust, double mod = 0.0);
 
     static std::string Accommodation(int acc);
+    /// The weekly cost of her accommodation: what `cBuilding::handle_accommodation` pays.
+    static int AccommodationCost(const sGirl& girl);
     static int PreferredAccom(const sGirl& girl);
     static std::string catacombs_look_for(int girls, int items, int beast);
 

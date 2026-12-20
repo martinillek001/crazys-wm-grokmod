@@ -30,11 +30,19 @@ public:
 
     void buy_rooms();
     void buy_potions(int buypotions);
+    // stage R2
+    void refit_rooms();
+    void upgrade_class();
+    void downgrade_class();
+    void buy_equipment(unsigned equipment);
 
 private:
     void setup_callbacks() override;
     void set_sex_type_allowed(SKILLS sex_type, bool is_forbidden);
     void update_auto_rest_widgets();
+    void update_rooms_widgets();
+    void update_class_widgets();
+    int new_rooms_cost() const;
 
     struct STCB {
         int id;

@@ -27,7 +27,7 @@
 <Button     Name="GalleryButton"        Label="View Gallery" Icon="eye" Style="secondary"                     XPos="632"       YPos="976"      Width="200"     Height="45"     Transparency="true" PushWindow="Gallery" Tooltip="Gallery" TooltipText="All pictures of her."/>
 
 
-<Slider     Name="AccomSlider"                                              XPos="632"      YPos="916"      Width="300"     MinValue="0"    MaxValue="9" Value="1" Increment="1" LiveUpdate="true" Hidden="false" Disabled="false"  />
+<Slider     Name="AccomSlider"                                              XPos="632"      YPos="916"      Width="300"     MinValue="0"    MaxValue="9" Value="1" Increment="1" LiveUpdate="true" Hidden="false" Disabled="false" Tooltip="Accommodation" TooltipText="A better room makes her happier and a customer pays more for her. Her building's rooms set the best: refit them in the building setup." />
 <Text       Name="AccomValue"           Text="Accommodation: Very Poor"     XPos="632"      YPos="884"      Width="300"     Height="26"     FontSize="15"  />
 
 <Slider     Name="HousePercSlider"                                          XPos="956"      YPos="916"      Width="300"     MinValue="0"    MaxValue="100" Value="0" Increment="10" LiveUpdate="true" Hidden="false" Disabled="false"  />

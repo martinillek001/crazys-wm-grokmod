@@ -146,10 +146,11 @@ int cGirls::refinement_happiness_mod(int refinement, int customer_class)
     return 0;
 }
 
-int cGirls::refinement_price_bonus(int price, int refinement, int customer_class)
+int cGirls::refinement_price_bonus(int price, int refinement, int customer_class, double max_share)
 {
     if (customer_class != 1 || refinement <= 0) return 0;
-    return price * std::min(refinement, 100) / 400;     // up to +25% from rich clients
+    // up to +25% from rich clients; up to +50% in a brothel with private parlours (stage R2)
+    return (int)(price * std::min(refinement, 100) / 100.0 * max_share);
 }
 
 void cGirls::UpdateAskPrice(sGirl& girl, bool vari)
@@ -657,7 +658,7 @@ string cGirls::GetMoreDetailsString(const sGirl& girl, bool purchase)
     {
         ss << "\n \nAccommodation: \t";
         ss << Accommodation(girl.m_AccLevel);
-        ss << "\nCost per turn: \t" << ((girl.is_slave() ? 5 : 20) * (girl.m_AccLevel + 1)) << " gold.\n";
+        ss << "\nCost per turn: \t" << AccommodationCost(girl) << " gold.\n";
 
         //ss << "\nDetails:\n";
         //ss << AccommodationDetails(girl, girl.m_AccLevel);
@@ -3201,6 +3202,10 @@ void cGirls::GirlFucks(sGirl* girl, bool Day0Night1, sCustomer* customer, bool g
     else if (health > 30)    { STDchance /= (health - 25) / 5; }
     else /*if (health < 30)*/    { STDchance *= (35 - health) / 10; } //SIN: check not required
     if (STDchance < 0.1)    STDchance = 0.1;
+    // stage R2: the baths of her brothel halve her chance to catch a disease from a customer
+    double catchChance = STDchance;
+    if (girl->m_Building && girl->m_Building->has_equipment(establishment::BATHS))
+        catchChance = STDchance * establishment::BATH_DISEASE_PERCENT / 100.0;
 
     if (girl->has_active_trait(traits::AIDS) && customer->gain_trait(traits::AIDS, STDchance))
     {
@@ -3208,7 +3213,7 @@ void cGirls::GirlFucks(sGirl* girl, bool Day0Night1, sCustomer* customer, bool g
         customer->happiness(-100);
         enjoy -= 3;
     }
-    else if (customer->has_active_trait(traits::AIDS) && girl->gain_trait(traits::AIDS, STDchance))
+    else if (customer->has_active_trait(traits::AIDS) && girl->gain_trait(traits::AIDS, catchChance))
     {
         girl->AddMessage("${name} has caught the disease AIDS! She will likely die, but a rare cure can sometimes be found in the shop.", EImageBaseType::PROFILE, EVENT_DANGER);
         girl->happiness(-50);
@@ -3220,7 +3225,7 @@ void cGirls::GirlFucks(sGirl* girl, bool Day0Night1, sCustomer* customer, bool g
         customer->happiness(-40);
         enjoy -= 3;
     }
-    else if (customer->has_active_trait(traits::CHLAMYDIA) && girl->gain_trait(traits::CHLAMYDIA, STDchance))
+    else if (customer->has_active_trait(traits::CHLAMYDIA) && girl->gain_trait(traits::CHLAMYDIA, catchChance))
     {
         girl->AddMessage("${name} has caught the disease Chlamydia! A cure can sometimes be found in the shop.", EImageBaseType::PROFILE, EVENT_DANGER);
         girl->happiness(-30);
@@ -3233,7 +3238,7 @@ void cGirls::GirlFucks(sGirl* girl, bool Day0Night1, sCustomer* customer, bool g
         customer->happiness(-50);
         enjoy -= 3;
     }
-    else if (customer->has_active_trait(traits::SYPHILIS) && girl->gain_trait(traits::SYPHILIS, STDchance))
+    else if (customer->has_active_trait(traits::SYPHILIS) && girl->gain_trait(traits::SYPHILIS, catchChance))
     {
         girl->AddMessage("${name} has caught the disease Syphilis! This can be deadly, but a cure can sometimes be found in the shop.", EImageBaseType::PROFILE, EVENT_DANGER);
         girl->happiness(-30);
@@ -3246,7 +3251,7 @@ void cGirls::GirlFucks(sGirl* girl, bool Day0Night1, sCustomer* customer, bool g
         customer->happiness(-30);
         enjoy -= 3;
     }
-    else if (customer->has_active_trait(traits::HERPES) && girl->gain_trait(traits::HERPES, STDchance))
+    else if (customer->has_active_trait(traits::HERPES) && girl->gain_trait(traits::HERPES, catchChance))
     {
         girl->AddMessage("${name} has caught the disease Herpes! A cure can sometimes be found in the shop.", EImageBaseType::PROFILE, EVENT_DANGER);
         girl->happiness(-30);
@@ -3696,6 +3701,11 @@ bool cGirls::girl_has_matron(const sGirl& girl, int shift)
         return girl.m_Building->matron_on_shift(shift);
     }
     return false;
+}
+
+int cGirls::AccommodationCost(const sGirl& girl)
+{
+    return (girl.is_slave() ? 0 : 15) + 10 * (girl.m_AccLevel + 1);
 }
 
 string cGirls::Accommodation(int acc)

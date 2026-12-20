@@ -30,6 +30,8 @@
 #include "cRival.h"
 #include "Law.h"
 #include "Moneylender.h"
+#include "CustomerDebts.h"
+#include "Establishment.h"
 #include "cObjectiveManager.hpp"
 #include "buildings/cBuildingManager.h"
 #include "buildings/cDungeon.h"
@@ -196,6 +198,7 @@ std::vector<long long> cScreenPlayerOffice::signature() const
 {
     return {(long long)g_Game->get_weeks_played(), g_Game->gold().ival(), g_Game->GetBankMoney(),
             g_Game->moneylender().Overdue + g_Game->moneylender().Debt,
+            g_Game->debt_book().total(),
             g_Game->GetTalkCount(), (long long)(std::intptr_t)window_manager().GetActiveBuilding(),
             g_Game->buildings().num_buildings(), get_total_player_girls(), g_Game->gang_manager().GetNumGangs(),
             g_Game->dungeon().GetNumGirls() + g_Game->dungeon().GetNumCusts(), g_Game->CanWalkAround() ? 1 : 0};
@@ -308,7 +311,9 @@ sOfficeContent cScreenPlayerOffice::build()
         sOfficeBuilding row;
         row.name = building->name();
         row.icon = hud_building_icon(building->type());
-        row.type = type_name(building->type());
+        // stage R2: a brothel shows its class
+        row.type = building->type() == BuildingType::BROTHEL
+                   ? establishment::class_data(building->brothel_class()).Name : type_name(building->type());
         row.active = building == active;
         row.girls = building->num_girls();
         row.rooms = building->num_rooms();
@@ -820,6 +825,16 @@ sOfficeCard cScreenPlayerOffice::player_card()
             }
             card.lines.push_back(line("Debt", with_thousands(lender.Overdue + lender.Debt), kit_color::LOSS,
                                       kit_color::LOSS, why));
+        }
+    }
+    {
+        // stage R2: the customers who signed a note
+        const sDebtBook& book = g_Game->debt_book();
+        if (book.count() > 0) {
+            card.lines.push_back(line("Customers owe", with_thousands(book.total()) + " (" +
+                                      plural(book.count(), "note", "notes") + ")", kit_color::GAIN, kit_color::TEXT_300,
+                                      "Customers who could not pay the full price signed a note for the rest and half "
+                                      "again. Most pay within four weeks; the rest you sell, collect or forgive."));
         }
     }
     card.lines.push_back(line("Disposition", g_Game->player().disposition_text(), kit_color::INFO));

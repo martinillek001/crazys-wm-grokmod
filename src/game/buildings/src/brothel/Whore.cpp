@@ -18,6 +18,8 @@
 */
 
 #include "BrothelJobs.h"
+#include "Establishment.h"
+#include "CustomerDebts.h"
 
 #include "buildings/cBuildingManager.h"
 #include "character/cCustomers.h"
@@ -209,6 +211,7 @@ void cWhoreJob::JobProcessing(sGirl& girl, cGirlShift& shift) const {
     if (!bStreetWork && LoopCount > g_Game->GetNumCustomers()) LoopCount = g_Game->GetNumCustomers();
 
     std::array<int, NUM_SKILLS> acts{};     // how often she did each act this shift, for the practice
+    sTally tally;
     for (int i = 0; i < LoopCount; i++)    // Go through all customers
     {
         // WD:    Move exit test to top of loop
@@ -219,7 +222,7 @@ void cWhoreJob::JobProcessing(sGirl& girl, cGirlShift& shift) const {
         // Stop if she has worked the bare minimum and tiredness is high enough to get a warning, pushing too hard is bad for the business too
         if ((girl.tiredness() > 80 || girl.health() < 20) && num_slept_with >= 2) break;
 
-        HandleCustomer(shift, girl, shift.building(), num_slept_with, oral_score, acts, price);
+        HandleCustomer(shift, girl, shift.building(), num_slept_with, oral_score, acts, price, tally);
     }
 
     // WD:    Reduce number of availabe customers for next whore
@@ -245,7 +248,23 @@ void cWhoreJob::JobProcessing(sGirl& girl, cGirlShift& shift) const {
     ss.str("");
     ss << "${name} saw " << num_slept_with << " customers this shift.";
     if (!bStreetWork && g_Game->GetNumCustomers() == 0)    { ss << "\n \nThere were no more customers left."; }
+    else if (tally.TooPoor > 0 && num_slept_with < NumCusts) {
+        // stage R2: the customers ask the price first
+        ss << "\n \n" << tally.TooPoor << (tally.TooPoor == 1 ? " customer" : " customers")
+           << " could not afford her and left.";
+    }
     else if (num_slept_with < NumCusts)        { ss << "\n \nShe ran out of customers who like her."; }
+    if (tally.Debtors > 0) {
+        ss << "\n" << tally.Debtors << (tally.Debtors == 1 ? " customer" : " customers")
+           << " took her without the money to pay and signed a note: " << tally.Debt << " gold, due in "
+           << customer_debts::DUE_WEEKS << " weeks.";
+    }
+    if (tally.Discount < 1.0) {
+        const auto& data = establishment::class_data(shift.building().brothel_class());
+        ss << "\nThe guests of a " << data.Name << " would not pay her full price: she is below grade "
+           << establishment::grade_letter(data.MinGrade) << " (-" << int((1.0 - tally.Discount) * 100 + 0.5)
+           << "%).";
+    }
     summary += ss.str();
 
     girl.AddMessage(summary, EImageBaseType::PROFILE, shift.is_night_shift() ? EVENT_NIGHTSHIFT : EVENT_DAYSHIFT);
@@ -273,7 +292,7 @@ void cWhoreJob::JobProcessing(sGirl& girl, cGirlShift& shift) const {
 }
 
 void cWhoreJob::HandleCustomer(cGirlShift& shift, sGirl& girl, cBuilding& brothel, int& num_slept_with, int& oral_score,
-                               std::array<int, NUM_SKILLS>& acts, double price) const {
+                               std::array<int, NUM_SKILLS>& acts, double price, sTally& tally) const {
     std::stringstream m_FuckMessage;
 
     // her price at grade C (see JobProcessing); the act he asks for sets M below
@@ -322,7 +341,8 @@ void cWhoreJob::HandleCustomer(cGirlShift& shift, sGirl& girl, cBuilding& brothe
 
 
     // the price times M of her performance in the act he asks for: the skill of the act counts the most
-    pay = std::max(1, (int)std::lround(pay * income::multiplier(act_performance(girl, girl.get_skill(SexType), false))));
+    const double act_perf = act_performance(girl, girl.get_skill(SexType), false);
+    pay = std::max(1, (int)std::lround(pay * income::multiplier(act_perf)));
 
     // WD:    Consolidate GROUP Sex Calcs here
     //        adjust price by number of parcitipants
@@ -335,22 +355,31 @@ void cWhoreJob::HandleCustomer(cGirlShift& shift, sGirl& girl, cBuilding& brothe
         // pay += (int)((float)(pay*(Cust.m_Amount))*0.7f);
     }
 
-    // rich clients pay extra for a girl with class
+    // rich clients pay extra for a girl with class (more with private parlours, stage R2)
     if (!bStreetWork)
-        pay += cGirls::refinement_price_bonus(pay, girl.refinement(), Cust.m_Class);
+        pay += cGirls::refinement_price_bonus(pay, girl.refinement(), Cust.m_Class,
+                                              establishment::refinement_share(brothel));
+
+    // stage R2: a better room and a better house are worth more to him; a house of class pays less for a girl below
+    // its grade
+    if (!bStreetWork) {
+        pay = std::max(1, (int)std::lround(pay * establishment::room_price_factor(girl.m_AccLevel) *
+                                           establishment::price_factor(brothel.brothel_class(), act_perf)));
+        const double grade = establishment::grade_factor(brothel.brothel_class(), act_perf);
+        if (grade < 1.0) tally.Discount = std::min(tally.Discount, grade);
+    }
 
     // WD: Has the customer have enough money
     bCustCanPay = Cust.m_Money >= pay;
 
-    // WD:    TRACE Customer Money = {Cust->m_Money}, Pay = {pay}, Can Pay = {bCustCanPay}
-
-    // WD:    If the customer doesn't have enough money, he will only sleep with her if he is stupid
+    // Stage R2: the customer asks the price first. One who cannot pay for her leaves, and she tries the next one;
+    // only a stupid (or drunk) one takes her anyway (and then owes the house the rest). This used to give him the
+    // missing gold ("hack to avoid many newcustomer() calls"), so that the customers' money never mattered.
     if (!bCustCanPay && !shift.chance((50 - Cust.intelligence()) / 5))
     {
-        //continue;
-        // WD: Hack to avoid many newcustomer() calls
-        Cust.m_Money += pay;
-        bCustCanPay = true;
+        if (!bStreetWork) ++brothel.m_PriceTooHigh;
+        ++tally.TooPoor;
+        return;
     }
 
     // test for specific girls
@@ -549,6 +578,7 @@ void cWhoreJob::HandleCustomer(cGirlShift& shift, sGirl& girl, cBuilding& brothe
 
     num_slept_with++;
     if (!bStreetWork) brothel.m_Filthiness++;
+    if (!bStreetWork && Cust.m_Class >= 1 && Cust.m_Class <= 3) ++brothel.m_ServedByClass[Cust.m_Class - 1];
 
     // update how happy the customers are on average (the street's customers are not the brothel's)
     if (!bStreetWork) brothel.m_Happiness += Cust.happiness();
@@ -587,6 +617,21 @@ void cWhoreJob::HandleCustomer(cGirlShift& shift, sGirl& girl, cBuilding& brothe
                 m_FuckMessage << "ran off. There were no guards!";
                 pay = 0;
             }
+        }
+        else if (!bStreetWork && !Cust.m_IsWoman)
+        {
+            // stage R2: he pays what he has and signs a note for the rest and a penalty
+            const int missing = pay - (int)Cust.m_Money;
+            pay = (int)Cust.m_Money;
+            Cust.m_Money = 0;
+            const int note = g_Game->debt_book().add(Cust.m_Class, missing, brothel.name());
+            ++brothel.m_NewDebtors;
+            brothel.m_NewDebt += note;
+            ++tally.Debtors;
+            tally.Debt += note;
+            m_FuckMessage << " The customer could not pay the full price: he paid " << pay
+                          << " gold and signed a note for the other " << missing << " and a penalty, " << note
+                          << " gold in all.";
         }
         else
         {
