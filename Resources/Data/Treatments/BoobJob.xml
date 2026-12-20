@@ -3,9 +3,10 @@
     <Description>
         She will undergo surgery to "enhance" her bust.
         *(Takes up to 3 turns per level, less if a Nurse is on duty)
+        Costs 300 gold, paid when the operation starts.
     </Description>
 
-    <Surgery Duration="3" />
+    <Surgery Duration="3" Price="300" />
 
     <Messages>
         <Message Name="surgery">

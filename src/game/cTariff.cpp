@@ -43,7 +43,9 @@ double cTariff::slave_base_price(sGirl& girl) const
     for (int i = 0; i < NUM_SKILLS; i++)                // add to that the sum of her skills
     {
         int skill = girl.get_skill(i);
-        cost += i;
+        // this used to add the index of the skill (231 in total, whatever her skills); 3/4 of the value keeps the
+        // average market price where it was (a market girl has about 300 skill points in total)
+        cost += 0.75 * skill;
         if(skill > 75) {
             cost += 2 * (skill - 75);
         }

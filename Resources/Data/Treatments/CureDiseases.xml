@@ -2,7 +2,10 @@
 <Treatment Name="Cure Diseases" ShortName="Cure" Title="Patient">
     <Description>
         She will try to get her diseases cured.
+        Costs 150 gold, paid when the treatment starts.
     </Description>
+
+    <Surgery Duration="0" Price="150" />
 
     <Outcomes>
         <LoseTrait Trait="Herpes">

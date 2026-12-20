@@ -2,9 +2,10 @@
 <Treatment Name="Liposuction" ShortName="Lipo" Title="Patient">
     <Description>
         She will undergo liposuction to "enhance" her figure.
+        Costs 300 gold, paid when the operation starts.
     </Description>
 
-    <Surgery Duration="5">
+    <Surgery Duration="5" Price="300">
         <TraitExclude Trait="Great Figure">${name} already has a Great Figure.</TraitExclude>
     </Surgery>
 

@@ -254,7 +254,10 @@ void cCustomers::GenerateCustomers(cBuilding& brothel, bool Day0Night1)
     else/*               */    ss << "You lost " << LostCustomers << " " << daynighttime << " customers due to the filthiness of your brothel.\n \n";
 
     // `J` Too much security will scare away customers
-    int ScareCustomers = int(brothel.security() / 500);    // this number will need to be tweaked a bit
+    // Security over 500 scares customers away. It was /500, so they fled only above 2000, which guards never reach
+    // (measured: 2 guards keep about 330, 3 guards about 430 and at most 1500); security above about 100 adds
+    // little protection, so 500 is clearly too much.
+    int ScareCustomers = int(brothel.security() / 100);
     ScareCustomers -= 4;    // less security could attract more customers (for good or bad)
     if (ScareCustomers < 0) ScareCustomers = (g_Dice % 3) * -1;
     if (ScareCustomers > 10) ScareCustomers += g_Dice%ScareCustomers;

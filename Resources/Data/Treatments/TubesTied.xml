@@ -3,9 +3,10 @@
     <Description>
         She will undergo surgery to make her sterile.
         *(Takes up to 5 turns, less if a Nurse is on duty)
+        Costs 150 gold, paid when the operation starts.
     </Description>
 
-    <Surgery Duration="5">
+    <Surgery Duration="5" Price="150">
         <TraitExclude Trait="Sterile">${name} is already Sterile.</TraitExclude>
     </Surgery>
 
