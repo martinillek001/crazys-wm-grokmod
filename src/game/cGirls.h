@@ -200,6 +200,8 @@ public:
     static bool detect_disease_in_customer(cBuilding * brothel, sGirl& girl, sCustomer * Cust, double mod = 0.0);
 
     static std::string Accommodation(int acc);
+    /// The weekly cost of her accommodation: what `cBuilding::handle_accommodation` pays.
+    static int AccommodationCost(const sGirl& girl);
     static int PreferredAccom(const sGirl& girl);
     static std::string catacombs_look_for(int girls, int items, int beast);
 

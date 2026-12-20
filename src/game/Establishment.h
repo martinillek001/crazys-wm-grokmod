@@ -54,6 +54,8 @@ namespace establishment {
         int MinGrade;
         /// the equipment the brothel needs before it can rise to this class
         unsigned Needs;
+        /// the guests pay this much for the same girl: they pay for the house too
+        double PriceFactor;
         const char* Description;
     };
     const sClassData& class_data(EClass c);
@@ -96,6 +98,9 @@ namespace establishment {
     /// What the customers of this class pay for a girl of this performance: 1, or a quarter less for each grade
     /// below the class's `MinGrade`, at least a quarter.
     double grade_factor(EClass c, double performance);
+    /// What the guests of this class pay for a girl of this performance, against a dive: the class's `PriceFactor` for
+    /// a girl of its grade or better, `grade_factor` for one below it (they do not pay for the house then).
+    double price_factor(EClass c, double performance);
     /// The customer in a better room pays more: +0% (accommodation 0 to 3), +10% (4, 5), +20% (6, 7), +30% (8, 9).
     double room_price_factor(int accommodation);
     /// The share of the refinement bonus of a rich customer (see `cGirls::refinement_price_bonus`).

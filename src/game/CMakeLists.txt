@@ -157,6 +157,7 @@ add_executable(WhoreMasterTest EXCLUDE_FROM_ALL ${AllWmObjects} unittest.cpp ../
         AutoRestTests.cpp
         SavesListTests.cpp
         SaveFormatTests.cpp
+        StageR2Tests.cpp
         Stage1FixesTests.cpp
         Stage2aTests.cpp
         Stage2bTests.cpp

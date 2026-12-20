@@ -360,14 +360,13 @@ void cWhoreJob::HandleCustomer(cGirlShift& shift, sGirl& girl, cBuilding& brothe
         pay += cGirls::refinement_price_bonus(pay, girl.refinement(), Cust.m_Class,
                                               establishment::refinement_share(brothel));
 
-    // stage R2: a better room is worth more to him; a house of class pays less for a girl below its grade
+    // stage R2: a better room and a better house are worth more to him; a house of class pays less for a girl below
+    // its grade
     if (!bStreetWork) {
-        pay = std::max(1, (int)std::lround(pay * establishment::room_price_factor(girl.m_AccLevel)));
+        pay = std::max(1, (int)std::lround(pay * establishment::room_price_factor(girl.m_AccLevel) *
+                                           establishment::price_factor(brothel.brothel_class(), act_perf)));
         const double grade = establishment::grade_factor(brothel.brothel_class(), act_perf);
-        if (grade < 1.0) {
-            pay = std::max(1, (int)std::lround(pay * grade));
-            tally.Discount = std::min(tally.Discount, grade);
-        }
+        if (grade < 1.0) tally.Discount = std::min(tally.Discount, grade);
     }
 
     // WD: Has the customer have enough money

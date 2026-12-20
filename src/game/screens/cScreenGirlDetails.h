@@ -52,6 +52,7 @@ public:
 
     void set_house_percentage(int value);
     void set_accomodation(int value);
+    void update_accommodation_text();
 
     sGirl* get_image_girl() override;
 

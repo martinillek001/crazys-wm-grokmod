@@ -28,12 +28,12 @@ namespace establishment {
 
 namespace {
     const std::array<sClassData, NUM_CLASSES> CLASSES = {{
-            {"Harbour Dive", 70, 25, 5, 0, 0.5, 0, 0,
+            {"Harbour Dive", 70, 25, 5, 0, 0.5, 0, 0, 1.0,
              "Dockers and sailors with little money: they do not mind the dirt, but few can pay for an expensive girl."},
-            {"Townhouse", 30, 60, 10, 8000, 1.0, 2, BATHS,
-             "Craftsmen and merchants: they pay for a good girl, but less for one below grade D."},
-            {"Noble Salon", 0, 40, 60, 25000, 2.0, 3, PARLOURS,
-             "The nobility: they can pay for the best girls, pay less for one below grade C and hate dirt."},
+            {"Townhouse", 30, 60, 10, 8000, 1.0, 2, BATHS, 1.15,
+             "Craftsmen and merchants pay 15% more for a girl of grade D or better, and less for one below it."},
+            {"Noble Salon", 0, 40, 60, 25000, 2.0, 3, PARLOURS, 1.3,
+             "The nobility pays 30% more for a girl of grade C or better and less for one below it, and hates dirt."},
     }};
 
     const sEquipmentData BATHS_DATA = {
@@ -112,6 +112,11 @@ double grade_factor(EClass c, double performance) {
     const int below = class_data(c).MinGrade - grade_of(performance);
     if (below <= 0) return 1.0;
     return std::max(0.25, 1.0 - 0.25 * below);
+}
+
+double price_factor(EClass c, double performance) {
+    const double grade = grade_factor(c, performance);
+    return grade < 1.0 ? grade : class_data(c).PriceFactor;
 }
 
 double room_price_factor(int accommodation) {

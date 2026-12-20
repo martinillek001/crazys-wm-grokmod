@@ -205,7 +205,7 @@ sCustomer cCustomers::GetCustomer(cBuilding& brothel)
 {
     sCustomer customer;
     int class_ = 3;
-    int level = g_Dice.d100();    // what working class are they
+    int level = g_Dice % 100;    // what working class are they (0 to 99: d100 gave the poor 1% too many)
     int rich = m_Rich, middle = m_Middle;
     if (brothel.type() == BuildingType::BROTHEL) {
         // stage R2: the class of the brothel decides who comes; the town's week moves it a little

@@ -1845,8 +1845,7 @@ void cBuilding::handle_accommodation(sGirl& girl) {
                         ": " + name() + " has no better rooms.", EImageBaseType::PROFILE, EVENT_WARNING);
     }
     // Gold per accommodation level
-    int gold = (girl.is_slave() ? 0 : 15) + 10 * (girl.m_AccLevel + 1);
-    m_Finance.girl_support(gold);
+    m_Finance.girl_support(cGirls::AccommodationCost(girl));
 
     int preferredaccom = cGirls::PreferredAccom(girl);    // what she wants/expects
     int mod = girl.m_AccLevel - preferredaccom;

@@ -381,7 +381,8 @@ namespace {
 }
 
 TEST_CASE("law measurement: raids come with crime, more with kidnapping and torture, and none without") {
-    constexpr int RUNS = 3;
+    // 6 runs: with 3, the average of the dark games fell below 4 about once in ten
+    constexpr int RUNS = 6;
     double clean = 0, extortion = 0, dark = 0, confiscations = 0;
     for (int run = 0; run < RUNS; ++run) {
         clean += law_year(false, false).raids;

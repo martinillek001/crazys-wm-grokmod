@@ -658,7 +658,7 @@ string cGirls::GetMoreDetailsString(const sGirl& girl, bool purchase)
     {
         ss << "\n \nAccommodation: \t";
         ss << Accommodation(girl.m_AccLevel);
-        ss << "\nCost per turn: \t" << ((girl.is_slave() ? 5 : 20) * (girl.m_AccLevel + 1)) << " gold.\n";
+        ss << "\nCost per turn: \t" << AccommodationCost(girl) << " gold.\n";
 
         //ss << "\nDetails:\n";
         //ss << AccommodationDetails(girl, girl.m_AccLevel);
@@ -3701,6 +3701,11 @@ bool cGirls::girl_has_matron(const sGirl& girl, int shift)
         return girl.m_Building->matron_on_shift(shift);
     }
     return false;
+}
+
+int cGirls::AccommodationCost(const sGirl& girl)
+{
+    return (girl.is_slave() ? 0 : 15) + 10 * (girl.m_AccLevel + 1);
 }
 
 string cGirls::Accommodation(int acc)

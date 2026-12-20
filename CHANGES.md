@@ -93,6 +93,51 @@ Willingness, growth, performance and earnings of the jobs, as decided in the job
 * **Measurements.** `WhoreMasterTest -tc="measure the earnings curve of the jobs" --no-skip` prints the earnings of
   every brothel job at E, C and A; `WM_YIELD_WEEKS=50` runs the yield measurement over a year.
 
+## Rebuild, stage R2: the class and the equipment of a brothel
+As decided in the study of the brothel's class and equipment (decisions 1-9). Saves become format 5.
+* **Customers carry real money and ask the price first.** A poor customer has 30-179 gold, a middle class one 90-389
+  (half again as much as before, so that a starting brothel keeps most of its income), a rich one 600-2,599. One who
+  cannot pay for the girl leaves, and she tries the next one; only a stupid or drunk one ((50 - intelligence) / 5 %)
+  takes her anyway. The old hack that gave every customer the gold he was missing is gone, so an expensive girl earns
+  her price only where the customers have the money. The customer's class roll used d100 (1-100), which gave the
+  poor 1% too many; fixed.
+* **Customers who cannot pay sign a note** (`CustomerDebts.h`) for the missing gold and half again, due in 4 weeks.
+  Each week a poor debtor pays with 25%, a middle class one with 50%, a rich one with 90% (the brothel's income). Of
+  the notes that are due, the biggest is for the player (`DebtCollection.lua`): sell it to the moneylender for half,
+  send a gang (half the time they find the gold; +1 suspicion), take his daughter as a debt slave with papers (from
+  300 gold; +3 suspicion and evil) or forgive him. The other notes are sold for half; an event nobody answered too.
+  The office shows what the customers owe.
+* **Three classes of brothel** (`Establishment.h`), bought once with a licence and without upkeep: the harbour dive
+  (70% poor, 25% middle class, 5% rich), the townhouse (30/60/10; 8,000 gold, needs baths) and the noble salon
+  (0/40/60; 25,000 gold, needs private parlours). The town's week moves the mix up to 10 points. The guests of a
+  townhouse pay 15% more for a girl of grade D or better, those of a salon 30% more for grade C or better: they pay
+  for the house too. A girl below the class's grade is not refused, but the guests pay nothing for the house and a
+  quarter less for each grade below, at least a quarter of her price. Filth drives the customers away half as much in a dive and twice as much in
+  a salon. A conviction in court (a fine, a girl or a failed bribe) takes the brothel of the highest class a step down
+  and its licence is lost; the player can also step down in the building setup. Rival classes come in stage 3.
+* **Equipment.** Baths (4,000 gold): the girls recover 8 health and 8 tiredness more a week and catch half as many
+  diseases from customers. Private parlours (6,000 gold): the rich pay up to 50% (not 25%) more for a refined girl.
+* **The rooms of every building** set the best accommodation of its girls: plain rooms up to Nice, cosy rooms up to
+  Great (200 gold a room), luxury rooms up to High Class (600 a room), refitted one step at a time; new rooms are
+  built to the standard. A girl who moves to a building with plainer rooms gets a plainer room. A customer pays 10%
+  more for a girl at Comfortable or Nice, 20% at Good or Great, 30% at Wonderful or High Class. The weekly cost of
+  the accommodation stays; the girl's sheet now shows the real cost (it showed 5 or 20 gold a level).
+* **Reports.** The building's week: how many poor, middle class and rich customers its girls took, how many could
+  not afford a girl and how many signed a note. The girl's shift: who left, the notes, the discount for her grade.
+* **Screens.** The building setup has a Class section (buy the licence, step down) and an Equipment section, and the
+  Rooms section refits the rooms; the window is taller. Its 4:3 layout also gets the Play on credit switch of stage
+  2c, which it was missing. In the office a brothel shows its class, and the player's card what the customers owe.
+* **Save format 5.** Every brothel of an old save is a harbour dive. The rooms of each building are refitted for free
+  to the best accommodation of its girls, so that nobody moves to a worse room; the player gets a note for both.
+* **Measured** (a headless brothel with 4 whores, a masseuse, a stripper, a barmaid and 2 cleaners, recruited slaves
+  at accommodation 1, kept healthy, 48 runs; gold a week in weeks 5 / 10 / 15 / 30): the brothel of stage 2c
+  991 / 1,629 / 2,272 / 3,485; a harbour dive 934 / 1,365 / 1,766 / 2,764 (6% less at the start, a fifth less from
+  week 10, when the girls' prices outgrow the dockers' purses); a townhouse 1,036 / 1,673 / 2,359 / 3,478 (as much
+  as before); a noble salon 1,119 / 1,949 / 2,838 / 4,226 (a fifth more). With 5 refined girls of grade A (fame 60)
+  a townhouse earns a third more than a dive and a salon half again as much as a townhouse; with girls of grade D
+  the salon earns less than the dive. Debtors: under one a week even in a dive with grade A girls.
+  `-tc="measure the income of a staffed brothel of each class" --no-skip`.
+
 ## Rebuild, stage 2c: the law, debts and slavery
 As decided in the study of enslavement, law and debts (all 7 recommendations accepted). Saves become format 4.
 * **Suspicion is the guard's short-term attention** (`Law.h`). It runs from 0 to 100 (negative values load as 0) and

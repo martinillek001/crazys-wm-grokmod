@@ -195,7 +195,14 @@ namespace screens {
             int m_AvailablePotions_id = -1;
             int m_BackBtn_id         = -1;
             int m_BuildRoomsBtn_id   = -1;
+            int m_BuyBathsBtn_id     = -1;
+            int m_BuyParloursBtn_id  = -1;
+            int m_ClassHeading_id    = -1;
+            int m_ClassInfo_id       = -1;
             int m_CurrentBrothel_id  = -1;
+            int m_DowngradeClassBtn_id = -1;
+            int m_EquipmentHeading_id = -1;
+            int m_EquipmentInfo_id   = -1;
             int m_GirlCare_id        = -1;
             int m_Gold_id            = -1;
             int m_PlayOnCreditToggle_id = -1;
@@ -212,10 +219,12 @@ namespace screens {
             int m_ProhibitOralToggle_id = -1;
             int m_ProhibitStripToggle_id = -1;
             int m_ProhibitTittyToggle_id = -1;
+            int m_RefitRoomsBtn_id   = -1;
             int m_RoomAddCost_id     = -1;
             int m_RoomsHeading_id    = -1;
             int m_SexHint_id         = -1;
             int m_SexRestrictions_id = -1;
+            int m_UpgradeClassBtn_id = -1;
     };
 
     class cClinictryScreenBase : public cInterfaceWindowXML 
