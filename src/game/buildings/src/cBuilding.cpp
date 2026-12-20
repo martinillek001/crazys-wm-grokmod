@@ -251,13 +251,14 @@ void cBuilding::apply_auto_rest() {
 
 void cBuilding::EndShift(bool Day0Night1)
 {
+    // pay and the gains of the work first, so that a girl who earned enough experience levels up in this shift
+    m_Shift->end_shift();
     m_Girls->apply([&](sGirl& current)
     {
         if (current.is_dead())
             return;
         GirlEndShift(current, m_Shift->IsNightShift());
     });
-    m_Shift->end_shift();
     // tiredness changed during the shift; check again so that the jobs shown match it
     apply_auto_rest();
 }

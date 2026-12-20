@@ -105,6 +105,12 @@ void cJobGains::apply(cGirlShift& shift) const {
     if (girl.has_active_trait(traits::QUICK_LEARNER))        { xp += 3; learner = QUICK; }
     else if (girl.has_active_trait(traits::SLOW_LEARNER))    { xp -= 3; learner = SLOW; }
 
+    if(XP <= 0 && Gains.empty()) {
+        // a job without gains (it trains in its own code), only the traits
+        gain_traits(shift);
+        return;
+    }
+
     int gain_xp = shift.uniform(xp/2, xp);
     girl.exp(gain_xp);
     shift.data().EventMessage << "She gained: \n" << "  " << gain_xp << " Exp.";

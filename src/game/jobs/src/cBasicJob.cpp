@@ -268,8 +268,9 @@ void cBasicJob::shift_enjoyment(cGirlShift& shift, bool security) const {
 }
 
 void cBasicJob::on_post_shift(cGirlShift& shift) const {
-    if (shift.data().Refused != ECheckWorkResult::ACCEPTS) {
-        //brothel->m_Fame -= girl.fame();
+    if (shift.data().Refused == ECheckWorkResult::REFUSES) {
+        shift.girl().AddMessage("${name} refused to work so she made no money.", EImageBaseType::PROFILE, EVENT_SUMMARY);
+    } else if (shift.data().Refused != ECheckWorkResult::ACCEPTS) {
         shift.girl().AddMessage("${name} did not work so she made no money.", EImageBaseType::PROFILE, EVENT_SUMMARY);
     } else {
         make_summary_message(shift);
