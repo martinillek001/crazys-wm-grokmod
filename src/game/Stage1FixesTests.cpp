@@ -3,8 +3,14 @@
  * prison, the time bonus of objectives.
  */
 
+#include <algorithm>
+#include <filesystem>
+#include <map>
 #include <memory>
 #include <string>
+#include <vector>
+#include <tinyxml2.h>
+#include "xml/util.h"
 #include "doctest.h"
 #include "HeadlessTestGame.h"
 #include "PrisonActions.h"
@@ -147,4 +153,28 @@ TEST_CASE("a patient the player cannot afford goes back to the waiting room") {
     CHECK(patient->m_DayJob == JOB_RESTING);
     CHECK(patient->get_active_treatment() != JOB_BOOBJOB);
     CHECK(has_event_containing(*patient, "cannot afford the operation"));
+}
+
+TEST_CASE("no item is defined twice with the same data") {
+    // Items with the same name and different data are variants on purpose (the outcomes of Underground Plastic
+    // Surgery, a shop and a catacomb version); identical variants among them weigh the outcomes. An item whose every
+    // definition is the same was copied by mistake, and the copies only made it more common in the shop.
+    std::map<std::string, std::vector<std::string>> definitions;
+    for (const auto& entry : std::filesystem::directory_iterator("Resources/Items")) {
+        if (entry.path().extension() != ".itemsx") continue;
+        auto doc = LoadXMLDocument(entry.path().string());
+        for (auto* el = doc->RootElement()->FirstChildElement("Item"); el; el = el->NextSiblingElement("Item")) {
+            tinyxml2::XMLPrinter printer(nullptr, true);
+            el->Accept(&printer);
+            definitions[el->Attribute("Name") ? el->Attribute("Name") : ""].emplace_back(printer.CStr());
+        }
+    }
+    CHECK(definitions.size() > 800);
+    for (const auto& [name, texts] : definitions) {
+        if (texts.size() < 2) continue;
+        const bool all_same = std::all_of(texts.begin(), texts.end(), [&](const std::string& t) { return t == texts.front(); });
+        if (all_same) {
+            FAIL_CHECK("item '" << name << "' is defined " << texts.size() << " times with the same data");
+        }
+    }
 }
