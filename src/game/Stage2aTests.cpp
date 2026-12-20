@@ -4,6 +4,7 @@
  */
 
 #include <cctype>
+#include <sstream>
 #include <memory>
 #include <string>
 #include "doctest.h"
@@ -16,6 +17,9 @@
 #include "character/cCustomers.h"
 #include "cGold.h"
 #include "buildings/house/Onboarding.h"
+#include "buildings/src/school/cSchool.h"
+#include "buildings/src/workshop/cWorkshop.h"
+#include "Inventory.h"
 #include <vector>
 #include <utility>
 
@@ -315,4 +319,129 @@ TEST_CASE("the house: a mistress teaches four girls the basics of the sex skills
         CHECK(count(*student, "needs more experience") == 2);
         CHECK(sex_skill_sum(*student) <= before);
     }
+}
+
+namespace {
+    /// how many of the girl's events of last week contain this text
+    int events_with(const sGirl& girl, const std::string& part) {
+        int found = 0;
+        auto& events = girl.GetEvents();
+        for (int i = 0; i < events.GetNumEvents(); ++i) {
+            if (events.GetMessage(i).GetMessage().find(part) != std::string::npos) ++found;
+        }
+        return found;
+    }
+
+    template<class T>
+    cBuilding& add_building(const char* name) {
+        auto& building = g_Game->buildings().AddBuilding(std::unique_ptr<cBuilding>(new T()));
+        building.m_NumRooms = 20;
+        building.m_MaxNumRooms = 200;
+        building.set_name(name);
+        return building;
+    }
+}
+
+TEST_CASE("the school: a teacher teaches four students up to her own value; without one a tutor comes for 25 gold") {
+    test_game::sHeadlessGame game;
+    auto& school = add_building<sSchool>("Test School");
+    g_Game->gold().misc_credit(10000);
+
+    auto student = [&](int value) {
+        auto girl = plain_girl(school, JOB_ETIQUETTE);
+        girl->set_stat(STAT_REFINEMENT, value);
+        girl->set_stat(STAT_CHARISMA, value);
+        return girl;
+    };
+    auto learned = [](const sGirl& girl, int before) {
+        return girl.get_stat(STAT_REFINEMENT) + girl.get_stat(STAT_CHARISMA) - 2 * before;
+    };
+
+    SUBCASE("four students a shift with the teacher, the fifth with a tutor") {
+        auto teacher = plain_girl(school, JOB_TEACHER);
+        for (auto stat : {STAT_REFINEMENT, STAT_CHARISMA, STAT_INTELLIGENCE}) teacher->set_stat(stat, 90);
+        std::vector<std::shared_ptr<sGirl>> students;
+        for (int i = 0; i < 5; ++i) students.push_back(student(30));
+        g_Game->NextWeek();
+        int tutored = 0, total = 0;
+        for (auto& girl : students) {
+            tutored += events_with(*girl, "hired a tutor");
+            const int gain = learned(*girl, 30);
+            CHECK(gain >= 0);
+            CHECK(gain <= 2 * 3);       // 1-2 a shift, +1 if she excels
+            total += gain;
+        }
+        CHECK(tutored == 2);            // one a shift
+        CHECK(total >= 10);             // 20 lessons, a tenth of them lost to daydreams
+    }
+    SUBCASE("the tutor teaches up to 60") {
+        auto girl = student(60);
+        g_Game->NextWeek();
+        CHECK(events_with(*girl, "The tutor has nothing more to teach") == 2);
+        CHECK(learned(*girl, 60) == 0);
+    }
+    SUBCASE("a teacher teaches up to her own value") {
+        auto teacher = plain_girl(school, JOB_TEACHER);
+        for (auto stat : {STAT_REFINEMENT, STAT_CHARISMA, STAT_INTELLIGENCE}) teacher->set_stat(stat, 50);
+        auto girl = student(50);
+        g_Game->NextWeek();
+        CHECK(events_with(*girl, "has nothing more to teach") == 2);
+        CHECK(learned(*girl, 50) == 0);
+    }
+    SUBCASE("without the gold for a tutor, no lesson") {
+        g_Game->gold().misc_debit(g_Game->gold().ival());
+        auto girl = student(30);
+        g_Game->NextWeek();
+        CHECK(events_with(*girl, "could not pay a tutor") == 2);
+        CHECK(learned(*girl, 30) == 0);
+    }
+    SUBCASE("above 70 she learns half as fast") {
+        auto teacher = plain_girl(school, JOB_TEACHER);
+        for (auto stat : {STAT_REFINEMENT, STAT_CHARISMA, STAT_INTELLIGENCE}) teacher->set_stat(stat, 100);
+        auto girl = student(80);
+        g_Game->NextWeek();
+        CHECK(events_with(*girl, "hired a tutor") == 0);
+        CHECK(learned(*girl, 80) <= 2 * 2);     // 0-1 a shift, +1 if she excels
+    }
+}
+
+TEST_CASE("the workshop: a seller sells what the craftswomen make, without her it goes to your inventory") {
+    test_game::sHeadlessGame game;
+    auto& workshop = add_building<sWorkshop>("Test Workshop");
+    g_Game->gold().misc_credit(100000);
+    auto smith = plain_girl(workshop, JOB_BLACKSMITH);
+    smith->set_skill_direct(SKILL_CRAFTING, 100);
+    for (auto stat : {STAT_INTELLIGENCE, STAT_STRENGTH, STAT_CONSTITUTION, STAT_AGILITY}) smith->set_stat(stat, 100);
+    smith->set_stat(STAT_MANA, 100);
+    const int items_before = g_Game->player().inventory().get_num_items();
+
+    SUBCASE("without a seller, the goods go to your inventory") {
+        g_Game->NextWeek();
+        CHECK(g_Game->player().inventory().get_num_items() > items_before);
+        CHECK(events_with(*smith, " sold it") + events_with(*smith, " sold them") == 0);
+    }
+    SUBCASE("with a seller, they are sold and the workshop shows the money") {
+        auto seller = plain_girl(workshop, JOB_SELLER);
+        for (auto stat : {STAT_CHARISMA, STAT_INTELLIGENCE, STAT_CONFIDENCE}) seller->set_stat(stat, 100);
+        seller->set_skill_direct(SKILL_SERVICE, 100);
+        g_Game->NextWeek();
+        CHECK(g_Game->player().inventory().get_num_items() == items_before);
+        CHECK(events_with(*smith, seller->FullName() + " sold") >= 1);
+        CHECK(workshop.m_Finance.total_earned() > 0);
+    }
+}
+
+TEST_CASE("the school and the workshop give their jobs to new girls") {
+    test_game::sHeadlessGame game;
+    auto& school = add_building<sSchool>("Test School");
+    auto& workshop = add_building<sWorkshop>("Test Workshop");
+    std::stringstream message;
+    auto girl = plain_girl(school, JOB_RESTING);
+    school.auto_assign_job(*girl, message, false);
+    CHECK(girl->m_DayJob >= JOB_TEACHER);
+    CHECK(girl->m_DayJob <= JOB_FITNESS);
+    auto crafter = plain_girl(workshop, JOB_RESTING);
+    workshop.auto_assign_job(*crafter, message, false);
+    CHECK(crafter->m_DayJob >= JOB_BLACKSMITH);
+    CHECK(crafter->m_DayJob <= JOB_SELLER);
 }

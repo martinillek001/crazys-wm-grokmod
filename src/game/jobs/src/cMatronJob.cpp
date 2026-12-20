@@ -352,4 +352,6 @@ void RegisterManagerJobs(cJobManager& mgr) {
     mgr.register_job(std::make_unique<MatronJob>(JOB_FARMMANGER, "FarmManager.xml", "Farm Manager"));
     mgr.register_job(std::make_unique<MatronJob>(JOB_HEADGIRL, "HeadGirl.xml", "Head Girl"));
     mgr.register_job(std::make_unique<MatronJob>(JOB_EXECUTIVE, "Executive.xml", "Executive"));
+    mgr.register_job(std::make_unique<MatronJob>(JOB_HEADMISTRESS, "Headmistress.xml", "Headmistress"));
+    mgr.register_job(std::make_unique<MatronJob>(JOB_WORKSHOPMASTER, "WorkshopMaster.xml", "Workshop Master"));
 }

@@ -67,8 +67,16 @@ static static_brothel_data brothel_data[] = {
         { 10000, 0, 20, 200, "Farm.png", BuildingType::FARM },
         { 15000, 0, 20, 200, "Arena.png", BuildingType::ARENA },
         { 20000, 0, 20, 200, "Movies.jpg", BuildingType::STUDIO },
-        { 15000, 0, 20, 200, "Clinic.jpg", BuildingType::CLINIC }
+        { 15000, 0, 20, 200, "Clinic.jpg", BuildingType::CLINIC },
+        // stage 2a: the school and the workshop stand on the last two brothel lots; no art of their own yet
+        { 10000, 0, 20, 200, "Brothel6.jpg", BuildingType::SCHOOL },
+        { 10000, 0, 20, 200, "Brothel5.jpg", BuildingType::WORKSHOP }
 };
+
+namespace {
+    constexpr int SCHOOL_SLOT = 12;
+    constexpr int WORKSHOP_SLOT = 13;
+}
 
 namespace {
     /// 1234567 -> "1,234,567"
@@ -104,7 +112,13 @@ namespace {
         if (lot == "golden_rose") return 0;
         if (lot.rfind("brothel_", 0) == 0) {
             int number = std::atoi(lot.c_str() + 8);
-            return number >= 2 && number <= 7 ? number - 1 : -1;
+            if (number < 2 || number > 7) return -1;
+            // the town sells no more brothels, so the last two lots hold the workshop and the school, unless an older
+            // game already owns a brothel there
+            if (number >= 6 && g_Game->buildings().num_buildings(BuildingType::BROTHEL) < number) {
+                return number == 6 ? WORKSHOP_SLOT : SCHOOL_SLOT;
+            }
+            return number - 1;
         }
         if (lot == "centre") return 7;
         if (lot == "farm") return 8;
@@ -137,6 +151,11 @@ namespace {
                 "Doctors and nurses treat your girls here, and surgeons can change their bodies."};
             case BuildingType::HOUSE:   return {"House", "b-house", "house",
                 "Your home. Girls here keep house, recruit and train for you, and serve you personally."};
+            case BuildingType::SCHOOL:  return {"Courtesan School", "b-mayor", "town_hall",
+                "Girls learn manners, speech, dance and fitness here. A teacher takes four students; without "
+                "one, a tutor comes for a fee."};
+            case BuildingType::WORKSHOP: return {"Workshop", "b-shop", "shop",
+                "Girls make weapons, shoes, jewellery, clothes and other goods here, and sellers sell them."};
         }
         return {"Building", "b-brothel", "brothel", ""};
     }

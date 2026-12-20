@@ -872,7 +872,7 @@ std::vector<cGirls::sJobRatings> cGirls::GetJobRatings(const sGirl& girl)
     if (g_Game->has_building(BuildingType::ARENA))
     {
         all.push_back({BuildingType::ARENA, "Arena", {
-            JobRating(girl, {{JOB_DOCTORE, '-'}, {JOB_CITYGUARD, '?'}, {JOB_BLACKSMITH, '-'}, {JOB_COBBLER, '-'}, {JOB_JEWELER, '-'}}),
+            JobRating(girl, {{JOB_DOCTORE, '-'}, {JOB_CITYGUARD, '?'}}),
             JobRating(girl, {{JOB_FIGHTBEASTS, '-'}, {JOB_FIGHTARENAGIRLS, '?'}, {JOB_FIGHTTRAIN, '!'}})}});
     }
     if (g_Game->has_building(BuildingType::CLINIC))
@@ -890,7 +890,18 @@ std::vector<cGirls::sJobRatings> cGirls::GetJobRatings(const sGirl& girl)
             JobRating(girl, {{JOB_FARMMANGER, '-'}, {JOB_VETERINARIAN, '-'}, {JOB_MARKETER, '-'}, {JOB_RESEARCH, '!'}, {JOB_FARMHAND, '-'}}),
             JobRating(girl, {{JOB_FARMER, '-'}, {JOB_GARDENER, '-'}, {JOB_SHEPHERD, '-'}, {JOB_RANCHER, '-'}, {JOB_CATACOMBRANCHER, '-'},
                              {JOB_BEASTCAPTURE, '-'}, {JOB_MILKER, '-'}, {JOB_MILK, '?'}}),
-            JobRating(girl, {{JOB_BUTCHER, '-'}, {JOB_BAKER, '-'}, {JOB_BREWER, '-'}, {JOB_TAILOR, '-'}, {JOB_MAKEITEM, '-'}, {JOB_MAKEPOTIONS, '-'}})}});
+            JobRating(girl, {{JOB_BUTCHER, '-'}, {JOB_BAKER, '-'}, {JOB_BREWER, '-'}, {JOB_MAKEPOTIONS, '-'}})}});
+    }
+    if (g_Game->has_building(BuildingType::SCHOOL))
+    {
+        all.push_back({BuildingType::SCHOOL, "School", {
+            JobRating(girl, {{JOB_HEADMISTRESS, '-'}, {JOB_TEACHER, '-'}})}});
+    }
+    if (g_Game->has_building(BuildingType::WORKSHOP))
+    {
+        all.push_back({BuildingType::WORKSHOP, "Workshop", {
+            JobRating(girl, {{JOB_WORKSHOPMASTER, '-'}, {JOB_SELLER, '-'}}),
+            JobRating(girl, {{JOB_BLACKSMITH, '-'}, {JOB_COBBLER, '-'}, {JOB_JEWELER, '-'}, {JOB_TAILOR, '-'}, {JOB_MAKEITEM, '-'}})}});
     }
     // House_Data += JobRating(*girl, m_JobManager.JP_PersonalBedWarmer(girl, true), "* PersonalBedWarmer");
     all.push_back({BuildingType::HOUSE, "House", {

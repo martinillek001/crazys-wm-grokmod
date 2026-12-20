@@ -142,6 +142,18 @@ public:
     cScreenCasinoManagement();
 };
 
+class cScreenSchoolManagement : public IBuildingScreenManagement
+{
+public:
+    cScreenSchoolManagement();
+};
+
+class cScreenWorkshopManagement : public IBuildingScreenManagement
+{
+public:
+    cScreenWorkshopManagement();
+};
+
 class cScreenClinicManagement : public IBuildingScreenManagement
 {
 private:

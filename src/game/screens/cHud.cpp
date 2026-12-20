@@ -143,6 +143,8 @@ const char* hud_building_icon(BuildingType type) {
         case BuildingType::CASINO:  return "b-centre";
         case BuildingType::HOUSE:   return "b-house";
         case BuildingType::FARM:    return "b-farm";
+        case BuildingType::SCHOOL:  return "b-mayor";      // no art of its own yet
+        case BuildingType::WORKSHOP: return "b-shop";      // no art of its own yet
     }
     return "buildings";
 }

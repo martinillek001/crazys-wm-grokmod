@@ -1,0 +1,38 @@
+<!DOCTYPE Job SYSTEM "job.dtd">
+<Job ShortName="Selr" Title="Seller">
+    <Description>
+        She will sell what up to 4 craftswomen of the workshop make in her shift, at the usual price of an item plus
+        up to 20 % by her performance. Without a seller the items go to your inventory.
+    </Description>
+
+    <Config BaseWages="20" Phase="Produce">
+        <Enjoyment PrimaryAction="Social" SecondaryAction="Service" BaseEnjoyment="0"/>
+        <Willingness Level="0"/>
+    </Config>
+
+    <Performance>
+        <Factor Stat="Charisma" Weight="2" />
+        <Factor Stat="Intelligence" Weight="1" />
+        <Factor Skill="Service" Weight="1" />
+        <Factor Stat="Confidence" Weight="1" />
+        <Trait Name="Charming" Value="10" />
+        <Trait Name="Shy" Value="-15" />
+    </Performance>
+
+    <Gains XP="10" Skill="3">
+        <Skill Name="Service" Weight="2" Max="70"/>
+        <Stat Name="Charisma" Weight="1" Max="70"/>
+    </Gains>
+
+    <Messages>
+        <Message Name="refuse">
+            <Text>${name} refused to mind the shop.</Text>
+        </Message>
+        <Message Name="work.normal">
+            <Text>${name} minded the shop of the workshop this ${shift} shift.</Text>
+        </Message>
+        <Message Name="work.good">
+            <Text>${name} charmed every customer of the workshop's shop this ${shift} shift; they paid her price without haggling.</Text>
+        </Message>
+    </Messages>
+</Job>

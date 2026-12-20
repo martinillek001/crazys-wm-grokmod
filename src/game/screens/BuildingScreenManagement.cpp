@@ -598,6 +598,12 @@ void CBuildingManagementScreenDispatch::init(bool back)
     case BuildingType::FARM:
         replace_window("Girl Management Farm");
         break;
+    case BuildingType::SCHOOL:
+        replace_window("Girl Management School");
+        break;
+    case BuildingType::WORKSHOP:
+        replace_window("Girl Management Workshop");
+        break;
     }
 }
 
@@ -611,7 +617,6 @@ cScreenArenaManagement::cScreenArenaManagement() :
 {
     add_job_filter(JOBFILTER_ARENASTAFF);
     add_job_filter(JOBFILTER_ARENA);
-    add_job_filter(JOBFILTER_ARENA_PRODUCTION);
 }
 
 // --------------------------------------------------------------------
@@ -627,6 +632,22 @@ cScreenFarmManagement::cScreenFarmManagement() :
 }
 
 
+
+// --------------------------------------------------------------------
+//                  School and workshop (stage 2a)
+// --------------------------------------------------------------------
+
+cScreenSchoolManagement::cScreenSchoolManagement() :
+        IBuildingScreenManagement(BuildingType::SCHOOL, "school_management_screen.xml")
+{
+    add_job_filter(JOBFILTER_SCHOOL);
+}
+
+cScreenWorkshopManagement::cScreenWorkshopManagement() :
+        IBuildingScreenManagement(BuildingType::WORKSHOP, "workshop_management_screen.xml")
+{
+    add_job_filter(JOBFILTER_WORKSHOP);
+}
 
 // --------------------------------------------------------------------
 //                  Casino

@@ -27,6 +27,8 @@
 #include "studio/cMovieStudio.h"
 #include "arena/cArena.h"
 #include "casino/cCasino.h"
+#include "school/cSchool.h"
+#include "workshop/cWorkshop.h"
 #include "clinic/cClinic.h"
 #include "house/cHouse.h"
 #include "farm/cFarm.h"
@@ -94,6 +96,10 @@ std::unique_ptr<cBuilding> cBuildingManager::create_building(std::string type) c
         return std::make_unique<sHouse>();
     } else  if ( iequals(type, "Casino") ) {
         return std::make_unique<sCasino>();
+    } else  if ( iequals(type, "School") ) {
+        return std::make_unique<sSchool>();
+    } else  if ( iequals(type, "Workshop") ) {
+        return std::make_unique<sWorkshop>();
     } else  if ( iequals(type, "MovieStudio") ) {
         return std::make_unique<sMovieStudio>();
     } else  if ( iequals(type, "Brothel") ) {

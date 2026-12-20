@@ -65,21 +65,6 @@ void sArena::auto_assign_job(sGirl& target, std::stringstream& message, bool is_
         target.m_DayJob = target.m_NightJob = JOB_GROUNDSKEEPER;
         ss << "work cleaning the arena.";
     }
-    else if (num_girls_on_job(JOB_BLACKSMITH, is_night) < 1)
-    {
-        target.m_DayJob = target.m_NightJob = JOB_BLACKSMITH;
-        ss << "work making weapons and armor.";
-    }
-    else if (num_girls_on_job(JOB_COBBLER, is_night) < 1)
-    {
-        target.m_DayJob = target.m_NightJob = JOB_COBBLER;
-        ss << "work making shoes and leather items.";
-    }
-    else if (num_girls_on_job(JOB_JEWELER, is_night) < 1)
-    {
-        target.m_DayJob = target.m_NightJob = JOB_JEWELER;
-        ss << "work making jewelery.";
-    }
 
         // next assign more guards and cleaners if there are a lot of girls to choose from
     else if (target.is_free() && num_girls_on_job(JOB_CITYGUARD, is_night) < num_girls() / 20)
@@ -91,21 +76,6 @@ void sArena::auto_assign_job(sGirl& target, std::stringstream& message, bool is_
     {
         target.m_DayJob = target.m_NightJob = JOB_GROUNDSKEEPER;
         ss << "work cleaning the arena.";
-    }
-    else if (num_girls_on_job(JOB_BLACKSMITH, is_night) < num_girls() / 20)
-    {
-        target.m_DayJob = target.m_NightJob = JOB_BLACKSMITH;
-        ss << "work making weapons and armor.";
-    }
-    else if (num_girls_on_job(JOB_COBBLER, is_night) < num_girls() / 20)
-    {
-        target.m_DayJob = target.m_NightJob = JOB_COBBLER;
-        ss << "work making shoes and leather items.";
-    }
-    else if (num_girls_on_job(JOB_JEWELER, is_night) < num_girls() / 20)
-    {
-        target.m_DayJob = target.m_NightJob = JOB_JEWELER;
-        ss << "work making jewelery.";
     }
 
         // Assign fighters - 50+ combat

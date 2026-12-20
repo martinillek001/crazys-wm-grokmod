@@ -1,0 +1,17 @@
+<Screen Extends="girl_management_base.xml">
+<ListBox    Name="GirlList"                                         XPos="14"       YPos="49"       Width="1434"     Height="851"    FontSize="17"       RowHeight="30"      Border="1"          Events="true"      Multi="true"   ShowHeaders="true"   HeaderDiv="true"   HeaderClicksSort="true"   >
+<Column     Name="Name"          Header="Girl Name"                  Offset="0" />
+<Column     Name="DayJob"        Header="Day Job"                    Offset="281" Picker="true" />
+<Column     Name="NightJob"      Header="Night Job"                  Offset="492" Picker="true" />
+<Column     Name="Health"        Header="Health"                     Offset="703" />
+<Column     Name="Happiness"     Header="Happy"                      Offset="773" />
+<Column     Name="Tiredness"     Header="Tired"                      Offset="843" />
+<Column     Name="is_pregnant"   Header="Preg"                       Offset="913" />
+<Column     Name="is_slave"      Header="Slave"                      Offset="983" />
+<Column     Name="RefuseChance" Header="Refuse%"                      Offset="1053" />
+<Column     Name="Age"           Header="Age"                        Offset="1123" />
+<Column     Name="STAT_Refinement" Header="Refine."                     Offset="1193" />
+<Column     Name="STAT_Beauty"   Header="Beauty"                    Offset="1263" />
+<Column     Name="STAT_Beauty"   Header="Beauty"                   Offset="1333" />
+</ListBox>
+</Screen>

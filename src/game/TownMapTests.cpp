@@ -325,7 +325,12 @@ TEST_CASE("the town map shows who owns what") {
     // stage 2a: the town sells no more brothels
     CHECK(info("brothel_2").state == ETownLotState::HIDDEN);
     CHECK(info("brothel_3").state == ETownLotState::HIDDEN);
-    CHECK(info("brothel_7").state == ETownLotState::HIDDEN);
+    // the last two brothel lots hold the workshop and the school
+    CHECK(info("brothel_5").state == ETownLotState::HIDDEN);
+    CHECK(info("brothel_6").title == "Workshop");
+    CHECK(info("brothel_7").title == "Courtesan School");
+    CHECK(info("brothel_6").state != ETownLotState::HIDDEN);
+    CHECK(info("brothel_7").state != ETownLotState::HIDDEN);
     CHECK(info("bank").state == ETownLotState::SERVICE);
     CHECK(info("city_gate").state == ETownLotState::SERVICE);
     CHECK(info("city_gate").badges.size() == 1);
@@ -344,6 +349,9 @@ TEST_CASE("the town map shows who owns what") {
         CHECK(info("studio").state == ETownLotState::FOR_SALE);
         CHECK(info("clinic").state == ETownLotState::FOR_SALE);
         CHECK(info("brothel_2").state == ETownLotState::HIDDEN);
+        CHECK(info("brothel_6").state == ETownLotState::FOR_SALE);  // the workshop, 10,000
+        CHECK(info("brothel_7").state == ETownLotState::FOR_SALE);  // the school, 10,000
+        CHECK(info("brothel_7").price == "10,000");
         CHECK(info("centre").actions.front().enabled);
     }
     SUBCASE("without the gold, a building is locked and says how much is missing") {
@@ -533,6 +541,24 @@ TEST_CASE("buying and visiting from the town map") {
         CHECK(ui.map().info(ui.lot("arena")).actions.front().label == "Manage");
         CHECK(ui.top() == "Town");
         ui.save("town_map_card_bought");
+    }
+    SUBCASE("the school and the workshop are bought on the last two brothel lots, and managed there") {
+        g_Game->gold().misc_credit(20000);
+        ui.town->init(false);
+        const int gold = g_Game->gold().ival();
+        for (const char* lot : {"brothel_7", "brothel_6"}) {
+            ui.map().CenterOnLot(ui.lot(lot));
+            ui.click(ui.on(lot));
+            REQUIRE(ui.map().Selected() == ui.lot(lot));
+            ui.click(ui.map().ActionRect(0));
+        }
+        CHECK(g_Game->buildings().num_buildings(BuildingType::SCHOOL) == 1);
+        CHECK(g_Game->buildings().num_buildings(BuildingType::WORKSHOP) == 1);
+        CHECK(g_Game->gold().ival() == gold - 20000);
+        CHECK(ui.map().info(ui.lot("brothel_7")).state == ETownLotState::OWNED);
+        CHECK(ui.map().info(ui.lot("brothel_7")).title == "Courtesan School");
+        CHECK(ui.map().info(ui.lot("brothel_6")).state == ETownLotState::OWNED);
+        CHECK(ui.map().info(ui.lot("brothel_6")).actions.front().label == "Manage");
     }
     SUBCASE("a double click on the bank asks how much to deposit") {
         ui.map().CenterOnLot(ui.lot("bank"));

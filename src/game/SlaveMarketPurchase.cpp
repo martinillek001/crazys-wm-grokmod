@@ -269,6 +269,8 @@ std::string slave_market::destination_text(const cBuilding* target) {
     case BuildingType::FARM:    return "the Farm";
     case BuildingType::CLINIC:  return "the Clinic";
     case BuildingType::HOUSE:   return "your House";
+    case BuildingType::SCHOOL:  return "the School";
+    case BuildingType::WORKSHOP: return "the Workshop";
     }
     return target->name();
 }
@@ -498,6 +500,8 @@ sPurchaseResult cPurchase::buy(const std::vector<sGirl*>& girls, cBuilding* targ
         case BuildingType::CASINO: casino_text(ss, girls); break;
         case BuildingType::FARM:   farm_text(ss, girls);   break;
         case BuildingType::HOUSE:  break;     // no texts yet
+        case BuildingType::SCHOOL: break;
+        case BuildingType::WORKSHOP: break;
         }
     }
 

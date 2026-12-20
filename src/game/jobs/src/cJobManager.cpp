@@ -64,6 +64,8 @@ void RegisterCleaningJobs(cJobManager& mgr);
 void RegisterHouseJobs(cJobManager& mgr);
 void RegisterCounselingJobs(cJobManager& mgr);
 void RegisterBrothelJobs(cJobManager& mgr);
+void RegisterSchoolJobs(cJobManager& mgr);
+void RegisterWorkshopJobs(cJobManager& mgr);
 
 namespace settings {
     extern const char* WORLD_RAPE_STREETS;
@@ -133,8 +135,9 @@ void cJobManager::setup(const std::function<void(std::string)>& callback)
     //- Arena Staff
     JobFilters[JOBFILTER_ARENASTAFF] = sJobFilter{"ArenaStaff", "Staff", "These are jobs that help run an arena."};
     JobFilters[JOBFILTER_ARENASTAFF].Contents.push_back(JOB_RESTING);
-    //- Arena Production
-    JobFilters[JOBFILTER_ARENA_PRODUCTION] = sJobFilter{"ArenaProducers", "Production", "These are jobs that produce things."};
+    //- Workshop (stage 2a: the crafts of the arena and the farm)
+    JobFilters[JOBFILTER_WORKSHOP] = sJobFilter{"Workshop", "Workshop", "These are the crafts of the workshop and its seller."};
+    register_filter(JOBFILTER_WORKSHOP, JOB_WORKSHOPMASTER, JOB_SELLER, {JOB_RESTING});
 
     // - Counseling Centre Jobs
     JobFilters[JOBFILTER_COUNSELINGCENTRE] = sJobFilter{"Counseling", "Therapy", "These are the counselor and the therapies of the clinic."};
@@ -168,6 +171,10 @@ void cJobManager::setup(const std::function<void(std::string)>& callback)
 
     JobFilters[JOBFILTER_HOUSETTRAINING] = sJobFilter{"HouseTraining", "Sex Training", "Training the girl in sexual matters."};
 
+    // - School (stage 2a: the courtesan school)
+    JobFilters[JOBFILTER_SCHOOL] = sJobFilter{"School", "School", "These are the teachers and the courses of the school: each course teaches two attributes."};
+    register_filter(JOBFILTER_SCHOOL, JOB_HEADMISTRESS, JOB_FITNESS, {JOB_RESTING});
+
     RegisterCraftingJobs(*this);
     RegisterSpecialJobs(*this);
     RegisterManagerJobs(*this);
@@ -184,6 +191,8 @@ void cJobManager::setup(const std::function<void(std::string)>& callback)
     RegisterHouseJobs(*this);
     RegisterCounselingJobs(*this);
     RegisterBrothelJobs(*this);
+    RegisterSchoolJobs(*this);
+    RegisterWorkshopJobs(*this);
 
     // validate
     for(int j = JOBS::JOB_RESTING; j < JOBS::NUM_JOBS; ++j) {

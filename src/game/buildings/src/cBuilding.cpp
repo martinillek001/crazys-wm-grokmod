@@ -65,6 +65,10 @@ const char* building_type_to_str(BuildingType type) {
         return "Casino";
     case BuildingType::STUDIO:
         return "MovieStudio";
+    case BuildingType::SCHOOL:
+        return "School";
+    case BuildingType::WORKSHOP:
+        return "Workshop";
     }
     assert(false);
 }

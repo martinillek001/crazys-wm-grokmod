@@ -25,6 +25,9 @@ set(BUILDING_SRC
         src/house/House.cpp
         src/house/Training.cpp
         src/house/WorkPersonalBedWarmer.cpp
+        src/school/cSchool.cpp
+        src/school/SchoolJobs.cpp
+        src/workshop/cWorkshop.cpp
         src/studio/cMovieStudio.cpp
         src/studio/data.cpp
         src/studio/filming.cpp

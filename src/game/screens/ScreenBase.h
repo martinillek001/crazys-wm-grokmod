@@ -275,12 +275,14 @@ namespace screens {
             int m_ReleaseBtn_id      = -1;
             int m_ReleaseTo_id       = -1;
             int m_RoomsFree_id       = -1;
+            int m_School_id          = -1;
             int m_SelectAllCust_id   = -1;
             int m_SelectAllGirls_id  = -1;
             int m_SellBtn_id         = -1;
             int m_StopFeedingBtn_id  = -1;
             int m_Studio_id          = -1;
             int m_TortureBtn_id      = -1;
+            int m_Workshop_id        = -1;
     };
 
     class cGalleryScreenBase : public cGameWindow 
@@ -847,12 +849,14 @@ namespace screens {
             int m_House_id           = -1;
             int m_ReleaseTo_id       = -1;
             int m_RoomsFree_id       = -1;
+            int m_School_id          = -1;
             int m_ShowMoreBtn_id     = -1;
             int m_SlaveDetails_id    = -1;
             int m_SlaveList_id       = -1;
             int m_SlaveMarket_id     = -1;
             int m_Studio_id          = -1;
             int m_TraitListT_id      = -1;
+            int m_Workshop_id        = -1;
     };
 
     class cTownScreenBase : public cGameWindow 

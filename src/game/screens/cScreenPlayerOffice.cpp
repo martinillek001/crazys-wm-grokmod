@@ -90,6 +90,8 @@ namespace {
             case BuildingType::CASINO:  return "Casino";
             case BuildingType::HOUSE:   return "Your house";
             case BuildingType::FARM:    return "Farm";
+            case BuildingType::SCHOOL:  return "School";
+            case BuildingType::WORKSHOP: return "Workshop";
         }
         return "Building";
     }

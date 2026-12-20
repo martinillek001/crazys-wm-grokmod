@@ -343,6 +343,8 @@ EventRating studio_rating_default(const sGirl& g)
             case BuildingType::CASINO:  return "Casino";
             case BuildingType::HOUSE:   return "House";
             case BuildingType::FARM:    return "Farm";
+            case BuildingType::SCHOOL:  return "School";
+            case BuildingType::WORKSHOP: return "Workshop";
         }
         return "Building";
     }

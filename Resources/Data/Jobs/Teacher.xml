@@ -1,0 +1,40 @@
+<!DOCTYPE Job SYSTEM "job.dtd">
+<Job ShortName="Tchr" Title="Teacher">
+    <Description>
+        She will teach up to 4 students a shift, in any course. A student learns from her up to her own value of the
+        attribute, so a teacher with a high Refinement teaches etiquette well, one with a high Agility dancing.
+    </Description>
+
+    <Config DefaultImage="Teacher" BaseWages="40" Phase="Produce">
+        <Enjoyment PrimaryAction="Mental" SecondaryAction="Social" BaseEnjoyment="5"/>
+        <Willingness Level="0"/>
+    </Config>
+
+    <Performance>
+        <Factor Stat="Intelligence" Weight="2" />
+        <Factor Stat="Charisma" Weight="1" />
+        <Factor Stat="Confidence" Weight="1" />
+        <Factor Stat="Refinement" Weight="1" Min="-100" Max="100"/>
+        <Trait Name="Teacher" Value="20" />
+        <Trait Name="Mute" Value="-30" />
+        <Trait Name="Retarded" Value="-50" />
+    </Performance>
+
+    <Gains XP="10" Skill="3">
+        <Stat Name="Intelligence" Weight="1" Max="70"/>
+        <Stat Name="Confidence" Weight="1" Max="70"/>
+    </Gains>
+
+    <Messages>
+        <Message Name="refuse">
+            <Text>${name} refused to teach today.</Text>
+        </Message>
+        <Message Name="work.normal">
+            <Text>${name} spent the ${shift} shift teaching the students of the school.</Text>
+            <Text>${name} gave her lessons for the ${shift} shift.</Text>
+        </Message>
+        <Message Name="work.good">
+            <Text>${name} gave lively lessons this ${shift} shift; her students hung on her every word.</Text>
+        </Message>
+    </Messages>
+</Job>

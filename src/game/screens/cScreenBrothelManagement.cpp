@@ -70,6 +70,8 @@ void IBuildingScreen::set_ids()
         case BuildingType::HOUSE:
         case BuildingType::CASINO:
         case BuildingType::FARM:
+        case BuildingType::SCHOOL:
+        case BuildingType::WORKSHOP:
             HideWidget(walk_id, true);
             DisableWidget(walk_id);
             can_walk = false;
@@ -229,6 +231,12 @@ void CBuildingScreenDispatch::init(bool back)
         break;
     case BuildingType::FARM:
         replace_window("Farm Screen");
+        break;
+    case BuildingType::SCHOOL:
+        replace_window("School Screen");
+        break;
+    case BuildingType::WORKSHOP:
+        replace_window("Workshop Screen");
         break;
     }
 }

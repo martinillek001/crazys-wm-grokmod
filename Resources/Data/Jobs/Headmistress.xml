@@ -1,0 +1,25 @@
+<!DOCTYPE Job SYSTEM "job.dtd">
+<Job ShortName="HMis" Title="Headmistress">
+    <Description>
+        She will run the school: she keeps the students at their lessons and assigns the new girls to a course.
+    </Description>
+
+    <Config BaseWages="100" Shift="full">
+        <Enjoyment PrimaryAction="Social" SecondaryAction="Mental" BaseEnjoyment="10"/>
+        <Willingness Level="0"/>
+    </Config>
+
+    <Performance>
+    </Performance>
+
+    <Gains XP="10" Skill="3">
+        <Stat Name="Confidence" Weight="1" Max="50"/>
+        <Stat Name="Charisma" Weight="1" Max="50"/>
+        <Skill Name="Service" Weight="2" Max="66"/>
+    </Gains>
+
+    <Requirements FreeOnly="1" />
+
+    <Messages>
+    </Messages>
+</Job>

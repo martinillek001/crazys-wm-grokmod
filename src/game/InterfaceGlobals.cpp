@@ -101,6 +101,8 @@ void LoadInterface(const cConfig& cfg)
     load_window<cScreenCasinoManagement>("Girl Management Casino");
     load_window<cScreenHouseManagement>("Girl Management House");
     load_window<cScreenFarmManagement>("Girl Management Farm");
+    load_window<cScreenSchoolManagement>("Girl Management School");
+    load_window<cScreenWorkshopManagement>("Girl Management Workshop");
     load_window<IBuildingScreen>("Brothel Management", false, BuildingType::BROTHEL);
     load_window<IBuildingScreen>("Clinic Screen", false, BuildingType::CLINIC);
     load_window<IBuildingScreen>("Casino Screen", false, BuildingType::CASINO);
@@ -108,6 +110,8 @@ void LoadInterface(const cConfig& cfg)
     load_window<IBuildingScreen>("Player House", false, BuildingType::HOUSE);
     load_window<IBuildingScreen>("Farm Screen", false, BuildingType::FARM);
     load_window<IBuildingScreen>("Movie Screen", false, BuildingType::STUDIO);
+    load_window<IBuildingScreen>("School Screen", false, BuildingType::SCHOOL);
+    load_window<IBuildingScreen>("Workshop Screen", false, BuildingType::WORKSHOP);
     load_window_easy<screens::cDungeonScreenBase>(false);
     load_window_easy<screens::cTownScreenBase>(false);
     load_window_easy<screens::cSlavemarketScreenBase>(false);

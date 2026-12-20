@@ -203,7 +203,7 @@ const std::array<const char*, NUM_JOBS>& get_job_names() {
             "Film Bestiality", "Film Bondage", "Cumslut/Bukkake", "Face-fuck",
             "Public Torture", "Film a random scene",
             "Fight Beasts", "Cage Match", "Combat Training", "Doctore",
-            "City Guard", "Blacksmith", "Cobbler", "Jeweler",
+            "City Guard",
             "Grounds Keeper", "Counselor", "Rehab",
             "Therapy", "Extreme Therapy", "Anger Management", "Get Healing",
             "Cure Diseases", "Abortion", "Cosmetic Surgery",
@@ -215,11 +215,14 @@ const std::array<const char*, NUM_JOBS>& get_job_names() {
             "Farm Hand", "Farmer", "Gardener", "Shepherd",
             "Rancher", "Catacombs Rancher", "Beast Capture", "Milker",
             "Get Milked", "Butcher", "Baker", "Brewer",
-            "Tailor", "Make Items", "Make Potions",
+            "Make Potions",
             "Head Girl", "Recruiter", "Bed Warmer", "House Cook",
             "Clean House", "Mistress", "Personal Training", "Practice Skills", "Fake Orgasm Expert",
             "SO Straight", "SO Bisexual", "SO Lesbian",
-            "House Pet", "In the Dungeon", "Runaway"
+            "House Pet",
+            "Headmistress", "Teacher", "Etiquette", "Rhetoric", "Dance", "Fitness",
+            "Workshop Master", "Blacksmith", "Cobbler", "Jeweler", "Tailor", "Make Items", "Seller",
+            "In the Dungeon", "Runaway"
     };
     return names;
 }
@@ -275,6 +278,10 @@ const char* get_building_type_name(BuildingType type) {
             return "Casino";
         case BuildingType::STUDIO:
             return "MovieStudio";
+        case BuildingType::SCHOOL:
+            return "School";
+        case BuildingType::WORKSHOP:
+            return "Workshop";
     }
     assert(false);
 }

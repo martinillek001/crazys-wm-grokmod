@@ -179,7 +179,12 @@ void cScreenGirlDetails::init(bool back)
             case BuildingType::ARENA:
                 jobfilters.push_back(JOBFILTER_ARENASTAFF);
                 jobfilters.push_back(JOBFILTER_ARENA);
-                jobfilters.push_back(JOBFILTER_ARENA_PRODUCTION);
+                break;
+            case BuildingType::SCHOOL:
+                jobfilters.push_back(JOBFILTER_SCHOOL);
+                break;
+            case BuildingType::WORKSHOP:
+                jobfilters.push_back(JOBFILTER_WORKSHOP);
                 break;
             case BuildingType::CLINIC:
                 jobfilters.push_back(JOBFILTER_CLINIC);

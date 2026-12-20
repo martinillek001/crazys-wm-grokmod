@@ -1,0 +1,52 @@
+<!DOCTYPE Job SYSTEM "job.dtd">
+<Job ShortName="Etqt" Title="Etiquette">
+    <Description>
+        She will learn etiquette (Refinement and Charisma), 2 to 4 points a week, half of it above 70. A teacher teaches her up to her own
+        value; without a teacher the school hires a tutor for 25 gold a shift, who teaches up to 60. She does not work
+        while she learns.
+    </Description>
+
+    <Config DefaultImage="Teacher" BaseWages="0">
+        <Enjoyment PrimaryAction="Social" BaseEnjoyment="0"/>
+        <Willingness Level="0"/>
+    </Config>
+
+    <Performance>
+        <Factor Stat="Intelligence" Weight="1" />
+    </Performance>
+
+    <Messages>
+        <Message Name="refuse">
+            <Text>${name} skipped her lessons.</Text>
+        </Message>
+        <Message Name="tutor">
+            <Text>There was no teacher free, so the school hired a tutor for ${name} (25 gold).</Text>
+        </Message>
+        <Message Name="no-money">
+            <Text>There was no teacher free for ${name}, and you could not pay a tutor. She spent the lesson alone with a book.</Text>
+        </Message>
+        <Message Name="nothing-to-learn">
+            <Text>${teacher} has nothing more to teach ${name} in this course; she would need a better teacher.</Text>
+        </Message>
+        <Message Name="nothing-from-tutor">
+            <Text>The tutor has nothing more to teach ${name} in this course; she would need a better teacher.</Text>
+        </Message>
+        <Message Name="lesson">
+            <Text>${teacher} drilled ${name} on table manners, forms of address and the art of small talk (${stat}).</Text>
+            <Text>${name} practised a formal dinner with ${teacher}, from the first bow to the last course (${stat}).</Text>
+        </Message>
+        <Message Name="excels">
+            <Text>${name} excelled in the lesson; ${teacher} was delighted with her.</Text>
+        </Message>
+        <Message Name="distracted">
+            <Text>${name} was distracted all lesson long, her thoughts somewhere else entirely. She learned nothing.</Text>
+        </Message>
+        <Message Name="friends">
+            <Text>After the lesson ${name} and ${teacher} stayed to talk, and found they like each other a lot.</Text>
+        </Message>
+        <Message Name="ball">
+            <Text>${name} has learned all her teacher can teach her in this course. The school held a ball for her and
+                its guests talked about her for days.</Text>
+        </Message>
+    </Messages>
+</Job>

@@ -60,14 +60,20 @@ void cScreenTransfer::setup_callbacks() {
 }
 
 namespace {
-    /// The order of the buildings in the lists: the brothels (6 and up), then the others (0 to 5, see getBuilding).
+    /// The buildings other than the brothels, by their index in the lists (see getBuilding).
+    const BuildingType OTHER_BUILDINGS[] = {BuildingType::STUDIO, BuildingType::ARENA, BuildingType::CASINO,
+                                            BuildingType::CLINIC, BuildingType::FARM, BuildingType::HOUSE,
+                                            BuildingType::SCHOOL, BuildingType::WORKSHOP};
+    constexpr int NUM_OTHER_BUILDINGS = sizeof(OTHER_BUILDINGS) / sizeof(OTHER_BUILDINGS[0]);
+
+    /// The order of the buildings in the lists: the brothels (from NUM_OTHER_BUILDINGS up), then the others.
     std::vector<int> building_indices() {
         std::vector<int> indices;
-        for (int i = 0; i < g_Game->buildings().num_buildings(BuildingType::BROTHEL); ++i) indices.push_back(i + 6);
-        const BuildingType others[] = {BuildingType::STUDIO, BuildingType::ARENA, BuildingType::CASINO,
-                                       BuildingType::CLINIC, BuildingType::FARM, BuildingType::HOUSE};
-        for (int i = 0; i < 6; ++i) {
-            if (g_Game->has_building(others[i])) indices.push_back(i);
+        for (int i = 0; i < g_Game->buildings().num_buildings(BuildingType::BROTHEL); ++i) {
+            indices.push_back(i + NUM_OTHER_BUILDINGS);
+        }
+        for (int i = 0; i < NUM_OTHER_BUILDINGS; ++i) {
+            if (g_Game->has_building(OTHER_BUILDINGS[i])) indices.push_back(i);
         }
         return indices;
     }
@@ -182,13 +188,11 @@ void cScreenTransfer::update_headings()
 cBuilding * cScreenTransfer::getBuilding(int index) const
 {
     cBuilding * temp = nullptr;
-    if (index > 5) { temp = g_Game->buildings().building_with_type(BuildingType::BROTHEL, index - 6); }
-    else if (index == 5) { temp = g_Game->buildings().building_with_type(BuildingType::HOUSE); }
-    else if (index == 4) { temp = g_Game->buildings().building_with_type(BuildingType::FARM); }
-    else if (index == 3) { temp = g_Game->buildings().building_with_type(BuildingType::CLINIC); }
-    else if (index == 2) { temp = g_Game->buildings().building_with_type(BuildingType::CASINO); }
-    else if (index == 1) { temp = g_Game->buildings().building_with_type(BuildingType::ARENA); }
-    else if (index == 0) { temp = g_Game->buildings().building_with_type(BuildingType::STUDIO); }
+    if (index >= NUM_OTHER_BUILDINGS) {
+        temp = g_Game->buildings().building_with_type(BuildingType::BROTHEL, index - NUM_OTHER_BUILDINGS);
+    } else if (index >= 0) {
+        temp = g_Game->buildings().building_with_type(OTHER_BUILDINGS[index]);
+    }
     return temp;
 }
 

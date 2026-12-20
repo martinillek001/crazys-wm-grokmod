@@ -51,6 +51,8 @@ namespace {
             {"Arena", BuildingType::ARENA, 0},
             {"Casino", BuildingType::CASINO, 0},
             {"Farm", BuildingType::FARM, 0},
+            {"School", BuildingType::SCHOOL, 0},
+            {"Workshop", BuildingType::WORKSHOP, 0},
     };
 }
 

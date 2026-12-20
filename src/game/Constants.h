@@ -185,7 +185,7 @@ enum EJobFilter {
 
   JOBFILTER_ARENA,
   JOBFILTER_ARENASTAFF,
-  JOBFILTER_ARENA_PRODUCTION,
+  JOBFILTER_WORKSHOP,             // stage 2a: the crafts moved here from the arena and the farm
   JOBFILTER_COUNSELINGCENTRE,
   JOBFILTER_CLINIC,    // teaches can train girls only up to their own skill level
   JOBFILTER_CLINICSTAFF,
@@ -194,6 +194,7 @@ enum EJobFilter {
   JOBFILTER_PRODUCERS,
   JOBFILTER_HOUSE,
   JOBFILTER_HOUSETTRAINING,
+  JOBFILTER_SCHOOL,               // stage 2a: the courtesan school
   //JOBFILTER_DRUGLAB,
   NUMJOBTYPES
 };// END EJobFilter Enum
@@ -305,9 +306,7 @@ enum JOBS {
     // `J` Job Arena - Staff
     JOB_DOCTORE,            //Matron of arena
     JOB_CITYGUARD,            //
-    JOB_BLACKSMITH,            //
-    JOB_COBBLER,            //
-    JOB_JEWELER,
+    // (the blacksmith, cobbler and jeweler moved to the workshop in stage 2a)
     //JOB_BATTLEMASTER    = ;
     //JOB_ARENAPROMOTER    = ;
     //JOB_BEASTMASTER    = ;
@@ -366,8 +365,7 @@ enum JOBS {
     JOB_BUTCHER,            // produces food from animals
     JOB_BAKER,                // produces food from crops
     JOB_BREWER,                // Produces beers and wines
-    JOB_TAILOR,                // Produces beers and wines
-    JOB_MAKEITEM,            // produce items for sale
+    // (the tailor and the craftswoman moved to the workshop in stage 2a)
     JOB_MAKEPOTIONS,        // create potions with items gained from the garden
 
     // `J` Job House - General
@@ -389,6 +387,23 @@ enum JOBS {
     JOB_SO_LESBIAN,            //
     JOB_HOUSEPET,            //        
     //JOB_PONYGIRL,            //        
+
+    // Job School (stage 2a): the courses teach the attributes no work trains
+    JOB_HEADMISTRESS,       // matron of the school
+    JOB_TEACHER,            // teaches up to 4 students, up to her own value
+    JOB_ETIQUETTE,          // course: refinement, charisma
+    JOB_RHETORIC,           // course: intelligence, confidence
+    JOB_DANCE,              // course: agility, beauty
+    JOB_FITNESS,            // course: constitution, strength
+
+    // Job Workshop (stage 2a): the crafts of the arena and the farm
+    JOB_WORKSHOPMASTER,     // matron of the workshop
+    JOB_BLACKSMITH,         // weapons and armor
+    JOB_COBBLER,            // shoes and leather
+    JOB_JEWELER,            // jewelry
+    JOB_TAILOR,             // clothes
+    JOB_MAKEITEM,           // other items
+    JOB_SELLER,             // sells what the workshop makes
 
 
 
@@ -492,7 +507,9 @@ enum class BuildingType {
     ARENA,
     CASINO,
     HOUSE,
-    FARM
+    FARM,
+    SCHOOL,         ///< stage 2a: the courtesan school teaches the attributes no work trains
+    WORKSHOP        ///< stage 2a: the crafts of the arena and the farm, with a seller
 };
 
 const char* get_building_type_name(BuildingType type);

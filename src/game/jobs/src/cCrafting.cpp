@@ -25,6 +25,9 @@
 #include "cInventory.h"
 #include "character/cPlayer.h"
 #include "jobs/cJobManager.h"
+#include "buildings/src/workshop/cWorkshop.h"
+
+extern const char* const SalesInteractionId;
 
 namespace settings {
     extern const char* MONEY_SELL_ITEM;
@@ -74,6 +77,16 @@ void GenericCraftingJob::DoCrafting(cGirlShift& shift) const {
     int numitems = 0;
     bool out_of_money = false;
 
+    // stage 2a: in the workshop a seller sells what she makes, at the usual price plus the seller's bonus
+    sGirl* seller = nullptr;
+    int bonus = 0;
+    if (shift.building().type() == BuildingType::WORKSHOP) {
+        seller = shift.request_interaction(SalesInteractionId);
+        if (seller) bonus = workshop::seller_bonus(seller->job_performance(JOB_SELLER, false));
+    }
+    int sold = 0;
+    int sold_for = 0;
+
     while (points_remaining > 0 && numitems < (1 + girl.crafting() / 15))
     {
         auto item = g_Game->inventory_manager().GetCraftableItem(girl, job(), points_remaining);
@@ -109,12 +122,25 @@ void GenericCraftingJob::DoCrafting(cGirlShift& shift) const {
         if(get_setting_bool(settings::USER_SHOW_NUMBERS)) {
             shift.data().EventMessage << " (" << item_worth << ") ";
         }
-        g_Game->player().add_item(item);
+        if (seller) {
+            // item_sales applies the usual sell factor to the price it is given; booked to the workshop, so its
+            // profit shows the sales, and the gold reaches you at the end of the week
+            shift.building().m_Finance.item_sales(item->m_Cost * (100 + bonus) / 100.0);
+            sold_for += item_worth * (100 + bonus) / 100;
+            ++sold;
+        } else {
+            g_Game->player().add_item(item);
+        }
         numitems++;
 
         // add partial item worth to wages
         shift.data().Cost += cost;
         shift.data().Wages += std::min((item_worth - cost) * 2 / 3, 100);
+    }
+
+    if (sold > 0) {
+        shift.data().EventMessage << "\n" << seller->FullName() << " sold " << (sold == 1 ? "it" : "them")
+                                  << " for " << sold_for << " gold.";
     }
 
     if(out_of_money) {

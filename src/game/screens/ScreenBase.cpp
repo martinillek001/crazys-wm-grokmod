@@ -189,12 +189,14 @@ void cDungeonScreenBase::set_ids() {
     m_ReleaseBtn_id      = get_id("ReleaseButton");
     m_ReleaseTo_id       = get_id("ReleaseTo");
     m_RoomsFree_id       = get_id("RoomsFree");
+    m_School_id          = get_id("School");
     m_SelectAllCust_id   = get_id("SelectAllCust");
     m_SelectAllGirls_id  = get_id("SelectAllGirls");
     m_SellBtn_id         = get_id("SellButton");
     m_StopFeedingBtn_id  = get_id("StopFeedingButton");
     m_Studio_id          = get_id("Studio");
     m_TortureBtn_id      = get_id("TortureButton");
+    m_Workshop_id        = get_id("Workshop");
 
     setup_callbacks();
 }
@@ -599,12 +601,14 @@ void cSlavemarketScreenBase::set_ids() {
     m_House_id           = get_id("House");
     m_ReleaseTo_id       = get_id("ReleaseTo");
     m_RoomsFree_id       = get_id("RoomsFree");
+    m_School_id          = get_id("School");
     m_ShowMoreBtn_id     = get_id("ShowMoreButton");
     m_SlaveDetails_id    = get_id("SlaveDetails");
     m_SlaveList_id       = get_id("SlaveList");
     m_SlaveMarket_id     = get_id("SlaveMarket");
     m_Studio_id          = get_id("Studio");
     m_TraitListT_id      = get_id("TraitListT");
+    m_Workshop_id        = get_id("Workshop");
 
     setup_callbacks();
 }
