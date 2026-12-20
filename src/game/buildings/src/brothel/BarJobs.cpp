@@ -221,6 +221,8 @@ void cBarMaidJob::JobProcessing(sGirl& girl, cGirlShift& shift) const {
     int d3 = g_Game->storage().drinks() >= d1 ? 0 : d1 - g_Game->storage().drinks();    // Drinks needed to be bought
     int profit = (ds * 3) - d3;
     g_Game->storage().add_to_drinks(-d2);
+    // the drinks that were not in stock are bought now; this used to be reported but never paid
+    if (d3 > 0) g_Game->gold().consumable_cost(d3, true);
     shift.data().Cost = d3;
     shift.data().Earnings = ds * 3;
 

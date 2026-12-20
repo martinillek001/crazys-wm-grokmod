@@ -42,6 +42,8 @@ int cJobTextInterface::LookupNumber(const std::string& name) const {
             return m_Shift->data().Wages;
         } else if(name == "Tips") {
             return m_Shift->data().Tips;
+        } else if(name == "Earnings") {
+            return m_Shift->data().Earnings;
         }
         auto cjob = dynamic_cast<const cGenericJob*>(m_Job);
         if(int var = cjob->FindVariable(name); var != -1) {
@@ -62,6 +64,9 @@ void cJobTextInterface::SetVariable(const std::string& name, int value) const {
         m_Shift->data().Wages = value;
     } else if(name == "Tips") {
         m_Shift->data().Tips = value;
+    } else if(name == "Earnings") {
+        // the money she makes for you directly; texts of the bar, hall and strip jobs change it (Updates="Earnings-=15")
+        m_Shift->data().Earnings = value;
     } else {
         auto cjob = dynamic_cast<const cGenericJob*>(m_Job);
         if(int var = cjob->FindVariable(name); var != -1) {

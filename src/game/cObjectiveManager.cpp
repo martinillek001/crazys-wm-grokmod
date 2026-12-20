@@ -328,7 +328,7 @@ void cObjectiveManager::PassObjective()
             // `J` if you had a time limit you get extra gold for the unused time
             int mod = m_Objective->m_Target;
             if (m_Objective->m_Objective == OBJECTIVE_REACHGOLDTARGET || m_Objective->m_Objective == OBJECTIVE_STEALXAMOUNTOFGOLD)
-                mod = std::min(1, m_Objective->m_Target / 100);
+                mod = std::max(1, m_Objective->m_Target / 100);    // was std::min, which capped the bonus at 1 gold a week
             if (m_Objective->m_Limit > 0) gold += mod * m_Objective->m_Limit;
 
             ss << " get " << gold << " gold.";
