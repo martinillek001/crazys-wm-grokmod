@@ -5,8 +5,10 @@
     <Event Name="girl:meet:clinic" Script="MeetClinicTry.lua" Function="MeetClinic" />
     <!-- Runs after the player bought the girl at the slave market, once she has been sent to her destination. -->
     <Event Name="girl:bought" Script="OnBought.lua" Function="OnBought" />
-    <Event Name="girl:gambling-lost:own" Script="GirlLostGamble.lua" Function="LostOwnGamble" />
-    <Event Name="girl:gambling-lost:rival" Script="GirlLostGamble.lua" Function="LostRivalGamble" />
+    <!-- Stage 2c: a woman offered to the player as a debt slave: by the moneylender when a debtor of the player's
+         savings cannot pay, and by herself when she lost more than she has at the player's casino. -->
+    <Event Name="girl:debt-offer:savings" Script="DebtOffer.lua" Function="FromMoneylender" />
+    <Event Name="girl:debt-offer:casino" Script="DebtOffer.lua" Function="FromCasino" />
 
     <Event Name="girl:sex:anal" Script="SexText.lua" Function="GetAnalMessage" />
     <Event Name="girl:sex:group" Script="SexText.lua" Function="GetGroupMessage" />

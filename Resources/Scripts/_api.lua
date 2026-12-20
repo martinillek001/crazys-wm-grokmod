@@ -28,6 +28,27 @@ function wm.GetPlayerDisposition() end
 function wm.GetPlayerSuspicion() end
 function wm.AddPlayerGold(change) end
 function wm.TakePlayerGold(change) end
+--- The gold on hand.
+---@return number
+function wm.GetPlayerGold() end
+--- Stage 2c: what the player owes the moneylender, the overdue part included.
+---@return number
+function wm.DebtOwed() end
+--- Stage 2c: pays the moneylender up to `amount` from the gold on hand. Returns what was paid.
+---@return number
+function wm.RepayDebt(amount) end
+--- Stage 2c: the court's fine (ten weeks of profit, at least 2 000).
+---@return number
+function wm.CourtFine() end
+--- Stage 2c: the name of the girl the player may give up to the court, or "" if he has none.
+---@return string
+function wm.CourtScapegoat() end
+--- Stage 2c: the chance in percent that a bribed judge looks away.
+---@return number
+function wm.JudgeBribeChance() end
+--- Stage 2c: carries out the court's sentence: 0 pay the fine, 1 give up the girl, 2 bribe the judge. Returns the text.
+---@return string
+function wm.CourtSentence(choice) end
 function wm.GivePlayerRandomSpecialItem() end
 
 -- Player inventory
@@ -59,6 +80,9 @@ function wm.RandName(mode) end
 function wm.GameOver() end
 
 function wm.AcquireGirl(girl) end
+--- What she sells for at the slave market.
+---@return number
+function wm.SlavePrice(girl) end
 function wm.CreateRandomGirl(reason, age) end
 function wm.ToDungeon(girl, reason) end
 function wm.ToJail(girl) end

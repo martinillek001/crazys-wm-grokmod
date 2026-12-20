@@ -146,8 +146,23 @@ namespace {
 
     sSheetSection overview_status(sGirl& girl, bool purchase) {
         sSheetSection status;
-        if (girl.is_slave()) status.chips.push_back({"Slave", ESheetTone::INFO, "She is branded a slave."});
+        if (girl.is_illegal_slave()) {
+            status.chips.push_back({"Slave", ESheetTone::INFO, "She is branded a slave."});
+            status.chips.push_back({"No papers", ESheetTone::DANGER,
+                                    "You branded her yourself, against the law. A raid may set her free and fine you; "
+                                    "she sells for half. Papers cost half her price at the slave market."});
+        } else if (girl.is_slave()) {
+            const char* why = girl.m_SlaveOrigin == ESlaveOrigin::DEBT ? "She is a debt slave, for good, with papers."
+                            : girl.m_SlaveOrigin == ESlaveOrigin::PENAL ? "She was sentenced to slavery for a crime, with papers."
+                            : "She is branded a slave, with papers.";
+            status.chips.push_back({"Slave", ESheetTone::INFO, why});
+        }
         else status.chips.push_back({"Free", ESheetTone::MUTED, "She is not a slave."});
+        if (girl.m_TimesTortured > 0) {
+            status.chips.push_back({"Tortured " + std::to_string(girl.m_TimesTortured) + "\u00d7", ESheetTone::DANGER,
+                                    "From the third time on, torture may leave lasting harm; from the sixth her will "
+                                    "stays broken for good."});
+        }
         if (is_virgin(girl)) status.chips.push_back({"Virgin", ESheetTone::INFO, ""});
         if (purchase) {
             // what a buyer sees, as in the old text

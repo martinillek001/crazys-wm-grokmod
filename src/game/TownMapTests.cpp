@@ -13,6 +13,7 @@
 #include <SDL.h>
 #include "doctest.h"
 #include "IGame.h"
+#include "Moneylender.h"
 #include "cGangManager.hpp"
 #include "buildings/cBuildingManager.h"
 #include "buildings/brothel/cBrothel.h"
@@ -582,7 +583,7 @@ TEST_CASE("buying and visiting from the town map") {
         const void* key = nullptr;
         sTooltipContent content;
         REQUIRE(ui.town->GetCustomTooltip(bank.x, bank.y, key, content));
-        CHECK(content.title == "Bank");
+        CHECK(content.title == "Moneylender");
         CHECK(content.body.find("double-click to deposit") != std::string::npos);
         CHECK(key != nullptr);
     }
@@ -781,7 +782,7 @@ namespace {
     }
 }
 
-TEST_CASE("the bank is a card on the map: deposit and withdraw without leaving it") {
+TEST_CASE("the moneylender is a card on the map: savings and loans without leaving it") {
     sTownUi ui;
     if (!ui.ok) return;
     g_Game->gold().misc_debit(g_Game->gold().ival());
@@ -790,19 +791,28 @@ TEST_CASE("the bank is a card on the map: deposit and withdraw without leaving i
     REQUIRE(ui.map().Selected() == ui.lot("bank"));
     REQUIRE(ui.top() == "Town");
     const sTownLotInfo* info = &ui.map().info(ui.lot("bank"));
-    CHECK(fact(*info, "In the bank") == "0 gold");
+    CHECK(info->title == "Moneylender");
+    CHECK(fact(*info, "Savings") == "0 gold");
     CHECK(fact(*info, "On hand") == "5,000 gold");
-    CHECK(enabled(*info, "Deposit all"));
-    CHECK_FALSE(enabled(*info, "Withdraw all"));
+    CHECK(fact(*info, "You may borrow") == "2,000 gold");
+    CHECK(enabled(*info, "Deposit\u2026"));
+    CHECK_FALSE(enabled(*info, "Withdraw\u2026"));
+    CHECK(enabled(*info, "Borrow\u2026"));
+    CHECK_FALSE(enabled(*info, "Repay\u2026"));
+    CHECK_FALSE(enabled(*info, "Give slaves\u2026"));
+    CHECK_FALSE(enabled(*info, "Give a building\u2026"));
 
-    // 2: deposit all; the card shows it at once
-    ui.press(SDLK_2);
+    // Enter: deposit, the amount starts at all of it
+    ui.press(SDLK_RETURN);
+    REQUIRE(ui.top() == "GetInput");
+    g_GetInput->m_IntegerCallback(5000);
+    window_manager().Pop();
     CHECK(g_Game->GetBankMoney() == 5000);
     CHECK(g_Game->gold().ival() == 0);
     info = &ui.map().info(ui.lot("bank"));
-    CHECK(fact(*info, "In the bank") == "5,000 gold");
-    CHECK(fact(*info, "Interest") == "+10 a week");
-    CHECK(info->status == "5,000 gold in the bank");
+    CHECK(fact(*info, "Savings") == "5,000 gold");
+    CHECK(fact(*info, "Interest") == "+75 a week");
+    CHECK(info->status == "5,000 gold saved");
     CHECK(ui.map().IsCardOpen());
     // the buttons fit: in rows of two under the first one, the last one across
     for (int i = 1; i < (int)info->actions.size(); ++i) {
@@ -814,8 +824,8 @@ TEST_CASE("the bank is a card on the map: deposit and withdraw without leaving i
     CHECK(ui.map().ActionRect(3).y > ui.map().ActionRect(2).y);
     ui.save("town_bank_card");
 
-    // 4: withdraw an amount
-    ui.press(SDLK_4);
+    // 2: withdraw an amount
+    ui.press(SDLK_2);
     REQUIRE(ui.top() == "GetInput");
     g_GetInput->m_IntegerCallback(1200);
     window_manager().Pop();
@@ -824,16 +834,38 @@ TEST_CASE("the bank is a card on the map: deposit and withdraw without leaving i
     CHECK(g_Game->gold().ival() == 1200);
     CHECK(fact(ui.map().info(ui.lot("bank")), "On hand") == "1,200 gold");
     // more than there is: nothing moves
-    ui.press(SDLK_4);
+    ui.press(SDLK_2);
     REQUIRE(ui.top() == "GetInput");
     g_GetInput->m_IntegerCallback(999999);
     window_manager().Pop();
     CHECK(g_Game->GetBankMoney() == 3800);
 
-    // 3: withdraw all
+    // 3: borrow; more than the limit lends nothing
     ui.press(SDLK_3);
-    CHECK(g_Game->GetBankMoney() == 0);
-    CHECK(g_Game->gold().ival() == 5000);
+    REQUIRE(ui.top() == "GetInput");
+    g_GetInput->m_IntegerCallback(2001);
+    window_manager().Pop();
+    CHECK_FALSE(g_Game->moneylender().owes());
+    ui.press(SDLK_3);
+    REQUIRE(ui.top() == "GetInput");
+    g_GetInput->m_IntegerCallback(2000);
+    window_manager().Pop();
+    CHECK(g_Game->moneylender().Debt == 2000);
+    CHECK(g_Game->gold().ival() == 3200);
+    info = &ui.map().info(ui.lot("bank"));
+    CHECK(fact(*info, "You owe") == "2,000 gold");
+    CHECK(fact(*info, "Payments") == "Paid on time");
+    CHECK(info->status == "You owe 2,000 gold");
+    CHECK_FALSE(enabled(*info, "Borrow\u2026"));
+    CHECK(enabled(*info, "Repay\u2026"));
+
+    // 4: repay all of it, early repayment costs nothing
+    ui.press(SDLK_4);
+    REQUIRE(ui.top() == "GetInput");
+    g_GetInput->m_IntegerCallback(2000);
+    window_manager().Pop();
+    CHECK_FALSE(g_Game->moneylender().owes());
+    CHECK(g_Game->gold().ival() == 1200);
 }
 
 TEST_CASE("the mayor is a card on the map: influence, taxes and bribes") {

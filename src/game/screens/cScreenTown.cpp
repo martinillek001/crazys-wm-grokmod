@@ -28,6 +28,9 @@
 #include "cGangManager.hpp"
 #include "cObjectiveManager.hpp"
 #include "IGame.h"
+#include "Law.h"
+#include "Moneylender.h"
+#include "buildings/cDungeon.h"
 #include <sstream>
 #include "cGirls.h"
 #include "character/sGirl.h"
@@ -103,9 +106,35 @@ namespace {
 
     enum ETownAction {
         ACT_MANAGE, ACT_GIRLS, ACT_SETUP, ACT_MAKE_ACTIVE, ACT_BUY, ACT_OPEN, ACT_WALK,
-        ACT_DEPOSIT, ACT_WITHDRAW, ACT_DEPOSIT_ALL, ACT_WITHDRAW_ALL, ACT_BRIBE, ACT_STOP_BRIBES,
-        ACT_DONATE_50, ACT_DONATE_200, ACT_DONATE_500
+        ACT_DEPOSIT, ACT_WITHDRAW, ACT_BORROW, ACT_REPAY, ACT_GIVE_SLAVES, ACT_GIVE_BUILDING, ACT_BRIBE, ACT_STOP_BRIBES,
+        ACT_DONATE_50, ACT_DONATE_200, ACT_DONATE_500, ACT_PAPERS
     };
+
+    /// Stage 2c: the slaves the moneylender takes against the debt (the ones who live in a building), dearest first.
+    std::vector<sGirl*> moneylender_slaves()
+    {
+        std::vector<sGirl*> slaves;
+        for (auto& building : g_Game->buildings().buildings()) {
+            building->girls().apply([&](sGirl& girl) {
+                if (girl.is_slave() && !girl.is_dead()) slaves.push_back(&girl);
+            });
+        }
+        const auto& lender = g_Game->moneylender();
+        std::stable_sort(slaves.begin(), slaves.end(), [&](sGirl* a, sGirl* b) {
+            return lender.slave_value(*a) > lender.slave_value(*b);
+        });
+        return slaves;
+    }
+
+    /// Stage 2c: the buildings the moneylender takes against the debt (empty ones, and not the last brothel).
+    std::vector<cBuilding*> moneylender_buildings()
+    {
+        std::vector<cBuilding*> taken;
+        for (auto& building : g_Game->buildings().buildings()) {
+            if (g_Game->moneylender().can_take(*building)) taken.push_back(building.get());
+        }
+        return taken;
+    }
 
     /// The slot in brothel_data of a lot of the map, -1 for the others.
     int slot_of(const std::string& lot) {
@@ -395,8 +424,9 @@ sTownLotInfo cScreenTown::lot_info(const sTownLot& lot) const
              "Bribes buy influence: lower taxes, fewer raids, and guards who look away. Influence is worked out "
              "at the end of each week. Across the square, the temple takes a donation once a week: it improves "
              "what the town thinks of you and calms the suspicion a little."},
-            {"bank", "Bank", "b-bank", "bank", "Deposit\u2026",
-             "Gold in the bank earns 0.2% a week. Your gold objectives count the gold in the bank."},
+            {"bank", "Moneylender", "b-bank", "bank", "Deposit\u2026",
+             "He lends your savings on for 1.5% a week, but now and then a debtor cannot pay. He lends to you too, "
+             "at 4% a week over 12 weeks. Who does not pay meets his collector, and in the end his assassin."},
             {"prison", "Prison", "b-prison", "prison", "Visit the prison",
              "Pay for the release of a prisoner. She then works for you."},
             {"city_gate", "City Gate", "b-gate", "city_gate", "Walk around town",
@@ -411,17 +441,35 @@ sTownLotInfo cScreenTown::lot_info(const sTownLot& lot) const
         info.type = "Town";
         info.description = place.description;
         if (lot.name == "bank") {
+            // stage 2c: the moneylender keeps the savings and lends to the player
+            const sMoneylender& lender = g_Game->moneylender();
             const long banked = g_Game->GetBankMoney();
             const long on_hand = g_Game->gold().ival();
-            info.status = with_thousands(banked) + " gold in the bank";
-            add_fact("In the bank", with_thousands(banked) + " gold", BRASS);
+            const long owed = lender.Overdue + lender.Debt;
+            if (owed > 0) info.status = "You owe " + with_thousands(owed) + " gold";
+            else info.status = with_thousands(banked) + " gold saved";
+            add_fact("Savings", with_thousands(banked) + " gold", BRASS);
             add_fact("On hand", with_thousands(on_hand) + " gold", on_hand < 0 ? LOSS : TEXT_100);
-            add_fact("Interest", "+" + with_thousands((long)(banked * 0.002f)) + " a week", banked > 0 ? GAIN : TEXT_100);
+            add_fact("Interest", "+" + with_thousands(banked * moneylender::SAVINGS_RATE_PERMILLE / 1000) + " a week",
+                     banked > 0 ? GAIN : TEXT_100);
+            if (owed > 0) {
+                add_fact("You owe", with_thousands(owed) + " gold", LOSS);
+                add_fact("Due this week", with_thousands(lender.due()) + " gold", lender.Missed > 0 ? WARNING : TEXT_100);
+                static const char* steps[] = {"Paid on time", "Reminder sent", "Collector came", "Last chance"};
+                add_fact("Payments", steps[std::min(lender.Missed, 3)], lender.Missed > 0 ? LOSS : TEXT_100);
+                if (lender.Missed > 0) info.badges.push_back(ETownBadge::CRITICAL);
+            } else {
+                add_fact("You may borrow", with_thousands(lender.limit()) + " gold");
+            }
             // the amounts start at all of it, so Enter twice moves everything
             info.actions.push_back(action(ACT_DEPOSIT, place.action, "Enter", SDLK_1, on_hand > 0));
-            info.actions.push_back(action(ACT_DEPOSIT_ALL, "Deposit all", "2", SDLK_2, on_hand > 0));
-            info.actions.push_back(action(ACT_WITHDRAW_ALL, "Withdraw all", "3", SDLK_3, banked > 0));
-            info.actions.push_back(action(ACT_WITHDRAW, "Withdraw\u2026", "4", SDLK_4, banked > 0));
+            info.actions.push_back(action(ACT_WITHDRAW, "Withdraw\u2026", "2", SDLK_2, banked > 0));
+            info.actions.push_back(action(ACT_BORROW, "Borrow\u2026", "3", SDLK_3, !lender.owes()));
+            info.actions.push_back(action(ACT_REPAY, "Repay\u2026", "4", SDLK_4, lender.owes() && on_hand > 0));
+            info.actions.push_back(action(ACT_GIVE_SLAVES, "Give slaves\u2026", "5", SDLK_5,
+                                          lender.owes() && !moneylender_slaves().empty()));
+            info.actions.push_back(action(ACT_GIVE_BUILDING, "Give a building\u2026", "6", SDLK_6,
+                                          lender.owes() && !moneylender_buildings().empty()));
         } else if (lot.name == "town_hall") {
             const int influence = g_Game->GetInfluence();
             const int bribes = g_Game->GetBribeRate();
@@ -455,6 +503,22 @@ sTownLotInfo cScreenTown::lot_info(const sTownLot& lot) const
                                           can_donate && on_hand >= 200));
             info.actions.push_back(action(ACT_DONATE_500, "Donate 500 to the temple", "5", SDLK_5,
                                           can_donate && on_hand >= 500));
+        } else if (lot.name == "slave_market") {
+            // stage 2c: papers for the slaves you branded yourself
+            const auto illegal = law::illegal_slaves();
+            if (illegal.empty()) {
+                add_fact("Without papers", "None of your slaves");
+            } else {
+                long cost = 0;
+                for (sGirl* girl : illegal) cost += law::papers_cost(*girl);
+                info.status = std::to_string(illegal.size()) + (illegal.size() == 1 ? " slave" : " slaves") +
+                              " without papers";
+                add_fact("Without papers", std::to_string(illegal.size()) + (illegal.size() == 1 ? " slave" : " slaves"),
+                         WARNING);
+                add_fact("Papers for all", with_thousands(cost) + " gold");
+            }
+            info.actions.push_back(action(ACT_OPEN, place.action, "Enter", SDLK_1));
+            info.actions.push_back(action(ACT_PAPERS, "Buy papers\u2026", "2", SDLK_2, !illegal.empty()));
         } else if (lot.name == "prison") {
             const int prisoners = (int)g_Game->GetPrison().num();
             info.status = prisoners == 0 ? "No prisoners" : std::to_string(prisoners) + (prisoners == 1 ? " prisoner"
@@ -520,11 +584,21 @@ void cScreenTown::on_lot_action(const sTownLot& lot, int act)
         case ACT_WITHDRAW:
             input_integer([this](int amount) { withdraw(amount); }, (int)g_Game->GetBankMoney());
             return;
-        case ACT_DEPOSIT_ALL:
-            deposit(g_Game->gold().ival());
+        case ACT_BORROW:
+            input_integer([this](int amount) { borrow(amount); }, (int)g_Game->moneylender().limit());
             return;
-        case ACT_WITHDRAW_ALL:
-            withdraw(g_Game->GetBankMoney());
+        case ACT_REPAY: {
+            const auto& lender = g_Game->moneylender();
+            const long owed = lender.Overdue + lender.Debt;
+            input_integer([this](int amount) { repay(amount); },
+                          (int)std::max(0L, std::min<long>(owed, g_Game->gold().ival())));
+            return;
+        }
+        case ACT_GIVE_SLAVES:
+            give_slaves();
+            return;
+        case ACT_GIVE_BUILDING:
+            give_building();
             return;
         case ACT_BRIBE:
             input_integer([this](int amount) {
@@ -550,6 +624,9 @@ void cScreenTown::on_lot_action(const sTownLot& lot, int act)
             m_Map->Refresh();
             return;
         }
+        case ACT_PAPERS:
+            buy_papers();
+            return;
         case ACT_OPEN:
             m_Map->CloseCard();
             if (lot.name == "shop") {
@@ -564,6 +641,152 @@ void cScreenTown::on_lot_action(const sTownLot& lot, int act)
         default:
             return;
     }
+}
+
+void cScreenTown::buy_papers()
+{
+    auto illegal = law::illegal_slaves();
+    if (illegal.empty()) return;
+    std::vector<std::string> options;
+    long all = 0;
+    for (sGirl* girl : illegal) all += law::papers_cost(*girl);
+    options.push_back("Papers for all " + std::to_string(illegal.size()) + " for " + with_thousands(all) + " gold");
+    for (sGirl* girl : illegal) {
+        options.push_back(girl->FullName() + " for " + with_thousands(law::papers_cost(*girl)) + " gold");
+    }
+    options.emplace_back("Not now");
+    std::vector<std::uint64_t> ids;
+    for (sGirl* girl : illegal) ids.push_back(girl->GetID());
+    input_choice("Papers make a slave legal: the guard can no longer take her away, and she sells for her full price.",
+                 std::move(options), [this, ids](int selected) {
+        if (selected < 0 || selected > (int)ids.size()) return;
+        std::vector<std::uint64_t> chosen;
+        if (selected == 0) chosen = ids;
+        else chosen.push_back(ids[selected - 1]);
+        int bought = 0;
+        long paid = 0;
+        for (auto id : chosen) {
+            auto girl = g_Game->FindGirlByID(id);
+            if (!girl) {
+                for (auto& prisoner : g_Game->dungeon().girls()) {
+                    if (prisoner.m_Girl && prisoner.m_Girl->GetID() == id) girl = prisoner.m_Girl;
+                }
+            }
+            if (!girl) continue;
+            const int cost = law::papers_cost(*girl);
+            if (law::buy_papers(*girl)) { ++bought; paid += cost; }
+        }
+        if (bought > 0) {
+            push_notice("You buy papers for " + std::to_string(bought) + (bought == 1 ? " slave" : " slaves") +
+                        " for " + with_thousands(paid) + " gold.", COLOR_POSITIVE);
+        } else {
+            push_notice("You cannot pay for the papers.", COLOR_WARNING);
+        }
+        m_Map->Refresh();
+    });
+}
+
+void cScreenTown::borrow(long amount)
+{
+    auto& lender = g_Game->moneylender();
+    if (amount > 0) {
+        const long limit = lender.limit();
+        if (lender.borrow(amount)) {
+            push_notice("The moneylender counts out " + with_thousands(amount) + " gold. You pay back " +
+                        with_thousands(lender.due()) + " this week and a little less each week after, for " +
+                        std::to_string(moneylender::LOAN_WEEKS) + " weeks.", COLOR_POSITIVE);
+        } else if (lender.owes()) {
+            push_notice("He lends you nothing more until you have paid what you owe.", COLOR_WARNING);
+        } else {
+            push_notice("He lends you at most " + with_thousands(limit) + " gold: four times what you earn in a week.",
+                        COLOR_WARNING);
+        }
+    }
+    m_Map->Refresh();
+}
+
+void cScreenTown::repay(long amount)
+{
+    auto& lender = g_Game->moneylender();
+    if (amount > 0) {
+        const long paid = lender.repay(amount);
+        if (paid <= 0) {
+            push_notice("You have no gold to pay him with.", COLOR_WARNING);
+        } else if (!lender.owes()) {
+            push_notice("You pay the moneylender " + with_thousands(paid) + " gold. You owe him nothing now.",
+                        COLOR_POSITIVE);
+        } else {
+            push_notice("You pay the moneylender " + with_thousands(paid) + " gold. You still owe him " +
+                        with_thousands(lender.Overdue + lender.Debt) + ".", COLOR_NEUTRAL);
+        }
+    }
+    m_Map->Refresh();
+}
+
+void cScreenTown::give_slaves()
+{
+    auto slaves = moneylender_slaves();
+    const auto& lender = g_Game->moneylender();
+    if (slaves.empty() || !lender.owes()) return;
+    // the dearest ones first; a long list would not fit the window
+    if (slaves.size() > 10) slaves.resize(10);
+    std::vector<std::string> options;
+    std::vector<std::uint64_t> ids;
+    for (sGirl* girl : slaves) {
+        options.push_back(girl->FullName() + " for " + with_thousands(lender.slave_value(*girl)) + " gold");
+        ids.push_back(girl->GetID());
+    }
+    options.emplace_back("Not now");
+    input_choice("You owe " + with_thousands(lender.Overdue + lender.Debt) + " gold. The moneylender takes a slave "
+                 "for seven tenths of her price.", std::move(options), [this, ids](int selected) {
+        if (selected < 0 || selected >= (int)ids.size()) return;
+        auto girl = g_Game->FindGirlByID(ids[selected]);
+        auto& lender = g_Game->moneylender();
+        if (!girl) return;
+        const long value = lender.slave_value(*girl);
+        const std::string name = girl->FullName();
+        if (lender.settle_with_slave(*girl)) {
+            std::string text = "The moneylender's men take " + name + " away. Her " + with_thousands(value) +
+                               " gold go against your debt";
+            if (lender.owes()) text += "; you still owe " + with_thousands(lender.Overdue + lender.Debt) + " gold.";
+            else text += ", and you owe him nothing now.";
+            push_notice(text, COLOR_NEUTRAL);
+        }
+        m_Map->Refresh();
+    });
+}
+
+void cScreenTown::give_building()
+{
+    auto taken = moneylender_buildings();
+    const auto& lender = g_Game->moneylender();
+    if (taken.empty() || !lender.owes()) return;
+    std::vector<std::string> options;
+    std::vector<int> ids;
+    for (cBuilding* building : taken) {
+        options.push_back(building->name() + " for " + with_thousands(lender.building_value(*building)) + " gold");
+        ids.push_back((int)g_Game->buildings().find(building));
+    }
+    options.emplace_back("Not now");
+    input_choice("You owe " + with_thousands(lender.Overdue + lender.Debt) + " gold. The moneylender takes an empty "
+                 "building for half its price. It is gone for good.", std::move(options), [this, ids](int selected) {
+        if (selected < 0 || selected >= (int)ids.size()) return;
+        if (ids[selected] >= g_Game->buildings().num_buildings()) return;
+        cBuilding* building = &g_Game->buildings().get_building(ids[selected]);
+        auto& lender = g_Game->moneylender();
+        const long value = lender.building_value(*building);
+        const std::string name = building->name();
+        const bool was_active = window_manager().GetActiveBuilding() == building;
+        if (lender.settle_with_building(*building)) {
+            if (was_active) set_active_building(&g_Game->buildings().get_building(0));
+            std::string text = "The moneylender takes " + name + ". Its " + with_thousands(value) +
+                               " gold go against your debt";
+            if (lender.owes()) text += "; you still owe " + with_thousands(lender.Overdue + lender.Debt) + " gold.";
+            else text += ", and you owe him nothing now.";
+            push_notice(text, COLOR_NEUTRAL);
+        }
+        m_Map->Refresh();
+    });
 }
 
 void cScreenTown::deposit(long amount)

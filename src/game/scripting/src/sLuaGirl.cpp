@@ -451,8 +451,16 @@ int sLuaGirl::acquire_girl(lua_State* L) {
 *    She qualifies for brothel duty - is there room?
 *    let's get some numbers
 */
-    /// TODO this accesses a global window manager; should not!
-    cBuilding& building = *window_manager().GetActiveBuilding();
+    // the active building; without a window (headless game, tests) or an active building, the first brothel
+    cBuilding* active = has_window_manager() ? window_manager().GetActiveBuilding() : nullptr;
+    if(!active) active = g_Game->buildings().building_with_type(BuildingType::BROTHEL);
+    if(!active) {
+        text += " has been sent to your dungeon.";
+        g_Game->push_message(text, 0);
+        g_Game->dungeon().AddGirl(std::move(girl_owner), DUNGEON_NEWGIRL);
+        return 0;
+    }
+    cBuilding& building = *active;
     int total_rooms = building.m_NumRooms;
     int rooms_used  = building.num_girls();
     int diff = total_rooms - rooms_used;

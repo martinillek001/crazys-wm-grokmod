@@ -312,12 +312,34 @@ namespace {
         }
     }
 
+    // ---- 3 -> 4 ------------------------------------------------------------------------------------------------------
+
+    /// 3 -> 4: stage 2c, the law, debts and slavery. The bank was safe, the moneylender's savings are not: the deposit
+    /// becomes gold on hand, for the player to decide. The suspicion no longer goes below 0. The slaves of old saves
+    /// keep their papers (they have no origin in the save, so they load as bought at the market).
+    void to_law_and_debts(tinyxml2::XMLElement& root, std::vector<std::string>& notes) {
+        const long long bank = root.Int64Attribute("Bank", 0);
+        if (bank > 0) {
+            if (auto* gold = root.FirstChildElement("Gold")) {
+                gold->SetAttribute("value", gold->DoubleAttribute("value", 0) + (double)bank);
+                root.SetAttribute("Bank", 0);
+                notes.push_back("The bank is gone: a moneylender took its place. He pays 1.5% a week on savings, but "
+                                "now and then a debtor does not pay him back. Your " + std::to_string(bank) +
+                                " gold from the bank are in your purse now.");
+            }
+        }
+        if (auto* player = root.FirstChildElement("Player")) {
+            if (player->IntAttribute("Suspicion", 0) < 0) player->SetAttribute("Suspicion", 0);
+        }
+    }
+
     /// The steps, in order: STEPS[n] turns format n into format n + 1. Add a step whenever CURRENT is raised.
     const std::vector<step_fn>& steps() {
         static const std::vector<step_fn> list = {
                 to_velvet_crown_1_0,
                 to_casino,
                 to_workshop,
+                to_law_and_debts,
         };
         return list;
     }

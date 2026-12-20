@@ -60,6 +60,7 @@ class cMovieManager;
 class ICharacter;
 class cSkillCapManager;
 class cImageLookup;
+struct sMoneylender;
 
 namespace tinyxml2
 {
@@ -164,6 +165,8 @@ public:
 
     // tariffs
     cTariff& tariff();
+    /// Stage 2c: the player's loan from the moneylender. The savings he keeps are the bank money below.
+    sMoneylender& moneylender();
 
     // settings
     IKeyValueStore& settings();
@@ -291,6 +294,7 @@ private:
 
 protected:
     std::unique_ptr<cSkillCapManager> m_SkillCaps;
+    std::unique_ptr<sMoneylender> m_Moneylender;
 
     Date m_Date = {1209, 1, 1};
 

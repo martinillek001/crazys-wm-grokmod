@@ -21,6 +21,8 @@
 #include <sstream>
 #include "events.h"
 #include "IGame.h"
+#include "Law.h"
+#include "Moneylender.h"
 #include "utils/algorithms.hpp"
 #include "character/cPlayer.h"
 #include "character/sGirl.h"
@@ -58,7 +60,10 @@ std::string cRivalManager::rivals_plunder_pc_gold(cRival* rival)
     if (g_Game->gold().ival() <= 0) return "";                        // no gold to sieze? nothing to do.
     long pc_gold = g_Game->gold().ival();                            // work out how much they take. make a note of how much we have
 
-    long gold = g_Dice.random(std::min((long)2000, pc_gold));
+    // stage 2c: at most the player's average weekly profit (from 45 to 2 000), so that a theft does not wipe out
+    // weeks of a small player's work
+    const long cap = law::theft_cap(g_Game->moneylender().average_profit());
+    long gold = g_Dice.random(std::min(cap, pc_gold) + 1);
     if (gold < 45) gold = 45;                                // make sure there's at least 45 gold taken
     if (pc_gold < gold) gold = pc_gold;                        // unless the pc has less than that, in which case take the lot
     g_Game->gold().rival_raids(gold);                                // deduct the losses against rival raid losses
@@ -73,7 +78,17 @@ void cRivalManager::Update(int& NumPlayerBussiness)
 {
     m_Events.Clear();
 
-    if (g_Game->date().year >= 1209 && g_Game->date().month > 3) m_PlayerSafe = false;
+    // stage 2c: the rivals leave the player alone for 13 weeks, and also for 4 weeks after his first gang, so that he
+    // can set a guard; from week 26 on they come anyway
+    const int week = (int)g_Game->get_weeks_played();
+    if (m_FirstGangWeek < 0 && !g_Game->gang_manager().GetPlayerGangs().empty()) m_FirstGangWeek = week;
+    const int safe_until = law::rival_protection_end(m_FirstGangWeek);
+    m_PlayerSafe = week < safe_until;
+    if (m_PlayerSafe && safe_until - week <= law::RIVAL_PROTECTION_AFTER_GANG) {
+        const int left = safe_until - week;
+        g_Game->push_message("Your rivals leave you alone for " + std::to_string(left) + (left == 1 ? " more week" : " more weeks") +
+                             ". Then keep a gang on guard.", COLOR_WARNING);
+    }
 
     // first, remove killed rivals
     if(erase_if(m_Rivals, [](auto& rival){ return rival->is_defeated(); })) {
@@ -417,7 +432,8 @@ void cRivalManager::Update(int& NumPlayerBussiness)
                             ss << "You have no guards so your rival " << curr->m_Name << " attacks.";
                             if (NumPlayerBussiness > 0 || g_Game->gold().ival() > 0)
                             {
-                                num = (g_Dice % 3) + 1;
+                                // stage 2c: at most a tenth of the businesses, at least one
+                                num = std::min((g_Dice % 3) + 1, law::sabotage_cap(NumPlayerBussiness));
                                 damage = true;
                             }
                         }
@@ -791,6 +807,7 @@ cRival* cRivalManager::GetRival(int number)
 tinyxml2::XMLElement& cRivalManager::SaveRivalsXML(tinyxml2::XMLElement& elRoot)
 {
     auto& elRivalManager = PushNewElement(elRoot, "Rival_Manager");
+    if (m_FirstGangWeek >= 0) elRivalManager.SetAttribute("FirstGangWeek", m_FirstGangWeek);
     auto& elRivals = PushNewElement(elRivalManager, "Rivals");
 
     for(auto& current : m_Rivals)
@@ -815,6 +832,7 @@ tinyxml2::XMLElement& cRivalManager::SaveRivalsXML(tinyxml2::XMLElement& elRoot)
 bool cRivalManager::LoadRivalsXML(const tinyxml2::XMLElement* pRivalManager)
 {
     if (pRivalManager == nullptr) return false;
+    m_FirstGangWeek = pRivalManager->IntAttribute("FirstGangWeek", -1);
 
     auto pRivals = pRivalManager->FirstChildElement("Rivals");
     if (pRivals)

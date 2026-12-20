@@ -669,6 +669,17 @@ enum EEventType {
     EVENT_DEBUG = 99,
 };
 
+/// Stage 2c: how a girl became a slave. Market, debt and penal slaves have papers; illegal ones were branded by the
+/// player in the dungeon and are a risk: raids may take them away and they sell for half.
+enum class ESlaveOrigin {
+    MARKET,             // bought, or a slave from an old save: legal
+    DEBT,               // a debt slave, for good (legal)
+    PENAL,              // a criminal sentenced to slavery: a customer who hurt your girls or would not pay (legal)
+    ILLEGAL             // a free girl branded in your dungeon
+};
+const char* slave_origin_name(ESlaveOrigin origin);
+ESlaveOrigin slave_origin_from_name(const std::string& name);
+
 enum class SpawnReason {
     MEETING,            // spawn in town to be found by walking around
     CLINIC,             // spawn in clinic to be found by walking around

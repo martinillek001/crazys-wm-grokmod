@@ -113,6 +113,10 @@ void cBuilding::BeginWeek()
     m_Finance.zero();
     m_AntiPregUsed = 0;
     m_Events.Clear();
+    if (m_ClosedWeeks > 0) {
+        AddMessage("The court has closed " + name() + ": no customers come this week" +
+                   (m_ClosedWeeks > 1 ? std::string(" or next.") : std::string(".")), EVENT_WARNING);
+    }
 
     std::vector<const sGirl*> dead_girls;
 
@@ -510,6 +514,8 @@ void cBuilding::save_settings_xml(tinyxml2::XMLElement& root) const
     root.SetAttribute("AutoRestStart", m_AutoRestStart);
     root.SetAttribute("AutoRestEnd", m_AutoRestEnd);
     root.SetAttribute("Encounter", m_HasDoneEncounter);
+    if (m_PlayOnCredit) root.SetAttribute("PlayOnCredit", true);
+    if (m_ClosedWeeks > 0) root.SetAttribute("ClosedWeeks", m_ClosedWeeks);
 
     for(auto& forbidden : m_ForbiddenSexType) {
         PushNewElement(root, "ForbiddenSex").SetText(get_skill_name(forbidden));
@@ -541,6 +547,8 @@ void cBuilding::load_settings_xml(const tinyxml2::XMLElement& root)
     root.QueryIntAttribute("AntiPregUsed", &m_AntiPregUsed);
     root.QueryAttribute("KeepPotionsStocked", &m_KeepPotionsStocked);
     m_AutoRestGirls = root.BoolAttribute("AutoRestGirls", false);
+    m_PlayOnCredit = root.BoolAttribute("PlayOnCredit", false);
+    m_ClosedWeeks = root.IntAttribute("ClosedWeeks", 0);
     set_auto_rest_thresholds(root.IntAttribute("AutoRestStart", auto_rest::START_TIREDNESS),
                              root.IntAttribute("AutoRestEnd", auto_rest::END_TIREDNESS));
 
@@ -1705,6 +1713,7 @@ int cBuilding::event_level_cap() const {
 void cBuilding::EndWeek() {
     // update the global cash
     g_Game->gold().brothel_accounts(m_Finance, m_id);
+    if (m_ClosedWeeks > 0) --m_ClosedWeeks;
 
     m_Girls->apply([this](sGirl& girl){
         girl.DecayTemp();            // update temp stuff

@@ -198,6 +198,7 @@ namespace screens {
             int m_CurrentBrothel_id  = -1;
             int m_GirlCare_id        = -1;
             int m_Gold_id            = -1;
+            int m_PlayOnCreditToggle_id = -1;
             int m_PotionCost_id      = -1;
             int m_PotionsHeading_id  = -1;
             int m_ProhibitAnalToggle_id = -1;

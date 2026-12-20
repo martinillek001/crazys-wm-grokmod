@@ -249,6 +249,23 @@ const std::array<const char*, NUM_SPAWN>& get_spawn_names() {
     return names;
 }
 
+const char* slave_origin_name(ESlaveOrigin origin) {
+    switch (origin) {
+        case ESlaveOrigin::DEBT: return "Debt";
+        case ESlaveOrigin::PENAL: return "Penal";
+        case ESlaveOrigin::ILLEGAL: return "Illegal";
+        case ESlaveOrigin::MARKET:
+        default: return "Market";
+    }
+}
+
+ESlaveOrigin slave_origin_from_name(const std::string& name) {
+    if (name == "Debt") return ESlaveOrigin::DEBT;
+    if (name == "Penal") return ESlaveOrigin::PENAL;
+    if (name == "Illegal") return ESlaveOrigin::ILLEGAL;
+    return ESlaveOrigin::MARKET;
+}
+
 const char* get_spawn_name(SpawnReason location) {
     return get_spawn_names()[static_cast<int>(location)];
 }

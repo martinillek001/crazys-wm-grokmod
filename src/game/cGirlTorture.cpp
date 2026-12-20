@@ -25,6 +25,7 @@
 #include "cGirlGangFight.h"
 #include "IGame.h"
 #include "traits/ITraitsCollection.h"
+#include "Law.h"
 
 extern    cRng            g_Dice;
 
@@ -188,7 +189,8 @@ void cGirlTorture::DoTorture()
     /*
     *    check for injury
     */
-    if (IsGirlInjured())
+    const bool injured = IsGirlInjured();
+    if (injured)
     {
         if (m_TorturedByPlayer)
         {
@@ -206,6 +208,14 @@ void cGirlTorture::DoTorture()
     */
     UpdateStats();
     UpdateTraits();
+    // stage 2c: from the third time on, torture may leave lasting harm; it may be noticed in town
+    {
+        std::string harm = law::after_torture(*m_Girl, injured);
+        if (!harm.empty()) {
+            if (m_TorturedByPlayer) m_Message += harm + "\n";
+            else m_Girl->AddMessage(harm, EImageBaseType::TORTURE, EVENT_WARNING);
+        }
+    }
 
     // `J` wear down rebellion
     m_Girl->raw_traits().decay_temporary_trait(traits::KIDNAPPED, 1);
@@ -441,7 +451,7 @@ bool cGirlTorture::girl_escapes()
             m_Message += "And after defeating you as well she escapes to the outside world.\n";
             m_Girl->run_away();
             g_Game->player().evil(5);                            // Add evilness for girl telling the tale
-            g_Game->player().suspicion(15);
+            g_Game->player().suspicion(15, "escapes");
             return true;
         default:
             assert(0);

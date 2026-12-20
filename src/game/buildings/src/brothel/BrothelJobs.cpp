@@ -107,6 +107,11 @@ void cDealerJob::JobProcessing(sGirl& girl, cGirlShift& shift) const {
         ss << "The music and the shows kept the players in a good mood: her table took " << int(mood * 100 - 99.5)
            << "% more.\n";
     }
+    // stage 2c: on credit, the players stake more than they carry
+    if (shift.building().play_on_credit()) {
+        shift.data().Earnings = int(shift.data().Earnings * casino::CREDIT_STAKES);
+        ss << "The players could play on credit: they staked a fifth more than they carried.\n";
+    }
 
     // try and add randomness here
     shift.add_line("after-work");

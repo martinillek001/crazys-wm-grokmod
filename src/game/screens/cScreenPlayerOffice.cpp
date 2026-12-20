@@ -27,6 +27,9 @@
 #include "sStorage.h"
 #include "cGangs.h"
 #include "cGangManager.hpp"
+#include "cRival.h"
+#include "Law.h"
+#include "Moneylender.h"
 #include "cObjectiveManager.hpp"
 #include "buildings/cBuildingManager.h"
 #include "buildings/cDungeon.h"
@@ -192,6 +195,7 @@ void cScreenPlayerOffice::process()
 std::vector<long long> cScreenPlayerOffice::signature() const
 {
     return {(long long)g_Game->get_weeks_played(), g_Game->gold().ival(), g_Game->GetBankMoney(),
+            g_Game->moneylender().Overdue + g_Game->moneylender().Debt,
             g_Game->GetTalkCount(), (long long)(std::intptr_t)window_manager().GetActiveBuilding(),
             g_Game->buildings().num_buildings(), get_total_player_girls(), g_Game->gang_manager().GetNumGangs(),
             g_Game->dungeon().GetNumGirls() + g_Game->dungeon().GetNumCusts(), g_Game->CanWalkAround() ? 1 : 0};
@@ -468,12 +472,22 @@ std::vector<sOfficeAlert> cScreenPlayerOffice::build_alerts()
 
     // debt
     const long long gold = g_Game->gold().ival();
-    if (gold < 0) {
+    const sMoneylender& lender = g_Game->moneylender();
+    if (lender.Missed > 0) {
+        // stage 2c: the moneylender's steps, the last one is the assassin
+        static const char* steps[] = {"", "The moneylender sent a reminder", "The moneylender's collector came",
+                                      "The moneylender's last chance"};
+        add(EOfficeTone::DANGER, "coins", steps[std::min(lender.Missed, 3)],
+            "You owe " + with_thousands(lender.Overdue + lender.Debt) + DOT + with_thousands(lender.due()) +
+            " due this week",
+            {action("Moneylender", "b-bank", "Repay him, or give him slaves or an empty building.",
+                    []() { open_town_place("bank"); })});
+    } else if (gold < 0) {
         const long bank = g_Game->GetBankMoney();
         add(EOfficeTone::DANGER, "coins", "You are in debt",
-            "Gold " + with_thousands(gold) + (bank > 0 ? DOT + std::string("you have ") + with_thousands(bank) + " in the bank"
+            "Gold " + with_thousands(gold) + (bank > 0 ? DOT + std::string("you have ") + with_thousands(bank) + " saved"
                                                       : DOT + std::string("the costs come every week")),
-            {action("Bank", "b-bank", "Take gold out of the bank, or put it in.", []() { open_town_place("bank"); })});
+            {action("Moneylender", "b-bank", "Take out your savings, or borrow gold.", []() { open_town_place("bank"); })});
     }
 
     // the girls
@@ -794,9 +808,35 @@ sOfficeCard cScreenPlayerOffice::player_card()
         card.subtitle = "More cost 1 000 gold each";
     }
     card.tooltip = "You need an interaction each time you talk to a girl. You get new ones every week.";
-    card.lines.push_back(line("Bank", with_thousands(g_Game->GetBankMoney()), kit_color::BRASS));
+    card.lines.push_back(line("Savings", with_thousands(g_Game->GetBankMoney()), kit_color::BRASS));
+    {
+        // stage 2c: the loan from the moneylender
+        const sMoneylender& lender = g_Game->moneylender();
+        if (lender.owes()) {
+            std::string why = "You pay " + with_thousands(lender.due()) + " gold at the end of this week.";
+            if (lender.Missed > 0) {
+                why += " You have missed " + plural(lender.Missed, "payment", "payments") + ": after four, his "
+                       "assassin comes.";
+            }
+            card.lines.push_back(line("Debt", with_thousands(lender.Overdue + lender.Debt), kit_color::LOSS,
+                                      kit_color::LOSS, why));
+        }
+    }
     card.lines.push_back(line("Disposition", g_Game->player().disposition_text(), kit_color::INFO));
-    card.lines.push_back(line("Suspicion", g_Game->player().suss_text(), kit_color::INFO));
+    {
+        // stage 2c: the suspicion and the chance of a raid, with what raised it lately in the tooltip
+        cRivalManager& rivals = g_Game->rivals();
+        cRival* rival = rivals.player_safe() ? nullptr : rivals.get_influential_rival();
+        const int influence = rival ? rival->m_Influence : 0;
+        const int suspicion = g_Game->player().suspicion();
+        const int chance = law::raid_chance(suspicion, g_Game->GetBribeRate(), influence);
+        std::string why = law::explain(suspicion, g_Game->GetBribeRate(), influence,
+                                       g_Game->player().suspicion_sources(3));
+        card.lines.push_back(line("Suspicion", g_Game->player().suss_text(), kit_color::INFO, kit_color::TEXT_300, why));
+        card.lines.push_back(line("Raids", chance > 0 ? std::to_string(chance) + "% a week" : "none",
+                                  chance > 0 ? kit_color::LOSS : kit_color::TEXT_500,
+                                  chance > 0 ? kit_color::LOSS : kit_color::TEXT_300, why));
+    }
     card.lines.push_back(line("Beasts", std::to_string(g_Game->storage().beasts()), kit_color::TEXT_500));
     if (g_Game->GetNumRunaways() > 0) {
         card.lines.push_back(line("Runaways", std::to_string(g_Game->GetNumRunaways()), kit_color::LOSS, kit_color::LOSS));

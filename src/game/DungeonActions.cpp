@@ -18,6 +18,7 @@
  */
 
 #include "DungeonActions.h"
+#include "Law.h"
 
 #include <algorithm>
 #include <sstream>
@@ -94,20 +95,36 @@ void enslave(cDungeon& dungeon, const sSelection& selection)
 {
     int deadcount = 0;
     std::vector<std::string> submitted;
+    std::vector<std::string> unpaid;
+    // stage 2c: a criminal is branded by the slave market's mage for free; a free girl needs a black-market tattoo
+    // mage, unless one of your torturers knows enough magic
+    const bool own_mage = law::has_own_tattoo_mage();
+    int paid = 0;
 
     for (sGirl* girl : selection.Girls) {
         if (girl->is_slave()) continue;                    // nothing to do if she's _already_ enslaved
         if (girl->is_dead()) { deadcount++; continue; }    // likewise, dead girls can't be enslaved
 
+        sDungeonGirl* prisoner = dungeon.GetGirlByID(girl->GetID());
+        const ESlaveOrigin origin = law::origin_of_branding(prisoner ? prisoner->m_Reason : DUNGEON_GIRLKIDNAPPED);
+        const bool pays = origin == ESlaveOrigin::ILLEGAL && !own_mage;
+        if (pays) {
+            if (!g_Game->gold().afford(law::BRAND_COST)) { unpaid.push_back(girl->FullName()); continue; }
+            g_Game->gold().item_cost(law::BRAND_COST);
+            paid += law::BRAND_COST;
+        }
+
         std::stringstream ss;
         switch (AttemptEscape(*girl)) {
         case EGirlEscapeAttemptResult::SUBMITS:
             cGirls::SetSlaveStats(*girl);
+            law::branded(*girl, origin);
             submitted.push_back(girl->FullName());
             break;
         case EGirlEscapeAttemptResult::STOPPED_BY_GOONS:
             g_Game->player().evil(5);    // evil up the player for doing a naughty thing and adjust the girl's stats
             cGirls::SetSlaveStats(*girl);
+            law::branded(*girl, origin);
             ss << girl->FullName() << " puts up a fight "
                << "but your goons control her as the enchanted slave tattoo is placed upon her.";
             g_Game->push_message(ss.str(), COLOR_WARNING);
@@ -116,6 +133,7 @@ void enslave(cDungeon& dungeon, const sSelection& selection)
             // adjust the girl's stats to reflect her new status and then evil up the player because he forced her into slavery
             g_Game->player().evil(5);
             cGirls::SetSlaveStats(*girl);
+            law::branded(*girl, origin);
             ss << girl->FullName()
                << " breaks free from your goons' control. You restrain her personally while the slave tattoo placed upon her.";
             g_Game->push_message(ss.str(), COLOR_WARNING);
@@ -124,7 +142,7 @@ void enslave(cDungeon& dungeon, const sSelection& selection)
             ss << "After defeating you goons and you, she escapes to the outside.\n";
             ss << "She will escape for good in 6 weeks if you don't send someone after her.";
             girl->run_away();                               // this also removes her from the dungeon
-            g_Game->player().suspicion(15);                 // suspicion goes up
+            g_Game->player().suspicion(15, "escapes");                 // suspicion goes up
             g_Game->player().evil(15);                      // so does evil
             g_Game->push_message(ss.str(), COLOR_WARNING);
             break;
@@ -136,6 +154,17 @@ void enslave(cDungeon& dungeon, const sSelection& selection)
     }
 
     if (deadcount > 0) g_Game->notify("There's not much point in using a slave tattoo on a dead body.", 0);
+    if (paid > 0) {
+        g_Game->push_message("The black-market tattoo mage charges you " + std::to_string(paid) +
+                             " gold. Slaves without papers are a risk: a raid may set them free, and they sell for "
+                             "half. You can buy papers at the slave market.", COLOR_WARNING);
+    }
+    if (!unpaid.empty()) {
+        std::string names;
+        for (auto& name : unpaid) names += (names.empty() ? "" : ", ") + name;
+        g_Game->notify("You cannot pay the tattoo mage " + std::to_string(law::BRAND_COST) + " gold to brand " + names +
+                       ".", COLOR_WARNING);
+    }
 
     if (!submitted.empty()) {
         std::stringstream ss;

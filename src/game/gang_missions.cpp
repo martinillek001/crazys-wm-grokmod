@@ -86,7 +86,7 @@ cMissionGrandTheft::cMissionGrandTheft() : IGangMission("Grand Theft", true, fal
 
 bool cMissionGrandTheft::execute_mission(sGang& gang, std::stringstream& ss)
 {
-    g_Game->player().disposition(-3);    g_Game->player().customerfear(3);    g_Game->player().suspicion(3);
+    g_Game->player().disposition(-3);    g_Game->player().customerfear(3);    g_Game->player().suspicion(3, "grand theft");
     bool fightrival = false;        cRival* rival = nullptr;
     std::string place = "place";            int defencechance = 0;            long gold = 1;
     int difficulty = std::max(0, g_Dice.bell(0, 6) - 2);    // 0-4
@@ -151,7 +151,7 @@ bool cMissionGrandTheft::execute_mission(sGang& gang, std::stringstream& ss)
     // `J` zzzzzz - need to add items
 
 
-    g_Game->player().suspicion(gold / 1000);
+    g_Game->player().suspicion(gold / 1000, "grand theft");
 
     g_Game->gold().grand_theft(gold);
     gang.AddMessage(ss.str());
@@ -249,6 +249,8 @@ bool cMissionKidnap::kidnap(sGang& gang, std::stringstream& ss, std::shared_ptr<
 
     if (captured)
     {
+        // stage 2c: a girl taken by force is missed; one talked into working for you is not
+        if (dungeonreason == DUNGEON_GIRLKIDNAPPED) g_Game->player().suspicion(2, "kidnapping");
         girl->AddMessage(NGmsg.str(), girlimagetype, eventtype);
         g_Game->dungeon().AddGirl(std::move(girl), dungeonreason);
         gang.BoostStat(STAT_INTELLIGENCE);
@@ -552,7 +554,7 @@ cMissionExtortion::cMissionExtortion() : IGangMission("Extortion", true, false)
 
 bool cMissionExtortion::execute_mission(sGang& gang, std::stringstream& ss)
 {
-    g_Game->player().disposition(-1);    g_Game->player().customerfear(1);    g_Game->player().suspicion(1);
+    g_Game->player().disposition(-1);    g_Game->player().customerfear(1);    g_Game->player().suspicion(1, "extortion");
     ss << "Gang   " << gang.name() << "   is capturing territory.\n \n";
 
     // Case 1:  Neutral businesses still around
@@ -680,7 +682,7 @@ bool cMissionPettyTheft::execute_mission(sGang& gang, std::stringstream& ss)
     ss << "Gang   " << gang.name() << "   is performing petty theft.\n \n";
     g_Game->player().disposition(-1);
     g_Game->player().customerfear(1);
-    g_Game->player().suspicion(1);
+    g_Game->player().suspicion(1, "petty theft");
 
     int startnum = gang.m_Num;
     int numlost = 0;

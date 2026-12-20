@@ -74,6 +74,15 @@ cBuilding& cBuildingManager::AddBuilding(std::unique_ptr<cBuilding> building)
     return *m_Buildings.back();
 }
 
+bool cBuildingManager::RemoveBuilding(const cBuilding* building)
+{
+    auto found = std::find_if(begin(m_Buildings), end(m_Buildings),
+                              [building](const std::unique_ptr<cBuilding>& b) { return b.get() == building; });
+    if (found == m_Buildings.end() || (*found)->num_girls() > 0) return false;
+    m_Buildings.erase(found);
+    return true;
+}
+
 int cBuildingManager::total_girls() const
 {
     int total = 0;

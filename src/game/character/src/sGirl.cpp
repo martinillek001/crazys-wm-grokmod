@@ -25,6 +25,7 @@
 #include "predicates.h"
 #include "pregnancy.h"
 #include "buildings/cDungeon.h"
+#include "Law.h"
 
 extern cRng g_Dice;
 
@@ -384,6 +385,8 @@ int sGirl::get_stat(STATS stat_id) const
 
 void sGirl::run_away()
 {
+    // stage 2c: an illegal slave who gets away tells the guard about you
+    if (is_illegal_slave()) g_Game->player().suspicion(law::INFORMER_SUSPICION, "informers");
     if(m_Building)
         g_Game->AddGirlToRunaways(m_Building->remove_girl(this));
     else if (m_NightJob == JOB_INDUNGEON)
@@ -442,6 +445,11 @@ bool sGirl::LoadGirlXML(const tinyxml2::XMLElement* pGirl)
 
     // load withdrawals
     pGirl->QueryIntAttribute("Withdrawals", &tempInt); m_Withdrawals = tempInt; tempInt = 0;
+
+    // stage 2c: how she became a slave (slaves of old saves are legal) and how often she was tortured
+    m_SlaveOrigin = slave_origin_from_name(GetDefaultedStringAttribute(*pGirl, "SlaveOrigin", "Market"));
+    m_TimesTortured = 0;
+    pGirl->QueryIntAttribute("TimesTortured", &m_TimesTortured);
 
     // load money
     pGirl->QueryIntAttribute("Money", &m_Money);
@@ -569,6 +577,8 @@ tinyxml2::XMLElement& sGirl::SaveGirlXML(tinyxml2::XMLElement& elRoot)
     elGirl.SetAttribute("UseAntiPreg", m_UseAntiPreg);            // save using antipreg
     if (m_ForcedToWork) elGirl.SetAttribute("ForcedToWork", true); // the player makes her work against her will
     elGirl.SetAttribute("Withdrawals", m_Withdrawals);            // save withdrawals
+    if (m_SlaveOrigin != ESlaveOrigin::MARKET) elGirl.SetAttribute("SlaveOrigin", slave_origin_name(m_SlaveOrigin));
+    if (m_TimesTortured > 0) elGirl.SetAttribute("TimesTortured", m_TimesTortured);
     elGirl.SetAttribute("Money", m_Money);                        // save money
     elGirl.SetAttribute("AccLevel", m_AccLevel);                // save acom level
     elGirl.SetAttribute("HousePercent", m_HousePercent);                // save acom level

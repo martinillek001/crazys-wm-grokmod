@@ -30,6 +30,9 @@
 #include "IGame.h"
 #include "scripting/IScriptManager.h"
 #include "cGold.h"
+#include "cTariff.h"
+#include "Moneylender.h"
+#include "Law.h"
 #include "cInventory.h"
 #include "sStorage.h"
 #include "Inventory.h"
@@ -104,6 +107,23 @@ static const luaL_Reg funx [] = {
         { "GetBeasts",                   cify_no_arg([](){ return g_Game->storage().beasts(); })},
         { "AddPlayerGold",               cify_int_arg([](int amount) { g_Game->gold().misc_credit(amount); })},
         { "TakePlayerGold",              cify_int_arg_ret([](int amount) { return g_Game->gold().misc_debit(amount); })},
+        { "GetPlayerGold",               cify_no_arg([](){ return g_Game->gold().ival(); })},
+        // stage 2c: the moneylender
+        { "DebtOwed",                    cify_no_arg([](){ auto& m = g_Game->moneylender(); return (int)(m.Overdue + m.Debt); })},
+        { "RepayDebt",                   cify_int_arg_ret([](int amount) { return (int)g_Game->moneylender().repay(amount); })},
+        // stage 2c: the court
+        { "CourtFine",                   cify_no_arg([](){ return (int)law::court_fine(); })},
+        { "JudgeBribeChance",            cify_no_arg([](){ return law::judge_bribe_chance(); })},
+        { "CourtScapegoat",              [](lua_State* L) -> int {
+            sGirl* girl = law::scapegoat();
+            lua_pushstring(L, girl ? girl->FullName().c_str() : "");
+            return 1;
+        }},
+        { "CourtSentence",               [](lua_State* L) -> int {
+            int choice = luaL_checkinteger(L, 1);
+            lua_pushstring(L, law::sentence(choice).c_str());
+            return 1;
+        }},
         { "GameOver",                    cLuaScript::GameOver},
         { "GivePlayerRandomSpecialItem", cLuaScript::GivePlayerRandomSpecialItem},
         // player inventory
@@ -119,6 +139,10 @@ static const luaL_Reg funx [] = {
         { "RandName",                    cLuaScript::RandomName},
         // girl
         {"AcquireGirl",                  sLuaGirl::acquire_girl},
+        {"SlavePrice",                   [](lua_State* L) -> int {
+            lua_pushinteger(L, g_Game->tariff().slave_sell_price(sLuaGirl::check_type(L, 1)));
+            return 1;
+        }},
         {"CreateRandomGirl",             sLuaGirl::create_random_girl},
         {"ToDungeon",                    sLuaGirl::to_dungeon},
         {"ToJail",                       sLuaGirl::to_jail},

@@ -148,6 +148,10 @@ struct sGirl : public ICharacter, public std::enable_shared_from_this<sGirl>
     int m_NumCusts_old;                            // number of customers this girl has slept with before this week
 
     bool m_Tort;                                // if true then have already tortured today
+    /// stage 2c: how many times she was tortured; from the third time on, torture leaves lasting harm
+    int m_TimesTortured = 0;
+    /// stage 2c: how she became a slave; only illegal slaves are a risk. Means nothing while she is free.
+    ESlaveOrigin m_SlaveOrigin = ESlaveOrigin::MARKET;
     bool m_JustGaveBirth;                        // did she give birth this current week?
 
     std::set<Fetishs> m_FetishTypes;            // the types of fetishes this girl has
@@ -256,6 +260,8 @@ struct sGirl : public ICharacter, public std::enable_shared_from_this<sGirl>
     /// returns whether the girl receives payment. This is not the case if she is a slave and you don't pay your slaves
     bool is_unpaid() const;
     bool is_slave()    const;
+    /// stage 2c: a slave without papers, branded by the player: the guard may take her away in a raid
+    bool is_illegal_slave() const { return is_slave() && m_SlaveOrigin == ESlaveOrigin::ILLEGAL; }
     bool is_free() const;
     void set_slave();
     bool is_monster() const;

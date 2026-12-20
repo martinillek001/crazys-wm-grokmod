@@ -81,6 +81,8 @@ int cTariff::slave_sell_price(sGirl& girl) const
         obd_factor -= 25 - girl.obedience();
     }
     base_price = (base_price * obd_factor) / 100;
+    // stage 2c: without papers, a slave sells for half
+    if (girl.is_illegal_slave()) base_price /= 2;
 
     return int(base_price * g_Game->settings().get_percent(settings::MONEY_SELL_SLAVE).as_ratio());    // multiply by the config factor for selling slaves
 }

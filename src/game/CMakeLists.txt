@@ -56,6 +56,8 @@ set(SRC cEvents.cpp
         SlaveMarketPurchase.cpp
         SaveFormat.cpp
         PrisonActions.cpp
+        Law.cpp
+        Moneylender.cpp
         DungeonActions.cpp
         cNameList.cpp
         cObjectiveManager.cpp
@@ -156,6 +158,7 @@ add_executable(WhoreMasterTest EXCLUDE_FROM_ALL ${AllWmObjects} unittest.cpp ../
         Stage1FixesTests.cpp
         Stage2aTests.cpp
         Stage2bTests.cpp
+        Stage2cTests.cpp
         JobRunTests.cpp
         JobBalanceTests.cpp
         GirlLoaderTests.cpp

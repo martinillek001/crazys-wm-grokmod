@@ -21,6 +21,8 @@
 #include "cTaxes.h"
 #include "CLog.h"
 #include "PrisonActions.h"
+#include "Law.h"
+#include "Moneylender.h"
 #include "sConfig.h"
 #include "jobs/cJobManager.h"
 #include "cGold.h"
@@ -356,6 +358,8 @@ void cGame::ReadGameAttributesXML(const tinyxml2::XMLElement& el) {
     // load bribe rate and bank
     el.QueryAttribute("BribeRate", &m_BribeRate);
     el.QueryAttribute("Bank", &m_Bank);
+    // stage 2c: the loan from the moneylender (the savings are the bank money)
+    moneylender().load(el.FirstChildElement("Moneylender"));
 
     // load prison
     auto pPrisonGirls = el.FirstChildElement("PrisonGirls");
@@ -393,6 +397,7 @@ void cGame::SaveGame(tinyxml2::XMLElement& root) {
     // save bribe rate and bank
     el.SetAttribute("BribeRate", m_BribeRate);
     el.SetAttribute("Bank", m_Bank);
+    moneylender().save(PushNewElement(el, "Moneylender"));
 
     // girl file list
     auto& gf = PushNewElement(el, "GirlFiles");
@@ -507,16 +512,7 @@ void cGame::NextWeek()
     // Update the bribe rate
     gold().bribes(GetBribeRate());
 
-    if (GetBankMoney() > 0)                                    // incraese the bank gold by 02%
-    {
-        int amount = (int)(GetBankMoney()*0.002f);
-        m_Bank += amount;
-        /*
-        *        bank iterest isn't added to the gold value
-        *        but it can be recorded for reporting purposes
-        */
-        gold().bank_interest(amount);
-    }
+    // stage 2c: the savings earn their interest from the moneylender at the end of the week, see below
 
     HandleTaxes();
 
@@ -542,10 +538,17 @@ void cGame::NextWeek()
         }
     }
 
-    // keep gravitating player suspicion to 0
-    if (player().suspicion() > 0)         player().suspicion(-1);
-    else if (player().suspicion() < 0)    player().suspicion(1);
-    if (player().suspicion() > 20)        CheckRaid();    // is the player under suspision by the authorities
+    // stage 2c: the suspicion is the guard's short-term attention. It falls by a tenth each week, a big racket keeps
+    // it up, and above law::RAID_THRESHOLD the guard may raid you.
+    player().suspicion(-law::weekly_decay(player().suspicion()));
+    player().new_suspicion_week();
+    player().suspicion(law::racket_suspicion(gang_manager().GetNumBusinessExtorted()), "your rackets");
+    if (player().suspicion() > law::RAID_THRESHOLD) CheckRaid();
+    {
+        cRival* rival = rivals().player_safe() ? nullptr : rivals().get_influential_rival();
+        std::string warning = law::warning_text(player().suspicion(), GetBribeRate(), rival ? rival->m_Influence : 0);
+        if (!warning.empty()) push_message(warning, COLOR_WARNING);
+    }
 
     // get money from currently extorted businesses
     std::stringstream ss;
@@ -554,10 +557,12 @@ void cGame::NextWeek()
     {
         if (g_Dice.percent(6.7))
         {
-            auto girl = CreateRandomGirl(SpawnReason::KIDNAPPED, 18);
-            ss << "A man cannot pay so he sells you his daughter " << girl->FullName() << " to clear his debt to you.\n";
-            girl->AddMessage("${name}'s father could not pay his debt to you so he gave her to you as payment.", EImageBaseType::PROFILE, EVENT_DUNGEON);
-            dungeon().AddGirl(std::move(girl), DUNGEON_NEWGIRL);
+            // stage 2c: by law, she is your debt slave for good, with papers
+            auto girl = moneylender::debt_slave();
+            ss << "A man cannot pay so he signs his daughter " << girl->FullName()
+               << " over to you as a debt slave to clear his debt. She waits in your dungeon.\n";
+            girl->AddMessage("${name}'s father could not pay his debt to you so he gave her to you as a debt slave.", EImageBaseType::PROFILE, EVENT_DUNGEON);
+            dungeon().AddGirl(std::move(girl), DUNGEON_NEWSLAVE);
             gang_manager().NumBusinessExtorted(-1);
         }
         int gained_gold = num_businesses_extortet * INCOME_BUSINESS;
@@ -609,6 +614,12 @@ void cGame::NextWeek()
 
     // TODO Free customers?
 
+    // stage 2c: the moneylender pays the savings their interest (or a debtor defaults) and takes the installment of
+    // the loan; four weeks without one bring his assassin
+    g_LogFile.info("turn", "Moneylender");
+    moneylender().week_end(gold().total_earned(), gold().total_profit());
+    moneylender::casino_week();
+
     // update the players gold
     g_LogFile.info("turn", "Update Gold");
     gold().week_end();
@@ -641,78 +652,46 @@ void cGame::NextWeek()
 
 void cGame::CheckRaid()
 {
-    cRival *rival = nullptr;
     cRivalManager& rival_mgr = rivals();
     /*
-    *    If the player's influence can shield him
-    *    it only follows that the influence of his rivals
-    *    can act to stitch him up
-    *
-    *    see if there exists a rival with infulence
+    *    If the player's bribes can shield him, it only follows that the influence of his rivals can act to stitch
+    *    him up: see if there exists a rival with influence.
     */
-    if (!rival_mgr.player_safe())
-    {
-        rival = rival_mgr.get_influential_rival();
-    }
+    cRival* rival = rival_mgr.player_safe() ? nullptr : rival_mgr.get_influential_rival();
     /*
-    *    chance is based on how much suspicion is leveled at
-    *    the player, less his influence at city hall.
-    *
-    *    And then modified back upwards by rival influence
+    *    stage 2c: the chance is (suspicion - 20) %, scaled down by the bribes (100 gold a week halve it), plus a
+    *    quarter of the influence of a rival. The bribes no longer need a share of all bribes in town to work.
     */
-    int pc = player().suspicion() - GetInfluence();
-    if (rival)
-    {
-        pc += rival->m_Influence / 4;
-    }
-    /*
-    *    pc gives us the % chance of a raid
-    *    let's do the "not raided" case first
-    */
-    if (!g_Dice.percent(pc)) {
-        /*
-        *        you are clearly a model citizen, sir
-        *        and are free to go
-        */
-        return;
-    }
-    /*
-    *    OK, the raid is on. Start formatting a message
-    */
+    int pc = law::raid_chance(player().suspicion(), GetBribeRate(), rival ? rival->m_Influence : 0);
+    if (!g_Dice.percent(pc)) return;
+
+    // OK, the raid is on. A raid also calms the guard down, so that they do not come every week.
     std::stringstream ss;
     ss << "The local authorities perform a bust on your operations: ";
-    /*
-    *    if we make our influence check, the guard captain will be under
-    *    orders from the mayor to let you off.
-    *
-    *    Let's make sure the player can tell
-    */
-    if (g_Dice.percent(GetInfluence()))
-    {
-        ss << "the guard captain lectures you on the importance of crime prevention, whilst also passing on the Mayor's heartfelt best wishes.";
-        player().suspicion(-5);
-        push_message(ss.str(), COLOR_POSITIVE);
-        return;
+    const int suspicion = player().suspicion();
+    player().suspicion(-law::RAID_RELIEF);
+    // stage 2c: the guard looks for slaves without papers, whatever else they find
+    std::stringstream searched;
+    const int confiscated = law::search(searched);
+    // stage 2c: when the guard is really after you and finds slaves without papers or signs of torture, you go to court
+    const bool court = suspicion > law::COURT_LEVEL && (confiscated > 0 || law::torture_evidence());
+    if (court) {
+        searched << "\nThe captain takes the case to court.";
+        PushEvent(events::LAW_COURT);
     }
     /*
     *    if we have a rival influencing things, it might not matter
     *    if the player is squeaky clean
     */
-
     if (rival && player().disposition() > 0 && g_Dice.percent(rival->m_Influence / 2))
     {
         int fine = (g_Dice % 1000) + 150;
         gold().fines(fine);
         ss << "the guard captain condemns your operation as a hotbed of criminal activity and fines you " << fine << " gold for 'living without due care and attention'.";
-        /*
-        *        see if there's a girl using drugs he can nab
-        */
         check_druggy_girl(ss);
-        /*
-        *        make sure the player knows why the captain is
-        *        being so blatantly unfair
-        */
+        // make sure the player knows why the captain is being so blatantly unfair
         ss << "On his way out the captain smiles and says that the " << rival->m_Name << " send their regards.";
+        ss << searched.str();
         push_message(ss.str(), COLOR_WARNING);
         return;
     }
@@ -721,10 +700,9 @@ void cGame::CheckRaid()
     *    he's unlikely to have anything incriminating on
     *    the premises. 20 disposition should see him
     */
-    if (g_Dice.percent(player().disposition() * 5))
+    if (!court && confiscated == 0 && g_Dice.percent(player().disposition() * 5))
     {
         ss << "they pronounce your operation to be entirely in accordance with the law.";
-        player().suspicion(-5);
         push_message(ss.str(), COLOR_POSITIVE);
         return;
     }
@@ -772,7 +750,28 @@ void cGame::CheckRaid()
     *    check for a drug-using girl they can arrest
     */
     check_druggy_girl(ss);
+    // stage 2c: when the guard is really after you, they also arrest a gang on a criminal mission
+    if (suspicion > law::GANG_ARREST_LEVEL) arrest_gang(ss);
+    ss << searched.str();
     push_message(ss.str(), COLOR_WARNING);
+}
+
+void cGame::arrest_gang(std::stringstream& ss)
+{
+    sGang* caught = nullptr;
+    for (auto& gang : gang_manager().GetPlayerGangs()) {
+        int mission = gang->m_MissionID;
+        if (mission == MISS_EXTORTION || mission == MISS_PETYTHEFT || mission == MISS_GRANDTHEFT ||
+            mission == MISS_KIDNAPP) {
+            if (!caught || gang->m_Num > caught->m_Num) caught = gang.get();
+        }
+    }
+    if (!caught) return;
+    int lost = std::max(1, caught->m_Num / 2);
+    ss << "\nThe guard also catches your gang " << caught->name() << " in the act: " << lost
+       << (lost == 1 ? " man goes" : " men go") << " to prison.";
+    caught->m_Num -= lost;
+    if (caught->m_Num <= 0) gang_manager().RemoveGang(caught);
 }
 
 void cGame::HandleTaxes() {

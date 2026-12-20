@@ -73,8 +73,15 @@ private:
 
     void setup_callbacks() override;
     void buy_building(int slot);
+    /// Stage 2c: papers for the slaves without them, at the slave market.
+    void buy_papers();
     void deposit(long amount);
     void withdraw(long amount);
+    /// Stage 2c: the moneylender's loan, and what he takes against it.
+    void borrow(long amount);
+    void repay(long amount);
+    void give_slaves();
+    void give_building();
     void on_lot_action(const sTownLot& lot, int action);
     /// The building of a brothel slot or of another building that can be bought, if the player owns it.
     cBuilding* owned_building(int slot) const;

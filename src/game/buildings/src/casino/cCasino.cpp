@@ -70,7 +70,8 @@ void sCasino::auto_assign_job(sGirl& target, std::stringstream& message, bool is
 cBuilding::sCustomerDraw sCasino::customer_draw(JOBS job) const {
     switch (job) {
         case JOB_DEALER:
-            return {3.0, false};
+            // stage 2c: playing on credit brings a fifth more players
+            return {play_on_credit() ? 3.6 : 3.0, false};
         case JOB_BARMAID:
         case JOB_WAITRESS:
         case JOB_SINGER:

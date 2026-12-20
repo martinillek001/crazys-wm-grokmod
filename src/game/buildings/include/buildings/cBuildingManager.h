@@ -39,6 +39,8 @@ class cBuildingManager
 public:
     cBuilding& AddBuilding(std::unique_ptr<cBuilding> building);
     cBuilding& AddBuilding(const BrothelCreationData& data);
+    /// Stage 2c: gives up a building (to the moneylender). Only an empty one: false if girls still live there.
+    bool RemoveBuilding(const cBuilding* building);
 
     void LoadXML(const tinyxml2::XMLElement& root);
     tinyxml2::XMLElement * SaveXML(tinyxml2::XMLElement& root) const;
