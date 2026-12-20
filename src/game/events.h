@@ -30,6 +30,9 @@ namespace events {
     // Court.lua: Court
     constexpr const char* LAW_COURT = "law:court";
 
+    // DebtCollection.lua: Overdue
+    constexpr const char* DEBT_CUSTOMER = "debt:customer";
+
 
 
     // DefaultGirl.xml

@@ -28,6 +28,7 @@
 #include "images/cImageLookup.h"
 #include "sConfig.h"
 #include "Moneylender.h"
+#include "CustomerDebts.h"
 
 extern cConfig cfg;
 
@@ -64,7 +65,8 @@ IGame::IGame() :
     m_MarketGirls( new cGirlPool() ),
     m_Prison( new cGirlPool() ),
     m_SkillCaps( std::make_unique<cSkillCapManager>() ),
-    m_Moneylender( std::make_unique<sMoneylender>() )
+    m_Moneylender( std::make_unique<sMoneylender>() ),
+    m_DebtBook( std::make_unique<sDebtBook>() )
 {
     m_Player = std::make_unique<cPlayer>( create_traits_collection() );
     m_ImageLookup->load_file_name_matchers(DirPath() << "Resources" << "Data" << "ImageFiles.xml");
@@ -236,6 +238,11 @@ cTariff& IGame::tariff()
 sMoneylender& IGame::moneylender()
 {
     return *m_Moneylender;
+}
+
+sDebtBook& IGame::debt_book()
+{
+    return *m_DebtBook;
 }
 
 int IGame::get_skill_cap(SKILLS target, const ICharacter& character) const {

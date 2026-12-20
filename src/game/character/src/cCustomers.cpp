@@ -178,9 +178,12 @@ void sCustomer::Setup(int social_class, cBuilding& brothel)
 
     m_Official = g_Dice.percent(2);    // are they an official
     m_Class = social_class;
+    // stage R2: the customers' money is the ceiling of a girl's price (they ask the price first), so it follows the
+    // prices of the job analysis: a poor customer has 30 to 179 gold, a middle class one 90 to 389 (half as much
+    // before, when the money did not matter: the game gave a customer what he was missing)
     if (m_Class == 1)    { m_Money = (g_Dice % 2000) + 600; }
-    else if (m_Class == 2)    { m_Money = (g_Dice % 200) + 60; }
-    else     { m_Money = (g_Dice % 100) + 20; }
+    else if (m_Class == 2)    { m_Money = (g_Dice % 300) + 90; }
+    else     { m_Money = (g_Dice % 150) + 30; }
 
     if (g_Dice.percent(4 + m_Amount))
     {
@@ -203,8 +206,16 @@ sCustomer cCustomers::GetCustomer(cBuilding& brothel)
     sCustomer customer;
     int class_ = 3;
     int level = g_Dice.d100();    // what working class are they
-    /* */if (level < m_Rich)    { class_ = 1; }
-    else if (level < m_Middle)    { class_ = 2; }
+    int rich = m_Rich, middle = m_Middle;
+    if (brothel.type() == BuildingType::BROTHEL) {
+        // stage R2: the class of the brothel decides who comes; the town's week moves it a little
+        int poor_share = 0, middle_share = 0, rich_share = 0;
+        establishment::clientele(brothel.brothel_class(), m_Rich, poor_share, middle_share, rich_share);
+        rich = rich_share;
+        middle = rich_share + middle_share;
+    }
+    /* */if (level < rich)    { class_ = 1; }
+    else if (level < middle)    { class_ = 2; }
     else /*                 */    { class_ = 3; }
     customer.Setup(class_, brothel);
     return std::move(customer);
@@ -283,6 +294,11 @@ void cCustomers::GenerateCustomers(cBuilding& brothel, bool Day0Night1)
 
     // filthiness will take away customers
     int LostCustomers = std::max(0, int(brothel.filthiness() / 10));        // was /3, but that was overly harsh; changed to /10
+    // stage R2: the dockers do not mind the dirt, the nobility does
+    if (brothel.type() == BuildingType::BROTHEL) {
+        LostCustomers = std::max(0, (int)(brothel.filthiness() *
+                                          establishment::class_data(brothel.brothel_class()).FilthFactor / 10));
+    }
     num -= LostCustomers;
 
     if (LostCustomers <= 0)    ss << "Your brothel was spotlessly clean, so you didn't lose any " << daynighttime << " customers due to filthiness.";

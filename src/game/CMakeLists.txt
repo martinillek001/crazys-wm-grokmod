@@ -58,6 +58,8 @@ set(SRC cEvents.cpp
         PrisonActions.cpp
         Law.cpp
         Moneylender.cpp
+        Establishment.cpp
+        CustomerDebts.cpp
         DungeonActions.cpp
         cNameList.cpp
         cObjectiveManager.cpp

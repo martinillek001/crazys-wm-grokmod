@@ -1,0 +1,237 @@
+/*
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <http://www.gnu.org/licenses/>.
+ */
+
+#include "Establishment.h"
+#include <algorithm>
+#include <array>
+#include <cmath>
+#include <sstream>
+#include "IGame.h"
+#include "cGold.h"
+#include "buildings/cBuilding.h"
+#include "buildings/cBuildingManager.h"
+#include "character/sGirl.h"
+
+namespace establishment {
+
+namespace {
+    const std::array<sClassData, NUM_CLASSES> CLASSES = {{
+            {"Harbour Dive", 70, 25, 5, 0, 0.5, 0, 0,
+             "Dockers and sailors with little money: they do not mind the dirt, but few can pay for an expensive girl."},
+            {"Townhouse", 30, 60, 10, 8000, 1.0, 2, BATHS,
+             "Craftsmen and merchants: they pay for a good girl, but less for one below grade D."},
+            {"Noble Salon", 0, 40, 60, 25000, 2.0, 3, PARLOURS,
+             "The nobility: they can pay for the best girls, pay less for one below grade C and hate dirt."},
+    }};
+
+    const sEquipmentData BATHS_DATA = {
+            "Baths", 4000,
+            "The girls heal 8 health and lose 8 tiredness more a week and catch half as many diseases from customers. "
+            "A townhouse needs baths."};
+    const sEquipmentData PARLOURS_DATA = {
+            "Private Parlours", 6000,
+            "The rich pay up to 50% more (not 25%) for a refined girl. A noble salon needs private parlours."};
+
+    const std::array<sRoomsData, NUM_ROOM_STANDARDS> ROOMS = {{
+            {"Plain Rooms", 5, 0},
+            {"Cosy Rooms", 7, 200},
+            {"Luxury Rooms", 9, 600},
+    }};
+
+    /// the lower ends of the grades E, D, C, B, A, S, I (income::multiplier)
+    constexpr std::array<int, 7> GRADE_FLOORS = {40, 70, 100, 145, 185, 245, 350};
+
+    cGoldBase& purse() { return g_Game->gold(); }
+}
+
+const sClassData& class_data(EClass c) {
+    return CLASSES.at(static_cast<std::size_t>(c));
+}
+
+EClass next_class(EClass c) {
+    return static_cast<EClass>(std::min(NUM_CLASSES - 1, static_cast<int>(c) + 1));
+}
+
+EClass previous_class(EClass c) {
+    return static_cast<EClass>(std::max(0, static_cast<int>(c) - 1));
+}
+
+const sEquipmentData& equipment_data(EEquipment e) {
+    return e == BATHS ? BATHS_DATA : PARLOURS_DATA;
+}
+
+const sRoomsData& rooms_data(ERooms r) {
+    return ROOMS.at(static_cast<std::size_t>(r));
+}
+
+ERooms rooms_for(int accommodation) {
+    for (int r = 0; r < NUM_ROOM_STANDARDS; ++r) {
+        if (accommodation <= ROOMS[r].MaxAccommodation) return static_cast<ERooms>(r);
+    }
+    return ERooms::LUXURY;
+}
+
+int refit_cost(const cBuilding& building) {
+    const int next = static_cast<int>(building.rooms_standard()) + 1;
+    if (next >= NUM_ROOM_STANDARDS) return 0;
+    return ROOMS[next].RefitPerRoom * std::max(0, building.m_NumRooms);
+}
+
+int room_extra_cost(const cBuilding& building) {
+    int cost = 0;
+    for (int r = 1; r <= static_cast<int>(building.rooms_standard()); ++r) cost += ROOMS[r].RefitPerRoom;
+    return cost;
+}
+
+int grade_of(double performance) {
+    int grade = 0;
+    for (int floor : GRADE_FLOORS) {
+        if (performance >= floor) ++grade;
+    }
+    return grade;
+}
+
+const char* grade_letter(int grade) {
+    static const char* const LETTERS[] = {"F", "E", "D", "C", "B", "A", "S", "I"};
+    return LETTERS[std::max(0, std::min(7, grade))];
+}
+
+double grade_factor(EClass c, double performance) {
+    const int below = class_data(c).MinGrade - grade_of(performance);
+    if (below <= 0) return 1.0;
+    return std::max(0.25, 1.0 - 0.25 * below);
+}
+
+double room_price_factor(int accommodation) {
+    if (accommodation >= 8) return 1.3;
+    if (accommodation >= 6) return 1.2;
+    if (accommodation >= 4) return 1.1;
+    return 1.0;
+}
+
+double refinement_share(const cBuilding& building) {
+    return building.has_equipment(PARLOURS) ? 0.5 : 0.25;
+}
+
+void clientele(EClass c, int town_rich, int& poor, int& middle, int& rich) {
+    const auto& data = class_data(c);
+    poor = data.Poor;
+    middle = data.Middle;
+    rich = data.Rich;
+    // the town's week: 10 to 40% rich (25 on average) moves -10 to +10 points
+    const int shift = std::max(-TOWN_SHIFT, std::min(TOWN_SHIFT,
+            (int)std::lround((town_rich - 25) * TOWN_SHIFT / 15.0)));
+    if (shift > 0) {
+        // more rich this week: they come instead of the poorest who come here
+        int take = std::min(shift, poor);
+        poor -= take;
+        middle -= std::min(shift - take, middle);
+        rich = 100 - poor - middle;
+    } else if (shift < 0) {
+        const int give = std::min(-shift, rich);
+        rich -= give;
+        if (poor > 0 || middle == 0) poor += give; else middle += give;
+    }
+}
+
+std::string why_not_upgrade(const cBuilding& building) {
+    if (building.type() != BuildingType::BROTHEL) return "Only a brothel has a class.";
+    if (building.brothel_class() == EClass::SALON) return "This is already a noble salon.";
+    const auto& next = class_data(next_class(building.brothel_class()));
+    if (next.Needs && !building.has_equipment(next.Needs)) {
+        return std::string("A ") + next.Name + " needs " + equipment_data(static_cast<EEquipment>(next.Needs)).Name +
+               " first.";
+    }
+    if (!purse().afford(next.Licence)) {
+        return "The licence for a " + std::string(next.Name) + " costs " + std::to_string(next.Licence) + " gold.";
+    }
+    return "";
+}
+
+bool upgrade(cBuilding& building) {
+    if (!why_not_upgrade(building).empty()) return false;
+    const EClass next = next_class(building.brothel_class());
+    if (!purse().brothel_cost(class_data(next).Licence)) return false;
+    building.set_brothel_class(next);
+    return true;
+}
+
+bool downgrade(cBuilding& building) {
+    if (building.type() != BuildingType::BROTHEL || building.brothel_class() == EClass::DIVE) return false;
+    building.set_brothel_class(previous_class(building.brothel_class()));
+    return true;
+}
+
+std::string why_not_buy(const cBuilding& building, EEquipment e) {
+    if (building.type() != BuildingType::BROTHEL) return "Only a brothel has this equipment.";
+    if (building.has_equipment(e)) return std::string(equipment_data(e).Name) + " are already here.";
+    if (!purse().afford(equipment_data(e).Price)) {
+        return std::string(equipment_data(e).Name) + " cost " + std::to_string(equipment_data(e).Price) + " gold.";
+    }
+    return "";
+}
+
+bool buy_equipment(cBuilding& building, EEquipment e) {
+    if (!why_not_buy(building, e).empty()) return false;
+    if (!purse().brothel_cost(equipment_data(e).Price)) return false;
+    building.add_equipment(e);
+    return true;
+}
+
+std::string why_not_refit(const cBuilding& building) {
+    if (building.rooms_standard() == ERooms::LUXURY) return "The rooms are already luxurious.";
+    const int cost = refit_cost(building);
+    if (!purse().afford(cost)) {
+        return "Refitting the " + std::to_string(building.m_NumRooms) + " rooms costs " + std::to_string(cost) +
+               " gold.";
+    }
+    return "";
+}
+
+bool refit_rooms(cBuilding& building) {
+    if (!why_not_refit(building).empty()) return false;
+    if (!purse().brothel_cost(refit_cost(building))) return false;
+    building.set_rooms_standard(static_cast<ERooms>(static_cast<int>(building.rooms_standard()) + 1));
+    return true;
+}
+
+std::string court_sentence() {
+    cBuilding* highest = nullptr;
+    for (auto& building : g_Game->buildings().buildings()) {
+        if (building->type() != BuildingType::BROTHEL || building->brothel_class() == EClass::DIVE) continue;
+        if (!highest || building->brothel_class() > highest->brothel_class()) highest = building.get();
+    }
+    if (!highest) return "";
+    downgrade(*highest);
+    std::stringstream ss;
+    ss << "The guests of " << highest->name() << " do not come to a house the court convicted: it is a "
+       << class_data(highest->brothel_class()).Name << " again, and its licence is lost.";
+    return ss.str();
+}
+
+int allowed_accommodation(const sGirl& girl, int wanted) {
+    wanted = std::max(0, std::min(9, wanted));
+    if (!girl.m_Building) return wanted;
+    return std::min(wanted, girl.m_Building->max_accommodation());
+}
+
+bool fit_accommodation(sGirl& girl) {
+    const int allowed = allowed_accommodation(girl, girl.m_AccLevel);
+    if (allowed == girl.m_AccLevel) return false;
+    girl.m_AccLevel = allowed;
+    return true;
+}
+
+}

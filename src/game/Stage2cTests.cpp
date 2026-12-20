@@ -847,7 +847,7 @@ TEST_CASE("save format 4: the bank deposit becomes gold on hand and the suspicio
 
     auto report = save_format::upgrade(*root);
     CHECK(report.From == 3);
-    CHECK(root->IntAttribute("SaveFormat") == 4);
+    CHECK(root->IntAttribute("SaveFormat") == save_format::CURRENT);
     CHECK(gold->DoubleAttribute("value") == doctest::Approx(1334));
     CHECK(root->IntAttribute("Bank") == 0);
     CHECK(player->IntAttribute("Suspicion") == 0);

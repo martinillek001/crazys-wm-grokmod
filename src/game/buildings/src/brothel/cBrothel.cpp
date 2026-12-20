@@ -237,6 +237,20 @@ void sBrothel::OnEndWeek() {
     ss << m_TotalCustomers << " customers visited the building.";
     if (m_RejectCustomersRestrict > 0) ss << "\n \n" << m_RejectCustomersRestrict << " were turned away because of your sex restrictions.";
     if (m_RejectCustomersDisease > 0) ss << "\n \n" << m_RejectCustomersDisease << " were turned away because they had an STD.";
+    // stage R2: who came, and who could not pay
+    const int served = m_ServedByClass[0] + m_ServedByClass[1] + m_ServedByClass[2];
+    if (served > 0 || m_PriceTooHigh > 0) {
+        ss << "\n \nThis " << establishment::class_data(brothel_class()).Name << "'s girls took " << m_ServedByClass[2]
+           << " poor, " << m_ServedByClass[1] << " middle class and " << m_ServedByClass[0] << " rich customers.";
+        if (m_PriceTooHigh > 0) {
+            ss << " " << m_PriceTooHigh << (m_PriceTooHigh == 1 ? " customer" : " customers")
+               << " could not afford the girl they wanted and left.";
+        }
+        if (m_NewDebtors > 0) {
+            ss << " " << m_NewDebtors << (m_NewDebtors == 1 ? " customer" : " customers")
+               << " took a girl without the money and signed a note for " << m_NewDebt << " gold.";
+        }
+    }
     AddMessage(ss.str());
 
     // empty rooms cost 2 gold to maintain

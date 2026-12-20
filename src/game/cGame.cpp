@@ -23,6 +23,7 @@
 #include "PrisonActions.h"
 #include "Law.h"
 #include "Moneylender.h"
+#include "CustomerDebts.h"
 #include "sConfig.h"
 #include "jobs/cJobManager.h"
 #include "cGold.h"
@@ -360,6 +361,8 @@ void cGame::ReadGameAttributesXML(const tinyxml2::XMLElement& el) {
     el.QueryAttribute("Bank", &m_Bank);
     // stage 2c: the loan from the moneylender (the savings are the bank money)
     moneylender().load(el.FirstChildElement("Moneylender"));
+    // stage R2: the customers who owe the player
+    debt_book().load(el.FirstChildElement("DebtBook"));
 
     // load prison
     auto pPrisonGirls = el.FirstChildElement("PrisonGirls");
@@ -398,6 +401,7 @@ void cGame::SaveGame(tinyxml2::XMLElement& root) {
     el.SetAttribute("BribeRate", m_BribeRate);
     el.SetAttribute("Bank", m_Bank);
     moneylender().save(PushNewElement(el, "Moneylender"));
+    debt_book().save(PushNewElement(el, "DebtBook"));
 
     // girl file list
     auto& gf = PushNewElement(el, "GirlFiles");
@@ -619,6 +623,8 @@ void cGame::NextWeek()
     g_LogFile.info("turn", "Moneylender");
     moneylender().week_end(gold().total_earned(), gold().total_profit());
     moneylender::casino_week();
+    // stage R2: the customers who owe the player pay, or one of them is for the player to deal with
+    for (auto& line : debt_book().week_end()) push_message(line, COLOR_NEUTRAL);
 
     // update the players gold
     g_LogFile.info("turn", "Update Gold");

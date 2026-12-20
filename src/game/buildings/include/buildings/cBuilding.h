@@ -39,6 +39,7 @@
 #include "character/cGirlPool.h"
 #include "jobs/IGenericJob.h"
 #include "IBuilding.h"
+#include "Establishment.h"
 
 struct sWorkJobResult;
 class IBuildingShift;
@@ -134,6 +135,25 @@ public:
     /// Stage 2c: the court may close a brothel. While it is closed, no customers come (the street whores still work).
     int closed_weeks() const { return m_ClosedWeeks; }
     void close_for(int weeks) { m_ClosedWeeks = std::max(m_ClosedWeeks, weeks); }
+
+    /// Stage R2: the class of a brothel (the other buildings stay harbour dives, which changes nothing for them) and
+    /// its equipment, both bought once; see Establishment.h.
+    establishment::EClass brothel_class() const { return m_Class; }
+    void set_brothel_class(establishment::EClass c) { m_Class = c; }
+    bool has_equipment(unsigned e) const { return (m_Equipment & e) != 0; }
+    unsigned equipment() const { return m_Equipment; }
+    void add_equipment(unsigned e) { m_Equipment |= e; }
+    /// Stage R2: the standard of the rooms, which sets the best accommodation of the girls who live here.
+    establishment::ERooms rooms_standard() const { return m_RoomsStandard; }
+    void set_rooms_standard(establishment::ERooms r) { m_RoomsStandard = r; }
+    int max_accommodation() const;
+
+    /// Stage R2, for the weekly report of a brothel: the customers a whore took, by class (rich, middle, poor),
+    /// those who left because they could not afford the girl they wanted, and those who stayed in debt.
+    int m_ServedByClass[3] = {0, 0, 0};
+    int m_PriceTooHigh = 0;
+    int m_NewDebtors = 0;
+    int m_NewDebt = 0;
     int auto_rest_start() const { return m_AutoRestStart; }
     int auto_rest_end() const { return m_AutoRestEnd; }
     /// Sets both thresholds; they are brought into their valid ranges (see auto_rest::normalize_thresholds).
@@ -274,6 +294,9 @@ private:
     bool m_AutoRestGirls = false;
     bool m_PlayOnCredit = false;
     int m_ClosedWeeks = 0;
+    establishment::EClass m_Class = establishment::EClass::DIVE;
+    unsigned m_Equipment = 0;
+    establishment::ERooms m_RoomsStandard = establishment::ERooms::PLAIN;
     int  m_AutoRestStart = 75;
     int  m_AutoRestEnd   = 50;
 

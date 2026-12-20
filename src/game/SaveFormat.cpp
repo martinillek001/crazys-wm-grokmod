@@ -14,6 +14,7 @@
  */
 
 #include "SaveFormat.h"
+#include "Establishment.h"
 #include <algorithm>
 #include <functional>
 #include <map>
@@ -333,6 +334,43 @@ namespace {
         }
     }
 
+    // ---- 4 -> 5 ------------------------------------------------------------------------------------------------------
+
+    /// 4 -> 5: stage R2, the class of a brothel and the standard of the rooms. Every brothel starts as a harbour dive
+    /// (the player's decision: no class for free). The rooms of each building are refitted for free to the standard
+    /// its girls already live in, so that nobody's accommodation goes down.
+    void to_brothel_class(tinyxml2::XMLElement& root, std::vector<std::string>& notes) {
+        auto* buildings = root.FirstChildElement("Buildings");
+        if (!buildings) return;
+        bool any_brothel = false;
+        std::vector<std::string> refitted;
+        for (auto* building = buildings->FirstChildElement(); building; building = building->NextSiblingElement()) {
+            if (std::string(building->Name()) == "Brothel") any_brothel = true;
+            int best = 0;
+            if (auto* girls = building->FirstChildElement("Girls")) {
+                for (auto* girl = girls->FirstChildElement("Girl"); girl; girl = girl->NextSiblingElement("Girl")) {
+                    best = std::max(best, girl->IntAttribute("AccLevel", 0));
+                }
+            }
+            const auto standard = establishment::rooms_for(best);
+            if (standard != establishment::ERooms::PLAIN) {
+                building->SetAttribute("RoomsStandard", static_cast<int>(standard));
+                const char* name = building->Attribute("Name");
+                refitted.push_back(name ? name : building->Name());
+            }
+        }
+        if (any_brothel) {
+            notes.push_back("Brothels now have a class: yours are harbour dives. A townhouse and a noble salon bring "
+                            "richer customers who can pay for your best girls; buy their licence in the building "
+                            "setup.");
+        }
+        if (!refitted.empty()) {
+            notes.push_back("The rooms of a building now set the best accommodation of its girls. " + list_of(refitted) +
+                            (refitted.size() == 1 ? " got its" : " got their") +
+                            " rooms refitted for free, so that nobody has to move to a worse one.");
+        }
+    }
+
     /// The steps, in order: STEPS[n] turns format n into format n + 1. Add a step whenever CURRENT is raised.
     const std::vector<step_fn>& steps() {
         static const std::vector<step_fn> list = {
@@ -340,6 +378,7 @@ namespace {
                 to_casino,
                 to_workshop,
                 to_law_and_debts,
+                to_brothel_class,
         };
         return list;
     }
