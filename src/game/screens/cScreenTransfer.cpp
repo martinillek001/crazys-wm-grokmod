@@ -79,7 +79,7 @@ namespace {
     }
 
     int free_rooms(const cBuilding& building) {
-        return std::max(0, building.m_NumRooms - building.num_girls());
+        return std::max(0, building.free_rooms());
     }
 }
 
@@ -214,7 +214,7 @@ void cScreenTransfer::move_girls(Side from)
 
     std::set<const sGirl*> moved;
     for (sGirl* girl : chosen) {
-        if (target->num_girls() >= target->m_NumRooms) break;
+        if (target->free_rooms() <= 0) break;
         if (girl->m_Building != source) continue;
         moved.insert(girl);
         target->add_girl(source->remove_girl(girl), false);

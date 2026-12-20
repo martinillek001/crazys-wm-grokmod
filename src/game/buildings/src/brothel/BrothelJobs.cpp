@@ -465,7 +465,8 @@ void cMasseuseJob::JobProcessing(sGirl& girl, cGirlShift& shift) const {
     } else {
         shift.building().m_Happiness += shift.uniform(30, 100);
         shift.building().m_MiscCustomers++;
-
+        // stage 2b: the events of an ordinary massage, with their level and act (Masseuse.xml)
+        shift.add_line("after-work");
     }
 
     shift_enjoyment(shift);
@@ -2291,5 +2292,5 @@ void RegisterBrothelJobs(cJobManager& mgr) {
     mgr.register_job(std::make_unique<SecurityJob>());
     mgr.register_job(std::make_unique<CatacombJob>());
     mgr.register_job(std::make_unique<cWhoreJob>(JOB_WHOREBROTHEL, "BWhr", "She will whore herself to customers within the building's walls. This is safer but a little less profitable."));
-    mgr.register_job(std::make_unique<cWhoreJob>(JOB_WHORESTREETS, "StWr", "She will whore herself on the streets. Cheaper and more dangerous than work in the brothel; she finds her own customers there and does not need the brothel's."));
+    mgr.register_job(std::make_unique<cWhoreJob>(JOB_WHORESTREETS, "StWr", "She will whore herself on the streets. Cheaper and more dangerous than work in the brothel; she finds her own customers there, does not need the brothel's and needs no room."));
 }

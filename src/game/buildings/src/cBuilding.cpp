@@ -1652,7 +1652,15 @@ void cBuilding::do_daily_items(sGirl& girl)
 
 int cBuilding::free_rooms() const
 {
-    return m_NumRooms - m_Girls->num();
+    return m_NumRooms - girls_in_rooms();
+}
+
+int cBuilding::girls_in_rooms() const
+{
+    // the street girls sleep where they work; their customers never see the brothel
+    return static_cast<int>(m_Girls->count([](const sGirl& girl) {
+        return !(girl.m_DayJob == JOB_WHORESTREETS && girl.m_NightJob == JOB_WHORESTREETS);
+    }));
 }
 
 int cBuilding::num_rooms() const

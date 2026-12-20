@@ -66,7 +66,10 @@ public:
     int num_girls() const;
 
     int num_rooms() const;
+    /// The rooms that no girl lives in. A girl who works the street on both shifts needs no room (stage 2b).
     int free_rooms() const;
+    /// The girls who live in a room here: all but those on the street on both shifts.
+    int girls_in_rooms() const;
 
     int filthiness() const;
     int security() const;
@@ -156,6 +159,9 @@ public:
     int                m_MiscCustomers = 0;            // customers used for temp purposes but must still be taken into account
 
     unsigned char    m_Fame = 0;                        // How famous this brothel is
+    /// The casino: rich guests who went home winners last shift. One in two of them goes on to one of your brothels
+    /// (stage 2b, a link of the study). Not saved: it only carries over to the next shift.
+    int              m_RichWinners = 0;
     /// Changes its fame, which stays between 0 and 255 (it used to wrap around: 0 - 2 made a brothel famous).
     void change_fame(int amount) { m_Fame = (unsigned char)std::max(0, std::min(255, int(m_Fame) + amount)); }
     unsigned short   m_Happiness   = 0;                // av. % happy customers last week

@@ -79,4 +79,9 @@ private:
     std::string m_CacheDescription;
 };
 
+namespace bar_cook {
+    /// The cook uses a portion of food for every this many gold she earns; from your stock it saves a gold a portion.
+    constexpr int GOLD_PER_PORTION = 4;
+}
+
 #endif //WM_BROTHELJOBS_H

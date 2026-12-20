@@ -183,42 +183,36 @@
         </Message>
 
         <Message Name="after-work">
+            <!-- stage 2b: events of an ordinary massage (the happy ending of a horny masseuse is in the code) -->
             <Group Condition="Pessimist" Chance="5">
                 <Text Condition="Performance<175" Updates="Tips-=10">
-                    Her pessimism made her unadventurous. The customers were unimpressed and the tips were lower.
+                    ${name} sighed through the whole massage, and her client left more tense than he came.
                 </Text>
                 <Text Condition="Performance>125" Updates="Tips+=10">
-                    ${name} performed well despite her mood.
-                    The customers enjoy the darker, sultry nature of her sex shows.
+                    ${name} was in a dark mood, but her hands did not notice; the client left loose and grateful.
                 </Text>
             </Group>
             <Group Condition="Optimist" Chance="5">
-                <Text Condition="Performance<175" Updates="Tips-=10">
-                    ${name} smiled far too much to look seductive.
-                </Text>
-                <Text Condition="Performance>125" Updates="Tips+=10">
-                    ${name} showed endless energy, agility and enthusiasm as she rucked around the stage.
+                <Text Updates="Tips+=10">
+                    ${name} chatted happily through the massage, and her client walked out smiling as much as she did.
                 </Text>
             </Group>
-            <Group Condition="Clumsy" Chance="15">
-                Her clumsy nature caused her to lose one of her "toys" up a hole.
-                <Text Updates="Tips+=10" Chance="50">
-                    She put on a damn sexy show of getting it back out.
-                </Text>
-                <Text Updates="Tips-=10">
-                    She panicked and ran off stage to go find a doctor.
-                </Text>
-            </Group>
+            <Text Chance="15" Condition="Clumsy" Updates="Tips-=10">
+                ${name} knocked over the bottle of oil, and her client spent the massage lying in a puddle of it.
+            </Text>
             <Text Chance="20" Condition="stat:Beauty>85" Updates="Tips+=25">
-                Stunned by her beauty a customer left her a great tip.
+                Her client could not stop looking at her, and left a tip as if he had seen a goddess.
             </Text>
-            <Text Chance="10" Condition="Cat Girl" Updates="Tips+=15">
-                ${name} is able to clean herself like a cat. Customers are amazed as this pussy-cat
-                spreads her legs wide and licks her own cunt right there on stage.
+            <Text Chance="10" Priority="1" Updates="Tips+=10">
+                A soldier came in stiff from the training yard. ${name} worked every knot out of his back, and he swore he
+                would come back after the next drill.
             </Text>
-            <Text Chance="10" Condition="Masochist" Updates="Tips+=15">
-                <!-- TODO Health -->
-                ${name} invites a few customers to punish her on stage. They happily agree to spank and whip her.
+            <Text Level="1" Chance="10" Priority="1" Updates="Tips+=15;stat:Fame+=1">
+                A merchant has come every week for a month now and asks for ${name} by name. Today he brought a friend.
+            </Text>
+            <Text Level="4" Act="sex" Chance="6" Priority="1" Updates="Tips+=40">
+                Her regular wanted more than a massage today and put a heavy purse on the table. ${name} locked the door,
+                and the massage ended on the table.
             </Text>
         </Message>
 
@@ -263,6 +257,9 @@
             <Text Updates="Image='sex'">
                 Because she was quite horny, she ended up covered in massage oil and riding the customer's cock, making him very happy.
             </Text>
+        </Message>
+            <Message Name="event.refused">
+            <Text>${name} pushed the purse back and finished the massage, nothing more.</Text>
         </Message>
     </Messages>
 </Job>

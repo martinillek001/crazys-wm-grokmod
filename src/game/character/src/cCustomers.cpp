@@ -18,6 +18,7 @@
  */
 #include "character/cCustomers.h"
 #include "buildings/cBuilding.h"
+#include "buildings/cBuildingManager.h"
 #include "IGame.h"
 #include "cGirls.h"
 #include "character/sGirl.h"
@@ -296,6 +297,34 @@ void cCustomers::GenerateCustomers(cBuilding& brothel, bool Day0Night1)
     for (int i = 0; i < num; i++)
     {
         Add(CreateCustomer(brothel));
+    }
+
+    // stage 2b, the casino and the brothels: of the rich guests who won at your tables, one in two comes on to a brothel
+    if (brothel.type() == BuildingType::BROTHEL) {
+        int winners = 0;
+        for (int i = 0; i < g_Game->buildings().num_buildings(); ++i) {
+            cBuilding& other = g_Game->buildings().get_building(i);
+            if (other.type() != BuildingType::CASINO) continue;
+            winners += other.m_RichWinners;
+            other.m_RichWinners = 0;
+        }
+        const int celebrating = winners / casino_link::WINNERS_PER_CUSTOMER;
+        for (int i = 0; i < celebrating; ++i) {
+            auto customer = std::make_unique<sCustomer>();
+            customer->Setup(1, brothel);    // rich
+            Add(std::move(customer));
+        }
+        if (celebrating > 0) {
+            brothel.AddMessage(std::to_string(celebrating) + (celebrating == 1 ? " rich guest" : " rich guests") +
+                               " came over from your casino to celebrate their winnings.");
+        }
+    } else if (brothel.type() == BuildingType::CASINO &&
+               brothel.num_girls_on_job(JOB_DEALER, Day0Night1) > 0) {
+        int rich = 0;
+        for (const auto& customer : m_Customers) {
+            if (customer->m_Class == 1) ++rich;
+        }
+        brothel.m_RichWinners = int(rich * casino_link::WINNER_SHARE);
     }
 
 }

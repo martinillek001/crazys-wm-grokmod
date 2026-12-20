@@ -407,6 +407,21 @@
                     A customer started chocking on his food so ${name} not knowing what to do started screaming for help.
                 </Text>
             </Group>
+            <!-- stage 2b: events of the casino's waitress -->
+            <Text Chance="10" Priority="1" Updates="Tips+=20">
+                A guest broke the bank at the dice table and paid a round for the whole floor. ${name} carried it, and he
+                tipped her as if she had brought him the luck.
+            </Text>
+            <Text Level="1" Chance="10" Priority="1" Updates="Tips+=10">
+                ${name} let a young gambler flirt with her every time she brought his drink, and he kept ordering more.
+            </Text>
+            <Text Chance="8" Priority="1" Updates="Earnings-=15">
+                On a busy evening ${name} mixed up the orders of three tables, and you paid for the drinks nobody would
+                take.
+            </Text>
+        </Message>
+            <Message Name="event.refused">
+            <Text>${name} smiled politely and went on with her tray; she did not feel like flirting.</Text>
         </Message>
     </Messages>
 </Job>

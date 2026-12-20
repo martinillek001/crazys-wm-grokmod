@@ -17,6 +17,8 @@
 #include "jobs/IBuildingShift.h"
 #include "jobs/cJobManager.h"
 #include "jobs/EventActs.h"
+#include "character/cCustomers.h"
+#include "sStorage.h"
 #include "text/repo.h"
 
 
@@ -175,4 +177,83 @@ TEST_CASE("the fame of a building stays between 0 and 255 instead of wrapping ar
     brothel.m_Fame = 250;
     brothel.change_fame(10);
     CHECK(brothel.m_Fame == 255);
+}
+
+namespace {
+    std::shared_ptr<sGirl> worker(cBuilding& building, JOBS job) {
+        auto girl = std::make_shared<sGirl>(false);
+        building.add_girl(girl);
+        for (auto stat : {STAT_HEALTH, STAT_HAPPINESS, STAT_OBEDIENCE}) girl->set_stat(stat, 100);
+        girl->set_stat(STAT_TIREDNESS, 0);
+        girl->set_stat(STAT_PCLOVE, 50);
+        girl->m_DayJob = girl->m_NightJob = job;
+        return girl;
+    }
+
+    int events_with(const sGirl& girl, const std::string& part) {
+        int found = 0;
+        auto& events = girl.GetEvents();
+        for (int i = 0; i < events.GetNumEvents(); ++i) {
+            if (events.GetMessage(i).GetMessage().find(part) != std::string::npos) ++found;
+        }
+        return found;
+    }
+}
+
+TEST_CASE("the street: a girl on the street on both shifts needs no room") {
+    test_game::sHeadlessGame game;
+    auto& brothel = *game.brothel;
+    brothel.m_NumRooms = 3;
+    auto inside = worker(brothel, JOB_WHOREBROTHEL);
+    auto street = worker(brothel, JOB_WHORESTREETS);
+    auto half = worker(brothel, JOB_WHORESTREETS);
+    half->m_NightJob = JOB_RESTING;
+    CHECK(brothel.num_girls() == 3);
+    CHECK(brothel.girls_in_rooms() == 2);
+    CHECK(brothel.free_rooms() == 1);
+    street->m_NightJob = JOB_RESTING;
+    CHECK(brothel.free_rooms() == 0);
+}
+
+TEST_CASE("the farm's food and drinks: the cook and the casino barmaid use the stock first and say what it saved") {
+    test_game::sHeadlessGame game;
+    auto& casino = game.casino();
+    worker(casino, JOB_DEALER);
+    auto cook = worker(casino, JOB_BARCOOK);
+    auto barmaid = worker(casino, JOB_BARMAID);
+    for (auto* girl : {cook.get(), barmaid.get()}) {
+        girl->set_skill_direct(SKILL_COOKING, 80);
+        girl->set_skill_direct(SKILL_SERVICE, 80);
+        girl->set_skill_direct(SKILL_BREWING, 80);
+        for (auto stat : {STAT_CHARISMA, STAT_INTELLIGENCE, STAT_AGILITY, STAT_BEAUTY}) girl->set_stat(stat, 70);
+    }
+    g_Game->storage().add_to_food(500);
+    g_Game->storage().add_to_drinks(500);
+    const int food = g_Game->storage().food();
+    const int drinks = g_Game->storage().drinks();
+    g_Game->NextWeek();
+    CHECK(g_Game->storage().food() < food);
+    CHECK(events_with(*cook, "portions came from the food in your stock") >= 1);
+    CHECK(g_Game->storage().drinks() < drinks);
+    CHECK(events_with(*barmaid, "drinks came from your stock") >= 1);
+}
+
+TEST_CASE("the casino and the brothel: one in two rich winners comes on to the brothel") {
+    test_game::sHeadlessGame game;
+    auto& casino = game.casino();
+    worker(*game.brothel, JOB_WHOREBROTHEL);
+    g_Game->customers().GenerateCustomers(*game.brothel, true);
+    const int without = g_Game->GetNumCustomers();
+    casino.m_RichWinners = 6;
+    g_Game->customers().GenerateCustomers(*game.brothel, true);
+    CHECK(g_Game->GetNumCustomers() == without + 3);
+    CHECK(casino.m_RichWinners == 0);
+
+    SUBCASE("the casino counts a share of its rich guests as winners, if a dealer works the shift") {
+        worker(casino, JOB_DEALER);
+        worker(casino, JOB_DEALER);
+        g_Game->customers().GenerateCustomers(casino, true);
+        CHECK(casino.m_RichWinners >= 0);
+        CHECK(casino.m_RichWinners <= g_Game->GetNumCustomers() * casino_link::WINNER_SHARE);
+    }
 }

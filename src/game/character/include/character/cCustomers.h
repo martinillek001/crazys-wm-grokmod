@@ -82,4 +82,12 @@ private:
     std::vector<std::unique_ptr<sCustomer>> m_Customers;
 };
 
+/// Stage 2b: the casino sends some of its winners on to the brothels.
+namespace casino_link {
+    /// The share of the rich guests at the tables who go home winners in a shift.
+    constexpr double WINNER_SHARE = 0.3;
+    /// Rich winners for one more customer in a brothel.
+    constexpr int WINNERS_PER_CUSTOMER = 2;
+}
+
 #endif
