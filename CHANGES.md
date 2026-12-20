@@ -1,5 +1,7 @@
 # Velvet Crown 1.0 alpha
-The first release under the new name. The engine underneath is still 7.2.2, so saves from 7.2.2 load.
+The first release under the new name. Velvet Crown counts its own versions from 1.0; it is based on WhoreMaster 7.2.2.
+Saves carry a format number of their own (`SaveFormat`, see `src/game/SaveFormat.h`), and saves of 7.2.2 and of earlier
+Velvet Crown builds are converted when they are loaded.
 
 Implemented by Whoremaster (PRs #1-#5).
 

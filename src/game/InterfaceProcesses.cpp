@@ -30,6 +30,7 @@
 #include "cNameList.h"
 #include "sConfig.h"
 #include "SavesList.h"
+#include "SaveFormat.h"
 #include <fstream>
 
 extern cRng g_Dice;
@@ -96,11 +97,8 @@ void SaveGameXML(std::string filename)
     auto* pRoot = doc.NewElement("Root");
     doc.LinkEndChild(pRoot);
 
-    // output game version
-    pRoot->SetAttribute("MajorVersion", g_MajorVersion);
-    pRoot->SetAttribute("MinorVersion", g_MinorVersion);
-    pRoot->SetAttribute("PatchVersion", g_PatchVersion);
-    pRoot->SetAttribute("ApproxRevision", VERSION_STRING);
+    // the version of the game and the format of the save
+    save_format::stamp(*pRoot);
 
     //if a user mods the exe, he can tell us that here
     //by changing it to anything besides official

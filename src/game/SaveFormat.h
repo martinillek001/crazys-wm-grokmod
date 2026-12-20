@@ -1,0 +1,59 @@
+/*
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <http://www.gnu.org/licenses/>.
+ */
+
+#ifndef WM_SAVEFORMAT_H
+#define WM_SAVEFORMAT_H
+
+#include <string>
+#include <vector>
+
+namespace tinyxml2 {
+    class XMLElement;
+}
+
+/// The format of save games, and the converter that brings an older save up to the current format.
+///
+/// The format is a single number in the `SaveFormat` attribute of the save's root element. It is separate from the
+/// version of the game: a release that does not change what is saved keeps the format. Whenever a change makes old
+/// saves load wrong (a job or a building is renamed or removed, a value moves, ...), raise `CURRENT` and add one step
+/// to the list in SaveFormat.cpp that turns a save of the previous format into the new one. A step changes the XML of
+/// the save before the game reads it: it removes what no longer exists, fills in what is new and renames what was
+/// renamed, and notes for the player what was lost.
+namespace save_format {
+    /// The format this version of the game writes.
+    /// 0: WhoreMaster 7.2.2 and Velvet Crown before 1.0 (no `SaveFormat` attribute, `MajorVersion` 7)
+    /// 1: Velvet Crown 1.0
+    constexpr int CURRENT = 1;
+
+    /// The format of the save with this root element, or -1 if it is not a save of this game.
+    int format_of(const tinyxml2::XMLElement& root);
+
+    /// What `upgrade` did to a save.
+    struct sReport {
+        int From = CURRENT;                 ///< the format the save had
+        std::vector<std::string> Notes;     ///< what changed, for the player; empty if nothing they would notice
+        bool converted() const { return From != CURRENT; }
+    };
+
+    /// Brings the save with this root element up to the current format, in place. A save in the current format is not
+    /// changed. Throws std::runtime_error with a message for the player if the save cannot be loaded: it is not a save
+    /// of this game, or it was written by a newer version.
+    sReport upgrade(tinyxml2::XMLElement& root);
+
+    /// Marks a root element as a save in the current format. Called when the game is saved.
+    void stamp(tinyxml2::XMLElement& root);
+}
+
+#endif //WM_SAVEFORMAT_H

@@ -32,7 +32,8 @@
 #include "utils/DirPath.h"
 #include "utils/FileList.h"
 #include <boost/numeric/conversion/cast.hpp>
-#include "Revision.h"
+#include "SaveFormat.h"
+#include "interface/constants.h"
 #include <cstdio>
 
 void SavesList::NotifySaveGame(const std::string& file_name, IGame& game) {
@@ -134,11 +135,16 @@ bool SavesList::LoadGame(const std::string& source_file, const std::function<voi
         return false;
     }
 
-    // load the version
-    int major = GetIntAttribute(*pRoot, "MajorVersion");
-    if (major != g_MajorVersion) {
-        callback("You must start a new game with this version");
+    // bring an older save up to the current format; a save of a newer version or of another game is refused
+    save_format::sReport conversion;
+    try {
+        conversion = save_format::upgrade(*pRoot);
+    } catch (const std::runtime_error& error) {
+        callback(error.what());
         return false;
+    }
+    if (conversion.converted()) {
+        callback("Converted a save of an older version");
     }
     std::string version("<blank>");
     if (pRoot->Attribute("ExeVersion")) { version = pRoot->Attribute("ExeVersion"); }
@@ -150,6 +156,10 @@ bool SavesList::LoadGame(const std::string& source_file, const std::function<voi
     g_Game.reset(&target);
     try {
         target.LoadGame(*pRoot, callback);
+        // what the converter changed, so that the player sees it in the first turn
+        for (const auto& note : conversion.Notes) {
+            target.push_message(note, COLOR_WARNING);
+        }
     } catch(...) {
         g_Game.release();
         g_Game = std::move(cache);
