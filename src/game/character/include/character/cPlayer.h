@@ -23,6 +23,11 @@
 #define __CPLAYER_H
 
 #include <fstream>
+#include <deque>
+#include <map>
+#include <string>
+#include <utility>
+#include <vector>
 #include "Constants.h"
 #include <tinyxml2.h>
 #include "ICharacter.h"
@@ -36,11 +41,12 @@ private:
     int Limit100(int nStat);                                // Limit stats to -100 to 100
     int    Scale200(int nStatMod, int nCurrentStatValue);   // Scale stat from 1 to nStatMod
 /*
- *    the suspicion level of the authorities.
- *    -100 means they are on players side
- *    +100 means they will probably raid his brothels
+ *    the suspicion level of the authorities: the guard's short-term attention (stage 2c).
+ *    0 means they do not care, +100 means they will probably raid his brothels
  */
-    int m_Suspicion;    
+    int m_Suspicion;
+    /// what raised the suspicion in the last weeks, one entry per week, the newest first (not saved)
+    std::deque<std::map<std::string, int>> m_SuspicionLog;
 /*
  *    How good or evil the player is considered to be:
  *    -100 is evil while +100 is a saint
@@ -84,7 +90,13 @@ public:
     int disposition(int n);
     int evil(int n);
     int suspicion()            { return m_Suspicion; }
-    int suspicion(int n);
+    /// Changes the suspicion by `n`, within 0 and 100. A rise is noted under `source` (for the office's law card).
+    int suspicion(int n, const char* source = nullptr);
+    /// Starts a new week in the notes of what raised the suspicion; the notes keep the last `SUSPICION_WEEKS` weeks.
+    void new_suspicion_week();
+    static constexpr int SUSPICION_WEEKS = 4;
+    /// The biggest sources of suspicion of the last weeks, the biggest first, at most `count` of them.
+    std::vector<std::pair<std::string, int>> suspicion_sources(int count) const;
     int customerfear()        { return m_CustomerFear; }
     int customerfear(int n);
 

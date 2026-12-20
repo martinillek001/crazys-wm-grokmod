@@ -17,6 +17,7 @@
 * along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
+#include <algorithm>
 #include <cmath>
 #include "character/cPlayer.h"
 #include "XmlMisc.h"
@@ -87,6 +88,7 @@ bool cPlayer::LoadPlayerXML(const tinyxml2::XMLElement* Player)
     LoadXML(*Player);
     // load other player stuff
     Player->QueryIntAttribute("Suspicion", &m_Suspicion);
+    m_Suspicion = std::max(0, std::min(100, m_Suspicion));     // stage 2c: no negative suspicion any more
     Player->QueryIntAttribute("Disposition", &m_Disposition);
     Player->QueryIntAttribute("CustomerFear", &m_CustomerFear);
     Player->QueryAttribute("WinGame", &m_WinGame);// have they won the game
@@ -136,11 +138,33 @@ int cPlayer::evil(int n)
     return disposition(-1 * n);
 }
 
-int cPlayer::suspicion(int n)
+int cPlayer::suspicion(int n, const char* source)
 {
-    n = Scale200(n, m_Suspicion);
-    m_Suspicion = Limit100(m_Suspicion + n);
+    // stage 2c: the suspicion is short-term attention, 0 to 100; it falls by a tenth each week instead of being damped
+    m_Suspicion = std::max(0, std::min(100, m_Suspicion + n));
+    if (n > 0) {
+        if (m_SuspicionLog.empty()) m_SuspicionLog.emplace_front();
+        m_SuspicionLog.front()[source ? source : "other"] += n;
+    }
     return m_Suspicion;
+}
+
+void cPlayer::new_suspicion_week()
+{
+    m_SuspicionLog.emplace_front();
+    while ((int)m_SuspicionLog.size() > SUSPICION_WEEKS) m_SuspicionLog.pop_back();
+}
+
+std::vector<std::pair<std::string, int>> cPlayer::suspicion_sources(int count) const
+{
+    std::map<std::string, int> total;
+    for (auto& week : m_SuspicionLog) {
+        for (auto& entry : week) total[entry.first] += entry.second;
+    }
+    std::vector<std::pair<std::string, int>> sources(total.begin(), total.end());
+    std::stable_sort(sources.begin(), sources.end(), [](auto& a, auto& b) { return a.second > b.second; });
+    if ((int)sources.size() > count) sources.resize(std::max(0, count));
+    return sources;
 }
 
 int cPlayer::customerfear(int n)
@@ -522,10 +546,7 @@ std::string cPlayer::suss_text() const
     if (m_Suspicion >= 80)        ss << "Town Scum";
     else if (m_Suspicion >= 50)        ss << "Miscreant";
     else if (m_Suspicion >= 10)        ss << "Suspect";
-    else if (m_Suspicion >= -10)    ss << "Unsuspected";
-    else if (m_Suspicion >= -50)    ss << "Lawful";
-    else if (m_Suspicion >= -80)    ss << "Philanthropist";
-    else /*                               */    ss << "Town Hero";
+    else /*                          */    ss << "Unsuspected";
     if (g_Game->settings().get_bool(settings::USER_SHOW_NUMBERS))            ss << " (" << m_Suspicion << ")";
     return ss.str();
 }

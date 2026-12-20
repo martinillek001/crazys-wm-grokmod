@@ -441,7 +441,7 @@ bool cGirlTorture::girl_escapes()
             m_Message += "And after defeating you as well she escapes to the outside world.\n";
             m_Girl->run_away();
             g_Game->player().evil(5);                            // Add evilness for girl telling the tale
-            g_Game->player().suspicion(15);
+            g_Game->player().suspicion(15, "escapes");
             return true;
         default:
             assert(0);

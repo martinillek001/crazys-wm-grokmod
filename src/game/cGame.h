@@ -79,6 +79,8 @@ private:
     void UpdateUncontrolledPregnancies();
     void UpdateMarketSlaves();
     void CheckRaid();
+    /// A raid at high suspicion arrests half of the biggest gang on a criminal mission.
+    void arrest_gang(std::stringstream& ss);
     void UpdateBribeInfluence();
 
     std::vector<std::string> m_ErrorContextStack;

@@ -837,7 +837,7 @@ bool cJobManager::security_stops_rape(sGirl& girl, sGang *enemy_gang, int day_ni
                     custgirl->pcfear(g_Dice % 50 + 50);
                     custgirl->enjoyment(EActivity::FIGHTING, -(g_Dice % 50 + 20));
                     custgirl->enjoyment(EActivity::FUCKING, -(g_Dice % 50 + 20));
-                    g_Game->player().suspicion(g_Dice % 10);
+                    g_Game->player().suspicion(g_Dice % 10, "locked-up customers");
                     g_Game->player().disposition(-(g_Dice % 10));
                     g_Game->player().customerfear(g_Dice % 10);
 
@@ -867,7 +867,7 @@ bool cJobManager::security_stops_rape(sGirl& girl, sGang *enemy_gang, int day_ni
                     else if (dildo == 2) SGmsg << "Dreidel Dildo";
                     else if (dildo == 3) SGmsg << "Double Dildo";
                     SGmsg << " up his ass.";
-                    g_Game->player().suspicion(g_Dice % 2);
+                    g_Game->player().suspicion(g_Dice % 2, "locked-up customers");
                     g_Game->player().disposition(-(g_Dice % 2));
                     g_Game->player().customerfear(g_Dice % 3);
                 }
@@ -1548,7 +1548,7 @@ void cJobManager::CatchGirl(sGirl& girl, std::stringstream& fuckMessage, const s
               << girl.FullName() << ".\n \n" << itemtext.str();
         custgirl->add_temporary_trait(traits::EMPRISONED_CUSTOMER, emprisontraittime);    // add temp trait
         if (g_Dice.percent(75)) custgirl->lose_trait(traits::VIRGIN);                // most of the time she will not be a virgin
-        g_Game->player().suspicion(g_Dice % 10);
+        g_Game->player().suspicion(g_Dice % 10, "locked-up customers");
         g_Game->player().disposition(-(g_Dice % 10));
         g_Game->player().customerfear(g_Dice % 10);
         custgirl->m_Money = 0;

@@ -27,6 +27,8 @@
 #include "sStorage.h"
 #include "cGangs.h"
 #include "cGangManager.hpp"
+#include "cRival.h"
+#include "Law.h"
 #include "cObjectiveManager.hpp"
 #include "buildings/cBuildingManager.h"
 #include "buildings/cDungeon.h"
@@ -796,7 +798,20 @@ sOfficeCard cScreenPlayerOffice::player_card()
     card.tooltip = "You need an interaction each time you talk to a girl. You get new ones every week.";
     card.lines.push_back(line("Bank", with_thousands(g_Game->GetBankMoney()), kit_color::BRASS));
     card.lines.push_back(line("Disposition", g_Game->player().disposition_text(), kit_color::INFO));
-    card.lines.push_back(line("Suspicion", g_Game->player().suss_text(), kit_color::INFO));
+    {
+        // stage 2c: the suspicion and the chance of a raid, with what raised it lately in the tooltip
+        cRivalManager& rivals = g_Game->rivals();
+        cRival* rival = rivals.player_safe() ? nullptr : rivals.get_influential_rival();
+        const int influence = rival ? rival->m_Influence : 0;
+        const int suspicion = g_Game->player().suspicion();
+        const int chance = law::raid_chance(suspicion, g_Game->GetBribeRate(), influence);
+        std::string why = law::explain(suspicion, g_Game->GetBribeRate(), influence,
+                                       g_Game->player().suspicion_sources(3));
+        card.lines.push_back(line("Suspicion", g_Game->player().suss_text(), kit_color::INFO, kit_color::TEXT_300, why));
+        card.lines.push_back(line("Raids", chance > 0 ? std::to_string(chance) + "% a week" : "none",
+                                  chance > 0 ? kit_color::LOSS : kit_color::TEXT_500,
+                                  chance > 0 ? kit_color::LOSS : kit_color::TEXT_300, why));
+    }
     card.lines.push_back(line("Beasts", std::to_string(g_Game->storage().beasts()), kit_color::TEXT_500));
     if (g_Game->GetNumRunaways() > 0) {
         card.lines.push_back(line("Runaways", std::to_string(g_Game->GetNumRunaways()), kit_color::LOSS, kit_color::LOSS));

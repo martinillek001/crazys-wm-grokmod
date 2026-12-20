@@ -124,7 +124,7 @@ void enslave(cDungeon& dungeon, const sSelection& selection)
             ss << "After defeating you goons and you, she escapes to the outside.\n";
             ss << "She will escape for good in 6 weeks if you don't send someone after her.";
             girl->run_away();                               // this also removes her from the dungeon
-            g_Game->player().suspicion(15);                 // suspicion goes up
+            g_Game->player().suspicion(15, "escapes");                 // suspicion goes up
             g_Game->player().evil(15);                      // so does evil
             g_Game->push_message(ss.str(), COLOR_WARNING);
             break;
