@@ -31,7 +31,7 @@
 #include "buildings/cBuildingManager.h"
 #include "xml/getattr.h"
 #include "xml/util.h"
-#include "cCentre.h"
+#include "cClinic.h"
 
 extern const char* const CounselingInteractionId;
 

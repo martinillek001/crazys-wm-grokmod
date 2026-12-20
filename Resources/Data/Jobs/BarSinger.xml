@@ -5,7 +5,6 @@
     </Description>
 
     <Config DefaultImage="Piano">
-        <Filter>Bar</Filter>
         <Enjoyment PrimaryAction="Performing"/>
         <Willingness Level="0"/>
         <!-- earnings (the job analysis): the base is what she earns in a week at grade C; a shift earns half of it

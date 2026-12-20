@@ -123,7 +123,7 @@ EHudSection hud_section_of(const std::string& name) {
     if (starts_with("Girl Management") || name == "Girl Details" || name == "Transfer Screen" || name == "Gallery")
         return EHudSection::GIRLS;
     if (name == "Building Management" || name == "Brothel Management" || name == "Clinic Screen" ||
-        name == "Centre Screen" || name == "Arena Screen" || name == "Player House" || name == "Farm Screen" ||
+        name == "Casino Screen" || name == "Arena Screen" || name == "Player House" || name == "Farm Screen" ||
         name == "Movie Screen" || name == "Building Setup" || name == "Movie Maker" || name == "Market Research")
         return EHudSection::BUILDINGS;
     if (name == "Gangs") return EHudSection::GANGS;
@@ -140,7 +140,7 @@ const char* hud_building_icon(BuildingType type) {
         case BuildingType::STUDIO:  return "b-studio";
         case BuildingType::CLINIC:  return "b-clinic";
         case BuildingType::ARENA:   return "b-arena";
-        case BuildingType::CENTRE:  return "b-centre";
+        case BuildingType::CASINO:  return "b-centre";
         case BuildingType::HOUSE:   return "b-house";
         case BuildingType::FARM:    return "b-farm";
     }

@@ -189,6 +189,9 @@ public:
     virtual bool handle_back_to_work(sGirl& girl, std::stringstream& ss, bool is_night)
     { return false; }
 
+    /// Whether a girl in this building can work this job: by default the jobs from m_FirstJob to m_LastJob.
+    virtual bool offers_job(JOBS job) const { return job >= m_FirstJob && job <= m_LastJob; }
+
     // this is called for when the player tries to meet a new girl at this location
     bool CanEncounter() const;
     std::shared_ptr<sGirl> TryEncounter();

@@ -261,7 +261,7 @@ namespace screens {
             int m_Brothel4_id        = -1;
             int m_Brothel5_id        = -1;
             int m_Brothel6_id        = -1;
-            int m_Centre_id          = -1;
+            int m_Casino_id          = -1;
             int m_Clinic_id          = -1;
             int m_DetailsBtn_id      = -1;
             int m_DungeonHeader_id   = -1;
@@ -837,7 +837,7 @@ namespace screens {
             int m_Brothel5_id        = -1;
             int m_Brothel6_id        = -1;
             int m_BuySlaveBtn_id     = -1;
-            int m_Centre_id          = -1;
+            int m_Casino_id          = -1;
             int m_Clinic_id          = -1;
             int m_Dungeon_id         = -1;
             int m_Farm_id            = -1;

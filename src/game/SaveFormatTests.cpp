@@ -19,6 +19,8 @@
 #include "buildings/cBuildingManager.h"
 #include "buildings/IBuilding.h"
 #include "character/cPlayer.h"
+#include "character/sGirl.h"
+#include "character/cGirlPool.h"
 
 extern std::unique_ptr<IGame> g_Game;
 
@@ -129,7 +131,8 @@ TEST_CASE("the reference save loads, and saved again it loads the same in the cu
     CHECK(std::find(log.begin(), log.end(), "Converted a save of an older version") != log.end());
 
     auto before = snapshot(*first);
-    CHECK(before.buildings == 2);
+    // the brothel, the house and the casino that the converter gave for the girls of the bar and the gambling hall
+    CHECK(before.buildings == 3);
     CHECK(before.first_building == "Dira");
     CHECK(before.girls == 22);
     CHECK(before.gold == 5057);
@@ -164,4 +167,74 @@ TEST_CASE("the reference save loads, and saved again it loads the same in the cu
 
     std::remove(resaved.c_str());
     g_Game = std::move(previous);
+}
+
+TEST_CASE("stage 2a: the converter moves the bar and the gambling hall of the reference save into a free casino") {
+    SUBCASE("in the save: new job names, a casino with the girls of the bar and the gambling hall, a note") {
+        tinyxml2::XMLDocument doc;
+        REQUIRE(doc.LoadFile(REFERENCE_SAVE) == tinyxml2::XML_SUCCESS);
+        auto& root = *doc.FirstChildElement("Root");
+        auto report = save_format::upgrade(root);
+        REQUIRE(report.Notes.size() == 1);
+        CHECK(report.Notes.front().find("the Casino") != std::string::npos);
+        CHECK(report.Notes.front().find("Emilie De Rochefort") != std::string::npos);
+
+        auto* buildings = root.FirstChildElement("Buildings");
+        REQUIRE(buildings->FirstChildElement("Casino"));
+        CHECK_FALSE(buildings->FirstChildElement("Centre"));
+        const char* removed[] = {"Hall Whore", "Strip Club Whore", "Strip Club Barmaid", "Strip Club Waitress",
+                                 "Strip Club Stripper", "Peep Show"};
+        int girls = 0;
+        for (auto* building = buildings->FirstChildElement(); building; building = building->NextSiblingElement()) {
+            for (auto* girl = building->FirstChildElement("Girls")->FirstChildElement("Girl"); girl;
+                 girl = girl->NextSiblingElement("Girl")) {
+                ++girls;
+                for (const char* job : removed) {
+                    CAPTURE(job);
+                    CHECK(std::string(girl->Attribute("DayJob")) != job);
+                    CHECK(std::string(girl->Attribute("NightJob")) != job);
+                    CHECK(std::string(girl->Attribute("YesterDayJob")) != job);
+                    CHECK(std::string(girl->Attribute("YesterNightJob")) != job);
+                }
+            }
+        }
+        CHECK(girls == 22);
+    }
+
+    SUBCASE("in the game: seven girls work in the casino, the rest stays in the brothel on the merged jobs") {
+        auto previous = std::move(g_Game);
+        auto game = IGame::CreateGame();
+        std::vector<std::string> log;
+        REQUIRE(SavesList::LoadGame(REFERENCE_SAVE, [&](std::string m) { log.push_back(std::move(m)); }, *game));
+        g_Game = std::move(game);
+
+        auto* casino = g_Game->buildings().building_with_type(BuildingType::CASINO);
+        auto* brothel = g_Game->buildings().building_with_type(BuildingType::BROTHEL);
+        REQUIRE(casino);
+        REQUIRE(brothel);
+        CHECK(casino->num_girls() == 7);
+        CHECK(brothel->num_girls() == 15);
+        CHECK(g_Game->buildings().total_girls() == 22);
+
+        auto job_of = [](cBuilding& building, const std::string& name, bool night) {
+            const sGirl* girl = building.girls().get_first_girl([&](const sGirl& g) { return g.FullName() == name; });
+            REQUIRE(girl);
+            return night ? girl->m_NightJob : girl->m_DayJob;
+        };
+        CHECK(job_of(*casino, "Emilie De Rochefort", false) == JOB_DEALER);
+        CHECK(job_of(*casino, "Kurenai Yuhi", true) == JOB_DEALER);
+        CHECK(job_of(*casino, "Kae Kuder", false) == JOB_WAITRESS);
+        CHECK(job_of(*casino, "Kirishima", false) == JOB_XXXENTERTAINMENT);
+        CHECK(job_of(*casino, "Sonoko Suzuki", true) == JOB_SINGER);
+        CHECK(job_of(*casino, "Nefertari Vivi", false) == JOB_CASINOSTRIPPER);
+        CHECK(job_of(*brothel, "Bonne Jenet", true) == JOB_WHOREBROTHEL);
+        CHECK(job_of(*brothel, "Bellows", false) == JOB_WHOREBROTHEL);
+        CHECK(job_of(*brothel, "Yuria Misaki", true) == JOB_BROTHELSTRIPPER);
+        CHECK(job_of(*brothel, "Alicia Florence", true) == JOB_BROTHELBARMAID);
+        CHECK(job_of(*brothel, "Bianca Whitaker", false) == JOB_BROTHELBARMAID);
+
+        // a week runs in the converted game
+        CHECK_NOTHROW(g_Game->NextWeek());
+        g_Game = std::move(previous);
+    }
 }

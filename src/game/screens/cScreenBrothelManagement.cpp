@@ -68,7 +68,7 @@ void IBuildingScreen::set_ids()
             break;
         case BuildingType::BROTHEL:
         case BuildingType::HOUSE:
-        case BuildingType::CENTRE:
+        case BuildingType::CASINO:
         case BuildingType::FARM:
             HideWidget(walk_id, true);
             DisableWidget(walk_id);
@@ -221,8 +221,8 @@ void CBuildingScreenDispatch::init(bool back)
     case BuildingType::ARENA:
         replace_window("Arena Screen");
         break;
-    case BuildingType::CENTRE:
-        replace_window("Centre Screen");
+    case BuildingType::CASINO:
+        replace_window("Casino Screen");
         break;
     case BuildingType::HOUSE:
         replace_window("Player House");

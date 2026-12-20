@@ -38,11 +38,12 @@ namespace settings {
 extern const char* const CarePointsBasicId = "CarePointsBasic";
 extern const char* const CarePointsGoodId = "CarePointsGood";
 extern const char* const DoctorInteractionId = "DoctorInteraction";
+extern const char* const CounselingInteractionId = "CounselingInteraction";
 
 // // ----- Strut sClinic Create / destroy
 sClinic::sClinic() : cBuilding(BuildingType::CLINIC, "Clinic")
 {
-    m_FirstJob = JOB_GETHEALING;
+    m_FirstJob = JOB_COUNSELOR;     // stage 2a: the counselor and the therapies moved here from the centre
     m_LastJob = JOB_JANITOR;
     m_MatronJob = JOB_CHAIRMAN;
     m_MeetGirlData.Spawn = SpawnReason::CLINIC;
@@ -52,6 +53,7 @@ sClinic::sClinic() : cBuilding(BuildingType::CLINIC, "Clinic")
     declare_resource(CarePointsBasicId);
     declare_resource(CarePointsGoodId);
     declare_interaction(DoctorInteractionId);
+    declare_interaction(CounselingInteractionId);
 }
 
 sClinic::~sClinic()    = default;

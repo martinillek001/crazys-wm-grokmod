@@ -98,12 +98,12 @@ void LoadInterface(const cConfig& cfg)
     load_window<cScreenClinicManagement>("Girl Management Clinic");
     load_window<cScreenStudioManagement>("Girl Management Studio");
     load_window<cScreenArenaManagement>("Girl Management Arena");
-    load_window<cScreenCentreManagement>("Girl Management Centre");
+    load_window<cScreenCasinoManagement>("Girl Management Casino");
     load_window<cScreenHouseManagement>("Girl Management House");
     load_window<cScreenFarmManagement>("Girl Management Farm");
     load_window<IBuildingScreen>("Brothel Management", false, BuildingType::BROTHEL);
     load_window<IBuildingScreen>("Clinic Screen", false, BuildingType::CLINIC);
-    load_window<IBuildingScreen>("Centre Screen", false, BuildingType::CENTRE);
+    load_window<IBuildingScreen>("Casino Screen", false, BuildingType::CASINO);
     load_window<IBuildingScreen>("Arena Screen", false, BuildingType::ARENA);
     load_window<IBuildingScreen>("Player House", false, BuildingType::HOUSE);
     load_window<IBuildingScreen>("Farm Screen", false, BuildingType::FARM);

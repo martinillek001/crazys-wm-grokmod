@@ -175,7 +175,7 @@ void cDungeonScreenBase::set_ids() {
     m_Brothel4_id        = get_id("Brothel4");
     m_Brothel5_id        = get_id("Brothel5");
     m_Brothel6_id        = get_id("Brothel6");
-    m_Centre_id          = get_id("Centre");
+    m_Casino_id          = get_id("Casino");
     m_Clinic_id          = get_id("Clinic");
     m_DetailsBtn_id      = get_id("DetailsButton");
     m_DungeonHeader_id   = get_id("DungeonHeader");
@@ -589,7 +589,7 @@ void cSlavemarketScreenBase::set_ids() {
     m_Brothel5_id        = get_id("Brothel5");
     m_Brothel6_id        = get_id("Brothel6");
     m_BuySlaveBtn_id     = get_id("BuySlaveButton");
-    m_Centre_id          = get_id("Centre");
+    m_Casino_id          = get_id("Casino");
     m_Clinic_id          = get_id("Clinic");
     m_Dungeon_id         = get_id("Dungeon");
     m_Farm_id            = get_id("Farm");

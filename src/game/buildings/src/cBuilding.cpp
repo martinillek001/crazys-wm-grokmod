@@ -61,8 +61,8 @@ const char* building_type_to_str(BuildingType type) {
         return "Farm";
     case BuildingType::HOUSE:
         return "House";
-    case BuildingType::CENTRE:
-        return "Centre";
+    case BuildingType::CASINO:
+        return "Casino";
     case BuildingType::STUDIO:
         return "MovieStudio";
     }
@@ -136,10 +136,10 @@ void cBuilding::BeginWeek()
             cgirl.GetEvents().Clear();                // Clear the girls' events from the last turn
 
             // `J` Check for out of building jobs
-            if (cgirl.m_DayJob       < m_FirstJob || cgirl.m_DayJob   > m_LastJob)        cgirl.m_DayJob = JOB_RESTING;
-            if (cgirl.m_NightJob     < m_FirstJob || cgirl.m_NightJob > m_LastJob)        cgirl.m_NightJob = JOB_RESTING;
-            if (cgirl.m_PrevDayJob   < m_FirstJob || cgirl.m_PrevDayJob > m_LastJob)      cgirl.m_PrevDayJob = JOB_UNSET;
-            if (cgirl.m_PrevNightJob < m_FirstJob || cgirl.m_PrevNightJob > m_LastJob)    cgirl.m_PrevNightJob = JOB_UNSET;
+            if (!offers_job(cgirl.m_DayJob))        cgirl.m_DayJob = JOB_RESTING;
+            if (!offers_job(cgirl.m_NightJob))      cgirl.m_NightJob = JOB_RESTING;
+            if (!offers_job(cgirl.m_PrevDayJob))    cgirl.m_PrevDayJob = JOB_UNSET;
+            if (!offers_job(cgirl.m_PrevNightJob))  cgirl.m_PrevNightJob = JOB_UNSET;
 
             // set yesterday jobs for everyone
             cgirl.m_YesterDayJob = cgirl.m_DayJob;
@@ -706,7 +706,6 @@ bool is_she_cleaning(sGirl& girl)
         girl.m_DayJob == JOB_GROUNDSKEEPER || girl.m_NightJob == JOB_GROUNDSKEEPER ||
         girl.m_DayJob == JOB_STAGEHAND || girl.m_NightJob == JOB_STAGEHAND ||
         girl.m_DayJob == JOB_JANITOR || girl.m_NightJob == JOB_JANITOR ||
-        girl.m_DayJob == JOB_CLEANCENTRE || girl.m_NightJob == JOB_CLEANCENTRE ||
         girl.m_DayJob == JOB_FARMHAND || girl.m_NightJob == JOB_FARMHAND ||
         girl.m_DayJob == JOB_CLEANHOUSE || girl.m_NightJob == JOB_CLEANHOUSE)
     {

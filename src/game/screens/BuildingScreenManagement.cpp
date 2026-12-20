@@ -589,8 +589,8 @@ void CBuildingManagementScreenDispatch::init(bool back)
     case BuildingType::ARENA:
         replace_window("Girl Management Arena");
         break;
-    case BuildingType::CENTRE:
-        replace_window("Girl Management Centre");
+    case BuildingType::CASINO:
+        replace_window("Girl Management Casino");
         break;
     case BuildingType::HOUSE:
         replace_window("Girl Management House");
@@ -629,24 +629,13 @@ cScreenFarmManagement::cScreenFarmManagement() :
 
 
 // --------------------------------------------------------------------
-//                  Centre
+//                  Casino
 // --------------------------------------------------------------------
 
-cScreenCentreManagement::cScreenCentreManagement() :
-        IBuildingScreenManagement(BuildingType::CENTRE, "centre_management_screen.xml")
+cScreenCasinoManagement::cScreenCasinoManagement() :
+        IBuildingScreenManagement(BuildingType::CASINO, "casino_management_screen.xml")
 {
-    add_job_filter(JOBFILTER_COMMUNITYCENTRE);
-    add_job_filter(JOBFILTER_COUNSELINGCENTRE);
-}
-
-std::string cScreenCentreManagement::get_job_description(EJobFilter selection)
-{
-    std::stringstream jdmessage; jdmessage << job_manager().get_filter(selection).Description;
-    auto& centre = active_building();
-    if ((centre.num_girls_on_job(JOB_COUNSELOR, 0) < 1 && Num_Patients(centre, false) > 0) ||
-         (centre.num_girls_on_job(JOB_COUNSELOR, 1) < 1 && Num_Patients(centre, true) > 0))
-        jdmessage << "\n*** A Counselor is required to guide Rehab and Therapy patients. ";
-    return jdmessage.str();
+    add_job_filter(JOBFILTER_CASINO);
 }
 
 // --------------------------------------------------------------------
@@ -658,13 +647,19 @@ cScreenClinicManagement::cScreenClinicManagement() :
 {
     add_job_filter(JOBFILTER_CLINICSTAFF);
     add_job_filter(JOBFILTER_CLINIC);
+    add_job_filter(JOBFILTER_COUNSELINGCENTRE);
 }
+
 
 std::string cScreenClinicManagement::get_job_description(EJobFilter selection)
 {
     std::stringstream jdmessage; jdmessage << job_manager().get_filter(selection).Description;
     if (DoctorNeeded(active_building()))
         jdmessage << "\n*** A Doctor is required to perform any surgeries. ";
+    auto& clinic = active_building();
+    if ((clinic.num_girls_on_job(JOB_COUNSELOR, 0) < 1 && Num_Patients(clinic, false) > 0) ||
+         (clinic.num_girls_on_job(JOB_COUNSELOR, 1) < 1 && Num_Patients(clinic, true) > 0))
+        jdmessage << "\n*** A Counselor is required to guide Rehab and Therapy patients. ";
     return jdmessage.str();
 }
 

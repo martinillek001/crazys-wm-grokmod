@@ -1,20 +1,20 @@
 <!DOCTYPE Job SYSTEM "job.dtd">
-<Job ShortName="CMgr" Title="Manager">
+<Job ShortName="CsMg" Title="Manager">
     <Description>
-        She will look after the girls working in the centre.
+        She will look after the girls working in the casino.
     </Description>
 
     <Config BaseWages="100" Shift="full">
-        <Enjoyment PrimaryAction="Social" SecondaryAction="Medical" BaseEnjoyment="10"/>
+        <Enjoyment PrimaryAction="Social" SecondaryAction="Service" BaseEnjoyment="10"/>
         <Willingness Level="0"/>
-        <Filter>CommunityCentre</Filter>
+        <Filter>Casino</Filter>
     </Config>
 
     <Performance>
     </Performance>
 
     <Gains XP="10" Skill="3">
-        <Skill Name="Medicine" Weight="1" Max="25"/>
+        <Skill Name="Performance" Weight="1" Max="25"/>
         <Stat Name="Confidence" Weight="1" Max="50"/>
         <Stat Name="Charisma" Weight="1" Max="50"/>
         <Skill Name="Service" Weight="2" Max="66"/>
@@ -25,7 +25,7 @@
                 <TraitChangeCondition What="Performance" Lower="20" Upper="50"/>
                 <TraitChangeCondition What="Charisma" Lower="10" Upper="40"/>
             </TraitChangeAmount>
-            <Text>She has worked as a Centre Manager long enough that she has learned to be more Charismatic.</Text>
+            <Text>She has worked as a Casino Manager long enough that she has learned to be more Charismatic.</Text>
         </GainTrait>
 
         <GainTrait Trait="Psychic">

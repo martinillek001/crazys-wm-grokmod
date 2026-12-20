@@ -12,9 +12,9 @@ set(BUILDING_SRC
         src/brothel/Whore.cpp
         src/brothel/WorkTorturer.cpp
         src/brothel/cBrothel.cpp
-        src/centre/cCentre.cpp
-        src/centre/CentreJobs.cpp
-        src/centre/Therapy.cpp
+        src/casino/cCasino.cpp
+        src/clinic/Counseling.cpp
+        src/clinic/Therapy.cpp
         src/clinic/cClinic.cpp
         src/clinic/ClinicJobs.cpp
         src/clinic/Surgery.cpp

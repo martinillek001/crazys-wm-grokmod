@@ -718,13 +718,13 @@ void WorkFreetime(sGirl& girl, bool Day0Night1, cRng& rng)
                 case FT_Club:
 #if 1
                 {
-                    sGirl* clubbaronduty = random_girl_on_job(g_Game->buildings(), JOB_SLEAZYBARMAID, Day0Night1);
+                    sGirl* clubbaronduty = random_girl_on_job(g_Game->buildings(), JOB_BARMAID, Day0Night1);
                     std::string clubbarname = (clubbaronduty ? "Bartender " + clubbaronduty->FullName() + ""
                                                              : "the Bartender");
-                    sGirl* stripperonduty = random_girl_on_job(g_Game->buildings(), JOB_BARSTRIPPER, Day0Night1);
+                    sGirl* stripperonduty = random_girl_on_job(g_Game->buildings(), JOB_CASINOSTRIPPER, Day0Night1);
                     std::string strippername = (stripperonduty ? "Stripper " + stripperonduty->FullName() + ""
                                                                : "the Stripper");
-                    sGirl* clubwaitonduty = random_girl_on_job(g_Game->buildings(), JOB_SLEAZYWAITRESS, Day0Night1);
+                    sGirl* clubwaitonduty = random_girl_on_job(g_Game->buildings(), JOB_WAITRESS, Day0Night1);
                     std::string clubwaitname = (clubwaitonduty ? "Waitress " + clubwaitonduty->FullName() + ""
                                                                : "the Waitress");
 

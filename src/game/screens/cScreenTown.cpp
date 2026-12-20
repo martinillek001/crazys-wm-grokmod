@@ -61,7 +61,7 @@ static static_brothel_data brothel_data[] = {
         { 150000, 140, 40, 400, "Brothel4.jpg", BuildingType::BROTHEL },
         { 300000, 170, 50, 500, "Brothel5.jpg", BuildingType::BROTHEL },
         { 1000000, 220, 80, 600, "Brothel6.jpg", BuildingType::BROTHEL },
-        { 5000, 5, 20, 200, "Centre.jpg", BuildingType::CENTRE },
+        { 15000, 0, 20, 200, "Centre.jpg", BuildingType::CASINO },
         { 10000, 10, 20, 200, "Farm.png", BuildingType::FARM },
         { 15000, 15, 20, 200, "Arena.png", BuildingType::ARENA },
         { 20000, 20, 20, 200, "Movies.jpg", BuildingType::STUDIO },
@@ -121,9 +121,9 @@ namespace {
     sTypeText type_text(BuildingType type) {
         switch (type) {
             case BuildingType::BROTHEL: return {"Brothel", "b-brothel", "brothel",
-                "Girls serve customers here: in the bar, the gambling hall and the bedrooms."};
-            case BuildingType::CENTRE:  return {"Community Centre", "b-centre", "centre",
-                "Girls do charity work here, and get counselling, rehab and therapy."};
+                "Girls serve customers here: in the bedrooms, the massage rooms, on the stage and at the bar."};
+            case BuildingType::CASINO:  return {"Casino", "b-centre", "centre",
+                "Girls run the gambling tables, the bar and the shows here. Nothing goes further than a lap dance."};
             case BuildingType::FARM:    return {"Farm", "b-farm", "farm",
                 "Girls grow crops, raise animals and make food, drinks and goods here."};
             case BuildingType::ARENA:   return {"Arena", "b-arena", "arena",

@@ -37,7 +37,12 @@ extern cRng                    g_Dice;
 
 // // ----- Strut sBrothel Create / destroy
 sBrothel::sBrothel() :
-    cBuilding(BuildingType::BROTHEL, "Brothel")
+    sBrothel(BuildingType::BROTHEL, "Brothel")
+{
+}
+
+sBrothel::sBrothel(BuildingType type, std::string name) :
+    cBuilding(type, std::move(name))
 {
     m_TotalCustomers = m_RejectCustomersRestrict = m_RejectCustomersDisease = m_MiscCustomers = 0;
 

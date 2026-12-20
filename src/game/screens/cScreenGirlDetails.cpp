@@ -184,10 +184,10 @@ void cScreenGirlDetails::init(bool back)
             case BuildingType::CLINIC:
                 jobfilters.push_back(JOBFILTER_CLINIC);
                 jobfilters.push_back(JOBFILTER_CLINICSTAFF);
-                break;
-            case BuildingType::CENTRE:
-                jobfilters.push_back(JOBFILTER_COMMUNITYCENTRE);
                 jobfilters.push_back(JOBFILTER_COUNSELINGCENTRE);
+                break;
+            case BuildingType::CASINO:
+                jobfilters.push_back(JOBFILTER_CASINO);
                 break;
             case BuildingType::HOUSE:
                 jobfilters.push_back(JOBFILTER_HOUSE);
@@ -200,9 +200,6 @@ void cScreenGirlDetails::init(bool back)
                 break;
             case BuildingType::BROTHEL:
                 jobfilters.push_back(JOBFILTER_GENERAL);
-                jobfilters.push_back(JOBFILTER_BAR);
-                jobfilters.push_back(JOBFILTER_GAMBHALL);
-                jobfilters.push_back(JOBFILTER_SLEAZYBAR);
                 jobfilters.push_back(JOBFILTER_BROTHEL);
                 break;
             case BuildingType::STUDIO:

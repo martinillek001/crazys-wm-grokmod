@@ -169,10 +169,8 @@ STATUS get_status_id(const std::string& name);
 // Job Filter Enum
 enum EJobFilter {
   JOBFILTER_GENERAL = 0,
-  JOBFILTER_BAR,
-  JOBFILTER_GAMBHALL,
-  JOBFILTER_SLEAZYBAR,
   JOBFILTER_BROTHEL,
+  JOBFILTER_CASINO,
 
   // `J` When adding new Studio Scenes, search for "J-Add-New-Scenes"  :  found in >> Constants.h > EJobFilter
   JOBFILTER_STUDIOCREW,
@@ -188,7 +186,6 @@ enum EJobFilter {
   JOBFILTER_ARENA,
   JOBFILTER_ARENASTAFF,
   JOBFILTER_ARENA_PRODUCTION,
-  JOBFILTER_COMMUNITYCENTRE,
   JOBFILTER_COUNSELINGCENTRE,
   JOBFILTER_CLINIC,    // teaches can train girls only up to their own skill level
   JOBFILTER_CLINICSTAFF,
@@ -214,31 +211,25 @@ enum JOBS {
     JOB_TORTURER,            // Tortures the people in the dungeons to help break their will (this is in addition to player torture) (only 1 allowed)
     JOB_EXPLORECATACOMBS,    // goes adventuring in the catacombs
     JOB_BEASTCARER,            // takes care of beasts that are housed in the brothel.
-    // `J` Job Brothel - Bar
+    // Job Brothel (stage 2a of the rebuild: the bar, the gambling hall and the strip club moved to the casino)
+    JOB_MASSEUSE,            // gives massages to patrons and sometimes sex
+    JOB_BROTHELSTRIPPER,    // dances on the stage and in the private room, where it may end in sex (and the old peep show)
+    JOB_BROTHELBARMAID,     // sells drinks and earns extra with teasing events (the old strip club barmaid and waitress)
+    JOB_WHOREBROTHEL,        // whore herself inside the building
+    JOB_WHORESTREETS,        // whore self on the city streets: cheaper, more dangerous, her own customers
+
+    // Job Casino: gambling, drinks and entertainment; events go up to teasing (lap dance) and no further
+    JOB_CASINOMANAGER,      // matron of the casino
     JOB_BARMAID,            // serves at the bar
     JOB_WAITRESS,            // waits on the tables
     JOB_SINGER,                // sings in the bar
     JOB_PIANO,                // plays the piano for customers
-    JOB_ESCORT,                // High lvl whore.  Sees less clients but needs higher skill high lvl items and the such to make them happy
+    JOB_ESCORT,                // the companion of a rich guest for the whole shift; sex only outside the casino
     JOB_BARCOOK,            // cooks at the bar
-    //const unsigned int JOB_WETTSHIRT        = ;
-    // `J` Job Brothel - Hall
     JOB_DEALER,                // dealer for gambling tables
     JOB_ENTERTAINMENT,        // sings, dances and other shows for patrons
     JOB_XXXENTERTAINMENT,    // naughty shows for patrons
-    JOB_WHOREGAMBHALL,        // looks after customers sexual needs
-    //const unsigned int JOB_FOXYBOXING        = ;
-    // `J` Job Brothel - Sleazy Bar
-    JOB_SLEAZYBARMAID,        //
-    JOB_SLEAZYWAITRESS,        //
-    JOB_BARSTRIPPER,        //
-    JOB_BARWHORE,            //
-    // `J` Job Brothel - Brothel
-    JOB_MASSEUSE,            // gives massages to patrons and sometimes sex
-    JOB_BROTHELSTRIPPER,    // strips for customers and sometimes sex
-    JOB_PEEP,                // Peep show
-    JOB_WHOREBROTHEL,        // whore herself inside the building
-    JOB_WHORESTREETS,        // whore self on the city streets
+    JOB_CASINOSTRIPPER,     // stage and lap dances, nothing more
 
 
 
@@ -325,14 +316,7 @@ enum JOBS {
     //JOB_MINER            = ;
     JOB_GROUNDSKEEPER,
 
-    // `J` Job Centre - General
-    JOB_CENTREMANAGER,        // matron of centre    
-    JOB_FEEDPOOR,            // work in a soup kitchen
-    JOB_COMUNITYSERVICE,    // Goes around town helping where they can
-    JOB_CLEANCENTRE,        //     
-    // TODO ideas:Run a charity, with an option for the player to steal from charity (with possible bad outcome). Run schools/orphanages.. this should give a boost to the stats of new random girls, and possibly be a place to recruit new uniques.
-    // Homeless shelter... once again a possible place to find new girls.
-    // `J` Job Centre - Rehab
+    // Job Clinic - Therapy (stage 2a: moved here from the centre)
     JOB_COUNSELOR,            //     
     JOB_REHAB,                //     
     JOB_THERAPY,            //
@@ -506,7 +490,7 @@ enum class BuildingType {
     STUDIO,
     CLINIC,
     ARENA,
-    CENTRE,
+    CASINO,
     HOUSE,
     FARM
 };

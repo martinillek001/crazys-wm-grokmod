@@ -39,10 +39,6 @@ namespace {
         CleanArena();
         void DoneEarly(cGirlShift& shift) const override;
     };
-    struct CleanCentre : public Cleaning {
-        CleanCentre();
-        void DoneEarly(cGirlShift& shift) const override;
-    };
     struct CleanHouse : public Cleaning {
         CleanHouse();
         void DoneEarly(cGirlShift& shift) const override;
@@ -142,33 +138,6 @@ void CleanArena::DoneEarly(cGirlShift& shift) const {
     girl.confidence(shift.uniform(0, 1));
     // girl.upd_Enjoyment(ACTION_COMBAT, 1);
 }
-
-CleanCentre::CleanCentre() : Cleaning(JOB_CLEANCENTRE, "CleanCentre.xml") {
-
-}
-
-void CleanCentre::DoneEarly(cGirlShift& shift) const {
-    auto& girl = shift.girl();
-    if(shift.chance(girl.tiredness())) {
-        shift.add_text("event.nap");
-        girl.happiness(shift.uniform(0, 2));
-        girl.tiredness(-shift.uniform(1, 10));
-        girl.morality(-shift.uniform(0, 1));
-    } else if (shift.chance(50))
-    {
-        shift.add_text("event.bath");
-        girl.happiness(shift.uniform(1, 3));
-        girl.tiredness(-shift.uniform(0, 2));
-    }
-    else
-    {
-        shift.add_text("event.play");
-        girl.happiness(shift.uniform(3, 7));
-        girl.tiredness(shift.uniform(0, 2));
-        girl.morality(shift.uniform(0, 1));
-    }
-}
-
 
 CleanHouse::CleanHouse() : Cleaning(JOB_CLEANHOUSE, "CleanHouse.xml") {
 
@@ -401,7 +370,6 @@ void CleanBrothel::BJEvent(cGirlShift& shift) const {
 
 void RegisterCleaningJobs(cJobManager& mgr) {
     mgr.register_job(std::make_unique<CleanArena>());
-    mgr.register_job(std::make_unique<CleanCentre>());
     mgr.register_job(std::make_unique<CleanHouse>());
     mgr.register_job(std::make_unique<CleanBrothel>());
     mgr.register_job(std::make_unique<CleanClinic>());

@@ -219,14 +219,13 @@ namespace {
         }
     }
 
-    void centre_text(std::stringstream& ss, const std::vector<sGirl*>& girls) {
+    void casino_text(std::stringstream& ss, const std::vector<sGirl*>& girls) {
         bool one = girls.size() == 1;
-        ss << "When " << (one ? "she arrives" : "the girls arrive") << " at the Centre " << (one ? "she is" : "they are") << " shown around and then assigned to " << (one ? "clean the dishes.\n" : "various tasks around the Centre.\n");
+        ss << "When " << (one ? "she arrives" : "the girls arrive") << " at the Casino " << (one ? "she is" : "they are") << " shown the tables, the bar and the stage, and " << (one ? "she starts by polishing the glasses.\n" : "the manager finds them work.\n");
         for (auto& girl : girls)
         {
             girl->service(g_Dice % 5);
-            girl->morality(g_Dice % 5);
-            girl->cooking(g_Dice % 3);
+            girl->refinement(g_Dice % 3);
         }
     }
 
@@ -266,7 +265,7 @@ std::string slave_market::destination_text(const cBuilding* target) {
     case BuildingType::BROTHEL: return "your brothel: " + target->name();
     case BuildingType::ARENA:   return "the Arena";
     case BuildingType::STUDIO:  return "the Studio";
-    case BuildingType::CENTRE:  return "the Community Centre";
+    case BuildingType::CASINO:  return "the Casino";
     case BuildingType::FARM:    return "the Farm";
     case BuildingType::CLINIC:  return "the Clinic";
     case BuildingType::HOUSE:   return "your House";
@@ -496,7 +495,7 @@ sPurchaseResult cPurchase::buy(const std::vector<sGirl*>& girls, cBuilding* targ
         case BuildingType::CLINIC: clinic_text(ss, girls); break;
         case BuildingType::STUDIO: studio_text(ss, girls); break;
         case BuildingType::ARENA:  arena_text(ss, girls);  break;
-        case BuildingType::CENTRE: centre_text(ss, girls); break;
+        case BuildingType::CASINO: casino_text(ss, girls); break;
         case BuildingType::FARM:   farm_text(ss, girls);   break;
         case BuildingType::HOUSE:  break;     // no texts yet
         }

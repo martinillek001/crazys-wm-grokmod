@@ -14,8 +14,12 @@
  */
 
 #include "SaveFormat.h"
+#include <algorithm>
 #include <functional>
+#include <map>
+#include <set>
 #include <stdexcept>
+#include <string>
 #include <tinyxml2.h>
 #include "Revision.h"
 #include "CLog.h"
@@ -33,10 +37,212 @@ namespace {
     void to_velvet_crown_1_0(tinyxml2::XMLElement&, std::vector<std::string>&) {
     }
 
+    // ---- 1 -> 2 ------------------------------------------------------------------------------------------------------
+
+    /// the attributes of a girl that hold the name of a job
+    const char* const JOB_ATTRIBUTES[] = {"DayJob", "NightJob", "PrevDayJob", "PrevNightJob", "YesterDayJob",
+                                          "YesterNightJob", "AutoRestDayJob", "AutoRestNightJob", "TreatmentKind"};
+
+    /// the jobs that were merged into another one or removed with the community centre, by their old name
+    const std::map<std::string, std::string>& renamed_jobs() {
+        static const std::map<std::string, std::string> map = {
+                {"Hall Whore", "Brothel Whore"},
+                {"Strip Club Whore", "Brothel Whore"},
+                {"Peep Show", "Brothel Stripper"},
+                {"Strip Club Barmaid", "Brothel Barmaid"},
+                {"Strip Club Waitress", "Brothel Barmaid"},
+                {"Strip Club Stripper", "Casino Stripper"},
+                {"Centre Manager", "Free Time"},
+                {"Feed Poor", "Free Time"},
+                {"Community Service", "Free Time"},
+                {"Clean Centre", "Free Time"},
+        };
+        return map;
+    }
+
+    /// the jobs of the casino; before stage 2a the girls did them in a brothel
+    const std::set<std::string>& casino_jobs() {
+        static const std::set<std::string> jobs = {"Barmaid", "Waitress", "Singer", "Piano", "Escort", "Bar Cook",
+                                                   "Game Dealer", "Entertainer", "XXX Entertainer", "Casino Stripper"};
+        return jobs;
+    }
+
+    /// the counselor and the therapies, which moved from the community centre to the clinic
+    const std::set<std::string>& therapy_jobs() {
+        static const std::set<std::string> jobs = {"Counselor", "Rehab", "Therapy", "Extreme Therapy",
+                                                   "Anger Management"};
+        return jobs;
+    }
+
+    /// the jobs that any building offers
+    bool is_general_job(const std::string& job) {
+        return job == "Free Time" || job == "255" || job == "Cleaning" || job == "Security" || job == "Advertising" ||
+               job == "Customer Service";
+    }
+
+    void rename_jobs(tinyxml2::XMLElement& element) {
+        if (std::string(element.Name()) == "Girl") {
+            for (const char* attribute : JOB_ATTRIBUTES) {
+                const char* value = element.Attribute(attribute);
+                if (!value) continue;
+                auto found = renamed_jobs().find(value);
+                if (found != renamed_jobs().end()) element.SetAttribute(attribute, found->second.c_str());
+            }
+        }
+        for (auto* child = element.FirstChildElement(); child; child = child->NextSiblingElement()) {
+            rename_jobs(*child);
+        }
+    }
+
+    std::string job_of(const tinyxml2::XMLElement& girl, const char* attribute) {
+        const char* value = girl.Attribute(attribute);
+        return value ? value : "255";
+    }
+
+    /// Sets every job attribute of the girl that names one of these jobs to Free Time.
+    void reset_jobs(tinyxml2::XMLElement& girl, const std::function<bool(const std::string&)>& which) {
+        for (const char* attribute : JOB_ATTRIBUTES) {
+            if (std::string(attribute) == "TreatmentKind") continue;
+            const char* value = girl.Attribute(attribute);
+            if (value && which(value)) girl.SetAttribute(attribute, "Free Time");
+        }
+    }
+
+    tinyxml2::XMLElement* new_child(tinyxml2::XMLElement& parent, const char* name) {
+        auto* child = parent.GetDocument()->NewElement(name);
+        parent.InsertEndChild(child);
+        return child;
+    }
+
+    tinyxml2::XMLElement& girls_of(tinyxml2::XMLElement& building) {
+        auto* girls = building.FirstChildElement("Girls");
+        if (!girls) girls = new_child(building, "Girls");
+        return *girls;
+    }
+
+    /// the name the player knows her by
+    std::string name_of(const tinyxml2::XMLElement& girl) {
+        if (const auto* name_el = girl.FirstChildElement("Name")) {
+            if (const char* full = name_el->Attribute("Full")) return full;
+        }
+        const char* name = girl.Attribute("Name");
+        return name ? name : "a girl";
+    }
+
+    std::string list_of(const std::vector<std::string>& names) {
+        std::string text;
+        for (std::size_t i = 0; i < names.size(); ++i) {
+            if (i > 0) text += (i + 1 == names.size()) ? " and " : ", ";
+            text += names[i];
+        }
+        return text;
+    }
+
+    /// 1 -> 2: stage 2a of the rebuild. The jobs that were merged get their new name; the girls on the jobs of the bar
+    /// and the gambling hall move from the brothel to a casino, which the player gets for free; the community centre
+    /// is sold, its counselor and patients move to the clinic (or rest in a brothel without one).
+    void to_casino(tinyxml2::XMLElement& root, std::vector<std::string>& notes) {
+        rename_jobs(root);
+
+        auto* buildings = root.FirstChildElement("Buildings");
+        if (!buildings) return;
+        tinyxml2::XMLElement* first_brothel = buildings->FirstChildElement("Brothel");
+        tinyxml2::XMLElement* clinic = buildings->FirstChildElement("Clinic");
+        tinyxml2::XMLElement* casino = buildings->FirstChildElement("Casino");
+
+        // the girls of the bar and the gambling hall go to the casino
+        std::vector<std::string> moved, stayed;
+        for (auto* brothel = buildings->FirstChildElement("Brothel"); brothel;
+             brothel = brothel->NextSiblingElement("Brothel")) {
+            auto& girls = girls_of(*brothel);
+            std::vector<tinyxml2::XMLElement*> to_move;
+            for (auto* girl = girls.FirstChildElement("Girl"); girl; girl = girl->NextSiblingElement("Girl")) {
+                const std::string day = job_of(*girl, "DayJob"), night = job_of(*girl, "NightJob");
+                const bool casino_day = casino_jobs().count(day) > 0, casino_night = casino_jobs().count(night) > 0;
+                if (!casino_day && !casino_night) continue;
+                // a girl who whores or strips in the brothel on her other shift stays there
+                const bool brothel_day = !casino_day && !is_general_job(day);
+                const bool brothel_night = !casino_night && !is_general_job(night);
+                if (brothel_day || brothel_night) {
+                    reset_jobs(*girl, [](const std::string& job) { return casino_jobs().count(job) > 0; });
+                    stayed.push_back(name_of(*girl));
+                } else {
+                    to_move.push_back(girl);
+                }
+            }
+            if (to_move.empty()) continue;
+            if (!casino) {
+                casino = new_child(*buildings, "Casino");
+                casino->SetAttribute("Name", "Casino");
+                casino->SetAttribute("BackgroundImage", "Centre.jpg");
+                casino->SetAttribute("NumRooms", 20);
+                casino->SetAttribute("MaxNumRooms", 200);
+                new_child(*casino, "Girls");
+            }
+            auto& casino_girls = girls_of(*casino);
+            for (auto* girl : to_move) {
+                // the jobs she had in the brothel are not offered in the casino
+                reset_jobs(*girl, [](const std::string& job) {
+                    return !casino_jobs().count(job) && !is_general_job(job);
+                });
+                moved.push_back(name_of(*girl));
+                casino_girls.InsertEndChild(girl);
+            }
+        }
+        if (!moved.empty()) {
+            notes.push_back("The bar and the gambling hall moved out of the brothel into a new building, the Casino, "
+                            "and you got one for free. " + list_of(moved) + (moved.size() == 1 ? " works" : " work") +
+                            " there now.");
+        }
+        if (!stayed.empty()) {
+            notes.push_back(list_of(stayed) + (stayed.size() == 1 ? " has" : " have") + " a shift in the bar or the "
+                            "gambling hall and another one in the brothel. The bar and the gambling hall moved to the "
+                            "Casino, so " + (stayed.size() == 1 ? "she stays" : "they stay") + " in the brothel and "
+                            "rest on that shift.");
+        }
+
+        // the community centre is sold
+        for (auto* centre = buildings->FirstChildElement("Centre"); centre;
+             centre = buildings->FirstChildElement("Centre")) {
+            std::vector<std::string> to_clinic, to_brothel;
+            auto& girls = girls_of(*centre);
+            while (auto* girl = girls.FirstChildElement("Girl")) {
+                const bool therapy = therapy_jobs().count(job_of(*girl, "DayJob")) ||
+                                     therapy_jobs().count(job_of(*girl, "NightJob"));
+                tinyxml2::XMLElement* target = (therapy && clinic) ? clinic : first_brothel;
+                if (!target) target = buildings->FirstChildElement();
+                if (target == centre) break;
+                if (target != clinic) {
+                    reset_jobs(*girl, [](const std::string& job) { return !is_general_job(job); });
+                    to_brothel.push_back(name_of(*girl));
+                } else {
+                    to_clinic.push_back(name_of(*girl));
+                }
+                girls_of(*target).InsertEndChild(girl);
+            }
+            buildings->DeleteChild(centre);
+            if (auto* gold = root.FirstChildElement("Gold")) {
+                gold->SetAttribute("value", gold->DoubleAttribute("value", 0) + 5000);
+            }
+            std::string note = "The Community Centre was closed: its therapies moved to the clinic, and the Casino "
+                               "takes its lot in town. You sold the building for 5000 gold.";
+            if (!to_clinic.empty()) {
+                note += " " + list_of(to_clinic) + (to_clinic.size() == 1 ? " goes" : " go") + " on with the "
+                        "therapies in the clinic.";
+            }
+            if (!to_brothel.empty()) {
+                note += " " + list_of(to_brothel) + " moved to your "
+                        "brothel and " + (to_brothel.size() == 1 ? "rests" : "rest") + " there.";
+            }
+            notes.push_back(note);
+        }
+    }
+
     /// The steps, in order: STEPS[n] turns format n into format n + 1. Add a step whenever CURRENT is raised.
     const std::vector<step_fn>& steps() {
         static const std::vector<step_fn> list = {
                 to_velvet_crown_1_0,
+                to_casino,
         };
         return list;
     }

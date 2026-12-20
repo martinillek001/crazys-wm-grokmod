@@ -88,8 +88,8 @@ namespace {
 
 TEST_CASE("the rows of the job list") {
     sGame game;
-    sGirl& mela = add_girl(*game.brothel, "Mela", "Ross", JOB_WAITRESS, JOB_BARMAID);
-    sGirl& kira = add_girl(*game.brothel, "Kira", "Moon", JOB_CLEANING, JOB_BARMAID);
+    sGirl& mela = add_girl(*game.brothel, "Mela", "Ross", JOB_MASSEUSE, JOB_BROTHELBARMAID);
+    sGirl& kira = add_girl(*game.brothel, "Kira", "Moon", JOB_CLEANING, JOB_BROTHELBARMAID);
     auto& jobs = g_Game->job_manager();
 
     auto rows = make_job_picker_rows(brothel_groups(), {&mela}, *game.brothel, true, "");
@@ -97,7 +97,8 @@ TEST_CASE("the rows of the job list") {
     // her best jobs come first, then each group under its heading
     CHECK(rows[0].heading);
     CHECK(rows[0].text == "Best fit for Mela");
-    CHECK(std::count_if(rows.begin(), rows.end(), [](auto& r) { return r.heading; }) >= 4);
+    // best fit, the general jobs and the brothel's own (the bar and the gambling hall moved to the casino)
+    CHECK(std::count_if(rows.begin(), rows.end(), [](auto& r) { return r.heading; }) >= 3);
     for (auto& row : rows) {
         if (row.heading) continue;
         CHECK_FALSE(row.text.empty());
@@ -106,15 +107,15 @@ TEST_CASE("the rows of the job list") {
         CHECK(jobs.get_job_info(row.job).Shift != EJobShift::DAY);
     }
 
-    int barmaid = find_job(rows, JOB_BARMAID, 5);
+    int barmaid = find_job(rows, JOB_BROTHELBARMAID, 5);
     REQUIRE(barmaid >= 0);
     CHECK(rows[barmaid].current);
     CHECK(rows[barmaid].here == 2);
     CHECK_FALSE(rows[barmaid].locked);
-    int waitress = find_job(rows, JOB_WAITRESS, 5);
-    REQUIRE(waitress >= 0);
-    CHECK_FALSE(rows[waitress].current);
-    CHECK(rows[waitress].here == 0);
+    int masseuse = find_job(rows, JOB_MASSEUSE, 5);
+    REQUIRE(masseuse >= 0);
+    CHECK_FALSE(rows[masseuse].current);
+    CHECK(rows[masseuse].here == 0);
 
     SUBCASE("a search keeps only the matching jobs, in any case") {
         auto found = make_job_picker_rows(brothel_groups(), {&mela}, *game.brothel, true, "BAR");
@@ -128,7 +129,7 @@ TEST_CASE("the rows of the job list") {
             for (auto& c : name) c = (char)std::tolower((unsigned char)c);
             CHECK(name.find("bar") != std::string::npos);
         }
-        CHECK(find_job(found, JOB_BARMAID) >= 0);
+        CHECK(find_job(found, JOB_BROTHELBARMAID) >= 0);
         CHECK(make_job_picker_rows(brothel_groups(), {&mela}, *game.brothel, true, "no such job").empty());
     }
     SUBCASE("several girls") {
@@ -136,9 +137,9 @@ TEST_CASE("the rows of the job list") {
         // no best fit and no single rating
         CHECK(both.front().text != "Best fit for Mela");
         for (auto& row : both) CHECK(row.rating.empty());
-        CHECK(both[find_job(both, JOB_BARMAID)].current);
+        CHECK(both[find_job(both, JOB_BROTHELBARMAID)].current);
         auto day = make_job_picker_rows(brothel_groups(), {&mela, &kira}, *game.brothel, false, "");
-        CHECK_FALSE(day[find_job(day, JOB_WAITRESS)].current);
+        CHECK_FALSE(day[find_job(day, JOB_MASSEUSE)].current);
     }
     SUBCASE("a job she cannot do is locked, with the game's reason") {
         mela.set_slave();
@@ -147,15 +148,17 @@ TEST_CASE("the rows of the job list") {
         REQUIRE(matron >= 0);
         CHECK(slave[matron].locked);
         CHECK_FALSE(slave[matron].reason.empty());
-        // a locked job is not among her best
-        for (int i = 1; i < (int)slave.size() && !slave[i].heading; ++i) CHECK(slave[i].job != JOB_MATRON);
+        // a locked job is not among her best (as a slave she may have no best jobs at all)
+        if (slave.front().text.rfind("Best fit", 0) == 0) {
+            for (int i = 1; i < (int)slave.size() && !slave[i].heading; ++i) CHECK(slave[i].job != JOB_MATRON);
+        }
     }
 }
 
 TEST_CASE("job ratings") {
     sGame game;
-    sGirl& mela = add_girl(*game.brothel, "Mela", "Ross", JOB_WAITRESS, JOB_BARMAID);
-    auto rating = job_rating(mela, JOB_WAITRESS);
+    sGirl& mela = add_girl(*game.brothel, "Mela", "Ross", JOB_MASSEUSE, JOB_BROTHELBARMAID);
+    auto rating = job_rating(mela, JOB_MASSEUSE);
     CHECK(std::string("ISABCDEX").find(rating.letter) != std::string::npos);
     CHECK(rating.letter.size() == 1);
     CHECK(rating.rank >= -1);
@@ -167,9 +170,9 @@ namespace {
     /// The game above, with the interface, the HUD and the real brothel screen.
     struct sScreenUi : sGame {
         sScreenUi() {
-            mela = &add_girl(*brothel, "Mela", "Ross", JOB_WAITRESS, JOB_BARMAID);
+            mela = &add_girl(*brothel, "Mela", "Ross", JOB_MASSEUSE, JOB_BROTHELBARMAID);
             kira = &add_girl(*brothel, "Kira", "Moon", JOB_CLEANING, JOB_RESTING);
-            lyra = &add_girl(*brothel, "Lyra", "Vale", JOB_RESTING, JOB_WAITRESS);
+            lyra = &add_girl(*brothel, "Lyra", "Vale", JOB_RESTING, JOB_MASSEUSE);
 
             SDL_setenv("SDL_VIDEODRIVER", "dummy", 1);
             SDL_setenv("SDL_AUDIODRIVER", "dummy", 1);
@@ -261,20 +264,20 @@ TEST_CASE("a click on a job cell opens the job list for that shift") {
     // it starts on her job, and hangs below the cell
     int highlighted = ui.picker().Highlighted();
     REQUIRE(highlighted >= 0);
-    CHECK(ui.picker().Rows()[highlighted].job == JOB_BARMAID);
+    CHECK(ui.picker().Rows()[highlighted].job == JOB_BROTHELBARMAID);
     SDL_Rect cell = ui.table().GetCellRect(0, "NightJob");
     CHECK(ui.picker().Rect().y >= cell.y + cell.h);
     CHECK(ui.picker().Rect().y + ui.picker().Rect().h <= 1080);
     ui.save("girls_job_picker");
 
     SUBCASE("a click on a job gives it to her and closes the list") {
-        ui.type("wait");
-        int waitress = find_job(ui.picker().Rows(), JOB_WAITRESS);
-        REQUIRE(waitress >= 0);
-        ui.click_row(waitress);
+        ui.type("mass");
+        int masseuse = find_job(ui.picker().Rows(), JOB_MASSEUSE);
+        REQUIRE(masseuse >= 0);
+        ui.click_row(masseuse);
         CHECK_FALSE(ui.picker().IsOpen());
-        CHECK(ui.mela->m_NightJob == JOB_WAITRESS);
-        CHECK(ui.mela->m_DayJob == JOB_WAITRESS);   // unchanged: she was a waitress by day already
+        CHECK(ui.mela->m_NightJob == JOB_MASSEUSE);
+        CHECK(ui.mela->m_DayJob == JOB_MASSEUSE);   // unchanged: she was a masseuse by day already
         CHECK(ui.kira->m_NightJob == JOB_RESTING);
     }
     SUBCASE("typing filters the list, Enter gives the job") {
@@ -286,7 +289,7 @@ TEST_CASE("a click on a job cell opens the job list for that shift") {
         ui.press(SDLK_RETURN);
         CHECK_FALSE(ui.picker().IsOpen());
         CHECK(ui.mela->m_NightJob == JOB_CLEANING);
-        CHECK(ui.mela->m_DayJob == JOB_WAITRESS);
+        CHECK(ui.mela->m_DayJob == JOB_MASSEUSE);
     }
     SUBCASE("Shift+Enter gives the job for the day and the night") {
         ui.type("clean");
@@ -301,7 +304,7 @@ TEST_CASE("a click on a job cell opens the job list for that shift") {
         CHECK_FALSE(ui.picker().Rows()[ui.picker().Highlighted()].heading);
         ui.press(SDLK_ESCAPE);
         CHECK_FALSE(ui.picker().IsOpen());
-        CHECK(ui.mela->m_NightJob == JOB_BARMAID);
+        CHECK(ui.mela->m_NightJob == JOB_BROTHELBARMAID);
         CHECK(window_manager().GetWindow() == ui.screen);
     }
     SUBCASE("N types into the search and does not end the week") {
@@ -312,7 +315,7 @@ TEST_CASE("a click on a job cell opens the job list for that shift") {
     SUBCASE("a click outside closes it") {
         ui.click(200, 1000);
         CHECK_FALSE(ui.picker().IsOpen());
-        CHECK(ui.mela->m_NightJob == JOB_BARMAID);
+        CHECK(ui.mela->m_NightJob == JOB_BROTHELBARMAID);
     }
     SUBCASE("a locked job cannot be picked") {
         ui.press(SDLK_ESCAPE);
@@ -325,7 +328,7 @@ TEST_CASE("a click on a job cell opens the job list for that shift") {
         SDL_Rect r = ui.picker().RowRect(matron);
         if (r.w > 0) {
             ui.click_row(matron);
-            CHECK(ui.mela->m_DayJob == JOB_WAITRESS);
+            CHECK(ui.mela->m_DayJob == JOB_MASSEUSE);
         }
     }
 }
@@ -351,7 +354,7 @@ TEST_CASE("one job for several selected girls") {
     CHECK(ui.mela->m_DayJob == JOB_SECURITY);
     CHECK(ui.kira->m_DayJob == JOB_SECURITY);
     CHECK(ui.lyra->m_DayJob == JOB_RESTING);
-    CHECK(ui.mela->m_NightJob == JOB_BARMAID);
+    CHECK(ui.mela->m_NightJob == JOB_BROTHELBARMAID);
 
     // a click on a girl who is not selected works on her alone
     ui.click_cell(2, "DayJob");
@@ -375,10 +378,10 @@ TEST_CASE("the keys of the old job lists still work") {
     CHECK(ui.mela->m_NightJob != before);
     ui.press(SDLK_e);
     CHECK(ui.mela->m_NightJob == before);
-    // W / S jump to another group of jobs
-    ui.press(SDLK_s);
-    CHECK_FALSE(g_Game->job_manager().is_in_filter(JOBFILTER_BAR, ui.mela->m_NightJob));
-    CHECK(ui.mela->m_DayJob == JOB_WAITRESS);
+    // W / S jump to another group of jobs: from the brothel back to the general jobs
+    ui.press(SDLK_w);
+    CHECK_FALSE(g_Game->job_manager().is_in_filter(JOBFILTER_BROTHEL, ui.mela->m_NightJob));
+    CHECK(ui.mela->m_DayJob == JOB_MASSEUSE);
 
     ui.press(SDLK_z);
     CHECK_FALSE(ui.screen->is_night_shift());

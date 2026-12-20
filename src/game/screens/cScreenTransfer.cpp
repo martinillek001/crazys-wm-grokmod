@@ -64,7 +64,7 @@ namespace {
     std::vector<int> building_indices() {
         std::vector<int> indices;
         for (int i = 0; i < g_Game->buildings().num_buildings(BuildingType::BROTHEL); ++i) indices.push_back(i + 6);
-        const BuildingType others[] = {BuildingType::STUDIO, BuildingType::ARENA, BuildingType::CENTRE,
+        const BuildingType others[] = {BuildingType::STUDIO, BuildingType::ARENA, BuildingType::CASINO,
                                        BuildingType::CLINIC, BuildingType::FARM, BuildingType::HOUSE};
         for (int i = 0; i < 6; ++i) {
             if (g_Game->has_building(others[i])) indices.push_back(i);
@@ -186,7 +186,7 @@ cBuilding * cScreenTransfer::getBuilding(int index) const
     else if (index == 5) { temp = g_Game->buildings().building_with_type(BuildingType::HOUSE); }
     else if (index == 4) { temp = g_Game->buildings().building_with_type(BuildingType::FARM); }
     else if (index == 3) { temp = g_Game->buildings().building_with_type(BuildingType::CLINIC); }
-    else if (index == 2) { temp = g_Game->buildings().building_with_type(BuildingType::CENTRE); }
+    else if (index == 2) { temp = g_Game->buildings().building_with_type(BuildingType::CASINO); }
     else if (index == 1) { temp = g_Game->buildings().building_with_type(BuildingType::ARENA); }
     else if (index == 0) { temp = g_Game->buildings().building_with_type(BuildingType::STUDIO); }
     return temp;
@@ -394,7 +394,7 @@ void cScreenTransfer::Draw(const CGraphics& gfx)
 
 int cScreenTransfer::checkjobcolor(const sGirl& temp)
 {
-    if (temp.m_DayJob == JOB_CENTREMANAGER || temp.m_NightJob == JOB_CENTREMANAGER || temp.m_DayJob == JOB_CHAIRMAN || temp.m_NightJob == JOB_CHAIRMAN
+    if (temp.m_DayJob == JOB_CASINOMANAGER || temp.m_NightJob == JOB_CASINOMANAGER || temp.m_DayJob == JOB_CHAIRMAN || temp.m_NightJob == JOB_CHAIRMAN
         || temp.m_DayJob == JOB_DOCTORE || temp.m_NightJob == JOB_DOCTORE || temp.m_DayJob == JOB_FARMMANGER || temp.m_NightJob == JOB_FARMMANGER
         || temp.m_DayJob == JOB_HEADGIRL || temp.m_NightJob == JOB_HEADGIRL || temp.m_DayJob == JOB_MATRON || temp.m_NightJob == JOB_MATRON
         || temp.m_NightJob == JOB_DIRECTOR)

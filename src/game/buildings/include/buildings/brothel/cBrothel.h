@@ -39,6 +39,10 @@ struct sBrothel : public cBuilding
 
     void OnEndWeek() override;
     void OnShiftPrepared(bool is_night) override;
+
+protected:
+    /// for the casino, which runs on the brothel's customers, matron, runaways and weekly report
+    sBrothel(BuildingType type, std::string name);
 };
 
 #endif  /* __CBROTHEL_H */

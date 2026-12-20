@@ -136,12 +136,10 @@ public:
     cScreenFarmManagement();
 };
 
-class cScreenCentreManagement : public IBuildingScreenManagement
+class cScreenCasinoManagement : public IBuildingScreenManagement
 {
-private:
-    std::string get_job_description(EJobFilter selection) override;
 public:
-    cScreenCentreManagement();
+    cScreenCasinoManagement();
 };
 
 class cScreenClinicManagement : public IBuildingScreenManagement
