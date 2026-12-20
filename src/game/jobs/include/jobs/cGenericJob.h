@@ -82,11 +82,17 @@ protected:
     virtual int CalculateBasicEnjoyment(cGirlShift& girl) const;
     /// The deterministic part of `CalculateBasicEnjoyment` (no random modifiers).
     int EstimateBasicEnjoyment(const sGirl& girl) const;
+    /// How much she enjoys a shift of this job on an ordinary day: like `EstimateBasicEnjoyment`, but at the
+    /// happiness of 75 that the formula takes as neutral, and rested. Only a shift that she enjoys clearly more or
+    /// less than this changes how much she likes the activity (see `cBasicJob::update_enjoyment_of`).
+    int NeutralEnjoyment(const sGirl& girl) const;
 
     // accessing global settings
     int get_setting_bool(const char* key) const;
 
 private:
+    int basic_enjoyment(const sGirl& girl, int happiness, int tiredness) const;
+
     virtual void InitWork(cGirlShift& shift) const {};
     virtual void DoWork(cGirlShift& shift) const = 0;
 

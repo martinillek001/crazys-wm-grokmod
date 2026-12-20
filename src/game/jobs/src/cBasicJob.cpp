@@ -17,6 +17,7 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 
+#include <cstdlib>
 #include <sstream>
 #include "cBasicJob.h"
 #include "xml/util.h"
@@ -48,46 +49,43 @@ cBasicJob::cBasicJob(JOBS job, std::string xml_file) :
 
 cBasicJob::~cBasicJob() = default;
 
+namespace {
+    /// a shift has to be this much better or worse than an ordinary one before she learns from it
+    constexpr int ENJOYMENT_LEARN_MARGIN = 15;
+}
+
 void cBasicJob::update_enjoyment_of(cGirlShift& shift, EActivity action, int change_chance) const {
+    // She learns from the shifts that stand out: one she enjoyed clearly more than an ordinary shift of this job
+    // (happy, rested, well done, a good event) makes her like the activity more, one she enjoyed clearly less
+    // (tired, unhappy, badly done, a bad event) makes her like it less. An ordinary shift changes nothing, so the job's
+    // base enjoyment and the gap between her happiness and 75 no longer drag every girl down shift by shift.
     auto& girl = shift.girl();
     int old_enjoyment = girl.enjoyment(action);
     int enjoyment = shift.data().Enjoyment;
-    shift.data().DebugMessage << "Enjoyment of " << get_activity_name(action) << ": " << enjoyment << " [" << old_enjoyment << "]\n";
-    if(enjoyment > old_enjoyment + 5) {
-        int delta = std::min(4, (enjoyment - old_enjoyment + 2) / 4);
-        change_chance += 5 * delta;
-        shift.data().DebugMessage << " Chance to increase: " << change_chance << "%, range " << delta/2 << " - " << delta * 2 << "\n";
-        if(shift.chance(change_chance)) {
-            std::stringstream msg;
-            girl.enjoyment(action, shift.uniform(delta / 2, delta * 2));
-            if(get_setting_bool(settings::USER_SHOW_NUMBERS)) {
-                msg << "${name} had fun working today (" << enjoyment
-                    << "), and now enjoys " << get_activity_descr(action)
-                    << " a little more (" << old_enjoyment << " -> " << girl.enjoyment(action) << ").\n";
-            } else {
-                msg << "${name} had fun working today, and now enjoys " << get_activity_descr(action)
-                    << " a little more.\n";
-            }
-            girl.AddMessage(msg.str(), EImageBaseType::PROFILE, EEventType::EVENT_GOODNEWS);
-        }
-    } else if(shift.data().Enjoyment < old_enjoyment - 5) {
-        int delta = std::min(4, (old_enjoyment - enjoyment) / 4);
-        change_chance += 5 * delta;
-        shift.data().DebugMessage << " Chance to decrease: " << change_chance << "%, range " << delta/2 << " - " << delta * 2 << "\n";
-        if(shift.chance(change_chance)) {
-            girl.enjoyment(action, -shift.uniform(delta / 2, delta * 2));
-            std::stringstream msg;
-            if(get_setting_bool(settings::USER_SHOW_NUMBERS)) {
-                msg << "${name} disliked working today (" << enjoyment
-                    << "), and now enjoys " << get_activity_descr(action)
-                    << " a little less (" << old_enjoyment << " -> " << girl.enjoyment(action) << ").\n";
-            } else {
-                msg << "${name} disliked working today, and now enjoys " << get_activity_descr(action)
-                    << " a little less.\n";
-            }
-            girl.AddMessage(msg.str(), EImageBaseType::PROFILE, EEventType::EVENT_WARNING);
-        }
-    }
+    int ordinary = NeutralEnjoyment(girl);
+    int gap = enjoyment - ordinary;
+    shift.data().DebugMessage << "Enjoyment of " << get_activity_name(action) << ": " << enjoyment << " [ordinary "
+                              << ordinary << ", likes it " << old_enjoyment << "]\n";
+    if(std::abs(gap) <= ENJOYMENT_LEARN_MARGIN) return;
+
+    int delta = std::min(4, 1 + (std::abs(gap) - ENJOYMENT_LEARN_MARGIN) / 4);
+    change_chance += 5 * delta;
+    bool better = gap > 0;
+    shift.data().DebugMessage << " Chance to " << (better ? "increase" : "decrease") << ": " << change_chance
+                              << "%, range " << std::max(1, delta / 2) << " - " << delta * 2 << "\n";
+    if(!shift.chance(change_chance)) return;
+
+    int amount = shift.uniform(std::max(1, delta / 2), delta * 2);
+    girl.enjoyment(action, better ? amount : -amount);
+    if(girl.enjoyment(action) == old_enjoyment) return;      // already at the limit
+
+    std::stringstream msg;
+    msg << "${name} " << (better ? "had fun" : "disliked") << " working today";
+    if(get_setting_bool(settings::USER_SHOW_NUMBERS)) msg << " (" << enjoyment << ")";
+    msg << ", and now enjoys " << get_activity_descr(action) << " a little " << (better ? "more" : "less");
+    if(get_setting_bool(settings::USER_SHOW_NUMBERS)) msg << " (" << old_enjoyment << " -> " << girl.enjoyment(action) << ")";
+    msg << ".\n";
+    girl.AddMessage(msg.str(), EImageBaseType::PROFILE, better ? EEventType::EVENT_GOODNEWS : EEventType::EVENT_WARNING);
 }
 
 void cBasicJob::apply_gains(cGirlShift& shift) const {
@@ -112,16 +110,19 @@ void cBasicJob::apply_gains(cGirlShift& shift) const {
         shift.data().EventMessage << "(Shift Enjoyment: " << shift.data().Enjoyment << ")\n";
     }
 
-    // gain/lose happiness based on enjoyment
-    if(shift.data().Enjoyment > girl.happiness() + 25) {
-        if(shift.data().Enjoyment > girl.happiness() + 50) {
+    // gain/lose happiness based on enjoyment. Enjoyment is centred on 0 and takes happiness 75 as neutral
+    // (EstimateBasicEnjoyment), so it is compared with her happiness on the same scale. (Compared with the happiness
+    // itself, nearly every shift of a happy girl cost 2 happiness.)
+    int mood = girl.happiness() - 75;
+    if(shift.data().Enjoyment > mood + 25) {
+        if(shift.data().Enjoyment > mood + 50) {
             shift.data().DebugMessage << " +3 happy due to enjoyment.\n";
             girl.happiness(3);
         } else {
             shift.data().DebugMessage << " +2 happy due to enjoyment.\n";
             girl.happiness(2);
         }
-    } else if(shift.data().Enjoyment < girl.happiness() - 33) {
+    } else if(shift.data().Enjoyment < mood - 33) {
         shift.data().DebugMessage << " -2 happy due to enjoyment.\n";
         girl.happiness(-2);
     }
@@ -206,8 +207,10 @@ void cBasicJob::InitWork(cGirlShift& shift) const {
         delta_enjoy -= shift.uniform(4, 10);
     } else if(shift.performance() < 100) {
         delta_enjoy -= shift.uniform(2, 6);
-    } else if(shift.performance() > 200) {
+    } else if(shift.performance() >= 185) {         // grade A and better
         delta_enjoy += shift.uniform(2, 6);
+    } else if(shift.performance() >= 145) {         // grade B
+        delta_enjoy += shift.uniform(1, 3);
     }
 
     shift.data().Enjoyment += delta_enjoy;

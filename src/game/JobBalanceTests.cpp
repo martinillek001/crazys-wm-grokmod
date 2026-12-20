@@ -499,3 +499,94 @@ TEST_CASE("traits act where they describe the work (the trait table of the job a
         CHECK(girl->beauty() == beauty);
     }
 }
+
+namespace {
+    /// a waitress of grade C (performance about 120), so the shift's performance neither adds to nor takes from her
+    /// enjoyment
+    /// her traits would move her performance and her enjoyment, and she may gain some at work
+    void lose_all_traits(sGirl& girl) {
+        for (const auto& info : girl.get_trait_info()) {
+            girl.lose_trait(info.trait->name().c_str());
+        }
+    }
+
+    void make_grade_c_waitress(sGirl& girl) {
+        const auto* waitress = g_Game->job_manager().get_job(JOB_WAITRESS);
+        lose_all_traits(girl);
+        girl.set_stat(STAT_LEVEL, 0);
+        girl.set_stat(STAT_EXP, 0);
+        for (int v = 0; v <= 100; ++v) {
+            for (STATS stat : {STAT_CHARISMA, STAT_INTELLIGENCE, STAT_AGILITY}) girl.set_stat(stat, v);
+            girl.set_skill_direct(SKILL_SERVICE, v);
+            if (waitress->GetPerformance(girl, true) >= 115) break;
+        }
+    }
+}
+
+TEST_CASE("enjoyment: an ordinary shift leaves her liking of the work alone, an unhappy one lowers it") {
+    test_game::sHeadlessGame game;
+    auto& brothel = *game.brothel;
+    auto girl = add_worker(brothel, JOB_WAITRESS);
+    const auto* waitress = g_Game->job_manager().get_job(JOB_WAITRESS);
+    REQUIRE(waitress);
+    lose_all_traits(*girl);
+    girl->enjoyment(EActivity::SERVICE, -girl->enjoyment(EActivity::SERVICE));      // she starts at 0
+
+    // happiness 75 (what the formula takes as neutral), rested, grade C: an ordinary shift. Only a rare unlucky shift
+    // (the worst random roll together with a bad event) may teach her something.
+    int lessons = 0;
+    for (int week = 0; week < 10; ++week) {
+        make_grade_c_waitress(*girl);
+        girl->set_stat(STAT_HAPPINESS, 75);
+        girl->set_stat(STAT_TIREDNESS, 0);
+        girl->set_stat(STAT_OBEDIENCE, 100);
+        double performance = waitress->GetPerformance(*girl, true);
+        REQUIRE(performance >= 100);
+        REQUIRE(performance < 145);
+        g_Game->NextWeek();
+        lessons += count_events_containing(*girl, "working today");
+    }
+    lose_all_traits(*girl);
+    CHECK(lessons <= 1);
+    CHECK(std::abs(girl->enjoyment(EActivity::SERVICE)) <= 4);
+
+    // very unhappy: every shift is clearly worse than an ordinary one, and she comes to dislike the work
+    int start = girl->enjoyment(EActivity::SERVICE);
+    int disliked = 0;
+    for (int week = 0; week < 10; ++week) {
+        make_grade_c_waitress(*girl);
+        girl->set_stat(STAT_HAPPINESS, 10);
+        girl->set_stat(STAT_TIREDNESS, 0);
+        girl->set_stat(STAT_OBEDIENCE, 100);
+        g_Game->NextWeek();
+        disliked += count_events_containing(*girl, "disliked working today");
+    }
+    lose_all_traits(*girl);
+    CHECK(disliked >= 3);
+    CHECK(girl->enjoyment(EActivity::SERVICE) <= start - 5);
+    CHECK(game.sink->errors.empty());
+}
+
+TEST_CASE("happiness: an ordinary shift does not make a happy girl unhappy") {
+    test_game::sHeadlessGame game;
+    auto& brothel = *game.brothel;
+    auto girl = add_worker(brothel, JOB_WAITRESS);
+    lose_all_traits(*girl);
+    girl->enjoyment(EActivity::SERVICE, -girl->enjoyment(EActivity::SERVICE));
+    girl->enjoyment(EActivity::SOCIAL, -girl->enjoyment(EActivity::SOCIAL));
+
+    // she neither likes nor dislikes the work; a week of it should leave her about as happy as she was
+    int total_loss = 0;
+    const int weeks = 6;
+    for (int week = 0; week < weeks; ++week) {
+        make_grade_c_waitress(*girl);
+        girl->set_stat(STAT_HAPPINESS, 90);
+        girl->set_stat(STAT_TIREDNESS, 0);
+        girl->set_stat(STAT_OBEDIENCE, 100);
+        g_Game->NextWeek();
+        total_loss += 90 - girl->happiness();
+    }
+    MESSAGE("happiness lost in a week: " << total_loss / double(weeks));
+    CHECK(total_loss <= weeks);      // the old rule took about 2.5 a week
+    CHECK(game.sink->errors.empty());
+}
