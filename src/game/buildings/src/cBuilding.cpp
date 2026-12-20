@@ -510,6 +510,7 @@ void cBuilding::save_settings_xml(tinyxml2::XMLElement& root) const
     root.SetAttribute("AutoRestStart", m_AutoRestStart);
     root.SetAttribute("AutoRestEnd", m_AutoRestEnd);
     root.SetAttribute("Encounter", m_HasDoneEncounter);
+    if (m_PlayOnCredit) root.SetAttribute("PlayOnCredit", true);
 
     for(auto& forbidden : m_ForbiddenSexType) {
         PushNewElement(root, "ForbiddenSex").SetText(get_skill_name(forbidden));
@@ -541,6 +542,7 @@ void cBuilding::load_settings_xml(const tinyxml2::XMLElement& root)
     root.QueryIntAttribute("AntiPregUsed", &m_AntiPregUsed);
     root.QueryAttribute("KeepPotionsStocked", &m_KeepPotionsStocked);
     m_AutoRestGirls = root.BoolAttribute("AutoRestGirls", false);
+    m_PlayOnCredit = root.BoolAttribute("PlayOnCredit", false);
     set_auto_rest_thresholds(root.IntAttribute("AutoRestStart", auto_rest::START_TIREDNESS),
                              root.IntAttribute("AutoRestEnd", auto_rest::END_TIREDNESS));
 

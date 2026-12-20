@@ -9,6 +9,9 @@
 #include "doctest.h"
 #include "HeadlessTestGame.h"
 #include "Law.h"
+#include "Moneylender.h"
+#include "scripting.h"
+#include "buildings/cBuildingManager.h"
 #include "cGangs.h"
 #include "cGangManager.hpp"
 #include "character/cPlayer.h"
@@ -391,4 +394,310 @@ TEST_CASE("law measurement: raids come with crime, more with kidnapping and tort
     CHECK(dark >= extortion + 3);
     CHECK(dark >= 4);
     CHECK(confiscations > 0);
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+//                                       the moneylender
+// ---------------------------------------------------------------------------------------------------------------------
+
+namespace {
+    void set_gold(long amount) {
+        g_Game->gold().misc_debit(g_Game->gold().ival());
+        g_Game->gold().misc_credit(amount);
+    }
+}
+
+TEST_CASE("moneylender: a loan is paid back in 12 weekly installments with 4% a week on the rest") {
+    test_game::sHeadlessGame game;
+    sMoneylender& lender = g_Game->moneylender();
+    // at the start, without income, the player may borrow 2 000
+    CHECK(lender.limit() == moneylender::MIN_LIMIT);
+    for (int i = 0; i < 4; ++i) lender.week_end(1000);
+    CHECK(lender.limit() == 4000);
+    CHECK_FALSE(lender.borrow(4001));
+
+    set_gold(0);
+    REQUIRE(lender.borrow(4000));
+    CHECK(g_Game->gold().ival() == 4000);
+    CHECK(lender.limit() == 0);         // one loan at a time
+    CHECK_FALSE(lender.borrow(100));
+    CHECK(lender.due() == 4000 / 12 + 160);
+
+    set_gold(100000);
+    int weeks = 0;
+    while (lender.owes() && weeks < 20) {
+        lender.week_end(1000);
+        ++weeks;
+    }
+    CHECK(weeks == moneylender::LOAN_WEEKS);
+    CHECK(lender.Missed == 0);
+    // about 26% of the loan in interest
+    const long interest = 100000 - g_Game->gold().ival() - 4000;
+    CHECK(interest > 1000);
+    CHECK(interest < 1100);
+    CHECK(lender.limit() == 4000);
+}
+
+TEST_CASE("moneylender: an early repayment costs nothing") {
+    test_game::sHeadlessGame game;
+    sMoneylender& lender = g_Game->moneylender();
+    set_gold(0);
+    REQUIRE(lender.borrow(2000));
+    CHECK(lender.repay(500) == 500);
+    CHECK(lender.Debt == 1500);
+    CHECK(lender.repay(5000) == 1500);
+    CHECK_FALSE(lender.owes());
+    CHECK(g_Game->gold().ival() == 0);
+}
+
+TEST_CASE("moneylender: an unpaid loan goes from a reminder through the collector and a last chance to the assassin") {
+    test_game::sHeadlessGame game;
+    sMoneylender& lender = g_Game->moneylender();
+    auto& gangs = g_Game->gang_manager();
+    while (gangs.GetNumHireableGangs() < 1) gangs.AddNewGang();
+    gangs.HireGangs({0});
+    sGang* gang = gangs.GetPlayerGangs().front().get();
+    gang->m_MissionID = MISS_TRAINING;
+    gang->m_Num = 12;
+
+    set_gold(0);
+    REQUIRE(lender.borrow(2000));
+    set_gold(-1000);
+    g_Game->NextWeek();
+    CHECK(lender.Missed == moneylender::REMINDER);
+    CHECK(game.sink->has_message_containing("reminds you"));
+    // a tenth more for being late
+    CHECK(lender.Overdue > 2000 / 12 + 80);
+
+    set_gold(-1000);
+    g_Game->NextWeek();
+    CHECK(lender.Missed == moneylender::COLLECTOR);
+    CHECK(game.sink->has_message_containing("collector"));
+    REQUIRE_FALSE(gangs.GetPlayerGangs().empty());
+    CHECK(gangs.GetPlayerGangs().front()->m_Num < 12);
+
+    set_gold(-1000);
+    game.sink->messages.clear();
+    g_Game->NextWeek();
+    CHECK(lender.Missed == moneylender::LAST_CHANCE);
+    CHECK(game.sink->has_message_containing("LAST CHANCE"));
+    // the dialog of the moneylender's man
+    CHECK(game.sink->has_message_containing("sends his regards"));
+    CHECK_FALSE(lender.Dead);
+
+    set_gold(-1000);
+    game.sink->messages.clear();
+    g_Game->NextWeek();
+    CHECK(lender.Dead);
+    CHECK(game.sink->has_message_containing("You never see the knife"));
+    CHECK(game.sink->has_message_containing("GAME OVER"));
+}
+
+TEST_CASE("moneylender: paying at the last chance starts over, and guards drive the collector away") {
+    test_game::sHeadlessGame game;
+    sMoneylender& lender = g_Game->moneylender();
+    set_gold(0);
+    REQUIRE(lender.borrow(2000));
+    for (int week = 0; week < 3; ++week) {
+        set_gold(0);
+        lender.week_end(0);
+        scripting::answer_headless_dialogs();
+    }
+    REQUIRE(lender.Missed == moneylender::LAST_CHANCE);
+    set_gold(lender.Overdue);
+    lender.repay(lender.Overdue);
+    CHECK(lender.Missed == 0);
+    CHECK(lender.Overdue == 0);
+    CHECK(lender.owes());
+    // the next installment is paid as usual
+    set_gold(10000);
+    lender.week_end(0);
+    CHECK(lender.Missed == 0);
+    CHECK_FALSE(lender.Dead);
+
+    // a gang on guard throws the collector out, but the debt stays
+    auto& gangs = g_Game->gang_manager();
+    while (gangs.GetNumHireableGangs() < 1) gangs.AddNewGang();
+    gangs.HireGangs({0});
+    sGang* guards = gangs.GetPlayerGangs().front().get();
+    guards->m_MissionID = MISS_GUARDING;
+    guards->m_Num = 10;
+    set_gold(0);
+    lender.week_end(0);
+    set_gold(100);
+    lender.week_end(0);
+    CHECK(lender.Missed == moneylender::COLLECTOR);
+    CHECK(guards->m_Num == 10);
+    CHECK(g_Game->gold().ival() == 100);
+    CHECK(game.sink->has_message_containing("throws him out"));
+}
+
+TEST_CASE("moneylender: he takes slaves for 70% of their price and empty buildings for half, not the last brothel") {
+    test_game::sHeadlessGame game;
+    sMoneylender& lender = g_Game->moneylender();
+    auto slave = std::make_shared<sGirl>(false);
+    slave->set_stat(STAT_HEALTH, 100);
+    slave->set_slave();
+    game.brothel->add_girl(slave);
+    auto free_girl = std::make_shared<sGirl>(false);
+    free_girl->set_stat(STAT_HEALTH, 100);
+    game.brothel->add_girl(free_girl);
+
+    set_gold(0);
+    REQUIRE(lender.borrow(2000));
+    const long value = lender.slave_value(*slave);
+    CHECK(value == g_Game->tariff().slave_sell_price(*slave) * 70 / 100);
+    CHECK_FALSE(lender.settle_with_slave(*free_girl));
+    REQUIRE(lender.settle_with_slave(*slave));
+    CHECK(slave->m_Building == nullptr);
+    CHECK(lender.Debt == std::max(0L, 2000 - value));
+
+    // the brothel is the last one and has girls; the empty casino he takes
+    CHECK_FALSE(lender.can_take(*game.brothel));
+    cBuilding& casino = game.casino();
+    REQUIRE(lender.can_take(casino));
+    CHECK(lender.building_value(casino) == 7500);
+    const int buildings = g_Game->buildings().num_buildings();
+    REQUIRE(lender.settle_with_building(casino));
+    CHECK(g_Game->buildings().num_buildings() == buildings - 1);
+    CHECK_FALSE(lender.owes());
+}
+
+TEST_CASE("moneylender: the savings earn 1.5% a week, but now and then a debtor defaults and offers a debt slave") {
+    test_game::sHeadlessGame game;
+    sMoneylender& lender = g_Game->moneylender();
+    int gains = 0, losses = 0;
+    for (int week = 0; week < 400; ++week) {
+        g_Game->WithdrawFromBank(g_Game->GetBankMoney());
+        g_Game->DepositInBank(100000);
+        lender.week_end(0);
+        scripting::answer_headless_dialogs();
+        const long now = g_Game->GetBankMoney();
+        if (now == 101500) {
+            ++gains;
+        } else {
+            CHECK(now <= 90000);
+            CHECK(now >= 70000);
+            ++losses;
+        }
+    }
+    MESSAGE("defaults in 400 weeks: ", losses);
+    CHECK(losses >= 2);
+    CHECK(losses <= 30);
+    // the headless player takes the debtors' daughters: debt slaves, with papers
+    int debt_slaves = 0;
+    auto count = [&](sGirl& girl) {
+        if (girl.is_slave() && girl.m_SlaveOrigin == ESlaveOrigin::DEBT) ++debt_slaves;
+    };
+    for (auto& building : g_Game->buildings().buildings()) building->girls().apply(count);
+    for (auto& prisoner : g_Game->dungeon().girls()) if (prisoner.m_Girl) count(*prisoner.m_Girl);
+    CHECK(debt_slaves == losses);
+    CHECK(game.sink->has_message_containing("cannot pay them back"));
+}
+
+TEST_CASE("moneylender: the loan is saved") {
+    test_game::sHeadlessGame game;
+    sMoneylender lender;
+    lender.Debt = 1500;
+    lender.Loan = 2000;
+    lender.WeeksLeft = 9;
+    lender.Overdue = 300;
+    lender.Missed = 2;
+    lender.Income = {100, -50, 2000};
+    tinyxml2::XMLDocument doc;
+    auto* el = doc.NewElement("Moneylender");
+    doc.InsertFirstChild(el);
+    lender.save(*el);
+    sMoneylender loaded;
+    loaded.load(el);
+    CHECK(loaded.Debt == 1500);
+    CHECK(loaded.Loan == 2000);
+    CHECK(loaded.WeeksLeft == 9);
+    CHECK(loaded.Overdue == 300);
+    CHECK(loaded.Missed == 2);
+    CHECK(loaded.Income == std::deque<long>{100, -50, 2000});
+    // an old save has no loan
+    loaded.load(nullptr);
+    CHECK_FALSE(loaded.owes());
+}
+
+TEST_CASE("debt slaves: a debtor's daughter is a slave by law") {
+    test_game::sHeadlessGame game;
+    auto girl = moneylender::debt_slave();
+    REQUIRE(girl);
+    CHECK(girl->is_slave());
+    CHECK(girl->m_SlaveOrigin == ESlaveOrigin::DEBT);
+    CHECK_FALSE(girl->is_illegal_slave());
+}
+
+TEST_CASE("casino: playing on credit brings more players, more women in debt and the guard's attention") {
+    test_game::sHeadlessGame game;
+    cBuilding& casino = game.casino();
+    auto dealer = std::make_shared<sGirl>(false);
+    dealer->set_stat(STAT_HEALTH, 100);
+    casino.add_girl(dealer);
+    dealer->m_DayJob = dealer->m_NightJob = JOB_DEALER;
+
+    const double players = casino.customer_draw(JOB_DEALER).PerGirl;
+    casino.set_play_on_credit(true);
+    CHECK(casino.customer_draw(JOB_DEALER).PerGirl == doctest::Approx(players * 1.2));
+
+    // the suspicion, once a week
+    g_Game->player().suspicion(-g_Game->player().suspicion());
+    moneylender::casino_week();
+    scripting::answer_headless_dialogs();
+    CHECK(g_Game->player().suspicion() == moneylender::CREDIT_SUSPICION);
+
+    // the women in debt: about one in 4 weeks on credit, one in 8 without
+    auto offers = [&](bool credit) {
+        casino.set_play_on_credit(credit);
+        int count = 0;
+        for (int week = 0; week < 400; ++week) {
+            set_gold(1000000);
+            game.sink->messages.clear();
+            moneylender::casino_week();
+            scripting::answer_headless_dialogs();
+            if (game.sink->has_message_containing("lost everything at your tables")) ++count;
+        }
+        return count;
+    };
+    const int with_credit = offers(true);
+    const int without = offers(false);
+    MESSAGE("women in debt in 400 weeks: ", with_credit, " on credit, ", without, " without");
+    CHECK(with_credit > without + 20);
+    CHECK(without > 20);
+    CHECK(without < 85);
+
+    // the headless player pays her debt: she is his debt slave
+    auto debt_slaves = [&]() {
+        int count = 0;
+        for (auto& building : g_Game->buildings().buildings()) {
+            building->girls().apply([&](sGirl& girl) {
+                if (girl.m_SlaveOrigin == ESlaveOrigin::DEBT && girl.is_slave()) ++count;
+            });
+        }
+        for (auto& prisoner : g_Game->dungeon().girls()) {
+            if (prisoner.m_Girl && prisoner.m_Girl->m_SlaveOrigin == ESlaveOrigin::DEBT) ++count;
+        }
+        return count;
+    };
+    const int before = debt_slaves();
+    CHECK(before > 0);
+    set_gold(1000000);
+    for (int week = 0; week < 200 && debt_slaves() == before; ++week) {
+        moneylender::casino_week();
+        scripting::answer_headless_dialogs();
+    }
+    CHECK(debt_slaves() == before + 1);
+    CHECK(g_Game->gold().ival() < 1000000);
+
+    // the switch is saved with the casino
+    tinyxml2::XMLDocument doc;
+    auto* el = doc.NewElement("Building");
+    doc.InsertFirstChild(el);
+    casino.set_play_on_credit(true);
+    casino.save_settings_xml(*el);
+    casino.set_play_on_credit(false);
+    casino.load_settings_xml(*el);
+    CHECK(casino.play_on_credit());
 }

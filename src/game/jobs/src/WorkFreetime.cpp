@@ -904,9 +904,10 @@ void WorkFreetime(sGirl& girl, bool Day0Night1, cRng& rng)
                         {
                             ss << "${name} lost " << gamble << " gold at the card tables. ";
                             if (girl.m_Money < gamble) {
-                                ss
-                                        << "She didn't have enough to pay them so they brought her to you to see if you would.";
-                                girl.TriggerEvent(events::GIRL_GAMBLING_LOST_RIVAL);
+                                // stage 2c: she is yours already, so nobody brings her to you to pay her debt
+                                ss << "She didn't have enough, so they took all she had and threw her out.";
+                                U_Money -= girl.m_Money;
+                                girl.happiness(-5);
                             } else {
                                 U_Money -= gamble;
                             }
@@ -920,9 +921,10 @@ void WorkFreetime(sGirl& girl, bool Day0Night1, cRng& rng)
                                 ss << "She sits down at " << dealername << "'s table and decides to gamble some.";
                                 /*This could either be based off the dealers skill or gambling odds as it does nothing currently as to if she wins or not */
                                 if (girl.m_Money < gamble) {
-                                    ss
-                                            << "She didn't have enough to pay so they brought her to you to decide her fate.";
-                                    girl.TriggerEvent(events::GIRL_GAMBLING_LOST_OWN);
+                                    // stage 2c: she is yours already; the house lets her off with what she has
+                                    ss << "She lost more than she had. The house took what she had and let her off "
+                                          "the rest, as she works for you.";
+                                    U_Money -= girl.m_Money;
                                 } else {
                                     U_Money -= gamble;
                                 }

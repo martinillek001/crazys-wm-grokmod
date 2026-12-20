@@ -57,6 +57,7 @@ set(SRC cEvents.cpp
         SaveFormat.cpp
         PrisonActions.cpp
         Law.cpp
+        Moneylender.cpp
         DungeonActions.cpp
         cNameList.cpp
         cObjectiveManager.cpp

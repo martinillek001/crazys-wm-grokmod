@@ -130,6 +130,7 @@ void cBuildingSetupScreenBase::set_ids() {
     m_CurrentBrothel_id  = get_id("CurrentBrothel");
     m_GirlCare_id        = get_id("GirlCare");
     m_Gold_id            = get_id("Gold");
+    m_PlayOnCreditToggle_id = get_id("PlayOnCreditToggle");
     m_PotionCost_id      = get_id("PotionCost");
     m_PotionsHeading_id  = get_id("PotionsHeading");
     m_ProhibitAnalToggle_id = get_id("ProhibitAnalToggle");

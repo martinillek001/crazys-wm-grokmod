@@ -22,6 +22,7 @@
 #include "CLog.h"
 #include "PrisonActions.h"
 #include "Law.h"
+#include "Moneylender.h"
 #include "sConfig.h"
 #include "jobs/cJobManager.h"
 #include "cGold.h"
@@ -357,6 +358,8 @@ void cGame::ReadGameAttributesXML(const tinyxml2::XMLElement& el) {
     // load bribe rate and bank
     el.QueryAttribute("BribeRate", &m_BribeRate);
     el.QueryAttribute("Bank", &m_Bank);
+    // stage 2c: the loan from the moneylender (the savings are the bank money)
+    moneylender().load(el.FirstChildElement("Moneylender"));
 
     // load prison
     auto pPrisonGirls = el.FirstChildElement("PrisonGirls");
@@ -394,6 +397,7 @@ void cGame::SaveGame(tinyxml2::XMLElement& root) {
     // save bribe rate and bank
     el.SetAttribute("BribeRate", m_BribeRate);
     el.SetAttribute("Bank", m_Bank);
+    moneylender().save(PushNewElement(el, "Moneylender"));
 
     // girl file list
     auto& gf = PushNewElement(el, "GirlFiles");
@@ -508,16 +512,7 @@ void cGame::NextWeek()
     // Update the bribe rate
     gold().bribes(GetBribeRate());
 
-    if (GetBankMoney() > 0)                                    // incraese the bank gold by 02%
-    {
-        int amount = (int)(GetBankMoney()*0.002f);
-        m_Bank += amount;
-        /*
-        *        bank iterest isn't added to the gold value
-        *        but it can be recorded for reporting purposes
-        */
-        gold().bank_interest(amount);
-    }
+    // stage 2c: the savings earn their interest from the moneylender at the end of the week, see below
 
     HandleTaxes();
 
@@ -562,10 +557,12 @@ void cGame::NextWeek()
     {
         if (g_Dice.percent(6.7))
         {
-            auto girl = CreateRandomGirl(SpawnReason::KIDNAPPED, 18);
-            ss << "A man cannot pay so he sells you his daughter " << girl->FullName() << " to clear his debt to you.\n";
-            girl->AddMessage("${name}'s father could not pay his debt to you so he gave her to you as payment.", EImageBaseType::PROFILE, EVENT_DUNGEON);
-            dungeon().AddGirl(std::move(girl), DUNGEON_NEWGIRL);
+            // stage 2c: by law, she is your debt slave for good, with papers
+            auto girl = moneylender::debt_slave();
+            ss << "A man cannot pay so he signs his daughter " << girl->FullName()
+               << " over to you as a debt slave to clear his debt. She waits in your dungeon.\n";
+            girl->AddMessage("${name}'s father could not pay his debt to you so he gave her to you as a debt slave.", EImageBaseType::PROFILE, EVENT_DUNGEON);
+            dungeon().AddGirl(std::move(girl), DUNGEON_NEWSLAVE);
             gang_manager().NumBusinessExtorted(-1);
         }
         int gained_gold = num_businesses_extortet * INCOME_BUSINESS;
@@ -616,6 +613,12 @@ void cGame::NextWeek()
     customers().ChangeCustomerBase();
 
     // TODO Free customers?
+
+    // stage 2c: the moneylender pays the savings their interest (or a debtor defaults) and takes the installment of
+    // the loan; four weeks without one bring his assassin
+    g_LogFile.info("turn", "Moneylender");
+    moneylender().week_end(gold().total_earned());
+    moneylender::casino_week();
 
     // update the players gold
     g_LogFile.info("turn", "Update Gold");

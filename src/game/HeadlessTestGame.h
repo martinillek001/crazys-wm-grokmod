@@ -12,6 +12,7 @@
 #include <utility>
 #include <vector>
 #include "IGame.h"
+#include "scripting.h"
 #include "buildings/cBuildingManager.h"
 #include "buildings/brothel/cBrothel.h"
 #include "buildings/house/cHouse.h"
@@ -53,6 +54,8 @@ namespace test_game {
         }
 
         ~sHeadlessGame() {
+            // scripts that still wait for an answer belong to this game: answer them while it is still there
+            scripting::answer_headless_dialogs();
             g_Game = std::move(previous);
         }
 

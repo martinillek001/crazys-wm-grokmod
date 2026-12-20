@@ -40,6 +40,8 @@ struct sCasino : public sBrothel
 
 /// The spending of the casino's guests (stage 2a of the rebuild). Outside a casino both are 1.
 namespace casino {
+    /// Stage 2c: on credit, the players stake a fifth more.
+    constexpr double CREDIT_STAKES = 1.2;
     /// The shows (singer, pianist, entertainer, sexual entertainer) put the whole hall in a good mood: each kind on
     /// duty this shift adds 10 % to what the guests spend at the tables and the bar, up to 30 %.
     double mood(const cBuilding& building, bool is_night);

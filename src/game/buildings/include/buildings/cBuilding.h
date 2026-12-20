@@ -125,6 +125,11 @@ public:
     /// See AutoRest.h.
     bool auto_rest_girls() const { return m_AutoRestGirls; }
     void set_auto_rest_girls(bool enabled) { m_AutoRestGirls = enabled; }
+
+    /// Stage 2c, casinos only: the guests may play on credit. More players come and they stake more, but more of
+    /// them end up in debt (women who offer themselves as debt slaves), and the guard notices (+1 suspicion a week).
+    bool play_on_credit() const { return m_PlayOnCredit; }
+    void set_play_on_credit(bool enabled) { m_PlayOnCredit = enabled; }
     int auto_rest_start() const { return m_AutoRestStart; }
     int auto_rest_end() const { return m_AutoRestEnd; }
     /// Sets both thresholds; they are brought into their valid ranges (see auto_rest::normalize_thresholds).
@@ -263,6 +268,7 @@ private:
     bool m_HasDoneEncounter = false;
 
     bool m_AutoRestGirls = false;
+    bool m_PlayOnCredit = false;
     int  m_AutoRestStart = 75;
     int  m_AutoRestEnd   = 50;
 

@@ -5,9 +5,6 @@
 namespace events {
 
 
-    // GlobalTriggers.xml
-
-
     // DefaultEvents.xml
     // PunishCustomer.lua: EventNoPay
     constexpr const char* CUSTOMER_NO_PAY = "customer:no-pay";
@@ -23,6 +20,12 @@ namespace events {
 
     // Intro.lua: RunIntro
     constexpr const char* INTRO = "intro";
+
+    // Moneylender.lua: LastChance
+    constexpr const char* MONEYLENDER_LAST_CHANCE = "moneylender:last-chance";
+
+    // Moneylender.lua: Assassin
+    constexpr const char* MONEYLENDER_ASSASSIN = "moneylender:assassin";
 
 
 
@@ -42,11 +45,11 @@ namespace events {
     // OnBought.lua: OnBought
     constexpr const char* GIRL_BOUGHT = "girl:bought";
 
-    // GirlLostGamble.lua: LostOwnGamble
-    constexpr const char* GIRL_GAMBLING_LOST_OWN = "girl:gambling-lost:own";
+    // DebtOffer.lua: FromMoneylender
+    constexpr const char* GIRL_DEBT_OFFER_SAVINGS = "girl:debt-offer:savings";
 
-    // GirlLostGamble.lua: LostRivalGamble
-    constexpr const char* GIRL_GAMBLING_LOST_RIVAL = "girl:gambling-lost:rival";
+    // DebtOffer.lua: FromCasino
+    constexpr const char* GIRL_DEBT_OFFER_CASINO = "girl:debt-offer:casino";
 
     // SexText.lua: GetAnalMessage
     constexpr const char* GIRL_SEX_ANAL = "girl:sex:anal";

@@ -28,6 +28,15 @@ function wm.GetPlayerDisposition() end
 function wm.GetPlayerSuspicion() end
 function wm.AddPlayerGold(change) end
 function wm.TakePlayerGold(change) end
+--- The gold on hand.
+---@return number
+function wm.GetPlayerGold() end
+--- Stage 2c: what the player owes the moneylender, the overdue part included.
+---@return number
+function wm.DebtOwed() end
+--- Stage 2c: pays the moneylender up to `amount` from the gold on hand. Returns what was paid.
+---@return number
+function wm.RepayDebt(amount) end
 function wm.GivePlayerRandomSpecialItem() end
 
 -- Player inventory
@@ -59,6 +68,9 @@ function wm.RandName(mode) end
 function wm.GameOver() end
 
 function wm.AcquireGirl(girl) end
+--- What she sells for at the slave market.
+---@return number
+function wm.SlavePrice(girl) end
 function wm.CreateRandomGirl(reason, age) end
 function wm.ToDungeon(girl, reason) end
 function wm.ToJail(girl) end
