@@ -131,6 +131,12 @@ void cWhoreJob::JobProcessing(sGirl& girl, cGirlShift& shift) const {
     // Max number on customers the girl can fuck
     int NumCusts = cGirls::customers_per_shift(girl.beauty(), girl.charisma(), girl.fame(), girl.constitution());
     int num_slept_with = 0;
+
+    // Earnings (the job analysis): the shift earns half the weekly base times M, like every job. The customers who
+    // want her share it, so more customers do not multiply what her looks already give through her performance; each
+    // pays M of his own act, and every customer she does not get costs her his share.
+    const double price = m_IncomeBase / 2.0 / (std::max(1, NumCusts) * SHARE_SERVED)
+                         * (1.0 + std::max(0, girl.fame()) / FAME_PRICE_DIVISOR);
     int oral_score = 0;
     
     if (bStreetWork)
@@ -201,7 +207,7 @@ void cWhoreJob::JobProcessing(sGirl& girl, cGirlShift& shift) const {
         // Stop if she has worked the bare minimum and tiredness is high enough to get a warning, pushing too hard is bad for the business too
         if ((girl.tiredness() > 80 || girl.health() < 20) && num_slept_with >= 2) break;
 
-        HandleCustomer(shift, girl, shift.building(), num_slept_with, oral_score, acts);
+        HandleCustomer(shift, girl, shift.building(), num_slept_with, oral_score, acts, price);
     }
 
     // WD:    Reduce number of availabe customers for next whore
@@ -241,11 +247,11 @@ void cWhoreJob::JobProcessing(sGirl& girl, cGirlShift& shift) const {
 }
 
 void cWhoreJob::HandleCustomer(cGirlShift& shift, sGirl& girl, cBuilding& brothel, int& num_slept_with, int& oral_score,
-                               std::array<int, NUM_SKILLS>& acts) const {
+                               std::array<int, NUM_SKILLS>& acts, double price) const {
     std::stringstream m_FuckMessage;
 
-    // her price (the job analysis): the base price and her fame; the act he asks for sets M below
-    int pay = m_CustomerPrice + std::max(0, girl.fame()) / 4;
+    // her price at grade C (see JobProcessing); the act he asks for sets M below
+    int pay = std::max(1, (int)std::lround(price));
     int tip = 0;
     bool group = false;                // Group sex flag
     bool knowwife = false;            // if the girl is your daughter and the customer knows this
@@ -696,9 +702,9 @@ void cWhoreJob::HandleCustomer(cGirlShift& shift, sGirl& girl, cBuilding& brothe
             Cust.m_Money -= 20;
             tip += 20;
         }
-        // if he is happy and has some extra gold he will give a tip: a quarter of her price (the job analysis keeps the
+        // if he is happy and has some extra gold he will give a tip: a tenth of her price (the job analysis keeps the
         // tips in step with the price; this tip used to be counted twice)
-        int happy_tip = std::max(1, pay / 4);
+        int happy_tip = std::max(1, pay / 10);
         if (Cust.m_Money >= happy_tip && Cust.happiness() > 90)
         {
             Cust.m_Money -= happy_tip;
@@ -770,10 +776,5 @@ void cWhoreJob::load_from_xml_internal(const tinyxml2::XMLElement& source, const
     // the street is sex with strangers outside, with a higher threshold than the brothel (the study of stage 2)
     if(job() == JOB_WHORESTREETS) {
         m_Demand.Extra += 10;
-    }
-    if(auto* config = source.FirstChildElement("Config")) {
-        if(auto* income_el = config->FirstChildElement("Income")) {
-            m_CustomerPrice = income_el->IntAttribute("Price", m_CustomerPrice);
-        }
     }
 }

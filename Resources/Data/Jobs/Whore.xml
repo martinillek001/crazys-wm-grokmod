@@ -8,9 +8,10 @@
     <Config>
         <Enjoyment BaseEnjoyment="-15" PrimaryAction="Fucking" />
         <Willingness Level="4"/>
-        <!-- earnings (the job analysis): a customer pays her price (the base here plus a quarter of her fame, more from
-             rich clients for refinement) times M(performance of the act he asked for): E 0.25, C 1, A 2, S 3 -->
-        <Income Price="30"/>
+        <!-- earnings (the job analysis): the base is what she earns in a week at grade C; a shift earns half of it
+             times M(performance): E 0.25, C 1, A 2, S 3. The customers who want her share it, each pays M of his own
+             act; fame adds up to +20% -->
+        <Income Base="170"/>
     </Config>
 
     <!-- performance of one act (the job analysis): the skill of the act the customer asks for, weight 3 (added in the

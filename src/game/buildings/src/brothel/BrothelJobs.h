@@ -60,12 +60,15 @@ public:
     /// Her performance for one act: the skill of the act (weight 3), beauty 2, charisma 1, constitution 1.
     double act_performance(const sGirl& girl, int act_skill, bool estimate) const;
     static constexpr float ACT_SKILL_WEIGHT = 3.f;
-    /// the price of one customer at grade C before her fame, from <Income Price=""/> (the job analysis)
-    int m_CustomerPrice = 25;
+    /// Of the customers who want her, about this share pay in the end; the others she or the rules turn away
+    /// (measured at grade C). It turns the weekly base of the job into the price of one customer.
+    static constexpr double SHARE_SERVED = 0.6;
+    /// Fame makes her dearer: +1% for every 5 fame (+20% at 100)
+    static constexpr double FAME_PRICE_DIVISOR = 500.0;
 private:
     void load_from_xml_internal(const tinyxml2::XMLElement& source, const std::string& file_name) override;
     void HandleCustomer(cGirlShift& shift, sGirl& girl, cBuilding& brothel, int& num_slept_with, int& oral_score,
-                        std::array<int, NUM_SKILLS>& acts) const;
+                        std::array<int, NUM_SKILLS>& acts, double price) const;
 
     /// TODO get rid of this ugly workaround
     std::string m_CacheShortName;
