@@ -622,7 +622,7 @@ std::vector<sOfficeAlert> cScreenPlayerOffice::build_alerts()
     for (int i = 0; i < buildings.num_buildings(); ++i) {
         cBuilding* building = &buildings.get_building(i);
         if (building->type() != BuildingType::BROTHEL) continue;
-        const int free = building->num_rooms() - building->num_girls();
+        const int free = building->free_rooms();
         if (free > 0) {
             free_rooms += free;
             with_rooms.push_back(building);

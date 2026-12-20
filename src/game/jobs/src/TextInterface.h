@@ -40,6 +40,12 @@ public:
     void SetVariable(const std::string& name, int value) const final;
     void SetVariable(const std::string& name, std::string value) const final;
 
+    // events: the building's cap, her willingness, and the sexual act (see EventActs.h)
+    bool AllowsLevel(int level) const final;
+    bool AllowsAct(const std::string& act) const final;
+    bool Consents(int level, const std::string& act) const final;
+    void PerformAct(const std::string& act) const final;
+
 private:
     const IGenericJob* m_Job;
     cGirlShift* m_Shift;

@@ -357,7 +357,7 @@ void cWhoreJob::HandleCustomer(cGirlShift& shift, sGirl& girl, cBuilding& brothe
     if (girl.has_active_trait(traits::SKELETON))
     {
         m_FuckMessage << "The customer sees that you are offering up a Skeleton for sex and is scared, if you allow that kind of thing in your brothels, what else do you allow? They left in a hurry, afraid of what might happen if they stay.\n \n";
-        brothel.m_Fame -= 5;
+        brothel.change_fame(-5);
         g_Game->player().customerfear(2);
         return;
     }
@@ -393,7 +393,7 @@ void cWhoreJob::HandleCustomer(cGirlShift& shift, sGirl& girl, cBuilding& brothe
         if (girl.has_active_trait(traits::ZOMBIE))
         {
             m_FuckMessage << "The customer sees that you are offering up a Zombie girl and is scared, if you allow that kind of thing in your brothels, what else do you allow? They left in a hurry, afraid of what might happen if they stay.\n \n";
-            brothel.m_Fame -= 10;
+            brothel.change_fame(-10);
             g_Game->player().customerfear(5);
             acceptsGirl = false;
         }
@@ -405,37 +405,37 @@ void cWhoreJob::HandleCustomer(cGirlShift& shift, sGirl& girl, cBuilding& brothe
         else if (!likes_women(girl) && Cust.m_IsWoman && shift.chance(10))
         {
             m_FuckMessage << "${name} refuses to accept a female customer because she is Straight.\n \n";
-            brothel.m_Fame -= 2;
+            brothel.change_fame(-2);
             acceptsGirl = false;
         }
         else if (!likes_men(girl) && !Cust.m_IsWoman && shift.chance(10))
         {
             m_FuckMessage << "${name} refuses to accept a male customer because she is a Lesbian.\n \n";
-            brothel.m_Fame -= 5;
+            brothel.change_fame(-5);
             acceptsGirl = false;
         }
         else if (girl.dignity() >= 70 && Cust.m_SexPref == SKILL_BEASTIALITY && shift.chance(20))    //
         {
             m_FuckMessage << "${name} refuses to sleep with a beast because she has too much dignity for that.\n \n";
-            brothel.m_Fame -= 5;
+            brothel.change_fame(-5);
             acceptsGirl = false;
         }
         else if ((girl.any_active_trait({traits::QUEEN, traits::PRINCESS})) && Cust.m_SexPref == SKILL_BEASTIALITY && shift.chance(20))
         {
             m_FuckMessage << "${name} refuses to sleep with a beast because one of Royal blood is above that.\n \n";
-            brothel.m_Fame -= 5;
+            brothel.change_fame(-5);
             acceptsGirl = false;
         }
         else if (girl.is_pregnant() && Cust.m_SexPref == SKILL_BEASTIALITY && shift.chance(35))
         {
             m_FuckMessage << "${name} refuses because she shouldn't fuck beasts in her condition.\n \n";
-            brothel.m_Fame -= 5;
+            brothel.change_fame(-5);
             acceptsGirl = false;
         }
         else if (girl.health() < 33 && shift.chance(50))
         {
             m_FuckMessage << "The customer refuses because ${name} looks sick and he doesn't want to catch anything.\n \n";
-            brothel.m_Fame -= 10;
+            brothel.change_fame(-10);
             acceptsGirl = false;
         }
         else if (girl.has_active_trait(traits::YOUR_DAUGHTER) && shift.chance(20))

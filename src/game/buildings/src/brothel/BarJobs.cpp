@@ -27,6 +27,7 @@
 #include "jobs/cJobManager.h"
 #include "cGirls.h"
 #include "buildings/src/casino/cCasino.h"
+#include "BrothelJobs.h"
 #include <algorithm>
 
 
@@ -47,6 +48,17 @@ void cBarCookJob::JobProcessing(sGirl& girl, cGirlShift& shift) const
     shift.add_text("pre-work-text");
     add_performance_text(shift);
     shift.add_text("post-work-text");
+
+    // stage 2b: the kitchen cooks with the food in your stock first (your farm fills it), which saves buying
+    // ingredients: a gold a portion, a portion for every 4 gold she earns
+    const int portions = std::max(0, shift.data().Earnings / bar_cook::GOLD_PER_PORTION);
+    const int from_stock = std::min(portions, g_Game->storage().food());
+    if (from_stock > 0) {
+        g_Game->storage().add_to_food(-from_stock);
+        shift.data().Earnings += from_stock;
+        shift.data().EventMessage << "\n" << from_stock << " portions came from the food in your stock (your farm fills "
+                                  << "it), which saved " << from_stock << " gold of ingredients.";
+    }
 
     // enjoyed the work or not
     shift_enjoyment(shift);
@@ -240,7 +252,9 @@ void cBarMaidJob::JobProcessing(sGirl& girl, cGirlShift& shift) const {
         else if (ds == 1)   shift.add_literal(" only sold one drink.");
         else                ss << " sold " << ds << " drinks.";
         if ((int)dw > 0)    ss << "\n" << dw << " were not paid for or were spilled.";
-        if (d2 > 0)         ss << "\n" << d2 << " drinks were taken from the bar's stock.";
+        // stage 2b: the player should see what the farm's brewers and milkers are worth to the bar
+        if (d2 > 0)         ss << "\n" << d2 << " drinks came from your stock (your farm's brewers and milkers fill it), "
+                               << "which saved " << d2 << " gold.";
         if (d3 > 0)         ss << "\n" << d3 << " drinks had to be restocked during the week at a cost of 1 gold each.";
     }
 
@@ -283,7 +297,7 @@ void cBarMaidJob::JobProcessing(sGirl& girl, cGirlShift& shift) const {
     //    Finish the shift            //
 
     brothel.m_Happiness += Bhappy;
-    brothel.m_Fame += Bfame;
+    brothel.change_fame(Bfame);
     brothel.m_Filthiness += Bfilth;
 }
 
@@ -437,7 +451,7 @@ void cBarPianoJob::JobProcessing(sGirl& girl, cGirlShift& shift) const {
     if (shift.chance(shift.building().m_Filthiness / 50))
     {
         ss << "Soon after she started her set, some rats jumped out of the piano and fled the building. Patrons could be heard laughing.";
-        shift.building().m_Fame -= shift.uniform(0, 1);            // 0 to -1
+        shift.building().change_fame(-(shift.uniform(0, 1)));            // 0 to -1
     }
     ss << "\n \n";
 
@@ -538,7 +552,7 @@ void cBarSingerJob::JobProcessing(sGirl& girl, cGirlShift& shift) const
 
     shift_enjoyment(shift);
 
-    shift.building().m_Fame += fame;
+    shift.building().change_fame(fame);
     shift.building().m_Happiness += happy;
 }
 

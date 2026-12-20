@@ -10,6 +10,7 @@ set(JOBS_SRC
         src/cMatronJob.cpp
         src/cSimpleJob.cpp
         src/TextInterface.cpp
+        src/EventActs.cpp
         src/WorkFreetime.cpp
         src/SpecialJobs.cpp
         src/Treatment.cpp

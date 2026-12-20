@@ -93,6 +93,45 @@ Willingness, growth, performance and earnings of the jobs, as decided in the job
 * **Measurements.** `WhoreMasterTest -tc="measure the earnings curve of the jobs" --no-skip` prints the earnings of
   every brothel job at E, C and A; `WM_YIELD_WEEKS=50` runs the yield measurement over a year.
 
+## Rebuild, stage 2b: events of the jobs
+* **Events with an intensity level and a sexual act, in the data.** A `<Text>` or `<Group>` of a job's messages can
+  have `Level="0..4"` (service, flirt, teasing, sexual touch, sex) and `Act="..."` (strip, mast, hand, foot, titty,
+  oral, lesbian, sex, anal, group, bdsm). An event never happens above the cap of the building (brothel, house and
+  studio 4, casino 2, the others 1). Above the level of her job she is asked first, with the willingness of the job
+  analysis at the event's level and the enjoyment of the act; if she refuses, the job's `event.refused` text (or "she
+  would not go that far") replaces the event and its updates do not happen. A slave the player forces does it at the
+  usual cost in happiness and fear. The act trains its skill (+1), shows its image, counts a customer, can make her
+  pregnant (sex, group) and releases her lust; sex, anal and group never happen with a virgin
+  (`jobs/EventActs.h`). Texts can also change her stats (`Updates="stat:Fame+=1"`) and the building's filth
+  (`Filth+=10`). The format is documented in `Resources/Data/Jobs/job.dtd`.
+* **The brothel's barmaid and stripper differ from the casino's.** The brothel barmaid flashes her breasts for coins,
+  carries a drink between them, gives "milk from the source" (lactating) and has a quickie under the counter; her
+  nympho event is now an event of level 4 with the act sex (data instead of code). The brothel stripper has private
+  rooms that end in sex, masturbates on stage, works a glory hole and takes a woman from the audience. The casino
+  barmaid mixes cocktails for high rollers, flirts and sits on a gambler's lap for a bet; the casino stripper dances
+  for nobles in the VIP corner and in a winning high roller's lap, and security walks out a guest who wants more.
+* **New events for the weak casino jobs** (the study's list): the cook (a famous roast: fame; food poisoning: dirt and
+  lost earnings; a merchant buys the recipe; a rush delivery of meat), the pianist (requests, a tuner, playing to a
+  winning streak), the singer (encore, a love song for a lady, a hoarse evening), the entertainer (a magic trick, a
+  joke that offends the nobility, a show people line up for: fame) and the dealer (a cheat caught, a guest who cannot
+  lose, a flirt that doubles a young lord's bets).
+* **More events:** the masseuse (a soldier's knots, a regular who asks for her by name: fame, a massage that ends on
+  the table: level 4 sex; her old "after-work" texts were copies of the stage show and never ran), the XXX
+  entertainer (blowing on a gambler's dice, a private tease at a high roller's table, a noblewoman's complaint) and
+  the waitress (a winner's round for the floor, flirting, mixed-up orders). Every job of the casino and the brothel
+  now has at least three events of its own.
+* **The street needs no room.** A girl on the street on both shifts does not take a room of the brothel
+  (`cBuilding::girls_in_rooms`); the free rooms, the empty-room upkeep, the transfer screen and the office count so.
+* **The farm's stock shows in the bar.** The casino barmaid says how many drinks came from your stock and what that
+  saved; the cook now uses the food in your stock first, a portion for every 4 gold she earns, which saves a gold a
+  portion, and says so.
+* **The casino's winners go on to the brothel** (the study's link): 30 % of the casino's rich guests in a shift with a
+  dealer go home winners, and one in two of them comes to your brothel in its next shift as a rich customer.
+* **Fixed: a building's fame wrapped around.** It is a number from 0 to 255; an unhappy customer at 0 fame took 2 and
+  made the brothel famous (254). `cBuilding::change_fame` keeps it in range.
+* **Tests:** two tests of stage 2a failed now and then (the school course used refinement, which drifts during the
+  week, and the street test hit the fame bug above).
+
 ## Rebuild, stage 2a: casino, customers, street, clinic, house, school, workshop (builds on the job analysis above)
 The jobs and buildings of the study "Velvet Crown – Studie povolání a budov" and Martin's decisions on it.
 * **Free time** gives 5 experience a shift instead of 101 (`FREE_TIME_EXPERIENCE`); resting was the best training of

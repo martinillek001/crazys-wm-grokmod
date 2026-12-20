@@ -465,7 +465,8 @@ void cMasseuseJob::JobProcessing(sGirl& girl, cGirlShift& shift) const {
     } else {
         shift.building().m_Happiness += shift.uniform(30, 100);
         shift.building().m_MiscCustomers++;
-
+        // stage 2b: the events of an ordinary massage, with their level and act (Masseuse.xml)
+        shift.add_line("after-work");
     }
 
     shift_enjoyment(shift);
@@ -1001,18 +1002,10 @@ void BrothelBarmaid::JobProcessing(sGirl& girl, cGirlShift& shift) const {
         shift.add_text("event.grab-boob");
     }
 
+    // her own idea; the texts are events of level 4 with the act "sex", which do the rest (see EventActs.h)
     if ((girl.any_active_trait({traits::NYMPHOMANIAC, traits::SUCCUBUS})) && girl.lust() > 80 && shift.chance(20) &&
-        !is_virgin(girl) && likes_men(girl)) {
+        likes_men(girl)) {
         shift.add_text("event.nympho");
-        shift.set_image(EImageBaseType::VAGINAL);
-        girl.lust_release_regular();
-        girl.normalsex(1);
-        sCustomer Cust = g_Game->GetCustomer(*girl.m_Building);
-        Cust.m_Amount = 1;
-        if (!girl.calc_pregnancy(Cust, 1.0)) {
-            g_Game->push_message(girl.FullName() + " has gotten pregnant.", 0);
-        }
-        girl.m_NumCusts++;
     }
 
     //enjoyed the work or not
@@ -1071,10 +1064,10 @@ void BrothelBarmaid::ServeTables(sGirl& girl, cGirlShift& shift) const {
     // earnings by performance (the job analysis)
     shift.data().Earnings += performance_income(shift);
     if (shift.performance() >= 245) {
-        shift.building().m_Fame += 5;
+        shift.building().change_fame(5);
     } else if (shift.performance() < 70) {
         shift.building().m_Happiness -= 5;
-        shift.building().m_Fame -= 5;
+        shift.building().change_fame(-5);
     }
 
     //try and add randomness here
@@ -1530,10 +1523,10 @@ void CasinoStripper::JobProcessing(sGirl& girl, cGirlShift& shift) const {
     // earnings by performance (the job analysis)
     shift.data().Earnings += performance_income(shift);
     if (shift.performance() >= 245) {
-        shift.building().m_Fame += 5;
+        shift.building().change_fame(5);
     } else if (shift.performance() < 70) {
         shift.building().m_Happiness -= 5;
-        shift.building().m_Fame -= 5;
+        shift.building().change_fame(-5);
     }
 
     shift.add_text("event.post");
@@ -2299,5 +2292,5 @@ void RegisterBrothelJobs(cJobManager& mgr) {
     mgr.register_job(std::make_unique<SecurityJob>());
     mgr.register_job(std::make_unique<CatacombJob>());
     mgr.register_job(std::make_unique<cWhoreJob>(JOB_WHOREBROTHEL, "BWhr", "She will whore herself to customers within the building's walls. This is safer but a little less profitable."));
-    mgr.register_job(std::make_unique<cWhoreJob>(JOB_WHORESTREETS, "StWr", "She will whore herself on the streets. Cheaper and more dangerous than work in the brothel; she finds her own customers there and does not need the brothel's."));
+    mgr.register_job(std::make_unique<cWhoreJob>(JOB_WHORESTREETS, "StWr", "She will whore herself on the streets. Cheaper and more dangerous than work in the brothel; she finds her own customers there, does not need the brothel's and needs no room."));
 }

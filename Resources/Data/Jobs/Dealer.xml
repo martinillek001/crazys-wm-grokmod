@@ -262,6 +262,22 @@
             <Text Chance="20" Condition="stat:Beauty>85" Updates="Tips+=25">
                 Stunned by her beauty a customer left her a great tip.
             </Text>
+            <!-- stage 2b: events of the gambling tables -->
+            <Text Chance="8" Priority="1" Updates="Earnings+=20">
+                ${name} caught a player palming cards. Security walked him out, and his stake stayed on the table, as the
+                house rules say.
+            </Text>
+            <Text Chance="8" Priority="1" Updates="Earnings-=40">
+                A guest at ${name}'s table could not lose tonight. However she dealt, the cards fell his way, and he
+                walked out with a fat purse of your gold.
+            </Text>
+            <Text Level="1" Chance="10" Priority="1" Updates="Earnings+=30">
+                ${name} leaned across the table, smiled at a young lord and told him he looked lucky tonight. He believed
+                her and doubled every bet until his purse was empty.
+            </Text>
+        </Message>
+            <Message Name="event.refused">
+            <Text>${name} kept her eyes on the cards; she did not feel like flirting with the players tonight.</Text>
         </Message>
     </Messages>
 </Job>

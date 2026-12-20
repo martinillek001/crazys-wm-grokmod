@@ -307,6 +307,21 @@
                 <!-- TODO Health -->
                 ${name} invites a few customers to punish her on stage. They happily agree to spank and whip her.
             </Text>
+            <!-- stage 2b: events of the casino's adult show, which stays within what the casino allows -->
+            <Text Level="1" Chance="10" Priority="1" Updates="Tips+=20">
+                A gambler called ${name} down from the stage to blow on his dice for luck. He won, and she got her share.
+            </Text>
+            <Text Level="2" Chance="10" Priority="1" Updates="Tips+=30">
+                A high roller paid for a private show at his table. ${name} teased him through three hands of cards, and
+                he did not notice that he lost all three.
+            </Text>
+            <Text Chance="8" Priority="1" Updates="Earnings+=15">
+                A noblewoman complained to the manager about the indecent show. Her husband stayed until the end of it,
+                and ordered another bottle.
+            </Text>
+        </Message>
+            <Message Name="event.refused">
+            <Text>${name} laughed and stayed on her stage; she was not going down to the tables tonight.</Text>
         </Message>
     </Messages>
 </Job>

@@ -23,6 +23,12 @@
 #include "CLog.h"
 #include "utils/lookup.h"
 #include "jobs/cGenericJob.h"
+#include "jobs/cBasicJob.h"
+#include "jobs/cGirlShift.h"
+#include "jobs/EventActs.h"
+#include "buildings/cBuilding.h"
+#include "character/willingness.h"
+#include <algorithm>
 
 bool cJobTextInterface::LookupBoolean(const std::string& name) const {
     return m_Shift->girl().has_active_trait(name.c_str());
@@ -44,6 +50,8 @@ int cJobTextInterface::LookupNumber(const std::string& name) const {
             return m_Shift->data().Tips;
         } else if(name == "Earnings") {
             return m_Shift->data().Earnings;
+        } else if(name == "Filth") {
+            return m_Shift->building().m_Filthiness;
         }
         auto cjob = dynamic_cast<const cGenericJob*>(m_Job);
         if(int var = cjob->FindVariable(name); var != -1) {
@@ -67,6 +75,13 @@ void cJobTextInterface::SetVariable(const std::string& name, int value) const {
     } else if(name == "Earnings") {
         // the money she makes for you directly; texts of the bar, hall and strip jobs change it (Updates="Earnings-=15")
         m_Shift->data().Earnings = value;
+    } else if(name.rfind("stat:", 0) == 0) {
+        // an event changes one of her stats, e.g. Updates="stat:Fame+=2"
+        STATS stat = get_stat_id(name.substr(5));
+        m_Shift->girl().upd_base_stat(stat, value - m_Shift->girl().get_stat(stat), false);
+    } else if(name == "Filth") {
+        // an event makes a mess of the building, e.g. Updates="Filth+=10"
+        m_Shift->building().m_Filthiness = std::max(0, value);
     } else {
         auto cjob = dynamic_cast<const cGenericJob*>(m_Job);
         if(int var = cjob->FindVariable(name); var != -1) {
@@ -83,4 +98,52 @@ void cJobTextInterface::SetVariable(const std::string& name, std::string value) 
 
 void cJobTextInterface::TriggerEvent(const std::string& name) const {
     throw std::logic_error("Event triggers are not implemented yet");
+}
+
+bool cJobTextInterface::AllowsLevel(int level) const {
+    return level <= m_Shift->building().event_level_cap();
+}
+
+bool cJobTextInterface::AllowsAct(const std::string& act) const {
+    const auto* found = event_acts::find(act);
+    if(!found) {
+        g_LogFile.error("job", "Unknown act '", act, "' in a text of ", m_Job->get_info().Name);
+        return false;
+    }
+    return event_acts::possible(m_Shift->girl(), *found);
+}
+
+bool cJobTextInterface::Consents(int level, const std::string& act_name) const {
+    // she agreed to what the job itself asks when she took the shift; only an event beyond it asks her again
+    auto basic = dynamic_cast<const cBasicJob*>(m_Job);
+    willingness::sDemand demand = basic ? basic->demand() : willingness::sDemand{};
+    const auto* act = act_name.empty() ? nullptr : event_acts::find(act_name);
+    const bool extreme = act && act->Extreme && !demand.Extreme;
+    if(level <= demand.Level && !extreme) return true;
+
+    demand.Level = std::max(level, demand.Level);
+    demand.Extreme = demand.Extreme || (act && act->Extreme);
+    if(act) {
+        demand.Primary = act->Activity;
+        demand.Secondary = EActivity::GENERIC;
+    }
+    sGirl& girl = m_Shift->girl();
+    auto result = willingness::evaluate(girl, demand);
+    if(willingness::is_forced(girl)) {
+        // a slave the player makes work against her will does this too, at the usual cost
+        willingness::apply_forced_cost(girl, result);
+        return true;
+    }
+    if(m_Shift->chance(result.WillChance)) {
+        m_Shift->data().DebugMessage << "Refused an event of level " << level << ": " << willingness::describe(result)
+                                     << "\n";
+        return false;
+    }
+    return true;
+}
+
+void cJobTextInterface::PerformAct(const std::string& act) const {
+    if(const auto* found = event_acts::find(act)) {
+        event_acts::perform(*m_Shift, *found);
+    }
 }

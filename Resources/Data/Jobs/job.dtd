@@ -52,10 +52,18 @@
 <!ELEMENT Messages (Message|Include)*)>
 <!ELEMENT Message ((Text|Group)+)>
 <!ATTLIST Message Name CDATA #REQUIRED>
+<!-- An event can have an intensity level (Level: 0 service, 1 flirt, 2 teasing, 3 sexual touch, 4 sex). It never
+     happens above the cap of the building (brothel, house and studio 4, casino 2, others 1); above the level of the job
+     she is asked first, and if she refuses, the message "event.refused" (or a default text) replaces it and its Updates
+     do not happen. Act names the sexual act she does (strip, mast, hand, foot, titty, oral, lesbian, sex, anal, group,
+     bdsm): the skill, the image, a served customer, pregnancy for sex and group; sex, anal and group never with a
+     virgin. Updates may change Tips, Wages, Earnings, Performance, Filth (of the building) and her stats (stat:Fame). -->
 <!ELEMENT Text (#PCDATA)>
-<!ATTLIST Text Condition CDATA #IMPLIED Priority CDATA #IMPLIED Chance CDATA #IMPLIED Updates CDATA #IMPLIED>
+<!ATTLIST Text Condition CDATA #IMPLIED Priority CDATA #IMPLIED Chance CDATA #IMPLIED Updates CDATA #IMPLIED
+          Level (0|1|2|3|4) #IMPLIED Act CDATA #IMPLIED>
 <!ELEMENT Group ((Text|Group)+)>
-<!ATTLIST Group Condition CDATA #IMPLIED Priority CDATA #IMPLIED Chance CDATA #IMPLIED Updates CDATA #IMPLIED>
+<!ATTLIST Group Condition CDATA #IMPLIED Priority CDATA #IMPLIED Chance CDATA #IMPLIED Updates CDATA #IMPLIED
+          Level (0|1|2|3|4) #IMPLIED Act CDATA #IMPLIED>
 
 <!ELEMENT Modifiers (Modifier)*>
 <!ELEMENT Modifier (Trait)*>

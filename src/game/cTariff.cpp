@@ -94,7 +94,7 @@ int cTariff::empty_room_cost(cBuilding& brothel)
     *    nominal cost is 2 gold per
     *    modified by brothel support multiplier
     */
-    cost = brothel.m_NumRooms - brothel.num_girls();
+    cost = std::max(0, brothel.free_rooms());
     cost *= 2;
     return int(cost);
 }

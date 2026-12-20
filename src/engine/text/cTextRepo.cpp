@@ -33,15 +33,18 @@
 
 namespace {
     std::string empty_string;
+    /// what she does instead of an event she refuses, if the messages have no "event.refused"
+    std::string default_refusal = "${name} would not go that far.";
 }
 
 void TextGroup::add_entry(std::unique_ptr<TextGroup> group) {
     std::get<std::vector<group_ptr>>(m_Contents).emplace_back(std::move(group));
 }
 
-const std::string& TextGroup::get_text(const IInteractionInterface& lookup) const {
+const std::string& TextGroup::get_text(const IInteractionInterface& lookup, const TextGroup* refusal) const {
     struct Visitor {
         const IInteractionInterface* lookup;
+        const TextGroup* refusal;
         const std::string& operator()(const std::string& text) const {
             return text;
         }
@@ -64,6 +67,14 @@ const std::string& TextGroup::get_text(const IInteractionInterface& lookup) cons
                     continue;
                 }
 
+                // events above what the place allows, or acts she cannot do, never happen
+                if(candidate->m_Level > 0 && !lookup->AllowsLevel(candidate->m_Level)) {
+                    continue;
+                }
+                if(!candidate->m_Act.empty() && !lookup->AllowsAct(candidate->m_Act)) {
+                    continue;
+                }
+
                 // if we've found a new element with higher priority, reset the selection process
                 if(candidate->m_Priority > priority) {
                     choice.reset();
@@ -75,10 +86,17 @@ const std::string& TextGroup::get_text(const IInteractionInterface& lookup) cons
 
             if(choice.selection()) {
                 auto& sel = *choice.selection();
+                // she is asked once the event is chosen; if she refuses, nothing of it happens
+                if((sel->m_Level > 0 || !sel->m_Act.empty()) && !lookup->Consents(sel->m_Level, sel->m_Act)) {
+                    return refusal ? refusal->get_text(*lookup) : default_refusal;
+                }
                 if(sel->m_Action) {
                     sel->m_Action->apply(*lookup);
                 }
-                return sel->get_text(*lookup);
+                if(!sel->m_Act.empty()) {
+                    lookup->PerformAct(sel->m_Act);
+                }
+                return sel->get_text(*lookup, refusal);
             }
 
             return empty_string;
@@ -86,7 +104,7 @@ const std::string& TextGroup::get_text(const IInteractionInterface& lookup) cons
         }
     };
 
-    Visitor visitor {&lookup};
+    Visitor visitor {&lookup, refusal};
     return std::visit(visitor, m_Contents);
 }
 
@@ -119,7 +137,8 @@ const std::string& cTextRepository::get_text(const std::string& prompt,
         throw std::runtime_error("No text available for prompt '" + prompt + "'.");
     }
 
-    return texts.get_text(lookup);
+    auto refused = m_Texts.find("event.refused");
+    return texts.get_text(lookup, refused != m_Texts.end() ? &refused->second : nullptr);
 }
 
 bool cTextRepository::verify() const {
@@ -194,6 +213,18 @@ namespace {
         return result;
     }
 
+    /// The intensity level (`Level="0..4"`) and the sexual act (`Act="oral"`) of an event, if the entry is one.
+    void set_event(const std::string& msg_name, const tinyxml2::XMLElement& element, TextGroup& target) {
+        int level = element.IntAttribute("Level", 0);
+        if(level < 0 || level > 4) {
+            g_LogFile.error("xml", "Error when parsing <Message> element '", msg_name, "': Level must be 0 to 4, not ",
+                            level);
+            throw std::runtime_error("Error in <Message> xml: Level must be 0 to 4.");
+        }
+        const char* act = element.Attribute("Act");
+        target.set_event(level, act ? act : "");
+    }
+
     /*!
      * Parses the contents of a text group.
      * \param msg_name Name of the message that is currently parsed. This is needed only for error messages.
@@ -247,7 +278,10 @@ namespace {
 
             auto var_updates = parse_updates(text.Attribute("Updates"));
             auto condition = parse_conditions(text.Attribute("Condition"));
-            target.add_entry(std::move(condition), std::move(var_updates), priority, chance, std::move(content));
+            auto entry_ptr = std::make_unique<TextGroup>(std::move(condition), std::move(var_updates), priority, chance,
+                                                         std::move(content));
+            set_event(msg_name, text, *entry_ptr);
+            target.add_entry(std::move(entry_ptr));
         }
 
         for(auto& group : IterateChildElements(entry, "Group")) {
@@ -257,6 +291,7 @@ namespace {
             auto var_updates = parse_updates(group.Attribute("Updates"));
             auto sub_group = std::make_unique<TextGroup>(std::move(condition),std::move(var_updates),
                                                          priority, chance);
+            set_event(msg_name, group, *sub_group);
             parse_group(msg_name, group, *sub_group, prefix, suffix);
             target.add_entry(std::move(sub_group));
         }
@@ -396,3 +431,86 @@ TEST_CASE("xml parse group") {
 }
 
 // TODO test case for space normalization / newline handling
+namespace {
+    /// a lookup for events: the place allows up to `Cap`, she agrees up to `Willing`, and it records what she did
+    struct EventLookup : public MockLookup {
+        int Cap = 4;
+        int Willing = 4;
+        bool Virgin = false;
+        mutable std::vector<std::string> Acts;
+        mutable int Asked = 0;
+        mutable int Tips = 0;
+
+        int LookupNumber(const std::string& name) const override { return name == "Tips" ? Tips : 0; }
+        void SetVariable(const std::string& name, int value) const override { if(name == "Tips") Tips = value; }
+        bool AllowsLevel(int level) const override { return level <= Cap; }
+        bool AllowsAct(const std::string& act) const override { return !(Virgin && act == "sex"); }
+        bool Consents(int level, const std::string& act) const override { ++Asked; return level <= Willing; }
+        void PerformAct(const std::string& act) const override { Acts.push_back(act); }
+    };
+
+    const char* EVENT_XML = R"(
+<Root>
+    <Message Name="flash">
+        <Text Level="2" Updates="Tips+=20">She flashed them.</Text>
+    </Message>
+    <Message Name="bar">
+        <Text Level="4" Act="sex" Priority="1" Updates="Tips+=50">Quickie.</Text>
+        <Text>Nothing.</Text>
+    </Message>
+    <Message Name="event.refused">
+        <Text>She said no.</Text>
+    </Message>
+</Root>
+)";
+}
+
+TEST_CASE("events: the place caps their level, she may refuse them, and an act is done only if she agrees") {
+    auto repo = ITextRepository::create();
+    tinyxml2::XMLDocument doc;
+    REQUIRE(doc.Parse(EVENT_XML) == tinyxml2::XML_SUCCESS);
+    repo->load(*doc.RootElement());
+    EventLookup lookup;
+
+    SUBCASE("allowed and willing: the event happens, with its updates and its act") {
+        CHECK(repo->get_text("bar", lookup) == "Quickie.");
+        CHECK(lookup.Tips == 50);
+        CHECK(lookup.Acts == std::vector<std::string>{"sex"});
+        CHECK(lookup.Asked == 1);
+    }
+    SUBCASE("above the cap of the place it is never chosen, and she is not asked") {
+        lookup.Cap = 2;
+        CHECK(repo->get_text("bar", lookup) == "Nothing.");
+        CHECK(lookup.Asked == 0);
+        CHECK(lookup.Acts.empty());
+    }
+    SUBCASE("an act she cannot do is never chosen") {
+        lookup.Virgin = true;
+        CHECK(repo->get_text("bar", lookup) == "Nothing.");
+        CHECK(lookup.Asked == 0);
+    }
+    SUBCASE("if she refuses, the refusal replaces the event, without its updates or act") {
+        lookup.Willing = 1;
+        CHECK(repo->get_text("bar", lookup) == "She said no.");
+        CHECK(lookup.Tips == 0);
+        CHECK(lookup.Acts.empty());
+        CHECK(repo->get_text("flash", lookup) == "She said no.");
+        CHECK(lookup.Tips == 0);
+    }
+    SUBCASE("without an event.refused message, a default text") {
+        auto bare = ITextRepository::create();
+        tinyxml2::XMLDocument doc2;
+        REQUIRE(doc2.Parse(R"(<Root><Message Name="m"><Text Level="3">x</Text></Message></Root>)") ==
+                tinyxml2::XML_SUCCESS);
+        bare->load(*doc2.RootElement());
+        lookup.Willing = 0;
+        CHECK(bare->get_text("m", lookup) == "${name} would not go that far.");
+    }
+    SUBCASE("a level outside 0 to 4 is an error") {
+        auto bad = ITextRepository::create();
+        tinyxml2::XMLDocument doc3;
+        REQUIRE(doc3.Parse(R"(<Root><Message Name="m"><Text Level="5">x</Text></Message></Root>)") ==
+                tinyxml2::XML_SUCCESS);
+        CHECK_THROWS(bad->load(*doc3.RootElement()));
+    }
+}
