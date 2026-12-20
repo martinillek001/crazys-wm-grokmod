@@ -15,6 +15,7 @@
 #include "buildings/src/clinic/cClinic.h"
 #include "character/cCustomers.h"
 #include "cGold.h"
+#include "buildings/house/Onboarding.h"
 #include <vector>
 #include <utility>
 
@@ -212,4 +213,86 @@ TEST_CASE("the temple takes a donation once a week: 25 gold a point up to 200, t
     CHECK(g_Game->gold().ival() == gold - 500);
     g_Game->NextWeek();
     CHECK(g_Game->CanDonateToTemple());
+}
+
+TEST_CASE("the house: a mistress teaches four girls the basics of the sex skills, up to 30") {
+    test_game::sHeadlessGame game;
+    auto& house = *g_Game->buildings().building_with_type(BuildingType::HOUSE);
+    const SKILLS sex_skills[] = {SKILL_NORMALSEX, SKILL_ANAL, SKILL_BDSM, SKILL_BEASTIALITY, SKILL_FOOTJOB,
+                                 SKILL_HANDJOB, SKILL_LESBIAN, SKILL_TITTYSEX, SKILL_ORALSEX, SKILL_GROUP,
+                                 SKILL_PERFORMANCE, SKILL_STRIP};
+    auto mistress = plain_girl(house, JOB_MISTRESS);
+    for (auto stat : {STAT_SPIRIT, STAT_CHARISMA, STAT_CONSTITUTION, STAT_CONFIDENCE}) mistress->set_stat(stat, 100);
+    for (auto skill : sex_skills) mistress->set_skill_direct(skill, 80);
+    REQUIRE(mistress->job_performance(JOB_MISTRESS, false) > 100);
+
+    auto count = [](const sGirl& girl, const std::string& part) {
+        int found = 0;
+        auto& events = girl.GetEvents();
+        for (int i = 0; i < events.GetNumEvents(); ++i) {
+            if (events.GetMessage(i).GetMessage().find(part) != std::string::npos) ++found;
+        }
+        return found;
+    };
+    auto sex_skill_sum = [&](const sGirl& girl) {
+        int sum = 0;
+        for (auto skill : sex_skills) sum += girl.get_skill(skill);
+        return sum;
+    };
+
+    SUBCASE("four students a shift; the fifth practises alone") {
+        std::vector<std::shared_ptr<sGirl>> students;
+        for (int i = 0; i < 5; ++i) {
+            auto student = plain_girl(house, JOB_TRAINING);
+            // below 10 the weekly decay of skills does not touch them
+            for (auto skill : sex_skills) student->set_skill_direct(skill, 5);
+            student->enjoyment(EActivity::FUCKING, -student->enjoyment(EActivity::FUCKING));
+            student->enjoyment(EActivity::TEASING, -student->enjoyment(EActivity::TEASING));
+            students.push_back(student);
+        }
+        g_Game->NextWeek();
+        int alone = 0, gained = 0, used_to_it = 0;
+        for (auto& student : students) {
+            alone += count(*student, "no Mistress available");
+            gained += sex_skill_sum(*student) - 12 * 5;
+            used_to_it += student->enjoyment(EActivity::FUCKING) + student->enjoyment(EActivity::TEASING);
+        }
+        CHECK(alone == 2);      // one in each shift
+        // with her: 1-2 points, +1 for a mistress above 100, so 2-3 a shift; alone 1 a shift
+        CHECK(gained >= 8 * 2 + 2);
+        CHECK(gained <= 8 * 3 + 2);
+        CHECK(used_to_it == 8);  // +1 a shift with the mistress
+    }
+    SUBCASE("nothing above 30: then she learns by working") {
+        auto student = plain_girl(house, JOB_TRAINING);
+        // experienced enough that all her skill caps are above 30
+        student->set_stat(STAT_LEVEL, 5);
+        for (auto stat : {STAT_STRENGTH, STAT_CONSTITUTION, STAT_AGILITY, STAT_CONFIDENCE}) student->set_stat(stat, 50);
+        for (auto skill : sex_skills) student->set_skill_direct(skill, onboarding::SKILL_CAP);
+        for (auto skill : sex_skills) {
+            INFO(std::string(get_skill_name(skill)));
+            REQUIRE(g_Game->get_skill_cap(skill, *student) >= onboarding::SKILL_CAP);
+        }
+        g_Game->NextWeek();
+        CHECK(count(*student, "nothing more to teach") == 2);
+        CHECK(sex_skill_sum(*student) <= 12 * onboarding::SKILL_CAP);
+        // one point below: she gets it back, never more
+        for (auto skill : sex_skills) student->set_skill_direct(skill, onboarding::SKILL_CAP - 1);
+        g_Game->NextWeek();
+        for (auto skill : sex_skills) CHECK(student->get_skill(skill) <= onboarding::SKILL_CAP);
+    }
+    SUBCASE("a girl without experience learns only up to her skill caps, 20 to 25 at level 0") {
+        auto student = plain_girl(house, JOB_TRAINING);
+        REQUIRE(student->level() == 0);
+        // some caps depend on other skills, so fill them up twice
+        for (int pass = 0; pass < 2; ++pass) {
+            for (auto skill : sex_skills) {
+                student->set_skill_direct(skill, std::min(onboarding::SKILL_CAP, g_Game->get_skill_cap(skill, *student)));
+            }
+        }
+        const int before = sex_skill_sum(*student);
+        g_Game->NextWeek();
+        CHECK(count(*student, "needs more experience") == 2);
+        CHECK(sex_skill_sum(*student) <= before);
+    }
 }

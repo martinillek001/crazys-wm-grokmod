@@ -27,6 +27,7 @@
 #include "character/predicates.h"
 #include "jobs/cJobManager.h"
 #include "xml/getattr.h"
+#include "buildings/house/Onboarding.h"
 
 extern const char* const TrainingInteractionId;
 
@@ -118,12 +119,13 @@ MistressJob::MistressJob() : cBasicJob(JOB_MISTRESS, "Mistress.xml") {
 }
 
 void MistressJob::DoWork(cGirlShift& shift) const {
+    // stage 2a: one Mistress teaches up to four girls, however well she works; how well she works decides how fast
+    // they learn (see PracticeJob::DoWork)
+    shift.provide_interaction(TrainingInteractionId, onboarding::STUDENTS_PER_MISTRESS);
     if (shift.performance() > 150) {
-        shift.provide_interaction(TrainingInteractionId, 3);
         shift.add_text("work.good");
     } else {
         shift.add_text("work.normal");
-        shift.provide_interaction(TrainingInteractionId, 2);
     }
 
     if(shift.performance() > 100) {
@@ -212,6 +214,14 @@ namespace {
     }
 }
 
+namespace {
+    /// How far onboarding can take her in this skill: the onboarding cap or, for a girl with little experience, the
+    /// lower skill cap of her level and body.
+    int onboarding_limit(const sGirl& girl, SKILLS skill) {
+        return std::min(onboarding::SKILL_CAP, g_Game->get_skill_cap(skill, girl));
+    }
+}
+
 void PracticeJob::DoWork(cGirlShift& shift) const {
     auto& girl = shift.girl();
     sGirl* mistress = shift.request_interaction(TrainingInteractionId);
@@ -228,8 +238,8 @@ void PracticeJob::DoWork(cGirlShift& shift) const {
         SKILLS skills[] = {SKILL_NORMALSEX, SKILL_ANAL, SKILL_FOOTJOB, SKILL_HANDJOB, SKILL_LESBIAN,
                            SKILL_TITTYSEX, SKILL_ORALSEX, SKILL_PERFORMANCE, SKILL_STRIP};
         for(auto& skill : skills) {
-            if(girl.get_skill(skill) < 50 && girl.is_sex_type_allowed(skill)) {
-                selector.process(&skill, 50 - girl.get_skill(skill));
+            if(girl.get_skill(skill) < onboarding_limit(girl, skill) && girl.is_sex_type_allowed(skill)) {
+                selector.process(&skill, onboarding::SKILL_CAP - girl.get_skill(skill));
             }
         }
 
@@ -238,90 +248,81 @@ void PracticeJob::DoWork(cGirlShift& shift) const {
         if(selector.selection()) {
             auto target = *selector.selection();
             shift.data().EventImage = skill_to_image(target);
-            if(girl.get_skill(target) < 50) {
-                girl.upd_skill(target, 1);
-                shift.data().EventMessage << "\n" << get_skill_name(target) << " + 1";
-            }
+            girl.upd_skill(target, 1);
+            shift.data().EventMessage << "\n" << get_skill_name(target) << " + 1";
         }
     } else {
         mistress->tiredness(2);
 
-        // The mistress trains her. First, settle on a skill to train
+        // The mistress teaches her the basics: a sex skill she allows, is below the onboarding cap and the mistress
+        // knows better than she does. The lower the skill, the more likely it is picked.
         RandomSelector<SKILLS> selector;
         SKILLS skills[] = {SKILL_NORMALSEX, SKILL_ANAL, SKILL_BDSM, SKILL_BEASTIALITY, SKILL_FOOTJOB,
                            SKILL_HANDJOB, SKILL_LESBIAN, SKILL_TITTYSEX, SKILL_ORALSEX, SKILL_GROUP,
                            SKILL_PERFORMANCE, SKILL_STRIP};
-
+        bool anything_left = false;
+        bool held_by_level = false;
         for(auto& skill : skills) {
             if(!girl.is_sex_type_allowed(skill))
                 continue;
-
             int my_value = girl.get_skill(skill);
-            int other_value = mistress->get_skill(skill);
-            float weight = 5;       // base chance
-            // is it important to train that value
-            if(my_value < 20)
-                weight += 5;
-            if(my_value < 50)
-                weight += 5;
-
-            // can I train that value well
-            if(my_value < other_value) {
-                weight += float(other_value - my_value) / 2;
+            if(my_value >= onboarding_limit(girl, skill)) {
+                held_by_level |= my_value < onboarding::SKILL_CAP;
+                continue;
             }
-
-            // don't train values close to skill cap
-            int cap = g_Game->get_skill_cap(skill, girl);
-            if(my_value >= cap - 5) {
-                weight = 2;
-            }
-
-            selector.process(&skill, weight);
+            anything_left = true;
+            if(mistress->get_skill(skill) <= my_value)
+                continue;
+            selector.process(&skill, float(onboarding::SKILL_CAP - my_value));
         }
 
-        // this will always be non-NULL, because SKILL_PERFORMANCE cannot be forbidden
-        SKILLS target = *selector.selection();
-        shift.data().EventImage = skill_to_image(target);
-
-        shift.data().set_var(mSkillId, get_skill_name(target));
-        int my_value = girl.get_skill(target);
-        int other_value = mistress->get_skill(target);
-        if(my_value >= other_value) {
-            shift.add_text("lack-of-skill");
-            girl.exp(5);
-            // if total skill < 50, we still get some update
-            if(girl.get_skill(target) < 50) {
-                girl.upd_skill(target, 1);
-                shift.data().EventMessage << "\n" << get_skill_name(target) << " + 1";
+        girl.exp(5);
+        if(!anything_left) {
+            // she knows the basics of everything she allows (or as much as her experience lets her learn now); from
+            // here on she learns by working
+            shift.add_text(held_by_level ? "held-by-level" : "graduated");
+            shift.data().EventImage = EImageBaseType::PROFILE;
+        } else if(!selector.selection()) {
+            // there is something left to learn, but not from this mistress: she practises the weakest skill alone
+            SKILLS weakest = SKILL_PERFORMANCE;
+            int weakest_room = -1;
+            for(auto& skill : skills) {
+                int room = onboarding_limit(girl, skill) - girl.get_skill(skill);
+                if(girl.is_sex_type_allowed(skill) && room > weakest_room) {
+                    weakest = skill;
+                    weakest_room = room;
+                }
             }
+            shift.data().set_var(mSkillId, get_skill_name(weakest));
+            shift.data().EventImage = skill_to_image(weakest);
+            shift.add_text("lack-of-skill");
+            girl.upd_skill(weakest, 1);
+            shift.data().EventMessage << "\n" << get_skill_name(weakest) << " + 1";
             if(shift.chance(5)) {
-                mistress->upd_skill(target, 1);
+                mistress->upd_skill(weakest, 1);
             }
         } else {
+            SKILLS target = *selector.selection();
+            shift.data().EventImage = skill_to_image(target);
+            shift.data().set_var(mSkillId, get_skill_name(target));
             shift.add_text(std::string("train.") + get_skill_name(target));
-            girl.exp(5);
+
+            int my_value = girl.get_skill(target);
             int perf = mistress->job_performance(JOB_MISTRESS, false);
-            int min_gain = 1;
-            int max_gain = 3;
-            if(my_value < 20 && perf > 75) {
-                min_gain += 1;
-            }
-            if(other_value > 66 && my_value < 40 && perf > 100) {
-                min_gain += 1;
-            }
-
-            if(my_value < 40 && perf > 140) {
-                max_gain += 1;
-            }
-
-            if (girl.has_active_trait(traits::QUICK_LEARNER))     max_gain += 1;
-            else if (girl.has_active_trait(traits::SLOW_LEARNER)) max_gain -= 1;
-
-            max_gain += std::min((other_value - my_value) / 10, 3);
-            int amount = shift.uniform(min_gain, std::max(max_gain, min_gain));
+            int amount = shift.uniform(1, 2);
+            if(perf > 100) amount += 1;
+            if (girl.has_active_trait(traits::QUICK_LEARNER))     amount += 1;
+            else if (girl.has_active_trait(traits::SLOW_LEARNER)) amount -= 1;
+            amount = std::max(1, std::min(amount, onboarding_limit(girl, target) - my_value));
             girl.upd_skill(target, amount);
-
             shift.data().EventMessage << "\n${name}'s " << get_skill_name(target) << " skill increased by " << amount << " points.";
+
+            // and she gets used to the work a bit
+            EActivity activity = (target == SKILL_STRIP || target == SKILL_PERFORMANCE) ? EActivity::TEASING
+                                                                                         : EActivity::FUCKING;
+            if(girl.enjoyment(activity) < onboarding::ENJOYMENT_CAP) {
+                girl.enjoyment(activity, 1);
+            }
         }
     }
 

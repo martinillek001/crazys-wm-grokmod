@@ -1,7 +1,8 @@
 <!DOCTYPE Job SYSTEM "job.dtd">
 <Job ShortName="Prtc" Title="Trainee">
     <Description>
-        She will train to improve her sexual skills. Training can be made much more effective if it is overseen by a Mistress.
+        She will learn the basics of the sex skills, up to 30; above that she learns by working. With a Mistress she
+        learns much faster and gets more used to the work. One Mistress teaches up to 4 girls.
     </Description>
 
     <Config>
@@ -26,6 +27,20 @@
         <Message Name="no-mistress">
             <Text>
                 There was no Mistress available to train ${name}, so she tried practicing her skills on her own.
+            </Text>
+        </Message>
+
+        <Message Name="graduated">
+            <Text>
+                ${mistress} has nothing more to teach ${name}: she knows the basics of everything she is willing to do.
+                From here on she will learn by working.
+            </Text>
+        </Message>
+
+        <Message Name="held-by-level">
+            <Text>
+                ${name} has learned all she can for now. Some of the basics are still beyond her; she needs more
+                experience before ${mistress} can teach her more, so she might as well get it by working.
             </Text>
         </Message>
 
