@@ -63,6 +63,9 @@ public:
     /// Of the customers who want her, about this share pay in the end; the others she or the rules turn away
     /// (measured at grade C). It turns the weekly base of the job into the price of one customer.
     static constexpr double SHARE_SERVED = 0.6;
+    /// The street's price per customer against the brothel's. She serves nearly all the customers she finds, while a
+    /// brothel whore gets about SHARE_SERVED of what she could take, so 0.3 makes the street about half of the brothel.
+    static constexpr double STREET_PRICE = 0.3;
     /// Fame makes her dearer: the price times 1 + fame/45 (x2.1 at fame 50, x3.2 at 100). The whore is the job that
     /// pays best, and a famous one most of all.
     static constexpr double FAME_PRICE_DIVISOR = 45.0;

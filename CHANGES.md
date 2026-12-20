@@ -103,8 +103,9 @@ The jobs and buildings of the study "Velvet Crown – Studie povolání a budov"
   spending at the bar (+10 %); an escort at a table with a dealer brings half again. The study proposed 2 customers a
   whore; that starved the whores and their earnings fell to a fifth of what the job analysis (PR 63) measured, so the
   whore brings her own number.
-* **The street** has customers of its own (2 to 5 by looks and charm, 90 % of them poor, at half price) and does not
-  take the brothel's. 5 % a shift another streetwalker chases her off her corner, 10 % a city guard takes a "fee", 5 %
+* **The street** has customers of its own (2 to 5 by looks and charm, 90 % of them poor, at 30 % of the brothel's
+  price: she serves nearly all she finds, so she earns about half of a brothel whore, 99 against 183 a week at grade
+  C) and does not take the brothel's. 5 % a shift another streetwalker chases her off her corner, 10 % a city guard takes a "fee", 5 %
   a customer recommends her (+1 fame). The rival's men attack 2.5 % of the shifts where a gang guards the girls, 5 %
   without. Her fame no longer counts for the brothel.
 * **The clinic** charges for the therapies (therapy and anger management 150, extreme therapy 200, rehab 250, paid when
@@ -131,7 +132,8 @@ The jobs and buildings of the study "Velvet Crown – Studie povolání a budov"
   (`cRng::seed`). Ten weeks, random new slaves (mostly grade E), gold a week she adds against resting: whore 27-51,
   masseuse 35-55, brothel stripper 62-72, brothel barmaid 40-43, street 12-28; dealer 78-81, escort 112, XXX
   entertainer 64-69, casino stripper 46-48, pianist 43-48, waitress 28-34, barmaid, cook, singer and entertainer
-  18-23. A building of one job measures little now (no customers come for a bar without whores or dealers).
+  18-23 (measured before the street's price fell to 30 %). A building of one job measures little now (no customers
+  come for a bar without whores or dealers).
 * **Left for later:** the courtesan school and the workshop need town lots and screens of their own; the street girls
   still take a room; more events of their own for every job.
 

@@ -292,8 +292,8 @@ void cWhoreJob::HandleCustomer(cGirlShift& shift, sGirl& girl, cBuilding& brothe
     sCustomer Cust = bStreetWork ? sCustomer() : g_Game->GetCustomer(brothel);
     if (bStreetWork) {
         Cust.Setup(shift.chance(90) ? 3 : 2, brothel);
-        // half her price in the brothel, without the bonus for class
-        pay = std::max(1, pay / 2);
+        // a cheaper price than in the brothel (STREET_PRICE), without the bonus for class
+        pay = std::max(1, (int)std::lround(pay * STREET_PRICE));
     }
 
     // `J` check for disease
