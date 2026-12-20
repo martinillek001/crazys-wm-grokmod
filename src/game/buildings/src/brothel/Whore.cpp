@@ -141,7 +141,15 @@ void cWhoreJob::JobProcessing(sGirl& girl, cGirlShift& shift) const {
     
     if (bStreetWork)
     {
-        NumCusts = NumCusts * 2 / 3;
+        // stage 2a: the street has customers of its own, not the brothel's: 2 to 5 a shift by her looks and charm
+        NumCusts = std::min(NumCusts, 2 + int((girl.beauty() + girl.charisma()) * 3 / 200.0 + 0.5));
+        NumCusts = std::max(2, NumCusts);
+        // another girl of the street chases her from her corner
+        if (shift.chance(5)) {
+            NumCusts = std::max(1, NumCusts - 2);
+            shift.data().EventMessage << "Another streetwalker claimed ${name}'s corner and chased her off it; she found "
+                                         "fewer customers in the side streets.\n";
+        }
     }
 
     /*
@@ -154,7 +162,9 @@ void cWhoreJob::JobProcessing(sGirl& girl, cGirlShift& shift) const {
     */
     std::string summary = "";
     auto& ss = shift.data().EventMessage;
-    if (bStreetWork && shift.chance(5))
+    // a gang guarding your businesses keeps the rivals' goons off the streets: half the risk
+    const bool guarded = g_Game->gang_manager().GetGangOnMission(MISS_GUARDING) != nullptr;
+    if (bStreetWork && shift.chance(guarded ? 2.5f : 5.f))
     {
         cRival* rival = g_Game->random_rival();
         if (rival && rival->m_NumGangs > 0)
@@ -195,8 +205,8 @@ void cWhoreJob::JobProcessing(sGirl& girl, cGirlShift& shift) const {
     // WD: Set the limits on the Number of customers a girl can try and fuck
     int LoopCount = std::max(NumCusts * 2, 5);
 
-    // WD: limit to number of customers left
-    if (LoopCount > g_Game->GetNumCustomers()) LoopCount = g_Game->GetNumCustomers();
+    // WD: limit to number of customers left (the street has its own)
+    if (!bStreetWork && LoopCount > g_Game->GetNumCustomers()) LoopCount = g_Game->GetNumCustomers();
 
     std::array<int, NUM_SKILLS> acts{};     // how often she did each act this shift, for the practice
     for (int i = 0; i < LoopCount; i++)    // Go through all customers
@@ -212,13 +222,27 @@ void cWhoreJob::JobProcessing(sGirl& girl, cGirlShift& shift) const {
 
     // WD:    Reduce number of availabe customers for next whore
     int iNum = g_Game->GetNumCustomers();        // WD: Should not happen but lets make sure
-    if (iNum < num_slept_with)    g_Game->customers().AdjustNumCustomers(-iNum);
+    if (bStreetWork)            {}            // the street's customers are not the brothel's
+    else if (iNum < num_slept_with)    g_Game->customers().AdjustNumCustomers(-iNum);
     else                        g_Game->customers().AdjustNumCustomers(-num_slept_with);
+
+    // the street: a guard wants his "fee", and a satisfied customer tells others about her
+    if (bStreetWork && num_slept_with > 0) {
+        if (shift.chance(10)) {
+            int fee = std::min(shift.data().Earnings, shift.uniform(5, 15));
+            shift.data().Earnings -= fee;
+            summary += "A city guard caught ${name} on her corner and let her go for a \"fee\" of " +
+                       std::to_string(fee) + " gold.\n";
+        } else if (shift.chance(5)) {
+            girl.fame(1);
+            summary += "One of her customers from the street was so pleased that he told his friends about ${name}.\n";
+        }
+    }
 
     // End of shift messages
     ss.str("");
     ss << "${name} saw " << num_slept_with << " customers this shift.";
-    if (g_Game->GetNumCustomers() == 0)    { ss << "\n \nThere were no more customers left."; }
+    if (!bStreetWork && g_Game->GetNumCustomers() == 0)    { ss << "\n \nThere were no more customers left."; }
     else if (num_slept_with < NumCusts)        { ss << "\n \nShe ran out of customers who like her."; }
     summary += ss.str();
 
@@ -260,13 +284,14 @@ void cWhoreJob::HandleCustomer(cGirlShift& shift, sGirl& girl, cBuilding& brothe
     bool custout = false;    // if a male customer tries running and gets caught
     bool femalecustcaught = false;    // if a female customer tries running and gets caught
     bool acceptsGirl = false;        // Customer will sleep girl
-    // WD:    Create Customer
-    sCustomer Cust = g_Game->GetCustomer(brothel);
-
     const bool bStreetWork = (shift.data().Job == JOB_WHORESTREETS);
 
+    // WD:    Create Customer; the street's customers are almost all poor (stage 2a)
+    sCustomer Cust = bStreetWork ? sCustomer() : g_Game->GetCustomer(brothel);
     if (bStreetWork) {
-        pay = pay * 2 / 3;
+        Cust.Setup(shift.chance(90) ? 3 : 2, brothel);
+        // half her price in the brothel, without the bonus for class
+        pay = std::max(1, pay / 2);
     }
 
     // `J` check for disease
@@ -522,8 +547,8 @@ void cWhoreJob::HandleCustomer(cGirlShift& shift, sGirl& girl, cBuilding& brothe
     num_slept_with++;
     if (!bStreetWork) brothel.m_Filthiness++;
 
-    // update how happy the customers are on average
-    brothel.m_Happiness += Cust.happiness();
+    // update how happy the customers are on average (the street's customers are not the brothel's)
+    if (!bStreetWork) brothel.m_Happiness += Cust.happiness();
 
     // Time for the customer to fork over some cash
 

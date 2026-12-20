@@ -110,3 +110,41 @@ TEST_CASE("a barmaid serves at most ten customers a shift: without customers she
     CHECK(told_empty);
     CHECK_FALSE(told_full);
 }
+
+TEST_CASE("the street has customers of its own, poorer ones, and does not need the brothel's") {
+    test_game::sHeadlessGame game;
+    auto& brothel = *game.brothel;
+    auto girl = plain_girl(brothel, JOB_WHORESTREETS);
+    girl->set_status(STATUS_SLAVE);
+    for (auto skill : {SKILL_NORMALSEX, SKILL_ORALSEX, SKILL_ANAL, SKILL_HANDJOB, SKILL_TITTYSEX, SKILL_FOOTJOB,
+                       SKILL_GROUP, SKILL_LESBIAN, SKILL_BDSM, SKILL_STRIP}) {
+        girl->set_skill_direct(skill, 50);
+    }
+    girl->set_stat(STAT_BEAUTY, 60);
+    girl->set_stat(STAT_CHARISMA, 60);
+    girl->set_stat(STAT_CONSTITUTION, 60);
+    girl->set_stat(STAT_DIGNITY, -50);
+    girl->set_stat(STAT_LIBIDO, 80);
+    int seen = 0;
+    for (int week = 0; week < 2; ++week) {
+        girl->set_stat(STAT_TIREDNESS, 0);
+        girl->set_stat(STAT_HEALTH, 100);
+        girl->set_stat(STAT_HAPPINESS, 100);
+        girl->set_stat(STAT_OBEDIENCE, 100);
+        brothel.m_Fame = 0;
+        g_Game->NextWeek();
+        auto& events = girl->GetEvents();
+        for (int i = 0; i < events.GetNumEvents(); ++i) {
+            const auto& text = events.GetMessage(i).GetMessage();
+            auto at = text.find(" saw ");
+            if (at == std::string::npos || !std::isdigit((unsigned char)text[at + 5])) continue;
+            seen += std::stoi(text.substr(at + 5));
+        }
+    }
+    // the brothel draws a single customer a shift (she brings none into it), but the street gives her 2 to 5
+    CHECK(seen >= 6);
+    // her fame does not count for the brothel
+    girl->set_stat(STAT_FAME, 90);
+    g_Game->NextWeek();
+    CHECK(brothel.m_Fame < 50);
+}

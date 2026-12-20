@@ -240,8 +240,16 @@ void sBrothel::OnEndWeek() {
     m_Finance.building_upkeep(g_Game->tariff().empty_room_cost(*this));
 
     // update brothel stats
-    if (!girls().empty())
-        m_Fame = (total_fame() / girls().num());
+    // the girls on the street do not count: their customers do not know whom they work for (stage 2a)
+    {
+        int fame = 0, counted = 0;
+        girls().apply([&](sGirl& girl) {
+            if (girl.m_DayJob == JOB_WHORESTREETS && girl.m_NightJob == JOB_WHORESTREETS) return;
+            fame += girl.fame();
+            ++counted;
+        });
+        if (counted > 0) m_Fame = fame / counted;
+    }
     if (m_Happiness > 0 && g_Game->GetNumCustomers())
         m_Happiness = std::min(100, m_Happiness / m_TotalCustomers);
 

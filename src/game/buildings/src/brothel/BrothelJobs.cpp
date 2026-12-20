@@ -2299,5 +2299,5 @@ void RegisterBrothelJobs(cJobManager& mgr) {
     mgr.register_job(std::make_unique<SecurityJob>());
     mgr.register_job(std::make_unique<CatacombJob>());
     mgr.register_job(std::make_unique<cWhoreJob>(JOB_WHOREBROTHEL, "BWhr", "She will whore herself to customers within the building's walls. This is safer but a little less profitable."));
-    mgr.register_job(std::make_unique<cWhoreJob>(JOB_WHORESTREETS, "StWr", "She will whore herself on the streets. It is cheaper work than the brothel and more dangerous, and the poor customers she finds there pay her less."));
+    mgr.register_job(std::make_unique<cWhoreJob>(JOB_WHORESTREETS, "StWr", "She will whore herself on the streets. Cheaper and more dangerous than work in the brothel; she finds her own customers there and does not need the brothel's."));
 }
