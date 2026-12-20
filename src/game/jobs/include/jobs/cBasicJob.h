@@ -26,33 +26,21 @@
 
 #include "cGenericJob.h"
 #include "JobData.h"
+#include "character/willingness.h"
 
 class sImagePreset;
-
-struct sDisobeyData {
-    int Fear     = 0;    /// Chance that she refuses because she is afraid of the job
-    int Dignity  = 0;    /// Chance that she refuses because of her dignity
-    int Hate     = 0;    /// Chance that she refuses because she hates you
-    int Rebel    = 0;    /// Chance that she refuses because of general rebelliousness
-    int Lust     = 0;    /// How much she might want to do this job because she is horny
-
-    // debug help data
-    int FearValue = 0;
-};
-
-float chance_to_disobey(const sDisobeyData& data);
-
 
 class cBasicJob : public cGenericJob {
 public:
     explicit cBasicJob(JOBS job, std::string xml_file = {});
     ~cBasicJob() override;
     double GetPerformance(const sGirl& girl, bool estimate) const override;
-    sDisobeyData calculate_disobey_chance(cGirlShift& shift) const;
-    /// Calculates the refusal chances for `girl`. `basic_enjoyment` is called once, at the point where the
-    /// enjoyment is needed, so that the random number sequence during shift processing stays unchanged.
-    sDisobeyData calculate_disobey_chance(const sGirl& girl, const std::function<int()>& basic_enjoyment) const;
+    /// Her willingness for this job (see willingness.h). Uses no random numbers.
+    willingness::sResult evaluate_willingness(const sGirl& girl) const;
+    /// What the job asks of her: intensity level, extra threshold, danger.
+    const willingness::sDemand& demand() const { return m_Demand; }
     int EstimateRefuseChance(const sGirl& girl) const override;
+    sRefusalEstimate EstimateRefusal(const sGirl& girl) const override;
     /// Chance (0..1) that she masturbates instead of working because she is very horny.
     float horny_refuse_chance(const sGirl& girl) const;
 
@@ -102,7 +90,7 @@ protected:
     cJobPerformance m_PerformanceData;
     cJobGains       m_Gains;
     sJobPleasureData m_Pleasure;
-    sObedienceData   m_Obedience;
+    willingness::sDemand m_Demand;
 
 protected:
     // protected, so derived classes can call the base-class version

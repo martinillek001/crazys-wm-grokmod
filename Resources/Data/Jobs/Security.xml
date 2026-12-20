@@ -6,7 +6,7 @@
 
     <Config DefaultImage="Security" BaseWages="70">
         <Enjoyment BaseEnjoyment="2" PrimaryAction="Fighting"/>
-        <Obedience Difficulty="20" Fear="15" Dignity="80" />
+        <Willingness Level="0" Danger="15"/>
     </Config>
 
     <Gains XP="15" Skill="3">

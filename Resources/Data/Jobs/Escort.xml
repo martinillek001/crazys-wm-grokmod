@@ -6,7 +6,7 @@
 
     <Config DefaultImage="Escort">
         <Enjoyment BaseEnjoyment="-5" PrimaryAction="Social" SecondaryAction="Teasing" />
-        <Obedience Difficulty="35" Fear="10" Dignity="70" />
+        <Willingness Level="1"/>
     </Config>
 
     <Performance>

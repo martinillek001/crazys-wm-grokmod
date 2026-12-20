@@ -6,7 +6,7 @@
 
     <Config DefaultImage="Bunny">
         <Enjoyment BaseEnjoyment="-5" PrimaryAction="Performing" SecondaryAction="Teasing" />
-        <Obedience Difficulty="30" Dignity="65" />
+        <Willingness Level="2"/>
         <WageFunction>
             <Point Performance="245" Wages="155" />
             <Point Performance="185" Wages="95" />

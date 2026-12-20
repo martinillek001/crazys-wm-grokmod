@@ -750,4 +750,8 @@ void cWhoreJob::load_from_xml_internal(const tinyxml2::XMLElement& source, const
     // and reset
     m_Info.ShortName = m_CacheShortName;
     m_Info.Description = m_CacheDescription;
+    // the street is sex with strangers outside, with a higher threshold than the brothel (the study of stage 2)
+    if(job() == JOB_WHORESTREETS) {
+        m_Demand.Extra += 10;
+    }
 }

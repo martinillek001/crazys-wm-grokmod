@@ -6,7 +6,7 @@
 
     <Config DefaultImage="Herd" BaseWages="40" FightingJob="1">
         <Enjoyment BaseEnjoyment="-2" PrimaryAction="Farming" SecondaryAction="Fighting"/>
-        <Obedience Difficulty="30" Fear="33" Dignity="60"/>
+        <Willingness Level="0" Danger="35"/>
         <WageFunction>
             <Point Performance="245" Wages="155" />
             <Point Performance="185" Wages="95" />

@@ -7,7 +7,7 @@
     <Config DefaultImage="dom" Phase="Produce">
         <Filter>HouseTraining</Filter>
         <Enjoyment BaseEnjoyment="5" />
-        <Obedience Difficulty="15" Fear="0" Dignity="80"/>
+        <Willingness Level="0"/>
     </Config>
 
     <Performance>

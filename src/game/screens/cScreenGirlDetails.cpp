@@ -23,6 +23,7 @@
 #include "interface/cWindowManager.h"
 #include "cTariff.h"
 #include "jobs/cJobManager.h"
+#include "character/willingness.h"
 #include "cGangs.h"
 #include "IGame.h"
 #include "CLog.h"
@@ -80,6 +81,11 @@ void cScreenGirlDetails::setup_callbacks()
 
     SetCheckBoxCallback(m_UseAntiPregToggle_id, [this](int on) {
         m_SelectedGirl->m_UseAntiPreg = on;
+    });
+    SetCheckBoxCallback(m_ForcedWorkToggle_id, [this](int on) {
+        // a slave works even against her will, and loses happiness for it
+        m_SelectedGirl->m_ForcedToWork = on;
+        RefreshJobList();
     });
 
     SetSliderCallback(m_HousePercSlider_id, [this](int value) { set_house_percentage(value); });
@@ -151,6 +157,8 @@ void cScreenGirlDetails::init(bool back)
     }
     DisableWidget(m_TakeGoldBtn_id, (m_SelectedGirl->m_Money <= 0));
     SetCheckBox(m_UseAntiPregToggle_id, (m_SelectedGirl->m_UseAntiPreg));
+    SetCheckBox(m_ForcedWorkToggle_id, willingness::is_forced(*m_SelectedGirl));
+    DisableWidget(m_ForcedWorkToggle_id, !willingness::can_be_forced(*m_SelectedGirl));
 
     cBuilding* pBuilding = m_SelectedGirl->m_Building;
     HideWidget(m_ReleaseDungeonBtn_id, m_SelectedGirl->m_DayJob != JOB_INDUNGEON);
@@ -356,9 +364,13 @@ void cScreenGirlDetails::RefreshJobList()
         if (m_SelectedGirl) {
             const auto* job = g_Game->job_manager().get_job((JOBS)i);
             if (job && job->IsJobValid(*m_SelectedGirl, m_EditNightShift)) {
-                int refuse = job->EstimateRefuseChance(*m_SelectedGirl);
-                if (refuse >= 0) {
-                    btext << "  [Refuse " << refuse << "%]";
+                auto refuse = job->EstimateRefusal(*m_SelectedGirl);
+                if (refuse.Forced) {
+                    btext << "  [Forced]";
+                } else if (refuse.Chance >= 0) {
+                    btext << "  [Refuse " << refuse.Chance << "%";
+                    if (!refuse.Reason.empty()) btext << ": " << refuse.Reason;
+                    btext << "]";
                 }
             }
         }

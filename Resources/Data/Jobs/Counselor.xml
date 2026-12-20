@@ -6,7 +6,7 @@
 
     <Config BaseWages="25" Shift="full" DefaultImage="Teacher" Phase="Produce">
         <Enjoyment PrimaryAction="Social" SecondaryAction="Mental"/>
-        <Obedience Difficulty="20" Fear="10" Dignity="80" />
+        <Willingness Level="0"/>
     </Config>
 
     <Performance>

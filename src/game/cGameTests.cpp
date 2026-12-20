@@ -586,8 +586,10 @@ TEST_CASE("estimated refusal chance shown in the job lists") {
     }
 
     SUBCASE("lower obedience means a higher chance to refuse") {
+        // cleaning asks little (level 0 of the willingness), so only an unhappy, disobedient girl refuses it
         girl.set_stat(STAT_PCLOVE, 0);
-        girl.set_stat(STAT_HAPPINESS, 50);
+        girl.set_stat(STAT_SPIRIT, 50);
+        girl.set_stat(STAT_HAPPINESS, 20);
         girl.set_stat(STAT_OBEDIENCE, 80);
         int obedient = cleaning->EstimateRefuseChance(girl);
         girl.set_stat(STAT_OBEDIENCE, 10);
@@ -861,7 +863,8 @@ TEST_CASE("one refuse chance replaces rebelliousness") {
     clear_traits(girl);
     girl.set_stat(STAT_PCLOVE, 0);
     girl.set_stat(STAT_PCFEAR, 0);
-    girl.set_stat(STAT_HAPPINESS, 60);
+    // unhappy, so that a disobedient girl refuses even simple orders (level 0 of the willingness)
+    girl.set_stat(STAT_HAPPINESS, 20);
     girl.set_stat(STAT_SPIRIT, 50);
 
     SUBCASE("obedience drives the chance") {
@@ -878,7 +881,7 @@ TEST_CASE("one refuse chance replaces rebelliousness") {
     }
 
     SUBCASE("love and spirit shift the chance") {
-        girl.set_stat(STAT_OBEDIENCE, 10);
+        girl.set_stat(STAT_OBEDIENCE, 0);
         int neutral = girl.refuse_chance(EActivity::GENERIC);
         girl.set_stat(STAT_PCLOVE, 100);
         CHECK(girl.refuse_chance(EActivity::GENERIC) < neutral);

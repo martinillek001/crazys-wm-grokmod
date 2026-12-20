@@ -6,7 +6,7 @@
 
     <Config Shift="full" BaseWages="100">
         <Enjoyment PrimaryAction="Social" />
-        <Obedience Difficulty="15" Fear="5" Dignity="90" />
+        <Willingness Level="0"/>
     </Config>
 
     <Requirements FreeOnly="1" />

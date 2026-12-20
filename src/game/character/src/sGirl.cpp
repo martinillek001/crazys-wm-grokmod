@@ -1,6 +1,7 @@
 #include <cmath>
 #include "utils/algorithms.hpp"
 #include "character/sGirl.h"
+#include "character/willingness.h"
 #include "CLog.h"
 #include "XmlMisc.h"
 #include "jobs/cJobManager.h"
@@ -128,55 +129,10 @@ std::string stringtolowerj(std::string name)
     return s;
 }
 
-int sGirl::obey_score(EActivity action) const
-{
-    // One measure of how willing she is to do what she is told, mostly driven by obedience.
-    // The job based refuse chance in cBasicJob uses the same ingredients.
-    int score = obedience();
-    score += std::max(0, pclove() - 50) / 5;
-    if (pclove() < 0) score += pclove() / 5;
-    score += std::max(0, pcfear()) / 10;
-    score -= (spirit() - 50) / 5;
-    if (happiness() < 33) score -= 10;
-    if (tiredness() > 80) score -= 10;
-    score += m_Enjoyment[(int)action] / 3;
-    if (is_slave()) score += 5;
-
-    switch (action)
-    {
-    case EActivity::FIGHTING:
-        score += (std::max(combat(), magic()) - 50) / 3;
-        break;
-    case EActivity::FUCKING:
-        score += lust() / 5;
-        break;
-    default:
-        break;
-    }
-
-    if (m_Building)
-    {
-        if (m_Building->matron_on_shift(SHIFT_DAY)) score += 5;
-        if (m_Building->matron_on_shift(SHIFT_NIGHT)) score += 5;
-    }
-    if (g_Game && g_Game->gang_manager().GetGangOnMission(MISS_GUARDING)) score += 5;
-    if (any_active_trait({traits::KIDNAPPED, traits::EMPRISONED_CUSTOMER})) score -= 10;
-
-    if (has_active_trait(traits::RETARDED)) score += 15;
-    if (has_active_trait(traits::MEEK)) score += 10;
-    if (any_active_trait({traits::MIND_FUCKED, traits::DEPENDENT})) score = std::max(score, 60);
-    return score;
-}
-
 int sGirl::refuse_chance(EActivity action, int offset) const
 {
-    if (has_active_trait(traits::BROKEN_WILL)) return 0;
-    float v = static_cast<float>(25 - obey_score(action) - offset) / 20.f;
-    int chance = static_cast<int>(100.f / (std::exp(-v) + 1.f));
-    // same caps as the job refuse chance: below 5% never, above 95% always
-    if (chance < 5) return 0;
-    if (chance > 95) return 100;
-    return chance;
+    // the same willingness as the jobs, at the intensity level of the activity
+    return willingness::evaluate(*this, willingness::demand_for(action, offset)).WillChance;
 }
 
 int sGirl::job_refuse_chance() const
@@ -198,7 +154,13 @@ int sGirl::job_refuse_chance() const
 
 bool sGirl::disobey_check(EActivity action, JOBS job, int offset)
 {
-    int chance = refuse_chance(action, offset);
+    auto result = willingness::evaluate(*this, willingness::demand_for(action, offset));
+    if (job != NUM_JOBS && willingness::is_forced(*this)) {
+        // the player made her work against her will
+        willingness::apply_forced_cost(*this, result);
+        return false;
+    }
+    int chance = result.WillChance;
     bool girl_obeys = !g_Dice.percent(chance);
     if (girl_obeys && chance > 0)                    // there's a price to be paid for relying on love or fear
     {
@@ -476,6 +438,7 @@ bool sGirl::LoadGirlXML(const tinyxml2::XMLElement* pGirl)
 
     // load using antipreg
     pGirl->QueryAttribute("UseAntiPreg", &m_UseAntiPreg);
+    pGirl->QueryAttribute("ForcedToWork", &m_ForcedToWork);
 
     // load withdrawals
     pGirl->QueryIntAttribute("Withdrawals", &tempInt); m_Withdrawals = tempInt; tempInt = 0;
@@ -604,6 +567,7 @@ tinyxml2::XMLElement& sGirl::SaveGirlXML(tinyxml2::XMLElement& elRoot)
     SaveXML(elGirl);        // Save their stats
 
     elGirl.SetAttribute("UseAntiPreg", m_UseAntiPreg);            // save using antipreg
+    if (m_ForcedToWork) elGirl.SetAttribute("ForcedToWork", true); // the player makes her work against her will
     elGirl.SetAttribute("Withdrawals", m_Withdrawals);            // save withdrawals
     elGirl.SetAttribute("Money", m_Money);                        // save money
     elGirl.SetAttribute("AccLevel", m_AccLevel);                // save acom level

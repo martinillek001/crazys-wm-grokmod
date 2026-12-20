@@ -6,7 +6,7 @@
 
     <Config DefaultImage="Masturbate">
         <Enjoyment BaseEnjoyment="-5" PrimaryAction="Performing" SecondaryAction="Fucking" />
-        <Obedience Difficulty="20" Dignity="55" />
+        <Willingness Level="3"/>
         <!-- Not sure which skill to use here -->
         <Pleasure Amount="25" SkillMin="20" BaseValue="5" Skill="Lesbian" />
     </Config>

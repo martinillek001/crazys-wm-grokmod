@@ -7,7 +7,7 @@
     <Config DefaultImage="Piano">
         <Filter>Bar</Filter>
         <Enjoyment PrimaryAction="Performing"/>
-        <Obedience Difficulty="20" Dignity="90" />
+        <Willingness Level="0"/>
         <WageFunction>
             <Point Performance="245" Wages="155" />
             <Point Performance="185" Wages="95" />

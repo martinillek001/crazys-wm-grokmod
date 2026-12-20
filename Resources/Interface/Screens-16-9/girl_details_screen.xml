@@ -38,6 +38,7 @@
 <Button     Name="TakeGoldButton"       Label="Take Gold" Icon="gold" Style="secondary"                    XPos="1096"      YPos="976"      Width="180"     Height="45"     Transparency="true" Tooltip="Take her gold" TooltipText="Take the money she has saved. She may resist, and she will like you less; a free girl much less than a slave."/>
 
 <Checkbox   Name="UseAntiPregToggle"    Text="Use Anti-Preg"                XPos="1440"      YPos="914"      Width="22"      Height="22"     FontSize="15" />
+<Checkbox   Name="ForcedWorkToggle"     Text="Must Work"                    XPos="1440"      YPos="944"      Width="22"      Height="22"     FontSize="15" Tooltip="Must work" TooltipText="Slaves only. She works even when she does not want to, but she loses happiness and fears you more for every shift against her will." />
 <Button     Name="InventoryButton"      Label="Manage Inventory" Icon="items" Style="secondary"                    XPos="844"      YPos="976"      Width="240"     Height="45"     Transparency="true" Tooltip="Items" TooltipText="Give her items or take them away."/>
 
 

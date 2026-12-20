@@ -6,7 +6,7 @@
 
     <Config BaseWages="100"  Shift="full">
         <Enjoyment PrimaryAction="Social" SecondaryAction="Medical" BaseEnjoyment="10"/>
-        <Obedience Difficulty="10" Fear="0" Dignity="100"/>
+        <Willingness Level="0"/>
         <Filter>ArenaStaff</Filter>
     </Config>
 

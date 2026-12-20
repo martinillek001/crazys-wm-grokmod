@@ -9,14 +9,15 @@
 <!ELEMENT Condition EMPTY>
 <!ATTLIST Condition Lower CDATA #IMPLIED Upper CDATA #IMPLIED Attribute CDATA #IMPLIED RequiredTrait CDATA #IMPLIED ForbiddenTrait CDATA #IMPLIED>
 
-<!ELEMENT Config (Filter, Enjoyment, Obedience, Pleasure)>
+<!ELEMENT Config (Filter, Enjoyment, Willingness, Pleasure)>
 <!ATTLIST Config Shift (both|day-only|night-only|full) DefaultImage CDATA #IMPLIED
         Phase (Prepare|Produce|Main|Late) #IMPLIED FightingJob (0|1) #IMPLIED BaseWages CDATA #IMPLIED>
 <!ELEMENT Filter (#PCDATA)>
 <!ELEMENT Enjoyment EMPTY>
 <!ATTLIST Enjoyment PrimaryAction CDATA #IMPLIED SecondaryAction CDATA #IMPLIED BaseEnjoyment CDATA #IMPLIED>
-<!ELEMENT Obedience EMPTY>
-<!ATTLIST Obedience Fear CDATA #IMPLIED Dignity CDATA #IMPLIED Difficulty CDATA #IMPLIED>
+<!-- what the job asks of her: intensity level 0 (service) to 4 (sex), extra threshold, extreme content, danger of combat jobs -->
+<!ELEMENT Willingness EMPTY>
+<!ATTLIST Willingness Level CDATA #IMPLIED Threshold CDATA #IMPLIED Extreme CDATA #IMPLIED Danger CDATA #IMPLIED>
 <!ELEMENT Pleasure EMPTY>
 <!ATTLIST Pleasure Amount CDATA SkillMin CDATA BaseValue CDATA Skill CDATA>
 

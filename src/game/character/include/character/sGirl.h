@@ -124,6 +124,7 @@ struct sGirl : public ICharacter, public std::enable_shared_from_this<sGirl>
     JOBS m_AutoRestNightJob = JOB_UNSET;      // night job to give back after "Auto Rest Girls" (JOB_UNSET if not auto resting)
 
     bool m_UseAntiPreg;                            // if true she will use anit preg measures
+    bool m_ForcedToWork = false;                   // a slave works even against her will, and loses happiness for it
 
     unsigned char m_Withdrawals;                // if she is addicted to something this counts how many weeks she has been off
 
@@ -293,13 +294,14 @@ public:
     bool unequip(const sInventoryItem* item) override;
     bool can_equip(const sInventoryItem* item) const override;
 
-    /// How willing she is to follow orders for this kind of activity. Higher is more obedient.
-    int obey_score(EActivity action) const;
-    /// Chance in percent that she refuses an order of this kind. `offset` is added to her obey score.
-    int refuse_chance(EActivity action, int offset = 30) const;
+    /// Chance in percent that she refuses an order of this kind (see willingness.h). `offset` is added to the
+    /// threshold of the activity's intensity level.
+    int refuse_chance(EActivity action, int offset = 0) const;
     /// Average refuse chance of her current day and night jobs, as shown in the girl lists.
     int job_refuse_chance() const;
-    bool disobey_check(EActivity action, JOBS job=NUM_JOBS, int offset = 30);
+    /// Rolls whether she refuses an order of this kind. For a job (`job` set), a slave the player forces to work
+    /// does not refuse but pays for it with happiness.
+    bool disobey_check(EActivity action, JOBS job=NUM_JOBS, int offset = 0);
 
     void add_tiredness();
 

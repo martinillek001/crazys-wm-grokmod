@@ -6,7 +6,7 @@
 
     <Config DefaultImage="Massage">
         <Enjoyment PrimaryAction="Service" SecondaryAction="Teasing" />
-        <Obedience Difficulty="25" Dignity="80" />
+        <Willingness Level="3"/>
         <WageFunction>
             <Point Performance="245" Wages="155" />
             <Point Performance="185" Wages="95" />

@@ -22,6 +22,7 @@
 
 #include "Constants.h"
 #include "images/sImageSpec.h"
+#include <string>
 #include <vector>
 #include "jobs.h"
 #include "sAttributeCondition.h"
@@ -110,6 +111,15 @@ public:
     /// Estimated chance (in percent) that the girl refuses to work this job in a shift,
     /// or -1 if the job has no refusal check. Does not use random numbers.
     virtual int EstimateRefuseChance(const sGirl& girl) const { return -1; }
+
+    /// The refuse chance with the main reason, for the job lists ("30% - ashamed (dignity)"). `Chance` is -1 if the
+    /// job has no refusal check. Does not use random numbers.
+    struct sRefusalEstimate {
+        int Chance = -1;
+        std::string Reason;     ///< empty when she does not refuse
+        bool Forced = false;    ///< she does not refuse because the player forces her, and is unhappy about it
+    };
+    virtual sRefusalEstimate EstimateRefusal(const sGirl& girl) const { return {EstimateRefuseChance(girl), {}, false}; }
 
     /// Whether a shift on this job counts as work for the obedience system (work habit, praise).
     /// False for free time, treatments and other jobs where she does not really work for you.

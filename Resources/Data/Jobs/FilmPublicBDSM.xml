@@ -6,7 +6,7 @@
 
     <Config DefaultImage="Group_BDSM" MinimumHealth="40" RefuseIfPregnant="1" CanBeForced="1">
         <Enjoyment BaseEnjoyment="-25" PrimaryAction="Fucking" SecondaryAction="Performing" />
-        <Obedience Difficulty="55" Dignity="20" Fear="50" />
+        <Willingness Level="4" Threshold="10" Extreme="true"/>
         <Pleasure Amount="10" SkillMin="66" BaseValue="50" Skill="BDSM" />
     </Config>
 

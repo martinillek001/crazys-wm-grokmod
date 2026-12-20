@@ -97,10 +97,5 @@ struct sJobPleasureData {
     int BaseValue = 0;                          // Base value if there is no lust at all
 };
 
-struct sObedienceData {
-    int MaxDignity = 1000;     /// will more likely refuse if dignity is above this value
-    int Obedience  = 10;       /// The amount of obedience required for her to do the job, if there were no modifiers.
-    int Fear       = -1;       /// How afraid is she of this job.
-};
 
 #endif //WM_JOBDATA_H

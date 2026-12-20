@@ -7,7 +7,7 @@
 
     <Config>
         <Enjoyment BaseEnjoyment="-15" PrimaryAction="Fucking" />
-        <Obedience Difficulty="35" Dignity="50" />
+        <Willingness Level="4"/>
     </Config>
 
     <Gains XP="0" Skill="0">

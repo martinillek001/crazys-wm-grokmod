@@ -6,7 +6,7 @@
 
     <Config DefaultImage="Farm">
         <Enjoyment BaseEnjoyment="-5" PrimaryAction="Physical" SecondaryAction="Service"/>
-        <Obedience Difficulty="20" Fear="0" Dignity="80" />
+        <Willingness Level="0"/>
     </Config>
 
     <Performance>

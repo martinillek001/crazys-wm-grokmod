@@ -6,7 +6,7 @@
 
     <Config BaseWages="100" Shift="full">
         <Enjoyment BaseEnjoyment="10" PrimaryAction="Social" SecondaryAction="Medical"/>
-        <Obedience Difficulty="10" Fear="0" Dignity="100"/>
+        <Willingness Level="0"/>
         <Filter>StudioCrew</Filter>
     </Config>
 

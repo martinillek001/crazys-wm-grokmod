@@ -6,7 +6,7 @@
 
     <Config DefaultImage="Ecchi">
         <Enjoyment BaseEnjoyment="-2" PrimaryAction="Service" SecondaryAction="Social" />
-        <Obedience Difficulty="20" Dignity="75" />
+        <Willingness Level="2"/>
         <WageFunction>
             <Point Performance="245" Wages="155" />
             <Point Performance="185" Wages="95" />

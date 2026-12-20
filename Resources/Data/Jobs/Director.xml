@@ -6,7 +6,7 @@
 
     <Config DefaultImage="Director" BaseWages="75" Phase="Prepare">
         <Enjoyment BaseEnjoyment="5" PrimaryAction="Crafting" SecondaryAction="Social" />
-        <Obedience Difficulty="10" Fear="0" Dignity="95" />
+        <Willingness Level="0"/>
         <Filter>StudioCrew</Filter>
     </Config>
 

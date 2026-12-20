@@ -894,6 +894,11 @@ namespace traits {
         constexpr const char* TAG_DISEASE = "tag:disease";
         constexpr const char* TAG_HARD_ADDICTION = "tag:hard-addiction";
         constexpr const char* TAG_STERILE = "tag:sterile";
+        constexpr const char* WILLING = "willing";
+        constexpr const char* WILLING_1 = "willing:1";
+        constexpr const char* WILLING_2 = "willing:2";
+        constexpr const char* WILLING_3 = "willing:3";
+        constexpr const char* WILLING_4 = "willing:4";
         constexpr const char* WORK_ACTRESS = "work.actress";
         constexpr const char* WORK_ADVERTISING = "work.advertising";
         constexpr const char* WORK_BARMAID = "work.barmaid";
