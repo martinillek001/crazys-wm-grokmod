@@ -617,7 +617,7 @@ void cGame::NextWeek()
     // stage 2c: the moneylender pays the savings their interest (or a debtor defaults) and takes the installment of
     // the loan; four weeks without one bring his assassin
     g_LogFile.info("turn", "Moneylender");
-    moneylender().week_end(gold().total_earned());
+    moneylender().week_end(gold().total_earned(), gold().total_profit());
     moneylender::casino_week();
 
     // update the players gold
@@ -673,6 +673,12 @@ void cGame::CheckRaid()
     // stage 2c: the guard looks for slaves without papers, whatever else they find
     std::stringstream searched;
     const int confiscated = law::search(searched);
+    // stage 2c: when the guard is really after you and finds slaves without papers or signs of torture, you go to court
+    const bool court = suspicion > law::COURT_LEVEL && (confiscated > 0 || law::torture_evidence());
+    if (court) {
+        searched << "\nThe captain takes the case to court.";
+        PushEvent(events::LAW_COURT);
+    }
     /*
     *    if we have a rival influencing things, it might not matter
     *    if the player is squeaky clean
@@ -694,7 +700,7 @@ void cGame::CheckRaid()
     *    he's unlikely to have anything incriminating on
     *    the premises. 20 disposition should see him
     */
-    if (confiscated == 0 && g_Dice.percent(player().disposition() * 5))
+    if (!court && confiscated == 0 && g_Dice.percent(player().disposition() * 5))
     {
         ss << "they pronounce your operation to be entirely in accordance with the law.";
         push_message(ss.str(), COLOR_POSITIVE);

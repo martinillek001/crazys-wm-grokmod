@@ -11,6 +11,9 @@
 #include "Law.h"
 #include "Moneylender.h"
 #include "scripting.h"
+#include "SaveFormat.h"
+#include "cRival.h"
+#include "character/cCustomers.h"
 #include "buildings/cBuildingManager.h"
 #include "cGangs.h"
 #include "cGangManager.hpp"
@@ -700,4 +703,154 @@ TEST_CASE("casino: playing on credit brings more players, more women in debt and
     casino.set_play_on_credit(false);
     casino.load_settings_xml(*el);
     CHECK(casino.play_on_credit());
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+//                                       the court and the rivals
+// ---------------------------------------------------------------------------------------------------------------------
+
+TEST_CASE("court: the fine is ten weeks of profit, at least 2 000, and the suspicion falls to 20 afterwards") {
+    test_game::sHeadlessGame game;
+    sMoneylender& lender = g_Game->moneylender();
+    CHECK(law::court_fine() == law::COURT_MIN_FINE);
+    for (int i = 0; i < 4; ++i) lender.week_end(0, 500);
+    CHECK(law::court_fine() == 5000);
+
+    cPlayer& player = g_Game->player();
+    player.suspicion(90 - player.suspicion());
+    set_gold(10000);
+    std::string text = law::sentence(law::PAY_FINE);
+    CHECK(text.find("5000") != std::string::npos);
+    CHECK(g_Game->gold().ival() == 5000);
+    CHECK(player.suspicion() == law::AFTER_COURT_SUSPICION);
+}
+
+TEST_CASE("court: a girl takes the blame and goes to prison: the dearest slave without papers first") {
+    test_game::sHeadlessGame game;
+    auto legal = std::make_shared<sGirl>(false);
+    legal->set_stat(STAT_HEALTH, 100);
+    legal->set_stat(STAT_BEAUTY, 100);
+    legal->set_slave();
+    game.brothel->add_girl(legal);
+    CHECK(law::scapegoat() == legal.get());
+    auto illegal = std::make_shared<sGirl>(false);
+    illegal->set_stat(STAT_HEALTH, 100);
+    illegal->set_slave();
+    illegal->m_SlaveOrigin = ESlaveOrigin::ILLEGAL;
+    game.brothel->add_girl(illegal);
+    REQUIRE(law::scapegoat() == illegal.get());
+
+    set_gold(1000);
+    const int prisoners = (int)g_Game->GetPrison().num();
+    law::sentence(law::GIVE_GIRL);
+    CHECK(illegal->m_Building == nullptr);
+    CHECK((int)g_Game->GetPrison().num() == prisoners + 1);
+    CHECK_FALSE(illegal->is_slave());
+    CHECK(g_Game->gold().ival() == 1000);
+}
+
+TEST_CASE("court: a bribed judge looks away or closes the biggest brothel for two weeks") {
+    test_game::sHeadlessGame game;
+    auto girl = std::make_shared<sGirl>(false);
+    girl->set_stat(STAT_HEALTH, 100);
+    game.brothel->add_girl(girl);
+    CHECK(law::judge_bribe_chance() >= law::JUDGE_BRIBE_CHANCE);
+    int looked_away = 0, closed = 0;
+    for (int i = 0; i < 200; ++i) {
+        set_gold(100000);
+        law::sentence(law::BRIBE_JUDGE);
+        if (g_Game->gold().ival() == 100000 - law::COURT_MIN_FINE / 2) {
+            ++looked_away;
+        } else {
+            CHECK(g_Game->gold().ival() == 100000 - law::COURT_MIN_FINE / 2 - law::COURT_MIN_FINE);
+            CHECK(game.brothel->closed_weeks() == law::COURT_CLOSED_WEEKS);
+            ++closed;
+        }
+        // the closure ends after two weeks
+        game.brothel->EndWeek();
+        game.brothel->EndWeek();
+        CHECK(game.brothel->closed_weeks() == 0);
+    }
+    MESSAGE("bribed judges: ", looked_away, " looked away, ", closed, " closed the brothel");
+    CHECK(looked_away > 60);
+    CHECK(closed > 60);
+
+    // a closed brothel gets no customers
+    game.brothel->close_for(2);
+    girl->m_DayJob = girl->m_NightJob = JOB_WHOREBROTHEL;
+    g_Game->customers().GenerateCustomers(*game.brothel, true);
+    CHECK(g_Game->GetNumCustomers() == 0);
+}
+
+TEST_CASE("court: a raid at high suspicion that finds signs of torture goes to court") {
+    test_game::sHeadlessGame game;
+    g_Game->gold().cheat();
+    cPlayer& player = g_Game->player();
+    bool court = false;
+    for (int week = 0; week < 40 && !court; ++week) {
+        player.suspicion(100 - player.suspicion());
+        player.suspicion(1, "torture");
+        game.sink->messages.clear();
+        g_Game->NextWeek();
+        court = game.sink->has_message_containing("takes the case to court");
+    }
+    REQUIRE(court);
+    // the headless player pays the fine; the guard calms down
+    CHECK(game.sink->has_message_containing("court's fine"));
+    CHECK(player.suspicion() <= law::AFTER_COURT_SUSPICION + 1);
+}
+
+TEST_CASE("rivals: protection until week 13, and 4 weeks after the first gang, at most until week 26") {
+    CHECK(law::rival_protection_end(-1) == 26);
+    CHECK(law::rival_protection_end(0) == 13);
+    CHECK(law::rival_protection_end(10) == 14);
+    CHECK(law::rival_protection_end(20) == 24);
+    CHECK(law::rival_protection_end(25) == 26);
+
+    CHECK(law::theft_cap(0) == 45);
+    CHECK(law::theft_cap(-500) == 45);
+    CHECK(law::theft_cap(700) == 700);
+    CHECK(law::theft_cap(9000) == 2000);
+
+    CHECK(law::sabotage_cap(0) == 1);
+    CHECK(law::sabotage_cap(15) == 1);
+    CHECK(law::sabotage_cap(40) == 4);
+}
+
+TEST_CASE("rivals: a theft takes at most the average weekly profit") {
+    test_game::sHeadlessGame game;
+    for (int i = 0; i < 4; ++i) g_Game->moneylender().week_end(0, 300);
+    if (g_Game->rivals().GetNumRivals() == 0) g_Game->rivals().CreateRandomRival();
+    cRival* rival = g_Game->rivals().GetRival(0);
+    REQUIRE(rival);
+    for (int i = 0; i < 100; ++i) {
+        set_gold(50000);
+        g_Game->rivals().rivals_plunder_pc_gold(rival);
+        const long taken = 50000 - g_Game->gold().ival();
+        CHECK(taken >= 45);
+        CHECK(taken <= 300);
+    }
+}
+
+TEST_CASE("save format 4: the bank deposit becomes gold on hand and the suspicion is not negative") {
+    tinyxml2::XMLDocument doc;
+    auto* root = doc.NewElement("Root");
+    doc.InsertFirstChild(root);
+    root->SetAttribute("SaveFormat", 3);
+    root->SetAttribute("Bank", 1234);
+    auto* gold = doc.NewElement("Gold");
+    gold->SetAttribute("value", 100.0);
+    root->InsertEndChild(gold);
+    auto* player = doc.NewElement("Player");
+    player->SetAttribute("Suspicion", -30);
+    root->InsertEndChild(player);
+
+    auto report = save_format::upgrade(*root);
+    CHECK(report.From == 3);
+    CHECK(root->IntAttribute("SaveFormat") == 4);
+    CHECK(gold->DoubleAttribute("value") == doctest::Approx(1334));
+    CHECK(root->IntAttribute("Bank") == 0);
+    CHECK(player->IntAttribute("Suspicion") == 0);
+    REQUIRE(report.Notes.size() == 1);
+    CHECK(report.Notes.front().find("moneylender") != std::string::npos);
 }

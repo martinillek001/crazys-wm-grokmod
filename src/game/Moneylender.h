@@ -88,6 +88,10 @@ struct sMoneylender {
     int Missed = 0;         ///< weeks in a row without a payment, see moneylender::EStep
     bool Dead = false;      ///< the assassin came: the game is over
     std::deque<long> Income;    ///< the player's income of the last weeks, the newest first
+    std::deque<long> Profit;    ///< ...and his profit: he knows the player's books (the court and the rivals use it)
+
+    /// The player's average weekly profit over the last `INCOME_WEEKS` weeks (0 without any).
+    long average_profit() const;
 
     /// How much the player may borrow now: 4 times his average weekly income, at least 2 000. Nothing while he owes.
     long limit() const;
@@ -113,7 +117,7 @@ struct sMoneylender {
 
     /// The end of the week: notes the week's income, pays the savings their interest (or loses some of them) and
     /// takes the installment, or moves the player a step closer to the assassin.
-    void week_end(long income);
+    void week_end(long income, long profit = 0);
 
     void save(tinyxml2::XMLElement& el) const;
     void load(const tinyxml2::XMLElement* el);

@@ -27,6 +27,9 @@ namespace events {
     // Moneylender.lua: Assassin
     constexpr const char* MONEYLENDER_ASSASSIN = "moneylender:assassin";
 
+    // Court.lua: Court
+    constexpr const char* LAW_COURT = "law:court";
+
 
 
     // DefaultGirl.xml

@@ -26,6 +26,7 @@
 #include "character/cGirlPool.h"
 #include "character/cPlayer.h"
 #include "character/sGirl.h"
+#include "Moneylender.h"
 #include "traits/ids.h"
 #include "traits/ITraitsCollection.h"
 
@@ -36,6 +37,19 @@ namespace law {
 int weekly_decay(int suspicion) {
     if (suspicion <= 0) return 0;
     return std::min(suspicion, std::max(2, suspicion / 10));
+}
+
+int rival_protection_end(int first_gang_week) {
+    if (first_gang_week < 0) return RIVAL_PROTECTION_MAX;
+    return std::min(RIVAL_PROTECTION_MAX, std::max(RIVAL_PROTECTION_WEEKS, first_gang_week + RIVAL_PROTECTION_AFTER_GANG));
+}
+
+long theft_cap(long average_profit) {
+    return std::max(45L, std::min(2000L, average_profit));
+}
+
+int sabotage_cap(int businesses) {
+    return std::max(1, businesses / 10);
 }
 
 int bribe_factor(int bribe) {
@@ -161,6 +175,83 @@ int search(std::stringstream& ss) {
     }
     ss << ". That costs you another " << fine << " gold in fines.";
     return (int)names.size();
+}
+
+bool torture_evidence() {
+    for (const auto& source : g_Game->player().suspicion_sources(1000)) {
+        if (source.first == "torture") return true;
+    }
+    return false;
+}
+
+long court_fine() {
+    return std::max(COURT_MIN_FINE, COURT_FINE_WEEKS * g_Game->moneylender().average_profit());
+}
+
+sGirl* scapegoat() {
+    sGirl* illegal = nullptr;
+    sGirl* slave = nullptr;
+    auto dearer = [](sGirl* a, sGirl& b) {
+        return !a || g_Game->tariff().slave_sell_price(b) > g_Game->tariff().slave_sell_price(*a);
+    };
+    for (auto& building : g_Game->buildings().buildings()) {
+        building->girls().apply([&](sGirl& girl) {
+            if (girl.is_dead() || !girl.is_slave()) return;
+            if (girl.is_illegal_slave() && dearer(illegal, girl)) illegal = &girl;
+            if (dearer(slave, girl)) slave = &girl;
+        });
+    }
+    return illegal ? illegal : slave;
+}
+
+int judge_bribe_chance() {
+    return std::min(95, JUDGE_BRIBE_CHANCE + std::max(0, g_Game->GetInfluence()));
+}
+
+std::string sentence(int choice) {
+    std::stringstream ss;
+    const long fine = court_fine();
+    sGirl* girl = choice == GIVE_GIRL ? scapegoat() : nullptr;
+    if (choice == GIVE_GIRL && girl) {
+        // she takes the blame and goes to prison, from where you can buy her out later
+        ss << girl->FullName() << " takes the blame and goes to prison. You can buy her out there later.";
+        auto taken = girl->m_Building->remove_girl(girl);
+        if (taken) {
+            if (taken->is_illegal_slave()) {
+                // the court does not give a girl without papers back as a slave
+                taken->remove_status(STATUS_SLAVE);
+                taken->m_SlaveOrigin = ESlaveOrigin::MARKET;
+            }
+            taken->m_DayJob = taken->m_NightJob = JOB_RESTING;
+            g_Game->GetPrison().AddGirl(std::move(taken));
+        }
+    } else if (choice == BRIBE_JUDGE) {
+        const long bribe = fine / 2;
+        g_Game->gold().fines(bribe);
+        if (g_Dice.percent(judge_bribe_chance())) {
+            ss << "The judge pockets your " << bribe << " gold and finds no evidence worth the name.";
+        } else {
+            g_Game->gold().fines(fine);
+            ss << "The judge takes your " << bribe << " gold and fines you " << fine << " gold anyway.";
+            cBuilding* closed = nullptr;
+            for (auto& building : g_Game->buildings().buildings()) {
+                if (building->type() != BuildingType::BROTHEL) continue;
+                if (!closed || building->num_girls() > closed->num_girls()) closed = building.get();
+            }
+            if (closed) {
+                closed->close_for(COURT_CLOSED_WEEKS);
+                ss << " The guard closes " << closed->name() << " for " << COURT_CLOSED_WEEKS
+                   << " weeks: no customers come.";
+            }
+        }
+    } else {
+        g_Game->gold().fines(fine);
+        ss << "You pay the court's fine of " << fine << " gold.";
+    }
+    cPlayer& player = g_Game->player();
+    if (player.suspicion() > AFTER_COURT_SUSPICION) player.suspicion(AFTER_COURT_SUSPICION - player.suspicion());
+    ss << " The guard leaves you alone for a while.";
+    return ss.str();
 }
 
 int papers_cost(sGirl& girl) {

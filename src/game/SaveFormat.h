@@ -38,7 +38,9 @@ namespace save_format {
     /// 2: stage 2a of the rebuild: the casino replaces the community centre and takes over the bar and the gambling
     ///    hall; the strip club and peep show jobs merge into the brothel's; the therapies move to the clinic
     /// 3: stage 2a, the workshop: the crafts of the arena and the farm move to a building of their own
-    constexpr int CURRENT = 3;
+    /// 4: stage 2c, the law, debts and slavery: the bank deposit becomes gold on hand (the moneylender's savings are
+    ///    not safe), the suspicion is no longer negative
+    constexpr int CURRENT = 4;
 
     /// The format of the save with this root element, or -1 if it is not a save of this game.
     int format_of(const tinyxml2::XMLElement& root);

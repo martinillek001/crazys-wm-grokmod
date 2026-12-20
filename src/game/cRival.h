@@ -102,6 +102,7 @@ public:
 private:
     std::vector<std::unique_ptr<cRival>> m_Rivals;
     bool m_PlayerSafe;
+    int m_FirstGangWeek = -1;   ///< stage 2c: the week of the player's first gang, for the rivals' protection
     cDoubleNameList names;
 
     cEvents m_Events;

@@ -66,6 +66,33 @@ namespace law {
     /// the other girls fear you a little more after each torture, at most this much a week
     constexpr int TORTURE_FEAR_PER_WEEK = 3;
 
+    // --- the court -----------------------------------------------------------------------------------------------
+    /// A raid above this suspicion that finds slaves without papers, or torture of the last weeks, ends in court.
+    constexpr int COURT_LEVEL = 60;
+    /// the court's fine: this many weeks of the average profit, at least `COURT_MIN_FINE`
+    constexpr int COURT_FINE_WEEKS = 10;
+    constexpr long COURT_MIN_FINE = 2000;
+    /// a bribed judge looks away with this chance plus your influence (at most 95%)
+    constexpr int JUDGE_BRIBE_CHANCE = 50;
+    /// when the bribe fails, the court closes your biggest brothel for this many weeks
+    constexpr int COURT_CLOSED_WEEKS = 2;
+    /// after the court, the guard leaves you alone for a while
+    constexpr int AFTER_COURT_SUSPICION = 20;
+    enum ECourtChoice { PAY_FINE = 0, GIVE_GIRL = 1, BRIBE_JUDGE = 2 };
+
+    // --- the rivals ---------------------------------------------------------------------------------------------
+    /// The rivals leave the player alone until this week, and also for 4 weeks after his first gang; from week 26
+    /// on, they come anyway.
+    constexpr int RIVAL_PROTECTION_WEEKS = 13;
+    constexpr int RIVAL_PROTECTION_AFTER_GANG = 4;
+    constexpr int RIVAL_PROTECTION_MAX = 26;
+    /// The week from which the rivals may attack, by the week of the first gang (-1: none yet).
+    int rival_protection_end(int first_gang_week);
+    /// What a rival takes at most: the average weekly profit, from 45 to 2 000 gold.
+    long theft_cap(long average_profit);
+    /// How many businesses a rival's sabotage destroys at most: a tenth of them, at least 1.
+    int sabotage_cap(int businesses);
+
     /// How much the suspicion falls this week: a tenth of it, at least 2 (but never below 0).
     int weekly_decay(int suspicion);
 
@@ -106,6 +133,20 @@ namespace law {
     /// After a torture: counts it, may leave lasting traits and scars, raises the suspicion (free girls and illegal
     /// slaves) and scares the other girls. Returns a text about lasting harm, or nothing.
     std::string after_torture(sGirl& girl, bool injured);
+
+    /// Whether a girl was tortured in a way that raised the suspicion (a free girl or an illegal slave) in the last
+    /// four weeks: evidence for the court.
+    bool torture_evidence();
+    /// The court's fine for the player: `COURT_FINE_WEEKS` times the average weekly profit, at least `COURT_MIN_FINE`.
+    long court_fine();
+    /// The girl the player may give up to the court: his dearest slave without papers, or else his dearest slave.
+    sGirl* scapegoat();
+    /// The chance that a bribed judge looks away, in percent.
+    int judge_bribe_chance();
+    /// The court's sentence, as the player chose: pays the fine, gives up the scapegoat (she goes to prison) or
+    /// bribes the judge (half the fine; when it fails, the full fine as well and the biggest brothel is closed for
+    /// two weeks). The suspicion falls to `AFTER_COURT_SUSPICION`. Returns what happened, for the player.
+    std::string sentence(int choice);
 
     /// Explains the suspicion for the office: the raid chance, what raised the suspicion lately and what bribes do.
     std::string explain(int suspicion, int bribe, int rival_influence,

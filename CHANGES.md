@@ -93,6 +93,47 @@ Willingness, growth, performance and earnings of the jobs, as decided in the job
 * **Measurements.** `WhoreMasterTest -tc="measure the earnings curve of the jobs" --no-skip` prints the earnings of
   every brothel job at E, C and A; `WM_YIELD_WEEKS=50` runs the yield measurement over a year.
 
+## Rebuild, stage 2c: the law, debts and slavery
+As decided in the study of enslavement, law and debts (all 7 recommendations accepted). Saves become format 4.
+* **Suspicion is the guard's short-term attention** (`Law.h`). It runs from 0 to 100 (negative values load as 0) and
+  falls by a tenth each week, at least 2. Extortion, theft, kidnapping (+2 a girl), illegal brands, torture of free
+  girls and illegal slaves (+2), deaths in the dungeon (+5, +2 for a legal slave), informers (+10) and gambling on
+  credit (+1 a week) raise it; the office shows what raised it in the last 4 weeks. Above 20 a raid comes with
+  (suspicion - 20)%, which bribes scale by 100 / (100 + bribe): 100 gold a week halve it. Above 60 a raid also
+  arrests half of a gang on a criminal mission. From 30 on, the weekly report warns.
+* **Legal and illegal slaves.** A slave has an origin: bought at the market, debt slave, penal (a customer who hurt a
+  girl, did not pay or spied) or illegal (anyone else you branded). An illegal brand costs a black-market tattoo mage
+  150 gold (free with a torturer of magic 50 or more) and +3 suspicion plus a tenth of her fame. A slave without
+  papers sells for half; papers cost that much at the slave market. A raid finds each illegal slave with 20% (40% in
+  the dungeon), sets her free and fines 300 gold. Freeing an illegal slave who hates you sends her to the guard.
+* **Torture leaves marks.** Each girl counts her tortures. From the third, 20% for a lasting trait (Nervous,
+  Pessimist, Meek, or the loss of Iron Will, Fearless, Optimist); from the sixth, Broken Will for good; a heavy injury
+  scars her. Masochists are spared. The other girls fear you a little more (at most +3 a week).
+* **The court.** A raid above 60 suspicion that finds slaves without papers or torture of the last 4 weeks goes to
+  court (`Court.lua`): pay ten weeks of profit (at least 2,000), give up your dearest slave without papers to prison,
+  or bribe the judge for half of it (50% plus your influence; when it fails you pay the fine as well and your biggest
+  brothel gets no customers for 2 weeks). Afterwards the suspicion is 20.
+* **The moneylender replaces the bank** (`Moneylender.h`, the bank's lot on the town map). He lends up to 4 times
+  your average weekly income (at least 2,000) at 4% a week, paid back in 12 weekly installments; early repayment is
+  free. A missed installment brings a reminder (+10%), then his collector (takes your cash and beats up a gang; a
+  guard gang of 5 or more throws him out), then a last chance, then his assassin: the only way to lose the game. He
+  takes slaves for 70% of their price and empty buildings for half (not your last brothel). Savings earn 1.5% a week
+  instead of 0.2%, but each week a debtor defaults with 3% and 10-30% of the savings are lost; the moneylender then
+  offers the debtor's daughter as a debt slave. The dead `NoMoney.lua` is gone.
+* **Debt slaves** are slaves by law: the daughter of an extorted debtor, the moneylender's debtor's daughter, and the
+  casino's guest who lost more than she has (1 in 8 weeks with a dealer, 1 in 4 on credit) and sells herself for her
+  debt. A casino can let its players **play on credit** (building setup): a fifth more players who stake a fifth more.
+  `GirlLostGamble.lua` is gone: it offered the player girls he already owned.
+* **Rivals** leave you alone until week 13 and for 4 weeks after your first gang, at the latest until week 26 (the
+  report counts down the last 4 weeks). A theft takes at most your average weekly profit (45 to 2,000 gold) and a
+  sabotage at most a tenth of your businesses.
+* **Save format 4.** The bank deposit of an old save becomes gold on hand (the moneylender's savings are not safe),
+  with a note; negative suspicion becomes 0; old slaves count as bought at the market.
+* **Measured** (a headless simulation of 52 weeks, 8 runs, 3 gangs, two runs of it): a clean game 0 raids;
+  extortion with 2 gangs 4.6-5.2 raids a year; extortion, kidnapping, torture and brands 7.1-9.1 raids and 0.25-0.5
+  courts a year, with 8.5-11 of about 22 kidnapped girls confiscated; the same with 100 gold of bribes a week 4.2-6.2
+  raids. `-tc="law measurement*"` guards the order.
+
 ## Rebuild, stage 2b: events of the jobs
 * **Events with an intensity level and a sexual act, in the data.** A `<Text>` or `<Group>` of a job's messages can
   have `Level="0..4"` (service, flirt, teasing, sexual touch, sex) and `Act="..."` (strip, mast, hand, foot, titty,

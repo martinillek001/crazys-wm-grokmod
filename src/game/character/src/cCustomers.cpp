@@ -216,6 +216,7 @@ void cCustomers::GenerateCustomers(cBuilding& brothel, bool Day0Night1)
 
     // TODO Free any existing customers?
     if (brothel.num_girls() == 0) return;    // no girls, no customers
+    if (brothel.closed_weeks() > 0) return;  // stage 2c: closed by the court
 
     std::stringstream ss;
     std::string daynighttime = (Day0Night1 ? "nighttime" : "daytime");

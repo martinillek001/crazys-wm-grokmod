@@ -9,4 +9,6 @@
     <!-- Stage 2c: the moneylender's last warning for an unpaid loan, and his assassin (the end of the game). -->
     <Event Name="moneylender:last-chance" Script="Moneylender.lua" Function="LastChance" />
     <Event Name="moneylender:assassin" Script="Moneylender.lua" Function="Assassin" />
+    <!-- Stage 2c: a raid at high suspicion that found slaves without papers or signs of torture ends in court. -->
+    <Event Name="law:court" Script="Court.lua" Function="Court" />
 </EventMapping>

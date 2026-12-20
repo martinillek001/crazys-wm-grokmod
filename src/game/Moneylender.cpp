@@ -237,9 +237,18 @@ void sMoneylender::missed_week(long due_now) {
     }
 }
 
-void sMoneylender::week_end(long income) {
+long sMoneylender::average_profit() const {
+    if (Profit.empty()) return 0;
+    long total = 0;
+    for (long week : Profit) total += week;
+    return total / (long)Profit.size();
+}
+
+void sMoneylender::week_end(long income, long profit) {
     Income.push_front(income);
     while ((int)Income.size() > INCOME_WEEKS) Income.pop_back();
+    Profit.push_front(profit);
+    while ((int)Profit.size() > INCOME_WEEKS) Profit.pop_back();
 
     savings_week();
 
@@ -271,9 +280,13 @@ void sMoneylender::save(tinyxml2::XMLElement& el) const {
     el.SetAttribute("WeeksLeft", WeeksLeft);
     el.SetAttribute("Overdue", (int64_t)Overdue);
     el.SetAttribute("Missed", Missed);
-    std::string income;
-    for (long week : Income) income += (income.empty() ? "" : " ") + std::to_string(week);
-    el.SetAttribute("Income", income.c_str());
+    auto weeks = [](const std::deque<long>& list) {
+        std::string text;
+        for (long week : list) text += (text.empty() ? "" : " ") + std::to_string(week);
+        return text;
+    };
+    el.SetAttribute("Income", weeks(Income).c_str());
+    el.SetAttribute("Profit", weeks(Profit).c_str());
 }
 
 void sMoneylender::load(const tinyxml2::XMLElement* el) {
@@ -285,9 +298,13 @@ void sMoneylender::load(const tinyxml2::XMLElement* el) {
     el->QueryIntAttribute("WeeksLeft", &WeeksLeft);
     if (el->QueryInt64Attribute("Overdue", &value) == tinyxml2::XML_SUCCESS) Overdue = (long)value;
     el->QueryIntAttribute("Missed", &Missed);
-    if (const char* income = el->Attribute("Income")) {
-        std::stringstream ss(income);
-        long week;
-        while (ss >> week) Income.push_back(week);
-    }
+    auto weeks = [&](const char* name, std::deque<long>& list) {
+        if (const char* text = el->Attribute(name)) {
+            std::stringstream ss(text);
+            long week;
+            while (ss >> week) list.push_back(week);
+        }
+    };
+    weeks("Income", Income);
+    weeks("Profit", Profit);
 }
