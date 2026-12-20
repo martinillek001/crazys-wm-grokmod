@@ -29,6 +29,7 @@
 #include "cGangManager.hpp"
 #include <algorithm>
 #include <array>
+#include <cmath>
 #include "IGame.h"
 #include "events.h"
 #include "jobs/cJobManager.h"
@@ -243,7 +244,8 @@ void cWhoreJob::HandleCustomer(cGirlShift& shift, sGirl& girl, cBuilding& brothe
                                std::array<int, NUM_SKILLS>& acts) const {
     std::stringstream m_FuckMessage;
 
-    int pay = girl.askprice();
+    // her price (the job analysis): the base price and her fame; the act he asks for sets M below
+    int pay = m_CustomerPrice + std::max(0, girl.fame()) / 4;
     int tip = 0;
     bool group = false;                // Group sex flag
     bool knowwife = false;            // if the girl is your daughter and the customer knows this
@@ -285,6 +287,9 @@ void cWhoreJob::HandleCustomer(cGirlShift& shift, sGirl& girl, cBuilding& brothe
         SexType = (SKILLS)Cust.m_SexPref;
     }
 
+
+    // the price times M of her performance in the act he asks for: the skill of the act counts the most
+    pay = std::max(1, (int)std::lround(pay * income::multiplier(act_performance(girl, girl.get_skill(SexType), false))));
 
     // WD:    Consolidate GROUP Sex Calcs here
     //        adjust price by number of parcitipants
@@ -691,19 +696,15 @@ void cWhoreJob::HandleCustomer(cGirlShift& shift, sGirl& girl, cBuilding& brothe
             Cust.m_Money -= 20;
             tip += 20;
         }
-        // if he is happy and has some extra gold he will give a tip
-        if (Cust.m_Money >= 20 && Cust.happiness() > 90)
+        // if he is happy and has some extra gold he will give a tip: a quarter of her price (the job analysis keeps the
+        // tips in step with the price; this tip used to be counted twice)
+        int happy_tip = std::max(1, pay / 4);
+        if (Cust.m_Money >= happy_tip && Cust.happiness() > 90)
         {
-            tip = (int)Cust.m_Money;
-            if (tip > 20)
-            {
-                Cust.m_Money -= 20;
-                tip = 20;
-            }
-            else Cust.m_Money = 0;
+            Cust.m_Money -= happy_tip;
+            tip += happy_tip;
 
-            m_FuckMessage << "\nShe received a tip of " << tip << " gold.";
-            shift.data().Tips += tip;
+            m_FuckMessage << "\nShe received a tip of " << happy_tip << " gold.";
 
             // If the customer is a government official
             if (Cust.m_Official == 1)
@@ -769,5 +770,10 @@ void cWhoreJob::load_from_xml_internal(const tinyxml2::XMLElement& source, const
     // the street is sex with strangers outside, with a higher threshold than the brothel (the study of stage 2)
     if(job() == JOB_WHORESTREETS) {
         m_Demand.Extra += 10;
+    }
+    if(auto* config = source.FirstChildElement("Config")) {
+        if(auto* income_el = config->FirstChildElement("Income")) {
+            m_CustomerPrice = income_el->IntAttribute("Price", m_CustomerPrice);
+        }
     }
 }

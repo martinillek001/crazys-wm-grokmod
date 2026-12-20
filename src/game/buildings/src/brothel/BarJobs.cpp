@@ -39,7 +39,8 @@ cBarCookJob::cBarCookJob() : cSimpleJob(JOB_BARCOOK, "BarCook.xml") {
 
 void cBarCookJob::JobProcessing(sGirl& girl, cGirlShift& shift) const
 {
-    shift.data().Earnings = 15 + (int)m_PerformanceToEarnings((float)shift.performance());
+    // earnings by performance (the job analysis)
+    shift.data().Earnings = performance_income(shift);
 
     //a little pre-game randomness
     shift.add_text("pre-work-text");
@@ -48,9 +49,6 @@ void cBarCookJob::JobProcessing(sGirl& girl, cGirlShift& shift) const
 
     // enjoyed the work or not
     shift_enjoyment(shift);
-
-    int roll_max = cGirls::SocialAppeal(girl) / 4;
-    shift.data().Earnings += shift.uniform(10, 10 + roll_max);
 }
 
 
@@ -69,8 +67,7 @@ void cBarMaidJob::JobProcessing(sGirl& girl, cGirlShift& shift) const {
     auto& brothel = shift.building();
     auto& ss = shift.data().EventMessage;
 
-    int pte = 15 + (int)m_PerformanceToEarnings((float)shift.performance());
-    int drinkssold = pte / 3;
+    double drinkssold = 0;
 
     int fame = 0;                // girl
     int Bhappy = 0, Bfame = 0, Bfilth = 0;    // brothel
@@ -128,7 +125,9 @@ void cBarMaidJob::JobProcessing(sGirl& girl, cGirlShift& shift) const {
 
     add_performance_text(shift);
     roll_e += performance_based_lookup(shift, -7, -3, 0, 3, 7, 10);
-    drinkssold *= performance_based_lookup(shift, 0.8, 0.9, 1.0, 1.1, 1.3, 1.6);
+    // earnings by performance (the job analysis): drinks at 3 gold, of which 1 gold goes to restock the bar, and the
+    // tips below add about a sixth, so what is left is about the base of the job
+    drinkssold = performance_income(shift) / 2.5;
     
     //    Tips and Adjustments        //
 
@@ -271,7 +270,8 @@ void cBarMaidJob::JobProcessing(sGirl& girl, cGirlShift& shift) const {
     int t3 = std::max(0, t0 - (t1+t2));            // 1 tired per 2 drinks
     int tired = std::max(0,(t1/20))+std::max(0,(t2/10))+std::max(0,(t3/2));
 
-    g_Game->gold().bar_income(profit);
+    // the earnings of the drinks already reach the finances of the building through her pay; adding the profit to the
+    // gold here as well counted it twice
 
     //    Finish the shift            //
 
@@ -300,8 +300,6 @@ void cBarWaitressJob::JobProcessing(sGirl& girl, cGirlShift& shift) const {
 
     int fame = 0;
 
-    shift.data().Earnings = 15 + (int)m_PerformanceToEarnings((float)shift.performance());
-
     int HateLove = girl.pclove();
 
     //    Job Performance            //
@@ -311,8 +309,8 @@ void cBarWaitressJob::JobProcessing(sGirl& girl, cGirlShift& shift) const {
     add_performance_text(shift);
     shift.add_text("post-work-text");
 
-    //base tips, aprox 10-20% of base wages
-    shift.data().Tips += (int)(((10 + shift.performance() / 22) * shift.data().Earnings) / 100);
+    // earnings by performance (the job analysis)
+    shift.data().Earnings = performance_income(shift);
 
     //try and add randomness here
     if (check_public_sex(girl, ESexParticipants::ANY, SKILL_STRIP, sPercent(50), true))
@@ -402,10 +400,6 @@ void cBarWaitressJob::JobProcessing(sGirl& girl, cGirlShift& shift) const {
 
     //enjoyed the work or not
     shift_enjoyment(shift);
-
-    int roll_max = cGirls::SocialAppeal(girl);
-    roll_max /= 4;
-    shift.data().Earnings += shift.uniform(10, 10+roll_max);
 }
 
 struct cBarPianoJob : public cSimpleJob {
@@ -423,12 +417,12 @@ void cBarPianoJob::JobProcessing(sGirl& girl, cGirlShift& shift) const {
     const sGirl* singeronduty = random_girl_on_job(shift.building(), JOB_SINGER, shift.is_night_shift());
     std::string singername = (singeronduty ? "Singer " + singeronduty->FullName() + "" : "the Singer");
 
-    shift.data().Earnings = 20;
     int fame = 0;
 
     //    Job Performance            //
 
-    shift.data().Tips = (int)((shift.performance() / 8.0) * ((shift.rng() % std::max(1, cGirls::SocialAppeal(girl)) / 20.0) + (girl.performance() / 5.0)));
+    // earnings by performance (the job analysis), instead of tips that grew with the square of her skill
+    shift.data().Earnings = performance_income(shift);
 
     add_performance_text(shift);
 
@@ -447,12 +441,12 @@ void cBarPianoJob::JobProcessing(sGirl& girl, cGirlShift& shift) const {
         if (shift.performance() < 125)
         {
             ss << "${name} played poorly with " << singername << " making people leave.\n";
-            shift.data().Tips = int(shift.data().Tips * 0.8);
+            shift.data().Earnings = int(shift.data().Earnings * 0.8);
         }
         else
         {
             ss << "${name} played well with " << singername << " increasing tips.\n";
-            shift.data().Tips = int(shift.data().Tips * 1.1);
+            shift.data().Tips += int(shift.data().Earnings * 0.1);
         }
     }
 
@@ -464,13 +458,13 @@ void cBarPianoJob::JobProcessing(sGirl& girl, cGirlShift& shift) const {
     {
         ss << "Some of the patrons abused her during the shift.";
         shift.data().Enjoyment -= shift.uniform(1, 3);
-        shift.data().Tips = int(shift.data().Tips * 0.9);
+        shift.data().Earnings = int(shift.data().Earnings * 0.9);
     }
     else if (roll_b >= 90)
     {
         ss << "She had a pleasant time working.";
         shift.data().Enjoyment += shift.uniform(1, 3);
-        shift.data().Tips = int(shift.data().Tips * 1.1);
+        shift.data().Tips += int(shift.data().Earnings * 0.1);
     }
     else
     {
@@ -484,11 +478,7 @@ void cBarPianoJob::JobProcessing(sGirl& girl, cGirlShift& shift) const {
     // slave girls not being paid for a job that normally you would pay directly for do less work
     if (girl.is_unpaid())
     {
-        shift.data().Earnings = 0;
-        shift.data().Tips = int(shift.data().Tips * 0.9);
-    }
-    else
-    {
+        shift.data().Earnings = int(shift.data().Earnings * 0.9);
     }
 }
 
@@ -509,8 +499,6 @@ void cBarSingerJob::JobProcessing(sGirl& girl, cGirlShift& shift) const
     int happy = 0, fame = 0;
     EImageBaseType imagetype = EImageBaseType::SINGING;
 
-    shift.data().Earnings = 15 + (int)m_PerformanceToEarnings((float)shift.performance());
-
     const sGirl* pianoonduty = random_girl_on_job(*girl.m_Building, JOB_PIANO, shift.is_night_shift());
     std::string pianoname = (pianoonduty ? "Pianist " + pianoonduty->FullName() + "" : "the Pianist");
 
@@ -520,8 +508,8 @@ void cBarSingerJob::JobProcessing(sGirl& girl, cGirlShift& shift) const
 
     add_performance_text(shift);
 
-    //base tips, aprox 5-30% of base wages
-    shift.data().Tips += (int)(((5 + shift.performance() / 8) * shift.data().Earnings) / 100);
+    // earnings by performance (the job analysis)
+    shift.data().Earnings = performance_income(shift);
 
     //try and add randomness here
     shift.add_text("post-work-text");
@@ -545,9 +533,6 @@ void cBarSingerJob::JobProcessing(sGirl& girl, cGirlShift& shift) const
 
     shift.building().m_Fame += fame;
     shift.building().m_Happiness += happy;
-
-    int roll_max = cGirls::SocialAppeal(girl) / 4;
-    shift.data().Earnings += shift.uniform(10, 10 + roll_max);
 }
 
 void RegisterBarJobs(cJobManager& mgr) {

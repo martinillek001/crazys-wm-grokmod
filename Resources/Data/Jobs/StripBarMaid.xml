@@ -7,14 +7,9 @@
     <Config DefaultImage="Ecchi">
         <Enjoyment BaseEnjoyment="-2" PrimaryAction="Social" SecondaryAction="Service"/>
         <Willingness Level="2"/>
-        <WageFunction>
-            <Point Performance="245" Wages="155" />
-            <Point Performance="185" Wages="95" />
-            <Point Performance="145" Wages="55" />
-            <Point Performance="100" Wages="15" />
-            <Point Performance="70" Wages="-5" />
-            <Point Performance="0" Wages="-15" />
-        </WageFunction>
+        <!-- earnings (the job analysis): the base is what she earns in a week at grade C; a shift earns half of it
+             times M(performance): E 0.25, C 1, A 2, S 3 -->
+        <Income Base="70"/>
     </Config>
 
     <Performance>
@@ -26,9 +21,7 @@
 
         <Mod>work.barmaid</Mod>
 
-        <Trait Name="Psychic" Value="10"/>
         <Trait Name="Great Arse" Value="5"/>
-        <Trait Name="Shy" Value="-10"/>
     </Performance>
 
     <Gains XP="20" Skill="0">

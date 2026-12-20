@@ -19,6 +19,7 @@
 
 #include <cmath>
 #include <algorithm>
+#include <array>
 #include <utility>
 #include "JobData.h"
 #include "character/sGirl.h"
@@ -213,6 +214,27 @@ void cJobGains::apply(cGirlShift& shift) const {
     }
 
     gain_traits(shift);
+}
+
+namespace income {
+    double multiplier(double performance) {
+        static constexpr std::array<std::pair<double, double>, 8> CURVE = {{
+            {0, 0.1}, {40, 0.25}, {70, 0.55}, {100, 1.0}, {145, 1.5}, {185, 2.0}, {245, 3.0}, {350, 4.0}
+        }};
+        if(performance <= CURVE.front().first) return CURVE.front().second;
+        for(std::size_t i = 1; i < CURVE.size(); ++i) {
+            if(performance <= CURVE[i].first) {
+                auto [x0, y0] = CURVE[i - 1];
+                auto [x1, y1] = CURVE[i];
+                return y0 + (y1 - y0) * (performance - x0) / (x1 - x0);
+            }
+        }
+        return CURVE.back().second;
+    }
+
+    int shift_income(int weekly_base, double performance) {
+        return static_cast<int>(std::lround(weekly_base * multiplier(performance) / 2.0));
+    }
 }
 
 namespace practice {

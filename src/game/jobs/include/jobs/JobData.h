@@ -82,6 +82,17 @@ struct sTraitChange {
     std::vector<sChangeAmount> ChangeAmounts;
 };
 
+/**
+ * Earnings by performance (the job analysis): one curve M for all jobs. M is 1 at grade C (100), a quarter at E (40),
+ * 2 at A (185), 3 at S (245) and 4 at I (350); between the points it is a straight line. A job earns its base at grade C
+ * (per week, two shifts) times M.
+ */
+namespace income {
+    double multiplier(double performance);
+    /// the earnings of one shift: half the weekly base at grade C, times M
+    int shift_income(int weekly_base, double performance);
+}
+
 /*!
  * \brief Growth by practice (the job analysis before stage 2a).
  * \details She gets better at what she does: quickly while she is bad at it, slowly once she is good, and never in big

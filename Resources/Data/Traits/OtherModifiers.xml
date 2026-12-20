@@ -667,5 +667,52 @@
         <Trait Name="Whore" Value="20" />
         <Trait Name="Virgin" Value="-15" />                 <!-- until her first time -->
     </Modifier>
+
+    <!-- Growth by practice (the job analysis): the experts learn their skill half again as fast; the multiplier of a
+         skill is 1 + practice:<skill> / 100 (practice::multiplier in JobData.cpp) -->
+    <Modifier Name="practice:Performance">
+        <Trait Name="Singer" Value="50" />
+        <Trait Name="Beautiful Voice" Value="50" />
+    </Modifier>
+    <Modifier Name="practice:Service">
+        <Trait Name="Waitress" Value="50" />
+        <Trait Name="Maid" Value="50" />
+    </Modifier>
+    <Modifier Name="practice:Brewing">
+        <Trait Name="Mixologist" Value="50" />
+    </Modifier>
+    <Modifier Name="practice:Cooking">
+        <Trait Name="Chef" Value="50" />
+    </Modifier>
+    <Modifier Name="practice:NormalSex">
+        <Trait Name="Whore" Value="50" />
+    </Modifier>
+    <Modifier Name="practice:Anal">
+        <Trait Name="Whore" Value="50" />
+    </Modifier>
+    <Modifier Name="practice:OralSex">
+        <Trait Name="Whore" Value="50" />
+    </Modifier>
+    <Modifier Name="practice:TittySex">
+        <Trait Name="Whore" Value="50" />
+    </Modifier>
+    <Modifier Name="practice:Handjob">
+        <Trait Name="Whore" Value="50" />
+    </Modifier>
+    <Modifier Name="practice:Footjob">
+        <Trait Name="Whore" Value="50" />
+    </Modifier>
+    <Modifier Name="practice:Group">
+        <Trait Name="Whore" Value="50" />
+    </Modifier>
+    <Modifier Name="practice:Lesbian">
+        <Trait Name="Whore" Value="50" />
+    </Modifier>
+    <Modifier Name="practice:BDSM">
+        <Trait Name="Whore" Value="50" />
+    </Modifier>
+    <Modifier Name="practice:Beastiality">
+        <Trait Name="Whore" Value="50" />
+    </Modifier>
 </TraitMods>
 

@@ -3,6 +3,8 @@
  * exception) stops the shift of the girl, and before stage 1 some job texts did that every week.
  */
 
+#include <algorithm>
+#include <cstdlib>
 #include <functional>
 #include <memory>
 #include <sstream>
@@ -14,6 +16,7 @@
 #include "character/sGirl.h"
 #include "character/cGirlPool.h"
 #include "jobs/cJobManager.h"
+#include "jobs/IGenericJob.h"
 #include "buildings/studio/cMovieStudio.h"
 #include "buildings/src/arena/cArena.h"
 #include "buildings/src/centre/cCentre.h"
@@ -98,7 +101,11 @@ TEST_CASE("every job works ten weeks without an error") {
 // For each job, five girls (slaves, then free girls) and a cleaner work ten weeks in a new brothel, six times.
 // The table shows the player's gold per week (negative: the job costs more than it brings), the fame and level the
 // girls reach and how many of the five still work the job at the end.
+// The job analysis: the girls learn by practice, so the yield grows; WM_YIELD_WEEKS=50 measures a year instead of the
+// ten weeks.
 TEST_CASE("measure the yield of the brothel jobs" * doctest::skip()) {
+    const char* weeks_env = std::getenv("WM_YIELD_WEEKS");
+    const int weeks = weeks_env ? std::max(1, std::atoi(weeks_env)) : WEEKS;
     const std::vector<JOBS> jobs = {
             JOB_RESTING, JOB_WHOREBROTHEL, JOB_WHORESTREETS, JOB_ESCORT, JOB_BARMAID, JOB_WAITRESS, JOB_SINGER,
             JOB_PIANO, JOB_BARCOOK, JOB_DEALER, JOB_ENTERTAINMENT, JOB_XXXENTERTAINMENT, JOB_WHOREGAMBHALL,
@@ -120,8 +127,8 @@ TEST_CASE("measure the yield of the brothel jobs" * doctest::skip()) {
                     if (slave) girl.set_status(STATUS_SLAVE); else girl.remove_status(STATUS_SLAVE);
                 });
                 const long start = g_Game->gold().ival();
-                for (int week = 0; week < WEEKS; ++week) g_Game->NextWeek();
-                gold += (g_Game->gold().ival() - start) / double(WEEKS);
+                for (int week = 0; week < weeks; ++week) g_Game->NextWeek();
+                gold += (g_Game->gold().ival() - start) / double(weeks);
                 brothel.girls().apply([&](sGirl& girl) {
                     if (girl.m_DayJob != job && girl.m_PrevDayJob != job) return;
                     fame += girl.fame();
@@ -135,6 +142,90 @@ TEST_CASE("measure the yield of the brothel jobs" * doctest::skip()) {
             row << name << '\t' << (slave ? "slaves" : "free") << '\t'
                 << gold / RUNS << '\t' << (remaining ? fame / remaining : 0.0) << '\t'
                 << (remaining ? level / remaining : 0.0) << '\t' << remaining / RUNS;
+            MESSAGE(row.str());
+        }
+    }
+}
+
+// Not run with the other tests: it measures, it does not check. Run it to see the earnings curve of the job analysis:
+//   WhoreMasterTest -tc="measure the earnings curve of the jobs" --no-skip
+// For each job, three slaves at the grades E, C and A (all inputs of her performance set to the same value) work eight
+// weeks beside six resting girls; the table shows what the job earns per girl and week (the player's gold and her
+// share), against the same girls resting. The job analysis expects E a quarter of C and A twice C.
+TEST_CASE("measure the earnings curve of the jobs" * doctest::skip()) {
+    const std::vector<JOBS> jobs = {
+            JOB_WHOREBROTHEL, JOB_WHORESTREETS, JOB_MASSEUSE, JOB_BROTHELSTRIPPER, JOB_PEEP, JOB_SLEAZYBARMAID,
+            JOB_BARMAID, JOB_WAITRESS, JOB_SINGER, JOB_PIANO, JOB_BARCOOK, JOB_DEALER, JOB_ENTERTAINMENT,
+            JOB_XXXENTERTAINMENT, JOB_BARSTRIPPER, JOB_SLEAZYWAITRESS, JOB_ESCORT};
+    const std::vector<std::pair<const char*, int>> grades = {{"E", 40}, {"C", 100}, {"A", 185}};
+    constexpr int CURVE_WEEKS = 8;
+    constexpr int CURVE_RUNS = 3;
+    auto set_inputs = [](sGirl& girl, const IGenericJob& job, int value) {
+        // the inputs of her performance: everything the job looks at, and the sex skills for the whore
+        for (auto stat : {STAT_BEAUTY, STAT_CHARISMA, STAT_INTELLIGENCE, STAT_AGILITY, STAT_CONFIDENCE,
+                          STAT_CONSTITUTION, STAT_STRENGTH, STAT_REFINEMENT}) girl.set_stat(stat, value);
+        for (int skill = 0; skill < NUM_SKILLS; ++skill) girl.set_skill_direct(static_cast<SKILLS>(skill), value);
+        (void)job;
+    };
+    MESSAGE("job\tgrade\tperformance\tgold/girl/week");
+    for (JOBS job : jobs) {
+        for (auto [grade, target] : grades) {
+            double gold = 0, performance = 0;
+            std::string name;
+            for (int run = 0; run < CURVE_RUNS; ++run) {
+                for (bool working : {true, false}) {
+                    test_game::sHeadlessGame game;
+                    name = g_Game->job_manager().get_job_name(job);
+                    const auto& the_job = *g_Game->job_manager().get_job(job);
+                    auto& brothel = *game.brothel;
+                    brothel.m_NumRooms = 30;
+                    for (int i = 0; i < 6; ++i) add_worker(brothel, JOB_RESTING, 90 + i);
+                    std::vector<sGirl*> test_girls;
+                    std::vector<int> values;
+                    for (int i = 0; i < 3; ++i) {
+                        add_worker(brothel, working ? job : JOB_RESTING, i + 1);
+                        sGirl* girl = nullptr;
+                        brothel.girls().apply([&](sGirl& g) { if (!girl && (g.m_DayJob == (working ? job : JOB_RESTING))
+                                                                    && std::find(test_girls.begin(), test_girls.end(), &g) == test_girls.end()
+                                                                    && g.FullName().find(std::to_string(i + 1)) != std::string::npos) girl = &g; });
+                        REQUIRE(girl);
+                        girl->set_status(STATUS_SLAVE);
+                        girl->set_stat(STAT_LEVEL, 0);
+                        int lo = 0, hi = 100;
+                        for (int step = 0; step < 10; ++step) {
+                            int mid = (lo + hi) / 2;
+                            set_inputs(*girl, the_job, mid);
+                            if (the_job.GetPerformance(*girl, true) < target) lo = mid; else hi = mid;
+                        }
+                        test_girls.push_back(girl);
+                        values.push_back(hi);
+                    }
+                    const long start = g_Game->gold().ival();
+                    long money = 0;
+                    for (auto* girl : test_girls) money -= girl->m_Money;
+                    for (int week = 0; week < CURVE_WEEKS; ++week) {
+                        for (std::size_t i = 0; i < test_girls.size(); ++i) {
+                            auto* girl = test_girls[i];
+                            set_inputs(*girl, the_job, values[i]);
+                            girl->set_stat(STAT_LEVEL, 0);
+                            girl->set_stat(STAT_OBEDIENCE, 100);
+                            girl->set_stat(STAT_HAPPINESS, 90);
+                            girl->set_stat(STAT_HEALTH, 100);
+                            girl->set_stat(STAT_TIREDNESS, 0);
+                            girl->set_stat(STAT_DIGNITY, -30);
+                            if (working) performance += the_job.GetPerformance(*girl, true);
+                        }
+                        g_Game->NextWeek();
+                    }
+                    for (auto* girl : test_girls) money += girl->m_Money;
+                    double per_girl_week = double(g_Game->gold().ival() - start + money) / CURVE_WEEKS / test_girls.size();
+                    gold += working ? per_girl_week : -per_girl_week;
+                }
+            }
+            std::stringstream row;
+            row << std::fixed;
+            row.precision(0);
+            row << name << '\t' << grade << '\t' << performance / (CURVE_RUNS * CURVE_WEEKS * 3) << '\t' << gold / CURVE_RUNS;
             MESSAGE(row.str());
         }
     }

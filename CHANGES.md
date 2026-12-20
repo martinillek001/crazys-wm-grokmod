@@ -38,6 +38,48 @@ Implemented by Whoremaster (PRs #1-#5).
 * **Balance can be measured.** `WhoreMasterTest -tc="measure the yield of the brothel jobs" --no-skip` prints the
   gold a week, fame and level of every brothel job (slaves and free girls), as in the rebuild analysis.
 
+## Rebuild, step 2-0 and the job analysis (before stage 2a)
+Willingness, growth, performance and earnings of the jobs, as decided in the job analysis of 20 December.
+* **Girls learn from their work again (step 2-0).** The post shift of the jobs did not run, so no job gave experience,
+  skills or the traits of `<GainTrait>`/`<LoseTrait>`, and the pay summary came from the building instead. The post
+  shift runs again (an error in one girl's post shift no longer stops the building), the pay is counted once, and the
+  job's gains come before the level-up of the week. Old saves keep their girls; from now on they also gain and lose
+  the job traits (Mixologist, Shy, ...).
+* **One willingness for every job and order** (`character/willingness.h`). W = 0.6 Obedience + 0.2 Happiness +
+  0.15 max(Love, Fear) - (Spirit - 50)/5 + Enjoyment/3 + traits (`willing`, `willing:<level>`), -10 when exhausted,
+  lust from level 3. A job asks for an intensity level 0-4 (`<Willingness Level Threshold Extreme Danger/>`; the
+  thresholds are 15/30/45/60/70, dignity counts from level 2, extreme content +15, the street +10). Each missing point
+  is 3% refusal, at most 90%. Combat jobs check courage against their danger. The job picker and the girl's job list
+  show the chance and the main reason ("ashamed (dignity)", "unhappy (happiness)", ...). A slave can be set to
+  **Must Work** (girl details): she does not refuse, but each missing point costs 0.2 happiness and adds 0.1 fear.
+  Fear bonuses of the traits counted twice; fixed.
+* **Growth by practice** (`practice::` in `JobData.h`). A shift adds min(MaxGain, Rate (Limit - value)/100): the main
+  skill of the job 2.5 up to 90 (at most 1.5 a shift), the other attributes 0.6 up to 70. So she learns quickly while
+  she is bad at it, slowly once she is good, and never in big jumps. Quick Learner x1.5, Slow Learner x0.6, the experts
+  x1.5 for their skill (`practice:<skill>` modifiers). The main skill is not held back by the level cap. The whore
+  practises the act she did most.
+* **Performance.** The level adds 3 a level up to level 10 (+30). The direct bonuses of traits count up to +30
+  together, penalties in full. So the scale ends at 260, and S (245) needs every input near 100, level 10 and an
+  expert trait. New weights put the main skill first (masseuse, strippers, barmaids, cook, pianist, XXX entertainer,
+  escort, dealer, cleaners); the whore has a performance (skill of the act 3, beauty 2, charisma 1, constitution 1).
+* **Earnings by performance.** One curve M for all jobs: E 0.25, C 1, A 2, S 3 (`income::multiplier`). A job earns its
+  base at grade C a week (`<Income Base=""/>`): whore 170 (per customer `<Income Price="30"/>` plus fame/4, times M of
+  the act), stripper 130, escort 150, dealer 140, masseuse, peep show, XXX entertainer and club stripper 100, barmaid 80,
+  the other bar and club jobs 70. This replaces the wage curves, the tips that were a share of the pay, the random
+  extra gold and the pianist's tips that grew with the square of her skill. Extra events stay extra (a happy ending,
+  sex in a private show are half a shift). The barmaid's drinks were also added to the gold directly (counted twice),
+  and the whore's happy tip was counted twice; both fixed.
+* **Traits where they describe the work.** Psychic only at the card table (+20); Quick/Slow Learner, Meek and the
+  general charm traits (Charismatic, Charming, Cute, Cool Person) no longer give direct bonuses (they work through the
+  stats); Elegant counts for the pianist and the escort, Sexy Air for the strippers and the XXX entertainer;
+  Aggressive -15 only where she serves guests, +15 for security; Clumsy -20 serving and cooking, -10 stripping, 0 for
+  music; Alcoholic -30 at the bar, -10 elsewhere; Shy -10 on the stage; Nymphomaniac +20 for the whore; Exhibitionist
+  +15 for the stripper; Agile, Fleet of Foot and Maid +10 for the waitresses; the Whore trait no longer lowers beauty
+  and charisma. New trait **Beautiful Voice**, the opposite of Tone Deaf: +25 for the singer, +15 cap of Performance,
+  learns singing x1.5.
+* **Measurements.** `WhoreMasterTest -tc="measure the earnings curve of the jobs" --no-skip` prints the earnings of
+  every brothel job at E, C and A; `WM_YIELD_WEEKS=50` runs the yield measurement over a year.
+
 ## Features
 * **Charisma and Beauty have separate roles.** Beauty is how she looks, Charisma is how she talks and charms.
   Stripping, peep shows and the film sex scenes now weigh looks first; advertising, customer service, the hall

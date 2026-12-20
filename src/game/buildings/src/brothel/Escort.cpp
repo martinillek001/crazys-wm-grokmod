@@ -501,8 +501,12 @@ void cEscortJob::JobProcessing(sGirl& girl, cGirlShift& shift) const {
     };
 
 
-    // work out the pay between the house and the girl
-    shift.data().Earnings = (int)(girl.askprice() * cust_type * cust_wealth);
+    // work out the pay between the house and the girl: earnings by performance (the job analysis). Fame brings better
+    // clients (deadbeat 1, commoner 1.1, regular 1.2) and a good date pays more (bad 0, neutral 1, good 1.1, best 1.2);
+    // both are small, because her performance already counts in M.
+    double client_factor = 0.9 + cust_type / 10.0;
+    double date_factor = cust_wealth <= 0 ? 0.0 : 1.0 + (cust_wealth - 1.0) / 5.0;
+    shift.data().Earnings = (int)(performance_income(shift) * client_factor * date_factor);
     // m_Tips = (jobperformance > 0) ? (rng%jobperformance) * cust_type * cust_wealth : 0;
     ss << "\n \n${name} receives " << shift.data().Earnings << " in payment for her work as an Escort for a " << cust_type_text << " client. Her fame as an Escort has changed by " << fame << ".";
 

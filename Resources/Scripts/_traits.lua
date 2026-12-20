@@ -140,6 +140,7 @@
 --- @field WIDE_BOTTOM string She can be rightfully proud of her large, shapely hips and equally juicy thighs.
 --- @field DIFFERENT_COLORED_EYES string Her eyes are different colors.
 --- @field STRANGE_EYES string Her eyes are unusual in some way.
+--- @field BEAUTIFUL_VOICE string Her voice is clear and warm; people stop talking when she sings.
 --- @field INVERTED_NIPPLES string She has inverted nipples.
 --- @field PERKY_NIPPLES string She has perky nipples.
 --- @field PUFFY_NIPPLES string Her nipples are puffy.

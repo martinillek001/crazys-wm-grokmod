@@ -8,6 +8,9 @@
     <Config>
         <Enjoyment BaseEnjoyment="-15" PrimaryAction="Fucking" />
         <Willingness Level="4"/>
+        <!-- earnings (the job analysis): a customer pays her price (the base here plus a quarter of her fame, more from
+             rich clients for refinement) times M(performance of the act he asked for): E 0.25, C 1, A 2, S 3 -->
+        <Income Price="30"/>
     </Config>
 
     <!-- performance of one act (the job analysis): the skill of the act the customer asks for, weight 3 (added in the
@@ -16,6 +19,7 @@
         <Factor Stat="Beauty" Weight="2"/>
         <Factor Stat="Charisma" Weight="1"/>
         <Factor Stat="Constitution" Weight="1"/>
+        <Trait Name="Nymphomaniac" Value="20"/> <!-- the job analysis -->
     </Performance>
 
     <Gains XP="0" Skill="0">

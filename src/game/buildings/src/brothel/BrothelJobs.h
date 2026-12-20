@@ -60,6 +60,8 @@ public:
     /// Her performance for one act: the skill of the act (weight 3), beauty 2, charisma 1, constitution 1.
     double act_performance(const sGirl& girl, int act_skill, bool estimate) const;
     static constexpr float ACT_SKILL_WEIGHT = 3.f;
+    /// the price of one customer at grade C before her fame, from <Income Price=""/> (the job analysis)
+    int m_CustomerPrice = 25;
 private:
     void load_from_xml_internal(const tinyxml2::XMLElement& source, const std::string& file_name) override;
     void HandleCustomer(cGirlShift& shift, sGirl& girl, cBuilding& brothel, int& num_slept_with, int& oral_score,

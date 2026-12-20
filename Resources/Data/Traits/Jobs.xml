@@ -455,9 +455,9 @@
     <Trait InheritChance="0" Name="Whore" RandomChance="1" Type="Physical">
         <description>This girl has serviced thousands of customers, willingly or unwillingly. That has put a toll on her body.</description>
         <Modifiers>
+            <!-- the job analysis: no longer -10 beauty and charisma, which made the expert of sex a cheaper whore;
+                 she learns sex half again as fast (practice:* in OtherModifiers.xml) -->
             <Modifier Name="stat:Constitution" Value="-5" />
-            <Modifier Name="stat:Beauty" Value="-10" />
-            <Modifier Name="stat:Charisma" Value="-10" />
             <Modifier Name="skill:Anal" Value="10" />
             <Modifier Name="skill-cap:Anal" Value="10" />
             <Modifier Name="skill:BDSM" Value="5" />

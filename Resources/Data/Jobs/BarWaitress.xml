@@ -8,14 +8,9 @@
         <Filter>Bar</Filter>
         <Enjoyment PrimaryAction="Service" SecondaryAction="Social" />
         <Willingness Level="0"/>
-        <WageFunction>
-            <Point Performance="245" Wages="155" />
-            <Point Performance="185" Wages="95" />
-            <Point Performance="145" Wages="55" />
-            <Point Performance="100" Wages="15" />
-            <Point Performance="70" Wages="-5" />
-            <Point Performance="0" Wages="-15" />
-        </WageFunction>
+        <!-- earnings (the job analysis): the base is what she earns in a week at grade C; a shift earns half of it
+             times M(performance): E 0.25, C 1, A 2, S 3 -->
+        <Income Base="70"/>
     </Config>
 
     <Performance>
@@ -25,16 +20,9 @@
         <Factor Stat="Agility" Weight="1"/>
 
         <!-- good traits -->
-        <Trait Name="Charismatic" Value="5"/>
-        <Trait Name="Sexy Air" Value="10"/>
-        <Trait Name="Cool Person" Value="10"/> <!-- people love to be around her -->
-        <Trait Name="Cute" Value="5"/>
-        <Trait Name="Charming" Value="20"/>    <!-- people like charming people -->
-        <Trait Name="Quick Learner" Value="5"/>
-        <Trait Name="Psychic" Value="10"/>
         <Trait Name="Waitress" Value="25"/>
         <Trait Name="Natural Pheromones" Value="15"/>
-        <Trait Name="Agile" Value="5"/>
+        <Trait Name="Agile" Value="10"/> <!-- quick between the tables -->
         <Trait Name="Flexible" Value="5"/>
         <Trait Name="Flat Ass" Value="10"/>    <!-- Ass wont get in the way -->
         <Trait Name="Prehensile Tail" Value="10"/> <!-- for carrying that one extra drink! -->
@@ -44,12 +32,9 @@
         <!-- bad traits -->
         <Trait Name="Dependent" Value="-50"/> <!-- needs others to do the job -->
         <Trait Name="Clumsy" Value="-20"/> <!-- spills food and breaks things often -->
-        <Trait Name="Aggressive" Value="-20"/> <!-- gets mad easy and may attack people -->
         <Trait Name="Nervous" Value="-30"/> <!-- don't like to be around people -->
         <Trait Name="Abnormally Large Boobs" Value="-20"/> <!-- boobs are too big and get in the way -->
         <Trait Name="Titanic Tits" Value="-25"/> <!-- boobs are too big and get in the way -->
-        <Trait Name="Meek" Value="-20"/>
-        <Trait Name="Slow Learner" Value="-10"/>
         <Trait Name="One Eye" Value="-10"/>
 
         <Trait Name="One Arm" Value="-30"/>
@@ -65,11 +50,14 @@
         <Trait Name="Dominatrix"
                Value="-5"/>  <!-- try and force the people to order what she wants them to not what they want -->
 
-        <Trait Name="Alcoholic" Value="-40"/> <!-- might drink the drinks instead of taking to people -->
+        <Trait Name="Alcoholic" Value="-30"/> <!-- drinks at the bar -->
         <Trait Name="Fairy Dust Addict" Value="-25"/>
         <Trait Name="Shroud Addict" Value="-25"/>
         <Trait Name="Viras Blood Addict" Value="-25"/>
         <Trait Name="Cum Addict" Value="-5"/>
+        <Trait Name="Aggressive" Value="-15"/> <!-- gets mad at guests -->
+        <Trait Name="Fleet of Foot" Value="10"/> <!-- quick between the tables -->
+        <Trait Name="Maid" Value="10"/> <!-- used to serving -->
     </Performance>
 
     <Gains XP="15" Skill="0">

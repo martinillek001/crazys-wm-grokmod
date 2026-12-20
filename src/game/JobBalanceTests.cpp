@@ -5,6 +5,7 @@
  */
 
 #include <algorithm>
+#include <cctype>
 #include <memory>
 #include <string>
 #include <tinyxml2.h>
@@ -20,6 +21,9 @@
 #include "character/willingness.h"
 #include "jobs/JobData.h"
 #include "traits/ids.h"
+#include "traits/ITraitsManager.h"
+#include "traits/ITraitSpec.h"
+#include "traits/ITraitsCollection.h"
 
 namespace {
     std::shared_ptr<sGirl> add_worker(cBuilding& building, JOBS job) {
@@ -348,9 +352,9 @@ TEST_CASE("performance: the level helps up to level 10, traits add at most +30, 
     girl->set_stat(STAT_LEVEL, 20);
     CHECK(waitress->GetPerformance(*girl, true) == doctest::Approx(230).epsilon(0.001));
 
-    // Waitress +25, Charming +20, Cool Person +10: 55 together, but only 30 count
+    // Waitress +25, Fleet of Foot +10, Maid +10: 45 together, but only 30 count
     girl->set_stat(STAT_LEVEL, 10);
-    for (auto trait : {traits::WAITRESS, traits::CHARMING, traits::COOL_PERSON}) girl->gain_trait(trait);
+    for (auto trait : {traits::WAITRESS, traits::FLEET_OF_FOOT, traits::MAID}) girl->gain_trait(trait);
     double with_traits = waitress->GetPerformance(*girl, true);
     CHECK(with_traits == doctest::Approx(260).epsilon(0.001));
     CHECK(std::string(cGirls::JobRatingGrade(with_traits)) == "S");
@@ -383,4 +387,113 @@ TEST_CASE("performance of a whore: the skill of the act counts more than her loo
     CHECK(skilled == doctest::Approx(2.0 * (300 + 60 + 30 + 50) / 7).epsilon(0.01));
     CHECK(pretty == doctest::Approx(2.0 * (60 + 180 + 90 + 50) / 7).epsilon(0.01));
     CHECK(skilled > pretty);
+}
+
+TEST_CASE("earnings: one curve M for all jobs") {
+    CHECK(income::multiplier(0) == doctest::Approx(0.1));
+    CHECK(income::multiplier(40) == doctest::Approx(0.25));     // E: a quarter of C
+    CHECK(income::multiplier(70) == doctest::Approx(0.55));
+    CHECK(income::multiplier(100) == doctest::Approx(1.0));     // C: the base of the job
+    CHECK(income::multiplier(145) == doctest::Approx(1.5));
+    CHECK(income::multiplier(185) == doctest::Approx(2.0));     // A: twice C
+    CHECK(income::multiplier(245) == doctest::Approx(3.0));     // S: three times C
+    CHECK(income::multiplier(350) == doctest::Approx(4.0));
+    CHECK(income::multiplier(500) == doctest::Approx(4.0));
+    CHECK(income::multiplier(120) == doctest::Approx(1.0 + 0.5 * 20 / 45));
+    // a shift earns half of the weekly base
+    CHECK(income::shift_income(140, 100) == 70);
+    CHECK(income::shift_income(70, 40) == 9);
+    CHECK(income::shift_income(70, 185) == 70);
+}
+
+TEST_CASE("earnings: a waitress at grade C earns about the base of her job in a week") {
+    test_game::sHeadlessGame game;
+    auto& brothel = *game.brothel;
+    auto girl = add_worker(brothel, JOB_WAITRESS);
+    // Service 3, Charisma 1, Intelligence 1, Agility 1: all at 50 is grade C (100) at level 0
+    for (auto& trait : girl->get_trait_info()) girl->lose_trait(trait.trait->name().c_str());
+    for (STATS stat : {STAT_CHARISMA, STAT_INTELLIGENCE, STAT_AGILITY}) girl->set_stat(stat, 50);
+    girl->set_skill_direct(SKILL_SERVICE, 50);
+    girl->set_stat(STAT_LEVEL, 0);
+    const auto* waitress = g_Game->job_manager().get_job(JOB_WAITRESS);
+    REQUIRE(waitress->GetPerformance(*girl, true) == doctest::Approx(100).epsilon(0.01));
+
+    int total = 0, shifts = 0;
+    for (int week = 0; week < 3; ++week) {
+        for (STATS stat : {STAT_CHARISMA, STAT_INTELLIGENCE, STAT_AGILITY}) girl->set_stat(stat, 50);
+        girl->set_skill_direct(SKILL_SERVICE, 50);
+        girl->set_stat(STAT_LEVEL, 0);
+        girl->set_stat(STAT_TIREDNESS, 0);
+        girl->set_stat(STAT_HEALTH, 100);
+        girl->set_stat(STAT_HAPPINESS, 90);
+        g_Game->NextWeek();
+        auto& events = girl->GetEvents();
+        for (int i = 0; i < events.GetNumEvents(); ++i) {
+            const auto& text = events.GetMessage(i).GetMessage();
+            // the pay summary of the shift: "... made 35 ..."
+            auto at = text.find(" made ");
+            if (at == std::string::npos || at + 6 >= text.size() || !std::isdigit((unsigned char)text[at + 6])) continue;
+            total += std::stoi(text.substr(at + 6));
+            ++shifts;
+        }
+    }
+    REQUIRE(shifts >= 4);
+    // the base of the waitress is 70 a week, 35 a shift; the events of the shift move her performance a little
+    double mean = double(total) / shifts;
+    CHECK(mean >= 26);
+    CHECK(mean <= 44);
+}
+
+TEST_CASE("traits act where they describe the work (the trait table of the job analysis)") {
+    test_game::sHeadlessGame game;
+    auto girl = plain_girl(80, 80, 0, 50, 0);
+    girl->set_stat(STAT_SANITY, 50);
+    girl->set_stat(STAT_LEVEL, 0);
+    // every factor at 100, so the stat effects of the traits do not show: only their direct bonus does
+    for (STATS stat : {STAT_CHARISMA, STAT_INTELLIGENCE, STAT_AGILITY, STAT_CONFIDENCE, STAT_CONSTITUTION,
+                       STAT_REFINEMENT, STAT_BEAUTY}) girl->set_stat(stat, 100);
+    for (SKILLS skill : {SKILL_SERVICE, SKILL_PERFORMANCE}) girl->set_skill_direct(skill, 100);
+    auto perf = [&](JOBS job) { return g_Game->job_manager().get_job(job)->GetPerformance(*girl, true); };
+    auto bonus = [&](JOBS job, const char* trait) {
+        double before = perf(job);
+        girl->gain_trait(trait);
+        double after = perf(job);
+        girl->lose_trait(trait);
+        return after - before;
+    };
+
+    SUBCASE("a beautiful voice helps the singer, and is the opposite of Tone Deaf") {
+        CHECK(bonus(JOB_SINGER, traits::BEAUTIFUL_VOICE) == doctest::Approx(25));
+        const auto* spec = g_Game->traits().lookup(traits::BEAUTIFUL_VOICE);
+        REQUIRE(spec);
+        const auto& excluded = spec->exclusions();
+        CHECK(std::find(excluded.begin(), excluded.end(), traits::TONE_DEAF) != excluded.end());
+    }
+    SUBCASE("Psychic reads the players at the card table, and nowhere else") {
+        CHECK(bonus(JOB_DEALER, traits::PSYCHIC) == doctest::Approx(20));
+        CHECK(bonus(JOB_WAITRESS, traits::PSYCHIC) == doctest::Approx(0));
+    }
+    SUBCASE("learning and meekness do not change how well she works") {
+        for (auto trait : {traits::QUICK_LEARNER, traits::SLOW_LEARNER, traits::MEEK}) {
+            CAPTURE(trait);
+            CHECK(bonus(JOB_WAITRESS, trait) == doctest::Approx(0));
+            CHECK(bonus(JOB_DEALER, trait) == doctest::Approx(0));
+        }
+    }
+    SUBCASE("Aggressive hurts serving guests, not making music") {
+        CHECK(bonus(JOB_WAITRESS, traits::AGGRESSIVE) == doctest::Approx(-15));
+        CHECK(bonus(JOB_PIANO, traits::AGGRESSIVE) == doctest::Approx(0));
+    }
+    SUBCASE("the experts learn their skill half again as fast") {
+        double plain = practice::multiplier(*girl, SKILL_SERVICE);
+        girl->gain_trait(traits::WAITRESS);
+        CHECK(practice::multiplier(*girl, SKILL_SERVICE) == doctest::Approx(1.5 * plain));
+        girl->gain_trait(traits::SINGER);
+        CHECK(practice::multiplier(*girl, SKILL_PERFORMANCE) == doctest::Approx(1.5 * plain));
+    }
+    SUBCASE("the Whore trait no longer makes her plainer") {
+        int beauty = girl->beauty();
+        girl->gain_trait(traits::WHORE);
+        CHECK(girl->beauty() == beauty);
+    }
 }
