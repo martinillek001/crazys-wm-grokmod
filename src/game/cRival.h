@@ -52,12 +52,16 @@ public:
     bool at_war() const { return m_Relation == ERivalRelation::WAR; }
     /// How many girls the rival's brothel holds: one a room.
     int max_girls() const { return m_Rooms; }
-    /// The rival's weekly costs: gangs, girls and bribes (without the tax).
+    /// The rival's weekly costs: gangs (more at war), girls and bribes (without the tax).
     int weekly_upkeep() const;
     /// Stage 3a: a rival with less gold than this many weeks of upkeep is in trouble, and sells its brothel.
     static constexpr int TROUBLE_WEEKS = 4;
-    /// Stage 3a: what a rival pays to hire a new gang, on top of its weekly upkeep.
-    static constexpr int GANG_HIRE_COST = 500;
+    /// Stage 3a: below this gold the rival is in trouble: TROUBLE_WEEKS weeks of its upkeep in peace. The war wages
+    /// do not count, so that a war bleeds the rival week by week rather than putting it in trouble at once.
+    int trouble_line() const;
+    /// What a gang of the rival costs a week, and at war (the war wage).
+    static constexpr int GANG_WAGE = 90;
+    static constexpr int WAR_WAGE = 135;
 
     // variables
     std::string m_Name;
@@ -73,7 +77,8 @@ public:
     int m_BribeRate = 0;
     int m_Influence = 0;    // based on the bribe rate this is the percentage of influence you have
     ERivalRelation m_Relation = ERivalRelation::NEUTRAL;
-    /// stage 3a: the rival cannot pay two weeks of upkeep; it hires and buys nothing and sells its brothel
+    /// stage 3a: the rival has less gold than trouble_line() (and stays so until it has twice that); it hires and buys
+    /// nothing and sells its brothel
     bool m_InTrouble = false;
 };
 

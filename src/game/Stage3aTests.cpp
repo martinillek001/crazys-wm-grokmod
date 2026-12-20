@@ -287,7 +287,29 @@ TEST_CASE("stage 3a: a rival without gold gets into trouble, loses its gangs and
     if (rival.m_Gold < 0) {
         CHECK(rival.m_NumGangs < gangs);
     }
-    CHECK(rival.m_InTrouble == (rival.m_Gold < cRival::TROUBLE_WEEKS * rival.weekly_upkeep()));
+    CHECK(rival.m_InTrouble == (rival.m_Gold < rival.trouble_line()));
+    if (rival.m_InTrouble) {
+        bool told = false;
+        const auto& events = rivals().GetEvents();
+        for (int e = 0; e < events.GetNumEvents(); ++e) {
+            told = told || events.GetMessage(e).GetMessage().find("cannot pay the gangs and the girls, and sells") != std::string::npos;
+        }
+        CHECK(told);
+    }
+}
+
+TEST_CASE("stage 3a: war wages make the rival's week dearer, but not its line of trouble") {
+    test_game::sHeadlessGame game;
+    cRival& rival = rivals().CreateRival(EClass::DIVE, "brothel_2", 5000, 4, 10, 0);
+    rival.m_BribeRate = 100;
+    const int peace = 100 + 10 * 5 + 4 * cRival::GANG_WAGE;
+    CHECK(rival.weekly_upkeep() == peace);
+    CHECK(rival.trouble_line() == cRival::TROUBLE_WEEKS * peace);
+    rivals().declare_war(rival);
+    CHECK(rival.weekly_upkeep() == peace + 4 * (cRival::WAR_WAGE - cRival::GANG_WAGE));
+    CHECK(rival.trouble_line() == cRival::TROUBLE_WEEKS * peace);
+    rivals().make_peace();
+    CHECK(rival.weekly_upkeep() == peace);
 }
 
 TEST_CASE("stage 3a: a building keeps its lot, also through a save") {
@@ -396,7 +418,7 @@ TEST_CASE("stage 3a measurement: rivals over two years, and how long a takeover 
     const int ATTACK = env_int("ATTACK", 0), EXTORT = env_int("EXTORT", 0), GUARD = env_int("GUARD", 1);
     const bool WAR = env_int("WAR", 0) != 0, BUY = env_int("BUY", 0) != 0;
     const std::string TARGET = std::getenv("TARGET") ? std::getenv("TARGET") : "weakest";
-    double gold_1y = 0, gold_2y = 0, gangs = 0, attacks_1y = 0, stolen_1y = 0;
+    double gold_1y = 0, gold_2y = 0, gangs = 0, bribes = 0, attacks_1y = 0, stolen_1y = 0;
     int samples = 0, troubled_1y = 0, troubled_runs = 0;
     std::vector<int> first_take, salon_take, first_buy, first_trouble;
     for (int run = 0; run < RUNS; ++run) {
@@ -440,6 +462,15 @@ TEST_CASE("stage 3a measurement: rivals over two years, and how long a takeover 
             for (auto& rival : rivals().GetRivals()) {
                 if (rival->m_InTrouble && !trouble) trouble = week;
             }
+            // TRACE=n prints the rival at war, week by week, in run n
+            if (env_int("TRACE", 0) == run + 1) {
+                if (const cRival* e = rivals().enemy()) {
+                    std::printf("w%3d %-22s %-9s gold %6d line %5d girls %2d/%2d gangs %d biz %2d bribe %4d%s\n", week,
+                                e->m_Name.c_str(), establishment::class_data(e->m_Class).Name, e->m_Gold,
+                                e->trouble_line(), e->m_NumGirls, e->m_Rooms, e->m_NumGangs,
+                                e->m_BusinessesExtort, e->m_BribeRate, e->m_InTrouble ? "  TROUBLE" : "");
+                }
+            }
             if (week <= 52) {
                 const auto& events = rivals().GetEvents();
                 for (int e = 0; e < events.GetNumEvents(); ++e) {
@@ -458,7 +489,7 @@ TEST_CASE("stage 3a measurement: rivals over two years, and how long a takeover 
                 (week == 52 ? gold_1y : gold_2y) += per;
             }
         }
-        for (auto& rival : rivals().GetRivals()) { gangs += rival->m_NumGangs; ++samples; }
+        for (auto& rival : rivals().GetRivals()) { gangs += rival->m_NumGangs; bribes += rival->m_BribeRate; ++samples; }
         if (first) first_take.push_back(first);
         if (salon) salon_take.push_back(salon);
         if (bought) first_buy.push_back(bought);
@@ -469,8 +500,11 @@ TEST_CASE("stage 3a measurement: rivals over two years, and how long a takeover 
     MESSAGE("attack " << ATTACK << ", extort " << EXTORT << ", guard " << GUARD
             << std::string(WAR ? ", war on the " + TARGET : "") << std::string(BUY ? ", buying" : "")
             << ":\n  rival gold after a year " << (long)(gold_1y / RUNS) << ", after " << WEEKS << " weeks "
-            << (long)(gold_2y / RUNS) << "; rival gangs at the end " << (samples ? gangs / samples : 0)
-            << "\n  stormed: " << first_take.size() << " of " << RUNS << " runs (median week " << median(first_take)
+            << (long)(gold_2y / RUNS) << "; rival gangs at the end " << (samples ? gangs / samples : 0) << ", bribes "
+            << (long)(samples ? bribes / samples : 0)
+            << "\n  stormed: " << first_take.size() << " of " << RUNS << " runs, "
+            << std::count_if(first_take.begin(), first_take.end(), [](int w) { return w <= 52; })
+            << " within a year (median week " << median(first_take)
             << "), a salon in " << salon_take.size() << " (median week " << median(salon_take) << ")"
             << "\n  a rival in trouble: " << troubled_1y << " runs within a year, " << troubled_runs
             << " in all (median week " << median(first_trouble) << "); bought in " << first_buy.size()

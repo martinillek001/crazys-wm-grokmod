@@ -93,6 +93,54 @@ Willingness, growth, performance and earnings of the jobs, as decided in the job
 * **Measurements.** `WhoreMasterTest -tc="measure the earnings curve of the jobs" --no-skip` prints the earnings of
   every brothel job at E, C and A; `WM_YIELD_WEEKS=50` runs the yield measurement over a year.
 
+## Rebuild, stage 3a: rivals run brothels on the town map
+As decided in the study of stage 3a (decisions 1-6 of 20 December). Saves become format 6. Districts, diplomacy
+beyond war and peace, and the new layout of the town map come later, with the factions.
+* **A rival is one brothel on the brothel street** (`cRival.h`). A new game has 4 rivals on the free lots
+  `brothel_2` to `brothel_5`: a noble salon, a townhouse and two harbour dives, placed at random. The lot sets the
+  rooms (25 to 40). The girls are a number; they work in the one brothel, and its class sets what the guests pay
+  (a dive 6-26 gold a guest, a townhouse 10-30, a salon 16-36). A rival buys girls up to its rooms, hires up to 8
+  gangs and takes its brothel a class up (the licence and the equipment it needs) once it is three quarters full and
+  keeps 10,000 gold after paying. It buys no more brothels, bars or gambling halls. A new rival comes only to a free
+  lot. Each week a rival pays its girls 5 gold and its gangs 90, and raises its bribes when it makes over 600 (was
+  1,000).
+* **War with one rival**, declared on its card on the town map and ended there. The player's sabotage goes only after
+  that rival and the player's extortion takes its businesses first. Half of the rival's gang missions go after the
+  player, and its men want war wages (135 gold a week instead of 90), so a long war bleeds it. Whoever declares a war
+  loses the rivals' protection of stage 2c. Without a war, sabotage goes after the rival with the most girls.
+* **Taking a brothel by force.** Once a rival has no gangs left, a gang on sabotage storms the house and fights its
+  guard. A won fight gives the player the brothel with its name, class, equipment and rooms, dirty (filth 40) and
+  without security. The girls scatter: an attack gains no girl. The gang carries off a quarter of the rival's gold
+  (with the week's income), the guard notices (+15 suspicion), and the rival leaves the city.
+* **Buying a brothel.** A rival with less gold than 4 weeks of its upkeep in peace is in trouble, and it stays in
+  trouble until it has twice that again. In trouble it hires and buys nothing and sells its brothel for half its
+  value (the rooms, the licences and the equipment of its class): a dive on the smallest lot costs 12,500 gold, a
+  salon on the biggest 41,500. A third of its girls stay, at most 5, as free girls on the whore job, at least as good
+  as the class asks. The weekly report says when a rival gets into trouble and when it is out of it.
+* **The rivals no longer burn buildings.** Their sabotage (also on each other) scares off 1-3 girls instead of
+  burning brothels, bars and halls, and the reward "hinder a rival" costs a rival a gang a quarter of the time.
+* **The town map shows the rivals.** A rival's lot shows its brothel under its own name. Its card shows the owner,
+  the class, the rooms, about how many girls, its gangs and businesses, a word for its gold (poor, comfortable, rich,
+  in trouble) and, in trouble, the price; its buttons buy the brothel and declare or end the war. The gang mission
+  picker explains sabotage and extortion at war.
+* **Buildings remember their lot** (`Lot` in the save, `TownLots.h`), so a building no longer moves to another lot
+  when the player loses one (for example to the moneylender). The school and the workshop keep the last two lots.
+* **Save format 6.** The buildings get the lots they stood on (brothels first, in order). The old rivals are dropped:
+  their brothels, bars and halls cannot be placed on the street. New rivals take the free lots when the save loads,
+  and the player gets a note.
+* **Measured** (a headless game with a brothel and a guard gang, 32 runs of 104 weeks for each setup;
+  `-tc="stage 3a measurement*" --no-skip`, with `ATTACK`, `EXTORT`, `GUARD`, `WAR`, `TARGET`, `BUY` and `RUNS`).
+  The numbers move by a few weeks between runs of the suite.
+  * The gold of a rival after 2 years: 59,000 without a war (was 1.2-1.5 million). Its gangs: 6 on average.
+    Rival bribes end near 1,800 a week each, so they still dilute the player's influence at the mayor's office.
+  * 3 gangs on sabotage and a war on the weakest rival: the first brothel falls in week 23 (median), in every run.
+    A war on the salon: it falls in 19-26 of 32 runs within two years, median week 52-76.
+  * 1 gang on sabotage: a brothel falls within a year in 7 of 32 runs.
+  * A war without a guard: 2.8 times as many rival attacks and as much gold stolen as without a war.
+  * 2 gangs on sabotage and 2 on extortion at war: a rival is in trouble within a year in 12 of 32 runs, and the player
+    can buy it (median week 15). Extortion alone does it in 6 of 32, a war with only a guard in 3 of 32, and without
+    a war a rival gets into trouble only by bad luck (0-3 of 32).
+
 ## Rebuild, stage R2: the class and the equipment of a brothel
 As decided in the study of the brothel's class and equipment (decisions 1-9). Saves become format 5.
 * **Customers carry real money and ask the price first.** A poor customer has 30-179 gold, a middle class one 90-389

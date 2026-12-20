@@ -30,7 +30,7 @@ class sGirl;
  * the rival leaves the city):
  *  - by force: once the rival has no gangs left, a gang on sabotage storms the house and beats its guard. The girls
  *    scatter, the gang takes a quarter of the rival's gold, and the guard notices (suspicion).
- *  - by buying it: a rival in trouble (it cannot pay two weeks of upkeep) sells it for half its value. A third of its
+ *  - by buying it: a rival in trouble (less gold than a month of its upkeep) sells it for half its value. A third of its
  *    girls, at most five, stay and work for the player.
  */
 namespace takeover {

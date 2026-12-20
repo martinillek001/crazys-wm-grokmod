@@ -546,7 +546,7 @@ void cRivalManager::Update(int& NumPlayerBussiness)
         }
         // Once in trouble, the rival stays there until it has twice the line again, so that the player has some weeks
         // to buy the brothel.
-        const int trouble_line = cRival::TROUBLE_WEEKS * curr->weekly_upkeep();
+        const int trouble_line = curr->trouble_line();
         const bool was_in_trouble = curr->m_InTrouble;
         curr->m_InTrouble = curr->m_Gold < (was_in_trouble ? 2 * trouble_line : trouble_line);
         if (curr->m_InTrouble && !was_in_trouble)
@@ -562,7 +562,7 @@ void cRivalManager::Update(int& NumPlayerBussiness)
         if (!curr->m_InTrouble)
         {
             // what the rival keeps back: its own spending never puts it in trouble, only its losses do
-            auto reserve = [&]() { return cRival::TROUBLE_WEEKS * curr->weekly_upkeep() + SPENDING_BUFFER; };
+            auto reserve = [&]() { return curr->trouble_line() + SPENDING_BUFFER; };
             // a better class for the brothel, once it is nearly full and there is gold for the licence and a reserve
             if (curr->m_Class != establishment::EClass::SALON && curr->m_NumGirls * 4 >= curr->max_girls() * 3 &&
                 curr->m_Gold - upgrade_cost(curr->m_Class) >= std::max(RIVAL_RESERVE, reserve()))
@@ -583,21 +583,18 @@ void cRivalManager::Update(int& NumPlayerBussiness)
                 curr->m_Gold -= GIRL_PRICE;
                 totalupkeep -= GIRL_PRICE;
             }
-            // hire gangs: stage 3a, a new gang costs gold, so that every gang the player beats costs the rival
+            // hire gangs
             int gangsavailable = std::max(0, (g_Dice % 5) - 2);
-            while (curr->m_Gold - cRival::GANG_HIRE_COST >= reserve() && gangsavailable > 0 &&
-                   curr->m_NumGangs < MAX_RIVAL_GANGS)
+            while (curr->m_Gold - cRival::GANG_WAGE >= 0 && gangsavailable > 0 && curr->m_NumGangs < MAX_RIVAL_GANGS)
             {
                 curr->m_NumGangs++;
                 gangsavailable--;
-                curr->m_Gold -= cRival::GANG_HIRE_COST;
-                totalupkeep -= cRival::GANG_HIRE_COST;
             }
         }
         profit = totalincome + totalupkeep;
 
         // adjust their bribe rate
-        if (profit > 1000)        curr->m_BribeRate += (long)(50);    // if doing well financially then increase
+        if (profit > 600)         curr->m_BribeRate += (long)(50);    // if doing well financially then increase
         else if (profit < 0)    curr->m_BribeRate -= (long)(50);    // if loosing money decrease
         if (curr->m_BribeRate < 0) curr->m_BribeRate = 0;            // check 0
 
@@ -1001,7 +998,14 @@ bool cRival::is_defeated() const
 
 int cRival::weekly_upkeep() const
 {
-    return std::max(0, m_BribeRate) + std::max(0, m_NumGirls) * 5 + std::max(0, m_NumGangs) * 90;
+    // stage 3a: at war, the men want war wages, so that a long war bleeds the rival
+    const int wage = at_war() ? WAR_WAGE : GANG_WAGE;
+    return std::max(0, m_BribeRate) + std::max(0, m_NumGirls) * 5 + std::max(0, m_NumGangs) * wage;
+}
+
+int cRival::trouble_line() const
+{
+    return TROUBLE_WEEKS * (std::max(0, m_BribeRate) + std::max(0, m_NumGirls) * 5 + std::max(0, m_NumGangs) * GANG_WAGE);
 }
 
 std::vector<std::string> cRivalManager::free_lots() const
