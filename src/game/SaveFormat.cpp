@@ -240,11 +240,84 @@ namespace {
         }
     }
 
+    // ---- 2 -> 3 ------------------------------------------------------------------------------------------------------
+
+    /// the crafts, which the arena (weapons, shoes, jewellery) and the farm (clothes, other goods) offered before
+    const std::set<std::string>& craft_jobs() {
+        static const std::set<std::string> jobs = {"Blacksmith", "Cobbler", "Jeweler", "Tailor", "Make Items"};
+        return jobs;
+    }
+
+    /// 2 -> 3: stage 2a, the workshop. The girls who only craft in the arena or the farm move to a workshop, which the
+    /// player gets for free; a girl who has another job there on her other shift stays and rests on the craft's shift.
+    void to_workshop(tinyxml2::XMLElement& root, std::vector<std::string>& notes) {
+        auto* buildings = root.FirstChildElement("Buildings");
+        if (!buildings) return;
+        tinyxml2::XMLElement* workshop = buildings->FirstChildElement("Workshop");
+
+        std::vector<std::string> moved, stayed;
+        std::vector<tinyxml2::XMLElement*> sources;
+        for (const char* tag : {"Arena", "Farm"}) {
+            for (auto* b = buildings->FirstChildElement(tag); b; b = b->NextSiblingElement(tag)) sources.push_back(b);
+        }
+        for (auto* source : sources) {
+            auto& girls = girls_of(*source);
+            std::vector<tinyxml2::XMLElement*> to_move;
+            for (auto* girl = girls.FirstChildElement("Girl"); girl; girl = girl->NextSiblingElement("Girl")) {
+                const std::string day = job_of(*girl, "DayJob"), night = job_of(*girl, "NightJob");
+                const bool craft_day = craft_jobs().count(day) > 0, craft_night = craft_jobs().count(night) > 0;
+                if (!craft_day && !craft_night) continue;
+                const bool other_day = !craft_day && !is_general_job(day);
+                const bool other_night = !craft_night && !is_general_job(night);
+                if (other_day || other_night) {
+                    reset_jobs(*girl, [](const std::string& job) { return craft_jobs().count(job) > 0; });
+                    stayed.push_back(name_of(*girl));
+                } else {
+                    to_move.push_back(girl);
+                }
+            }
+            // the crafts are gone from here, also from the jobs she had before
+            for (auto* girl = girls.FirstChildElement("Girl"); girl; girl = girl->NextSiblingElement("Girl")) {
+                if (std::find(to_move.begin(), to_move.end(), girl) != to_move.end()) continue;
+                reset_jobs(*girl, [](const std::string& job) { return craft_jobs().count(job) > 0; });
+            }
+            if (to_move.empty()) continue;
+            if (!workshop) {
+                workshop = new_child(*buildings, "Workshop");
+                workshop->SetAttribute("Name", "Workshop");
+                workshop->SetAttribute("BackgroundImage", "Brothel5.jpg");
+                workshop->SetAttribute("NumRooms", 20);
+                workshop->SetAttribute("MaxNumRooms", 200);
+                new_child(*workshop, "Girls");
+            }
+            auto& workshop_girls = girls_of(*workshop);
+            for (auto* girl : to_move) {
+                reset_jobs(*girl, [](const std::string& job) {
+                    return !craft_jobs().count(job) && !is_general_job(job);
+                });
+                moved.push_back(name_of(*girl));
+                workshop_girls.InsertEndChild(girl);
+            }
+        }
+        if (!moved.empty()) {
+            notes.push_back("The crafts moved out of the arena and the farm into a new building, the Workshop, and you "
+                            "got one for free. " + list_of(moved) + (moved.size() == 1 ? " works" : " work") +
+                            " there now. A seller in the workshop sells what the girls make.");
+        }
+        if (!stayed.empty()) {
+            notes.push_back(list_of(stayed) + (stayed.size() == 1 ? " has" : " have") + " a shift at a craft and "
+                            "another one at a different job. The crafts moved to the Workshop, so " +
+                            (stayed.size() == 1 ? "she stays" : "they stay") + " where " +
+                            (stayed.size() == 1 ? "she was" : "they were") + " and rest on that shift.");
+        }
+    }
+
     /// The steps, in order: STEPS[n] turns format n into format n + 1. Add a step whenever CURRENT is raised.
     const std::vector<step_fn>& steps() {
         static const std::vector<step_fn> list = {
                 to_velvet_crown_1_0,
                 to_casino,
+                to_workshop,
         };
         return list;
     }

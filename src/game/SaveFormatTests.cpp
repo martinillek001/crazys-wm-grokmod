@@ -276,3 +276,73 @@ TEST_CASE("stage 2a: an owned community centre is sold for 5000 gold, its counse
     CHECK(report.Notes.front().find("Ann Lee") != std::string::npos);
     CHECK(report.Notes.front().find("Bea Moss moved to your house") != std::string::npos);
 }
+
+TEST_CASE("stage 2a: the crafts of the arena and the farm move to a free workshop") {
+    tinyxml2::XMLDocument doc;
+    REQUIRE(doc.Parse(R"(<Root SaveFormat="2"><Buildings>
+        <Brothel Name="B"><Girls/></Brothel>
+        <Arena Name="A"><Girls>
+            <Girl Name="Ann" DayJob="Blacksmith" NightJob="Jeweler" PrevDayJob="255" PrevNightJob="255"
+                  YesterDayJob="Blacksmith" YesterNightJob="Fight Beasts"><Name Full="Ann Lee"/></Girl>
+            <Girl Name="Bea" DayJob="Fight Beasts" NightJob="Cobbler" PrevDayJob="255" PrevNightJob="255"
+                  YesterDayJob="Fight Beasts" YesterNightJob="Cobbler"><Name Full="Bea Moss"/></Girl>
+            <Girl Name="Cyd" DayJob="Cage Match" NightJob="Free Time" PrevDayJob="Jeweler" PrevNightJob="255"
+                  YesterDayJob="Cage Match" YesterNightJob="Free Time"><Name Full="Cyd Fox"/></Girl>
+        </Girls></Arena>
+        <Farm Name="F"><Girls>
+            <Girl Name="Dot" DayJob="Tailor" NightJob="Cleaning" PrevDayJob="255" PrevNightJob="255"
+                  YesterDayJob="Make Items" YesterNightJob="Farmer"><Name Full="Dot Ray"/></Girl>
+        </Girls></Farm>
+    </Buildings></Root>)") == tinyxml2::XML_SUCCESS);
+    auto& root = *doc.FirstChildElement("Root");
+    auto report = save_format::upgrade(root);
+    CHECK(save_format::format_of(root) == save_format::CURRENT);
+
+    auto* buildings = root.FirstChildElement("Buildings");
+    auto* workshop = buildings->FirstChildElement("Workshop");
+    REQUIRE(workshop);
+    CHECK(workshop->IntAttribute("NumRooms") == 20);
+    std::vector<std::string> in_workshop;
+    for (auto* girl = workshop->FirstChildElement("Girls")->FirstChildElement("Girl"); girl;
+         girl = girl->NextSiblingElement("Girl")) {
+        in_workshop.emplace_back(girl->Attribute("Name"));
+    }
+    CHECK(in_workshop == std::vector<std::string>{"Ann", "Dot"});
+    auto* ann = workshop->FirstChildElement("Girls")->FirstChildElement("Girl");
+    CHECK(std::string(ann->Attribute("DayJob")) == "Blacksmith");
+    CHECK(std::string(ann->Attribute("NightJob")) == "Jeweler");
+    CHECK(std::string(ann->Attribute("YesterNightJob")) == "Free Time");   // the arena's job is not offered there
+    auto* dot = ann->NextSiblingElement("Girl");
+    CHECK(std::string(dot->Attribute("DayJob")) == "Tailor");
+    CHECK(std::string(dot->Attribute("NightJob")) == "Cleaning");
+    CHECK(std::string(dot->Attribute("YesterNightJob")) == "Free Time");
+
+    // Bea fights on her other shift, so she stays in the arena and rests instead of making shoes
+    auto* arena_girls = buildings->FirstChildElement("Arena")->FirstChildElement("Girls");
+    auto* bea = arena_girls->FirstChildElement("Girl");
+    REQUIRE(bea);
+    CHECK(std::string(bea->Attribute("Name")) == "Bea");
+    CHECK(std::string(bea->Attribute("DayJob")) == "Fight Beasts");
+    CHECK(std::string(bea->Attribute("NightJob")) == "Free Time");
+    CHECK(std::string(bea->Attribute("YesterNightJob")) == "Free Time");
+    // Cyd does not craft now, but she once did: that job is gone
+    auto* cyd = bea->NextSiblingElement("Girl");
+    REQUIRE(cyd);
+    CHECK(std::string(cyd->Attribute("PrevDayJob")) == "Free Time");
+    CHECK(std::string(cyd->Attribute("DayJob")) == "Cage Match");
+
+    REQUIRE(report.Notes.size() == 2);
+    CHECK(report.Notes[0].find("Ann Lee and Dot Ray work there now") != std::string::npos);
+    CHECK(report.Notes[1].find("Bea Moss has a shift at a craft") != std::string::npos);
+}
+
+TEST_CASE("stage 2a: a save without crafters gets no workshop") {
+    tinyxml2::XMLDocument doc;
+    REQUIRE(doc.Parse(R"(<Root SaveFormat="2"><Buildings>
+        <Arena Name="A"><Girls><Girl Name="Ann" DayJob="Fight Beasts" NightJob="Free Time"/></Girls></Arena>
+    </Buildings></Root>)") == tinyxml2::XML_SUCCESS);
+    auto& root = *doc.FirstChildElement("Root");
+    auto report = save_format::upgrade(root);
+    CHECK_FALSE(root.FirstChildElement("Buildings")->FirstChildElement("Workshop"));
+    CHECK(report.Notes.empty());
+}
