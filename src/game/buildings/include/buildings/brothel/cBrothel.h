@@ -40,7 +40,13 @@ struct sBrothel : public cBuilding
     void OnEndWeek() override;
     void OnShiftPrepared(bool is_night) override;
 
+    /// the whores and the masseuse bring customers, the stripper and the barmaid fewer for each further girl
+    sCustomerDraw customer_draw(JOBS job) const override;
+    int shift_customers() const override { return m_ShiftCustomers; }
+
 protected:
+    int m_ShiftCustomers = 0;
+
     /// for the casino, which runs on the brothel's customers, matron, runaways and weekly report
     sBrothel(BuildingType type, std::string name);
 };

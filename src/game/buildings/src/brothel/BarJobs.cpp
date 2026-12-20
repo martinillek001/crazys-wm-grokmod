@@ -26,6 +26,7 @@
 #include "character/lust.h"
 #include "jobs/cJobManager.h"
 #include "cGirls.h"
+#include "buildings/src/casino/cCasino.h"
 #include <algorithm>
 
 
@@ -128,6 +129,12 @@ void cBarMaidJob::JobProcessing(sGirl& girl, cGirlShift& shift) const {
     // earnings by performance (the job analysis): drinks at 3 gold, of which 1 gold goes to restock the bar, and the
     // tips below add about a sixth, so what is left is about the base of the job
     drinkssold = performance_income(shift) / 2.5;
+    // in the casino the shows, the waitresses and the cooks keep the guests drinking (stage 2a)
+    if (double spending = casino::bar_spending(shift.building(), shift.is_night_shift()); spending > 1.0) {
+        drinkssold *= spending;
+        ss << "The shows and the service at the tables kept the guests drinking: she sold " << int(spending * 100 - 99.5)
+           << "% more.\n";
+    }
     
     //    Tips and Adjustments        //
 

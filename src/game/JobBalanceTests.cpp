@@ -410,7 +410,6 @@ TEST_CASE("earnings: one curve M for all jobs") {
 TEST_CASE("earnings: a waitress at grade C earns about the base of her job in a week") {
     test_game::sHeadlessGame game;
     auto& brothel = game.casino();      // the tables moved to the casino
-    brothel.m_Fame = 100;               // a full house: she is not short of customers
     auto girl = add_worker(brothel, JOB_WAITRESS);
     // Service 3, Charisma 1, Intelligence 1, Agility 1: all at 50 is grade C (100) at level 0
     for (auto& trait : girl->get_trait_info()) girl->lose_trait(trait.trait->name().c_str());
@@ -428,6 +427,7 @@ TEST_CASE("earnings: a waitress at grade C earns about the base of her job in a 
         girl->set_stat(STAT_TIREDNESS, 0);
         girl->set_stat(STAT_HEALTH, 100);
         girl->set_stat(STAT_HAPPINESS, 90);
+        brothel.m_Fame = 100;           // a full house, so that she is not short of customers (the week resets it)
         g_Game->NextWeek();
         auto& events = girl->GetEvents();
         for (int i = 0; i < events.GetNumEvents(); ++i) {

@@ -36,6 +36,7 @@
 #include "cGangs.h"
 #include "cGangManager.hpp"
 #include "character/lust.h"
+#include "buildings/src/casino/cCasino.h"
 
 namespace settings {
     extern const char* WORLD_CATACOMB_UNIQUE;
@@ -100,6 +101,12 @@ void cDealerJob::JobProcessing(sGirl& girl, cGirlShift& shift) const {
     add_performance_text(shift);
     // earnings by performance (the job analysis); I'm not aware of tipping card dealers being a common practice, so no base tips
     shift.data().Earnings = performance_income(shift);
+    // the shows of the casino keep the players in a good mood (stage 2a)
+    if (double mood = casino::mood(shift.building(), shift.is_night_shift()); mood > 1.0) {
+        shift.data().Earnings = int(shift.data().Earnings * mood);
+        ss << "The music and the shows kept the players in a good mood: her table took " << int(mood * 100 - 99.5)
+           << "% more.\n";
+    }
 
     // try and add randomness here
     shift.add_line("after-work");

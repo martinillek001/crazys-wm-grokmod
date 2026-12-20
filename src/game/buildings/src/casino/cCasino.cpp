@@ -66,3 +66,42 @@ void sCasino::auto_assign_job(sGirl& target, std::stringstream& message, bool is
     target.m_DayJob = target.m_NightJob = JOB_DEALER;
     message << "deal at the tables.";
 }
+
+cBuilding::sCustomerDraw sCasino::customer_draw(JOBS job) const {
+    switch (job) {
+        case JOB_DEALER:
+            return {3.0, false};
+        case JOB_BARMAID:
+        case JOB_WAITRESS:
+        case JOB_SINGER:
+        case JOB_PIANO:
+        case JOB_BARCOOK:
+        case JOB_ENTERTAINMENT:
+        case JOB_XXXENTERTAINMENT:
+        case JOB_CASINOSTRIPPER:
+            return {2.0, true};
+        default:
+            // the escort keeps one guest company, the manager and the support jobs bring none
+            return {};
+    }
+}
+
+namespace casino {
+    double mood(const cBuilding& building, bool is_night) {
+        if (building.type() != BuildingType::CASINO) return 1.0;
+        int kinds = 0;
+        for (JOBS job : {JOB_SINGER, JOB_PIANO, JOB_ENTERTAINMENT, JOB_XXXENTERTAINMENT}) {
+            if (building.num_girls_on_job(job, is_night) > 0) ++kinds;
+        }
+        return 1.0 + 0.1 * std::min(3, kinds);
+    }
+
+    double bar_spending(const cBuilding& building, bool is_night) {
+        if (building.type() != BuildingType::CASINO) return 1.0;
+        int kinds = 0;
+        for (JOBS job : {JOB_WAITRESS, JOB_BARCOOK}) {
+            if (building.num_girls_on_job(job, is_night) > 0) ++kinds;
+        }
+        return mood(building, is_night) + 0.1 * kinds;
+    }
+}

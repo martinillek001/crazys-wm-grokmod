@@ -21,7 +21,7 @@
 <!-- earnings: Base is the income of a week at grade C (a shift earns half of it times M(performance)),
      Price is the price of one customer at grade C for the whore -->
 <!ELEMENT Income EMPTY>
-<!ATTLIST Income Base CDATA #IMPLIED Price CDATA #IMPLIED>
+<!ATTLIST Income Base CDATA #IMPLIED Price CDATA #IMPLIED Capacity CDATA #IMPLIED>
 <!ELEMENT WageFunction (Point*)>
 <!ELEMENT Point EMPTY>
 <!ATTLIST Point Performance CDATA #REQUIRED Wages CDATA #REQUIRED>

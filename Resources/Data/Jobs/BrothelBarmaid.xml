@@ -10,7 +10,7 @@
         <Willingness Level="2"/>
         <!-- earnings (the job analysis): the base is what she earns in a week at grade C; a shift earns half of it
              times M(performance): E 0.25, C 1, A 2, S 3 -->
-        <Income Base="70"/>
+        <Income Base="70" Capacity="10"/>
     </Config>
 
     <Performance>

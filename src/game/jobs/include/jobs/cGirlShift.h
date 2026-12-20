@@ -33,6 +33,7 @@ public:
     [[nodiscard]] const sGirlShiftData& data() const;
     [[nodiscard]] sGirl& girl();
     [[nodiscard]] cBuilding& building();
+    [[nodiscard]] const cBuilding& building() const;
     [[nodiscard]] IBuildingShift& shift();
     [[nodiscard]] bool is_night_shift() const;
 

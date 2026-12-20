@@ -21,6 +21,7 @@
 #include <character/predicates.h>
 #include "character/sGirl.h"
 #include "cGirls.h"
+#include "buildings/src/casino/cCasino.h"
 
 namespace {
     int skill_to_mod(int skill) {
@@ -507,6 +508,16 @@ void cEscortJob::JobProcessing(sGirl& girl, cGirlShift& shift) const {
     double client_factor = 0.9 + cust_type / 10.0;
     double date_factor = cust_wealth <= 0 ? 0.0 : 1.0 + (cust_wealth - 1.0) / 5.0;
     shift.data().Earnings = (int)(performance_income(shift) * client_factor * date_factor);
+    // stage 2a: she brings her client luck at the casino's tables. With a dealer on duty he gambles half as much again
+    // as a guest alone (about 12 gold a shift for an average player, more for a richer client); a deadbeat or a date
+    // that went wrong brings nothing to the tables.
+    if (choice != Es_DeadBeat && cust_wealth > 0 &&
+        shift.building().num_girls_on_job(JOB_DEALER, shift.is_night_shift()) > 0) {
+        int table = int(12 * (choice == Es_Regular ? 3 : 2) * 0.5 * casino::mood(shift.building(), shift.is_night_shift()));
+        shift.data().Earnings += table;
+        ss << "\n${name} brought her client to the gambling tables, where he played for her and lost " << table
+           << " gold more than he would have alone.";
+    }
     // m_Tips = (jobperformance > 0) ? (rng%jobperformance) * cust_type * cust_wealth : 0;
     ss << "\n \n${name} receives " << shift.data().Earnings << " in payment for her work as an Escort for a " << cust_type_text << " client. Her fame as an Escort has changed by " << fame << ".";
 

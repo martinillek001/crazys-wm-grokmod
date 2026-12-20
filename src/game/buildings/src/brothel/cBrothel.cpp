@@ -55,7 +55,22 @@ sBrothel::~sBrothel() = default;
 
 void sBrothel::OnShiftPrepared(bool is_night) {
     g_Game->customers().GenerateCustomers(*this, is_night);
-    m_TotalCustomers += g_Game->GetNumCustomers();
+    m_ShiftCustomers = g_Game->GetNumCustomers();
+    m_TotalCustomers += m_ShiftCustomers;
+}
+
+cBuilding::sCustomerDraw sBrothel::customer_draw(JOBS job) const {
+    switch (job) {
+        case JOB_WHOREBROTHEL:
+        case JOB_MASSEUSE:
+            return {2.0, false};
+        case JOB_BROTHELSTRIPPER:
+        case JOB_BROTHELBARMAID:
+            return {2.0, true};
+        default:
+            // the street whore finds her own customers outside, the support jobs and resting girls bring none
+            return {};
+    }
 }
 //        // Runaway, Depression & Drug checking
 //        if (runaway_check(current))

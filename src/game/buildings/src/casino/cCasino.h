@@ -33,6 +33,18 @@ struct sCasino : public sBrothel
 
     void auto_assign_job(sGirl& target, std::stringstream& message, bool is_night) override;
     bool offers_job(JOBS job) const override;
+    /// the dealers bring the players (a table seats more than a whore serves), the bar and the shows fewer for each
+    /// further girl
+    sCustomerDraw customer_draw(JOBS job) const override;
 };
+
+/// The spending of the casino's guests (stage 2a of the rebuild). Outside a casino both are 1.
+namespace casino {
+    /// The shows (singer, pianist, entertainer, sexual entertainer) put the whole hall in a good mood: each kind on
+    /// duty this shift adds 10 % to what the guests spend at the tables and the bar, up to 30 %.
+    double mood(const cBuilding& building, bool is_night);
+    /// What the guests drink: the mood, and the waitresses and cooks, who keep them longer at the bar (10 % each kind).
+    double bar_spending(const cBuilding& building, bool is_night);
+}
 
 #endif //WM_CCASINO_H

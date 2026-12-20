@@ -19,6 +19,7 @@
 #include "character/cCustomers.h"
 #include "buildings/cBuilding.h"
 #include "IGame.h"
+#include <algorithm>
 #include <sstream>
 #include "traits/ITraitsCollection.h"
 extern cRng g_Dice;
@@ -215,15 +216,36 @@ void cCustomers::GenerateCustomers(cBuilding& brothel, bool Day0Night1)
     std::stringstream ss;
     std::string daynighttime = (Day0Night1 ? "nighttime" : "daytime");
     /*
- *    base number of customers = number of girls times 1.5f
- *    (was set to time 5 - reverting it to agree with the comment for now
- *    --doc)
- *
- *    adding a .5 bonus to night time trade as well - should see more
- *    punters after dark it seems to me
+ *    Stage 2a of the rebuild: the services bring the customers, not the number of girls who live here. Each girl on a
+ *    service brings 2 customers at night and 1.5 by day; on the jobs around the whores (the stripper, the barmaid) the
+ *    second girl brings half of it, the third a quarter and further girls none. Resting girls and the support jobs
+ *    bring nobody. Each further kind of service adds 10 %.
  */
-    int num = int(brothel.num_girls() * (Day0Night1 ? 2.0 : 1.5) + 1);
-    ss << "The number of girls in this brothel attracted " << num << " initial " << daynighttime << " customers.\n \n";
+    double base = 1;
+    int kinds = 0;
+    for (int job = 0; job < NUM_JOBS; ++job) {
+        auto draw = brothel.customer_draw(static_cast<JOBS>(job));
+        if (draw.PerGirl <= 0) continue;
+        int girls = brothel.num_girls_on_job(static_cast<JOBS>(job), Day0Night1);
+        if (girls <= 0) continue;
+        ++kinds;
+        double per_girl = draw.PerGirl * (Day0Night1 ? 1.0 : 0.75);
+        if (draw.Diminishing) {
+            double share = 1.0;
+            for (int i = 0; i < std::min(girls, 3); ++i, share /= 2) base += per_girl * share;
+        } else {
+            base += per_girl * girls;
+        }
+    }
+    int num = int(base);
+    ss << "The services of this building attracted " << num << " initial " << daynighttime << " customers.\n \n";
+    if (kinds >= 2) {
+        int percent = 10 * (kinds - 1);
+        int variety = int(base * percent / 100.0 + 0.5);
+        ss << "The variety of services (" << kinds << " kinds) attracted " << percent << "% more customers: "
+           << variety << ".\n \n";
+        num += variety;
+    }
 /*
  *    the customers attracted by the places fame (for this shift)
  *    is the fame divided by 4 (so a max of 25 people)

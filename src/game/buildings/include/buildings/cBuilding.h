@@ -192,6 +192,19 @@ public:
     /// Whether a girl in this building can work this job: by default the jobs from m_FirstJob to m_LastJob.
     virtual bool offers_job(JOBS job) const { return job >= m_FirstJob && job <= m_LastJob; }
 
+    /// How the girls on a job bring customers to the building (stage 2a of the rebuild): each girl brings PerGirl
+    /// customers a night shift and three quarters of that by day. On a Diminishing job the second girl brings half
+    /// of it, the third a quarter and any further girl none, so that ten barmaids without whores bring nobody.
+    struct sCustomerDraw {
+        double PerGirl = 0;
+        bool Diminishing = false;
+    };
+    virtual sCustomerDraw customer_draw(JOBS job) const { return {}; }
+
+    /// The customers that came this shift, which the jobs with a capacity share; -1 where the building has no
+    /// customers of its own.
+    virtual int shift_customers() const { return -1; }
+
     // this is called for when the player tries to meet a new girl at this location
     bool CanEncounter() const;
     std::shared_ptr<sGirl> TryEncounter();
