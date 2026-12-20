@@ -114,6 +114,9 @@ struct cRng
     /// Chooses one string to return, with equal probability.
     const char* select_text(std::initializer_list<const char*> options);
 
+    /// Restarts the sequence; the measurements of the tests use it to compare two setups on the same dice.
+    void seed(unsigned value) { m_Generator.seed(value); }
+
 private:
     std::mt19937 m_Generator;
 };

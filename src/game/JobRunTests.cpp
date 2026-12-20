@@ -9,6 +9,7 @@
 #include <memory>
 #include <sstream>
 #include <string>
+#include <utility>
 #include <vector>
 #include "doctest.h"
 #include "HeadlessTestGame.h"
@@ -148,6 +149,86 @@ TEST_CASE("measure the yield of the brothel jobs" * doctest::skip()) {
                 << gold / RUNS << '\t' << (remaining ? fame / remaining : 0.0) << '\t'
                 << (remaining ? level / remaining : 0.0) << '\t' << remaining / RUNS;
             MESSAGE(row.str());
+        }
+    }
+}
+
+// Not run with the other tests: it measures, it does not check. Run it to see what one more girl brings to a staffed
+// building (stage 2a: the customers come for the services and every service has a capacity, so a building of one
+// job measures little):
+//   WhoreMasterTest -tc="measure the yield of one more girl in a staffed brothel and casino" --no-skip
+// The brothel has 4 whores, a masseuse, a stripper, a barmaid and a cleaner (the study's brothel of eight); the casino
+// 3 dealers, a barmaid, a waitress, a cook, a singer, an entertainer, an escort and a cleaner. One more slave rests
+// there; the table shows the player's gold per week of the staffed building and what that girl adds on each job
+// (against resting, like the targets of the study). WM_YIELD_WEEKS=50 measures a year, WM_YIELD_RUNS the games.
+TEST_CASE("measure the yield of one more girl in a staffed brothel and casino" * doctest::skip()) {
+    const char* weeks_env = std::getenv("WM_YIELD_WEEKS");
+    const int weeks = weeks_env ? std::max(1, std::atoi(weeks_env)) : WEEKS;
+    const char* runs_env = std::getenv("WM_YIELD_RUNS");
+    const int runs = runs_env ? std::max(1, std::atoi(runs_env)) : 6;
+
+    struct sSetup {
+        const char* Name;
+        bool Casino;
+        std::vector<std::pair<JOBS, int>> Staff;
+        std::vector<JOBS> Candidates;
+    };
+    const std::vector<sSetup> setups = {
+            {"brothel", false,
+             {{JOB_WHOREBROTHEL, 4}, {JOB_MASSEUSE, 1}, {JOB_BROTHELSTRIPPER, 1}, {JOB_BROTHELBARMAID, 1},
+              {JOB_CLEANING, 1}},
+             {JOB_WHOREBROTHEL, JOB_MASSEUSE, JOB_BROTHELSTRIPPER, JOB_BROTHELBARMAID, JOB_WHORESTREETS}},
+            {"casino", true,
+             {{JOB_DEALER, 3}, {JOB_BARMAID, 1}, {JOB_WAITRESS, 1}, {JOB_BARCOOK, 1}, {JOB_SINGER, 1},
+              {JOB_ENTERTAINMENT, 1}, {JOB_ESCORT, 1}, {JOB_CLEANING, 1}},
+             {JOB_DEALER, JOB_BARMAID, JOB_WAITRESS, JOB_BARCOOK, JOB_SINGER, JOB_PIANO, JOB_ENTERTAINMENT,
+              JOB_XXXENTERTAINMENT, JOB_CASINOSTRIPPER, JOB_ESCORT}},
+    };
+
+    // the player's gold per week, averaged over the games
+    std::string job_name;
+    auto measure = [&](const sSetup& setup, JOBS candidate) {
+        double gold = 0;
+        for (int run = 0; run < runs; ++run) {
+            // the same dice for every candidate: the same girls and mostly the same events, so the difference is
+            // the candidate's job and not the luck of the game
+            g_Dice.seed(7919u * (run + 1));
+            test_game::sHeadlessGame game;
+            job_name = g_Game->job_manager().get_job_name(candidate);    // g_Game is gone after the run
+            cBuilding& building = setup.Casino ? game.casino() : *game.brothel;
+            int number = 1;
+            for (auto& entry : setup.Staff) {
+                for (int i = 0; i < entry.second; ++i) add_worker(building, entry.first, number++);
+            }
+            add_worker(building, JOB_RESTING, 99);
+            building.girls().apply([&](sGirl& girl) {
+                girl.set_status(STATUS_SLAVE);
+                // the same girl in every setup: only her job differs
+                if (girl.m_DayJob == JOB_RESTING) { girl.m_DayJob = candidate; girl.m_NightJob = candidate; }
+            });
+            const long start = g_Game->gold().ival();
+            for (int week = 0; week < weeks; ++week) g_Game->NextWeek();
+            gold += (g_Game->gold().ival() - start) / double(weeks);
+        }
+        return gold / runs;
+    };
+
+    MESSAGE("building\tone more girl on\tgold/week\tadded by her");
+    for (auto& setup : setups) {
+        const double base = measure(setup, JOB_RESTING);
+        std::stringstream row;
+        row << std::fixed;
+        row.precision(1);
+        row << setup.Name << "\t(resting)\t" << base << "\t0";
+        MESSAGE(row.str());
+        for (JOBS candidate : setup.Candidates) {
+            const double gold = measure(setup, candidate);
+            std::stringstream line;
+            line << std::fixed;
+            line.precision(1);
+            line << setup.Name << '\t' << job_name << '\t' << gold << '\t'
+                 << gold - base;
+            MESSAGE(line.str());
         }
     }
 }
