@@ -525,7 +525,7 @@ namespace {
 
 TEST_CASE("enjoyment: an ordinary shift leaves her liking of the work alone, an unhappy one lowers it") {
     test_game::sHeadlessGame game;
-    auto& brothel = *game.brothel;
+    auto& brothel = game.casino();      // the tables moved to the casino
     auto girl = add_worker(brothel, JOB_WAITRESS);
     const auto* waitress = g_Game->job_manager().get_job(JOB_WAITRESS);
     REQUIRE(waitress);
@@ -569,7 +569,7 @@ TEST_CASE("enjoyment: an ordinary shift leaves her liking of the work alone, an 
 
 TEST_CASE("happiness: an ordinary shift does not make a happy girl unhappy") {
     test_game::sHeadlessGame game;
-    auto& brothel = *game.brothel;
+    auto& brothel = game.casino();      // the tables moved to the casino
     auto girl = add_worker(brothel, JOB_WAITRESS);
     lose_all_traits(*girl);
     girl->enjoyment(EActivity::SERVICE, -girl->enjoyment(EActivity::SERVICE));
