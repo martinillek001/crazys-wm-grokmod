@@ -23,6 +23,7 @@
 #include "character/sGirl.h"
 #include "buildings/cBuilding.h"
 #include "IGame.h"
+#include "cGold.h"
 #include <sstream>
 #include <utility>
 #include "character/predicates.h"
@@ -57,6 +58,18 @@ void IMedicalJob::HandleWorkImpossible(cGirlShift& shift) const {
 
 void SurgeryJob::load_from_xml_callback(const tinyxml2::XMLElement& job_element) {
     m_SurgeryData.Duration = GetIntAttribute(job_element, "Duration");
+    m_SurgeryData.Price = job_element.IntAttribute("Price", 0);
+}
+
+bool SurgeryJob::pay_for_treatment(cGirlShift& shift) const {
+    // operations used to be free; the price is paid once, up front, from the cash the player has now
+    if (m_SurgeryData.Price <= 0) return true;
+    if (g_Game->gold().item_cost(m_SurgeryData.Price)) {
+        shift.add_literal("You paid " + std::to_string(m_SurgeryData.Price) + " gold for the operation.\n");
+        return true;
+    }
+    shift.add_literal("You cannot afford the operation (" + std::to_string(m_SurgeryData.Price) + " gold).");
+    return false;
 }
 
 void SurgeryJob::DoWork(cGirlShift& shift) const {

@@ -169,6 +169,14 @@ void cListBox::Clear()
     m_ScrollBar->SetTopValue(0);
 }
 
+// The selection change can run a callback that clears and refills this list (the gang missions do), so the id is read
+// before it is selected; the items must not be touched afterwards.
+int cListBox::select_and_return(int id)
+{
+    SetSelectedID(id);
+    return id;
+}
+
 int cListBox::ArrowDownList()
 {
     if(m_Items.empty())
@@ -176,10 +184,7 @@ int cListBox::ArrowDownList()
 
     int selection = GetSelectedID();
     if (selection == -1)
-    {
-        SetSelectedID(m_Items.front().m_ID);
-        return m_Items.front().m_ID;
-    }
+        return select_and_return(m_Items.front().m_ID);
 
     auto current = std::find_if(begin(m_Items), end(m_Items),
             [selection](const cListItem& item) { return item.m_ID == selection; });
@@ -190,13 +195,10 @@ int cListBox::ArrowDownList()
     ++current;
 
     // If there is not next item, jump back to the top.
-    if(current == m_Items.end()) {
-        SetSelectedID(m_Items.front().m_ID);
-        return m_Items.front().m_ID;
-    }
+    if(current == m_Items.end())
+        return select_and_return(m_Items.front().m_ID);
 
-    SetSelectedID(current->m_ID);
-    return current->m_ID;
+    return select_and_return(current->m_ID);
 }
 
 int cListBox::ArrowUpList()
@@ -206,10 +208,7 @@ int cListBox::ArrowUpList()
 
     int selection = GetSelectedID();
     if (selection == -1)
-    {
-        SetSelectedID(m_Items.back().m_ID);
-        return m_Items.back().m_ID;
-    }
+        return select_and_return(m_Items.back().m_ID);
 
     auto current = std::find_if(begin(m_Items), end(m_Items),
                                 [selection](const cListItem& item) { return item.m_ID == selection; });
@@ -217,14 +216,11 @@ int cListBox::ArrowUpList()
     if(current == m_Items.end())
         return -1;
 
-    if(current == m_Items.begin()) {
-        SetSelectedID(m_Items.back().m_ID);
-        return m_Items.back().m_ID;
-    }
+    if(current == m_Items.begin())
+        return select_and_return(m_Items.back().m_ID);
 
     --current;
-    SetSelectedID(current->m_ID);
-    return current->m_ID;
+    return select_and_return(current->m_ID);
 }
 
 bool cListBox::HasMultiSelected() const

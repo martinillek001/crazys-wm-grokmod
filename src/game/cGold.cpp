@@ -227,13 +227,14 @@ bool cGoldBase::misc_debit(double price)
 */
 bool cGoldBase::consumable_cost(double price, bool force)
 {
-
-    if (debit_if_ok(price, force))
+    if (force)
     {
+        // a delayed transaction, paid with the upkeep at the end of the week even without the cash now. It used to
+        // go through debit_if_ok, which refuses every forced debit, so forced costs were never paid.
+        m_upkeep += price;
         return true;
     }
-    return false;
-
+    return debit_if_ok(price);
 }
 
 // buying at the slave market - you need the cash

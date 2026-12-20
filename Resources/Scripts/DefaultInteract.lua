@@ -50,7 +50,7 @@ function DungeonInteractChoice(girl)
         end
 
         choice = ChoiceBox("", have_sex, "To have sex with another girl", "To have sex with a beast",
-                "To be in a bondage session", "For a blowjob", "For some anal sex", "For a threesome (not yet working)",
+                "To be in a bondage session", "For a blowjob", "For some anal sex",
                 "To join in with a group session", "Go Back")
         if choice == 0 then
             if girl:pclove() > 90 then
@@ -147,9 +147,6 @@ function DungeonInteractChoice(girl)
                 Dialog("She refused to let you fuck her ass.")
             end
         elseif choice == 6 then
-            -- THREESOME
-            return DungeonInteractChoice(girl)      -- tail call
-        elseif choice == 7 then
             if girl:obey_check(wm.ACTIVITIES.FUCKING) then
                 girl:happiness(1)
                 girl:libido(1)
@@ -165,7 +162,7 @@ function DungeonInteractChoice(girl)
         end
     elseif choice == 4 then -- FORCE
         choice = ChoiceBox("", "To have sex with you", "To have sex with another girl", "To have sex with a beast",
-                "To be in a bondage session", "For a blowjob", "For some anal sex", "For a threesome (not yet working)",
+                "To be in a bondage session", "For a blowjob", "For some anal sex",
                 "To join in with a group session", "Go Back")
         if choice == 0 then
             PlayerRapeGirl(girl)
@@ -200,9 +197,6 @@ function DungeonInteractChoice(girl)
             wm.UpdateImage(wm.IMG.ANAL)
             Dialog("Although she tries to keep her ass closed you manage to get inside her and proceed to fuck her painfully.")
         elseif choice == 6 then
-           -- threesome (placeholder)
-            return DungeonInteractChoice(girl)
-        elseif choice == 7 then
             wm.UpdateImage(wm.IMG.GROUP)
             Dialog("One of your servant holds his head in his hands while your sperm spreads his face. All your servants are happy to unload on her pretty face")
             girl:dignity(-1)

@@ -352,13 +352,28 @@ void cScreenGallery::process() {
         }
     }
     if (!changed) return;
-    // until the player chooses a kind: the profile pictures, or the first kind there are pictures of
-    if (!m_TypeChosen && count() == 0) {
-        for (int kind = 0; kind < (int)m_ImageFiles.size(); ++kind) {
-            if (!m_ImageFiles[kind].empty()) {
-                m_CurrentType = (EImageBaseType)kind;
-                break;
+    // until the player chooses a kind: the profile pictures, or the first kind there are pictures of. The pictures
+    // arrive kind by kind; if another kind came first, the gallery goes back to the profile pictures once they are
+    // there (it used to stay on whatever kind had arrived first).
+    if (!m_TypeChosen) {
+        auto has_pictures = [this](int kind) {
+            return kind < (int)m_ImageFiles.size() && !m_ImageFiles[kind].empty();
+        };
+        EImageBaseType wanted = m_CurrentType;
+        if (has_pictures((int)EImageBaseType::PROFILE)) {
+            wanted = EImageBaseType::PROFILE;
+        } else if (count() == 0) {
+            for (int kind = 0; kind < (int)m_ImageFiles.size(); ++kind) {
+                if (has_pictures(kind)) {
+                    wanted = (EImageBaseType)kind;
+                    break;
+                }
             }
+        }
+        if (wanted != m_CurrentType) {
+            m_CurrentType = wanted;
+            m_CurrentImageID = 0;
+            m_FirstRow = 0;
         }
     }
     update_image();

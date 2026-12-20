@@ -89,7 +89,8 @@ namespace {
                 // no beasts = no scene
                 if (g_Game->storage().beasts() < 1)
                 {
-                    shift.add_text("You have no beasts for this scene, so she had the day off.");
+                    // a literal, not a text id: add_text looked it up as an id and threw every shift without beasts
+                    shift.add_literal("You have no beasts for this scene, so she had the day off.");
                     return false;
                 }
                 return true;

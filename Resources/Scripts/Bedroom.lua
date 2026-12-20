@@ -90,7 +90,6 @@ function VisitBedroom(girl)
     elseif choice == 10 then
         return girl:trigger("girl:bedroom:bathing")
     elseif choice == 11 then
-        Dialog("Go Back")
         return girl:trigger("girl:interact:brothel")
     end
 end
@@ -292,7 +291,7 @@ function MasturbateSex(girl)
                         "She starts by sucking the dildo, then inserts it, all-the-while maintaining eye contact.")
             elseif choice == 2 then
                 wm.UpdateImage(wm.IMG.ANAL, {participants=wm.IMG_PART.SOLO})
-                Dialog("TODO")
+                Dialog("She rolls onto her side, wets a finger and slowly works it into her ass, gasping as she keeps teasing herself with her other hand.")
             end
             Dialog("Her moans become screams of pleasure as she approaches another massive orgasm.  You both cum simultaneously and some of your orgasm lands across her stomach.")
         else

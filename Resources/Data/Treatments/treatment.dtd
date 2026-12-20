@@ -32,7 +32,7 @@
 <!ATTLIST LoseAttribute Attribute CDATA #REQUIRED Min CDATA #REQUIRED Max CDATA #REQUIRED Threshold CDATA #IMPLIED Priority CDATA #IMPLIED>
 
 <!ELEMENT Surgery (TraitExclude*)>
-<!ATTLIST Surgery Duration CDATA #REQUIRED>
+<!ATTLIST Surgery Duration CDATA #REQUIRED Price CDATA #IMPLIED>
 
 <!ELEMENT TraitExclude (#PCDATA)>
 <!ATTLIST TraitExclude Trait CDATA #REQUIRED>

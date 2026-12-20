@@ -25,6 +25,7 @@
 #include "buildings/cBuilding.h"
 #include "cGirls.h"
 #include "IGame.h"
+#include "cGold.h"
 #include "character/cPlayer.h"
 #include "character/lust.h"
 
@@ -152,6 +153,8 @@ void FeedPoor::CommunityWork(cGirlShift& shift) const {
     {
         cost += shift.uniform(2, 5); // 2-5 gold per customer
     }
+    // the food is paid with the centre's costs at the end of the week; this used to be reported but never paid
+    g_Game->gold().centre_costs(cost);
     shift.data().Cost = cost;
     shift.data().EventMessage << "Overall, ${name} fed " << feed << " people costing you " << cost << " gold.";
 }

@@ -189,6 +189,8 @@ public:
     using item_list_t = std::list<cListItem>;
 
 private:
+    /// Selects the item and returns its id; for when the selection callback may refill the list.
+    int select_and_return(int id);
     int m_Position         = 0;    // What element is at position 0 on the list
     int m_NumElements      = 0;    // number of elements in the list
     int m_NumDrawnElements = 0;    // how many elements can be rendered at a time

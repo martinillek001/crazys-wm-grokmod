@@ -101,6 +101,10 @@ void cTreatmentJob::on_pre_shift(cGirlShift& shift) const {
     cGenericJob::on_pre_shift(shift);
     if(shift.data().Refused == ECheckWorkResult::ACCEPTS) {
         if (shift.girl().get_active_treatment() != job()) {
+            if (!pay_for_treatment(shift)) {
+                shift.set_result(ECheckWorkResult::INVALID);
+                return;
+            }
             shift.girl().start_treatment(job());
         }
     }

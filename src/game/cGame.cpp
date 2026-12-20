@@ -20,6 +20,7 @@
 #include "cGame.h"
 #include "cTaxes.h"
 #include "CLog.h"
+#include "PrisonActions.h"
 #include "sConfig.h"
 #include "jobs/cJobManager.h"
 #include "cGold.h"
@@ -519,15 +520,7 @@ void cGame::NextWeek()
     rivals().check_rivals();
 
     g_LogFile.info("turn", "Prison");
-    if(GetPrison().num() > 0)
-    {
-        if (g_Dice.percent(10))    // 10% chance of someone being released
-        {
-            // TODO shouldn't the player get the girl back???
-            auto girl = GetPrison().TakeGirl(0);
-            girl_pool().AddGirl(girl);
-        }
-    }
+    prison::weekly_release();
 
     g_LogFile.info("turn", "Runaways");
     UpdateRunaways();

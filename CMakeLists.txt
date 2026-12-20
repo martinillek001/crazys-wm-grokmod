@@ -1,8 +1,13 @@
 cmake_minimum_required(VERSION 3.12)
-project(WM VERSION 7.2.2.2)
+# the version of Velvet Crown. Saves do not depend on it: they carry their own format number (src/game/SaveFormat.h)
+project(WM VERSION 1.0.0)
 set(PROJECT_VERSION_TYPE alpha)
-# the version of Velvet Crown that the player sees; the engine version above stays, because saves are checked against it
-set(GAME_VERSION "1.0 alpha")
+# what the player sees, e.g. "1.0 alpha"; a patch release shows its third number too
+if(PROJECT_VERSION_PATCH GREATER 0)
+    set(GAME_VERSION "${PROJECT_VERSION_MAJOR}.${PROJECT_VERSION_MINOR}.${PROJECT_VERSION_PATCH} ${PROJECT_VERSION_TYPE}")
+else()
+    set(GAME_VERSION "${PROJECT_VERSION_MAJOR}.${PROJECT_VERSION_MINOR} ${PROJECT_VERSION_TYPE}")
+endif()
 
 # this needs to happen before the find_package calls, because they register the dlls
 # for install under windows

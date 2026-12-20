@@ -3,9 +3,10 @@
     <Description>
         She will undergo magical surgery to "enhance" her appearance.
         *(Takes up to 5 turns, less if a Nurse is on duty)
+        Costs 500 gold, paid when the operation starts.
     </Description>
 
-    <Surgery Duration="5" />
+    <Surgery Duration="5" Price="500" />
 
     <Outcomes>
         <GainTrait Trait="Sexy Air" Priority="1">

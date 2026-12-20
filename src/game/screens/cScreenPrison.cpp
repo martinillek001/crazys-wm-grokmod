@@ -20,6 +20,7 @@
 #include "buildings/cBuilding.h"
 #include "buildings/cDungeon.h"
 #include "cScreenPrison.h"
+#include "PrisonActions.h"
 #include "interface/cWindowManager.h"
 #include "IGame.h"
 #include <sstream>
@@ -111,42 +112,17 @@ void cScreenPrison::more_button()
 void cScreenPrison::release_button()
 {
     if (selection == -1) return;
-    sGirl* pgirls = get_selected_girl();
-    if (!pgirls) return;
-    int cost = PrisonReleaseCost(*pgirls);
-    if (!g_Game->gold().afford((double)cost))
-    {
-        push_notice("Not enough gold\nHer release costs " + std::to_string(cost) + " gold.", COLOR_WARNING);
-        return;
-    }
-    g_Game->gold().item_cost((double)cost);
-    g_Game->gold().girl_support((double)cost);
-    auto girl = g_Game->GetPrison().TakeGirl(pgirls);
-    cBuilding& bld = active_building();
-    if (bld.free_rooms() < 1)
-    {
-        std::string text = pgirls->FullName();
-        text += " has been sent to your dungeon, since current brothel is full.";
-        push_message(text, 0);
-        g_Game->dungeon().AddGirl(std::move(girl), DUNGEON_NEWGIRL);
-    }
-    else
-    {
-        std::string text = pgirls->FullName();
-        text += " has been sent to your current brothel.";
-        push_message(text, 0);
-        bld.add_girl(std::move(girl));
+    sGirl* girl = get_selected_girl();
+    if (!girl) return;
+    if (!prison::buy_release(*girl, active_building())) {
+        push_notice("Not enough gold\nHer release costs " + std::to_string(prison::release_cost(*girl)) + " gold.",
+                    COLOR_WARNING);
     }
 }
 
 int cScreenPrison::PrisonReleaseCost(sGirl& girl)
 {
-    cGirls::UpdateAskPrice(girl, false);
-    int cost = girl.askprice() * 15;
-    cost += cGirls::GetSkillWorth(girl);
-    if (is_virgin(girl)) cost += int(cost / 2);    //    `J` fixed virgin adds half cost more
-    cost *= 2;
-    return cost;
+    return prison::release_cost(girl);
 }
 
 std::shared_ptr<cInterfaceWindow> screens::cPrisonScreenBase::create() {

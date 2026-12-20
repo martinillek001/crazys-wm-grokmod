@@ -36,6 +36,7 @@ public:
 
 struct sSurgeryData {
     int Duration = 0;                               //!< How many days until finished.
+    int Price = 0;                                  //!< Gold the player pays when the operation starts.
 };
 
 struct SurgeryJob : public IMedicalJob {
@@ -43,6 +44,8 @@ public:
     explicit SurgeryJob(std::string xml_file) : IMedicalJob(std::move(xml_file)) {
     }
     void on_fully_finished_treatment(cGirlShift& shift) const override;
+    bool pay_for_treatment(cGirlShift& shift) const override;
+    int price() const { return m_SurgeryData.Price; }
 
     void DoWork(cGirlShift& shift) const override;
     virtual void additional_progress(sGirl& girl) const {}

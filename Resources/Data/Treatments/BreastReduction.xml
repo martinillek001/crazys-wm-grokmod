@@ -3,9 +3,10 @@
     <Description>
         She will undergo breast reduction surgery.
         *(Takes up to 3 turns per level, less if a Nurse is on duty)
+        Costs 200 gold, paid when the operation starts.
     </Description>
 
-    <Surgery Duration="3" />
+    <Surgery Duration="3" Price="200" />
 
     <Messages>
         <Message Name="surgery">

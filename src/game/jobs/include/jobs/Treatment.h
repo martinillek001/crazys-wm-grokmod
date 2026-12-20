@@ -56,6 +56,8 @@ public:
 protected:
     void on_complete_treatment(cGirlShift& shift) const;
     virtual void on_fully_finished_treatment(cGirlShift& shift) const {}
+    /// Called once, when the treatment starts. Returns false, and explains why in the shift, if it cannot start.
+    virtual bool pay_for_treatment(cGirlShift& shift) const { return true; }
 
     bool is_result_possible(const sTreatmentResult& result, const sGirl& target) const;
     void apply_result(const sTreatmentResult& result, cGirlShift& shift) const;

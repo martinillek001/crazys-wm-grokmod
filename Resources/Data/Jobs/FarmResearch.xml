@@ -1,7 +1,9 @@
 <!DOCTYPE Job SYSTEM "job.dtd">
 <Job ShortName="Rsrc" Title="Researcher">
     <Description>
-        She will research how to improve various things.
+        She will study in the farm lab. Each shift she trains one of Animal Handling, Farming, Magic, Herbalism
+        or Intelligence, and may become a Quick Learner or a Nerd or overcome Slow Learner. Her research does not
+        unlock anything.
     </Description>
 
     <Config BaseWages="40" DefaultImage="Teacher">

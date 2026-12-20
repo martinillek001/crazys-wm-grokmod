@@ -1169,7 +1169,8 @@ bool cMissionService::execute_mission(sGang& gang, std::stringstream& ss)
     if (dirt > 0)    { ss << "\nFilthiness - " << dirt; }
     if (beasts > 0)    { ss << "\nBeasts +" << beasts; }
     if (susp > 0)    { g_Game->player().suspicion(-susp);                        ss << "\nSuspicion -" << susp; }
-    if (fear > 0)    { g_Game->player().customerfear(-fear);                    ss << "\nCustomer Fear -" << fear; }
+    // customer fear does nothing yet (stage 1 hides it; it will become the fear of districts, customers and rivals)
+    if (fear > 0)    { g_Game->player().customerfear(-fear); }
     if (disp > 0)    { g_Game->player().disposition(disp);                    ss << "\nDisposition +" << disp; }
     if (serv > 0)    { gang.AdjustGangSkill(SKILL_SERVICE, serv);        ss << "\nService +" << serv; }
     if (cha > 0)    { gang.AdjustGangStat(STAT_CHARISMA, cha);            ss << "\nCharisma +" << cha; }
