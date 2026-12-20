@@ -72,7 +72,7 @@ private:
     bool m_ClickOnWidget = false;
 
     void setup_callbacks() override;
-    void buy_building(int slot);
+    void buy_building(int slot, const std::string& lot);
     /// Stage 2c: papers for the slaves without them, at the slave market.
     void buy_papers();
     void deposit(long amount);
@@ -83,8 +83,6 @@ private:
     void give_slaves();
     void give_building();
     void on_lot_action(const sTownLot& lot, int action);
-    /// The building of a brothel slot or of another building that can be bought, if the player owns it.
-    cBuilding* owned_building(int slot) const;
     bool widget_at(int x, int y) const;
     void update_viewport();
     // fresh numbers on the map and the walk button, without closing the card

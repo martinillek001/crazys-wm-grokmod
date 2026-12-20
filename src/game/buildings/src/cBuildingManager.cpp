@@ -23,6 +23,7 @@
 #include "xml/util.h"
 #include "CLog.h"
 #include "IGame.h"
+#include "TownLots.h"
 
 #include "studio/cMovieStudio.h"
 #include "arena/cArena.h"
@@ -70,8 +71,28 @@ void cBuildingManager::LoadXML(const tinyxml2::XMLElement& root)
 
 cBuilding& cBuildingManager::AddBuilding(std::unique_ptr<cBuilding> building)
 {
+    // stage 3a: a building without a lot (a new game, a test) gets the first free lot of its type
+    if (building->lot().empty()) building->set_lot(town_lots::default_lot(building->type(), taken_lots()));
     m_Buildings.emplace_back(std::move(building));
     return *m_Buildings.back();
+}
+
+cBuilding* cBuildingManager::building_on(const std::string& lot) const
+{
+    if (lot.empty()) return nullptr;
+    for (const auto& building : m_Buildings) {
+        if (building->lot() == lot) return building.get();
+    }
+    return nullptr;
+}
+
+std::set<std::string> cBuildingManager::taken_lots() const
+{
+    std::set<std::string> taken;
+    for (const auto& building : m_Buildings) {
+        if (!building->lot().empty()) taken.insert(building->lot());
+    }
+    return taken;
 }
 
 bool cBuildingManager::RemoveBuilding(const cBuilding* building)

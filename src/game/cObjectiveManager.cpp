@@ -376,35 +376,16 @@ void cObjectiveManager::PassObjective()
             g_Game->gold().objective_reward(gold);
             ss << " get to steal " << gold << " gold from the " << rival->m_Name << ".";
 
-            // `J` added
-            bool building = false;
-            if (rival->m_NumBrothels > 0 && g_Dice.percent(10))
+            // `J` added; stage 3a: the rival's brothel is the prize and stays, but a gang may be lost
+            if (rival->m_NumGangs > 0 && g_Dice.percent(25))
             {
-                ss << "\nOne of their Brothels ";
-                building = true;
-                rival->m_NumBrothels--;
-            }
-            else if (rival->m_NumGamblingHalls > 0 && g_Dice.percent(25))
-            {
-                ss << "\nOne of their Gambling Halls ";
-                building = true;
-                rival->m_NumGamblingHalls--;
-            }
-            else if (rival->m_NumBars > 0 && g_Dice.percent(50))
-            {
-                ss << "\nOne of their Bars ";
-                building = true;
-                rival->m_NumBars--;
-            }
-            if (building)
-            {
-                switch (g_Dice % 5)
+                rival->m_NumGangs--;
+                ss << "\nOne of their gangs ";
+                switch (g_Dice % 3)
                 {
-                case 0: ss << "is closed down by the health department."; break;
-                case 1: ss << "is bombed by an unknown party."; break;
-                case 2: ss << "vanishes."; break;
-                case 3: ss << "falls into a sinkhole."; break;
-                default: ss << "mysteriously burns to the ground."; break;
+                case 0: ss << "is arrested by the city guard."; break;
+                case 1: ss << "deserts to the docks."; break;
+                default: ss << "is wiped out in an ambush."; break;
                 }
             }
 

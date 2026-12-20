@@ -13,11 +13,11 @@
 #include "utils/streaming_random_selection.hpp"
 
 namespace {
-    /// Adds a rival with the given number of brothels and returns a pointer to it.
-    cRival* add_rival(cRivalManager& mgr, int brothels) {
-        mgr.CreateRival(/*bribeRate*/ 0, /*extort*/ 0, /*gold*/ 5000, /*bars*/ 0, /*gambHalls*/ 0,
-                        /*Girls*/ 8, brothels, /*gangs*/ 3, /*power*/ 0);
-        return mgr.GetRivals().back().get();
+    /// Adds a rival with the given number of girls and returns a pointer to it. Stage 3a: every rival has one
+    /// brothel, and the sabotage goes after the rival with the most girls (before, the most brothels).
+    cRival* add_rival(cRivalManager& mgr, int girls) {
+        return &mgr.CreateRival(establishment::EClass::DIVE, "brothel_2", /*gold*/ 5000, /*gangs*/ 3, girls,
+                                /*businesses*/ 0);
     }
 }
 
@@ -32,13 +32,13 @@ TEST_CASE("GetRandomRivalToSabotage returns the only rival") {
     cRival* only = add_rival(mgr, 2);
     CHECK(mgr.GetRandomRivalToSabotage() == only);
 
-    // even a single rival without brothels is still the target (original behaviour)
+    // even a single rival without girls is still the target (original behaviour)
     cRivalManager mgr2;
     cRival* broke = add_rival(mgr2, 0);
     CHECK(mgr2.GetRandomRivalToSabotage() == broke);
 }
 
-TEST_CASE("GetRandomRivalToSabotage picks the rival with the most brothels") {
+TEST_CASE("GetRandomRivalToSabotage picks the rival with the most girls") {
     for (int pos = 0; pos < 4; ++pos) {
         CAPTURE(pos);
         cRivalManager mgr;
@@ -53,7 +53,7 @@ TEST_CASE("GetRandomRivalToSabotage picks the rival with the most brothels") {
     }
 }
 
-TEST_CASE("GetRandomRivalToSabotage never picks a rival with fewer brothels") {
+TEST_CASE("GetRandomRivalToSabotage never picks a rival with fewer girls") {
     cRivalManager mgr;
     cRival* weak   = add_rival(mgr, 0);
     cRival* strong = add_rival(mgr, 4);
@@ -63,12 +63,12 @@ TEST_CASE("GetRandomRivalToSabotage never picks a rival with fewer brothels") {
     CHECK(target != weak);
     CHECK(target != medium);
 
-    // rivals that lost all their brothels but still exist are only targeted if nobody has more
+    // rivals that lost all their girls but still exist are only targeted if nobody has more
     cRivalManager mgr2;
     cRival* a = add_rival(mgr2, 0);
     cRival* b = add_rival(mgr2, 0);
     CHECK(mgr2.GetRandomRivalToSabotage() == a);
-    b->m_NumBrothels = 1;
+    b->m_NumGirls = 1;
     CHECK(mgr2.GetRandomRivalToSabotage() == b);
 }
 
@@ -81,11 +81,28 @@ TEST_CASE("GetRandomRivalToSabotage is deterministic and keeps the first rival o
     for (int rep = 0; rep < 100; ++rep) {
         CHECK(mgr.GetRandomRivalToSabotage() == second);
     }
-    second->m_NumBrothels = 2;
-    third->m_NumBrothels = 2;
+    second->m_NumGirls = 2;
+    third->m_NumGirls = 2;
     // all equal now: the first rival in the list wins, as in the original implementation
     CHECK(mgr.GetRandomRivalToSabotage() == first);
     (void)fourth;
+}
+
+TEST_CASE("stage 3a: GetRandomRivalToSabotage goes after the rival at war, whatever the others have") {
+    cRivalManager mgr;
+    cRival* weak = add_rival(mgr, 1);
+    cRival* strong = add_rival(mgr, 20);
+    CHECK(mgr.GetRandomRivalToSabotage() == strong);
+    mgr.declare_war(*weak);
+    CHECK(mgr.enemy() == weak);
+    CHECK(mgr.GetRandomRivalToSabotage() == weak);
+    // one war at a time: a new war ends the old one
+    mgr.declare_war(*strong);
+    CHECK(mgr.enemy() == strong);
+    CHECK_FALSE(weak->at_war());
+    mgr.make_peace();
+    CHECK(mgr.enemy() == nullptr);
+    CHECK(mgr.GetRandomRivalToSabotage() == strong);
 }
 
 TEST_CASE("percent(double) succeeds for exactly p * 1000 of 100000 rolls") {

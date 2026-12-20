@@ -26,6 +26,7 @@
 #include "cGangs.h"
 #include "cGangManager.hpp"
 #include "cTariff.h"
+#include "cRival.h"
 
 namespace {
     // sizes in layout pixels
@@ -112,8 +113,21 @@ std::string gang_mission_notes(int mission) {
     auto& gangs = g_Game->gang_manager();
     switch (mission) {
         case MISS_EXTORTION:
-            return "Businesses they take over are needed to buy new buildings. You control " +
-                   std::to_string(gangs.GetNumBusinessExtorted()) + ".";
+        {
+            std::string note = "Each business under your control pays you every week. You control " +
+                               std::to_string(gangs.GetNumBusinessExtorted()) + ".";
+            // stage 3a: at war, extortion takes the enemy's businesses first
+            if (const cRival* enemy = g_Game->rivals().enemy()) {
+                note += " At war, they take the businesses of " + enemy->m_Name + " first.";
+            }
+            return note;
+        }
+        case MISS_SABOTAGE:
+            if (const cRival* enemy = g_Game->rivals().enemy()) {
+                return "You are at war with " + enemy->m_Name + ": they attack only " + enemy->m_Name +
+                       ", and storm the brothel once its gangs are gone.";
+            }
+            return "They attack the rival with the most girls. Declare war on a rival on the town map to choose.";
         case MISS_CAPTUREGIRL:
         case MISS_KIDNAPP:
             return "They use nets to catch girls. You have " + std::to_string(gangs.GetNets()) + ".";

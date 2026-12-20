@@ -175,10 +175,11 @@ TEST_CASE("stage 2a: the converter moves the bar and the gambling hall of the re
         REQUIRE(doc.LoadFile(REFERENCE_SAVE) == tinyxml2::XML_SUCCESS);
         auto& root = *doc.FirstChildElement("Root");
         auto report = save_format::upgrade(root);
-        // the casino, and (stage R2) the class of the brothels
-        REQUIRE(report.Notes.size() == 2);
+        // the casino, (stage R2) the class of the brothels and (stage 3a) the rivals on the map
+        REQUIRE(report.Notes.size() == 3);
         CHECK(report.Notes.front().find("the Casino") != std::string::npos);
-        CHECK(report.Notes.back().find("harbour dives") != std::string::npos);
+        CHECK(report.Notes[1].find("harbour dives") != std::string::npos);
+        CHECK(report.Notes.back().find("brothel street") != std::string::npos);
         CHECK(report.Notes.front().find("Emilie De Rochefort") != std::string::npos);
 
         auto* buildings = root.FirstChildElement("Buildings");
@@ -273,8 +274,8 @@ TEST_CASE("stage 2a: an owned community centre is sold for 5000 gold, its counse
     }
     // no casino: nobody worked in the bar or the gambling hall
     CHECK_FALSE(buildings->FirstChildElement("Casino"));
-    // the centre, and (stage R2) the class of the brothels
-    REQUIRE(report.Notes.size() == 2);
+    // the centre, (stage R2) the class of the brothels and (stage 3a) the rivals on the map
+    REQUIRE(report.Notes.size() == 3);
     CHECK(report.Notes.front().find("5000 gold") != std::string::npos);
     CHECK(report.Notes.front().find("Ann Lee") != std::string::npos);
     CHECK(report.Notes.front().find("Bea Moss moved to your house") != std::string::npos);
@@ -334,11 +335,12 @@ TEST_CASE("stage 2a: the crafts of the arena and the farm move to a free worksho
     CHECK(std::string(cyd->Attribute("PrevDayJob")) == "Free Time");
     CHECK(std::string(cyd->Attribute("DayJob")) == "Cage Match");
 
-    // the workshop, and (stage R2) the class of the brothels
-    REQUIRE(report.Notes.size() == 3);
+    // the workshop, (stage R2) the class of the brothels and (stage 3a) the rivals on the map
+    REQUIRE(report.Notes.size() == 4);
     CHECK(report.Notes[0].find("Ann Lee and Dot Ray work there now") != std::string::npos);
     CHECK(report.Notes[1].find("Bea Moss has a shift at a craft") != std::string::npos);
     CHECK(report.Notes[2].find("harbour dives") != std::string::npos);
+    CHECK(report.Notes[3].find("brothel street") != std::string::npos);
 }
 
 TEST_CASE("stage 2a: a save without crafters gets no workshop") {
@@ -349,5 +351,7 @@ TEST_CASE("stage 2a: a save without crafters gets no workshop") {
     auto& root = *doc.FirstChildElement("Root");
     auto report = save_format::upgrade(root);
     CHECK_FALSE(root.FirstChildElement("Buildings")->FirstChildElement("Workshop"));
-    CHECK(report.Notes.empty());
+    // nothing about a workshop; only the rivals of stage 3a
+    REQUIRE(report.Notes.size() == 1);
+    CHECK(report.Notes[0].find("brothel street") != std::string::npos);
 }

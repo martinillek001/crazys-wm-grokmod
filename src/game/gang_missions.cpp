@@ -37,6 +37,7 @@
 #include "combat/combat.h"
 #include "Inventory.h"
 #include "cGirlGangFight.h"
+#include "Takeover.h"
 
 
 namespace settings {
@@ -296,7 +297,36 @@ bool cMissionSabotage::execute_mission(sGang& gang, std::stringstream& ss)
         return false;
     }
 
-    if (rival->m_NumGangs > 0)
+    // stage 3a: a rival without gangs has only the guard of the house left; beat it and the brothel is yours
+    if (rival->m_NumGangs <= 0)
+    {
+        sGang guard = gang_manager().GetTempGang(rival->m_Power);
+        guard.give_potions(10);
+        ss << rival->m_Name << " has no gangs left, so your men storm " << rival->m_BrothelName << ".\n";
+        if (GangBrawl(gang, guard) != EFightResult::VICTORY)
+        {
+            if (gang.m_Num > 0)
+            {
+                ss << "The guard of the house drives them off.";
+                gang.AddMessage(ss.str(), EVENT_DANGER);
+            }
+            else
+            {
+                ss << "Your gang " << gang.name() << " dies to the last man at the door of " << rival->m_BrothelName << ".";
+                g_Game->push_message(ss.str(), COLOR_WARNING);
+            }
+            return false;
+        }
+        if (g_Game->get_objective() && g_Game->get_objective()->m_Objective == OBJECTIVE_LAUNCHSUCCESSFULATTACK)
+            g_Game->objective_manager().PassObjective();
+        std::string report;
+        takeover::take_by_force(*rival, gang, report);
+        ss << report;
+        gang.BoostStat(STAT_INTELLIGENCE, 2);
+        gang.AddMessage(ss.str(), EVENT_GOODNEWS);
+        return true;
+    }
+
     {
         sGang rival_gang = gang_manager().GetTempGang(rival->m_Power);
         rival_gang.give_potions(10);
@@ -332,7 +362,6 @@ bool cMissionSabotage::execute_mission(sGang& gang, std::stringstream& ss)
             else                                ss << "a lot of gangs left.\n";
         }
     }
-    else ss << "\nYour men encounter no resistance when you go after " << rival->m_Name << ".";
 
     // if we had an objective to attack a rival we just achieved it
     if (g_Game->get_objective() && g_Game->get_objective()->m_Objective == OBJECTIVE_LAUNCHSUCCESSFULATTACK)
@@ -441,51 +470,21 @@ bool cMissionSabotage::execute_mission(sGang& gang, std::stringstream& ss)
         }
     }
 
-    if (rival->m_NumBrothels > 0 && g_Dice.percent(gang.intelligence() / std::min(3, 11 - rival->m_NumBrothels)))
+    // stage 3a: the brothel is the prize, so it is not burnt down any more; the girls run
+    if (rival->m_NumGirls > 0)
     {
-        rival->m_NumBrothels--;
-        rival->m_Power--;
-        ss << "\nYour men burn down one of " << rival->m_Name << "'s Brothels. " << rival->m_Name;
-        if (rival->m_NumBrothels == 0)                ss << " has no Brothels left.\n";
-        else if (rival->m_NumBrothels <= 3)            ss << " is in control of very few Brothels.\n";
-        else                                        ss << " has many Brothels left.\n";
+        int girls = std::min(rival->m_NumGirls, (g_Dice % 3) + 1);
+        rival->m_NumGirls -= girls;
+        ss << "\nYour men scare off " << girls << (girls == 1 ? " girl" : " girls") << " of " << rival->m_BrothelName
+           << ". " << rival->m_Name << " has " << rival->m_NumGirls << " left.\n";
     }
-    if (rival->m_NumGamblingHalls > 0 && g_Dice.percent(gang.intelligence() / std::min(1, 9 - rival->m_NumGamblingHalls)))
+    // stage 3a: a rival is beaten by taking the brothel (above, once the gangs are gone), not by losing everything else
+    if (rival->m_NumGangs <= 0)
     {
-        rival->m_NumGamblingHalls--;
-        ss << "\nYour men burn down one of " << rival->m_Name << "'s Gambling Halls. " << rival->m_Name;
-        if (rival->m_NumGamblingHalls == 0)            ss << " has no Gambling Halls left.\n";
-        else if (rival->m_NumGamblingHalls <= 3)    ss << " is in control of very few Gambling Halls .\n";
-        else                                        ss << " has many Gambling Halls left.\n";
+        ss << "\n" << rival->m_Name << " has no gangs left. Next time your men can storm " << rival->m_BrothelName << ".";
     }
-    if (rival->m_NumBars > 0 && g_Dice.percent(gang.intelligence() / std::min(1, 7 - rival->m_NumBars)))
-    {
-        rival->m_NumBars--;
-        ss << "\nYour men burn down one of " << rival->m_Name << "'s Bars. " << rival->m_Name;
-        if (rival->m_NumBars == 0)                    ss << " has no Bars left.\n";
-        else if (rival->m_NumBars <= 3)                ss << " is in control of very few Bars.\n";
-        else                                        ss << " has many Bars left.\n";
-    }
-
     gang.BoostStat(STAT_INTELLIGENCE, 2);
     gang.AddMessage(ss.str());
-
-    // See if the rival is eliminated:  If 4 or more are zero or less, the rival is eliminated
-    int VictoryPoints = 0;
-    if (rival->m_Gold <= 0)                    VictoryPoints++;
-    if (rival->m_NumGangs <= 0)                VictoryPoints++;
-    if (rival->m_BusinessesExtort <= 0)        VictoryPoints++;
-    if (rival->m_NumBrothels <= 0)            VictoryPoints++;
-    if (rival->m_NumGamblingHalls <= 0)        VictoryPoints++;
-    if (rival->m_NumBars <= 0)                VictoryPoints++;
-
-    if (VictoryPoints >= 4)
-    {
-        std::stringstream ssVic;
-        ssVic << "You have dealt " << rival->m_Name << " a fatal blow.  Their criminal organization crumbles to nothing before you.";
-        g_Game->rivals().RemoveRival(rival);
-        gang.AddMessage(ssVic.str(), EVENT_GOODNEWS);
-    }
     return true;
 }
 
@@ -562,7 +561,10 @@ bool cMissionExtortion::execute_mission(sGang& gang, std::stringstream& ss)
     int uncontrolled = TOWN_NUMBUSINESSES - gang_manager().GetNumBusinessExtorted() - numB;
     int n = 0;
     int trycount = 1;
-    if (uncontrolled > 0)
+    // stage 3a: at war, the gangs take the enemy's businesses first, to cut its income
+    cRival* enemy = g_Game->rivals().enemy();
+    const bool hit_enemy = enemy && enemy->m_BusinessesExtort > 0;
+    if (uncontrolled > 0 && !hit_enemy)
     {
         trycount += g_Dice % 5;        // 1-5
         while (uncontrolled > 0 && trycount > 0)
@@ -602,7 +604,7 @@ bool cMissionExtortion::execute_mission(sGang& gang, std::stringstream& ss)
     }
     else    // Case 2: Steal bussinesses away from rival if no neutral businesses left
     {
-        cRival* rival = g_Game->rivals().GetRandomRivalWithBusinesses();
+        cRival* rival = hit_enemy ? enemy : g_Game->rivals().GetRandomRivalWithBusinesses();
         if (rival && rival->m_BusinessesExtort > 0)
         {
             ss << "They storm into your rival " << rival->m_Name << "'s territory.\n";

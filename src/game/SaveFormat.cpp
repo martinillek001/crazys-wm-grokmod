@@ -15,6 +15,7 @@
 
 #include "SaveFormat.h"
 #include "Establishment.h"
+#include "TownLots.h"
 #include <algorithm>
 #include <functional>
 #include <map>
@@ -371,6 +372,62 @@ namespace {
         }
     }
 
+    // ---- 5 -> 6 ------------------------------------------------------------------------------------------------------
+
+    /// 5 -> 6: stage 3a, rivals with brothels on the map. Each building gets the lot it showed on the map (the brothels
+    /// first, in order, then the others), so that nothing moves. The old rivals were numbers without buildings; they
+    /// are dropped (the player's decision) and the game puts new ones on the free lots of the brothel street when it
+    /// loads (`cRivalManager::after_load`).
+    void to_rivals_on_the_map(tinyxml2::XMLElement& root, std::vector<std::string>& notes) {
+        std::set<std::string> taken;
+        if (auto* buildings = root.FirstChildElement("Buildings")) {
+            // brothels first: before stage 3a, the n-th brothel stood on the n-th lot of the brothel street, and the
+            // workshop and the school only on a lot that no brothel took
+            for (int pass = 0; pass < 2; ++pass) {
+                for (auto* building = buildings->FirstChildElement(); building;
+                     building = building->NextSiblingElement()) {
+                    BuildingType type;
+                    if (!town_lots::type_of_element(building->Name(), type)) continue;
+                    if ((type == BuildingType::BROTHEL) != (pass == 0)) continue;
+                    if (const char* lot = building->Attribute("Lot")) {
+                        taken.insert(lot);
+                        continue;
+                    }
+                    const std::string lot = town_lots::default_lot(type, taken);
+                    if (lot.empty()) continue;
+                    building->SetAttribute("Lot", lot.c_str());
+                    taken.insert(lot);
+                }
+            }
+        }
+
+        auto* manager = root.FirstChildElement("Rival_Manager");
+        if (!manager) manager = new_child(root, "Rival_Manager");
+        bool had_rivals = false;
+        if (auto* rivals = manager->FirstChildElement("Rivals")) {
+            while (auto* rival = rivals->FirstChildElement("Rival")) {
+                had_rivals = true;
+                rivals->DeleteChild(rival);
+            }
+        }
+        manager->SetAttribute("NewRivals", true);
+
+        int free_lots = 0;
+        for (const auto& lot : town_lots::rival_lots()) {
+            if (taken.count(lot) == 0) ++free_lots;
+        }
+        std::string note = had_rivals ? "Your old rivals have left the city. " : "";
+        if (free_lots > 0) {
+            note += "Rivals now run brothels on the brothel street: " + std::to_string(free_lots) +
+                    (free_lots == 1 ? " of them has" : " of them have") + " moved in. Click their brothels on the "
+                    "town map. You can take a rival's brothel by force once its gangs are gone, or buy it when the "
+                    "rival is in trouble.";
+        } else {
+            note += "You own every brothel on the brothel street, so no rival has a place in the city.";
+        }
+        notes.push_back(note);
+    }
+
     /// The steps, in order: STEPS[n] turns format n into format n + 1. Add a step whenever CURRENT is raised.
     const std::vector<step_fn>& steps() {
         static const std::vector<step_fn> list = {
@@ -379,6 +436,7 @@ namespace {
                 to_workshop,
                 to_law_and_debts,
                 to_brothel_class,
+                to_rivals_on_the_map,
         };
         return list;
     }

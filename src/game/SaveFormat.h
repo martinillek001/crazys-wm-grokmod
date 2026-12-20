@@ -42,7 +42,9 @@ namespace save_format {
     ///    not safe), the suspicion is no longer negative
     /// 5: stage R2, the class of a brothel and the standard of the rooms: brothels start as harbour dives, the rooms
     ///    of each building are refitted to the accommodation its girls have
-    constexpr int CURRENT = 5;
+    /// 6: stage 3a, rivals with brothels on the map: every building remembers its lot; the old rivals are dropped
+    ///    and new ones move into the free lots of the brothel street
+    constexpr int CURRENT = 6;
 
     /// The format of the save with this root element, or -1 if it is not a save of this game.
     int format_of(const tinyxml2::XMLElement& root);

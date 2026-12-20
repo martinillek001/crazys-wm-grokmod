@@ -141,22 +141,8 @@ bool cScreenPreparingGame::NewGame(std::string name) {
     for (int i = 0; i < start_boosted_gangs; i++)    g_Game->gang_manager().AddNewGang(true);
 
     g_LogFile.info("prepare", "Setting Up Rivals");
-    // Add the beginning rivals
-    for (int i = 0; i < 5; i++)
-    {
-        int str = g_Dice % 10 + 1;
-        g_Game->rivals().CreateRival(
-                str * 100,                                // BribeRate    = 100-1000
-                (str * 3) + (g_Dice % 11),                 // Businesses    = 3-40
-                str * 5000,                             // Gold            = 5000-50000
-                (str / 2) + 1,                             // Bars            = 1-6
-                (str / 4) + 1,                             // GambHalls    = 1-3
-                (str * 5) + (g_Dice % (str * 5)),         // Girls        = 5-100
-                (str / 2) + 1,                             // Brothels        = 1-6
-                g_Dice % 6 + 1,                         // Gangs        = 1-6
-                str                                         // Power        = 1-10    // `J` added - The rivals power level
-        );
-    }
+    // stage 3a: the rivals of a new game run brothels on the free lots of the brothel street
+    g_Game->rivals().CreateStartingRivals();
 
     callback("Creating Savegame");
     g_LogFile.info("prepare", "Saving");

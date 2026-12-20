@@ -852,6 +852,8 @@ TEST_CASE("save format 4: the bank deposit becomes gold on hand and the suspicio
     CHECK(gold->DoubleAttribute("value") == doctest::Approx(1334));
     CHECK(root->IntAttribute("Bank") == 0);
     CHECK(player->IntAttribute("Suspicion") == 0);
-    REQUIRE(report.Notes.size() == 1);
+    // the moneylender, and (stage 3a) the rivals on the map
+    REQUIRE(report.Notes.size() == 2);
     CHECK(report.Notes.front().find("moneylender") != std::string::npos);
+    CHECK(report.Notes.back().find("brothel street") != std::string::npos);
 }
