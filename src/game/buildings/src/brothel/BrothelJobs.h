@@ -63,8 +63,9 @@ public:
     /// Of the customers who want her, about this share pay in the end; the others she or the rules turn away
     /// (measured at grade C). It turns the weekly base of the job into the price of one customer.
     static constexpr double SHARE_SERVED = 0.6;
-    /// Fame makes her dearer: +1% for every 5 fame (+20% at 100)
-    static constexpr double FAME_PRICE_DIVISOR = 500.0;
+    /// Fame makes her dearer: the price times 1 + fame/45 (x2.1 at fame 50, x3.2 at 100). The whore is the job that
+    /// pays best, and a famous one most of all.
+    static constexpr double FAME_PRICE_DIVISOR = 45.0;
 private:
     void load_from_xml_internal(const tinyxml2::XMLElement& source, const std::string& file_name) override;
     void HandleCustomer(cGirlShift& shift, sGirl& girl, cBuilding& brothel, int& num_slept_with, int& oral_score,

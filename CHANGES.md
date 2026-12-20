@@ -63,8 +63,9 @@ Willingness, growth, performance and earnings of the jobs, as decided in the job
   expert trait. New weights put the main skill first (masseuse, strippers, barmaids, cook, pianist, XXX entertainer,
   escort, dealer, cleaners); the whore has a performance (skill of the act 3, beauty 2, charisma 1, constitution 1).
 * **Earnings by performance.** One curve M for all jobs: E 0.25, C 1, A 2, S 3 (`income::multiplier`). A job earns its
-  base at grade C a week (`<Income Base=""/>`): whore 170 (the customers who want her share the shift's earnings, each
-  pays M of his own act, fame adds up to +20%, so more customers do not multiply her grade), stripper 130, escort 150, dealer 140, masseuse, peep show, XXX entertainer and club stripper 100, barmaid 80,
+  base at grade C a week (`<Income Base=""/>`): whore 170 without fame (the customers who want her share the shift's earnings,
+  each pays M of his own act, so more customers do not multiply her grade; fame multiplies her price by 1 + fame/45,
+  so the whore pays best: about 600 a week at grade A with the fame she earns), stripper 130, escort 150, dealer 140, masseuse, peep show, XXX entertainer and club stripper 100, barmaid 80,
   the other bar and club jobs 70. This replaces the wage curves, the tips that were a share of the pay, the random
   extra gold and the pianist's tips that grew with the square of her skill. Extra events stay extra (a happy ending,
   sex in a private show are half a shift). The barmaid's drinks were also added to the gold directly (counted twice),
