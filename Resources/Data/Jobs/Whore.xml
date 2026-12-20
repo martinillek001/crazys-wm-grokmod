@@ -11,6 +11,9 @@
     </Config>
 
     <Gains XP="0" Skill="0">
+        <!-- growth by practice (the job analysis): the main skill learns quickly up to 90, the others slowly up to 70 -->
+        <Practice Stat="Constitution"/>
+        <Practice Stat="Confidence"/>
         <GainTrait Trait="Good Kisser">
             <TraitChangeAmount Value="50" Chance="50">
                 <TraitChangeCondition What="JobPerformance" Lower="150" Upper="200" />

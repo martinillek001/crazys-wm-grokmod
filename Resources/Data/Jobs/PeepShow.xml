@@ -19,9 +19,11 @@
         <Mod>work.peepshow</Mod>
     </Performance>
 
-    <Gains XP="20" Skill="3">
-        <Skill Name="Strip" Weight="1" Max="50" />
-        <Skill Name="Performance" Weight="1" Max="50"/>
+    <Gains XP="20" Skill="0">
+        <!-- growth by practice (the job analysis): the main skill learns quickly up to 90, the others slowly up to 70 -->
+        <Practice Skill="Strip" Main="true"/>
+        <Practice Skill="Performance"/>
+        <Practice Stat="Agility"/>
         <LoseTrait Trait="Nervous">
             <TraitChangeAmount Value="60" Chance="50">
                 <TraitChangeCondition What="Confidence" Lower="10" Upper="40"/>

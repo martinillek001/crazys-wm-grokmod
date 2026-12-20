@@ -65,11 +65,11 @@
         <Trait Name="Cum Addict" Value="-5"/>
     </Performance>
 
-    <Gains XP="10" Skill="3">
-        <Skill Name="Performance" Weight="3" />
-        <Stat Name="Charisma" Weight="1" />
-        <Stat Name="Constitution" Weight="1" />
-        <Stat Name="Confidence" Weight="1" />
+    <Gains XP="10" Skill="0">
+        <!-- growth by practice (the job analysis): the main skill learns quickly up to 90, the others slowly up to 70 -->
+        <Practice Skill="Performance" Main="true"/>
+        <Practice Stat="Charisma"/>
+        <Practice Stat="Constitution"/>
 
         <LoseTrait Trait="Nervous">
             <TraitChangeAmount Value="60" Chance="50">

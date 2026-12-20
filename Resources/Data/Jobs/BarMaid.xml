@@ -36,7 +36,11 @@
         <Trait Name="Cum Addict" Value="-5"/>
     </Performance>
 
-    <Gains XP="15" Skill="3">
+    <Gains XP="15" Skill="0">
+        <!-- growth by practice (the job analysis): the main skill learns quickly up to 90, the others slowly up to 70 -->
+        <Practice Skill="Service" Main="true"/>
+        <Practice Stat="Charisma"/>
+        <Practice Skill="Brewing"/>
         <LoseTrait Trait="Nervous">
             <TraitChangeAmount Value="60" Chance="50">
                 <TraitChangeCondition What="Confidence" Lower="10" Upper="40"/>
@@ -76,10 +80,6 @@
             <Text>Preparing so many drinks at the bar, ${name} has become quite the Mixologist.</Text>
         </GainTrait>
 
-        <Skill Name="Service" Weight="3" />
-        <Stat Name="Charisma" Weight="2"/>
-        <Skill Name="Performance" Weight="2" />
-        <Skill Name="Brewing" Weight="1" />
     </Gains>
 
     <Requirements>

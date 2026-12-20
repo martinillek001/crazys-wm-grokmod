@@ -26,7 +26,11 @@
         <Mod>work.sleazywaitress</Mod>
     </Performance>
 
-    <Gains XP="20" Skill="3">
+    <Gains XP="20" Skill="0">
+        <!-- growth by practice (the job analysis): the main skill learns quickly up to 90, the others slowly up to 70 -->
+        <Practice Skill="Service" Main="true"/>
+        <Practice Stat="Agility"/>
+        <Practice Stat="Charisma"/>
         <LoseTrait Trait="Nervous">
             <TraitChangeAmount Value="70" Chance="50">
                 <TraitChangeCondition What="Confidence" Lower="10" Upper="40"/>
@@ -71,9 +75,6 @@
             <Text>${name} has been dodging between tables and avoiding running into customers for so long she has become Fleet Of Foot.</Text>
         </GainTrait>
 
-        <Skill Name="Service" Weight="3" />
-        <Stat Name="Charisma" Weight="2"/>
-        <Skill Name="Performance" Weight="2" />
     </Gains>
 
     <Requirements>

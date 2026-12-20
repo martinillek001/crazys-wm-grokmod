@@ -20,6 +20,7 @@
 #ifndef WM_BROTHELJOBS_H
 #define WM_BROTHELJOBS_H
 
+#include <array>
 #include "jobs/cSimpleJob.h"
 #include "images/sImageSpec.h"
 
@@ -58,7 +59,8 @@ public:
     double GetPerformance(const sGirl& girl, bool estimate) const override;
 private:
     void load_from_xml_internal(const tinyxml2::XMLElement& source, const std::string& file_name) override;
-    void HandleCustomer(cGirlShift& shift, sGirl& girl, cBuilding& brothel, int& num_slept_with, int& oral_score) const;
+    void HandleCustomer(cGirlShift& shift, sGirl& girl, cBuilding& brothel, int& num_slept_with, int& oral_score,
+                        std::array<int, NUM_SKILLS>& acts) const;
 
     /// TODO get rid of this ugly workaround
     std::string m_CacheShortName;

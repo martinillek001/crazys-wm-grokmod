@@ -28,10 +28,12 @@
 #include "cGangs.h"
 #include "cGangManager.hpp"
 #include <algorithm>
+#include <array>
 #include "IGame.h"
 #include "events.h"
 #include "jobs/cJobManager.h"
 #include "cGirls.h"
+#include "jobs/JobData.h"
 #include "character/predicates.h"
 
 namespace {
@@ -189,6 +191,7 @@ void cWhoreJob::JobProcessing(sGirl& girl, cGirlShift& shift) const {
     // WD: limit to number of customers left
     if (LoopCount > g_Game->GetNumCustomers()) LoopCount = g_Game->GetNumCustomers();
 
+    std::array<int, NUM_SKILLS> acts{};     // how often she did each act this shift, for the practice
     for (int i = 0; i < LoopCount; i++)    // Go through all customers
     {
         // WD:    Move exit test to top of loop
@@ -197,7 +200,7 @@ void cWhoreJob::JobProcessing(sGirl& girl, cGirlShift& shift) const {
         // Stop if she has worked the bare minimum and tiredness is high enough to get a warning, pushing too hard is bad for the business too
         if ((girl.tiredness() > 80 || girl.health() < 20) && num_slept_with >= 2) break;
 
-        HandleCustomer(shift, girl, shift.building(), num_slept_with, oral_score);
+        HandleCustomer(shift, girl, shift.building(), num_slept_with, oral_score, acts);
     }
 
     // WD:    Reduce number of availabe customers for next whore
@@ -215,6 +218,15 @@ void cWhoreJob::JobProcessing(sGirl& girl, cGirlShift& shift) const {
     girl.AddMessage(summary, EImageBaseType::PROFILE, shift.is_night_shift() ? EVENT_NIGHTSHIFT : EVENT_DAYSHIFT);
 
     //gain
+    // practice: she gets better at the act she did most this shift; the level cap of the skill does not hold it back
+    // (the constitution and confidence of <Gains> in Whore.xml grow slowly)
+    auto most = std::max_element(acts.begin(), acts.end());
+    if (*most > 0) {
+        auto act = static_cast<SKILLS>(most - acts.begin());
+        int gained = practice::apply(girl, act, true, shift.rng());
+        shift.data().DebugMessage << "Practice " << get_skill_name(act) << ": +" << gained << "\n";
+    }
+
     // working the streets wears off her manners
     if (bStreetWork && num_slept_with > 0 && shift.chance(20))
         girl.refinement(-1);
@@ -227,7 +239,8 @@ void cWhoreJob::JobProcessing(sGirl& girl, cGirlShift& shift) const {
         cGirls::AdjustTraitGroupGagReflex(girl, +1, true);
 }
 
-void cWhoreJob::HandleCustomer(cGirlShift& shift, sGirl& girl, cBuilding& brothel, int& num_slept_with, int& oral_score) const {
+void cWhoreJob::HandleCustomer(cGirlShift& shift, sGirl& girl, cBuilding& brothel, int& num_slept_with, int& oral_score,
+                               std::array<int, NUM_SKILLS>& acts) const {
     std::stringstream m_FuckMessage;
 
     int pay = girl.askprice();
@@ -486,6 +499,7 @@ void cWhoreJob::HandleCustomer(cGirlShift& shift, sGirl& girl, cBuilding& brothe
     /// TODO this has the possibility of the girl running away. In that case, the job should stop.
     cGirls::GirlFucks(&girl, shift.is_night_shift(), &Cust, group, fm, SexType, num_slept_with == 0);
     m_FuckMessage << fm;
+    if (SexType >= 0 && SexType < NUM_SKILLS) ++acts[SexType];
 
     /* */if (SexType == SKILL_ORALSEX)        oral_score += 5;
     else if (SexType == SKILL_GROUP)          oral_score += 5;

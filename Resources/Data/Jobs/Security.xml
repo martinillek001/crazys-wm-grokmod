@@ -9,10 +9,11 @@
         <Willingness Level="0" Danger="15"/>
     </Config>
 
-    <Gains XP="15" Skill="3">
-        <Skill Name="Combat" Weight="1"/>
-        <Skill Name="Magic" Weight="1"/>
-        <Stat Name="Agility" Weight="1" />
+    <Gains XP="15" Skill="0">
+        <!-- growth by practice (the job analysis): the main skill learns quickly up to 90, the others slowly up to 70 -->
+        <Practice Skill="Combat" Main="true"/>
+        <Practice Stat="Constitution"/>
+        <Practice Stat="Agility"/>
 
         <GainTrait Trait="Tough">
             <TraitChangeAmount Value="80" Chance="50">

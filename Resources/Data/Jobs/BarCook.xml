@@ -53,7 +53,11 @@
         <Trait Name="Viras Blood Addict" Value="-25"/>
     </Performance>
 
-    <Gains XP="15" Skill="3">
+    <Gains XP="15" Skill="0">
+        <!-- growth by practice (the job analysis): the main skill learns quickly up to 90, the others slowly up to 70 -->
+        <Practice Skill="Cooking" Main="true"/>
+        <Practice Skill="Herbalism"/>
+        <Practice Stat="Intelligence"/>
         <LoseTrait Trait="Clumsy">
             <TraitChangeAmount Value="30" Chance="50" />
             <Text>It took her breaking hundreds of dishes, and just as many reprimands,
@@ -65,9 +69,6 @@
             </TraitChangeAmount>
             <Text>${name} has prepared enough food to qualify as a Chef.</Text>
         </GainTrait>
-        <Skill Name="Cooking" Weight="2"/>
-        <Stat Name="Confidence" Weight="1" Max="50"/>
-        <Stat Name="Intelligence" Weight="1" Max="50"/>
     </Gains>
 
     <Requirements>

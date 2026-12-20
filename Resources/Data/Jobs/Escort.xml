@@ -30,11 +30,11 @@
         <Mod>work.escort</Mod>
     </Performance>
 
-    <Gains XP="25" Skill="3">
-        <Skill Name="Performance" Weight="1" Max="60"/>
-        <Stat Name="Intelligence" Weight="1" Max="60"/>
-        <Stat Name="Confidence" Weight="1" Max="60"/>
-        <Stat Name="Refinement" Weight="1" Max="70"/>
+    <Gains XP="25" Skill="0">
+        <!-- growth by practice (the job analysis): the main skill learns quickly up to 90, the others slowly up to 70 -->
+        <Practice Skill="Performance" Main="true"/>
+        <Practice Stat="Refinement"/>
+        <Practice Stat="Charisma"/>
 
         <GainTrait Trait="Charismatic">
             <TraitChangeAmount Value="50" Chance="50">

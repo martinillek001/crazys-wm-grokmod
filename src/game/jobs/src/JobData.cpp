@@ -17,6 +17,7 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 
+#include <cmath>
 #include "JobData.h"
 #include "character/sGirl.h"
 #include "xml/util.h"
@@ -105,7 +106,7 @@ void cJobGains::apply(cGirlShift& shift) const {
     if (girl.has_active_trait(traits::QUICK_LEARNER))        { xp += 3; learner = QUICK; }
     else if (girl.has_active_trait(traits::SLOW_LEARNER))    { xp -= 3; learner = SLOW; }
 
-    if(XP <= 0 && Gains.empty()) {
+    if(XP <= 0 && Gains.empty() && Practice.empty()) {
         // a job without gains (it trains in its own code), only the traits
         gain_traits(shift);
         return;
@@ -182,7 +183,87 @@ void cJobGains::apply(cGirlShift& shift) const {
         }
     }
 
+    for(auto& entry : Practice) {
+        int amount = practice::apply(girl, entry.Target, entry.Main, shift.rng());
+        shift.data().DebugMessage << " Practice " << get_stat_skill_name(entry.Target) << ": +"
+                                  << practice::expected_gain(girl, entry.Target, entry.Main) << " -> " << amount << "\n";
+        if(amount > 0) {
+            shift.data().EventMessage << "  " << amount << " " << get_stat_skill_name(entry.Target);
+            if(g_Game->settings().get_bool(settings::USER_SHOW_NUMBERS)) {
+                shift.data().EventMessage << " (" << girl.get_attribute(entry.Target) << ")";
+            }
+            shift.data().EventMessage << "\n";
+        }
+    }
+
     gain_traits(shift);
+}
+
+namespace practice {
+    namespace {
+        const char* target_name(StatSkill target) {
+            return get_stat_skill_name(target);
+        }
+
+        int base_value(const sGirl& girl, StatSkill target) {
+            if(auto* skill = std::get_if<SKILLS>(&target)) {
+                return girl.get_base_skill(*skill);
+            }
+            return girl.get_base_stat(std::get<STATS>(target));
+        }
+    }
+
+    double multiplier(const sGirl& girl, StatSkill target) {
+        double factor = 1.0;
+        if (girl.has_active_trait(traits::QUICK_LEARNER)) {
+            factor = 1.5;
+        } else if (girl.has_active_trait(traits::SLOW_LEARNER)) {
+            factor = 0.6;
+        }
+        std::string modifier = std::string("practice:") + target_name(target);
+        factor *= 1.0 + girl.get_trait_modifier(modifier.c_str()) / 100.0;
+        return std::max(0.0, factor);
+    }
+
+    int limit(const sGirl& girl, StatSkill target, bool main) {
+        const sCurve& curve = main ? MAIN : SLOW;
+        int value = curve.Limit;
+        if(auto* skill = std::get_if<SKILLS>(&target)) {
+            value += girl.get_trait_skill_cap_modifier(*skill);
+        }
+        return std::max(0, std::min(100, value));
+    }
+
+    double expected_gain(const sGirl& girl, StatSkill target, bool main) {
+        const sCurve& curve = main ? MAIN : SLOW;
+        int room = limit(girl, target, main) - base_value(girl, target);
+        if(room <= 0) return 0.0;
+        return std::min(curve.MaxGain, curve.Rate * room / 100.0) * multiplier(girl, target);
+    }
+
+    int apply(sGirl& girl, StatSkill target, bool main, cRng& rng) {
+        double gain = expected_gain(girl, target, main);
+        if(gain <= 0.0) return 0;
+        int amount = static_cast<int>(std::floor(gain));
+        if(rng.percent(static_cast<int>(std::lround(100.0 * (gain - amount))))) {
+            ++amount;
+        }
+        if(amount <= 0) return 0;
+
+        int before = base_value(girl, target);
+        if(auto* skill = std::get_if<SKILLS>(&target)) {
+            if(main) {
+                // the level cap of the skill does not hold back the main skill of her job
+                int value = std::min(before + amount, std::max(before, limit(girl, target, main)));
+                girl.set_skill_direct(*skill, value);
+            } else {
+                girl.upd_skill(*skill, amount);
+            }
+        } else {
+            girl.upd_base_stat(std::get<STATS>(target), amount, false);
+        }
+        return base_value(girl, target) - before;
+    }
 }
 
 namespace {
@@ -302,6 +383,18 @@ void cJobGains::load(const tinyxml2::XMLElement& source) {
 
     for(const auto& trait_change : IterateChildElements(source, "LoseTrait")) {
         load_trait_change(trait_change, false);
+    }
+
+    // growth by practice: <Practice Skill="Service" Main="true"/>, <Practice Stat="Charisma"/>
+    for(const auto& practice_el : IterateChildElements(source, "Practice")) {
+        sPractice entry;
+        if(practice_el.Attribute("Skill")) {
+            entry.Target = get_skill_id(GetStringAttribute(practice_el, "Skill"));
+        } else {
+            entry.Target = get_stat_id(GetStringAttribute(practice_el, "Stat"));
+        }
+        entry.Main = practice_el.BoolAttribute("Main", false);
+        Practice.push_back(entry);
     }
 
     for(const auto& stat_skill : IterateChildElements(source, "Skill")) {

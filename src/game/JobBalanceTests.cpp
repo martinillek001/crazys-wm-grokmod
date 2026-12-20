@@ -18,6 +18,7 @@
 #include "jobs/IGenericJob.h"
 #include "jobs/cBasicJob.h"
 #include "character/willingness.h"
+#include "jobs/JobData.h"
 #include "traits/ids.h"
 
 namespace {
@@ -268,4 +269,63 @@ TEST_CASE("a slave who must work does not refuse, but pays with happiness") {
         REQUIRE(old.LoadGirlXML(&el2));
         CHECK_FALSE(old.m_ForcedToWork);
     }
+}
+
+TEST_CASE("practice: quick while she is bad at it, slow once she is good") {
+    test_game::sHeadlessGame game;
+    auto girl = plain_girl(80, 80, 0, 50, 0);
+    auto at = [&](int value, bool main) {
+        girl->set_skill_direct(SKILL_SERVICE, value);
+        return practice::expected_gain(*girl, SKILL_SERVICE, main);
+    };
+    CHECK(at(15, true) == doctest::Approx(1.5));
+    CHECK(at(30, true) == doctest::Approx(1.5));
+    CHECK(at(50, true) == doctest::Approx(1.0));
+    CHECK(at(80, true) == doctest::Approx(0.25));
+    CHECK(at(90, true) == doctest::Approx(0.0));
+    CHECK(at(50, false) == doctest::Approx(0.12));
+    CHECK(at(70, false) == doctest::Approx(0.0));
+
+    girl->gain_trait(traits::QUICK_LEARNER);
+    CHECK(at(50, true) == doctest::Approx(1.5));
+    girl->lose_trait(traits::QUICK_LEARNER);
+    girl->gain_trait(traits::SLOW_LEARNER);
+    CHECK(at(50, true) == doctest::Approx(0.6));
+}
+
+TEST_CASE("practice takes the main skill above the level cap, and the save keeps it") {
+    test_game::sHeadlessGame game;
+    auto& brothel = *game.brothel;
+    auto girl = plain_girl(100, 90, 60, 50, 0);
+    girl->set_status(STATUS_SLAVE);
+    brothel.add_girl(girl);
+    girl->m_DayJob = JOB_BARMAID;
+    girl->m_NightJob = JOB_BARMAID;
+    girl->set_skill_direct(SKILL_SERVICE, 15);
+    REQUIRE(g_Game->get_skill_cap(SKILL_SERVICE, *girl) < 40);
+
+    for (int week = 0; week < 10; ++week) {
+        girl->set_stat(STAT_TIREDNESS, 0);
+        girl->set_stat(STAT_HAPPINESS, 90);
+        girl->set_stat(STAT_HEALTH, 100);
+        g_Game->NextWeek();
+    }
+    // the job analysis expects 43 after 10 weeks (20 shifts); levels add a little
+    int service = girl->get_base_skill(SKILL_SERVICE);
+    CHECK(service >= 36);
+    CHECK(service <= 52);
+
+    // gains from elsewhere do not push a practised skill back down to the cap
+    if (g_Game->get_skill_cap(SKILL_SERVICE, *girl) < service) {
+        girl->upd_skill(SKILL_SERVICE, 1);
+        CHECK(girl->get_base_skill(SKILL_SERVICE) == service);
+    }
+
+    tinyxml2::XMLDocument doc;
+    auto* root = doc.NewElement("Girls");
+    doc.InsertFirstChild(root);
+    auto& el = girl->SaveGirlXML(*root);
+    sGirl loaded(false);
+    REQUIRE(loaded.LoadGirlXML(&el));
+    CHECK(loaded.get_base_skill(SKILL_SERVICE) == service);
 }

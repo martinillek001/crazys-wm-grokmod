@@ -30,7 +30,11 @@
         -->
     </Performance>
 
-    <Gains XP="20" Skill="3">
+    <Gains XP="20" Skill="0">
+        <!-- growth by practice (the job analysis): the main skill learns quickly up to 90, the others slowly up to 70 -->
+        <Practice Skill="Strip" Main="true"/>
+        <Practice Skill="Performance"/>
+        <Practice Stat="Agility"/>
         <LoseTrait Trait="Nervous">
             <TraitChangeAmount Value="60" Chance="50">
                 <TraitChangeCondition What="Confidence" Lower="10" Upper="40"/>
@@ -79,10 +83,6 @@
             <Text>${name} has been working the pole long enough to become quite Agile.</Text>
         </GainTrait>
 
-        <Stat Name="Charisma" Weight="1"/>
-        <Skill Name="Performance" Weight="2" />
-        <Skill Name="Strip" Weight="2" />
-        <Stat Name="Confidence" Weight="1" Max="33"/>
     </Gains>
 
     <Requirements>

@@ -62,7 +62,11 @@
         <Trait Name="Cum Addict" Value="-5"/>
     </Performance>
 
-    <Gains XP="10" Skill="3">
+    <Gains XP="10" Skill="0">
+        <!-- growth by practice (the job analysis): the main skill learns quickly up to 90, the others slowly up to 70 -->
+        <Practice Skill="Performance" Main="true"/>
+        <Practice Stat="Agility"/>
+        <Practice Stat="Refinement"/>
         <LoseTrait Trait="Nervous">
             <TraitChangeAmount Value="60" Chance="50">
                 <TraitChangeCondition What="Confidence" Lower="10" Upper="40"/>
@@ -105,9 +109,6 @@
             <Text>Playing the piano has given ${name} an Elegant nature.</Text>
         </GainTrait>
 
-        <Skill Name="Performance" Weight="3" />
-        <Stat Name="Confidence" Weight="1" />
-        <Stat Name="Agility" Weight="1" />
     </Gains>
 
     <Requirements>

@@ -27,9 +27,11 @@
         <Mod>work.masseuse</Mod>
     </Performance>
 
-    <Gains XP="20" Skill="3">
-        <Skill Name="Medicine" Weight="1" Max="50"/>
-        <Skill Name="Service" Weight="1" Max="50"/>
+    <Gains XP="20" Skill="0">
+        <!-- growth by practice (the job analysis): the main skill learns quickly up to 90, the others slowly up to 70 -->
+        <Practice Skill="Service" Main="true"/>
+        <Practice Stat="Strength"/>
+        <Practice Skill="Medicine"/>
 
         <GainTrait Trait="Sexy Air" >
             <TraitChangeAmount Value="40" Chance="25">
