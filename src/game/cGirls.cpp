@@ -121,9 +121,9 @@ bool cGirls::CheckGirlType(const sGirl& girl, Fetishs type)
 
 int cGirls::level_performance_bonus(int level)
 {
-    // stats grow with levels only up to 20, experience still helps a little after that
-    if (level <= 20) return 3 * std::max(0, level);
-    return 60 + (level - 20);
+    // 3 a level up to level 10 (the job analysis): levels help, but the grade S comes from what she can do, not from
+    // her level alone
+    return 3 * std::max(0, std::min(level, MAX_LEVEL_PERFORMANCE_LEVEL));
 }
 
 int cGirls::customers_per_shift(int beauty, int charisma, int fame, int constitution)

@@ -7,7 +7,7 @@
     <Config DefaultImage="Blowjob" BaseWages="50" Phase="Produce">
         <Enjoyment BaseEnjoyment="-10" PrimaryAction="Fucking" SecondaryAction="Service" />
         <Filter>StudioCrew</Filter>
-        <Obedience Dignity="50" Difficulty="20" Fear="5" />
+        <Willingness Level="3"/>
     </Config>
 
     <Performance>

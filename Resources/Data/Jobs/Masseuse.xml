@@ -6,30 +6,27 @@
 
     <Config DefaultImage="Massage">
         <Enjoyment PrimaryAction="Service" SecondaryAction="Teasing" />
-        <Obedience Difficulty="25" Dignity="80" />
-        <WageFunction>
-            <Point Performance="245" Wages="155" />
-            <Point Performance="185" Wages="95" />
-            <Point Performance="145" Wages="55" />
-            <Point Performance="100" Wages="15" />
-            <Point Performance="70" Wages="-5" />
-            <Point Performance="0" Wages="-15" />
-        </WageFunction>
+        <Willingness Level="3"/>
+        <!-- earnings (the job analysis): the base is what she earns in a week at grade C; a shift earns half of it
+             times M(performance): E 0.25, C 1, A 2, S 3 -->
+        <Income Base="100"/>
     </Config>
 
     <Performance>
         <!-- intel and agility for smarts and speed to cheat; cust service, performance to bluff/cheat, and a bit of magic for 'luck'-->
-        <Factor Stat="Beauty" Weight="2"/>
-        <Factor Stat="Charisma" Weight="2"/>
-        <Factor Stat="Strength" Weight="2"/>
-        <Factor Skill="Service" Weight="3"/>
-        <Factor Skill="Medicine" Weight="3"/>
+        <Factor Skill="Service" Weight="4"/>
+        <Factor Skill="Medicine" Weight="2"/>
+        <Factor Stat="Strength" Weight="1"/>
+        <Factor Stat="Beauty" Weight="1"/>
+        <Factor Stat="Charisma" Weight="1"/>
         <Mod>work.masseuse</Mod>
     </Performance>
 
-    <Gains XP="20" Skill="3">
-        <Skill Name="Medicine" Weight="1" Max="50"/>
-        <Skill Name="Service" Weight="1" Max="50"/>
+    <Gains XP="20" Skill="0">
+        <!-- growth by practice (the job analysis): the main skill learns quickly up to 90, the others slowly up to 70 -->
+        <Practice Skill="Service" Main="true"/>
+        <Practice Stat="Strength"/>
+        <Practice Skill="Medicine"/>
 
         <GainTrait Trait="Sexy Air" >
             <TraitChangeAmount Value="40" Chance="25">

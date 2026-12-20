@@ -6,7 +6,7 @@
 
     <Config DefaultImage="Combat" BaseWages="40" FightingJob="1">
         <Enjoyment BaseEnjoyment="-5" PrimaryAction="Fighting"/>
-        <Obedience Difficulty="35" Fear="50" Dignity="60"/>
+        <Willingness Level="0" Danger="50"/>
     </Config>
 
     <Performance>

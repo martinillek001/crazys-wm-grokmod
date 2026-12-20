@@ -506,6 +506,9 @@ namespace traits {
     /// Her eyes are unusual in some way.
     constexpr const char* STRANGE_EYES = "Strange Eyes";
 
+    /// Her voice is clear and warm; people stop talking when she sings.
+    constexpr const char* BEAUTIFUL_VOICE = "Beautiful Voice";
+
     /// She has inverted nipples.
     constexpr const char* INVERTED_NIPPLES = "Inverted Nipples";
 
@@ -880,6 +883,20 @@ namespace traits {
         constexpr const char* INSEMINATED_ABORT_HAPPY = "inseminated.abort.happy";
         constexpr const char* INSEMINATED_ABORT_LOVE = "inseminated.abort.love";
         constexpr const char* MOVIE_QUALITY = "movie.quality";
+        constexpr const char* PRACTICE_ANAL = "practice:Anal";
+        constexpr const char* PRACTICE_BDSM = "practice:BDSM";
+        constexpr const char* PRACTICE_BEASTIALITY = "practice:Beastiality";
+        constexpr const char* PRACTICE_BREWING = "practice:Brewing";
+        constexpr const char* PRACTICE_COOKING = "practice:Cooking";
+        constexpr const char* PRACTICE_FOOTJOB = "practice:Footjob";
+        constexpr const char* PRACTICE_GROUP = "practice:Group";
+        constexpr const char* PRACTICE_HANDJOB = "practice:Handjob";
+        constexpr const char* PRACTICE_LESBIAN = "practice:Lesbian";
+        constexpr const char* PRACTICE_NORMALSEX = "practice:NormalSex";
+        constexpr const char* PRACTICE_ORALSEX = "practice:OralSex";
+        constexpr const char* PRACTICE_PERFORMANCE = "practice:Performance";
+        constexpr const char* PRACTICE_SERVICE = "practice:Service";
+        constexpr const char* PRACTICE_TITTYSEX = "practice:TittySex";
         constexpr const char* PREF_ACCOMMODATION = "pref-accommodation";
         constexpr const char* PREG_ABORT_HAPPY = "preg.abort.happy";
         constexpr const char* PREG_ABORT_LOVE = "preg.abort.love";
@@ -894,6 +911,11 @@ namespace traits {
         constexpr const char* TAG_DISEASE = "tag:disease";
         constexpr const char* TAG_HARD_ADDICTION = "tag:hard-addiction";
         constexpr const char* TAG_STERILE = "tag:sterile";
+        constexpr const char* WILLING = "willing";
+        constexpr const char* WILLING_1 = "willing:1";
+        constexpr const char* WILLING_2 = "willing:2";
+        constexpr const char* WILLING_3 = "willing:3";
+        constexpr const char* WILLING_4 = "willing:4";
         constexpr const char* WORK_ACTRESS = "work.actress";
         constexpr const char* WORK_ADVERTISING = "work.advertising";
         constexpr const char* WORK_BARMAID = "work.barmaid";

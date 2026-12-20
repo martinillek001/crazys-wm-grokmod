@@ -300,6 +300,7 @@ void cGirlDetailsScreenBase::set_ids() {
     m_AccomValue_id      = get_id("AccomValue");
     m_BackBtn_id         = get_id("BackButton");
     m_DayBtn_id          = get_id("DayButton");
+    m_ForcedWorkToggle_id = get_id("ForcedWorkToggle");
     m_GalleryBtn_id      = get_id("GalleryButton");
     m_GirlDescription_id = get_id("GirlDescription");
     m_GirlImage_id       = get_id("GirlImage");

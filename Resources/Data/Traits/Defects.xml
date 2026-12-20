@@ -484,6 +484,7 @@
         </Properties>
 
         <Excludes>Singer</Excludes>
+        <Excludes>Beautiful Voice</Excludes>
     </Trait>
 
     <Trait InheritChance="1" Name="Retarded" RandomChance="5" Type="Mental">

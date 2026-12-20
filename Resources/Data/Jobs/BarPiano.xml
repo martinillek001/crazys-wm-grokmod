@@ -7,28 +7,24 @@
     <Config DefaultImage="Piano">
         <Filter>Bar</Filter>
         <Enjoyment PrimaryAction="Performing"/>
-        <Obedience Difficulty="20" Dignity="90" />
+        <Willingness Level="0"/>
+        <!-- earnings (the job analysis): the base is what she earns in a week at grade C; a shift earns half of it
+             times M(performance): E 0.25, C 1, A 2, S 3 -->
+        <Income Base="70"/>
     </Config>
 
     <Performance>
-        <Factor Skill="Performance" Weight="3"/>
+        <Factor Skill="Performance" Weight="4"/>
+        <Factor Stat="Agility" Weight="2"/>
+        <Factor Stat="Refinement" Weight="2" Min="-100" Max="100"/>
         <Factor Stat="Confidence" Weight="1"/>
         <Factor Stat="Intelligence" Weight="1"/>
-        <Factor Stat="Agility" Weight="1"/>
-        <Factor Stat="Refinement" Weight="2" Min="-100" Max="100"/> <!-- a cultured upbringing shows in the repertoire -->
 
         <!-- good traits -->
         <Trait Name="Elegant" Value="15"/> <!-- Elegant people usally know how to play the piano lol -->
-        <Trait Name="Psychic" Value="10"/> <!-- knows what people want to hear -->
-        <Trait Name="Charismatic" Value="10"/>
         <Trait Name="Princess" Value="5"/>    <!-- usally taught to play -->
         <Trait Name="Queen" Value="5"/>   <!-- usally taught to play -->
         <Trait Name="Noble" Value="5"/>   <!-- usally taught to play -->
-        <Trait Name="Sexy Air" Value="5"/>
-        <Trait Name="Cool Person" Value="5"/>  <!-- people love to be around her -->
-        <Trait Name="Cute" Value="5"/>
-        <Trait Name="Charming" Value="5"/> <!-- people like charming people -->
-        <Trait Name="Quick Learner" Value="5"/>    <!-- people like charming people -->
         <Trait Name="Long Legs" Value="5"/>
         <Trait Name="Nerd" Value="5"/>
         <Trait Name="Playful Tail" Value="5"/> <!-- use it to help her play lol -->
@@ -40,10 +36,6 @@
         <Trait Name="Broken Will" Value="-30"/>
         <Trait Name="Nervous" Value="-30"/>    <!-- don't like to be around people -->
         <Trait Name="Dependent" Value="-30"/>  <!-- needs others to do the job -->
-        <Trait Name="Aggressive" Value="-20"/> <!-- gets mad easy and may attack people -->
-        <Trait Name="Meek" Value="-20"/>
-        <Trait Name="Slow Learner" Value="-10"/>
-        <Trait Name="Clumsy" Value="-20"/>
         <Trait Name="Tone Deaf" Value="-20"/>
 
         <Trait Name="One Arm" Value="-50"/>
@@ -54,15 +46,20 @@
         <Trait Name="No Feet" Value="-10"/>
         <Trait Name="Blind" Value="-5"/>
 
-        <Trait Name="Alcoholic" Value="-25"/>
+        <Trait Name="Alcoholic" Value="-30"/> <!-- drinks at the bar -->
         <Trait Name="Fairy Dust Addict" Value="-25"/>
         <Trait Name="Shroud Addict" Value="-25"/>
         <Trait Name="Viras Blood Addict" Value="-25"/>
         <Trait Name="Smoker" Value="-5"/>  <!-- would need smoke breaks -->
         <Trait Name="Cum Addict" Value="-5"/>
+        <Trait Name="Shy" Value="-10"/> <!-- on the stage -->
     </Performance>
 
-    <Gains XP="10" Skill="3">
+    <Gains XP="10" Skill="0">
+        <!-- growth by practice (the job analysis): the main skill learns quickly up to 90, the others slowly up to 70 -->
+        <Practice Skill="Performance" Main="true"/>
+        <Practice Stat="Agility"/>
+        <Practice Stat="Refinement"/>
         <LoseTrait Trait="Nervous">
             <TraitChangeAmount Value="60" Chance="50">
                 <TraitChangeCondition What="Confidence" Lower="10" Upper="40"/>
@@ -105,9 +102,6 @@
             <Text>Playing the piano has given ${name} an Elegant nature.</Text>
         </GainTrait>
 
-        <Skill Name="Performance" Weight="3" />
-        <Stat Name="Confidence" Weight="1" />
-        <Stat Name="Agility" Weight="1" />
     </Gains>
 
     <Requirements>

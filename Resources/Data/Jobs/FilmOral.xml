@@ -6,7 +6,7 @@
 
     <Config DefaultImage="Blowjob">
         <Enjoyment BaseEnjoyment="-10" PrimaryAction="Fucking" SecondaryAction="Performing" />
-        <Obedience Difficulty="30" Dignity="50" Fear="5"/>
+        <Willingness Level="3"/>
         <Pleasure Amount="15" SkillMin="25" BaseValue="10" Skill="OralSex" />
     </Config>
 

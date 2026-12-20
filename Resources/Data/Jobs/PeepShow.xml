@@ -6,22 +6,28 @@
 
     <Config DefaultImage="Strip">
         <Enjoyment BaseEnjoyment="-5" PrimaryAction="Teasing"/>
-        <Obedience Difficulty="30" Dignity="65" />
+        <Willingness Level="2"/>
+        <!-- earnings (the job analysis): the base is what she earns in a week at grade C; a shift earns half of it
+             times M(performance): E 0.25, C 1, A 2, S 3 -->
+        <Income Base="100"/>
     </Config>
 
     <Performance>
         <!-- intel and agility for smarts and speed to cheat; cust service, performance to bluff/cheat, and a bit of magic for 'luck'-->
-        <Factor Stat="Charisma" Weight="1"/>
-        <Factor Stat="Beauty" Weight="2"/>
-        <Factor Skill="Strip" Weight="1"/>
+        <Factor Skill="Strip" Weight="4"/>
+        <Factor Stat="Beauty" Weight="3"/>
         <Factor Skill="Performance" Weight="1"/>
+        <Factor Stat="Agility" Weight="1"/>
+        <Factor Stat="Charisma" Weight="1"/>
         <!-- TODO malus for pregnant -->
         <Mod>work.peepshow</Mod>
     </Performance>
 
-    <Gains XP="20" Skill="3">
-        <Skill Name="Strip" Weight="1" Max="50" />
-        <Skill Name="Performance" Weight="1" Max="50"/>
+    <Gains XP="20" Skill="0">
+        <!-- growth by practice (the job analysis): the main skill learns quickly up to 90, the others slowly up to 70 -->
+        <Practice Skill="Strip" Main="true"/>
+        <Practice Skill="Performance"/>
+        <Practice Stat="Agility"/>
         <LoseTrait Trait="Nervous">
             <TraitChangeAmount Value="60" Chance="50">
                 <TraitChangeCondition What="Confidence" Lower="10" Upper="40"/>

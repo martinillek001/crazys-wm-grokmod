@@ -31,6 +31,7 @@ namespace tinyxml2 {
 }
 
 class cGirlShift;
+class cRng;
 class sGirl;
 using StatSkill = std::variant<STATS, SKILLS>;
 
@@ -43,7 +44,11 @@ struct sWeightedStatSkill {
 
 class cJobPerformance {
 public:
-    float eval(const sGirl& girl, bool estimate) const;
+    /// The direct performance bonuses of her traits together count up to this much.
+    static constexpr float MAX_TRAIT_BONUS = 30.f;
+    /// Performance: 2x the weighted average of the factors (0..200), plus 3 a level up to level 10, plus the trait
+    /// bonuses (at most +30). `extra_value` (0..100) with `extra_weight` is one more factor that only the job knows.
+    float eval(const sGirl& girl, bool estimate, float extra_value = 0.f, float extra_weight = 0.f) const;
     void load(const tinyxml2::XMLElement& source, const std::string& prefix);
 private:
     struct sTraitMod {
@@ -77,16 +82,60 @@ struct sTraitChange {
     std::vector<sChangeAmount> ChangeAmounts;
 };
 
+/**
+ * Earnings by performance (the job analysis): one curve M for all jobs. M is 1 at grade C (100), a quarter at E (40),
+ * 2 at A (185), 3 at S (245) and 4 at I (350); between the points it is a straight line. A job earns its base at grade C
+ * (per week, two shifts) times M.
+ */
+namespace income {
+    double multiplier(double performance);
+    /// the earnings of one shift: half the weekly base at grade C, times M
+    int shift_income(int weekly_base, double performance);
+}
+
+/*!
+ * \brief Growth by practice (the job analysis before stage 2a).
+ * \details She gets better at what she does: quickly while she is bad at it, slowly once she is good, and never in big
+ * jumps. Per worked shift she gains min(MaxGain, Rate * (Limit - value) / 100) times her learning multiplier; the
+ * fraction is gained with the matching chance, so the values stay whole numbers. The main skill of a job learns up to
+ * 90 and is not held back by the level cap of the skill; the slow attributes learn up to 70 and keep their caps.
+ */
+namespace practice {
+    struct sCurve {
+        double Rate;
+        int Limit;
+        double MaxGain;
+    };
+    constexpr sCurve MAIN = {2.5, 90, 1.5};     ///< the main skill of the job
+    constexpr sCurve SLOW = {0.6, 70, 0.3};     ///< the slow attributes of the job
+
+    /// Quick Learner 1.5, Slow Learner 0.6, times 1 + practice:<name> / 100 from her traits.
+    double multiplier(const sGirl& girl, StatSkill target);
+    /// How far practice can take her: the limit of the curve, for skills with the skill-cap modifiers of her traits.
+    int limit(const sGirl& girl, StatSkill target, bool main);
+    /// The expected gain of one shift, before rounding.
+    double expected_gain(const sGirl& girl, StatSkill target, bool main);
+    /// One shift of practice; returns the points she gained.
+    int apply(sGirl& girl, StatSkill target, bool main, cRng& rng);
+}
+
+struct sPractice {
+    StatSkill Target;
+    bool Main = false;
+};
+
 class cJobGains {
 public:
     void apply(cGirlShift& shift) const;
     void load(const tinyxml2::XMLElement& source);
+    const std::vector<sPractice>& practice() const { return Practice; }
 private:
     void gain_traits(cGirlShift& shift) const;
 
     int XP    = 0;                                      //!< Amount of experience points gained
     int Skill = 0;                                      //!< Amount of gains for stats/skills
     std::vector<sWeightedStatSkill>  Gains;             //!< List of stat/skill influences
+    std::vector<sPractice>           Practice;          //!< What she learns by practice (see practice::apply)
     std::vector<sTraitChange>        TraitChanges;      //!< List of potential Trait gains/losses
 };
 
@@ -97,10 +146,5 @@ struct sJobPleasureData {
     int BaseValue = 0;                          // Base value if there is no lust at all
 };
 
-struct sObedienceData {
-    int MaxDignity = 1000;     /// will more likely refuse if dignity is above this value
-    int Obedience  = 10;       /// The amount of obedience required for her to do the job, if there were no modifiers.
-    int Fear       = -1;       /// How afraid is she of this job.
-};
 
 #endif //WM_JOBDATA_H

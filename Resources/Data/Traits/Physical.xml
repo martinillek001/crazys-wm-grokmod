@@ -456,6 +456,21 @@
         </Modifiers>
     </Trait>
 
+    <!-- the job analysis: the opposite of Tone Deaf -->
+    <Trait Name="Beautiful Voice">
+        <description>Her voice is clear and warm; people stop talking when she sings.</description>
+        <Modifiers>
+            <Modifier Name="skill-cap:Performance" Value="15" />
+            <Modifier Name="enjoy:Performing" Value="5" />
+            <Modifier Name="fetish:Elegant" Value="5" />
+        </Modifiers>
+        <Properties>
+            <Setting Name="default:chance:inherent" Value="80"/>
+            <Setting Name="random:chance" Value="3" />
+        </Properties>
+        <Excludes>Tone Deaf</Excludes>
+    </Trait>
+
     <Trait Name="Inverted Nipples">
         <description>She has inverted nipples.</description>
         <Modifiers>

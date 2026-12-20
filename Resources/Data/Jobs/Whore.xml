@@ -7,10 +7,26 @@
 
     <Config>
         <Enjoyment BaseEnjoyment="-15" PrimaryAction="Fucking" />
-        <Obedience Difficulty="35" Dignity="50" />
+        <Willingness Level="4"/>
+        <!-- earnings (the job analysis): the base is what she earns in a week at grade C; a shift earns half of it
+             times M(performance): E 0.25, C 1, A 2, S 3. The customers who want her share it, each pays M of his own
+             act; fame adds up to +20% -->
+        <Income Base="170"/>
     </Config>
 
+    <!-- performance of one act (the job analysis): the skill of the act the customer asks for, weight 3 (added in the
+         code), beauty 2, charisma 1 and constitution 1 -->
+    <Performance>
+        <Factor Stat="Beauty" Weight="2"/>
+        <Factor Stat="Charisma" Weight="1"/>
+        <Factor Stat="Constitution" Weight="1"/>
+        <Trait Name="Nymphomaniac" Value="20"/> <!-- the job analysis -->
+    </Performance>
+
     <Gains XP="0" Skill="0">
+        <!-- growth by practice (the job analysis): the main skill learns quickly up to 90, the others slowly up to 70 -->
+        <Practice Stat="Constitution"/>
+        <Practice Stat="Confidence"/>
         <GainTrait Trait="Good Kisser">
             <TraitChangeAmount Value="50" Chance="50">
                 <TraitChangeCondition What="JobPerformance" Lower="150" Upper="200" />

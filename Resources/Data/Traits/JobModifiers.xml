@@ -142,25 +142,17 @@
     </Modifier>
 
     <Modifier Name="work.stripper">
-        <Trait Name="Cool Person" Value="10"/><!-- people love to be around her -->
-        <Trait Name="Cute" Value="5"/>
-        <Trait Name="Charming" Value="10"/> <!-- people like charming people -->
         <Trait Name="Great Arse" Value="5"/>
-        <Trait Name="Quick Learner" Value="5"/>
-        <Trait Name="Psychic" Value="10"/>
-        <Trait Name="Exhibitionist" Value="10"/> <!-- SIN - likes showing off her body -->
+        <Trait Name="Exhibitionist" Value="15"/> <!-- the job analysis -->
         <Trait Name="Dick-Sucking Lips" Value="5"/>
         <Trait Name="Fearless" Value="5"/>
         <Trait Name="Flexible" Value="10"/>
 
         <!-- bad traits -->
         <Trait Name="Dependent" Value="-50"/> <!-- needs others to do the job -->
-        <Trait Name="Clumsy" Value="-20"/> <!-- spills food and breaks things often -->
-        <Trait Name="Aggressive" Value="-20"/> <!-- gets mad easy and may attack people -->
+        <Trait Name="Clumsy" Value="-10"/> <!-- the job analysis -->
         <Trait Name="Nervous" Value="-30"/> <!-- don't like to be around people -->
-        <Trait Name="Meek" Value="-20"/>
-        <Trait Name="Shy" Value="-20"/>
-        <Trait Name="Slow Learner" Value="-10"/>
+        <Trait Name="Shy" Value="-10"/> <!-- on the stage -->
         <Trait Name="Horrific Scars" Value="-20"/>
         <Trait Name="Small Scars" Value="-5"/>
         <Trait Name="Flat Ass" Value="-15"/>
@@ -177,10 +169,11 @@
         <Trait Name="Retarded" Value="-60"/>
         <Trait Name="Smoker" Value="-10"/> <!-- would need smoke breaks -->
 
-        <Trait Name="Alcoholic" Value="-35"/>
+        <Trait Name="Alcoholic" Value="-10"/> <!-- the job analysis -->
         <Trait Name="Fairy Dust Addict" Value="-25"/>
         <Trait Name="Shroud Addict" Value="-25"/>
         <Trait Name="Viras Blood Addict" Value="-25"/>
+        <Trait Name="Sexy Air" Value="10"/> <!-- the job analysis -->
     </Modifier>
 
     <Modifier Name="work.beastcare">
@@ -205,15 +198,8 @@
 
     <Modifier Name="work.masseuse">
         <!-- good traits -->
-        <Trait Name="Charismatic" Value="5"/>
-        <Trait Name="Sexy Air" Value="10"/>
-        <Trait Name="Cool Person" Value="10"/> <!-- people love to be around her -->
-        <Trait Name="Cute" Value="5"/>
-        <Trait Name="Charming" Value="10"/> <!-- people like charming people -->
         <Trait Name="Great Figure" Value="5"/>
         <Trait Name="Great Arse" Value="5"/>
-        <Trait Name="Quick Learner" Value="5"/>
-        <Trait Name="Psychic" Value="10"/> <!-- knows what people want to hear -->
         <Trait Name="Strong" Value="15"/>
         <Trait Name="Blind" Value="15"/> <!-- SIN: heightened sense of touch -->
         <Trait Name="Doctor" Value="10"/> <!-- understands the body -->
@@ -222,10 +208,7 @@
         <!-- bad traits -->
         <Trait Name="Dependent" Value="-50"/> <!-- needs others to do the job -->
         <Trait Name="Clumsy" Value="-20"/> <!-- spills food and breaks things often -->
-        <Trait Name="Aggressive" Value="-20"/> <!-- gets mad easy and may attack people -->
         <Trait Name="Nervous" Value="-30"/> <!-- don't like to be around people -->
-        <Trait Name="Meek" Value="-20"/>
-        <Trait Name="Slow Learner" Value="-10"/>
 
 
         <Trait Name="One Arm" Value="-60"/>
@@ -240,7 +223,7 @@
         <Trait Name="Retarded" Value="-60"/>
         <Trait Name="Smoker" Value="-10"/> <!-- would need smoke breaks -->
 
-        <Trait Name="Alcoholic" Value="-25"/>
+        <Trait Name="Alcoholic" Value="-10"/> <!-- the job analysis -->
         <Trait Name="Fairy Dust Addict" Value="-25"/>
         <Trait Name="Shroud Addict" Value="-25"/>
         <Trait Name="Viras Blood Addict" Value="-25"/>
@@ -263,7 +246,7 @@
         <Trait Name="Charming" Value="5"/> <!-- Gets more cooperation -->
         <Trait Name="Cool Person" Value="5"/>  <!-- Gets more cooperation redux -->
         <Trait Name="Adventurer" Value="5"/>   <!-- Has experience -->
-        <Trait Name="Aggressive" Value="5"/>   <!-- Rawr! I kill you now! -->
+        <Trait Name="Aggressive" Value="15"/> <!-- the job analysis -->
         <Trait Name="Yandere" Value="5"/>  <!-- Rawr! I kill you now! -->
         <Trait Name="Tsundere" Value="5"/> <!-- Rawr! I kill you now! -->
         <Trait Name="Sadistic" Value="5"/> <!-- I kill you slowly with this dull knife! -->
@@ -318,6 +301,7 @@
         <Trait Name="Delicate" Value="-5"/>    <!-- Awww, I broke a nail :( -->
         <Trait Name="Old" Value="-5"/> <!-- Gets no respect -->
         <Trait Name="Plump" Value="-5"/>   <!-- Chubby... chaser? -->
+        <Trait Name="Fragile" Value="-10"/> <!-- the job analysis -->
     </Modifier>
 
     <Modifier Name="work.cleaning">
@@ -520,6 +504,8 @@
     </Modifier>
 
     <Modifier Name="work.escort">
+        <Trait Name="Elegant" Value="10"/> <!-- the job analysis -->
+        <Trait Name="Aggressive" Value="-15"/> <!-- gets mad at guests -->
     </Modifier>
 
     <Modifier Name="work.explorecatacombs">
@@ -543,13 +529,6 @@
 
     <Modifier Name="work.halldealer">
         <!-- good traits -->
-        <Trait Name="Charismatic" Value="5"/>
-        <Trait Name="Sexy Air" Value="5"/>
-        <Trait Name="Cool Person" Value="5"/> <!-- people love to be around her -->
-        <Trait Name="Cute" Value="5"/>
-        <Trait Name="Charming" Value="10"/> <!-- people like charming people -->
-        <Trait Name="Quick Learner" Value="5"/>
-        <Trait Name="Psychic" Value="20"/> <!-- "How did you know I was bluffing!?" -->
         <Trait Name="Lolita" Value="10"/> <!-- Customers go easy on her - she's just a girl, right? -->
         <Trait Name="Natural Pheromones" Value="10"/> <!-- Customers can't figure out why they can't focus today -->
         <Trait Name="Powerful Magic" Value="15"/> <!-- Switched your cards!? But I've been over here the whole time. -->
@@ -559,10 +538,7 @@
         <!-- bad traits -->
         <Trait Name="Dependent" Value="-50"/> <!-- needs others to do the job -->
         <Trait Name="Clumsy" Value="-10"/> <!-- spills food and breaks things often -->
-        <Trait Name="Aggressive" Value="-20"/> <!-- gets mad easy and may attack people -->
         <Trait Name="Nervous" Value="-30"/> <!-- don't like to be around people -->
-        <Trait Name="Meek" Value="-20"/>
-        <Trait Name="Slow Learner" Value="-15"/>
 
         <Trait Name="One Arm" Value="-40"/>
         <Trait Name="One Foot" Value="-15"/>
@@ -575,23 +551,18 @@
         <Trait Name="Retarded" Value="-60"/>
         <Trait Name="Smoker" Value="-10"/> <!-- would need smoke breaks -->
 
-        <Trait Name="Alcoholic" Value="-25"/>
+        <Trait Name="Alcoholic" Value="-10"/> <!-- the job analysis -->
         <Trait Name="Fairy Dust Addict" Value="-25"/>
         <Trait Name="Shroud Addict" Value="-25"/>
         <Trait Name="Viras Blood Addict" Value="-25"/>
 
+        <Trait Name="Psychic" Value="20"/> <!-- reads the players -->
     </Modifier>
 
     <Modifier Name="work.hallentertainer">
         <!-- good traits -->
-        <Trait Name="Sexy Air" Value="5"/>
-        <Trait Name="Cool Person" Value="5"/> <!-- people love to be around her -->
-        <Trait Name="Cute" Value="5"/>
-        <Trait Name="Charming" Value="5"/> <!-- people like charming people -->
         <Trait Name="Great Figure" Value="5"/>
         <Trait Name="Great Arse" Value="5"/>
-        <Trait Name="Quick Learner" Value="5"/>
-        <Trait Name="Psychic" Value="15"/>
         <Trait Name="Fearless" Value="5"/>
         <Trait Name="Powerful Magic" Value="5"/> <!-- tricks -->
         <Trait Name="Strong Magic" Value="5"/> <!-- tricks -->
@@ -601,12 +572,9 @@
         <!-- bad traits -->
         <Trait Name="Dependent" Value="-50"/> <!-- needs others to do the job -->
         <Trait Name="Clumsy" Value="-10"/> <!-- spills food and breaks things often -->
-        <Trait Name="Aggressive" Value="-20"/> <!-- gets mad easy and may attack people -->
         <Trait Name="Nervous" Value="-30"/> <!-- don't like to be around people -->
-        <Trait Name="Meek" Value="-20"/>
-        <Trait Name="Shy" Value="-20"/>
+        <Trait Name="Shy" Value="-10"/> <!-- on the stage -->
         <Trait Name="Broken Will" Value="-50"/>
-        <Trait Name="Slow Learner" Value="-15"/>
         <Trait Name="Flat Ass" Value="-5"/>
         <Trait Name="Flat Chest" Value="-5"/>
 
@@ -621,7 +589,7 @@
         <Trait Name="Retarded" Value="-60"/>
         <Trait Name="Smoker" Value="-10"/> <!-- would need smoke breaks -->
 
-        <Trait Name="Alcoholic" Value="-25"/>
+        <Trait Name="Alcoholic" Value="-10"/> <!-- the job analysis -->
         <Trait Name="Fairy Dust Addict" Value="-25"/>
         <Trait Name="Shroud Addict" Value="-25"/>
         <Trait Name="Viras Blood Addict" Value="-25"/>
@@ -630,14 +598,8 @@
     <Modifier Name="work.hallxxx">
 
         <!-- good traits -->
-        <Trait Name="Charismatic" Value="10"/>
         <Trait Name="Sexy Air" Value="10"/>
-        <Trait Name="Cool Person" Value="5"/> <!-- people love to be around her -->
-        <Trait Name="Cute" Value="5"/>
-        <Trait Name="Charming" Value="5"/> <!-- people like charming people -->
         <Trait Name="Great Arse" Value="5"/>
-        <Trait Name="Quick Learner" Value="5"/>
-        <Trait Name="Psychic" Value="10"/>
         <Trait Name="Long Legs" Value="5"/>
         <Trait Name="Dick-Sucking Lips" Value="5"/>
         <Trait Name="Fearless" Value="5"/>
@@ -651,11 +613,8 @@
         <!-- bad traits -->
         <Trait Name="Dependent" Value="-50"/> <!-- needs others to do the job -->
         <Trait Name="Clumsy" Value="-10"/> <!-- spills food and breaks things often -->
-        <Trait Name="Aggressive" Value="-20"/> <!-- gets mad easy and may attack people -->
         <Trait Name="Nervous" Value="-30"/> <!-- don't like to be around people -->
-        <Trait Name="Meek" Value="-20"/>
-        <Trait Name="Shy" Value="-20"/>
-        <Trait Name="Slow Learner" Value="-10"/>
+        <Trait Name="Shy" Value="-10"/> <!-- on the stage -->
         <Trait Name="Horrific Scars" Value="-15"/>
         <Trait Name="Small Scars" Value="-5"/>
         <Trait Name="Flat Ass" Value="-10"/>
@@ -672,7 +631,7 @@
         <Trait Name="Retarded" Value="-60"/>
         <Trait Name="Smoker" Value="-10"/> <!-- would need smoke breaks -->
 
-        <Trait Name="Alcoholic" Value="-25"/>
+        <Trait Name="Alcoholic" Value="-10"/> <!-- the job analysis -->
         <Trait Name="Fairy Dust Addict" Value="-25"/>
         <Trait Name="Shroud Addict" Value="-25"/>
         <Trait Name="Viras Blood Addict" Value="-25"/>
@@ -713,11 +672,7 @@
 
     <Modifier Name="work.peepshow">
         <!-- good traits -->
-        <Trait Name="Charismatic" Value="5"/>
-        <Trait Name="Cool Person" Value="10"/>  <!-- people love to be around her -->
         <Trait Name="Great Arse" Value="5"/>
-        <Trait Name="Quick Learner" Value="5"/>
-        <Trait Name="Psychic" Value="10"/>  <!-- knows what people want to see -->
         <Trait Name="Fearless" Value="10"/>
         <Trait Name="Dick-Sucking Lips" Value="5"/>
         <Trait Name="Flexible" Value="10"/>
@@ -725,12 +680,9 @@
 
         <!-- bad traits -->
         <Trait Name="Dependent" Value="-50"/>  <!-- needs others to do the job -->
-        <Trait Name="Clumsy" Value="-20"/>  <!-- spills food and breaks things often -->
-        <Trait Name="Aggressive" Value="-20"/>  <!-- gets mad easy and may attack people -->
+        <Trait Name="Clumsy" Value="-10"/> <!-- the job analysis -->
         <Trait Name="Nervous" Value="-30"/>  <!-- don't like to be around people -->
-        <Trait Name="Meek" Value="-20"/>
-        <Trait Name="Shy" Value="-20"/>
-        <Trait Name="Slow Learner" Value="-10"/>
+        <Trait Name="Shy" Value="-10"/> <!-- on the stage -->
         <Trait Name="Horrific Scars" Value="-20"/>
         <Trait Name="Small Scars" Value="-5"/>
         <Trait Name="Flat Ass" Value="-15"/>
@@ -747,10 +699,11 @@
         <Trait Name="Retarded" Value="-60"/>
         <Trait Name="Smoker" Value="-10"/> <!-- would need smoke breaks -->
 
-        <Trait Name="Alcoholic" Value="-25"/>
+        <Trait Name="Alcoholic" Value="-10"/> <!-- the job analysis -->
         <Trait Name="Fairy Dust Addict" Value="-25"/>
         <Trait Name="Shroud Addict" Value="-25"/>
         <Trait Name="Viras Blood Addict" Value="-25"/>
+        <Trait Name="Sexy Air" Value="10"/> <!-- the job analysis -->
     </Modifier>
 
     <Modifier Name="work.recruiter">
@@ -795,9 +748,6 @@
 
     <Modifier Name="work.barmaid">
         <!-- good traits -->
-        <Trait Name="Charismatic" Value="5"/>
-        <Trait Name="Cool Person" Value="10"/> <!-- people love to be around her -->
-        <Trait Name="Charming" Value="5"/>    <!-- people like charming people -->
         <Trait Name="Mixologist" Value="25"/>
         <Trait Name="Dick-Sucking Lips" Value="5"/>
         <Trait Name="Long Legs" Value="5"/>
@@ -807,10 +757,8 @@
         <!-- bad traits -->
         <Trait Name="Dependent" Value="-50"/>  <!-- needs others to do the job -->
         <Trait Name="Clumsy" Value="-20"/> <!-- spills food and breaks things often -->
-        <Trait Name="Aggressive" Value="-20"/> <!-- gets mad easy and may attack people -->
         <Trait Name="Nervous" Value="-30"/>    <!-- don't like to be around people -->
-        <Trait Name="Meek" Value="-20"/>
-        <Trait Name="Alcoholic" Value="-40"/>  <!-- bad idea let an alcoholic near booze -->
+        <Trait Name="Alcoholic" Value="-30"/> <!-- drinks at the bar -->
         <Trait Name="Social Drinker" Value="-10"/>
         <Trait Name="Bimbo" Value="-5"/>
 
@@ -829,18 +777,15 @@
         <Trait Name="Fairy Dust Addict" Value="-25"/>
         <Trait Name="Shroud Addict" Value="-25"/>
         <Trait Name="Viras Blood Addict" Value="-25"/>
+        <Trait Name="Aggressive" Value="-15"/> <!-- gets mad at guests -->
     </Modifier>
 
     <Modifier Name="work.sleazywaitress">
-        <Trait Name="Cool Person" Value="10"/> <!-- people love to be around her -->
-        <Trait Name="Charming" Value="5"/> <!-- people like charming people -->
         <Trait Name="Great Arse" Value="5"/>
-        <Trait Name="Quick Learner" Value="5"/>
-        <Trait Name="Psychic" Value="10"/> <!-- knows what people want to hear -->
-        <Trait Name="Fleet of Foot" Value="5"/>  <!-- faster at taking orders and droping them off -->
+        <Trait Name="Fleet of Foot" Value="10"/> <!-- quick between the tables -->
         <Trait Name="ClubWaitress" Value="25"/>
         <Trait Name="Natural Pheromones" Value="15"/>
-        <Trait Name="Agile" Value="5"/>
+        <Trait Name="Agile" Value="10"/> <!-- quick between the tables -->
         <Trait Name="Flexible" Value="5"/>
         <Trait Name="Flat Ass" Value="5"/> <!-- Ass wont get in the way -->
 
@@ -848,14 +793,10 @@
         <!-- bad traits -->
         <Trait Name="Dependent" Value="-50"/> <!-- needs others to do the job -->
         <Trait Name="Clumsy" Value="-20"/> <!-- spills food and breaks things often -->
-        <Trait Name="Aggressive" Value="-20"/>  <!-- gets mad easy and may attack people -->
         <Trait Name="Nervous" Value="-20"/> <!-- don't like to be around people -->
         <Trait Name="Abnormally Large Boobs" Value="-10"/>  <!-- boobs are to big and get in the way -->
         <Trait Name="Titanic Tits" Value="-15"/> <!-- boobs are to big and get in the way -->
-        <Trait Name="Meek" Value="-20"/>
-        <Trait Name="Slow Learner" Value="-10"/>
         <Trait Name="One Eye" Value="-10"/>
-        <Trait Name="Shy" Value="-10"/>
 
         <Trait Name="One Arm" Value="-30"/>
         <Trait Name="One Foot" Value="-20"/>
@@ -868,10 +809,12 @@
         <Trait Name="Retarded" Value="-60"/>
         <Trait Name="Smoker" Value="-10"/> <!-- would need smoke breaks -->
 
-        <Trait Name="Alcoholic" Value="-40"/> <!-- might drink the drinks instead of taking to people -->
+        <Trait Name="Alcoholic" Value="-30"/> <!-- drinks at the bar -->
         <Trait Name="Fairy Dust Addict" Value="-25"/>
         <Trait Name="Shroud Addict" Value="-25"/>
         <Trait Name="Viras Blood Addict" Value="-25"/>
+        <Trait Name="Aggressive" Value="-15"/> <!-- gets mad at guests -->
+        <Trait Name="Maid" Value="10"/> <!-- used to serving -->
     </Modifier>
 
     <Modifier Name="work.torturer">

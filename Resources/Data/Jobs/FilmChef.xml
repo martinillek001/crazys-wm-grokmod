@@ -6,7 +6,7 @@
 
     <Config DefaultImage="Cook">
         <Enjoyment BaseEnjoyment="5" PrimaryAction="Performing" SecondaryAction="Cooking" />
-        <Obedience Difficulty="20" Fear="0" Dignity="90" />
+        <Willingness Level="0"/>
     </Config>
 
     <Performance Modifier=".performance">

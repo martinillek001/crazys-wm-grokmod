@@ -137,8 +137,9 @@ namespace {
         row.tone = tone;
         if (cap < info.Max) {
             row.cap = fraction_of(cap, info.Min, info.Max);
-            row.tooltip = "Her cap is " + std::to_string(cap) + ": she cannot get better at this for now. "
-                          "The cap depends on her other stats, skills and traits.";
+            row.tooltip = "Her cap is " + std::to_string(cap) + ": training and events cannot make her better at this "
+                          "for now. The cap depends on her level, other stats, skills and traits. Practice in a job "
+                          "whose main skill this is still raises it, up to 90.";
         }
         return row;
     }

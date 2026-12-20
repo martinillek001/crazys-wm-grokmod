@@ -181,10 +181,10 @@ namespace {
                     auto& job_class = dynamic_cast<cFilmSceneJob&>(*mgr.m_OOPJobs[job]);
                     auto st = job_class.GetSexType();
                     if(shift.girl().is_sex_type_allowed(st)) {
-                        auto o = job_class.calculate_disobey_chance(shift);
+                        auto o = job_class.evaluate_willingness(shift.girl());
 
                         // scale performance with chance to obey. If larger than 80%, don't differentiate further
-                        float f = 1.f - chance_to_disobey(o);
+                        float f = 1.f - static_cast<float>(o.Chance) / 100.f;
                         f = std::min(0.8f, f);
                         // make it less likely to choose a job type with bad performance, or which the girl is unlikely to do
                         select_job.process((void*)job, std::exp(f * shift.girl().job_performance(job, true) / 15.f) / 10.f);

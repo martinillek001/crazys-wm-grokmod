@@ -76,7 +76,6 @@ private:
     void setup_girls();
     void debug_resources();
 
-    void make_summary_message(sGirlShiftData& shift);
 
     /// applies `handler` to any non-dead girl
     void apply_to_girls(const std::function<void(sGirl&)>& handler);

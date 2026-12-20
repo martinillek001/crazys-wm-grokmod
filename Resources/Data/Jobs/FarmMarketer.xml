@@ -6,7 +6,7 @@
 
     <Config BaseWages="20" Phase="Late">
         <Enjoyment PrimaryAction="Social"/>
-        <Obedience Difficulty="15" Fear="5" Dignity="90" />
+        <Willingness Level="0"/>
     </Config>
 
     <Performance>

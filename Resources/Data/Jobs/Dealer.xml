@@ -6,35 +6,28 @@
 
     <Config DefaultImage="Card">
         <Enjoyment PrimaryAction="Social" />
-        <Obedience Difficulty="20" Fear="5" Dignity="85" />
-        <WageFunction>
-            <Point Performance="245" Wages="155" />
-            <Point Performance="185" Wages="95" />
-            <Point Performance="145" Wages="55" />
-            <Point Performance="100" Wages="15" />
-            <Point Performance="70" Wages="-5" />
-            <Point Performance="0" Wages="-15" />
-        </WageFunction>
+        <Willingness Level="0"/>
+        <!-- earnings (the job analysis): the base is what she earns in a week at grade C; a shift earns half of it
+             times M(performance): E 0.25, C 1, A 2, S 3 -->
+        <Income Base="140"/>
     </Config>
 
 
     <Performance>
         <!-- intel and agility for smarts and speed to cheat; cust service, performance to bluff/cheat, and a bit of magic for 'luck'-->
+        <Factor Skill="Service" Weight="4"/>
         <Factor Stat="Agility" Weight="3"/>
-        <Factor Stat="Intelligence" Weight="3"/>
-        <Factor Skill="Performance" Weight="2"/>
-        <Factor Skill="Magic" Weight="2"/>
-        <Factor Skill="Service" Weight="2"/>
-        <Factor Stat="Refinement" Weight="1" Min="-100" Max="100"/> <!-- high-roller tables want a dealer with class -->
+        <Factor Stat="Intelligence" Weight="2"/>
+        <Factor Stat="Refinement" Weight="1" Min="-100" Max="100"/>
 
         <Mod>work.halldealer</Mod>
     </Performance>
 
-    <Gains XP="15" Skill="2">
-        <Stat Name="Intelligence" Weight="1" Max="50" />
-        <Stat Name="Charisma" Weight="1" Max="50"/>
-        <Stat Name="Refinement" Weight="1" Max="50"/>
-        <Stat Name="Confidence" Weight="1" Min="20" />
+    <Gains XP="15" Skill="0">
+        <!-- growth by practice (the job analysis): the main skill learns quickly up to 90, the others slowly up to 70 -->
+        <Practice Skill="Service" Main="true"/>
+        <Practice Stat="Agility"/>
+        <Practice Stat="Intelligence"/>
     </Gains>
 
     <Requirements>

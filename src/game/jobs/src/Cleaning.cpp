@@ -70,21 +70,7 @@ void Cleaning::CleaningUpdateGirl(cGirlShift& shift, int enjoy, int clean_amount
     auto& girl = shift.girl();
     shift.building().m_Filthiness -= clean_amount;
 
-    // Base Improvement and trait modifiers
-    int xp = 10, skill = 3;
-    /* */if (girl.has_active_trait(traits::QUICK_LEARNER))    { skill += 1; xp += 3; }
-    else if (girl.has_active_trait(traits::SLOW_LEARNER))    { skill -= 1; xp -= 3; }
-    // EXP and Libido
-    girl.exp(shift.uniform(1, xp));
-
-
-    // primary improvement (+2 for single or +1 for multiple)
-    girl.service(shift.uniform(0, skill+1));
-
-    // secondary improvement (-1 for one then -2 for others)
-    girl.morality(std::max(-1, shift.uniform(-1, skill)));        // possibly go down but mostly go up
-    girl.refinement(std::max(-1, shift.uniform(-2, skill)));    // possibly go up or down
-
+    // experience and service come from <Gains> in the job's xml (growth by practice, see practice::apply)
 
     // Update Enjoyment
     girl.enjoyment(EActivity::SERVICE, enjoy);

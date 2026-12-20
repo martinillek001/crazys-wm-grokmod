@@ -6,7 +6,7 @@
 
     <Config DefaultImage="Sing">
         <Enjoyment BaseEnjoyment="5" PrimaryAction="Performing" />
-        <Obedience Difficulty="20" Dignity="90" />
+        <Willingness Level="0"/>
     </Config>
 
     <Performance>

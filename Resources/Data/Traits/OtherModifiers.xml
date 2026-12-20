@@ -576,8 +576,11 @@
         <Trait Name="Botox Treatment" Value="-2" />         <!-- Is she faking it? can't tell by her face -->
     </Modifier>
 
+    <!-- Courage of combat jobs: half of this is added to her courage against the danger of the job (willingness.h).
+         There were two blocks of this modifier, so every value counted twice; this is the one block. -->
     <Modifier Name="fear-bonus">
         <Trait Name="Fearless" Value="40" />
+        <Trait Name="Nervous" Value="-20" />
         <Trait Name="Broken Will" Value="25" />
         <Trait Name="Alcoholic" Value="5" />                <!-- Less afraid under the influence -->
         <Trait Name="Retarded" Value="5" />
@@ -589,13 +592,14 @@
         <Trait Name="Heroine" Value="15" />
         <Trait Name="Priestess" Value="5" />
         <Trait Name="Adventurer" Value="10" />
+        <Trait Name="Gladiatrix" Value="20" />
         <Trait Name="Assassin" Value="10" />
         <Trait Name="Aggressive" Value="5" />
         <Trait Name="Audacity" Value="10" />
         <Trait Name="Dependent" Value="-10" />
         <Trait Name="Iron Will" Value="5" />
         <Trait Name="Masochist" Value="5" />
-        <Trait Name="Meek" Value="-5" />
+        <Trait Name="Meek" Value="-30" />
         <Trait Name="Mind Fucked" Value="20" />
         <Trait Name="Optimist" Value="5" />
         <Trait Name="Pessimist" Value="-5" />
@@ -603,8 +607,8 @@
         <Trait Name="Yandere" Value="3" />
         <Trait Name="Recently Scolded" Value="8" />
         <Trait Name="Recently Punished" Value="10" />
-        <Trait Name="Fragile" Value="-10" />
-        <Trait Name="Tough" Value="5" />
+        <Trait Name="Fragile" Value="-20" />
+        <Trait Name="Tough" Value="20" />
         <Trait Name="Delicate" Value="-5" />
         <Trait Name="Agile" Value="3" />
         <Trait Name="Brawler" Value="5" />
@@ -630,61 +634,85 @@
         <Trait Name="Horrific Scars" Value="-5" />
         <Trait Name="Bruises" Value="-10" />
     </Modifier>
-
-    <Modifier Name="fear-bonus">
-        <Trait Name="Fearless" Value="40" />
-        <Trait Name="Broken Will" Value="25" />
-        <Trait Name="Alcoholic" Value="5" />                <!-- Less afraid under the influence -->
-        <Trait Name="Retarded" Value="5" />
-        <Trait Name="Country Gal" Value="3" />
-        <Trait Name="Farmers Daughter" Value="3" />
-        <Trait Name="City Girl" Value="3" />
-        <Trait Name="Farmer" Value="3" />
-        <Trait Name="Hunter" Value="10" />
-        <Trait Name="Heroine" Value="15" />
-        <Trait Name="Priestess" Value="5" />
-        <Trait Name="Adventurer" Value="10" />
-        <Trait Name="Gladiatrix" Value="20" />
-        <Trait Name="Assassin" Value="10" />
-        <Trait Name="Aggressive" Value="5" />
-        <Trait Name="Audacity" Value="10" />
-        <Trait Name="Dependent" Value="-10" />
-        <Trait Name="Iron Will" Value="5" />
-        <Trait Name="Masochist" Value="5" />
-        <Trait Name="Meek" Value="-5" />
+    <!-- Willingness (src/game/character/include/character/willingness.h): added to her willingness W, which is compared
+         with the threshold of the intensity level (0 service, 1 flirt, 2 teasing, 3 sexual touch, 4 sex).
+         "willing" counts for every level, "willing:<level>" for that level only. Negative values make her refuse more;
+         every point is 3% refusals once she is below the threshold. -->
+    <Modifier Name="willing">
         <Trait Name="Mind Fucked" Value="20" />
-        <Trait Name="Optimist" Value="5" />
-        <Trait Name="Pessimist" Value="-5" />
-        <Trait Name="Tomboy" Value="3" />
-        <Trait Name="Yandere" Value="3" />
-        <Trait Name="Recently Scolded" Value="8" />
-        <Trait Name="Recently Punished" Value="10" />
-        <Trait Name="Fragile" Value="-10" />
-        <Trait Name="Tough" Value="5" />
-        <Trait Name="Delicate" Value="-5" />
-        <Trait Name="Agile" Value="3" />
-        <Trait Name="Brawler" Value="5" />
-        <Trait Name="Fleet of Foot" Value="3" />
-        <Trait Name="Strong" Value="3" />
-        <Trait Name="Noble" Value="-10" />
-        <Trait Name="Princess" Value="-10" />
-        <Trait Name="Queen" Value="-10" />
-        <Trait Name="Cool Person" Value="1" />
-        <Trait Name="Nerd" Value="-1" />
-        <Trait Name="Undead" Value="15" />
-        <Trait Name="Zombie" Value="15" />
-        <Trait Name="Skeleton" Value="15" />
-        <Trait Name="Vampire" Value="15" />
-        <Trait Name="Angel" Value="10" />
-        <Trait Name="Construct" Value="3" />
-        <Trait Name="Demon" Value="10" />
-        <Trait Name="Dryad" Value="-10" />
-        <Trait Name="Fallen Goddess" Value="-5" />
-        <Trait Name="Goddess" Value="5" />
-        <Trait Name="Incorporeal" Value="10" />
-        <Trait Name="Cool Scars" Value="3" />
-        <Trait Name="Horrific Scars" Value="-5" />
-        <Trait Name="Bruises" Value="-10" />
+        <Trait Name="Dependent" Value="10" />
+        <Trait Name="Retarded" Value="10" />
+        <Trait Name="Kidnapped" Value="-10" />
+        <Trait Name="Emprisoned Customer" Value="-10" />
+    </Modifier>
+    <Modifier Name="willing:1">
+        <Trait Name="Shy" Value="-10" />
+        <Trait Name="Nervous" Value="-10" />
+    </Modifier>
+    <Modifier Name="willing:2">
+        <Trait Name="Shy" Value="-10" />
+        <Trait Name="Nervous" Value="-10" />
+        <Trait Name="Chaste" Value="-8" />
+        <Trait Name="Exhibitionist" Value="15" />
+    </Modifier>
+    <Modifier Name="willing:3">
+        <Trait Name="Chaste" Value="-15" />
+        <Trait Name="Nymphomaniac" Value="15" />
+        <Trait Name="Slut" Value="10" />
+    </Modifier>
+    <Modifier Name="willing:4">
+        <Trait Name="Chaste" Value="-15" />
+        <Trait Name="Nymphomaniac" Value="15" />
+        <Trait Name="Slut" Value="10" />
+        <Trait Name="Whore" Value="20" />
+        <Trait Name="Virgin" Value="-15" />                 <!-- until her first time -->
+    </Modifier>
+
+    <!-- Growth by practice (the job analysis): the experts learn their skill half again as fast; the multiplier of a
+         skill is 1 + practice:<skill> / 100 (practice::multiplier in JobData.cpp) -->
+    <Modifier Name="practice:Performance">
+        <Trait Name="Singer" Value="50" />
+        <Trait Name="Beautiful Voice" Value="50" />
+    </Modifier>
+    <Modifier Name="practice:Service">
+        <Trait Name="Waitress" Value="50" />
+        <Trait Name="Maid" Value="50" />
+    </Modifier>
+    <Modifier Name="practice:Brewing">
+        <Trait Name="Mixologist" Value="50" />
+    </Modifier>
+    <Modifier Name="practice:Cooking">
+        <Trait Name="Chef" Value="50" />
+    </Modifier>
+    <Modifier Name="practice:NormalSex">
+        <Trait Name="Whore" Value="50" />
+    </Modifier>
+    <Modifier Name="practice:Anal">
+        <Trait Name="Whore" Value="50" />
+    </Modifier>
+    <Modifier Name="practice:OralSex">
+        <Trait Name="Whore" Value="50" />
+    </Modifier>
+    <Modifier Name="practice:TittySex">
+        <Trait Name="Whore" Value="50" />
+    </Modifier>
+    <Modifier Name="practice:Handjob">
+        <Trait Name="Whore" Value="50" />
+    </Modifier>
+    <Modifier Name="practice:Footjob">
+        <Trait Name="Whore" Value="50" />
+    </Modifier>
+    <Modifier Name="practice:Group">
+        <Trait Name="Whore" Value="50" />
+    </Modifier>
+    <Modifier Name="practice:Lesbian">
+        <Trait Name="Whore" Value="50" />
+    </Modifier>
+    <Modifier Name="practice:BDSM">
+        <Trait Name="Whore" Value="50" />
+    </Modifier>
+    <Modifier Name="practice:Beastiality">
+        <Trait Name="Whore" Value="50" />
     </Modifier>
 </TraitMods>
 

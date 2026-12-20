@@ -22,6 +22,7 @@
 #include "cInventory.h"
 #include "XmlMisc.h"
 #include "character/cPlayer.h"
+#include <algorithm>
 #include "ICharacter.h"
 #include <tinyxml2.h>
 #include <cmath>
@@ -140,12 +141,14 @@ void ICharacter::set_skill_direct(SKILLS skill_id, int amount) {
 
 int ICharacter::upd_skill(int skill_id, int amount, bool usetraits)
 {
-    int target = get_base_skill(skill_id) + amount;
+    int base = get_base_skill(skill_id);
+    int target = base + amount;
     int cap = g_Game->get_skill_cap(static_cast<SKILLS>(skill_id), *this);
-    if(target > cap) {
-        // unused points go to experience
-        upd_base_stat(STAT_EXP, target - cap);
-        set_skill_direct(static_cast<SKILLS>(skill_id), cap);
+    if(amount > 0 && target > cap) {
+        // unused points go to experience; a skill that practice took above the cap (see practice::apply) stays there
+        int kept = std::max(cap, base);
+        upd_base_stat(STAT_EXP, target - kept);
+        set_skill_direct(static_cast<SKILLS>(skill_id), kept);
     } else {
         set_skill_direct(static_cast<SKILLS>(skill_id), target);
     }
@@ -255,10 +258,13 @@ void ICharacter::LoadXML(const tinyxml2::XMLElement& elRoot)
     if(inv)
         m_Inventory->load_from_xml(*inv, this);
 
-    // ensure consistent skill caps.
+    // ensure consistent skill caps. Practice at work takes the main skill of a job above the level cap, up to 90 (and
+    // the skill-cap modifiers of her traits, see practice::limit), so that much is kept.
     for(auto skill : SkillsRange) {
         int target = get_base_skill(skill);
         int cap = g_Game->get_skill_cap(skill, *this);
+        int practice_cap = std::max(0, std::min(100, 90 + get_trait_skill_cap_modifier(skill)));
+        cap = std::max(cap, practice_cap);
         if(target > cap) set_skill_direct(skill, cap);
     }
 
@@ -453,6 +459,10 @@ std::vector<traits::sTraitInfo> ICharacter::get_trait_info() const {
 
 int ICharacter::get_trait_modifier(const char* type) const {
     return m_Traits->get_modifier(type);
+}
+
+int ICharacter::get_trait_modifier_bonus(const char* type) const {
+    return m_Traits->get_modifier_bonus(type);
 }
 
 int ICharacter::get_trait_skill_cap_modifier(SKILLS skill) const {

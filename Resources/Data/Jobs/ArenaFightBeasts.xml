@@ -7,7 +7,7 @@
     <Config Shift="night-only" DefaultImage="Combat" FightingJob="1" BaseWages="100">
         <Filter>ArenaFight</Filter>
         <Enjoyment BaseEnjoyment="-15" PrimaryAction="Fighting" SecondaryAction="Physical"/>
-        <Obedience Difficulty="30" Fear="66" Dignity="50"/>
+        <Willingness Level="0" Danger="65"/>
     </Config>
 
     <Performance>

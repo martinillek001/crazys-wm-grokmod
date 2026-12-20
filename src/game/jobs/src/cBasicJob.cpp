@@ -17,6 +17,8 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 
+#include <cstdlib>
+#include <sstream>
 #include "cBasicJob.h"
 #include "xml/util.h"
 #include "traits/ITraitsManager.h"
@@ -47,46 +49,43 @@ cBasicJob::cBasicJob(JOBS job, std::string xml_file) :
 
 cBasicJob::~cBasicJob() = default;
 
+namespace {
+    /// a shift has to be this much better or worse than an ordinary one before she learns from it
+    constexpr int ENJOYMENT_LEARN_MARGIN = 15;
+}
+
 void cBasicJob::update_enjoyment_of(cGirlShift& shift, EActivity action, int change_chance) const {
+    // She learns from the shifts that stand out: one she enjoyed clearly more than an ordinary shift of this job
+    // (happy, rested, well done, a good event) makes her like the activity more, one she enjoyed clearly less
+    // (tired, unhappy, badly done, a bad event) makes her like it less. An ordinary shift changes nothing, so the job's
+    // base enjoyment and the gap between her happiness and 75 no longer drag every girl down shift by shift.
     auto& girl = shift.girl();
     int old_enjoyment = girl.enjoyment(action);
     int enjoyment = shift.data().Enjoyment;
-    shift.data().DebugMessage << "Enjoyment of " << get_activity_name(action) << ": " << enjoyment << " [" << old_enjoyment << "]\n";
-    if(enjoyment > old_enjoyment + 5) {
-        int delta = std::min(4, (enjoyment - old_enjoyment + 2) / 4);
-        change_chance += 5 * delta;
-        shift.data().DebugMessage << " Chance to increase: " << change_chance << "%, range " << delta/2 << " - " << delta * 2 << "\n";
-        if(shift.chance(change_chance)) {
-            std::stringstream msg;
-            girl.enjoyment(action, shift.uniform(delta / 2, delta * 2));
-            if(get_setting_bool(settings::USER_SHOW_NUMBERS)) {
-                msg << "${name} had fun working today (" << enjoyment
-                    << "), and now enjoys " << get_activity_descr(action)
-                    << " a little more (" << old_enjoyment << " -> " << girl.enjoyment(action) << ").\n";
-            } else {
-                msg << "${name} had fun working today, and now enjoys " << get_activity_descr(action)
-                    << " a little more.\n";
-            }
-            girl.AddMessage(msg.str(), EImageBaseType::PROFILE, EEventType::EVENT_GOODNEWS);
-        }
-    } else if(shift.data().Enjoyment < old_enjoyment - 5) {
-        int delta = std::min(4, (old_enjoyment - enjoyment) / 4);
-        change_chance += 5 * delta;
-        shift.data().DebugMessage << " Chance to decrease: " << change_chance << "%, range " << delta/2 << " - " << delta * 2 << "\n";
-        if(shift.chance(change_chance)) {
-            girl.enjoyment(action, -shift.uniform(delta / 2, delta * 2));
-            std::stringstream msg;
-            if(get_setting_bool(settings::USER_SHOW_NUMBERS)) {
-                msg << "${name} disliked working today (" << enjoyment
-                    << "), and now enjoys " << get_activity_descr(action)
-                    << " a little less (" << old_enjoyment << " -> " << girl.enjoyment(action) << ").\n";
-            } else {
-                msg << "${name} disliked working today, and now enjoys " << get_activity_descr(action)
-                    << " a little less.\n";
-            }
-            girl.AddMessage(msg.str(), EImageBaseType::PROFILE, EEventType::EVENT_WARNING);
-        }
-    }
+    int ordinary = NeutralEnjoyment(girl);
+    int gap = enjoyment - ordinary;
+    shift.data().DebugMessage << "Enjoyment of " << get_activity_name(action) << ": " << enjoyment << " [ordinary "
+                              << ordinary << ", likes it " << old_enjoyment << "]\n";
+    if(std::abs(gap) <= ENJOYMENT_LEARN_MARGIN) return;
+
+    int delta = std::min(4, 1 + (std::abs(gap) - ENJOYMENT_LEARN_MARGIN) / 4);
+    change_chance += 5 * delta;
+    bool better = gap > 0;
+    shift.data().DebugMessage << " Chance to " << (better ? "increase" : "decrease") << ": " << change_chance
+                              << "%, range " << std::max(1, delta / 2) << " - " << delta * 2 << "\n";
+    if(!shift.chance(change_chance)) return;
+
+    int amount = shift.uniform(std::max(1, delta / 2), delta * 2);
+    girl.enjoyment(action, better ? amount : -amount);
+    if(girl.enjoyment(action) == old_enjoyment) return;      // already at the limit
+
+    std::stringstream msg;
+    msg << "${name} " << (better ? "had fun" : "disliked") << " working today";
+    if(get_setting_bool(settings::USER_SHOW_NUMBERS)) msg << " (" << enjoyment << ")";
+    msg << ", and now enjoys " << get_activity_descr(action) << " a little " << (better ? "more" : "less");
+    if(get_setting_bool(settings::USER_SHOW_NUMBERS)) msg << " (" << old_enjoyment << " -> " << girl.enjoyment(action) << ")";
+    msg << ".\n";
+    girl.AddMessage(msg.str(), EImageBaseType::PROFILE, better ? EEventType::EVENT_GOODNEWS : EEventType::EVENT_WARNING);
 }
 
 void cBasicJob::apply_gains(cGirlShift& shift) const {
@@ -111,16 +110,19 @@ void cBasicJob::apply_gains(cGirlShift& shift) const {
         shift.data().EventMessage << "(Shift Enjoyment: " << shift.data().Enjoyment << ")\n";
     }
 
-    // gain/lose happiness based on enjoyment
-    if(shift.data().Enjoyment > girl.happiness() + 25) {
-        if(shift.data().Enjoyment > girl.happiness() + 50) {
+    // gain/lose happiness based on enjoyment. Enjoyment is centred on 0 and takes happiness 75 as neutral
+    // (EstimateBasicEnjoyment), so it is compared with her happiness on the same scale. (Compared with the happiness
+    // itself, nearly every shift of a happy girl cost 2 happiness.)
+    int mood = girl.happiness() - 75;
+    if(shift.data().Enjoyment > mood + 25) {
+        if(shift.data().Enjoyment > mood + 50) {
             shift.data().DebugMessage << " +3 happy due to enjoyment.\n";
             girl.happiness(3);
         } else {
             shift.data().DebugMessage << " +2 happy due to enjoyment.\n";
             girl.happiness(2);
         }
-    } else if(shift.data().Enjoyment < girl.happiness() - 33) {
+    } else if(shift.data().Enjoyment < mood - 33) {
         shift.data().DebugMessage << " -2 happy due to enjoyment.\n";
         girl.happiness(-2);
     }
@@ -170,11 +172,13 @@ void cBasicJob::load_from_xml_internal(const tinyxml2::XMLElement& job_data, con
 
     const auto* config_el = job_data.FirstChildElement("Config");
     if (config_el) {
-        const auto* ob_el = config_el->FirstChildElement("Obedience");
-        if(ob_el) {
-            m_Obedience.Fear = ob_el->IntAttribute("Fear", -1);
-            m_Obedience.MaxDignity = ob_el->IntAttribute("Dignity", 100);
-            m_Obedience.Obedience = ob_el->IntAttribute("Difficulty", 10);
+        // what the job asks of her (see willingness.h): intensity level 0..4, extra threshold, extreme, danger
+        const auto* will_el = config_el->FirstChildElement("Willingness");
+        if(will_el) {
+            m_Demand.Level = will_el->IntAttribute("Level", 0);
+            m_Demand.Extra = will_el->IntAttribute("Threshold", 0);
+            m_Demand.Extreme = will_el->BoolAttribute("Extreme", false);
+            m_Demand.Danger = will_el->IntAttribute("Danger", 0);
         }
 
         const auto* li_el = config_el->FirstChildElement("Pleasure");
@@ -203,8 +207,10 @@ void cBasicJob::InitWork(cGirlShift& shift) const {
         delta_enjoy -= shift.uniform(4, 10);
     } else if(shift.performance() < 100) {
         delta_enjoy -= shift.uniform(2, 6);
-    } else if(shift.performance() > 200) {
+    } else if(shift.performance() >= 185) {         // grade A and better
         delta_enjoy += shift.uniform(2, 6);
+    } else if(shift.performance() >= 145) {         // grade B
+        delta_enjoy += shift.uniform(1, 3);
     }
 
     shift.data().Enjoyment += delta_enjoy;
@@ -268,8 +274,9 @@ void cBasicJob::shift_enjoyment(cGirlShift& shift, bool security) const {
 }
 
 void cBasicJob::on_post_shift(cGirlShift& shift) const {
-    if (shift.data().Refused != ECheckWorkResult::ACCEPTS) {
-        //brothel->m_Fame -= girl.fame();
+    if (shift.data().Refused == ECheckWorkResult::REFUSES) {
+        shift.girl().AddMessage("${name} refused to work so she made no money.", EImageBaseType::PROFILE, EVENT_SUMMARY);
+    } else if (shift.data().Refused != ECheckWorkResult::ACCEPTS) {
         shift.girl().AddMessage("${name} did not work so she made no money.", EImageBaseType::PROFILE, EVENT_SUMMARY);
     } else {
         make_summary_message(shift);
@@ -311,139 +318,16 @@ void cBasicJob::make_summary_message(cGirlShift& shift) const {
 }
 
 
-int lust_influence(const sJobPleasureData& data, const sGirl& girl) {
-    if(data.Skill == NUM_SKILLS)
-        return 0;
-
-    // calculate the percentage of the skill between SkillMin and 100
-    int skill = girl.get_skill(data.Skill) - data.SkillMin;
-    float skill_factor = static_cast<float>(skill) / static_cast<float>(100 - data.SkillMin);
-    if(skill_factor < 0) {
-        skill_factor = 0.f;
-    }
-    // a non-linear transformation
-    // the 0.1 makes the curve a bit smoother
-    skill_factor = std::sqrt(0.1f + skill_factor) / std::sqrt(1.1f);
-
-    int lib_value = girl.lust() * (data.Amount + data.BaseValue) * skill_factor;
-    return lib_value / 100 - data.BaseValue;
-}
-
 int sigmoid(int value, int threshold, int width, int amount) {
     auto v = static_cast<float>(value - threshold) / static_cast<float>(width);
     return static_cast<int>(static_cast<float>(amount) / (std::exp(-v) + 1.f));
 }
 
-float chance_to_disobey(const sDisobeyData& data) {
-    float chance_to_obey = 1.f;
-    chance_to_obey *= (100 - data.Fear) / 100.f;
-    chance_to_obey *= (100 - data.Dignity) / 100.f;
-    chance_to_obey *= (100 - data.Hate) / 100.f;
-    chance_to_obey *= (100 - data.Rebel) / 100.f;
-    return 1.f - chance_to_obey;
-}
-
-
-sDisobeyData cBasicJob::calculate_disobey_chance(cGirlShift& shift) const {
-    return calculate_disobey_chance(shift.girl(), [&](){ return CalculateBasicEnjoyment(shift); });
-}
-
-sDisobeyData cBasicJob::calculate_disobey_chance(const sGirl& girl, const std::function<int()>& basic_enjoyment) const {
-    sDisobeyData disobey;
-    int obedience = girl.obedience();
-    int love = girl.pclove();
-    int lust = lust_influence(m_Pleasure, girl);
-    disobey.Lust = lust;
-
-    // obedience-based offset to checks
-    int obed_offset = std::max(0, obedience - 30) / 7;
-    obed_offset += std::max(0, obedience - 60) / 4;
-
-    int obd_fear = m_Obedience.Fear;
-
-    // reduce fear effect based on how much she likes the job
-    if(m_Info.PrimaryAction != EActivity::GENERIC && girl.enjoyment(m_Info.PrimaryAction) > 0) {
-        obd_fear -= girl.enjoyment(m_Info.PrimaryAction) / 10;
-    }
-
-    if(m_Info.PrimaryAction == EActivity::SOCIAL) {
-        obd_fear += 5 - girl.confidence() / 10;
-        if(girl.any_active_trait({traits::SHY, traits::NERVOUS})) {
-            obd_fear += 15;
-        }
-    } else if(m_Info.PrimaryAction == EActivity::TEASING) {
-        if(girl.any_active_trait({traits::SHY, traits::NERVOUS})) {
-            obd_fear += 5 + obd_fear / 3;
-        }
-    } else if(m_Info.PrimaryAction == EActivity::FIGHTING) {
-        obd_fear += 10 - girl.combat() / 5 - (girl.strength() + girl.constitution() + girl.confidence()) / 20;
-        if(girl.combat() > 50) {
-            obd_fear -= (girl.combat() - 50) / 5;
-        }
-        if(girl.health() < 50) {
-            obd_fear += 10 - girl.health() / 10;
-            if(girl.health() < 20) {
-                obd_fear += 10;
-            }
-        } else if (girl.health() > 95 && girl.tiredness() < 15) {
-            obd_fear -= 5;
-        }
-    }
-
-    // Is she afraid of this job?
-    if(obd_fear > 0) {
-        int trust_offset = std::max(0, girl.pclove() - 50) / 5;
-        if(girl.pcfear() < -50) {
-            trust_offset += (-girl.pcfear() - 50) / 5;
-        }
-        int job_fear = obd_fear - trust_offset - obed_offset - lust;
-        job_fear -= girl.get_trait_modifier(traits::modifiers::FEAR_BONUS);
-        int fear_chance = sigmoid(job_fear, std::max(0, girl.pcfear()), 15, 100);
-        disobey.FearValue = job_fear;
-        disobey.Fear = fear_chance;
-        obedience -= fear_chance / 10;
-    }
-
-    // Is she too dignified to do this
-    int obd_dignity = m_Obedience.MaxDignity;
-    if(obd_dignity < 100) {
-        int love_offset = std::max(0, girl.pclove() - 50) / 5;
-        int fear_offset = std::max(0, girl.pcfear() - 50) / 5;
-        int dignity = girl.dignity() - obed_offset - love_offset - fear_offset - lust / 3;
-        if(girl.has_active_trait(traits::CHASTE)) {
-            dignity += 10;
-        }
-        int dig_chance = sigmoid(dignity, obd_dignity, 15, 100);
-        if(girl.any_active_trait({traits::SLUT, traits::WHORE, traits::OPEN_MINDED})) {
-            dig_chance /= 2;
-        }
-        disobey.Dignity = dig_chance;
-        obedience -= dig_chance / 10;
-    }
-
-
-
-    // does she just want to spite you?
-    if(love < 0) {
-        int hate = (-love) * (girl.spirit() + 25) / 100 - lust / 3;
-        int hate_chance = sigmoid(hate, obedience, 25, 75);
-        disobey.Hate = hate_chance;
-        obedience -= hate_chance / 10;
-    } else {
-        obedience += std::max(0, girl.pclove() - 50) / 5;
-    }
-
-    int enjoy = basic_enjoyment() + lust / 2;
-    if(girl.happiness() < 33) {
-        obedience -= 10;
-    }
-    if(girl.tiredness() > 80) {
-        obedience -= 10;
-    }
-    disobey.Rebel = sigmoid(m_Obedience.Obedience, obedience + enjoy, 20, 80);
-    if(girl.obedience() < 10)
-        disobey.Rebel += 10 - girl.obedience();
-    return disobey;
+willingness::sResult cBasicJob::evaluate_willingness(const sGirl& girl) const {
+    auto demand = m_Demand;
+    demand.Primary = m_Info.PrimaryAction;
+    demand.Secondary = m_Info.SecondaryAction;
+    return willingness::evaluate(girl, demand);
 }
 
 float cBasicJob::horny_refuse_chance(const sGirl& girl) const {
@@ -456,78 +340,107 @@ float cBasicJob::horny_refuse_chance(const sGirl& girl) const {
 }
 
 int cBasicJob::EstimateRefuseChance(const sGirl& girl) const {
-    auto chances = calculate_disobey_chance(girl, [&](){ return EstimateBasicEnjoyment(girl); });
-    // mirror cGirlShift::chance_capped: below 5% never triggers, above 95% always does
-    auto capped = [](int percent) {
-        if(percent < 5) return 0.f;
-        if(percent > 95) return 1.f;
-        return static_cast<float>(percent) / 100.f;
-    };
-    float obey = 1.f;
-    for(int c : {chances.Fear, chances.Dignity, chances.Hate, chances.Rebel}) {
-        obey *= 1.f - capped(c);
+    return EstimateRefusal(girl).Chance;
+}
+
+IGenericJob::sRefusalEstimate cBasicJob::EstimateRefusal(const sGirl& girl) const {
+    auto result = evaluate_willingness(girl);
+    sRefusalEstimate estimate;
+    float horny = horny_refuse_chance(girl);
+    if(willingness::is_forced(girl)) {
+        // she does not refuse, but working against her will makes her unhappy
+        estimate.Chance = static_cast<int>(std::lround(100.f * horny));
+        double missing = result.MissingExact + result.FearMissing;
+        estimate.Forced = missing > 0;
+        if(estimate.Forced) {
+            std::stringstream text;
+            text.precision(1);
+            text << std::fixed << "forced, -" << 0.2 * missing << " happiness a shift";
+            estimate.Reason = text.str();
+        }
+        return estimate;
     }
-    obey *= 1.f - horny_refuse_chance(girl);
-    return static_cast<int>(std::lround(100.f * (1.f - obey)));
+    float obey = (1.f - result.Chance / 100.f) * (1.f - horny);
+    estimate.Chance = static_cast<int>(std::lround(100.f * (1.f - obey)));
+    if(result.Chance > 0) {
+        estimate.Reason = willingness::reason_text(result.Reason);
+    } else if(estimate.Chance > 0) {
+        estimate.Reason = "too horny (lust)";
+    }
+    return estimate;
 }
 
 void cBasicJob::disobey_check(cGirlShift& shift) const {
-
     auto& girl = shift.girl();
-    auto chances = calculate_disobey_chance(shift);
+    auto result = evaluate_willingness(girl);
 
     if(get_setting_bool(settings::USER_SHOW_NUMBERS)) {
-        shift.data().DebugMessage << "Obedience:\n";
-        shift.data().DebugMessage << " Fear: " << chances.Fear << "% [" << m_Obedience.Fear << " -> " << chances.FearValue << " / " << girl.pcfear() << "]\n";
-        shift.data().DebugMessage << " Dignity: " << chances.Dignity << "% [" << girl.dignity() << " / " << m_Obedience.MaxDignity << "]\n";
-        shift.data().DebugMessage << " Hate: " << chances.Hate << "%\n";
-        shift.data().DebugMessage << " Rebel: " << chances.Rebel << "% [" << m_Obedience.Obedience << " / " << girl.obedience() << "]\n";
-        shift.data().DebugMessage << " Lust Bonus: " << chances.Lust << "\n";
-        shift.data().DebugMessage << " Horny: " << static_cast<int>(100.f * horny_refuse_chance(girl)) << "%\n";
+        auto& dbg = shift.data().DebugMessage;
+        dbg << "Willingness: " << result.Score << " / " << result.Threshold << " (level " << m_Demand.Level << ")\n";
+        dbg << " obedience " << result.Obedience << ", happiness " << result.Happiness << ", love/fear " << result.Bond
+            << ", spirit " << result.Spirit << ", enjoyment " << result.Enjoyment << ", lust " << result.Lust
+            << ", traits " << result.Traits << ", exhausted " << result.Exhausted << "; dignity +" << result.Dignity << "\n";
+        dbg << " Refuse: " << result.WillChance << "%";
+        if(m_Demand.Danger > 0) {
+            dbg << ", fear: " << result.FearChance << "% [courage " << result.Courage << " / danger " << m_Demand.Danger << "]";
+        }
+        dbg << ", horny: " << static_cast<int>(100.f * horny_refuse_chance(girl)) << "%\n";
     }
 
-    if(shift.chance_capped(chances.Fear)) {
+    if(willingness::is_forced(girl) && result.MissingExact + result.FearMissing > 0) {
+        int lost = willingness::apply_forced_cost(girl, result);
+        shift.data().DebugMessage << "Forced to work against her will: -" << lost << " happiness.\n";
+        shift.add_literal("${name} did not want to work as a ${job-title}, but you made her. ");
+    } else if(shift.chance(result.FearChance)) {
         shift.set_result(ECheckWorkResult::REFUSE_FEAR);
         shift.data().DebugMessage << "Disobey due to fear.\n";
         if(shift.chance(10)) {
             girl.pclove(-2);
             girl.pcfear(-1);
         }
-    } else if(shift.chance_capped(chances.Dignity)) {
-        shift.set_result(ECheckWorkResult::REFUSE_DIGNITY);
-        shift.data().DebugMessage << "Disobey due to dignity.\n";
-        if(shift.chance(10)) {
-            girl.dignity(-1);
-            girl.pclove(-2);
+        return;
+    } else if(shift.chance(result.WillChance)) {
+        switch(result.Reason) {
+            case willingness::EReason::DIGNITY:
+                shift.set_result(ECheckWorkResult::REFUSE_DIGNITY);
+                if(shift.chance(10)) {
+                    girl.dignity(-1);
+                    girl.pclove(-2);
+                }
+                girl.happiness(-1);
+                break;
+            case willingness::EReason::HATE:
+                shift.set_result(ECheckWorkResult::REFUSE_HATE);
+                if(shift.chance(10)) {
+                    girl.pclove(1);
+                }
+                girl.happiness(1);
+                break;
+            default:
+                shift.set_result(ECheckWorkResult::REFUSES);
+                if(shift.chance(10)) {
+                    girl.pclove(-1);
+                }
+                break;
         }
-        girl.happiness(-1);
-    } else if(shift.chance_capped(chances.Hate)) {
-        shift.data().DebugMessage << "Disobey due to hate.\n";
-        shift.set_result(ECheckWorkResult::REFUSE_HATE);
-        if(shift.chance(10)) {
-            girl.pclove(1);
-        }
-        girl.happiness(1);
-    } else if (shift.chance_capped(chances.Rebel)) {
-        shift.data().DebugMessage << "Disobey due to rebel.\n";
-        shift.set_result(ECheckWorkResult::REFUSES);
-        if(shift.chance(10)) {
-            girl.pclove(-1);
-        }
-    } else if(shift.chance(100.f * horny_refuse_chance(girl))) {
+        shift.data().DebugMessage << "Disobey: " << willingness::reason_text(result.Reason) << "\n";
+        return;
+    }
+
+    if(shift.chance(100.f * horny_refuse_chance(girl))) {
         // Her lust got the better of her
         shift.data().DebugMessage << "Disobey due to horniness.\n";
         shift.set_result(ECheckWorkResult::REFUSE_HORNY);
-
-    } else {
-        // Note: obedience is not changed here any more. Refusing does not lower it, and working builds up
-        // her work habit, which is applied once per week (see obedience::update_weekly).
-        // doing things against her wishes uses up pc-love
-        if (shift.chance_capped(chances.Hate + chances.Dignity + chances.Fear)) {
-            girl.pclove(-1);
-        }
-        shift.set_result(ECheckWorkResult::ACCEPTS);
+        return;
     }
+
+    // Note: obedience is not changed here any more. Refusing does not lower it, and working builds up
+    // her work habit, which is applied once per week (see obedience::update_weekly).
+    // doing things against her wishes uses up pc-love
+    if(!willingness::is_forced(girl) && shift.chance(result.WillChance + result.FearChance)) {
+        girl.pclove(-1);
+    }
+    shift.set_result(ECheckWorkResult::ACCEPTS);
 }
 
 bool cBasicJob::CheckRefuseWork(cGirlShift& shift) const {

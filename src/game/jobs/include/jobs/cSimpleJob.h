@@ -36,6 +36,10 @@ protected:
     void gain_fame(cGirlShift& shift, int fame) const;
 
     PiecewiseLinearFunction m_PerformanceToEarnings;
+    /// the earnings of a week (two shifts) at grade C, from <Income Base=""/>; the shift earns half of it times M
+    int m_IncomeBase = 0;
+    /// the earnings of this shift from her performance (the job analysis): half the weekly base times M(performance)
+    int performance_income(const cGirlShift& shift) const;
 
     void load_from_xml_callback(const tinyxml2::XMLElement& job_element) override;
 };

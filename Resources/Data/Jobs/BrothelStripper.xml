@@ -6,22 +6,18 @@
 
     <Config DefaultImage="Strip">
         <Enjoyment BaseEnjoyment="-5" PrimaryAction="Teasing"/>
-        <Obedience Difficulty="35" Dignity="60" />
-        <WageFunction>
-            <Point Performance="245" Wages="155" />
-            <Point Performance="185" Wages="95" />
-            <Point Performance="145" Wages="55" />
-            <Point Performance="100" Wages="15" />
-            <Point Performance="70" Wages="-5" />
-            <Point Performance="0" Wages="-15" />
-        </WageFunction>
+        <Willingness Level="2"/>
+        <!-- earnings (the job analysis): the base is what she earns in a week at grade C; a shift earns half of it
+             times M(performance): E 0.25, C 1, A 2, S 3 -->
+        <Income Base="130"/>
     </Config>
 
     <Performance>
+        <Factor Skill="Strip" Weight="4"/>
         <Factor Stat="Beauty" Weight="3"/>
-        <Factor Stat="Charisma" Weight="1"/>
         <Factor Skill="Performance" Weight="1"/>
-        <Factor Skill="Strip" Weight="2"/>
+        <Factor Stat="Agility" Weight="1"/>
+        <Factor Stat="Charisma" Weight="1"/>
 
         <Mod>work.stripper</Mod>
 
@@ -30,7 +26,11 @@
         -->
     </Performance>
 
-    <Gains XP="20" Skill="3">
+    <Gains XP="20" Skill="0">
+        <!-- growth by practice (the job analysis): the main skill learns quickly up to 90, the others slowly up to 70 -->
+        <Practice Skill="Strip" Main="true"/>
+        <Practice Skill="Performance"/>
+        <Practice Stat="Agility"/>
         <LoseTrait Trait="Nervous">
             <TraitChangeAmount Value="60" Chance="50">
                 <TraitChangeCondition What="Confidence" Lower="10" Upper="40"/>
@@ -80,8 +80,6 @@
             <Text>${name} has been working the pole long enough to become quite Agile.</Text>
         </GainTrait>
 
-        <Skill Name="Performance" Weight="2" />
-        <Skill Name="Strip" Weight="2" />
     </Gains>
 
     <Requirements>

@@ -6,7 +6,7 @@
 
     <Config DefaultImage="Ecchi">
         <Enjoyment BaseEnjoyment="-5" PrimaryAction="Performing" SecondaryAction="Teasing" />
-        <Obedience Difficulty="20" Dignity="70" />
+        <Willingness Level="2"/>
         <Pleasure Amount="5" SkillMin="5" BaseValue="5" Skill="Strip" />
     </Config>
 

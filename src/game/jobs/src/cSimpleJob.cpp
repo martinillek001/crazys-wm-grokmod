@@ -19,6 +19,7 @@
 
 
 #include "cSimpleJob.h"
+#include "JobData.h"
 #include "cGirls.h"
 #include "character/sGirl.h"
 #include "xml/util.h"
@@ -52,4 +53,11 @@ void cSimpleJob::load_from_xml_callback(const tinyxml2::XMLElement& job_element)
     if(wages) {
         m_PerformanceToEarnings = LoadLinearFunction(*wages, "Performance", "Wages");
     }
+    if(auto* income_el = job_element.FirstChildElement("Income")) {
+        m_IncomeBase = income_el->IntAttribute("Base", 0);
+    }
+}
+
+int cSimpleJob::performance_income(const cGirlShift& shift) const {
+    return income::shift_income(m_IncomeBase, shift.performance());
 }

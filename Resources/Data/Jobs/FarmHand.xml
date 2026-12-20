@@ -6,7 +6,7 @@
 
     <Config DefaultImage="Farm">
         <Enjoyment BaseEnjoyment="-5" PrimaryAction="Physical" SecondaryAction="Service"/>
-        <Obedience Difficulty="20" Fear="0" Dignity="80" />
+        <Willingness Level="0"/>
     </Config>
 
     <Performance>
@@ -17,6 +17,12 @@
 
         <Mod>work.cleaning</Mod>
     </Performance>
+
+    <Gains XP="10" Skill="0">
+        <!-- growth by practice (the job analysis): the main skill learns quickly up to 90, the others slowly up to 70 -->
+        <Practice Skill="Service" Main="true"/>
+        <Practice Stat="Constitution"/>
+    </Gains>
 
     <Messages>
         <Message Name="work">

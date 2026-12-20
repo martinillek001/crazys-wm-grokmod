@@ -6,27 +6,26 @@
 
     <Config DefaultImage="Ecchi">
         <Enjoyment BaseEnjoyment="-2" PrimaryAction="Service" SecondaryAction="Social" />
-        <Obedience Difficulty="20" Dignity="75" />
-        <WageFunction>
-            <Point Performance="245" Wages="155" />
-            <Point Performance="185" Wages="95" />
-            <Point Performance="145" Wages="55" />
-            <Point Performance="100" Wages="15" />
-            <Point Performance="70" Wages="-5" />
-            <Point Performance="0" Wages="-15" />
-        </WageFunction>
+        <Willingness Level="2"/>
+        <!-- earnings (the job analysis): the base is what she earns in a week at grade C; a shift earns half of it
+             times M(performance): E 0.25, C 1, A 2, S 3 -->
+        <Income Base="70"/>
     </Config>
 
     <Performance>
-        <Factor Stat="Beauty" Weight="2"/>
+        <Factor Skill="Service" Weight="4"/>
+        <Factor Stat="Agility" Weight="2"/>
         <Factor Stat="Charisma" Weight="2"/>
-        <Factor Skill="Performance" Weight="2"/>
-        <Factor Skill="Brewing" Weight="1"/>
+        <Factor Stat="Beauty" Weight="2"/>
 
         <Mod>work.sleazywaitress</Mod>
     </Performance>
 
-    <Gains XP="20" Skill="3">
+    <Gains XP="20" Skill="0">
+        <!-- growth by practice (the job analysis): the main skill learns quickly up to 90, the others slowly up to 70 -->
+        <Practice Skill="Service" Main="true"/>
+        <Practice Stat="Agility"/>
+        <Practice Stat="Charisma"/>
         <LoseTrait Trait="Nervous">
             <TraitChangeAmount Value="70" Chance="50">
                 <TraitChangeCondition What="Confidence" Lower="10" Upper="40"/>
@@ -71,9 +70,6 @@
             <Text>${name} has been dodging between tables and avoiding running into customers for so long she has become Fleet Of Foot.</Text>
         </GainTrait>
 
-        <Skill Name="Service" Weight="3" />
-        <Stat Name="Charisma" Weight="2"/>
-        <Skill Name="Performance" Weight="2" />
     </Gains>
 
     <Requirements>

@@ -512,8 +512,14 @@ void cJobPicker::update_pane() {
 
     if (m_Girls.size() == 1 && !row.locked) {
         const IGenericJob* job = jobs.get_job(row.job);
-        int refuse = (job && job->IsJobValid(*m_Girls.front(), m_Night)) ? job->EstimateRefuseChance(*m_Girls.front()) : -1;
-        if (refuse >= 0) add_info("Refuse chance", std::to_string(refuse) + " %", refuse >= 25 ? WARNING : TEXT_100);
+        IGenericJob::sRefusalEstimate refuse;
+        if (job && job->IsJobValid(*m_Girls.front(), m_Night)) refuse = job->EstimateRefusal(*m_Girls.front());
+        if (refuse.Chance >= 0) {
+            // the main reason, e.g. "30 % - ashamed (dignity)", or what forcing her costs
+            std::string text = std::to_string(refuse.Chance) + " %";
+            if (!refuse.Reason.empty()) text += " - " + refuse.Reason;
+            add_info("Refuse chance", text, refuse.Chance >= 25 || refuse.Forced ? WARNING : TEXT_100);
+        }
     }
 
     // who already does it

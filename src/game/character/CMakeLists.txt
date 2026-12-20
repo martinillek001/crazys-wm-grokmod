@@ -14,6 +14,7 @@ set(CHARACTER_SRC
         src/sanity.cpp
         src/cGirlPool.cpp
         src/obedience.cpp
+        src/willingness.cpp
         )
 
 add_library(WmCharacterInterface INTERFACE)

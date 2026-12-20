@@ -560,7 +560,31 @@ int cGenericJob::FindVariable(const std::string& name) const {
 }
 
 void cGenericJob::on_post_shift(cGirlShift& shift) const {
-
+    // jobs without gains only pay and write the summary
+    auto& data = shift.data();
+    if (data.Refused == ECheckWorkResult::REFUSES) {
+        shift.girl().AddMessage("${name} refused to work so she made no money.", EImageBaseType::PROFILE, EVENT_SUMMARY);
+        return;
+    }
+    if (data.Refused != ECheckWorkResult::ACCEPTS) {
+        return;
+    }
+    std::stringstream ss;
+    auto money_data = job_manager().CalculatePay(data);
+    ss << "${name} made " << money_data.Earnings;
+    if(money_data.Tips != 0) {
+        ss << " and " << money_data.Tips << " in tips. ";
+    } else {
+        ss << " gold. ";
+    }
+    if (money_data.Wages > 0) ss << "You paid her a salary of " << money_data.Wages << ". ";
+    ss << "In total, she got " << money_data.GirlGets << " gold and you ";
+    if(money_data.PlayerGets > 0) {
+        ss << "got " << money_data.PlayerGets << " gold.";
+    } else {
+        ss << "spent " << -money_data.PlayerGets << " gold.";
+    }
+    shift.girl().AddMessage(ss.str(), EImageBaseType::PROFILE, EVENT_SUMMARY);
 }
 
 const cJobManager& cGenericJob::job_manager() const {
@@ -568,22 +592,29 @@ const cJobManager& cGenericJob::job_manager() const {
 }
 
 int cGenericJob::EstimateBasicEnjoyment(const sGirl& girl) const {
+    return basic_enjoyment(girl, girl.happiness(), girl.tiredness());
+}
+
+int cGenericJob::NeutralEnjoyment(const sGirl& girl) const {
+    return basic_enjoyment(girl, 75, 0);
+}
+
+int cGenericJob::basic_enjoyment(const sGirl& girl, int happy, int tiredness) const {
     int enjoy = m_Info.BaseEnjoyment;
-    int happy = girl.happiness();
 
     if(m_Info.PrimaryAction != EActivity::GENERIC) {
         int base_value = girl.enjoyment(m_Info.PrimaryAction);
         if(m_Info.SecondaryAction != EActivity::GENERIC) {
             base_value = (2 * base_value + girl.enjoyment(m_Info.SecondaryAction)) / 3;
         }
-        enjoy += (2 * base_value + (girl.happiness() - 75)) / 3;
+        enjoy += (2 * base_value + (happy - 75)) / 3;
     } else {
         enjoy += happy - 75;
     }
 
     // modifiers: unhappy when very tired
-    if(girl.tiredness() > 75) {
-        enjoy -= (girl.tiredness() - 50) / 2;
+    if(tiredness > 75) {
+        enjoy -= (tiredness - 50) / 2;
     }
 
     // even more enjoyment reduction if working while really unhappy

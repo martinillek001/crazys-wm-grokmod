@@ -20,6 +20,7 @@
 #ifndef WM_BROTHELJOBS_H
 #define WM_BROTHELJOBS_H
 
+#include <array>
 #include "jobs/cSimpleJob.h"
 #include "images/sImageSpec.h"
 
@@ -56,9 +57,19 @@ public:
 
     void JobProcessing(sGirl& girl, cGirlShift& shift) const override;
     double GetPerformance(const sGirl& girl, bool estimate) const override;
+    /// Her performance for one act: the skill of the act (weight 3), beauty 2, charisma 1, constitution 1.
+    double act_performance(const sGirl& girl, int act_skill, bool estimate) const;
+    static constexpr float ACT_SKILL_WEIGHT = 3.f;
+    /// Of the customers who want her, about this share pay in the end; the others she or the rules turn away
+    /// (measured at grade C). It turns the weekly base of the job into the price of one customer.
+    static constexpr double SHARE_SERVED = 0.6;
+    /// Fame makes her dearer: the price times 1 + fame/45 (x2.1 at fame 50, x3.2 at 100). The whore is the job that
+    /// pays best, and a famous one most of all.
+    static constexpr double FAME_PRICE_DIVISOR = 45.0;
 private:
     void load_from_xml_internal(const tinyxml2::XMLElement& source, const std::string& file_name) override;
-    void HandleCustomer(cGirlShift& shift, sGirl& girl, cBuilding& brothel, int& num_slept_with, int& oral_score) const;
+    void HandleCustomer(cGirlShift& shift, sGirl& girl, cBuilding& brothel, int& num_slept_with, int& oral_score,
+                        std::array<int, NUM_SKILLS>& acts, double price) const;
 
     /// TODO get rid of this ugly workaround
     std::string m_CacheShortName;

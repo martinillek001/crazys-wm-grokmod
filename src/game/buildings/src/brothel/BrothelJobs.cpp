@@ -56,7 +56,6 @@ void cDealerJob::JobProcessing(sGirl& girl, cGirlShift& shift) const {
     int roll_a = shift.d100();
     auto& ss = shift.data().EventMessage;
 
-    shift.data().Earnings = 25;
     int fame = 0;
 
     //    Job Performance            //
@@ -99,8 +98,8 @@ void cDealerJob::JobProcessing(sGirl& girl, cGirlShift& shift) const {
     }
 
     add_performance_text(shift);
-    shift.data().Earnings += (int) m_PerformanceToEarnings((float) shift.performance());
-    //I'm not aware of tipping card dealers being a common practice, so no base tips
+    // earnings by performance (the job analysis); I'm not aware of tipping card dealers being a common practice, so no base tips
+    shift.data().Earnings = performance_income(shift);
 
     // try and add randomness here
     shift.add_line("after-work");
@@ -177,8 +176,6 @@ void cDealerJob::JobProcessing(sGirl& girl, cGirlShift& shift) const {
     //    Finish the shift            //
     shift_enjoyment(shift);
 
-    // work out the pay between the house and the girl
-    shift.data().Earnings += shift.uniform(10, cGirls::SocialAppeal(girl) / 4 + 10);
 
     // Improve girl
     if (likes_women(girl)) { make_horny(girl, std::min(3, shift.building().num_girls_on_job(JOB_XXXENTERTAINMENT, false))); }
@@ -200,7 +197,6 @@ void cEntertainerJob::JobProcessing(sGirl& girl, cGirlShift& shift) const {
     const sGirl* dealeronduty = random_girl_on_job(*girl.m_Building, JOB_DEALER, shift.is_night_shift());
     std::string dealername = (dealeronduty ? "Dealer " + dealeronduty->FullName() + "" : "the Dealer");
 
-    shift.data().Earnings = 25;
     int fame = 0;
 
     //SIN: A little pre-randomness
@@ -229,11 +225,8 @@ void cEntertainerJob::JobProcessing(sGirl& girl, cGirlShift& shift) const {
     }
 
     add_performance_text(shift);
-    shift.data().Earnings += (int) m_PerformanceToEarnings((float) shift.performance());
-
-
-    //base tips, aprox 5-30% of base wages
-    shift.data().Tips += (int) (((5 + shift.performance() / 8) * shift.data().Earnings) / 100);
+    // earnings by performance (the job analysis)
+    shift.data().Earnings = performance_income(shift);
 
     // try and add randomness here
     shift.add_line("after-work");
@@ -252,8 +245,6 @@ void cEntertainerJob::JobProcessing(sGirl& girl, cGirlShift& shift) const {
 
     //    Finish the shift            //
     shift_enjoyment(shift);
-
-    shift.data().Earnings += shift.uniform(10, 10 + cGirls::SocialAppeal(girl) / 4);
 }
 
 class cXXXEntertainerJob : public cSimpleJob {
@@ -269,7 +260,6 @@ cXXXEntertainerJob::cXXXEntertainerJob() : cSimpleJob(JOB_XXXENTERTAINMENT, "XXX
 
 void cXXXEntertainerJob::JobProcessing(sGirl& girl, cGirlShift& shift) const {
     auto& ss = shift.data().EventMessage;
-    shift.data().Earnings = 25;
     int fame = 0;
 
     //    Job Performance            //
@@ -325,11 +315,8 @@ void cXXXEntertainerJob::JobProcessing(sGirl& girl, cGirlShift& shift) const {
     }
 
     add_performance_text(shift);
-    shift.data().Earnings += m_PerformanceToEarnings((float) shift.performance());
-
-
-    //base tips, aprox 5-30% of base wages
-    shift.data().Tips += (int) (((5 + shift.performance() / 6) * shift.data().Earnings) / 100);
+    // earnings by performance (the job analysis); the extras of the events above stay on top
+    shift.data().Earnings += performance_income(shift);
 
     // try and add randomness here
     shift.add_line("after-work");
@@ -430,7 +417,6 @@ void cXXXEntertainerJob::JobProcessing(sGirl& girl, cGirlShift& shift) const {
     //    Finish the shift            //
 
     shift_enjoyment(shift);
-    shift.data().Earnings += shift.uniform(10, 10 + cGirls::VisualAppeal(girl) / 4);
 }
 
 class cMasseuseJob : public cSimpleJob {
@@ -445,14 +431,11 @@ cMasseuseJob::cMasseuseJob() : cSimpleJob(JOB_MASSEUSE, "Masseuse.xml") {
 
 void cMasseuseJob::JobProcessing(sGirl& girl, cGirlShift& shift) const {
     auto& ss = shift.data().EventMessage;
-    shift.data().Earnings = girl.askprice() + 40;
     int fame = 0;
 
     add_performance_text(shift);
-    shift.data().Earnings += m_PerformanceToEarnings((float) shift.performance());
-
-    //base tips, aprox 5-30% of base wages
-    shift.data().Tips += (int) (((5 + shift.performance() / 8) * shift.data().Earnings) / 100);
+    // earnings by performance (the job analysis); a happy ending stays an extra event
+    shift.data().Earnings = performance_income(shift);
 
     // check for potential sex
     SKILLS target_sex = SKILL_NORMALSEX;
@@ -522,8 +505,9 @@ void cMasseuseJob::JobProcessing(sGirl& girl, cGirlShift& shift) const {
         }
         girl.upd_skill(target_sex, 2);
         girl.lust_release_regular();
-        shift.data().Earnings += 225;
-        shift.data().Tips += 30 + girl.get_skill(target_sex) / 5;
+        // a happy ending is an extra event (the job analysis): half of what the massage earns, and a tip for her skill
+        shift.data().Earnings += performance_income(shift) / 2;
+        shift.data().Tips += 10 + girl.get_skill(target_sex) / 10;
         girl.enjoyment(EActivity::FUCKING, +1);
         fame += 1;
         girl.m_NumCusts++;
@@ -558,13 +542,10 @@ cPeepShowJob::cPeepShowJob() : cSimpleJob(JOB_PEEP, "PeepShow.xml") {
 void cPeepShowJob::JobProcessing(sGirl& girl, cGirlShift& shift) const {
     auto& ss = shift.data().EventMessage;
     int roll_c = shift.d100();
-    shift.data().Earnings = girl.askprice() + shift.uniform(0, 50);
-    shift.data().Tips = std::max(shift.uniform(-10, 40), 0);
     int fame = 0;
     SKILLS sextype = SKILL_STRIP;
 
     //    Job Performance            //
-    double mod = performance_based_lookup(shift, 0.8, 0.9, 1.0, 1.5, 2.0, 3.0);
     add_performance_text(shift);
 
     //try and add randomness here
@@ -698,9 +679,8 @@ void cPeepShowJob::JobProcessing(sGirl& girl, cGirlShift& shift) const {
         }
     }
 
-    // `J` calculate base pay and tips with mod before special pay and tips are added
-    shift.data().Tips = std::max(0, int(shift.data().Tips * mod));
-    shift.data().Earnings = std::max(0, int(shift.data().Earnings * mod));
+    // earnings by performance (the job analysis), before special pay and tips are added
+    shift.data().Earnings = performance_income(shift);
 
     if (girl.beauty() > 85 && shift.chance(20)) {
         ss << "Stunned by her beauty, a customer left her a great tip.\n \n";
@@ -769,7 +749,6 @@ cBrothelStripper::cBrothelStripper() : cSimpleJob(JOB_BROTHELSTRIPPER, "BrothelS
 void cBrothelStripper::JobProcessing(sGirl& girl, cGirlShift& shift) const {
     auto& ss = shift.data().EventMessage;
     int fame = 0;
-    shift.data().Earnings = 45;
 
     //    Job Performance            //
 
@@ -811,10 +790,10 @@ void cBrothelStripper::JobProcessing(sGirl& girl, cGirlShift& shift) const {
     }
 
     add_performance_text(shift);
-    shift.data().Earnings += (int) m_PerformanceToEarnings((float) shift.performance());
-
-    //base tips, aprox 5-40% of base wages
-    shift.data().Tips += (int) (((5 + shift.data().Performance / 6) * shift.data().Earnings) / 100);
+    // earnings by performance (the job analysis): the show on the stage and the private dances together. The private
+    // dances she sells decide how much of it comes as tips (up to a half), they do not add to it.
+    const int income = performance_income(shift);
+    int dances = 0;
 
     // lap dance code.. just test stuff for now
     int roll_b = shift.d100();
@@ -822,62 +801,61 @@ void cBrothelStripper::JobProcessing(sGirl& girl, cGirlShift& shift) const {
         ss << "${name} doesn't have to try to sell private dances the patrons beg her to buy one off her.\n";
         if (roll_b < 5) {
             ss << "She sold a champagne dance.";
-            shift.data().Tips += 250;
+            dances += 250;
         } else if (roll_b < 20) {
             ss << "She sold a shower dance.\n";
-            shift.data().Tips += 125;
+            dances += 125;
             if (will_masturbate_public(girl, sPercent(50))) {
                 ss << "She was in the mood so she put on quite a show, taking herself to orgasm right in front of the customer.";
                 girl.lust_release_regular();
-                shift.data().Earnings += 50;
-                mast = true;
+                mast = true;            // paid below with the other private shows
             }
         } else if (roll_b < 40) {
             ss << "She was able to sell a few VIP dances.\n";
-            shift.data().Tips += 160;
+            dances += 160;
             if (shift.chance(20)) sex = true;
         } else if (roll_b < 60) {
             ss << "She sold a VIP dance.\n";
-            shift.data().Tips += 75;
+            dances += 75;
             if (shift.chance(15)) sex = true;
         } else {
             ss << "She sold several lap dances.";
-            shift.data().Tips += 85;
+            dances += 85;
         }
     } else if (lapdance >= 65) {
         ss << "${name}'s skill at selling private dances is impressive.\n";
         if (roll_b < 10) {
             ss << "She convinced a patron to buy a shower dance.\n";
-            shift.data().Tips += 75;
+            dances += 75;
             if (will_masturbate_public(girl, sPercent(50))) {
                 ss << "She was in the mood so she put on quite a show, taking herself to orgasm right in front of the customer.";
                 girl.lust_release_regular();
-                shift.data().Tips += 50;
+                dances += 50;
                 mast = true;
             }
         }
         if (roll_b < 40) {
             ss << "Sold a VIP dance to a patron.\n";
-            shift.data().Tips += 75;
+            dances += 75;
             if (shift.chance(20)) {
                 sex = true;
             }
         } else {
             ss << "Sold a few lap dances.";
-            shift.data().Tips += 65;
+            dances += 65;
         }
     } else if (lapdance >= 40) {
         ss << "${name} tried to sell private dances and ";
         if (roll_b < 5) {
             ss << "was able to sell a VIP dance against all odds.\n";
-            shift.data().Tips += 75;
+            dances += 75;
             if (shift.chance(10)) {
                 sex = true;
             }
         }
         if (roll_b < 20) {
             ss << "was able to sell a lap dance.";
-            shift.data().Tips += 25;
+            dances += 25;
         } else {
             ss << "wasn't able to sell any.";
         }
@@ -885,6 +863,13 @@ void cBrothelStripper::JobProcessing(sGirl& girl, cGirlShift& shift) const {
         ss << "${name} doesn't seem to understand the real money in stripping is selling private dances.\n";
     }
 
+
+    {
+        double share = std::min(0.5, dances / 250.0);
+        int tips = static_cast<int>(income * share);
+        shift.data().Tips += tips;
+        shift.data().Earnings += income - tips;
+    }
 
     //try and add randomness here
     shift.add_text("event.post");
@@ -970,29 +955,20 @@ void cBrothelStripper::JobProcessing(sGirl& girl, cGirlShift& shift) const {
         girl.upd_skill(n, 2);
         girl.lust_release_regular();
         girl.enjoyment(EActivity::FUCKING, +1);
-        // work out the pay between the house and the girl
-        shift.data().Earnings += girl.askprice();
-        int roll_max = cGirls::VisualAppeal(girl);
-        roll_max /= 4;
-        shift.data().Earnings += shift.uniform(0, roll_max) + 50;
+        // sex in a private show is an extra event (the job analysis): half of what her shift earns
+        shift.data().Earnings += income / 2;
         fame += 1;
         girl.m_NumCusts++;
         //girl.m_Events.AddMessage(ss.str(), imageType, Day0Night1);
     } else if (mast) {
         shift.building().m_Happiness += shift.uniform(60, 130);
-        // work out the pay between the house and the girl
-        int roll_max = cGirls::VisualAppeal(girl);
-        roll_max /= 4;
-        shift.data().Earnings += 50 + shift.uniform(0, roll_max);
+        // a show of her own in a private dance is an extra event: a quarter of what her shift earns
+        shift.data().Earnings += income / 4;
         fame += 1;
         shift.set_image(EImagePresets::MASTURBATE);
         //girl.m_Events.AddMessage(ss.str(), EBaseImage::MAST, Day0Night1);
     } else {
         shift.building().m_Happiness += shift.uniform(30, 100);
-        // work out the pay between the house and the girl
-        int roll_max = cGirls::VisualAppeal(girl);
-        roll_max /= 4;
-        shift.data().Earnings += 10 + shift.uniform(0, roll_max);
         //girl.m_Events.AddMessage(ss.str(), EBaseImage::STRIP, Day0Night1);
     }
 
@@ -1038,10 +1014,8 @@ void ClubBarmaid::JobProcessing(sGirl& girl, cGirlShift& shift) const {
     int fame = 0;
 
     add_performance_text(shift);
-    shift.data().Earnings = 15 + (int) m_PerformanceToEarnings((float) shift.performance());
-
-    //base tips, aprox 10-20% of base shift.data().Earnings
-    shift.data().Tips += (int) (((10 + shift.performance() / 22) * shift.data().Earnings) / 100);
+    // earnings by performance (the job analysis)
+    shift.data().Earnings = performance_income(shift);
 
     //try and add randomness here
     shift.add_text("event.post");
@@ -1094,9 +1068,6 @@ void ClubBarmaid::JobProcessing(sGirl& girl, cGirlShift& shift) const {
     //enjoyed the work or not
     shift_enjoyment(shift);
 
-    int roll_max = cGirls::SocialAppeal(girl) / 4;
-    shift.data().Earnings += 10 + shift.uniform(0, roll_max);
-
     //gained
     if (shift.performance() < 100 && shift.chance(2)) {
         cGirls::PossiblyGainNewTrait(girl, traits::ASSASSIN, 100,
@@ -1122,8 +1093,6 @@ ClubStripper::ClubStripper() : cSimpleJob(JOB_BARSTRIPPER, "StripStripper.xml") 
 void ClubStripper::JobProcessing(sGirl& girl, cGirlShift& shift) const {
     auto& ss = shift.data().EventMessage;
     int roll_c = shift.d100();
-
-    shift.data().Earnings = 30;
 
     int lapdance = (girl.intelligence() / 2 +
                     girl.performance() / 2 +
@@ -1169,22 +1138,15 @@ void ClubStripper::JobProcessing(sGirl& girl, cGirlShift& shift) const {
         shift.data().Tips += 15;
     }
 
-    shift.data().Earnings += (int) m_PerformanceToEarnings((float) shift.data().Performance);
     add_performance_text(shift);
+    // earnings by performance (the job analysis)
+    shift.data().Earnings += performance_income(shift);
     if (shift.performance() >= 245) {
         shift.building().m_Fame += 5;
-        shift.data().Tips += 15;
-    } else if (shift.performance() >= 185) {
-        shift.data().Tips += 10;
-    } else if (shift.performance() >= 145) {
-        shift.data().Tips += 5;
     } else if (shift.performance() < 70) {
         shift.building().m_Happiness -= 5;
         shift.building().m_Fame -= 5;
     }
-
-    //base tips, aprox 5-40% of base shift.data().Earnings
-    shift.data().Tips += (int) (((5 + shift.data().Performance / 6) * shift.data().Earnings) / 100);
 
     shift.add_text("event.post");
 
@@ -1228,9 +1190,6 @@ void ClubStripper::JobProcessing(sGirl& girl, cGirlShift& shift) const {
     }
     shift_enjoyment(shift);
 
-    int roll_max = cGirls::VisualAppeal(girl) / 4;
-    shift.data().Earnings += shift.uniform(10, 10 + roll_max);
-
     //lose
     if (shift.data().Performance > 150 && girl.confidence() > 65) {
         cGirls::PossiblyLoseExistingTrait(girl, traits::SHY, 15,
@@ -1251,7 +1210,6 @@ ClubWaitress::ClubWaitress() : cSimpleJob(JOB_SLEAZYWAITRESS, "StripWaitress.xml
 
 void ClubWaitress::JobProcessing(sGirl& girl, cGirlShift& shift) const {
     auto& ss = shift.data().EventMessage;
-    shift.data().Earnings = 25;
     int anal = 0, oral = 0, hand = 0, fame = 0;
 
     //    Job Performance            //
@@ -1285,22 +1243,14 @@ void ClubWaitress::JobProcessing(sGirl& girl, cGirlShift& shift) const {
     }
 
     add_performance_text(shift);
-    shift.data().Earnings += (int) m_PerformanceToEarnings((float) shift.performance());
+    // earnings by performance (the job analysis)
+    shift.data().Earnings += performance_income(shift);
     if (shift.performance() >= 245) {
         shift.building().m_Fame += 5;
-        shift.data().Tips += 15;
-    } else if (shift.performance() >= 185) {
-        shift.data().Tips += 10;
-    } else if (shift.performance() >= 145) {
-        shift.data().Tips += 5;
     } else if (shift.performance() < 70) {
         shift.building().m_Happiness -= 5;
         shift.building().m_Fame -= 5;
     }
-
-
-    //base tips, aprox 10-20% of base wages
-    shift.data().Tips += (((10.0 + shift.performance() / 22.0) * (double) shift.data().Earnings) / 100.0);
 
     //try and add randomness here
     shift.add_text("event.post");
@@ -1676,9 +1626,6 @@ void ClubWaitress::JobProcessing(sGirl& girl, cGirlShift& shift) const {
     //    Finish the shift            //
 
     shift_enjoyment(shift);
-
-    int roll_max = cGirls::SocialAppeal(girl) / 4;
-    shift.data().Earnings += shift.uniform(10, 10 + roll_max);
 
     girl.oralsex(oral);
     girl.handjob(hand);

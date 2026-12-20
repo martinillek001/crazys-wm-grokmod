@@ -243,6 +243,7 @@ void cTraitsCollection::update() {
     m_SkillCapEffect.fill(0);
     m_EnjoymentEffect.fill(0);
     m_Modifiers.clear();
+    m_ModifierBonuses.clear();
     for(auto& spec : m_ActiveTraits) {
         for(auto& effect : dynamic_cast<const cTraitSpec*>(spec)->effects()) {
             apply_effect(effect);
@@ -445,6 +446,7 @@ void cTraitsCollection::apply_effect(const TraitEffect& effect) {
             break;
         case TraitEffect::MODIFIER:
             m_Modifiers[effect.modifier] += effect.value;
+            if(effect.value > 0) m_ModifierBonuses[effect.modifier] += effect.value;
     }
 }
 
@@ -460,6 +462,11 @@ int cTraitsCollection::get_modifier(const char* name) const {
     } else {
         return 0;
     }
+}
+
+int cTraitsCollection::get_modifier_bonus(const char* name) const {
+    auto lookup = m_ModifierBonuses.find(name);
+    return lookup != m_ModifierBonuses.end() ? lookup->second : 0;
 }
 
 const id_lookup_t<int>& cTraitsCollection::get_all_modifiers() const {

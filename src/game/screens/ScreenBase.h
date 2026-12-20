@@ -431,6 +431,7 @@ namespace screens {
             int m_AccomValue_id      = -1;
             int m_BackBtn_id         = -1;
             int m_DayBtn_id          = -1;
+            int m_ForcedWorkToggle_id = -1;
             int m_GalleryBtn_id      = -1;
             int m_GirlDescription_id = -1;
             int m_GirlImage_id       = -1;
