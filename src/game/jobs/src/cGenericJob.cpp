@@ -592,22 +592,29 @@ const cJobManager& cGenericJob::job_manager() const {
 }
 
 int cGenericJob::EstimateBasicEnjoyment(const sGirl& girl) const {
+    return basic_enjoyment(girl, girl.happiness(), girl.tiredness());
+}
+
+int cGenericJob::NeutralEnjoyment(const sGirl& girl) const {
+    return basic_enjoyment(girl, 75, 0);
+}
+
+int cGenericJob::basic_enjoyment(const sGirl& girl, int happy, int tiredness) const {
     int enjoy = m_Info.BaseEnjoyment;
-    int happy = girl.happiness();
 
     if(m_Info.PrimaryAction != EActivity::GENERIC) {
         int base_value = girl.enjoyment(m_Info.PrimaryAction);
         if(m_Info.SecondaryAction != EActivity::GENERIC) {
             base_value = (2 * base_value + girl.enjoyment(m_Info.SecondaryAction)) / 3;
         }
-        enjoy += (2 * base_value + (girl.happiness() - 75)) / 3;
+        enjoy += (2 * base_value + (happy - 75)) / 3;
     } else {
         enjoy += happy - 75;
     }
 
     // modifiers: unhappy when very tired
-    if(girl.tiredness() > 75) {
-        enjoy -= (girl.tiredness() - 50) / 2;
+    if(tiredness > 75) {
+        enjoy -= (tiredness - 50) / 2;
     }
 
     // even more enjoyment reduction if working while really unhappy
