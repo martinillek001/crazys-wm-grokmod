@@ -146,6 +146,7 @@ void cGame::NewGame(const std::function<void(std::string)>& callback) {
 
     m_TalkCount = settings().get_integer(settings::PLAYER_TALK_DEFAULT);
     m_WalkAround = false;
+    m_TempleDonated = false;
 }
 
 void cGame::LoadGame(const tinyxml2::XMLElement& source, const std::function<void(std::string)>& callback) {
@@ -347,6 +348,7 @@ void cGame::ReadGameAttributesXML(const tinyxml2::XMLElement& el) {
 
     m_TalkCount = el.IntAttribute("TalkCount", 0);
     m_WalkAround = el.IntAttribute("WalkAround", false);
+    m_TempleDonated = el.BoolAttribute("TempleDonated", false);
 
     // load supply shed level, other goodies
     el.QueryIntAttribute("SupplyShedLevel", &m_SupplyShedLevel);
@@ -386,6 +388,7 @@ void cGame::SaveGame(tinyxml2::XMLElement& root) {
 
     el.SetAttribute("TalkCount", m_TalkCount);
     el.SetAttribute("WalkAround", m_WalkAround);
+    el.SetAttribute("TempleDonated", m_TempleDonated);
 
     // save bribe rate and bank
     el.SetAttribute("BribeRate", m_BribeRate);
@@ -470,6 +473,7 @@ void cGame::NextWeek()
     auto start_time_turn = std::chrono::steady_clock::now();
     m_TalkCount = settings().get_integer(settings::PLAYER_TALK_DEFAULT);
     m_WalkAround = false;
+    m_TempleDonated = false;
 
     g_LogFile.info("turn", "Start processing next week");
     gang_manager().GangStartOfShift();

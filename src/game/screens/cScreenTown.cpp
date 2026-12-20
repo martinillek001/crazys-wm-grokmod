@@ -93,7 +93,8 @@ namespace {
 
     enum ETownAction {
         ACT_MANAGE, ACT_GIRLS, ACT_SETUP, ACT_MAKE_ACTIVE, ACT_BUY, ACT_OPEN, ACT_WALK,
-        ACT_DEPOSIT, ACT_WITHDRAW, ACT_DEPOSIT_ALL, ACT_WITHDRAW_ALL, ACT_BRIBE, ACT_STOP_BRIBES
+        ACT_DEPOSIT, ACT_WITHDRAW, ACT_DEPOSIT_ALL, ACT_WITHDRAW_ALL, ACT_BRIBE, ACT_STOP_BRIBES,
+        ACT_DONATE_50, ACT_DONATE_200, ACT_DONATE_500
     };
 
     /// The slot in brothel_data of a lot of the map, -1 for the others.
@@ -369,7 +370,8 @@ sTownLotInfo cScreenTown::lot_info(const sTownLot& lot) const
              "Buy slaves to work in your buildings."},
             {"town_hall", "Mayor's Office", "b-mayor", "town_hall", "Set bribes\u2026",
              "Bribes buy influence: lower taxes, fewer raids, and guards who look away. Influence is worked out "
-             "at the end of each week."},
+             "at the end of each week. Across the square, the temple takes a donation once a week: it improves "
+             "what the town thinks of you and calms the suspicion a little."},
             {"bank", "Bank", "b-bank", "bank", "Deposit\u2026",
              "Gold in the bank earns 0.2% a week. Your gold objectives count the gold in the bank."},
             {"prison", "Prison", "b-prison", "prison", "Visit the prison",
@@ -420,6 +422,16 @@ sTownLotInfo cScreenTown::lot_info(const sTownLot& lot) const
             }
             info.actions.push_back(action(ACT_BRIBE, place.action, "Enter", SDLK_1));
             info.actions.push_back(action(ACT_STOP_BRIBES, "Stop bribes", "2", SDLK_2, bribes > 0));
+            // the temple (stage 2a), instead of the charity of the community centre
+            const bool can_donate = g_Game->CanDonateToTemple();
+            add_fact("Temple", can_donate ? "No donation this week" : "You gave this week", can_donate ? TEXT_100 : GAIN);
+            const long on_hand = g_Game->gold().ival();
+            info.actions.push_back(action(ACT_DONATE_50, "Donate 50 to the temple", "3", SDLK_3,
+                                          can_donate && on_hand >= 50));
+            info.actions.push_back(action(ACT_DONATE_200, "Donate 200 to the temple", "4", SDLK_4,
+                                          can_donate && on_hand >= 200));
+            info.actions.push_back(action(ACT_DONATE_500, "Donate 500 to the temple", "5", SDLK_5,
+                                          can_donate && on_hand >= 500));
         } else if (lot.name == "prison") {
             const int prisoners = (int)g_Game->GetPrison().num();
             info.status = prisoners == 0 ? "No prisoners" : std::to_string(prisoners) + (prisoners == 1 ? " prisoner"
@@ -501,6 +513,20 @@ void cScreenTown::on_lot_action(const sTownLot& lot, int act)
             g_Game->SetBribeRate(0);
             m_Map->Refresh();
             return;
+        case ACT_DONATE_50:
+        case ACT_DONATE_200:
+        case ACT_DONATE_500: {
+            const int amount = act == ACT_DONATE_50 ? 50 : (act == ACT_DONATE_200 ? 200 : 500);
+            const int gained = g_Game->DonateToTemple(amount);
+            if (gained > 0) {
+                push_notice("The priests thank you for " + std::to_string(amount) + " gold. Your disposition rises by " +
+                            std::to_string(gained) + ".", COLOR_POSITIVE);
+            } else {
+                push_notice("You cannot donate now.", COLOR_WARNING);
+            }
+            m_Map->Refresh();
+            return;
+        }
         case ACT_OPEN:
             m_Map->CloseCard();
             if (lot.name == "shop") {

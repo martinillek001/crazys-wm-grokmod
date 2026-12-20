@@ -147,6 +147,7 @@ namespace {
         auto* buildings = root.FirstChildElement("Buildings");
         if (!buildings) return;
         tinyxml2::XMLElement* first_brothel = buildings->FirstChildElement("Brothel");
+        tinyxml2::XMLElement* house = buildings->FirstChildElement("House");
         tinyxml2::XMLElement* clinic = buildings->FirstChildElement("Clinic");
         tinyxml2::XMLElement* casino = buildings->FirstChildElement("Casino");
 
@@ -209,7 +210,8 @@ namespace {
             while (auto* girl = girls.FirstChildElement("Girl")) {
                 const bool therapy = therapy_jobs().count(job_of(*girl, "DayJob")) ||
                                      therapy_jobs().count(job_of(*girl, "NightJob"));
-                tinyxml2::XMLElement* target = (therapy && clinic) ? clinic : first_brothel;
+                // the study: the girls of the centre rest in the house; the counselor and her patients go on in the clinic
+                tinyxml2::XMLElement* target = (therapy && clinic) ? clinic : (house ? house : first_brothel);
                 if (!target) target = buildings->FirstChildElement();
                 if (target == centre) break;
                 if (target != clinic) {
@@ -231,8 +233,8 @@ namespace {
                         "therapies in the clinic.";
             }
             if (!to_brothel.empty()) {
-                note += " " + list_of(to_brothel) + " moved to your "
-                        "brothel and " + (to_brothel.size() == 1 ? "rests" : "rest") + " there.";
+                note += " " + list_of(to_brothel) + " moved to your " + (house ? "house" : "brothel") + " and " +
+                        (to_brothel.size() == 1 ? "rests" : "rest") + " there.";
             }
             notes.push_back(note);
         }

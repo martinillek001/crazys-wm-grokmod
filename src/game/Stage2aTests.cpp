@@ -11,6 +11,8 @@
 #include "cGirls.h"
 #include "character/sGirl.h"
 #include "jobs/FreeTime.h"
+#include "character/cPlayer.h"
+#include "buildings/src/clinic/cClinic.h"
 #include "character/cCustomers.h"
 #include "cGold.h"
 #include <vector>
@@ -147,4 +149,67 @@ TEST_CASE("the street has customers of its own, poorer ones, and does not need t
     girl->set_stat(STAT_FAME, 90);
     g_Game->NextWeek();
     CHECK(brothel.m_Fame < 50);
+}
+
+TEST_CASE("the clinic: a therapy is paid when it starts, and an idle doctor treats the townsfolk") {
+    test_game::sHeadlessGame game;
+    auto& clinic = g_Game->buildings().AddBuilding(std::unique_ptr<cBuilding>(new sClinic()));
+    clinic.m_NumRooms = 20;
+    auto doctor = plain_girl(clinic, JOB_DOCTOR);
+    doctor->set_stat(STAT_INTELLIGENCE, 80);
+    doctor->set_skill_direct(SKILL_MEDICINE, 80);
+
+    SUBCASE("without patients the doctor earns 20 to 40 gold a shift from the town") {
+        g_Game->NextWeek();
+        auto& events = doctor->GetEvents();
+        bool treated = false;
+        for (int i = 0; i < events.GetNumEvents(); ++i) {
+            if (events.GetMessage(i).GetMessage().find("treated townsfolk") != std::string::npos) treated = true;
+        }
+        CHECK(treated);
+    }
+    SUBCASE("therapy costs 150 gold, paid once") {
+        auto counselor = plain_girl(clinic, JOB_COUNSELOR);
+        auto patient = plain_girl(clinic, JOB_THERAPY);
+        patient->gain_trait("Nervous");
+        g_Game->gold().cheat();
+        bool paid = false;
+        for (int week = 0; week < 2; ++week) {
+            g_Game->NextWeek();
+            auto& events = patient->GetEvents();
+            for (int i = 0; i < events.GetNumEvents(); ++i) {
+                const auto& text = events.GetMessage(i).GetMessage();
+                if (text.find("You paid 150 gold for the therapy") != std::string::npos) {
+                    CHECK_FALSE(paid);    // once, not every week
+                    paid = true;
+                }
+            }
+        }
+        CHECK(paid);
+    }
+}
+
+TEST_CASE("the temple takes a donation once a week: 25 gold a point up to 200, then 50") {
+    CHECK(IGame::temple_disposition(50) == 2);
+    CHECK(IGame::temple_disposition(200) == 8);
+    CHECK(IGame::temple_disposition(500) == 14);
+
+    test_game::sHeadlessGame game;
+    g_Game->gold().cheat();
+    g_Game->player().disposition(-g_Game->player().disposition());
+    g_Game->player().suspicion(50 - g_Game->player().suspicion());
+    const long gold = g_Game->gold().ival();
+    const int suspicion = g_Game->player().suspicion();
+    REQUIRE(g_Game->CanDonateToTemple());
+    CHECK(g_Game->DonateToTemple(500) == 14);
+    CHECK(g_Game->gold().ival() == gold - 500);
+    // the game damps every change of disposition and suspicion towards the ends of the scale (half of it at 0)
+    CHECK(g_Game->player().disposition() == 7);
+    CHECK(g_Game->player().suspicion() < suspicion);
+    // once a week
+    CHECK_FALSE(g_Game->CanDonateToTemple());
+    CHECK(g_Game->DonateToTemple(200) == 0);
+    CHECK(g_Game->gold().ival() == gold - 500);
+    g_Game->NextWeek();
+    CHECK(g_Game->CanDonateToTemple());
 }

@@ -238,3 +238,41 @@ TEST_CASE("stage 2a: the converter moves the bar and the gambling hall of the re
         g_Game = std::move(previous);
     }
 }
+
+TEST_CASE("stage 2a: an owned community centre is sold for 5000 gold, its counselor goes to the clinic") {
+    tinyxml2::XMLDocument doc;
+    REQUIRE(doc.Parse(R"(<Root SaveFormat="1"><Gold value="100"/><Buildings>
+        <Brothel Name="B"><Girls/></Brothel>
+        <House Name="H"><Girls/></House>
+        <Clinic Name="C"><Girls/></Clinic>
+        <Centre Name="Old Centre"><Girls>
+            <Girl Name="Ann" DayJob="Counselor" NightJob="Counselor" PrevDayJob="255" PrevNightJob="255"
+                  YesterDayJob="Counselor" YesterNightJob="Counselor"><Name Full="Ann Lee"/></Girl>
+            <Girl Name="Bea" DayJob="Feed Poor" NightJob="Community Service" PrevDayJob="255" PrevNightJob="255"
+                  YesterDayJob="Clean Centre" YesterNightJob="Centre Manager"><Name Full="Bea Moss"/></Girl>
+        </Girls></Centre>
+    </Buildings></Root>)") == tinyxml2::XML_SUCCESS);
+    auto& root = *doc.FirstChildElement("Root");
+    auto report = save_format::upgrade(root);
+    CHECK(save_format::format_of(root) == save_format::CURRENT);
+
+    auto* buildings = root.FirstChildElement("Buildings");
+    CHECK_FALSE(buildings->FirstChildElement("Centre"));
+    CHECK(root.FirstChildElement("Gold")->DoubleAttribute("value") == doctest::Approx(5100));
+    auto* in_clinic = buildings->FirstChildElement("Clinic")->FirstChildElement("Girls")->FirstChildElement("Girl");
+    REQUIRE(in_clinic);
+    CHECK(std::string(in_clinic->Attribute("Name")) == "Ann");
+    CHECK(std::string(in_clinic->Attribute("DayJob")) == "Counselor");
+    auto* in_house = buildings->FirstChildElement("House")->FirstChildElement("Girls")->FirstChildElement("Girl");
+    REQUIRE(in_house);
+    CHECK(std::string(in_house->Attribute("Name")) == "Bea");
+    for (const char* attribute : {"DayJob", "NightJob", "YesterDayJob", "YesterNightJob"}) {
+        CHECK(std::string(in_house->Attribute(attribute)) == "Free Time");
+    }
+    // no casino: nobody worked in the bar or the gambling hall
+    CHECK_FALSE(buildings->FirstChildElement("Casino"));
+    REQUIRE(report.Notes.size() == 1);
+    CHECK(report.Notes.front().find("5000 gold") != std::string::npos);
+    CHECK(report.Notes.front().find("Ann Lee") != std::string::npos);
+    CHECK(report.Notes.front().find("Bea Moss moved to your house") != std::string::npos);
+}

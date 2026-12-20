@@ -236,6 +236,8 @@ protected:
     void end_of_week_update(sGirl& girl);
 
     const IBuildingShift& shift() { return *m_Shift; }
+    /// for a building that uses what is left of its interactions at the end of a shift (the clinic's doctors)
+    IBuildingShift& running_shift() { return *m_Shift; }
 private:
     std::unordered_set<SKILLS> m_ForbiddenSexType;
 

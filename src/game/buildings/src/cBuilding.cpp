@@ -251,6 +251,9 @@ void cBuilding::apply_auto_rest() {
 
 void cBuilding::EndShift(bool Day0Night1)
 {
+    // what the building does with the rest of the shift (the clinic's doctors treat the townsfolk, the studio reports
+    // its crew); it was declared for every building but never called
+    OnEndShift(Day0Night1);
     // pay and the gains of the work first, so that a girl who earned enough experience levels up in this shift
     m_Shift->end_shift();
     m_Girls->apply([&](sGirl& current)

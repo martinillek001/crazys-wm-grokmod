@@ -4,7 +4,7 @@
         She will go to rehab to get over her addictions.
     </Description>
 
-    <Therapy Duration="6" FightChance="25" Title="rehab" SuccessBonus="8">
+    <Therapy Duration="6" FightChance="25" Title="rehab" SuccessBonus="8" Price="250">
     </Therapy>
 
     <Outcomes>

@@ -247,6 +247,14 @@ public:
     bool CanWalkAround() const;
     void DoWalkAround();
 
+    /// The donation to the temple (stage 2a), which replaces the charity of the community centre: once a week, 50, 200
+    /// or 500 gold. The first 200 gold buy a point of disposition for 25 gold each, the rest for 50; each full 200 gold
+    /// lowers the suspicion by 1. The player's disposition damps these like every change (half of it at 0).
+    bool CanDonateToTemple() const;
+    /// Pays and returns the disposition gained; 0 and nothing paid if she already gave this week or lacks the gold.
+    int DonateToTemple(int amount);
+    static int temple_disposition(int amount);
+
     bool allow_cheats() const;
     void enable_cheating();
 
@@ -298,6 +306,7 @@ protected:
 
     int m_TalkCount = 0;
     bool m_WalkAround = false;
+    bool m_TempleDonated = false;
 };
 
 // the global game instance.
