@@ -5,6 +5,32 @@ Velvet Crown builds are converted when they are loaded.
 
 Implemented by Whoremaster (PRs #1-#5).
 
+## Rebuild, stage 1: clean-up
+* **Version and saves.** The game is Velvet Crown 1.0 alpha (`project(WM VERSION 1.0.0)`); the log says which
+  WhoreMaster it is based on. Saves get `SaveFormat="1"`; a save without it (7.2.2 or an older Velvet Crown) is
+  converted on load and the player is told. A newer or foreign save is refused with a message. The reference save
+  `src/game/test_data/saves/Dira.gam` (one brothel, extorted businesses) must load in the tests.
+* **Money that was charged twice or never.** Buying a girl out of the town prison is paid once (it was also charged
+  with the girl support at the end of the week). Forced consumable costs (the matron's potions, drinks a barmaid has
+  to buy) were never paid; they are a delayed cost now. The food of Feed Poor is paid with the centre's costs.
+* **Prices.** Clinic operations cost 150 to 500 gold (`Price` on `<Surgery>`), paid when the operation starts; a
+  patient the player cannot afford goes back to the waiting room. The slave price adds 3/4 of her skill values
+  instead of the index of each skill (the same 231 gold for every girl), which keeps the average market price. Gold
+  objectives give 1% of the target for each week left (the bonus was capped at 1 gold a week).
+* **Indicators that do something.** Security scares customers above 500 instead of above 2000, a level guards never
+  reach. Customer fear does nothing yet and is no longer shown. The player is told when the town lets a prisoner go.
+* **Unfinished content hidden.** "Send her on a mission" is gone from the office until stage 3 (its outcomes were
+  placeholder dialogs), and so is "For a threesome (not yet working)" in the dungeon. The dialogs that only said
+  "beast sex dialog", "TODO" or "Go Back" have a real text or are gone. The farm Researcher's description says that
+  she trains and unlocks nothing.
+* **Items.** `Resources/Data/Items.itemsx`, an old copy the game never loaded, is deleted, and 28 identical copies of
+  items are removed (they only made those items more common in the shop). Items that share a name on purpose (the
+  outcomes of Underground Plastic Surgery, shop and catacomb versions) stay.
+* **Every job works.** A test plays ten weeks with two girls on every job of every building and fails on any error.
+  It found: `SetupMatron` ended without a return when the matron worked (undefined behaviour; it threw
+  "basic_string: construction from null" or could crash), job texts with `Updates="Earnings..."`, the trainee texts
+  (`${mistress}`), the studio's beast scene without beasts, and a missing Feed Poor text. All fixed.
+
 ## Features
 * **Charisma and Beauty have separate roles.** Beauty is how she looks, Charisma is how she talks and charms.
   Stripping, peep shows and the film sex scenes now weigh looks first; advertising, customer service, the hall
