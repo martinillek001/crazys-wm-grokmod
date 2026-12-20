@@ -27,6 +27,7 @@
 #include "cGirls.h"
 #include "cShop.h"
 #include "cJobManager.h"
+#include "FreeTime.h"
 #include "character/predicates.h"
 #include "buildings/cDungeon.h"
 #include "cGenericJob.h"
@@ -99,7 +100,6 @@ const char* event_from_ft(freetimechoice choice) {
 void WorkFreetime(sGirl& girl, bool Day0Night1, cRng& rng)
 {
     auto brothel = girl.m_Building;
-    girl.exp(100);
 
     std::stringstream ss;
 
@@ -107,7 +107,7 @@ void WorkFreetime(sGirl& girl, bool Day0Night1, cRng& rng)
     int U_Health = 10 + (girl.constitution() / 10);
     int U_Happiness = 10 + rng % 11;
     int U_Mana = 5 + girl.magic() / 5;
-    int U_EXP = 1;    // Just because!
+    int U_EXP = FREE_TIME_EXPERIENCE;
     int U_Beauty = 0;
     int U_Money = 0;
     int U_Morality = 0;
