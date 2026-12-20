@@ -30,6 +30,10 @@ Implemented by Whoremaster (PRs #1-#5).
   It found: `SetupMatron` ended without a return when the matron worked (undefined behaviour; it threw
   "basic_string: construction from null" or could crash), job texts with `Updates="Earnings..."`, the trainee texts
   (`${mistress}`), the studio's beast scene without beasts, and a missing Feed Poor text. All fixed.
+* **Crashes.** The test suite ran under AddressSanitizer and ThreadSanitizer: Up and Down in a list read a freed item
+  when the selection refilled the list (gang missions). The gallery could open on another kind than the profile
+  pictures, depending on the order in which they loaded. With these and the matron fix the occasional crash of the
+  test suite has not come back.
 * **Balance can be measured.** `WhoreMasterTest -tc="measure the yield of the brothel jobs" --no-skip` prints the
   gold a week, fame and level of every brothel job (slaves and free girls), as in the rebuild analysis.
 
