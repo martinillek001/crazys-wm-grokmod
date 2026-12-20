@@ -250,29 +250,11 @@ void cCustomers::GenerateCustomers(cBuilding& brothel, bool Day0Night1)
     int LostCustomers = std::max(0, int(brothel.filthiness() / 10));        // was /3, but that was overly harsh; changed to /10
     num -= LostCustomers;
 
-    if (LostCustomers <= 0)    ss << "Your brothel was spotlessly clean, so you didn't lose any " << daynighttime << " customers due to filthiness.\n \n";
-    else/*               */    ss << "You lost " << LostCustomers << " " << daynighttime << " customers due to the filthiness of your brothel.\n \n";
+    if (LostCustomers <= 0)    ss << "Your brothel was spotlessly clean, so you didn't lose any " << daynighttime << " customers due to filthiness.";
+    else/*               */    ss << "You lost " << LostCustomers << " " << daynighttime << " customers due to the filthiness of your brothel.";
 
-    // `J` Too much security will scare away customers
-    // Security over 500 scares customers away. It was /500, so they fled only above 2000, which guards never reach
-    // (measured: 2 guards keep about 330, 3 guards about 430 and at most 1500); security above about 100 adds
-    // little protection, so 500 is clearly too much.
-    int ScareCustomers = int(brothel.security() / 100);
-    ScareCustomers -= 4;    // less security could attract more customers (for good or bad)
-    if (ScareCustomers < 0) ScareCustomers = (g_Dice % 3) * -1;
-    if (ScareCustomers > 10) ScareCustomers += g_Dice%ScareCustomers;
-    num -= ScareCustomers;
-
-    if (ScareCustomers < 0)
-    {
-        ss << "Your nonintrusive security attracted " << -ScareCustomers << " " << daynighttime << " customers. (for better or worse)";
-    }
-    else if (ScareCustomers == 0)
-        ss << "Your brothel was safe and secure, so you didn't lose any " << daynighttime << " customers due to excessive security.";
-    else if (ScareCustomers < 10)
-        ss << "You lost " << ScareCustomers << " " << daynighttime << " customers due to the excessive security in your brothel.";
-    else
-        ss << "You lost " << ScareCustomers << " " << daynighttime << " customers due to the oppressive security in your brothel.";
+    // Security does not change the number of customers. It used to scare them away above 2000 (a level guards never
+    // reach) and attract 0 to 2 below it; stage 1 of the rebuild removed that extra mechanic.
     brothel.AddMessage(ss.str());
 
 

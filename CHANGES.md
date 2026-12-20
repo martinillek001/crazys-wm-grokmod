@@ -17,8 +17,9 @@ Implemented by Whoremaster (PRs #1-#5).
   patient the player cannot afford goes back to the waiting room. The slave price adds 3/4 of her skill values
   instead of the index of each skill (the same 231 gold for every girl), which keeps the average market price. Gold
   objectives give 1% of the target for each week left (the bonus was capped at 1 gold a week).
-* **Indicators that do something.** Security scares customers above 500 instead of above 2000, a level guards never
-  reach. Customer fear does nothing yet and is no longer shown. The player is told when the town lets a prisoner go.
+* **Indicators that do something.** Security no longer changes the number of customers: it scared them away only above
+  2000, a level guards never reach, and otherwise brought 0 to 2 more; security now only protects. Customer fear does
+  nothing yet and is no longer shown. The player is told when the town lets a prisoner go.
 * **Unfinished content hidden.** "Send her on a mission" is gone from the office until stage 3 (its outcomes were
   placeholder dialogs), and so is "For a threesome (not yet working)" in the dungeon. The dialogs that only said
   "beast sex dialog", "TODO" or "Go Back" have a real text or are gone. The farm Researcher's description says that
