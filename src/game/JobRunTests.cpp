@@ -92,3 +92,50 @@ TEST_CASE("every job works ten weeks without an error") {
         CHECK(errors.empty());
     }
 }
+
+// Not run with the other tests: it measures, it does not check. Run it to see what the balance does:
+//   WhoreMasterTest -tc="measure the yield of the brothel jobs" --no-skip
+// For each job, five girls (slaves, then free girls) and a cleaner work ten weeks in a new brothel, six times.
+// The table shows the player's gold per week (negative: the job costs more than it brings), the fame and level the
+// girls reach and how many of the five still work the job at the end.
+TEST_CASE("measure the yield of the brothel jobs" * doctest::skip()) {
+    const std::vector<JOBS> jobs = {
+            JOB_RESTING, JOB_WHOREBROTHEL, JOB_WHORESTREETS, JOB_ESCORT, JOB_BARMAID, JOB_WAITRESS, JOB_SINGER,
+            JOB_PIANO, JOB_BARCOOK, JOB_DEALER, JOB_ENTERTAINMENT, JOB_XXXENTERTAINMENT, JOB_WHOREGAMBHALL,
+            JOB_SLEAZYBARMAID, JOB_SLEAZYWAITRESS, JOB_BARSTRIPPER, JOB_BARWHORE, JOB_MASSEUSE, JOB_BROTHELSTRIPPER,
+            JOB_PEEP, JOB_CUSTOMERSERVICE, JOB_ADVERTISING, JOB_CLEANING, JOB_SECURITY};
+    constexpr int RUNS = 6;
+    MESSAGE("job\tgirls\tgold/week\tfame\tlevel\tstill on the job");
+    for (bool slave : {true, false}) {
+        for (JOBS job : jobs) {
+            double gold = 0, fame = 0, level = 0, remaining = 0;
+            std::string name;
+            for (int run = 0; run < RUNS; ++run) {
+                test_game::sHeadlessGame game;
+                name = g_Game->job_manager().get_job_name(job);    // g_Game is gone after the run
+                auto& brothel = *game.brothel;
+                for (int i = 0; i < 5; ++i) add_worker(brothel, job, i + 1);
+                add_worker(brothel, JOB_CLEANING, 99);
+                brothel.girls().apply([&](sGirl& girl) {
+                    if (slave) girl.set_status(STATUS_SLAVE); else girl.remove_status(STATUS_SLAVE);
+                });
+                const long start = g_Game->gold().ival();
+                for (int week = 0; week < WEEKS; ++week) g_Game->NextWeek();
+                gold += (g_Game->gold().ival() - start) / double(WEEKS);
+                brothel.girls().apply([&](sGirl& girl) {
+                    if (girl.m_DayJob != job && girl.m_PrevDayJob != job) return;
+                    fame += girl.fame();
+                    level += girl.level();
+                    remaining += 1;
+                });
+            }
+            std::stringstream row;
+            row << std::fixed;
+            row.precision(1);
+            row << name << '\t' << (slave ? "slaves" : "free") << '\t'
+                << gold / RUNS << '\t' << (remaining ? fame / remaining : 0.0) << '\t'
+                << (remaining ? level / remaining : 0.0) << '\t' << remaining / RUNS;
+            MESSAGE(row.str());
+        }
+    }
+}
