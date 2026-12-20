@@ -19,11 +19,11 @@
 
     <Performance>
         <!-- intel and agility for smarts and speed to cheat; cust service, performance to bluff/cheat, and a bit of magic for 'luck'-->
-        <Factor Stat="Beauty" Weight="2"/>
-        <Factor Stat="Charisma" Weight="2"/>
-        <Factor Stat="Strength" Weight="2"/>
-        <Factor Skill="Service" Weight="3"/>
-        <Factor Skill="Medicine" Weight="3"/>
+        <Factor Skill="Service" Weight="4"/>
+        <Factor Skill="Medicine" Weight="2"/>
+        <Factor Stat="Strength" Weight="1"/>
+        <Factor Stat="Beauty" Weight="1"/>
+        <Factor Stat="Charisma" Weight="1"/>
         <Mod>work.masseuse</Mod>
     </Performance>
 

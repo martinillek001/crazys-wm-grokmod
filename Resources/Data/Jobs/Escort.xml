@@ -10,22 +10,12 @@
     </Config>
 
     <Performance>
-        <Factor Skill="Anal" Weight="1"/>
-        <Factor Skill="BDSM" Weight="1"/>
-        <Factor Skill="Beastiality" Weight="1"/>
-        <Factor Skill="Footjob" Weight="1"/>
-        <Factor Skill="Group" Weight="1"/>
-        <Factor Skill="Handjob" Weight="1"/>
-        <Factor Skill="Lesbian" Weight="1"/>
-        <Factor Skill="NormalSex" Weight="1"/>
-        <Factor Skill="OralSex" Weight="1"/>
-        <Factor Skill="Strip" Weight="1"/>
-        <Factor Skill="TittySex" Weight="1"/>
+        <Factor Stat="Charisma" Weight="3"/>
+        <Factor Stat="Beauty" Weight="3"/>
+        <Factor Stat="Refinement" Weight="2" Min="-100" Max="100"/>
+        <Factor Skill="Performance" Weight="2"/>
 
-        <Factor Stat="Charisma" Weight="6"/>
-        <Factor Stat="Beauty" Weight="6"/>
         <!-- clients of an escort expect manners; Refinement runs from -100 to 100 -->
-        <Factor Stat="Refinement" Weight="4" Min="-100" Max="100"/>
 
         <Mod>work.escort</Mod>
     </Performance>

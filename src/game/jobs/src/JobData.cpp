@@ -18,6 +18,8 @@
  */
 
 #include <cmath>
+#include <algorithm>
+#include <utility>
 #include "JobData.h"
 #include "character/sGirl.h"
 #include "xml/util.h"
@@ -36,7 +38,7 @@ namespace settings {
     extern const char* USER_SHOW_NUMBERS;
 }
 
-float cJobPerformance::eval(const sGirl& girl, bool estimate) const {
+float cJobPerformance::eval(const sGirl& girl, bool estimate, float extra_value, float extra_weight) const {
     float performance = 0.f;
     float weights = 1e-5f;
     for(auto& fac : Factors) {
@@ -44,6 +46,11 @@ float cJobPerformance::eval(const sGirl& girl, bool estimate) const {
         add = 100.f * (add - fac.Minimum) / (fac.Maximum - fac.Minimum);
         performance += add * fac.Weight;
         weights += fac.Weight;
+    }
+    if(extra_weight > 0.f) {
+        // a factor the job knows only during the work, e.g. the skill of the act a customer asks the whore for
+        performance += std::max(0.f, std::min(100.f, extra_value)) * extra_weight;
+        weights += extra_weight;
     }
 
     performance = 2 * performance / weights;
@@ -61,9 +68,18 @@ float cJobPerformance::eval(const sGirl& girl, bool estimate) const {
             performance -= (h + 2) * (h / 3.f);
     }
 
+    // the direct bonuses of her traits count up to +30 together (the job analysis); penalties count in full
+    float bonus = 0.f, penalty = 0.f;
     for(const auto& mod : TraitMod) {
-        performance += girl.get_trait_modifier(mod.Trait.c_str()) * mod.Weight;
+        int positive = girl.get_trait_modifier_bonus(mod.Trait.c_str());
+        int negative = girl.get_trait_modifier(mod.Trait.c_str()) - positive;
+        float b = positive * mod.Weight, p = negative * mod.Weight;
+        // a negative weight turns a bonus into a penalty
+        if(mod.Weight < 0) std::swap(b, p);
+        bonus += b;
+        penalty += p;
     }
+    performance += std::min(bonus, MAX_TRAIT_BONUS) + penalty;
     performance = std::max(performance, 0.f);
 
     return performance;

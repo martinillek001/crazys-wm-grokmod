@@ -744,16 +744,18 @@ void cWhoreJob::HandleCustomer(cGirlShift& shift, sGirl& girl, cBuilding& brothe
     girl.AddMessage(m_FuckMessage.str(), imageType, shift.is_night_shift() ? EVENT_NIGHTSHIFT : EVENT_DAYSHIFT);
 }
 
+double cWhoreJob::act_performance(const sGirl& girl, int act_skill, bool estimate) const {
+    return m_PerformanceData.eval(girl, estimate, static_cast<float>(act_skill), ACT_SKILL_WEIGHT);
+}
+
 double cWhoreJob::GetPerformance(const sGirl& girl, bool estimate) const {
-    double jobperformance = 0.0;
-    if (estimate)// for third detail string
-    {
-        jobperformance += cGirls::GetAverageOfSexSkills(girl) + (girl.charisma() + girl.beauty()) / 2;
+    if(get_info().FreeOnly && girl.is_slave()) return -1000;
+    // the acts most customers ask for stand in for the act of a single customer
+    int common = 0;
+    for (SKILLS act : {SKILL_NORMALSEX, SKILL_ORALSEX, SKILL_ANAL, SKILL_TITTYSEX, SKILL_HANDJOB}) {
+        common += girl.get_skill(act);
     }
-    else// for the actual check
-    {
-    }
-    return jobperformance;
+    return act_performance(girl, common / 5, estimate);
 }
 
 void cWhoreJob::load_from_xml_internal(const tinyxml2::XMLElement& source, const std::string& file_name) {

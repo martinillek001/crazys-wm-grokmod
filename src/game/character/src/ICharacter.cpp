@@ -461,6 +461,10 @@ int ICharacter::get_trait_modifier(const char* type) const {
     return m_Traits->get_modifier(type);
 }
 
+int ICharacter::get_trait_modifier_bonus(const char* type) const {
+    return m_Traits->get_modifier_bonus(type);
+}
+
 int ICharacter::get_trait_skill_cap_modifier(SKILLS skill) const {
     return m_Traits->skill_cap_effects().at(skill);
 }

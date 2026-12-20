@@ -19,11 +19,11 @@
     </Config>
 
     <Performance>
-        <Factor Skill="Service" Weight="3"/>
-        <Factor Stat="Intelligence" Weight="3"/>
+        <Factor Skill="Service" Weight="4"/>
         <Factor Stat="Charisma" Weight="2"/>
-        <Factor Skill="Performance" Weight="2"/>
         <Factor Skill="Brewing" Weight="2"/>
+        <Factor Stat="Intelligence" Weight="1"/>
+        <Factor Skill="Performance" Weight="1"/>
 
         <Mod>work.barmaid</Mod>
 

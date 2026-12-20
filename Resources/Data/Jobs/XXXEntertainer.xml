@@ -19,12 +19,11 @@
 
     <Performance>
         <!-- intel and agility for smarts and speed to cheat; cust service, performance to bluff/cheat, and a bit of magic for 'luck'-->
+        <Factor Skill="Performance" Weight="4"/>
         <Factor Stat="Beauty" Weight="2"/>
-        <Factor Skill="Performance" Weight="2"/>
-        <Factor Stat="Charisma" Weight="1"/>
+        <Factor Skill="Strip" Weight="2"/>
         <Factor Stat="Confidence" Weight="1"/>
-        <Factor Skill="Strip" Weight="1"/>
-        <Factor Stat="Libido" Weight="1"/>
+        <Factor Stat="Charisma" Weight="1"/>
         <!-- TODO malus for pregnant -->
         <Mod>work.hallxxx</Mod>
     </Performance>

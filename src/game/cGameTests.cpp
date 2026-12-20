@@ -1106,11 +1106,11 @@ TEST_CASE("refinement matters for rich clients and elegant jobs") {
 TEST_CASE("level, fame and constitution are balanced against looks and skill") {
     HeadlessGame game;
 
-    SUBCASE("level helps work most until 20") {
+    SUBCASE("level helps work up to level 10") {
         CHECK(cGirls::level_performance_bonus(0) == 0);
         CHECK(cGirls::level_performance_bonus(10) == 30);
-        CHECK(cGirls::level_performance_bonus(20) == 60);
-        CHECK(cGirls::level_performance_bonus(30) == 70);
+        CHECK(cGirls::level_performance_bonus(20) == 30);    // only up to level 10 (the job analysis)
+        CHECK(cGirls::level_performance_bonus(30) == 30);
     }
 
     SUBCASE("level alone does not max out the price") {

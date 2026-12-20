@@ -19,9 +19,10 @@
     </Config>
 
     <Performance>
-        <Factor Skill="Cooking" Weight="2"/>
+        <Factor Skill="Cooking" Weight="3"/>
+        <Factor Skill="Herbalism" Weight="1"/>
+        <Factor Stat="Intelligence" Weight="1"/>
         <Factor Stat="Confidence" Weight="1"/>
-        <Factor Stat="Intelligence" Weight="1" />
 
         <!-- good traits -->
         <Trait Name="Quick Learner" Value="5"/>

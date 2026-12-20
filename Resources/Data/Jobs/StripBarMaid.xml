@@ -18,10 +18,11 @@
     </Config>
 
     <Performance>
-        <Factor Stat="Beauty" Weight="2"/>
+        <Factor Skill="Service" Weight="4"/>
         <Factor Stat="Charisma" Weight="2"/>
-        <Factor Skill="Performance" Weight="2"/>
+        <Factor Stat="Beauty" Weight="2"/>
         <Factor Skill="Brewing" Weight="1"/>
+        <Factor Skill="Performance" Weight="1"/>
 
         <Mod>work.barmaid</Mod>
 

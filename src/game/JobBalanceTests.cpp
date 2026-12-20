@@ -329,3 +329,58 @@ TEST_CASE("practice takes the main skill above the level cap, and the save keeps
     REQUIRE(loaded.LoadGirlXML(&el));
     CHECK(loaded.get_base_skill(SKILL_SERVICE) == service);
 }
+
+TEST_CASE("performance: the level helps up to level 10, traits add at most +30, S only with both") {
+    test_game::sHeadlessGame game;
+    auto girl = plain_girl(80, 80, 0, 50, 0);
+    girl->set_stat(STAT_SANITY, 50);
+    for (STATS stat : {STAT_CHARISMA, STAT_INTELLIGENCE, STAT_AGILITY}) girl->set_stat(stat, 100);
+    girl->set_skill_direct(SKILL_SERVICE, 100);
+    const auto* waitress = g_Game->job_manager().get_job(JOB_WAITRESS);
+    REQUIRE(waitress);
+
+    girl->set_stat(STAT_LEVEL, 0);
+    CHECK(waitress->GetPerformance(*girl, true) == doctest::Approx(200).epsilon(0.001));
+    girl->set_stat(STAT_LEVEL, 10);
+    double best = waitress->GetPerformance(*girl, true);
+    CHECK(best == doctest::Approx(230).epsilon(0.001));
+    CHECK(std::string(cGirls::JobRatingGrade(best)) == "A");     // not S
+    girl->set_stat(STAT_LEVEL, 20);
+    CHECK(waitress->GetPerformance(*girl, true) == doctest::Approx(230).epsilon(0.001));
+
+    // Waitress +25, Charming +20, Cool Person +10: 55 together, but only 30 count
+    girl->set_stat(STAT_LEVEL, 10);
+    for (auto trait : {traits::WAITRESS, traits::CHARMING, traits::COOL_PERSON}) girl->gain_trait(trait);
+    double with_traits = waitress->GetPerformance(*girl, true);
+    CHECK(with_traits == doctest::Approx(260).epsilon(0.001));
+    CHECK(std::string(cGirls::JobRatingGrade(with_traits)) == "S");
+
+    // penalties count in full (Clumsy -20), they are not hidden in the bonus over +30;
+    // Clumsy also lowers her agility, which counts with the weight 1 of 6
+    girl->gain_trait(traits::CLUMSY);
+    double factors = 2.0 * (3 * 100 + 100 + 100 + girl->agility()) / 6;
+    CHECK(waitress->GetPerformance(*girl, true) == doctest::Approx(factors + 30 + 30 - 20).epsilon(0.001));
+}
+
+TEST_CASE("performance of a whore: the skill of the act counts more than her looks") {
+    test_game::sHeadlessGame game;
+    const auto* whore = g_Game->job_manager().get_job(JOB_WHOREBROTHEL);
+    REQUIRE(whore);
+    auto girl = plain_girl(80, 80, 0, 50, 0);
+    girl->set_stat(STAT_SANITY, 50);
+    girl->set_stat(STAT_LEVEL, 0);
+    girl->set_stat(STAT_CONSTITUTION, 50);
+    auto set_girl = [&](int skill, int looks) {
+        for (SKILLS act : {SKILL_NORMALSEX, SKILL_ORALSEX, SKILL_ANAL, SKILL_TITTYSEX, SKILL_HANDJOB})
+            girl->set_skill_direct(act, skill);
+        girl->set_stat(STAT_BEAUTY, looks);
+        girl->set_stat(STAT_CHARISMA, looks);
+        return whore->GetPerformance(*girl, true);
+    };
+    // skill 3, beauty 2, charisma 1, constitution 1
+    double skilled = set_girl(100, 30);
+    double pretty = set_girl(20, 90);
+    CHECK(skilled == doctest::Approx(2.0 * (300 + 60 + 30 + 50) / 7).epsilon(0.01));
+    CHECK(pretty == doctest::Approx(2.0 * (60 + 180 + 90 + 50) / 7).epsilon(0.01));
+    CHECK(skilled > pretty);
+}

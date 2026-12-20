@@ -57,6 +57,9 @@ public:
 
     void JobProcessing(sGirl& girl, cGirlShift& shift) const override;
     double GetPerformance(const sGirl& girl, bool estimate) const override;
+    /// Her performance for one act: the skill of the act (weight 3), beauty 2, charisma 1, constitution 1.
+    double act_performance(const sGirl& girl, int act_skill, bool estimate) const;
+    static constexpr float ACT_SKILL_WEIGHT = 3.f;
 private:
     void load_from_xml_internal(const tinyxml2::XMLElement& source, const std::string& file_name) override;
     void HandleCustomer(cGirlShift& shift, sGirl& girl, cBuilding& brothel, int& num_slept_with, int& oral_score,

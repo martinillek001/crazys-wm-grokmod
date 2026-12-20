@@ -181,6 +181,8 @@ namespace traits {
         virtual const std::array<int, NUM_ACTIVITIES>& enjoy_effects() const = 0;
 
         virtual int get_modifier(const char* name) const = 0;
+        /// The sum of only the positive effects on this modifier; `get_modifier - get_modifier_bonus` are the penalties.
+        virtual int get_modifier_bonus(const char* name) const = 0;
 
         /// Gets all modifiers.
         virtual const id_lookup_t<int>& get_all_modifiers() const = 0;

@@ -18,10 +18,11 @@
     </Config>
 
     <Performance>
+        <Factor Skill="Strip" Weight="4"/>
         <Factor Stat="Beauty" Weight="3"/>
-        <Factor Stat="Charisma" Weight="1"/>
         <Factor Skill="Performance" Weight="1"/>
-        <Factor Skill="Strip" Weight="2"/>
+        <Factor Stat="Agility" Weight="1"/>
+        <Factor Stat="Charisma" Weight="1"/>
 
         <Mod>work.stripper</Mod>
 

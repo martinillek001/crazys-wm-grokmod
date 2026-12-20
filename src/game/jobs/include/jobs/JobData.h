@@ -44,7 +44,11 @@ struct sWeightedStatSkill {
 
 class cJobPerformance {
 public:
-    float eval(const sGirl& girl, bool estimate) const;
+    /// The direct performance bonuses of her traits together count up to this much.
+    static constexpr float MAX_TRAIT_BONUS = 30.f;
+    /// Performance: 2x the weighted average of the factors (0..200), plus 3 a level up to level 10, plus the trait
+    /// bonuses (at most +30). `extra_value` (0..100) with `extra_weight` is one more factor that only the job knows.
+    float eval(const sGirl& girl, bool estimate, float extra_value = 0.f, float extra_weight = 0.f) const;
     void load(const tinyxml2::XMLElement& source, const std::string& prefix);
 private:
     struct sTraitMod {

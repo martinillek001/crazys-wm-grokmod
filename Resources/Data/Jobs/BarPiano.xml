@@ -11,11 +11,11 @@
     </Config>
 
     <Performance>
-        <Factor Skill="Performance" Weight="3"/>
+        <Factor Skill="Performance" Weight="4"/>
+        <Factor Stat="Agility" Weight="2"/>
+        <Factor Stat="Refinement" Weight="2" Min="-100" Max="100"/>
         <Factor Stat="Confidence" Weight="1"/>
         <Factor Stat="Intelligence" Weight="1"/>
-        <Factor Stat="Agility" Weight="1"/>
-        <Factor Stat="Refinement" Weight="2" Min="-100" Max="100"/> <!-- a cultured upbringing shows in the repertoire -->
 
         <!-- good traits -->
         <Trait Name="Elegant" Value="15"/> <!-- Elegant people usally know how to play the piano lol -->

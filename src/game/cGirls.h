@@ -103,7 +103,8 @@ public:
     static int VisualAppeal(const sGirl& girl);
     /// How much her charm counts, with a bit of looks: for jobs where she talks to people (bar, hall). 0-200.
     static int SocialAppeal(const sGirl& girl);
-    /// Job performance from her level: 3 per level up to 20 (where level-up stat gains stop), then 1.
+    /// Job performance from her level: 3 a level up to level 10 (at most 30).
+    static constexpr int MAX_LEVEL_PERFORMANCE_LEVEL = 10;
     static int level_performance_bonus(int level);
     /// Whore customers in one shift: the smaller of how many want her (looks, charm, fame) and how many her body can take
     /// (constitution).

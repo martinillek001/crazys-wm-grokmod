@@ -103,6 +103,8 @@ public:
     //                                        Traits
     // -----------------------------------------------------------------------------------------------------------------
     int get_trait_modifier(const char* type) const;
+    /// only the positive part of `get_trait_modifier`
+    int get_trait_modifier_bonus(const char* type) const;
 
     int get_trait_skill_cap_modifier(SKILLS) const;
 

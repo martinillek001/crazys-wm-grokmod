@@ -18,10 +18,10 @@
     </Config>
 
     <Performance>
-        <Factor Stat="Beauty" Weight="2"/>
+        <Factor Skill="Service" Weight="4"/>
+        <Factor Stat="Agility" Weight="2"/>
         <Factor Stat="Charisma" Weight="2"/>
-        <Factor Skill="Performance" Weight="2"/>
-        <Factor Skill="Brewing" Weight="1"/>
+        <Factor Stat="Beauty" Weight="2"/>
 
         <Mod>work.sleazywaitress</Mod>
     </Performance>

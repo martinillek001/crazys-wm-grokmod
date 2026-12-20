@@ -10,6 +10,14 @@
         <Willingness Level="4"/>
     </Config>
 
+    <!-- performance of one act (the job analysis): the skill of the act the customer asks for, weight 3 (added in the
+         code), beauty 2, charisma 1 and constitution 1 -->
+    <Performance>
+        <Factor Stat="Beauty" Weight="2"/>
+        <Factor Stat="Charisma" Weight="1"/>
+        <Factor Stat="Constitution" Weight="1"/>
+    </Performance>
+
     <Gains XP="0" Skill="0">
         <!-- growth by practice (the job analysis): the main skill learns quickly up to 90, the others slowly up to 70 -->
         <Practice Stat="Constitution"/>

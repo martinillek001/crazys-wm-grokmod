@@ -20,12 +20,10 @@
 
     <Performance>
         <!-- intel and agility for smarts and speed to cheat; cust service, performance to bluff/cheat, and a bit of magic for 'luck'-->
+        <Factor Skill="Service" Weight="4"/>
         <Factor Stat="Agility" Weight="3"/>
-        <Factor Stat="Intelligence" Weight="3"/>
-        <Factor Skill="Performance" Weight="2"/>
-        <Factor Skill="Magic" Weight="2"/>
-        <Factor Skill="Service" Weight="2"/>
-        <Factor Stat="Refinement" Weight="1" Min="-100" Max="100"/> <!-- high-roller tables want a dealer with class -->
+        <Factor Stat="Intelligence" Weight="2"/>
+        <Factor Stat="Refinement" Weight="1" Min="-100" Max="100"/>
 
         <Mod>work.halldealer</Mod>
     </Performance>
