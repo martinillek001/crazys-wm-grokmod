@@ -618,6 +618,7 @@ bool cJobManager::work_related_violence(sGirl& girl, bool Day0Night1, bool stree
     float rape_chance = (float)g_Game->settings().get_percent(streets ? settings::WORLD_RAPE_STREETS : settings::WORLD_RAPE_BROTHEL);
 
     cBuilding * Brothl = girl.m_Building;
+    if (!Brothl) return false;      // she ran away during the shift
 
     // `J` adjusted this a bit so gangs spying on the girl can help also
     std::vector<sGang *> gangs_guarding = g_Game->gang_manager().gangs_watching_girls();

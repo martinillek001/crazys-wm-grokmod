@@ -214,6 +214,8 @@ void cWhoreJob::JobProcessing(sGirl& girl, cGirlShift& shift) const {
         // WD:    Move exit test to top of loop
         // if she has already slept with the max she can attact then stop processing her fucking routine
         if (num_slept_with >= NumCusts) break;
+        // she ran away with the last customer
+        if (!girl.m_Building) break;
         // Stop if she has worked the bare minimum and tiredness is high enough to get a warning, pushing too hard is bad for the business too
         if ((girl.tiredness() > 80 || girl.health() < 20) && num_slept_with >= 2) break;
 
@@ -532,9 +534,10 @@ void cWhoreJob::HandleCustomer(cGirlShift& shift, sGirl& girl, cBuilding& brothe
 
     // Horizontal boogy
     std::string fm;
-    /// TODO this has the possibility of the girl running away. In that case, the job should stop.
     cGirls::GirlFucks(&girl, shift.is_night_shift(), &Cust, group, fm, SexType, num_slept_with == 0);
     m_FuckMessage << fm;
+    // an addicted girl may run away with the customer: she is no longer in the building, so her shift ends here
+    if (!girl.m_Building) return;
     if (SexType >= 0 && SexType < NUM_SKILLS) ++acts[SexType];
 
     /* */if (SexType == SKILL_ORALSEX)        oral_score += 5;
