@@ -666,6 +666,9 @@ sGirl* cBuilding::SetupMatron(bool is_night)
         matron_candidate->AddMessage(ss.str(), EImageBaseType::PROFILE, sum);
         return matron_candidate;
         */
+        // she works this shift. This branch used to end without a return, which is undefined behaviour: in a
+        // release build it threw "basic_string: construction from null" or crashed whenever a matron worked.
+        return matron_candidate;
     }
 }
 

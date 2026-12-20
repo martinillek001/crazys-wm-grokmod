@@ -173,8 +173,10 @@ void MistressJob::on_post_shift(cGirlShift& shift) const {
 
 PracticeJob::PracticeJob() : cBasicJob(JOB_TRAINING, "Training.xml") {
     m_Info.Consumes.emplace_back(TrainingInteractionId);
-    mMistressId = RegisterVariable("Mistress", "Mistress");
-    mSkillId = RegisterVariable("Skill", "SKILL");
+    // the texts of Training.xml write ${mistress} and ${skill}; with capitals every text that named her threw
+    // "Invalid pattern mistress"
+    mMistressId = RegisterVariable("mistress", "Mistress");
+    mSkillId = RegisterVariable("skill", "SKILL");
 }
 
 namespace {
