@@ -564,3 +564,27 @@ TEST_CASE("enjoyment: an ordinary shift leaves her liking of the work alone, an 
     CHECK(girl->enjoyment(EActivity::SERVICE) <= start - 5);
     CHECK(game.sink->errors.empty());
 }
+
+TEST_CASE("happiness: an ordinary shift does not make a happy girl unhappy") {
+    test_game::sHeadlessGame game;
+    auto& brothel = *game.brothel;
+    auto girl = add_worker(brothel, JOB_WAITRESS);
+    lose_all_traits(*girl);
+    girl->enjoyment(EActivity::SERVICE, -girl->enjoyment(EActivity::SERVICE));
+    girl->enjoyment(EActivity::SOCIAL, -girl->enjoyment(EActivity::SOCIAL));
+
+    // she neither likes nor dislikes the work; a week of it should leave her about as happy as she was
+    int total_loss = 0;
+    const int weeks = 6;
+    for (int week = 0; week < weeks; ++week) {
+        make_grade_c_waitress(*girl);
+        girl->set_stat(STAT_HAPPINESS, 90);
+        girl->set_stat(STAT_TIREDNESS, 0);
+        girl->set_stat(STAT_OBEDIENCE, 100);
+        g_Game->NextWeek();
+        total_loss += 90 - girl->happiness();
+    }
+    MESSAGE("happiness lost in a week: " << total_loss / double(weeks));
+    CHECK(total_loss <= weeks);      // the old rule took about 2.5 a week
+    CHECK(game.sink->errors.empty());
+}

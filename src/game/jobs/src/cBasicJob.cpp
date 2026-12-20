@@ -110,16 +110,19 @@ void cBasicJob::apply_gains(cGirlShift& shift) const {
         shift.data().EventMessage << "(Shift Enjoyment: " << shift.data().Enjoyment << ")\n";
     }
 
-    // gain/lose happiness based on enjoyment
-    if(shift.data().Enjoyment > girl.happiness() + 25) {
-        if(shift.data().Enjoyment > girl.happiness() + 50) {
+    // gain/lose happiness based on enjoyment. Enjoyment is centred on 0 and takes happiness 75 as neutral
+    // (EstimateBasicEnjoyment), so it is compared with her happiness on the same scale. (Compared with the happiness
+    // itself, nearly every shift of a happy girl cost 2 happiness.)
+    int mood = girl.happiness() - 75;
+    if(shift.data().Enjoyment > mood + 25) {
+        if(shift.data().Enjoyment > mood + 50) {
             shift.data().DebugMessage << " +3 happy due to enjoyment.\n";
             girl.happiness(3);
         } else {
             shift.data().DebugMessage << " +2 happy due to enjoyment.\n";
             girl.happiness(2);
         }
-    } else if(shift.data().Enjoyment < girl.happiness() - 33) {
+    } else if(shift.data().Enjoyment < mood - 33) {
         shift.data().DebugMessage << " -2 happy due to enjoyment.\n";
         girl.happiness(-2);
     }

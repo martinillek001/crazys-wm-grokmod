@@ -53,6 +53,10 @@ Willingness, growth, performance and earnings of the jobs, as decided in the job
   rested, `cGenericJob::NeutralEnjoyment`): only a shift at least 15 better (happy, well done, a good event) or 15
   worse (tired, unhappy, badly done, a bad event) changes how much she likes the activity. Grade B adds 1-3 to the
   shift's enjoyment and grade A 2-6 (before: only above 200). A change of 0 no longer shows a message.
+* **An ordinary shift no longer costs happiness.** The shift's enjoyment (centred on 0, happiness 75 counts as neutral)
+  was compared with the happiness itself, so nearly every shift of a happy girl cost 2 happiness: once the post shift
+  ran again, a barmaid fell from about 85 to 56 in 12 weeks. It is now compared with happiness - 75: a job she likes
+  makes her happier, one she hates makes her unhappy, an ordinary one leaves her happiness alone.
 * **One willingness for every job and order** (`character/willingness.h`). W = 0.6 Obedience + 0.2 Happiness +
   0.15 max(Love, Fear) - (Spirit - 50)/5 + Enjoyment/3 + traits (`willing`, `willing:<level>`), -10 when exhausted,
   lust from level 3. A job asks for an intensity level 0-4 (`<Willingness Level Threshold Extreme Danger/>`; the
