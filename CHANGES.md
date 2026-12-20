@@ -81,7 +81,7 @@ Willingness, growth, performance and earnings of the jobs, as decided in the job
 * **Measurements.** `WhoreMasterTest -tc="measure the earnings curve of the jobs" --no-skip` prints the earnings of
   every brothel job at E, C and A; `WM_YIELD_WEEKS=50` runs the yield measurement over a year.
 
-## Rebuild, stage 2a: casino, customers, street, clinic, house (builds on the job analysis above)
+## Rebuild, stage 2a: casino, customers, street, clinic, house, school, workshop (builds on the job analysis above)
 The jobs and buildings of the study "Velvet Crown – Studie povolání a budov" and Martin's decisions on it.
 * **Free time** gives 5 experience a shift instead of 101 (`FREE_TIME_EXPERIENCE`); resting was the best training of
   the game (level 5 in ten weeks).
@@ -119,11 +119,30 @@ The jobs and buildings of the study "Velvet Crown – Studie povolání a budov"
   a girl at level 0 stops at 20 to 25 and is told she needs experience). With a Mistress 1 to 2 points a shift, +1 for
   a Mistress above 100 performance, +1/-1 for Quick/Slow Learner (3 to 5 a week), and +1 enjoyment of the trained
   activity up to 30 (+10 willingness, about one level). A Mistress always takes four girls. Alone +1 a shift.
+* **The courtesan school** (`sSchool`, `BuildingType::SCHOOL`, 10000 gold) is a neutral building for the attributes.
+  Four courses, two attributes each: etiquette (refinement, charisma), rhetoric (intelligence, confidence), dance
+  (agility, beauty) and fitness (constitution, strength). She learns the one with more room, 1 to 2 points a shift
+  (+1/-1 for Quick/Slow Learner half the time, half of it above 70), 10 % of the lessons she daydreams, 5 % she
+  excels (+1). A teacher (free girls only) takes four students a shift and teaches up to her own value; without one
+  the school hires a tutor for 25 gold a shift, who teaches up to 60. Sometimes a student and her teacher become
+  friends (+5 happiness both); a student who has learned all her teacher knows gets a ball (+3 fame). The
+  headmistress is the school's matron. The sex skills stay in the house (onboarding up to 30) and grow by work.
+* **The workshop** (`sWorkshop`, `BuildingType::WORKSHOP`, 10000 gold) takes the crafts of the arena (blacksmith,
+  cobbler, jeweler) and the farm (tailor, make items). A seller sells what four craftswomen make in her shift at the
+  usual sell price plus a tenth of her performance (at most +20 %), booked as the workshop's income; without a seller
+  the goods go to your inventory as before. The workshop master is its matron.
+* **Town lots.** The town sells no more brothels, so the school and the workshop stand on the last two brothel lots
+  (brothel_7 and brothel_6), unless an older game owns a brothel there. They have no art of their own yet: the lots
+  show the brothel buildings, the medallions and icons are those of the town hall and the shop. Their management
+  screens, the slave market and the dungeon know them.
 * **Save converter, format 2.** Hall and strip club whores become brothel whores, the peep show a brothel stripper, the
   strip club barmaid and waitress brothel barmaids, the strip club stripper a casino stripper, the centre jobs free
   time. Brothel girls on casino jobs move to a new casino; a girl with one casino shift stays in the brothel with free
   time on that shift. An owned centre is sold for its value; its girls in therapy go to the clinic, the others to the
   house. The reference save loads with 15 girls in the brothel and 7 in the casino.
+* **Save converter, format 3.** Girls who only craft in the arena or the farm move to a new workshop, which you get
+  for free; a girl with another job there on her other shift stays and gets free time on the craft's shift. The
+  reference save has neither, so it does not change.
 * **Fixed: a crash.** An addicted girl can run away with a customer in the middle of her shift; the whore went on with
   the next customer and read her building through a null pointer.
 * **Measurement.** `WhoreMasterTest -tc="measure the yield of one more girl in a staffed brothel and casino" --no-skip`
@@ -134,8 +153,8 @@ The jobs and buildings of the study "Velvet Crown – Studie povolání a budov"
   entertainer 64-69, casino stripper 46-48, pianist 43-48, waitress 28-34, barmaid, cook, singer and entertainer
   18-23 (measured before the street's price fell to 30 %). A building of one job measures little now (no customers
   come for a bar without whores or dealers).
-* **Left for later:** the courtesan school and the workshop need town lots and screens of their own; the street girls
-  still take a room; more events of their own for every job.
+* **Left for later:** art for the school and the workshop; the street girls still take a room; more events of their
+  own for every job.
 
 ## Features
 * **Charisma and Beauty have separate roles.** Beauty is how she looks, Charisma is how she talks and charms.
