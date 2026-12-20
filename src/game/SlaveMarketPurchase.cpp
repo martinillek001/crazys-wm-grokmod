@@ -514,6 +514,7 @@ sPurchaseResult cPurchase::buy(const std::vector<sGirl*>& girls, cBuilding* targ
         sss << "Purchased from the Slave Market for " << g_Game->tariff().slave_buy_price(*girl) << " gold.";
         girl->AddMessage(sss.str(), EImageBaseType::PROFILE, EVENT_GOODNEWS);
         girl->set_default_house_percent();
+        girl->m_SlaveOrigin = ESlaveOrigin::MARKET;     // stage 2c: the market sells with papers
 
         if(target) {
             target->add_girl(g_Game->GetSlaveMarket().TakeGirl(girl));

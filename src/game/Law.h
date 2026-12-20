@@ -19,6 +19,10 @@
 #include <string>
 #include <utility>
 #include <vector>
+#include <sstream>
+#include "Constants.h"
+
+class sGirl;
 
 /*!
  * Stage 2c: the law. Suspicion is the guard's short-term attention (0 to 100): it rises with crimes, falls by a tenth
@@ -32,9 +36,35 @@ namespace law {
     /// above this suspicion, a raid also arrests a gang on a criminal mission
     constexpr int GANG_ARREST_LEVEL = 60;
     /// a raid lowers the suspicion by this much, so that raids do not come every week
-    constexpr int RAID_RELIEF = 15;
+    constexpr int RAID_RELIEF = 10;
     /// the weekly suspicion of a racket: one point for every this many extorted businesses
     constexpr int BUSINESSES_PER_POINT = 25;
+
+    // --- slaves without papers -----------------------------------------------------------------------------------
+    /// a black-market tattoo mage brands a free girl for this much, unless one of your torturers has enough magic
+    constexpr int BRAND_COST = 150;
+    /// the magic a torturer needs to brand girls herself
+    constexpr int MAGE_MAGIC = 50;
+    /// branding a free girl raises the suspicion by this, plus a tenth of her fame
+    constexpr int BRAND_SUSPICION = 3;
+    /// the chance that a raid finds an illegal slave, in your buildings and in the dungeon
+    constexpr int SEARCH_CHANCE = 20;
+    constexpr int SEARCH_CHANCE_DUNGEON = 40;
+    /// the fine for each illegal slave the guard takes away
+    constexpr int CONFISCATION_FINE = 300;
+    /// an illegal slave who gets away, or leaves when freed, tells the guard about you
+    constexpr int INFORMER_SUSPICION = 10;
+    /// torturing a free girl or an illegal slave; a death in the dungeon (a legal slave's death raises it less)
+    constexpr int TORTURE_SUSPICION = 2;
+    constexpr int DEATH_SUSPICION = 5;
+    constexpr int DEATH_SUSPICION_LEGAL = 2;
+    /// from this many times on, torture may leave lasting harm (a 20% chance each time); from the second number on,
+    /// her will stays broken for good
+    constexpr int LASTING_HARM_FROM = 3;
+    constexpr int LASTING_HARM_CHANCE = 20;
+    constexpr int BROKEN_FOR_GOOD_FROM = 6;
+    /// the other girls fear you a little more after each torture, at most this much a week
+    constexpr int TORTURE_FEAR_PER_WEEK = 3;
 
     /// How much the suspicion falls this week: a tenth of it, at least 2 (but never below 0).
     int weekly_decay(int suspicion);
@@ -54,6 +84,28 @@ namespace law {
 
     /// Text for the weekly report and the office: suspicion, raid chance and how bribes help. Empty below the warning.
     std::string warning_text(int suspicion, int bribe, int rival_influence);
+
+    // --- the game side of the law -------------------------------------------------------------------------------
+    /// Whether one of your torturers has the magic (`MAGE_MAGIC`) to brand girls herself, for free.
+    bool has_own_tattoo_mage();
+    /// The origin a prisoner gets when you brand her: a customer who hurt your girls, would not pay or spied for a
+    /// rival is a criminal (penal slave, legal); anyone else becomes an illegal slave.
+    ESlaveOrigin origin_of_branding(int dungeon_reason);
+    /// Notes that she was branded with this origin. An illegal brand raises the suspicion by `BRAND_SUSPICION` and a
+    /// tenth of her fame.
+    void branded(sGirl& girl, ESlaveOrigin origin);
+    /// The player's illegal slaves, in the buildings and in the dungeon.
+    std::vector<sGirl*> illegal_slaves();
+    /// A raid searches for illegal slaves: those it finds go free and each costs `CONFISCATION_FINE`. Says what
+    /// happened in `ss` and returns how many were taken away.
+    int search(std::stringstream& ss);
+    /// What papers for an illegal slave cost at the slave market: what she sells for without them (half of her price).
+    int papers_cost(sGirl& girl);
+    /// Buys papers for her: she becomes a legal slave. False if she needs none or the player cannot pay.
+    bool buy_papers(sGirl& girl);
+    /// After a torture: counts it, may leave lasting traits and scars, raises the suspicion (free girls and illegal
+    /// slaves) and scares the other girls. Returns a text about lasting harm, or nothing.
+    std::string after_torture(sGirl& girl, bool injured);
 
     /// Explains the suspicion for the office: the raid chance, what raised the suspicion lately and what bribes do.
     std::string explain(int suspicion, int bribe, int rival_influence,

@@ -28,6 +28,8 @@
 #include "cGangManager.hpp"
 #include "cObjectiveManager.hpp"
 #include "IGame.h"
+#include "Law.h"
+#include "buildings/cDungeon.h"
 #include <sstream>
 #include "cGirls.h"
 #include "character/sGirl.h"
@@ -104,7 +106,7 @@ namespace {
     enum ETownAction {
         ACT_MANAGE, ACT_GIRLS, ACT_SETUP, ACT_MAKE_ACTIVE, ACT_BUY, ACT_OPEN, ACT_WALK,
         ACT_DEPOSIT, ACT_WITHDRAW, ACT_DEPOSIT_ALL, ACT_WITHDRAW_ALL, ACT_BRIBE, ACT_STOP_BRIBES,
-        ACT_DONATE_50, ACT_DONATE_200, ACT_DONATE_500
+        ACT_DONATE_50, ACT_DONATE_200, ACT_DONATE_500, ACT_PAPERS
     };
 
     /// The slot in brothel_data of a lot of the map, -1 for the others.
@@ -455,6 +457,22 @@ sTownLotInfo cScreenTown::lot_info(const sTownLot& lot) const
                                           can_donate && on_hand >= 200));
             info.actions.push_back(action(ACT_DONATE_500, "Donate 500 to the temple", "5", SDLK_5,
                                           can_donate && on_hand >= 500));
+        } else if (lot.name == "slave_market") {
+            // stage 2c: papers for the slaves you branded yourself
+            const auto illegal = law::illegal_slaves();
+            if (illegal.empty()) {
+                add_fact("Without papers", "None of your slaves");
+            } else {
+                long cost = 0;
+                for (sGirl* girl : illegal) cost += law::papers_cost(*girl);
+                info.status = std::to_string(illegal.size()) + (illegal.size() == 1 ? " slave" : " slaves") +
+                              " without papers";
+                add_fact("Without papers", std::to_string(illegal.size()) + (illegal.size() == 1 ? " slave" : " slaves"),
+                         WARNING);
+                add_fact("Papers for all", with_thousands(cost) + " gold");
+            }
+            info.actions.push_back(action(ACT_OPEN, place.action, "Enter", SDLK_1));
+            info.actions.push_back(action(ACT_PAPERS, "Buy papers\u2026", "2", SDLK_2, !illegal.empty()));
         } else if (lot.name == "prison") {
             const int prisoners = (int)g_Game->GetPrison().num();
             info.status = prisoners == 0 ? "No prisoners" : std::to_string(prisoners) + (prisoners == 1 ? " prisoner"
@@ -550,6 +568,9 @@ void cScreenTown::on_lot_action(const sTownLot& lot, int act)
             m_Map->Refresh();
             return;
         }
+        case ACT_PAPERS:
+            buy_papers();
+            return;
         case ACT_OPEN:
             m_Map->CloseCard();
             if (lot.name == "shop") {
@@ -564,6 +585,49 @@ void cScreenTown::on_lot_action(const sTownLot& lot, int act)
         default:
             return;
     }
+}
+
+void cScreenTown::buy_papers()
+{
+    auto illegal = law::illegal_slaves();
+    if (illegal.empty()) return;
+    std::vector<std::string> options;
+    long all = 0;
+    for (sGirl* girl : illegal) all += law::papers_cost(*girl);
+    options.push_back("Papers for all " + std::to_string(illegal.size()) + " for " + with_thousands(all) + " gold");
+    for (sGirl* girl : illegal) {
+        options.push_back(girl->FullName() + " for " + with_thousands(law::papers_cost(*girl)) + " gold");
+    }
+    options.emplace_back("Not now");
+    std::vector<std::uint64_t> ids;
+    for (sGirl* girl : illegal) ids.push_back(girl->GetID());
+    input_choice("Papers make a slave legal: the guard can no longer take her away, and she sells for her full price.",
+                 std::move(options), [this, ids](int selected) {
+        if (selected < 0 || selected > (int)ids.size()) return;
+        std::vector<std::uint64_t> chosen;
+        if (selected == 0) chosen = ids;
+        else chosen.push_back(ids[selected - 1]);
+        int bought = 0;
+        long paid = 0;
+        for (auto id : chosen) {
+            auto girl = g_Game->FindGirlByID(id);
+            if (!girl) {
+                for (auto& prisoner : g_Game->dungeon().girls()) {
+                    if (prisoner.m_Girl && prisoner.m_Girl->GetID() == id) girl = prisoner.m_Girl;
+                }
+            }
+            if (!girl) continue;
+            const int cost = law::papers_cost(*girl);
+            if (law::buy_papers(*girl)) { ++bought; paid += cost; }
+        }
+        if (bought > 0) {
+            push_notice("You buy papers for " + std::to_string(bought) + (bought == 1 ? " slave" : " slaves") +
+                        " for " + with_thousands(paid) + " gold.", COLOR_POSITIVE);
+        } else {
+            push_notice("You cannot pay for the papers.", COLOR_WARNING);
+        }
+        m_Map->Refresh();
+    });
 }
 
 void cScreenTown::deposit(long amount)

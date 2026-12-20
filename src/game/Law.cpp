@@ -16,6 +16,20 @@
 #include "Law.h"
 #include <algorithm>
 #include <sstream>
+#include "IGame.h"
+#include "cGold.h"
+#include "cRng.h"
+#include "cTariff.h"
+#include "buildings/cBuilding.h"
+#include "buildings/cBuildingManager.h"
+#include "buildings/cDungeon.h"
+#include "character/cGirlPool.h"
+#include "character/cPlayer.h"
+#include "character/sGirl.h"
+#include "traits/ids.h"
+#include "traits/ITraitsCollection.h"
+
+extern cRng g_Dice;
 
 namespace law {
 
@@ -74,6 +88,161 @@ std::string explain(int suspicion, int bribe, int rival_influence,
     } else {
         ss << " Bribes at the Mayor's Office lower the raids: 100 gold a week halve them.";
     }
+    return ss.str();
+}
+
+bool has_own_tattoo_mage() {
+    bool found = false;
+    for (auto& building : g_Game->buildings().buildings()) {
+        building->girls().apply([&](sGirl& girl) {
+            if ((girl.m_DayJob == JOB_TORTURER || girl.m_NightJob == JOB_TORTURER) && !girl.is_dead() &&
+                girl.magic() >= MAGE_MAGIC) {
+                found = true;
+            }
+        });
+    }
+    return found;
+}
+
+ESlaveOrigin origin_of_branding(int dungeon_reason) {
+    switch (dungeon_reason) {
+        case DUNGEON_CUSTNOPAY:
+        case DUNGEON_CUSTBEATGIRL:
+        case DUNGEON_CUSTSPY:
+            return ESlaveOrigin::PENAL;
+        default:
+            return ESlaveOrigin::ILLEGAL;
+    }
+}
+
+void branded(sGirl& girl, ESlaveOrigin origin) {
+    girl.m_SlaveOrigin = origin;
+    if (origin == ESlaveOrigin::ILLEGAL) {
+        g_Game->player().suspicion(BRAND_SUSPICION + std::max(0, girl.fame()) / 10, "illegal branding");
+    }
+}
+
+std::vector<sGirl*> illegal_slaves() {
+    std::vector<sGirl*> found;
+    for (auto& building : g_Game->buildings().buildings()) {
+        building->girls().apply([&](sGirl& girl) {
+            if (girl.is_illegal_slave() && !girl.is_dead()) found.push_back(&girl);
+        });
+    }
+    for (auto& prisoner : g_Game->dungeon().girls()) {
+        if (prisoner.m_Girl && prisoner.m_Girl->is_illegal_slave() && !prisoner.m_Girl->is_dead()) {
+            found.push_back(prisoner.m_Girl.get());
+        }
+    }
+    return found;
+}
+
+int search(std::stringstream& ss) {
+    std::vector<std::string> names;
+    for (sGirl* girl : illegal_slaves()) {
+        const bool in_dungeon = girl->m_Building == nullptr;
+        if (!g_Dice.percent(in_dungeon ? SEARCH_CHANCE_DUNGEON : SEARCH_CHANCE)) continue;
+        std::shared_ptr<sGirl> taken = in_dungeon ? g_Game->dungeon().RemoveGirl(girl) : girl->m_Building->remove_girl(girl);
+        if (!taken) continue;
+        names.push_back(taken->FullName());
+        taken->remove_status(STATUS_SLAVE);
+        taken->m_SlaveOrigin = ESlaveOrigin::MARKET;
+        taken->m_DayJob = taken->m_NightJob = JOB_RESTING;
+        g_Game->girl_pool().AddGirl(std::move(taken));
+    }
+    if (names.empty()) return 0;
+    const int fine = CONFISCATION_FINE * (int)names.size();
+    g_Game->gold().fines(fine);
+    ss << "\nThe guard finds " << (names.size() == 1 ? "a slave" : std::to_string(names.size()) + " slaves")
+       << " without papers and sets " << (names.size() == 1 ? "her" : "them") << " free: ";
+    for (std::size_t i = 0; i < names.size(); ++i) {
+        if (i > 0) ss << (i + 1 == names.size() ? " and " : ", ");
+        ss << names[i];
+    }
+    ss << ". That costs you another " << fine << " gold in fines.";
+    return (int)names.size();
+}
+
+int papers_cost(sGirl& girl) {
+    return g_Game->tariff().slave_sell_price(girl);
+}
+
+bool buy_papers(sGirl& girl) {
+    if (!girl.is_illegal_slave()) return false;
+    const int cost = papers_cost(girl);
+    if (!g_Game->gold().afford(cost)) return false;
+    g_Game->gold().item_cost(cost);
+    girl.m_SlaveOrigin = ESlaveOrigin::MARKET;
+    return true;
+}
+
+namespace {
+    /// a number for the current week, to count the scares of a week
+    int week_number() {
+        const auto& date = g_Game->date();
+        return (date.year * 12 + date.month) * 31 + date.day;
+    }
+    int g_ScareWeek = -1;
+    int g_ScaresThisWeek = 0;
+
+    void scare_the_others(const sGirl& victim) {
+        const int week = week_number();
+        if (week != g_ScareWeek) { g_ScareWeek = week; g_ScaresThisWeek = 0; }
+        if (g_ScaresThisWeek >= TORTURE_FEAR_PER_WEEK) return;
+        ++g_ScaresThisWeek;
+        for (auto& building : g_Game->buildings().buildings()) {
+            building->girls().apply([&](sGirl& girl) { if (&girl != &victim) girl.pcfear(1); });
+        }
+    }
+}
+
+std::string after_torture(sGirl& girl, bool injured) {
+    if (girl.is_dead()) return {};
+    girl.m_TimesTortured++;
+    std::stringstream ss;
+    // lasting harm, which a masochist does not take
+    if (!girl.has_active_trait(traits::MASOCHIST)) {
+        if (girl.m_TimesTortured >= LASTING_HARM_FROM && g_Dice.percent(LASTING_HARM_CHANCE)) {
+            static const char* lose[] = {traits::IRON_WILL, traits::FEARLESS, traits::OPTIMIST};
+            static const char* gain[] = {traits::NERVOUS, traits::PESSIMIST, traits::MEEK};
+            bool done = false;
+            for (const char* trait : lose) {
+                if (girl.has_active_trait(trait)) {
+                    girl.lose_trait(trait);
+                    ss << "Torture has broken something in her for good: she is no longer " << trait << ". ";
+                    done = true;
+                    break;
+                }
+            }
+            if (!done) {
+                const char* trait = gain[g_Dice % 3];
+                if (!girl.has_active_trait(trait)) {
+                    girl.gain_trait(trait);
+                    ss << "Torture has left its mark on her mind for good: she is now " << trait << ". ";
+                }
+            }
+        }
+        if (girl.m_TimesTortured >= BROKEN_FOR_GOOD_FROM && !girl.raw_traits().has_permanent_trait(traits::BROKEN_WILL)) {
+            girl.gain_trait(traits::BROKEN_WILL);
+            ss << "Her will is broken for good. ";
+        }
+    }
+    // a bad injury may leave scars
+    if (injured && g_Dice.percent(50)) {
+        if (girl.has_active_trait(traits::SMALL_SCARS) && !girl.has_active_trait(traits::HORRIFIC_SCARS)) {
+            girl.lose_trait(traits::SMALL_SCARS);
+            girl.gain_trait(traits::HORRIFIC_SCARS);
+            ss << "The wounds leave horrific scars. ";
+        } else if (!girl.has_active_trait(traits::HORRIFIC_SCARS) && !girl.has_active_trait(traits::SMALL_SCARS)) {
+            girl.gain_trait(traits::SMALL_SCARS);
+            ss << "The wounds leave scars. ";
+        }
+    }
+    // a slave's master may punish her; anyone else is a crime the town talks about
+    if (!girl.is_slave() || girl.is_illegal_slave()) {
+        g_Game->player().suspicion(TORTURE_SUSPICION, "torture");
+    }
+    scare_the_others(girl);
     return ss.str();
 }
 

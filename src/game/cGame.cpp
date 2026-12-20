@@ -667,6 +667,9 @@ void cGame::CheckRaid()
     ss << "The local authorities perform a bust on your operations: ";
     const int suspicion = player().suspicion();
     player().suspicion(-law::RAID_RELIEF);
+    // stage 2c: the guard looks for slaves without papers, whatever else they find
+    std::stringstream searched;
+    const int confiscated = law::search(searched);
     /*
     *    if we have a rival influencing things, it might not matter
     *    if the player is squeaky clean
@@ -679,6 +682,7 @@ void cGame::CheckRaid()
         check_druggy_girl(ss);
         // make sure the player knows why the captain is being so blatantly unfair
         ss << "On his way out the captain smiles and says that the " << rival->m_Name << " send their regards.";
+        ss << searched.str();
         push_message(ss.str(), COLOR_WARNING);
         return;
     }
@@ -687,7 +691,7 @@ void cGame::CheckRaid()
     *    he's unlikely to have anything incriminating on
     *    the premises. 20 disposition should see him
     */
-    if (g_Dice.percent(player().disposition() * 5))
+    if (confiscated == 0 && g_Dice.percent(player().disposition() * 5))
     {
         ss << "they pronounce your operation to be entirely in accordance with the law.";
         push_message(ss.str(), COLOR_POSITIVE);
@@ -739,6 +743,7 @@ void cGame::CheckRaid()
     check_druggy_girl(ss);
     // stage 2c: when the guard is really after you, they also arrest a gang on a criminal mission
     if (suspicion > law::GANG_ARREST_LEVEL) arrest_gang(ss);
+    ss << searched.str();
     push_message(ss.str(), COLOR_WARNING);
 }
 

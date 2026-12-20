@@ -73,6 +73,8 @@ private:
 
     void setup_callbacks() override;
     void buy_building(int slot);
+    /// Stage 2c: papers for the slaves without them, at the slave market.
+    void buy_papers();
     void deposit(long amount);
     void withdraw(long amount);
     void on_lot_action(const sTownLot& lot, int action);

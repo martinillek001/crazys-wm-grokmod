@@ -17,6 +17,7 @@
 * along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 #include <sstream>
+#include "Law.h"
 #include "character/sGirl.h"
 #include "cBuilding.h"
 #include "buildings/cBuildingManager.h"
@@ -640,10 +641,9 @@ void cDungeon::OnGirlDead(sDungeonGirl& current) const {
     current.m_Reason = DUNGEON_DEAD;
     g_Game->push_message("A girl has died in the dungeon.\nHer body will be removed by the end of the week.", COLOR_WARNING);
 
-    if (g_Dice.percent(10))	// only 10% of being discovered
-    {
-        g_Game->player().suspicion(1);
-    }
+    // stage 2c: a death in the dungeon is talked about; a legal slave's less so
+    const bool legal = current.m_Girl && current.m_Girl->is_slave() && !current.m_Girl->is_illegal_slave();
+    g_Game->player().suspicion(legal ? law::DEATH_SUSPICION_LEGAL : law::DEATH_SUSPICION, "deaths in the dungeon");
     g_Game->player().disposition(-1);
     for(auto& bld : g_Game->buildings().buildings()) {
         bld->girls().apply([](sGirl& g){
