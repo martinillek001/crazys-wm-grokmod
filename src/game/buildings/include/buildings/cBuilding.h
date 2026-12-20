@@ -195,9 +195,12 @@ public:
     /// How the girls on a job bring customers to the building (stage 2a of the rebuild): each girl brings PerGirl
     /// customers a night shift and three quarters of that by day. On a Diminishing job the second girl brings half
     /// of it, the third a quarter and any further girl none, so that ten barmaids without whores bring nobody.
+    /// On an OwnCustomers job (the whore) each girl brings as many customers as she can take in a shift
+    /// (cGirls::customers_per_shift: her looks, charm, fame and stamina), by day as at night.
     struct sCustomerDraw {
         double PerGirl = 0;
         bool Diminishing = false;
+        bool OwnCustomers = false;
     };
     virtual sCustomerDraw customer_draw(JOBS job) const { return {}; }
 

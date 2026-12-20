@@ -19,6 +19,9 @@
 #include "character/cCustomers.h"
 #include "buildings/cBuilding.h"
 #include "IGame.h"
+#include "cGirls.h"
+#include "character/sGirl.h"
+#include "character/cGirlPool.h"
 #include <algorithm>
 #include <sstream>
 #include "traits/ITraitsCollection.h"
@@ -216,21 +219,29 @@ void cCustomers::GenerateCustomers(cBuilding& brothel, bool Day0Night1)
     std::stringstream ss;
     std::string daynighttime = (Day0Night1 ? "nighttime" : "daytime");
     /*
- *    Stage 2a of the rebuild: the services bring the customers, not the number of girls who live here. Each girl on a
- *    service brings 2 customers at night and 1.5 by day; on the jobs around the whores (the stripper, the barmaid) the
- *    second girl brings half of it, the third a quarter and further girls none. Resting girls and the support jobs
- *    bring nobody. Each further kind of service adds 10 %.
+ *    Stage 2a of the rebuild: the services bring the customers, not the number of girls who live here. A whore brings
+ *    as many customers as she can take in a shift (looks, charm, fame and stamina: 2 to 8); a masseuse or a dealer
+ *    brings 2 or 3 at night and three quarters of that by day; on the jobs around them (the stripper, the barmaid, the
+ *    shows) the second girl brings half of it, the third a quarter and further girls none. Resting girls and the
+ *    support jobs bring nobody. Each further kind of service adds 10 %.
  */
     double base = 1;
     int kinds = 0;
     for (int job = 0; job < NUM_JOBS; ++job) {
         auto draw = brothel.customer_draw(static_cast<JOBS>(job));
-        if (draw.PerGirl <= 0) continue;
+        if (draw.PerGirl <= 0 && !draw.OwnCustomers) continue;
         int girls = brothel.num_girls_on_job(static_cast<JOBS>(job), Day0Night1);
         if (girls <= 0) continue;
         ++kinds;
-        double per_girl = draw.PerGirl * (Day0Night1 ? 1.0 : 0.75);
-        if (draw.Diminishing) {
+        const double shift_factor = Day0Night1 ? 1.0 : 0.75;
+        double per_girl = draw.PerGirl * shift_factor;
+        if (draw.OwnCustomers) {
+            // the whore brings as many customers as she can take, by day as at night
+            brothel.girls().visit([&](const sGirl& girl) {
+                if (girl.get_job(Day0Night1) != job) return;
+                base += cGirls::customers_per_shift(girl.beauty(), girl.charisma(), girl.fame(), girl.constitution());
+            });
+        } else if (draw.Diminishing) {
             double share = 1.0;
             for (int i = 0; i < std::min(girls, 3); ++i, share /= 2) base += per_girl * share;
         } else {

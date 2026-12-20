@@ -65,6 +65,7 @@ namespace {
 }
 
 TEST_CASE("the services bring the customers, not the girls who live in the brothel (the study's example)") {
+    // a whore brings the customers she can take: a plain girl (no looks, charm or fame) takes 2, as in the study
     // 8 whores: 1 + 8 x 2
     CHECK(night_customers({{JOB_WHOREBROTHEL, 8}}) == 17);
     // 5 whores, a masseuse, a stripper and a barmaid: 1 + 6 x 2 + 2 + 2 = 17, and four kinds of service add 30 %
@@ -74,6 +75,25 @@ TEST_CASE("the services bring the customers, not the girls who live in the broth
     CHECK(night_customers({{JOB_WHOREBROTHEL, 2}, {JOB_BROTHELBARMAID, 6}}) == 9);
     // girls on free time, the cleaners and the street whores bring nobody into the brothel
     CHECK(night_customers({{JOB_RESTING, 6}, {JOB_CLEANING, 2}, {JOB_WHORESTREETS, 2}}) == 1);
+}
+
+TEST_CASE("a whore brings as many customers as she can take, by day as at night") {
+    for (bool night : {false, true}) {
+        test_game::sHeadlessGame game;
+        auto& brothel = *game.brothel;
+        auto girl = plain_girl(brothel, JOB_WHOREBROTHEL);
+        girl->set_stat(STAT_BEAUTY, 100);
+        girl->set_stat(STAT_CHARISMA, 100);
+        girl->set_stat(STAT_CONSTITUTION, 100);
+        const int takes = cGirls::customers_per_shift(girl->beauty(), girl->charisma(), girl->fame(),
+                                                      girl->constitution());
+        REQUIRE(takes == 6);
+        brothel.m_Fame = 0;
+        brothel.m_AdvertisingBudget = 0;
+        brothel.m_Filthiness = 0;
+        g_Game->customers().GenerateCustomers(brothel, night);
+        CHECK(g_Game->GetNumCustomers() == 1 + takes);
+    }
 }
 
 TEST_CASE("a barmaid serves at most ten customers a shift: without customers she earns little") {

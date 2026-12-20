@@ -62,6 +62,9 @@ void sBrothel::OnShiftPrepared(bool is_night) {
 cBuilding::sCustomerDraw sBrothel::customer_draw(JOBS job) const {
     switch (job) {
         case JOB_WHOREBROTHEL:
+            // the whore brings the customers she can take: with 2 a girl, as the study proposed, she had too few, and
+            // the earnings of the job analysis (PR 63) fell to a fifth
+            return {0.0, false, true};
         case JOB_MASSEUSE:
             return {2.0, false};
         case JOB_BROTHELSTRIPPER:
