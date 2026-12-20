@@ -370,6 +370,21 @@
                     which earned her some extra tips.
                 </Text>
             </Group>
+            <!-- stage 2b: events of the casino's bar; the casino allows flirting and teasing, nothing more -->
+            <Text Chance="10" Priority="1" Updates="Earnings+=30">
+                A high roller fresh from a winning streak at the tables ordered the most expensive cocktail on the list
+                for his whole party. ${name} took her time mixing them, and he did not mind the price.
+            </Text>
+            <Text Level="1" Chance="12" Priority="1" Updates="Tips+=15">
+                ${name} laughed at a gambler's jokes and let him think he was charming her. He tipped like he believed it.
+            </Text>
+            <Text Level="2" Chance="8" Priority="1" Updates="Tips+=20">
+                A gambler bet his friend that ${name} would never sit on his lap. She did, just long enough to win him the
+                bet, and he shared his winnings with her.
+            </Text>
+        </Message>
+            <Message Name="event.refused">
+            <Text>${name} gave the guest a polite smile and went back to her glasses; she was not in the mood.</Text>
         </Message>
     </Messages>
 </Job>

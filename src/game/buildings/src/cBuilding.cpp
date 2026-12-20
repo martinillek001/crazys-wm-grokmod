@@ -653,7 +653,7 @@ sGirl* cBuilding::SetupMatron(bool is_night)
         } else {
             matron_candidate->m_Refused_To_Work_Day = true;
         }
-        m_Fame -= matron_candidate->fame();
+        change_fame(-(matron_candidate->fame()));
         ss << "${name} refused to work as the " << get_job_name(m_MatronJob) << ".";
         matron_candidate->AddMessage(ss.str(), EImageBaseType::PROFILE, EVENT_NOWORK);
         return nullptr;
@@ -669,7 +669,7 @@ sGirl* cBuilding::SetupMatron(bool is_night)
         // She does not get paid for the first shift and gets docked some pay from the second shift if she refused once
         if (is_night) totalGold /= 3;
 
-        m_Fame += matron_candidate->fame();
+        change_fame(matron_candidate->fame());
         ss << "${name} earned a total of " << totalGold << " gold directly from you. She gets to keep it all.";
         matron_candidate->AddMessage(ss.str(), EImageBaseType::PROFILE, sum);
         return matron_candidate;
@@ -1679,6 +1679,19 @@ std::shared_ptr<sGirl> cBuilding::meet_girl() const
         girl->TriggerEvent(m_MeetGirlData.Event);
     }
     return girl;
+}
+
+int cBuilding::event_level_cap() const {
+    switch (m_Type) {
+        case BuildingType::BROTHEL:
+        case BuildingType::HOUSE:
+        case BuildingType::STUDIO:
+            return 4;
+        case BuildingType::CASINO:
+            return 2;
+        default:
+            return 1;
+    }
 }
 
 void cBuilding::EndWeek() {

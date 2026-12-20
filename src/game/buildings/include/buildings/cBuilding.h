@@ -156,6 +156,8 @@ public:
     int                m_MiscCustomers = 0;            // customers used for temp purposes but must still be taken into account
 
     unsigned char    m_Fame = 0;                        // How famous this brothel is
+    /// Changes its fame, which stays between 0 and 255 (it used to wrap around: 0 - 2 made a brothel famous).
+    void change_fame(int amount) { m_Fame = (unsigned char)std::max(0, std::min(255, int(m_Fame) + amount)); }
     unsigned short   m_Happiness   = 0;                // av. % happy customers last week
     int              m_NumRooms    = 0;                // How many rooms it has
     int              m_MaxNumRooms = 0;                // How many rooms it can have
@@ -207,6 +209,10 @@ public:
     /// The customers that came this shift, which the jobs with a capacity share; -1 where the building has no
     /// customers of its own.
     virtual int shift_customers() const { return -1; }
+
+    /// The highest intensity level of the events in this building (`Level` of the job texts, see willingness.h):
+    /// the brothel, the house and the studio 4 (sex), the casino 2 (teasing, a lap dance), the others 1 (flirt).
+    int event_level_cap() const;
 
     // this is called for when the player tries to meet a new girl at this location
     bool CanEncounter() const;

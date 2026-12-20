@@ -192,6 +192,23 @@
                 </Text>
             </Group>
             <Text Priority="-1"/>
+            <!-- stage 2b: events of the brothel's stage and its back rooms -->
+            <Text Level="4" Act="sex" Chance="8" Priority="1" Updates="Tips+=60">
+                A customer paid for a private dance in the back room. The dance did not stay a dance for long, and he paid
+                for everything that came after it too.
+            </Text>
+            <Text Level="3" Act="mast" Chance="8" Priority="1" Updates="Tips+=35">
+                ${name} ended her number lying on the stage, touching herself until she came in front of the whole room.
+                The applause was loud, and the coins came flying.
+            </Text>
+            <Text Level="3" Act="oral" Chance="6" Priority="1" Updates="Tips+=30">
+                Between her sets ${name} spent an hour at the glory hole behind the stage. The customers on the other side
+                never saw her face, but they paid well for her mouth.
+            </Text>
+            <Text Level="4" Act="lesbian" Chance="5" Priority="1" Updates="Tips+=40">
+                ${name} pulled a woman from the audience on the stage and kissed her, and the show went on from there. The
+                room had never been so quiet, nor so generous.
+            </Text>
         </Message>
 
         <!-- the stage show (what the peep show used to be) -->
@@ -314,6 +331,9 @@
             <Text>
                 Trying to give her best, ${name} gave a poor performance.
             </Text>
+        </Message>
+            <Message Name="event.refused">
+            <Text>${name} shook her head at the offer and went on with her dance; she would not go that far.</Text>
         </Message>
     </Messages>
 </Job>

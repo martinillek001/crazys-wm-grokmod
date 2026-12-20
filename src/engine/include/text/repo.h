@@ -40,6 +40,17 @@ public:
     virtual void TriggerEvent(const std::string& name) const = 0;
     virtual void SetVariable(const std::string& name, int value) const = 0;
     virtual void SetVariable(const std::string& name, std::string value) const = 0;
+
+    // events with an intensity level (`Level="0..4"`) and a sexual act (`Act="oral"`), see the job texts
+    /// Whether an event of this intensity level may happen here at all, e.g. the cap of the building.
+    virtual bool AllowsLevel(int level) const { return true; }
+    /// Whether she can do this act at all, e.g. no sex for a virgin.
+    virtual bool AllowsAct(const std::string& act) const { return true; }
+    /// Asks her for the event that was chosen; false if she refuses it. Then the event's updates do not happen and
+    /// the refusal text replaces it.
+    virtual bool Consents(int level, const std::string& act) const { return true; }
+    /// She does the act of the chosen event.
+    virtual void PerformAct(const std::string& act) const {}
 };
 
 ///! \brief Base class for all actions that may be triggered.

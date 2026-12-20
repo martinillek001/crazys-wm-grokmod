@@ -304,6 +304,19 @@
             <Text Chance="20" Condition="stat:Beauty>85" Updates="Tips+=25">
                 Stunned by her beauty a customer left her a great tip.
             </Text>
+            <!-- stage 2b: events of the casino's entertainer -->
+            <Text Chance="10" Priority="1" Updates="Tips+=15">
+                ${name} pulled a gambler's lost ring out of his own drink. The table roared, and he tipped her twice: once
+                for the trick and once for the ring.
+            </Text>
+            <Text Condition="Performance<150" Chance="8" Updates="Earnings-=20">
+                ${name} told a joke about the nobility to a table that turned out to be full of it. They paid for their
+                drinks and left without another bet.
+            </Text>
+            <Text Condition="Performance>175" Chance="10" Updates="stat:Fame+=2">
+                People are starting to come to the casino just to see ${name}'s show; tonight there was a line at the door
+                before she even started.
+            </Text>
         </Message>
     </Messages>
 </Job>

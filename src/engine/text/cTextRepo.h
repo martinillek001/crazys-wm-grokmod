@@ -43,12 +43,20 @@ public:
     void add_entry(std::unique_ptr<TextGroup> group);
     void add_entry(std::unique_ptr<ICondition> conds, std::unique_ptr<IAction> actions, int priority, int chance, std::string text);
 
-    const std::string& get_text(const IInteractionInterface& lookup) const;
+    /// The text for this lookup. If the chosen entry is an event she refuses, `refusal` (or a default text) is used.
+    const std::string& get_text(const IInteractionInterface& lookup, const TextGroup* refusal = nullptr) const;
+
+    /// The intensity level (0 for none) and the sexual act (empty for none) of this entry.
+    void set_event(int level, std::string act) { m_Level = level; m_Act = std::move(act); }
+    int level() const { return m_Level; }
+    const std::string& act() const { return m_Act; }
 private:
     std::unique_ptr<ICondition> m_Condition;
     std::unique_ptr<IAction> m_Action;
     int         m_Priority;
     int         m_Chance;
+    int         m_Level = 0;
+    std::string m_Act;
 
     using group_ptr = std::unique_ptr<TextGroup>;
     std::variant<std::vector<group_ptr>, std::string> m_Contents;

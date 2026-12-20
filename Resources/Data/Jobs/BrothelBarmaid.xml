@@ -83,11 +83,11 @@
             <Text>${name} refused to be a barmaid in your brothel to${shift}</Text>
         </Message>
         <Message Name="event.nympho">
-            <Text>
+            <Text Level="4" Act="sex">
                 ${name} dragged one of the less sober clients outside into a back alley and ordered him to fuck her senseless against a wall.
                 After the deed, the poor fellow passed out and ${name} returned to her job as if nothing happened.
             </Text>
-            <Text Updates="Tips+=50">
+            <Text Level="4" Act="sex" Updates="Tips+=50">
                 ${name} spotted a relatively good-looking guy walking into the bathroom alone.
                 She followed him inside, and as he tried to exit the bathroom stall, he got pushed back in by her.
                 ${name} didn't waste any time and in a matter of seconds was vigorously fucking the client.
@@ -172,6 +172,23 @@
                 </Text>
             </Group>
             <Text Priority="-1"/>
+            <!-- stage 2b: events of the brothel's bar, with their intensity level (Level) and sexual act (Act) -->
+            <Text Level="2" Chance="10" Priority="1" Updates="Tips+=20">
+                A table of regulars kept banging their mugs on the table until ${name} gave in, pulled down her top and
+                flashed her breasts. The coins they threw on the bar paid well for the show.
+            </Text>
+            <Text Level="2" Chance="8" Priority="1" Updates="Tips+=15;Earnings+=10">
+                A customer bet his friends that ${name} could carry a glass between her breasts without spilling a drop.
+                She could. He drank it from there, paid for the whole round and tipped her for the delivery.
+            </Text>
+            <Text Level="3" Chance="10" Condition="stat:Lactation>40" Updates="Tips+=25">
+                A customer asked for milk in his coffee, "straight from the source". ${name} leaned over the bar and gave
+                him what he asked for while the others cheered.
+            </Text>
+            <Text Level="4" Act="sex" Chance="6" Priority="1" Updates="Tips+=40">
+                Business was slow, and one of the regulars kept whispering offers across the bar. In the end ${name}
+                pulled him down behind the counter for a quickie, and came back up with her hair a mess and a fat tip.
+            </Text>
         </Message>
 
         <!-- the tables (what the strip club waitress used to do) -->
@@ -353,6 +370,9 @@
                 </Text>
             </Group>
             <Text Priority="-1"/>
+        </Message>
+            <Message Name="event.refused">
+            <Text>${name} laughed it off and would not go that far. The customer kept his money.</Text>
         </Message>
     </Messages>
 </Job>

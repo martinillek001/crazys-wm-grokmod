@@ -296,6 +296,19 @@
             <Text Condition="Idol" Chance="25" Updates="Wages+=10;Tips+=20">
                 A group of ${name}'s fans came to listen to her sing, leaving good tips behind.
             </Text>
+            <!-- stage 2b: events of the casino's singer -->
+            <Text Condition="Performance>125" Chance="12" Updates="Tips+=20">
+                The guests would not let ${name} leave the stage and called for an encore. She sang them two, and the
+                tips paid for both.
+            </Text>
+            <Text Chance="10" Priority="1" Updates="Tips+=25">
+                A gentleman paid ${name} to sing a love song for a lady at his table. Whatever she answered him, he left
+                a generous tip for the singer.
+            </Text>
+            <Text Chance="5" Priority="1" Updates="Earnings-=15">
+                ${name} woke up hoarse and croaked through her set. The guests drifted from the stage to the door earlier
+                than usual.
+            </Text>
         </Message>
     </Messages>
 </Job>

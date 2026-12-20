@@ -348,18 +348,20 @@ TEST_CASE("the school: a teacher teaches four students up to her own value; with
     g_Game->gold().misc_credit(10000);
 
     auto student = [&](int value) {
-        auto girl = plain_girl(school, JOB_ETIQUETTE);
-        girl->set_stat(STAT_REFINEMENT, value);
-        girl->set_stat(STAT_CHARISMA, value);
+        auto girl = plain_girl(school, JOB_DANCE);
+        girl->set_stat(STAT_AGILITY, value);
+        girl->set_stat(STAT_BEAUTY, value);
         return girl;
     };
+    // the dance course: agility and beauty do not drift during the week (refinement and confidence do, with your
+    // disposition), so what she has is what she learned
     auto learned = [](const sGirl& girl, int before) {
-        return girl.get_stat(STAT_REFINEMENT) + girl.get_stat(STAT_CHARISMA) - 2 * before;
+        return girl.get_stat(STAT_AGILITY) + girl.get_stat(STAT_BEAUTY) - 2 * before;
     };
 
     SUBCASE("four students a shift with the teacher, the fifth with a tutor") {
         auto teacher = plain_girl(school, JOB_TEACHER);
-        for (auto stat : {STAT_REFINEMENT, STAT_CHARISMA, STAT_INTELLIGENCE}) teacher->set_stat(stat, 90);
+        for (auto stat : {STAT_AGILITY, STAT_BEAUTY, STAT_INTELLIGENCE}) teacher->set_stat(stat, 90);
         std::vector<std::shared_ptr<sGirl>> students;
         for (int i = 0; i < 5; ++i) students.push_back(student(30));
         g_Game->NextWeek();
@@ -382,7 +384,7 @@ TEST_CASE("the school: a teacher teaches four students up to her own value; with
     }
     SUBCASE("a teacher teaches up to her own value") {
         auto teacher = plain_girl(school, JOB_TEACHER);
-        for (auto stat : {STAT_REFINEMENT, STAT_CHARISMA, STAT_INTELLIGENCE}) teacher->set_stat(stat, 50);
+        for (auto stat : {STAT_AGILITY, STAT_BEAUTY, STAT_INTELLIGENCE}) teacher->set_stat(stat, 50);
         auto girl = student(50);
         g_Game->NextWeek();
         CHECK(events_with(*girl, "has nothing more to teach") == 2);
@@ -397,7 +399,7 @@ TEST_CASE("the school: a teacher teaches four students up to her own value; with
     }
     SUBCASE("above 70 she learns half as fast") {
         auto teacher = plain_girl(school, JOB_TEACHER);
-        for (auto stat : {STAT_REFINEMENT, STAT_CHARISMA, STAT_INTELLIGENCE}) teacher->set_stat(stat, 100);
+        for (auto stat : {STAT_AGILITY, STAT_BEAUTY, STAT_INTELLIGENCE}) teacher->set_stat(stat, 100);
         auto girl = student(80);
         g_Game->NextWeek();
         CHECK(events_with(*girl, "hired a tutor") == 0);

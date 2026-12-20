@@ -1001,18 +1001,10 @@ void BrothelBarmaid::JobProcessing(sGirl& girl, cGirlShift& shift) const {
         shift.add_text("event.grab-boob");
     }
 
+    // her own idea; the texts are events of level 4 with the act "sex", which do the rest (see EventActs.h)
     if ((girl.any_active_trait({traits::NYMPHOMANIAC, traits::SUCCUBUS})) && girl.lust() > 80 && shift.chance(20) &&
-        !is_virgin(girl) && likes_men(girl)) {
+        likes_men(girl)) {
         shift.add_text("event.nympho");
-        shift.set_image(EImageBaseType::VAGINAL);
-        girl.lust_release_regular();
-        girl.normalsex(1);
-        sCustomer Cust = g_Game->GetCustomer(*girl.m_Building);
-        Cust.m_Amount = 1;
-        if (!girl.calc_pregnancy(Cust, 1.0)) {
-            g_Game->push_message(girl.FullName() + " has gotten pregnant.", 0);
-        }
-        girl.m_NumCusts++;
     }
 
     //enjoyed the work or not
@@ -1071,10 +1063,10 @@ void BrothelBarmaid::ServeTables(sGirl& girl, cGirlShift& shift) const {
     // earnings by performance (the job analysis)
     shift.data().Earnings += performance_income(shift);
     if (shift.performance() >= 245) {
-        shift.building().m_Fame += 5;
+        shift.building().change_fame(5);
     } else if (shift.performance() < 70) {
         shift.building().m_Happiness -= 5;
-        shift.building().m_Fame -= 5;
+        shift.building().change_fame(-5);
     }
 
     //try and add randomness here
@@ -1530,10 +1522,10 @@ void CasinoStripper::JobProcessing(sGirl& girl, cGirlShift& shift) const {
     // earnings by performance (the job analysis)
     shift.data().Earnings += performance_income(shift);
     if (shift.performance() >= 245) {
-        shift.building().m_Fame += 5;
+        shift.building().change_fame(5);
     } else if (shift.performance() < 70) {
         shift.building().m_Happiness -= 5;
-        shift.building().m_Fame -= 5;
+        shift.building().change_fame(-5);
     }
 
     shift.add_text("event.post");

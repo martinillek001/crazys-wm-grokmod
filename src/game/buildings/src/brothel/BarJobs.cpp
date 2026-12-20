@@ -283,7 +283,7 @@ void cBarMaidJob::JobProcessing(sGirl& girl, cGirlShift& shift) const {
     //    Finish the shift            //
 
     brothel.m_Happiness += Bhappy;
-    brothel.m_Fame += Bfame;
+    brothel.change_fame(Bfame);
     brothel.m_Filthiness += Bfilth;
 }
 
@@ -437,7 +437,7 @@ void cBarPianoJob::JobProcessing(sGirl& girl, cGirlShift& shift) const {
     if (shift.chance(shift.building().m_Filthiness / 50))
     {
         ss << "Soon after she started her set, some rats jumped out of the piano and fled the building. Patrons could be heard laughing.";
-        shift.building().m_Fame -= shift.uniform(0, 1);            // 0 to -1
+        shift.building().change_fame(-(shift.uniform(0, 1)));            // 0 to -1
     }
     ss << "\n \n";
 
@@ -538,7 +538,7 @@ void cBarSingerJob::JobProcessing(sGirl& girl, cGirlShift& shift) const
 
     shift_enjoyment(shift);
 
-    shift.building().m_Fame += fame;
+    shift.building().change_fame(fame);
     shift.building().m_Happiness += happy;
 }
 

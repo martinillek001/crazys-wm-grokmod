@@ -193,6 +193,19 @@
                 </Text>
             </Group>
             <Text Priority="-1"/>
+            <!-- stage 2b: events of the casino's stage, where nothing goes further than a lap dance -->
+            <Text Level="1" Chance="10" Priority="1" Updates="Tips+=25">
+                A party of young nobles booked ${name} for a dance at their table in the VIP corner. She kept their eyes
+                on her and their glasses full, and they paid like nobles.
+            </Text>
+            <Text Level="2" Chance="10" Priority="1" Updates="Tips+=30">
+                A high roller wanted ${name} in his lap while he played. Luck stayed with him the whole dance, and he gave
+                her a share of the pot for it.
+            </Text>
+            <Text Chance="8" Priority="1" Updates="Tips+=10">
+                A guest decided a lap dance should go further and grabbed for more. Security walked him out before
+                ${name} had to say a word, and the guests at the next tables tipped her for her calm.
+            </Text>
         </Message>
 
         <Message Name="lapdance.great">
@@ -241,6 +254,9 @@
             <Text>
                 ${name} doesn't seem to understand the real money in stripping is selling private dances.
             </Text>
+        </Message>
+            <Message Name="event.refused">
+            <Text>${name} smiled the offer away and kept to the stage; she was not in the mood tonight.</Text>
         </Message>
     </Messages>
 </Job>

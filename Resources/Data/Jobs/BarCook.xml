@@ -355,6 +355,23 @@
                 competent chef. ${name} is blind, however, so she.. and also the customers.. may be surprised to find
                 out what ends up in the food.
             </Text>
+            <!-- stage 2b: events of the casino's kitchen -->
+            <Text Condition="Performance>150" Chance="10" Updates="Earnings+=20;stat:Fame+=1">
+                ${name}'s roast became the talk of the tables tonight. Guests who came only to eat stayed to play, and
+                some of them asked for the cook by name.
+            </Text>
+            <Text Condition="Performance<100" Chance="10" Updates="Earnings-=20;Filth+=10">
+                Something in ${name}'s fish stew was off. Half a table spent the evening in the privy, and the rest left
+                early without paying for their drinks.
+            </Text>
+            <Text Condition="Performance>125" Chance="5" Updates="Tips+=40">
+                A merchant liked ${name}'s sauce so much that he offered to buy the recipe. She sold him a version of it,
+                one spice short of the real thing.
+            </Text>
+            <Text Chance="8" Priority="1" Updates="Earnings-=15">
+                The kitchen ran out of meat in the middle of the evening, and you paid a butcher's boy extra to run more
+                over before the guests noticed.
+            </Text>
         </Message>
     </Messages>
 </Job>

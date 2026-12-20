@@ -239,6 +239,19 @@
                     Feeling bad about it as she played so well, they left a good tip.
                 </Text>
             </Group>
+            <!-- stage 2b: events of the casino's piano -->
+            <Text Chance="15" Priority="1" Updates="Tips+=15">
+                A guest sent ${name} a coin and a note with the name of a song. She knew it, and the coins kept coming
+                with more notes all evening.
+            </Text>
+            <Text Chance="8" Priority="1" Updates="Earnings-=15">
+                The damp got into the piano again, and ${name} could hear every wrong string. You paid a tuner to come in
+                the middle of the evening.
+            </Text>
+            <Text Condition="Performance>100" Chance="10" Updates="Earnings+=25">
+                ${name} noticed a gambler on a winning streak and played faster and brighter with every hand he won.
+                The whole table caught the mood and kept betting.
+            </Text>
         </Message>
     </Messages>
 </Job>
