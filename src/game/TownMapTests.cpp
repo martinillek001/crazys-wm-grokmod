@@ -322,13 +322,8 @@ TEST_CASE("the town map shows who owns what") {
     CHECK(info("golden_rose").title == "The Golden Rose");
     CHECK(info("player_house").state == ETownLotState::OWNED);
     CHECK_FALSE(info("player_house").active);
-    // the next brothel is for sale, the ones after it do not show yet
-    CHECK(info("brothel_2").state == ETownLotState::LOCKED);
-    CHECK(info("brothel_2").price == "10,000");
-    const int missing = 30 - g_Game->gang_manager().GetNumBusinessExtorted();
-    CHECK(info("brothel_2").lock_text == "Needs " + std::to_string(missing) + " more businesses");
-    CHECK_FALSE(info("brothel_2").requirement.empty());
-    CHECK_FALSE(info("brothel_2").actions.front().enabled);
+    // stage 2a: the town sells no more brothels
+    CHECK(info("brothel_2").state == ETownLotState::HIDDEN);
     CHECK(info("brothel_3").state == ETownLotState::HIDDEN);
     CHECK(info("brothel_7").state == ETownLotState::HIDDEN);
     CHECK(info("bank").state == ETownLotState::SERVICE);
@@ -336,16 +331,26 @@ TEST_CASE("the town map shows who owns what") {
     CHECK(info("city_gate").badges.size() == 1);
     ui.save("town_map_overview");
 
-    SUBCASE("with the gold and the businesses, a building is for sale") {
+    SUBCASE("with the gold, a building is for sale: no building needs extorted businesses any more") {
         g_Game->gold().misc_credit(20000);
-        g_Game->gang_manager().NumBusinessExtorted(16 - g_Game->gang_manager().GetNumBusinessExtorted());
+        g_Game->gang_manager().NumBusinessExtorted(-g_Game->gang_manager().GetNumBusinessExtorted());
         ui.town->init(false);
-        CHECK(info("centre").state == ETownLotState::FOR_SALE);
+        CHECK(info("centre").state == ETownLotState::FOR_SALE);     // the casino, 15,000
+        CHECK(info("centre").title == "Casino");
+        CHECK(info("centre").price == "15,000");
+        CHECK(info("clinic").price == "15,000");
         CHECK(info("farm").state == ETownLotState::FOR_SALE);
         CHECK(info("arena").state == ETownLotState::FOR_SALE);
-        CHECK(info("studio").state == ETownLotState::LOCKED);       // needs 20 businesses
-        CHECK(info("brothel_2").state == ETownLotState::LOCKED);    // needs 30 businesses
+        CHECK(info("studio").state == ETownLotState::FOR_SALE);
+        CHECK(info("clinic").state == ETownLotState::FOR_SALE);
+        CHECK(info("brothel_2").state == ETownLotState::HIDDEN);
         CHECK(info("centre").actions.front().enabled);
+    }
+    SUBCASE("without the gold, a building is locked and says how much is missing") {
+        g_Game->gold().misc_debit(g_Game->gold().ival());
+        ui.town->init(false);
+        CHECK(info("studio").state == ETownLotState::LOCKED);
+        CHECK(info("studio").lock_text == "Needs 20,000 more gold");
     }
     SUBCASE("badges show what needs attention") {
         ui.brothel->m_Filthiness = 80;
@@ -496,17 +501,18 @@ TEST_CASE("buying and visiting from the town map") {
     ui.map().camera().ZoomAt(0.75f, 960, 560, 0);
 
     SUBCASE("a locked building cannot be bought, the card says why") {
-        ui.map().CenterOnLot(ui.lot("brothel_2"));
-        ui.click(ui.on("brothel_2"));
-        REQUIRE(ui.map().Selected() == ui.lot("brothel_2"));
+        g_Game->gold().misc_debit(g_Game->gold().ival());
+        ui.town->init(false);
+        ui.map().CenterOnLot(ui.lot("studio"));
+        ui.click(ui.on("studio"));
+        REQUIRE(ui.map().Selected() == ui.lot("studio"));
         ui.save("town_map_card_locked");
         ui.press(SDLK_RETURN);
-        CHECK(g_Game->buildings().num_buildings(BuildingType::BROTHEL) == 1);
+        CHECK(g_Game->buildings().num_buildings(BuildingType::STUDIO) == 0);
         CHECK(ui.top() == "Town");
     }
     SUBCASE("the card's button buys a building at once") {
         g_Game->gold().misc_credit(20000);
-        g_Game->gang_manager().NumBusinessExtorted(16 - g_Game->gang_manager().GetNumBusinessExtorted());
         ui.town->init(false);
         ui.map().CenterOnLot(ui.lot("arena"));
         // a double click on a building for sale only opens its card

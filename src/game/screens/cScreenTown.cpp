@@ -53,6 +53,8 @@ struct static_brothel_data {
 };
 
 // stats of each brothel: price to buy, starting rooms, maximum rooms, required # of businesses owned
+// Stage 2a: no building needs extorted businesses any more, and the brothels after the first are no longer for sale (a
+// later stage lets the player take them over from the rivals); the prices follow how long a building takes to pay off.
 static static_brothel_data brothel_data[] = {
         { 0, 0, 20, 200, "Brothel0.jpg", BuildingType::BROTHEL},
         { 10000, 30, 25, 250, "Brothel1.jpg", BuildingType::BROTHEL},
@@ -62,10 +64,10 @@ static static_brothel_data brothel_data[] = {
         { 300000, 170, 50, 500, "Brothel5.jpg", BuildingType::BROTHEL },
         { 1000000, 220, 80, 600, "Brothel6.jpg", BuildingType::BROTHEL },
         { 15000, 0, 20, 200, "Centre.jpg", BuildingType::CASINO },
-        { 10000, 10, 20, 200, "Farm.png", BuildingType::FARM },
-        { 15000, 15, 20, 200, "Arena.png", BuildingType::ARENA },
-        { 20000, 20, 20, 200, "Movies.jpg", BuildingType::STUDIO },
-        { 25000, 25, 20, 200, "Clinic.jpg", BuildingType::CLINIC }
+        { 10000, 0, 20, 200, "Farm.png", BuildingType::FARM },
+        { 15000, 0, 20, 200, "Arena.png", BuildingType::ARENA },
+        { 20000, 0, 20, 200, "Movies.jpg", BuildingType::STUDIO },
+        { 15000, 0, 20, 200, "Clinic.jpg", BuildingType::CLINIC }
 };
 
 namespace {
@@ -320,6 +322,8 @@ sTownLotInfo cScreenTown::lot_info(const sTownLot& lot) const
         }
         // brothels are bought in order: only the next one is for sale
         if (owned < num) return info;
+        // stage 2a: the town sells no more brothels (a later stage lets you take them over from the rivals)
+        if (type == BuildingType::BROTHEL) return info;
 
         auto text = type_text(type);
         const long gold = g_Game->gold().ival();
@@ -589,7 +593,8 @@ void cScreenTown::buy_building(int slot)
 {
     static_brothel_data* data = brothel_data + slot;
     // the card showed the price, the rooms and the requirements; its button only works if they are met
-    if (!g_Game->gold().afford(data->price) || g_Game->gang_manager().GetNumBusinessExtorted() < data->business) {
+    if (!g_Game->gold().afford(data->price) || g_Game->gang_manager().GetNumBusinessExtorted() < data->business ||
+        data->data.type == BuildingType::BROTHEL) {
         m_Map->Refresh();
         return;
     }
@@ -609,6 +614,9 @@ void cScreenTown::buy_building(int slot)
             bought(building);
         }, "", "Enter a name for your new brothel.");
     } else {
+        // the objective to buy a new building (it used to be a brothel, which the town no longer sells)
+        if (g_Game->get_objective() && g_Game->get_objective()->m_Objective == OBJECTIVE_GETNEXTBROTHEL)
+            g_Game->objective_manager().PassObjective();
         bought(init_building(data));
     }
 }
