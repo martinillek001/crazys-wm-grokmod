@@ -1,97 +1,181 @@
 <!DOCTYPE Job SYSTEM "job.dtd">
-<Job ShortName="SWtr" Title="Waitress">
+<Job ShortName="BBmd" Title="Barmaid">
     <Description>
-        She will bring drinks and food to the customers at the tables while dressed in lingerie or fetish costumes.
+        She will staff the brothel's bar in lingerie or a fetish costume, and carry the drinks to the tables.
+        The customers waiting for a girl drink while they wait, and the bolder ones pay to see more of her.
     </Description>
 
     <Config DefaultImage="Ecchi">
-        <Enjoyment BaseEnjoyment="-2" PrimaryAction="Service" SecondaryAction="Social" />
+        <Enjoyment BaseEnjoyment="-2" PrimaryAction="Social" SecondaryAction="Service"/>
         <Willingness Level="2"/>
         <!-- earnings (the job analysis): the base is what she earns in a week at grade C; a shift earns half of it
              times M(performance): E 0.25, C 1, A 2, S 3 -->
-        <Income Base="70"/>
+        <Income Base="70" Capacity="10"/>
     </Config>
 
     <Performance>
         <Factor Skill="Service" Weight="4"/>
-        <Factor Stat="Agility" Weight="2"/>
         <Factor Stat="Charisma" Weight="2"/>
         <Factor Stat="Beauty" Weight="2"/>
+        <Factor Skill="Brewing" Weight="1"/>
+        <Factor Skill="Performance" Weight="1"/>
 
-        <Mod>work.sleazywaitress</Mod>
+        <Mod>work.barmaid</Mod>
+
+        <Trait Name="Great Arse" Value="5"/>
     </Performance>
 
     <Gains XP="20" Skill="0">
         <!-- growth by practice (the job analysis): the main skill learns quickly up to 90, the others slowly up to 70 -->
         <Practice Skill="Service" Main="true"/>
-        <Practice Stat="Agility"/>
         <Practice Stat="Charisma"/>
+        <Practice Skill="Brewing"/>
         <LoseTrait Trait="Nervous">
-            <TraitChangeAmount Value="70" Chance="50">
+            <TraitChangeAmount Value="60" Chance="50">
                 <TraitChangeCondition What="Confidence" Lower="10" Upper="40"/>
             </TraitChangeAmount>
-            <Text>${name} seems to finally be getting over her Nervousness.</Text>
+            <Text>${name} seems to finally be getting over her shyness. She's not always so Nervous anymore.</Text>
         </LoseTrait>
 
         <LoseTrait Trait="Shy">
-            <TraitChangeAmount Value="50" Chance="50">
+            <TraitChangeAmount Value="40" Chance="50">
                 <TraitChangeCondition What="Confidence" Lower="0" Upper="33"/>
             </TraitChangeAmount>
-            <Text>Interacting with so many customers while wearing next to nothing
-                has allowed ${name} to finally overcome her Shyness.</Text>
+            <Text>Interacting with so many customers has allowed ${name} to finally overcome her Shyness.</Text>
         </LoseTrait>
 
         <LoseTrait Trait="Clumsy">
             <TraitChangeAmount Value="30" Chance="50" />
-            <Text>It took her breaking hundreds of dishes, and just as many reprimands,
+            <Text>It took her breaking hundreds of glasses, and just as many reprimands,
                 but ${name} has finally stopped being so Clumsy.</Text>
         </LoseTrait>
 
-        <GainTrait Trait="Charming">
-            <TraitChangeAmount Value="60" Chance="33">
-                <TraitChangeCondition What="JobPerformance" Lower="100" Upper="200"/>
-            </TraitChangeAmount>
-            <Text>${name} has been flirting with customers to try to get better tips.
-                Enough practice at it has made her quite Charming.</Text>
-        </GainTrait>
-
-        <GainTrait Trait="Waitress">
+        <GainTrait Trait="Charismatic">
             <TraitChangeAmount Value="40" Chance="50">
-                <TraitChangeCondition What="JobPerformance" Lower="150" Upper="200"/>
+                <TraitChangeCondition What="Confidence" Lower="20" Upper="50"/>
+                <TraitChangeCondition What="Performance" Lower="20" Upper="50"/>
+                <TraitChangeCondition What="Charisma" Lower="10" Upper="40"/>
             </TraitChangeAmount>
-            <Text>${name} has become an accomplished Waitress.</Text>
+            <Text>Dealing with customers at the bar and talking with them about their problems has made ${name} more Charismatic.</Text>
         </GainTrait>
 
-        <GainTrait Trait="Fleet of Foot">
+        <GainTrait Trait="Mixologist">
             <TraitChangeAmount Value="50" Chance="50">
                 <TraitChangeCondition What="JobPerformance" Lower="150" Upper="200"/>
-                <TraitChangeCondition What="Constitution" Lower="65" Upper="80"/>
             </TraitChangeAmount>
-            <Text>${name} has been dodging between tables and avoiding running into customers for so long she has become Fleet Of Foot.</Text>
+            <TraitChangeAmount Value="250" Chance="5">
+                <TraitChangeCondition What="JobPerformance" Lower="200" Upper="250"/>
+            </TraitChangeAmount>
+            <Text>Preparing so many drinks at the bar, ${name} has become quite the Mixologist.</Text>
         </GainTrait>
 
     </Gains>
 
     <Requirements>
         <Condition ForbiddenTrait="No Arms" />
-        <Condition ForbiddenTrait="No Legs" />
     </Requirements>
 
     <Messages>
         <Message Name="work">
-            <Text>
-                ${name} is instructed to work at your sleazy restaurant as a waitress.
-                She is informed that the customers here want good service,
-                but they chose this place because of the promise of attractive women in skimpy clothing.
-                If she wants to be successful, she will need to impress them with her body as well as her service.
-
-                She worked as a waitress in the strip club.
-            </Text>
+            <Text>${name} worked as a barmaid in the brothel.</Text>
         </Message>
         <Message Name="refuse">
-            <Text>${name} refused to be a waitress for the creeps in your strip club to${shift}</Text>
+            <Text>${name} refused to be a barmaid in your brothel to${shift}</Text>
         </Message>
+        <Message Name="event.nympho">
+            <Text>
+                ${name} dragged one of the less sober clients outside into a back alley and ordered him to fuck her senseless against a wall.
+                After the deed, the poor fellow passed out and ${name} returned to her job as if nothing happened.
+            </Text>
+            <Text Updates="Tips+=50">
+                ${name} spotted a relatively good-looking guy walking into the bathroom alone.
+                She followed him inside, and as he tried to exit the bathroom stall, he got pushed back in by her.
+                ${name} didn't waste any time and in a matter of seconds was vigorously fucking the client.
+                After the deed, the client made sure ${name} had a pretty hefty wad of money stuck behind her skirt.
+            </Text>
+        </Message>
+
         <Message Name="work.perfect">
+            <Text>She must be the perfect bar tender customers go on and on about her and always come to see her when she works.</Text>
+        </Message>
+
+        <Message Name="work.great">
+            <Text>She's unbelievable at this and is always getting praised by the customers for her work.</Text>
+        </Message>
+
+        <Message Name="work.good">
+            <Text>She's good at this job and gets praised by the customers often.</Text>
+        </Message>
+
+        <Message Name="work.ok">
+            <Text>She made a few mistakes but overall she is okay at this.</Text>
+        </Message>
+
+        <Message Name="work.bad">
+            <Text>She was nervous and made a few mistakes. She isn't that good at this.</Text>
+        </Message>
+
+        <Message Name="work.worst">
+            <Text>She was nervous and constantly making mistakes. She really isn't very good at this job.</Text>
+        </Message>
+
+        <Message Name="event.grab-boob">
+            A drunken patron decide to grab ${name}'s boob.
+            <Text Condition="Meek">
+                She was shocked and didn't react. The man molested her for a few minutes!
+            </Text>
+            <Text Condition="Tough">
+                She knocked him out! You could swear that she knocked a couple of his teeth out too!
+            </Text>
+            <Text Condition="Your Daughter">
+                She screamed: "Do you know who my dad is? He will have your head for this!"
+            </Text>
+            <Text Condition="Your Wife">
+                She screamed: "Do you know who my husband is? He will have your head for this!"
+            </Text>
+            <Text Condition="stat:PCLove > 80">
+                She screamed do you know who my love is? He will have your head for this!
+            </Text>
+            <Text>
+                She screamed and shook his hand off.
+            </Text>
+        </Message>
+
+        <Message Name="event.post">
+            <Text Condition="stat:Beauty>85" Chance="20" Updates="Tips+=25">
+                Stunned by her beauty a customer left her a great tip.
+            </Text>
+            <Text Condition="stat:Beauty>99" Chance="5" Updates="Tips+=50">
+                ${name} looked absolutely stunning during her shift and was unable to hide it.
+                Instead of her ass or tits, the patrons couldn't glue their eyes off her face,
+                and spent a lot more than usual on tipping her.
+            </Text>
+            <Text Condition="stat:Charisma>85" Chance="20" Updates="Tips+=35">
+                ${name} surprised a couple of gentlemen discussing some complicated issue by her
+                insightful comments when she was taking her order.
+                They decided her words were worth a heavy tip.
+            </Text>
+            <Group Condition="Pessimist" Chance="5">
+                <Text Condition="Performance > 125" Updates="Tips+=10">
+                    ${name} was in a poor mood so the patrons gave her a bigger tip to try and cheer her up.
+                </Text>
+                <Text Condition="Performance <= 125" Updates="Tips-=10">
+                    Her pessimistic mood depressed the customers making them tip less.
+                </Text>
+            </Group>
+            <Group Condition="Optimist" Chance="5">
+                <Text Condition="Performance > 125" Updates="Tips+=10">
+                    Her optimistic mood made patrons cheer up increasing the amount they tip.
+                </Text>
+                <Text Condition="Performance <= 125" Updates="Tips-=10">
+                    ${name} was in a cheerful mood but the patrons thought she needed to work more on her services.
+                </Text>
+            </Group>
+            <Text Priority="-1"/>
+        </Message>
+
+        <!-- the tables (what the strip club waitress used to do) -->
+        <Message Name="tables.perfect">
             She must be the perfect waitress customers go on and on about her and always come to see her when she works.
             <Text>
                 ${name} is amazing as a waitress, and dances about the room from table to table keeping all the customers satisfied.
@@ -108,7 +192,7 @@
                 She walks with just the right sexy strut that she is a welcome sight whenever she appears.
             </Text>
         </Message>
-        <Message Name="work.great">
+        <Message Name="tables.great">
             She's unbelievable at this and is always getting praised by the customers for her work.
             <Text>
                 ${name} is a very good waitress, and collects the orders promptly and politely.
@@ -126,7 +210,7 @@
                 brushing them repeatedly with her breasts as she sets it on the table.
             </Text>
         </Message>
-        <Message Name="work.good">
+        <Message Name="tables.good">
             She's good at this job and gets praised by the customers often.
             <Text>
                 ${name} provides satisfactory service. She tends to show up too early,
@@ -143,7 +227,7 @@
                 but she is good enough at flirting with them and occasionally grinding against them that they are distracted from the meal.
             </Text>
         </Message>
-        <Message Name="work.ok">
+        <Message Name="tables.ok">
             She made a few mistakes but overall she is okay at this.
             <Text>
                 ${name} manages to get all the food ordered and delivered,
@@ -161,7 +245,7 @@
                 and the customers show limited patience while she asks them to repeat their orders as she writes everything down.
             </Text>
         </Message>
-        <Message Name="work.bad">
+        <Message Name="tables.bad">
             She was nervous and made a few mistakes. She isn't that good at this.
             <Text>
                 ${name} is not very good at working as a waitress.
@@ -182,7 +266,7 @@
                 Almost nobody tips her.
             </Text>
         </Message>
-        <Message Name="work.worst">
+        <Message Name="tables.worst">
             She was nervous and constantly making mistakes. She really isn't very good at this job.
             <Text>
                 ${name} is really bad at serving as a waitress.
@@ -203,8 +287,7 @@
                 Nobody tips her, and most tell her that they will not come back again as long as she works here.
             </Text>
         </Message>
-
-        <Message Name="event.post">
+        <Message Name="tables.event.post">
             <Text Condition="stat:Beauty>85" Chance="20" Updates="Tips+=25">
                 Stunned by her beauty a customer left her a great tip.
             </Text>

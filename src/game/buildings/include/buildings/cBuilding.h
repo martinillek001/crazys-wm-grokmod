@@ -189,6 +189,25 @@ public:
     virtual bool handle_back_to_work(sGirl& girl, std::stringstream& ss, bool is_night)
     { return false; }
 
+    /// Whether a girl in this building can work this job: by default the jobs from m_FirstJob to m_LastJob.
+    virtual bool offers_job(JOBS job) const { return job >= m_FirstJob && job <= m_LastJob; }
+
+    /// How the girls on a job bring customers to the building (stage 2a of the rebuild): each girl brings PerGirl
+    /// customers a night shift and three quarters of that by day. On a Diminishing job the second girl brings half
+    /// of it, the third a quarter and any further girl none, so that ten barmaids without whores bring nobody.
+    /// On an OwnCustomers job (the whore) each girl brings as many customers as she can take in a shift
+    /// (cGirls::customers_per_shift: her looks, charm, fame and stamina), by day as at night.
+    struct sCustomerDraw {
+        double PerGirl = 0;
+        bool Diminishing = false;
+        bool OwnCustomers = false;
+    };
+    virtual sCustomerDraw customer_draw(JOBS job) const { return {}; }
+
+    /// The customers that came this shift, which the jobs with a capacity share; -1 where the building has no
+    /// customers of its own.
+    virtual int shift_customers() const { return -1; }
+
     // this is called for when the player tries to meet a new girl at this location
     bool CanEncounter() const;
     std::shared_ptr<sGirl> TryEncounter();
@@ -220,6 +239,8 @@ protected:
     void end_of_week_update(sGirl& girl);
 
     const IBuildingShift& shift() { return *m_Shift; }
+    /// for a building that uses what is left of its interactions at the end of a shift (the clinic's doctors)
+    IBuildingShift& running_shift() { return *m_Shift; }
 private:
     std::unordered_set<SKILLS> m_ForbiddenSexType;
 

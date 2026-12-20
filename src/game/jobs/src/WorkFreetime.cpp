@@ -27,6 +27,7 @@
 #include "cGirls.h"
 #include "cShop.h"
 #include "cJobManager.h"
+#include "FreeTime.h"
 #include "character/predicates.h"
 #include "buildings/cDungeon.h"
 #include "cGenericJob.h"
@@ -99,7 +100,6 @@ const char* event_from_ft(freetimechoice choice) {
 void WorkFreetime(sGirl& girl, bool Day0Night1, cRng& rng)
 {
     auto brothel = girl.m_Building;
-    girl.exp(100);
 
     std::stringstream ss;
 
@@ -107,7 +107,7 @@ void WorkFreetime(sGirl& girl, bool Day0Night1, cRng& rng)
     int U_Health = 10 + (girl.constitution() / 10);
     int U_Happiness = 10 + rng % 11;
     int U_Mana = 5 + girl.magic() / 5;
-    int U_EXP = 1;    // Just because!
+    int U_EXP = FREE_TIME_EXPERIENCE;
     int U_Beauty = 0;
     int U_Money = 0;
     int U_Morality = 0;
@@ -718,13 +718,13 @@ void WorkFreetime(sGirl& girl, bool Day0Night1, cRng& rng)
                 case FT_Club:
 #if 1
                 {
-                    sGirl* clubbaronduty = random_girl_on_job(g_Game->buildings(), JOB_SLEAZYBARMAID, Day0Night1);
+                    sGirl* clubbaronduty = random_girl_on_job(g_Game->buildings(), JOB_BARMAID, Day0Night1);
                     std::string clubbarname = (clubbaronduty ? "Bartender " + clubbaronduty->FullName() + ""
                                                              : "the Bartender");
-                    sGirl* stripperonduty = random_girl_on_job(g_Game->buildings(), JOB_BARSTRIPPER, Day0Night1);
+                    sGirl* stripperonduty = random_girl_on_job(g_Game->buildings(), JOB_CASINOSTRIPPER, Day0Night1);
                     std::string strippername = (stripperonduty ? "Stripper " + stripperonduty->FullName() + ""
                                                                : "the Stripper");
-                    sGirl* clubwaitonduty = random_girl_on_job(g_Game->buildings(), JOB_SLEAZYWAITRESS, Day0Night1);
+                    sGirl* clubwaitonduty = random_girl_on_job(g_Game->buildings(), JOB_WAITRESS, Day0Night1);
                     std::string clubwaitname = (clubwaitonduty ? "Waitress " + clubwaitonduty->FullName() + ""
                                                                : "the Waitress");
 

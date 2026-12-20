@@ -677,7 +677,7 @@ void cBlacksmithJob::DoWorkEvents(sGirl& girl, cGirlShift& shift) const {
             else if (fire < 10) shift.add_literal(" that destroyed most of the equipment she had made.");
             else                shift.add_literal(" destroying everything she had made.");
 
-            if (fire > 5) g_Game->push_message(girl.FullName() + " accidentally started a large fire while working as a Blacksmith at the Arena.", COLOR_WARNING);
+            if (fire > 5) g_Game->push_message(girl.FullName() + " accidentally started a large fire while working as a Blacksmith at the Workshop.", COLOR_WARNING);
         }
         else if (roll_b < 30)    // injury
         {
@@ -693,14 +693,14 @@ void cBlacksmithJob::DoWorkEvents(sGirl& girl, cGirlShift& shift) const {
             if (girl.is_dead())
             {
                 shift.add_literal(" It killed her.");
-                g_Game->push_message(girl.FullName() + " was killed in an accident while working as a Blacksmith at the Arena.", COLOR_WARNING);
+                g_Game->push_message(girl.FullName() + " was killed in an accident while working as a Blacksmith at the Workshop.", COLOR_WARNING);
             }
             else shift.add_literal(".");
         }
 
         else    // unhappy
         {
-            shift.add_literal("She did not like working in the arena today.");
+            shift.add_literal("She did not like working in the workshop today.");
             girl.happiness(-shift.uniform(0, 11));
         }
     }
@@ -748,7 +748,7 @@ void cCobblerJob::DoWorkEvents(sGirl& girl, cGirlShift& shift) const {
             if (girl.is_dead())
             {
                 ss << " killing her.";
-                g_Game->push_message(girl.FullName() + " was killed in an accident while working as a Cobbler at the Arena.", COLOR_WARNING);
+                g_Game->push_message(girl.FullName() + " was killed in an accident while working as a Cobbler at the Workshop.", COLOR_WARNING);
             }
             else ss << ".";
         }
@@ -802,7 +802,7 @@ void cJewelerJob::DoWorkEvents(sGirl& girl, cGirlShift& shift) const {
             else if (fire < 10)    ss << " that destroyed most of the equipment she had made.";
             else /*          */    ss << " destroying everything she had made.";
 
-            if (fire > 5) g_Game->push_message(girl.FullName() + " accidentally started a large fire while working as a Jeweler at the Arena.", COLOR_WARNING);
+            if (fire > 5) g_Game->push_message(girl.FullName() + " accidentally started a large fire while working as a Jeweler at the Workshop.", COLOR_WARNING);
         }
         else if (roll_b < 30)    // injury
         {
@@ -818,14 +818,14 @@ void cJewelerJob::DoWorkEvents(sGirl& girl, cGirlShift& shift) const {
             if (girl.is_dead())
             {
                 ss << " killing her.";
-                g_Game->push_message(girl.FullName() + " was killed in an accident while working as a Jeweler at the Arena.", COLOR_WARNING);
+                g_Game->push_message(girl.FullName() + " was killed in an accident while working as a Jeweler at the Workshop.", COLOR_WARNING);
             }
             else ss << ".";
         }
 
         else    // unhappy
         {
-            ss << "She did not like working in the arena today.";
+            ss << "She did not like working in the workshop today.";
             girl.happiness(-shift.uniform(0, 11));
         }
     }

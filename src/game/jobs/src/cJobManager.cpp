@@ -62,8 +62,10 @@ void RegisterTrainingJobs(cJobManager& mgr);
 void RegisterArenaJobs(cJobManager& mgr);
 void RegisterCleaningJobs(cJobManager& mgr);
 void RegisterHouseJobs(cJobManager& mgr);
-void RegisterCentreJobs(cJobManager& mgr);
+void RegisterCounselingJobs(cJobManager& mgr);
 void RegisterBrothelJobs(cJobManager& mgr);
+void RegisterSchoolJobs(cJobManager& mgr);
+void RegisterWorkshopJobs(cJobManager& mgr);
 
 namespace settings {
     extern const char* WORLD_RAPE_STREETS;
@@ -93,18 +95,13 @@ void cJobManager::setup(const std::function<void(std::string)>& callback)
     JobFilters[JOBFILTER_GENERAL] = sJobFilter{"General", "General", "These are general jobs that work individually in any building."};
     register_filter(JOBFILTER_GENERAL, JOB_RESTING, JOB_BEASTCARER, {});
 
-    // - Bar Jobs
-    JobFilters[JOBFILTER_BAR] = sJobFilter{"Bar", "Bar", "These are jobs for running a bar."};
-    JobFilters[JOBFILTER_BAR].Contents.push_back(JOB_ESCORT);
-    // - Gambling Hall Jobs
-    JobFilters[JOBFILTER_GAMBHALL] = sJobFilter{"Gambling", "Gambling Hall", "These are jobs for running a gambling hall."};
-    register_filter(JOBFILTER_GAMBHALL, JOB_DEALER, JOB_WHOREGAMBHALL, {});
-    // - Sleazy Bar Jobs        // Changing all references to Strip Club, just sounds better to me and more realistic. -PP
-    JobFilters[JOBFILTER_SLEAZYBAR] = sJobFilter{"Club", "Strip Club", "These are jobs for running a Strip Club."};
-    register_filter(JOBFILTER_SLEAZYBAR, JOB_SLEAZYBARMAID, JOB_BARWHORE, {});
     // - Brothel Jobs
     JobFilters[JOBFILTER_BROTHEL] = sJobFilter{"Brothel", "Brothel", "These are jobs for running a brothel."};
     register_filter(JOBFILTER_BROTHEL, JOB_MASSEUSE, JOB_WHORESTREETS, {});
+    // - Casino Jobs (stage 2a: the old bar, gambling hall and strip club)
+    JobFilters[JOBFILTER_CASINO] = sJobFilter{"Casino", "Casino", "These are jobs for running a casino: the tables, the bar and the shows."};
+    register_filter(JOBFILTER_CASINO, JOB_CASINOMANAGER, JOB_CASINOSTRIPPER,
+                    {JOB_CLEANING, JOB_SECURITY, JOB_ADVERTISING, JOB_CUSTOMERSERVICE, JOB_RESTING});
 
     // Studio Crew
     JobFilters[JOBFILTER_STUDIOCREW] = sJobFilter{"StudioCrew", "Studio Crew", "These are jobs for running a movie studio."};
@@ -138,15 +135,12 @@ void cJobManager::setup(const std::function<void(std::string)>& callback)
     //- Arena Staff
     JobFilters[JOBFILTER_ARENASTAFF] = sJobFilter{"ArenaStaff", "Staff", "These are jobs that help run an arena."};
     JobFilters[JOBFILTER_ARENASTAFF].Contents.push_back(JOB_RESTING);
-    //- Arena Production
-    JobFilters[JOBFILTER_ARENA_PRODUCTION] = sJobFilter{"ArenaProducers", "Production", "These are jobs that produce things."};
+    //- Workshop (stage 2a: the crafts of the arena and the farm)
+    JobFilters[JOBFILTER_WORKSHOP] = sJobFilter{"Workshop", "Workshop", "These are the crafts of the workshop and its seller."};
+    register_filter(JOBFILTER_WORKSHOP, JOB_WORKSHOPMASTER, JOB_SELLER, {JOB_RESTING});
 
-    // - Community Centre Jobs
-    JobFilters[JOBFILTER_COMMUNITYCENTRE] = sJobFilter{"CommunityCentre", "Community Centre", "These are jobs for running a community centre."};
-    JobFilters[JOBFILTER_COMMUNITYCENTRE].Contents.push_back(JOB_RESTING);
-    JobFilters[JOBFILTER_COMMUNITYCENTRE].Contents.push_back(JOB_CLEANCENTRE);
     // - Counseling Centre Jobs
-    JobFilters[JOBFILTER_COUNSELINGCENTRE] = sJobFilter{"CounselingCentre", "Counseling Centre", "These are jobs for running a counseling centre."};
+    JobFilters[JOBFILTER_COUNSELINGCENTRE] = sJobFilter{"Counseling", "Therapy", "These are the counselor and the therapies of the clinic."};
     register_filter(JOBFILTER_COUNSELINGCENTRE, JOB_COUNSELOR, JOB_ANGER, {});
 
     // - Clinic Surgeries
@@ -177,6 +171,10 @@ void cJobManager::setup(const std::function<void(std::string)>& callback)
 
     JobFilters[JOBFILTER_HOUSETTRAINING] = sJobFilter{"HouseTraining", "Sex Training", "Training the girl in sexual matters."};
 
+    // - School (stage 2a: the courtesan school)
+    JobFilters[JOBFILTER_SCHOOL] = sJobFilter{"School", "School", "These are the teachers and the courses of the school: each course teaches two attributes."};
+    register_filter(JOBFILTER_SCHOOL, JOB_HEADMISTRESS, JOB_FITNESS, {JOB_RESTING});
+
     RegisterCraftingJobs(*this);
     RegisterSpecialJobs(*this);
     RegisterManagerJobs(*this);
@@ -191,8 +189,10 @@ void cJobManager::setup(const std::function<void(std::string)>& callback)
     RegisterArenaJobs(*this);
     RegisterCleaningJobs(*this);
     RegisterHouseJobs(*this);
-    RegisterCentreJobs(*this);
+    RegisterCounselingJobs(*this);
     RegisterBrothelJobs(*this);
+    RegisterSchoolJobs(*this);
+    RegisterWorkshopJobs(*this);
 
     // validate
     for(int j = JOBS::JOB_RESTING; j < JOBS::NUM_JOBS; ++j) {
@@ -270,11 +270,8 @@ bool cJobManager::is_job_Paid_Player(JOBS Job)
         Job ==    JOB_FLUFFER                ||    // Keeps the porn stars and animals aroused
         Job ==    JOB_STAGEHAND            ||    // Sets up equipment, and keeps studio clean
 
-        // - Community Centre
-        Job ==    JOB_FEEDPOOR            ||    // work in a soup kitchen
-        Job ==    JOB_COMUNITYSERVICE        ||    // Goes around town helping where they can
-        Job ==    JOB_CENTREMANAGER        ||    // work in a soup kitchen
-        Job ==    JOB_CLEANCENTRE            ||    // Goes around town helping where they can
+        // - Casino
+        Job ==    JOB_CASINOMANAGER        ||    // runs the casino
 
         //arena
         Job ==    JOB_DOCTORE                ||    //
@@ -307,18 +304,14 @@ bool cJobManager::is_job_Paid_Player(JOBS Job)
         //Job ==    JOB_BROTHELSTRIPPER        ||    // strips for customers and sometimes sex
         //Job ==    JOB_MASSEUSE            ||    // gives massages to patrons and sometimes sex
 
-        // - Gambling Hall - Using WorkHall() or WorkWhore()
-        //Job ==    JOB_WHOREGAMBHALL        ||    // looks after customers sexual needs
+        // - Casino
         //Job ==    JOB_DEALER                ||    // dealer for gambling tables
         //Job ==    JOB_ENTERTAINMENT        ||    // sings, dances and other shows for patrons
-        //Job ==    JOB_XXXENTERTAINMENT    ||    // naughty shows for patrons
-
-        // - Bar Using - WorkBar() or WorkWhore()
-        //Job ==    JOB_BARMAID                ||    // serves at the bar (requires 1 at least)
-        //Job ==    JOB_WAITRESS            ||    // waits on the tables (requires 1 at least)
-        //Job ==    JOB_STRIPPER            ||    // strips for the customers and gives lapdances
-        //Job ==    JOB_WHOREBAR            ||    // offers sexual services to customers
-        //Job ==    JOB_SINGER                ||    // sings int the bar (girl needs singer trait)
+        //Job ==    JOB_XXXENTERTAINMENT    ||    // teasing shows for patrons
+        //Job ==    JOB_BARMAID                ||    // serves at the bar
+        //Job ==    JOB_WAITRESS            ||    // waits on the tables
+        //Job ==    JOB_CASINOSTRIPPER        ||    // strips for the customers and gives lapdances
+        //Job ==    JOB_SINGER                ||    // sings in the bar (girl needs singer trait)
 
 /*
  *        Not Implemented
@@ -537,13 +530,13 @@ bool cJobManager::HandleSpecialJobs(sGirl& Girl, JOBS JobID, JOBS OldJobID, bool
         }
         g_Game->notify(ss.str(), COLOR_NEUTRAL);
     }
-    // Special Centre Jobs
-    else if (JobID == JOB_CENTREMANAGER)
+    // Special Casino Jobs
+    else if (JobID == JOB_CASINOMANAGER)
     {
-        if (Girl.m_Building->num_girls_on_job(JOB_CENTREMANAGER, Day0Night1) >0)
-            g_Game->notify(("There can be only one Centre Manager!"), COLOR_WARNING);
+        if (Girl.m_Building->num_girls_on_job(JOB_CASINOMANAGER, Day0Night1) >0)
+            g_Game->notify(("There can be only one Casino Manager!"), COLOR_WARNING);
         else
-            Girl.m_NightJob = Girl.m_DayJob = JOB_CENTREMANAGER;
+            Girl.m_NightJob = Girl.m_DayJob = JOB_CASINOMANAGER;
     }
     else if (JobID == JOB_COUNSELOR)
     {
@@ -634,6 +627,7 @@ bool cJobManager::work_related_violence(sGirl& girl, bool Day0Night1, bool stree
     float rape_chance = (float)g_Game->settings().get_percent(streets ? settings::WORLD_RAPE_STREETS : settings::WORLD_RAPE_BROTHEL);
 
     cBuilding * Brothl = girl.m_Building;
+    if (!Brothl) return false;      // she ran away during the shift
 
     // `J` adjusted this a bit so gangs spying on the girl can help also
     std::vector<sGang *> gangs_guarding = g_Game->gang_manager().gangs_watching_girls();

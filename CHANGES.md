@@ -93,6 +93,81 @@ Willingness, growth, performance and earnings of the jobs, as decided in the job
 * **Measurements.** `WhoreMasterTest -tc="measure the earnings curve of the jobs" --no-skip` prints the earnings of
   every brothel job at E, C and A; `WM_YIELD_WEEKS=50` runs the yield measurement over a year.
 
+## Rebuild, stage 2a: casino, customers, street, clinic, house, school, workshop (builds on the job analysis above)
+The jobs and buildings of the study "Velvet Crown – Studie povolání a budov" and Martin's decisions on it.
+* **Free time** gives 5 experience a shift instead of 101 (`FREE_TIME_EXPERIENCE`); resting was the best training of
+  the game (level 5 in ten weeks).
+* **The casino replaces the community centre.** New building `sCasino` (`BuildingType::CASINO`, 15000 gold) with the
+  bar, the gambling hall and the shows: casino manager, barmaid, waitress, singer, pianist, cook, dealer, entertainer,
+  XXX entertainer, escort and casino stripper. The brothel keeps the whore, the masseuse, the brothel stripper (the peep
+  show is merged into her as a stage show) and the brothel barmaid (the strip club waitress is merged into her: serving
+  tables). The hall and strip club whores are gone (they are brothel whores now). The casino stripper does at most a lap
+  dance; the sexual events stay with the brothel. Counseling and the therapies moved to the clinic; feeding the poor,
+  community service and the centre's cleaner are gone.
+* **The services bring the customers.** A whore brings as many customers as she can take in a shift (2 to 8, by her
+  looks, charm, fame and stamina); a masseuse 2 and a dealer 3 at night (three quarters by day); the jobs around them
+  (stripper, barmaid, waitress, cook, the shows) bring 2 for the first girl, 1 for the second, 0.5 for the third and
+  nothing more. Resting girls and the support jobs bring nobody. Each further kind of service adds 10 %; fame,
+  advertising and dirt count as before. The jobs around the whores and dealers have a capacity
+  (`<Income Capacity=""/>`: barmaid, waitress and cook 10, strippers 8, dealer 6, singer, pianist and entertainers 15):
+  when fewer customers come than the girls on the job can serve, they earn that share of their pay. In the casino each
+  kind of show raises the mood (+10 %, at most 30 %: more at the tables) and each kind of waitress or cook raises the
+  spending at the bar (+10 %); an escort at a table with a dealer brings half again. The study proposed 2 customers a
+  whore; that starved the whores and their earnings fell to a fifth of what the job analysis (PR 63) measured, so the
+  whore brings her own number.
+* **The street** has customers of its own (2 to 5 by looks and charm, 90 % of them poor, at 30 % of the brothel's
+  price: she serves nearly all she finds, so she earns about half of a brothel whore, 99 against 183 a week at grade
+  C) and does not take the brothel's. 5 % a shift another streetwalker chases her off her corner, 10 % a city guard takes a "fee", 5 %
+  a customer recommends her (+1 fame). The rival's men attack 2.5 % of the shifts where a gang guards the girls, 5 %
+  without. Her fame no longer counts for the brothel.
+* **The clinic** charges for the therapies (therapy and anger management 150, extreme therapy 200, rehab 250, paid when
+  they start), and a doctor with nobody to treat treats the townsfolk for 20 to 40 gold. `cBuilding::OnEndShift` was
+  never called; it is now.
+* **The temple takes donations** (town hall, once a week: 50, 200 or 500 gold). The first 200 gold give a point of
+  disposition for 25 gold, the rest for 50, and every 200 gold lower suspicion by 1.
+* **Buildings without extortion.** The casino, farm, arena, studio and clinic need no extorted businesses any more,
+  only gold; more brothels are taken from rivals, not bought. Too few businesses no longer cost security.
+* **The house onboards new girls.** Practice Skills teaches the sex skills up to 30 (and never above her skill cap, so
+  a girl at level 0 stops at 20 to 25 and is told she needs experience). With a Mistress 1 to 2 points a shift, +1 for
+  a Mistress above 100 performance, +1/-1 for Quick/Slow Learner (3 to 5 a week), and +1 enjoyment of the trained
+  activity up to 30 (+10 willingness, about one level). A Mistress always takes four girls. Alone +1 a shift.
+* **The courtesan school** (`sSchool`, `BuildingType::SCHOOL`, 10000 gold) is a neutral building for the attributes.
+  Four courses, two attributes each: etiquette (refinement, charisma), rhetoric (intelligence, confidence), dance
+  (agility, beauty) and fitness (constitution, strength). She learns the one with more room, 1 to 2 points a shift
+  (+1/-1 for Quick/Slow Learner half the time, half of it above 70), 10 % of the lessons she daydreams, 5 % she
+  excels (+1). A teacher (free girls only) takes four students a shift and teaches up to her own value; without one
+  the school hires a tutor for 25 gold a shift, who teaches up to 60. Sometimes a student and her teacher become
+  friends (+5 happiness both); a student who has learned all her teacher knows gets a ball (+3 fame). The
+  headmistress is the school's matron. The sex skills stay in the house (onboarding up to 30) and grow by work.
+* **The workshop** (`sWorkshop`, `BuildingType::WORKSHOP`, 10000 gold) takes the crafts of the arena (blacksmith,
+  cobbler, jeweler) and the farm (tailor, make items). A seller sells what four craftswomen make in her shift at the
+  usual sell price plus a tenth of her performance (at most +20 %), booked as the workshop's income; without a seller
+  the goods go to your inventory as before. The workshop master is its matron.
+* **Town lots.** The town sells no more brothels, so the school and the workshop stand on the last two brothel lots
+  (brothel_7 and brothel_6), unless an older game owns a brothel there. They have no art of their own yet: the lots
+  show the brothel buildings, the medallions and icons are those of the town hall and the shop. Their management
+  screens, the slave market and the dungeon know them.
+* **Save converter, format 2.** Hall and strip club whores become brothel whores, the peep show a brothel stripper, the
+  strip club barmaid and waitress brothel barmaids, the strip club stripper a casino stripper, the centre jobs free
+  time. Brothel girls on casino jobs move to a new casino; a girl with one casino shift stays in the brothel with free
+  time on that shift. An owned centre is sold for its value; its girls in therapy go to the clinic, the others to the
+  house. The reference save loads with 15 girls in the brothel and 7 in the casino.
+* **Save converter, format 3.** Girls who only craft in the arena or the farm move to a new workshop, which you get
+  for free; a girl with another job there on her other shift stays and gets free time on the craft's shift. The
+  reference save has neither, so it does not change.
+* **Fixed: a crash.** An addicted girl can run away with a customer in the middle of her shift; the whore went on with
+  the next customer and read her building through a null pointer.
+* **Measurement.** `WhoreMasterTest -tc="measure the yield of one more girl in a staffed brothel and casino" --no-skip`
+  puts one more slave on each job of a staffed brothel (4 whores, masseuse, stripper, barmaid, 2 cleaners) and casino
+  (3 dealers, barmaid, waitress, cook, singer, entertainer, escort, cleaner); all setups run on the same dice
+  (`cRng::seed`). Ten weeks, random new slaves (mostly grade E), gold a week she adds against resting: whore 27-51,
+  masseuse 35-55, brothel stripper 62-72, brothel barmaid 40-43, street 12-28; dealer 78-81, escort 112, XXX
+  entertainer 64-69, casino stripper 46-48, pianist 43-48, waitress 28-34, barmaid, cook, singer and entertainer
+  18-23 (measured before the street's price fell to 30 %). A building of one job measures little now (no customers
+  come for a bar without whores or dealers).
+* **Left for later:** art for the school and the workshop; the street girls still take a room; more events of their
+  own for every job.
+
 ## Features
 * **Charisma and Beauty have separate roles.** Beauty is how she looks, Charisma is how she talks and charms.
   Stripping, peep shows and the film sex scenes now weigh looks first; advertising, customer service, the hall

@@ -1,7 +1,7 @@
 <!DOCTYPE Job SYSTEM "job.dtd">
-<Job ShortName="SSrp" Title="Stripper">
+<Job ShortName="CStp" Title="Stripper">
     <Description>
-        She will strip on the tables and stage for the customers.
+        She will strip on the casino stage and sell lap dances to the gamblers. Nothing goes further than a lap dance here.
     </Description>
 
     <Config DefaultImage="Strip">
@@ -9,7 +9,7 @@
         <Willingness Level="2"/>
         <!-- earnings (the job analysis): the base is what she earns in a week at grade C; a shift earns half of it
              times M(performance): E 0.25, C 1, A 2, S 3 -->
-        <Income Base="100"/>
+        <Income Base="100" Capacity="8"/>
     </Config>
 
     <Performance>
@@ -88,22 +88,10 @@
 
     <Messages>
         <Message Name="work">
-            <Text>${name} worked as a stripper in the club.</Text>
+            <Text>${name} danced on the stage of the casino.</Text>
         </Message>
         <Message Name="refuse">
-            <Text>${name} refused to strip off in front of the creeps in your club to${shift}</Text>
-        </Message>
-        <Message Name="event.nympho">
-            <Text>
-                ${name} dragged one of the less sober clients outside into a back alley and ordered him to fuck her senseless against a wall.
-                After the deed, the poor fellow passed out and ${name} returned to her job as if nothing happened.
-            </Text>
-            <Text Updates="Tips+=50">
-                ${name} spotted a relatively good-looking guy walking into the bathroom alone.
-                She followed him inside, and as he tried to exit the bathroom stall, he got pushed back in by her.
-                ${name} didn't waste any time and in a matter of seconds was vigorously fucking the client.
-                After the deed, the client made sure ${name} had a pretty hefty wad of money stuck behind her skirt.
-            </Text>
+            <Text>${name} refused to strip off in front of the gamblers in your casino to${shift}</Text>
         </Message>
 
         <!-- TODO text sharing -->
@@ -234,7 +222,7 @@
                 Sold a VIP dance to a patron.
             </Text>
             <Text Priority="-1" Updates="Tips+=40">
-                "Sold a few lap dance.
+                Sold a few lap dances.
             </Text>
         </Message>
         <Message Name="lapdance.ok">
@@ -246,7 +234,7 @@
                 and was able to sell a lap dance.
             </Text>
             <Text Priority="-1">
-                "but wasn't able to sell any.
+                but wasn't able to sell any.
             </Text>
         </Message>
         <Message Name="lapdance.bad">

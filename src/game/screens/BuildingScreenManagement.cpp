@@ -589,14 +589,20 @@ void CBuildingManagementScreenDispatch::init(bool back)
     case BuildingType::ARENA:
         replace_window("Girl Management Arena");
         break;
-    case BuildingType::CENTRE:
-        replace_window("Girl Management Centre");
+    case BuildingType::CASINO:
+        replace_window("Girl Management Casino");
         break;
     case BuildingType::HOUSE:
         replace_window("Girl Management House");
         break;
     case BuildingType::FARM:
         replace_window("Girl Management Farm");
+        break;
+    case BuildingType::SCHOOL:
+        replace_window("Girl Management School");
+        break;
+    case BuildingType::WORKSHOP:
+        replace_window("Girl Management Workshop");
         break;
     }
 }
@@ -611,7 +617,6 @@ cScreenArenaManagement::cScreenArenaManagement() :
 {
     add_job_filter(JOBFILTER_ARENASTAFF);
     add_job_filter(JOBFILTER_ARENA);
-    add_job_filter(JOBFILTER_ARENA_PRODUCTION);
 }
 
 // --------------------------------------------------------------------
@@ -629,24 +634,29 @@ cScreenFarmManagement::cScreenFarmManagement() :
 
 
 // --------------------------------------------------------------------
-//                  Centre
+//                  School and workshop (stage 2a)
 // --------------------------------------------------------------------
 
-cScreenCentreManagement::cScreenCentreManagement() :
-        IBuildingScreenManagement(BuildingType::CENTRE, "centre_management_screen.xml")
+cScreenSchoolManagement::cScreenSchoolManagement() :
+        IBuildingScreenManagement(BuildingType::SCHOOL, "school_management_screen.xml")
 {
-    add_job_filter(JOBFILTER_COMMUNITYCENTRE);
-    add_job_filter(JOBFILTER_COUNSELINGCENTRE);
+    add_job_filter(JOBFILTER_SCHOOL);
 }
 
-std::string cScreenCentreManagement::get_job_description(EJobFilter selection)
+cScreenWorkshopManagement::cScreenWorkshopManagement() :
+        IBuildingScreenManagement(BuildingType::WORKSHOP, "workshop_management_screen.xml")
 {
-    std::stringstream jdmessage; jdmessage << job_manager().get_filter(selection).Description;
-    auto& centre = active_building();
-    if ((centre.num_girls_on_job(JOB_COUNSELOR, 0) < 1 && Num_Patients(centre, false) > 0) ||
-         (centre.num_girls_on_job(JOB_COUNSELOR, 1) < 1 && Num_Patients(centre, true) > 0))
-        jdmessage << "\n*** A Counselor is required to guide Rehab and Therapy patients. ";
-    return jdmessage.str();
+    add_job_filter(JOBFILTER_WORKSHOP);
+}
+
+// --------------------------------------------------------------------
+//                  Casino
+// --------------------------------------------------------------------
+
+cScreenCasinoManagement::cScreenCasinoManagement() :
+        IBuildingScreenManagement(BuildingType::CASINO, "casino_management_screen.xml")
+{
+    add_job_filter(JOBFILTER_CASINO);
 }
 
 // --------------------------------------------------------------------
@@ -658,13 +668,19 @@ cScreenClinicManagement::cScreenClinicManagement() :
 {
     add_job_filter(JOBFILTER_CLINICSTAFF);
     add_job_filter(JOBFILTER_CLINIC);
+    add_job_filter(JOBFILTER_COUNSELINGCENTRE);
 }
+
 
 std::string cScreenClinicManagement::get_job_description(EJobFilter selection)
 {
     std::stringstream jdmessage; jdmessage << job_manager().get_filter(selection).Description;
     if (DoctorNeeded(active_building()))
         jdmessage << "\n*** A Doctor is required to perform any surgeries. ";
+    auto& clinic = active_building();
+    if ((clinic.num_girls_on_job(JOB_COUNSELOR, 0) < 1 && Num_Patients(clinic, false) > 0) ||
+         (clinic.num_girls_on_job(JOB_COUNSELOR, 1) < 1 && Num_Patients(clinic, true) > 0))
+        jdmessage << "\n*** A Counselor is required to guide Rehab and Therapy patients. ";
     return jdmessage.str();
 }
 

@@ -1,5 +1,5 @@
 /*
- * Clinic and Community Centre treatments, run through real weeks on a headless game:
+ * Clinic treatments and therapies (the therapies moved here from the Community Centre), run through real weeks on a headless game:
  * a doctor operates on one patient per day shift, Cure Diseases works, and therapy makes progress
  * with a counselor (two patients per counselor and shift).
  */
@@ -15,7 +15,6 @@
 #include "jobs/IGenericJob.h"
 #include "buildings/cBuildingManager.h"
 #include "buildings/src/clinic/cClinic.h"
-#include "buildings/src/centre/cCentre.h"
 #include "cEvents.h"
 
 extern std::unique_ptr<IGame> g_Game;
@@ -116,10 +115,10 @@ TEST_CASE("every therapy makes progress with a counselor") {
     for (auto [job, trait] : {Case{JOB_REHAB, traits::ALCOHOLIC}, Case{JOB_THERAPY, traits::NERVOUS},
                               Case{JOB_ANGER, traits::AGGRESSIVE}, Case{JOB_EXTHERAPY, traits::BROKEN_WILL}}) {
         CAPTURE(trait);
-        TreatmentGame game(new sCentre());
-        auto& centre = *game.building;
-        add_staff(centre, JOB_COUNSELOR);
-        auto patient = add_girl(centre, job);
+        TreatmentGame game(new sClinic());
+        auto& clinic = *game.building;
+        add_staff(clinic, JOB_COUNSELOR);
+        auto patient = add_girl(clinic, job);
         patient->gain_trait(trait);
         REQUIRE(patient->has_active_trait(trait));
         REQUIRE(g_Game->job_manager().get_job(job)->IsJobValid(*patient, false).IsValid);
@@ -136,12 +135,12 @@ TEST_CASE("every therapy makes progress with a counselor") {
 }
 
 TEST_CASE("a counselor takes two patients per shift, a third one waits in therapy") {
-    TreatmentGame game(new sCentre());
-    auto& centre = *game.building;
-    add_staff(centre, JOB_COUNSELOR);
+    TreatmentGame game(new sClinic());
+    auto& clinic = *game.building;
+    add_staff(clinic, JOB_COUNSELOR);
     std::vector<std::shared_ptr<sGirl>> patients;
     for (int i = 0; i < 3; ++i) {
-        auto patient = add_girl(centre, JOB_THERAPY);
+        auto patient = add_girl(clinic, JOB_THERAPY);
         patient->gain_trait(traits::NERVOUS);
         REQUIRE(patient->has_active_trait(traits::NERVOUS));
         patients.push_back(patient);
@@ -161,7 +160,7 @@ TEST_CASE("a counselor takes two patients per shift, a third one waits in therap
 }
 
 TEST_CASE("without any counselor a patient goes back to the waiting room") {
-    TreatmentGame game(new sCentre());
+    TreatmentGame game(new sClinic());
     auto patient = add_girl(*game.building, JOB_THERAPY);
     patient->gain_trait(traits::NERVOUS);
     REQUIRE(patient->has_active_trait(traits::NERVOUS));

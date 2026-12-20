@@ -163,7 +163,7 @@ void BrothelMatronJob::DoWork(cGirlShift& shift) const {
     bool is_night = shift.is_night_shift();
     auto& brothel = shift.building();
 
-    girl.m_DayJob = girl.m_NightJob = JOB_MATRON;    // it is a full time job
+    girl.m_DayJob = girl.m_NightJob = job();    // it is a full time job
     if (is_night) return;    // and is only checked once
 
     ss << "Matron ${name} ";
@@ -346,10 +346,12 @@ void BrothelMatronJob::DoWork(cGirlShift& shift) const {
 
 void RegisterManagerJobs(cJobManager& mgr) {
     mgr.register_job(std::make_unique<BrothelMatronJob>(JOB_MATRON, "Matron.xml", "Matron"));
+    mgr.register_job(std::make_unique<BrothelMatronJob>(JOB_CASINOMANAGER, "CasinoManager.xml", "Casino Manager"));
     mgr.register_job(std::make_unique<MatronJob>(JOB_CHAIRMAN, "ClinicChairman.xml", "Clinic Chairman"));
-    mgr.register_job(std::make_unique<MatronJob>(JOB_CENTREMANAGER, "CentreManager.xml", "Centre Manager"));
     mgr.register_job(std::make_unique<MatronJob>(JOB_DOCTORE, "ArenaDoctore.xml", "Doctore"));
     mgr.register_job(std::make_unique<MatronJob>(JOB_FARMMANGER, "FarmManager.xml", "Farm Manager"));
     mgr.register_job(std::make_unique<MatronJob>(JOB_HEADGIRL, "HeadGirl.xml", "Head Girl"));
     mgr.register_job(std::make_unique<MatronJob>(JOB_EXECUTIVE, "Executive.xml", "Executive"));
+    mgr.register_job(std::make_unique<MatronJob>(JOB_HEADMISTRESS, "Headmistress.xml", "Headmistress"));
+    mgr.register_job(std::make_unique<MatronJob>(JOB_WORKSHOPMASTER, "WorkshopMaster.xml", "Workshop Master"));
 }

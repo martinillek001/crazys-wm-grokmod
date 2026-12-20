@@ -27,6 +27,9 @@
 #include "events.h"
 #include "cGirls.h"
 #include "jobs/IBuildingShift.h"
+#include "character/sGirl.h"
+#include <algorithm>
+#include <string>
 
 
 extern cRng    g_Dice;
@@ -38,11 +41,12 @@ namespace settings {
 extern const char* const CarePointsBasicId = "CarePointsBasic";
 extern const char* const CarePointsGoodId = "CarePointsGood";
 extern const char* const DoctorInteractionId = "DoctorInteraction";
+extern const char* const CounselingInteractionId = "CounselingInteraction";
 
 // // ----- Strut sClinic Create / destroy
 sClinic::sClinic() : cBuilding(BuildingType::CLINIC, "Clinic")
 {
-    m_FirstJob = JOB_GETHEALING;
+    m_FirstJob = JOB_COUNSELOR;     // stage 2a: the counselor and the therapies moved here from the centre
     m_LastJob = JOB_JANITOR;
     m_MatronJob = JOB_CHAIRMAN;
     m_MeetGirlData.Spawn = SpawnReason::CLINIC;
@@ -52,6 +56,7 @@ sClinic::sClinic() : cBuilding(BuildingType::CLINIC, "Clinic")
     declare_resource(CarePointsBasicId);
     declare_resource(CarePointsGoodId);
     declare_interaction(DoctorInteractionId);
+    declare_interaction(CounselingInteractionId);
 }
 
 sClinic::~sClinic()    = default;
@@ -131,6 +136,24 @@ void sClinic::OnEndShift(bool is_night) {
         std::stringstream msg;
         msg << "Your clinic has enough doctors for " << possible_doctor_actions << " patients. This week you requested treatment for " << total_doctor_actions << " girls.\n";
         AddMessage(msg.str(), EEventType::EVENT_BUILDING);
+    }
+
+    // stage 2a: a doctor with no patient of yours treats the townsfolk, for 20 to 40 gold a patient, more the better
+    // she is, so that the clinic is not only a cost
+    int townsfolk = 0, fees = 0;
+    while (sGirl* doctor = running_shift().RequestInteraction(DoctorInteractionId)) {
+        int performance = doctor->job_performance(JOB_DOCTOR, false);
+        int fee = std::max(20, std::min(40, 20 + performance / 10 + g_Dice % 6));
+        doctor->AddMessage("${name} had no patient of yours this shift, so she treated townsfolk and earned the clinic " +
+                           std::to_string(fee) + " gold.", EImageBaseType::PROFILE,
+                           is_night ? EVENT_NIGHTSHIFT : EVENT_DAYSHIFT);
+        ++townsfolk;
+        fees += fee;
+    }
+    if (townsfolk > 0) {
+        m_Finance.clinic_income(fees);
+        AddMessage("Your doctors treated " + std::to_string(townsfolk) + " townsfolk for " + std::to_string(fees) +
+                   " gold.", EEventType::EVENT_BUILDING);
     }
 }
 

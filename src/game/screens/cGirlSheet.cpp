@@ -447,10 +447,12 @@ namespace {
             case BuildingType::BROTHEL: return "b-brothel";
             case BuildingType::STUDIO:  return "b-studio";
             case BuildingType::ARENA:   return "b-arena";
-            case BuildingType::CENTRE:  return "b-centre";
+            case BuildingType::CASINO:  return "b-centre";
             case BuildingType::CLINIC:  return "b-clinic";
             case BuildingType::FARM:    return "b-farm";
             case BuildingType::HOUSE:   return "b-house";
+            case BuildingType::SCHOOL:  return "b-mayor";
+            case BuildingType::WORKSHOP: return "b-shop";
         }
         return "buildings";
     }

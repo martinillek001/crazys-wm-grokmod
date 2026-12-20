@@ -5,12 +5,11 @@
     </Description>
 
     <Config DefaultImage="Piano">
-        <Filter>Bar</Filter>
         <Enjoyment PrimaryAction="Performing"/>
         <Willingness Level="0"/>
         <!-- earnings (the job analysis): the base is what she earns in a week at grade C; a shift earns half of it
              times M(performance): E 0.25, C 1, A 2, S 3 -->
-        <Income Base="70"/>
+        <Income Base="70" Capacity="15"/>
     </Config>
 
     <Performance>

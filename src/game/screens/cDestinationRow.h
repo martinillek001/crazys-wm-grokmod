@@ -46,7 +46,7 @@ public:
         int index;              ///< e.g. the second brothel is 1
     };
 
-    /// The buttons named Brothel0 to Brothel6, House, Clinic, Studio, Arena, Centre and Farm, and Dungeon if it exists.
+    /// The buttons named Brothel0 to Brothel6, House, Clinic, Studio, Arena, Casino and Farm, and Dungeon if it exists.
     void add_buttons(cInterfaceWindowXML& screen);
     const std::vector<sEntry>& entries() const { return m_Entries; }
     int dungeon_button() const { return m_Dungeon; }

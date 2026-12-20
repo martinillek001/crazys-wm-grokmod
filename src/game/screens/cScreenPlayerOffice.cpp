@@ -87,9 +87,11 @@ namespace {
             case BuildingType::STUDIO:  return "Movie studio";
             case BuildingType::CLINIC:  return "Clinic";
             case BuildingType::ARENA:   return "Arena";
-            case BuildingType::CENTRE:  return "Community centre";
+            case BuildingType::CASINO:  return "Casino";
             case BuildingType::HOUSE:   return "Your house";
             case BuildingType::FARM:    return "Farm";
+            case BuildingType::SCHOOL:  return "School";
+            case BuildingType::WORKSHOP: return "Workshop";
         }
         return "Building";
     }

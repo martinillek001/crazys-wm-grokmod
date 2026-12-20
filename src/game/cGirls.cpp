@@ -852,10 +852,14 @@ std::vector<cGirls::sJobRatings> cGirls::GetJobRatings(const sGirl& girl)
     all.push_back({BuildingType::BROTHEL, "Brothel", {
         JobRating(girl, {{JOB_MATRON, '-'}, {JOB_SECURITY, '-'}, {JOB_EXPLORECATACOMBS, '-'},
                          {JOB_ADVERTISING, '-'}, {JOB_CUSTOMERSERVICE, '-'}, {JOB_BEASTCARER, '-'}, {JOB_CLEANING, '?'}}),
-        JobRating(girl, {{JOB_BARMAID, '-'}, {JOB_WAITRESS, '-'}, {JOB_SINGER, '-'}, {JOB_PIANO, '-'}, {JOB_ESCORT, '?'}}),
-        JobRating(girl, {{JOB_DEALER, '-'}, {JOB_ENTERTAINMENT, '-'}, {JOB_XXXENTERTAINMENT, '-'}, {JOB_WHOREGAMBHALL, '?'}}),
-        JobRating(girl, {{JOB_SLEAZYBARMAID, '-'}, {JOB_SLEAZYWAITRESS, '-'}, {JOB_BARSTRIPPER, '-'}, {JOB_BARWHORE, '?'}}),
-        JobRating(girl, {{JOB_MASSEUSE, '-'}, {JOB_BROTHELSTRIPPER, '-'}, {JOB_PEEP, '-'}, {JOB_WHOREBROTHEL, '?'}, {JOB_WHORESTREETS, '?'}})}});
+        JobRating(girl, {{JOB_MASSEUSE, '-'}, {JOB_BROTHELSTRIPPER, '-'}, {JOB_BROTHELBARMAID, '-'}, {JOB_WHOREBROTHEL, '?'}, {JOB_WHORESTREETS, '?'}})}});
+    if (g_Game->has_building(BuildingType::CASINO))
+    {
+        all.push_back({BuildingType::CASINO, "Casino", {
+            JobRating(girl, {{JOB_CASINOMANAGER, '-'}, {JOB_DEALER, '-'}, {JOB_ESCORT, '?'}}),
+            JobRating(girl, {{JOB_BARMAID, '-'}, {JOB_WAITRESS, '-'}, {JOB_BARCOOK, '-'}}),
+            JobRating(girl, {{JOB_SINGER, '-'}, {JOB_PIANO, '-'}, {JOB_ENTERTAINMENT, '-'}, {JOB_XXXENTERTAINMENT, '-'}, {JOB_CASINOSTRIPPER, '-'}})}});
+    }
     if (g_Game->has_building(BuildingType::STUDIO))
     {
         // TODO the other jobs don't have a useful rating yet
@@ -868,14 +872,8 @@ std::vector<cGirls::sJobRatings> cGirls::GetJobRatings(const sGirl& girl)
     if (g_Game->has_building(BuildingType::ARENA))
     {
         all.push_back({BuildingType::ARENA, "Arena", {
-            JobRating(girl, {{JOB_DOCTORE, '-'}, {JOB_CITYGUARD, '?'}, {JOB_BLACKSMITH, '-'}, {JOB_COBBLER, '-'}, {JOB_JEWELER, '-'}}),
+            JobRating(girl, {{JOB_DOCTORE, '-'}, {JOB_CITYGUARD, '?'}}),
             JobRating(girl, {{JOB_FIGHTBEASTS, '-'}, {JOB_FIGHTARENAGIRLS, '?'}, {JOB_FIGHTTRAIN, '!'}})}});
-    }
-    if (g_Game->has_building(BuildingType::CENTRE))
-    {
-        all.push_back({BuildingType::CENTRE, "Centre", {
-            JobRating(girl, {{JOB_CENTREMANAGER, '-'}, {JOB_FEEDPOOR, '-'}, {JOB_COMUNITYSERVICE, '-'}}),
-            JobRating(girl, {{JOB_COUNSELOR, '-'}, {JOB_REHAB, '!'}, {JOB_THERAPY, '!'}, {JOB_EXTHERAPY, '!'}, {JOB_ANGER, '!'}})}});
     }
     if (g_Game->has_building(BuildingType::CLINIC))
     {
@@ -883,7 +881,8 @@ std::vector<cGirls::sJobRatings> cGirls::GetJobRatings(const sGirl& girl)
             JobRating(girl, {{JOB_CHAIRMAN, '-'}, {JOB_DOCTOR, '-'}, {JOB_NURSE, '!'}, {JOB_INTERN, '!'}}),
             JobRating(girl, {{JOB_GETHEALING, '!'}, {JOB_CUREDISEASES, '!'}, {JOB_GETABORT, '!'},
                              {JOB_COSMETICSURGERY, '!'}, {JOB_LIPO, '!'}, {JOB_BREASTREDUCTION, '!'}, {JOB_BOOBJOB, '!'},
-                             {JOB_VAGINAREJUV, '!'}, {JOB_FACELIFT, '!'}, {JOB_ASSJOB, '!'}, {JOB_TUBESTIED, '!'}, {JOB_FERTILITY, '!'}})}});
+                             {JOB_VAGINAREJUV, '!'}, {JOB_FACELIFT, '!'}, {JOB_ASSJOB, '!'}, {JOB_TUBESTIED, '!'}, {JOB_FERTILITY, '!'}}),
+            JobRating(girl, {{JOB_COUNSELOR, '-'}, {JOB_REHAB, '!'}, {JOB_THERAPY, '!'}, {JOB_EXTHERAPY, '!'}, {JOB_ANGER, '!'}})}});
     }
     if (g_Game->has_building(BuildingType::FARM))
     {
@@ -891,7 +890,18 @@ std::vector<cGirls::sJobRatings> cGirls::GetJobRatings(const sGirl& girl)
             JobRating(girl, {{JOB_FARMMANGER, '-'}, {JOB_VETERINARIAN, '-'}, {JOB_MARKETER, '-'}, {JOB_RESEARCH, '!'}, {JOB_FARMHAND, '-'}}),
             JobRating(girl, {{JOB_FARMER, '-'}, {JOB_GARDENER, '-'}, {JOB_SHEPHERD, '-'}, {JOB_RANCHER, '-'}, {JOB_CATACOMBRANCHER, '-'},
                              {JOB_BEASTCAPTURE, '-'}, {JOB_MILKER, '-'}, {JOB_MILK, '?'}}),
-            JobRating(girl, {{JOB_BUTCHER, '-'}, {JOB_BAKER, '-'}, {JOB_BREWER, '-'}, {JOB_TAILOR, '-'}, {JOB_MAKEITEM, '-'}, {JOB_MAKEPOTIONS, '-'}})}});
+            JobRating(girl, {{JOB_BUTCHER, '-'}, {JOB_BAKER, '-'}, {JOB_BREWER, '-'}, {JOB_MAKEPOTIONS, '-'}})}});
+    }
+    if (g_Game->has_building(BuildingType::SCHOOL))
+    {
+        all.push_back({BuildingType::SCHOOL, "School", {
+            JobRating(girl, {{JOB_HEADMISTRESS, '-'}, {JOB_TEACHER, '-'}})}});
+    }
+    if (g_Game->has_building(BuildingType::WORKSHOP))
+    {
+        all.push_back({BuildingType::WORKSHOP, "Workshop", {
+            JobRating(girl, {{JOB_WORKSHOPMASTER, '-'}, {JOB_SELLER, '-'}}),
+            JobRating(girl, {{JOB_BLACKSMITH, '-'}, {JOB_COBBLER, '-'}, {JOB_JEWELER, '-'}, {JOB_TAILOR, '-'}, {JOB_MAKEITEM, '-'}})}});
     }
     // House_Data += JobRating(*girl, m_JobManager.JP_PersonalBedWarmer(girl, true), "* PersonalBedWarmer");
     all.push_back({BuildingType::HOUSE, "House", {
@@ -1772,12 +1782,12 @@ void cGirls::updateHappyTraits(sGirl& girl)
                     stopper = "the Director";
                 else if (bt == BuildingType::CLINIC && girl.m_Building->num_girls_on_job(JOB_CHAIRMAN, 0) > 0)
                     stopper = "the Chairman";
-                else if (bt == BuildingType::CENTRE &&
+                else if (bt == BuildingType::CLINIC &&
                         (girl.m_DayJob == JOB_REHAB || girl.m_PrevDayJob == JOB_REHAB) &&
                         girl.m_Building->num_girls_on_job(JOB_COUNSELOR, 0) > 0)
                     stopper = "her Counselor";
-                else if (bt == BuildingType::CENTRE && girl.m_Building->num_girls_on_job(JOB_CENTREMANAGER, 0) > 0)
-                    stopper = "the Centre Manager";
+                else if (bt == BuildingType::CASINO && girl.m_Building->num_girls_on_job(JOB_CASINOMANAGER, 0) > 0)
+                    stopper = "the Casino Manager";
                 else if (bt == BuildingType::HOUSE && g_Dice.percent(50))
                     stopper = "You";
                 else if (bt == BuildingType::HOUSE &&  girl.m_Building->num_girls_on_job(JOB_HEADGIRL, 0) > 0)
@@ -2028,7 +2038,7 @@ void cGirls::GirlFucks(sGirl* girl, bool Day0Night1, sCustomer* customer, bool g
     else introtext += " her customer ";
 
     int currentjob = girl->get_job(Day0Night1);
-    if (currentjob == JOB_WHOREBROTHEL || currentjob == JOB_BARWHORE || currentjob == JOB_WHOREGAMBHALL)
+    if (currentjob == JOB_WHOREBROTHEL)
     {
         //SIN - added some variety here
         //How many options do we need for a litttle randomness below? State it here.
@@ -2110,8 +2120,6 @@ void cGirls::GirlFucks(sGirl* girl, bool Day0Night1, sCustomer* customer, bool g
     }
     else if (currentjob == JOB_WHORESTREETS)
         introtext += "to a secluded alley way.\n";
-    else if (currentjob == JOB_PEEP)
-        introtext = "";        // intro is handled in peep show job
     else
         introtext += "to a secluded spot.\n";
 
@@ -2121,8 +2129,7 @@ void cGirls::GirlFucks(sGirl* girl, bool Day0Night1, sCustomer* customer, bool g
     }
     else
     {
-        if (currentjob == JOB_PEEP){}
-        else if ((girl->has_active_trait(traits::NERVOUS) && girl->enjoyment(EActivity::FUCKING) < 10) ||
+        if ((girl->has_active_trait(traits::NERVOUS) && girl->enjoyment(EActivity::FUCKING) < 10) ||
                  girl->enjoyment(EActivity::FUCKING) < -20)
         {
             introtext += "She is clearly uncomfortable with the arrangement, and it makes the customer feel uncomfortable.\n";

@@ -24,7 +24,7 @@
 #include "IGame.h"
 #include "buildings/cBuilding.h"
 
-void WorkFreetime(sGirl& girl, bool Day0Night1, cRng& rng);
+#include "jobs/FreeTime.h"
 void WorkTorturer(sGirl& girl, bool Day0Night1, cRng& rng);
 void WorkPersonalBedWarmer(sGirl& girl, bool Day0Night1, cRng& rng);
 

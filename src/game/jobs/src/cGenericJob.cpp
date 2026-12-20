@@ -205,6 +205,10 @@ cBuilding& cGirlShift::building() {
     return *m_Data->shift().Building();
 }
 
+const cBuilding& cGirlShift::building() const {
+    return *m_Data->shift().Building();
+}
+
 int cGirlShift::tips() const {
     return m_Data->Tips;
 }

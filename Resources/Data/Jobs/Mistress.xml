@@ -1,7 +1,8 @@
 <!DOCTYPE Job SYSTEM "job.dtd">
 <Job ShortName="Msts" Title="Mistress">
     <Description>
-        She will train the other girls. This will boost the effectiveness of Practice Skills drastically.
+        She will teach up to 4 girls on Practice Skills the basics of the sex skills, up to 30. Her performance decides
+        how fast they learn.
     </Description>
 
     <Config DefaultImage="dom" Phase="Produce">
@@ -57,7 +58,7 @@
         <Message Name="work.good">
             <Text>
                 ${name} spent the ${shift} shift training other girls and generally 'motivating' your slaves.
-                She is an experienced Mistress and can train two girls at the same time.
+                She is an experienced Mistress, and her students learn quickly.
             </Text>
         </Message>
         <Message Name="slacker">

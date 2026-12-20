@@ -77,12 +77,9 @@ bool is_sex_job(JOBS job) {
     switch (job)
     {
     case JOB_XXXENTERTAINMENT:
-    case JOB_PEEP:
-    case JOB_BARSTRIPPER:
+    case JOB_CASINOSTRIPPER:
     case JOB_BROTHELSTRIPPER:
     case JOB_MASSEUSE:
-    case JOB_BARWHORE:
-    case JOB_WHOREGAMBHALL:
     case JOB_WHOREBROTHEL:
     case JOB_WHORESTREETS:
     case JOB_ESCORT:
@@ -343,9 +340,11 @@ EventRating studio_rating_default(const sGirl& g)
             case BuildingType::STUDIO:  return "Movie Studio";
             case BuildingType::CLINIC:  return "Clinic";
             case BuildingType::ARENA:   return "Arena";
-            case BuildingType::CENTRE:  return "Community Centre";
+            case BuildingType::CASINO:  return "Casino";
             case BuildingType::HOUSE:   return "House";
             case BuildingType::FARM:    return "Farm";
+            case BuildingType::SCHOOL:  return "School";
+            case BuildingType::WORKSHOP: return "Workshop";
         }
         return "Building";
     }

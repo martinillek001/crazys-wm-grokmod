@@ -4,7 +4,7 @@
         She will go to extreme therapy to get over her hardcore mental problems. (Mind Fucked, Broken Will, Sanity below -40)
     </Description>
 
-    <Therapy Duration="5" FightChance="5" Title="therapy" SuccessBonus="4">
+    <Therapy Duration="5" FightChance="5" Title="therapy" SuccessBonus="4" Price="200">
     </Therapy>
 
     <Outcomes>

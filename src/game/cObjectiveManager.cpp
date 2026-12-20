@@ -271,10 +271,16 @@ void cObjectiveManager::CreateNewObjective()
 
             case OBJECTIVE_GETNEXTBROTHEL:
             {
-                if (g_Game->buildings().num_buildings(BuildingType::BROTHEL) < 6)
+                // stage 2a: the town sells no more brothels, so the objective is one of the other buildings
+                bool can_buy = false;
+                for (auto type : {BuildingType::CASINO, BuildingType::CLINIC, BuildingType::ARENA, BuildingType::FARM,
+                                  BuildingType::STUDIO, BuildingType::SCHOOL, BuildingType::WORKSHOP}) {
+                    if (!g_Game->buildings().has_building(type)) can_buy = true;
+                }
+                if (can_buy)
                 {
 //                    ss << "The seller of a brothel is offering a bonus mystery prize to whoever buys it";
-                    ss << "Purchase a new brothel";
+                    ss << "Buy a new building";
                     if (m_Objective->m_Difficulty >= 2)
                     {
                         m_Objective->m_Limit = (g_Dice % 10) + 10;

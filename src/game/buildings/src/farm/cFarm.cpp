@@ -62,7 +62,6 @@ void sFarm::auto_assign_job(sGirl& target, std::stringstream& message, bool is_n
     JOB_BUTCHER
     JOB_BAKER
     JOB_BREWER
-    JOB_MAKEITEM
     JOB_MAKEPOTIONS
     //*/
 }

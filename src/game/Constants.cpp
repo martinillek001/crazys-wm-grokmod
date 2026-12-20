@@ -190,12 +190,10 @@ const std::array<const char*, NUM_JOBS>& get_job_names() {
     static std::array<const char*, NUM_JOBS> names {
             "Free Time", "Cleaning", "Security",
             "Advertising", "Customer Service", "Matron", "Torturer",
-            "Explore Catacombs", "Beast Carer", "Barmaid", "Waitress",
-            "Singer", "Piano", "Escort", "Bar Cook",
-            "Game Dealer", "Entertainer", "XXX Entertainer", "Hall Whore",
-            "Strip Club Barmaid", "Strip Club Waitress", "Strip Club Stripper",
-            "Strip Club Whore", "Masseuse", "Brothel Stripper", "Peep Show",
-            "Brothel Whore", "Whore on Streets",
+            "Explore Catacombs", "Beast Carer",
+            "Masseuse", "Brothel Stripper", "Brothel Barmaid", "Brothel Whore", "Whore on Streets",
+            "Casino Manager", "Barmaid", "Waitress", "Singer", "Piano", "Escort", "Bar Cook",
+            "Game Dealer", "Entertainer", "XXX Entertainer", "Casino Stripper",
             "Executive", "Director", "Market Research", "Promoter",
             "Camera Mage", "Crystal Purifier", "Fluffer",
             "Stagehand", "Action", "The Naked Chef", "Comedy", "Horror", "Music", "Teaser Video",
@@ -205,9 +203,8 @@ const std::array<const char*, NUM_JOBS>& get_job_names() {
             "Film Bestiality", "Film Bondage", "Cumslut/Bukkake", "Face-fuck",
             "Public Torture", "Film a random scene",
             "Fight Beasts", "Cage Match", "Combat Training", "Doctore",
-            "City Guard", "Blacksmith", "Cobbler", "Jeweler",
-            "Grounds Keeper", "Centre Manager", "Feed Poor",
-            "Community Service", "Clean Centre", "Counselor", "Rehab",
+            "City Guard",
+            "Grounds Keeper", "Counselor", "Rehab",
             "Therapy", "Extreme Therapy", "Anger Management", "Get Healing",
             "Cure Diseases", "Abortion", "Cosmetic Surgery",
             "Liposuction", "Breast Reduction Surgery", "Boob Job",
@@ -218,11 +215,14 @@ const std::array<const char*, NUM_JOBS>& get_job_names() {
             "Farm Hand", "Farmer", "Gardener", "Shepherd",
             "Rancher", "Catacombs Rancher", "Beast Capture", "Milker",
             "Get Milked", "Butcher", "Baker", "Brewer",
-            "Tailor", "Make Items", "Make Potions",
+            "Make Potions",
             "Head Girl", "Recruiter", "Bed Warmer", "House Cook",
             "Clean House", "Mistress", "Personal Training", "Practice Skills", "Fake Orgasm Expert",
             "SO Straight", "SO Bisexual", "SO Lesbian",
-            "House Pet", "In the Dungeon", "Runaway"
+            "House Pet",
+            "Headmistress", "Teacher", "Etiquette", "Rhetoric", "Dance", "Fitness",
+            "Workshop Master", "Blacksmith", "Cobbler", "Jeweler", "Tailor", "Make Items", "Seller",
+            "In the Dungeon", "Runaway"
     };
     return names;
 }
@@ -274,10 +274,14 @@ const char* get_building_type_name(BuildingType type) {
             return "Farm";
         case BuildingType::HOUSE:
             return "House";
-        case BuildingType::CENTRE:
-            return "Centre";
+        case BuildingType::CASINO:
+            return "Casino";
         case BuildingType::STUDIO:
             return "MovieStudio";
+        case BuildingType::SCHOOL:
+            return "School";
+        case BuildingType::WORKSHOP:
+            return "Workshop";
     }
     assert(false);
 }

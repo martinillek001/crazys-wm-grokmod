@@ -36,6 +36,7 @@
 #include "cGangs.h"
 #include "cGangManager.hpp"
 #include "character/lust.h"
+#include "buildings/src/casino/cCasino.h"
 
 namespace settings {
     extern const char* WORLD_CATACOMB_UNIQUE;
@@ -100,6 +101,12 @@ void cDealerJob::JobProcessing(sGirl& girl, cGirlShift& shift) const {
     add_performance_text(shift);
     // earnings by performance (the job analysis); I'm not aware of tipping card dealers being a common practice, so no base tips
     shift.data().Earnings = performance_income(shift);
+    // the shows of the casino keep the players in a good mood (stage 2a)
+    if (double mood = casino::mood(shift.building(), shift.is_night_shift()); mood > 1.0) {
+        shift.data().Earnings = int(shift.data().Earnings * mood);
+        ss << "The music and the shows kept the players in a good mood: her table took " << int(mood * 100 - 99.5)
+           << "% more.\n";
+    }
 
     // try and add randomness here
     shift.add_line("after-work");
@@ -340,78 +347,13 @@ void cXXXEntertainerJob::JobProcessing(sGirl& girl, cGirlShift& shift) const {
         }
     }
 
-    if (girl.lust() > 90) {
-        if (girl.has_active_trait(traits::FUTANARI)) {
-            //Addiction bypasses confidence check
-            if (girl.has_active_trait(traits::CUM_ADDICT)) {
-                //Autofellatio, belly gets in the way if pregnant, requires extra flexibility
-                if (girl.has_active_trait(traits::FLEXIBLE) && !girl.is_pregnant() && shift.chance(50)) {
-                    ss << "During her shift ${name} couldn't resist the temptation of taking a load of hot, delicious cum in her mouth and began to suck her own cock. The customers enjoyed a lot such an unusual show.";
-                    girl.oralsex(1);
-                    girl.happiness(1);
-                    fame += 1;
-                    shift.data().Tips += 30;
-                } else {
-                    //default Cum Addict
-                    ss << "${name} won't miss a shift.chance to taste some yummy cum. She came up on the stage with a goblet, cummed in it and then drank the content to entertain the customers.";
-                    girl.happiness(1);
-                    shift.data().Tips += 10;
-                }
-                cJobManager::GetMiscCustomer(shift.building());
-                shift.building().m_Happiness += 100;
-                girl.lust_release_spent();
-                // work out the pay between the house and the girl
-                shift.data().Earnings += girl.askprice() + 60;
-                fame += 1;
-                shift.set_image(EImagePresets::MASTURBATE);
-            }
-                //Let's see if she has what it takes to do it: Confidence > 65 or Exhibitionist trait, maybe shy girls should be excluded
-            else if (!girl.has_active_trait(traits::CUM_ADDICT) && girl.has_active_trait(traits::EXHIBITIONIST) ||
-                     !girl.has_active_trait(
-                             traits::CUM_ADDICT) && girl.confidence() > 65) {
-                //Some variety
-                //Autopaizuri, requires very big breasts
-                if (shift.chance(25) && girl.has_active_trait(traits::ABNORMALLY_LARGE_BOOBS) ||
-                    shift.chance(25) && (girl.has_active_trait(
-                            traits::TITANIC_TITS))) {
-                    ss << "${name} was horny and decided to deliver a good show. She put her cock between her huge breasts and began to slowly massage it. The crowd went wild when she finally came on her massive tits.";
-                    girl.tittysex(1);
-                    fame += 1;
-                    shift.data().Tips += 30;
-                }
-                    //cums over self
-                else if (girl.dignity() < -40 && shift.chance(25)) {
-                    ss << "The customers were really impressed when ${name} finished her show by cumming all over herself";
-                    shift.data().Tips += 10;
-                }
-                    //Regular futa masturbation
-                else {
-                    ss << "${name}'s cock was hard all the time and she ended up cumming on stage. The customers enjoyed it but the cleaning crew won't be happy.";
-                    shift.building().m_Filthiness += 1;
-                }
-                cJobManager::GetMiscCustomer(shift.building());
-                shift.building().m_Happiness += 100;
-                girl.lust_release_spent();
-                // work out the pay between the house and the girl
-                shift.data().Earnings += girl.askprice() + 60;
-                fame += 1;
-                shift.set_image(EImagePresets::MASTURBATE);
-            } else {
-                ss
-                        << "There was a noticeable bulge in ${name}'s panties but she didn't have enough confidence to masturbate in public.";
-            }
-        }
-            //regular masturbation code by Crazy tweaked to exclude futas
-        else if (!girl.has_active_trait(traits::FUTANARI) && will_masturbate_public(girl, sPercent(50))) {
-            ss << "She was horny and ended up masturbating for the customers making them very happy.";
-            cJobManager::GetMiscCustomer(shift.building());
-            shift.building().m_Happiness += 100;
-            girl.lust_release_regular();
-            // work out the pay between the house and the girl
-            shift.data().Earnings += girl.askprice() + 60;
-            fame += 1;
-            shift.set_image(EImagePresets::MASTURBATE);
-        }
+    // the casino keeps its shows to teasing, nothing there goes further than a lap dance, so a horny girl
+    // only plays the crowd harder; the brothel stripper is where she can go further
+    if (girl.lust() > 90 && shift.chance(50)) {
+        ss << "${name} was horny and teased the front row closer than usual, which the customers rewarded generously.\n";
+        shift.building().m_Happiness += 30;
+        shift.data().Tips += 20;
+        fame += 1;
     }
 
     //    Finish the shift            //
@@ -529,24 +471,30 @@ void cMasseuseJob::JobProcessing(sGirl& girl, cGirlShift& shift) const {
     shift_enjoyment(shift);
 }
 
-class cPeepShowJob : public cSimpleJob {
+class cBrothelStripper : public cSimpleJob {
 public:
-    cPeepShowJob();
+    cBrothelStripper();
 
     void JobProcessing(sGirl& girl, cGirlShift& shift) const override;
+private:
+    void StageShow(sGirl& girl, cGirlShift& shift) const;
 };
 
-cPeepShowJob::cPeepShowJob() : cSimpleJob(JOB_PEEP, "PeepShow.xml") {
+cBrothelStripper::cBrothelStripper() : cSimpleJob(JOB_BROTHELSTRIPPER, "BrothelStripper.xml") {
 }
 
-void cPeepShowJob::JobProcessing(sGirl& girl, cGirlShift& shift) const {
+// the show on the stage, what the peep show used to be: she undresses for the whole room, and when she is in the
+// mood she goes further than a private dance would
+void cBrothelStripper::StageShow(sGirl& girl, cGirlShift& shift) const {
     auto& ss = shift.data().EventMessage;
     int roll_c = shift.d100();
     int fame = 0;
     SKILLS sextype = SKILL_STRIP;
 
     //    Job Performance            //
-    add_performance_text(shift);
+    shift.add_text(performance_based_lookup(shift, "stage.worst", "stage.bad", "stage.ok", "stage.good",
+                                            "stage.great", "stage.perfect"));
+    shift.add_literal("\n\n");
 
     //try and add randomness here
     if (girl.lust() > 80) {
@@ -736,17 +684,12 @@ void cPeepShowJob::JobProcessing(sGirl& girl, cGirlShift& shift) const {
     }
 }
 
-class cBrothelStripper : public cSimpleJob {
-public:
-    cBrothelStripper();
-
-    void JobProcessing(sGirl& girl, cGirlShift& shift) const override;
-};
-
-cBrothelStripper::cBrothelStripper() : cSimpleJob(JOB_BROTHELSTRIPPER, "BrothelStripper.xml") {
-}
-
 void cBrothelStripper::JobProcessing(sGirl& girl, cGirlShift& shift) const {
+    // the peep show was merged into this job: about a third of her shifts she is on the stage instead of the floor
+    if (shift.chance(35)) {
+        StageShow(girl, shift);
+        return;
+    }
     auto& ss = shift.data().EventMessage;
     int fame = 0;
 
@@ -997,19 +940,26 @@ void cBrothelStripper::JobProcessing(sGirl& girl, cGirlShift& shift) const {
     }
 }
 
-class ClubBarmaid : public cSimpleJob {
+class BrothelBarmaid : public cSimpleJob {
 public:
-    ClubBarmaid();
+    BrothelBarmaid();
 
     void JobProcessing(sGirl& girl, cGirlShift& shift) const override;
+private:
+    void ServeTables(sGirl& girl, cGirlShift& shift) const;
 };
 
 
-ClubBarmaid::ClubBarmaid() : cSimpleJob(JOB_SLEAZYBARMAID, "StripBarMaid.xml") {
+BrothelBarmaid::BrothelBarmaid() : cSimpleJob(JOB_BROTHELBARMAID, "BrothelBarmaid.xml") {
 
 }
 
-void ClubBarmaid::JobProcessing(sGirl& girl, cGirlShift& shift) const {
+void BrothelBarmaid::JobProcessing(sGirl& girl, cGirlShift& shift) const {
+    // the strip club waitress was merged into this job: half of her shifts she works the tables instead of the bar
+    if (shift.chance(50)) {
+        ServeTables(girl, shift);
+        return;
+    }
     auto& ss = shift.data().EventMessage;
     int fame = 0;
 
@@ -1080,135 +1030,8 @@ void ClubBarmaid::JobProcessing(sGirl& girl, cGirlShift& shift) const {
     }
 }
 
-class ClubStripper : public cSimpleJob {
-public:
-    ClubStripper();
-
-    void JobProcessing(sGirl& girl, cGirlShift& shift) const override;
-};
-
-ClubStripper::ClubStripper() : cSimpleJob(JOB_BARSTRIPPER, "StripStripper.xml") {
-}
-
-void ClubStripper::JobProcessing(sGirl& girl, cGirlShift& shift) const {
-    auto& ss = shift.data().EventMessage;
-    int roll_c = shift.d100();
-
-    int lapdance = (girl.intelligence() / 2 +
-                    girl.performance() / 2 +
-                    girl.strip()) / 2;
-
-
-    //what is she wearing?
-    if (girl.has_item("Rainbow Underwear")) {
-        ss << "${name} stripped down to reveal her Rainbow Underwear to the approval of the patrons watching her.\n \n";
-        shift.building().m_Happiness += 5;
-        shift.data().Performance += 5;
-        shift.data().Tips += 10;
-    } else if (girl.has_item("Black Leather Underwear")) {
-        ss << "${name} stripped down to reveal her Black Leather Underwear ";
-        if (girl.has_active_trait(traits::SADISTIC)) {
-            ss << "and broke out a whip asking who wanted to join her on stage for a spanking.\n \n";
-        }
-        if (girl.has_active_trait(traits::MASOCHIST)) {
-            ss << "and asked a patron to come on stage and give her a spanking.\n \n";
-        } else {
-            ss << "which the patrons seemed to enjoy.\n \n";
-        }
-    } else if (girl.has_item("Adorable Underwear")) {
-        ss << "${name} stripped down to reveal her Adorable Underwear which slightly help her out on tips.\n \n";
-        shift.data().Tips += 5;
-    } else if (girl.has_item("Classy Underwear")) {
-        ss << "${name} stripped down to reveal her Classy Underwear which some people seemed to like ";
-        if (roll_c <= 50) {
-            ss << "but others didn't seem to care for.\n \n";
-        } else {
-            ss << "and it helped her tips.\n \n";
-            shift.data().Tips += 20;
-        }
-    } else if (girl.has_item("Comfortable Underwear")) {
-        ss << "${name}'s Comfortable Underwear help her move better while on stage.\n \n";
-        shift.data().Performance += 5;
-    } else if (girl.has_item("Plain Underwear")) {
-        ss << "${name} stripped down to reveal her Plain Underwear which didn't help her performance as the patrons found them boring.\n \n";
-        shift.data().Performance -= 5;
-    } else if (girl.has_item("Sexy Underwear")) {
-        ss << "${name} stripped down to reveal her Sexy Underwear which brought many people to the stage to watch her.\n \n";
-        shift.data().Performance += 5;
-        shift.data().Tips += 15;
-    }
-
-    add_performance_text(shift);
-    // earnings by performance (the job analysis)
-    shift.data().Earnings += performance_income(shift);
-    if (shift.performance() >= 245) {
-        shift.building().m_Fame += 5;
-    } else if (shift.performance() < 70) {
-        shift.building().m_Happiness -= 5;
-        shift.building().m_Fame -= 5;
-    }
-
-    shift.add_text("event.post");
-
-    // lap dance code.. just test stuff for now
-    if (lapdance >= 90) {
-        shift.add_text("lapdance.great");
-    } else if (lapdance >= 65) {
-        shift.add_text("lapdance.good");
-    } else if (lapdance >= 40) {
-        shift.add_text("lapdance.ok");
-    } else {
-        shift.add_text("lapdance.bad");
-    }
-
-    if (shift.data().Earnings < 0)
-        shift.data().Earnings = 0;
-
-    if (is_addict(girl, true) && shift.chance(20)) {
-        const char* warning = "Noticing her addiction, a customer offered her drugs for a blowjob. She accepted, taking him out of sight of security and sucking him off for no money.\n";
-        ss << "\n" << warning << "\n";
-        if (girl.has_active_trait(traits::SHROUD_ADDICT))
-            girl.add_item(g_Game->inventory_manager().GetItem("Shroud Mushroom"));
-        if (girl.has_active_trait(traits::FAIRY_DUST_ADDICT))
-            girl.add_item(g_Game->inventory_manager().GetItem("Fairy Dust"));
-        if (girl.has_active_trait(traits::VIRAS_BLOOD_ADDICT))
-            girl.add_item(g_Game->inventory_manager().GetItem("Vira Blood"));
-        girl.AddMessage(warning, EImagePresets::BLOWJOB, EVENT_WARNING);
-    }
-
-    if (girl.is_pregnant()) {
-        if (girl.strength() >= 60) {
-            ss  << "\nPole dancing proved to be quite exhausting for a pregnant girl, even for one as strong as ${name} .\n";
-        } else {
-            ss << "\nPole dancing proved to be quite exhausting for a pregnant girl like ${name} .\n";
-        }
-        girl.tiredness(10 - girl.strength() / 20);
-    }
-
-    if (girl.has_active_trait(traits::EXHIBITIONIST)) {
-        shift.data().Enjoyment += 1;
-    }
-    shift_enjoyment(shift);
-
-    //lose
-    if (shift.data().Performance > 150 && girl.confidence() > 65) {
-        cGirls::PossiblyLoseExistingTrait(girl, traits::SHY, 15,
-                                          "${name} has been stripping for so long now that her confidence is super high and she is no longer Shy.");
-    }
-}
-
-class ClubWaitress : public cSimpleJob {
-public:
-    ClubWaitress();
-
-    void JobProcessing(sGirl& girl, cGirlShift& shift) const override;
-};
-
-ClubWaitress::ClubWaitress() : cSimpleJob(JOB_SLEAZYWAITRESS, "StripWaitress.xml") {
-
-}
-
-void ClubWaitress::JobProcessing(sGirl& girl, cGirlShift& shift) const {
+// what the strip club waitress used to do: she carries the drinks to the tables, and the customers there reach for her
+void BrothelBarmaid::ServeTables(sGirl& girl, cGirlShift& shift) const {
     auto& ss = shift.data().EventMessage;
     int anal = 0, oral = 0, hand = 0, fame = 0;
 
@@ -1242,7 +1065,9 @@ void ClubWaitress::JobProcessing(sGirl& girl, cGirlShift& shift) const {
         shift.data().Performance -= 20;
     }
 
-    add_performance_text(shift);
+    shift.add_text(performance_based_lookup(shift, "tables.worst", "tables.bad", "tables.ok", "tables.good",
+                                            "tables.great", "tables.perfect"));
+    shift.add_literal("\n\n");
     // earnings by performance (the job analysis)
     shift.data().Earnings += performance_income(shift);
     if (shift.performance() >= 245) {
@@ -1253,7 +1078,7 @@ void ClubWaitress::JobProcessing(sGirl& girl, cGirlShift& shift) const {
     }
 
     //try and add randomness here
-    shift.add_text("event.post");
+    shift.add_text("tables.event.post");
 
     if (girl.has_active_trait(traits::GREAT_ARSE) && shift.chance(15)) {
         if (shift.performance() >= 185) //great
@@ -1612,14 +1437,15 @@ void ClubWaitress::JobProcessing(sGirl& girl, cGirlShift& shift) const {
         }
     }
 
-    if (shift.building().num_girls_on_job(JOB_SLEAZYBARMAID, false) >= 1 && shift.chance(25)) {
+    // she counts herself, so a second barmaid is the one behind the bar while she is at the tables
+    const int barmaids = shift.building().num_girls_on_job(JOB_BROTHELBARMAID, shift.is_night_shift());
+    if (barmaids >= 2 && shift.chance(25)) {
         if (shift.performance() > 100) {
-            ss
-                    << "\nWith help from the Barmaid, ${name} provided better service to the customers, increasing her tips.\n";
+            ss << "\nWith another barmaid behind the bar, ${name} provided better service to the tables, increasing her tips.\n";
             shift.data().Tips *= 1.2;
         }
-    } else if (shift.building().num_girls_on_job(JOB_SLEAZYBARMAID, false) == 0 && shift.performance() <= 100) {
-        ss << "\n${name} had a hard time attending all the customers without the help of a barmaid.\n";
+    } else if (barmaids < 2 && shift.performance() <= 100) {
+        ss << "\n${name} had a hard time attending the tables with nobody else behind the bar.\n";
         shift.data().Tips *= 0.9;
     }
 
@@ -1632,13 +1458,131 @@ void ClubWaitress::JobProcessing(sGirl& girl, cGirlShift& shift) const {
     girl.anal(anal);
 
     if (likes_women(girl)) {
-        make_horny(girl, std::min(3, shift.building().num_girls_on_job(JOB_BARSTRIPPER, false)));
+        make_horny(girl, std::min(3, shift.building().num_girls_on_job(JOB_BROTHELSTRIPPER, shift.is_night_shift())));
     }
 
     //gained traits
     if (girl.dignity() < 0 && (anal > 0 || oral > 0 || hand > 0)) {
         cGirls::PossiblyGainNewTrait(girl, traits::SLUT, 10, "${name} has turned into quite a Slut.",
                                      EImageBaseType::ECCHI, EVENT_WARNING);
+    }
+}
+
+class CasinoStripper : public cSimpleJob {
+public:
+    CasinoStripper();
+
+    void JobProcessing(sGirl& girl, cGirlShift& shift) const override;
+};
+
+CasinoStripper::CasinoStripper() : cSimpleJob(JOB_CASINOSTRIPPER, "CasinoStripper.xml") {
+}
+
+void CasinoStripper::JobProcessing(sGirl& girl, cGirlShift& shift) const {
+    auto& ss = shift.data().EventMessage;
+    int roll_c = shift.d100();
+
+    int lapdance = (girl.intelligence() / 2 +
+                    girl.performance() / 2 +
+                    girl.strip()) / 2;
+
+
+    //what is she wearing?
+    if (girl.has_item("Rainbow Underwear")) {
+        ss << "${name} stripped down to reveal her Rainbow Underwear to the approval of the patrons watching her.\n \n";
+        shift.building().m_Happiness += 5;
+        shift.data().Performance += 5;
+        shift.data().Tips += 10;
+    } else if (girl.has_item("Black Leather Underwear")) {
+        ss << "${name} stripped down to reveal her Black Leather Underwear ";
+        if (girl.has_active_trait(traits::SADISTIC)) {
+            ss << "and broke out a whip asking who wanted to join her on stage for a spanking.\n \n";
+        }
+        if (girl.has_active_trait(traits::MASOCHIST)) {
+            ss << "and asked a patron to come on stage and give her a spanking.\n \n";
+        } else {
+            ss << "which the patrons seemed to enjoy.\n \n";
+        }
+    } else if (girl.has_item("Adorable Underwear")) {
+        ss << "${name} stripped down to reveal her Adorable Underwear which slightly help her out on tips.\n \n";
+        shift.data().Tips += 5;
+    } else if (girl.has_item("Classy Underwear")) {
+        ss << "${name} stripped down to reveal her Classy Underwear which some people seemed to like ";
+        if (roll_c <= 50) {
+            ss << "but others didn't seem to care for.\n \n";
+        } else {
+            ss << "and it helped her tips.\n \n";
+            shift.data().Tips += 20;
+        }
+    } else if (girl.has_item("Comfortable Underwear")) {
+        ss << "${name}'s Comfortable Underwear help her move better while on stage.\n \n";
+        shift.data().Performance += 5;
+    } else if (girl.has_item("Plain Underwear")) {
+        ss << "${name} stripped down to reveal her Plain Underwear which didn't help her performance as the patrons found them boring.\n \n";
+        shift.data().Performance -= 5;
+    } else if (girl.has_item("Sexy Underwear")) {
+        ss << "${name} stripped down to reveal her Sexy Underwear which brought many people to the stage to watch her.\n \n";
+        shift.data().Performance += 5;
+        shift.data().Tips += 15;
+    }
+
+    add_performance_text(shift);
+    // earnings by performance (the job analysis)
+    shift.data().Earnings += performance_income(shift);
+    if (shift.performance() >= 245) {
+        shift.building().m_Fame += 5;
+    } else if (shift.performance() < 70) {
+        shift.building().m_Happiness -= 5;
+        shift.building().m_Fame -= 5;
+    }
+
+    shift.add_text("event.post");
+
+    // lap dance code.. just test stuff for now
+    if (lapdance >= 90) {
+        shift.add_text("lapdance.great");
+    } else if (lapdance >= 65) {
+        shift.add_text("lapdance.good");
+    } else if (lapdance >= 40) {
+        shift.add_text("lapdance.ok");
+    } else {
+        shift.add_text("lapdance.bad");
+    }
+
+    if (shift.data().Earnings < 0)
+        shift.data().Earnings = 0;
+
+    if (is_addict(girl, true) && shift.chance(20)) {
+        // the casino keeps its dancers to a lap dance, so the customer pays her in drugs instead of gold
+        const char* warning = "Noticing her addiction, a customer tipped her in drugs instead of gold. She took them gladly.\n";
+        ss << "\n" << warning << "\n";
+        if (girl.has_active_trait(traits::SHROUD_ADDICT))
+            girl.add_item(g_Game->inventory_manager().GetItem("Shroud Mushroom"));
+        if (girl.has_active_trait(traits::FAIRY_DUST_ADDICT))
+            girl.add_item(g_Game->inventory_manager().GetItem("Fairy Dust"));
+        if (girl.has_active_trait(traits::VIRAS_BLOOD_ADDICT))
+            girl.add_item(g_Game->inventory_manager().GetItem("Vira Blood"));
+        girl.AddMessage(warning, EImageBaseType::STRIP, EVENT_WARNING);
+    }
+
+    if (girl.is_pregnant()) {
+        if (girl.strength() >= 60) {
+            ss  << "\nPole dancing proved to be quite exhausting for a pregnant girl, even for one as strong as ${name} .\n";
+        } else {
+            ss << "\nPole dancing proved to be quite exhausting for a pregnant girl like ${name} .\n";
+        }
+        girl.tiredness(10 - girl.strength() / 20);
+    }
+
+    if (girl.has_active_trait(traits::EXHIBITIONIST)) {
+        shift.data().Enjoyment += 1;
+    }
+    shift_enjoyment(shift);
+
+    //lose
+    if (shift.data().Performance > 150 && girl.confidence() > 65) {
+        cGirls::PossiblyLoseExistingTrait(girl, traits::SHY, 15,
+                                          "${name} has been stripping for so long now that her confidence is super high and she is no longer Shy.");
     }
 }
 
@@ -1960,7 +1904,7 @@ void SecurityJob::JobProcessing(sGirl& girl, cGirlShift& shift) const {
 
     cGirls::EquipCombat(girl);    // ready armor and weapons!
 
-    const sGirl* stripperonduty = random_girl_on_job(shift.building(), JOB_BARSTRIPPER, shift.is_night_shift());
+    const sGirl* stripperonduty = random_girl_on_job(shift.building(), JOB_BROTHELSTRIPPER, shift.is_night_shift());
     std::string strippername = (stripperonduty ? "Stripper " + stripperonduty->FullName() + "" : "the Stripper");
 
     const sGirl* whoreonduty = random_girl_on_job(shift.building(), JOB_WHOREBROTHEL, shift.is_night_shift());
@@ -2346,18 +2290,14 @@ void RegisterBrothelJobs(cJobManager& mgr) {
     mgr.register_job(std::make_unique<cEntertainerJob>());
     mgr.register_job(std::make_unique<cXXXEntertainerJob>());
     mgr.register_job(std::make_unique<cMasseuseJob>());
-    mgr.register_job(std::make_unique<cPeepShowJob>());
     mgr.register_job(std::make_unique<cBrothelStripper>());
-    mgr.register_job(std::make_unique<ClubBarmaid>());
-    mgr.register_job(std::make_unique<ClubStripper>());
-    mgr.register_job(std::make_unique<ClubWaitress>());
+    mgr.register_job(std::make_unique<BrothelBarmaid>());
+    mgr.register_job(std::make_unique<CasinoStripper>());
     mgr.register_job(std::make_unique<AdvertisingJob>());
     mgr.register_job(std::make_unique<CustServiceJob>());
     mgr.register_job(std::make_unique<BeastCareJob>());
     mgr.register_job(std::make_unique<SecurityJob>());
     mgr.register_job(std::make_unique<CatacombJob>());
-    mgr.register_job(std::make_unique<cWhoreJob>(JOB_WHOREGAMBHALL, "HWhr", "She will give her sexual favors to the customers."));
-    mgr.register_job(std::make_unique<cWhoreJob>(JOB_BARWHORE, "SWhr", "She will provide sex to the customers."));
     mgr.register_job(std::make_unique<cWhoreJob>(JOB_WHOREBROTHEL, "BWhr", "She will whore herself to customers within the building's walls. This is safer but a little less profitable."));
-    mgr.register_job(std::make_unique<cWhoreJob>(JOB_WHORESTREETS, "StWr", "She will whore herself on the streets. It is more dangerous than whoring inside but more profitable."));
+    mgr.register_job(std::make_unique<cWhoreJob>(JOB_WHORESTREETS, "StWr", "She will whore herself on the streets. Cheaper and more dangerous than work in the brothel; she finds her own customers there and does not need the brothel's."));
 }

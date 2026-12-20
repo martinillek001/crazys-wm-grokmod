@@ -38,8 +38,15 @@ protected:
     PiecewiseLinearFunction m_PerformanceToEarnings;
     /// the earnings of a week (two shifts) at grade C, from <Income Base=""/>; the shift earns half of it times M
     int m_IncomeBase = 0;
-    /// the earnings of this shift from her performance (the job analysis): half the weekly base times M(performance)
+    /// the earnings of this shift from her performance (the job analysis): half the weekly base times M(performance),
+    /// times capacity_share()
     int performance_income(const cGirlShift& shift) const;
+
+    /// how many customers one girl on this job serves in a shift, from <Income Capacity=""/>; 0: no limit
+    int m_Capacity = 0;
+    /// Stage 2a of the rebuild: the part of her capacity the customers of the shift fill. The girls on the job share
+    /// the customers of the building; a barmaid with nobody at the bar earns nothing.
+    double capacity_share(const cGirlShift& shift) const;
 
     void load_from_xml_callback(const tinyxml2::XMLElement& job_element) override;
 };

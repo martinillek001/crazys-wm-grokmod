@@ -4,7 +4,7 @@
         She will go to anger management to get over her anger problems. (Aggressive, Tsundere, Yandere)
     </Description>
 
-    <Therapy Duration="4" FightChance="20" Title="therapy" SuccessBonus="3">
+    <Therapy Duration="4" FightChance="20" Title="therapy" SuccessBonus="3" Price="150">
     </Therapy>
 
     <Outcomes>

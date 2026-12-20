@@ -175,7 +175,7 @@ void cDungeonScreenBase::set_ids() {
     m_Brothel4_id        = get_id("Brothel4");
     m_Brothel5_id        = get_id("Brothel5");
     m_Brothel6_id        = get_id("Brothel6");
-    m_Centre_id          = get_id("Centre");
+    m_Casino_id          = get_id("Casino");
     m_Clinic_id          = get_id("Clinic");
     m_DetailsBtn_id      = get_id("DetailsButton");
     m_DungeonHeader_id   = get_id("DungeonHeader");
@@ -189,12 +189,14 @@ void cDungeonScreenBase::set_ids() {
     m_ReleaseBtn_id      = get_id("ReleaseButton");
     m_ReleaseTo_id       = get_id("ReleaseTo");
     m_RoomsFree_id       = get_id("RoomsFree");
+    m_School_id          = get_id("School");
     m_SelectAllCust_id   = get_id("SelectAllCust");
     m_SelectAllGirls_id  = get_id("SelectAllGirls");
     m_SellBtn_id         = get_id("SellButton");
     m_StopFeedingBtn_id  = get_id("StopFeedingButton");
     m_Studio_id          = get_id("Studio");
     m_TortureBtn_id      = get_id("TortureButton");
+    m_Workshop_id        = get_id("Workshop");
 
     setup_callbacks();
 }
@@ -589,7 +591,7 @@ void cSlavemarketScreenBase::set_ids() {
     m_Brothel5_id        = get_id("Brothel5");
     m_Brothel6_id        = get_id("Brothel6");
     m_BuySlaveBtn_id     = get_id("BuySlaveButton");
-    m_Centre_id          = get_id("Centre");
+    m_Casino_id          = get_id("Casino");
     m_Clinic_id          = get_id("Clinic");
     m_Dungeon_id         = get_id("Dungeon");
     m_Farm_id            = get_id("Farm");
@@ -599,12 +601,14 @@ void cSlavemarketScreenBase::set_ids() {
     m_House_id           = get_id("House");
     m_ReleaseTo_id       = get_id("ReleaseTo");
     m_RoomsFree_id       = get_id("RoomsFree");
+    m_School_id          = get_id("School");
     m_ShowMoreBtn_id     = get_id("ShowMoreButton");
     m_SlaveDetails_id    = get_id("SlaveDetails");
     m_SlaveList_id       = get_id("SlaveList");
     m_SlaveMarket_id     = get_id("SlaveMarket");
     m_Studio_id          = get_id("Studio");
     m_TraitListT_id      = get_id("TraitListT");
+    m_Workshop_id        = get_id("Workshop");
 
     setup_callbacks();
 }

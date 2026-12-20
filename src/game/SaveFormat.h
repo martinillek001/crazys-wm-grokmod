@@ -35,7 +35,10 @@ namespace save_format {
     /// The format this version of the game writes.
     /// 0: WhoreMaster 7.2.2 and Velvet Crown before 1.0 (no `SaveFormat` attribute, `MajorVersion` 7)
     /// 1: Velvet Crown 1.0
-    constexpr int CURRENT = 1;
+    /// 2: stage 2a of the rebuild: the casino replaces the community centre and takes over the bar and the gambling
+    ///    hall; the strip club and peep show jobs merge into the brothel's; the therapies move to the clinic
+    /// 3: stage 2a, the workshop: the crafts of the arena and the farm move to a building of their own
+    constexpr int CURRENT = 3;
 
     /// The format of the save with this root element, or -1 if it is not a save of this game.
     int format_of(const tinyxml2::XMLElement& root);

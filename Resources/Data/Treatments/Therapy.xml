@@ -4,7 +4,7 @@
         She will go to therapy to get over her mental problems. (Nervous, Dependent, Pessimist, Sanity below 0)
     </Description>
 
-    <Therapy Duration="4" FightChance="10" Title="therapy" SuccessBonus="4">
+    <Therapy Duration="4" FightChance="10" Title="therapy" SuccessBonus="4" Price="150">
     </Therapy>
 
     <Outcomes>

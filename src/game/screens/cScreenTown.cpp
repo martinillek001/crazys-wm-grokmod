@@ -53,6 +53,8 @@ struct static_brothel_data {
 };
 
 // stats of each brothel: price to buy, starting rooms, maximum rooms, required # of businesses owned
+// Stage 2a: no building needs extorted businesses any more, and the brothels after the first are no longer for sale (a
+// later stage lets the player take them over from the rivals); the prices follow how long a building takes to pay off.
 static static_brothel_data brothel_data[] = {
         { 0, 0, 20, 200, "Brothel0.jpg", BuildingType::BROTHEL},
         { 10000, 30, 25, 250, "Brothel1.jpg", BuildingType::BROTHEL},
@@ -61,12 +63,20 @@ static static_brothel_data brothel_data[] = {
         { 150000, 140, 40, 400, "Brothel4.jpg", BuildingType::BROTHEL },
         { 300000, 170, 50, 500, "Brothel5.jpg", BuildingType::BROTHEL },
         { 1000000, 220, 80, 600, "Brothel6.jpg", BuildingType::BROTHEL },
-        { 5000, 5, 20, 200, "Centre.jpg", BuildingType::CENTRE },
-        { 10000, 10, 20, 200, "Farm.png", BuildingType::FARM },
-        { 15000, 15, 20, 200, "Arena.png", BuildingType::ARENA },
-        { 20000, 20, 20, 200, "Movies.jpg", BuildingType::STUDIO },
-        { 25000, 25, 20, 200, "Clinic.jpg", BuildingType::CLINIC }
+        { 15000, 0, 20, 200, "Centre.jpg", BuildingType::CASINO },
+        { 10000, 0, 20, 200, "Farm.png", BuildingType::FARM },
+        { 15000, 0, 20, 200, "Arena.png", BuildingType::ARENA },
+        { 20000, 0, 20, 200, "Movies.jpg", BuildingType::STUDIO },
+        { 15000, 0, 20, 200, "Clinic.jpg", BuildingType::CLINIC },
+        // stage 2a: the school and the workshop stand on the last two brothel lots; no art of their own yet
+        { 10000, 0, 20, 200, "Brothel6.jpg", BuildingType::SCHOOL },
+        { 10000, 0, 20, 200, "Brothel5.jpg", BuildingType::WORKSHOP }
 };
+
+namespace {
+    constexpr int SCHOOL_SLOT = 12;
+    constexpr int WORKSHOP_SLOT = 13;
+}
 
 namespace {
     /// 1234567 -> "1,234,567"
@@ -93,7 +103,8 @@ namespace {
 
     enum ETownAction {
         ACT_MANAGE, ACT_GIRLS, ACT_SETUP, ACT_MAKE_ACTIVE, ACT_BUY, ACT_OPEN, ACT_WALK,
-        ACT_DEPOSIT, ACT_WITHDRAW, ACT_DEPOSIT_ALL, ACT_WITHDRAW_ALL, ACT_BRIBE, ACT_STOP_BRIBES
+        ACT_DEPOSIT, ACT_WITHDRAW, ACT_DEPOSIT_ALL, ACT_WITHDRAW_ALL, ACT_BRIBE, ACT_STOP_BRIBES,
+        ACT_DONATE_50, ACT_DONATE_200, ACT_DONATE_500
     };
 
     /// The slot in brothel_data of a lot of the map, -1 for the others.
@@ -101,7 +112,13 @@ namespace {
         if (lot == "golden_rose") return 0;
         if (lot.rfind("brothel_", 0) == 0) {
             int number = std::atoi(lot.c_str() + 8);
-            return number >= 2 && number <= 7 ? number - 1 : -1;
+            if (number < 2 || number > 7) return -1;
+            // the town sells no more brothels, so the last two lots hold the workshop and the school, unless an older
+            // game already owns a brothel there
+            if (number >= 6 && g_Game->buildings().num_buildings(BuildingType::BROTHEL) < number) {
+                return number == 6 ? WORKSHOP_SLOT : SCHOOL_SLOT;
+            }
+            return number - 1;
         }
         if (lot == "centre") return 7;
         if (lot == "farm") return 8;
@@ -121,9 +138,9 @@ namespace {
     sTypeText type_text(BuildingType type) {
         switch (type) {
             case BuildingType::BROTHEL: return {"Brothel", "b-brothel", "brothel",
-                "Girls serve customers here: in the bar, the gambling hall and the bedrooms."};
-            case BuildingType::CENTRE:  return {"Community Centre", "b-centre", "centre",
-                "Girls do charity work here, and get counselling, rehab and therapy."};
+                "Girls serve customers here: in the bedrooms, the massage rooms, on the stage and at the bar."};
+            case BuildingType::CASINO:  return {"Casino", "b-centre", "centre",
+                "Girls run the gambling tables, the bar and the shows here. Nothing goes further than a lap dance."};
             case BuildingType::FARM:    return {"Farm", "b-farm", "farm",
                 "Girls grow crops, raise animals and make food, drinks and goods here."};
             case BuildingType::ARENA:   return {"Arena", "b-arena", "arena",
@@ -134,6 +151,11 @@ namespace {
                 "Doctors and nurses treat your girls here, and surgeons can change their bodies."};
             case BuildingType::HOUSE:   return {"House", "b-house", "house",
                 "Your home. Girls here keep house, recruit and train for you, and serve you personally."};
+            case BuildingType::SCHOOL:  return {"Courtesan School", "b-mayor", "town_hall",
+                "Girls learn manners, speech, dance and fitness here. A teacher takes four students; without "
+                "one, a tutor comes for a fee."};
+            case BuildingType::WORKSHOP: return {"Workshop", "b-shop", "shop",
+                "Girls make weapons, shoes, jewellery, clothes and other goods here, and sellers sell them."};
         }
         return {"Building", "b-brothel", "brothel", ""};
     }
@@ -319,6 +341,8 @@ sTownLotInfo cScreenTown::lot_info(const sTownLot& lot) const
         }
         // brothels are bought in order: only the next one is for sale
         if (owned < num) return info;
+        // stage 2a: the town sells no more brothels (a later stage lets you take them over from the rivals)
+        if (type == BuildingType::BROTHEL) return info;
 
         auto text = type_text(type);
         const long gold = g_Game->gold().ival();
@@ -369,7 +393,8 @@ sTownLotInfo cScreenTown::lot_info(const sTownLot& lot) const
              "Buy slaves to work in your buildings."},
             {"town_hall", "Mayor's Office", "b-mayor", "town_hall", "Set bribes\u2026",
              "Bribes buy influence: lower taxes, fewer raids, and guards who look away. Influence is worked out "
-             "at the end of each week."},
+             "at the end of each week. Across the square, the temple takes a donation once a week: it improves "
+             "what the town thinks of you and calms the suspicion a little."},
             {"bank", "Bank", "b-bank", "bank", "Deposit\u2026",
              "Gold in the bank earns 0.2% a week. Your gold objectives count the gold in the bank."},
             {"prison", "Prison", "b-prison", "prison", "Visit the prison",
@@ -420,6 +445,16 @@ sTownLotInfo cScreenTown::lot_info(const sTownLot& lot) const
             }
             info.actions.push_back(action(ACT_BRIBE, place.action, "Enter", SDLK_1));
             info.actions.push_back(action(ACT_STOP_BRIBES, "Stop bribes", "2", SDLK_2, bribes > 0));
+            // the temple (stage 2a), instead of the charity of the community centre
+            const bool can_donate = g_Game->CanDonateToTemple();
+            add_fact("Temple", can_donate ? "No donation this week" : "You gave this week", can_donate ? TEXT_100 : GAIN);
+            const long on_hand = g_Game->gold().ival();
+            info.actions.push_back(action(ACT_DONATE_50, "Donate 50 to the temple", "3", SDLK_3,
+                                          can_donate && on_hand >= 50));
+            info.actions.push_back(action(ACT_DONATE_200, "Donate 200 to the temple", "4", SDLK_4,
+                                          can_donate && on_hand >= 200));
+            info.actions.push_back(action(ACT_DONATE_500, "Donate 500 to the temple", "5", SDLK_5,
+                                          can_donate && on_hand >= 500));
         } else if (lot.name == "prison") {
             const int prisoners = (int)g_Game->GetPrison().num();
             info.status = prisoners == 0 ? "No prisoners" : std::to_string(prisoners) + (prisoners == 1 ? " prisoner"
@@ -501,6 +536,20 @@ void cScreenTown::on_lot_action(const sTownLot& lot, int act)
             g_Game->SetBribeRate(0);
             m_Map->Refresh();
             return;
+        case ACT_DONATE_50:
+        case ACT_DONATE_200:
+        case ACT_DONATE_500: {
+            const int amount = act == ACT_DONATE_50 ? 50 : (act == ACT_DONATE_200 ? 200 : 500);
+            const int gained = g_Game->DonateToTemple(amount);
+            if (gained > 0) {
+                push_notice("The priests thank you for " + std::to_string(amount) + " gold. Your disposition rises by " +
+                            std::to_string(gained) + ".", COLOR_POSITIVE);
+            } else {
+                push_notice("You cannot donate now.", COLOR_WARNING);
+            }
+            m_Map->Refresh();
+            return;
+        }
         case ACT_OPEN:
             m_Map->CloseCard();
             if (lot.name == "shop") {
@@ -563,7 +612,8 @@ void cScreenTown::buy_building(int slot)
 {
     static_brothel_data* data = brothel_data + slot;
     // the card showed the price, the rooms and the requirements; its button only works if they are met
-    if (!g_Game->gold().afford(data->price) || g_Game->gang_manager().GetNumBusinessExtorted() < data->business) {
+    if (!g_Game->gold().afford(data->price) || g_Game->gang_manager().GetNumBusinessExtorted() < data->business ||
+        data->data.type == BuildingType::BROTHEL) {
         m_Map->Refresh();
         return;
     }
@@ -583,6 +633,9 @@ void cScreenTown::buy_building(int slot)
             bought(building);
         }, "", "Enter a name for your new brothel.");
     } else {
+        // the objective to buy a new building (it used to be a brothel, which the town no longer sells)
+        if (g_Game->get_objective() && g_Game->get_objective()->m_Objective == OBJECTIVE_GETNEXTBROTHEL)
+            g_Game->objective_manager().PassObjective();
         bought(init_building(data));
     }
 }

@@ -37,7 +37,12 @@ extern cRng                    g_Dice;
 
 // // ----- Strut sBrothel Create / destroy
 sBrothel::sBrothel() :
-    cBuilding(BuildingType::BROTHEL, "Brothel")
+    sBrothel(BuildingType::BROTHEL, "Brothel")
+{
+}
+
+sBrothel::sBrothel(BuildingType type, std::string name) :
+    cBuilding(type, std::move(name))
 {
     m_TotalCustomers = m_RejectCustomersRestrict = m_RejectCustomersDisease = m_MiscCustomers = 0;
 
@@ -50,7 +55,25 @@ sBrothel::~sBrothel() = default;
 
 void sBrothel::OnShiftPrepared(bool is_night) {
     g_Game->customers().GenerateCustomers(*this, is_night);
-    m_TotalCustomers += g_Game->GetNumCustomers();
+    m_ShiftCustomers = g_Game->GetNumCustomers();
+    m_TotalCustomers += m_ShiftCustomers;
+}
+
+cBuilding::sCustomerDraw sBrothel::customer_draw(JOBS job) const {
+    switch (job) {
+        case JOB_WHOREBROTHEL:
+            // the whore brings the customers she can take: with 2 a girl, as the study proposed, she had too few, and
+            // the earnings of the job analysis (PR 63) fell to a fifth
+            return {0.0, false, true};
+        case JOB_MASSEUSE:
+            return {2.0, false};
+        case JOB_BROTHELSTRIPPER:
+        case JOB_BROTHELBARMAID:
+            return {2.0, true};
+        default:
+            // the street whore finds her own customers outside, the support jobs and resting girls bring none
+            return {};
+    }
 }
 //        // Runaway, Depression & Drug checking
 //        if (runaway_check(current))
@@ -220,8 +243,16 @@ void sBrothel::OnEndWeek() {
     m_Finance.building_upkeep(g_Game->tariff().empty_room_cost(*this));
 
     // update brothel stats
-    if (!girls().empty())
-        m_Fame = (total_fame() / girls().num());
+    // the girls on the street do not count: their customers do not know whom they work for (stage 2a)
+    {
+        int fame = 0, counted = 0;
+        girls().apply([&](sGirl& girl) {
+            if (girl.m_DayJob == JOB_WHORESTREETS && girl.m_NightJob == JOB_WHORESTREETS) return;
+            fame += girl.fame();
+            ++counted;
+        });
+        if (counted > 0) m_Fame = fame / counted;
+    }
     if (m_Happiness > 0 && g_Game->GetNumCustomers())
         m_Happiness = std::min(100, m_Happiness / m_TotalCustomers);
 

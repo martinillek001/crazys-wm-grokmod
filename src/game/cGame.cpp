@@ -146,6 +146,7 @@ void cGame::NewGame(const std::function<void(std::string)>& callback) {
 
     m_TalkCount = settings().get_integer(settings::PLAYER_TALK_DEFAULT);
     m_WalkAround = false;
+    m_TempleDonated = false;
 }
 
 void cGame::LoadGame(const tinyxml2::XMLElement& source, const std::function<void(std::string)>& callback) {
@@ -347,6 +348,7 @@ void cGame::ReadGameAttributesXML(const tinyxml2::XMLElement& el) {
 
     m_TalkCount = el.IntAttribute("TalkCount", 0);
     m_WalkAround = el.IntAttribute("WalkAround", false);
+    m_TempleDonated = el.BoolAttribute("TempleDonated", false);
 
     // load supply shed level, other goodies
     el.QueryIntAttribute("SupplyShedLevel", &m_SupplyShedLevel);
@@ -386,6 +388,7 @@ void cGame::SaveGame(tinyxml2::XMLElement& root) {
 
     el.SetAttribute("TalkCount", m_TalkCount);
     el.SetAttribute("WalkAround", m_WalkAround);
+    el.SetAttribute("TempleDonated", m_TempleDonated);
 
     // save bribe rate and bank
     el.SetAttribute("BribeRate", m_BribeRate);
@@ -470,6 +473,7 @@ void cGame::NextWeek()
     auto start_time_turn = std::chrono::steady_clock::now();
     m_TalkCount = settings().get_integer(settings::PLAYER_TALK_DEFAULT);
     m_WalkAround = false;
+    m_TempleDonated = false;
 
     g_LogFile.info("turn", "Start processing next week");
     gang_manager().GangStartOfShift();
@@ -580,38 +584,8 @@ void cGame::NextWeek()
         push_message(ss.str(), COLOR_EMPHASIS);
     }
 
-    // `J` added loss of security if not enough businesses held.
-
-    int num_brothels = buildings().num_buildings(BuildingType::BROTHEL);
-    if (num_businesses_extortet < 40 && num_brothels >= 2)
-    {
-        buildings().building_with_type(BuildingType::BROTHEL, 1)->m_SecurityLevel -= (40 - num_businesses_extortet) * 2;
-    }
-
-    if (num_businesses_extortet < 70 && num_brothels >= 3)
-    {
-        buildings().building_with_type(BuildingType::BROTHEL, 2)->m_SecurityLevel -= (70 - num_businesses_extortet) * 2;
-    }
-
-    if (num_businesses_extortet < 100 && num_brothels >= 4)
-    {
-        buildings().building_with_type(BuildingType::BROTHEL, 3)->m_SecurityLevel -= (100 - num_businesses_extortet) * 2;
-    }
-
-    if (num_businesses_extortet < 140 && num_brothels >= 5)
-    {
-        buildings().building_with_type(BuildingType::BROTHEL, 4)->m_SecurityLevel -= (140 - num_businesses_extortet) * 2;
-    }
-
-    if (num_businesses_extortet < 170 && num_brothels >= 6)
-    {
-        buildings().building_with_type(BuildingType::BROTHEL, 5)->m_SecurityLevel -= (170 - num_businesses_extortet) * 2;
-    }
-
-    if (num_businesses_extortet < 220 && num_brothels >= 7)
-    {
-        buildings().building_with_type(BuildingType::BROTHEL, 6)->m_SecurityLevel -= (220 - num_businesses_extortet) * 2;
-    }
+    // Stage 2a: a second brothel no longer loses security for too few extorted businesses; the town sells no more
+    // brothels, and those you have do not depend on your gangs.
 
     g_LogFile.info("turn", "Update Slave Market");
     // update slave market

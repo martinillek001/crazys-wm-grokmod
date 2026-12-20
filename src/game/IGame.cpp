@@ -1,5 +1,6 @@
 #include "IGame.h"
 #include "cRival.h"
+#include <algorithm>
 #include "character/cPlayer.h"
 #include "buildings/cDungeon.h"
 #include "cGold.h"
@@ -294,6 +295,26 @@ bool IGame::CanWalkAround() const {
 
 void IGame::DoWalkAround() {
     m_WalkAround = true;
+}
+
+int IGame::temple_disposition(int amount) {
+    if (amount <= 0) return 0;
+    int cheap = std::min(amount, 200);
+    return cheap / 25 + (amount - cheap) / 50;
+}
+
+bool IGame::CanDonateToTemple() const {
+    return !m_TempleDonated;
+}
+
+int IGame::DonateToTemple(int amount) {
+    if (m_TempleDonated || amount <= 0) return 0;
+    if (!gold().item_cost(amount)) return 0;
+    m_TempleDonated = true;
+    int gained = temple_disposition(amount);
+    player().disposition(gained);
+    if (amount >= 200) player().suspicion(-(amount / 200));
+    return gained;
 }
 
 std::shared_ptr<sGirl> IGame::CreateRandomGirl(SpawnReason reason, int age) {

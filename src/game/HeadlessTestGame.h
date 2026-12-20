@@ -15,6 +15,7 @@
 #include "buildings/cBuildingManager.h"
 #include "buildings/brothel/cBrothel.h"
 #include "buildings/house/cHouse.h"
+#include "buildings/src/casino/cCasino.h"
 
 extern std::unique_ptr<IGame> g_Game;
 
@@ -58,9 +59,22 @@ namespace test_game {
         sHeadlessGame(const sHeadlessGame&) = delete;
         sHeadlessGame& operator=(const sHeadlessGame&) = delete;
 
+        /// A casino ("Test Casino", 30 rooms), made on first use: the bar, the gambling tables and the shows are there.
+        cBuilding& casino() {
+            if (!casino_) {
+                casino_ = &g_Game->buildings().AddBuilding(std::unique_ptr<cBuilding>(new sCasino()));
+                casino_->m_NumRooms = 30;
+                casino_->m_MaxNumRooms = 250;
+                casino_->set_name("Test Casino");
+            }
+            return *casino_;
+        }
+
         std::shared_ptr<sCapturingSink> sink;
         std::unique_ptr<IGame> previous;
         cBuilding* brothel = nullptr;
+    private:
+        cBuilding* casino_ = nullptr;
     };
 }
 

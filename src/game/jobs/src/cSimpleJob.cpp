@@ -23,6 +23,9 @@
 #include "cGirls.h"
 #include "character/sGirl.h"
 #include "xml/util.h"
+#include "buildings/cBuilding.h"
+#include <algorithm>
+#include <sstream>
 
 void cSimpleJob::DoWork(cGirlShift& shift) const
 {
@@ -32,6 +35,19 @@ void cSimpleJob::DoWork(cGirlShift& shift) const
     }
 
     JobProcessing(shift.girl(), shift);
+    // stage 2a: say when there were too few customers for the girls on this job
+    if (m_Capacity > 0 && m_IncomeBase > 0) {
+        double share = capacity_share(shift);
+        if (share < 0.95) {
+            int girls = std::max(1, shift.building().num_girls_on_job(job(), shift.is_night_shift()));
+            std::stringstream note;
+            note << "\nOnly " << shift.building().shift_customers() << " customers came this shift";
+            if (girls > 1) note << ", to be shared by " << girls << " girls on this job";
+            note << ": she had work for " << int(share * 100 + 0.5) << "% of what she can handle ("
+                 << m_Capacity << " customers), and earned that much less.\n";
+            shift.add_literal(note.str());
+        }
+    }
     if(!shift.data().EventMessage.str().empty()) {
         shift.generate_event();
     }
@@ -55,9 +71,18 @@ void cSimpleJob::load_from_xml_callback(const tinyxml2::XMLElement& job_element)
     }
     if(auto* income_el = job_element.FirstChildElement("Income")) {
         m_IncomeBase = income_el->IntAttribute("Base", 0);
+        m_Capacity = income_el->IntAttribute("Capacity", 0);
     }
 }
 
+double cSimpleJob::capacity_share(const cGirlShift& shift) const {
+    if (m_Capacity <= 0) return 1.0;
+    int customers = shift.building().shift_customers();
+    if (customers < 0) return 1.0;
+    int girls = std::max(1, shift.building().num_girls_on_job(job(), shift.is_night_shift()));
+    return std::min(1.0, double(customers) / double(m_Capacity * girls));
+}
+
 int cSimpleJob::performance_income(const cGirlShift& shift) const {
-    return income::shift_income(m_IncomeBase, shift.performance());
+    return static_cast<int>(income::shift_income(m_IncomeBase, shift.performance()) * capacity_share(shift));
 }

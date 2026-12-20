@@ -31,7 +31,9 @@
 #include "buildings/cBuildingManager.h"
 #include "xml/getattr.h"
 #include "xml/util.h"
-#include "cCentre.h"
+#include "cClinic.h"
+#include "cGold.h"
+#include <string>
 
 extern const char* const CounselingInteractionId;
 
@@ -48,8 +50,10 @@ protected:
     int         Duration;          //!< How many days until finished.
     int         BasicFightChance;  //!< Chance to fight with the counselor
     int         SuccessBonus;      //!< Bonus for enjoyment and happiness once therapy was a success
+    int         Price = 0;         //!< paid once, when the therapy starts (stage 2a, like the operations)
 
     bool CheckCanWork(cGirlShift& girl) const override;
+    bool pay_for_treatment(cGirlShift& shift) const override;
     void HandleWorkImpossible(cGirlShift& shift) const override;
 
     virtual void FightEvent(cGirlShift& shift, sGirl& counselor) const;
@@ -76,6 +80,17 @@ void TherapyJob::load_from_xml_callback(const tinyxml2::XMLElement& job_element)
     BasicFightChance = GetIntAttribute(job_element, "FightChance");
     TreatmentName = GetStringAttribute(job_element, "Title");
     SuccessBonus = GetIntAttribute(job_element, "SuccessBonus");
+    Price = job_element.IntAttribute("Price", 0);
+}
+
+bool TherapyJob::pay_for_treatment(cGirlShift& shift) const {
+    if (Price <= 0) return true;
+    if (g_Game->gold().item_cost(Price)) {
+        shift.add_literal("You paid " + std::to_string(Price) + " gold for the " + TreatmentName + ".\n");
+        return true;
+    }
+    shift.add_literal("You cannot afford the " + TreatmentName + " (" + std::to_string(Price) + " gold).");
+    return false;
 }
 
 void TherapyJob::DoWork(cGirlShift& shift) const {

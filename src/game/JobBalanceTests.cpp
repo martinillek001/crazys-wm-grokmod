@@ -64,7 +64,7 @@ namespace {
 
 TEST_CASE("a barmaid learns from her work and is paid once a shift") {
     test_game::sHeadlessGame game;
-    auto& brothel = *game.brothel;
+    auto& brothel = game.casino();      // the bar moved to the casino
     auto girl = add_worker(brothel, JOB_BARMAID);
     girl->set_skill(SKILL_SERVICE, 15);
     const int start_xp = total_experience(*girl);
@@ -188,7 +188,8 @@ TEST_CASE("the jobs ask for their intensity level") {
     CHECK(level(JOB_DEALER) == 0);
     CHECK(level(JOB_ESCORT) == 1);
     CHECK(level(JOB_BROTHELSTRIPPER) == 2);
-    CHECK(level(JOB_SLEAZYBARMAID) == 2);
+    CHECK(level(JOB_BROTHELBARMAID) == 2);
+    CHECK(level(JOB_CASINOSTRIPPER) == 2);
     CHECK(level(JOB_MASSEUSE) == 3);
     CHECK(level(JOB_WHOREBROTHEL) == 4);
     CHECK(level(JOB_WHORESTREETS) == 4);
@@ -299,7 +300,7 @@ TEST_CASE("practice: quick while she is bad at it, slow once she is good") {
 
 TEST_CASE("practice takes the main skill above the level cap, and the save keeps it") {
     test_game::sHeadlessGame game;
-    auto& brothel = *game.brothel;
+    auto& brothel = game.casino();      // the bar moved to the casino
     auto girl = plain_girl(100, 90, 60, 50, 0);
     girl->set_status(STATUS_SLAVE);
     brothel.add_girl(girl);
@@ -408,7 +409,7 @@ TEST_CASE("earnings: one curve M for all jobs") {
 
 TEST_CASE("earnings: a waitress at grade C earns about the base of her job in a week") {
     test_game::sHeadlessGame game;
-    auto& brothel = *game.brothel;
+    auto& brothel = game.casino();      // the tables moved to the casino
     auto girl = add_worker(brothel, JOB_WAITRESS);
     // Service 3, Charisma 1, Intelligence 1, Agility 1: all at 50 is grade C (100) at level 0
     for (auto& trait : girl->get_trait_info()) girl->lose_trait(trait.trait->name().c_str());
@@ -426,6 +427,7 @@ TEST_CASE("earnings: a waitress at grade C earns about the base of her job in a 
         girl->set_stat(STAT_TIREDNESS, 0);
         girl->set_stat(STAT_HEALTH, 100);
         girl->set_stat(STAT_HAPPINESS, 90);
+        brothel.m_Fame = 100;           // a full house, so that she is not short of customers (the week resets it)
         g_Game->NextWeek();
         auto& events = girl->GetEvents();
         for (int i = 0; i < events.GetNumEvents(); ++i) {
@@ -523,7 +525,7 @@ namespace {
 
 TEST_CASE("enjoyment: an ordinary shift leaves her liking of the work alone, an unhappy one lowers it") {
     test_game::sHeadlessGame game;
-    auto& brothel = *game.brothel;
+    auto& brothel = game.casino();      // the tables moved to the casino
     auto girl = add_worker(brothel, JOB_WAITRESS);
     const auto* waitress = g_Game->job_manager().get_job(JOB_WAITRESS);
     REQUIRE(waitress);
@@ -567,7 +569,7 @@ TEST_CASE("enjoyment: an ordinary shift leaves her liking of the work alone, an 
 
 TEST_CASE("happiness: an ordinary shift does not make a happy girl unhappy") {
     test_game::sHeadlessGame game;
-    auto& brothel = *game.brothel;
+    auto& brothel = game.casino();      // the tables moved to the casino
     auto girl = add_worker(brothel, JOB_WAITRESS);
     lose_all_traits(*girl);
     girl->enjoyment(EActivity::SERVICE, -girl->enjoyment(EActivity::SERVICE));
