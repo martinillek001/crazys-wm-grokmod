@@ -102,6 +102,12 @@ public:
     int m_GiftWeek = -1;                ///< the week of the player's last gift
     int m_LastIncome = 0;               ///< what the rival earned last week (for the tribute)
     std::string m_AllyAgainst;          ///< allied: the name of the rival it fights with the player
+    // stage 5a: the stance of the week, and the player's blows it is decided by (see diplomacy::EStance)
+    diplomacy::EStance m_Stance = diplomacy::EStance::EXPANSION;
+    int m_LastHitWeek = -1;             ///< the week of the player's last blow; -1 if he never hit it
+    int m_HitDistrict = -1;             ///< where it was: a districts::EDistrict, or -1 for nowhere in particular
+    std::string m_HitReason;            ///< what it was: "your sabotage", ...
+    int m_GangsBeforeHits = 0;          ///< the gangs it had when the player began to hit it; 0 once it forgot
     /// stage 3a: the rival has less gold than trouble_line() (and stays so until it has twice that); it hires and buys
     /// nothing and sells its brothel
     bool m_InTrouble = false;
@@ -188,6 +194,19 @@ public:
     int no_deals_weeks() const;
     /// Whether the player's gangs leave the rival alone: under a truce or a tributary.
     static bool spared(const cRival& rival) { return rival.at_peace_by_word(); }
+
+    // --- stage 5a: the stance of the week (diplomacy::EStance) ---
+    /// The stance that the rival takes in this week, by the player's blows, its gangs and its character.
+    static diplomacy::EStance choose_stance(const cRival& rival, int week);
+    /// How many of the rival's gangs go for the player this week: in revenge 1, at war 2 (at most all it has).
+    static int revenge_gangs(const cRival& rival);
+    /// What the rival takes revenge for: "the war", "your sabotage", ...
+    static std::string revenge_reason(const cRival& rival);
+    /// Whether the rival leaves the player alone: the first weeks (stage 2c), unless he is at war or the rival takes
+    /// revenge for his blows.
+    bool player_safe_from(const cRival& rival) const {
+        return player_safe() && rival.m_Stance != diplomacy::EStance::REVENGE;
+    }
     /// How much the rival's gangs want the player, against 2 for another rival: 0 if they leave him alone.
     int player_weight(const cRival& rival) const;
     /// The same for a player with this many gangs, without the protection of the first weeks.
@@ -228,6 +247,10 @@ private:
     void ally_week(cRival& ally);
     /// Stage 3c: the alliances against this rival end (a truce with it).
     void end_alliances_against(const cRival& enemy);
+    /// Stage 5a: the player hit the rival (in a district, or -1): it may take revenge.
+    void player_hit(cRival& rival, int district, const std::string& reason);
+    /// Stage 5a: the rival's stance of this week, and a message when it changes.
+    void stance_week(cRival& rival);
     cDoubleNameList names;
 
     cEvents m_Events;

@@ -93,6 +93,70 @@ Willingness, growth, performance and earnings of the jobs, as decided in the job
 * **Measurements.** `WhoreMasterTest -tc="measure the earnings curve of the jobs" --no-skip` prints the earnings of
   every brothel job at E, C and A; `WM_YIELD_WEEKS=50` runs the yield measurement over a year.
 
+## Rebuild, stage 5a: the rival's stance of the week
+The first part of stage 5 in the study ("Velvet Crown - Studie etapy 5"), decision 2 of 21 December: a rival reacts
+to what the player does to it. Each week it takes one of three stances (`diplomacy::stance`, `cRivalManager::stance_week`):
+
+| Stance | When | What its gangs do |
+|---|---|---|
+| Expansion | Nobody hit it lately, or it thinks well of the player | As before: business, theft, the catacombs, guarding |
+| Revenge | The player hit it in the last 4 weeks (a vengeful rival 8), or it is at war | 1 gang a week goes for the player (at war 2), the rest as in expansion |
+| Retreat | The blows cost it its gangs, or it is short of gold | Guard the house, now and then petty theft; they attack nobody |
+
+* **A blow** is the player's extortion of the rival's businesses or a sabotage of the rival (`player_took`,
+  `player_sabotaged`), as in stage 3c. It calls for revenge unless the rival is favourable or allied (the player's
+  gifts buy peace). A cautious rival takes revenge only at war; a truce or an alliance keeps every rival in expansion.
+* **Revenge** goes where the player hit: a revenge gang extorts the player's businesses in the district of the blow (if
+  he holds any there), otherwise it sabotages him. It comes even in the player's first 13 weeks: the protection of
+  stage 2c covers a player who leaves the rivals alone. It ends 4 weeks (vengeful 8) after the last blow; a gang of the
+  player on guard stops most of it.
+* **Retreat** comes when the rival has lost the share of its gangs at which its character gives up a war (predatory
+  two thirds, vengeful half, cautious a third), counted from the gangs it had when the blows began (at war, when the
+  war began). Left alone for 8 weeks outside a war, it forgets that count.
+* The player is told when a rival changes its stance: what it takes revenge for and for how long, that it pulls back,
+  or that it lets the matter rest. Each attack of a revenge gang starts with "`<Rival>` wants revenge for ...".
+* **The rival's card** shows the stance under Attitude (Revenge in red, Retreat in green) and says in its description
+  what the rival takes revenge for and how long the player must leave it alone. A value too wide for its column (a long
+  rival name) is cut with an ellipsis instead of running into the next column.
+* **The missions of expansion** are drawn from 8 instead of 9: the Capture girl mission of the old draw did nothing
+  (the rival drew again). Rivals take girls from the player in stage 5c.
+* **Saves** keep the stance, the week, district and kind of the last blow and the gangs before the blows; all are
+  optional, so the save format stays 10 and an older save starts in expansion.
+* The character descriptions of the new game say it: vengeful "its revenge lasts 8 weeks", cautious "takes revenge
+  only at war".
+
+### Measured
+`stage 5a measurement: a rival that the player hits for 10 weeks, then leaves alone` (8 runs): a townhouse rival with 4
+gangs; the player holds 20 businesses in Rose Street and 10 in the Market and sends 2 gangs to sabotage it in weeks
+1-10. Came = attacks of the rival on the player, lost = the player's businesses it took.
+
+| Character | Player's guards | Weeks 1-10 | Weeks 11-20 |
+|---|---|---|---|
+| Predatory | 0 | came 7.9, lost 11.1, revenge 7.9 weeks | came 5.1, revenge 2.9 weeks |
+| Vengeful | 0 | came 7.9, lost 10.5 | came 10.1, revenge 7.4 weeks |
+| Cautious | 0 | 0 | 0 |
+| Predatory | 2 | came 9.1, lost 1.1 | came 5.0, lost 0.2 |
+| Vengeful | 2 | came 8.8, lost 1.1 | came 10.5, lost 0.4 |
+| Cautious | 2 | 0 | 0 |
+
+A year of the stage 3a scenarios (the player's 80 businesses, 8 runs), before and after:
+
+| The player | Before | After |
+|---|---|---|
+| Extorts with 2 gangs, no guard | 4 hits, 241 gold stolen, 80 businesses | 63 hits, 1 825 gold, 61 businesses |
+| Extorts with 2 gangs, 1 guard | 0.5 hits, 22 gold, 80 businesses | 28 hits, 675 gold, 79 businesses |
+| Extorts with 2 gangs, 2 guards | 0.5 hits, 22 gold, 80 businesses | 16 hits, 388 gold, 80 businesses |
+| Attacks with 2 and extorts with 2, 1 guard | 0.5 hits, stormed 2 of 8 | 37 hits, 911 gold, 78 businesses, stormed 2 of 8 |
+| The same at war | 6 hits, stormed 5 of 8 (median week 33) | 45 hits, 1 068 gold, stormed 7 of 8 (median week 31) |
+
+* Before, a player who extorted the rivals' businesses was hardly ever hit back; now an unguarded one loses about a
+  quarter of his businesses in a year, and a guard or two stops nearly all of it. That is the decision of the study:
+  the rivals answer the player's own blows.
+* A player who leaves the rivals alone sees the same as before (the passive measurement of stage 3c is within its
+  noise: 9 to 20 attacks a year, 3 businesses lost with 2 guards), and the rivals' gold after a year is unchanged.
+* Wars end sooner: the weakest rival is stormed in 8 runs of 8, median week 24 (was 7 of 8, week 34), probably
+  because a rival at war now sends 2 gangs a week at the player's guards and loses them.
+
 ## Rebuild, stage 4d: the overview and the balance of the theatre
 The last stage of the theatre in the study ("Přehled a vyvážení"): an overview of the genres and the patrons where
 the player chooses the next play, the actresses learn what their genre asks, and the numbers measured against the

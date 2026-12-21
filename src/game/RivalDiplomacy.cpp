@@ -57,9 +57,11 @@ const char* description(ECharacter character) {
         case ECharacter::PREDATORY:
             return "Grabs territory fast and goes for the weak: twice as often for you while you have fewer gangs.";
         case ECharacter::VENGEFUL:
-            return "Takes every blow twice as hard and holds a grudge. Once hostile, it comes for you anywhere.";
+            return "Takes every blow twice as hard and holds a grudge: its revenge lasts 8 weeks. Once hostile, it "
+                   "comes for you anywhere.";
         case ECharacter::CAUTIOUS:
-            return "Avoids a fight: rarely comes for you, and only when you are much weaker. Takes a cheap truce.";
+            return "Avoids a fight: rarely comes for you, takes revenge only at war, pulls back early and takes a "
+                   "cheap truce.";
     }
     return "";
 }
@@ -82,6 +84,51 @@ int losing_percent(ECharacter character) {
         case ECharacter::CAUTIOUS:  return 67;
         default:                    return 50;
     }
+}
+
+const char* stance_name(EStance stance) {
+    switch (stance) {
+        case EStance::REVENGE: return "Revenge";
+        case EStance::RETREAT: return "Retreat";
+        default:               return "Expansion";
+    }
+}
+
+const char* stance_key(EStance stance) {
+    switch (stance) {
+        case EStance::REVENGE: return "revenge";
+        case EStance::RETREAT: return "retreat";
+        default:               return "expansion";
+    }
+}
+
+bool stance_by_key(const std::string& key, EStance& stance) {
+    for (EStance candidate : {EStance::EXPANSION, EStance::REVENGE, EStance::RETREAT}) {
+        if (key == stance_key(candidate)) {
+            stance = candidate;
+            return true;
+        }
+    }
+    return false;
+}
+
+int revenge_weeks(ECharacter character) {
+    return character == ECharacter::VENGEFUL ? GRUDGE_WEEKS : REVENGE_WEEKS;
+}
+
+EStance stance(const sStanceInput& input) {
+    // the blows have cost it its gangs, or it cannot pay them: it pulls back, whatever it would like to do
+    if (input.InTrouble) return EStance::RETREAT;
+    if (input.GangsBefore > 0 && input.Gangs * 100 <= input.GangsBefore * losing_percent(input.Character))
+        return EStance::RETREAT;
+    if (input.AtWar) return EStance::REVENGE;
+    // a deal keeps the peace, and a cautious rival fights back only at war
+    if (input.AtPeace || input.Character == ECharacter::CAUTIOUS) return EStance::EXPANSION;
+    // a blow of the last weeks calls for revenge, unless the rival thinks well of the player (his gifts)
+    if (input.WeeksSinceHit >= 0 && input.WeeksSinceHit <= revenge_weeks(input.Character) &&
+        static_cast<int>(input.Attitude) <= static_cast<int>(factions::ETier::NEUTRAL))
+        return EStance::REVENGE;
+    return EStance::EXPANSION;
 }
 
 int tribute(int weekly_income) {

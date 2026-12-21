@@ -65,10 +65,37 @@ namespace {
     constexpr int HOME_CONTEST_PERCENT = 40;
 
     /// Stage 3c: whether the rival's gangs come for the player anywhere, not only in the districts where both hold
-    /// businesses: at war, and a vengeful rival from hostile on.
+    /// businesses: at war, and a vengeful rival from hostile on. Stage 5a: and any rival out for revenge.
     bool reaches_anywhere(const cRival& rival) {
-        return rival.at_war() || (rival.is(diplomacy::ECharacter::VENGEFUL) &&
-                                  static_cast<int>(rival.m_Attitude.tier()) <= static_cast<int>(factions::ETier::HOSTILE));
+        return rival.at_war() || rival.m_Stance == diplomacy::EStance::REVENGE ||
+               (rival.is(diplomacy::ECharacter::VENGEFUL) &&
+                static_cast<int>(rival.m_Attitude.tier()) <= static_cast<int>(factions::ETier::HOSTILE));
+    }
+
+    /// Stage 5a: the mission of a gang that the stance sends about its business. In expansion each of the eight
+    /// missions of before is alike (a predatory rival extorts instead of guarding once); in retreat the gangs guard
+    /// the house, and one in three steals to pay the others.
+    int stance_mission(const cRival& rival) {
+        if (rival.m_Stance == diplomacy::EStance::RETREAT) return g_Dice % 3 == 0 ? MISS_PETYTHEFT : MISS_GUARDING;
+        switch (g_Dice % 8) {
+            case 0: return MISS_EXTORTION;      // gain territory
+            case 1: return MISS_PETYTHEFT;      // small money but safer
+            case 2: return MISS_GRANDTHEFT;     // large money but difficult
+            case 3: return MISS_SABOTAGE;       // attack rivals
+            case 4: return MISS_KIDNAPP;        // get new girls
+            case 5: return MISS_CATACOMBS;      // random but dangerous
+            case 6: return rival.is(diplomacy::ECharacter::PREDATORY) ? MISS_EXTORTION : MISS_GUARDING;
+            default: return MISS_GUARDING;      // don't do anything but guard
+        }
+    }
+
+    /// Stage 5a: where revenge goes: the district where the player hit the rival, if he holds businesses there.
+    bool revenge_district(const cRival& rival, const districts::Counts& reach, districts::EDistrict& where) {
+        if (rival.m_HitDistrict < 0 || rival.m_HitDistrict >= districts::COUNT) return false;
+        const auto district = static_cast<districts::EDistrict>(rival.m_HitDistrict);
+        if (districts::at(reach, district) <= 0) return false;
+        where = district;
+        return true;
     }
 
     /// How strong a rival's fighters are: the class of the brothel and the girls.
@@ -194,58 +221,33 @@ void cRivalManager::Update(districts::Counts& player)
         profit = totalincome + totalupkeep;
         income = upkeep = 0;
 
+        // stage 5a: the stance of the week, by what the player did to the rival
+        stance_week(*curr);
+        const int at_player = revenge_gangs(*curr);
+        // what the revenge says it is for (at war the war says it)
+        const std::string revenge_for = curr->at_war() ? std::string()
+                                      : curr->m_Name + " wants revenge for " + revenge_reason(*curr) + ". ";
+
         // Work out gang missions
         int cGangs = curr->m_NumGangs;
         for (int i = 0; i < cGangs; i++)
         {
             sGang cG1 = g_Game->gang_manager().GetTempGang(curr->m_Power);    // create a random gang for this rival
             cG1.give_potions(10);
-            int missionid = -1;
-            int tries = 0;
-            while (missionid == -1 && tries < 10)    // choose a mission
-            {
-                switch (g_Dice % 9)    // `J` zzzzzz - need to add checks into this
-                {
-                case 0:
-                    missionid = MISS_EXTORTION;        // gain territory
-                    break;
-                case 1:
-                    missionid = MISS_PETYTHEFT;        // small money but safer
-                    break;
-                case 2:
-                    missionid = MISS_GRANDTHEFT;    // large money but difficult
-                    break;
-                case 3:
-                    missionid = MISS_SABOTAGE;        // attack rivals
-                    break;
-                case 4:
-                    break;    // not ready
-                    missionid = MISS_CAPTUREGIRL;    // take girls from rivals
-                    break;
-                case 5:
-                    missionid = MISS_KIDNAPP;        // get new girls
-                    break;
-                case 6:
-                    missionid = MISS_CATACOMBS;        // random but dangerous
-                    break;
-                case 7:
-                    // stage 3c: a predatory rival extorts instead of guarding
-                    missionid = curr->is(diplomacy::ECharacter::PREDATORY) ? MISS_EXTORTION : MISS_GUARDING;
-                    break;
-                default:
-                    missionid = MISS_GUARDING;        // don't do anything but guard
-                    break;
-                }
-                tries++;
-            }
-
+            // stage 5a: in revenge the first gangs go for the player, to take his businesses or, if he has none
+            // within reach, to hit his assets; the others go where the stance sends them
+            const bool revenge = i < at_player;
+            const int missionid = !revenge ? stance_mission(*curr)
+                                : districts::total(reachable(*curr, player)) > 0 && g_Dice.percent(50) ? MISS_EXTORTION
+                                : MISS_SABOTAGE;
 
             switch (missionid)
             {
             case MISS_EXTORTION:        // gain territory
             {
-                // stage 3a: at war, the rival goes after the player's businesses first
-                const bool go_for_player = curr->at_war() && districts::total(player) > 0 && g_Dice.percent(WAR_FOCUS);
+                // stage 3a: at war, the rival goes after the player's businesses first; stage 5a: and in revenge
+                const bool go_for_player = revenge ||
+                                           (curr->at_war() && districts::total(player) > 0 && g_Dice.percent(WAR_FOCUS));
                 // stage 3c: the rival wants its home district most of all. Once none of its businesses is free, a rival
                 // that would go there takes one from whoever holds it, another rival or the player.
                 // A cautious rival does not fight for it. The player is a victim as the attitude wants him (see
@@ -291,11 +293,14 @@ void cRivalManager::Update(districts::Counts& player)
                     {
                         // stage 3c: only in the districts where both hold businesses (at war anywhere)
                         const districts::Counts reach = reachable(*curr, player);
-                        if (!player_safe() && districts::total(reach) > 0)    // but only if you are a valid target
+                        if (!player_safe_from(*curr) && districts::total(reach) > 0)    // but only if you are a valid target
                         {
-                            // in its home district, or where the player has many businesses
+                            // in its home district, or where the player has many businesses; stage 5a: revenge goes
+                            // where the player hit it
                             districts::EDistrict where = home;
-                            if (contest < 0) districts::pick_by_counts(reach, where);
+                            if (contest < 0 && !(revenge && revenge_district(*curr, reach, where)))
+                                districts::pick_by_counts(reach, where);
+                            if (revenge) ss << revenge_for;
                             sGang* miss1 = g_Game->gang_manager().GetGangOnMission(MISS_GUARDING);
                             if (miss1)                                    // if you have a gang guarding
                             {
@@ -392,19 +397,23 @@ void cRivalManager::Update(districts::Counts& player)
             }break;
             case MISS_SABOTAGE:            // attack rivals
             {
-                if (g_Dice.percent(std::min(90, cG1.intelligence())))    // chance they find a target
+                // stage 5a: revenge knows its target
+                if (revenge || g_Dice.percent(std::min(90, cG1.intelligence())))    // chance they find a target
                 {
                     std::stringstream ss;
-                    // stage 3a: at war, the rival goes after the player more often; stage 3c: else as its attitude wants
-                    int who = curr->at_war() && g_Dice.percent(WAR_FOCUS) ? (int)m_Rivals.size() : pick_target(*curr);
+                    // stage 3a: at war, the rival goes after the player more often; stage 3c: else as its attitude
+                    // wants; stage 5a: in revenge always
+                    int who = revenge || (curr->at_war() && g_Dice.percent(WAR_FOCUS)) ? (int)m_Rivals.size()
+                                                                                       : pick_target(*curr);
                     // stage 3c: only into the districts where both hold businesses (at war, and for a vengeful rival
                     // from hostile on, anywhere)
                     districts::Counts reach = reachable(*curr, player);
-                    if (who == m_Rivals.size() && !player_safe() &&
+                    if (who == m_Rivals.size() && !player_safe_from(*curr) &&
                         (districts::total(reach) > 0 || reaches_anywhere(*curr)))    // a valid target
                     {
                         int num = 0;
                         bool damage = false;
+                        if (revenge) ss << revenge_for;
                         sGang* miss1 = g_Game->gang_manager().GetGangOnMission(MISS_GUARDING);
                         if (miss1)
                         {
@@ -803,6 +812,15 @@ tinyxml2::XMLElement& cRivalManager::SaveRivalsXML(tinyxml2::XMLElement& elRoot)
         if (current->m_OffersTruce) elRival.SetAttribute("OffersTruce", true);
         if (current->m_GiftWeek >= 0) elRival.SetAttribute("GiftWeek", current->m_GiftWeek);
         elRival.SetAttribute("LastIncome", current->m_LastIncome);
+        // stage 5a: the stance and the player's blows
+        if (current->m_Stance != diplomacy::EStance::EXPANSION)
+            elRival.SetAttribute("Stance", diplomacy::stance_key(current->m_Stance));
+        if (current->m_LastHitWeek >= 0) {
+            elRival.SetAttribute("LastHitWeek", current->m_LastHitWeek);
+            elRival.SetAttribute("HitDistrict", current->m_HitDistrict);
+            elRival.SetAttribute("HitReason", current->m_HitReason.c_str());
+        }
+        if (current->m_GangsBeforeHits > 0) elRival.SetAttribute("GangsBeforeHits", current->m_GangsBeforeHits);
     }
     return elRivalManager;
 }
@@ -862,6 +880,12 @@ bool cRivalManager::LoadRivalsXML(const tinyxml2::XMLElement* pRivalManager)
             current->m_OffersTruce = pRival->BoolAttribute("OffersTruce", false);
             current->m_GiftWeek = pRival->IntAttribute("GiftWeek", -1);
             current->m_LastIncome = pRival->IntAttribute("LastIncome", 0);
+            // stage 5a: an older save has no stance and no blows: expansion
+            if (const char* stance = pRival->Attribute("Stance")) diplomacy::stance_by_key(stance, current->m_Stance);
+            current->m_LastHitWeek = pRival->IntAttribute("LastHitWeek", -1);
+            current->m_HitDistrict = pRival->IntAttribute("HitDistrict", -1);
+            if (const char* reason = pRival->Attribute("HitReason")) current->m_HitReason = reason;
+            current->m_GangsBeforeHits = pRival->IntAttribute("GangsBeforeHits", 0);
             if (current->m_BrothelName.empty()) current->m_BrothelName = new_brothel_name();
 
             g_LogFile.log(ELogLevel::DEBUG, "loaded rival: ", current->m_Name);
@@ -1224,6 +1248,7 @@ void cRivalManager::player_took(cRival& rival, districts::EDistrict district)
     rival.m_Attitude.offend(home ? diplomacy::TAKEN_AT_HOME : diplomacy::TAKEN,
                             home ? "your extortion in its home" : "your extortion",
                             rival.is(diplomacy::ECharacter::VENGEFUL));
+    player_hit(rival, static_cast<int>(district), "your extortion " + std::string(districts::in(district)));
 }
 
 void cRivalManager::player_sabotaged(cRival& rival, bool at_home)
@@ -1231,6 +1256,82 @@ void cRivalManager::player_sabotaged(cRival& rival, bool at_home)
     rival.m_Attitude.offend(at_home ? diplomacy::SABOTAGE_AT_HOME : diplomacy::SABOTAGE,
                             at_home ? "your sabotage in its home" : "your sabotage",
                             rival.is(diplomacy::ECharacter::VENGEFUL));
+    player_hit(rival, at_home ? static_cast<int>(rival.home()) : -1,
+               at_home ? "your sabotage " + std::string(districts::in(rival.home())) : std::string("your sabotage"));
+}
+
+// --- stage 5a: the stance of the week ---
+
+void cRivalManager::player_hit(cRival& rival, int district, const std::string& reason)
+{
+    rival.m_LastHitWeek = g_Game ? (int)g_Game->get_weeks_played() : 0;
+    rival.m_HitDistrict = district;
+    rival.m_HitReason = reason;
+    // the gangs it had when the blows began: once they have cost it enough of them, it pulls back
+    if (rival.m_GangsBeforeHits <= 0) rival.m_GangsBeforeHits = std::max(0, rival.m_NumGangs);
+}
+
+diplomacy::EStance cRivalManager::choose_stance(const cRival& rival, int week)
+{
+    diplomacy::sStanceInput input;
+    input.Character = rival.m_Character;
+    input.AtWar = rival.at_war();
+    input.AtPeace = rival.at_peace_by_word();
+    input.InTrouble = rival.m_InTrouble;
+    input.Attitude = rival.m_Attitude.tier();
+    input.WeeksSinceHit = rival.m_LastHitWeek < 0 ? -1 : std::max(0, week - rival.m_LastHitWeek);
+    input.Gangs = rival.m_NumGangs;
+    input.GangsBefore = std::max(rival.m_GangsBeforeHits, rival.at_war() ? rival.m_WarStartGangs : 0);
+    return diplomacy::stance(input);
+}
+
+int cRivalManager::revenge_gangs(const cRival& rival)
+{
+    if (rival.m_Stance != diplomacy::EStance::REVENGE) return 0;
+    const int gangs = rival.at_war() ? diplomacy::WAR_REVENGE_GANGS : diplomacy::REVENGE_GANGS;
+    return std::max(0, std::min(gangs, rival.m_NumGangs));
+}
+
+std::string cRivalManager::revenge_reason(const cRival& rival)
+{
+    if (rival.at_war()) return "the war";
+    return rival.m_HitReason.empty() ? std::string("your attacks") : rival.m_HitReason;
+}
+
+void cRivalManager::stance_week(cRival& rival)
+{
+    const int week = g_Game ? (int)g_Game->get_weeks_played() : 0;
+    // left alone long enough out of war, the rival forgets what it had before the blows
+    if (rival.m_GangsBeforeHits > 0 && !rival.at_war() &&
+        (rival.m_LastHitWeek < 0 || week - rival.m_LastHitWeek >= diplomacy::CALM_WEEKS))
+        rival.m_GangsBeforeHits = 0;
+    const auto before = rival.m_Stance;
+    rival.m_Stance = choose_stance(rival, week);
+    if (rival.m_Stance == before) return;
+    switch (rival.m_Stance) {
+        case diplomacy::EStance::REVENGE:
+            if (rival.at_war()) {
+                AddMessage(rival.m_Name + " sends its gangs after you: two a week will come for your businesses and "
+                           "your gold. Keep a gang on guard.", EVENT_WARNING);
+            } else {
+                const int weeks = diplomacy::revenge_weeks(rival.m_Character);
+                AddMessage(rival.m_Name + " wants revenge for " + revenge_reason(rival) + ": a gang will come for "
+                           "you each week. Keep a gang on guard, or leave " + rival.m_Name + " alone for " +
+                           std::to_string(weeks) + " weeks.", EVENT_WARNING);
+            }
+            break;
+        case diplomacy::EStance::RETREAT:
+            AddMessage(rival.m_Name + " has lost too many men and pulls the rest back to guard " +
+                       rival.m_BrothelName + ".", EVENT_GOODNEWS);
+            break;
+        default:
+            if (before == diplomacy::EStance::REVENGE) {
+                AddMessage(rival.m_Name + " lets the matter rest and goes back to its business.");
+            } else {
+                AddMessage(rival.m_Name + " is no longer on the defensive and goes after business again.");
+            }
+            break;
+    }
 }
 
 int cRivalManager::no_deals_weeks() const

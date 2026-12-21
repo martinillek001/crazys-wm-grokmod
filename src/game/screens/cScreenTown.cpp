@@ -354,6 +354,13 @@ namespace {
             info.description = "Neither of you attacks the other for " + std::to_string(rival.m_TruceWeeks) +
                                (rival.m_TruceWeeks == 1 ? " more week" : " more weeks") +
                                ". A war now would break your word.";
+        } else if (rival.m_Stance == diplomacy::EStance::REVENGE) {
+            // stage 5a: the stance of the week
+            info.description = "Wants revenge for " + cRivalManager::revenge_reason(rival) + ": a gang comes for you "
+                               "each week until you leave " + rival.m_Name + " alone for " +
+                               std::to_string(diplomacy::revenge_weeks(rival.m_Character)) + " weeks.";
+        } else if (rival.m_Stance == diplomacy::EStance::RETREAT) {
+            info.description = "Has lost too many men: its gangs guard the house and attack nobody.";
         } else {
             info.description = diplomacy::description(rival.m_Character);
         }
@@ -371,6 +378,10 @@ namespace {
         add_fact("Owner", rival.m_Name);
         add_fact("Character", diplomacy::name(rival.m_Character));
         add_fact("Attitude", rival.m_Attitude.text(), attitude);
+        // stage 5a: what it does this week
+        const sColor stance = rival.m_Stance == diplomacy::EStance::REVENGE ? LOSS
+                            : rival.m_Stance == diplomacy::EStance::RETREAT ? GAIN : TEXT_100;
+        add_fact("Stance", diplomacy::stance_name(rival.m_Stance), stance);
         add_fact("Gangs", std::to_string(rival.m_NumGangs), rival.m_NumGangs > 0 ? WARNING : GAIN);
         add_fact("Girls", about(rival.m_NumGirls));
         add_fact("Businesses", std::to_string(rival.businesses()));

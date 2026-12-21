@@ -123,6 +123,46 @@ namespace diplomacy {
     /// enemy, 4 hostile, 2 neutral, 1 favourable, 0 for an ally.
     int player_weight(factions::ETier tier);
 
+    // --- stage 5a: the stance of the week ---
+    /*!
+     * What a rival does this week, by what the player did to it. While he leaves it alone, it grows (expansion: its
+     * gangs go about their business as before stage 5a). When he hits it, it takes revenge (unless his gifts made it
+     * favourable): REVENGE_GANGS of its gangs go for him each week, where he hit it, until he has left it alone for
+     * REVENGE_WEEKS. At war it always takes revenge, with WAR_REVENGE_GANGS. And once his blows have cost it its gangs
+     * (it has at most losing_percent of those it had before them), or it is in trouble, it pulls back: its gangs guard
+     * the house and steal a little.
+     *
+     * The character sets the thresholds: a vengeful rival keeps up its revenge for GRUDGE_WEEKS; a cautious one takes
+     * revenge only at war, and pulls back early (67 %); a predatory one late (33 %).
+     */
+    enum class EStance : int { EXPANSION = 0, REVENGE = 1, RETREAT = 2 };
+    /// "Expansion", "Revenge", "Retreat"
+    const char* stance_name(EStance stance);
+    /// "expansion", ... (in saves)
+    const char* stance_key(EStance stance);
+    bool stance_by_key(const std::string& key, EStance& stance);
+    /// a rival takes revenge for a blow of the last this many weeks (a vengeful one for GRUDGE_WEEKS)
+    constexpr int REVENGE_WEEKS = 4;
+    /// in revenge, this many of its gangs go for the player each week; at war this many
+    constexpr int REVENGE_GANGS = 1;
+    constexpr int WAR_REVENGE_GANGS = 2;
+    /// after this many weeks without a blow and out of war, the rival forgets the gangs it had before the blows
+    constexpr int CALM_WEEKS = 8;
+    /// What the stance is decided by.
+    struct sStanceInput {
+        ECharacter Character = ECharacter::VENGEFUL;
+        bool AtWar = false;
+        bool AtPeace = false;           ///< a truce, a tributary or an ally
+        bool InTrouble = false;
+        factions::ETier Attitude = factions::ETier::NEUTRAL;
+        int WeeksSinceHit = -1;         ///< since the player's last blow; -1 if he never hit it
+        int Gangs = 0;
+        int GangsBefore = 0;            ///< the gangs it had before the player's blows (or the war); 0 if none
+    };
+    EStance stance(const sStanceInput& input);
+    /// How many weeks a rival of this character remembers a blow (for revenge).
+    int revenge_weeks(ECharacter character);
+
     /// A rival's attitude to the player, in tenths of a point, and what moved it.
     class cAttitude {
     public:
