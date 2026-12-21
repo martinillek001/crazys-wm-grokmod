@@ -124,9 +124,16 @@ struct sPractice {
     bool Main = false;
 };
 
+namespace practice {
+    /// The `<Practice Skill="Service" Main="true"/>` and `<Practice Stat="Charisma"/>` children of the element.
+    std::vector<sPractice> load(const tinyxml2::XMLElement& source);
+}
+
 class cJobGains {
 public:
-    void apply(cGirlShift& shift) const;
+    /// The gains of the shift; `extra` is what she practised in this shift besides the job's own practice (the
+    /// actress practises the genre of her play).
+    void apply(cGirlShift& shift, const std::vector<sPractice>& extra = {}) const;
     void load(const tinyxml2::XMLElement& source);
     const std::vector<sPractice>& practice() const { return Practice; }
 private:

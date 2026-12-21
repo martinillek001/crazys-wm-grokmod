@@ -84,6 +84,40 @@ namespace {
             return !girl.is_dead() && girl.m_DayJob == JOB_DIRECTOR;
         });
     }
+
+    /// Which patrons of the theatre love the genre and which cannot sit through it, and how many could still come.
+    std::string patrons_of(const sTheatre& th, EGenre genre_id) {
+        namespace tp = theatre::patrons;
+        std::vector<std::string> love, beyond;
+        for (const auto& m : th.patrons().members()) {
+            if (m.Patron < 0 || m.Patron >= static_cast<int>(tp::all().size())) continue;
+            const tp::sPatron& p = tp::all()[m.Patron];
+            const int points = tp::genre_points(p, genre_id);
+            if (points > 0) love.push_back(p.Name);
+            else if (points < 0) beyond.push_back(p.Name);
+        }
+        const auto names = [](const std::vector<std::string>& list) {
+            std::string text;
+            for (std::size_t i = 0; i < list.size(); ++i) {
+                text += (i == 0 ? "" : (i + 1 == list.size() ? " and " : ", ")) + list[i];
+            }
+            return text;
+        };
+        std::stringstream ss;
+        if (!love.empty() || !beyond.empty()) {
+            ss << "Your patrons: ";
+            if (!love.empty()) ss << names(love) << (love.size() == 1 ? " loves" : " love") << " it";
+            if (!love.empty() && !beyond.empty()) ss << "; ";
+            if (!beyond.empty()) ss << names(beyond) << " cannot sit through it";
+            ss << ". ";
+        }
+        const int week = g_Game ? static_cast<int>(g_Game->get_weeks_played()) : 0;
+        const int lovers = th.patrons().could_come(genre_id, week, true);
+        const int others = th.patrons().could_come(genre_id, week, false) - lovers;
+        ss << "Of those who may still come, " << lovers << (lovers == 1 ? " loves" : " love") << " it, " << others
+           << (others == 1 ? " more sits" : " more sit") << " through it.";
+        return ss.str();
+    }
 }
 
 cScreenRepertoire::cScreenRepertoire() = default;
@@ -225,10 +259,11 @@ void cScreenRepertoire::update_offers() {
     const auto& offers = theatre()->offers();
     for (int i = 0; i < static_cast<int>(offers.size()); ++i) {
         const sPlay& offer = offers[i];
+        const int takings = theatre()->estimate(offer).Revenue - offer.info().Licence;
         AddToListBox(m_OffersList_id, i, std::vector<FormattedCellData>{
                 mk_text(offer.info().Name), mk_text(offer.Title), mk_num(offer.Roles),
                 FormattedCellData{offer.info().Intensity, content_of(offer.info().Intensity)},
-                mk_percent(offer.Difficulty), mk_percent(offer.Effects)});
+                mk_percent(offer.Difficulty), mk_percent(offer.Effects), mk_num(takings)});
     }
     if (selected >= 0 && selected < static_cast<int>(offers.size())) {
         SetSelectedItemInList(m_OffersList_id, selected, false);
@@ -290,6 +325,19 @@ void cScreenRepertoire::update_offer_text() {
             ss << " You have " << cast.size() << " actresses for its " << offer.Roles << " roles.";
         }
     }
+
+    // the overview (stage 4d): what the town would make of it, and the patrons
+    const sShowResult show = th.estimate(offer);
+    ss.precision(1);
+    ss << std::fixed << "\nWith them (grade " << establishment::grade_letter(establishment::grade_of(2 * show.Quality))
+       << ") and your crew: about " << show.Spectators << " of " << show.Capacity << " seats at " << show.Ticket
+       << " gold, " << show.Revenue << " gold in its first week";
+    ss.precision(0);
+    if (info.Licence > 0) ss << " (less " << info.Licence << " for the licence)";
+    ss << ". Interest falls " << std::lround(100 * info.Decay) << "% a week.";
+    if (show.Spectators < 0.5 * show.Capacity) ss << " Under half full, the theatre loses fame.";
+    else if (show.Spectators >= 0.95 * show.Capacity) ss << " A full house raises the fame of the theatre.";
+    ss << "\n" << patrons_of(th, offer.Genre);
     EditTextItem(ss.str(), m_OfferTxt_id);
 }
 

@@ -30,6 +30,8 @@
 #include "CLog.h"
 #include "character/sGirl.h"
 #include "character/willingness.h"
+#include "jobs/cJobManager.h"
+#include "jobs/IGenericJob.h"
 #include "buildings/cBuildingManager.h"
 #include "images/ids.h"
 #include "xml/util.h"
@@ -175,6 +177,51 @@ std::vector<sGirl*> sTheatre::actresses() {
         }
     });
     return result;
+}
+
+sShowResult sTheatre::estimate(const sPlay& play) {
+    // the performance of a shift is a whole number (cGirlShift::performance), as the jobs report it
+    auto& jobs = g_Game->job_manager();
+    const auto performance_of = [&](JOBS job, const sGirl& girl) {
+        return std::max(0, static_cast<int>(jobs.get_job(job)->GetPerformance(girl, true)));
+    };
+    double director = -1, bonus = 0, herald = -1, light = 0, sets = 0;
+    girls().apply([&](sGirl& girl) {
+        if (girl.is_dead()) return;
+        if (girl.m_NightJob == JOB_DIRECTOR && performance_of(JOB_DIRECTOR, girl) > director) {
+            director = performance_of(JOB_DIRECTOR, girl);
+            bonus = director_bonus(girl, director);
+        }
+        if (girl.m_DayJob == JOB_HERALD) herald = std::max<double>(herald, performance_of(JOB_HERALD, girl));
+        if (girl.m_NightJob == JOB_LIGHTING) light += performance_of(JOB_LIGHTING, girl) / 100.0;
+        if (girl.m_NightJob == JOB_STAGEHAND) sets += performance_of(JOB_STAGEHAND, girl) / 100.0;
+    });
+
+    std::vector<std::pair<double, sGirl*>> cast;
+    for (sGirl* girl : actresses()) {
+        cast.emplace_back(std::max(0, static_cast<int>(theatre_role_performance(*girl, play.Genre, true))), girl);
+    }
+    std::sort(cast.begin(), cast.end(), [](const auto& a, const auto& b) { return a.first > b.first; });
+    sShowInput in;
+    in.Genre = play.Genre;
+    in.Roles = play.Roles;
+    in.Effects = play.Effects;
+    in.RoleQuality.assign(play.Roles, 0.0);
+    double fame = 0;
+    const int playing = std::min(play.Roles, static_cast<int>(cast.size()));
+    for (int role = 0; role < playing; ++role) {
+        in.RoleQuality[role] = role_quality(cast[role].first, cast[role].second->is_unpaid(), director);
+        fame += cast[role].second->fame();
+    }
+    in.LightPoints = light;
+    in.SetPoints = sets;
+    in.Rehearsed = 100;
+    in.DirectorBonus = bonus;
+    in.CastFame = playing > 0 ? fame / playing : 0;
+    in.TheatreFame = m_Fame;
+    in.HeraldPerformance = herald;
+    in.Seats = m_Seats;
+    return evaluate_show(in);
 }
 
 void sTheatre::auto_cast(sPlay& play) {

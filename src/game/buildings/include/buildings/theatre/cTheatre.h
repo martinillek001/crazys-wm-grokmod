@@ -73,6 +73,10 @@ struct sTheatre : public cBuilding
     void auto_cast(theatre::sPlay& play);
     /// The actresses of the theatre: the girls on the Actress job.
     std::vector<sGirl*> actresses();
+    /// The overview of the repertoire screen (stage 4d): the first week of the play, fully rehearsed, with the best
+    /// actresses of the theatre for its roles (as auto cast picks them), the crew on its jobs, and the fame and the
+    /// hall of the theatre as they are now. The estimated performances; no review, nobody refuses.
+    theatre::sShowResult estimate(const theatre::sPlay& play);
 
     // --- censorship (stage 4c) -----------------------------------------------------------------------------------
     /// Whether the theatre holds the licence of the city hall for the sex genres.

@@ -180,6 +180,9 @@ namespace patrons {
         /// sits through the genre; those who love it are three times as likely. -1 for nobody. Uses `roll` (0 to
         /// 999) to pick.
         int candidate(EGenre genre, int week, int roll) const;
+        /// The patrons who could still come to a theatre that plays this genre (as `candidate` picks them); with
+        /// `loving`, only those whose genre it is.
+        int could_come(EGenre genre, int week, bool loving) const;
         int last_offer() const { return m_LastOffer; }
         void last_offer(int week) { m_LastOffer = week; }
 
@@ -191,6 +194,9 @@ namespace patrons {
         void load(const tinyxml2::XMLElement* el);
 
     private:
+        /// Neither a member nor turned away, and sits through the genre.
+        bool may_come(int patron, EGenre genre, int week) const;
+
         std::vector<sMember> m_Members;
         std::vector<std::pair<int, int>> m_Refused;     ///< patron, the week from which he comes again
         int m_LastOffer = -1000;

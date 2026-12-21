@@ -286,8 +286,7 @@ int cBoard::candidate(EGenre g, int week, int roll) const {
     std::vector<std::pair<int, int>> weights;
     int total = 0;
     for (int i = 0; i < static_cast<int>(list.size()); ++i) {
-        if (is_member(i) || refused_until(i) > week) continue;
-        if (genre(g).Intensity > list[i].MaxIntensity) continue;
+        if (!may_come(i, g, week)) continue;
         const int weight = list[i].Genre == g ? 3 : 1;
         weights.emplace_back(i, weight);
         total += weight;
@@ -299,6 +298,19 @@ int cBoard::candidate(EGenre g, int week, int roll) const {
         target -= w.second;
     }
     return weights.back().first;
+}
+
+int cBoard::could_come(EGenre g, int week, bool loving) const {
+    const auto& list = all();
+    int count = 0;
+    for (int i = 0; i < static_cast<int>(list.size()); ++i) {
+        if (may_come(i, g, week) && (!loving || list[i].Genre == g)) ++count;
+    }
+    return count;
+}
+
+bool cBoard::may_come(int patron, EGenre g, int week) const {
+    return !is_member(patron) && refused_until(patron) <= week && genre(g).Intensity <= all()[patron].MaxIntensity;
 }
 
 void cBoard::save(tinyxml2::XMLElement& el) const {

@@ -12,7 +12,8 @@
         <Filter>Theatre</Filter>
     </Config>
 
-    <!-- the performance of a girl who plays in no play yet; the roles below are for each genre -->
+    <!-- the performance of a girl who plays in no play yet; the roles below are for each genre, with what she learns
+         in it (Practice) -->
     <Performance>
         <Factor Skill="Performance" Weight="2"/>
         <Factor Stat="Charisma" Weight="1"/>
@@ -26,43 +27,56 @@
         <Factor Stat="Charisma" Weight="1"/>
         <Factor Stat="Agility" Weight="1"/>
         <Mod>work.actress</Mod>
+        <Practice Skill="Performance" Main="true"/>
+        <Practice Stat="Charisma"/>
+        <Practice Stat="Agility"/>
     </Role>
     <Role Genre="romance">
         <Factor Skill="Performance" Weight="2"/>
         <Factor Stat="Beauty" Weight="1"/>
         <Factor Stat="Refinement" Weight="1" Min="-100" Max="100"/>
         <Mod>work.actress</Mod>
+        <Practice Skill="Performance" Main="true"/>
+        <Practice Stat="Refinement"/>
     </Role>
     <Role Genre="burlesque">
         <Factor Skill="Strip" Weight="2"/>
         <Factor Skill="Performance" Weight="1"/>
         <Factor Stat="Beauty" Weight="1"/>
         <Mod>work.actress</Mod>
+        <Practice Skill="Strip" Main="true"/>
+        <Practice Skill="Performance"/>
     </Role>
     <Role Genre="tableaux">
         <Factor Stat="Beauty" Weight="2"/>
         <Factor Skill="Lesbian" Weight="1"/>
         <Factor Stat="Confidence" Weight="1"/>
         <Mod>work.actress</Mod>
+        <Practice Skill="Lesbian" Main="true"/>
+        <Practice Stat="Confidence"/>
     </Role>
     <Role Genre="bacchanalia">
         <Factor Skill="Group" Weight="2"/>
         <Factor Skill="NormalSex" Weight="1"/>
         <Factor Skill="Performance" Weight="1"/>
         <Mod>work.actress</Mod>
+        <Practice Skill="Group" Main="true"/>
+        <Practice Skill="NormalSex"/>
+        <Practice Skill="Performance"/>
     </Role>
     <Role Genre="boudoir">
         <Factor Skill="Performance" Weight="2"/>
         <Factor Skill="NormalSex" Weight="1"/>
         <Factor Skill="OralSex" Weight="1"/>
         <Mod>work.actress</Mod>
+        <Practice Skill="Performance" Main="true"/>
+        <Practice Skill="NormalSex"/>
+        <Practice Skill="OralSex"/>
     </Role>
 
-    <Gains XP="10" Skill="2">
-        <Skill Name="Performance" Weight="3" Max="80"/>
-        <Stat Name="Charisma" Weight="1" Max="66"/>
-        <Stat Name="Confidence" Weight="1" Max="66"/>
-
+    <!-- growth by practice: each role above teaches what its genre asks, the main skill quickly up to 90 and the
+         others slowly up to 70 (beauty is not learned) -->
+    <Gains XP="10" Skill="0">
         <GainTrait Trait="Actress">
             <TraitChangeAmount Value="40" Chance="50">
                 <TraitChangeCondition What="JobPerformance" Lower="150" Upper="220"/>

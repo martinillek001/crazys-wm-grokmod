@@ -267,6 +267,13 @@ namespace {
         }
 
     protected:
+        /// She learns what the genre of her play asks (stage 4d): the skill that counts most for its roles quickly,
+        /// the others slowly, by day at the rehearsals and at night on the stage.
+        std::vector<sPractice> shift_practice(cGirlShift& shift) const override {
+            const sPlay* play = play_of(shift.girl());
+            return play ? m_Practice[static_cast<std::size_t>(play->Genre)] : std::vector<sPractice>{};
+        }
+
         void load_from_xml_internal(const tinyxml2::XMLElement& source, const std::string& file_name) override {
             cBasicJob::load_from_xml_internal(source, file_name);
             for (const auto& el : IterateChildElements(source, "Role")) {
@@ -278,6 +285,7 @@ namespace {
                 }
                 const auto index = static_cast<std::size_t>(genre->Genre);
                 m_Roles[index].load(el, "job." + file_name + "." + key);
+                m_Practice[index] = practice::load(el);
                 m_HasRole[index] = true;
             }
         }
@@ -297,6 +305,7 @@ namespace {
         }
 
         std::array<cJobPerformance, theatre::NUM_GENRES> m_Roles;
+        std::array<std::vector<sPractice>, theatre::NUM_GENRES> m_Practice;   ///< what a role of the genre teaches
         std::array<bool, theatre::NUM_GENRES> m_HasRole = {};
     };
 }

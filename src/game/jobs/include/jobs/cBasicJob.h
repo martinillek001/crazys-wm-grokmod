@@ -49,6 +49,9 @@ public:
 
 protected:
     void apply_gains(cGirlShift& shift) const;
+    /// What she practises in this shift besides the practice of the job's `<Gains>`; the actress practises the
+    /// genre of the play she works on.
+    virtual std::vector<sPractice> shift_practice(cGirlShift& shift) const { return {}; }
 
     void add_performance_text(cGirlShift& shift, cGirlShift::LocalSubstitutions subs={}) const;
 

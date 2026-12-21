@@ -34,7 +34,11 @@
 <!ELEMENT Factor EMPTY>
 <!ATTLIST Factor Skill CDATA #IMPLIED Stat CDATA #IMPLIED Weight CDATA #IMPLIED Min CDATA #IMPLIED Max CDATA #IMPLIED>
 
-<!ELEMENT Gains (GainTrait|LoseTrait|Skill|Stat)*>
+<!-- the role of each genre of the theatre (Actress.xml): its performance and what she practises in it -->
+<!ELEMENT Role (Factor|Trait|Mod|Practice)*>
+<!ATTLIST Role Genre CDATA #REQUIRED>
+
+<!ELEMENT Gains (GainTrait|LoseTrait|Skill|Stat|Practice)*>
 <!ATTLIST Gains XP CDATA #IMPLIED Skill CDATA #IMPLIED>
 <!ELEMENT GainTrait (TraitChangeAmount,Text)>
 <!ATTLIST GainTrait Trait CDATA #REQUIRED Event CDATA #IMPLIED Chance CDATA #IMPLIED>
@@ -44,6 +48,9 @@
 <!ATTLIST Skill Name CDATA #REQUIRED Weight CDATA Min CDATA Max CDATA>
 <!ELEMENT Stat (EMPTY)>
 <!ATTLIST Stat Name CDATA #REQUIRED Weight CDATA Min CDATA Max CDATA>
+<!-- growth by practice: the main skill of the job quickly up to 90, the others slowly up to 70 -->
+<!ELEMENT Practice EMPTY>
+<!ATTLIST Practice Skill CDATA #IMPLIED Stat CDATA #IMPLIED Main (true|false) #IMPLIED>
 <!ELEMENT TraitChangeAmount (TraitChangeCondition?)>
 <!ATTLIST TraitChangeAmount Value CDATA #REQUIRED Chance CDATA #IMPLIED>
 <!ELEMENT TraitChangeCondition EMPTY>
