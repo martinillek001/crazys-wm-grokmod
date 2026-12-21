@@ -24,6 +24,7 @@
 #include "Law.h"
 #include "Moneylender.h"
 #include "CustomerDebts.h"
+#include "Factions.h"
 #include "sConfig.h"
 #include "jobs/cJobManager.h"
 #include "cGold.h"
@@ -132,6 +133,8 @@ void cGame::NewGame(const std::function<void(std::string)>& callback) {
     for(auto stat: StatsRange) player().set_stat(stat, 60);
     for(auto skill : SkillsRange) player().set_skill_direct(skill, 10);
     player().SetToZero();
+    // stage 3b: everyone neutral, the church at half the player's disposition
+    factions().reset(player().disposition());
 
     LoadCommon(callback);
 
@@ -198,6 +201,8 @@ void cGame::LoadGame(const tinyxml2::XMLElement& source, const std::function<voi
     callback("Loading Player");
     g_LogFile.log(ELogLevel::NOTIFY, "Loading Player");
     player().LoadPlayerXML(source.FirstChildElement("Player"));
+    // stage 3b: the factions (an old save gets them from the converter)
+    factions().load(source.FirstChildElement("Factions"), player().disposition());
 
     g_LogFile.log(ELogLevel::NOTIFY, "Loading Dungeon");
     dungeon().LoadDungeonDataXML(source.FirstChildElement("Dungeon"));
@@ -405,6 +410,7 @@ void cGame::SaveGame(tinyxml2::XMLElement& root) {
     el.SetAttribute("Bank", m_Bank);
     moneylender().save(PushNewElement(el, "Moneylender"));
     debt_book().save(PushNewElement(el, "DebtBook"));
+    factions().save(PushNewElement(el, "Factions"));
 
     // girl file list
     auto& gf = PushNewElement(el, "GirlFiles");
@@ -486,6 +492,8 @@ void cGame::NextWeek()
     m_TalkCount = settings().get_integer(settings::PLAYER_TALK_DEFAULT);
     m_WalkAround = false;
     m_TempleDonated = false;
+    // stage 3b: the town report of the last week goes; this week's comes at the end
+    factions().clear_events();
 
     g_LogFile.info("turn", "Start processing next week");
     gang_manager().GangStartOfShift();
@@ -518,6 +526,9 @@ void cGame::NextWeek()
 
     // Update the bribe rate
     gold().bribes(GetBribeRate());
+    // stage 3b: the bribe to the captain of the guard is paid apart; both bribes and the girls in the city guard win
+    // the factions over
+    UpdateFactionsWeek();
 
     // stage 2c: the savings earn their interest from the moneylender at the end of the week, see below
 
@@ -548,12 +559,20 @@ void cGame::NextWeek()
     // stage 2c: the suspicion is the guard's short-term attention. It falls by a tenth each week, a big racket keeps
     // it up, and above law::RAID_THRESHOLD the guard may raid you.
     player().suspicion(-law::weekly_decay(player().suspicion()));
+    // stage 3b: the guard takes the crimes in the streets of the week personally
+    {
+        int street = 0;
+        for (const auto& entry : player().suspicion_this_week()) {
+            if (factions::street_crime(entry.first)) street += entry.second;
+        }
+        factions().change_tenths(factions::EFaction::GUARD, factions::street_crime_tenths(street), "crimes in town");
+    }
     player().new_suspicion_week();
     player().suspicion(law::racket_suspicion(gang_manager().GetNumBusinessExtorted()), "your rackets");
     if (player().suspicion() > law::RAID_THRESHOLD) CheckRaid();
+    else factions().raid_warned(false);
     {
-        cRival* rival = rivals().player_safe() ? nullptr : rivals().get_influential_rival();
-        std::string warning = law::warning_text(player().suspicion(), GetBribeRate(), rival ? rival->m_Influence : 0);
+        std::string warning = law::warning_now();
         if (!warning.empty()) push_message(warning, COLOR_WARNING);
     }
 
@@ -633,6 +652,9 @@ void cGame::NextWeek()
     g_LogFile.info("turn", "Update Gold");
     gold().week_end();
 
+    // stage 3b: the standings fade a little, and the town report of the week
+    factions().week_end();
+
     // Process Triggers: this runs the global "next-week" event handler (if there is one).
     // All the weekly processing is done at this point, so scripts see the final state of the week.
     if(script_manager().GetGlobalEventMapping()->HasEvent(events::NEXT_WEEK)) {
@@ -664,15 +686,28 @@ void cGame::CheckRaid()
     cRivalManager& rival_mgr = rivals();
     /*
     *    If the player's bribes can shield him, it only follows that the influence of his rivals can act to stitch
-    *    him up: see if there exists a rival with influence.
+    *    him up: see if there exists a rival with influence. Stage 3b: not when the city hall is the player's ally.
     */
-    cRival* rival = rival_mgr.player_safe() ? nullptr : rival_mgr.get_influential_rival();
+    cRival* rival = law::rival_influence_now() > 0 ? rival_mgr.get_influential_rival() : nullptr;
     /*
     *    stage 2c: the chance is (suspicion - 20) %, scaled down by the bribes (100 gold a week halve it), plus a
     *    quarter of the influence of a rival. The bribes no longer need a share of all bribes in town to work.
+    *    stage 3b: the bribe is the captain's, and the guard's standing scales the chance too. A guard that is the
+    *    player's ally warns him a week before: the raid comes next week, for sure.
     */
-    int pc = law::raid_chance(player().suspicion(), GetBribeRate(), rival ? rival->m_Influence : 0);
-    if (!g_Dice.percent(pc)) return;
+    auto& guard = factions();
+    if (guard.raid_warned()) {
+        guard.raid_warned(false);
+    } else {
+        if (!g_Dice.percent(law::raid_chance_now())) return;
+        if (guard.tier(factions::EFaction::GUARD) == factions::ETier::ALLY) {
+            guard.raid_warned(true);
+            push_message("The captain of the guard sends word: his men will raid you next week. You have a week to "
+                         "put your house in order: papers for your slaves, nothing in the dungeon that should not be "
+                         "there.", COLOR_WARNING);
+            return;
+        }
+    }
 
     // OK, the raid is on. A raid also calms the guard down, so that they do not come every week.
     std::stringstream ss;
@@ -759,10 +794,30 @@ void cGame::CheckRaid()
     *    check for a drug-using girl they can arrest
     */
     check_druggy_girl(ss);
-    // stage 2c: when the guard is really after you, they also arrest a gang on a criminal mission
-    if (suspicion > law::GANG_ARREST_LEVEL) arrest_gang(ss);
+    // stage 2c: when the guard is really after you, they also arrest a gang on a criminal mission; stage 3b: a guard
+    // that is your enemy does it from a lower suspicion on
+    const int arrest_level = factions().tier(factions::EFaction::GUARD) == factions::ETier::ENEMY
+                             ? factions::ENEMY_GANG_ARREST_LEVEL : law::GANG_ARREST_LEVEL;
+    if (suspicion > arrest_level) arrest_gang(ss);
     ss << searched.str();
     push_message(ss.str(), COLOR_WARNING);
+}
+
+void cGame::UpdateFactionsWeek()
+{
+    auto& f = factions();
+    const int guard_bribe = f.guard_bribe();
+    if (guard_bribe > 0) gold().bribes(guard_bribe);
+    f.change(factions::EFaction::GUARD, factions::bribe_points(guard_bribe), "bribes to the captain");
+    f.change(factions::EFaction::CITY_HALL, factions::bribe_points(GetBribeRate()), "bribes to the officials");
+    int guards = 0;
+    for (auto& building : buildings().buildings()) {
+        building->girls().apply([&](sGirl& girl) {
+            if (!girl.is_dead() && (girl.m_DayJob == JOB_CITYGUARD || girl.m_NightJob == JOB_CITYGUARD)) ++guards;
+        });
+    }
+    f.change(factions::EFaction::GUARD, std::min(factions::CITY_GUARD_MAX_POINTS, guards * factions::CITY_GUARD_POINTS),
+             "girls in the city guard");
 }
 
 void cGame::arrest_gang(std::stringstream& ss)

@@ -216,7 +216,7 @@ void cScreenBuildingSetup::update_class_widgets()
         ss << "The best class.";
     } else {
         const auto& next = class_data(next_class(building.brothel_class()));
-        ss << "Next: " << next.Name << ", licence " << next.Licence << " gold";
+        ss << "Next: " << next.Name << ", licence " << licence_price(building) << " gold";
         if (next.Needs) ss << ", needs " << equipment_data(static_cast<EEquipment>(next.Needs)).Name;
         ss << ".";
     }
@@ -227,7 +227,7 @@ void cScreenBuildingSetup::update_class_widgets()
     if (why_not.empty()) {
         const auto& next = class_data(next_class(building.brothel_class()));
         SetWidgetTooltip(m_UpgradeClassBtn_id, "Rise a class", "A " + std::string(next.Name) + " for " +
-                         std::to_string(next.Licence) + " gold, once. " + next.Description);
+                         std::to_string(licence_price(building)) + " gold, once. " + next.Description);
     } else {
         SetWidgetTooltip(m_UpgradeClassBtn_id, "Rise a class", why_not);
     }

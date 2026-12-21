@@ -39,8 +39,8 @@ struct sTooltipContent;
 // ---------------------------------------------------------------------------------------------------------------------
 
 /// Who an entry is about. The order is the order of the "By type" filters and their keys 1 to 5.
-enum class EFeedKind { BUILDING, GIRL, GANG, DUNGEON, RIVAL };
-constexpr int NUM_FEED_KINDS = 5;
+enum class EFeedKind { BUILDING, GIRL, GANG, DUNGEON, RIVAL, TOWN };
+constexpr int NUM_FEED_KINDS = 6;
 /// "Buildings", "Girls", ...
 const char* feed_kind_name(EFeedKind kind);
 /// The kit icon of a kind, e.g. "girls".

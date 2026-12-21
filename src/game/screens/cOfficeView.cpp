@@ -51,6 +51,7 @@ namespace {
     constexpr int CARD_LINE_H = 22;
     constexpr int WIDGET_ROW_H = 34;
     constexpr int MIN_CARD_W = 220;     // narrower cards: "Last week" becomes a card and the cards get the whole row
+    constexpr int MIN_FINANCE_W = 520;  // "Last week" as a panel gives the cards room, down to this width
 
     const char* const DOT = " \xC2\xB7 ";
 
@@ -208,12 +209,15 @@ void cOfficeView::layout() {
     const int left_w = (w - g) * 48 / 100;
     const int right_x = x0 + left_w + g;
     const int right_w = w - left_w - g;
-    // "Last week" as a panel next to the cards only if the cards stay wide enough to read
+    // "Last week" as a panel next to the cards only if the cards stay wide enough to read. The panel is as wide as
+    // what needs attention above it, or narrower when the cards need the room (stage 3b: the town card).
+    int finance_w = left_w;
     {
         const int n = (int)m_Content.cards.size();
         const int cg = kit_px(CARD_GAP);
-        const int per_card = n > 0 ? (right_w - cg * (n - 1)) / n : right_w;
-        m_FinancePanel = per_card >= kit_px(MIN_CARD_W);
+        const int cards_min = n > 0 ? n * kit_px(MIN_CARD_W) + cg * (n - 1) : 0;
+        finance_w = std::min(left_w, w - g - cards_min);
+        m_FinancePanel = finance_w >= kit_px(MIN_FINANCE_W);
     }
 
     m_Attention = {x0, top, left_w, row1};
@@ -221,8 +225,8 @@ void cOfficeView::layout() {
     const int row2_y = top + row1 + g;
     SDL_Rect cards;
     if (m_FinancePanel) {
-        m_Finance = {x0, row2_y, left_w, row2};
-        cards = {right_x, row2_y, right_w, row2};
+        m_Finance = {x0, row2_y, finance_w, row2};
+        cards = {x0 + finance_w + g, row2_y, w - finance_w - g, row2};
     } else {
         m_Finance = {0, 0, 0, 0};
         cards = {x0, row2_y, w, row2};

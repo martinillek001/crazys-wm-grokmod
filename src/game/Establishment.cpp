@@ -19,6 +19,7 @@
 #include <cmath>
 #include <sstream>
 #include "IGame.h"
+#include "Factions.h"
 #include "cGold.h"
 #include "buildings/cBuilding.h"
 #include "buildings/cBuildingManager.h"
@@ -151,16 +152,32 @@ void clientele(EClass c, int town_rich, int& poor, int& middle, int& rich) {
     }
 }
 
+int licence_price(const cBuilding& building) {
+    if (building.brothel_class() == EClass::SALON) return 0;
+    const int price = class_data(next_class(building.brothel_class())).Licence;
+    const int city_hall = g_Game->factions().standing(factions::EFaction::CITY_HALL);
+    return price * factions::licence_percent(city_hall) / 100;
+}
+
 std::string why_not_upgrade(const cBuilding& building) {
     if (building.type() != BuildingType::BROTHEL) return "Only a brothel has a class.";
     if (building.brothel_class() == EClass::SALON) return "This is already a noble salon.";
-    const auto& next = class_data(next_class(building.brothel_class()));
+    const EClass target = next_class(building.brothel_class());
+    const auto& next = class_data(target);
     if (next.Needs && !building.has_equipment(next.Needs)) {
         return std::string("A ") + next.Name + " needs " + equipment_data(static_cast<EEquipment>(next.Needs)).Name +
                " first.";
     }
-    if (!purse().afford(next.Licence)) {
-        return "The licence for a " + std::string(next.Name) + " costs " + std::to_string(next.Licence) + " gold.";
+    if (target == EClass::SALON) {
+        const auto tier = g_Game->factions().tier(factions::EFaction::CITY_HALL);
+        if (tier == factions::ETier::HOSTILE || tier == factions::ETier::ENEMY) {
+            return "The city hall is " + std::string(factions::tier_name(tier)) + " to you and will not license a "
+                   "noble salon. Bribes to the officials win it over.";
+        }
+    }
+    const int price = licence_price(building);
+    if (!purse().afford(price)) {
+        return "The licence for a " + std::string(next.Name) + " costs " + std::to_string(price) + " gold.";
     }
     return "";
 }
@@ -168,7 +185,7 @@ std::string why_not_upgrade(const cBuilding& building) {
 bool upgrade(cBuilding& building) {
     if (!why_not_upgrade(building).empty()) return false;
     const EClass next = next_class(building.brothel_class());
-    if (!purse().brothel_cost(class_data(next).Licence)) return false;
+    if (!purse().brothel_cost(licence_price(building))) return false;
     building.set_brothel_class(next);
     return true;
 }

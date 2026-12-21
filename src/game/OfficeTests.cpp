@@ -237,7 +237,7 @@ TEST_CASE("the office shows what needs attention first") {
     CHECK(content.finance.income_by[0].label == "The Golden Rose");
 
     // the cards
-    REQUIRE(content.cards.size() == 4);
+    REQUIRE(content.cards.size() == 5);
     CHECK(content.cards[0].kicker == "Objective");
     CHECK(content.cards[1].kicker == "Gangs");
     CHECK(content.cards[1].title == "1 gang");
@@ -246,6 +246,15 @@ TEST_CASE("the office shows what needs attention first") {
     CHECK(content.cards[2].kicker == "Dungeon");
     CHECK(content.cards[2].title == "1 prisoner");
     CHECK(content.cards[3].kicker == "You");
+    // stage 3b: the town, with the factions, the suspicion and the raids
+    CHECK(content.cards[4].kicker == "Town");
+    CHECK(content.cards[4].title == "All neutral");
+    REQUIRE(content.cards[4].lines.size() == 6);
+    CHECK(content.cards[4].lines[0].label == "Guard");
+    CHECK(content.cards[4].lines[0].value == "Neutral 0");
+    CHECK(content.cards[4].lines[0].tooltip.find("The guard is neutral to you") == 0);
+    CHECK(content.cards[4].lines[4].label == "Suspicion");
+    CHECK(content.cards[4].lines[5].label == "Raids");
     ui.save("office_1080p");
 }
 
@@ -474,15 +483,18 @@ TEST_CASE("the office fits the screen below the HUD") {
         }
 
         if (size.first == 1920) {
+            // stage 3b: five cards still leave room for "Last week" as a panel, a little narrower
             CHECK(view.FinanceAsPanel());
-            CHECK(view.Cards().size() == 4);
+            CHECK(view.Cards().size() == 5);
+            CHECK(view.FinanceRect().w >= kit_px(520));
+            for (int c = 0; c < (int)view.Cards().size(); ++c) CHECK(view.CardRect(c).w >= kit_px(220));
             CHECK(inside(view.FinanceRect(), screen));
             ui.save("office_1080p_layout");
         } else {
             ui.save("office_768p");
             // too narrow for the panel: "Last week" is the first card, in the first week the guide
             CHECK_FALSE(view.FinanceAsPanel());
-            REQUIRE(view.Cards().size() == 5);
+            REQUIRE(view.Cards().size() == 6);
             CHECK(view.Cards()[0]->kicker == "Getting started");
             CHECK(view.Content().finance_card.lines.size() == 5);
         }
@@ -557,7 +569,7 @@ TEST_CASE("an office with nothing to fix") {
     for (const auto& alert : ui.alerts()) CHECK(alert.tone == EOfficeTone::INFO);
     CHECK(ui.alert("20 free rooms in The Golden Rose") >= 0);
     const auto& cards = ui.view().Content().cards;
-    REQUIRE(cards.size() == 4);
+    REQUIRE(cards.size() == 5);
     CHECK(cards[1].title == "No gangs");
     CHECK(cards[2].title == "Empty");
 

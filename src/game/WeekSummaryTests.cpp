@@ -13,6 +13,7 @@
 #include <SDL.h>
 #include "doctest.h"
 #include "IGame.h"
+#include "Factions.h"
 #include "cGangs.h"
 #include "cGangManager.hpp"
 #include "cRival.h"
@@ -591,6 +592,26 @@ TEST_CASE("the week summary of an empty week") {
     CHECK_FALSE(ui.shown(ui.screen->open_button()));
     CHECK(ui.shown(ui.screen->continue_button()));
     ui.save("summary_nothing");
+}
+
+TEST_CASE("stage 3b: the week summary says how the factions of the town moved") {
+    sSummaryUi ui(false);
+    if (!ui.ok) return;
+    g_Game->factions().guard_bribe(200);
+    REQUIRE_NOTHROW(g_Game->NextWeek());
+    window_manager().PopAll();
+    window_manager().push("Office");
+    window_manager().push("Turn Summary");
+    window_manager().UpdateCurrent();
+    cSummaryFeed& feed = ui.feed();
+    REQUIRE(feed.Count(sFeedFilter::kind(EFeedKind::TOWN)) == 1);
+    const sFeedEntry* town = nullptr;
+    for (const auto& entry : feed.entries()) if (entry.kind == EFeedKind::TOWN) town = &entry;
+    REQUIRE(town);
+    CHECK(town->title == "The town");
+    REQUIRE(town->reports.size() == 1);
+    CHECK(town->reports[0].text.find("Bribes to the captain +4") != std::string::npos);
+    ui.save("summary_town");
 }
 
 TEST_CASE("the week summary of real weeks") {

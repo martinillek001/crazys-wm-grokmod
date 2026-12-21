@@ -29,6 +29,7 @@
 #include "cObjectiveManager.hpp"
 #include "IGame.h"
 #include "Law.h"
+#include "Factions.h"
 #include "Moneylender.h"
 #include "buildings/cDungeon.h"
 #include <sstream>
@@ -42,6 +43,7 @@
 #include "Establishment.h"
 #include "cTaxes.h"
 #include "character/cGirlPool.h"
+#include "character/cPlayer.h"
 
 extern bool                        g_AllTogle;
 
@@ -99,7 +101,7 @@ namespace {
         ACT_MANAGE, ACT_GIRLS, ACT_SETUP, ACT_MAKE_ACTIVE, ACT_BUY, ACT_OPEN, ACT_WALK,
         ACT_DEPOSIT, ACT_WITHDRAW, ACT_BORROW, ACT_REPAY, ACT_GIVE_SLAVES, ACT_GIVE_BUILDING, ACT_BRIBE, ACT_STOP_BRIBES,
         ACT_DONATE_50, ACT_DONATE_200, ACT_DONATE_500, ACT_PAPERS,
-        ACT_WAR, ACT_PEACE, ACT_BUYOUT
+        ACT_WAR, ACT_PEACE, ACT_BUYOUT, ACT_GUARD_BRIBE, ACT_STOP_GUARD_BRIBE
     };
 
     /// Stage 2c: the slaves the moneylender takes against the debt (the ones who live in a building), dearest first.
@@ -361,6 +363,19 @@ sTownLotInfo cScreenTown::lot_info(const sTownLot& lot) const
     auto add_fact = [&](std::string label, std::string value, sColor color = TEXT_100) {
         info.facts.push_back(sTownFact{std::move(label), std::move(value), color});
     };
+    // stage 3b: how a faction stands to the player, coloured by its tier
+    auto add_faction_fact = [&](factions::EFaction faction) {
+        const int standing = g_Game->factions().standing(faction);
+        sColor color = TEXT_100;
+        switch (factions::tier_of(standing)) {
+            case factions::ETier::ALLY:
+            case factions::ETier::FAVOURABLE: color = GAIN; break;
+            case factions::ETier::HOSTILE: color = WARNING; break;
+            case factions::ETier::ENEMY: color = LOSS; break;
+            default: break;
+        }
+        add_fact(factions::short_name(faction), factions::standing_text(standing), color);
+    };
     auto fill_owned = [&](cBuilding& building) {
         auto text = type_text(building.type());
         info.state = ETownLotState::OWNED;
@@ -474,14 +489,14 @@ sTownLotInfo cScreenTown::lot_info(const sTownLot& lot) const
             {"slave_market", "Slave Market", "b-slave-market", "slave_market", "See the slaves",
              "Buy slaves to work in your buildings."},
             {"town_hall", "Mayor's Office", "b-mayor", "town_hall", "Set bribes\u2026",
-             "Bribes buy influence: lower taxes, fewer raids, and guards who look away. Influence is worked out "
-             "at the end of each week. Across the square, the temple takes a donation once a week: it improves "
-             "what the town thinks of you and calms the suspicion a little."},
+             "Bribes to the officials win the city hall over: lower taxes, cheaper licences, a kinder judge. Fewer "
+             "raids cost a bribe to the captain of the guard, at the prison."},
             {"bank", "Moneylender", "b-bank", "bank", "Deposit\u2026",
              "He lends your savings on for 1.5% a week, but now and then a debtor cannot pay. He lends to you too, "
              "at 4% a week over 12 weeks. Who does not pay meets his collector, and in the end his assassin."},
             {"prison", "Prison", "b-prison", "prison", "Visit the prison",
-             "Pay for the release of a prisoner. She then works for you."},
+             "Pay for the release of a prisoner: she then works for you. The captain of the guard sits here too: "
+             "a bribe each week wins the guard over and makes the raids rarer."},
             {"city_gate", "City Gate", "b-gate", "city_gate", "Walk around town",
              "Walk around town once a week. You may meet a girl who wants to work for you."},
     };
@@ -527,8 +542,10 @@ sTownLotInfo cScreenTown::lot_info(const sTownLot& lot) const
             const int influence = g_Game->GetInfluence();
             const int bribes = g_Game->GetBribeRate();
             info.status = "Your influence " + std::to_string(influence) + "%";
-            add_fact("Your influence", std::to_string(influence) + "%", influence > 0 ? GAIN : TEXT_100);
+            // stage 3b: the city hall's standing first, next to the bribes that win it over
+            add_faction_fact(factions::EFaction::CITY_HALL);
             add_fact("Bribes", bribes > 0 ? with_thousands(bribes) + " gold a week" : "None");
+            add_fact("Your influence", std::to_string(influence) + "%", influence > 0 ? GAIN : TEXT_100);
             const double tax = effective_tax_rate(g_Game->settings().get_float(settings::TAXES_RATE),
                                                   g_Game->settings().get_float(settings::TAXES_MINIMUM), influence);
             add_fact("Taxes", std::to_string((int)std::lround(tax * 100)) + "% of income");
@@ -576,7 +593,16 @@ sTownLotInfo cScreenTown::lot_info(const sTownLot& lot) const
             const int prisoners = (int)g_Game->GetPrison().num();
             info.status = prisoners == 0 ? "No prisoners" : std::to_string(prisoners) + (prisoners == 1 ? " prisoner"
                                                                                                          : " prisoners");
+            // stage 3b: the captain of the guard, his bribe and the raids
+            const int bribe = g_Game->factions().guard_bribe();
+            add_faction_fact(factions::EFaction::GUARD);
+            add_fact("Captain's bribe", bribe > 0 ? with_thousands(bribe) + " gold a week" : "None");
+            const int chance = law::raid_chance_now();
+            add_fact("Suspicion", std::to_string(g_Game->player().suspicion()));
+            add_fact("Raids", chance > 0 ? std::to_string(chance) + "% a week" : "None now", chance > 0 ? LOSS : TEXT_100);
             info.actions.push_back(action(ACT_OPEN, place.action, "Enter", SDLK_1));
+            info.actions.push_back(action(ACT_GUARD_BRIBE, "Set his bribe\u2026", "2", SDLK_2));
+            info.actions.push_back(action(ACT_STOP_GUARD_BRIBE, "Stop his bribe", "3", SDLK_3, bribe > 0));
         } else if (lot.name == "city_gate") {
             const bool can_walk = g_Game->CanWalkAround();
             info.status = can_walk ? "You can walk this week" : "Already walked this week";
@@ -683,6 +709,16 @@ void cScreenTown::on_lot_action(const sTownLot& lot, int act)
             return;
         case ACT_STOP_BRIBES:
             g_Game->SetBribeRate(0);
+            m_Map->Refresh();
+            return;
+        case ACT_GUARD_BRIBE:
+            input_integer([this](int amount) {
+                if (amount >= 0) g_Game->factions().guard_bribe(amount);
+                m_Map->Refresh();
+            }, g_Game->factions().guard_bribe());
+            return;
+        case ACT_STOP_GUARD_BRIBE:
+            g_Game->factions().guard_bribe(0);
             m_Map->Refresh();
             return;
         case ACT_DONATE_50:

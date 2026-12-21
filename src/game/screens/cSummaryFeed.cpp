@@ -157,6 +157,7 @@ const char* feed_kind_name(EFeedKind kind) {
         case EFeedKind::GANG:     return "Gangs";
         case EFeedKind::DUNGEON:  return "Dungeon";
         case EFeedKind::RIVAL:    return "Rivals";
+        case EFeedKind::TOWN:     return "Town";
     }
     return "";
 }
@@ -168,6 +169,7 @@ const char* feed_kind_icon(EFeedKind kind) {
         case EFeedKind::GANG:     return "gangs";
         case EFeedKind::DUNGEON:  return "dungeon";
         case EFeedKind::RIVAL:    return "shield-low";
+        case EFeedKind::TOWN:     return "b-mayor";
     }
     return "info";
 }
@@ -861,7 +863,7 @@ void cSummaryFeed::draw_left() {
     // the keys
     struct sHint { std::vector<std::string> keys; const char* joiner; const char* text; };
     const sHint hints[] = {
-        {{"1", "5"}, "\xE2\x80\x93", "filter by type"},
+        {{"1", "6"}, "\xE2\x80\x93", "filter by type"},
         {{"I"}, "", "important only"},
         {{"Q", "E"}, "/", "previous / next filter"},
     };
@@ -1468,8 +1470,8 @@ bool cSummaryFeed::Key(const SDL_Keysym& key) {
         default: break;
     }
     int kind = -1;
-    if (key.sym >= SDLK_1 && key.sym <= SDLK_5) kind = key.sym - SDLK_1;
-    if (key.sym >= SDLK_KP_1 && key.sym <= SDLK_KP_5) kind = key.sym - SDLK_KP_1;
+    if (key.sym >= SDLK_1 && key.sym < SDLK_1 + NUM_FEED_KINDS) kind = key.sym - SDLK_1;
+    if (key.sym >= SDLK_KP_1 && key.sym < SDLK_KP_1 + NUM_FEED_KINDS) kind = key.sym - SDLK_KP_1;
     if (kind >= 0) {
         sFeedFilter filter = sFeedFilter::kind((EFeedKind)kind);
         SetFilter(m_Filter == filter ? sFeedFilter::all() : filter);
