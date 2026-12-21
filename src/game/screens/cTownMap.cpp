@@ -1157,6 +1157,37 @@ void cTownMap::layout_card() {
         y = row_y + m_SubtitleFont->GetFontLineSkip() + m_ValueFont->GetFontLineSkip() + px(14);
     }
 
+    // stage 5b: a short list, e.g. a rival's best girls: the name left, cut to fit, the value right
+    if (!info.list.empty()) {
+        if (!info.list_title.empty()) {
+            add(render(*m_SubtitleFont, info.list_title, TEXT_300), pad, y);
+            y += m_SubtitleFont->GetFontLineSkip() + px(2);
+        }
+        for (const sTownFact& line : info.list) {
+            int value_w = 0, h = 0;
+            m_SubtitleFont->GetSize(line.value, value_w, h);
+            const int name_w = inner - value_w - px(10);
+            std::string name = line.label;
+            int w = 0;
+            m_BodyFont->GetSize(name, w, h);
+            if (w > name_w) {
+                while (!name.empty()) {
+                    while (!name.empty() && (static_cast<unsigned char>(name.back()) & 0xC0) == 0x80) name.pop_back();
+                    if (!name.empty()) name.pop_back();
+                    m_BodyFont->GetSize(name + "\u2026", w, h);
+                    if (w <= name_w) break;
+                }
+                name += "\u2026";
+            }
+            const int skip = std::max(m_BodyFont->GetFontLineSkip(), m_SubtitleFont->GetFontLineSkip());
+            add(render(*m_BodyFont, name, line.color), pad, y);
+            add(render(*m_SubtitleFont, line.value, TEXT_300), pad + inner - value_w,
+                y + (skip - m_SubtitleFont->GetFontLineSkip()) / 2);
+            y += skip + px(2);
+        }
+        y += px(10);
+    }
+
     // what needs attention
     for (ETownBadge badge : info.badges) {
         m_CardBadges.push_back(badge);

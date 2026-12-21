@@ -481,12 +481,12 @@ bool cMissionSabotage::execute_mission(sGang& gang, std::stringstream& ss)
     }
 
     // stage 3a: the brothel is the prize, so it is not burnt down any more; the girls run
-    if (rival->m_NumGirls > 0)
+    if (rival->num_girls() > 0)
     {
-        int girls = std::min(rival->m_NumGirls, (g_Dice % 3) + 1);
-        rival->m_NumGirls -= girls;
+        // stage 5b: real girls; a unique girl goes back to the town
+        int girls = g_Game->rivals().lose_girls(*rival, (g_Dice % 3) + 1);
         ss << "\nYour men scare off " << girls << (girls == 1 ? " girl" : " girls") << " of " << rival->m_BrothelName
-           << ". " << rival->m_Name << " has " << rival->m_NumGirls << " left.\n";
+           << ". " << rival->m_Name << " has " << rival->num_girls() << " left.\n";
     }
     // stage 3a: a rival is beaten by taking the brothel (above, once the gangs are gone), not by losing everything else
     if (rival->m_NumGangs <= 0)

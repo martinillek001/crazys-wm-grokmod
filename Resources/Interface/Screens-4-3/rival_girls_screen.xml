@@ -1,0 +1,18 @@
+<Screen Name="Rival Girls">
+<Window     Name="Rival Girls Window"                                       XPos="81"       YPos="84"       Width="862"     Height="600" Border="1"  />
+<Text       Name="ScreenHeader"         Text="A rival's girls"              XPos="7"        YPos="8"        Width="300"     Height="22"                  FontSize="14"                   />
+<Text       Name="SubHeader"            Text=""                             XPos="7"        YPos="30"       Width="300"     Height="16"                  FontSize="9"                    />
+<ListBox    Name="GirlList"                                                 XPos="7"        YPos="50"       Width="300"     Height="476"  FontSize="10" RowHeight="19"                 Border="1"                  Events="true"                  Multi="false"  ShowHeaders="true" HeaderDiv="true" HeaderClicksSort="true">
+    <Column Name="Name"     Header="Girl"                   Offset="0"  />
+    <Column Name="Grade"    Header="Gr."                    Offset="116"  />
+    <Column Name="Status"   Header="Status"                 Offset="140"  />
+    <Column Name="Happy"    Header="Happy"                  Offset="186"  />
+    <Column Name="Earns"    Header="Earns"                  Offset="230"  />
+</ListBox>
+
+<!-- The picture of the selected girl, between the list and her sheet. -->
+<Image      Name="GirlImage"            File=""                             XPos="321"      YPos="50"       Width="200"     Height="476"     />
+<!-- The sheet of the selected girl goes where this text is; the screen hides the text. -->
+<Text       Name="GirlDescription"      Text=""                             XPos="535"      YPos="10"       Width="320"     Height="580"                  FontSize="9"                   />
+<Button     Name="BackButton"           Label="Back" Icon="back" Style="secondary"                        XPos="7"      YPos="540"      Width="135"     Height="40"  Transparency="true" PushWindow="&lt;back&gt;"/>
+</Screen>

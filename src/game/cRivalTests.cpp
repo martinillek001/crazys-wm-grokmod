@@ -8,13 +8,15 @@
 */
 
 #include "doctest.h"
+#include "HeadlessTestGame.h"
 #include "cRival.h"
 #include "cRng.h"
 #include "utils/streaming_random_selection.hpp"
 
 namespace {
     /// Adds a rival with the given number of girls and returns a pointer to it. Stage 3a: every rival has one
-    /// brothel, and the sabotage goes after the rival with the most girls (before, the most brothels).
+    /// brothel, and the sabotage goes after the rival with the most girls (before, the most brothels). Stage 5b: the
+    /// girls are real girls, so the test needs a game (test_game::sHeadlessGame).
     cRival* add_rival(cRivalManager& mgr, int girls) {
         return &mgr.CreateRival(establishment::EClass::DIVE, "brothel_2", /*gold*/ 5000, /*gangs*/ 3, girls,
                                 /*businesses*/ 0);
@@ -28,6 +30,7 @@ TEST_CASE("GetRandomRivalToSabotage returns nullptr without rivals") {
 }
 
 TEST_CASE("GetRandomRivalToSabotage returns the only rival") {
+    test_game::sHeadlessGame game;
     cRivalManager mgr;
     cRival* only = add_rival(mgr, 2);
     CHECK(mgr.GetRandomRivalToSabotage() == only);
@@ -39,6 +42,7 @@ TEST_CASE("GetRandomRivalToSabotage returns the only rival") {
 }
 
 TEST_CASE("GetRandomRivalToSabotage picks the rival with the most girls") {
+    test_game::sHeadlessGame game;
     for (int pos = 0; pos < 4; ++pos) {
         CAPTURE(pos);
         cRivalManager mgr;
@@ -54,6 +58,7 @@ TEST_CASE("GetRandomRivalToSabotage picks the rival with the most girls") {
 }
 
 TEST_CASE("GetRandomRivalToSabotage never picks a rival with fewer girls") {
+    test_game::sHeadlessGame game;
     cRivalManager mgr;
     cRival* weak   = add_rival(mgr, 0);
     cRival* strong = add_rival(mgr, 4);
@@ -68,11 +73,12 @@ TEST_CASE("GetRandomRivalToSabotage never picks a rival with fewer girls") {
     cRival* a = add_rival(mgr2, 0);
     cRival* b = add_rival(mgr2, 0);
     CHECK(mgr2.GetRandomRivalToSabotage() == a);
-    b->m_NumGirls = 1;
+    mgr2.add_new_girls(*b, 1);
     CHECK(mgr2.GetRandomRivalToSabotage() == b);
 }
 
 TEST_CASE("GetRandomRivalToSabotage is deterministic and keeps the first rival on ties") {
+    test_game::sHeadlessGame game;
     cRivalManager mgr;
     cRival* first  = add_rival(mgr, 2);
     cRival* second = add_rival(mgr, 6);
@@ -81,14 +87,15 @@ TEST_CASE("GetRandomRivalToSabotage is deterministic and keeps the first rival o
     for (int rep = 0; rep < 100; ++rep) {
         CHECK(mgr.GetRandomRivalToSabotage() == second);
     }
-    second->m_NumGirls = 2;
-    third->m_NumGirls = 2;
+    mgr.lose_girls(*second, 4);
+    mgr.lose_girls(*third, 4);
     // all equal now: the first rival in the list wins, as in the original implementation
     CHECK(mgr.GetRandomRivalToSabotage() == first);
     (void)fourth;
 }
 
 TEST_CASE("stage 3a: GetRandomRivalToSabotage goes after the rival at war, whatever the others have") {
+    test_game::sHeadlessGame game;
     cRivalManager mgr;
     cRival* weak = add_rival(mgr, 1);
     cRival* strong = add_rival(mgr, 20);
@@ -136,6 +143,7 @@ TEST_CASE("RandomSelector always selects something if there is a candidate") {
 }
 
 TEST_CASE("GetRandomRivalWithGangs and GetRandomRivalWithBusinesses find the only candidate") {
+    test_game::sHeadlessGame game;
     cRivalManager mgr;
     cRival* none = add_rival(mgr, 1);
     none->m_NumGangs = 0;

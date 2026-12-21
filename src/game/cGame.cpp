@@ -274,6 +274,10 @@ void cGame::EnsureUniqueGirlIDs() {
     }
     GetPrison().apply(check);
     GetSlaveMarket().apply(check);
+    // stage 5b: the rivals' girls
+    for (auto& rival : rivals().GetRivals()) {
+        rival->m_Girls.apply(check);
+    }
     for (int i = 0; auto* girl = girl_pool().GetGirl(i); ++i) {
         check(*girl);
     }
@@ -1012,13 +1016,16 @@ void cGame::UpdateMarketSlaves()
     // first, we may copy some girls over
     g_LogFile.debug("game", "Removing slaves from market");
     sPercent turnover = settings().get_percent(settings::SLAVE_MARKET_TURNOVER_RATE);
+    // stage 5b: a rival may buy a girl who leaves unsold, and sell its weakest slave for her
+    std::vector<std::shared_ptr<sGirl>> sold;
     for(int i = 0; i < GetSlaveMarket().num(); ++i) {
         if(g_Dice.percent(turnover)) {
             auto taken = GetSlaveMarket().TakeGirl(i);
-            girl_pool().GiveGirl(std::move(taken));
+            if (!rivals().buy_from_market(taken, sold)) girl_pool().GiveGirl(std::move(taken));
             --i;  // need to decrement the iterator because the market has just lost a girl
         }
     }
+    for (auto& girl : sold) GetSlaveMarket().AddGirl(std::move(girl));
 
     if (numgirls > 20)    numgirls = 20;
     if (numgirls < 1)    numgirls = 1;

@@ -209,6 +209,10 @@ struct sTownLotInfo {
     std::string status;             ///< e.g. "Your active building", "For sale"
     std::string description;
     std::vector<sTownFact> facts;
+    /// stage 5b: a short list under the facts, one line each (the name left, the value right), e.g. a rival's best
+    /// girls; with its title
+    std::string list_title;
+    std::vector<sTownFact> list;
     std::string price;              ///< for sale: the price, e.g. "10,000"
     std::string lock_text;          ///< locked: the short reason on the map, e.g. "Needs 18 more businesses"; stage 3c,
                                     ///< a district: who holds it, under its name

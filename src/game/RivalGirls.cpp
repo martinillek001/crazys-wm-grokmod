@@ -1,0 +1,125 @@
+/*
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <http://www.gnu.org/licenses/>.
+ */
+
+#include "RivalGirls.h"
+#include <algorithm>
+#include "IGame.h"
+#include "Takeover.h"
+#include "cRng.h"
+#include "character/sGirl.h"
+#include "character/cGirlPool.h"
+#include "jobs/JobData.h"
+#include "jobs/IGenericJob.h"
+#include "jobs/cJobManager.h"
+
+namespace rival_girls {
+
+double performance(const sGirl& girl) {
+    const IGenericJob* job = g_Game ? g_Game->job_manager().get_job(JOB_WHOREBROTHEL) : nullptr;
+    return job ? job->GetPerformance(girl, true) : 0.0;
+}
+
+int grade(const sGirl& girl) {
+    return establishment::grade_of(performance(girl));
+}
+
+double max_multiplier(establishment::EClass c) {
+    switch (c) {
+        case establishment::EClass::DIVE:      return 1.0;
+        case establishment::EClass::TOWNHOUSE: return 2.0;
+        default:                               return 1000.0;
+    }
+}
+
+int weekly_income(const sGirl& girl, establishment::EClass c) {
+    const double p = performance(girl);
+    const double m = std::min(max_multiplier(c), income::multiplier(p));
+    return static_cast<int>(WHORE_BASE * m * establishment::price_factor(c, p) * WORK_PERCENT / 100.0 + 0.5);
+}
+
+int weekly_income(const cGirlPool& girls, establishment::EClass c) {
+    int total = 0;
+    girls.visit([&](const sGirl& girl) { total += weekly_income(girl, c); });
+    return total;
+}
+
+int accommodation(establishment::EClass c) {
+    switch (c) {
+        case establishment::EClass::DIVE:      return 1;
+        case establishment::EClass::TOWNHOUSE: return 2;
+        default:                               return 3;
+    }
+}
+
+int upkeep(const sGirl& girl, establishment::EClass c) {
+    return (girl.is_slave() ? 0 : 15) + 10 * (accommodation(c) + 1);
+}
+
+int upkeep(const cGirlPool& girls, establishment::EClass c) {
+    int total = 0;
+    girls.visit([&](const sGirl& girl) { total += upkeep(girl, c); });
+    return total;
+}
+
+int net_income(const sGirl& girl, establishment::EClass c) {
+    return weekly_income(girl, c) - upkeep(girl, c);
+}
+
+int net_income(const cGirlPool& girls, establishment::EClass c) {
+    int total = 0;
+    girls.visit([&](const sGirl& girl) { total += net_income(girl, c); });
+    return total;
+}
+
+sGirl* weakest(cGirlPool& girls, establishment::EClass c, bool slaves_only) {
+    sGirl* found = nullptr;
+    int lowest = 0;
+    girls.apply([&](sGirl& girl) {
+        if (slaves_only && !girl.is_slave()) return;
+        const int income = net_income(girl, c);
+        if (!found || income < lowest) {
+            found = &girl;
+            lowest = income;
+        }
+    });
+    return found;
+}
+
+std::vector<const sGirl*> best(const cGirlPool& girls, establishment::EClass c, int count) {
+    std::vector<std::pair<int, const sGirl*>> all;
+    girls.visit([&](const sGirl& girl) { all.emplace_back(weekly_income(girl, c), &girl); });
+    std::stable_sort(all.begin(), all.end(), [](const auto& a, const auto& b) { return a.first > b.first; });
+    std::vector<const sGirl*> result;
+    for (std::size_t i = 0; i < all.size() && static_cast<int>(i) < count; ++i) result.push_back(all[i].second);
+    return result;
+}
+
+std::shared_ptr<sGirl> new_girl(establishment::EClass c, bool slave) {
+    // a girl needs the game: its traits and its girl templates
+    if (!g_Game) return nullptr;
+    auto girl = g_Game->CreateRandomGirl(slave ? SpawnReason::KIDNAPPED : SpawnReason::RECRUITED);
+    if (!girl) return girl;
+    takeover::train_for_class(*girl, static_cast<int>(c) + 1);
+    if (slave) girl->set_slave();
+    else girl->remove_status(STATUS_SLAVE);
+    girl->set_stat(STAT_HEALTH, 100);
+    return girl;
+}
+
+bool pays_back(int net_income, int price) {
+    return net_income > 0 && price <= net_income * PAYBACK_WEEKS;
+}
+
+}

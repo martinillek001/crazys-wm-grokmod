@@ -117,6 +117,7 @@ void LoadInterface(const cConfig& cfg)
     load_window_easy<screens::cSlavemarketScreenBase>(false);
     load_window_easy<screens::cBuildingSetupScreenBase>(false);
     load_window_easy<screens::cPrisonScreenBase>(false);
+    load_window_easy<screens::cRivalGirlsScreenBase>(false);
     load_window_easy<screens::cPlayerOfficeScreenBase>(false);
     load_window_easy<screens::cRepertoireScreenBase>(false);
     load_window_easy<screens::cInfoTraitsScreenBase>(false);

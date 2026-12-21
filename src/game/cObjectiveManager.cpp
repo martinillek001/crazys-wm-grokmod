@@ -389,15 +389,11 @@ void cObjectiveManager::PassObjective()
                 }
             }
 
-            if (rival->m_NumGirls > 0 && g_Dice.percent(30))
+            if (rival->num_girls() > 0 && g_Dice.percent(30))
             {
                 int num = 1;
-                rival->m_NumGirls--;
-                while (rival->m_NumGirls > 0 && g_Dice.percent(50))
-                {
-                    num++;
-                    rival->m_NumGirls--;
-                }
+                while (num < rival->num_girls() && g_Dice.percent(50)) num++;
+                num = g_Game->rivals().lose_girls(*rival, num);
                 ss << "\n" << num << " of their girls ";
                 switch (g_Dice % 5)
                 {

@@ -28,25 +28,29 @@ class sGirl;
  *
  * Two ways, with the same result (the brothel is the player's, on the rival's lot, with its class and equipment, and
  * the rival leaves the city):
- *  - by force: once the rival has no gangs left, a gang on sabotage storms the house and beats its guard. The girls
- *    scatter, the gang takes a quarter of the rival's gold, and the guard notices (suspicion).
- *  - by buying it: a rival in trouble (less gold than a month of its upkeep) sells it for half its value. A third of its
- *    girls, at most five, stay and work for the player.
+ *  - by force: once the rival has no gangs left, a gang on sabotage storms the house and beats its guard. The gang
+ *    takes a quarter of the rival's gold, and the guard notices (suspicion). Stage 5b: the gang takes the rival's
+ *    slaves to the player's dungeon as loot; its free girls scatter.
+ *  - by buying it: a rival in trouble (less gold than a month of its upkeep) sells it for half its value. Stage 5b:
+ *    its slaves belong to the house and stay, and so do the free girls who are content there; they work for the player.
  */
 namespace takeover {
     /// the suspicion of storming a house in the middle of the city
     constexpr int STORM_SUSPICION = 15;
     /// the share of the rival's gold that the gang carries away
     constexpr int STORM_LOOT_PERCENT = 25;
-    /// at most this many girls stay with a brothel that is bought
-    constexpr int MAX_GIRLS_BOUGHT = 5;
+    /// stage 5b: a free girl of the house stays with the buyer if her happiness is at least this
+    constexpr int STAY_HAPPINESS = 50;
 
     /// What the brothel of a rival is worth: its rooms at the price of a room, the licences of its class and the
     /// equipment they need.
     long brothel_value(const cRival& rival);
     /// What a rival in trouble sells the brothel for: half its value.
     long buyout_price(const cRival& rival);
-    /// How many of the rival's girls stay when the player buys the brothel: a third, at most five.
+    /// Stage 5b: whether a girl of the rival stays with the house when the player buys it: a slave belongs to the
+    /// house, a free girl stays if she is content there (happiness STAY_HAPPINESS or more).
+    bool stays(const sGirl& girl);
+    /// How many of the rival's girls stay when the player buys the brothel.
     int girls_bought(const cRival& rival);
     /// Why the player cannot buy the rival's brothel now; empty if the player can.
     std::string why_not_buy(const cRival& rival);

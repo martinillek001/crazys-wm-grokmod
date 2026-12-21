@@ -147,9 +147,11 @@ TEST_CASE("rival stance: in revenge a gang a week comes for the player, where he
     CHECK(cRivalManager::revenge_gangs(rival) == 0);
     CHECK(messages_with("wants revenge") == 0);
 
+    const int gangs_before = rival.m_NumGangs;
+    REQUIRE(gangs_before > 0);
     rivals().player_took(rival, EDistrict::MARKET);
     CHECK(rival.m_HitReason == "your extortion in the Market");
-    CHECK(rival.m_GangsBeforeHits == 4);
+    CHECK(rival.m_GangsBeforeHits == gangs_before);
     rivals_week();
     CHECK(rival.m_Stance == EStance::REVENGE);
     CHECK(cRivalManager::revenge_gangs(rival) == 1);

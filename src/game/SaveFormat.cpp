@@ -633,6 +633,26 @@ namespace {
         rename_studio_jobs(root);
     }
 
+    /// 10 -> 11: stage 5b, the rivals' girls are real girls. A rival had only a number of girls: it keeps the number
+    /// (`GirlsToCreate`) and an empty list, and after loading the game makes as many random girls for it, as good as
+    /// the class of its house asks for (`cRivalManager::after_load`).
+    void to_real_rival_girls(tinyxml2::XMLElement& root, std::vector<std::string>& notes) {
+        auto* manager = root.FirstChildElement("Rival_Manager");
+        auto* rivals = manager ? manager->FirstChildElement("Rivals") : nullptr;
+        int total = 0;
+        for (auto* rival = rivals ? rivals->FirstChildElement("Rival") : nullptr; rival;
+             rival = rival->NextSiblingElement("Rival")) {
+            const int girls = std::max(0, rival->IntAttribute("NumGirls", 0));
+            rival->SetAttribute("GirlsToCreate", girls);
+            if (!rival->FirstChildElement("Girls")) new_child(*rival, "Girls");
+            total += girls;
+        }
+        if (total > 0) {
+            notes.push_back("The girls of your rivals are real girls now: each house has as many as it had, and they "
+                            "buy more at the slave market. Click a rival's house on the town map to see its girls.");
+        }
+    }
+
     /// The steps, in order: STEPS[n] turns format n into format n + 1. Add a step whenever CURRENT is raised.
     const std::vector<step_fn>& steps() {
         static const std::vector<step_fn> list = {
@@ -646,6 +666,7 @@ namespace {
                 to_districts,
                 to_diplomacy,
                 to_theatre,
+                to_real_rival_girls,
         };
         return list;
     }

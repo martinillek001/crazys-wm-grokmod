@@ -25,6 +25,7 @@
 #include "interface/cTooltip.h"
 #include "interface/cWindowManager.h"
 #include "screens/cScreenTown.h"
+#include "screens/cScreenRivalGirls.h"
 #include "screens/cTownMap.h"
 #include "screens/cHud.h"
 #include "widgets/cScreenGetInput.h"
@@ -32,6 +33,9 @@
 #include "cRival.h"
 #include "Establishment.h"
 #include "Takeover.h"
+#include "RivalGirls.h"
+#include "character/sGirl.h"
+#include "widgets/IListBox.h"
 #include "TownLots.h"
 
 extern std::unique_ptr<IGame> g_Game;
@@ -232,6 +236,11 @@ namespace {
             input->set_name("GetInput");
             g_GetInput = input.get();
             window_manager().add_window(input);
+            // stage 5b: the girls of a rival, opened from its card
+            auto rival_girls = std::make_shared<cScreenRivalGirls>();
+            rival_girls->SetHasHud(true);
+            rival_girls_screen = rival_girls.get();
+            window_manager().add_window(rival_girls);
             auto made = std::make_shared<cScreenTown>();
             made->set_name("Town");
             made->SetHasHud(true);
@@ -316,6 +325,7 @@ namespace {
         cBuilding* brothel = nullptr;
         cBuilding* house = nullptr;
         cScreenTown* town = nullptr;
+        cScreenRivalGirls* rival_girls_screen = nullptr;
     };
 }
 
@@ -635,9 +645,11 @@ TEST_CASE("stage 3a: rivals run brothels on the brothel street") {
     SUBCASE("the card says what the rival has and offers a war or a gift") {
         open("brothel_3");
         const auto& card = info("brothel_3");
-        REQUIRE(card.actions.size() == 2);
+        REQUIRE(card.actions.size() == 3);
         CHECK(card.actions[0].label == "Declare war");
         CHECK(card.actions[1].label == "Send a gift (500 gold)");
+        // stage 5b: and a look at its girls
+        CHECK(card.actions[2].label == "Its girls");
         auto fact = [&](const std::string& label) {
             for (const auto& f : card.facts) if (f.label == label) return f.value;
             return std::string("<none>");
@@ -651,8 +663,51 @@ TEST_CASE("stage 3a: rivals run brothels on the brothel street") {
         CHECK(fact("Attitude") == "Neutral 0");
         // stage 5a: and what it does this week
         CHECK(fact("Stance") == "Expansion");
+        // stage 5b: how many girls it has, exactly, and the three that earn it the most
+        CHECK(fact("Girls") == std::to_string(rival.num_girls()));
+        CHECK(card.list_title == "Its best girls");
+        const auto best = rival_girls::best(rival.m_Girls, rival.m_Class, 3);
+        REQUIRE(card.list.size() == 3);
+        REQUIRE(best.size() == 3);
+        for (int i = 0; i < 3; ++i) {
+            CHECK(card.list[i].label == best[i]->FullName());
+            const std::string earns = std::to_string(rival_girls::weekly_income(*best[i], rival.m_Class)) + " a week";
+            CHECK(card.list[i].value.find(best[i]->is_slave() ? "slave" : "free") != std::string::npos);
+            CHECK(card.list[i].value.size() > earns.size());
+            CHECK(card.list[i].value.compare(card.list[i].value.size() - earns.size(), earns.size(), earns) == 0);
+        }
+        CHECK(rival_girls::weekly_income(*best[0], rival.m_Class) >=
+              rival_girls::weekly_income(*best[2], rival.m_Class));
         ui.move(ui.map().ActionRect(0).x + 30, ui.map().ActionRect(0).y + 10);
         ui.save("town_map_card_rival");
+    }
+    SUBCASE("stage 5b: Its girls opens a list of all of them, with the sheet of each, and Back goes back") {
+        open("brothel_3");
+        ui.click(ui.map().ActionRect(2));
+        REQUIRE(ui.top() == "Rival Girls");
+        cScreenRivalGirls& screen = *ui.rival_girls_screen;
+        auto* list = screen.GetListBox(screen.list_id());
+        REQUIRE(list);
+        CHECK(list->NumItems() == rival.num_girls());
+        // the first one is selected, and her sheet shows
+        REQUIRE(screen.sheet_girl() != nullptr);
+        CHECK(screen.sheet_girl() == rival.m_Girls.get_girl(0));
+        screen.SetSelectedItemInList(screen.list_id(), 2, true);
+        CHECK(screen.sheet_girl() == rival.m_Girls.get_girl(2));
+        ui.save("rival_girls_screen");
+        ui.press(SDLK_ESCAPE);
+        CHECK(ui.top() == "Town");
+    }
+    SUBCASE("stage 5b: a rival without girls has no list and no button for them") {
+        g_Game->rivals().lose_girls(rival, rival.num_girls());
+        REQUIRE(rival.num_girls() == 0);
+        ui.town->init(false);
+        open("brothel_3");
+        const auto& card = info("brothel_3");
+        CHECK(card.list_title.empty());
+        CHECK(card.list.empty());
+        REQUIRE(card.actions.size() == 2);
+        CHECK(card.actions[1].label == "Send a gift (500 gold)");
     }
     SUBCASE("stage 5a: a rival out for revenge says so on its card") {
         rival.m_Character = diplomacy::ECharacter::VENGEFUL;
@@ -677,7 +732,8 @@ TEST_CASE("stage 3a: rivals run brothels on the brothel street") {
         CHECK(rival.at_war());
         CHECK(g_Game->rivals().enemy() == &rival);
         CHECK(info("brothel_3").status == "At war with you: " + rival.m_Name);
-        REQUIRE(info("brothel_3").actions.size() == 1);
+        REQUIRE(info("brothel_3").actions.size() == 2);
+        CHECK(info("brothel_3").actions[1].label == "Its girls");
         const int ransom = g_Game->rivals().ransom(rival);
         CHECK(info("brothel_3").actions[0].label.find("Offer a truce for ") == 0);
         CHECK(ui.top() == "Town");
@@ -690,7 +746,7 @@ TEST_CASE("stage 3a: rivals run brothels on the brothel street") {
         CHECK(g_Game->rivals().enemy() == nullptr);
         CHECK(g_Game->gold().ival() == gold - ransom);
         CHECK(info("brothel_3").status == "Truce: " + rival.m_Name);
-        REQUIRE(info("brothel_3").actions.size() == 1);
+        REQUIRE(info("brothel_3").actions.size() == 2);
         CHECK(info("brothel_3").actions[0].label == "Break the truce");
         ui.save("town_map_card_rival_truce");
     }
@@ -699,7 +755,7 @@ TEST_CASE("stage 3a: rivals run brothels on the brothel street") {
         g_Game->rivals().declare_war(foe);
         ui.town->init(false);
         open("brothel_3");
-        REQUIRE(info("brothel_3").actions.size() == 2);
+        REQUIRE(info("brothel_3").actions.size() == 3);
         const int chest = g_Game->rivals().war_chest(rival);
         CHECK(info("brothel_3").actions[0].label == "Ask for help (" + std::to_string(chest) + " gold)");
         CHECK_FALSE(info("brothel_3").actions[0].enabled);
@@ -717,7 +773,7 @@ TEST_CASE("stage 3a: rivals run brothels on the brothel street") {
         CHECK(rival.m_Relation == ERivalRelation::ALLIED);
         CHECK(rival.m_AllyAgainst == foe.m_Name);
         CHECK(info("brothel_3").status == "Your ally: " + rival.m_Name);
-        REQUIRE(info("brothel_3").actions.size() == 1);
+        REQUIRE(info("brothel_3").actions.size() == 2);
         CHECK(info("brothel_3").actions[0].label == "Send a gift (500 gold)");
         ui.save("town_map_card_rival_ally");
     }
@@ -739,12 +795,15 @@ TEST_CASE("stage 3a: rivals run brothels on the brothel street") {
         ui.town->init(false);
         CHECK(info("brothel_3").state == ETownLotState::FOR_SALE);
         open("brothel_3");
-        REQUIRE(info("brothel_3").actions.size() == 3);
+        REQUIRE(info("brothel_3").actions.size() == 4);
         CHECK(info("brothel_3").actions[1].label == "Take as tributary");
         CHECK(info("brothel_3").actions[2].label == "Declare war");
+        CHECK(info("brothel_3").actions[3].label == "Its girls");
         ui.move(ui.map().ActionRect(0).x + 30, ui.map().ActionRect(0).y + 10);
         ui.save("town_map_card_rival_for_sale");
         const std::string name = rival.m_BrothelName;
+        const int staying = takeover::girls_bought(rival);
+        REQUIRE(staying > 0);
         ui.click(ui.map().ActionRect(0));
         CHECK(g_Game->rivals().rival_on("brothel_3") == nullptr);
         CHECK(g_Game->gold().ival() == 0);
@@ -752,7 +811,7 @@ TEST_CASE("stage 3a: rivals run brothels on the brothel street") {
         REQUIRE(bought);
         CHECK(bought->name() == name);
         CHECK(bought->brothel_class() == establishment::EClass::TOWNHOUSE);
-        CHECK(bought->num_girls() == takeover::MAX_GIRLS_BOUGHT);
+        CHECK(bought->num_girls() == staying);
         CHECK(info("brothel_3").state == ETownLotState::OWNED);
         CHECK(info("brothel_3").actions.front().label == "Manage");
         CHECK(ui.top() == "Town");
