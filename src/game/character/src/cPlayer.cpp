@@ -155,6 +155,11 @@ void cPlayer::new_suspicion_week()
     while ((int)m_SuspicionLog.size() > SUSPICION_WEEKS) m_SuspicionLog.pop_back();
 }
 
+std::map<std::string, int> cPlayer::suspicion_this_week() const
+{
+    return m_SuspicionLog.empty() ? std::map<std::string, int>{} : m_SuspicionLog.front();
+}
+
 std::vector<std::pair<std::string, int>> cPlayer::suspicion_sources(int count) const
 {
     std::map<std::string, int> total;

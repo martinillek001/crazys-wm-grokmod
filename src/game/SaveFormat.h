@@ -44,7 +44,9 @@ namespace save_format {
     ///    of each building are refitted to the accommodation its girls have
     /// 6: stage 3a, rivals with brothels on the map: every building remembers its lot; the old rivals are dropped
     ///    and new ones move into the free lots of the brothel street
-    constexpr int CURRENT = 6;
+    /// 7: stage 3b, the factions: the guard, the city hall, the nobility and the church stand to the player; the old
+    ///    bribe goes to the city hall, and the guard gets a bribe of its own
+    constexpr int CURRENT = 7;
 
     /// The format of the save with this root element, or -1 if it is not a save of this game.
     int format_of(const tinyxml2::XMLElement& root);

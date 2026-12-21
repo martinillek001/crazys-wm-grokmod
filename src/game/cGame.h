@@ -82,6 +82,9 @@ private:
     /// A raid at high suspicion arrests half of the biggest gang on a criminal mission.
     void arrest_gang(std::stringstream& ss);
     void UpdateBribeInfluence();
+    /// Stage 3b: pays the bribe to the captain of the guard; the bribes and the girls in the city guard raise the
+    /// standing of the guard and the city hall.
+    void UpdateFactionsWeek();
 
     std::vector<std::string> m_ErrorContextStack;
     std::shared_ptr<IMessageSink> m_MessageSink;

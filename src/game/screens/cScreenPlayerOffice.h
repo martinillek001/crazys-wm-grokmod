@@ -84,6 +84,9 @@ private:
     sOfficeCard gangs_card();
     sOfficeCard dungeon_card();
     sOfficeCard player_card();
+    /// Stage 3b: how the guard, the city hall, the nobility and the church stand to the player, the suspicion and the
+    /// raids.
+    sOfficeCard town_card();
 
     // what the buttons do
     void open_girl(const std::shared_ptr<sGirl>& girl, cBuilding* building);

@@ -120,7 +120,11 @@ namespace establishment {
     constexpr int BATH_DISEASE_PERCENT = 50;
 
     // --- buying ------------------------------------------------------------------------------------------------
-    /// Why the brothel cannot rise a class now; empty if it can.
+    /// What the licence of the next class costs now: its price, times `factions::licence_percent` of the city hall's
+    /// standing (stage 3b: 75% from an ally, 125% from an enemy). 0 for a salon.
+    int licence_price(const cBuilding& building);
+    /// Why the brothel cannot rise a class now; empty if it can. Stage 3b: a hostile city hall does not license a
+    /// noble salon.
     std::string why_not_upgrade(const cBuilding& building);
     /// Buys the licence of the next class. Returns false (and changes nothing) if `why_not_upgrade` is not empty.
     bool upgrade(cBuilding& building);

@@ -72,7 +72,7 @@ namespace law {
     /// the court's fine: this many weeks of the average profit, at least `COURT_MIN_FINE`
     constexpr int COURT_FINE_WEEKS = 10;
     constexpr long COURT_MIN_FINE = 2000;
-    /// a bribed judge looks away with this chance plus your influence (at most 95%)
+    /// a bribed judge looks away with this chance, plus half the city hall's standing (stage 3b; 5% to 95%)
     constexpr int JUDGE_BRIBE_CHANCE = 50;
     /// when the bribe fails, the court closes your biggest brothel for this many weeks
     constexpr int COURT_CLOSED_WEEKS = 2;
@@ -101,16 +101,17 @@ namespace law {
     int bribe_factor(int bribe);
 
     /*!
-     * The chance of a raid this week, in percent: (suspicion - 20) scaled by the bribe, plus a quarter of the
-     * influence of a rival who wants to stitch you up. No raid at or below `RAID_THRESHOLD`.
+     * The chance of a raid this week, in percent: (suspicion - 20) scaled by the bribe to the captain and by the
+     * standing of the guard (stage 3b: `factions::raid_percent`), plus a quarter of the influence of a rival who wants
+     * to stitch you up. No raid at or below `RAID_THRESHOLD`.
      */
-    int raid_chance(int suspicion, int bribe, int rival_influence);
+    int raid_chance(int suspicion, int bribe, int rival_influence, int guard = 0);
 
     /// The weekly suspicion of the extorted businesses.
     int racket_suspicion(int businesses);
 
     /// Text for the weekly report and the office: suspicion, raid chance and how bribes help. Empty below the warning.
-    std::string warning_text(int suspicion, int bribe, int rival_influence);
+    std::string warning_text(int suspicion, int bribe, int rival_influence, int guard = 0);
 
     // --- the game side of the law -------------------------------------------------------------------------------
     /// Whether one of your torturers has the magic (`MAGE_MAGIC`) to brand girls herself, for free.
@@ -123,8 +124,8 @@ namespace law {
     void branded(sGirl& girl, ESlaveOrigin origin);
     /// The player's illegal slaves, in the buildings and in the dungeon.
     std::vector<sGirl*> illegal_slaves();
-    /// A raid searches for illegal slaves: those it finds go free and each costs `CONFISCATION_FINE`. Says what
-    /// happened in `ss` and returns how many were taken away.
+    /// A raid searches for illegal slaves: those it finds go free and each costs `CONFISCATION_FINE` and (stage 3b)
+    /// `factions::CONFISCATION_GUARD` with the guard. Says what happened in `ss` and returns how many were taken away.
     int search(std::stringstream& ss);
     /// What papers for an illegal slave cost at the slave market: what she sells for without them (half of her price).
     int papers_cost(sGirl& girl);
@@ -150,7 +151,18 @@ namespace law {
 
     /// Explains the suspicion for the office: the raid chance, what raised the suspicion lately and what bribes do.
     std::string explain(int suspicion, int bribe, int rival_influence,
-                        const std::vector<std::pair<std::string, int>>& sources);
+                        const std::vector<std::pair<std::string, int>>& sources, int guard = 0);
+
+    // --- stage 3b: the law of the game now ---------------------------------------------------------------------
+    /// The influence of the rival who can set the guard on the player: none while the rivals leave him alone, or
+    /// when the city hall is his ally.
+    int rival_influence_now();
+    /// The raid chance of the game now: the player's suspicion, the bribe to the captain, the guard's standing and
+    /// the rival's influence.
+    int raid_chance_now();
+    /// `warning_text` and `explain` for the game now.
+    std::string warning_now();
+    std::string explain_now();
 }
 
 #endif //WM_LAW_H

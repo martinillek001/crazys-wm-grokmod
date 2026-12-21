@@ -9,6 +9,7 @@
 #include "doctest.h"
 #include "HeadlessTestGame.h"
 #include "Law.h"
+#include "Factions.h"
 #include "Moneylender.h"
 #include "scripting.h"
 #include "SaveFormat.h"
@@ -759,6 +760,9 @@ TEST_CASE("court: a bribed judge looks away or closes the biggest brothel for tw
     int looked_away = 0, closed = 0;
     for (int i = 0; i < 200; ++i) {
         set_gold(100000);
+        // stage 3b: each sentence costs standing with the city hall, which makes the next judge dearer: start neutral
+        auto& town = g_Game->factions();
+        town.change_tenths(factions::EFaction::CITY_HALL, -town.tenths(factions::EFaction::CITY_HALL), "test");
         law::sentence(law::BRIBE_JUDGE);
         if (g_Game->gold().ival() == 100000 - law::COURT_MIN_FINE / 2) {
             ++looked_away;

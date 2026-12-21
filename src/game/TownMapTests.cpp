@@ -13,6 +13,7 @@
 #include <SDL.h>
 #include "doctest.h"
 #include "IGame.h"
+#include "Factions.h"
 #include "Moneylender.h"
 #include "cGangManager.hpp"
 #include "buildings/cBuildingManager.h"
@@ -987,6 +988,39 @@ TEST_CASE("the mayor is a card on the map: influence, taxes and bribes") {
     ui.press(SDLK_2);
     CHECK(g_Game->GetBribeRate() == 0);
     CHECK(fact(ui.map().info(ui.lot("town_hall")), "Bribes") == "None");
+}
+
+TEST_CASE("stage 3b: the prison is the guard's: its standing, the captain's bribe and the raids") {
+    sTownUi ui;
+    if (!ui.ok) return;
+    ui.town->open_place("prison");
+    REQUIRE(ui.map().Selected() == ui.lot("prison"));
+    const sTownLotInfo* info = &ui.map().info(ui.lot("prison"));
+    CHECK(fact(*info, "Guard") == "Neutral 0");
+    CHECK(fact(*info, "Captain's bribe") == "None");
+    CHECK(fact(*info, "Raids") == "None now");
+    CHECK_FALSE(enabled(*info, "Stop his bribe"));
+
+    // 2: bribe the captain
+    ui.press(SDLK_2);
+    REQUIRE(ui.top() == "GetInput");
+    g_GetInput->m_IntegerCallback(150);
+    window_manager().Pop();
+    CHECK(g_Game->factions().guard_bribe() == 150);
+    CHECK(g_Game->GetBribeRate() == 0);
+    info = &ui.map().info(ui.lot("prison"));
+    CHECK(fact(*info, "Captain's bribe") == "150 gold a week");
+    CHECK(enabled(*info, "Stop his bribe"));
+    ui.town->town_map().Select(ui.lot("prison"));
+    ui.save("town_prison_card");
+
+    // 3: stop it
+    ui.press(SDLK_3);
+    CHECK(g_Game->factions().guard_bribe() == 0);
+
+    // the mayor's card shows the city hall
+    ui.town->open_place("town_hall");
+    CHECK(fact(ui.map().info(ui.lot("town_hall")), "City hall") == "Neutral 0");
 }
 
 TEST_CASE("F8 and F9 open the town with the card of the mayor or the bank") {

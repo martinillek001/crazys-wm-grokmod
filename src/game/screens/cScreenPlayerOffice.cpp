@@ -29,6 +29,7 @@
 #include "cGangManager.hpp"
 #include "cRival.h"
 #include "Law.h"
+#include "Factions.h"
 #include "Moneylender.h"
 #include "CustomerDebts.h"
 #include "Establishment.h"
@@ -403,6 +404,7 @@ sOfficeContent cScreenPlayerOffice::build()
     content.cards.push_back(gangs_card());
     content.cards.push_back(dungeon_card());
     content.cards.push_back(player_card());
+    content.cards.push_back(town_card());
     return content;
 }
 
@@ -838,25 +840,63 @@ sOfficeCard cScreenPlayerOffice::player_card()
         }
     }
     card.lines.push_back(line("Disposition", g_Game->player().disposition_text(), kit_color::INFO));
-    {
-        // stage 2c: the suspicion and the chance of a raid, with what raised it lately in the tooltip
-        cRivalManager& rivals = g_Game->rivals();
-        cRival* rival = rivals.player_safe() ? nullptr : rivals.get_influential_rival();
-        const int influence = rival ? rival->m_Influence : 0;
-        const int suspicion = g_Game->player().suspicion();
-        const int chance = law::raid_chance(suspicion, g_Game->GetBribeRate(), influence);
-        std::string why = law::explain(suspicion, g_Game->GetBribeRate(), influence,
-                                       g_Game->player().suspicion_sources(3));
-        card.lines.push_back(line("Suspicion", g_Game->player().suss_text(), kit_color::INFO, kit_color::TEXT_300, why));
-        card.lines.push_back(line("Raids", chance > 0 ? std::to_string(chance) + "% a week" : "none",
-                                  chance > 0 ? kit_color::LOSS : kit_color::TEXT_500,
-                                  chance > 0 ? kit_color::LOSS : kit_color::TEXT_300, why));
-    }
+    // stage 3b: the suspicion and the raids moved to the town card
     card.lines.push_back(line("Beasts", std::to_string(g_Game->storage().beasts()), kit_color::TEXT_500));
     if (g_Game->GetNumRunaways() > 0) {
         card.lines.push_back(line("Runaways", std::to_string(g_Game->GetNumRunaways()), kit_color::LOSS, kit_color::LOSS));
     }
     card.widget_rows = 1;
+    return card;
+}
+
+sOfficeCard cScreenPlayerOffice::town_card()
+{
+    sOfficeCard card;
+    card.kicker = "Town";
+    card.icon = "b-mayor";
+    const auto& town = g_Game->factions();
+    int for_you = 0, against = 0;
+    for (auto faction : factions::ALL) {
+        const auto tier = town.tier(faction);
+        if (tier == factions::ETier::FAVOURABLE || tier == factions::ETier::ALLY) ++for_you;
+        if (tier == factions::ETier::HOSTILE || tier == factions::ETier::ENEMY) ++against;
+    }
+    if (for_you == 0 && against == 0) {
+        card.title = "All neutral";
+    } else if (against == 0) {
+        card.title = std::to_string(for_you) + " on your side";
+        card.title_color = kit_color::GAIN;
+    } else if (for_you == 0) {
+        card.title = std::to_string(against) + " against you";
+        card.title_color = kit_color::LOSS;
+    } else {
+        card.title = std::to_string(for_you) + " for you" + DOT + std::to_string(against) + " against";
+        card.title_color = kit_color::WARN;
+    }
+    card.subtitle = "How the town stands to you";
+    card.tooltip = "How the factions of the town stand to you, from -100 to 100. Your deeds move them, and each week "
+                   "they drift 5% back toward 0.";
+    for (auto faction : factions::ALL) {
+        const int standing = town.standing(faction);
+        sColor color = kit_color::TEXT_300;
+        sColor dot = kit_color::TEXT_500;
+        switch (factions::tier_of(standing)) {
+            case factions::ETier::ALLY:
+            case factions::ETier::FAVOURABLE: color = dot = kit_color::GAIN; break;
+            case factions::ETier::HOSTILE: color = dot = kit_color::WARN; break;
+            case factions::ETier::ENEMY: color = dot = kit_color::LOSS; break;
+            default: break;
+        }
+        card.lines.push_back(line(factions::short_name(faction), factions::standing_text(standing), dot, color,
+                                  town.explain(faction)));
+    }
+    // stage 2c: the suspicion and the chance of a raid, with what raised it lately in the tooltip
+    const int chance = law::raid_chance_now();
+    const std::string why = law::explain_now();
+    card.lines.push_back(line("Suspicion", g_Game->player().suss_text(), kit_color::INFO, kit_color::TEXT_300, why));
+    card.lines.push_back(line("Raids", chance > 0 ? std::to_string(chance) + "% a week" : "none",
+                              chance > 0 ? kit_color::LOSS : kit_color::TEXT_500,
+                              chance > 0 ? kit_color::LOSS : kit_color::TEXT_300, why));
     return card;
 }
 

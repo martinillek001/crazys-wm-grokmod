@@ -15,6 +15,8 @@
 
 #include "Law.h"
 #include "Establishment.h"
+#include "Factions.h"
+#include "cRival.h"
 #include <algorithm>
 #include <sstream>
 #include "IGame.h"
@@ -58,9 +60,9 @@ int bribe_factor(int bribe) {
     return 100 * 100 / (100 + bribe);
 }
 
-int raid_chance(int suspicion, int bribe, int rival_influence) {
+int raid_chance(int suspicion, int bribe, int rival_influence, int guard) {
     if (suspicion <= RAID_THRESHOLD) return 0;
-    int chance = (suspicion - RAID_THRESHOLD) * bribe_factor(bribe) / 100;
+    int chance = (suspicion - RAID_THRESHOLD) * bribe_factor(bribe) * factions::raid_percent(guard) / 10000;
     chance += std::max(0, rival_influence) / 4;
     return std::min(100, chance);
 }
@@ -69,21 +71,21 @@ int racket_suspicion(int businesses) {
     return std::max(0, businesses) / BUSINESSES_PER_POINT;
 }
 
-std::string warning_text(int suspicion, int bribe, int rival_influence) {
+std::string warning_text(int suspicion, int bribe, int rival_influence, int guard) {
     if (suspicion < WARNING_LEVEL) return {};
     std::stringstream ss;
-    ss << "The guard is watching you: suspicion " << suspicion << ", a " << raid_chance(suspicion, bribe, rival_influence)
-       << "% chance of a raid each week.";
+    ss << "The guard is watching you: suspicion " << suspicion << ", a "
+       << raid_chance(suspicion, bribe, rival_influence, guard) << "% chance of a raid each week.";
     if (bribe <= 0) {
-        ss << " Bribes at the Mayor's Office would lower it: 100 gold a week halve the raids.";
+        ss << " A bribe to the captain of the guard, at the prison, would lower it: 100 gold a week halve the raids.";
     }
     return ss.str();
 }
 
 std::string explain(int suspicion, int bribe, int rival_influence,
-                    const std::vector<std::pair<std::string, int>>& sources) {
+                    const std::vector<std::pair<std::string, int>>& sources, int guard) {
     std::stringstream ss;
-    const int chance = raid_chance(suspicion, bribe, rival_influence);
+    const int chance = raid_chance(suspicion, bribe, rival_influence, guard);
     if (chance > 0) {
         ss << "The guard may raid you: a " << chance << "% chance each week.";
     } else {
@@ -99,11 +101,44 @@ std::string explain(int suspicion, int bribe, int rival_influence,
         ss << ".";
     }
     if (bribe > 0) {
-        ss << " Your bribes of " << bribe << " gold a week leave " << bribe_factor(bribe) << "% of the raids.";
+        ss << " Your bribe of " << bribe << " gold a week to the captain leaves " << bribe_factor(bribe)
+           << "% of the raids.";
     } else {
-        ss << " Bribes at the Mayor's Office lower the raids: 100 gold a week halve them.";
+        ss << " A bribe to the captain of the guard, at the prison, lowers the raids: 100 gold a week halve them.";
+    }
+    const int percent = factions::raid_percent(guard);
+    if (percent < 100) ss << " The guard is on your side: " << 100 - percent << "% fewer raids.";
+    else if (percent > 100) ss << " The guard is against you: " << percent - 100 << "% more raids.";
+    if (rival_influence > 0) {
+        ss << " A rival's bribes add " << rival_influence / 4 << "% to the chance.";
     }
     return ss.str();
+}
+
+int rival_influence_now() {
+    cRivalManager& rivals = g_Game->rivals();
+    if (rivals.player_safe()) return 0;
+    if (g_Game->factions().tier(factions::EFaction::CITY_HALL) == factions::ETier::ALLY) return 0;
+    cRival* rival = rivals.get_influential_rival();
+    return rival ? std::max(0, rival->m_Influence) : 0;
+}
+
+int raid_chance_now() {
+    auto& f = g_Game->factions();
+    return raid_chance(g_Game->player().suspicion(), f.guard_bribe(), rival_influence_now(),
+                       f.standing(factions::EFaction::GUARD));
+}
+
+std::string warning_now() {
+    auto& f = g_Game->factions();
+    return warning_text(g_Game->player().suspicion(), f.guard_bribe(), rival_influence_now(),
+                        f.standing(factions::EFaction::GUARD));
+}
+
+std::string explain_now() {
+    auto& f = g_Game->factions();
+    return explain(g_Game->player().suspicion(), f.guard_bribe(), rival_influence_now(),
+                   g_Game->player().suspicion_sources(3), f.standing(factions::EFaction::GUARD));
 }
 
 bool has_own_tattoo_mage() {
@@ -175,6 +210,9 @@ int search(std::stringstream& ss) {
         ss << names[i];
     }
     ss << ". That costs you another " << fine << " gold in fines.";
+    // stage 3b: each of them is a mark against you with the guard
+    g_Game->factions().change(factions::EFaction::GUARD, factions::CONFISCATION_GUARD * (int)names.size(),
+                              "slaves without papers");
     return (int)names.size();
 }
 
@@ -206,7 +244,8 @@ sGirl* scapegoat() {
 }
 
 int judge_bribe_chance() {
-    return std::min(95, JUDGE_BRIBE_CHANCE + std::max(0, g_Game->GetInfluence()));
+    // stage 3b: the city hall's standing, no longer the share of the bribes
+    return factions::judge_bribe_chance(g_Game->factions().standing(factions::EFaction::CITY_HALL));
 }
 
 std::string sentence(int choice) {
@@ -255,6 +294,10 @@ std::string sentence(int choice) {
     if (convicted) {
         const std::string fall = establishment::court_sentence();
         if (!fall.empty()) ss << " " << fall;
+        // stage 3b: a sentence of the court is a black mark with the guard and the city hall
+        auto& f = g_Game->factions();
+        f.change(factions::EFaction::GUARD, factions::COURT_GUARD, "the court's sentence");
+        f.change(factions::EFaction::CITY_HALL, factions::COURT_CITY_HALL, "the court's sentence");
     }
     cPlayer& player = g_Game->player();
     if (player.suspicion() > AFTER_COURT_SUSPICION) player.suspicion(AFTER_COURT_SUSPICION - player.suspicion());

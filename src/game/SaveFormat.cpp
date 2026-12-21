@@ -15,6 +15,7 @@
 
 #include "SaveFormat.h"
 #include "Establishment.h"
+#include "Factions.h"
 #include "TownLots.h"
 #include <algorithm>
 #include <functional>
@@ -428,6 +429,35 @@ namespace {
         notes.push_back(note);
     }
 
+    // ---- 6 -> 7 ------------------------------------------------------------------------------------------------------
+
+    /// 6 -> 7: stage 3b, the factions. Everyone starts neutral, the church at half the player's disposition (as in a
+    /// new game). The old bribe stays with the officials of the city hall, so the taxes do not change; the raids now
+    /// depend on a bribe to the captain of the guard, which starts at 0, and a player who bribed is told so.
+    void to_factions(tinyxml2::XMLElement& root, std::vector<std::string>& notes) {
+        if (root.FirstChildElement("Factions")) return;
+        int disposition = 0;
+        if (auto* player = root.FirstChildElement("Player")) disposition = player->IntAttribute("Disposition", 0);
+        auto* factions = new_child(root, "Factions");
+        factions->SetAttribute("GuardBribe", 0);
+        for (auto which : factions::ALL) {
+            auto* faction = new_child(*factions, "Faction");
+            faction->SetAttribute("Name", factions::short_name(which));
+            // in tenths of a point, as the game keeps them
+            const int value = which == factions::EFaction::CHURCH ? std::max(-100, std::min(100, disposition / 2)) : 0;
+            faction->SetAttribute("Tenths", value * 10);
+            faction->SetAttribute("WeekStart", value * 10);
+        }
+        // only a player who bribed needs to know: his raids would otherwise rise without a word
+        const int bribe = root.IntAttribute("BribeRate", 0);
+        if (bribe <= 0) return;
+        std::string note = "The town now has factions: the guard, the city hall, the nobility and the church; see "
+                           "them in your office. Your bribe of " + std::to_string(bribe) + " gold a week goes to the "
+                           "officials of the city hall as before, so your taxes stay the same. The raids now depend "
+                           "on a bribe of its own to the captain of the guard: set it at the prison on the town map.";
+        notes.push_back(note);
+    }
+
     /// The steps, in order: STEPS[n] turns format n into format n + 1. Add a step whenever CURRENT is raised.
     const std::vector<step_fn>& steps() {
         static const std::vector<step_fn> list = {
@@ -437,6 +467,7 @@ namespace {
                 to_law_and_debts,
                 to_brothel_class,
                 to_rivals_on_the_map,
+                to_factions,
         };
         return list;
     }

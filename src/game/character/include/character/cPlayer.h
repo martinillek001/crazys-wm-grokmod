@@ -95,6 +95,8 @@ public:
     /// Starts a new week in the notes of what raised the suspicion; the notes keep the last `SUSPICION_WEEKS` weeks.
     void new_suspicion_week();
     static constexpr int SUSPICION_WEEKS = 4;
+    /// What raised the suspicion this week, by source (stage 3b: the guard takes the crimes in the streets personally).
+    std::map<std::string, int> suspicion_this_week() const;
     /// The biggest sources of suspicion of the last weeks, the biggest first, at most `count` of them.
     std::vector<std::pair<std::string, int>> suspicion_sources(int count) const;
     int customerfear()        { return m_CustomerFear; }

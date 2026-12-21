@@ -29,6 +29,7 @@
 #include "cObjectiveManager.hpp"
 #include "cRival.h"
 #include "IGame.h"
+#include "Factions.h"
 #include "images/cImageLookup.h"
 #include "interface/CGraphics.h"
 #include "interface/cTheme.h"
@@ -444,6 +445,8 @@ void cScreenTurnSummary::rebuild(bool reset)
     sections.push_back(sFeedSection{"Dungeon", "dungeon", false});
     const int rival_section = (int)sections.size();
     sections.push_back(sFeedSection{"Rivals", "shield-low", false});
+    const int town_section = (int)sections.size();
+    sections.push_back(sFeedSection{"Town", "b-mayor", false});
 
     long long profit = 0;
     long long customers = 0;
@@ -546,6 +549,20 @@ void cScreenTurnSummary::rebuild(bool reset)
         add(std::move(entry), std::move(subject));
     }
 
+    // stage 3b: how the factions of the town moved this week
+    const cEvents& town = g_Game->factions().GetEvents();
+    if (!town.IsEmpty()) {
+        sFeedEntry entry;
+        entry.kind = EFeedKind::TOWN;
+        entry.section = town_section;
+        entry.title = "The town";
+        entry.can_go = false;
+        entry.key = make_key(6, nullptr, 0);
+        sSubject subject;
+        add_pages(pages_by_type(town, false), entry, subject.images, subject.fights);
+        add(std::move(entry), std::move(subject));
+    }
+
     // the numbers of the week
     const int attention = (int)std::count_if(entries.begin(), entries.end(), [](const sFeedEntry& e) { return e.important(); });
     std::vector<sFeedStat> stats;
@@ -624,6 +641,7 @@ void cScreenTurnSummary::on_select(int entry, int report)
                 open_text = "Your gangs, their members and missions.";
                 break;
             case EFeedKind::RIVAL:
+            case EFeedKind::TOWN:
                 break;
         }
     }
@@ -730,6 +748,7 @@ void cScreenTurnSummary::go_to(int entry)
             push_window("Gangs");
             break;
         case EFeedKind::RIVAL:
+        case EFeedKind::TOWN:
             break;
     }
 }

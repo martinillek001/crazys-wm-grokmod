@@ -93,6 +93,35 @@ Willingness, growth, performance and earnings of the jobs, as decided in the job
 * **Measurements.** `WhoreMasterTest -tc="measure the earnings curve of the jobs" --no-skip` prints the earnings of
   every brothel job at E, C and A; `WM_YIELD_WEEKS=50` runs the yield measurement over a year.
 
+## Rebuild, stage 3b (part 1): the factions, the guard and the city hall
+As decided in the study of stage 3b (answers of 21 December). Saves become format 7. The church, the nobility with
+its patrons, the faction events and the measurement come in the next steps; the map, the districts and diplomacy
+after all other changes.
+* **Four factions** (`Factions.h`): the guard, the city hall, the nobility and the church. Each stands to the player
+  from -100 to 100 in five tiers (enemy at -60 and below, hostile at -20, neutral, favourable from 20, ally from 60).
+  The standing the week began with fades by 5% a week, the good and the bad alike: a single deed halves in about 13
+  weeks, and 3 points a week settle at 60, 4 points at 80. The game keeps tenths of a point, the player sees whole
+  points. A new game starts neutral, the church at half the player's disposition.
+* **The office has a Town card**: the four standings (the tooltip says why each moved in the last 4 weeks and what it
+  does), the suspicion and the raids, which moved there from the card of the player. "Last week" stays a panel on a
+  1080p screen; it gets narrower to make room.
+* **The week summary has a Town section**: what moved each faction this week and when one changes its tier (a rise is
+  good news, a fall a warning, an enemy a danger). Keys 1-6 filter by type.
+* **Two bribes.** The old bribe goes to the officials of the city hall (influence and taxes as before, +1 standing
+  for each 50 gold, at most +4 a week). The captain of the guard gets a bribe of his own, set on the prison's card on
+  the town map: it lowers the raids as the old bribe did (100 gold a week halve them) and wins the guard over (+1 for
+  each 50 gold, at most +4). Each girl in the city guard adds +1 a week (at most +4).
+* **The guard** loses a third of the suspicion that crimes in the streets raise (rackets, extortion, theft, storming a
+  brothel, collecting debts); what happens behind closed doors counts only when it comes out. A slave without papers
+  that a raid finds costs 5, a sentence of the court 10. Its standing scales the raids: x(1 - standing/200), so an
+  ally means at least 30% fewer and an enemy 30% more. An ally warns you a week before a raid, which then comes for
+  sure; an enemy arrests a gang on a criminal mission from suspicion 40 (otherwise 60).
+* **The city hall** loses 15 for a sentence of the court. A licence costs 75% from an ally and 125% from an enemy; a
+  hostile city hall does not license a noble salon. A bribed judge looks away with 50% plus half its standing (5-95%,
+  no longer the share of the bribes). An ally stops a rival from setting the guard on you.
+* **Save format 7.** The factions start as in a new game. A player who bribed gets a note: the bribe stays with the
+  city hall, so the taxes do not change, and the raids now need the captain's bribe.
+
 ## Rebuild, stage 3a: rivals run brothels on the town map
 As decided in the study of stage 3a (decisions 1-6 of 20 December). Saves become format 6. Districts, diplomacy
 beyond war and peace, and the new layout of the town map come later, with the factions.
