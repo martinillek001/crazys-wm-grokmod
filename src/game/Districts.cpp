@@ -30,7 +30,7 @@ namespace districts {
 namespace {
     const sDistrict DISTRICTS[COUNT] = {
             //  key       name           in                  businesses  income  suspicion  rival weight  label
-            {"rose",   "Rose Street", "in Rose Street",   40,         10,     100,       6,            "district_rose"},
+            {"rose",   "Rose Street", "in Rose Street",   40,         10,     100,       2,            "district_rose"},
             {"market", "Market",      "in the Market",    80,         10,     100,       2,            "district_market"},
             {"upper",  "Upper Town",  "in Upper Town",    50,         20,     200,       1,            "district_upper"},
             {"lower",  "Lower Town",  "in Lower Town",    80,         5,      50,        2,            "district_lower"},
@@ -106,6 +106,16 @@ bool of_label(const std::string& lot, EDistrict& district) {
     return false;
 }
 
+EDistrict home_of(const std::string& lot) {
+    EDistrict district = EDistrict::ROSE_STREET;
+    of_lot(lot, district);
+    return district;
+}
+
+int rival_weight(EDistrict district, EDistrict home) {
+    return data(district).RivalWeight * (district == home ? HOME_WEIGHT : 1);
+}
+
 int total(const Counts& counts) {
     int sum = 0;
     for (int count : counts) sum += count;
@@ -136,12 +146,12 @@ Counts split(int amount) {
     return counts;
 }
 
-Counts split_for_rival(int amount, const Counts& free) {
+Counts split_for_rival(int amount, const Counts& free, EDistrict home) {
     Counts counts{};
     Counts left = free;
     for (int i = 0; i < amount; ++i) {
         Counts weights{};
-        for (EDistrict d : ALL) at(weights, d) = data(d).RivalWeight * std::max(0, at(left, d));
+        for (EDistrict d : ALL) at(weights, d) = rival_weight(d, home) * std::max(0, at(left, d));
         EDistrict district;
         if (!pick_weighted(weights, district)) break;
         ++at(counts, district);
@@ -246,15 +256,17 @@ cRival* rival_majority(EDistrict district) {
     return nullptr;
 }
 
-int rose_street_percent() {
-    if (player_majority(EDistrict::ROSE_STREET)) return ROSE_STREET_GUESTS_PERCENT;
-    if (rival_majority(EDistrict::ROSE_STREET)) return -ROSE_STREET_GUESTS_PERCENT;
-    return 0;
+int guests_percent(EDistrict district, const cRival* owner) {
+    const bool player_holds = player_majority(district);
+    const cRival* rival = rival_majority(district);
+    if (!player_holds && !rival) return 0;
+    const bool owner_holds = owner ? rival == owner : player_holds;
+    return owner_holds ? MAJORITY_GUESTS_PERCENT : -MAJORITY_GUESTS_PERCENT;
 }
 
-bool pick_for_rival(EDistrict& district) {
+bool pick_for_rival(EDistrict home, EDistrict& district) {
     Counts weights{};
-    for (EDistrict d : ALL) at(weights, d) = data(d).RivalWeight * free_businesses(d);
+    for (EDistrict d : ALL) at(weights, d) = rival_weight(d, home) * free_businesses(d);
     return pick_weighted(weights, district);
 }
 

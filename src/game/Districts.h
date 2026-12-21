@@ -27,12 +27,15 @@ namespace tinyxml2 { class XMLElement; }
  * Stage 3c: the districts of the town. The 250 businesses that the gangs extort belong to four districts, which differ
  * in what a business pays, in how much the guard notices the rackets and in who minds them:
  *
- *  - Rose Street, the brothel street: the rivals' ground, which they want most of all (and once it has no free business
- *    left, they take its businesses from each other and from the player). Whoever holds more than half of it gets its
- *    guests.
+ *  - Rose Street, the brothel street, where every brothel of the town stands today.
  *  - the Market: plain businesses, nobody minds.
  *  - Upper Town: twice the gold and twice the suspicion, and the nobility minds.
  *  - Lower Town: half the gold and half the suspicion. Whoever holds more than half of it gets its poor for the gangs.
+ *
+ * Whoever holds more than half of a district gets the guests of the brothels in it. A rival wants its home district,
+ * the one its brothel stands in, most of all (and once it has no free business left, takes its businesses from whoever
+ * holds them). The rules go by the district of each brothel, not by Rose Street, so that the new town map can put the
+ * player and the rivals in different districts.
  *
  * The player's gangs extort in one district at a time, which the player picks on the town map.
  */
@@ -49,7 +52,7 @@ namespace districts {
         int Businesses;             ///< how many businesses it has; the four add up to TOWN_NUMBUSINESSES
         int Income;                 ///< what a business pays its master a week
         int SuspicionPercent;       ///< how much the guard notices its rackets, against 100 for the plain districts
-        int RivalWeight;            ///< how much the rivals want one of its businesses
+        int RivalWeight;            ///< how much a rival wants one of its businesses, HOME_WEIGHT times as much at home
         const char* Label;          ///< the district's label on the town map
     };
     const sDistrict& data(EDistrict district);
@@ -62,13 +65,20 @@ namespace districts {
     bool of_lot(const std::string& lot, EDistrict& district);
     /// The district whose label on the town map this is ("district_rose", ...).
     bool of_label(const std::string& lot, EDistrict& district);
+    /// The district of a brothel on this lot, its owner's home district: Rose Street for a lot outside the districts
+    /// (no brothel stands there on today's map).
+    EDistrict home_of(const std::string& lot);
+    /// How much a rival at home in `home` wants a business of the district.
+    int rival_weight(EDistrict district, EDistrict home);
 
     /// The district the player's gangs extort in, in a new game and in a save from before the districts.
     constexpr EDistrict DEFAULT_TARGET = EDistrict::MARKET;
     /// Upper Town: the nobility loses a point a week for each this many of the player's businesses there.
     constexpr int NOBILITY_BUSINESSES_PER_POINT = 25;
-    /// Rose Street: the guests of the player's brothels, more with the majority, fewer when a rival holds it.
-    constexpr int ROSE_STREET_GUESTS_PERCENT = 10;
+    /// The majority of a district: the guests of the brothels in it, more for the holder's, fewer for everyone else's.
+    constexpr int MAJORITY_GUESTS_PERCENT = 10;
+    /// A rival wants the businesses of its home district this many times as much as their weight.
+    constexpr int HOME_WEIGHT = 3;
     /// Lower Town: with the majority, a recruiting gang finds this many more men to ask.
     constexpr int LOWER_TOWN_RECRUITS = 2;
     /// A week of extortion: the suspicion of the mission, more in Upper Town.
@@ -82,9 +92,9 @@ namespace districts {
     int total(const Counts& counts);
     /// A total split over the districts by their sizes (largest remainders), for the saves from before the districts.
     Counts split(int total);
-    /// A total split over the districts by the rivals' weights, at most what is free in each (`free`); for the
-    /// businesses of a new rival. Fewer if not enough are free.
-    Counts split_for_rival(int total, const Counts& free);
+    /// A total split over the districts by the weights of a rival at home in `home`, at most what is free in each
+    /// (`free`); for the businesses of a new rival. Fewer if not enough are free.
+    Counts split_for_rival(int total, const Counts& free, EDistrict home);
 
     /// The businesses that a district needs for the majority: more than half.
     int majority(EDistrict district);
@@ -116,11 +126,12 @@ namespace districts {
     bool player_majority(EDistrict district);
     /// The rival that holds the majority of the district, if any.
     cRival* rival_majority(EDistrict district);
-    /// How Rose Street changes the guests of the player's brothels, in percent: +10 with the majority, -10 while a
-    /// rival holds it, else 0.
-    int rose_street_percent();
-    /// Where a rival's gang extorts: a district picked by its weight times its free businesses. False if none is free.
-    bool pick_for_rival(EDistrict& district);
+    /// How the majority of a district changes the guests of a brothel in it, in percent: +10 if its owner holds it,
+    /// -10 if someone else does, else 0. The owner is a rival, or nullptr for the player.
+    int guests_percent(EDistrict district, const cRival* owner);
+    /// Where the gang of a rival at home in `home` extorts: a district picked by its weight times its free businesses.
+    /// False if none is free.
+    bool pick_for_rival(EDistrict home, EDistrict& district);
     /// Who holds what in the district, for the town map: "Yours 24 of 80", "Rook 21 of 40", "Free 80 of 80".
     std::string control_text(EDistrict district);
 

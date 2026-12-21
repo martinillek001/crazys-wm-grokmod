@@ -1094,4 +1094,8 @@ TEST_CASE("stage 3c: the districts on the map: their labels, their cards, and wh
     CHECK(info("district_upper").marked);
     CHECK_FALSE(info("district_market").marked);
     CHECK(ui.top() == "Town");
+    // the card of Rose Street, with the longest description
+    ui.click(ui.on("district_rose"));
+    REQUIRE(ui.map().Selected() == ui.lot("district_rose"));
+    ui.save("town_map_card_rose");
 }

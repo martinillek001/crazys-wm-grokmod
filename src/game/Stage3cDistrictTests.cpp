@@ -15,8 +15,8 @@
 
 // Stage 3c of the rebuild: the districts. The 250 businesses belong to Rose Street, the Market, Upper Town and Lower
 // Town, which differ in what a business pays, in how much the guard notices and in who minds; the player's gangs extort
-// in the district picked on the town map; whoever holds more than half of Rose Street gets its guests, and of Lower
-// Town its poor.
+// in the district picked on the town map; whoever holds more than half of a district gets the guests of its brothels,
+// and of Lower Town its poor. A rival wants its home district, the one its brothel stands in, most of all.
 
 #include <algorithm>
 #include <cstdio>
@@ -38,7 +38,12 @@
 #include "cRival.h"
 #include "cRng.h"
 #include "gang_missions.h"
+#include "character/cCustomers.h"
+#include "character/cGirlPool.h"
 #include "character/cPlayer.h"
+#include "character/sGirl.h"
+#include "buildings/cBuilding.h"
+#include "cGirls.h"
 #include "scripting.h"
 
 extern cRng g_Dice;
@@ -91,6 +96,12 @@ TEST_CASE("districts: four districts make up the town's businesses") {
     CHECK(district == EDistrict::LOWER_TOWN);
     REQUIRE(districts::by_key("rose", district));
     CHECK(district == EDistrict::ROSE_STREET);
+
+    // the home district of a brothel's owner: Rose Street on today's map, and for a lot outside the districts
+    CHECK(districts::home_of("brothel_4") == EDistrict::ROSE_STREET);
+    CHECK(districts::home_of("centre") == EDistrict::MARKET);
+    CHECK(districts::home_of("farm") == EDistrict::ROSE_STREET);
+    CHECK(districts::home_of("") == EDistrict::ROSE_STREET);
 }
 
 TEST_CASE("districts: an old pool is split by the sizes, and nothing is lost") {
@@ -195,27 +206,38 @@ TEST_CASE("districts: the week pays by district, and the nobility minds Upper To
     CHECK(g_Game->factions().tenths(factions::EFaction::NOBILITY) < nobility);
 }
 
-TEST_CASE("districts: the majority of Rose Street and of Lower Town") {
+TEST_CASE("districts: the majority of a district and of Lower Town") {
     g_Dice.seed(33u);
     test_game::sHeadlessGame game;
     empty_town();
-    CHECK(districts::rose_street_percent() == 0);
+    const auto rose = EDistrict::ROSE_STREET;
+    CHECK(districts::guests_percent(rose, nullptr) == 0);
     gangs().set_businesses(Counts{21, 0, 0, 0});
-    CHECK(districts::player_majority(EDistrict::ROSE_STREET));
-    CHECK(districts::rose_street_percent() == 10);
-    CHECK(districts::control_text(EDistrict::ROSE_STREET) == "Held by you \u00B7 21 of 40");
+    CHECK(districts::player_majority(rose));
+    CHECK(districts::guests_percent(rose, nullptr) == 10);
+    CHECK(districts::guests_percent(EDistrict::MARKET, nullptr) == 0);
+    CHECK(districts::control_text(rose) == "Held by you \u00B7 21 of 40");
 
     gangs().set_businesses(Counts{20, 0, 0, 0});
-    CHECK(districts::rose_street_percent() == 0);
-    CHECK(districts::control_text(EDistrict::ROSE_STREET) == "Yours 20 of 40");
+    CHECK(districts::guests_percent(rose, nullptr) == 0);
+    CHECK(districts::control_text(rose) == "Yours 20 of 40");
     cRival& rival = rivals().CreateRival(establishment::EClass::DIVE, "brothel_2", 6000, 0, 5, 0);
+    cRival& other = rivals().CreateRival(establishment::EClass::DIVE, "brothel_3", 6000, 0, 5, 0);
     rival.m_Businesses = Counts{20, 0, 0, 0};
-    CHECK(districts::rival_majority(EDistrict::ROSE_STREET) == nullptr);
+    CHECK(districts::rival_majority(rose) == nullptr);
+    CHECK(districts::guests_percent(rose, &rival) == 0);
     rival.m_Businesses = Counts{21, 0, 0, 0};
     gangs().set_businesses(Counts{19, 0, 0, 0});
-    CHECK(districts::rival_majority(EDistrict::ROSE_STREET) == &rival);
-    CHECK(districts::rose_street_percent() == -10);
-    CHECK(districts::control_text(EDistrict::ROSE_STREET) == "Held by " + rival.m_Name + " \u00B7 21 of 40");
+    CHECK(districts::rival_majority(rose) == &rival);
+    // the holder's brothels get the guests, everyone else's lose them
+    CHECK(districts::guests_percent(rose, &rival) == 10);
+    CHECK(districts::guests_percent(rose, &other) == -10);
+    CHECK(districts::guests_percent(rose, nullptr) == -10);
+    CHECK(districts::control_text(rose) == "Held by " + rival.m_Name + " \u00B7 21 of 40");
+    // and the player's majority costs the rivals there theirs
+    rival.m_Businesses = Counts{};
+    gangs().set_businesses(Counts{21, 0, 0, 0});
+    CHECK(districts::guests_percent(rose, &rival) == -10);
 
     // Lower Town: the recruiting gangs find more men, and are told why
     cMissionRecruiting recruiting;
@@ -234,31 +256,86 @@ TEST_CASE("districts: the majority of Rose Street and of Lower Town") {
     CHECK(told());
 }
 
-TEST_CASE("districts: the rivals extort the free businesses, Rose Street the hardest") {
+TEST_CASE("districts: the rivals extort the free businesses, their home district the hardest") {
     g_Dice.seed(34u);
     test_game::sHeadlessGame game;
     empty_town();
-    Counts picked{};
-    for (int i = 0; i < 6100; ++i) {
-        EDistrict district;
-        REQUIRE(districts::pick_for_rival(district));
-        ++districts::at(picked, district);
-    }
-    // by weight times free businesses: 240, 160, 50 and 160 of 610
+    auto pick = [](EDistrict home, int n) {
+        Counts picked{};
+        for (int i = 0; i < n; ++i) {
+            EDistrict district;
+            REQUIRE(districts::pick_for_rival(home, district));
+            ++districts::at(picked, district);
+        }
+        return picked;
+    };
+    // at home in Rose Street, as every rival on today's map: by weight times free businesses, 240, 160, 50 and 160
+    // of 610, so a business of Rose Street is the most wanted, six times one of Upper Town
+    Counts picked = pick(EDistrict::ROSE_STREET, 6100);
     CHECK(picked[0] == doctest::Approx(2400).epsilon(0.1));
     CHECK(picked[1] == doctest::Approx(1600).epsilon(0.1));
     CHECK(picked[2] == doctest::Approx(500).epsilon(0.15));
     CHECK(picked[3] == doctest::Approx(1600).epsilon(0.1));
-    // so a business of Rose Street is the most wanted: six times one of Upper Town
+    // at home in the Market: 80, 480, 50 and 160 of 770
+    picked = pick(EDistrict::MARKET, 7700);
+    CHECK(picked[0] == doctest::Approx(800).epsilon(0.15));
+    CHECK(picked[1] == doctest::Approx(4800).epsilon(0.1));
+    CHECK(picked[2] == doctest::Approx(500).epsilon(0.15));
+    CHECK(picked[3] == doctest::Approx(1600).epsilon(0.1));
+    // and a new rival takes most of its businesses at home
+    const Counts market_rival = districts::split_for_rival(30, districts::free_businesses(), EDistrict::MARKET);
+    CHECK(districts::total(market_rival) == 30);
+    CHECK(market_rival[1] > market_rival[0]);
     gangs().set_businesses(Counts{40, 80, 50, 80});
     EDistrict district;
-    CHECK_FALSE(districts::pick_for_rival(district));
+    CHECK_FALSE(districts::pick_for_rival(EDistrict::ROSE_STREET, district));
 
     // a new rival takes its businesses from the free ones of each district
     gangs().set_businesses(Counts{40, 0, 0, 0});
     cRival& rival = rivals().CreateRival(establishment::EClass::SALON, "brothel_2", 6000, 0, 5, 30);
     CHECK(rival.businesses() == 30);
     CHECK(rival.m_Businesses[0] == 0);
+}
+
+TEST_CASE("districts: whoever holds a brothel's district gets its guests") {
+    test_game::sHeadlessGame game;
+    empty_town();
+    for (int i = 0; i < 8; ++i) {
+        auto girl = g_Game->girl_pool().CreateRandomGirl(SpawnReason::SLAVE_MARKET, 20);
+        REQUIRE(girl);
+        game.brothel->add_girl(girl);
+        girl->m_DayJob = girl->m_NightJob = JOB_WHOREBROTHEL;
+    }
+    auto night = [&]() {
+        g_Dice.seed(36u);
+        game.brothel->m_Events.Clear();
+        g_Game->customers().GenerateCustomers(*game.brothel, true);
+        return g_Game->customers().GetNumCustomers();
+    };
+    auto told = [&](const std::string& text) {
+        for (int i = 0; i < game.brothel->m_Events.GetNumEvents(); ++i) {
+            if (game.brothel->m_Events.GetMessage(i).GetMessage().find(text) != std::string::npos) return true;
+        }
+        return false;
+    };
+    REQUIRE(districts::home_of(game.brothel->lot()) == EDistrict::ROSE_STREET);
+    const int neutral = night();
+    REQUIRE(neutral >= 10);
+    gangs().set_businesses(Counts{21, 0, 0, 0});
+    CHECK(night() == neutral + neutral / 10);
+    CHECK(told("You hold most of the businesses in Rose Street, and your men send"));
+
+    // a brothel in the Market goes by the Market, not by Rose Street
+    game.brothel->set_lot("centre");
+    CHECK(night() == neutral);
+    gangs().set_businesses(Counts{0, 41, 0, 0});
+    CHECK(night() == neutral + neutral / 10);
+    CHECK(told("in the Market"));
+    gangs().set_businesses(Counts{});
+    cRival& rival = rivals().CreateRival(establishment::EClass::DIVE, "brothel_2", 6000, 0, 5, 0);
+    rival.m_Businesses = Counts{0, 41, 0, 0};
+    CHECK(night() == neutral - neutral / 10);
+    CHECK(told(rival.m_Name + " holds most of the businesses in the Market, and its men steer"));
 }
 
 TEST_CASE("districts: saved and loaded, and an old save is split") {

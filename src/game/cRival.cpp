@@ -59,9 +59,10 @@ namespace {
     constexpr int SPENDING_BUFFER = 500;
     /// at war, how often (in %) a mission of the rival's gangs goes after the player rather than where it would go
     constexpr int WAR_FOCUS = 50;
-    /// stage 3c: once Rose Street has no free business, how often (in %) a rival's extortion goes there anyway and takes
-    /// one from whoever holds it: about Rose Street's share of what the rivals want (6 x 40 of 610)
-    constexpr int ROSE_CONTEST_PERCENT = 40;
+    /// stage 3c: once its home district has no free business, how often (in %) a rival's extortion goes there anyway
+    /// and takes one from whoever holds it: about the home district's share of what a rival wants (on today's map, where
+    /// every rival is at home in Rose Street, 6 x 40 of 610)
+    constexpr int HOME_CONTEST_PERCENT = 40;
 
     /// How strong a rival's fighters are: the class of the brothel and the girls.
     int rival_power(const cRival& rival) {
@@ -162,11 +163,8 @@ void cRivalManager::Update(districts::Counts& player)
                 }
             }
         }
-        // stage 3c: the rival that holds Rose Street gets its guests
-        if (districts::rival_majority(districts::EDistrict::ROSE_STREET) == curr.get())
-        {
-            income += income * districts::ROSE_STREET_GUESTS_PERCENT / 100;
-        }
+        // stage 3c: whoever holds the majority of its home district gets the guests of the brothels there
+        income += income * districts::guests_percent(districts::home_of(curr->m_Lot), curr.get()) / 100;
         // from businesses; stage 3c: they pay by district
         income += districts::income(curr->m_Businesses);
 
@@ -237,15 +235,15 @@ void cRivalManager::Update(districts::Counts& player)
             {
                 // stage 3a: at war, the rival goes after the player's businesses first
                 const bool go_for_player = curr->at_war() && districts::total(player) > 0 && g_Dice.percent(WAR_FOCUS);
-                // stage 3c: Rose Street is the rivals' own street. Once none of its businesses is free, a rival that
-                // would go there takes one from whoever holds it, another rival or the player.
-                const auto rose = districts::EDistrict::ROSE_STREET;
+                // stage 3c: the rival wants its home district most of all. Once none of its businesses is free, a rival
+                // that would go there takes one from whoever holds it, another rival or the player.
+                const auto home = districts::home_of(curr->m_Lot);
                 int contest = -1;   // whom it attacks there: a rival's index, or m_Rivals.size() for the player
-                if (!go_for_player && districts::free_businesses(rose) == 0 && g_Dice.percent(ROSE_CONTEST_PERCENT))
+                if (!go_for_player && districts::free_businesses(home) == 0 && g_Dice.percent(HOME_CONTEST_PERCENT))
                 {
                     std::vector<int> held;
-                    for (auto& other : m_Rivals) held.push_back(other == curr ? 0 : districts::at(other->m_Businesses, rose));
-                    held.push_back(player_safe() ? 0 : districts::at(player, rose));
+                    for (auto& other : m_Rivals) held.push_back(other == curr ? 0 : districts::at(other->m_Businesses, home));
+                    held.push_back(player_safe() ? 0 : districts::at(player, home));
                     int sum = 0;
                     for (int count : held) sum += count;
                     if (sum > 0)
@@ -258,9 +256,9 @@ void cRivalManager::Update(districts::Counts& player)
                         }
                     }
                 }
-                // otherwise the free businesses of a district that it likes, most of all its own Rose Street
-                districts::EDistrict district = rose;
-                if (contest < 0 && !go_for_player && districts::pick_for_rival(district))    // if there are uncontrolled businesses
+                // otherwise the free businesses of a district that it likes, most of all its home
+                districts::EDistrict district = home;
+                if (contest < 0 && !go_for_player && districts::pick_for_rival(home, district))    // if there are uncontrolled businesses
                 {
                     int n = g_Dice % 5 - 2;
                     if (n > 0)                    // try to take some
@@ -279,8 +277,8 @@ void cRivalManager::Update(districts::Counts& player)
                     {
                         if (!player_safe() && districts::total(player) > 0)    // but only if you are a valid target
                         {
-                            // stage 3c: in Rose Street, or where the player has many businesses
-                            districts::EDistrict where = rose;
+                            // stage 3c: in its home district, or where the player has many businesses
+                            districts::EDistrict where = home;
                             if (contest < 0) districts::pick_by_counts(player, where);
                             sGang* miss1 = g_Game->gang_manager().GetGangOnMission(MISS_GUARDING);
                             if (miss1)                                    // if you have a gang guarding
@@ -319,8 +317,8 @@ void cRivalManager::Update(districts::Counts& player)
                     {
                         ss << "The " << curr->m_Name << " attacked the territories of ";
                         cRival* rival = GetRival(who);
-                        districts::EDistrict where = rose;
-                        const bool found = contest >= 0 ? districts::at(rival->m_Businesses, rose) > 0
+                        districts::EDistrict where = home;
+                        const bool found = contest >= 0 ? districts::at(rival->m_Businesses, home) > 0
                                                         : districts::pick_by_counts(rival->m_Businesses, where);
                         if (rival != curr.get() && found)
                         {
@@ -815,8 +813,9 @@ cRival& cRivalManager::CreateRival(establishment::EClass c, const std::string& l
     rival->m_Gold = gold;
     rival->m_NumGangs = gangs;
     rival->m_NumGirls = std::max(0, std::min(girls, rival->max_girls()));
-    // the businesses come from the free ones; stage 3c: most of them in Rose Street
-    rival->m_Businesses = districts::split_for_rival(businesses, districts::free_businesses());
+    // the businesses come from the free ones; stage 3c: most of them in its home district
+    rival->m_Businesses = districts::split_for_rival(businesses, districts::free_businesses(),
+                                                     districts::home_of(lot));
     rival->m_Power = rival_power(*rival);
     for (;;)
     {

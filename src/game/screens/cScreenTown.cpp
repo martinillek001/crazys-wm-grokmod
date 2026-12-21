@@ -381,9 +381,9 @@ namespace {
         info.lock_text = districts::control_text(district);
         switch (district) {
             case EDistrict::ROSE_STREET:
-                info.description = "The brothel street, and the rivals' ground. Whoever holds more than half of its "
-                                   "businesses gets its guests: your brothels 10% more customers, or 10% fewer while a "
-                                   "rival holds it.";
+                info.description = "The brothel street, where all the brothels stand. Whoever holds more than half of "
+                                   "a district gets its brothels' guests: 10% more for their own, 10% fewer for the "
+                                   "others'.";
                 break;
             case EDistrict::MARKET:
                 info.description = "Shops, the bank and the casino. Plain businesses: they pay 10 gold a week, and only "
