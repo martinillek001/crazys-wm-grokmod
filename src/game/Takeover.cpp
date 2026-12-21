@@ -29,6 +29,9 @@
 #include "character/sGirl.h"
 #include "buildings/cBuilding.h"
 #include "buildings/cBuildingManager.h"
+#include "buildings/cDungeon.h"
+#include "character/cGirlPool.h"
+#include "cGirls.h"
 #include "jobs/cJobManager.h"
 #include "jobs/IGenericJob.h"
 
@@ -79,8 +82,12 @@ long buyout_price(const cRival& rival) {
     return brothel_value(rival) / 2;
 }
 
+bool stays(const sGirl& girl) {
+    return girl.is_slave() || girl.happiness() >= STAY_HAPPINESS;
+}
+
 int girls_bought(const cRival& rival) {
-    return std::max(0, std::min(MAX_GIRLS_BOUGHT, rival.m_NumGirls / 3));
+    return static_cast<int>(rival.m_Girls.count([](const sGirl& girl) { return stays(girl); }));
 }
 
 std::string why_not_buy(const cRival& rival) {
@@ -105,9 +112,29 @@ cBuilding& take_by_force(cRival& rival, sGang& gang, std::string& report) {
     if (loot > 0) g_Game->gold().plunder((double)loot);
     g_Game->player().suspicion(STORM_SUSPICION, "storming a brothel");
 
+    // stage 5b: the slaves are the gang's loot, the free girls run
+    int slaves = 0, fled = 0;
+    while (rival.num_girls() > 0) {
+        auto girl = rival.m_Girls.TakeGirl(0);
+        if (girl->is_slave()) {
+            girl->AddMessage("${name} was a slave of " + rival.m_Name + " in " + rival.m_BrothelName + ". Your men "
+                             "took her when they stormed the house.", EImageBaseType::PROFILE, EVENT_DUNGEON);
+            g_Game->dungeon().AddGirl(std::move(girl), DUNGEON_GIRLKIDNAPPED);
+            ++slaves;
+        } else {
+            g_Game->girl_pool().GiveGirl(std::move(girl));
+            ++fled;
+        }
+    }
+
     std::stringstream ss;
-    ss << gang.name() << " stormed " << rival.m_BrothelName << " and beat its guard. " << describe(building)
-       << " Its girls have scattered.";
+    ss << gang.name() << " stormed " << rival.m_BrothelName << " and beat its guard. " << describe(building);
+    if (slaves > 0) {
+        ss << " Your men took " << (slaves == 1 ? "its slave" : "its " + std::to_string(slaves) + " slaves")
+           << " to your dungeon.";
+    }
+    if (fled > 0) ss << (fled == 1 ? " Its free girl has" : " Its free girls have") << " scattered.";
+    else if (slaves == 0) ss << " It had no girls left.";
     if (loot > 0) ss << " Your men carried off " << loot << " gold.";
     ss << " The guard will not overlook a fight like this (+" << STORM_SUSPICION << " suspicion).";
     report = ss.str();
@@ -124,12 +151,16 @@ cBuilding& buy(cRival& rival) {
     g_Game->gold().brothel_cost((double)price);
     cBuilding& building = make_brothel(rival);
 
-    const int min_grade = static_cast<int>(rival.m_Class) + 1;    // E, D or C
+    // stage 5b: its own girls: the slaves belong to the house, the free girls stay if they are content there
     std::vector<std::string> names;
-    for (int i = 0; i < girls_bought(rival); ++i) {
-        auto girl = g_Game->CreateRandomGirl(SpawnReason::RECRUITED);
-        if (!girl) continue;
-        train_for_class(*girl, min_grade);
+    int left = 0;
+    while (rival.num_girls() > 0) {
+        auto girl = rival.m_Girls.TakeGirl(0);
+        if (!stays(*girl)) {
+            g_Game->girl_pool().GiveGirl(std::move(girl));
+            ++left;
+            continue;
+        }
         girl->m_DayJob = girl->m_NightJob = JOB_WHOREBROTHEL;
         girl->AddMessage("${name} worked for " + rival.m_Name + " in " + rival.m_BrothelName +
                          ". She stayed when you bought the house.", EImageBaseType::PROFILE, EVENT_GOODNEWS);
@@ -143,10 +174,16 @@ cBuilding& buy(cRival& rival) {
     if (names.empty()) {
         ss << " None of the girls stayed.";
     } else {
+        constexpr std::size_t NAMED = 5;
         ss << " " << (names.size() == 1 ? "One girl stays" : std::to_string(names.size()) + " girls stay")
            << " and work for you: ";
-        for (std::size_t i = 0; i < names.size(); ++i) ss << (i > 0 ? ", " : "") << names[i];
+        for (std::size_t i = 0; i < names.size() && i < NAMED; ++i) ss << (i > 0 ? ", " : "") << names[i];
+        if (names.size() > NAMED) ss << " and " << names.size() - NAMED << " more";
         ss << ".";
+    }
+    if (left > 0) {
+        ss << " " << (left == 1 ? "One free girl was" : std::to_string(left) + " free girls were")
+           << " not content there and left.";
     }
     g_Game->push_message(ss.str(), COLOR_POSITIVE);
 

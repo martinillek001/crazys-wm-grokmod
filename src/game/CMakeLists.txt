@@ -32,6 +32,7 @@ set(SCREENS_SRC
         screens/cScreenNewGame.cpp
         screens/cScreenPreparingGame.cpp
         screens/cScreenPrison.cpp
+        screens/cScreenRivalGirls.cpp
         screens/cScreenSettings.cpp
         screens/cScreenSlaveMarket.cpp
         screens/cScreenTown.cpp
@@ -68,6 +69,7 @@ set(SRC cEvents.cpp
         TheatreIncidents.cpp
         TownLots.cpp
         Takeover.cpp
+        RivalGirls.cpp
         CustomerDebts.cpp
         DungeonActions.cpp
         cNameList.cpp
@@ -175,6 +177,7 @@ add_executable(WhoreMasterTest EXCLUDE_FROM_ALL ${AllWmObjects} unittest.cpp ../
         Stage3cDistrictTests.cpp
         Stage3cDiplomacyTests.cpp
         Stage5aTests.cpp
+        Stage5bTests.cpp
         Stage1FixesTests.cpp
         Stage2aTests.cpp
         Stage2bTests.cpp

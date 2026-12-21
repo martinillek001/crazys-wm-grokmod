@@ -422,9 +422,11 @@ TEST_CASE("diplomacy: a favourable rival joins the player against his enemy for 
             std::string::npos) sent = true;
     }
     CHECK(sent);
-    // against an enemy without gangs it takes the businesses
+    // against an enemy without gangs it takes the businesses (stage 5b: and without girls, or it would sell a slave
+    // to hire new men)
     foe.m_NumGangs = 0;
     foe.m_Gold = 0;
+    rivals().lose_girls(foe, foe.num_girls());
     foe.m_Businesses = Counts{6, 0, 0, 0};
     const int held = districts::total(ally.m_Businesses);
     rivals_week();

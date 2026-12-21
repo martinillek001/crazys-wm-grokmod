@@ -26,6 +26,7 @@
 #include "Establishment.h"
 #include "Districts.h"
 #include "RivalDiplomacy.h"
+#include "character/cGirlPool.h"
 #include <array>
 #include <vector>
 #include <memory>
@@ -34,6 +35,7 @@
 namespace tinyxml2 {
     class XMLElement;
 }
+class sGirl;
 
 /// Stage 3a: what the player is to a rival. Stage 3c: a war ends in a truce, and a rival in trouble may become the
 /// player's tributary (see RivalDiplomacy.h).
@@ -49,7 +51,8 @@ enum class ERivalRelation {
  * \brief A rival: a brothel on the map and what its owner has to defend it.
  * \details Stage 3a: a rival has exactly one brothel, on a lot of the brothel street, and whoever takes the brothel
  * beats the rival: by force once the rival has no gangs left, or by buying it while the rival is in trouble (see
- * Takeover.h). The rest (gangs, gold, girls, businesses) is the rival's strength. The girls are only a number.
+ * Takeover.h). The rest (gangs, gold, girls, businesses) is the rival's strength. Stage 5b: its girls are real girls
+ * (RivalGirls.h); they earn its income and the player gets them with the house.
  */
 class cRival
 {
@@ -66,13 +69,17 @@ public:
     bool is(diplomacy::ECharacter character) const { return m_Character == character; }
     /// How many girls the rival's brothel holds: one a room.
     int max_girls() const { return m_Rooms; }
-    /// The rival's weekly costs: gangs (more at war), girls and bribes (without the tax).
+    /// Stage 5b: how many girls it has.
+    int num_girls() const { return static_cast<int>(m_Girls.num()); }
+    /// The rival's weekly costs: gangs (more at war), the rooms of its girls and bribes (without the tax).
     int weekly_upkeep() const;
     /// Stage 3a: a rival with less gold than this many weeks of upkeep is in trouble, and sells its brothel.
     static constexpr int TROUBLE_WEEKS = 4;
     /// Stage 3a: below this gold the rival is in trouble: TROUBLE_WEEKS weeks of its upkeep in peace. The war wages
     /// do not count, so that a war bleeds the rival week by week rather than putting it in trouble at once.
     int trouble_line() const;
+    /// Stage 5b: the same with a house of this class (the rooms of its girls cost more in a better one).
+    int trouble_line_as(establishment::EClass c) const;
     /// What a gang of the rival costs a week, and at war (the war wage).
     static constexpr int GANG_WAGE = 90;
     static constexpr int WAR_WAGE = 135;
@@ -85,7 +92,8 @@ public:
     int m_Rooms = 25;
     int m_Power = 0;                    ///< how strong the rival's fighters are (`J` added); see cRivalManager::Update
     int m_NumGangs = 3;
-    int m_NumGirls = 8;
+    cGirlPool m_Girls;                  ///< stage 5b: its girls (RivalGirls.h); they were only a number before
+    int m_GirlsToCreate = 0;            ///< stage 5b: an older save had this many; they are made after loading
     int m_Gold = 5000;
     districts::Counts m_Businesses{};   ///< stage 3c: the businesses the rival extorts, by district
     /// All the businesses the rival extorts.
@@ -207,6 +215,28 @@ public:
     bool player_safe_from(const cRival& rival) const {
         return player_safe() && rival.m_Stance != diplomacy::EStance::REVENGE;
     }
+    // --- stage 5b: the rivals' girls (RivalGirls.h) ---
+    /// The rival takes the girl into its house; until the end of its week it may hold more than its rooms.
+    void give_girl(cRival& rival, std::shared_ptr<sGirl> girl);
+    /// Up to `count` random girls leave the rival (they ran, were scared off, ...); a unique girl goes back to the
+    /// town. Returns how many left.
+    int lose_girls(cRival& rival, int count);
+    /// Its weakest girl leaves.
+    void lose_weakest(cRival& rival);
+    /// Sells its weakest slave at the slave market: the rival gets her sale price, the player can buy her. With
+    /// `only_if_needed`, only if its gold is below its reserve. Returns the price, or -1 if it sold none.
+    int sell_weakest(cRival& rival, bool only_if_needed);
+    /// All its girls leave it (it is gone); a unique girl goes back to the town.
+    void release_girls(cRival& rival);
+    /// `count` new random girls, as good as the class of the house asks for; SLAVE_PERCENT of them slaves. Without a
+    /// game they are made when there is one (m_GirlsToCreate, after_load).
+    void add_new_girls(cRival& rival, int count);
+    /// A girl leaves the slave market unsold. The rival with whom she earns the most buys her at the market price, if
+    /// she pays it back in PAYBACK_WEEKS, it keeps its reserve and it has a room (or a slave who earns a quarter less,
+    /// whom it sells: she goes to `sold`, for the market). Returns the rival, or nullptr if none buys her (then `girl`
+    /// is left as it was).
+    cRival* buy_from_market(std::shared_ptr<sGirl>& girl, std::vector<std::shared_ptr<sGirl>>& sold);
+
     /// How much the rival's gangs want the player, against 2 for another rival: 0 if they leave him alone.
     int player_weight(const cRival& rival) const;
     /// The same for a player with this many gangs, without the protection of the first weeks.
@@ -237,6 +267,8 @@ private:
     /// stage 3c: the characters the player picked for the rivals of a new game; -1 for chance
     std::array<int, diplomacy::STARTING_RIVALS> m_StartCharacters{-1, -1, -1, -1};
     std::string m_BrokenWith;   ///< ... to this rival
+    /// stage 5b: what the rivals bought and sold at the slave market; it comes before their week, which reports it
+    std::vector<std::string> m_MarketNews;
 
     /// Stage 3c: whom a rival's gang goes for: a rival's index, or m_Rivals.size() for the player.
     int pick_target(const cRival& rival) const;

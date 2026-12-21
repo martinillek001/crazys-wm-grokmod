@@ -39,6 +39,8 @@
 #include "cGold.h"
 #include "cRival.h"
 #include "Takeover.h"
+#include "RivalGirls.h"
+#include "cScreenRivalGirls.h"
 #include "TownLots.h"
 #include "Districts.h"
 #include "Establishment.h"
@@ -97,13 +99,15 @@ namespace {
     // the map's thresholds for status badges; they only decide what is shown
     constexpr int FILTH_BADGE = 50;
     constexpr int SECURITY_BADGE = 10;
+    /// stage 5b: the girls of a rival that its card shows
+    constexpr int BEST_GIRLS = 3;
 
     enum ETownAction {
         ACT_MANAGE, ACT_GIRLS, ACT_SETUP, ACT_MAKE_ACTIVE, ACT_BUY, ACT_OPEN, ACT_WALK,
         ACT_DEPOSIT, ACT_WITHDRAW, ACT_BORROW, ACT_REPAY, ACT_GIVE_SLAVES, ACT_GIVE_BUILDING, ACT_BRIBE, ACT_STOP_BRIBES,
         ACT_DONATE_50, ACT_DONATE_200, ACT_DONATE_500, ACT_PAPERS,
         ACT_WAR, ACT_BUYOUT, ACT_GUARD_BRIBE, ACT_STOP_GUARD_BRIBE, ACT_EXTORT_HERE,
-        ACT_RANSOM, ACT_ACCEPT_TRUCE, ACT_GIFT, ACT_TRIBUTARY, ACT_ALLIANCE
+        ACT_RANSOM, ACT_ACCEPT_TRUCE, ACT_GIFT, ACT_TRIBUTARY, ACT_ALLIANCE, ACT_RIVAL_GIRLS
     };
 
     /// Stage 2c: the slaves the moneylender takes against the debt (the ones who live in a building), dearest first.
@@ -383,15 +387,26 @@ namespace {
                             : rival.m_Stance == diplomacy::EStance::RETREAT ? GAIN : TEXT_100;
         add_fact("Stance", diplomacy::stance_name(rival.m_Stance), stance);
         add_fact("Gangs", std::to_string(rival.m_NumGangs), rival.m_NumGangs > 0 ? WARNING : GAIN);
-        add_fact("Girls", about(rival.m_NumGirls));
+        // stage 5b: its girls are real girls, and the player can see them
+        add_fact("Girls", std::to_string(rival.num_girls()));
         add_fact("Businesses", std::to_string(rival.businesses()));
         add_fact("Gold", purse(rival), rival.m_InTrouble ? GAIN : TEXT_100);
         add_fact("Rooms", std::to_string(rival.m_Rooms));
         if (for_sale) add_fact("Price", with_thousands(price) + " gold", why_not.empty() ? GAIN : LOSS);
 
+        // stage 5b: its best girls, and a button for all of them below the deals
+        info.list_title = rival.num_girls() > 0 ? "Its best girls" : "";
+        for (const sGirl* girl : rival_girls::best(rival.m_Girls, rival.m_Class, BEST_GIRLS)) {
+            info.list.push_back(sTownFact{girl->FullName(),
+                                          std::string(establishment::grade_letter(rival_girls::grade(*girl))) +
+                                          " \u00B7 " + (girl->is_slave() ? "slave" : "free") + " \u00B7 " +
+                                          std::to_string(rival_girls::weekly_income(*girl, rival.m_Class)) + " a week",
+                                          TEXT_100});
+        }
+
         // the deals, at most three; the first is the one that the state calls for
-        static const char* const KEYS[] = {"Enter", "2", "3"};
-        static const SDL_Keycode CODES[] = {SDLK_1, SDLK_2, SDLK_3};
+        static const char* const KEYS[] = {"Enter", "2", "3", "4"};
+        static const SDL_Keycode CODES[] = {SDLK_1, SDLK_2, SDLK_3, SDLK_4};
         auto add_action = [&](int id, std::string label, const std::string& why_not_now) {
             const std::size_t i = info.actions.size();
             if (i >= 3) return;
@@ -436,6 +451,11 @@ namespace {
                                rivals.why_not_gift(rival));
                 }
                 break;
+        }
+        // stage 5b: all its girls, on a screen of their own
+        if (rival.num_girls() > 0) {
+            const std::size_t i = info.actions.size();
+            info.actions.push_back(action(ACT_RIVAL_GIRLS, "Its girls", KEYS[i], CODES[i]));
         }
     }
 }
@@ -809,6 +829,12 @@ void cScreenTown::on_lot_action(const sTownLot& lot, int act)
             m_Map->CloseCard();
             // over the town, so that Back comes back here
             push_window("Girl Management");
+            return;
+        case ACT_RIVAL_GIRLS:
+            // stage 5b: over the town, so that Back comes back here
+            if (!rival) return;
+            cScreenRivalGirls::show(rival->m_Lot);
+            push_window("Rival Girls");
             return;
         case ACT_SETUP:
             if (!building) return;

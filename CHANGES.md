@@ -93,6 +93,106 @@ Willingness, growth, performance and earnings of the jobs, as decided in the job
 * **Measurements.** `WhoreMasterTest -tc="measure the earnings curve of the jobs" --no-skip` prints the earnings of
   every brothel job at E, C and A; `WM_YIELD_WEEKS=50` runs the yield measurement over a year.
 
+## Rebuild, stage 5b: the rivals' real girls
+The second part of stage 5 in the study ("Velvet Crown - Studie etapy 5"), decision 1 of 21 December: the girls of a
+rival are real girls, bought and sold at the slave market, instead of a number. Two decisions of 21 December on the
+rivals' gold: they pay the rooms of their girls as the player does (option B), and they mind their own economy: they
+buy only the girls who earn their keep.
+
+### What a girl earns and costs (`RivalGirls.h`)
+* **Each rival keeps its girls** (`cRival::m_Girls`). A rival of a new game gets as many as before, random girls
+  trained to the grade its class asks for (E in a dive, D in a townhouse, C in a salon: `takeover::train_for_class`),
+  half of them slaves.
+* **Her earnings** are what a whore of her performance earns in a house of the rival's class: 170 gold a week at grade
+  C, on the curve of the job analysis, times the price of the class (`establishment::price_factor`). A dive's guests pay
+  no more than for grade C, a townhouse's no more than twice that. A rival's girl brings in 30% of it (`WORK_PERCENT`).
+  This is a balance value: with it, a rival's girl earns 69 gold a week on average. Before, she brought 2.5 customers
+  a week at 16-26 gold each, so 40-65 gold.
+* **Her room** costs what it costs the player (`cGirls::AccommodationCost`): 10 gold for each level of accommodation
+  plus 10, and a free girl 15 more. Rivals keep their girls at accommodation 1 in a dive, 2 in a townhouse and 3 in a
+  salon, so a slave in a salon costs 40 gold a week. Before, every girl cost 5. The rooms are part of the rival's
+  upkeep and of its line of trouble.
+* **Violent customers** are a roll per girl at 2.5 times the rape setting, at 50 gold each, as often as before.
+
+### The rival minds its economy
+* **It buys at the slave market.** A girl who leaves the market unsold is offered to the rivals first
+  (`cRivalManager::buy_from_market`). The rival with whom she earns the most above her room buys her at the market
+  price, if all of these hold:
+  * she pays the price back in 26 weeks;
+  * it keeps its reserve: the line of trouble, the buffer, and 4 weeks of her room;
+  * it is not in trouble and not in retreat.
+
+  A full house buys only a girl who earns a quarter more than its weakest slave, and sells that slave at the market. The
+  player reads it in the rivals' news: "`<Rival>` bought `<girl>` at the slave market for N gold." The old purchase of
+  girls at 550 gold each is gone.
+* **It lets go of a girl who does not earn her room**, one a week: a slave is sold at the slave market, where the
+  player can buy her, and a free girl is sent away. More girls than rooms: the weakest go. A rival in retreat that is
+  short of gold sells a slave a week to pay its men. Without any gold, a tenth of its girls leave, as before.
+* **Its gangs bring real girls.** A kidnapped girl comes free if she was talked into it, or as a slave if she was
+  taken. The catacombs bring slaves.
+* **A better class** needs the house three-quarters full, as before. It also needs two new things: its girls must earn
+  more than their dearer rooms in the better class, and the rival must keep the reserve of the better class after it
+  pays.
+* **The owner lives off the house.** Each week he takes a tenth of the gold that the house does not need. The house
+  needs its reserve and, below a salon, the price of the next class. He takes nothing while the rival is in trouble or
+  at war. Without this, a rival kept every profit above the 600 a week that its bribes hold it to, and had 44 600 gold
+  after a year. With it, a rival has about 20 500.
+* **The sabotage of other gangs** scares off real girls (`lose_girls`). A unique girl who leaves a rival, or whose
+  rival is beaten, goes back to the town.
+
+### What the player sees
+* **The rival's card** gives the exact number of its girls. It lists its 3 best girls: name, grade, slave or free, and
+  what she earns it a week. A new last button, **Its girls**, opens a screen of all of them.
+* **The screen "Rival Girls"** lists the girls with their grade, status, happiness and earnings. It shows the selected
+  girl's picture and her sheet, as in the prison, and S turns the sheet's pages. It has layouts for 16:9 and 4:3.
+  The player cannot do anything with the girls yet; poaching comes in stage 5c.
+* **Deviation from the study:** the study put the 3-5 best girls on the card with a picture. A picture does not fit on
+  the card beside its facts and buttons, so the card has a text list of 3 and the pictures are on the screen.
+
+### Takeover
+* **Buying a rival's brothel** keeps its girls: the slaves, and the free girls who are content (happiness 50 or more),
+  stay with the whore job. The other free girls leave for the town. The message names up to 5 of the girls who stay.
+  Before, the player got a third of its girls as new random girls, at most 5.
+* **Storming it**: the player's men take its slaves to the player's dungeon, and its free girls scatter.
+
+### Saves
+* **Save format 11.** A rival keeps its girls in `<Girls>`.
+* **An older save** gives each rival as many new girls as it had, up to its rooms. They are made when the game loads,
+  and the player gets a note that tells him where to see them.
+* The check for unique girl ids includes the rivals' girls.
+
+### Measured
+The stage 3a scenarios, 16 runs each, measured three times (the simulation is not repeatable to the gold, because
+fights use their own random numbers).
+
+| Scenario | Study's target | Before 5b | Now |
+|---|---|---|---|
+| Rival gold after a year, player passive | under 20 000 | 44 600 | 20 450-21 000 (two years: 18 700-19 700) |
+| A rival in trouble within a year, passive | - | not measured | 2 of 16 runs |
+| War on the weakest rival (3 gangs on sabotage, 1 guard): stormed, median week | 30-40 | 24 (stage 5a, 8 runs) | 16 of 16, week 16-22 |
+| War on the salon: stormed, median week | 50-65 | not measured | 15-16 of 16, week 60-61 |
+
+* **The rivals' girls after a year:** 28.3 of 32.5 rooms, 69 gold a girl a week. In the first year, the rivals buy 42
+  girls at the slave market and sell 81 there.
+* **By class**, after a year (`stage 5b measurement`, 16 runs):
+
+  | Class | Gold | Girls | Their earnings a week | Their rooms a week |
+  |---|---|---|---|---|
+  | Dive | 16 400 | 22.8 | 1 010 | 501 |
+  | Townhouse (saving for the salon) | 25 300 | 29.7 | 1 853 | 982 |
+  | Salon | 17 800 | 30.5 | 2 517 | 1 397 |
+* **The save:** the rivals and their girls take 703 KB of an 804 KB save of a new game after a year, about 6 KB a
+  girl. They save in 7 ms and load in 10 ms.
+
+### Where it falls short
+* **Rival gold:** 20 450-21 000 after a year, just over the target of 20 000. A larger owner's share would reach it,
+  but rivals would then fall into trouble more often without the player doing anything.
+* **The weakest rival** falls in week 16-22, faster than the target of 30-40. That is no change from stage 5a (week
+  24), and wars on it were already shorter than the target before this stage. War length is a balance step of its own,
+  best done after stage 5c changes the rivals' girls again.
+* **War on the salon:** the owner's share did shorten it, to week 46-48. With no owner's share at war, it is back to
+  week 60-61.
+
 ## Rebuild, stage 5a: the rival's stance of the week
 The first part of stage 5 in the study ("Velvet Crown - Studie etapy 5"), decision 2 of 21 December: a rival reacts
 to what the player does to it. Each week it takes one of three stances (`diplomacy::stance`, `cRivalManager::stance_week`):

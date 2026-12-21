@@ -50,7 +50,9 @@ namespace save_format {
     /// 9: stage 3c, diplomacy: every rival gets a character and an attitude to the player (-20 at war)
     /// 10: stage 4, the theatre: the film studio becomes a theatre; the films and their settings are gone, the crew
     ///     keeps its work under the new job names and the actresses of the films get free time
-    constexpr int CURRENT = 10;
+    /// 11: stage 5b, the rivals' girls are real girls: a rival keeps the number it had, and gets as many random girls
+    ///     after loading
+    constexpr int CURRENT = 11;
 
     /// The format of the save with this root element, or -1 if it is not a save of this game.
     int format_of(const tinyxml2::XMLElement& root);

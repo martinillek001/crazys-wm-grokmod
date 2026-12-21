@@ -30,6 +30,7 @@
 #include "cGangManager.hpp"
 #include "gang_missions.h"
 #include "Takeover.h"
+#include "RivalGirls.h"
 #include "TownLots.h"
 #include "Establishment.h"
 #include "SaveFormat.h"
@@ -91,7 +92,7 @@ TEST_CASE("stage 3a: a new game has four rivals on the free lots of the brothel 
         ++classes[static_cast<int>(rival->m_Class)];
         names.insert(rival->m_BrothelName);
         CHECK(rival->m_Rooms == town_lots::brothel_lot(rival->m_Lot).Rooms);
-        CHECK(rival->m_NumGirls <= rival->max_girls());
+        CHECK(rival->num_girls() <= rival->max_girls());
         CHECK(rival->m_NumGangs > 0);
     }
     CHECK(lots == std::set<std::string>{"brothel_2", "brothel_3", "brothel_4", "brothel_5"});
@@ -119,7 +120,7 @@ TEST_CASE("stage 3a: a rival keeps one brothel: its girls fit the rooms and it n
         g_Game->NextWeek();
         scripting::answer_headless_dialogs();
         for (auto& rival : rivals().GetRivals()) {
-            CHECK(rival->m_NumGirls <= rival->max_girls());
+            CHECK(rival->num_girls() <= rival->max_girls());
             CHECK(rival->m_NumGangs <= 8);
             CHECK_FALSE(rival->m_Lot.empty());
         }
@@ -183,12 +184,12 @@ TEST_CASE("stage 3a: the player's sabotage no longer burns the rival's brothel, 
     test_game::sHeadlessGame game;
     cRival& rival = rivals().CreateRival(EClass::DIVE, "brothel_2", 6000, 8, 20, 10);
     cMissionSabotage sabotage;
-    int girls = rival.m_NumGirls;
+    int girls = rival.num_girls();
     bool scared = false;
     for (int i = 0; i < 10 && rival.m_NumGangs > 1; ++i) {
         sGang gang = strong_gang();
         sabotage.run(gang);
-        scared = scared || rival.m_NumGirls < girls;
+        scared = scared || rival.num_girls() < girls;
         REQUIRE(rivals().rival_on("brothel_2") == &rival);
     }
     CHECK(scared);
@@ -206,6 +207,9 @@ TEST_CASE("stage 3a: storming the house of a rival without gangs") {
     const int suspicion = g_Game->player().suspicion();
     const int dungeon = girls_in_dungeon();
     const long gold = g_Game->gold().ival();
+    const int slaves = (int)rival.m_Girls.count([](const sGirl& girl) { return girl.is_slave(); });
+    REQUIRE(slaves > 0);
+    REQUIRE(slaves < rival.num_girls());
 
     REQUIRE(storm("brothel_4"));
     cBuilding* taken = g_Game->buildings().building_on("brothel_4");
@@ -216,9 +220,13 @@ TEST_CASE("stage 3a: storming the house of a rival without gangs") {
     CHECK(taken->has_equipment(establishment::BATHS));
     CHECK_FALSE(taken->has_equipment(establishment::PARLOURS));
     CHECK(taken->num_rooms() == town_lots::brothel_lot("brothel_4").Rooms);
-    // the girls scattered: none comes with the house, none to the dungeon
+    // stage 5b: the slaves (those not scared off by the fights before) are the gang's loot, the free girls scatter
     CHECK(taken->num_girls() == 0);
-    CHECK(girls_in_dungeon() == dungeon);
+    CHECK(girls_in_dungeon() > dungeon);
+    CHECK(girls_in_dungeon() <= dungeon + slaves);
+    for (auto& girl : g_Game->dungeon().girls()) CHECK(girl.m_Girl->is_slave());
+    CHECK(game.sink->has_message_containing("slaves to your dungeon"));
+    CHECK(game.sink->has_message_containing("free girls have scattered"));
     // a quarter of the gold (it comes in with the week's income, like all plunder), the guard's attention, and the
     // rival is gone with its businesses
     const int loot = rival_gold * takeover::STORM_LOOT_PERCENT / 100;
@@ -245,14 +253,21 @@ TEST_CASE("stage 3a: buying the brothel of a rival in trouble") {
         rival.m_InTrouble = true;
         CHECK(takeover::why_not_buy(rival).find("more gold") != std::string::npos);
     }
-    SUBCASE("half the worth of the house, and a third of the girls stay, at most five") {
+    SUBCASE("half the worth of the house, and its slaves and the content free girls stay") {
         g_Game->gold().misc_credit(100000);
         rival.m_InTrouble = true;
         // 40 rooms at 1000, the townhouse (8000 and baths 4000) and the salon (25000 and parlours 6000)
         CHECK(takeover::brothel_value(rival) == 40000 + 12000 + 31000);
         const long price = takeover::buyout_price(rival);
         CHECK(price == 41500);
-        CHECK(takeover::girls_bought(rival) == 5);
+        // stage 5b: its own girls: the slaves, and the free girls who are content
+        int staying = 0, unhappy_free = 0;
+        rival.m_Girls.visit([&](const sGirl& girl) {
+            if (girl.is_slave() || girl.happiness() >= takeover::STAY_HAPPINESS) ++staying;
+            else ++unhappy_free;
+        });
+        CHECK(takeover::girls_bought(rival) == staying);
+        CHECK(staying + unhappy_free == 25);
         REQUIRE(takeover::why_not_buy(rival).empty());
         const long gold = g_Game->gold().ival();
         const int suspicion = g_Game->player().suspicion();
@@ -265,18 +280,20 @@ TEST_CASE("stage 3a: buying the brothel of a rival in trouble") {
         CHECK(bought.has_equipment(establishment::BATHS));
         CHECK(bought.has_equipment(establishment::PARLOURS));
         CHECK(rivals().GetNumRivals() == 0);
-        REQUIRE(bought.num_girls() == 5);
+        REQUIRE(bought.num_girls() == staying);
         bought.girls().apply([](sGirl& girl) {
-            CHECK_FALSE(girl.is_slave());
+            CHECK(takeover::stays(girl));
             CHECK(girl.m_DayJob == JOB_WHOREBROTHEL);
             CHECK(girl.m_NightJob == JOB_WHOREBROTHEL);
         });
     }
-    SUBCASE("few girls, few stay") {
-        g_Game->gold().misc_credit(100000);
-        rival.m_InTrouble = true;
-        rival.m_NumGirls = 7;
-        CHECK(takeover::girls_bought(rival) == 2);
+    SUBCASE("a slave stays however she feels, a free girl only if she is content") {
+        rival.m_Girls.apply([](sGirl& girl) { girl.set_stat(STAT_HAPPINESS, 20); });
+        const int slaves = (int)rival.m_Girls.count([](const sGirl& girl) { return girl.is_slave(); });
+        REQUIRE(slaves > 0);
+        CHECK(takeover::girls_bought(rival) == slaves);
+        rival.m_Girls.apply([](sGirl& girl) { girl.set_stat(STAT_HAPPINESS, takeover::STAY_HAPPINESS); });
+        CHECK(takeover::girls_bought(rival) == 25);
     }
 }
 
@@ -306,7 +323,8 @@ TEST_CASE("stage 3a: war wages make the rival's week dearer, but not its line of
     test_game::sHeadlessGame game;
     cRival& rival = rivals().CreateRival(EClass::DIVE, "brothel_2", 5000, 4, 10, 0);
     rival.m_BribeRate = 100;
-    const int peace = 100 + 10 * 5 + 4 * cRival::GANG_WAGE;
+    // stage 5b: the rooms of its girls cost what they cost the player
+    const int peace = 100 + rival_girls::upkeep(rival.m_Girls, rival.m_Class) + 4 * cRival::GANG_WAGE;
     CHECK(rival.weekly_upkeep() == peace);
     CHECK(rival.trouble_line() == cRival::TROUBLE_WEEKS * peace);
     rivals().declare_war(rival);
@@ -425,6 +443,8 @@ TEST_CASE("stage 3a measurement: rivals over two years, and how long a takeover 
     const bool WAR = env_int("WAR", 0) != 0, BUY = env_int("BUY", 0) != 0;
     const std::string TARGET = std::getenv("TARGET") ? std::getenv("TARGET") : "weakest";
     double gold_1y = 0, gold_2y = 0, gangs = 0, bribes = 0, attacks_1y = 0, stolen_1y = 0, businesses_1y = 0;
+    // stage 5b: the rivals' girls after a year, what one earns a week, and what they bought and sold at the market
+    double girls_1y = 0, rooms_1y = 0, girl_income_1y = 0, bought_1y = 0, sold_1y = 0;
     int samples = 0, troubled_1y = 0, troubled_runs = 0;
     std::vector<int> first_take, salon_take, first_buy, first_trouble;
     for (int run = 0; run < RUNS; ++run) {
@@ -473,7 +493,7 @@ TEST_CASE("stage 3a measurement: rivals over two years, and how long a takeover 
                 if (const cRival* e = rivals().enemy()) {
                     std::printf("w%3d %-22s %-9s gold %6d line %5d girls %2d/%2d gangs %d biz %2d bribe %4d%s\n", week,
                                 e->m_Name.c_str(), establishment::class_data(e->m_Class).Name, e->m_Gold,
-                                e->trouble_line(), e->m_NumGirls, e->m_Rooms, e->m_NumGangs,
+                                e->trouble_line(), e->num_girls(), e->m_Rooms, e->m_NumGangs,
                                 e->businesses(), e->m_BribeRate, e->m_InTrouble ? "  TROUBLE" : "");
                 }
             }
@@ -481,6 +501,10 @@ TEST_CASE("stage 3a measurement: rivals over two years, and how long a takeover 
                 const auto& events = rivals().GetEvents();
                 for (int e = 0; e < events.GetNumEvents(); ++e) {
                     const auto& event = events.GetMessage(e);
+                    if (event.GetMessage().find(" at the slave market for ") != std::string::npos) {
+                        if (event.GetMessage().find(" bought ") != std::string::npos) bought_1y += 1;
+                        if (event.GetMessage().find(" sold ") != std::string::npos) sold_1y += 1;
+                    }
                     if (!event.IsDanger()) continue;
                     attacks_1y += 1;
                     const std::string& text = event.GetMessage();
@@ -489,6 +513,17 @@ TEST_CASE("stage 3a measurement: rivals over two years, and how long a takeover 
                 }
             }
             if (week == 52) businesses_1y += districts::total(g_Game->gang_manager().businesses());
+            if (week == 52 && rivals().GetNumRivals() > 0) {
+                double girls = 0, rooms = 0, income = 0;
+                for (auto& rival : rivals().GetRivals()) {
+                    girls += rival->num_girls();
+                    rooms += rival->max_girls();
+                    income += rival_girls::weekly_income(rival->m_Girls, rival->m_Class);
+                }
+                girls_1y += girls / rivals().GetNumRivals();
+                rooms_1y += rooms / rivals().GetNumRivals();
+                girl_income_1y += girls > 0 ? income / girls : 0;
+            }
             if (week == 52 || week == WEEKS) {
                 double total = 0;
                 for (auto& rival : rivals().GetRivals()) total += rival->m_Gold;
@@ -517,5 +552,8 @@ TEST_CASE("stage 3a measurement: rivals over two years, and how long a takeover 
             << " in all (median week " << median(first_trouble) << "); bought in " << first_buy.size()
             << " (median week " << median(first_buy) << ")"
             << "\n  rival attacks on the player in the first year: " << attacks_1y / RUNS << ", gold stolen "
-            << (long)(stolen_1y / RUNS) << "; the player's businesses after a year " << businesses_1y / RUNS);
+            << (long)(stolen_1y / RUNS) << "; the player's businesses after a year " << businesses_1y / RUNS
+            << "\n  a rival's girls after a year " << girls_1y / RUNS << " of " << rooms_1y / RUNS << " rooms, "
+            << (long)(girl_income_1y / RUNS) << " gold a girl a week; at the slave market in the first year "
+            << bought_1y / RUNS << " bought, " << sold_1y / RUNS << " sold");
 }

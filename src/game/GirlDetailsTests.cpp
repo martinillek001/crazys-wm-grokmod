@@ -22,6 +22,8 @@
 #include "interface/cWindowManager.h"
 #include "screens/cScreenGirlDetails.h"
 #include "screens/cScreenPrison.h"
+#include "screens/cScreenRivalGirls.h"
+#include "cRival.h"
 #include "character/cGirlPool.h"
 #include "cGold.h"
 #include "Establishment.h"
@@ -415,6 +417,55 @@ TEST_CASE("prison: every prisoner is listed, with her sheet and what her release
     ui.click(release->GetXPos() + release->GetWidth() / 2, release->GetYPos() + release->GetHeight() / 2);
     CHECK(g_Game->GetPrison().num() == 2);
     CHECK(list->NumItems() == 2);
+}
+
+TEST_CASE("rival girls: the screen of a rival's girls fits a 16:9 and a 4:3 window") {
+    for (auto size : {std::pair<int, int>{1920, 1080}, std::pair<int, int>{1024, 768}}) {
+        CAPTURE(size.first);
+        sDetailsUi ui(size.first, size.second);
+        if (!ui.ok) return;
+        cRival& rival = g_Game->rivals().CreateRival(establishment::EClass::SALON, "brothel_2", 20000, 3, 12, 5);
+        REQUIRE(rival.num_girls() > 3);
+        auto made = std::make_shared<cScreenRivalGirls>();
+        made->SetHasHud(true);
+        cScreenRivalGirls* screen = made.get();
+        window_manager().add_window(made);
+        cScreenRivalGirls::show("brothel_2");
+        window_manager().push("Rival Girls");
+        window_manager().UpdateCurrent();
+        REQUIRE(ui.top() == "Rival Girls");
+
+        auto* list = screen->GetListBox(screen->list_id());
+        REQUIRE(list);
+        CHECK(list->NumItems() == rival.num_girls());
+        // the first girl is selected: her picture and her sheet show
+        CHECK(screen->sheet_girl() == rival.m_Girls.get_girl(0));
+        cUIWidget* picture = screen->GetWidget(screen->image_id());
+        REQUIRE(picture);
+        CHECK_FALSE(picture->IsHidden());
+
+        // the list, the picture, the sheet and the Back button sit side by side, inside the window
+        ui.draw();
+        std::vector<SDL_Rect> parts{screen->sheet().Area()};
+        for (int i = 0; i < (int)screen->NumWidgets(); ++i) {
+            cUIWidget* w = screen->GetWidget(i);
+            if (!w || w->IsHidden()) continue;
+            if (!dynamic_cast<cButton*>(w) && !dynamic_cast<cListBox*>(w) && !dynamic_cast<cImageItem*>(w)) continue;
+            parts.push_back(SDL_Rect{w->GetXPos(), w->GetYPos(), w->GetWidth(), w->GetHeight()});
+        }
+        CHECK(parts.size() == 4);
+        for (std::size_t a = 0; a < parts.size(); ++a) {
+            const SDL_Rect& r = parts[a];
+            INFO("part " << a);
+            CHECK(r.w > 0);
+            CHECK(r.x >= 0);
+            CHECK(r.y >= 0);
+            CHECK(r.x + r.w <= size.first);
+            CHECK(r.y + r.h <= size.second);
+            for (std::size_t b = a + 1; b < parts.size(); ++b) CHECK_FALSE(overlap(r, parts[b]));
+        }
+        ui.save(size.first == 1920 ? "rival_girls_1080p" : "rival_girls_4_3", false);
+    }
 }
 
 TEST_CASE("girl details: a patron's girl shows her patron, his mood and his pay") {

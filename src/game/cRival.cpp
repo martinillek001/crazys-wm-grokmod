@@ -19,6 +19,9 @@
 #include "cRival.h"
 #include "TownLots.h"
 #include "Takeover.h"
+#include "RivalGirls.h"
+#include "cTariff.h"
+#include "character/cGirlPool.h"
 #include "buildings/cBuildingManager.h"
 #include "cTaxes.h"
 #include <sstream>
@@ -51,12 +54,13 @@ extern cRng g_Dice;
 
 namespace {
     /// stage 3a: what a rival buys a girl for, and the gold it keeps back before it buys anything better
-    constexpr int GIRL_PRICE = 550;
     constexpr int RIVAL_RESERVE = 10000;
     constexpr int MAX_RIVAL_GANGS = 8;
     /// what a rival keeps above the line of trouble when it buys girls and hires gangs: its own spending never puts it
     /// in trouble, but a theft or a lost fight can
     constexpr int SPENDING_BUFFER = 500;
+    /// stage 5b: the share of its spare gold that the owner of a rival's house takes for himself each week
+    constexpr int OWNER_TAKE_PERCENT = 10;
     /// at war, how often (in %) a mission of the rival's gangs goes after the player rather than where it would go
     constexpr int WAR_FOCUS = 50;
     /// stage 3c: once its home district has no free business, how often (in %) a rival's extortion goes there anyway
@@ -100,17 +104,12 @@ namespace {
 
     /// How strong a rival's fighters are: the class of the brothel and the girls.
     int rival_power(const cRival& rival) {
-        return 10 * (static_cast<int>(rival.m_Class) + 1) + std::max(0, rival.m_NumGirls) / 5;
+        return 10 * (static_cast<int>(rival.m_Class) + 1) + rival.num_girls() / 5;
     }
 
-    /// What a customer pays in a rival's brothel: on average 16 gold in a dive, 20 in a townhouse and 26 in a salon,
-    /// so that a girl earns about 40, 50 and 65 a week.
-    int customer_price(establishment::EClass c) {
-        switch (c) {
-            case establishment::EClass::SALON:     return g_Dice.closed_uniform(16, 36);
-            case establishment::EClass::TOWNHOUSE: return g_Dice.closed_uniform(10, 30);
-            default:                               return g_Dice.closed_uniform(6, 26);
-        }
+    /// What the rival keeps back: its own spending never puts it in trouble, only its losses do.
+    int spending_reserve(const cRival& rival) {
+        return rival.trouble_line() + SPENDING_BUFFER;
     }
 
     /// The licence of the next class and the equipment it needs.
@@ -152,6 +151,9 @@ std::string cRivalManager::rivals_plunder_pc_gold(cRival* rival)
 void cRivalManager::Update(districts::Counts& player)
 {
     m_Events.Clear();
+    // stage 5b: what the rivals bought and sold at the slave market, which came before their week
+    for (const auto& news : m_MarketNews) AddMessage(news);
+    m_MarketNews.clear();
 
     // stage 2c: the rivals leave the player alone for 13 weeks, and also for 4 weeks after his first gang, so that he
     // can set a guard; from week 26 on they come anyway
@@ -166,6 +168,9 @@ void cRivalManager::Update(districts::Counts& player)
     }
 
     // first, remove killed rivals
+    for (auto& rival : m_Rivals) {
+        if (rival->is_defeated()) release_girls(*rival);
+    }
     if(erase_if(m_Rivals, [](auto& rival){ return rival->is_defeated(); })) {
         g_Game->PushEvent(events::RIVAL_LOST);
     }
@@ -177,25 +182,17 @@ void cRivalManager::Update(districts::Counts& player)
         int startinggold = curr->m_Gold;
 
         // stage 3a: the class of the brothel and the girls make the rival's fighters stronger
-        curr->m_NumGirls = std::max(0, std::min(curr->m_NumGirls, curr->max_girls()));
         curr->m_Power = rival_power(*curr);
 
-        // from girls: they all work in the one brothel, and its class sets what the customers pay
-        const float rape_chance = (float)g_Game->settings().get_percent(settings::WORLD_RAPE_BROTHEL);
-        for (int i = 0; i < curr->m_NumGirls; i++)
+        // from girls: they all work in the one brothel, and its class sets what the customers pay. Stage 5b: each earns
+        // what a whore of her performance earns in a brothel of its class (RivalGirls.h)
+        income += rival_girls::weekly_income(curr->m_Girls, curr->m_Class);
+        // now and then a customer turns violent: pay off the girl and the officials after killing him (about 2.5
+        // customers a girl, as before)
+        const float rape_chance = std::min(100.f, 2.5f * (float)g_Game->settings().get_percent(settings::WORLD_RAPE_BROTHEL));
+        for (int i = 0; i < curr->num_girls(); i++)
         {
-            int Customers = g_Dice % 6;                // 0-5 cust per girl
-            for (int c = 0; c < Customers; c++)
-            {
-                if (g_Dice.percent(rape_chance))
-                {
-                    upkeep -= 50;                    // pay off the girl and the officials after killing the rapist
-                }
-                else
-                {
-                    income += customer_price(curr->m_Class);
-                }
-            }
+            if (g_Dice.percent(rape_chance)) upkeep -= 50;
         }
         // stage 3c: whoever holds the majority of its home district gets the guests of the brothels there
         income += income * districts::guests_percent(districts::home_of(curr->m_Lot), curr.get()) / 100;
@@ -515,10 +512,9 @@ void cRivalManager::Update(districts::Counts& player)
                                     income += gold;
                                 }
                                 // stage 3a: the brothel is the prize, so it is not burnt down; the girls run
-                                if (rival->m_NumGirls > 0)
+                                if (rival->num_girls() > 0)
                                 {
-                                    int girls = std::min(rival->m_NumGirls, (g_Dice % 3) + 1);
-                                    rival->m_NumGirls -= girls;
+                                    int girls = lose_girls(*rival, (g_Dice % 3) + 1);
                                     ss << "\nThey scared off " << girls << (girls == 1 ? " girl" : " girls") << " of "
                                        << rival->m_BrothelName << ".";
                                 }
@@ -540,20 +536,24 @@ void cRivalManager::Update(districts::Counts& player)
             {
                 if (g_Dice.percent(cG1.intelligence()))            // chance to find a girl
                 {
+                    // stage 5b: she is a real girl: free if they talk her into it, a slave if they take her
                     auto girl = g_Game->CreateRandomGirl(SpawnReason::KIDNAPPED);
-                    girl->set_stat(STAT_HEALTH, 100);        // make sure she is at full health
                     if (girl)
                     {
+                        girl->set_stat(STAT_HEALTH, 100);        // make sure she is at full health
                         if (g_Dice.percent(cG1.m_Stats[STAT_CHARISMA]))    // convince her
                         {
-                            curr->m_NumGirls++;
+                            girl->remove_status(STATUS_SLAVE);
+                            give_girl(*curr, std::move(girl));
                         }
                         else                // try to kidnap her
                         {
                             switch(AttemptCapture(cG1, *girl)) {
                                 case EAttemptCaptureResult::SUBMITS:
                                 case EAttemptCaptureResult::CAPTURED:
-                                    curr->m_NumGirls++;
+                                    girl->set_slave();
+                                    girl->set_stat(STAT_HEALTH, 100);
+                                    give_girl(*curr, std::move(girl));
                                     break;
                                 case EAttemptCaptureResult::ESCAPED:
                                     if (cG1.m_Num <= 0) curr->m_NumGangs--;
@@ -581,7 +581,12 @@ void cRivalManager::Update(districts::Counts& player)
                     while (g_Dice.percent(40) && girls <= 4)    // up to 4 girls
                     {
                         girls++;
-                        curr->m_NumGirls++;
+                        // stage 5b: real girls, held as slaves
+                        if (auto girl = g_Game->CreateRandomGirl(SpawnReason::CATACOMBS)) {
+                            girl->set_slave();
+                            girl->set_stat(STAT_HEALTH, 100);
+                            give_girl(*curr, std::move(girl));
+                        }
                     }
                 }
             } break;
@@ -594,15 +599,32 @@ void cRivalManager::Update(districts::Counts& player)
         income = upkeep = 0;
         curr->m_LastIncome = totalincome;
 
-        // the girls the gangs brought fit into the rooms
-        curr->m_NumGirls = std::max(0, std::min(curr->m_NumGirls, curr->max_girls()));
+        // the girls the gangs brought fit into the rooms. Stage 5b: the weakest slaves are sold at the slave market,
+        // the weakest free girls are sent away
+        while (curr->num_girls() > curr->max_girls())
+        {
+            const int sale = sell_weakest(*curr, false);
+            if (sale < 0) lose_weakest(*curr);
+            else totalincome += sale;
+        }
+        // stage 5b: a girl who does not earn her room goes, one a week: a slave is sold, a free girl sent away
+        if (sGirl* weak = rival_girls::weakest(curr->m_Girls, curr->m_Class))
+        {
+            if (rival_girls::net_income(*weak, curr->m_Class) < 0)
+            {
+                if (weak->is_slave()) totalincome += std::max(0, sell_weakest(*curr, false));
+                else lose_weakest(*curr);
+            }
+        }
+        // stage 5b: a rival in retreat that runs short of gold sells a slave a week to pay its men
+        if (curr->m_Stance == diplomacy::EStance::RETREAT) totalincome += std::max(0, sell_weakest(*curr, true));
 
         // stage 3a: a rival that cannot pay a month of upkeep is in trouble: it hires and buys nothing, and it sells
         // its brothel to the player (Takeover.h). Without any gold, its men and its girls leave.
         if (curr->m_Gold < 0)
         {
             if (curr->m_NumGangs > 0) curr->m_NumGangs--;
-            curr->m_NumGirls = std::max(0, curr->m_NumGirls - std::max(1, curr->m_NumGirls / 10));
+            if (curr->num_girls() > 0) lose_girls(*curr, std::max(1, curr->num_girls() / 10));
             curr->m_BribeRate = 0;
         }
         // Once in trouble, the rival stays there until it has twice the line again, so that the player has some weeks
@@ -622,11 +644,14 @@ void cRivalManager::Update(districts::Counts& player)
         }
         if (!curr->m_InTrouble)
         {
-            // what the rival keeps back: its own spending never puts it in trouble, only its losses do
-            auto reserve = [&]() { return curr->trouble_line() + SPENDING_BUFFER; };
-            // a better class for the brothel, once it is nearly full and there is gold for the licence and a reserve
-            if (curr->m_Class != establishment::EClass::SALON && curr->m_NumGirls * 4 >= curr->max_girls() * 3 &&
-                curr->m_Gold - upgrade_cost(curr->m_Class) >= std::max(RIVAL_RESERVE, reserve()))
+            // a better class for the brothel, once it is nearly full and there is gold for the licence and a reserve.
+            // Stage 5b: only if its girls earn more there above their dearer rooms, and the reserve is the one of
+            // the better class
+            const auto next = establishment::next_class(curr->m_Class);
+            if (curr->m_Class != establishment::EClass::SALON && curr->num_girls() * 4 >= curr->max_girls() * 3 &&
+                rival_girls::net_income(curr->m_Girls, next) > 0 &&
+                curr->m_Gold - upgrade_cost(curr->m_Class) >=
+                        std::max(RIVAL_RESERVE, curr->trouble_line_as(next) + SPENDING_BUFFER))
             {
                 const int cost = upgrade_cost(curr->m_Class);
                 curr->m_Gold -= cost;
@@ -635,15 +660,7 @@ void cRivalManager::Update(districts::Counts& player)
                 AddMessage(curr->m_Name + " has made " + curr->m_BrothelName + " a " +
                            establishment::class_data(curr->m_Class).Name + ".");
             }
-            // buy new girls, up to the rooms of the brothel, and keep a reserve
-            int girlsavailable = (g_Dice % 6) + 1;
-            while (curr->m_Gold - GIRL_PRICE >= reserve() && girlsavailable > 0 && curr->m_NumGirls < curr->max_girls())
-            {
-                curr->m_NumGirls++;
-                girlsavailable--;
-                curr->m_Gold -= GIRL_PRICE;
-                totalupkeep -= GIRL_PRICE;
-            }
+            // stage 5b: new girls are bought at the slave market (market_leaving), not here
             // hire gangs
             int gangsavailable = std::max(0, (g_Dice % 5) - 2);
             while (curr->m_Gold - cRival::GANG_WAGE >= 0 && gangsavailable > 0 && curr->m_NumGangs < MAX_RIVAL_GANGS)
@@ -658,6 +675,16 @@ void cRivalManager::Update(districts::Counts& player)
         if (profit > 600)         curr->m_BribeRate += (long)(50);    // if doing well financially then increase
         else if (profit < 0)    curr->m_BribeRate -= (long)(50);    // if loosing money decrease
         if (curr->m_BribeRate < 0) curr->m_BribeRate = 0;            // check 0
+
+        // stage 5b: the owner lives off the house. Each week he takes a share of the gold that it does not need: what is
+        // above its reserve and, below a salon, the price of the next class that it saves for. At war he leaves it the
+        // gold for the war wages.
+        if (!curr->m_InTrouble && !curr->at_war())
+        {
+            int keep = std::max(RIVAL_RESERVE, spending_reserve(*curr));
+            if (curr->m_Class != establishment::EClass::SALON) keep += upgrade_cost(curr->m_Class);
+            if (curr->m_Gold > keep) curr->m_Gold -= (curr->m_Gold - keep) * OWNER_TAKE_PERCENT / 100;
+        }
 
 
         // stage 3c: the truce, the tribute, a losing war and the attitude
@@ -716,7 +743,7 @@ cRival* cRivalManager::GetRandomRivalToSabotage()
     cRival* best = nullptr;
     for(auto& rival : m_Rivals) {
         if (spared(*rival)) continue;
-        if(best == nullptr || best->m_NumGirls < rival->m_NumGirls)
+        if(best == nullptr || best->num_girls() < rival->num_girls())
             best = rival.get();
     }
     return best;
@@ -789,7 +816,10 @@ tinyxml2::XMLElement& cRivalManager::SaveRivalsXML(tinyxml2::XMLElement& elRoot)
         elRival.SetAttribute("Rooms", current->m_Rooms);
         elRival.SetAttribute("Power", current->m_Power);
         elRival.SetAttribute("Gold", current->m_Gold);
-        elRival.SetAttribute("NumGirls", current->m_NumGirls);
+        // stage 5b: its girls; the number is kept for an older version of the game
+        elRival.SetAttribute("NumGirls", current->num_girls() + current->m_GirlsToCreate);
+        if (current->m_GirlsToCreate > 0) elRival.SetAttribute("GirlsToCreate", current->m_GirlsToCreate);
+        current->m_Girls.SaveXML(PushNewElement(elRival, "Girls"));
         elRival.SetAttribute("NumGangs", current->m_NumGangs);
         elRival.SetAttribute("BribeRate", current->m_BribeRate);
         districts::save_counts(elRival, "Businesses-", current->m_Businesses);
@@ -858,7 +888,13 @@ bool cRivalManager::LoadRivalsXML(const tinyxml2::XMLElement* pRivalManager)
                 current->m_Businesses = districts::split(pRival->IntAttribute("BusinessesExtort", 0));
             }
             pRival->QueryAttribute("Gold", &current->m_Gold);
-            pRival->QueryIntAttribute("NumGirls", &current->m_NumGirls);
+            // stage 5b: its girls; a save of format 10 has only their number, and they are made after loading
+            if (const auto* girls = pRival->FirstChildElement("Girls")) {
+                current->m_Girls.LoadXML(*girls);
+                current->m_GirlsToCreate = std::max(0, pRival->IntAttribute("GirlsToCreate", 0));
+            } else {
+                current->m_GirlsToCreate = std::max(0, pRival->IntAttribute("NumGirls", 0));
+            }
             pRival->QueryIntAttribute("NumGangs", &current->m_NumGangs);
             const std::string relation = pRival->Attribute("Relation") ? pRival->Attribute("Relation") : "";
             current->m_Relation = relation == "war" ? ERivalRelation::WAR
@@ -905,7 +941,8 @@ cRival& cRivalManager::CreateRival(establishment::EClass c, const std::string& l
     rival->m_Rooms = town_lots::brothel_lot(lot).Rooms;
     rival->m_Gold = gold;
     rival->m_NumGangs = gangs;
-    rival->m_NumGirls = std::max(0, std::min(girls, rival->max_girls()));
+    // stage 5b: real girls, trained for the class of the house
+    add_new_girls(*rival, std::max(0, std::min(girls, rival->max_girls())));
     // the businesses come from the free ones; stage 3c: most of them in its home district
     rival->m_Businesses = districts::split_for_rival(businesses, districts::free_businesses(),
                                                      districts::home_of(lot));
@@ -922,7 +959,7 @@ cRival& cRivalManager::CreateRival(establishment::EClass c, const std::string& l
            "     | Lot: ", rival->m_Lot,
            "     | Class: ", establishment::class_data(rival->m_Class).Name,
            "     | Gold : ", rival->m_Gold,
-           "     | Girls: ", rival->m_NumGirls,
+           "     | Girls: ", rival->num_girls(),
            "     | Gangs: ", rival->m_NumGangs,
            "     | Busns: ", rival->businesses());
 
@@ -981,6 +1018,8 @@ bool cRivalManager::CreateRandomRival()
 
 void cRivalManager::RemoveRival(cRival* rival)
 {
+    // stage 5b: the girls still with it scatter; a unique girl goes back to the town
+    release_girls(*rival);
     m_Rivals.erase(std::find_if(m_Rivals.begin(), m_Rivals.end(), [rival](auto& c) { return c.get() == rival; }));
 }
 
@@ -1126,12 +1165,19 @@ int cRival::weekly_upkeep() const
 {
     // stage 3a: at war, the men want war wages, so that a long war bleeds the rival
     const int wage = at_war() ? WAR_WAGE : GANG_WAGE;
-    return std::max(0, m_BribeRate) + std::max(0, m_NumGirls) * 5 + std::max(0, m_NumGangs) * wage;
+    // stage 5b: the rooms of its girls cost what they cost the player
+    return std::max(0, m_BribeRate) + rival_girls::upkeep(m_Girls, m_Class) + std::max(0, m_NumGangs) * wage;
 }
 
 int cRival::trouble_line() const
 {
-    return TROUBLE_WEEKS * (std::max(0, m_BribeRate) + std::max(0, m_NumGirls) * 5 + std::max(0, m_NumGangs) * GANG_WAGE);
+    return trouble_line_as(m_Class);
+}
+
+int cRival::trouble_line_as(establishment::EClass c) const
+{
+    return TROUBLE_WEEKS * (std::max(0, m_BribeRate) + rival_girls::upkeep(m_Girls, c) +
+                            std::max(0, m_NumGangs) * GANG_WAGE);
 }
 
 std::vector<std::string> cRivalManager::free_lots() const
@@ -1624,6 +1670,13 @@ void cRivalManager::diplomacy_week(cRival& rival)
 
 void cRivalManager::after_load()
 {
+    // stage 5b: the rivals of a save of format 10 get as many real girls as they had
+    for (auto& rival : m_Rivals) {
+        if (rival->m_GirlsToCreate <= 0) continue;
+        const int count = std::max(0, std::min(rival->m_GirlsToCreate, rival->max_girls() - rival->num_girls()));
+        rival->m_GirlsToCreate = 0;
+        add_new_girls(*rival, count);
+    }
     if (!m_NewRivals) return;
     m_NewRivals = false;
     CreateStartingRivals();
@@ -1654,4 +1707,110 @@ std::string cRivalManager::new_brothel_name() const
         if (!used(name)) return name;
     }
     return std::string(NAMES[start]) + " II";
+}
+
+// --- stage 5b: the rivals' girls ---
+
+void cRivalManager::give_girl(cRival& rival, std::shared_ptr<sGirl> girl)
+{
+    if (!girl) return;
+    girl->m_Building = nullptr;
+    rival.m_Girls.AddGirl(std::move(girl));
+}
+
+int cRivalManager::lose_girls(cRival& rival, int count)
+{
+    int lost = 0;
+    for (; lost < count && rival.num_girls() > 0; ++lost) {
+        auto girl = rival.m_Girls.TakeGirl((int)(g_Dice % rival.num_girls()));
+        if (g_Game && girl) g_Game->girl_pool().GiveGirl(std::move(girl));
+    }
+    return lost;
+}
+
+void cRivalManager::lose_weakest(cRival& rival)
+{
+    sGirl* weak = rival_girls::weakest(rival.m_Girls, rival.m_Class);
+    if (!weak) return;
+    auto girl = rival.m_Girls.TakeGirl(weak);
+    if (g_Game && girl) g_Game->girl_pool().GiveGirl(std::move(girl));
+}
+
+int cRivalManager::sell_weakest(cRival& rival, bool only_if_needed)
+{
+    if (!g_Game) return -1;
+    if (only_if_needed && rival.m_Gold >= spending_reserve(rival)) return -1;
+    sGirl* weak = rival_girls::weakest(rival.m_Girls, rival.m_Class, true);
+    if (!weak) return -1;
+    const int sale = std::max(0, g_Game->tariff().slave_sell_price(*weak));
+    rival.m_Gold += sale;
+    AddMessage(rival.m_Name + " sold " + weak->FullName() + " at the slave market for " + std::to_string(sale) +
+               " gold.");
+    g_Game->GetSlaveMarket().AddGirl(rival.m_Girls.TakeGirl(weak));
+    return sale;
+}
+
+void cRivalManager::release_girls(cRival& rival)
+{
+    while (rival.num_girls() > 0) {
+        auto girl = rival.m_Girls.TakeGirl(0);
+        if (g_Game && girl) g_Game->girl_pool().GiveGirl(std::move(girl));
+    }
+}
+
+void cRivalManager::add_new_girls(cRival& rival, int count)
+{
+    for (int i = 0; i < count; ++i) {
+        auto girl = rival_girls::new_girl(rival.m_Class, g_Dice.percent(rival_girls::SLAVE_PERCENT));
+        if (!girl) {
+            // without a game, the rest come when there is one (after_load)
+            rival.m_GirlsToCreate += count - i;
+            return;
+        }
+        give_girl(rival, std::move(girl));
+    }
+}
+
+cRival* cRivalManager::buy_from_market(std::shared_ptr<sGirl>& girl, std::vector<std::shared_ptr<sGirl>>& sold)
+{
+    if (!girl || !g_Game) return nullptr;
+    const int price = g_Game->tariff().slave_buy_price(*girl);
+    // the rival with whom she earns the most bids the most
+    cRival* buyer = nullptr;
+    int best_income = 0;
+    for (auto& rival : m_Rivals) {
+        if (rival->is_defeated() || rival->m_InTrouble || rival->m_Stance == diplomacy::EStance::RETREAT) continue;
+        // what she earns it above her room
+        const int income = rival_girls::net_income(*girl, rival->m_Class);
+        if (!rival_girls::pays_back(income, price)) continue;
+        // its reserve grows with her room
+        if (rival->m_Gold - price < spending_reserve(*rival) + cRival::TROUBLE_WEEKS * rival_girls::upkeep(*girl, rival->m_Class))
+            continue;
+        if (rival->num_girls() >= rival->max_girls()) {
+            // a full house buys only a girl who earns a quarter more than the slave it sells for her
+            sGirl* weak = rival_girls::weakest(rival->m_Girls, rival->m_Class, true);
+            if (!weak || income * 100 < rival_girls::net_income(*weak, rival->m_Class) * rival_girls::BETTER_PERCENT)
+                continue;
+        }
+        if (!buyer || income > best_income) {
+            buyer = rival.get();
+            best_income = income;
+        }
+    }
+    if (!buyer) return nullptr;
+
+    buyer->m_Gold -= price;
+    std::string news = buyer->m_Name + " bought " + girl->FullName() + " at the slave market for " +
+                       std::to_string(price) + " gold.";
+    if (buyer->num_girls() >= buyer->max_girls()) {
+        sGirl* weak = rival_girls::weakest(buyer->m_Girls, buyer->m_Class, true);
+        const int sale = std::max(0, g_Game->tariff().slave_sell_price(*weak));
+        buyer->m_Gold += sale;
+        news += " It sold " + weak->FullName() + " there for " + std::to_string(sale) + " gold.";
+        sold.push_back(buyer->m_Girls.TakeGirl(weak));
+    }
+    give_girl(*buyer, std::move(girl));
+    girl.reset();
+    m_MarketNews.push_back(std::move(news));
+    return buyer;
 }
