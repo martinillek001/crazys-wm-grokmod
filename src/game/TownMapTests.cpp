@@ -289,6 +289,12 @@ namespace {
             window_manager().OnKeyEvent(sym, false);
         }
         void finish_zoom() { map().camera().Update(SDL_GetTicks() + 10000); }
+        /// Draws a frame: the map lays out its name plates (and the district labels) only when it draws.
+        void draw() {
+            window_manager().UpdateCurrent();
+            SDL_RenderClear(gfx.GetRenderer());
+            window_manager().Draw();
+        }
         void save(const std::string& name) {
             const char* folder = std::getenv("WM_UI_SHOTS");
             window_manager().UpdateCurrent();
@@ -1094,7 +1100,10 @@ TEST_CASE("stage 3c: the districts on the map: their labels, their cards, and wh
     CHECK(info("district_upper").marked);
     CHECK_FALSE(info("district_market").marked);
     CHECK(ui.top() == "Town");
-    // the card of Rose Street, with the longest description
+    // the card of Rose Street, with the longest description; a click hits a label once the map has drawn it (and the
+    // card of Upper Town may cover it)
+    ui.map().CloseCard();
+    ui.draw();
     ui.click(ui.on("district_rose"));
     REQUIRE(ui.map().Selected() == ui.lot("district_rose"));
     ui.save("town_map_card_rose");
