@@ -16,6 +16,7 @@
 #include "SaveFormat.h"
 #include "Establishment.h"
 #include "Districts.h"
+#include "RivalDiplomacy.h"
 #include "Factions.h"
 #include "TownLots.h"
 #include <algorithm>
@@ -508,6 +509,34 @@ namespace {
         notes.push_back(note);
     }
 
+    // ---- 8 -> 9 ------------------------------------------------------------------------------------------------------
+
+    /// 8 -> 9: stage 3c, diplomacy. Every rival gets a character at random and an attitude: 0, or -20 for the rival at
+    /// war with the player (as if the war had just been declared). The player is told when there are rivals.
+    void to_diplomacy(tinyxml2::XMLElement& root, std::vector<std::string>& notes) {
+        auto* manager = root.FirstChildElement("Rival_Manager");
+        auto* list = manager ? manager->FirstChildElement("Rivals") : nullptr;
+        if (!list) return;
+        std::string characters;
+        for (auto* rival = list->FirstChildElement("Rival"); rival; rival = rival->NextSiblingElement("Rival")) {
+            const auto character = diplomacy::random_character();
+            rival->SetAttribute("Character", diplomacy::key(character));
+            const char* relation = rival->Attribute("Relation");
+            const bool war = relation && std::string(relation) == "war";
+            diplomacy::cAttitude attitude;
+            if (war) attitude.change(diplomacy::WAR, "war");
+            attitude.save(*rival);
+            if (war) rival->SetAttribute("WarStartGangs", rival->IntAttribute("NumGangs", 0));
+            const char* name = rival->Attribute("Name");
+            characters += std::string(characters.empty() ? "" : ", ") + (name ? name : "a rival") + " " +
+                          diplomacy::key(character);
+        }
+        if (characters.empty()) return;
+        notes.push_back("Your rivals now have characters (" + characters + ") and remember what you do to them, "
+                        "most of all in their home districts. A war ends only with a truce: see a rival's card on "
+                        "the town map.");
+    }
+
     /// The steps, in order: STEPS[n] turns format n into format n + 1. Add a step whenever CURRENT is raised.
     const std::vector<step_fn>& steps() {
         static const std::vector<step_fn> list = {
@@ -519,6 +548,7 @@ namespace {
                 to_rivals_on_the_map,
                 to_factions,
                 to_districts,
+                to_diplomacy,
         };
         return list;
     }

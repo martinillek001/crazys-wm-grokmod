@@ -84,7 +84,8 @@ int girls_bought(const cRival& rival) {
 }
 
 std::string why_not_buy(const cRival& rival) {
-    if (!rival.m_InTrouble) {
+    // stage 3c: a tributary keeps it for sale at that price
+    if (!rival.m_InTrouble && rival.m_Relation != ERivalRelation::TRIBUTARY) {
         return rival.m_Name + " sells only when in trouble, unable to pay the gangs and the girls.";
     }
     const long price = buyout_price(rival);

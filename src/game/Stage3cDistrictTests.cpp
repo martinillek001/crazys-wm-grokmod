@@ -389,7 +389,8 @@ TEST_CASE("districts: save format 8 splits the businesses and tells the player")
     }
     CHECK(rivals_total == 55);
     for (EDistrict d : districts::ALL) CHECK(districts::at(held, d) <= districts::data(d).Businesses);
-    REQUIRE(report.Notes.size() == 1);
+    // and the next format gives the rivals their characters (Stage3cDiplomacyTests)
+    REQUIRE(report.Notes.size() == 2);
     CHECK(report.Notes[0].find("100 businesses were spread over them") != std::string::npos);
     CHECK(report.Notes[0].find("32 in the Market") != std::string::npos);
 }
