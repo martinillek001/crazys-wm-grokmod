@@ -19,13 +19,16 @@ namespace test_game {
     class cScriptedUI : public scripting::IScriptUI {
     public:
         explicit cScriptedUI(std::deque<int> choices = {}) : m_Choices(std::move(choices)) {}
+        /// Answers every choice with what `chooser` picks from its options (for the measurements: a player's policy).
+        explicit cScriptedUI(std::function<int(const std::vector<std::string>&)> chooser) : m_Chooser(std::move(chooser)) {}
         void ShowMessage(std::string text, std::function<void()> on_closed) override {
             texts.push_back(std::move(text));
             m_Pending.push_back(std::move(on_closed));
         }
         void ShowChoice(std::string, std::vector<std::string> options, std::function<void(int)> on_choice) override {
-            const int choice = m_Choices.empty() ? 0 : m_Choices.front();
+            int choice = m_Choices.empty() ? 0 : m_Choices.front();
             if (!m_Choices.empty()) m_Choices.pop_front();
+            else if (m_Chooser) choice = m_Chooser(options);
             offered.push_back(std::move(options));
             m_Pending.push_back([cb = std::move(on_choice), choice]() { cb(choice); });
         }
@@ -45,6 +48,7 @@ namespace test_game {
         std::vector<std::vector<std::string>> offered;
     private:
         std::deque<int> m_Choices;
+        std::function<int(const std::vector<std::string>&)> m_Chooser;
         std::deque<std::function<void()>> m_Pending;
     };
 

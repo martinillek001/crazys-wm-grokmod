@@ -4,7 +4,6 @@
 --- what his answer means.
 
 -- the guard
-local CAPTAIN_MIN_RAISE = 50        -- the captain wants half the bribe more, at least this
 local CAPTAIN_PAID = 5
 local CAPTAIN_REFUSED = -5
 local STREET_BRIBED = 2
@@ -46,10 +45,11 @@ local function round10(gold)
     return math.floor((gold + 5) / 10) * 10
 end
 
---- The guard: the captain wants a bigger share of the weekly bribe.
+--- The guard: the captain wants a bigger share of the weekly bribe (the game says how much: up to the bribe that still
+--- buys his favour).
 function Captain()
     local bribe = wm.GuardBribe()
-    local raise = math.max(CAPTAIN_MIN_RAISE, round10(bribe / 2))
+    local raise = wm.TownEventGold()
     Dialog("The captain of the guard calls on you himself. \"Times are hard, and my men talk. The " .. bribe ..
             " gold a week keeps them quiet, but quiet is getting dearer.\" He wants " .. raise ..
             " gold more each week.")

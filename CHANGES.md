@@ -95,17 +95,17 @@ Willingness, growth, performance and earnings of the jobs, as decided in the job
 
 ## Rebuild, stage 3b (part 4): the events of the factions
 The fifth step of stage 3b, from the study "factions, patrons and districts" (21 December): the town now comes to the
-player with events of its factions, and the skeletons of the quests and missions are gone. Measurement and balance
-come next.
+player with events of its factions, the skeletons of the quests and missions are gone, and the measurement closes the
+stage.
 
 ### Eight events, two for each faction
-At the end of a week, at most one event comes: at a chance of 30%, and not within 3 weeks of the last (about ten a
-year). It is picked among those that fit how the factions stand with you, and not the same one twice in a row. The
-game prepares it (`TownEvents.h`) and `Resources/Scripts/TownEvents.lua` asks the player. No event comes in a week in
-which a patron already asks something of you.
-* **The guard**, not hostile, when you pay its captain a bribe: **the captain wants a bigger share**, half the bribe
-  more (at least 50 gold a week). Pay (+5 with the guard, the higher bribe stays until you change it at the prison) or
-  refuse (-5).
+At the end of a week, at most one event comes: at a chance of 30%, not within 3 weeks of the last, and never the same
+one within 26 weeks (six to eight a year). It is picked among those that fit how the factions stand with you. The game
+prepares it (`TownEvents.h`) and `Resources/Scripts/TownEvents.lua` asks the player. No event comes in a week in which
+a patron already asks something of you.
+* **The guard**, not hostile, when you pay its captain a bribe below 200 (the most that still buys his favour): **the
+  captain wants a bigger share**, 50 gold a week more (up to 200). Pay (+5 with the guard, the higher bribe stays until
+  you change it at the prison) or refuse (-5).
 * **The guard**, hostile: **a patrol closes the street** to your busiest brothel. Pay the sergeant a fifth of the
   brothel's income of the last week (at least 100; +2 with the guard), or next week 30% of its guests cannot get
   through.
@@ -126,6 +126,22 @@ which a patron already asks something of you.
   week 20% of the brothel's guests stay away.
 * **The church**, not hostile, when a slave of yours is unhappy (happiness under 40): **a priest asks you to set her
   free**. Do (+5 with the church, besides the +3 of any slave set free) or send him away (-3).
+
+### Measurement
+`-tc="factions measurement*" --no-skip` (32 runs with `WM_RUNS=32`, 16 by default): a brothel with 8 slaves, a
+year, with the events on; the passive players take the answer that costs nothing, the others the first one.
+* **Doing nothing for the factions** keeps them all neutral: after a year the worst is -6 (the nobility, for the
+  ignored complaints), and no faction is hostile in any week of any run. About 6 events a year (the bridge, the guest,
+  the priest, twice each).
+* **200 gold a week to the temple**: the church is an ally by week 26 in 32 of 32 runs (55 in week 13, 78 in week 26).
+* **The cruel player** (a girl kidnapped every 2 weeks, two tortures a week, illegal slavery): the church is at -67 in
+  week 13 on average, an enemy in 25 of 32 runs, and preaches a fifth of the middle class away; the guard and the city
+  hall follow (-71 and -55 in week 13). His events are the hostile ones: the street, the tax collector, the preacher.
+* **The captain's bribe**: 150 gold a week brings the guard to 54 in a year (refusing his share twice), which cuts the
+  raids by 27%; paying his share, or 200 from the start, makes him an ally by week 26 (75 after a year, 37% fewer
+  raids). The study's target of 30% for 150 a week is missed by a little; the raid formula stays as the crimes
+  measurement of part 2 tuned it.
+* The patrons were measured in part 3 (107% to 112% of a whore of grade A).
 
 ### For the scripts
 * New functions: `wm.FactionStanding`, `wm.ChangeFaction` (with the reason the office and the town report show),

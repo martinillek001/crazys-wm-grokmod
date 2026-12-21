@@ -17,6 +17,7 @@
 
 #include <algorithm>
 #include <cstring>
+#include <string>
 #include <tinyxml2.h>
 #include "IGame.h"
 #include "Establishment.h"
@@ -135,7 +136,8 @@ sGirl* cTownEvents::unhappy_slave() const {
 bool cTownEvents::fits(ETownEvent event) const {
     switch (event) {
         case ETownEvent::CAPTAIN:
-            return tier(EFaction::GUARD) >= ETier::NEUTRAL && g_Game->factions().guard_bribe() > 0;
+            return tier(EFaction::GUARD) >= ETier::NEUTRAL && g_Game->factions().guard_bribe() > 0 &&
+                   g_Game->factions().guard_bribe() < BRIBE_PER_POINT * BRIBE_MAX_POINTS;
         case ETownEvent::STREET:
             return tier(EFaction::GUARD) <= ETier::HOSTILE && busiest_brothel();
         case ETownEvent::BRIDGE:
@@ -174,9 +176,13 @@ bool cTownEvents::start(ETownEvent event) {
     m_Girl = 0;
     m_Last = event;
     m_LastWeek = current_week();
+    m_Weeks[static_cast<int>(event)] = m_LastWeek;
 
     sGirl* girl = nullptr;
     switch (event) {
+        case ETownEvent::CAPTAIN:
+            m_Gold = std::min(CAPTAIN_RAISE, BRIBE_PER_POINT * BRIBE_MAX_POINTS - g_Game->factions().guard_bribe());
+            break;
         case ETownEvent::STREET: {
             cBuilding* brothel = busiest_brothel();
             m_Brothel = index_of(brothel);
@@ -203,7 +209,6 @@ bool cTownEvents::start(ETownEvent event) {
         case ETownEvent::PRIEST:
             girl = unhappy_slave();
             break;
-        case ETownEvent::CAPTAIN:
         case ETownEvent::BRIDGE:
         case ETownEvent::NONE:
             break;
@@ -242,12 +247,17 @@ void cTownEvents::week_end() {
     if (g_Game->patrons().pending().Kind != patrons::EPending::NONE) return;
     if (!g_Dice.percent(TOWN_EVENT_CHANCE)) return;
     auto candidates = fitting();
-    // not the same one twice in a row, if there is another
-    if (candidates.size() > 1) {
-        candidates.erase(std::remove(candidates.begin(), candidates.end(), m_Last), candidates.end());
-    }
+    // not the same one again within half a year
+    candidates.erase(std::remove_if(candidates.begin(), candidates.end(), [&](ETownEvent event) {
+        return current_week() - week_of(event) < TOWN_EVENT_REPEAT;
+    }), candidates.end());
     if (candidates.empty()) return;
     start(candidates[g_Dice % candidates.size()]);
+}
+
+int cTownEvents::week_of(ETownEvent event) const {
+    const int i = static_cast<int>(event);
+    return i >= 0 && i < TOWN_EVENT_COUNT ? m_Weeks[i] : -1000;
 }
 
 cBuilding* cTownEvents::brothel() const {
@@ -273,6 +283,11 @@ int cTownEvents::kept_away(const cBuilding& brothel) const {
 
 void cTownEvents::save(tinyxml2::XMLElement& el) const {
     el.SetAttribute("Last", town_event_key(m_Last));
+    for (int i = 0; i < TOWN_EVENT_COUNT; ++i) {
+        if (m_Weeks[i] > -1000) {
+            el.SetAttribute((std::string("Week-") + KEYS[i]).c_str(), m_Weeks[i]);
+        }
+    }
     el.SetAttribute("LastWeek", m_LastWeek);
     el.SetAttribute("AwayBrothel", m_AwayBrothel);
     el.SetAttribute("AwayPercent", m_AwayPercent);
@@ -283,6 +298,9 @@ void cTownEvents::load(const tinyxml2::XMLElement* el) {
     reset();
     if (!el) return;
     m_Last = town_event_from_key(el->Attribute("Last"));
+    for (int i = 0; i < TOWN_EVENT_COUNT; ++i) {
+        el->QueryIntAttribute((std::string("Week-") + KEYS[i]).c_str(), &m_Weeks[i]);
+    }
     el->QueryIntAttribute("LastWeek", &m_LastWeek);
     el->QueryIntAttribute("AwayBrothel", &m_AwayBrothel);
     el->QueryIntAttribute("AwayPercent", &m_AwayPercent);

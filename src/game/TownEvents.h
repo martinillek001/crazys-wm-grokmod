@@ -38,7 +38,7 @@ class cBuilding;
 namespace factions {
     enum class ETownEvent : int {
         NONE = -1,
-        CAPTAIN = 0,    ///< the guard (not hostile, paid a bribe): the captain wants a bigger share
+        CAPTAIN = 0,    ///< the guard (not hostile, paid less than the full bribe): the captain wants a bigger share
         STREET,         ///< a hostile guard closes the street to a brothel for a week
         BRIDGE,         ///< the city hall (not hostile): a councillor asks for a gift for the bridge
         TAXES,          ///< a hostile city hall: the tax collector finds the books in disorder
@@ -53,9 +53,14 @@ namespace factions {
     const char* town_event_key(ETownEvent event);
     ETownEvent town_event_from_key(const char* key);
 
+    /// the captain wants this much more a week, up to the bribe that still buys his favour (see BRIBE_MAX_POINTS)
+    constexpr int CAPTAIN_RAISE = 50;
     /// a week ends with an event at this chance, if one fits and the last was at least `TOWN_EVENT_PAUSE` weeks ago
     constexpr int TOWN_EVENT_CHANCE = 30;
     constexpr int TOWN_EVENT_PAUSE = 3;
+    /// the same event comes again at the earliest this many weeks later (the town has more than one councillor, but
+    /// the player should not meet the same one every season)
+    constexpr int TOWN_EVENT_REPEAT = 26;
     /// the street closed by the guard: the bribe to open it is this many percent of the brothel's income last week
     constexpr int STREET_BRIBE_PERCENT = 20;
     constexpr int STREET_MIN_BRIBE = 100;
@@ -86,7 +91,8 @@ namespace factions {
 
         /// The event the script is about, and what it is about.
         ETownEvent pending() const { return m_Pending; }
-        /// the bribe to open the street, the back taxes, or the price of the gown (0 if she has one)
+        /// the captain's raise, the bribe to open the street, the back taxes, or the price of the gown (0 if she has
+        /// one)
         int gold() const { return m_Gold; }
         /// the chance in percent that the tax collector takes the bribe
         int chance() const { return m_Chance; }
@@ -109,6 +115,8 @@ namespace factions {
         int last_week() const { return m_LastWeek; }
         void last_week(int week) { m_LastWeek = week; }
         ETownEvent last() const { return m_Last; }
+        /// The week the event last came (-1000: never).
+        int week_of(ETownEvent event) const;
 
         void save(tinyxml2::XMLElement& el) const;
         /// Loads the state; without an element (an older save), no event has come yet.
@@ -128,6 +136,7 @@ namespace factions {
         int m_Brothel = -1;             ///< index in the player's buildings
         std::uint64_t m_Girl = 0;
         ETownEvent m_Last = ETownEvent::NONE;
+        int m_Weeks[TOWN_EVENT_COUNT] = {-1000, -1000, -1000, -1000, -1000, -1000, -1000, -1000};
         int m_LastWeek = -1000;
         int m_AwayBrothel = -1;         ///< index in the player's buildings
         int m_AwayPercent = 0;
