@@ -4056,6 +4056,7 @@ void cGirls::FreeGirls(const std::vector<sGirl*>& targets, bool party) {
         // stage 3b: setting a slave free never hurts you, whatever she thinks of you (it used to send a slave without
         // papers who hates you to the guard); the church is pleased
         girl->m_SlaveOrigin = ESlaveOrigin::MARKET;
+        law::forget_record(*girl);      // the unregistered brand and what she could tell
         g_Game->factions().change(factions::EFaction::CHURCH, factions::FREEING_CHURCH, "freeing slaves");
         if(i == 0) {
             ss << girl->FullName();
@@ -4142,6 +4143,8 @@ void cGirls::SellSlaves(const std::vector<sGirl*>& target) {
     // now do the actual sale
     for (sGirl* girl : target) {
         assert(girl->is_slave());
+        // stage 3b: a slave without papers tells what was done to her
+        law::testify(*girl);
         g_Game->gold().slave_sales(g_Game->tariff().slave_sell_price(*girl));
         g_Game->girl_pool().GiveGirl(girl->m_Building->remove_girl(girl));
     }

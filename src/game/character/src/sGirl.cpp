@@ -385,8 +385,11 @@ int sGirl::get_stat(STATS stat_id) const
 
 void sGirl::run_away()
 {
-    // stage 2c: an illegal slave who gets away tells the guard about you
-    if (is_illegal_slave()) g_Game->player().suspicion(law::INFORMER_SUSPICION, "informers");
+    // stage 3b: a girl the law protects tells the guard what was done to her; stage 2c: a slave without papers who has
+    // nothing to tell still gives you away
+    if (!law::testify(*this) && is_illegal_slave()) {
+        g_Game->player().suspicion(law::INFORMER_SUSPICION, "informers");
+    }
     if(m_Building)
         g_Game->AddGirlToRunaways(m_Building->remove_girl(this));
     else if (m_NightJob == JOB_INDUNGEON)
@@ -450,6 +453,19 @@ bool sGirl::LoadGirlXML(const tinyxml2::XMLElement* pGirl)
     m_SlaveOrigin = slave_origin_from_name(GetDefaultedStringAttribute(*pGirl, "SlaveOrigin", "Market"));
     m_TimesTortured = 0;
     pGirl->QueryIntAttribute("TimesTortured", &m_TimesTortured);
+    // stage 3b: what was done to her while the law protected her
+    m_Victim = sVictimRecord{};
+    m_Victim.Kidnapped = pGirl->BoolAttribute("Kidnapped", false);
+    m_Victim.Tortures = pGirl->IntAttribute("VictimTortures", 0);
+    m_Victim.ForcedSex = pGirl->IntAttribute("VictimForced", 0);
+    m_Victim.Branded = pGirl->BoolAttribute("VictimBranded", false);
+    m_Victim.Catacombs = pGirl->BoolAttribute("FromCatacombs", false);
+    m_Victim.ForcedWeek = pGirl->IntAttribute("ForcedWeek", -1);
+    // a slave without papers from an older save gets the full time of the unregistered brand, so that she does not
+    // become a lawful slave at the end of the first week
+    if (is_illegal_slave() && !has_active_trait(traits::UNREGISTERED_BRAND)) {
+        add_temporary_trait(traits::UNREGISTERED_BRAND, law::ILLEGAL_BRAND_WEEKS);
+    }
 
     // load money
     pGirl->QueryIntAttribute("Money", &m_Money);
@@ -579,6 +595,12 @@ tinyxml2::XMLElement& sGirl::SaveGirlXML(tinyxml2::XMLElement& elRoot)
     elGirl.SetAttribute("Withdrawals", m_Withdrawals);            // save withdrawals
     if (m_SlaveOrigin != ESlaveOrigin::MARKET) elGirl.SetAttribute("SlaveOrigin", slave_origin_name(m_SlaveOrigin));
     if (m_TimesTortured > 0) elGirl.SetAttribute("TimesTortured", m_TimesTortured);
+    if (m_Victim.Kidnapped) elGirl.SetAttribute("Kidnapped", true);
+    if (m_Victim.Tortures > 0) elGirl.SetAttribute("VictimTortures", m_Victim.Tortures);
+    if (m_Victim.ForcedSex > 0) elGirl.SetAttribute("VictimForced", m_Victim.ForcedSex);
+    if (m_Victim.Branded) elGirl.SetAttribute("VictimBranded", true);
+    if (m_Victim.Catacombs) elGirl.SetAttribute("FromCatacombs", true);
+    if (m_Victim.ForcedWeek >= 0) elGirl.SetAttribute("ForcedWeek", m_Victim.ForcedWeek);
     elGirl.SetAttribute("Money", m_Money);                        // save money
     elGirl.SetAttribute("AccLevel", m_AccLevel);                // save acom level
     elGirl.SetAttribute("HousePercent", m_HousePercent);                // save acom level

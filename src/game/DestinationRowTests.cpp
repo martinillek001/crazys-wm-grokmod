@@ -273,6 +273,43 @@ TEST_CASE("the dungeon releases girls to the building chosen in its row") {
     CHECK(dungeon->release_target() == ui.clinic);
 }
 
+TEST_CASE("the dungeon shows what each prisoner is for the law, and what branding a free girl costs") {
+    sMarketUi ui;
+    if (!ui.ok) return;
+    auto add = [](const char* first, int reason) {
+        auto girl = std::make_shared<sGirl>(false);
+        girl->SetName(first, "", "Test");
+        girl->set_stat(STAT_HEALTH, 100);
+        g_Game->dungeon().AddGirl(girl, reason);
+        return girl;
+    };
+    auto free_girl = add("Mira", DUNGEON_GIRLKIDNAPPED);
+    auto captured = add("Ash", DUNGEON_GIRLCAPTURED);
+    auto illegal = add("Lene", DUNGEON_NEWSLAVE);
+    illegal->set_slave();
+    illegal->m_SlaveOrigin = ESlaveOrigin::ILLEGAL;
+    auto slave = add("Vera", DUNGEON_NEWSLAVE);
+    slave->set_slave();
+    auto& dungeon_girls = g_Game->dungeon();
+    CHECK(dungeon_girls.GetGirl(0)->GetDetail("LegalStatus").fmt_ == "Free");
+    CHECK(dungeon_girls.GetGirl(1)->GetDetail("LegalStatus").fmt_ == "Catacombs");
+    CHECK(dungeon_girls.GetGirl(2)->GetDetail("LegalStatus").fmt_ == "No papers");
+    CHECK(dungeon_girls.GetGirl(3)->GetDetail("LegalStatus").fmt_ == "Slave");
+
+    window_manager().push("Dungeon");
+    window_manager().UpdateCurrent();
+    cScreenDungeon* dungeon = ui.dungeon;
+    cButton* brand = ui.button(dungeon, dungeon->brand_button());
+    REQUIRE(brand);
+    dungeon->SetSelectedItemInList(dungeon->list_id(), 0, true);
+    CHECK(brand->GetTooltipBody().find("A crime: suspicion") != std::string::npos);
+    ui.save("dungeon_law");
+    dungeon->SetSelectedItemInList(dungeon->list_id(), 1, true);
+    CHECK(brand->GetTooltipBody().find("catacombs") != std::string::npos);
+    dungeon->SetSelectedItemInList(dungeon->list_id(), 3, true);
+    CHECK(brand->GetTooltipBody().find("Put the slave tattoo") == 0);
+}
+
 TEST_CASE("slave market: the selected girl's sheet, as a buyer sees her") {
     sMarketUi ui;
     if (!ui.ok) return;

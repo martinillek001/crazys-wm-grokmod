@@ -628,6 +628,8 @@ void cGame::NextWeek()
 
     g_LogFile.info("turn", "Update Dungeon");
     dungeon().Update();    // update the people in the dungeon
+    // stage 3b: the temporary traits of the week have run their course: unregistered brands may be forgotten
+    law::expire_brands();
 
     g_LogFile.info("turn", "Update Objectives");
     // update objectives or maybe create a new one
@@ -718,7 +720,8 @@ void cGame::CheckRaid()
     std::stringstream searched;
     const int confiscated = law::search(searched);
     // stage 2c: when the guard is really after you and finds slaves without papers or signs of torture, you go to court
-    const bool court = suspicion > law::COURT_LEVEL && (confiscated > 0 || law::torture_evidence());
+    // stage 3b: the evidence is also a testimony of the last weeks, or a free girl's death of the last two months
+    const bool court = suspicion > law::COURT_LEVEL && (confiscated > 0 || law::court_evidence());
     if (court) {
         searched << "\nThe captain takes the case to court.";
         PushEvent(events::LAW_COURT);

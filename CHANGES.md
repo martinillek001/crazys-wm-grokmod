@@ -93,6 +93,79 @@ Willingness, growth, performance and earnings of the jobs, as decided in the job
 * **Measurements.** `WhoreMasterTest -tc="measure the earnings curve of the jobs" --no-skip` prints the earnings of
   every brothel job at E, C and A; `WM_YIELD_WEEKS=50` runs the yield measurement over a year.
 
+## Rebuild, stage 3b (part 2): the church, and crimes in the dungeon
+The second step of stage 3b, with the consequences of crimes in the dungeon from the study "the dungeon, the guard and
+the city hall" (21 December). The nobility with its patrons and the faction events come next.
+
+### The church
+* **What wins it over**: donations to the temple (50, 200 or 500 gold: +2, +5, +10), each slave set free (+3), and
+  the girls who spend their free time at church (two visits in a week: +1).
+* **What it does**: a hostile church preaches 10% of the middle-class guests away from the brothels, an enemy 20%, and
+  an enemy hides your runaways in the temple from the Recapture gangs. An allied church blesses the house (a quarter
+  fewer diseases from customers) and now and then talks a runaway into coming back. The mayor's card on the town map
+  shows it.
+* **Setting a slave free never hurts you**, whatever she thinks of you: a slave without papers who hates you no
+  longer leaves and goes to the guard. Her brand and her record are forgotten.
+
+### Crimes in the dungeon
+The law protects free girls and slaves without papers alike; a lawful slave is her master's to punish, and only the
+church minds that. A girl from the catacombs counts as a lawful slave in all of this: nobody in town misses her (her
+brand is lawful, though the black-market mage still wants his 150 gold). The suspicion rises at once; the guard and the
+city hall learn at once only of what cannot be hidden (a free woman's death, an unregistered brand), and of the rest
+when a victim testifies. All numbers are in `Law.h`.
+
+| Crime | Victim | Suspicion | Guard | City hall | Church | Also |
+|---|---|---|---|---|---|---|
+| kidnapping, catching a free runaway | free | +4 | | | | her record: kidnapped |
+| torture (you or a torturer) | free, no papers | +3 | | | -4 | her record +1 |
+| torture | lawful slave | | | | -2 | |
+| forced sex (once a week for each girl) | free, no papers | +3 | | | -4 | her record +1 |
+| forced sex | lawful slave | | | | -2 | |
+| an unregistered brand | free | +6 and fame/10 | -8 | -10 | -5 | nobility -3; her record; the trait for 26 weeks |
+| a death in the dungeon | free, no papers | +25 and fame/10 | -36 | -36 | -10 | evidence for the court for 8 weeks |
+| a death in the dungeon | lawful slave | +2 | -2 | | -5 | |
+| torturing a customer | | +2 | | | -2 | |
+| a customer's death | | +10 | -10 | -5 | -5 | always found out, warned of a week before |
+| a testimony | free or no papers, with a record | 10, +2 for each act, at most 20 | -3 for each torture and forced sex, -5 for the kidnapping, -5 for the brand, at most -20 | -2 for each torture and forced sex, -5 for the brand, at most -12 | | evidence for the court for 4 weeks |
+
+* **Caps**: torture, forced sex and tortured customers together raise the suspicion by at most 12 a week; cruelty to
+  lawful slaves costs at most 6 with the church a week.
+* **Her record**: what was done to a girl while the law protected her (kidnapped, tortures, forced sex, the brand) is
+  saved with her. She **testifies** when she gets out of your hands alive: she runs away (also from the torture or the
+  brand), a raid sets her free, you sell her without papers or give her to the court. This replaces the suspicion of
+  an escape (+15) and of an informer (+10) for her; after it, her record is clear. A girl set free in a raid raises no
+  suspicion: the guard is in the house already. Killing a witness always costs more than her testimony (a test checks
+  every record).
+* **The unregistered brand** is a temporary trait for 26 weeks. Then nobody remembers that she was ever free: she
+  counts as a lawful slave and her record is forgotten. Papers from the slave market end it at once. A slave without
+  papers from an older save gets the full 26 weeks.
+* **Raids** also set free the free girls kidnapped or with a record in the dungeon (40%), for the same fine. The court
+  takes as evidence torture or a testimony of the last 4 weeks and a free woman's death of the last 8; with a death,
+  the fine is half again as much.
+* **The player's evil**: torture +6 by you, +3 by a torturer (a lawful slave +2 and +1, a customer +4); a death in the
+  dungeon +15 (a lawful slave +5, a customer +8). Forced sex adds none.
+* **The dungeon screen** shows each prisoner's status (Free, Catacombs, No papers, Slave), and the brand button says
+  what branding the selected girl costs. Forced sex in the scripts counts through `girl:forced_by_player()`; the dead
+  `Dungeon.lua` is gone.
+* **Measurement** (`WhoreMasterTest -tc="crimes measurement*" --no-skip`, 32 years of a brothel with 8 slave whores):
+
+| Profile | Suspicion | Raids | Courts (runs with one) | Guard, weeks 13/26/52 | City hall, weeks 13/26/52 | Weeks hostile or worse (guard) |
+|---|---|---|---|---|---|---|
+| a) cruel: a free girl kidnapped every 2 weeks, tortured, branded after the 3rd torture | 35 | 16 | 1.2 (22 of 32) | -74 / -92 / -91 | -51 / -85 / -91 | 46 |
+| b) as a, 200 gold a week to the captain | 43 | 8 | 2.7 (32 of 32) | -15 / -59 / -73 | -46 / -90 / -92 | 37 |
+| b2) as b, a girl every 4 weeks | 33 | 4.5 | 0.06 (2 of 32) | 17 / 17 / -7 | -24 / -39 / -60 | 7 |
+| b4) as b2, with papers after the brand | 33 | 4.2 | 0 | 19 / 28 / 26 | -23 / -33 / -44 | 0 |
+| c) slaver: slaves from the market, one tortured a week | 0 | 0 | 0 | -1 / -2 / -2 | 0 / 0 / 0 | 0 |
+| d) murderer: a free girl dead every 8 weeks | 26 | 5.2 | 0 | -49 / -82 / -83 | -49 / -82 / -83 | 52 |
+
+  A single death keeps the guard and the city hall hostile for 8 weeks, a second one 8 weeks later makes them enemies
+  (-60). Changed from the study after the measurement: a death costs -36 with the guard and the city hall (the study
+  had -30 and -25: with 5% fading a week, two deaths 8 weeks apart left them at -50 and -42); torture and forced sex
+  raise the suspicion by 3 and the brand by 6 (the study had 5, 4 and 10: even at a girl a month, a cruel player who
+  bribed the captain went to court in 7 runs of 8); a girl set free in a raid raises no suspicion (her testimony fed
+  the next raid). The cruel pace of a girl every 2 weeks goes to court even with the captain's bribe: the bribe
+  means fewer raids, so the suspicion climbs higher and the raids that come more often end in court.
+
 ## Rebuild, stage 3b (part 1): the factions, the guard and the city hall
 As decided in the study of stage 3b (answers of 21 December). Saves become format 7. The church, the nobility with
 its patrons, the faction events and the measurement come in the next steps; the map, the districts and diplomacy

@@ -413,6 +413,10 @@ namespace traits {
     /// This girl was taken from her family.
     constexpr const char* KIDNAPPED = "Kidnapped";
 
+    /// Her slave brand was never entered in the city's register. In time, nobody will
+    /// remember she was ever free.
+    constexpr const char* UNREGISTERED_BRAND = "Unregistered Brand";
+
     /// This girl was a customer but broke the law in some way, allowing you to take her
     /// as a slave.
     constexpr const char* EMPRISONED_CUSTOMER = "Emprisoned Customer";

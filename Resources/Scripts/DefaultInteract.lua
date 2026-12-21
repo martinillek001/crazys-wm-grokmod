@@ -203,6 +203,8 @@ function DungeonInteractChoice(girl)
         else
             return DungeonInteractChoice(girl)
         end
+        -- every choice above forces her (choice 0 already counted it in PlayerRapeGirl; it counts once a week)
+        girl:forced_by_player()
         girl:happiness(-4)
         girl:make_horny(1)
         girl:confidence(-1)

@@ -152,6 +152,29 @@ struct sGirl : public ICharacter, public std::enable_shared_from_this<sGirl>
     int m_TimesTortured = 0;
     /// stage 2c: how she became a slave; only illegal slaves are a risk. Means nothing while she is free.
     ESlaveOrigin m_SlaveOrigin = ESlaveOrigin::MARKET;
+    /// Stage 3b: what the player did to her while the law protected her (free, or a slave without papers), for her
+    /// testimony once she gets away. A girl from the catacombs counts as a lawful slave for good: nobody knows her.
+    struct sVictimRecord {
+        bool Kidnapped = false;
+        int Tortures = 0;
+        int ForcedSex = 0;
+        bool Branded = false;
+        bool Catacombs = false;     ///< for good: not cleared with the rest
+        int ForcedWeek = -1;        ///< the week of the last forced sex: it counts once a week
+        /// whether there is anything she could tell the guard
+        bool any() const { return Kidnapped || Tortures > 0 || ForcedSex > 0 || Branded; }
+        /// the acts she would tell of: each torture and forced sex, the kidnapping and the brand
+        int acts() const { return Tortures + ForcedSex + (Kidnapped ? 1 : 0) + (Branded ? 1 : 0); }
+        /// forgets what she could tell, but not where she came from nor the week of the last forced sex
+        void clear() {
+            const bool catacombs = Catacombs;
+            const int forced_week = ForcedWeek;
+            *this = sVictimRecord{};
+            Catacombs = catacombs;
+            ForcedWeek = forced_week;
+        }
+    };
+    sVictimRecord m_Victim;
     bool m_JustGaveBirth;                        // did she give birth this current week?
 
     std::set<Fetishs> m_FetishTypes;            // the types of fetishes this girl has

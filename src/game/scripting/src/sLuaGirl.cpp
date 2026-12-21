@@ -37,6 +37,7 @@ extern "C" {
 #include "cLuaState.h"
 #include "utils/string.hpp"
 #include "cGirlTorture.h"
+#include "Law.h"
 #include "character/predicates.h"
 #include "buildings/cBuildingManager.h"
 #include "traits/ITraitsCollection.h"
@@ -142,6 +143,7 @@ void sLuaGirl::init(lua_State* L) {
             {"give_money", sLuaGirl::give_money},
             {"take_money", sLuaGirl::take_money},
             {"torture", sLuaGirl::torture},
+            {"forced_by_player", sLuaGirl::forced_by_player},
             {"trigger", sLuaGirl::trigger_event},
             {"run_event", sLuaGirl::trigger_sync},
             {"clean_building", sLuaGirl::clean_building},
@@ -731,6 +733,16 @@ int sLuaGirl::skill_check(lua_State* L) {
 int sLuaGirl::torture(lua_State* L) {
     auto& girl = check_type(L, 1);
     cGirlTorture gt(&girl);
+    return 0;
+}
+
+// girl:forced_by_player()
+//
+/// Stage 3b: the player forced her into sex. It counts once a week for each girl, however often a script calls it:
+/// the suspicion and her record if the law protects her, the church either way.
+int sLuaGirl::forced_by_player(lua_State* L) {
+    auto& girl = check_type(L, 1);
+    law::forced_sex(girl);
     return 0;
 }
 

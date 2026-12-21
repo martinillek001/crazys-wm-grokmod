@@ -32,6 +32,7 @@
 #include "Moneylender.h"
 #include "traits/ids.h"
 #include "traits/ITraitsCollection.h"
+#include "interface/constants.h"
 
 extern cRng g_Dice;
 
@@ -154,22 +155,62 @@ bool has_own_tattoo_mage() {
     return found;
 }
 
-ESlaveOrigin origin_of_branding(int dungeon_reason) {
+ESlaveOrigin origin_of_branding(const sGirl& girl, int dungeon_reason) {
     switch (dungeon_reason) {
         case DUNGEON_CUSTNOPAY:
         case DUNGEON_CUSTBEATGIRL:
         case DUNGEON_CUSTSPY:
             return ESlaveOrigin::PENAL;
         default:
-            return ESlaveOrigin::ILLEGAL;
+            // stage 3b: nobody in town misses a girl from the catacombs
+            return girl.m_Victim.Catacombs ? ESlaveOrigin::MARKET : ESlaveOrigin::ILLEGAL;
+    }
+}
+
+bool brand_needs_mage(const sGirl& girl, int dungeon_reason) {
+    return origin_of_branding(girl, dungeon_reason) != ESlaveOrigin::PENAL;
+}
+
+namespace {
+    /// "+5" or "-5", for the messages
+    std::string signed_text(int n) {
+        return (n > 0 ? "+" : "") + std::to_string(n);
+    }
+
+    int brand_suspicion(const sGirl& girl) {
+        return BRAND_SUSPICION + std::max(0, girl.fame()) / 10;
     }
 }
 
 void branded(sGirl& girl, ESlaveOrigin origin) {
     girl.m_SlaveOrigin = origin;
+    if (origin != ESlaveOrigin::ILLEGAL) return;
+    g_Game->player().suspicion(brand_suspicion(girl), "illegal branding");
+    // stage 3b: the tattoo's tracking spell shows a slave the city hall's register does not know
+    auto& f = g_Game->factions();
+    f.change(factions::EFaction::GUARD, BRAND_GUARD, "unregistered brands");
+    f.change(factions::EFaction::CITY_HALL, BRAND_CITY_HALL, "unregistered brands");
+    f.change(factions::EFaction::CHURCH, BRAND_CHURCH, "unregistered brands");
+    f.change(factions::EFaction::NOBILITY, BRAND_NOBILITY, "unregistered brands");
+    girl.m_Victim.Branded = true;
+    girl.add_temporary_trait(traits::UNREGISTERED_BRAND, ILLEGAL_BRAND_WEEKS);
+}
+
+std::string branding_cost_text(const sGirl& girl, int dungeon_reason) {
+    // (short: a tooltip shows about four lines)
+    std::stringstream ss;
+    const ESlaveOrigin origin = origin_of_branding(girl, dungeon_reason);
+    if (origin == ESlaveOrigin::PENAL) return "She broke the law in your house: the brand is lawful, and free.";
     if (origin == ESlaveOrigin::ILLEGAL) {
-        g_Game->player().suspicion(BRAND_SUSPICION + std::max(0, girl.fame()) / 10, "illegal branding");
+        ss << "A crime: suspicion " << signed_text(brand_suspicion(girl)) << ", guard " << BRAND_GUARD
+           << ", city hall " << BRAND_CITY_HALL << ", church " << BRAND_CHURCH << ". For " << ILLEGAL_BRAND_WEEKS
+           << " weeks a raid may free her, and if she gets away, she testifies.";
+    } else {
+        ss << "Nobody misses a girl from the catacombs: the brand is lawful.";
     }
+    if (has_own_tattoo_mage()) ss << " Your torturer brands her for free.";
+    else ss << " The mage: " << BRAND_COST << " gold.";
+    return ss.str();
 }
 
 std::vector<sGirl*> illegal_slaves() {
@@ -187,44 +228,103 @@ std::vector<sGirl*> illegal_slaves() {
     return found;
 }
 
+namespace {
+    std::string list_names(const std::vector<std::string>& names) {
+        std::string text;
+        for (std::size_t i = 0; i < names.size(); ++i) {
+            if (i > 0) text += (i + 1 == names.size() ? " and " : ", ");
+            text += names[i];
+        }
+        return text;
+    }
+}
+
 int search(std::stringstream& ss) {
-    std::vector<std::string> names;
-    for (sGirl* girl : illegal_slaves()) {
+    std::vector<sGirl*> found = illegal_slaves();
+    // stage 3b: and free girls held in the dungeon against their will: kidnapped, or with something to tell
+    for (auto& prisoner : g_Game->dungeon().girls()) {
+        sGirl* girl = prisoner.m_Girl.get();
+        if (girl && !girl->is_dead() && !girl->is_slave() && protected_by_law(*girl) && girl->m_Victim.any()) {
+            found.push_back(girl);
+        }
+    }
+    std::vector<std::string> slaves;
+    std::vector<std::string> prisoners;
+    for (sGirl* girl : found) {
         const bool in_dungeon = girl->m_Building == nullptr;
         if (!g_Dice.percent(in_dungeon ? SEARCH_CHANCE_DUNGEON : SEARCH_CHANCE)) continue;
+        const bool slave = girl->is_slave();
         std::shared_ptr<sGirl> taken = in_dungeon ? g_Game->dungeon().RemoveGirl(girl) : girl->m_Building->remove_girl(girl);
         if (!taken) continue;
-        names.push_back(taken->FullName());
+        (slave ? slaves : prisoners).push_back(taken->FullName());
+        // she is free, and tells the guard what was done to her
         taken->remove_status(STATUS_SLAVE);
-        taken->m_SlaveOrigin = ESlaveOrigin::MARKET;
+        testify(*taken, false);
+        forget_brand(*taken);
         taken->m_DayJob = taken->m_NightJob = JOB_RESTING;
         g_Game->girl_pool().AddGirl(std::move(taken));
     }
-    if (names.empty()) return 0;
-    const int fine = CONFISCATION_FINE * (int)names.size();
+    const int count = (int)(slaves.size() + prisoners.size());
+    if (count == 0) return 0;
+    const int fine = CONFISCATION_FINE * count;
     g_Game->gold().fines(fine);
-    ss << "\nThe guard finds " << (names.size() == 1 ? "a slave" : std::to_string(names.size()) + " slaves")
-       << " without papers and sets " << (names.size() == 1 ? "her" : "them") << " free: ";
-    for (std::size_t i = 0; i < names.size(); ++i) {
-        if (i > 0) ss << (i + 1 == names.size() ? " and " : ", ");
-        ss << names[i];
+    if (!slaves.empty()) {
+        ss << "\nThe guard finds " << (slaves.size() == 1 ? "a slave" : std::to_string(slaves.size()) + " slaves")
+           << " without papers and sets " << (slaves.size() == 1 ? "her" : "them") << " free: " << list_names(slaves)
+           << ".";
     }
-    ss << ". That costs you another " << fine << " gold in fines.";
+    if (!prisoners.empty()) {
+        ss << "\nThe guard finds " << list_names(prisoners) << " held against "
+           << (prisoners.size() == 1 ? "her" : "their") << " will in your dungeon and sets "
+           << (prisoners.size() == 1 ? "her" : "them") << " free.";
+    }
+    ss << " That costs you another " << fine << " gold in fines.";
     // stage 3b: each of them is a mark against you with the guard
-    g_Game->factions().change(factions::EFaction::GUARD, factions::CONFISCATION_GUARD * (int)names.size(),
-                              "slaves without papers");
-    return (int)names.size();
+    auto& f = g_Game->factions();
+    if (!slaves.empty()) {
+        f.change(factions::EFaction::GUARD, factions::CONFISCATION_GUARD * (int)slaves.size(), "slaves without papers");
+    }
+    if (!prisoners.empty()) {
+        f.change(factions::EFaction::GUARD, factions::CONFISCATION_GUARD * (int)prisoners.size(),
+                 "prisoners held against their will");
+    }
+    return count;
 }
 
-bool torture_evidence() {
+namespace {
+    int current_week() {
+        return (int)g_Game->get_weeks_played();
+    }
+
+    /// the counters of the weekly caps, started anew each week
+    cPlayer::sCrimes& crimes_of_the_week() {
+        auto& crimes = g_Game->player().crimes();
+        const int week = current_week();
+        if (crimes.Week != week) {
+            crimes.Week = week;
+            crimes.Violence = 0;
+            crimes.SlaveCruelty = 0;
+        }
+        return crimes;
+    }
+}
+
+bool death_evidence() {
+    // (without a death, the week is far in the past)
+    return current_week() - g_Game->player().crimes().MurderWeek < DEATH_EVIDENCE_WEEKS;
+}
+
+bool court_evidence() {
     for (const auto& source : g_Game->player().suspicion_sources(1000)) {
         if (source.first == "torture") return true;
     }
-    return false;
+    if (current_week() - g_Game->player().crimes().TestimonyWeek < cPlayer::SUSPICION_WEEKS) return true;
+    return death_evidence();
 }
 
 long court_fine() {
-    return std::max(COURT_MIN_FINE, COURT_FINE_WEEKS * g_Game->moneylender().average_profit());
+    const long fine = std::max(COURT_MIN_FINE, COURT_FINE_WEEKS * g_Game->moneylender().average_profit());
+    return death_evidence() ? fine * DEATH_FINE_PERCENT / 100 : fine;
 }
 
 sGirl* scapegoat() {
@@ -259,9 +359,11 @@ std::string sentence(int choice) {
         auto taken = girl->m_Building->remove_girl(girl);
         if (taken) {
             if (taken->is_illegal_slave()) {
-                // the court does not give a girl without papers back as a slave
+                // the court does not give a girl without papers back as a slave; stage 3b: she tells what was done
+                // to her
+                testify(*taken);
                 taken->remove_status(STATUS_SLAVE);
-                taken->m_SlaveOrigin = ESlaveOrigin::MARKET;
+                forget_brand(*taken);
             }
             taken->m_DayJob = taken->m_NightJob = JOB_RESTING;
             g_Game->GetPrison().AddGirl(std::move(taken));
@@ -314,7 +416,7 @@ bool buy_papers(sGirl& girl) {
     const int cost = papers_cost(girl);
     if (!g_Game->gold().afford(cost)) return false;
     g_Game->gold().item_cost(cost);
-    girl.m_SlaveOrigin = ESlaveOrigin::MARKET;
+    forget_brand(girl);
     return true;
 }
 
@@ -380,12 +482,158 @@ std::string after_torture(sGirl& girl, bool injured) {
             ss << "The wounds leave scars. ";
         }
     }
-    // a slave's master may punish her; anyone else is a crime the town talks about
-    if (!girl.is_slave() || girl.is_illegal_slave()) {
-        g_Game->player().suspicion(TORTURE_SUSPICION, "torture");
+    // a slave's master may punish her, which only the church minds; anyone else is a crime the town talks about
+    if (protected_by_law(girl)) {
+        violence_suspicion(TORTURE_SUSPICION, "torture");
+        girl.m_Victim.Tortures++;
+        g_Game->factions().change(factions::EFaction::CHURCH, TORTURE_CHURCH, "torture");
+    } else {
+        slave_cruelty(TORTURE_CHURCH_LEGAL);
     }
     scare_the_others(girl);
     return ss.str();
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// stage 3b: crimes in the dungeon
+
+bool protected_by_law(const sGirl& girl) {
+    if (girl.m_Victim.Catacombs) return false;
+    return !girl.is_slave() || girl.is_illegal_slave();
+}
+
+int violence_suspicion(int n, const char* source) {
+    auto& crimes = crimes_of_the_week();
+    const int added = std::max(0, std::min(n, VIOLENCE_SUSPICION_CAP - crimes.Violence));
+    if (added == 0) return 0;
+    crimes.Violence += added;
+    g_Game->player().suspicion(added, source);
+    return added;
+}
+
+void slave_cruelty(int points) {
+    auto& crimes = crimes_of_the_week();
+    const int lost = std::max(0, std::min(-points, SLAVE_CRUELTY_CAP - crimes.SlaveCruelty));
+    if (lost == 0) return;
+    crimes.SlaveCruelty += lost;
+    g_Game->factions().change(factions::EFaction::CHURCH, -lost, "cruelty to slaves");
+}
+
+void kidnapped(sGirl& girl) {
+    if (!protected_by_law(girl)) return;
+    g_Game->player().suspicion(KIDNAP_SUSPICION, "kidnapping");
+    girl.m_Victim.Kidnapped = true;
+}
+
+void forced_sex(sGirl& girl) {
+    const int week = current_week();
+    if (girl.m_Victim.ForcedWeek == week) return;
+    girl.m_Victim.ForcedWeek = week;
+    if (protected_by_law(girl)) {
+        violence_suspicion(FORCED_SEX_SUSPICION, "forced sex");
+        girl.m_Victim.ForcedSex++;
+        g_Game->factions().change(factions::EFaction::CHURCH, FORCED_SEX_CHURCH, "forced sex");
+    } else {
+        slave_cruelty(FORCED_SEX_CHURCH_LEGAL);
+    }
+}
+
+void customer_tortured() {
+    violence_suspicion(CUSTOMER_TORTURE_SUSPICION, "torture");
+    g_Game->factions().change(factions::EFaction::CHURCH, CUSTOMER_TORTURE_CHURCH, "torture");
+}
+
+void customer_died() {
+    g_Game->player().suspicion(CUSTOMER_DEATH_SUSPICION, "dead customers");
+    auto& f = g_Game->factions();
+    f.change(factions::EFaction::GUARD, CUSTOMER_DEATH_GUARD, "dead customers");
+    f.change(factions::EFaction::CITY_HALL, CUSTOMER_DEATH_CITY_HALL, "dead customers");
+    f.change(factions::EFaction::CHURCH, CUSTOMER_DEATH_CHURCH, "dead customers");
+    g_Game->player().evil(EVIL_DEATH_CUSTOMER);
+}
+
+std::string girl_died(sGirl& girl) {
+    auto& f = g_Game->factions();
+    std::stringstream ss;
+    if (protected_by_law(girl)) {
+        const int suspicion = DEATH_SUSPICION + std::max(0, girl.fame()) / 10;
+        g_Game->player().suspicion(suspicion, "murder");
+        f.change(factions::EFaction::GUARD, DEATH_GUARD, "murder");
+        f.change(factions::EFaction::CITY_HALL, DEATH_CITY_HALL, "murder");
+        f.change(factions::EFaction::CHURCH, DEATH_CHURCH, "murder");
+        g_Game->player().evil(EVIL_DEATH);
+        g_Game->player().crimes().MurderWeek = current_week();
+        ss << girl.FullName() << " has died in your dungeon. She was a free woman, and she will be missed: suspicion "
+           << signed_text(suspicion) << ", guard " << DEATH_GUARD << ", city hall " << DEATH_CITY_HALL
+           << ".\nHer body will be removed by the end of the week.";
+        return ss.str();
+    }
+    // a slave's death is talked about less
+    g_Game->player().suspicion(DEATH_SUSPICION_LEGAL, "deaths in the dungeon");
+    f.change(factions::EFaction::GUARD, DEATH_GUARD_LEGAL, "deaths in the dungeon");
+    f.change(factions::EFaction::CHURCH, DEATH_CHURCH_LEGAL, "deaths in the dungeon");
+    g_Game->player().evil(EVIL_DEATH_LEGAL);
+    return "A girl has died in the dungeon.\nHer body will be removed by the end of the week.";
+}
+
+sTestimony testimony_cost(int tortures, int forced_sex, bool kidnapped, bool branded) {
+    const int acts = tortures + forced_sex + (kidnapped ? 1 : 0) + (branded ? 1 : 0);
+    sTestimony cost;
+    cost.Suspicion = std::min(TESTIMONY_SUSPICION_MAX, TESTIMONY_SUSPICION + TESTIMONY_SUSPICION_PER_ACT * acts);
+    cost.Guard = std::max(TESTIMONY_GUARD_MAX, TESTIMONY_GUARD_PER_ACT * (tortures + forced_sex) +
+                                               (kidnapped ? TESTIMONY_GUARD_KIDNAP : 0) +
+                                               (branded ? TESTIMONY_GUARD_BRAND : 0));
+    cost.CityHall = std::max(TESTIMONY_CITY_HALL_MAX, TESTIMONY_CITY_HALL_PER_ACT * (tortures + forced_sex) +
+                                                      (branded ? TESTIMONY_CITY_HALL_BRAND : 0));
+    return cost;
+}
+
+sTestimony testimony_cost(const sGirl& girl) {
+    const auto& record = girl.m_Victim;
+    return testimony_cost(record.Tortures, record.ForcedSex, record.Kidnapped, record.Branded);
+}
+
+bool will_testify(const sGirl& girl) {
+    return protected_by_law(girl) && girl.m_Victim.any();
+}
+
+bool testify(sGirl& girl, bool suspicion) {
+    if (!will_testify(girl)) return false;
+    sTestimony cost = testimony_cost(girl);
+    if (!suspicion) cost.Suspicion = 0;
+    if (cost.Suspicion > 0) g_Game->player().suspicion(cost.Suspicion, "testimony");
+    g_Game->player().crimes().TestimonyWeek = current_week();      // evidence for the court
+    auto& f = g_Game->factions();
+    f.change(factions::EFaction::GUARD, cost.Guard, "testimonies");
+    f.change(factions::EFaction::CITY_HALL, cost.CityHall, "testimonies");
+    girl.m_Victim.clear();
+    std::stringstream ss;
+    ss << girl.FullName() << " is out of your hands and tells the guard what was done to her.";
+    if (cost.Suspicion > 0) ss << " Suspicion " << signed_text(cost.Suspicion) << ",";
+    ss << " guard " << cost.Guard;
+    if (cost.CityHall != 0) ss << ", city hall " << cost.CityHall;
+    ss << ".";
+    g_Game->push_message(ss.str(), COLOR_WARNING);
+    return true;
+}
+
+void forget_record(sGirl& girl) {
+    girl.lose_trait(traits::UNREGISTERED_BRAND);
+    girl.m_Victim.clear();
+}
+
+void forget_brand(sGirl& girl) {
+    girl.m_SlaveOrigin = ESlaveOrigin::MARKET;
+    forget_record(girl);
+}
+
+void expire_brands() {
+    for (sGirl* girl : illegal_slaves()) {
+        if (girl->has_active_trait(traits::UNREGISTERED_BRAND)) continue;
+        forget_brand(*girl);
+        g_Game->push_message("Nobody remembers anymore that " + girl->FullName() + " was ever free. She counts as a "
+                             "lawful slave now.", COLOR_NEUTRAL);
+    }
 }
 
 }

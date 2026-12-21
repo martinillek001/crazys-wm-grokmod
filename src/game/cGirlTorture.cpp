@@ -173,13 +173,11 @@ void cGirlTorture::DoTorture()
     *    WD    With changes to cPlayer stats how quickly you gain Evil depends on how evil you currently are. Limited to min of 1 point.
     *
     */
-    if (m_TorturedByPlayer)
+    // stage 3b: a lawful slave (also a girl from the catacombs) weighs less than a girl the law protects
     {
-        g_Game->player().evil(m_Girl->is_slave() ? 5 : 10);
-    }
-    else    // Tortured by Girl
-    {
-        g_Game->player().evil(m_Girl->is_slave() ? 2 : 4);
+        const bool lawful = !law::protected_by_law(*m_Girl);
+        if (m_TorturedByPlayer) g_Game->player().evil(lawful ? law::EVIL_TORTURE_LEGAL : law::EVIL_TORTURE);
+        else g_Game->player().evil(lawful ? law::EVIL_TORTURER_LEGAL : law::EVIL_TORTURER);
     }
     /*
     *    now add one of a number of torture messages...
@@ -448,11 +446,15 @@ bool cGirlTorture::girl_escapes()
             return false;
         case EGirlEscapeAttemptResult::SUCCESS:
             // If girl wins she escapes and leaves the brothel
+        {
             m_Message += "And after defeating you as well she escapes to the outside world.\n";
+            // stage 3b: a girl with something to tell testifies (in `run_away`) instead of the suspicion of an escape
+            const bool witness = law::will_testify(*m_Girl);
             m_Girl->run_away();
             g_Game->player().evil(5);                            // Add evilness for girl telling the tale
-            g_Game->player().suspicion(15, "escapes");
+            if (!witness) g_Game->player().suspicion(law::ESCAPE_SUSPICION, "escapes");
             return true;
+        }
         default:
             assert(0);
     }

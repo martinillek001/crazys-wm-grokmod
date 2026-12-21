@@ -41,6 +41,10 @@
         <description>This girl was taken from her family.</description>
     </Trait>
 
+    <Trait InheritChance="0" Name="Unregistered Brand" RandomChance="0" Type="Temporary">
+        <description>Her slave brand was never entered in the city's register. In time, nobody will remember she was ever free.</description>
+    </Trait>
+
 
     <Trait InheritChance="0" Name="Emprisoned Customer" RandomChance="0" Type="Temporary">
         <description>This girl was a customer but broke the law in some way, allowing you to take her as a slave.</description>

@@ -99,6 +99,16 @@ public:
     std::map<std::string, int> suspicion_this_week() const;
     /// The biggest sources of suspicion of the last weeks, the biggest first, at most `count` of them.
     std::vector<std::pair<std::string, int>> suspicion_sources(int count) const;
+    /// Stage 3b: the crimes of a week, for the weekly caps of the law, and the week of the last death of a free girl
+    /// in the dungeon (evidence for the court). Weeks are `IGame::get_weeks_played`.
+    struct sCrimes {
+        int Week = -1;              ///< the week the counters below belong to
+        int Violence = 0;           ///< suspicion raised by violence this week (torture, forced sex)
+        int SlaveCruelty = 0;       ///< church standing lost for cruelty to lawful slaves this week
+        int MurderWeek = -1000;     ///< the week a free girl last died in the dungeon
+        int TestimonyWeek = -1000;  ///< the week a victim last testified
+    };
+    sCrimes& crimes()           { return m_Crimes; }
     int customerfear()        { return m_CustomerFear; }
     int customerfear(int n);
 
@@ -111,6 +121,9 @@ public:
     void AutomaticFoodItemUse(sGirl& girl, const char* item_name, std::string message);
     void AutomaticItemUse(sGirl& girl, const char* item_name, std::string message);
     bool AutomaticSlotlessItemUse(sGirl& girl, const char* item_name, std::string message);
+
+private:
+    sCrimes m_Crimes;
 };
 
 

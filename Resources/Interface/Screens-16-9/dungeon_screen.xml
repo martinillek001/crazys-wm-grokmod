@@ -7,7 +7,7 @@
 
 <Button     Name="StopFeedingButton"    Label="Stop Feeding" Icon="food" Style="secondary"                      XPos="1476"     YPos="703"      Width="169"     Height="34"     Transparency="true" Tooltip="Stop feeding" TooltipText="The selected prisoners get no food."/>
 <Button     Name="AllowFoodButton"      Label="Allow Food" Icon="food" Style="secondary"                        XPos="1673"     YPos="703"      Width="169"     Height="34"     Transparency="true" Tooltip="Feed" TooltipText="The selected prisoners get food again."/>
-<Button     Name="BrandSlaveButton"     Label="Brand as Slave" Icon="chain" Style="danger"                  XPos="1476"     YPos="773"      Width="169"     Height="34"     Transparency="true" Tooltip="Make slave" TooltipText="Put the slave tattoo on the selected girls. A girl may fight back and escape. Selected customers are sold into slavery."/>
+<Button     Name="BrandSlaveButton"     Label="Brand as Slave" Icon="chain" Style="danger"                  XPos="1476"     YPos="773"      Width="169"     Height="34"     Transparency="true" Tooltip="Make slave" TooltipText="Put the slave tattoo on the selected girls; a girl may fight back and escape. Branding a free girl is a crime the guard sees at once. Customers are sold into slavery."/>
 <Button     Name="SellButton"           Label="Sell Slave" Icon="sell" Style="danger"                   XPos="1673"     YPos="773"      Width="169"     Height="34"     Transparency="true" Tooltip="Sell slaves" TooltipText="Sell the selected slaves. Free girls cannot be sold."/>
 <Button     Name="TortureButton"        Label="Torture" Icon="bolt" Style="danger"                     XPos="1476"     YPos="844"      Width="169"     Height="34"     Transparency="true" Tooltip="Torture" TooltipText="Each prisoner can be tortured once a week."/>
 <Button     Name="ReleaseButton"        Label="Release" Icon="unlock" Style="secondary"                     XPos="1673"     YPos="844"      Width="169"     Height="34"     Transparency="true" Tooltip="Release" TooltipText="Girls go to the building chosen below, if it has room. Customers go free, which lowers your evil and the suspicion against you."/>
@@ -23,7 +23,7 @@
 <Column     Name="Health"         Header="Health"                     Offset="281"  />
 <Column     Name="Happiness"      Header="Happy"                      Offset="351"  />
 <Column     Name="Obedience"      Header="Obey"                       Offset="421"  />
-<Column     Name="is_slave"       Header="Slave"                      Offset="491"  />
+<Column     Name="LegalStatus"    Header="Status"                     Offset="491"  />
 <Column     Name="is_addict"      Header="Addict"                     Offset="596"  />
 <Column     Name="has_disease"    Header="Disease"                    Offset="701"  />
 <Column     Name="Duration"       Header="Weeks In"                   Offset="806"  />

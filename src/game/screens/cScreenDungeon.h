@@ -64,6 +64,9 @@ private:
     cBuilding* m_ReleaseBuilding = nullptr;
     /// the "release to" buttons: the player's buildings
     cDestinationRow m_Destinations;
+    /// stage 3b: the brand button's tooltip from the screen file; a free girl's says what branding her costs
+    std::string m_BrandTooltip;
+    void set_brand_tooltip(const sGirl* girl, int reason);
 
 public:
     // for tests
@@ -72,4 +75,5 @@ public:
     int list_id() const { return m_GirlList_id; }
     int release_button() const { return m_ReleaseBtn_id; }
     int rooms_text_id() const { return m_RoomsFree_id; }
+    int brand_button() const { return m_BrandSlaveBtn_id; }
 };
