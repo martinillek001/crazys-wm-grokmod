@@ -33,6 +33,7 @@
 #include "cTariff.h"
 #include "Moneylender.h"
 #include "Law.h"
+#include "Patrons.h"
 #include "CustomerDebts.h"
 #include "cInventory.h"
 #include "sStorage.h"
@@ -123,6 +124,24 @@ static const luaL_Reg funx [] = {
         { "CourtSentence",               [](lua_State* L) -> int {
             int choice = luaL_checkinteger(L, 1);
             lua_pushstring(L, law::sentence(choice).c_str());
+            return 1;
+        }},
+        // stage 3b: the noble patrons
+        { "PatronText",                  [](lua_State* L) -> int {
+            lua_pushstring(L, g_Game->patrons().pending_text().c_str());
+            return 1;
+        }},
+        { "PatronYes",                   [](lua_State* L) -> int {
+            lua_pushstring(L, g_Game->patrons().yes_text().c_str());
+            return 1;
+        }},
+        { "PatronNo",                    [](lua_State* L) -> int {
+            lua_pushstring(L, g_Game->patrons().no_text().c_str());
+            return 1;
+        }},
+        { "PatronAnswer",                [](lua_State* L) -> int {
+            int yes = luaL_checkinteger(L, 1);
+            lua_pushstring(L, g_Game->patrons().answer(yes != 0).c_str());
             return 1;
         }},
         // stage R2: a customer who did not pay his note

@@ -25,6 +25,7 @@
 #include "Moneylender.h"
 #include "CustomerDebts.h"
 #include "Factions.h"
+#include "Patrons.h"
 #include "sConfig.h"
 #include "jobs/cJobManager.h"
 #include "cGold.h"
@@ -135,6 +136,7 @@ void cGame::NewGame(const std::function<void(std::string)>& callback) {
     player().SetToZero();
     // stage 3b: everyone neutral, the church at half the player's disposition
     factions().reset(player().disposition());
+    patrons().reset();
 
     LoadCommon(callback);
 
@@ -203,6 +205,8 @@ void cGame::LoadGame(const tinyxml2::XMLElement& source, const std::function<voi
     player().LoadPlayerXML(source.FirstChildElement("Player"));
     // stage 3b: the factions (an old save gets them from the converter)
     factions().load(source.FirstChildElement("Factions"), player().disposition());
+    // stage 3b: the noble patrons (none in an older save)
+    patrons().load(source.FirstChildElement("Patrons"));
 
     g_LogFile.log(ELogLevel::NOTIFY, "Loading Dungeon");
     dungeon().LoadDungeonDataXML(source.FirstChildElement("Dungeon"));
@@ -411,6 +415,7 @@ void cGame::SaveGame(tinyxml2::XMLElement& root) {
     moneylender().save(PushNewElement(el, "Moneylender"));
     debt_book().save(PushNewElement(el, "DebtBook"));
     factions().save(PushNewElement(el, "Factions"));
+    patrons().save(PushNewElement(el, "Patrons"));
 
     // girl file list
     auto& gf = PushNewElement(el, "GirlFiles");
@@ -529,6 +534,8 @@ void cGame::NextWeek()
     // stage 3b: the bribe to the captain of the guard is paid apart; both bribes and the girls in the city guard win
     // the factions over
     UpdateFactionsWeek();
+    // stage 3b: the patrons move the nobility and the city hall, and may want something or come with an offer
+    patrons().week_update();
 
     // stage 2c: the savings earn their interest from the moneylender at the end of the week, see below
 

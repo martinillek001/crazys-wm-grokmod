@@ -43,6 +43,8 @@ struct sBrothel : public cBuilding
     /// the whores and the masseuse bring customers, the stripper and the barmaid fewer for each further girl
     sCustomerDraw customer_draw(JOBS job) const override;
     int shift_customers() const override { return m_ShiftCustomers; }
+    /// the brothel's jobs, and the girl of a noble patron (only a patron's offer gives that job)
+    bool offers_job(JOBS job) const override { return job == JOB_PATRONMISTRESS || cBuilding::offers_job(job); }
 
 protected:
     int m_ShiftCustomers = 0;

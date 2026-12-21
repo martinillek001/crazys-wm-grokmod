@@ -105,6 +105,9 @@ auto_rest::EResult auto_rest::update_girl(sGirl& girl, bool enabled, const std::
 }
 
 bool auto_rest::may_interrupt_job(JOBS job) {
+    // a patron's girl rests when her patron lets her; the matron taking her away would end the arrangement
+    if (job == JOB_PATRONMISTRESS)
+        return false;
     if (!g_Game)
         return true;
     auto* generic = dynamic_cast<const cGenericJob*>(g_Game->job_manager().get_job(job));

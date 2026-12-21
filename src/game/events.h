@@ -57,6 +57,12 @@ namespace events {
     // DebtOffer.lua: FromCasino
     constexpr const char* GIRL_DEBT_OFFER_CASINO = "girl:debt-offer:casino";
 
+    // Patrons.lua: Offer
+    constexpr const char* GIRL_PATRON_OFFER = "girl:patron:offer";
+
+    // Patrons.lua: Demand
+    constexpr const char* GIRL_PATRON_DEMAND = "girl:patron:demand";
+
     // SexText.lua: GetAnalMessage
     constexpr const char* GIRL_SEX_ANAL = "girl:sex:anal";
 

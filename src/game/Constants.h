@@ -408,6 +408,7 @@ enum JOBS {
 
 
     // - extra unassignable
+    JOB_PATRONMISTRESS,       // stage 3b: the girl of a noble patron; only a patron's offer gives this job
     JOB_INDUNGEON,            //
     JOB_RUNAWAY,            //
 

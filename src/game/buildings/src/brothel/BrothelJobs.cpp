@@ -2284,6 +2284,7 @@ CatacombJob::CatacombJob() : cSimpleJob(JOB_EXPLORECATACOMBS, "ExploreCatacombs.
 
 void RegisterBrothelJobs(cJobManager& mgr) {
     mgr.register_job(std::make_unique<cEscortJob>());
+    mgr.register_job(std::make_unique<cPatronJob>());
     mgr.register_job(std::make_unique<cDealerJob>());
     mgr.register_job(std::make_unique<cEntertainerJob>());
     mgr.register_job(std::make_unique<cXXXEntertainerJob>());

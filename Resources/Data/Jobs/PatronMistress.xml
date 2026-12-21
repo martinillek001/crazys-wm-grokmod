@@ -1,0 +1,314 @@
+<!DOCTYPE Job SYSTEM "job.dtd">
+<Job ShortName="Ptrn" Title="Patron's Mistress">
+    <Description>
+        She belongs to a noble patron, who pays you for her each week. She spends the day getting ready and two or three
+        evenings a week with him, and sees no other guests. Only a patron's offer gives this job.
+    </Description>
+
+    <Config DefaultImage="Formal">
+        <Enjoyment BaseEnjoyment="0" PrimaryAction="Social" SecondaryAction="Performing"/>
+        <!-- company is the least he asks; the other evenings ask her again (patrons::evening_level) -->
+        <Willingness Level="1"/>
+    </Config>
+
+    <!-- what a patron sees in her at first; each evening has its own performance below -->
+    <Performance>
+        <Factor Stat="Charisma" Weight="3"/>
+        <Factor Stat="Beauty" Weight="3"/>
+        <Factor Stat="Refinement" Weight="2" Min="-100" Max="100"/>
+        <Factor Skill="Performance" Weight="1"/>
+        <Factor Stat="Agility" Weight="1"/>
+        <Mod>work.escort</Mod>
+    </Performance>
+
+    <!-- Stage 3b: the performance of each kind of evening; the grade of an evening moves his satisfaction
+         (A and better +10, B +5, C 0, D -5, E and F -10). In bed the act he asks for counts three times. -->
+    <Evenings>
+        <Evening Name="company">
+            <Factor Stat="Refinement" Weight="3" Min="-100" Max="100"/>
+            <Factor Stat="Charisma" Weight="3"/>
+            <Factor Stat="Intelligence" Weight="2"/>
+            <Trait Name="Charming" Value="15"/>
+            <Trait Name="Elegant" Value="15"/>
+            <Trait Name="Cool Person" Value="5"/>
+            <Trait Name="Aggressive" Value="-20"/>
+            <Trait Name="Nervous" Value="-15"/>
+            <Trait Name="Bimbo" Value="-10"/>
+            <Trait Name="Retarded" Value="-40"/>
+        </Evening>
+        <Evening Name="art">
+            <Factor Skill="Performance" Weight="3"/>
+            <Factor Stat="Agility" Weight="2"/>
+            <Factor Stat="Beauty" Weight="1"/>
+            <Trait Name="Singer" Value="20"/>
+            <Trait Name="Beautiful Voice" Value="15"/>
+            <Trait Name="Flexible" Value="10"/>
+            <Trait Name="Tone Deaf" Value="-30"/>
+            <Trait Name="Clumsy" Value="-20"/>
+        </Evening>
+        <Evening Name="show">
+            <Factor Stat="Beauty" Weight="3"/>
+            <Factor Stat="Refinement" Weight="3" Min="-100" Max="100"/>
+            <Factor Stat="Fame" Weight="1"/>
+            <Trait Name="Elegant" Value="20"/>
+            <Trait Name="Noble" Value="15"/>
+            <Trait Name="Princess" Value="15"/>
+            <Trait Name="Queen" Value="15"/>
+            <Trait Name="Idol" Value="10"/>
+            <Trait Name="Aggressive" Value="-20"/>
+            <Trait Name="Nervous" Value="-20"/>
+            <Trait Name="Clumsy" Value="-15"/>
+        </Evening>
+        <Evening Name="sport">
+            <Factor Stat="Agility" Weight="2"/>
+            <Factor Stat="Constitution" Weight="2"/>
+            <Factor Stat="Strength" Weight="1"/>
+            <Factor Skill="Combat" Weight="1"/>
+            <Trait Name="Agile" Value="15"/>
+            <Trait Name="Fleet of Foot" Value="10"/>
+            <Trait Name="Tough" Value="10"/>
+            <Trait Name="Muscular" Value="10"/>
+            <Trait Name="Strong" Value="10"/>
+            <Trait Name="Fragile" Value="-20"/>
+            <Trait Name="Delicate" Value="-10"/>
+            <Trait Name="Clumsy" Value="-20"/>
+        </Evening>
+        <Evening Name="strip">
+            <Factor Skill="Strip" Weight="3"/>
+            <Factor Stat="Beauty" Weight="2"/>
+            <Factor Stat="Agility" Weight="1"/>
+            <Trait Name="Exhibitionist" Value="15"/>
+            <Trait Name="Sexy Air" Value="15"/>
+            <Trait Name="Great Figure" Value="10"/>
+            <Trait Name="Flexible" Value="10"/>
+            <Trait Name="Shy" Value="-25"/>
+            <Trait Name="Nervous" Value="-15"/>
+            <Trait Name="Chaste" Value="-15"/>
+        </Evening>
+        <Evening Name="public">
+            <Factor Stat="Beauty" Weight="2"/>
+            <Factor Stat="Confidence" Weight="2"/>
+            <Factor Skill="Strip" Weight="1"/>
+            <Factor Stat="Charisma" Weight="1"/>
+            <Trait Name="Exhibitionist" Value="25"/>
+            <Trait Name="Sexy Air" Value="10"/>
+            <Trait Name="Fearless" Value="10"/>
+            <Trait Name="Shy" Value="-30"/>
+            <Trait Name="Chaste" Value="-20"/>
+            <Trait Name="Nervous" Value="-20"/>
+        </Evening>
+        <Evening Name="bed">
+            <Factor Stat="Libido" Weight="1"/>
+            <Factor Stat="Beauty" Weight="1"/>
+            <Factor Stat="Constitution" Weight="1"/>
+            <Trait Name="Nymphomaniac" Value="15"/>
+            <Trait Name="Good Kisser" Value="10"/>
+            <Trait Name="Sexy Air" Value="10"/>
+            <Trait Name="Fake Orgasm Expert" Value="10"/>
+            <Trait Name="Chaste" Value="-20"/>
+        </Evening>
+    </Evenings>
+
+    <Gains XP="20" Skill="0">
+        <!-- growth by practice: an evening with a noble teaches manners more than anything -->
+        <Practice Skill="Performance" Main="true"/>
+        <Practice Stat="Refinement"/>
+        <Practice Stat="Charisma"/>
+
+        <GainTrait Trait="Elegant">
+            <TraitChangeAmount Value="75" Chance="33">
+                <TraitChangeCondition What="JobPerformance" Lower="150" Upper="250" />
+            </TraitChangeAmount>
+            <Text>Weeks at the side of a noble have given ${name} an Elegant bearing.</Text>
+        </GainTrait>
+    </Gains>
+
+    <Messages>
+        <Message Name="refuse">
+            <Text>${name} would not see her patron during the ${shift} shift.</Text>
+        </Message>
+        <Message Name="no-patron">
+            <Text>${name} has no patron any more, so she rests until you give her other work.</Text>
+        </Message>
+
+        <Message Name="day">
+            <Text>${name} spends the day getting ready for ${patron}: the baths, the dressmaker, a long sleep.</Text>
+            <Text>${name} sleeps late, then the hairdresser and the dressmaker see to her. ${patron} likes her rested.</Text>
+        </Message>
+        <Message Name="unwell">
+            <Text>${name} is too unwell to see ${patron} this week. ${He} sends flowers, and is not pleased.</Text>
+        </Message>
+        <Message Name="refused">
+            <Text>${patron} wanted ${evening} tonight, but ${name} would not. ${He} leaves early and in a bad temper.</Text>
+        </Message>
+
+        <!-- his fetish -->
+        <Message Name="fetish.wear">
+            <Text>${name} wears the ${item} ${patron} gave her, as ${he} likes.</Text>
+            <Text>${patron} asked for the ${item} again, and ${name} put it on for ${him}.</Text>
+        </Message>
+        <Message Name="fetish.feet">
+            <Text>${patron} spends a long time on ${name}'s feet before anything else.</Text>
+        </Message>
+        <Message Name="fetish.missing">
+            <Text>${patron} asks for the ${item} ${he} gave her, and ${name} no longer has it. ${He} is not amused.</Text>
+        </Message>
+        <Message Name="fetish.modest">
+            <Text>${name} finds it humiliating.</Text>
+            <Text>${name} hates being dressed up like this.</Text>
+        </Message>
+        <Message Name="fetish.likes">
+            <Text>${name} rather enjoys it.</Text>
+            <Text>${name} loves how ${he} looks at her in it.</Text>
+        </Message>
+
+        <!-- company: dinner and conversation -->
+        <Message Name="company.good">
+            <Text>Over a long dinner ${name} keeps ${patron} laughing, and ${he} talks to her of things ${he} tells nobody else.</Text>
+            <Text>${name} is the best company ${patron} has had in years: witty, attentive and never dull.</Text>
+        </Message>
+        <Message Name="company.ok">
+            <Text>${name} dines with ${patron}. The conversation is pleasant enough.</Text>
+            <Text>A quiet evening of dinner and talk with ${patron}, nothing to remember.</Text>
+        </Message>
+        <Message Name="company.bad">
+            <Text>${name} has little to say over dinner, and ${patron} is bored long before dessert.</Text>
+            <Text>${name} eats with her fingers and laughs too loudly. ${patron} pretends not to notice.</Text>
+        </Message>
+
+        <!-- art: music and dance -->
+        <Message Name="art.good">
+            <Text>${name} sings and dances for ${patron} alone, and ${he} applauds until ${his} hands hurt.</Text>
+            <Text>${patron} takes ${name} to a concert and asks her to play afterwards. She plays better than the musicians.</Text>
+        </Message>
+        <Message Name="art.ok">
+            <Text>${name} plays and sings for ${patron}. It is pleasant, if not inspired.</Text>
+            <Text>${name} dances for ${patron}, a little stiffly.</Text>
+        </Message>
+        <Message Name="art.bad">
+            <Text>${name} sings for ${patron}, badly. ${He} smiles politely and asks for the wine.</Text>
+            <Text>${name} trips during the dance, and ${patron} winces.</Text>
+        </Message>
+
+        <!-- show: on his arm at court, at the theatre, at a reception -->
+        <Message Name="show.good">
+            <Text>${patron} shows ${name} off at a reception. Every head turns, and ${he} is the envy of the room.</Text>
+            <Text>At the theatre the nobles watch ${name} in ${patron}'s box more than the stage.</Text>
+        </Message>
+        <Message Name="show.ok">
+            <Text>${name} goes to a reception on ${patron}'s arm and gives no offence.</Text>
+            <Text>${patron} takes ${name} to the theatre. She looks well and says little.</Text>
+        </Message>
+        <Message Name="show.bad">
+            <Text>${patron} takes ${name} to a reception, and she is plainly out of place there.</Text>
+            <Text>At the theatre ${name} fidgets and yawns, and the ladies in the next box whisper.</Text>
+        </Message>
+        <Message Name="show.faux-pas">
+            <Text>She addresses a duchess as "dearie". The story is all over court by morning.</Text>
+            <Text>She gets drunk and tells a bishop a filthy joke. The nobility will be laughing at ${patron} for weeks.</Text>
+        </Message>
+
+        <!-- sport: riding, fencing, swimming, the hunt -->
+        <Message Name="sport.good">
+            <Text>${patron} takes ${name} riding, and she keeps up with ${him} all the way. ${He} is delighted.</Text>
+            <Text>${name} crosses blades with ${patron} in the fencing hall and gives ${him} a real match.</Text>
+        </Message>
+        <Message Name="sport.ok">
+            <Text>${name} goes riding with ${patron}. She keeps her seat, which is something.</Text>
+            <Text>${name} swims with ${patron} in the lake on ${his} estate, and does not drown.</Text>
+        </Message>
+        <Message Name="sport.bad">
+            <Text>${patron} takes ${name} to the hunt. She falls behind, then falls off.</Text>
+            <Text>${name} is out of breath after a few minutes of tennis, and ${patron} plays alone.</Text>
+        </Message>
+        <Message Name="sport.injury">
+            <Text>She takes a bad fall and comes home bruised and limping.</Text>
+        </Message>
+
+        <!-- strip: a private show -->
+        <Message Name="strip.good">
+            <Text>${name} undresses for ${patron} slowly, piece by piece, and ${he} forgets ${his} wine.</Text>
+            <Text>${name} gives ${patron} a private show ${he} will be thinking of all week.</Text>
+        </Message>
+        <Message Name="strip.ok">
+            <Text>${name} strips for ${patron}. ${He} enjoys the view.</Text>
+        </Message>
+        <Message Name="strip.bad">
+            <Text>${name} strips for ${patron} as if she were getting ready for a bath.</Text>
+            <Text>${name} fumbles with her laces, and the show is over before it began.</Text>
+        </Message>
+
+        <!-- public: shown in the streets and the parks, half dressed -->
+        <Message Name="public.good">
+            <Text>${patron} walks ${name} through the park in barely anything, and she carries it like a queen. Half the town stares.</Text>
+            <Text>${patron} parades ${name} through the market in a dress that hides nothing. She smiles at every gawker.</Text>
+        </Message>
+        <Message Name="public.ok">
+            <Text>${patron} takes ${name} through the streets half dressed. She keeps her chin up.</Text>
+        </Message>
+        <Message Name="public.bad">
+            <Text>${patron} shows ${name} off in the street half dressed, and she spends the evening trying to cover herself.</Text>
+            <Text>${name} goes red under the stares of the crowd and begs ${patron} to take her home.</Text>
+        </Message>
+        <Message Name="public.church">
+            <Text>The priests hear of it, and do not approve.</Text>
+        </Message>
+
+        <!-- the bed: what he asks for, then how it went -->
+        <Message Name="act.NormalSex">
+            <Text>${patron} takes ${name} to bed.</Text>
+            <Text>${patron} takes ${name} to bed, as ${he} has wanted all evening.</Text>
+        </Message>
+        <Message Name="act.Anal">
+            <Text>${patron} wants ${name}'s ass tonight.</Text>
+        </Message>
+        <Message Name="act.BDSM">
+            <Text>${patron} ties ${name} to the bed and takes ${his} time with the whip.</Text>
+            <Text>${patron} has brought ropes and a riding crop.</Text>
+        </Message>
+        <Message Name="act.OralSex">
+            <Text>${patron} wants ${name}'s mouth tonight.</Text>
+        </Message>
+        <Message Name="act.Lesbian">
+            <Text>${patron} draws ${name} into ${his} bed.</Text>
+            <Text>${patron} undresses ${name} herself, and takes her to bed.</Text>
+        </Message>
+        <Message Name="act.Group">
+            <Text>${patron} has brought friends, and they all want ${name}.</Text>
+        </Message>
+        <Message Name="act.Handjob">
+            <Text>${patron} only wants her hands tonight.</Text>
+        </Message>
+        <Message Name="act.Footjob">
+            <Text>${patron} wants ${name} to use her feet.</Text>
+        </Message>
+        <Message Name="act.TittySex">
+            <Text>${patron} wants ${name}'s breasts tonight.</Text>
+        </Message>
+        <Message Name="bed.good">
+            <Text>${He} leaves her bed in the small hours, exhausted and very pleased.</Text>
+            <Text>${name} gives ${him} a night ${he} will not forget.</Text>
+        </Message>
+        <Message Name="bed.ok">
+            <Text>It is pleasant enough for both of them.</Text>
+        </Message>
+        <Message Name="bed.bad">
+            <Text>${name} lies there and waits for it to be over. ${patron} notices.</Text>
+            <Text>${name} is clumsy and unwilling, and ${patron} leaves disappointed.</Text>
+        </Message>
+        <Message Name="virgin">
+            <Text>It was her first time.</Text>
+        </Message>
+        <Message Name="cruel">
+            <Text>${He} is rough with her, much rougher than she can bear. She is hurt and shaken.</Text>
+            <Text>${He} hurts her, and seems to enjoy it.</Text>
+        </Message>
+        <Message Name="cruel.masochist">
+            <Text>${He} is rough with her, and she loves every moment of it.</Text>
+        </Message>
+
+        <Message Name="summary">
+            <Text>${patron} pays ${pay} gold for the week. ${He} is ${mood}.</Text>
+        </Message>
+    </Messages>
+</Job>

@@ -23,6 +23,7 @@
 #include <array>
 #include "jobs/cSimpleJob.h"
 #include "images/sImageSpec.h"
+#include "Patrons.h"
 
 class cEscortJob : public cSimpleJob {
 public:
@@ -84,6 +85,27 @@ private:
     /// TODO get rid of this ugly workaround
     std::string m_CacheShortName;
     std::string m_CacheDescription;
+};
+
+/// Stage 3b: the girl of a noble patron. She spends the day getting ready and 2 to 3 evenings a week with him, each of
+/// a kind his taste picks (company, art, a show at court, sport, a striptease, an evening in public, the bed). Each
+/// kind of evening has its own performance (<Evenings> of PatronMistress.xml); its grade moves his satisfaction, and
+/// he pays for the week by her grade and his satisfaction (patrons::weekly_pay).
+class cPatronJob : public cSimpleJob, public patrons::IEvenings {
+public:
+    cPatronJob();
+    void JobProcessing(sGirl& girl, cGirlShift& shift) const override;
+    double evening_performance(const sGirl& girl, patrons::EEvening evening, bool estimate,
+                               int bed_skill) const override;
+    /// The weight of the act he asks for in bed, against the factors of the bed's performance.
+    static constexpr float BED_SKILL_WEIGHT = 3.f;
+protected:
+    bool CheckCanWork(cGirlShift& shift) const override;
+    /// the day earns nothing, so it has no money summary
+    void make_summary_message(cGirlShift& shift) const override;
+private:
+    void load_from_xml_internal(const tinyxml2::XMLElement& source, const std::string& file_name) override;
+    std::array<cJobPerformance, patrons::NUM_EVENINGS> m_Evenings;
 };
 
 namespace bar_cook {

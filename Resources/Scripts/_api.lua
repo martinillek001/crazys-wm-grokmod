@@ -49,6 +49,17 @@ function wm.JudgeBribeChance() end
 --- Stage 2c: carries out the court's sentence: 0 pay the fine, 1 give up the girl, 2 bribe the judge. Returns the text.
 ---@return string
 function wm.CourtSentence(choice) end
+--- Stage 3b: the words of a patron's pending offer or demand.
+---@return string
+function wm.PatronText() end
+--- Stage 3b: the two answers to the patron's pending offer or demand.
+---@return string
+function wm.PatronYes() end
+---@return string
+function wm.PatronNo() end
+--- Stage 3b: answers the patron's pending offer or demand (1 yes, 0 no). Returns what happens.
+---@return string
+function wm.PatronAnswer(yes) end
 --- Stage R2: the customer whose note to the player is past due, e.g. "a docker"; "" if there is none.
 ---@return string
 function wm.CustomerDebtWho() end
