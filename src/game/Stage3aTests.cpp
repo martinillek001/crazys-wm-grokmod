@@ -424,7 +424,7 @@ TEST_CASE("stage 3a measurement: rivals over two years, and how long a takeover 
     const int ATTACK = env_int("ATTACK", 0), EXTORT = env_int("EXTORT", 0), GUARD = env_int("GUARD", 1);
     const bool WAR = env_int("WAR", 0) != 0, BUY = env_int("BUY", 0) != 0;
     const std::string TARGET = std::getenv("TARGET") ? std::getenv("TARGET") : "weakest";
-    double gold_1y = 0, gold_2y = 0, gangs = 0, bribes = 0, attacks_1y = 0, stolen_1y = 0;
+    double gold_1y = 0, gold_2y = 0, gangs = 0, bribes = 0, attacks_1y = 0, stolen_1y = 0, businesses_1y = 0;
     int samples = 0, troubled_1y = 0, troubled_runs = 0;
     std::vector<int> first_take, salon_take, first_buy, first_trouble;
     for (int run = 0; run < RUNS; ++run) {
@@ -488,6 +488,7 @@ TEST_CASE("stage 3a measurement: rivals over two years, and how long a takeover 
                     if (at != std::string::npos) stolen_1y += std::atoi(text.c_str() + at + 14);
                 }
             }
+            if (week == 52) businesses_1y += districts::total(g_Game->gang_manager().businesses());
             if (week == 52 || week == WEEKS) {
                 double total = 0;
                 for (auto& rival : rivals().GetRivals()) total += rival->m_Gold;
@@ -516,5 +517,5 @@ TEST_CASE("stage 3a measurement: rivals over two years, and how long a takeover 
             << " in all (median week " << median(first_trouble) << "); bought in " << first_buy.size()
             << " (median week " << median(first_buy) << ")"
             << "\n  rival attacks on the player in the first year: " << attacks_1y / RUNS << ", gold stolen "
-            << (long)(stolen_1y / RUNS));
+            << (long)(stolen_1y / RUNS) << "; the player's businesses after a year " << businesses_1y / RUNS);
 }

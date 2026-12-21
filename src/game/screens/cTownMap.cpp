@@ -1136,7 +1136,22 @@ void cTownMap::layout_card() {
             int x = pad + (int)(i % 2) * (column + px(12));
             if (i % 2 == 0 && i > 0) row_y += m_SubtitleFont->GetFontLineSkip() + m_ValueFont->GetFontLineSkip() + px(10);
             add(render(*m_SubtitleFont, fact.label, TEXT_300), x, row_y);
-            add(render(*m_ValueFont, fact.value, fact.color), x, row_y + m_SubtitleFont->GetFontLineSkip());
+            // a long value, such as a rival's name, is cut so it does not run into the next column
+            std::string value = fact.value;
+            int w = 0, h = 0;
+            m_ValueFont->GetSize(value, w, h);
+            if (w > column) {
+                while (!value.empty()) {
+                    // the last whole UTF-8 character: its continuation bytes, then its first byte
+                    while (!value.empty() && (static_cast<unsigned char>(value.back()) & 0xC0) == 0x80) value.pop_back();
+                    if (!value.empty()) value.pop_back();
+                    while (!value.empty() && value.back() == ' ') value.pop_back();
+                    m_ValueFont->GetSize(value + "\u2026", w, h);
+                    if (w <= column) break;
+                }
+                value += "\u2026";
+            }
+            add(render(*m_ValueFont, value, fact.color), x, row_y + m_SubtitleFont->GetFontLineSkip());
             m_FactRects.push_back(SDL_Rect{x, row_y, column, 0});
         }
         y = row_y + m_SubtitleFont->GetFontLineSkip() + m_ValueFont->GetFontLineSkip() + px(14);

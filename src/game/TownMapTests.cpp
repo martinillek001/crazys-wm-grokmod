@@ -649,8 +649,27 @@ TEST_CASE("stage 3a: rivals run brothels on the brothel street") {
         // stage 3c: its character and what it thinks of the player
         CHECK(fact("Character") == diplomacy::name(rival.m_Character));
         CHECK(fact("Attitude") == "Neutral 0");
+        // stage 5a: and what it does this week
+        CHECK(fact("Stance") == "Expansion");
         ui.move(ui.map().ActionRect(0).x + 30, ui.map().ActionRect(0).y + 10);
         ui.save("town_map_card_rival");
+    }
+    SUBCASE("stage 5a: a rival out for revenge says so on its card") {
+        rival.m_Character = diplomacy::ECharacter::VENGEFUL;
+        g_Game->rivals().player_sabotaged(rival, true);
+        rival.m_Stance = cRivalManager::choose_stance(rival, (int)g_Game->get_weeks_played());
+        REQUIRE(rival.m_Stance == diplomacy::EStance::REVENGE);
+        ui.town->init(false);
+        open("brothel_3");
+        const auto& card = info("brothel_3");
+        auto fact = [&](const std::string& label) {
+            for (const auto& f : card.facts) if (f.label == label) return f.value;
+            return std::string("<none>");
+        };
+        CHECK(fact("Stance") == "Revenge");
+        CHECK(card.description.find("Wants revenge for your sabotage in Rose Street: a gang comes for you each week "
+                                    "until you leave " + rival.m_Name + " alone for 8 weeks.") == 0);
+        ui.save("town_map_card_rival_revenge");
     }
     SUBCASE("Enter declares the war, and a truce for a ransom ends it") {
         open("brothel_3");
