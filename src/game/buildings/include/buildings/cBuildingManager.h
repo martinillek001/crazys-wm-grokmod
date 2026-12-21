@@ -22,6 +22,7 @@
 #ifndef WM_CBUILDINGMANAGER_H
 #define WM_CBUILDINGMANAGER_H
 
+#include <set>
 #include <string>
 #include "cBuilding.h"
 
@@ -54,6 +55,10 @@ public:
 
     /// Gets a building of given type
     cBuilding* building_with_type(BuildingType type, int index = 0);
+    /// Stage 3a: the building on a lot of the town map, if the player has one there.
+    cBuilding* building_on(const std::string& lot) const;
+    /// Stage 3a: the lots of the town map that the player's buildings take.
+    std::set<std::string> taken_lots() const;
     cBuilding* random_building_with_type(BuildingType type);
 
     /// Gets the total number of girls in all buildings.

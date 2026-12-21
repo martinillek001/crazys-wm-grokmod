@@ -619,11 +619,13 @@ TEST_CASE("save format 5: brothels become dives, and the rooms fit the girls who
     CHECK_FALSE(lily->Attribute("RoomsStandard"));
     CHECK(house->IntAttribute("RoomsStandard", 0) == static_cast<int>(ERooms::COSY));
     CHECK_FALSE(rose->Attribute("Class"));
-    REQUIRE(report.Notes.size() == 2);
+    // and (stage 3a) the rivals on the map
+    REQUIRE(report.Notes.size() == 3);
     CHECK(report.Notes[0].find("harbour dives") != std::string::npos);
     CHECK(report.Notes[1].find("The Rose") != std::string::npos);
     CHECK(report.Notes[1].find("Your House") != std::string::npos);
     CHECK(report.Notes[1].find("The Lily") == std::string::npos);
+    CHECK(report.Notes[2].find("brothel street") != std::string::npos);
 }
 
 // ---------------------------------------------------------------------------------------------------------------------

@@ -37,6 +37,9 @@
 #include "InterfaceProcesses.h"
 #include "cGold.h"
 #include "cRival.h"
+#include "Takeover.h"
+#include "TownLots.h"
+#include "Establishment.h"
 #include "cTaxes.h"
 #include "character/cGirlPool.h"
 
@@ -55,17 +58,10 @@ struct static_brothel_data {
     BrothelCreationData data;
 };
 
-// stats of each brothel: price to buy, starting rooms, maximum rooms, required # of businesses owned
-// Stage 2a: no building needs extorted businesses any more, and the brothels after the first are no longer for sale (a
-// later stage lets the player take them over from the rivals); the prices follow how long a building takes to pay off.
+// the buildings the town sells: price, required # of businesses owned, starting rooms, maximum rooms
+// Stage 2a: no building needs extorted businesses any more, and the town sells no more brothels. Stage 3a: the
+// brothels of the rivals can be taken over (Takeover.h); the buildings remember their lot (TownLots.h).
 static static_brothel_data brothel_data[] = {
-        { 0, 0, 20, 200, "Brothel0.jpg", BuildingType::BROTHEL},
-        { 10000, 30, 25, 250, "Brothel1.jpg", BuildingType::BROTHEL},
-        { 30000, 70, 30, 300, "Brothel2.jpg", BuildingType::BROTHEL },
-        { 70000, 100, 35, 350, "Brothel3.jpg", BuildingType::BROTHEL },
-        { 150000, 140, 40, 400, "Brothel4.jpg", BuildingType::BROTHEL },
-        { 300000, 170, 50, 500, "Brothel5.jpg", BuildingType::BROTHEL },
-        { 1000000, 220, 80, 600, "Brothel6.jpg", BuildingType::BROTHEL },
         { 15000, 0, 20, 200, "Centre.jpg", BuildingType::CASINO },
         { 10000, 0, 20, 200, "Farm.png", BuildingType::FARM },
         { 15000, 0, 20, 200, "Arena.png", BuildingType::ARENA },
@@ -75,11 +71,6 @@ static static_brothel_data brothel_data[] = {
         { 10000, 0, 20, 200, "Brothel6.jpg", BuildingType::SCHOOL },
         { 10000, 0, 20, 200, "Brothel5.jpg", BuildingType::WORKSHOP }
 };
-
-namespace {
-    constexpr int SCHOOL_SLOT = 12;
-    constexpr int WORKSHOP_SLOT = 13;
-}
 
 namespace {
     /// 1234567 -> "1,234,567"
@@ -107,7 +98,8 @@ namespace {
     enum ETownAction {
         ACT_MANAGE, ACT_GIRLS, ACT_SETUP, ACT_MAKE_ACTIVE, ACT_BUY, ACT_OPEN, ACT_WALK,
         ACT_DEPOSIT, ACT_WITHDRAW, ACT_BORROW, ACT_REPAY, ACT_GIVE_SLAVES, ACT_GIVE_BUILDING, ACT_BRIBE, ACT_STOP_BRIBES,
-        ACT_DONATE_50, ACT_DONATE_200, ACT_DONATE_500, ACT_PAPERS
+        ACT_DONATE_50, ACT_DONATE_200, ACT_DONATE_500, ACT_PAPERS,
+        ACT_WAR, ACT_PEACE, ACT_BUYOUT
     };
 
     /// Stage 2c: the slaves the moneylender takes against the debt (the ones who live in a building), dearest first.
@@ -136,25 +128,33 @@ namespace {
         return taken;
     }
 
-    /// The slot in brothel_data of a lot of the map, -1 for the others.
+    /// The slot in brothel_data of a lot where the town sells a building, -1 for the others.
     int slot_of(const std::string& lot) {
-        if (lot == "golden_rose") return 0;
-        if (lot.rfind("brothel_", 0) == 0) {
-            int number = std::atoi(lot.c_str() + 8);
-            if (number < 2 || number > 7) return -1;
-            // the town sells no more brothels, so the last two lots hold the workshop and the school, unless an older
-            // game already owns a brothel there
-            if (number >= 6 && g_Game->buildings().num_buildings(BuildingType::BROTHEL) < number) {
-                return number == 6 ? WORKSHOP_SLOT : SCHOOL_SLOT;
-            }
-            return number - 1;
+        static const char* const LOTS[] = {"centre", "farm", "arena", "studio", "clinic", "brothel_7", "brothel_6"};
+        for (int i = 0; i < (int)(sizeof(LOTS) / sizeof(LOTS[0])); ++i) {
+            if (lot == LOTS[i]) return i;
         }
-        if (lot == "centre") return 7;
-        if (lot == "farm") return 8;
-        if (lot == "arena") return 9;
-        if (lot == "studio") return 10;
-        if (lot == "clinic") return 11;
         return -1;
+    }
+
+    /// "Slow Rabbit Dogs'" and "Knotted Gang's".
+    std::string possessive(const std::string& name) {
+        return name + (!name.empty() && (name.back() == 's' || name.back() == 'S') ? "'" : "'s");
+    }
+
+    /// Stage 3a: roughly how many, for what the player knows of a rival ("about 20").
+    std::string about(int count) {
+        if (count <= 0) return "none";
+        if (count < 5) return std::to_string(count);
+        return "about " + std::to_string((count + 2) / 5 * 5);
+    }
+
+    /// Stage 3a: what the player knows of a rival's purse.
+    std::string purse(const cRival& rival) {
+        if (rival.m_InTrouble) return "in trouble";
+        if (rival.m_Gold < 10000) return "poor";
+        if (rival.m_Gold < 40000) return "comfortable";
+        return "rich";
     }
 
     struct sTypeText {
@@ -287,13 +287,69 @@ void cScreenTown::refresh()
     m_Map->Refresh();
 }
 
-cBuilding* cScreenTown::owned_building(int slot) const
-{
-    const auto& data = brothel_data[slot];
-    auto type = data.data.type;
-    int num = type == BuildingType::BROTHEL ? slot : 0;
-    if (g_Game->buildings().num_buildings(type) <= num) return nullptr;
-    return g_Game->buildings().building_with_type(type, num);
+namespace {
+    /// Stage 3a: the card of a rival's brothel: what the player knows of the rival, and war or a purchase.
+    void fill_rival(const cRival& rival, sTownLotInfo& info) {
+        auto add_fact = [&](std::string label, std::string value, sColor color = TEXT_100) {
+            info.facts.push_back(sTownFact{std::move(label), std::move(value), color});
+        };
+        const auto& data = establishment::class_data(rival.m_Class);
+        const long price = takeover::buyout_price(rival);
+        const std::string why_not = takeover::why_not_buy(rival);
+
+        info.icon = "b-brothel";
+        info.medallion = "brothel";
+        info.title = rival.m_BrothelName;
+        info.type = data.Name;
+        info.status = std::string(rival.at_war() ? "At war with you" : "Rival") + ": " + rival.m_Name;
+        if (rival.m_InTrouble) {
+            // for sale: the map shows the price under its name
+            info.state = why_not.empty() ? ETownLotState::FOR_SALE : ETownLotState::LOCKED;
+            // the map shows the type of a lot for sale as its name: the card then needs the class in its status
+            info.type = rival.m_BrothelName;
+            info.status = std::string(data.Name) + " \u00B7 " + info.status + ", in trouble";
+            info.price = with_thousands(price);
+            if (!why_not.empty()) {
+                info.lock_text = "Needs " + with_thousands(price - std::max(0L, (long)g_Game->gold().ival())) +
+                                 " more gold";
+                info.requirement = why_not;
+            }
+        } else {
+            info.state = ETownLotState::RIVAL;
+        }
+
+        if (rival.m_InTrouble) {
+            info.description = rival.m_Name + " cannot pay the gangs and the girls and sells the house for half its "
+                               "worth. Some of the girls stay with it.";
+        } else if (rival.at_war()) {
+            info.description = "Your sabotage hits only " + rival.m_Name + " and your extortion takes " +
+                               possessive(rival.m_Name) + " businesses first. " + possessive(rival.m_Name) +
+                               " gangs come for you, so keep a gang on guard.";
+        } else {
+            info.description = rival.m_Name + " runs this brothel. Take it by force once the rival has no gangs left, "
+                               "or buy it when the rival is in trouble and cannot pay the gangs and the girls.";
+        }
+
+        add_fact("Owner", rival.m_Name);
+        add_fact("Rooms", std::to_string(rival.m_Rooms));
+        add_fact("Girls", about(rival.m_NumGirls));
+        add_fact("Gangs", std::to_string(rival.m_NumGangs), rival.m_NumGangs > 0 ? WARNING : GAIN);
+        add_fact("Businesses", std::to_string(rival.m_BusinessesExtort));
+        add_fact("Gold", purse(rival), rival.m_InTrouble ? GAIN : TEXT_100);
+        if (rival.m_InTrouble) add_fact("Price", with_thousands(price) + " gold", why_not.empty() ? GAIN : LOSS);
+
+        if (rival.m_InTrouble) {
+            info.actions.push_back(action(ACT_BUYOUT, "Buy for " + with_thousands(price) + " gold", "Enter", SDLK_1,
+                                          why_not.empty()));
+        }
+        if (rival.at_war()) {
+            info.actions.push_back(action(ACT_PEACE, "End the war", rival.m_InTrouble ? "2" : "Enter",
+                                          rival.m_InTrouble ? SDLK_2 : SDLK_1));
+        } else {
+            info.actions.push_back(action(ACT_WAR, "Declare war", rival.m_InTrouble ? "2" : "Enter",
+                                          rival.m_InTrouble ? SDLK_2 : SDLK_1));
+        }
+    }
 }
 
 sTownLotInfo cScreenTown::lot_info(const sTownLot& lot) const
@@ -348,30 +404,27 @@ sTownLotInfo cScreenTown::lot_info(const sTownLot& lot) const
         if (!info.active) info.actions.push_back(action(ACT_MAKE_ACTIVE, "Set active", "4", SDLK_4));
     };
 
-    if (lot.name == "player_house") {
-        cBuilding* house = g_Game->buildings().building_with_type(BuildingType::HOUSE);
-        if (!house) return info;
-        fill_owned(*house);
-        info.title = "Your House";
-        // Tab shows the house after the businesses
-        info.order = 1000;
+    // stage 3a: every building remembers its lot
+    if (cBuilding* building = g_Game->buildings().building_on(lot.name)) {
+        fill_owned(*building);
+        if (lot.name == "player_house") info.title = "Your House";
+        // Tab goes through the brothel street first and shows the house last
+        info.order = town_lots::order_of(lot.name);
+        return info;
+    }
+    if (lot.name == "player_house") return info;
+
+    // stage 3a: the brothel of a rival
+    if (const cRival* rival = g_Game->rivals().rival_on(lot.name)) {
+        fill_rival(*rival, info);
         return info;
     }
 
     if (slot >= 0) {
         const auto& data = brothel_data[slot];
         const auto type = data.data.type;
-        const int num = type == BuildingType::BROTHEL ? slot : 0;
-        const int owned = g_Game->buildings().num_buildings(type);
-        if (owned > num) {
-            if (cBuilding* building = g_Game->buildings().building_with_type(type, num)) fill_owned(*building);
-            info.order = slot;
-            return info;
-        }
-        // brothels are bought in order: only the next one is for sale
-        if (owned < num) return info;
-        // stage 2a: the town sells no more brothels (a later stage lets you take them over from the rivals)
-        if (type == BuildingType::BROTHEL) return info;
+        // the town sells each of these buildings once
+        if (g_Game->buildings().num_buildings(type) > 0) return info;
 
         auto text = type_text(type);
         const long gold = g_Game->gold().ival();
@@ -540,8 +593,8 @@ sTownLotInfo cScreenTown::lot_info(const sTownLot& lot) const
 void cScreenTown::on_lot_action(const sTownLot& lot, int act)
 {
     const int slot = slot_of(lot.name);
-    cBuilding* building = lot.name == "player_house" ? g_Game->buildings().building_with_type(BuildingType::HOUSE)
-                                                     : (slot >= 0 ? owned_building(slot) : nullptr);
+    cBuilding* building = g_Game->buildings().building_on(lot.name);
+    cRival* rival = g_Game->rivals().rival_on(lot.name);
     switch (act) {
         case ACT_MANAGE:
             if (!building) return;
@@ -570,8 +623,30 @@ void cScreenTown::on_lot_action(const sTownLot& lot, int act)
             m_Map->Refresh();
             return;
         case ACT_BUY:
-            if (slot >= 0) buy_building(slot);
+            if (slot >= 0) buy_building(slot, lot.name);
             return;
+        case ACT_WAR:
+            if (!rival) return;
+            g_Game->rivals().declare_war(*rival);
+            push_notice("You are at war with " + rival->m_Name + ". Your sabotage hits only " + rival->m_Name +
+                        " and your extortion takes " + possessive(rival->m_Name) + " businesses first. " +
+                        possessive(rival->m_Name) + " gangs will come for you: keep a gang on guard.", COLOR_WARNING);
+            m_Map->Refresh();
+            return;
+        case ACT_PEACE:
+            g_Game->rivals().make_peace();
+            m_Map->Refresh();
+            return;
+        case ACT_BUYOUT: {
+            if (!rival || !takeover::why_not_buy(*rival).empty()) {
+                m_Map->Refresh();
+                return;
+            }
+            cBuilding& bought = takeover::buy(*rival);
+            push_notice("You bought " + bought.name() + ". Click it on the map to manage it.", COLOR_POSITIVE);
+            refresh();
+            return;
+        }
         case ACT_WALK:
             m_Map->CloseCard();
             do_walk();
@@ -831,7 +906,7 @@ void open_town_place(const std::string& name)
     if (auto* town = dynamic_cast<cScreenTown*>(window_manager().GetWindow())) town->open_place(name);
 }
 
-void cScreenTown::buy_building(int slot)
+void cScreenTown::buy_building(int slot, const std::string& lot)
 {
     static_brothel_data* data = brothel_data + slot;
     // the card showed the price, the rooms and the requirements; its button only works if they are met
@@ -840,27 +915,14 @@ void cScreenTown::buy_building(int slot)
         m_Map->Refresh();
         return;
     }
-    auto bought = [this, data](cBuilding& building) {
-        std::string type = type_text(data->data.type).name;
-        push_notice("You bought the " + (data->data.type == BuildingType::BROTHEL ? building.name() : type) +
-                    "\nIt has " + std::to_string(data->data.rooms) + " rooms. Click it on the map to manage it.",
-                    COLOR_POSITIVE);
-        refresh();
-    };
-    if (data->data.type == BuildingType::BROTHEL) {
-        input_string([this, data, bought](const std::string& name) {
-            if (g_Game->get_objective() && g_Game->get_objective()->m_Objective == OBJECTIVE_GETNEXTBROTHEL)
-                g_Game->objective_manager().PassObjective();
-            cBuilding& building = init_building(data);
-            building.set_name(name);
-            bought(building);
-        }, "", "Enter a name for your new brothel.");
-    } else {
-        // the objective to buy a new building (it used to be a brothel, which the town no longer sells)
-        if (g_Game->get_objective() && g_Game->get_objective()->m_Objective == OBJECTIVE_GETNEXTBROTHEL)
-            g_Game->objective_manager().PassObjective();
-        bought(init_building(data));
-    }
+    // the objective to buy a new building (it used to be a brothel, which the town no longer sells)
+    if (g_Game->get_objective() && g_Game->get_objective()->m_Objective == OBJECTIVE_GETNEXTBROTHEL)
+        g_Game->objective_manager().PassObjective();
+    cBuilding& building = init_building(data);
+    building.set_lot(lot);
+    push_notice("You bought the " + std::string(type_text(data->data.type).name) + "\nIt has " +
+                std::to_string(data->data.rooms) + " rooms. Click it on the map to manage it.", COLOR_POSITIVE);
+    refresh();
 }
 
 void cScreenTown::process()

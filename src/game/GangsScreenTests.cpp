@@ -215,7 +215,8 @@ TEST_CASE("gangs: the mission list offers every mission once, grouped, with its 
     for (int i = 0; i < GANG_MISSION_CHOICES; ++i) expected[i] = i;
     CHECK(missions == expected);
     CHECK(gang_mission_choice_name(MISS_EXTORTION) == "Acquire territory");
-    CHECK(gang_mission_notes(MISS_EXTORTION).find("buy new buildings") != std::string::npos);
+    CHECK(gang_mission_notes(MISS_EXTORTION).find("pays you every week") != std::string::npos);
+    CHECK(gang_mission_notes(MISS_SABOTAGE).find("Declare war") != std::string::npos);
     CHECK(gang_mission_notes(MISS_KIDNAPP).find("nets") != std::string::npos);
     CHECK(gang_mission_notes(MISS_GUARDING).empty());
 }

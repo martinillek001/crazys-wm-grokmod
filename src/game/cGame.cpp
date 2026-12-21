@@ -236,6 +236,9 @@ void cGame::LoadGame(const tinyxml2::XMLElement& source, const std::function<voi
     // TODO save the shop, and load items again here
     shop().RestockShop();
 
+    // stage 3a: a converted save gets its new rivals now that the buildings and the businesses are known
+    rivals().after_load();
+
     EnsureUniqueGirlIDs();
 }
 

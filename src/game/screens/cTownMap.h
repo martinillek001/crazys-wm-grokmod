@@ -157,7 +157,8 @@ enum class ETownLotState {
     OWNED,          ///< the player's building (or house)
     FOR_SALE,       ///< can be bought now
     LOCKED,         ///< for sale, but the player lacks the gold or the businesses
-    SERVICE         ///< a place of the town, such as the bank
+    SERVICE,        ///< a place of the town, such as the bank
+    RIVAL           ///< stage 3a: the brothel of a rival (one in trouble is FOR_SALE or LOCKED)
 };
 
 /// Status badges above a building, most severe first.

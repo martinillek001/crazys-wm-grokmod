@@ -27,6 +27,10 @@
 #include "screens/cHud.h"
 #include "widgets/cScreenGetInput.h"
 #include "cGold.h"
+#include "cRival.h"
+#include "Establishment.h"
+#include "Takeover.h"
+#include "TownLots.h"
 
 extern std::unique_ptr<IGame> g_Game;
 extern cScreenGetInput* g_GetInput;
@@ -586,6 +590,94 @@ TEST_CASE("buying and visiting from the town map") {
         CHECK(content.title == "Moneylender");
         CHECK(content.body.find("double-click to deposit") != std::string::npos);
         CHECK(key != nullptr);
+    }
+}
+
+TEST_CASE("stage 3a: rivals run brothels on the brothel street") {
+    sTownUi ui;
+    if (!ui.ok) return;
+    ui.map().camera().ZoomAt(0.75f, 960, 560, 0);
+    cRival& rival = g_Game->rivals().CreateRival(establishment::EClass::TOWNHOUSE, "brothel_3", 20000, 3, 15, 5);
+    ui.town->init(false);
+    auto info = [&](const char* name) -> const sTownLotInfo& { return ui.map().info(ui.lot(name)); };
+    auto open = [&](const char* lot) {
+        ui.map().CenterOnLot(ui.lot(lot));
+        ui.click(ui.on(lot));
+        REQUIRE(ui.map().Selected() == ui.lot(lot));
+    };
+
+    // the rival's brothel stands on its lot, under its own name; the empty lots stay empty
+    CHECK(info("brothel_3").state == ETownLotState::RIVAL);
+    CHECK(info("brothel_3").title == rival.m_BrothelName);
+    CHECK(info("brothel_3").type == "Townhouse");
+    CHECK(info("brothel_3").status == "Rival: " + rival.m_Name);
+    CHECK(info("brothel_2").state == ETownLotState::HIDDEN);
+    ui.save("town_map_rival");
+
+    SUBCASE("the card says what the rival has and offers a war") {
+        open("brothel_3");
+        const auto& card = info("brothel_3");
+        REQUIRE(card.actions.size() == 1);
+        CHECK(card.actions[0].label == "Declare war");
+        auto fact = [&](const std::string& label) {
+            for (const auto& f : card.facts) if (f.label == label) return f.value;
+            return std::string("<none>");
+        };
+        CHECK(fact("Owner") == rival.m_Name);
+        CHECK(fact("Rooms") == std::to_string(town_lots::brothel_lot("brothel_3").Rooms));
+        CHECK(fact("Gangs") == "3");
+        CHECK(fact("Price") == "<none>");
+        ui.move(ui.map().ActionRect(0).x + 30, ui.map().ActionRect(0).y + 10);
+        ui.save("town_map_card_rival");
+    }
+    SUBCASE("Enter declares the war, and again ends it") {
+        open("brothel_3");
+        ui.press(SDLK_RETURN);
+        CHECK(rival.at_war());
+        CHECK(g_Game->rivals().enemy() == &rival);
+        CHECK(info("brothel_3").status == "At war with you: " + rival.m_Name);
+        REQUIRE(info("brothel_3").actions.size() == 1);
+        CHECK(info("brothel_3").actions[0].label == "End the war");
+        CHECK(ui.top() == "Town");
+        ui.save("town_map_card_rival_war");
+        ui.press(SDLK_RETURN);
+        CHECK_FALSE(rival.at_war());
+        CHECK(g_Game->rivals().enemy() == nullptr);
+    }
+    SUBCASE("a rival in trouble sells the brothel, and the card's button buys it") {
+        rival.m_InTrouble = true;
+        const long price = takeover::buyout_price(rival);
+        g_Game->gold().misc_debit(g_Game->gold().ival());
+        ui.town->init(false);
+        CHECK(info("brothel_3").state == ETownLotState::LOCKED);
+        std::string digits = std::to_string(price);
+        for (int i = (int)digits.size() - 3; i > 0; i -= 3) digits.insert((std::size_t)i, ",");
+        CHECK(info("brothel_3").price == digits);
+        CHECK(info("brothel_3").lock_text == "Needs " + digits + " more gold");
+        open("brothel_3");
+        ui.press(SDLK_RETURN);
+        CHECK(g_Game->rivals().rival_on("brothel_3") == &rival);
+
+        g_Game->gold().misc_credit((double)price);
+        ui.town->init(false);
+        CHECK(info("brothel_3").state == ETownLotState::FOR_SALE);
+        open("brothel_3");
+        REQUIRE(info("brothel_3").actions.size() == 2);
+        CHECK(info("brothel_3").actions[1].label == "Declare war");
+        ui.move(ui.map().ActionRect(0).x + 30, ui.map().ActionRect(0).y + 10);
+        ui.save("town_map_card_rival_for_sale");
+        const std::string name = rival.m_BrothelName;
+        ui.click(ui.map().ActionRect(0));
+        CHECK(g_Game->rivals().rival_on("brothel_3") == nullptr);
+        CHECK(g_Game->gold().ival() == 0);
+        cBuilding* bought = g_Game->buildings().building_on("brothel_3");
+        REQUIRE(bought);
+        CHECK(bought->name() == name);
+        CHECK(bought->brothel_class() == establishment::EClass::TOWNHOUSE);
+        CHECK(bought->num_girls() == takeover::MAX_GIRLS_BOUGHT);
+        CHECK(info("brothel_3").state == ETownLotState::OWNED);
+        CHECK(info("brothel_3").actions.front().label == "Manage");
+        CHECK(ui.top() == "Town");
     }
 }
 

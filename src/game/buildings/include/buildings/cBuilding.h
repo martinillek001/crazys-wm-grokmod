@@ -148,6 +148,11 @@ public:
     void set_rooms_standard(establishment::ERooms r) { m_RoomsStandard = r; }
     int max_accommodation() const;
 
+    /// Stage 3a: the lot of the town map on which the building stands, e.g. "golden_rose" or "brothel_4" (see
+    /// TownLots.h); "" if it has none. A brothel taken over from a rival keeps the rival's lot.
+    const std::string& lot() const { return m_Lot; }
+    void set_lot(std::string lot) { m_Lot = std::move(lot); }
+
     /// Stage R2, for the weekly report of a brothel: the customers a whore took, by class (rich, middle, poor),
     /// those who left because they could not afford the girl they wanted, and those who stayed in debt.
     int m_ServedByClass[3] = {0, 0, 0};
@@ -297,6 +302,7 @@ private:
     establishment::EClass m_Class = establishment::EClass::DIVE;
     unsigned m_Equipment = 0;
     establishment::ERooms m_RoomsStandard = establishment::ERooms::PLAIN;
+    std::string m_Lot;
     int  m_AutoRestStart = 75;
     int  m_AutoRestEnd   = 50;
 

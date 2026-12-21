@@ -59,6 +59,8 @@ set(SRC cEvents.cpp
         Law.cpp
         Moneylender.cpp
         Establishment.cpp
+        TownLots.cpp
+        Takeover.cpp
         CustomerDebts.cpp
         DungeonActions.cpp
         cNameList.cpp
@@ -158,6 +160,7 @@ add_executable(WhoreMasterTest EXCLUDE_FROM_ALL ${AllWmObjects} unittest.cpp ../
         SavesListTests.cpp
         SaveFormatTests.cpp
         StageR2Tests.cpp
+        Stage3aTests.cpp
         Stage1FixesTests.cpp
         Stage2aTests.cpp
         Stage2bTests.cpp

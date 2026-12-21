@@ -1,0 +1,65 @@
+/*
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <http://www.gnu.org/licenses/>.
+ */
+
+#ifndef WM_TAKEOVER_H
+#define WM_TAKEOVER_H
+
+#include <string>
+
+class cRival;
+class cBuilding;
+struct sGang;
+class sGirl;
+
+/*!
+ * Stage 3a: taking over the brothel of a rival, the only way to get more brothels.
+ *
+ * Two ways, with the same result (the brothel is the player's, on the rival's lot, with its class and equipment, and
+ * the rival leaves the city):
+ *  - by force: once the rival has no gangs left, a gang on sabotage storms the house and beats its guard. The girls
+ *    scatter, the gang takes a quarter of the rival's gold, and the guard notices (suspicion).
+ *  - by buying it: a rival in trouble (less gold than a month of its upkeep) sells it for half its value. A third of its
+ *    girls, at most five, stay and work for the player.
+ */
+namespace takeover {
+    /// the suspicion of storming a house in the middle of the city
+    constexpr int STORM_SUSPICION = 15;
+    /// the share of the rival's gold that the gang carries away
+    constexpr int STORM_LOOT_PERCENT = 25;
+    /// at most this many girls stay with a brothel that is bought
+    constexpr int MAX_GIRLS_BOUGHT = 5;
+
+    /// What the brothel of a rival is worth: its rooms at the price of a room, the licences of its class and the
+    /// equipment they need.
+    long brothel_value(const cRival& rival);
+    /// What a rival in trouble sells the brothel for: half its value.
+    long buyout_price(const cRival& rival);
+    /// How many of the rival's girls stay when the player buys the brothel: a third, at most five.
+    int girls_bought(const cRival& rival);
+    /// Why the player cannot buy the rival's brothel now; empty if the player can.
+    std::string why_not_buy(const cRival& rival);
+
+    /// The player's gang beat the guard of the rival's house: the brothel is the player's and the rival is gone.
+    /// Writes what happened for the gang's report.
+    cBuilding& take_by_force(cRival& rival, sGang& gang, std::string& report);
+    /// Buys the brothel of a rival in trouble (`why_not_buy` must be empty) and tells the player.
+    cBuilding& buy(cRival& rival);
+
+    /// A girl of the rival's brothel that stays: as good as its class asks for (grade E in a dive, D in a townhouse,
+    /// C in a salon).
+    void train_for_class(sGirl& girl, int min_grade);
+}
+
+#endif //WM_TAKEOVER_H

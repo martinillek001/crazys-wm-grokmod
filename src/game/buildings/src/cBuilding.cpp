@@ -528,6 +528,8 @@ void cBuilding::save_settings_xml(tinyxml2::XMLElement& root) const
     if (m_Equipment != 0) root.SetAttribute("Equipment", m_Equipment);
     if (m_RoomsStandard != establishment::ERooms::PLAIN)
         root.SetAttribute("RoomsStandard", static_cast<int>(m_RoomsStandard));
+    // stage 3a
+    if (!m_Lot.empty()) root.SetAttribute("Lot", m_Lot.c_str());
 
     for(auto& forbidden : m_ForbiddenSexType) {
         PushNewElement(root, "ForbiddenSex").SetText(get_skill_name(forbidden));
@@ -566,6 +568,7 @@ void cBuilding::load_settings_xml(const tinyxml2::XMLElement& root)
     m_Equipment = root.UnsignedAttribute("Equipment", 0) & establishment::ALL_EQUIPMENT;
     m_RoomsStandard = static_cast<establishment::ERooms>(
             std::max(0, std::min(establishment::NUM_ROOM_STANDARDS - 1, root.IntAttribute("RoomsStandard", 0))));
+    if (const char* lot = root.Attribute("Lot")) m_Lot = lot;
     set_auto_rest_thresholds(root.IntAttribute("AutoRestStart", auto_rest::START_TIREDNESS),
                              root.IntAttribute("AutoRestEnd", auto_rest::END_TIREDNESS));
 
