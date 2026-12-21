@@ -70,6 +70,8 @@ class cGangManager {
         bool UpgradeWeapons(sGang& gang);
         /// Sends `gang` on the mission `mission_id`. If the gang was recruiting automatically, that is turned off.
         void SetMission(sGang& gang, int mission_id);
+        /// Stage 5c: sends the gang for a girl of the rival on the lot (MISS_CAPTURE_RIVAL_GIRL).
+        void SendForGirl(sGang& gang, const std::string& lot, std::uint64_t girl_id, const std::string& name);
         /// The total weekly cost of the missions of all of the player's gangs.
         int WeeklyMissionCost();
         /// Sets how the loot of the gangs is shared: `girls` percent girls, `items` percent items and the rest beasts.

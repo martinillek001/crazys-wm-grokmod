@@ -551,17 +551,7 @@ void cGame::NextWeek()
     UpdateRunaways();
 
     // Update the time
-    m_Date.day += 7;
-    if (m_Date.day > 30)
-    {
-        m_Date.day -= 30;
-        m_Date.month++;
-        if (m_Date.month > 12)
-        {
-            m_Date.month = 1;
-            m_Date.year++;
-        }
-    }
+    advance_date();
 
     // stage 2c: the suspicion is the guard's short-term attention. It falls by a tenth each week, a big racket keeps
     // it up, and above law::RAID_THRESHOLD the guard may raid you. Stage 3b: a city hall on your side buries the

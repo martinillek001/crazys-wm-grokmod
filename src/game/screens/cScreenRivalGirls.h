@@ -19,15 +19,19 @@
 #include <string>
 #include "ScreenBase.h"
 
+class cBuilding;
 class cGirlSheetView;
 class cRival;
 class sGirl;
 
 /*!
  * \brief Stage 5b: the girls of a rival's house, opened from its card on the town map.
- * \details A list of its girls (her grade as a whore, slave or free, how happy she is and what she earns the rival a
- * week), the picture of the selected girl and her sheet, as in the prison. The player cannot do anything with them
- * yet.
+ * \details A list of its girls (her grade as a whore, slave or free, how happy she is, what she earns the rival a
+ * week and what it asks for her), the picture of the selected girl and her sheet, as in the prison.
+ *
+ * Stage 5c: the player takes her (Poaching.h). Buy pays the rival's price for a slave; Offer tempts a free girl with
+ * gold and a smaller share of her earnings; Gang sends one of his gangs to break in for her. A girl he buys or lures
+ * goes to the building on the "To" button (the active building).
  */
 class cScreenRivalGirls : public screens::cRivalGirlsScreenBase
 {
@@ -51,13 +55,29 @@ public:
     cGirlSheetView& sheet() { return *m_Sheet; }
     int list_id() const { return m_GirlList_id; }
     int image_id() const { return m_GirlImage_id; }
+    int deal_id() const { return m_DealText_id; }
+    int buy_id() const { return m_BuyBtn_id; }
+    int offer_id() const { return m_OfferBtn_id; }
+    int gang_id() const { return m_GangBtn_id; }
+    int target_id() const { return m_TargetBtn_id; }
     const sGirl* sheet_girl() const { return m_SheetGirl; }
     void selection_change(int selection);
+    /// the text under the picture: her price, her chance, or why not
+    std::string deal_text() const;
+    void buy();
+    void offer();
+    void send_gang();
+    /// the offer of `gold` gold to the selected girl, after the player saw her chance
+    void make_offer(int gold);
 
 private:
     void setup_callbacks() override;
     cRival* rival() const;
+    sGirl* selected() const;
     void update_details();
+    void update_actions();
+    /// the building that a girl the player buys or lures goes to
+    cBuilding* target() const;
 
     static std::string s_Lot;
     int m_Selection = -1;

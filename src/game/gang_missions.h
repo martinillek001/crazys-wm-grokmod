@@ -81,6 +81,14 @@ public:
     bool execute_mission(sGang& gang, std::stringstream& event_text) override;
 };
 
+/// Stage 5c: the gang breaks into a rival's house for the girl the player chose (sGang::m_TargetGirl). It fights the
+/// guard of the house; if it wins, she is the player's prisoner, and the rival takes it as a blow.
+class cMissionCaptureRivalGirl : public IGangMission {
+public:
+    cMissionCaptureRivalGirl();
+    bool execute_mission(sGang& gang, std::stringstream& event_text) override;
+};
+
 class cMissionRecapture : public IGangMission {
 public:
     cMissionRecapture();

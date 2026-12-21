@@ -15,6 +15,9 @@ namespace events {
     // RivalLose.lua: Event
     constexpr const char* RIVAL_LOST = "rival-lost";
 
+    // RivalBuyback.lua: Ask
+    constexpr const char* RIVAL_BUYBACK = "rival:buyback";
+
     // NextWeek.lua: NextWeek
     constexpr const char* NEXT_WEEK = "next-week";
 

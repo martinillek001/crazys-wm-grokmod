@@ -498,6 +498,61 @@ bool cMissionSabotage::execute_mission(sGang& gang, std::stringstream& ss)
     return true;
 }
 
+cMissionCaptureRivalGirl::cMissionCaptureRivalGirl() : IGangMission("Capture girl", true, false)
+{
+}
+
+bool cMissionCaptureRivalGirl::execute_mission(sGang& gang, std::stringstream& ss)
+{
+    // stage 5c: the girl the player chose among a rival's girls
+    const std::string name = gang.m_TargetName.empty() ? std::string("the girl") : gang.m_TargetName;
+    auto give_up = [&](const std::string& why) {
+        gang.m_MissionID = MISS_GUARDING;
+        gang.m_TargetGirl = 0;
+        gang.m_TargetLot.clear();
+        gang.m_TargetName.clear();
+        ss << why << " They go back to guarding.";
+        gang.AddMessage(ss.str());
+        return false;
+    };
+    ss << "Gang   " << gang.name() << "   goes for " << name << ".\n \n";
+    cRival* rival = g_Game->rivals().rival_on(gang.m_TargetLot);
+    sGirl* girl = rival ? rival->m_Girls.find_by_id(gang.m_TargetGirl) : nullptr;
+    if (!girl) return give_up(name + " is no longer where she was.");
+    if (cRivalManager::spared(*rival)) return give_up("You gave " + rival->m_Name + " your word.");
+
+    // the guard of the house defends her
+    sGang guard = gang_manager().GetTempGang(rival->m_Power);
+    guard.give_potions(10);
+    ss << "Your men break into " << rival->m_BrothelName << " for " << name << ".\n";
+    if (GangBrawl(gang, guard) != EFightResult::VICTORY)
+    {
+        if (gang.m_Num > 0)
+        {
+            ss << "The guard of the house drives them off. They will try again next week.";
+            gang.AddMessage(ss.str(), EVENT_DANGER);
+        }
+        return false;
+    }
+    auto taken = g_Game->rivals().girl_captured(*rival, *girl);
+    if (!taken) return give_up(name + " was not there.");
+    // she is taken by force: a crime if the law protects her, and she does not like it
+    taken->add_temporary_trait(traits::KIDNAPPED, 10 + g_Dice % 11);
+    taken->happiness(-30);
+    law::kidnapped(*taken);
+    taken->AddMessage(name + " was dragged from " + rival->m_BrothelName + " by " + gang.name() + ".",
+                      EImageBaseType::PROFILE, EVENT_GANG);
+    g_Game->dungeon().AddGirl(std::move(taken), DUNGEON_GIRLKIDNAPPED);
+    gang.BoostSkill(SKILL_COMBAT, 1);
+    ss << "They beat the guard and take " << name << " to your dungeon. " << rival->m_Name << " will want revenge.";
+    gang.m_MissionID = MISS_GUARDING;
+    gang.m_TargetGirl = 0;
+    gang.m_TargetLot.clear();
+    gang.m_TargetName.clear();
+    gang.AddMessage(ss.str());
+    return true;
+}
+
 cMissionRecapture::cMissionRecapture() : IGangMission("Recapture", true, true)
 {
 }

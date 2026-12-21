@@ -1,0 +1,351 @@
+/*
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <http://www.gnu.org/licenses/>.
+ */
+
+// Stage 5c: girls change hands between the player and the rivals (Poaching.h). The rival's side of it: what the
+// player can do to its girls, and what it does to his.
+
+#include <algorithm>
+#include <vector>
+#include "cRival.h"
+#include "Poaching.h"
+#include "RivalGirls.h"
+#include "IGame.h"
+#include "cGold.h"
+#include "cTariff.h"
+#include "cGangs.h"
+#include "cGangManager.hpp"
+#include "events.h"
+#include "buildings/cBuilding.h"
+#include "buildings/cBuildingManager.h"
+#include "buildings/cDungeon.h"
+#include "character/sGirl.h"
+#include "character/cGirlPool.h"
+#include "cGirlGangFight.h"
+
+extern cRng g_Dice;
+
+namespace {
+    /// at most this many girls a rival remembers that the player took from it
+    constexpr std::size_t MAX_LOST_GIRLS = 10;
+
+    int week_now() { return g_Game ? static_cast<int>(g_Game->get_weeks_played()) : 0; }
+
+    /// Her market price (which refreshes her ask price).
+    int worth_of(sGirl& girl) { return std::max(1, g_Game->tariff().slave_buy_price(girl)); }
+
+    std::string no_room(const cBuilding* target) {
+        if (!target) return "Choose one of your buildings for her first.";
+        if (target->free_rooms() <= 0) return target->name() + " has no free room.";
+        return {};
+    }
+
+    std::string more_gold(long price) {
+        return "You need " + std::to_string(price - std::max(0L, (long)g_Game->gold().ival())) + " more gold.";
+    }
+
+    /// The player's girls in his buildings (not in the dungeon) for whom `wanted` holds.
+    template<class F>
+    std::vector<sGirl*> player_girls(F&& wanted) {
+        std::vector<sGirl*> found;
+        for (auto& building : g_Game->buildings().buildings()) {
+            auto& girls = building->girls();
+            for (int i = 0; i < (int)girls.num(); ++i) {
+                sGirl* girl = girls.get_girl(i);
+                if (girl && !girl->is_dead() && wanted(*girl)) found.push_back(girl);
+            }
+        }
+        return found;
+    }
+
+    sGirl* player_girl(std::uint64_t id) {
+        auto found = player_girls([id](const sGirl& girl) { return girl.GetID() == id; });
+        return found.empty() ? nullptr : found.front();
+    }
+
+    /// Takes the girl out of the player's building.
+    std::shared_ptr<sGirl> take_from_player(sGirl& girl) {
+        cBuilding* building = girl.m_Building;
+        return building ? building->remove_girl(&girl) : nullptr;
+    }
+
+    /// The player's girl with the id in his buildings or in his dungeon (a girl his men took is there).
+    sGirl* held_girl(std::uint64_t id) {
+        if (sDungeonGirl* prisoner = g_Game->dungeon().GetGirlByID(id)) return prisoner->m_Girl.get();
+        return player_girl(id);
+    }
+
+    bool in_dungeon(const sGirl& girl) { return g_Game->dungeon().GetGirlByID(girl.GetID()) != nullptr; }
+
+    std::string where_is(const sGirl& girl) {
+        if (in_dungeon(girl)) return "your dungeon";
+        return girl.m_Building ? girl.m_Building->name() : std::string("your house");
+    }
+
+    /// Takes the girl out of the player's building or dungeon.
+    std::shared_ptr<sGirl> take_held(sGirl& girl) {
+        if (in_dungeon(girl)) return g_Game->dungeon().RemoveGirl(&girl);
+        return take_from_player(girl);
+    }
+
+    /// She starts with the player: his share of her earnings, and the job of the building.
+    void place_with_player(std::shared_ptr<sGirl> girl, cBuilding& target) {
+        girl->set_default_house_percent();
+        target.add_girl(std::move(girl));
+    }
+}
+
+std::shared_ptr<sGirl> cRivalManager::lose_to_player(cRival& rival, sGirl& girl, bool remember)
+{
+    auto taken = rival.m_Girls.TakeGirl(&girl);
+    if (!taken) return nullptr;
+    // a girl it sold it does not want back
+    if (!remember) return taken;
+    rival.m_LostGirls.push_back(taken->GetID());
+    if (rival.m_LostGirls.size() > MAX_LOST_GIRLS) rival.m_LostGirls.erase(rival.m_LostGirls.begin());
+    return taken;
+}
+
+// --- the player buys a slave ---
+
+std::string cRivalManager::why_not_buy_girl(const cRival& rival, sGirl& girl, const cBuilding* target) const
+{
+    std::string why = poaching::why_not_sell(rival, girl);
+    if (!why.empty()) return why;
+    if (const int weeks = no_deals_weeks()) {
+        return "No rival deals with you for " + std::to_string(weeks) + (weeks == 1 ? " more week" : " more weeks") +
+               ": you broke your word to " + m_BrokenWith + ".";
+    }
+    why = no_room(target);
+    if (!why.empty()) return why;
+    const int price = poaching::sale_price(rival, girl);
+    if (!g_Game->gold().afford((double)price)) return more_gold(price);
+    return {};
+}
+
+std::string cRivalManager::buy_girl(cRival& rival, sGirl& girl, cBuilding& target)
+{
+    if (!why_not_buy_girl(rival, girl, &target).empty()) return {};
+    const int price = poaching::sale_price(rival, girl);
+    const std::string name = girl.FullName();
+    g_Game->gold().slave_cost((double)price);
+    rival.m_Gold += price;
+    rival.m_Attitude.change(poaching::BOUGHT, "your purchases of its girls");
+    place_with_player(lose_to_player(rival, girl, false), target);
+    return "You bought " + name + " from " + rival.m_Name + " for " + std::to_string(price) + " gold. She is in " +
+           target.name() + " now.";
+}
+
+// --- the player's offer to a free girl ---
+
+std::string cRivalManager::why_not_offer(const cRival& rival, const sGirl& girl, int gold, const cBuilding* target) const
+{
+    if (girl.is_slave()) return "She is a slave: buy her, or send a gang for her.";
+    if (rival.m_OfferWeek >= 0 && rival.m_OfferWeek == week_now())
+        return "The girls of " + rival.m_Name + " heard an offer of yours this week. Try again next week.";
+    std::string why = no_room(target);
+    if (!why.empty()) return why;
+    if (gold < 0) return "Offer some gold, or none.";
+    if (!g_Game->gold().afford((double)gold)) return more_gold(gold);
+    return {};
+}
+
+int cRivalManager::offer_chance(sGirl& girl, int gold) const
+{
+    return poaching::offer_chance(girl.happiness(), girl.house(), poaching::player_house_percent(), gold, worth_of(girl));
+}
+
+std::string cRivalManager::make_offer(cRival& rival, sGirl& girl, int gold, cBuilding& target, bool& came)
+{
+    came = false;
+    if (!why_not_offer(rival, girl, gold, &target).empty()) return {};
+    rival.m_OfferWeek = week_now();
+    const std::string name = girl.FullName();
+    if (g_Dice.percent(offer_chance(girl, gold))) {
+        came = true;
+        if (gold > 0) g_Game->gold().misc_debit((double)gold);
+        rival.m_Attitude.offend(poaching::POACHED, "the girls you lured away", rival.is(diplomacy::ECharacter::VENGEFUL));
+        player_hit(rival, -1, "the girls you lured away");
+        rival.m_HitGirls = true;
+        place_with_player(lose_to_player(rival, girl, true), target);
+        return name + " takes your offer" + (gold > 0 ? " of " + std::to_string(gold) + " gold" : std::string()) +
+               " and leaves " + rival.m_Name + ". She works for you in " + target.name() + " now.";
+    }
+    rival.m_Attitude.change(poaching::OFFER_REFUSED, "your offers to its girls");
+    girl.house(std::max(poaching::MIN_RIVAL_HOUSE_PERCENT, girl.house() - poaching::KEEP_SHARE));
+    return name + " turns down your offer. To keep her, " + rival.m_Name + " now takes only " +
+           std::to_string(girl.house()) + "% of her earnings.";
+}
+
+// --- the player's gang takes a girl ---
+
+std::shared_ptr<sGirl> cRivalManager::girl_captured(cRival& rival, sGirl& girl)
+{
+    rival.m_Attitude.offend(poaching::CAPTURED, "the girls your men took", rival.is(diplomacy::ECharacter::VENGEFUL));
+    player_hit(rival, -1, "the girls your men took");
+    rival.m_HitGirls = true;
+    return lose_to_player(rival, girl, true);
+}
+
+// --- the rival takes girls from the player ---
+
+void cRivalManager::poach_week(cRival& rival)
+{
+    const int week = week_now();
+    // the girl it made an offer to decides
+    if (rival.m_PoachGirl != 0 && week > rival.m_PoachWeek) {
+        sGirl* girl = player_girl(rival.m_PoachGirl);
+        const int house_then = rival.m_PoachHouse;
+        rival.m_PoachGirl = 0;
+        if (girl && !girl->is_slave()) {
+            const std::string name = girl->FullName();
+            if (girl->happiness() >= poaching::UNHAPPY_BELOW || girl->house() <= house_then - poaching::LOWER_SHARE) {
+                AddMessage(name + " turned down the offer of " + rival.m_Name + " and stays with you.", EVENT_GOODNEWS);
+            } else {
+                const std::string from = girl->m_Building ? girl->m_Building->name() : std::string("you");
+                auto gone = take_from_player(*girl);
+                if (gone) {
+                    gone->house(std::max(poaching::MIN_RIVAL_HOUSE_PERCENT, house_then - poaching::LOWER_SHARE));
+                    give_girl(rival, std::move(gone));
+                    AddMessage(name + " left " + from + " for " + rival.m_Name + ", who offered her a bigger share "
+                               "of her earnings.", EVENT_DANGER);
+                }
+            }
+        }
+    }
+
+    // a new offer: to the player's best free girl who is unhappy, at most one in POACH_WEEKS weeks
+    if (rival.m_PoachGirl != 0 || rival.is_defeated() || rival.m_InTrouble || rival.at_peace_by_word() ||
+        rival.m_Stance == diplomacy::EStance::RETREAT || player_safe_from(rival) ||
+        rival.num_girls() >= rival.max_girls())
+        return;
+    if (rival.m_PoachWeek >= 0 && week - rival.m_PoachWeek < poaching::POACH_WEEKS) return;
+    std::vector<std::uint64_t> wanted_by_others;
+    for (auto& other : m_Rivals) if (other->m_PoachGirl != 0) wanted_by_others.push_back(other->m_PoachGirl);
+    sGirl* best = nullptr;
+    int best_worth = -1;
+    // it wants a girl who earns her room in its house (stage 5b), or it would let her go again
+    for (sGirl* girl : player_girls([&](sGirl& g) {
+        return !g.is_slave() && g.happiness() < poaching::UNHAPPY_BELOW &&
+               std::find(wanted_by_others.begin(), wanted_by_others.end(), g.GetID()) == wanted_by_others.end() &&
+               rival_girls::net_income(g, rival.m_Class) > 0;
+    })) {
+        const int worth = worth_of(*girl);
+        if (worth > best_worth) {
+            best = girl;
+            best_worth = worth;
+        }
+    }
+    if (!best) return;
+    rival.m_PoachGirl = best->GetID();
+    rival.m_PoachWeek = week;
+    rival.m_PoachHouse = best->house();
+    AddMessage(rival.m_Name + " has made " + best->FullName() + " an offer to work for it. She leaves at the end of "
+               "next week, unless she is happier by then (happiness " + std::to_string(poaching::UNHAPPY_BELOW) +
+               " or more) or you take at least " + std::to_string(poaching::LOWER_SHARE) +
+               " points less of her earnings.", EVENT_WARNING);
+}
+
+bool cRivalManager::take_player_slave(cRival& rival, const std::string& revenge_for)
+{
+    auto slaves = player_girls([](const sGirl& girl) { return girl.is_slave(); });
+    if (slaves.empty()) return false;
+    std::string text = revenge_for;
+    if (sGang* guard = g_Game->gang_manager().GetGangOnMission(MISS_GUARDING)) {
+        sGang theirs = g_Game->gang_manager().GetTempGang(rival.m_Power);
+        theirs.give_potions(10);
+        text += "Your guards meet the men of " + rival.m_Name + ", who came for your slaves.";
+        if (GangBrawl(*guard, theirs) != EFightResult::DEFEAT) {
+            if (theirs.m_Num == 0) rival.m_NumGangs--;
+            text += " They drive them off.";
+            guard->AddMessage(text);
+            AddMessage(text, EVENT_GANG);
+            return true;
+        }
+        if (guard->m_Num == 0) g_Game->gang_manager().RemoveGang(guard);
+        text += " Your men are beaten.";
+    } else {
+        text += "The men of " + rival.m_Name + " came for your slaves, and you had no guard.";
+    }
+    sGirl* girl = slaves[g_Dice % slaves.size()];
+    const std::string name = girl->FullName();
+    const std::string from = girl->m_Building ? girl->m_Building->name() : std::string("your house");
+    auto taken = take_from_player(*girl);
+    if (taken) {
+        taken->house(poaching::RIVAL_HOUSE_PERCENT);
+        give_girl(rival, std::move(taken));
+        text += " They took " + name + " from " + from + ".";
+    }
+    AddMessage(text, EVENT_DANGER);
+    return true;
+}
+
+// --- a cautious rival buys back a girl ---
+
+void cRivalManager::buyback_week(cRival& rival)
+{
+    if (!rival.is(diplomacy::ECharacter::CAUTIOUS) || rival.at_war() || rival.m_InTrouble || buyback_pending() ||
+        rival.m_LostGirls.empty() || rival.num_girls() >= rival.max_girls())
+        return;
+    const int week = week_now();
+    if (rival.m_BuybackWeek >= 0 && week - rival.m_BuybackWeek < poaching::BUYBACK_WEEKS) return;
+    for (std::uint64_t id : rival.m_LostGirls) {
+        sGirl* girl = held_girl(id);
+        if (!girl) continue;
+        const int price = worth_of(*girl);
+        if (rival.m_Gold - price < rival.trouble_line()) return;
+        rival.m_BuybackWeek = week;
+        m_BuybackRival = rival.m_Name;
+        m_BuybackGirl = id;
+        m_BuybackPrice = price;
+        g_Game->PushEvent(events::RIVAL_BUYBACK);
+        return;
+    }
+}
+
+std::string cRivalManager::buyback_text() const
+{
+    if (!buyback_pending()) return {};
+    const sGirl* girl = held_girl(m_BuybackGirl);
+    if (!girl) return {};
+    return m_BuybackRival + " sends word: it wants " + girl->FullName() + " back, and offers " +
+           std::to_string(m_BuybackPrice) + " gold for her. She is in " + where_is(*girl) + " now.";
+}
+
+std::string cRivalManager::buyback_answer(bool sell)
+{
+    const std::string rival_name = m_BuybackRival;
+    const std::uint64_t id = m_BuybackGirl;
+    const int price = m_BuybackPrice;
+    m_BuybackRival.clear();
+    m_BuybackGirl = 0;
+    m_BuybackPrice = 0;
+    cRival* rival = nullptr;
+    for (auto& r : m_Rivals) if (r->m_Name == rival_name && !r->is_defeated()) rival = r.get();
+    sGirl* girl = held_girl(id);
+    if (!rival || !girl) return {};
+    // either way it does not ask for her again
+    auto& lost = rival->m_LostGirls;
+    lost.erase(std::remove(lost.begin(), lost.end(), id), lost.end());
+    const std::string name = girl->FullName();
+    if (!sell) return rival_name + " takes no for an answer.";
+    auto back = take_held(*girl);
+    if (!back) return {};
+    g_Game->gold().slave_sales((double)price);
+    rival->m_Gold -= price;
+    rival->m_Attitude.change(poaching::BUYBACK_THANKS, "you sold its girls back");
+    back->house(poaching::RIVAL_HOUSE_PERCENT);
+    give_girl(*rival, std::move(back));
+    return name + " goes back to " + rival_name + ", and you get " + std::to_string(price) + " gold.";
+}

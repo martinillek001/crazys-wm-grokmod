@@ -137,6 +137,20 @@ const Date& IGame::date() const
     return m_Date;
 }
 
+void IGame::advance_date() {
+    m_Date.day += 7;
+    if (m_Date.day > 30)
+    {
+        m_Date.day -= 30;
+        m_Date.month++;
+        if (m_Date.month > 12)
+        {
+            m_Date.month = 1;
+            m_Date.year++;
+        }
+    }
+}
+
 unsigned IGame::get_weeks_played() const {
     const auto date = this->date();
     const unsigned months = (date.year - 1209) * 12 + (date.month - 1);

@@ -60,6 +60,12 @@ function wm.PatronNo() end
 --- Stage 3b: answers the patron's pending offer or demand (1 yes, 0 no). Returns what happens.
 ---@return string
 function wm.PatronAnswer(yes) end
+--- Stage 5c: the words of a rival's offer to buy back a girl it lost to you, or "" without one.
+---@return string
+function wm.RivalBuybackText() end
+--- Stage 5c: answers the rival's offer (1 sells her back, 0 keeps her). Returns what happens.
+---@return string
+function wm.RivalBuybackAnswer(sell) end
 --- Stage 4b: the words of the question a patron of the theatre asks (an offer, or an evening with his protégée).
 ---@return string
 function wm.TheatrePatronText() end

@@ -222,6 +222,8 @@ public:
     // time keeping
     const Date& date() const;
     unsigned int get_weeks_played() const;
+    /// The date moves on by a week (the end of `NextWeek`; tests use it to let weeks pass without the rest of it).
+    void advance_date();
 
     // prison
     cGirlPool& GetPrison()                { return *m_Prison; }

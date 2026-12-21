@@ -20,6 +20,7 @@
 #include "TownLots.h"
 #include "Takeover.h"
 #include "RivalGirls.h"
+#include "Poaching.h"
 #include "cTariff.h"
 #include "character/cGirlPool.h"
 #include "buildings/cBuildingManager.h"
@@ -218,8 +219,15 @@ void cRivalManager::Update(districts::Counts& player)
         profit = totalincome + totalupkeep;
         income = upkeep = 0;
 
+        // stage 5c: its girls grow as content as its house makes them (Poaching.h)
+        for (int i = 0; i < curr->num_girls(); ++i)
+            if (sGirl* girl = curr->m_Girls.get_girl(i)) poaching::content_week(*girl, curr->m_Class);
+
         // stage 5a: the stance of the week, by what the player did to the rival
         stance_week(*curr);
+        // stage 5c: its offer to a girl of the player, and a cautious rival's offer to buy one back
+        poach_week(*curr);
+        buyback_week(*curr);
         const int at_player = revenge_gangs(*curr);
         // what the revenge says it is for (at war the war says it)
         const std::string revenge_for = curr->at_war() ? std::string()
@@ -234,6 +242,8 @@ void cRivalManager::Update(districts::Counts& player)
             // stage 5a: in revenge the first gangs go for the player, to take his businesses or, if he has none
             // within reach, to hit his assets; the others go where the stance sends them
             const bool revenge = i < at_player;
+            // stage 5c: revenge for its girls comes for the player's slaves
+            if (revenge && curr->m_HitGirls && take_player_slave(*curr, revenge_for)) continue;
             const int missionid = !revenge ? stance_mission(*curr)
                                 : districts::total(reachable(*curr, player)) > 0 && g_Dice.percent(50) ? MISS_EXTORTION
                                 : MISS_SABOTAGE;
@@ -544,6 +554,7 @@ void cRivalManager::Update(districts::Counts& player)
                         if (g_Dice.percent(cG1.m_Stats[STAT_CHARISMA]))    // convince her
                         {
                             girl->remove_status(STATUS_SLAVE);
+                            poaching::welcome(*girl, curr->m_Class);
                             give_girl(*curr, std::move(girl));
                         }
                         else                // try to kidnap her
@@ -553,6 +564,7 @@ void cRivalManager::Update(districts::Counts& player)
                                 case EAttemptCaptureResult::CAPTURED:
                                     girl->set_slave();
                                     girl->set_stat(STAT_HEALTH, 100);
+                                    poaching::welcome(*girl, curr->m_Class);
                                     give_girl(*curr, std::move(girl));
                                     break;
                                 case EAttemptCaptureResult::ESCAPED:
@@ -585,6 +597,7 @@ void cRivalManager::Update(districts::Counts& player)
                         if (auto girl = g_Game->CreateRandomGirl(SpawnReason::CATACOMBS)) {
                             girl->set_slave();
                             girl->set_stat(STAT_HEALTH, 100);
+                            poaching::welcome(*girl, curr->m_Class);
                             give_girl(*curr, std::move(girl));
                         }
                     }
@@ -851,6 +864,20 @@ tinyxml2::XMLElement& cRivalManager::SaveRivalsXML(tinyxml2::XMLElement& elRoot)
             elRival.SetAttribute("HitReason", current->m_HitReason.c_str());
         }
         if (current->m_GangsBeforeHits > 0) elRival.SetAttribute("GangsBeforeHits", current->m_GangsBeforeHits);
+        // stage 5c: girls changing hands
+        if (current->m_HitGirls) elRival.SetAttribute("HitGirls", true);
+        if (current->m_OfferWeek >= 0) elRival.SetAttribute("OfferWeek", current->m_OfferWeek);
+        if (current->m_PoachWeek >= 0) elRival.SetAttribute("PoachWeek", current->m_PoachWeek);
+        if (current->m_PoachGirl != 0) {
+            elRival.SetAttribute("PoachGirl", current->m_PoachGirl);
+            elRival.SetAttribute("PoachHouse", current->m_PoachHouse);
+        }
+        if (!current->m_LostGirls.empty()) {
+            std::string ids;
+            for (std::uint64_t id : current->m_LostGirls) ids += (ids.empty() ? "" : " ") + std::to_string(id);
+            elRival.SetAttribute("LostGirls", ids.c_str());
+        }
+        if (current->m_BuybackWeek >= 0) elRival.SetAttribute("BuybackWeek", current->m_BuybackWeek);
     }
     return elRivalManager;
 }
@@ -922,6 +949,18 @@ bool cRivalManager::LoadRivalsXML(const tinyxml2::XMLElement* pRivalManager)
             current->m_HitDistrict = pRival->IntAttribute("HitDistrict", -1);
             if (const char* reason = pRival->Attribute("HitReason")) current->m_HitReason = reason;
             current->m_GangsBeforeHits = pRival->IntAttribute("GangsBeforeHits", 0);
+            // stage 5c: girls changing hands (an older save has none of it)
+            current->m_HitGirls = pRival->BoolAttribute("HitGirls", false);
+            current->m_OfferWeek = pRival->IntAttribute("OfferWeek", -1);
+            current->m_PoachWeek = pRival->IntAttribute("PoachWeek", -1);
+            current->m_PoachGirl = pRival->Unsigned64Attribute("PoachGirl", 0);
+            current->m_PoachHouse = pRival->IntAttribute("PoachHouse", 0);
+            if (const char* ids = pRival->Attribute("LostGirls")) {
+                std::istringstream in(ids);
+                std::uint64_t id = 0;
+                while (in >> id) current->m_LostGirls.push_back(id);
+            }
+            current->m_BuybackWeek = pRival->IntAttribute("BuybackWeek", -1);
             if (current->m_BrothelName.empty()) current->m_BrothelName = new_brothel_name();
 
             g_LogFile.log(ELogLevel::DEBUG, "loaded rival: ", current->m_Name);
@@ -1313,6 +1352,7 @@ void cRivalManager::player_hit(cRival& rival, int district, const std::string& r
     rival.m_LastHitWeek = g_Game ? (int)g_Game->get_weeks_played() : 0;
     rival.m_HitDistrict = district;
     rival.m_HitReason = reason;
+    rival.m_HitGirls = false;       // stage 5c: the blows on its girls set it again (RivalPoaching.cpp)
     // the gangs it had when the blows began: once they have cost it enough of them, it pulls back
     if (rival.m_GangsBeforeHits <= 0) rival.m_GangsBeforeHits = std::max(0, rival.m_NumGangs);
 }
@@ -1368,7 +1408,8 @@ void cRivalManager::stance_week(cRival& rival)
             break;
         case diplomacy::EStance::RETREAT:
             AddMessage(rival.m_Name + " has lost too many men and pulls the rest back to guard " +
-                       rival.m_BrothelName + ".", EVENT_GOODNEWS);
+                       rival.m_BrothelName + ". It needs gold, and sells you its slaves at their market price: see its "
+                       "girls on the town map.", EVENT_GOODNEWS);
             break;
         default:
             if (before == diplomacy::EStance::REVENGE) {
@@ -1809,6 +1850,7 @@ cRival* cRivalManager::buy_from_market(std::shared_ptr<sGirl>& girl, std::vector
         news += " It sold " + weak->FullName() + " there for " + std::to_string(sale) + " gold.";
         sold.push_back(buyer->m_Girls.TakeGirl(weak));
     }
+    poaching::welcome(*girl, buyer->m_Class);
     give_girl(*buyer, std::move(girl));
     girl.reset();
     m_MarketNews.push_back(std::move(news));

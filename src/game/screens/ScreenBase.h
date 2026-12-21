@@ -716,29 +716,6 @@ namespace screens {
             int m_ShowMoreBtn_id     = -1;
     };
 
-    /// Stage 5b: the girls of a rival's house.
-    class cRivalGirlsScreenBase : public cGameWindow
-    {
-        public:
-            cRivalGirlsScreenBase();
-
-            static std::shared_ptr<cInterfaceWindow> create();
-
-        private:
-            void process() override { };
-            void set_ids() override;
-
-            virtual void setup_callbacks() = 0;
-
-        protected:
-            int m_BackBtn_id         = -1;
-            int m_GirlDescription_id = -1;
-            int m_GirlImage_id       = -1;
-            int m_GirlList_id        = -1;
-            int m_ScreenHeader_id    = -1;
-            int m_SubHeader_id       = -1;
-    };
-
     class cRepertoireScreenBase : public cGameWindow 
     {
         public:
@@ -778,6 +755,33 @@ namespace screens {
             int m_ShowCurrentBtn_id  = -1;
             int m_ShowNextBtn_id     = -1;
             int m_TheatreName_id     = -1;
+    };
+
+    class cRivalGirlsScreenBase : public cGameWindow 
+    {
+        public:
+            cRivalGirlsScreenBase();
+            
+            static std::shared_ptr<cInterfaceWindow> create();
+            
+        private:
+            void process() override { };
+            void set_ids() override;
+            
+            virtual void setup_callbacks() = 0;
+    
+        protected:
+            int m_BackBtn_id         = -1;
+            int m_BuyBtn_id          = -1;
+            int m_DealText_id        = -1;
+            int m_GangBtn_id         = -1;
+            int m_GirlDescription_id = -1;
+            int m_GirlImage_id       = -1;
+            int m_GirlList_id        = -1;
+            int m_OfferBtn_id        = -1;
+            int m_ScreenHeader_id    = -1;
+            int m_SubHeader_id       = -1;
+            int m_TargetBtn_id       = -1;
     };
 
     class cSettingsBase : public cInterfaceWindowXML 

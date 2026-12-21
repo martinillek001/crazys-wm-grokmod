@@ -2,6 +2,8 @@
     <Event Name="customer:no-pay" Script="PunishCustomer.lua" Function="EventNoPay" />
     <Event Name="customer:gambling-cheat" Script="PunishCustomer.lua" Function="EventCheat" />
     <Event Name="rival-lost" Script="RivalLose.lua" Function="Event" />
+    <!-- Stage 5c: a cautious rival offers to buy back a girl it lost to you (see Poaching.h). -->
+    <Event Name="rival:buyback" Script="RivalBuyback.lua" Function="Ask" />
     <!-- Runs once per week, at the end of the week change (after buildings, rivals, bank, etc. have been processed).
          Replace the handler to run custom scripts every week. -->
     <Event Name="next-week" Script="NextWeek.lua" Function="NextWeek" />

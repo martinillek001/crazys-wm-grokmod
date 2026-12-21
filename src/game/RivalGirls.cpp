@@ -14,6 +14,7 @@
  */
 
 #include "RivalGirls.h"
+#include "Poaching.h"
 #include <algorithm>
 #include "IGame.h"
 #include "Takeover.h"
@@ -109,12 +110,21 @@ std::vector<const sGirl*> best(const cGirlPool& girls, establishment::EClass c, 
 std::shared_ptr<sGirl> new_girl(establishment::EClass c, bool slave) {
     // a girl needs the game: its traits and its girl templates
     if (!g_Game) return nullptr;
-    auto girl = g_Game->CreateRandomGirl(slave ? SpawnReason::KIDNAPPED : SpawnReason::RECRUITED);
-    if (!girl) return girl;
-    takeover::train_for_class(*girl, static_cast<int>(c) + 1);
-    if (slave) girl->set_slave();
-    else girl->remove_status(STATUS_SLAVE);
-    girl->set_stat(STAT_HEALTH, 100);
+    const int wanted = static_cast<int>(c) + 1;
+    std::shared_ptr<sGirl> girl;
+    // her body limits what training makes of her (the caps of her skills), so a girl who stays below the grade of the
+    // house makes way for the next one
+    for (int tries = 0; tries < NEW_GIRL_TRIES; ++tries) {
+        girl = g_Game->CreateRandomGirl(slave ? SpawnReason::KIDNAPPED : SpawnReason::RECRUITED);
+        if (!girl) return girl;
+        if (slave) girl->set_slave();
+        else girl->remove_status(STATUS_SLAVE);
+        girl->set_stat(STAT_HEALTH, 100);
+        // stage 5c: her share and her happiness in the house
+        poaching::welcome(*girl, c);
+        takeover::train_for_class(*girl, wanted);
+        if (grade(*girl) >= wanted) break;
+    }
     return girl;
 }
 
