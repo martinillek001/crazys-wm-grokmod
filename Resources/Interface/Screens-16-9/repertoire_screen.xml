@@ -14,16 +14,18 @@
 <Button     Name="PremiereButton"   Label="Open Now" Icon="check" Style="secondary"    XPos="670"  YPos="314"  Width="250"   Height="46"     Transparency="true" Tooltip="Open the play" TooltipText="The play in rehearsal opens this week and the one now playing closes."/>
 
 <Text       Name="OffersHeading"    Text="Plays on Offer"               XPos="14"       YPos="410"      Width="640"     Height="30"     FontSize="22" />
+<Button     Name="ChooseButton"     Label="Rehearse This" Icon="check" Style="secondary" XPos="670" YPos="396"  Width="250"   Height="46"     Transparency="true" Tooltip="Rehearse this play" TooltipText="The play becomes the next one; a play in rehearsal is dropped."/>
 <ListBox    Name="OffersList"                                           XPos="14"       YPos="446"      Width="906"     Height="220"    FontSize="17"       RowHeight="30"      Border="1"          Events="true"      Multi="false"   ShowHeaders="true"   HeaderDiv="true"   HeaderClicksSort="false"   >
 <Column     Name="Genre"            Header="Genre"                      Offset="0"  />
 <Column     Name="Title"            Header="Title"                      Offset="190"  />
-<Column     Name="Roles"            Header="Roles"                      Offset="500"  />
-<Column     Name="Content"          Header="Content"                    Offset="570"  />
-<Column     Name="Work"             Header="Difficulty"                 Offset="680"  />
-<Column     Name="Effects"          Header="Effects"                    Offset="790"  />
+<Column     Name="Roles"            Header="Roles"                      Offset="470"  />
+<Column     Name="Content"          Header="Content"                    Offset="535"  />
+<Column     Name="Work"             Header="Difficulty"                 Offset="630"  />
+<Column     Name="Effects"          Header="Effects"                    Offset="730"  />
+<Column     Name="Takings"          Header="Takings"                    Offset="810"  />
 </ListBox>
-<Text       Name="OfferTxt"         Text=""                             XPos="14"       YPos="676"      Width="906"     Height="130"    FontSize="17" />
-<Button     Name="ChooseButton"     Label="Rehearse This" Icon="check" Style="secondary" XPos="14"  YPos="816"  Width="280"   Height="46"     Transparency="true" Tooltip="Rehearse this play" TooltipText="The play becomes the next one; a play in rehearsal is dropped."/>
+<!-- the overview (stage 4d): Takings is the first week with your best cast, less the licence -->
+<Text       Name="OfferTxt"         Text=""                             XPos="14"       YPos="676"      Width="906"     Height="190"    FontSize="17" />
 
 <!-- the patrons (stage 4b) -->
 <Text       Name="PatronsHeading"   Text="Patrons"                      XPos="14"       YPos="872"      Width="640"     Height="30"     FontSize="22" />

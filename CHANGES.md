@@ -93,6 +93,77 @@ Willingness, growth, performance and earnings of the jobs, as decided in the job
 * **Measurements.** `WhoreMasterTest -tc="measure the earnings curve of the jobs" --no-skip` prints the earnings of
   every brothel job at E, C and A; `WM_YIELD_WEEKS=50` runs the yield measurement over a year.
 
+## Rebuild, stage 4d: the overview and the balance of the theatre
+The last stage of the theatre in the study ("Přehled a vyvážení"): an overview of the genres and the patrons where
+the player chooses the next play, the actresses learn what their genre asks, and the numbers measured against the
+brothel.
+
+### The overview
+The study put the overview in place of the market research of the film studio. That screen went with the studio in
+stage 4a, and a screen of its own would show the genres apart from the offers they are chosen from, so the overview is
+in the repertoire screen, where the next play is chosen:
+* **Takings** (Gold in the 4:3 layout), a new column of the plays on offer: what the play would take in its first
+  week, less the licence of a sex genre. It plays with the best actresses of the theatre for its roles (as Auto Cast
+  picks them), the crew on its jobs, the fame and the hall as they are now, fully rehearsed, with no review and nobody
+  refusing (`sTheatre::estimate`). With rested girls who do not refuse it matches the first week (a test checks it).
+* The text of an offer adds the grade of that cast, the seats it would sell of the hall, the ticket, the gold of the
+  first week, how fast the interest falls, and whether the hall would be under half full (the theatre loses fame) or
+  full (it gains fame).
+* It names the patrons of the theatre who love the genre and those who cannot sit through it (a patron rates a genre
+  beyond his limit -50 a week and soon leaves), and counts the patrons who may still come: those who love it and
+  those who sit through it (`cBoard::could_come`).
+* **Rehearse This** moved beside the heading of the offers, so the text of the offer has room.
+
+### The actresses learn their genre
+An actress learned by the old random gains of the job: performance, charisma and confidence, whatever she played, so a
+bacchanalia never taught her group sex. She now learns by practice like the girls of the brothel (`practice::`, stage
+2-0): each role in `Actress.xml` names what it teaches, the main skill quickly up to 90 and the others slowly up to
+70, by day at the rehearsals and at night on the stage. Beauty is not learned.
+
+| Genre | Main skill | Slowly |
+|---|---|---|
+| Farce | Performance | Charisma, Agility |
+| Enchanted Romance | Performance | Refinement |
+| Burlesque | Strip | Performance |
+| Tableaux Vivants | Lesbian | Confidence |
+| Bacchanalia | Group | Normal sex, Performance |
+| Boudoir Play | Performance | Normal sex, Oral |
+
+`cJobGains::apply` takes the extra practice of the shift, which a job gives through `cBasicJob::shift_practice`; a
+`<Practice>` list is read by `practice::load`, also inside a `Role`.
+
+### Measured, and why the numbers of the genres stay
+Nine random slaves recruited at 20 (as in the measurement of the brothels of stage R2), 8 runs of 30 weeks, the
+profit of the building a week in weeks 1-10 / 11-20 / 21-30. In the theatre: the crew by what each job needs most,
+five actresses, a fresh play of the genre every 12 weeks (`theatre measurement: the theatre against the brothel`):
+
+| | girls tire (`WM_TIRED`) | healed each week |
+|---|---|---|
+| Brothel, harbour dive | 110 / 32 / -22 | 673 / 1428 / 2112 |
+| Brothel, townhouse | 266 / 315 / 317 | 898 / 1842 / 2736 |
+| Brothel, noble salon | 247 / 296 / 274 | 985 / 2185 / 3211 |
+| Theatre, farce | -152 / -108 / -56 | -153 / -101 / -16 |
+| Theatre, romance | -159 / -142 / -112 | -158 / -128 / -94 |
+| Theatre, burlesque | -66 / 38 / 104 | -71 / 101 / 247 |
+| Theatre, tableaux vivants | 367 / 425 / 476 | 401 / 384 / 502 |
+| Theatre, bacchanalia | -306 / -243 / -220 | -306 / -235 / -139 |
+| Theatre, boudoir play | -340 / -288 / -242 | -343 / -283 / -198 |
+
+* Where the girls tire, a brothel of the townhouse or the salon makes 250 to 320 a week, close to the +415 / +464 of
+  the study (which had a matron). Healed each week the brothel makes three to ten times as much: its whores are held
+  back by tiredness, the jobs of the theatre hardly tire. So the theatre is compared with the first column.
+* Fresh recruits are poor actresses (grade E and D). The tableaux vivants (beauty first) earn more than the brothel from
+  the first week; the burlesque pays from the second third of the run, as the actresses learn to strip. Farce and
+  romance lose money until the cast reaches grade C and B, and the sex genres until it has the skills of sex, as the
+  study meant: a new theatre starts with nudity or with better actresses. So the thresholds, pools and prices of the
+  genres stay.
+* Before the actresses learned their genre, the burlesque lost money all 30 weeks (-100 / -83 / -43) and the sex genres
+  did not improve (about -320 in the last third).
+* A theatre less than half full loses 1 fame a week: with fresh recruits every genre but the tableaux ends at fame 0
+  (the tableaux at 11), and fame 0 reaches 29 % fewer spectators than the 20 of a new theatre. This stays as the study
+  set it; the overview now warns when a play would leave the hall under half full.
+* The theatre is dark 1 to 3 weeks of 30, when the lead does not play and the play has no understudy.
+
 ## Rebuild, stage 4c: censorship and the incidents of the theatre
 The church and the city hall now watch the erotic plays, and four incidents bring the theatre to life, as the study of
 the theatre proposed (chapters "Cenzura" and "Události"). The overview of the genres and the tuning of the numbers come

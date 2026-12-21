@@ -28,6 +28,7 @@
 #include "buildings/cBuildingManager.h"
 #include "buildings/theatre/cTheatre.h"
 #include "character/sGirl.h"
+#include "character/cGirlPool.h"
 #include "jobs/cBasicJob.h"
 #include "jobs/cJobManager.h"
 #include "interface/CGraphics.h"
@@ -438,6 +439,82 @@ TEST_CASE("theatre: without a director nothing is rehearsed; without its lead th
     CHECK(theatre.current()->Weeks == 0);
 }
 
+// stage 4d: the actress practises the genre she plays, as the girls of the brothel practise their work
+TEST_CASE("theatre: an actress learns what the genre of her play asks") {
+    for (EGenre g : {EGenre::FARCE, EGenre::BURLESQUE}) {
+        const std::string name = genre(g).Name;
+        CAPTURE(name);
+        test_game::sHeadlessGame game;
+        auto& theatre = add_theatre();
+        g_Game->gold().misc_credit(20000);
+        stage_girl(theatre, JOB_DIRECTOR, 60, "Director");
+        std::vector<std::shared_ptr<sGirl>> cast;
+        for (int i = 0; i < 3; ++i) cast.push_back(stage_girl(theatre, JOB_ACTRESS, 20, "Actress"));
+        REQUIRE(theatre.choose_offer(offer_of(theatre, g)));
+        theatre.next()->Roles = 3;
+        theatre.auto_cast(*theatre.next());
+        theatre.next()->Rehearsed = 100;
+        theatre.premiere();
+        const sGirl& lead = *cast[0];
+        const int strip = lead.get_skill(SKILL_STRIP), performance = lead.get_skill(SKILL_PERFORMANCE);
+        for (int week = 0; week < 4; ++week) {
+            rest(theatre);
+            g_Game->NextWeek();
+            REQUIRE(theatre.last_week().Played);
+        }
+        const int strip_gain = lead.get_skill(SKILL_STRIP) - strip;
+        const int performance_gain = lead.get_skill(SKILL_PERFORMANCE) - performance;
+        MESSAGE(name, ": strip +", strip_gain, ", performance +", performance_gain, " in four weeks");
+        if (g == EGenre::FARCE) {
+            CHECK(strip_gain <= 0);             // a farce teaches no stripping (an unused skill may fade)
+            CHECK(performance_gain >= 4);       // its main skill: 1.5 a night while she is bad at it
+        } else {
+            CHECK(strip_gain >= 4);             // the main skill of the burlesque
+            CHECK(performance_gain < strip_gain);
+        }
+    }
+}
+
+// stage 4d: the overview of the repertoire screen; with girls who are rested and do not refuse it is about the first
+// week
+TEST_CASE("theatre: the estimate of an offer is what its first week brings") {
+    test_game::sHeadlessGame game;
+    auto& theatre = add_theatre();
+    g_Game->gold().misc_credit(20000);
+    stage_girl(theatre, JOB_DIRECTOR, 60, "Director");
+    stage_girl(theatre, JOB_HERALD, 60, "Herald");
+    stage_girl(theatre, JOB_LIGHTING, 60, "Light");
+    stage_girl(theatre, JOB_STAGEHAND, 60, "Hand");
+    for (int i = 0; i < 5; ++i) stage_girl(theatre, JOB_ACTRESS, 40 + 10 * i, "Actress");
+
+    const int index = offer_of(theatre, EGenre::FARCE);
+    sPlay offer = theatre.offers()[index];
+    const sShowResult estimate = theatre.estimate(offer);
+    CHECK(estimate.Spectators > 0);
+    CHECK(estimate.Capacity == START_SEATS * EVENINGS);
+
+    REQUIRE(theatre.choose_offer(index));
+    theatre.auto_cast(*theatre.next());
+    theatre.next()->Rehearsed = 100;
+    theatre.premiere();
+    rest(theatre);
+    g_Game->NextWeek();
+    REQUIRE(theatre.last_week().Played);
+    const sShowResult& real = theatre.last_week().Show;
+    MESSAGE("estimated ", estimate.Spectators, " spectators and ", estimate.Revenue, " gold; the week had ",
+            real.Spectators, " and ", real.Revenue);
+    // the events of the shifts may move a performance a little
+    CHECK(real.Quality == doctest::Approx(estimate.Quality).epsilon(0.05));
+    CHECK(real.Spectators == doctest::Approx(estimate.Spectators).epsilon(0.1));
+    CHECK(real.Revenue == doctest::Approx(estimate.Revenue).epsilon(0.1));
+
+    // a weaker cast is worth less
+    theatre.girls().apply([](sGirl& girl) {
+        if (girl.m_NightJob == JOB_ACTRESS) girl.set_skill(SKILL_PERFORMANCE, 10);
+    });
+    CHECK(theatre.estimate(offer).Revenue < estimate.Revenue);
+}
+
 TEST_CASE("theatre: saving and loading keeps the hall, the plays and their casts") {
     test_game::sHeadlessGame game;
     auto& theatre = add_theatre();
@@ -620,6 +697,11 @@ TEST_CASE("theatre: the repertoire screen casts the plays and chooses the next o
         REQUIRE(offer_txt);
         CHECK(offer_txt->GetText().find("The church minds it: 2 of its standing a week") != std::string::npos);
         CHECK(offer_txt->GetText().find("only from a standing of 0, now -5") != std::string::npos);
+        // the overview (stage 4d): the first week with the best cast, the patrons who mind the genre
+        CHECK(offer_txt->GetText().find("and your crew: about ") != std::string::npos);
+        CHECK(offer_txt->GetText().find("(less 150 for the licence)") != std::string::npos);
+        CHECK(offer_txt->GetText().find("Your patrons: Baron Evander Sallow and Dame Hester Lark cannot sit through "
+                                        "it.") != std::string::npos);
         CHECK(ui.widget("ChooseButton")->IsDisabled());
         ui.save("theatre_repertoire_licence" + suffix);
         f.change_tenths(factions::EFaction::CITY_HALL, -f.tenths(factions::EFaction::CITY_HALL), "test");
@@ -649,8 +731,14 @@ TEST_CASE("theatre: the repertoire screen casts the plays and chooses the next o
     CHECK(next.Cast[0] == actresses[pick]->GetID());
     ui.save("theatre_repertoire_cast" + suffix);
 
-    // an offer chosen becomes the next play, cast at once
+    // an offer chosen becomes the next play, cast at once; a patron of the farce loves it
     ui.screen->SetSelectedItemInList(ui.screen->get_id("OffersList"), offer_of(*ui.theatre, EGenre::FARCE));
+    {
+        auto* offer_txt = dynamic_cast<cTextItem*>(ui.widget("OfferTxt"));
+        REQUIRE(offer_txt);
+        CHECK(offer_txt->GetText().find("Your patrons: Dame Hester Lark loves it.") != std::string::npos);
+        CHECK(offer_txt->GetText().find("Of those who may still come, ") != std::string::npos);
+    }
     ui.save("theatre_repertoire_offer" + suffix);
     ui.click(ui.widget("ChooseButton"));
     REQUIRE(ui.theatre->next());
@@ -1251,7 +1339,8 @@ TEST_CASE("theatre censorship: a week of nudity costs the church half a point of
         auto run = running_theatre(g, 70);
         set_standing(factions::EFaction::CHURCH, 0);
         play_week(*run.Theatre);
-        CAPTURE(genre(g).Name);
+        const std::string name = genre(g).Name;
+        CAPTURE(name);
         CHECK(run.Theatre->last_week().Church == genre(g).ChurchTenths);
         // the standing began the week at 0, so it did not drift; the girls do not go to church
         CHECK(g_Game->factions().tenths(factions::EFaction::CHURCH) == -genre(g).ChurchTenths);
@@ -2004,5 +2093,117 @@ TEST_CASE("theatre measurement: censorship and the incidents" * doctest::skip())
                     with.Reviews[2], "), crystals ", with.Incidents[1], ", admirer ", with.Incidents[2],
                     ", jealousy ", with.Incidents[3]);
         }
+    }
+}
+
+// Stage 4d: the theatre against the brothel. Nine random slaves (recruited at 20, as in the measurement of the brothels
+// of stage R2) work 30 weeks in a brothel of each class (four whores, a masseuse, a stripper, a barmaid and two
+// cleaners) or in a new theatre (a director, a herald, a lighting girl and a stagehand by what each job needs most,
+// five actresses; a fresh play of the genre every 12 weeks, fully rehearsed). It prints the profit of the building a
+// week in the first, second and last third of the run, averaged over WM_RUNS runs (8).
+// The girls are healed and rested each week, unless WM_TIRED is set: then the brothel earns a third as much at the start
+// and a tenth by the end (its girls tire), the theatre about as much. Run with --no-skip.
+TEST_CASE("theatre measurement: the theatre against the brothel" * doctest::skip()) {
+    const int runs = weeks_from_env(8);
+    constexpr int WEEKS = 30;
+    const auto recruit = [](cBuilding& building, JOBS job) {
+        auto girl = g_Game->girl_pool().CreateRandomGirl(SpawnReason::RECRUITED, 20);
+        REQUIRE(girl);
+        g_Game->girl_pool().TakeGirl(girl.get());
+        girl->set_stat(STAT_OBEDIENCE, 80);
+        girl->set_stat(STAT_PCLOVE, 30);
+        girl->set_stat(STAT_HEALTH, 100);
+        girl->set_stat(STAT_TIREDNESS, 0);
+        girl->set_slave();
+        girl->m_AccLevel = 1;
+        auto* her = girl.get();
+        building.add_girl(girl);
+        her->m_DayJob = her->m_NightJob = job;
+        return her;
+    };
+    const bool tired = std::getenv("WM_TIRED") != nullptr;
+    const auto heal = [tired](cBuilding& building) {
+        if (tired) return;
+        building.girls().apply([](sGirl& girl) {
+            girl.set_stat(STAT_HEALTH, 100);
+            girl.set_stat(STAT_TIREDNESS, 0);
+        });
+    };
+    const auto week = [&](cBuilding& building) {
+        heal(building);
+        g_Game->NextWeek();
+        scripting::answer_headless_dialogs();
+        return building.m_Finance.total_profit();
+    };
+    struct sRun {
+        double Profit[WEEKS] = {};
+        double Spectators = 0, Dark = 0, Fame = 0;
+    };
+    const auto report = [&](const std::string& what, const sRun& r, bool theatre) {
+        double thirds[3] = {};
+        for (int w = 0; w < WEEKS; ++w) thirds[w * 3 / WEEKS] += r.Profit[w] / (WEEKS / 3) / runs;
+        MESSAGE(what, ": ", static_cast<int>(thirds[0]), " / ", static_cast<int>(thirds[1]), " / ",
+                static_cast<int>(thirds[2]), " gold a week (weeks 1-10 / 11-20 / 21-30)");
+        if (theatre) {
+            MESSAGE("    ", static_cast<int>(r.Spectators / WEEKS / runs), " spectators a week, ", r.Dark / runs,
+                    " weeks dark; the fame of the theatre at the end ", static_cast<int>(r.Fame / runs));
+        }
+    };
+    // the theatre with its nine girls: the crew by what each job needs most, the others act
+    const auto play_theatre = [&](sTheatre& theatre, std::vector<sGirl*> girls, EGenre g, sRun& r) {
+        const auto take_best = [&](JOBS job, auto score) {
+            auto best = std::max_element(girls.begin(), girls.end(),
+                                         [&](sGirl* a, sGirl* b) { return score(*a) < score(*b); });
+            (*best)->m_DayJob = (*best)->m_NightJob = job;
+            girls.erase(best);
+        };
+        for (sGirl* girl : girls) girl->m_DayJob = girl->m_NightJob = JOB_ACTRESS;
+        take_best(JOB_LIGHTING, [](const sGirl& girl) { return girl.get_skill(SKILL_MAGIC); });
+        take_best(JOB_DIRECTOR, [](const sGirl& girl) { return girl.intelligence() + girl.charisma(); });
+        take_best(JOB_HERALD, [](const sGirl& girl) { return girl.charisma() + girl.get_skill(SKILL_PERFORMANCE); });
+        take_best(JOB_STAGEHAND, [](const sGirl& girl) { return girl.strength() + girl.get_skill(SKILL_CRAFTING); });
+        for (int w = 0; w < WEEKS; ++w) {
+            if (w % 12 == 0) {
+                REQUIRE(theatre.choose_offer(offer_of(theatre, g)));
+                theatre.auto_cast(*theatre.next());
+                theatre.next()->Rehearsed = 100;
+                theatre.premiere();
+            }
+            r.Profit[w] += week(theatre);
+            if (theatre.last_week().Played) r.Spectators += theatre.last_week().Show.Spectators;
+            else if (!theatre.last_week().Suspended) r.Dark += 1;
+        }
+        r.Fame += theatre.m_Fame;
+    };
+
+    for (int c = 0; c < establishment::NUM_CLASSES; ++c) {
+        sRun r;
+        for (int run = 0; run < runs; ++run) {
+            g_Dice.seed(7919u * (run + 1));
+            test_game::sHeadlessGame game;
+            cBuilding& brothel = *game.brothel;
+            for (int i = 0; i < 4; ++i) recruit(brothel, JOB_WHOREBROTHEL);
+            for (JOBS job : {JOB_MASSEUSE, JOB_BROTHELSTRIPPER, JOB_BROTHELBARMAID, JOB_CLEANING, JOB_CLEANING}) {
+                recruit(brothel, job);
+            }
+            brothel.set_brothel_class(static_cast<establishment::EClass>(c));
+            for (int w = 0; w < WEEKS; ++w) r.Profit[w] += week(brothel);
+        }
+        report(std::string("brothel, ") + establishment::class_data(static_cast<establishment::EClass>(c)).Name, r,
+               false);
+    }
+
+    for (EGenre g : ALL_GENRES) {
+        sRun r;
+        for (int run = 0; run < runs; ++run) {
+            g_Dice.seed(7919u * (run + 1));
+            test_game::sHeadlessGame game;
+            g_Game->gold().misc_credit(100000);
+            auto& theatre = add_theatre();
+            std::vector<sGirl*> girls;
+            for (int i = 0; i < 9; ++i) girls.push_back(recruit(theatre, JOB_ACTRESS));
+            play_theatre(theatre, girls, g, r);
+        }
+        report(std::string("theatre, ") + genre(g).Name, r, true);
     }
 }

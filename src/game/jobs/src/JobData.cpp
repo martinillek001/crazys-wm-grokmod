@@ -109,7 +109,7 @@ void cJobPerformance::load(const tinyxml2::XMLElement& source, const std::string
     }
 }
 
-void cJobGains::apply(cGirlShift& shift) const {
+void cJobGains::apply(cGirlShift& shift, const std::vector<sPractice>& extra) const {
     auto& girl = shift.girl();
 
     // Improve stats
@@ -123,7 +123,7 @@ void cJobGains::apply(cGirlShift& shift) const {
     if (girl.has_active_trait(traits::QUICK_LEARNER))        { xp += 3; learner = QUICK; }
     else if (girl.has_active_trait(traits::SLOW_LEARNER))    { xp -= 3; learner = SLOW; }
 
-    if(XP <= 0 && Gains.empty() && Practice.empty()) {
+    if(XP <= 0 && Gains.empty() && Practice.empty() && extra.empty()) {
         // a job without gains (it trains in its own code), only the traits
         gain_traits(shift);
         return;
@@ -200,7 +200,7 @@ void cJobGains::apply(cGirlShift& shift) const {
         }
     }
 
-    for(auto& entry : Practice) {
+    const auto practise = [&](const sPractice& entry) {
         int amount = practice::apply(girl, entry.Target, entry.Main, shift.rng());
         shift.data().DebugMessage << " Practice " << get_stat_skill_name(entry.Target) << ": +"
                                   << practice::expected_gain(girl, entry.Target, entry.Main) << " -> " << amount << "\n";
@@ -211,7 +211,9 @@ void cJobGains::apply(cGirlShift& shift) const {
             }
             shift.data().EventMessage << "\n";
         }
-    }
+    };
+    for(const auto& entry : Practice) practise(entry);
+    for(const auto& entry : extra) practise(entry);
 
     gain_traits(shift);
 }
@@ -277,6 +279,21 @@ namespace practice {
         int room = limit(girl, target, main) - base_value(girl, target);
         if(room <= 0) return 0.0;
         return std::min(curve.MaxGain, curve.Rate * room / 100.0) * multiplier(girl, target);
+    }
+
+    std::vector<sPractice> load(const tinyxml2::XMLElement& source) {
+        std::vector<sPractice> result;
+        for(const auto& practice_el : IterateChildElements(source, "Practice")) {
+            sPractice entry;
+            if(practice_el.Attribute("Skill")) {
+                entry.Target = get_skill_id(GetStringAttribute(practice_el, "Skill"));
+            } else {
+                entry.Target = get_stat_id(GetStringAttribute(practice_el, "Stat"));
+            }
+            entry.Main = practice_el.BoolAttribute("Main", false);
+            result.push_back(entry);
+        }
+        return result;
     }
 
     int apply(sGirl& girl, StatSkill target, bool main, cRng& rng) {
@@ -424,16 +441,7 @@ void cJobGains::load(const tinyxml2::XMLElement& source) {
     }
 
     // growth by practice: <Practice Skill="Service" Main="true"/>, <Practice Stat="Charisma"/>
-    for(const auto& practice_el : IterateChildElements(source, "Practice")) {
-        sPractice entry;
-        if(practice_el.Attribute("Skill")) {
-            entry.Target = get_skill_id(GetStringAttribute(practice_el, "Skill"));
-        } else {
-            entry.Target = get_stat_id(GetStringAttribute(practice_el, "Stat"));
-        }
-        entry.Main = practice_el.BoolAttribute("Main", false);
-        Practice.push_back(entry);
-    }
+    Practice = practice::load(source);
 
     for(const auto& stat_skill : IterateChildElements(source, "Skill")) {
         float weight = stat_skill.FloatAttribute("Weight", 1.0);
