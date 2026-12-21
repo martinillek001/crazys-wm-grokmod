@@ -252,10 +252,9 @@ namespace law {
     /// Whether she would testify against the player: the law protects her and she has something to tell.
     bool will_testify(const sGirl& girl);
     /// She is out of the player's hands alive (escaped, set free by the guard, sold, given to the court): she tells
-    /// the guard what was done to her, and her record is cleared. Returns whether she did. A girl the guard sets free
-    /// in a raid raises no suspicion (`suspicion` false): the guard is in the house already and knows; what she tells
-    /// goes to the standing of the guard and the city hall, and is evidence for the court.
-    bool testify(sGirl& girl, bool suspicion = true);
+    /// the guard what was done to her, and her record is cleared. Returns whether she did. (A slave the player sets
+    /// free does not: setting a slave free never hurts him.)
+    bool testify(sGirl& girl);
     /// She becomes a lawful slave from the market: the brand is forgotten, and with it her record.
     void forget_brand(sGirl& girl);
     /// She is set free: her brand and her record are forgotten (setting a slave free never hurts you).

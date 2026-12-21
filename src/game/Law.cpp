@@ -259,7 +259,7 @@ int search(std::stringstream& ss) {
         (slave ? slaves : prisoners).push_back(taken->FullName());
         // she is free, and tells the guard what was done to her
         taken->remove_status(STATUS_SLAVE);
-        testify(*taken, false);
+        testify(*taken);
         forget_brand(*taken);
         taken->m_DayJob = taken->m_NightJob = JOB_RESTING;
         g_Game->girl_pool().AddGirl(std::move(taken));
@@ -597,20 +597,18 @@ bool will_testify(const sGirl& girl) {
     return protected_by_law(girl) && girl.m_Victim.any();
 }
 
-bool testify(sGirl& girl, bool suspicion) {
+bool testify(sGirl& girl) {
     if (!will_testify(girl)) return false;
-    sTestimony cost = testimony_cost(girl);
-    if (!suspicion) cost.Suspicion = 0;
-    if (cost.Suspicion > 0) g_Game->player().suspicion(cost.Suspicion, "testimony");
+    const sTestimony cost = testimony_cost(girl);
+    g_Game->player().suspicion(cost.Suspicion, "testimony");
     g_Game->player().crimes().TestimonyWeek = current_week();      // evidence for the court
     auto& f = g_Game->factions();
     f.change(factions::EFaction::GUARD, cost.Guard, "testimonies");
     f.change(factions::EFaction::CITY_HALL, cost.CityHall, "testimonies");
     girl.m_Victim.clear();
     std::stringstream ss;
-    ss << girl.FullName() << " is out of your hands and tells the guard what was done to her.";
-    if (cost.Suspicion > 0) ss << " Suspicion " << signed_text(cost.Suspicion) << ",";
-    ss << " guard " << cost.Guard;
+    ss << girl.FullName() << " is out of your hands and tells the guard what was done to her. Suspicion "
+       << signed_text(cost.Suspicion) << ", guard " << cost.Guard;
     if (cost.CityHall != 0) ss << ", city hall " << cost.CityHall;
     ss << ".";
     g_Game->push_message(ss.str(), COLOR_WARNING);

@@ -387,10 +387,9 @@ TEST_CASE("crimes: a raid frees the girls held against their will, and they test
     CHECK(g_Game->dungeon().GetGirlPos(&captured) >= 0);
     CHECK(g_Game->gold().ival() == gold - taken * law::CONFISCATION_FINE);
     CHECK(ss.str().find("held against") != std::string::npos);
-    // each testifies: 5 with the guard for the kidnapping besides the 5 for the find. The guard is in the house
-    // already, so no suspicion: what they tell is evidence for the court.
+    // each testifies: 12 suspicion, and 5 with the guard for the kidnapping besides the 5 for the find
     CHECK(game.sink->has_message_containing("tells the guard"));
-    CHECK(suspicion() == 0);
+    CHECK(suspicion() == std::min(100, 12 * taken));
     CHECK(standing(EFaction::GUARD) == std::max(-100, -10 * taken));
     CHECK(standing(EFaction::CITY_HALL) == 0);
     CHECK(law::court_evidence());

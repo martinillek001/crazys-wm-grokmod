@@ -133,9 +133,8 @@ when a victim testifies. All numbers are in `Law.h`.
 * **Her record**: what was done to a girl while the law protected her (kidnapped, tortures, forced sex, the brand) is
   saved with her. She **testifies** when she gets out of your hands alive: she runs away (also from the torture or the
   brand), a raid sets her free, you sell her without papers or give her to the court. This replaces the suspicion of
-  an escape (+15) and of an informer (+10) for her; after it, her record is clear. A girl set free in a raid raises no
-  suspicion: the guard is in the house already. Killing a witness always costs more than her testimony (a test checks
-  every record).
+  an escape (+15) and of an informer (+10) for her; after it, her record is clear. Only a slave you set free yourself
+  does not testify. Killing a witness always costs more than her testimony (a test checks every record).
 * **The unregistered brand** is a temporary trait for 26 weeks. Then nobody remembers that she was ever free: she
   counts as a lawful slave and her record is forgotten. Papers from the slave market end it at once. A slave without
   papers from an older save gets the full 26 weeks.
@@ -151,20 +150,21 @@ when a victim testifies. All numbers are in `Law.h`.
 
 | Profile | Suspicion | Raids | Courts (runs with one) | Guard, weeks 13/26/52 | City hall, weeks 13/26/52 | Weeks hostile or worse (guard) |
 |---|---|---|---|---|---|---|
-| a) cruel: a free girl kidnapped every 2 weeks, tortured, branded after the 3rd torture | 35 | 16 | 1.2 (22 of 32) | -74 / -92 / -91 | -51 / -85 / -91 | 46 |
-| b) as a, 200 gold a week to the captain | 43 | 8 | 2.7 (32 of 32) | -15 / -59 / -73 | -46 / -90 / -92 | 37 |
-| b2) as b, a girl every 4 weeks | 33 | 4.5 | 0.06 (2 of 32) | 17 / 17 / -7 | -24 / -39 / -60 | 7 |
-| b4) as b2, with papers after the brand | 33 | 4.2 | 0 | 19 / 28 / 26 | -23 / -33 / -44 | 0 |
+| a) cruel: a free girl kidnapped every 2 weeks, tortured, branded after the 3rd torture | 38 | 17 | 5.7 (32 of 32) | -74 / -94 / -92 | -56 / -93 / -92 | 46 |
+| b) as a, 200 gold a week to the captain | 46 | 8 | 4.2 (32 of 32) | -22 / -63 / -79 | -51 / -89 / -93 | 36 |
+| b2) as b, a girl every 4 weeks | 38 | 4.7 | 0.9 (23 of 32) | 17 / 19 / -22 | -24 / -39 / -71 | 8 |
+| b4) as b2, with papers after the brand | 36 | 3.9 | 0.03 (1 of 32) | 18 / 27 / 28 | -23 / -33 / -45 | 0 |
 | c) slaver: slaves from the market, one tortured a week | 0 | 0 | 0 | -1 / -2 / -2 | 0 / 0 / 0 | 0 |
-| d) murderer: a free girl dead every 8 weeks | 26 | 5.2 | 0 | -49 / -82 / -83 | -49 / -82 / -83 | 52 |
+| d) murderer: a free girl dead every 8 weeks | 25 | 5.3 | 0 | -49 / -82 / -83 | -49 / -82 / -83 | 52 |
 
   A single death keeps the guard and the city hall hostile for 8 weeks, a second one 8 weeks later makes them enemies
   (-60). Changed from the study after the measurement: a death costs -36 with the guard and the city hall (the study
   had -30 and -25: with 5% fading a week, two deaths 8 weeks apart left them at -50 and -42); torture and forced sex
-  raise the suspicion by 3 and the brand by 6 (the study had 5, 4 and 10: even at a girl a month, a cruel player who
-  bribed the captain went to court in 7 runs of 8); a girl set free in a raid raises no suspicion (her testimony fed
-  the next raid). The cruel pace of a girl every 2 weeks goes to court even with the captain's bribe: the bribe
-  means fewer raids, so the suspicion climbs higher and the raids that come more often end in court.
+  raise the suspicion by 3 and the brand by 6 (the study had 5, 4 and 10). A cruel player who bribes the captain
+  stays out of court at a girl a month if he buys papers after the brand (b4); without papers, the girls a raid sets
+  free testify and the next raid often ends in court (b2). The pace of a girl every 2 weeks goes to court several
+  times a year, the bribe or not: the bribe means fewer raids, so the suspicion, which only the weekly tenth, a raid
+  (-10) and a court (down to 20) lower, stays higher, and the raids that come more often find it above 60.
 
 ## Rebuild, stage 3b (part 1): the factions, the guard and the city hall
 As decided in the study of stage 3b (answers of 21 December). Saves become format 7. The church, the nobility with
