@@ -60,6 +60,7 @@ set(SRC cEvents.cpp
         Factions.cpp
         Patrons.cpp
         TownEvents.cpp
+        Districts.cpp
         Moneylender.cpp
         Establishment.cpp
         TownLots.cpp
@@ -168,6 +169,7 @@ add_executable(WhoreMasterTest EXCLUDE_FROM_ALL ${AllWmObjects} unittest.cpp ../
         Stage3bDungeonTests.cpp
         Stage3bPatronTests.cpp
         Stage3bTownEventTests.cpp
+        Stage3cDistrictTests.cpp
         Stage1FixesTests.cpp
         Stage2aTests.cpp
         Stage2bTests.cpp

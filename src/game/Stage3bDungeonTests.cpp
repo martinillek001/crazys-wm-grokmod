@@ -810,7 +810,7 @@ namespace {
         if (profile == EProfile::SLOW_PAPERS_NONE) captain = 0;
         if (profile == EProfile::RACKET_CAPTAIN || profile == EProfile::RACKET_BOTH) captain = 200;
         if (profile == EProfile::RACKET_OFFICIALS || profile == EProfile::RACKET_BOTH) officials = 200;
-        if (racket) g_Game->gang_manager().NumBusinessExtorted(150);
+        if (racket) g_Game->gang_manager().set_businesses(districts::split(150));
         town().guard_bribe(captain);
         g_Game->SetBribeRate(officials);
         auto& dungeon = g_Game->dungeon();

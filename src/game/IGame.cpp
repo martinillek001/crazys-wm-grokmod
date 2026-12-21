@@ -279,7 +279,8 @@ void IGame::enable_cheating()
 {
     gold().cheat();
     inventory_manager().GivePlayerAllItems();
-    gang_manager().NumBusinessExtorted(500);
+    // stage 3c: every free business of every district
+    for (auto district : districts::ALL) gang_manager().add_businesses(district, districts::free_businesses(district));
     m_IsCheating = true;
 }
 

@@ -40,8 +40,9 @@ struct sTooltipContent;
 // ---------------------------------------------------------------------------------------------------------------------
 
 /// What kind of place a lot is: a brothel slot, another building that can be bought, the player's house, or a place
-/// of the town that only opens a screen.
-enum class ETownLotKind { BROTHEL, OWNABLE, HOME, SERVICE };
+/// of the town that only opens a screen. Stage 3c: or the label of a district, which has no building and is drawn on
+/// the ground.
+enum class ETownLotKind { BROTHEL, OWNABLE, HOME, SERVICE, DISTRICT };
 
 /// A building on the map. Coordinates are map pixels at zoom 1.
 struct sTownLot {
@@ -209,11 +210,13 @@ struct sTownLotInfo {
     std::string description;
     std::vector<sTownFact> facts;
     std::string price;              ///< for sale: the price, e.g. "10,000"
-    std::string lock_text;          ///< locked: the short reason on the map, e.g. "Needs 18 more businesses"
+    std::string lock_text;          ///< locked: the short reason on the map, e.g. "Needs 18 more businesses"; stage 3c,
+                                    ///< a district: who holds it, under its name
     std::string requirement;        ///< locked: the whole reason, for the card
     std::vector<sTownLotAction> actions;    ///< the first one is done by Enter and a double click
     std::vector<ETownBadge> badges;
     bool active = false;            ///< the building that the other screens show
+    bool marked = false;            ///< stage 3c: a district where the player's gangs extort (a brass flag)
     sTownLotStats stats;
     int order = 0;                  ///< Tab goes through the player's buildings from the smallest order up
 };
@@ -327,6 +330,8 @@ private:
     void draw_background();
     void draw_lot(int index, std::uint32_t now);
     void draw_label(int index);
+    /// Stage 3c: the label of a district on the ground: its name, and who holds it.
+    void draw_district_label(int index);
     void draw_legend();
     void draw_overlay_bar();
     /// The number of the current overlay under a building's name; `top` is where the name ends.

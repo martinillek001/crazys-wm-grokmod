@@ -30,7 +30,6 @@ namespace settings {
 }
 
 cGangManager::cGangManager() {
-    m_BusinessesExtort = 0;
     m_Gang_Gets_Girls = m_Gang_Gets_Items = m_Gang_Gets_Beast = 0;
 
     // load gang names
@@ -94,7 +93,13 @@ bool cGangManager::LoadGangsXML(const tinyxml2::XMLElement* pGangManager)
         }
     }
 
-    pGangManager->QueryIntAttribute("BusinessesExtort", &m_BusinessesExtort);
+    // stage 3c: the businesses by district; an older save has one number, split by the sizes of the districts
+    m_Businesses = districts::Counts{};
+    if (!districts::load_counts(*pGangManager, "Businesses-", m_Businesses)) {
+        m_Businesses = districts::split(pGangManager->IntAttribute("BusinessesExtort", 0));
+    }
+    m_ExtortionTarget = districts::DEFAULT_TARGET;
+    if (const char* target = pGangManager->Attribute("ExtortIn")) districts::by_key(target, m_ExtortionTarget);
     pGangManager->QueryIntAttribute("NumHealingPotions", &m_NumHealingPotions);
     pGangManager->QueryIntAttribute("NumNets", &m_NumNets);
     pGangManager->QueryIntAttribute("KeepHealStocked", &m_KeepHealStocked);
@@ -130,7 +135,8 @@ tinyxml2::XMLElement& cGangManager::SaveGangsXML(tinyxml2::XMLElement& elRoot)
         gang->SaveGangXML(elHireables);
     }
 
-    elGangManager.SetAttribute("BusinessesExtort", m_BusinessesExtort);
+    districts::save_counts(elGangManager, "Businesses-", m_Businesses);
+    elGangManager.SetAttribute("ExtortIn", districts::key(m_ExtortionTarget));
     elGangManager.SetAttribute("NumHealingPotions", m_NumHealingPotions);
     elGangManager.SetAttribute("NumNets", m_NumNets);
     elGangManager.SetAttribute("KeepHealStocked", m_KeepHealStocked);
@@ -256,6 +262,17 @@ int cGangManager::GetNumHireableGangs()
     return m_HireableGangs.size();
 }
 
+void cGangManager::add_businesses(districts::EDistrict district, int n)
+{
+    int& count = districts::at(m_Businesses, district);
+    count = std::max(0, count + n);
+}
+
+int cGangManager::lose_businesses(int n)
+{
+    return districts::take(m_Businesses, n);
+}
+
 // `J` added temp gang mod - base strength + mod
 sGang cGangManager::GetTempGang(int mod)
 {
@@ -363,7 +380,7 @@ void cGangManager::UpdateGangs()
         if (!gang->m_Combat && gang->m_Num < sGang::max_members()) gang->m_Num++;
         check_gang_recruit(*gang);
     }
-    g_Game->rivals().Update(m_BusinessesExtort);    // Update the rivals
+    g_Game->rivals().Update(m_Businesses);    // Update the rivals
 
     RestockNetsAndPots();
 

@@ -1,0 +1,290 @@
+/*
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <http://www.gnu.org/licenses/>.
+ */
+
+#include "Districts.h"
+#include <algorithm>
+#include <string>
+#include <tinyxml2.h>
+#include "Constants.h"
+#include "IGame.h"
+#include "cGangManager.hpp"
+#include "cRival.h"
+#include "cRng.h"
+
+extern cRng g_Dice;
+
+namespace districts {
+
+namespace {
+    const sDistrict DISTRICTS[COUNT] = {
+            //  key       name           in                  businesses  income  suspicion  rival weight  label
+            {"rose",   "Rose Street", "in Rose Street",   40,         10,     100,       6,            "district_rose"},
+            {"market", "Market",      "in the Market",    80,         10,     100,       2,            "district_market"},
+            {"upper",  "Upper Town",  "in Upper Town",    50,         20,     200,       1,            "district_upper"},
+            {"lower",  "Lower Town",  "in Lower Town",    80,         5,      50,        2,            "district_lower"},
+    };
+
+    int size(EDistrict district) { return data(district).Businesses; }
+
+    /// A district picked by weights; false if they are all 0.
+    bool pick_weighted(const Counts& weights, EDistrict& district) {
+        const int sum = total(weights);
+        if (sum <= 0) return false;
+        int roll = g_Dice % sum;
+        for (EDistrict d : ALL) {
+            const int weight = std::max(0, at(weights, d));
+            if (roll < weight) {
+                district = d;
+                return true;
+            }
+            roll -= weight;
+        }
+        return false;
+    }
+}
+
+const sDistrict& data(EDistrict district) {
+    return DISTRICTS[static_cast<int>(district)];
+}
+
+const char* name(EDistrict district) { return data(district).Name; }
+
+const char* in(EDistrict district) { return data(district).In; }
+
+const char* key(EDistrict district) { return data(district).Key; }
+
+bool by_key(const std::string& text, EDistrict& district) {
+    for (EDistrict d : ALL) {
+        if (text == key(d)) {
+            district = d;
+            return true;
+        }
+    }
+    return false;
+}
+
+bool of_lot(const std::string& lot, EDistrict& district) {
+    static const struct { const char* lot; EDistrict district; } LOTS[] = {
+            {"golden_rose", EDistrict::ROSE_STREET}, {"brothel_2", EDistrict::ROSE_STREET},
+            {"brothel_3", EDistrict::ROSE_STREET}, {"brothel_4", EDistrict::ROSE_STREET},
+            {"brothel_5", EDistrict::ROSE_STREET}, {"brothel_6", EDistrict::ROSE_STREET},
+            {"brothel_7", EDistrict::ROSE_STREET},
+            {"centre", EDistrict::MARKET}, {"bank", EDistrict::MARKET}, {"shop", EDistrict::MARKET},
+            {"clinic", EDistrict::MARKET},
+            {"town_hall", EDistrict::UPPER_TOWN}, {"studio", EDistrict::UPPER_TOWN},
+            {"prison", EDistrict::LOWER_TOWN}, {"slave_market", EDistrict::LOWER_TOWN},
+            {"city_gate", EDistrict::LOWER_TOWN}, {"arena", EDistrict::LOWER_TOWN},
+    };
+    for (const auto& entry : LOTS) {
+        if (lot == entry.lot) {
+            district = entry.district;
+            return true;
+        }
+    }
+    return false;
+}
+
+bool of_label(const std::string& lot, EDistrict& district) {
+    for (EDistrict d : ALL) {
+        if (lot == data(d).Label) {
+            district = d;
+            return true;
+        }
+    }
+    return false;
+}
+
+int total(const Counts& counts) {
+    int sum = 0;
+    for (int count : counts) sum += count;
+    return sum;
+}
+
+Counts split(int amount) {
+    Counts counts{};
+    amount = std::max(0, std::min(amount, (int)TOWN_NUMBUSINESSES));
+    std::array<int, COUNT> remainders{};
+    int given = 0;
+    for (EDistrict d : ALL) {
+        const int share = amount * size(d);
+        at(counts, d) = share / TOWN_NUMBUSINESSES;
+        remainders[static_cast<int>(d)] = share % TOWN_NUMBUSINESSES;
+        given += at(counts, d);
+    }
+    // the rest to the largest remainders, the first district first on a tie
+    while (given < amount) {
+        int best = 0;
+        for (int i = 1; i < COUNT; ++i) {
+            if (remainders[i] > remainders[best]) best = i;
+        }
+        ++counts[best];
+        remainders[best] = -1;
+        ++given;
+    }
+    return counts;
+}
+
+Counts split_for_rival(int amount, const Counts& free) {
+    Counts counts{};
+    Counts left = free;
+    for (int i = 0; i < amount; ++i) {
+        Counts weights{};
+        for (EDistrict d : ALL) at(weights, d) = data(d).RivalWeight * std::max(0, at(left, d));
+        EDistrict district;
+        if (!pick_weighted(weights, district)) break;
+        ++at(counts, district);
+        --at(left, district);
+    }
+    return counts;
+}
+
+int majority(EDistrict district) {
+    return size(district) / 2 + 1;
+}
+
+int income(const Counts& counts) {
+    int gold = 0;
+    for (EDistrict d : ALL) gold += at(counts, d) * data(d).Income;
+    return gold;
+}
+
+int taking_income(EDistrict district) {
+    return 2 * data(district).Income;
+}
+
+int suspicion_weight(const Counts& counts) {
+    int weight = 0;
+    for (EDistrict d : ALL) weight += at(counts, d) * data(d).SuspicionPercent;
+    return weight / 100;
+}
+
+int extortion_suspicion(EDistrict district) {
+    return district == EDistrict::UPPER_TOWN ? UPPER_TOWN_EXTORTION_SUSPICION : EXTORTION_SUSPICION;
+}
+
+int nobility_tenths(const Counts& counts) {
+    return -(at(counts, EDistrict::UPPER_TOWN) * 10 / NOBILITY_BUSINESSES_PER_POINT);
+}
+
+bool pick_by_counts(const Counts& counts, EDistrict& district) {
+    return pick_weighted(counts, district);
+}
+
+int take(Counts& counts, int n) {
+    int taken = 0;
+    for (; taken < n; ++taken) {
+        EDistrict district;
+        if (!pick_by_counts(counts, district)) break;
+        --at(counts, district);
+    }
+    return taken;
+}
+
+void settle(const std::vector<Counts*>& pools) {
+    auto held = [&](EDistrict d) {
+        int sum = 0;
+        for (const Counts* pool : pools) sum += at(*pool, d);
+        return sum;
+    };
+    for (EDistrict d : ALL) {
+        for (Counts* pool : pools) {
+            while (held(d) > size(d) && at(*pool, d) > 0) {
+                // the first district with room takes it
+                bool moved = false;
+                for (EDistrict other : ALL) {
+                    if (other == d || held(other) >= size(other)) continue;
+                    --at(*pool, d);
+                    ++at(*pool, other);
+                    moved = true;
+                    break;
+                }
+                // the whole town is taken: the business is lost
+                if (!moved) --at(*pool, d);
+            }
+        }
+    }
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+
+int free_businesses(EDistrict district) {
+    int held = 0;
+    if (g_Game) {
+        held += g_Game->gang_manager().businesses(district);
+        for (const auto& rival : g_Game->rivals().GetRivals()) held += at(rival->m_Businesses, district);
+    }
+    return std::max(0, size(district) - held);
+}
+
+Counts free_businesses() {
+    Counts counts{};
+    for (EDistrict d : ALL) at(counts, d) = free_businesses(d);
+    return counts;
+}
+
+bool player_majority(EDistrict district) {
+    return g_Game && g_Game->gang_manager().businesses(district) >= majority(district);
+}
+
+cRival* rival_majority(EDistrict district) {
+    if (!g_Game) return nullptr;
+    for (const auto& rival : g_Game->rivals().GetRivals()) {
+        if (at(rival->m_Businesses, district) >= majority(district)) return rival.get();
+    }
+    return nullptr;
+}
+
+int rose_street_percent() {
+    if (player_majority(EDistrict::ROSE_STREET)) return ROSE_STREET_GUESTS_PERCENT;
+    if (rival_majority(EDistrict::ROSE_STREET)) return -ROSE_STREET_GUESTS_PERCENT;
+    return 0;
+}
+
+bool pick_for_rival(EDistrict& district) {
+    Counts weights{};
+    for (EDistrict d : ALL) at(weights, d) = data(d).RivalWeight * free_businesses(d);
+    return pick_weighted(weights, district);
+}
+
+std::string control_text(EDistrict district) {
+    const std::string of = " of " + std::to_string(size(district));
+    if (player_majority(district)) {
+        return "Held by you \u00B7 " + std::to_string(g_Game->gang_manager().businesses(district)) + of;
+    }
+    if (const cRival* rival = rival_majority(district)) {
+        return "Held by " + rival->m_Name + " \u00B7 " + std::to_string(at(rival->m_Businesses, district)) + of;
+    }
+    const int yours = g_Game ? g_Game->gang_manager().businesses(district) : 0;
+    return "Yours " + std::to_string(yours) + of;
+}
+
+void save_counts(tinyxml2::XMLElement& el, const char* prefix, const Counts& counts) {
+    for (EDistrict d : ALL) el.SetAttribute((std::string(prefix) + key(d)).c_str(), at(counts, d));
+}
+
+bool load_counts(const tinyxml2::XMLElement& el, const char* prefix, Counts& counts) {
+    counts = Counts{};
+    bool any = false;
+    for (EDistrict d : ALL) {
+        const std::string attribute = std::string(prefix) + key(d);
+        if (el.Attribute(attribute.c_str())) {
+            at(counts, d) = std::max(0, el.IntAttribute(attribute.c_str()));
+            any = true;
+        }
+    }
+    return any;
+}
+
+}

@@ -59,6 +59,9 @@ namespace {
     constexpr int SPENDING_BUFFER = 500;
     /// at war, how often (in %) a mission of the rival's gangs goes after the player rather than where it would go
     constexpr int WAR_FOCUS = 50;
+    /// stage 3c: once Rose Street has no free business, how often (in %) a rival's extortion goes there anyway and takes
+    /// one from whoever holds it: about Rose Street's share of what the rivals want (6 x 40 of 610)
+    constexpr int ROSE_CONTEST_PERCENT = 40;
 
     /// How strong a rival's fighters are: the class of the brothel and the girls.
     int rival_power(const cRival& rival) {
@@ -111,7 +114,7 @@ std::string cRivalManager::rivals_plunder_pc_gold(cRival* rival)
     return ss.str();
 }
 
-void cRivalManager::Update(int& NumPlayerBussiness)
+void cRivalManager::Update(districts::Counts& player)
 {
     m_Events.Clear();
 
@@ -159,8 +162,13 @@ void cRivalManager::Update(int& NumPlayerBussiness)
                 }
             }
         }
-        // from businesses
-        if (curr->m_BusinessesExtort > 0) income += (curr->m_BusinessesExtort * INCOME_BUSINESS);
+        // stage 3c: the rival that holds Rose Street gets its guests
+        if (districts::rival_majority(districts::EDistrict::ROSE_STREET) == curr.get())
+        {
+            income += income * districts::ROSE_STREET_GUESTS_PERCENT / 100;
+        }
+        // from businesses; stage 3c: they pay by district
+        income += districts::income(curr->m_Businesses);
 
         // Calc their upkeep: bribes, girls and gangs
         upkeep -= curr->weekly_upkeep();
@@ -227,29 +235,53 @@ void cRivalManager::Update(int& NumPlayerBussiness)
             {
             case MISS_EXTORTION:        // gain territory
             {
-                int numB = GetNumBusinesses() + NumPlayerBussiness;
                 // stage 3a: at war, the rival goes after the player's businesses first
-                const bool go_for_player = curr->at_war() && NumPlayerBussiness > 0 && g_Dice.percent(WAR_FOCUS);
-                if (numB < TOWN_NUMBUSINESSES && !go_for_player)    // if there are uncontrolled businesses
+                const bool go_for_player = curr->at_war() && districts::total(player) > 0 && g_Dice.percent(WAR_FOCUS);
+                // stage 3c: Rose Street is the rivals' own street. Once none of its businesses is free, a rival that
+                // would go there takes one from whoever holds it, another rival or the player.
+                const auto rose = districts::EDistrict::ROSE_STREET;
+                int contest = -1;   // whom it attacks there: a rival's index, or m_Rivals.size() for the player
+                if (!go_for_player && districts::free_businesses(rose) == 0 && g_Dice.percent(ROSE_CONTEST_PERCENT))
+                {
+                    std::vector<int> held;
+                    for (auto& other : m_Rivals) held.push_back(other == curr ? 0 : districts::at(other->m_Businesses, rose));
+                    held.push_back(player_safe() ? 0 : districts::at(player, rose));
+                    int sum = 0;
+                    for (int count : held) sum += count;
+                    if (sum > 0)
+                    {
+                        int roll = g_Dice % sum;
+                        for (std::size_t i = 0; i < held.size() && contest < 0; ++i)
+                        {
+                            if (roll < held[i]) contest = (int)i;
+                            else roll -= held[i];
+                        }
+                    }
+                }
+                // otherwise the free businesses of a district that it likes, most of all its own Rose Street
+                districts::EDistrict district = rose;
+                if (contest < 0 && !go_for_player && districts::pick_for_rival(district))    // if there are uncontrolled businesses
                 {
                     int n = g_Dice % 5 - 2;
                     if (n > 0)                    // try to take some
                     {
-                        if (numB + n > TOWN_NUMBUSINESSES)
-                            n = TOWN_NUMBUSINESSES - numB;
-
-                        curr->m_BusinessesExtort += n;
-                        income += n * 20;
+                        n = std::min(n, districts::free_businesses(district));
+                        districts::at(curr->m_Businesses, district) += n;
+                        income += n * districts::taking_income(district);
                     }
                 }
                 else            // if there are no uncontrolled businesses
                 {
                     std::stringstream ss;
-                    int who = go_for_player ? (int)m_Rivals.size() : (int)(g_Dice % (m_Rivals.size() + 1));    // who to attack
+                    int who = contest >= 0 ? contest
+                            : go_for_player ? (int)m_Rivals.size() : (int)(g_Dice % (m_Rivals.size() + 1));    // who to attack
                     if (who == m_Rivals.size())                                // try to attack you
                     {
-                        if (!player_safe() && NumPlayerBussiness > 0)    // but only if you are a valid target
+                        if (!player_safe() && districts::total(player) > 0)    // but only if you are a valid target
                         {
+                            // stage 3c: in Rose Street, or where the player has many businesses
+                            districts::EDistrict where = rose;
+                            if (contest < 0) districts::pick_by_counts(player, where);
                             sGang* miss1 = g_Game->gang_manager().GetGangOnMission(MISS_GUARDING);
                             if (miss1)                                    // if you have a gang guarding
                             {
@@ -267,18 +299,19 @@ void cRivalManager::Update(int& NumPlayerBussiness)
                                 else                                    // if you lose
                                 {
                                     if (miss1->m_Num == 0) g_Game->gang_manager().RemoveGang(miss1);
-                                    ss << "\nYou lose the territory.";
-                                    NumPlayerBussiness--;
-                                    curr->m_BusinessesExtort++;
+                                    ss << "\nYou lose the territory " << districts::in(where) << ".";
+                                    districts::at(player, where)--;
+                                    districts::at(curr->m_Businesses, where)++;
                                     AddMessage(ss.str(), EVENT_DANGER);
                                 }
                             }
                             else                                        // if you do not have a gang guarding
                             {
-                                ss << "Your rival " << curr->m_Name << " has taken one of the undefended territories you control.";
+                                ss << "Your rival " << curr->m_Name << " has taken one of the undefended territories you control "
+                                   << districts::in(where) << ".";
                                 AddMessage(ss.str(), EVENT_DANGER);
-                                NumPlayerBussiness--;
-                                curr->m_BusinessesExtort++;
+                                districts::at(player, where)--;
+                                districts::at(curr->m_Businesses, where)++;
                             }
                         }
                     }
@@ -286,9 +319,12 @@ void cRivalManager::Update(int& NumPlayerBussiness)
                     {
                         ss << "The " << curr->m_Name << " attacked the territories of ";
                         cRival* rival = GetRival(who);
-                        if (rival != curr.get() && rival->m_BusinessesExtort > 0)
+                        districts::EDistrict where = rose;
+                        const bool found = contest >= 0 ? districts::at(rival->m_Businesses, rose) > 0
+                                                        : districts::pick_by_counts(rival->m_Businesses, where);
+                        if (rival != curr.get() && found)
                         {
-                            ss << rival->m_Name;
+                            ss << rival->m_Name << " " << districts::in(where);
                             if (rival->m_NumGangs > 0)
                             {
                                 sGang rG1 = g_Game->gang_manager().GetTempGang(rival->m_Power);
@@ -297,8 +333,8 @@ void cRivalManager::Update(int& NumPlayerBussiness)
                                 if (GangBrawl(cG1, rG1) == EFightResult::VICTORY)
                                 {
                                     rival->m_NumGangs--;
-                                    rival->m_BusinessesExtort--;
-                                    curr->m_BusinessesExtort++;
+                                    districts::at(rival->m_Businesses, where)--;
+                                    districts::at(curr->m_Businesses, where)++;
                                     ss << " and won.";
                                 }
                                 else
@@ -310,8 +346,8 @@ void cRivalManager::Update(int& NumPlayerBussiness)
                             else
                             {
                                 ss << " and took an unguarded territory.";
-                                rival->m_BusinessesExtort--;
-                                curr->m_BusinessesExtort++;
+                                districts::at(rival->m_Businesses, where)--;
+                                districts::at(curr->m_Businesses, where)++;
                             }
                             AddMessage(ss.str());
                         }
@@ -374,23 +410,22 @@ void cRivalManager::Update(int& NumPlayerBussiness)
                         else
                         {
                             ss << "You have no guards so your rival " << curr->m_Name << " attacks.";
-                            if (NumPlayerBussiness > 0 || g_Game->gold().ival() > 0)
+                            if (districts::total(player) > 0 || g_Game->gold().ival() > 0)
                             {
                                 // stage 2c: at most a tenth of the businesses, at least one
-                                num = std::min((g_Dice % 3) + 1, law::sabotage_cap(NumPlayerBussiness));
+                                num = std::min((g_Dice % 3) + 1, law::sabotage_cap(districts::total(player)));
                                 damage = true;
                             }
                         }
                         if (damage)
                         {
-                            if (NumPlayerBussiness > 0)
+                            if (districts::total(player) > 0)
                             {
                                 ss << "\nThey destroy ";
-                                NumPlayerBussiness -= num;
-                                if (NumPlayerBussiness < 0)
+                                // stage 3c: each where the player has many
+                                if (districts::take(player, num) < num)
                                 {
                                     ss << "all";
-                                    NumPlayerBussiness = 0;
                                 }
                                 else if (num == 1)    ss << "one";
                                 else if (num == 2)    ss << "two";
@@ -434,12 +469,7 @@ void cRivalManager::Update(int& NumPlayerBussiness)
                             }
                             if (num > 0)
                             {
-                                if (rival->m_BusinessesExtort > 0)
-                                {
-                                    rival->m_BusinessesExtort -= num;
-                                    if (rival->m_BusinessesExtort < 0)
-                                        rival->m_BusinessesExtort = 0;
-                                }
+                                districts::take(rival->m_Businesses, num);
                                 if (rival->m_Gold > 0)
                                 {
                                     long gold = (g_Dice % 2000) + 45;    // get a random ammount
@@ -637,7 +667,7 @@ cRival* cRivalManager::GetRandomRivalWithGangs()
 cRival* cRivalManager::GetRandomRivalWithBusinesses()
 {
     return GetRandomRival([](const cRival& rv){
-        return rv.m_BusinessesExtort > 0;
+        return rv.businesses() > 0;
     });
 }
 
@@ -661,7 +691,7 @@ int cRivalManager::GetNumBusinesses()
 {
     int number = 0;
     for(auto& rival : m_Rivals)
-        number += rival->m_BusinessesExtort;
+        number += rival->businesses();
     return number;
 }
 
@@ -722,7 +752,7 @@ tinyxml2::XMLElement& cRivalManager::SaveRivalsXML(tinyxml2::XMLElement& elRoot)
         elRival.SetAttribute("NumGirls", current->m_NumGirls);
         elRival.SetAttribute("NumGangs", current->m_NumGangs);
         elRival.SetAttribute("BribeRate", current->m_BribeRate);
-        elRival.SetAttribute("BusinessesExtort", current->m_BusinessesExtort);
+        districts::save_counts(elRival, "Businesses-", current->m_Businesses);
         if (current->at_war()) elRival.SetAttribute("Relation", "war");
         if (current->m_InTrouble) elRival.SetAttribute("InTrouble", true);
     }
@@ -755,7 +785,10 @@ bool cRivalManager::LoadRivalsXML(const tinyxml2::XMLElement* pRivalManager)
             current->m_Rooms = pRival->IntAttribute("Rooms", town_lots::brothel_lot(current->m_Lot).Rooms);
             pRival->QueryIntAttribute("Power", &current->m_Power);
             pRival->QueryAttribute("BribeRate", &current->m_BribeRate);
-            pRival->QueryIntAttribute("BusinessesExtort", &current->m_BusinessesExtort);
+            // stage 3c: by district; a save from before has one number, split by the sizes of the districts
+            if (!districts::load_counts(*pRival, "Businesses-", current->m_Businesses)) {
+                current->m_Businesses = districts::split(pRival->IntAttribute("BusinessesExtort", 0));
+            }
             pRival->QueryAttribute("Gold", &current->m_Gold);
             pRival->QueryIntAttribute("NumGirls", &current->m_NumGirls);
             pRival->QueryIntAttribute("NumGangs", &current->m_NumGangs);
@@ -782,10 +815,8 @@ cRival& cRivalManager::CreateRival(establishment::EClass c, const std::string& l
     rival->m_Gold = gold;
     rival->m_NumGangs = gangs;
     rival->m_NumGirls = std::max(0, std::min(girls, rival->max_girls()));
-    // the businesses come from the free ones
-    const int free = TOWN_NUMBUSINESSES - GetNumBusinesses() -
-                     (g_Game ? g_Game->gang_manager().GetNumBusinessExtorted() : 0);
-    rival->m_BusinessesExtort = std::max(0, std::min(businesses, free));
+    // the businesses come from the free ones; stage 3c: most of them in Rose Street
+    rival->m_Businesses = districts::split_for_rival(businesses, districts::free_businesses());
     rival->m_Power = rival_power(*rival);
     for (;;)
     {
@@ -799,7 +830,7 @@ cRival& cRivalManager::CreateRival(establishment::EClass c, const std::string& l
            "     | Gold : ", rival->m_Gold,
            "     | Girls: ", rival->m_NumGirls,
            "     | Gangs: ", rival->m_NumGangs,
-           "     | Busns: ", rival->m_BusinessesExtort);
+           "     | Busns: ", rival->businesses());
 
     m_Rivals.push_back(std::move(rival));
     return *m_Rivals.back();

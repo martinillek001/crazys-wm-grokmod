@@ -15,6 +15,7 @@
 
 #include "SaveFormat.h"
 #include "Establishment.h"
+#include "Districts.h"
 #include "Factions.h"
 #include "TownLots.h"
 #include <algorithm>
@@ -458,6 +459,55 @@ namespace {
         notes.push_back(note);
     }
 
+    // ---- 7 -> 8 ------------------------------------------------------------------------------------------------------
+
+    /// 7 -> 8: stage 3c, the districts. The businesses of the player and of each rival are split over the four
+    /// districts by their sizes, so that nobody gains or loses any; the gangs extort in the Market, where a business
+    /// pays and is noticed as before. A player with businesses is told.
+    void to_districts(tinyxml2::XMLElement& root, std::vector<std::string>& notes) {
+        std::vector<districts::Counts> rivals;
+        std::vector<tinyxml2::XMLElement*> rival_elements;
+        if (auto* manager = root.FirstChildElement("Rival_Manager")) {
+            if (auto* list = manager->FirstChildElement("Rivals")) {
+                for (auto* rival = list->FirstChildElement("Rival"); rival; rival = rival->NextSiblingElement("Rival")) {
+                    rivals.push_back(districts::split(rival->IntAttribute("BusinessesExtort", 0)));
+                    rival_elements.push_back(rival);
+                }
+            }
+        }
+        auto* gangs = root.FirstChildElement("Gang_Manager");
+        districts::Counts player = districts::split(gangs ? gangs->IntAttribute("BusinessesExtort", 0) : 0);
+
+        // rounding district by district can put one too many into a district: the rivals' move first
+        std::vector<districts::Counts*> pools;
+        for (auto& counts : rivals) pools.push_back(&counts);
+        pools.push_back(&player);
+        districts::settle(pools);
+
+        for (std::size_t i = 0; i < rival_elements.size(); ++i) {
+            rival_elements[i]->DeleteAttribute("BusinessesExtort");
+            districts::save_counts(*rival_elements[i], "Businesses-", rivals[i]);
+        }
+        if (!gangs) return;
+        gangs->DeleteAttribute("BusinessesExtort");
+        districts::save_counts(*gangs, "Businesses-", player);
+        gangs->SetAttribute("ExtortIn", districts::key(districts::DEFAULT_TARGET));
+
+        const int total = districts::total(player);
+        if (total <= 0) return;
+        std::string note = "The town now has four districts: Rose Street, the Market, Upper Town and Lower Town. Your " +
+                           std::to_string(total) + " businesses were spread over them";
+        std::string list;
+        for (auto district : districts::ALL) {
+            if (districts::at(player, district) <= 0) continue;
+            list += (list.empty() ? "" : ", ") + std::to_string(districts::at(player, district)) + " " +
+                    districts::in(district);
+        }
+        note += " (" + list + "). Your gangs extort in the Market; click a district's name on the town map to send "
+                "them elsewhere.";
+        notes.push_back(note);
+    }
+
     /// The steps, in order: STEPS[n] turns format n into format n + 1. Add a step whenever CURRENT is raised.
     const std::vector<step_fn>& steps() {
         static const std::vector<step_fn> list = {
@@ -468,6 +518,7 @@ namespace {
                 to_brothel_class,
                 to_rivals_on_the_map,
                 to_factions,
+                to_districts,
         };
         return list;
     }

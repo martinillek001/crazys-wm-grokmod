@@ -22,6 +22,8 @@
 #include "IGame.h"
 #include "Factions.h"
 #include "TownEvents.h"
+#include "Districts.h"
+#include "cRival.h"
 #include "cGirls.h"
 #include "character/sGirl.h"
 #include "character/cGirlPool.h"
@@ -311,6 +313,22 @@ void cCustomers::GenerateCustomers(cBuilding& brothel, bool Day0Night1)
     // reach) and attract 0 to 2 below it; stage 1 of the rebuild removed that extra mechanic.
     brothel.AddMessage(ss.str());
 
+
+    // stage 3c: whoever holds Rose Street gets its guests: the player's men send them in, a rival's send them away
+    if (brothel.type() == BuildingType::BROTHEL && num > 0) {
+        const int percent = districts::rose_street_percent();
+        const int change = num * percent / 100;
+        if (change > 0) {
+            brothel.AddMessage("You hold Rose Street, and your men send " + std::to_string(change) + " more " +
+                               daynighttime + " customers your way.");
+        } else if (change < 0) {
+            const cRival* rival = districts::rival_majority(districts::EDistrict::ROSE_STREET);
+            brothel.AddMessage((rival ? rival->m_Name : std::string("A rival")) + " holds Rose Street, and " +
+                               "its men steer " + std::to_string(-change) + " " + daynighttime +
+                               " customers away from you.", EVENT_WARNING);
+        }
+        num += change;
+    }
 
     if (num < 0)    num = 0;  // negative number of customers doesn't make sense
 

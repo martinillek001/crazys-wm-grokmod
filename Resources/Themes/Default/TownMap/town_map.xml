@@ -6,8 +6,10 @@
     <Lot Name="golden_rose" Kind="brothel" X="2618.6" Y="591.7" SortY="707.7" AnchorX="196.4" AnchorY="281.2" Height="216.2" Aura="true" Polygon="2463.0,624.2 2629.9,707.7 2779.8,632.7 2612.9,549.3"/>
     <Lot Name="brothel_2" Kind="brothel" X="2809.5" Y="687.2" SortY="803.1" AnchorX="196.4" AnchorY="281.2" Height="220.2" Aura="true" Polygon="2653.9,719.7 2820.8,803.1 2970.7,728.2 2803.9,644.7"/>
     <Lot Name="brothel_3" Kind="brothel" X="3000.4" Y="782.6" SortY="898.6" AnchorX="196.4" AnchorY="281.2" Height="214.2" Aura="true" Polygon="2844.9,815.1 3011.7,898.6 3161.7,823.6 2994.8,740.2"/>
+    <Lot Name="district_rose" Kind="district" X="2860.0" Y="915.0" SortY="915.0" AnchorX="0.0" AnchorY="0.0" Height="0.0" Aura="false" Polygon="2858.0,915.0 2860.0,916.0 2862.0,915.0 2860.0,914.0"/>
     <Lot Name="brothel_4" Kind="brothel" X="3191.3" Y="878.1" SortY="987.0" AnchorX="195.8" AnchorY="234.2" Height="176.2" Aura="true" Polygon="3035.8,910.6 3188.5,987.0 3338.4,912.0 3185.7,835.7"/>
     <Lot Name="centre" Kind="ownable" X="2324.4" Y="866.1" SortY="989.8" AnchorX="288.6" AnchorY="386.9" Height="330.9" Aura="true" Polygon="2076.9,855.5 2345.6,989.8 2579.0,873.1 2310.3,738.8"/>
+    <Lot Name="district_market" Kind="district" X="2400.0" Y="1080.0" SortY="1080.0" AnchorX="0.0" AnchorY="0.0" Height="0.0" Aura="false" Polygon="2398.0,1080.0 2400.0,1081.0 2402.0,1080.0 2400.0,1079.0"/>
     <Lot Name="brothel_5" Kind="brothel" X="3382.3" Y="973.5" SortY="1096.6" AnchorX="197.3" AnchorY="281.6" Height="214.6" Aura="true" Polygon="3226.7,1006.1 3407.7,1096.6 3557.6,1021.6 3376.6,931.1"/>
     <Lot Name="bank" Kind="service" X="2663.8" Y="1021.6" SortY="1134.8" AnchorX="269.2" AnchorY="331.9" Height="282.9" Aura="false" Polygon="2437.6,1035.8 2635.6,1134.8 2847.7,1028.7 2649.7,929.7"/>
     <Lot Name="brothel_6" Kind="brothel" X="3573.2" Y="1069.0" SortY="1185.0" AnchorX="196.4" AnchorY="281.2" Height="218.2" Aura="true" Polygon="3417.6,1101.5 3584.5,1185.0 3734.4,1110.0 3567.5,1026.6"/>
@@ -15,8 +17,10 @@
     <Lot Name="brothel_7" Kind="brothel" X="3764.1" Y="1164.5" SortY="1287.5" AnchorX="197.0" AnchorY="324.1" Height="258.1" Aura="true" Polygon="3608.5,1197.0 3789.6,1287.5 3939.5,1212.5 3758.4,1122.0"/>
     <Lot Name="shop" Kind="service" X="2239.6" Y="1233.8" SortY="1343.4" AnchorX="283.4" AnchorY="290.1" Height="229.1" Aura="false" Polygon="1999.2,1226.7 2232.5,1343.4 2437.6,1240.8 2204.2,1124.2"/>
     <Lot Name="town_hall" Kind="service" X="3116.4" Y="1247.9" SortY="1368.1" AnchorX="281.5" AnchorY="493.1" Height="445.1" Aura="false" Polygon="2876.0,1247.9 3116.4,1368.1 3300.2,1276.2 3059.8,1156.0"/>
+    <Lot Name="district_upper" Kind="district" X="2800.0" Y="1380.0" SortY="1380.0" AnchorX="0.0" AnchorY="0.0" Height="0.0" Aura="false" Polygon="2798.0,1380.0 2800.0,1381.0 2802.0,1380.0 2800.0,1379.0"/>
     <Lot Name="prison" Kind="service" X="1532.5" Y="1276.2" SortY="1421.1" AnchorX="323.1" AnchorY="333.5" Height="283.5" Aura="false" Polygon="1249.6,1290.3 1511.3,1421.1 1780.0,1286.8 1518.3,1156.0"/>
     <Lot Name="studio" Kind="ownable" X="3399.2" Y="1375.2" SortY="1506.0" AnchorX="311.4" AnchorY="338.1" Height="262.1" Aura="true" Polygon="3130.5,1375.2 3392.2,1506.0 3632.6,1385.8 3371.0,1255.0"/>
+    <Lot Name="district_lower" Kind="district" X="1980.0" Y="1520.0" SortY="1520.0" AnchorX="0.0" AnchorY="0.0" Height="0.0" Aura="false" Polygon="1978.0,1520.0 1980.0,1521.0 1982.0,1520.0 1980.0,1519.0"/>
     <Lot Name="slave_market" Kind="service" X="1801.2" Y="1431.7" SortY="1566.1" AnchorX="309.1" AnchorY="295.1" Height="246.1" Aura="false" Polygon="1532.5,1431.7 1801.2,1566.1 2055.7,1438.8 1787.0,1304.5"/>
     <Lot Name="farm" Kind="ownable" X="853.7" Y="1658.0" SortY="1813.6" AnchorX="354.4" AnchorY="313.4" Height="256.4" Aura="true" Polygon="542.5,1643.9 881.9,1813.6 1150.6,1679.2 811.2,1509.5"/>
     <Lot Name="city_gate" Kind="service" X="1673.9" Y="1728.7" SortY="1838.3" AnchorX="261.0" AnchorY="415.6" Height="367.6" Aura="false" Polygon="1454.7,1711.1 1709.3,1838.3 1864.8,1760.6 1610.3,1633.3"/>

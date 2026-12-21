@@ -1,0 +1,366 @@
+/*
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <http://www.gnu.org/licenses/>.
+ */
+
+// Stage 3c of the rebuild: the districts. The 250 businesses belong to Rose Street, the Market, Upper Town and Lower
+// Town, which differ in what a business pays, in how much the guard notices and in who minds; the player's gangs extort
+// in the district picked on the town map; whoever holds more than half of Rose Street gets its guests, and of Lower
+// Town its poor.
+
+#include <algorithm>
+#include <cstdio>
+#include <cstdlib>
+#include <string>
+#include <vector>
+#include <tinyxml2.h>
+#include "doctest.h"
+#include "HeadlessTestGame.h"
+#include "IGame.h"
+#include "Constants.h"
+#include "Districts.h"
+#include "Factions.h"
+#include "Law.h"
+#include "SaveFormat.h"
+#include "cGangs.h"
+#include "cGangManager.hpp"
+#include "cGold.h"
+#include "cRival.h"
+#include "cRng.h"
+#include "gang_missions.h"
+#include "character/cPlayer.h"
+#include "scripting.h"
+
+extern cRng g_Dice;
+
+using districts::EDistrict;
+using districts::Counts;
+
+namespace {
+    cGangManager& gangs() { return g_Game->gang_manager(); }
+    cRivalManager& rivals() { return g_Game->rivals(); }
+
+    sGang strong_gang() {
+        sGang gang("Test Gang");
+        gang.m_Num = 15;
+        for (int& skill : gang.m_Skills) skill = 100;
+        for (int& stat : gang.m_Stats) stat = 100;
+        gang.m_Stats[STAT_HEALTH] = 100;
+        gang.give_potions(10);
+        return gang;
+    }
+
+    /// The town without rivals and without businesses of the player.
+    void empty_town() {
+        while (!rivals().GetRivals().empty()) rivals().RemoveRival(rivals().GetRivals().front().get());
+        gangs().set_businesses(Counts{});
+    }
+}
+
+TEST_CASE("districts: four districts make up the town's businesses") {
+    int sum = 0;
+    for (EDistrict d : districts::ALL) sum += districts::data(d).Businesses;
+    CHECK(sum == TOWN_NUMBUSINESSES);
+    CHECK(districts::majority(EDistrict::ROSE_STREET) == 21);
+    CHECK(districts::majority(EDistrict::MARKET) == 41);
+    CHECK(districts::majority(EDistrict::UPPER_TOWN) == 26);
+    CHECK(districts::majority(EDistrict::LOWER_TOWN) == 41);
+
+    // every lot inside the walls is in a district, the farm and the house are not
+    EDistrict district;
+    for (const char* lot : {"golden_rose", "brothel_2", "brothel_7", "centre", "bank", "shop", "clinic", "town_hall",
+                            "studio", "prison", "slave_market", "city_gate", "arena"}) {
+        CAPTURE(lot);
+        CHECK(districts::of_lot(lot, district));
+    }
+    CHECK_FALSE(districts::of_lot("farm", district));
+    CHECK_FALSE(districts::of_lot("player_house", district));
+    REQUIRE(districts::of_lot("town_hall", district));
+    CHECK(district == EDistrict::UPPER_TOWN);
+    REQUIRE(districts::of_label("district_lower", district));
+    CHECK(district == EDistrict::LOWER_TOWN);
+    REQUIRE(districts::by_key("rose", district));
+    CHECK(district == EDistrict::ROSE_STREET);
+}
+
+TEST_CASE("districts: an old pool is split by the sizes, and nothing is lost") {
+    for (int total : {0, 1, 7, 25, 100, 149, 250}) {
+        CAPTURE(total);
+        const Counts counts = districts::split(total);
+        CHECK(districts::total(counts) == total);
+        for (EDistrict d : districts::ALL) {
+            CHECK(districts::at(counts, d) <= districts::data(d).Businesses);
+            // within one of the exact share
+            const double share = total * districts::data(d).Businesses / double(TOWN_NUMBUSINESSES);
+            CHECK(districts::at(counts, d) >= (int)share);
+            CHECK(districts::at(counts, d) <= (int)share + 1);
+        }
+    }
+    CHECK(districts::split(100) == Counts{16, 32, 20, 32});
+    CHECK(districts::split(250) == Counts{40, 80, 50, 80});
+
+    // a district that two pools rounded over gets back to its size; the totals stay
+    Counts rival{21, 0, 0, 0};
+    Counts player{20, 5, 0, 0};
+    districts::settle({&rival, &player});
+    CHECK(rival[0] + player[0] == 40);
+    CHECK(districts::total(rival) == 21);
+    CHECK(districts::total(player) == 25);
+}
+
+TEST_CASE("districts: what the rackets pay, and how much the guard and the nobility mind") {
+    const Counts all{40, 80, 50, 80};
+    // all of the town pays about as much as the one pool did (2,500), and is noticed about as much (10 a week)
+    CHECK(districts::income(all) == 2600);
+    CHECK(law::racket_suspicion(districts::suspicion_weight(all)) == 10);
+    CHECK(districts::suspicion_weight(Counts{0, 0, 25, 0}) == 50);
+    CHECK(districts::suspicion_weight(Counts{0, 0, 0, 50}) == 25);
+    CHECK(districts::income(Counts{0, 0, 10, 0}) == 200);
+    CHECK(districts::income(Counts{0, 0, 0, 10}) == 50);
+    // the nobility: a point a week for each 25 businesses in Upper Town, nothing elsewhere
+    CHECK(districts::nobility_tenths(Counts{40, 80, 0, 80}) == 0);
+    CHECK(districts::nobility_tenths(Counts{0, 0, 50, 0}) == -20);
+    CHECK(districts::taking_income(EDistrict::UPPER_TOWN) == 40);
+    CHECK(districts::taking_income(EDistrict::LOWER_TOWN) == 10);
+    CHECK(districts::extortion_suspicion(EDistrict::UPPER_TOWN) == 2);
+    CHECK(districts::extortion_suspicion(EDistrict::MARKET) == 1);
+}
+
+TEST_CASE("districts: the gangs extort in the district picked on the map") {
+    g_Dice.seed(31u);
+    test_game::sHeadlessGame game;
+    empty_town();
+    CHECK(gangs().extortion_target() == EDistrict::MARKET);
+    gangs().extortion_target(EDistrict::UPPER_TOWN);
+    cMissionExtortion extortion;
+
+    const int income_before = g_Game->gold().total_income();
+    const int suspicion_before = g_Game->player().suspicion();
+    sGang gang = strong_gang();
+    extortion.run(gang);
+    const int taken = gangs().businesses(EDistrict::UPPER_TOWN);
+    REQUIRE(taken > 0);
+    CHECK(gangs().GetNumBusinessExtorted() == taken);
+    // two weeks of what an Upper Town business pays, at once
+    CHECK(g_Game->gold().total_income() - income_before == 40 * taken);
+    CHECK(g_Game->player().suspicion() - suspicion_before == 2);
+
+    SUBCASE("a full district leaves nothing to take") {
+        gangs().set_businesses(Counts{0, 0, 50, 0});
+        sGang other = strong_gang();
+        extortion.run(other);
+        CHECK(gangs().businesses(EDistrict::UPPER_TOWN) == 50);
+        CHECK(gangs().GetNumBusinessExtorted() == 50);
+    }
+    SUBCASE("once the free ones are gone, the gangs take the rival's with the most there") {
+        cRival& small = rivals().CreateRival(establishment::EClass::DIVE, "brothel_2", 6000, 0, 5, 0);
+        cRival& big = rivals().CreateRival(establishment::EClass::DIVE, "brothel_3", 6000, 0, 5, 0);
+        small.m_Businesses = Counts{5, 0, 5, 0};
+        big.m_Businesses = Counts{0, 0, 15, 0};
+        gangs().set_businesses(Counts{0, 0, 30, 0});
+        REQUIRE(districts::free_businesses(EDistrict::UPPER_TOWN) == 0);
+        sGang other = strong_gang();
+        extortion.run(other);
+        CHECK(big.m_Businesses[2] < 15);
+        CHECK(small.m_Businesses == Counts{5, 0, 5, 0});
+        CHECK(gangs().businesses(EDistrict::UPPER_TOWN) == 30 + 15 - big.m_Businesses[2]);
+    }
+}
+
+TEST_CASE("districts: the week pays by district, and the nobility minds Upper Town") {
+    g_Dice.seed(32u);
+    test_game::sHeadlessGame game;
+    empty_town();
+    gangs().set_businesses(Counts{0, 0, 50, 0});
+    const int nobility = g_Game->factions().tenths(factions::EFaction::NOBILITY);
+    g_Game->NextWeek();
+    // the rackets of Upper Town: 50 businesses count as 100 for the guard
+    CHECK(g_Game->player().suspicion_this_week()["your rackets"] == 4);
+    const auto reasons = g_Game->factions().reasons(factions::EFaction::NOBILITY, 5);
+    bool upper = false;
+    for (const auto& reason : reasons) {
+        if (reason.first == "your rackets in Upper Town") upper = reason.second < 0;
+    }
+    CHECK(upper);
+    CHECK(g_Game->factions().tenths(factions::EFaction::NOBILITY) < nobility);
+}
+
+TEST_CASE("districts: the majority of Rose Street and of Lower Town") {
+    g_Dice.seed(33u);
+    test_game::sHeadlessGame game;
+    empty_town();
+    CHECK(districts::rose_street_percent() == 0);
+    gangs().set_businesses(Counts{21, 0, 0, 0});
+    CHECK(districts::player_majority(EDistrict::ROSE_STREET));
+    CHECK(districts::rose_street_percent() == 10);
+    CHECK(districts::control_text(EDistrict::ROSE_STREET) == "Held by you \u00B7 21 of 40");
+
+    gangs().set_businesses(Counts{20, 0, 0, 0});
+    CHECK(districts::rose_street_percent() == 0);
+    CHECK(districts::control_text(EDistrict::ROSE_STREET) == "Yours 20 of 40");
+    cRival& rival = rivals().CreateRival(establishment::EClass::DIVE, "brothel_2", 6000, 0, 5, 0);
+    rival.m_Businesses = Counts{20, 0, 0, 0};
+    CHECK(districts::rival_majority(EDistrict::ROSE_STREET) == nullptr);
+    rival.m_Businesses = Counts{21, 0, 0, 0};
+    gangs().set_businesses(Counts{19, 0, 0, 0});
+    CHECK(districts::rival_majority(EDistrict::ROSE_STREET) == &rival);
+    CHECK(districts::rose_street_percent() == -10);
+    CHECK(districts::control_text(EDistrict::ROSE_STREET) == "Held by " + rival.m_Name + " \u00B7 21 of 40");
+
+    // Lower Town: the recruiting gangs find more men, and are told why
+    cMissionRecruiting recruiting;
+    auto told = [&]() {
+        sGang gang = strong_gang();
+        gang.m_Num = 1;
+        recruiting.run(gang);
+        const auto& events = gang.GetEvents();
+        for (int i = 0; i < events.GetNumEvents(); ++i) {
+            if (events.GetMessage(i).GetMessage().find("its poor come looking for work") != std::string::npos) return true;
+        }
+        return false;
+    };
+    CHECK_FALSE(told());
+    gangs().set_businesses(Counts{0, 0, 0, 41});
+    CHECK(told());
+}
+
+TEST_CASE("districts: the rivals extort the free businesses, Rose Street the hardest") {
+    g_Dice.seed(34u);
+    test_game::sHeadlessGame game;
+    empty_town();
+    Counts picked{};
+    for (int i = 0; i < 6100; ++i) {
+        EDistrict district;
+        REQUIRE(districts::pick_for_rival(district));
+        ++districts::at(picked, district);
+    }
+    // by weight times free businesses: 240, 160, 50 and 160 of 610
+    CHECK(picked[0] == doctest::Approx(2400).epsilon(0.1));
+    CHECK(picked[1] == doctest::Approx(1600).epsilon(0.1));
+    CHECK(picked[2] == doctest::Approx(500).epsilon(0.15));
+    CHECK(picked[3] == doctest::Approx(1600).epsilon(0.1));
+    // so a business of Rose Street is the most wanted: six times one of Upper Town
+    gangs().set_businesses(Counts{40, 80, 50, 80});
+    EDistrict district;
+    CHECK_FALSE(districts::pick_for_rival(district));
+
+    // a new rival takes its businesses from the free ones of each district
+    gangs().set_businesses(Counts{40, 0, 0, 0});
+    cRival& rival = rivals().CreateRival(establishment::EClass::SALON, "brothel_2", 6000, 0, 5, 30);
+    CHECK(rival.businesses() == 30);
+    CHECK(rival.m_Businesses[0] == 0);
+}
+
+TEST_CASE("districts: saved and loaded, and an old save is split") {
+    g_Dice.seed(35u);
+    test_game::sHeadlessGame game;
+    empty_town();
+    gangs().set_businesses(Counts{3, 4, 5, 6});
+    gangs().extortion_target(EDistrict::LOWER_TOWN);
+    cRival& rival = rivals().CreateRival(establishment::EClass::DIVE, "brothel_2", 6000, 0, 5, 0);
+    rival.m_Businesses = Counts{7, 0, 1, 2};
+
+    tinyxml2::XMLDocument doc;
+    auto* root = doc.NewElement("Root");
+    doc.InsertEndChild(root);
+    gangs().SaveGangsXML(*root);
+    rivals().SaveRivalsXML(*root);
+
+    cGangManager loaded_gangs;
+    REQUIRE(loaded_gangs.LoadGangsXML(root->FirstChildElement("Gang_Manager")));
+    CHECK(loaded_gangs.businesses() == Counts{3, 4, 5, 6});
+    CHECK(loaded_gangs.extortion_target() == EDistrict::LOWER_TOWN);
+    cRivalManager loaded_rivals;
+    REQUIRE(loaded_rivals.LoadRivalsXML(root->FirstChildElement("Rival_Manager")));
+    REQUIRE(loaded_rivals.GetNumRivals() == 1);
+    CHECK(loaded_rivals.GetRival(0)->m_Businesses == Counts{7, 0, 1, 2});
+}
+
+TEST_CASE("districts: save format 8 splits the businesses and tells the player") {
+    tinyxml2::XMLDocument doc;
+    REQUIRE(doc.Parse(R"(<Root SaveFormat="7"><Rival_Manager><Rivals>
+        <Rival Name="One" Lot="brothel_2" BusinessesExtort="30"/>
+        <Rival Name="Two" Lot="brothel_3" BusinessesExtort="25"/>
+    </Rivals></Rival_Manager><Gang_Manager BusinessesExtort="100"/></Root>)") == tinyxml2::XML_SUCCESS);
+    auto& root = *doc.FirstChildElement("Root");
+    auto report = save_format::upgrade(root);
+    CHECK(report.From == 7);
+    auto* gang_manager = root.FirstChildElement("Gang_Manager");
+    Counts player;
+    REQUIRE(districts::load_counts(*gang_manager, "Businesses-", player));
+    CHECK(player == Counts{16, 32, 20, 32});
+    CHECK(std::string(gang_manager->Attribute("ExtortIn")) == "market");
+    CHECK_FALSE(gang_manager->Attribute("BusinessesExtort"));
+    Counts held = player;
+    int rivals_total = 0;
+    for (auto* rival = root.FirstChildElement("Rival_Manager")->FirstChildElement("Rivals")->FirstChildElement("Rival");
+         rival; rival = rival->NextSiblingElement("Rival")) {
+        Counts counts;
+        REQUIRE(districts::load_counts(*rival, "Businesses-", counts));
+        rivals_total += districts::total(counts);
+        for (int i = 0; i < districts::COUNT; ++i) held[i] += counts[i];
+    }
+    CHECK(rivals_total == 55);
+    for (EDistrict d : districts::ALL) CHECK(districts::at(held, d) <= districts::data(d).Businesses);
+    REQUIRE(report.Notes.size() == 1);
+    CHECK(report.Notes[0].find("100 businesses were spread over them") != std::string::npos);
+    CHECK(report.Notes[0].find("32 in the Market") != std::string::npos);
+}
+
+// A measurement, not a test: a year of a passive player (no gangs) and the four rivals of a new game. How the rivals
+// spread over the districts, and how often one of them takes Rose Street (the study's target: in 5 to 20 % of the
+// years, a threat and not a certainty). WM_RUNS sets the number of runs (16).
+TEST_CASE("districts measurement: the rivals of a passive year" * doctest::skip()) {
+    int runs = 16;
+    if (const char* env = std::getenv("WM_RUNS")) runs = std::atoi(env);
+    int rose_taken = 0;
+    int first_week_sum = 0;
+    Counts start_sum{};
+    Counts end_sum{};
+    int max_rose_sum = 0;
+    for (int run = 0; run < runs; ++run) {
+        g_Dice.seed(1000u + run);
+        test_game::sHeadlessGame game;
+        // as the new game screen does
+        rivals().CreateStartingRivals();
+        for (const auto& rival : rivals().GetRivals()) {
+            for (int i = 0; i < districts::COUNT; ++i) start_sum[i] += rival->m_Businesses[i];
+        }
+        int first = 0;
+        int max_rose = 0;
+        for (int week = 1; week <= 52; ++week) {
+            g_Game->NextWeek();
+            scripting::answer_headless_dialogs();
+            for (const auto& rival : rivals().GetRivals()) max_rose = std::max(max_rose, rival->m_Businesses[0]);
+            if (!first && districts::rival_majority(EDistrict::ROSE_STREET)) first = week;
+        }
+        for (const auto& rival : rivals().GetRivals()) {
+            for (int i = 0; i < districts::COUNT; ++i) end_sum[i] += rival->m_Businesses[i];
+        }
+        if (first) {
+            ++rose_taken;
+            first_week_sum += first;
+        }
+        max_rose_sum += max_rose;
+        std::printf("run %2d: most of Rose Street held by one rival %2d%s\n", run, max_rose,
+                    first ? (", majority from week " + std::to_string(first)).c_str() : "");
+    }
+    std::printf("\nRose Street taken by a rival within a year: %d of %d runs", rose_taken, runs);
+    if (rose_taken) std::printf(" (on average from week %d)", first_week_sum / rose_taken);
+    std::printf("\nmost of Rose Street held by one rival: %.1f on average\n", max_rose_sum / double(runs));
+    std::printf("the rivals' businesses (all rivals, average): start %.1f / %.1f / %.1f / %.1f, after a year "
+                "%.1f / %.1f / %.1f / %.1f (Rose Street / Market / Upper Town / Lower Town)\n",
+                start_sum[0] / double(runs), start_sum[1] / double(runs), start_sum[2] / double(runs),
+                start_sum[3] / double(runs), end_sum[0] / double(runs), end_sum[1] / double(runs),
+                end_sum[2] / double(runs), end_sum[3] / double(runs));
+}

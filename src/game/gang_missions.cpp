@@ -26,6 +26,7 @@
 #include "Law.h"
 #include "cGangs.h"
 #include "cGangManager.hpp"
+#include "Districts.h"
 #include "character/sGirl.h"
 #include "cRival.h"
 #include "character/cPlayer.h"
@@ -371,18 +372,17 @@ bool cMissionSabotage::execute_mission(sGang& gang, std::stringstream& ss)
         g_Game->objective_manager().PassObjective();
 
     // If the rival has some businesses under his control he's going to lose some of them
-    if (rival->m_BusinessesExtort > 0)
+    if (rival->businesses() > 0)
     {
         // mod: brighter goons do better damage they need 100% to be better than before however
         int spread = gang.intelligence() / 4;
         int num = 1 + g_Dice.random(spread);    // get the number of businesses lost
-        if (rival->m_BusinessesExtort < num)  // Can't destroy more businesses than they have
-            num = rival->m_BusinessesExtort;
-        rival->m_BusinessesExtort -= num;
+        // stage 3c: each in a district where the rival has many; it cannot lose more than it has
+        num = districts::take(rival->m_Businesses, num);
 
         ss << "\nYour men destroy " << num << " of their businesses. " << rival->m_Name << " have ";
-        if (rival->m_BusinessesExtort == 0)            ss << "no more businesses left!\n";
-        else if (rival->m_BusinessesExtort <= 10)    ss << "a few businesses left.\n";
+        if (rival->businesses() == 0)            ss << "no more businesses left!\n";
+        else if (rival->businesses() <= 10)    ss << "a few businesses left.\n";
         else                                        ss << "a lot of businesses left.\n";
     }
     else ss << rival->m_Name << " have no businesses to attack.\n";
@@ -565,17 +565,20 @@ cMissionExtortion::cMissionExtortion() : IGangMission("Extortion", true, false)
 
 bool cMissionExtortion::execute_mission(sGang& gang, std::stringstream& ss)
 {
-    g_Game->player().disposition(-1);    g_Game->player().customerfear(1);    g_Game->player().suspicion(1, "extortion");
-    ss << "Gang   " << gang.name() << "   is capturing territory.\n \n";
+    // stage 3c: the gangs extort in the district that the player chose on the town map
+    const districts::EDistrict district = gang_manager().extortion_target();
+    const std::string where = districts::in(district);
+    g_Game->player().disposition(-1);    g_Game->player().customerfear(1);
+    g_Game->player().suspicion(districts::extortion_suspicion(district), "extortion");
+    ss << "Gang   " << gang.name() << "   is capturing territory " << where << ".\n \n";
 
     // Case 1:  Neutral businesses still around
-    int numB = g_Game->rivals().GetNumBusinesses();
-    int uncontrolled = TOWN_NUMBUSINESSES - gang_manager().GetNumBusinessExtorted() - numB;
+    int uncontrolled = districts::free_businesses(district);
     int n = 0;
     int trycount = 1;
-    // stage 3a: at war, the gangs take the enemy's businesses first, to cut its income
+    // stage 3a: at war, the gangs take the enemy's businesses first, to cut its income; stage 3c: in the district
     cRival* enemy = g_Game->rivals().enemy();
-    const bool hit_enemy = enemy && enemy->m_BusinessesExtort > 0;
+    const bool hit_enemy = enemy && districts::at(enemy->m_Businesses, district) > 0;
     if (uncontrolled > 0 && !hit_enemy)
     {
         trycount += g_Dice % 5;        // 1-5
@@ -604,20 +607,28 @@ bool cMissionExtortion::execute_mission(sGang& gang, std::stringstream& ss)
         else
         {
             ss << " You gain control of " << n << " more neutral territor" << (n > 1 ? "ies." : "y.");
-            gang_manager().NumBusinessExtorted(n);
-            g_Game->gold().extortion(n * 20);
+            gang_manager().add_businesses(district, n);
+            g_Game->gold().extortion(n * districts::taking_income(district));
         }
         ss << "\nThere ";
-        if (uncontrolled <= 0)    ss << "are no more";
-        if (uncontrolled == 1)    ss << "is one";
-        else ss << "are " << uncontrolled;
-        ss << " uncontrolled businesses left.";
+        if (uncontrolled <= 0)      ss << "are no more";
+        else if (uncontrolled == 1) ss << "is one";
+        else                        ss << "are " << uncontrolled;
+        ss << " uncontrolled businesses left " << where << ".";
 
     }
     else    // Case 2: Steal bussinesses away from rival if no neutral businesses left
     {
-        cRival* rival = hit_enemy ? enemy : g_Game->rivals().GetRandomRivalWithBusinesses();
-        if (rival && rival->m_BusinessesExtort > 0)
+        // stage 3c: the enemy's in the district, else those of the rival with the most there
+        cRival* rival = hit_enemy ? enemy : nullptr;
+        if (!rival) {
+            for (auto& other : g_Game->rivals().GetRivals()) {
+                if (districts::at(other->m_Businesses, district) <= 0) continue;
+                if (!rival || districts::at(other->m_Businesses, district) > districts::at(rival->m_Businesses, district))
+                    rival = other.get();
+            }
+        }
+        if (rival)
         {
             ss << "They storm into your rival " << rival->m_Name << "'s territory.\n";
             if (rival->m_NumGangs > 0)
@@ -653,11 +664,12 @@ bool cMissionExtortion::execute_mission(sGang& gang, std::stringstream& ss)
                 trycount += g_Dice % 5;
             }
 
-            while (trycount > 0 && rival->m_BusinessesExtort > 0)
+            int& theirs = districts::at(rival->m_Businesses, district);
+            while (trycount > 0 && theirs > 0)
             {
                 trycount--;
-                rival->m_BusinessesExtort--;
-                gang_manager().NumBusinessExtorted(1);
+                theirs--;
+                gang_manager().add_businesses(district, 1);
                 n++;
             }
 
@@ -665,13 +677,14 @@ bool cMissionExtortion::execute_mission(sGang& gang, std::stringstream& ss)
             {
                 ss << "took over ";
                 if (n == 1) ss << "one"; else ss << n;
-                ss << " of " << rival->m_Name << "'s territor" << (n > 1 ? "ies" : "y");
+                ss << " of " << rival->m_Name << "'s territor" << (n > 1 ? "ies" : "y") << " " << where << ".";
             }
             else ss << "left. (Error: no territories gained but should have been)";
         }
         else
         {
-            ss << "You fail to take control of any of new territories.";
+            ss << "There is nothing left to take " << where << ": every business there is yours. Send your gangs "
+                  "to another district on the town map.";
         }
     }
 
@@ -1260,6 +1273,9 @@ bool cMissionRecruiting::execute_mission(sGang& gang, std::stringstream& ss)
     ss << "Gang   " << gang.name() << "   is recruiting.\n \n";
     int recruit = 0;
     int start = g_Dice.bell(1, 6);        // 1-6 people are available for recruitment
+    // stage 3c: the poor of Lower Town come to the player who holds it
+    const bool lower_town = districts::player_majority(districts::EDistrict::LOWER_TOWN);
+    if (lower_town) start += districts::LOWER_TOWN_RECRUITS;
     int available = start;
     int add = std::max(0, g_Dice.bell(0, 4) - 1);        // possibly get 1-3 without having to ask
     start += add;
@@ -1296,6 +1312,7 @@ bool cMissionRecruiting::execute_mission(sGang& gang, std::stringstream& ss)
     if (start < 1) ss << "They were unable to find anyone to recruit.";
     else
     {
+        if (lower_town) ss << "You hold Lower Town, and its poor come looking for work.\n";
         ss << "They found "; if (start == 1) ss << "one person"; else ss << start << " people"; ss << " to try to recruit";
 
         if (start == 1) { if (add == start) ss << " and they got him"; else ss << " but he didn't want"; ss << " to join."; }
