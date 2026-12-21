@@ -25,6 +25,7 @@
 #include "cEvents.h"
 #include "Establishment.h"
 #include "Districts.h"
+#include "RivalDiplomacy.h"
 #include <vector>
 #include <memory>
 #include <functional>
@@ -33,11 +34,13 @@ namespace tinyxml2 {
     class XMLElement;
 }
 
-/// Stage 3a: what the player is to a rival. Diplomacy (cooperation and more) comes after the factions; until then a
-/// rival is neutral, or at war with the player.
+/// Stage 3a: what the player is to a rival. Stage 3c: a war ends in a truce, and a rival in trouble may become the
+/// player's tributary (see RivalDiplomacy.h).
 enum class ERivalRelation {
     NEUTRAL,
-    WAR
+    WAR,
+    TRUCE,          ///< for TRUCE_WEEKS weeks neither side attacks the other
+    TRIBUTARY       ///< pays the player a share of its income, and neither side attacks the other
 };
 
 /*!
@@ -51,6 +54,13 @@ class cRival
 public:
     bool is_defeated() const;
     bool at_war() const { return m_Relation == ERivalRelation::WAR; }
+    /// Stage 3c: under a truce or a tributary: neither side attacks the other.
+    bool at_peace_by_word() const {
+        return m_Relation == ERivalRelation::TRUCE || m_Relation == ERivalRelation::TRIBUTARY;
+    }
+    /// Stage 3c: the district of the rival's brothel.
+    districts::EDistrict home() const { return districts::home_of(m_Lot); }
+    bool is(diplomacy::ECharacter character) const { return m_Character == character; }
     /// How many girls the rival's brothel holds: one a room.
     int max_girls() const { return m_Rooms; }
     /// The rival's weekly costs: gangs (more at war), girls and bribes (without the tax).
@@ -80,6 +90,14 @@ public:
     int m_BribeRate = 0;
     int m_Influence = 0;    // based on the bribe rate this is the percentage of influence you have
     ERivalRelation m_Relation = ERivalRelation::NEUTRAL;
+    // stage 3c: diplomacy
+    diplomacy::ECharacter m_Character = diplomacy::ECharacter::VENGEFUL;
+    diplomacy::cAttitude m_Attitude;
+    int m_TruceWeeks = 0;               ///< the weeks of the truce left
+    int m_WarStartGangs = 0;            ///< the gangs the rival had when the war began
+    bool m_OffersTruce = false;         ///< at war: the rival is losing and offers a truce
+    int m_GiftWeek = -1;                ///< the week of the player's last gift
+    int m_LastIncome = 0;               ///< what the rival earned last week (for the tribute)
     /// stage 3a: the rival has less gold than trouble_line() (and stays so until it has twice that); it hires and buys
     /// nothing and sells its brothel
     bool m_InTrouble = false;
@@ -123,10 +141,45 @@ public:
     cRival* rival_on(const std::string& lot) const;
     /// Stage 3a: the rival at war with the player, if any.
     cRival* enemy() const;
-    /// Stage 3a: war with this rival (and peace with the one before): the player's gangs go after it, and its gangs
-    /// after the player.
+    /// Stage 3a: war with this rival: the player's gangs go after it, and its gangs after the player. Stage 3c: one war
+    /// at a time (see why_not_war); a war on a rival under a truce or a tributary breaks the player's word.
     void declare_war(cRival& rival);
+    /// Why the player cannot declare war on the rival now; empty if he can.
+    std::string why_not_war(const cRival& rival) const;
+    /// Ends every war without a truce: for the tests and the cheats.
     void make_peace();
+
+    // --- stage 3c: diplomacy (RivalDiplomacy.h) ---
+    /// The player's extortion took businesses of the rival in the district.
+    void player_took(cRival& rival, districts::EDistrict district);
+    /// The player's sabotage hit the rival; `at_home` if it destroyed businesses in the rival's home district.
+    void player_sabotaged(cRival& rival, bool at_home);
+    /// What the rival asks to end the war: four weeks of its war wages, by its character.
+    int ransom(const cRival& rival) const;
+    /// The player pays the ransom: a truce.
+    std::string why_not_ransom(const cRival& rival) const;
+    void pay_ransom(cRival& rival);
+    /// The player accepts the truce that the losing rival offers, with a third of its businesses.
+    std::string why_not_accept_truce(const cRival& rival) const;
+    /// Returns the businesses the player gets.
+    int accept_truce(cRival& rival);
+    /// A gift of GIFT_GOLD gold: the attitude rises.
+    std::string why_not_gift(const cRival& rival) const;
+    void send_gift(cRival& rival);
+    /// A rival in trouble becomes the player's tributary.
+    std::string why_not_tributary(const cRival& rival) const;
+    void take_as_tributary(cRival& rival);
+    /// Whether no rival deals with the player because he broke his word, and for how many more weeks.
+    int no_deals_weeks() const;
+    /// Whether the player's gangs leave the rival alone: under a truce or a tributary.
+    static bool spared(const cRival& rival) { return rival.at_peace_by_word(); }
+    /// How much the rival's gangs want the player, against 2 for another rival: 0 if they leave him alone.
+    int player_weight(const cRival& rival) const;
+    /// The same for a player with this many gangs, without the protection of the first weeks.
+    static int player_weight(const cRival& rival, int player_gangs);
+    /// The player's businesses that the rival's gangs can reach: in the districts where both hold some, at war and
+    /// for a vengeful rival from hostile on all of them.
+    districts::Counts reachable(const cRival& rival, const districts::Counts& player) const;
     /// Stage 3a: after loading a converted save, the new rivals move into the free lots.
     void after_load();
 
@@ -146,6 +199,14 @@ private:
     bool m_PlayerSafe;
     int m_FirstGangWeek = -1;   ///< stage 2c: the week of the player's first gang, for the rivals' protection
     bool m_NewRivals = false;   ///< stage 3a: a converted save wants new rivals (see after_load)
+    int m_NoDealsUntil = -1;    ///< stage 3c: the player broke his word; no rival deals with him until this week
+    std::string m_BrokenWith;   ///< ... to this rival
+
+    /// Stage 3c: whom a rival's gang goes for: a rival's index, or m_Rivals.size() for the player.
+    int pick_target(const cRival& rival) const;
+    /// Stage 3c: the rival's week of diplomacy: the truce, the tribute, a losing war and the attitude.
+    void diplomacy_week(cRival& rival);
+    void start_truce(cRival& rival);
     cDoubleNameList names;
 
     cEvents m_Events;

@@ -64,6 +64,13 @@ namespace {
     /// every rival is at home in Rose Street, 6 x 40 of 610)
     constexpr int HOME_CONTEST_PERCENT = 40;
 
+    /// Stage 3c: whether the rival's gangs come for the player anywhere, not only in the districts where both hold
+    /// businesses: at war, and a vengeful rival from hostile on.
+    bool reaches_anywhere(const cRival& rival) {
+        return rival.at_war() || (rival.is(diplomacy::ECharacter::VENGEFUL) &&
+                                  static_cast<int>(rival.m_Attitude.tier()) <= static_cast<int>(factions::ETier::HOSTILE));
+    }
+
     /// How strong a rival's fighters are: the class of the brothel and the girls.
     int rival_power(const cRival& rival) {
         return 10 * (static_cast<int>(rival.m_Class) + 1) + std::max(0, rival.m_NumGirls) / 5;
@@ -221,6 +228,10 @@ void cRivalManager::Update(districts::Counts& player)
                 case 6:
                     missionid = MISS_CATACOMBS;        // random but dangerous
                     break;
+                case 7:
+                    // stage 3c: a predatory rival extorts instead of guarding
+                    missionid = curr->is(diplomacy::ECharacter::PREDATORY) ? MISS_EXTORTION : MISS_GUARDING;
+                    break;
                 default:
                     missionid = MISS_GUARDING;        // don't do anything but guard
                     break;
@@ -237,13 +248,16 @@ void cRivalManager::Update(districts::Counts& player)
                 const bool go_for_player = curr->at_war() && districts::total(player) > 0 && g_Dice.percent(WAR_FOCUS);
                 // stage 3c: the rival wants its home district most of all. Once none of its businesses is free, a rival
                 // that would go there takes one from whoever holds it, another rival or the player.
-                const auto home = districts::home_of(curr->m_Lot);
+                // A cautious rival does not fight for it. The player is a victim as the attitude wants him (see
+                // player_weight, 2 for a rival).
+                const auto home = curr->home();
                 int contest = -1;   // whom it attacks there: a rival's index, or m_Rivals.size() for the player
-                if (!go_for_player && districts::free_businesses(home) == 0 && g_Dice.percent(HOME_CONTEST_PERCENT))
+                if (!go_for_player && !curr->is(diplomacy::ECharacter::CAUTIOUS) &&
+                    districts::free_businesses(home) == 0 && g_Dice.percent(HOME_CONTEST_PERCENT))
                 {
                     std::vector<int> held;
-                    for (auto& other : m_Rivals) held.push_back(other == curr ? 0 : districts::at(other->m_Businesses, home));
-                    held.push_back(player_safe() ? 0 : districts::at(player, home));
+                    for (auto& other : m_Rivals) held.push_back(other == curr ? 0 : 2 * districts::at(other->m_Businesses, home));
+                    held.push_back(player_weight(*curr) * districts::at(player, home));
                     int sum = 0;
                     for (int count : held) sum += count;
                     if (sum > 0)
@@ -272,14 +286,16 @@ void cRivalManager::Update(districts::Counts& player)
                 {
                     std::stringstream ss;
                     int who = contest >= 0 ? contest
-                            : go_for_player ? (int)m_Rivals.size() : (int)(g_Dice % (m_Rivals.size() + 1));    // who to attack
+                            : go_for_player ? (int)m_Rivals.size() : pick_target(*curr);    // who to attack
                     if (who == m_Rivals.size())                                // try to attack you
                     {
-                        if (!player_safe() && districts::total(player) > 0)    // but only if you are a valid target
+                        // stage 3c: only in the districts where both hold businesses (at war anywhere)
+                        const districts::Counts reach = reachable(*curr, player);
+                        if (!player_safe() && districts::total(reach) > 0)    // but only if you are a valid target
                         {
-                            // stage 3c: in its home district, or where the player has many businesses
+                            // in its home district, or where the player has many businesses
                             districts::EDistrict where = home;
-                            if (contest < 0) districts::pick_by_counts(player, where);
+                            if (contest < 0) districts::pick_by_counts(reach, where);
                             sGang* miss1 = g_Game->gang_manager().GetGangOnMission(MISS_GUARDING);
                             if (miss1)                                    // if you have a gang guarding
                             {
@@ -379,10 +395,13 @@ void cRivalManager::Update(districts::Counts& player)
                 if (g_Dice.percent(std::min(90, cG1.intelligence())))    // chance they find a target
                 {
                     std::stringstream ss;
-                    // stage 3a: at war, the rival goes after the player more often
-                    int who = curr->at_war() && g_Dice.percent(WAR_FOCUS) ? (int)m_Rivals.size()
-                                                                           : (int)(g_Dice % (m_Rivals.size() + 1));
-                    if (who == m_Rivals.size() && !player_safe())    // if it is you and you are a valid target
+                    // stage 3a: at war, the rival goes after the player more often; stage 3c: else as its attitude wants
+                    int who = curr->at_war() && g_Dice.percent(WAR_FOCUS) ? (int)m_Rivals.size() : pick_target(*curr);
+                    // stage 3c: only into the districts where both hold businesses (at war, and for a vengeful rival
+                    // from hostile on, anywhere)
+                    districts::Counts reach = reachable(*curr, player);
+                    if (who == m_Rivals.size() && !player_safe() &&
+                        (districts::total(reach) > 0 || reaches_anywhere(*curr)))    // a valid target
                     {
                         int num = 0;
                         bool damage = false;
@@ -408,26 +427,30 @@ void cRivalManager::Update(districts::Counts& player)
                         else
                         {
                             ss << "You have no guards so your rival " << curr->m_Name << " attacks.";
-                            if (districts::total(player) > 0 || g_Game->gold().ival() > 0)
+                            if (districts::total(reach) > 0 || g_Game->gold().ival() > 0)
                             {
                                 // stage 2c: at most a tenth of the businesses, at least one
-                                num = std::min((g_Dice % 3) + 1, law::sabotage_cap(districts::total(player)));
+                                num = std::min((g_Dice % 3) + 1, law::sabotage_cap(districts::total(reach)));
                                 damage = true;
                             }
                         }
                         if (damage)
                         {
-                            if (districts::total(player) > 0)
+                            if (districts::total(reach) > 0)
                             {
                                 ss << "\nThey destroy ";
-                                // stage 3c: each where the player has many
-                                if (districts::take(player, num) < num)
+                                // stage 3c: each where the player has many, of those the rival can reach
+                                const districts::Counts before = reach;
+                                const int destroyed = districts::take(reach, num);
+                                for (auto d : districts::ALL)
+                                    districts::at(player, d) -= districts::at(before, d) - districts::at(reach, d);
+                                if (districts::total(player) == 0)
                                 {
                                     ss << "all";
                                 }
-                                else if (num == 1)    ss << "one";
-                                else if (num == 2)    ss << "two";
-                                else /*         */    ss << num;
+                                else if (destroyed == 1)    ss << "one";
+                                else if (destroyed == 2)    ss << "two";
+                                else /*               */    ss << destroyed;
                                 ss << " of your territories.";
                             }
                             else ss << ".";
@@ -560,6 +583,7 @@ void cRivalManager::Update(districts::Counts& player)
         // process money
         totalincome += income; totalupkeep += upkeep; curr->m_Gold += income; curr->m_Gold += upkeep; profit = totalincome + totalupkeep;
         income = upkeep = 0;
+        curr->m_LastIncome = totalincome;
 
         // the girls the gangs brought fit into the rooms
         curr->m_NumGirls = std::max(0, std::min(curr->m_NumGirls, curr->max_girls()));
@@ -580,10 +604,10 @@ void cRivalManager::Update(districts::Counts& player)
         if (curr->m_InTrouble && !was_in_trouble)
         {
             AddMessage(curr->m_Name + " cannot pay the gangs and the girls, and sells " + curr->m_BrothelName +
-                       " for " + std::to_string(takeover::buyout_price(*curr)) + " gold. Click it on the town map.",
-                       EVENT_GOODNEWS);
+                       " for " + std::to_string(takeover::buyout_price(*curr)) + " gold. Click it on the town map: "
+                       "you can also take " + curr->m_Name + " as your tributary.", EVENT_GOODNEWS);
         }
-        else if (was_in_trouble && !curr->m_InTrouble)
+        else if (was_in_trouble && !curr->m_InTrouble && curr->m_Relation != ERivalRelation::TRIBUTARY)
         {
             AddMessage(curr->m_Name + " is out of trouble, and " + curr->m_BrothelName + " is no longer for sale.");
         }
@@ -626,6 +650,9 @@ void cRivalManager::Update(districts::Counts& player)
         else if (profit < 0)    curr->m_BribeRate -= (long)(50);    // if loosing money decrease
         if (curr->m_BribeRate < 0) curr->m_BribeRate = 0;            // check 0
 
+
+        // stage 3c: the truce, the tribute, a losing war and the attitude
+        diplomacy_week(*curr);
 
         // `J` bookmark - rival money at the end of their turn
         g_LogFile.log(ELogLevel::DEBUG, 
@@ -675,9 +702,11 @@ cRival* cRivalManager::GetRandomRivalToSabotage()
     // Unlike the other "GetRandomRival..." functions this one is not random. Before stage 3a it went after the rival
     // with the most brothels; now every rival has one, so it goes after the rival at war with the player, or else the
     // one with the most girls. On ties, the first rival in the list wins, same as the original loop.
+    // Stage 3c: never one under a truce or a tributary.
     if (cRival* rival = enemy()) return rival;
     cRival* best = nullptr;
     for(auto& rival : m_Rivals) {
+        if (spared(*rival)) continue;
         if(best == nullptr || best->m_NumGirls < rival->m_NumGirls)
             best = rival.get();
     }
@@ -732,6 +761,10 @@ tinyxml2::XMLElement& cRivalManager::SaveRivalsXML(tinyxml2::XMLElement& elRoot)
     auto& elRivalManager = PushNewElement(elRoot, "Rival_Manager");
     if (m_FirstGangWeek >= 0) elRivalManager.SetAttribute("FirstGangWeek", m_FirstGangWeek);
     if (m_NewRivals) elRivalManager.SetAttribute("NewRivals", true);
+    if (m_NoDealsUntil >= 0) {
+        elRivalManager.SetAttribute("NoDealsUntil", m_NoDealsUntil);
+        elRivalManager.SetAttribute("BrokenWith", m_BrokenWith.c_str());
+    }
     auto& elRivals = PushNewElement(elRivalManager, "Rivals");
 
     for(auto& current : m_Rivals)
@@ -751,8 +784,21 @@ tinyxml2::XMLElement& cRivalManager::SaveRivalsXML(tinyxml2::XMLElement& elRoot)
         elRival.SetAttribute("NumGangs", current->m_NumGangs);
         elRival.SetAttribute("BribeRate", current->m_BribeRate);
         districts::save_counts(elRival, "Businesses-", current->m_Businesses);
-        if (current->at_war()) elRival.SetAttribute("Relation", "war");
+        switch (current->m_Relation) {
+            case ERivalRelation::WAR:       elRival.SetAttribute("Relation", "war"); break;
+            case ERivalRelation::TRUCE:     elRival.SetAttribute("Relation", "truce"); break;
+            case ERivalRelation::TRIBUTARY: elRival.SetAttribute("Relation", "tributary"); break;
+            default: break;
+        }
         if (current->m_InTrouble) elRival.SetAttribute("InTrouble", true);
+        // stage 3c: diplomacy
+        elRival.SetAttribute("Character", diplomacy::key(current->m_Character));
+        current->m_Attitude.save(elRival);
+        if (current->m_TruceWeeks > 0) elRival.SetAttribute("TruceWeeks", current->m_TruceWeeks);
+        if (current->m_WarStartGangs > 0) elRival.SetAttribute("WarStartGangs", current->m_WarStartGangs);
+        if (current->m_OffersTruce) elRival.SetAttribute("OffersTruce", true);
+        if (current->m_GiftWeek >= 0) elRival.SetAttribute("GiftWeek", current->m_GiftWeek);
+        elRival.SetAttribute("LastIncome", current->m_LastIncome);
     }
     return elRivalManager;
 }
@@ -762,6 +808,8 @@ bool cRivalManager::LoadRivalsXML(const tinyxml2::XMLElement* pRivalManager)
     if (pRivalManager == nullptr) return false;
     m_FirstGangWeek = pRivalManager->IntAttribute("FirstGangWeek", -1);
     m_NewRivals = pRivalManager->BoolAttribute("NewRivals", false);
+    m_NoDealsUntil = pRivalManager->IntAttribute("NoDealsUntil", -1);
+    m_BrokenWith = pRivalManager->Attribute("BrokenWith") ? pRivalManager->Attribute("BrokenWith") : "";
 
     auto pRivals = pRivalManager->FirstChildElement("Rivals");
     if (pRivals)
@@ -790,9 +838,23 @@ bool cRivalManager::LoadRivalsXML(const tinyxml2::XMLElement* pRivalManager)
             pRival->QueryAttribute("Gold", &current->m_Gold);
             pRival->QueryIntAttribute("NumGirls", &current->m_NumGirls);
             pRival->QueryIntAttribute("NumGangs", &current->m_NumGangs);
-            const char* relation = pRival->Attribute("Relation");
-            current->m_Relation = relation && std::string(relation) == "war" ? ERivalRelation::WAR : ERivalRelation::NEUTRAL;
+            const std::string relation = pRival->Attribute("Relation") ? pRival->Attribute("Relation") : "";
+            current->m_Relation = relation == "war" ? ERivalRelation::WAR
+                                : relation == "truce" ? ERivalRelation::TRUCE
+                                : relation == "tributary" ? ERivalRelation::TRIBUTARY : ERivalRelation::NEUTRAL;
             current->m_InTrouble = pRival->BoolAttribute("InTrouble", false);
+            // stage 3c: diplomacy; the converter gives the rivals of an older save their characters
+            const char* character = pRival->Attribute("Character");
+            if (!character || !diplomacy::by_key(character, current->m_Character))
+                current->m_Character = diplomacy::random_character();
+            current->m_Attitude.load(*pRival);
+            current->m_TruceWeeks = pRival->IntAttribute("TruceWeeks", 0);
+            if (current->m_Relation == ERivalRelation::TRUCE && current->m_TruceWeeks <= 0)
+                current->m_TruceWeeks = diplomacy::TRUCE_WEEKS;
+            current->m_WarStartGangs = pRival->IntAttribute("WarStartGangs", 0);
+            current->m_OffersTruce = pRival->BoolAttribute("OffersTruce", false);
+            current->m_GiftWeek = pRival->IntAttribute("GiftWeek", -1);
+            current->m_LastIncome = pRival->IntAttribute("LastIncome", 0);
             if (current->m_BrothelName.empty()) current->m_BrothelName = new_brothel_name();
 
             g_LogFile.log(ELogLevel::DEBUG, "loaded rival: ", current->m_Name);
@@ -817,6 +879,8 @@ cRival& cRivalManager::CreateRival(establishment::EClass c, const std::string& l
     rival->m_Businesses = districts::split_for_rival(businesses, districts::free_businesses(),
                                                      districts::home_of(lot));
     rival->m_Power = rival_power(*rival);
+    // stage 3c: the character; the new game picks it apart
+    rival->m_Character = diplomacy::random_character();
     for (;;)
     {
         rival->m_Name = names.random();
@@ -1067,13 +1131,247 @@ cRival* cRivalManager::enemy() const
 
 void cRivalManager::declare_war(cRival& rival)
 {
-    for (auto& other : m_Rivals) other->m_Relation = ERivalRelation::NEUTRAL;
+    // one war at a time: the screens ask why_not_war first; anyone else calling ends the old war without a truce
+    for (auto& other : m_Rivals) {
+        if (other.get() != &rival && other->at_war()) {
+            other->m_Relation = ERivalRelation::NEUTRAL;
+            other->m_OffersTruce = false;
+        }
+    }
+    const bool breach = rival.at_peace_by_word();
+    const bool vengeful = rival.is(diplomacy::ECharacter::VENGEFUL);
     rival.m_Relation = ERivalRelation::WAR;
+    rival.m_TruceWeeks = 0;
+    rival.m_OffersTruce = false;
+    rival.m_WarStartGangs = rival.m_NumGangs;
+    rival.m_Attitude.offend(diplomacy::WAR, "war", vengeful);
+    if (breach) {
+        rival.m_Attitude.offend(diplomacy::BREACH, "you broke your word", vengeful);
+        m_NoDealsUntil = (g_Game ? (int)g_Game->get_weeks_played() : 0) + diplomacy::BREACH_WEEKS;
+        m_BrokenWith = rival.m_Name;
+    }
+}
+
+std::string cRivalManager::why_not_war(const cRival& rival) const
+{
+    if (rival.at_war()) return "You are already at war with " + rival.m_Name + ".";
+    if (const cRival* other = enemy()) {
+        return "You are at war with " + other->m_Name + ". End that war with a truce first.";
+    }
+    return {};
 }
 
 void cRivalManager::make_peace()
 {
-    for (auto& rival : m_Rivals) rival->m_Relation = ERivalRelation::NEUTRAL;
+    for (auto& rival : m_Rivals) {
+        if (!rival->at_war()) continue;
+        rival->m_Relation = ERivalRelation::NEUTRAL;
+        rival->m_OffersTruce = false;
+    }
+}
+
+// --- stage 3c: diplomacy ---
+
+int cRivalManager::player_weight(const cRival& rival) const
+{
+    if (!rival.at_war() && player_safe()) return 0;
+    return player_weight(rival, g_Game ? g_Game->gang_manager().GetNumGangs() : 0);
+}
+
+int cRivalManager::player_weight(const cRival& rival, int gangs)
+{
+    if (rival.at_war()) return 2;
+    if (rival.at_peace_by_word()) return 0;
+    int weight = diplomacy::player_weight(rival.m_Attitude.tier());
+    // a predatory rival goes for the weak, a cautious one only for the much weaker
+    if (rival.is(diplomacy::ECharacter::PREDATORY) && gangs < rival.m_NumGangs) weight *= 2;
+    if (rival.is(diplomacy::ECharacter::CAUTIOUS)) {
+        weight = rival.m_NumGangs > 0 && 2 * gangs <= rival.m_NumGangs ? weight / 2 : 0;
+    }
+    return weight;
+}
+
+districts::Counts cRivalManager::reachable(const cRival& rival, const districts::Counts& player) const
+{
+    if (reaches_anywhere(rival)) return player;
+    districts::Counts reach{};
+    for (auto d : districts::ALL) {
+        if (districts::at(rival.m_Businesses, d) > 0) districts::at(reach, d) = districts::at(player, d);
+    }
+    return reach;
+}
+
+int cRivalManager::pick_target(const cRival& rival) const
+{
+    // as before stage 3c, a rival counts each rival (itself too, which wastes the mission) and the player once; the
+    // attitude weighs the player (2 is once)
+    const int rivals = 2 * (int)m_Rivals.size();
+    const int roll = (int)(g_Dice % (rivals + player_weight(rival)));
+    return roll >= rivals ? (int)m_Rivals.size() : roll / 2;
+}
+
+void cRivalManager::player_took(cRival& rival, districts::EDistrict district)
+{
+    const bool home = district == rival.home();
+    rival.m_Attitude.offend(home ? diplomacy::TAKEN_AT_HOME : diplomacy::TAKEN,
+                            home ? "your extortion in its home" : "your extortion",
+                            rival.is(diplomacy::ECharacter::VENGEFUL));
+}
+
+void cRivalManager::player_sabotaged(cRival& rival, bool at_home)
+{
+    rival.m_Attitude.offend(at_home ? diplomacy::SABOTAGE_AT_HOME : diplomacy::SABOTAGE,
+                            at_home ? "your sabotage in its home" : "your sabotage",
+                            rival.is(diplomacy::ECharacter::VENGEFUL));
+}
+
+int cRivalManager::no_deals_weeks() const
+{
+    if (m_NoDealsUntil < 0 || !g_Game) return 0;
+    return std::max(0, m_NoDealsUntil - (int)g_Game->get_weeks_played());
+}
+
+namespace {
+    std::string no_deals_text(int weeks, const std::string& broken_with) {
+        return "No rival deals with you for " + std::to_string(weeks) + (weeks == 1 ? " more week" : " more weeks") +
+               ": you broke your word to " + broken_with + ".";
+    }
+    std::string more_gold(long price) {
+        return "You need " + std::to_string(price - std::max(0L, (long)g_Game->gold().ival())) + " more gold.";
+    }
+}
+
+int cRivalManager::ransom(const cRival& rival) const
+{
+    const int wages = std::max(diplomacy::MIN_RANSOM,
+                               std::max(0, rival.m_NumGangs) * cRival::WAR_WAGE * diplomacy::RANSOM_WEEKS);
+    return wages * diplomacy::ransom_percent(rival.m_Character) / 100;
+}
+
+std::string cRivalManager::why_not_ransom(const cRival& rival) const
+{
+    if (!rival.at_war()) return "You are not at war with " + rival.m_Name + ".";
+    if (const int weeks = no_deals_weeks()) return no_deals_text(weeks, m_BrokenWith);
+    if (!g_Game->gold().afford((double)ransom(rival))) return more_gold(ransom(rival));
+    return {};
+}
+
+void cRivalManager::pay_ransom(cRival& rival)
+{
+    const int gold = ransom(rival);
+    g_Game->gold().misc_debit((double)gold);
+    rival.m_Gold += gold;
+    start_truce(rival);
+}
+
+std::string cRivalManager::why_not_accept_truce(const cRival& rival) const
+{
+    if (!rival.at_war() || !rival.m_OffersTruce) return rival.m_Name + " does not offer a truce.";
+    if (const int weeks = no_deals_weeks()) return no_deals_text(weeks, m_BrokenWith);
+    return {};
+}
+
+int cRivalManager::accept_truce(cRival& rival)
+{
+    // a third of its businesses, from the districts where it holds the most
+    const int ceded = rival.businesses() / diplomacy::CEDED_DIVISOR;
+    for (int i = 0; i < ceded; ++i) {
+        auto most = districts::EDistrict::ROSE_STREET;
+        for (auto d : districts::ALL) {
+            if (districts::at(rival.m_Businesses, d) > districts::at(rival.m_Businesses, most)) most = d;
+        }
+        districts::at(rival.m_Businesses, most)--;
+        g_Game->gang_manager().add_businesses(most, 1);
+    }
+    start_truce(rival);
+    return ceded;
+}
+
+void cRivalManager::start_truce(cRival& rival)
+{
+    rival.m_Relation = ERivalRelation::TRUCE;
+    rival.m_TruceWeeks = diplomacy::TRUCE_WEEKS;
+    rival.m_OffersTruce = false;
+}
+
+std::string cRivalManager::why_not_gift(const cRival& rival) const
+{
+    if (rival.at_war()) return "A gift does not end a war. Offer " + rival.m_Name + " a truce.";
+    if (g_Game && rival.m_GiftWeek == (int)g_Game->get_weeks_played()) {
+        return "You already sent " + rival.m_Name + " a gift this week.";
+    }
+    if (!g_Game->gold().afford((double)diplomacy::GIFT_GOLD)) return more_gold(diplomacy::GIFT_GOLD);
+    return {};
+}
+
+void cRivalManager::send_gift(cRival& rival)
+{
+    g_Game->gold().misc_debit((double)diplomacy::GIFT_GOLD);
+    rival.m_Gold += diplomacy::GIFT_GOLD;
+    rival.m_Attitude.change(diplomacy::GIFT, "your gifts");
+    rival.m_GiftWeek = (int)g_Game->get_weeks_played();
+}
+
+std::string cRivalManager::why_not_tributary(const cRival& rival) const
+{
+    if (rival.m_Relation == ERivalRelation::TRIBUTARY) return rival.m_Name + " already pays you tribute.";
+    if (!rival.m_InTrouble) {
+        return rival.m_Name + " pays tribute only when in trouble, unable to pay the gangs and the girls.";
+    }
+    if (const int weeks = no_deals_weeks()) return no_deals_text(weeks, m_BrokenWith);
+    return {};
+}
+
+void cRivalManager::take_as_tributary(cRival& rival)
+{
+    rival.m_Relation = ERivalRelation::TRIBUTARY;
+    rival.m_TruceWeeks = 0;
+    rival.m_OffersTruce = false;
+}
+
+void cRivalManager::diplomacy_week(cRival& rival)
+{
+    switch (rival.m_Relation) {
+        case ERivalRelation::TRUCE:
+            if (--rival.m_TruceWeeks <= 0) {
+                rival.m_Relation = ERivalRelation::NEUTRAL;
+                rival.m_TruceWeeks = 0;
+                if (rival.is(diplomacy::ECharacter::VENGEFUL)) {
+                    AddMessage("The truce with " + rival.m_Name + " is over. " + rival.m_Name +
+                               " has not forgotten the war.");
+                } else {
+                    rival.m_Attitude.change(diplomacy::TRUCE_KEPT, "the truce you kept");
+                    AddMessage("The truce with " + rival.m_Name + " is over, and " + rival.m_Name +
+                               " thinks better of you for keeping it.", EVENT_GOODNEWS);
+                }
+            }
+            break;
+        case ERivalRelation::TRIBUTARY: {
+            const int tribute = std::min(diplomacy::tribute(rival.m_LastIncome), std::max(0, rival.m_Gold));
+            if (tribute > 0) {
+                rival.m_Gold -= tribute;
+                g_Game->gold().extortion((double)tribute);
+                AddMessage(rival.m_Name + " pays you " + std::to_string(tribute) + " gold of tribute.");
+            } else {
+                AddMessage(rival.m_Name + " has no gold for the tribute this week.", EVENT_WARNING);
+            }
+            break;
+        }
+        case ERivalRelation::WAR:
+            if (!rival.m_OffersTruce && rival.m_WarStartGangs > 0 && no_deals_weeks() == 0 &&
+                rival.m_NumGangs * 100 <= rival.m_WarStartGangs * diplomacy::losing_percent(rival.m_Character)) {
+                rival.m_OffersTruce = true;
+                const int ceded = rival.businesses() / diplomacy::CEDED_DIVISOR;
+                AddMessage(rival.m_Name + " is losing the war and offers a truce: " + std::to_string(ceded) +
+                           (ceded == 1 ? " business" : " businesses") + " for " +
+                           std::to_string(diplomacy::TRUCE_WEEKS) + " weeks of peace. Click " +
+                           rival.m_BrothelName + " on the town map.", EVENT_GOODNEWS);
+            }
+            break;
+        default:
+            break;
+    }
+    rival.m_Attitude.week_end(rival.at_war());
 }
 
 void cRivalManager::after_load()

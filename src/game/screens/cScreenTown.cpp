@@ -102,7 +102,8 @@ namespace {
         ACT_MANAGE, ACT_GIRLS, ACT_SETUP, ACT_MAKE_ACTIVE, ACT_BUY, ACT_OPEN, ACT_WALK,
         ACT_DEPOSIT, ACT_WITHDRAW, ACT_BORROW, ACT_REPAY, ACT_GIVE_SLAVES, ACT_GIVE_BUILDING, ACT_BRIBE, ACT_STOP_BRIBES,
         ACT_DONATE_50, ACT_DONATE_200, ACT_DONATE_500, ACT_PAPERS,
-        ACT_WAR, ACT_PEACE, ACT_BUYOUT, ACT_GUARD_BRIBE, ACT_STOP_GUARD_BRIBE, ACT_EXTORT_HERE
+        ACT_WAR, ACT_BUYOUT, ACT_GUARD_BRIBE, ACT_STOP_GUARD_BRIBE, ACT_EXTORT_HERE,
+        ACT_RANSOM, ACT_ACCEPT_TRUCE, ACT_GIFT, ACT_TRIBUTARY
     };
 
     /// Stage 2c: the slaves the moneylender takes against the debt (the ones who live in a building), dearest first.
@@ -291,26 +292,35 @@ void cScreenTown::refresh()
 }
 
 namespace {
-    /// Stage 3a: the card of a rival's brothel: what the player knows of the rival, and war or a purchase.
+    /// Stage 3a: the card of a rival's brothel: what the player knows of the rival, and war or a purchase. Stage 3c: its
+    /// character and attitude, and the deals: a truce, a gift, a tributary.
     void fill_rival(const cRival& rival, sTownLotInfo& info) {
         auto add_fact = [&](std::string label, std::string value, sColor color = TEXT_100) {
             info.facts.push_back(sTownFact{std::move(label), std::move(value), color});
         };
+        const auto& rivals = g_Game->rivals();
         const auto& data = establishment::class_data(rival.m_Class);
         const long price = takeover::buyout_price(rival);
         const std::string why_not = takeover::why_not_buy(rival);
+        const bool tributary = rival.m_Relation == ERivalRelation::TRIBUTARY;
+        const bool for_sale = rival.m_InTrouble || tributary;
 
         info.icon = "b-brothel";
         info.medallion = "brothel";
         info.title = rival.m_BrothelName;
         info.type = data.Name;
-        info.status = std::string(rival.at_war() ? "At war with you" : "Rival") + ": " + rival.m_Name;
-        if (rival.m_InTrouble) {
+        switch (rival.m_Relation) {
+            case ERivalRelation::WAR:       info.status = "At war with you: " + rival.m_Name; break;
+            case ERivalRelation::TRUCE:     info.status = "Truce: " + rival.m_Name; break;
+            case ERivalRelation::TRIBUTARY: info.status = "Your tributary: " + rival.m_Name; break;
+            default:                        info.status = "Rival: " + rival.m_Name; break;
+        }
+        if (for_sale) {
             // for sale: the map shows the price under its name
             info.state = why_not.empty() ? ETownLotState::FOR_SALE : ETownLotState::LOCKED;
             // the map shows the type of a lot for sale as its name: the card then needs the class in its status
             info.type = rival.m_BrothelName;
-            info.status = std::string(data.Name) + " \u00B7 " + info.status + ", in trouble";
+            info.status = std::string(data.Name) + " \u00B7 " + info.status + (rival.m_InTrouble ? ", in trouble" : "");
             info.price = with_thousands(price);
             if (!why_not.empty()) {
                 info.lock_text = "Needs " + with_thousands(price - std::max(0L, (long)g_Game->gold().ival())) +
@@ -321,36 +331,83 @@ namespace {
             info.state = ETownLotState::RIVAL;
         }
 
-        if (rival.m_InTrouble) {
-            info.description = rival.m_Name + " cannot pay the gangs and the girls and sells the house for half its "
-                               "worth. Some of the girls stay with it.";
+        // what it does now, and why it thinks of the player as it does
+        if (tributary) {
+            info.description = "Pays you a tenth of its income, leaves you alone and sells the house at this price. "
+                               "A war would break your word.";
+        } else if (rival.m_InTrouble) {
+            info.description = "Cannot pay its gangs and girls: sells the house for half its worth, or becomes your "
+                               "tributary.";
+        } else if (rival.at_war() && rival.m_OffersTruce) {
+            const int ceded = rival.businesses() / diplomacy::CEDED_DIVISOR;
+            info.description = "Is losing the war and offers a truce: " + std::to_string(ceded) +
+                               (ceded == 1 ? " business" : " businesses") + " for " +
+                               std::to_string(diplomacy::TRUCE_WEEKS) + " weeks of peace.";
         } else if (rival.at_war()) {
-            info.description = "Your sabotage hits only " + rival.m_Name + " and your extortion takes " +
-                               possessive(rival.m_Name) + " businesses first. " + possessive(rival.m_Name) +
-                               " gangs come for you, so keep a gang on guard.";
+            info.description = "Its gangs come for you anywhere: keep a gang on guard. Your sabotage hits only " +
+                               rival.m_Name + ".";
+        } else if (rival.m_Relation == ERivalRelation::TRUCE) {
+            info.description = "Neither of you attacks the other for " + std::to_string(rival.m_TruceWeeks) +
+                               (rival.m_TruceWeeks == 1 ? " more week" : " more weeks") +
+                               ". A war now would break your word.";
         } else {
-            info.description = rival.m_Name + " runs this brothel. Take it by force once the rival has no gangs left, "
-                               "or buy it when the rival is in trouble and cannot pay the gangs and the girls.";
+            info.description = diplomacy::description(rival.m_Character);
         }
+        const std::string reasons = rival.m_Attitude.reasons_text(2);
+        if (!reasons.empty()) info.description += " It remembers: " + reasons + ".";
 
+        sColor attitude = TEXT_100;
+        switch (rival.m_Attitude.tier()) {
+            case factions::ETier::ALLY:
+            case factions::ETier::FAVOURABLE: attitude = GAIN; break;
+            case factions::ETier::HOSTILE: attitude = WARNING; break;
+            case factions::ETier::ENEMY: attitude = LOSS; break;
+            default: break;
+        }
         add_fact("Owner", rival.m_Name);
-        add_fact("Rooms", std::to_string(rival.m_Rooms));
-        add_fact("Girls", about(rival.m_NumGirls));
+        add_fact("Character", diplomacy::name(rival.m_Character));
+        add_fact("Attitude", rival.m_Attitude.text(), attitude);
         add_fact("Gangs", std::to_string(rival.m_NumGangs), rival.m_NumGangs > 0 ? WARNING : GAIN);
+        add_fact("Girls", about(rival.m_NumGirls));
         add_fact("Businesses", std::to_string(rival.businesses()));
         add_fact("Gold", purse(rival), rival.m_InTrouble ? GAIN : TEXT_100);
-        if (rival.m_InTrouble) add_fact("Price", with_thousands(price) + " gold", why_not.empty() ? GAIN : LOSS);
+        add_fact("Rooms", std::to_string(rival.m_Rooms));
+        if (for_sale) add_fact("Price", with_thousands(price) + " gold", why_not.empty() ? GAIN : LOSS);
 
-        if (rival.m_InTrouble) {
-            info.actions.push_back(action(ACT_BUYOUT, "Buy for " + with_thousands(price) + " gold", "Enter", SDLK_1,
-                                          why_not.empty()));
+        // the deals, at most three; the first is the one that the state calls for
+        static const char* const KEYS[] = {"Enter", "2", "3"};
+        static const SDL_Keycode CODES[] = {SDLK_1, SDLK_2, SDLK_3};
+        auto add_action = [&](int id, std::string label, const std::string& why_not_now) {
+            const std::size_t i = info.actions.size();
+            if (i >= 3) return;
+            info.actions.push_back(action(id, std::move(label), KEYS[i], CODES[i], why_not_now.empty()));
+            // the reason the first deal cannot be made, unless the price already explains itself
+            if (i == 0 && !why_not_now.empty() && info.requirement.empty()) info.requirement = why_not_now;
+        };
+        if (for_sale) add_action(ACT_BUYOUT, "Buy for " + with_thousands(price) + " gold", why_not);
+        if (rival.m_InTrouble && !tributary) {
+            add_action(ACT_TRIBUTARY, "Take as tributary", rivals.why_not_tributary(rival));
         }
-        if (rival.at_war()) {
-            info.actions.push_back(action(ACT_PEACE, "End the war", rival.m_InTrouble ? "2" : "Enter",
-                                          rival.m_InTrouble ? SDLK_2 : SDLK_1));
-        } else {
-            info.actions.push_back(action(ACT_WAR, "Declare war", rival.m_InTrouble ? "2" : "Enter",
-                                          rival.m_InTrouble ? SDLK_2 : SDLK_1));
+        switch (rival.m_Relation) {
+            case ERivalRelation::WAR:
+                if (rival.m_OffersTruce) {
+                    add_action(ACT_ACCEPT_TRUCE, "Accept the truce", rivals.why_not_accept_truce(rival));
+                } else {
+                    add_action(ACT_RANSOM, "Offer a truce for " + with_thousands(rivals.ransom(rival)) + " gold",
+                               rivals.why_not_ransom(rival));
+                }
+                break;
+            case ERivalRelation::TRUCE:
+                add_action(ACT_WAR, "Break the truce", rivals.why_not_war(rival));
+                break;
+            case ERivalRelation::TRIBUTARY:
+                add_action(ACT_WAR, "Declare war", rivals.why_not_war(rival));
+                break;
+            default:
+                add_action(ACT_WAR, "Declare war", rivals.why_not_war(rival));
+                add_action(ACT_GIFT, "Send a gift (" + std::to_string(diplomacy::GIFT_GOLD) + " gold)",
+                           rivals.why_not_gift(rival));
+                break;
         }
     }
 }
@@ -748,16 +805,69 @@ void cScreenTown::on_lot_action(const sTownLot& lot, int act)
             m_Map->Refresh();
             return;
         }
-        case ACT_WAR:
-            if (!rival) return;
+        case ACT_WAR: {
+            if (!rival || !g_Game->rivals().why_not_war(*rival).empty()) {
+                m_Map->Refresh();
+                return;
+            }
+            const bool breach = rival->at_peace_by_word();
             g_Game->rivals().declare_war(*rival);
-            push_notice("You are at war with " + rival->m_Name + ". Your sabotage hits only " + rival->m_Name +
-                        " and your extortion takes " + possessive(rival->m_Name) + " businesses first. " +
-                        possessive(rival->m_Name) + " gangs will come for you: keep a gang on guard.", COLOR_WARNING);
+            if (breach) {
+                push_notice("You broke your word to " + rival->m_Name + ". You are at war, and no rival will deal with "
+                            "you for half a year.", COLOR_WARNING);
+            } else {
+                push_notice("You are at war with " + rival->m_Name + ". Your sabotage hits only " + rival->m_Name +
+                            " and your extortion takes " + possessive(rival->m_Name) + " businesses first. " +
+                            possessive(rival->m_Name) + " gangs will come for you: keep a gang on guard. Only a "
+                            "truce ends the war.", COLOR_WARNING);
+            }
             m_Map->Refresh();
             return;
-        case ACT_PEACE:
-            g_Game->rivals().make_peace();
+        }
+        case ACT_RANSOM: {
+            if (!rival || !g_Game->rivals().why_not_ransom(*rival).empty()) {
+                m_Map->Refresh();
+                return;
+            }
+            const int ransom = g_Game->rivals().ransom(*rival);
+            g_Game->rivals().pay_ransom(*rival);
+            push_notice("You paid " + rival->m_Name + " " + with_thousands(ransom) + " gold. A truce for " +
+                        std::to_string(diplomacy::TRUCE_WEEKS) + " weeks: neither of you attacks the other.",
+                        COLOR_POSITIVE);
+            m_Map->Refresh();
+            return;
+        }
+        case ACT_ACCEPT_TRUCE: {
+            if (!rival || !g_Game->rivals().why_not_accept_truce(*rival).empty()) {
+                m_Map->Refresh();
+                return;
+            }
+            const int ceded = g_Game->rivals().accept_truce(*rival);
+            push_notice(rival->m_Name + " hands you " + std::to_string(ceded) +
+                        (ceded == 1 ? " business" : " businesses") + ". A truce for " +
+                        std::to_string(diplomacy::TRUCE_WEEKS) + " weeks: neither of you attacks the other.",
+                        COLOR_POSITIVE);
+            m_Map->Refresh();
+            return;
+        }
+        case ACT_GIFT:
+            if (!rival || !g_Game->rivals().why_not_gift(*rival).empty()) {
+                m_Map->Refresh();
+                return;
+            }
+            g_Game->rivals().send_gift(*rival);
+            push_notice(rival->m_Name + " takes your " + std::to_string(diplomacy::GIFT_GOLD) + " gold and thinks "
+                        "better of you: " + rival->m_Attitude.text() + ".", COLOR_POSITIVE);
+            m_Map->Refresh();
+            return;
+        case ACT_TRIBUTARY:
+            if (!rival || !g_Game->rivals().why_not_tributary(*rival).empty()) {
+                m_Map->Refresh();
+                return;
+            }
+            g_Game->rivals().take_as_tributary(*rival);
+            push_notice(rival->m_Name + " is your tributary: it pays you a tenth of its income each week, leaves you "
+                        "alone, and keeps " + rival->m_BrothelName + " for sale at this price.", COLOR_POSITIVE);
             m_Map->Refresh();
             return;
         case ACT_BUYOUT: {

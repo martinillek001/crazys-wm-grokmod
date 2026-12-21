@@ -354,6 +354,8 @@ bool cMissionSabotage::execute_mission(sGang& gang, std::stringstream& ss)
                     ss << "Your gang " << gang.name() << " fails to report back from their sabotage mission.\nLater you learn that they were wiped out to the last man.";
                     g_Game->push_message(ss.str(), COLOR_WARNING);
                 }
+                // stage 3c: the rival remembers the attack all the same
+                g_Game->rivals().player_sabotaged(*rival, false);
                 return false;
         }
         ss << "Your men win." << std::endl;
@@ -372,13 +374,16 @@ bool cMissionSabotage::execute_mission(sGang& gang, std::stringstream& ss)
         g_Game->objective_manager().PassObjective();
 
     // If the rival has some businesses under his control he's going to lose some of them
+    bool hit_home = false;
     if (rival->businesses() > 0)
     {
         // mod: brighter goons do better damage they need 100% to be better than before however
         int spread = gang.intelligence() / 4;
         int num = 1 + g_Dice.random(spread);    // get the number of businesses lost
         // stage 3c: each in a district where the rival has many; it cannot lose more than it has
+        const int at_home = districts::at(rival->m_Businesses, rival->home());
         num = districts::take(rival->m_Businesses, num);
+        hit_home = districts::at(rival->m_Businesses, rival->home()) < at_home;
 
         ss << "\nYour men destroy " << num << " of their businesses. " << rival->m_Name << " have ";
         if (rival->businesses() == 0)            ss << "no more businesses left!\n";
@@ -386,6 +391,8 @@ bool cMissionSabotage::execute_mission(sGang& gang, std::stringstream& ss)
         else                                        ss << "a lot of businesses left.\n";
     }
     else ss << rival->m_Name << " have no businesses to attack.\n";
+    // stage 3c: the rival remembers it, more so in its home district
+    g_Game->rivals().player_sabotaged(*rival, hit_home);
 
     if (rival->m_Gold > 0)
     {
@@ -619,11 +626,12 @@ bool cMissionExtortion::execute_mission(sGang& gang, std::stringstream& ss)
     }
     else    // Case 2: Steal bussinesses away from rival if no neutral businesses left
     {
-        // stage 3c: the enemy's in the district, else those of the rival with the most there
+        // stage 3c: the enemy's in the district, else those of the rival with the most there, but none under a truce
+        // or a tributary
         cRival* rival = hit_enemy ? enemy : nullptr;
         if (!rival) {
             for (auto& other : g_Game->rivals().GetRivals()) {
-                if (districts::at(other->m_Businesses, district) <= 0) continue;
+                if (districts::at(other->m_Businesses, district) <= 0 || cRivalManager::spared(*other)) continue;
                 if (!rival || districts::at(other->m_Businesses, district) > districts::at(rival->m_Businesses, district))
                     rival = other.get();
             }
@@ -675,6 +683,8 @@ bool cMissionExtortion::execute_mission(sGang& gang, std::stringstream& ss)
 
             if (n > 0)
             {
+                // stage 3c: the rival remembers it, more so in its home district
+                g_Game->rivals().player_took(*rival, district);
                 ss << "took over ";
                 if (n == 1) ss << "one"; else ss << n;
                 ss << " of " << rival->m_Name << "'s territor" << (n > 1 ? "ies" : "y") << " " << where << ".";
@@ -683,8 +693,17 @@ bool cMissionExtortion::execute_mission(sGang& gang, std::stringstream& ss)
         }
         else
         {
-            ss << "There is nothing left to take " << where << ": every business there is yours. Send your gangs "
-                  "to another district on the town map.";
+            bool spared = false;
+            for (auto& other : g_Game->rivals().GetRivals()) {
+                if (districts::at(other->m_Businesses, district) > 0) spared = true;
+            }
+            if (spared) {
+                ss << "There is nothing left to take " << where << " but the businesses of the rivals under your truce "
+                      "or paying you tribute. Send your gangs to another district on the town map.";
+            } else {
+                ss << "There is nothing left to take " << where << ": every business there is yours. Send your gangs "
+                      "to another district on the town map.";
+            }
         }
     }
 

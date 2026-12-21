@@ -93,6 +93,77 @@ Willingness, growth, performance and earnings of the jobs, as decided in the job
 * **Measurements.** `WhoreMasterTest -tc="measure the earnings curve of the jobs" --no-skip` prints the earnings of
   every brothel job at E, C and A; `WM_YIELD_WEEKS=50` runs the yield measurement over a year.
 
+## Rebuild, stage 3c (part 2): diplomacy and the rivals' characters
+The second step of stage 3c, from the study "districts and diplomacy" and Martin's decisions of 21 December: every
+rival has a character and an attitude to the player, and the player's deeds decide whether the rivals come for him or
+leave him alone. A war ends only with a truce, and a rival in trouble may become a tributary. The choice of the
+characters in a new game comes with the next step; until then each rival gets one at random.
+
+### Characters
+| Character | Grows | Comes for you | Ends a war |
+|---|---|---|---|
+| Predatory | extorts twice as often (2 missions in 9) | twice as often while you have fewer gangs than it | asks 150% of the ransom; offers a truce only at a third of its gangs |
+| Vengeful | as before | as its attitude wants; from hostile on, anywhere | the usual ransom; offers a truce at half its gangs; a truce does not soften it |
+| Cautious | as before, but does not fight for its home district | only when you have at most half its gangs, and then half as often | asks half the ransom; offers a truce at two thirds of its gangs |
+
+A vengeful rival takes every blow twice as hard and holds a grudge: its attitude does not drift back for 8 weeks after
+one.
+
+### The attitude
+Every rival thinks of you from -100 to 100, in the tiers of the factions (enemy, hostile, neutral, favourable, ally).
+Only your deeds move it:
+
+| Deed | Attitude |
+|---|---|
+| you declare war on it | -20 |
+| your extortion takes its businesses (a mission) | -2; **-4 in its home district** |
+| your sabotage hits it | -3; **-6 if it burns businesses in its home district** |
+| a gift (500 gold, once a week, at peace) | +5 (and the gold makes it stronger) |
+| a truce runs its course | +10 (not for a vengeful rival) |
+| you break a truce or a tributary's peace | -40, and no rival deals with you for 26 weeks |
+
+It drifts back toward 0 by 5% a week, but only in a week in which you did not hit that rival, and never at war: leave
+a rival alone, and it leaves you alone. The card of the rival shows its character, its attitude and the two deeds it
+remembers most ("It remembers: war -20, your sabotage -9.").
+
+### Where and how often the rivals come for you
+* A rival's gangs go after your businesses only in the districts where both of you hold some. At war, and for a
+  vengeful rival from hostile on, anywhere.
+* How often they pick you (against another rival) follows the attitude: an enemy three times as often as before, hostile
+  twice, neutral as before, favourable half as often, an ally never. Under a truce or a tributary, never.
+* At war nothing changes: half of the enemy's missions still go after you.
+
+### Truce and tributary
+* **End the war is gone.** A war ends with a truce: pay the ransom (four weeks of the rival's war wages, at least 500
+  gold, times its character's share), or accept the truce that a losing rival offers: it hands you a third of its
+  businesses, from the district where it holds the most.
+* A truce lasts 8 weeks. Neither side attacks the other: its gangs leave you alone, and your extortion and sabotage
+  pass it by.
+* One war at a time: you cannot declare a second war while the first goes on (before, a new war ended the old one for
+  free).
+* A rival in trouble can become your tributary (**Take as tributary** on its card): it pays you a tenth of its weekly
+  income (100 to 300 gold), leaves you alone, your gangs leave it alone, and its brothel stays for sale at the price of
+  trouble even after it recovers. A war on it breaks your word.
+
+### Measurement
+`-tc="diplomacy measurement*" --no-skip` (`WM_RUNS=32`): a player with 2 gangs on guard and 30 businesses in the
+Market, against the four rivals of a new game, all of one character, for a year.
+
+| Rivals | came for the player | raids that hit | businesses the rivals took |
+|---|---|---|---|
+| Predatory | 18 | 4.3 | 2.2 |
+| Vengeful (as before stage 3c, while neutral) | 14 | 2.1 | 0.2 |
+| Cautious | 6 | 0.4 | 0.0 |
+
+Predatory rivals take far more from a guarded player than the others; the target (at least twice what cautious
+ones cost) is met. In absolute numbers the rivals still take little from a guarded player: his guards win most fights,
+and he loses more businesses to debt slaves (about 3.5 a year) than to the rivals. The districts' measurement with the
+characters: the rivals hold 38 / 55 / 24 / 59 businesses after a year, and one took Rose Street in 1 of 32 years.
+
+### Saves
+Save format 9: every rival gets a character at random and an attitude of 0, or -20 for the rival at war (as if the war
+had just been declared). The player is told the characters.
+
 ## Rebuild, stage 3c (part 1): the districts
 The first step of stage 3c, from the study "districts and diplomacy (without the map)" (21 December): the town's 250
 businesses now belong to four districts, on today's map. The new map comes at the end of the rebuild and will only

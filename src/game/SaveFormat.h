@@ -47,7 +47,8 @@ namespace save_format {
     /// 7: stage 3b, the factions: the guard, the city hall, the nobility and the church stand to the player; the old
     ///    bribe goes to the city hall, and the guard gets a bribe of its own
     /// 8: stage 3c, the districts: the businesses of the player and of the rivals are split over four districts
-    constexpr int CURRENT = 8;
+    /// 9: stage 3c, diplomacy: every rival gets a character and an attitude to the player (-20 at war)
+    constexpr int CURRENT = 9;
 
     /// The format of the save with this root element, or -1 if it is not a save of this game.
     int format_of(const tinyxml2::XMLElement& root);

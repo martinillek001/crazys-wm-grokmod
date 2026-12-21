@@ -632,11 +632,12 @@ TEST_CASE("stage 3a: rivals run brothels on the brothel street") {
     CHECK(info("brothel_2").state == ETownLotState::HIDDEN);
     ui.save("town_map_rival");
 
-    SUBCASE("the card says what the rival has and offers a war") {
+    SUBCASE("the card says what the rival has and offers a war or a gift") {
         open("brothel_3");
         const auto& card = info("brothel_3");
-        REQUIRE(card.actions.size() == 1);
+        REQUIRE(card.actions.size() == 2);
         CHECK(card.actions[0].label == "Declare war");
+        CHECK(card.actions[1].label == "Send a gift (500 gold)");
         auto fact = [&](const std::string& label) {
             for (const auto& f : card.facts) if (f.label == label) return f.value;
             return std::string("<none>");
@@ -645,22 +646,34 @@ TEST_CASE("stage 3a: rivals run brothels on the brothel street") {
         CHECK(fact("Rooms") == std::to_string(town_lots::brothel_lot("brothel_3").Rooms));
         CHECK(fact("Gangs") == "3");
         CHECK(fact("Price") == "<none>");
+        // stage 3c: its character and what it thinks of the player
+        CHECK(fact("Character") == diplomacy::name(rival.m_Character));
+        CHECK(fact("Attitude") == "Neutral 0");
         ui.move(ui.map().ActionRect(0).x + 30, ui.map().ActionRect(0).y + 10);
         ui.save("town_map_card_rival");
     }
-    SUBCASE("Enter declares the war, and again ends it") {
+    SUBCASE("Enter declares the war, and a truce for a ransom ends it") {
         open("brothel_3");
         ui.press(SDLK_RETURN);
         CHECK(rival.at_war());
         CHECK(g_Game->rivals().enemy() == &rival);
         CHECK(info("brothel_3").status == "At war with you: " + rival.m_Name);
         REQUIRE(info("brothel_3").actions.size() == 1);
-        CHECK(info("brothel_3").actions[0].label == "End the war");
+        const int ransom = g_Game->rivals().ransom(rival);
+        CHECK(info("brothel_3").actions[0].label.find("Offer a truce for ") == 0);
         CHECK(ui.top() == "Town");
         ui.save("town_map_card_rival_war");
+        g_Game->gold().misc_credit((double)ransom);
+        const int gold = g_Game->gold().ival();
         ui.press(SDLK_RETURN);
         CHECK_FALSE(rival.at_war());
+        CHECK(rival.m_Relation == ERivalRelation::TRUCE);
         CHECK(g_Game->rivals().enemy() == nullptr);
+        CHECK(g_Game->gold().ival() == gold - ransom);
+        CHECK(info("brothel_3").status == "Truce: " + rival.m_Name);
+        REQUIRE(info("brothel_3").actions.size() == 1);
+        CHECK(info("brothel_3").actions[0].label == "Break the truce");
+        ui.save("town_map_card_rival_truce");
     }
     SUBCASE("a rival in trouble sells the brothel, and the card's button buys it") {
         rival.m_InTrouble = true;
@@ -680,8 +693,9 @@ TEST_CASE("stage 3a: rivals run brothels on the brothel street") {
         ui.town->init(false);
         CHECK(info("brothel_3").state == ETownLotState::FOR_SALE);
         open("brothel_3");
-        REQUIRE(info("brothel_3").actions.size() == 2);
-        CHECK(info("brothel_3").actions[1].label == "Declare war");
+        REQUIRE(info("brothel_3").actions.size() == 3);
+        CHECK(info("brothel_3").actions[1].label == "Take as tributary");
+        CHECK(info("brothel_3").actions[2].label == "Declare war");
         ui.move(ui.map().ActionRect(0).x + 30, ui.map().ActionRect(0).y + 10);
         ui.save("town_map_card_rival_for_sale");
         const std::string name = rival.m_BrothelName;
