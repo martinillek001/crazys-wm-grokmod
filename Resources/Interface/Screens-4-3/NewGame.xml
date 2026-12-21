@@ -1,24 +1,31 @@
 <Screen Name="New Game">
 <Window     Name="NewGame" XPos="0" YPos="0" Width="1024" Height="768" Border="0" />
 <Image      Name="Background" File="menu_soft_4_3.jpg" XPos="0" YPos="0" Width="1024" Height="768" Dir="Backdrops" />
-<Text       Name="Panel" Text="" XPos="192" YPos="90" Width="640" Height="560" FontSize="10" />
-<Text       Name="Title" Text="New Game" XPos="216" YPos="98" Width="592" Height="45" FontSize="26" Red="217" Green="164" Blue="65" />
-<Text       Name="NewGameHint" Text="Name yourself and your first brothel. Game Rules lets you change the rules before you start." XPos="216" YPos="144" Width="592" Height="36" FontSize="11" Color="TextMutedColor" />
-<Text       Name="Label1" Text="Brothel name" XPos="216" YPos="190" Width="592" Height="20" FontSize="11" />
-<EditBox    Name="BrothelName" XPos="216" YPos="212" Width="592" Height="30" FontSize="13" Border="1" />
-<Text       Name="Label2" Text="Your first name" XPos="216" YPos="258" Width="286" Height="20" FontSize="11" />
-<EditBox    Name="PlayerName" XPos="216" YPos="280" Width="286" Height="30" FontSize="13" Border="1" />
-<Text       Name="Label3" Text="Your last name" XPos="522" YPos="258" Width="286" Height="20" FontSize="11" />
-<EditBox    Name="PlayerSurname" XPos="522" YPos="280" Width="286" Height="30" FontSize="13" Border="1" />
-<Text       Name="Label4" Text="Birth month" XPos="216" YPos="336" Width="200" Height="20" FontSize="11" />
-<Text       Name="PlayerBirthMonthNum" Text="January" XPos="708" YPos="336" Width="100" Height="20" FontSize="11" />
-<Slider     Name="PlayerBirthMonth" XPos="216" YPos="358" Width="592" Height="26" MinValue="1" MaxValue="12" Value="1" Increment="1" LiveUpdate="true" Hidden="false" Disabled="false" Tooltip="Birth month" TooltipText="Your birthday sets your star sign. Page Up / Page Down, or F1 to F12 for January to December." />
-<Text       Name="Label5" Text="Birth day" XPos="216" YPos="400" Width="200" Height="20" FontSize="11" />
-<Text       Name="PlayerBirthDayNum" Text="1" XPos="708" YPos="400" Width="100" Height="20" FontSize="11" />
-<Slider     Name="PlayerBirthDay" XPos="216" YPos="422" Width="592" Height="26" MinValue="1" MaxValue="30" Value="1" Increment="1" LiveUpdate="true" Hidden="false" Disabled="false" Tooltip="Birth day" TooltipText="Home / End, or type the day while the slider has the focus." />
-<Text       Name="SignLabel" Text="Star sign" XPos="216" YPos="470" Width="100" Height="22" FontSize="11" Color="TextMutedColor" />
-<Text       Name="PlayerHoroscope" Text="Capricorn" XPos="316" YPos="466" Width="400" Height="26" FontSize="15" Red="217" Green="164" Blue="65" />
-<Button     Name="Ok" Label="Start Game" Icon="check" Style="primary" XPos="216" YPos="590" Width="180" Height="40" Transparency="true" Tooltip="Start the game" TooltipText="Start a new game with these names." />
-<Button     Name="Config" Label="Game Rules" Icon="settings" Style="secondary" XPos="420" YPos="590" Width="180" Height="40" Transparency="true" Tooltip="Game rules" TooltipText="Change the rules before you start, such as the house share of the earnings and the chance of meeting unique girls." />
-<Button     Name="Cancel" Label="Cancel" Icon="close" Style="secondary" XPos="638" YPos="590" Width="170" Height="40" Transparency="true" ReplaceWindow="<back>" HotKey="Escape" Tooltip="Cancel" TooltipText="Back to the menu. (Esc)" />
+<Text       Name="Panel" Text="" XPos="192" YPos="40" Width="640" Height="700" FontSize="10" />
+<Text       Name="Title" Text="New Game" XPos="216" YPos="48" Width="592" Height="45" FontSize="26" Red="217" Green="164" Blue="65" />
+<Text       Name="NewGameHint" Text="Name yourself and your first brothel. Game Rules lets you change the rules before you start." XPos="216" YPos="94" Width="592" Height="36" FontSize="11" Color="TextMutedColor" />
+<Text       Name="Label1" Text="Brothel name" XPos="216" YPos="140" Width="592" Height="20" FontSize="11" />
+<EditBox    Name="BrothelName" XPos="216" YPos="162" Width="592" Height="30" FontSize="13" Border="1" />
+<Text       Name="Label2" Text="Your first name" XPos="216" YPos="208" Width="286" Height="20" FontSize="11" />
+<EditBox    Name="PlayerName" XPos="216" YPos="230" Width="286" Height="30" FontSize="13" Border="1" />
+<Text       Name="Label3" Text="Your last name" XPos="522" YPos="208" Width="286" Height="20" FontSize="11" />
+<EditBox    Name="PlayerSurname" XPos="522" YPos="230" Width="286" Height="30" FontSize="13" Border="1" />
+<Text       Name="Label4" Text="Birth month" XPos="216" YPos="286" Width="200" Height="20" FontSize="11" />
+<Text       Name="PlayerBirthMonthNum" Text="January" XPos="708" YPos="286" Width="100" Height="20" FontSize="11" />
+<Slider     Name="PlayerBirthMonth" XPos="216" YPos="308" Width="592" Height="26" MinValue="1" MaxValue="12" Value="1" Increment="1" LiveUpdate="true" Hidden="false" Disabled="false" Tooltip="Birth month" TooltipText="Your birthday sets your star sign. Page Up / Page Down, or F1 to F12 for January to December." />
+<Text       Name="Label5" Text="Birth day" XPos="216" YPos="350" Width="200" Height="20" FontSize="11" />
+<Text       Name="PlayerBirthDayNum" Text="1" XPos="708" YPos="350" Width="100" Height="20" FontSize="11" />
+<Slider     Name="PlayerBirthDay" XPos="216" YPos="372" Width="592" Height="26" MinValue="1" MaxValue="30" Value="1" Increment="1" LiveUpdate="true" Hidden="false" Disabled="false" Tooltip="Birth day" TooltipText="Home / End, or type the day while the slider has the focus." />
+<Text       Name="SignLabel" Text="Star sign" XPos="216" YPos="420" Width="100" Height="22" FontSize="11" Color="TextMutedColor" />
+<Text       Name="PlayerHoroscope" Text="Capricorn" XPos="316" YPos="416" Width="400" Height="26" FontSize="15" Red="217" Green="164" Blue="65" />
+<Text       Name="RivalsLabel" Text="Your rivals" XPos="216" YPos="452" Width="200" Height="20" FontSize="11" />
+<Text       Name="RivalsDifficulty" Text="Difficulty: Normal" XPos="516" YPos="452" Width="200" Height="20" FontSize="11" Red="217" Green="164" Blue="65" />
+<Button     Name="Rival1" Label="Harbour Dive: Random" Style="secondary" XPos="216" YPos="476" Width="292" Height="30" Transparency="true" Tooltip="A rival" TooltipText="Click to change its character." />
+<Button     Name="Rival2" Label="Townhouse: Random" Style="secondary" XPos="516" YPos="476" Width="292" Height="30" Transparency="true" Tooltip="A rival" TooltipText="Click to change its character." />
+<Button     Name="Rival3" Label="Noble Salon: Random" Style="secondary" XPos="216" YPos="512" Width="292" Height="30" Transparency="true" Tooltip="A rival" TooltipText="Click to change its character." />
+<Button     Name="Rival4" Label="Harbour Dive: Random" Style="secondary" XPos="516" YPos="512" Width="292" Height="30" Transparency="true" Tooltip="A rival" TooltipText="Click to change its character." />
+<Text       Name="RivalsHint" Text="Predatory rivals grab territory and go for the weak, vengeful ones repay every blow, cautious ones avoid a fight. All of them pay back attacks on their home district." XPos="216" YPos="550" Width="592" Height="40" FontSize="10" Color="TextMutedColor" />
+<Button     Name="Ok" Label="Start Game" Icon="check" Style="primary" XPos="216" YPos="660" Width="180" Height="40" Transparency="true" Tooltip="Start the game" TooltipText="Start a new game with these names." />
+<Button     Name="Config" Label="Game Rules" Icon="settings" Style="secondary" XPos="420" YPos="660" Width="180" Height="40" Transparency="true" Tooltip="Game rules" TooltipText="Change the rules before you start, such as the house share of the earnings and the chance of meeting unique girls." />
+<Button     Name="Cancel" Label="Cancel" Icon="close" Style="secondary" XPos="638" YPos="660" Width="170" Height="40" Transparency="true" ReplaceWindow="<back>" HotKey="Escape" Tooltip="Cancel" TooltipText="Back to the menu. (Esc)" />
 </Screen>

@@ -26,6 +26,7 @@
 #include "Establishment.h"
 #include "Districts.h"
 #include "RivalDiplomacy.h"
+#include <array>
 #include <vector>
 #include <memory>
 #include <functional>
@@ -40,7 +41,8 @@ enum class ERivalRelation {
     NEUTRAL,
     WAR,
     TRUCE,          ///< for TRUCE_WEEKS weeks neither side attacks the other
-    TRIBUTARY       ///< pays the player a share of its income, and neither side attacks the other
+    TRIBUTARY,      ///< pays the player a share of its income, and neither side attacks the other
+    ALLIED          ///< fights the player's enemy with him, and neither side attacks the other
 };
 
 /*!
@@ -56,7 +58,8 @@ public:
     bool at_war() const { return m_Relation == ERivalRelation::WAR; }
     /// Stage 3c: under a truce or a tributary: neither side attacks the other.
     bool at_peace_by_word() const {
-        return m_Relation == ERivalRelation::TRUCE || m_Relation == ERivalRelation::TRIBUTARY;
+        return m_Relation == ERivalRelation::TRUCE || m_Relation == ERivalRelation::TRIBUTARY ||
+               m_Relation == ERivalRelation::ALLIED;
     }
     /// Stage 3c: the district of the rival's brothel.
     districts::EDistrict home() const { return districts::home_of(m_Lot); }
@@ -98,6 +101,7 @@ public:
     bool m_OffersTruce = false;         ///< at war: the rival is losing and offers a truce
     int m_GiftWeek = -1;                ///< the week of the player's last gift
     int m_LastIncome = 0;               ///< what the rival earned last week (for the tribute)
+    std::string m_AllyAgainst;          ///< allied: the name of the rival it fights with the player
     /// stage 3a: the rival has less gold than trouble_line() (and stays so until it has twice that); it hires and buys
     /// nothing and sells its brothel
     bool m_InTrouble = false;
@@ -169,6 +173,17 @@ public:
     /// A rival in trouble becomes the player's tributary.
     std::string why_not_tributary(const cRival& rival) const;
     void take_as_tributary(cRival& rival);
+    /// A favourable rival joins the player against his enemy for a war chest (WAR_CHEST_WEEKS of its war wages).
+    int war_chest(const cRival& ally) const;
+    std::string why_not_alliance(const cRival& ally) const;
+    void make_alliance(cRival& ally);
+    /// The rivals of a new game: the class of the brothel of each of the four (a dive, a townhouse, a salon, a dive).
+    static establishment::EClass starting_class(int index);
+    /// The rivals of a new game: the characters the player picked for the four (nullptr for chance).
+    void starting_character(int index, const diplomacy::ECharacter* character);
+    const diplomacy::ECharacter* starting_character(int index) const;
+    /// The difficulty of the picks: see diplomacy::difficulty.
+    diplomacy::EDifficulty starting_difficulty() const;
     /// Whether no rival deals with the player because he broke his word, and for how many more weeks.
     int no_deals_weeks() const;
     /// Whether the player's gangs leave the rival alone: under a truce or a tributary.
@@ -200,6 +215,8 @@ private:
     int m_FirstGangWeek = -1;   ///< stage 2c: the week of the player's first gang, for the rivals' protection
     bool m_NewRivals = false;   ///< stage 3a: a converted save wants new rivals (see after_load)
     int m_NoDealsUntil = -1;    ///< stage 3c: the player broke his word; no rival deals with him until this week
+    /// stage 3c: the characters the player picked for the rivals of a new game; -1 for chance
+    std::array<int, diplomacy::STARTING_RIVALS> m_StartCharacters{-1, -1, -1, -1};
     std::string m_BrokenWith;   ///< ... to this rival
 
     /// Stage 3c: whom a rival's gang goes for: a rival's index, or m_Rivals.size() for the player.
@@ -207,6 +224,10 @@ private:
     /// Stage 3c: the rival's week of diplomacy: the truce, the tribute, a losing war and the attitude.
     void diplomacy_week(cRival& rival);
     void start_truce(cRival& rival);
+    /// Stage 3c: the ally's week: its gangs against the enemy, and the end of the alliance.
+    void ally_week(cRival& ally);
+    /// Stage 3c: the alliances against this rival end (a truce with it).
+    void end_alliances_against(const cRival& enemy);
     cDoubleNameList names;
 
     cEvents m_Events;

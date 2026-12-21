@@ -788,6 +788,10 @@ tinyxml2::XMLElement& cRivalManager::SaveRivalsXML(tinyxml2::XMLElement& elRoot)
             case ERivalRelation::WAR:       elRival.SetAttribute("Relation", "war"); break;
             case ERivalRelation::TRUCE:     elRival.SetAttribute("Relation", "truce"); break;
             case ERivalRelation::TRIBUTARY: elRival.SetAttribute("Relation", "tributary"); break;
+            case ERivalRelation::ALLIED:
+                elRival.SetAttribute("Relation", "allied");
+                elRival.SetAttribute("AllyAgainst", current->m_AllyAgainst.c_str());
+                break;
             default: break;
         }
         if (current->m_InTrouble) elRival.SetAttribute("InTrouble", true);
@@ -841,7 +845,10 @@ bool cRivalManager::LoadRivalsXML(const tinyxml2::XMLElement* pRivalManager)
             const std::string relation = pRival->Attribute("Relation") ? pRival->Attribute("Relation") : "";
             current->m_Relation = relation == "war" ? ERivalRelation::WAR
                                 : relation == "truce" ? ERivalRelation::TRUCE
-                                : relation == "tributary" ? ERivalRelation::TRIBUTARY : ERivalRelation::NEUTRAL;
+                                : relation == "tributary" ? ERivalRelation::TRIBUTARY
+                                : relation == "allied" ? ERivalRelation::ALLIED : ERivalRelation::NEUTRAL;
+            if (current->m_Relation == ERivalRelation::ALLIED && pRival->Attribute("AllyAgainst"))
+                current->m_AllyAgainst = pRival->Attribute("AllyAgainst");
             current->m_InTrouble = pRival->BoolAttribute("InTrouble", false);
             // stage 3c: diplomacy; the converter gives the rivals of an older save their characters
             const char* character = pRival->Attribute("Character");
@@ -917,12 +924,13 @@ void cRivalManager::CreateStartingRivals()
     // shuffled, so that the salon is not always on the same lot
     for (std::size_t i = lots.size(); i > 1; --i) std::swap(lots[i - 1], lots[g_Dice % i]);
     // with fewer lots (an older save), still one of each class first
-    const establishment::EClass classes[] = {establishment::EClass::DIVE, establishment::EClass::TOWNHOUSE,
-                                             establishment::EClass::SALON, establishment::EClass::DIVE};
-    for (std::size_t i = 0; i < lots.size() && i < 4; ++i)
+    for (std::size_t i = 0; i < lots.size() && i < (std::size_t)diplomacy::STARTING_RIVALS; ++i)
     {
-        const auto start = rival_start(classes[i]);
-        CreateRival(classes[i], lots[i], start.Gold, start.Gangs, start.Girls, start.Businesses);
+        const auto c = starting_class((int)i);
+        const auto start = rival_start(c);
+        cRival& rival = CreateRival(c, lots[i], start.Gold, start.Gangs, start.Girls, start.Businesses);
+        // stage 3c: the character the player picked for it, or chance
+        if (const auto* character = starting_character((int)i)) rival.m_Character = *character;
     }
 }
 
@@ -1236,6 +1244,9 @@ namespace {
         return "No rival deals with you for " + std::to_string(weeks) + (weeks == 1 ? " more week" : " more weeks") +
                ": you broke your word to " + broken_with + ".";
     }
+    std::string possessive_of(const std::string& name) {
+        return name + (!name.empty() && (name.back() == 's' || name.back() == 'S') ? "'" : "'s");
+    }
     std::string more_gold(long price) {
         return "You need " + std::to_string(price - std::max(0L, (long)g_Game->gold().ival())) + " more gold.";
     }
@@ -1292,6 +1303,139 @@ void cRivalManager::start_truce(cRival& rival)
     rival.m_Relation = ERivalRelation::TRUCE;
     rival.m_TruceWeeks = diplomacy::TRUCE_WEEKS;
     rival.m_OffersTruce = false;
+    end_alliances_against(rival);
+}
+
+void cRivalManager::end_alliances_against(const cRival& enemy)
+{
+    for (auto& ally : m_Rivals) {
+        if (ally->m_Relation != ERivalRelation::ALLIED || ally->m_AllyAgainst != enemy.m_Name) continue;
+        ally->m_Relation = ERivalRelation::NEUTRAL;
+        ally->m_AllyAgainst.clear();
+        AddMessage("The truce with " + enemy.m_Name + " ends " + possessive_of(ally->m_Name) +
+                   " alliance with you.");
+    }
+}
+
+int cRivalManager::war_chest(const cRival& ally) const
+{
+    return std::max(diplomacy::MIN_RANSOM,
+                    std::max(0, ally.m_NumGangs) * cRival::WAR_WAGE * diplomacy::WAR_CHEST_WEEKS);
+}
+
+std::string cRivalManager::why_not_alliance(const cRival& ally) const
+{
+    const cRival* foe = enemy();
+    if (!foe) return "An alliance is against the rival you are at war with, and you are at war with nobody.";
+    if (ally.at_war()) return "You are at war with " + ally.m_Name + ".";
+    if (ally.m_Relation == ERivalRelation::ALLIED) return ally.m_Name + " already fights " + foe->m_Name + " with you.";
+    if (ally.m_Relation != ERivalRelation::NEUTRAL) return ally.m_Name + " already has a deal with you.";
+    if (const int weeks = no_deals_weeks()) return no_deals_text(weeks, m_BrokenWith);
+    if (ally.m_Attitude.points() < diplomacy::ALLIANCE_FROM) {
+        return ally.m_Name + " joins you only when Favourable (from +" + std::to_string(diplomacy::ALLIANCE_FROM) +
+               "); it is " + ally.m_Attitude.text() + ". A gift gives +" + std::to_string(diplomacy::GIFT) + ".";
+    }
+    if (ally.m_NumGangs <= 0) return ally.m_Name + " has no gangs to send.";
+    if (!g_Game->gold().afford((double)war_chest(ally))) return more_gold(war_chest(ally));
+    return {};
+}
+
+void cRivalManager::make_alliance(cRival& ally)
+{
+    const int gold = war_chest(ally);
+    g_Game->gold().misc_debit((double)gold);
+    ally.m_Gold += gold;
+    ally.m_Relation = ERivalRelation::ALLIED;
+    ally.m_AllyAgainst = enemy() ? enemy()->m_Name : std::string();
+}
+
+void cRivalManager::ally_week(cRival& ally)
+{
+    cRival* foe = nullptr;
+    for (auto& rival : m_Rivals) {
+        if (rival.get() != &ally && rival->m_Name == ally.m_AllyAgainst) foe = rival.get();
+    }
+    if (!foe) {
+        // the enemy fell: taken by force or bought
+        ally.m_Relation = ERivalRelation::NEUTRAL;
+        ally.m_Attitude.change(diplomacy::ALLIANCE_WON, "the war you won together");
+        AddMessage(ally.m_Name + " fought " + ally.m_AllyAgainst + " with you to the end, and thinks better of you "
+                   "for it.", EVENT_GOODNEWS);
+        ally.m_AllyAgainst.clear();
+        return;
+    }
+    if (!foe->at_war()) {
+        end_alliances_against(*foe);
+        return;
+    }
+    if (ally.m_NumGangs <= 0) {
+        AddMessage(ally.m_Name + " has no gangs left to send against " + foe->m_Name + ".", EVENT_WARNING);
+        return;
+    }
+    // half its gangs, at least one: each fights a gang of the enemy and takes a business if it wins, or takes
+    // one or two if the enemy has no gangs left
+    const int sent = std::max(1, ally.m_NumGangs / diplomacy::ALLY_GANGS_DIVISOR);
+    int won = 0, lost = 0, taken = 0;
+    auto take = [&](int count) {
+        for (; count > 0; --count) {
+            districts::EDistrict where;
+            if (!districts::pick_by_counts(foe->m_Businesses, where)) return;
+            districts::at(foe->m_Businesses, where)--;
+            districts::at(ally.m_Businesses, where)++;
+            ++taken;
+        }
+    };
+    for (int i = 0; i < sent && ally.m_NumGangs > 0; ++i) {
+        if (foe->m_NumGangs > 0) {
+            sGang mine = g_Game->gang_manager().GetTempGang(ally.m_Power);
+            sGang theirs = g_Game->gang_manager().GetTempGang(foe->m_Power);
+            mine.give_potions(10);
+            theirs.give_potions(10);
+            if (GangBrawl(mine, theirs) == EFightResult::VICTORY) {
+                foe->m_NumGangs--;
+                ++won;
+                take(1);
+            } else {
+                ally.m_NumGangs--;
+                ++lost;
+            }
+        } else {
+            take(1 + (int)(g_Dice % 2));
+        }
+    }
+    std::string text = ally.m_Name + " sent " + std::to_string(sent) + (sent == 1 ? " gang" : " gangs") +
+                       " against " + foe->m_Name + ":";
+    if (won + lost > 0) text += " won " + std::to_string(won) + " of " + std::to_string(won + lost) +
+                                (won + lost == 1 ? " fight" : " fights");
+    if (taken > 0) text += std::string(won + lost > 0 ? "," : "") + " took " + std::to_string(taken) +
+                           (taken == 1 ? " business" : " businesses");
+    if (won + lost + taken == 0) text += " found nothing to take";
+    AddMessage(text + ".");
+}
+
+establishment::EClass cRivalManager::starting_class(int index)
+{
+    return index == 1 ? establishment::EClass::TOWNHOUSE
+                      : (index == 2 ? establishment::EClass::SALON : establishment::EClass::DIVE);
+}
+
+void cRivalManager::starting_character(int index, const diplomacy::ECharacter* character)
+{
+    if (index < 0 || index >= diplomacy::STARTING_RIVALS) return;
+    m_StartCharacters[index] = character ? static_cast<int>(*character) : -1;
+}
+
+const diplomacy::ECharacter* cRivalManager::starting_character(int index) const
+{
+    if (index < 0 || index >= diplomacy::STARTING_RIVALS || m_StartCharacters[index] < 0) return nullptr;
+    return &diplomacy::ALL_CHARACTERS[m_StartCharacters[index]];
+}
+
+diplomacy::EDifficulty cRivalManager::starting_difficulty() const
+{
+    int points = 0;
+    for (int i = 0; i < diplomacy::STARTING_RIVALS; ++i) points += diplomacy::difficulty_points(starting_character(i));
+    return diplomacy::difficulty(points);
 }
 
 std::string cRivalManager::why_not_gift(const cRival& rival) const
@@ -1357,6 +1501,9 @@ void cRivalManager::diplomacy_week(cRival& rival)
             }
             break;
         }
+        case ERivalRelation::ALLIED:
+            ally_week(rival);
+            break;
         case ERivalRelation::WAR:
             if (!rival.m_OffersTruce && rival.m_WarStartGangs > 0 && no_deals_weeks() == 0 &&
                 rival.m_NumGangs * 100 <= rival.m_WarStartGangs * diplomacy::losing_percent(rival.m_Character)) {

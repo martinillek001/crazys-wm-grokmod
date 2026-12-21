@@ -88,6 +88,29 @@ int tribute(int weekly_income) {
     return std::max(MIN_TRIBUTE, std::min(MAX_TRIBUTE, weekly_income * TRIBUTE_PERCENT / 100));
 }
 
+int difficulty_points(const ECharacter* character) {
+    if (!character) return 2;
+    switch (*character) {
+        case ECharacter::PREDATORY: return 3;
+        case ECharacter::CAUTIOUS:  return 1;
+        default:                    return 2;
+    }
+}
+
+EDifficulty difficulty(int points) {
+    if (points <= 6) return EDifficulty::EASY;
+    if (points <= 9) return EDifficulty::NORMAL;
+    return EDifficulty::HARD;
+}
+
+const char* difficulty_name(EDifficulty difficulty) {
+    switch (difficulty) {
+        case EDifficulty::EASY: return "Easy";
+        case EDifficulty::HARD: return "Hard";
+        default:                return "Normal";
+    }
+}
+
 int player_weight(factions::ETier tier) {
     switch (tier) {
         case factions::ETier::ENEMY:      return 6;
