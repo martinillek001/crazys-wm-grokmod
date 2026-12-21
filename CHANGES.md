@@ -150,12 +150,12 @@ when a victim testifies. All numbers are in `Law.h`.
 
 | Profile | Suspicion | Raids | Courts (runs with one) | Guard, weeks 13/26/52 | City hall, weeks 13/26/52 | Weeks hostile or worse (guard) |
 |---|---|---|---|---|---|---|
-| a) cruel: a free girl kidnapped every 2 weeks, tortured, branded after the 3rd torture | 38 | 17 | 5.7 (32 of 32) | -74 / -94 / -92 | -56 / -93 / -92 | 46 |
-| b) as a, 200 gold a week to the captain | 46 | 8 | 4.2 (32 of 32) | -22 / -63 / -79 | -51 / -89 / -93 | 36 |
-| b2) as b, a girl every 4 weeks | 38 | 4.7 | 0.9 (23 of 32) | 17 / 19 / -22 | -24 / -39 / -71 | 8 |
-| b4) as b2, with papers after the brand | 36 | 3.9 | 0.03 (1 of 32) | 18 / 27 / 28 | -23 / -33 / -45 | 0 |
-| c) slaver: slaves from the market, one tortured a week | 0 | 0 | 0 | -1 / -2 / -2 | 0 / 0 / 0 | 0 |
-| d) murderer: a free girl dead every 8 weeks | 25 | 5.3 | 0 | -49 / -82 / -83 | -49 / -82 / -83 | 52 |
+| a) cruel: a free girl kidnapped every 2 weeks, tortured, branded after the 3rd torture | 38 | 18 | 5.7 (32 of 32) | -75 / -92 / -92 | -58 / -91 / -91 | 46 |
+| b) as a, 200 gold a week to the captain | 46 | 8 | 4.3 (32 of 32) | -10 / -59 / -80 | -45 / -89 / -94 | 35 |
+| b2) as b, a girl every 4 weeks | 37 | 5 | 0.8 (22 of 32) | 18 / 20 / -16 | -23 / -37 / -67 | 7 |
+| b4) as b2, with papers after the brand | 35 | 4.5 | 0 (0 of 32) | 18 / 28 / 28 | -22 / -32 / -45 | 0 |
+| c) slaver: slaves from the market, one tortured a week | 0 | 0 | 0 | -1 / -1 / -2 | 0 / 0 / 0 | 0 |
+| d) murderer: a free girl dead every 8 weeks | 25 | 5.2 | 0 | -49 / -82 / -83 | -49 / -82 / -83 | 52 |
 
   A single death keeps the guard and the city hall hostile for 8 weeks, a second one 8 weeks later makes them enemies
   (-60). Changed from the study after the measurement: a death costs -36 with the guard and the city hall (the study
@@ -163,8 +163,29 @@ when a victim testifies. All numbers are in `Law.h`.
   raise the suspicion by 3 and the brand by 6 (the study had 5, 4 and 10). A cruel player who bribes the captain
   stays out of court at a girl a month if he buys papers after the brand (b4); without papers, the girls a raid sets
   free testify and the next raid often ends in court (b2). The pace of a girl every 2 weeks goes to court several
-  times a year, the bribe or not: the bribe means fewer raids, so the suspicion, which only the weekly tenth, a raid
-  (-10) and a court (down to 20) lower, stays higher, and the raids that come more often find it above 60.
+  times a year, the bribe or not: the bribe means fewer raids, so the suspicion, which only the weekly fading, a raid
+  (-10) and a court (down to 20) lower, stays higher, and the raids that come more often find it above 60. The
+  officials' bribes lower the suspicion instead (below), but not for a player who brands without papers.
+
+### The city hall's protective hand
+* **A city hall on your side buries the complaints**: the suspicion falls each week by 10% plus an eighth of the city
+  hall's standing (17% from an ally at 60, at most 22%), instead of a tenth. A hostile city hall does not slow it down:
+  the guard and the courts punish enough. The bribes to the officials win it over (+1 a week for each 50 gold, at most
+  +4: 200 gold a week bring it to +75 in a year), and the crimes against the city lower it again (an unregistered
+  brand -10, a free woman's death -36), so the officials do not cover a player who brands without papers or kills.
+* **The two bribes do different things**: the captain's keeps the raids away, the officials' lower the suspicion.
+  The captain's alone means fewer raids at a higher suspicion; both together protect best. The city hall's card on the
+  town map shows how fast the suspicion falls, and the office says why.
+* **Measurement** (the same harness; the average suspicion / raids a year, no court in the first two rows):
+
+| Profile | No bribe | 200 to the captain | 200 to the officials | 200 to both |
+|---|---|---|---|---|
+| a racket of 150 businesses (+6 suspicion a week) | 31 / 9.5 | 39 / 4.8 | 26 / 4.0 | 30 / 1.3 |
+| b4) cruel, a girl every 4 weeks, with papers | 29 / 9.3 | 35 / 4.5 | 26 / 6.5 | 29 / 3.0 |
+| b) cruel, a girl every 2 weeks, without papers | 38 / 18, 5.7 courts | 46 / 8, 4.3 courts | | 45 / 8, 4.6 courts |
+
+  The fading was measured at an eighth and at a quarter of the standing: at a quarter (up to 35%), the officials alone
+  beat the captain at the raids too (a racket: 1.5 raids a year against 4.8), and his bribe would lose its point.
 
 ## Rebuild, stage 3b (part 1): the factions, the guard and the city hall
 As decided in the study of stage 3b (answers of 21 December). Saves become format 7. The church, the nobility with

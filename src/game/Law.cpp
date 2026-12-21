@@ -38,9 +38,9 @@ extern cRng g_Dice;
 
 namespace law {
 
-int weekly_decay(int suspicion) {
+int weekly_decay(int suspicion, int percent) {
     if (suspicion <= 0) return 0;
-    return std::min(suspicion, std::max(2, suspicion / 10));
+    return std::min(suspicion, std::max(2, suspicion * percent / 100));
 }
 
 int rival_protection_end(int first_gang_week) {
@@ -84,7 +84,7 @@ std::string warning_text(int suspicion, int bribe, int rival_influence, int guar
 }
 
 std::string explain(int suspicion, int bribe, int rival_influence,
-                    const std::vector<std::pair<std::string, int>>& sources, int guard) {
+                    const std::vector<std::pair<std::string, int>>& sources, int guard, int city_hall) {
     std::stringstream ss;
     const int chance = raid_chance(suspicion, bribe, rival_influence, guard);
     if (chance > 0) {
@@ -92,7 +92,12 @@ std::string explain(int suspicion, int bribe, int rival_influence,
     } else {
         ss << "No raids while the suspicion stays at " << RAID_THRESHOLD << " or below.";
     }
-    ss << " The suspicion falls by a tenth each week.";
+    const int fade = factions::suspicion_fade_percent(city_hall);
+    if (fade > factions::SUSPICION_FADE_PERCENT) {
+        ss << " The suspicion falls by " << fade << "% each week: your friends at the city hall bury the complaints.";
+    } else {
+        ss << " The suspicion falls by a tenth each week; friends at the city hall would bury the complaints.";
+    }
     if (!sources.empty()) {
         ss << " Raised in the last weeks by ";
         for (std::size_t i = 0; i < sources.size(); ++i) {
@@ -124,6 +129,10 @@ int rival_influence_now() {
     return rival ? std::max(0, rival->m_Influence) : 0;
 }
 
+int suspicion_fade_now() {
+    return factions::suspicion_fade_percent(g_Game->factions().standing(factions::EFaction::CITY_HALL));
+}
+
 int raid_chance_now() {
     auto& f = g_Game->factions();
     return raid_chance(g_Game->player().suspicion(), f.guard_bribe(), rival_influence_now(),
@@ -139,7 +148,8 @@ std::string warning_now() {
 std::string explain_now() {
     auto& f = g_Game->factions();
     return explain(g_Game->player().suspicion(), f.guard_bribe(), rival_influence_now(),
-                   g_Game->player().suspicion_sources(3), f.standing(factions::EFaction::GUARD));
+                   g_Game->player().suspicion_sources(3), f.standing(factions::EFaction::GUARD),
+                   f.standing(factions::EFaction::CITY_HALL));
 }
 
 bool has_own_tattoo_mage() {

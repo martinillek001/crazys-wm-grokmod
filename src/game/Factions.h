@@ -91,6 +91,12 @@ namespace factions {
     int raid_percent(int guard);
     /// The price of a brothel licence in percent: 75 from an ally, 125 from an enemy, else 100.
     int licence_percent(int city_hall);
+    /// A city hall on your side keeps a protective hand over you: its officials bury the complaints, and the suspicion
+    /// falls faster. Each week it falls by this many percent: 10, plus an eighth of a positive standing (an ally at 60
+    /// 17%, at most 22%). A hostile city hall does not slow it down: the guard and the courts already punish enough.
+    constexpr int SUSPICION_FADE_PERCENT = 10;
+    constexpr int CITY_HALL_FADE_DIVISOR = 8;
+    int suspicion_fade_percent(int city_hall);
     /// The chance that a bribed judge looks away: 50% plus half the city hall's standing, from 5% to 95%.
     int judge_bribe_chance(int city_hall);
     /// Whether a source of suspicion is a crime in the streets that the guard takes personally (rackets, theft,

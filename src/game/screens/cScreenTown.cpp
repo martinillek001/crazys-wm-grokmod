@@ -489,8 +489,8 @@ sTownLotInfo cScreenTown::lot_info(const sTownLot& lot) const
             {"slave_market", "Slave Market", "b-slave-market", "slave_market", "See the slaves",
              "Buy slaves to work in your buildings."},
             {"town_hall", "Mayor's Office", "b-mayor", "town_hall", "Set bribes\u2026",
-             "Bribes to the officials win the city hall over: lower taxes, cheaper licences, a kinder judge. Fewer "
-             "raids cost a bribe to the captain of the guard, at the prison."},
+             "Bribes to the officials win the city hall over: lower taxes, cheaper licences, a kinder judge, the "
+             "complaints buried. Fewer raids cost a bribe to the captain, at the prison."},
             {"bank", "Moneylender", "b-bank", "bank", "Deposit\u2026",
              "He lends your savings on for 1.5% a week, but now and then a debtor cannot pay. He lends to you too, "
              "at 4% a week over 12 weeks. Who does not pay meets his collector, and in the end his assassin."},
@@ -549,6 +549,10 @@ sTownLotInfo cScreenTown::lot_info(const sTownLot& lot) const
             const double tax = effective_tax_rate(g_Game->settings().get_float(settings::TAXES_RATE),
                                                   g_Game->settings().get_float(settings::TAXES_MINIMUM), influence);
             add_fact("Taxes", std::to_string((int)std::lround(tax * 100)) + "% of income");
+            // stage 3b: a city hall on your side buries the complaints, and the suspicion falls faster
+            const int fade = law::suspicion_fade_now();
+            add_fact("Suspicion falls", std::to_string(fade) + "% a week",
+                     fade > factions::SUSPICION_FADE_PERCENT ? GAIN : TEXT_100);
             // the rivals with the most influence
             std::vector<std::pair<int, std::string>> rivals;
             for (auto& rival : g_Game->rivals().GetRivals()) {
@@ -564,9 +568,10 @@ sTownLotInfo cScreenTown::lot_info(const sTownLot& lot) const
             info.actions.push_back(action(ACT_BRIBE, place.action, "Enter", SDLK_1));
             info.actions.push_back(action(ACT_STOP_BRIBES, "Stop bribes", "2", SDLK_2, bribes > 0));
             // the temple (stage 2a), instead of the charity of the community centre
+            // the church first, so that the temple's long value has the right column to itself
             const bool can_donate = g_Game->CanDonateToTemple();
-            add_fact("Temple", can_donate ? "No donation this week" : "You gave this week", can_donate ? TEXT_100 : GAIN);
             add_faction_fact(factions::EFaction::CHURCH);
+            add_fact("Temple", can_donate ? "No donation this week" : "You gave this week", can_donate ? TEXT_100 : GAIN);
             const long on_hand = g_Game->gold().ival();
             info.actions.push_back(action(ACT_DONATE_50, "Temple: give 50", "3", SDLK_3,
                                           can_donate && on_hand >= 50));

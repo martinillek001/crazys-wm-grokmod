@@ -170,8 +170,9 @@ namespace law {
     /// How many businesses a rival's sabotage destroys at most: a tenth of them, at least 1.
     int sabotage_cap(int businesses);
 
-    /// How much the suspicion falls this week: a tenth of it, at least 2 (but never below 0).
-    int weekly_decay(int suspicion);
+    /// How much the suspicion falls this week: `percent` of it (a tenth without friends at the city hall, see
+    /// `factions::suspicion_fade_percent`), at least 2 (but never below 0).
+    int weekly_decay(int suspicion, int percent = 10);
 
     /// The bribe's effect on the raid chance, in percent of the chance without bribes: 100 * 100 / (100 + bribe).
     /// A bribe of 100 gold a week halves the raids, 300 leave a quarter of them.
@@ -281,7 +282,7 @@ namespace law {
 
     /// Explains the suspicion for the office: the raid chance, what raised the suspicion lately and what bribes do.
     std::string explain(int suspicion, int bribe, int rival_influence,
-                        const std::vector<std::pair<std::string, int>>& sources, int guard = 0);
+                        const std::vector<std::pair<std::string, int>>& sources, int guard = 0, int city_hall = 0);
 
     // --- stage 3b: the law of the game now ---------------------------------------------------------------------
     /// The influence of the rival who can set the guard on the player: none while the rivals leave him alone, or
@@ -290,6 +291,8 @@ namespace law {
     /// The raid chance of the game now: the player's suspicion, the bribe to the captain, the guard's standing and
     /// the rival's influence.
     int raid_chance_now();
+    /// How many percent of the suspicion fall this week, by the city hall's standing now.
+    int suspicion_fade_now();
     /// `warning_text` and `explain` for the game now.
     std::string warning_now();
     std::string explain_now();

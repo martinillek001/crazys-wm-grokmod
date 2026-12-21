@@ -557,8 +557,9 @@ void cGame::NextWeek()
     }
 
     // stage 2c: the suspicion is the guard's short-term attention. It falls by a tenth each week, a big racket keeps
-    // it up, and above law::RAID_THRESHOLD the guard may raid you.
-    player().suspicion(-law::weekly_decay(player().suspicion()));
+    // it up, and above law::RAID_THRESHOLD the guard may raid you. Stage 3b: a city hall on your side buries the
+    // complaints, and it falls faster.
+    player().suspicion(-law::weekly_decay(player().suspicion(), law::suspicion_fade_now()));
     // stage 3b: the guard takes the crimes in the streets of the week personally
     {
         int street = 0;

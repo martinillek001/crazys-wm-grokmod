@@ -113,6 +113,10 @@ int licence_percent(int city_hall) {
     }
 }
 
+int suspicion_fade_percent(int city_hall) {
+    return SUSPICION_FADE_PERCENT + std::max(0, std::min(MAX_STANDING, city_hall)) / CITY_HALL_FADE_DIVISOR;
+}
+
 int judge_bribe_chance(int city_hall) {
     return std::max(5, std::min(95, 50 + city_hall / 2));
 }
@@ -261,6 +265,11 @@ std::string cFactions::effects(EFaction faction) const {
             if (percent != 100) ss << "Brothel licences cost " << percent << "% of their price. ";
             if (t == ETier::HOSTILE || t == ETier::ENEMY) ss << "It will not license a noble salon. ";
             ss << "A bribed judge looks away with a " << judge_bribe_chance(value) << "% chance.";
+            const int fade = suspicion_fade_percent(value);
+            if (fade > SUSPICION_FADE_PERCENT) {
+                ss << " Its officials bury the complaints against you: the suspicion falls by " << fade
+                   << "% a week instead of " << SUSPICION_FADE_PERCENT << "%.";
+            }
             if (t == ETier::ALLY) ss << " Rivals cannot set the guard on you.";
             ss << " Bribes to the officials raise it; a sentence of the court lowers it.";
             break;

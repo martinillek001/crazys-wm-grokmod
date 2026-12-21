@@ -16,6 +16,7 @@
 // Stage 3b of the rebuild: crimes in the dungeon. The law protects free girls and slaves without papers; the guard and
 // the city hall learn at once of what cannot be hidden, and of the rest when a victim testifies.
 
+#include <cstdlib>
 #include <deque>
 #include <map>
 #include <functional>
@@ -34,6 +35,7 @@
 #include "cGold.h"
 #include "cRng.h"
 #include "cGangs.h"
+#include "cGangManager.hpp"
 #include "cTariff.h"
 #include "gang_missions.h"
 #include "events.h"
@@ -699,6 +701,39 @@ TEST_CASE("crimes: setting a slave free forgets her brand and her record, and ne
     CHECK_FALSE(game.sink->has_message_containing("tells the guard"));
 }
 
+TEST_CASE("crimes: a city hall on your side buries the complaints, and the suspicion falls faster") {
+    CHECK(factions::suspicion_fade_percent(0) == 10);
+    CHECK(factions::suspicion_fade_percent(-100) == 10);
+    CHECK(factions::suspicion_fade_percent(factions::FAVOURABLE_FROM) == 12);
+    CHECK(factions::suspicion_fade_percent(factions::ALLY_FROM) == 17);
+    CHECK(factions::suspicion_fade_percent(100) == 22);
+    CHECK(law::weekly_decay(50, 17) == 8);
+    CHECK(law::weekly_decay(10, 17) == 2);
+    CHECK(law::weekly_decay(50) == 5);
+
+    test_game::sHeadlessGame game;
+    // at 20 there is no raid to lower it further
+    auto week_from_20 = [&]() {
+        clear_suspicion();
+        player().suspicion(law::RAID_THRESHOLD, "testing");
+        g_Game->NextWeek();
+        return suspicion();
+    };
+    CHECK(week_from_20() == 18);
+    CHECK(law::explain_now().find("falls by a tenth each week") != std::string::npos);
+
+    // a hostile city hall does not slow it down
+    town().change(EFaction::CITY_HALL, -100, "testing");
+    CHECK(week_from_20() == 18);
+
+    town().change(EFaction::CITY_HALL, 200, "testing");
+    REQUIRE(standing(EFaction::CITY_HALL) >= 90);
+    CHECK(week_from_20() == 16);
+    CHECK(town().explain(EFaction::CITY_HALL).find("Its officials bury the complaints against you") !=
+          std::string::npos);
+    CHECK(law::explain_now().find("each week: your friends at the city hall bury the complaints") != std::string::npos);
+}
+
 TEST_CASE("crimes: the player's evil") {
     test_game::sHeadlessGame game;
     auto torturer = employee(*game.brothel);
@@ -743,7 +778,9 @@ TEST_CASE("crimes: the player's evil") {
 // ---------------------------------------------------------------------------------------------------------------------
 
 namespace {
-    enum class EProfile { CRUEL, CRUEL_BRIBES, SLAVER, MURDERER, CRUEL_SLOW, CRUEL_PAPERS, CRUEL_SLOW_PAPERS };
+    enum class EProfile { CRUEL, CRUEL_BRIBES, SLAVER, MURDERER, CRUEL_SLOW, CRUEL_PAPERS, CRUEL_SLOW_PAPERS,
+                          CRUEL_OFFICIALS, SLOW_PAPERS_BOTH, SLOW_PAPERS_SPLIT, SLOW_PAPERS_OFFICIALS, SLOW_PAPERS_NONE,
+                          RACKET_NONE, RACKET_CAPTAIN, RACKET_OFFICIALS, RACKET_BOTH };
 
     struct sCrimeYear {
         double Suspicion = 0;           ///< the average of the 52 weeks
@@ -766,9 +803,11 @@ namespace {
 
     /// A year of a brothel with 8 slave whores from the market and a torturer, as the profile plays it:
     /// - cruel: a free girl kidnapped every 2 weeks, tortured weekly in the dungeon, branded after the third torture
-    ///   and put to work; with or without 200 gold a week to the captain;
+    ///   and put to work; with or without 200 gold a week to the captain (and to the officials of the city hall);
     /// - slaver: 4 slaves from the market in the dungeon, one of them tortured each week;
-    /// - murderer: a free girl kidnapped and dead in the dungeon every 8 weeks.
+    /// - murderer: a free girl kidnapped and dead in the dungeon every 8 weeks;
+    /// - racket: 150 businesses under protection (6 suspicion a week), with the bribes to the captain or the officials.
+    /// WM_PROFILES=abc... measures only those profiles (a the first, b the second, ...).
     sCrimeYear crime_year(EProfile profile, unsigned seed) {
         test_game::sHeadlessGame game;
         g_Dice.seed(seed);
@@ -785,10 +824,23 @@ namespace {
         torturer->set_skill_direct(SKILL_MAGIC, 0);
         brothel.add_girl(torturer);
         g_Game->gold().misc_credit(500000);
-        const bool cruel = profile != EProfile::SLAVER && profile != EProfile::MURDERER;
-        const bool slow = profile == EProfile::CRUEL_SLOW || profile == EProfile::CRUEL_SLOW_PAPERS;
-        const bool papers = profile == EProfile::CRUEL_PAPERS || profile == EProfile::CRUEL_SLOW_PAPERS;
-        if (cruel && profile != EProfile::CRUEL) town().guard_bribe(200);
+        const bool racket = profile >= EProfile::RACKET_NONE;
+        const bool cruel = profile != EProfile::SLAVER && profile != EProfile::MURDERER && !racket;
+        const bool slow_papers = profile == EProfile::CRUEL_SLOW_PAPERS || profile == EProfile::SLOW_PAPERS_BOTH ||
+                                 profile == EProfile::SLOW_PAPERS_SPLIT || profile == EProfile::SLOW_PAPERS_OFFICIALS ||
+                                 profile == EProfile::SLOW_PAPERS_NONE;
+        const bool slow = profile == EProfile::CRUEL_SLOW || slow_papers;
+        const bool papers = profile == EProfile::CRUEL_PAPERS || slow_papers;
+        int captain = cruel && profile != EProfile::CRUEL ? 200 : 0, officials = 0;
+        if (profile == EProfile::CRUEL_OFFICIALS || profile == EProfile::SLOW_PAPERS_BOTH) officials = 200;
+        if (profile == EProfile::SLOW_PAPERS_SPLIT) { captain = 100; officials = 100; }
+        if (profile == EProfile::SLOW_PAPERS_OFFICIALS) { captain = 0; officials = 200; }
+        if (profile == EProfile::SLOW_PAPERS_NONE) captain = 0;
+        if (profile == EProfile::RACKET_CAPTAIN || profile == EProfile::RACKET_BOTH) captain = 200;
+        if (profile == EProfile::RACKET_OFFICIALS || profile == EProfile::RACKET_BOTH) officials = 200;
+        if (racket) g_Game->gang_manager().NumBusinessExtorted(150);
+        town().guard_bribe(captain);
+        g_Game->SetBribeRate(officials);
         auto& dungeon = g_Game->dungeon();
         if (profile == EProfile::SLAVER) {
             for (int i = 0; i < 4; ++i) {
@@ -835,7 +887,7 @@ namespace {
                     if (prisoner.m_Girl && !prisoner.m_Girl->is_dead()) slaves.push_back(prisoner.m_Girl.get());
                 }
                 if (!slaves.empty()) tortured_by_torturer(*slaves[week % slaves.size()]);
-            } else if (week % 8 == 0) {
+            } else if (!racket && week % 8 == 0) {
                 kidnap().set_stat(STAT_HEALTH, 0);
                 ++deaths;
             }
@@ -882,9 +934,21 @@ TEST_CASE("crimes measurement: a year of cruelty, slavery and murder" * doctest:
     const std::string names[] = {"a) cruel", "b) cruel, 200 a week to the captain", "c) slaver", "d) murderer",
                                  "b2) as b, at half the pace (a girl every 4 weeks)",
                                  "b3) as b, buying papers after the brand",
-                                 "b4) as b, at half the pace and buying papers"};
-    for (EProfile profile : {EProfile::CRUEL, EProfile::CRUEL_BRIBES, EProfile::SLAVER, EProfile::MURDERER,
-                             EProfile::CRUEL_SLOW, EProfile::CRUEL_PAPERS, EProfile::CRUEL_SLOW_PAPERS}) {
+                                 "b4) as b, at half the pace and buying papers",
+                                 "b5) as b, and 200 a week to the officials",
+                                 "e1) as b4, and 200 a week to the officials",
+                                 "e2) as b4, 100 to the captain and 100 to the officials",
+                                 "e3) as b4, 200 to the officials and none to the captain",
+                                 "e0) as b4, no bribes",
+                                 "r0) a racket of 150 businesses", "r1) r0, 200 to the captain",
+                                 "r2) r0, 200 to the officials", "r3) r0, 200 to both"};
+    std::vector<EProfile> profiles;
+    if (const char* only = std::getenv("WM_PROFILES")) {
+        for (const char* c = only; *c; ++c) if (*c >= 'a' && *c <= 'z') profiles.push_back(EProfile(*c - 'a'));
+    } else {
+        for (int i = 0; i <= (int)EProfile::RACKET_BOTH; ++i) profiles.push_back(EProfile(i));
+    }
+    for (EProfile profile : profiles) {
         double suspicion = 0, raids = 0, courts = 0, guard_hostile = 0, guard_enemy = 0, city_hostile = 0,
                city_enemy = 0, first_death = 0, second_guard = 0, second_city = 0;
         double guard[3] = {}, city[3] = {};
