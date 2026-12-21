@@ -55,6 +55,8 @@ namespace factions {
     const char* name(EFaction faction);
     /// "Guard", "City hall", ... (for lists and the save)
     const char* short_name(EFaction faction);
+    /// The faction of a name as the scripts write it ("guard", "City hall", "the church", ...); false if none.
+    bool faction_by_name(const std::string& name, EFaction& faction);
     ETier tier_of(int standing);
     /// "an enemy", "hostile", "neutral", "favourable", "an ally"
     const char* tier_name(ETier tier);

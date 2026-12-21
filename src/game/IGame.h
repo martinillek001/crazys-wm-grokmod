@@ -62,7 +62,7 @@ class cSkillCapManager;
 class cImageLookup;
 struct sMoneylender;
 struct sDebtBook;
-namespace factions { class cFactions; }
+namespace factions { class cFactions; class cTownEvents; }
 namespace patrons { class cPatrons; }
 
 namespace tinyxml2
@@ -176,6 +176,8 @@ public:
     factions::cFactions& factions();
     /// Stage 3b: the noble patrons of the player's girls.
     patrons::cPatrons& patrons();
+    /// Stage 3b: the events of the factions at the end of a week.
+    factions::cTownEvents& town_events();
 
     // settings
     IKeyValueStore& settings();
@@ -307,6 +309,7 @@ protected:
     std::unique_ptr<sDebtBook> m_DebtBook;
     std::unique_ptr<factions::cFactions> m_Factions;
     std::unique_ptr<patrons::cPatrons> m_Patrons;
+    std::unique_ptr<factions::cTownEvents> m_TownEvents;
 
     Date m_Date = {1209, 1, 1};
 

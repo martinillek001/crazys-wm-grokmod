@@ -34,6 +34,9 @@
 #include "Moneylender.h"
 #include "Law.h"
 #include "Patrons.h"
+#include "Factions.h"
+#include "TownEvents.h"
+#include "cGangManager.hpp"
 #include "CustomerDebts.h"
 #include "cInventory.h"
 #include "sStorage.h"
@@ -44,6 +47,7 @@
 #include "character/sGirl.h"
 #include "traits/ITraitsManager.h"
 #include "buildings/cDungeon.h"
+#include "buildings/cBuilding.h"
 #include "images/cImageLookup.h"
 
 #include "cLuaScript.h"
@@ -94,6 +98,18 @@ auto cify_no_arg(F&& f) {
     };
 }
 
+namespace {
+    /// The faction named by the argument at `index` ("guard", "city hall", "nobility", "church"); an error if none.
+    factions::EFaction check_faction(lua_State* L, int index) {
+        const char* name = luaL_checkstring(L, index);
+        factions::EFaction faction;
+        if (!factions::faction_by_name(name, faction)) {
+            luaL_error(L, "Unknown faction '%s'", name);
+        }
+        return faction;
+    }
+}
+
 static const luaL_Reg funx [] = {
         { "ChoiceBox",                   cLuaScript::ChoiceBox },
         { "Dialog",                      cLuaScript::Dialog },
@@ -142,6 +158,44 @@ static const luaL_Reg funx [] = {
         { "PatronAnswer",                [](lua_State* L) -> int {
             int yes = luaL_checkinteger(L, 1);
             lua_pushstring(L, g_Game->patrons().answer(yes != 0).c_str());
+            return 1;
+        }},
+        // stage 3b: the factions, for the events of the town (TownEvents.lua) and any other script
+        { "FactionStanding",             [](lua_State* L) -> int {
+            lua_pushinteger(L, g_Game->factions().standing(check_faction(L, 1)));
+            return 1;
+        }},
+        { "ChangeFaction",               [](lua_State* L) -> int {
+            auto faction = check_faction(L, 1);
+            int amount = luaL_checkinteger(L, 2);
+            const char* reason = luaL_checkstring(L, 3);
+            lua_pushinteger(L, g_Game->factions().change(faction, amount, reason));
+            return 1;
+        }},
+        { "GuardBribe",                  cify_no_arg([](){ return g_Game->factions().guard_bribe(); })},
+        { "SetGuardBribe",               cify_int_arg([](int gold) { g_Game->factions().guard_bribe(gold); })},
+        { "AddSuspicion",                [](lua_State* L) -> int {
+            int amount = luaL_checkinteger(L, 1);
+            const char* source = luaL_checkstring(L, 2);
+            g_Game->player().suspicion(amount, source);
+            return 0;
+        }},
+        { "PlayerGangs",                 cify_no_arg([](){ return (int)g_Game->gang_manager().GetPlayerGangs().size(); })},
+        { "TownEventGold",               cify_no_arg([](){ return g_Game->town_events().gold(); })},
+        { "TownEventChance",             cify_no_arg([](){ return g_Game->town_events().chance(); })},
+        { "TownEventBrothel",            [](lua_State* L) -> int {
+            cBuilding* brothel = g_Game->town_events().brothel();
+            lua_pushstring(L, brothel ? brothel->name().c_str() : "");
+            return 1;
+        }},
+        { "KeepCustomersAway",           [](lua_State* L) -> int {
+            int percent = luaL_checkinteger(L, 1);
+            const char* reason = luaL_checkstring(L, 2);
+            g_Game->town_events().keep_away(percent, reason);
+            return 0;
+        }},
+        { "BallOutcome",                 [](lua_State* L) -> int {
+            lua_pushinteger(L, factions::ball_outcome(sLuaGirl::check_type(L, 1)));
             return 1;
         }},
         // stage R2: a customer who did not pay his note

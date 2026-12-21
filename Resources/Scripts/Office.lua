@@ -1,7 +1,7 @@
 ---@param girl wm.Girl
 function InteractOffice(girl)
-    -- "Send her on a mission" (Mission.lua, Quests.lua) is hidden until stage 3 of the rebuild: most of its
-    -- outcomes are placeholder dialogs. The scripts stay so it can be finished then.
+    -- Stage 3b: "Send her on a mission" and the quests of the tavern, the church and the streets are gone: they were
+    -- skeletons with placeholder texts. The events of the factions (TownEvents.lua) took their place.
     local choice = ChoiceBox("", "Instruct her to tidy up your office", "Review her performance",
             "Personal instruction", "Inspect her", "Manage Tattoos", "Manage Piercings", "Go Back")
     if choice == 0 then

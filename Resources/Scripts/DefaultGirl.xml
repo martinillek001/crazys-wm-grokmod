@@ -34,7 +34,6 @@
     <Event Name="girl:chat:dungeon" Script="Chat.lua" Function="ChatDungeon" />
     <Event Name="girl:chat:brothel" Script="Chat.lua" Function="ChatBrothel" />
     <Event Name="girl:refuse" Script="DefaultInteract.lua" Function="Refuse" />
-    <Event Name="girl:mission" Script="Mission.lua" Function="GoOnMission" />
     <Event Name="girl:training" Script="Training.lua" Function="Training" />
 
     <Event Name="girl:bedroom:finger" Script="Bedroom/PleasureHer.lua" Function="FingerHer" />
@@ -54,10 +53,9 @@
     <Event Name="girl:bedroom:strip" Script="Bedroom.lua" Function="Strip" />
     <Event Name="girl:bedroom:bathing" Script="Bedroom/Bathing.lua" Function="Bathing" />
 
-    <Event Name="girl:quest" Script="Mission.lua" Function="Quest" />
-    <Event Name="girl:quest:tavern" Script="Quests.lua" Function="TavernQuest" />
-    <Event Name="girl:quest:church" Script="Quests.lua" Function="ChurchQuest" />
-    <Event Name="girl:quest:streets" Script="Quests.lua" Function="StreetsQuest" />
+    <!-- Stage 3b: the events of the factions that are about a girl (see TownEvents.h) -->
+    <Event Name="girl:town:ball" Script="TownEvents.lua" Function="Ball" />
+    <Event Name="girl:town:priest" Script="TownEvents.lua" Function="Priest" />
 
     <!-- Free Time -->
     <Event Name="girl:free-time:bath" Script="FreeTime.lua" Function="TakeBath" />

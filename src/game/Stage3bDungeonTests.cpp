@@ -27,6 +27,7 @@
 #include <tinyxml2.h>
 #include "doctest.h"
 #include "HeadlessTestGame.h"
+#include "ScriptedUI.h"
 #include "IGame.h"
 #include "Factions.h"
 #include "Law.h"
@@ -572,37 +573,8 @@ TEST_CASE("crimes: the record, where she came from, the brand and the last murde
     CHECK(player().crimes().Violence == 7);
 }
 
-namespace {
-    /// Answers the dialogs of the scripts: the choices from the list, in order, and closes the messages.
-    class cScriptedUI : public scripting::IScriptUI {
-    public:
-        explicit cScriptedUI(std::deque<int> choices) : m_Choices(std::move(choices)) {}
-        void ShowMessage(std::string, std::function<void()> on_closed) override {
-            m_Pending.push_back(std::move(on_closed));
-        }
-        void ShowChoice(std::string, std::vector<std::string>, std::function<void(int)> on_choice) override {
-            const int choice = m_Choices.empty() ? 0 : m_Choices.front();
-            if (!m_Choices.empty()) m_Choices.pop_front();
-            m_Pending.push_back([cb = std::move(on_choice), choice]() { cb(choice); });
-        }
-        void answer_all() {
-            for (int guard = 0; !m_Pending.empty() && guard < 1000; ++guard) {
-                auto next = std::move(m_Pending.front());
-                m_Pending.pop_front();
-                next();
-            }
-        }
-    private:
-        std::deque<int> m_Choices;
-        std::deque<std::function<void()>> m_Pending;
-    };
-
-    struct sScopedUI {
-        explicit sScopedUI(scripting::IScriptUI& ui) : m_Previous(scripting::set_script_ui(&ui)) {}
-        ~sScopedUI() { scripting::set_script_ui(m_Previous); }
-        scripting::IScriptUI* m_Previous;
-    };
-}
+using test_game::cScriptedUI;
+using test_game::sScopedUI;
 
 TEST_CASE("crimes: each Force choice in the dungeon counts as forced sex") {
     test_game::sHeadlessGame game;

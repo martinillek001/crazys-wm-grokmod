@@ -60,6 +60,45 @@ function wm.PatronNo() end
 --- Stage 3b: answers the patron's pending offer or demand (1 yes, 0 no). Returns what happens.
 ---@return string
 function wm.PatronAnswer(yes) end
+--- Stage 3b: the standing of a faction with the player, from -100 to 100. The factions are "guard", "city hall",
+--- "nobility" and "church".
+---@param faction string
+---@return number
+function wm.FactionStanding(faction) end
+--- Stage 3b: moves the standing of a faction by `amount` points and notes `reason` for the office and the town report.
+--- Returns the real change.
+---@param faction string
+---@param amount number
+---@param reason string
+---@return number
+function wm.ChangeFaction(faction, amount, reason) end
+--- Stage 3b: the weekly bribe to the captain of the guard.
+---@return number
+function wm.GuardBribe() end
+function wm.SetGuardBribe(gold) end
+--- Stage 3b: raises the suspicion and notes where it came from (the guard takes some sources personally).
+---@param amount number
+---@param source string
+function wm.AddSuspicion(amount, source) end
+--- Stage 3b: how many gangs the player has.
+---@return number
+function wm.PlayerGangs() end
+--- Stage 3b, the events of the factions (TownEvents.lua): the sum of the event (a bribe, the back taxes, the price of
+--- a gown), the chance in percent that a bribe is taken, and the name of the brothel the event is about.
+---@return number
+function wm.TownEventGold() end
+---@return number
+function wm.TownEventChance() end
+---@return string
+function wm.TownEventBrothel() end
+--- Stage 3b: next week, this many percent of the guests of the event's brothel stay away, for the reason given.
+---@param percent number
+---@param reason string
+function wm.KeepCustomersAway(percent, reason) end
+--- Stage 3b: how a ball at court goes for her: 2 the belle of the ball, 1 a pleasant evening, 0 a faux pas.
+---@param girl wm.Girl
+---@return number
+function wm.BallOutcome(girl) end
 --- Stage R2: the customer whose note to the player is past due, e.g. "a docker"; "" if there is none.
 ---@return string
 function wm.CustomerDebtWho() end
@@ -125,6 +164,12 @@ function g:has_trait(trait, ...) end
 function g:remove_trait(trait) end
 
 function g:has_item(item) end
+--- Stage 3b: gives her the item (by name) and puts it on if she can wear it. Returns whether she got it.
+---@param item string
+---@return boolean
+function g:give_item(item) end
+--- Stage 3b: sets a slave free, as the player does in the girl list.
+function g:set_free() end
 
 --- Checks whether the girl gets pregnant from sex with the player. Returns true if she did. No message is shown, the
 --- script is expected to tell the player.

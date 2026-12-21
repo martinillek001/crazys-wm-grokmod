@@ -13,4 +13,12 @@
     <Event Name="law:court" Script="Court.lua" Function="Court" />
     <!-- Stage R2: a customer who signed a note at your brothel did not pay it in time. -->
     <Event Name="debt:customer" Script="DebtCollection.lua" Function="Overdue" />
+    <!-- Stage 3b: the events of the factions at the end of a week (see TownEvents.h); the girls' two are in
+         DefaultGirl.xml. -->
+    <Event Name="town:captain" Script="TownEvents.lua" Function="Captain" />
+    <Event Name="town:street" Script="TownEvents.lua" Function="Street" />
+    <Event Name="town:bridge" Script="TownEvents.lua" Function="Bridge" />
+    <Event Name="town:taxes" Script="TownEvents.lua" Function="Taxes" />
+    <Event Name="town:guest" Script="TownEvents.lua" Function="Guest" />
+    <Event Name="town:preacher" Script="TownEvents.lua" Function="Preacher" />
 </EventMapping>

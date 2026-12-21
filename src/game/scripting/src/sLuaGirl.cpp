@@ -38,6 +38,8 @@ extern "C" {
 #include "utils/string.hpp"
 #include "cGirlTorture.h"
 #include "Law.h"
+#include "cGirls.h"
+#include "cInventory.h"
 #include "character/predicates.h"
 #include "buildings/cBuildingManager.h"
 #include "traits/ITraitsCollection.h"
@@ -100,6 +102,8 @@ void sLuaGirl::init(lua_State* L) {
             {"progress_trait", sLuaGirl::progress_trait},
             {"breast_size", sLuaGirl::breast_size},
             {"has_item", sLuaGirl::has_item},
+            {"give_item", sLuaGirl::give_item},
+            {"set_free", sLuaGirl::set_free},
             {"check_virginity", sLuaGirl::check_virginity},
             {"lose_virginity", sLuaGirl::lose_virginity},
             {"name", sLuaGirl::get_name},
@@ -607,6 +611,27 @@ int sLuaGirl::has_item(lua_State *L) {
     bool has = girl.has_item(item);
     lua_pushboolean(L, has);
     return 1;
+}
+
+int sLuaGirl::give_item(lua_State *L) {
+    auto& girl = check_type(L, 1);
+    const char* name = luaL_checkstring(L, 2);
+    const sInventoryItem* item = g_Game->inventory_manager().GetItem(name);
+    if(!item) {
+        return luaL_error(L, "Unknown item '%s'", name);
+    }
+    bool given = girl.add_item(item);
+    if(given && girl.can_equip(item)) girl.equip(item, false);
+    lua_pushboolean(L, given);
+    return 1;
+}
+
+int sLuaGirl::set_free(lua_State *L) {
+    auto& girl = check_type(L, 1);
+    if(girl.is_slave() && girl.m_Building) {
+        cGirls::FreeGirls({&girl}, false);
+    }
+    return 0;
 }
 
 int sLuaGirl::check_virginity(lua_State *L) {

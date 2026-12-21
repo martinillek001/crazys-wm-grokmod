@@ -1,0 +1,138 @@
+/*
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <http://www.gnu.org/licenses/>.
+ */
+
+#ifndef WM_TOWN_EVENTS_H
+#define WM_TOWN_EVENTS_H
+
+#include <cstdint>
+#include <string>
+#include <vector>
+
+namespace tinyxml2 { class XMLElement; }
+class sGirl;
+class cBuilding;
+
+/*!
+ * Stage 3b: the events of the factions. At the end of a week the town may come to the player with one of eight
+ * events, two for each faction, picked by how the faction stands with him: the captain of the guard wants a bigger
+ * share of the bribe, a hostile guard closes the street to a brothel, a councillor asks for a gift for the bridge, a
+ * hostile city hall sends its tax collector, a countess invites a girl to her ball, a nobleman complains of a rough
+ * guest, a hostile church preaches in front of a brothel, and a priest asks the player to set an unhappy slave free.
+ *
+ * The game decides whether an event comes and prepares what it is about (the brothel, the girl, the sums); the
+ * script (TownEvents.lua) asks the player and does what his answer means through the factions functions of the
+ * script API.
+ */
+namespace factions {
+    enum class ETownEvent : int {
+        NONE = -1,
+        CAPTAIN = 0,    ///< the guard (not hostile, paid a bribe): the captain wants a bigger share
+        STREET,         ///< a hostile guard closes the street to a brothel for a week
+        BRIDGE,         ///< the city hall (not hostile): a councillor asks for a gift for the bridge
+        TAXES,          ///< a hostile city hall: the tax collector finds the books in disorder
+        BALL,           ///< a favourable nobility: a countess invites one of the girls to her ball
+        GUEST,          ///< the nobility (not favourable): a nobleman complains of a rough guest
+        PREACHER,       ///< a hostile church: a preacher preaches in front of a brothel
+        PRIEST,         ///< the church (not hostile): a priest asks the player to set an unhappy slave free
+    };
+    constexpr int TOWN_EVENT_COUNT = 8;
+
+    /// "captain", "street", ... (for the save and the log)
+    const char* town_event_key(ETownEvent event);
+    ETownEvent town_event_from_key(const char* key);
+
+    /// a week ends with an event at this chance, if one fits and the last was at least `TOWN_EVENT_PAUSE` weeks ago
+    constexpr int TOWN_EVENT_CHANCE = 30;
+    constexpr int TOWN_EVENT_PAUSE = 3;
+    /// the street closed by the guard: the bribe to open it is this many percent of the brothel's income last week
+    constexpr int STREET_BRIBE_PERCENT = 20;
+    constexpr int STREET_MIN_BRIBE = 100;
+    /// the tax collector: the back taxes are this many percent of the average weekly profit; his bribe is a quarter
+    constexpr int TAX_FINE_PERCENT = 50;
+    constexpr int TAX_MIN_FINE = 300;
+    constexpr int TAX_BRIBE_DIVISOR = 4;
+    /// the priest asks for a slave whose happiness is below this
+    constexpr int PRIEST_UNHAPPY = 40;
+    /// a girl goes to the ball in this gown, unless she has one fit for court already
+    constexpr const char* BALL_GOWN = "Noble Gown";
+    constexpr const char* ROYAL_GOWN = "Royal Gown";
+
+    /// How the ball went for her: 2 the belle of the ball (her evening at least B), 0 a faux pas (below C, and with a
+    /// refinement below patrons::FAUX_PAS_REFINEMENT), else 1.
+    int ball_outcome(const sGirl& girl);
+
+    class cTownEvents {
+    public:
+        void reset();
+
+        /// The end of the week: the customers a past event kept away come back, and an event may come.
+        void week_end();
+        /// Whether the event fits the town now.
+        bool fits(ETownEvent event) const;
+        /// Starts the event (the week end, or the tests): prepares it and runs its script. False if it does not fit.
+        bool start(ETownEvent event);
+
+        /// The event the script is about, and what it is about.
+        ETownEvent pending() const { return m_Pending; }
+        /// the bribe to open the street, the back taxes, or the price of the gown (0 if she has one)
+        int gold() const { return m_Gold; }
+        /// the chance in percent that the tax collector takes the bribe
+        int chance() const { return m_Chance; }
+        /// the brothel of the event (the street, the preacher), or nullptr
+        cBuilding* brothel() const;
+        /// the girl of the event (the ball, the priest), or nullptr
+        sGirl* girl() const;
+
+        /// Next week, this many percent of the guests of the event's brothel stay away, for the reason given ("The
+        /// guard has closed the street to your brothel").
+        void keep_away(int percent, std::string reason);
+        /// How many percent of its guests stay away from this brothel this week.
+        int kept_away(const cBuilding& brothel) const;
+        const std::string& kept_away_reason() const { return m_AwayReason; }
+
+        /// Whether the week end brings events (the tests of other things turn them off; not saved).
+        bool enabled() const { return m_Enabled; }
+        void enabled(bool on) { m_Enabled = on; }
+
+        int last_week() const { return m_LastWeek; }
+        void last_week(int week) { m_LastWeek = week; }
+        ETownEvent last() const { return m_Last; }
+
+        void save(tinyxml2::XMLElement& el) const;
+        /// Loads the state; without an element (an older save), no event has come yet.
+        void load(const tinyxml2::XMLElement* el);
+
+    private:
+        /// the events that fit now, in the order of ETownEvent
+        std::vector<ETownEvent> fitting() const;
+        cBuilding* busiest_brothel() const;
+        sGirl* belle() const;
+        sGirl* unhappy_slave() const;
+
+        bool m_Enabled = true;
+        ETownEvent m_Pending = ETownEvent::NONE;
+        int m_Gold = 0;
+        int m_Chance = 0;
+        int m_Brothel = -1;             ///< index in the player's buildings
+        std::uint64_t m_Girl = 0;
+        ETownEvent m_Last = ETownEvent::NONE;
+        int m_LastWeek = -1000;
+        int m_AwayBrothel = -1;         ///< index in the player's buildings
+        int m_AwayPercent = 0;
+        std::string m_AwayReason;
+    };
+}
+
+#endif //WM_TOWN_EVENTS_H
