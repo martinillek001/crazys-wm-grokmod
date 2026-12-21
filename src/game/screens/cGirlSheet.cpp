@@ -390,6 +390,7 @@ namespace {
             if (patron->Fetish != patrons::EFetish::NONE) {
                 keeper.text += std::string(patron->Female ? " She " : " He ") + patrons::fetish_text(patron->Fetish) + ".";
             }
+            if (patron->Rough > 0) keeper.text += " " + patrons::rough_text(*patron);
             page.sections.push_back(keeper);
         }
 

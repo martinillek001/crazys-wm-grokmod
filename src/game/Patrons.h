@@ -30,8 +30,9 @@ namespace tinyxml2 { class XMLElement; }
  * pays a steady sum for her each week. He spends 2 to 3 evenings a week with her, each of one of seven kinds (company,
  * art, a show at court, sport, a striptease, an evening in public, the bed) as his taste says; every patron wants the
  * bed, some often, some rarely. Each evening is graded like a job; the grades move his satisfaction, and the
- * satisfaction his pay and the standing with the nobility. Some patrons are cruel in bed (they pay more), most have a
- * fetish: they give her an outfit the game knows and want her in it at some evenings. Each evening shows her picture
+ * satisfaction his pay and the standing with the nobility. Some patrons like it rough in bed (a taste like a fetish:
+ * it costs her a little health and he pays a little more), most have a fetish: they give her an outfit the game knows
+ * and want her in it at some evenings. Each evening shows her picture
  * of its kind (the fetish's, where it has one). The 15 patrons are in Resources/Data/Patrons.xml.
  *
  * An offer comes as an event with a choice, at most once in 4 weeks; the nobility's standing says how many patrons the
@@ -67,7 +68,7 @@ namespace patrons {
         std::array<int, NUM_EVENINGS> Weights{};    ///< how often each kind of evening, in percent
         std::vector<SKILLS> BedSkills;              ///< what he asks for in bed
         EFetish Fetish = EFetish::NONE;
-        int Cruelty = 0;                            ///< 0 to 3
+        int Rough = 0;                              ///< how rough he likes the bed, 0 to 3
         int Budget = 0;                             ///< gold a week for a girl of grade A at satisfaction 50
         std::string Intro;                          ///< the first words of his offer
     };
@@ -107,15 +108,14 @@ namespace patrons {
     constexpr int FETISH_SATISFACTION = 5;      ///< an evening she spends in his fetish
     constexpr int REFUSED_DEMAND = -15;
     constexpr int SPORT_INJURY_CHANCE = 5;
-    constexpr int CRUEL_CHANCE[4] = {0, 10, 25, 50};    ///< percent of the evenings in bed he hurts her
-    constexpr int CRUEL_PAY[4] = {0, 10, 20, 30};       ///< percent more he pays for it
+    constexpr int ROUGH_CHANCE[4] = {0, 25, 50, 75};    ///< percent of his nights in bed he wants it rough
+    constexpr int ROUGH_PAY[4] = {0, 5, 10, 15};        ///< percent more he pays for his taste
+    constexpr int ROUGH_HEALTH[4] = {0, 2, 3, 5};       ///< the bruises of a rough night
+    constexpr int ROUGH_THRESHOLD = 10;                 ///< a rough night asks this much more of her willingness
     constexpr int MODEST_DIGNITY = 50;          ///< a girl this proud minds a fetish
     constexpr int UNWELL_HEALTH = 30;           ///< below this health she spends no evenings with him
     constexpr int ABSENT_SATISFACTION = -5;     ///< a week he does not see her (unwell, or resting)
     constexpr int FETISH_HAPPINESS = 2;         ///< what a fetish evening does to a modest (-) or a shameless (+) girl
-    constexpr int CRUEL_HEALTH = 15;            ///< what a rough night costs her (a masochist half of it)
-    constexpr int CRUEL_HAPPINESS = 5;
-    constexpr int CRUEL_LOVE = 2;               ///< ...and she blames you, who gave her to him
     constexpr int SPORT_INJURY_HEALTH = 10;
 
     /// How many patrons the nobility allows: an ally 3, favourable 2, neutral 1, else none.
@@ -124,7 +124,8 @@ namespace patrons {
     int grade_points(int grade);
     /// What he pays for her grade: A and better in full, a quarter less for each grade below, nothing below D.
     double grade_pay_factor(int grade);
-    /// His weekly pay: his budget, times `grade_pay_factor`, times 75% to 125% by his satisfaction, plus his cruelty.
+    /// His weekly pay: his budget, times `grade_pay_factor`, times 75% to 125% by his satisfaction, plus his taste for
+    /// it rough (`ROUGH_PAY`).
     int weekly_pay(const sPatron& patron, int grade, int satisfaction);
     /// The demand of a kind of evening on her willingness (level 1 company to level 4 the bed).
     int evening_level(EEvening evening);
@@ -132,6 +133,8 @@ namespace patrons {
     std::string taste_text(const sPatron& patron);
     /// "delighted", "satisfied", "restless" or "unhappy"
     const char* mood_text(int satisfaction);
+    /// "In bed he likes it rough." for his taste; empty for a gentle patron.
+    std::string rough_text(const sPatron& patron);
 
     /// The performance of a girl at one kind of evening, as the patron's job sees it (the job's data). Without the
     /// job (a test without the game), 0.

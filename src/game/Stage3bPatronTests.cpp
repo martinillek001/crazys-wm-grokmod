@@ -97,7 +97,7 @@ TEST_CASE("patrons: fifteen patrons, each with his evenings, his bed, his fetish
     const auto& list = all();
     REQUIRE(list.size() == 15);
     std::set<std::string> names;
-    int women = 0, fetishes = 0, cruel = 0;
+    int women = 0, fetishes = 0, rough = 0;
     for (const sPatron& p : list) {
         INFO(p.Name);
         names.insert(p.Name);
@@ -120,15 +120,15 @@ TEST_CASE("patrons: fifteen patrons, each with his evenings, his bed, his fetish
         if (const char* item = fetish_item(p.Fetish)) {
             CHECK(g_Game->inventory_manager().GetItem(item) != nullptr);
         }
-        if (p.Cruelty > 0) ++cruel;
+        if (p.Rough > 0) ++rough;
     }
     CHECK(names.size() == 15);
     CHECK(women == 3);
     CHECK(fetishes == 12);
-    CHECK(cruel == 6);
+    CHECK(rough == 6);
 }
 
-TEST_CASE("patrons: the pay follows her grade, his satisfaction and his cruelty") {
+TEST_CASE("patrons: the pay follows her grade, his satisfaction, and a little his taste for it rough") {
     sPatron p;
     p.Budget = 600;
     CHECK(weekly_pay(p, 5, 50) == 600);         // grade A, half satisfied: his budget
@@ -138,8 +138,8 @@ TEST_CASE("patrons: the pay follows her grade, his satisfaction and his cruelty"
     CHECK(weekly_pay(p, 1, 50) == 0);
     CHECK(weekly_pay(p, 5, 100) == 750);        // delighted: +25%
     CHECK(weekly_pay(p, 5, 0) == 450);          // unhappy: -25%
-    p.Cruelty = 3;
-    CHECK(weekly_pay(p, 5, 50) == 780);         // the cruel pay 30% more
+    p.Rough = 3;
+    CHECK(weekly_pay(p, 5, 50) == 690);         // who likes it very rough pays 15% more
 
     CHECK(grade_points(6) == 10);
     CHECK(grade_points(4) == 5);
@@ -204,10 +204,10 @@ TEST_CASE("patrons: the offer tells his taste, his fetish and his pay; yes makes
     CHECK(book().engaged(baron));
     CHECK(book().best_patron_for(girl) == -1);       // one patron is enough
 
-    // a cruel patron's offer warns of him
+    // the offer tells his taste for it rough
     sGirl& other = candidate(*game.brothel);
     book().offer(other, index_of("Margrave Otto Ravensburg"));
-    CHECK(book().pending_text().find("rough") != std::string::npos);
+    CHECK(book().pending_text().find("In bed he likes it very rough.") != std::string::npos);
 }
 
 TEST_CASE("patrons: a refused patron stays away for half a year") {
@@ -581,7 +581,7 @@ TEST_CASE("patrons measurement: the patron's pay against the girl's earnings at 
                 engage(girl, p);
                 girls.push_back(girl.GetID());
             }
-            // WM_PATRON_HURT=1: the girls heal only as the game heals them, so the cruel patrons cost weeks of work
+            // WM_PATRON_HURT=1: the girls heal only as the game heals them, so the rough nights cost their health
             const bool hurt = std::getenv("WM_PATRON_HURT") != nullptr;
             for (int week = 0; week < WEEKS; ++week) {
                 if (!hurt) keep_healthy(brothel);
@@ -620,4 +620,33 @@ TEST_CASE("patrons measurement: the patron's pay against the girl's earnings at 
         }
         std::printf("  mean %.0f gold a week\n", total / all().size());
     }
+}
+
+TEST_CASE("patrons: a taste for it rough is like a fetish: a few bruises, the spanking picture, a happier patron") {
+    test_game::sHeadlessGame game;
+    g_Dice.seed(13u);
+    sGirl& girl = candidate(townhouse(game));
+    engage(girl, index_of("Margrave Otto Ravensburg"));
+    int rough_nights = 0;
+    for (int week = 0; week < 8; ++week) {
+        girl.set_stat(STAT_HEALTH, 100);
+        girl.set_stat(STAT_TIREDNESS, 0);
+        g_Game->NextWeek();
+        REQUIRE(book().contract_of(girl.GetID()));
+        auto& events = girl.GetEvents();
+        int nights = 0;
+        for (int i = 0; i < events.GetNumEvents(); ++i) {
+            const auto& event = events.GetMessage(i);
+            const std::string& text = event.GetMessage();
+            if (text.find("likes it rough") == std::string::npos && text.find("rough with her tonight") == std::string::npos &&
+                text.find("spanks her hard") == std::string::npos) continue;
+            ++nights;
+            const auto image = event.GetImage().BasicImage;
+            CHECK((image == EImageBaseType::SPANKING || image == EImageBaseType::BDSM));
+        }
+        rough_nights += nights;
+        // at most 5 health a night, and the weekly healing on top
+        CHECK(girl.health() >= 100 - ROUGH_HEALTH[3] * nights - 5);
+    }
+    CHECK(rough_nights >= 3);
 }

@@ -299,12 +299,19 @@
         <Message Name="virgin">
             <Text>It was her first time.</Text>
         </Message>
-        <Message Name="cruel">
-            <Text>${He} is rough with her, much rougher than she can bear. She is hurt and shaken.</Text>
-            <Text>${He} hurts her, and seems to enjoy it.</Text>
+        <!-- his taste for it rough, at some of his nights in bed -->
+        <Message Name="rough">
+            <Text>${He} likes it rough: ${he} pins her down, pulls her hair and leaves a few bruises.</Text>
+            <Text>${He} is rough with her tonight, as ${he} likes it: a slap, a firm hand, marks on her skin.</Text>
+            <Text>${He} spanks her hard before ${he} takes her.</Text>
         </Message>
-        <Message Name="cruel.masochist">
-            <Text>${He} is rough with her, and she loves every moment of it.</Text>
+        <Message Name="rough.likes">
+            <Text>She loves every moment of it.</Text>
+            <Text>She begs for more.</Text>
+        </Message>
+        <Message Name="rough.dislikes">
+            <Text>She bears it, though she would rather not.</Text>
+            <Text>She does not enjoy it, but she lets ${him}.</Text>
         </Message>
 
         <Message Name="summary">

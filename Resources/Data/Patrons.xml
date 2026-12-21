@@ -5,82 +5,83 @@
       Evenings: how often each kind of evening, in percent (company, art, show, sport, strip, public, bed).
       Bed: the acts he asks for in bed (skill names).
       Fetish: maid, peasant, lady, dancer, leather, lace, exposure (he gives her the outfit), feet, or empty.
-      Cruelty: 0 to 3; in bed he hurts her in 0/10/25/50% of the nights and pays 0/10/20/30% more.
+      Rough: 0 to 3, his taste for it rough, like a fetish: he wants it at 0/25/50/75% of his nights in bed (a bit more
+        willingness, +5 to his satisfaction, 0/2/3/5 health, the spanking picture) and pays 0/5/10/15% more.
       Budget: his gold a week for a girl of grade A while he is half satisfied (50).
     The saves keep a patron by his name.
 -->
 <Patrons>
-    <Patron Name="Baron Aldric Venmoor" Description="a baron who lives for music" Fetish="dancer" Cruelty="0" Budget="600">
+    <Patron Name="Baron Aldric Venmoor" Description="a baron who lives for music" Fetish="dancer" Rough="0" Budget="600">
         <Evenings company="25" art="45" strip="10" bed="20"/>
         <Bed Skills="NormalSex"/>
         <Intro>A letter on heavy paper, sealed with a lute in red wax: the Baron Venmoor heard one of your girls sing and cannot get the song out of his head.</Intro>
     </Patron>
-    <Patron Name="Lady Isolde Marrow" Description="a rich widow who keeps her own little court" Female="true" Fetish="lady" Cruelty="0" Budget="700">
+    <Patron Name="Lady Isolde Marrow" Description="a rich widow who keeps her own little court" Female="true" Fetish="lady" Rough="0" Budget="700">
         <Evenings company="45" show="35" bed="20"/>
         <Bed Skills="Lesbian"/>
         <Intro>A lady in deep mourning, with a very lively look in her eyes, asks to speak with you in private.</Intro>
     </Patron>
-    <Patron Name="Roderick Hale" Description="the young heir of a shipping fortune" Fetish="leather" Cruelty="1" Budget="650">
+    <Patron Name="Roderick Hale" Description="the young heir of a shipping fortune" Fetish="leather" Rough="1" Budget="650">
         <Evenings sport="30" show="20" bed="50"/>
         <Bed Skills="NormalSex, OralSex"/>
         <Intro>A young man in riding boots strides into your office without waiting to be announced. He has money, and he knows what he wants.</Intro>
     </Patron>
-    <Patron Name="Count Severin Ashgrove" Description="a count with a taste for scandal" Fetish="exposure" Cruelty="2" Budget="900">
+    <Patron Name="Count Severin Ashgrove" Description="a count with a taste for scandal" Fetish="exposure" Rough="2" Budget="900">
         <Evenings strip="20" public="20" bed="60"/>
         <Bed Skills="Anal, BDSM"/>
         <Intro>The Count Ashgrove's carriage stops at your door in broad daylight. He likes people to see where he goes.</Intro>
     </Patron>
-    <Patron Name="Edmund Crane" Description="the master of the mint" Fetish="maid" Cruelty="0" Budget="550">
+    <Patron Name="Edmund Crane" Description="the master of the mint" Fetish="maid" Rough="0" Budget="550">
         <Evenings company="55" art="15" bed="30"/>
         <Bed Skills="NormalSex"/>
         <Intro>A grey, careful man counts the steps to your office twice. He is the master of the mint, and he would like something to look forward to in the evenings.</Intro>
     </Patron>
-    <Patron Name="Lucan Thorne" Description="the most fashionable dandy at court" Fetish="lace" Cruelty="1" Budget="800">
+    <Patron Name="Lucan Thorne" Description="the most fashionable dandy at court" Fetish="lace" Rough="1" Budget="800">
         <Evenings show="30" strip="10" public="20" bed="40"/>
         <Bed Skills="NormalSex, OralSex"/>
         <Intro>A cloud of perfume, a coat of peacock silk and a lace handkerchief: Lucan Thorne has decided that your house is in fashion this season.</Intro>
     </Patron>
-    <Patron Name="Sir Gawen Holt" Description="a knight of the tourney" Fetish="" Cruelty="0" Budget="450">
+    <Patron Name="Sir Gawen Holt" Description="a knight of the tourney" Fetish="" Rough="0" Budget="450">
         <Evenings art="20" sport="40" bed="40"/>
         <Bed Skills="NormalSex"/>
         <Intro>Sir Gawen Holt, champion of last year's tourney, is not a rich man, but he is an honest one, and he has seen a girl he likes.</Intro>
     </Patron>
-    <Patron Name="Margrave Otto Ravensburg" Description="a border lord with a cruel name" Fetish="peasant" Cruelty="3" Budget="900">
+    <Patron Name="Margrave Otto Ravensburg" Description="a border lord with a cruel name" Fetish="peasant" Rough="3" Budget="900">
         <Evenings company="20" strip="20" bed="60"/>
         <Bed Skills="BDSM, Anal"/>
         <Intro>The Margrave Ravensburg's men wait in the street while he talks to you. They say the girls of his border keep are not seen in town again.</Intro>
     </Patron>
-    <Patron Name="Lady Morwenna Vale" Description="a poetess and a patron of the arts" Female="true" Fetish="lace" Cruelty="0" Budget="500">
+    <Patron Name="Lady Morwenna Vale" Description="a poetess and a patron of the arts" Female="true" Fetish="lace" Rough="0" Budget="500">
         <Evenings company="25" art="55" bed="20"/>
         <Bed Skills="Lesbian"/>
         <Intro>Lady Morwenna Vale sends a sonnet ahead of her. It is about one of your girls, and it is rather good.</Intro>
     </Patron>
-    <Patron Name="Viscount Percival Dunmere" Description="a viscount who lives for society" Fetish="" Cruelty="0" Budget="750">
+    <Patron Name="Viscount Percival Dunmere" Description="a viscount who lives for society" Fetish="" Rough="0" Budget="750">
         <Evenings company="35" show="35" sport="10" bed="20"/>
         <Bed Skills="NormalSex"/>
         <Intro>The Viscount Dunmere goes to every ball of the season and needs a girl on his arm who will not shame him at any of them.</Intro>
     </Patron>
-    <Patron Name="Tobias Wren" Description="the son of a rich cloth merchant" Fetish="feet" Cruelty="1" Budget="600">
+    <Patron Name="Tobias Wren" Description="the son of a rich cloth merchant" Fetish="feet" Rough="1" Budget="600">
         <Evenings art="20" strip="30" bed="50"/>
         <Bed Skills="OralSex, Footjob"/>
         <Intro>A nervous young man with his father's money looks at the floor the whole time he talks to you. Or rather, at the girls' feet.</Intro>
     </Patron>
-    <Patron Name="Baroness Celestine Ward" Description="a baroness who rides and fences like a man" Female="true" Fetish="leather" Cruelty="0" Budget="700">
+    <Patron Name="Baroness Celestine Ward" Description="a baroness who rides and fences like a man" Female="true" Fetish="leather" Rough="0" Budget="700">
         <Evenings art="20" show="40" sport="20" bed="20"/>
         <Bed Skills="Lesbian"/>
         <Intro>The Baroness Ward comes in riding leathers, with a sword at her hip, and sits down without being asked.</Intro>
     </Patron>
-    <Patron Name="Sir Hugo Blackwell" Description="a hard-riding knight" Fetish="peasant" Cruelty="2" Budget="650">
+    <Patron Name="Sir Hugo Blackwell" Description="a hard-riding knight" Fetish="peasant" Rough="2" Budget="650">
         <Evenings show="15" sport="45" bed="40"/>
         <Bed Skills="NormalSex, BDSM"/>
         <Intro>Sir Hugo Blackwell smells of horses and has a laugh you can hear in the street. He wants a girl who can keep up with him.</Intro>
     </Patron>
-    <Patron Name="Old Earl Ambrose Fennick" Description="an old earl who mostly wants company" Fetish="maid" Cruelty="0" Budget="800">
+    <Patron Name="Old Earl Ambrose Fennick" Description="an old earl who mostly wants company" Fetish="maid" Rough="0" Budget="800">
         <Evenings company="50" art="30" strip="10" bed="10"/>
         <Bed Skills="Handjob"/>
         <Intro>The old Earl Fennick needs two servants to climb your stairs. His wife is long dead, his sons never write, and his evenings are very long.</Intro>
     </Patron>
-    <Patron Name="Lord Admiral Cassian Rook" Description="the lord admiral, ashore between voyages" Fetish="" Cruelty="0" Budget="850">
+    <Patron Name="Lord Admiral Cassian Rook" Description="the lord admiral, ashore between voyages" Fetish="" Rough="0" Budget="850">
         <Evenings show="30" sport="10" public="20" bed="40"/>
         <Bed Skills="NormalSex, Group"/>
         <Intro>The Lord Admiral Rook is ashore until the spring. He has a great deal of prize money, and a great many officers who would like to meet your girls.</Intro>

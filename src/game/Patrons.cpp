@@ -137,7 +137,7 @@ std::vector<sPatron> load(const tinyxml2::XMLElement& root) {
         p.Description = el.Attribute("Description") ? el.Attribute("Description") : "";
         p.Female = el.BoolAttribute("Female", false);
         p.Fetish = fetish_id(el.Attribute("Fetish") ? el.Attribute("Fetish") : "");
-        p.Cruelty = std::max(0, std::min(3, el.IntAttribute("Cruelty", 0)));
+        p.Rough = std::max(0, std::min(3, el.IntAttribute("Rough", 0)));
         p.Budget = el.IntAttribute("Budget", 500);
         if (const auto* evenings = el.FirstChildElement("Evenings")) {
             for (int i = 0; i < NUM_EVENINGS; ++i) p.Weights[i] = evenings->IntAttribute(EVENING_KEYS[i], 0);
@@ -197,8 +197,8 @@ double grade_pay_factor(int grade) {
 int weekly_pay(const sPatron& patron, int grade, int satisfaction) {
     satisfaction = std::max(0, std::min(100, satisfaction));
     const double mood = 0.75 + satisfaction / 200.0;
-    const double cruel = 1.0 + CRUEL_PAY[std::max(0, std::min(3, patron.Cruelty))] / 100.0;
-    return (int)std::lround(patron.Budget * grade_pay_factor(grade) * mood * cruel);
+    const double rough = 1.0 + ROUGH_PAY[std::max(0, std::min(3, patron.Rough))] / 100.0;
+    return (int)std::lround(patron.Budget * grade_pay_factor(grade) * mood * rough);
 }
 
 int evening_level(EEvening evening) {
@@ -486,7 +486,7 @@ std::string cPatrons::pending_text() const {
                 if (fetish_item(p->Fetish)) ss << " and will bring her the " << fetish_item(p->Fetish) << " " << him(*p) << "self";
                 ss << ".";
             }
-            if (p->Cruelty >= 2) ss << " Word is that " << he(*p) << " is rough with " << his(*p) << " girls.";
+            if (p->Rough > 0) ss << " " << rough_text(*p);
             ss << "\n\n" << He(*p) << " offers about " << weekly_pay(*p, grade, START_SATISFACTION)
                << " gold a week while " << he(*p) << " is pleased with her. She would take no other guests.";
             break;
@@ -648,6 +648,13 @@ void cPatrons::end(std::uint64_t girl) {
             if (*job == JOB_PATRONMISTRESS) *job = JOB_UNSET;
         }
     }
+}
+
+std::string rough_text(const sPatron& patron) {
+    static const char* const HOW[4] = {"", "a little rough", "rough", "very rough"};
+    const int rough = std::max(0, std::min(3, patron.Rough));
+    if (rough == 0) return "";
+    return std::string("In bed ") + he(patron) + " likes it " + HOW[rough] + ".";
 }
 
 const char* mood_text(int satisfaction) {

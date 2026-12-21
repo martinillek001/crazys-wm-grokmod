@@ -142,6 +142,10 @@ namespace {
             }
         }
 
+        // his taste for it rough, like a fetish: some of his nights in bed
+        const int rough_level = std::max(0, std::min(3, p.Rough));
+        const bool rough = evening == EEvening::BED && rough_level > 0 && shift.chance(ROUGH_CHANCE[rough_level]);
+
         // will she? Only what goes beyond the job itself (company) asks her again
         willingness::sDemand demand;
         demand.Level = evening_level(evening);
@@ -149,6 +153,7 @@ namespace {
             if (demand.Level < willingness::NUM_LEVELS - 1) ++demand.Level;
             else demand.Extra += 10;
         }
+        if (rough) demand.Extra += ROUGH_THRESHOLD;
         demand.Extreme = evening == EEvening::BED && act == SKILL_BDSM;
         demand.Primary = activity_of(evening);
         if (demand.Level > job_demand.Level || demand.Extreme) {
@@ -176,6 +181,20 @@ namespace {
             fetish_image(p.Fetish, image);
         }
         if (evening == EEvening::BED) say(shift, std::string("act.") + get_skill_name(act), w);
+        if (rough) {
+            // he gets what he likes; she has a few bruises, and likes it or not
+            say(shift, "rough", w);
+            delta += FETISH_SATISFACTION;
+            girl.health(-ROUGH_HEALTH[rough_level]);
+            if (girl.has_active_trait(traits::MASOCHIST)) {
+                girl.happiness(FETISH_HAPPINESS);
+                say(shift, "rough.likes", w);
+            } else {
+                girl.happiness(-FETISH_HAPPINESS);
+                say(shift, "rough.dislikes", w);
+            }
+            if (act != SKILL_BDSM) image = EImageBaseType::SPANKING;
+        }
 
         const double performance = job.evening_performance(girl, evening, false, bed_skill);
         const int grade = establishment::grade_of(performance);
@@ -224,18 +243,6 @@ namespace {
                     const bool safe = act == SKILL_GROUP ? girl.calc_group_pregnancy(customer, 1.0)
                                                          : girl.calc_pregnancy(customer, 1.0);
                     if (!safe) g_Game->push_message(girl.FullName() + " is pregnant by " + p.Name + ".", 0);
-                }
-                const int cruelty = std::max(0, std::min(3, p.Cruelty));
-                if (shift.chance(CRUEL_CHANCE[cruelty])) {
-                    if (girl.has_active_trait(traits::MASOCHIST)) {
-                        girl.health(-CRUEL_HEALTH / 2);
-                        say(shift, "cruel.masochist", w);
-                    } else {
-                        girl.health(-CRUEL_HEALTH);
-                        girl.happiness(-CRUEL_HAPPINESS);
-                        girl.pclove(-CRUEL_LOVE);
-                        say(shift, "cruel", w);
-                    }
                 }
                 break;
             }

@@ -102,7 +102,7 @@ now does something, through 15 noble patrons. The faction events come next.
   expected grade at his evenings must be B or better, and she must be willing to go to bed with him (a patron who
   rarely asks for the bed, 20% or less, also takes a girl who would only be an escort). The offer comes as an event
   with a choice, at most once in 4 weeks, from a patron who fits one of your girls; it tells his taste, his fetish,
-  about what he pays, and the rumour when he is rough (cruelty 2 and more). Say no and he stays away half a year.
+  about what he pays, and whether he likes it rough in bed. Say no and he stays away half a year.
   Say yes and she gets the job **Patron's Mistress**: she sees no other guests, and he gives her the outfit of his
   fetish as his first gift. Nobody else can give her that job, and the matron does not send her to rest.
 * **Two or three evenings a week**, each of a kind his taste picks (`Resources/Data/Patrons.xml`): company, music and
@@ -119,9 +119,11 @@ now does something, through 15 noble patrons. The faction events come next.
   longer has the outfit, he is put out.
 * **His satisfaction** (0 to 100, 50 at the start) follows the grades of the evenings: A and better +10, B +5, C 0,
   D -5, E and a refusal -10. He pays at the end of the week: his budget (450 to 900 for a girl of grade A) a quarter
-  less for each grade below A, times 75% to 125% by his satisfaction, and 10/20/30% more when he is cruel. The cruel
-  hurt her in 10/25/50% of the nights in bed (-15 health, -5 happiness, -2 love for you who gave her to him; a
-  masochist only loses half the health). Below 30 health she spends the week in bed and he pays nothing.
+  less for each grade below A, times 75% to 125% by his satisfaction, and 5/10/15% more when he likes it rough.
+  Below 30 health she spends the week in bed and he pays nothing.
+* **A taste for it rough**, like a fetish: 6 patrons want some of their nights in bed rough (a little 25%, rough 50%,
+  very rough 75% of them). A rough night asks 10 points more of her willingness, pleases him (+5), leaves a few
+  bruises (2, 3 or 5 health) and shows the spanking picture; a masochist gains 2 happiness, the others lose 2.
 * **Side effects**: a show at court done well is +1 with the nobility (and fame), a faux pas of a girl with refinement
   under 40 is -2; an evening in public is -1 with the church; sport hurts her now and then; the bed teaches her the
   act, and the normal sex and the group can make her pregnant.
@@ -141,9 +143,10 @@ now does something, through 15 noble patrons. The faction events come next.
   class and the rich, like the town's week (an ally at 70: 7 points more rich customers; an enemy keeps them away).
   The nobility's card in the office says all of this.
 * **Measurement** (`-tc="patrons measurement*" --no-skip`: the same girls, all 90, level 5, fame 50, in a townhouse,
-  20 weeks, 3 runs): a whore earns 690 to 750 gold a week, an escort 170 to 210; a patron pays 845 to 910 on
-  average (112% to 124% of the whore), from 525 (Sir Gawen Holt) to 1,330 (the Margrave, whose girl is down to 44
-  health after 20 weeks). Most patrons are delighted with a girl of grade A after a few weeks; a few buy her out.
+  20 weeks, 3 runs): a whore earns 750 to 760 gold a week, an escort 170 to 250; a patron pays 800 to 850 on
+  average (107% to 112% of the whore), from 555 (Sir Gawen Holt) to about 1,100 (the Count and the Margrave, whose
+  girls stay healthy without help). Most patrons are delighted with a girl of grade A after a few weeks; a few buy
+  her out.
 
 ## Rebuild, stage 3b (part 2): the church, and crimes in the dungeon
 The second step of stage 3b, with the consequences of crimes in the dungeon from the study "the dungeon, the guard and
