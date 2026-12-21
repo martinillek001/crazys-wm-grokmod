@@ -818,6 +818,7 @@ void cGame::UpdateFactionsWeek()
     }
     f.change(factions::EFaction::GUARD, std::min(factions::CITY_GUARD_MAX_POINTS, guards * factions::CITY_GUARD_POINTS),
              "girls in the city guard");
+    f.change(factions::EFaction::CHURCH, f.church_visit_points(), "your girls at church");
 }
 
 void cGame::arrest_gang(std::stringstream& ss)
@@ -926,6 +927,17 @@ void cGame::UpdateRunaways() {
         auto rgirl = *it;
         if (rgirl->m_RunAway > 0)
         {
+            // stage 3b: a church on your side talks her into coming back
+            if (factions::church_returns_runaways(factions().standing(factions::EFaction::CHURCH)) &&
+                g_Dice.percent(factions::CHURCH_RETURN_CHANCE))
+            {
+                it = m_Runaways.erase(it);
+                rgirl->m_RunAway = 0;
+                dungeon().AddGirl(rgirl, DUNGEON_GIRLRUNAWAY);
+                push_message("The priests talked " + rgirl->FullName() + " into coming back to you. She waits in your "
+                             "dungeon.", COLOR_POSITIVE);
+                continue;
+            }
             // there is a chance the authorities will catch her if she is branded a slave
             if (rgirl->is_slave() && g_Dice.percent(5))
             {

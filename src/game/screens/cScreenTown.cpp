@@ -566,12 +566,13 @@ sTownLotInfo cScreenTown::lot_info(const sTownLot& lot) const
             // the temple (stage 2a), instead of the charity of the community centre
             const bool can_donate = g_Game->CanDonateToTemple();
             add_fact("Temple", can_donate ? "No donation this week" : "You gave this week", can_donate ? TEXT_100 : GAIN);
+            add_faction_fact(factions::EFaction::CHURCH);
             const long on_hand = g_Game->gold().ival();
-            info.actions.push_back(action(ACT_DONATE_50, "Donate 50 to the temple", "3", SDLK_3,
+            info.actions.push_back(action(ACT_DONATE_50, "Temple: give 50", "3", SDLK_3,
                                           can_donate && on_hand >= 50));
-            info.actions.push_back(action(ACT_DONATE_200, "Donate 200 to the temple", "4", SDLK_4,
+            info.actions.push_back(action(ACT_DONATE_200, "Temple: give 200", "4", SDLK_4,
                                           can_donate && on_hand >= 200));
-            info.actions.push_back(action(ACT_DONATE_500, "Donate 500 to the temple", "5", SDLK_5,
+            info.actions.push_back(action(ACT_DONATE_500, "Temple: give 500", "5", SDLK_5,
                                           can_donate && on_hand >= 500));
         } else if (lot.name == "slave_market") {
             // stage 2c: papers for the slaves you branded yourself

@@ -27,6 +27,7 @@
 #include "cGangManager.hpp"
 #include "buildings/cBuilding.h"
 #include "IGame.h"
+#include "Factions.h"
 #include "Law.h"
 #include "cShop.h"
 #include "sStorage.h"
@@ -3206,6 +3207,8 @@ void cGirls::GirlFucks(sGirl* girl, bool Day0Night1, sCustomer* customer, bool g
     double catchChance = STDchance;
     if (girl->m_Building && girl->m_Building->has_equipment(establishment::BATHS))
         catchChance = STDchance * establishment::BATH_DISEASE_PERCENT / 100.0;
+    // stage 3b: the blessing of a church on your side
+    catchChance *= factions::blessing_disease_percent(g_Game->factions().standing(factions::EFaction::CHURCH)) / 100.0;
 
     if (girl->has_active_trait(traits::AIDS) && customer->gain_trait(traits::AIDS, STDchance))
     {
@@ -4047,13 +4050,13 @@ void cGirls::FreeGirls(const std::vector<sGirl*>& targets, bool party) {
         }
     }
 
-    std::vector<std::string> left;
     for(int i = 0; i < targets.size(); ++i) {
         auto girl = targets[i];
         assert(girl->is_slave());
-        // stage 2c: a slave without papers who hates you leaves once she is free, and tells the guard about you
-        const bool informs = girl->is_illegal_slave() && girl->pclove() < 0;
+        // stage 3b: setting a slave free never hurts you, whatever she thinks of you (it used to send a slave without
+        // papers who hates you to the guard); the church is pleased
         girl->m_SlaveOrigin = ESlaveOrigin::MARKET;
+        g_Game->factions().change(factions::EFaction::CHURCH, factions::FREEING_CHURCH, "freeing slaves");
         if(i == 0) {
             ss << girl->FullName();
         } else if (i == targets.size() - 1) {
@@ -4091,14 +4094,6 @@ void cGirls::FreeGirls(const std::vector<sGirl*>& targets, bool party) {
             girl->pcfear(-20);
             girl->happiness(35);
         }
-        if (informs) {
-            left.push_back(girl->FullName());
-            g_Game->player().suspicion(law::INFORMER_SUSPICION, "informers");
-            if (auto gone = girl->m_Building->remove_girl(girl)) {
-                gone->m_DayJob = gone->m_NightJob = JOB_RESTING;
-                g_Game->girl_pool().AddGirl(std::move(gone));
-            }
-        }
     }
 
     if(targets.size() == 1) {
@@ -4111,9 +4106,6 @@ void cGirls::FreeGirls(const std::vector<sGirl*>& targets, bool party) {
         ss << " and celebrate with a big party.";
     } else {
         ss << ".";
-    }
-    for (auto& name : left) {
-        ss << "\n" << name << " never had papers and hates you: she walks out and goes straight to the guard.";
     }
 
     g_Game->push_message(ss.str(), COLOR_NEUTRAL);

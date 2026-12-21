@@ -1021,6 +1021,7 @@ TEST_CASE("stage 3b: the prison is the guard's: its standing, the captain's brib
     // the mayor's card shows the city hall
     ui.town->open_place("town_hall");
     CHECK(fact(ui.map().info(ui.lot("town_hall")), "City hall") == "Neutral 0");
+    CHECK(fact(ui.map().info(ui.lot("town_hall")), "Church") == "Neutral 0");
 }
 
 TEST_CASE("F8 and F9 open the town with the card of the mayor or the bank") {

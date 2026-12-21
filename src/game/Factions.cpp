@@ -117,6 +117,33 @@ int judge_bribe_chance(int city_hall) {
     return std::max(5, std::min(95, 50 + city_hall / 2));
 }
 
+int donation_points(int gold) {
+    if (gold >= 500) return 10;
+    if (gold >= 200) return 5;
+    if (gold >= 50) return 2;
+    return 0;
+}
+
+int sermon_percent(int church) {
+    switch (tier_of(church)) {
+        case ETier::HOSTILE: return 10;
+        case ETier::ENEMY: return 20;
+        default: return 0;
+    }
+}
+
+int blessing_disease_percent(int church) {
+    return tier_of(church) == ETier::ALLY ? 75 : 100;
+}
+
+bool church_hides_runaways(int church) {
+    return tier_of(church) == ETier::ENEMY;
+}
+
+bool church_returns_runaways(int church) {
+    return tier_of(church) == ETier::ALLY;
+}
+
 int street_crime_tenths(int suspicion) {
     if (suspicion <= 0) return 0;
     return -((suspicion * 10 + SUSPICION_SHARE / 2) / SUSPICION_SHARE);
@@ -138,7 +165,14 @@ void cFactions::reset(int disposition) {
     at(EFaction::CHURCH).WeekStart = at(EFaction::CHURCH).Value;
     m_GuardBribe = 0;
     m_RaidWarned = false;
+    m_ChurchVisits = 0;
     m_Events.Clear();
+}
+
+int cFactions::church_visit_points() {
+    const int points = std::min(CHURCH_VISIT_MAX_POINTS, m_ChurchVisits / CHURCH_VISITS_PER_POINT);
+    m_ChurchVisits = 0;
+    return points;
 }
 
 int cFactions::standing(EFaction faction) const {
@@ -234,9 +268,18 @@ std::string cFactions::effects(EFaction faction) const {
         case EFaction::NOBILITY:
             ss << "No effect yet: the nobility's favour comes into play with the patrons.";
             break;
-        case EFaction::CHURCH:
-            ss << "No effect yet: the church's sermons and blessings come later. It starts from your disposition.";
+        case EFaction::CHURCH: {
+            const int sermon = sermon_percent(value);
+            if (sermon > 0) ss << "The priests preach against your brothels: " << sermon << "% of the middle class stay away. ";
+            if (church_hides_runaways(value)) ss << "The temple hides your runaways from your gangs. ";
+            if (blessing_disease_percent(value) < 100) {
+                ss << "The priests bless your house: your girls catch a quarter fewer diseases from the customers. ";
+            }
+            if (church_returns_runaways(value)) ss << "They talk your runaways into coming back. ";
+            ss << "Donations to the temple, freeing slaves and your girls' visits to church raise it; cruelty in your "
+                  "dungeon lowers it.";
             break;
+        }
     }
     return ss.str();
 }

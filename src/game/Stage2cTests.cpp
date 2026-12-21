@@ -240,7 +240,7 @@ TEST_CASE("slavery: a raid sets slaves without papers free and fines you for eac
     CHECK(debt == 20);
 }
 
-TEST_CASE("slavery: freeing a slave without papers who hates you sends her to the guard") {
+TEST_CASE("slavery: freeing a slave never hurts you, even one without papers who hates you (stage 3b)") {
     test_game::sHeadlessGame game;
     g_Game->player().suspicion(-g_Game->player().suspicion());
     auto hates = std::make_shared<sGirl>(false);
@@ -250,15 +250,17 @@ TEST_CASE("slavery: freeing a slave without papers who hates you sends her to th
         girl->m_SlaveOrigin = ESlaveOrigin::ILLEGAL;
         game.brothel->add_girl(girl);
     }
-    hates->set_stat(STAT_PCLOVE, -60);
+    hates->set_stat(STAT_PCLOVE, -80);
     likes->set_stat(STAT_PCLOVE, 20);
     cGirls::FreeGirls({hates.get(), likes.get()}, false);
-    CHECK_FALSE(hates->is_slave());
-    CHECK(hates->m_Building == nullptr);
-    CHECK(likes->m_Building == game.brothel);
-    CHECK_FALSE(likes->is_slave());
-    CHECK(g_Game->player().suspicion() == law::INFORMER_SUSPICION);
-    CHECK(game.sink->has_message_containing("goes straight to the guard"));
+    for (auto& girl : {hates, likes}) {
+        CHECK_FALSE(girl->is_slave());
+        CHECK(girl->m_Building == game.brothel);
+    }
+    CHECK(g_Game->player().suspicion() == 0);
+    CHECK_FALSE(game.sink->has_message_containing("goes straight to the guard"));
+    // the church is pleased: +3 for each
+    CHECK(g_Game->factions().standing(factions::EFaction::CHURCH) == 2 * factions::FREEING_CHURCH);
 }
 
 TEST_CASE("torture: lasting harm from the third time, a broken will for good from the sixth") {

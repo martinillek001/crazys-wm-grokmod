@@ -20,6 +20,7 @@
 #include "buildings/cBuilding.h"
 #include "buildings/cBuildingManager.h"
 #include "IGame.h"
+#include "Factions.h"
 #include "cGirls.h"
 #include "character/sGirl.h"
 #include "character/cGirlPool.h"
@@ -314,6 +315,23 @@ void cCustomers::GenerateCustomers(cBuilding& brothel, bool Day0Night1)
     for (int i = 0; i < num; i++)
     {
         Add(CreateCustomer(brothel));
+    }
+
+    // stage 3b: a church against you preaches against the brothels, and some of the middle class listen
+    if (brothel.type() == BuildingType::BROTHEL) {
+        const int sermon = factions::sermon_percent(g_Game->factions().standing(factions::EFaction::CHURCH));
+        if (sermon > 0) {
+            const auto before = m_Customers.size();
+            m_Customers.erase(std::remove_if(m_Customers.begin(), m_Customers.end(), [&](const auto& customer) {
+                return customer->m_Class == 2 && g_Dice.percent(sermon);
+            }), m_Customers.end());
+            const auto stayed = before - m_Customers.size();
+            if (stayed > 0) {
+                brothel.AddMessage("The priests preach against your brothels: " + std::to_string(stayed) +
+                                   (stayed == 1 ? " middle-class customer stayed" : " middle-class customers stayed") +
+                                   " away.", EVENT_WARNING);
+            }
+        }
     }
 
     // stage 2b, the casino and the brothels: of the rich guests who won at your tables, one in two comes on to a brothel

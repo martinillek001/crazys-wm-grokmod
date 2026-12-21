@@ -97,6 +97,26 @@ namespace factions {
     /// attacks, debt collecting). The crimes behind closed doors only count once they come out.
     bool street_crime(const std::string& source);
 
+    // --- the church ----------------------------------------------------------------------------------------------------
+    /// The church's points for a donation to the temple: 50 gold +2, 200 gold +5, 500 gold +10.
+    int donation_points(int gold);
+    /// two visits of your girls to the church in their free time in a week raise its standing by a point (at most one)
+    constexpr int CHURCH_VISITS_PER_POINT = 2;
+    constexpr int CHURCH_VISIT_MAX_POINTS = 1;
+    /// each slave you set free
+    constexpr int FREEING_CHURCH = 3;
+    /// A hostile church preaches against the brothels: this many percent of the middle-class guests stay away (10,
+    /// an enemy 20, else 0).
+    int sermon_percent(int church);
+    /// An allied church blesses your house: your girls catch diseases from the customers at this many percent of the
+    /// chance (75), else 100.
+    int blessing_disease_percent(int church);
+    /// An enemy church hides your runaways in the temple, where your gangs cannot take them back.
+    bool church_hides_runaways(int church);
+    /// An allied church talks a runaway into coming back: this chance a week, for each.
+    constexpr int CHURCH_RETURN_CHANCE = 20;
+    bool church_returns_runaways(int church);
+
     class cFactions {
     public:
         /// A new game: everyone neutral, the church at half the player's disposition.
@@ -128,6 +148,10 @@ namespace factions {
         /// The weekly bribe to the captain of the guard, apart from the bribes to the officials of the city hall.
         int guard_bribe() const { return m_GuardBribe; }
         void guard_bribe(int gold) { m_GuardBribe = gold < 0 ? 0 : gold; }
+        /// A girl of the player went to church in her free time (counted for the week, see `church_visit_points`).
+        void church_visit() { ++m_ChurchVisits; }
+        /// The church's points for the visits of this week, and a new week of visits.
+        int church_visit_points();
         /// An allied guard warns the player a week before a raid: the raid comes next week.
         bool raid_warned() const { return m_RaidWarned; }
         void raid_warned(bool warned) { m_RaidWarned = warned; }
@@ -152,6 +176,7 @@ namespace factions {
         std::array<sStanding, COUNT> m_Standing;
         int m_GuardBribe = 0;
         bool m_RaidWarned = false;
+        int m_ChurchVisits = 0;     ///< in the shifts of this week; counted and used within the week's processing
         cEvents m_Events;
     };
 }
