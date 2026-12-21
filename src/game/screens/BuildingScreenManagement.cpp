@@ -580,8 +580,8 @@ void CBuildingManagementScreenDispatch::init(bool back)
     case BuildingType ::BROTHEL:
         replace_window("Girl Management Brothel");
         break;
-    case BuildingType::STUDIO:
-        replace_window("Girl Management Studio");
+    case BuildingType::THEATRE:
+        replace_window("Girl Management Theatre");
         break;
     case BuildingType::CLINIC:
         replace_window("Girl Management Clinic");
@@ -700,28 +700,18 @@ cScreenHouseManagement::cScreenHouseManagement() :
     add_job_filter(JOBFILTER_HOUSETTRAINING);
 }
 
-cScreenStudioManagement::cScreenStudioManagement() :
-        IBuildingScreenManagement(BuildingType::STUDIO, "studio_management_screen.xml")
+// --------------------------------------------------------------------
+//                  The theatre (stage 4)
+// --------------------------------------------------------------------
+
+cScreenTheatreManagement::cScreenTheatreManagement() :
+        IBuildingScreenManagement(BuildingType::THEATRE, "theatre_management_screen.xml")
 {
-    add_job_filter(JOBFILTER_STUDIOCREW);
-    add_job_filter(JOBFILTER_STUDIOTEASE);
-    add_job_filter(JOBFILTER_STUDIOSOFTCORE);
-    add_job_filter(JOBFILTER_STUDIOPORN);
-    add_job_filter(JOBFILTER_STUDIOHARDCORE);
-    add_job_filter(JOBFILTER_RANDSTUDIO);
+    add_job_filter(JOBFILTER_THEATRE);
 }
 
-
-void cScreenStudioManagement::set_ids()
+void cScreenTheatreManagement::set_ids()
 {
     IBuildingScreenManagement::set_ids();
-    int createmovie_id = get_id("CreateMovieButton");
-    SetButtonHotKey(createmovie_id, SDLK_c);
-}
-
-std::string cScreenStudioManagement::get_job_description(EJobFilter selection)
-{
-    std::stringstream jdmessage;        jdmessage << job_manager().get_filter(selection).Description;
-    if (CrewNeeded(active_building()))    jdmessage << "\n** At least one Camera Mage and one Crystal Purifier are required to film a scene. ";
-    return jdmessage.str();
+    SetButtonHotKey(get_id("RepertoireButton"), SDLK_r);
 }

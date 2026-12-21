@@ -62,7 +62,7 @@ void IBuildingScreen::set_ids()
             GetButton(walk_id)->SetLabel("Walk Around ER", "walk");
             SetWidgetTooltip(walk_id, "Walk around the ER", "Once a week. You may meet a girl who wants to work here.");
             break;
-        case BuildingType::STUDIO:
+        case BuildingType::THEATRE:
             GetButton(walk_id)->SetLabel("Hold Casting", "walk");
             SetWidgetTooltip(walk_id, "Hold a casting", "Once a week. You may meet a girl who wants to work here.");
             break;
@@ -214,8 +214,8 @@ void CBuildingScreenDispatch::init(bool back)
     case BuildingType ::BROTHEL:
         replace_window("Brothel Management");
         break;
-    case BuildingType::STUDIO:
-        replace_window("Movie Screen");
+    case BuildingType::THEATRE:
+        replace_window("Theatre Screen");
         break;
     case BuildingType::CLINIC:
         replace_window("Clinic Screen");

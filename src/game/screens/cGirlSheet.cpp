@@ -490,7 +490,7 @@ namespace {
     const char* building_icon(BuildingType type) {
         switch (type) {
             case BuildingType::BROTHEL: return "b-brothel";
-            case BuildingType::STUDIO:  return "b-studio";
+            case BuildingType::THEATRE: return "b-studio";
             case BuildingType::ARENA:   return "b-arena";
             case BuildingType::CASINO:  return "b-centre";
             case BuildingType::CLINIC:  return "b-clinic";

@@ -44,7 +44,6 @@
 #include "character/cPlayer.h"
 #include "character/cCustomers.h"
 #include "traits/ITraitsManager.h"
-#include "buildings/studio/manager.h"
 #include "scripting/IScriptManager.h"
 #include "utils/DirPath.h"
 #include "utils/FileList.h"
@@ -239,13 +238,6 @@ void cGame::LoadGame(const tinyxml2::XMLElement& source, const std::function<voi
     callback("Loading Gangs.");
     g_LogFile.log(ELogLevel::NOTIFY, "Loading Gangs");
     gang_manager().LoadGangsXML(source.FirstChildElement("Gang_Manager"));
-
-    auto* mvel = source.FirstChildElement("Movies");
-    if(mvel) {
-        movie_manager().load_xml(*mvel);
-    } else {
-        g_LogFile.log(ELogLevel::WARNING, "Could not find <Movies> element in save game");
-    }
 
     // TODO save the shop, and load items again here
     shop().RestockShop();
@@ -476,8 +468,6 @@ void cGame::SaveGame(tinyxml2::XMLElement& root) {
     buildings().SaveXML(el);
 
     settings().save_xml(el);
-
-    movie_manager().save_xml(PushNewElement(el, "Movies"));
 }
 
 

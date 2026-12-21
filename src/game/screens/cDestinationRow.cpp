@@ -47,7 +47,7 @@ namespace {
             {"Brothel6", BuildingType::BROTHEL, 6},
             {"House", BuildingType::HOUSE, 0},
             {"Clinic", BuildingType::CLINIC, 0},
-            {"Studio", BuildingType::STUDIO, 0},
+            {"Studio", BuildingType::THEATRE, 0},
             {"Arena", BuildingType::ARENA, 0},
             {"Casino", BuildingType::CASINO, 0},
             {"Farm", BuildingType::FARM, 0},

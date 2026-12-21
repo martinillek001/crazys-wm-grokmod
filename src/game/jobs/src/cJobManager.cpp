@@ -55,9 +55,7 @@ void RegisterTherapyJobs(cJobManager& mgr);
 void RegisterBarJobs(cJobManager& mgr);
 void RegisterFarmJobs(cJobManager& mgr);
 void RegisterClinicJobs(cJobManager& mgr);
-void RegisterFilmCrewJobs(cJobManager& mgr);
-void RegisterFilmingJobs(cJobManager& mgr);
-void RegisterOtherStudioJobs(cJobManager& mgr);
+void RegisterTheatreJobs(cJobManager& mgr);
 void RegisterTrainingJobs(cJobManager& mgr);
 void RegisterArenaJobs(cJobManager& mgr);
 void RegisterCleaningJobs(cJobManager& mgr);
@@ -103,31 +101,10 @@ void cJobManager::setup(const std::function<void(std::string)>& callback)
     register_filter(JOBFILTER_CASINO, JOB_CASINOMANAGER, JOB_CASINOSTRIPPER,
                     {JOB_CLEANING, JOB_SECURITY, JOB_ADVERTISING, JOB_CUSTOMERSERVICE, JOB_RESTING});
 
-    // Studio Crew
-    JobFilters[JOBFILTER_STUDIOCREW] = sJobFilter{"StudioCrew", "Studio Crew", "These are jobs for running a movie studio."};
-    register_filter(JOBFILTER_STUDIOCREW, JOB_EXECUTIVE, JOB_STAGEHAND, {JOB_RESTING});
-    //JobData[JOB_SOUNDTRACK] = sJobData("Sound Track", "SndT", WorkSoundTrack, JP_SoundTrack);
-    //JobData[JOB_SOUNDTRACK].description = ("She will clean up the audio and add music to the scenes. (not required but helpful)");
-
-    // Studio - Non-Sex Scenes
-    JobFilters[JOBFILTER_STUDIOTEASE] = sJobFilter{"StudioTease", "Teasing Scenes", "These are scenes without sex."};
-    register_filter(JOBFILTER_STUDIOTEASE, JOB_FILMACTION, JOB_FILMTEASE, {});
-
-    // Studio - Softcore Porn
-    JobFilters[JOBFILTER_STUDIOSOFTCORE] = sJobFilter{"StudioSoft", "Softcore Scenes", "These are scenes without any penetration."};
-    register_filter(JOBFILTER_STUDIOSOFTCORE, JOB_FILMMAST, JOB_FILMTITTY, {});
-
-    // Studio - Porn
-    JobFilters[JOBFILTER_STUDIOPORN] = sJobFilter{"StudioPorn","Porn Scenes", "These are regular sex scenes."};
-    register_filter(JOBFILTER_STUDIOPORN, JOB_FILMANAL, JOB_FILMGROUP, {});
-
-    // Studio - Hardcore porn
-    JobFilters[JOBFILTER_STUDIOHARDCORE] = sJobFilter{"StudioHard","Hardcore Scenes", "These are rough scenes that not all girls would be comfortable with."};
-    register_filter(JOBFILTER_STUDIOHARDCORE, JOB_FILMBEAST, JOB_FILMPUBLICBDSM, {});
-
-    // Studio - Random
-    JobFilters[JOBFILTER_RANDSTUDIO] = sJobFilter{"Random Scenes", "Let the game choose what scene the girl will film."};
-    register_filter(JOBFILTER_RANDSTUDIO, JOB_FILMRANDOM, JOB_FILMRANDOM, {});
+    // - Theatre (stage 4: the film studio became a theatre)
+    JobFilters[JOBFILTER_THEATRE] = sJobFilter{"Theatre", "Theatre", "These are the jobs of the theatre: one director, "
+                                                "at most one herald, the lighting and the stagehands, and the actresses."};
+    register_filter(JOBFILTER_THEATRE, JOB_EXECUTIVE, JOB_ACTRESS, {JOB_RESTING});
 
 
     // - Arena
@@ -178,9 +155,7 @@ void cJobManager::setup(const std::function<void(std::string)>& callback)
     RegisterCraftingJobs(*this);
     RegisterSpecialJobs(*this);
     RegisterManagerJobs(*this);
-    RegisterFilmingJobs(*this);
-    RegisterFilmCrewJobs(*this);
-    RegisterOtherStudioJobs(*this);
+    RegisterTheatreJobs(*this);
     RegisterTherapyJobs(*this);
     RegisterBarJobs(*this);
     RegisterFarmJobs(*this);
@@ -241,34 +216,12 @@ bool cJobManager::is_job_Paid_Player(JOBS Job)
         Job ==    JOB_CHAIRMAN            ||    //
         Job ==    JOB_JANITOR                ||    //
 
-        // - Movie Crystal Studio
-        Job == JOB_FILMACTION            ||    // films this sort of scene in the movie
-        Job == JOB_FILMCHEF                ||    // films this sort of scene in the movie
-        Job == JOB_FILMMUSIC            ||    // films this sort of scene in the movie
-        Job == JOB_FILMMAST                ||    // films this sort of scene in the movie
-        Job == JOB_FILMSTRIP            ||    // films this sort of scene in the movie
-        Job == JOB_FILMTEASE            ||    // films this sort of scene in the movie
-        Job == JOB_FILMANAL                ||    // films this sort of scene in the movie
-        Job == JOB_FILMFOOTJOB            ||    // films this sort of scene in the movie
-        Job == JOB_FILMHANDJOB            ||    // films this sort of scene in the movie
-        Job == JOB_FILMLESBIAN            ||    // films this sort of scene in the movie
-        Job == JOB_FILMORAL                ||    // films this sort of scene in the movie
-        Job == JOB_FILMSEX                ||    // films this sort of scene in the movie
-        Job == JOB_FILMTITTY            ||    // films this sort of scene in the movie
-        Job == JOB_FILMBEAST            ||    // films this sort of scene in the movie (uses beast resource)
-        Job == JOB_FILMBONDAGE            ||    // films this sort of scene in the movie
-        Job == JOB_FILMBUKKAKE            ||    // films this sort of scene in the movie
-        Job == JOB_FILMFACEFUCK            ||    // films this sort of scene in the movie
-        Job == JOB_FILMGROUP            ||    // films this sort of scene in the movie
-        Job == JOB_FILMPUBLICBDSM        ||    // films this sort of scene in the movie
-        Job == JOB_FILMRANDOM            ||    // films this sort of scene in the movie
-
-        Job ==    JOB_DIRECTOR            ||    // Direcets the movies
-        Job ==    JOB_PROMOTER            ||    // Advertises the studio's films
-        Job ==    JOB_CAMERAMAGE            ||    // Uses magic to record the scenes to crystals (requires at least 1)
-        Job ==    JOB_CRYSTALPURIFIER        ||    // Post editing to get the best out of the film (requires at least 1)
-        Job ==    JOB_FLUFFER                ||    // Keeps the porn stars and animals aroused
-        Job ==    JOB_STAGEHAND            ||    // Sets up equipment, and keeps studio clean
+        // - Theatre
+        Job ==    JOB_DIRECTOR            ||    // rehearses the plays and leads the performances
+        Job ==    JOB_HERALD              ||    // cries the play in the streets
+        Job ==    JOB_LIGHTING            ||    // lights the stage
+        Job ==    JOB_STAGEHAND           ||    // moves the sets, and keeps the theatre clean
+        Job ==    JOB_ACTRESS             ||    // acts in the plays
 
         // - Casino
         Job ==    JOB_CASINOMANAGER        ||    // runs the casino
@@ -579,14 +532,8 @@ bool cJobManager::HandleSpecialJobs(sGirl& Girl, JOBS JobID, JOBS OldJobID, bool
             Girl.m_DayJob = Girl.m_NightJob = JOB_THERAPY;
     }
 
-// Special cases were checked and don't apply, just set the studio job as requested
+// Special cases were checked and don't apply, just set the job as requested
 #if 1
-    else if (Girl.m_Building && Girl.m_Building->type() == BuildingType::STUDIO)
-    {
-        MadeChanges = false;
-        Girl.m_DayJob = JOB_RESTING;
-        Girl.m_NightJob = JobID;
-    }
     else
     {
         MadeChanges = false;

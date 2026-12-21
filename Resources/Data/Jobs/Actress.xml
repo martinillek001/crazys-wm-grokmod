@@ -1,0 +1,122 @@
+<!DOCTYPE Job SYSTEM "job.dtd">
+<Job ShortName="Act" Title="Actress">
+    <Description>
+        She acts in the plays of the theatre: she rehearses the next play by day and plays the current one at night,
+        if you cast her in them in the repertoire (or as the understudy). How well she plays depends on the genre of
+        the play, and she is asked for what the genre shows: a farce asks nothing, a boudoir play asks for sex.
+    </Description>
+
+    <Config DefaultImage="Profile" BaseWages="45" Shift="full">
+        <Enjoyment BaseEnjoyment="5" PrimaryAction="Performing" SecondaryAction="Social" />
+        <Willingness Level="0"/>
+        <Filter>Theatre</Filter>
+    </Config>
+
+    <!-- the performance of a girl who plays in no play yet; the roles below are for each genre -->
+    <Performance>
+        <Factor Skill="Performance" Weight="2"/>
+        <Factor Stat="Charisma" Weight="1"/>
+        <Factor Stat="Beauty" Weight="1"/>
+        <Factor Stat="Confidence" Weight="1"/>
+        <Mod>work.actress</Mod>
+    </Performance>
+
+    <Role Genre="farce">
+        <Factor Skill="Performance" Weight="2"/>
+        <Factor Stat="Charisma" Weight="1"/>
+        <Factor Stat="Agility" Weight="1"/>
+        <Mod>work.actress</Mod>
+    </Role>
+    <Role Genre="romance">
+        <Factor Skill="Performance" Weight="2"/>
+        <Factor Stat="Beauty" Weight="1"/>
+        <Factor Stat="Refinement" Weight="1" Min="-100" Max="100"/>
+        <Mod>work.actress</Mod>
+    </Role>
+    <Role Genre="burlesque">
+        <Factor Skill="Strip" Weight="2"/>
+        <Factor Skill="Performance" Weight="1"/>
+        <Factor Stat="Beauty" Weight="1"/>
+        <Mod>work.actress</Mod>
+    </Role>
+    <Role Genre="tableaux">
+        <Factor Stat="Beauty" Weight="2"/>
+        <Factor Skill="Lesbian" Weight="1"/>
+        <Factor Stat="Confidence" Weight="1"/>
+        <Mod>work.actress</Mod>
+    </Role>
+    <Role Genre="bacchanalia">
+        <Factor Skill="Group" Weight="2"/>
+        <Factor Skill="NormalSex" Weight="1"/>
+        <Factor Skill="Performance" Weight="1"/>
+        <Mod>work.actress</Mod>
+    </Role>
+    <Role Genre="boudoir">
+        <Factor Skill="Performance" Weight="2"/>
+        <Factor Skill="NormalSex" Weight="1"/>
+        <Factor Skill="OralSex" Weight="1"/>
+        <Mod>work.actress</Mod>
+    </Role>
+
+    <Gains XP="10" Skill="2">
+        <Skill Name="Performance" Weight="3" Max="80"/>
+        <Stat Name="Charisma" Weight="1" Max="66"/>
+        <Stat Name="Confidence" Weight="1" Max="66"/>
+
+        <GainTrait Trait="Actress">
+            <TraitChangeAmount Value="40" Chance="50">
+                <TraitChangeCondition What="JobPerformance" Lower="150" Upper="220"/>
+            </TraitChangeAmount>
+            <Text>${name} has played so many roles that she is now a real Actress.</Text>
+        </GainTrait>
+    </Gains>
+
+    <Messages>
+        <Message Name="refuse">
+            <Text>${name} refused to go on the stage today.</Text>
+        </Message>
+        <Message Name="rehearsal">
+            <Text>${name} rehearsed ${part} of "${play}".</Text>
+            <Text>${name} spent the day learning ${part} of "${play}".</Text>
+        </Message>
+        <Message Name="understudy">
+            <Text>${name} waited in the wings as the understudy of "${play}", ready to step in.</Text>
+        </Message>
+        <Message Name="show.farce">
+            <Text>${name} played ${part} of the farce "${play}": chases, slaps and songs.</Text>
+        </Message>
+        <Message Name="show.romance">
+            <Text>${name} played ${part} of "${play}", a romance of balls, kisses and stage magic.</Text>
+        </Message>
+        <Message Name="show.burlesque">
+            <Text>${name} danced ${part} of the burlesque "${play}", which ends with her naked in the laps of the first row.</Text>
+        </Message>
+        <Message Name="show.tableaux">
+            <Text>${name} posed naked in ${part} of "${play}", caressing the other actresses in the light of the crystals.</Text>
+        </Message>
+        <Message Name="show.bacchanalia">
+            <Text>${name} played ${part} of the bacchanalia "${play}", which ended as every night in an orgy on the stage.</Text>
+        </Message>
+        <Message Name="show.boudoir">
+            <Text>${name} played ${part} of "${play}", an intimate story that ends with sex on the stage.</Text>
+        </Message>
+        <Message Name="work.perfect">
+            <Text>The audience could not take its eyes off her.</Text>
+        </Message>
+        <Message Name="work.great">
+            <Text>She was great.</Text>
+        </Message>
+        <Message Name="work.good">
+            <Text>She played well.</Text>
+        </Message>
+        <Message Name="work.ok">
+            <Text>She was all right.</Text>
+        </Message>
+        <Message Name="work.bad">
+            <Text>She forgot half her lines.</Text>
+        </Message>
+        <Message Name="work.worst">
+            <Text>She was so bad that people laughed in the wrong places.</Text>
+        </Message>
+    </Messages>
+</Job>

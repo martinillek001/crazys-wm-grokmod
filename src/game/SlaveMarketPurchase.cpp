@@ -165,47 +165,33 @@ namespace {
 
     void studio_text(std::stringstream& ss, const std::vector<sGirl*>& girls) {
         int numgirls = static_cast<int>(girls.size());
-        ss << "\"Ok " << (numgirls == 1 ? "my dear" : "ladies") << ", here are a couple of scripts to practice with on your way to the Studio.\"\n";
+        ss << "\"Ok " << (numgirls == 1 ? "my dear" : "ladies") << ", here are a couple of plays to read on your way to the Theatre.\"\n";
         if (numgirls == 1)        // single girl flavor texts
         {
             auto& girl = girls.front();
-            if (girl->has_active_trait(traits::PORN_STAR))
+            if (girl->has_active_trait(traits::ACTRESS))
             {
-                ss << girl->FullName() << ": \"Script? I don't need a script, just tell me who to fuck and where the camera is and I'll get it done.\"\n";
-            }
-            else if (girl->has_active_trait(traits::ACTRESS))
-            {
-                ss << girl->FullName() << ": \"This is a rather short script, I'm used to long dialogues. I don't seem to get a lot of lines here, how much camera time do I get?\"\nGuard: \"Don't worry sweetheart, your mouth will get a lot to do.\"\n";
+                ss << girl->FullName() << ": \"A farce, a romance... and this one? The second act has no lines at all, only stage directions.\"\nGuard: \"Read the directions, sweetheart. That's where your part is.\"\n";
             }
             else if (girl->has_active_trait(traits::SHY))
             {
-                ss << girl->FullName() << ": \"I can't act, I can barely talk to other people. I get tongue tied whenever I'm around people.\"\nGuard: \"Tongued? Tied? That shouldn't be a problem sweetheart, they can work with anything where you are going.\"\n";
+                ss << girl->FullName() << ": \"I can't act, I can barely talk to other people. In front of a whole hall?\"\nGuard: \"Some of the parts don't need much talking.\"\n";
                 girl->happiness(-10);
             }
             else
             {
-                ss << girl->FullName() << " spends her time going over the scripts, disgusted at times, turned on at others.";
+                ss << girl->FullName() << " spends her time going over the plays, laughing at some, blushing at others.";
                 girl->performance(g_Dice % 4);
                 girl->libido(g_Dice % 10);
             }
         }
         else                    // multiple girl flavor texts
         {
-            std::string pornstarname;    int pornstarnum = 0;
-            std::string actressname;    int actressnum = 0;
-
             for (auto& girl : girls)
             {
-                if (girl->has_active_trait(traits::PORN_STAR))      { pornstarnum++; pornstarname = girl->FullName(); }
-                else if (girl->has_active_trait(traits::ACTRESS))   { actressnum++; actressname = girl->FullName(); }
-                girl->lesbian(g_Dice % numgirls);
                 girl->performance(g_Dice % numgirls);
             }
-            if (actressnum > 0 && pornstarnum > 0)
-            {
-                ss << actressname << ": \"I've been in a few films already, this will be fun.\"\n" << pornstarname << ": \"Its not that kind of film honey.\"\n";
-            }
-            ss << "The girls practice their scripts, playing different roles and with eachother.\n";
+            ss << "The girls read the plays aloud on the way, each taking a different role.\n";
         }
     }
 
@@ -264,7 +250,7 @@ std::string slave_market::destination_text(const cBuilding* target) {
     switch(target->type()) {
     case BuildingType::BROTHEL: return "your brothel: " + target->name();
     case BuildingType::ARENA:   return "the Arena";
-    case BuildingType::STUDIO:  return "the Studio";
+    case BuildingType::THEATRE: return "the Theatre";
     case BuildingType::CASINO:  return "the Casino";
     case BuildingType::FARM:    return "the Farm";
     case BuildingType::CLINIC:  return "the Clinic";
@@ -495,7 +481,7 @@ sPurchaseResult cPurchase::buy(const std::vector<sGirl*>& girls, cBuilding* targ
             ss << m_Texts->get_text(numgirls == 1 ? "brothel-one" : "brothel-many", cSlaveMarketIF{}) << "\n";
             break;
         case BuildingType::CLINIC: clinic_text(ss, girls); break;
-        case BuildingType::STUDIO: studio_text(ss, girls); break;
+        case BuildingType::THEATRE: studio_text(ss, girls); break;
         case BuildingType::ARENA:  arena_text(ss, girls);  break;
         case BuildingType::CASINO: casino_text(ss, girls); break;
         case BuildingType::FARM:   farm_text(ss, girls);   break;

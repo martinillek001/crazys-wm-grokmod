@@ -98,8 +98,8 @@ void cGoldBase::creature_sales(double income)
     m_income += income;
 }
 
-// income from movie crystals
-void cGoldBase::movie_income(double income)
+// income from the tickets of the theatre
+void cGoldBase::theatre_income(double income)
 {
     m_income += income;
 }
@@ -183,8 +183,8 @@ bool cGoldBase::debit_if_ok(double price, bool force)
     return true;
 }
 
-// weekly cost of making a movie - delayed transaction
-void cGoldBase::movie_cost(double price)
+// weekly costs of the theatre (the hall and the licence) - delayed transaction
+void cGoldBase::theatre_cost(double price)
 {
     m_upkeep += price;
 }

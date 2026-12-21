@@ -863,14 +863,11 @@ std::vector<cGirls::sJobRatings> cGirls::GetJobRatings(const sGirl& girl)
             JobRating(girl, {{JOB_BARMAID, '-'}, {JOB_WAITRESS, '-'}, {JOB_BARCOOK, '-'}}),
             JobRating(girl, {{JOB_SINGER, '-'}, {JOB_PIANO, '-'}, {JOB_ENTERTAINMENT, '-'}, {JOB_XXXENTERTAINMENT, '-'}, {JOB_CASINOSTRIPPER, '-'}})}});
     }
-    if (g_Game->has_building(BuildingType::STUDIO))
+    if (g_Game->has_building(BuildingType::THEATRE))
     {
-        // TODO the other jobs don't have a useful rating yet
-        all.push_back({BuildingType::STUDIO, "Studio", {
-            JobRating(girl, {{JOB_DIRECTOR, '?'}, {JOB_CAMERAMAGE, '?'}, {JOB_CRYSTALPURIFIER, '?'}, {JOB_FLUFFER, '?'}, {JOB_STAGEHAND, '?'}}),
-            JobRating(girl, {{JOB_FILMACTION, ' '}, {JOB_FILMMUSIC, ' '}, {JOB_FILMCHEF, ' '}, {JOB_FILMTEASE, ' '}}),
-            JobRating(girl, {{JOB_FILMORAL, ' '}}),
-            JobRating(girl, {{JOB_FILMFACEFUCK, ' '}, {JOB_FILMBUKKAKE, ' '}, {JOB_FILMBONDAGE, ' '}, {JOB_FILMPUBLICBDSM, ' '}, {JOB_FILMBEAST, ' '}})}});
+        all.push_back({BuildingType::THEATRE, "Theatre", {
+            JobRating(girl, {{JOB_DIRECTOR, '-'}, {JOB_HERALD, '-'}}),
+            JobRating(girl, {{JOB_LIGHTING, ' '}, {JOB_STAGEHAND, ' '}, {JOB_ACTRESS, ' '}})}});
     }
     if (g_Game->has_building(BuildingType::ARENA))
     {
@@ -1781,7 +1778,7 @@ void cGirls::updateHappyTraits(sGirl& girl)
                 auto bt = girl.m_Building->type();
                 if (bt == BuildingType::ARENA && girl.m_Building->num_girls_on_job(JOB_DOCTORE, 0) > 0)
                     stopper = "the Doctore";
-                else if (bt == BuildingType::STUDIO && girl.m_Building->num_girls_on_job(JOB_DIRECTOR, 1) > 0)
+                else if (bt == BuildingType::THEATRE && girl.m_Building->num_girls_on_job(JOB_DIRECTOR, 0) > 0)
                     stopper = "the Director";
                 else if (bt == BuildingType::CLINIC && girl.m_Building->num_girls_on_job(JOB_CHAIRMAN, 0) > 0)
                     stopper = "the Chairman";

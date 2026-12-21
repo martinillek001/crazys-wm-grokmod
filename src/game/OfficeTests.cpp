@@ -30,7 +30,6 @@
 #include "screens/cScreenGameMenu.h"
 #include "screens/cScreenInfoTraits.h"
 #include "screens/cScreenBuildingSetup.h"
-#include "screens/cScreenMarketResearch.h"
 
 extern std::unique_ptr<IGame> g_Game;
 
@@ -588,7 +587,7 @@ TEST_CASE("an office with nothing to fix") {
     ui.save("office_new_game");
 }
 
-TEST_CASE("the screens that the redesign came to last: game rules, building setup, market research") {
+TEST_CASE("the screens that the redesign came to last: game rules, building setup") {
   for (auto size : {std::make_pair(1920, 1080), std::make_pair(1024, 768)}) {
     sOfficeUi ui(size.first, size.second);
     if (!ui.ok) return;
@@ -597,7 +596,6 @@ TEST_CASE("the screens that the redesign came to last: game rules, building setu
         {"game_rules", std::make_shared<cScreenGameConfig>(true)},
         {"traits", std::make_shared<cScreenInfoTraits>()},
         {"building_setup", std::make_shared<cScreenBuildingSetup>()},
-        {"market_research", std::make_shared<cScreenMarketResearch>()},
     };
     for (auto& s : screens) {
         auto name = s.second->name();

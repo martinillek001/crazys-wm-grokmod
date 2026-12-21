@@ -73,7 +73,6 @@ namespace settings {
     const char* USER_ITEMS_AUTO_USE      = "user.items.auto_use";
     const char* USER_ITEMS_AUTO_EQUIP_COMBAT = "user.items.auto_equip_combat";
     const char* USER_HOROSCOPE           = "user.horoscopetype";
-    const char* USER_MOVIES_AUTO         = "user.movies.auto";
     const char* USER_COMBAT_POPUP        = "user.combat-popup";
     const char* USER_SHOW_NUMBERS        = "user.show-numbers";
     const char* USER_ANTIPREG            = "user.antipreg";
@@ -118,13 +117,6 @@ namespace settings {
     const char* BALANCING_HEALTH_REGAIN = "balancing.health.regain";
     const char* BALANCING_FATIGUE_REGAIN = "balancing.fatigue.regain";
 
-    const char* MOVIES_SATURATION_DECAY = "movies.saturation-decay";
-    const char* MOVIES_HYPE_DECAY = "movies.hype-decay";
-    const char* MOVIES_AUDIENCE_UPDATE_CHANCE = "movies.audience.update-chance";
-    const char* MOVIES_AUDIENCE_BASE_FRACTION = "movies.audience.base-fraction";
-    const char* MOVIES_REPEATED_SCENE_FACTOR = "movies.movie.repeated-factor";
-    const char* MOVIES_RUNNING_WEEKS = "movies.running-weeks";
-    const char* MOVIES_AUDIENCE_SATED_CHANCE = "movies.audience.sated-chance";
 }
 
 cGameSettings::cGameSettings() : cKeyValueBase("Setting", "Name", "Value")
@@ -204,7 +196,6 @@ cGameSettings::cGameSettings() : cKeyValueBase("Setting", "Name", "Value")
     add_setting(USER_ITEMS_AUTO_USE, "Auto Use Items", "Whether items from the player's inventory should be applied automatically to suitable girls.", false);
     add_setting(USER_ITEMS_AUTO_EQUIP_COMBAT, "Auto Equip Combat", "If this is enabled, girls will equip their combat gear before doing any combat-related jobs.", true);
     add_setting(USER_HOROSCOPE, "Horoscope", "Which horoscope to use", bounded(1, 0, 1));
-    add_setting(USER_MOVIES_AUTO, "Auto Make Movies", "Whether scenes should automatically be combined to movies", true);
     add_setting(USER_COMBAT_POPUP, "Combat Popup", "Whether combat details are shown in a popup", true);
     add_setting(USER_SHOW_NUMBERS, "Show Numbers", "Whether to show additional numbers in certain game texts.", false);
     add_setting(USER_ANTIPREG, "Anti-Preg Use", "Who uses anti-pregnancy potions: Per girl (each girl's own setting), All on (every girl), or All off (no girl).",
@@ -264,15 +255,6 @@ cGameSettings::cGameSettings() : cKeyValueBase("Setting", "Name", "Value")
                 non_negative(2));
     add_setting(BALANCING_FATIGUE_REGAIN, "Weekly Girl Fatigue Regain", "Home many fatigue points girls regain each week.",
                 non_negative(2));
-
-    add_setting(MOVIES_SATURATION_DECAY, "Audience Saturation Decay", "Percentage of sated moviegoers that will be reset each week.", sPercent(0.02f));
-    add_setting(MOVIES_HYPE_DECAY, "Hype Decay", "Percentage of hype points a movie loses each week", sPercent(0.05f));
-    add_setting(MOVIES_AUDIENCE_UPDATE_CHANCE, "Audience Update Chance", "Weekly chance to re-randomize a target group.", sPercent(0.02f));
-    add_setting(MOVIES_REPEATED_SCENE_FACTOR, "Repeated Scene Factor", "Decrease in value if multiple scenes of the same type are used in one movie.", sPercent(0.2f));
-    add_setting(MOVIES_RUNNING_WEEKS, "Movie Running Weeks", "How many weeks a movie will be shown.",
-                positive(25));
-    add_setting(MOVIES_AUDIENCE_BASE_FRACTION, "Base Audience", "Base chance for viewers to go see a movie.", sPercent(0.05f));
-    add_setting(MOVIES_AUDIENCE_SATED_CHANCE, "Audience Sated Chance", "Chance that a moviegoer will become sated after seeing a movie.",sPercent(0.5f));
 }
 
 void cGameSettings::add_setting(const char* tag, const char* name, const char* desc, settings_value_t default_value)

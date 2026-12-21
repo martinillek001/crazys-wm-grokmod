@@ -1,0 +1,362 @@
+/*
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <http://www.gnu.org/licenses/>.
+ */
+
+#include "cScreenRepertoire.h"
+#include <algorithm>
+#include <cmath>
+#include <sstream>
+#include "buildings/theatre/cTheatre.h"
+#include "character/sGirl.h"
+#include "character/willingness.h"
+#include "interface/TableCells.h"
+#include "interface/constants.h"
+#include "jobs/cJobManager.h"
+#include "Establishment.h"
+#include "IGame.h"
+
+using namespace theatre;
+
+namespace {
+    std::string percent(double value) {
+        return std::to_string(static_cast<int>(std::lround(value))) + "%";
+    }
+
+    std::string quoted(const sPlay& play) {
+        return "\"" + play.Title + "\" (" + play.info().Name + ")";
+    }
+
+    const char* content_of(int intensity) {
+        switch (intensity) {
+            case 0: return "Clean";
+            case 1: return "Flirting";
+            case 2: return "Teasing";
+            case 3: return "Caresses";
+            default: return "Sex";
+        }
+    }
+
+    std::string role_name(int role) {
+        return role == 0 ? "Lead" : "Role " + std::to_string(role + 1);
+    }
+
+    FormattedCellData grade_cell(double performance) {
+        const int grade = establishment::grade_of(performance);
+        return FormattedCellData{static_cast<int>(performance), establishment::grade_letter(grade)};
+    }
+
+    FormattedCellData learning_cell(const sGirl& girl) {
+        return mk_percent(static_cast<int>(std::lround(100 * learning(girl))));
+    }
+
+    FormattedCellData refuse_cell(const sGirl& girl, EGenre genre) {
+        const auto result = willingness::evaluate(girl, role_demand(genre));
+        if (willingness::is_forced(girl)) {
+            const bool against = result.MissingExact + result.FearMissing > 0;
+            return FormattedCellData{0, against ? "forced" : "0%"};
+        }
+        return mk_percent(result.Chance);
+    }
+
+    std::string part_in(const sPlay* play, std::uint64_t id) {
+        if (!play) return {};
+        const int role = play->role_of(id);
+        if (role >= 0) return role == 0 ? "lead" : "role " + std::to_string(role + 1);
+        if (play->Understudy == id) return "understudy";
+        return {};
+    }
+
+    sGirl* director_of(sTheatre& theatre) {
+        return theatre.girls().get_first_girl([](const sGirl& girl) {
+            return !girl.is_dead() && girl.m_DayJob == JOB_DIRECTOR;
+        });
+    }
+}
+
+cScreenRepertoire::cScreenRepertoire() = default;
+
+sTheatre* cScreenRepertoire::theatre() const {
+    return dynamic_cast<sTheatre*>(&active_building());
+}
+
+sPlay* cScreenRepertoire::shown_play() const {
+    sTheatre* th = theatre();
+    if (!th) return nullptr;
+    return m_ShowNext ? th->next() : th->current();
+}
+
+void cScreenRepertoire::setup_callbacks() {
+    SetButtonCallback(m_ExpandBtn_id, [this]() {
+        if (!theatre()->expand_hall()) {
+            push_message("You cannot pay for ten more seats.", COLOR_WARNING);
+        }
+        update_hall();
+    });
+    SetButtonCallback(m_PremiereBtn_id, [this]() {
+        theatre()->premiere();
+        m_ShowNext = false;
+        init(false);
+    });
+    SetButtonCallback(m_ChooseBtn_id, [this]() {
+        const int sel = GetSelectedItemFromList(m_OffersList_id);
+        if (sel < 0) return;
+        sTheatre& th = *theatre();
+        th.choose_offer(sel);
+        th.auto_cast(*th.next());
+        m_ShowNext = true;
+        init(false);
+    });
+    SetButtonCallback(m_ShowCurrentBtn_id, [this]() { m_ShowNext = false; update_cast(); update_buttons(); });
+    SetButtonCallback(m_ShowNextBtn_id, [this]() { m_ShowNext = true; update_cast(); update_buttons(); });
+    SetButtonCallback(m_AssignBtn_id, [this]() { cast_selected(); });
+    SetButtonCallback(m_RemoveBtn_id, [this]() { remove_selected(); });
+    SetButtonCallback(m_AutoCastBtn_id, [this]() {
+        if (sPlay* play = shown_play()) theatre()->auto_cast(*play);
+        update_cast();
+        update_buttons();
+    });
+
+    SetListBoxSelectionCallback(m_OffersList_id, [this](int) { update_offer_text(); update_buttons(); });
+    SetListBoxSelectionCallback(m_CastList_id, [this](int) { update_buttons(); });
+    SetListBoxSelectionCallback(m_ActressList_id, [this](int) { update_buttons(); });
+}
+
+void cScreenRepertoire::init(bool back) {
+    Focused();
+    sTheatre* th = theatre();
+    if (!th) return;
+    if (m_ShowNext && !th->next()) m_ShowNext = false;
+    if (!m_ShowNext && !th->current()) m_ShowNext = th->next() != nullptr;
+    EditTextItem(th->name(), m_TheatreName_id);
+    update_hall();
+    update_plays();
+    update_offers();
+    update_cast();
+    update_buttons();
+}
+
+void cScreenRepertoire::update_hall() {
+    const sTheatre& th = *theatre();
+    std::stringstream ss;
+    ss << "Hall: " << th.seats() << " seats, " << EVENINGS << " evenings a week; upkeep " << SEAT_UPKEEP * th.seats()
+       << " gold a week. Fame of the theatre: " << static_cast<int>(th.m_Fame) << ".";
+    if (th.can_expand()) ss << "\nTen more seats cost " << th.expansion_cost() << " gold.";
+    else ss << "\nThe hall cannot grow any more.";
+    EditTextItem(ss.str(), m_HallTxt_id);
+    DisableWidget(m_ExpandBtn_id, !th.can_expand());
+}
+
+void cScreenRepertoire::update_plays() {
+    sTheatre& th = *theatre();
+    std::stringstream ss;
+    if (const sPlay* play = th.current()) {
+        ss << quoted(*play) << ", " << play->Roles << " roles, played " << play->Weeks << " week"
+           << (play->Weeks == 1 ? "" : "s") << ", " << percent(play->Rehearsed) << " polished.";
+        if (play->Weeks > 0) {
+            ss << "\nLast week: " << play->Spectators << " of " << th.seats() * EVENINGS << " seats, " << play->Revenue
+               << " gold. In all: " << play->TotalSpectators << " spectators, " << play->TotalRevenue << " gold.";
+        }
+        if (play->info().Licence > 0) {
+            ss << "\nThe city hall wants " << play->info().Licence << " gold a week for the licence.";
+        }
+    } else {
+        ss << "Nothing is playing. Choose a play on offer and rehearse it.";
+    }
+    EditTextItem(ss.str(), m_CurrentTxt_id);
+
+    ss.str("");
+    if (const sPlay* play = th.next()) {
+        ss << quoted(*play) << ": " << percent(play->Rehearsed) << " learned";
+        if (th.last_week().Rehearsal > 0) ss << " (+" << percent(th.last_week().Rehearsal) << " last week)";
+        ss << ".\nIt can open from " << PREMIERE_FROM << "% and opens by itself at 100%.";
+        if (!play->fully_cast()) ss << " Some roles have nobody.";
+    } else {
+        ss << "Nothing is in rehearsal.";
+    }
+    EditTextItem(ss.str(), m_NextTxt_id);
+}
+
+void cScreenRepertoire::update_offers() {
+    const int selected = GetSelectedItemFromList(m_OffersList_id);
+    ClearListBox(m_OffersList_id);
+    const auto& offers = theatre()->offers();
+    for (int i = 0; i < static_cast<int>(offers.size()); ++i) {
+        const sPlay& offer = offers[i];
+        AddToListBox(m_OffersList_id, i, std::vector<FormattedCellData>{
+                mk_text(offer.info().Name), mk_text(offer.Title), mk_num(offer.Roles),
+                FormattedCellData{offer.info().Intensity, content_of(offer.info().Intensity)},
+                mk_percent(offer.Difficulty), mk_percent(offer.Effects)});
+    }
+    if (selected >= 0 && selected < static_cast<int>(offers.size())) {
+        SetSelectedItemInList(m_OffersList_id, selected, false);
+    }
+    update_offer_text();
+}
+
+void cScreenRepertoire::update_offer_text() {
+    const int sel = GetSelectedItemFromList(m_OffersList_id);
+    sTheatre& th = *theatre();
+    if (sel < 0 || sel >= static_cast<int>(th.offers().size())) {
+        EditTextItem("Pick a play on offer to see what it asks for.", m_OfferTxt_id);
+        return;
+    }
+    const sPlay& offer = th.offers()[sel];
+    const sGenre& info = offer.info();
+    std::stringstream ss;
+    ss << info.Description << " " << offer.Roles << " roles";
+    if (info.Licence > 0) ss << "; a licence of " << info.Licence << " gold a week";
+    ss << ".";
+    if (const sPlay* next = th.next()) {
+        ss << " Rehearsing it drops " << quoted(*next);
+        if (next->Rehearsed > 0) ss << ", " << percent(next->Rehearsed) << " learned";
+        ss << ".";
+    }
+
+    // how long your theatre would rehearse it: the best actresses for its roles and the director
+    sGirl* director = director_of(th);
+    if (!director) {
+        ss << "\nWithout a director nothing is rehearsed.";
+    } else {
+        std::vector<std::pair<double, double>> cast;      // performance, learning
+        for (sGirl* girl : th.actresses()) {
+            cast.emplace_back(theatre_role_performance(*girl, offer.Genre, true), learning(*girl));
+        }
+        std::sort(cast.begin(), cast.end(), [](const auto& a, const auto& b) { return a.first > b.first; });
+        double sum = 0;
+        for (int i = 0; i < offer.Roles && i < static_cast<int>(cast.size()); ++i) sum += cast[i].second;
+        const double director_performance = g_Game->job_manager().get_job(JOB_DIRECTOR)->GetPerformance(*director, true);
+        const double gain = rehearsal_gain(offer, sum / offer.Roles, director_tempo(*director, director_performance));
+        if (gain <= 0) {
+            ss << "\nYou have no actresses to rehearse it.";
+        } else {
+            ss << "\nWith your best actresses it can open in " << static_cast<int>(std::ceil(PREMIERE_FROM / gain))
+               << " weeks and is fully learned in " << static_cast<int>(std::ceil(100 / gain)) << ".";
+        }
+        if (static_cast<int>(cast.size()) < offer.Roles) {
+            ss << " You have " << cast.size() << " actresses for its " << offer.Roles << " roles.";
+        }
+    }
+    EditTextItem(ss.str(), m_OfferTxt_id);
+}
+
+void cScreenRepertoire::update_cast() {
+    sTheatre& th = *theatre();
+    const int selected_role = GetSelectedItemFromList(m_CastList_id);
+    const int selected_actress = GetSelectedItemFromList(m_ActressList_id);
+    ClearListBox(m_CastList_id);
+    ClearListBox(m_ActressList_id);
+    m_Actresses = th.actresses();
+
+    sPlay* play = shown_play();
+    if (!play) {
+        EditTextItem("Cast: no play", m_CastHeading_id);
+        EditTextItem("Choose a play on offer to rehearse it.", m_CastTxt_id);
+        return;
+    }
+    EditTextItem(std::string(m_ShowNext ? "Cast in rehearsal: " : "Cast now playing: ") + quoted(*play),
+                 m_CastHeading_id);
+    play->Cast.resize(play->Roles, 0);
+
+    auto girl_of = [&](std::uint64_t id) -> sGirl* {
+        if (id == 0) return nullptr;
+        return th.girls().get_first_girl([id](const sGirl& girl) { return girl.GetID() == id; });
+    };
+    auto add_row = [&](int row, const std::string& role, std::uint64_t id) {
+        sGirl* girl = girl_of(id);
+        if (!girl) {
+            AddToListBox(m_CastList_id, row, std::vector<FormattedCellData>{
+                    mk_text(role), mk_text("-"), mk_text(""), mk_text(""), mk_text("")}, COLOR_WARNING);
+            return;
+        }
+        AddToListBox(m_CastList_id, row, std::vector<FormattedCellData>{
+                mk_text(role), mk_text(girl->FullName()),
+                grade_cell(theatre_role_performance(*girl, play->Genre, true)),
+                learning_cell(*girl), refuse_cell(*girl, play->Genre)});
+    };
+    int empty = 0;
+    for (int role = 0; role < play->Roles; ++role) {
+        add_row(role, role_name(role), play->Cast[role]);
+        if (play->Cast[role] == 0) ++empty;
+    }
+    add_row(play->Roles, "Understudy", play->Understudy);
+    if (selected_role >= 0 && selected_role <= play->Roles) SetSelectedItemInList(m_CastList_id, selected_role, false);
+
+    for (int i = 0; i < static_cast<int>(m_Actresses.size()); ++i) {
+        const sGirl& girl = *m_Actresses[i];
+        AddToListBox(m_ActressList_id, i, std::vector<FormattedCellData>{
+                mk_text(girl.FullName()), grade_cell(theatre_role_performance(girl, play->Genre, true)),
+                learning_cell(girl), refuse_cell(girl, play->Genre), mk_text(part_in(th.current(), girl.GetID())),
+                mk_text(part_in(th.next(), girl.GetID()))},
+                play->in_cast(girl.GetID()) ? COLOR_NEUTRAL2 : COLOR_NEUTRAL);
+    }
+    if (selected_actress >= 0 && selected_actress < static_cast<int>(m_Actresses.size())) {
+        SetSelectedItemInList(m_ActressList_id, selected_actress, false);
+    }
+
+    std::stringstream ss;
+    if (empty > 0) ss << empty << " of the " << play->Roles << " roles have nobody. ";
+    if (m_Actresses.empty()) ss << "Only the girls on the Actress job can be cast.";
+    else ss << "Only the girls on the Actress job can be cast. One girl can play in both plays: she rehearses by day "
+               "and plays at night.";
+    EditTextItem(ss.str(), m_CastTxt_id);
+}
+
+void cScreenRepertoire::update_buttons() {
+    sTheatre& th = *theatre();
+    DisableWidget(m_PremiereBtn_id, !th.can_premiere());
+    DisableWidget(m_ChooseBtn_id, GetSelectedItemFromList(m_OffersList_id) < 0);
+    DisableWidget(m_ShowCurrentBtn_id, !th.current() || !m_ShowNext);
+    DisableWidget(m_ShowNextBtn_id, !th.next() || m_ShowNext);
+    const sPlay* play = shown_play();
+    const int role = GetSelectedItemFromList(m_CastList_id);
+    const int actress = GetSelectedItemFromList(m_ActressList_id);
+    DisableWidget(m_AssignBtn_id, !play || role < 0 || actress < 0);
+    DisableWidget(m_RemoveBtn_id, !play || role < 0);
+    DisableWidget(m_AutoCastBtn_id, !play);
+}
+
+void cScreenRepertoire::cast_selected() {
+    sPlay* play = shown_play();
+    const int role = GetSelectedItemFromList(m_CastList_id);
+    const int actress = GetSelectedItemFromList(m_ActressList_id);
+    if (!play || role < 0 || actress < 0 || actress >= static_cast<int>(m_Actresses.size())) return;
+    const auto id = m_Actresses[actress]->GetID();
+    if (role < play->Roles) {
+        play->cast(role, id);
+    } else {
+        play->remove_girl(id);
+        play->Understudy = id;
+    }
+    update_cast();
+    update_plays();
+    update_buttons();
+}
+
+void cScreenRepertoire::remove_selected() {
+    sPlay* play = shown_play();
+    const int role = GetSelectedItemFromList(m_CastList_id);
+    if (!play || role < 0) return;
+    if (role < play->Roles) {
+        play->Cast[role] = 0;
+    } else {
+        play->Understudy = 0;
+    }
+    update_cast();
+    update_plays();
+    update_buttons();
+}
+
+std::shared_ptr<cInterfaceWindow> screens::cRepertoireScreenBase::create() {
+    return std::make_shared<cScreenRepertoire>();
+}

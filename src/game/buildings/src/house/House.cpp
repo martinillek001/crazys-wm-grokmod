@@ -216,30 +216,7 @@ void HousePet::DoWork(cGirlShift& shift) const {
                 add_text("train.skilled.puppies");
                 training += 2;
             }
-            else if (roll_b >= 60 && g_Game->has_building(BuildingType::STUDIO))
-            {
-                add_text("train.skilled.studio");
-                if (girl.is_sex_type_allowed(SKILL_BEASTIALITY) && !is_virgin(girl))
-                {
-                    ss << "Your bitch looked up, and began to crawl back over to you, but the mastiff had other ideas.";
-                    ss << " ${name} suddenly yelped and began to let out a series of piercing, pleading barks as the mastiff mounted her from behind, and drove";
-                    ss << " it's large red cock into her welcoming cunt. \"Should we do something?\" someone on stage asked, more out of fascination rather";
-                    ss << " than actual desire. Almost certainly the cameras were still rolling at this point. \"No, he deserves his reward.\"";
-                    ss << " you reply, smiling as the dog plowed heavily into ${name}, and her tits began to sway violent, her tongue panting like a good dog.";
-                    girl.lust_release_regular();
-                    girl.beastiality(2);
-                    image_spec.BasicImage = EImageBaseType::BEAST;
-                    if (!girl.calc_insemination(cGirls::GetBeast(), 1.0))
-                    {
-                        g_Game->push_message(girl.FullName() + " has gotten inseminated", 0);
-                    }
-                }
-                else
-                {
-                    ss << "Happy with ${name} you promise her a reward later.";
-                }
-                training += 2;
-            }
+            // stage 4: the scene at the film studio went with the studio
             else if (roll_b >= 40 && brothel->num_girls_on_job(JOB_HEADGIRL, false) >= 1)
             {
                 add_text("train.skilled.headgirl");

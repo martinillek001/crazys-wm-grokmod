@@ -39,6 +39,9 @@ public:
     willingness::sResult evaluate_willingness(const sGirl& girl) const;
     /// What the job asks of her: intensity level, extra threshold, danger.
     const willingness::sDemand& demand() const { return m_Demand; }
+    /// What the job asks of this girl; a job whose demand depends on what she does there (the actress of the theatre
+    /// plays the genre of her play) overrides it. `evaluate_willingness` and the consent of the events use it.
+    virtual willingness::sDemand demand_for(const sGirl& girl) const { return m_Demand; }
     int EstimateRefuseChance(const sGirl& girl) const override;
     sRefusalEstimate EstimateRefusal(const sGirl& girl) const override;
     /// Chance (0..1) that she masturbates instead of working because she is very horny.

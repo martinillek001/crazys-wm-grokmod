@@ -454,58 +454,6 @@ void cMainMenuBase::set_ids() {
     setup_callbacks();
 }
 
-cMovieMakerScreenBase::cMovieMakerScreenBase() : cInterfaceWindowXML("movie_maker_screen.xml") { };
-
-void cMovieMakerScreenBase::set_ids() {
-    m_AddScene_id        = get_id("AddScene");
-    m_AutoCreateMovies_id = get_id("AutoCreateMovies");
-    m_BackBtn_id         = get_id("BackButton");
-    m_MarketResearch_id  = get_id("MarketResearch");
-    m_MoveEarlier_id     = get_id("MoveEarlier");
-    m_MoveLater_id       = get_id("MoveLater");
-    m_MovieDetails_id    = get_id("MovieDetails");
-    m_MovieHeader_id     = get_id("MovieHeader");
-    m_MovieNameTxt_id    = get_id("MovieName_txt");
-    m_MovieName_id       = get_id("MovieName");
-    m_PredictedAudience_id = get_id("PredictedAudience");
-    m_PredictionHint_id  = get_id("PredictionHint");
-    m_Prediction_id      = get_id("Prediction");
-    m_ReleaseMovieBtn_id = get_id("ReleaseMovieButton");
-    m_RemoveScene_id     = get_id("RemoveScene");
-    m_ScenesHeader_id    = get_id("ScenesHeader");
-    m_ScenesHint_id      = get_id("ScenesHint");
-    m_ScenesList_id      = get_id("ScenesList");
-    m_ScrapScene_id      = get_id("ScrapScene");
-    m_TimelineHint_id    = get_id("TimelineHint");
-    m_Timeline_id        = get_id("Timeline");
-
-    setup_callbacks();
-}
-
-cMovieMarketScreenBase::cMovieMarketScreenBase() : cInterfaceWindowXML("movie_market_screen.xml") { };
-
-void cMovieMarketScreenBase::set_ids() {
-    m_AdCampaign_id      = get_id("AdCampaign");
-    m_BackBtn_id         = get_id("BackButton");
-    m_DecreaseTicketPrice_id = get_id("DecreaseTicketPrice");
-    m_GroupsList_id      = get_id("GroupsList");
-    m_IncreaseTicketPrice_id = get_id("IncreaseTicketPrice");
-    m_MovieTxt_id        = get_id("Movie_txt");
-    m_MoviesList_id      = get_id("MoviesList");
-    m_PredictionList_id  = get_id("PredictionList");
-    m_Prediction_id      = get_id("Prediction");
-    m_PromoHint_id       = get_id("PromoHint");
-    m_PromoTxt_id        = get_id("Promo_txt");
-    m_SurveyHint_id      = get_id("SurveyHint");
-    m_SurveyTxt_id       = get_id("Survey_txt");
-    m_Survey_id          = get_id("Survey");
-    m_TargetGroups_id    = get_id("Target_Groups");
-    m_TicketHint_id      = get_id("TicketHint");
-    m_TicketPriceTxt_id  = get_id("TicketPrice_txt");
-
-    setup_callbacks();
-}
-
 cPlayerOfficeScreenBase::cPlayerOfficeScreenBase() : cGameWindow("player_office_screen.xml") { };
 
 void cPlayerOfficeScreenBase::set_ids() {
@@ -554,6 +502,36 @@ void cPrisonScreenBase::set_ids() {
     m_ReleaseBtn_id      = get_id("ReleaseButton");
     m_ScreenHeader_id    = get_id("ScreenHeader");
     m_ShowMoreBtn_id     = get_id("ShowMoreButton");
+
+    setup_callbacks();
+}
+
+cRepertoireScreenBase::cRepertoireScreenBase() : cGameWindow("repertoire_screen.xml") { };
+
+void cRepertoireScreenBase::set_ids() {
+    m_ActressHeading_id  = get_id("ActressHeading");
+    m_ActressList_id     = get_id("ActressList");
+    m_AssignBtn_id       = get_id("AssignButton");
+    m_AutoCastBtn_id     = get_id("AutoCastButton");
+    m_BackBtn_id         = get_id("BackButton");
+    m_CastHeading_id     = get_id("CastHeading");
+    m_CastList_id        = get_id("CastList");
+    m_CastTxt_id         = get_id("CastTxt");
+    m_ChooseBtn_id       = get_id("ChooseButton");
+    m_CurrentHeading_id  = get_id("CurrentHeading");
+    m_CurrentTxt_id      = get_id("CurrentTxt");
+    m_ExpandBtn_id       = get_id("ExpandButton");
+    m_HallTxt_id         = get_id("HallTxt");
+    m_NextHeading_id     = get_id("NextHeading");
+    m_NextTxt_id         = get_id("NextTxt");
+    m_OfferTxt_id        = get_id("OfferTxt");
+    m_OffersHeading_id   = get_id("OffersHeading");
+    m_OffersList_id      = get_id("OffersList");
+    m_PremiereBtn_id     = get_id("PremiereButton");
+    m_RemoveBtn_id       = get_id("RemoveButton");
+    m_ShowCurrentBtn_id  = get_id("ShowCurrentButton");
+    m_ShowNextBtn_id     = get_id("ShowNextButton");
+    m_TheatreName_id     = get_id("TheatreName");
 
     setup_callbacks();
 }

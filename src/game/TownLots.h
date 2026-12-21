@@ -36,7 +36,7 @@ namespace town_lots {
     /// workshop and the school the last two, the other buildings their own lot.
     std::string default_lot(BuildingType type, const std::set<std::string>& taken);
 
-    /// The building type of a save's building element, e.g. "Brothel" or "MovieStudio"; false if there is none.
+    /// The building type of a save's building element, e.g. "Brothel" or "Theatre"; false if there is none.
     bool type_of_element(const std::string& element, BuildingType& type);
 
     /// A brothel on a lot of the brothel street: its rooms, how far it can grow and its picture.

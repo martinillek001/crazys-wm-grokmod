@@ -375,9 +375,11 @@ TEST_CASE("stage 3a: save format 6: the buildings get their lots, the old rivals
     CHECK_FALSE(manager->FirstChildElement("Rivals")->FirstChildElement("Rival"));
     CHECK(manager->BoolAttribute("NewRivals"));
     CHECK(manager->IntAttribute("FirstGangWeek") == 3);
-    REQUIRE(report.Notes.size() == 1);
+    // the rivals, then (format 10) the studio that became a theatre
+    REQUIRE(report.Notes.size() == 2);
     CHECK(report.Notes[0].find("old rivals have left") != std::string::npos);
     CHECK(report.Notes[0].find("3 of them") != std::string::npos);
+    CHECK(report.Notes[1].find("film studio became a theatre") != std::string::npos);
 
     // on load, the new rivals take the free lots of a game with one brothel
     g_Dice.seed(8u);

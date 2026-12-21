@@ -172,16 +172,7 @@ enum EJobFilter {
   JOBFILTER_BROTHEL,
   JOBFILTER_CASINO,
 
-  // `J` When adding new Studio Scenes, search for "J-Add-New-Scenes"  :  found in >> Constants.h > EJobFilter
-  JOBFILTER_STUDIOCREW,
-  JOBFILTER_STUDIOTEASE,
-  JOBFILTER_STUDIOSOFTCORE,        
-  JOBFILTER_STUDIOPORN,            
-  JOBFILTER_STUDIOHARDCORE,            
-  JOBFILTER_RANDSTUDIO,
-  // JOBFILTER_MOVIESTUDIO,        
-  // JOBFILTER_EXTREMESTUDIO,        
-  // JOBFILTER_PORNSTUDIO,        
+  JOBFILTER_THEATRE,              // stage 4: the theatre
 
   JOBFILTER_ARENA,
   JOBFILTER_ARENASTAFF,
@@ -234,59 +225,13 @@ enum JOBS {
 
 
 
-    // `J` Job Movie Studio - Crew
-    JOB_EXECUTIVE,            // Does same work as matron
-    JOB_DIRECTOR,             // Directs movies.
-    JOB_MARKET_RESEARCH,      // Gathers info about target groups
-    JOB_PROMOTER,             // Advertising -- This helps film sales after it is created.
-    JOB_CAMERAMAGE,           // Uses magic to record the scenes to crystals (requires at least 1 for each 3 scenes)
-    JOB_CRYSTALPURIFIER,      // Post editing to get the best out of the film (requires at least 1  for each 3 scenes)
-    //JOB_SOUNDTRACK,         // Correct audio and add in music to the scenes (not required but helpful)
-    JOB_FLUFFER,              // Keeps the porn stars and animals aroused
-    JOB_STAGEHAND,            // Currently does the same as a cleaner.
-
-    // `J` When adding new Studio Scenes, search for "J-Add-New-Scenes"  :  found in >> Constants.h > JOBS
-
-    // *****IMPORTANT**** If you add more scene types, they must go somewhere between
-    // JOB_STAGEHAND and JOB_FILMRANDOM, or it will cause the random job to stop working..
-    // the job after JOB_STAGEHAND must be the first film job, JOB_FILMRANDOM must be the last one.
-
-    // Studio - Non-Sex Scenes
-    JOB_FILMACTION,            // For sexy combatants
-    JOB_FILMCHEF,            // For sexy cooking
-    JOB_FILMCOMEDY,            // For Comedy scenes
-    //JOB_FILMDRAMA,            // For Drama scenes
-    JOB_FILMHORROR,            // For Horror scenes
-    //JOB_FILMIDOL,            //For cool, sexy & cute girls
-    JOB_FILMMUSIC,            // For cute music videos
-    JOB_FILMTEASE,            // Fex sensual and cute
-
-    // Studio - Softcore Porn
-    JOB_FILMMAST,
-    JOB_FILMJOI,
-    JOB_FILMSTRIP,
-    JOB_FILMFOOTJOB,
-    JOB_FILMHANDJOB,
-    JOB_FILMTITTY,
-
-    // Studio - Porn
-    JOB_FILMANAL,
-    //JOB_FILMFUTA,          // films scenes with/as futa
-    JOB_FILMLESBIAN,
-    JOB_FILMORAL,
-    JOB_FILMSEX,
-    JOB_FILMGROUP,
-
-    // Studio - Hardcore porn
-    JOB_FILMBEAST,            // films this sort of scene in the movie (uses beast resource)
-    JOB_FILMBONDAGE,        // films this sort of scene in the movie
-    JOB_FILMBUKKAKE,        // 
-    JOB_FILMFACEFUCK,        //
-    JOB_FILMPUBLICBDSM,        // 
-    //JOB_FILMDOM,            //
-
-    //Must go last
-    JOB_FILMRANDOM,            // Films a random sex scene ... it does NOT work like most jobs, see following note.
+    // Theatre (stage 4): the film studio became a theatre that plays one play at a time
+    JOB_EXECUTIVE,            // runs the theatre like a matron
+    JOB_DIRECTOR,             // rehearses the next play and watches the performances (only one)
+    JOB_HERALD,               // cries the play in the streets and brings in spectators (at most one)
+    JOB_LIGHTING,             // lights the stage and makes the effects with magic crystals
+    JOB_STAGEHAND,            // builds and moves the sets, and keeps the theatre clean
+    JOB_ACTRESS,              // plays her role in the current play and rehearses the next
 
 
 
@@ -503,7 +448,7 @@ enum Dungeon_Reasons{
 
 enum class BuildingType {
     BROTHEL,
-    STUDIO,
+    THEATRE,        ///< stage 4: the film studio became a theatre
     CLINIC,
     ARENA,
     CASINO,

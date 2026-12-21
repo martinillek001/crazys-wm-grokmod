@@ -29,8 +29,6 @@
 
 extern cRng g_Dice;
 
-bool is_Actress_Job(int testjob);
-bool CrewNeeded(const cBuilding& building);
 
 namespace settings {
     extern const char* PREG_CONTRA_FAIL;
@@ -1003,20 +1001,6 @@ bool sGirl::is_havingsex() const
             m_DayJob == JOB_PATRONMISTRESS || m_NightJob == JOB_PATRONMISTRESS ||
             m_DayJob == JOB_WHOREBROTHEL || m_NightJob == JOB_WHOREBROTHEL ||
             m_DayJob == JOB_WHORESTREETS || m_NightJob == JOB_WHORESTREETS ||
-            m_DayJob == JOB_FILMANAL || m_NightJob == JOB_FILMANAL ||
-            m_DayJob == JOB_FILMFOOTJOB || m_NightJob == JOB_FILMFOOTJOB ||
-            m_DayJob == JOB_FILMHANDJOB || m_NightJob == JOB_FILMHANDJOB ||
-            m_DayJob == JOB_FILMLESBIAN || m_NightJob == JOB_FILMLESBIAN ||
-            m_DayJob == JOB_FILMORAL || m_NightJob == JOB_FILMORAL ||
-            m_DayJob == JOB_FILMSEX || m_NightJob == JOB_FILMSEX ||
-            m_DayJob == JOB_FILMTITTY || m_NightJob == JOB_FILMTITTY ||
-            m_DayJob == JOB_FILMBEAST || m_NightJob == JOB_FILMBEAST ||
-            m_DayJob == JOB_FILMBONDAGE || m_NightJob == JOB_FILMBONDAGE ||
-            m_DayJob == JOB_FILMBUKKAKE || m_NightJob == JOB_FILMBUKKAKE ||
-            m_DayJob == JOB_FILMFACEFUCK || m_NightJob == JOB_FILMFACEFUCK ||
-            m_DayJob == JOB_FILMGROUP || m_NightJob == JOB_FILMGROUP ||
-            m_DayJob == JOB_FILMPUBLICBDSM || m_NightJob == JOB_FILMPUBLICBDSM ||
-            m_DayJob == JOB_FILMRANDOM || m_NightJob == JOB_FILMRANDOM ||
             m_DayJob == JOB_PERSONALBEDWARMER || m_NightJob == JOB_PERSONALBEDWARMER ||
             m_DayJob == JOB_PERSONALTRAINING || m_NightJob == JOB_PERSONALTRAINING ||
             m_DayJob == JOB_FAKEORGASM || m_NightJob == JOB_FAKEORGASM ||
@@ -1240,10 +1224,6 @@ FormattedCellData sGirl::GetDetail_Job(std::string const& detailName) const
    else if (DN_Job == get_active_treatment() && get_treatment_progress() > 0)
    {
       ss << job_name << " (" << get_treatment_progress() << "%)";
-   }
-   else if (is_Actress_Job(DN_Job) && CrewNeeded(*m_Building))
-   {
-      ss << job_name << " **";
    }
    else if (DN_Job == JOB_RESTING && (DN_Day ? m_AutoRestNightJob : m_AutoRestDayJob) != JOB_UNSET)
    {

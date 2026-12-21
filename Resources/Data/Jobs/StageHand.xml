@@ -1,31 +1,65 @@
 <!DOCTYPE Job SYSTEM "job.dtd">
-<Job ShortName="StgHd" Title="Stage Hand">
+<Job ShortName="StgHd" Title="Stagehand">
     <Description>
-        She assists in film production and cleans the studio.
+        She builds and moves the sets during the performances at night and keeps the theatre clean by day. A play
+        needs a quarter of a stagehand a role, and above 50 seats one more for each 50 seats; without enough of them
+        the show is weaker.
     </Description>
 
-    <Config BaseWages="25" DefaultImage="Stagehand" Phase="Produce">
-        <Enjoyment BaseEnjoyment="0" PrimaryAction="Service" SecondaryAction="Crafting" />
+    <Config BaseWages="25" DefaultImage="Stagehand" Shift="full">
+        <Enjoyment BaseEnjoyment="0" PrimaryAction="Crafting" SecondaryAction="Service" />
         <Willingness Level="0"/>
-        <Filter>StudioCrew</Filter>
+        <Filter>Theatre</Filter>
     </Config>
 
-    <Performance Modifier="work.cleaning">
-        <Factor Skill="Service" Weight="2"/>
+    <Performance>
         <Factor Skill="Crafting" Weight="2"/>
+        <Factor Skill="Service" Weight="1"/>
+        <Factor Stat="Strength" Weight="1"/>
         <Factor Stat="Agility" Weight="1"/>
 
+        <Mod>work.stagehand.performance</Mod>
         <Trait Name="Clumsy" Value="-10" />
     </Performance>
 
-    <Gains XP="10" Skill="2">
+    <Gains XP="8" Skill="2">
         <Skill Name="Crafting" Weight="1" Max="50" />
         <Skill Name="Service" Weight="1" Max="66" />
+        <Stat Name="Strength" Weight="1" Max="50" />
     </Gains>
 
     <Messages>
-    <Message Name="work">
-        <Text>${name} worked as a stagehand.</Text>
-    </Message>
+        <Message Name="refuse">
+            <Text>${name} refused to work as a stagehand.</Text>
+        </Message>
+        <Message Name="sets">
+            <Text>${name} moved the sets of "${play}" between the scenes.</Text>
+            <Text>${name} built and shifted the scenery of "${play}".</Text>
+        </Message>
+        <Message Name="clean">
+            <Text>${name} cleaned the hall and the stage (cleanliness +${amount}).</Text>
+            <Text>${name} swept the stalls and scrubbed the stage (cleanliness +${amount}).</Text>
+        </Message>
+        <Message Name="clean.nothing">
+            <Text>The theatre was already clean, so ${name} mended the sets of the next play.</Text>
+        </Message>
+        <Message Name="work.perfect">
+            <Text>Not one change of scene was seen by the audience.</Text>
+        </Message>
+        <Message Name="work.great">
+            <Text>The scenes changed quickly and quietly.</Text>
+        </Message>
+        <Message Name="work.good">
+            <Text>She did it well.</Text>
+        </Message>
+        <Message Name="work.ok">
+            <Text>The sets were where they had to be, mostly.</Text>
+        </Message>
+        <Message Name="work.bad">
+            <Text>The audience heard her bang the scenery around between the scenes.</Text>
+        </Message>
+        <Message Name="work.worst">
+            <Text>A painted wall fell over in the middle of a scene.</Text>
+        </Message>
     </Messages>
 </Job>

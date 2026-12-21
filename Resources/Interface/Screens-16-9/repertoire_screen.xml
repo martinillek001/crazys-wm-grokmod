@@ -1,0 +1,55 @@
+<Screen Name="Repertoire">
+<Window     Name="Repertoire Window"                                    XPos="18"       YPos="20"       Width="1883"    Height="1041"   Border="1"  />
+
+<!-- the hall and the plays -->
+<Text       Name="TheatreName"      Text="Theatre"                      XPos="14"       YPos="12"       Width="640"     Height="40"     FontSize="28" Red="217"  Green="164"  Blue="65" />
+<Text       Name="HallTxt"          Text=""                             XPos="14"       YPos="56"       Width="640"     Height="84"     FontSize="17" />
+<Button     Name="ExpandButton"     Label="Expand Hall" Icon="plus" Style="secondary"  XPos="670"  YPos="56"  Width="250"   Height="46"     Transparency="true" Tooltip="Ten more seats" TooltipText="The hall grows by ten seats, up to 100."/>
+
+<Text       Name="CurrentHeading"   Text="Now Playing"                  XPos="14"       YPos="150"      Width="640"     Height="30"     FontSize="22" />
+<Text       Name="CurrentTxt"       Text=""                             XPos="14"       YPos="184"      Width="906"     Height="84"     FontSize="17" />
+
+<Text       Name="NextHeading"      Text="In Rehearsal"                 XPos="14"       YPos="280"      Width="640"     Height="30"     FontSize="22" />
+<Text       Name="NextTxt"          Text=""                             XPos="14"       YPos="314"      Width="640"     Height="84"     FontSize="17" />
+<Button     Name="PremiereButton"   Label="Open Now" Icon="check" Style="secondary"    XPos="670"  YPos="314"  Width="250"   Height="46"     Transparency="true" Tooltip="Open the play" TooltipText="The play in rehearsal opens this week and the one now playing closes."/>
+
+<Text       Name="OffersHeading"    Text="Plays on Offer"               XPos="14"       YPos="410"      Width="640"     Height="30"     FontSize="22" />
+<ListBox    Name="OffersList"                                           XPos="14"       YPos="446"      Width="906"     Height="290"    FontSize="17"       RowHeight="30"      Border="1"          Events="true"      Multi="false"   ShowHeaders="true"   HeaderDiv="true"   HeaderClicksSort="false"   >
+<Column     Name="Genre"            Header="Genre"                      Offset="0"  />
+<Column     Name="Title"            Header="Title"                      Offset="190"  />
+<Column     Name="Roles"            Header="Roles"                      Offset="500"  />
+<Column     Name="Content"          Header="Content"                    Offset="570"  />
+<Column     Name="Work"             Header="Difficulty"                 Offset="680"  />
+<Column     Name="Effects"          Header="Effects"                    Offset="790"  />
+</ListBox>
+<Text       Name="OfferTxt"         Text=""                             XPos="14"       YPos="746"      Width="906"     Height="130"    FontSize="17" />
+<Button     Name="ChooseButton"     Label="Rehearse This" Icon="check" Style="secondary" XPos="14"  YPos="888"  Width="280"   Height="46"     Transparency="true" Tooltip="Rehearse this play" TooltipText="The play becomes the next one; a play in rehearsal is dropped."/>
+
+<!-- the cast -->
+<Button     Name="ShowCurrentButton" Label="Now Playing" Icon="eye" Style="secondary"  XPos="950"  YPos="12"   Width="250"   Height="46"     Transparency="true" Tooltip="Cast of the current play" TooltipText="Show the cast of the play now playing."/>
+<Button     Name="ShowNextButton"   Label="In Rehearsal" Icon="eye" Style="secondary"  XPos="1212" YPos="12"   Width="250"   Height="46"     Transparency="true" Tooltip="Cast of the next play" TooltipText="Show the cast of the play in rehearsal."/>
+<Text       Name="CastHeading"      Text="Cast"                         XPos="950"      YPos="70"       Width="919"     Height="30"     FontSize="22" />
+<ListBox    Name="CastList"                                             XPos="950"      YPos="106"      Width="919"     Height="300"    FontSize="17"       RowHeight="30"      Border="1"          Events="true"      Multi="false"   ShowHeaders="true"   HeaderDiv="true"   HeaderClicksSort="false"   >
+<Column     Name="Role"             Header="Role"                       Offset="0"  />
+<Column     Name="Actress"          Header="Actress"                    Offset="200"  />
+<Column     Name="Rating"           Header="Rating"                     Offset="520"  />
+<Column     Name="Learning"         Header="Learning"                   Offset="620"  />
+<Column     Name="RefuseChance"     Header="Refuse%"                    Offset="740"  />
+</ListBox>
+<Button     Name="AssignButton"     Label="Cast" Icon="plus" Style="secondary"         XPos="950"  YPos="416"  Width="200"   Height="46"     Transparency="true" Tooltip="Cast the actress" TooltipText="The actress picked below gets the role picked above."/>
+<Button     Name="RemoveButton"     Label="Remove" Icon="minus" Style="secondary"      XPos="1162" YPos="416"  Width="200"   Height="46"     Transparency="true" Tooltip="Remove from the role" TooltipText="The role picked above has nobody again."/>
+<Button     Name="AutoCastButton"   Label="Auto Cast" Icon="girls" Style="secondary"   XPos="1374" YPos="416"  Width="200"   Height="46"     Transparency="true" Tooltip="Fill the empty roles" TooltipText="The best free actresses get the empty roles and the understudy."/>
+<Text       Name="CastTxt"          Text=""                             XPos="950"      YPos="472"      Width="919"     Height="56"     FontSize="17" />
+
+<Text       Name="ActressHeading"   Text="Actresses"                    XPos="950"      YPos="536"      Width="640"     Height="30"     FontSize="22" />
+<ListBox    Name="ActressList"                                          XPos="950"      YPos="572"      Width="919"     Height="380"    FontSize="17"       RowHeight="30"      Border="1"          Events="true"      Multi="false"   ShowHeaders="true"   HeaderDiv="true"   HeaderClicksSort="true"   >
+<Column     Name="Name"             Header="Name"                       Offset="0"  />
+<Column     Name="Rating"           Header="Rating"                     Offset="260"  />
+<Column     Name="Learning"         Header="Learning"                   Offset="350"  />
+<Column     Name="RefuseChance"     Header="Refuse%"                    Offset="460"  />
+<Column     Name="Now"              Header="Now Playing"                Offset="570"  />
+<Column     Name="Next"             Header="Rehearsal"                  Offset="740"  />
+</ListBox>
+
+<Button     Name="BackButton"       Label="Back" Icon="back" Style="secondary"         XPos="1588" YPos="970"  Width="281"   Height="56"     Transparency="true" PushWindow="<back>"/>
+</Screen>

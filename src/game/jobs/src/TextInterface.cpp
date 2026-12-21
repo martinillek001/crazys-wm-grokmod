@@ -116,7 +116,7 @@ bool cJobTextInterface::AllowsAct(const std::string& act) const {
 bool cJobTextInterface::Consents(int level, const std::string& act_name) const {
     // she agreed to what the job itself asks when she took the shift; only an event beyond it asks her again
     auto basic = dynamic_cast<const cBasicJob*>(m_Job);
-    willingness::sDemand demand = basic ? basic->demand() : willingness::sDemand{};
+    willingness::sDemand demand = basic ? basic->demand_for(m_Shift->girl()) : willingness::sDemand{};
     const auto* act = act_name.empty() ? nullptr : event_acts::find(act_name);
     const bool extreme = act && act->Extreme && !demand.Extreme;
     if(level <= demand.Level && !extreme) return true;

@@ -1,9 +1,9 @@
 function MeetCasting(girl)
-    Dialog("You hold an open casting call to try to get a new actress for your movies.")
+    Dialog("You hold an open casting call to try to get a new actress for your theatre.")
     Dialog("Your audition call is packed with hopeful women. You scan for someone attractive enough to suit your needs. One girl catches your eye.")
     local choice = ChoiceBox("",
-            "\"So you want to work in one of my films?\"",
-            "\"So what makes you think you are a fit for our upcoming movie?\""
+            "\"So you want to play in my theatre?\"",
+            "\"So what makes you think you are a fit for our next play?\""
     )
     if choice == 0 then
         local response = wm.Range(1, 3)
@@ -12,16 +12,16 @@ function MeetCasting(girl)
         elseif response == 1 then
             Dialog("Her eyes brim with tears. \"Ma and Pa were killed during a gang fight. I have to make my own way in the world now, and have nothing to market but... myself.\"")
         else
-            Dialog("Girl: \"This sounds like fun. I've always wanted to be a movie star.\"")
+            Dialog("Girl: \"This sounds like fun. I've always wanted to be on the stage.\"")
         end
         choice = ChoiceBox("",
-                "You know my movies involve nudity and explicit sexual activity?",
-                "I'm sure we can find you a... big part in our upcoming movie."
+                "You know some of my plays end with the actresses naked, or in bed on the stage?",
+                "I'm sure we can find you a... big part in our next play."
         )
         if choice == 0 then
             if response == 3 then
-                Dialog("Girl: \"Wait, you mean, like... porn? No thanks, mister!  What kind of girl do you think I am?\"")
-                Dialog("I guess she thought it was all fun and games until someone gets cum in their eye.")
+                Dialog("Girl: \"Wait, you mean, like... naked? In front of everyone? No thanks, mister!  What kind of girl do you think I am?\"")
+                Dialog("I guess she thought the theatre was all costumes and curtain calls.")
                 return
             else
                 Dialog("Girl: \"I've been told and it's fine,  I really need the money.\"")

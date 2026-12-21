@@ -93,6 +93,120 @@ Willingness, growth, performance and earnings of the jobs, as decided in the job
 * **Measurements.** `WhoreMasterTest -tc="measure the earnings curve of the jobs" --no-skip` prints the earnings of
   every brothel job at E, C and A; `WM_YIELD_WEEKS=50` runs the yield measurement over a year.
 
+## Rebuild, stage 4a: the theatre
+The film studio is gone. In its place the player runs a theatre, as the study of the theatre proposed and the player's
+decisions settled: one play at a time, six genres, a hall that grows, and a crew whose size matters. The patrons of the
+theatre and the figures of the actresses they like come in stage 4b.
+
+### The building
+* The Movie Studio is the **Theatre** (town screen, management screen, office, turn summary). Its girls live in its
+  rooms as in any building; the hall has seats of its own: **30 at the start, 10 more a step, at most 100**. A step
+  costs as much as five rooms of the building (button **Expand** on the repertoire screen), and every seat costs 2
+  gold a week.
+* The theatre plays its current play on **six evenings a week** (the night shift) and rehearses the next play by day.
+  Only the girls who live in the theatre can be cast.
+* The jobs: **Executive** (as before), **Director** (one, needed for any rehearsal and worth 5-20 % of the show),
+  **Herald** (at most one, optional; she cries the play in town by day), **Lighting**, **Stagehand** (sets at night,
+  cleaning by day) and **Actress**. All are full time. A girl whose shift has no work (no play to rehearse, the theatre
+  dark) rests and is not paid. The old film jobs, the Fluffer, the Camera Mage, the Crystal Purifier, the market
+  research and the Promoter are gone.
+
+### The plays
+* Six genres, two for each level of willingness (the levels of `character/willingness.h`):
+
+  | Genre | Asks for | Roles | Spectators at fame 50 | Ticket | Licence a week |
+  |---|---|---|---|---|---|
+  | Farce | performing (0) | 3-6 | 460 | 5.5 | - |
+  | Enchanted Romance | flirting (1) | 3-6 | 380 | 6.5 | - |
+  | Burlesque | teasing (3) | 3-5 | 330 | 6 | - |
+  | Tableaux Vivants | teasing (3) | 3-5 | 280 | 6.5 | - |
+  | Bacchanalia | sex (4) | 4-6 | 300 | 7 | 150 |
+  | Boudoir Play | sex (4) | 2-3 | 200 | 7 | 150 |
+
+  A sex genre needs a licence from the city hall while it is played. Each genre has its own role in
+  `Resources/Data/Jobs/Actress.xml` (the farce wants Performance, Charisma and Agility, the burlesque Strip, Performance
+  and Beauty, the boudoir Performance, NormalSex and OralSex, ...), and the actress is asked for what her play shows:
+  her willingness at work and the refusal shown in the cast list use the genre of her play.
+* **Offers**: one play of each genre with a title from `Resources/Data/TheatreNames.xml` ("The Jealous Baker"), a
+  number of roles, a difficulty (80-120 %) and the effects it needs (50-150 %). A chosen offer becomes the next play;
+  the offers are new at each premiere.
+* **Rehearsals**: each week the next play gets 25 x the learning of its cast x the tempo of the director, against the
+  work it needs (100 for three roles, 10 % more a role, times its difficulty). An actress learns at 0.5 +
+  Intelligence / 100 (Quick Learner +25 %, Slow Learner -25 %, Actress +10 %); the director's tempo grows with her
+  performance and her traits (Director +20 %, Aggressive +10 %, Meek -20 %). Without a director nothing is rehearsed.
+  The play can open from 60 % (button **Open Now**) and opens by itself at 100 %; a running play gains 10 % a week.
+* **The show**: the cast (the lead counts twice, a bigger cast adds 15 % a role above two), the lighting and the sets
+  (the crew a play needs is roles / 4, more above 50 seats), what is rehearsed and the director make its strength. The
+  interest of the town is a curve of the strength against the threshold of the genre, raised by the fame of the cast
+  and falling with each week of the run (5 % a week in the clean genres, 2 % in the others). The spectators are the
+  genre's pool, scaled by the fame of the theatre (0.5 + fame / 100) and the herald (0.8 without her, up to 1.2), at
+  most the seats for six evenings. A full house gives the theatre fame, a half-empty one costs it.
+* The understudy steps in once for an actress who does not play (she refused, is ill or left), the lead first; a
+  play without its lead stays dark that week.
+
+### The repertoire screen
+The management screen of the theatre has a **Repertoire** button (key R). The screen shows the hall and its next step,
+the current and the next play, the offers (genre, title, roles, content, difficulty, effects, and how many weeks the
+best actresses and the director would need to rehearse it), the cast of either play (role, actress, grade, learning,
+refusal) with Cast, Remove and Auto Cast, and the actresses with their roles now and next.
+
+### Saves
+Save format 10. A save with a film studio gets a theatre with a hall of 30 seats and no play yet; the films, their
+audiences and their settings are gone. The crew keeps its work under the new names: the Promoter becomes the Herald,
+the Camera Mage and the Crystal Purifier light the stage. Only the first Director and the first Herald stay; the
+actresses of the films and the girls on jobs that are gone get free time, and a note lists who kept a job and who did
+not.
+
+### Measurement
+Three skipped cases in `TheatreTests.cpp` (`-tc="theatre measurement*" --no-skip`; `WM_RUNS` sets the weeks): a hall
+of 30 seats (180 a week), a fully rehearsed play, experienced actresses on four roles plus the understudy (two roles in
+the boudoir play), and a crew of grade C (director, herald, lighting girl and stagehand), as in the study's model.
+
+**The genres.** The profit of the building a week over 12 weeks, with the wages and the rooms of the girls; the
+study's model in brackets.
+
+| Genre | fame 50, cast C | cast B | cast A | new theatre (fame 20), cast C |
+|---|---|---|---|---|
+| Farce | 333 (+100) | 442 (+272) | 483 | 185 (-110) |
+| Enchanted Romance | 546 (+19) | 663 (+437) | 699 | 233 (-244) |
+| Burlesque | 591 (+436) | 591 (+436) | 591 | 591 (+401) |
+| Tableaux Vivants | 699 (+544) | 699 (+544) | 699 | 509 (+341) |
+| Bacchanalia | 657 (+502) | 657 (+502) | 657 (lead B) | 641 (+371) |
+| Boudoir Play | 492 (+400) | 628 (+540) | 642 | 130 (+37) |
+
+The order is the model's (the erotic genres earn more than the clean ones at the same grade, the boudoir play is the
+weakest in a new theatre), but the theatre earns 100 to 500 gold a week more than the model:
+* The wages. The model counted 100 gold for each free girl a week. Here a girl is paid for each shift she works (an
+  actress 45, the director 60) and not for a shift without work, so the nine girls cost about 650 instead of 860.
+* The hall fills. A lighting girl of grade C covers the light of four roles fully (130 of the 100 needed), and every
+  full week gives the theatre 1 fame, as the study proposed (50 becomes 65 in 12 weeks; the model kept the fame
+  fixed). So even the clean plays fill the 180 seats with a cast of grade C at fame 50, and a better cast adds only
+  the higher ticket.
+
+At fame 50 the theatre makes 37 to 78 gold a girl a week, the brothel of the study about 40. This is to be tuned in
+stage 4d, once the patrons (4b) add their gifts and the church (4c) costs the erotic genres; the levers are the
+thresholds of the clean genres and the wages of the theatre.
+
+**The lighting girl** (fame 50, 12 weeks). Without her an Enchanted Romance with a cast of grade C loses 179 gold a
+week; with a lighting girl of grade D it makes 507, of grade C 546. Tableaux Vivants with a cast of grade D: 116
+without her, 614 with grade D, 649 with grade C. In a farce she costs more than she brings (351 without, 334 with).
+Above grade C she adds nothing in a hall of 30. The study's condition that a girl with magic brings a measurable
+benefit holds.
+
+**The crew** (Enchanted Romance, cast B). With four roles: no crew 11 gold a week, one lighting girl and one
+stagehand 662, two of each 513, three of each 371. With six roles and one of each 558. One pair for four roles is
+best, as in the model.
+
+**Tiredness** (a farce, the same five actresses for 26 weeks, without the rest the other measurements give them).
+When they only play, they rest by day and their tiredness stays near 0. When they also rehearse the next play by day,
+it settles at 35 to 41 and never reaches the auto rest (75): no dark week, four premieres in half a year. So the
+warning at casting that the study proposed is not needed. The rehearsals cost wages: 242 to 257 gold a week instead
+of 359 to 383 with one play that stays on.
+
+### Known limits
+* The sex genres have no consequences of sex yet (pregnancy, diseases): the shows are counted as performances.
+* Internal names of the code (`Studio` widgets in the generated screen code, the icon `b-studio`) are kept.
+
 ## Rebuild, stage 3c (part 3): the rivals of a new game and the alliance
 The last step of the diplomacy of stage 3c (still without the new map): the player picks the characters of the rivals
 of a new game, and a favourable rival can join him against the rival he is at war with.

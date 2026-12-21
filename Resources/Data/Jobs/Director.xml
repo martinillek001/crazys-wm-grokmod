@@ -1,77 +1,78 @@
 <!DOCTYPE Job SYSTEM "job.dtd">
-<Job ShortName="CM" Title="Director">
+<Job ShortName="Dir" Title="Director">
     <Description>
-        She will direct the scenes. One Director can film at most 3 scenes per week.
+        She rehearses the next play with the actresses by day and leads the performances at night. A good director
+        rehearses faster, makes the show stronger and lets the actresses play above themselves. A theatre has one.
     </Description>
 
-    <Config DefaultImage="Director" BaseWages="75" Phase="Prepare">
-        <Enjoyment BaseEnjoyment="5" PrimaryAction="Crafting" SecondaryAction="Social" />
+    <Config DefaultImage="Director" BaseWages="60" Shift="full">
+        <Enjoyment BaseEnjoyment="5" PrimaryAction="Performing" SecondaryAction="Social" />
         <Willingness Level="0"/>
-        <Filter>StudioCrew</Filter>
+        <Filter>Theatre</Filter>
     </Config>
 
     <Performance>
+        <Factor Stat="Intelligence" Weight="2"/>
         <Factor Stat="Confidence" Weight="1"/>
-        <Factor Stat="Spirit" Weight="1"/>
-        <Factor Stat="Intelligence" Weight="1"/>
         <Factor Stat="Charisma" Weight="1"/>
+        <Factor Skill="Performance" Weight="1"/>
+
+        <Trait Name="Director" Value="15"/>
+        <Trait Name="Actress" Value="5"/>
+        <Trait Name="Meek" Value="-10"/>
+        <Trait Name="Nervous" Value="-5"/>
     </Performance>
 
     <Gains XP="10" Skill="2">
         <Stat Name="Intelligence" Weight="1" Max="50" />
         <Stat Name="Charisma" Weight="1" Max="50"/>
         <Stat Name="Confidence" Weight="1" Min="20" />
+        <Skill Name="Performance" Weight="1" Max="50" />
 
         <GainTrait Trait="Director" >
             <TraitChangeAmount Value="50" Chance="50">
                 <TraitChangeCondition What="JobPerformance" Lower="150" Upper="200"/>
             </TraitChangeAmount>
-            <Text>${name} has directed so many movies, she is now an accomplished Director.</Text>
+            <Text>${name} has put so many plays on the stage that she is now an accomplished Director.</Text>
         </GainTrait>
 
         <LoseTrait Trait="Meek">
             <TraitChangeAmount Value="100" Chance="50">
                 <TraitChangeCondition What="JobPerformance" Lower="50" Upper="200" />
             </TraitChangeAmount>
-            <Text>Having to use her authority as a Director, ${name} has become less Meek.</Text>
+            <Text>Having to tell a whole cast what to do, ${name} has become less Meek.</Text>
         </LoseTrait>
     </Gains>
 
     <Messages>
-        <Message Name="no-crew">
-            <Text>There was no crew to film the scene, so ${name} took the day off.</Text>
-        </Message>
-        <Message Name="no-actress">
-            <Text>There were no actresses to film, so ${name} took the day off.</Text>
-        </Message>
         <Message Name="refuse">
-            <Text>${name} refused to work as a Director today.</Text>
+            <Text>${name} refused to direct today.</Text>
         </Message>
-        <Message Name="work">
-            <Text>${name} directed the filming of some scenes today.</Text>
+        <Message Name="rehearsal">
+            <Text>${name} rehearsed "${play}" with the cast.</Text>
+            <Text>${name} spent the day going through "${play}" scene by scene.</Text>
+        </Message>
+        <Message Name="show">
+            <Text>${name} led the performances of "${play}" from the wings.</Text>
+            <Text>${name} watched every evening of "${play}" and gave the cast her notes after the curtain.</Text>
         </Message>
         <Message Name="work.perfect">
-            <Text>
-                ${name} is an excellent Director. Not only is she a great cinematographer, but she also helped the
-                actress improve her performance.
-            </Text>
+            <Text>She knows exactly what each scene needs, and the actresses play better than they know how.</Text>
         </Message>
         <Message Name="work.great">
-            <Text>${name} is a great Director.</Text>
+            <Text>She is a great director.</Text>
         </Message>
         <Message Name="work.good">
-            <Text>${name} is quite good as a Director.</Text>
+            <Text>She is quite good at it.</Text>
         </Message>
         <Message Name="work.ok">
-            <Text>${name} did an ok job directing scenes today. </Text>
+            <Text>She did an ok job.</Text>
         </Message>
         <Message Name="work.bad">
-            <Text>${name} isn't really a good Director.
-            </Text>
+            <Text>She isn't really a good director.</Text>
         </Message>
         <Message Name="work.worst">
-            <Text>${name} was supposed to be directing some scenes today, but really, all she did was
-            confuse the studio crew with contradictory instructions.</Text>
+            <Text>Her instructions contradicted each other, and the cast mostly ignored them.</Text>
         </Message>
     </Messages>
 </Job>

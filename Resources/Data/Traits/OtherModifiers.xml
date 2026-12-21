@@ -344,48 +344,6 @@
 
     -->
 
-    <!-- Movies -->
-    <Modifier Name="movie.quality">
-        <Trait Name="Charismatic" Value="4" />
-        <Trait Name="Cute" Value="3" />
-        <Trait Name="Charming" Value="3" />
-        <Trait Name="Long Legs" Value="2" />
-        <Trait Name="Sexy Air" Value="2" />
-        <Trait Name="Cool Person" Value="2"/>
-        <Trait Name="Manly" Value="-2" />
-        <Trait Name="Horrific Scars" Value="-5" />
-        <Trait Name="Small Scars" Value="-2"/>
-
-        <Trait Name="Great Arse" Value="2" />
-        <Trait Name="Tight Butt" Value="1" />
-        <Trait Name="Phat Booty" Value="1" />
-        <Trait Name="Wide Bottom" Value="1" />
-        <Trait Name="Plump Tush" Value="0" />
-        <Trait Name="Flat Ass" Value="-2" />
-
-        <Trait Name="Flat Chest" Value="-2" />
-        <Trait Name="Petite Breasts" Value="-1" />
-        <Trait Name="Small Boobs" Value="-0" />
-        <Trait Name="Busty Boobs" Value="0" />
-        <Trait Name="Big Boobs" Value="1" />
-        <Trait Name="Giant Juggs" Value="2" />
-        <Trait Name="Massive Melons" Value="3" />
-        <Trait Name="Abnormally Large Boobs" Value="3" />
-        <Trait Name="Titanic Tits" Value="3" />
-        <Trait Name="Perky Nipples" Value="1" />
-        <Trait Name="Puffy Nipples" Value="1" />
-
-        <Trait Name="One Eye" Value="-3"/>
-        <Trait Name="One Arm" Value="-3"/>
-        <Trait Name="One Foot" Value="-3"/>
-        <Trait Name="One Hand" Value="-3"/>
-        <Trait Name="One Leg" Value="-3"/>
-        <Trait Name="No Arms" Value="-5"/>
-        <Trait Name="No Feet" Value="-5"/>
-        <Trait Name="No Hands" Value="-5"/>
-        <Trait Name="No Legs" Value="-5"/>
-        <Trait Name="Fat" Value="-3" />
-    </Modifier>
 
     <!-- Pregnancy stuff -->
     <Modifier Name="preg.abort.happy">

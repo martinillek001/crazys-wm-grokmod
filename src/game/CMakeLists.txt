@@ -28,8 +28,7 @@ set(SCREENS_SRC
         screens/cScreenLoadGame.cpp
         screens/cScreenLoadGame.hpp
         screens/cScreenMainMenu.cpp
-        screens/cScreenMovieMaker.cpp
-        screens/cScreenMarketResearch.cpp
+        screens/cScreenRepertoire.cpp
         screens/cScreenNewGame.cpp
         screens/cScreenPreparingGame.cpp
         screens/cScreenPrison.cpp
@@ -64,6 +63,7 @@ set(SRC cEvents.cpp
         RivalDiplomacy.cpp
         Moneylender.cpp
         Establishment.cpp
+        Theatre.cpp
         TownLots.cpp
         Takeover.cpp
         CustomerDebts.cpp
@@ -202,7 +202,7 @@ add_executable(WhoreMasterTest EXCLUDE_FROM_ALL ${AllWmObjects} unittest.cpp ../
         TransferScreenTests.cpp
         MainMenuTests.cpp
         GalleryTests.cpp
-        MovieMakerTests.cpp
+        TheatreTests.cpp
         )
 target_link_libraries(WhoreMasterTest PUBLIC WmGameObjects)
 # the engine's widgets, for the tests of how lists look (ListBoxTests)
