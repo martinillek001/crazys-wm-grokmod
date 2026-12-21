@@ -44,8 +44,9 @@ namespace test_game {
             g_Game = IGame::CreateGame();
             g_Game->set_message_sink(sink);
             g_Game->NewGame([](std::string) {});
-            // stage 3b: the events of the factions would move the standings and the gold at random; the tests that
-            // are about them, and the measurements, turn them on
+            // stage 3b: the events of the factions (and, stage 4c, the incidents of the theatre) would move the
+            // standings, the gold and the casts at random; the tests that are about them, and the measurements, turn
+            // them on
             g_Game->town_events().enabled(false);
             auto& b = g_Game->buildings().AddBuilding(std::unique_ptr<cBuilding>(new sBrothel()));
             b.m_NumRooms = 20;

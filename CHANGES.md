@@ -93,6 +93,72 @@ Willingness, growth, performance and earnings of the jobs, as decided in the job
 * **Measurements.** `WhoreMasterTest -tc="measure the earnings curve of the jobs" --no-skip` prints the earnings of
   every brothel job at E, C and A; `WM_YIELD_WEEKS=50` runs the yield measurement over a year.
 
+## Rebuild, stage 4c: censorship and the incidents of the theatre
+The church and the city hall now watch the erotic plays, and four incidents bring the theatre to life, as the study of
+the theatre proposed (chapters "Cenzura" and "Události"). The overview of the genres and the tuning of the numbers come
+in stage 4d.
+
+### Censorship
+* **The church.** Each week a play of nudity is played (Burlesque, Tableaux Vivants) costs half a point of the church's
+  standing, a week of sex (Bacchanalia, Boudoir Play) two points. The weekly message says that the church preaches
+  against it. With the drift of the standings (5 % a week toward 0) a year of nudity settles near -10 (neutral) and a
+  year of sex near -38: hostile, so its sermons keep 10 % of the middle-class guests from the brothels. The study
+  reckoned about -100 for a year of Bacchanalia; it did not count the drift.
+* **The licence of the city hall** for the sex genres (150 gold a week they are played, as in stage 4a). The city hall
+  grants it from a standing of 0 when the player chooses such a play, and withdraws it when it turns hostile (-20).
+  Without it a sex play cannot be chosen, does not open, and the one running is not played: the theatre is dark, the
+  girls of the night have no work, the patrons mind it. The city hall grants it again from 0. The licence lapses when
+  no sex play is running or rehearsed.
+* The repertoire screen tells for each offer what the church minds and whether the city hall grants the licence (and
+  the standing it needs); **Rehearse This** is disabled when it does not. The plays say when they cannot be played.
+
+### The incidents
+After a week the theatre played one incident may come to the player, in a dialog with two or three options
+(`girl:theatre:incident`, `Resources/Scripts/TheatreEvents.lua`):
+* **The critic** of the town gazette comes to a premiere (75 %). His honest verdict is on the acting: a rave from a
+  cast of grade A, a fair review from C, a harsh one below; a play that opened less than 80 % rehearsed gets one
+  worse. A rave raises the interest of the town in the play by 15 % for its whole run and the fame of the theatre by 2;
+  a harsh review the opposite. The player can let the play speak for itself, invite him to dine with the lead (her
+  charisma and refinement win one step better, 10 to 90 %) or slip him 200 gold (he takes it at 70 % and writes one
+  step better; if not, he writes about the bribe: a harsh review and 3 fame more).
+* **A crystal cracks** over the stage. The lighting girl tames it at 20 % + 3/4 of her Magic (at most 95 %): the hall
+  takes it for part of the show (2 fame for the theatre and for her, and a point of Magic); if not, it bursts (20
+  health, an evening's takings refunded, 2 fame). Or the player stops the show: the evening is refunded and the
+  theatre loses 1 fame.
+* **An admirer** wants the most famous actress of the cast (fame 20 and more) for a night and offers 50 + 3 x (her fame
+  + beauty) gold. The player sells the night (she is asked at the willingness of sex; a slave can be forced; the gold
+  goes to the player), leaves it to her (from libido 60 she goes and keeps the gold), or sends him away (she is glad).
+* **Jealousy**: an actress of the cast who plays her genre 15 points better than the lead, or is 20 fame more famous,
+  wants the lead. The player gives it to her (the two swap their roles; she is happier, the old lead sadder), keeps the
+  cast (she is unhappy), or gives her the lead of the play in rehearsal.
+
+The critic comes to every premiere; the others come at 20 % a week when they fit, at least 4 weeks after the last one
+and 13 weeks after themselves. None comes in a week a patron asks the player something.
+
+The four incidents are the ones the study names. Its count of eight events included the two of the patrons (stage 4b);
+a theatre version of the preacher or the tax collector would repeat the events of the town (stage 3b), so there are no
+more.
+
+### Measured
+A year of each genre at fame 50, a fresh play every 12 weeks, the headless game taking the first option of each
+incident (the measurement `theatre measurement: censorship and the incidents`, run with `--no-skip`):
+* The church: 0 after a year of the clean genres, -9 to -10 of nudity, -34 to -38 of sex.
+* The critic came to 1 to 5 of the premieres. Casts of grade C and B got fair reviews (sometimes harsh when an
+  actress did not play), casts of grade A mostly raves.
+* The crystals cracked 1 to 4 times a year, an admirer came 0 to 2 times; jealousy never, as the measured casts are
+  alike.
+* The profit of the building with the incidents was within the noise of the run (-45 to +100 gold a week): the
+  refunds and the admirer's gold go through the player's gold, and the review moves only plays whose hall is not full.
+
+### Saves
+The licence and the weeks the incidents last came are saved with the theatre; a play keeps its review. The save
+format stays 10. A theatre of an older save that runs or rehearses a sex play keeps the licence it paid for.
+
+### Known limits
+* The admirer's night has no consequences of sex (pregnancy, diseases), like the sex genres on the stage (stage 4a).
+* The incidents come only when the random events of the town are on; the tests and measurements of other things turn
+  them off.
+
 ## Rebuild, stage 4b: the patrons of the theatre
 The theatre gets its patrons and the gifts of its audience, as the study of the theatre proposed: twenty patrons, each
 with a genre he loves, a type of actress he likes and one he cannot stand, and the grade he expects. They rate the

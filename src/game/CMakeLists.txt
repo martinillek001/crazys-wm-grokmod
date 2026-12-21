@@ -65,6 +65,7 @@ set(SRC cEvents.cpp
         Establishment.cpp
         Theatre.cpp
         TheatrePatrons.cpp
+        TheatreIncidents.cpp
         TownLots.cpp
         Takeover.cpp
         CustomerDebts.cpp

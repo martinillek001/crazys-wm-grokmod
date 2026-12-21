@@ -66,6 +66,7 @@ namespace theatre {
         double Pool;                ///< spectators a week it can draw at theatre fame 50 and full interest
         double Price;               ///< gold a ticket for a play that just meets the threshold
         int Licence;                ///< gold a week the city hall wants while it is played
+        int ChurchTenths;           ///< tenths of a point of the church's standing that a week of it costs
         double LightWeight;         ///< how much full lighting adds to the strength
         double Decay;               ///< the share of the interest lost each week of the run
         int MinRoles;
@@ -96,6 +97,15 @@ namespace theatre {
     constexpr int PREMIERE_FAME = 3;        ///< a premiere that fills the hall
     constexpr int SPECTATORS_PER_FAME = 400;    ///< an actress gains 1 fame with the chance spectators / this
 
+    // --- censorship (stage 4c) -----------------------------------------------------------------------------------
+    // A week of a genre costs the church's standing its ChurchTenths (nudity half a point, sex two). A sex genre needs
+    // the licence of the city hall (its Licence, a week it is played): the city hall grants it from LICENCE_FROM on,
+    // and withdraws it when it turns hostile; without it the play is not chosen, does not open and is not played.
+    constexpr int LICENCE_FROM = 0;
+    constexpr int LICENCE_WITHDRAWN_AT = -20;   ///< the standing of the city hall at which it takes the licence
+    /// The critic's review of the premiere (stage 4c) raises or lowers the interest of the town for the whole run.
+    constexpr double REVIEW_EFFECT = 0.15;
+
     /// A play of the repertoire: in the offers, rehearsed or running.
     struct sPlay {
         EGenre Genre = EGenre::FARCE;
@@ -107,6 +117,7 @@ namespace theatre {
         std::uint64_t Understudy = 0;       ///< steps in for an actress who does not play; 0 for nobody
         double Rehearsed = 0;       ///< percent, 0 to 100
         int Weeks = 0;              ///< weeks played
+        int Review = 0;             ///< the critic's review of its premiere: -1 a harsh one, 1 a rave, 0 none or fair
         int Spectators = 0;         ///< last week
         int Revenue = 0;            ///< last week
         int TotalSpectators = 0;
@@ -164,6 +175,7 @@ namespace theatre {
         double HeraldPerformance = -1;      ///< -1: no herald
         int Seats = START_SEATS;
         int Weeks = 0;                      ///< weeks the play ran before this one
+        int Review = 0;                     ///< the critic's review: the interest x (1 + REVIEW_EFFECT x review)
     };
 
     struct sShowResult {

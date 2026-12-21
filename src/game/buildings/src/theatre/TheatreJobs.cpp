@@ -101,12 +101,12 @@ namespace {
         }
 
         bool has_work(cGirlShift& shift, sTheatre& theatre) const override {
-            return shift.is_night_shift() ? theatre.current() != nullptr : theatre.next() != nullptr;
+            return shift.is_night_shift() ? theatre.playing() != nullptr : theatre.next() != nullptr;
         }
 
         void DoWork(cGirlShift& shift) const override {
             auto& theatre = cTheatreJob::theatre(shift);
-            const sPlay& play = shift.is_night_shift() ? *theatre.current() : *theatre.next();
+            const sPlay& play = shift.is_night_shift() ? *theatre.playing() : *theatre.next();
             theatre.record_director(shift.girl(), shift.performance());
             shift.add_text(shift.is_night_shift() ? "show" : "rehearsal", {{"play", play.Title}});
             shift.add_literal(" ");
@@ -123,13 +123,13 @@ namespace {
         }
 
         bool has_work(cGirlShift& shift, sTheatre& theatre) const override {
-            return !shift.is_night_shift() && theatre.current() != nullptr;
+            return !shift.is_night_shift() && theatre.playing() != nullptr;
         }
 
         void DoWork(cGirlShift& shift) const override {
             auto& theatre = cTheatreJob::theatre(shift);
             theatre.record_herald(shift.performance());
-            shift.add_text("work", {{"play", theatre.current()->Title}});
+            shift.add_text("work", {{"play", theatre.playing()->Title}});
             shift.add_literal(" ");
             add_performance_text(shift);
             shift.data().EventImage = EImageBaseType::ADVERTISE;
@@ -142,13 +142,13 @@ namespace {
         LightingJob() : cTheatreJob(JOB_LIGHTING, "Lighting.xml") {}
 
         bool has_work(cGirlShift& shift, sTheatre& theatre) const override {
-            return shift.is_night_shift() && theatre.current() != nullptr;
+            return shift.is_night_shift() && theatre.playing() != nullptr;
         }
 
         void DoWork(cGirlShift& shift) const override {
             auto& theatre = cTheatreJob::theatre(shift);
-            theatre.record_light(std::max(0, shift.performance()) / 100.0);
-            shift.add_text("work", {{"play", theatre.current()->Title}});
+            theatre.record_light(shift.girl(), std::max(0, shift.performance()) / 100.0);
+            shift.add_text("work", {{"play", theatre.playing()->Title}});
             shift.add_literal(" ");
             add_performance_text(shift);
             shift.data().EventImage = EImageBaseType::MAGIC;
@@ -161,14 +161,14 @@ namespace {
         StagehandJob() : cTheatreJob(JOB_STAGEHAND, "StageHand.xml") {}
 
         bool has_work(cGirlShift& shift, sTheatre& theatre) const override {
-            return !shift.is_night_shift() || theatre.current() != nullptr;
+            return !shift.is_night_shift() || theatre.playing() != nullptr;
         }
 
         void DoWork(cGirlShift& shift) const override {
             auto& theatre = cTheatreJob::theatre(shift);
             if (shift.is_night_shift()) {
                 theatre.record_sets(std::max(0, shift.performance()) / 100.0);
-                shift.add_text("sets", {{"play", theatre.current()->Title}});
+                shift.add_text("sets", {{"play", theatre.playing()->Title}});
                 shift.add_literal(" ");
                 add_performance_text(shift);
                 shift.data().EventImage = EImageBaseType::STAGEHAND;
@@ -235,7 +235,7 @@ namespace {
         }
 
         bool has_work(cGirlShift& shift, sTheatre& theatre) const override {
-            const sPlay* play = shift.is_night_shift() ? theatre.current() : theatre.next();
+            const sPlay* play = shift.is_night_shift() ? theatre.playing() : theatre.next();
             return play && play->in_cast(shift.girl().GetID());
         }
 
@@ -243,7 +243,7 @@ namespace {
             auto& theatre = cTheatreJob::theatre(shift);
             auto& girl = shift.girl();
             const bool night = shift.is_night_shift();
-            const sPlay& play = night ? *theatre.current() : *theatre.next();
+            const sPlay& play = night ? *theatre.playing() : *theatre.next();
             const int role = play.role_of(girl.GetID());
             const std::string part = role == 0 ? "the lead" : (role > 0 ? "a role" : "the understudy");
 

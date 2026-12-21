@@ -26,6 +26,8 @@
 #include "events.h"
 #include "Establishment.h"
 #include "Factions.h"
+#include "TownEvents.h"
+#include "CLog.h"
 #include "character/sGirl.h"
 #include "character/willingness.h"
 #include "buildings/cBuildingManager.h"
@@ -119,8 +121,19 @@ bool sTheatre::expand_hall() {
 
 // ---- the repertoire ---------------------------------------------------------------------------------------------
 
-void sTheatre::choose_offer(int index) {
-    if (index < 0 || index >= static_cast<int>(m_Offers.size())) return;
+bool sTheatre::may_choose(int index) const {
+    if (index < 0 || index >= static_cast<int>(m_Offers.size())) return false;
+    return !needs_licence(m_Offers[index]) || licence_available();
+}
+
+bool sTheatre::choose_offer(int index) {
+    if (!may_choose(index)) return false;
+    if (needs_licence(m_Offers[index]) && !m_Licensed) {
+        m_Licensed = true;
+        AddMessage("The city hall grants the theatre a licence for sex on the stage: " +
+                   std::to_string(m_Offers[index].info().Licence) + " gold each week such a play is played.",
+                   EVENT_SUMMARY);
+    }
     sPlay play = m_Offers[index];
     play.Cast.assign(play.Roles, 0);
     play.Understudy = 0;
@@ -128,10 +141,12 @@ void sTheatre::choose_offer(int index) {
     play.Weeks = 0;
     m_Next = std::move(play);
     m_Offers[index] = generate_play(m_Offers[index].Genre, g_Dice);
+    return true;
 }
 
 bool sTheatre::can_premiere() const {
-    return m_Next && m_Next->Rehearsed >= PREMIERE_FROM && !m_Next->Cast.empty() && m_Next->Cast[0] != 0;
+    return m_Next && m_Next->Rehearsed >= PREMIERE_FROM && !m_Next->Cast.empty() && m_Next->Cast[0] != 0 &&
+           may_play(*m_Next);
 }
 
 void sTheatre::premiere() {
@@ -192,10 +207,46 @@ void sTheatre::drop_missing_girls() {
 
 // ---- the week ---------------------------------------------------------------------------------------------------
 
+// ---- censorship ---------------------------------------------------------------------------------------------------
+
+namespace {
+    int city_hall() {
+        return g_Game ? g_Game->factions().standing(factions::EFaction::CITY_HALL) : 0;
+    }
+}
+
+bool sTheatre::licence_available() const {
+    return m_Licensed || city_hall() >= LICENCE_FROM;
+}
+
+void sTheatre::update_licence() {
+    const bool needed = (m_Current && needs_licence(*m_Current)) || (m_Next && needs_licence(*m_Next));
+    if (!needed) {
+        m_Licensed = false;
+        return;
+    }
+    const int standing = city_hall();
+    if (m_Licensed && standing <= LICENCE_WITHDRAWN_AT) {
+        m_Licensed = false;
+        AddMessage("The city hall has turned against you and withdraws the licence for sex on the stage. Such a play "
+                   "is not played until it grants the licence again (from a standing of " +
+                   std::to_string(LICENCE_FROM) + "; now " + std::to_string(standing) + ").", EVENT_WARNING);
+    } else if (!m_Licensed && standing >= LICENCE_FROM) {
+        m_Licensed = true;
+        AddMessage("The city hall grants the theatre the licence for sex on the stage again.", EVENT_GOODNEWS);
+    }
+}
+
 void sTheatre::OnBeginWeek() {
     drop_missing_girls();
+    update_licence();
     if (m_Next && m_Next->Rehearsed >= 100) {
-        premiere();
+        if (may_play(*m_Next)) {
+            premiere();
+        } else {
+            AddMessage(quoted(*m_Next) + " is learned, but it cannot open without the licence of the city hall.",
+                       EVENT_WARNING);
+        }
     }
     if (static_cast<int>(m_Offers.size()) != NUM_GENRES) {
         m_Offers = generate_offers(g_Dice);
@@ -216,6 +267,11 @@ void sTheatre::record_herald(double performance) {
     m_HeraldPerformance = std::max(m_HeraldPerformance, performance);
 }
 
+void sTheatre::record_light(const sGirl& girl, double points) {
+    m_LightPoints += points;
+    m_LightGirls.push_back(girl.GetID());
+}
+
 void sTheatre::record_rehearsal(const sGirl& actress) {
     m_Rehearsed[actress.GetID()] = learning(actress);
 }
@@ -234,6 +290,7 @@ void sTheatre::OnEndShift(bool is_night) {
     m_DirectorTempo = 0;
     m_DirectorBonus = 0;
     m_LightPoints = 0;
+    m_LightGirls.clear();
     m_SetPoints = 0;
     m_Rehearsed.clear();
     m_Played.clear();
@@ -291,6 +348,13 @@ void sTheatre::end_night() {
         patrons_week(false, {}, 0);
         return;
     }
+    if (!may_play(*m_Current)) {
+        AddMessage(quoted(*m_Current) + " was not played: the city hall has withdrawn the licence for sex on the "
+                   "stage. Rehearse another play, or win the city hall back.", EVENT_WARNING);
+        m_LastWeek.Suspended = true;
+        patrons_week(false, {}, 0);
+        return;
+    }
 
     sPlay& play = *m_Current;
     play.Cast.resize(play.Roles, 0);
@@ -342,6 +406,7 @@ void sTheatre::end_night() {
     in.HeraldPerformance = m_HeraldPerformance;
     in.Seats = m_Seats;
     in.Weeks = play.Weeks;
+    in.Review = play.Review;
     const sShowResult show = evaluate_show(in);
 
     m_Finance.theatre_income(show.Revenue);
@@ -382,10 +447,23 @@ void sTheatre::end_night() {
        << " its audience asks for.";
     if (licence > 0) ss << " The licence from the city hall cost " << licence << " gold.";
     if (show.Demand < show.Capacity * 0.5) ss << " The town is losing interest in it.";
+    // censorship: the church minds nudity and sex on the stage
+    const int church = play.info().ChurchTenths;
+    if (church > 0 && g_Game) {
+        g_Game->factions().change_tenths(factions::EFaction::CHURCH, -church,
+                                         play.info().Intensity >= 4 ? "sex on the stage" : "nudity on the stage");
+        ss << " The church preaches against it.";
+    }
     AddMessage(ss.str(), EVENT_SUMMARY);
+
+    m_LastWeek.Premiere = premiere_week;
+    m_LastWeek.Church = church;
+    m_LastWeek.Cast = role_players;
+    m_LastWeek.Lights = m_LightGirls;
 
     audience_gifts(role_players, show.Revenue);
     patrons_week(true, role_players, show.Quality);
+    week_incident();
 }
 
 // ---- the patrons and the gifts of the audience ------------------------------------------------------------------
@@ -683,6 +761,410 @@ namespace patrons {
 }
 }
 
+// ---- the incidents ----------------------------------------------------------------------------------------------
+
+namespace {
+    namespace ti = theatre::incidents;
+
+    /// the options of the incidents, by code
+    enum EOption : int {
+        OPT_HONEST = 0, OPT_DINNER, OPT_BRIBE,              // the critic
+        OPT_TAME, OPT_STOP,                                 // the crystals
+        OPT_SELL, OPT_HER_CHOICE, OPT_NOT_FOR_SALE,         // the admirer
+        OPT_GIVE_LEAD, OPT_KEEP_CAST, OPT_PROMISE_LEAD,     // the jealousy
+    };
+
+    sTheatre* theatre_with_incident() {
+        for (sTheatre* theatre : player_theatres()) {
+            if (theatre->incident().Kind != ti::EIncident::NONE) return theatre;
+        }
+        return nullptr;
+    }
+
+    /// Pays what the theatre owes the audience: from the gold, into debt if there is not enough.
+    void pay(int gold) {
+        if (gold <= 0 || !g_Game) return;
+        if (!g_Game->gold().misc_debit(gold)) g_Game->gold().fines(gold);
+    }
+
+    /// Whether she agrees to do something of this intensity; a slave who must obey goes at the cost of forcing her.
+    bool agrees(sGirl& girl, int level) {
+        willingness::sDemand demand;
+        demand.Level = level;
+        const auto result = willingness::evaluate(girl, demand);
+        if (willingness::is_forced(girl)) {
+            willingness::apply_forced_cost(girl, result);
+            return true;
+        }
+        return !g_Dice.percent(result.Chance);
+    }
+
+    const char* review_text(int verdict) {
+        switch (verdict) {
+            case 2:  return " The gazette calls it the event of the season: the town will want to see it.";
+            case 1:  return " The gazette finds it pleasant enough. The review changes nothing.";
+            default: return " The gazette tears it apart: fewer will come to see it.";
+        }
+    }
+}
+
+bool sTheatre::incident_fits(ti::EIncident incident) const {
+    if (!m_LastWeek.Played || !m_Current || m_LastWeek.Cast.empty()) return false;
+    const auto girl_of = [this](std::uint64_t id) -> const sGirl* {
+        return id ? girls().get_first_girl(has_id(id)) : nullptr;
+    };
+    const sGirl* lead = girl_of(m_LastWeek.Cast[0]);
+    switch (incident) {
+        case ti::EIncident::CRITIC:
+            return m_LastWeek.Premiere && lead;
+        case ti::EIncident::CRYSTALS:
+            for (auto id : m_LastWeek.Lights) if (girl_of(id)) return true;
+            return false;
+        case ti::EIncident::ADMIRER:
+            for (auto id : m_LastWeek.Cast) {
+                const sGirl* girl = girl_of(id);
+                if (girl && girl->fame() >= ti::ADMIRER_FAME) return true;
+            }
+            return false;
+        case ti::EIncident::JEALOUSY: {
+            if (!lead) return false;
+            const double lead_performance = theatre_role_performance(*lead, m_Current->Genre, true);
+            for (std::size_t role = 1; role < m_LastWeek.Cast.size(); ++role) {
+                const sGirl* girl = girl_of(m_LastWeek.Cast[role]);
+                if (girl && girl != lead && m_Current->role_of(girl->GetID()) > 0 &&
+                    ti::wants_the_lead(theatre_role_performance(*girl, m_Current->Genre, true), girl->fame(),
+                                       lead_performance, lead->fame())) {
+                    return true;
+                }
+            }
+            return false;
+        }
+        case ti::EIncident::NONE:
+            break;
+    }
+    return false;
+}
+
+bool sTheatre::start_incident(ti::EIncident incident) {
+    if (!incident_fits(incident)) return false;
+    ti::sPending p;
+    p.Kind = incident;
+    m_IncidentOptions.clear();
+    const auto girl_of = [this](std::uint64_t id) { return id ? girls().get_first_girl(has_id(id)) : nullptr; };
+    sGirl* lead = girl_of(m_LastWeek.Cast[0]);
+    switch (incident) {
+        case ti::EIncident::CRITIC:
+            p.Girl = lead->GetID();
+            p.Verdict = ti::critic_verdict(establishment::grade_of(2 * m_LastWeek.Show.Quality), m_Current->Rehearsed);
+            p.Chance = ti::dinner_chance(lead->charisma(), lead->refinement());
+            m_IncidentOptions = {OPT_HONEST, OPT_DINNER};
+            if (g_Game && g_Game->gold().ival() >= ti::CRITIC_BRIBE) m_IncidentOptions.push_back(OPT_BRIBE);
+            break;
+        case ti::EIncident::CRYSTALS: {
+            // the crystal under the least skilled hand cracks
+            sGirl* light = nullptr;
+            for (auto id : m_LastWeek.Lights) {
+                sGirl* girl = girl_of(id);
+                if (girl && (!light || girl->get_skill(SKILL_MAGIC) < light->get_skill(SKILL_MAGIC))) light = girl;
+            }
+            p.Girl = light->GetID();
+            p.Chance = ti::taming_chance(light->get_skill(SKILL_MAGIC));
+            p.Gold = static_cast<int>(std::lround(static_cast<double>(m_LastWeek.Show.Revenue) / EVENINGS));
+            m_IncidentOptions = {OPT_TAME, OPT_STOP};
+            break;
+        }
+        case ti::EIncident::ADMIRER: {
+            sGirl* admired = nullptr;
+            for (auto id : m_LastWeek.Cast) {
+                sGirl* girl = girl_of(id);
+                if (girl && girl->fame() >= ti::ADMIRER_FAME && (!admired || girl->fame() > admired->fame())) {
+                    admired = girl;
+                }
+            }
+            p.Girl = admired->GetID();
+            p.Gold = ti::admirer_offer(admired->fame(), admired->beauty());
+            m_IncidentOptions = {OPT_SELL, OPT_HER_CHOICE, OPT_NOT_FOR_SALE};
+            break;
+        }
+        case ti::EIncident::JEALOUSY: {
+            const double lead_performance = theatre_role_performance(*lead, m_Current->Genre, true);
+            sGirl* jealous = nullptr;
+            double best = 0;
+            for (std::size_t role = 1; role < m_LastWeek.Cast.size(); ++role) {
+                sGirl* girl = girl_of(m_LastWeek.Cast[role]);
+                if (!girl || girl == lead || m_Current->role_of(girl->GetID()) <= 0) continue;
+                const double performance = theatre_role_performance(*girl, m_Current->Genre, true);
+                if (!ti::wants_the_lead(performance, girl->fame(), lead_performance, lead->fame())) continue;
+                const double margin = std::max(performance - lead_performance,
+                                               static_cast<double>(girl->fame() - lead->fame()));
+                if (!jealous || margin > best) {
+                    jealous = girl;
+                    best = margin;
+                }
+            }
+            p.Girl = jealous->GetID();
+            p.Other = lead->GetID();
+            p.Chance = theatre_role_performance(*jealous, m_Current->Genre, true) >=
+                       lead_performance + ti::JEALOUSY_MARGIN ? 1 : 0;      // 1: she plays better, 0: more famous
+            p.NextPlay = m_Next.has_value();
+            m_IncidentOptions = {OPT_GIVE_LEAD, OPT_KEEP_CAST};
+            if (p.NextPlay) m_IncidentOptions.push_back(OPT_PROMISE_LEAD);
+            break;
+        }
+        case ti::EIncident::NONE:
+            return false;
+    }
+    m_Incident = p;
+    m_IncidentLog.came(incident, current_week());
+    g_LogFile.info("theatre", "Theatre incident: ", ti::key(incident));
+    if (sGirl* girl = girl_of(p.Girl)) girl->TriggerEvent(events::GIRL_THEATRE_INCIDENT);
+    return true;
+}
+
+void sTheatre::week_incident() {
+    if (!g_Game || !g_Game->town_events().enabled()) return;
+    if (!m_LastWeek.Played || m_Patrons.question().Kind != tp::EQuestion::NONE) return;
+    if (m_Incident.Kind != ti::EIncident::NONE) return;
+    const int week = current_week();
+    if (incident_fits(ti::EIncident::CRITIC)) {
+        if (g_Dice.percent(ti::CRITIC_CHANCE)) start_incident(ti::EIncident::CRITIC);
+        return;
+    }
+    std::vector<ti::EIncident> fitting;
+    for (ti::EIncident incident : ti::ALL) {
+        if (incident != ti::EIncident::CRITIC && m_IncidentLog.may_come(incident, week) && incident_fits(incident)) {
+            fitting.push_back(incident);
+        }
+    }
+    if (fitting.empty() || !g_Dice.percent(ti::CHANCE)) return;
+    start_incident(fitting[g_Dice.closed_uniform(0, static_cast<int>(fitting.size()) - 1)]);
+}
+
+std::string sTheatre::incident_text() const {
+    const auto name_of = [this](std::uint64_t id) {
+        const sGirl* girl = id ? girls().get_first_girl(has_id(id)) : nullptr;
+        return girl ? girl->FullName() : std::string("the actress");
+    };
+    const std::string title = m_Current ? quoted(*m_Current) : std::string("the play");
+    const std::string girl = name_of(m_Incident.Girl);
+    std::stringstream ss;
+    switch (m_Incident.Kind) {
+        case ti::EIncident::CRITIC:
+            ss << "The critic of the town gazette sat in the third row at the premiere of " << title << ". Tomorrow the "
+               << "town will read what he thought of it, and the town listens to him.";
+            break;
+        case ti::EIncident::CRYSTALS:
+            ss << "In the middle of " << title << " a crystal above the stage cracked and began to hum, louder and "
+               << "louder. " << girl << ", at the lights, looks at you.";
+            break;
+        case ti::EIncident::ADMIRER:
+            ss << "A gentleman who has not missed an evening of " << title << " sends " << girl << " roses and a note: "
+               << "he offers " << m_Incident.Gold << " gold for a night with her.";
+            break;
+        case ti::EIncident::JEALOUSY:
+            ss << girl << " storms into your office. "
+               << (m_Incident.Chance ? "She plays better than " + name_of(m_Incident.Other) +
+                                       ", and the whole cast knows it."
+                                     : "The town comes to see her, not " + name_of(m_Incident.Other) + ".")
+               << " She wants the lead of " << title << ".";
+            break;
+        case ti::EIncident::NONE:
+            break;
+    }
+    return ss.str();
+}
+
+std::string sTheatre::incident_option(int index) const {
+    if (index < 0 || index >= incident_options()) return {};
+    const auto name_of = [this](std::uint64_t id) {
+        const sGirl* girl = id ? girls().get_first_girl(has_id(id)) : nullptr;
+        return girl ? girl->FullName() : std::string("her");
+    };
+    switch (m_IncidentOptions[index]) {
+        case OPT_HONEST:        return "Let the play speak for itself";
+        case OPT_DINNER:        return "Invite him to dine with " + name_of(m_Incident.Girl) + " (" +
+                                       std::to_string(m_Incident.Chance) + "% she charms him)";
+        case OPT_BRIBE:         return "Slip him " + std::to_string(ti::CRITIC_BRIBE) + " gold for a kind word";
+        case OPT_TAME:          return "Let " + name_of(m_Incident.Girl) + " tame it (" +
+                                       std::to_string(m_Incident.Chance) + "% with her magic)";
+        case OPT_STOP:          return "Stop the show and refund the evening (" + std::to_string(m_Incident.Gold) +
+                                       " gold)";
+        case OPT_SELL:          return "Sell him the night (" + std::to_string(m_Incident.Gold) + " gold)";
+        case OPT_HER_CHOICE:    return "Leave it to her";
+        case OPT_NOT_FOR_SALE:  return "Tell him she is not for sale";
+        case OPT_GIVE_LEAD:     return "Give her the lead";
+        case OPT_KEEP_CAST:     return "Keep the cast as it is";
+        case OPT_PROMISE_LEAD:  return "Give her the lead of " + (m_Next ? quoted(*m_Next) : std::string("the next play"));
+        default:                return {};
+    }
+}
+
+std::string sTheatre::answer_incident(int choice) {
+    const ti::sPending p = m_Incident;
+    m_Incident = {};
+    if (choice < 0 || choice >= incident_options()) choice = 0;
+    const int option = incident_options() > 0 ? m_IncidentOptions[choice] : -1;
+    m_IncidentOptions.clear();
+    sGirl* girl = p.Girl ? girls().get_first_girl(has_id(p.Girl)) : nullptr;
+    if (!girl || !m_Current) return {};
+    const auto fame = [this](int change) {
+        m_Fame = static_cast<unsigned char>(std::max(0, std::min(100, static_cast<int>(m_Fame) + change)));
+    };
+    const std::string name = girl->FullName();
+    std::stringstream ss;
+
+    switch (option) {
+        // the critic: his verdict sets the review of the play
+        case OPT_HONEST:
+        case OPT_DINNER:
+        case OPT_BRIBE: {
+            int verdict = p.Verdict;
+            if (option == OPT_DINNER) {
+                girl->tiredness(ti::DINNER_TIREDNESS);
+                if (g_Dice.percent(p.Chance)) {
+                    verdict = std::min(2, verdict + 1);
+                    ss << name << " charms him over dinner.";
+                } else {
+                    ss << name << " does her best, but he has seen through charm before.";
+                }
+            } else if (option == OPT_BRIBE) {
+                if (g_Dice.percent(ti::BRIBE_TAKEN_CHANCE)) {
+                    pay(ti::CRITIC_BRIBE);
+                    verdict = std::min(2, verdict + 1);
+                    ss << "He pockets the " << ti::CRITIC_BRIBE << " gold with a bow.";
+                } else {
+                    verdict = 0;
+                    fame(ti::BRIBE_EXPOSED_FAME);
+                    ss << "He returns the purse, and the gazette tells the town that the theatre tried to buy its "
+                          "critic.";
+                }
+            } else {
+                ss << "He keeps his own counsel and writes what he saw.";
+            }
+            m_Current->Review = ti::review_of(verdict);
+            if (verdict == 2) fame(ti::REVIEW_FAME);
+            if (verdict == 0) fame(-ti::REVIEW_FAME);
+            ss << review_text(verdict);
+            if (verdict != 1) {
+                ss << " The interest of the town in " << quoted(*m_Current) << " is " << (verdict == 2 ? "+" : "-")
+                   << static_cast<int>(std::lround(REVIEW_EFFECT * 100)) << "% for its whole run, and the theatre "
+                   << (verdict == 2 ? "gains " : "loses ") << ti::REVIEW_FAME << " fame.";
+            }
+            break;
+        }
+
+        // the crystals
+        case OPT_TAME:
+            if (g_Dice.percent(p.Chance)) {
+                fame(ti::TAMED_FAME);
+                girl->fame(ti::TAMED_FAME);
+                girl->upd_skill(SKILL_MAGIC, 1);
+                ss << name << " sings the crystal quiet. Its light turns gold, and the hall applauds what it takes for "
+                      "part of the show. The theatre and " << name << " gain " << ti::TAMED_FAME << " fame.";
+            } else {
+                fame(ti::BURST_FAME);
+                girl->health(ti::BURST_HEALTH);
+                pay(p.Gold);
+                ss << "The crystal bursts. " << name << " is burned, the hall is in uproar and the evening is lost: "
+                   << "you refund " << p.Gold << " gold, and the theatre loses " << -ti::BURST_FAME << " fame.";
+            }
+            break;
+        case OPT_STOP:
+            fame(ti::STOPPED_FAME);
+            pay(p.Gold);
+            ss << "The audience goes home with its money back, " << p.Gold << " gold. Nobody is hurt, but the town "
+               << "talks: the theatre loses " << -ti::STOPPED_FAME << " fame.";
+            break;
+
+        // the admirer
+        case OPT_SELL:
+            if (!agrees(*girl, 4)) {
+                ss << name << " refuses to be sold like a girl of the street. The gentleman leaves disappointed.";
+                girl->AddMessage("${name} refused to spend the night with an admirer of the theatre.",
+                                 EImageBaseType::REFUSE, EVENT_NOWORK);
+                break;
+            }
+            if (g_Game) g_Game->gold().misc_credit(p.Gold);
+            girl->tiredness(ti::NIGHT_TIREDNESS);
+            girl->happiness(girl->libido() >= ti::NIGHT_LIBIDO ? 3 : -5);
+            ss << name << " spends the night with him, and you take his " << p.Gold << " gold.";
+            break;
+        case OPT_HER_CHOICE:
+            if (girl->libido() >= ti::OWN_CHOICE_LIBIDO) {
+                girl->m_Money += p.Gold;
+                girl->tiredness(ti::NIGHT_TIREDNESS);
+                girl->happiness(5);
+                ss << name << " goes to him, and keeps the " << p.Gold << " gold herself.";
+            } else {
+                girl->happiness(2);
+                ss << name << " sends him a polite note. She is flattered, and no more.";
+            }
+            break;
+        case OPT_NOT_FOR_SALE:
+            girl->happiness(3);
+            ss << "You send the gentleman away. " << name << " is glad of it.";
+            break;
+
+        // the jealousy
+        case OPT_GIVE_LEAD: {
+            sGirl* lead = p.Other ? girls().get_first_girl(has_id(p.Other)) : nullptr;
+            const int role = m_Current->role_of(girl->GetID());
+            if (role <= 0) break;
+            m_Current->cast(0, girl->GetID());
+            if (lead && lead != girl) {
+                m_Current->cast(role, lead->GetID());
+                lead->happiness(-ti::LEAD_HAPPINESS);
+            }
+            girl->happiness(ti::LEAD_HAPPINESS);
+            ss << name << " plays the lead from now on.";
+            if (lead) ss << " " << lead->FullName() << " takes her role, and does not speak to her.";
+            break;
+        }
+        case OPT_KEEP_CAST:
+            girl->happiness(ti::KEPT_HAPPINESS);
+            ss << name << " leaves slamming the door. She will play, but she will not forget it.";
+            break;
+        case OPT_PROMISE_LEAD: {
+            if (!m_Next) break;
+            const std::uint64_t old_lead = m_Next->Cast.empty() ? 0 : m_Next->Cast[0];
+            const int role = m_Next->role_of(girl->GetID());
+            const bool understudy = m_Next->Understudy == girl->GetID();
+            m_Next->cast(0, girl->GetID());
+            if (old_lead && old_lead != girl->GetID()) {
+                if (role > 0) m_Next->cast(role, old_lead);
+                else if (understudy) m_Next->Understudy = old_lead;
+            }
+            girl->happiness(ti::PROMISE_HAPPINESS);
+            ss << name << " will play the lead of " << quoted(*m_Next) << ". She is cast already, and content for now.";
+            break;
+        }
+        default:
+            break;
+    }
+    return ss.str();
+}
+
+namespace theatre {
+namespace incidents {
+    std::string script_text() {
+        sTheatre* theatre = theatre_with_incident();
+        return theatre ? theatre->incident_text() : std::string{};
+    }
+    int script_options() {
+        sTheatre* theatre = theatre_with_incident();
+        return theatre ? theatre->incident_options() : 0;
+    }
+    std::string script_option(int index) {
+        sTheatre* theatre = theatre_with_incident();
+        return theatre ? theatre->incident_option(index) : std::string{};
+    }
+    std::string script_answer(int choice) {
+        sTheatre* theatre = theatre_with_incident();
+        return theatre ? theatre->answer_incident(choice) : std::string{};
+    }
+}
+}
+
 // ---- the save ---------------------------------------------------------------------------------------------------
 
 void sTheatre::save_xml(tinyxml2::XMLElement& root) const {
@@ -694,6 +1176,8 @@ void sTheatre::save_xml(tinyxml2::XMLElement& root) const {
     auto& offers = PushNewElement(stage, "Offers");
     for (const auto& offer : m_Offers) offer.save(PushNewElement(offers, "Play"));
     m_Patrons.save(PushNewElement(stage, "Patrons"));
+    if (m_Licensed) stage.SetAttribute("Licensed", true);
+    m_IncidentLog.save(PushNewElement(stage, "Incidents"));
 }
 
 void sTheatre::load_xml(const tinyxml2::XMLElement& root) {
@@ -703,14 +1187,20 @@ void sTheatre::load_xml(const tinyxml2::XMLElement& root) {
     m_Offers.clear();
     m_Seats = START_SEATS;
     m_Patrons.load(nullptr);
+    m_IncidentLog.load(nullptr);
+    m_Licensed = false;
     if (const auto* stage = root.FirstChildElement("Stage")) {
         m_Patrons.load(stage->FirstChildElement("Patrons"));
+        m_IncidentLog.load(stage->FirstChildElement("Incidents"));
         m_Seats = std::max(START_SEATS, std::min(MAX_SEATS, stage->IntAttribute("Seats", START_SEATS)));
         if (const auto* el = stage->FirstChildElement("Current")) m_Current = sPlay::load(*el);
         if (const auto* el = stage->FirstChildElement("Next")) m_Next = sPlay::load(*el);
         if (const auto* offers = stage->FirstChildElement("Offers")) {
             for (const auto& el : IterateChildElements(*offers, "Play")) m_Offers.push_back(sPlay::load(el));
         }
+        // a theatre of stage 4a or 4b paid for the licence of its sex play without asking the city hall
+        const bool sex_play = (m_Current && needs_licence(*m_Current)) || (m_Next && needs_licence(*m_Next));
+        m_Licensed = stage->BoolAttribute("Licensed", sex_play && !stage->FirstChildElement("Incidents"));
     }
     // a theatre that was a film studio (save format 10) has no plays yet
     if (static_cast<int>(m_Offers.size()) != NUM_GENRES) m_Offers = generate_offers(g_Dice);

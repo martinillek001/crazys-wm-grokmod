@@ -24,6 +24,7 @@
 #include "buildings/cBuilding.h"
 #include "jobs/IBuildingShift.h"
 #include "Theatre.h"
+#include "TheatreIncidents.h"
 #include "TheatrePatrons.h"
 
 /**
@@ -60,7 +61,10 @@ struct sTheatre : public cBuilding
     theatre::sPlay* next() { return m_Next ? &*m_Next : nullptr; }
     const std::vector<theatre::sPlay>& offers() const { return m_Offers; }
     /// The offer becomes the next play; a play in rehearsal is dropped. The offer is replaced by a new one of its genre.
-    void choose_offer(int index);
+    /// False (and nothing changes) if the theatre cannot have the licence the play needs (stage 4c).
+    bool choose_offer(int index);
+    /// Whether the offer can be chosen: the licence of a sex genre is to be had.
+    bool may_choose(int index) const;
     /// Whether the next play can open now.
     bool can_premiere() const;
     /// The next play opens: it becomes the current play and the current one closes.
@@ -70,12 +74,23 @@ struct sTheatre : public cBuilding
     /// The actresses of the theatre: the girls on the Actress job.
     std::vector<sGirl*> actresses();
 
+    // --- censorship (stage 4c) -----------------------------------------------------------------------------------
+    /// Whether the theatre holds the licence of the city hall for the sex genres.
+    bool licensed() const { return m_Licensed; }
+    /// Whether the play needs the licence, and whether the theatre may play it now.
+    static bool needs_licence(const theatre::sPlay& play) { return play.info().Licence > 0; }
+    bool may_play(const theatre::sPlay& play) const { return !needs_licence(play) || m_Licensed; }
+    /// Whether the city hall would grant the licence now (or the theatre holds it).
+    bool licence_available() const;
+    /// The current play if it may be played (the night jobs have work), else nullptr.
+    const theatre::sPlay* playing() const { return m_Current && may_play(*m_Current) ? &*m_Current : nullptr; }
+
     // --- what the jobs report during a shift ---------------------------------------------------------------------
     /// Whether the shift running now (or the last one) is the night shift: the actress plays the current play then.
     bool night_shift() { return shift().IsNightShift(); }
     void record_director(const sGirl& director, double performance);
     void record_herald(double performance);
-    void record_light(double points) { m_LightPoints += points; }
+    void record_light(const sGirl& girl, double points);
     void record_sets(double points) { m_SetPoints += points; }
     void record_rehearsal(const sGirl& actress);
     void record_role(const sGirl& actress, double performance);
@@ -89,6 +104,11 @@ struct sTheatre : public cBuilding
         double Rehearsal = 0;           ///< percent the next play gained
         int PatronGifts = 0;            ///< what the patrons gave
         int AudienceGifts = 0;          ///< the theatre's half of the gifts of the audience
+        bool Premiere = false;          ///< the play opened this week
+        bool Suspended = false;         ///< the city hall withdrew the licence: the play was not played
+        int Church = 0;                 ///< tenths of a point of the church's standing the play cost
+        std::vector<std::uint64_t> Cast;    ///< who played each role (the lead first; 0 for nobody)
+        std::vector<std::uint64_t> Lights;  ///< the lighting girls who worked
     };
     const sWeekReport& last_week() const { return m_LastWeek; }
 
@@ -105,6 +125,19 @@ struct sTheatre : public cBuilding
     /// The player's answer to the question; returns what happens, for the player.
     std::string answer(bool yes);
 
+    // --- the incidents (stage 4c, TheatreIncidents.h) ------------------------------------------------------------
+    /// Whether the incident fits the last week of the theatre.
+    bool incident_fits(theatre::incidents::EIncident incident) const;
+    /// Prepares the incident and runs its script; false if it does not fit.
+    bool start_incident(theatre::incidents::EIncident incident);
+    const theatre::incidents::sPending& incident() const { return m_Incident; }
+    const theatre::incidents::cLog& incident_log() const { return m_IncidentLog; }
+    /// The words of the incident, its options, and the player's answer (what happens, for the player).
+    std::string incident_text() const;
+    int incident_options() const { return static_cast<int>(m_IncidentOptions.size()); }
+    std::string incident_option(int index) const;
+    std::string answer_incident(int choice);
+
 private:
     void end_day();
     void end_night();
@@ -118,6 +151,11 @@ private:
     void audience_gifts(const std::vector<std::uint64_t>& cast, int revenue);
     /// A new patron may offer to support the theatre, or a patron may invite his protégée.
     void maybe_ask(bool played);
+    /// The licence: withdrawn when the city hall turns hostile, granted again from LICENCE_FROM, lapsed without a sex
+    /// play.
+    void update_licence();
+    /// An incident may come after a week played.
+    void week_incident();
 
     int m_Seats = theatre::START_SEATS;
     std::optional<theatre::sPlay> m_Current;
@@ -130,12 +168,17 @@ private:
     double m_DirectorBonus = 0;
     double m_HeraldPerformance = -1;            ///< by day, used at night
     double m_LightPoints = 0;
+    std::vector<std::uint64_t> m_LightGirls;
     double m_SetPoints = 0;
     std::map<std::uint64_t, double> m_Rehearsed;    ///< actress -> her learning
     std::map<std::uint64_t, double> m_Played;       ///< actress -> her performance
 
     sWeekReport m_LastWeek;
     theatre::patrons::cBoard m_Patrons;
+    bool m_Licensed = false;
+    theatre::incidents::cLog m_IncidentLog;
+    theatre::incidents::sPending m_Incident;
+    std::vector<int> m_IncidentOptions;         ///< the options offered, by their codes (see cTheatre.cpp)
 };
 
 /// How well she plays a role of this genre (the performance of the Actress job for the genre).

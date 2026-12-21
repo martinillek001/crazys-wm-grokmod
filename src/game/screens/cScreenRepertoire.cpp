@@ -25,6 +25,7 @@
 #include "jobs/cJobManager.h"
 #include "Establishment.h"
 #include "IGame.h"
+#include "Factions.h"
 #include "TheatrePatrons.h"
 
 using namespace theatre;
@@ -113,7 +114,10 @@ void cScreenRepertoire::setup_callbacks() {
         const int sel = GetSelectedItemFromList(m_OffersList_id);
         if (sel < 0) return;
         sTheatre& th = *theatre();
-        th.choose_offer(sel);
+        if (!th.choose_offer(sel)) {
+            push_message("The city hall will not grant the licence for sex on the stage now.", COLOR_WARNING);
+            return;
+        }
         th.auto_cast(*th.next());
         m_ShowNext = true;
         init(false);
@@ -192,7 +196,9 @@ void cScreenRepertoire::update_plays() {
             ss << "\nLast week: " << play->Spectators << " of " << th.seats() * EVENINGS << " seats, " << play->Revenue
                << " gold. In all: " << play->TotalSpectators << " spectators, " << play->TotalRevenue << " gold.";
         }
-        if (play->info().Licence > 0) {
+        if (!th.may_play(*play)) {
+            ss << "\nThe city hall has withdrawn the licence: it is not played until the city hall grants it again.";
+        } else if (play->info().Licence > 0) {
             ss << "\nThe city hall wants " << play->info().Licence << " gold a week for the licence.";
         }
     } else {
@@ -206,6 +212,7 @@ void cScreenRepertoire::update_plays() {
         if (th.last_week().Rehearsal > 0) ss << " (+" << percent(th.last_week().Rehearsal) << " last week)";
         ss << ".\nIt can open from " << PREMIERE_FROM << "% and opens by itself at 100%.";
         if (!play->fully_cast()) ss << " Some roles have nobody.";
+        if (!th.may_play(*play)) ss << " It cannot open without the licence of the city hall.";
     } else {
         ss << "Nothing is in rehearsal.";
     }
@@ -239,9 +246,20 @@ void cScreenRepertoire::update_offer_text() {
     const sPlay& offer = th.offers()[sel];
     const sGenre& info = offer.info();
     std::stringstream ss;
-    ss << info.Description << " " << offer.Roles << " roles";
-    if (info.Licence > 0) ss << "; a licence of " << info.Licence << " gold a week";
-    ss << ".";
+    ss << info.Description << " " << offer.Roles << " roles.";
+    if (info.ChurchTenths > 0) {
+        ss << " The church minds it: " << (info.ChurchTenths % 10 ? std::to_string(info.ChurchTenths / 10) + "." +
+                                           std::to_string(info.ChurchTenths % 10)
+                                         : std::to_string(info.ChurchTenths / 10))
+           << " of its standing a week it is played.";
+    }
+    if (info.Licence > 0) {
+        const int standing = g_Game->factions().standing(factions::EFaction::CITY_HALL);
+        ss << " It needs a licence of the city hall, " << info.Licence << " gold a week: ";
+        if (th.licensed()) ss << "the theatre holds it.";
+        else if (th.licence_available()) ss << "the city hall grants it (standing " << standing << ").";
+        else ss << "the city hall grants it only from a standing of " << LICENCE_FROM << ", now " << standing << ".";
+    }
     if (const sPlay* next = th.next()) {
         ss << " Rehearsing it drops " << quoted(*next);
         if (next->Rehearsed > 0) ss << ", " << percent(next->Rehearsed) << " learned";
@@ -341,7 +359,7 @@ void cScreenRepertoire::update_cast() {
 void cScreenRepertoire::update_buttons() {
     sTheatre& th = *theatre();
     DisableWidget(m_PremiereBtn_id, !th.can_premiere());
-    DisableWidget(m_ChooseBtn_id, GetSelectedItemFromList(m_OffersList_id) < 0);
+    DisableWidget(m_ChooseBtn_id, !th.may_choose(GetSelectedItemFromList(m_OffersList_id)));
     DisableWidget(m_ShowCurrentBtn_id, !th.current() || !m_ShowNext);
     DisableWidget(m_ShowNextBtn_id, !th.next() || m_ShowNext);
     const sPlay* play = shown_play();
