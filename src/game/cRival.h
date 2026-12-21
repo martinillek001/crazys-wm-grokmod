@@ -24,6 +24,7 @@
 #include "cNameList.h"
 #include "cEvents.h"
 #include "Establishment.h"
+#include "Districts.h"
 #include <vector>
 #include <memory>
 #include <functional>
@@ -73,7 +74,9 @@ public:
     int m_NumGangs = 3;
     int m_NumGirls = 8;
     int m_Gold = 5000;
-    int m_BusinessesExtort = 0;
+    districts::Counts m_Businesses{};   ///< stage 3c: the businesses the rival extorts, by district
+    /// All the businesses the rival extorts.
+    int businesses() const { return districts::total(m_Businesses); }
     int m_BribeRate = 0;
     int m_Influence = 0;    // based on the bribe rate this is the percentage of influence you have
     ERivalRelation m_Relation = ERivalRelation::NEUTRAL;
@@ -90,7 +93,9 @@ public:
     {
     }
 
-    void Update(int& NumPlayerBussiness);
+    /// The rivals' week. Stage 3c: what they take from the player comes out of `player`, the player's businesses by
+    /// district.
+    void Update(districts::Counts& player);
     cRival* GetRandomRival(std::function<bool(const cRival&)> predicate={});
     cRival* GetRandomRivalWithGangs();
     cRival* GetRandomRivalWithBusinesses();

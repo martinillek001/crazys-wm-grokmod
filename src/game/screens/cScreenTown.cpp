@@ -40,6 +40,7 @@
 #include "cRival.h"
 #include "Takeover.h"
 #include "TownLots.h"
+#include "Districts.h"
 #include "Establishment.h"
 #include "cTaxes.h"
 #include "character/cGirlPool.h"
@@ -101,7 +102,7 @@ namespace {
         ACT_MANAGE, ACT_GIRLS, ACT_SETUP, ACT_MAKE_ACTIVE, ACT_BUY, ACT_OPEN, ACT_WALK,
         ACT_DEPOSIT, ACT_WITHDRAW, ACT_BORROW, ACT_REPAY, ACT_GIVE_SLAVES, ACT_GIVE_BUILDING, ACT_BRIBE, ACT_STOP_BRIBES,
         ACT_DONATE_50, ACT_DONATE_200, ACT_DONATE_500, ACT_PAPERS,
-        ACT_WAR, ACT_PEACE, ACT_BUYOUT, ACT_GUARD_BRIBE, ACT_STOP_GUARD_BRIBE
+        ACT_WAR, ACT_PEACE, ACT_BUYOUT, ACT_GUARD_BRIBE, ACT_STOP_GUARD_BRIBE, ACT_EXTORT_HERE
     };
 
     /// Stage 2c: the slaves the moneylender takes against the debt (the ones who live in a building), dearest first.
@@ -336,7 +337,7 @@ namespace {
         add_fact("Rooms", std::to_string(rival.m_Rooms));
         add_fact("Girls", about(rival.m_NumGirls));
         add_fact("Gangs", std::to_string(rival.m_NumGangs), rival.m_NumGangs > 0 ? WARNING : GAIN);
-        add_fact("Businesses", std::to_string(rival.m_BusinessesExtort));
+        add_fact("Businesses", std::to_string(rival.businesses()));
         add_fact("Gold", purse(rival), rival.m_InTrouble ? GAIN : TEXT_100);
         if (rival.m_InTrouble) add_fact("Price", with_thousands(price) + " gold", why_not.empty() ? GAIN : LOSS);
 
@@ -354,7 +355,88 @@ namespace {
     }
 }
 
+namespace {
+    /// Stage 3c: the card of a district: who holds what there, what a business pays, and the extortion.
+    sTownLotInfo district_info(districts::EDistrict district) {
+        using districts::EDistrict;
+        sTownLotInfo info;
+        auto add_fact = [&](std::string label, std::string value, sColor color = TEXT_100) {
+            info.facts.push_back(sTownFact{std::move(label), std::move(value), color});
+        };
+        const auto& data = districts::data(district);
+        const auto& gangs = g_Game->gang_manager();
+        const bool target = gangs.extortion_target() == district;
+        info.state = ETownLotState::SERVICE;
+        info.icon = "flag";
+        switch (district) {
+            case EDistrict::ROSE_STREET: info.medallion = "brothel"; break;
+            case EDistrict::MARKET:      info.medallion = "shop"; break;
+            case EDistrict::UPPER_TOWN:  info.medallion = "town_hall"; break;
+            case EDistrict::LOWER_TOWN:  info.medallion = "city_gate"; break;
+        }
+        info.title = data.Name;
+        info.type = "District";
+        info.status = target ? "Your gangs extort here" : "";
+        info.marked = target;
+        info.lock_text = districts::control_text(district);
+        switch (district) {
+            case EDistrict::ROSE_STREET:
+                info.description = "The brothel street, where all the brothels stand. Whoever holds more than half of "
+                                   "a district gets its brothels' guests: 10% more for their own, 10% fewer for the "
+                                   "others'.";
+                break;
+            case EDistrict::MARKET:
+                info.description = "Shops, the bank and the casino. Plain businesses: they pay 10 gold a week, and only "
+                                   "the guard minds the rackets.";
+                break;
+            case EDistrict::UPPER_TOWN:
+                info.description = "The city hall and the rich. A business pays twice as much, but the guard notices "
+                                   "twice as much, and the nobility minds: a point a week for every 25 businesses you "
+                                   "hold here.";
+                break;
+            case EDistrict::LOWER_TOWN:
+                info.description = "The prison, the slave market and the poor. A business pays half, and the guard "
+                                   "notices half. Whoever holds more than half of it gets its poor: your recruiting "
+                                   "gangs find 2 more men.";
+                break;
+        }
+
+        const int size = data.Businesses;
+        const int yours = gangs.businesses(district);
+        add_fact("Yours", std::to_string(yours) + " of " + std::to_string(size),
+                 districts::player_majority(district) ? GAIN : TEXT_100);
+        add_fact("Free", std::to_string(districts::free_businesses(district)));
+        for (const auto& rival : g_Game->rivals().GetRivals()) {
+            const int theirs = districts::at(rival->m_Businesses, district);
+            if (theirs <= 0) continue;
+            add_fact(rival->m_Name, std::to_string(theirs), theirs >= districts::majority(district) ? LOSS : TEXT_100);
+        }
+        add_fact("A business pays", std::to_string(data.Income) + " gold a week");
+        add_fact("The guard notices",
+                 data.SuspicionPercent > 100 ? "Twice as much" : (data.SuspicionPercent < 100 ? "Half as much" : "As usual"),
+                 data.SuspicionPercent > 100 ? WARNING : TEXT_100);
+        add_fact("Majority", std::to_string(districts::majority(district)) + " businesses");
+
+        info.actions.push_back(action(ACT_EXTORT_HERE, target ? "Your gangs extort here" : "Extort here", "Enter",
+                                      SDLK_1, !target));
+        return info;
+    }
+}
+
 sTownLotInfo cScreenTown::lot_info(const sTownLot& lot) const
+{
+    // stage 3c: the label of a district
+    districts::EDistrict district;
+    if (districts::of_label(lot.name, district)) return district_info(district);
+    sTownLotInfo info = building_info(lot);
+    // and the district of every building in the town
+    if (info.state != ETownLotState::HIDDEN && districts::of_lot(lot.name, district)) {
+        info.facts.push_back(sTownFact{"District", districts::name(district), TEXT_100});
+    }
+    return info;
+}
+
+sTownLotInfo cScreenTown::building_info(const sTownLot& lot) const
 {
     sTownLotInfo info;
     const int slot = slot_of(lot.name);
@@ -657,6 +739,15 @@ void cScreenTown::on_lot_action(const sTownLot& lot, int act)
         case ACT_BUY:
             if (slot >= 0) buy_building(slot, lot.name);
             return;
+        case ACT_EXTORT_HERE: {
+            districts::EDistrict district;
+            if (!districts::of_label(lot.name, district)) return;
+            g_Game->gang_manager().extortion_target(district);
+            push_notice(std::string("Your gangs on Acquire territory now extort ") + districts::in(district) + ".",
+                        COLOR_POSITIVE);
+            m_Map->Refresh();
+            return;
+        }
         case ACT_WAR:
             if (!rival) return;
             g_Game->rivals().declare_war(*rival);

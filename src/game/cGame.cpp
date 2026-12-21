@@ -25,6 +25,7 @@
 #include "Moneylender.h"
 #include "CustomerDebts.h"
 #include "Factions.h"
+#include "Districts.h"
 #include "Patrons.h"
 #include "TownEvents.h"
 #include "sConfig.h"
@@ -581,7 +582,11 @@ void cGame::NextWeek()
         factions().change_tenths(factions::EFaction::GUARD, factions::street_crime_tenths(street), "crimes in town");
     }
     player().new_suspicion_week();
-    player().suspicion(law::racket_suspicion(gang_manager().GetNumBusinessExtorted()), "your rackets");
+    // stage 3c: the guard notices the rackets in Upper Town twice and those in Lower Town half, and the nobility minds
+    // the rackets in Upper Town
+    player().suspicion(law::racket_suspicion(districts::suspicion_weight(gang_manager().businesses())), "your rackets");
+    factions().change_tenths(factions::EFaction::NOBILITY, districts::nobility_tenths(gang_manager().businesses()),
+                             "your rackets in Upper Town");
     if (player().suspicion() > law::RAID_THRESHOLD) CheckRaid();
     else factions().raid_warned(false);
     {
@@ -602,9 +607,11 @@ void cGame::NextWeek()
                << " over to you as a debt slave to clear his debt. She waits in your dungeon.\n";
             girl->AddMessage("${name}'s father could not pay his debt to you so he gave her to you as a debt slave.", EImageBaseType::PROFILE, EVENT_DUNGEON);
             dungeon().AddGirl(std::move(girl), DUNGEON_NEWSLAVE);
-            gang_manager().NumBusinessExtorted(-1);
+            gang_manager().lose_businesses(1);
+            num_businesses_extortet = gang_manager().GetNumBusinessExtorted();
         }
-        int gained_gold = num_businesses_extortet * INCOME_BUSINESS;
+        // stage 3c: a business pays by its district
+        int gained_gold = districts::income(gang_manager().businesses());
         ss << "You gain " << gained_gold << " gold from the " << num_businesses_extortet << " businesses under your control.\n";
         gold().extortion(gained_gold);
         push_message(ss.str(), COLOR_POSITIVE);

@@ -114,11 +114,16 @@ std::string gang_mission_notes(int mission) {
     switch (mission) {
         case MISS_EXTORTION:
         {
+            // stage 3c: in the district picked on the town map
+            const auto district = gangs.extortion_target();
             std::string note = "Each business under your control pays you every week. You control " +
-                               std::to_string(gangs.GetNumBusinessExtorted()) + ".";
+                               std::to_string(gangs.GetNumBusinessExtorted()) + ". Your gangs extort " +
+                               districts::in(district) + " (" + std::to_string(gangs.businesses(district)) + " of " +
+                               std::to_string(districts::data(district).Businesses) +
+                               " are yours); pick the district on the town map.";
             // stage 3a: at war, extortion takes the enemy's businesses first
             if (const cRival* enemy = g_Game->rivals().enemy()) {
-                note += " At war, they take the businesses of " + enemy->m_Name + " first.";
+                note += " At war, they take the businesses of " + enemy->m_Name + " there first.";
             }
             return note;
         }

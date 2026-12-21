@@ -26,6 +26,13 @@ import numpy as np
 from PIL import Image
 
 TILE = 1024
+# stage 3c: where the label of each district stands on the map (map pixels at zoom 1), on a street of the district
+DISTRICT_LABELS = {
+    "district_rose": (2860, 915),
+    "district_market": (2400, 1080),
+    "district_upper": (2800, 1380),
+    "district_lower": (1980, 1520),
+}
 JPEG_QUALITY = 86
 SPRITE_SCALE = 0.5   # lod50 against the full render
 OPAQUE = 250         # alpha of the building itself; the baked shadow is far below this
@@ -81,6 +88,12 @@ def main():
             "name": name, "kind": lot["kind"], "origin": lot["origin_px"], "sort_y": lot["sort_y"],
             "anchor": anchor, "aura": aura, "height": building_height(sprite, anchor[1]),
             "polygon": lot["click_polygon_px"],
+        })
+    # stage 3c: the labels of the districts, on the streets of this layout; they have no building, so no sprite
+    for name, (x, y) in DISTRICT_LABELS.items():
+        lots.append({
+            "name": name, "kind": "district", "origin": [x, y], "sort_y": y, "anchor": [0, 0], "aura": False,
+            "height": 0, "polygon": [[x - 2, y], [x, y + 1], [x + 2, y], [x, y - 1]],
         })
     lots.sort(key=lambda lot: lot["sort_y"])
 

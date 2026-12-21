@@ -93,6 +93,59 @@ Willingness, growth, performance and earnings of the jobs, as decided in the job
 * **Measurements.** `WhoreMasterTest -tc="measure the earnings curve of the jobs" --no-skip` prints the earnings of
   every brothel job at E, C and A; `WM_YIELD_WEEKS=50` runs the yield measurement over a year.
 
+## Rebuild, stage 3c (part 1): the districts
+The first step of stage 3c, from the study "districts and diplomacy (without the map)" (21 December): the town's 250
+businesses now belong to four districts, on today's map. The new map comes at the end of the rebuild and will only
+move the districts' labels.
+
+### Four districts
+| District | Lots | Businesses | A business pays | The guard notices | Who minds | With more than half |
+|---|---|---|---|---|---|---|
+| Rose Street | the brothel street, every brothel of today's map | 40 | 10 a week | as before | the rivals, at home here | +10% guests for the holder's brothels here, -10% for everyone else's |
+| Market | casino, moneylender, shop, clinic | 80 | 10 a week | as before | | |
+| Upper Town | mayor's office, studio | 50 | 20 a week | twice as much | the nobility: -1 a week for each 25 businesses | |
+| Lower Town | prison, slave market, gate, arena | 80 | 5 a week | half as much | | your recruiting gangs find 2 more men |
+
+* All of the town pays 2,600 gold a week (the one pool paid 2,500) and is noticed at 10 suspicion a week (as
+  before). Taking a free business brings two weeks of its pay at once (40 in Upper Town, 10 in Lower Town).
+* Upper Town is the rich ground and the nobility's: holding all of it costs 2 a week with the nobility, which settles
+  at -40 (hostile). One content patron (+2 a week) makes up for it.
+* The farm and your house stand outside the walls, in no district.
+* The guests go by the district a brothel stands in: whoever holds more than half of a district gets 10% more
+  customers at its brothels there, and everyone else's brothels there get 10% fewer. On today's map every brothel
+  stands in Rose Street, so only Rose Street has guests to give; the new map can put the player and the rivals in
+  different districts without a change to the rules.
+
+### Where your gangs extort
+All gangs on Acquire territory extort in one district, which you pick on the town map: each district has a label on
+a street, with who holds it ("Yours 12 of 80", "Held by you", "Held by Rook"); a click opens its card (who holds how
+many, what a business pays, how much the guard notices, the majority) and **Extort here** sends the gangs there. A
+new game and an older save start in the Market. The card of every building says its district.
+* In the district, the gangs take the businesses of the rival you are at war with first, then the free ones, then
+  those of the rival who holds the most there. A week of extortion is 1 suspicion, 2 in Upper Town.
+* What the rivals take from you, or burn, comes from the districts where you hold the most.
+
+### The rivals in the districts
+* A rival is at home in the district of its brothel, Rose Street for all of them on today's map.
+* A rival extorts the free businesses of a district picked by how much it wants it (for each business: Rose Street,
+  the Market and Lower Town 2, Upper Town 1, and three times as much at home, so Rose Street 6 today) and starts with
+  its businesses spread the same way.
+* Once its home district has no free business left, 40% of a rival's extortion goes there anyway and takes a
+  business from whoever holds it, another rival or you (your guards defend it as any territory).
+* The rival that holds its home district gets 10% more for its girls; a rival whose home is held by someone else,
+  you or another rival, gets 10% less.
+* **Measured** (`-tc="districts measurement*" --no-skip`, a passive year with the four rivals of a new game, 32
+  runs): the rivals start with about 24 / 22 / 7 / 21 businesses in Rose Street / Market / Upper Town / Lower Town and
+  hold about 35 / 45 / 18 / 47 after a year. No rival takes Rose Street within the year (the best holds 13 of its 40
+  on average, 17 at most): four rivals share it, so a single one gets more than half only after the others have lost
+  theirs, to you or to each other. The study's target (a rival takes it in 5 to 20% of the passive years) is not met;
+  the full measurement of stage 3c comes with diplomacy. Measured again with the home districts: the same within the
+  noise (35 / 47 / 16 / 46 after a year, a rival took Rose Street in 1 of 32 years, in week 50).
+
+### Saves
+Save format 8: the businesses of the player and of each rival are split over the districts by their sizes (40 / 80 /
+50 / 80 of 250), so that nothing is gained or lost; a player who had businesses is told how they were spread.
+
 ## Rebuild, stage 3b (part 4): the events of the factions
 The fifth step of stage 3b, from the study "factions, patrons and districts" (21 December): the town now comes to the
 player with events of its factions, the skeletons of the quests and missions are gone, and the measurement closes the

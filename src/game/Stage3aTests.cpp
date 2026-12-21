@@ -141,15 +141,19 @@ TEST_CASE("stage 3a: war with a rival") {
     }
     SUBCASE("extortion takes the enemy's businesses first, even while free ones are left") {
         rivals().declare_war(small);
-        REQUIRE(rivals().GetNumBusinesses() + g_Game->gang_manager().GetNumBusinessExtorted() < TOWN_NUMBUSINESSES);
+        // stage 3c: in the district where the gangs extort
+        small.m_Businesses = districts::Counts{0, 10, 0, 0};
+        big.m_Businesses = districts::Counts{0, 10, 0, 0};
+        g_Game->gang_manager().extortion_target(districts::EDistrict::MARKET);
+        REQUIRE(districts::free_businesses(districts::EDistrict::MARKET) > 0);
         cMissionExtortion extortion;
-        for (int i = 0; i < 20 && small.m_BusinessesExtort > 0; ++i) {
+        for (int i = 0; i < 20 && small.businesses() > 0; ++i) {
             sGang gang = strong_gang();
             extortion.run(gang);
         }
-        CHECK(small.m_BusinessesExtort == 0);
-        CHECK(big.m_BusinessesExtort == 10);
-        CHECK(g_Game->gang_manager().GetNumBusinessExtorted() >= 10);
+        CHECK(small.businesses() == 0);
+        CHECK(big.businesses() == 10);
+        CHECK(g_Game->gang_manager().businesses(districts::EDistrict::MARKET) >= 10);
     }
     SUBCASE("war ends the protection of the first weeks") {
         CHECK(rivals().player_safe());
@@ -468,7 +472,7 @@ TEST_CASE("stage 3a measurement: rivals over two years, and how long a takeover 
                     std::printf("w%3d %-22s %-9s gold %6d line %5d girls %2d/%2d gangs %d biz %2d bribe %4d%s\n", week,
                                 e->m_Name.c_str(), establishment::class_data(e->m_Class).Name, e->m_Gold,
                                 e->trouble_line(), e->m_NumGirls, e->m_Rooms, e->m_NumGangs,
-                                e->m_BusinessesExtort, e->m_BribeRate, e->m_InTrouble ? "  TROUBLE" : "");
+                                e->businesses(), e->m_BribeRate, e->m_InTrouble ? "  TROUBLE" : "");
                 }
             }
             if (week <= 52) {

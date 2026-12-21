@@ -106,6 +106,7 @@ namespace {
         if (text == "brothel") return ETownLotKind::BROTHEL;
         if (text == "ownable") return ETownLotKind::OWNABLE;
         if (text == "home") return ETownLotKind::HOME;
+        if (text == "district") return ETownLotKind::DISTRICT;
         return ETownLotKind::SERVICE;
     }
 
@@ -436,6 +437,16 @@ void cTownMap::load() {
         }
     }
     for (const auto& lot : m_Layout.lots) {
+        // stage 3c: a district has only its label
+        if (lot.kind == ETownLotKind::DISTRICT) {
+            m_Images->sprites.emplace_back();
+            m_Images->masks.emplace_back();
+            m_Images->mask_w.push_back(0);
+            m_Images->mask_h.push_back(0);
+            m_Images->aura_owned.emplace_back();
+            m_Images->aura_free.emplace_back();
+            continue;
+        }
         cSurface sprite = load_image("sprite_" + lot.name + ".png", true);
         // where the building itself is, so that a click hits what is seen
         std::vector<std::uint8_t> mask;
@@ -699,9 +710,48 @@ void cTownMap::draw_badges(const std::vector<ETownBadge>& badges, int cx, int bo
     }
 }
 
+void cTownMap::draw_district_label(int index) {
+    const sTownLot& lot = m_Layout.lots[index];
+    const sTownLotInfo& info = m_Infos[index];
+    cUIKit& kit = window_manager().GetUIKit();
+    const float scale = theme().ui_scale();
+    const bool focus = index == m_Hovered || index == m_Selected;
+    // the name on a plate, and under it a tag with who holds the district
+    cSurface& name = text(info.title, *m_PlateFont, focus ? WHITE : TEXT_100);
+    cSurface& holder = text(info.lock_text, *m_SmallFont, TEXT_300);
+    const int icon = px(PLATE_ICON);
+    const int pad = px(PLATE_PAD);
+    const int width = pad + icon + px(6) + (name ? name.GetWidth() : 0) + pad;
+    const int height = px(PLATE_H);
+    SDL_FPoint at = m_Camera.ToScreen(lot.x, lot.y);
+    const int x = (int)std::lround(at.x) - width / 2;
+    const int y = (int)std::lround(at.y) - height;
+    if (const cNineSlice& plate = kit.get("nameplate_civic")) plate.Draw(x, y, width, height, scale);
+    const int mid = y + height / 2;
+    if (const cSurface& flag = kit.icon("flag")) {
+        flag.DrawTinted(x + pad, mid - icon / 2, icon, icon, info.marked ? BRASS : TEXT_300);
+    }
+    if (name) name.DrawSurface(x + pad + icon + px(6), mid - name.GetHeight() / 2);
+    SDL_Rect area{x, y, width, height};
+    if (holder) {
+        const int tag_w = px(10) + holder.GetWidth() + px(10);
+        const int tag_x = x + width / 2 - tag_w / 2;
+        const int tag_y = y + height - px(4);
+        if (const cNineSlice& tag = kit.get("lock_tag")) tag.Draw(tag_x, tag_y, tag_w, px(TAG_H), scale);
+        holder.DrawSurface(tag_x + px(10), tag_y + (px(TAG_H) - holder.GetHeight()) / 2);
+        SDL_Rect tag{tag_x, tag_y, tag_w, px(TAG_H)};
+        SDL_UnionRect(&area, &tag, &area);
+    }
+    m_LabelRects[index] = area;
+}
+
 void cTownMap::draw_label(int index) {
     const sTownLot& lot = m_Layout.lots[index];
     const sTownLotInfo& info = m_Infos[index];
+    if (lot.kind == ETownLotKind::DISTRICT) {
+        draw_district_label(index);
+        return;
+    }
     cUIKit& kit = window_manager().GetUIKit();
     const float scale = theme().ui_scale();
     const bool locked = info.state == ETownLotState::LOCKED;

@@ -83,6 +83,8 @@ private:
     void give_slaves();
     void give_building();
     void on_lot_action(const sTownLot& lot, int action);
+    /// The card of a building, a rival's brothel or a place of the town (lot_info adds its district).
+    sTownLotInfo building_info(const sTownLot& lot) const;
     bool widget_at(int x, int y) const;
     void update_viewport();
     // fresh numbers on the map and the walk button, without closing the card

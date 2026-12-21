@@ -5,6 +5,7 @@
  * environment variable WM_UI_SHOTS is set to a folder, screenshots are written there.
  */
 
+#include "Districts.h"
 #include <cmath>
 #include <cstdlib>
 #include <fstream>
@@ -51,7 +52,8 @@ TEST_CASE("the town map layout") {
     CHECK(layout.height == 2720);
     CHECK(layout.rows * layout.tile_size >= layout.height);
     CHECK(layout.cols * layout.tile_size >= layout.width);
-    REQUIRE(layout.lots.size() == 19);
+    // stage 3c: 19 buildings and the labels of the 4 districts
+    REQUIRE(layout.lots.size() == 23);
 
     // every place of the old town screen has its building
     for (const char* name : {"golden_rose", "brothel_2", "brothel_3", "brothel_4", "brothel_5", "brothel_6", "brothel_7",
@@ -69,6 +71,15 @@ TEST_CASE("the town map layout") {
         }
         // the plot is around the point where the building stands
         CHECK(point_in_polygon(lot.polygon, lot.x, lot.y + 20));
+    }
+    // stage 3c: the labels of the districts have no building
+    for (const char* name : {"district_rose", "district_market", "district_upper", "district_lower"}) {
+        CAPTURE(name);
+        const int index = layout.index_of(name);
+        REQUIRE(index >= 0);
+        CHECK(layout.lots[index].kind == ETownLotKind::DISTRICT);
+        districts::EDistrict district;
+        CHECK(districts::of_label(name, district));
     }
     CHECK(layout.lots[layout.index_of("bank")].kind == ETownLotKind::SERVICE);
     CHECK(layout.lots[layout.index_of("brothel_2")].kind == ETownLotKind::BROTHEL);
@@ -278,6 +289,12 @@ namespace {
             window_manager().OnKeyEvent(sym, false);
         }
         void finish_zoom() { map().camera().Update(SDL_GetTicks() + 10000); }
+        /// Draws a frame: the map lays out its name plates (and the district labels) only when it draws.
+        void draw() {
+            window_manager().UpdateCurrent();
+            SDL_RenderClear(gfx.GetRenderer());
+            window_manager().Draw();
+        }
         void save(const std::string& name) {
             const char* folder = std::getenv("WM_UI_SHOTS");
             window_manager().UpdateCurrent();
@@ -306,7 +323,7 @@ TEST_CASE("the town map shows who owns what") {
     sTownUi ui;
     if (!ui.ok) return;
     REQUIRE(ui.map().IsLoaded());
-    REQUIRE(ui.map().layout().lots.size() == 19);
+    REQUIRE(ui.map().layout().lots.size() == 23);
 
     // the map fills the screen below the HUD and starts with the whole town
     const SDL_Rect& vp = ui.map().camera().viewport();
@@ -344,7 +361,7 @@ TEST_CASE("the town map shows who owns what") {
 
     SUBCASE("with the gold, a building is for sale: no building needs extorted businesses any more") {
         g_Game->gold().misc_credit(20000);
-        g_Game->gang_manager().NumBusinessExtorted(-g_Game->gang_manager().GetNumBusinessExtorted());
+        g_Game->gang_manager().set_businesses(districts::Counts{});
         ui.town->init(false);
         CHECK(info("centre").state == ETownLotState::FOR_SALE);     // the casino, 15,000
         CHECK(info("centre").title == "Casino");
@@ -1044,4 +1061,50 @@ TEST_CASE("F8 and F9 open the town with the card of the mayor or the bank") {
     // Back goes to the office
     window_manager().Pop();
     CHECK(ui.top() == "Player's Office");
+}
+
+TEST_CASE("stage 3c: the districts on the map: their labels, their cards, and where the gangs extort") {
+    sTownUi ui;
+    if (!ui.ok) return;
+    g_Game->gang_manager().set_businesses(districts::Counts{0, 12, 0, 0});
+    ui.town->init(false);
+    auto info = [&](const char* name) -> const sTownLotInfo& { return ui.map().info(ui.lot(name)); };
+
+    // a label for each district, with who holds it; the gangs start in the Market
+    CHECK(info("district_upper").state == ETownLotState::SERVICE);
+    CHECK(info("district_upper").title == "Upper Town");
+    CHECK(info("district_upper").lock_text == "Yours 0 of 50");
+    CHECK(info("district_market").lock_text == "Yours 12 of 80");
+    CHECK(info("district_market").marked);
+    CHECK(info("district_market").status == "Your gangs extort here");
+    REQUIRE(info("district_market").actions.size() == 1);
+    CHECK_FALSE(info("district_market").actions[0].enabled);
+    CHECK_FALSE(info("district_upper").marked);
+    REQUIRE(info("district_upper").actions.size() == 1);
+    CHECK(info("district_upper").actions[0].label == "Extort here");
+    CHECK(fact(info("district_upper"), "A business pays") == "20 gold a week");
+    CHECK(fact(info("district_upper"), "The guard notices") == "Twice as much");
+    CHECK(fact(info("district_lower"), "Majority") == "41 businesses");
+    // and the cards of the buildings say their district
+    CHECK(fact(info("town_hall"), "District") == "Upper Town");
+    CHECK(fact(info("bank"), "District") == "Market");
+    CHECK(fact(info("golden_rose"), "District") == "Rose Street");
+    ui.save("town_map_districts");
+
+    // a click on the label opens its card, and Enter sends the gangs there
+    ui.click(ui.on("district_upper"));
+    REQUIRE(ui.map().Selected() == ui.lot("district_upper"));
+    ui.save("town_map_card_district");
+    ui.press(SDLK_RETURN);
+    CHECK(g_Game->gang_manager().extortion_target() == districts::EDistrict::UPPER_TOWN);
+    CHECK(info("district_upper").marked);
+    CHECK_FALSE(info("district_market").marked);
+    CHECK(ui.top() == "Town");
+    // the card of Rose Street, with the longest description; a click hits a label once the map has drawn it (and the
+    // card of Upper Town may cover it)
+    ui.map().CloseCard();
+    ui.draw();
+    ui.click(ui.on("district_rose"));
+    REQUIRE(ui.map().Selected() == ui.lot("district_rose"));
+    ui.save("town_map_card_rose");
 }

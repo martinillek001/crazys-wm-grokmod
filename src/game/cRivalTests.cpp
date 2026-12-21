@@ -139,10 +139,10 @@ TEST_CASE("GetRandomRivalWithGangs and GetRandomRivalWithBusinesses find the onl
     cRivalManager mgr;
     cRival* none = add_rival(mgr, 1);
     none->m_NumGangs = 0;
-    none->m_BusinessesExtort = 0;
+    none->m_Businesses = districts::Counts{};
     cRival* only = add_rival(mgr, 1);
     only->m_NumGangs = 2;
-    only->m_BusinessesExtort = 3;
+    only->m_Businesses = districts::Counts{3, 0, 0, 0};
 
     int gang_misses = 0;
     int business_misses = 0;
@@ -155,7 +155,7 @@ TEST_CASE("GetRandomRivalWithGangs and GetRandomRivalWithBusinesses find the onl
 
     // and nobody if there is no candidate
     only->m_NumGangs = 0;
-    only->m_BusinessesExtort = 0;
+    only->m_Businesses = districts::Counts{};
     CHECK(mgr.GetRandomRivalWithGangs() == nullptr);
     CHECK(mgr.GetRandomRivalWithBusinesses() == nullptr);
 }

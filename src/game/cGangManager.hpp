@@ -1,6 +1,7 @@
 #pragma once
 
 #include "cGangs.h"
+#include "Districts.h"
 
 /*
  * manages all the player gangs
@@ -36,8 +37,20 @@ class cGangManager {
         tinyxml2::XMLElement& SaveGangsXML(tinyxml2::XMLElement& pRoot);
         bool LoadGangsXML(const tinyxml2::XMLElement* pGangManager);
 
-        int GetNumBusinessExtorted() const    { return m_BusinessesExtort; }
-        int NumBusinessExtorted(int n)        { m_BusinessesExtort += n; return m_BusinessesExtort; }
+        /// All the businesses that the player's gangs hold.
+        int GetNumBusinessExtorted() const    { return districts::total(m_Businesses); }
+        /// Stage 3c: the businesses by district.
+        const districts::Counts& businesses() const { return m_Businesses; }
+        int businesses(districts::EDistrict district) const { return districts::at(m_Businesses, district); }
+        districts::Counts& businesses() { return m_Businesses; }
+        /// Adds (or with a negative `n` removes) businesses in the district; never below 0.
+        void add_businesses(districts::EDistrict district, int n);
+        /// Loses up to `n` businesses, each in a district picked by how many the player has there. Returns how many.
+        int lose_businesses(int n);
+        void set_businesses(const districts::Counts& counts) { m_Businesses = counts; }
+        /// Stage 3c: the district that the gangs on Acquire territory extort in.
+        districts::EDistrict extortion_target() const { return m_ExtortionTarget; }
+        void extortion_target(districts::EDistrict district) { m_ExtortionTarget = district; }
 
         int GetNets() const {return m_NumNets;}
         int GetNetRestock() const {return m_KeepNetsStocked;}
@@ -88,7 +101,8 @@ class cGangManager {
         std::vector<std::unique_ptr<sGang>>& GetHireableGangs() { return m_HireableGangs; }
 
     private:
-        int m_BusinessesExtort;    // number of businesses under your control
+        districts::Counts m_Businesses{};   ///< stage 3c: the businesses under your control, by district
+        districts::EDistrict m_ExtortionTarget = districts::DEFAULT_TARGET;
 
         int m_Gang_Gets_Girls;
         int m_Gang_Gets_Items;
