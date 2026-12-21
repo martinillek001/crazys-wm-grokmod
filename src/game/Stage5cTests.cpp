@@ -580,3 +580,62 @@ TEST_CASE("poaching: in whole weeks, an unhappy free girl leaves within four wee
     CHECK(left_in <= 4);
     CHECK(in_brothel(game, happy_id));
 }
+
+TEST_CASE("stage 5c measurement: girls changing hands in a year" * doctest::skip()) {
+    const char* runs_env = std::getenv("RUNS");
+    const char* weeks_env = std::getenv("WEEKS");
+    const char* raid_env = std::getenv("RAID");     // the player's gang takes a girl of the weakest rival every RAID weeks
+    const int RUNS = runs_env ? std::atoi(runs_env) : 8, WEEKS = weeks_env ? std::atoi(weeks_env) : 52;
+    const int RAID = raid_env ? std::atoi(raid_env) : 0;
+    const char* house_env = std::getenv("HOUSE");   // the player's share of his free girls' earnings
+    const int HOUSE = house_env ? std::atoi(house_env) : -1;
+    double offers = 0, lured = 0, kept = 0, slaves_taken = 0, buybacks = 0, raids = 0, unhappy_weeks = 0, gold = 0;
+    for (int run = 0; run < RUNS; ++run) {
+        g_Dice.seed(7919u * (run + 1));
+        test_game::sHeadlessGame game;
+        g_Game->gold().misc_credit(200000);
+        rivals().CreateStartingRivals();
+        // ten free girls and five slaves, whores at night
+        for (int i = 0; i < 15; ++i) {
+            sGirl& girl = player_girl(game, i >= 10, 60);
+            girl.m_DayJob = JOB_RESTING;
+            girl.m_NightJob = JOB_WHOREBROTHEL;
+            if (HOUSE >= 0 && !girl.is_slave()) girl.house(HOUSE);
+        }
+        guard(false);
+        cMissionCaptureRivalGirl mission;
+        for (int w = 1; w <= WEEKS; ++w) {
+            if (RAID > 0 && w % RAID == 0) {
+                cRival* weakest = nullptr;
+                for (auto& r : rivals().GetRivals()) {
+                    if (!r->is_defeated() && r->num_girls() > 0 && (!weakest || r->m_Power < weakest->m_Power))
+                        weakest = r.get();
+                }
+                if (weakest) {
+                    sGang gang = strong_gang();
+                    sGirl* target = weakest->m_Girls.get_girl(0);
+                    gangs().SendForGirl(gang, weakest->m_Lot, target->GetID(), target->FullName());
+                    if (mission.run(gang)) raids += 1;
+                }
+            }
+            g_Game->NextWeek();
+            scripting::answer_headless_dialogs();
+            offers += messages_with("an offer to work for it");
+            lured += messages_with(", who offered her a bigger share");
+            kept += messages_with("and stays with you");
+            slaves_taken += messages_with("They took ");
+            buybacks += messages_with("goes back to");
+            int unhappy = 0;
+            for (int i = 0; i < (int)game.brothel->girls().num(); ++i) {
+                const sGirl* girl = game.brothel->girls().get_girl(i);
+                if (!girl->is_slave() && girl->happiness() < poaching::UNHAPPY_BELOW) ++unhappy;
+            }
+            unhappy_weeks += unhappy;
+        }
+        gold += g_Game->gold().ival();
+    }
+    MESSAGE("a year (", WEEKS, " weeks, raid every ", RAID, ", house ", HOUSE, "): offers ", offers / RUNS, ", girls lured away ",
+            lured / RUNS, ", girls who stayed ", kept / RUNS, ", slaves taken ", slaves_taken / RUNS, ", girls sold back ",
+            buybacks / RUNS, ", raids ", raids / RUNS, ", unhappy free girls on average ", unhappy_weeks / RUNS / WEEKS,
+            ", gold ", static_cast<long>(gold / RUNS));
+}

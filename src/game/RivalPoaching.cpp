@@ -339,7 +339,10 @@ std::string cRivalManager::buyback_answer(bool sell)
     auto& lost = rival->m_LostGirls;
     lost.erase(std::remove(lost.begin(), lost.end(), id), lost.end());
     const std::string name = girl->FullName();
-    if (!sell) return rival_name + " takes no for an answer.";
+    if (!sell) {
+        AddMessage("You kept " + name + "; " + rival_name + " takes no for an answer.");
+        return rival_name + " takes no for an answer.";
+    }
     auto back = take_held(*girl);
     if (!back) return {};
     g_Game->gold().slave_sales((double)price);
@@ -347,5 +350,7 @@ std::string cRivalManager::buyback_answer(bool sell)
     rival->m_Attitude.change(poaching::BUYBACK_THANKS, "you sold its girls back");
     back->house(poaching::RIVAL_HOUSE_PERCENT);
     give_girl(*rival, std::move(back));
-    return name + " goes back to " + rival_name + ", and you get " + std::to_string(price) + " gold.";
+    std::string text = name + " goes back to " + rival_name + ", and you get " + std::to_string(price) + " gold.";
+    AddMessage(text);
+    return text;
 }

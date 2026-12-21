@@ -93,6 +93,84 @@ Willingness, growth, performance and earnings of the jobs, as decided in the job
 * **Measurements.** `WhoreMasterTest -tc="measure the earnings curve of the jobs" --no-skip` prints the earnings of
   every brothel job at E, C and A; `WM_YIELD_WEEKS=50` runs the yield measurement over a year.
 
+## Rebuild, stage 5c: girls change hands between the player and the rivals
+The third part of stage 5 in the study ("Velvet Crown - Studie etapy 5"), decision 3 of 21 December (A): a rival lures
+away an unhappy free girl of the player, with a week's warning, and in revenge it may take a slave. The player can take
+a rival's girl in three ways. The rules are in `Poaching.h`; the rival's side of them in `RivalPoaching.cpp`.
+
+### How happy a girl is with a rival
+* **A rival's girl has a happiness of her own.** It moves 5 points a week toward what the house gives her
+  (`poaching::content_target`): 40 in a dive, 55 in a townhouse, 70 in a salon, 10 less for a slave, and half of what
+  she keeps of her earnings above the usual. A free girl of a rival keeps 40% of what she earns; the rival takes 60%,
+  the same as the player's setting. A new girl starts there. A girl who is not happy is the one that an offer of the
+  player tempts.
+* **A new girl of a rival reaches the grade of its house.** If her body keeps her below it (the caps of her skills),
+  the rival takes another one, up to 10 tries (`rival_girls::NEW_GIRL_TRIES`).
+
+### The player takes a rival's girl
+The screen of a rival's girls (town map, its card, **Its girls**) gets a **Price** column, a line under the picture that
+says what she costs or why not, and four buttons: **To** (the building she goes to; a click picks the next one),
+**Buy**, **Offer** and **Gang**.
+
+| Way | For whom | Price | What the rival thinks |
+|---|---|---|---|
+| **Buy** | a slave | her market price times 1.5; 1.2 if the rival is favourable or allied; 1.0 in retreat, when it needs the gold. A hostile rival, or one at war with the player, does not sell. | attitude -2 |
+| **Offer** | a free girl | gold the player picks: none, a quarter, a half or all of her market price; the player sees her chance for each first. One offer to the girls of a rival a week. | she comes: attitude -5 (a vengeful rival -10) and a blow for revenge. She says no: attitude -3, and the rival lets her keep 10 points more of her earnings (down to a share of 30%). |
+| **Gang** | any girl | the new gang mission **Capture girl**, 150 gold a week, as a kidnapping | attitude -6 (vengeful -12) and a blow for revenge |
+
+* **Her chance to take an offer** is 60 less her happiness, plus what she would keep more with the player (the
+  rival's share less the player's), plus 40 for gold as much as her market price, at most 95%.
+* **The gang** fights the guard of the house (as strong as the rival) every week until it wins. Then she is in the
+  player's dungeon with the Kidnapped trait and 30 less happiness, and a free girl counts as a kidnapping for the guard.
+  If she is gone, or the player gave the rival his word, the gang goes back to guarding. The gangs screen shows
+  "Taking `<girl>`"; another mission forgets her. The mission goes at the end of the missions (`MISS_CAPTURE_RIVAL_GIRL`).
+* A girl the player bought, lured or took starts with his share of her earnings.
+
+### A rival takes the player's girls
+* **It lures away an unhappy free girl.** A rival that is not in retreat, not in trouble, not under the player's word,
+  with a free room, and past the first weeks (or taking revenge) makes an offer to the player's most valuable free girl
+  with happiness under 40 who would earn her room in its house. The player reads: "`<Rival>` has made `<girl>` an offer
+  to work for it. She leaves at the end of next week, unless she is happier by then (happiness 40 or more) or you take
+  at least 10 points less of her earnings." She stays if either is true; otherwise she goes to the rival, which takes 10
+  points less of her earnings than the player did. At most one offer a rival in 4 weeks, and two rivals never want the
+  same girl.
+* **In revenge for raids on its girls it takes a slave.** After the player lured or took one of its girls, a gang of
+  the rival's revenge goes for one of his slaves instead of his businesses. A guard fights it as it fights any attack.
+  A later blow of another kind sends it back to his businesses.
+* **A cautious rival buys back a girl it lost.** A cautious rival that is not at war and not in trouble offers her
+  market price for a girl the player lured or took from it (in his buildings or his dungeon), at most once in 4 weeks.
+  The player answers in a dialog (`RivalBuyback.lua`): sold, she goes back and the rival thinks a little better of him
+  (+3); kept, it does not ask for her again. A girl the rival sold him is not bought back.
+
+### Saves
+New optional attributes of a rival (`HitGirls`, `OfferWeek`, `PoachGirl`, `PoachWeek`, `PoachHouse`, `LostGirls`,
+`BuybackWeek`) and of a gang (`TargetLot`, `TargetGirl`, `TargetName`). The save format stays 11; an older save has
+none of them. A gang with a mission this game does not know goes back to guarding.
+
+### Measured
+`stage 5c measurement: girls changing hands in a year` (8 runs, 52 weeks): the player has 10 free girls and 5 slaves,
+whores at night, and one weak guard.
+
+| Scenario | Offers of rivals | Girls lured away | Girls who stayed | Slaves taken | Girls sold back |
+|---|---|---|---|---|---|
+| Player passive, usual share (60%) | 0.1 | 0.1 | 0 | 0 | 0 |
+| The player takes 80% of his free girls' earnings | 0.4 | 0.3 | 0.1 | 0 | 0 |
+| The player takes 100% | 0.1 | 0.1 | 0 | 0 | 0 |
+| The player's gang takes a girl of the weakest rival every 4 weeks (13 a year) | 0.5 | 0.3 | 0.3 | 3.6 | 8 |
+
+* **The rival economy** is where stage 5b left it. Passive player, 16 runs: rival gold after a year 21 000-21 900
+  (stage 5b: 20 450-21 000). War on the weakest rival (3 gangs on sabotage, 1 guard): stormed in 16 of 16 runs, median
+  week 23-25 (5b: 16-22). War on the salon: 14-16 of 16, median week 58-67 (5b: 60-61).
+* **The save** of a new game after a year: the rivals take 726 KB of 826 KB (5b: 703 of 804 KB).
+
+### Where it falls short
+* **The player's free girls are rarely unhappy.** In the measured year, 0.04-0.08 of his 10 free girls were under
+  happiness 40 at a time, even when he took all they earned, so rivals lure away about one girl in four to eight
+  years. The threshold of 40 is the study's; it is a question for Martin whether rivals should tempt girls under 50 too.
+* **Raids and buybacks pay.** A cautious rival buys back most of the girls the player's gang takes from it at their
+  market price (the headless game always sells). Each raid costs the player 150 gold, a blow to the attitude and a slave
+  raid in revenge; the rival's gold limits it (it buys only above its line of trouble). Left as it is: it is a ransom.
+
 ## Rebuild, stage 5b: the rivals' real girls
 The second part of stage 5 in the study ("Velvet Crown - Studie etapy 5"), decision 1 of 21 December: the girls of a
 rival are real girls, bought and sold at the slave market, instead of a number. Two decisions of 21 December on the
