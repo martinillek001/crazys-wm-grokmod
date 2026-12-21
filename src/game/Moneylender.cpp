@@ -14,6 +14,7 @@
  */
 
 #include "Moneylender.h"
+#include "Law.h"
 #include <algorithm>
 #include <sstream>
 #include <tinyxml2.h>
@@ -130,6 +131,8 @@ bool sMoneylender::settle_with_slave(sGirl& girl) {
     const long value = slave_value(girl);
     auto gone = girl.m_Building->remove_girl(&girl);
     if (!gone) return false;
+    // stage 3b: a slave without papers tells what was done to her
+    law::testify(*gone);
     // he sells her on: a unique girl may turn up again in town or at the market
     gone->m_DayJob = gone->m_NightJob = JOB_RESTING;
     g_Game->girl_pool().GiveGirl(std::move(gone));

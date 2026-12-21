@@ -22,6 +22,8 @@
 #include <sstream>
 
 #include "IGame.h"
+#include "Factions.h"
+#include "Law.h"
 #include "cGangs.h"
 #include "cGangManager.hpp"
 #include "character/sGirl.h"
@@ -250,8 +252,9 @@ bool cMissionKidnap::kidnap(sGang& gang, std::stringstream& ss, std::shared_ptr<
 
     if (captured)
     {
-        // stage 2c: a girl taken by force is missed; one talked into working for you is not
-        if (dungeonreason == DUNGEON_GIRLKIDNAPPED) g_Game->player().suspicion(2, "kidnapping");
+        // stage 2c: a girl taken by force is missed; one talked into working for you is not. Stage 3b: and she
+        // remembers it
+        if (dungeonreason == DUNGEON_GIRLKIDNAPPED) law::kidnapped(*girl);
         girl->AddMessage(NGmsg.str(), girlimagetype, eventtype);
         g_Game->dungeon().AddGirl(std::move(girl), dungeonreason);
         gang.BoostStat(STAT_INTELLIGENCE);
@@ -508,6 +511,13 @@ bool cMissionRecapture::execute_mission(sGang& gang, std::stringstream& event_te
     std::stringstream RGmsg;
     auto runaway = g_Game->GetRunaways().front();
     std::string girlName = runaway->FullName();
+    // stage 3b: a church that is your enemy hides your runaways in the temple
+    if (factions::church_hides_runaways(g_Game->factions().standing(factions::EFaction::CHURCH))) {
+        ss << "They find " << girlName << " in the temple. The priests stand in the door and give her sanctuary: "
+           << "your men cannot touch her there.";
+        gang.AddMessage(ss.str(), EVENT_WARNING);
+        return false;
+    }
     bool captured = false;
     EImageBaseType girlimagetype = EImageBaseType::PROFILE;
     auto gangeventtype = EVENT_GANG;
@@ -539,6 +549,8 @@ bool cMissionRecapture::execute_mission(sGang& gang, std::stringstream& event_te
     {
         runaway->AddMessage(RGmsg.str(), girlimagetype, EVENT_GANG);
         runaway->m_RunAway = 0;
+        // stage 3b: dragging a free girl back is a kidnapping; a lawful slave is her master's
+        law::kidnapped(*runaway);
         g_Game->RemoveGirlFromRunaways(runaway.get());
         g_Game->dungeon().AddGirl(runaway, DUNGEON_GIRLRUNAWAY);
         return true;

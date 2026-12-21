@@ -51,6 +51,7 @@ void cPlayer::SetToZero()
 {
     m_CustomerFear = m_Disposition = m_Suspicion = 0;
     m_WinGame = false;
+    m_Crimes = sCrimes{};
 }
 
 tinyxml2::XMLElement& cPlayer::SavePlayerXML(tinyxml2::XMLElement& elRoot)
@@ -70,6 +71,14 @@ tinyxml2::XMLElement& cPlayer::SavePlayerXML(tinyxml2::XMLElement& elRoot)
     elPlayer.SetAttribute("Disposition", m_Disposition);
     elPlayer.SetAttribute("CustomerFear", m_CustomerFear);
     elPlayer.SetAttribute("WinGame", m_WinGame);// have they won the game
+    // stage 3b: the crimes of the week and the last death of a free girl in the dungeon
+    if (m_Crimes.Week >= 0) {
+        elPlayer.SetAttribute("CrimeWeek", m_Crimes.Week);
+        elPlayer.SetAttribute("Violence", m_Crimes.Violence);
+        elPlayer.SetAttribute("SlaveCruelty", m_Crimes.SlaveCruelty);
+    }
+    if (m_Crimes.MurderWeek >= 0) elPlayer.SetAttribute("MurderWeek", m_Crimes.MurderWeek);
+    if (m_Crimes.TestimonyWeek >= 0) elPlayer.SetAttribute("TestimonyWeek", m_Crimes.TestimonyWeek);
     return elPlayer;
 }
 
@@ -92,6 +101,11 @@ bool cPlayer::LoadPlayerXML(const tinyxml2::XMLElement* Player)
     Player->QueryIntAttribute("Disposition", &m_Disposition);
     Player->QueryIntAttribute("CustomerFear", &m_CustomerFear);
     Player->QueryAttribute("WinGame", &m_WinGame);// have they won the game
+    m_Crimes.Week = Player->IntAttribute("CrimeWeek", -1);
+    m_Crimes.Violence = Player->IntAttribute("Violence", 0);
+    m_Crimes.SlaveCruelty = Player->IntAttribute("SlaveCruelty", 0);
+    m_Crimes.MurderWeek = Player->IntAttribute("MurderWeek", -1000);
+    m_Crimes.TestimonyWeek = Player->IntAttribute("TestimonyWeek", -1000);
     return true;
 }
 

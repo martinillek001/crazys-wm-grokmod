@@ -32,6 +32,11 @@
 #include "cRng.h"
 #include "cGangs.h"
 #include "cGangManager.hpp"
+#include "gang_missions.h"
+#include "character/cCustomers.h"
+#include "character/cGirlPool.h"
+#include "cGirls.h"
+#include "buildings/cDungeon.h"
 #include "character/cPlayer.h"
 #include "character/sGirl.h"
 #include "buildings/cBuilding.h"
@@ -405,4 +410,106 @@ TEST_CASE("stage 3b: a city hall that is your ally stops a rival setting the gua
     CHECK(law::rival_influence_now() == 0);
     g_Game->player().suspicion(60 - g_Game->player().suspicion());
     CHECK(law::raid_chance_now() == 40);
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+//                                       the church
+// ---------------------------------------------------------------------------------------------------------------------
+
+TEST_CASE("stage 3b: the church likes donations, freed slaves and your girls at church") {
+    CHECK(factions::donation_points(49) == 0);
+    CHECK(factions::donation_points(50) == 2);
+    CHECK(factions::donation_points(200) == 5);
+    CHECK(factions::donation_points(500) == 10);
+
+    test_game::sHeadlessGame game;
+    set_gold(1000);
+    REQUIRE(g_Game->DonateToTemple(200) > 0);
+    CHECK(town().standing(EFaction::CHURCH) == 5);
+    CHECK(town().reasons(EFaction::CHURCH, 1).front().first == "donations to the temple");
+
+    // two visits a week give a point, more do not give more
+    factions::cFactions f;
+    f.reset(0);
+    f.church_visit();
+    CHECK(f.church_visit_points() == 0);
+    for (int i = 0; i < 9; ++i) f.church_visit();
+    CHECK(f.church_visit_points() == 1);
+    CHECK(f.church_visit_points() == 0);
+}
+
+TEST_CASE("stage 3b: what the church does") {
+    CHECK(factions::sermon_percent(0) == 0);
+    CHECK(factions::sermon_percent(-20) == 10);
+    CHECK(factions::sermon_percent(-60) == 20);
+    CHECK(factions::blessing_disease_percent(59) == 100);
+    CHECK(factions::blessing_disease_percent(60) == 75);
+    CHECK_FALSE(factions::church_hides_runaways(-59));
+    CHECK(factions::church_hides_runaways(-60));
+    CHECK(factions::church_returns_runaways(60));
+}
+
+TEST_CASE("stage 3b: a church against you preaches the middle class away from your brothels") {
+    test_game::sHeadlessGame game;
+    for (int i = 0; i < 8; ++i) {
+        auto girl = g_Game->girl_pool().CreateRandomGirl(SpawnReason::SLAVE_MARKET, 20);
+        REQUIRE(girl);
+        game.brothel->add_girl(girl);
+        girl->m_DayJob = girl->m_NightJob = JOB_WHOREBROTHEL;
+    }
+    auto customers = [&]() {
+        int total = 0;
+        for (unsigned seed = 1; seed <= 40; ++seed) {
+            g_Dice.seed(seed);
+            g_Game->customers().GenerateCustomers(*game.brothel, true);
+            total += g_Game->customers().GetNumCustomers();
+        }
+        return total;
+    };
+    const int neutral = customers();
+    game.brothel->m_Events.Clear();
+    set_standing(EFaction::CHURCH, -80);
+    const int enemy = customers();
+    MESSAGE("customers in 40 nights: ", neutral, " with a neutral church, ", enemy, " with an enemy");
+    CHECK(enemy < neutral);
+    // only a fifth of the middle class goes, so far fewer than a fifth of all
+    CHECK(enemy > neutral * 80 / 100);
+    bool told = false;
+    for (int i = 0; i < game.brothel->m_Events.GetNumEvents(); ++i) {
+        if (game.brothel->m_Events.GetMessage(i).GetMessage().find("preach against your brothels") != std::string::npos) {
+            told = true;
+        }
+    }
+    CHECK(told);
+}
+
+TEST_CASE("stage 3b: an enemy church hides your runaways, an allied one talks them into coming back") {
+    test_game::sHeadlessGame game;
+    g_Game->gold().cheat();
+    auto girl = std::make_shared<sGirl>(false);
+    girl->set_stat(STAT_HEALTH, 100);
+    girl->m_RunAway = 100;
+    g_Game->AddGirlToRunaways(girl);
+    REQUIRE(g_Game->GetNumRunaways() == 1);
+
+    set_standing(EFaction::CHURCH, -80);
+    sGang gang("Test Gang");
+    gang.m_Num = 15;
+    for (int& skill : gang.m_Skills) skill = 100;
+    for (int& stat : gang.m_Stats) stat = 100;
+    cMissionRecapture recapture;
+    for (int i = 0; i < 10; ++i) recapture.run(gang);
+    CHECK(g_Game->GetNumRunaways() == 1);
+    CHECK(g_Game->dungeon().GetNumGirls() == 0);
+
+    bool back = false;
+    for (int week = 0; week < 40 && !back; ++week) {
+        set_standing(EFaction::CHURCH, 90);
+        game.sink->messages.clear();
+        g_Game->NextWeek();
+        back = game.sink->has_message_containing("talked");
+    }
+    REQUIRE(back);
+    CHECK(g_Game->GetNumRunaways() == 0);
+    CHECK(girl->m_RunAway == 0);
 }

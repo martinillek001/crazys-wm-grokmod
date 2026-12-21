@@ -622,6 +622,8 @@ namespace {
 
 
 int cLuaScript::UpdateImage(lua_State* state) {
+    // without a window manager (headless game, tests) there is no image to update
+    if(!has_window_manager()) return 0;
     if(!lua_isinteger(state, 1)) {
         auto top_window = window_manager().GetWindow(false);
         if(auto gw = dynamic_cast<cGameWindow*>(top_window)) {

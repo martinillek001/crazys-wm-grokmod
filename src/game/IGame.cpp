@@ -335,6 +335,8 @@ int IGame::DonateToTemple(int amount) {
     int gained = temple_disposition(amount);
     player().disposition(gained);
     if (amount >= 200) player().suspicion(-(amount / 200));
+    // stage 3b: the church remembers who gives
+    factions().change(factions::EFaction::CHURCH, factions::donation_points(amount), "donations to the temple");
     return gained;
 }
 

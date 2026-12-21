@@ -24,6 +24,7 @@
 #include "IGenericJob.h"
 
 #include "IGame.h"
+#include "Factions.h"
 #include "cGirls.h"
 #include "cShop.h"
 #include "cJobManager.h"
@@ -277,6 +278,8 @@ void WorkFreetime(sGirl& girl, bool Day0Night1, cRng& rng)
         // `J` Finally, let her do what she chooses.
 
         // Check if it is a Lua-based event.
+        // stage 3b: the church notices your girls among the faithful
+        if (choice == FT_Church) g_Game->factions().church_visit();
         const char* event_ft = event_from_ft(choice);
         if (event_ft) {
             sImageSpec spec;

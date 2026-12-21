@@ -100,14 +100,17 @@ void enslave(cDungeon& dungeon, const sSelection& selection)
     // mage, unless one of your torturers knows enough magic
     const bool own_mage = law::has_own_tattoo_mage();
     int paid = 0;
+    int illegal = 0;
 
     for (sGirl* girl : selection.Girls) {
         if (girl->is_slave()) continue;                    // nothing to do if she's _already_ enslaved
         if (girl->is_dead()) { deadcount++; continue; }    // likewise, dead girls can't be enslaved
 
         sDungeonGirl* prisoner = dungeon.GetGirlByID(girl->GetID());
-        const ESlaveOrigin origin = law::origin_of_branding(prisoner ? prisoner->m_Reason : DUNGEON_GIRLKIDNAPPED);
-        const bool pays = origin == ESlaveOrigin::ILLEGAL && !own_mage;
+        const int reason = prisoner ? prisoner->m_Reason : DUNGEON_GIRLKIDNAPPED;
+        const ESlaveOrigin origin = law::origin_of_branding(*girl, reason);
+        // stage 3b: a girl from the catacombs is a lawful slave, but the black-market mage still wants his fee
+        const bool pays = law::brand_needs_mage(*girl, reason) && !own_mage;
         if (pays) {
             if (!g_Game->gold().afford(law::BRAND_COST)) { unpaid.push_back(girl->FullName()); continue; }
             g_Game->gold().item_cost(law::BRAND_COST);
@@ -115,7 +118,9 @@ void enslave(cDungeon& dungeon, const sSelection& selection)
         }
 
         std::stringstream ss;
-        switch (AttemptEscape(*girl)) {
+        const auto attempt = AttemptEscape(*girl);
+        if (attempt != EGirlEscapeAttemptResult::SUCCESS && origin == ESlaveOrigin::ILLEGAL) ++illegal;
+        switch (attempt) {
         case EGirlEscapeAttemptResult::SUBMITS:
             cGirls::SetSlaveStats(*girl);
             law::branded(*girl, origin);
@@ -138,14 +143,17 @@ void enslave(cDungeon& dungeon, const sSelection& selection)
                << " breaks free from your goons' control. You restrain her personally while the slave tattoo placed upon her.";
             g_Game->push_message(ss.str(), COLOR_WARNING);
             break;
-        case EGirlEscapeAttemptResult::SUCCESS:
+        case EGirlEscapeAttemptResult::SUCCESS: {
             ss << "After defeating you goons and you, she escapes to the outside.\n";
             ss << "She will escape for good in 6 weeks if you don't send someone after her.";
-            girl->run_away();                               // this also removes her from the dungeon
-            g_Game->player().suspicion(15, "escapes");                 // suspicion goes up
-            g_Game->player().evil(15);                      // so does evil
             g_Game->push_message(ss.str(), COLOR_WARNING);
+            // stage 3b: a girl with something to tell testifies (in `run_away`) instead of the suspicion of an escape
+            const bool witness = law::will_testify(*girl);
+            girl->run_away();                               // this also removes her from the dungeon
+            if (!witness) g_Game->player().suspicion(law::ESCAPE_SUSPICION, "escapes");
+            g_Game->player().evil(15);                      // so does evil
             break;
+        }
         }
     }
 
@@ -154,10 +162,18 @@ void enslave(cDungeon& dungeon, const sSelection& selection)
     }
 
     if (deadcount > 0) g_Game->notify("There's not much point in using a slave tattoo on a dead body.", 0);
-    if (paid > 0) {
-        g_Game->push_message("The black-market tattoo mage charges you " + std::to_string(paid) +
-                             " gold. Slaves without papers are a risk: a raid may set them free, and they sell for "
-                             "half. You can buy papers at the slave market.", COLOR_WARNING);
+    if (paid > 0 || illegal > 0) {
+        std::string text;
+        if (paid > 0) text = "The black-market tattoo mage charges you " + std::to_string(paid) + " gold. ";
+        if (illegal > 0) {
+            // stage 3b: the guard and the city hall know at once
+            text += "The tattoo's tracking spell shows " +
+                    std::string(illegal == 1 ? "an unregistered slave" : std::to_string(illegal) + " unregistered slaves") +
+                    ": the guard and the city hall know. Slaves without papers are a risk for " +
+                    std::to_string(law::ILLEGAL_BRAND_WEEKS) + " weeks: a raid may set them free, they sell for half, "
+                    "and one who gets away testifies against you. You can buy papers at the slave market.";
+        }
+        g_Game->push_message(text, illegal > 0 ? COLOR_WARNING : COLOR_NEUTRAL);
     }
     if (!unpaid.empty()) {
         std::string names;
@@ -195,7 +211,8 @@ int sell_slaves(cDungeon& dungeon, const sSelection& selection)
             deadcount++;
             continue;
         }
-        // she's a living slave, she's out of here
+        // she's a living slave, she's out of here; stage 3b: a slave without papers tells what was done to her
+        law::testify(*girl);
         cGirls::UpdateAskPrice(*girl, false);
         int cost = g_Game->tariff().slave_sell_price(*girl);
         g_Game->gold().slave_sales(cost);
@@ -255,9 +272,9 @@ bool torture_customer(sDungeonCust& cust)
     }
     else
     {
+        // stage 3b: the death itself is counted by the dungeon (`law::customer_died`)
         cust.m_Health = 0;
         ss << "gradually growing softer until it stops completely.\nThey are dead.";
-        g_Game->player().evil(2);
     }
     g_Game->push_message(ss.str(), 0);
     return true;
@@ -276,7 +293,9 @@ void torture(cDungeon& dungeon, const sSelection& selection)
             torture_customer(*cust);        // only tells the player that this is not possible
             continue;
         }
-        g_Game->player().evil(5);
+        // stage 3b: a customer is a free man; torturing him is talked about and the church minds it
+        g_Game->player().evil(law::EVIL_TORTURE_CUSTOMER);
+        law::customer_tortured();
         torture_customer(*cust);
     }
 }

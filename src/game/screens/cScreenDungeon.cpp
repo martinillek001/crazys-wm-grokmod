@@ -26,6 +26,7 @@
 #include "buildings/cDungeon.h"
 #include "character/cPlayer.h"
 #include "DungeonActions.h"
+#include "Law.h"
 #include "IGame.h"
 
 static std::stringstream ss;
@@ -48,6 +49,7 @@ void cScreenDungeon::setup_callbacks()
     }
 
     SetButtonCallback(m_BrandSlaveBtn_id, [this]() { enslave(); });
+    if (cUIWidget* brand = GetWidget(m_BrandSlaveBtn_id)) m_BrandTooltip = brand->GetTooltipBody();
     SetButtonCallback(m_SelectAllCust_id, [this]() { select_all_customers(); });
     SetButtonCallback(m_SellBtn_id, [this]() { sell_slaves(); });
     SetButtonCallback(m_DetailsBtn_id, [this]() { view_girl(); });
@@ -219,13 +221,24 @@ void cScreenDungeon::selection_change()
     {
         EnableWidget(m_SellBtn_id);
         DisableWidget(m_BrandSlaveBtn_id);
+        set_brand_tooltip(nullptr, 0);
     }
     else
     {
         EnableWidget(m_BrandSlaveBtn_id);
         DisableWidget(m_SellBtn_id);
+        // stage 3b: what branding her costs with the law, for a single girl
+        set_brand_tooltip(IsMultiSelected(m_GirlList_id) ? nullptr : dgirl->m_Girl.get(), dgirl->m_Reason);
     }
     set_active_girl(std::move(girl));
+}
+
+void cScreenDungeon::set_brand_tooltip(const sGirl* girl, int reason)
+{
+    std::string body = girl ? law::branding_cost_text(*girl, reason) : m_BrandTooltip;
+    if (cUIWidget* brand = GetWidget(m_BrandSlaveBtn_id)) {
+        SetWidgetTooltip(m_BrandSlaveBtn_id, brand->GetTooltipTitle(), std::move(body));
+    }
 }
 
 int cScreenDungeon::view_girl()

@@ -136,6 +136,9 @@ function g:name() end
 function g:firstname() end
 function g:breast_size() end
 function g:torture() end
+--- Stage 3b: the player forced her into sex. Counts once a week for each girl: the suspicion and her record if the
+--- law protects her (a free girl or a slave without papers), the church either way.
+function g:forced_by_player() end
 function g:money() end
 function g:give_money() end
 function g:take_money() end

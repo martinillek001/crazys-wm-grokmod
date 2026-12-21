@@ -557,8 +557,9 @@ void cGame::NextWeek()
     }
 
     // stage 2c: the suspicion is the guard's short-term attention. It falls by a tenth each week, a big racket keeps
-    // it up, and above law::RAID_THRESHOLD the guard may raid you.
-    player().suspicion(-law::weekly_decay(player().suspicion()));
+    // it up, and above law::RAID_THRESHOLD the guard may raid you. Stage 3b: a city hall on your side buries the
+    // complaints, and it falls faster.
+    player().suspicion(-law::weekly_decay(player().suspicion(), law::suspicion_fade_now()));
     // stage 3b: the guard takes the crimes in the streets of the week personally
     {
         int street = 0;
@@ -628,6 +629,8 @@ void cGame::NextWeek()
 
     g_LogFile.info("turn", "Update Dungeon");
     dungeon().Update();    // update the people in the dungeon
+    // stage 3b: the temporary traits of the week have run their course: unregistered brands may be forgotten
+    law::expire_brands();
 
     g_LogFile.info("turn", "Update Objectives");
     // update objectives or maybe create a new one
@@ -718,7 +721,8 @@ void cGame::CheckRaid()
     std::stringstream searched;
     const int confiscated = law::search(searched);
     // stage 2c: when the guard is really after you and finds slaves without papers or signs of torture, you go to court
-    const bool court = suspicion > law::COURT_LEVEL && (confiscated > 0 || law::torture_evidence());
+    // stage 3b: the evidence is also a testimony of the last weeks, or a free girl's death of the last two months
+    const bool court = suspicion > law::COURT_LEVEL && (confiscated > 0 || law::court_evidence());
     if (court) {
         searched << "\nThe captain takes the case to court.";
         PushEvent(events::LAW_COURT);
@@ -818,6 +822,7 @@ void cGame::UpdateFactionsWeek()
     }
     f.change(factions::EFaction::GUARD, std::min(factions::CITY_GUARD_MAX_POINTS, guards * factions::CITY_GUARD_POINTS),
              "girls in the city guard");
+    f.change(factions::EFaction::CHURCH, f.church_visit_points(), "your girls at church");
 }
 
 void cGame::arrest_gang(std::stringstream& ss)
@@ -926,6 +931,17 @@ void cGame::UpdateRunaways() {
         auto rgirl = *it;
         if (rgirl->m_RunAway > 0)
         {
+            // stage 3b: a church on your side talks her into coming back
+            if (factions::church_returns_runaways(factions().standing(factions::EFaction::CHURCH)) &&
+                g_Dice.percent(factions::CHURCH_RETURN_CHANCE))
+            {
+                it = m_Runaways.erase(it);
+                rgirl->m_RunAway = 0;
+                dungeon().AddGirl(rgirl, DUNGEON_GIRLRUNAWAY);
+                push_message("The priests talked " + rgirl->FullName() + " into coming back to you. She waits in your "
+                             "dungeon.", COLOR_POSITIVE);
+                continue;
+            }
             // there is a chance the authorities will catch her if she is branded a slave
             if (rgirl->is_slave() && g_Dice.percent(5))
             {

@@ -199,6 +199,9 @@ void cDungeon::AddGirl(std::shared_ptr<sGirl> girl, int reason)
         }
     }
 
+    // stage 3b: nobody in town misses a girl from the catacombs; for the law, she counts as a lawful slave for good
+    if (reason == DUNGEON_GIRLCAPTURED) girl->m_Victim.Catacombs = true;
+
     girl->m_Building = nullptr;
     girl->m_DayJob = girl->m_NightJob = JOB_INDUNGEON;
 
@@ -321,6 +324,14 @@ FormattedCellData sDungeonGirl::GetDetail(const std::string& detailName) const
     }
     else if (detailName == "Duration")    return mk_num(m_Weeks);
     else if (detailName == "Feeding")     return mk_yesno(m_Feeding);
+    else if (detailName == "LegalStatus")
+    {
+        // stage 3b: what she is for the law
+        if (m_Girl->is_illegal_slave())       return mk_text("No papers");
+        if (m_Girl->is_slave())               return mk_text("Slave");
+        if (m_Girl->m_Victim.Catacombs)       return mk_text("Catacombs");
+        return mk_text("Free");
+    }
     else if (detailName == "Regime")
     {
         if (!m_Feeding)                               return mk_text("Starved");
@@ -368,6 +379,7 @@ FormattedCellData sDungeonCust::GetDetail(const std::string& detailName) const
     else if (detailName == "Duration")  return mk_num((int)m_Weeks);
     else if (detailName == "Feeding")   return mk_yesno(m_Feeding);
     else if (detailName == "Tortured")  return mk_yesno(m_Tort);
+    else if (detailName == "LegalStatus") return mk_text("Free man");
     else                                return mk_error("---");
 }
 
@@ -599,13 +611,15 @@ void cDungeon::Update()
     /*********************************
     *    DO ALL CUSTOMERS
     *********************************/
+    int starving = 0;
     if (m_Custs)
     {
         sDungeonCust* current = m_Custs;
         while (current)
         {
             current->m_Tort = false;
-            if (current->m_Health <= 0)
+            // a customer tortured to death (a starved one is marked dead already, below)
+            if (current->m_Health <= 0 && current->m_Reason != DUNGEON_DEAD)
             {
                 OnCustomerDead(current);
             }
@@ -628,23 +642,36 @@ void cDungeon::Update()
             current->m_Weeks++;
             if (current->m_Health <= 0)
             {
-                m_NumberDied++;
-                current->m_Reason = DUNGEON_DEAD;
                 OnCustomerDead(current);
+            }
+            else if (!current->m_Feeding && current->m_Health <= 5)
+            {
+                ++starving;
             }
             current = current->m_Next;
         }
+    }
+    // stage 3b: a dead customer is a dead free man, so warn before he starves
+    if (starving > 0) {
+        std::stringstream warning;
+        warning << (starving == 1 ? "A customer" : std::to_string(starving) + " customers")
+                << " in your dungeon will starve to death next week unless you feed "
+                << (starving == 1 ? "him" : "them") << ". Each dead customer costs suspicion +"
+                << law::CUSTOMER_DEATH_SUSPICION << ", guard " << law::CUSTOMER_DEATH_GUARD << " and city hall "
+                << law::CUSTOMER_DEATH_CITY_HALL << ".";
+        g_Game->push_message(warning.str(), COLOR_WARNING);
     }
 }
 
 void cDungeon::OnGirlDead(sDungeonGirl& current) const {
     current.m_Reason = DUNGEON_DEAD;
-    g_Game->push_message("A girl has died in the dungeon.\nHer body will be removed by the end of the week.", COLOR_WARNING);
-
-    // stage 2c: a death in the dungeon is talked about; a legal slave's less so
-    const bool legal = current.m_Girl && current.m_Girl->is_slave() && !current.m_Girl->is_illegal_slave();
-    g_Game->player().suspicion(legal ? law::DEATH_SUSPICION_LEGAL : law::DEATH_SUSPICION, "deaths in the dungeon");
-    g_Game->player().disposition(-1);
+    // stage 2c: a death in the dungeon is talked about; stage 3b: a free girl's cannot be hidden, a lawful slave's
+    // costs little. The suspicion, the factions and the player's evil.
+    if (current.m_Girl) {
+        g_Game->push_message(law::girl_died(*current.m_Girl), COLOR_WARNING);
+    } else {
+        g_Game->push_message("A girl has died in the dungeon.\nHer body will be removed by the end of the week.", COLOR_WARNING);
+    }
     for(auto& bld : g_Game->buildings().buildings()) {
         bld->girls().apply([](sGirl& g){
             g.pcfear(2);
@@ -655,13 +682,13 @@ void cDungeon::OnGirlDead(sDungeonGirl& current) const {
 void cDungeon::OnCustomerDead(sDungeonCust* current) {
     m_NumberDied++;
     current->m_Reason = DUNGEON_DEAD;
-    g_Game->push_message("A customer has died in the dungeon.\nTheir body will be removed by the end of the week.", COLOR_WARNING);
-
-    if (g_Dice.percent(10))	// only 10% chance of being found out
-    {
-        g_Game->player().suspicion(1);
-    }
-    g_Game->player().disposition(-1);
+    // stage 3b: a free man died: always found out, and it costs with the guard, the city hall and the church
+    std::stringstream ss;
+    ss << "A customer has died in the dungeon: suspicion +" << law::CUSTOMER_DEATH_SUSPICION << ", guard "
+       << law::CUSTOMER_DEATH_GUARD << ", city hall " << law::CUSTOMER_DEATH_CITY_HALL
+       << ".\nTheir body will be removed by the end of the week.";
+    g_Game->push_message(ss.str(), COLOR_WARNING);
+    law::customer_died();
     g_Game->player().customerfear(1);
 }
 

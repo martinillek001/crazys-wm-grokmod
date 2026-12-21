@@ -981,7 +981,13 @@ TEST_CASE("the mayor is a card on the map: influence, taxes and bribes") {
     info = &ui.map().info(ui.lot("town_hall"));
     CHECK(fact(*info, "Bribes") == "300 gold a week");
     CHECK(enabled(*info, "Stop bribes"));
+    // stage 3b: a city hall on your side buries the complaints
+    CHECK(fact(*info, "Suspicion falls") == "10% a week");
+    g_Game->factions().change(factions::EFaction::CITY_HALL, factions::ALLY_FROM, "testing");
+    ui.map().Refresh();
     ui.town->town_map().Select(ui.lot("town_hall"));
+    info = &ui.map().info(ui.lot("town_hall"));
+    CHECK(fact(*info, "Suspicion falls") == "17% a week");
     ui.save("town_mayor_card");
 
     // 2: stop them
@@ -1021,6 +1027,7 @@ TEST_CASE("stage 3b: the prison is the guard's: its standing, the captain's brib
     // the mayor's card shows the city hall
     ui.town->open_place("town_hall");
     CHECK(fact(ui.map().info(ui.lot("town_hall")), "City hall") == "Neutral 0");
+    CHECK(fact(ui.map().info(ui.lot("town_hall")), "Church") == "Neutral 0");
 }
 
 TEST_CASE("F8 and F9 open the town with the card of the mayor or the bank") {

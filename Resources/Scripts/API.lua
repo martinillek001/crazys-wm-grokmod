@@ -19,6 +19,7 @@ end
 
 ---@param girl wm.Girl
 function PlayerRapeGirl(girl)
+    girl:forced_by_player()     -- a crime if the law protects her (once a week for each girl)
     girl:bdsm(2);
     girl:anal(2);
     girl:normalsex(2);

@@ -83,6 +83,8 @@ struct sLuaGirl : public sCharacter<sLuaGirl>{
     static int give_money(lua_State* L);
     static int take_money(lua_State* L);
     static int clean_building(lua_State* L);
+    /// stage 3b: the player forced her into sex (`law::forced_sex`)
+    static int forced_by_player(lua_State* L);
 
     static int add_message(lua_State* L);
     static int format(lua_State* L);
