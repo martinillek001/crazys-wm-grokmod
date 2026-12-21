@@ -42,8 +42,12 @@ namespace tinyxml2 { class XMLElement; }
  *    player has at most half its gangs, and takes a cheap truce early.
  *
  * A war ends only with a truce: the player pays a ransom, or accepts the truce that a losing rival offers with a third
- * of its businesses. A rival in trouble may become the player's tributary. Breaking a truce or a tributary's peace
- * costs the attitude and every rival's trust for half a year.
+ * of its businesses. A rival in trouble may become the player's tributary, and a favourable rival his ally against
+ * the rival he is at war with. Breaking a truce, a tributary's peace or an alliance costs the attitude and every
+ * rival's trust for half a year.
+ *
+ * The player picks the characters of the four rivals of a new game (or leaves them to chance), and they set the
+ * difficulty.
  */
 namespace diplomacy {
     enum class ECharacter : int { PREDATORY = 0, VENGEFUL = 1, CAUTIOUS = 2 };
@@ -93,6 +97,27 @@ namespace diplomacy {
     constexpr int MIN_TRIBUTE = 100;
     constexpr int MAX_TRIBUTE = 300;
     int tribute(int weekly_income);
+
+    // --- the alliance against the enemy ---
+    /// a rival joins the player against his enemy from this attitude on (favourable)
+    constexpr int ALLIANCE_FROM = factions::FAVOURABLE_FROM;
+    /// the war chest that the ally asks: this many weeks of its war wages, at least MIN_RANSOM
+    constexpr int WAR_CHEST_WEEKS = 2;
+    /// each week the ally sends this share of its gangs (at least one) against the enemy: half
+    constexpr int ALLY_GANGS_DIVISOR = 2;
+    /// the enemy falls: the ally thinks better of the player
+    constexpr int ALLIANCE_WON = 15;
+
+    // --- the new game ---
+    /// The rivals of a new game: one character for each of the four (a dive, a townhouse, a salon and a dive), or
+    /// none for chance.
+    constexpr int STARTING_RIVALS = 4;
+    /// How hard a character makes the game, in points: predatory 3, vengeful 2, cautious 1; chance counts 2.
+    int difficulty_points(const ECharacter* character);
+    enum class EDifficulty : int { EASY, NORMAL, HARD };
+    /// The difficulty of four rivals: up to 6 points easy, up to 9 normal, more hard.
+    EDifficulty difficulty(int points);
+    const char* difficulty_name(EDifficulty difficulty);
 
     /// How much a rival's gang wants the player, against 2 for another rival: by the tier of the attitude, 6 for an
     /// enemy, 4 hostile, 2 neutral, 1 favourable, 0 for an ally.

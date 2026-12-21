@@ -82,6 +82,13 @@ namespace screens {
             int m_PlayerHoroscope_id = -1;
             int m_PlayerName_id      = -1;
             int m_PlayerSurname_id   = -1;
+            int m_Rival1_id          = -1;
+            int m_Rival2_id          = -1;
+            int m_Rival3_id          = -1;
+            int m_Rival4_id          = -1;
+            int m_RivalsDifficulty_id = -1;
+            int m_RivalsHint_id      = -1;
+            int m_RivalsLabel_id     = -1;
             int m_SignLabel_id       = -1;
             int m_Title_id           = -1;
     };

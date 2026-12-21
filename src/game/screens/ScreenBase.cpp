@@ -50,6 +50,13 @@ void cNewGameBase::set_ids() {
     m_PlayerHoroscope_id = get_id("PlayerHoroscope");
     m_PlayerName_id      = get_id("PlayerName");
     m_PlayerSurname_id   = get_id("PlayerSurname");
+    m_Rival1_id          = get_id("Rival1");
+    m_Rival2_id          = get_id("Rival2");
+    m_Rival3_id          = get_id("Rival3");
+    m_Rival4_id          = get_id("Rival4");
+    m_RivalsDifficulty_id = get_id("RivalsDifficulty");
+    m_RivalsHint_id      = get_id("RivalsHint");
+    m_RivalsLabel_id     = get_id("RivalsLabel");
     m_SignLabel_id       = get_id("SignLabel");
     m_Title_id           = get_id("Title");
 

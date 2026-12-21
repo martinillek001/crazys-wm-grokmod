@@ -27,6 +27,9 @@
 #include "screens/cScreenMainMenu.h"
 #include "screens/cScreenSettings.h"
 #include "screens/cScreenNewGame.h"
+#include "widgets/cButton.h"
+#include "widgets/cTextItem.h"
+#include "cRival.h"
 #include "widgets/IListBox.h"
 #include "interface/cInterfaceObject.h"
 
@@ -278,6 +281,36 @@ TEST_CASE("new game: the form on a panel, the sliders show the birthday") {
         CHECK(screen->SliderValue(screen->get_id_optional("PlayerBirthMonth")) == g_Game->player().BirthMonth());
         CHECK(screen->SliderValue(screen->get_id_optional("PlayerBirthDay")) == g_Game->player().BirthDay());
         CHECK(screen->get_id_optional("Panel") >= 0);
+
+        // stage 3c: the characters of the four rivals, left to chance at first
+        auto label = [&](const char* name) { return screen->GetButton(screen->get_id_optional(name))->GetLabel(); };
+        auto difficulty = [&]() {
+            return screen->GetTextItem(screen->get_id_optional("RivalsDifficulty"))->GetText();
+        };
+        CHECK(label("Rival1") == "Harbour Dive: Random");
+        CHECK(label("Rival2") == "Townhouse: Random");
+        CHECK(label("Rival3") == "Noble Salon: Random");
+        CHECK(label("Rival4") == "Harbour Dive: Random");
+        CHECK(difficulty() == "Difficulty: Normal");
+        // a click goes round: predatory, vengeful, cautious, chance
+        cButton* first = screen->GetButton(screen->get_id_optional("Rival1"));
+        first->Activate();
+        CHECK(label("Rival1") == "Harbour Dive: Predatory");
+        CHECK(g_Game->rivals().starting_character(0));
+        CHECK(first->GetTooltipBody().find("Click to change it") != std::string::npos);
+        first->Activate();
+        CHECK(label("Rival1") == "Harbour Dive: Vengeful");
+        first->Activate();
+        CHECK(label("Rival1") == "Harbour Dive: Cautious");
+        first->Activate();
+        CHECK(label("Rival1") == "Harbour Dive: Random");
+        CHECK_FALSE(g_Game->rivals().starting_character(0));
+        // four predatory rivals: hard
+        for (const char* name : {"Rival1", "Rival2", "Rival3", "Rival4"}) {
+            screen->GetButton(screen->get_id_optional(name))->Activate();
+        }
+        CHECK(label("Rival3") == "Noble Salon: Predatory");
+        CHECK(difficulty() == "Difficulty: Hard");
         ui.save("new_game_" + std::to_string(size.first) + "x" + std::to_string(size.second));
     }
 }

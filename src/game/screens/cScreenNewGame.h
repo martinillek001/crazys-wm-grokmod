@@ -36,8 +36,13 @@ public:
 
     void update_birthday();
 
+    /// Stage 3c: the character of a starting rival goes round: chance, predatory, vengeful, cautious.
+    void next_rival_character(int index);
+    void update_rivals();
+
 private:
     int currentbox = 0;
+    int rival_button(int index) const;
 
     void setup_callbacks() override;
     void OnKeyPress(SDL_Keysym keysym) override;

@@ -93,11 +93,53 @@ Willingness, growth, performance and earnings of the jobs, as decided in the job
 * **Measurements.** `WhoreMasterTest -tc="measure the earnings curve of the jobs" --no-skip` prints the earnings of
   every brothel job at E, C and A; `WM_YIELD_WEEKS=50` runs the yield measurement over a year.
 
+## Rebuild, stage 3c (part 3): the rivals of a new game and the alliance
+The last step of the diplomacy of stage 3c (still without the new map): the player picks the characters of the rivals
+of a new game, and a favourable rival can join him against the rival he is at war with.
+
+### The rivals of a new game
+* The New Game screen has a row **Your rivals**: a button for each of the four rivals of a new game (a Harbour Dive, a
+  Townhouse, a Noble Salon and a second Harbour Dive). A click goes round Random, Predatory, Vengeful and Cautious; the
+  tooltip says what the character does.
+* The difficulty beside it follows the picks: predatory counts 3, vengeful 2, cautious 1 and random 2 (the average).
+  Up to 6 points is Easy, up to 9 Normal, more Hard. Four random rivals are Normal, four cautious ones Easy, two
+  predatory and two vengeful ones Hard.
+* The difficulty is only a label for what the characters do; it changes no other rule.
+
+### The alliance
+* While you are at war, the card of a neutral rival offers **Ask for help (N gold)** in place of a war. The rival must be
+  Favourable (attitude 20 or more; a gift gives +5) and have gangs, you must not have broken your word in the last 26
+  weeks, and you pay a war chest: two weeks of its war wages (135 gold per gang a week), at least 500 gold.
+* Every week an ally sends half its gangs (at least one) against your enemy, besides its own missions. Each fights a
+  gang of the enemy and takes one of its businesses if it wins; against an enemy without gangs each takes one or two
+  businesses. It keeps what it takes and reports the week.
+* An ally leaves you alone, and your gangs leave it alone. Its card offers only a gift: there is no war on it while the
+  common war lasts (one war at a time).
+* The alliance ends with the war: a truce with the enemy ends it, and when the enemy falls the ally thinks better of
+  you (+15, "the war you won together").
+
+### Measurement
+`-tc="diplomacy measurement: what an ally*" --no-skip` (`WM_RUNS=64`): the player at war with the dive of a new game,
+with 3 gangs as strong as its own on sabotage, for half a year; the same runs with the townhouse as his ally and
+without. The weeks are averaged over all runs, and a run where it did not happen counts as week 27.
+
+| | the enemy offers a truce | loses all its gangs | falls | the townhouse after the war |
+|---|---|---|---|---|
+| alone | 38 of 64 runs, week 17.1 | 27, week 21.2 | 32, week 21.1 | 6.4 gangs, +10.9 businesses |
+| with an ally | 47 of 64 runs, week 13.0 | 45, week 15.3 | 48, week 15.0 | 2.3 gangs, +2.4 businesses |
+
+The ally makes the war about a third shorter (the enemy falls in week 15 instead of 21, and in three runs of four
+instead of one of two), the study's target. The ally pays for it: the townhouse ends the war with a third of the gangs
+it would have had, and hardly grows. With a third of its gangs (the first draft) the war was only a fifth shorter and
+the ally lost as much. For the player the war chest (1,080 gold here) is cheap; if play shows that, the war chest is the
+thing to raise. The passive year is unchanged: the rivals hold 38 / 55 / 24 / 56 businesses after a year, one took Rose
+Street in 1 of 32 years, and the rivals' attitude to a player who leaves them alone is still 0 after a year.
+
 ## Rebuild, stage 3c (part 2): diplomacy and the rivals' characters
 The second step of stage 3c, from the study "districts and diplomacy" and Martin's decisions of 21 December: every
 rival has a character and an attitude to the player, and the player's deeds decide whether the rivals come for him or
 leave him alone. A war ends only with a truce, and a rival in trouble may become a tributary. The choice of the
-characters in a new game comes with the next step; until then each rival gets one at random.
+characters in a new game came with part 3; until then each rival got one at random.
 
 ### Characters
 | Character | Grows | Comes for you | Ends a war |

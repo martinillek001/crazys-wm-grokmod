@@ -406,6 +406,7 @@ TEST_CASE("districts measurement: the rivals of a passive year" * doctest::skip(
     Counts start_sum{};
     Counts end_sum{};
     int max_rose_sum = 0;
+    int attitude_sum = 0, rivals_count = 0, hostile = 0;    // stage 3c: what the rivals think of a passive player
     for (int run = 0; run < runs; ++run) {
         g_Dice.seed(1000u + run);
         test_game::sHeadlessGame game;
@@ -424,6 +425,9 @@ TEST_CASE("districts measurement: the rivals of a passive year" * doctest::skip(
         }
         for (const auto& rival : rivals().GetRivals()) {
             for (int i = 0; i < districts::COUNT; ++i) end_sum[i] += rival->m_Businesses[i];
+            attitude_sum += rival->m_Attitude.points();
+            ++rivals_count;
+            if (rival->m_Attitude.points() < 0) ++hostile;
         }
         if (first) {
             ++rose_taken;
@@ -441,4 +445,6 @@ TEST_CASE("districts measurement: the rivals of a passive year" * doctest::skip(
                 start_sum[0] / double(runs), start_sum[1] / double(runs), start_sum[2] / double(runs),
                 start_sum[3] / double(runs), end_sum[0] / double(runs), end_sum[1] / double(runs),
                 end_sum[2] / double(runs), end_sum[3] / double(runs));
+    std::printf("the rivals' attitude after a year: %.1f on average, %d of %d below 0\n",
+                rivals_count ? attitude_sum / double(rivals_count) : 0.0, hostile, rivals_count);
 }

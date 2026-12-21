@@ -25,6 +25,8 @@
 #include "InterfaceProcesses.h"
 #include "cShop.h"
 #include "cMenuPanel.h"
+#include "cRival.h"
+#include "widgets/cButton.h"
 #include <sstream>
 
 extern std::string monthnames[13];
@@ -44,6 +46,45 @@ void cScreenNewGame::setup_callbacks()
     SetSliderCallback(m_PlayerBirthMonth_id, [this](int) { update_birthday(); });
     SetSliderHotKeys(m_PlayerBirthMonth_id, SDLK_PAGEUP, SDLK_PAGEDOWN);
     SetSliderHotKeys(m_PlayerBirthDay_id, SDLK_HOME, SDLK_END);
+    for (int i = 0; i < diplomacy::STARTING_RIVALS; ++i) {
+        SetButtonCallback(rival_button(i), [this, i]() { next_rival_character(i); });
+    }
+}
+
+int cScreenNewGame::rival_button(int index) const
+{
+    const int ids[] = {m_Rival1_id, m_Rival2_id, m_Rival3_id, m_Rival4_id};
+    static_assert(sizeof(ids) / sizeof(ids[0]) == diplomacy::STARTING_RIVALS, "one button for each starting rival");
+    return ids[index];
+}
+
+void cScreenNewGame::next_rival_character(int index)
+{
+    auto& rivals = g_Game->rivals();
+    const auto* current = rivals.starting_character(index);
+    // chance -> predatory -> vengeful -> cautious -> chance
+    const int next = current ? static_cast<int>(*current) + 1 : 0;
+    rivals.starting_character(index, next < diplomacy::CHARACTERS ? &diplomacy::ALL_CHARACTERS[next] : nullptr);
+    update_rivals();
+}
+
+void cScreenNewGame::update_rivals()
+{
+    const auto& rivals = g_Game->rivals();
+    for (int i = 0; i < diplomacy::STARTING_RIVALS; ++i) {
+        cButton* button = GetButton(rival_button(i));
+        if (!button) continue;
+        const std::string house = establishment::class_data(cRivalManager::starting_class(i)).Name;
+        const auto* character = rivals.starting_character(i);
+        button->SetLabel(house + ": " + (character ? diplomacy::name(*character) : "Random"), button->GetIcon(),
+                         button->GetStyle());
+        button->SetTooltip("A rival with a " + house,
+                           std::string(character ? diplomacy::description(*character)
+                                                 : "Chance picks its character: predatory, vengeful or cautious.") +
+                           "\nClick to change it.");
+    }
+    EditTextItem(std::string("Difficulty: ") + diplomacy::difficulty_name(rivals.starting_difficulty()),
+                 m_RivalsDifficulty_id);
 }
 
 void cScreenNewGame::init(bool back)
@@ -148,6 +189,7 @@ void cScreenNewGame::update_ui()
     SliderValue(m_PlayerBirthMonth_id, g_Game->player().BirthMonth());
     EditTextItem(monthnames[g_Game->player().BirthMonth()], m_PlayerBirthMonthNum_id);
     EditTextItem(cGirls::GetHoroscopeName(g_Game->player().BirthMonth(), g_Game->player().BirthDay()), m_PlayerHoroscope_id);
+    update_rivals();
 }
 
 void cScreenNewGame::Draw(const CGraphics& gfx)

@@ -103,7 +103,7 @@ namespace {
         ACT_DEPOSIT, ACT_WITHDRAW, ACT_BORROW, ACT_REPAY, ACT_GIVE_SLAVES, ACT_GIVE_BUILDING, ACT_BRIBE, ACT_STOP_BRIBES,
         ACT_DONATE_50, ACT_DONATE_200, ACT_DONATE_500, ACT_PAPERS,
         ACT_WAR, ACT_BUYOUT, ACT_GUARD_BRIBE, ACT_STOP_GUARD_BRIBE, ACT_EXTORT_HERE,
-        ACT_RANSOM, ACT_ACCEPT_TRUCE, ACT_GIFT, ACT_TRIBUTARY
+        ACT_RANSOM, ACT_ACCEPT_TRUCE, ACT_GIFT, ACT_TRIBUTARY, ACT_ALLIANCE
     };
 
     /// Stage 2c: the slaves the moneylender takes against the debt (the ones who live in a building), dearest first.
@@ -313,6 +313,7 @@ namespace {
             case ERivalRelation::WAR:       info.status = "At war with you: " + rival.m_Name; break;
             case ERivalRelation::TRUCE:     info.status = "Truce: " + rival.m_Name; break;
             case ERivalRelation::TRIBUTARY: info.status = "Your tributary: " + rival.m_Name; break;
+            case ERivalRelation::ALLIED:    info.status = "Your ally: " + rival.m_Name; break;
             default:                        info.status = "Rival: " + rival.m_Name; break;
         }
         if (for_sale) {
@@ -346,6 +347,9 @@ namespace {
         } else if (rival.at_war()) {
             info.description = "Its gangs come for you anywhere: keep a gang on guard. Your sabotage hits only " +
                                rival.m_Name + ".";
+        } else if (rival.m_Relation == ERivalRelation::ALLIED) {
+            info.description = "Sends half its gangs against " + rival.m_AllyAgainst + " each week and keeps "
+                               "what it takes, until " + rival.m_AllyAgainst + " falls or you make a truce with it.";
         } else if (rival.m_Relation == ERivalRelation::TRUCE) {
             info.description = "Neither of you attacks the other for " + std::to_string(rival.m_TruceWeeks) +
                                (rival.m_TruceWeeks == 1 ? " more week" : " more weeks") +
@@ -403,10 +407,23 @@ namespace {
             case ERivalRelation::TRIBUTARY:
                 add_action(ACT_WAR, "Declare war", rivals.why_not_war(rival));
                 break;
-            default:
-                add_action(ACT_WAR, "Declare war", rivals.why_not_war(rival));
+            case ERivalRelation::ALLIED:
+                // no war on it while the common war lasts (one war at a time)
                 add_action(ACT_GIFT, "Send a gift (" + std::to_string(diplomacy::GIFT_GOLD) + " gold)",
                            rivals.why_not_gift(rival));
+                break;
+            default:
+                // at war with another rival: the alliance first, as the war cannot be declared
+                if (rivals.enemy()) {
+                    add_action(ACT_ALLIANCE, "Ask for help (" + with_thousands(rivals.war_chest(rival)) + " gold)",
+                               rivals.why_not_alliance(rival));
+                    add_action(ACT_GIFT, "Send a gift (" + std::to_string(diplomacy::GIFT_GOLD) + " gold)",
+                               rivals.why_not_gift(rival));
+                } else {
+                    add_action(ACT_WAR, "Declare war", rivals.why_not_war(rival));
+                    add_action(ACT_GIFT, "Send a gift (" + std::to_string(diplomacy::GIFT_GOLD) + " gold)",
+                               rivals.why_not_gift(rival));
+                }
                 break;
         }
     }
@@ -860,6 +877,18 @@ void cScreenTown::on_lot_action(const sTownLot& lot, int act)
                         "better of you: " + rival->m_Attitude.text() + ".", COLOR_POSITIVE);
             m_Map->Refresh();
             return;
+        case ACT_ALLIANCE: {
+            if (!rival || !g_Game->rivals().why_not_alliance(*rival).empty()) {
+                m_Map->Refresh();
+                return;
+            }
+            const int chest = g_Game->rivals().war_chest(*rival);
+            g_Game->rivals().make_alliance(*rival);
+            push_notice(rival->m_Name + " takes your " + with_thousands(chest) + " gold and joins you against " +
+                        rival->m_AllyAgainst + ": each week it sends half its gangs.", COLOR_POSITIVE);
+            m_Map->Refresh();
+            return;
+        }
         case ACT_TRIBUTARY:
             if (!rival || !g_Game->rivals().why_not_tributary(*rival).empty()) {
                 m_Map->Refresh();

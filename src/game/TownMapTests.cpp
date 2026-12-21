@@ -675,6 +675,33 @@ TEST_CASE("stage 3a: rivals run brothels on the brothel street") {
         CHECK(info("brothel_3").actions[0].label == "Break the truce");
         ui.save("town_map_card_rival_truce");
     }
+    SUBCASE("at war with another rival, a favourable one joins the player for a war chest") {
+        cRival& foe = g_Game->rivals().CreateRival(establishment::EClass::DIVE, "brothel_2", 20000, 4, 10, 5);
+        g_Game->rivals().declare_war(foe);
+        ui.town->init(false);
+        open("brothel_3");
+        REQUIRE(info("brothel_3").actions.size() == 2);
+        const int chest = g_Game->rivals().war_chest(rival);
+        CHECK(info("brothel_3").actions[0].label == "Ask for help (" + std::to_string(chest) + " gold)");
+        CHECK_FALSE(info("brothel_3").actions[0].enabled);
+        CHECK(info("brothel_3").requirement.find("only when Favourable") != std::string::npos);
+        CHECK(info("brothel_3").actions[1].label == "Send a gift (500 gold)");
+
+        rival.m_Attitude.change(diplomacy::ALLIANCE_FROM, "your gifts");
+        g_Game->gold().misc_credit((double)chest);
+        ui.town->init(false);
+        open("brothel_3");
+        CHECK(info("brothel_3").actions[0].enabled);
+        ui.move(ui.map().ActionRect(0).x + 30, ui.map().ActionRect(0).y + 10);
+        ui.save("town_map_card_rival_alliance");
+        ui.press(SDLK_RETURN);
+        CHECK(rival.m_Relation == ERivalRelation::ALLIED);
+        CHECK(rival.m_AllyAgainst == foe.m_Name);
+        CHECK(info("brothel_3").status == "Your ally: " + rival.m_Name);
+        REQUIRE(info("brothel_3").actions.size() == 1);
+        CHECK(info("brothel_3").actions[0].label == "Send a gift (500 gold)");
+        ui.save("town_map_card_rival_ally");
+    }
     SUBCASE("a rival in trouble sells the brothel, and the card's button buys it") {
         rival.m_InTrouble = true;
         const long price = takeover::buyout_price(rival);

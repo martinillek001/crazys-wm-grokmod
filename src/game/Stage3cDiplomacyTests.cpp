@@ -382,6 +382,128 @@ TEST_CASE("diplomacy: a rival in trouble becomes a tributary: it pays, leaves th
     CHECK(rivals().no_deals_weeks() == diplomacy::BREACH_WEEKS);
 }
 
+TEST_CASE("diplomacy: a favourable rival joins the player against his enemy for a war chest") {
+    g_Dice.seed(52u);
+    test_game::sHeadlessGame game;
+    empty_town();
+    g_Game->gold().misc_credit(100000);
+    cRival& foe = rival_of(ECharacter::PREDATORY, 6);
+    cRival& ally = rival_of(ECharacter::CAUTIOUS, 6, "brothel_3");
+
+    CHECK(rivals().why_not_alliance(ally).find("at war with nobody") != std::string::npos);
+    rivals().declare_war(foe);
+    // only a favourable rival
+    CHECK(rivals().why_not_alliance(ally).find("only when Favourable") != std::string::npos);
+    CHECK(rivals().why_not_alliance(foe).find("You are at war with") != std::string::npos);
+    ally.m_Attitude.change(diplomacy::ALLIANCE_FROM, "test");
+    REQUIRE(rivals().why_not_alliance(ally).empty());
+
+    // the war chest: two weeks of its war wages
+    const int chest = rivals().war_chest(ally);
+    CHECK(chest == 6 * cRival::WAR_WAGE * diplomacy::WAR_CHEST_WEEKS);
+    const int gold = g_Game->gold().ival();
+    const int purse = ally.m_Gold;
+    rivals().make_alliance(ally);
+    CHECK(g_Game->gold().ival() == gold - chest);
+    CHECK(ally.m_Gold == purse + chest);
+    CHECK(ally.m_Relation == ERivalRelation::ALLIED);
+    CHECK(ally.m_AllyAgainst == foe.m_Name);
+    CHECK(rivals().why_not_alliance(ally).find("already fights") != std::string::npos);
+    // an ally leaves the player alone, and the player's gangs leave it alone
+    CHECK(cRivalManager::player_weight(ally, 0) == 0);
+    CHECK(cRivalManager::spared(ally));
+
+    // each week it sends half its gangs (at least one) against the enemy, besides its own fights
+    rivals_week();
+    bool sent = false;
+    for (int i = 0; i < rivals().GetEvents().GetNumEvents(); ++i) {
+        const std::string text = rivals().GetEvents().GetMessage(i).GetMessage();
+        if (text.rfind(ally.m_Name + " sent ", 0) == 0 && text.find(" against " + foe.m_Name + ": won ") !=
+            std::string::npos) sent = true;
+    }
+    CHECK(sent);
+    // against an enemy without gangs it takes the businesses
+    foe.m_NumGangs = 0;
+    foe.m_Gold = 0;
+    foe.m_Businesses = Counts{6, 0, 0, 0};
+    const int held = districts::total(ally.m_Businesses);
+    rivals_week();
+    CHECK(foe.businesses() < 6);
+    CHECK(districts::total(ally.m_Businesses) > held);
+
+    // a truce with the enemy ends the alliance
+    REQUIRE(rivals().why_not_ransom(foe).empty());
+    rivals().pay_ransom(foe);
+    CHECK(ally.m_Relation == ERivalRelation::NEUTRAL);
+    CHECK(ally.m_AllyAgainst.empty());
+}
+
+TEST_CASE("diplomacy: the alliance ends with the fall of the enemy, and the ally thinks better of the player") {
+    g_Dice.seed(53u);
+    test_game::sHeadlessGame game;
+    empty_town();
+    g_Game->gold().misc_credit(100000);
+    cRival& foe = rival_of(ECharacter::VENGEFUL, 3);
+    cRival& ally = rival_of(ECharacter::PREDATORY, 2, "brothel_3");
+    rivals().declare_war(foe);
+    ally.m_Attitude.change(diplomacy::ALLIANCE_FROM, "test");
+    // at least MIN_RANSOM
+    CHECK(rivals().war_chest(ally) == std::max(diplomacy::MIN_RANSOM, 2 * cRival::WAR_WAGE * 2));
+    REQUIRE(rivals().why_not_alliance(ally).empty());
+    rivals().make_alliance(ally);
+
+    // the player takes the enemy's brothel
+    rivals().RemoveRival(&foe);
+    const int before = ally.m_Attitude.points();
+    rivals_week();
+    CHECK(ally.m_Relation == ERivalRelation::NEUTRAL);
+    CHECK(ally.m_AllyAgainst.empty());
+    // (less the drift of the week)
+    CHECK(ally.m_Attitude.points() >= before + diplomacy::ALLIANCE_WON - (before + diplomacy::ALLIANCE_WON) / 20 - 1);
+    CHECK(ally.m_Attitude.reasons_text(3).find("the war you won together") != std::string::npos);
+
+    // a breach of the word bars the alliance too
+    cRival& third = rival_of(ECharacter::CAUTIOUS, 4, "brothel_4");
+    third.m_Relation = ERivalRelation::TRUCE;
+    third.m_TruceWeeks = 5;
+    rivals().declare_war(third);
+    ally.m_Attitude.change(diplomacy::ALLIANCE_FROM, "test");
+    CHECK(rivals().why_not_alliance(ally).find("you broke your word") != std::string::npos);
+}
+
+TEST_CASE("new game: the player picks the characters of the four rivals, and they set the difficulty") {
+    g_Dice.seed(54u);
+    test_game::sHeadlessGame game;
+    using diplomacy::EDifficulty;
+    const ECharacter predatory = ECharacter::PREDATORY, vengeful = ECharacter::VENGEFUL,
+                     cautious = ECharacter::CAUTIOUS;
+    auto pick = [](const ECharacter* a, const ECharacter* b, const ECharacter* c, const ECharacter* d) {
+        const ECharacter* picks[] = {a, b, c, d};
+        for (int i = 0; i < diplomacy::STARTING_RIVALS; ++i) rivals().starting_character(i, picks[i]);
+        return rivals().starting_difficulty();
+    };
+    // chance counts as vengeful: four of them are normal
+    CHECK(pick(nullptr, nullptr, nullptr, nullptr) == EDifficulty::NORMAL);
+    CHECK(pick(&cautious, &cautious, &cautious, &cautious) == EDifficulty::EASY);
+    CHECK(pick(&cautious, &cautious, &vengeful, &vengeful) == EDifficulty::EASY);
+    CHECK(pick(&cautious, &vengeful, &vengeful, &vengeful) == EDifficulty::NORMAL);
+    CHECK(pick(&predatory, &vengeful, &vengeful, &vengeful) == EDifficulty::NORMAL);
+    CHECK(pick(&predatory, &predatory, &vengeful, &vengeful) == EDifficulty::HARD);
+    CHECK(pick(&predatory, &predatory, &predatory, &predatory) == EDifficulty::HARD);
+
+    // the rivals of the new game get them: a dive, a townhouse, a salon and a dive
+    empty_town();
+    pick(&predatory, &cautious, nullptr, &vengeful);
+    rivals().CreateStartingRivals();
+    REQUIRE(rivals().GetNumRivals() == 4);
+    CHECK(rivals().GetRival(0)->m_Class == establishment::EClass::DIVE);
+    CHECK(rivals().GetRival(0)->m_Character == predatory);
+    CHECK(rivals().GetRival(1)->m_Class == establishment::EClass::TOWNHOUSE);
+    CHECK(rivals().GetRival(1)->m_Character == cautious);
+    CHECK(rivals().GetRival(2)->m_Class == establishment::EClass::SALON);
+    CHECK(rivals().GetRival(3)->m_Character == vengeful);
+}
+
 TEST_CASE("diplomacy: saved and loaded, and an older save gives the rivals characters") {
     g_Dice.seed(48u);
     test_game::sHeadlessGame game;
@@ -394,6 +516,9 @@ TEST_CASE("diplomacy: saved and loaded, and an older save gives the rivals chara
     other.m_Relation = ERivalRelation::TRUCE;
     other.m_TruceWeeks = 5;
     other.m_GiftWeek = 3;
+    cRival& friendly = rival_of(ECharacter::PREDATORY, 4, "brothel_4");
+    friendly.m_Relation = ERivalRelation::ALLIED;
+    friendly.m_AllyAgainst = rival.m_Name;
 
     tinyxml2::XMLDocument doc;
     auto* root = doc.NewElement("Root");
@@ -401,7 +526,7 @@ TEST_CASE("diplomacy: saved and loaded, and an older save gives the rivals chara
     rivals().SaveRivalsXML(*root);
     cRivalManager loaded;
     REQUIRE(loaded.LoadRivalsXML(root->FirstChildElement("Rival_Manager")));
-    REQUIRE(loaded.GetNumRivals() == 2);
+    REQUIRE(loaded.GetNumRivals() == 3);
     const cRival& a = *loaded.GetRival(0);
     const cRival& b = *loaded.GetRival(1);
     CHECK(a.m_Character == ECharacter::CAUTIOUS);
@@ -415,6 +540,8 @@ TEST_CASE("diplomacy: saved and loaded, and an older save gives the rivals chara
     CHECK(b.m_Relation == ERivalRelation::TRUCE);
     CHECK(b.m_TruceWeeks == 5);
     CHECK(b.m_GiftWeek == 3);
+    CHECK(loaded.GetRival(2)->m_Relation == ERivalRelation::ALLIED);
+    CHECK(loaded.GetRival(2)->m_AllyAgainst == a.m_Name);
 
     // format 8 -> 9: a character for each rival, and the rival at war starts hostile
     tinyxml2::XMLDocument old;
@@ -491,5 +618,73 @@ TEST_CASE("diplomacy measurement: what each character costs a guarded player" * 
                     "rivals came %.1f times and %.1f raids hit; the rivals' attitude %.1f\n",
                     diplomacy::name(character), lost / double(runs), taken / double(runs), attempts / double(runs),
                     raids / double(runs), attitude / double(runs * 4));
+    }
+}
+
+// A measurement, not a test: the player at war with the dive of a new game, with 3 gangs as strong as its own on
+// sabotage, for half a year; the same runs with the townhouse as his ally and without. How soon the enemy loses its
+// gangs, offers a truce or falls. The study's target: the ally shortens the war by about a third. WM_RUNS sets the
+// number of runs (8).
+TEST_CASE("diplomacy measurement: what an ally does in a war" * doctest::skip()) {
+    int runs = 8;
+    if (const char* env = std::getenv("WM_RUNS")) runs = std::atoi(env);
+    constexpr int WEEKS = 26;
+    for (bool with_ally : {false, true}) {
+        int offered = 0, offer_weeks = 0, broken = 0, broken_weeks = 0, fell = 0, fell_weeks = 0;
+        int gangs_left = 0, lost = 0, ally_gangs = 0, ally_took = 0, chests = 0;
+        for (int run = 0; run < runs; ++run) {
+            g_Dice.seed(3000u + run);
+            test_game::sHeadlessGame game;
+            rivals().CreateStartingRivals();
+            g_Game->gold().misc_credit(20000);
+            cRival* foe = rivals().GetRival(0);
+            cRival* ally = rivals().GetRival(1);
+            const std::string foe_name = foe->m_Name;
+            for (int i = 0; i < 3; ++i) {
+                auto gang = std::make_unique<sGang>(gangs().GetTempGang(foe->m_Power));
+                gang->m_MissionID = MISS_SABOTAGE;
+                gangs().AddGang(std::move(gang));
+            }
+            rivals().declare_war(*foe);
+            const int ally_start = districts::total(ally->m_Businesses);
+            if (with_ally) {
+                ally->m_Attitude.change(diplomacy::ALLIANCE_FROM, "measurement");
+                REQUIRE(rivals().why_not_alliance(*ally).empty());
+                chests += rivals().war_chest(*ally);
+                rivals().make_alliance(*ally);
+            }
+            int offer = 0, broke = 0, gone = 0;
+            for (int week = 1; week <= WEEKS && !gone; ++week) {
+                g_Game->NextWeek();
+                scripting::answer_headless_dialogs();
+                cRival* now = nullptr;
+                for (const auto& rival : rivals().GetRivals()) if (rival->m_Name == foe_name) now = rival.get();
+                if (!now) { gone = week; break; }
+                if (!offer && now->m_OffersTruce) offer = week;
+                if (!broke && now->m_NumGangs <= 0) broke = week;
+            }
+            // a run where it did not happen counts as week 27
+            offered += offer ? 1 : 0;
+            offer_weeks += offer ? offer : WEEKS + 1;
+            broken += broke ? 1 : 0;
+            broken_weeks += broke ? broke : WEEKS + 1;
+            fell += gone ? 1 : 0;
+            fell_weeks += gone ? gone : WEEKS + 1;
+            for (const auto& rival : rivals().GetRivals()) {
+                if (rival->m_Name == foe_name) gangs_left += rival->m_NumGangs;
+                if (rival.get() == ally || rival->m_Name == ally->m_Name) {
+                    ally_gangs += rival->m_NumGangs;
+                    ally_took += districts::total(rival->m_Businesses) - ally_start;
+                }
+            }
+            lost += 3 - gangs().GetNumGangs();
+        }
+        auto avg = [](int sum, int count) { return count ? sum / double(count) : 0.0; };
+        std::printf("%s: the enemy offered a truce in %d of %d runs, lost all its gangs in %d, fell in %d (on average "
+                    "in week %.1f, %.1f and %.1f, 27 for never); its gangs left %.1f; the player lost %.1f gangs; the "
+                    "townhouse has %.1f gangs and took %.1f businesses, for a war chest of %.0f\n",
+                    with_ally ? "with an ally" : "alone       ", offered, runs, broken, fell, avg(offer_weeks, runs),
+                    avg(broken_weeks, runs), avg(fell_weeks, runs), avg(gangs_left, runs), avg(lost, runs),
+                    avg(ally_gangs, runs), avg(ally_took, runs), avg(chests, runs));
     }
 }
