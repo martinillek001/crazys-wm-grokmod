@@ -9,6 +9,9 @@
          savings cannot pay, and by herself when she lost more than she has at the player's casino. -->
     <Event Name="girl:debt-offer:savings" Script="DebtOffer.lua" Function="FromMoneylender" />
     <Event Name="girl:debt-offer:casino" Script="DebtOffer.lua" Function="FromCasino" />
+    <!-- Stage 3b: a noble patron wants the girl for himself, and later wants something for her. -->
+    <Event Name="girl:patron:offer" Script="Patrons.lua" Function="Offer" />
+    <Event Name="girl:patron:demand" Script="Patrons.lua" Function="Demand" />
 
     <Event Name="girl:sex:anal" Script="SexText.lua" Function="GetAnalMessage" />
     <Event Name="girl:sex:group" Script="SexText.lua" Function="GetGroupMessage" />

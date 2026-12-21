@@ -14,6 +14,8 @@
  */
 
 #include "Factions.h"
+#include "Establishment.h"
+#include "Patrons.h"
 
 #include <algorithm>
 #include <cctype>
@@ -274,9 +276,18 @@ std::string cFactions::effects(EFaction faction) const {
             ss << " Bribes to the officials raise it; a sentence of the court lowers it.";
             break;
         }
-        case EFaction::NOBILITY:
-            ss << "No effect yet: the nobility's favour comes into play with the patrons.";
+        case EFaction::NOBILITY: {
+            const int patrons = patrons::max_patrons(value);
+            if (patrons == 0) ss << "No noble patron comes to your houses. ";
+            else ss << "Up to " << patrons << (patrons == 1 ? " noble patron" : " noble patrons")
+                    << " may keep a girl of your townhouses and salons. ";
+            const int rich = establishment::nobility_shift(value);
+            if (rich > 0) ss << "Nobles come as guests: " << rich << " points more rich customers in your brothels. ";
+            else if (rich < 0) ss << "Nobles avoid your brothels: " << -rich << " points fewer rich customers. ";
+            ss << "Content patrons and your girls' success at court raise it; a scandal with a patron's girl, a "
+                  "patron you drove away and a faux pas at court lower it.";
             break;
+        }
         case EFaction::CHURCH: {
             const int sermon = sermon_percent(value);
             if (sermon > 0) ss << "The priests preach against your brothels: " << sermon << "% of the middle class stay away. ";

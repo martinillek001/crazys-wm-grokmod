@@ -1000,6 +1000,7 @@ bool sGirl::is_havingsex() const
     return (
             m_DayJob == JOB_TRAINING || m_NightJob == JOB_TRAINING ||
             m_DayJob == JOB_ESCORT || m_NightJob == JOB_ESCORT ||
+            m_DayJob == JOB_PATRONMISTRESS || m_NightJob == JOB_PATRONMISTRESS ||
             m_DayJob == JOB_WHOREBROTHEL || m_NightJob == JOB_WHOREBROTHEL ||
             m_DayJob == JOB_WHORESTREETS || m_NightJob == JOB_WHORESTREETS ||
             m_DayJob == JOB_FILMANAL || m_NightJob == JOB_FILMANAL ||

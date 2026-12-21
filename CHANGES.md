@@ -93,6 +93,61 @@ Willingness, growth, performance and earnings of the jobs, as decided in the job
 * **Measurements.** `WhoreMasterTest -tc="measure the earnings curve of the jobs" --no-skip` prints the earnings of
   every brothel job at E, C and A; `WM_YIELD_WEEKS=50` runs the yield measurement over a year.
 
+## Rebuild, stage 3b (part 3): the nobility and its patrons
+The fourth step of stage 3b, from the study "factions, patrons and districts" (21 December): the nobility's standing
+now does something, through 15 noble patrons. The faction events come next.
+
+### The patrons
+* **A noble takes a girl for himself.** A patron wants one good girl of a townhouse or a salon (not a dive): her
+  expected grade at his evenings must be B or better, and she must be willing to go to bed with him (a patron who
+  rarely asks for the bed, 20% or less, also takes a girl who would only be an escort). The offer comes as an event
+  with a choice, at most once in 4 weeks, from a patron who fits one of your girls; it tells his taste, his fetish,
+  about what he pays, and whether he likes it rough in bed. Say no and he stays away half a year.
+  Say yes and she gets the job **Patron's Mistress**: she sees no other guests, and he gives her the outfit of his
+  fetish as his first gift. Nobody else can give her that job, and the matron does not send her to rest.
+* **Two or three evenings a week**, each of a kind his taste picks (`Resources/Data/Patrons.xml`): company, music and
+  dance, a show at court, sport, a striptease, an evening in public half dressed, or the bed. Every patron wants the
+  bed, some often (60%), some rarely (10%). Each kind has its own performance (`<Evenings>` of
+  `PatronMistress.xml`: company by refinement, charisma and intelligence; sport by agility, constitution, strength and
+  combat; the bed by the act he asks for, three times, and her libido, beauty and constitution), each is a message of
+  its own with its picture (dinner, singing or dancing, formal, sport or swimming, strip, ecchi, and in bed the act),
+  and an evening beyond company asks her willingness again (the striptease level 2, in public 3, the bed 4).
+* **His fetish**: 12 of the 15 have one: a maid, a peasant girl, a great lady, a dancer, leather, lace, the Empress'
+  New Clothes in public, or feet. He gives her the item, and at the evenings it belongs to he wants her in it: one
+  willingness level more, +5 to his satisfaction, his picture (maid, formal, dance, ecchi, nude, foot) in place of the
+  evening's. A modest girl (dignity over 50, shy or chaste) loses 2 happiness, an exhibitionist gains 2. If she no
+  longer has the outfit, he is put out.
+* **His satisfaction** (0 to 100, 50 at the start) follows the grades of the evenings: A and better +10, B +5, C 0,
+  D -5, E and a refusal -10. He pays at the end of the week: his budget (450 to 900 for a girl of grade A) a quarter
+  less for each grade below A, times 75% to 125% by his satisfaction, and 5/10/15% more when he likes it rough.
+  Below 30 health she spends the week in bed and he pays nothing.
+* **A taste for it rough**, like a fetish: 6 patrons want some of their nights in bed rough (a little 25%, rough 50%,
+  very rough 75% of them). A rough night asks 10 points more of her willingness, pleases him (+5), leaves a few
+  bruises (2, 3 or 5 health) and shows the spanking picture; a masochist gains 2 happiness, the others lose 2.
+* **Side effects**: a show at court done well is +1 with the nobility (and fame), a faux pas of a girl with refinement
+  under 40 is -2; an evening in public is -1 with the church; sport hurts her now and then; the bed teaches her the
+  act, and the normal sex and the group can make her pregnant.
+* **He asks for things** (10% a week): a ball at court (+3 with the nobility if she shines, -5 for a faux pas), a
+  better room at your expense (+10 satisfaction, -15 if you refuse), and after 8 weeks to buy her out for 20 weeks
+  of his pay (+5 with the nobility; a free girl who loves you, 50 and more, stays).
+* **He leaves** when his satisfaction falls under 20 or you give her other work (-5 with the nobility), when she falls
+  below grade C at his evenings (politely), when she dies, or with a scandal when she is sold, given away or put in
+  the dungeon (-20 with the nobility, -10 with the city hall). While she rests (after a birth) he waits, 5 less
+  satisfied each week. Her sheet shows her patron, his mood, his pay and his taste.
+
+### The nobility
+* **How many patrons**: an ally of the nobility allows 3, a favourable one 2, a neutral one 1, a hostile one none.
+* **What moves it**: each content patron (satisfaction 50 and more) +2 a week, the shows and balls at court, the
+  buyouts; the patrons who leave and the scandals lower it. Each patron is also +1 a week with the city hall.
+* **Noble guests**: a tenth of the nobility's standing moves the clientele of your brothels between the poorest
+  class and the rich, like the town's week (an ally at 70: 7 points more rich customers; an enemy keeps them away).
+  The nobility's card in the office says all of this.
+* **Measurement** (`-tc="patrons measurement*" --no-skip`: the same girls, all 90, level 5, fame 50, in a townhouse,
+  20 weeks, 3 runs): a whore earns 750 to 760 gold a week, an escort 170 to 250; a patron pays 800 to 850 on
+  average (107% to 112% of the whore), from 555 (Sir Gawen Holt) to about 1,100 (the Count and the Margrave, whose
+  girls stay healthy without help). Most patrons are delighted with a girl of grade A after a few weeks; a few buy
+  her out.
+
 ## Rebuild, stage 3b (part 2): the church, and crimes in the dungeon
 The second step of stage 3b, with the consequences of crimes in the dungeon from the study "the dungeon, the guard and
 the city hall" (21 December). The nobility with its patrons and the faction events come next.

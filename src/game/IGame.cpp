@@ -30,6 +30,7 @@
 #include "Moneylender.h"
 #include "CustomerDebts.h"
 #include "Factions.h"
+#include "Patrons.h"
 
 extern cConfig cfg;
 
@@ -68,7 +69,8 @@ IGame::IGame() :
     m_SkillCaps( std::make_unique<cSkillCapManager>() ),
     m_Moneylender( std::make_unique<sMoneylender>() ),
     m_DebtBook( std::make_unique<sDebtBook>() ),
-    m_Factions( std::make_unique<factions::cFactions>() )
+    m_Factions( std::make_unique<factions::cFactions>() ),
+    m_Patrons( std::make_unique<patrons::cPatrons>() )
 {
     m_Player = std::make_unique<cPlayer>( create_traits_collection() );
     m_ImageLookup->load_file_name_matchers(DirPath() << "Resources" << "Data" << "ImageFiles.xml");
@@ -245,6 +247,11 @@ sMoneylender& IGame::moneylender()
 sDebtBook& IGame::debt_book()
 {
     return *m_DebtBook;
+}
+
+patrons::cPatrons& IGame::patrons()
+{
+    return *m_Patrons;
 }
 
 factions::cFactions& IGame::factions()

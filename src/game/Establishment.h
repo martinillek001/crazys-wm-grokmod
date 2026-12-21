@@ -108,9 +108,13 @@ namespace establishment {
 
     /// The clientele of a brothel in percent. The town's week moves the class's mix: `town_rich` (10 to 40, the
     /// rich share of the town this week) moves up to `TOWN_SHIFT` points between the rich and the poorest class
-    /// the brothel has.
-    void clientele(EClass c, int town_rich, int& poor, int& middle, int& rich);
+    /// the brothel has. Stage 3b: the nobility's standing moves up to `NOBILITY_SHIFT` points more the same way
+    /// (`nobility_shift`): nobles come as guests to a house the nobility favours, and avoid one it scorns.
+    void clientele(EClass c, int town_rich, int& poor, int& middle, int& rich, int nobility = 0);
     constexpr int TOWN_SHIFT = 10;
+    constexpr int NOBILITY_SHIFT = 10;
+    /// The points of rich customers the nobility's standing adds (or takes): a tenth of it, -10 to +10.
+    int nobility_shift(int nobility);
 
     // --- the baths ---------------------------------------------------------------------------------------------
     /// health and tiredness the baths add to the weekly recovery (2 and 2 without them)

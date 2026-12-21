@@ -9,6 +9,7 @@ set(BUILDING_SRC
         src/brothel/BrothelJobs.cpp
         src/brothel/BarJobs.cpp
         src/brothel/Escort.cpp
+        src/brothel/PatronJob.cpp
         src/brothel/Whore.cpp
         src/brothel/WorkTorturer.cpp
         src/brothel/cBrothel.cpp

@@ -131,14 +131,18 @@ double refinement_share(const cBuilding& building) {
     return building.has_equipment(PARLOURS) ? 0.5 : 0.25;
 }
 
-void clientele(EClass c, int town_rich, int& poor, int& middle, int& rich) {
+int nobility_shift(int nobility) {
+    return std::max(-NOBILITY_SHIFT, std::min(NOBILITY_SHIFT, nobility / 10));
+}
+
+void clientele(EClass c, int town_rich, int& poor, int& middle, int& rich, int nobility) {
     const auto& data = class_data(c);
     poor = data.Poor;
     middle = data.Middle;
     rich = data.Rich;
-    // the town's week: 10 to 40% rich (25 on average) moves -10 to +10 points
+    // the town's week: 10 to 40% rich (25 on average) moves -10 to +10 points; the nobility up to 10 more
     const int shift = std::max(-TOWN_SHIFT, std::min(TOWN_SHIFT,
-            (int)std::lround((town_rich - 25) * TOWN_SHIFT / 15.0)));
+            (int)std::lround((town_rich - 25) * TOWN_SHIFT / 15.0))) + nobility_shift(nobility);
     if (shift > 0) {
         // more rich this week: they come instead of the poorest who come here
         int take = std::min(shift, poor);

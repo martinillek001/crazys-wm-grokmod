@@ -25,6 +25,7 @@
 #include "cGirls.h"
 #include "cTariff.h"
 #include "cGangManager.hpp"
+#include "Patrons.h"
 #include "buildings/cBuilding.h"
 #include "character/sGirl.h"
 #include "character/predicates.h"
@@ -367,6 +368,31 @@ namespace {
         home.rows.push_back(fact("She prefers", cGirls::Accommodation(cGirls::PreferredAccom(girl)),
                                  ESheetTone::NEUTRAL, "The marker on the accommodation slider."));
         page.sections.push_back(home);
+
+        // stage 3b: her noble patron
+        const patrons::sContract* contract = g_Game->patrons().contract_of(girl.GetID());
+        if (const patrons::sPatron* patron = contract ? patrons::cPatrons::patron(contract->Patron) : nullptr) {
+            sSheetSection keeper;
+            keeper.title = "Patron";
+            keeper.icon = "rooms";
+            keeper.rows.push_back(fact("Patron", patron->Name));
+            const int satisfaction = contract->Satisfaction;
+            const ESheetTone mood = satisfaction >= patrons::CONTENT_FROM ? ESheetTone::GOOD
+                                  : satisfaction >= 35 ? ESheetTone::WARNING : ESheetTone::DANGER;
+            keeper.rows.push_back(fact("Mood", std::string(patrons::mood_text(satisfaction)) + " (" +
+                                       std::to_string(satisfaction) + ")", mood,
+                                       "Below " + std::to_string(patrons::LEAVES_BELOW) + " he leaves; from " +
+                                       std::to_string(patrons::CONTENT_FROM) + " the nobility likes you better."));
+            if (contract->LastPay > 0) {
+                keeper.rows.push_back(fact("Pays", std::to_string(contract->LastPay) + " gold a week"));
+            }
+            keeper.text = std::string("Wants ") + patrons::taste_text(*patron) + ".";
+            if (patron->Fetish != patrons::EFetish::NONE) {
+                keeper.text += std::string(patron->Female ? " She " : " He ") + patrons::fetish_text(patron->Fetish) + ".";
+            }
+            if (patron->Rough > 0) keeper.text += " " + patrons::rough_text(*patron);
+            page.sections.push_back(keeper);
+        }
 
         if (girl.is_resting() && !girl.was_resting() && girl.m_PrevDayJob != 255 && girl.m_PrevNightJob != 255) {
             sSheetSection resting;

@@ -211,7 +211,8 @@ sCustomer cCustomers::GetCustomer(cBuilding& brothel)
     if (brothel.type() == BuildingType::BROTHEL) {
         // stage R2: the class of the brothel decides who comes; the town's week moves it a little
         int poor_share = 0, middle_share = 0, rich_share = 0;
-        establishment::clientele(brothel.brothel_class(), m_Rich, poor_share, middle_share, rich_share);
+        establishment::clientele(brothel.brothel_class(), m_Rich, poor_share, middle_share, rich_share,
+                                 g_Game->factions().standing(factions::EFaction::NOBILITY));
         rich = rich_share;
         middle = rich_share + middle_share;
     }

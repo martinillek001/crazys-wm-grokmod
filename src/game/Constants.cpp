@@ -222,7 +222,7 @@ const std::array<const char*, NUM_JOBS>& get_job_names() {
             "House Pet",
             "Headmistress", "Teacher", "Etiquette", "Rhetoric", "Dance", "Fitness",
             "Workshop Master", "Blacksmith", "Cobbler", "Jeweler", "Tailor", "Make Items", "Seller",
-            "In the Dungeon", "Runaway"
+            "Patron's Mistress", "In the Dungeon", "Runaway"
     };
     return names;
 }

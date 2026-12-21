@@ -63,6 +63,7 @@ class cImageLookup;
 struct sMoneylender;
 struct sDebtBook;
 namespace factions { class cFactions; }
+namespace patrons { class cPatrons; }
 
 namespace tinyxml2
 {
@@ -173,6 +174,8 @@ public:
     sDebtBook& debt_book();
     /// Stage 3b: the guard, the city hall, the nobility and the church, and how they stand to the player.
     factions::cFactions& factions();
+    /// Stage 3b: the noble patrons of the player's girls.
+    patrons::cPatrons& patrons();
 
     // settings
     IKeyValueStore& settings();
@@ -303,6 +306,7 @@ protected:
     std::unique_ptr<sMoneylender> m_Moneylender;
     std::unique_ptr<sDebtBook> m_DebtBook;
     std::unique_ptr<factions::cFactions> m_Factions;
+    std::unique_ptr<patrons::cPatrons> m_Patrons;
 
     Date m_Date = {1209, 1, 1};
 

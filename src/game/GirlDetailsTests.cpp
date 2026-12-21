@@ -24,6 +24,8 @@
 #include "screens/cScreenPrison.h"
 #include "character/cGirlPool.h"
 #include "cGold.h"
+#include "Establishment.h"
+#include "Patrons.h"
 #include "screens/cGirlSheet.h"
 #include "screens/cHud.h"
 #include "widgets/cButton.h"
@@ -413,4 +415,39 @@ TEST_CASE("prison: every prisoner is listed, with her sheet and what her release
     ui.click(release->GetXPos() + release->GetWidth() / 2, release->GetYPos() + release->GetHeight() / 2);
     CHECK(g_Game->GetPrison().num() == 2);
     CHECK(list->NumItems() == 2);
+}
+
+TEST_CASE("girl details: a patron's girl shows her patron, his mood and his pay") {
+    sDetailsUi ui;
+    if (!ui.ok) return;
+    ui.brothel->set_brothel_class(establishment::EClass::TOWNHOUSE);
+    auto& book = g_Game->patrons();
+    int crane = -1;
+    for (int i = 0; i < (int)patrons::all().size(); ++i) if (patrons::all()[i].Name == "Edmund Crane") crane = i;
+    REQUIRE(crane >= 0);
+    book.offer(*ui.ivy, crane);
+    book.answer(true);
+    REQUIRE(book.contract_of(ui.ivy->GetID()));
+    book.record_week(ui.ivy->GetID(), 68, 640);
+    // the offer's event showed its dialog over the screen; back to the details
+    window_manager().PopAll();
+    window_manager().push("Player's Office");
+    window_manager().push("Girl Details");
+    window_manager().UpdateCurrent();
+    REQUIRE(ui.top() == "Girl Details");
+
+    cGirlSheetView& sheet = ui.sheet();
+    ui.draw();
+    SDL_Rect stats = sheet.TabRect(SHEET_STATS);
+    ui.click(stats.x + stats.w / 2, stats.y + stats.h / 2);
+    REQUIRE(sheet.Page() == SHEET_STATS);
+    CHECK(ui.row("Patron").value == "Edmund Crane");
+    CHECK(ui.row("Mood").value == "satisfied (68)");
+    CHECK(ui.row("Mood").tone == ESheetTone::GOOD);
+    CHECK(ui.row("Pays").value == "640 gold a week");
+    // scroll down to it, for the picture
+    ui.draw();
+    const SDL_Rect content = sheet.ContentRect();
+    for (int i = 0; i < 40 && sheet.Scroll() < sheet.MaxScroll(); ++i) ui.wheel(content.x + 20, content.y + 40, true);
+    ui.save("details_patron");
 }

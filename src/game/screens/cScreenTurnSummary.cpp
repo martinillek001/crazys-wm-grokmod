@@ -84,6 +84,7 @@ bool is_sex_job(JOBS job) {
     case JOB_WHOREBROTHEL:
     case JOB_WHORESTREETS:
     case JOB_ESCORT:
+    case JOB_PATRONMISTRESS:
         return true;
     default:
         return false;
