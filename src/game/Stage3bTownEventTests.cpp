@@ -17,6 +17,10 @@
 // eight events, picked by how the factions stand with him; TownEvents.lua asks him and does what he answers.
 
 #include <cstdio>
+#include <cstdlib>
+#include <map>
+#include <sstream>
+#include <vector>
 #include <memory>
 #include <string>
 #include <tinyxml2.h>
@@ -34,11 +38,15 @@
 #include "cGirls.h"
 #include "cInventory.h"
 #include "cRng.h"
+#include "Law.h"
+#include "DungeonActions.h"
+#include "cGirlTorture.h"
 #include "scripting.h"
 #include "character/cPlayer.h"
 #include "character/sGirl.h"
 #include "buildings/cBuilding.h"
 #include "buildings/cBuildingManager.h"
+#include "buildings/cDungeon.h"
 
 extern cRng g_Dice;
 
@@ -148,7 +156,7 @@ TEST_CASE("town events: each event comes only with the standing it is written fo
     CHECK_FALSE(events().start(ETownEvent::PRIEST));
 }
 
-TEST_CASE("town events: about one week in three, never within three weeks of the last, not twice the same") {
+TEST_CASE("town events: about one week in three, never within three weeks of the last, the same not within 26") {
     test_game::sHeadlessGame game;
     events().enabled(true);
     neutral();
@@ -157,7 +165,8 @@ TEST_CASE("town events: about one week in three, never within three weeks of the
     const int weeks = 400;
     for (int i = 0; i < weeks; ++i) {
         neutral();
-        events().last_week(-1000);
+        events().reset();
+        events().enabled(true);
         events().week_end();
         if (events().pending() != ETownEvent::NONE) ++started;
         scripting::answer_headless_dialogs();
@@ -183,11 +192,14 @@ TEST_CASE("town events: about one week in three, never within three weeks of the
         CHECK(events().pending() == ETownEvent::NONE);
     }
 
-    // the bridge and the guest fit: after the bridge comes the guest
+    // the bridge and the guest fit: after the bridge comes the guest, and then nothing until half a year is over
     for (int i = 0; i < 10; ++i) {
         neutral();
+        events().reset();
+        events().enabled(true);
         run(ETownEvent::BRIDGE, {0});       // no gold: "Give nothing"
         REQUIRE(events().last() == ETownEvent::BRIDGE);
+        REQUIRE(events().week_of(ETownEvent::BRIDGE) == (int)g_Game->get_weeks_played());
         for (int tries = 0; tries < 200 && events().pending() != ETownEvent::GUEST; ++tries) {
             events().last_week(-1000);
             events().week_end();
@@ -195,6 +207,12 @@ TEST_CASE("town events: about one week in three, never within three weeks of the
         }
         CHECK(events().pending() == ETownEvent::GUEST);
         scripting::answer_headless_dialogs();
+        neutral();
+        for (int tries = 0; tries < 100; ++tries) {
+            events().last_week(-1000);
+            events().week_end();
+            CHECK(events().pending() == ETownEvent::NONE);
+        }
     }
 }
 
@@ -215,7 +233,7 @@ TEST_CASE("town events: no event in a week when a patron asks something of the p
     scripting::answer_headless_dialogs();
 }
 
-TEST_CASE("town events: the captain wants half the bribe more") {
+TEST_CASE("town events: the captain wants 50 more, up to the bribe that still buys his favour") {
     test_game::sHeadlessGame game;
     neutral();
     town().guard_bribe(100);
@@ -225,11 +243,16 @@ TEST_CASE("town events: the captain wants half the bribe more") {
     CHECK(standing(EFaction::GUARD) == 5);
 
     neutral();
-    town().guard_bribe(300);
+    town().guard_bribe(180);
     ui = run(ETownEvent::CAPTAIN, {1});
-    CHECK(ui.said("150 gold more each week"));
-    CHECK(town().guard_bribe() == 300);
+    CHECK(ui.said("20 gold more each week"));
+    CHECK(town().guard_bribe() == 180);
     CHECK(standing(EFaction::GUARD) == -5);
+
+    // from 200 on, a bribe buys no more of his favour, and he asks no more
+    neutral();
+    town().guard_bribe(factions::BRIBE_PER_POINT * factions::BRIBE_MAX_POINTS);
+    CHECK_FALSE(events().fits(ETownEvent::CAPTAIN));
 }
 
 TEST_CASE("town events: a hostile guard closes the street, unless the sergeant is paid") {
@@ -461,6 +484,8 @@ TEST_CASE("town events: the last event and the guests kept away are saved") {
     factions::cTownEvents loaded;
     loaded.load(el);
     CHECK(loaded.last() == ETownEvent::STREET);
+    CHECK(loaded.week_of(ETownEvent::STREET) == week);
+    CHECK(loaded.week_of(ETownEvent::BRIDGE) == -1000);
     CHECK(loaded.last_week() == week);
     CHECK(loaded.kept_away(*game.brothel) == 30);
     CHECK(loaded.kept_away_reason() == "The guard has closed the street to Test Brothel");
@@ -478,5 +503,163 @@ TEST_CASE("town events: the quests and missions without content are gone") {
         std::FILE* file = std::fopen((std::string("Resources/Scripts/") + name).c_str(), "r");
         CHECK(file == nullptr);
         if (file) std::fclose(file);
+    }
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// The measurement of stage 3b (step 6 of the study): the players of the study, a year each, with the events on.
+
+namespace {
+    enum class EPlayer { IDLE, GOOD, CRUEL, CAPTAIN, CAPTAIN_PAYS, CAPTAIN_FULL };
+    constexpr int PLAYERS = 6;
+    const char* const PLAYER_NAMES[PLAYERS] = {
+            "a) idle: nothing for the factions, the passive answer to every event",
+            "b) good: 200 a week to the temple, no torture, the first answer to every event",
+            "c) cruel: a kidnapped girl every 2 weeks, 2 tortures a week, illegal enslavement, passive answers",
+            "d) 150 a week to the captain, passive answers (he refuses the captain's share)",
+            "e) 150 a week to the captain, the first answer to every event (he pays the share)",
+            "f) 200 a week to the captain, passive answers",
+    };
+
+    /// The answer of a player who does nothing for the factions: the option that costs nothing.
+    int passive_choice(const std::vector<std::string>& options) {
+        static const char* const PASSIVE[] = {"The price stays", "Let them keep it closed", "Give nothing", "Pay the",
+                                              "Decline politely", "Do nothing", "Let him preach",
+                                              "Send the priest away"};
+        for (int i = 0; i < (int)options.size(); ++i) {
+            for (const char* key : PASSIVE) {
+                if (options[i].find(key) != std::string::npos) return i;
+            }
+        }
+        return 0;
+    }
+
+    struct sFactionYear {
+        int Standing[factions::COUNT][3] = {};     ///< in weeks 13, 26 and 52
+        int WeeksHostile[factions::COUNT] = {};     ///< hostile or worse
+        int WeeksFavourable[factions::COUNT] = {};  ///< favourable or better
+        std::map<std::string, int> Events;
+        int Raids = 0;
+        int Bribe = 0;                              ///< the captain's bribe at the end
+    };
+
+    sFactionYear faction_year(EPlayer kind, unsigned seed) {
+        test_game::sHeadlessGame game;
+        events().enabled(true);
+        g_Dice.seed(seed);
+        cBuilding& brothel = *game.brothel;
+        brothel.m_NumRooms = 80;
+        for (int i = 0; i < 8; ++i) {
+            auto g = g_Game->girl_pool().CreateRandomGirl(SpawnReason::SLAVE_MARKET, 20);
+            g->set_slave();
+            brothel.add_girl(g);
+            g->m_DayJob = g->m_NightJob = JOB_WHOREBROTHEL;
+        }
+        auto torturer = g_Game->girl_pool().CreateRandomGirl(SpawnReason::SLAVE_MARKET, 25);
+        torturer->set_slave();
+        brothel.add_girl(torturer);
+        g_Game->gold().misc_credit(500000);
+        if (kind == EPlayer::CAPTAIN || kind == EPlayer::CAPTAIN_PAYS) town().guard_bribe(150);
+        if (kind == EPlayer::CAPTAIN_FULL) town().guard_bribe(200);
+        const bool passive = kind != EPlayer::GOOD && kind != EPlayer::CAPTAIN_PAYS;
+        cScriptedUI ui(passive ? std::function<int(const std::vector<std::string>&)>(passive_choice)
+                               : [](const std::vector<std::string>&) { return 0; });
+        sScopedUI scoped(ui);
+        auto& dungeon = g_Game->dungeon();
+
+        sFactionYear year;
+        for (int week = 0; week < 52; ++week) {
+            if (kind == EPlayer::GOOD) g_Game->DonateToTemple(200);
+            if (kind == EPlayer::CRUEL) {
+                if (week % 2 == 0) {
+                    auto g = g_Game->girl_pool().CreateRandomGirl(SpawnReason::KIDNAPPED, 20);
+                    law::kidnapped(*g);
+                    dungeon.AddGirl(g, DUNGEON_GIRLKIDNAPPED);
+                }
+                std::vector<sGirl*> prisoners;
+                for (auto& prisoner : dungeon.girls()) {
+                    sGirl* g = prisoner.m_Girl.get();
+                    if (g && !g->is_dead() && !g->is_slave()) prisoners.push_back(g);
+                }
+                int tortures = 0;
+                for (sGirl* g : prisoners) {
+                    if (g->m_TimesTortured < 3) {
+                        if (tortures++ >= 2) continue;
+                        if (sDungeonGirl* dgirl = dungeon.GetGirlByID(g->GetID())) cGirlTorture torture(dgirl, torturer.get());
+                        continue;
+                    }
+                    dungeon::sSelection selection;
+                    selection.Girls = {g};
+                    dungeon::enslave(dungeon, selection);
+                    if (g->is_slave() && dungeon.GetGirlPos(g) >= 0) {
+                        dungeon::release(dungeon, selection, brothel);
+                        if (g->m_Building == &brothel) g->m_DayJob = g->m_NightJob = JOB_WHOREBROTHEL;
+                    }
+                }
+            }
+            game.sink->messages.clear();
+            g_Game->NextWeek();
+            ui.answer_all();
+            for (auto& message : game.sink->messages) {
+                if (message.first.find("perform a bust") != std::string::npos) ++year.Raids;
+            }
+            if (events().pending() != ETownEvent::NONE) {
+                ++year.Events[factions::town_event_key(events().pending())];
+            }
+            for (int f = 0; f < factions::COUNT; ++f) {
+                const int value = standing(factions::ALL[f]);
+                if (value <= factions::HOSTILE_FROM) ++year.WeeksHostile[f];
+                if (value >= factions::FAVOURABLE_FROM) ++year.WeeksFavourable[f];
+                for (int i = 0; i < 3; ++i) {
+                    if (week + 1 == (i == 0 ? 13 : i == 1 ? 26 : 52)) year.Standing[f][i] = value;
+                }
+            }
+        }
+        year.Bribe = town().guard_bribe();
+        return year;
+    }
+}
+
+TEST_CASE("factions measurement: the players of the study, a year each" * doctest::skip()) {
+    int runs = 16;
+    if (const char* env = std::getenv("WM_RUNS")) runs = std::atoi(env);
+    for (int p = 0; p < PLAYERS; ++p) {
+        const auto kind = static_cast<EPlayer>(p);
+        double at[factions::COUNT][3] = {}, hostile[factions::COUNT] = {}, favourable[factions::COUNT] = {};
+        int enemy13[factions::COUNT] = {}, ally26[factions::COUNT] = {};
+        double raids = 0, bribe = 0;
+        int min52[factions::COUNT], max52[factions::COUNT];
+        for (int f = 0; f < factions::COUNT; ++f) { min52[f] = 100; max52[f] = -100; }
+        std::map<std::string, int> events_by;
+        for (int run = 0; run < runs; ++run) {
+            const sFactionYear year = faction_year(kind, 3000 + run);
+            for (int f = 0; f < factions::COUNT; ++f) {
+                for (int i = 0; i < 3; ++i) at[f][i] += year.Standing[f][i];
+                hostile[f] += year.WeeksHostile[f];
+                favourable[f] += year.WeeksFavourable[f];
+                if (year.Standing[f][0] <= factions::ENEMY_FROM) ++enemy13[f];
+                if (year.Standing[f][1] >= factions::ALLY_FROM) ++ally26[f];
+                min52[f] = std::min(min52[f], year.Standing[f][2]);
+                max52[f] = std::max(max52[f], year.Standing[f][2]);
+            }
+            raids += year.Raids;
+            bribe += year.Bribe;
+            for (auto& entry : year.Events) events_by[entry.first] += entry.second;
+        }
+        std::stringstream ss;
+        ss << PLAYER_NAMES[p] << "\n";
+        for (int f = 0; f < factions::COUNT; ++f) {
+            ss << "    " << factions::short_name(factions::ALL[f]) << ": weeks 13/26/52 " << at[f][0] / runs << " / "
+               << at[f][1] / runs << " / " << at[f][2] / runs << " (week 52 from " << min52[f] << " to " << max52[f]
+               << "), weeks hostile or worse " << hostile[f] / runs << ", favourable or better "
+               << favourable[f] / runs << "; runs an enemy in week 13: " << enemy13[f] << ", an ally in week 26: "
+               << ally26[f] << "\n";
+        }
+        int total = 0;
+        for (auto& entry : events_by) total += entry.second;
+        ss << "    raids " << raids / runs << ", captain's bribe at the end " << bribe / runs << ", events a year "
+           << (double)total / runs << ":";
+        for (auto& entry : events_by) ss << " " << entry.first << " " << (double)entry.second / runs;
+        MESSAGE(ss.str());
     }
 }
