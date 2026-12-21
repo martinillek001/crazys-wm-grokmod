@@ -71,6 +71,20 @@ function wm.TheatrePatronNo() end
 --- Stage 4b: answers the question of the patron of the theatre (1 yes, 0 no). Returns what happens.
 ---@return string
 function wm.TheatrePatronAnswer(yes) end
+--- Stage 4c: the words of the incident of the theatre that waits for the player (the critic, the crystals, the
+--- admirer, the jealousy), or "" without one.
+---@return string
+function wm.TheatreIncidentText() end
+--- Stage 4c: how many options the incident offers, and the words of each (from 0).
+---@return number
+function wm.TheatreIncidentOptions() end
+---@param index number
+---@return string
+function wm.TheatreIncidentOption(index) end
+--- Stage 4c: answers the incident of the theatre with the option chosen (from 0). Returns what happens.
+---@param choice number
+---@return string
+function wm.TheatreIncidentAnswer(choice) end
 --- Stage 3b: the standing of a faction with the player, from -100 to 100. The factions are "guard", "city hall",
 --- "nobility" and "church".
 ---@param faction string

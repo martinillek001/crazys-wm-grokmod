@@ -57,6 +57,9 @@
     <Event Name="girl:town:ball" Script="TownEvents.lua" Function="Ball" />
     <Event Name="girl:town:priest" Script="TownEvents.lua" Function="Priest" />
 
+    <!-- Stage 4c: the incidents of the theatre, each about a girl (see TheatreIncidents.h) -->
+    <Event Name="girl:theatre:incident" Script="TheatreEvents.lua" Function="Incident" />
+
     <!-- Free Time -->
     <Event Name="girl:free-time:bath" Script="FreeTime.lua" Function="TakeBath" />
     <Event Name="girl:free-time:bed" Script="FreeTime.lua" Function="StayInBed" />

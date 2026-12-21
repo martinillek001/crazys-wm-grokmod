@@ -29,26 +29,27 @@
 namespace theatre {
 namespace {
     // the genres of the study, chapter "Ekonomika": regular genres have a high threshold and a large pool, erotic
-    // ones a low threshold and a small pool, and their regulars come back, so their interest falls slower
+    // ones a low threshold and a small pool, and their regulars come back, so their interest falls slower; the
+    // chapter "Cenzura": a week of nudity costs the church's standing half a point, a week of sex two
     const std::array<sGenre, NUM_GENRES> GENRES = {{
         {EGenre::FARCE, "farce", "Farce",
          "A comedy of errors with songs and chases, for the whole town.",
-         0, 250, 460, 5.5, 0, 0.10, 0.05, 3, 6},
+         0, 250, 460, 5.5, 0, 0, 0.10, 0.05, 3, 6},
         {EGenre::ROMANCE, "romance", "Enchanted Romance",
          "A love story with a ball, kisses and magic on the stage.",
-         1, 340, 380, 6.5, 0, 0.40, 0.05, 3, 6},
+         1, 340, 380, 6.5, 0, 0, 0.40, 0.05, 3, 6},
         {EGenre::BURLESQUE, "burlesque", "Burlesque",
          "A dance revue that ends in nudity and caresses, among the dancers and with the guests of the first row.",
-         3, 180, 330, 6.0, 0, 0.25, 0.02, 3, 5},
+         3, 180, 330, 6.0, 0, 5, 0.25, 0.02, 3, 5},
         {EGenre::TABLEAUX, "tableaux", "Tableaux Vivants",
          "Naked actresses in scenes from the myths, caressing each other in the light of the crystals.",
-         3, 200, 280, 6.5, 0, 0.40, 0.02, 3, 5},
+         3, 200, 280, 6.5, 0, 5, 0.40, 0.02, 3, 5},
         {EGenre::BACCHANALIA, "bacchanalia", "Bacchanalia",
          "A rite of fire and wine that turns into group sex.",
-         4, 180, 300, 7.0, 150, 0.25, 0.02, 4, 6},
+         4, 180, 300, 7.0, 150, 20, 0.25, 0.02, 4, 6},
         {EGenre::BOUDOIR, "boudoir", "Boudoir Play",
          "An intimate story for two or three actresses that ends in sex on the stage.",
-         4, 140, 200, 7.0, 150, 0.10, 0.02, 2, 3},
+         4, 140, 200, 7.0, 150, 20, 0.10, 0.02, 2, 3},
     }};
 
     struct sNameLists {
@@ -142,6 +143,7 @@ void sPlay::save(tinyxml2::XMLElement& el) const {
     el.SetAttribute("Effects", Effects);
     el.SetAttribute("Rehearsed", Rehearsed);
     el.SetAttribute("Weeks", Weeks);
+    if (Review != 0) el.SetAttribute("Review", Review);
     el.SetAttribute("Spectators", Spectators);
     el.SetAttribute("Revenue", Revenue);
     el.SetAttribute("TotalSpectators", TotalSpectators);
@@ -166,6 +168,7 @@ sPlay sPlay::load(const tinyxml2::XMLElement& el) {
     play.Effects = el.IntAttribute("Effects", 100);
     play.Rehearsed = clamp(el.DoubleAttribute("Rehearsed", 0), 0, 100);
     play.Weeks = el.IntAttribute("Weeks", 0);
+    play.Review = std::max(-1, std::min(1, el.IntAttribute("Review", 0)));
     play.Spectators = el.IntAttribute("Spectators", 0);
     play.Revenue = el.IntAttribute("Revenue", 0);
     play.TotalSpectators = el.IntAttribute("TotalSpectators", 0);
@@ -275,7 +278,8 @@ sShowResult evaluate_show(const sShowInput& in) {
 
     double hype = clamp(in.CastFame / 100.0, 0, 1);
     double sigmoid = 1.0 / (1.0 + std::exp(-5.0 * (result.Ratio - 1.0)));
-    result.Interest = sigmoid * (0.8 + 0.2 * hype) * std::pow(1.0 - g.Decay, std::max(0, in.Weeks));
+    result.Interest = sigmoid * (0.8 + 0.2 * hype) * std::pow(1.0 - g.Decay, std::max(0, in.Weeks)) *
+                      (1.0 + REVIEW_EFFECT * std::max(-1, std::min(1, in.Review)));
 
     double pool = g.Pool * fame_reach(in.TheatreFame) * herald_reach(in.HeraldPerformance);
     result.Demand = pool * result.Interest;

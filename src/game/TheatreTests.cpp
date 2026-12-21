@@ -7,6 +7,8 @@
  * screenshots are written there.
  */
 #include <algorithm>
+#include <cmath>
+#include <deque>
 #include <cstdlib>
 #include <memory>
 #include <set>
@@ -37,7 +39,10 @@
 #include "xml/util.h"
 #include "Factions.h"
 #include "cGirls.h"
+#include "TheatreIncidents.h"
 #include "TheatrePatrons.h"
+#include "TownEvents.h"
+#include "ScriptedUI.h"
 #include "scripting.h"
 
 extern cRng g_Dice;
@@ -605,6 +610,25 @@ TEST_CASE("theatre: the repertoire screen casts the plays and chooses the next o
         ui.save("theatre_repertoire_patrons" + suffix);
     }
 
+    // a sex genre needs the licence of the city hall; a hostile one does not grant it, and the church minds it
+    {
+        auto& f = g_Game->factions();
+        f.change_tenths(factions::EFaction::CITY_HALL, -50 - f.tenths(factions::EFaction::CITY_HALL), "test");
+        const int boudoir = offer_of(*ui.theatre, EGenre::BOUDOIR);
+        ui.screen->SetSelectedItemInList(ui.screen->get_id("OffersList"), boudoir);
+        auto* offer_txt = dynamic_cast<cTextItem*>(ui.widget("OfferTxt"));
+        REQUIRE(offer_txt);
+        CHECK(offer_txt->GetText().find("The church minds it: 2 of its standing a week") != std::string::npos);
+        CHECK(offer_txt->GetText().find("only from a standing of 0, now -5") != std::string::npos);
+        CHECK(ui.widget("ChooseButton")->IsDisabled());
+        ui.save("theatre_repertoire_licence" + suffix);
+        f.change_tenths(factions::EFaction::CITY_HALL, -f.tenths(factions::EFaction::CITY_HALL), "test");
+        ui.screen->SetSelectedItemInList(ui.screen->get_id("OffersList"), boudoir);
+        CHECK(offer_txt->GetText().find("the city hall grants it (standing 0)") != std::string::npos);
+        CHECK_FALSE(ui.widget("ChooseButton")->IsDisabled());
+        ui.screen->SetSelectedItemInList(ui.screen->get_id("OffersList"), -1);
+    }
+
     // the burlesque in rehearsal has an empty role: auto cast fills it
     sPlay& next = *ui.theatre->next();
     CHECK_FALSE(next.fully_cast());
@@ -969,11 +993,13 @@ TEST_CASE("theatre patrons: a week of the play: the patron rates it, gives, and 
     CHECK(theatre.patrons().member(sallow)->Attitude == before + tp::DARK_WEEK);
     CHECK(theatre.last_week().PatronGifts == 0);
 
-    // a play beyond what he sits through, without his type: he leaves, and says so
-    theatre.patrons().member(sallow)->Attitude = -15;
+    // a play beyond what he sits through, without his type: at best -50 + 10 for the grade + 25 for his mood, -3
+    // or worse; he leaves, and says so
+    theatre.patrons().member(sallow)->Attitude = -18;
     for (auto& girl : run.Actresses) {
         girl->lose_trait("Elegant");
         cGirls::CalculateGirlType(*girl);
+        REQUIRE_FALSE(girl->m_FetishTypes.count(FETISH_ELEGANT));
     }
     theatre.choose_offer(offer_of(theatre, EGenre::BURLESQUE));
     sPlay& burlesque = *theatre.next();
@@ -1182,6 +1208,425 @@ TEST_CASE("theatre patrons: the patrons of a theatre are saved with it") {
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
+//                                       censorship and the incidents (stage 4c)
+// ---------------------------------------------------------------------------------------------------------------------
+namespace {
+    namespace ti = theatre::incidents;
+
+    void set_standing(factions::EFaction faction, int points) {
+        auto& f = g_Game->factions();
+        f.change_tenths(faction, points * 10 - f.tenths(faction), "test");
+    }
+
+    /// Starts the incident after the week and answers it with the choices given.
+    test_game::cScriptedUI run_incident(sTheatre& theatre, ti::EIncident incident, std::deque<int> choices) {
+        test_game::cScriptedUI ui(std::move(choices));
+        {
+            test_game::sScopedUI scoped(ui);
+            REQUIRE(theatre.start_incident(incident));
+            ui.answer_all();
+        }
+        CHECK(theatre.incident().Kind == ti::EIncident::NONE);
+        return ui;
+    }
+
+    /// A week of the play, without the random incidents.
+    void play_week(sTheatre& theatre) {
+        rest(theatre);
+        g_Game->NextWeek();
+        REQUIRE(theatre.last_week().Played);
+    }
+}
+
+TEST_CASE("theatre censorship: a week of nudity costs the church half a point of its standing, a week of sex two") {
+    CHECK(genre(EGenre::FARCE).ChurchTenths == 0);
+    CHECK(genre(EGenre::ROMANCE).ChurchTenths == 0);
+    CHECK(genre(EGenre::BURLESQUE).ChurchTenths == 5);
+    CHECK(genre(EGenre::TABLEAUX).ChurchTenths == 5);
+    CHECK(genre(EGenre::BACCHANALIA).ChurchTenths == 20);
+    CHECK(genre(EGenre::BOUDOIR).ChurchTenths == 20);
+
+    for (EGenre g : {EGenre::FARCE, EGenre::BURLESQUE, EGenre::BACCHANALIA}) {
+        test_game::sHeadlessGame game;
+        auto run = running_theatre(g, 70);
+        set_standing(factions::EFaction::CHURCH, 0);
+        play_week(*run.Theatre);
+        CAPTURE(genre(g).Name);
+        CHECK(run.Theatre->last_week().Church == genre(g).ChurchTenths);
+        // the standing began the week at 0, so it did not drift; the girls do not go to church
+        CHECK(g_Game->factions().tenths(factions::EFaction::CHURCH) == -genre(g).ChurchTenths);
+        if (g != EGenre::FARCE) CHECK(building_events_with(*run.Theatre, "The church preaches against it") == 1);
+    }
+}
+
+TEST_CASE("theatre censorship: the city hall grants the licence for sex on the stage, and withdraws it") {
+    test_game::sHeadlessGame game;
+    using factions::EFaction;
+    auto run = running_theatre(EGenre::FARCE, 70);
+    sTheatre& theatre = *run.Theatre;
+    CHECK_FALSE(theatre.licensed());
+    const int bacchanalia = offer_of(theatre, EGenre::BACCHANALIA);
+
+    // below 0 the city hall grants no licence: the sex genres cannot be chosen
+    set_standing(EFaction::CITY_HALL, -5);
+    CHECK_FALSE(theatre.licence_available());
+    CHECK_FALSE(theatre.may_choose(bacchanalia));
+    CHECK(theatre.may_choose(offer_of(theatre, EGenre::BURLESQUE)));
+    CHECK_FALSE(theatre.choose_offer(bacchanalia));
+    CHECK_FALSE(theatre.next());
+
+    // from 0 it does
+    set_standing(EFaction::CITY_HALL, 0);
+    REQUIRE(theatre.choose_offer(bacchanalia));
+    CHECK(theatre.licensed());
+    sPlay& next = *theatre.next();
+    next.Roles = 4;
+    next.Cast.assign(4, 0);
+    for (int i = 0; i < 4; ++i) next.Cast[i] = run.Actresses[i]->GetID();
+    next.Rehearsed = 100;
+    for (auto& girl : run.Actresses) {
+        for (auto skill : {SKILL_NORMALSEX, SKILL_ORALSEX, SKILL_GROUP, SKILL_LESBIAN}) girl->set_skill(skill, 70);
+        girl->set_stat(STAT_LIBIDO, 90);
+    }
+    REQUIRE(theatre.can_premiere());
+    theatre.premiere();
+    play_week(theatre);
+    CHECK(theatre.last_week().Licence == genre(EGenre::BACCHANALIA).Licence);
+
+    // a hostile city hall withdraws it: the play is not played, the girls of the night have no work
+    set_standing(EFaction::CITY_HALL, -25);
+    rest(theatre);
+    g_Game->NextWeek();
+    CHECK_FALSE(theatre.licensed());
+    CHECK_FALSE(theatre.last_week().Played);
+    CHECK(theatre.last_week().Suspended);
+    CHECK(theatre.last_week().Licence == 0);
+    CHECK(theatre.playing() == nullptr);
+    CHECK(building_events_with(theatre, "withdraws the licence") == 1);
+
+    // between -20 and 0 it does not grant it again
+    set_standing(EFaction::CITY_HALL, -10);
+    rest(theatre);
+    g_Game->NextWeek();
+    CHECK_FALSE(theatre.licensed());
+    CHECK(theatre.last_week().Suspended);
+
+    // nor can another sex play be chosen
+    CHECK_FALSE(theatre.may_choose(offer_of(theatre, EGenre::BOUDOIR)));
+
+    // from 0 again
+    set_standing(EFaction::CITY_HALL, 0);
+    play_week(theatre);
+    CHECK(theatre.licensed());
+    CHECK(building_events_with(theatre, "grants the theatre the licence for sex on the stage again") == 1);
+
+    // without a sex play the licence lapses
+    REQUIRE(theatre.choose_offer(offer_of(theatre, EGenre::FARCE)));
+    theatre.next()->Cast.assign(theatre.next()->Roles, 0);
+    theatre.auto_cast(*theatre.next());
+    theatre.next()->Rehearsed = 100;
+    theatre.premiere();
+    play_week(theatre);
+    CHECK_FALSE(theatre.licensed());
+}
+
+TEST_CASE("theatre censorship: the licence is saved; a theatre of an older save keeps the licence of its sex play") {
+    test_game::sHeadlessGame game;
+    auto run = running_theatre(EGenre::BOUDOIR, 70);
+    REQUIRE(run.Theatre->licensed());
+    tinyxml2::XMLDocument doc;
+    auto* root = doc.NewElement("Building");
+    doc.InsertEndChild(root);
+    run.Theatre->save_xml(*root);
+    {
+        sTheatre loaded;
+        loaded.load_xml(*root);
+        CHECK(loaded.licensed());
+    }
+    // stage 4b saved no licence and no incidents
+    auto* stage = root->FirstChildElement("Stage");
+    stage->DeleteAttribute("Licensed");
+    stage->DeleteChild(stage->FirstChildElement("Incidents"));
+    sTheatre older;
+    older.load_xml(*root);
+    CHECK(older.licensed());
+}
+
+TEST_CASE("theatre incidents: the rules") {
+    CHECK(ti::critic_verdict(6, 100) == 2);     // S
+    CHECK(ti::critic_verdict(5, 100) == 2);     // A
+    CHECK(ti::critic_verdict(4, 100) == 1);     // B
+    CHECK(ti::critic_verdict(3, 100) == 1);     // C
+    CHECK(ti::critic_verdict(2, 100) == 0);     // D
+    CHECK(ti::critic_verdict(5, 70) == 1);      // rushed
+    CHECK(ti::critic_verdict(3, 60) == 0);
+    CHECK(ti::critic_verdict(2, 60) == 0);
+    CHECK(ti::review_of(2) == 1);
+    CHECK(ti::review_of(0) == -1);
+    CHECK(ti::dinner_chance(100, 100) == 90);
+    CHECK(ti::dinner_chance(40, 60) == 50);
+    CHECK(ti::dinner_chance(0, 0) == 10);
+    CHECK(ti::taming_chance(0) == 20);
+    CHECK(ti::taming_chance(40) == 50);
+    CHECK(ti::taming_chance(100) == 95);
+    CHECK(ti::admirer_offer(20, 50) == 260);
+    CHECK(ti::admirer_offer(60, 80) == 470);
+    CHECK(ti::wants_the_lead(80, 10, 60, 10));
+    CHECK_FALSE(ti::wants_the_lead(70, 10, 60, 10));
+    CHECK(ti::wants_the_lead(50, 40, 60, 20));
+
+    // the review raises or lowers the interest of the town for the whole run
+    sShowInput in;
+    in.Genre = EGenre::ROMANCE;
+    in.Roles = 4;
+    in.RoleQuality = {30, 30, 30, 30};
+    const double plain = evaluate_show(in).Interest;
+    in.Review = 1;
+    CHECK(evaluate_show(in).Interest == doctest::Approx(plain * (1 + REVIEW_EFFECT)));
+    in.Review = -1;
+    CHECK(evaluate_show(in).Interest == doctest::Approx(plain * (1 - REVIEW_EFFECT)));
+
+    // the critic comes to every premiere; the others not too soon after another, nor after themselves
+    ti::cLog log;
+    CHECK(log.may_come(ti::EIncident::CRYSTALS, 0));
+    log.came(ti::EIncident::CRYSTALS, 10);
+    CHECK_FALSE(log.may_come(ti::EIncident::ADMIRER, 10 + ti::PAUSE_WEEKS - 1));
+    CHECK(log.may_come(ti::EIncident::ADMIRER, 10 + ti::PAUSE_WEEKS));
+    CHECK_FALSE(log.may_come(ti::EIncident::CRYSTALS, 10 + ti::REPEAT_WEEKS - 1));
+    CHECK(log.may_come(ti::EIncident::CRYSTALS, 10 + ti::REPEAT_WEEKS));
+    CHECK(log.may_come(ti::EIncident::CRITIC, 11));
+    log.came(ti::EIncident::CRITIC, 12);
+    CHECK(log.last_week() == 10);
+    tinyxml2::XMLDocument doc;
+    auto* el = doc.NewElement("Incidents");
+    doc.InsertEndChild(el);
+    log.save(*el);
+    ti::cLog loaded;
+    loaded.load(el);
+    CHECK(loaded.week_of(ti::EIncident::CRYSTALS) == 10);
+    CHECK(loaded.week_of(ti::EIncident::CRITIC) == 12);
+    CHECK(loaded.week_of(ti::EIncident::ADMIRER) == -1000);
+    CHECK(loaded.last_week() == 10);
+}
+
+TEST_CASE("theatre incidents: the critic reviews the premiere") {
+    for (int choice : {0, 1, 2}) {
+        CAPTURE(choice);
+        test_game::sHeadlessGame game;
+        auto run = running_theatre(EGenre::ROMANCE, 70);
+        sTheatre& theatre = *run.Theatre;
+        play_week(theatre);
+        REQUIRE(theatre.last_week().Premiere);
+        CHECK(theatre.incident_fits(ti::EIncident::CRITIC));
+        const int honest = ti::critic_verdict(establishment::grade_of(2 * theatre.last_week().Show.Quality),
+                                              theatre.current()->Rehearsed);
+        const int fame = theatre.m_Fame;
+        const long gold = g_Game->gold().ival();
+        const int tired = run.Actresses[0]->tiredness();
+
+        auto ui = run_incident(theatre, ti::EIncident::CRITIC, {choice});
+        REQUIRE(ui.offered.size() == 1);
+        CHECK(ui.offered[0].size() == 3);
+        CHECK(ui.offered[0][1].find("dine with") != std::string::npos);
+        CHECK(ui.said("critic of the town gazette"));
+        const int review = theatre.current()->Review;
+        MESSAGE("honest verdict ", honest, " (cast quality ", theatre.last_week().Show.Quality, "), review ", review);
+        if (choice == 0) {
+            CHECK(review == ti::review_of(honest));
+            CHECK(theatre.m_Fame == fame + (review > 0 ? ti::REVIEW_FAME : review < 0 ? -ti::REVIEW_FAME : 0));
+            CHECK(g_Game->gold().ival() == gold);
+        } else if (choice == 1) {
+            CHECK(run.Actresses[0]->tiredness() == tired + ti::DINNER_TIREDNESS);
+            CHECK(review >= ti::review_of(honest));
+        } else if (ui.said("pockets")) {
+            CHECK(review == std::min(1, ti::review_of(honest) + 1));
+            CHECK(g_Game->gold().ival() == gold - ti::CRITIC_BRIBE);
+        } else {
+            CHECK(ui.said("tried to buy its critic"));
+            CHECK(review == -1);
+            CHECK(g_Game->gold().ival() == gold);
+        }
+        // the next weeks: no premiere, no critic
+        play_week(theatre);
+        CHECK_FALSE(theatre.incident_fits(ti::EIncident::CRITIC));
+        CHECK(theatre.current()->Review == review);
+    }
+}
+
+TEST_CASE("theatre incidents: a crystal cracks; the lighting girl tames it with her magic, or the evening is lost") {
+    for (int choice : {0, 1}) {
+        CAPTURE(choice);
+        test_game::sHeadlessGame game;
+        auto run = running_theatre(EGenre::FARCE, 70);
+        sTheatre& theatre = *run.Theatre;
+        sGirl* light = theatre.girls().get_first_girl([](const sGirl& g) { return g.m_NightJob == JOB_LIGHTING; });
+        REQUIRE(light);
+        light->set_stat(STAT_LEVEL, 30);
+        light->set_skill(SKILL_MAGIC, 100);
+        light->set_stat(STAT_FAME, 0);
+        play_week(theatre);
+        REQUIRE(theatre.incident_fits(ti::EIncident::CRYSTALS));
+        const int chance = ti::taming_chance(light->get_skill(SKILL_MAGIC));
+        MESSAGE("magic ", light->get_skill(SKILL_MAGIC), ": ", chance, "%");
+        theatre.m_Fame = 50;
+        light->set_stat(STAT_HEALTH, 100);
+        const long gold = g_Game->gold().ival();
+        const int refund = static_cast<int>(std::lround(theatre.last_week().Show.Revenue / double(EVENINGS)));
+
+        auto ui = run_incident(theatre, ti::EIncident::CRYSTALS, {choice});
+        CHECK(ui.offered[0][0].find(std::to_string(chance) + "%") != std::string::npos);
+        if (choice == 1) {
+            CHECK(g_Game->gold().ival() == gold - refund);
+            CHECK(theatre.m_Fame == 50 + ti::STOPPED_FAME);
+            CHECK(light->health() == 100);
+        } else if (ui.said("sings the crystal quiet")) {
+            CHECK(theatre.m_Fame == 50 + ti::TAMED_FAME);
+            CHECK(light->fame() == ti::TAMED_FAME);
+            CHECK(g_Game->gold().ival() == gold);
+        } else {
+            CHECK(theatre.m_Fame == 50 + ti::BURST_FAME);
+            CHECK(light->health() == 100 + ti::BURST_HEALTH);
+            CHECK(g_Game->gold().ival() == gold - refund);
+        }
+    }
+    // without a lighting girl nothing cracks
+    test_game::sHeadlessGame game;
+    auto run = running_theatre(EGenre::FARCE, 70);
+    run.Theatre->girls().apply([](sGirl& g) { if (g.m_NightJob == JOB_LIGHTING) g.m_DayJob = g.m_NightJob = JOB_RESTING; });
+    play_week(*run.Theatre);
+    CHECK_FALSE(run.Theatre->incident_fits(ti::EIncident::CRYSTALS));
+}
+
+TEST_CASE("theatre incidents: an admirer wants the most famous actress of the cast") {
+    {
+        test_game::sHeadlessGame game;
+        auto run = running_theatre(EGenre::FARCE, 70);
+        play_week(*run.Theatre);
+        CHECK_FALSE(run.Theatre->incident_fits(ti::EIncident::ADMIRER));     // nobody has fame 20
+    }
+    for (int choice : {0, 1, 2}) {
+        for (int libido : {20, 80}) {
+            CAPTURE(choice);
+            CAPTURE(libido);
+            test_game::sHeadlessGame game;
+            auto run = running_theatre(EGenre::FARCE, 70);
+            sGirl& star = *run.Actresses[2];
+            star.set_stat(STAT_FAME, 40);
+            play_week(*run.Theatre);
+            REQUIRE(run.Theatre->incident_fits(ti::EIncident::ADMIRER));
+            star.set_stat(STAT_LIBIDO, libido);
+            star.set_stat(STAT_HAPPINESS, 50);
+            star.set_stat(STAT_TIREDNESS, 0);
+            star.m_Money = 0;
+            const long gold = g_Game->gold().ival();
+            const int offer = ti::admirer_offer(star.fame(), star.beauty());
+
+            auto ui = run_incident(*run.Theatre, ti::EIncident::ADMIRER, {choice});
+            CHECK(ui.said(std::to_string(offer) + " gold for a night with her"));
+            CHECK(ui.said(star.FullName()));
+            if (choice == 0) {
+                if (ui.said("refuses to be sold")) {
+                    CHECK(g_Game->gold().ival() == gold);
+                } else {
+                    CHECK(g_Game->gold().ival() == gold + offer);
+                    CHECK(star.tiredness() == ti::NIGHT_TIREDNESS);
+                    CHECK(star.happiness() == (libido >= ti::NIGHT_LIBIDO ? 53 : 45));
+                }
+            } else if (choice == 1) {
+                CHECK(g_Game->gold().ival() == gold);
+                CHECK(star.m_Money == (libido >= ti::OWN_CHOICE_LIBIDO ? offer : 0));
+                CHECK(star.happiness() == (libido >= ti::OWN_CHOICE_LIBIDO ? 55 : 52));
+            } else {
+                CHECK(g_Game->gold().ival() == gold);
+                CHECK(star.happiness() == 53);
+            }
+        }
+    }
+}
+
+TEST_CASE("theatre incidents: an actress who plays better than the lead wants the lead") {
+    for (int choice : {0, 1, 2}) {
+        CAPTURE(choice);
+        test_game::sHeadlessGame game;
+        auto run = running_theatre(EGenre::FARCE, 70);
+        sTheatre& theatre = *run.Theatre;
+        sGirl& lead = *run.Actresses[0];
+        sGirl& rival = *run.Actresses[2];
+        rival.SetName("Rival", "", "Girl");
+        play_week(theatre);
+        CHECK_FALSE(theatre.incident_fits(ti::EIncident::JEALOUSY));     // all of them alike
+
+        // the lead falls behind, and the rival plays best of the others
+        for (auto stat : {STAT_CHARISMA, STAT_AGILITY, STAT_CONFIDENCE, STAT_BEAUTY}) {
+            lead.set_stat(stat, 40);
+            rival.set_stat(stat, 95);
+        }
+        lead.set_skill(SKILL_PERFORMANCE, 40);
+        rival.set_skill(SKILL_PERFORMANCE, 95);
+        play_week(theatre);
+        REQUIRE(theatre.incident_fits(ti::EIncident::JEALOUSY));
+        if (choice == 2) {
+            REQUIRE(theatre.choose_offer(offer_of(theatre, EGenre::ROMANCE)));
+            theatre.auto_cast(*theatre.next());
+        }
+        for (auto* girl : {&lead, &rival}) girl->set_stat(STAT_HAPPINESS, 50);
+        const std::uint64_t next_lead = theatre.next() ? theatre.next()->Cast[0] : 0;
+
+        auto ui = run_incident(theatre, ti::EIncident::JEALOUSY, {choice});
+        CHECK(ui.said(rival.FullName() + " storms into your office"));
+        CHECK(ui.offered[0].size() == (choice == 2 ? 3u : 2u));
+        if (choice == 0) {
+            CHECK(theatre.current()->Cast[0] == rival.GetID());
+            CHECK(theatre.current()->Cast[2] == lead.GetID());
+            CHECK(rival.happiness() == 60);
+            CHECK(lead.happiness() == 40);
+        } else if (choice == 1) {
+            CHECK(theatre.current()->Cast[0] == lead.GetID());
+            CHECK(rival.happiness() == 40);
+        } else {
+            CHECK(theatre.current()->Cast[0] == lead.GetID());
+            CHECK(theatre.next()->Cast[0] == rival.GetID());
+            CHECK(theatre.next()->in_cast(next_lead));
+            CHECK(rival.happiness() == 55);
+        }
+    }
+}
+
+TEST_CASE("theatre incidents: they come after a week played, at most one a week; the log is saved") {
+    test_game::sHeadlessGame game;
+    g_Game->town_events().enabled(true);
+    g_Dice.seed(4242);
+    auto run = running_theatre(EGenre::FARCE, 70);
+    run.Actresses[1]->set_stat(STAT_FAME, 40);
+    int weeks = 0;
+    test_game::cScriptedUI ui;
+    {
+        test_game::sScopedUI scoped(ui);
+        for (; weeks < 40; ++weeks) {
+            rest(*run.Theatre);
+            g_Game->NextWeek();
+            ui.answer_all();
+        }
+    }
+    const auto& log = run.Theatre->incident_log();
+    int came = 0;
+    for (ti::EIncident incident : ti::ALL) {
+        if (log.week_of(incident) > -1000) ++came;
+        MESSAGE(std::string(ti::key(incident)), " last came in week ", log.week_of(incident));
+    }
+    CHECK(came >= 2);
+    CHECK(ui.said("storms into your office") + ui.said("crystal") + ui.said("roses") + ui.said("gazette") >= 2);
+
+    tinyxml2::XMLDocument doc;
+    auto* root = doc.NewElement("Building");
+    doc.InsertEndChild(root);
+    run.Theatre->save_xml(*root);
+    sTheatre loaded;
+    loaded.load_xml(*root);
+    for (ti::EIncident incident : ti::ALL) CHECK(loaded.incident_log().week_of(incident) == log.week_of(incident));
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
 //                                       measurement
 // ---------------------------------------------------------------------------------------------------------------------
 namespace {
@@ -1206,6 +1651,9 @@ namespace {
         bool Patrons = false;
         /// Each actress of the cast has one type, in the order of her role: elegant, cute, shapely, tall, cool.
         bool CastTypes = false;
+        /// Whether the incidents of the theatre (and the events of the town) come; the headless game takes the first
+        /// option: the honest critic, the lighting girl tames the crystal, the night is sold, the rival gets the lead.
+        bool Incidents = false;
     };
 
     struct sMeasured {
@@ -1231,6 +1679,9 @@ namespace {
         int Evenings = 0;           ///< protégées who spent the evening with a patron
         int EveningGold = 0;        ///< the part of the house, outside the building's profit
         int Nobility = 0;           ///< the change of the standing with the nobility
+        int Church = 0;             ///< the change of the standing with the church
+        int Incidents[theatre::incidents::COUNT] = {};
+        int Reviews[3] = {};        ///< harsh, fair, rave
     };
 
     /// An experienced girl: the caps of her skills grow with her level, and Group is capped by the other sex
@@ -1261,6 +1712,7 @@ namespace {
     sMeasured measure(const sMeasure& m) {
         test_game::sHeadlessGame game;
         g_Game->gold().misc_credit(100000);
+        g_Game->town_events().enabled(m.Incidents);
         auto& theatre = add_theatre();
         theatre.m_Fame = static_cast<unsigned char>(m.Fame);
         theatre.set_auto_rest_girls(m.AutoRest);
@@ -1284,6 +1736,7 @@ namespace {
             }
         }
         const int nobility = g_Game->factions().standing(factions::EFaction::NOBILITY);
+        const int church = g_Game->factions().standing(factions::EFaction::CHURCH);
 
         sMeasured result;
         theatre.girls().apply([&](const sGirl& girl) {
@@ -1309,6 +1762,10 @@ namespace {
                 while (!theatre.patrons().members().empty()) {
                     theatre.patrons().leave(theatre.patrons().members().front().Patron);
                 }
+            }
+            int came_before[theatre::incidents::COUNT];
+            for (int i = 0; i < theatre::incidents::COUNT; ++i) {
+                came_before[i] = theatre.incident_log().week_of(theatre::incidents::ALL[i]);
             }
             std::set<int> members_before;
             std::vector<std::pair<int, int>> evenings_before;
@@ -1337,6 +1794,12 @@ namespace {
                                                                        tp::THEATRE_SHARE));
                 }
             }
+            for (int i = 0; i < theatre::incidents::COUNT; ++i) {
+                if (theatre.incident_log().week_of(theatre::incidents::ALL[i]) != came_before[i]) {
+                    ++result.Incidents[i];
+                    if (i == 0 && theatre.current()) ++result.Reviews[theatre.current()->Review + 1];
+                }
+            }
             result.PatronGifts += theatre.last_week().PatronGifts;
             result.AudienceGifts += theatre.last_week().AudienceGifts;
             if (theatre.current() && theatre.current()->Title != title) ++result.Premieres;
@@ -1356,6 +1819,7 @@ namespace {
         result.AudienceGifts /= m.Weeks;
         result.Members = static_cast<int>(theatre.patrons().members().size());
         result.Nobility = g_Game->factions().standing(factions::EFaction::NOBILITY) - nobility;
+        result.Church = g_Game->factions().standing(factions::EFaction::CHURCH) - church;
         result.Fame = theatre.m_Fame;
         int actresses = 0;
         theatre.girls().apply([&](const sGirl& girl) {
@@ -1510,6 +1974,35 @@ TEST_CASE("theatre measurement: what the patrons and the audience give" * doctes
                     static_cast<int>(with.AudienceGifts), "); ", with.Joined, " came, ", with.Left, " left, ",
                     with.Members, " at the end; ", with.Evenings, " evenings, ", with.EveningGold,
                     " gold for the house; nobility ", std::string(with.Nobility > 0 ? "+" : ""), with.Nobility);
+        }
+    }
+}
+
+// Censorship and the incidents (stage 4c): a year of each genre at fame 50 with a fresh play every 12 weeks, for a cast
+// of three grades. It prints the standing with the church after the year, and with the incidents on (the headless game takes their first option, and the
+// events of the town come too) the profit against the same year without them, and which incidents came. Run with
+// --no-skip; WM_RUNS sets the weeks (52).
+TEST_CASE("theatre measurement: censorship and the incidents" * doctest::skip()) {
+    const int weeks = weeks_from_env(52);
+    for (EGenre g : ALL_GENRES) {
+        for (int value : {45, 65, 85}) {
+            sMeasure m;
+            m.Genre = g;
+            m.Cast = value;
+            m.Roles = g == EGenre::BOUDOIR ? 2 : 4;
+            m.Weeks = weeks;
+            m.Run = 12;
+            g_Dice.seed(777);
+            const auto without = measure(m);
+            m.Incidents = true;
+            g_Dice.seed(777);
+            const auto with = measure(m);
+            MESSAGE(std::string(genre(g).Name), " cast ", value, " (lead ", grade_of(without.Lead), "): church ",
+                    without.Church, " after the year; profit ",
+                    static_cast<int>(without.Profit), " a week, with the incidents ", static_cast<int>(with.Profit),
+                    "; critic ", with.Incidents[0], " (harsh ", with.Reviews[0], ", fair ", with.Reviews[1], ", rave ",
+                    with.Reviews[2], "), crystals ", with.Incidents[1], ", admirer ", with.Incidents[2],
+                    ", jealousy ", with.Incidents[3]);
         }
     }
 }

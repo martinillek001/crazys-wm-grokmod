@@ -108,7 +108,8 @@ namespace factions {
         int kept_away(const cBuilding& brothel) const;
         const std::string& kept_away_reason() const { return m_AwayReason; }
 
-        /// Whether the week end brings events (the tests of other things turn them off; not saved).
+        /// Whether the week end brings events, the town's and the incidents of the theatre (the tests of other things
+        /// turn them off; not saved).
         bool enabled() const { return m_Enabled; }
         void enabled(bool on) { m_Enabled = on; }
 

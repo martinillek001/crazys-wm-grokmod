@@ -34,6 +34,7 @@
 #include "Moneylender.h"
 #include "Law.h"
 #include "Patrons.h"
+#include "TheatreIncidents.h"
 #include "TheatrePatrons.h"
 #include "Factions.h"
 #include "TownEvents.h"
@@ -177,6 +178,22 @@ static const luaL_Reg funx [] = {
         { "TheatrePatronAnswer",         [](lua_State* L) -> int {
             int yes = luaL_checkinteger(L, 1);
             lua_pushstring(L, theatre::patrons::script_answer(yes != 0).c_str());
+            return 1;
+        }},
+        // stage 4c: the incidents of the theatre
+        { "TheatreIncidentText",         [](lua_State* L) -> int {
+            lua_pushstring(L, theatre::incidents::script_text().c_str());
+            return 1;
+        }},
+        { "TheatreIncidentOptions",      cify_no_arg([](){ return theatre::incidents::script_options(); })},
+        { "TheatreIncidentOption",       [](lua_State* L) -> int {
+            int index = luaL_checkinteger(L, 1);
+            lua_pushstring(L, theatre::incidents::script_option(index).c_str());
+            return 1;
+        }},
+        { "TheatreIncidentAnswer",       [](lua_State* L) -> int {
+            int choice = luaL_checkinteger(L, 1);
+            lua_pushstring(L, theatre::incidents::script_answer(choice).c_str());
             return 1;
         }},
         // stage 3b: the factions, for the events of the town (TownEvents.lua) and any other script

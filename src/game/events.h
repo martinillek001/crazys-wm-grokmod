@@ -198,6 +198,9 @@ namespace events {
     // TownEvents.lua: Priest
     constexpr const char* GIRL_TOWN_PRIEST = "girl:town:priest";
 
+    // TheatreEvents.lua: Incident
+    constexpr const char* GIRL_THEATRE_INCIDENT = "girl:theatre:incident";
+
     // FreeTime.lua: TakeBath
     constexpr const char* GIRL_FREE_TIME_BATH = "girl:free-time:bath";
 
