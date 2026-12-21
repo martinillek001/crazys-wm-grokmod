@@ -33,6 +33,24 @@ namespace events {
     // DebtCollection.lua: Overdue
     constexpr const char* DEBT_CUSTOMER = "debt:customer";
 
+    // TownEvents.lua: Captain
+    constexpr const char* TOWN_CAPTAIN = "town:captain";
+
+    // TownEvents.lua: Street
+    constexpr const char* TOWN_STREET = "town:street";
+
+    // TownEvents.lua: Bridge
+    constexpr const char* TOWN_BRIDGE = "town:bridge";
+
+    // TownEvents.lua: Taxes
+    constexpr const char* TOWN_TAXES = "town:taxes";
+
+    // TownEvents.lua: Guest
+    constexpr const char* TOWN_GUEST = "town:guest";
+
+    // TownEvents.lua: Preacher
+    constexpr const char* TOWN_PREACHER = "town:preacher";
+
 
 
     // DefaultGirl.xml
@@ -120,9 +138,6 @@ namespace events {
     // DefaultInteract.lua: Refuse
     constexpr const char* GIRL_REFUSE = "girl:refuse";
 
-    // Mission.lua: GoOnMission
-    constexpr const char* GIRL_MISSION = "girl:mission";
-
     // Training.lua: Training
     constexpr const char* GIRL_TRAINING = "girl:training";
 
@@ -174,17 +189,11 @@ namespace events {
     // Bedroom/Bathing.lua: Bathing
     constexpr const char* GIRL_BEDROOM_BATHING = "girl:bedroom:bathing";
 
-    // Mission.lua: Quest
-    constexpr const char* GIRL_QUEST = "girl:quest";
+    // TownEvents.lua: Ball
+    constexpr const char* GIRL_TOWN_BALL = "girl:town:ball";
 
-    // Quests.lua: TavernQuest
-    constexpr const char* GIRL_QUEST_TAVERN = "girl:quest:tavern";
-
-    // Quests.lua: ChurchQuest
-    constexpr const char* GIRL_QUEST_CHURCH = "girl:quest:church";
-
-    // Quests.lua: StreetsQuest
-    constexpr const char* GIRL_QUEST_STREETS = "girl:quest:streets";
+    // TownEvents.lua: Priest
+    constexpr const char* GIRL_TOWN_PRIEST = "girl:town:priest";
 
     // FreeTime.lua: TakeBath
     constexpr const char* GIRL_FREE_TIME_BATH = "girl:free-time:bath";

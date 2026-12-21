@@ -26,6 +26,7 @@
 #include "CustomerDebts.h"
 #include "Factions.h"
 #include "Patrons.h"
+#include "TownEvents.h"
 #include "sConfig.h"
 #include "jobs/cJobManager.h"
 #include "cGold.h"
@@ -137,6 +138,7 @@ void cGame::NewGame(const std::function<void(std::string)>& callback) {
     // stage 3b: everyone neutral, the church at half the player's disposition
     factions().reset(player().disposition());
     patrons().reset();
+    town_events().reset();
 
     LoadCommon(callback);
 
@@ -207,6 +209,8 @@ void cGame::LoadGame(const tinyxml2::XMLElement& source, const std::function<voi
     factions().load(source.FirstChildElement("Factions"), player().disposition());
     // stage 3b: the noble patrons (none in an older save)
     patrons().load(source.FirstChildElement("Patrons"));
+    // stage 3b: the events of the factions (none yet in an older save)
+    town_events().load(source.FirstChildElement("TownEvents"));
 
     g_LogFile.log(ELogLevel::NOTIFY, "Loading Dungeon");
     dungeon().LoadDungeonDataXML(source.FirstChildElement("Dungeon"));
@@ -416,6 +420,7 @@ void cGame::SaveGame(tinyxml2::XMLElement& root) {
     debt_book().save(PushNewElement(el, "DebtBook"));
     factions().save(PushNewElement(el, "Factions"));
     patrons().save(PushNewElement(el, "Patrons"));
+    town_events().save(PushNewElement(el, "TownEvents"));
 
     // girl file list
     auto& gf = PushNewElement(el, "GirlFiles");
@@ -664,6 +669,8 @@ void cGame::NextWeek()
 
     // stage 3b: the standings fade a little, and the town report of the week
     factions().week_end();
+    // stage 3b: the town may come to the player with an event of one of the factions
+    town_events().week_end();
 
     // Process Triggers: this runs the global "next-week" event handler (if there is one).
     // All the weekly processing is done at this point, so scripts see the final state of the week.

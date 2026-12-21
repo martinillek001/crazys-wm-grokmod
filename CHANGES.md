@@ -93,9 +93,54 @@ Willingness, growth, performance and earnings of the jobs, as decided in the job
 * **Measurements.** `WhoreMasterTest -tc="measure the earnings curve of the jobs" --no-skip` prints the earnings of
   every brothel job at E, C and A; `WM_YIELD_WEEKS=50` runs the yield measurement over a year.
 
+## Rebuild, stage 3b (part 4): the events of the factions
+The fifth step of stage 3b, from the study "factions, patrons and districts" (21 December): the town now comes to the
+player with events of its factions, and the skeletons of the quests and missions are gone. Measurement and balance
+come next.
+
+### Eight events, two for each faction
+At the end of a week, at most one event comes: at a chance of 30%, and not within 3 weeks of the last (about ten a
+year). It is picked among those that fit how the factions stand with you, and not the same one twice in a row. The
+game prepares it (`TownEvents.h`) and `Resources/Scripts/TownEvents.lua` asks the player. No event comes in a week in
+which a patron already asks something of you.
+* **The guard**, not hostile, when you pay its captain a bribe: **the captain wants a bigger share**, half the bribe
+  more (at least 50 gold a week). Pay (+5 with the guard, the higher bribe stays until you change it at the prison) or
+  refuse (-5).
+* **The guard**, hostile: **a patrol closes the street** to your busiest brothel. Pay the sergeant a fifth of the
+  brothel's income of the last week (at least 100; +2 with the guard), or next week 30% of its guests cannot get
+  through.
+* **The city hall**, not hostile: **a councillor asks for a gift for the bridge**: 500 gold (+12), 200 gold (+5) or
+  nothing (-2).
+* **The city hall**, hostile: **the tax collector finds the books in disorder** and wants half a week of your average
+  profit (at least 300). Pay, or slip him a quarter of it: he takes it at the judge's chance (50% plus half the city
+  hall's standing, so at most 40% while it is hostile); if not, you pay the taxes too, and it is -5 with the city hall
+  and 10 suspicion. Who cannot pay loses what he has and 5 with the city hall.
+* **The nobility**, favourable: **a countess invites a girl to her ball**, the one with the best show at court who has
+  no patron. Without a Noble or Royal Gown she needs a Noble Gown, which you buy her (she keeps it). The ball tires her
+  (+10) and goes as her show at court would: the belle of the ball (B and better) +5 with the nobility and 3 fame, a
+  pleasant evening +2 and 1 fame, a faux pas (below C, refinement under 40) -5.
+* **The nobility**, not favourable: **a lord complains of a rough guest**, a guildmaster with friends at the city hall.
+  Throw him out (+3 with the nobility, -3 with the city hall) or do nothing (-5 with the nobility).
+* **The church**, hostile: **a preacher thunders in front of your busiest brothel**. Give the temple 200 gold (+5),
+  send a gang (-10 with the church, 10 suspicion, which the guard takes as a crime in the streets), or let him: next
+  week 20% of the brothel's guests stay away.
+* **The church**, not hostile, when a slave of yours is unhappy (happiness under 40): **a priest asks you to set her
+  free**. Do (+5 with the church, besides the +3 of any slave set free) or send him away (-3).
+
+### For the scripts
+* New functions: `wm.FactionStanding`, `wm.ChangeFaction` (with the reason the office and the town report show),
+  `wm.GuardBribe` and `wm.SetGuardBribe`, `wm.AddSuspicion` (with its source), `wm.PlayerGangs`, `wm.TownEventGold`,
+  `wm.TownEventChance`, `wm.TownEventBrothel`, `wm.KeepCustomersAway`, `wm.BallOutcome`, and for a girl
+  `girl:give_item` and `girl:set_free`. See `_api.lua`.
+
+### Removed
+* `Mission.lua` (the missions of the girls) and `Quests.lua` (the quests of the tavern, the church and the streets):
+  skeletons with placeholder texts, hidden since stage 1. The events of the factions take their place; missions of the
+  girls may come back with the rivals of stage 5.
+
 ## Rebuild, stage 3b (part 3): the nobility and its patrons
 The fourth step of stage 3b, from the study "factions, patrons and districts" (21 December): the nobility's standing
-now does something, through 15 noble patrons. The faction events come next.
+now does something, through 15 noble patrons.
 
 ### The patrons
 * **A noble takes a girl for himself.** A patron wants one good girl of a townhouse or a salon (not a dive): her

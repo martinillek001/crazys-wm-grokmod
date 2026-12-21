@@ -47,6 +47,22 @@ const char* short_name(EFaction faction) {
     return "";
 }
 
+bool faction_by_name(const std::string& name, EFaction& faction) {
+    std::string key;
+    for (char c : name) key += (char)std::tolower((unsigned char)c);
+    if (key.rfind("the ", 0) == 0) key = key.substr(4);
+    for (char& c : key) if (c == '_' || c == '-') c = ' ';
+    for (EFaction candidate : ALL) {
+        std::string label = short_name(candidate);
+        for (char& c : label) c = (char)std::tolower((unsigned char)c);
+        if (key == label) {
+            faction = candidate;
+            return true;
+        }
+    }
+    return false;
+}
+
 ETier tier_of(int standing) {
     if (standing >= ALLY_FROM) return ETier::ALLY;
     if (standing >= FAVOURABLE_FROM) return ETier::FAVOURABLE;
@@ -158,7 +174,7 @@ int street_crime_tenths(int suspicion) {
 bool street_crime(const std::string& source) {
     static const std::set<std::string> crimes = {
             "your rackets", "extortion", "petty theft", "grand theft", "storming a brothel", "collecting debts",
-            "taking a debtor's daughter",
+            "taking a debtor's daughter", "attacking a preacher",
     };
     return crimes.count(source) > 0;
 }

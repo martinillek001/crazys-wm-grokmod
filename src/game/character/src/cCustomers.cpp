@@ -21,6 +21,7 @@
 #include "buildings/cBuildingManager.h"
 #include "IGame.h"
 #include "Factions.h"
+#include "TownEvents.h"
 #include "cGirls.h"
 #include "character/sGirl.h"
 #include "character/cGirlPool.h"
@@ -330,6 +331,24 @@ void cCustomers::GenerateCustomers(cBuilding& brothel, bool Day0Night1)
             if (stayed > 0) {
                 brothel.AddMessage("The priests preach against your brothels: " + std::to_string(stayed) +
                                    (stayed == 1 ? " middle-class customer stayed" : " middle-class customers stayed") +
+                                   " away.", EVENT_WARNING);
+            }
+        }
+    }
+
+    // stage 3b: the guard closed the street to the brothel, or a preacher stands in front of it, for a week
+    if (brothel.type() == BuildingType::BROTHEL) {
+        const int away = g_Game->town_events().kept_away(brothel);
+        if (away > 0) {
+            const auto before = m_Customers.size();
+            m_Customers.erase(std::remove_if(m_Customers.begin(), m_Customers.end(), [&](const auto&) {
+                return g_Dice.percent(away);
+            }), m_Customers.end());
+            const auto stayed = before - m_Customers.size();
+            if (stayed > 0) {
+                const std::string& reason = g_Game->town_events().kept_away_reason();
+                brothel.AddMessage((reason.empty() ? std::string("Trouble in the street") : reason) + ": " +
+                                   std::to_string(stayed) + (stayed == 1 ? " customer stayed" : " customers stayed") +
                                    " away.", EVENT_WARNING);
             }
         }

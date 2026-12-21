@@ -31,6 +31,7 @@
 #include "CustomerDebts.h"
 #include "Factions.h"
 #include "Patrons.h"
+#include "TownEvents.h"
 
 extern cConfig cfg;
 
@@ -70,7 +71,8 @@ IGame::IGame() :
     m_Moneylender( std::make_unique<sMoneylender>() ),
     m_DebtBook( std::make_unique<sDebtBook>() ),
     m_Factions( std::make_unique<factions::cFactions>() ),
-    m_Patrons( std::make_unique<patrons::cPatrons>() )
+    m_Patrons( std::make_unique<patrons::cPatrons>() ),
+    m_TownEvents( std::make_unique<factions::cTownEvents>() )
 {
     m_Player = std::make_unique<cPlayer>( create_traits_collection() );
     m_ImageLookup->load_file_name_matchers(DirPath() << "Resources" << "Data" << "ImageFiles.xml");
@@ -257,6 +259,11 @@ patrons::cPatrons& IGame::patrons()
 factions::cFactions& IGame::factions()
 {
     return *m_Factions;
+}
+
+factions::cTownEvents& IGame::town_events()
+{
+    return *m_TownEvents;
 }
 
 int IGame::get_skill_cap(SKILLS target, const ICharacter& character) const {

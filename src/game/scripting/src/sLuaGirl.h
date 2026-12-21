@@ -78,6 +78,10 @@ struct sLuaGirl : public sCharacter<sLuaGirl>{
     static int is_sex_type_allowed(lua_State* L);
 
     static int has_item(lua_State* L);
+    /// stage 3b: gives her an item by name (and puts it on, if she can wear it); an error for an unknown item
+    static int give_item(lua_State* L);
+    /// stage 3b: sets a slave free, as the player does in the girl list (the church is pleased)
+    static int set_free(lua_State* L);
     /// TODO separate functions for Player gives money and Girl gets money
     static int money(lua_State* L);
     static int give_money(lua_State* L);
