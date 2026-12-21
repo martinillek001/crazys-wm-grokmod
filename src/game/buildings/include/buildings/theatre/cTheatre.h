@@ -19,10 +19,12 @@
 #include <map>
 #include <memory>
 #include <optional>
+#include <set>
 #include <vector>
 #include "buildings/cBuilding.h"
 #include "jobs/IBuildingShift.h"
 #include "Theatre.h"
+#include "TheatrePatrons.h"
 
 /**
  * Stage 4: the theatre (see Theatre.h for the rules). It has rooms for its girls like any building and a hall of its
@@ -85,14 +87,37 @@ struct sTheatre : public cBuilding
         int Upkeep = 0;
         int Licence = 0;
         double Rehearsal = 0;           ///< percent the next play gained
+        int PatronGifts = 0;            ///< what the patrons gave
+        int AudienceGifts = 0;          ///< the theatre's half of the gifts of the audience
     };
     const sWeekReport& last_week() const { return m_LastWeek; }
+
+    // --- the patrons (stage 4b, TheatrePatrons.h) ----------------------------------------------------------------
+    const theatre::patrons::cBoard& patrons() const { return m_Patrons; }
+    theatre::patrons::cBoard& patrons() { return m_Patrons; }
+    /// The protégée of a patron: the actress of his type with the best role in the current play, or nullptr.
+    sGirl* protegee_of(const theatre::patrons::sPatron& patron);
+    /// The words of the question a patron asks the player now (an offer, or an evening with his protégée), and the
+    /// two answers; empty without a question.
+    std::string question_text() const;
+    std::string yes_text() const;
+    std::string no_text() const;
+    /// The player's answer to the question; returns what happens, for the player.
+    std::string answer(bool yes);
 
 private:
     void end_day();
     void end_night();
     /// The girls of the plays who no longer live in the theatre lose their roles.
     void drop_missing_girls();
+    /// The patrons see the week: they rate the play (`cast` holds the actress of each role, the lead first, 0 for a
+    /// role nobody played), give, leave, and may ask a question; without a play (`played` false) the theatre stayed
+    /// dark.
+    void patrons_week(bool played, const std::vector<std::uint64_t>& cast, double cast_quality);
+    /// The gifts of the audience to the lead and the famous actresses; the theatre keeps half.
+    void audience_gifts(const std::vector<std::uint64_t>& cast, int revenue);
+    /// A new patron may offer to support the theatre, or a patron may invite his protégée.
+    void maybe_ask(bool played);
 
     int m_Seats = theatre::START_SEATS;
     std::optional<theatre::sPlay> m_Current;
@@ -110,6 +135,7 @@ private:
     std::map<std::uint64_t, double> m_Played;       ///< actress -> her performance
 
     sWeekReport m_LastWeek;
+    theatre::patrons::cBoard m_Patrons;
 };
 
 /// How well she plays a role of this genre (the performance of the Actress job for the genre).

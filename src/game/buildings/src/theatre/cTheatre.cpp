@@ -25,7 +25,11 @@
 #include "cRng.h"
 #include "events.h"
 #include "Establishment.h"
+#include "Factions.h"
 #include "character/sGirl.h"
+#include "character/willingness.h"
+#include "buildings/cBuildingManager.h"
+#include "images/ids.h"
 #include "xml/util.h"
 
 extern cRng g_Dice;
@@ -198,6 +202,8 @@ void sTheatre::OnBeginWeek() {
     }
     m_HeraldPerformance = -1;
     m_LastWeek = sWeekReport{};
+    // a question of last week that nobody answered is gone
+    m_Patrons.clear_question();
 }
 
 void sTheatre::record_director(const sGirl& director, double performance) {
@@ -281,7 +287,10 @@ void sTheatre::end_night() {
     const int upkeep = SEAT_UPKEEP * m_Seats;
     m_Finance.theatre_cost(upkeep);
     m_LastWeek.Upkeep = upkeep;
-    if (!m_Current) return;
+    if (!m_Current) {
+        patrons_week(false, {}, 0);
+        return;
+    }
 
     sPlay& play = *m_Current;
     play.Cast.resize(play.Roles, 0);
@@ -289,6 +298,7 @@ void sTheatre::end_night() {
     // who played: an actress who did not play is replaced by the understudy, once
     std::vector<double> quality(play.Roles, 0.0);
     std::vector<std::uint64_t> performers;
+    std::vector<std::uint64_t> role_players(play.Roles, 0);
     bool understudy_free = play.Understudy != 0 && play.role_of(play.Understudy) < 0 &&
                            m_Played.count(play.Understudy) > 0;
     for (int role = 0; role < play.Roles; ++role) {
@@ -301,6 +311,7 @@ void sTheatre::end_night() {
         const sGirl* girl = girls().get_first_girl(has_id(id));
         quality[role] = role_quality(m_Played[id], girl && girl->is_unpaid(), m_DirectorPerformance);
         performers.push_back(id);
+        role_players[role] = id;
     }
 
     std::stringstream ss;
@@ -308,6 +319,7 @@ void sTheatre::end_night() {
         ss << "The lead of " << quoted(play) << " did not play and there was nobody to step in: the theatre "
               "stayed dark this week.";
         AddMessage(ss.str(), EVENT_WARNING);
+        patrons_week(false, {}, 0);
         return;
     }
 
@@ -371,6 +383,304 @@ void sTheatre::end_night() {
     if (licence > 0) ss << " The licence from the city hall cost " << licence << " gold.";
     if (show.Demand < show.Capacity * 0.5) ss << " The town is losing interest in it.";
     AddMessage(ss.str(), EVENT_SUMMARY);
+
+    audience_gifts(role_players, show.Revenue);
+    patrons_week(true, role_players, show.Quality);
+}
+
+// ---- the patrons and the gifts of the audience ------------------------------------------------------------------
+
+namespace {
+    namespace tp = theatre::patrons;
+
+    /// the patrons say that they tire of the play from this rating of its run on
+    constexpr int STALE_NOTICE = -10;
+
+    int current_week() { return g_Game ? static_cast<int>(g_Game->get_weeks_played()) : 0; }
+
+    const char* He(const tp::sPatron& p) { return p.Female ? "She" : "He"; }
+    const char* he(const tp::sPatron& p) { return p.Female ? "she" : "he"; }
+    const char* him(const tp::sPatron& p) { return p.Female ? "her" : "him"; }
+
+    const tp::sPatron* patron_at(int index) {
+        const auto& list = tp::all();
+        return index >= 0 && index < static_cast<int>(list.size()) ? &list[index] : nullptr;
+    }
+
+    const char* verdict(int rating) {
+        if (rating >= 30) return "loved it";
+        if (rating >= 10) return "liked it";
+        if (rating > -10) return "found it so-so";
+        if (rating > -30) return "did not like it";
+        return "hated it";
+    }
+
+    /// All theatres of the player.
+    std::vector<sTheatre*> player_theatres() {
+        std::vector<sTheatre*> result;
+        if (!g_Game) return result;
+        auto& buildings = g_Game->buildings();
+        for (int i = 0; i < buildings.num_buildings(); ++i) {
+            if (auto* theatre = dynamic_cast<sTheatre*>(&buildings.get_building(i))) result.push_back(theatre);
+        }
+        return result;
+    }
+
+    sTheatre* theatre_with_question() {
+        for (sTheatre* theatre : player_theatres()) {
+            if (theatre->patrons().question().Kind != tp::EQuestion::NONE) return theatre;
+        }
+        return nullptr;
+    }
+}
+
+sGirl* sTheatre::protegee_of(const tp::sPatron& patron) {
+    if (!m_Current) return nullptr;
+    for (std::uint64_t id : m_Current->Cast) {
+        if (id == 0) continue;
+        sGirl* girl = girls().get_first_girl(has_id(id));
+        if (girl && !girl->is_dead() && girl->m_FetishTypes.count(patron.Likes)) return girl;
+    }
+    return nullptr;
+}
+
+void sTheatre::audience_gifts(const std::vector<std::uint64_t>& cast, int revenue) {
+    std::vector<std::pair<sGirl*, double>> gifts;
+    double total = 0;
+    for (std::size_t role = 0; role < cast.size(); ++role) {
+        if (cast[role] == 0) continue;
+        sGirl* girl = girls().get_first_girl(has_id(cast[role]));
+        if (!girl) continue;
+        const double share = tp::audience_share(role == 0, girl->fame());
+        if (share <= 0) continue;
+        gifts.emplace_back(girl, share);
+        total += share;
+    }
+    const double scale = total > tp::MAX_GIFTS ? tp::MAX_GIFTS / total : 1.0;
+    int theatre_part = 0;
+    for (auto& gift : gifts) {
+        const int amount = static_cast<int>(std::lround(revenue * gift.second * scale));
+        if (amount <= 0) continue;
+        const int house = static_cast<int>(std::lround(amount * tp::THEATRE_SHARE));
+        gift.first->m_Money += amount - house;
+        theatre_part += house;
+        std::stringstream ss;
+        ss << "The audience showered ${name} with flowers and gifts worth " << amount << " gold. She keeps "
+           << amount - house << "; the theatre takes " << house << ".";
+        gift.first->AddMessage(ss.str(), EImageBaseType::PROFILE, EVENT_SUMMARY);
+    }
+    if (theatre_part > 0) m_Finance.theatre_income(theatre_part);
+    m_LastWeek.AudienceGifts = theatre_part;
+}
+
+void sTheatre::patrons_week(bool played, const std::vector<std::uint64_t>& cast, double cast_quality) {
+    const int week = current_week();
+    std::stringstream ss;
+    std::vector<int> leaving;
+    int content = 0;
+    int gifts = 0;
+
+    std::vector<std::set<Fetishs>> types;
+    for (std::uint64_t id : cast) {
+        const sGirl* girl = id ? girls().get_first_girl(has_id(id)) : nullptr;
+        types.push_back(girl ? girl->m_FetishTypes : std::set<Fetishs>{});
+    }
+    // the grade of the cast: the role quality is half the performance
+    const int grade = establishment::grade_of(2 * cast_quality);
+
+    for (auto& member : std::vector<tp::sMember>(m_Patrons.members())) {
+        const tp::sPatron* p = patron_at(member.Patron);
+        tp::sMember* m = m_Patrons.member(member.Patron);
+        if (!p || !m) continue;
+        if (played) {
+            m->LastRating = tp::rate(*p, m_Current->Genre, grade, types, g_Dice.closed_uniform(-tp::MOOD, tp::MOOD),
+                                     m_Current->Weeks - 1);
+            m->Attitude = tp::next_attitude(m->Attitude, m->LastRating);
+        } else {
+            m->LastRating = tp::DARK_WEEK;
+            m->Attitude = std::max(tp::MIN_ATTITUDE, m->Attitude + tp::DARK_WEEK);
+        }
+        if (m->Attitude < tp::LEAVES_BELOW) {
+            leaving.push_back(m->Patron);
+            continue;
+        }
+        m->LastGift = played ? tp::weekly_gift(*p, m->Attitude) : 0;
+        gifts += m->LastGift;
+        if (m->Attitude >= tp::CONTENT_FROM) ++content;
+
+        if (!ss.str().empty()) ss << " ";
+        ss << p->Name;
+        if (played) ss << " " << verdict(m->LastRating) << " (" << (m->LastRating >= 0 ? "+" : "") << m->LastRating
+                       << ")";
+        else ss << " came to a dark theatre";
+        ss << " and is " << tp::mood_text(m->Attitude) << " (" << m->Attitude << ")";
+        if (m->LastGift > 0) ss << "; " << he(*p) << " gave " << m->LastGift << " gold";
+        ss << ".";
+    }
+
+    if (gifts > 0) m_Finance.theatre_income(gifts);
+    m_LastWeek.PatronGifts = gifts;
+    if (played && !ss.str().empty() && tp::stale_points(m_Current->Genre, m_Current->Weeks - 1) <= STALE_NOTICE) {
+        ss << " They have seen " << quoted(*m_Current) << " " << m_Current->Weeks
+           << " weeks now, and it bores them more each week.";
+    }
+    if (!ss.str().empty()) AddMessage("The patrons of the theatre: " + ss.str(), EVENT_SUMMARY);
+
+    for (int index : leaving) {
+        const tp::sPatron* p = patron_at(index);
+        m_Patrons.leave(index);
+        if (!p) continue;
+        std::stringstream left;
+        left << p->Name << " has had enough of the theatre: " << he(*p) << " no longer supports it.";
+        AddMessage(left.str(), EVENT_WARNING);
+    }
+    if (content > 0 && g_Game) {
+        g_Game->factions().change(factions::EFaction::NOBILITY, content * tp::CONTENT_NOBILITY,
+                                  "the patrons of the theatre speak well of it at court");
+    }
+    maybe_ask(played);
+}
+
+void sTheatre::maybe_ask(bool played) {
+    if (!played || !m_Current || m_Patrons.question().Kind != tp::EQuestion::NONE) return;
+    const int week = current_week();
+
+    // a new patron, who saw the play
+    if (m_Patrons.may_offer(m_Fame, week) && g_Dice.percent(tp::OFFER_CHANCE)) {
+        const int patron = m_Patrons.candidate(m_Current->Genre, week, g_Dice.closed_uniform(0, 999));
+        if (patron >= 0) {
+            m_Patrons.last_offer(week);
+            m_Patrons.ask({tp::EQuestion::OFFER, patron, 0});
+            if (g_Game) g_Game->PushEvent(events::THEATRE_PATRON);
+            return;
+        }
+    }
+
+    // a patron who wants to spend an evening with his protégée
+    for (const auto& member : m_Patrons.members()) {
+        const tp::sPatron* p = patron_at(member.Patron);
+        if (!p || member.Attitude < tp::EVENING_FROM || week - member.LastEvening < tp::EVENING_EVERY_WEEKS) continue;
+        sGirl* girl = protegee_of(*p);
+        if (!girl || !g_Dice.percent(tp::EVENING_CHANCE)) continue;
+        m_Patrons.member(member.Patron)->LastEvening = week;
+        m_Patrons.ask({tp::EQuestion::EVENING, member.Patron, girl->GetID()});
+        if (g_Game) g_Game->PushEvent(events::THEATRE_PATRON);
+        return;
+    }
+}
+
+std::string sTheatre::question_text() const {
+    const auto& q = m_Patrons.question();
+    const tp::sPatron* p = patron_at(q.Patron);
+    if (!p) return {};
+    std::stringstream ss;
+    if (q.Kind == tp::EQuestion::OFFER) {
+        ss << p->Intro << "\n\n" << p->Name << ", " << p->Description << ", " << tp::taste_text(*p) << ". "
+           << He(*p) << " would give the theatre up to " << p->Budget << " gold a week, the more the better "
+           << he(*p) << " likes the plays.";
+    } else if (q.Kind == tp::EQuestion::EVENING) {
+        const sGirl* girl = girls().get_first_girl(has_id(q.Girl));
+        const std::string name = girl ? girl->FullName() : "your actress";
+        ss << p->Name << " has not missed a single performance of " << name << ". " << He(*p) << " asks for "
+           << tp::evening_text(*p) << ", with " << name << ", and promises a generous gift.";
+    }
+    return ss.str();
+}
+
+std::string sTheatre::yes_text() const {
+    switch (m_Patrons.question().Kind) {
+        case tp::EQuestion::OFFER: return "Welcome the patron";
+        case tp::EQuestion::EVENING: return "Send her";
+        default: return {};
+    }
+}
+
+std::string sTheatre::no_text() const {
+    switch (m_Patrons.question().Kind) {
+        case tp::EQuestion::OFFER: return "Decline politely";
+        case tp::EQuestion::EVENING: return "Decline";
+        default: return {};
+    }
+}
+
+std::string sTheatre::answer(bool yes) {
+    const tp::sQuestion q = m_Patrons.question();
+    m_Patrons.clear_question();
+    const tp::sPatron* p = patron_at(q.Patron);
+    if (!p) return {};
+    const int week = current_week();
+    std::stringstream ss;
+
+    if (q.Kind == tp::EQuestion::OFFER) {
+        if (yes) {
+            m_Patrons.join(q.Patron, week);
+            ss << p->Name << " becomes a patron of " << name() << ". " << He(*p) << " will give more the better "
+               << he(*p) << " likes the plays, and leave if " << he(*p) << " is disappointed for long.";
+        } else {
+            m_Patrons.refuse(q.Patron, week);
+            ss << p->Name << " takes the refusal coolly. Do not expect " << him(*p) << " back for half a year.";
+        }
+        return ss.str();
+    }
+
+    if (q.Kind != tp::EQuestion::EVENING) return {};
+    tp::sMember* member = m_Patrons.member(q.Patron);
+    sGirl* girl = girls().get_first_girl(has_id(q.Girl));
+    if (!member) return {};
+    if (!yes || !girl) {
+        member->Attitude = std::max(tp::MIN_ATTITUDE, member->Attitude + tp::EVENING_REFUSED);
+        ss << p->Name << " is offended that you refused " << him(*p) << ".";
+        return ss.str();
+    }
+
+    willingness::sDemand demand;
+    demand.Level = tp::evening_level(*p);
+    const auto result = willingness::evaluate(*girl, demand);
+    const bool forced = willingness::is_forced(*girl);
+    if (!forced && g_Dice.percent(result.Chance)) {
+        member->Attitude = std::max(tp::MIN_ATTITUDE, member->Attitude + tp::EVENING_REFUSED);
+        ss << girl->FullName() << " refuses to go. " << p->Name << " is offended.";
+        girl->AddMessage("${name} refused to spend the evening with " + p->Name + ", a patron of the theatre.",
+                         EImageBaseType::REFUSE, EVENT_NOWORK);
+        return ss.str();
+    }
+    if (forced) willingness::apply_forced_cost(*girl, result);
+
+    const int gift = p->Budget * tp::EVENING_GIFT_WEEKS;
+    const int house = static_cast<int>(std::lround(gift * tp::THEATRE_SHARE));
+    girl->m_Money += gift - house;
+    if (house > 0 && g_Game) g_Game->gold().misc_credit(house);
+    girl->fame(tp::EVENING_FAME);
+    if (demand.Level <= 1) girl->happiness(tp::EVENING_HAPPINESS);
+    member->Attitude = std::min(tp::MAX_ATTITUDE, member->Attitude + tp::EVENING_THANKS);
+    ss << girl->FullName() << " spends " << tp::evening_text(*p) << " with " << p->Name << ". " << He(*p)
+       << " is delighted and gives " << gift << " gold: " << gift - house << " for her, " << house
+       << " for the theatre. The town talks about her.";
+    girl->AddMessage("${name} spent " + std::string(tp::evening_text(*p)) + " with " + p->Name +
+                     ", a patron of the theatre, and came back with a gift of " + std::to_string(gift - house) +
+                     " gold.", EImageBaseType::PROFILE, EVENT_SUMMARY);
+    return ss.str();
+}
+
+namespace theatre {
+namespace patrons {
+    std::string script_question_text() {
+        sTheatre* theatre = theatre_with_question();
+        return theatre ? theatre->question_text() : std::string{};
+    }
+    std::string script_yes_text() {
+        sTheatre* theatre = theatre_with_question();
+        return theatre ? theatre->yes_text() : std::string{};
+    }
+    std::string script_no_text() {
+        sTheatre* theatre = theatre_with_question();
+        return theatre ? theatre->no_text() : std::string{};
+    }
+    std::string script_answer(bool yes) {
+        sTheatre* theatre = theatre_with_question();
+        return theatre ? theatre->answer(yes) : std::string{};
+    }
+}
 }
 
 // ---- the save ---------------------------------------------------------------------------------------------------
@@ -383,6 +693,7 @@ void sTheatre::save_xml(tinyxml2::XMLElement& root) const {
     if (m_Next) m_Next->save(PushNewElement(stage, "Next"));
     auto& offers = PushNewElement(stage, "Offers");
     for (const auto& offer : m_Offers) offer.save(PushNewElement(offers, "Play"));
+    m_Patrons.save(PushNewElement(stage, "Patrons"));
 }
 
 void sTheatre::load_xml(const tinyxml2::XMLElement& root) {
@@ -391,7 +702,9 @@ void sTheatre::load_xml(const tinyxml2::XMLElement& root) {
     m_Next.reset();
     m_Offers.clear();
     m_Seats = START_SEATS;
+    m_Patrons.load(nullptr);
     if (const auto* stage = root.FirstChildElement("Stage")) {
+        m_Patrons.load(stage->FirstChildElement("Patrons"));
         m_Seats = std::max(START_SEATS, std::min(MAX_SEATS, stage->IntAttribute("Seats", START_SEATS)));
         if (const auto* el = stage->FirstChildElement("Current")) m_Current = sPlay::load(*el);
         if (const auto* el = stage->FirstChildElement("Next")) m_Next = sPlay::load(*el);

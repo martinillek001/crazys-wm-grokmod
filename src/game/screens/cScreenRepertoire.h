@@ -47,6 +47,7 @@ private:
     void update_offers();
     void update_offer_text();
     void update_cast();
+    void update_patrons();
     void update_buttons();
 
     void cast_selected();

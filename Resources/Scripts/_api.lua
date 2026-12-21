@@ -60,6 +60,17 @@ function wm.PatronNo() end
 --- Stage 3b: answers the patron's pending offer or demand (1 yes, 0 no). Returns what happens.
 ---@return string
 function wm.PatronAnswer(yes) end
+--- Stage 4b: the words of the question a patron of the theatre asks (an offer, or an evening with his protégée).
+---@return string
+function wm.TheatrePatronText() end
+--- Stage 4b: the two answers to the question of the patron of the theatre.
+---@return string
+function wm.TheatrePatronYes() end
+---@return string
+function wm.TheatrePatronNo() end
+--- Stage 4b: answers the question of the patron of the theatre (1 yes, 0 no). Returns what happens.
+---@return string
+function wm.TheatrePatronAnswer(yes) end
 --- Stage 3b: the standing of a faction with the player, from -100 to 100. The factions are "guard", "city hall",
 --- "nobility" and "church".
 ---@param faction string

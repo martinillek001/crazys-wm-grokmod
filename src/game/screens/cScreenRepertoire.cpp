@@ -25,6 +25,7 @@
 #include "jobs/cJobManager.h"
 #include "Establishment.h"
 #include "IGame.h"
+#include "TheatrePatrons.h"
 
 using namespace theatre;
 
@@ -143,7 +144,31 @@ void cScreenRepertoire::init(bool back) {
     update_plays();
     update_offers();
     update_cast();
+    update_patrons();
     update_buttons();
+}
+
+void cScreenRepertoire::update_patrons() {
+    namespace tp = theatre::patrons;
+    const sTheatre& th = *theatre();
+    std::stringstream ss;
+    const auto& members = th.patrons().members();
+    if (members.empty()) {
+        ss << "No patron supports the theatre yet. Patrons hear of a theatre with fame " << tp::OFFER_FAME << " (now "
+           << static_cast<int>(th.m_Fame) << ") and come after a performance they saw. Each loves a genre and a type of actress.";
+    }
+    for (const auto& m : members) {
+        if (m.Patron < 0 || m.Patron >= static_cast<int>(tp::all().size())) continue;
+        const tp::sPatron& p = tp::all()[m.Patron];
+        ss << p.Name << " (" << genre(p.Genre).Name;
+        if (tp::type_name(p.Likes)[0]) ss << ", " << tp::type_name(p.Likes);
+        if (tp::type_name(p.Dislikes)[0]) ss << ", not " << tp::type_name(p.Dislikes);
+        ss << ", grade " << establishment::grade_letter(p.Grade) << "): " << tp::mood_text(m.Attitude) << " "
+           << m.Attitude;
+        if (m.LastGift > 0) ss << ", gave " << m.LastGift << " gold";
+        ss << "\n";
+    }
+    EditTextItem(ss.str(), m_PatronsTxt_id);
 }
 
 void cScreenRepertoire::update_hall() {
@@ -296,7 +321,8 @@ void cScreenRepertoire::update_cast() {
         const sGirl& girl = *m_Actresses[i];
         AddToListBox(m_ActressList_id, i, std::vector<FormattedCellData>{
                 mk_text(girl.FullName()), grade_cell(theatre_role_performance(girl, play->Genre, true)),
-                learning_cell(girl), refuse_cell(girl, play->Genre), mk_text(part_in(th.current(), girl.GetID())),
+                learning_cell(girl), refuse_cell(girl, play->Genre),
+                mk_text(theatre::patrons::types_text(girl.m_FetishTypes)), mk_text(part_in(th.current(), girl.GetID())),
                 mk_text(part_in(th.next(), girl.GetID()))},
                 play->in_cast(girl.GetID()) ? COLOR_NEUTRAL2 : COLOR_NEUTRAL);
     }

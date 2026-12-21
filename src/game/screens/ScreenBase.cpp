@@ -527,6 +527,8 @@ void cRepertoireScreenBase::set_ids() {
     m_OfferTxt_id        = get_id("OfferTxt");
     m_OffersHeading_id   = get_id("OffersHeading");
     m_OffersList_id      = get_id("OffersList");
+    m_PatronsHeading_id  = get_id("PatronsHeading");
+    m_PatronsTxt_id      = get_id("PatronsTxt");
     m_PremiereBtn_id     = get_id("PremiereButton");
     m_RemoveBtn_id       = get_id("RemoveButton");
     m_ShowCurrentBtn_id  = get_id("ShowCurrentButton");
