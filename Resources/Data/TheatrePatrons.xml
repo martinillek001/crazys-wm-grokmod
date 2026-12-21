@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+    Stage 4b: the patrons of the theatre (src/game/TheatrePatrons.h). They are not the patrons of the brothels: a patron
+    of the theatre pays the theatre for the plays he likes, not for a girl. Three to five support a theatre at a time.
+      Genre: the genre he loves (farce, romance, burlesque, tableaux, bacchanalia, boudoir).
+      MaxIntensity: the most he will sit through (0 clean, 1 flirting, 3 caresses and nudity, 4 sex on the stage).
+      Likes / Dislikes: the type of actress he likes and the one he cannot stand, from the types the traits give a girl
+        (BigBoobs, SmallBoobs, Sexy, CuteGirl, NiceFigure, NiceArse, Cool, Elegant, Nerd, Dangerous, NonHuman, Freak,
+        Tall, Short, Fat).
+      Grade: the grade he expects of the cast (C, B or A).
+      Budget: his gold a week to a theatre he loves (attitude 100); he gives budget x attitude / 100 from attitude 20.
+    Ten love a clean genre, six a play with nudity and four the sex on the stage. The saves keep a patron by his name.
+-->
+<TheatrePatrons>
+    <Patron Name="Master Bertram Quill" Description="the master of the printers' guild" Genre="farce" MaxIntensity="1" Likes="Cool" Dislikes="Dangerous" Grade="C" Budget="80">
+        <Intro>A round man with ink on his cuffs laughed so hard at your farce that he had to be helped out of his seat. Master Bertram Quill of the printers' guild would like to print your playbills for nothing, and to give the theatre a little each week besides.</Intro>
+    </Patron>
+    <Patron Name="Dame Hester Lark" Description="the wife of the master brewer" Female="true" Genre="farce" MaxIntensity="3" Likes="CuteGirl" Dislikes="Freak" Grade="C" Budget="120">
+        <Intro>Dame Hester Lark, whose husband brews half the beer of the town, has seen your farce three times. She says the town has not laughed like that since the old king died, and she means to keep it laughing.</Intro>
+    </Patron>
+    <Patron Name="Alderman Josiah Pell" Description="an alderman of the lower town" Genre="farce" MaxIntensity="1" Likes="Fat" Dislikes="Elegant" Grade="C" Budget="100">
+        <Intro>Alderman Josiah Pell cannot stand the airs of the court theatre. Your farce, he says, is a theatre for honest people, and honest people should help pay for it.</Intro>
+    </Patron>
+    <Patron Name="Captain Florian Dask" Description="a retired captain of the guard" Genre="farce" MaxIntensity="3" Likes="Tall" Dislikes="Nerd" Grade="C" Budget="90">
+        <Intro>An old soldier with a wooden leg and a loud laugh, Captain Florian Dask, offers the theatre his pension's spare silver. He has seen enough of the world's sorrows and wants to see more of your farces.</Intro>
+    </Patron>
+    <Patron Name="Widow Agatha Strand" Description="the rich widow of a ropemaker" Female="true" Genre="farce" MaxIntensity="1" Likes="Short" Dislikes="Sexy" Grade="B" Budget="150">
+        <Intro>The Widow Agatha Strand left her husband's ropewalk to her sons and her purse to whatever amuses her. This season that is your theatre, as long as it stays decent and stays funny.</Intro>
+    </Patron>
+    <Patron Name="Baron Evander Sallow" Description="a baron who weeps at love stories" Genre="romance" MaxIntensity="1" Likes="Elegant" Dislikes="Freak" Grade="B" Budget="200">
+        <Intro>The Baron Evander Sallow sends his card after the last act. He wept at your romance, he is not ashamed to say so, and he would weep there every week if the theatre will have him.</Intro>
+    </Patron>
+    <Patron Name="Lady Rosalind Ashby" Description="a young lady of the court" Female="true" Genre="romance" MaxIntensity="1" Likes="CuteGirl" Dislikes="Dangerous" Grade="B" Budget="220">
+        <Intro>Lady Rosalind Ashby came with her chaperone and left without her. She would like a box of her own, and she would like the romances to go on.</Intro>
+    </Patron>
+    <Patron Name="Magister Cyprian Vey" Description="a mage of the court" Genre="romance" MaxIntensity="3" Likes="NonHuman" Dislikes="Fat" Grade="A" Budget="300">
+        <Intro>Magister Cyprian Vey, who lights the king's feasts, came to see what your lighting girls do with their crystals. He stayed for the play. He pays well, and he expects the best.</Intro>
+    </Patron>
+    <Patron Name="Countess Ottilie Brandt" Description="a countess who keeps a salon of artists" Female="true" Genre="romance" MaxIntensity="3" Likes="NiceFigure" Dislikes="Short" Grade="A" Budget="280">
+        <Intro>The Countess Ottilie Brandt keeps the best salon of the upper town, and she wants your romance to be talked about in it. That needs a cast worth talking about.</Intro>
+    </Patron>
+    <Patron Name="Sir Lionel Marchbank" Description="a young knight with a romantic heart" Genre="romance" MaxIntensity="1" Likes="Tall" Dislikes="Cool" Grade="B" Budget="160">
+        <Intro>Sir Lionel Marchbank has read every romance in the town's library and found them wanting. Yours was not. He offers what a younger son can spare.</Intro>
+    </Patron>
+    <Patron Name="Rafe Gallow" Description="a gambler with a lucky streak" Genre="burlesque" MaxIntensity="3" Likes="Sexy" Dislikes="Elegant" Grade="C" Budget="120">
+        <Intro>Rafe Gallow won a fortune at the tables last month and means to spend it before it leaves him. He sat in the first row of your burlesque and would like that seat for good.</Intro>
+    </Patron>
+    <Patron Name="Madame Sylvie Corval" Description="the owner of a fashion house" Female="true" Genre="burlesque" MaxIntensity="3" Likes="NiceFigure" Dislikes="Fat" Grade="B" Budget="200">
+        <Intro>Madame Sylvie Corval dresses half the ladies of the court and undresses none of them. She would like your dancers to show off her corsets before they take them off.</Intro>
+    </Patron>
+    <Patron Name="Lord Tancred Mire" Description="a lord of the marshes with a full purse" Genre="burlesque" MaxIntensity="4" Likes="BigBoobs" Dislikes="SmallBoobs" Grade="C" Budget="180">
+        <Intro>Lord Tancred Mire does not care for art and says so. He cares for your burlesque, and he will pay to keep it on the stage.</Intro>
+    </Patron>
+    <Patron Name="Orrin Gale" Description="a painter of the old masters' school" Genre="tableaux" MaxIntensity="3" Likes="NiceArse" Dislikes="Sexy" Grade="B" Budget="140">
+        <Intro>Orrin Gale paints goddesses for the walls of the rich. He has not seen such poses since his years in the south, and he asks to sketch your tableaux from the wings.</Intro>
+    </Patron>
+    <Patron Name="Duchess Imelda Crowe" Description="a duchess who collects beautiful things" Female="true" Genre="tableaux" MaxIntensity="4" Likes="Elegant" Dislikes="CuteGirl" Grade="A" Budget="300">
+        <Intro>The Duchess Imelda Crowe collects statues, paintings and people. Your living pictures are the first thing in years she could not buy outright, so she offers to keep them instead.</Intro>
+    </Patron>
+    <Patron Name="Professor Aurel Hask" Description="an anatomist of the academy" Genre="tableaux" MaxIntensity="3" Likes="SmallBoobs" Dislikes="BigBoobs" Grade="B" Budget="140">
+        <Intro>Professor Aurel Hask of the academy assures you that his interest in your tableaux is purely scientific. His students' fees, he says, would be well spent on the theatre.</Intro>
+    </Patron>
+    <Patron Name="Prince Dorian Valcourt" Description="a foreign prince in exile" Genre="bacchanalia" MaxIntensity="4" Likes="Dangerous" Dislikes="Nerd" Grade="B" Budget="300">
+        <Intro>Prince Dorian Valcourt lost his throne and kept his treasury. Your bacchanalia reminded him of the feasts of his father's court, and he would pay to feel at home.</Intro>
+    </Patron>
+    <Patron Name="Gideon Swale" Description="a wine merchant with a past" Genre="bacchanalia" MaxIntensity="4" Likes="NiceArse" Dislikes="Elegant" Grade="C" Budget="150">
+        <Intro>Gideon Swale sold slaves before he sold wine, and he does not pretend to be a gentleman. He offers the wine for your bacchanalia, and gold for the girls who pour it.</Intro>
+    </Patron>
+    <Patron Name="Marquise Delphine Roux" Description="a marquise who has seen everything" Female="true" Genre="boudoir" MaxIntensity="4" Likes="Cool" Dislikes="Fat" Grade="A" Budget="260">
+        <Intro>The Marquise Delphine Roux has seen every pleasure the capital sells and found most of them dull. Your boudoir play was not. She would like to make sure it never becomes so.</Intro>
+    </Patron>
+    <Patron Name="Old Lord Casimir Thane" Description="an old lord who misses his youth" Genre="boudoir" MaxIntensity="4" Likes="CuteGirl" Dislikes="Tall" Grade="B" Budget="220">
+        <Intro>Old Lord Casimir Thane needs two servants and a cane to reach his box. He says your boudoir play is the only thing in town that makes him feel twenty again, and he pays accordingly.</Intro>
+    </Patron>
+</TheatrePatrons>

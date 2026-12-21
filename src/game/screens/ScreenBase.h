@@ -748,6 +748,8 @@ namespace screens {
             int m_OfferTxt_id        = -1;
             int m_OffersHeading_id   = -1;
             int m_OffersList_id      = -1;
+            int m_PatronsHeading_id  = -1;
+            int m_PatronsTxt_id      = -1;
             int m_PremiereBtn_id     = -1;
             int m_RemoveBtn_id       = -1;
             int m_ShowCurrentBtn_id  = -1;

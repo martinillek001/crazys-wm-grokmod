@@ -21,4 +21,6 @@
     <Event Name="town:taxes" Script="TownEvents.lua" Function="Taxes" />
     <Event Name="town:guest" Script="TownEvents.lua" Function="Guest" />
     <Event Name="town:preacher" Script="TownEvents.lua" Function="Preacher" />
+    <!-- Stage 4b: a patron of the theatre offers his support, or invites his protégée (see TheatrePatrons.h). -->
+    <Event Name="theatre:patron" Script="TheatrePatrons.lua" Function="Ask" />
 </EventMapping>

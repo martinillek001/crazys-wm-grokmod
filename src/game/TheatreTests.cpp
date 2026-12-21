@@ -31,9 +31,14 @@
 #include "interface/CGraphics.h"
 #include "interface/cTheme.h"
 #include "interface/cWindowManager.h"
+#include "widgets/cTextItem.h"
 #include "screens/cScreenRepertoire.h"
 #include "screens/cHud.h"
 #include "xml/util.h"
+#include "Factions.h"
+#include "cGirls.h"
+#include "TheatrePatrons.h"
+#include "scripting.h"
 
 extern cRng g_Dice;
 extern std::unique_ptr<IGame> g_Game;
@@ -567,13 +572,38 @@ TEST_CASE("theatre: the repertoire screen casts the plays and chooses the next o
     // everything is on the screen, inside the window
     for (const char* name : {"HallTxt", "ExpandButton", "CurrentTxt", "NextTxt", "PremiereButton", "OffersList",
                              "OfferTxt", "ChooseButton", "CastList", "AssignButton", "RemoveButton", "AutoCastButton",
-                             "ActressList", "BackButton"}) {
+                             "ActressList", "PatronsHeading", "PatronsTxt", "BackButton"}) {
         auto* w = ui.widget(name);
         REQUIRE_MESSAGE(w, name);
         CHECK_MESSAGE(w->GetXPos() + w->GetWidth() <= size.first, name);
         CHECK_MESSAGE(w->GetYPos() + w->GetHeight() <= size.second, name);
     }
     ui.save("theatre_repertoire" + suffix);
+    auto* patrons_txt = dynamic_cast<cTextItem*>(ui.widget("PatronsTxt"));
+    REQUIRE(patrons_txt);
+    CHECK(patrons_txt->GetText().find("No patron supports the theatre yet") != std::string::npos);
+
+    // the patrons: what each likes and how he feels; the types of the actresses beside them
+    {
+        namespace tp = theatre::patrons;
+        const int sallow = tp::index_of("Baron Evander Sallow");
+        const int lark = tp::index_of("Dame Hester Lark");
+        ui.theatre->patrons().join(sallow, 0);
+        ui.theatre->patrons().member(sallow)->Attitude = 64;
+        ui.theatre->patrons().member(sallow)->LastGift = 128;
+        ui.theatre->patrons().join(lark, 0);
+        ui.theatre->patrons().member(lark)->Attitude = 12;
+        const auto cast = ui.theatre->actresses();
+        cast[0]->gain_trait("Elegant");
+        cast[1]->gain_trait("Cute");
+        cast[1]->gain_trait("Tall");
+        for (auto* girl : cast) cGirls::CalculateGirlType(*girl);
+        ui.screen->init(false);
+        CHECK(patrons_txt->GetText().find("Baron Evander Sallow (Enchanted Romance, Elegant, not Freaky, grade B): "
+                                          "delighted 64, gave 128 gold") != std::string::npos);
+        CHECK(patrons_txt->GetText().find("Dame Hester Lark") != std::string::npos);
+        ui.save("theatre_repertoire_patrons" + suffix);
+    }
 
     // the burlesque in rehearsal has an empty role: auto cast fills it
     sPlay& next = *ui.theatre->next();
@@ -699,6 +729,459 @@ TEST_CASE("theatre: save format 10: the film studio becomes a theatre, its crew 
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
+//                                       the patrons (stage 4b)
+// ---------------------------------------------------------------------------------------------------------------------
+
+namespace {
+    namespace tp = theatre::patrons;
+
+    int patron_named(const std::string& name) {
+        const int index = tp::index_of(name);
+        REQUIRE(index >= 0);
+        return index;
+    }
+
+    /// The study's example: the baron loves Enchanted Romance and elegant actresses, expects grade B, 200 gold.
+    tp::sPatron example_baron() {
+        tp::sPatron p;
+        p.Name = "Example Baron";
+        p.Genre = EGenre::ROMANCE;
+        p.MaxIntensity = 1;
+        p.Likes = FETISH_ELEGANT;
+        p.Dislikes = FETISH_FREAKYGIRLS;
+        p.Grade = 4;
+        p.Budget = 200;
+        return p;
+    }
+
+    /// A theatre whose play of this genre is running, with its director, lighting girl and stagehand and five
+    /// actresses (four roles and the understudy) of this value; the first actress is the lead.
+    struct sRunningTheatre {
+        sTheatre* Theatre = nullptr;
+        std::vector<std::shared_ptr<sGirl>> Actresses;
+    };
+
+    sRunningTheatre running_theatre(EGenre g, int value, int fame = 50) {
+        sRunningTheatre result;
+        g_Game->gold().misc_credit(100000);
+        auto& theatre = add_theatre();
+        theatre.m_Fame = static_cast<unsigned char>(fame);
+        stage_girl(theatre, JOB_DIRECTOR, 60, "Director");
+        stage_girl(theatre, JOB_LIGHTING, 60, "Light");
+        stage_girl(theatre, JOB_STAGEHAND, 60, "Hand");
+        for (int i = 0; i < 5; ++i) {
+            auto girl = stage_girl(theatre, JOB_ACTRESS, value, "Actress");
+            girl->set_stat(STAT_LEVEL, 10);
+            girl->set_skill(SKILL_PERFORMANCE, value);
+            result.Actresses.push_back(girl);
+        }
+        theatre.choose_offer(offer_of(theatre, g));
+        sPlay& play = *theatre.next();
+        play.Roles = 4;
+        play.Cast.assign(4, 0);
+        for (int i = 0; i < 4; ++i) play.Cast[i] = result.Actresses[i]->GetID();
+        play.Understudy = result.Actresses[4]->GetID();
+        play.Rehearsed = 100;
+        theatre.premiere();
+        result.Theatre = &theatre;
+        return result;
+    }
+
+    /// The trait, and the types of actress it gives her.
+    void give_trait(sGirl& girl, const char* trait) {
+        girl.gain_trait(trait);
+        cGirls::CalculateGirlType(girl);
+    }
+
+    int building_events_with(const cBuilding& building, const std::string& part) {
+        int found = 0;
+        for (int i = 0; i < building.m_Events.GetNumEvents(); ++i) {
+            if (building.m_Events.GetMessage(i).GetMessage().find(part) != std::string::npos) ++found;
+        }
+        return found;
+    }
+}
+
+TEST_CASE("theatre patrons: twenty patrons, ten for the clean genres, six for nudity and four for sex") {
+    const auto& list = tp::all();
+    REQUIRE(list.size() == 20);
+    int clean = 0, nude = 0, sex = 0;
+    std::set<std::string> names;
+    for (const auto& p : list) {
+        INFO(p.Name);
+        names.insert(p.Name);
+        const int intensity = genre(p.Genre).Intensity;
+        if (intensity <= 1) ++clean;
+        else if (intensity == 3) ++nude;
+        else ++sex;
+        CHECK(p.MaxIntensity >= intensity);
+        CHECK(p.Budget >= 50);
+        CHECK(p.Budget <= 300);
+        CHECK(p.Grade >= 3);
+        CHECK(p.Grade <= 5);
+        CHECK(std::string(tp::type_name(p.Likes)) != "");
+        CHECK(std::string(tp::type_name(p.Dislikes)) != "");
+        CHECK(p.Likes != p.Dislikes);
+        CHECK(p.Intro.size() > 40);
+        CHECK(tp::evening_level(p) <= p.MaxIntensity);
+    }
+    CHECK(names.size() == 20);
+    CHECK(clean == 10);
+    CHECK(nude == 6);
+    CHECK(sex == 4);
+    // they are not the patrons of the brothels
+    CHECK(tp::index_of("Baron Aldric Venmoor") < 0);
+}
+
+TEST_CASE("theatre patrons: the rating of a week, as in the study's example of the baron") {
+    const tp::sPatron baron = example_baron();
+    const std::set<Fetishs> elegant = {FETISH_ELEGANT};
+    const std::set<Fetishs> plain;
+    const std::set<Fetishs> freaky = {FETISH_FREAKYGIRLS};
+
+    // the lead counts twice: an elegant lead in four roles is 2 of 5
+    CHECK(tp::type_share({elegant, plain, plain, plain}, FETISH_ELEGANT) == doctest::Approx(0.4));
+    CHECK(tp::type_share({plain, elegant, plain, plain}, FETISH_ELEGANT) == doctest::Approx(0.2));
+    CHECK(tp::type_share({plain, plain, plain, plain}, FETISH_ELEGANT) == doctest::Approx(0));
+    CHECK(tp::type_share({}, FETISH_ELEGANT) == doctest::Approx(0));
+
+    // Romance of grade B with an elegant lead: 15 + 0 + 16
+    CHECK(tp::rate(baron, EGenre::ROMANCE, 4, {elegant, plain, plain, plain}, 0) == 31);
+    // the same Romance with a cast of grade C and no elegant actress: 15 - 15 + 0
+    CHECK(tp::rate(baron, EGenre::ROMANCE, 3, {plain, plain, plain, plain}, 0) == 0);
+    // grade A: +10; a freaky actress in a role: -30 x 1/5
+    CHECK(tp::rate(baron, EGenre::ROMANCE, 5, {plain, freaky, plain, plain}, 0) == 15 + 10 - 6);
+    // a farce he sits through: 0; a burlesque is beyond what he sits through
+    CHECK(tp::genre_points(baron, EGenre::FARCE) == 0);
+    CHECK(tp::genre_points(baron, EGenre::BURLESQUE) == -50);
+    // the mood of the evening, at most 25 either way
+    CHECK(tp::rate(baron, EGenre::ROMANCE, 4, {plain, plain, plain, plain}, 99) == 15 + 25);
+    CHECK(tp::rate(baron, EGenre::ROMANCE, 4, {plain, plain, plain, plain}, -99) == 15 - 25);
+    // a play he has seen too often: the interest the town lost in it, times 40
+    CHECK(tp::stale_points(EGenre::ROMANCE, 0) == 0);
+    CHECK(tp::stale_points(EGenre::ROMANCE, 12) == -18);
+    CHECK(tp::stale_points(EGenre::ROMANCE, 26) == -29);
+    CHECK(tp::stale_points(EGenre::BURLESQUE, 26) == -16);
+    CHECK(tp::stale_points(EGenre::FARCE, 1000) == -tp::STALE_PLAY);
+    CHECK(tp::rate(baron, EGenre::ROMANCE, 4, {elegant, plain, plain, plain}, 0, 12) == 31 - 18);
+
+    // the attitude moves by a fifth, between -100 and 100
+    CHECK(tp::next_attitude(20, 31) == 26);
+    CHECK(tp::next_attitude(20, -50) == 10);
+    CHECK(tp::next_attitude(98, 40) == 100);
+    CHECK(tp::next_attitude(-95, -50) == -100);
+    // the gift: budget x attitude / 100 from attitude 20
+    CHECK(tp::weekly_gift(baron, 19) == 0);
+    CHECK(tp::weekly_gift(baron, 20) == 40);
+    CHECK(tp::weekly_gift(baron, 50) == 100);
+    CHECK(tp::weekly_gift(baron, 100) == 200);
+    // his evening is a dinner; the gifts of the audience
+    CHECK(tp::evening_level(baron) == 1);
+    CHECK(tp::audience_share(true, 0) == doctest::Approx(0.04));
+    CHECK(tp::audience_share(true, 100) == doctest::Approx(0.08));
+    CHECK(tp::audience_share(false, 30) == doctest::Approx(0));
+    CHECK(tp::audience_share(false, 100) == doctest::Approx(0.03));
+    CHECK(tp::taste_text(baron) ==
+          "loves Enchanted Romance and elegant actresses, cannot stand freaky ones, expects grade B");
+}
+
+TEST_CASE("theatre patrons: who comes, and who does not come back") {
+    tp::cBoard board;
+    CHECK_FALSE(board.may_offer(29, 100));
+    CHECK(board.may_offer(30, 100));
+
+    // a patron who comes to a burlesque sits through it; those who love it come three times as often
+    std::map<int, int> seen;
+    for (int roll = 0; roll < 1000; ++roll) ++seen[board.candidate(EGenre::BURLESQUE, 100, roll)];
+    int fans = 0, others = 0;
+    for (const auto& entry : seen) {
+        REQUIRE(entry.first >= 0);
+        const tp::sPatron& p = tp::all()[entry.first];
+        CHECK(p.MaxIntensity >= 3);
+        if (p.Genre == EGenre::BURLESQUE) fans += entry.second;
+        else others += entry.second;
+    }
+    CHECK(fans > 0);
+    CHECK(others > 0);
+
+    // a member and a refused patron do not come
+    const int quill = patron_named("Master Bertram Quill");
+    const int lark = patron_named("Dame Hester Lark");
+    board.join(quill, 100);
+    board.refuse(lark, 100);
+    for (int roll = 0; roll < 1000; roll += 7) {
+        const int c = board.candidate(EGenre::FARCE, 101, roll);
+        CHECK(c != quill);
+        CHECK(c != lark);
+    }
+    CHECK(board.refused_until(lark) == 100 + tp::REFUSED_WEEKS);
+    // at most once in four weeks, and at most five patrons
+    board.last_offer(100);
+    CHECK_FALSE(board.may_offer(50, 103));
+    CHECK(board.may_offer(50, 104));
+    for (int i = 0; static_cast<int>(board.members().size()) < tp::MAX_PATRONS; ++i) board.join(i, 100);
+    CHECK_FALSE(board.may_offer(100, 200));
+
+    // saved by name
+    tinyxml2::XMLDocument doc;
+    auto* el = doc.NewElement("Patrons");
+    doc.InsertEndChild(el);
+    board.member(quill)->Attitude = 47;
+    board.save(*el);
+    tp::cBoard loaded;
+    loaded.load(el);
+    CHECK(loaded.members().size() == board.members().size());
+    REQUIRE(loaded.member(quill));
+    CHECK(loaded.member(quill)->Attitude == 47);
+    CHECK(loaded.refused_until(lark) == 100 + tp::REFUSED_WEEKS);
+    CHECK(loaded.last_offer() == 100);
+}
+
+TEST_CASE("theatre patrons: a week of the play: the patron rates it, gives, and leaves when he is disappointed") {
+    test_game::sHeadlessGame game;
+    auto run = running_theatre(EGenre::ROMANCE, 70);
+    sTheatre& theatre = *run.Theatre;
+    const int sallow = patron_named("Baron Evander Sallow");     // romance, elegant, grade B, 200 gold
+    theatre.patrons().join(sallow, 0);
+    for (auto& girl : run.Actresses) give_trait(*girl, "Elegant");
+    REQUIRE(run.Actresses[0]->m_FetishTypes.count(FETISH_ELEGANT));
+
+    rest(theatre);
+    g_Game->NextWeek();
+    REQUIRE(theatre.last_week().Played);
+    const tp::sMember* member = theatre.patrons().member(sallow);
+    REQUIRE(member);
+    MESSAGE("the baron rated the romance ", member->LastRating, " and is at ", member->Attitude);
+    // his genre and his type in every role: 15 + 40, and the grade of the cast, +-25 for the evening
+    CHECK(member->LastRating >= 15 + 40 - 15 - 25);
+    CHECK(member->Attitude > tp::START_ATTITUDE);
+    CHECK(member->LastGift == tp::weekly_gift(tp::all()[sallow], member->Attitude));
+    CHECK(theatre.last_week().PatronGifts == member->LastGift);
+    CHECK(building_events_with(theatre, "Baron Evander Sallow") >= 1);
+
+    // a dark week: no gift, and he minds it
+    const int before = member->Attitude;
+    theatre.current()->Cast.assign(4, 0);
+    theatre.current()->Understudy = 0;
+    rest(theatre);
+    g_Game->NextWeek();
+    CHECK_FALSE(theatre.last_week().Played);
+    CHECK(theatre.patrons().member(sallow)->Attitude == before + tp::DARK_WEEK);
+    CHECK(theatre.last_week().PatronGifts == 0);
+
+    // a play beyond what he sits through, without his type: he leaves, and says so
+    theatre.patrons().member(sallow)->Attitude = -15;
+    for (auto& girl : run.Actresses) {
+        girl->lose_trait("Elegant");
+        cGirls::CalculateGirlType(*girl);
+    }
+    theatre.choose_offer(offer_of(theatre, EGenre::BURLESQUE));
+    sPlay& burlesque = *theatre.next();
+    burlesque.Roles = 4;
+    burlesque.Cast.assign(4, 0);
+    for (int i = 0; i < 4; ++i) burlesque.Cast[i] = run.Actresses[i]->GetID();
+    burlesque.Rehearsed = 100;
+    theatre.premiere();
+    for (auto& girl : run.Actresses) girl->set_skill(SKILL_STRIP, 70);
+    rest(theatre);
+    g_Game->NextWeek();
+    REQUIRE(theatre.last_week().Played);
+    CHECK_FALSE(theatre.patrons().is_member(sallow));
+    CHECK(building_events_with(theatre, "no longer supports") == 1);
+}
+
+TEST_CASE("theatre patrons: a play that runs too long bores the patrons, and they say so") {
+    test_game::sHeadlessGame game;
+    auto run = running_theatre(EGenre::ROMANCE, 70);
+    const int sallow = patron_named("Baron Evander Sallow");
+    run.Theatre->patrons().join(sallow, 0);
+    run.Theatre->patrons().member(sallow)->Attitude = 80;
+    rest(*run.Theatre);
+    g_Game->NextWeek();
+    CHECK(building_events_with(*run.Theatre, "bores them") == 0);
+
+    // half a year later the same play: -29, more than his genre gives him
+    run.Theatre->current()->Weeks = 26;
+    int ratings = 0;
+    const int weeks = 6;
+    for (int week = 0; week < weeks; ++week) {
+        rest(*run.Theatre);
+        g_Game->NextWeek();
+        REQUIRE(run.Theatre->patrons().member(sallow));
+        ratings += run.Theatre->patrons().member(sallow)->LastRating;
+    }
+    CHECK(building_events_with(*run.Theatre, "bores them") == 1);
+    MESSAGE("the baron rated the stale romance ", ratings / weeks, " on average");
+    // at best his genre, a grade above what he expects and the best mood: 15 + 10 + 25 - 29
+    CHECK(ratings / weeks <= tp::FAVOURITE_GENRE + tp::GRADE_ABOVE + tp::MOOD + tp::stale_points(EGenre::ROMANCE, 26));
+}
+
+TEST_CASE("theatre patrons: a content patron speaks well of the theatre at court") {
+    test_game::sHeadlessGame game;
+    auto run = running_theatre(EGenre::FARCE, 70);
+    const int quill = patron_named("Master Bertram Quill");
+    run.Theatre->patrons().join(quill, 0);
+    run.Theatre->patrons().member(quill)->Attitude = 80;
+    const int nobility = g_Game->factions().standing(factions::EFaction::NOBILITY);
+    rest(*run.Theatre);
+    g_Game->NextWeek();
+    REQUIRE(run.Theatre->patrons().member(quill)->Attitude >= tp::CONTENT_FROM);
+    CHECK(g_Game->factions().standing(factions::EFaction::NOBILITY) > nobility);
+}
+
+TEST_CASE("theatre patrons: a new patron offers his support after a performance; the answer goes through the script") {
+    test_game::sHeadlessGame game;
+    auto run = running_theatre(EGenre::FARCE, 70, 25);
+    sTheatre& theatre = *run.Theatre;
+
+    // fame 25: nobody hears of the theatre
+    for (int week = 0; week < 8; ++week) {
+        rest(theatre);
+        theatre.m_Fame = 25;
+        g_Game->NextWeek();
+        CHECK(theatre.patrons().members().empty());
+    }
+
+    // fame 60: a patron offers; the headless game answers the script's question the way a player clicking through
+    // it would, with the first answer: he joins
+    theatre.m_Fame = 60;
+    int weeks = 0;
+    while (theatre.patrons().members().empty() && weeks < 40) {
+        rest(theatre);
+        g_Game->NextWeek();
+        ++weeks;
+    }
+    REQUIRE(theatre.patrons().members().size() == 1);
+    MESSAGE("the first patron came after ", weeks, " weeks");
+    const tp::sMember& member = theatre.patrons().members().front();
+    const tp::sPatron& p = tp::all()[member.Patron];
+    CHECK(p.MaxIntensity >= genre(EGenre::FARCE).Intensity);
+    CHECK(member.Attitude == tp::START_ATTITUDE);
+    CHECK(theatre.patrons().question().Kind == tp::EQuestion::NONE);
+    CHECK(theatre.patrons().last_offer() == static_cast<int>(g_Game->get_weeks_played()) - 1);
+
+    // the words of an offer: his introduction, what he loves and what he gives (another than the one who joined)
+    tp::sQuestion offer;
+    offer.Kind = tp::EQuestion::OFFER;
+    offer.Patron = patron_named("Alderman Josiah Pell");
+    if (theatre.patrons().is_member(offer.Patron)) offer.Patron = patron_named("Master Bertram Quill");
+    const tp::sPatron& pell = tp::all()[offer.Patron];
+    REQUIRE_FALSE(theatre.patrons().is_member(offer.Patron));
+    theatre.patrons().ask(offer);
+    const std::string text = tp::script_question_text();
+    CHECK(text.find(pell.Intro) == 0);
+    CHECK(text.find(tp::taste_text(pell)) != std::string::npos);
+    CHECK(text.find(std::to_string(pell.Budget) + " gold a week") != std::string::npos);
+    CHECK(tp::script_yes_text() == "Welcome the patron");
+    CHECK(tp::script_no_text() == "Decline politely");
+
+    // a refused one stays away
+    const std::string refused = tp::script_answer(false);
+    CHECK(refused.find("half a year") != std::string::npos);
+    CHECK(theatre.patrons().question().Kind == tp::EQuestion::NONE);
+    CHECK_FALSE(theatre.patrons().is_member(offer.Patron));
+    CHECK(theatre.patrons().refused_until(offer.Patron) > static_cast<int>(g_Game->get_weeks_played()));
+}
+
+TEST_CASE("theatre patrons: a delighted patron invites his protégée; she goes, or the patron is offended") {
+    test_game::sHeadlessGame game;
+    auto run = running_theatre(EGenre::FARCE, 70, 20);
+    sTheatre& theatre = *run.Theatre;
+    const int quill = patron_named("Master Bertram Quill");     // farce, cool actresses, 80 gold
+    const tp::sPatron& p = tp::all()[quill];
+    theatre.patrons().join(quill, 0);
+    // the protégée is the actress of his type with the best role
+    CHECK(theatre.protegee_of(p) == nullptr);
+    give_trait(*run.Actresses[2], "Cool Person");
+    give_trait(*run.Actresses[1], "Cool Person");
+    REQUIRE(run.Actresses[1]->m_FetishTypes.count(FETISH_COOLGIRLS));
+    sGirl& girl = *run.Actresses[1];
+    CHECK(theatre.protegee_of(p) == &girl);
+
+    // at attitude 60 he asks (the headless game says yes for the player); she is willing (obedience and happiness
+    // 100, a dinner) and comes back with his gift
+    int weeks = 0;
+    while (theatre.patrons().member(quill)->LastEvening < 0 && weeks < 30) {
+        rest(theatre);
+        theatre.m_Fame = 20;            // no new patron
+        theatre.patrons().member(quill)->Attitude = 90;
+        g_Game->NextWeek();
+        ++weeks;
+    }
+    REQUIRE(theatre.patrons().member(quill)->LastEvening >= 0);
+    MESSAGE("he asked after ", weeks, " weeks");
+    CHECK(events_with(girl, "spent dinner and an evening of conversation at his house with Master Bertram Quill") == 1);
+    // not again for eight weeks
+    const int asked = theatre.patrons().member(quill)->LastEvening;
+    for (int week = 0; week < tp::EVENING_EVERY_WEEKS - 1; ++week) {
+        rest(theatre);
+        theatre.patrons().member(quill)->Attitude = 90;
+        g_Game->NextWeek();
+        CHECK(theatre.patrons().member(quill)->LastEvening == asked);
+    }
+
+    // the gift: half for her, half for the theatre, and fame
+    tp::sQuestion evening;
+    evening.Kind = tp::EQuestion::EVENING;
+    evening.Patron = quill;
+    evening.Girl = girl.GetID();
+    theatre.patrons().ask(evening);
+    CHECK(theatre.question_text().find("dinner and an evening of conversation at his house") != std::string::npos);
+    const int money = girl.m_Money;
+    const int fame = girl.fame();
+    const int gold = g_Game->gold().ival();
+    const int attitude = theatre.patrons().member(quill)->Attitude;
+    const std::string result = theatre.answer(true);
+    CHECK(result.find("delighted") != std::string::npos);
+    CHECK(girl.m_Money == money + p.Budget - p.Budget / 2);
+    CHECK(g_Game->gold().ival() == gold + p.Budget / 2);
+    CHECK(girl.fame() == fame + tp::EVENING_FAME);
+    CHECK(theatre.patrons().member(quill)->Attitude == std::min(100, attitude + tp::EVENING_THANKS));
+
+    // the player declines: the patron is offended
+    theatre.patrons().ask(evening);
+    const int before = theatre.patrons().member(quill)->Attitude;
+    theatre.answer(false);
+    CHECK(theatre.patrons().member(quill)->Attitude == before + tp::EVENING_REFUSED);
+}
+
+TEST_CASE("theatre patrons: the audience gives the lead and the famous actresses gifts; the theatre keeps half") {
+    test_game::sHeadlessGame game;
+    auto run = running_theatre(EGenre::FARCE, 70);
+    sTheatre& theatre = *run.Theatre;
+    run.Actresses[0]->set_stat(STAT_FAME, 0);
+    run.Actresses[1]->set_stat(STAT_FAME, 80);
+    run.Actresses[2]->set_stat(STAT_FAME, 20);
+    rest(theatre);
+    g_Game->NextWeek();
+    REQUIRE(theatre.last_week().Played);
+    const int revenue = theatre.last_week().Show.Revenue;
+    MESSAGE("takings ", revenue, ", the theatre's half of the gifts ", theatre.last_week().AudienceGifts);
+    CHECK(events_with(*run.Actresses[0], "showered") == 1);     // the lead
+    CHECK(events_with(*run.Actresses[1], "showered") == 1);     // famous
+    CHECK(events_with(*run.Actresses[2], "showered") == 0);     // neither
+    CHECK(theatre.last_week().AudienceGifts > 0);
+    CHECK(theatre.last_week().AudienceGifts <= revenue * tp::MAX_GIFTS * tp::THEATRE_SHARE + 2);
+}
+
+TEST_CASE("theatre patrons: the patrons of a theatre are saved with it") {
+    test_game::sHeadlessGame game;
+    auto run = running_theatre(EGenre::FARCE, 70);
+    const int quill = patron_named("Master Bertram Quill");
+    run.Theatre->patrons().join(quill, 3);
+    run.Theatre->patrons().member(quill)->Attitude = 64;
+    tinyxml2::XMLDocument doc;
+    auto* root = doc.NewElement("Theatre");
+    doc.InsertEndChild(root);
+    run.Theatre->save_xml(*root);
+    sTheatre loaded;
+    loaded.load_xml(*root);
+    REQUIRE(loaded.patrons().member(quill));
+    CHECK(loaded.patrons().member(quill)->Attitude == 64);
+    CHECK(loaded.patrons().member(quill)->Since == 3);
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
 //                                       measurement
 // ---------------------------------------------------------------------------------------------------------------------
 namespace {
@@ -716,6 +1199,13 @@ namespace {
         bool Rest = true;           ///< the test rests the girls before every week (no tiredness)
         bool AutoRest = false;      ///< the switch of the building
         bool RehearseNext = false;  ///< the cast rehearses the next play of the genre by day (one after the other)
+        int Run = 0;                ///< a fresh play of the genre, rehearsed, opens every this many weeks (0: never)
+        /// Whether patrons come. The headless game answers every question yes, so with patrons every offer is
+        /// accepted and every protégée is sent: the most the patrons can give. Off, the theatre has none (the tables
+        /// of stage 4a); the gifts of the audience stay.
+        bool Patrons = false;
+        /// Each actress of the cast has one type, in the order of her role: elegant, cute, shapely, tall, cool.
+        bool CastTypes = false;
     };
 
     struct sMeasured {
@@ -733,6 +1223,14 @@ namespace {
         int RestingNights = 0;      ///< nights an actress was resting instead (auto rest)
         double Tiredness = 0;       ///< of the actresses at the end, on average
         int MaxTiredness = 0;
+        double PatronGifts = 0;     ///< a week
+        double AudienceGifts = 0;   ///< the part of the theatre, a week
+        int Members = 0;            ///< patrons at the end
+        int Joined = 0;
+        int Left = 0;
+        int Evenings = 0;           ///< protégées who spent the evening with a patron
+        int EveningGold = 0;        ///< the part of the house, outside the building's profit
+        int Nobility = 0;           ///< the change of the standing with the nobility
     };
 
     /// An experienced girl: the caps of her skills grow with her level, and Group is capped by the other sex
@@ -775,6 +1273,17 @@ namespace {
         choose_and_cast(theatre, m);
         theatre.next()->Rehearsed = 100;
         theatre.premiere();
+        if (m.CastTypes) {
+            const char* traits[] = {"Elegant", "Cute", "Great Figure", "Tall", "Cool Person"};
+            std::vector<std::uint64_t> ids = theatre.current()->Cast;
+            ids.push_back(theatre.current()->Understudy);
+            for (std::size_t i = 0; i < ids.size() && i < 5; ++i) {
+                theatre.girls().apply([&](sGirl& girl) {
+                    if (girl.GetID() == ids[i]) give_trait(girl, traits[i]);
+                });
+            }
+        }
+        const int nobility = g_Game->factions().standing(factions::EFaction::NOBILITY);
 
         sMeasured result;
         theatre.girls().apply([&](const sGirl& girl) {
@@ -789,9 +1298,47 @@ namespace {
         for (int week = 0; week < m.Weeks; ++week) {
             if (m.Rest) rest(theatre);
             if (m.RehearseNext && !theatre.next()) choose_and_cast(theatre, m);
+            if (m.Run > 0 && week > 0 && week % m.Run == 0) {
+                choose_and_cast(theatre, m);
+                theatre.next()->Rehearsed = 100;
+                theatre.premiere();
+            }
             const sPlay* before = theatre.current();
             const std::string title = before ? before->Title : "";
+            if (!m.Patrons) {
+                while (!theatre.patrons().members().empty()) {
+                    theatre.patrons().leave(theatre.patrons().members().front().Patron);
+                }
+            }
+            std::set<int> members_before;
+            std::vector<std::pair<int, int>> evenings_before;
+            for (const auto& member : theatre.patrons().members()) {
+                members_before.insert(member.Patron);
+                evenings_before.emplace_back(member.Patron, member.LastEvening);
+            }
             g_Game->NextWeek();
+            for (const auto& member : theatre.patrons().members()) {
+                if (!members_before.count(member.Patron)) ++result.Joined;
+            }
+            for (int patron : members_before) {
+                if (!theatre.patrons().is_member(patron)) ++result.Left;
+            }
+            int evening_patron = -1;
+            for (const auto& before_evening : evenings_before) {
+                const auto* member = theatre.patrons().member(before_evening.first);
+                if (member && member->LastEvening != before_evening.second) evening_patron = member->Patron;
+            }
+            if (evening_patron >= 0) {
+                int went = 0;
+                theatre.girls().apply([&](const sGirl& girl) { went += events_with(girl, "came back with a gift"); });
+                if (went > 0) {
+                    ++result.Evenings;
+                    result.EveningGold += static_cast<int>(std::lround(tp::all()[evening_patron].Budget *
+                                                                       tp::THEATRE_SHARE));
+                }
+            }
+            result.PatronGifts += theatre.last_week().PatronGifts;
+            result.AudienceGifts += theatre.last_week().AudienceGifts;
             if (theatre.current() && theatre.current()->Title != title) ++result.Premieres;
             if (!theatre.last_week().Played) ++result.DarkWeeks;
             result.Spectators += theatre.last_week().Show.Spectators;
@@ -805,6 +1352,10 @@ namespace {
         result.Spectators /= m.Weeks;
         result.Revenue /= m.Weeks;
         result.Profit /= m.Weeks;
+        result.PatronGifts /= m.Weeks;
+        result.AudienceGifts /= m.Weeks;
+        result.Members = static_cast<int>(theatre.patrons().members().size());
+        result.Nobility = g_Game->factions().standing(factions::EFaction::NOBILITY) - nobility;
         result.Fame = theatre.m_Fame;
         int actresses = 0;
         theatre.girls().apply([&](const sGirl& girl) {
@@ -924,6 +1475,41 @@ TEST_CASE("theatre measurement: the cast that rehearses by day and plays at nigh
             MESSAGE(setup, ": tiredness ", r.Tiredness, " on average (at most ", r.MaxTiredness, "), ",
                     r.RestingNights, " nights resting, ", r.Refusals, " refusals, ", r.DarkWeeks, " dark weeks, ",
                     r.Premieres, " premieres; ", r.Spectators, " spectators and profit ", r.Profit, " a week");
+        }
+    }
+}
+
+// The patrons (stage 4b): a year of each genre at fame 50, with a fresh play every 12 weeks (as in the model of the
+// study) and with one play the whole year, with a cast of no types and with a cast of five types (elegant, cute,
+// shapely, tall, cool). The headless game says yes to every patron and sends every protégée, so this is the most the
+// patrons give. Against the same run without patrons it prints the gifts of the patrons and of the audience a week, the
+// profit of the building, who came and who left, the evenings and their gold for the house, and the standing with the
+// nobility. Run with --no-skip; WM_RUNS sets the weeks (52), WM_RUN the weeks of a play (12; 0 for one play).
+TEST_CASE("theatre measurement: what the patrons and the audience give" * doctest::skip()) {
+    const int weeks = weeks_from_env(52);
+    const char* run_env = std::getenv("WM_RUN");
+    const int run = run_env ? std::atoi(run_env) : 12;
+    MESSAGE(weeks, " weeks, ", run > 0 ? "a fresh play every " + std::to_string(run) + " weeks" : std::string("one play"));
+    for (EGenre g : ALL_GENRES) {
+        for (bool types : {false, true}) {
+            sMeasure m;
+            m.Genre = g;
+            m.Roles = g == EGenre::BOUDOIR ? 2 : 4;
+            m.Weeks = weeks;
+            m.Run = run;
+            m.CastTypes = types;
+            g_Dice.seed(1234);
+            const auto without = measure(m);
+            m.Patrons = true;
+            g_Dice.seed(1234);
+            const auto with = measure(m);
+            MESSAGE(std::string(genre(g).Name), std::string(types ? ", cast with types" : ", cast without types"), ": profit ",
+                    static_cast<int>(without.Profit), " a week without patrons (audience gifts ",
+                    static_cast<int>(without.AudienceGifts), "), ", static_cast<int>(with.Profit),
+                    " with them (patrons ", static_cast<int>(with.PatronGifts), ", audience ",
+                    static_cast<int>(with.AudienceGifts), "); ", with.Joined, " came, ", with.Left, " left, ",
+                    with.Members, " at the end; ", with.Evenings, " evenings, ", with.EveningGold,
+                    " gold for the house; nobility ", std::string(with.Nobility > 0 ? "+" : ""), with.Nobility);
         }
     }
 }

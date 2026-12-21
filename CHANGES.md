@@ -93,6 +93,82 @@ Willingness, growth, performance and earnings of the jobs, as decided in the job
 * **Measurements.** `WhoreMasterTest -tc="measure the earnings curve of the jobs" --no-skip` prints the earnings of
   every brothel job at E, C and A; `WM_YIELD_WEEKS=50` runs the yield measurement over a year.
 
+## Rebuild, stage 4b: the patrons of the theatre
+The theatre gets its patrons and the gifts of its audience, as the study of the theatre proposed: twenty patrons, each
+with a genre he loves, a type of actress he likes and one he cannot stand, and the grade he expects. They rate the
+play every week, give the more the better they like it, and leave when they are disappointed for long. Censorship and
+the events of the theatre come in stage 4c.
+
+### The patrons
+* `Resources/Data/TheatrePatrons.xml`: 20 patrons (7 of them women), ten for the clean genres, six for the nude ones
+  and four for the sex genres. Each has a genre, the most he sits through (a patron of farces will not sit through a
+  burlesque), a liked and a disliked type of actress, the grade he expects (C, B or A) and a budget (80 to 300 gold a
+  week).
+* **Who comes.** From fame 30, after a week the theatre played, a patron who saw it offers his support: at most every
+  4 weeks, with a chance of 40 %, one who sits through the genre (those who love it three times as likely), at most 5
+  patrons. The player answers in a dialog (event `theatre:patron`, `Resources/Scripts/TheatrePatrons.lua`). A patron
+  turned away does not come again for half a year.
+* **The rating of a week.** His genre +15 (one beyond his limit -50); +10 for each grade of the cast above what he
+  expects, -15 for each below; +40 x the share of the roles his type plays and -30 x the share of the type he dislikes
+  (the lead counts twice); his mood that evening, -25 to +25; and **a play he has seen too often**, up to -40 as the
+  town loses interest in it (the decay of the genre: -18 after 12 weeks of a farce or a romance, -9 of the other
+  genres). The last rule is not in the study; without it a farce or a romance that ran a whole year paid the theatre
+  4 to 8 times more with its patrons than without them, and there was no reason to rehearse a new play. When the
+  play bores them, the patrons say so in the weekly message.
+* **Attitude and gifts.** A patron starts at 20 and moves by a fifth of the rating each week (-100 to 100); a dark
+  week costs 5. From 20 he gives budget x attitude / 100 a week, nothing in a dark week; below -20 he leaves. Each
+  content patron (50 and more) raises the standing with the nobility by 1 a week.
+* **The protégée.** A delighted patron (60 and more) who has the actress of his type in the cast asks, at most every 8
+  weeks and with a chance of 30 % a week, for an evening with her: dinner and conversation (patrons of the clean
+  genres), a private dance (the nude genres) or the night (the sex genres). The player decides; she is asked with her
+  willingness at that level (a slave can be forced, at the usual cost). If she goes, the patron gives a week of his
+  budget, half for her and half for the house, she gains 2 fame (and happiness after a dinner), and his attitude 5. A
+  refusal, the player's or hers, costs 15.
+
+### The gifts of the audience
+After each week played the audience showers the actresses with flowers and gifts: the lead 4 % of the takings plus her
+fame / 2500 (8 % at fame 100), every other actress with fame above 30 1 % plus her fame / 5000, all together at most 10
+%. She keeps half, the theatre takes the other half.
+
+### The repertoire screen
+A **Patrons** section under the offers: each patron with his genre, his types, the grade he expects, his mood and his
+last gift (or how patrons come, while there are none). The list of actresses has a **Type** column, so that the player
+sees whom a patron will like.
+
+### Measured
+A theatre at fame 50, a cast of grade C, a fresh play of the same genre every 12 weeks, a year (the measurement
+`theatre measurement: what the patrons and the audience give`, run with `--no-skip`). The headless game accepts every
+patron and sends every protégée, so these are the most the patrons give. "Types" is a cast whose five actresses are
+elegant, cute, shapely, tall and cool; without types no patron finds his type.
+
+| Genre | Profit a week without patrons (no types) | Patrons' gifts a week (no types / types) | Came, left | Evenings a year (types) | Nobility after a year (no types / types) |
+|---|---|---|---|---|---|
+| Farce | 435 | 208 / 239 | 6-7, 1-2 | 10 | +46 / +47 |
+| Enchanted Romance | 553 | 50 / 183 | 6-7, 2 | 2 | 0 / +31 |
+| Burlesque | 609 | 137 / 307 | 7-8, 2-3 | 5 | +23 / +57 |
+| Tableaux Vivants | 688 | 45 / 6 | 7-8, 3-4 | 0 | 0 / 0 |
+| Bacchanalia | 693 | 90 / 198 | 9-10, 4-6 | 0 | +12 / +23 |
+| Boudoir Play | 645 | 73 / 237 | 6-7, 1-3 | 4 | +7 / +21 |
+
+* The patrons add 1 to 50 % to the profit of the theatre, most when the cast has the types they like; the protégée
+  evenings bring the house 0 to 580 gold a year. The gifts of the audience add 24 to 34 gold a week to the theatre
+  (about 5 % of the profit) and as much to the actresses.
+* One play for a whole year: the patrons tire of it, 4 to 9 of them leave, and their gifts fall to 4 to 145 gold a
+  week.
+* For stage 4d: the theatre was already above the model of the study (stage 4a), and the patrons raise it further. Five
+  content patrons alone move the nobility toward an ally (+5 a week settles at 100 against the drift of 5 %); a cap of
+  the theatre's share is a candidate.
+
+### Saves
+The patrons, the ones turned away and the week of the last offer are saved with the theatre. The save format stays
+10; an older save has no patrons.
+
+### Known limits
+* The headless game (the tests) answers every dialog yes, so the measurement shows the most the patrons give, not what
+  a player who turns some away gets.
+* The protégée is the first actress of the patron's type in the order of the roles; the player cannot pick another.
+* The house's half of an evening's gift goes to the player's gold, not to the books of the theatre.
+
 ## Rebuild, stage 4a: the theatre
 The film studio is gone. In its place the player runs a theatre, as the study of the theatre proposed and the player's
 decisions settled: one play at a time, six genres, a hall that grows, and a crew whose size matters. The patrons of the

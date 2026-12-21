@@ -51,6 +51,9 @@ namespace events {
     // TownEvents.lua: Preacher
     constexpr const char* TOWN_PREACHER = "town:preacher";
 
+    // TheatrePatrons.lua: Ask
+    constexpr const char* THEATRE_PATRON = "theatre:patron";
+
 
 
     // DefaultGirl.xml
