@@ -194,14 +194,7 @@ const std::array<const char*, NUM_JOBS>& get_job_names() {
             "Masseuse", "Brothel Stripper", "Brothel Barmaid", "Brothel Whore", "Whore on Streets",
             "Casino Manager", "Barmaid", "Waitress", "Singer", "Piano", "Escort", "Bar Cook",
             "Game Dealer", "Entertainer", "XXX Entertainer", "Casino Stripper",
-            "Executive", "Director", "Market Research", "Promoter",
-            "Camera Mage", "Crystal Purifier", "Fluffer",
-            "Stagehand", "Action", "The Naked Chef", "Comedy", "Horror", "Music", "Teaser Video",
-            "Film Masturbation", "Film JOI", "Film Strip tease", "Film Foot Job", "Film Hand Job",
-            "Film Titty Fuck", "Film Anal", "Film Lesbian",
-            "Film Oral Sex", "Film Sex", "Film Group",
-            "Film Bestiality", "Film Bondage", "Cumslut/Bukkake", "Face-fuck",
-            "Public Torture", "Film a random scene",
+            "Executive", "Director", "Herald", "Lighting", "Stagehand", "Actress",
             "Fight Beasts", "Cage Match", "Combat Training", "Doctore",
             "City Guard",
             "Grounds Keeper", "Counselor", "Rehab",
@@ -293,8 +286,8 @@ const char* get_building_type_name(BuildingType type) {
             return "House";
         case BuildingType::CASINO:
             return "Casino";
-        case BuildingType::STUDIO:
-            return "MovieStudio";
+        case BuildingType::THEATRE:
+            return "Theatre";
         case BuildingType::SCHOOL:
             return "School";
         case BuildingType::WORKSHOP:

@@ -61,7 +61,7 @@ void cScreenTransfer::setup_callbacks() {
 
 namespace {
     /// The buildings other than the brothels, by their index in the lists (see getBuilding).
-    const BuildingType OTHER_BUILDINGS[] = {BuildingType::STUDIO, BuildingType::ARENA, BuildingType::CASINO,
+    const BuildingType OTHER_BUILDINGS[] = {BuildingType::THEATRE, BuildingType::ARENA, BuildingType::CASINO,
                                             BuildingType::CLINIC, BuildingType::FARM, BuildingType::HOUSE,
                                             BuildingType::SCHOOL, BuildingType::WORKSHOP};
     constexpr int NUM_OTHER_BUILDINGS = sizeof(OTHER_BUILDINGS) / sizeof(OTHER_BUILDINGS[0]);
@@ -423,16 +423,6 @@ int cScreenTransfer::checkjobcolor(const sGirl& temp)
     else if (temp.m_DayJob == JOB_GETHEALING || temp.m_NightJob == JOB_GETHEALING)
     {
         if (temp.health() > 70 && temp.tiredness() < 30) return COLOR_EMPHASIS;
-        else return COLOR_WARNING;
-    }
-    else if (temp.m_NightJob == JOB_CAMERAMAGE)
-    {
-        if (temp.m_Building->num_girls_on_job(JOB_CAMERAMAGE, SHIFT_NIGHT) > 1) return COLOR_EMPHASIS;
-        else return COLOR_WARNING;
-    }
-    else if (temp.m_NightJob == JOB_CRYSTALPURIFIER)
-    {
-        if (temp.m_Building->num_girls_on_job(JOB_CRYSTALPURIFIER, SHIFT_NIGHT) > 1) return COLOR_EMPHASIS;
         else return COLOR_WARNING;
     }
     return COLOR_NEUTRAL;

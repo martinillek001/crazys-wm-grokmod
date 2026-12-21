@@ -63,8 +63,8 @@ const char* building_type_to_str(BuildingType type) {
         return "House";
     case BuildingType::CASINO:
         return "Casino";
-    case BuildingType::STUDIO:
-        return "MovieStudio";
+    case BuildingType::THEATRE:
+        return "Theatre";
     case BuildingType::SCHOOL:
         return "School";
     case BuildingType::WORKSHOP:
@@ -1721,7 +1721,7 @@ int cBuilding::event_level_cap() const {
     switch (m_Type) {
         case BuildingType::BROTHEL:
         case BuildingType::HOUSE:
-        case BuildingType::STUDIO:
+        case BuildingType::THEATRE:
             return 4;
         case BuildingType::CASINO:
             return 2;

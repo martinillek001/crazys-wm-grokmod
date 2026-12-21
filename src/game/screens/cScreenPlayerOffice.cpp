@@ -90,7 +90,7 @@ namespace {
     const char* type_name(BuildingType type) {
         switch (type) {
             case BuildingType::BROTHEL: return "Brothel";
-            case BuildingType::STUDIO:  return "Movie studio";
+            case BuildingType::THEATRE: return "Theatre";
             case BuildingType::CLINIC:  return "Clinic";
             case BuildingType::ARENA:   return "Arena";
             case BuildingType::CASINO:  return "Casino";

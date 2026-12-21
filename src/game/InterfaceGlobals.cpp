@@ -96,7 +96,7 @@ void LoadInterface(const cConfig& cfg)
     load_window<CBuildingScreenDispatch>("Building Management");
     load_window<cScreenGirlManagement>("Girl Management Brothel");
     load_window<cScreenClinicManagement>("Girl Management Clinic");
-    load_window<cScreenStudioManagement>("Girl Management Studio");
+    load_window<cScreenTheatreManagement>("Girl Management Theatre");
     load_window<cScreenArenaManagement>("Girl Management Arena");
     load_window<cScreenCasinoManagement>("Girl Management Casino");
     load_window<cScreenHouseManagement>("Girl Management House");
@@ -109,7 +109,7 @@ void LoadInterface(const cConfig& cfg)
     load_window<IBuildingScreen>("Arena Screen", false, BuildingType::ARENA);
     load_window<IBuildingScreen>("Player House", false, BuildingType::HOUSE);
     load_window<IBuildingScreen>("Farm Screen", false, BuildingType::FARM);
-    load_window<IBuildingScreen>("Movie Screen", false, BuildingType::STUDIO);
+    load_window<IBuildingScreen>("Theatre Screen", false, BuildingType::THEATRE);
     load_window<IBuildingScreen>("School Screen", false, BuildingType::SCHOOL);
     load_window<IBuildingScreen>("Workshop Screen", false, BuildingType::WORKSHOP);
     load_window_easy<screens::cDungeonScreenBase>(false);
@@ -118,8 +118,7 @@ void LoadInterface(const cConfig& cfg)
     load_window_easy<screens::cBuildingSetupScreenBase>(false);
     load_window_easy<screens::cPrisonScreenBase>(false);
     load_window_easy<screens::cPlayerOfficeScreenBase>(false);
-    load_window_easy<screens::cMovieMakerScreenBase>(false);
-    load_window_easy<screens::cMovieMarketScreenBase>(false);
+    load_window_easy<screens::cRepertoireScreenBase>(false);
     load_window_easy<screens::cInfoTraitsScreenBase>(false);
     load_window_easy<screens::cInGameMenuBase>(true);
     load_window<cScreenGameConfig>("GameSetup", false, false);
@@ -202,7 +201,7 @@ void register_global_nav_keys(cInterfaceWindow& window) {
     1-7: Select Brothel
     Tab: Cycle Brothel (Shitf: fwd / back)
     Esc: Back
-    F5 Studio
+    F5 Theatre
     e/F6 Arena
     F7 Centre
     c/F8 Clinic

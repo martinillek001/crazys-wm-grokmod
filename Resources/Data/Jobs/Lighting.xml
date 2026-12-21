@@ -1,0 +1,60 @@
+<!DOCTYPE Job SYSTEM "job.dtd">
+<Job ShortName="Lght" Title="Lighting">
+    <Description>
+        She lights the stage with magic crystals during the performances. Plays with many effects need more light. A
+        play needs a quarter of a lighting girl a role, and above 50 seats one more for each 50 seats; she has nothing
+        to do by day.
+    </Description>
+
+    <Config DefaultImage="Magic" BaseWages="45" Shift="full">
+        <Enjoyment BaseEnjoyment="5" PrimaryAction="Crafting" SecondaryAction="Mental" />
+        <Willingness Level="0"/>
+        <Filter>Theatre</Filter>
+    </Config>
+
+    <Performance>
+        <Factor Skill="Magic" Weight="3"/>
+        <Factor Stat="Intelligence" Weight="1"/>
+        <Factor Stat="Agility" Weight="1"/>
+        <Factor Skill="Crafting" Weight="1"/>
+
+        <Trait Name="Clumsy" Value="-20"/>
+        <Trait Name="Strong Magic" Value="15"/>
+        <Trait Name="Powerful Magic" Value="25"/>
+        <Trait Name="Blind" Value="-30"/>
+    </Performance>
+
+    <Gains XP="8" Skill="2">
+        <Skill Name="Magic" Weight="2" Max="66"/>
+        <Skill Name="Crafting" Weight="1" Max="50"/>
+        <Stat Name="Intelligence" Weight="1" Max="50"/>
+    </Gains>
+
+    <Messages>
+        <Message Name="refuse">
+            <Text>${name} refused to light the stage tonight.</Text>
+        </Message>
+        <Message Name="work">
+            <Text>${name} worked the light crystals for "${play}".</Text>
+            <Text>${name} lit the stage of "${play}" from the gallery.</Text>
+        </Message>
+        <Message Name="work.perfect">
+            <Text>Every scene was bathed in exactly the right light; the audience gasped at the effects.</Text>
+        </Message>
+        <Message Name="work.great">
+            <Text>The light followed the actresses beautifully.</Text>
+        </Message>
+        <Message Name="work.good">
+            <Text>The stage was well lit.</Text>
+        </Message>
+        <Message Name="work.ok">
+            <Text>The light was adequate.</Text>
+        </Message>
+        <Message Name="work.bad">
+            <Text>The light came late in half the scenes.</Text>
+        </Message>
+        <Message Name="work.worst">
+            <Text>She dropped a crystal and left the lead in the dark for a whole scene.</Text>
+        </Message>
+    </Messages>
+</Job>

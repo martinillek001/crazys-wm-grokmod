@@ -1,0 +1,61 @@
+<!DOCTYPE Job SYSTEM "job.dtd">
+<Job ShortName="Hrld" Title="Herald">
+    <Description>
+        She cries the play now playing in the streets and markets by day, so more of the town hears of it. She brings
+        up to a fifth more spectators than without her; without a herald the theatre reaches a fifth fewer. A theatre
+        has at most one.
+    </Description>
+
+    <Config DefaultImage="Advertise" BaseWages="40" Shift="full">
+        <Enjoyment BaseEnjoyment="0" PrimaryAction="Social" SecondaryAction="Performing" />
+        <Willingness Level="0"/>
+        <Filter>Theatre</Filter>
+    </Config>
+
+    <Performance>
+        <Factor Stat="Charisma" Weight="3"/>
+        <Factor Stat="Confidence" Weight="1"/>
+        <Factor Stat="Beauty" Weight="1"/>
+        <Factor Skill="Performance" Weight="1"/>
+
+        <Trait Name="Charismatic" Value="10"/>
+        <Trait Name="Cool Person" Value="5"/>
+        <Trait Name="Idol" Value="15"/>
+        <Trait Name="Shy" Value="-15"/>
+        <Trait Name="Mute" Value="-30"/>
+    </Performance>
+
+    <Gains XP="8" Skill="2">
+        <Stat Name="Charisma" Weight="2" Max="66"/>
+        <Stat Name="Confidence" Weight="1" Max="66"/>
+        <Skill Name="Performance" Weight="1" Max="40"/>
+    </Gains>
+
+    <Messages>
+        <Message Name="refuse">
+            <Text>${name} refused to go out and cry the play today.</Text>
+        </Message>
+        <Message Name="work">
+            <Text>${name} went through the streets crying "${play}" to everyone who would listen.</Text>
+            <Text>${name} stood on the market square and called the town to "${play}".</Text>
+        </Message>
+        <Message Name="work.perfect">
+            <Text>Crowds gathered to hear her, and many of them asked for the way to the theatre.</Text>
+        </Message>
+        <Message Name="work.great">
+            <Text>People stopped to listen to her.</Text>
+        </Message>
+        <Message Name="work.good">
+            <Text>She did it well.</Text>
+        </Message>
+        <Message Name="work.ok">
+            <Text>Some people listened.</Text>
+        </Message>
+        <Message Name="work.bad">
+            <Text>Few people paid any attention to her.</Text>
+        </Message>
+        <Message Name="work.worst">
+            <Text>She mumbled the title so badly that nobody understood which play she meant.</Text>
+        </Message>
+    </Messages>
+</Job>

@@ -174,13 +174,13 @@ public:
     cScreenHouseManagement();
 };
 
-class cScreenStudioManagement : public IBuildingScreenManagement
+/// Stage 4: the girls of the theatre; the repertoire has a screen of its own.
+class cScreenTheatreManagement : public IBuildingScreenManagement
 {
 private:
     void set_ids() override;
-    std::string get_job_description(EJobFilter selection) override;
 public:
-    cScreenStudioManagement();
+    cScreenTheatreManagement();
 };
 
 

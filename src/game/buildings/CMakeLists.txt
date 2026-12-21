@@ -29,14 +29,8 @@ set(BUILDING_SRC
         src/school/cSchool.cpp
         src/school/SchoolJobs.cpp
         src/workshop/cWorkshop.cpp
-        src/studio/cMovieStudio.cpp
-        src/studio/data.cpp
-        src/studio/filming.cpp
-        src/studio/manager.cpp
-        src/studio/StudioCrew.cpp
-        src/studio/StudioFilming.cpp
-        src/studio/StudioOther.cpp
-        src/studio/StudioScenes.cpp
+        src/theatre/cTheatre.cpp
+        src/theatre/TheatreJobs.cpp
         )
 
 add_library(WmBuildingInterface INTERFACE)

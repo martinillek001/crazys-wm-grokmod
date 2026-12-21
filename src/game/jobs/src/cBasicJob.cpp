@@ -324,9 +324,11 @@ int sigmoid(int value, int threshold, int width, int amount) {
 }
 
 willingness::sResult cBasicJob::evaluate_willingness(const sGirl& girl) const {
-    auto demand = m_Demand;
-    demand.Primary = m_Info.PrimaryAction;
-    demand.Secondary = m_Info.SecondaryAction;
+    auto demand = demand_for(girl);
+    if(demand.Primary == EActivity::GENERIC) {
+        demand.Primary = m_Info.PrimaryAction;
+        demand.Secondary = m_Info.SecondaryAction;
+    }
     return willingness::evaluate(girl, demand);
 }
 
@@ -376,7 +378,7 @@ void cBasicJob::disobey_check(cGirlShift& shift) const {
 
     if(get_setting_bool(settings::USER_SHOW_NUMBERS)) {
         auto& dbg = shift.data().DebugMessage;
-        dbg << "Willingness: " << result.Score << " / " << result.Threshold << " (level " << m_Demand.Level << ")\n";
+        dbg << "Willingness: " << result.Score << " / " << result.Threshold << " (level " << demand_for(girl).Level << ")\n";
         dbg << " obedience " << result.Obedience << ", happiness " << result.Happiness << ", love/fear " << result.Bond
             << ", spirit " << result.Spirit << ", enjoyment " << result.Enjoyment << ", lust " << result.Lust
             << ", traits " << result.Traits << ", exhausted " << result.Exhausted << "; dignity +" << result.Dignity << "\n";

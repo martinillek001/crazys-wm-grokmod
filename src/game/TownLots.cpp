@@ -67,7 +67,7 @@ std::string default_lot(BuildingType type, const std::set<std::string>& taken) {
         case BuildingType::CASINO:   return first_free({"centre"});
         case BuildingType::FARM:     return first_free({"farm"});
         case BuildingType::ARENA:    return first_free({"arena"});
-        case BuildingType::STUDIO:   return first_free({"studio"});
+        case BuildingType::THEATRE:  return first_free({"studio"});
         case BuildingType::CLINIC:   return first_free({"clinic"});
         case BuildingType::HOUSE:    return first_free({"player_house"});
     }
@@ -77,7 +77,8 @@ std::string default_lot(BuildingType type, const std::set<std::string>& taken) {
 bool type_of_element(const std::string& element, BuildingType& type) {
     static const std::pair<const char*, BuildingType> TYPES[] = {
             {"brothel", BuildingType::BROTHEL}, {"house", BuildingType::HOUSE}, {"casino", BuildingType::CASINO},
-            {"farm", BuildingType::FARM}, {"arena", BuildingType::ARENA}, {"moviestudio", BuildingType::STUDIO},
+            {"farm", BuildingType::FARM}, {"arena", BuildingType::ARENA}, {"theatre", BuildingType::THEATRE},
+            {"moviestudio", BuildingType::THEATRE},     // the element of the theatre in saves before format 10
             {"clinic", BuildingType::CLINIC}, {"school", BuildingType::SCHOOL}, {"workshop", BuildingType::WORKSHOP},
     };
     const std::string name = lower(element);

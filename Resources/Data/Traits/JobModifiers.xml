@@ -924,4 +924,21 @@
         <Trait Name="Viras Blood Addict" Value="-30"/>
     </Modifier>
 
+    <!-- Stage 4: the theatre. In percent: how fast she learns a role, how fast the director rehearses, and how much
+         the director adds to the strength of the show. -->
+    <Modifier Name="theatre.learning">
+        <Trait Name="Quick Learner" Value="25"/>
+        <Trait Name="Slow Learner" Value="-25"/>
+        <Trait Name="Actress" Value="10"/>
+        <Trait Name="Retarded" Value="-40"/>
+    </Modifier>
+    <Modifier Name="theatre.directing">
+        <Trait Name="Director" Value="20"/>
+        <Trait Name="Aggressive" Value="10"/>
+        <Trait Name="Meek" Value="-20"/>
+    </Modifier>
+    <Modifier Name="theatre.direction">
+        <Trait Name="Director" Value="5"/>
+    </Modifier>
+
 </TraitMods>

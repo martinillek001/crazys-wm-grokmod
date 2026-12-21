@@ -128,48 +128,23 @@ EventRating clinic_rating(const sGirl& g)
     return {-3.0, COLOR_NEUTRAL};
 }
 
-//  studio
+//  theatre
 EventRating studio_rating_job(const sGirl& g)
 {
-    if (g.m_NightJob == JOB_DIRECTOR) {
-        return {5.0, COLOR_WARNING};
-    } else if (g.m_NightJob == JOB_CAMERAMAGE || g.m_NightJob == JOB_CRYSTALPURIFIER) {
-        return {4.0, COLOR_EMPHASIS};
-    } else if (g.m_NightJob == JOB_PROMOTER || g.m_NightJob == JOB_FLUFFER || g.m_NightJob == JOB_STAGEHAND) {
-        return {3.0, COLOR_NEUTRAL};
-    } else if (g.m_NightJob == JOB_RESTING) {
-        return {0.0, COLOR_WARNING};
+    switch (g.m_NightJob) {
+        case JOB_EXECUTIVE:     return {6.0, COLOR_WARNING};
+        case JOB_DIRECTOR:      return {5.0, COLOR_WARNING};
+        case JOB_HERALD:        return {4.0, COLOR_EMPHASIS};
+        case JOB_LIGHTING:
+        case JOB_STAGEHAND:     return {3.0, COLOR_NEUTRAL};
+        case JOB_RESTING:       return {0.0, COLOR_WARNING};
+        default:                return {1.0, COLOR_POSITIVE};
     }
-    return {0.0, COLOR_POSITIVE};
 }
 
 EventRating studio_rating_default(const sGirl& g)
 {
-    bool sexjob = false;
-    switch (g.m_NightJob)
-    {
-    case JOB_FILMBEAST:
-    case JOB_FILMSEX:
-    case JOB_FILMANAL:
-    case JOB_FILMLESBIAN:
-    case JOB_FILMBONDAGE:
-    case JOB_FILMGROUP:
-    case JOB_FILMORAL:
-    case JOB_FILMMAST:
-    case JOB_FILMTITTY:
-    case JOB_FILMSTRIP:
-    case JOB_FILMRANDOM:
-    case JOB_FLUFFER:
-        sexjob = true;
-        break;
-    default:
-        break;
-    }
-
-    if (!g.GetEvents().HasUrgent() && sexjob)    {
-        return {1.0, COLOR_NEUTRAL};
-    }
-    else if (!g.GetEvents().HasUrgent())        { return {2.0, COLOR_NEUTRAL}; }
+    if (!g.GetEvents().HasUrgent())             { return {2.0, COLOR_NEUTRAL}; }
     else if (g.GetEvents().HasDanger())        { return {5.0, COLOR_WARNING}; }
     else if (g.GetEvents().HasGoodNews())        { return {4.0, COLOR_POSITIVE}; }
     else                                        { return {3.0, COLOR_EMPHASIS}; }
@@ -339,7 +314,7 @@ EventRating studio_rating_default(const sGirl& g)
     const char* building_type_name(BuildingType type) {
         switch (type) {
             case BuildingType::BROTHEL: return "Brothel";
-            case BuildingType::STUDIO:  return "Movie Studio";
+            case BuildingType::THEATRE: return "Theatre";
             case BuildingType::CLINIC:  return "Clinic";
             case BuildingType::ARENA:   return "Arena";
             case BuildingType::CASINO:  return "Casino";
@@ -386,7 +361,7 @@ void cScreenTurnSummary::setup_callbacks()
     SetButtonCallback(m_PlaceBtn_id, [this]() { go_to_place(m_Feed->Selected()); });
     SetButtonCallback(m_FightBtn_id, [this]() { show_fight(); });
 
-    // sorts the girls of a clinic by treatment, and those of a studio by job
+    // sorts the girls of a clinic by treatment, and those of a theatre by job
     AddKeyCallback(SDLK_o, [this]() {
         summarysortorder = summarysortorder == 0 ? 1 : 0;
         rebuild(false);
@@ -480,7 +455,7 @@ void cScreenTurnSummary::rebuild(bool reset)
         std::function<EventRating(const sGirl& g)> rating_fn = default_rating;
         if (summarysortorder == 1 && building.type() == BuildingType::CLINIC) {
             rating_fn = clinic_rating;
-        } else if (building.type() == BuildingType::STUDIO) {
+        } else if (building.type() == BuildingType::THEATRE) {
             rating_fn = summarysortorder == 1 ? studio_rating_job : studio_rating_default;
         } else if (building.type() == BuildingType::BROTHEL) {
             rating_fn = brothel_rating;

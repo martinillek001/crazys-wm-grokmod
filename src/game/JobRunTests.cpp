@@ -18,7 +18,7 @@
 #include "character/cGirlPool.h"
 #include "jobs/cJobManager.h"
 #include "jobs/IGenericJob.h"
-#include "buildings/studio/cMovieStudio.h"
+#include "buildings/theatre/cTheatre.h"
 #include "buildings/src/arena/cArena.h"
 #include "buildings/src/casino/cCasino.h"
 #include "buildings/src/clinic/cClinic.h"
@@ -85,7 +85,7 @@ TEST_CASE("every job works ten weeks without an error") {
             {"Casino", BuildingType::CASINO, [] { return new sCasino(); }},
             {"Arena", BuildingType::ARENA, [] { return new sArena(); }},
             {"Farm", BuildingType::FARM, [] { return new sFarm(); }},
-            {"Studio", BuildingType::STUDIO, [] { return new sMovieStudio(); }},
+            {"Theatre", BuildingType::THEATRE, [] { return new sTheatre(); }},
     };
     for (int round = 0; round < GAMES; ++round)
     for (const auto& kind : kinds) {

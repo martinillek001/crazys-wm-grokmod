@@ -886,7 +886,6 @@ namespace traits {
         constexpr const char* FIGHT_BACK_CHANCE = "fight-back-chance";
         constexpr const char* INSEMINATED_ABORT_HAPPY = "inseminated.abort.happy";
         constexpr const char* INSEMINATED_ABORT_LOVE = "inseminated.abort.love";
-        constexpr const char* MOVIE_QUALITY = "movie.quality";
         constexpr const char* PRACTICE_ANAL = "practice:Anal";
         constexpr const char* PRACTICE_BDSM = "practice:BDSM";
         constexpr const char* PRACTICE_BEASTIALITY = "practice:Beastiality";
@@ -915,6 +914,9 @@ namespace traits {
         constexpr const char* TAG_DISEASE = "tag:disease";
         constexpr const char* TAG_HARD_ADDICTION = "tag:hard-addiction";
         constexpr const char* TAG_STERILE = "tag:sterile";
+        constexpr const char* THEATRE_DIRECTING = "theatre.directing";
+        constexpr const char* THEATRE_DIRECTION = "theatre.direction";
+        constexpr const char* THEATRE_LEARNING = "theatre.learning";
         constexpr const char* WILLING = "willing";
         constexpr const char* WILLING_1 = "willing:1";
         constexpr const char* WILLING_2 = "willing:2";

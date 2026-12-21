@@ -63,7 +63,7 @@ long building_price(const cBuilding& building) {
         case BuildingType::CASINO:   return 15000;
         case BuildingType::FARM:     return 10000;
         case BuildingType::ARENA:    return 15000;
-        case BuildingType::STUDIO:   return 20000;
+        case BuildingType::THEATRE:  return 20000;
         case BuildingType::CLINIC:   return 15000;
         case BuildingType::SCHOOL:   return 10000;
         case BuildingType::WORKSHOP: return 10000;

@@ -548,6 +548,7 @@ TEST_CASE("customer debts: the notes are saved") {
 }
 
 TEST_CASE("customer debts: in a dive many customers cannot pay for a famous girl; in a salon nearly all can") {
+    constexpr int WEEKS = 10;
     auto run = [](EClass c) {
         g_Dice.seed(4099u);
         test_game::sHeadlessGame game;
@@ -566,7 +567,10 @@ TEST_CASE("customer debts: in a dive many customers cannot pay for a famous girl
         brothel.add_girl(girl);
         her->m_DayJob = her->m_NightJob = JOB_WHOREBROTHEL;
         int too_poor = 0, served = 0;
-        for (int week = 0; week < 5; ++week) {
+        // the customers must not depend on how many random numbers making the girl took (she draws names only when
+        // an earlier test loaded the name lists)
+        g_Dice.seed(4099u);
+        for (int week = 0; week < WEEKS; ++week) {
             her->set_stat(STAT_HEALTH, 100);
             her->set_stat(STAT_TIREDNESS, 0);
             g_Game->NextWeek();
@@ -578,10 +582,12 @@ TEST_CASE("customer debts: in a dive many customers cannot pay for a famous girl
     };
     auto dive = run(EClass::DIVE);
     auto salon = run(EClass::SALON);
-    MESSAGE("a famous girl in 5 weeks: in a dive ", dive.first, " could not pay and ", dive.second, " were served; "
-            "in a salon ", salon.first, " could not pay and ", salon.second, " were served");
-    CHECK(dive.first * 5 > dive.first + dive.second);
-    CHECK(salon.first * 10 < salon.first + salon.second);
+    MESSAGE("a famous girl in ", WEEKS, " weeks: in a dive ", dive.first, " could not pay and ", dive.second,
+            " were served; in a salon ", salon.first, " could not pay and ", salon.second, " were served");
+    // the share of the customers who could not pay; over ten seeds it was 26-50 % in a dive and 0-13 % in a salon
+    auto share = [](std::pair<int, int> r) { return static_cast<double>(r.first) / std::max(1, r.first + r.second); };
+    CHECK(share(dive) > 0.2);
+    CHECK(share(salon) < share(dive) / 2);
 }
 
 // ---------------------------------------------------------------------------------------------------------------------

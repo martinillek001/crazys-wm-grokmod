@@ -537,6 +537,102 @@ namespace {
                         "the town map.");
     }
 
+    // ---- 9 -> 10 -----------------------------------------------------------------------------------------------------
+
+    /// the jobs of the film studio, by their old name, and the job of the theatre they became ("Free Time": none)
+    const std::map<std::string, std::string>& studio_jobs() {
+        static const std::map<std::string, std::string> map = [] {
+            std::map<std::string, std::string> result = {
+                    {"Executive", "Executive"}, {"Director", "Director"}, {"Promoter", "Herald"},
+                    {"Camera Mage", "Lighting"}, {"Crystal Purifier", "Lighting"}, {"Stagehand", "Stagehand"},
+                    {"Market Research", "Free Time"}, {"Fluffer", "Free Time"},
+            };
+            for (const char* film : {"Action", "The Naked Chef", "Comedy", "Horror", "Music", "Teaser Video",
+                                     "Film Masturbation", "Film JOI", "Film Strip tease", "Film Foot Job",
+                                     "Film Hand Job", "Film Titty Fuck", "Film Anal", "Film Lesbian", "Film Oral Sex",
+                                     "Film Sex", "Film Group", "Film Bestiality", "Film Bondage", "Cumslut/Bukkake",
+                                     "Face-fuck", "Public Torture", "Film a random scene"}) {
+                result[film] = "Free Time";
+            }
+            return result;
+        }();
+        return map;
+    }
+
+    void rename_studio_jobs(tinyxml2::XMLElement& element) {
+        if (std::string(element.Name()) == "Girl") {
+            for (const char* attribute : JOB_ATTRIBUTES) {
+                if (std::string(attribute) == "TreatmentKind") continue;
+                const char* value = element.Attribute(attribute);
+                if (!value) continue;
+                auto found = studio_jobs().find(value);
+                if (found != studio_jobs().end()) element.SetAttribute(attribute, found->second.c_str());
+            }
+        }
+        for (auto* child = element.FirstChildElement(); child; child = child->NextSiblingElement()) {
+            rename_studio_jobs(*child);
+        }
+    }
+
+    /// 9 -> 10: stage 4, the theatre. The film studio becomes a theatre with a hall of 30 seats and no play yet; the
+    /// films, their audiences and the settings of the films are gone. The crew keeps its work under the new names
+    /// (the promoter cries the plays as the herald, the camera mages and crystal purifiers light the stage); the jobs
+    /// of the theatre are full time, and there is one director and at most one herald. The actresses of the films and
+    /// the girls on jobs that are gone get free time.
+    void to_theatre(tinyxml2::XMLElement& root, std::vector<std::string>& notes) {
+        if (auto* movies = root.FirstChildElement("Movies")) root.DeleteChild(movies);
+        if (auto* settings = root.FirstChildElement("Settings")) {
+            for (auto* entry = settings->FirstChildElement(); entry;) {
+                auto* following = entry->NextSiblingElement();
+                const char* name = entry->Attribute("Name");
+                const std::string key = name ? name : "";
+                if (key.rfind("movies.", 0) == 0 || key == "user.movies.auto") settings->DeleteChild(entry);
+                entry = following;
+            }
+        }
+
+        auto* buildings = root.FirstChildElement("Buildings");
+        for (auto* studio = buildings ? buildings->FirstChildElement("MovieStudio") : nullptr; studio;
+             studio = buildings->FirstChildElement("MovieStudio")) {
+            studio->SetName("Theatre");
+            std::vector<std::string> kept, freed;
+            std::set<std::string> singles;
+            auto& girls = girls_of(*studio);
+            for (auto* girl = girls.FirstChildElement("Girl"); girl; girl = girl->NextSiblingElement("Girl")) {
+                // the studio had its girls work at night and rest by day
+                std::string old_job = job_of(*girl, "NightJob");
+                if (old_job == "Free Time" || old_job == "255") old_job = job_of(*girl, "DayJob");
+                auto found = studio_jobs().find(old_job);
+                const std::string job = found != studio_jobs().end() ? found->second : old_job;
+                const bool theatre_job = job == "Executive" || job == "Director" || job == "Herald" ||
+                                         job == "Lighting" || job == "Stagehand";
+                const bool single = job == "Director" || job == "Herald";
+                if (theatre_job && !(single && singles.count(job) > 0)) {
+                    if (single) singles.insert(job);
+                    girl->SetAttribute("DayJob", job.c_str());
+                    girl->SetAttribute("NightJob", job.c_str());
+                    kept.push_back(name_of(*girl) + " (" + job + ")");
+                } else {
+                    const bool worked = old_job != "Free Time" && old_job != "255";
+                    girl->SetAttribute("DayJob", "Free Time");
+                    girl->SetAttribute("NightJob", "Free Time");
+                    if (worked) freed.push_back(name_of(*girl));
+                }
+            }
+            std::string note = "The film studio became a theatre: a hall of 30 seats for plays, from farces to shows "
+                               "that end in bed. The films are gone. Choose the first play in the Repertoire of the "
+                               "theatre and make your girls its actresses.";
+            if (!kept.empty()) note += " " + list_of(kept) + " kept " + (kept.size() == 1 ? "her" : "their") + " work.";
+            if (!freed.empty()) {
+                note += " " + list_of(freed) + (freed.size() == 1 ? " has" : " have") + " free time until you give " +
+                        (freed.size() == 1 ? "her" : "them") + " a job in the theatre.";
+            }
+            notes.push_back(note);
+        }
+        // the jobs she had before and goes back to after a rest, everywhere
+        rename_studio_jobs(root);
+    }
+
     /// The steps, in order: STEPS[n] turns format n into format n + 1. Add a step whenever CURRENT is raised.
     const std::vector<step_fn>& steps() {
         static const std::vector<step_fn> list = {
@@ -549,6 +645,7 @@ namespace {
                 to_factions,
                 to_districts,
                 to_diplomacy,
+                to_theatre,
         };
         return list;
     }

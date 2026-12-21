@@ -1,13 +1,13 @@
 <!DOCTYPE Job SYSTEM "job.dtd">
 <Job ShortName="Exec" Title="Executive">
     <Description>
-        She manages your studio and takes care of the girls there.
+        She manages your theatre and takes care of the girls there.
     </Description>
 
     <Config BaseWages="100" Shift="full">
         <Enjoyment BaseEnjoyment="10" PrimaryAction="Social" SecondaryAction="Medical"/>
         <Willingness Level="0"/>
-        <Filter>StudioCrew</Filter>
+        <Filter>Theatre</Filter>
     </Config>
 
     <Performance>

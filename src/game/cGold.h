@@ -89,7 +89,7 @@ public:
     bool slave_cost(double price);
     bool item_cost(double cost);
     bool consumable_cost(double cost, bool force = false);
-    void movie_cost(double cost);
+    void theatre_cost(double cost);
     /*
     *    these are paid whether or not you can
     *    afford it. You just go into debt.
@@ -114,7 +114,7 @@ public:
     void item_sales(double income);
     void slave_sales(double income);
     void creature_sales(double income);
-    void movie_income(double income);
+    void theatre_income(double income);
     void clinic_income(double income);
     void arena_income(double income);
     void farm_income(double income);

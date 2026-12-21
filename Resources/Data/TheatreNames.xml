@@ -1,0 +1,197 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Stage 4: the titles of the plays of the theatre. A title is a First and a Second of the genre, e.g.
+     "The Jealous" + "Baker". -->
+<TheatreNames>
+    <Genre Key="farce">
+        <First>The Jealous</First>
+        <First>The Runaway</First>
+        <First>The Drunken</First>
+        <First>The Lost</First>
+        <First>The Wrong</First>
+        <First>The Stolen</First>
+        <First>The Snoring</First>
+        <First>The Borrowed</First>
+        <First>Three Foolish</First>
+        <First>The Bewildered</First>
+        <First>The Hasty</First>
+        <First>The Greedy</First>
+        <First>The Double</First>
+        <First>The Upside-Down</First>
+        <First>The Haunted</First>
+        <Second>Baker</Second>
+        <Second>Bride</Second>
+        <Second>Goose</Second>
+        <Second>Wedding</Second>
+        <Second>Trousers</Second>
+        <Second>Mayor</Second>
+        <Second>Inn</Second>
+        <Second>Wardrobe</Second>
+        <Second>Husbands</Second>
+        <Second>Pig</Second>
+        <Second>Washerwomen</Second>
+        <Second>Ambassador</Second>
+        <Second>Cook</Second>
+        <Second>Barber</Second>
+        <Second>Wig</Second>
+    </Genre>
+    <Genre Key="romance">
+        <First>The Moonlit</First>
+        <First>The Enchanted</First>
+        <First>The Silver</First>
+        <First>The Forbidden</First>
+        <First>The Masked</First>
+        <First>The Winter</First>
+        <First>The Faithful</First>
+        <First>The Sleeping</First>
+        <First>The Crystal</First>
+        <First>The Last</First>
+        <First>The Secret</First>
+        <First>The Starlit</First>
+        <First>The Golden</First>
+        <First>The Wandering</First>
+        <First>The Rose</First>
+        <Second>Ball</Second>
+        <Second>Princess</Second>
+        <Second>Garden</Second>
+        <Second>Kiss</Second>
+        <Second>Vow</Second>
+        <Second>Heart</Second>
+        <Second>Waltz</Second>
+        <Second>Letter</Second>
+        <Second>Knight</Second>
+        <Second>Swan</Second>
+        <Second>Promise</Second>
+        <Second>Tower</Second>
+        <Second>Lovers</Second>
+        <Second>Spell</Second>
+        <Second>Summer</Second>
+    </Genre>
+    <Genre Key="burlesque">
+        <First>The Velvet</First>
+        <First>Feathers and</First>
+        <First>The Naughty</First>
+        <First>The Merry</First>
+        <First>The Scarlet</First>
+        <First>Silk and</First>
+        <First>The Cheeky</First>
+        <First>The Midnight</First>
+        <First>The Wicked</First>
+        <First>Lace and</First>
+        <First>The Saucy</First>
+        <First>The Gilded</First>
+        <First>The Daring</First>
+        <First>The Teasing</First>
+        <First>The Blushing</First>
+        <Second>Garter</Second>
+        <Second>Fans</Second>
+        <Second>Follies</Second>
+        <Second>Revue</Second>
+        <Second>Corset</Second>
+        <Second>Stockings</Second>
+        <Second>Cabaret</Second>
+        <Second>Kittens</Second>
+        <Second>Ribbons</Second>
+        <Second>Can-Can</Second>
+        <Second>Showgirls</Second>
+        <Second>Feathers</Second>
+        <Second>Sequins</Second>
+        <Second>Parade</Second>
+        <Second>Tassels</Second>
+    </Genre>
+    <Genre Key="tableaux">
+        <First>The Nymphs of</First>
+        <First>The Bath of</First>
+        <First>The Judgement of</First>
+        <First>The Sirens of</First>
+        <First>The Graces of</First>
+        <First>The Dream of</First>
+        <First>The Temple of</First>
+        <First>The Daughters of</First>
+        <First>The Mirror of</First>
+        <First>The Garden of</First>
+        <First>The Priestesses of</First>
+        <First>The Muses of</First>
+        <First>The Pearls of</First>
+        <First>The Spring of</First>
+        <First>The Veils of</First>
+        <Second>Venus</Second>
+        <Second>Diana</Second>
+        <Second>Arcadia</Second>
+        <Second>Paris</Second>
+        <Second>Lesbos</Second>
+        <Second>the Sea</Second>
+        <Second>Olympus</Second>
+        <Second>the Moon</Second>
+        <Second>Psyche</Second>
+        <Second>Aphrodite</Second>
+        <Second>the Dawn</Second>
+        <Second>Eden</Second>
+        <Second>Cythera</Second>
+        <Second>the Oracle</Second>
+        <Second>Atlantis</Second>
+    </Genre>
+    <Genre Key="bacchanalia">
+        <First>The Feast of</First>
+        <First>The Rites of</First>
+        <First>The Night of</First>
+        <First>The Revels of</First>
+        <First>The Fires of</First>
+        <First>The Wine of</First>
+        <First>The Frenzy of</First>
+        <First>The Mysteries of</First>
+        <First>The Orgies of</First>
+        <First>The Harvest of</First>
+        <First>The Masks of</First>
+        <First>The Dance of</First>
+        <First>The Temple of</First>
+        <First>The Thyrsus of</First>
+        <First>The Maenads of</First>
+        <Second>Bacchus</Second>
+        <Second>Dionysus</Second>
+        <Second>Pan</Second>
+        <Second>Priapus</Second>
+        <Second>the Satyrs</Second>
+        <Second>Midsummer</Second>
+        <Second>Saturn</Second>
+        <Second>the Vine</Second>
+        <Second>Silenus</Second>
+        <Second>Beltane</Second>
+        <Second>the Goat</Second>
+        <Second>the Torches</Second>
+        <Second>Cybele</Second>
+        <Second>the Grape</Second>
+        <Second>the Horned God</Second>
+    </Genre>
+    <Genre Key="boudoir">
+        <First>The Governess and</First>
+        <First>The Widow and</First>
+        <First>The Countess and</First>
+        <First>The Maid and</First>
+        <First>The Bride and</First>
+        <First>The Lady and</First>
+        <First>The Nun and</First>
+        <First>The Duchess and</First>
+        <First>The Pupil and</First>
+        <First>The Courtesan and</First>
+        <First>The Heiress and</First>
+        <First>The Actress and</First>
+        <First>The Queen and</First>
+        <First>The Wife and</First>
+        <First>The Novice and</First>
+        <Second>the Gardener</Second>
+        <Second>the Captain</Second>
+        <Second>the Painter</Second>
+        <Second>the Poet</Second>
+        <Second>the Stable Boy</Second>
+        <Second>the Butler</Second>
+        <Second>the Bishop</Second>
+        <Second>the Thief</Second>
+        <Second>the Tutor</Second>
+        <Second>the Musketeer</Second>
+        <Second>the Chambermaid</Second>
+        <Second>the Stranger</Second>
+        <Second>the Dancing Master</Second>
+        <Second>the Highwayman</Second>
+        <Second>the Doctor</Second>
+    </Genre>
+</TheatreNames>

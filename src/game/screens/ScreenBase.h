@@ -628,76 +628,6 @@ namespace screens {
             int m_WhoreMaster_id     = -1;
     };
 
-    class cMovieMakerScreenBase : public cInterfaceWindowXML 
-    {
-        public:
-            cMovieMakerScreenBase();
-            
-            static std::shared_ptr<cInterfaceWindow> create();
-            
-        private:
-            void process() override { };
-            void set_ids() override;
-            
-            virtual void setup_callbacks() = 0;
-    
-        protected:
-            int m_AddScene_id        = -1;
-            int m_AutoCreateMovies_id = -1;
-            int m_BackBtn_id         = -1;
-            int m_MarketResearch_id  = -1;
-            int m_MoveEarlier_id     = -1;
-            int m_MoveLater_id       = -1;
-            int m_MovieDetails_id    = -1;
-            int m_MovieHeader_id     = -1;
-            int m_MovieNameTxt_id    = -1;
-            int m_MovieName_id       = -1;
-            int m_PredictedAudience_id = -1;
-            int m_PredictionHint_id  = -1;
-            int m_Prediction_id      = -1;
-            int m_ReleaseMovieBtn_id = -1;
-            int m_RemoveScene_id     = -1;
-            int m_ScenesHeader_id    = -1;
-            int m_ScenesHint_id      = -1;
-            int m_ScenesList_id      = -1;
-            int m_ScrapScene_id      = -1;
-            int m_TimelineHint_id    = -1;
-            int m_Timeline_id        = -1;
-    };
-
-    class cMovieMarketScreenBase : public cInterfaceWindowXML 
-    {
-        public:
-            cMovieMarketScreenBase();
-            
-            static std::shared_ptr<cInterfaceWindow> create();
-            
-        private:
-            void process() override { };
-            void set_ids() override;
-            
-            virtual void setup_callbacks() = 0;
-    
-        protected:
-            int m_AdCampaign_id      = -1;
-            int m_BackBtn_id         = -1;
-            int m_DecreaseTicketPrice_id = -1;
-            int m_GroupsList_id      = -1;
-            int m_IncreaseTicketPrice_id = -1;
-            int m_MovieTxt_id        = -1;
-            int m_MoviesList_id      = -1;
-            int m_PredictionList_id  = -1;
-            int m_Prediction_id      = -1;
-            int m_PromoHint_id       = -1;
-            int m_PromoTxt_id        = -1;
-            int m_SurveyHint_id      = -1;
-            int m_SurveyTxt_id       = -1;
-            int m_Survey_id          = -1;
-            int m_TargetGroups_id    = -1;
-            int m_TicketHint_id      = -1;
-            int m_TicketPriceTxt_id  = -1;
-    };
-
     class cPlayerOfficeScreenBase : public cGameWindow 
     {
         public:
@@ -784,6 +714,45 @@ namespace screens {
             int m_ReleaseBtn_id      = -1;
             int m_ScreenHeader_id    = -1;
             int m_ShowMoreBtn_id     = -1;
+    };
+
+    class cRepertoireScreenBase : public cGameWindow 
+    {
+        public:
+            cRepertoireScreenBase();
+            
+            static std::shared_ptr<cInterfaceWindow> create();
+            
+        private:
+            void process() override { };
+            void set_ids() override;
+            
+            virtual void setup_callbacks() = 0;
+    
+        protected:
+            int m_ActressHeading_id  = -1;
+            int m_ActressList_id     = -1;
+            int m_AssignBtn_id       = -1;
+            int m_AutoCastBtn_id     = -1;
+            int m_BackBtn_id         = -1;
+            int m_CastHeading_id     = -1;
+            int m_CastList_id        = -1;
+            int m_CastTxt_id         = -1;
+            int m_ChooseBtn_id       = -1;
+            int m_CurrentHeading_id  = -1;
+            int m_CurrentTxt_id      = -1;
+            int m_ExpandBtn_id       = -1;
+            int m_HallTxt_id         = -1;
+            int m_NextHeading_id     = -1;
+            int m_NextTxt_id         = -1;
+            int m_OfferTxt_id        = -1;
+            int m_OffersHeading_id   = -1;
+            int m_OffersList_id      = -1;
+            int m_PremiereBtn_id     = -1;
+            int m_RemoveBtn_id       = -1;
+            int m_ShowCurrentBtn_id  = -1;
+            int m_ShowNextBtn_id     = -1;
+            int m_TheatreName_id     = -1;
     };
 
     class cSettingsBase : public cInterfaceWindowXML 

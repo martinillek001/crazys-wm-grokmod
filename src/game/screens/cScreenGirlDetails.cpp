@@ -204,13 +204,8 @@ void cScreenGirlDetails::init(bool back)
                 jobfilters.push_back(JOBFILTER_GENERAL);
                 jobfilters.push_back(JOBFILTER_BROTHEL);
                 break;
-            case BuildingType::STUDIO:
-                jobfilters.push_back(JOBFILTER_STUDIOCREW);
-                jobfilters.push_back(JOBFILTER_STUDIOTEASE);
-                jobfilters.push_back(JOBFILTER_STUDIOSOFTCORE);
-                jobfilters.push_back(JOBFILTER_STUDIOPORN);
-                jobfilters.push_back(JOBFILTER_STUDIOHARDCORE);
-                jobfilters.push_back(JOBFILTER_PRODUCERS);
+            case BuildingType::THEATRE:
+                jobfilters.push_back(JOBFILTER_THEATRE);
                 break;
         }
 

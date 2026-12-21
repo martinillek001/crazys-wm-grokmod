@@ -52,34 +52,6 @@ int GetNumberPatients(cBuilding& building, bool Day0Night1)    // `J` added, if 
 }
 
 
-int GetNumberActresses(const cBuilding& building)
-{
-    // `J` When adding new Studio Scenes, search for "J-Add-New-Scenes"  :  found in >> cMovieStudio.cpp > Num_Actress
-    int actresses = 0;
-    for (int i = JOB_FILMACTION; i < JOB_FILMRANDOM + 1; i++)
-    {
-        actresses += building.num_girls_on_job(JOBS(i), 1);
-    }
-
-    return actresses;
-}
-
-bool is_Actress_Job(int testjob)
-{
-    // `J` When adding new Studio Scenes, search for "J-Add-New-Scenes"  :  found in >>cMovieStudio.cpp > is_Actress_Job
-    return (testjob > JOB_STAGEHAND && testjob <= JOB_FILMRANDOM);
-}
-
-bool CrewNeeded(const cBuilding& building)    // `J` added, if CM and CP both on duty or there are no actresses, return false
-{
-    // `J` When adding new Studio Scenes, search for "J-Add-New-Scenes"  :  found in >> cMovieStudio.cpp > CrewNeeded
-    if ((building.num_girls_on_job(JOB_CAMERAMAGE, 1) > 0 &&
-         building.num_girls_on_job(JOB_CRYSTALPURIFIER, 1) > 0) ||
-            GetNumberActresses(building) < 1)
-        return false;    // a CM or CP is not Needed
-    return true;    // Otherwise a CM or CP is Needed
-}
-
 int Num_Patients(const cBuilding& building, bool at_night)
 {
     return building.num_girls_on_job(JOB_REHAB, at_night) +

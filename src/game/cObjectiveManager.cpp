@@ -274,7 +274,7 @@ void cObjectiveManager::CreateNewObjective()
                 // stage 2a: the town sells no more brothels, so the objective is one of the other buildings
                 bool can_buy = false;
                 for (auto type : {BuildingType::CASINO, BuildingType::CLINIC, BuildingType::ARENA, BuildingType::FARM,
-                                  BuildingType::STUDIO, BuildingType::SCHOOL, BuildingType::WORKSHOP}) {
+                                  BuildingType::THEATRE, BuildingType::SCHOOL, BuildingType::WORKSHOP}) {
                     if (!g_Game->buildings().has_building(type)) can_buy = true;
                 }
                 if (can_buy)

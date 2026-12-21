@@ -22,7 +22,6 @@
 #include "events.h"
 #include "xml/util.h"
 #include "character/cGirlPool.h"
-#include "buildings/studio/manager.h"
 #include <sstream>
 #include "character/cSkillCap.h"
 #include "images/cImageLookup.h"
@@ -63,7 +62,6 @@ IGame::IGame() :
     m_Shop( new cShop(NUM_SHOPITEMS) ),
     m_GameSettings(new cGameSettings()),
     m_ScriptManager( scripting::IScriptManager::createScriptManager() ),
-    m_MovieManager(new cMovieManager),
     m_ImageLookup( std::make_unique<cImageLookup>(cfg.defaultimageloc(), DirPath() << "Resources" << "Data" << "ImageTypes.xml") ),
     m_MarketGirls( new cGirlPool() ),
     m_Prison( new cGirlPool() ),
@@ -159,11 +157,6 @@ cJobManager& IGame::job_manager()
 sStorage& IGame::storage()
 {
     return *m_Storage;
-}
-
-cMovieManager& IGame::movie_manager()
-{
-    return *m_MovieManager;
 }
 
 IGame::~IGame() = default;

@@ -56,7 +56,6 @@ class cBuilding;
 class cTariff;
 class cShop;
 class cGirlPool;
-class cMovieManager;
 class ICharacter;
 class cSkillCapManager;
 class cImageLookup;
@@ -147,9 +146,6 @@ public:
 
     // storage
     sStorage& storage();
-
-    // movies
-    cMovieManager& movie_manager();
 
     // gold
     cGold& gold();
@@ -294,7 +290,6 @@ private:
     std::unique_ptr<cShop> m_Shop;
     std::unique_ptr<IKeyValueStore> m_GameSettings;
     std::unique_ptr<scripting::IScriptManager> m_ScriptManager;
-    std::unique_ptr<cMovieManager> m_MovieManager;
     // TODO should this be here or in the interface code?
     std::unique_ptr<cImageLookup> m_ImageLookup;
 

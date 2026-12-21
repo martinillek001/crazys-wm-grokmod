@@ -68,7 +68,7 @@ static static_brothel_data brothel_data[] = {
         { 15000, 0, 20, 200, "Centre.jpg", BuildingType::CASINO },
         { 10000, 0, 20, 200, "Farm.png", BuildingType::FARM },
         { 15000, 0, 20, 200, "Arena.png", BuildingType::ARENA },
-        { 20000, 0, 20, 200, "Movies.jpg", BuildingType::STUDIO },
+        { 20000, 0, 20, 200, "Movies.jpg", BuildingType::THEATRE },
         { 15000, 0, 20, 200, "Clinic.jpg", BuildingType::CLINIC },
         // stage 2a: the school and the workshop stand on the last two brothel lots; no art of their own yet
         { 10000, 0, 20, 200, "Brothel6.jpg", BuildingType::SCHOOL },
@@ -178,8 +178,8 @@ namespace {
                 "Girls grow crops, raise animals and make food, drinks and goods here."};
             case BuildingType::ARENA:   return {"Arena", "b-arena", "arena",
                 "Girls fight here to entertain the crowds, and train their combat skills."};
-            case BuildingType::STUDIO:  return {"Movie Studio", "b-studio", "studio",
-                "Girls film scenes here for the movies you sell."};
+            case BuildingType::THEATRE: return {"Theatre", "b-studio", "studio",
+                "Girls act in plays here, from farces for the whole town to shows that end in bed."};
             case BuildingType::CLINIC:  return {"Clinic", "b-clinic", "clinic",
                 "Doctors and nurses treat your girls here, and surgeons can change their bodies."};
             case BuildingType::HOUSE:   return {"House", "b-house", "house",

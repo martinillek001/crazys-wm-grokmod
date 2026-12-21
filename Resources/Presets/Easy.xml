@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Settings>
-    <Setting Name="movies.audience.base-fraction" Value="6"/>
     <Setting Name="balancing.fatigue.regain" Value="4"/>
     <Setting Name="balancing.health.regain" Value="4"/>
     <Setting Name="money.cost.net" Value="4"/>

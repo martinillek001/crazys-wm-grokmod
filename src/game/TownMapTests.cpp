@@ -539,7 +539,7 @@ TEST_CASE("buying and visiting from the town map") {
         REQUIRE(ui.map().Selected() == ui.lot("studio"));
         ui.save("town_map_card_locked");
         ui.press(SDLK_RETURN);
-        CHECK(g_Game->buildings().num_buildings(BuildingType::STUDIO) == 0);
+        CHECK(g_Game->buildings().num_buildings(BuildingType::THEATRE) == 0);
         CHECK(ui.top() == "Town");
     }
     SUBCASE("the card's button buys a building at once") {
