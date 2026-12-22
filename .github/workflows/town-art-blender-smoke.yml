@@ -1,0 +1,83 @@
+name: Town art - Blender CPU smoke test
+
+on:
+  push:
+    branches:
+      - art/town-redesign
+    paths:
+      - .github/workflows/town-art-blender-smoke.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    if: github.ref == 'refs/heads/art/town-redesign'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install Blender
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends blender
+          blender --version
+      - name: Render isolated smoke-test scene with existing town library
+        shell: bash
+        run: |
+          mkdir -p "$RUNNER_TEMP/vc-smoke"
+          export VC_SMOKE_OUT="$RUNNER_TEMP/vc-smoke"
+          export VC_LIB_DIR="$GITHUB_WORKSPACE/Docs&Tools/TownMap/blender"
+          cat > "$RUNNER_TEMP/vc_smoke.py" <<'PY'
+          import bpy, json, os, sys, time
+          from pathlib import Path
+          sys.path.insert(0, os.environ["VC_LIB_DIR"])
+          import lib
+          out = Path(os.environ["VC_SMOKE_OUT"])
+          # Diagnostic primitive, not a production asset.
+          wall = lib.mat_basic("diagnostic_wall", (0.65, 0.35, 0.18))
+          roof = lib.mat_basic("diagnostic_roof", (0.3, 0.045, 0.09))
+          lib.box(-1.5, -1.0, 0.0, 1.5, 1.0, 2.0, wall, bevel=0.03)
+          lib.tiled_roof_x(-1.5, 1.5, -1.0, 1.0, 2.0, 0.9, roof)
+          lib.setup_render(str(out / "smoke.png"), samples=8)
+          scene = bpy.context.scene
+          scene.render.image_settings.file_format = "PNG"
+          scene.render.image_settings.color_mode = "RGBA"
+          assert scene.render.engine == "CYCLES"
+          assert scene.cycles.device == "CPU"
+          assert scene.render.film_transparent
+          bpy.ops.wm.save_as_mainfile(filepath=str(out / "smoke.blend"))
+          start = time.monotonic()
+          lib.render()
+          elapsed = time.monotonic() - start
+          for name in ("smoke.png", "smoke.blend", "smoke.json"):
+              assert (out / name).stat().st_size > 0
+          img = bpy.data.images.load(str(out / "smoke.png"), check_existing=False)
+          assert img.channels == 4
+          report = {
+              "blender": bpy.app.version_string,
+              "python": sys.version,
+              "engine": scene.render.engine,
+              "device": scene.cycles.device,
+              "samples": scene.cycles.samples,
+              "render_seconds": round(elapsed, 2),
+              "image_size": list(img.size),
+              "channels": img.channels,
+              "camera_rotation_deg": [round(x * 180 / 3.141592653589793, 2) for x in scene.camera.rotation_euler],
+              "anchor": json.loads((out / "smoke.json").read_text())["anchor_px"]
+          }
+          (out / "report.json").write_text(json.dumps(report, indent=2))
+          print("VC_SMOKE_RESULT", json.dumps(report), flush=True)
+          PY
+          blender --background --factory-startup --threads 2 --python-exit-code 1 --python "$RUNNER_TEMP/vc_smoke.py" 2>&1 | tee "$VC_SMOKE_OUT/blender.log"
+      - name: Upload diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: vc-blender-smoke
+          path: ${{ runner.temp }}/vc-smoke/
+          retention-days: 7
+          if-no-files-found: warn
