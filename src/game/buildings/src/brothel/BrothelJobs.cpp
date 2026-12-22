@@ -1764,7 +1764,7 @@ void CustServiceJob::JobProcessing(sGirl& girl, cGirlShift& shift) const {
 
     // Now let's take care of our neglected customers.
     for (int i = 0; i < numCusts; i++) {
-        if (g_Game->GetNumCustomers() > 0) {
+        if (shift.building().shift_customers() > 0) {
             sCustomer Cust = g_Game->GetCustomer(shift.building());
             // Let's find out how much happiness they started with.
             // They're not going to start out very happy. They're seeing customer service, after all.
@@ -1773,8 +1773,7 @@ void CustServiceJob::JobProcessing(sGirl& girl, cGirlShift& shift) const {
             Cust.happiness(bonus);
             // update how happy the customers are on average
             shift.building().m_Happiness += Cust.happiness();
-            // And decrement the number of customers to be taken care of
-            g_Game->customers().AdjustNumCustomers(-1);
+            // (she only talks to them: they still wait for a girl)
             serviced++;
         } else {
             //If there aren't enough customers to take care of, time to quit.

@@ -333,7 +333,8 @@ bool court_evidence() {
 }
 
 long court_fine() {
-    const long fine = std::max(COURT_MIN_FINE, COURT_FINE_WEEKS * g_Game->moneylender().average_profit());
+    const long fine = std::min(COURT_MAX_FINE, std::max(COURT_MIN_FINE, COURT_FINE_WEEKS *
+                                                                        g_Game->moneylender().average_profit()));
     return death_evidence() ? fine * DEATH_FINE_PERCENT / 100 : fine;
 }
 
@@ -378,6 +379,13 @@ std::string sentence(int choice) {
             taken->m_DayJob = taken->m_NightJob = JOB_RESTING;
             g_Game->GetPrison().AddGirl(std::move(taken));
         }
+        auto& f = g_Game->factions();
+        const std::string reason = "a girl took the blame for you";
+        f.change(factions::EFaction::CHURCH, SCAPEGOAT_CHURCH, reason);
+        f.change(factions::EFaction::NOBILITY, SCAPEGOAT_NOBILITY, reason);
+        f.change(factions::EFaction::CITY_HALL, SCAPEGOAT_CITY_HALL, reason);
+        ss << " The whole town knows whose crimes she pays for: the church, the nobility and the city hall hold it "
+              "against you.";
     } else if (choice == BRIBE_JUDGE) {
         const long bribe = fine / 2;
         g_Game->gold().fines(bribe);

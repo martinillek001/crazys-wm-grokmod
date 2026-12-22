@@ -21,18 +21,17 @@
   - [ ] Free Time
 * [x] adjustable unique chance for overworld encounters (done by Whoremaster)
 
-## After the review of 22 December (Martin's answers; nothing here starts before he says so)
+## After the review of 22 December (Martin's answers; the studies start when he says so)
 Needs a study first:
 * [ ] Great goals of the town for a rich player (a title, a palace, influence on the city hall): something to spend gold
   on in the second year, and an ending
 * [ ] Crime as a real way to profit: risky, but paid for with higher yields (more loot, girls the market does not sell)
 
-Decided, to be built:
-* [ ] A cap on the customers of each district: further growth needs another district
-* [ ] The court: a cap on the fine, and a sacrificed girl worsens the relations with the factions
-* [ ] The first 8 weeks: always one decent and affordable girl on the slave market
-* [ ] The farm: goods priced so that good staff makes a small profit. Not much: it is mainly a store of supplies and an
-  alternative
+Decided and built:
+* [x] A cap on the customers of each district: further growth needs another district
+* [x] The court: a cap on the fine, and a sacrificed girl worsens the relations with the factions
+* [x] The first 8 weeks: always one decent and affordable girl on the slave market
+* [x] The farm: a small profit with good staff. It has one already, counting what its craftswomen make; now it says so
 
 Decided, stays as it is: no pressure on a passive player for now, the casino for now, and no start without prostitution
 (it is a game about a brothel).

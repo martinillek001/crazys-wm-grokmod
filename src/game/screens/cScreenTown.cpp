@@ -572,6 +572,7 @@ namespace {
                  data.SuspicionPercent > 100 ? "Twice as much" : (data.SuspicionPercent < 100 ? "Half as much" : "As usual"),
                  data.SuspicionPercent > 100 ? WARNING : TEXT_100);
         add_fact("Majority", std::to_string(districts::majority(district)) + " businesses");
+        add_fact("Guests for you", std::to_string(districts::guests_limit(district)) + " a shift");
         const std::string guests = guest_text(district);
         if (!guests.empty()) add_fact("Brothel guests", guests);
 
@@ -591,6 +592,10 @@ sTownLotInfo cScreenTown::lot_info(const sTownLot& lot) const
     if (info.state != ETownLotState::HIDDEN && districts::of_lot(lot.name, district)) {
         info.facts.push_back(sTownFact{"District", districts::name(district), TEXT_100});
         // stage 6b: a brothel in Upper or Lower Town gets other guests
+        if (lot.kind == ETownLotKind::BROTHEL) {
+            info.facts.push_back(sTownFact{"Most guests", std::to_string(districts::guests_limit(district)) +
+                                                          " a shift", TEXT_100});
+        }
         const std::string guests = guest_text(district);
         if (lot.kind == ETownLotKind::BROTHEL && !guests.empty()) {
             info.facts.push_back(sTownFact{"Guests", guests, TEXT_100});

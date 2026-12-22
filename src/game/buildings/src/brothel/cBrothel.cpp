@@ -32,6 +32,7 @@
 #include "cTariff.h"
 #include "utils/string.hpp"
 #include "cGirls.h"
+#include "Districts.h"
 
 extern cRng                    g_Dice;
 
@@ -253,6 +254,15 @@ void sBrothel::OnEndWeek() {
     }
     AddMessage(ss.str());
 
+    // the district has no more guests: more girls here earn nothing
+    if (type() == BuildingType::BROTHEL && m_GuestsMissing[0] + m_GuestsMissing[1] > 0) {
+        const auto district = districts::home_of(lot());
+        AddMessage("Your brothel " + std::string(districts::in(district)) + " has reached the " +
+                   std::to_string(districts::guests_limit(district)) + " guests a shift that the district has for you. "
+                   "More girls here only share them; to grow, you need a brothel in another district, where you "
+                   "can take over a rival's.", EVENT_WARNING);
+    }
+
     // empty rooms cost 2 gold to maintain
     m_Finance.building_upkeep(g_Game->tariff().empty_room_cost(*this));
 
@@ -267,7 +277,7 @@ void sBrothel::OnEndWeek() {
         });
         if (counted > 0) m_Fame = fame / counted;
     }
-    if (m_Happiness > 0 && g_Game->GetNumCustomers())
+    if (m_Happiness > 0 && m_TotalCustomers > 0)
         m_Happiness = std::min(100, m_Happiness / m_TotalCustomers);
 
 

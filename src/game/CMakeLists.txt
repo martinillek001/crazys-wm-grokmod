@@ -188,6 +188,7 @@ add_executable(WhoreMasterTest EXCLUDE_FROM_ALL ${AllWmObjects} unittest.cpp ../
         Stage6bTests.cpp
         Stage6cTests.cpp
         ReviewFixesTests.cpp
+        DecidedRulesTests.cpp
         Stage1FixesTests.cpp
         Stage2aTests.cpp
         Stage2bTests.cpp

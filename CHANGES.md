@@ -5,6 +5,34 @@ Velvet Crown builds are converted when they are loaded.
 
 Implemented by Whoremaster (PRs #1-#5).
 
+## After the review: Martin's decisions of 22 December
+* **Guests by district.** A district has only so many guests a shift for the player's brothels in it: Rose Street 60, the
+  Market 70, Upper Town 50, Lower Town 80, the Harbour 60. The girls of a brothel now share the guests who came; before,
+  a guest was never used up, so every further girl earned as much as the first. To grow on, the player needs a brothel
+  in another district, by taking over a rival's. The guests from the casino come on top. The streets of a district have
+  half as many customers of their own. The town map shows the limit, and the brothel says when it is reached.
+* **The court.** The fine is ten weeks of profit, at most 25 000 gold (half as much again after a death). A girl who
+  takes the blame costs 15 points with the church, 10 with the nobility and 5 with the city hall on top of the sentence;
+  the choice says so.
+* **The first eight weeks.** The slave market always has a girl of grade C or better as a whore, with obedience 40 or
+  more, for at most 1 500 gold.
+* **The farm.** Its prices stay. The review took it for a loss because the things its baker and gardener make go to the
+  player's items; with them a good staff makes a profit. Every building now reports what its materials cost and what the
+  things are worth.
+
+### Measured
+Simulated games of two years, 8 seeds, median gold (before: the numbers of the review).
+
+| | after a year | after two years |
+|---|---|---|
+| a careful brothel, at most 40 girls | 268 700 (31 800) | 1.41 million (1.56) |
+| fast growth, up to 150 girls | 11 800 (21 900) | 0.50 million (3.60) |
+
+A brothel in one district earns at most about 25 000 gold a week. 150 girls in one house now earn less than 40. The
+first year is faster and no longer hangs on luck: the worst careful game had 115 000 gold after a year instead of 1 600.
+A rich kidnapper ends two years with a median of about 770 000 gold if he pays the fines (a loss before) and about
+1 million if he always gives up a girl (6 games each).
+
 ## The review of 22 December: bugs fixed
 An unbiased review of the code and the mechanics (simulated games of two years, the tests under AddressSanitizer) found
 these bugs. No number of the balance is changed; two things feel different because a bug is gone: a theft can meet

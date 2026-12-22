@@ -130,6 +130,8 @@ void GenericCraftingJob::DoCrafting(cGirlShift& shift) const {
             ++sold;
         } else {
             g_Game->player().add_item(item);
+            shift.building().m_CraftCost += cost;
+            shift.building().m_CraftWorth += item_worth;
         }
         numitems++;
 

@@ -187,6 +187,9 @@ public:
     unsigned short    m_AdvertisingBudget = 0;        // Budget player has set for weekly advertising
     double            m_AdvertisingLevel  = 0;        // multiplier for how far budget goes, based on girls working in advertising
 
+    int                m_CraftCost = 0;             // what the materials of the things made here for your store cost (this week)
+    int                m_CraftWorth = 0;            // and what the shop would pay for those things
+    int                m_GuestsMissing[2] = {0, 0};    // the guests the district did not have, by day and at night (this week)
     int                m_TotalCustomers = 0;            // the total number of customers for the last week
     int                m_RejectCustomersRestrict = 0;    // How many customers were turned away by your sex restrictions.
     int                m_RejectCustomersDisease  = 0;    // How many customers were turned away because of disease.
