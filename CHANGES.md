@@ -11,6 +11,9 @@ Implemented by Whoremaster (PRs #1-#5).
   a guest was never used up, so every further girl earned as much as the first. To grow on, the player needs a brothel
   in another district, by taking over a rival's. The guests from the casino come on top. The streets of a district have
   half as many customers of their own. The town map shows the limit, and the brothel says when it is reached.
+* **Rooms by class.** A dive has at most 20 rooms, a townhouse 40 and a noble salon 60 (before: 250 in the player's
+  first house). To grow, a brothel must rise a class. Rooms already built stay: in an older save, in a brothel taken
+  over from a rival (its dives have 25 and 30) and when the class is lost. The other buildings keep their numbers.
 * **The court.** The fine is ten weeks of profit, at most 25 000 gold (half as much again after a death). A girl who
   takes the blame costs 15 points with the church, 10 with the nobility and 5 with the city hall on top of the sentence;
   the choice says so.
@@ -28,7 +31,18 @@ Simulated games of two years, 8 seeds, median gold (before: the numbers of the r
 | a careful brothel, at most 40 girls | 347 700 (31 800) | 1.55 million (1.56) |
 | fast growth, up to 150 girls | 7 300 (21 900) | 0.45 million (3.60) |
 
-A brothel in one district earns at most about 25 000 gold a week. 150 girls in one house now earn less than 40. The
+These were measured before the rooms got their limit; 150 girls no longer fit in one house. With the limit, a careful
+player who fills his house (2 girls a week, 8 seeds, median gold):
+
+| | after a year | after two years | a week at the end |
+|---|---|---|---|
+| no limit by class, 40 girls | 178 400 | 1.26 million | 22 600 |
+| stays a dive, 20 girls | 161 200 | 0.65 million | 10 300 |
+| rises to a townhouse, 40 girls | 199 700 | 1.08 million | 18 300 |
+| rises to a salon, 40 girls | 205 100 | 1.22 million | 21 500 |
+| rises to a salon, 60 girls | 162 200 | 1.16 million | 21 100 |
+
+A brothel in one district earns at most about 25 000 gold a week. 150 girls in one house earned less than 40. The
 first year is faster and depends less on luck. The careful game after a year, 24 seeds: a median of 35 000 gold without
 the girl of the first weeks, 320 000 with her for four weeks and 347 000 for eight. The first good girl decides, so the
 length of the guarantee matters little.

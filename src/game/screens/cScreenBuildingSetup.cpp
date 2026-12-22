@@ -154,8 +154,7 @@ void cScreenBuildingSetup::init(bool back)
 
 int cScreenBuildingSetup::new_rooms_cost() const
 {
-    // stage R2: new rooms are built to the standard of the others
-    return g_Game->tariff().add_room_cost(5) + 5 * establishment::room_extra_cost(active_building());
+    return establishment::new_rooms_cost(active_building());
 }
 
 void cScreenBuildingSetup::update_rooms_widgets()
@@ -163,13 +162,17 @@ void cScreenBuildingSetup::update_rooms_widgets()
     using namespace establishment;
     const cBuilding& building = active_building();
     const int rooms = building.m_NumRooms;
-    const int maxrooms = building.m_MaxNumRooms;
+    const int maxrooms = max_rooms(building);
     const auto& standard = rooms_data(building.rooms_standard());
 
     ss.str("");
     ss << "Rooms: " << rooms << " of at most " << maxrooms;
-    if (rooms >= maxrooms) ss << "; no more can be built.\n";
-    else ss << "; 5 more cost " << new_rooms_cost() << " gold.\n";
+    if (rooms < maxrooms) ss << "; " << rooms_to_build(building) << " more cost " << new_rooms_cost() << " gold.\n";
+    else if (building.type() == BuildingType::BROTHEL && building.brothel_class() != EClass::SALON) {
+        const auto& next = class_data(next_class(building.brothel_class()));
+        ss << "; a " << next.Name << " can have " << next.MaxRooms << ".\n";
+    }
+    else ss << "; no more can be built.\n";
     ss << standard.Name << ": accommodation up to " << cGirls::Accommodation(standard.MaxAccommodation) << ".\n";
     if (building.rooms_standard() == ERooms::LUXURY) {
         ss << "The rooms cannot be better.";
@@ -179,6 +182,10 @@ void cScreenBuildingSetup::update_rooms_widgets()
     }
     EditTextItem(ss.str(), m_RoomAddCost_id);
     DisableWidget(m_BuildRoomsBtn_id, rooms >= maxrooms);
+    const std::string no_rooms = why_not_build_rooms(building);
+    SetWidgetTooltip(m_BuildRoomsBtn_id, "Build rooms", no_rooms.empty() ?
+            std::to_string(rooms_to_build(building)) + " more rooms for " + std::to_string(new_rooms_cost()) +
+            " gold. More rooms let more girls live and work here." : no_rooms);
 
     const std::string why_not = why_not_refit(building);
     DisableWidget(m_RefitRoomsBtn_id, !why_not.empty());
@@ -227,7 +234,8 @@ void cScreenBuildingSetup::update_class_widgets()
     if (why_not.empty()) {
         const auto& next = class_data(next_class(building.brothel_class()));
         SetWidgetTooltip(m_UpgradeClassBtn_id, "Rise a class", "A " + std::string(next.Name) + " for " +
-                         std::to_string(licence_price(building)) + " gold, once. " + next.Description);
+                         std::to_string(licence_price(building)) + " gold, once. It can have " +
+                         std::to_string(next.MaxRooms) + " rooms. " + next.Description);
     } else {
         SetWidgetTooltip(m_UpgradeClassBtn_id, "Rise a class", why_not);
     }
@@ -335,14 +343,10 @@ void cScreenBuildingSetup::buy_potions(int buypotions)
 
 void cScreenBuildingSetup::buy_rooms()
 {
-    const int cost = new_rooms_cost();
-    if (!g_Game->gold().brothel_cost(cost))
+    auto& building = active_building();
+    if (!establishment::build_rooms(building))
     {
-        push_message("You need " + std::to_string(cost) + " gold to add 5 rooms.", COLOR_WARNING);
-    }
-    else
-    {
-        active_building().m_NumRooms += 5;
+        push_message(establishment::why_not_build_rooms(building), COLOR_WARNING);
     }
     init(false);
 }

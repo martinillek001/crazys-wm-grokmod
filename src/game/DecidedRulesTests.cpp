@@ -14,6 +14,7 @@
 #include "cRng.h"
 #include "Constants.h"
 #include "Districts.h"
+#include "Establishment.h"
 #include "Factions.h"
 #include "Law.h"
 #include "Moneylender.h"
@@ -164,4 +165,45 @@ TEST_CASE("crafting: a building says what the things made for the store cost and
     CHECK(farm.m_CraftCost > 0);
     CHECK(farm.m_CraftCost < farm.m_CraftWorth);
     CHECK(says(farm, "the shop would pay about " + std::to_string(farm.m_CraftWorth)));
+}
+
+TEST_CASE("rooms: the class of a brothel limits them") {
+    using namespace establishment;
+    test_game::sHeadlessGame game;
+    auto& brothel = *game.brothel;
+    g_Game->gold().misc_credit(200000);
+    CHECK(class_data(EClass::DIVE).MaxRooms == 20);
+    CHECK(class_data(EClass::TOWNHOUSE).MaxRooms == 40);
+    CHECK(class_data(EClass::SALON).MaxRooms == 60);
+
+    // a dive starts full, and says what the next class can have
+    brothel.set_brothel_class(EClass::DIVE);
+    brothel.m_NumRooms = 20;
+    CHECK(max_rooms(brothel) == 20);
+    CHECK(why_not_build_rooms(brothel).find("Townhouse can have 40") != std::string::npos);
+    CHECK_FALSE(build_rooms(brothel));
+    CHECK(brothel.m_NumRooms == 20);
+
+    // a townhouse grows by five to forty; just below the limit it builds and pays for less
+    brothel.set_brothel_class(EClass::TOWNHOUSE);
+    const auto before = g_Game->gold().ival();
+    CHECK(new_rooms_cost(brothel) == g_Game->tariff().add_room_cost(5));
+    CHECK(build_rooms(brothel));
+    CHECK(brothel.m_NumRooms == 25);
+    CHECK(before - g_Game->gold().ival() == g_Game->tariff().add_room_cost(5));
+    brothel.m_NumRooms = 38;
+    CHECK(new_rooms_cost(brothel) == g_Game->tariff().add_room_cost(2));
+    CHECK(build_rooms(brothel));
+    CHECK(brothel.m_NumRooms == 40);
+    CHECK_FALSE(build_rooms(brothel));
+
+    // the rooms that stand stay when the class is lost
+    CHECK(downgrade(brothel));
+    CHECK(brothel.m_NumRooms == 40);
+    CHECK(rooms_to_build(brothel) == 0);
+
+    // the other buildings keep their own number
+    const cBuilding* house = g_Game->buildings().building_with_type(BuildingType::HOUSE);
+    REQUIRE(house);
+    CHECK(max_rooms(*house) == house->m_MaxNumRooms);
 }

@@ -35,6 +35,7 @@
 #include "CLog.h"
 #include "utils/string.hpp"
 #include "SavesList.h"
+#include "Establishment.h"
 
 namespace settings {
     extern const char* INITIAL_RANDOM_GANGS;
@@ -123,7 +124,7 @@ bool cScreenPreparingGame::NewGame(std::string name) {
     g_LogFile.info("prepare", "Adding Brothel");
     auto& new_brot = g_Game->buildings().AddBuilding(std::unique_ptr<cBuilding>(new sBrothel()));
     new_brot.m_NumRooms = 20;
-    new_brot.m_MaxNumRooms = 250;
+    new_brot.m_MaxNumRooms = establishment::max_rooms(new_brot);
     new_brot.set_name(name);
     new_brot.set_background_image("Brothel0.jpg");
 
