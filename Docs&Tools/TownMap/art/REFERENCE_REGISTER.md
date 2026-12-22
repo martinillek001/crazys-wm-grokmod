@@ -1,4 +1,4 @@
-# Reference register v1.2
+# Reference register v1.3
 
 The PNG originals reside in the separately delivered `Velvet_Crown_Town_Art_v1.zip`; they have not been uploaded to GitHub. Paths below are archive-relative. The explicit asset approval table below is authoritative for the 15 non-establishment interactive lots. Sheet-level status is not approval of every panel. Only selected panels may be used for production. Other candidate panels remain excluded unless explicitly approved. Composition boards are mood only. The archive additionally contains CSV/JSON manifests and a lot register.
 
@@ -85,3 +85,21 @@ Approved by Martin on 2026-12-22 as one group, all 26 types. Use the correspondi
 | Market | HOUSE-M | APPROVED | M1–M6 |
 | Lower Town | HOUSE-L | APPROVED | L1–L5 |
 | Harbour | HOUSE-H | APPROVED | H1–H5 |
+
+## Explicit decoration reference approvals
+
+Approved by Martin on 2026-12-22 as one group, all seven sets. Use original sheets identified by the checksums above. DEC-E2 is supplementary only. Garden pavilion must not contain a fountain; the interactive City Gate uses LOT-B r2c2, not DEC-D's gate; no internal district walls or invented terraces. Flowering pink trees are concentrated in Rose Street; use district-specific vegetation parameters. Individual models and render results still require explicit approval.
+
+| Reference | Status | Scope |
+|---|---|---|
+| DEC-A1 | APPROVED | Fountains, empty pavilion, statues |
+| DEC-A2 | APPROVED | Lamps, benches, planters, pergola, fences |
+| DEC-B | APPROVED | Market and utility props |
+| DEC-C | APPROVED | Harbour infrastructure and cargo |
+| DEC-D | APPROVED | Fortifications and structures, subject to layout and LOT-B gate precedence |
+| DEC-E1 | APPROVED | Vegetation |
+| DEC-F | APPROVED | Surfaces and terrain |
+
+## Reference review closure
+
+All 15 individual interactive lots, 15 establishment tier variants, 26 decorative house types and 7 decoration sets have explicit reference approvals. The five district composition boards and city overview were previously accepted as mood studies only. No 3D geometry, materials or renders are approved yet. Archive originals remain outside GitHub; verify the exact source panel/checksum when preparing each model. Do not reopen reference selection unless the selected panel is unavailable or a change is requested. All production stage gates remain mandatory.
