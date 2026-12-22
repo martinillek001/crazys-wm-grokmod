@@ -1042,6 +1042,111 @@ def shop():
     street_lamp(-8.4, -7.4)
 
 
+# ------------------------------------------------------------------ stage 6a placeholders: temple, workshop, school
+# Simple stand-ins for the temporary five-district map, built only from existing parts. The final look comes with
+# the graphic rework of the map.
+def temple():
+    plot(-7.0, -9.0, 7.0, 7.0, m=STONE_L)
+    x0, x1, y0, y1 = -4.5, 4.5, -2.5, 6.0
+    # nave: white stone, ridge along y so the gable faces the square
+    box(x0 - .2, y0 - .2, 0, x1 + .2, y1 + .2, .5, STONE_L, bevel=.04)
+    box(x0, y0, .5, x1, y1, 7.0, WHITE_PLASTER, bevel=.03)
+    for xq in (x0, x1):
+        for k in range(4):
+            yq = y0 + .6 + k * (y1 - y0 - 1.2) / 3
+            box(xq - .35, yq - .3, .5, xq + .35, yq + .3, 6.2, STONE_L, bevel=.03)
+    for k in range(3):
+        yc = y0 + 1.6 + k * 2.4
+        arch_opening(yc, x1, 2.0, 1.0, 3.4, inner=GLASS, axis="x", face=1)
+    tiled_roof_y(x0 - .1, x1 + .1, y0, y1, 7.0, 3.6, ROOF_SLATE)
+    gable_tri_y(y0, x0, x1, 7.0, 3.6, WHITE_PLASTER)
+    # rose window over the portal
+    bpy.ops.mesh.primitive_cylinder_add(vertices=32, radius=1.1, depth=.15, location=(0, y0 - .06, 8.0), rotation=(math.pi / 2, 0, 0))
+    link(bpy.context.object, GLASS)
+    bpy.ops.mesh.primitive_torus_add(major_radius=1.15, minor_radius=.12, location=(0, y0 - .12, 8.0), rotation=(math.pi / 2, 0, 0))
+    link(bpy.context.object, STONE_L)
+    arch_opening(0, y0, .5, 2.0, 3.8, inner=WOOD)
+    # bell tower at the back corner
+    tx0, tx1, ty0, ty1 = x1 - 1.2, x1 + 1.8, y1 - 3.0, y1
+    box(tx0, ty0, 0, tx1, ty1, 13.0, STONE_L, bevel=.04)
+    for (a, b) in ((tx0, ty0), (tx1, ty0), (tx1, ty1)):
+        box(a - .2, b - .2, 0, a + .2, b + .2, 13.0, STONE, bevel=.03)
+    window_y((tx0 + tx1) / 2, ty0 - .02, 10.8, .7, 1.6, glass=GLASS_DARK, frame=STONE)
+    window_x(tx1 + .02, (ty0 + ty1) / 2, 10.8, .7, 1.6, glass=GLASS_DARK, frame=STONE)
+    box(tx0 - .2, ty0 - .2, 13.0, tx1 + .2, ty1 + .2, 13.35, STONE)
+    pyramid_roof(tx0, ty0, tx1, ty1, 13.35, 5.0, ROOF_SLATE)
+    # steps, braziers and banners on the square
+    for i in range(3):
+        box(-2.4 + i * .25, y0 - 1.6 + i * .5, 0, 2.4 - i * .25, y0 + .1, .15 * (i + 1), STONE_L)
+    brazier(-3.4, y0 - 1.8)
+    brazier(3.4, y0 - 1.8)
+    banner_pole(x0 - 1.4, y0 - 4.5, 6.0, CLOTH_WHITE)
+    banner_pole(x1 + .6, y0 - 4.5, 6.0, CLOTH_WHITE)
+    for k in range(2):
+        tree(x0 - 1.3, y1 - 1.0 - k * 3.2, 5.0, 1.1, LEAF2)
+
+
+def workshop():
+    plot(-7.0, -8.0, 7.0, 6.0, m=DIRT)
+    house(-5.5, -1.0, 8.0, 5.5, 1, PLASTER, ROOF_RED, rise=2.8, seed=211)
+    # open shed with a forge beside the house
+    sx0, sx1, sy0, sy1 = 3.0, 6.3, -1.0, 4.5
+    for (a, b) in ((sx0, sy0), (sx1, sy0), (sx0, sy1), (sx1, sy1)):
+        box(a - .15, b - .15, 0, a + .15, b + .15, 3.0, TIMBER)
+    box(sx0 - .3, sy0 - .5, 3.0, sx1 + .3, sy1 + .3, 3.2, WOOD)
+    box(sx0 + .3, sy1 - 1.6, 0, sx0 + 1.8, sy1 - .3, 1.0, STONE, bevel=.03)
+    sphere(sx0 + 1.05, sy1 - .95, 1.1, .3, FLAME, sub=2, scale=(1.4, 1.2, .5))
+    point_light(sx0 + 1.05, sy1 - .95, 1.6, 80, (1.0, .5, .18), .2)
+    box(sx0 + .8, sy1 - 1.4, 1.0, sx0 + 1.3, sy1 - .5, 4.6, STONE, bevel=.02)
+    # anvil, workbench and goods in the yard
+    box(sx0 + 1.6, sy0 + .9, 0, sx0 + 2.1, sy0 + 1.4, .6, DARKSTONE)
+    box(sx0 + 1.3, sy0 + .95, .6, sx0 + 2.4, sy0 + 1.35, .85, IRON)
+    box(-5.0, -5.0, 0, -1.5, -4.0, .9, WOOD)
+    box(-5.1, -5.1, .9, -1.4, -3.9, 1.0, WOOD)
+    for k in range(3):
+        crate(-6.0 + k * .8, -6.6, .6, rot=.2 * k)
+    crate(-5.6, -6.6, .45, rot=.4, z=.6)
+    barrel(2.6, -5.8)
+    barrel(3.3, -6.1)
+    handcart(5.0, -5.6, rot=.4)
+    street_lamp(-6.4, -7.4)
+
+
+def school():
+    plot(-8.0, -8.0, 8.0, 6.0)
+    x0, x1, y0, y1 = -5.5, 5.5, -.5, 5.0
+    box(x0 - .1, y0 - .1, 0, x1 + .1, y1 + .1, .4, STONE_L, bevel=.03)
+    box(x0, y0, .4, x1, y1, 3.6, STONE_L, bevel=.02)
+    box(x0 - .1, y0 - .1, 3.6, x1 + .1, y1 + .1, 3.85, STONE)
+    box(x0, y0, 3.85, x1, y1, 6.8, PLASTER_ROSE, bevel=.02)
+    box(x0 - .15, y0 - .15, 6.8, x1 + .15, y1 + .15, 7.05, STONE_L)
+    for k in range(5):
+        xc = x0 + 1.1 + k * 2.2
+        if abs(xc) < 1.2:
+            arch_opening(xc, y0, .4, 1.6, 2.8, inner=GLASS_ROSE)
+        else:
+            window_y(xc, y0 - .02, 1.9, .8, 1.3, glass=GLASS, frame=STONE)
+        window_y(xc, y0 - .02, 5.3, .8, 1.5, glass=GLASS_ROSE, frame=STONE_L, box_flowers=True)
+    for k in range(2):
+        window_x(x1 + .02, y0 + 1.6 + k * 2.4, 5.3, .8, 1.5, glass=GLASS, frame=STONE_L)
+    tiled_roof_x(x0 - .15, x1 + .15, y0 - .15, y1 + .15, 7.05, 2.8, ROOF)
+    gable_tri_x(x1 + .15, y0 - .15, y1 + .15, 7.05, 2.8, PLASTER_ROSE)
+    gable_tri_x(x0 - .15, y0 - .15, y1 + .15, 7.05, 2.8, PLASTER_ROSE)
+    dome(0, (y0 + y1) / 2, 9.4, 1.3, m=COPPER)
+    # walled garden with a fountain in front
+    hedge(-7.4, -7.4, -1.4, -6.8)
+    hedge(1.4, -7.4, 7.4, -6.8)
+    hedge(-7.4, -7.4, -6.8, -1.2)
+    hedge(6.8, -7.4, 7.4, -1.2)
+    fountain(-4.0, -3.8, r=1.0)
+    for xb in (3.2, 5.0):
+        sphere(xb, -3.8, .5, .55, LEAF, sub=2, scale=(1, 1, .8))
+    wall_banner_y(x0 + 1.0, y0 - .02, 6.6, CLOTH_PURPLE, w=.6, l=2.2, emblem=GOLD)
+    wall_banner_y(x1 - 1.0, y0 - .02, 6.6, CLOTH_PURPLE, w=.6, l=2.2, emblem=GOLD)
+    street_lamp(-.9, -7.2)
+    street_lamp(.9, -7.2)
+
+
 BROTHEL_VARIANTS = {
     "brothel_2": dict(wall=PLASTER, roof=ROOF_RED, cloth=CLOTH_PURPLE, canopy=CLOTH_PURPLE, turret="onion", seed=31, emblem=(.7, .35, 1)),
     "brothel_3": dict(wall=PLASTER_B, roof=ROOF_SLATE, cloth=CLOTH_BLUE, canopy=CLOTH_BLUE, turret="square", seed=32, emblem=(.35, .6, 1)),
@@ -1069,6 +1174,9 @@ BUILDINGS = {
     "player_house": player_house,
     "shop": shop,
     "slave_market": slave_market,
+    "temple": temple,
+    "workshop": workshop,
+    "school": school,
 }
 for _k, _v in BROTHEL_VARIANTS.items():
     BUILDINGS[_k] = (lambda kw: (lambda: brothel(**kw)))(_v)

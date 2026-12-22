@@ -23,3 +23,31 @@ and the background fit together. Sprites are rendered at 40 px per metre; the ma
 scale of the game's zoom 1, where the game draws the sprites at half size.
 
 The final sprites were rendered with 64 samples; a quick test render needs 8 to 16.
+
+## The town of five districts (stage 6a)
+
+`town_map.py` lays the town out as the study of the new map decided (22 December):
+
+| District | Lots |
+|---|---|
+| Rose Street | the Golden Rose, the two further brothel lots of the player (`brothel_6`, `brothel_7`), the clinic |
+| Upper Town | the town hall, the theatre (`studio`), the school, the Noble Salon of a rival (`brothel_5`) |
+| Market | the temple and the bank on the north side of the square, the casino (`centre`), the shop, the Townhouse of a rival (`brothel_4`) |
+| Lower Town | the city gate, the prison, the arena, the workshop, the dive of a rival (`brothel_2`) |
+| Harbour | the slave market and the Harbour Dive of a rival (`brothel_3`) on the quay, where the east wall opens onto the river |
+
+`DISTRICTS` holds each district as an area and the street point where its name stands; `map_layout.json` gets them as
+`districts` (outline and label in map pixels), next to the lots. `check_layout()` stops before the render if a lot
+lies on a street or on another lot.
+
+The temple, the workshop and the school of `buildings.py` are placeholders, built only from existing parts. This map
+is temporary: it is there to tune the rules of the five districts, and gets its final look later.
+
+Rendering the stage 6a set (about 25 minutes on four cores):
+
+```
+for n in temple workshop school; do python buildings.py $n out/full/$n.png 64; done
+for n in workshop school; do python aura.py $n out/auras 24; done
+python town_map.py out/map 16 20
+python3 compose_map.py out/map <sprite dir> <aura dir> preview.png --districts ../../../Resources/Fonts/Inter-SemiBold.ttf
+```

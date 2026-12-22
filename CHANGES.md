@@ -93,6 +93,22 @@ Willingness, growth, performance and earnings of the jobs, as decided in the job
 * **Measurements.** `WhoreMasterTest -tc="measure the earnings curve of the jobs" --no-skip` prints the earnings of
   every brothel job at E, C and A; `WM_YIELD_WEEKS=50` runs the yield measurement over a year.
 
+## Rebuild, stage 6a: the sources of the town map, and a temporary map of five districts
+The first step of the study of the new map ("Velvet Crown - Studie nové mapy města", decisions of 22 December): the
+town gets a fifth district, the Harbour, every rival its own district, and the map is redrawn for it. This step only
+makes the map; the game still uses the map of stage 3c until stage 6b puts the new one and its rules in.
+* **The Blender sources of the town map are in the repository** (`Docs&Tools/TownMap/blender`, decision 6): the
+  scripts that render the background, the building sprites and their auras, run with Blender's Python module
+  (`pip install bpy==5.3.1`), no Blender needed. A test render of a building matches the old sprite to the pixel.
+* **The layout of five districts** (`town_map.py`): Rose Street with the Golden Rose, two further brothel lots and the
+  clinic; Upper Town with the town hall, the theatre, the school and the Noble Salon; the Market with the temple and
+  the bank on the square, the casino, the shop and the Townhouse; Lower Town with the gate, the prison, the arena, the
+  workshop and a dive; the Harbour with the slave market and the Harbour Dive on a quay where the east wall opens onto
+  the river. The districts are areas now: `map_layout.json` gets the outline and the label point of each.
+* **Three placeholder buildings** (`buildings.py`): the temple, the workshop and the school, made of existing parts.
+  The workshop and the school no longer stand on brothel lots.
+* `compose_map.py` draws the preview with Pillow and, with `--districts`, the outlines and names of the districts.
+
 ## After stage 5d: Martin's answers of 22 December
 * **A rival lures away a free girl under happiness 50** (was 40, the study's threshold). In the measurement of stage 5c
   (8 runs, 52 weeks, 10 free girls and 5 slaves) it is still rare: with the usual share of 60%, 0.1 offers and 0.1

@@ -13,24 +13,36 @@ from lib import *  # noqa
 from mathutils import Vector
 
 # ------------------------------------------------------------------ layout (world metres; front of every lot faces -y)
+# Stage 6a: the town of five districts. Every rival brothel stands in its own district (Rose Street is the player's
+# own street), the temple stands on the market square, the workshop and the school have lots of their own, and the
+# Harbour lies between the town and the river.
 LOTS = {
-    "city_gate": (4.0, -56.0),
-    "prison": (-33.0, -29.0),
-    "slave_market": (-12.5, -30.5),
-    "arena": (24.0, -28.0),
-    "clinic": (-34.0, -1.0),
-    "shop": (-11.0, -1.0),
-    "bank": (-11.0, 29.0),
-    "town_hall": (21.0, 29.0),
-    "centre": (-34.0, 28.0),
-    "studio": (40.0, 30.0),
+    # Rose Street: the Golden Rose, two more brothel lots for the player, the clinic
     "golden_rose": (-43.0, 57.8),
-    "brothel_2": (-29.5, 57.8),
-    "brothel_3": (-16.0, 57.8),
-    "brothel_4": (-2.5, 57.8),
-    "brothel_5": (11.0, 57.8),
-    "brothel_6": (24.5, 57.8),
-    "brothel_7": (38.0, 57.8),
+    "brothel_6": (-29.5, 57.8),
+    "brothel_7": (-16.0, 57.8),
+    "clinic": (-34.0, 29.0),
+    # Upper Town: the town hall, the theatre, the school and the Noble Salon of a rival
+    "town_hall": (21.0, 29.0),
+    "studio": (42.0, 29.5),
+    "school": (36.0, 58.0),
+    "brothel_5": (14.0, 57.8),
+    # Market: the temple and the bank on the square, the casino, the shop and the Townhouse of a rival
+    "temple": (16.0, 7.0),      # at the west end, so that the Harbour Dive in front does not hide it
+    "bank": (30.5, 7.0),
+    "centre": (-41.0, -2.0),
+    "shop": (-21.5, -2.0),
+    "brothel_4": (-9.8, -2.2),
+    # Lower Town: the city gate, the prison, the arena, the workshop and the dive of a rival
+    "city_gate": (4.0, -56.0),
+    "prison": (-41.5, -29.0),
+    "workshop": (-24.0, -32.0),
+    "brothel_2": (-10.6, -32.2),
+    "arena": (24.0, -28.0),
+    # Harbour: the slave market and the Harbour Dive of a rival, on the quay
+    "slave_market": (48.0, -30.5),
+    "brothel_3": (44.0, -2.2),
+    # outside the walls
     "player_house": (84.0, 10.0),
     "farm": (-30.0, -80.0),
 }
@@ -41,16 +53,40 @@ PLOTS = {  # plot rectangles relative to each building's origin (from buildings.
     "prison": (-9.0, -11.0, 9.5, 8.0), "city_gate": (-9.0, -6.5, 9.0, 4.5), "arena": (-12.8, -12.0, 12.8, 10.0),
     "clinic": (-9.0, -9.0, 9.5, 7.5), "studio": (-9.5, -9.5, 9.0, 7.5), "centre": (-9.5, -8.0, 9.5, 8.5),
     "farm": (-12.0, -10.0, 12.0, 9.0), "player_house": (-8.0, -9.5, 9.5, 5.0), "shop": (-9.0, -8.0, 7.5, 6.5),
-    "slave_market": (-9.5, -9.5, 9.5, 8.5),
+    "slave_market": (-9.5, -9.5, 9.5, 8.5), "temple": (-7.0, -9.0, 7.0, 7.0), "workshop": (-7.0, -8.0, 7.0, 6.0),
+    "school": (-8.0, -8.0, 8.0, 6.0),
 }
 KIND = {"golden_rose": "brothel", "town_hall": "service", "bank": "service", "prison": "service", "city_gate": "service",
-        "shop": "service", "slave_market": "service", "arena": "ownable", "clinic": "ownable", "studio": "ownable",
-        "centre": "ownable", "farm": "ownable", "player_house": "home"}
+        "shop": "service", "slave_market": "service", "temple": "service", "arena": "ownable", "clinic": "ownable",
+        "studio": "ownable", "centre": "ownable", "farm": "ownable", "workshop": "ownable", "school": "ownable",
+        "player_house": "home"}
 for i in range(2, 8):
     KIND[f"brothel_{i}"] = "brothel"
 WORLD = (-70.0, -100.0, 100.0, 80.0)   # map area the camera frames
 WALL_S, WALL_N, WALL_W, WALL_E = -56.0, 72.0, -52.0, 61.0
 RIVER = (64.0, 74.0)
+HARBOUR_X = 38.0        # the Harbour lies east of this line, south of the bridge street
+QUAY = (57.5, 63.0)     # the quay street along the river, where the east wall is open
+QUAY_Y = (-52.0, 12.0)  # the open stretch of the east wall
+# the districts as areas (x0, y0, x1, y1) and the street point where each name stands; keys as in the saves
+DISTRICTS = {
+    "rose": ((WALL_W, 14.0, 4.0, WALL_N), (-30.0, 47.0)),
+    "upper": ((4.0, 14.0, WALL_E, WALL_N), (34.0, 47.0)),
+    "market": ((WALL_W, -16.0, HARBOUR_X, 14.0), (-30.0, -13.0)),
+    "lower": ((WALL_W, WALL_S, HARBOUR_X, -16.0), (-30.0, -43.0)),
+    "harbour": ((HARBOUR_X, WALL_S, QUAY[1], 14.0), (60.2, -20.0)),
+}
+# streets inside the walls (x0, y0, x1, y1); the square is paved apart
+STREETS = [(WALL_W + 1.2, y0, WALL_E - 1.2, y1) for (y0, y1) in ((-46, -40), (-16, -10), (14, 20), (44, 50))]
+STREETS += [
+    (0, WALL_S + 1.2, 8, 50),               # main road from the gate
+    (-16.3, -40, -14.5, -16),               # Lower Town alley
+    (-24.2, 20, -19.2, 44),                 # Rose Street alley
+    (30.3, 20, 31.7, 44),                   # Upper Town alley
+    (QUAY[0], QUAY_Y[0] + 2, QUAY[1], 20),  # the quay
+]
+SQUARE = (8.5, -10, 37.5, 14)
+ON_SQUARE = ("temple", "bank")  # they stand on the north side of the square and face it
 
 COBBLE_ST = mat_textured("cobble_street", "cobble", (0.34, 0.3, 0.26), (0.21, 0.18, 0.15), bump=.8)
 PLAZA = mat_textured("plaza", "stone", (0.5, 0.46, 0.4), (0.36, 0.33, 0.29), scale=1.5, bump=.5)
@@ -168,10 +204,13 @@ def wall_y(x, ya, yb, h=7.0, t=2.2):
 
 
 def tower(x, y):
-    if not front_clear(x - 2.6, y - 2.6, x + 2.6, y + 2.6, 12.0):
+    """A wall tower; a lower one where a full one would hide a lot behind it, none where even that would."""
+    if front_clear(x - 2.6, y - 2.6, x + 2.6, y + 2.6, 12.0):
+        round_tower(x, y, 2.6, 8.0, wall=STONE, roof=ROOF_SLATE, cone=3.5, nwin=2, pennant=CLOTH)
+    elif front_clear(x - 2.4, y - 2.4, x + 2.4, y + 2.4, 9.5):
+        round_tower(x, y, 2.4, 6.0, wall=STONE, roof=ROOF_SLATE, cone=3.0, nwin=1, pennant=CLOTH)
+    else:
         print("skip tower", x, y)
-        return
-    round_tower(x, y, 2.6, 8.0, wall=STONE, roof=ROOF_SLATE, cone=3.5, nwin=2, pennant=CLOTH)
 
 
 def build_static():
@@ -185,14 +224,9 @@ def build_static():
     for xb in (r0 - 1.0, r1):
         box(xb, -400, 0, xb + 1.0, 400, .45, STONE_L)
     # streets inside the walls
-    for (y0, y1) in ((-46, -40), (-16, -10), (14, 20), (44, 50)):
-        box(WALL_W + 1.2, y0, 0, WALL_E - 1.2, y1, .04, COBBLE_ST)
-    box(0, WALL_S + 1.2, 0, 8, 50, .045, COBBLE_ST)                 # main road
-    box(-22.8, -40, 0, -21.2, -10, .045, COBBLE_ST)                 # alleys
-    box(-24.2, -10, 0, -21.2, 14, .045, COBBLE_ST)
-    box(-24.2, 20, 0, -19.2, 44, .045, COBBLE_ST)
-    box(29.6, 20, 0, 30.4, 44, .045, COBBLE_ST)
-    box(9, -10, 0, 36, 14, .05, PLAZA)                              # market square
+    for k, (x0, y0, x1, y1) in enumerate(STREETS):
+        box(x0, y0, 0, x1, y1, .04 + .005 * min(k, 1), COBBLE_ST)
+    box(*SQUARE[:2], 0, *SQUARE[2:], .05, PLAZA)                    # market square
     box(WALL_E - 1.2, 14.5, 0, r0 - 1.0, 19.5, .045, COBBLE_ST)      # to the bridge
     # roads outside
     box(1, -400, 0, 7, WALL_S - 1.2, .03, DIRT_RD)
@@ -214,19 +248,31 @@ def build_static():
     wall_x(gx1, WALL_E, WALL_S)
     wall_x(WALL_W, WALL_E, WALL_N)
     wall_y(WALL_W, WALL_S, WALL_N)
-    wall_y(WALL_E, WALL_S, 12.0)
+    # the east wall is open along the Harbour, where the quay meets the river
+    wall_y(WALL_E, WALL_S, QUAY_Y[0])
     wall_y(WALL_E, 22.0, WALL_N)
     for (tx, ty) in ((WALL_W, WALL_S), (WALL_E, WALL_S), (WALL_E, WALL_N), (WALL_W, WALL_N), (-24, WALL_S), (34, WALL_S),
-                     (WALL_W, 6), (WALL_E, -22), (WALL_E, 8.0), (-10, WALL_N), (30, WALL_N), (WALL_W, 40)):
+                     (WALL_W, 12), (WALL_E, 22.0), (WALL_E, 50.0), (-10, WALL_N), (30, WALL_N), (WALL_W, 40)):
         tower(tx, ty)
-    # market square: fountain, stalls, lamps, trees
-    fountain(22.5, 1.5, r=3.0)
-    stall(12.0, -8.5, 15.0, -7.0, CLOTH_GOLD, CLOTH)
-    stall(29.5, -8.5, 32.5, -7.0, CLOTH_BLUE, CLOTH_WHITE)
-    stall(12.0, 6.5, 15.0, 8.0, CLOTH_GREEN, CLOTH_GOLD)
-    stall(29.5, 6.5, 32.5, 8.0, CLOTH_PURPLE, CLOTH_WHITE)
-    for (lx, ly) in ((9.5, -9.5), (35.2, -9.5), (9.5, 13.2), (35.2, 13.2)):
+    # market square: the temple and the bank face it from the north; fountain, stalls and lamps in front of them
+    fountain(23.0, -6.5, r=2.5)
+    stall(10.5, -9.3, 13.5, -7.8, CLOTH_GOLD, CLOTH)
+    stall(32.5, -9.3, 35.5, -7.8, CLOTH_BLUE, CLOTH_WHITE)
+    for (lx, ly) in ((9.2, -9.6), (37.0, -9.6)):
         street_lamp(lx, ly)
+    # the Harbour: piers into the river with boats, goods on the quay
+    for py in (-38.0, -20.0, -2.0):
+        box(r0 - 1.0, py - 1.1, .35, r0 + 6.5, py + 1.1, .55, WOOD)
+        for px in (r0 + 1.5, r0 + 4.0, r0 + 6.2):
+            for dy in (-1.0, 1.0):
+                cyl(px, py + dy, -.6, .7, .14, WOOD, verts=8)
+        o = box(-1.0, -3.2, -.2, 1.0, 3.2, .55, WOOD, bevel=.15)
+        o.location = (r0 + 3.5, py + 3.6, 0)
+        o.rotation_euler = (0, 0, .04 * (1 if py < -10 else -1))
+    for (bx, by) in ((60.8, -33.0), (61.6, -32.4), (60.8, -14.0), (61.8, -26.0), (60.9, 3.5), (61.7, 4.2)):
+        barrel(bx, by)
+    for (cx, cy, rot) in ((61.2, -16.5, .2), (61.6, -8.0, .6), (61.0, 6.5, .1)):
+        crate(cx, cy, .6, rot=rot)
     # filler houses and trees: prototypes instanced many times
     houses = [
         make_proto(lambda: house(0, 0, 6.0, 5.0, 1, PLASTER, ROOF_RED, rise=2.6, seed=101), "h_a"),
@@ -255,8 +301,8 @@ def build_static():
     for y in range(-48, 64, 10):
         put_house(-64, y)
         put_house(-75, y + 4)
-    for (x, y) in ((40, -8), (48, 0), (40, 4), (49, -36), (49, -27)):
-        put_house(x, y)
+    for (x, y) in ((39.5, 5.0), (48.5, 5.0)):      # warehouses on the Harbour, behind the dive
+        put_house(x, y, 3)
     for (x, y) in ((-46, -53.5), (-37, -53.5), (18, -53.5), (28, -53.5), (44, -53.5)):
         put_house(x, y, 4)
     # village houses along the outer road and across the river
@@ -264,9 +310,8 @@ def build_static():
         put_house(x, y)
 
     # fill the town blocks: houses where they cannot hide a lot, else trees, else bushes and gardens
-    streets = [(WALL_W, y0 - .5, WALL_E, y1 + .5) for (y0, y1) in ((-46, -40), (-16, -10), (14, 20), (44, 50))]
-    streets += [(-.5, WALL_S, 8.5, 50.5), (-23.3, -40, -20.7, -10), (-24.7, -10, -20.7, 14), (-24.7, 20, -18.7, 44),
-                (29.1, 20, 30.9, 44), (8.5, -10.5, 36.5, 14.5), (WALL_E - 2, 14, RIVER[0], 20)]
+    streets = [(x0 - .5, y0 - .5, x1 + .5, y1 + .5) for (x0, y0, x1, y1) in STREETS + [SQUARE]]
+    streets += [(WALL_E - 2, 14, RIVER[0], 20)]
     taken = []
     def clear_rect(x0, y0, x1, y1):
         if x0 < WALL_W + 2.0 or x1 > WALL_E - 2.0 or y0 < WALL_S + 2.0 or y1 > WALL_N - 2.0:
@@ -350,15 +395,13 @@ def build_static():
         y = -104 + k * 1.6
         rows.append((-16, y, -.02, -1, y + .9, .2))
     boxes_mesh(rows, FIELD_A, "crops_b")
-    # boats and a jetty on the river
-    for (by, rot) in ((-30, .05), (40, -.04)):
-        o = box(-1.0, -3.0, -.2, 1.0, 3.0, .5, WOOD, bevel=.15)
-        o.location = (69, by, 0)
-        o.rotation_euler = (0, 0, rot)
-    box(r1, -42, .3, r1 + 4, -39, .5, WOOD)
+    # a boat further up the river
+    o = box(-1.0, -3.0, -.2, 1.0, 3.0, .5, WOOD, bevel=.15)
+    o.location = (69, 40, 0)
+    o.rotation_euler = (0, 0, -.04)
     # street lamps along the streets (sparse: each is a light)
     for (lx, ly) in ((-40, -45.6), (-6, -45.6), (40, -45.6), (-40, -15.6), (40, -15.6), (-40, 14.4), (-2, 14.4),
-                     (10, 44.4), (-30, 44.4), (40, 44.4), (8.4, -50), (8.4, 0), (8.4, 30)):
+                     (10, 44.4), (-30, 44.4), (40, 44.4), (8.4, -50), (8.4, 0), (8.4, 30), (60.6, -24), (60.6, -6)):
         if free(lx, ly, .3, .3) and front_clear(lx - .3, ly - .3, lx + .6, ly + .3, 3.4):
             street_lamp(lx, ly)
 
@@ -368,7 +411,25 @@ def project(R, center_local, W, H, PX, p):
     return ((L.x - center_local[0]) * PX + W / 2, H / 2 - (L.y - center_local[1]) * PX)
 
 
+def check_layout():
+    """Stops before the render if a lot overlaps a street, the square or another lot."""
+    names = sorted(LOTS)
+    errors = []
+    for i, n in enumerate(names):
+        x0, y0, x1, y1 = lot_rect(n)
+        for m in names[i + 1:]:
+            a, b, c, d = lot_rect(m)
+            if x0 < c and x1 > a and y0 < d and y1 > b:
+                errors.append(f"{n} overlaps {m}")
+        for (a, b, c, d) in STREETS + ([] if n in ON_SQUARE else [SQUARE]):
+            if x0 < c - .01 and x1 > a + .01 and y0 < d - .01 and y1 > b + .01 and n != "city_gate":
+                errors.append(f"{n} lies on the street {(a, b, c, d)}")
+    if errors:
+        raise SystemExit("layout: " + "; ".join(errors))
+
+
 if __name__ == "__main__":
+    check_layout()
     outdir, samples = sys.argv[1], int(sys.argv[2])
     PX = float(sys.argv[3]) if len(sys.argv) > 3 else 20.0
     os.makedirs(outdir, exist_ok=True)
@@ -389,8 +450,15 @@ if __name__ == "__main__":
                    "origin_px": [round(ox, 1), round(oy, 1)],
                    "click_polygon_px": [[round(u, 1), round(v, 1)] for (u, v) in corners],
                    "sort_y": round(max(v for (_, v) in corners), 1)}
+    # stage 6a: the districts as areas on the map, and where their names stand
+    districts = {}
+    for key, ((a, b, c, d), (lx, ly)) in DISTRICTS.items():
+        corners = [project(R, cam["center_local"], W, H, PX, (cx, cy, 0)) for (cx, cy) in ((a, b), (c, b), (c, d), (a, d))]
+        ux, uy = project(R, cam["center_local"], W, H, PX, (lx, ly, 0))
+        districts[key] = {"world_m": [a, b, c, d], "polygon_px": [[round(u, 1), round(v, 1)] for (u, v) in corners],
+                          "label_px": [round(ux, 1), round(uy, 1)]}
     json.dump({"map_px_per_m": PX, "map_size_px": [W, H], "zoom_1_uses": "lod50 sprites (20 px/m)",
                "draw": "map_bg, then sprites ascending by sort_y (top-left = origin_px - sprite.anchor_px * scale), then aura layer",
-               "lots": lots}, open(os.path.join(outdir, "map_layout.json"), "w"), indent=1)
+               "lots": lots, "districts": districts}, open(os.path.join(outdir, "map_layout.json"), "w"), indent=1)
     print("MAP", W, H, "objects", len(S.objects))
     render()
