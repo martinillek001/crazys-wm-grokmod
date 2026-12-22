@@ -17,7 +17,6 @@
             <Modifier Name="enjoy:Mental" Value="-10" />
             <Modifier Name="fetish:CuteGirl" Value="-15" />
             <Modifier Name="fetish:Dangerous" Value="20" />
-            <Modifier Name="fetish:Lolita" Value="-5" />
             <Modifier Name="fetish:Elegant" Value="-10" />
             <Modifier Name="fetish:Freak" Value="10" />
         </Modifiers>
@@ -131,7 +130,6 @@
             <Modifier Name="fetish:Cool" Value="15" />
             <Modifier Name="fetish:Nerd" Value="-10" />
             <Modifier Name="fetish:Elegant" Value="-10" />
-            <Modifier Name="fetish:Lolita" Value="-5" />
         </Modifiers>
         <Excludes>Meek</Excludes>
         <Excludes>Nervous</Excludes>
@@ -191,7 +189,6 @@
             <Modifier Name="fetish:NiceFigure" Value="-20" />
             <Modifier Name="fetish:SmallBoobs" Value="10" />
             <Modifier Name="fetish:Freak" Value="5" />
-            <Modifier Name="fetish:Lolita" Value="-10" />
             <Modifier Name="enjoy:Teasing" Value="-5" />
         </Modifiers>
     </Trait>
@@ -233,7 +230,6 @@
             <Modifier Name="fetish:Dangerous" Value="-30" />
             <Modifier Name="fetish:Cool" Value="-30" />
             <Modifier Name="fetish:Nerd" Value="30" />
-            <Modifier Name="fetish:Lolita" Value="10" />
         </Modifiers>
         <Properties>
             <Setting Name="incest:chance" Value="5" />
@@ -254,7 +250,6 @@
             <Modifier Name="fetish:Dangerous" Value="20" />
             <Modifier Name="fetish:Nerd" Value="-10" />
             <Modifier Name="fetish:Elegant" Value="-5" />
-            <Modifier Name="fetish:Lolita" Value="-10" />
         </Modifiers>
         <Excludes>Compassionate</Excludes>
     </Trait>
@@ -408,7 +403,6 @@
             <Modifier Name="fetish:Sexy" Value="-10" />
             <Modifier Name="fetish:SmallBoobs" Value="10" />
             <Modifier Name="fetish:Freak" Value="5" />
-            <Modifier Name="fetish:Lolita" Value="-10" />
         </Modifiers>
     </Trait>
 

@@ -789,15 +789,9 @@ void cPlayer::apply_items(sGirl& girl) {
 
     // Age
 
-    //Do this before boobs b/c lolly wand makes them small
     // My arbitrary rule is, once they hit 30, make 'em young again.
-
-    // To prevent using an elixir, then a wand, set an arbitrary upper age limit of 35 for elixirs
     if ((girl.age() >= 30) && (girl.age() <= 35))
         AutomaticFoodItemUse(girl, "Elixir of Youth", "Used a elixir of youth to remove ten years of age.");
-
-    if (girl.age() >= 30 && girl.age() <= 80)
-        AutomaticFoodItemUse(girl, "Lolita Wand", "Used a lolita wand to become seventeen again.");
 
     // XP: Nuts & tomes & mangos of knowledge, etc...
 

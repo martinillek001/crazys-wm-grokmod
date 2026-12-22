@@ -231,7 +231,7 @@
 			Max="0" />
 		<Stat
 			Name="Age"
-			Min="17"
+			Min="18"
 			Max="26" />
 		<Stat
 			Name="Obedience"
@@ -331,8 +331,6 @@
 			Percent="15" />
 		<Trait		Name="Assassin"
 			Percent="5" />
-		<Trait		Name="Lolita"
-			Percent="20" />
 		<Trait		Name="Good Kisser"
 			Percent="75" />
 		<Trait		Name="Nymphomaniac"
@@ -596,7 +594,7 @@
 			Max="0" />
 		<Stat
 			Name="Age"
-			Min="15"
+			Min="18"
 			Max="30" />
 		<Stat
 			Name="Obedience"
@@ -751,7 +749,7 @@
 			Max="0" />
 		<Stat
 			Name="Age"
-			Min="17"
+			Min="18"
 			Max="100" />
 		<Stat
 			Name="Obedience"
@@ -1007,8 +1005,6 @@
 		<Trait		Name="Great Figure"
 			Percent="25" />
 		<Trait		Name="Great Arse"
-			Percent="25" />
-		<Trait		Name="Lolita"
 			Percent="25" />
 		<Trait		Name="Sexy Air"
 			Percent="25" />
@@ -1491,8 +1487,6 @@
 			Percent="50" />
 		<Trait		Name="Psychic"
 			Percent="75" />
-		<Trait		Name="Lolita"
-			Percent="50" />
 		<Trait		Name="Fake orgasm expert"
 			Percent="50" />
 		<Trait		Name="Small Boobs"
@@ -1568,7 +1562,7 @@
 			Max="0" />
 		<Stat
 			Name="Age"
-			Min="15"
+			Min="18"
 			Max="30" />
 		<Stat
 			Name="Obedience"
@@ -1713,7 +1707,7 @@
 			Max="0" />
 		<Stat
 			Name="Age"
-			Min="15"
+			Min="18"
 			Max="30" />
 		<Stat
 			Name="Obedience"
@@ -1864,7 +1858,7 @@
 			Max="0" />
 		<Stat
 			Name="Age"
-			Min="17"
+			Min="18"
 			Max="30" />
 		<Stat
 			Name="Obedience"
@@ -2351,7 +2345,7 @@
 			Max="0" />
 		<Stat
 			Name="Age"
-			Min="15"
+			Min="18"
 			Max="30" />
 		<Stat
 			Name="Obedience"
@@ -2506,7 +2500,7 @@
 			Max="0" />
 		<Stat
 			Name="Age"
-			Min="15"
+			Min="18"
 			Max="40" />
 		<Stat
 			Name="Obedience"
@@ -2689,7 +2683,7 @@
 			Max="0" />
 		<Stat
 			Name="Age"
-			Min="17"
+			Min="18"
 			Max="40" />
 		<Stat
 			Name="Obedience"
@@ -2864,7 +2858,7 @@
 			Max="0" />
 		<Stat
 			Name="Age"
-			Min="15"
+			Min="18"
 			Max="30" />
 		<Stat
 			Name="Obedience"
@@ -3021,7 +3015,7 @@
 			Max="0" />
 		<Stat
 			Name="Age"
-			Min="0"
+			Min="18"
 			Max="0" />
 		<Stat
 			Name="Obedience"
@@ -3279,8 +3273,6 @@
 		<Trait		Name="Meek"
 			Percent="5" />
 		<Trait		Name="Small Boobs"
-			Percent="90" />
-		<Trait		Name="Lolita"
 			Percent="90" />
 		<Trait		Name="Iron Will"
 			Percent="5" />
@@ -3691,7 +3683,7 @@
 			Max="0" />
 		<Stat
 			Name="Age"
-			Min="17"
+			Min="18"
 			Max="90" />
 		<Stat
 			Name="Obedience"
@@ -3870,7 +3862,7 @@
 			Max="0" />
 		<Stat
 			Name="Age"
-			Min="17"
+			Min="18"
 			Max="35" />
 		<Stat
 			Name="Obedience"
@@ -4047,7 +4039,7 @@
 			Max="0" />
 		<Stat
 			Name="Age"
-			Min="17"
+			Min="18"
 			Max="35" />
 		<Stat
 			Name="Obedience"
@@ -4230,7 +4222,7 @@
 			Max="0" />
 		<Stat
 			Name="Age"
-			Min="17"
+			Min="18"
 			Max="35" />
 		<Stat
 			Name="Obedience"
@@ -4417,7 +4409,7 @@
 			Max="0" />
 		<Stat
 			Name="Age"
-			Min="17"
+			Min="18"
 			Max="35" />
 		<Stat
 			Name="Obedience"
@@ -4600,7 +4592,7 @@
 			Max="0" />
 		<Stat
 			Name="Age"
-			Min="17"
+			Min="18"
 			Max="35" />
 		<Stat
 			Name="Obedience"
@@ -4779,7 +4771,7 @@
 			Max="0" />
 		<Stat
 			Name="Age"
-			Min="17"
+			Min="18"
 			Max="35" />
 		<Stat
 			Name="Obedience"
@@ -4968,7 +4960,7 @@
 			Max="0" />
 		<Stat
 			Name="Age"
-			Min="17"
+			Min="18"
 			Max="35" />
 		<Stat
 			Name="Obedience"
@@ -5163,7 +5155,7 @@
 			Max="0" />
 		<Stat
 			Name="Age"
-			Min="4"
+			Min="18"
 			Max="100" />
 		<Stat
 			Name="Obedience"
@@ -5243,8 +5235,6 @@
 			Percent="50" />
 		<Trait		Name="Not Human"
 			Percent="100" />
-		<Trait		Name="Lolita"
-			Percent="100" />
 		<Trait		Name="Good Kisser"
 			Percent="50" />
 		<Trait		Name="Nymphomaniac"
@@ -5268,7 +5258,7 @@
 	</Girl>
 	<Girl
 		Name="Goth"
-		Desc="A new look exploding into Crossgate. Teenage girrls everywhere are following this new trend in music has developed a look called Goth. They follow a band called Graveyard Church."
+		Desc="A new look exploding into Crossgate. Young women everywhere are following this new trend in music has developed a look called Goth. They follow a band called Graveyard Church."
 		Human="Yes"
 		Catacomb="No">
 		<Gold
@@ -5324,7 +5314,7 @@
 			Max="0" />
 		<Stat
 			Name="Age"
-			Min="16"
+			Min="18"
 			Max="20" />
 		<Stat
 			Name="Obedience"
@@ -5447,7 +5437,7 @@
 	</Girl>
 	<Girl
 		Name="Goth2"
-		Desc="A new look exploding into Crossgate. Teenage girrls everywhere are following this new trend in music has developed a look called Goth. Girls following this particular look are fans of the band Blood Death Symphony."
+		Desc="A new look exploding into Crossgate. Young women everywhere are following this new trend in music has developed a look called Goth. Girls following this particular look are fans of the band Blood Death Symphony."
 		Human="Yes"
 		Catacomb="No">
 		<Gold
@@ -5503,7 +5493,7 @@
 			Max="0" />
 		<Stat
 			Name="Age"
-			Min="16"
+			Min="18"
 			Max="30" />
 		<Stat
 			Name="Obedience"
@@ -5762,8 +5752,6 @@
 			Percent="50" />
 		<Trait		Name="Strong Magic"
 			Percent="50" />
-		<Trait		Name="Lolita"
-			Percent="25" />
 		<Trait		Name="Elegant"
 			Percent="25" />
 		<Trait		Name="Great Figure"
@@ -5861,7 +5849,7 @@
 			Max="0" />
 		<Stat
 			Name="Age"
-			Min="15"
+			Min="18"
 			Max="30" />
 		<Stat
 			Name="Obedience"
@@ -6480,8 +6468,6 @@
 			Percent="40" />
 		<Trait		Name="Nymphomaniac"
 			Percent="40" />
-		<Trait		Name="Lolita"
-			Percent="60" />
 		<Trait		Name="Aggressive"
 			Percent="60" />
 		<Trait		Name="Slow Learner"
@@ -6742,7 +6728,7 @@
 			Max="0" />
 		<Stat
 			Name="Age"
-			Min="14"
+			Min="18"
 			Max="30" />
 		<Stat
 			Name="Obedience"
@@ -7804,8 +7790,6 @@
 			Percent="100" />
 		<Trait		Name="Nervous"
 			Percent="50" />
-		<Trait		Name="Lolita"
-			Percent="50" />
 		<Trait		Name="Shroud Addict"
 			Percent="50" />
 		<Trait		Name="Psychic"
@@ -7883,7 +7867,7 @@
 			Max="0" />
 		<Stat
 			Name="Age"
-			Min="16"
+			Min="18"
 			Max="69" />
 		<Stat
 			Name="Obedience"
@@ -8042,7 +8026,7 @@
 			Max="0" />
 		<Stat
 			Name="Age"
-			Min="17"
+			Min="18"
 			Max="25" />
 		<Stat
 			Name="Obedience"
@@ -8144,8 +8128,6 @@
 			Percent="70" />
 		<Trait		Name="Adventurer"
 			Percent="90" />
-		<Trait		Name="Lolita"
-			Percent="30" />
 		<Trait		Name="Nymphomaniac"
 			Percent="25" />
 		<Trait		Name="Fake orgasm expert"
@@ -8259,7 +8241,7 @@
 			Max="0" />
 		<Stat
 			Name="Age"
-			Min="16"
+			Min="18"
 			Max="21" />
 		<Stat
 			Name="Obedience"
@@ -8426,7 +8408,7 @@
 			Max="0" />
 		<Stat
 			Name="Age"
-			Min="15"
+			Min="18"
 			Max="30" />
 		<Stat
 			Name="Obedience"
@@ -8696,7 +8678,7 @@
 	</Girl>
 	<Girl
 		Name="Rocker"
-		Desc="A new look exploding into Crossgate. Teenage girls everywhere are following this new trend in music has developed a look called Punk."
+		Desc="A new look exploding into Crossgate. Young women everywhere are following this new trend in music has developed a look called Punk."
 		Human="Yes"
 		Catacomb="No">
 		<Gold
@@ -8752,7 +8734,7 @@
 			Max="0" />
 		<Stat
 			Name="Age"
-			Min="16"
+			Min="18"
 			Max="30" />
 		<Stat
 			Name="Obedience"
@@ -8937,7 +8919,7 @@
 			Max="0" />
 		<Stat
 			Name="Age"
-			Min="16"
+			Min="18"
 			Max="21" />
 		<Stat
 			Name="Obedience"
@@ -9114,7 +9096,7 @@
 			Max="0" />
 		<Stat
 			Name="Age"
-			Min="16"
+			Min="18"
 			Max="21" />
 		<Stat
 			Name="Obedience"
@@ -9283,7 +9265,7 @@
 			Max="0" />
 		<Stat
 			Name="Age"
-			Min="16"
+			Min="18"
 			Max="21" />
 		<Stat
 			Name="Obedience"
@@ -9393,8 +9375,8 @@
 			Percent="10" />
 	</Girl>
 	<Girl
-		Name="School Girl"
-		Desc="she is a popular girl at the local collage, hoping to make enough to pay tuition."
+		Name="College Student"
+		Desc="she is a popular girl at the local college, hoping to make enough to pay tuition."
 		Human="Yes"
 		Catacomb="No">
 		<Gold
@@ -9536,8 +9518,6 @@
 			Percent="40" />
 		<Trait		Name="Psychic"
 			Percent="60" />
-		<Trait		Name="Lolita"
-			Percent="60" />
 		<Trait		Name="Elegant"
 			Percent="60" />
 		<Trait		Name="Nymphomaniac"
@@ -9629,7 +9609,7 @@
 			Max="0" />
 		<Stat
 			Name="Age"
-			Min="15"
+			Min="18"
 			Max="30" />
 		<Stat
 			Name="Obedience"
@@ -9778,7 +9758,7 @@
 			Max="0" />
 		<Stat
 			Name="Age"
-			Min="0"
+			Min="18"
 			Max="62" />
 		<Stat
 			Name="Obedience"
@@ -9859,8 +9839,6 @@
 		<Trait		Name="Slow Learner"
 			Percent="10" />
 		<Trait		Name="Slow orgasms"
-			Percent="10" />
-		<Trait		Name="Lolita"
 			Percent="10" />
 		<Trait		Name="Great Figure"
 			Percent="10" />
@@ -10736,7 +10714,7 @@
 			Max="0" />
 		<Stat
 			Name="Age"
-			Min="17"
+			Min="18"
 			Max="99" />
 		<Stat
 			Name="Obedience"
@@ -11074,7 +11052,7 @@
 			Max="0" />
 		<Stat
 			Name="Age"
-			Min="17"
+			Min="18"
 			Max="90" />
 		<Stat
 			Name="Obedience"
@@ -11406,7 +11384,7 @@
 			Max="0" />
 		<Stat
 			Name="Age"
-			Min="17"
+			Min="18"
 			Max="99" />
 		<Stat
 			Name="Obedience"
@@ -11583,7 +11561,7 @@
 			Max="0" />
 		<Stat
 			Name="Age"
-			Min="0"
+			Min="18"
 			Max="60" />
 		<Stat
 			Name="Obedience"
@@ -11742,7 +11720,7 @@
 			Max="0" />
 		<Stat
 			Name="Age"
-			Min="15"
+			Min="18"
 			Max="30" />
 		<Stat
 			Name="Obedience"
@@ -11901,7 +11879,7 @@
 			Max="0" />
 		<Stat
 			Name="Age"
-			Min="17"
+			Min="18"
 			Max="90" />
 		<Stat
 			Name="Obedience"
@@ -12181,8 +12159,6 @@
 		<Trait		Name="Nymphomaniac"
 			Percent="40" />
 		<Trait		Name="Nervous"
-			Percent="40" />
-		<Trait		Name="Lolita"
 			Percent="40" />
 		<Trait		Name="Adventurer"
 			Percent="100" />

@@ -229,9 +229,8 @@ void NurseJob::JobProcessing(sGirl& girl, cGirlShift& shift) const {
     {
         shift.data().Earnings += shift.uniform(5, 40); // 5-40 gold per customer
     }
-    shift.building().m_Finance.clinic_income(shift.data().Earnings);
+    // the clinic gets its share with her pay (cJobManager::CalculatePay)
     ss.str("");    ss << "${name} earned " << shift.data().Earnings << " gold from taking care of " << patients << " patients.";
-    girl.AddMessage(ss.str(), EImageBaseType::PROFILE, shift.is_night_shift() ? EVENT_NIGHTSHIFT : EVENT_DAYSHIFT);
 }
 
 InternJob::InternJob() : cBasicJob(JOB_INTERN, "ClinicIntern.xml") {

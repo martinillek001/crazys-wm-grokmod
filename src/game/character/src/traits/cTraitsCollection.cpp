@@ -13,6 +13,14 @@
 
 using namespace traits;
 
+namespace {
+    /// Traits that no longer exist; old saves may still contain them, and they are left out without an error.
+    bool is_retired_trait(const std::string& name) {
+        // the temporary ones were removed with the obedience rework
+        return name == "Lolita" || name == "Refused Job" || name == "Refused Job II";
+    }
+}
+
 bool cTraitsCollection::_add_inherent_trait(sTraitID id, bool active) {
     const ITraitSpec* trait = id_to_spec(id);
 
@@ -295,16 +303,17 @@ void cTraitsCollection::load_from_xml(const tinyxml2::XMLElement &root) {
             if (elItem.Attribute("Type", "Inherent")) {
                 bool active = GetBoolAttribute(elItem, "Active");
                 const char* name = GetStringAttribute(elItem, "Name");
+                if (is_retired_trait(name)) continue;
                 add_inherent_trait(name, active);
             } else if (elItem.Attribute("Type", "Permanent")) {
                 bool active = GetBoolAttribute(elItem, "Active");
                 const char* name = GetStringAttribute(elItem, "Name");
+                if (is_retired_trait(name)) continue;
                 add_permanent_trait(name, active);
             } else if (elItem.Attribute("Type", "Dynamic")) {
                 bool block = GetBoolAttribute(elItem, "Block");
                 const char* name = GetStringAttribute(elItem, "Name");
-                // these temporary traits were removed with the obedience rework; old saves may still contain them
-                if (std::string(name) == "Refused Job" || std::string(name) == "Refused Job II") continue;
+                if (is_retired_trait(name)) continue;
                 int remaining_time = GetIntAttribute(elItem, "Remaining");
                 add_temporary_trait(name, remaining_time, block);
             }

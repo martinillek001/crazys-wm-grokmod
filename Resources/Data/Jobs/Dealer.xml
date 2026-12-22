@@ -48,9 +48,6 @@
             <Text Condition="Massive Melons|Abnormally Large Boobs|Titanic Tits|Big Boobs|Busty Boobs|Giant Juggs" Chance="33">
                 Between her exceptional card skills and her massive tits, ${name} raked the money in this shift.
             </Text>
-            <Text Condition="Lolita" Chance="50">
-                Behind her small frame and innocent face lurks a true card-shark.
-            </Text>
             <Text Condition="Sexy Air" Chance="50">
                 Her sexy body draws gamblers to her table like flies to a pitcher plant.
             </Text>
@@ -76,9 +73,6 @@
             <Text Condition="Cool Scars|Horrific Scars" Chance="50">
                 Distracted by her visible scars, customers couldn't keep up with her skills.
             </Text>
-            <Text Condition="Lolita" Chance="50">
-                Lured into a false sense of security, the gamblers were shocked to lose to such a child-like woman!
-            </Text>
             <Text Condition="Massive Melons|Abnormally Large Boobs|Titanic Tits|Big Boobs|Busty Boobs|Giant Juggs" Chance="33">
                 Distracted by ${name}'s breasts, players didn't even seem to notice their money vanishing.
             </Text>
@@ -101,9 +95,6 @@
         <Message Name="work.good">
             She's good at this job and knows a few tricks to win.
             <Text>${name}'s a fairly good card dealer, and turned a profit today.</Text>
-            <Text Condition="Lolita" Chance="50">
-                Nobody expected such a sweet little girl to win anything!
-            </Text>
             <Text Condition="Massive Melons|Abnormally Large Boobs|Titanic Tits|Big Boobs|Busty Boobs|Giant Juggs" Chance="33">
                 While she's a good card dealer, ${name}'s big tits helped weigh the odds in her favor.
             </Text>
@@ -227,16 +218,6 @@
                 </Text>
                 <Text Condition="Performance<175">
                     A patron was staring obviously at her large breasts. But she had no idea how to take advantage of it.
-                </Text>
-            </Group>
-            <Group Chance="15" Condition="Lolita">
-                <Text Condition="Performance<150">
-                    Furious at being outplayed by such a young girl,
-                    a couple of gamblers stormed out, and didn't give ${name} any tips.
-                </Text>
-                <Text Condition="Performance>100" Updates="Tips+=15">
-                    One of the gamblers was amused at being outplayed by such a young girl,
-                    and gave her an extra-large tip!
                 </Text>
             </Group>
             <Group Chance="15" Condition="Elegant|Princess|Queen">

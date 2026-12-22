@@ -149,7 +149,6 @@
 --- @field COW_TITS string This girl's breasts produce an astoundingly large amount of milk at an extremely quick rate. Her mammaries are practically overflowing with deliciously sweet and rich milk.
 --- @field DRY_MILK string This girl is incapable of producing milk of any worth.
 --- @field SCARCE_LACTATION string Her breasts produce a smaller amount of milk than usual.
---- @field LOLITA string This girl looks very young and is sexually flirtatious.
 --- @field MILF string This woman has had children before.
 --- @field OLD string This girl is old and looks it.
 --- @field MIDDLE_AGED string She is no longer young, and it is starting to show.

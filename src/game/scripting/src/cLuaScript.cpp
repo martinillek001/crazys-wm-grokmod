@@ -859,13 +859,13 @@ int cLuaScript::AddFamilyToDungeon(lua_State *L) {
     int oldest = 18;    // `J` Legal Note: 18 is the Legal Age of Majority for the USA where I live
     if (num_daughters > 0)
     {
-        Daughter1 = g_Game->CreateRandomGirl(SpawnReason::KIDNAPPED, (g_Dice % 13) + 13);
+        Daughter1 = g_Game->CreateRandomGirl(SpawnReason::KIDNAPPED, (g_Dice % 8) + 18);
         if (Daughter1->age() > oldest) oldest = Daughter1->age();
         Daughter1->SetSurname(surname);
     }
     if (num_daughters > 1)
     {
-        Daughter2 = g_Game->CreateRandomGirl(SpawnReason::KIDNAPPED, (g_Dice % 13) + 13);
+        Daughter2 = g_Game->CreateRandomGirl(SpawnReason::KIDNAPPED, (g_Dice % 8) + 18);
         if (Daughter2->age() == Daughter1->age())    // if only 2 daughters and their ages are the same, change that
         {                                            // if there is a third daughter, her age can be anything (to allow twins)
             if (Daughter1->age() > 20) Daughter2->age(-(g_Dice % 3 + 1));
@@ -876,7 +876,7 @@ int cLuaScript::AddFamilyToDungeon(lua_State *L) {
     }
     if (num_daughters > 2)
     {
-        Daughter3 = g_Game->CreateRandomGirl(SpawnReason::KIDNAPPED, (g_Dice % 13) + 13);
+        Daughter3 = g_Game->CreateRandomGirl(SpawnReason::KIDNAPPED, (g_Dice % 8) + 18);
         if (Daughter3->age() > oldest) oldest = Daughter3->age();
         Daughter3->SetSurname(surname);
     }

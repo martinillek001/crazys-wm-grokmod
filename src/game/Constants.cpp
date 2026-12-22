@@ -166,7 +166,7 @@ STATUS get_status_id(const std::string& name) {
 
 const std::array<const char*, NUM_FETISH>& get_fetish_names() {
     static std::array<const char*, NUM_FETISH> names {
-            "TryAnything", "SpecificGirl", "BigBoobs", "Sexy", "CuteGirl", "NiceFigure", "Lolita", "NiceArse",
+            "TryAnything", "SpecificGirl", "BigBoobs", "Sexy", "CuteGirl", "NiceFigure", "NiceArse",
             "Cool", "Elegant", "Nerd", "SmallBoobs", "Dangerous", "NonHuman", "Freak", "Futa",
             "Tall", "Short", "Fat"
     };

@@ -249,10 +249,6 @@ void cEscortJob::JobProcessing(sGirl& girl, cGirlShift& shift) const {
             {
                 ss << "\"Oh, you must be coming straight from the hospital,\" exclaims the wife, looking over ${name}'s nurse shift.uniform. \"I'm so glad you could join us. I know how demanding those poor nurses work over there.\" The client is surprised at the choice of attire, but quickly runs with it, inventing a story about her job.\n";
             }
-            else if (girl.has_item("School Uniform"))
-            {
-                ss << "\"Aren't you a pretty young thing,\" says the wife, looking over ${name}'s school shift.uniform, and then back at the client. \"You didn't tell me she was continuing her education! What school do you attend, darling?\" she inquires, and the client quickly invents a story to justify the outfit.\n";
-            }
             else if (girl.has_item("Slave Rags"))
             {
                 ss << "\"Oh, you poor thing,\" says the wife softly, taking in the slave rags that ${name} is wearing. \"Is everything.. all right.. with your, um, job?\" asks the boss, awkwardly trying to navigate around the fact that ${name} is apparently a slave who does not possess anything more than these revealing rags. The client struggles valiantly to explain how he has come to fall in love with a poor slave and is trying to buy her freedom. Everyone sits in uncomfortable silence for a moment.\n";

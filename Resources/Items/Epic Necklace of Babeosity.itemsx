@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Items>
 <Item Name="Epic Necklace of Babeosity"
-      Desc="A serious refinement of the initial design. (Removes Lolita, Small Boobs, Slow Orgasms. Adds Fast Orgasms, Nymphomaniac, Great Figure, Great Arse, Long Legs, Puffy Nipples, Perky Nipples, Abnormally Large Boobs, +50 cha, beauty, libido, confidence, constitution)"
+      Desc="A serious refinement of the initial design. (Removes Small Boobs, Slow Orgasms. Adds Fast Orgasms, Nymphomaniac, Great Figure, Great Arse, Long Legs, Puffy Nipples, Perky Nipples, Abnormally Large Boobs, +50 cha, beauty, libido, confidence, constitution)"
       Type="Necklace"
       Badness="50"
       Special="None"
@@ -16,7 +16,6 @@
    <Effect What="Stat"  Name="Confidence"              Amount="50"    />
    <Effect What="Trait" Name="Abnormally Large Boobs"  Amount="1"    />
    <Effect What="Trait" Name="Fast Orgasms"            Amount="1"    />
-   <Effect What="Trait" Name="Lolita"                  Amount="0"    />
    <Effect What="Trait" Name="Cute"                    Amount="0"    />
    <Effect What="Trait" Name="Nymphomaniac"            Amount="1"    />
    <Effect What="Trait" Name="Great Figure"            Amount="1"    />

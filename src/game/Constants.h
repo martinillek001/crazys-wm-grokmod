@@ -516,7 +516,6 @@ enum Fetishs{
     FETISH_SEXY,                        // likes girls with lots of sex appeal
     FETISH_CUTEGIRLS,                    // Likes girls that are cute
     FETISH_FIGURE,                        // likes girls with good figures
-    FETISH_LOLITA,                        // likes lolitas
     FETISH_ARSE,                        // likes girls with good arses
     FETISH_COOLGIRLS,                    // likes cool girls, may chat with them a little
     FETISH_ELEGANT,                        // likes girls with class

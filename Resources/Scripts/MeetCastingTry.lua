@@ -34,7 +34,7 @@ function MeetCasting(girl)
                 wm.AcquireGirl(girl)
                 Dialog("You suspect when she really finds out what she's signed up for, she's not going to like you very much.")
                 girl:happiness(-50)
-                girl.pclove(-80)
+                girl:pclove(-80)
                 wm.SetPlayerDisposition(-25)
                 return
             else

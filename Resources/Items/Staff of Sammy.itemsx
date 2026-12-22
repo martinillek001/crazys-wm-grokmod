@@ -18,7 +18,6 @@
    <Effect What="Stat"  Name="Constitution"            Amount="10"    />
    <Effect What="Stat"  Name="Strength"                Amount="10"    />
    <Effect What="Stat"  Name="Mana"                    Amount="10"    />
-   <Effect What="Trait" Name="Lolita"                  Amount="1"    />
    <Effect What="Trait" Name="Strong Magic"            Amount="1"    />
 </Item>
 </Items>

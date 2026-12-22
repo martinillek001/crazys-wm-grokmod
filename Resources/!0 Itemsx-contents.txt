@@ -134,8 +134,6 @@ To add "Broken Will" or "Iron Will" remove the other first.
    <Effect What="Trait" Name="Broken Will" Amount="0" />
    <Effect What="Trait" Name="Iron Will" Amount="0" />
 
-To add "Lolita" or "MILF" remove the other first.
-   <Effect What="Trait" Name="Lolita" Amount="0" />
    <Effect What="Trait" Name="MILF" Amount="0" />
 
 To add "Fragile" or "Tough" remove the other first.

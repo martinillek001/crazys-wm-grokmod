@@ -117,12 +117,13 @@ TEST_CASE("stage 6c: a storm must beat the garrison and the guard together") {
     CHECK(garrison < guard_only / 2);
 
     SUBCASE("a failed storm costs the garrison only the gangs that died, and the house stays the rival's") {
-        test_game::sHeadlessGame game;
-        cRival& rival = rivals().CreateRival(EClass::DIVE, "brothel_2", 6000, 3, 0, 10);
-        rivals().declare_war(rival);
-        cMissionSabotage sabotage;
         bool failed = false;
-        for (int i = 0; i < 20 && !failed && rivals().rival_on("brothel_2"); ++i) {
+        // a storm may win at once: each try is on a new house
+        for (int i = 0; i < 20 && !failed; ++i) {
+            test_game::sHeadlessGame game;
+            cRival& rival = rivals().CreateRival(EClass::DIVE, "brothel_2", 6000, 3, 0, 10);
+            rivals().declare_war(rival);
+            cMissionSabotage sabotage;
             sGang gang = strong_gang();
             const int before = rival.m_NumGangs;
             if (!sabotage.run(gang) && gang.m_Combat) {

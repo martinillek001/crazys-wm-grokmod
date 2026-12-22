@@ -65,9 +65,9 @@ namespace {
         }
     }
 
-    /// The types a patron can care about: all but "try anything", "a specific girl", the lolita and the futa.
+    /// The types a patron can care about: all but "try anything", "a specific girl" and the futa.
     bool counts(Fetishs type) {
-        return type >= FETISH_BIGBOOBS && type < NUM_FETISH && type != FETISH_LOLITA && type != FETISH_FUTAGIRLS;
+        return type >= FETISH_BIGBOOBS && type < NUM_FETISH && type != FETISH_FUTAGIRLS;
     }
 }
 

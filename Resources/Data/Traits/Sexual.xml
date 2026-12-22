@@ -115,7 +115,6 @@
     <Trait InheritChance="0" Name="Virgin" RandomChance="50" Type="Sexual">
         <description>This girl has never had sex before.</description>
         <Modifiers>
-            <Modifier Name="fetish:Lolita" Value="15" />
             <Modifier Name="fertility" Value="10" />
         </Modifiers>
     </Trait>
@@ -205,7 +204,6 @@
             <Modifier Name="fetish:Elegant" Value="-10" />
             <Modifier Name="fetish:Sexy" Value="10" />
             <Modifier Name="fetish:Freak" Value="15" />
-            <Modifier Name="fetish:Lolita" Value="-5" />
         </Modifiers>
         <Properties>
             <Setting Name="level-up:add-chance" Value="5"/>
@@ -220,7 +218,6 @@
             <Modifier Name="fetish:Elegant" Value="20" />
             <Modifier Name="fetish:Sexy" Value="-20" />
             <Modifier Name="fetish:Freak" Value="5" />
-            <Modifier Name="fetish:Lolita" Value="20" />
         </Modifiers>
         <Properties>
             <Setting Name="level-up:remove-chance" Value="10"/>
@@ -235,7 +232,6 @@
             <Modifier Name="fetish:Elegant" Value="10" />
             <Modifier Name="fetish:Sexy" Value="-10" />
             <Modifier Name="fetish:Freak" Value="0" />
-            <Modifier Name="fetish:Lolita" Value="10" />
         </Modifiers>
         <Properties>
             <Setting Name="level-up:remove-chance" Value="5"/>
@@ -250,7 +246,6 @@
             <Modifier Name="fetish:Elegant" Value="-20" />
             <Modifier Name="fetish:Sexy" Value="20" />
             <Modifier Name="fetish:Freak" Value="30" />
-            <Modifier Name="fetish:Lolita" Value="-10" />
         </Modifiers>
         <Properties>
             <Setting Name="level-up:add-chance" Value="1"/>

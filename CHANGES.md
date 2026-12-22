@@ -5,6 +5,31 @@ Velvet Crown builds are converted when they are loaded.
 
 Implemented by Whoremaster (PRs #1-#5).
 
+## The review of 22 December: bugs fixed
+An unbiased review of the code and the mechanics (simulated games of two years, the tests under AddressSanitizer) found
+these bugs. No number of the balance is changed; two things feel different because a bug is gone: a theft can meet
+guards, and a clinic of nurses earns less.
+* **The clinic.** What a nurse earned was paid twice, once to the clinic and again with her pay; it also reported her
+  shift twice.
+* **Thefts.** A grand theft never met the guards of the place, so it always succeeded unless a rival protected it. The
+  chance that a rival guards a target of a grand or petty theft was at least 40% or 25% instead of at most. The report
+  of the fight always told of an easy win.
+* **Supplies of the gangs.** Potions are handed out even when there are no nets in store. The automatic restocking buys
+  only what the player can pay for; without gold it was free.
+* **The week's profit** in the messages is the change of the player's gold, with taxes, fines and what the gangs brought.
+* **The farm** shows the sales of its marketer in its own accounts.
+* **Runaways.** A gang sent to catch runaways when there are none says that it had a quiet week; it claimed to have gone
+  kidnapping.
+* **Loading.** Whether the rivals still leave the player alone is worked out again after loading. An uninitialised value
+  in the building shift is set.
+* **The casting** script set her love for the player with a wrong call, which would have stopped it with an error.
+* **No references to minors.** The trait "Lolita", the customers' taste for it, twelve items, and texts in the scripts,
+  jobs and items are gone or reworded. Every age range in the girl templates and scripts starts at 18 (the game already
+  raised younger girls to 18). Old saves load; the trait is left out. Image files named `schoolgirl.*` are no longer
+  recognised. A test keeps the words out of the data.
+
+Left as it was: loading lowers a few skills that are above the cap (94 becomes 90).
+
 ## Rebuild, stage 1: clean-up
 * **Version and saves.** The game is Velvet Crown 1.0 alpha (`project(WM VERSION 1.0.0)`); the log says which
   WhoreMaster it is based on. Saves get `SaveFormat="1"`; a save without it (7.2.2 or an older Velvet Crown) is

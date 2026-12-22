@@ -510,6 +510,7 @@ void cGame::NextWeek()
     g_LogFile.info("turn", "Start processing next week");
     // stage 5d: the town as it stood, to tell the player at the end of the week what he won or lost
     const rule::sSnapshot rule_before = rule::snapshot();
+    const long gold_before = gold().ival();
     gang_manager().GangStartOfShift();
 
     auto parallel_buildings = [&](auto&& f){
@@ -610,24 +611,6 @@ void cGame::NextWeek()
         push_message(ss.str(), COLOR_POSITIVE);
     }
 
-    ss.str("");
-    long totalProfit = gold().total_profit();
-    if (totalProfit < 0)
-    {
-        ss << "Your brothel had an overall deficit of " << -totalProfit << " gold.";
-        push_message(ss.str(), COLOR_WARNING);
-    }
-    else if (totalProfit > 0)
-    {
-        ss << "You made a overall profit of " << totalProfit << " gold.";
-        push_message(ss.str(), COLOR_POSITIVE);
-    }
-    else
-    {
-        ss << "You are breaking even (made as much money as you spent)";
-        push_message(ss.str(), COLOR_EMPHASIS);
-    }
-
     // Stage 2a: a second brothel no longer loses security for too few extorted businesses; the town sells no more
     // brothels, and those you have do not depend on your gangs.
 
@@ -666,6 +649,16 @@ void cGame::NextWeek()
     // update the players gold
     g_LogFile.info("turn", "Update Gold");
     gold().week_end();
+
+    // the change of the player's gold over the whole week: with the taxes, the fines and what the gangs brought
+    const long totalProfit = gold().ival() - gold_before;
+    if (totalProfit < 0) {
+        push_message("You had an overall deficit of " + std::to_string(-totalProfit) + " gold.", COLOR_WARNING);
+    } else if (totalProfit > 0) {
+        push_message("You made an overall profit of " + std::to_string(totalProfit) + " gold.", COLOR_POSITIVE);
+    } else {
+        push_message("You are breaking even (made as much money as you spent)", COLOR_EMPHASIS);
+    }
 
     // stage 5d: the districts he won or lost, the rivals he beat
     for (const auto& line : rule::news(rule_before, rule::snapshot())) push_message(line, COLOR_EMPHASIS);
