@@ -74,7 +74,7 @@ static static_brothel_data brothel_data[] = {
         { 15000, 0, 20, 200, "Arena.png", BuildingType::ARENA },
         { 20000, 0, 20, 200, "Movies.jpg", BuildingType::THEATRE },
         { 15000, 0, 20, 200, "Clinic.jpg", BuildingType::CLINIC },
-        // stage 2a: the school and the workshop stand on the last two brothel lots; no art of their own yet
+        // stage 2a: the school and the workshop; stage 6b: on lots of their own, with placeholder art
         { 10000, 0, 20, 200, "Brothel6.jpg", BuildingType::SCHOOL },
         { 10000, 0, 20, 200, "Brothel5.jpg", BuildingType::WORKSHOP }
 };
@@ -140,7 +140,8 @@ namespace {
 
     /// The slot in brothel_data of a lot where the town sells a building, -1 for the others.
     int slot_of(const std::string& lot) {
-        static const char* const LOTS[] = {"centre", "farm", "arena", "studio", "clinic", "brothel_7", "brothel_6"};
+        // stage 6b: the school and the workshop on lots of their own
+        static const char* const LOTS[] = {"centre", "farm", "arena", "studio", "clinic", "school", "workshop"};
         for (int i = 0; i < (int)(sizeof(LOTS) / sizeof(LOTS[0])); ++i) {
             if (lot == LOTS[i]) return i;
         }
@@ -267,6 +268,7 @@ void cScreenTown::update_viewport()
         m_Map = std::make_unique<cTownMap>(window_manager().GetTheme().get_image("TownMap", "town_map.xml"));
         m_Map->SetCallbacks([this](const sTownLot& lot) { return lot_info(lot); },
                             [this](const sTownLot& lot, int act) { on_lot_action(lot, act); });
+        m_Map->SetKeyCallback([this]() { return district_key(); });
     }
     const CGraphics& gfx = window_manager().GetGraphics();
     // the map fills the screen below the HUD
@@ -467,6 +469,27 @@ namespace {
 }
 
 namespace {
+    const sColor NOBODY{0x8A, 0x84, 0x94};
+
+    /// Stage 6b: the colour of a rival in the Districts overlay. It belongs to the lot, so that it stays when another
+    /// rival takes the lot over; none is the gold of "yours" or the blue of "for sale", and they differ in lightness
+    /// as well as in hue (the Okabe-Ito colours that a colour-blind player tells apart best).
+    sColor rival_color(const std::string& lot) {
+        if (lot == "brothel_2") return sColor{0xD5, 0x5E, 0x00};    // vermillion
+        if (lot == "brothel_3") return sColor{0x00, 0x9E, 0x73};    // bluish green
+        if (lot == "brothel_4") return sColor{0xCC, 0x79, 0xA7};    // reddish purple
+        if (lot == "brothel_5") return sColor{0x6A, 0x4C, 0x9C};    // violet
+        return sColor{0xC0, 0xC0, 0xC0};
+    }
+
+    /// Stage 6b: what a district's brothels see of their guests, e.g. "More rich (+10)", or "" for none.
+    std::string guest_text(districts::EDistrict district) {
+        const int shift = districts::data(district).GuestShift;
+        if (shift > 0) return "More rich (+" + std::to_string(shift) + ")";
+        if (shift < 0) return "More poor (+" + std::to_string(-shift) + ")";
+        return {};
+    }
+
     /// Stage 3c: the card of a district: who holds what there, what a business pays, and the extortion.
     sTownLotInfo district_info(districts::EDistrict district) {
         using districts::EDistrict;
@@ -484,32 +507,46 @@ namespace {
             case EDistrict::MARKET:      info.medallion = "shop"; break;
             case EDistrict::UPPER_TOWN:  info.medallion = "town_hall"; break;
             case EDistrict::LOWER_TOWN:  info.medallion = "city_gate"; break;
+            case EDistrict::HARBOUR:     info.medallion = "slave_market"; break;
         }
         info.title = data.Name;
         info.type = "District";
         info.status = target ? "Your gangs extort here" : "";
         info.marked = target;
         info.lock_text = districts::control_text(district);
+        // stage 6b: five districts, a rival's brothel in each but Rose Street
         switch (district) {
             case EDistrict::ROSE_STREET:
-                info.description = "The brothel street, where all the brothels stand. Whoever holds more than half of "
-                                   "a district gets its brothels' guests: 10% more for their own, 10% fewer for the "
+                info.description = "The pleasure quarter, home of the Golden Rose. Whoever holds more than half of a "
+                                   "district gets its brothels' guests: 10% more for their own, 10% fewer for the "
                                    "others'.";
                 break;
             case EDistrict::MARKET:
-                info.description = "Shops, the bank and the casino. Plain businesses: they pay 10 gold a week, and only "
-                                   "the guard minds the rackets.";
+                info.description = "Shops, the temple, the moneylender and the casino. Plain businesses: they pay 10 "
+                                   "gold a week, and only the guard minds the rackets.";
                 break;
             case EDistrict::UPPER_TOWN:
                 info.description = "The city hall and the rich. A business pays twice as much, but the guard notices "
                                    "twice as much, and the nobility minds: a point a week for every 25 businesses you "
-                                   "hold here.";
+                                   "hold here. Its brothels get more rich guests.";
                 break;
             case EDistrict::LOWER_TOWN:
-                info.description = "The prison, the slave market and the poor. A business pays half, and the guard "
-                                   "notices half. Whoever holds more than half of it gets its poor: your recruiting "
-                                   "gangs find 2 more men.";
+                info.description = "The city gate, the prison, the workshops and the poor. A business pays half, and "
+                                   "the guard notices half. Whoever holds more than half of it gets its poor: your "
+                                   "recruiting gangs find 2 more men. Its brothels get more poor guests.";
                 break;
+            case EDistrict::HARBOUR:
+                info.description = "The docks and the slave market by the river: sailors, dockers and smugglers. A "
+                                   "business pays 10 gold a week, and only the guard minds the rackets.";
+                break;
+        }
+        // stage 6b: its colour in the Districts overlay, by who holds most of it
+        if (districts::player_majority(district)) info.tint = BRASS;
+        else info.tint = NOBODY;
+        for (const auto& rival : g_Game->rivals().GetRivals()) {
+            if (districts::at(rival->m_Businesses, district) >= districts::majority(district)) {
+                info.tint = rival_color(rival->m_Lot);
+            }
         }
 
         const int size = data.Businesses;
@@ -531,6 +568,8 @@ namespace {
                  data.SuspicionPercent > 100 ? "Twice as much" : (data.SuspicionPercent < 100 ? "Half as much" : "As usual"),
                  data.SuspicionPercent > 100 ? WARNING : TEXT_100);
         add_fact("Majority", std::to_string(districts::majority(district)) + " businesses");
+        const std::string guests = guest_text(district);
+        if (!guests.empty()) add_fact("Brothel guests", guests);
 
         info.actions.push_back(action(ACT_EXTORT_HERE, target ? "Your gangs extort here" : "Extort here", "Enter",
                                       SDLK_1, !target));
@@ -547,8 +586,22 @@ sTownLotInfo cScreenTown::lot_info(const sTownLot& lot) const
     // and the district of every building in the town
     if (info.state != ETownLotState::HIDDEN && districts::of_lot(lot.name, district)) {
         info.facts.push_back(sTownFact{"District", districts::name(district), TEXT_100});
+        // stage 6b: a brothel in Upper or Lower Town gets other guests
+        const std::string guests = guest_text(district);
+        if (lot.kind == ETownLotKind::BROTHEL && !guests.empty()) {
+            info.facts.push_back(sTownFact{"Guests", guests, TEXT_100});
+        }
     }
     return info;
+}
+
+std::vector<sTownKeyEntry> cScreenTown::district_key() const
+{
+    // stage 6b: the key of the Districts overlay: the player, the rivals by their lots, and nobody
+    std::vector<sTownKeyEntry> key{{BRASS, "You"}};
+    for (const auto& rival : g_Game->rivals().GetRivals()) key.push_back({rival_color(rival->m_Lot), rival->m_Name});
+    key.push_back({NOBODY, "Nobody"});
+    return key;
 }
 
 sTownLotInfo cScreenTown::building_info(const sTownLot& lot) const
@@ -696,6 +749,10 @@ sTownLotInfo cScreenTown::building_info(const sTownLot& lot) const
              "a bribe each week wins the guard over and makes the raids rarer."},
             {"city_gate", "City Gate", "b-gate", "city_gate", "Walk around town",
              "Walk around town once a week. You may meet a girl who wants to work for you."},
+            // stage 6b: no art of its own yet, so the icon and the medallion of the town hall
+            {"temple", "Temple", "b-mayor", "town_hall", "Give 50",
+             "The priests judge everyone in town by their deeds and preach against the worst: their guests stay away. "
+             "A gift to the temple wins the church over, once a week."},
     };
     for (const auto& place : places) {
         if (lot.name != place.lot) continue;
@@ -764,18 +821,40 @@ sTownLotInfo cScreenTown::building_info(const sTownLot& lot) const
             }
             info.actions.push_back(action(ACT_BRIBE, place.action, "Enter", SDLK_1));
             info.actions.push_back(action(ACT_STOP_BRIBES, "Stop bribes", "2", SDLK_2, bribes > 0));
-            // the temple (stage 2a), instead of the charity of the community centre
-            // the church first, so that the temple's long value has the right column to itself
+        } else if (lot.name == "temple") {
+            // stage 6b: the temple has a building of its own on the market square; the donations and the church's
+            // standing moved here from the town hall, the rules did not change
             const bool can_donate = g_Game->CanDonateToTemple();
+            const int church = g_Game->factions().standing(factions::EFaction::CHURCH);
             add_faction_fact(factions::EFaction::CHURCH);
-            add_fact("Temple", can_donate ? "No donation this week" : "You gave this week", can_donate ? TEXT_100 : GAIN);
+            add_fact("Donation", can_donate ? "None this week" : "You gave this week", can_donate ? TEXT_100 : GAIN);
+            // who the priests preach against now: anyone whose deeds turned the church hostile, the player too
+            std::string preached;
+            if (factions::sermon_percent(church) > 0) preached = "you";
+            for (const auto& rival : g_Game->rivals().GetRivals()) {
+                if (church::sermon_percent(*rival) <= 0) continue;
+                preached += (preached.empty() ? "" : ", ") + rival->m_Name;
+            }
+            add_fact("Sermons against", preached.empty() ? "Nobody" : preached, preached.empty() ? TEXT_100 : WARNING);
+            info.status = preached.empty() ? "The priests preach peace" : "The priests preach against " + preached;
+            // the church's standing with every rival, as on the rival's own card
+            info.list_title = g_Game->rivals().GetRivals().empty() ? "" : "The church and your rivals";
+            for (const auto& rival : g_Game->rivals().GetRivals()) {
+                const int standing = church::standing(*rival);
+                sColor color = TEXT_100;
+                switch (factions::tier_of(standing)) {
+                    case factions::ETier::ALLY:
+                    case factions::ETier::FAVOURABLE: color = GAIN; break;
+                    case factions::ETier::HOSTILE: color = WARNING; break;
+                    case factions::ETier::ENEMY: color = LOSS; break;
+                    default: break;
+                }
+                info.list.push_back(sTownFact{rival->m_Name, church::text(*rival), color});
+            }
             const long on_hand = g_Game->gold().ival();
-            info.actions.push_back(action(ACT_DONATE_50, "Temple: give 50", "3", SDLK_3,
-                                          can_donate && on_hand >= 50));
-            info.actions.push_back(action(ACT_DONATE_200, "Temple: give 200", "4", SDLK_4,
-                                          can_donate && on_hand >= 200));
-            info.actions.push_back(action(ACT_DONATE_500, "Temple: give 500", "5", SDLK_5,
-                                          can_donate && on_hand >= 500));
+            info.actions.push_back(action(ACT_DONATE_50, "Give 50", "Enter", SDLK_1, can_donate && on_hand >= 50));
+            info.actions.push_back(action(ACT_DONATE_200, "Give 200", "2", SDLK_2, can_donate && on_hand >= 200));
+            info.actions.push_back(action(ACT_DONATE_500, "Give 500", "3", SDLK_3, can_donate && on_hand >= 500));
         } else if (lot.name == "slave_market") {
             // stage 2c: papers for the slaves you branded yourself
             const auto illegal = law::illegal_slaves();

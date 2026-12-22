@@ -136,7 +136,7 @@ public:
     int closed_weeks() const { return m_ClosedWeeks; }
     void close_for(int weeks) { m_ClosedWeeks = std::max(m_ClosedWeeks, weeks); }
 
-    /// Stage R2: the class of a brothel (the other buildings stay harbour dives, which changes nothing for them) and
+    /// Stage R2: the class of a brothel (the other buildings stay dives, which changes nothing for them) and
     /// its equipment, both bought once; see Establishment.h.
     establishment::EClass brothel_class() const { return m_Class; }
     void set_brothel_class(establishment::EClass c) { m_Class = c; }

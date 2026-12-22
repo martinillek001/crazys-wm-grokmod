@@ -34,6 +34,10 @@ namespace {
     /// The major version that WhoreMaster 7.2.2 and Velvet Crown before 1.0 wrote; their saves have no format number.
     constexpr int LEGACY_MAJOR_VERSION = 7;
 
+    /// The businesses of the districts as stage 3c made them (Rose Street, the Market, Upper Town, Lower Town), before
+    /// stage 6b cut the Harbour out of the Market and Lower Town.
+    const districts::Counts STAGE_3C_SIZES = {40, 80, 50, 80, 0};
+
     /// One step of the converter: turns a save of format N into format N + 1 and notes what the player should know.
     using step_fn = std::function<void(tinyxml2::XMLElement& root, std::vector<std::string>& notes)>;
 
@@ -364,7 +368,7 @@ namespace {
             }
         }
         if (any_brothel) {
-            notes.push_back("Brothels now have a class: yours are harbour dives. A townhouse and a noble salon bring "
+            notes.push_back("Brothels now have a class: yours are dives. A townhouse and a noble salon bring "
                             "richer customers who can pay for your best girls; buy their licence in the building "
                             "setup.");
         }
@@ -382,6 +386,22 @@ namespace {
     /// are dropped (the player's decision) and the game puts new ones on the free lots of the brothel street when it
     /// loads (`cRivalManager::after_load`).
     void to_rivals_on_the_map(tinyxml2::XMLElement& root, std::vector<std::string>& notes) {
+        // the lots as stage 3a gave them: seven brothel lots, the workshop and the school on the last two of them
+        // (step 11 -> 12 moves them to the town of stage 6b)
+        auto stage_3a_lot = [](BuildingType type, const std::set<std::string>& taken) -> std::string {
+            auto first_free = [&](const std::vector<std::string>& lots) -> std::string {
+                for (const auto& lot : lots) {
+                    if (taken.count(lot) == 0) return lot;
+                }
+                return {};
+            };
+            switch (type) {
+                case BuildingType::BROTHEL:  return first_free(town_lots::stage_3a_brothel_lots());
+                case BuildingType::WORKSHOP: return first_free({"brothel_6"});
+                case BuildingType::SCHOOL:   return first_free({"brothel_7"});
+                default:                     return town_lots::default_lot(type, taken);
+            }
+        };
         std::set<std::string> taken;
         if (auto* buildings = root.FirstChildElement("Buildings")) {
             // brothels first: before stage 3a, the n-th brothel stood on the n-th lot of the brothel street, and the
@@ -396,7 +416,7 @@ namespace {
                         taken.insert(lot);
                         continue;
                     }
-                    const std::string lot = town_lots::default_lot(type, taken);
+                    const std::string lot = stage_3a_lot(type, taken);
                     if (lot.empty()) continue;
                     building->SetAttribute("Lot", lot.c_str());
                     taken.insert(lot);
@@ -466,24 +486,26 @@ namespace {
     /// districts by their sizes, so that nobody gains or loses any; the gangs extort in the Market, where a business
     /// pays and is noticed as before. A player with businesses is told.
     void to_districts(tinyxml2::XMLElement& root, std::vector<std::string>& notes) {
+        // the town of stage 3c, which had four districts; step 11 -> 12 cuts the Harbour out of it
+        const districts::Counts sizes = STAGE_3C_SIZES;
         std::vector<districts::Counts> rivals;
         std::vector<tinyxml2::XMLElement*> rival_elements;
         if (auto* manager = root.FirstChildElement("Rival_Manager")) {
             if (auto* list = manager->FirstChildElement("Rivals")) {
                 for (auto* rival = list->FirstChildElement("Rival"); rival; rival = rival->NextSiblingElement("Rival")) {
-                    rivals.push_back(districts::split(rival->IntAttribute("BusinessesExtort", 0)));
+                    rivals.push_back(districts::split(rival->IntAttribute("BusinessesExtort", 0), sizes));
                     rival_elements.push_back(rival);
                 }
             }
         }
         auto* gangs = root.FirstChildElement("Gang_Manager");
-        districts::Counts player = districts::split(gangs ? gangs->IntAttribute("BusinessesExtort", 0) : 0);
+        districts::Counts player = districts::split(gangs ? gangs->IntAttribute("BusinessesExtort", 0) : 0, sizes);
 
         // rounding district by district can put one too many into a district: the rivals' move first
         std::vector<districts::Counts*> pools;
         for (auto& counts : rivals) pools.push_back(&counts);
         pools.push_back(&player);
-        districts::settle(pools);
+        districts::settle(pools, sizes);
 
         for (std::size_t i = 0; i < rival_elements.size(); ++i) {
             rival_elements[i]->DeleteAttribute("BusinessesExtort");
@@ -653,6 +675,165 @@ namespace {
         }
     }
 
+    // ---- 11 -> 12 ----------------------------------------------------------------------------------------------------
+
+    /// The lot each class of brothel belongs on, the best first.
+    const char* const RIVAL_LOTS_BY_RANK[] = {"brothel_5", "brothel_4", "brothel_3", "brothel_2"};
+
+    /// 11 -> 12: stage 6b, the town of five districts.
+    ///  - The Harbour is cut out of the Market (80 -> 70) and Lower Town (80 -> 50): every holder hands it an eighth of
+    ///    his Market and three eighths of his Lower Town, so that nobody loses a business.
+    ///  - The brothels on the rival lots (the rivals' and those the player took over) swap lots so that the class fits
+    ///    the district: the salon to brothel_5 (Upper Town), the townhouse to brothel_4 (the Market), the dives to
+    ///    brothel_3 (the Harbour) and brothel_2 (Lower Town). Where the classes do not fit (two salons, say), the
+    ///    higher class gets the better lot, then the one with more rooms. A brothel keeps its rooms.
+    ///  - The workshop and the school move to lots of their own. The two brothel lots they stood on are gone from the
+    ///    map (Martin's decision: the town sells no brothels); a brothel of the player still on one of them (a game
+    ///    from before stage 2a) moves to a free rival lot, else it stays off the map.
+    ///  - The fear stays in the districts that existed; the Harbour starts at none.
+    void to_five_districts(tinyxml2::XMLElement& root, std::vector<std::string>& notes) {
+        using districts::EDistrict;
+        // the businesses: an eighth of the Market and three eighths of Lower Town, rounded, to the Harbour
+        std::vector<tinyxml2::XMLElement*> holders;
+        auto* gangs = root.FirstChildElement("Gang_Manager");
+        auto* manager = root.FirstChildElement("Rival_Manager");
+        auto* rival_list = manager ? manager->FirstChildElement("Rivals") : nullptr;
+        for (auto* rival = rival_list ? rival_list->FirstChildElement("Rival") : nullptr; rival;
+             rival = rival->NextSiblingElement("Rival")) {
+            holders.push_back(rival);
+        }
+        if (gangs) holders.push_back(gangs);
+        std::vector<districts::Counts> counts(holders.size());
+        std::vector<districts::Counts*> pools;
+        int player_moved = 0;
+        for (std::size_t i = 0; i < holders.size(); ++i) {
+            auto& c = counts[i];
+            districts::load_counts(*holders[i], "Businesses-", c);
+            const int market = districts::at(c, EDistrict::MARKET);
+            const int lower = districts::at(c, EDistrict::LOWER_TOWN);
+            const int from_market = (market * 10 + 40) / 80;
+            const int from_lower = (lower * 30 + 40) / 80;
+            districts::at(c, EDistrict::MARKET) -= from_market;
+            districts::at(c, EDistrict::LOWER_TOWN) -= from_lower;
+            districts::at(c, EDistrict::HARBOUR) += from_market + from_lower;
+            pools.push_back(&c);
+        }
+        // rounding up can put one too many into a district: the rivals' move first, as in step 7 -> 8
+        districts::settle(pools);
+        for (std::size_t i = 0; i < holders.size(); ++i) {
+            if (holders[i] == gangs) player_moved = districts::at(counts[i], EDistrict::HARBOUR);
+            districts::save_counts(*holders[i], "Businesses-", counts[i]);
+        }
+
+        // the brothels on the rival lots: the rivals' and the player's
+        struct sHolder {
+            tinyxml2::XMLElement* el;
+            bool rival;
+            int rank;           // the class, 0 a dive to 2 a salon
+            int rooms;
+            std::string lot;
+        };
+        std::vector<sHolder> brothels;
+        const auto& rival_lots = town_lots::rival_lots();
+        auto on_rival_lot = [&](const char* lot) {
+            return lot && std::find(rival_lots.begin(), rival_lots.end(), lot) != rival_lots.end();
+        };
+        for (auto* rival = rival_list ? rival_list->FirstChildElement("Rival") : nullptr; rival;
+             rival = rival->NextSiblingElement("Rival")) {
+            const char* lot = rival->Attribute("Lot");
+            if (!on_rival_lot(lot)) continue;
+            // the rooms went with the lot when the rival came; it keeps them now
+            const int rooms = rival->IntAttribute("Rooms", town_lots::brothel_lot(lot).Rooms);
+            rival->SetAttribute("Rooms", rooms);
+            brothels.push_back({rival, true, rival->IntAttribute("Class", 0), rooms, lot});
+        }
+        auto* buildings = root.FirstChildElement("Buildings");
+        std::vector<tinyxml2::XMLElement*> stranded;    // the player's brothels on the two lots that are gone
+        std::vector<std::string> moved_buildings;
+        for (auto* building = buildings ? buildings->FirstChildElement() : nullptr; building;
+             building = building->NextSiblingElement()) {
+            BuildingType type;
+            if (!town_lots::type_of_element(building->Name(), type)) continue;
+            const char* lot = building->Attribute("Lot");
+            const std::string name = building->Attribute("Name") ? building->Attribute("Name") : building->Name();
+            if (type == BuildingType::WORKSHOP || type == BuildingType::SCHOOL) {
+                const char* own = type == BuildingType::WORKSHOP ? "workshop" : "school";
+                if (!lot || std::string(lot) != own) {
+                    building->SetAttribute("Lot", own);
+                    moved_buildings.push_back(name);
+                }
+                continue;
+            }
+            if (type != BuildingType::BROTHEL || !lot) continue;
+            if (on_rival_lot(lot)) {
+                brothels.push_back({building, false, building->IntAttribute("Class", 0),
+                                    building->IntAttribute("NumRooms", 0), lot});
+            } else if (std::string(lot) == "brothel_6" || std::string(lot) == "brothel_7") {
+                stranded.push_back(building);
+            }
+        }
+        // the higher class first, then more rooms, then the rivals before the player (they had the lot first)
+        std::stable_sort(brothels.begin(), brothels.end(), [](const sHolder& a, const sHolder& b) {
+            if (a.rank != b.rank) return a.rank > b.rank;
+            return a.rooms > b.rooms;
+        });
+        std::set<std::string> given;
+        auto best_free = [&](int rank, const std::string& own = {}) -> std::string {
+            // its own lot if that fits its class (two dives do not swap), else a lot of its class, else the best left
+            if (!own.empty() && given.count(own) == 0 && static_cast<int>(town_lots::class_of_lot(own)) == rank) {
+                return own;
+            }
+            for (const char* lot : RIVAL_LOTS_BY_RANK) {
+                if (given.count(lot) == 0 && static_cast<int>(town_lots::class_of_lot(lot)) == rank) return lot;
+            }
+            for (const char* lot : RIVAL_LOTS_BY_RANK) {
+                if (given.count(lot) == 0) return lot;
+            }
+            return {};
+        };
+        int rivals_moved = 0;
+        for (auto& b : brothels) {
+            const std::string lot = best_free(b.rank, b.lot);
+            given.insert(lot);
+            if (lot != b.lot) {
+                b.el->SetAttribute("Lot", lot.c_str());
+                if (b.rival) ++rivals_moved;
+                else moved_buildings.push_back(b.el->Attribute("Name") ? b.el->Attribute("Name") : "Your brothel");
+            }
+        }
+        // a brothel of the player on a lot that is gone takes a free rival lot, if one is left
+        int off_map = 0;
+        for (auto* building : stranded) {
+            const std::string lot = best_free(building->IntAttribute("Class", 0));
+            if (lot.empty()) {
+                ++off_map;
+                continue;
+            }
+            given.insert(lot);
+            building->SetAttribute("Lot", lot.c_str());
+            moved_buildings.push_back(building->Attribute("Name") ? building->Attribute("Name") : "Your brothel");
+        }
+
+        // nothing the player would notice (a new game saved before its first week, say): no note
+        if (player_moved <= 0 && rivals_moved <= 0 && moved_buildings.empty() && off_map <= 0) return;
+        std::string note = "The town now has five districts: the Harbour, by the river, was cut out of the Market and "
+                           "Lower Town.";
+        if (player_moved > 0) {
+            note += " " + std::to_string(player_moved) + " of your businesses there now count in the Harbour.";
+        }
+        if (rivals_moved > 0) note += " Every rival now keeps its brothel in the district that fits its class.";
+        if (!moved_buildings.empty()) {
+            note += " " + list_of(moved_buildings) +
+                    (moved_buildings.size() == 1 ? " stands on a new lot." : " stand on new lots.");
+        }
+        if (off_map > 0) {
+            note += " The old brothel lots of Rose Street are gone: " + std::to_string(off_map) +
+                    (off_map == 1 ? " brothel of yours stands" : " brothels of yours stand") +
+                    " off the map; reach them from the other screens.";
+        }
+        notes.push_back(note);
+    }
+
     /// The steps, in order: STEPS[n] turns format n into format n + 1. Add a step whenever CURRENT is raised.
     const std::vector<step_fn>& steps() {
         static const std::vector<step_fn> list = {
@@ -667,6 +848,7 @@ namespace {
                 to_diplomacy,
                 to_theatre,
                 to_real_rival_girls,
+                to_five_districts,
         };
         return list;
     }

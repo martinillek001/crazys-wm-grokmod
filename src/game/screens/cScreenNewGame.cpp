@@ -74,7 +74,8 @@ void cScreenNewGame::update_rivals()
     for (int i = 0; i < diplomacy::STARTING_RIVALS; ++i) {
         cButton* button = GetButton(rival_button(i));
         if (!button) continue;
-        const std::string house = establishment::class_data(cRivalManager::starting_class(i)).Name;
+        // stage 6b: the house with its district, so that the two dives can be told apart
+        const std::string house = cRivalManager::starting_house(i);
         const auto* character = rivals.starting_character(i);
         button->SetLabel(house + ": " + (character ? diplomacy::name(*character) : "Random"), button->GetIcon(),
                          button->GetStyle());

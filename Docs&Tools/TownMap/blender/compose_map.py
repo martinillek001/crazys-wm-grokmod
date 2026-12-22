@@ -12,9 +12,9 @@ import sys
 
 from PIL import Image, ImageDraw, ImageFont
 
-# demo state: the player owns the Golden Rose and his house, the next brothel lot and the free buildings are for sale,
-# the rivals run their brothels (no aura: they cannot be bought), the last brothel lot is not open yet
-STATE = {"golden_rose": "owned", "player_house": "owned", "brothel_6": "free", "brothel_7": None,
+# demo state: the player owns the Golden Rose and the house, the free buildings are for sale, the rivals run their
+# brothels (no aura: they cannot be bought)
+STATE = {"golden_rose": "owned", "player_house": "owned",
          "arena": "free", "centre": "free", "studio": "free", "clinic": "free", "farm": "free",
          "workshop": "free", "school": "free"}
 # one light tint per district, only so that the preview tells them apart; the game tints them by who holds them

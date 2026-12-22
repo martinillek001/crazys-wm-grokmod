@@ -6,12 +6,15 @@
  */
 
 #include "Districts.h"
+#include <chrono>
 #include <cmath>
 #include <cstdlib>
+#include <filesystem>
 #include <fstream>
 #include <memory>
 #include <string>
 #include <SDL.h>
+#include <SDL_image.h>
 #include "doctest.h"
 #include "IGame.h"
 #include "Factions.h"
@@ -52,17 +55,22 @@ namespace {
 
 TEST_CASE("the town map layout") {
     sTownMapLayout layout = load_town_map_layout(LAYOUT);
-    CHECK(layout.width == 4960);
-    CHECK(layout.height == 2720);
+    // stage 6b: the town of five districts (the temporary map of stage 6a)
+    CHECK(layout.width == 8000);
+    CHECK(layout.height == 4240);
     CHECK(layout.rows * layout.tile_size >= layout.height);
     CHECK(layout.cols * layout.tile_size >= layout.width);
-    // stage 3c: 19 buildings and the labels of the 4 districts
-    REQUIRE(layout.lots.size() == 23);
+    CHECK(layout.half_rows * layout.tile_size * 2 >= layout.height);
+    CHECK(layout.half_cols * layout.tile_size * 2 >= layout.width);
+    // 20 buildings and the 5 districts; the two further brothel lots of Rose Street are gone
+    REQUIRE(layout.lots.size() == 25);
+    CHECK(layout.index_of("brothel_6") < 0);
+    CHECK(layout.index_of("brothel_7") < 0);
 
-    // every place of the old town screen has its building
-    for (const char* name : {"golden_rose", "brothel_2", "brothel_3", "brothel_4", "brothel_5", "brothel_6", "brothel_7",
-                             "centre", "farm", "arena", "studio", "clinic", "player_house", "shop", "slave_market",
-                             "town_hall", "bank", "prison", "city_gate"}) {
+    // every place of the town has its building
+    for (const char* name : {"golden_rose", "brothel_2", "brothel_3", "brothel_4", "brothel_5", "centre", "farm",
+                             "arena", "studio", "clinic", "player_house", "shop", "slave_market", "town_hall", "bank",
+                             "prison", "city_gate", "temple", "workshop", "school"}) {
         CAPTURE(name);
         int index = layout.index_of(name);
         REQUIRE(index >= 0);
@@ -76,14 +84,41 @@ TEST_CASE("the town map layout") {
         // the plot is around the point where the building stands
         CHECK(point_in_polygon(lot.polygon, lot.x, lot.y + 20));
     }
-    // stage 3c: the labels of the districts have no building
-    for (const char* name : {"district_rose", "district_market", "district_upper", "district_lower"}) {
+    // stage 6b: the districts are areas without a building; the name stands inside, and every building is in the
+    // district that the rules give it (districts::of_lot), the farm outside the walls in none
+    for (const char* name : {"district_rose", "district_market", "district_upper", "district_lower",
+                             "district_harbour"}) {
         CAPTURE(name);
         const int index = layout.index_of(name);
         REQUIRE(index >= 0);
-        CHECK(layout.lots[index].kind == ETownLotKind::DISTRICT);
+        const sTownLot& area = layout.lots[index];
+        CHECK(area.kind == ETownLotKind::DISTRICT);
+        CHECK(area.polygon.size() >= 3);
+        CHECK(point_in_polygon(area.polygon, area.x, area.y));
         districts::EDistrict district;
         CHECK(districts::of_label(name, district));
+    }
+    for (const auto& lot : layout.lots) {
+        if (lot.kind == ETownLotKind::DISTRICT) continue;
+        CAPTURE(lot.name);
+        districts::EDistrict district;
+        const bool in_one = districts::of_lot(lot.name, district);
+        CHECK(in_one == (lot.name != "farm"));
+        if (!in_one) continue;
+        const int index = layout.index_of(std::string("district_") + districts::data(district).Key);
+        REQUIRE(index >= 0);
+        CHECK(point_in_polygon(layout.lots[index].polygon, lot.x, lot.y));
+    }
+    // stage 6b: the decor: houses and trees in front of the lots, in drawing order, each with its picture
+    REQUIRE_FALSE(layout.decor.empty());
+    for (std::size_t i = 0; i < layout.decor.size(); ++i) {
+        const sTownDecor& decor = layout.decor[i];
+        CAPTURE(decor.sprite);
+        CHECK(file_exists("Resources/Themes/Default/TownMap/decor_" + decor.sprite + ".png"));
+        CHECK(decor.scale > 0.5f);
+        CHECK(decor.x > 0);
+        CHECK(decor.x < layout.width);
+        if (i > 0) CHECK(layout.decor[i - 1].sort_y <= decor.sort_y);
     }
     CHECK(layout.lots[layout.index_of("bank")].kind == ETownLotKind::SERVICE);
     CHECK(layout.lots[layout.index_of("brothel_2")].kind == ETownLotKind::BROTHEL);
@@ -128,8 +163,8 @@ TEST_CASE("the town map camera") {
     camera.SetZoomLimits(0.3f, 1.0f);
     camera.SetViewport(SDL_Rect{0, 56, 1920, 1024});
 
-    // it never shows anything beyond the map
-    CHECK(camera.min_zoom() == doctest::Approx(1920.f / 4960.f));
+    // the smallest zoom shows the whole map (stage 6b), and no zoom shows more than it needs to
+    CHECK(camera.min_zoom() == doctest::Approx(1024.f / 2720.f));
     camera.ZoomAt(0.1f, 960, 500, 0);
     CHECK(camera.zoom() == doctest::Approx(camera.min_zoom()));
     camera.ZoomAt(5.f, 960, 500, 0);
@@ -202,7 +237,7 @@ namespace {
 
     /// A game with a brothel and the house, the interface, the HUD and the real town screen.
     struct sTownUi {
-        sTownUi() {
+        explicit sTownUi(int width = 1920, int height = 1080) {
             previous = std::move(g_Game);
             g_Game = IGame::CreateGame();
             sink = std::make_shared<sSilentSink>();
@@ -217,7 +252,7 @@ namespace {
 
             SDL_setenv("SDL_VIDEODRIVER", "dummy", 1);
             SDL_setenv("SDL_AUDIODRIVER", "dummy", 1);
-            if (!gfx.InitGraphics("test", 1920, 1080, false)) return;
+            if (!gfx.InitGraphics("test", width, height, false)) return;
             auto theme = std::make_unique<cTheme>();
             theme->load("Default");
             gfx.SetTheme(*theme);
@@ -333,7 +368,7 @@ TEST_CASE("the town map shows who owns what") {
     sTownUi ui;
     if (!ui.ok) return;
     REQUIRE(ui.map().IsLoaded());
-    REQUIRE(ui.map().layout().lots.size() == 23);
+    REQUIRE(ui.map().layout().lots.size() == 25);
 
     // the map fills the screen below the HUD and starts with the whole town
     const SDL_Rect& vp = ui.map().camera().viewport();
@@ -358,12 +393,12 @@ TEST_CASE("the town map shows who owns what") {
     // stage 2a: the town sells no more brothels
     CHECK(info("brothel_2").state == ETownLotState::HIDDEN);
     CHECK(info("brothel_3").state == ETownLotState::HIDDEN);
-    // the last two brothel lots hold the workshop and the school
+    // stage 6b: the workshop and the school on lots of their own
     CHECK(info("brothel_5").state == ETownLotState::HIDDEN);
-    CHECK(info("brothel_6").title == "Workshop");
-    CHECK(info("brothel_7").title == "Courtesan School");
-    CHECK(info("brothel_6").state != ETownLotState::HIDDEN);
-    CHECK(info("brothel_7").state != ETownLotState::HIDDEN);
+    CHECK(info("workshop").title == "Workshop");
+    CHECK(info("school").title == "Courtesan School");
+    CHECK(info("workshop").state != ETownLotState::HIDDEN);
+    CHECK(info("school").state != ETownLotState::HIDDEN);
     CHECK(info("bank").state == ETownLotState::SERVICE);
     CHECK(info("city_gate").state == ETownLotState::SERVICE);
     CHECK(info("city_gate").badges.size() == 1);
@@ -382,9 +417,9 @@ TEST_CASE("the town map shows who owns what") {
         CHECK(info("studio").state == ETownLotState::FOR_SALE);
         CHECK(info("clinic").state == ETownLotState::FOR_SALE);
         CHECK(info("brothel_2").state == ETownLotState::HIDDEN);
-        CHECK(info("brothel_6").state == ETownLotState::FOR_SALE);  // the workshop, 10,000
-        CHECK(info("brothel_7").state == ETownLotState::FOR_SALE);  // the school, 10,000
-        CHECK(info("brothel_7").price == "10,000");
+        CHECK(info("workshop").state == ETownLotState::FOR_SALE);   // 10,000
+        CHECK(info("school").state == ETownLotState::FOR_SALE);     // 10,000
+        CHECK(info("school").price == "10,000");
         CHECK(info("centre").actions.front().enabled);
     }
     SUBCASE("without the gold, a building is locked and says how much is missing") {
@@ -575,11 +610,11 @@ TEST_CASE("buying and visiting from the town map") {
         CHECK(ui.top() == "Town");
         ui.save("town_map_card_bought");
     }
-    SUBCASE("the school and the workshop are bought on the last two brothel lots, and managed there") {
+    SUBCASE("the school and the workshop are bought on their lots, and managed there") {
         g_Game->gold().misc_credit(20000);
         ui.town->init(false);
         const int gold = g_Game->gold().ival();
-        for (const char* lot : {"brothel_7", "brothel_6"}) {
+        for (const char* lot : {"school", "workshop"}) {
             ui.map().CenterOnLot(ui.lot(lot));
             ui.click(ui.on(lot));
             REQUIRE(ui.map().Selected() == ui.lot(lot));
@@ -588,10 +623,10 @@ TEST_CASE("buying and visiting from the town map") {
         CHECK(g_Game->buildings().num_buildings(BuildingType::SCHOOL) == 1);
         CHECK(g_Game->buildings().num_buildings(BuildingType::WORKSHOP) == 1);
         CHECK(g_Game->gold().ival() == gold - 20000);
-        CHECK(ui.map().info(ui.lot("brothel_7")).state == ETownLotState::OWNED);
-        CHECK(ui.map().info(ui.lot("brothel_7")).title == "Courtesan School");
-        CHECK(ui.map().info(ui.lot("brothel_6")).state == ETownLotState::OWNED);
-        CHECK(ui.map().info(ui.lot("brothel_6")).actions.front().label == "Manage");
+        CHECK(ui.map().info(ui.lot("school")).state == ETownLotState::OWNED);
+        CHECK(ui.map().info(ui.lot("school")).title == "Courtesan School");
+        CHECK(ui.map().info(ui.lot("workshop")).state == ETownLotState::OWNED);
+        CHECK(ui.map().info(ui.lot("workshop")).actions.front().label == "Manage");
     }
     SUBCASE("a double click on the bank asks how much to deposit") {
         ui.map().CenterOnLot(ui.lot("bank"));
@@ -722,7 +757,7 @@ TEST_CASE("stage 3a: rivals run brothels on the brothel street") {
             return std::string("<none>");
         };
         CHECK(fact("Stance") == "Revenge");
-        CHECK(card.description.find("Wants revenge for your sabotage in Rose Street: a gang comes for you each week "
+        CHECK(card.description.find("Wants revenge for your sabotage in the Harbour: a gang comes for you each week "
                                     "until you leave " + rival.m_Name + " alone for 8 weeks.") == 0);
         ui.save("town_map_card_rival_revenge");
     }
@@ -823,7 +858,7 @@ TEST_CASE("moving around the town map") {
     if (!ui.ok) return;
     cTownCamera& camera = ui.map().camera();
     camera.ZoomAt(0.75f, 960, 560, 0);
-    camera.CenterOn(2480, 1300);
+    ui.map().CenterOnLot(ui.lot("bank"));
 
     SUBCASE("dragging moves the map and opens no card") {
         float left = camera.left();
@@ -926,6 +961,8 @@ TEST_CASE("overlays show the numbers of your buildings") {
         ui.press(SDLK_v);
         ui.press(SDLK_v);
         CHECK(map.Overlay() == ETownOverlay::GIRLS);
+        ui.press(SDLK_v);
+        CHECK(map.Overlay() == ETownOverlay::DISTRICTS);
         ui.press(SDLK_v);
         CHECK(map.Overlay() == ETownOverlay::NAMES);
         ui.press(SDLK_v);
@@ -1160,10 +1197,11 @@ TEST_CASE("stage 3b: the prison is the guard's: its standing, the captain's brib
     ui.press(SDLK_3);
     CHECK(g_Game->factions().guard_bribe() == 0);
 
-    // the mayor's card shows the city hall
+    // the mayor's card shows the city hall; stage 6b: the church is the temple's
     ui.town->open_place("town_hall");
     CHECK(fact(ui.map().info(ui.lot("town_hall")), "City hall") == "Neutral 0");
-    CHECK(fact(ui.map().info(ui.lot("town_hall")), "Church") == "Neutral 0");
+    CHECK(fact(ui.map().info(ui.lot("town_hall")), "Church") == "<none>");
+    CHECK(fact(ui.map().info(ui.lot("temple")), "Church") == "Neutral 0");
 }
 
 TEST_CASE("F8 and F9 open the town with the card of the mayor or the bank") {
@@ -1185,7 +1223,7 @@ TEST_CASE("F8 and F9 open the town with the card of the mayor or the bank") {
 TEST_CASE("stage 3c: the districts on the map: their labels, their cards, and where the gangs extort") {
     sTownUi ui;
     if (!ui.ok) return;
-    g_Game->gang_manager().set_businesses(districts::Counts{0, 12, 0, 0});
+    g_Game->gang_manager().set_businesses(districts::Counts{0, 12, 0, 0, 0});
     ui.town->init(false);
     auto info = [&](const char* name) -> const sTownLotInfo& { return ui.map().info(ui.lot(name)); };
 
@@ -1193,7 +1231,9 @@ TEST_CASE("stage 3c: the districts on the map: their labels, their cards, and wh
     CHECK(info("district_upper").state == ETownLotState::SERVICE);
     CHECK(info("district_upper").title == "Upper Town");
     CHECK(info("district_upper").lock_text == "Yours 0 of 50");
-    CHECK(info("district_market").lock_text == "Yours 12 of 80");
+    CHECK(info("district_market").lock_text == "Yours 12 of 70");
+    CHECK(info("district_harbour").title == "Harbour");
+    CHECK(info("district_harbour").lock_text == "Yours 0 of 40");
     CHECK(info("district_market").marked);
     CHECK(info("district_market").status == "Your gangs extort here");
     REQUIRE(info("district_market").actions.size() == 1);
@@ -1203,7 +1243,11 @@ TEST_CASE("stage 3c: the districts on the map: their labels, their cards, and wh
     CHECK(info("district_upper").actions[0].label == "Extort here");
     CHECK(fact(info("district_upper"), "A business pays") == "20 gold a week");
     CHECK(fact(info("district_upper"), "The guard notices") == "Twice as much");
-    CHECK(fact(info("district_lower"), "Majority") == "41 businesses");
+    CHECK(fact(info("district_lower"), "Majority") == "26 businesses");
+    // stage 6b: the guests of the brothels in Upper and Lower Town
+    CHECK(fact(info("district_upper"), "Brothel guests") == "More rich (+10)");
+    CHECK(fact(info("district_lower"), "Brothel guests") == "More poor (+10)");
+    CHECK(fact(info("district_market"), "Brothel guests") == "<none>");
     // and the cards of the buildings say their district
     CHECK(fact(info("town_hall"), "District") == "Upper Town");
     CHECK(fact(info("bank"), "District") == "Market");
@@ -1226,4 +1270,215 @@ TEST_CASE("stage 3c: the districts on the map: their labels, their cards, and wh
     ui.click(ui.on("district_rose"));
     REQUIRE(ui.map().Selected() == ui.lot("district_rose"));
     ui.save("town_map_card_rose");
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+//  Stage 6b: the big map: the districts as areas, the Districts overlay, the decor and the tiles loaded on demand
+// ---------------------------------------------------------------------------------------------------------------------
+
+TEST_CASE("stage 6b: a district is an area: a click in it opens its card, a click on a building still wins") {
+    sTownUi ui;
+    if (!ui.ok) return;
+    cTownCamera& camera = ui.map().camera();
+    camera.ZoomAt(0.75f, 960, 560, 0);
+    const int market = ui.lot("district_market");
+    const int bank = ui.lot("bank");
+    REQUIRE(market >= 0);
+    ui.map().CenterOnLot(bank);
+    ui.draw();
+    // a point of the Market on the screen that no building and no name plate covers
+    SDL_Point ground{-1, -1};
+    const sTownLot& area = ui.map().layout().lots[market];
+    for (int y = 140; y < 1000 && ground.x < 0; y += 23) {
+        for (int x = 20; x < 1900; x += 29) {
+            SDL_FPoint p = camera.ToMap((float)x, (float)y);
+            if (point_in_polygon(area.polygon, p.x, p.y) && ui.map().LotAt(x, y) == market &&
+                !ui.map().CardContains(x, y)) {
+                ground = SDL_Point{x, y};
+                break;
+            }
+        }
+    }
+    REQUIRE(ground.x >= 0);
+    ui.move(ground.x, ground.y);
+    CHECK(ui.map().Hovered() == market);
+    ui.click(ground);
+    CHECK(ui.map().Selected() == market);
+    CHECK(ui.map().info(market).title == "Market");
+    ui.draw();
+    ui.save("town_map_district_area");
+    // the bank stands in the Market, and a click on it opens the bank
+    ui.map().CloseCard();
+    ui.click(ui.on("bank"));
+    CHECK(ui.map().Selected() == bank);
+}
+
+TEST_CASE("stage 6b: the Districts overlay tints each district by who holds it, with a key") {
+    sTownUi ui;
+    if (!ui.ok) return;
+    using districts::EDistrict;
+    auto& rivals = g_Game->rivals();
+    while (!rivals.GetRivals().empty()) rivals.RemoveRival(rivals.GetRivals().front().get());
+    cRival& lower = rivals.CreateRival(establishment::EClass::DIVE, "brothel_2", 6000, 0, 5, 0);
+    lower.m_Businesses = districts::Counts{};
+    districts::at(lower.m_Businesses, EDistrict::LOWER_TOWN) = districts::majority(EDistrict::LOWER_TOWN);
+    districts::Counts player{};
+    districts::at(player, EDistrict::MARKET) = districts::majority(EDistrict::MARKET);
+    g_Game->gang_manager().set_businesses(player);
+    ui.town->init(false);
+    auto tint = [&](const char* name) { return ui.map().info(ui.lot(name)).tint; };
+    auto same = [](const sColor& a, const sColor& b) { return a.r == b.r && a.g == b.g && a.b == b.b; };
+    // the player's gold, the rival's own colour, and grey for nobody
+    const auto& key = ui.map().DistrictKey();
+    REQUIRE(key.size() == 3);
+    CHECK(key[0].label == "You");
+    CHECK(key[1].label == lower.m_Name);
+    CHECK(key[2].label == "Nobody");
+    CHECK(same(tint("district_market"), key[0].color));
+    CHECK(same(tint("district_lower"), key[1].color));
+    CHECK(same(tint("district_harbour"), key[2].color));
+    CHECK(same(tint("district_upper"), key[2].color));
+    CHECK_FALSE(same(key[0].color, key[1].color));
+    // the colour belongs to the lot: another rival on it gets the same
+    const sColor colour = key[1].color;
+    rivals.RemoveRival(&lower);
+    cRival& next = rivals.CreateRival(establishment::EClass::DIVE, "brothel_2", 6000, 0, 5, 0);
+    ui.town->init(false);
+    REQUIRE(ui.map().DistrictKey().size() == 3);
+    CHECK(ui.map().DistrictKey()[1].label == next.m_Name);
+    CHECK(same(ui.map().DistrictKey()[1].color, colour));
+    // drawn with the key in the legend, and no numbers under the buildings
+    ui.map().SetOverlay(ETownOverlay::DISTRICTS);
+    ui.map().camera().ZoomAt(0.1f, 960, 560, 0);
+    ui.draw();
+    CHECK(ui.map().LegendRect().w > 0);
+    ui.save("town_map_overlay_districts");
+}
+
+TEST_CASE("stage 6b: the background tiles load when they come into view, and no more than the cache holds") {
+    sTownUi ui;
+    if (!ui.ok) return;
+    cTownMap& map = ui.map();
+    cTownCamera& camera = map.camera();
+    const auto& layout = map.layout();
+    auto in_view_loaded = [&](bool half) {
+        const SDL_Rect& vp = camera.viewport();
+        const float size = (float)layout.tile_size * (half ? 2 : 1);
+        SDL_FPoint a = camera.ToMap((float)vp.x, (float)vp.y);
+        SDL_FPoint b = camera.ToMap((float)(vp.x + vp.w - 1), (float)(vp.y + vp.h - 1));
+        const int rows = half ? layout.half_rows : layout.rows;
+        const int cols = half ? layout.half_cols : layout.cols;
+        for (int r = std::max(0, (int)(a.y / size)); r <= std::min(rows - 1, (int)(b.y / size)); ++r) {
+            for (int c = std::max(0, (int)(a.x / size)); c <= std::min(cols - 1, (int)(b.x / size)); ++c) {
+                if (!map.TileLoaded(half, r, c)) return false;
+            }
+        }
+        return true;
+    };
+    // the first frame of the map loads what it shows; the town fits the window, so the half size tiles or less
+    ui.draw();
+    CHECK(map.LoadedTiles() <= cTownMap::TILE_CACHE);
+    // at zoom 1, a frame loads at most one tile; the rest follow, and none is missing once loading settles
+    camera.ZoomAt(1.f, 960, 560, 0);
+    camera.CenterOn(layout.width / 2.f, layout.height / 2.f);
+    const int before = map.LoadedTiles();
+    ui.draw();
+    CHECK(map.LoadedTiles() - before <= cTownMap::TILE_LOADS_PER_FRAME);
+    for (int i = 0; i < 24; ++i) ui.draw();
+    CHECK(in_view_loaded(false));
+    // a walk over the whole map keeps the cache within its cap
+    int most = 0;
+    for (float y = 0; y <= layout.height; y += 700) {
+        for (float x = 0; x <= layout.width; x += 900) {
+            camera.CenterOn(x, y);
+            ui.draw();
+            most = std::max(most, map.LoadedTiles());
+        }
+    }
+    CHECK(most <= cTownMap::TILE_CACHE);
+    for (int i = 0; i < 24; ++i) ui.draw();
+    CHECK(in_view_loaded(false));
+    // the half size tiles between HALF_ZOOM and TILE_ZOOM
+    camera.ZoomAt(0.4f, 960, 560, 0);
+    for (int i = 0; i < 24; ++i) ui.draw();
+    CHECK(in_view_loaded(true));
+    CHECK(map.LoadedTiles() <= cTownMap::TILE_CACHE);
+}
+
+TEST_CASE("stage 6b: the smallest zoom shows the whole map") {
+    sTownUi ui;
+    if (!ui.ok) return;
+    cTownCamera& camera = ui.map().camera();
+    camera.ZoomAt(0.01f, 960, 560, 0);
+    const auto& layout = ui.map().layout();
+    SDL_FPoint a = camera.ToScreen(0, 0);
+    SDL_FPoint b = camera.ToScreen((float)layout.width, (float)layout.height);
+    const SDL_Rect& vp = camera.viewport();
+    CHECK(a.x >= vp.x - 0.5f);
+    CHECK(a.y >= vp.y - 0.5f);
+    CHECK(b.x <= vp.x + vp.w + 0.5f);
+    CHECK(b.y <= vp.y + vp.h + 0.5f);
+    // and it fills one side of the window
+    CHECK(std::max((b.x - a.x) / vp.w, (b.y - a.y) / vp.h) == doctest::Approx(1.f).epsilon(0.01));
+    ui.draw();
+    ui.save("town_map_whole");
+}
+
+TEST_CASE("stage 6b: no picture of the town map is larger than a texture may be") {
+    namespace fs = std::filesystem;
+    int images = 0;
+    for (const auto& entry : fs::directory_iterator("Resources/Themes/Default/TownMap")) {
+        const std::string ext = entry.path().extension().string();
+        if (ext != ".png" && ext != ".jpg") continue;
+        SDL_Surface* image = IMG_Load(entry.path().string().c_str());
+        CAPTURE(entry.path().string());
+        REQUIRE(image);
+        CHECK(image->w <= 2048);
+        CHECK(image->h <= 2048);
+        SDL_FreeSurface(image);
+        ++images;
+    }
+    CHECK(images > 60);
+}
+
+// Not a test: the time of a frame of the big map at zoom 1 and at the smallest zoom, in the default window (1366 x 768)
+// of the dummy video driver once the tiles in view are loaded, and the slowest frame while the map pans across the town
+// at zoom 1 and loads its tiles on the way (what would stutter).
+TEST_CASE("stage 6b measurement: a frame of the town map" * doctest::skip()) {
+    sTownUi ui(1366, 768);
+    if (!ui.ok) return;
+    cTownCamera& camera = ui.map().camera();
+    using clock = std::chrono::steady_clock;
+    auto ms_since = [](clock::time_point start) {
+        return std::chrono::duration<double, std::milli>(clock::now() - start).count();
+    };
+    auto steady = [&](const std::string& what) {
+        for (int i = 0; i < 20; ++i) ui.draw();
+        const auto start = clock::now();
+        const int frames = 30;
+        for (int i = 0; i < frames; ++i) ui.draw();
+        MESSAGE(what << ": " << ms_since(start) / frames << " ms a frame");
+    };
+    camera.ZoomAt(1.f, 683, 400, 0);
+    camera.CenterOn(4000, 2100);
+    steady("zoom 1");
+    camera.ZoomAt(0.01f, 683, 400, 0);
+    steady("smallest zoom");
+    // panning at zoom 1, 15 screen pixels a frame (900 a second at 60 frames), across the whole town
+    camera.ZoomAt(1.f, 683, 400, 0);
+    camera.CenterOn(800, 1200);
+    ui.draw();
+    double slowest = 0, total = 0;
+    int frames = 0;
+    for (int i = 0; i < 400; ++i) {
+        camera.PanBy(-15, -7);
+        const auto start = clock::now();
+        ui.draw();
+        const double ms = ms_since(start);
+        slowest = std::max(slowest, ms);
+        total += ms;
+        ++frames;
+    }
+    MESSAGE("panning at zoom 1: " << total / frames << " ms a frame on average, the slowest " << slowest << " ms, "
+                                  << ui.map().LoadedTiles() << " tiles loaded at the end");
 }

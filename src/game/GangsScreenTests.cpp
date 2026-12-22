@@ -217,7 +217,7 @@ TEST_CASE("gangs: the mission list offers every mission once, grouped, with its 
     CHECK(gang_mission_choice_name(MISS_EXTORTION) == "Acquire territory");
     CHECK(gang_mission_notes(MISS_EXTORTION).find("pays you every week") != std::string::npos);
     // stage 3c: and where the gangs extort
-    CHECK(gang_mission_notes(MISS_EXTORTION).find("Your gangs extort in the Market (0 of 80 are yours)") !=
+    CHECK(gang_mission_notes(MISS_EXTORTION).find("Your gangs extort in the Market (0 of 70 are yours)") !=
           std::string::npos);
     CHECK(gang_mission_notes(MISS_SABOTAGE).find("Declare war") != std::string::npos);
     CHECK(gang_mission_notes(MISS_KIDNAPP).find("nets") != std::string::npos);

@@ -16,6 +16,7 @@
 #include "TownLots.h"
 #include <algorithm>
 #include <cctype>
+#include "Establishment.h"
 
 namespace town_lots {
 namespace {
@@ -31,7 +32,8 @@ namespace {
     };
 
     const std::vector<std::string>& other_lots() {
-        static const std::vector<std::string> lots = {"centre", "farm", "arena", "studio", "clinic", "player_house"};
+        static const std::vector<std::string> lots = {"centre", "farm", "arena", "studio", "clinic", "workshop",
+                                                      "school", "player_house"};
         return lots;
     }
 
@@ -42,6 +44,11 @@ namespace {
 }
 
 const std::vector<std::string>& brothel_lots() {
+    static const std::vector<std::string> lots = {"golden_rose", "brothel_2", "brothel_3", "brothel_4", "brothel_5"};
+    return lots;
+}
+
+const std::vector<std::string>& stage_3a_brothel_lots() {
     static const std::vector<std::string> lots = {"golden_rose", "brothel_2", "brothel_3", "brothel_4",
                                                   "brothel_5", "brothel_6", "brothel_7"};
     return lots;
@@ -50,6 +57,12 @@ const std::vector<std::string>& brothel_lots() {
 const std::vector<std::string>& rival_lots() {
     static const std::vector<std::string> lots = {"brothel_2", "brothel_3", "brothel_4", "brothel_5"};
     return lots;
+}
+
+establishment::EClass class_of_lot(const std::string& lot) {
+    if (lot == "brothel_5") return establishment::EClass::SALON;
+    if (lot == "brothel_4") return establishment::EClass::TOWNHOUSE;
+    return establishment::EClass::DIVE;
 }
 
 std::string default_lot(BuildingType type, const std::set<std::string>& taken) {
@@ -62,8 +75,8 @@ std::string default_lot(BuildingType type, const std::set<std::string>& taken) {
     };
     switch (type) {
         case BuildingType::BROTHEL:  return first_free(brothel_lots());
-        case BuildingType::WORKSHOP: return first_free({"brothel_6"});
-        case BuildingType::SCHOOL:   return first_free({"brothel_7"});
+        case BuildingType::WORKSHOP: return first_free({"workshop"});
+        case BuildingType::SCHOOL:   return first_free({"school"});
         case BuildingType::CASINO:   return first_free({"centre"});
         case BuildingType::FARM:     return first_free({"farm"});
         case BuildingType::ARENA:    return first_free({"arena"});
@@ -92,7 +105,7 @@ bool type_of_element(const std::string& element, BuildingType& type) {
 }
 
 sBrothelLot brothel_lot(const std::string& lot) {
-    const auto& lots = brothel_lots();
+    const auto& lots = stage_3a_brothel_lots();
     for (std::size_t i = 0; i < lots.size(); ++i) {
         if (lots[i] == lot) return BROTHELS[i];
     }

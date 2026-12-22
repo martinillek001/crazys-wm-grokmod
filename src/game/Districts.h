@@ -24,13 +24,17 @@ class cRival;
 namespace tinyxml2 { class XMLElement; }
 
 /*!
- * Stage 3c: the districts of the town. The 250 businesses that the gangs extort belong to four districts, which differ
- * in what a business pays, in how much the guard notices the rackets and in who minds them:
+ * Stage 3c: the districts of the town. The 250 businesses that the gangs extort belong to the districts, which differ
+ * in what a business pays, in how much the guard notices the rackets and in who minds them. Stage 6b: five districts,
+ * each with the brothel of one rival (or the player's) in it:
  *
- *  - Rose Street, the brothel street, where every brothel of the town stands today.
- *  - the Market: plain businesses, nobody minds.
- *  - Upper Town: twice the gold and twice the suspicion, and the nobility minds.
+ *  - Rose Street, the brothel street, where the player starts alone.
+ *  - the Market: plain businesses, nobody minds. The Townhouse of a rival.
+ *  - Upper Town: twice the gold and twice the suspicion, and the nobility minds. The Noble Salon of a rival; the rich
+ *    come to its brothels more.
  *  - Lower Town: half the gold and half the suspicion. Whoever holds more than half of it gets its poor for the gangs.
+ *    A dive; the poor come to its brothels more.
+ *  - the Harbour, cut out of the Market and Lower Town: plain businesses. The other dive, by the slave market.
  *
  * Whoever holds more than half of a district gets the guests of the brothels in it. A rival wants its home district,
  * the one its brothel stands in, most of all (and once it has no free business left, takes its businesses from whoever
@@ -40,20 +44,22 @@ namespace tinyxml2 { class XMLElement; }
  * The player's gangs extort in one district at a time, which the player picks on the town map.
  */
 namespace districts {
-    enum class EDistrict : int { ROSE_STREET = 0, MARKET = 1, UPPER_TOWN = 2, LOWER_TOWN = 3 };
-    constexpr int COUNT = 4;
+    /// stage 6b: the Harbour comes last, so that the districts of older saves keep their numbers
+    enum class EDistrict : int { ROSE_STREET = 0, MARKET = 1, UPPER_TOWN = 2, LOWER_TOWN = 3, HARBOUR = 4 };
+    constexpr int COUNT = 5;
     constexpr EDistrict ALL[COUNT] = {EDistrict::ROSE_STREET, EDistrict::MARKET, EDistrict::UPPER_TOWN,
-                                      EDistrict::LOWER_TOWN};
+                                      EDistrict::LOWER_TOWN, EDistrict::HARBOUR};
 
     struct sDistrict {
         const char* Key;            ///< in saves and on the map, e.g. "rose"
         const char* Name;           ///< e.g. "Rose Street", "Market"
         const char* In;             ///< for the messages, e.g. "in Rose Street", "in the Market"
-        int Businesses;             ///< how many businesses it has; the four add up to TOWN_NUMBUSINESSES
+        int Businesses;             ///< how many businesses it has; they add up to TOWN_NUMBUSINESSES
         int Income;                 ///< what a business pays its master a week
         int SuspicionPercent;       ///< how much the guard notices its rackets, against 100 for the plain districts
         int RivalWeight;            ///< how much a rival wants one of its businesses, HOME_WEIGHT times as much at home
         const char* Label;          ///< the district's label on the town map
+        int GuestShift;             ///< stage 6b: points of rich guests (poor if negative) its brothels get
     };
     const sDistrict& data(EDistrict district);
     const char* name(EDistrict district);
@@ -61,12 +67,12 @@ namespace districts {
     const char* in(EDistrict district);
     const char* key(EDistrict district);
     bool by_key(const std::string& key, EDistrict& district);
-    /// The district of a lot of the town map; false for the lots outside the walls (the farm, the player's house).
+    /// The district of a lot of the town map; false for the lots outside the walls (the farm).
     bool of_lot(const std::string& lot, EDistrict& district);
     /// The district whose label on the town map this is ("district_rose", ...).
     bool of_label(const std::string& lot, EDistrict& district);
     /// The district of a brothel on this lot, its owner's home district: Rose Street for a lot outside the districts
-    /// (no brothel stands there on today's map).
+    /// (no brothel stands there on the map).
     EDistrict home_of(const std::string& lot);
     /// How much a rival at home in `home` wants a business of the district.
     int rival_weight(EDistrict district, EDistrict home);
@@ -90,8 +96,12 @@ namespace districts {
     inline int& at(Counts& counts, EDistrict district) { return counts[static_cast<int>(district)]; }
     inline int at(const Counts& counts, EDistrict district) { return counts[static_cast<int>(district)]; }
     int total(const Counts& counts);
+    /// How many businesses each district has.
+    Counts sizes();
     /// A total split over the districts by their sizes (largest remainders), for the saves from before the districts.
     Counts split(int total);
+    /// The same with other sizes: the save converter splits as the town was at the step it converts to.
+    Counts split(int total, const Counts& sizes);
     /// A total split over the districts by the weights of a rival at home in `home`, at most what is free in each
     /// (`free`); for the businesses of a new rival. Fewer if not enough are free.
     Counts split_for_rival(int total, const Counts& free, EDistrict home);
@@ -116,6 +126,7 @@ namespace districts {
     /// Moves businesses out of the districts that hold more than they have into districts with room, the first
     /// pools first (an older save, split district by district, may round one over). The totals stay.
     void settle(const std::vector<Counts*>& pools);
+    void settle(const std::vector<Counts*>& pools, const Counts& sizes);
 
     // --- the town as it stands (these need the game) ---
 

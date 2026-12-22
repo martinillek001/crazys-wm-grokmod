@@ -40,11 +40,11 @@ struct sTooltipContent;
 // ---------------------------------------------------------------------------------------------------------------------
 
 /// What kind of place a lot is: a brothel slot, another building that can be bought, the player's house, or a place
-/// of the town that only opens a screen. Stage 3c: or the label of a district, which has no building and is drawn on
-/// the ground.
+/// of the town that only opens a screen. Stage 3c: or a district, which has no building; stage 6b: its outline is
+/// the polygon, a click anywhere in it that is not on a building opens its card, and its name stands at (x, y).
 enum class ETownLotKind { BROTHEL, OWNABLE, HOME, SERVICE, DISTRICT };
 
-/// A building on the map. Coordinates are map pixels at zoom 1.
+/// A building on the map, or a district. Coordinates are map pixels at zoom 1.
 struct sTownLot {
     std::string name;               ///< e.g. "golden_rose", "brothel_2", "bank"
     ETownLotKind kind = ETownLotKind::SERVICE;
@@ -55,16 +55,31 @@ struct sTownLot {
     float anchor_y = 0;
     float height = 0;               ///< how far the building rises above (x, y)
     bool aura = false;              ///< whether there are ownership auras for it
-    std::array<SDL_FPoint, 4> polygon{};    ///< the corners of the plot
+    std::vector<SDL_FPoint> polygon;    ///< the corners of the plot; of a district, its outline
+};
+
+/// Stage 6b: a house or a tree that stands in front of a lot, so that it cannot be part of the background. It is drawn
+/// among the buildings by sort_y, never clickable, never highlighted.
+struct sTownDecor {
+    std::string sprite;             ///< decor_<sprite>.png
+    float x = 0;                    ///< where the sprite's anchor goes
+    float y = 0;
+    float anchor_x = 0;             ///< in the sprite, before the scale
+    float anchor_y = 0;
+    float scale = 1;
+    float sort_y = 0;
 };
 
 struct sTownMapLayout {
     int width = 0;
     int height = 0;
     int tile_size = 1024;
-    int rows = 0;
+    int rows = 0;                   ///< the tiles at zoom 1
     int cols = 0;
-    std::vector<sTownLot> lots;     ///< in drawing order
+    int half_rows = 0;              ///< stage 6b: the tiles of the half size picture
+    int half_cols = 0;
+    std::vector<sTownLot> lots;     ///< in drawing order; the districts among them
+    std::vector<sTownDecor> decor;  ///< in drawing order
 
     /// The index of the lot with this name, or -1.
     int index_of(const std::string& name) const;
@@ -75,7 +90,7 @@ struct sTownMapLayout {
 /// Reads the layout from an XML file. Throws std::runtime_error if it cannot.
 sTownMapLayout load_town_map_layout(const std::string& file);
 
-bool point_in_polygon(const std::array<SDL_FPoint, 4>& polygon, float x, float y);
+bool point_in_polygon(const std::vector<SDL_FPoint>& polygon, float x, float y);
 /// Whether a map point is on the lot: on its plot, or on the building that stands on it.
 bool lot_contains(const sTownLot& lot, float x, float y);
 
@@ -85,8 +100,9 @@ bool lot_contains(const sTownLot& lot, float x, float y);
 
 /*!
  * \brief Which part of the map is shown, and how large.
- * \details The zoom is the number of screen pixels per map pixel. The camera never shows anything beyond the edge of
- * the map. A zoom can be animated: Update moves it towards the target, keeping the map point under the mouse in place.
+ * \details The zoom is the number of screen pixels per map pixel. The camera shows nothing beyond the edge of the map,
+ * except at the smallest zoom, which shows the whole map (stage 6b) and centres it in the viewport. A zoom can be
+ * animated: Update moves it towards the target, keeping the map point under the mouse in place.
  */
 class cTownCamera {
 public:
@@ -95,7 +111,7 @@ public:
 
     void SetViewport(const SDL_Rect& viewport);
     void SetWorld(float width, float height);
-    /// The largest zoom, and the smallest one beside the zoom at which the map fills the viewport.
+    /// The largest zoom, and the smallest one beside the zoom at which the whole map fits the viewport.
     void SetZoomLimits(float min_zoom, float max_zoom);
 
     const SDL_Rect& viewport() const { return m_Viewport; }
@@ -184,9 +200,16 @@ struct sTownLotAction {
     bool enabled = true;
 };
 
-/// What the map can show over the player's buildings instead of only their names (key V).
-enum class ETownOverlay { NAMES, PROFIT, FILTH, SECURITY, GIRLS };
-constexpr int TOWN_OVERLAY_COUNT = 5;
+/// What the map can show over the player's buildings instead of only their names (key V). Stage 6b: or who holds each
+/// district, as a tint of the district.
+enum class ETownOverlay { NAMES, PROFIT, FILTH, SECURITY, GIRLS, DISTRICTS };
+constexpr int TOWN_OVERLAY_COUNT = 6;
+
+/// Stage 6b: one colour of the key of the Districts overlay, e.g. gold for "You".
+struct sTownKeyEntry {
+    sColor color;
+    std::string label;
+};
 
 /// The numbers of one of the player's buildings, for the overlays.
 struct sTownLotStats {
@@ -221,6 +244,7 @@ struct sTownLotInfo {
     std::vector<ETownBadge> badges;
     bool active = false;            ///< the building that the other screens show
     bool marked = false;            ///< stage 3c: a district where the player's gangs extort (a brass flag)
+    sColor tint{0x8A, 0x84, 0x94};  ///< stage 6b: a district's colour in the Districts overlay: who holds it
     sTownLotStats stats;
     int order = 0;                  ///< Tab goes through the player's buildings from the smallest order up
 };
@@ -240,11 +264,22 @@ class cTownMap {
 public:
     using info_fn = std::function<sTownLotInfo(const sTownLot& lot)>;
     using action_fn = std::function<void(const sTownLot& lot, int action)>;
+    using key_fn = std::function<std::vector<sTownKeyEntry>()>;
 
     /// Below this zoom, buildings get a round medallion instead of a name plate.
     static constexpr float MEDALLION_ZOOM = 0.45f;
     /// From this zoom on, the background tiles at zoom 1 are used instead of the half size picture.
     static constexpr float TILE_ZOOM = 0.55f;
+    /// Stage 6b: from this zoom on (up to TILE_ZOOM), the tiles of the half size picture; below it the quarter size.
+    static constexpr float HALF_ZOOM = 0.3f;
+    /// Stage 6b: the most background tiles kept loaded (more only while more are in view), and the most loaded in a
+    /// frame: a 1024 px JPEG tile takes 10 to 20 ms to decode, so one keeps a frame near 60 a second (measured: two
+    /// made the slowest frame of a pan 22 ms). The tiles around the view are loaded ahead, and the quarter size
+    /// picture shows under one not loaded yet.
+    static constexpr int TILE_CACHE = 24;
+    static constexpr int TILE_LOADS_PER_FRAME = 1;
+    /// Stage 6b: how strongly the Districts overlay tints a district (0-255).
+    static constexpr int DISTRICT_TINT_ALPHA = 100;
     /// A press only becomes a drag after the mouse has moved this far (kit pixels).
     static constexpr int DRAG_START = 6;
     static constexpr std::uint32_t DOUBLE_CLICK = 400;
@@ -261,6 +296,8 @@ public:
     const cTownCamera& camera() const { return m_Camera; }
 
     void SetCallbacks(info_fn info, action_fn action);
+    /// Stage 6b: where Refresh gets the key of the Districts overlay.
+    void SetKeyCallback(key_fn key) { m_KeyFn = std::move(key); }
     /// Sets the part of the screen that the map fills. The first time, the camera shows the whole town.
     void SetViewport(const SDL_Rect& viewport);
     /// Asks the screen again what to show for each lot, e.g. after a building was bought.
@@ -294,6 +331,13 @@ public:
     void ClearHover() { m_Hovered = -1; m_HoveredOverlay = -1; }
     /// The key to the colours at the bottom of the map.
     const SDL_Rect& LegendRect() const { return m_LegendRect; }
+    /// Stage 6b: the key of the Districts overlay: the player, each rival and nobody, with their colours.
+    void SetDistrictKey(std::vector<sTownKeyEntry> key) { m_DistrictKey = std::move(key); }
+    const std::vector<sTownKeyEntry>& DistrictKey() const { return m_DistrictKey; }
+    /// Stage 6b: the background tiles loaded now (zoom 1 and half size); for tests.
+    int LoadedTiles() const;
+    /// Whether the tile of zoom 1 (half = false) or of the half size picture is loaded; for tests.
+    bool TileLoaded(bool half, int row, int col) const;
     /// Shows the lot in the middle of the map.
     void CenterOnLot(int lot);
     /// Opens the card of the player's next (or previous) building and moves the map to it. The first time, that is
@@ -331,7 +375,16 @@ private:
     void layout_card();
     void run_action(int index);
     cSurface& text(const std::string& text, cFont& font, const sColor& color);
-    void draw_background();
+    void draw_background(std::uint32_t now);
+    /// Stage 6b: the background tiles of one level (zoom 1 or half size) that are in view.
+    void tiles_in_view(bool half, int& r0, int& c0, int& r1, int& c1) const;
+    /// Loads some of the tiles in view that are not loaded yet and drops the ones out of view longest; whether every
+    /// tile in view is loaded.
+    bool load_tiles(bool half);
+    void draw_decor(const sTownDecor& decor);
+    /// Stage 6b: the districts in the Districts overlay, and the outline of the one under the mouse or selected.
+    void draw_district_tints();
+    void draw_district_outline(int index, const sColor& color, int alpha);
     void draw_lot(int index, std::uint32_t now);
     void draw_label(int index);
     /// Stage 3c: the label of a district on the ground: its name, and who holds it.
@@ -355,6 +408,7 @@ private:
     std::vector<sTownLotInfo> m_Infos;
     info_fn m_InfoFn;
     action_fn m_ActionFn;
+    key_fn m_KeyFn;
 
     int m_Hovered = -1;
     int m_Selected = -1;
@@ -375,6 +429,9 @@ private:
 
     std::vector<SDL_Rect> m_LabelRects;     ///< where the name plates were drawn, per lot
     SDL_Rect m_LegendRect{0, 0, 0, 0};
+    std::vector<sTownKeyEntry> m_DistrictKey;
+    int m_TileLoads = 0;                    ///< tiles loaded in this frame
+    bool m_FirstFrame = true;               ///< the first frame loads every tile in view at once
 
     // the overlay bar at the top left
     ETownOverlay m_Overlay = ETownOverlay::NAMES;

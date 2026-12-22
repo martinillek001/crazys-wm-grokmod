@@ -52,7 +52,10 @@ namespace save_format {
     ///     keeps its work under the new job names and the actresses of the films get free time
     /// 11: stage 5b, the rivals' girls are real girls: a rival keeps the number it had, and gets as many random girls
     ///     after loading
-    constexpr int CURRENT = 11;
+    /// 12: stage 6b, the town of five districts: the Harbour takes its share of the businesses of the Market and Lower
+    ///     Town, every rival's brothel moves to the district of its class, the workshop and the school to lots of their
+    ///     own
+    constexpr int CURRENT = 12;
 
     /// The format of the save with this root element, or -1 if it is not a save of this game.
     int format_of(const tinyxml2::XMLElement& root);

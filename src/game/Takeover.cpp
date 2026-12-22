@@ -14,6 +14,7 @@
  */
 
 #include "Takeover.h"
+#include "Districts.h"
 #include <algorithm>
 #include <sstream>
 #include "cRival.h"
@@ -62,7 +63,7 @@ namespace {
     std::string describe(const cBuilding& building) {
         std::stringstream ss;
         ss << building.name() << " is yours: a " << establishment::class_data(building.brothel_class()).Name
-           << " with " << building.num_rooms() << " rooms on the brothel street.";
+           << " with " << building.num_rooms() << " rooms " << districts::in(districts::home_of(building.lot())) << ".";
         return ss.str();
     }
 

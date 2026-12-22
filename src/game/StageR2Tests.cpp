@@ -627,7 +627,7 @@ TEST_CASE("save format 5: brothels become dives, and the rooms fit the girls who
     CHECK_FALSE(rose->Attribute("Class"));
     // and (stage 3a) the rivals on the map
     REQUIRE(report.Notes.size() == 3);
-    CHECK(report.Notes[0].find("harbour dives") != std::string::npos);
+    CHECK(report.Notes[0].find("yours are dives") != std::string::npos);
     CHECK(report.Notes[1].find("The Rose") != std::string::npos);
     CHECK(report.Notes[1].find("Your House") != std::string::npos);
     CHECK(report.Notes[1].find("The Lily") == std::string::npos);

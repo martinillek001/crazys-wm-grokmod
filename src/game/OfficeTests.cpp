@@ -257,8 +257,9 @@ TEST_CASE("the office shows what needs attention first") {
     CHECK(content.cards[4].lines[5].label == "Raids");
     // stage 5d: the rule of the town, a line for each district
     CHECK(content.cards[5].kicker == "Rule of the town");
-    CHECK(content.cards[5].title == "0 of 4 districts");
-    REQUIRE(content.cards[5].lines.size() == 4);
+    CHECK(content.cards[5].title == "0 of 5 districts");
+    REQUIRE(content.cards[5].lines.size() == 5);
+    CHECK(content.cards[5].lines[4].label == "Harbour");
     CHECK(content.cards[5].lines[0].label == "Rose Street");
     CHECK(content.cards[5].lines[0].value == "need " + std::to_string(districts::majority(districts::EDistrict::ROSE_STREET)));
     CHECK(content.cards[5].lines[0].tooltip.find("Rose Street: you hold 0 of") == 0);

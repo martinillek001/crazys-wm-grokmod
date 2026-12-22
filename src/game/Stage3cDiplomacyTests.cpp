@@ -187,10 +187,10 @@ TEST_CASE("diplomacy: the player's extortion and sabotage cost him the rival's g
     test_game::sHeadlessGame game;
     empty_town();
     cRival& rival = rival_of(ECharacter::PREDATORY, 0);
-    REQUIRE(rival.home() == EDistrict::ROSE_STREET);
-    // no free business is left in the Market and in Rose Street, so the gangs take the rival's
-    rival.m_Businesses = Counts{10, 10, 0, 0};
-    gangs().set_businesses(Counts{30, 70, 0, 0});
+    REQUIRE(rival.home() == EDistrict::LOWER_TOWN);
+    // no free business is left in the Market and in Lower Town, so the gangs take the rival's
+    rival.m_Businesses = Counts{0, 10, 0, 10, 0};
+    gangs().set_businesses(Counts{0, 60, 0, 40, 0});
     cMissionExtortion extortion;
     auto extort_in = [&](EDistrict district) {
         gangs().extortion_target(district);
@@ -203,13 +203,13 @@ TEST_CASE("diplomacy: the player's extortion and sabotage cost him the rival's g
     };
     extort_in(EDistrict::MARKET);
     CHECK(rival.m_Attitude.points() == diplomacy::TAKEN);
-    extort_in(EDistrict::ROSE_STREET);
+    extort_in(EDistrict::LOWER_TOWN);
     CHECK(rival.m_Attitude.points() == diplomacy::TAKEN + diplomacy::TAKEN_AT_HOME);
     CHECK(rival.m_Attitude.reasons_text(2) == "your extortion in its home -4, your extortion -2");
 
     // the sabotage: -3, or -6 when it burns businesses in the rival's home
     rival.m_Attitude = diplomacy::cAttitude{};
-    rival.m_Businesses = Counts{20, 0, 0, 0};
+    rival.m_Businesses = Counts{0, 0, 0, 20, 0};
     rival.m_NumGangs = 8;
     cMissionSabotage sabotage;
     for (int i = 0; i < 20 && rival.m_Attitude.points() == 0; ++i) {
@@ -217,7 +217,7 @@ TEST_CASE("diplomacy: the player's extortion and sabotage cost him the rival's g
         sabotage.run(gang);
     }
     const int points = rival.m_Attitude.points();
-    if (rival.m_Businesses[0] < 20) CHECK(points == diplomacy::SABOTAGE_AT_HOME);
+    if (rival.m_Businesses[3] < 20) CHECK(points == diplomacy::SABOTAGE_AT_HOME);
     else CHECK(points == diplomacy::SABOTAGE);
 
     // a rival under a truce is spared by both missions
@@ -226,7 +226,7 @@ TEST_CASE("diplomacy: the player's extortion and sabotage cost him the rival's g
     rival.m_TruceWeeks = diplomacy::TRUCE_WEEKS;
     CHECK(rivals().GetRandomRivalToSabotage() == nullptr);
     rival.m_Businesses = Counts{0, 10, 0, 0};
-    gangs().set_businesses(Counts{0, 70, 0, 0});
+    gangs().set_businesses(Counts{0, 60, 0, 0});
     gangs().extortion_target(EDistrict::MARKET);
     sGang gang = strong_gang();
     extortion.run(gang);

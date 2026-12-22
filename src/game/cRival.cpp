@@ -1058,17 +1058,18 @@ namespace {
 
 void cRivalManager::CreateStartingRivals()
 {
-    auto lots = free_lots();
-    // shuffled, so that the salon is not always on the same lot
-    for (std::size_t i = lots.size(); i > 1; --i) std::swap(lots[i - 1], lots[g_Dice % i]);
-    // with fewer lots (an older save), still one of each class first
-    for (std::size_t i = 0; i < lots.size() && i < (std::size_t)diplomacy::STARTING_RIVALS; ++i)
+    // stage 6b: every rival on the lot of its class, at home in the district that fits it (starting_lot). A lot the
+    // player holds (an older save) leaves its rival out.
+    const auto lots = free_lots();
+    for (int i = 0; i < diplomacy::STARTING_RIVALS; ++i)
     {
-        const auto c = starting_class((int)i);
+        const std::string lot = starting_lot(i);
+        if (std::find(lots.begin(), lots.end(), lot) == lots.end()) continue;
+        const auto c = starting_class(i);
         const auto start = rival_start(c);
-        cRival& rival = CreateRival(c, lots[i], start.Gold, start.Gangs, start.Girls, start.Businesses);
+        cRival& rival = CreateRival(c, lot, start.Gold, start.Gangs, start.Girls, start.Businesses);
         // stage 3c: the character the player picked for it, or chance
-        if (const auto* character = starting_character((int)i)) rival.m_Character = *character;
+        if (const auto* character = starting_character(i)) rival.m_Character = *character;
     }
 }
 
@@ -1085,11 +1086,11 @@ bool cRivalManager::CreateRandomRival()
 {
     const auto lots = free_lots();
     if (lots.empty()) return false;
-    const int roll = g_Dice % 100;
-    const auto c = roll < 60 ? establishment::EClass::DIVE
-                             : (roll < 90 ? establishment::EClass::TOWNHOUSE : establishment::EClass::SALON);
+    // stage 6b: the class comes with the lot
+    const std::string& lot = lots[g_Dice % lots.size()];
+    const auto c = town_lots::class_of_lot(lot);
     const auto start = rival_start(c);
-    CreateRival(c, lots[g_Dice % lots.size()], start.Gold, start.Gangs, start.Girls, start.Businesses);
+    CreateRival(c, lot, start.Gold, start.Gangs, start.Girls, start.Businesses);
     return true;
 }
 
@@ -1546,8 +1547,26 @@ void cRivalManager::ally_week(cRival& ally)
 
 establishment::EClass cRivalManager::starting_class(int index)
 {
-    return index == 1 ? establishment::EClass::TOWNHOUSE
-                      : (index == 2 ? establishment::EClass::SALON : establishment::EClass::DIVE);
+    return town_lots::class_of_lot(starting_lot(index));
+}
+
+std::string cRivalManager::starting_lot(int index)
+{
+    // stage 6b: the dive in the Harbour, the townhouse in the Market, the salon in Upper Town, the dive in Lower Town
+    static const char* const LOTS[] = {"brothel_3", "brothel_4", "brothel_5", "brothel_2"};
+    return index >= 0 && index < 4 ? LOTS[index] : "";
+}
+
+std::string cRivalManager::starting_house(int index)
+{
+    const auto c = starting_class(index);
+    std::string house = establishment::class_data(c).Name;
+    // two dives: the district tells them apart
+    if (c == establishment::EClass::DIVE) {
+        districts::EDistrict district;
+        if (districts::of_lot(starting_lot(index), district)) house = std::string(districts::name(district)) + " " + house;
+    }
+    return house;
 }
 
 void cRivalManager::starting_character(int index, const diplomacy::ECharacter* character)

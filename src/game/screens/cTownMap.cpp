@@ -81,7 +81,68 @@ namespace {
              "How well each of your buildings is guarded. Orange: a brothel with girls and almost no security."},
             {"Girls", "girls", "Girls and rooms of your buildings",
              "How many girls live in each of your buildings, and how many rooms it has."},
+            {"Districts", "flag", "Who holds most of the businesses of each district",
+             "Each district in the colour of whoever holds most of its businesses: you, a rival, or nobody yet."},
     };
+
+    /// Whether the overlay shows a number under the player's buildings.
+    bool building_overlay(ETownOverlay overlay) {
+        return overlay != ETownOverlay::NAMES && overlay != ETownOverlay::DISTRICTS;
+    }
+
+    /// Stage 6b: a polygon cut into triangles (ear clipping), as indices into it; any simple polygon, convex or not.
+    std::vector<int> triangulate(const std::vector<SDL_FPoint>& polygon) {
+        std::vector<int> result;
+        const int n = (int)polygon.size();
+        if (n < 3) return result;
+        std::vector<int> left(n);
+        for (int i = 0; i < n; ++i) left[i] = i;
+        double area = 0;
+        for (int i = 0, j = n - 1; i < n; j = i++) {
+            area += (double)polygon[j].x * polygon[i].y - (double)polygon[i].x * polygon[j].y;
+        }
+        const double sign = area >= 0 ? 1 : -1;
+        auto cross = [&](int a, int b, int c) {
+            const SDL_FPoint &pa = polygon[a], &pb = polygon[b], &pc = polygon[c];
+            return ((double)pb.x - pa.x) * ((double)pc.y - pa.y) - ((double)pb.y - pa.y) * ((double)pc.x - pa.x);
+        };
+        int guard = 0;
+        while (left.size() > 3 && guard++ < 4 * n * n) {
+            bool cut = false;
+            const int m = (int)left.size();
+            for (int i = 0; i < m && !cut; ++i) {
+                const int a = left[(i + m - 1) % m], b = left[i], c = left[(i + 1) % m];
+                if (cross(a, b, c) * sign <= 0) continue;     // a reflex corner is no ear
+                bool empty = true;
+                for (int k : left) {
+                    if (k == a || k == b || k == c) continue;
+                    if (cross(a, b, k) * sign >= 0 && cross(b, c, k) * sign >= 0 && cross(c, a, k) * sign >= 0) {
+                        empty = false;
+                        break;
+                    }
+                }
+                if (!empty) continue;
+                result.insert(result.end(), {a, b, c});
+                left.erase(left.begin() + i);
+                cut = true;
+            }
+            if (!cut) break;
+        }
+        if (left.size() == 3) result.insert(result.end(), {left[0], left[1], left[2]});
+        return result;
+    }
+
+    /// Reads "x,y x,y ..." into points; false if a pair is broken.
+    bool read_points(const char* text, std::vector<SDL_FPoint>& polygon) {
+        std::istringstream points(text ? text : "");
+        SDL_FPoint p{};
+        char comma = 0;
+        while (points >> p.x >> comma >> p.y) {
+            if (comma != ',') return false;
+            polygon.push_back(p);
+        }
+        return points.eof();
+    }
 
     std::string thousands(long value) {
         std::string digits = std::to_string(value < 0 ? -value : value);
@@ -120,7 +181,7 @@ namespace {
     }
 
     /// The extent of a convex polygon along the vertical line at x; false if the line misses it.
-    bool vertical_extent(const std::array<SDL_FPoint, 4>& polygon, float x, float& lo, float& hi) {
+    bool vertical_extent(const std::vector<SDL_FPoint>& polygon, float x, float& lo, float& hi) {
         lo = std::numeric_limits<float>::max();
         hi = std::numeric_limits<float>::lowest();
         for (std::size_t i = 0; i < polygon.size(); ++i) {
@@ -179,6 +240,8 @@ sTownMapLayout load_town_map_layout(const std::string& file) {
     layout.tile_size = root->IntAttribute("TileSize", 1024);
     layout.rows = root->IntAttribute("Rows");
     layout.cols = root->IntAttribute("Cols");
+    layout.half_rows = root->IntAttribute("HalfRows");
+    layout.half_cols = root->IntAttribute("HalfCols");
     if (layout.width <= 0 || layout.height <= 0) throw std::runtime_error("The town map has no size: " + file);
     for (auto* el = root->FirstChildElement("Lot"); el; el = el->NextSiblingElement("Lot")) {
         sTownLot lot;
@@ -191,21 +254,45 @@ sTownMapLayout load_town_map_layout(const std::string& file) {
         lot.anchor_y = el->FloatAttribute("AnchorY");
         lot.height = el->FloatAttribute("Height");
         lot.aura = el->BoolAttribute("Aura");
-        std::istringstream points(el->Attribute("Polygon") ? el->Attribute("Polygon") : "");
-        for (auto& p : lot.polygon) {
-            char comma = 0;
-            if (!(points >> p.x >> comma >> p.y) || comma != ',') {
-                throw std::runtime_error("The lot '" + lot.name + "' has no plot in " + file);
-            }
+        if (!read_points(el->Attribute("Polygon"), lot.polygon) || lot.polygon.size() < 3) {
+            throw std::runtime_error("The lot '" + lot.name + "' has no plot in " + file);
         }
         layout.lots.push_back(std::move(lot));
     }
+    // stage 6b: the districts as areas; a district is a lot named district_<key> without a building
+    for (auto* el = root->FirstChildElement("District"); el; el = el->NextSiblingElement("District")) {
+        sTownLot lot;
+        lot.name = std::string("district_") + (el->Attribute("Key") ? el->Attribute("Key") : "");
+        lot.kind = ETownLotKind::DISTRICT;
+        lot.x = el->FloatAttribute("X");
+        lot.y = el->FloatAttribute("Y");
+        lot.sort_y = lot.y;
+        if (!read_points(el->Attribute("Polygon"), lot.polygon) || lot.polygon.size() < 3) {
+            throw std::runtime_error("The district '" + lot.name + "' has no outline in " + file);
+        }
+        layout.lots.push_back(std::move(lot));
+    }
+    for (auto* el = root->FirstChildElement("Decor"); el; el = el->NextSiblingElement("Decor")) {
+        sTownDecor decor;
+        decor.sprite = el->Attribute("Sprite") ? el->Attribute("Sprite") : "";
+        decor.x = el->FloatAttribute("X");
+        decor.y = el->FloatAttribute("Y");
+        decor.anchor_x = el->FloatAttribute("AnchorX");
+        decor.anchor_y = el->FloatAttribute("AnchorY");
+        decor.scale = el->FloatAttribute("Scale", 1.f);
+        decor.sort_y = el->FloatAttribute("SortY", decor.y);
+        if (decor.sprite.empty() || decor.scale <= 0) throw std::runtime_error("A decor without a sprite in " + file);
+        layout.decor.push_back(std::move(decor));
+    }
     std::stable_sort(layout.lots.begin(), layout.lots.end(),
                      [](const sTownLot& a, const sTownLot& b) { return a.sort_y < b.sort_y; });
+    std::stable_sort(layout.decor.begin(), layout.decor.end(),
+                     [](const sTownDecor& a, const sTownDecor& b) { return a.sort_y < b.sort_y; });
     return layout;
 }
 
-bool point_in_polygon(const std::array<SDL_FPoint, 4>& polygon, float x, float y) {
+bool point_in_polygon(const std::vector<SDL_FPoint>& polygon, float x, float y) {
+    if (polygon.size() < 3) return false;
     bool in = false;
     for (std::size_t i = 0, j = polygon.size() - 1; i < polygon.size(); j = i++) {
         const SDL_FPoint& a = polygon[i];
@@ -256,12 +343,12 @@ void cTownCamera::SetZoomLimits(float min_zoom_, float max_zoom_) {
 }
 
 float cTownCamera::min_zoom() const {
-    // the map always fills the viewport
-    float cover = 0;
+    // stage 6b: the smallest zoom shows the whole map
+    float fit = 0;
     if (m_Viewport.w > 0 && m_Viewport.h > 0) {
-        cover = std::max(m_Viewport.w / m_WorldW, m_Viewport.h / m_WorldH);
+        fit = std::min(m_Viewport.w / m_WorldW, m_Viewport.h / m_WorldH);
     }
-    return std::min(m_MaxZoom, std::max(m_MinZoom, cover));
+    return std::min(m_MaxZoom, std::max(m_MinZoom, fit));
 }
 
 SDL_FPoint cTownCamera::ToScreen(float x, float y) const {
@@ -387,8 +474,20 @@ const char* town_badge_text(ETownBadge badge) {
 // ---------------------------------------------------------------------------------------------------------------------
 
 struct cTownMap::sImages {
-    cSurface overview;                      // the whole map at half size
-    std::vector<cSurface> tiles;            // rows x cols at zoom 1
+    /// Stage 6b: a level of background tiles, loaded when they come into view.
+    struct sTiles {
+        std::string prefix;                 // e.g. "bg_z1"
+        int rows = 0;
+        int cols = 0;
+        int size = 1024;                    // map pixels per tile
+        std::vector<cSurface> tiles;
+        std::vector<std::uint32_t> used;    // the frame in which each tile was last in view
+    };
+    cSurface overview;                      // the whole map at a quarter size (stage 6b; before, at half size)
+    sTiles full;                            // zoom 1
+    sTiles half;                            // half size
+    std::uint32_t frame = 0;
+    std::map<std::string, cSurface> decor;  // per decor sprite
     std::vector<cSurface> sprites;          // per lot
     std::vector<cSurface> aura_owned;
     std::vector<cSurface> aura_free;
@@ -421,7 +520,8 @@ void cTownMap::load() {
         m_Layout.height = 1080;
     }
     m_Camera.SetWorld((float)m_Layout.width, (float)m_Layout.height);
-    m_Camera.SetZoomLimits(0.3f, 1.0f);
+    // stage 6b: down to the zoom that shows the whole map
+    m_Camera.SetZoomLimits(0.05f, 1.0f);
 
     CGraphics& gfx = window_manager().GetGraphics();
     auto load_image = [&](const std::string& file, bool transparent) {
@@ -430,10 +530,21 @@ void cTownMap::load() {
         return gfx.LoadImage(m_Directory + "/" + file, params);
     };
     m_Images = std::make_unique<sImages>();
-    m_Images->overview = load_image("bg_z05.jpg", false);
-    for (int r = 0; r < m_Layout.rows; ++r) {
-        for (int c = 0; c < m_Layout.cols; ++c) {
-            m_Images->tiles.push_back(load_image("bg_z1_r" + std::to_string(r) + "_c" + std::to_string(c) + ".jpg", false));
+    // stage 6b: only the quarter size picture now; the tiles come when they are in view
+    m_Images->overview = load_image("bg_z025.jpg", false);
+    auto tiles = [&](sImages::sTiles& level, const char* prefix, int rows, int cols, int size) {
+        level.prefix = prefix;
+        level.rows = std::max(0, rows);
+        level.cols = std::max(0, cols);
+        level.size = size;
+        level.tiles.assign((std::size_t)level.rows * level.cols, cSurface{});
+        level.used.assign(level.tiles.size(), 0);
+    };
+    tiles(m_Images->full, "bg_z1", m_Layout.rows, m_Layout.cols, m_Layout.tile_size);
+    tiles(m_Images->half, "bg_z05", m_Layout.half_rows, m_Layout.half_cols, m_Layout.tile_size * 2);
+    for (const auto& decor : m_Layout.decor) {
+        if (m_Images->decor.count(decor.sprite) == 0) {
+            m_Images->decor[decor.sprite] = load_image("decor_" + decor.sprite + ".png", true);
         }
     }
     for (const auto& lot : m_Layout.lots) {
@@ -507,6 +618,7 @@ void cTownMap::Refresh() {
     if (m_InfoFn) {
         for (std::size_t i = 0; i < m_Layout.lots.size(); ++i) m_Infos[i] = m_InfoFn(m_Layout.lots[i]);
     }
+    if (m_KeyFn) m_DistrictKey = m_KeyFn();
     if (m_Selected >= 0 && m_Infos[m_Selected].state == ETownLotState::HIDDEN) m_Selected = -1;
     if (m_Hovered >= 0 && m_Infos[m_Hovered].state == ETownLotState::HIDDEN) m_Hovered = -1;
     if (m_Selected >= 0) layout_card();
@@ -555,6 +667,7 @@ int cTownMap::LotAt(int x, int y) const {
     for (int i = (int)m_Layout.lots.size() - 1; i >= 0; --i) {
         if (!shown(i)) continue;
         const sTownLot& lot = m_Layout.lots[i];
+        if (lot.kind == ETownLotKind::DISTRICT) continue;
         if (point_in_polygon(lot.polygon, point.x, point.y)) return i;
         if (m_Images && i < (int)m_Images->masks.size() && !m_Images->masks[i].empty()) {
             // sprite pixels at zoom 1 are map pixels
@@ -568,7 +681,28 @@ int cTownMap::LotAt(int x, int y) const {
             return i;
         }
     }
+    // stage 6b: anywhere else in a district is the district
+    for (int i = (int)m_Layout.lots.size() - 1; i >= 0; --i) {
+        const sTownLot& lot = m_Layout.lots[i];
+        if (shown(i) && lot.kind == ETownLotKind::DISTRICT && point_in_polygon(lot.polygon, point.x, point.y)) return i;
+    }
     return -1;
+}
+
+int cTownMap::LoadedTiles() const {
+    if (!m_Images) return 0;
+    int count = 0;
+    for (const auto* level : {&m_Images->full, &m_Images->half}) {
+        for (const auto& tile : level->tiles) count += tile ? 1 : 0;
+    }
+    return count;
+}
+
+bool cTownMap::TileLoaded(bool half, int row, int col) const {
+    if (!m_Images) return false;
+    const auto& level = half ? m_Images->half : m_Images->full;
+    if (row < 0 || col < 0 || row >= level.rows || col >= level.cols) return false;
+    return (bool)level.tiles[(std::size_t)row * level.cols + col];
 }
 
 void cTownMap::CenterOnLot(int lot) {
@@ -620,10 +754,18 @@ int cTownMap::overlay_at(int x, int y) const {
 //  Drawing the map
 // ---------------------------------------------------------------------------------------------------------------------
 
-void cTownMap::draw_background() {
-    const SDL_Rect& vp = m_Camera.viewport();
+void cTownMap::draw_background(std::uint32_t) {
     const float zoom = m_Camera.zoom();
-    if ((zoom < TILE_ZOOM || m_Images->tiles.empty()) && m_Images->overview) {
+    ++m_Images->frame;
+    m_TileLoads = 0;
+    // stage 6b: the tiles of the zoom, over the quarter size picture where one is not loaded yet
+    sImages::sTiles* level = nullptr;
+    if (zoom >= TILE_ZOOM && !m_Images->full.tiles.empty()) level = &m_Images->full;
+    else if (zoom >= HALF_ZOOM && !m_Images->half.tiles.empty()) level = &m_Images->half;
+    const bool complete = level && load_tiles(level == &m_Images->half);
+    m_FirstFrame = false;
+    const SDL_Rect& vp = m_Camera.viewport();
+    if (!complete && m_Images->overview) {
         // only the part that is seen
         SDL_FPoint a = m_Camera.ToMap((float)vp.x, (float)vp.y);
         SDL_FPoint b = m_Camera.ToMap((float)(vp.x + vp.w), (float)(vp.y + vp.h));
@@ -631,34 +773,168 @@ void cTownMap::draw_background() {
         a.y = std::max(0.f, a.y);
         b.x = std::min((float)m_Layout.width, b.x);
         b.y = std::min((float)m_Layout.height, b.y);
-        if (b.x <= a.x || b.y <= a.y) return;
-        const float sx = (float)m_Images->overview.GetWidth() / (float)m_Layout.width;
-        const float sy = (float)m_Images->overview.GetHeight() / (float)m_Layout.height;
-        SDL_Rect src{(int)std::floor(a.x * sx), (int)std::floor(a.y * sy), 0, 0};
-        src.w = std::max(1, (int)std::ceil(b.x * sx) - src.x);
-        src.h = std::max(1, (int)std::ceil(b.y * sy) - src.y);
-        SDL_FPoint top_left = m_Camera.ToScreen(src.x / sx, src.y / sy);
-        SDL_FPoint bottom_right = m_Camera.ToScreen((src.x + src.w) / sx, (src.y + src.h) / sy);
-        SDL_Rect dst{(int)std::lround(top_left.x), (int)std::lround(top_left.y), 0, 0};
-        dst.w = (int)std::lround(bottom_right.x) - dst.x;
-        dst.h = (int)std::lround(bottom_right.y) - dst.y;
-        m_Images->overview.DrawScaled(dst.x, dst.y, dst.w, dst.h, &src);
-        return;
+        if (b.x > a.x && b.y > a.y) {
+            const float sx = (float)m_Images->overview.GetWidth() / (float)m_Layout.width;
+            const float sy = (float)m_Images->overview.GetHeight() / (float)m_Layout.height;
+            SDL_Rect src{(int)std::floor(a.x * sx), (int)std::floor(a.y * sy), 0, 0};
+            src.w = std::max(1, (int)std::ceil(b.x * sx) - src.x);
+            src.h = std::max(1, (int)std::ceil(b.y * sy) - src.y);
+            SDL_FPoint top_left = m_Camera.ToScreen(src.x / sx, src.y / sy);
+            SDL_FPoint bottom_right = m_Camera.ToScreen((src.x + src.w) / sx, (src.y + src.h) / sy);
+            SDL_Rect dst{(int)std::lround(top_left.x), (int)std::lround(top_left.y), 0, 0};
+            dst.w = (int)std::lround(bottom_right.x) - dst.x;
+            dst.h = (int)std::lround(bottom_right.y) - dst.y;
+            m_Images->overview.DrawScaled(dst.x, dst.y, dst.w, dst.h, &src);
+        }
     }
-    const int size = m_Layout.tile_size;
-    for (int r = 0; r < m_Layout.rows; ++r) {
-        for (int c = 0; c < m_Layout.cols; ++c) {
-            const cSurface& tile = m_Images->tiles[(std::size_t)r * m_Layout.cols + c];
+    if (!level) return;
+    // the tiles that are loaded; edges from the map coordinates, so that neighbouring tiles meet without a gap (a half
+    // size tile covers twice its pixels of the map)
+    const float size = (float)level->size;
+    const float scale = size / (float)m_Layout.tile_size;
+    int r0, c0, r1, c1;
+    tiles_in_view(level == &m_Images->half, r0, c0, r1, c1);
+    for (int r = r0; r <= r1; ++r) {
+        for (int c = c0; c <= c1; ++c) {
+            const cSurface& tile = level->tiles[(std::size_t)r * level->cols + c];
             if (!tile) continue;
-            // edges from the map coordinates, so that neighbouring tiles meet without a gap
-            SDL_FPoint a = m_Camera.ToScreen((float)(c * size), (float)(r * size));
-            SDL_FPoint b = m_Camera.ToScreen((float)(c * size + tile.GetWidth()), (float)(r * size + tile.GetHeight()));
-            SDL_Rect dst{(int)std::lround(a.x), (int)std::lround(a.y), 0, 0};
-            dst.w = (int)std::lround(b.x) - dst.x;
-            dst.h = (int)std::lround(b.y) - dst.y;
-            if (dst.x >= vp.x + vp.w || dst.y >= vp.y + vp.h || dst.x + dst.w <= vp.x || dst.y + dst.h <= vp.y) continue;
+            SDL_FPoint p = m_Camera.ToScreen(c * size, r * size);
+            SDL_FPoint q = m_Camera.ToScreen(c * size + tile.GetWidth() * scale, r * size + tile.GetHeight() * scale);
+            SDL_Rect dst{(int)std::lround(p.x), (int)std::lround(p.y), 0, 0};
+            dst.w = (int)std::lround(q.x) - dst.x;
+            dst.h = (int)std::lround(q.y) - dst.y;
             tile.DrawScaled(dst.x, dst.y, dst.w, dst.h);
         }
+    }
+}
+
+void cTownMap::tiles_in_view(bool half, int& r0, int& c0, int& r1, int& c1) const {
+    const auto& level = half ? m_Images->half : m_Images->full;
+    const SDL_Rect& vp = m_Camera.viewport();
+    const float size = (float)level.size;
+    SDL_FPoint a = m_Camera.ToMap((float)vp.x, (float)vp.y);
+    SDL_FPoint b = m_Camera.ToMap((float)(vp.x + vp.w), (float)(vp.y + vp.h));
+    c0 = std::max(0, (int)std::floor(a.x / size));
+    r0 = std::max(0, (int)std::floor(a.y / size));
+    c1 = std::min(level.cols - 1, (int)std::floor(b.x / size));
+    r1 = std::min(level.rows - 1, (int)std::floor(b.y / size));
+}
+
+bool cTownMap::load_tiles(bool half) {
+    auto& level = half ? m_Images->half : m_Images->full;
+    int r0, c0, r1, c1;
+    tiles_in_view(half, r0, c0, r1, c1);
+    const int budget = m_FirstFrame ? std::numeric_limits<int>::max() : TILE_LOADS_PER_FRAME;
+    auto load = [&](int r, int c) {
+        cSurface& tile = level.tiles[(std::size_t)r * level.cols + c];
+        level.used[(std::size_t)r * level.cols + c] = m_Images->frame;
+        if (tile || m_TileLoads >= budget) return;
+        sLoadImageParams params;
+        params.Transparency = false;
+        tile = window_manager().GetGraphics().LoadImage(
+                m_Directory + "/" + level.prefix + "_r" + std::to_string(r) + "_c" + std::to_string(c) + ".jpg",
+                params);
+        ++m_TileLoads;
+    };
+    // the middle of the view first
+    std::vector<std::pair<int, int>> wanted;
+    for (int r = r0; r <= r1; ++r) {
+        for (int c = c0; c <= c1; ++c) wanted.emplace_back(r, c);
+    }
+    const float mr = (r0 + r1) / 2.f;
+    const float mc = (c0 + c1) / 2.f;
+    std::stable_sort(wanted.begin(), wanted.end(), [&](const std::pair<int, int>& p, const std::pair<int, int>& q) {
+        return std::abs(p.first - mr) + std::abs(p.second - mc) < std::abs(q.first - mr) + std::abs(q.second - mc);
+    });
+    bool complete = true;
+    for (const auto& [r, c] : wanted) {
+        load(r, c);
+        if (!level.tiles[(std::size_t)r * level.cols + c]) complete = false;
+    }
+    // with time to spare, the ring around the view, while the cache has room
+    if (complete && !m_FirstFrame) {
+        for (int r = std::max(0, r0 - 1); r <= std::min(level.rows - 1, r1 + 1); ++r) {
+            for (int c = std::max(0, c0 - 1); c <= std::min(level.cols - 1, c1 + 1); ++c) {
+                if (m_TileLoads >= budget || LoadedTiles() >= TILE_CACHE) break;
+                if (r < r0 || r > r1 || c < c0 || c > c1) load(r, c);
+            }
+        }
+    }
+    // the cache: the tiles out of view longest go first, down to its cap (the ones in view stay)
+    int loaded = LoadedTiles();
+    while (loaded > TILE_CACHE) {
+        sImages::sTiles* oldest_level = nullptr;
+        std::size_t oldest = 0;
+        for (auto* l : {&m_Images->full, &m_Images->half}) {
+            for (std::size_t i = 0; i < l->tiles.size(); ++i) {
+                if (!l->tiles[i] || l->used[i] == m_Images->frame) continue;
+                if (!oldest_level || l->used[i] < oldest_level->used[oldest]) {
+                    oldest_level = l;
+                    oldest = i;
+                }
+            }
+        }
+        if (!oldest_level) break;
+        oldest_level->tiles[oldest] = cSurface{};
+        --loaded;
+    }
+    return complete;
+}
+
+void cTownMap::draw_decor(const sTownDecor& decor) {
+    auto found = m_Images->decor.find(decor.sprite);
+    if (found == m_Images->decor.end() || !found->second) return;
+    const cSurface& sprite = found->second;
+    const float w = sprite.GetWidth() * decor.scale;
+    const float h = sprite.GetHeight() * decor.scale;
+    SDL_FPoint a = m_Camera.ToScreen(decor.x - decor.anchor_x * decor.scale, decor.y - decor.anchor_y * decor.scale);
+    SDL_FPoint b = m_Camera.ToScreen(decor.x - decor.anchor_x * decor.scale + w, decor.y - decor.anchor_y * decor.scale + h);
+    SDL_Rect dst{(int)std::lround(a.x), (int)std::lround(a.y), 0, 0};
+    dst.w = (int)std::lround(b.x) - dst.x;
+    dst.h = (int)std::lround(b.y) - dst.y;
+    const SDL_Rect& vp = m_Camera.viewport();
+    if (dst.x >= vp.x + vp.w || dst.y >= vp.y + vp.h || dst.x + dst.w <= vp.x || dst.y + dst.h <= vp.y) return;
+    sprite.DrawScaled(dst.x, dst.y, dst.w, dst.h);
+}
+
+void cTownMap::draw_district_tints() {
+    SDL_Renderer* renderer = window_manager().GetGraphics().GetRenderer();
+    SDL_SetRenderDrawBlendMode(renderer, SDL_BLENDMODE_BLEND);
+    for (int i = 0; i < (int)m_Layout.lots.size(); ++i) {
+        const sTownLot& lot = m_Layout.lots[i];
+        if (lot.kind != ETownLotKind::DISTRICT || i >= (int)m_Infos.size()) continue;
+        if (m_Infos[i].state == ETownLotState::HIDDEN) continue;
+        const sColor& tint = m_Infos[i].tint;
+        std::vector<SDL_Vertex> vertices;
+        for (const auto& p : lot.polygon) {
+            SDL_FPoint at = m_Camera.ToScreen(p.x, p.y);
+            vertices.push_back(SDL_Vertex{at, SDL_Color{tint.r, tint.g, tint.b, (std::uint8_t)DISTRICT_TINT_ALPHA},
+                                          SDL_FPoint{0, 0}});
+        }
+        const std::vector<int> triangles = triangulate(lot.polygon);
+        if (!triangles.empty()) {
+            SDL_RenderGeometry(renderer, nullptr, vertices.data(), (int)vertices.size(), triangles.data(),
+                               (int)triangles.size());
+        }
+        draw_district_outline(i, tint, 230);
+    }
+}
+
+void cTownMap::draw_district_outline(int index, const sColor& color, int alpha) {
+    const sTownLot& lot = m_Layout.lots[index];
+    if (lot.polygon.size() < 2) return;
+    SDL_Renderer* renderer = window_manager().GetGraphics().GetRenderer();
+    SDL_SetRenderDrawBlendMode(renderer, SDL_BLENDMODE_BLEND);
+    SDL_SetRenderDrawColor(renderer, color.r, color.g, color.b, (std::uint8_t)std::clamp(alpha, 0, 255));
+    // a line two to three pixels wide: the outline drawn a few times, a pixel apart
+    std::vector<SDL_FPoint> points;
+    for (const auto& p : lot.polygon) points.push_back(m_Camera.ToScreen(p.x, p.y));
+    points.push_back(points.front());
+    const float width = std::max(2.f, (float)px(2));
+    for (float d = -width / 2; d <= width / 2; d += 1.f) {
+        std::vector<SDL_FPoint> shifted = points;
+        for (auto& p : shifted) p.y += d;
+        SDL_RenderDrawLinesF(renderer, shifted.data(), (int)shifted.size());
     }
 }
 
@@ -803,7 +1079,7 @@ void cTownMap::draw_label(int index) {
     const int height = px(PLATE_H);
     SDL_FPoint roof = m_Camera.ToScreen(lot.x, lot.y - lot.height);
     const int x = (int)std::lround(roof.x) - width / 2;
-    const bool value_tag = m_Overlay != ETownOverlay::NAMES && info.stats.known;
+    const bool value_tag = building_overlay(m_Overlay) && info.stats.known;
     int tag_h = for_sale || value_tag ? px(TAG_H) - px(4) : 0;
     const int y = (int)std::lround(roof.y) - px(10) - height - tag_h;
 
@@ -847,7 +1123,7 @@ void cTownMap::draw_label(int index) {
 void cTownMap::draw_overlay_value(int index, int cx, int top) {
     const sTownLotInfo& info = m_Infos[index];
     const sTownLotStats& stats = info.stats;
-    if (m_Overlay == ETownOverlay::NAMES || !stats.known) return;
+    if (!building_overlay(m_Overlay) || !stats.known) return;
     std::string value;
     std::string icon = OVERLAYS[(int)m_Overlay].icon;
     sColor color = TEXT_100;
@@ -972,13 +1248,19 @@ void cTownMap::draw_legend() {
     cUIKit& kit = window_manager().GetUIKit();
     const float scale = theme().ui_scale();
     const SDL_Rect& vp = m_Camera.viewport();
-    struct sEntry { const char* plate; const char* icon; const char* label; };
-    const sEntry entries[] = {
-            {"nameplate_owned", nullptr, "Yours"},
-            {"nameplate_free", nullptr, "For sale"},
-            {"lock_tag", "lock", "Not yet affordable"},
-            {"nameplate_civic", nullptr, "Town"},
-    };
+    struct sEntry { const char* plate; const char* icon; std::string label; const sColor* color; };
+    std::vector<sEntry> entries;
+    if (m_Overlay == ETownOverlay::DISTRICTS && !m_DistrictKey.empty()) {
+        // stage 6b: who holds the districts, in their colours
+        for (const auto& entry : m_DistrictKey) entries.push_back({nullptr, nullptr, entry.label, &entry.color});
+    } else {
+        entries = {
+                {"nameplate_owned", nullptr, "Yours", nullptr},
+                {"nameplate_free", nullptr, "For sale", nullptr},
+                {"lock_tag", "lock", "Not yet affordable", nullptr},
+                {"nameplate_civic", nullptr, "Town", nullptr},
+        };
+    }
     const int swatch_w = px(24);
     const int swatch_h = px(18);
     const int gap = px(16);
@@ -998,7 +1280,11 @@ void cTownMap::draw_legend() {
     const int mid = y + height / 2;
     int cx = x + px(18);
     for (std::size_t i = 0; i < labels.size(); ++i) {
-        if (const cNineSlice& plate = kit.get(entries[i].plate)) plate.Draw(cx, mid - swatch_h / 2, swatch_w, swatch_h, scale);
+        if (entries[i].color) {
+            window_manager().GetGraphics().FillRect(SDL_Rect{cx, mid - swatch_h / 2, swatch_w, swatch_h}, *entries[i].color);
+        } else if (const cNineSlice& plate = kit.get(entries[i].plate)) {
+            plate.Draw(cx, mid - swatch_h / 2, swatch_w, swatch_h, scale);
+        }
         if (entries[i].icon) {
             if (const cSurface& icon = kit.icon(entries[i].icon)) {
                 int size = px(11);
@@ -1030,9 +1316,24 @@ void cTownMap::Draw(std::uint32_t now) {
     SDL_RenderSetClipRect(renderer, &vp);
 
     gfx.FillRect(vp, BG_900);
-    draw_background();
+    draw_background(now);
+    // stage 6b: the buildings and the decor in one order, from the back to the front
+    std::size_t next_decor = 0;
     for (int i = 0; i < (int)m_Layout.lots.size(); ++i) {
+        const sTownLot& lot = m_Layout.lots[i];
+        if (lot.kind == ETownLotKind::DISTRICT) continue;
+        while (next_decor < m_Layout.decor.size() && m_Layout.decor[next_decor].sort_y < lot.sort_y) {
+            draw_decor(m_Layout.decor[next_decor++]);
+        }
         if (i < (int)m_Infos.size() && m_Infos[i].state != ETownLotState::HIDDEN) draw_lot(i, now);
+    }
+    while (next_decor < m_Layout.decor.size()) draw_decor(m_Layout.decor[next_decor++]);
+    // stage 6b: the districts: their colours in the Districts overlay, the outline of the one in focus
+    if (m_Overlay == ETownOverlay::DISTRICTS) draw_district_tints();
+    for (int i : {m_Hovered, m_Selected}) {
+        if (i >= 0 && i < (int)m_Layout.lots.size() && m_Layout.lots[i].kind == ETownLotKind::DISTRICT) {
+            draw_district_outline(i, sColor{0xFF, 0xE2, 0xA0}, i == m_Selected ? 230 : 170);
+        }
     }
     m_LabelRects.assign(m_Layout.lots.size(), SDL_Rect{0, 0, 0, 0});
     for (int i = 0; i < (int)m_Layout.lots.size(); ++i) {

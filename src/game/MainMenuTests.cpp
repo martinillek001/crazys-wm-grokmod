@@ -282,7 +282,7 @@ TEST_CASE("new game: the form on a panel, the sliders show the birthday") {
         CHECK(screen->SliderValue(screen->get_id_optional("PlayerBirthDay")) == g_Game->player().BirthDay());
         CHECK(screen->get_id_optional("Panel") >= 0);
 
-        // stage 3c: the characters of the four rivals, left to chance at first
+        // stage 3c: the characters of the four rivals, left to chance at first; stage 6b: each in its district
         auto label = [&](const char* name) { return screen->GetButton(screen->get_id_optional(name))->GetLabel(); };
         auto difficulty = [&]() {
             return screen->GetTextItem(screen->get_id_optional("RivalsDifficulty"))->GetText();
@@ -290,7 +290,7 @@ TEST_CASE("new game: the form on a panel, the sliders show the birthday") {
         CHECK(label("Rival1") == "Harbour Dive: Random");
         CHECK(label("Rival2") == "Townhouse: Random");
         CHECK(label("Rival3") == "Noble Salon: Random");
-        CHECK(label("Rival4") == "Harbour Dive: Random");
+        CHECK(label("Rival4") == "Lower Town Dive: Random");
         CHECK(difficulty() == "Difficulty: Normal");
         // a click goes round: predatory, vengeful, cautious, chance
         cButton* first = screen->GetButton(screen->get_id_optional("Rival1"));

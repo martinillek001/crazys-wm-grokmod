@@ -178,7 +178,7 @@ TEST_CASE("stage 2a: the converter moves the bar and the gambling hall of the re
         // the casino, (stage R2) the class of the brothels and (stage 3a) the rivals on the map
         REQUIRE(report.Notes.size() == 3);
         CHECK(report.Notes.front().find("the Casino") != std::string::npos);
-        CHECK(report.Notes[1].find("harbour dives") != std::string::npos);
+        CHECK(report.Notes[1].find("yours are dives") != std::string::npos);
         CHECK(report.Notes.back().find("brothel street") != std::string::npos);
         CHECK(report.Notes.front().find("Emilie De Rochefort") != std::string::npos);
 
@@ -335,12 +335,15 @@ TEST_CASE("stage 2a: the crafts of the arena and the farm move to a free worksho
     CHECK(std::string(cyd->Attribute("PrevDayJob")) == "Free Time");
     CHECK(std::string(cyd->Attribute("DayJob")) == "Cage Match");
 
-    // the workshop, (stage R2) the class of the brothels and (stage 3a) the rivals on the map
-    REQUIRE(report.Notes.size() == 4);
+    // the workshop, (stage R2) the class of the brothels, (stage 3a) the rivals on the map and (stage 6b) the
+    // workshop's own lot
+    REQUIRE(report.Notes.size() == 5);
     CHECK(report.Notes[0].find("Ann Lee and Dot Ray work there now") != std::string::npos);
     CHECK(report.Notes[1].find("Bea Moss has a shift at a craft") != std::string::npos);
-    CHECK(report.Notes[2].find("harbour dives") != std::string::npos);
+    CHECK(report.Notes[2].find("yours are dives") != std::string::npos);
     CHECK(report.Notes[3].find("brothel street") != std::string::npos);
+    CHECK(report.Notes[4].find("stands on a new lot") != std::string::npos);
+    CHECK(std::string(workshop->Attribute("Lot")) == "workshop");
 }
 
 TEST_CASE("stage 2a: a save without crafters gets no workshop") {
