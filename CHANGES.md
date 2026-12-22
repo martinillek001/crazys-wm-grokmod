@@ -93,6 +93,17 @@ Willingness, growth, performance and earnings of the jobs, as decided in the job
 * **Measurements.** `WhoreMasterTest -tc="measure the earnings curve of the jobs" --no-skip` prints the earnings of
   every brothel job at E, C and A; `WM_YIELD_WEEKS=50` runs the yield measurement over a year.
 
+## After stage 5d: Martin's answers of 22 December
+* **A rival lures away a free girl under happiness 50** (was 40, the study's threshold). In the measurement of stage 5c
+  (8 runs, 52 weeks, 10 free girls and 5 slaves) it is still rare: with the usual share of 60%, 0.1 offers and 0.1
+  girls lured away a year; when the player takes 80% of what his free girls earn, 0.6 offers and 0.5 girls lured away
+  (at 40: 0.4 and 0.3). On average 0.07 to 0.12 of his 10 free girls were under 50 at a time.
+* **Keeping a girl a cautious rival wants back costs the player its goodwill.** The rival's offer says so; if the player
+  keeps her, its attitude falls by 5 (`poaching::BUYBACK_REFUSED`, as much as for a girl he lured away), and she is his
+  for good: the rival never asks for her again. Selling her back still raises it by 3.
+* The player already picks which girl of a rival his gang goes for: the girl selected on the screen of the rival's
+  girls (**Gang**).
+
 ## Rebuild, stage 5d: fear, a church that judges everyone, and the rule of the town
 The last part of stage 5 in the study ("Velvet Crown - Studie etapy 5"): fear by district (R7 A), a church that judges
 the rivals as it judges the player (decision 6 of 21 December), a gauge of how far the player is from ruling the town,

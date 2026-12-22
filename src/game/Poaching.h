@@ -87,17 +87,20 @@ namespace poaching {
     constexpr int CAPTURED = -6;
 
     // --- the rivals take girls from the player ---
-    /// A free girl of the player less happy than this listens to a rival's offer.
-    constexpr int UNHAPPY_BELOW = 40;
+    /// A free girl of the player less happy than this listens to a rival's offer (Martin, 22 December: 50, not the
+    /// study's 40, under which his girls hardly ever fell).
+    constexpr int UNHAPPY_BELOW = 50;
     /// A rival makes the player's girls at most one offer in this many weeks.
     constexpr int POACH_WEEKS = 4;
     /// The player keeps the girl a rival made an offer to if she is happy enough by the end of the next week, or if he
     /// takes this many points less of her earnings than when the offer came.
     constexpr int LOWER_SHARE = 10;
     /// A cautious rival offers to buy back a girl it lost to the player at her market price, at most once in this many
-    /// weeks; if the player sells, its attitude rises by BUYBACK_THANKS.
+    /// weeks; if the player sells, its attitude rises by BUYBACK_THANKS. If he keeps her, it falls by BUYBACK_REFUSED,
+    /// as much as for a girl he lured away, and the rival never asks for her again (Martin, 22 December).
     constexpr int BUYBACK_WEEKS = 4;
     constexpr int BUYBACK_THANKS = 3;
+    constexpr int BUYBACK_REFUSED = -5;
 }
 
 #endif //WM_POACHING_H
