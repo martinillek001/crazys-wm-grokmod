@@ -73,3 +73,15 @@ Approved by Martin on 2026-12-22 as one group, all 15 variants. Each tier uses t
 | `brothel_3` | EST-HB | APPROVED | I–III |
 | `brothel_4` | EST-MK | APPROVED | I–III |
 | `brothel_5` | EST-UT | APPROVED | I–III |
+
+## Explicit district house reference approvals
+
+Approved by Martin on 2026-12-22 as one group, all 26 types. Use the corresponding labeled panel of the original sheet, verified against the checksums above. These are non-interactive decorative buildings: visible doors, no flags, heraldic emblems, shop signs or assigned gameplay functions. Market panel names are illustrative; Upper Town houses may feature flowers and statues. Reference approval only; model geometry, materials and renders still require approval.
+
+| District | Reference | Status | Types |
+|---|---|---|---|
+| Rose Street | HOUSE-R | APPROVED | R1–R5 |
+| Upper Town | HOUSE-U | APPROVED | U1–U5 |
+| Market | HOUSE-M | APPROVED | M1–M6 |
+| Lower Town | HOUSE-L | APPROVED | L1–L5 |
+| Harbour | HOUSE-H | APPROVED | H1–H5 |
