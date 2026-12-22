@@ -50,7 +50,9 @@ namespace {
     constexpr int CARD_PAD = 16;
     constexpr int CARD_LINE_H = 22;
     constexpr int WIDGET_ROW_H = 34;
-    constexpr int MIN_CARD_W = 220;     // narrower cards: "Last week" becomes a card and the cards get the whole row
+    // narrower cards: "Last week" becomes a card and the cards get the whole row (stage 5d: 200, so that six cards
+    // leave room for the panel at 1080p)
+    constexpr int MIN_CARD_W = 200;
     constexpr int MIN_FINANCE_W = 520;  // "Last week" as a panel gives the cards room, down to this width
 
     const char* const DOT = " \xC2\xB7 ";

@@ -60,6 +60,8 @@ function wm.PatronNo() end
 --- Stage 3b: answers the patron's pending offer or demand (1 yes, 0 no). Returns what happens.
 ---@return string
 function wm.PatronAnswer(yes) end
+--- Stage 5d: the player's deed makes every district fear him more (0 to 100 points).
+function wm.SpreadFear(points) end
 --- Stage 5c: the words of a rival's offer to buy back a girl it lost to you, or "" without one.
 ---@return string
 function wm.RivalBuybackText() end

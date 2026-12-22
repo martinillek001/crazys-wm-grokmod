@@ -17,6 +17,7 @@
 * along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
+#include "Fear.h"
 #include "BrothelJobs.h"
 #include "Establishment.h"
 #include "CustomerDebts.h"
@@ -387,7 +388,7 @@ void cWhoreJob::HandleCustomer(cGirlShift& shift, sGirl& girl, cBuilding& brothe
     {
         m_FuckMessage << "The customer sees that you are offering up a Skeleton for sex and is scared, if you allow that kind of thing in your brothels, what else do you allow? They left in a hurry, afraid of what might happen if they stay.\n \n";
         brothel.change_fame(-5);
-        g_Game->player().customerfear(2);
+        fear::at_building(brothel, 2);
         return;
     }
     if (Cust.m_Fetish == FETISH_SPECIFICGIRL)
@@ -423,7 +424,7 @@ void cWhoreJob::HandleCustomer(cGirlShift& shift, sGirl& girl, cBuilding& brothe
         {
             m_FuckMessage << "The customer sees that you are offering up a Zombie girl and is scared, if you allow that kind of thing in your brothels, what else do you allow? They left in a hurry, afraid of what might happen if they stay.\n \n";
             brothel.change_fame(-10);
-            g_Game->player().customerfear(5);
+            fear::at_building(brothel, 5);
             acceptsGirl = false;
         }
         else if (girl.has_active_trait(traits::LESBIAN) && Cust.m_IsWoman && shift.chance(50))

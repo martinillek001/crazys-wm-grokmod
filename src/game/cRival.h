@@ -125,7 +125,10 @@ public:
     int m_PoachWeek = -1;               ///< the week of its last offer to a girl of the player
     int m_PoachHouse = 0;               ///< what the player took of that girl's earnings when the offer came
     std::vector<std::uint64_t> m_LostGirls; ///< girls the player took from it; a cautious rival offers to buy them back
-    int m_BuybackWeek = -1;             ///< the week of its last offer to buy one back
+    int m_BuybackWeek = -1;
+    // stage 5d: the church's standing with the rival, in tenths of a point (Church.h), and its last gift to the temple
+    int m_ChurchTenths = 0;
+    int m_ChurchGiftWeek = -1;             ///< the week of its last offer to buy one back
     /// stage 3a: the rival has less gold than trouble_line() (and stays so until it has twice that); it hires and buys
     /// nothing and sells its brothel
     bool m_InTrouble = false;
@@ -160,8 +163,9 @@ public:
     /// A new rival on a free lot of the brothel street; false if there is none.
     bool CreateRandomRival();
     void check_rivals();        // `J` moved from cBrothel
-    std::string new_rival_text();    // `J` moved from cBrothel
     void peace_breaks_out();    // `J` moved from cBrothel
+    /// Stage 5d: the news of the week in which the last rival falls.
+    static std::string victory_text();
 
     /// Stage 3a: the lots of the brothel street that neither the player nor a rival takes.
     std::vector<std::string> free_lots() const;

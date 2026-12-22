@@ -12,6 +12,7 @@
 #include "IGame.h"
 #include "cGangs.h"
 #include "cGangManager.hpp"
+#include "Districts.h"
 #include "buildings/cBuildingManager.h"
 #include "buildings/cDungeon.h"
 #include "buildings/brothel/cBrothel.h"
@@ -236,7 +237,7 @@ TEST_CASE("the office shows what needs attention first") {
     CHECK(content.finance.income_by[0].label == "The Golden Rose");
 
     // the cards
-    REQUIRE(content.cards.size() == 5);
+    REQUIRE(content.cards.size() == 6);
     CHECK(content.cards[0].kicker == "Objective");
     CHECK(content.cards[1].kicker == "Gangs");
     CHECK(content.cards[1].title == "1 gang");
@@ -254,6 +255,13 @@ TEST_CASE("the office shows what needs attention first") {
     CHECK(content.cards[4].lines[0].tooltip.find("The guard is neutral to you") == 0);
     CHECK(content.cards[4].lines[4].label == "Suspicion");
     CHECK(content.cards[4].lines[5].label == "Raids");
+    // stage 5d: the rule of the town, a line for each district
+    CHECK(content.cards[5].kicker == "Rule of the town");
+    CHECK(content.cards[5].title == "0 of 4 districts");
+    REQUIRE(content.cards[5].lines.size() == 4);
+    CHECK(content.cards[5].lines[0].label == "Rose Street");
+    CHECK(content.cards[5].lines[0].value == "need " + std::to_string(districts::majority(districts::EDistrict::ROSE_STREET)));
+    CHECK(content.cards[5].lines[0].tooltip.find("Rose Street: you hold 0 of") == 0);
     ui.save("office_1080p");
 }
 
@@ -482,18 +490,18 @@ TEST_CASE("the office fits the screen below the HUD") {
         }
 
         if (size.first == 1920) {
-            // stage 3b: five cards still leave room for "Last week" as a panel, a little narrower
+            // stage 3b: five cards still leave room for "Last week" as a panel, a little narrower; stage 5d: six
             CHECK(view.FinanceAsPanel());
-            CHECK(view.Cards().size() == 5);
+            CHECK(view.Cards().size() == 6);
             CHECK(view.FinanceRect().w >= kit_px(520));
-            for (int c = 0; c < (int)view.Cards().size(); ++c) CHECK(view.CardRect(c).w >= kit_px(220));
+            for (int c = 0; c < (int)view.Cards().size(); ++c) CHECK(view.CardRect(c).w >= kit_px(200));
             CHECK(inside(view.FinanceRect(), screen));
             ui.save("office_1080p_layout");
         } else {
             ui.save("office_768p");
             // too narrow for the panel: "Last week" is the first card, in the first week the guide
             CHECK_FALSE(view.FinanceAsPanel());
-            REQUIRE(view.Cards().size() == 6);
+            REQUIRE(view.Cards().size() == 7);
             CHECK(view.Cards()[0]->kicker == "Getting started");
             CHECK(view.Content().finance_card.lines.size() == 5);
         }
@@ -568,7 +576,7 @@ TEST_CASE("an office with nothing to fix") {
     for (const auto& alert : ui.alerts()) CHECK(alert.tone == EOfficeTone::INFO);
     CHECK(ui.alert("20 free rooms in The Golden Rose") >= 0);
     const auto& cards = ui.view().Content().cards;
-    REQUIRE(cards.size() == 5);
+    REQUIRE(cards.size() == 6);
     CHECK(cards[1].title == "No gangs");
     CHECK(cards[2].title == "Empty");
 

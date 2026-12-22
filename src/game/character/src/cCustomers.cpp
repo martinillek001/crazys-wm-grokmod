@@ -16,6 +16,7 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
+#include "Fear.h"
 #include "character/cCustomers.h"
 #include "buildings/cBuilding.h"
 #include "buildings/cBuildingManager.h"
@@ -351,6 +352,24 @@ void cCustomers::GenerateCustomers(cBuilding& brothel, bool Day0Night1)
             if (stayed > 0) {
                 brothel.AddMessage("The priests preach against your brothels: " + std::to_string(stayed) +
                                    (stayed == 1 ? " middle-class customer stayed" : " middle-class customers stayed") +
+                                   " away.", EVENT_WARNING);
+            }
+        }
+    }
+
+    // stage 5d: where the player is feared, some of the middle class keep away from his brothels
+    if (brothel.type() == BuildingType::BROTHEL) {
+        const int scared = fear::guests_percent(fear::of_building(brothel));
+        if (scared > 0) {
+            const auto before = m_Customers.size();
+            m_Customers.erase(std::remove_if(m_Customers.begin(), m_Customers.end(), [&](const auto& customer) {
+                return customer->m_Class == 2 && g_Dice.percent(scared);
+            }), m_Customers.end());
+            const auto stayed = before - m_Customers.size();
+            if (stayed > 0) {
+                brothel.AddMessage("The town fears you " + std::string(districts::in(fear::of_building(brothel))) +
+                                   ": " + std::to_string(stayed) + (stayed == 1 ? " middle-class customer stayed"
+                                                                                 : " middle-class customers stayed") +
                                    " away.", EVENT_WARNING);
             }
         }

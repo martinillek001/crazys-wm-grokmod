@@ -571,6 +571,8 @@ TEST_CASE("poaching: in whole weeks, an unhappy free girl leaves within four wee
         g_Game->NextWeek();
         scripting::answer_headless_dialogs();
         if (left_in < 0 && with_rival(rival, unhappy_id)) left_in = w;
+        // she stays as unhappy as she was (some girls cheer up even at this work, by their traits)
+        if (sGirl* still_unhappy = game.brothel->girls().find_by_id(unhappy_id)) still_unhappy->set_stat(STAT_HAPPINESS, 25);
         sGirl* still = game.brothel->girls().find_by_id(happy_id);
         REQUIRE(still);
         INFO("week " << w);

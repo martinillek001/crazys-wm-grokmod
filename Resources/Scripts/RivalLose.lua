@@ -10,8 +10,9 @@ function Event()
         Dialog("The man leaves looking sadly at the floor, you know it is only a matter of time before someone else kills him and he will live his remaining days fearful of that time.")
         wm.SetPlayerDisposition(-5)
     elseif choice == 1 then
-        Dialog("He tries to escape but your goons drag him kicking and screaming down below where his screams are quickly cut short.")
+        Dialog("He tries to escape but your goons drag him kicking and screaming down below where his screams are quickly cut short. By morning the whole town knows what happens to those who stand against you.")
         wm.SetPlayerDisposition(-20)
+        wm.SpreadFear(10)
     else
         Dialog("The man repeatedly thanks you as your men escort him away.")
         wm.SetPlayerDisposition(10)

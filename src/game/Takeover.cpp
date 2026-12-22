@@ -34,6 +34,8 @@
 #include "cGirls.h"
 #include "jobs/cJobManager.h"
 #include "jobs/IGenericJob.h"
+#include "Fear.h"
+#include "Church.h"
 
 namespace takeover {
 namespace {
@@ -111,6 +113,9 @@ cBuilding& take_by_force(cRival& rival, sGang& gang, std::string& report) {
     const long loot = std::max(0, rival.m_Gold) * STORM_LOOT_PERCENT / 100;
     if (loot > 0) g_Game->gold().plunder((double)loot);
     g_Game->player().suspicion(STORM_SUSPICION, "storming a brothel");
+    // stage 5d: the district fears the player, and the church judges it
+    fear::at_building(building, fear::STORM);
+    church::judge_player(church::STORMING, "the brothels you stormed");
 
     // stage 5b: the slaves are the gang's loot, the free girls run
     int slaves = 0, fled = 0;

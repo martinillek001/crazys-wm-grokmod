@@ -16,6 +16,7 @@
 * You should have received a copy of the GNU General Public License
 * along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
+#include "Fear.h"
 #include <sstream>
 #include "Law.h"
 #include "character/sGirl.h"
@@ -689,7 +690,8 @@ void cDungeon::OnCustomerDead(sDungeonCust* current) {
        << ".\nTheir body will be removed by the end of the week.";
     g_Game->push_message(ss.str(), COLOR_WARNING);
     law::customer_died();
-    g_Game->player().customerfear(1);
+    // stage 5d: word gets around where the player holds the most businesses
+    fear::in_seat(1);
 }
 
 void cDungeon::updateGirlTurnDungeonStats(sDungeonGirl* d_girl)

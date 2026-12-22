@@ -20,6 +20,8 @@
 #include <vector>
 #include "cRival.h"
 #include "Poaching.h"
+#include "Church.h"
+#include "Fear.h"
 #include "RivalGirls.h"
 #include "IGame.h"
 #include "cGold.h"
@@ -261,7 +263,15 @@ bool cRivalManager::take_player_slave(cRival& rival, const std::string& revenge_
 {
     auto slaves = player_girls([](const sGirl& girl) { return girl.is_slave(); });
     if (slaves.empty()) return false;
+    sGirl* girl = slaves[g_Dice % slaves.size()];
     std::string text = revenge_for;
+    // stage 5d: where the player is feared, its men may not dare (a vengeful rival does not care)
+    if (girl->m_Building && fear::deters(rival, fear::of_building(*girl->m_Building), true)) {
+        text += "The men of " + rival.m_Name + " came for your slaves in " + girl->m_Building->name() +
+                ", but they fear you there and turn back.";
+        AddMessage(text, EVENT_GANG);
+        return true;
+    }
     if (sGang* guard = g_Game->gang_manager().GetGangOnMission(MISS_GUARDING)) {
         sGang theirs = g_Game->gang_manager().GetTempGang(rival.m_Power);
         theirs.give_potions(10);
@@ -278,7 +288,6 @@ bool cRivalManager::take_player_slave(cRival& rival, const std::string& revenge_
     } else {
         text += "The men of " + rival.m_Name + " came for your slaves, and you had no guard.";
     }
-    sGirl* girl = slaves[g_Dice % slaves.size()];
     const std::string name = girl->FullName();
     const std::string from = girl->m_Building ? girl->m_Building->name() : std::string("your house");
     auto taken = take_from_player(*girl);
@@ -286,6 +295,8 @@ bool cRivalManager::take_player_slave(cRival& rival, const std::string& revenge_
         taken->house(poaching::RIVAL_HOUSE_PERCENT);
         give_girl(rival, std::move(taken));
         text += " They took " + name + " from " + from + ".";
+        // stage 5d: the church judges a kidnapping as it judges the player's
+        church::judge_rival(rival, church::KIDNAPPING);
     }
     AddMessage(text, EVENT_DANGER);
     return true;

@@ -21,6 +21,9 @@
 #include "Takeover.h"
 #include "RivalGirls.h"
 #include "Poaching.h"
+#include "Fear.h"
+#include "Church.h"
+#include "Rule.h"
 #include "cTariff.h"
 #include "character/cGirlPool.h"
 #include "buildings/cBuildingManager.h"
@@ -187,7 +190,10 @@ void cRivalManager::Update(districts::Counts& player)
 
         // from girls: they all work in the one brothel, and its class sets what the customers pay. Stage 5b: each earns
         // what a whore of her performance earns in a brothel of its class (RivalGirls.h)
-        income += rival_girls::weekly_income(curr->m_Girls, curr->m_Class);
+        const int girls_income = rival_girls::weekly_income(curr->m_Girls, curr->m_Class);
+        income += girls_income;
+        // stage 5d: the church preaches against a rival it is hostile to, and a cautious one buys its goodwill
+        income -= church::rival_week(*curr, girls_income);
         // now and then a customer turns violent: pay off the girl and the officials after killing him (about 2.5
         // customers a girl, as before)
         const float rape_chance = std::min(100.f, 2.5f * (float)g_Game->settings().get_percent(settings::WORLD_RAPE_BROTHEL));
@@ -309,7 +315,14 @@ void cRivalManager::Update(districts::Counts& player)
                                 districts::pick_by_counts(reach, where);
                             if (revenge) ss << revenge_for;
                             sGang* miss1 = g_Game->gang_manager().GetGangOnMission(MISS_GUARDING);
-                            if (miss1)                                    // if you have a gang guarding
+                            // stage 5d: where the player is feared, its men may not dare
+                            if (fear::deters(*curr, where, revenge))
+                            {
+                                ss << "The men of " << curr->m_Name << " came for your businesses " << districts::in(where)
+                                   << ", but they fear you there and turn back.";
+                                AddMessage(ss.str(), EVENT_GANG);
+                            }
+                            else if (miss1)                                    // if you have a gang guarding
                             {
                                 ss << "Your guards encounter " << curr->m_Name << " going after some of your territory.";
 
@@ -415,7 +428,21 @@ void cRivalManager::Update(districts::Counts& player)
                     // stage 3c: only into the districts where both hold businesses (at war, and for a vengeful rival
                     // from hostile on, anywhere)
                     districts::Counts reach = reachable(*curr, player);
-                    if (who == m_Rivals.size() && !player_safe_from(*curr) &&
+                    // stage 5d: where the player is feared, its men may not dare; if they dare nowhere, they turn back
+                    bool deterred = false;
+                    if (who == m_Rivals.size() && districts::total(reach) > 0)
+                    {
+                        for (auto d : districts::ALL)
+                            if (districts::at(reach, d) > 0 && fear::deters(*curr, d, revenge)) districts::at(reach, d) = 0;
+                        deterred = districts::total(reach) == 0;
+                    }
+                    if (deterred && !player_safe_from(*curr))
+                    {
+                        ss << (revenge ? revenge_for : std::string()) << "The men of " << curr->m_Name
+                           << " came to wreck your businesses, but they fear you and turn back.";
+                        AddMessage(ss.str(), EVENT_GANG);
+                    }
+                    else if (who == m_Rivals.size() && !player_safe_from(*curr) &&
                         (districts::total(reach) > 0 || reaches_anywhere(*curr)))    // a valid target
                     {
                         int num = 0;
@@ -473,6 +500,8 @@ void cRivalManager::Update(districts::Counts& player)
 
                             ss << rivals_plunder_pc_gold(curr.get());
                             AddMessage(ss.str(), EVENT_DANGER);
+                            // stage 5d: the church judges a sabotage as it judges the player's
+                            church::judge_rival(*curr, church::SABOTAGE);
                         }
                     }
                     else
@@ -506,6 +535,7 @@ void cRivalManager::Update(districts::Counts& player)
                             }
                             if (num > 0)
                             {
+                                church::judge_rival(*curr, church::SABOTAGE);
                                 districts::take(rival->m_Businesses, num);
                                 if (rival->m_Gold > 0)
                                 {
@@ -566,6 +596,8 @@ void cRivalManager::Update(districts::Counts& player)
                                     girl->set_stat(STAT_HEALTH, 100);
                                     poaching::welcome(*girl, curr->m_Class);
                                     give_girl(*curr, std::move(girl));
+                                    // stage 5d: the church judges a kidnapping as it judges the player's
+                                    church::judge_rival(*curr, church::KIDNAPPING);
                                     break;
                                 case EAttemptCaptureResult::ESCAPED:
                                     if (cG1.m_Num <= 0) curr->m_NumGangs--;
@@ -878,6 +910,9 @@ tinyxml2::XMLElement& cRivalManager::SaveRivalsXML(tinyxml2::XMLElement& elRoot)
             elRival.SetAttribute("LostGirls", ids.c_str());
         }
         if (current->m_BuybackWeek >= 0) elRival.SetAttribute("BuybackWeek", current->m_BuybackWeek);
+        // stage 5d: the church's standing with it
+        if (current->m_ChurchTenths != 0) elRival.SetAttribute("Church", current->m_ChurchTenths);
+        if (current->m_ChurchGiftWeek >= 0) elRival.SetAttribute("ChurchGiftWeek", current->m_ChurchGiftWeek);
     }
     return elRivalManager;
 }
@@ -961,6 +996,9 @@ bool cRivalManager::LoadRivalsXML(const tinyxml2::XMLElement* pRivalManager)
                 while (in >> id) current->m_LostGirls.push_back(id);
             }
             current->m_BuybackWeek = pRival->IntAttribute("BuybackWeek", -1);
+            // stage 5d: an older save: the church starts at neutral with each rival
+            current->m_ChurchTenths = pRival->IntAttribute("Church", 0);
+            current->m_ChurchGiftWeek = pRival->IntAttribute("ChurchGiftWeek", -1);
             if (current->m_BrothelName.empty()) current->m_BrothelName = new_brothel_name();
 
             g_LogFile.log(ELogLevel::DEBUG, "loaded rival: ", current->m_Name);
@@ -1065,129 +1103,34 @@ void cRivalManager::RemoveRival(cRival* rival)
 // `J` moved from cBrothel
 void cRivalManager::check_rivals()
 {
-    int num_rivals = GetNumRivals();
-    static bool peace = false;
-    if (num_rivals == 0 && !peace)                // if there are no rivals, and we were not at peace last turn, peace has broken out
-    {
-        peace = true;
-        peace_breaks_out();
-    }
-    // stage 3a: a new rival needs a free lot of the brothel street
-    if (free_lots().empty()) return;
-    // we only create new rivals after the game has been won
-    // `J` added a chance for a new rival before the game is won
-    if (g_Game->player().m_WinGame == false && g_Dice.percent(100 - num_rivals)) return;
-    if (g_Dice.percent(70)) return;                // create new random rival or not!
-    if (!CreateRandomRival()) return;
-    peace = false;                                // flag the war as on again, (should be a field somewhere)
-    g_Game->push_message(new_rival_text(), COLOR_WARNING);
-}
-
-// `J` moved from cBrothel
-std::string cRivalManager::new_rival_text()
-{
-    std::stringstream ss;
-
-    enum {
-        Slaver = 0,
-        Gladiator = 1,
-        Goon = 2,
-        Slave = 3,
-        Mage = 4,
-        Demon = 5,
-        Priest = 6,
-        Noble = 7,
-        Technologist = 8,
-        Patriarch = 9,    // or Matriarch
-        MaxChallengers = 10
-    };
-
-    bool male = g_Dice.percent(75);
-    /*
-    *    let's put the gender specific terms in
-    *    variables. Might make the code cleaner
-    */
-    std::string man, boy, He, he, him, his, sorcerer, gladiator, fellow, patriarch;
-    if (male)
-    {
-        He = "He";
-        he = "he";
-        him = "him";
-        his = "his";
-        man = "man";
-        boy = "boy";
-        sorcerer = "sorcerer";
-        gladiator = "gladiator";
-        fellow = "fellow";
-        patriarch = "patriarch ";
-    }
-    else
-    {
-        He = "She";
-        he = "she";
-        him = "her";
-        his = "her";
-        man = "woman";
-        boy = "girl";
-        sorcerer = "sorceress";
-        gladiator = "gladiatrix";
-        fellow = "wench";            // not sure what the feminine of "fellow" is I did wonder about "fellatrix"...
-        patriarch = "matriarch ";
-    }
-
-    switch (g_Dice.random(MaxChallengers))
-    {
-    case Slaver:
-        ss << "A lieutenant reports that one of the professional slavers, finding customers be scarce, has taken to whoring out " << his << " slavegirls to make ends meet. Your men arranged a meet with " << him << " in order to explain your position on the subject, but the discussion did not go well, ending with bared steel and threats of blood.\n \nIt would seem you have a challenger.";
-        break;
-    case Gladiator:
-        ss << "Ask any Crossgate sports fan who rules the Arenas of the city. Almost always, the answer will be the same. For five long years one " << gladiator << " has stood " << his << " ground on the bloody sands and defied all who came before " << him << ".\n \nLast week, the " << gladiator << " bought " << his << " freedom from the arena, and chose to celebrate the occasion at one of your brothels. Sadly, an overindulgence in wine led to harsh words and a rash vow to show you how a whorehouse SHOULD be run.\n \nWith anyone else, the matter would have ended when the morning brought sobriety. But this is a " << man << " who has never turned " << his << " back on any sort of challenge. With wealthy admirers supplying premises and finance, and with a handful of arena veterans to provide the core of " << his << " enforcers, this is a challenger you would be foolish to ignore.";
-        break;
-    case Goon:
-        ss << "The " << boy << " was just skin and bones; a dull eyed waif from gutters of Sleaze Street, a dozen like " << him << " on any street corner. But put a knife in " << his << " hands and the " << boy << " became an artist, painting effortless masterpieces in blood and greased lightning.\n \nQuickly recruited into one of the goon squads, it soon became apparent that behind that flat unblinking stare, there lurked a mind almost as keen as " << his << " blades. The " << boy << " rose quickly, coming to head " << his << " own squad before becoming one of your trusted lieutenants. If only " << his << " ambition had stopped there...\n \n" << "" << ((male) ? "His" : "Her") << " challenge was almost over before it began; for you that is. That you still live says more about the skill of your healers than any talent you might lay claim to. Your newest rival is not only a deadly fighter and a clever strategist, but one who knows your operation, inside and out.\n \nThis will not be easy.";
-        break;
-    case Slave:
-        ss << "There are ways to beat a slaver tattoo. It wouldn't do were that to become widely known, of course. Nevertheless there are ways around it. One such is to find an area of unstable spacetime. Do it right, and you can overload the tracking spell, and the enchantment just falls apart. This is, of course wildly dangerous, but many escapees nevertheless head straight for the Crossgate sewers, which on a bad day can give the catacombs a run for their money.\n \nOver time, a community of ecapees has grown up in the sewers, survivor types, grown hardy in the most hostile environment. And as long as they stay down there, no one much minds. If nothing else they keep the monster population down. But now they seem to be organising a crusade. Against slavery. Against exploitation. Against you.\n \nRumour has it that their leader is one of your offspring, conceived of rape, born into slavery. True or not, this new factions seems determined to bring about your downfall.\n \nThis time, as the bards would say, it is personal.";
-        break;
-    case Mage:
-        ss << "The " << sorcerer << " blew into town with a travelling entertainer show, promising exotic pleasures and the taste of forbidden fruit. But behind the showman's patter and the coloured smoke, the pleasures on offer were of a distinctly carnal nature, and no more exotic than those you yourself could offer.\n \nFor a travelling show, this need not be a problem. For a week, or even two, you can stand to see a little competition. However, the newcomer has been here a month now and shows no sign of moving on. On the contrary, he appears to be shopping for permanent premises.\n \nWith this in mind, you send some men to explain the situation. To everyone's surprise, it turns out that behind the glib charlatanry, there lies genuine magecraft, most likely tantric in nature.\n \nIn your organisation you have no shortage of mages. Any fighting force in Crossgate needs a battle mage or two. This newcomer however operates on a level far beyond what you are used to. And he seems determined to stay, and challenge you for control of the city.";
-        break;
-    case Priest:
-        break;
-    case Noble:
-        ss << "They say " << he << " is a noble, an exile from " << his << " native land. Certainly, " << he << " has the manners of a courtier and the amused weariness of the jaded dilettante.\n \nAnd yet it seems there is steel behind the foppery, as many a Crossgate duelist has learned. And a wit to match the blade as well. An admirable " << fellow << " this, one you would be pleased to call 'friend', if only ...\n \nEarlier this week, your men were explaining to a handful of freelance scrubbers how prostitution worked in this city. If only " << he << " had not chosen to take the women's side against your men. If only " << his << " rash defiance had not caught the imagination of the city's duellists.\n \nAlas, such was not to be.\n \nEn Garde!";
-        break;
-    case Technologist:
-        ss << "From the distant city of Abby's Crossing comes a new rival to challenge for your throne, wielding some strange non-magic " << he << " calls 'technology', an alien art of smoke and steam and noise and lighting; one they say functions strangely in Mundiga, when it chooses to work at all.\n \nBut the hollow metal men that make up " << his << " enforcers would seem to work with deadly efficicency and the strange collapsible maze " << he << " calls a 'tesseract' seems to share many properties with the catacombs under your headquarters. Then there are rumours of strange procedures that can break a slavegirl's will, far faster than the most skilled of Crossgate's torturers.\n \nIn short, far from unreliable, " << his << " arts seem deadly efficient to you. You have no idea what other surprises this otherworldly artisan may have up " << his << " sleeve, but one thing is for certain: this challenge may not go unanswered.";
-        break;
-    case Patriarch:
-        ss << "Outside the walls of Crossgate, there is a shanty-town maze of tumbledown hovels, teeming with the poorest and most desperate of the City's inhabitants. Polygamy and incest are rife here, and extended families can run into the hundreds\n \nOne such family is ruled by the iron will of a dreadful old " << patriarch << " with a well earned reputation for utter ruthlessness. For years " << he << " has sent " << his << " progeny to the city markets, to trade, to steal, to bring back money for the clan in any way they can.\n \nNow it seems they are expanding their operation to include organised prostitution. Bad move.\n \nSomething about the " << patriarch << "'s operation disturbs you. There is a coldness in the way " << he << " sends sons and grandsons out to die for " << him << "; the way " << he << " casually rapes and enslaves " << his << " own daughters and granddaughters before sending them off to whore for " << him << ". This " << man << " holds up a mirror to what you are - or perhaps to what you could easily become. The image it presents is far from flattering.\n \nPersonal feelings aside, this is a situation that can only get worse. The time to end this, is now.";
-        break;
-    case Demon:
-        ss << "Somewhere in Crossgate, a hand trembled inscribing a pentagram; a tongue stumbled over the nine syllables of the charm of binding. A magical being slipped his arcane bonds and slaughtered those mages foolish enough to dream they might command it.\n \nA demon lord now stalks the streets of the city.\n \nWhich, in itself, is not so big a deal. It is not of unheard that the aristocracy of Hell should find themselves stumbling dazed and confused through Crossgate market. They just tend to recover quickly and promptly open a portal home.\n \nBut not this one. This one chooses to briefly linger, to partake of Crossgate society and seek such amusements as the city can offer. Unfortunately, it seems the demon finds amusement trafficking in human misery and human sex. As do you, in the eyes of many.\n \nFor a demon, 'briefly' may be anything from a day to a thousand years. You cannot afford to wait until it grows bored. A demon lord is a formidable opponent, but to ignore this challenge will send entirely the wrong signal to the other would be whore-masters in the city.\n \nLike it or not, this means war.";
-        break;
-    }
-    return ss.str();
+    // stage 5d: no new rival comes (decision 4 of stage 5): the four of the start are all the player has to beat, and
+    // when the last is gone, the town is his. The player remembers that he won (a save keeps it), so the news comes once.
+    if (GetNumRivals() == 0 && !g_Game->player().m_WinGame) peace_breaks_out();
 }
 
 // `J` moved from cBrothel
 void cRivalManager::peace_breaks_out()
 {
-    std::stringstream ss;
-    // if the PC already won, this is just an minor outbreak of peace in the day-to-day feuding in crossgate
-    if (g_Game->player().m_WinGame)
-    {
-        ss << "The last of your challengers has been overthrown. Your domination of Crossgate is absolute.\n \nUntil the next time that is...";
-        g_Game->push_message(ss.str(), COLOR_POSITIVE);
-        return;
-    }
-    // otherwise, the player has just won flag it as such
+    // stage 5d: the town is the player's, and nobody new comes to challenge it (decision 4 of stage 5)
+    if (g_Game->player().m_WinGame) return;
     g_Game->player().m_WinGame = true;
-    // let's have a bit of chat to mark the event
-    ss.str("");
-    ss << "The last of your father's killers has been brought before you for judgement. None remain who would dare to oppose you. For all intents and purposes, the city is yours.\n \nWhether or not your father will rest easier for your efforts, you cannot say, but now, with the city at your feet, you feel sure he would be proud of you at this moment.\n \nBut pride comes before a fall, and in Crossgate, complacency kills. The city's slums and slave markets and the fighting pits are full of hungry young bloods burning to make their mark on the world, and any one of them could rise to challenge you at any time.\n \nYou may have seized the city, but holding on to it is never going to be easy.";
-    g_Game->push_message(ss.str(), COLOR_POSITIVE);
-    return;
+    g_Game->push_message(victory_text(), COLOR_POSITIVE);
+}
+
+std::string cRivalManager::victory_text()
+{
+    std::string text = "The last of your father's killers has lost his house to you. No rival brothel is left in "
+                       "Crossgate, and none will rise in its place: the gangs, the guard and the temple all know whom "
+                       "the city answers to now.\n \nWhether your father rests easier for it, you cannot say. But with "
+                       "the city at your feet, you feel sure he would be proud of you.";
+    const int held = rule::districts_held();
+    if (held < districts::COUNT) {
+        text += "\n \nThe streets are another matter: you hold " + std::to_string(held) + " of " +
+                std::to_string(districts::COUNT) + " districts. The office shows what the rest still need.";
+    } else {
+        text += "\n \nEvery district pays you. The town is yours, and how you rule it is up to you.";
+    }
+    return text;
 }
 
 void cRivalManager::AddMessage(std::string message, EEventType event_type) {

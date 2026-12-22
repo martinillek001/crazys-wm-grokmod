@@ -72,6 +72,9 @@ set(SRC cEvents.cpp
         RivalGirls.cpp
         Poaching.cpp
         RivalPoaching.cpp
+        Fear.cpp
+        Church.cpp
+        Rule.cpp
         CustomerDebts.cpp
         DungeonActions.cpp
         cNameList.cpp
@@ -181,6 +184,7 @@ add_executable(WhoreMasterTest EXCLUDE_FROM_ALL ${AllWmObjects} unittest.cpp ../
         Stage5aTests.cpp
         Stage5bTests.cpp
         Stage5cTests.cpp
+        Stage5dTests.cpp
         Stage1FixesTests.cpp
         Stage2aTests.cpp
         Stage2bTests.cpp
