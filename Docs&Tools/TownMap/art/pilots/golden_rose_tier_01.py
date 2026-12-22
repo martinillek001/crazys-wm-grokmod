@@ -268,6 +268,9 @@ ls.select_border=True
 ls.select_crease=True
 ls.select_external_contour=True
 ls.select_material_boundary=False
+# Empty factory scene may have a line set without a linked style.
+if ls.linestyle is None:
+    ls.linestyle=bpy.data.linestyles.new("Golden Rose architecture ink")
 ls.linestyle.color=(.10,.038,.025)
 ls.linestyle.thickness=1.45
 assert len([o for o in scene.objects if o.name=="main_door"])==1
