@@ -44,6 +44,8 @@ jobs:
           lib.tiled_roof_x(-1.5, 1.5, -1.0, 1.0, 2.0, 0.9, roof)
           lib.setup_render(str(out / "smoke.png"), samples=8)
           scene = bpy.context.scene
+          # Ubuntu packaged Blender lacks OpenImageDenoiser; diagnostic only.
+          scene.cycles.use_denoising = False
           scene.render.image_settings.file_format = "PNG"
           scene.render.image_settings.color_mode = "RGBA"
           assert scene.render.engine == "CYCLES"
@@ -63,6 +65,7 @@ jobs:
               "engine": scene.render.engine,
               "device": scene.cycles.device,
               "samples": scene.cycles.samples,
+              "denoising": scene.cycles.use_denoising,
               "render_seconds": round(elapsed, 2),
               "image_size": list(img.size),
               "channels": img.channels,
