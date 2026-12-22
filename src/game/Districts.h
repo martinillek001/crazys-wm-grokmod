@@ -85,6 +85,9 @@ namespace districts {
     constexpr int MAJORITY_GUESTS_PERCENT = 10;
     /// A rival wants the businesses of its home district this many times as much as their weight.
     constexpr int HOME_WEIGHT = 3;
+    /// Stage 6c: and those of a district where its enemies live (cRivalManager::enemy_districts) this many times: less
+    /// than its home, more than the rest (Martin, 22 December: its home first, then where it has enemies).
+    constexpr int ENEMY_WEIGHT = 2;
     /// Lower Town: with the majority, a recruiting gang finds this many more men to ask.
     constexpr int LOWER_TOWN_RECRUITS = 2;
     /// A week of extortion: the suspicion of the mission, more in Upper Town.
@@ -143,6 +146,8 @@ namespace districts {
     /// Where the gang of a rival at home in `home` extorts: a district picked by its weight times its free businesses.
     /// False if none is free.
     bool pick_for_rival(EDistrict home, EDistrict& district);
+    /// Stage 6c: the same, and each district marked in `enemies` (not 0) other than its home weighs ENEMY_WEIGHT times.
+    bool pick_for_rival(EDistrict home, const Counts& enemies, EDistrict& district);
     /// Who holds what in the district, for the town map: "Yours 24 of 80", "Rook 21 of 40", "Free 80 of 80".
     std::string control_text(EDistrict district);
 

@@ -28,9 +28,10 @@ class sGirl;
  *
  * Two ways, with the same result (the brothel is the player's, on the rival's lot, with its class and equipment, and
  * the rival leaves the city):
- *  - by force: once the rival has no gangs left, a gang on sabotage storms the house and beats its guard. The gang
- *    takes a quarter of the rival's gold, and the guard notices (suspicion). Stage 5b: the gang takes the rival's
- *    slaves to the player's dungeon as loot; its free girls scatter.
+ *  - by force: once the rival has no gangs left in the streets, a gang on sabotage storms the house and beats its
+ *    guard. The gang takes a quarter of the rival's gold, and the guard notices (suspicion). Stage 5b: the gang takes
+ *    the rival's slaves to the player's dungeon as loot; its free girls scatter. Stage 6c: at war, the rival keeps its
+ *    last gangs at home (the garrison), and the storm must beat them and the guard together.
  *  - by buying it: a rival in trouble (less gold than a month of its upkeep) sells it for half its value. Stage 5b:
  *    its slaves belong to the house and stay, and so do the free girls who are content there; they work for the player.
  */
@@ -41,6 +42,16 @@ namespace takeover {
     constexpr int STORM_LOOT_PERCENT = 25;
     /// stage 5b: a free girl of the house stays with the buyer if her happiness is at least this
     constexpr int STAY_HAPPINESS = 50;
+    /// Stage 6c: at war, a rival keeps this many of its gangs at home. They go on no mission, and they defend the house
+    /// together with its guard, so that a storm must beat them all in one fight. Measured with the war budget of cRival
+    /// (16 runs): with 3 the weakest rival falls in week 37 and the salon in week 51 (the study wants 30 to 40 and 50 to
+    /// 65); with 2 the weakest fell in week 26.
+    constexpr int GARRISON = 3;
+
+    /// Stage 6c: the gangs that defend the rival's house now: at war up to its garrison, in peace none.
+    int garrison(const cRival& rival);
+    /// Stage 6c: the rival's gangs out in the streets: they go on its missions and meet the player's men there.
+    int field_gangs(const cRival& rival);
 
     /// What the brothel of a rival is worth: its rooms at the price of a room, the licences of its class and the
     /// equipment they need.

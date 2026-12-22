@@ -85,6 +85,13 @@ public:
     /// What a gang of the rival costs a week, and at war (the war wage).
     static constexpr int GANG_WAGE = 90;
     static constexpr int WAR_WAGE = 135;
+    /// Stage 6c: at war, the rival hires a gang only if its gold pays the war wages of all its gangs, the new one
+    /// included, for this many weeks; for a gang of its garrison (takeover::GARRISON) TROUBLE_WEEKS are enough. Before,
+    /// a dive hired up to 8 gangs at war and went broke within 15 weeks. The length of a war is steep in it: with 12
+    /// the weakest rival falls in week 37 (16 runs); while tuning, with 10 it fell in week 26 and with 16 in week 49.
+    static constexpr int WAR_BUDGET_WEEKS = 12;
+    /// Whether the rival can hire one more gang now: it has the wage, and at war the budget above.
+    bool can_hire_gang() const;
 
     // variables
     std::string m_Name;
@@ -228,6 +235,11 @@ public:
     static diplomacy::EStance choose_stance(const cRival& rival, int week);
     /// How many of the rival's gangs go for the player this week: in revenge 1, at war 2 (at most all it has).
     static int revenge_gangs(const cRival& rival);
+    /// Stage 6c: the districts where the rival's enemies live, marked 1 (Martin, 22 December: a rival goes for its home
+    /// first, then for the districts of those it is hostile with). The player's, the districts of his brothels, if the
+    /// rival is at war with him, out for revenge on him or hostile to him; for the player's ally the home of the rival
+    /// it fights with him, and for that rival the ally's home.
+    districts::Counts enemy_districts(const cRival& rival) const;
     /// What the rival takes revenge for: "the war", "your sabotage", ...
     static std::string revenge_reason(const cRival& rival);
     /// Whether the rival leaves the player alone: the first weeks (stage 2c), unless he is at war or the rival takes

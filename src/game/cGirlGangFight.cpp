@@ -156,6 +156,33 @@ EFightResult GangBrawl(sGang& a, sGang& b) {
     throw std::logic_error("GangBrawl - Unknown result: " + std::to_string((int) result));
 }
 
+EFightResult StormBrawl(sGang& attacker, const std::vector<sGang*>& defenders) {
+    Combat combat(ECombatObjective::KILL, ECombatObjective::KILL);
+    combat.add_combatants(ECombatSide::ATTACKER, attacker, 75);
+    for (sGang* gang : defenders) combat.add_combatants(ECombatSide::DEFENDER, *gang, 75);
+
+    const int start_num = attacker.m_Num;
+    auto result = combat.run(10);
+    auto report = std::make_shared<CombatReport>();
+    report->rounds = combat.round_summaries();
+    attacker.GetEvents().AddMessage(combat.round_summaries().back() + " \nThey lost " +
+                                    std::to_string(start_num - attacker.m_Num) + " members.", EVENT_GANG, report);
+    attacker.m_Combat = true;
+    for (sGang* gang : defenders) gang->m_Combat = true;
+
+    switch(result) {
+        case ECombatResult::VICTORY:
+            return EFightResult::VICTORY;
+        case ECombatResult::DRAW:
+            if(combat.get_attackers().is_repelled()) return EFightResult::DEFEAT;
+            if(combat.get_defenders().is_repelled()) return EFightResult::VICTORY;
+            return EFightResult::DRAW;
+        case ECombatResult::DEFEAT:
+            return EFightResult::DEFEAT;
+    }
+    throw std::logic_error("StormBrawl - Unknown result: " + std::to_string((int) result));
+}
+
 EFightResult GirlFightsGirl(sGirl& a, sGirl& b) {
     Combat combat(ECombatObjective::CAPTURE, ECombatObjective::KILL);
     combat.add_combatant(ECombatSide::ATTACKER, a);

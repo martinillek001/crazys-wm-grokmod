@@ -292,8 +292,16 @@ int guests_percent(EDistrict district, const cRival* owner) {
 }
 
 bool pick_for_rival(EDistrict home, EDistrict& district) {
+    return pick_for_rival(home, Counts{}, district);
+}
+
+bool pick_for_rival(EDistrict home, const Counts& enemies, EDistrict& district) {
     Counts weights{};
-    for (EDistrict d : ALL) at(weights, d) = rival_weight(d, home) * free_businesses(d);
+    for (EDistrict d : ALL) {
+        int weight = rival_weight(d, home);
+        if (d != home && at(enemies, d) != 0) weight *= ENEMY_WEIGHT;
+        at(weights, d) = weight * free_businesses(d);
+    }
     return pick_weighted(weights, district);
 }
 

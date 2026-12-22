@@ -761,6 +761,19 @@ TEST_CASE("stage 3a: rivals run brothels on the brothel street") {
                                     "until you leave " + rival.m_Name + " alone for 8 weeks.") == 0);
         ui.save("town_map_card_rival_revenge");
     }
+    SUBCASE("stage 6c: at war the card says how many of its gangs guard the house") {
+        rival.m_NumGangs = 5;
+        g_Game->rivals().declare_war(rival);
+        ui.town->init(false);
+        open("brothel_3");
+        const auto& card = info("brothel_3");
+        auto fact = [&](const std::string& label) {
+            for (const auto& f : card.facts) if (f.label == label) return f.value;
+            return std::string("<none>");
+        };
+        CHECK(fact("Gangs") == "5 \u00B7 3 guard the house");
+        CHECK(card.description.find("storms the house once only its garrison is left") != std::string::npos);
+    }
     SUBCASE("Enter declares the war, and a truce for a ransom ends it") {
         open("brothel_3");
         ui.press(SDLK_RETURN);

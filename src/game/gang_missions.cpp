@@ -20,6 +20,7 @@
 #include "gang_missions.h"
 
 #include <sstream>
+#include <vector>
 
 #include "IGame.h"
 #include "Factions.h"
@@ -305,17 +306,40 @@ bool cMissionSabotage::execute_mission(sGang& gang, std::stringstream& ss)
         return false;
     }
 
-    // stage 3a: a rival without gangs has only the guard of the house left; beat it and the brothel is yours
-    if (rival->m_NumGangs <= 0)
+    // stage 3a: a rival without gangs has only the guard of the house left; beat it and the brothel is yours. Stage 6c:
+    // at war its last gangs stay at home (takeover::garrison) and defend the house together with the guard
+    if (takeover::field_gangs(*rival) <= 0)
     {
-        sGang guard = gang_manager().GetTempGang(rival->m_Power);
-        guard.give_potions(10);
-        ss << rival->m_Name << " has no gangs left, so your men storm " << rival->m_BrothelName << ".\n";
-        if (GangBrawl(gang, guard) != EFightResult::VICTORY)
+        const int garrison = takeover::garrison(*rival);
+        if (garrison <= 0)
+            ss << rival->m_Name << " has no gangs left, so your men storm " << rival->m_BrothelName << ".\n";
+        else
+            ss << rival->m_Name << " keeps " << (garrison == 1 ? "its last gang" : "its last " + std::to_string(garrison) + " gangs")
+               << " at home, so your men storm " << rival->m_BrothelName << " against them and its guard.\n";
+        // the garrison first, the guard of the house last
+        std::vector<sGang> defenders;
+        for (int i = 0; i <= garrison; ++i)
         {
+            defenders.push_back(gang_manager().GetTempGang(rival->m_Power));
+            defenders.back().give_potions(10);
+        }
+        std::vector<sGang*> sides;
+        for (auto& defender : defenders) sides.push_back(&defender);
+        const bool won = StormBrawl(gang, sides) == EFightResult::VICTORY;
+        int wiped = 0;
+        for (int i = 0; i < garrison; ++i)
+        {
+            if (defenders[i].m_Num <= 0) ++wiped;
+        }
+        if (!won)
+        {
+            // the gangs of the garrison that died are gone; the rest stay at home
+            rival->m_NumGangs -= wiped;
+            if (wiped > 0)
+                ss << "They wipe out " << (wiped == 1 ? "a gang" : std::to_string(wiped) + " gangs") << " of the garrison. ";
             if (gang.m_Num > 0)
             {
-                ss << "The guard of the house drives them off.";
+                ss << (garrison > 0 ? "The garrison drives them off." : "The guard of the house drives them off.");
                 gang.AddMessage(ss.str(), EVENT_DANGER);
             }
             else

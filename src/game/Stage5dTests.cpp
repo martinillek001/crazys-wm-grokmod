@@ -206,7 +206,8 @@ TEST_CASE("fear: a rival's men turn back from the player's slaves where he is fe
         cRival& rival = quiet_rival(EClass::DIVE, ECharacter::CAUTIOUS);
         rival.m_Relation = ERivalRelation::WAR;
         rival.m_HitGirls = true;
-        rival.m_NumGangs = 2;
+        // stage 6c: its garrison stays at home, two gangs go out
+        rival.m_NumGangs = takeover::GARRISON + 2;
         rivals_week();
         CHECK(in_brothel(game, id));
         CHECK(messages_with("came for your slaves in " + game.brothel->name() + ", but they fear you there and turn back") >= 1);
@@ -216,7 +217,8 @@ TEST_CASE("fear: a rival's men turn back from the player's slaves where he is fe
         cRival& rival = quiet_rival(EClass::DIVE, ECharacter::VENGEFUL);
         rival.m_Relation = ERivalRelation::WAR;
         rival.m_HitGirls = true;
-        rival.m_NumGangs = 1;
+        // stage 6c: its garrison stays at home, one gang goes out
+        rival.m_NumGangs = takeover::GARRISON + 1;
         rivals_week();
         CHECK_FALSE(in_brothel(game, id));
         CHECK(messages_with("came for your slaves, and you had no guard") == 1);

@@ -426,6 +426,9 @@ TEST_CASE("districts: save format 8 splits the businesses and tells the player")
 TEST_CASE("districts measurement: the rivals of a passive year" * doctest::skip()) {
     int runs = 16;
     if (const char* env = std::getenv("WM_RUNS")) runs = std::atoi(env);
+    // stage 6c: HOSTILE=n keeps every rival's attitude to the player at -n or below all year, as a player who keeps
+    // offending them would (they go for the districts of his brothels, after their homes)
+    const int hostile_to = std::getenv("HOSTILE") ? -std::atoi(std::getenv("HOSTILE")) : 0;
     int rose_taken = 0;
     int first_week_sum = 0;
     Counts start_sum{};
@@ -443,6 +446,12 @@ TEST_CASE("districts measurement: the rivals of a passive year" * doctest::skip(
         int first = 0;
         int max_rose = 0;
         for (int week = 1; week <= 52; ++week) {
+            if (hostile_to < 0) {
+                for (auto& rival : rivals().GetRivals()) {
+                    if (rival->m_Attitude.points() > hostile_to)
+                        rival->m_Attitude.change(hostile_to - rival->m_Attitude.points(), "the test");
+                }
+            }
             g_Game->NextWeek();
             scripting::answer_headless_dialogs();
             for (const auto& rival : rivals().GetRivals()) max_rose = std::max(max_rose, rival->m_Businesses[0]);
