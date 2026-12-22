@@ -491,9 +491,19 @@ TEST_CASE("poaching: a cautious rival buys back a girl it lost") {
         rivals_week();
         REQUIRE(rivals().buyback_pending());
         CHECK(rivals().buyback_text().find("wants " + name + " back") != std::string::npos);
-        CHECK(rivals().buyback_answer(false) == rival.m_Name + " takes no for an answer.");
+        CHECK(rivals().buyback_text().find("will take it badly") != std::string::npos);
+        const int attitude = rival.m_Attitude.tenths();
+        CHECK(rivals().buyback_answer(false) == rival.m_Name + " takes it badly. " + name +
+                                                " is yours for good: it will not ask again.");
         CHECK(in_brothel(game, id));
         CHECK(rival.m_LostGirls.empty());
+        // worse than before, and it does not ask again
+        CHECK(rival.m_Attitude.tenths() <= attitude + 10 * poaching::BUYBACK_REFUSED + 10);
+        for (int w = 0; w < 3 * poaching::BUYBACK_WEEKS; ++w) {
+            g_Game->advance_date();
+            rivals_week();
+            CHECK_FALSE(rivals().buyback_pending());
+        }
         scripting::answer_headless_dialogs();
     }
     SUBCASE("a vengeful rival does not ask") {

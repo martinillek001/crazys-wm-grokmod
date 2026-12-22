@@ -331,7 +331,8 @@ std::string cRivalManager::buyback_text() const
     const sGirl* girl = held_girl(m_BuybackGirl);
     if (!girl) return {};
     return m_BuybackRival + " sends word: it wants " + girl->FullName() + " back, and offers " +
-           std::to_string(m_BuybackPrice) + " gold for her. She is in " + where_is(*girl) + " now.";
+           std::to_string(m_BuybackPrice) + " gold for her. She is in " + where_is(*girl) + " now. If you keep her, " +
+           m_BuybackRival + " will take it badly, and she is yours for good: it will not ask again.";
 }
 
 std::string cRivalManager::buyback_answer(bool sell)
@@ -351,8 +352,11 @@ std::string cRivalManager::buyback_answer(bool sell)
     lost.erase(std::remove(lost.begin(), lost.end(), id), lost.end());
     const std::string name = girl->FullName();
     if (!sell) {
-        AddMessage("You kept " + name + "; " + rival_name + " takes no for an answer.");
-        return rival_name + " takes no for an answer.";
+        // she stays for good, and the rival holds it against the player
+        rival->m_Attitude.change(poaching::BUYBACK_REFUSED, "you kept its girl");
+        const std::string text = rival_name + " takes it badly. " + name + " is yours for good: it will not ask again.";
+        AddMessage("You kept " + name + ". " + text);
+        return text;
     }
     auto back = take_held(*girl);
     if (!back) return {};
