@@ -156,8 +156,8 @@ public:
     bool LoadRivalsXML(const tinyxml2::XMLElement* pRivalManager);
     /// Stage 3a: a rival with a brothel of this class on this lot. The businesses are taken from the free ones.
     cRival& CreateRival(establishment::EClass c, const std::string& lot, int gold, int gangs, int girls, int businesses);
-    /// Stage 3a: the rivals of a new game, one on each free lot of the brothel street: two harbour dives, a townhouse
-    /// and a noble salon.
+    /// Stage 3a: the rivals of a new game: two dives, a townhouse and a noble salon. Stage 6b: each on the lot of its
+    /// class (starting_lot), if the lot is free.
     void CreateStartingRivals();
     void RemoveRival(cRival* rival);
     /// A new rival on a free lot of the brothel street; false if there is none.
@@ -206,7 +206,13 @@ public:
     std::string why_not_alliance(const cRival& ally) const;
     void make_alliance(cRival& ally);
     /// The rivals of a new game: the class of the brothel of each of the four (a dive, a townhouse, a salon, a dive).
+    /// Stage 6b: the class of its lot.
     static establishment::EClass starting_class(int index);
+    /// Stage 6b: the lot of each of the four, in its own district: the Harbour, the Market, Upper Town, Lower Town.
+    static std::string starting_lot(int index);
+    /// Stage 6b: what the new game screen calls its house: "Harbour Dive", "Townhouse", "Noble Salon",
+    /// "Lower Town Dive".
+    static std::string starting_house(int index);
     /// The rivals of a new game: the characters the player picked for the four (nullptr for chance).
     void starting_character(int index, const diplomacy::ECharacter* character);
     const diplomacy::ECharacter* starting_character(int index) const;

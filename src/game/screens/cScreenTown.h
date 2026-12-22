@@ -60,6 +60,8 @@ public:
 
     /// What the map shows for a lot: whose it is, its numbers and what can be done there.
     sTownLotInfo lot_info(const sTownLot& lot) const;
+    /// Stage 6b: the key of the Districts overlay: the player, each rival and nobody, in their colours.
+    std::vector<sTownKeyEntry> district_key() const;
 
     // for tests
     cTownMap& town_map() { return *m_Map; }

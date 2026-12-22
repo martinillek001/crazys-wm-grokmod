@@ -18,6 +18,7 @@
 #include <string>
 #include <tinyxml2.h>
 #include "Constants.h"
+#include "Establishment.h"
 #include "IGame.h"
 #include "cGangManager.hpp"
 #include "cRival.h"
@@ -29,11 +30,16 @@ namespace districts {
 
 namespace {
     const sDistrict DISTRICTS[COUNT] = {
-            //  key       name           in                  businesses  income  suspicion  rival weight  label
-            {"rose",   "Rose Street", "in Rose Street",   40,         10,     100,       2,            "district_rose"},
-            {"market", "Market",      "in the Market",    80,         10,     100,       2,            "district_market"},
-            {"upper",  "Upper Town",  "in Upper Town",    50,         20,     200,       1,            "district_upper"},
-            {"lower",  "Lower Town",  "in Lower Town",    80,         5,      50,        2,            "district_lower"},
+            // stage 6b: the Harbour is cut out of the Market (80 -> 70) and Lower Town (80 -> 50), so that the town
+            // keeps its 250 businesses: the rivals' starts and the extortion tuned since stage 3a still hold
+            //  key        name           in                  businesses income suspicion rival weight label     guests
+            {"rose",    "Rose Street", "in Rose Street",   40,        10,    100,      2,           "district_rose",    0},
+            {"market",  "Market",      "in the Market",    70,        10,    100,      2,           "district_market",  0},
+            {"upper",   "Upper Town",  "in Upper Town",    50,        20,    200,      1,           "district_upper",
+             establishment::DISTRICT_SHIFT},
+            {"lower",   "Lower Town",  "in Lower Town",    50,        5,     50,       2,           "district_lower",
+             -establishment::DISTRICT_SHIFT},
+            {"harbour", "Harbour",     "in the Harbour",   40,        10,    100,      2,           "district_harbour", 0},
     };
 
     int size(EDistrict district) { return data(district).Businesses; }
@@ -76,16 +82,21 @@ bool by_key(const std::string& text, EDistrict& district) {
 }
 
 bool of_lot(const std::string& lot, EDistrict& district) {
+    // stage 6b: the town of five districts (Docs&Tools/TownMap/blender/town_map.py); every rival lot in a district
+    // of its own, whose class it has (town_lots::class_of_lot). brothel_6 and brothel_7 are gone from the map, but a
+    // brothel of an old save may still stand on one, off the map: it stays in Rose Street, where they were.
     static const struct { const char* lot; EDistrict district; } LOTS[] = {
-            {"golden_rose", EDistrict::ROSE_STREET}, {"brothel_2", EDistrict::ROSE_STREET},
-            {"brothel_3", EDistrict::ROSE_STREET}, {"brothel_4", EDistrict::ROSE_STREET},
-            {"brothel_5", EDistrict::ROSE_STREET}, {"brothel_6", EDistrict::ROSE_STREET},
-            {"brothel_7", EDistrict::ROSE_STREET},
-            {"centre", EDistrict::MARKET}, {"bank", EDistrict::MARKET}, {"shop", EDistrict::MARKET},
-            {"clinic", EDistrict::MARKET},
+            {"golden_rose", EDistrict::ROSE_STREET}, {"clinic", EDistrict::ROSE_STREET},
+            {"brothel_6", EDistrict::ROSE_STREET}, {"brothel_7", EDistrict::ROSE_STREET},
             {"town_hall", EDistrict::UPPER_TOWN}, {"studio", EDistrict::UPPER_TOWN},
-            {"prison", EDistrict::LOWER_TOWN}, {"slave_market", EDistrict::LOWER_TOWN},
-            {"city_gate", EDistrict::LOWER_TOWN}, {"arena", EDistrict::LOWER_TOWN},
+            {"school", EDistrict::UPPER_TOWN}, {"player_house", EDistrict::UPPER_TOWN},
+            {"brothel_5", EDistrict::UPPER_TOWN},
+            {"temple", EDistrict::MARKET}, {"bank", EDistrict::MARKET}, {"centre", EDistrict::MARKET},
+            {"shop", EDistrict::MARKET}, {"brothel_4", EDistrict::MARKET},
+            {"city_gate", EDistrict::LOWER_TOWN}, {"prison", EDistrict::LOWER_TOWN},
+            {"workshop", EDistrict::LOWER_TOWN}, {"arena", EDistrict::LOWER_TOWN},
+            {"brothel_2", EDistrict::LOWER_TOWN},
+            {"slave_market", EDistrict::HARBOUR}, {"brothel_3", EDistrict::HARBOUR},
     };
     for (const auto& entry : LOTS) {
         if (lot == entry.lot) {
@@ -122,15 +133,26 @@ int total(const Counts& counts) {
     return sum;
 }
 
-Counts split(int amount) {
+Counts sizes() {
     Counts counts{};
-    amount = std::max(0, std::min(amount, (int)TOWN_NUMBUSINESSES));
+    for (EDistrict d : ALL) at(counts, d) = size(d);
+    return counts;
+}
+
+Counts split(int amount) {
+    return split(amount, sizes());
+}
+
+Counts split(int amount, const Counts& sizes) {
+    Counts counts{};
+    const int town = std::max(1, total(sizes));
+    amount = std::max(0, std::min(amount, town));
     std::array<int, COUNT> remainders{};
     int given = 0;
     for (EDistrict d : ALL) {
-        const int share = amount * size(d);
-        at(counts, d) = share / TOWN_NUMBUSINESSES;
-        remainders[static_cast<int>(d)] = share % TOWN_NUMBUSINESSES;
+        const int share = amount * at(sizes, d);
+        at(counts, d) = share / town;
+        remainders[static_cast<int>(d)] = share % town;
         given += at(counts, d);
     }
     // the rest to the largest remainders, the first district first on a tie
@@ -203,6 +225,11 @@ int take(Counts& counts, int n) {
 }
 
 void settle(const std::vector<Counts*>& pools) {
+    settle(pools, sizes());
+}
+
+void settle(const std::vector<Counts*>& pools, const Counts& sizes) {
+    auto size = [&](EDistrict d) { return at(sizes, d); };
     auto held = [&](EDistrict d) {
         int sum = 0;
         for (const Counts* pool : pools) sum += at(*pool, d);

@@ -19,12 +19,11 @@ from mathutils import Vector
 # Stage 6a: the town of five districts, about three times the area of the old one, with houses only inside the walls.
 # Every rival brothel stands in its own district (Rose Street is the player's own street), the temple stands on the
 # market square, the workshop and the school have lots of their own, the player's house is in Upper Town, and the
-# Harbour lies between the town and the river.
+# Harbour lies between the town and the river. Stage 6b: the town sells no brothels (since stage 2a), so the two further
+# brothel lots of Rose Street are gone (Martin's decision of 22 December); the player wins more brothels from the rivals.
 LOTS = {
-    # Rose Street: the Golden Rose, two more brothel lots for the player, the clinic
+    # Rose Street: the Golden Rose and the clinic, among the houses of the pleasure quarter
     "golden_rose": (-80.0, 79.8),
-    "brothel_6": (-64.0, 79.8),
-    "brothel_7": (-38.0, 79.8),
     "clinic": (-75.0, 39.0),
     # Upper Town: the town hall, the theatre, the school, the player's house and the Noble Salon of a rival
     "town_hall": (22.0, 38.5),
@@ -52,8 +51,8 @@ LOTS = {
 }
 PLOTS = {  # plot rectangles relative to each building's origin (from buildings.py)
     "golden_rose": (-3.2, -7.8, 8.6, 2.8), "brothel_2": (-3.2, -7.8, 8.6, 2.8), "brothel_3": (-3.2, -7.8, 8.6, 2.8),
-    "brothel_4": (-3.2, -7.8, 7.6, 2.8), "brothel_5": (-3.2, -7.8, 9.6, 2.8), "brothel_6": (-3.2, -7.8, 8.6, 2.8),
-    "brothel_7": (-3.2, -7.8, 9.6, 2.8), "town_hall": (-8.5, -8.5, 8.5, 4.5), "bank": (-7.0, -9.0, 7.0, 6.0),
+    "brothel_4": (-3.2, -7.8, 7.6, 2.8), "brothel_5": (-3.2, -7.8, 9.6, 2.8),
+    "town_hall": (-8.5, -8.5, 8.5, 4.5), "bank": (-7.0, -9.0, 7.0, 6.0),
     "prison": (-9.0, -11.0, 9.5, 8.0), "city_gate": (-9.0, -6.5, 9.0, 4.5), "arena": (-12.8, -12.0, 12.8, 10.0),
     "clinic": (-9.0, -9.0, 9.5, 7.5), "studio": (-9.5, -9.5, 9.0, 7.5), "centre": (-9.5, -8.0, 9.5, 8.5),
     "farm": (-12.0, -10.0, 12.0, 9.0), "player_house": (-8.0, -9.5, 9.5, 5.0), "shop": (-9.0, -8.0, 7.5, 6.5),
@@ -78,7 +77,7 @@ DISTRICTS = {
     "rose": ((WALL_W, 24.0, 0.0, WALL_N), (-20.0, 69.0)),
     "upper": ((0.0, 24.0, WALL_E, WALL_N), (40.0, 69.0)),
     "market": ((WALL_W, -42.0, HARBOUR_X, 24.0), (-15.0, -39.0)),
-    "lower": ((WALL_W, WALL_S, HARBOUR_X, -42.0), (-15.0, -77.0)),
+    "lower": ((WALL_W, WALL_S, HARBOUR_X, -42.0), (-50.0, -77.0)),   # west of the gate, whose tower hid the name
     "harbour": ((HARBOUR_X, WALL_S, QUAY[1], 24.0), (99.5, -48.0)),
 }
 # what the houses of each district look like: house sprites with their weights, the share of trees, how dense

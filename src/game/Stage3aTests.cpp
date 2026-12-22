@@ -383,21 +383,22 @@ TEST_CASE("stage 3a: save format 6: the buildings get their lots, the old rivals
         }
         return std::string("<none>");
     };
-    // brothels first, in order, then the others on their own lots: nothing moves on the map
+    // brothels first, in order, then the others on their own lots; format 12 gives the workshop a lot of its own
     CHECK(lot_of("The Rose") == "golden_rose");
     CHECK(lot_of("The Lily") == "brothel_2");
-    CHECK(lot_of("Workshop") == "brothel_6");
+    CHECK(lot_of("Workshop") == "workshop");
     CHECK(lot_of("House") == "player_house");
     CHECK(lot_of("Studio") == "studio");
     auto* manager = root.FirstChildElement("Rival_Manager");
     CHECK_FALSE(manager->FirstChildElement("Rivals")->FirstChildElement("Rival"));
     CHECK(manager->BoolAttribute("NewRivals"));
     CHECK(manager->IntAttribute("FirstGangWeek") == 3);
-    // the rivals, then (format 10) the studio that became a theatre
-    REQUIRE(report.Notes.size() == 2);
+    // the rivals, then (format 10) the studio that became a theatre, (format 12) the five districts
+    REQUIRE(report.Notes.size() == 3);
     CHECK(report.Notes[0].find("old rivals have left") != std::string::npos);
     CHECK(report.Notes[0].find("3 of them") != std::string::npos);
     CHECK(report.Notes[1].find("film studio became a theatre") != std::string::npos);
+    CHECK(report.Notes[2].find("Workshop stands on a new lot") != std::string::npos);
 
     // on load, the new rivals take the free lots of a game with one brothel
     g_Dice.seed(8u);

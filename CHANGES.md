@@ -93,6 +93,110 @@ Willingness, growth, performance and earnings of the jobs, as decided in the job
 * **Measurements.** `WhoreMasterTest -tc="measure the earnings curve of the jobs" --no-skip` prints the earnings of
   every brothel job at E, C and A; `WM_YIELD_WEEKS=50` runs the yield measurement over a year.
 
+## Rebuild, stage 6b: the town of five districts in the game
+The second step of the study of the new map ("Velvet Crown - Studie nové mapy města"): the game now plays in the town
+that stage 6a drew. The Harbour is the fifth district, every rival keeps its brothel in the district that fits its
+class, and the map shows the districts as areas. The art is still the temporary map of stage 6a.
+* **Five districts.** The Harbour (40 businesses) is cut out of the Market (80, now 70) and Lower Town (80, now 50);
+  the town keeps 250. A business there pays 10 gold a week and the guard notices it as usual; it has no special rule.
+  A majority now takes 36 businesses in the Market (was 41) and 26 in Lower Town (was 41), 21 in the Harbour.
+* **Every rival at home in its district, by class:** the Noble Salon in Upper Town (`brothel_5`, 40 rooms), the
+  Townhouse in the Market (`brothel_4`, 35), one dive in the Harbour (`brothel_3`, 30) and one in Lower Town
+  (`brothel_2`, 25). The new game screen names the four as "Harbour Dive", "Townhouse", "Noble Salon" and "Lower Town
+  Dive", so the player knows where the character he picks will live. A rival that comes later gets the class of its
+  lot; the class upgrades of stage 5b stay.
+* **The lowest class is called "Dive"** (it was "Harbour Dive", which read wrong in Lower Town): labourers, dockers
+  and sailors with little money.
+* **Upper Town brings rich guests, Lower Town poor ones** (Martin's decision 2): 10 points of rich instead of the poor
+  (then the middle class) in a brothel of Upper Town, 10 points of poor instead of the rich (then the middle class) in
+  Lower Town, on top of the town's week and the nobility (`establishment::DISTRICT_SHIFT`). A salon, which no poor
+  visit, gets the middle class instead. The brothel's card on the map says so ("Guests: More rich (+10)"), and so
+  does the district's card.
+* **The temple is a building** on the Market square (Martin's decision 3). Its card has the church's standing, the
+  donations (50, 200 or 500 gold, once a week), who the priests preach against now (the player and every rival whose
+  deeds turned the church against them) and the church's standing with each rival. The mayor keeps the bribes. Until
+  the final art the temple uses the medallion and icon of the town hall.
+* **The two further brothel lots of Rose Street are gone** (Martin's decision of 22 December): the town has sold no
+  brothels since stage 2a, so the player gets more brothels only by taking a rival's. Rose Street keeps the Golden
+  Rose and the clinic; houses stand where the lots were. The workshop and the school have lots of their own.
+* **The districts on the map are areas.** A click anywhere in a district that is not on a building opens its card;
+  the mouse over it outlines it. The new filter **Districts** (in the bar and on `V`) tints each district in the colour
+  of whoever holds most of it: gold for the player, a colour for each rival lot (vermillion, bluish green, reddish
+  purple, violet, from the Okabe-Ito colours that colour-blind players tell apart best), grey for nobody, with a key
+  of the names at the bottom. A rival's colour belongs to its lot, so it stays when another rival takes the lot over.
+* **The smallest zoom shows the whole map.**
+
+Underneath:
+* **The map engine for the big map** (`cTownMap`). The map is 8000 x 4240 pixels (was 4960 x 2720). The zoom-1 tiles
+  are no longer all loaded when the town opens: a tile is loaded when it comes into view, one a frame (a tile takes
+  10 to 20 ms to decode), the ones around the view ahead of time, and at most 24 are kept (the ones longest out of
+  view go first). Below zoom 0.55 the half size picture is drawn from tiles of its own, below 0.3 a quarter size
+  picture; the quarter size picture also shows under a tile not loaded yet, so the map never has holes. No picture is
+  larger than 2048 px. The houses and trees in front of lots (`<Decor>`, 54 on this map) are drawn among the
+  buildings in depth order; they are never clickable.
+* **`make_town_map.py`** reads the handoff format of the art brief (lots, districts, decor; several folders of
+  sprites) and writes the zoom-1 and half size tiles, the quarter size picture, the sprites, the auras, the decor
+  sprites and `town_map.xml` with `<District>` and `<Decor>` elements (the format is in `Docs&Tools/TownMap/blender/
+  README.md`). It works for any map size and any set of decor sprites, so the final art goes through it unchanged.
+  `Resources/Themes/Default/TownMap` is rebuilt from the renders of stage 6a: 113 files, 16 MB (was 62 files, 9.4 MB).
+* `districts::of_lot` knows the new lots (`temple`, `workshop`, `school`), and `player_house` is in Upper Town (only
+  its card shows it). `town_lots::class_of_lot` gives the class of a rival lot.
+
+### Saves
+The save format is 12. A save of format 11 is converted on load:
+* every holder (the player and each rival) gives the Harbour an eighth of its Market and three eighths of its Lower
+  Town, rounded, so that nobody loses a business; a district two holders rounded over is settled as in format 8;
+* the brothels on the rival lots, the rivals' and those the player took over, move to the lot of their class (the
+  higher class first, then the one with more rooms; a brothel on a lot that fits it stays). Each keeps its rooms;
+* the workshop and the school move to their own lots;
+* a brothel of the player on one of the two lots that are gone (a game from before stage 2a) moves to a free rival lot
+  if there is one, else it stays off the map, and the other screens still reach it;
+* the fear stays in its districts, the Harbour starts with none;
+* the player gets a note of what moved.
+The older steps of the converter keep the town of their time (the four districts of stage 3c, the seven brothel lots of
+stage 3a), so an old save goes through each change once.
+A real save of master (format 11, week 6, four rivals, a workshop and a school, 64 businesses of yours) loads in this version: the Salon moved to Upper Town, the Townhouse to the Market, the larger dive to the Harbour and the smaller to Lower Town; 15 of your businesses (3 of the Market, 12 of Lower Town) count in the Harbour; the workshop and the school stand on their own lots; one note says so. It then played six weeks without an error.
+
+### Measured
+Before and after, the same runs (the study expects the town's possible income from businesses to rise by about 6%):
+
+| | Before | After |
+|---|---|---|
+| The town's businesses pay, all of them (gold a week) | 2,600 | 2,750 |
+| The guard notices all of them (suspicion a week) | 10 | 11 |
+| Rose Street taken by a rival within a passive year (16 runs) | 1 of 16 | 0 of 16 |
+| Most of Rose Street held by one rival, on average | 16.1 | 12.2 |
+| The rivals' businesses at the start, Rose Street / Market / Upper / Lower / Harbour | 25.0 / 22.4 / 7.8 / 21.9 / - | 9.2 / 24.8 / 11.2 / 16.6 / 13.9 |
+| ... after a year | 37.4 / 57.7 / 25.1 / 58.2 / - | 26.2 / 55.4 / 28.9 / 38.4 / 30.8 |
+
+`stage 5b measurement: the rivals' economy by class` (8 runs, 52 weeks; the class at the end of the year, so a rival
+that rose counts in its new class):
+
+| Class at the end | Rivals a run | Gold | Girls | Their income a week | Rooms a week | Bribes | Businesses |
+|---|---|---|---|---|---|---|---|
+| Dive | 0.5 / 0.125 | 13,105 / 5,808 | 19 / 15 | 857 / 669 | 421 / 330 | 175 / 0 | 27 / 22 |
+| Townhouse | 1.5 / 2 | 24,722 / 27,330 | 30.2 / 27.8 | 1,850 / 1,755 | 1,003 / 908 | 608 / 646 | 37 / 43 |
+| Noble Salon | 2 / 1.875 | 19,145 / 18,286 | 30.9 / 34.4 | 2,476 / 2,670 | 1,387 / 1,533 | 1,140 / 1,166 | 51 / 50 |
+
+* `stage 3a measurement` (a passive player, 8 runs): rival gold after a year 21,529 before, 23,453 after; after two
+  years 18,776 and 20,574; a rival in trouble within a year in 0 and 1 runs; the rivals' girls fill 29.7 and 31.3 of
+  their 32.5 rooms on average.
+* `stage 5d measurement: fear and the church in a year of extortion`: unchanged within the noise. Fear in the Market
+  28, 43 and 54 at weeks 13, 26 and 52, both times; 15 feared district-weeks; sermons against rivals 7.4 and 7.0 weeks;
+  the player's church -7.4 and -7.0, the nobility -7.
+* `stage 6b measurement: a frame of the town map` (1366 x 768, the dummy video driver, which does not draw pixels, so
+  it measures the game's own work): the slowest frame while panning across the town at zoom 1 takes 12 ms, the decode
+  of one tile; with two tiles a frame it was 22 ms. Martin still has to confirm on Windows that nothing stutters.
+
+### Where it falls short
+* **Rose Street is safe now.** No rival lives there, so no rival took it in 16 passive years (the study wanted 5 to 20
+  %), and the one who holds most of it holds 12 businesses instead of 16. For stage 6c or 6d.
+* **Fewer dives stay dives.** At the end of a year 0.125 dives a run are left (was 0.5): with their homes in the
+  Harbour and Lower Town they grow into townhouses sooner. Not tuned, as the plan says.
+* The starting dives do not draw lots for the Harbour, as the brief said: the new game screen names each by its
+  district, so the first is always the Harbour's.
+* A tile is still decoded on the main thread: a frame that loads one takes 10 to 20 ms.
+
 ## Rebuild, stage 6a: the sources of the town map, and a temporary map of five districts
 The first step of the study of the new map ("Velvet Crown - Studie nové mapy města", decisions of 22 December): the
 town gets a fifth district, the Harbour, every rival its own district, and the map is redrawn for it. This step only

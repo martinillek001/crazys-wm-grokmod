@@ -29,8 +29,10 @@ namespace establishment {
 
 namespace {
     const std::array<sClassData, NUM_CLASSES> CLASSES = {{
-            {"Harbour Dive", 70, 25, 5, 0, 0.5, 0, 0, 1.0,
-             "Dockers and sailors with little money: they do not mind the dirt, but few can pay for an expensive girl."},
+            // stage 6b: "Dive" (was "Harbour Dive"): a dive stands in Lower Town too
+            {"Dive", 70, 25, 5, 0, 0.5, 0, 0, 1.0,
+             "Labourers, dockers and sailors with little money: they do not mind the dirt, but few can pay for an "
+             "expensive girl."},
             {"Townhouse", 30, 60, 10, 8000, 1.0, 2, BATHS, 1.15,
              "Craftsmen and merchants pay 15% more for a girl of grade D or better, and less for one below it."},
             {"Noble Salon", 0, 40, 60, 25000, 2.0, 3, PARLOURS, 1.3,
@@ -135,7 +137,7 @@ int nobility_shift(int nobility) {
     return std::max(-NOBILITY_SHIFT, std::min(NOBILITY_SHIFT, nobility / 10));
 }
 
-void clientele(EClass c, int town_rich, int& poor, int& middle, int& rich, int nobility) {
+void clientele(EClass c, int town_rich, int& poor, int& middle, int& rich, int nobility, int district) {
     const auto& data = class_data(c);
     poor = data.Poor;
     middle = data.Middle;
@@ -153,6 +155,27 @@ void clientele(EClass c, int town_rich, int& poor, int& middle, int& rich, int n
         const int give = std::min(-shift, rich);
         rich -= give;
         if (poor > 0 || middle == 0) poor += give; else middle += give;
+    }
+    // stage 6b: the district, on top of the week and the nobility
+    district = std::max(-DISTRICT_SHIFT, std::min(DISTRICT_SHIFT, district));
+    if (district > 0) {
+        // the rich of Upper Town come instead of the poor, then of the middle class
+        const int take = std::min(district, poor);
+        poor -= take;
+        middle -= std::min(district - take, middle);
+        rich = 100 - poor - middle;
+    } else if (district < 0) {
+        // the poor of Lower Town come instead of the rich, then of the middle class; to a house they do not come to,
+        // the middle class comes instead of the rich
+        const int from_rich = std::min(-district, rich);
+        rich -= from_rich;
+        if (data.Poor == 0) {
+            middle += from_rich;
+        } else {
+            const int from_middle = std::min(-district - from_rich, middle);
+            middle -= from_middle;
+            poor = 100 - middle - rich;
+        }
     }
 }
 

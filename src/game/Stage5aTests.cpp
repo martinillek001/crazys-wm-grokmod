@@ -195,7 +195,7 @@ TEST_CASE("rival stance: left alone, the rival lets the matter rest; a cautious 
     REQUIRE(static_cast<int>(careful.m_Attitude.tier()) <= static_cast<int>(ETier::HOSTILE));
     rivals_week();
     CHECK(rival.m_Stance == EStance::REVENGE);
-    CHECK(cRivalManager::revenge_reason(rival) == "your sabotage in Rose Street");
+    CHECK(cRivalManager::revenge_reason(rival) == "your sabotage in Lower Town");
     CHECK(careful.m_Stance == EStance::EXPANSION);
 
     // nine weeks later the vengeful rival has forgotten (it remembers 8)

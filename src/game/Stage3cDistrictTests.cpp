@@ -72,24 +72,25 @@ namespace {
     }
 }
 
-TEST_CASE("districts: four districts make up the town's businesses") {
+TEST_CASE("districts: five districts make up the town's businesses") {
     int sum = 0;
     for (EDistrict d : districts::ALL) sum += districts::data(d).Businesses;
     CHECK(sum == TOWN_NUMBUSINESSES);
     CHECK(districts::majority(EDistrict::ROSE_STREET) == 21);
-    CHECK(districts::majority(EDistrict::MARKET) == 41);
+    CHECK(districts::majority(EDistrict::MARKET) == 36);
     CHECK(districts::majority(EDistrict::UPPER_TOWN) == 26);
-    CHECK(districts::majority(EDistrict::LOWER_TOWN) == 41);
+    CHECK(districts::majority(EDistrict::LOWER_TOWN) == 26);
+    CHECK(districts::majority(EDistrict::HARBOUR) == 21);
 
-    // every lot inside the walls is in a district, the farm and the house are not
+    // every lot inside the walls is in a district, only the farm outside them is not
     EDistrict district;
-    for (const char* lot : {"golden_rose", "brothel_2", "brothel_7", "centre", "bank", "shop", "clinic", "town_hall",
-                            "studio", "prison", "slave_market", "city_gate", "arena"}) {
+    for (const char* lot : {"golden_rose", "brothel_2", "centre", "bank", "shop", "clinic", "town_hall", "studio",
+                            "prison", "slave_market", "city_gate", "arena", "temple", "workshop", "school",
+                            "player_house"}) {
         CAPTURE(lot);
         CHECK(districts::of_lot(lot, district));
     }
     CHECK_FALSE(districts::of_lot("farm", district));
-    CHECK_FALSE(districts::of_lot("player_house", district));
     REQUIRE(districts::of_lot("town_hall", district));
     CHECK(district == EDistrict::UPPER_TOWN);
     REQUIRE(districts::of_label("district_lower", district));
@@ -97,8 +98,12 @@ TEST_CASE("districts: four districts make up the town's businesses") {
     REQUIRE(districts::by_key("rose", district));
     CHECK(district == EDistrict::ROSE_STREET);
 
-    // the home district of a brothel's owner: Rose Street on today's map, and for a lot outside the districts
-    CHECK(districts::home_of("brothel_4") == EDistrict::ROSE_STREET);
+    // the home district of a brothel's owner, and Rose Street for a lot outside the districts
+    CHECK(districts::home_of("brothel_2") == EDistrict::LOWER_TOWN);
+    CHECK(districts::home_of("brothel_3") == EDistrict::HARBOUR);
+    CHECK(districts::home_of("brothel_4") == EDistrict::MARKET);
+    CHECK(districts::home_of("brothel_5") == EDistrict::UPPER_TOWN);
+    CHECK(districts::home_of("golden_rose") == EDistrict::ROSE_STREET);
     CHECK(districts::home_of("centre") == EDistrict::MARKET);
     CHECK(districts::home_of("farm") == EDistrict::ROSE_STREET);
     CHECK(districts::home_of("") == EDistrict::ROSE_STREET);
@@ -117,8 +122,8 @@ TEST_CASE("districts: an old pool is split by the sizes, and nothing is lost") {
             CHECK(districts::at(counts, d) <= (int)share + 1);
         }
     }
-    CHECK(districts::split(100) == Counts{16, 32, 20, 32});
-    CHECK(districts::split(250) == Counts{40, 80, 50, 80});
+    CHECK(districts::split(100) == Counts{16, 28, 20, 20, 16});
+    CHECK(districts::split(250) == Counts{40, 70, 50, 50, 40});
 
     // a district that two pools rounded over gets back to its size; the totals stay
     Counts rival{21, 0, 0, 0};
@@ -130,16 +135,19 @@ TEST_CASE("districts: an old pool is split by the sizes, and nothing is lost") {
 }
 
 TEST_CASE("districts: what the rackets pay, and how much the guard and the nobility mind") {
-    const Counts all{40, 80, 50, 80};
-    // all of the town pays about as much as the one pool did (2,500), and is noticed about as much (10 a week)
-    CHECK(districts::income(all) == 2600);
-    CHECK(law::racket_suspicion(districts::suspicion_weight(all)) == 10);
+    const Counts all = districts::sizes();
+    CHECK(all == Counts{40, 70, 50, 50, 40});
+    // all of the town pays about as much as the one pool did (2,500), and is noticed about as much (10 a week); stage
+    // 6b: the Harbour, which pays and is noticed as the Market, took more from Lower Town than from the Market, so
+    // 2,750 and 11 (2,600 and 10 before)
+    CHECK(districts::income(all) == 2750);
+    CHECK(law::racket_suspicion(districts::suspicion_weight(all)) == 11);
     CHECK(districts::suspicion_weight(Counts{0, 0, 25, 0}) == 50);
     CHECK(districts::suspicion_weight(Counts{0, 0, 0, 50}) == 25);
     CHECK(districts::income(Counts{0, 0, 10, 0}) == 200);
     CHECK(districts::income(Counts{0, 0, 0, 10}) == 50);
     // the nobility: a point a week for each 25 businesses in Upper Town, nothing elsewhere
-    CHECK(districts::nobility_tenths(Counts{40, 80, 0, 80}) == 0);
+    CHECK(districts::nobility_tenths(Counts{40, 70, 0, 50, 40}) == 0);
     CHECK(districts::nobility_tenths(Counts{0, 0, 50, 0}) == -20);
     CHECK(districts::taking_income(EDistrict::UPPER_TOWN) == 40);
     CHECK(districts::taking_income(EDistrict::LOWER_TOWN) == 10);
@@ -269,24 +277,35 @@ TEST_CASE("districts: the rivals extort the free businesses, their home district
         }
         return picked;
     };
-    // at home in Rose Street, as every rival on today's map: by weight times free businesses, 240, 160, 50 and 160
-    // of 610, so a business of Rose Street is the most wanted, six times one of Upper Town
+    // at home in Rose Street: by weight times free businesses, 240, 140, 50, 100 and 80 of 610, so a business of
+    // Rose Street is the most wanted, six times one of Upper Town
     Counts picked = pick(EDistrict::ROSE_STREET, 6100);
     CHECK(picked[0] == doctest::Approx(2400).epsilon(0.1));
-    CHECK(picked[1] == doctest::Approx(1600).epsilon(0.1));
+    CHECK(picked[1] == doctest::Approx(1400).epsilon(0.1));
     CHECK(picked[2] == doctest::Approx(500).epsilon(0.15));
-    CHECK(picked[3] == doctest::Approx(1600).epsilon(0.1));
-    // at home in the Market: 80, 480, 50 and 160 of 770
-    picked = pick(EDistrict::MARKET, 7700);
+    CHECK(picked[3] == doctest::Approx(1000).epsilon(0.1));
+    CHECK(picked[4] == doctest::Approx(800).epsilon(0.15));
+    // at home in the Market: 80, 420, 50, 100 and 80 of 730
+    picked = pick(EDistrict::MARKET, 7300);
     CHECK(picked[0] == doctest::Approx(800).epsilon(0.15));
-    CHECK(picked[1] == doctest::Approx(4800).epsilon(0.1));
+    CHECK(picked[1] == doctest::Approx(4200).epsilon(0.1));
     CHECK(picked[2] == doctest::Approx(500).epsilon(0.15));
-    CHECK(picked[3] == doctest::Approx(1600).epsilon(0.1));
-    // and a new rival takes most of its businesses at home
-    const Counts market_rival = districts::split_for_rival(30, districts::free_businesses(), EDistrict::MARKET);
-    CHECK(districts::total(market_rival) == 30);
-    CHECK(market_rival[1] > market_rival[0]);
-    gangs().set_businesses(Counts{40, 80, 50, 80});
+    CHECK(picked[3] == doctest::Approx(1000).epsilon(0.1));
+    CHECK(picked[4] == doctest::Approx(800).epsilon(0.15));
+    // at home in the Harbour, as the dive of a new game: 80, 140, 50, 100 and 240 of 610
+    picked = pick(EDistrict::HARBOUR, 6100);
+    CHECK(picked[1] == doctest::Approx(1400).epsilon(0.1));
+    CHECK(picked[4] == doctest::Approx(2400).epsilon(0.1));
+    // and a new rival takes most of its businesses at home (over ten rivals: one split of 30 can be unlucky)
+    Counts market_rivals{};
+    for (int i = 0; i < 10; ++i) {
+        const Counts one = districts::split_for_rival(30, districts::free_businesses(), EDistrict::MARKET);
+        CHECK(districts::total(one) == 30);
+        for (int d = 0; d < districts::COUNT; ++d) market_rivals[d] += one[d];
+    }
+    CHECK(*std::max_element(market_rivals.begin(), market_rivals.end()) == market_rivals[1]);
+    CHECK(market_rivals[1] > 2 * market_rivals[0]);
+    gangs().set_businesses(districts::sizes());
     EDistrict district;
     CHECK_FALSE(districts::pick_for_rival(EDistrict::ROSE_STREET, district));
 
@@ -375,7 +394,9 @@ TEST_CASE("districts: save format 8 splits the businesses and tells the player")
     auto* gang_manager = root.FirstChildElement("Gang_Manager");
     Counts player;
     REQUIRE(districts::load_counts(*gang_manager, "Businesses-", player));
-    CHECK(player == Counts{16, 32, 20, 32});
+    // split by the four districts of stage 3c, 16, 32, 20 and 32; then format 12 cuts the Harbour out of the Market
+    // (an eighth, 4) and Lower Town (three eighths, 12)
+    CHECK(player == Counts{16, 28, 20, 20, 16});
     CHECK(std::string(gang_manager->Attribute("ExtortIn")) == "market");
     CHECK_FALSE(gang_manager->Attribute("BusinessesExtort"));
     Counts held = player;
@@ -389,10 +410,14 @@ TEST_CASE("districts: save format 8 splits the businesses and tells the player")
     }
     CHECK(rivals_total == 55);
     for (EDistrict d : districts::ALL) CHECK(districts::at(held, d) <= districts::data(d).Businesses);
-    // and the next format gives the rivals their characters (Stage3cDiplomacyTests)
-    REQUIRE(report.Notes.size() == 2);
+    // and the next format gives the rivals their characters (Stage3cDiplomacyTests), format 12 the Harbour
+    REQUIRE(report.Notes.size() == 3);
     CHECK(report.Notes[0].find("100 businesses were spread over them") != std::string::npos);
     CHECK(report.Notes[0].find("32 in the Market") != std::string::npos);
+    CHECK(report.Notes[2].find("16 of your businesses there now count in the Harbour") != std::string::npos);
+    // two dives stay where they are: the dive's lots are brothel_3 and brothel_2
+    CHECK(std::string(root.FirstChildElement("Rival_Manager")->FirstChildElement("Rivals")->FirstChildElement("Rival")
+                              ->Attribute("Lot")) == "brothel_2");
 }
 
 // A measurement, not a test: a year of a passive player (no gangs) and the four rivals of a new game. How the rivals
@@ -440,11 +465,20 @@ TEST_CASE("districts measurement: the rivals of a passive year" * doctest::skip(
     std::printf("\nRose Street taken by a rival within a year: %d of %d runs", rose_taken, runs);
     if (rose_taken) std::printf(" (on average from week %d)", first_week_sum / rose_taken);
     std::printf("\nmost of Rose Street held by one rival: %.1f on average\n", max_rose_sum / double(runs));
-    std::printf("the rivals' businesses (all rivals, average): start %.1f / %.1f / %.1f / %.1f, after a year "
-                "%.1f / %.1f / %.1f / %.1f (Rose Street / Market / Upper Town / Lower Town)\n",
-                start_sum[0] / double(runs), start_sum[1] / double(runs), start_sum[2] / double(runs),
-                start_sum[3] / double(runs), end_sum[0] / double(runs), end_sum[1] / double(runs),
-                end_sum[2] / double(runs), end_sum[3] / double(runs));
+    // stage 6b: every district, the Harbour too
+    std::string start_text, end_text, names;
+    for (EDistrict d : districts::ALL) {
+        char number[32];
+        std::snprintf(number, sizeof(number), "%s%.1f", start_text.empty() ? "" : " / ",
+                      districts::at(start_sum, d) / double(runs));
+        start_text += number;
+        std::snprintf(number, sizeof(number), "%s%.1f", end_text.empty() ? "" : " / ",
+                      districts::at(end_sum, d) / double(runs));
+        end_text += number;
+        names += (names.empty() ? "" : " / ") + std::string(districts::name(d));
+    }
+    std::printf("the rivals' businesses (all rivals, average): start %s, after a year %s (%s)\n", start_text.c_str(),
+                end_text.c_str(), names.c_str());
     std::printf("the rivals' attitude after a year: %.1f on average, %d of %d below 0\n",
                 rivals_count ? attitude_sum / double(rivals_count) : 0.0, hostile, rivals_count);
 }

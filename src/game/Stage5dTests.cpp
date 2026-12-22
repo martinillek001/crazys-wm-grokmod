@@ -415,7 +415,7 @@ TEST_CASE("rule: how far the player is from ruling the town, by district") {
     gangs().set_businesses(held);
     const auto news = rule::news(before, rule::snapshot());
     REQUIRE(news.size() == 2);
-    CHECK(news[0] == "You hold the majority in the Market now: 2 of 4 districts are yours.");
+    CHECK(news[0] == "You hold the majority in the Market now: 2 of 5 districts are yours.");
     CHECK(news[1] == "A rival is beaten: 2 rivals are left.");
     // and a district lost
     const rule::sSnapshot now = rule::snapshot();
@@ -423,7 +423,7 @@ TEST_CASE("rule: how far the player is from ruling the town, by district") {
     gangs().set_businesses(held);
     const auto lost = rule::news(now, rule::snapshot());
     REQUIRE(lost.size() == 1);
-    CHECK(lost[0] == "You lost the majority in Rose Street: 1 of 4 districts is yours.");
+    CHECK(lost[0] == "You lost the majority in Rose Street: 1 of 5 districts is yours.");
     // nothing changed, no news
     CHECK(rule::news(rule::snapshot(), rule::snapshot()).empty());
 }
@@ -436,7 +436,7 @@ TEST_CASE("rule: when the last rival falls the town is the player's, and no new 
     rivals().check_rivals();
     CHECK(g_Game->player().m_WinGame);
     CHECK(game_messages_with(game, "No rival brothel is left in Crossgate") == 1);
-    CHECK(game_messages_with(game, "you hold 0 of 4 districts") == 1);
+    CHECK(game_messages_with(game, "you hold 0 of 5 districts") == 1);
     for (int week = 0; week < 200; ++week) rivals().check_rivals();
     CHECK(rivals().GetNumRivals() == 0);
     CHECK(game_messages_with(game, "No rival brothel is left in Crossgate") == 1);
@@ -575,7 +575,7 @@ TEST_CASE("stage 5d measurement: fear and the church in a year of extortion" * d
     };
     MESSAGE(GANGS, " gangs on extortion, one on guard: fear at week 13: ", show(fear13), "| week 26: ", show(fear26),
             "| week 52: ", show(fear52));
-    MESSAGE("feared district-weeks ", feared_weeks / RUNS, " of 208; sermons against rivals ", sermons / RUNS,
+    MESSAGE("feared district-weeks ", feared_weeks / RUNS, " of ", 52 * districts::COUNT, "; sermons against rivals ", sermons / RUNS,
             ", their gifts to the temple ", gifts / RUNS, ", rivals hostile to the church at the end ", hostile_rivals / RUNS,
             "; the player's church ", church / RUNS, ", nobility ", nobility / RUNS);
     if (RAID > 0) {

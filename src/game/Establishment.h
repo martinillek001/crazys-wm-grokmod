@@ -24,7 +24,7 @@ class sGirl;
 /*!
  * Stage R2: the class and the equipment of a brothel and the standard of the rooms of every building.
  *
- * The class decides who comes: a harbour dive gets dockers, a salon the nobility. The customers ask the price first
+ * The class decides who comes: a dive gets labourers and dockers, a salon the nobility. The customers ask the price first
  * and those who cannot pay for a girl leave, so an expensive girl earns her price only where the customers have the
  * money. A class is bought once (a licence from the town hall) and costs nothing to keep; a sentence of the court
  * takes it down a step. The rooms of a building set the best accommodation its girls can have; a customer pays more
@@ -110,9 +110,15 @@ namespace establishment {
     /// rich share of the town this week) moves up to `TOWN_SHIFT` points between the rich and the poorest class
     /// the brothel has. Stage 3b: the nobility's standing moves up to `NOBILITY_SHIFT` points more the same way
     /// (`nobility_shift`): nobles come as guests to a house the nobility favours, and avoid one it scorns.
-    void clientele(EClass c, int town_rich, int& poor, int& middle, int& rich, int nobility = 0);
+    /// Stage 6b: the district of the brothel moves `district` points more (`districts::sDistrict::GuestShift`): the
+    /// rich of Upper Town come instead of the poor, then of the middle class; the poor of Lower Town instead of the
+    /// rich, then of the middle class. A house the poor do not come to (a salon) gets the middle class instead.
+    void clientele(EClass c, int town_rich, int& poor, int& middle, int& rich, int nobility = 0, int district = 0);
     constexpr int TOWN_SHIFT = 10;
     constexpr int NOBILITY_SHIFT = 10;
+    /// Stage 6b (Martin's decision 2 of the new map): as strong as the town's week, so that the district colours the
+    /// guests without overruling the class, which the player pays for with licences and equipment.
+    constexpr int DISTRICT_SHIFT = 10;
     /// The points of rich customers the nobility's standing adds (or takes): a tenth of it, -10 to +10.
     int nobility_shift(int nobility);
 
