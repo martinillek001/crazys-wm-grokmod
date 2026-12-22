@@ -65,12 +65,12 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p "$RUNNER_TEMP/vc-pilot"
-          blender --background --factory-startup --threads 4 --python-exit-code 1 --python 'Docs&Tools/TownMap/art/pilots/golden_rose_tier_01.py' -- "$RUNNER_TEMP/vc-pilot" 16 2>&1 | tee "$RUNNER_TEMP/vc-pilot/blender.log"
+          blender --background --factory-startup --threads 4 --python-exit-code 1 --python 'Docs&Tools/TownMap/art/pilots/golden_rose_tier_01.py' -- "$RUNNER_TEMP/vc-pilot" 32 2>&1 | tee "$RUNNER_TEMP/vc-pilot/blender.log"
       - name: Upload pilot outputs
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: golden-rose-tier-01-pilot
+          name: golden-rose-tier-01-pilot-v02
           path: ${{ runner.temp }}/vc-pilot/
           retention-days: 7
           if-no-files-found: warn

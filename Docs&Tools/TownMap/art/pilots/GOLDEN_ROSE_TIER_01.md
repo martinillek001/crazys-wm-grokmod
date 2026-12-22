@@ -1,5 +1,3 @@
-# Golden Rose Tier I — pilot v0.1
-Status: reference explicitly confirmed by Martin on 2026-12-22; Blender result NOT approved yet.
-Reference: EST-GR.png, left panel, SHA-256 65d6ce933de9ff6f2878cc11b7f980ba51955d66bd3fb847ceb32a4f1e3b8d70.
-Confirmed crop SHA-256 e4bb67512d9bbd672b9227031d182bcd2b968af655b287f5cfe416666a2d5203.
-Geometry is an initial interpretation, not a reconstruction; no towers. Uses existing plot and shared render setup. No active resources or game code changed. Review PNG before committing any approved final assets. Run workflow Town art - Golden Rose Tier I pilot.
+# Golden Rose Tier I — pilot v0.2
+Reference EST-GR left panel confirmed by owner. v0.1 technical render successful; not approved as final.
+Owner requested one door and larger identifying flag; revised pilot removes south entrance, uses sole east door, larger 1.72 x 2.58 m rose banner, richer woodwork, deeper window surrounds, scalloped awnings, pleated curtains, staggered burgundy roof tiles, grouped props and selective Freestyle contours. Camera/plot unchanged. Render 32 samples for evaluation. This is a working candidate, not an approved asset. No live resources changed.
