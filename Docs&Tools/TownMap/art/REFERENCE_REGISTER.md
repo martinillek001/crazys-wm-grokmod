@@ -52,3 +52,4 @@ The PNG originals reside in the separately delivered `Velvet_Crown_Town_Art_v1.z
 | `bank` | APPROVED | LOT-A, bottom row, column 2 | 2026-12-22 | Explicitly approved without changes |
 | `arena` | APPROVED | LOT-A, bottom row, column 3 | 2026-12-22 | Explicitly approved without changes |
 | `school` | APPROVED | LOT-D, top row, column 1 (comparison C) | 2026-12-22 | Explicitly selected; LOT-B r1c1, LOT-C r2c1 and LOT-E r1c1 not selected |
+| `player_house` | APPROVED WITH NOTES | LOT-B, top row, column 2 | 2026-12-22 | Preserve villa reference; add a distinctive flag or similar heraldic marker to distinguish the player's residence from ordinary houses. Exact design to be approved during modeling. |
