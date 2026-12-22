@@ -1,6 +1,6 @@
-# Velvet Crown — Town Art Bible v1.2
+# Velvet Crown — Town Art Bible v1.3
 
-Status: reference review complete; production not started; not a game integration. Base game commit `bb3618d9fd577bfd70f588a31f3fcccd6f3b63a5`. Work on `art/town-redesign` only. No changes to master, src, Resources, game logic, layout, saves or tests. No merge without explicit owner approval.
+Status: reference review complete; Golden Rose Tier I v0.2 visual direction accepted for production validation; not a game integration. Base game commit `bb3618d9fd577bfd70f588a31f3fcccd6f3b63a5`. Work on `art/town-redesign` only. No changes to master, src, Resources, game logic, layout, saves or tests. No merge without explicit owner approval.
 
 ## Reference authority
 REFERENCE_REGISTER.md identifies 31 original sheets in the local archive Velvet_Crown_Town_Art_v1.zip by stable ID and SHA-256. The archive is delivered separately, **not uploaded to GitHub yet**. Approved sheets are authoritative only for the listed panels; supporting sheets are supplementary. Reference Register v1.3 records explicit selection of all 15 individual interactive lots, 15 establishment variants, 26 decorative house types and seven decoration sets. Only the selected panels are authorized. Before each model, display the exact approved original panel and verify its identity; no repeat reference selection is required unless the panel is unavailable or a change is requested. Never substitute a rejected or regenerated reference. District overview images are mood studies, not accurate geometry. Keep version history and record approvals. A concept is not an approved 3D model.
@@ -42,3 +42,6 @@ Reuse current Blender pipeline: lib.py, buildings.py, town_map.py, aura.py, comp
 
 ## Archive and licensing
 Original project brief specifies no Git LFS currently. Keep binary masters over ~5 MB out of Git; deliver as ZIP on draft/pre-release or separate download. Documentation, filenames and commits in English. Generated concept art is original AI-assisted reference artwork; no third-party imagery used in the archived reference set. Record tool/model and any third-party source/licence before handoff. No claim that final model assets have been produced or licensed yet.
+
+## Pilot approval log
+2026-12-22: Martin confirmed EST-GR left panel, requested a single entrance and larger rose banner, then accepted the improvement in v0.2 and authorized production validation. Source commit `6ffe0c9a58d8a39ebe43cf5cc7dc0614e829bea8`, successful run 51189178495. Final sprite and auras still require review; no other model started. Maintain camera, geometry and art settings of v0.2; production samples 64, auras 24. Poll render jobs during active work at sensible intervals based on duration; report failures and fix within the isolated branch. No master changes.
