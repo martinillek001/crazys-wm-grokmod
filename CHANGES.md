@@ -93,6 +93,56 @@ Willingness, growth, performance and earnings of the jobs, as decided in the job
 * **Measurements.** `WhoreMasterTest -tc="measure the earnings curve of the jobs" --no-skip` prints the earnings of
   every brothel job at E, C and A; `WM_YIELD_WEEKS=50` runs the yield measurement over a year.
 
+## Rebuild, stage 6c: the length of a war
+The third step of the study of the new map: a war with a rival now lasts about as long as the study wants, the weakest
+rival 30 to 40 weeks and the salon 50 to 65. The study's lever, a garrison at home, did not lengthen a war on its own
+(the weakest fell in week 19 instead of 18, the salon sooner, in week 47); it needed two more rules.
+* **At war a rival keeps its last 3 gangs at home** (`takeover::GARRISON`). The garrison goes on no mission, not even
+  for revenge, and an ally of the player fights only the gangs in the streets. The rival's card says how many guard
+  the house ("Gangs: 5 · 3 guard the house").
+* **A storm must beat the garrison and the guard of the house in one fight** (`StormBrawl`). The player's sabotage
+  storms once the rival has no gangs left in the streets; before, it stormed only once the rival had no gangs at all,
+  and fought the guard alone. A gang of the garrison that dies in a failed storm is gone, the rest stay at home. In the
+  test, a strong gang wins against the guard alone at least 30 times in 40, and against a garrison of 3 and the guard
+  less than half as often.
+* **At war a rival hires only the gangs it can pay** (`cRival::can_hire_gang`): a gang only if its gold pays the war
+  wages of all its gangs for 12 weeks (`cRival::WAR_BUDGET_WEEKS`); for a gang of its garrison a month is enough.
+  Before, a dive hired up to 8 gangs at war and went broke within 15 weeks, whatever the player did.
+* In peace nothing changes: all gangs go out, a storm fights the guard alone, the hiring is as before.
+
+### Measured
+A war declared in week 1, the player with 3 gangs on sabotage and 1 on guard, 16 runs of 104 weeks
+(`-tc="stage 3a measurement*" --no-skip`, `WAR=1 ATTACK=3 GUARD=1 TARGET=weakest` or `salon`, `RUNS=16`):
+
+| | Before | After | Study |
+|---|---|---|---|
+| The weakest rival stormed, median week | 18 | 37 | 30 to 40 |
+| The salon stormed, median week | 63 | 51 | 50 to 65 |
+| The enemy in trouble, median week: weakest / salon | 28 / 72 | 23 / 46 | |
+| The enemy's attacks on the player in the first year: war on the weakest / on the salon | 25.2 / 34.6 | 5.7 / 24.4 | |
+| Gold it stole from the player in the first year: weakest / salon | 1133 / 1768 | 255 / 1104 | |
+
+Other measurements that have a war in them (8 runs):
+* stage 5d, 26 weeks at war with one rival, businesses the player lost: with nothing 75 → 35, with one guard 69 →
+  13, with fear 50 51 → 26, with fear 50 and a guard 45 → 6;
+* diplomacy, 26 weeks of war on the townhouse: the enemy fell in 6 of 8 runs alone (3 after) and in 7 of 8 with an
+  ally (3 after); the ally took −0.8 businesses (25.9 after), because it now meets only the gangs in the streets.
+
+Steps on the way, weakest / salon, 8 runs unless said: the garrison of the study (2, a salon 3) 19 / 47; the same
+with the girls safe behind it 24 / 60 (the salon fell in only 5 of 8 runs); the garrison fighting together with the
+guard 22 / 50, with the budget 26 / 50; a garrison of 3 for every class with the budget 33 / 52 (16 runs), 37 / 51
+in the final code. The peace-time rules are untouched, so the passive measurements of stages 3c and 5b do not change.
+
+### Where it falls short
+* **A war is much less dangerous for the player.** The garrison stays at home and the budget keeps the enemy's gangs
+  few: in a war on the weakest rival, its attacks fell from 25 to 6 a year, and the businesses lost in stage 5d's
+  half year of war fell by half or more. A war is now a siege that the player runs. For stage 6d to judge.
+* **The length of a war is steep in the budget:** while tuning, 10 weeks gave the weakest rival week 26, 12 weeks 33
+  to 37, 16 weeks 49. Small changes to the rivals' economy may move it out of the study's range again.
+* **An ally no longer helps to win a war**, only to take the enemy's businesses.
+* **Rose Street stays as safe as in stage 6b** until Martin decides: rivals that want it three times as much take
+  it in 1 of 16 passive years, but then start with 21 of its 40 businesses instead of 9.
+
 ## Rebuild, stage 6b: the town of five districts in the game
 The second step of the study of the new map ("Velvet Crown - Studie nové mapy města"): the game now plays in the town
 that stage 6a drew. The Harbour is the fifth district, every rival keeps its brothel in the district that fits its

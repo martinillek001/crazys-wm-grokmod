@@ -71,6 +71,15 @@ namespace {
                                      SKILL_FOOTJOB, SKILL_BDSM, SKILL_GROUP, SKILL_LESBIAN, SKILL_STRIP};
 }
 
+int garrison(const cRival& rival) {
+    if (!rival.at_war()) return 0;
+    return std::max(0, std::min(GARRISON, rival.m_NumGangs));
+}
+
+int field_gangs(const cRival& rival) {
+    return std::max(0, rival.m_NumGangs) - garrison(rival);
+}
+
 long brothel_value(const cRival& rival) {
     long value = g_Game->tariff().add_room_cost(rival.m_Rooms);
     for (int c = 1; c <= static_cast<int>(rival.m_Class); ++c) {

@@ -85,6 +85,13 @@ public:
     /// What a gang of the rival costs a week, and at war (the war wage).
     static constexpr int GANG_WAGE = 90;
     static constexpr int WAR_WAGE = 135;
+    /// Stage 6c: at war, the rival hires a gang only if its gold pays the war wages of all its gangs, the new one
+    /// included, for this many weeks; for a gang of its garrison (takeover::GARRISON) TROUBLE_WEEKS are enough. Before,
+    /// a dive hired up to 8 gangs at war and went broke within 15 weeks. The length of a war is steep in it: with 12
+    /// the weakest rival falls in week 37 (16 runs); while tuning, with 10 it fell in week 26 and with 16 in week 49.
+    static constexpr int WAR_BUDGET_WEEKS = 12;
+    /// Whether the rival can hire one more gang now: it has the wage, and at war the budget above.
+    bool can_hire_gang() const;
 
     // variables
     std::string m_Name;

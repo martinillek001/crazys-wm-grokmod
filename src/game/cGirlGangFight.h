@@ -21,6 +21,7 @@
 
 #ifndef __CGIRLGANGFIGHT_H
 #define __CGIRLGANGFIGHT_H
+#include <vector>
 
 #include <string>
 
@@ -54,6 +55,8 @@ enum class EFightResult {
 };
 
 EFightResult GangBrawl(sGang& a, sGang& b);
+/// Stage 6c: a gang storms a house that several gangs defend together (the garrison and the guard).
+EFightResult StormBrawl(sGang& attacker, const std::vector<sGang*>& defenders);
 EFightResult GirlFightsGirl(sGirl& a, sGirl& b);
 
 

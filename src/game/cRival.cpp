@@ -239,8 +239,8 @@ void cRivalManager::Update(districts::Counts& player)
         const std::string revenge_for = curr->at_war() ? std::string()
                                       : curr->m_Name + " wants revenge for " + revenge_reason(*curr) + ". ";
 
-        // Work out gang missions
-        int cGangs = curr->m_NumGangs;
+        // Work out gang missions. Stage 6c: at war the garrison stays at home (takeover::garrison)
+        int cGangs = takeover::field_gangs(*curr);
         for (int i = 0; i < cGangs; i++)
         {
             sGang cG1 = g_Game->gang_manager().GetTempGang(curr->m_Power);    // create a random gang for this rival
@@ -708,7 +708,8 @@ void cRivalManager::Update(districts::Counts& player)
             // stage 5b: new girls are bought at the slave market (market_leaving), not here
             // hire gangs
             int gangsavailable = std::max(0, (g_Dice % 5) - 2);
-            while (curr->m_Gold - cRival::GANG_WAGE >= 0 && gangsavailable > 0 && curr->m_NumGangs < MAX_RIVAL_GANGS)
+            // stage 6c: at war only the gangs it can pay for a while (cRival::can_hire_gang)
+            while (gangsavailable > 0 && curr->m_NumGangs < MAX_RIVAL_GANGS && curr->can_hire_gang())
             {
                 curr->m_NumGangs++;
                 gangsavailable--;
@@ -1152,6 +1153,15 @@ int cRival::weekly_upkeep() const
     return std::max(0, m_BribeRate) + rival_girls::upkeep(m_Girls, m_Class) + std::max(0, m_NumGangs) * wage;
 }
 
+bool cRival::can_hire_gang() const
+{
+    if (m_Gold - GANG_WAGE < 0) return false;
+    if (!at_war()) return true;
+    // the garrison first: a month of its wages is enough for it
+    const int weeks = m_NumGangs < takeover::GARRISON ? TROUBLE_WEEKS : WAR_BUDGET_WEEKS;
+    return m_Gold >= (m_NumGangs + 1) * WAR_WAGE * weeks;
+}
+
 int cRival::trouble_line() const
 {
     return trouble_line_as(m_Class);
@@ -1319,7 +1329,8 @@ int cRivalManager::revenge_gangs(const cRival& rival)
 {
     if (rival.m_Stance != diplomacy::EStance::REVENGE) return 0;
     const int gangs = rival.at_war() ? diplomacy::WAR_REVENGE_GANGS : diplomacy::REVENGE_GANGS;
-    return std::max(0, std::min(gangs, rival.m_NumGangs));
+    // stage 6c: the garrison does not go
+    return std::max(0, std::min(gangs, takeover::field_gangs(rival)));
 }
 
 std::string cRivalManager::revenge_reason(const cRival& rival)
@@ -1518,7 +1529,8 @@ void cRivalManager::ally_week(cRival& ally)
         }
     };
     for (int i = 0; i < sent && ally.m_NumGangs > 0; ++i) {
-        if (foe->m_NumGangs > 0) {
+        // stage 6c: the garrison of the enemy stays at home and lets the streets go
+        if (takeover::field_gangs(*foe) > 0) {
             sGang mine = g_Game->gang_manager().GetTempGang(ally.m_Power);
             sGang theirs = g_Game->gang_manager().GetTempGang(foe->m_Power);
             mine.give_potions(10);

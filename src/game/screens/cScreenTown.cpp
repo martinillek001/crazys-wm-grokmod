@@ -354,7 +354,7 @@ namespace {
                                std::to_string(diplomacy::TRUCE_WEEKS) + " weeks of peace.";
         } else if (rival.at_war()) {
             info.description = "Its gangs come for you anywhere: keep a gang on guard. Your sabotage hits only " +
-                               rival.m_Name + ".";
+                               rival.m_Name + ", and storms the house once only its garrison is left.";
         } else if (rival.m_Relation == ERivalRelation::ALLIED) {
             info.description = "Sends half its gangs against " + rival.m_AllyAgainst + " each week and keeps "
                                "what it takes, until " + rival.m_AllyAgainst + " falls or you make a truce with it.";
@@ -394,7 +394,11 @@ namespace {
         const sColor stance = rival.m_Stance == diplomacy::EStance::REVENGE ? LOSS
                             : rival.m_Stance == diplomacy::EStance::RETREAT ? GAIN : TEXT_100;
         add_fact("Stance", diplomacy::stance_name(rival.m_Stance), stance);
-        add_fact("Gangs", std::to_string(rival.m_NumGangs), rival.m_NumGangs > 0 ? WARNING : GAIN);
+        // stage 6c: at war, how many of them guard the house
+        const int garrison = takeover::garrison(rival);
+        add_fact("Gangs", std::to_string(rival.m_NumGangs) +
+                          (garrison > 0 ? " \u00B7 " + std::to_string(garrison) + " guard the house" : std::string()),
+                 rival.m_NumGangs > 0 ? WARNING : GAIN);
         // stage 5b: its girls are real girls, and the player can see them
         add_fact("Girls", std::to_string(rival.num_girls()));
         add_fact("Businesses", std::to_string(rival.businesses()));
