@@ -93,6 +93,36 @@ Willingness, growth, performance and earnings of the jobs, as decided in the job
 * **Measurements.** `WhoreMasterTest -tc="measure the earnings curve of the jobs" --no-skip` prints the earnings of
   every brothel job at E, C and A; `WM_YIELD_WEEKS=50` runs the yield measurement over a year.
 
+## Rebuild, stage 6a: the sources of the town map, and a temporary map of five districts
+The first step of the study of the new map ("Velvet Crown - Studie nové mapy města", decisions of 22 December): the
+town gets a fifth district, the Harbour, every rival its own district, and the map is redrawn for it. This step only
+makes the map; the game still uses the map of stage 3c until stage 6b puts the new one and its rules in.
+* **The Blender sources of the town map are in the repository** (`Docs&Tools/TownMap/blender`, decision 6): the
+  scripts that render the background, the building sprites and their auras, run with Blender's Python module
+  (`pip install bpy==5.3.1`), no Blender needed. A test render of a building matches the old sprite to the pixel.
+* **A larger town of five districts** (`town_map.py`, Martin's answer of 22 December: a bigger, denser town whose
+  districts look like their names, houses only inside the walls). The walls enclose about three times the old area
+  (200 × 210 m); the map picture, with its broad river, grows to 8000 × 4240 pixels, which the game's drag and zoom
+  can show.
+  * Rose Street: the Golden Rose, two further brothel lots and the clinic, among rose plaster houses.
+  * Upper Town: the town hall, the theatre, the school, the player's house (moved in from across the river) and the
+    Noble Salon, among white villas, gardens and trees.
+  * The Market: the temple and the bank on the square, the casino, the shop and the Townhouse.
+  * Lower Town: the gate, the prison, the arena, the workshop and a dive, among dense wooden shacks.
+  * The Harbour, the widest district (Martin's answer of 22 December): from the street behind the temple and the
+    arena to the quay where the east wall opens onto the river; the slave market and the Harbour Dive among warehouses
+    and shacks. Three long piers, ships at two of them.
+  * Outside the walls only the farm and its fields, the forest, the roads and a broad river (about 54 m instead of
+    14) with a long bridge on piers.
+  * The districts are areas now: `map_layout.json` gets the outline and the label point of each.
+* **The decor layer** (`town_map.py --decor`): a house or tree that would hide a lot is no longer left out of the
+  town but listed as a sprite the game draws in depth order with the buildings. This is what lets the town be dense:
+  the old map had 6 houses inside its walls. The game learns to draw them in stage 6b.
+* **Three placeholder buildings** (`buildings.py`): the temple, the workshop and the school, made of existing parts.
+  The workshop and the school no longer stand on brothel lots. Four new kinds of houses (villa, shack, rose house,
+  warehouse) give the districts their look.
+* `compose_map.py` draws the preview with Pillow and, with `--districts`, the outlines and names of the districts.
+
 ## After stage 5d: Martin's answers of 22 December
 * **A rival lures away a free girl under happiness 50** (was 40, the study's threshold). In the measurement of stage 5c
   (8 runs, 52 weeks, 10 free girls and 5 slaves) it is still rare: with the usual share of 60%, 0.1 offers and 0.1
