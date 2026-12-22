@@ -1,6 +1,6 @@
-# Reference register v1.0
+# Reference register v1.1
 
-The PNG originals reside in the separately delivered `Velvet_Crown_Town_Art_v1.zip`; they have not been uploaded to GitHub. Paths below are archive-relative. Approval status is reconstructed from conversation and visible revisions; confirm the exact panel before every model. Candidate images are blocked for production until owner confirmation. Composition boards are mood only. The archive additionally contains CSV/JSON manifests and a lot register.
+The PNG originals reside in the separately delivered `Velvet_Crown_Town_Art_v1.zip`; they have not been uploaded to GitHub. Paths below are archive-relative. Approval status is reconstructed from conversation and visible revisions; sheet-level status is provisional for individual assets. Confirm the exact original panel explicitly with Martin before any model is started. No panel is production-ready merely because it appears on an approved sheet. Candidate images are blocked for production until owner confirmation. Composition boards are mood only. The archive additionally contains CSV/JSON manifests and a lot register.
 
 | ID | Status | Archive path | Scope | SHA-256 |
 |---|---|---|---|---|
@@ -30,8 +30,13 @@ The PNG originals reside in the separately delivered `Velvet_Crown_Town_Art_v1.z
 | DIST-L | approved | references/DIST-L.png | Lower Town mood | `5273c20a14570bd700158dd9d4b4b3149b4fb8c066861b57ed131524bdf5e660` |
 | DIST-H | approved | references/DIST-H.png | Harbour mood | `07915c2502fde1d77675f7c559e24f90c03da766dd3453459ea2a814e3a26f27` |
 | CITY | approved | references/CITY.png | City mood | `8afa70aeb04b11a3f2028ecdda5176f25ac53947c123f7e6293863ab81baf724` |
-| LOT-A | approved | references/LOT-A.png | Temple, clinic, town hall, theatre, bank, arena; ignore obsolete Golden Rose and slave market panels | `21f26d697c7ade69ee3e54a367d07525bb7ec88bb5db213d470efd74704f00d9` |
+| LOT-A | partial / verify panels | references/LOT-A.png | Temple, clinic, town hall, theatre, bank, arena; Golden Rose and Slave Market panels obsolete: DO NOT USE | `21f26d697c7ade69ee3e54a367d07525bb7ec88bb5db213d470efd74704f00d9` |
 | LOT-B | verify | candidates/LOT-B.png | Player House r1c2, Shop r1c3, Gate r2c2 | `0b0a116d34ef7ffd3034158e0f27a6feb4f679d7b1cf4eae094d706b9e90646e` |
-| LOT-C | verify | candidates/LOT-C.png | School r2c1, Prison r2c2, Workshop r2c3, Farm r2c4, Slave Market r1c4 | `7bde4f0d125ffd0a7b3af8ccfdad2011773ef2b9d08fdd393c137ecc5fabb305` |
-| LOT-D | verify | candidates/LOT-D.png | Casino r1c3, Slave Market r2c2; alternatives | `98f95ed32e8c563ac9681c57626ad9fc9f79c7b4bee46ce0df0858c1fca45f2f` |
-| LOT-E | verify | candidates/LOT-E.png | Casino r1c3, Slave Market r1c4; alternatives | `1b573e0f90d958293625c5209cef46cbf44b1c1ed8b0b9fd64feeb51ed90fac9` |
+| LOT-C | verify | candidates/LOT-C.png | School r2c1, Prison r2c2, Workshop r2c3, Farm r2c4, Slave Market r1c4 (BLOCKED) | `7bde4f0d125ffd0a7b3af8ccfdad2011773ef2b9d08fdd393c137ecc5fabb305` |
+| LOT-D | verify | candidates/LOT-D.png | Casino r1c3, Slave Market r2c2 (BLOCKED); alternatives | `98f95ed32e8c563ac9681c57626ad9fc9f79c7b4bee46ce0df0858c1fca45f2f` |
+| LOT-E | verify | candidates/LOT-E.png | Casino r1c3, Slave Market r1c4 (BLOCKED); alternatives | `1b573e0f90d958293625c5209cef46cbf44b1c1ed8b0b9fd64feeb51ed90fac9` |
+
+## Asset-specific approval holds
+
+- `slave_market`: BLOCKED. LOT-A panel is obsolete; LOT-C r1c4, LOT-D r2c2 and LOT-E r1c4 are unverified alternatives, not authorized models. Show the original candidates and obtain explicit selection of the correct approved image before modeling. Record the chosen panel and mark all alternatives rejected or superseded only after verification.
+- All other assets: confirm the specific original panel before modeling. Each geometry, render and final delivery requires explicit approval before proceeding.
