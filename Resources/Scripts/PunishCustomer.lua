@@ -11,7 +11,7 @@ end
 function PunishCustomerEvent()
     local event = wm.Range(0, 3)
     if event > 0 then
-        Dialog("Customer: \"Please sir don't hurt me!\nI have a daughter who needs me!\"")
+        Dialog("Customer: \"Please sir don't hurt me!\nI have a grown daughter who needs me!\"")
         local choice = ChoiceBox("",  "\"Take his daughter as payment\"",
                 "\"Let him go\"", "\"Take him to the dungeon!\"")
         if choice == 0 then
@@ -55,8 +55,8 @@ function TakeDaughter(event)
         end
     else
         Dialog("Customer: \"Fine...\nI want to live...\njust please take good care of her.\" (he sobs as the coward is dragged away by some of your men)")
-        Dialog("An hour later your men return with a young crying girl and drag her to the dungeon.")
-        KidnapGirl(12, 14)
+        Dialog("An hour later your men return with his crying grown daughter and drag her to the dungeon.")
+        KidnapGirl(18, 25)
     end
 end
 
@@ -92,10 +92,10 @@ function FollowHome(event)
         KidnapGirl(31, 40)
     elseif choice == 1 then
         if event == 1 then
-            Dialog("Your men leave and return with a sobbing young girl.")
-            KidnapGirl(12, 14)
+            Dialog("Your men leave and return with his sobbing grown daughter.")
+            KidnapGirl(18, 25)
         else
-            Dialog("Your men leave and return with several crying girls and drag them to the dungeon.")
+            Dialog("Your men leave and return with his crying grown daughters and drag them to the dungeon.")
             wm.SetPlayerSuspicion(10)
             wm.SetPlayerDisposition(-10)
             wm.AddFamilyToDungeon(event, false)

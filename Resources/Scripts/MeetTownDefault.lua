@@ -578,11 +578,6 @@ function GirlDescription(girl)
         desc = desc .. RandomChoice("Her lips look full and inviting. ",
                                     "Your dick stiffens as she purses her lips at you. ")
     end
-    if (girl:has_trait(wm.TRAITS.LOLITA) or girl:age() < 21) then
-        desc = desc .. RandomChoice("She looks very young. ",
-                                    "Your jailbait alarm is going off. ")
-    end
-
     if girl:breast_size() >= 6 then
         desc = desc .. RandomChoice("Given her rack, you hope she has a strong back. ", 
                                     "Her sweater puppies look like a pair of St. Bernards. ",
@@ -604,7 +599,7 @@ function GirlDescription(girl)
 
     if girl:has_trait(wm.TRAITS.FLAT_ASS) then
         desc = desc .. RandomChoice("Her butt could use more curves. ",
-                                    "She has the slim butt of a very young girl. ")
+                                    "She has a slim, narrow butt. ")
     end
 
     if girl:has_trait(wm.TRAITS.TIGHT_BUTT) then
@@ -1496,7 +1491,7 @@ function StreetAmbush(girl, dangerLev)
     Dialog("Now your options are limited. Half your guards are already down, and the rest are hard-pressed and losing.")
     local response = ChoiceBox("What are you going to do? Think quick!", 
                                "Challenge the enemy commander to single combat.", 
-                               "Retreat to your nearest brothel. (Screaming like a little girl is optional.)", 
+                               "Retreat to your nearest brothel. (Screaming is optional.)", 
                                "Drop your weapon and surrender.")
     if response == 0 then
         Dialog("She sneers at your naivete. \"I decline your offer for single combat. I\'ve read the Evil Overlord\'s manifesto. You should try it.\"")
@@ -1658,8 +1653,8 @@ function StripperOrWaitress(girl, dangerLev)
         if (line_1 == 1) and (line_2 == 0) then
             Dialog("You decide to strike out swinging. \"Well then, I suppose a blowjob is out of the question?\"")
             Dialog("Surprisingly, she gets the reference and plays along. She winks at you. \"Depends. What size condom do you use? Small, medium or liar?\"")
-            Dialog("You mimic a hopeless teenage boy: \"So how do blowjobs work, anyway? Do you like, what, swallow it or spit it out, you know?\"")
-            Dialog("She cracks up. \"So you like stupid teens-trying-to-get-laid sexploitation movies, too?\"")
+            Dialog("You mimic a hopeless beginner: \"So how do blowjobs work, anyway? Do you like, what, swallow it or spit it out, you know?\"")
+            Dialog("She cracks up. \"So you like stupid sex comedies, too?\"")
             Dialog("You: \"Yeah, I like \'Hot Resort\' a lot. It's not trying for moral points. It just wants laughs and cheesy reasons for girls to get naked.\"")
             Dialog("That breaks the ice. She laughs. \"Yeah, and some of those girls are definitely worth getting naked!\"")
             Dialog("The club isn\'t that busy, so when she is free she stops by your table and you swap bad movie references.")

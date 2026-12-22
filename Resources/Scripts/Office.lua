@@ -96,9 +96,7 @@ end
 
 ---@param girl wm.Girl
 function Inspect(girl)
-    if girl:has_trait(wm.TRAITS.LOLITA) then
-        Dialog("You look up at her, \"Are you sure this parchment is correct?  You barely look of legal age.\"")
-    elseif girl:age() > 30 then
+    if girl:age() > 30 then
         Dialog("Looking down the parchment:  \"Hmm, a little older than most perhaps...\"")
     else
         Dialog("You seem to be the right age for our needs.")

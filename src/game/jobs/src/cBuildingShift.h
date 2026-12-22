@@ -111,7 +111,7 @@ private:
     cBuilding* m_Building;
 
     sGirl* m_ActiveMatron = nullptr;
-    bool m_IsNightShift;
+    bool m_IsNightShift = false;
 };
 
 #endif //WM_CBUILDINGSHIFT_H

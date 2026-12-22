@@ -506,12 +506,6 @@ void cWhoreJob::HandleCustomer(cGirlShift& shift, sGirl& girl, cBuilding& brothe
             m_FuckMessage << "The customer chooses her for reasons " << (Cust.m_IsWoman ? "she" : "he") << " can't explain. There's something about her.\n \n";
             acceptsGirl = true;
         }
-        else if (shift.chance(10) && girl.has_active_trait(traits::LOLITA))
-        {
-            m_FuckMessage << "The customer chooses her because "
-                        << (Cust.m_IsWoman ? "she wants a young woman, uncorrupted by men.\n" : "he's hoping for a virgin, and she looks like one.\n") << "\n";
-            acceptsGirl = true;
-        }
         else if (shift.chance(20) && girl.has_active_trait(traits::SOCIAL_DRINKER))
         {
             m_FuckMessage << "The customer chooses her because she's fun, flirty and half-cut.\n \n";

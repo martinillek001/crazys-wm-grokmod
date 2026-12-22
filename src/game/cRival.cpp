@@ -1707,6 +1707,9 @@ void cRivalManager::diplomacy_week(cRival& rival)
 
 void cRivalManager::after_load()
 {
+    // not saved: whether the rivals still leave the player alone, as cRivalManager::Update sets it each week
+    m_PlayerSafe = static_cast<int>(g_Game->get_weeks_played()) < law::rival_protection_end(m_FirstGangWeek);
+
     // stage 5b: the rivals of a save of format 10 get as many real girls as they had
     for (auto& rival : m_Rivals) {
         if (rival->m_GirlsToCreate <= 0) continue;

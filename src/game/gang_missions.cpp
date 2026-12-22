@@ -108,9 +108,9 @@ bool cMissionGrandTheft::execute_mission(sGang& gang, std::stringstream& ss)
 
     // `J` chance of running into a rival gang updated for .06.02.41
     int gangs = g_Game->rivals().GetNumRivalGangs();
-    int chance = 10 + std::max(30, gangs * 2);                // 10% base +2% per gang, 40% max
+    int chance = 10 + std::min(30, gangs * 2);                // 10% base +2% per gang, 40% max
     ss << "The " << place << " ";
-    std::unique_ptr<sGang> defenders = std::make_unique<sGang>();
+    std::unique_ptr<sGang> defenders;    // none: the place is unguarded
     if (g_Dice.percent(chance))
     {
         rival = g_Game->rivals().GetRandomRivalWithGangs();
@@ -118,12 +118,12 @@ bool cMissionGrandTheft::execute_mission(sGang& gang, std::stringstream& ss)
         {
             fightrival = true;
             ss << "is guarded by a gang from " << rival->m_Name;
-            *defenders = gang_manager().GetTempGang(rival->m_Power);
+            defenders = std::make_unique<sGang>(gang_manager().GetTempGang(rival->m_Power));
         }
     }
     if (defenders == nullptr && g_Dice.percent(defencechance))
     {
-        *defenders = gang_manager().GetTempGang(difficulty * 3);
+        defenders = std::make_unique<sGang>(gang_manager().GetTempGang(difficulty * 3));
         defenders->give_potions(10);
         ss << "has its own guards";
     }
@@ -138,7 +138,7 @@ bool cMissionGrandTheft::execute_mission(sGang& gang, std::stringstream& ss)
             gang.AddMessage(ss.str(), EVENT_DANGER);
             return false;
         }
-        float dif = (float)gstart / (float)gang.m_Num;
+        float dif = (float)gang.m_Num / (float)gstart;    // the share of your men still standing
         if (gstart == gang.m_Num)    ss << "turn tail and run as soon as they see your men";
         else if (dif > 0.9)/*   */    ss << "put up little resistance as your men walk right over them";
         else if (dif > 0.7)/*   */    ss << "put up a fight but your men win";
@@ -832,7 +832,7 @@ bool cMissionPettyTheft::execute_mission(sGang& gang, std::stringstream& ss)
 
     // `J` chance of running into a rival gang updated for .06.02.41
     int gangs = g_Game->rivals().GetNumRivalGangs();
-    int chance = 5 + std::max(20, gangs * 2);                // 5% base +2% per gang, 25% max
+    int chance = 5 + std::min(20, gangs * 2);                // 5% base +2% per gang, 25% max
 
     if (g_Dice.percent(chance))
     {

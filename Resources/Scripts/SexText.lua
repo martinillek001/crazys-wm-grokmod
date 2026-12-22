@@ -25,7 +25,7 @@ function GetGroupMessage(girl, customer)
                     .. "as strangers twisted and dragged her around while endless cocks were shoved painfully inside her and splurted cum in her face."
             girl:health(-5)
             girl:happiness(-5)
-        elseif wm.Percent(60) and (girl:has_trait(wm.TRAITS.DELICATE, wm.TRAITS.LOLITA)) then
+        elseif wm.Percent(60) and girl:has_trait(wm.TRAITS.DELICATE) then
             message = "This was far too much for a delicate flower like ${name}. By the end she had no control over what happened, as endless cocks rammed into her.";
             girl:health(-3)
             girl:happiness(-1)
@@ -427,7 +427,7 @@ function GetBestialityMessage(girl, customer)
         if choice == 1 then
             message = message .. "the ravenous " .. RandomChoice("tentacles.", ", sex-starved essences of lust.", "Balhannoth. (Monster Manual 4, pg. 15.)", "priest.", "Yugoloth.")
         elseif choice == 2 then
-            message = message .. RandomChoice("an evil", "a misunderstood") .. " " .. RandomChoice("tengu.", "Velvet Crown developer.", "school girl.", "garden hose.", "thought.")
+            message = message .. RandomChoice("an evil", "a misunderstood") .. " " .. RandomChoice("tengu.", "Velvet Crown developer.", "librarian.", "garden hose.", "thought.")
         elseif choice == 3 then
             message = message .. "a major " .. RandomChoice("demon", "devil", "oni", "fire elemental", "god", "Mr. Coffee") .. " from the outer planes."
         elseif choice == 4 then
@@ -693,7 +693,7 @@ function GetBDSMMessage(girl, customer)
         end
     else
         -- Gondra: the girl is EXTREMELY skilled
-        message = "${name} was " .. RandomChoice("dressed as a dominatrix", "stripped naked", "dressed as a (strictly legal age) school girl", "dressed as a nurse", "put in heels", "covered in oil")
+        message = "${name} was " .. RandomChoice("dressed as a dominatrix", "stripped naked", "dressed as a nurse", "put in heels", "covered in oil")
         if wm.Percent(33) then
             message = message .. RandomChoice(", rendered helpless by drugs", ", restrained by magic")
         end
@@ -771,8 +771,7 @@ function GetBDSMMessage(girl, customer)
         elseif choice == 13 then
             message = message .. "Sexbot Mk-" .. wm.Range(50, 250) .. "."
         elseif choice == 14 then
-            message = message .. "underage kids " .. RandomChoice("(Who claim to be of age.)", "(Who snuck in.)", "(Who are somehow related to the Brothel Master, so its ok.)",
-                    "(They paid, so who cares?)", "(We must corrupt them while they're still young.)")
+            message = message .. "drunken sailors " .. RandomChoice("(Who have just been paid.)", "(Who snuck in.)", "(Who sing the whole time.)")
         elseif choice == 15 then
             message = message .. "Grandpa Parkins from down the street."
         elseif choice == 16 then
@@ -1098,7 +1097,7 @@ function GetLesMessage(girl, customer)
                 RandomChoice("support group", "league", "club", "faction", "guild") .. "."
     elseif choice == 6 then
         message = message .. "the "..RandomChoice("disguised", "hot", "sexy", "curvaceous", "sultry") .. " " ..
-                RandomChoice("idol singer", "princess", "school girl", "nurse", "maid", "waitress") .. "."
+                RandomChoice("idol singer", "princess", "librarian", "nurse", "maid", "waitress") .. "."
     end
     return message
 end
@@ -1449,13 +1448,13 @@ function GetNormalMessage(girl, customer)
             message = message .. "was told to grab " .. RandomChoice("her ankles", "the chair", "her knees", "the table", "the railing") ..
                     " and " .. RandomChoice("shook her hips", "spread her legs", "close her eyes", "look away", "bend waaaaayyy over")
         elseif choice == 4 then
-            message = message .. "dressed as " .. RandomChoice("a school girl", "a nurse", "a nun", "an adventurer", "a dominatrix") ..
+            message = message .. "dressed as " .. RandomChoice("a librarian", "a nurse", "a nun", "an adventurer", "a dominatrix") ..
                     " to grease " .. RandomChoice("the little man", "his pole", "his tool", "his fingers", "his toes")
         elseif choice == 5 then
             message = message .. "decided to skip " .. RandomChoice("the bed", "foreplay", "niceties", "greetings") .. " and assumed position " .. wm.Range(1, 10000)
         elseif choice == 6 then
             message = message .. "gazed in awe at " .. RandomChoice("how well hung he was", "the time", "his muscles", "his handsome face", "his collection of sexual magic items") ..
-            " and " .. RandomChoice("felt inspired", "played hard to get", "squealed like a little girl", "prepared for action")
+            " and " .. RandomChoice("felt inspired", "played hard to get", "squealed with delight", "prepared for action")
         elseif choice == 7 then
             message = message .. "bent into " .. RandomChoice("a delightful", "an awkward", "a difficult", "a crazy") .. " position and " ..
                     RandomChoice("squealed", "moaned", "grew hot") .. " as he " .. RandomChoice("touched", "caressed", "probed") .. " her defenseless body"
@@ -1739,61 +1738,8 @@ function GetOralMessage(girl, customer)
                 end
             end
             customer:happiness(20)
-            -- TODO this was commented out in the C++ code
-            --else if (g_Dice.percent(15) && (girl->has_trait(wm.TRAITS.LOLITA) || girl->age() < (MINAGE + 2))) //if looks young or is near legal limit in game...
-            --    {
-            --    sexMessage << "The 'customer' was a City Official following up on complaints that " << girlName << " looked 'too young.' Specifically, girls under-"
-            --    << MINAGE << " should not be used in this city. She explained that she is " << girl->age() << ", but with no documents, he demanded "
-            --    << "- under Statute 2218-C - that she 'prove Majority' by demonstrating 'adult-level competence' in oral sex.\nShe submitted to testing";
-            --    if (g_Dice.percent(GetSkill(girl, SKILL_ORALSEX)))  //Better she is, more hope she has
-            --    {
-            --    sexMessage << ", and against the odds managed to make him come in her mouth.\n\"She took a while, but seemed to have some basic idea,\" he said,"
-            --    << " rating her 'Age Questionable.'\nThere is no fine, but this rating raises your suspicion.";
-            --    g_Game->player().suspicion(10);
-            --    }
-            --    else
-            --    {
-            --    sexMessage << ", and failed badly, not even managing to get him hard.\n";
-            --    if (g_Dice.percent(girl->beauty()))
-            --    {
-            --    sexMessage << "\"To make sure, I carried out other checks: she's young-looking, obviously; ";
-            --    if (girl->has_trait(wm.TRAITS.DELICATE) || girl->has_trait("Fragile") || GetStat(girl, STAT_CONSTITUTION) < 40) sexMessage << "she's childishly delicate; ";
-            --    if (girl->has_trait("Dependent")) sexMessage << "she's dependent, showing little sign of being able to care for herself; ";
-            --    if (girl->has_trait(wm.TRAITS.TIGHT_BUTT))
-            --    {
-            --    sexMessage << "she has ";
-            --    if (girl->has_trait("Flat Ass")) sexMessage << "a flat underdeveloped ass and ";
-            --    sexMessage << "an extremely tight anus barely capable of fitting even my finger; ";
-            --    }
-            --    else if (girl->has_trait("Flat Ass")) sexMessage << "she has a flat underdeveloped ass; ";
-            --    if (girl->has_trait("Short") || girl->has_trait("Dwarf")) sexMessage << "she's childishly short, probably not fully-grown; ";
-            --    if (girl->has_trait(wm.TRAITS.VIRGIN))
-            --    {
-            --    sexMessage << "with modern surgery it's hard to be sure, but from closely examining her vagina she looks like a virgin, "
-            --    << "it's certainly very tight; ";
-            --    }
-            --    if (girl->has_trait(wm.TRAITS.CLUMSY) || girl->has_trait(wm.TRAITS.DOJIKKO)) sexMessage << "she's clumsy; ";
-            --    if (girl->has_trait(wm.TRAITS.SHY) || (GetStat(girl,STAT_CHARISMA) < 40)) sexMessage << "she has the communication skills of a child; ";
-            --    if (girl->has_trait("Tsundere") || girl->has_trait("Yandere")) sexMessage << "she has adolescent mood swings; ";
-            --    if (girl->has_trait(wm.TRAITS.EXHIBITIONIST)) sexMessage << "she hasn't learned social norms yet, with no shame around nudity; ";
-            --    if (girl->has_trait(wm.TRAITS.PRINCESS)) sexMessage << "she has childish delusions of being a 'Princess'; ";
-            --    if (girl->has_trait("Nymphomaniac") || girl->has_trait(wm.TRAITS.FAST_ORGASMS)) sexMessage << "she has sex-cravings and clitoral hyper-sensitivity - classic signs of adolescent nymphomania; ";
-            --    if (girl->has_trait("Flat Chest") || girl->has_trait("Petite Breasts") || girl->has_trait("Small Boobs"))
-            --    {
-            --    sexMessage << "she has underdeveloped breasts, noticeably firm to the touch";
-            --    if (girl->has_trait("Perky Nipples")) sexMessage << " and highly-sensitive perky little nipples";
-            --    else if (girl->has_trait("Puffy Nipples")) sexMessage << " and sensitive puffy nipples";
-            --    sexMessage << "; ";
-            --    }
-            --    sexMessage << "she... Well, the list goes on. You get the picture.\"\n \n";
-            --    }
-            --    sexMessage << "He finally rated her 'underage' and fined you 1,000 gold on the spot, and filed a report against you with the City Hall.\nThis will not help your reputation.";
-            --    g_Game->gold().misc_debit(1000);
-            --    g_Game->player().suspicion(10);
-            --    }
-            --    }
             return message
-        elseif wm.Percent(30) and girl:has_trait(wm.TRAITS.SHY, wm.TRAITS.NERVOUS, wm.TRAITS.LOLITA) then
+        elseif wm.Percent(30) and girl:has_trait(wm.TRAITS.SHY, wm.TRAITS.NERVOUS) then
             local message = "${name} blushed furiously, with no idea how to pleasure this thing in front of her. "
             if wm.Percent(50) then
                 customer:happiness(5)
@@ -1819,60 +1765,6 @@ function GetOralMessage(girl, customer)
             return "Annoyed by her slow licks, the customer pushed his throbbing cock through ${name}'s lips, roughly fucking her mouth until he finished, leaving the room while she still spit out his cum.";
         end
     elseif skill < 40 then -- Gondra:  if the girl is slightly skilled
-        --    #if FMA		//in case min age cannot be raised.
-        --else if (g_Dice.percent(15) && (girl->has_trait(wm.TRAITS.LOLITA) || girl->age() < 20)) //if looks young or is near legal limit in game...
-        --#else
-        --else if (g_Dice.percent(15) && (girl->has_trait(wm.TRAITS.LOLITA) || girl->age() < (MINAGE + 2))) //if looks young or is near legal limit in game...
-        --#endif
-        --    {
-        --    sexMessage << "The 'customer' was a City Official following up on complaints that " << girlName << " looked 'too young.' Specifically, girls under-"
-        --    << MINAGE << " should not be used in this city. She explained that she is " << girl->age() << ", but with no documents, he demanded "
-        --    << "- under Statute 2218-C - that she 'prove Majority' by demonstrating 'adult-level competence' in oral sex.\nShe submitted to testing, "
-        --    << "and he carried out a full test, finally rating her skills 'insufficient' - \"I told her to swallow and she couldn't even do it,\" he explained, shaking his head.\n";
-        --    int evidence = 0;
-        --    if (g_Dice.percent(girl->beauty())) //He seems to investigate pretty girls more - coincidence, huh?!
-        --    {
-        --    sexMessage << "\"When she failed THAT,\" he explained. \"I carried out further tests to establish her maturity: firstly, she's clearly very young-looking; ";
-        --    if (girl->has_trait(wm.TRAITS.DELICATE) || girl->has_trait("Fragile") || GetStat(girl, STAT_CONSTITUTION) < 40) sexMessage << "she's childishly delicate; ", evidence++;
-        --    if (girl->has_trait("Dependent")) sexMessage << "she's dependent, showing little sign of being able to care for herself; ", evidence++;
-        --    if (girl->has_trait(wm.TRAITS.TIGHT_BUTT))
-        --    {
-        --    sexMessage << "she has ";
-        --    if (girl->has_trait("Flat Ass")) sexMessage << "a flat underdeveloped ass and ", evidence++;
-        --    sexMessage << "an extremely tight anus barely capable of fitting even my finger; ", evidence++;
-        --    }
-        --    else if (girl->has_trait("Flat Ass")) sexMessage << "she has a flat underdeveloped ass; ", evidence++;
-        --    if (girl->has_trait("Short") || girl->has_trait("Dwarf")) sexMessage << "she's childishly short, probably not fully-grown; ", evidence++;
-        --    if (girl->has_trait(wm.TRAITS.VIRGIN))
-        --    {
-        --    sexMessage << "with modern surgery it's hard to be sure, but from closely examining her vagina she looks like a virgin, "
-        --    << "it's certainly very tight; ", evidence++;
-        --    }
-        --    if (girl->has_trait(wm.TRAITS.CLUMSY) || girl->has_trait(wm.TRAITS.DOJIKKO)) sexMessage << "she's clumsy; ", evidence++;
-        --    if (girl->has_trait(wm.TRAITS.SHY) || (girl->charisma() < 40)) sexMessage << "she has the communication skills of a child; ", evidence++;
-        --    if (girl->has_trait("Tsundere") || girl->has_trait("Yandere")) sexMessage << "she has adolescent mood swings; ", evidence++;
-        --    if (girl->has_trait(wm.TRAITS.EXHIBITIONIST)) sexMessage << "she hasn't learned social norms yet, with no shame around nudity; ", evidence++;
-        --    if (girl->has_trait(wm.TRAITS.PRINCESS)) sexMessage << "she has childish delusions of being a 'Princess'; ", evidence+=2;
-        --    if (girl->has_trait("Nymphomaniac") || girl->has_trait(wm.TRAITS.FAST_ORGASMS)) sexMessage << "she has sex-cravings and clitoral hyper-sensitivity - classic signs of adolescent nymphomania; ", evidence++;
-        --    if (girl->has_trait("Flat Chest") || girl->has_trait("Petite Breasts") || girl->has_trait("Small Boobs"))
-        --    {
-        --    sexMessage << "she has underdeveloped breasts, noticeably firm to the touch", evidence++;
-        --    if (girl->has_trait("Perky Nipples")) sexMessage << " and highly-sensitive perky little nipples";
-        --    else if (girl->has_trait("Puffy Nipples")) sexMessage << " and sensitive puffy nipples";
-        --    sexMessage << "; ";
-        --    }
-        --    sexMessage << "she's ... Well, the list goes on. You get the picture.\"\n";
-        --    }
-        --    if (evidence > 3)
-        --    {
-        --    sexMessage << "\nOn this 'evidence' he rated her \"Likely Underage\" - fining you 500 gold and filing a report against you.\n\""
-        --    << ((g_Game->player().Gender() == GENDER_MALE) ? "Men" : "Women")
-        --    << " like you disgust me!\"\n";
-        --    g_Game->gold().misc_debit(500);
-        --    }
-        --    else sexMessage << "He finally rated her \"Age Questionable - follow up visit required\" - this significantly raises suspicion on your establishments.";
-        --    g_Game->player().suspicion(10);
-        --    }
         if wm.Percent(40) and girl:has_trait(wm.TRAITS.CUM_ADDICT) then
             return "Knowing about the reward that awaited her, ${name} sucked on the customers length with a singular drive that made the customer come quickly. She continued sucking until she had swallowed the last drop of his cum"
         elseif wm.Percent(20) and girl:has_trait(wm.TRAITS.AGGRESSIVE, wm.TRAITS.TWISTED, "Sadistic") then
@@ -1888,16 +1780,6 @@ function GetOralMessage(girl, customer)
             )
         end
     elseif skill < 60 then  -- Gondra: the girl is reasonably skilled
-        --[[
-        if (g_Dice.percent(5) && girl->has_trait(wm.TRAITS.LOLITA))
-        {
-        sexMessage << "The customer, a City Official, claimed to be responding to 'complaints' that " << girlName << " was 'clearly under-" << MINAGE << ".' She told him she is actually "
-        << girl->age() << ", but in the absense of documentation, he demanded - under City Statute 2218-C - that she 'prove Majority' by 'demonstrating adult-level competence' in oral sex.\n"
-        << "He carried out a thorough test and finally rated her skills 'good' - \"She was very efficient,\" he nodded. \"I tested her three times and her skill certainly matches an appropriate age.\"\n"
-        << "He rated her age 'legal' - this slightly reduces suspicion around your establishments.";
-        g_Game->player().suspicion(-5);
-        }
-        ]]
         if wm.Percent(35) and girl:has_trait(wm.TRAITS.CUM_ADDICT) then
             return "${name} managed to make the customer cum a second time as she continued to suck on him after she had swallowed his first load."
         elseif wm.Percent(35) and (girl:has_trait(wm.TRAITS.OLD) or girl:age() > 45) then
@@ -1942,16 +1824,6 @@ function GetOralMessage(girl, customer)
             )
         end
     elseif skill < 80 then
---[[    else if (g_Dice.percent(5) && girl->has_trait(wm.TRAITS.LOLITA))
-        {
-        sexMessage << "The customer, a City Official, claimed to be responding to 'complaints' that " << girlName << " was 'clearly under-" << MINAGE << ".' She told him she is actually "
-        << girl->age() << ", but in the absense of documentation, he demanded - under City Statute 2218-C - that she 'prove Majority' by 'demonstrating adult-level competence' in oral sex.\n"
-        << "He carried out a thorough test and finally rated her skills 'Excellent' - \"A girl who can do that,\" he said. \"Is definitely old enough in my book.\"\n"
-        << "He rated her age 'Legal' and left praising her skills - this reduces suspicion around your establishments and improves her fame.";
-        g_Game->player().suspicion(-15);
-        girl->upd_stat(STAT_FAME, 5);
-
-    end]]
         if wm.Percent(65) and girl:has_trait(wm.TRAITS.DOCTOR) then
             return "${name} " .. RandomChoice(" expertly stimulated the customer with her mouth and tongue - extracting every drop of semen with medical precision.",
                     " gives a whole new meaning to 'bedside manner' as she kneels beside the bed sucking the customer's balls dry."
@@ -2021,8 +1893,8 @@ function GetOralMessage(girl, customer)
             message = message .. "had some fun with his " .. RandomChoice("foot", "tickle", "hair", "butt", "food") ..
                     " fetish and gave him an extended " .. RandomChoice("ball", "anal", "cock") .. " 'massage'"
         elseif choice == 4 then
-            message = message .. "dressed as a " .. RandomChoice("schoolgirl", "girl-next-door", "cheerleader",
-                    "baby-sitter", "priestess") .. " and begged him to " .. RandomChoice(
+            message = message .. "dressed as a " .. RandomChoice("librarian", "girl-next-door", "cheerleader",
+                    "waitress", "priestess") .. " and begged him to " .. RandomChoice(
                     "let her know what cum tastes like", "teach her how to please a man", "let her taste his love",
                     "use her worthless face", "be gentle... but not too gentle"
             )

@@ -88,7 +88,6 @@ After choosing all the traits, the game cleans out any that are overridden by ot
    <Trait Name="Broken Will" Percent="#" />
    <Trait Name="Iron Will" Percent="#" />
 
-   <Trait Name="Lolita" Percent="#" />
    <Trait Name="MILF" Percent="#" />
 
    <Trait Name="Fragile" Percent="#" />

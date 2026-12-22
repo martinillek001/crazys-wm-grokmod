@@ -331,7 +331,7 @@ void cFarmJobMarketer::JobProcessing(sGirl& girl, cGirlShift& shift) const {
     //    Finish the shift            //
 
     // Money
-    g_Game->gold().farm_income(gold);
+    shift.building().m_Finance.farm_income(gold);
 }
 
 cFarmJobVeterinarian::cFarmJobVeterinarian() : cSimpleJob(JOB_VETERINARIAN, "FarmVet.xml") {

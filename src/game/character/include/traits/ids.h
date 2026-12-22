@@ -537,7 +537,6 @@ namespace traits {
     constexpr const char* SCARCE_LACTATION = "Scarce Lactation";
 
     /// This girl looks very young and is sexually flirtatious.
-    constexpr const char* LOLITA = "Lolita";
 
     /// This woman has had children before.
     constexpr const char* MILF = "MILF";

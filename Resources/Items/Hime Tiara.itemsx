@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Items>
 <Item Name="Hime Tiara"
-      Desc="A cute little crown to complete a princess's ensemble. Teaches her to act like a perfect little girl. (+10 Beauty. Removes Yandere, Iron Will, Assassin. Adds Meek, Charming.)"
+      Desc="A cute little crown to complete a princess's ensemble. Teaches her to act like a perfect lady. (+10 Beauty. Removes Yandere, Iron Will, Assassin. Adds Meek, Charming.)"
       Type="Hat"
       Badness="0"
       Special="None"

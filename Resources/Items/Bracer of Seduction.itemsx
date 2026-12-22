@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Items>
 <Item Name="Bracer of Seduction"
-      Desc="This flashy brass armband can make any woman into a gorgeous babe, and it enhances her sex drive to boot. Created as a prank by freshman mages, it caught on in certain circles. (Removes Lolita, adds Fast Orgasms, Nymphomaniac, Great Figure, Great Arse, Long Legs, Puffy Nipples, Perky Nipples, Big Boobs)"
+      Desc="This flashy brass armband can make any woman into a gorgeous babe, and it enhances her sex drive to boot. Created as a prank by freshman mages, it caught on in certain circles. (Adds Fast Orgasms, Nymphomaniac, Great Figure, Great Arse, Long Legs, Puffy Nipples, Perky Nipples, Big Boobs)"
       Type="Armband"
       Badness="30"
       Special="None"
@@ -9,7 +9,6 @@
       Rarity="Shop05"
       Infinite="false"
       GirlBuyChance="0">
-   <Effect What="Trait" Name="Lolita"                  Amount="0"    />
    <Effect What="Trait" Name="Fast Orgasms"            Amount="1"    />
    <Effect What="Trait" Name="Nymphomaniac"            Amount="1"    />
    <Effect What="Trait" Name="Great Arse"              Amount="1"    />

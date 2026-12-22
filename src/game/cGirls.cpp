@@ -958,7 +958,7 @@ std::vector<std::string> cGirls::GetFetishLabels(const sGirl& girl)
     static const std::pair<Fetishs, const char*> labels[] = {
         {FETISH_BIGBOOBS, "Big Boobs"}, {FETISH_CUTEGIRLS, "Cute Girl"}, {FETISH_DANGEROUSGIRLS, "Dangerous"},
         {FETISH_COOLGIRLS, "Cool"}, {FETISH_NERDYGIRLS, "Nerd"}, {FETISH_NONHUMAN, "Non or part human"},
-        {FETISH_LOLITA, "Lolita"}, {FETISH_ELEGANT, "Elegant"}, {FETISH_SEXY, "Sexy"}, {FETISH_FIGURE, "Nice Figure"},
+        {FETISH_ELEGANT, "Elegant"}, {FETISH_SEXY, "Sexy"}, {FETISH_FIGURE, "Nice Figure"},
         {FETISH_ARSE, "Nice Arse"}, {FETISH_SMALLBOOBS, "Small Boobs"}, {FETISH_FREAKYGIRLS, "Freaky"},
         {FETISH_FUTAGIRLS, "Futa"}, {FETISH_TALLGIRLS, "Tall"}, {FETISH_SHORTGIRLS, "Short"}, {FETISH_FATGIRLS, "Fat"},
     };
@@ -3413,7 +3413,6 @@ void cGirls::updateGirlAge(sGirl& girl, bool inc_inService)
     {
         girl.m_BDay = 0;
         girl.age(1);
-        if (girl.age() > 20) girl.lose_trait(traits::LOLITA);
         if (girl.age() >= 50)
         {
             girl.beauty(-(g_Dice % 3 + 1));

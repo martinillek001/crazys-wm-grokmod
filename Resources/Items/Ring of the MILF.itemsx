@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Items>
 <Item Name="Ring of the MILF"
-      Desc="A mysterious ring that makes a woman slightly older and more mature. (Age +5. Adds Big Boobs and MILF. Removes Lolita.)"
+      Desc="A mysterious ring that makes a woman slightly older and more mature. (Age +5. Adds Big Boobs and MILF.)"
       Type="Ring"
       Badness="10"
       Special="None"
@@ -11,7 +11,6 @@
    <Effect What="Stat"  Name="Age"                     Amount="5"    />
    <Effect What="Trait" Name="Big Boobs"               Amount="1"    />
    <Effect What="Trait" Name="MILF"                    Amount="1"    />
-   <Effect What="Trait" Name="Lolita"                  Amount="0"    />
      <Crafting CraftPoints="220" ManaCost="80">
        <Job Name="Jeweler"/>
        <Skill Name="Magic" Minimum="70" />

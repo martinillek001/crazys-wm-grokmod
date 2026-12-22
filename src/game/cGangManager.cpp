@@ -347,11 +347,10 @@ void cGangManager::UpdateGangs()
             case MISS_CAPTUREGIRL:
                 if (g_Game->GetNumRunaways() > 0) {
                     m_Missions[MISS_CAPTUREGIRL]->run(*currentGang);
-                    break;
+                } else {
+                    currentGang->AddMessage("This gang was sent to look for runaways, but there are none, so the men had a quiet week.");
                 }
-                else
-                    currentGang->AddMessage(
-                            "This gang was sent to look for runaways but there are none so they went looking for any girl to kidnap instead.");
+                break;
             case MISS_SABOTAGE:
             case MISS_EXTORTION:
             case MISS_PETYTHEFT:
@@ -410,15 +409,16 @@ void cGangManager::RestockNetsAndPots()
                   , "Nets Current = ", m_KeepNetsStocked);
     if (m_KeepHealStocked > 0 && m_KeepHealStocked > m_NumHealingPotions)
     {
+        // as many as the player can pay for now
         int diff = m_KeepHealStocked - m_NumHealingPotions;
-        m_NumHealingPotions = m_KeepHealStocked;
-        g_Game->gold().consumable_cost(g_Game->tariff().healing_price(diff));
+        while (diff > 0 && !g_Game->gold().afford(g_Game->tariff().healing_price(diff))) --diff;
+        if (diff > 0 && g_Game->gold().consumable_cost(g_Game->tariff().healing_price(diff))) m_NumHealingPotions += diff;
     }
     if (m_KeepNetsStocked > 0 && m_KeepNetsStocked > m_NumNets)
     {
         int diff = m_KeepNetsStocked - m_NumNets;
-        m_NumNets = m_KeepNetsStocked;
-        g_Game->gold().consumable_cost(g_Game->tariff().nets_price(diff));
+        while (diff > 0 && !g_Game->gold().afford(g_Game->tariff().nets_price(diff))) --diff;
+        if (diff > 0 && g_Game->gold().consumable_cost(g_Game->tariff().nets_price(diff))) m_NumNets += diff;
     }
 }
 
@@ -645,16 +645,16 @@ void cGangManager::GangStartOfShift()
     }
 
     // give out potions
-    while(m_NumNets > 0) {
+    while(m_NumHealingPotions > 0) {
         int last_potions = m_NumHealingPotions;
         for(auto& gang: m_PlayersGangs) {
-            // if only a few nets are left, only give out to gangs who need them for their job.
+            // if only a few potions are left, only give out to gangs who need them for their job.
             if(m_NumHealingPotions < 10 && !m_Missions[gang->m_MissionID]->requires_potions())
                 continue;
             m_NumHealingPotions -= gang->give_potions(1);
         }
 
-        // if no gang needs any more nets, we can stop
+        // if no gang needs any more potions, we can stop
         if(m_NumHealingPotions == last_potions)
             break;
     }

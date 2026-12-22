@@ -283,9 +283,21 @@ TEST_CASE("items: the card compares her values now and after she puts it on, and
     // as far as it goes: 98 + 3 + 5 is 100
     CHECK(sItemsUi::value(effects, "Beauty") == "98 \xE2\x86\x92 100");
     CHECK(sItemsUi::row(effects, "Charisma")->tone == ESheetTone::GOOD);
-    CHECK(sItemsUi::row(effects, "Age")->tone == ESheetTone::NEUTRAL);
+    CHECK(sItemsUi::row(effects, "Age") == nullptr);       // the underwear does not touch her age
     CHECK(sItemsUi::value(effects, "Gains trait") == "Cute");
     CHECK_FALSE(sItemsUi::row(effects, "Gains trait")->tooltip.empty());
+
+    // older is neither good nor bad
+    const sInventoryItem* ring = g_Game->inventory_manager().GetItem("Ring of the MILF");
+    REQUIRE(ring);
+    g_Game->player().add_item(ring, 1);
+    ui.screen->init(true);
+    ui.select_item(Side::Left, ring);
+    const sSheetSection* older = ui.section("If Ivy puts it on");
+    REQUIRE(older);
+    REQUIRE(sItemsUi::row(older, "Age"));
+    CHECK(sItemsUi::row(older, "Age")->tone == ESheetTone::NEUTRAL);
+    ui.select_item(Side::Left, ui.underwear);
 
     // 800 gold with badness 18: 80 gold of value, 1 happiness
     const sSheetSection* gift = ui.section("Giving it to Ivy");

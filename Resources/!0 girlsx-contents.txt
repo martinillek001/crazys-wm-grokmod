@@ -80,7 +80,6 @@ After loading all the traits, the game cleans out any that are overridden by oth
    <Trait Name="Broken Will" />
    <Trait Name="Iron Will" />
 
-   <Trait Name="Lolita" />
    <Trait Name="MILF" />
 
    <Trait Name="Fragile" />
