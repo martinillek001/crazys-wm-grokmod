@@ -61,3 +61,15 @@ The PNG originals reside in the separately delivered `Velvet_Crown_Town_Art_v1.z
 | `farm` | APPROVED | LOT-B, bottom row, column 3 (comparison A) | 2026-12-22 | Explicitly selected; LOT-C, LOT-D and LOT-E r2c4 not selected |
 | `centre` | APPROVED | LOT-D, top row, column 3 (comparison A) | 2026-12-22 | Explicitly selected; LOT-E r1c3 not selected |
 | `slave_market` | APPROVED | LOT-C, top row, column 4 (comparison B) | 2026-12-22 | Explicitly selected; LOT-A r2c4, LOT-D r2c2 and LOT-E r1c4 are excluded from production |
+
+## Explicit establishment reference approvals
+
+Approved by Martin on 2026-12-22 as one group, all 15 variants. Each tier uses the corresponding left, middle or right panel of the specified original sheet. Sheet checksums are listed above; no alternative sheets are authorized. This is reference approval only, not approval of any 3D geometry or render.
+
+| Asset | Reference | Status | Panels |
+|---|---|---|---|
+| `golden_rose` | EST-GR | APPROVED | I–III |
+| `brothel_2` | EST-LT | APPROVED | I–III |
+| `brothel_3` | EST-HB | APPROVED | I–III |
+| `brothel_4` | EST-MK | APPROVED | I–III |
+| `brothel_5` | EST-UT | APPROVED | I–III |
