@@ -47,3 +47,4 @@ The PNG originals reside in the separately delivered `Velvet_Crown_Town_Art_v1.z
 |---|---|---|---|---|
 | `temple` | APPROVED | LOT-A, top row, column 2 | 2026-12-22 | Explicitly approved without changes |
 | `town_hall` | APPROVED | LOT-A, top row, column 3 | 2026-12-22 | Explicitly approved without changes |
+| `clinic` | APPROVED | LOT-A, top row, column 4 | 2026-12-22 | Explicitly approved without changes |
