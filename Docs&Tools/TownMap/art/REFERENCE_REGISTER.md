@@ -50,3 +50,4 @@ The PNG originals reside in the separately delivered `Velvet_Crown_Town_Art_v1.z
 | `clinic` | APPROVED | LOT-A, top row, column 4 | 2026-12-22 | Explicitly approved without changes |
 | `studio` | APPROVED | LOT-A, bottom row, column 1 | 2026-12-22 | Explicitly approved without changes |
 | `bank` | APPROVED | LOT-A, bottom row, column 2 | 2026-12-22 | Explicitly approved without changes |
+| `arena` | APPROVED | LOT-A, bottom row, column 3 | 2026-12-22 | Explicitly approved without changes |
