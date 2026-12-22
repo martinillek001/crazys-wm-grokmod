@@ -65,18 +65,18 @@ struct static_brothel_data {
     BrothelCreationData data;
 };
 
-// the buildings the town sells: price, required # of businesses owned, starting rooms, maximum rooms
+// the buildings the town sells: price, required # of businesses owned, starting rooms
 // Stage 2a: no building needs extorted businesses any more, and the town sells no more brothels. Stage 3a: the
 // brothels of the rivals can be taken over (Takeover.h); the buildings remember their lot (TownLots.h).
 static static_brothel_data brothel_data[] = {
-        { 15000, 0, 20, 200, "Centre.jpg", BuildingType::CASINO },
-        { 10000, 0, 20, 200, "Farm.png", BuildingType::FARM },
-        { 15000, 0, 20, 200, "Arena.png", BuildingType::ARENA },
-        { 20000, 0, 20, 200, "Movies.jpg", BuildingType::THEATRE },
-        { 15000, 0, 20, 200, "Clinic.jpg", BuildingType::CLINIC },
+        { 15000, 0, 20, "Centre.jpg", BuildingType::CASINO },
+        { 10000, 0, 20, "Farm.png", BuildingType::FARM },
+        { 15000, 0, 20, "Arena.png", BuildingType::ARENA },
+        { 20000, 0, 20, "Movies.jpg", BuildingType::THEATRE },
+        { 15000, 0, 20, "Clinic.jpg", BuildingType::CLINIC },
         // stage 2a: the school and the workshop; stage 6b: on lots of their own, with placeholder art
-        { 10000, 0, 20, 200, "Brothel6.jpg", BuildingType::SCHOOL },
-        { 10000, 0, 20, 200, "Brothel5.jpg", BuildingType::WORKSHOP }
+        { 10000, 0, 20, "Brothel6.jpg", BuildingType::SCHOOL },
+        { 10000, 0, 20, "Brothel5.jpg", BuildingType::WORKSHOP }
 };
 
 namespace {

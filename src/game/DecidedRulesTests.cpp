@@ -88,7 +88,6 @@ TEST_CASE("guests: the girls of a brothel share them, and the player is told") {
     g_Dice.seed(42);
     test_game::sHeadlessGame game;
     game.brothel->m_NumRooms = 60;
-    game.brothel->m_MaxNumRooms = 250;
     for (int i = 0; i < 40; ++i) add_whore(*game.brothel);
     const int limit = districts::guests_limit(districts::home_of(game.brothel->lot()));
     g_Game->NextWeek();
@@ -153,7 +152,7 @@ TEST_CASE("crafting: a building says what the things made for the store cost and
     g_Dice.seed(43);
     test_game::sHeadlessGame game;
     g_Game->gold().misc_credit(20000);
-    auto& farm = g_Game->buildings().AddBuilding(BrothelCreationData{20, 200, "x", BuildingType::FARM});
+    auto& farm = g_Game->buildings().AddBuilding(BrothelCreationData{20, "x", BuildingType::FARM});
     auto girl = add_whore(farm, JOB_BAKER);
     for (SKILLS skill : {SKILL_COOKING, SKILL_CRAFTING, SKILL_SERVICE}) girl->set_skill_direct(skill, 90);
     bool made = false;
@@ -202,8 +201,8 @@ TEST_CASE("rooms: the class of a brothel limits them") {
     CHECK(brothel.m_NumRooms == 40);
     CHECK(rooms_to_build(brothel) == 0);
 
-    // the other buildings keep their own number
+    // every other building can have as many as a salon
     const cBuilding* house = g_Game->buildings().building_with_type(BuildingType::HOUSE);
     REQUIRE(house);
-    CHECK(max_rooms(*house) == house->m_MaxNumRooms);
+    CHECK(max_rooms(*house) == 60);
 }

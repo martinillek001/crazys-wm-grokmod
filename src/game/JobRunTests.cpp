@@ -47,7 +47,6 @@ namespace {
     /// Puts girls on every job of the building and runs the weeks; returns the errors the player would have seen.
     std::vector<std::string> run_all_jobs(test_game::sHeadlessGame& game, cBuilding& building) {
         building.m_NumRooms = 250;
-        building.m_MaxNumRooms = 250;
         for (int job = building.m_FirstJob; job <= building.m_LastJob; ++job) {
             for (int i = 1; i <= GIRLS_PER_JOB; ++i) {
                 add_worker(building, static_cast<JOBS>(job), i);

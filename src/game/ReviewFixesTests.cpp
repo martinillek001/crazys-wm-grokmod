@@ -110,7 +110,7 @@ TEST_CASE("review: a gang without runaways to catch says so and takes nobody") {
 TEST_CASE("review: the earnings of a nurse are counted once") {
     g_Dice.seed(5);
     test_game::sHeadlessGame game;
-    auto& clinic = g_Game->buildings().AddBuilding(BrothelCreationData{20, 200, "Clinic.jpg", BuildingType::CLINIC});
+    auto& clinic = g_Game->buildings().AddBuilding(BrothelCreationData{20, "Clinic.jpg", BuildingType::CLINIC});
     auto girl = g_Game->girl_pool().CreateRandomGirl(SpawnReason::SLAVE_MARKET, 20);
     REQUIRE(girl);
     g_Game->girl_pool().TakeGirl(girl.get());
@@ -157,7 +157,7 @@ TEST_CASE("review: the profit of the week is the change of the player's gold") {
 TEST_CASE("review: the castings of the theatre bring free girls, one casting a week") {
     g_Dice.seed(11);
     test_game::sHeadlessGame game;
-    auto& theatre = g_Game->buildings().AddBuilding(BrothelCreationData{20, 200, "Theatre.jpg", BuildingType::THEATRE});
+    auto& theatre = g_Game->buildings().AddBuilding(BrothelCreationData{20, "Theatre.jpg", BuildingType::THEATRE});
     int found = 0, hired = 0;
     for (int week = 0; week < 40; ++week) {
         REQUIRE(theatre.CanEncounter());

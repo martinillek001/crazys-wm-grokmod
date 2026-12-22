@@ -30,7 +30,7 @@ Needs a study first:
 Decided and built:
 * [x] A cap on the customers of each district: further growth needs another district
 * [x] The court: a cap on the fine, and a sacrificed girl worsens the relations with the factions
-* [x] Rooms by class: at most 20 in a dive, 40 in a townhouse, 60 in a noble salon
+* [x] Rooms by class: at most 20 in a dive, 40 in a townhouse, 60 in a noble salon and in every other building
 * [x] The first 4 weeks (8 at first, shortened by Martin): always one decent and affordable girl on the slave market
 * [x] The farm: a small profit with good staff. It has one already, counting what its craftswomen make; now it says so
 

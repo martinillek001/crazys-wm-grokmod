@@ -510,7 +510,6 @@ void cBuilding::save_settings_xml(tinyxml2::XMLElement& root) const
 
     root.SetAttribute("id", m_id);
     root.SetAttribute("NumRooms", m_NumRooms);
-    root.SetAttribute("MaxNumRooms", m_MaxNumRooms);
     root.SetAttribute("Fame", m_Fame);
     root.SetAttribute("Happiness", m_Happiness);
     root.SetAttribute("Filthiness", m_Filthiness);
@@ -582,9 +581,6 @@ void cBuilding::load_settings_xml(const tinyxml2::XMLElement& root)
     m_Fame = root.IntAttribute("Fame", 0);
 
     root.QueryIntAttribute("NumRooms", &tmp); m_NumRooms = tmp; tmp = 0;
-    root.QueryIntAttribute("MaxNumRooms", &tmp); m_MaxNumRooms = tmp; tmp = 0;
-    if (m_MaxNumRooms < 200)        m_MaxNumRooms = 200;
-    else if (m_MaxNumRooms > 600)    m_MaxNumRooms = 600;
 
     root.QueryBoolAttribute("Encounter", &m_HasDoneEncounter);
 }

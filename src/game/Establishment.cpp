@@ -101,7 +101,7 @@ int room_extra_cost(const cBuilding& building) {
 
 int max_rooms(const cBuilding& building) {
     if (building.type() == BuildingType::BROTHEL) return class_data(building.brothel_class()).MaxRooms;
-    return building.m_MaxNumRooms;
+    return OTHER_MAX_ROOMS;
 }
 
 int rooms_to_build(const cBuilding& building) {

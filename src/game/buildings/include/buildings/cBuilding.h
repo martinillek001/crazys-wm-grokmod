@@ -203,7 +203,6 @@ public:
     void change_fame(int amount) { m_Fame = (unsigned char)std::max(0, std::min(255, int(m_Fame) + amount)); }
     unsigned short   m_Happiness   = 0;                // av. % happy customers last week
     int              m_NumRooms    = 0;                // How many rooms it has
-    int              m_MaxNumRooms = 0;                // How many rooms it can have
     cGold            m_Finance;                      // for keeping track of how well the place is doing (for the last week)
 
     // helper functions

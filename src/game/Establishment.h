@@ -92,9 +92,10 @@ namespace establishment {
     /// What a new room costs on top of the plain room (`cTariff::add_room_cost`): it is built to the standard.
     int room_extra_cost(const cBuilding& building);
 
-    /// The most rooms the building can have: for a brothel by its class, for any other building its own number. Rooms
+    /// The most rooms the building can have: for a brothel by its class, for any other building as many as a salon. Rooms
     /// already built stay (an older save, a brothel taken over, a class lost), but no more can be built above it.
     int max_rooms(const cBuilding& building);
+    constexpr int OTHER_MAX_ROOMS = 60;
     /// How many rooms the player builds at once.
     constexpr int ROOMS_STEP = 5;
     /// How many rooms he can build now: `ROOMS_STEP`, less just below the limit, 0 at it or above.

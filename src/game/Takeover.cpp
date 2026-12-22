@@ -44,7 +44,7 @@ namespace {
     cBuilding& make_brothel(const cRival& rival) {
         const auto lot = town_lots::brothel_lot(rival.m_Lot);
         cBuilding& building = g_Game->buildings().AddBuilding(
-                BrothelCreationData{rival.m_Rooms, establishment::class_data(rival.m_Class).MaxRooms, lot.Background, BuildingType::BROTHEL});
+                BrothelCreationData{rival.m_Rooms, lot.Background, BuildingType::BROTHEL});
         building.set_lot(rival.m_Lot);
         building.set_name(rival.m_BrothelName);
         building.set_brothel_class(rival.m_Class);

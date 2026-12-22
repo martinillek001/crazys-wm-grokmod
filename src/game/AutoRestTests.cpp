@@ -27,7 +27,6 @@ namespace {
             g_Game->NewGame([](std::string) {});
             brothel = &g_Game->buildings().AddBuilding(std::unique_ptr<cBuilding>(new sBrothel()));
             brothel->m_NumRooms = 20;
-            brothel->m_MaxNumRooms = 250;
         }
         ~AutoRestGame() {
             g_Game = std::move(previous);

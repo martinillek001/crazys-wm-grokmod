@@ -54,7 +54,6 @@ namespace {
 
             auto& b = g_Game->buildings().AddBuilding(std::unique_ptr<cBuilding>(new sBrothel()));
             b.m_NumRooms = 20;
-            b.m_MaxNumRooms = 250;
             b.set_name("Test Brothel");
             brothel = &b;
             auto& c = g_Game->buildings().AddBuilding(std::unique_ptr<cBuilding>(new sClinic()));

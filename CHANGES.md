@@ -13,7 +13,8 @@ Implemented by Whoremaster (PRs #1-#5).
   half as many customers of their own. The town map shows the limit, and the brothel says when it is reached.
 * **Rooms by class.** A dive has at most 20 rooms, a townhouse 40 and a noble salon 60 (before: 250 in the player's
   first house). To grow, a brothel must rise a class. Rooms already built stay: in an older save, in a brothel taken
-  over from a rival (its dives have 25 and 30) and when the class is lost. The other buildings keep their numbers.
+  over from a rival (its dives have 25 and 30) and when the class is lost. Every other building has at most
+  60 (before: 200).
 * **The court.** The fine is ten weeks of profit, at most 25 000 gold (half as much again after a death). A girl who
   takes the blame costs 15 points with the church, 10 with the nobility and 5 with the city hall on top of the sentence;
   the choice says so.
