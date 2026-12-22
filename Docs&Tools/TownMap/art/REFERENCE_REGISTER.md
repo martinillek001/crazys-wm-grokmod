@@ -1,6 +1,6 @@
-# Reference register v1.3
+# Reference register v1.4
 
-The PNG originals reside in the separately delivered `Velvet_Crown_Town_Art_v1.zip`; they have not been uploaded to GitHub. Paths below are archive-relative. The explicit asset approval table below is authoritative for the 15 non-establishment interactive lots. Sheet-level status is not approval of every panel. Only selected panels may be used for production. Other candidate panels remain excluded unless explicitly approved. Composition boards are mood only. The archive additionally contains CSV/JSON manifests and a lot register.
+The PNG originals reside in personal ChatGPT Library at `/Velvet Crown/Velvet_Crown_Town_Art_v1.zip` (99,680,674 bytes, verified present); they have not been uploaded to GitHub. A convenience Temple crop is stored at `/Velvet Crown/VC_REF_Temple_LOT-A.png`. Retrieve original bytes and verify the checksum using [WORKFLOW.md](WORKFLOW.md); the crop does not replace the original sheet checksum. Paths below are archive-relative. The explicit asset approval table below is authoritative for the 15 non-establishment interactive lots. Sheet-level status is not approval of every panel. Only selected panels may be used for production. Other candidate panels remain excluded unless explicitly approved. Composition boards are mood only. The archive additionally contains CSV/JSON manifests and a lot register.
 
 | ID | Status | Archive path | Scope | SHA-256 |
 |---|---|---|---|---|
@@ -102,4 +102,4 @@ Approved by Martin on 2026-12-22 as one group, all seven sets. Use original shee
 
 ## Reference review closure
 
-All 15 individual interactive lots, 15 establishment tier variants, 26 decorative house types and 7 decoration sets have explicit reference approvals. The five district composition boards and city overview were previously accepted as mood studies only. No 3D geometry, materials or renders are approved yet. Archive originals remain outside GitHub; verify the exact source panel/checksum when preparing each model. Do not reopen reference selection unless the selected panel is unavailable or a change is requested. All production stage gates remain mandatory.
+All 15 individual interactive lots, 15 establishment tier variants, 26 decorative house types and 7 decoration sets have explicit reference approvals. The five district composition boards and city overview were previously accepted as mood studies only. This register records reference selection only; see Art Bible and asset records for subsequent geometry/render/production approvals. Archive originals remain outside GitHub; verify the exact source panel/checksum when preparing each model. Do not reopen reference selection unless the selected panel is unavailable or a change is requested. All production stage gates remain mandatory.

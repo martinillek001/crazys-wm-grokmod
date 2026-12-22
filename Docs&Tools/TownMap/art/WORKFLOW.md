@@ -1,0 +1,72 @@
+# Velvet Crown — Technical Workflow v1.0
+
+## 1. Authority and operating boundaries
+
+This document governs execution, recovery and handoff. [PROJECT_INSTRUCTIONS.md](PROJECT_INSTRUCTIONS.md) is the short bootstrap policy, [ART_BIBLE.md](ART_BIBLE.md) governs art, technical constraints and approval gates, and [REFERENCE_REGISTER.md](REFERENCE_REGISTER.md) identifies exact approved source panels. Latest explicit owner decisions prevail over stale status notes. Current code is authoritative for layout and runtime behavior; concept maps are mood studies only. If a genuine conflict cannot be reconciled, stop at the affected decision, not the entire project.
+
+Repository: `martinillek001/crazys-wm-grokmod`. All art work stays on `art/town-redesign`. Never alter master, merge, integrate live resources, change layout/game logic, force-push, or delete approved data without separate authorization. Working candidates may be committed to the art branch and labeled as such. Only explicitly approved outputs are recorded as final. Use a fresh branch head and compare expected SHA before writing; if changed, re-read and reconcile rather than overwriting another thread. Verify resulting branch head and changed paths. Keep documentation/commits in English, conversation in Czech.
+
+## 2. Resume checklist (every new thread or continuation)
+
+1. Discover the GitHub and Files capabilities available in this session; use existing authorization, request connection only if actually missing.
+2. Get current art branch HEAD and inspect the latest Art Bible, register, workflow, asset notes, commits and relevant Actions runs. Look for in-flight work before creating a duplicate render. The last user-approved phase and the next pending gate define the scope.
+3. Recover required references using section 3; verify identity. Recover latest build outputs using section 6.
+4. Proceed with the next authorized phase, taking technical decisions independently. Do not restart the environment or ask for previously recorded approvals.
+5. Present the actual deliverable at the applicable gate, with verified status and any blocker.
+
+## 3. Reference recovery — do not stop at the first missing file
+
+- Exact original sheet ID, archive-relative path, panel position and SHA-256 come from REFERENCE_REGISTER.md. Verify SHA-256 on original bytes before cropping. Display the exact selected panel; a crop has a separate checksum. Do not use a regenerated image, a different panel or a composition overview in place of it.
+- First inspect relevant mounted conversation files. Use Files to search Project/conversation and Library when necessary; for a known Library folder, list `/Velvet Crown`. Materialize the exact returned file ID as raw bytes into the working environment when needed. A Library path is not a sandbox path.
+- Verified persistent Library location: `/Velvet Crown/Velvet_Crown_Town_Art_v1.zip` (99,680,674 bytes), with 31 original sheets and manifests; `/Velvet Crown/VC_REF_Temple_LOT-A.png` (287,706 bytes) is a convenience crop. Folder: https://chatgpt.com/library/d/libdir_fde3_d-6b2b00de1a248191bd33e46daea8dcb0_71eed7b2d6d881918387f80cd7579acc . Search by name/path first because backing IDs may change.
+- ZIP originals are NOT in GitHub as of this document. The register is not a substitute for image bytes. If Library recovery fails, inspect accessible Project files, available conversation attachments and verified repo/release/artifact locations. Use legitimate connected tools; do not guess a private URL or fabricate files. For GitHub releases the connector fetch supports the repository releases endpoint, but binary release upload is not assumed available.
+- Temple = `references/LOT-A.png`, top row column 2, original SHA-256 `21f26d697c7ade69ee3e54a367d07525bb7ec88bb5db213d470efd74704f00d9`. Explicit reference selection is already approved. Verify, crop and show it; do not reopen selection absent a mismatch or requested change.
+- Ask Martin for the smallest missing item only after exhausting reasonable authorized routes. Report precisely which attempts failed. Do not require manual file uploads when you can retrieve the file.
+
+## 4. Approval gates and autonomous execution
+
+The owner approves the reference, geometry, material/render test and final production deliverable/technical validation according to Art Bible. Previous explicit approvals remain valid. A reference display is a verification step, not a new selection vote. If an approval is ambiguous, mark VERIFY; do not promote a candidate. Once a phase is authorized, carry out its technical substeps without intermediate approval: source inspection, implementation, fixes, job triggering, polling, download, inspection, staging and validation. Stop at the agreed actual deliverable, not at individual tools, routine technical decisions or an unsuccessful first attempt. If owner rejects, iterate the same model/phase; do not silently change design or move to the next asset. Do not assume blanket approval for batch production.
+
+For each phase:
+- Record asset ID, exact reference and constraints. Use current code for coordinates, plot, kind, anchor and aura applicability.
+- Implement using the existing shared library, modular geometry and accepted style. Keep candidate versions and source history.
+- Run a genuine Blender render or applicable test, recover the output and inspect it. Do not substitute generated concept art for a render.
+- Fix routine issues autonomously. For materially different design choices, present alternatives to Martin.
+- Present actual PNG(s), relevant comparison and technical facts. Clearly distinguish source-ready, running, render-success, validated, owner-approved, archived and integrated.
+- Record approval and provenance only when supported by explicit owner statements. Mark uncertainty honestly.
+
+## 5. Blender and CI
+
+Reuse existing scripts under `../blender/`: lib.py, buildings.py, town_map.py, aura.py, compose_map.py and `../make_town_map.py`. Never export to live Resources during art staging. Use existing pilot/production workflows under .github/workflows. Baseline: portable official Blender 4.5.17 LTS on ubuntu-24.04, SHA-256 verification, Actions cache, Cycles CPU, headless. Check current workflow rather than reinstalling. The user's RTX 4070 is a possible later local OptiX option; do not assume remote access to it.
+
+Render baseline: ortho camera 60/0/45, sun 40/0/-35, 40 px/m master, 20 px/m runtime/background, 8–32 test samples, 64 production, 24 aura samples where relevant. Match Art Bible constraints. Use same camera/canvas/anchor for auras and sprite; holdout geometry for overlays. Preserve single Golden Rose entry and prominent rose flag. For Freestyle in an empty scene, a lineset can exist with no linestyle: initialize `ls.linestyle = bpy.data.linestyles.new(...)` when None. Reuse tested v0.2 implementation rather than repeating the failure.
+
+Use push triggers or an available authorized dispatch/rerun tool. A commit must be verified to have triggered the matching workflow; don't assume it ran. If dispatch unavailable, inspect path filters and use a legitimate relevant commit when appropriate. Do not manufacture unrelated commits or require the owner to press buttons you can avoid.
+
+## 6. Monitor, recover, inspect and validate
+
+During active execution check the exact run for the expected head SHA; examine job steps and logs. Approximate polling intervals, adjusted to actual queue/render duration: <=1 min 15–20 s, 1–3 min 20–30 s, 3–10 min 30–60 s, longer 1–2 min. Avoid tight loops and keep owner informed of material progress. After a failure read the log, isolate cause, apply scoped fix, rerun and verify. If repeated attempts cannot solve it, report actual error and alternatives tried. Do not claim ongoing background monitoring after response completion without active scheduling capability.
+
+After success:
+1. List artifacts for that exact run; select by expected name/revision, check expiration, download ZIP via connector.
+2. Access actual mounted bytes (or materialize if needed), verify ZIP members/integrity and extract safely. Use container verification before linking files. Inspect real PNG at full size and runtime scale; compare with exact reference/previous version. Do not claim visual inspection from log data alone.
+3. Validate image mode/alpha, size, anchor, projection, absence of clipping, relevant aura alignment, memory budget and runtime previews (100%, 50%, 25%). Test placement and depth/occlusion in actual map separately; a flat preview is not an in-game test. For a service/non-ownable asset, generate auras only if required by actual game behavior.
+4. Present real PNG inline if available, downloadable bundle, verified run link, source commit, key metrics and remaining limitations. Successful CI is not artistic approval.
+5. If outputs cannot be downloaded, try the other legitimate supported recovery route; provide verified link and clearly distinguish missing visual verification. If turn must end with an external run active, report precise status/run link and next recovery action; resume by inspecting that run, not starting another.
+
+## 7. Archive and handoff
+
+Scripts, workflows, Art Bible and approvals live in the art branch. Large binaries stay outside ordinary Git per project policy (no Git LFS currently; keep masters over roughly 5 MB outside Git). Store final bundles and originals in approved durable storage such as personal Library or owner-managed release/backups; verify by listing and, when needed, materializing. Actions artifacts are temporary and can expire; record expiration. Do not claim a release upload or Project attachment if only a Library copy exists.
+
+For each asset record: ID, source sheet/panel/hash, version, phase status, owner approval/date/evidence, branch/commit/run, full/runtime dimensions and anchor, relevant auras, output hashes, durable path or temporary artifact plus expiration, known defects and next gate. If durable upload is unavailable, state that explicitly and give a reproducible source/run path. Never mark archive complete merely because upload was attempted.
+
+## 8. Current handoff baseline (verify live on resume)
+
+- Golden Rose Tier I visual v0.2 accepted for production validation, source `6ffe0c9`, run 51189178495. Production candidate `01f5cf4`, run 51191028919, artifact 17603956088: success reported, 992x752 full / 496x376 runtime, anchor (196.1,219.45) runtime; final approval record must be checked before calling it fully closed. Artifact originally expires 2027-01-21. Placement/occlusion in the actual game not yet verified by that run.
+- Next planned pilot: Temple. Reference LOT-A r1c2 explicitly selected. Verify latest owner instructions and any work in other threads before creating a model.
+- Remaining pilot sequence: R1, U1, M2, L4, H4, fountain DEC-A1, flowering tree DEC-E1, lamp DEC-A2; then modular library/test block, production, map/export and separately authorized integration.
+- This is a historical handoff snapshot, not a substitute for current status. Update per-asset records after each meaningful result.
+
+## 9. Definition of done for the current phase
+
+A phase is done only when the authorized deliverable is actually produced, checked, shown, documented and approved where required. Technical obstacles are the assistant's responsibility within the approved scope. The owner is not a CI operator. Report genuine blockers only after reasonable recovery attempts, never fabricate success, and never bypass an artistic or integration gate.
