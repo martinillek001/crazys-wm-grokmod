@@ -58,3 +58,4 @@ The PNG originals reside in the separately delivered `Velvet_Crown_Town_Art_v1.z
 | `prison` | APPROVED | LOT-C, bottom row, column 2 (comparison B) | 2026-12-22 | Explicitly selected; LOT-B, LOT-D and LOT-E r2c1 not selected |
 | `city_gate` | APPROVED | LOT-B, bottom row, column 2 | 2026-12-22 | Explicitly approved without changes |
 | `farm` | APPROVED | LOT-B, bottom row, column 3 (comparison A) | 2026-12-22 | Explicitly selected; LOT-C, LOT-D and LOT-E r2c4 not selected |
+| `centre` | APPROVED | LOT-D, top row, column 3 (comparison A) | 2026-12-22 | Explicitly selected; LOT-E r1c3 not selected |
