@@ -40,3 +40,9 @@ The PNG originals reside in the separately delivered `Velvet_Crown_Town_Art_v1.z
 
 - `slave_market`: BLOCKED. LOT-A panel is obsolete; LOT-C r1c4, LOT-D r2c2 and LOT-E r1c4 are unverified alternatives, not authorized models. Show the original candidates and obtain explicit selection of the correct approved image before modeling. Record the chosen panel and mark all alternatives rejected or superseded only after verification.
 - All other assets: confirm the specific original panel before modeling. Each geometry, render and final delivery requires explicit approval before proceeding.
+
+## Explicit asset reference approvals
+
+| Asset | Status | Original panel | Date | Decision |
+|---|---|---|---|---|
+| `temple` | APPROVED | LOT-A, top row, column 2 | 2026-12-22 | Explicitly approved without changes |
