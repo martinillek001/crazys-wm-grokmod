@@ -1,6 +1,6 @@
-# Velvet Crown — Town Art Bible v1.6
+# Velvet Crown — Town Art Bible v1.7
 
-Status: reference review complete; Golden Rose Tier I v0.2 production sprite and both ownership auras approved and archived; Temple v0.2 visual candidate approved; production validation authorized; not a game integration. Base game commit `bb3618d9fd577bfd70f588a31f3fcccd6f3b63a5`. Work on `art/town-redesign` only. No changes to master, src, Resources, game logic, layout, saves or tests. No merge without explicit owner approval.
+Status: reference review complete; Golden Rose Tier I v0.2 production sprite and both ownership auras approved and archived; Temple v0.2 production approved and archived; next pilot Rose Street R1; not a game integration. Base game commit `bb3618d9fd577bfd70f588a31f3fcccd6f3b63a5`. Work on `art/town-redesign` only. No changes to master, src, Resources, game logic, layout, saves or tests. No merge without explicit owner approval.
 
 ## Documentation authority
 [PROJECT_INSTRUCTIONS.md](PROJECT_INSTRUCTIONS.md) is the project bootstrap; [WORKFLOW.md](WORKFLOW.md) defines autonomous technical execution, recovery, monitoring and archiving; this Art Bible remains authoritative for visual direction, technical art constraints and approval gates; [REFERENCE_REGISTER.md](REFERENCE_REGISTER.md) defines exact approved reference panels. Read all on resume.
@@ -51,4 +51,6 @@ Original project brief specifies no Git LFS currently. Keep binary masters over 
 
 2026-12-22: Golden Rose Tier I production sprite and both ownership auras explicitly approved by Martin in the continuation thread at 22:56:55 UTC: “Golden Rose – Tier I je schválena včetně produkčního renderu a aur… Dalším modelem je Temple.” Temple start authorized at 23:06:44 UTC (“v poradku, zacni”). Production commit `01f5cf42a642bedd99c03302e1b61eb4f7fc7f52`, successful run 51191028919, artifact 17603956088. Asset-level record: [Golden Rose Tier I](pilots/GOLDEN_ROSE_TIER_01.md). Final art approval is CLOSED; no reapproval or rerender needed unless the owner requests a revision or a real defect is found. Game placement/occlusion and integration remain pending and separate. The approved production ZIP is archived in Library at `/Velvet Crown/golden-rose-tier-01-production.zip`. Temple is authorized to enter its next applicable phase using the approved reference LOT-A r1c2; preserve subsequent approval gates.
 
-Temple v0.2 visual render explicitly approved by owner; proceed to production at 64 samples without changing approved geometry or materials. See [Temple asset record](pilots/TEMPLE.md). Final production review remains pending.
+Temple v0.2 visual render explicitly approved by owner; proceed to production at 64 samples without changing approved geometry or materials. See [Temple asset record](pilots/TEMPLE.md). Final production review was pending at that stage (superseded below).
+
+2026-12-23: Owner explicitly approved the Temple v0.2 production output. Production run 51201579747 succeeded, archive verified and stored in Library at `/Velvet Crown/temple-production-v02.zip`. See [Temple asset record](pilots/TEMPLE.md). Temple production approval CLOSED. Next pilot: Rose Street R1; recover and display exact approved HOUSE-R panel before modeling. Placement/occlusion and integration remain separate.

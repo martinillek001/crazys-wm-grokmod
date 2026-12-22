@@ -6,7 +6,8 @@ on:
       - art/town-redesign
     paths:
       - .github/workflows/town-art-golden-rose-production.yml
-      - 'Docs&Tools/TownMap/art/production/**'
+      - 'Docs&Tools/TownMap/art/production/golden_rose_tier_01.py'
+      - 'Docs&Tools/TownMap/art/production/validate_golden_rose.py'
   workflow_dispatch:
 
 permissions:
