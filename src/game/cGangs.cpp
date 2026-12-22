@@ -60,6 +60,12 @@ tinyxml2::XMLElement& sGang::SaveGangXML(tinyxml2::XMLElement& elRoot)
     elGang.SetAttribute("LastMissID", m_LastMissID);
     elGang.SetAttribute("Combat", m_Combat);
     elGang.SetAttribute("AutoRecruit", m_AutoRecruit);
+    // stage 5c: the girl it goes for
+    if (m_TargetGirl != 0) {
+        elGang.SetAttribute("TargetLot", m_TargetLot.c_str());
+        elGang.SetAttribute("TargetGirl", m_TargetGirl);
+        elGang.SetAttribute("TargetName", m_TargetName.c_str());
+    }
     return elGang;
 }
 
@@ -101,6 +107,13 @@ bool sGang::LoadGangXML(const tinyxml2::XMLElement& element)
     element.QueryAttribute("AutoRecruit", &m_AutoRecruit);
     element.QueryIntAttribute("Nets", &m_Nets);
     element.QueryIntAttribute("WeaponLevel", &m_WpnLevel);
+    // stage 5c: the girl it goes for
+    if (const char* lot = element.Attribute("TargetLot")) m_TargetLot = lot;
+    element.QueryAttribute("TargetGirl", &m_TargetGirl);
+    if (const char* name = element.Attribute("TargetName")) m_TargetName = name;
+    // a mission from a newer game that this one does not know
+    if (m_MissionID < 0 || m_MissionID >= MISS_COUNT) m_MissionID = MISS_GUARDING;
+    if (m_MissionID == MISS_CAPTURE_RIVAL_GIRL && m_TargetGirl == 0) m_MissionID = MISS_GUARDING;
 
     return true;
 }
@@ -318,6 +331,8 @@ std::string gang_mission_description(int mission_id)
     case MISS_RECRUIT:      return "Your men will replace their missing men (up to " + std::to_string(sGang::max_members()) + ").";
     case MISS_TRAINING:     return "Your men will improve their skills slightly (1-" + std::to_string(sGang::max_members()) + " members ok).";
     case MISS_SERVICE:      return "Your men will help out in the community (1-" + std::to_string(sGang::max_members()) + " members ok).";
+    case MISS_CAPTURE_RIVAL_GIRL: return "Your men will break into a rival's house and take the girl you chose there. "
+                                         "Choose her among the girls of a rival on the town map.";
     default:                return "Error: unexpected mission ID: " + std::to_string(mission_id);
     }
 }
@@ -337,6 +352,7 @@ std::string gang_mission_short_name(int mission_id)
     case MISS_TRAINING:     return "Training Skills";
     case MISS_RECRUIT:      return "Recruiting Men";
     case MISS_SERVICE:      return "Serving the Community";
+    case MISS_CAPTURE_RIVAL_GIRL: return "Capturing a girl";
     default:                return "Error: Unknown";
     }
 }

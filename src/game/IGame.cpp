@@ -29,6 +29,7 @@
 #include "Moneylender.h"
 #include "CustomerDebts.h"
 #include "Factions.h"
+#include "Fear.h"
 #include "Patrons.h"
 #include "TownEvents.h"
 
@@ -69,6 +70,7 @@ IGame::IGame() :
     m_Moneylender( std::make_unique<sMoneylender>() ),
     m_DebtBook( std::make_unique<sDebtBook>() ),
     m_Factions( std::make_unique<factions::cFactions>() ),
+    m_Fear( std::make_unique<fear::cFear>() ),
     m_Patrons( std::make_unique<patrons::cPatrons>() ),
     m_TownEvents( std::make_unique<factions::cTownEvents>() )
 {
@@ -135,6 +137,20 @@ cGold& IGame::gold()
 const Date& IGame::date() const
 {
     return m_Date;
+}
+
+void IGame::advance_date() {
+    m_Date.day += 7;
+    if (m_Date.day > 30)
+    {
+        m_Date.day -= 30;
+        m_Date.month++;
+        if (m_Date.month > 12)
+        {
+            m_Date.month = 1;
+            m_Date.year++;
+        }
+    }
 }
 
 unsigned IGame::get_weeks_played() const {
@@ -252,6 +268,11 @@ patrons::cPatrons& IGame::patrons()
 factions::cFactions& IGame::factions()
 {
     return *m_Factions;
+}
+
+fear::cFear& IGame::fear()
+{
+    return *m_Fear;
 }
 
 factions::cTownEvents& IGame::town_events()

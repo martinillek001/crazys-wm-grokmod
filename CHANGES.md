@@ -93,6 +93,172 @@ Willingness, growth, performance and earnings of the jobs, as decided in the job
 * **Measurements.** `WhoreMasterTest -tc="measure the earnings curve of the jobs" --no-skip` prints the earnings of
   every brothel job at E, C and A; `WM_YIELD_WEEKS=50` runs the yield measurement over a year.
 
+## Rebuild, stage 5d: fear, a church that judges everyone, and the rule of the town
+The last part of stage 5 in the study ("Velvet Crown - Studie etapy 5"): fear by district (R7 A), a church that judges
+the rivals as it judges the player (decision 6 of 21 December), a gauge of how far the player is from ruling the town,
+and an end without new rivals (decision 4). The rules are in `Fear.h`, `Church.h` and `Rule.h`.
+
+### Fear by district
+* **The player's fear in each district**, 0 to 100, on the district's card of the town map ("Your fear 34", "Feared 62").
+  It fades by 5% a week, like the factions. The old CustomerFear of the player, which nothing read, is no longer
+  written; the save keeps its attribute.
+* **What spreads it**, by where it happens:
+
+| Deed | Fear | Where |
+|---|---|---|
+| A week of extortion | +1 | the district of the extortion |
+| A sabotage that works | +2 | the rival's home district |
+| A girl taken from a rival (Capture girl) | +3 | the rival's home district |
+| A brothel stormed | +15 | its district |
+| A rival executed (`RivalLose.lua`) | +10 | every district |
+| Violence at work: security stops a rape (0-9), a girl caught (0-2), a skeleton (+2) or a zombie (+5) among the guests | as before | the district of the building |
+| A customer dead in the dungeon (+1), grand theft (+3), petty theft (+1); the service mission takes it away | as before | the district where the player holds the most businesses |
+
+* **What it does, from 50** ("feared"), only in that district:
+  * **Rivals:** a cautious rival does not attack the player's businesses or take his slaves there; the others turn back
+    half the time; a vengeful rival in its revenge does not care. The player reads "The men of `<rival>` came for your
+    businesses in the Market, but they fear you there and turn back."
+  * **Extortion** takes one business more a week there, from the free businesses or from a rival's.
+  * **The price:** the player's brothels there lose fear / 5 percent of their middle-class guests ("The town fears you
+    in Rose Street: 4 middle-class customers stayed away."), and the church and the nobility lose 0.5 a week for each
+    feared district ("the fear you spread").
+
+### The church judges everyone
+* **The church has a standing with each rival**, -100 to 100 like the player's, with the same tiers and the same 5% a
+  week back toward 0. The rival's card on the town map shows it ("Church: Hostile -34").
+* **The same deed costs the same, whoever does it.** A kidnapping (a girl taken in the street, a slave taken in
+  revenge, Capture girl) -4, a sabotage -2, a brothel stormed -5. The player pays these now too; what only the player
+  does (torture, deaths, forced sex, cruelty, brands, gifts, freed slaves) stays as it was.
+* **Sermons against anybody.** A rival hostile to the church (-20 and below) loses 10% of its middle-class guests, an
+  enemy (-60 and below) 20%: its girls' income drops by that share of the middle class of its house. The rivals' news
+  says "The priests preach against `<brothel>` of `<rival>`: its guests stay away, and it loses 41 gold this week."
+* **A cautious rival buys the temple's goodwill.** From -15, if it can spare the gold above its line of trouble, it gives
+  200 gold (+5) at most once in 4 weeks.
+
+### The rule of the town
+* **The office gets a sixth card, "Rule of the town":** the districts where the player holds the majority (of 4), the
+  rivals beaten (of all), his tributaries and allies, a line for each district ("Market: need 10", or "yours") with what
+  is missing in its tooltip ("Market: you hold 31 of 80 businesses; a majority needs 41. Severed Swords holds the most
+  (38)."), and a line for each brothel taken from a rival with its class. To keep "Last week" as a panel at 1080p, the
+  cards may be 200 pixels wide (was 220).
+* **The week's news** says when the player wins or loses the majority in a district, and when he beats a rival.
+* **No new rivals.** The four of the start are all there is; the chance of a new rival on a free lot is gone. When the
+  last one falls, the news says that the city is his and nobody new will challenge it (once; the save remembers it).
+
+### Saves
+New optional elements and attributes: `Fear` with an attribute for each district (in tenths), and a rival's `Church`
+and `ChurchGiftWeek`. The save format stays 11; an older save starts with no fear and a neutral church for every rival.
+
+### Measured
+* **Fear 50 against a guard** (`stage 5d measurement: fear 50 against a guard`, 8 runs, 26 weeks, one rival at war, the
+  player with 15 businesses in each district and no extortion):
+
+| The player has | Businesses lost (of 60) | Attacks turned back by fear | Beaten off by the guard | Attacks that got through | Church |
+|---|---|---|---|---|---|
+| nothing | 60 | 0 | 0 | 65 | 0 |
+| one guard (a new hire) | 55 | 0 | 10 | 51 | 0 |
+| fear 50 everywhere | 38 | 19 | 0 | 34 | -30 |
+| fear 50 and one guard | 30 | 26 | 13 | 25 | -31 |
+
+  Fear 50 turns back about twice as many attacks as one new guard, before the guard dies, and costs the church and the
+  nobility about 30 in half a year when all four districts are feared.
+* **Fear in a normal game** (`stage 5d measurement: fear and the church in a year of extortion`, 6 runs, one guard):
+  with 3 gangs on extortion the Market reaches fear 28 at week 13, 43 at week 26 and 54 at week 52; with 6 gangs, 56,
+  85 and 95. The other districts stay near 0 unless the player does violence there.
+* **The church and the rivals:** in that year, 8 to 12 weeks of sermons against rivals in all, 0.5 to 1 gift to the
+  temple, and at the end 0.3 to 0.7 rivals hostile to the church. With a raid on the weakest rival's girls every 4 weeks
+  (13 a year), that rival ends the year at -11 with the church and gets 4.5 weeks of sermons; the player, who kidnaps
+  13 girls, ends at -29 (hostile).
+* **The rival economy** stays where stage 5c left it (`stage 3a measurement`, 8 runs): a passive player, rival gold
+  after a year 22 800 (5c: 21 000-21 900); war on the weakest rival (3 gangs on sabotage, 1 guard): stormed in 8 of 8
+  runs, median week 23 (5c: 23-25).
+
+### Where it falls short
+* **Fear in the Market costs the player almost nothing.** All brothels stand in Rose Street, but extortion spreads fear
+  where the gangs work (the Market by default), so a feared Market keeps rivals away and gives more businesses, and
+  costs only 0.5 a week with the church and the nobility. The guests stay away only from brothels in a feared district.
+  A question for Martin.
+* **A rival that takes revenge with kidnappings rarely gets to sermons by them alone:** slaves taken in revenge were 1.2
+  a year with a guard; the church turns against a rival mostly for its kidnappings in the street.
+
+## Rebuild, stage 5c: girls change hands between the player and the rivals
+The third part of stage 5 in the study ("Velvet Crown - Studie etapy 5"), decision 3 of 21 December (A): a rival lures
+away an unhappy free girl of the player, with a week's warning, and in revenge it may take a slave. The player can take
+a rival's girl in three ways. The rules are in `Poaching.h`; the rival's side of them in `RivalPoaching.cpp`.
+
+### How happy a girl is with a rival
+* **A rival's girl has a happiness of her own.** It moves 5 points a week toward what the house gives her
+  (`poaching::content_target`): 40 in a dive, 55 in a townhouse, 70 in a salon, 10 less for a slave, and half of what
+  she keeps of her earnings above the usual. A free girl of a rival keeps 40% of what she earns; the rival takes 60%,
+  the same as the player's setting. A new girl starts there. A girl who is not happy is the one that an offer of the
+  player tempts.
+* **A new girl of a rival reaches the grade of its house.** If her body keeps her below it (the caps of her skills),
+  the rival takes another one, up to 10 tries (`rival_girls::NEW_GIRL_TRIES`).
+
+### The player takes a rival's girl
+The screen of a rival's girls (town map, its card, **Its girls**) gets a **Price** column, a line under the picture that
+says what she costs or why not, and four buttons: **To** (the building she goes to; a click picks the next one),
+**Buy**, **Offer** and **Gang**.
+
+| Way | For whom | Price | What the rival thinks |
+|---|---|---|---|
+| **Buy** | a slave | her market price times 1.5; 1.2 if the rival is favourable or allied; 1.0 in retreat, when it needs the gold. A hostile rival, or one at war with the player, does not sell. | attitude -2 |
+| **Offer** | a free girl | gold the player picks: none, a quarter, a half or all of her market price; the player sees her chance for each first. One offer to the girls of a rival a week. | she comes: attitude -5 (a vengeful rival -10) and a blow for revenge. She says no: attitude -3, and the rival lets her keep 10 points more of her earnings (down to a share of 30%). |
+| **Gang** | any girl | the new gang mission **Capture girl**, 150 gold a week, as a kidnapping | attitude -6 (vengeful -12) and a blow for revenge |
+
+* **Her chance to take an offer** is 60 less her happiness, plus what she would keep more with the player (the
+  rival's share less the player's), plus 40 for gold as much as her market price, at most 95%.
+* **The gang** fights the guard of the house (as strong as the rival) every week until it wins. Then she is in the
+  player's dungeon with the Kidnapped trait and 30 less happiness, and a free girl counts as a kidnapping for the guard.
+  If she is gone, or the player gave the rival his word, the gang goes back to guarding. The gangs screen shows
+  "Taking `<girl>`"; another mission forgets her. The mission goes at the end of the missions (`MISS_CAPTURE_RIVAL_GIRL`).
+* A girl the player bought, lured or took starts with his share of her earnings.
+
+### A rival takes the player's girls
+* **It lures away an unhappy free girl.** A rival that is not in retreat, not in trouble, not under the player's word,
+  with a free room, and past the first weeks (or taking revenge) makes an offer to the player's most valuable free girl
+  with happiness under 40 who would earn her room in its house. The player reads: "`<Rival>` has made `<girl>` an offer
+  to work for it. She leaves at the end of next week, unless she is happier by then (happiness 40 or more) or you take
+  at least 10 points less of her earnings." She stays if either is true; otherwise she goes to the rival, which takes 10
+  points less of her earnings than the player did. At most one offer a rival in 4 weeks, and two rivals never want the
+  same girl.
+* **In revenge for raids on its girls it takes a slave.** After the player lured or took one of its girls, a gang of
+  the rival's revenge goes for one of his slaves instead of his businesses. A guard fights it as it fights any attack.
+  A later blow of another kind sends it back to his businesses.
+* **A cautious rival buys back a girl it lost.** A cautious rival that is not at war and not in trouble offers her
+  market price for a girl the player lured or took from it (in his buildings or his dungeon), at most once in 4 weeks.
+  The player answers in a dialog (`RivalBuyback.lua`): sold, she goes back and the rival thinks a little better of him
+  (+3); kept, it does not ask for her again. A girl the rival sold him is not bought back.
+
+### Saves
+New optional attributes of a rival (`HitGirls`, `OfferWeek`, `PoachGirl`, `PoachWeek`, `PoachHouse`, `LostGirls`,
+`BuybackWeek`) and of a gang (`TargetLot`, `TargetGirl`, `TargetName`). The save format stays 11; an older save has
+none of them. A gang with a mission this game does not know goes back to guarding.
+
+### Measured
+`stage 5c measurement: girls changing hands in a year` (8 runs, 52 weeks): the player has 10 free girls and 5 slaves,
+whores at night, and one weak guard.
+
+| Scenario | Offers of rivals | Girls lured away | Girls who stayed | Slaves taken | Girls sold back |
+|---|---|---|---|---|---|
+| Player passive, usual share (60%) | 0.1 | 0.1 | 0 | 0 | 0 |
+| The player takes 80% of his free girls' earnings | 0.4 | 0.3 | 0.1 | 0 | 0 |
+| The player takes 100% | 0.1 | 0.1 | 0 | 0 | 0 |
+| The player's gang takes a girl of the weakest rival every 4 weeks (13 a year) | 0.5 | 0.3 | 0.3 | 3.6 | 8 |
+
+* **The rival economy** is where stage 5b left it. Passive player, 16 runs: rival gold after a year 21 000-21 900
+  (stage 5b: 20 450-21 000). War on the weakest rival (3 gangs on sabotage, 1 guard): stormed in 16 of 16 runs, median
+  week 23-25 (5b: 16-22). War on the salon: 14-16 of 16, median week 58-67 (5b: 60-61).
+* **The save** of a new game after a year: the rivals take 726 KB of 826 KB (5b: 703 of 804 KB).
+
+### Where it falls short
+* **The player's free girls are rarely unhappy.** In the measured year, 0.04-0.08 of his 10 free girls were under
+  happiness 40 at a time, even when he took all they earned, so rivals lure away about one girl in four to eight
+  years. The threshold of 40 is the study's; it is a question for Martin whether rivals should tempt girls under 50 too.
+* **Raids and buybacks pay.** A cautious rival buys back most of the girls the player's gang takes from it at their
+  market price (the headless game always sells). Each raid costs the player 150 gold, a blow to the attitude and a slave
+  raid in revenge; the rival's gold limits it (it buys only above its line of trouble). Left as it is: it is a ransom.
+
 ## Rebuild, stage 5b: the rivals' real girls
 The second part of stage 5 in the study ("Velvet Crown - Studie etapy 5"), decision 1 of 21 December: the girls of a
 rival are real girls, bought and sold at the slave market, instead of a number. Two decisions of 21 December on the

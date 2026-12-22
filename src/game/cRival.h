@@ -28,6 +28,7 @@
 #include "RivalDiplomacy.h"
 #include "character/cGirlPool.h"
 #include <array>
+#include <cstdint>
 #include <vector>
 #include <memory>
 #include <functional>
@@ -36,6 +37,7 @@ namespace tinyxml2 {
     class XMLElement;
 }
 class sGirl;
+class cBuilding;
 
 /// Stage 3a: what the player is to a rival. Stage 3c: a war ends in a truce, and a rival in trouble may become the
 /// player's tributary (see RivalDiplomacy.h).
@@ -116,6 +118,17 @@ public:
     int m_HitDistrict = -1;             ///< where it was: a districts::EDistrict, or -1 for nowhere in particular
     std::string m_HitReason;            ///< what it was: "your sabotage", ...
     int m_GangsBeforeHits = 0;          ///< the gangs it had when the player began to hit it; 0 once it forgot
+    // stage 5c: girls change hands (Poaching.h)
+    bool m_HitGirls = false;            ///< the player's last blow took one of its girls: its revenge takes his slaves
+    int m_OfferWeek = -1;               ///< the week of the player's last offer to one of its girls
+    std::uint64_t m_PoachGirl = 0;      ///< the player's girl it made an offer to; she decides at the end of next week
+    int m_PoachWeek = -1;               ///< the week of its last offer to a girl of the player
+    int m_PoachHouse = 0;               ///< what the player took of that girl's earnings when the offer came
+    std::vector<std::uint64_t> m_LostGirls; ///< girls the player took from it; a cautious rival offers to buy them back
+    int m_BuybackWeek = -1;
+    // stage 5d: the church's standing with the rival, in tenths of a point (Church.h), and its last gift to the temple
+    int m_ChurchTenths = 0;
+    int m_ChurchGiftWeek = -1;             ///< the week of its last offer to buy one back
     /// stage 3a: the rival has less gold than trouble_line() (and stays so until it has twice that); it hires and buys
     /// nothing and sells its brothel
     bool m_InTrouble = false;
@@ -150,8 +163,9 @@ public:
     /// A new rival on a free lot of the brothel street; false if there is none.
     bool CreateRandomRival();
     void check_rivals();        // `J` moved from cBrothel
-    std::string new_rival_text();    // `J` moved from cBrothel
     void peace_breaks_out();    // `J` moved from cBrothel
+    /// Stage 5d: the news of the week in which the last rival falls.
+    static std::string victory_text();
 
     /// Stage 3a: the lots of the brothel street that neither the player nor a rival takes.
     std::vector<std::string> free_lots() const;
@@ -237,6 +251,27 @@ public:
     /// is left as it was).
     cRival* buy_from_market(std::shared_ptr<sGirl>& girl, std::vector<std::shared_ptr<sGirl>>& sold);
 
+    // --- stage 5c: girls change hands (Poaching.h) ---
+    /// Why the player cannot buy the rival's slave for `target` now; empty if he can.
+    std::string why_not_buy_girl(const cRival& rival, sGirl& girl, const cBuilding* target) const;
+    /// The player buys the slave at poaching::sale_price; she moves to `target`. Returns the message for the player.
+    std::string buy_girl(cRival& rival, sGirl& girl, cBuilding& target);
+    /// Why the player cannot offer `gold` to the rival's free girl, to work in `target`; empty if he can.
+    std::string why_not_offer(const cRival& rival, const sGirl& girl, int gold, const cBuilding* target) const;
+    /// The chance (in %) that she takes an offer of `gold`, with the player's share of her earnings for free girls.
+    int offer_chance(sGirl& girl, int gold) const;
+    /// The player offers `gold` to the rival's free girl: if she takes it, she moves to `target` and `came` is set;
+    /// if not, the rival leaves her more of her earnings. One offer to its girls a week. Returns the message.
+    std::string make_offer(cRival& rival, sGirl& girl, int gold, cBuilding& target, bool& came);
+    /// The player's gang took the girl from the rival (MISS_CAPTURE_RIVAL_GIRL): a blow it avenges.
+    std::shared_ptr<sGirl> girl_captured(cRival& rival, sGirl& girl);
+    /// Whether a cautious rival waits for the player's answer to its offer to buy back a girl.
+    bool buyback_pending() const { return m_BuybackGirl != 0; }
+    /// The offer, for the dialog.
+    std::string buyback_text() const;
+    /// The player's answer: she goes back for the gold, or not. Returns what happened.
+    std::string buyback_answer(bool sell);
+
     /// How much the rival's gangs want the player, against 2 for another rival: 0 if they leave him alone.
     int player_weight(const cRival& rival) const;
     /// The same for a player with this many gangs, without the protection of the first weeks.
@@ -283,6 +318,19 @@ private:
     void player_hit(cRival& rival, int district, const std::string& reason);
     /// Stage 5a: the rival's stance of this week, and a message when it changes.
     void stance_week(cRival& rival);
+    /// Stage 5c: the girl leaves the rival for the player; it remembers her (m_LostGirls).
+    std::shared_ptr<sGirl> lose_to_player(cRival& rival, sGirl& girl, bool remember);
+    /// Stage 5c: the rival's offer to the player's best unhappy free girl, and her answer a week later.
+    void poach_week(cRival& rival);
+    /// Stage 5c: a cautious rival offers to buy back a girl it lost to the player.
+    void buyback_week(cRival& rival);
+    /// Stage 5c: a gang of the rival out for revenge for its girls comes for one of the player's slaves; false if he
+    /// has none. `revenge_for` starts the message.
+    bool take_player_slave(cRival& rival, const std::string& revenge_for);
+    /// Stage 5c: the buyback that waits for the player's answer
+    std::string m_BuybackRival;
+    std::uint64_t m_BuybackGirl = 0;
+    int m_BuybackPrice = 0;
     cDoubleNameList names;
 
     cEvents m_Events;

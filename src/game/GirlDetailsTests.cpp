@@ -24,6 +24,7 @@
 #include "screens/cScreenPrison.h"
 #include "screens/cScreenRivalGirls.h"
 #include "cRival.h"
+#include "Poaching.h"
 #include "character/cGirlPool.h"
 #include "cGold.h"
 #include "Establishment.h"
@@ -444,16 +445,20 @@ TEST_CASE("rival girls: the screen of a rival's girls fits a 16:9 and a 4:3 wind
         REQUIRE(picture);
         CHECK_FALSE(picture->IsHidden());
 
-        // the list, the picture, the sheet and the Back button sit side by side, inside the window
+        // the list, the picture, the sheet, the Back button and (stage 5c) the text of the deal, the To, Buy, Offer and
+        // Gang buttons sit side by side, inside the window
         ui.draw();
         std::vector<SDL_Rect> parts{screen->sheet().Area()};
+        if (cUIWidget* deal = screen->GetWidget(screen->deal_id())) {
+            parts.push_back(SDL_Rect{deal->GetXPos(), deal->GetYPos(), deal->GetWidth(), deal->GetHeight()});
+        }
         for (int i = 0; i < (int)screen->NumWidgets(); ++i) {
             cUIWidget* w = screen->GetWidget(i);
             if (!w || w->IsHidden()) continue;
             if (!dynamic_cast<cButton*>(w) && !dynamic_cast<cListBox*>(w) && !dynamic_cast<cImageItem*>(w)) continue;
             parts.push_back(SDL_Rect{w->GetXPos(), w->GetYPos(), w->GetWidth(), w->GetHeight()});
         }
-        CHECK(parts.size() == 4);
+        CHECK(parts.size() == 9);
         for (std::size_t a = 0; a < parts.size(); ++a) {
             const SDL_Rect& r = parts[a];
             INFO("part " << a);
@@ -466,6 +471,61 @@ TEST_CASE("rival girls: the screen of a rival's girls fits a 16:9 and a 4:3 wind
         }
         ui.save(size.first == 1920 ? "rival_girls_1080p" : "rival_girls_4_3", false);
     }
+}
+
+TEST_CASE("rival girls: the player buys a slave from the screen, and sees why not") {
+    sDetailsUi ui;
+    if (!ui.ok) return;
+    cRival& rival = g_Game->rivals().CreateRival(establishment::EClass::TOWNHOUSE, "brothel_2", 20000, 0, 12, 5);
+    rival.m_Character = diplomacy::ECharacter::CAUTIOUS;
+    auto made = std::make_shared<cScreenRivalGirls>();
+    made->SetHasHud(true);
+    cScreenRivalGirls* screen = made.get();
+    window_manager().add_window(made);
+    cScreenRivalGirls::show("brothel_2");
+    window_manager().push("Rival Girls");
+    window_manager().UpdateCurrent();
+    REQUIRE(ui.top() == "Rival Girls");
+    int slave = -1, free_girl = -1;
+    for (int i = 0; i < (int)rival.m_Girls.num(); ++i) {
+        if (rival.m_Girls.get_girl(i)->is_slave()) { if (slave < 0) slave = i; }
+        else if (free_girl < 0) free_girl = i;
+    }
+    REQUIRE(slave >= 0);
+    REQUIRE(free_girl >= 0);
+    cUIWidget* buy = screen->GetWidget(screen->buy_id());
+    cUIWidget* offer = screen->GetWidget(screen->offer_id());
+    cUIWidget* deal = screen->GetWidget(screen->deal_id());
+    REQUIRE(buy);
+    REQUIRE(offer);
+    REQUIRE(deal);
+
+    // a free girl: no price, an offer
+    screen->selection_change(free_girl);
+    CHECK(buy->IsDisabled());
+    CHECK_FALSE(offer->IsDisabled());
+
+    // a slave: the price, and Buy
+    screen->selection_change(slave);
+    sGirl* girl = rival.m_Girls.get_girl(slave);
+    const std::uint64_t id = girl->GetID();
+    const int price = poaching::sale_price(rival, *girl);
+    REQUIRE(price > 0);
+    g_Game->gold().misc_credit((double)price);
+    screen->selection_change(slave);
+    CHECK_FALSE(buy->IsDisabled());
+    CHECK(offer->IsDisabled());
+    ui.draw();
+    ui.click(buy->GetXPos() + buy->GetWidth() / 2, buy->GetYPos() + buy->GetHeight() / 2);
+    CHECK(rival.m_Girls.find_by_id(id) == nullptr);
+    CHECK(ui.brothel->girls().find_by_id(id) != nullptr);
+
+    // a hostile rival sells nothing, and the screen says so
+    rival.m_Attitude.change(-60, "test");
+    for (int i = 0; i < (int)rival.m_Girls.num(); ++i) {
+        if (rival.m_Girls.get_girl(i)->is_slave()) { screen->selection_change(i); break; }
+    }
+    CHECK(buy->IsDisabled());
 }
 
 TEST_CASE("girl details: a patron's girl shows her patron, his mood and his pay") {

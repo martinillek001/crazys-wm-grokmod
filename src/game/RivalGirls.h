@@ -44,6 +44,9 @@ namespace rival_girls {
     constexpr int BETTER_PERCENT = 125;
     /// The share of slaves among the girls a rival starts with; the others are free.
     constexpr int SLAVE_PERCENT = 50;
+    /// A new girl whose body keeps her below the grade of the house (the caps of her skills) makes way for another one,
+    /// up to this many times.
+    constexpr int NEW_GIRL_TRIES = 10;
 
     /// Her performance as a whore, rested and healthy.
     double performance(const sGirl& girl);

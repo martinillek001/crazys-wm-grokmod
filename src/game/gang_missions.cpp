@@ -41,6 +41,8 @@
 #include "Inventory.h"
 #include "cGirlGangFight.h"
 #include "Takeover.h"
+#include "Fear.h"
+#include "Church.h"
 
 
 namespace settings {
@@ -90,7 +92,7 @@ cMissionGrandTheft::cMissionGrandTheft() : IGangMission("Grand Theft", true, fal
 
 bool cMissionGrandTheft::execute_mission(sGang& gang, std::stringstream& ss)
 {
-    g_Game->player().disposition(-3);    g_Game->player().customerfear(3);    g_Game->player().suspicion(3, "grand theft");
+    g_Game->player().disposition(-3);    fear::in_seat(3);    g_Game->player().suspicion(3, "grand theft");
     bool fightrival = false;        cRival* rival = nullptr;
     std::string place = "place";            int defencechance = 0;            long gold = 1;
     int difficulty = std::max(0, g_Dice.bell(0, 6) - 2);    // 0-4
@@ -256,6 +258,8 @@ bool cMissionKidnap::kidnap(sGang& gang, std::stringstream& ss, std::shared_ptr<
         // stage 2c: a girl taken by force is missed; one talked into working for you is not. Stage 3b: and she
         // remembers it
         if (dungeonreason == DUNGEON_GIRLKIDNAPPED) law::kidnapped(*girl);
+        // stage 5d: the church judges a kidnapping, whoever does it
+        if (dungeonreason == DUNGEON_GIRLKIDNAPPED) church::judge_player(church::KIDNAPPING, "the girls you kidnapped");
         girl->AddMessage(NGmsg.str(), girlimagetype, eventtype);
         g_Game->dungeon().AddGirl(std::move(girl), dungeonreason);
         gang.BoostStat(STAT_INTELLIGENCE);
@@ -393,6 +397,9 @@ bool cMissionSabotage::execute_mission(sGang& gang, std::stringstream& ss)
     else ss << rival->m_Name << " have no businesses to attack.\n";
     // stage 3c: the rival remembers it, more so in its home district
     g_Game->rivals().player_sabotaged(*rival, hit_home);
+    // stage 5d: its district fears the player, and the church judges it
+    fear::in(rival->home(), fear::SABOTAGE);
+    church::judge_player(church::SABOTAGE, "your sabotage");
 
     if (rival->m_Gold > 0)
     {
@@ -498,6 +505,64 @@ bool cMissionSabotage::execute_mission(sGang& gang, std::stringstream& ss)
     return true;
 }
 
+cMissionCaptureRivalGirl::cMissionCaptureRivalGirl() : IGangMission("Capture girl", true, false)
+{
+}
+
+bool cMissionCaptureRivalGirl::execute_mission(sGang& gang, std::stringstream& ss)
+{
+    // stage 5c: the girl the player chose among a rival's girls
+    const std::string name = gang.m_TargetName.empty() ? std::string("the girl") : gang.m_TargetName;
+    auto give_up = [&](const std::string& why) {
+        gang.m_MissionID = MISS_GUARDING;
+        gang.m_TargetGirl = 0;
+        gang.m_TargetLot.clear();
+        gang.m_TargetName.clear();
+        ss << why << " They go back to guarding.";
+        gang.AddMessage(ss.str());
+        return false;
+    };
+    ss << "Gang   " << gang.name() << "   goes for " << name << ".\n \n";
+    cRival* rival = g_Game->rivals().rival_on(gang.m_TargetLot);
+    sGirl* girl = rival ? rival->m_Girls.find_by_id(gang.m_TargetGirl) : nullptr;
+    if (!girl) return give_up(name + " is no longer where she was.");
+    if (cRivalManager::spared(*rival)) return give_up("You gave " + rival->m_Name + " your word.");
+
+    // the guard of the house defends her
+    sGang guard = gang_manager().GetTempGang(rival->m_Power);
+    guard.give_potions(10);
+    ss << "Your men break into " << rival->m_BrothelName << " for " << name << ".\n";
+    if (GangBrawl(gang, guard) != EFightResult::VICTORY)
+    {
+        if (gang.m_Num > 0)
+        {
+            ss << "The guard of the house drives them off. They will try again next week.";
+            gang.AddMessage(ss.str(), EVENT_DANGER);
+        }
+        return false;
+    }
+    auto taken = g_Game->rivals().girl_captured(*rival, *girl);
+    if (!taken) return give_up(name + " was not there.");
+    // she is taken by force: a crime if the law protects her, and she does not like it
+    taken->add_temporary_trait(traits::KIDNAPPED, 10 + g_Dice % 11);
+    taken->happiness(-30);
+    law::kidnapped(*taken);
+    // stage 5d: the rival's district fears the player, and the church judges a kidnapping
+    fear::in(rival->home(), fear::CAPTURE);
+    church::judge_player(church::KIDNAPPING, "the girls you kidnapped");
+    taken->AddMessage(name + " was dragged from " + rival->m_BrothelName + " by " + gang.name() + ".",
+                      EImageBaseType::PROFILE, EVENT_GANG);
+    g_Game->dungeon().AddGirl(std::move(taken), DUNGEON_GIRLKIDNAPPED);
+    gang.BoostSkill(SKILL_COMBAT, 1);
+    ss << "They beat the guard and take " << name << " to your dungeon. " << rival->m_Name << " will want revenge.";
+    gang.m_MissionID = MISS_GUARDING;
+    gang.m_TargetGirl = 0;
+    gang.m_TargetLot.clear();
+    gang.m_TargetName.clear();
+    gang.AddMessage(ss.str());
+    return true;
+}
+
 cMissionRecapture::cMissionRecapture() : IGangMission("Recapture", true, true)
 {
 }
@@ -575,7 +640,8 @@ bool cMissionExtortion::execute_mission(sGang& gang, std::stringstream& ss)
     // stage 3c: the gangs extort in the district that the player chose on the town map
     const districts::EDistrict district = gang_manager().extortion_target();
     const std::string where = districts::in(district);
-    g_Game->player().disposition(-1);    g_Game->player().customerfear(1);
+    // stage 5d: a week of extortion makes the district fear the player
+    g_Game->player().disposition(-1);    fear::in(district, fear::EXTORTION);
     g_Game->player().suspicion(districts::extortion_suspicion(district), "extortion");
     ss << "Gang   " << gang.name() << "   is capturing territory " << where << ".\n \n";
 
@@ -595,7 +661,6 @@ bool cMissionExtortion::execute_mission(sGang& gang, std::stringstream& ss)
             if (g_Dice.percent(gang.charisma() / 2))                // convince
             {
                 uncontrolled--; n++;
-                g_Game->player().customerfear(-1);
             }
             else if (g_Dice.percent(gang.intelligence() / 2))        // outwit
             {
@@ -606,10 +671,16 @@ bool cMissionExtortion::execute_mission(sGang& gang, std::stringstream& ss)
             {
                 uncontrolled--; n++;
                 g_Game->player().disposition(-1);
-                g_Game->player().customerfear(2);
             }
         }
 
+        // stage 5d: where the player is feared, one more owner gives in without a word
+        if (n > 0 && uncontrolled > 0 && fear::extortion_bonus(district) > 0)
+        {
+            const int more = std::min(uncontrolled, fear::extortion_bonus(district));
+            uncontrolled -= more; n += more;
+            ss << "The owners " << where << " fear you: " << more << " more give" << (more == 1 ? "s" : "") << " in. ";
+        }
         if (n == 0) ss << "They fail to gain any more neutral territories.";
         else
         {
@@ -672,6 +743,8 @@ bool cMissionExtortion::execute_mission(sGang& gang, std::stringstream& ss)
                 trycount += g_Dice % 5;
             }
 
+            // stage 5d: where the player is feared, the rival's men give up one more
+            trycount += fear::extortion_bonus(district);
             int& theirs = districts::at(rival->m_Businesses, district);
             while (trycount > 0 && theirs > 0)
             {
@@ -727,7 +800,7 @@ bool cMissionPettyTheft::execute_mission(sGang& gang, std::stringstream& ss)
 {
     ss << "Gang   " << gang.name() << "   is performing petty theft.\n \n";
     g_Game->player().disposition(-1);
-    g_Game->player().customerfear(1);
+    fear::in_seat(1);
     g_Game->player().suspicion(1, "petty theft");
 
     int startnum = gang.m_Num;
@@ -1217,8 +1290,8 @@ bool cMissionService::execute_mission(sGang& gang, std::stringstream& ss)
     if (dirt > 0)    { ss << "\nFilthiness - " << dirt; }
     if (beasts > 0)    { ss << "\nBeasts +" << beasts; }
     if (susp > 0)    { g_Game->player().suspicion(-susp);                        ss << "\nSuspicion -" << susp; }
-    // customer fear does nothing yet (stage 1 hides it; it will become the fear of districts, customers and rivals)
-    if (fear > 0)    { g_Game->player().customerfear(-fear); }
+    // stage 5d: helping out calms the district where the player holds the most businesses
+    if (fear > 0)    { ::fear::in_seat(-fear); }
     if (disp > 0)    { g_Game->player().disposition(disp);                    ss << "\nDisposition +" << disp; }
     if (serv > 0)    { gang.AdjustGangSkill(SKILL_SERVICE, serv);        ss << "\nService +" << serv; }
     if (cha > 0)    { gang.AdjustGangStat(STAT_CHARISMA, cha);            ss << "\nCharisma +" << cha; }

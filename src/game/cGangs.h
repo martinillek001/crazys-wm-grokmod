@@ -19,6 +19,7 @@
 
 #pragma once
 
+#include <cstdint>
 #include <string>
 #include <vector>
 #include <memory>
@@ -114,6 +115,10 @@ public:
     bool m_Combat = false;    // is true when gang has seen combat in the last week
 
     int m_MedicalCost = 0;      // If the members of the gang have been hurt, this is what you need to pay the doctors to heal them
+    // stage 5c: the girl that the gang goes for on MISS_CAPTURE_RIVAL_GIRL, and the lot of the rival's house
+    std::string m_TargetLot;
+    std::uint64_t m_TargetGirl = 0;
+    std::string m_TargetName;   ///< her name, for the gangs screen
 private:
     std::string m_Name;
 

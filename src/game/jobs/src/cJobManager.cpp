@@ -18,6 +18,7 @@
  */
 #include <algorithm>
 #include "cJobManager.h"
+#include "Fear.h"
 #include "buildings/cBuilding.h"
 #include "buildings/queries.h"
 #include "character/cCustomers.h"
@@ -786,7 +787,7 @@ bool cJobManager::security_stops_rape(sGirl& girl, sGang *enemy_gang, int day_ni
                     custgirl->enjoyment(EActivity::FUCKING, -(g_Dice % 50 + 20));
                     g_Game->player().suspicion(g_Dice % 10, "locked-up customers");
                     g_Game->player().disposition(-(g_Dice % 10));
-                    g_Game->player().customerfear(g_Dice % 10);
+                    if (girl.m_Building) fear::at_building(*girl.m_Building, g_Dice % 10);
 
                     // `J` do all the messages
                     SGmsg << custgirl->FullName() << " was sent to your dungeon.";
@@ -816,7 +817,7 @@ bool cJobManager::security_stops_rape(sGirl& girl, sGang *enemy_gang, int day_ni
                     SGmsg << " up his ass.";
                     g_Game->player().suspicion(g_Dice % 2, "locked-up customers");
                     g_Game->player().disposition(-(g_Dice % 2));
-                    g_Game->player().customerfear(g_Dice % 3);
+                    if (girl.m_Building) fear::at_building(*girl.m_Building, g_Dice % 3);
                 }
             }
         }
@@ -1497,7 +1498,7 @@ void cJobManager::CatchGirl(sGirl& girl, std::stringstream& fuckMessage, const s
         if (g_Dice.percent(75)) custgirl->lose_trait(traits::VIRGIN);                // most of the time she will not be a virgin
         g_Game->player().suspicion(g_Dice % 10, "locked-up customers");
         g_Game->player().disposition(-(g_Dice % 10));
-        g_Game->player().customerfear(g_Dice % 10);
+        if (girl.m_Building) fear::at_building(*girl.m_Building, g_Dice % 10);
         custgirl->m_Money = 0;
 
         custgirl->AddMessage(CGmsg.str(), EImageBaseType::DEATH, EVENT_WARNING);

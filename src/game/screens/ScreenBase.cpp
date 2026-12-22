@@ -506,19 +506,6 @@ void cPrisonScreenBase::set_ids() {
     setup_callbacks();
 }
 
-cRivalGirlsScreenBase::cRivalGirlsScreenBase() : cGameWindow("rival_girls_screen.xml") { };
-
-void cRivalGirlsScreenBase::set_ids() {
-    m_BackBtn_id         = get_id("BackButton");
-    m_GirlDescription_id = get_id("GirlDescription");
-    m_GirlImage_id       = get_id("GirlImage");
-    m_GirlList_id        = get_id("GirlList");
-    m_ScreenHeader_id    = get_id("ScreenHeader");
-    m_SubHeader_id       = get_id("SubHeader");
-
-    setup_callbacks();
-}
-
 cRepertoireScreenBase::cRepertoireScreenBase() : cGameWindow("repertoire_screen.xml") { };
 
 void cRepertoireScreenBase::set_ids() {
@@ -547,6 +534,24 @@ void cRepertoireScreenBase::set_ids() {
     m_ShowCurrentBtn_id  = get_id("ShowCurrentButton");
     m_ShowNextBtn_id     = get_id("ShowNextButton");
     m_TheatreName_id     = get_id("TheatreName");
+
+    setup_callbacks();
+}
+
+cRivalGirlsScreenBase::cRivalGirlsScreenBase() : cGameWindow("rival_girls_screen.xml") { };
+
+void cRivalGirlsScreenBase::set_ids() {
+    m_BackBtn_id         = get_id("BackButton");
+    m_BuyBtn_id          = get_id("BuyButton");
+    m_DealText_id        = get_id("DealText");
+    m_GangBtn_id         = get_id("GangButton");
+    m_GirlDescription_id = get_id("GirlDescription");
+    m_GirlImage_id       = get_id("GirlImage");
+    m_GirlList_id        = get_id("GirlList");
+    m_OfferBtn_id        = get_id("OfferButton");
+    m_ScreenHeader_id    = get_id("ScreenHeader");
+    m_SubHeader_id       = get_id("SubHeader");
+    m_TargetBtn_id       = get_id("TargetButton");
 
     setup_callbacks();
 }

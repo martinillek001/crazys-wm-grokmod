@@ -4,15 +4,23 @@
 <Text       Name="SubHeader"            Text=""                             XPos="14"       YPos="54"       Width="520"     Height="24"                  FontSize="15"                   />
 <ListBox    Name="GirlList"                                                 XPos="14"       YPos="84"       Width="520"     Height="640"  FontSize="17" RowHeight="30"                 Border="1"                  Events="true"                  Multi="false"  ShowHeaders="true" HeaderDiv="true" HeaderClicksSort="true">
     <Column Name="Name"     Header="Girl"                   Offset="0"  />
-    <Column Name="Grade"    Header="Grade"                  Offset="236"  />
-    <Column Name="Status"   Header="Status"                 Offset="296"  />
-    <Column Name="Happy"    Header="Happy"                  Offset="366"  />
-    <Column Name="Earns"    Header="Earns"                  Offset="436"  />
+    <Column Name="Grade"    Header="Grade"                  Offset="196"  />
+    <Column Name="Status"   Header="Status"                 Offset="256"  />
+    <Column Name="Happy"    Header="Happy"                  Offset="322"  />
+    <Column Name="Earns"    Header="Earns"                  Offset="384"  />
+    <Column Name="Price"    Header="Price"                  Offset="446"  />
 </ListBox>
 
 <!-- The picture of the selected girl, between the list and her sheet. -->
-<Image      Name="GirlImage"            File=""                             XPos="548"      YPos="84"       Width="400"     Height="640"     />
+<Image      Name="GirlImage"            File=""                             XPos="548"      YPos="84"       Width="400"     Height="560"     />
+<!-- Stage 5c: what the rival asks for her, her chance to take an offer, or why the player cannot. -->
+<Text       Name="DealText"             Text=""                             XPos="548"      YPos="652"      Width="400"     Height="80"                  FontSize="14"                   />
 <!-- The sheet of the selected girl goes where this text is; the screen hides the text. -->
 <Text       Name="GirlDescription"      Text=""                             XPos="962"      YPos="14"       Width="624"     Height="792"                  FontSize="14"                   />
 <Button     Name="BackButton"           Label="Back" Icon="back" Style="secondary"                        XPos="14"      YPos="744"      Width="253"     Height="56"  Transparency="true" PushWindow="&lt;back&gt;"/>
+<!-- Stage 5c: where a girl the player buys or lures goes (a click picks the next of his buildings), and what he does. -->
+<Button     Name="TargetButton"         Label="To" Icon="b-brothel" Style="secondary"                  XPos="281"     YPos="744"      Width="253"     Height="56"  Transparency="true" Tooltip="Where she goes" TooltipText="A girl you buy or lure away goes to this building. Click for the next of your buildings."/>
+<Button     Name="BuyButton"            Label="Buy" Icon="buy" Style="primary"                        XPos="548"     YPos="744"      Width="128"     Height="56"  Transparency="true" Tooltip="Buy her" TooltipText="Buy the selected slave at the rival's price. A hostile rival sells you nothing, nor one at war, unless it needs the gold." Shortcut="B"/>
+<Button     Name="OfferButton"          Label="Offer" Icon="talk" Style="secondary"                        XPos="684"     YPos="744"      Width="128"     Height="56"  Transparency="true" Tooltip="Make her an offer" TooltipText="Tempt the selected free girl to work for you. You see her chance for each offer of gold first. One offer to the girls of a rival a week." Shortcut="O"/>
+<Button     Name="GangButton"           Label="Gang" Icon="chain" Style="secondary"                        XPos="820"     YPos="744"      Width="128"     Height="56"  Transparency="true" Tooltip="Send a gang for her" TooltipText="One of your gangs breaks into the house for the selected girl. It fights the guard of the house; she ends up in your dungeon, and the rival wants revenge." Shortcut="G"/>
 </Screen>

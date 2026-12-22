@@ -25,6 +25,8 @@
 #include "Moneylender.h"
 #include "CustomerDebts.h"
 #include "Factions.h"
+#include "Fear.h"
+#include "Rule.h"
 #include "Districts.h"
 #include "Patrons.h"
 #include "TownEvents.h"
@@ -137,6 +139,8 @@ void cGame::NewGame(const std::function<void(std::string)>& callback) {
     player().SetToZero();
     // stage 3b: everyone neutral, the church at half the player's disposition
     factions().reset(player().disposition());
+    // stage 5d: nobody fears the player yet
+    fear().reset();
     patrons().reset();
     town_events().reset();
 
@@ -207,6 +211,8 @@ void cGame::LoadGame(const tinyxml2::XMLElement& source, const std::function<voi
     player().LoadPlayerXML(source.FirstChildElement("Player"));
     // stage 3b: the factions (an old save gets them from the converter)
     factions().load(source.FirstChildElement("Factions"), player().disposition());
+    // stage 5d: the fear in the districts (none in an older save: its customer fear was never read)
+    fear().load(source.FirstChildElement("Fear"));
     // stage 3b: the noble patrons (none in an older save)
     patrons().load(source.FirstChildElement("Patrons"));
     // stage 3b: the events of the factions (none yet in an older save)
@@ -416,6 +422,7 @@ void cGame::SaveGame(tinyxml2::XMLElement& root) {
     moneylender().save(PushNewElement(el, "Moneylender"));
     debt_book().save(PushNewElement(el, "DebtBook"));
     factions().save(PushNewElement(el, "Factions"));
+    fear().save(PushNewElement(el, "Fear"));
     patrons().save(PushNewElement(el, "Patrons"));
     town_events().save(PushNewElement(el, "TownEvents"));
 
@@ -501,6 +508,8 @@ void cGame::NextWeek()
     factions().clear_events();
 
     g_LogFile.info("turn", "Start processing next week");
+    // stage 5d: the town as it stood, to tell the player at the end of the week what he won or lost
+    const rule::sSnapshot rule_before = rule::snapshot();
     gang_manager().GangStartOfShift();
 
     auto parallel_buildings = [&](auto&& f){
@@ -551,17 +560,7 @@ void cGame::NextWeek()
     UpdateRunaways();
 
     // Update the time
-    m_Date.day += 7;
-    if (m_Date.day > 30)
-    {
-        m_Date.day -= 30;
-        m_Date.month++;
-        if (m_Date.month > 12)
-        {
-            m_Date.month = 1;
-            m_Date.year++;
-        }
-    }
+    advance_date();
 
     // stage 2c: the suspicion is the guard's short-term attention. It falls by a tenth each week, a big racket keeps
     // it up, and above law::RAID_THRESHOLD the guard may raid you. Stage 3b: a city hall on your side buries the
@@ -668,6 +667,14 @@ void cGame::NextWeek()
     g_LogFile.info("turn", "Update Gold");
     gold().week_end();
 
+    // stage 5d: the districts he won or lost, the rivals he beat
+    for (const auto& line : rule::news(rule_before, rule::snapshot())) push_message(line, COLOR_EMPHASIS);
+    // stage 5d: the feared districts cost the player with the church and the nobility, and the fear fades a little
+    if (const int feared = fear::faction_tenths()) {
+        factions().change_tenths(factions::EFaction::CHURCH, feared, "the fear you spread");
+        factions().change_tenths(factions::EFaction::NOBILITY, feared, "the fear you spread");
+    }
+    fear().week_end();
     // stage 3b: the standings fade a little, and the town report of the week
     factions().week_end();
     // stage 3b: the town may come to the player with an event of one of the factions

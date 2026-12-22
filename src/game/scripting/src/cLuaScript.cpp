@@ -34,6 +34,8 @@
 #include "Moneylender.h"
 #include "Law.h"
 #include "Patrons.h"
+#include "cRival.h"
+#include "Fear.h"
 #include "TheatreIncidents.h"
 #include "TheatrePatrons.h"
 #include "Factions.h"
@@ -160,6 +162,22 @@ static const luaL_Reg funx [] = {
         { "PatronAnswer",                [](lua_State* L) -> int {
             int yes = luaL_checkinteger(L, 1);
             lua_pushstring(L, g_Game->patrons().answer(yes != 0).c_str());
+            return 1;
+        }},
+        // stage 5d: the player's deed makes the whole town fear him (a beaten rival executed)
+        { "SpreadFear",                  [](lua_State* L) -> int {
+            int points = luaL_checkinteger(L, 1);
+            fear::everywhere(points);
+            return 0;
+        }},
+        // stage 5c: a rival offers to buy back a girl it lost to the player
+        { "RivalBuybackText",            [](lua_State* L) -> int {
+            lua_pushstring(L, g_Game->rivals().buyback_text().c_str());
+            return 1;
+        }},
+        { "RivalBuybackAnswer",          [](lua_State* L) -> int {
+            int sell = luaL_checkinteger(L, 1);
+            lua_pushstring(L, g_Game->rivals().buyback_answer(sell != 0).c_str());
             return 1;
         }},
         // stage 4b: the patrons of the theatre

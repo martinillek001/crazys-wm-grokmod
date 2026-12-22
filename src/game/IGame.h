@@ -62,6 +62,7 @@ class cImageLookup;
 struct sMoneylender;
 struct sDebtBook;
 namespace factions { class cFactions; class cTownEvents; }
+namespace fear { class cFear; }
 namespace patrons { class cPatrons; }
 
 namespace tinyxml2
@@ -170,6 +171,8 @@ public:
     sDebtBook& debt_book();
     /// Stage 3b: the guard, the city hall, the nobility and the church, and how they stand to the player.
     factions::cFactions& factions();
+    /// Stage 5d: the fear of the player in each district.
+    fear::cFear& fear();
     /// Stage 3b: the noble patrons of the player's girls.
     patrons::cPatrons& patrons();
     /// Stage 3b: the events of the factions at the end of a week.
@@ -222,6 +225,8 @@ public:
     // time keeping
     const Date& date() const;
     unsigned int get_weeks_played() const;
+    /// The date moves on by a week (the end of `NextWeek`; tests use it to let weeks pass without the rest of it).
+    void advance_date();
 
     // prison
     cGirlPool& GetPrison()                { return *m_Prison; }
@@ -303,6 +308,7 @@ protected:
     std::unique_ptr<sMoneylender> m_Moneylender;
     std::unique_ptr<sDebtBook> m_DebtBook;
     std::unique_ptr<factions::cFactions> m_Factions;
+    std::unique_ptr<fear::cFear> m_Fear;
     std::unique_ptr<patrons::cPatrons> m_Patrons;
     std::unique_ptr<factions::cTownEvents> m_TownEvents;
 

@@ -87,6 +87,8 @@ private:
     /// Stage 3b: how the guard, the city hall, the nobility and the church stand to the player, the suspicion and the
     /// raids.
     sOfficeCard town_card();
+    /// stage 5d: how far the player is from ruling the town
+    sOfficeCard rule_card();
 
     // what the buttons do
     void open_girl(const std::shared_ptr<sGirl>& girl, cBuilding* building);

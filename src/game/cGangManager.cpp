@@ -60,6 +60,7 @@ cGangManager::cGangManager() {
     m_Missions[MISS_RECRUIT] = std::make_unique<cMissionRecruiting>();
     m_Missions[MISS_SERVICE] = std::make_unique<cMissionService>();
     m_Missions[MISS_DUNGEON] = nullptr;
+    m_Missions[MISS_CAPTURE_RIVAL_GIRL] = std::make_unique<cMissionCaptureRivalGirl>();
 }
 
 cGangManager::~cGangManager() = default;
@@ -360,6 +361,7 @@ void cGangManager::UpdateGangs()
             case MISS_TRAINING:
             case MISS_RECRUIT:
             case MISS_SERVICE:
+            case MISS_CAPTURE_RIVAL_GIRL:
                 m_Missions[currentGang->m_MissionID]->run(*currentGang);
                 break;
             default: {
@@ -553,6 +555,7 @@ bool cGangManager::losegang(const sGang& gang)
             case MISS_TRAINING:         ss << "training?";                              break;
             case MISS_RECRUIT:          ss << "recruiting?";                            break;
             case MISS_SERVICE:          ss << "helping the community.";                 break;
+            case MISS_CAPTURE_RIVAL_GIRL: ss << "trying to take a girl from a rival.";  break;
             default:                    ss << "on a mission.";                          break;
         }
         g_Game->push_message(ss.str(), COLOR_WARNING);
@@ -699,6 +702,18 @@ void cGangManager::SetMission(sGang& gang, int mission_id)
         gang.m_LastMissID = -1;
     }
     gang.m_MissionID = mission_id;
+    // stage 5c: the girl it went for is forgotten
+    gang.m_TargetGirl = 0;
+    gang.m_TargetLot.clear();
+    gang.m_TargetName.clear();
+}
+
+void cGangManager::SendForGirl(sGang& gang, const std::string& lot, std::uint64_t girl_id, const std::string& name)
+{
+    SetMission(gang, MISS_CAPTURE_RIVAL_GIRL);
+    gang.m_TargetLot = lot;
+    gang.m_TargetGirl = girl_id;
+    gang.m_TargetName = name;
 }
 
 int cGangManager::WeeklyMissionCost()

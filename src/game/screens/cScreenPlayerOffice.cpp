@@ -30,6 +30,7 @@
 #include "cRival.h"
 #include "Law.h"
 #include "Factions.h"
+#include "Rule.h"
 #include "Moneylender.h"
 #include "CustomerDebts.h"
 #include "Establishment.h"
@@ -405,6 +406,7 @@ sOfficeContent cScreenPlayerOffice::build()
     content.cards.push_back(dungeon_card());
     content.cards.push_back(player_card());
     content.cards.push_back(town_card());
+    content.cards.push_back(rule_card());
     return content;
 }
 
@@ -897,6 +899,46 @@ sOfficeCard cScreenPlayerOffice::town_card()
     card.lines.push_back(line("Raids", chance > 0 ? std::to_string(chance) + "% a week" : "none",
                               chance > 0 ? kit_color::LOSS : kit_color::TEXT_500,
                               chance > 0 ? kit_color::LOSS : kit_color::TEXT_300, why));
+    return card;
+}
+
+sOfficeCard cScreenPlayerOffice::rule_card()
+{
+    sOfficeCard card;
+    card.kicker = "Rule of the town";
+    card.icon = "town";
+    const int held = rule::districts_held();
+    const int beaten = rule::rivals_beaten();
+    const int left = rule::rivals_left();
+    if (left == 0 && beaten > 0) {
+        // the last rival is beaten: the town is his (see cRivalManager::victory_text); the districts still show
+        card.title = "The town is yours";
+        card.title_color = kit_color::GAIN;
+    } else {
+        card.title = std::to_string(held) + " of " + std::to_string(districts::COUNT) + " districts";
+        card.title_color = held > 0 ? kit_color::GAIN : kit_color::TEXT_100;
+    }
+    card.subtitle = beaten + left == 0 ? std::string("No rivals")
+                                       : std::to_string(beaten) + " of " + std::to_string(beaten + left) + " rivals beaten";
+    const int tributaries = rule::tributaries();
+    const int allies = rule::allies();
+    if (tributaries > 0) card.subtitle += DOT + plural(tributaries, "tributary", "tributaries");
+    if (allies > 0) card.subtitle += DOT + plural(allies, "ally", "allies");
+    card.tooltip = "You rule the town when you hold the majority of the businesses in each district and no rival "
+                   "keeps a brothel. A rival is beaten when you take his brothel. Tributaries pay you each week; "
+                   "allies keep the peace with you.";
+    for (auto district : districts::ALL) {
+        const bool yours = districts::player_majority(district);
+        card.lines.push_back(line(districts::name(district), rule::district_value(district),
+                                  yours ? kit_color::GAIN : kit_color::TEXT_500,
+                                  yours ? kit_color::GAIN : kit_color::TEXT_300, rule::district_text(district)));
+    }
+    // the brothels he took, with their class
+    for (const cBuilding* brothel : rule::taken_brothels()) {
+        card.lines.push_back(line(brothel->name(), establishment::class_data(brothel->brothel_class()).Name,
+                                  kit_color::BRASS, kit_color::TEXT_300,
+                                  "You took " + brothel->name() + " from a rival."));
+    }
     return card;
 }
 

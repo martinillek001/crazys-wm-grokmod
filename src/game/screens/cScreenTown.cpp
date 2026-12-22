@@ -38,6 +38,8 @@
 #include "InterfaceProcesses.h"
 #include "cGold.h"
 #include "cRival.h"
+#include "Fear.h"
+#include "Church.h"
 #include "Takeover.h"
 #include "RivalGirls.h"
 #include "cScreenRivalGirls.h"
@@ -382,6 +384,10 @@ namespace {
         add_fact("Owner", rival.m_Name);
         add_fact("Character", diplomacy::name(rival.m_Character));
         add_fact("Attitude", rival.m_Attitude.text(), attitude);
+        // stage 5d: the church judges the rivals too
+        const int church_standing = church::standing(rival);
+        add_fact("Church", church::text(rival), church_standing <= factions::HOSTILE_FROM ? GAIN
+                                               : church_standing >= factions::FAVOURABLE_FROM ? WARNING : TEXT_100);
         // stage 5a: what it does this week
         const sColor stance = rival.m_Stance == diplomacy::EStance::REVENGE ? LOSS
                             : rival.m_Stance == diplomacy::EStance::RETREAT ? GAIN : TEXT_100;
@@ -511,6 +517,10 @@ namespace {
         add_fact("Yours", std::to_string(yours) + " of " + std::to_string(size),
                  districts::player_majority(district) ? GAIN : TEXT_100);
         add_fact("Free", std::to_string(districts::free_businesses(district)));
+        // stage 5d: how much the district fears the player
+        add_fact("Your fear", std::to_string(g_Game->fear().value(district)) +
+                              (fear::feared(district) ? " (feared)" : std::string()),
+                 fear::feared(district) ? WARNING : TEXT_100);
         for (const auto& rival : g_Game->rivals().GetRivals()) {
             const int theirs = districts::at(rival->m_Businesses, district);
             if (theirs <= 0) continue;

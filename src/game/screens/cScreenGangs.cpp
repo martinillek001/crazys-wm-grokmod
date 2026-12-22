@@ -202,7 +202,8 @@ void cScreenGangs::init(bool back)
 
         Data[0]  = mk_text(gang->name());
         Data[1]  = mk_num(gang->m_Num);
-        Data[2]  = mk_text(gang_mission_choice_name(gang->m_MissionID));
+        Data[2]  = mk_text(gang->m_MissionID == MISS_CAPTURE_RIVAL_GIRL && !gang->m_TargetName.empty()
+                           ? "Taking " + gang->m_TargetName : gang_mission_choice_name(gang->m_MissionID));
         Data[3]  = mk_num(gang->weapon_level());
         Data[4]  = mk_percent(gang->m_Skills[SKILL_COMBAT]);
         Data[5]  = mk_percent(gang->m_Skills[SKILL_MAGIC]);
