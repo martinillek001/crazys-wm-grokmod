@@ -12,7 +12,8 @@ function Court()
     local options = { "\"I will pay the fine of " .. fine .. " gold.\"" }
     local actions = { 0 }
     if scapegoat ~= "" then
-        table.insert(options, "\"It was " .. scapegoat .. ". Take her.\" (she goes to prison)")
+        table.insert(options, "\"It was " .. scapegoat .. ". Take her.\" (she goes to prison; the " ..
+                "church, the nobility and the city hall will think less of you)")
         table.insert(actions, 1)
     end
     table.insert(options, "Slip the judge " .. math.floor(fine / 2) .. " gold (" .. chance .. "% he looks away)")

@@ -21,6 +21,7 @@
 #include "IGame.h"
 #include "Factions.h"
 #include "cGold.h"
+#include "cTariff.h"
 #include "buildings/cBuilding.h"
 #include "buildings/cBuildingManager.h"
 #include "character/sGirl.h"
@@ -30,12 +31,12 @@ namespace establishment {
 namespace {
     const std::array<sClassData, NUM_CLASSES> CLASSES = {{
             // stage 6b: "Dive" (was "Harbour Dive"): a dive stands in Lower Town too
-            {"Dive", 70, 25, 5, 0, 0.5, 0, 0, 1.0,
+            {"Dive", 70, 25, 5, 0, 0.5, 0, 0, 1.0, 20,
              "Labourers, dockers and sailors with little money: they do not mind the dirt, but few can pay for an "
              "expensive girl."},
-            {"Townhouse", 30, 60, 10, 8000, 1.0, 2, BATHS, 1.15,
+            {"Townhouse", 30, 60, 10, 8000, 1.0, 2, BATHS, 1.15, 40,
              "Craftsmen and merchants pay 15% more for a girl of grade D or better, and less for one below it."},
-            {"Noble Salon", 0, 40, 60, 25000, 2.0, 3, PARLOURS, 1.3,
+            {"Noble Salon", 0, 40, 60, 25000, 2.0, 3, PARLOURS, 1.3, 60,
              "The nobility pays 30% more for a girl of grade C or better and less for one below it, and hates dirt."},
     }};
 
@@ -96,6 +97,48 @@ int room_extra_cost(const cBuilding& building) {
     int cost = 0;
     for (int r = 1; r <= static_cast<int>(building.rooms_standard()); ++r) cost += ROOMS[r].RefitPerRoom;
     return cost;
+}
+
+int max_rooms(const cBuilding& building) {
+    if (building.type() == BuildingType::BROTHEL) return class_data(building.brothel_class()).MaxRooms;
+    return OTHER_MAX_ROOMS;
+}
+
+int rooms_to_build(const cBuilding& building) {
+    return std::max(0, std::min(ROOMS_STEP, max_rooms(building) - building.m_NumRooms));
+}
+
+int new_rooms_cost(const cBuilding& building) {
+    const int rooms = rooms_to_build(building);
+    return g_Game->tariff().add_room_cost(rooms) + rooms * room_extra_cost(building);
+}
+
+std::string why_not_build_rooms(const cBuilding& building) {
+    const int rooms = rooms_to_build(building);
+    if (rooms <= 0) {
+        if (building.type() != BuildingType::BROTHEL) return "No more rooms can be built here.";
+        const EClass c = building.brothel_class();
+        std::string reason = std::string("A ") + class_data(c).Name + " has at most " +
+                             std::to_string(class_data(c).MaxRooms) + " rooms.";
+        if (c != EClass::SALON) {
+            const auto& next = class_data(next_class(c));
+            reason += std::string(" A ") + next.Name + " can have " + std::to_string(next.MaxRooms) + ".";
+        }
+        return reason;
+    }
+    const int cost = new_rooms_cost(building);
+    if (!purse().afford(cost)) {
+        return "You need " + std::to_string(cost) + " gold to add " + std::to_string(rooms) + " rooms.";
+    }
+    return "";
+}
+
+bool build_rooms(cBuilding& building) {
+    if (!why_not_build_rooms(building).empty()) return false;
+    const int rooms = rooms_to_build(building);
+    if (!purse().brothel_cost(new_rooms_cost(building))) return false;
+    building.m_NumRooms += rooms;
+    return true;
 }
 
 int grade_of(double performance) {

@@ -56,6 +56,8 @@ namespace establishment {
         unsigned Needs;
         /// the guests pay this much for the same girl: they pay for the house too
         double PriceFactor;
+        /// the most rooms a brothel of this class can build (Martin, 22 December)
+        int MaxRooms;
         const char* Description;
     };
     const sClassData& class_data(EClass c);
@@ -89,6 +91,21 @@ namespace establishment {
     int refit_cost(const cBuilding& building);
     /// What a new room costs on top of the plain room (`cTariff::add_room_cost`): it is built to the standard.
     int room_extra_cost(const cBuilding& building);
+
+    /// The most rooms the building can have: for a brothel by its class, for any other building as many as a salon. Rooms
+    /// already built stay (an older save, a brothel taken over, a class lost), but no more can be built above it.
+    int max_rooms(const cBuilding& building);
+    constexpr int OTHER_MAX_ROOMS = 60;
+    /// How many rooms the player builds at once.
+    constexpr int ROOMS_STEP = 5;
+    /// How many rooms he can build now: `ROOMS_STEP`, less just below the limit, 0 at it or above.
+    int rooms_to_build(const cBuilding& building);
+    /// What these rooms cost, built to the standard of the others.
+    int new_rooms_cost(const cBuilding& building);
+    /// Why no rooms can be built now; empty if they can.
+    std::string why_not_build_rooms(const cBuilding& building);
+    /// Builds `rooms_to_build` rooms. Returns false (and changes nothing) if `why_not_build_rooms` is not empty.
+    bool build_rooms(cBuilding& building);
 
     // --- the price of a girl ----------------------------------------------------------------------------------
     /// The grade of a performance: 0 below E, 1 E, 2 D, 3 C, 4 B, 5 A, 6 S, 7 I (the curve of the job analysis).

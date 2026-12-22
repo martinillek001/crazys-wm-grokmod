@@ -337,7 +337,7 @@ TEST_CASE("stage 3a: war wages make the rival's week dearer, but not its line of
 TEST_CASE("stage 3a: a building keeps its lot, also through a save") {
     test_game::sHeadlessGame game;
     auto& building = g_Game->buildings().AddBuilding(
-            BrothelCreationData{30, 300, "Brothel2.jpg", BuildingType::BROTHEL});
+            BrothelCreationData{30, "Brothel2.jpg", BuildingType::BROTHEL});
     // without a lot, a building gets the first free one of its type
     CHECK(building.lot() == "brothel_2");
     building.set_lot("brothel_4");
@@ -349,7 +349,7 @@ TEST_CASE("stage 3a: a building keeps its lot, also through a save") {
     CHECK(g_Game->buildings().building_on("brothel_4") == &building);
     CHECK(g_Game->buildings().building_on("brothel_2") == nullptr);
     // the next brothel without a lot takes brothel_2, which is free again
-    auto& next = g_Game->buildings().AddBuilding(BrothelCreationData{25, 250, "Brothel1.jpg", BuildingType::BROTHEL});
+    auto& next = g_Game->buildings().AddBuilding(BrothelCreationData{25, "Brothel1.jpg", BuildingType::BROTHEL});
     CHECK(next.lot() == "brothel_2");
     // a rival cannot move into a lot the player has
     auto free = rivals().free_lots();

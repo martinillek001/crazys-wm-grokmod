@@ -153,6 +153,17 @@ void cWhoreJob::JobProcessing(sGirl& girl, cGirlShift& shift) const {
             shift.data().EventMessage << "Another streetwalker claimed ${name}'s corner and chased her off it; she found "
                                          "fewer customers in the side streets.\n";
         }
+        // the girls of the player on these streets share the customers there
+        const int wanted = NumCusts;
+        NumCusts = g_Game->customers().take_street_customers(districts::home_of(shift.building().lot()),
+                                                             shift.is_night_shift(), wanted);
+        if (NumCusts < wanted) {
+            shift.data().EventMessage << "Too many of your girls walk these streets: there were not enough customers "
+                                         "left for ${name}.\n";
+        }
+    } else {
+        // the brothel's girls share the guests who came this shift
+        NumCusts = std::min(NumCusts, g_Game->GetNumCustomers());
     }
 
     /*
@@ -206,10 +217,8 @@ void cWhoreJob::JobProcessing(sGirl& girl, cGirlShift& shift) const {
     }
 
     // WD: Set the limits on the Number of customers a girl can try and fuck
-    int LoopCount = std::max(NumCusts * 2, 5);
-
-    // WD: limit to number of customers left (the street has its own)
-    if (!bStreetWork && LoopCount > g_Game->GetNumCustomers()) LoopCount = g_Game->GetNumCustomers();
+    // (none if no customer is left for her)
+    int LoopCount = NumCusts > 0 ? std::max(NumCusts * 2, 5) : 0;
 
     std::array<int, NUM_SKILLS> acts{};     // how often she did each act this shift, for the practice
     sTally tally;
@@ -227,10 +236,8 @@ void cWhoreJob::JobProcessing(sGirl& girl, cGirlShift& shift) const {
     }
 
     // WD:    Reduce number of availabe customers for next whore
-    int iNum = g_Game->GetNumCustomers();        // WD: Should not happen but lets make sure
-    if (bStreetWork)            {}            // the street's customers are not the brothel's
-    else if (iNum < num_slept_with)    g_Game->customers().AdjustNumCustomers(-iNum);
-    else                        g_Game->customers().AdjustNumCustomers(-num_slept_with);
+    // (the street's customers are not the brothel's)
+    if (!bStreetWork) g_Game->customers().AdjustNumCustomers(-num_slept_with);
 
     // the street: a guard wants his "fee", and a satisfied customer tells others about her
     if (bStreetWork && num_slept_with > 0) {

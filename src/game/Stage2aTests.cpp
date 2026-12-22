@@ -336,7 +336,6 @@ namespace {
     cBuilding& add_building(const char* name) {
         auto& building = g_Game->buildings().AddBuilding(std::unique_ptr<cBuilding>(new T()));
         building.m_NumRooms = 20;
-        building.m_MaxNumRooms = 200;
         building.set_name(name);
         return building;
     }

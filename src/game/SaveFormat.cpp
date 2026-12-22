@@ -186,7 +186,6 @@ namespace {
                 casino->SetAttribute("Name", "Casino");
                 casino->SetAttribute("BackgroundImage", "Centre.jpg");
                 casino->SetAttribute("NumRooms", 20);
-                casino->SetAttribute("MaxNumRooms", 200);
                 new_child(*casino, "Girls");
             }
             auto& casino_girls = girls_of(*casino);
@@ -296,7 +295,6 @@ namespace {
                 workshop->SetAttribute("Name", "Workshop");
                 workshop->SetAttribute("BackgroundImage", "Brothel5.jpg");
                 workshop->SetAttribute("NumRooms", 20);
-                workshop->SetAttribute("MaxNumRooms", 200);
                 new_child(*workshop, "Girls");
             }
             auto& workshop_girls = girls_of(*workshop);

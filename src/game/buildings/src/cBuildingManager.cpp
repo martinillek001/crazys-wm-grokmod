@@ -241,7 +241,6 @@ cBuilding& cBuildingManager::AddBuilding(const BrothelCreationData& data)
 {
     auto building = create_building(building_type_to_str(data.type));
     building->m_NumRooms = data.rooms;
-    building->m_MaxNumRooms = data.maxrooms;
     building->set_background_image(data.background);
     return AddBuilding(std::move(building));
 }

@@ -65,18 +65,18 @@ struct static_brothel_data {
     BrothelCreationData data;
 };
 
-// the buildings the town sells: price, required # of businesses owned, starting rooms, maximum rooms
+// the buildings the town sells: price, required # of businesses owned, starting rooms
 // Stage 2a: no building needs extorted businesses any more, and the town sells no more brothels. Stage 3a: the
 // brothels of the rivals can be taken over (Takeover.h); the buildings remember their lot (TownLots.h).
 static static_brothel_data brothel_data[] = {
-        { 15000, 0, 20, 200, "Centre.jpg", BuildingType::CASINO },
-        { 10000, 0, 20, 200, "Farm.png", BuildingType::FARM },
-        { 15000, 0, 20, 200, "Arena.png", BuildingType::ARENA },
-        { 20000, 0, 20, 200, "Movies.jpg", BuildingType::THEATRE },
-        { 15000, 0, 20, 200, "Clinic.jpg", BuildingType::CLINIC },
+        { 15000, 0, 20, "Centre.jpg", BuildingType::CASINO },
+        { 10000, 0, 20, "Farm.png", BuildingType::FARM },
+        { 15000, 0, 20, "Arena.png", BuildingType::ARENA },
+        { 20000, 0, 20, "Movies.jpg", BuildingType::THEATRE },
+        { 15000, 0, 20, "Clinic.jpg", BuildingType::CLINIC },
         // stage 2a: the school and the workshop; stage 6b: on lots of their own, with placeholder art
-        { 10000, 0, 20, 200, "Brothel6.jpg", BuildingType::SCHOOL },
-        { 10000, 0, 20, 200, "Brothel5.jpg", BuildingType::WORKSHOP }
+        { 10000, 0, 20, "Brothel6.jpg", BuildingType::SCHOOL },
+        { 10000, 0, 20, "Brothel5.jpg", BuildingType::WORKSHOP }
 };
 
 namespace {
@@ -572,6 +572,7 @@ namespace {
                  data.SuspicionPercent > 100 ? "Twice as much" : (data.SuspicionPercent < 100 ? "Half as much" : "As usual"),
                  data.SuspicionPercent > 100 ? WARNING : TEXT_100);
         add_fact("Majority", std::to_string(districts::majority(district)) + " businesses");
+        add_fact("Guests for you", std::to_string(districts::guests_limit(district)) + " a shift");
         const std::string guests = guest_text(district);
         if (!guests.empty()) add_fact("Brothel guests", guests);
 
@@ -591,6 +592,10 @@ sTownLotInfo cScreenTown::lot_info(const sTownLot& lot) const
     if (info.state != ETownLotState::HIDDEN && districts::of_lot(lot.name, district)) {
         info.facts.push_back(sTownFact{"District", districts::name(district), TEXT_100});
         // stage 6b: a brothel in Upper or Lower Town gets other guests
+        if (lot.kind == ETownLotKind::BROTHEL) {
+            info.facts.push_back(sTownFact{"Most guests", std::to_string(districts::guests_limit(district)) +
+                                                          " a shift", TEXT_100});
+        }
         const std::string guests = guest_text(district);
         if (lot.kind == ETownLotKind::BROTHEL && !guests.empty()) {
             info.facts.push_back(sTownFact{"Guests", guests, TEXT_100});

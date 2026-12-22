@@ -19,9 +19,11 @@
 #ifndef __CCUSTOMERS_H
 #define __CCUSTOMERS_H
 
+#include <map>
 #include <memory>
 #include <vector>
 #include "Constants.h"
+#include "Districts.h"
 #include "ICharacter.h"
 
 class cBuilding;
@@ -68,9 +70,13 @@ public:
 
     sCustomer GetCustomer(cBuilding& brothel); // Creates a new customer.
     void ChangeCustomerBase();    // Changes customer base, it is based on how much money the player is bring into the town
+    /// The customers of this shift who are still waiting for a girl.
     int GetNumCustomers();
-    /// TODO(fix) restore the behaviour that this function was responsible for.
-    void AdjustNumCustomers(int amount) { }
+    /// A girl took some of them (a negative amount).
+    void AdjustNumCustomers(int amount);
+    /// How many of `wanted` customers a girl on the streets of the district finds this shift: the player's girls there
+    /// share what the street has (districts::street_guests_limit).
+    int take_street_customers(districts::EDistrict district, bool is_night, int wanted);
     void Add(std::unique_ptr<sCustomer> cust);
     //    int GetHappiness();    //mod
 
@@ -80,6 +86,16 @@ private:
     int m_Rich;        // percentage of rich people in the town
 
     std::vector<std::unique_ptr<sCustomer>> m_Customers;
+    int m_Waiting = 0;    // how many of them no girl has taken yet
+
+    /// What the player's brothels and his girls on the streets took of each district's guests, by day and at night.
+    struct sTaken {
+        std::map<const cBuilding*, int> Guests[2];    // by brothel, so that a new draw for it replaces the old one
+        districts::Counts Street[2]{};
+    };
+    int m_TakenWeek = -1;
+    sTaken m_Taken;
+    sTaken& taken();
 };
 
 /// Stage 2b: the casino sends some of its winners on to the brothels.

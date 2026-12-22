@@ -149,6 +149,13 @@ namespace law {
     /// the court's fine: this many weeks of the average profit, at least `COURT_MIN_FINE`
     constexpr int COURT_FINE_WEEKS = 10;
     constexpr long COURT_MIN_FINE = 2000;
+    /// ...and at most this much (Martin, 22 December: a rich player's fine grew until only a sacrifice made sense);
+    /// a death makes it `DEATH_FINE_PERCENT` percent of that
+    constexpr long COURT_MAX_FINE = 25000;
+    /// The town knows that a girl went to prison for what the player did: these standings fall on top of the sentence.
+    constexpr int SCAPEGOAT_CHURCH = -15;
+    constexpr int SCAPEGOAT_NOBILITY = -10;
+    constexpr int SCAPEGOAT_CITY_HALL = -5;
     /// a bribed judge looks away with this chance, plus half the city hall's standing (stage 3b; 5% to 95%)
     constexpr int JUDGE_BRIBE_CHANCE = 50;
     /// when the bribe fails, the court closes your biggest brothel for this many weeks

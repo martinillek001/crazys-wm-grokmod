@@ -22,13 +22,13 @@ namespace town_lots {
 namespace {
     // the rooms of the brothels on the brothel street, as the town sold them before stage 2a
     const sBrothelLot BROTHELS[] = {
-            {20, 200, "Brothel0.jpg"},
-            {25, 250, "Brothel1.jpg"},
-            {30, 300, "Brothel2.jpg"},
-            {35, 350, "Brothel3.jpg"},
-            {40, 400, "Brothel4.jpg"},
-            {50, 500, "Brothel5.jpg"},
-            {80, 600, "Brothel6.jpg"},
+            {20, "Brothel0.jpg"},
+            {25, "Brothel1.jpg"},
+            {30, "Brothel2.jpg"},
+            {35, "Brothel3.jpg"},
+            {40, "Brothel4.jpg"},
+            {50, "Brothel5.jpg"},
+            {80, "Brothel6.jpg"},
     };
 
     const std::vector<std::string>& other_lots() {

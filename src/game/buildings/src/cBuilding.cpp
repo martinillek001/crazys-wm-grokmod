@@ -110,6 +110,8 @@ void cBuilding::BeginWeek()
     m_RejectCustomersRestrict = m_RejectCustomersDisease = 0;
     m_ServedByClass[0] = m_ServedByClass[1] = m_ServedByClass[2] = 0;
     m_PriceTooHigh = m_NewDebtors = m_NewDebt = 0;
+    m_GuestsMissing[0] = m_GuestsMissing[1] = 0;
+    m_CraftCost = m_CraftWorth = 0;
 
     m_HasDoneEncounter = false;
     m_Finance.zero();
@@ -508,7 +510,6 @@ void cBuilding::save_settings_xml(tinyxml2::XMLElement& root) const
 
     root.SetAttribute("id", m_id);
     root.SetAttribute("NumRooms", m_NumRooms);
-    root.SetAttribute("MaxNumRooms", m_MaxNumRooms);
     root.SetAttribute("Fame", m_Fame);
     root.SetAttribute("Happiness", m_Happiness);
     root.SetAttribute("Filthiness", m_Filthiness);
@@ -580,9 +581,6 @@ void cBuilding::load_settings_xml(const tinyxml2::XMLElement& root)
     m_Fame = root.IntAttribute("Fame", 0);
 
     root.QueryIntAttribute("NumRooms", &tmp); m_NumRooms = tmp; tmp = 0;
-    root.QueryIntAttribute("MaxNumRooms", &tmp); m_MaxNumRooms = tmp; tmp = 0;
-    if (m_MaxNumRooms < 200)        m_MaxNumRooms = 200;
-    else if (m_MaxNumRooms > 600)    m_MaxNumRooms = 600;
 
     root.QueryBoolAttribute("Encounter", &m_HasDoneEncounter);
 }
@@ -1731,6 +1729,12 @@ int cBuilding::event_level_cap() const {
 }
 
 void cBuilding::EndWeek() {
+    // the materials are paid from your purse and the things go to your items, so the accounts show neither
+    if (m_CraftWorth > 0) {
+        AddMessage("Your girls here made things for your store this week. The materials cost you " +
+                   std::to_string(m_CraftCost) + " gold; the shop would pay about " + std::to_string(m_CraftWorth) +
+                   " gold for what they made.");
+    }
     // update the global cash
     g_Game->gold().brothel_accounts(m_Finance, m_id);
     if (m_ClosedWeeks > 0) --m_ClosedWeeks;

@@ -60,6 +60,7 @@ namespace districts {
         int RivalWeight;            ///< how much a rival wants one of its businesses, HOME_WEIGHT times as much at home
         const char* Label;          ///< the district's label on the town map
         int GuestShift;             ///< stage 6b: points of rich guests (poor if negative) its brothels get
+        int Guests;                 ///< the most guests that the player's brothels in it get in a shift
     };
     const sDistrict& data(EDistrict district);
     const char* name(EDistrict district);
@@ -69,6 +70,12 @@ namespace districts {
     bool by_key(const std::string& key, EDistrict& district);
     /// The district of a lot of the town map; false for the lots outside the walls (the farm).
     bool of_lot(const std::string& lot, EDistrict& district);
+    /// The most guests that the player's brothels in the district get in a shift, by day or at night (Martin, 22
+    /// December): however many girls he has, a district has only so many men who come. To grow further, he needs a
+    /// brothel in another district. The guests his casino sends over come on top.
+    int guests_limit(EDistrict district);
+    /// The same for his girls on the streets of the district, who find customers of their own.
+    int street_guests_limit(EDistrict district);
     /// The district whose label on the town map this is ("district_rose", ...).
     bool of_label(const std::string& lot, EDistrict& district);
     /// The district of a brothel on this lot, its owner's home district: Rose Street for a lot outside the districts

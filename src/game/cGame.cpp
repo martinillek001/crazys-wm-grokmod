@@ -28,6 +28,9 @@
 #include "Fear.h"
 #include "Rule.h"
 #include "Districts.h"
+#include "Establishment.h"
+#include "cTariff.h"
+#include "jobs/IGenericJob.h"
 #include "Patrons.h"
 #include "TownEvents.h"
 #include "sConfig.h"
@@ -1054,6 +1057,33 @@ void cGame::UpdateMarketSlaves()
                 break;
             }
         }
+    }
+
+    EnsureStarterSlave();
+}
+
+void cGame::EnsureStarterSlave() {
+    // Martin, 22 December: a game no longer depends on the luck of the first markets
+    if (get_weeks_played() >= starter_market::WEEKS) return;
+    for (int i = 0; i < GetSlaveMarket().num(); ++i) {
+        if (starter_market::suits(*GetSlaveMarket().get_girl(i))) return;
+    }
+    // about one new slave in 25 suits
+    for (int n = 0; n < starter_market::TRIES; ++n) {
+        auto girl = CreateRandomGirl(SpawnReason::SLAVE_MARKET);
+        if (girl && starter_market::suits(*girl)) {
+            GetSlaveMarket().AddGirl(girl);
+            return;
+        }
+    }
+    g_LogFile.warning("game", "Found no girl for the slave market that suits a beginner.");
+}
+
+namespace starter_market {
+    bool suits(sGirl& girl) {
+        return g_Game->tariff().slave_buy_price(girl) <= MAX_PRICE && girl.obedience() >= MIN_OBEDIENCE &&
+               establishment::grade_of(g_Game->job_manager().get_job(JOB_WHOREBROTHEL)->GetPerformance(girl, true)) >=
+               MIN_GRADE;
     }
 }
 

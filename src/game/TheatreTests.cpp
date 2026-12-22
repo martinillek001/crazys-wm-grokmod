@@ -55,7 +55,6 @@ namespace {
     sTheatre& add_theatre(int rooms = 20) {
         auto& building = g_Game->buildings().AddBuilding(std::unique_ptr<cBuilding>(new sTheatre()));
         building.m_NumRooms = rooms;
-        building.m_MaxNumRooms = 200;
         building.set_name("Test Theatre");
         return dynamic_cast<sTheatre&>(building);
     }

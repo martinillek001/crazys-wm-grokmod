@@ -79,11 +79,9 @@ namespace {
             // Like cScreenPreparingGame::NewGame, a started game always owns a brothel and a house.
             auto& brothel = g_Game->buildings().AddBuilding(std::unique_ptr<cBuilding>(new sBrothel()));
             brothel.m_NumRooms = 20;
-            brothel.m_MaxNumRooms = 250;
             brothel.set_name("Test Brothel");
             auto& house = g_Game->buildings().AddBuilding(std::unique_ptr<cBuilding>(new sHouse()));
             house.m_NumRooms = 20;
-            house.m_MaxNumRooms = 200;
         }
 
         ~HeadlessGame() {

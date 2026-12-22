@@ -50,11 +50,10 @@ namespace town_lots {
     /// The building type of a save's building element, e.g. "Brothel" or "Theatre"; false if there is none.
     bool type_of_element(const std::string& element, BuildingType& type);
 
-    /// A brothel on a lot of the brothel street: its rooms, how far it can grow and its picture (also for the two
-    /// lots that are gone).
+    /// A brothel on a lot of the brothel street: its rooms and its picture (also for the two lots that are gone). How
+    /// far it can grow depends on its class (`establishment::max_rooms`).
     struct sBrothelLot {
         int Rooms;
-        int MaxRooms;
         const char* Background;
     };
     sBrothelLot brothel_lot(const std::string& lot);

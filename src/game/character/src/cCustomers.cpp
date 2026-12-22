@@ -232,6 +232,7 @@ sCustomer cCustomers::GetCustomer(cBuilding& brothel)
 void cCustomers::GenerateCustomers(cBuilding& brothel, bool Day0Night1)
 {
     m_Customers.clear();
+    m_Waiting = 0;
 
     // TODO Free any existing customers?
     if (brothel.num_girls() == 0) return;    // no girls, no customers
@@ -316,6 +317,29 @@ void cCustomers::GenerateCustomers(cBuilding& brothel, bool Day0Night1)
     // reach) and attract 0 to 2 below it; stage 1 of the rebuild removed that extra mechanic.
     brothel.AddMessage(ss.str());
 
+
+    // a district has only so many guests for the player's brothels in it
+    brothel.m_GuestsMissing[Day0Night1 ? 1 : 0] = 0;
+    if (brothel.type() == BuildingType::BROTHEL && num > 0) {
+        const auto district = districts::home_of(brothel.lot());
+        auto& guests = taken().Guests[Day0Night1 ? 1 : 0];
+        int left = districts::guests_limit(district);
+        for (const auto& building : g_Game->buildings().buildings()) {
+            auto theirs = guests.find(building.get());
+            if (building.get() == &brothel || theirs == guests.end()) continue;
+            if (districts::home_of(building->lot()) == district) left -= theirs->second;
+        }
+        left = std::max(0, left);
+        if (num > left) {
+            brothel.AddMessage("There are only " + std::to_string(districts::guests_limit(district)) + " guests " +
+                               districts::in(district) + " for you this " + (Day0Night1 ? "night" : "day") + ": " +
+                               std::to_string(num - left) + " fewer than your girls, your fame and your advertising "
+                               "could bring.");
+            brothel.m_GuestsMissing[Day0Night1 ? 1 : 0] = num - left;
+            num = left;
+        }
+        guests[&brothel] = num;
+    }
 
     // stage 3c: whoever holds the district of the brothel gets its guests: the player's men send them in, a rival's
     // send them away
@@ -423,6 +447,27 @@ void cCustomers::GenerateCustomers(cBuilding& brothel, bool Day0Night1)
         brothel.m_RichWinners = int(rich * casino_link::WINNER_SHARE);
     }
 
+    m_Waiting = static_cast<int>(m_Customers.size());
+}
+
+cCustomers::sTaken& cCustomers::taken() {
+    const int week = static_cast<int>(g_Game->get_weeks_played());
+    if (week != m_TakenWeek) {
+        m_TakenWeek = week;
+        m_Taken = sTaken{};
+    }
+    return m_Taken;
+}
+
+int cCustomers::take_street_customers(districts::EDistrict district, bool is_night, int wanted) {
+    int& gone = districts::at(taken().Street[is_night ? 1 : 0], district);
+    const int found = std::max(0, std::min(wanted, districts::street_guests_limit(district) - gone));
+    gone += found;
+    return found;
+}
+
+void cCustomers::AdjustNumCustomers(int amount) {
+    m_Waiting = std::max(0, m_Waiting + amount);
 }
 
 void cCustomers::ChangeCustomerBase()
@@ -439,5 +484,5 @@ void cCustomers::Add(std::unique_ptr<sCustomer> cust)
 
 int cCustomers::GetNumCustomers()
 {
-    return m_Customers.size();
+    return m_Waiting;
 }

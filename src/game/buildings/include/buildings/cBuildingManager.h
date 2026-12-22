@@ -28,7 +28,6 @@
 
 struct BrothelCreationData {
     int    rooms;
-    int maxrooms;
     std::string background;
     BuildingType type;
 };

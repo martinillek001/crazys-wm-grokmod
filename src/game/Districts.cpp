@@ -32,14 +32,14 @@ namespace {
     const sDistrict DISTRICTS[COUNT] = {
             // stage 6b: the Harbour is cut out of the Market (80 -> 70) and Lower Town (80 -> 50), so that the town
             // keeps its 250 businesses: the rivals' starts and the extortion tuned since stage 3a still hold
-            //  key        name           in                  businesses income suspicion rival weight label     guests
-            {"rose",    "Rose Street", "in Rose Street",   40,        10,    100,      2,           "district_rose",    0},
-            {"market",  "Market",      "in the Market",    70,        10,    100,      2,           "district_market",  0},
+            //  key        name           in                  businesses income suspicion rival weight label     guest shift, guests a shift
+            {"rose",    "Rose Street", "in Rose Street",   40,        10,    100,      2,           "district_rose",    0, 60},
+            {"market",  "Market",      "in the Market",    70,        10,    100,      2,           "district_market",  0, 70},
             {"upper",   "Upper Town",  "in Upper Town",    50,        20,    200,      1,           "district_upper",
-             establishment::DISTRICT_SHIFT},
+             establishment::DISTRICT_SHIFT, 50},
             {"lower",   "Lower Town",  "in Lower Town",    50,        5,     50,       2,           "district_lower",
-             -establishment::DISTRICT_SHIFT},
-            {"harbour", "Harbour",     "in the Harbour",   40,        10,    100,      2,           "district_harbour", 0},
+             -establishment::DISTRICT_SHIFT, 80},
+            {"harbour", "Harbour",     "in the Harbour",   40,        10,    100,      2,           "district_harbour", 0, 60},
     };
 
     int size(EDistrict district) { return data(district).Businesses; }
@@ -64,6 +64,12 @@ namespace {
 const sDistrict& data(EDistrict district) {
     return DISTRICTS[static_cast<int>(district)];
 }
+
+int guests_limit(EDistrict district) {
+    return data(district).Guests;
+}
+
+int street_guests_limit(EDistrict district) { return guests_limit(district) / 2; }
 
 const char* name(EDistrict district) { return data(district).Name; }
 

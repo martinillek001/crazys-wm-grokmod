@@ -50,12 +50,10 @@ namespace test_game {
             g_Game->town_events().enabled(false);
             auto& b = g_Game->buildings().AddBuilding(std::unique_ptr<cBuilding>(new sBrothel()));
             b.m_NumRooms = 20;
-            b.m_MaxNumRooms = 250;
             b.set_name("Test Brothel");
             brothel = &b;
             auto& house = g_Game->buildings().AddBuilding(std::unique_ptr<cBuilding>(new sHouse()));
             house.m_NumRooms = 20;
-            house.m_MaxNumRooms = 200;
         }
 
         ~sHeadlessGame() {
@@ -72,7 +70,6 @@ namespace test_game {
             if (!casino_) {
                 casino_ = &g_Game->buildings().AddBuilding(std::unique_ptr<cBuilding>(new sCasino()));
                 casino_->m_NumRooms = 30;
-                casino_->m_MaxNumRooms = 250;
                 casino_->set_name("Test Casino");
             }
             return *casino_;

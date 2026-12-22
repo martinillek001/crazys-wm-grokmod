@@ -38,6 +38,19 @@ namespace tinyxml2
     class XMLElement;
 }
 
+/// Martin, 22 December: in the first weeks the slave market always has one girl who is worth buying and whom a beginner
+/// can pay for, so that a game does not depend on the luck of its first markets.
+namespace starter_market {
+    constexpr int WEEKS = 4;
+    constexpr int MAX_PRICE = 1500;
+    constexpr int MIN_OBEDIENCE = 40;
+    /// her grade as a whore (establishment::grade_of): C
+    constexpr int MIN_GRADE = 3;
+    /// how many random girls are tried to find her; about one in 25 suits
+    constexpr int TRIES = 300;
+    bool suits(sGirl& girl);
+}
+
 /*!
  * \brief Collects all information about a single game.
  * \details This class manages all global objects of a single game. This includes the girls,
@@ -78,6 +91,8 @@ private:
     void UpdateRunaways();
     void UpdateUncontrolledPregnancies();
     void UpdateMarketSlaves();
+    /// In the first weeks the market always has a girl worth her price that a beginner can pay for.
+    void EnsureStarterSlave();
     void CheckRaid();
     /// A raid at high suspicion arrests half of the biggest gang on a criminal mission.
     void arrest_gang(std::stringstream& ss);
