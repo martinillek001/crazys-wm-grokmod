@@ -1,8 +1,10 @@
 """Town map background (everything except the interactive buildings) + layout data for the engine.
 
-    python town_map.py <out_dir> <samples> [px_per_m]
+    python town_map.py <out_dir> <samples> [px_per_m] [--decor]
 
-Writes <out_dir>/map_bg.png, <out_dir>/map_bg.json (camera) and <out_dir>/map_layout.json (lots).
+Writes <out_dir>/map_bg.png, <out_dir>/map_bg.json (camera) and <out_dir>/map_layout.json (lots, districts, decor).
+With --decor, houses and trees that would hide a lot become decor sprites (buildings.py house_a ... tree_d) listed in
+map_layout.json, instead of being left out.
 Interactive buildings are separate sprites (full/, lod50/, lod25/) drawn on top, sorted by "sort_y".
 Lots stay empty ground here so a brothel slot that is not bought yet simply shows grass.
 """
@@ -13,38 +15,39 @@ from lib import *  # noqa
 from mathutils import Vector
 
 # ------------------------------------------------------------------ layout (world metres; front of every lot faces -y)
-# Stage 6a: the town of five districts. Every rival brothel stands in its own district (Rose Street is the player's
-# own street), the temple stands on the market square, the workshop and the school have lots of their own, and the
+# Stage 6a: the town of five districts, about three times the area of the old one, with houses only inside the walls.
+# Every rival brothel stands in its own district (Rose Street is the player's own street), the temple stands on the
+# market square, the workshop and the school have lots of their own, the player's house is in Upper Town, and the
 # Harbour lies between the town and the river.
 LOTS = {
     # Rose Street: the Golden Rose, two more brothel lots for the player, the clinic
-    "golden_rose": (-43.0, 57.8),
-    "brothel_6": (-29.5, 57.8),
-    "brothel_7": (-16.0, 57.8),
-    "clinic": (-34.0, 29.0),
-    # Upper Town: the town hall, the theatre, the school and the Noble Salon of a rival
-    "town_hall": (21.0, 29.0),
-    "studio": (42.0, 29.5),
-    "school": (36.0, 58.0),
-    "brothel_5": (14.0, 57.8),
+    "golden_rose": (-80.0, 79.8),
+    "brothel_6": (-64.0, 79.8),
+    "brothel_7": (-38.0, 79.8),
+    "clinic": (-75.0, 39.0),
+    # Upper Town: the town hall, the theatre, the school, the player's house and the Noble Salon of a rival
+    "town_hall": (22.0, 38.5),
+    "studio": (70.0, 39.5),
+    "brothel_5": (20.0, 79.8),
+    "school": (60.0, 80.0),
+    "player_house": (85.0, 81.5),
     # Market: the temple and the bank on the square, the casino, the shop and the Townhouse of a rival
-    "temple": (16.0, 7.0),      # at the west end, so that the Harbour Dive in front does not hide it
-    "bank": (30.5, 7.0),
-    "centre": (-41.0, -2.0),
-    "shop": (-21.5, -2.0),
-    "brothel_4": (-9.8, -2.2),
+    "temple": (33.0, 3.0),
+    "bank": (16.0, 3.0),
+    "centre": (-85.0, -28.0),
+    "shop": (-64.0, -28.0),
+    "brothel_4": (-34.0, -28.2),
     # Lower Town: the city gate, the prison, the arena, the workshop and the dive of a rival
-    "city_gate": (4.0, -56.0),
-    "prison": (-41.5, -29.0),
-    "workshop": (-24.0, -32.0),
-    "brothel_2": (-10.6, -32.2),
-    "arena": (24.0, -28.0),
+    "city_gate": (0.0, -100.0),
+    "prison": (-80.0, -63.0),
+    "workshop": (-62.0, -66.0),
+    "brothel_2": (-36.0, -66.2),
+    "arena": (18.0, -62.0),
     # Harbour: the slave market and the Harbour Dive of a rival, on the quay
-    "slave_market": (48.0, -30.5),
-    "brothel_3": (44.0, -2.2),
+    "slave_market": (84.0, -64.5),
+    "brothel_3": (82.0, -28.2),
     # outside the walls
-    "player_house": (84.0, 10.0),
-    "farm": (-30.0, -80.0),
+    "farm": (-55.0, -128.0),
 }
 PLOTS = {  # plot rectangles relative to each building's origin (from buildings.py)
     "golden_rose": (-3.2, -7.8, 8.6, 2.8), "brothel_2": (-3.2, -7.8, 8.6, 2.8), "brothel_3": (-3.2, -7.8, 8.6, 2.8),
@@ -62,31 +65,46 @@ KIND = {"golden_rose": "brothel", "town_hall": "service", "bank": "service", "pr
         "player_house": "home"}
 for i in range(2, 8):
     KIND[f"brothel_{i}"] = "brothel"
-WORLD = (-70.0, -100.0, 100.0, 80.0)   # map area the camera frames
-WALL_S, WALL_N, WALL_W, WALL_E = -56.0, 72.0, -52.0, 61.0
-RIVER = (64.0, 74.0)
-HARBOUR_X = 38.0        # the Harbour lies east of this line, south of the bridge street
-QUAY = (57.5, 63.0)     # the quay street along the river, where the east wall is open
-QUAY_Y = (-52.0, 12.0)  # the open stretch of the east wall
+WORLD = (-115.0, -145.0, 135.0, 125.0)  # map area the camera frames
+WALL_S, WALL_N, WALL_W, WALL_E = -100.0, 110.0, -100.0, 100.0
+RIVER = (104.0, 118.0)
+HARBOUR_X = 70.0        # the Harbour lies east of this line, south of the bridge street
+QUAY = (96.0, 103.0)    # the quay street along the river, where the east wall is open
+QUAY_Y = (-96.0, 22.0)  # the open stretch of the east wall
+BRIDGE_Y = (24.0, 30.0)  # the bridge street, through a gate of the east wall
 # the districts as areas (x0, y0, x1, y1) and the street point where each name stands; keys as in the saves
 DISTRICTS = {
-    "rose": ((WALL_W, 14.0, 4.0, WALL_N), (-30.0, 47.0)),
-    "upper": ((4.0, 14.0, WALL_E, WALL_N), (34.0, 47.0)),
-    "market": ((WALL_W, -16.0, HARBOUR_X, 14.0), (-30.0, -13.0)),
-    "lower": ((WALL_W, WALL_S, HARBOUR_X, -16.0), (-30.0, -43.0)),
-    "harbour": ((HARBOUR_X, WALL_S, QUAY[1], 14.0), (60.2, -20.0)),
+    "rose": ((WALL_W, 24.0, 0.0, WALL_N), (-20.0, 69.0)),
+    "upper": ((0.0, 24.0, WALL_E, WALL_N), (40.0, 69.0)),
+    "market": ((WALL_W, -42.0, HARBOUR_X, 24.0), (-15.0, -39.0)),
+    "lower": ((WALL_W, WALL_S, HARBOUR_X, -42.0), (-15.0, -77.0)),
+    "harbour": ((HARBOUR_X, WALL_S, QUAY[1], 24.0), (99.5, -48.0)),
+}
+# what the houses of each district look like: house sprites with their weights, the share of trees, how dense
+DISTRICT_LOOK = {
+    "rose": ({"house_rose": 4, "house_c": 3, "house_a": 1, "house_b": 1}, .12, .85),
+    "upper": ({"villa": 5, "house_b": 2, "house_d": 1}, .40, .40),
+    "market": ({"house_a": 2, "house_b": 2, "house_d": 2, "house_e": 1}, .10, .90),
+    "lower": ({"shack": 5, "house_e": 3, "house_a": 2}, .06, .95),
+    "harbour": ({"warehouse": 5, "shack": 2, "house_e": 1}, .04, .90),
 }
 # streets inside the walls (x0, y0, x1, y1); the square is paved apart
-STREETS = [(WALL_W + 1.2, y0, WALL_E - 1.2, y1) for (y0, y1) in ((-46, -40), (-16, -10), (14, 20), (44, 50))]
+STREETS = [(WALL_W + 1.2, y0, WALL_E - 1.2, y1) for (y0, y1) in ((-80, -74), (-42, -36), BRIDGE_Y, (66, 72))]
 STREETS += [
-    (0, WALL_S + 1.2, 8, 50),               # main road from the gate
-    (-16.3, -40, -14.5, -16),               # Lower Town alley
-    (-24.2, 20, -19.2, 44),                 # Rose Street alley
-    (30.3, 20, 31.7, 44),                   # Upper Town alley
-    (QUAY[0], QUAY_Y[0] + 2, QUAY[1], 20),  # the quay
+    (-4, WALL_S + 1.2, 4, 72),                  # main road from the gate
+    (WALL_W + 1.2, -2, -4, 2),                  # Market lane west of the main road
+    (-52, -74, -48, 66),                        # western street, through Lower Town, the Market and Rose Street
+    (40, -74, 44, -42),                         # Lower Town street east of the arena
+    (46, 30, 50, 66),                           # Upper Town street
+    (-24, 72, -21, WALL_N - 1.2),               # Rose Street lane to the north wall
+    (QUAY[0], QUAY_Y[0], QUAY[1], 30),          # the quay
 ]
-SQUARE = (8.5, -10, 37.5, 14)
+SQUARE = (8, -36, 58, 14)
 ON_SQUARE = ("temple", "bank")  # they stand on the north side of the square and face it
+# the decor layer (town_map.py --decor): houses and trees that would hide a lot are kept as sprites of their own,
+# drawn in depth order with the buildings, instead of being left out. Needs the game to draw the Decor of town_map.xml.
+DECOR_LAYER = "--decor" in sys.argv
+DECOR = []   # (sprite name, x, y, footprint rect, scale)
 
 COBBLE_ST = mat_textured("cobble_street", "cobble", (0.34, 0.3, 0.26), (0.21, 0.18, 0.15), bump=.8)
 PLAZA = mat_textured("plaza", "stone", (0.5, 0.46, 0.4), (0.36, 0.33, 0.29), scale=1.5, bump=.5)
@@ -157,18 +175,33 @@ def free(x, y, r, lots_pad=3.0):
     return True
 
 
+def hides(obj, h, target):
+    """Whether an object of height h on the rectangle obj stands in front of the rectangle target and rises into its
+    picture. The camera looks along (-x, +y) at 30 deg: an object displaced (dx, dy) toward the camera hides the
+    target only above 0.816 * max(dx, dy) metres."""
+    ox0, oy0, ox1, oy1 = obj
+    tx0, ty0, tx1, ty1 = target
+    if ox1 < tx0 - .5 or oy0 > ty1 + .5:
+        return False  # the object is on the far side of the target
+    dx, dy = max(0.0, ox0 - tx1), max(0.0, ty0 - oy1)
+    return h > .816 * max(dx, dy) - .5
+
+
+# what the background holds that is tall enough to matter: (rectangle, height); and the rectangles of decor sprites
+BAKED = []
+SPRITE_RECTS = []
+
+
 def front_clear(ox0, oy0, ox1, oy1, h):
-    """Static objects are drawn before the building sprites, so nothing tall may stand in front of a lot.
-    The camera looks along (-x, +y) at 30 deg: an object displaced (dx, dy) toward the camera hides the lot
-    only above 0.816 * max(dx, dy) metres."""
-    for n in LOTS:
-        lx0, ly0, lx1, ly1 = lot_rect(n)
-        if ox1 < lx0 - .5 or oy0 > ly1 + .5:
-            continue  # object is on the far side of this lot
-        dx, dy = max(0.0, ox0 - lx1), max(0.0, ly0 - oy1)
-        if h > .816 * max(dx, dy) - .5:
-            return False
-    return True
+    """Static objects are drawn before the sprites (buildings and decor), so nothing tall may stand in front of one."""
+    obj = (ox0, oy0, ox1, oy1)
+    return not any(hides(obj, h, lot_rect(n)) for n in LOTS) and not any(hides(obj, h, r) for r in SPRITE_RECTS)
+
+
+def baked_in_front(rect):
+    """Whether something tall already in the background stands in front of rect: a sprite there would be drawn over
+    it, so no decor sprite may go there."""
+    return any(hides(b, h, rect) for (b, h) in BAKED)
 
 
 def in_frame(x, y, h=8.0, pad=6.0):
@@ -183,6 +216,7 @@ def in_frame(x, y, h=8.0, pad=6.0):
 
 def wall_x(xa, xb, y, h=7.0, t=2.2):
     box(xa, y - t / 2, 0, xb, y + t / 2, h, STONE, bevel=.03)
+    BAKED.append(((xa, y - t / 2, xb, y + t / 2), h + .75))
     merl = []
     k = xa + .3
     while k + .55 < xb:
@@ -194,6 +228,7 @@ def wall_x(xa, xb, y, h=7.0, t=2.2):
 
 def wall_y(x, ya, yb, h=7.0, t=2.2):
     box(x - t / 2, ya, 0, x + t / 2, yb, h, STONE, bevel=.03)
+    BAKED.append(((x - t / 2, ya, x + t / 2, yb), h + .75))
     merl = []
     k = ya + .3
     while k + .55 < yb:
@@ -207,14 +242,43 @@ def tower(x, y):
     """A wall tower; a lower one where a full one would hide a lot behind it, none where even that would."""
     if front_clear(x - 2.6, y - 2.6, x + 2.6, y + 2.6, 12.0):
         round_tower(x, y, 2.6, 8.0, wall=STONE, roof=ROOF_SLATE, cone=3.5, nwin=2, pennant=CLOTH)
+        BAKED.append(((x - 2.6, y - 2.6, x + 2.6, y + 2.6), 12.0))
     elif front_clear(x - 2.4, y - 2.4, x + 2.4, y + 2.4, 9.5):
         round_tower(x, y, 2.4, 6.0, wall=STONE, roof=ROOF_SLATE, cone=3.0, nwin=1, pennant=CLOTH)
+        BAKED.append(((x - 2.4, y - 2.4, x + 2.4, y + 2.4), 9.5))
     else:
         print("skip tower", x, y)
 
 
+def district_of(x, y):
+    for key, ((a, b, c, d), _) in DISTRICTS.items():
+        if a <= x < c and b <= y < d:
+            return key
+    return None
+
+
 def build_static():
     rnd = random.Random(42)
+    # the prototypes first: every bpy primitive call gets slower as the scene grows (16 s a house in the full town)
+    house_names = list(B.DECOR_HOUSES)
+    tree_names = list(B.DECOR_TREES)
+    houses = {n: make_proto((lambda n: lambda: B.decor_house(n))(n), n) for n in house_names}
+    trees = [make_proto((lambda n: lambda: B.decor_tree(n))(n), n) for n in tree_names]
+    tree_h = [B.DECOR_TREES[n][3] for n in tree_names]
+    BUSH = mat_textured("bush", "plaster", (0.08, 0.17, 0.06), (0.04, 0.09, 0.03), scale=2, bump=.6)
+
+    def bush(n, seed):
+        r = random.Random(seed)
+        for j in range(n):
+            sphere(r.uniform(-.6, .6), r.uniform(-.6, .6), .45, r.uniform(.45, .8), BUSH, sub=2, scale=(1, 1, .75))
+
+    def garden():
+        box(-1, -.9, 0, 1, .9, .12, DIRT)
+        for j in range(4):
+            box(-.85 + j * .45, -.75, .12, -.6 + j * .45, .75, .35, LEAF2)
+    # bushes and garden beds, instanced like the houses (each bpy primitive call is slow in a big scene)
+    bushes = [make_proto((lambda n, sd: lambda: bush(n, sd))(n, sd), f"bush{sd}") for (n, sd) in ((1, 1), (2, 2), (3, 3))]
+    bushes.append(make_proto(garden, "garden"))
     # ground, meadow outside the walls
     box(-400, -400, -.2, 400, 400, 0, MEADOW)
     box(WALL_W, WALL_S, -.15, WALL_E, WALL_N, .01, GRASS)
@@ -227,93 +291,77 @@ def build_static():
     for k, (x0, y0, x1, y1) in enumerate(STREETS):
         box(x0, y0, 0, x1, y1, .04 + .005 * min(k, 1), COBBLE_ST)
     box(*SQUARE[:2], 0, *SQUARE[2:], .05, PLAZA)                    # market square
-    box(WALL_E - 1.2, 14.5, 0, r0 - 1.0, 19.5, .045, COBBLE_ST)      # to the bridge
-    # roads outside
-    box(1, -400, 0, 7, WALL_S - 1.2, .03, DIRT_RD)
-    box(-18, -86, 0, 1, -82, .03, DIRT_RD)                           # lane to the farm
-    box(r1 + 1, 14.5, 0, 99, 19.5, .03, DIRT_RD)
-    box(95, -6.0, 0, 99, 14.5, .03, DIRT_RD)
-    box(80, -6.0, 0, 95, -2.0, .03, DIRT_RD)
+    by0, by1 = BRIDGE_Y
+    box(WALL_E - 1.2, by0 + .5, 0, r0 - 1.0, by1 - .5, .045, COBBLE_ST)  # to the bridge
+    # roads outside: south from the gate, a lane to the farm, east beyond the bridge
+    box(-3, -400, 0, 3, WALL_S - 1.2, .03, DIRT_RD)
+    fx0, fy0, fx1, fy1 = lot_rect("farm")
+    box(fx1, (fy0 + fy1) / 2 - 2, 0, -3, (fy0 + fy1) / 2 + 2, .03, DIRT_RD)
+    box(r1 + 1, by0 + .5, 0, 400, by1 - .5, .03, DIRT_RD)
     # bridge
-    box(r0 - 1.6, 14.2, 0, r1 + 1.6, 19.8, .9, STONE_L, bevel=.05)
-    for xp in (66.5, 71.5):
-        box(xp - .8, 14.2, -.6, xp + .8, 19.8, .9, STONE)
-    for yb in (14.2, 19.4):
+    box(r0 - 1.6, by0 + .2, 0, r1 + 1.6, by1 - .2, .9, STONE_L, bevel=.05)
+    for xp in (r0 + 3.5, r1 - 3.5):
+        box(xp - .8, by0 + .2, -.6, xp + .8, by1 - .2, .9, STONE)
+    for yb in (by0 + .2, by1 - .6):
         box(r0 - 1.6, yb, .9, r1 + 1.6, yb + .4, 1.7, STONE)
-    street_lamp(r0 - 1.4, 13.6)
-    street_lamp(r1 + 1.0, 13.6)
-    # town walls with gates and towers
+    street_lamp(r0 - 1.4, by0 - .4)
+    street_lamp(r1 + 1.0, by0 - .4)
+    # town walls with the gate and towers; the east wall is open along the Harbour, where the quay meets the river
     gx0, gx1 = lot_rect("city_gate")[0], lot_rect("city_gate")[2]
     wall_x(WALL_W, gx0, WALL_S)
     wall_x(gx1, WALL_E, WALL_S)
     wall_x(WALL_W, WALL_E, WALL_N)
     wall_y(WALL_W, WALL_S, WALL_N)
-    # the east wall is open along the Harbour, where the quay meets the river
     wall_y(WALL_E, WALL_S, QUAY_Y[0])
-    wall_y(WALL_E, 22.0, WALL_N)
-    for (tx, ty) in ((WALL_W, WALL_S), (WALL_E, WALL_S), (WALL_E, WALL_N), (WALL_W, WALL_N), (-24, WALL_S), (34, WALL_S),
-                     (WALL_W, 12), (WALL_E, 22.0), (WALL_E, 50.0), (-10, WALL_N), (30, WALL_N), (WALL_W, 40)):
+    wall_y(WALL_E, by1 + 2.0, WALL_N)
+    towers = [(WALL_W, WALL_S), (WALL_E, WALL_S), (WALL_E, WALL_N), (WALL_W, WALL_N), (WALL_E, by1 + 2.0)]
+    towers += [(x, WALL_S) for x in (-55, -25, 30, 65)] + [(x, WALL_N) for x in (-60, -20, 20, 60)]
+    towers += [(WALL_W, y) for y in (-60, -20, 20, 60)] + [(WALL_E, y) for y in (70,)]
+    for (tx, ty) in towers:
         tower(tx, ty)
     # market square: the temple and the bank face it from the north; fountain, stalls and lamps in front of them
-    fountain(23.0, -6.5, r=2.5)
-    stall(10.5, -9.3, 13.5, -7.8, CLOTH_GOLD, CLOTH)
-    stall(32.5, -9.3, 35.5, -7.8, CLOTH_BLUE, CLOTH_WHITE)
-    for (lx, ly) in ((9.2, -9.6), (37.0, -9.6)):
+    sx0, sy0, sx1, sy1 = SQUARE
+    fountain((sx0 + sx1) / 2, -22.0, r=3.0)
+    colours = ((CLOTH_GOLD, CLOTH), (CLOTH_BLUE, CLOTH_WHITE), (CLOTH_GREEN, CLOTH_GOLD), (CLOTH_PURPLE, CLOTH_WHITE))
+    for k, (x0, y0) in enumerate(((12, -33), (17, -33), (46, -33), (51, -33), (14, -24), (49, -24), (18, -15), (44, -15),
+                                  (22, -30), (40, -30))):
+        stall(x0, y0, x0 + 3.0, y0 + 1.5, *colours[k % 4])
+    for (lx, ly) in ((sx0 + .8, sy0 + .4), (sx1 - .8, sy0 + .4), (sx0 + .8, -12), (sx1 - .8, -12)):
         street_lamp(lx, ly)
     # the Harbour: piers into the river with boats, goods on the quay
-    for py in (-38.0, -20.0, -2.0):
-        box(r0 - 1.0, py - 1.1, .35, r0 + 6.5, py + 1.1, .55, WOOD)
-        for px in (r0 + 1.5, r0 + 4.0, r0 + 6.2):
+    for py in (-85.0, -60.0, -35.0, -10.0):
+        box(r0 - 1.0, py - 1.1, .35, r0 + 7.5, py + 1.1, .55, WOOD)
+        for px in (r0 + 1.5, r0 + 4.5, r0 + 7.2):
             for dy in (-1.0, 1.0):
                 cyl(px, py + dy, -.6, .7, .14, WOOD, verts=8)
-        o = box(-1.0, -3.2, -.2, 1.0, 3.2, .55, WOOD, bevel=.15)
-        o.location = (r0 + 3.5, py + 3.6, 0)
-        o.rotation_euler = (0, 0, .04 * (1 if py < -10 else -1))
-    for (bx, by) in ((60.8, -33.0), (61.6, -32.4), (60.8, -14.0), (61.8, -26.0), (60.9, 3.5), (61.7, 4.2)):
-        barrel(bx, by)
-    for (cx, cy, rot) in ((61.2, -16.5, .2), (61.6, -8.0, .6), (61.0, 6.5, .1)):
-        crate(cx, cy, .6, rot=rot)
-    # filler houses and trees: prototypes instanced many times
-    houses = [
-        make_proto(lambda: house(0, 0, 6.0, 5.0, 1, PLASTER, ROOF_RED, rise=2.6, seed=101), "h_a"),
-        make_proto(lambda: house(0, 0, 7.0, 5.5, 2, PLASTER_B, ROOF_SLATE, rise=3.0, seed=102), "h_b"),
-        make_proto(lambda: house(0, 0, 5.0, 5.0, 1, PLASTER_ROSE, ROOF, rise=2.4, seed=103), "h_c"),
-        make_proto(lambda: house(0, 0, 8.0, 6.0, 2, PLASTER, ROOF_RED, rise=3.2, seed=104), "h_d"),
-        make_proto(lambda: house(0, 0, 5.5, 4.5, 1, PLASTER_B, ROOF_RED, rise=2.4, seed=105), "h_e"),
-    ]
-    house_h = [7.4, 10.6, 7.0, 11.0, 7.0]
-    trees = [make_proto(lambda: tree(0, 0, h, r, m), f"t{k}") for k, (h, r, m) in
-             enumerate(((6.0, 2.0, LEAF), (5.0, 1.7, LEAF2), (7.0, 2.3, LEAF), (4.2, 1.5, LEAF2)))]
-    tree_h = [8.0, 6.7, 9.3, 5.7]
+        o = box(-1.1, -3.6, -.2, 1.1, 3.6, .6, WOOD, bevel=.15)
+        o.location = (r0 + 4.0, py + 4.0, 0)
+        o.rotation_euler = (0, 0, .04 * (1 if py < -40 else -1))
+    for py in (-90.0, -72.0, -48.0, -22.0, 4.0, 16.0):
+        barrel(100.6, py)
+        barrel(101.4, py + .6)
+        crate(101.0, py + 3.0, .6, rot=.3)
 
-    def put_house(x, y, k=None):
-        k = rnd.randrange(len(houses)) if k is None else k
-        w, d = ((6, 5), (7, 5.5), (5, 5), (8, 6), (5.5, 4.5))[k]
-        cx, cy = x + w / 2, y + d / 2
-        if free(cx, cy, max(w, d) / 2, 1.0) and front_clear(x, y, x + w, y + d, house_h[k]):
-            place(houses[k], x, y)
+
+    def bake_or_decor(proto, name, x, y, rect, h, rot=0.0, s=1.0):
+        """Bakes the object into the background if it hides no lot; else, with the decor layer, keeps it for a sprite
+        of its own (a sprite cannot turn, so a tree there keeps its first rotation). Returns whether it was placed."""
+        if front_clear(*rect, h):
+            place(proto, x, y, rot, s)
+            BAKED.append((rect, h * s))
+            return True
+        if DECOR_LAYER and not baked_in_front(rect):
+            DECOR.append((name, x, y, rect, s))
+            SPRITE_RECTS.append(rect)
             return True
         return False
 
-    # houses behind the brothel row, outside the west wall and east of the plaza
-    for k, x in enumerate(range(-48, 56, 9)):
-        put_house(x, 62.5, k % 5)
-    for y in range(-48, 64, 10):
-        put_house(-64, y)
-        put_house(-75, y + 4)
-    for (x, y) in ((39.5, 5.0), (48.5, 5.0)):      # warehouses on the Harbour, behind the dive
-        put_house(x, y, 3)
-    for (x, y) in ((-46, -53.5), (-37, -53.5), (18, -53.5), (28, -53.5), (44, -53.5)):
-        put_house(x, y, 4)
-    # village houses along the outer road and across the river
-    for (x, y) in ((10, -70), (10, -82), (14, -92), (12, -104), (82, -20), (90, -34), (78, 30), (88, 26)):
-        put_house(x, y)
-
-    # fill the town blocks: houses where they cannot hide a lot, else trees, else bushes and gardens
+    # fill the town blocks by district: houses of the district's look, trees, else bushes and gardens
     streets = [(x0 - .5, y0 - .5, x1 + .5, y1 + .5) for (x0, y0, x1, y1) in STREETS + [SQUARE]]
-    streets += [(WALL_E - 2, 14, RIVER[0], 20)]
+    streets += [(WALL_E - 2, by0, RIVER[0], by1)]
     taken = []
-    def clear_rect(x0, y0, x1, y1):
+
+    def clear_rect(x0, y0, x1, y1, lot_pad=2.0):
         if x0 < WALL_W + 2.0 or x1 > WALL_E - 2.0 or y0 < WALL_S + 2.0 or y1 > WALL_N - 2.0:
             return False
         for (a, b, c, d) in streets + taken:
@@ -321,87 +369,98 @@ def build_static():
                 return False
         for n in LOTS:
             a, b, c, d = lot_rect(n)
-            if x0 < c + 1.0 and x1 > a - 1.0 and y0 < d + 1.0 and y1 > b - 1.0:
+            if x0 < c + lot_pad and x1 > a - lot_pad and y0 < d + lot_pad and y1 > b - lot_pad:
                 return False
         return True
-    cands = [(x + rnd.uniform(-1, 1), y + rnd.uniform(-1, 1)) for x in range(int(WALL_W) + 3, int(WALL_E) - 3, 3)
+
+    cands = [(x + rnd.uniform(-.6, .6), y + rnd.uniform(-.6, .6)) for x in range(int(WALL_W) + 3, int(WALL_E) - 3, 3)
              for y in range(int(WALL_S) + 3, int(WALL_N) - 3, 3)]
+    count = {"houses": 0, "decor": 0, "trees": 0, "bushes": 0}
+    # first the houses, so that nothing smaller takes their room: each spot tries the district's types, largest last
     rnd.shuffle(cands)
-    BUSH = mat_textured("bush", "plaster", (0.08, 0.17, 0.06), (0.04, 0.09, 0.03), scale=2, bump=.6)
-    n_h = n_t = n_b = 0
     for (x, y) in cands:
-        k = rnd.randrange(len(houses))
-        w, d = ((6, 5), (7, 5.5), (5, 5), (8, 6), (5.5, 4.5))[k]
-        if n_h < 30 and clear_rect(x, y, x + w, y + d) and front_clear(x, y, x + w, y + d, house_h[k]):
-            place(houses[k], x, y)
-            taken.append((x - .5, y - .5, x + w + .5, y + d + .5))
-            n_h += 1
+        district = district_of(x, y)
+        if district is None:
+            continue
+        weights, tree_share, density = DISTRICT_LOOK[district]
+        if rnd.random() >= density:
+            continue
+        names = list(weights)
+        first = rnd.choices(names, weights=list(weights.values()))[0]
+        for name in [first] + sorted((n for n in names if n != first), key=lambda n: B.DECOR_HOUSES[n][0]):
+            w, d = B.DECOR_HOUSES[name][:2]
+            if clear_rect(x, y, x + w, y + d):
+                before = len(DECOR)
+                if bake_or_decor(houses[name], name, x, y, (x, y, x + w, y + d), B.DECOR_HOUSES[name][7]):
+                    taken.append((x - .6, y - .6, x + w + .6, y + d + .6))
+                    count["houses"] += 1
+                    count["decor"] += len(DECOR) - before
+                break
+    # then trees in the gaps, then bushes and garden beds
+    rnd.shuffle(cands)
+    for (x, y) in cands:
+        district = district_of(x, y)
+        if district is None:
             continue
         kt = rnd.randrange(len(trees))
-        if n_t < 70 and clear_rect(x - 2, y - 2, x + 2, y + 2) and front_clear(x - 2, y - 2, x + 2, y + 2, tree_h[kt]):
-            place(trees[kt], x, y, rnd.uniform(0, math.tau), rnd.uniform(.8, 1.1))
+        rot, sc = rnd.uniform(0, math.tau), rnd.uniform(.8, 1.1)
+        if rnd.random() < DISTRICT_LOOK[district][1] * 2 and clear_rect(x - 2, y - 2, x + 2, y + 2) and \
+                bake_or_decor(trees[kt], tree_names[kt], x, y, (x - 2, y - 2, x + 2, y + 2), tree_h[kt], rot, sc):
             taken.append((x - 2, y - 2, x + 2, y + 2))
-            n_t += 1
-            continue
-        if n_b < 120 and clear_rect(x - 1, y - 1, x + 1, y + 1) and front_clear(x - 1, y - 1, x + 1, y + 1, 1.3):
-            if rnd.random() < .7:
-                for j in range(rnd.randint(1, 3)):
-                    sphere(x + rnd.uniform(-.6, .6), y + rnd.uniform(-.6, .6), .45, rnd.uniform(.45, .8), BUSH, sub=2, scale=(1, 1, .75))
-            else:
-                box(x - 1, y - .9, 0, x + 1, y + .9, .12, DIRT)
-                for j in range(4):
-                    box(x - .85 + j * .45, y - .75, .12, x - .6 + j * .45, y + .75, .35, LEAF2)
+            count["trees"] += 1
+    for (x, y) in cands:
+        if count["bushes"] < 500 and clear_rect(x - 1, y - 1, x + 1, y + 1, 1.0) and \
+                front_clear(x - 1, y - 1, x + 1, y + 1, 1.3):
+            k = rnd.randrange(len(bushes))
+            place(bushes[k], x, y, rnd.choice((0.0, math.pi / 2)) if k == len(bushes) - 1 else rnd.uniform(0, math.tau))
             taken.append((x - 1, y - 1, x + 1, y + 1))
-            n_b += 1
-    print("fill", n_h, n_t, n_b)
-    # trees: forest beyond the frame edges, orchards, a few in the town
+            count["bushes"] += 1
+    print("fill", count)
+
+    # forest all around, outside the walls, the river, the roads and the fields
     def put_tree(x, y):
         k = rnd.randrange(len(trees))
-        if in_frame(x, y) and free(x, y, 2.2, 1.5) and front_clear(x - 2, y - 2, x + 2, y + 2, tree_h[k]):
-            place(trees[k], x + rnd.uniform(-1, 1), y + rnd.uniform(-1, 1), rnd.uniform(0, math.tau), rnd.uniform(.85, 1.2))
-
-    def forest(x0, y0, x1, y1, step=5.5, keep=lambda x, y: True):
-        y = y0
-        while y < y1:
-            x = x0 + rnd.uniform(0, step)
-            while x < x1:
-                if keep(x, y):
-                    put_tree(x, y)
-                x += step * rnd.uniform(.8, 1.25)
-            y += step * rnd.uniform(.8, 1.1)
+        x, y = x + rnd.uniform(-1, 1), y + rnd.uniform(-1, 1)
+        rot, sc = rnd.uniform(0, math.tau), rnd.uniform(.85, 1.2)
+        if in_frame(x, y) and free(x, y, 2.2, 1.5):
+            bake_or_decor(trees[k], tree_names[k], x, y, (x - 2, y - 2, x + 2, y + 2), tree_h[k], rot, sc)
 
     def out_town(x, y):
-        return not ((WALL_W - 4 < x < WALL_E + 4 and WALL_S - 4 < y < WALL_N + 4) or (RIVER[0] - 3 < x < RIVER[1] + 3)
-                    or (-1 < x < 9 and y < WALL_S) or (-66 < x < 0 and -108 < y < -62) or (74 < x < 101 and -9 < y < 22))
-    forest(-190, -60, -82, 240, keep=out_town)          # west (far side)
-    forest(-82, 72, 260, 240, keep=out_town)             # north (far side)
-    forest(104, -60, 260, 72, keep=out_town)             # east beyond the estate
-    forest(-60, -250, 260, -108, keep=out_town)          # south
-    forest(-190, -250, -60, -60, keep=out_town)
-    forest(76, -108, 104, -40, step=7.0, keep=out_town)
-    forest(12, -100, 58, -62, step=9.0, keep=lambda x, y: out_town(x, y) and not (0 < x < 9))
-    for (x, y) in ((-45, 10), (-45, 16), (-20, 10), (-2, 10), (40, 15), (52, 15), (-46, -20), (55, -45), (-30, -50), (38, -50)):
-        put_tree(x, y)
+        return not ((WALL_W - 6 < x < WALL_E + 6 and WALL_S - 6 < y < WALL_N + 6) or (RIVER[0] - 3 < x < RIVER[1] + 3)
+                    or (-6 < x < 6 and y < WALL_S) or (fx0 - 48 < x < -6 and fy0 - 30 < y < WALL_S - 6)
+                    or (RIVER[1] < x and by0 - 4 < y < by1 + 4))
+
+    # over the whole rectangle of the picture: in_frame() keeps what shows
+    y = -320.0
+    while y < 320.0:
+        x = -320.0 + rnd.uniform(0, 6)
+        while x < 320.0:
+            if out_town(x, y):
+                put_tree(x, y)
+            x += 6.0 * rnd.uniform(.8, 1.25)
+        y += 6.0 * rnd.uniform(.8, 1.1)
     # fields around the farm
-    fx0, fy0, fx1, fy1 = lot_rect("farm")
     rows = []
-    for k in range(12):
-        x = -62 + k * 1.6
-        rows.append((x, -100, -.02, x + .9, -66, .18))
+    for k in range(14):
+        x = fx0 - 40 + k * 1.6
+        rows.append((x, fy0 - 22, -.02, x + .9, WALL_S - 8, .18))
     boxes_mesh(rows, FIELD_B, "crops_a")
-    box(-63, -101, 0, -43, -65, .015, FIELD_A)
+    box(fx0 - 41, fy0 - 23, 0, fx0 - 17, WALL_S - 7, .015, FIELD_A)
     rows = []
-    for k in range(10):
-        y = -104 + k * 1.6
-        rows.append((-16, y, -.02, -1, y + .9, .2))
+    for k in range(9):
+        yy = fy0 - 20 + k * 1.6
+        rows.append((fx1 + 4, yy, -.02, -8, yy + .9, .2))
     boxes_mesh(rows, FIELD_A, "crops_b")
     # a boat further up the river
     o = box(-1.0, -3.0, -.2, 1.0, 3.0, .5, WOOD, bevel=.15)
-    o.location = (69, 40, 0)
+    o.location = ((r0 + r1) / 2, 70, 0)
     o.rotation_euler = (0, 0, -.04)
     # street lamps along the streets (sparse: each is a light)
-    for (lx, ly) in ((-40, -45.6), (-6, -45.6), (40, -45.6), (-40, -15.6), (40, -15.6), (-40, 14.4), (-2, 14.4),
-                     (10, 44.4), (-30, 44.4), (40, 44.4), (8.4, -50), (8.4, 0), (8.4, 30), (60.6, -24), (60.6, -6)):
+    lamps = []
+    for (y0, y1) in ((-80, -74), (-42, -36), BRIDGE_Y, (66, 72)):
+        lamps += [(x, y0 + .4) for x in range(-90, 95, 24)]
+    lamps += [(4.4, y) for y in range(-90, 70, 24)] + [(QUAY[0] + .4, y) for y in range(-90, 25, 20)]
+    for (lx, ly) in lamps:
         if free(lx, ly, .3, .3) and front_clear(lx - .3, ly - .3, lx + .6, ly + .3, 3.4):
             street_lamp(lx, ly)
 
@@ -430,8 +489,9 @@ def check_layout():
 
 if __name__ == "__main__":
     check_layout()
-    outdir, samples = sys.argv[1], int(sys.argv[2])
-    PX = float(sys.argv[3]) if len(sys.argv) > 3 else 20.0
+    args = [a for a in sys.argv[1:] if not a.startswith("--")]
+    outdir, samples = args[0], int(args[1])
+    PX = float(args[2]) if len(args) > 2 else 20.0
     os.makedirs(outdir, exist_ok=True)
     build_static()
     x0, y0, x1, y1 = WORLD
@@ -450,6 +510,13 @@ if __name__ == "__main__":
                    "origin_px": [round(ox, 1), round(oy, 1)],
                    "click_polygon_px": [[round(u, 1), round(v, 1)] for (u, v) in corners],
                    "sort_y": round(max(v for (_, v) in corners), 1)}
+    # the decor sprites: where each sits (its origin) and when it is drawn (the lowest corner of its footprint)
+    decor = []
+    for (name, x, y, (a, b, c, d), sc) in DECOR:
+        corners = [project(R, cam["center_local"], W, H, PX, (cx, cy, 0)) for (cx, cy) in ((a, b), (c, b), (c, d), (a, d))]
+        ox, oy = project(R, cam["center_local"], W, H, PX, (x, y, 0))
+        decor.append({"sprite": name, "origin_px": [round(ox, 1), round(oy, 1)], "scale": round(sc, 3),
+                      "sort_y": round(max(v for (_, v) in corners), 1)})
     # stage 6a: the districts as areas on the map, and where their names stand
     districts = {}
     for key, ((a, b, c, d), (lx, ly)) in DISTRICTS.items():
@@ -459,6 +526,6 @@ if __name__ == "__main__":
                           "label_px": [round(ux, 1), round(uy, 1)]}
     json.dump({"map_px_per_m": PX, "map_size_px": [W, H], "zoom_1_uses": "lod50 sprites (20 px/m)",
                "draw": "map_bg, then sprites ascending by sort_y (top-left = origin_px - sprite.anchor_px * scale), then aura layer",
-               "lots": lots, "districts": districts}, open(os.path.join(outdir, "map_layout.json"), "w"), indent=1)
+               "lots": lots, "districts": districts, "decor": decor}, open(os.path.join(outdir, "map_layout.json"), "w"), indent=1)
     print("MAP", W, H, "objects", len(S.objects))
     render()

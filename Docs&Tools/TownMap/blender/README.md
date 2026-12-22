@@ -26,28 +26,42 @@ The final sprites were rendered with 64 samples; a quick test render needs 8 to 
 
 ## The town of five districts (stage 6a)
 
-`town_map.py` lays the town out as the study of the new map decided (22 December):
+`town_map.py` lays the town out as the study of the new map decided (22 December), on about three times the area
+of the old town (walls of 200 × 210 m), with houses only inside the walls:
 
-| District | Lots |
-|---|---|
-| Rose Street | the Golden Rose, the two further brothel lots of the player (`brothel_6`, `brothel_7`), the clinic |
-| Upper Town | the town hall, the theatre (`studio`), the school, the Noble Salon of a rival (`brothel_5`) |
-| Market | the temple and the bank on the north side of the square, the casino (`centre`), the shop, the Townhouse of a rival (`brothel_4`) |
-| Lower Town | the city gate, the prison, the arena, the workshop, the dive of a rival (`brothel_2`) |
-| Harbour | the slave market and the Harbour Dive of a rival (`brothel_3`) on the quay, where the east wall opens onto the river |
+| District | Lots | Houses |
+|---|---|---|
+| Rose Street | the Golden Rose, the two further brothel lots of the player (`brothel_6`, `brothel_7`), the clinic | rose plaster, dense |
+| Upper Town | the town hall, the theatre (`studio`), the school, the player's house, the Noble Salon of a rival (`brothel_5`) | white villas, gardens and trees |
+| Market | the temple and the bank on the north side of the square, the casino (`centre`), the shop, the Townhouse of a rival (`brothel_4`) | mixed, dense |
+| Lower Town | the city gate, the prison, the arena, the workshop, the dive of a rival (`brothel_2`) | wooden shacks, densest |
+| Harbour | the slave market and the Harbour Dive of a rival (`brothel_3`) on the quay, where the east wall opens onto the river | warehouses |
 
-`DISTRICTS` holds each district as an area and the street point where its name stands; `map_layout.json` gets them as
-`districts` (outline and label in map pixels), next to the lots. `check_layout()` stops before the render if a lot
-lies on a street or on another lot.
+Outside the walls there are only the farm and its fields, the forest, the river and the roads.
 
-The temple, the workshop and the school of `buildings.py` are placeholders, built only from existing parts. This map
-is temporary: it is there to tune the rules of the five districts, and gets its final look later.
+* `DISTRICTS` holds each district as an area and the street point where its name stands; `map_layout.json` gets them
+  as `districts` (outline and label in map pixels), next to the lots. `DISTRICT_LOOK` says which houses each district
+  is built of, how dense, and how many trees it has.
+* `check_layout()` stops before the render if a lot lies on a street or on another lot.
+* **The decor layer** (`--decor`): the background is drawn under the buildings, so a house or tree baked into it must
+  not stand where it would hide a lot. With `--decor`, such a house or tree is not left out but listed in
+  `map_layout.json` as `decor` (sprite, origin, scale, sort_y); the game draws it as a sprite in depth order with the
+  buildings. The sprites are `buildings.py house_a … warehouse` and `tree_a … tree_d`. Without `--decor` the town is
+  as sparse as before.
+* The temple, the workshop and the school of `buildings.py` are placeholders, built only from existing parts. This map
+  is temporary: it is there to tune the rules of the five districts, and gets its final look later.
 
-Rendering the stage 6a set (about 25 minutes on four cores):
+Rendering the stage 6a set (about 45 minutes on four cores, mostly the background):
 
 ```
 for n in temple workshop school; do python buildings.py $n out/full/$n.png 64; done
 for n in workshop school; do python aura.py $n out/auras 24; done
-python town_map.py out/map 16 20
+for n in house_a house_b house_c house_d house_e villa shack house_rose warehouse tree_a tree_b tree_c tree_d; do
+    python buildings.py $n out/full/$n.png 32
+done
+python town_map.py out/map 16 20 --decor
 python3 compose_map.py out/map <sprite dir> <aura dir> preview.png --districts ../../../Resources/Fonts/Inter-SemiBold.ttf
 ```
+
+Every bpy primitive call gets slower as the scene grows, so `town_map.py` builds the prototypes of the houses, trees
+and bushes first and then only instances them.

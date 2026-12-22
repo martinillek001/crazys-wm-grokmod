@@ -33,20 +33,23 @@ def main(argv):
     lay = json.load(open(os.path.join(mapdir, "map_layout.json")))
     px = lay["map_px_per_m"]
     canvas = Image.open(os.path.join(mapdir, "map_bg.png")).convert("RGBA")
-    for name, lot in sorted(lay["lots"].items(), key=lambda kv: kv[1]["sort_y"]):
-        if name in STATE and STATE[name] is None:
+    # the buildings and the decor sprites (houses and trees in front of lots) in one depth order
+    items = [(lot["sort_y"], name, lot, False) for name, lot in lay["lots"].items()]
+    items += [(d["sort_y"], d["sprite"], d, True) for d in lay.get("decor", [])]
+    for _, name, lot, is_decor in sorted(items, key=lambda item: item[0]):
+        if not is_decor and name in STATE and STATE[name] is None:
             continue
         meta_path = os.path.join(sprdir, name + ".json")
         if not os.path.exists(meta_path):
             print("no sprite for", name)
             continue
         meta = json.load(open(meta_path))
-        s = px / meta["px_per_m"]
+        s = px / meta["px_per_m"] * (lot.get("scale", 1.0) if is_decor else 1.0)
         w, h = round(meta["width"] * s), round(meta["height"] * s)
         x = round(lot["origin_px"][0] - meta["anchor_px"][0] * s)
         y = round(lot["origin_px"][1] - meta["anchor_px"][1] * s)
         layers = [os.path.join(sprdir, name + ".png")]
-        if STATE.get(name):
+        if not is_decor and STATE.get(name):
             layers.append(os.path.join(auradir, "aura_" + STATE[name], name + ".png"))
         for path in layers:
             if not os.path.exists(path):

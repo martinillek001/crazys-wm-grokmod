@@ -100,13 +100,24 @@ makes the map; the game still uses the map of stage 3c until stage 6b puts the n
 * **The Blender sources of the town map are in the repository** (`Docs&Tools/TownMap/blender`, decision 6): the
   scripts that render the background, the building sprites and their auras, run with Blender's Python module
   (`pip install bpy==5.3.1`), no Blender needed. A test render of a building matches the old sprite to the pixel.
-* **The layout of five districts** (`town_map.py`): Rose Street with the Golden Rose, two further brothel lots and the
-  clinic; Upper Town with the town hall, the theatre, the school and the Noble Salon; the Market with the temple and
-  the bank on the square, the casino, the shop and the Townhouse; Lower Town with the gate, the prison, the arena, the
-  workshop and a dive; the Harbour with the slave market and the Harbour Dive on a quay where the east wall opens onto
-  the river. The districts are areas now: `map_layout.json` gets the outline and the label point of each.
+* **A larger town of five districts** (`town_map.py`, Martin's answer of 22 December: a bigger, denser town whose
+  districts look like their names, houses only inside the walls). The walls enclose about three times the old area
+  (200 × 210 m); the map picture grows to about 7400 × 3900 pixels, which the game's drag and zoom can show.
+  * Rose Street: the Golden Rose, two further brothel lots and the clinic, among rose plaster houses.
+  * Upper Town: the town hall, the theatre, the school, the player's house (moved in from across the river) and the
+    Noble Salon, among white villas, gardens and trees.
+  * The Market: the temple and the bank on the square, the casino, the shop and the Townhouse.
+  * Lower Town: the gate, the prison, the arena, the workshop and a dive, among dense wooden shacks.
+  * The Harbour: the slave market and the Harbour Dive on a quay where the east wall opens onto the river, among
+    warehouses.
+  * Outside the walls only the farm and its fields, the forest, the river and the roads.
+  * The districts are areas now: `map_layout.json` gets the outline and the label point of each.
+* **The decor layer** (`town_map.py --decor`): a house or tree that would hide a lot is no longer left out of the
+  town but listed as a sprite the game draws in depth order with the buildings. This is what lets the town be dense:
+  the old map had 6 houses inside its walls. The game learns to draw them in stage 6b.
 * **Three placeholder buildings** (`buildings.py`): the temple, the workshop and the school, made of existing parts.
-  The workshop and the school no longer stand on brothel lots.
+  The workshop and the school no longer stand on brothel lots. Four new kinds of houses (villa, shack, rose house,
+  warehouse) give the districts their look.
 * `compose_map.py` draws the preview with Pillow and, with `--districts`, the outlines and names of the districts.
 
 ## After stage 5d: Martin's answers of 22 December

@@ -1147,6 +1147,40 @@ def school():
     street_lamp(.9, -7.2)
 
 
+# ------------------------------------------------------------------ decor: the filler houses and trees of the map
+# town_map.py bakes them into the background where they hide no lot; with the decor layer, the ones that would hide a
+# lot become sprites of their own, drawn in depth order with the buildings. Origin of a house: the corner of its
+# footprint (front faces -y); origin of a tree: its trunk.
+DECOR_HOUSES = {  # name: (width, depth, floors, wall, roof, rise, seed, height)
+    "house_a": (6.0, 5.0, 1, PLASTER, ROOF_RED, 2.6, 101, 7.4),
+    "house_b": (7.0, 5.5, 2, PLASTER_B, ROOF_SLATE, 3.0, 102, 10.6),
+    "house_c": (5.0, 5.0, 1, PLASTER_ROSE, ROOF, 2.4, 103, 7.0),
+    "house_d": (8.0, 6.0, 2, PLASTER, ROOF_RED, 3.2, 104, 11.0),
+    "house_e": (5.5, 4.5, 1, PLASTER_B, ROOF_RED, 2.4, 105, 7.0),
+    # stage 6a: houses that give the districts their look
+    "villa": (9.0, 7.0, 2, WHITE_PLASTER, ROOF_SLATE, 3.2, 106, 12.0),       # Upper Town
+    "shack": (4.5, 4.0, 1, WOOD, ROOF_RED, 2.2, 107, 7.0),                   # Lower Town
+    "house_rose": (6.0, 5.0, 2, PLASTER_ROSE, ROOF, 2.8, 108, 10.6),         # Rose Street
+    "warehouse": (10.0, 7.0, 1, WOOD, ROOF_SLATE, 2.8, 109, 8.0),            # the Harbour
+}
+DECOR_TREES = {  # name: (height, crown radius, leaves, height with the crown)
+    "tree_a": (6.0, 2.0, LEAF, 8.0),
+    "tree_b": (5.0, 1.7, LEAF2, 6.7),
+    "tree_c": (7.0, 2.3, LEAF, 9.3),
+    "tree_d": (4.2, 1.5, LEAF2, 5.7),
+}
+
+
+def decor_house(name):
+    w, d, floors, wall, roof, rise, seed, _ = DECOR_HOUSES[name]
+    house(0, 0, w, d, floors, wall, roof, rise=rise, seed=seed)
+
+
+def decor_tree(name):
+    h, r, m, _ = DECOR_TREES[name]
+    tree(0, 0, h, r, m)
+
+
 BROTHEL_VARIANTS = {
     "brothel_2": dict(wall=PLASTER, roof=ROOF_RED, cloth=CLOTH_PURPLE, canopy=CLOTH_PURPLE, turret="onion", seed=31, emblem=(.7, .35, 1)),
     "brothel_3": dict(wall=PLASTER_B, roof=ROOF_SLATE, cloth=CLOTH_BLUE, canopy=CLOTH_BLUE, turret="square", seed=32, emblem=(.35, .6, 1)),
@@ -1180,6 +1214,10 @@ BUILDINGS = {
 }
 for _k, _v in BROTHEL_VARIANTS.items():
     BUILDINGS[_k] = (lambda kw: (lambda: brothel(**kw)))(_v)
+for _k in DECOR_HOUSES:
+    BUILDINGS[_k] = (lambda n: (lambda: decor_house(n)))(_k)
+for _k in DECOR_TREES:
+    BUILDINGS[_k] = (lambda n: (lambda: decor_tree(n)))(_k)
 
 if __name__ == "__main__":
     name, out, samples = sys.argv[1], sys.argv[2], int(sys.argv[3])
