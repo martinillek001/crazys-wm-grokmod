@@ -12,6 +12,7 @@ import sys, os, math, random, json
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import buildings as B
 from lib import *  # noqa
+import mathutils
 from mathutils import Vector
 
 # ------------------------------------------------------------------ layout (world metres; front of every lot faces -y)
@@ -65,10 +66,10 @@ KIND = {"golden_rose": "brothel", "town_hall": "service", "bank": "service", "pr
         "player_house": "home"}
 for i in range(2, 8):
     KIND[f"brothel_{i}"] = "brothel"
-WORLD = (-115.0, -145.0, 135.0, 125.0)  # map area the camera frames
+WORLD = (-115.0, -145.0, 180.0, 125.0)  # map area the camera frames
 WALL_S, WALL_N, WALL_W, WALL_E = -100.0, 110.0, -100.0, 100.0
-RIVER = (104.0, 118.0)
-HARBOUR_X = 70.0        # the Harbour lies east of this line, south of the bridge street
+RIVER = (104.0, 158.0)  # a broad river, as a harbour town would stand on
+HARBOUR_X = 44.0        # the Harbour lies east of this line (from the temple and the arena), south of the bridge street
 QUAY = (96.0, 103.0)    # the quay street along the river, where the east wall is open
 QUAY_Y = (-96.0, 22.0)  # the open stretch of the east wall
 BRIDGE_Y = (24.0, 30.0)  # the bridge street, through a gate of the east wall
@@ -94,12 +95,13 @@ STREETS += [
     (-4, WALL_S + 1.2, 4, 72),                  # main road from the gate
     (WALL_W + 1.2, -2, -4, 2),                  # Market lane west of the main road
     (-52, -74, -48, 66),                        # western street, through Lower Town, the Market and Rose Street
-    (40, -74, 44, -42),                         # Lower Town street east of the arena
+    (40, -74, 44, -42),                         # the street between Lower Town and the Harbour
+    (66, WALL_S + 1.2, 70, 24),                 # Harbour street, behind the quay
     (46, 30, 50, 66),                           # Upper Town street
     (-24, 72, -21, WALL_N - 1.2),               # Rose Street lane to the north wall
     (QUAY[0], QUAY_Y[0], QUAY[1], 30),          # the quay
 ]
-SQUARE = (8, -36, 58, 14)
+SQUARE = (8, -36, 43, 14)
 ON_SQUARE = ("temple", "bank")  # they stand on the north side of the square and face it
 # the decor layer (town_map.py --decor): houses and trees that would hide a lot are kept as sprites of their own,
 # drawn in depth order with the buildings, instead of being left out. Needs the game to draw the Decor of town_map.xml.
@@ -250,6 +252,27 @@ def tower(x, y):
         print("skip tower", x, y)
 
 
+def ship(x, y, rot):
+    """A river ship: hull, deck house, a mast with a furled sail; rot 0 lies along the river, pi/2 along a pier.
+    Left out where its mast would hide a lot."""
+    hx, hy = (7.5, 2.0) if abs(math.sin(rot)) > .7 else (2.0, 7.5)
+    rect = (x - hx, y - hy, x + hx, y + hy)
+    if not front_clear(*rect, 9.5):
+        return
+    parts = []
+    parts.append(box(-1.9, -7.0, -.4, 1.9, 7.0, 1.1, WOOD, bevel=.35))
+    parts.append(box(-1.7, -6.6, 1.1, 1.7, 6.6, 1.3, TIMBER))
+    parts.append(box(-1.2, 2.8, 1.3, 1.2, 5.6, 3.0, WOOD, bevel=.05))
+    parts.append(box(-1.4, 2.6, 3.0, 1.4, 5.8, 3.2, ROOF_RED))
+    parts.append(cyl(0, -.5, 1.3, 9.5, .16, WOOD, verts=10))
+    parts.append(beam((-2.6, -.5, 7.6), (2.6, -.5, 7.6), .14, WOOD))
+    parts.append(box(-2.4, -.9, 6.9, 2.4, -.1, 7.5, CLOTH_WHITE, bevel=.2))
+    place_at = mathutils.Matrix.Translation((x, y, 0)) @ mathutils.Matrix.Rotation(rot, 4, "Z")
+    for o in parts:
+        o.matrix_basis = place_at @ o.matrix_basis
+    BAKED.append((rect, 9.5))
+
+
 def district_of(x, y):
     for key, ((a, b, c, d), _) in DISTRICTS.items():
         if a <= x < c and b <= y < d:
@@ -289,10 +312,11 @@ def build_static():
         box(xb, -400, 0, xb + 1.0, 400, .45, STONE_L)
     # streets inside the walls
     for k, (x0, y0, x1, y1) in enumerate(STREETS):
-        box(x0, y0, 0, x1, y1, .04 + .005 * min(k, 1), COBBLE_ST)
+        # each street a few millimetres above the one before: two coplanar tops at a crossing shadow each other black
+        box(x0, y0, 0, x1, y1, .04 + .003 * k, COBBLE_ST)
     box(*SQUARE[:2], 0, *SQUARE[2:], .05, PLAZA)                    # market square
     by0, by1 = BRIDGE_Y
-    box(WALL_E - 1.2, by0 + .5, 0, r0 - 1.0, by1 - .5, .045, COBBLE_ST)  # to the bridge
+    box(WALL_E - 1.2, by0 + .5, 0, r0 - 1.0, by1 - .5, .035, COBBLE_ST)  # to the bridge
     # roads outside: south from the gate, a lane to the farm, east beyond the bridge
     box(-3, -400, 0, 3, WALL_S - 1.2, .03, DIRT_RD)
     fx0, fy0, fx1, fy1 = lot_rect("farm")
@@ -300,8 +324,10 @@ def build_static():
     box(r1 + 1, by0 + .5, 0, 400, by1 - .5, .03, DIRT_RD)
     # bridge
     box(r0 - 1.6, by0 + .2, 0, r1 + 1.6, by1 - .2, .9, STONE_L, bevel=.05)
-    for xp in (r0 + 3.5, r1 - 3.5):
-        box(xp - .8, by0 + .2, -.6, xp + .8, by1 - .2, .9, STONE)
+    span = r1 - r0
+    for k in range(1, int(span // 9) + 1):
+        xp = r0 + k * span / (int(span // 9) + 1)
+        box(xp - 1.0, by0 - .4, -.6, xp + 1.0, by1 + .4, .8, STONE)  # below the deck, no flicker on top
     for yb in (by0 + .2, by1 - .6):
         box(r0 - 1.6, yb, .9, r1 + 1.6, yb + .4, 1.7, STONE)
     street_lamp(r0 - 1.4, by0 - .4)
@@ -323,20 +349,25 @@ def build_static():
     sx0, sy0, sx1, sy1 = SQUARE
     fountain((sx0 + sx1) / 2, -22.0, r=3.0)
     colours = ((CLOTH_GOLD, CLOTH), (CLOTH_BLUE, CLOTH_WHITE), (CLOTH_GREEN, CLOTH_GOLD), (CLOTH_PURPLE, CLOTH_WHITE))
-    for k, (x0, y0) in enumerate(((12, -33), (17, -33), (46, -33), (51, -33), (14, -24), (49, -24), (18, -15), (44, -15),
-                                  (22, -30), (40, -30))):
+    for k, (x0, y0) in enumerate(((11, -33), (16, -33), (31, -33), (36, -33), (12, -24), (37, -24), (15, -15), (33, -15),
+                                  (20, -30), (28, -30))):
         stall(x0, y0, x0 + 3.0, y0 + 1.5, *colours[k % 4])
     for (lx, ly) in ((sx0 + .8, sy0 + .4), (sx1 - .8, sy0 + .4), (sx0 + .8, -12), (sx1 - .8, -12)):
         street_lamp(lx, ly)
-    # the Harbour: piers into the river with boats, goods on the quay
-    for py in (-85.0, -60.0, -35.0, -10.0):
-        box(r0 - 1.0, py - 1.1, .35, r0 + 7.5, py + 1.1, .55, WOOD)
-        for px in (r0 + 1.5, r0 + 4.5, r0 + 7.2):
-            for dy in (-1.0, 1.0):
-                cyl(px, py + dy, -.6, .7, .14, WOOD, verts=8)
-        o = box(-1.1, -3.6, -.2, 1.1, 3.6, .6, WOOD, bevel=.15)
-        o.location = (r0 + 4.0, py + 4.0, 0)
-        o.rotation_euler = (0, 0, .04 * (1 if py < -40 else -1))
+    # the Harbour: three long piers into the river, ships at two of them, boats at the third
+    for k, py in enumerate((-78.0, -45.0, -12.0)):
+        box(r0 - 1.0, py - 1.7, .35, r0 + 18.0, py + 1.7, .6, WOOD)
+        for px in range(int(r0) + 2, int(r0) + 18, 3):
+            for dy in (-1.6, 1.6):
+                cyl(px, py + dy, -.6, 1.0, .16, WOOD, verts=8)
+        if k < 2:
+            ship(r0 + 11.0, py + 4.3, math.pi / 2)
+        else:
+            for (bx, by) in ((r0 + 5.0, py + 3.6), (r0 + 11.0, py - 3.6)):
+                o = box(-1.1, -3.6, -.2, 1.1, 3.6, .6, WOOD, bevel=.15)
+                o.location = (bx, by, 0)
+                o.rotation_euler = (0, 0, math.pi / 2 + .05)
+    ship(r0 + span * .62, 62.0, .08)          # one under sail, upriver
     for py in (-90.0, -72.0, -48.0, -22.0, 4.0, 16.0):
         barrel(100.6, py)
         barrel(101.4, py + .6)
@@ -376,7 +407,29 @@ def build_static():
     cands = [(x + rnd.uniform(-.6, .6), y + rnd.uniform(-.6, .6)) for x in range(int(WALL_W) + 3, int(WALL_E) - 3, 3)
              for y in range(int(WALL_S) + 3, int(WALL_N) - 3, 3)]
     count = {"houses": 0, "decor": 0, "trees": 0, "bushes": 0}
-    # first the houses, so that nothing smaller takes their room: each spot tries the district's types, largest last
+    def try_house(name, x, y):
+        w, d = B.DECOR_HOUSES[name][:2]
+        if not clear_rect(x, y, x + w, y + d):
+            return None
+        before = len(DECOR)
+        if bake_or_decor(houses[name], name, x, y, (x, y, x + w, y + d), B.DECOR_HOUSES[name][7]):
+            taken.append((x - .6, y - .6, x + w + .6, y + d + .6))
+            count["houses"] += 1
+            count["decor"] += len(DECOR) - before
+        return True
+
+    # first the large types (warehouses, villas), else the small ones would leave them no room: a spot rolls the
+    # district's type, and only a large one is placed now
+    rnd.shuffle(cands)
+    for (x, y) in cands:
+        district = district_of(x, y)
+        if district is None:
+            continue
+        weights, tree_share, density = DISTRICT_LOOK[district]
+        name = rnd.choices(list(weights), weights=list(weights.values()))[0]
+        if B.DECOR_HOUSES[name][0] >= 9 and rnd.random() < density:
+            try_house(name, x, y)
+    # then the rest of the houses, so that nothing smaller takes their room: each spot tries the district's types
     rnd.shuffle(cands)
     for (x, y) in cands:
         district = district_of(x, y)
@@ -388,13 +441,7 @@ def build_static():
         names = list(weights)
         first = rnd.choices(names, weights=list(weights.values()))[0]
         for name in [first] + sorted((n for n in names if n != first), key=lambda n: B.DECOR_HOUSES[n][0]):
-            w, d = B.DECOR_HOUSES[name][:2]
-            if clear_rect(x, y, x + w, y + d):
-                before = len(DECOR)
-                if bake_or_decor(houses[name], name, x, y, (x, y, x + w, y + d), B.DECOR_HOUSES[name][7]):
-                    taken.append((x - .6, y - .6, x + w + .6, y + d + .6))
-                    count["houses"] += 1
-                    count["decor"] += len(DECOR) - before
+            if try_house(name, x, y):
                 break
     # then trees in the gaps, then bushes and garden beds
     rnd.shuffle(cands)
@@ -451,9 +498,9 @@ def build_static():
         yy = fy0 - 20 + k * 1.6
         rows.append((fx1 + 4, yy, -.02, -8, yy + .9, .2))
     boxes_mesh(rows, FIELD_A, "crops_b")
-    # a boat further up the river
+    # a boat further down the river
     o = box(-1.0, -3.0, -.2, 1.0, 3.0, .5, WOOD, bevel=.15)
-    o.location = ((r0 + r1) / 2, 70, 0)
+    o.location = (r0 + span * .3, -120, 0)
     o.rotation_euler = (0, 0, -.04)
     # street lamps along the streets (sparse: each is a light)
     lamps = []

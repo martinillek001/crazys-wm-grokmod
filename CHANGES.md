@@ -102,15 +102,18 @@ makes the map; the game still uses the map of stage 3c until stage 6b puts the n
   (`pip install bpy==5.3.1`), no Blender needed. A test render of a building matches the old sprite to the pixel.
 * **A larger town of five districts** (`town_map.py`, Martin's answer of 22 December: a bigger, denser town whose
   districts look like their names, houses only inside the walls). The walls enclose about three times the old area
-  (200 × 210 m); the map picture grows to about 7400 × 3900 pixels, which the game's drag and zoom can show.
+  (200 × 210 m); the map picture, with its broad river, grows to 8000 × 4240 pixels, which the game's drag and zoom
+  can show.
   * Rose Street: the Golden Rose, two further brothel lots and the clinic, among rose plaster houses.
   * Upper Town: the town hall, the theatre, the school, the player's house (moved in from across the river) and the
     Noble Salon, among white villas, gardens and trees.
   * The Market: the temple and the bank on the square, the casino, the shop and the Townhouse.
   * Lower Town: the gate, the prison, the arena, the workshop and a dive, among dense wooden shacks.
-  * The Harbour: the slave market and the Harbour Dive on a quay where the east wall opens onto the river, among
-    warehouses.
-  * Outside the walls only the farm and its fields, the forest, the river and the roads.
+  * The Harbour, the widest district (Martin's answer of 22 December): from the street behind the temple and the
+    arena to the quay where the east wall opens onto the river; the slave market and the Harbour Dive among warehouses
+    and shacks. Three long piers, ships at two of them.
+  * Outside the walls only the farm and its fields, the forest, the roads and a broad river (about 54 m instead of
+    14) with a long bridge on piers.
   * The districts are areas now: `map_layout.json` gets the outline and the label point of each.
 * **The decor layer** (`town_map.py --decor`): a house or tree that would hide a lot is no longer left out of the
   town but listed as a sprite the game draws in depth order with the buildings. This is what lets the town be dense:

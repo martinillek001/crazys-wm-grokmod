@@ -35,9 +35,11 @@ of the old town (walls of 200 × 210 m), with houses only inside the walls:
 | Upper Town | the town hall, the theatre (`studio`), the school, the player's house, the Noble Salon of a rival (`brothel_5`) | white villas, gardens and trees |
 | Market | the temple and the bank on the north side of the square, the casino (`centre`), the shop, the Townhouse of a rival (`brothel_4`) | mixed, dense |
 | Lower Town | the city gate, the prison, the arena, the workshop, the dive of a rival (`brothel_2`) | wooden shacks, densest |
-| Harbour | the slave market and the Harbour Dive of a rival (`brothel_3`) on the quay, where the east wall opens onto the river | warehouses |
+| Harbour | the widest district, from the street behind the temple and the arena to the quay, where the east wall opens onto the river; the slave market and the Harbour Dive of a rival (`brothel_3`) | warehouses first, shacks |
 
-Outside the walls there are only the farm and its fields, the forest, the river and the roads.
+Outside the walls there are only the farm and its fields, the forest, the roads and a broad river (about 54 m, as a
+port town would stand on) with a long bridge on piers. The Harbour has three long piers, ships at two of them; one
+more ship sails upriver. A ship is left out where its mast would hide a lot.
 
 * `DISTRICTS` holds each district as an area and the street point where its name stands; `map_layout.json` gets them
   as `districts` (outline and label in map pixels), next to the lots. `DISTRICT_LOOK` says which houses each district
@@ -48,6 +50,8 @@ Outside the walls there are only the farm and its fields, the forest, the river 
   `map_layout.json` as `decor` (sprite, origin, scale, sort_y); the game draws it as a sprite in depth order with the
   buildings. The sprites are `buildings.py house_a … warehouse` and `tree_a … tree_d`. Without `--decor` the town is
   as sparse as before.
+* The large houses (villas, warehouses) are placed in a pass of their own before the rest, else the small ones would
+  leave them no room and the Harbour would be built of shacks.
 * The temple, the workshop and the school of `buildings.py` are placeholders, built only from existing parts. This map
   is temporary: it is there to tune the rules of the five districts, and gets its final look later.
 
