@@ -1,4 +1,4 @@
-# Velvet Crown — Technical Workflow v1.0
+# Velvet Crown — Technical Workflow v1.1
 
 ## 1. Authority and operating boundaries
 
@@ -9,7 +9,7 @@ Repository: `martinillek001/crazys-wm-grokmod`. All art work stays on `art/town-
 ## 2. Resume checklist (every new thread or continuation)
 
 1. Discover the GitHub and Files capabilities available in this session; use existing authorization, request connection only if actually missing.
-2. Get current art branch HEAD and inspect the latest Art Bible, register, workflow, asset notes, commits and relevant Actions runs. Look for in-flight work before creating a duplicate render. The last user-approved phase and the next pending gate define the scope.
+2. Get current art branch HEAD and inspect the latest Art Bible, register, workflow, asset notes, commits and relevant Actions runs. Look for in-flight work before creating a duplicate render. The last user-approved phase and the next pending gate define the scope. Reconcile any newer explicit owner approval against the durable asset record; if evidence is available, commit the corrected status before proceeding. Do not treat assistant-suggested wording, silence or technical success as owner approval.
 3. Recover required references using section 3; verify identity. Recover latest build outputs using section 6.
 4. Proceed with the next authorized phase, taking technical decisions independently. Do not restart the environment or ask for previously recorded approvals.
 5. Present the actual deliverable at the applicable gate, with verified status and any blocker.
@@ -33,7 +33,7 @@ For each phase:
 - Run a genuine Blender render or applicable test, recover the output and inspect it. Do not substitute generated concept art for a render.
 - Fix routine issues autonomously. For materially different design choices, present alternatives to Martin.
 - Present actual PNG(s), relevant comparison and technical facts. Clearly distinguish source-ready, running, render-success, validated, owner-approved, archived and integrated.
-- Record approval and provenance only when supported by explicit owner statements. Mark uncertainty honestly.
+- Record approval and provenance only when supported by explicit owner statements. Mark uncertainty honestly. On receiving an explicit approval, update the asset record and any conflicting Art Bible/handoff status in the same active task, before moving to the next asset or ending the handoff; include the decision, timestamp/date, exact approved revision/run and pending separate gates. Verify the commit. If unable to write, report the exact unsaved approval and blocker rather than implying the record is current.
 
 ## 5. Blender and CI
 
@@ -62,8 +62,8 @@ For each asset record: ID, source sheet/panel/hash, version, phase status, owner
 
 ## 8. Current handoff baseline (verify live on resume)
 
-- Golden Rose Tier I visual v0.2 accepted for production validation, source `6ffe0c9`, run 51189178495. Production candidate `01f5cf4`, run 51191028919, artifact 17603956088: success reported, 992x752 full / 496x376 runtime, anchor (196.1,219.45) runtime; final approval record must be checked before calling it fully closed. Artifact originally expires 2027-01-21. Placement/occlusion in the actual game not yet verified by that run.
-- Next planned pilot: Temple. Reference LOT-A r1c2 explicitly selected. Verify latest owner instructions and any work in other threads before creating a model.
+- Golden Rose Tier I production sprite and both ownership auras APPROVED by Martin on 2026-12-22 (22:56:55 UTC). Source `6ffe0c9`, run 51189178495; production `01f5cf4`, run 51191028919, artifact 17603956088: success verified, 992x752 full / 496x376 runtime, anchor (196.1,219.45) runtime. Archived and listed in Library at `/Velvet Crown/golden-rose-tier-01-production.zip`; ZIP integrity and all 12 recorded member checksums verified. See [asset approval record](pilots/GOLDEN_ROSE_TIER_01.md). Artistic production gate closed. Artifact expires 2027-01-21; placement/occlusion and game integration remain separate pending tasks.
+- Next authorized pilot: Temple. Reference LOT-A r1c2 explicitly selected; Martin explicitly authorized start on 2026-12-22 at 23:06:44 UTC. Recover/verify/display the original reference and inspect any existing work before proceeding within the authorized phase; do not ask for the same approval again.
 - Remaining pilot sequence: R1, U1, M2, L4, H4, fountain DEC-A1, flowering tree DEC-E1, lamp DEC-A2; then modular library/test block, production, map/export and separately authorized integration.
 - This is a historical handoff snapshot, not a substitute for current status. Update per-asset records after each meaningful result.
 
