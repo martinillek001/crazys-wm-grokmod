@@ -287,7 +287,8 @@ void cRivalManager::Update(districts::Counts& player)
                 }
                 // otherwise the free businesses of a district that it likes, most of all its home
                 districts::EDistrict district = home;
-                if (contest < 0 && !go_for_player && districts::pick_for_rival(home, district))    // if there are uncontrolled businesses
+                // stage 6c: after its home, where its enemies live
+                if (contest < 0 && !go_for_player && districts::pick_for_rival(home, enemy_districts(*curr), district))    // if there are uncontrolled businesses
                 {
                     int n = g_Dice % 5 - 2;
                     if (n > 0)                    // try to take some
@@ -1260,6 +1261,27 @@ int cRivalManager::player_weight(const cRival& rival, int gangs)
         weight = rival.m_NumGangs > 0 && 2 * gangs <= rival.m_NumGangs ? weight / 2 : 0;
     }
     return weight;
+}
+
+districts::Counts cRivalManager::enemy_districts(const cRival& rival) const
+{
+    districts::Counts enemies{};
+    // the player: at war with him, out for revenge on him, or hostile to him; he lives where his brothels stand
+    const bool against_player = rival.at_war() || rival.m_Stance == diplomacy::EStance::REVENGE ||
+                                rival.m_Attitude.tier() <= factions::ETier::HOSTILE;
+    if (against_player && g_Game) {
+        for (auto& building : g_Game->buildings().buildings()) {
+            if (building->type() == BuildingType::BROTHEL) districts::at(enemies, districts::home_of(building->lot())) = 1;
+        }
+    }
+    // the player's ally and the rival it fights him with are each other's enemies
+    for (const auto& other : m_Rivals) {
+        if (other.get() == &rival) continue;
+        const bool it_fights_us = other->m_Relation == ERivalRelation::ALLIED && other->m_AllyAgainst == rival.m_Name;
+        const bool we_fight_it = rival.m_Relation == ERivalRelation::ALLIED && rival.m_AllyAgainst == other->m_Name;
+        if (it_fights_us || we_fight_it) districts::at(enemies, other->home()) = 1;
+    }
+    return enemies;
 }
 
 districts::Counts cRivalManager::reachable(const cRival& rival, const districts::Counts& player) const

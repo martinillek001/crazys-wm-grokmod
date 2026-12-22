@@ -109,6 +109,13 @@ rival 30 to 40 weeks and the salon 50 to 65. The study's lever, a garrison at ho
   wages of all its gangs for 12 weeks (`cRival::WAR_BUDGET_WEEKS`); for a gang of its garrison a month is enough.
   Before, a dive hired up to 8 gangs at war and went broke within 15 weeks, whatever the player did.
 * In peace nothing changes: all gangs go out, a storm fights the guard alone, the hiring is as before.
+* **A rival extorts at home first, then where its enemies live** (Martin, 22 December). A business of its home
+  district still weighs 3 times its district's weight (`districts::HOME_WEIGHT`); one of a district where its enemies
+  live now weighs twice (`districts::ENEMY_WEIGHT`), the rest once. Its enemies (`cRivalManager::enemy_districts`):
+  the player, in the districts of his brothels (Rose Street and every brothel he took over), if the rival is at war
+  with him, out for revenge on him or hostile to him (attitude -20 or below); and the player's ally and the rival it
+  fights with him, each in the other's home. The rivals have no attitudes to one another, so there are no other
+  enemies. A rival neutral to the player picks as before.
 
 ### Measured
 A war declared in week 1, the player with 3 gangs on sabotage and 1 on guard, 16 runs of 104 weeks
@@ -131,7 +138,20 @@ Other measurements that have a war in them (8 runs):
 Steps on the way, weakest / salon, 8 runs unless said: the garrison of the study (2, a salon 3) 19 / 47; the same
 with the girls safe behind it 24 / 60 (the salon fell in only 5 of 8 runs); the garrison fighting together with the
 guard 22 / 50, with the budget 26 / 50; a garrison of 3 for every class with the budget 33 / 52 (16 runs), 37 / 51
-in the final code. The peace-time rules are untouched, so the passive measurements of stages 3c and 5b do not change.
+in the final code. The peace-time rules are untouched, so the passive measurements of stages 3c and 5b do not change
+in what they measure; but the same test binary gives somewhat different runs from one start to the next (the reason
+is not found yet), so a business or two of difference there is noise.
+
+The enemies' districts, measured with the rule and without it in the same binary:
+* a passive year (`-tc="districts measurement*" --no-skip`, `WM_RUNS=16`) with every rival kept hostile to the
+  player all year (`HOSTILE=30`, as a player who keeps offending them): the rivals' businesses in Rose Street after a
+  year 28.1 → 33.5, a rival took the majority of Rose Street in 0 → 2 of 16 runs (on average from week 44), the most
+  one rival held there 12.7 → 14.1; elsewhere a little less (Market 56.6 → 55.2, Upper Town 30.8 → 28.9, Harbour
+  32.3 → 30.5). With the rivals neutral, as in the passive year without the switch, the rule does nothing;
+* the war measurement above, 16 runs: the weakest stormed in week 38 (37 without), the salon in 54 (51), within the
+  noise of the measurement;
+* the diplomacy measurement with an ally, 8 runs: the enemy fell in 3 of 8 runs with the rule and without; the ally
+  took 28.1 businesses (19.9 without).
 
 ### Where it falls short
 * **A war is much less dangerous for the player.** The garrison stays at home and the budget keeps the enemy's gangs
@@ -140,8 +160,12 @@ in the final code. The peace-time rules are untouched, so the passive measuremen
 * **The length of a war is steep in the budget:** while tuning, 10 weeks gave the weakest rival week 26, 12 weeks 33
   to 37, 16 weeks 49. Small changes to the rivals' economy may move it out of the study's range again.
 * **An ally no longer helps to win a war**, only to take the enemy's businesses.
-* **Rose Street stays as safe as in stage 6b** until Martin decides: rivals that want it three times as much take
-  it in 1 of 16 passive years, but then start with 21 of its 40 businesses instead of 9.
+* **Rose Street is safe from rivals that leave the player alone.** It is the player's district only through his
+  brothels: rivals go for it once they are hostile to him, and then take it in about 1 of 8 years. This rule
+  replaces the other way that was measured, rivals wanting Rose Street three times as much from the start (1 of 16
+  passive years, but with 21 of its 40 businesses at the start instead of 9).
+* **A rival's enemies are only the player and the alliance.** Rivals have no attitudes to one another; a war between
+  two rivals that the player is not part of would need them (not planned).
 
 ## Rebuild, stage 6b: the town of five districts in the game
 The second step of the study of the new map ("Velvet Crown - Studie nové mapy města"): the game now plays in the town

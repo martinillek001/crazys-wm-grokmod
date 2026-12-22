@@ -172,3 +172,93 @@ TEST_CASE("stage 6c: at war a rival hires only the gangs it can pay for a while"
     rival.m_Gold = second - 1;
     CHECK_FALSE(rival.can_hire_gang());
 }
+
+namespace {
+    /// The districts marked in `counts`, by key: "rose upper".
+    std::string marked(const districts::Counts& counts) {
+        std::string text;
+        for (districts::EDistrict d : districts::ALL) {
+            if (districts::at(counts, d) == 0) continue;
+            if (!text.empty()) text += " ";
+            text += districts::key(d);
+        }
+        return text;
+    }
+}
+
+TEST_CASE("stage 6c: where a rival's enemies live") {
+    g_Dice.seed(603u);
+    test_game::sHeadlessGame game;
+    // the player's brothels: the test brothel, on no lot (Rose Street), and one taken over on a lot in Upper Town
+    auto& taken = g_Game->buildings().AddBuilding(std::unique_ptr<cBuilding>(new sBrothel()));
+    taken.set_lot("brothel_5");
+    const std::string players = marked([] {
+        districts::Counts counts{};
+        districts::at(counts, districts::EDistrict::ROSE_STREET) = 1;
+        districts::at(counts, districts::EDistrict::UPPER_TOWN) = 1;
+        return counts;
+    }());
+    cRival& rival = rivals().CreateRival(EClass::DIVE, "brothel_2", 6000, 5, 5, 10);
+
+    SUBCASE("a neutral rival has no enemies") {
+        CHECK(marked(rivals().enemy_districts(rival)).empty());
+        rival.m_Attitude.change(-19, "test");
+        CHECK(marked(rivals().enemy_districts(rival)).empty());
+    }
+    SUBCASE("a hostile rival: the districts of the player's brothels") {
+        rival.m_Attitude.change(-20, "test");
+        REQUIRE(rival.m_Attitude.tier() == factions::ETier::HOSTILE);
+        CHECK(marked(rivals().enemy_districts(rival)) == players);
+    }
+    SUBCASE("at war, or out for revenge, whatever its attitude") {
+        rivals().declare_war(rival);
+        rival.m_Attitude.change(-rival.m_Attitude.points(), "test");
+        CHECK(marked(rivals().enemy_districts(rival)) == players);
+        rival.m_Relation = ERivalRelation::NEUTRAL;
+        rival.m_Stance = diplomacy::EStance::REVENGE;
+        CHECK(marked(rivals().enemy_districts(rival)) == players);
+    }
+    SUBCASE("the player's ally and the rival it fights with him: each other's home") {
+        cRival& ally = rivals().CreateRival(EClass::DIVE, "brothel_4", 6000, 5, 5, 10);
+        cRival& other = rivals().CreateRival(EClass::DIVE, "brothel_3", 6000, 5, 5, 10);
+        ally.m_Relation = ERivalRelation::ALLIED;
+        ally.m_AllyAgainst = rival.m_Name;
+        CHECK(marked(rivals().enemy_districts(ally)) == districts::key(rival.home()));
+        CHECK(marked(rivals().enemy_districts(rival)) == districts::key(ally.home()));
+        // a third rival is out of it
+        CHECK(marked(rivals().enemy_districts(other)).empty());
+    }
+}
+
+TEST_CASE("stage 6c: a rival goes for its home first, then for the districts of its enemies") {
+    using districts::EDistrict;
+    g_Dice.seed(604u);
+    test_game::sHeadlessGame game;
+    const EDistrict home = EDistrict::LOWER_TOWN, enemy = EDistrict::ROSE_STREET, other = EDistrict::MARKET;
+    for (EDistrict d : {home, enemy, other}) REQUIRE(districts::free_businesses(d) > 0);
+    districts::Counts enemies{};
+    districts::at(enemies, enemy) = 1;
+    districts::at(enemies, home) = 1;   // its home does not count twice
+    // the same weight for a business in each of these districts, so that only home and enemies tell them apart
+    REQUIRE(districts::data(home).RivalWeight == districts::data(enemy).RivalWeight);
+    REQUIRE(districts::data(other).RivalWeight == districts::data(enemy).RivalWeight);
+
+    const int PICKS = 6000;
+    districts::Counts with{}, without{};
+    for (int i = 0; i < PICKS; ++i) {
+        EDistrict district;
+        REQUIRE(districts::pick_for_rival(home, enemies, district));
+        ++districts::at(with, district);
+        REQUIRE(districts::pick_for_rival(home, district));
+        ++districts::at(without, district);
+    }
+    // picks per free business: home 3, enemy 2, the rest 1
+    auto per_business = [](const districts::Counts& picks, EDistrict d) {
+        return (double)districts::at(picks, d) / districts::free_businesses(d);
+    };
+    const double unit = per_business(with, other);
+    CHECK(per_business(with, home) / unit == doctest::Approx(districts::HOME_WEIGHT).epsilon(0.15));
+    CHECK(per_business(with, enemy) / unit == doctest::Approx(districts::ENEMY_WEIGHT).epsilon(0.15));
+    // without enemies Rose Street is a district like the rest
+    CHECK(per_business(without, enemy) / per_business(without, other) == doctest::Approx(1.0).epsilon(0.15));
+}
