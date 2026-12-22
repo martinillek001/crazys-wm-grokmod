@@ -41,7 +41,7 @@ namespace tinyxml2
 /// Martin, 22 December: in the first weeks the slave market always has one girl who is worth buying and whom a beginner
 /// can pay for, so that a game does not depend on the luck of its first markets.
 namespace starter_market {
-    constexpr int WEEKS = 8;
+    constexpr int WEEKS = 4;
     constexpr int MAX_PRICE = 1500;
     constexpr int MIN_OBEDIENCE = 40;
     /// her grade as a whore (establishment::grade_of): C

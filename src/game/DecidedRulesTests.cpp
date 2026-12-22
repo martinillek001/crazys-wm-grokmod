@@ -134,7 +134,7 @@ TEST_CASE("court: the fine has a limit, and giving up a girl costs standings") {
     CHECK(girl[2] - fine[2] == law::SCAPEGOAT_CITY_HALL);
 }
 
-TEST_CASE("slave market: in the first eight weeks a beginner always finds a girl worth her price") {
+TEST_CASE("slave market: in the first four weeks a beginner always finds a girl worth her price") {
     for (unsigned seed = 1; seed <= 4; ++seed) {
         g_Dice.seed(seed);
         test_game::sHeadlessGame game;

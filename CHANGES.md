@@ -14,7 +14,7 @@ Implemented by Whoremaster (PRs #1-#5).
 * **The court.** The fine is ten weeks of profit, at most 25 000 gold (half as much again after a death). A girl who
   takes the blame costs 15 points with the church, 10 with the nobility and 5 with the city hall on top of the sentence;
   the choice says so.
-* **The first eight weeks.** The slave market always has a girl of grade C or better as a whore, with obedience 40 or
+* **The first four weeks.** The slave market always has a girl of grade C or better as a whore, with obedience 40 or
   more, for at most 1 500 gold.
 * **The farm.** Its prices stay. The review took it for a loss because the things its baker and gardener make go to the
   player's items; with them a good staff makes a profit. Every building now reports what its materials cost and what the
@@ -25,11 +25,13 @@ Simulated games of two years, 8 seeds, median gold (before: the numbers of the r
 
 | | after a year | after two years |
 |---|---|---|
-| a careful brothel, at most 40 girls | 268 700 (31 800) | 1.41 million (1.56) |
-| fast growth, up to 150 girls | 11 800 (21 900) | 0.50 million (3.60) |
+| a careful brothel, at most 40 girls | 347 700 (31 800) | 1.55 million (1.56) |
+| fast growth, up to 150 girls | 7 300 (21 900) | 0.45 million (3.60) |
 
 A brothel in one district earns at most about 25 000 gold a week. 150 girls in one house now earn less than 40. The
-first year is faster and no longer hangs on luck: the worst careful game had 115 000 gold after a year instead of 1 600.
+first year is faster and depends less on luck. The careful game after a year, 24 seeds: a median of 35 000 gold without
+the girl of the first weeks, 320 000 with her for four weeks and 347 000 for eight. The first good girl decides, so the
+length of the guarantee matters little.
 A rich kidnapper ends two years with a median of about 770 000 gold if he pays the fines (a loss before) and about
 1 million if he always gives up a girl (6 games each).
 
