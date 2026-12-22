@@ -1,0 +1,37 @@
+# Velvet Crown — Town Art Bible v1.0
+
+Status: concept baseline, not a game integration. Base game commit `bb3618d9fd577bfd70f588a31f3fcccd6f3b63a5`. Work on `art/town-redesign` only. No changes to master, src, Resources, game logic, layout, saves or tests. No merge without explicit owner approval.
+
+## Reference authority
+REFERENCE_REGISTER.md identifies 31 original sheets in the local archive Velvet_Crown_Town_Art_v1.zip by stable ID and SHA-256. The archive is delivered separately, **not uploaded to GitHub yet**. Approved sheets are authoritative only for the listed panels; supporting sheets are supplementary. Candidate sheets require verification. Before each model, display the exact original panel and get owner confirmation. Never substitute a rejected or regenerated reference. District overview images are mood studies, not accurate geometry. Keep version history and record approvals. A concept is not an approved 3D model.
+
+## Style C: Painterly Anime Renaissance
+Readable silhouettes, warm window light, stylized masonry and wood, hand-painted-looking surface variations, restrained outlines, coherent common lighting. Concept sheets 3:1; district and city composition sheets 16:9. Neither ratio defines the game projection.
+Functional landmarks must be recognizable. Decorative houses have visible doors, no flags, emblems, shop signs, assigned gameplay functions or click targets. Upper Town houses of all types may have flowers, statues and garden ornaments. Final sprites have no text, owner marks or explicit content.
+All 5 establishments have three tiers: Dive, Townhouse, Noble Salon, keeping identity and footprint. Golden Rose rose/burgundy and rose emblem; Lower Town rival red, Harbour rival light blue, Market rival emerald, Upper Town rival purple. Cloth accents identify district architecture, not ownership; use separate auras. Temple has visible door and small flanking statues; prison barred windows and distinct from gate; clinic medical identity; school distinctive; slave market small building beside timber palisade and auction platform.
+
+| District | Look | Decorative house IDs | Density / tree parameter |
+|---|---|---|---|
+| Rose Street | Rose plaster, burgundy roofs, flowers and lanterns | R1–R5 | .85 / .12 |
+| Upper Town | Pale stone, slate, gardens, statues and cypress | U1–U5 | .40 / .40 |
+| Market | Ochre and cream plaster, dark timber, terracotta/slate, colorful stalls, very few pink trees | M1–M6 | .90 / .10 |
+| Lower Town | Weathered wood, patched plaster, rusty roofs, sparse plants | L1–L5 | .95 / .06 |
+| Harbour | Blue-grey, timber and stone, cargo, nets, warehouses | H1–H5 | .90 / .04 |
+
+## Layout contract
+Existing `../blender/town_map.py` is authoritative, not generated concept maps. Keep all 20 lot IDs, coordinates, district keys, kinds and footprints. City bounds x=-100..100, y=-100..110; river x=104..158; outer walls only, open eastern quay, bridge, three piers and farm outside southwest of gate. Market square 35 x 50 m with ten stalls and fountain; bank and temple on north edge. No invented internal walls or terraces.
+
+## Technical contract
+Reuse current Blender pipeline: lib.py, buildings.py, town_map.py, aura.py, compose_map.py and ../make_town_map.py. Orthographic camera 60/0/45, sun 40/0/-35. Existing Cycles/AgX baseline; compare render style experiments with same projection/light. 40 px/m master sprites, 20 px/m runtime and background. RGBA straight-alpha PNG; 1024 px JPEG background tiles; max 2048 px each game texture; lot sprites/auras ~60 MB decoded; at most ~40 unique decor sprites <=512 px at game scale. Match sprite/aura canvas and anchor, preserve depth sort and occlusion, shadow alpha below 250. Hidden rival plots plausible when empty. Readability at zoom .5 and district identity at minimum zoom. Three tiers per establishment = 15 variants + 15 other lots = 30 interactive model variants; class switching requires separate engine assessment (no engine work now). 26 decorative house types; procedural variations need not be separate runtime textures.
+
+## Production sequence
+1. Confirm Golden Rose Tier I from EST-GR, left panel.
+2. Establish Blender/bpy environment, test GPU OptiX on user's PC if available, retain CPU fallback.
+3. Build pilot Golden Rose Tier I, test materials and rendering, compare exact reference at game scale.
+4. Test Temple, R1, U1, M2, L4, H4, fountain (DEC-A1), flowering tree (DEC-E1), street lamp (DEC-A2).
+5. Approve visual pipeline, develop modular parts, complete remaining models, decor and map.
+6. Export to separate staging directory using existing scripts. Do not run exporter on live resources. Validate anchors, auras, occlusion, budgets, medallions and rebuild.
+7. Deliver handoff ZIP, separate PR after approval; do not merge.
+
+## Archive and licensing
+Original project brief specifies no Git LFS currently. Keep binary masters over ~5 MB out of Git; deliver as ZIP on draft/pre-release or separate download. Documentation, filenames and commits in English. Generated concept art is original AI-assisted reference artwork; no third-party imagery used in the archived reference set. Record tool/model and any third-party source/licence before handoff. No claim that final model assets have been produced or licensed yet.
