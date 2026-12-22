@@ -1,9 +1,16 @@
-# Velvet Crown — Town Art Bible v1.0
+# Velvet Crown — Town Art Bible v1.1
 
 Status: concept baseline, not a game integration. Base game commit `bb3618d9fd577bfd70f588a31f3fcccd6f3b63a5`. Work on `art/town-redesign` only. No changes to master, src, Resources, game logic, layout, saves or tests. No merge without explicit owner approval.
 
 ## Reference authority
 REFERENCE_REGISTER.md identifies 31 original sheets in the local archive Velvet_Crown_Town_Art_v1.zip by stable ID and SHA-256. The archive is delivered separately, **not uploaded to GitHub yet**. Approved sheets are authoritative only for the listed panels; supporting sheets are supplementary. Candidate sheets require verification. Before each model, display the exact original panel and get owner confirmation. Never substitute a rejected or regenerated reference. District overview images are mood studies, not accurate geometry. Keep version history and record approvals. A concept is not an approved 3D model.
+
+## Mandatory approval gates
+- Archive membership and sheet-level approval do not authorize any individual panel for production. A panel must be identified by sheet ID, original image checksum, exact panel position and asset ID, and explicitly confirmed by Martin before modeling. Previous reconstructed approvals are provisional until this check.
+- Do not use rejected, superseded or unverified panels. Keep them only as archival evidence, never as active references. In particular LOT-A's Slave Market panel is obsolete; LOT-C, LOT-D and LOT-E Slave Market candidates are blocked until Martin selects the correct original. Do not select one by visual similarity or use a district composition instead.
+- Stop after each proposed step and present its actual deliverable (reference, geometry preview, material/render test, final sprite or technical validation as applicable). Wait for explicit approval before starting the next step or asset. If rejected, revise the same step and ask again. No automatic progression, bulk production, or implied approval from silence.
+- Record asset ID, exact reference panel, revision, approval and deliverable/checksum in the register or an approval log. Only approved deliverables may be committed as completed art; no integration into master or the game without separate explicit approval.
+- When approval is ambiguous, mark BLOCKED / VERIFY, not APPROVED.
 
 ## Style C: Painterly Anime Renaissance
 Readable silhouettes, warm window light, stylized masonry and wood, hand-painted-looking surface variations, restrained outlines, coherent common lighting. Concept sheets 3:1; district and city composition sheets 16:9. Neither ratio defines the game projection.
