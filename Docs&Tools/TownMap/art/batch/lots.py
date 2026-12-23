@@ -587,6 +587,9 @@ initial_build=build
 
 
 def build(id,new,W,D,revised=False):
+    if revised and id=="golden_rose_tier_03":
+        rose_palace()
+        return
     if revised and id=="slave_market":
         with local(rot=-pi/2):
             auction_yard()
@@ -1136,3 +1139,81 @@ def auction_yard():
                     prism('Canvas',pts if k else pts[:3],(0,0,-.049),[wine,scarlet][j%2])
                 rod(cloth_point(j,1),cloth_point(j+1,1),.072,gold,'Brass')
         ball(0,0,6.63,.17,gold,name='Brass')
+
+
+def rose_palace():
+    """EST-GR right. Retain the single portal and Tier II tile palette."""
+    from houses import honey_pane
+    pane=honey_pane()
+    w,d,h=7.92,6.64,7.13
+    a,y=w/2,-d/2
+    body(w,d,h,pale,cream,3.54)
+    roof(0,0,h,w+.7,d+.65,1.52,'rose',.89)
+    # A lower pink cupola with gold ribs, framed by four corner pinnacles.
+    dome(0,.15,h+.92,2.44,roofs['rose'][2])
+    for z,b,t,m in [(3.36,.41,.13,gold),(3.51,.49,.21,pale),(6.61,.36,.15,cream),
+                    (6.81,.44,.11,gold),(6.96,.68,.22,pale)]:
+        box(0,0,z,w+b,d+b,t,m,'Eaves')
+    for s in (-1,1):
+        for v in (y,-y):
+            x=s*(a-.12)
+            box(x,v,.11,.41,.44,7.43,cream,'Pillars')
+            box(x,v,7.31,.61,.58,.21,pale,'Lintels')
+            cyl(x,v,7.53,.174,.75,gold,.024)
+            ball(x,v,8.29,.087,gold,name='Brass')
+    chimney(2.84,1.46,7.32,1.56,stone)
+    flower=colors('A61139 F45082 FE9BB5 F7D29C')
+    with local(-a,0,0,-pi/2):
+        for x in (-1.92,1.92):
+            for z in (1.01,4.39):
+                window(x,0,z,1.11,1.71,beam,rounded=True,pane=pane)
+            awning(x,0,3.34,2.42,.97,wine,red,.41)
+            box(x,-.33,.12,2.32,.56,.47,cream,'Props')
+            for i in range(7):bloom(x-.94+.31*i,-.41,.63,.286,flower)
+        for x in (-2.97,0,2.97):
+            column(x,-.19,.13,6.69,pale,.178)
+            cyl(x,-.19,6.34,.192,.24,gold,.263)
+        banner(0,-.55,6.57,'rose',wine,1.18)
+        balcony(0,0,3.68,d-.58,pale,.68)
+        for j in range(16):bloom(-2.87+j*.383,-.69,4.46+.085*sin(j),.25,flower)
+    # The dress circle breaks at the entrance so it does not cross the curtain.
+    front=y-.54
+    box(0,y-.22,.19,3.58,.61,6.92,pink,'Walls')
+    steps(0,front-.19,3.14,4,pale,wine)
+    door(0,front-.04,.79,1.96,2.95,True,beam)
+    curtains(0,front-.31,.81,2.43,3.11,wine)
+    arch(0,front-.57,.76,2.77,3.87,pale,.24,None,False)
+    arch(0,front-.62,.76,2.72,3.74,gold,.073,None,False)
+    for s in (-1,1):
+        u=2.76*s
+        for z in (1.12,4.4):
+            window(u,y,z,1.03,1.69,beam,rounded=True,pane=pane)
+        awning(u,y,3.38,1.77,.79,wine,red,.37)
+        for z,t in ((.33,3.24),(3.68,3.09)):
+            column(s*1.65,front-.39,z,t,pale,.211)
+            cyl(s*1.65,front-.39,z+t-.48,.181,.22,gold,.251)
+        lamp(s*1.23,front-.43,2.8,43)
+        box(u,y-.31,3.47,1.98,.62,.34,pale,'Eaves')
+        for i in range(6):bloom(u-.73+i*.29,y-.49,3.93,.245,flower)
+        planter(s*3.42,y-1.11,.12,1.13,flower)
+        trail(3.77*s,y-.39,2.61,2.59,flower)
+        # Paired sculpted, draped attendants, each with a small gold garland.
+        with local(2.17*s,y-1.53,.12):
+            box(0,0,0,1.01,.92,1.18,cream,'Pillars')
+            box(0,-.48,.24,.68,.086,.76,pink,'Carving')
+            for z in (0,1.09):box(0,0,z,1.17,1.02,.16,pale,'Pillars')
+            cyl(0,0,1.24,.42,.93,white,.194,10,'Carving')
+            ball(0,0,2.28,.27,white,.76,1.41,'Carving')
+            ball(0,0,2.82,.21,white,1,1.24,'Carving')
+            ball(0,.079,3.03,.124,white,name='Carving')
+            for side in (-1,1):
+                rod((.19*side,0,2.44),(.35*side,-.11,2.03),.138,white,'Carving',8)
+                rod((.35*side,-.11,2.03),(.13*side,-.34,2.24),.114,white,'Carving',8)
+                for i in range(3):ball(.11*side*i,-.36,2.18+.04*i,.076,gold,name='Brass')
+    arch(0,front-.38,4.51,3.45,3.58,pale,.24,wine,False)
+    arch(0,front-.57,4.51,3.31,3.46,gold,.099,None,False)
+    ball(0,front-.66,6.09,1.23,gold,.15,1,'Medal',24)
+    ball(0,front-.81,6.09,1.11,wine,.14,1,'Medal',24)
+    motif(0,front-1,6.09,'rose',1.61)
+    for z in (4.63,8.32):
+        ball(0,front-.81,z,.21,gold,.71,1.58,'Brass')
