@@ -5164,8 +5164,8 @@
           6.0
         ]
       },
-      "phase": "PENDING_OWNER_REVIEW",
-      "owner_approval": "PENDING_OWNER_REVIEW",
+      "phase": "REVISION_REQUESTED",
+      "owner_approval": "REVISION_REQUESTED",
       "v01": {
         "source": "batch/render.py",
         "render": "/workspace/staging/bank/v01/bank.png",
@@ -5264,7 +5264,7 @@
         "The central fanlight is separate from the four side windows.",
         "No in-game placement or occlusion test."
       ],
-      "next_action": "Wait for Martin to review v0.3. No further work on the queue until the next authorization.",
+      "next_action": "Make the bank more recognizable. Replace the scales with prominent coins and separate the doors from the window above.",
       "comparison": "/workspace/Review_08/bank.jpg",
       "order": 30,
       "v03": {
@@ -5302,10 +5302,17 @@
         "scene_audit": "/workspace/staging/bank/v03/scene_audit.json",
         "reopened": true,
         "changes": "Reduced each side to two windows. Added scale standards, a central fanlight, paired lions and a coin medallion. Shifted the bank 0.63 m back inside the lot.",
-        "owner_approval": "PENDING_OWNER_REVIEW",
+        "owner_approval": "REVISION_REQUESTED",
         "samples": 24,
         "window_audit": "/workspace/staging/bank/v03/window_audit.json",
-        "plot_audit": "/workspace/staging/bank/v03/plot_audit.json"
+        "plot_audit": "/workspace/staging/bank/v03/plot_audit.json",
+        "decision": {
+          "owner": "Martin",
+          "date": "2026-12-23",
+          "scope": "Working design v0.3",
+          "status": "REVISION_REQUESTED",
+          "evidence": "Make the bank more recognizable. Replace the scales with prominent coins and separate the doors from the window above."
+        }
       }
     },
     {
@@ -5697,8 +5704,8 @@
           5.0
         ]
       },
-      "phase": "PENDING_OWNER_REVIEW",
-      "owner_approval": "PENDING_OWNER_REVIEW",
+      "phase": "APPROVED_WORKING_DESIGN",
+      "owner_approval": "APPROVED_WORKING_DESIGN",
       "v01": {
         "source": "batch/render.py",
         "render": "/workspace/staging/player_house/v01/player_house.png",
@@ -5797,7 +5804,7 @@
         "The small gate shield replaces the blue flag and still needs owner review.",
         "No in-game placement or occlusion test."
       ],
-      "next_action": "Wait for Martin to review v0.3. No further work on the queue until the next authorization.",
+      "next_action": "Preserve v0.3. Production and placement review remain separate.",
       "comparison": "/workspace/Review_08/player_house.jpg",
       "order": 33,
       "v03": {
@@ -5835,10 +5842,17 @@
         "scene_audit": "/workspace/staging/player_house/v03/scene_audit.json",
         "reopened": true,
         "changes": "Rebuilt the villa with a two-level octagonal turret, a balcony over the entrance and a gold house shield on the arched gate. Split the former full-height glazing by floor.",
-        "owner_approval": "PENDING_OWNER_REVIEW",
+        "owner_approval": "APPROVED_WORKING_DESIGN",
         "samples": 24,
         "window_audit": "/workspace/staging/player_house/v03/window_audit.json",
-        "plot_audit": "/workspace/staging/player_house/v03/plot_audit.json"
+        "plot_audit": "/workspace/staging/player_house/v03/plot_audit.json",
+        "decision": {
+          "owner": "Martin",
+          "date": "2026-12-23",
+          "scope": "Working design v0.3",
+          "status": "APPROVED_WORKING_DESIGN",
+          "evidence": "Martin approved this design in gallery 08 via chat."
+        }
       }
     },
     {
@@ -5878,8 +5892,8 @@
           6.5
         ]
       },
-      "phase": "PENDING_OWNER_REVIEW",
-      "owner_approval": "PENDING_OWNER_REVIEW",
+      "phase": "REVISION_REQUESTED",
+      "owner_approval": "REVISION_REQUESTED",
       "v01": {
         "source": "batch/render.py",
         "render": "/workspace/staging/shop/v01/shop.png",
@@ -5978,7 +5992,7 @@
         "The awnings shade some stock.",
         "No in-game placement or occlusion test."
       ],
-      "next_action": "Wait for Martin to review v0.3. No further work on the queue until the next authorization.",
+      "next_action": "Keep the revised shop and bring back the large second banner with the purse emblem.",
       "comparison": "/workspace/Review_08/shop.jpg",
       "order": 34,
       "v03": {
@@ -6016,10 +6030,17 @@
         "scene_audit": "/workspace/staging/shop/v03/scene_audit.json",
         "reopened": true,
         "changes": "Replaced broad glazing with two gable windows, two small side windows, stocked shelves, a brass-bound chest and a hanging purse sign.",
-        "owner_approval": "PENDING_OWNER_REVIEW",
+        "owner_approval": "REVISION_REQUESTED",
         "samples": 24,
         "window_audit": "/workspace/staging/shop/v03/window_audit.json",
-        "plot_audit": "/workspace/staging/shop/v03/plot_audit.json"
+        "plot_audit": "/workspace/staging/shop/v03/plot_audit.json",
+        "decision": {
+          "owner": "Martin",
+          "date": "2026-12-23",
+          "scope": "Working design v0.3",
+          "status": "REVISION_REQUESTED",
+          "evidence": "Keep the revised shop and bring back the large second banner with the purse emblem."
+        }
       }
     },
     {
@@ -6863,8 +6884,8 @@
           8.5
         ]
       },
-      "phase": "PENDING_OWNER_REVIEW",
-      "owner_approval": "PENDING_OWNER_REVIEW",
+      "phase": "APPROVED_WORKING_DESIGN",
+      "owner_approval": "APPROVED_WORKING_DESIGN",
       "v01": {
         "source": "batch/render.py",
         "render": "/workspace/staging/slave_market/v01/slave_market.png",
@@ -6963,7 +6984,7 @@
         "The banner and column partly screen the front windows.",
         "No in-game placement or occlusion test."
       ],
-      "next_action": "Wait for Martin to review v0.3. No further work on the queue until the next authorization.",
+      "next_action": "Preserve v0.3. Production and placement review remain separate.",
       "comparison": "/workspace/Review_08/slave_market.jpg",
       "order": 40,
       "v03": {
@@ -7001,10 +7022,17 @@
         "scene_audit": "/workspace/staging/slave_market/v03/scene_audit.json",
         "reopened": true,
         "changes": "Added four courtyard-facing office windows and two entrance windows. Enclosed the raised platform with closely spaced stakes, a gate opening and a pleated red canopy.",
-        "owner_approval": "PENDING_OWNER_REVIEW",
+        "owner_approval": "APPROVED_WORKING_DESIGN",
         "samples": 24,
         "window_audit": "/workspace/staging/slave_market/v03/window_audit.json",
-        "plot_audit": "/workspace/staging/slave_market/v03/plot_audit.json"
+        "plot_audit": "/workspace/staging/slave_market/v03/plot_audit.json",
+        "decision": {
+          "owner": "Martin",
+          "date": "2026-12-23",
+          "scope": "Working design v0.3",
+          "status": "APPROVED_WORKING_DESIGN",
+          "evidence": "Martin approved this design in gallery 08 via chat."
+        }
       }
     },
     {
@@ -7288,8 +7316,8 @@
           2.8
         ]
       },
-      "phase": "PENDING_OWNER_REVIEW",
-      "owner_approval": "PENDING_OWNER_REVIEW",
+      "phase": "APPROVED_WORKING_DESIGN",
+      "owner_approval": "APPROVED_WORKING_DESIGN",
       "v01": {
         "source": "batch/render.py",
         "render": "/workspace/staging/golden_rose_tier_03/v01/golden_rose_tier_03.png",
@@ -7426,7 +7454,7 @@
         "The statues and rose petals lose detail at quarter scale.",
         "No in-game placement or occlusion test."
       ],
-      "next_action": "Wait for Martin to review v0.3. No further work on the queue until the next authorization.",
+      "next_action": "Preserve v0.3. Production and placement review remain separate.",
       "comparison": "/workspace/Review_08/golden_rose_tier_03.jpg",
       "order": 42,
       "v03": {
@@ -7466,7 +7494,7 @@
         "scene_audit": "/workspace/staging/golden_rose_tier_03/v03/scene_audit.json",
         "reopened": true,
         "changes": "Used the approved Tier II pink palette for the roof and smaller gilded cupola. Added a double arch, two sculpted attendants, rose medallion, flowered gallery and layered cornices.",
-        "owner_approval": "PENDING_OWNER_REVIEW",
+        "owner_approval": "APPROVED_WORKING_DESIGN",
         "samples": 24,
         "window_audit": "/workspace/staging/golden_rose_tier_03/v03/window_audit.json",
         "plot_audit": "/workspace/staging/golden_rose_tier_03/v03/plot_audit.json",
@@ -7505,6 +7533,13 @@
               832
             ]
           }
+        },
+        "decision": {
+          "owner": "Martin",
+          "date": "2026-12-23",
+          "scope": "Working design v0.3",
+          "status": "APPROVED_WORKING_DESIGN",
+          "evidence": "Martin explicitly approved the pink dome in gallery 08 after confirming Tier II as well."
         }
       }
     },
@@ -10392,7 +10427,7 @@
   "contact": "/workspace/Review/Contact.jpg",
   "archive_zip": "/workspace/Velvet_Crown_Complete.zip",
   "working_revisions": 140,
-  "approved_new_assets": 48,
+  "approved_new_assets": 51,
   "integrated_new_assets": 0,
   "approved_working_designs": [
     "R1",
@@ -10442,20 +10477,20 @@
     "H2",
     "H3",
     "H5",
-    "studio"
+    "studio",
+    "player_house",
+    "slave_market",
+    "golden_rose_tier_03"
   ],
   "review_round": {
     "date": "2026-12-23",
     "scope": [
       "bank",
-      "player_house",
-      "shop",
-      "slave_market",
-      "golden_rose_tier_03"
+      "shop"
     ],
-    "revision": "v03",
-    "gate": "Present these five revisions and await owner review.",
-    "status": "PENDING_OWNER_REVIEW",
+    "revision": "v04",
+    "gate": "Present these two revisions and await owner review.",
+    "status": "REVISION_REQUESTED",
     "deferred_revisions": [
       "brothel_2_tier_03",
       "brothel_3_tier_02",
@@ -10465,10 +10500,7 @@
     "deferred_new_props": [
       "DEC-A2 A2-1 single post lantern",
       "DEC-A2 A2-1 wall-mounted lantern"
-    ],
-    "gallery": "/workspace/Review_08/Velvet_Crown.html",
-    "comparison": "/workspace/Review_08/Srovnani.jpg",
-    "archive": "/workspace/Velvet_Crown_08.zip"
+    ]
   },
   "review_history": [
     {
@@ -10698,6 +10730,41 @@
         "H4",
         "H5",
         "studio"
+      ]
+    },
+    {
+      "date": "2026-12-23",
+      "scope": [
+        "bank",
+        "player_house",
+        "shop",
+        "slave_market",
+        "golden_rose_tier_03"
+      ],
+      "revision": "v03",
+      "gate": "Martin confirmed Golden Rose II and approved III separately. Only Bank and Shop require another pass in this round.",
+      "status": "REVIEWED",
+      "deferred_revisions": [
+        "brothel_2_tier_03",
+        "brothel_3_tier_02",
+        "brothel_3_tier_03",
+        "flowering_tree"
+      ],
+      "deferred_new_props": [
+        "DEC-A2 A2-1 single post lantern",
+        "DEC-A2 A2-1 wall-mounted lantern"
+      ],
+      "gallery": "/workspace/Review_08/Velvet_Crown.html",
+      "comparison": "/workspace/Review_08/Srovnani.jpg",
+      "archive": "/workspace/Velvet_Crown_08.zip",
+      "approved": [
+        "player_house",
+        "slave_market",
+        "golden_rose_tier_03"
+      ],
+      "revision_requested": [
+        "bank",
+        "shop"
       ]
     }
   ]
