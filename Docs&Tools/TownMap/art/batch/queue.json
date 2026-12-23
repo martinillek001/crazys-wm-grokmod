@@ -2,36 +2,36 @@
   {
     "group": 5,
     "assets": "R2 R3 R4",
-    "revision": "v01"
+    "revision": "v02"
   },
   {
     "group": 8,
     "assets": "R5 U2 U3",
-    "revision": "v01"
+    "revision": "v02"
   },
   {
     "group": 11,
     "assets": "U4 U5 M1",
-    "revision": "v01"
+    "revision": "v02"
   },
   {
     "group": 14,
     "assets": "M3 M4 M5",
-    "revision": "v01"
+    "revision": "v02"
   },
   {
     "group": 17,
     "assets": "M6 L1 L2",
-    "revision": "v01"
+    "revision": "v02"
   },
   {
     "group": 20,
     "assets": "L3 L5 H1",
-    "revision": "v01"
+    "revision": "v02"
   },
   {
     "group": 23,
     "assets": "H2 H3 H5",
-    "revision": "v01"
+    "revision": "v02"
   }
 ]

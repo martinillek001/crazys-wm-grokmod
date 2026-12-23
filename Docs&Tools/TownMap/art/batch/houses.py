@@ -335,3 +335,159 @@ def build(id,new):
             for x in (-a-.06,-a+.99):rod((x,y-3.71,.89),(x,y-.53,4.04),.13,beam)
         if id=='H3':bench(1.25,y-.62)
     if new:revise(id,w,d,h,key,entry)
+
+
+def revise(id,w,d,h,key,entry):
+    a,y=w/2,-d/2
+    group=id[0]
+    if group in 'RU':
+        for s in (-1,1):
+            for i in range(10):
+                box(s*a,y,.41+i*.54,.32,.32,.51,pale if group=='R' else stone,'Ashlar')
+        box(0,0,h-.44,w+.26,d+.26,.12,pale,'Eaves')
+        lamp(entry+.99,y,2.25,44)
+        with local(-a,0,0,-pi/2):
+            lamp(.08,0,2.37,21)
+            if group=='R':
+                for i in range(round(d*4)):bloom(y+.25*i,-.26,3.38+sin(i*.67)*.14,.242)
+                bench(-1.03,-.52)
+                planter(1.11,-.56,0,.93)
+            else:
+                box(0,-.52,0,d,.72,.48,stone,'Props')
+                for i in range(round(d*2)):bloom(y+.23+.5*i,-.54,.70,.44,[white,leaves[1]])
+                cypress(-d*.37,-.63,4.96)
+                cypress(d*.36,-.63,3.46)
+        if id in ('U3','R4'):
+            purple=colors('A356AB C076BA FAB3F9')
+            for i in range(14):
+                x=-a+i*.195
+                for j in range(2+round(sin(i*1.71)*1.5)):bloom(x,y-1.42,3.91-j*.21,.24,purple)
+            if id=='U3':
+                for j in range(16):
+                    q=j*pi/8
+                    bloom(1.48*cos(q),y-2.67+1.48*sin(q),.26,.34,[leaves[1]])
+                for i in range(6):
+                    q=tau*i/6
+                    rod((.58*cos(q),y-2.67+.58*sin(q),.34),(.21*cos(q),y-2.67+.21*sin(q),1.25),.069,color('99DEFF'),'Water')
+            else:
+                for x in (-1.68,1.68):bench(x,y-1.79,0,1.15)
+                pediment(0,y-.21,h-.14,3.91)
+        if id in ('R3','R5','U4'):
+            bx=1.14 if id=='R3' else 0
+            for z in (3.4,h-.35):
+                cyl(bx,y,z,1.52,.11,pale,n=8,name='Eaves')
+            for j in range(11):
+                t=pi*j/10
+                bloom(bx+1.44*cos(t),y-1.45*sin(t),3.62,.21,shades if group=='R' else [white])
+            if id=='R5':
+                pediment(0,y-1.44,h-.06,2.47)
+                trail(-a+.22,y-.4,1.23,4.2)
+            if id=='R3':
+                box(bx,y-.35,0,1.71,.78,.56,stone,'Props')
+                for j in range(7):bloom(bx-.72+j*.24,y-.45,.79,.27)
+            if id=='U4':column(-1.34,y-.69,0,3.23);column(1.34,y-.69,0,3.23)
+        if id in ('R2','U2'):
+            for s in (-1,1):column(1.12*s,y-.17,3.27,2.82,pale,.103)
+            if id=='R2':
+                for j in range(15):bloom(-a+.32*j,y-.42,3.43,.197)
+                planter(-1.93,y-1.24,0,.83)
+            else:
+                for s in (-1,1):
+                    box(s*2.35,y-.86,0,1.87,.34,.52,pale)
+                    box(s*2.35,y-.86,.52,1.87,.48,.36,leaves[2])
+                    column(s*1.37,y-.84,0,1.27)
+        if id=='U5':
+            for s in (-1,1):
+                x=2.28*s
+                box(x,y-1.32,0,.97,1.36,1.21,pale,'Pillars')
+                lion(x,y-1.36,1.21,pale)
+                lamp(1.35*s,y-.28,3.11)
+    if group=='M':
+        for x in (-a,a):box(x,y,0,.18,.21,h,beam,'Beams')
+        if id!='M5':
+            for s in (-1,1):rod((s*a,y-.11,h),(.49*s,y-.11,h+1.55),.18,beam)
+        if id=='M3':
+            for j in range(3):
+                for i in range(3-j):
+                    rod((1.03+i*.38+j*.19,y-.92,.21+j*.31),(1.03+i*.38+j*.19,y-.37,.21+j*.31),.35,oak,'Firewood',9)
+            window(0,y,2.96,.81,.82,flowers=True)
+            lamp(.89,y-.52,1.87,42)
+            chimney(1.44,-.34,h+.21,2.65,stone)
+        elif id=='M5':
+            awning(-1.91,y,3.17,1.67,1.14,roofs['green'][0])
+            cyl(0,y,3.39,1.49,.12,gold,n=8)
+            planter(1.95,y-.55,0,.99)
+        elif id=='M4':
+            trail(a-.19,y-.19,2.44,3.79,[leaves[1]])
+            with local(-a,0,0,-pi/2):bench(0,-.76);planter(-1.75,-.53,0,.95)
+            for x in (-.03,2.23):cyl(x,y-1.43,0,.29,.48,oak)
+            lamp(.47,y,2.14)
+        elif id=='M1':
+            cargo(a-.12,y-.51,0,.72,True)
+            goods(-1.09,y-.61,1.76)
+            lamp(1.91,y,2.31)
+        elif id=='M6':
+            with local(-a,0,0,-pi/2):
+                awning(.06,0,3.32,d,.99,roofs['rust'][2])
+                goods(.36,-.81,3.72)
+            for j in range(7):
+                for i in range(3):ball(-1.98+j*.47,y-1.51,2.78-i*.18,.131,[red,gold,leaves[2]][j%3],name='Fruit')
+            lamp(1.83,y-1.49,2.1,43)
+    if group in 'LH':
+        for face,width,yy in ((0,w,y),(-pi/2,d,-a)):
+            with local(rot=face):
+                n=round(width/.73)
+                for j in range(2 if id in ('L1','L3','H1','H3') else 1):
+                    for i in range(n):
+                        box(width*((i+.5)/n-.5),yy-.08,.04+j*.36,width/n-.033,.21,.33,rng.choice([ash,stone,wear]),'Ashlar')
+                if id in ('L2','H2','H5'):
+                    box(0,yy-.13,5.63,width,.16,.19,beam,'Beams')
+                    for i in range(n+1):box(width*(i/n-.5),yy-.12,3.19,.079,.13,2.91,oak,'Cladding')
+        lamp(entry+1.0,y,2.08,42)
+        if id=='L1':
+            trail(-a,y-.12,.15,3.19,[leaves[1]])
+            for x in (-1.35,1.35):box(x,y-.8,0,.16,.15,2.43,beam,'Beams')
+        if id=='L3':
+            for j in range(9):box(-a,y,.81+.54*j,.43,.43,.49,rng.choice(masonry),'Ashlar')
+            bench(1.51,y-.55)
+            trail(-a-.14,y+.41,.91,4.51,[leaves[1]])
+        if id in ('L2','L5'):
+            for x in (-a+1.03,a-.08):
+                box(x,y-.94,0,.18,.19,3.19,beam,'Beams')
+            window(1.58,y,.88,.86,1.28,shutters=True)
+            if id=='L5':
+                with local(-a,0,0,-pi/2):
+                    balcony(.12,0,3.28,4.09)
+                    for i in range(5):box(-1.52+i*.78,-.91,3.44,.55,.09,.75+.11*sin(i),[white,red,pink][i%3],'Laundry')
+                    lamp(.01,0,2.28)
+        if id in ('H1','H5'):
+            with local(-a,0,0,-pi/2):
+                for j in range(8):
+                    x=-1.85+j*.52
+                    for i in range(4):
+                        def line(x,i):return x,-.43,3.52-i*.21-.76*cos(x*.85)
+                        rod(line(x,i),line(x+.52,i),.052,cream,'Net')
+                    rod(line(x,0),line(x,3),.055,cream,'Net')
+            for j in range(12):
+                def ring(t):return -1.05+.48*cos(t*pi/6),y-1.04,.61+.48*sin(t*pi/6)
+                rod(ring(j),ring(j+1),.213,white if j%3 else red,'Buoy',8)
+        if id=='H2':
+            for j in range(0,13,3):
+                box(-a-.06,y-3.69+j*.26,.25*j,.081,.09,.92,beam,'Rails')
+            box(-a+.53,y-.46,3.08,1.12,1,.17,oak,'Stairs')
+        if id in ('H3','H5'):
+            for i in range(3):
+                x=-1.38+1.65*i
+                for s in (-1,1):
+                    rod((x-.78*s,y-1.13,3.32),(x+.78*s,y-1.13,3.99),.106,oak)
+            if id=='H3':dormer(.86,y+.39,h+.39,key,blue,1.51)
+            else:box(0,y-.75,.01,w+.57,2.5,.18,oak,'Props')
+
+
+def lion(x,y,z,m):
+    ball(x,y,z+.37,.45,m,1.42,.78,'Carving')
+    ball(x,y-.34,z+.83,.36,m,1,1.29,'Carving')
+    ball(x,y-.64,z+.81,.21,m,name='Carving')
+    for s in (-1,1):
+        ball(x+.23*s,y-.29,z+1.14,.119,m,name='Carving')
+        ball(x+.19*s,y-.62,z+.14,.159,m,1.74,1,'Carving')

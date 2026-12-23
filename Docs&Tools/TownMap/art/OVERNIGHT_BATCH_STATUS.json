@@ -65,7 +65,13 @@
     "flowering_tree",
     "street_lamp"
   ],
-  "completed_buildings": [],
+  "completed_buildings": [
+    "R1",
+    "U1",
+    "M2",
+    "L4",
+    "H4"
+  ],
   "recovery": "OVERNIGHT_BATCH_STATUS.md",
   "assets": [
     {
@@ -92,30 +98,59 @@
         "sheet_sha256": "c83608ae870ffe79b6733425e033d7227e923192442504dcaaf68a3300210ec9"
       },
       "layout": null,
-      "phase": "REFERENCE_INSPECTED",
-      "owner_approval": "NO_MODEL",
+      "phase": "PENDING_OWNER_REVIEW",
+      "owner_approval": "PENDING_OWNER_REVIEW",
       "v01": {
-        "source": null,
-        "render": null,
-        "blend": null,
-        "critique": null
+        "source": "batch/render.py",
+        "render": "/workspace/staging/R1/v01/R1.png",
+        "blend": "/workspace/staging/R1/v01/R1.blend",
+        "critique": "Thin isolated vine, empty bench corner and large bright panes.",
+        "source_commit": "966acfb2ff47e00b16710e5b602cec1401aaa2cb",
+        "validation": "/workspace/staging/R1/v01/validation.json",
+        "runtime_px": [
+          352,
+          272
+        ],
+        "bytes_rgba": 382976,
+        "anchor": [
+          28.0,
+          204.45
+        ]
       },
       "v02": {
-        "source": null,
-        "render": null,
-        "blend": null,
-        "changes": null
+        "source": "batch/render.py",
+        "render": "/workspace/staging/R1/v02/R1.png",
+        "blend": "/workspace/staging/R1/v02/R1.blend",
+        "changes": "Cascading roses, side pots, divided panes, quoins and entry steps.",
+        "source_commit": "cb8c8ddbe46f1a1a23ef8e2b4ec4ad3fdb1ddd91",
+        "validation": "/workspace/staging/R1/v02/validation.json",
+        "runtime_px": [
+          352,
+          272
+        ],
+        "bytes_rgba": 382976,
+        "anchor": [
+          28.0,
+          203.0
+        ]
       },
-      "validation": null,
-      "source_commit": null,
+      "validation": "Render, projection, sun, anchor, solid bounds, RGBA, runtime, SHA-256 and blend file checked.",
+      "source_commit": "cb8c8ddbe46f1a1a23ef8e2b4ec4ad3fdb1ddd91",
       "run_id": null,
       "artifact_id": null,
       "expires_at": null,
-      "archive": null,
+      "archive": "/workspace/staging/R1",
       "limitations": [
-        "Decorative only. No fixed per-panel plot in town_map.py. Preserve district placement limits and check the archive for dimensions."
+        "The dormer reads as a dark cap. Roses simplify to dots at quarter scale.",
+        "No in-game placement or occlusion test."
       ],
-      "next_action": "Build v0.1"
+      "next_action": "Individual owner review",
+      "test_plot_m": [
+        0,
+        0,
+        6,
+        5
+      ]
     },
     {
       "id": "U1",
@@ -141,30 +176,59 @@
         "sheet_sha256": "7965936e00874fe83621ee8dbd360a054c31bcb8b83505ed3cda940bb47529eb"
       },
       "layout": null,
-      "phase": "REFERENCE_INSPECTED",
-      "owner_approval": "NO_MODEL",
+      "phase": "PENDING_OWNER_REVIEW",
+      "owner_approval": "PENDING_OWNER_REVIEW",
       "v01": {
-        "source": null,
-        "render": null,
-        "blend": null,
-        "critique": null
+        "source": "batch/render.py",
+        "render": "/workspace/staging/U1/v01/U1.png",
+        "blend": "/workspace/staging/U1/v01/U1.blend",
+        "critique": "Blank wall above the portal and an abrupt end to the garden.",
+        "source_commit": "a45a0db26ef70a710f5ff8ce6455ea9ca3359414",
+        "validation": "/workspace/staging/U1/v01/validation.json",
+        "runtime_px": [
+          416,
+          304
+        ],
+        "bytes_rgba": 505856,
+        "anchor": [
+          18.6,
+          212.15
+        ]
       },
       "v02": {
-        "source": null,
-        "render": null,
-        "blend": null,
-        "changes": null
+        "source": "batch/render.py",
+        "render": "/workspace/staging/U1/v02/U1.png",
+        "blend": "/workspace/staging/U1/v02/U1.blend",
+        "changes": "Added an arched flower window, corner stonework and a return hedge.",
+        "source_commit": "c95677bb2d63fea279f720049d49f799354f49be",
+        "validation": "/workspace/staging/U1/v02/validation.json",
+        "runtime_px": [
+          416,
+          304
+        ],
+        "bytes_rgba": 505856,
+        "anchor": [
+          18.6,
+          211.6
+        ]
       },
-      "validation": null,
-      "source_commit": null,
+      "validation": "Render, projection, sun, anchor, solid bounds, RGBA, runtime, SHA-256 and blend file checked.",
+      "source_commit": "c95677bb2d63fea279f720049d49f799354f49be",
       "run_id": null,
       "artifact_id": null,
       "expires_at": null,
-      "archive": null,
+      "archive": "/workspace/staging/U1",
       "limitations": [
-        "Decorative only. No fixed per-panel plot in town_map.py. Preserve district placement limits and check the archive for dimensions."
+        "The clipped hedge and narrow cypress look stiff.",
+        "No in-game placement or occlusion test."
       ],
-      "next_action": "Build v0.1"
+      "next_action": "Individual owner review",
+      "test_plot_m": [
+        0,
+        0,
+        9,
+        7
+      ]
     },
     {
       "id": "M2",
@@ -190,30 +254,59 @@
         "sheet_sha256": "821836df6bfc1aa4db3ba4e07c956856dc2ca6d23fb49b92ec89c5d1952d7a71"
       },
       "layout": null,
-      "phase": "REFERENCE_INSPECTED",
-      "owner_approval": "NO_MODEL",
+      "phase": "PENDING_OWNER_REVIEW",
+      "owner_approval": "PENDING_OWNER_REVIEW",
       "v01": {
-        "source": null,
-        "render": null,
-        "blend": null,
-        "critique": null
+        "source": "batch/render.py",
+        "render": "/workspace/staging/M2/v01/M2.png",
+        "blend": "/workspace/staging/M2/v01/M2.blend",
+        "critique": "The deep arcade hides the entrance and its side wall is blank.",
+        "source_commit": "a45a0db26ef70a710f5ff8ce6455ea9ca3359414",
+        "validation": "/workspace/staging/M2/v01/validation.json",
+        "runtime_px": [
+          400,
+          304
+        ],
+        "bytes_rgba": 486400,
+        "anchor": [
+          26.9,
+          220.4
+        ]
       },
       "v02": {
-        "source": null,
-        "render": null,
-        "blend": null,
-        "changes": null
+        "source": "batch/render.py",
+        "render": "/workspace/staging/M2/v02/M2.png",
+        "blend": "/workspace/staging/M2/v02/M2.blend",
+        "changes": "Lit the door, glazed the return and added a paved plinth, bracing and stock.",
+        "source_commit": "c95677bb2d63fea279f720049d49f799354f49be",
+        "validation": "/workspace/staging/M2/v02/validation.json",
+        "runtime_px": [
+          400,
+          304
+        ],
+        "bytes_rgba": 486400,
+        "anchor": [
+          26.9,
+          220.4
+        ]
       },
-      "validation": null,
-      "source_commit": null,
+      "validation": "Render, projection, sun, anchor, solid bounds, RGBA, runtime, SHA-256 and blend file checked.",
+      "source_commit": "c95677bb2d63fea279f720049d49f799354f49be",
       "run_id": null,
       "artifact_id": null,
       "expires_at": null,
-      "archive": null,
+      "archive": "/workspace/staging/M2",
       "limitations": [
-        "Decorative only. No fixed per-panel plot in town_map.py. Preserve district placement limits and check the archive for dimensions."
+        "The columns still hide part of the central door. Fine arches fade at quarter scale.",
+        "No in-game placement or occlusion test."
       ],
-      "next_action": "Build v0.1"
+      "next_action": "Individual owner review",
+      "test_plot_m": [
+        0,
+        0,
+        8,
+        6
+      ]
     },
     {
       "id": "L4",
@@ -239,30 +332,59 @@
         "sheet_sha256": "8dccebf94431b6d82f252d8266fc12230bfde461216056da2d7c5d3510e8cc42"
       },
       "layout": null,
-      "phase": "REFERENCE_INSPECTED",
-      "owner_approval": "NO_MODEL",
+      "phase": "PENDING_OWNER_REVIEW",
+      "owner_approval": "PENDING_OWNER_REVIEW",
       "v01": {
-        "source": null,
-        "render": null,
-        "blend": null,
-        "critique": null
+        "source": "batch/render.py",
+        "render": "/workspace/staging/L4/v01/L4.png",
+        "blend": "/workspace/staging/L4/v01/L4.blend",
+        "critique": "Bare gable, shadowed entry and unsupported lean-to edge.",
+        "source_commit": "a45a0db26ef70a710f5ff8ce6455ea9ca3359414",
+        "validation": "/workspace/staging/L4/v01/validation.json",
+        "runtime_px": [
+          344,
+          256
+        ],
+        "bytes_rgba": 352256,
+        "anchor": [
+          40.85,
+          181.95
+        ]
       },
       "v02": {
-        "source": null,
-        "render": null,
-        "blend": null,
-        "changes": null
+        "source": "batch/render.py",
+        "render": "/workspace/staging/L4/v02/L4.png",
+        "blend": "/workspace/staging/L4/v02/L4.blend",
+        "changes": "Added upright posts, patching, side windows, a barrel and two lanterns.",
+        "source_commit": "c95677bb2d63fea279f720049d49f799354f49be",
+        "validation": "/workspace/staging/L4/v02/validation.json",
+        "runtime_px": [
+          344,
+          256
+        ],
+        "bytes_rgba": 352256,
+        "anchor": [
+          40.85,
+          180.25
+        ]
       },
-      "validation": null,
-      "source_commit": null,
+      "validation": "Render, projection, sun, anchor, solid bounds, RGBA, runtime, SHA-256 and blend file checked.",
+      "source_commit": "c95677bb2d63fea279f720049d49f799354f49be",
       "run_id": null,
       "artifact_id": null,
       "expires_at": null,
-      "archive": null,
+      "archive": "/workspace/staging/L4",
       "limitations": [
-        "Decorative only. No fixed per-panel plot in town_map.py. Preserve district placement limits and check the archive for dimensions."
+        "The door is still recessed and the patched roof looks orderly.",
+        "No in-game placement or occlusion test."
       ],
-      "next_action": "Build v0.1"
+      "next_action": "Individual owner review",
+      "test_plot_m": [
+        0,
+        0,
+        5.5,
+        4.5
+      ]
     },
     {
       "id": "H4",
@@ -288,30 +410,59 @@
         "sheet_sha256": "8a6a7c5face27b9c2c214d1116cbedc52932f6068847100f5063e5e161add24a"
       },
       "layout": null,
-      "phase": "REFERENCE_INSPECTED",
-      "owner_approval": "NO_MODEL",
+      "phase": "PENDING_OWNER_REVIEW",
+      "owner_approval": "PENDING_OWNER_REVIEW",
       "v01": {
-        "source": null,
-        "render": null,
-        "blend": null,
-        "critique": null
+        "source": "batch/render.py",
+        "render": "/workspace/staging/H4/v01/H4.png",
+        "blend": "/workspace/staging/H4/v01/H4.blend",
+        "critique": "The crane ends in a thread. Bare timber dominates the door and side.",
+        "source_commit": "a45a0db26ef70a710f5ff8ce6455ea9ca3359414",
+        "validation": "/workspace/staging/H4/v01/validation.json",
+        "runtime_px": [
+          424,
+          296
+        ],
+        "bytes_rgba": 502016,
+        "anchor": [
+          29.4,
+          201.1
+        ]
       },
       "v02": {
-        "source": null,
-        "render": null,
-        "blend": null,
-        "changes": null
+        "source": "batch/render.py",
+        "render": "/workspace/staging/H4/v02/H4.png",
+        "blend": "/workspace/staging/H4/v02/H4.blend",
+        "changes": "Added a curved hook, blue boards, cargo, service door and a striped shelter.",
+        "source_commit": "c95677bb2d63fea279f720049d49f799354f49be",
+        "validation": "/workspace/staging/H4/v02/validation.json",
+        "runtime_px": [
+          432,
+          296
+        ],
+        "bytes_rgba": 511488,
+        "anchor": [
+          31.8,
+          200.05
+        ]
       },
-      "validation": null,
-      "source_commit": null,
+      "validation": "Render, projection, sun, anchor, solid bounds, RGBA, runtime, SHA-256 and blend file checked.",
+      "source_commit": "c95677bb2d63fea279f720049d49f799354f49be",
       "run_id": null,
       "artifact_id": null,
       "expires_at": null,
-      "archive": null,
+      "archive": "/workspace/staging/H4",
       "limitations": [
-        "Decorative only. No fixed per-panel plot in town_map.py. Preserve district placement limits and check the archive for dimensions."
+        "The thin hook fades at quarter scale. The broad slate roof dominates.",
+        "No in-game placement or occlusion test."
       ],
-      "next_action": "Build v0.1"
+      "next_action": "Individual owner review",
+      "test_plot_m": [
+        0,
+        0,
+        10,
+        7
+      ]
     },
     {
       "id": "R2",
@@ -337,13 +488,27 @@
         "sheet_sha256": "c83608ae870ffe79b6733425e033d7227e923192442504dcaaf68a3300210ec9"
       },
       "layout": null,
-      "phase": "REFERENCE_INSPECTED",
-      "owner_approval": "NO_MODEL",
+      "phase": "V01_VALIDATED",
+      "owner_approval": "PENDING_OWNER_REVIEW",
       "v01": {
-        "source": null,
-        "render": null,
-        "blend": null,
-        "critique": null
+        "source": "batch/render.py",
+        "render": "/workspace/staging/R2/v01/R2.png",
+        "blend": "/workspace/staging/R2/v01/R2.blend",
+        "critique": null,
+        "run_id": 51209407142,
+        "source_commit": "22da0f964a6793d0be556ffbe418878fb1849c8d",
+        "artifact_id": 17610139249,
+        "expires_at": "2027-01-06T00:34:46Z",
+        "validation": "/workspace/staging/R2/v01/validation.json",
+        "runtime_px": [
+          328,
+          264
+        ],
+        "bytes_rgba": 346368,
+        "anchor": [
+          16.7,
+          198.35
+        ]
       },
       "v02": {
         "source": null,
@@ -351,16 +516,22 @@
         "blend": null,
         "changes": null
       },
-      "validation": null,
-      "source_commit": null,
-      "run_id": null,
-      "artifact_id": null,
-      "expires_at": null,
-      "archive": null,
+      "validation": "Render, projection, sun, anchor, solid bounds, RGBA, runtime, SHA-256 and blend file checked.",
+      "source_commit": "22da0f964a6793d0be556ffbe418878fb1849c8d",
+      "run_id": 51209407142,
+      "artifact_id": 17610139249,
+      "expires_at": "2027-01-06T00:34:46Z",
+      "archive": "/workspace/staging/R2",
       "limitations": [
         "Decorative only. No fixed per-panel plot in town_map.py. Preserve district placement limits and check the archive for dimensions."
       ],
-      "next_action": "Build v0.1"
+      "next_action": "Inspect v01",
+      "test_plot_m": [
+        0,
+        0,
+        6,
+        5
+      ]
     },
     {
       "id": "R3",
@@ -386,13 +557,27 @@
         "sheet_sha256": "c83608ae870ffe79b6733425e033d7227e923192442504dcaaf68a3300210ec9"
       },
       "layout": null,
-      "phase": "REFERENCE_INSPECTED",
-      "owner_approval": "NO_MODEL",
+      "phase": "V01_VALIDATED",
+      "owner_approval": "PENDING_OWNER_REVIEW",
       "v01": {
-        "source": null,
-        "render": null,
-        "blend": null,
-        "critique": null
+        "source": "batch/render.py",
+        "render": "/workspace/staging/R3/v01/R3.png",
+        "blend": "/workspace/staging/R3/v01/R3.blend",
+        "critique": null,
+        "run_id": 51209407142,
+        "source_commit": "22da0f964a6793d0be556ffbe418878fb1849c8d",
+        "artifact_id": 17610139249,
+        "expires_at": "2027-01-06T00:34:46Z",
+        "validation": "/workspace/staging/R3/v01/validation.json",
+        "runtime_px": [
+          376,
+          288
+        ],
+        "bytes_rgba": 433152,
+        "anchor": [
+          16.1,
+          214.55
+        ]
       },
       "v02": {
         "source": null,
@@ -400,16 +585,22 @@
         "blend": null,
         "changes": null
       },
-      "validation": null,
-      "source_commit": null,
-      "run_id": null,
-      "artifact_id": null,
-      "expires_at": null,
-      "archive": null,
+      "validation": "Render, projection, sun, anchor, solid bounds, RGBA, runtime, SHA-256 and blend file checked.",
+      "source_commit": "22da0f964a6793d0be556ffbe418878fb1849c8d",
+      "run_id": 51209407142,
+      "artifact_id": 17610139249,
+      "expires_at": "2027-01-06T00:34:46Z",
+      "archive": "/workspace/staging/R3",
       "limitations": [
         "Decorative only. No fixed per-panel plot in town_map.py. Preserve district placement limits and check the archive for dimensions."
       ],
-      "next_action": "Build v0.1"
+      "next_action": "Inspect v01",
+      "test_plot_m": [
+        0,
+        0,
+        7,
+        5.5
+      ]
     },
     {
       "id": "R4",
@@ -435,13 +626,27 @@
         "sheet_sha256": "c83608ae870ffe79b6733425e033d7227e923192442504dcaaf68a3300210ec9"
       },
       "layout": null,
-      "phase": "REFERENCE_INSPECTED",
-      "owner_approval": "NO_MODEL",
+      "phase": "V01_VALIDATED",
+      "owner_approval": "PENDING_OWNER_REVIEW",
       "v01": {
-        "source": null,
-        "render": null,
-        "blend": null,
-        "critique": null
+        "source": "batch/render.py",
+        "render": "/workspace/staging/R4/v01/R4.png",
+        "blend": "/workspace/staging/R4/v01/R4.blend",
+        "critique": null,
+        "run_id": 51209407142,
+        "source_commit": "22da0f964a6793d0be556ffbe418878fb1849c8d",
+        "artifact_id": 17610139249,
+        "expires_at": "2027-01-06T00:34:46Z",
+        "validation": "/workspace/staging/R4/v01/validation.json",
+        "runtime_px": [
+          376,
+          280
+        ],
+        "bytes_rgba": 421120,
+        "anchor": [
+          11.85,
+          202.4
+        ]
       },
       "v02": {
         "source": null,
@@ -449,16 +654,22 @@
         "blend": null,
         "changes": null
       },
-      "validation": null,
-      "source_commit": null,
-      "run_id": null,
-      "artifact_id": null,
-      "expires_at": null,
-      "archive": null,
+      "validation": "Render, projection, sun, anchor, solid bounds, RGBA, runtime, SHA-256 and blend file checked.",
+      "source_commit": "22da0f964a6793d0be556ffbe418878fb1849c8d",
+      "run_id": 51209407142,
+      "artifact_id": 17610139249,
+      "expires_at": "2027-01-06T00:34:46Z",
+      "archive": "/workspace/staging/R4",
       "limitations": [
         "Decorative only. No fixed per-panel plot in town_map.py. Preserve district placement limits and check the archive for dimensions."
       ],
-      "next_action": "Build v0.1"
+      "next_action": "Inspect v01",
+      "test_plot_m": [
+        0,
+        0,
+        8,
+        6
+      ]
     },
     {
       "id": "R5",
@@ -484,13 +695,27 @@
         "sheet_sha256": "c83608ae870ffe79b6733425e033d7227e923192442504dcaaf68a3300210ec9"
       },
       "layout": null,
-      "phase": "REFERENCE_INSPECTED",
-      "owner_approval": "NO_MODEL",
+      "phase": "V01_VALIDATED",
+      "owner_approval": "PENDING_OWNER_REVIEW",
       "v01": {
-        "source": null,
-        "render": null,
-        "blend": null,
-        "critique": null
+        "source": "batch/render.py",
+        "render": "/workspace/staging/R5/v01/R5.png",
+        "blend": "/workspace/staging/R5/v01/R5.blend",
+        "critique": null,
+        "run_id": 51209407142,
+        "source_commit": "22da0f964a6793d0be556ffbe418878fb1849c8d",
+        "artifact_id": 17610584807,
+        "expires_at": "2027-01-06T00:34:45Z",
+        "validation": "/workspace/staging/R5/v01/validation.json",
+        "runtime_px": [
+          384,
+          288
+        ],
+        "bytes_rgba": 442368,
+        "anchor": [
+          15.95,
+          206.05
+        ]
       },
       "v02": {
         "source": null,
@@ -498,16 +723,22 @@
         "blend": null,
         "changes": null
       },
-      "validation": null,
-      "source_commit": null,
-      "run_id": null,
-      "artifact_id": null,
-      "expires_at": null,
-      "archive": null,
+      "validation": "Render, projection, sun, anchor, solid bounds, RGBA, runtime, SHA-256 and blend file checked.",
+      "source_commit": "22da0f964a6793d0be556ffbe418878fb1849c8d",
+      "run_id": 51209407142,
+      "artifact_id": 17610584807,
+      "expires_at": "2027-01-06T00:34:45Z",
+      "archive": "/workspace/staging/R5",
       "limitations": [
         "Decorative only. No fixed per-panel plot in town_map.py. Preserve district placement limits and check the archive for dimensions."
       ],
-      "next_action": "Build v0.1"
+      "next_action": "Inspect v01",
+      "test_plot_m": [
+        0,
+        0,
+        8,
+        6
+      ]
     },
     {
       "id": "U2",
@@ -533,13 +764,27 @@
         "sheet_sha256": "7965936e00874fe83621ee8dbd360a054c31bcb8b83505ed3cda940bb47529eb"
       },
       "layout": null,
-      "phase": "REFERENCE_INSPECTED",
-      "owner_approval": "NO_MODEL",
+      "phase": "V01_VALIDATED",
+      "owner_approval": "PENDING_OWNER_REVIEW",
       "v01": {
-        "source": null,
-        "render": null,
-        "blend": null,
-        "critique": null
+        "source": "batch/render.py",
+        "render": "/workspace/staging/U2/v01/U2.png",
+        "blend": "/workspace/staging/U2/v01/U2.blend",
+        "critique": null,
+        "run_id": 51209407142,
+        "source_commit": "22da0f964a6793d0be556ffbe418878fb1849c8d",
+        "artifact_id": 17610584807,
+        "expires_at": "2027-01-06T00:34:45Z",
+        "validation": "/workspace/staging/U2/v01/validation.json",
+        "runtime_px": [
+          408,
+          296
+        ],
+        "bytes_rgba": 483072,
+        "anchor": [
+          17.65,
+          210.85
+        ]
       },
       "v02": {
         "source": null,
@@ -547,16 +792,22 @@
         "blend": null,
         "changes": null
       },
-      "validation": null,
-      "source_commit": null,
-      "run_id": null,
-      "artifact_id": null,
-      "expires_at": null,
-      "archive": null,
+      "validation": "Render, projection, sun, anchor, solid bounds, RGBA, runtime, SHA-256 and blend file checked.",
+      "source_commit": "22da0f964a6793d0be556ffbe418878fb1849c8d",
+      "run_id": 51209407142,
+      "artifact_id": 17610584807,
+      "expires_at": "2027-01-06T00:34:45Z",
+      "archive": "/workspace/staging/U2",
       "limitations": [
         "Decorative only. No fixed per-panel plot in town_map.py. Preserve district placement limits and check the archive for dimensions."
       ],
-      "next_action": "Build v0.1"
+      "next_action": "Inspect v01",
+      "test_plot_m": [
+        0,
+        0,
+        9,
+        7
+      ]
     },
     {
       "id": "U3",
@@ -582,13 +833,27 @@
         "sheet_sha256": "7965936e00874fe83621ee8dbd360a054c31bcb8b83505ed3cda940bb47529eb"
       },
       "layout": null,
-      "phase": "REFERENCE_INSPECTED",
-      "owner_approval": "NO_MODEL",
+      "phase": "V01_VALIDATED",
+      "owner_approval": "PENDING_OWNER_REVIEW",
       "v01": {
-        "source": null,
-        "render": null,
-        "blend": null,
-        "critique": null
+        "source": "batch/render.py",
+        "render": "/workspace/staging/U3/v01/U3.png",
+        "blend": "/workspace/staging/U3/v01/U3.blend",
+        "critique": null,
+        "run_id": 51209407142,
+        "source_commit": "22da0f964a6793d0be556ffbe418878fb1849c8d",
+        "artifact_id": 17610584807,
+        "expires_at": "2027-01-06T00:34:45Z",
+        "validation": "/workspace/staging/U3/v01/validation.json",
+        "runtime_px": [
+          384,
+          296
+        ],
+        "bytes_rgba": 454656,
+        "anchor": [
+          1.8,
+          202.7
+        ]
       },
       "v02": {
         "source": null,
@@ -596,16 +861,22 @@
         "blend": null,
         "changes": null
       },
-      "validation": null,
-      "source_commit": null,
-      "run_id": null,
-      "artifact_id": null,
-      "expires_at": null,
-      "archive": null,
+      "validation": "Render, projection, sun, anchor, solid bounds, RGBA, runtime, SHA-256 and blend file checked.",
+      "source_commit": "22da0f964a6793d0be556ffbe418878fb1849c8d",
+      "run_id": 51209407142,
+      "artifact_id": 17610584807,
+      "expires_at": "2027-01-06T00:34:45Z",
+      "archive": "/workspace/staging/U3",
       "limitations": [
         "Decorative only. No fixed per-panel plot in town_map.py. Preserve district placement limits and check the archive for dimensions."
       ],
-      "next_action": "Build v0.1"
+      "next_action": "Inspect v01",
+      "test_plot_m": [
+        0,
+        0,
+        9,
+        7
+      ]
     },
     {
       "id": "U4",
@@ -631,13 +902,27 @@
         "sheet_sha256": "7965936e00874fe83621ee8dbd360a054c31bcb8b83505ed3cda940bb47529eb"
       },
       "layout": null,
-      "phase": "REFERENCE_INSPECTED",
-      "owner_approval": "NO_MODEL",
+      "phase": "V01_VALIDATED",
+      "owner_approval": "PENDING_OWNER_REVIEW",
       "v01": {
-        "source": null,
-        "render": null,
-        "blend": null,
-        "critique": null
+        "source": "batch/render.py",
+        "render": "/workspace/staging/U4/v01/U4.png",
+        "blend": "/workspace/staging/U4/v01/U4.blend",
+        "critique": null,
+        "run_id": 51209407142,
+        "source_commit": "22da0f964a6793d0be556ffbe418878fb1849c8d",
+        "artifact_id": 17609364666,
+        "expires_at": "2027-01-06T00:34:27Z",
+        "validation": "/workspace/staging/U4/v01/validation.json",
+        "runtime_px": [
+          416,
+          304
+        ],
+        "bytes_rgba": 505856,
+        "anchor": [
+          17.8,
+          214.05
+        ]
       },
       "v02": {
         "source": null,
@@ -645,16 +930,22 @@
         "blend": null,
         "changes": null
       },
-      "validation": null,
-      "source_commit": null,
-      "run_id": null,
-      "artifact_id": null,
-      "expires_at": null,
-      "archive": null,
+      "validation": "Render, projection, sun, anchor, solid bounds, RGBA, runtime, SHA-256 and blend file checked.",
+      "source_commit": "22da0f964a6793d0be556ffbe418878fb1849c8d",
+      "run_id": 51209407142,
+      "artifact_id": 17609364666,
+      "expires_at": "2027-01-06T00:34:27Z",
+      "archive": "/workspace/staging/U4",
       "limitations": [
         "Decorative only. No fixed per-panel plot in town_map.py. Preserve district placement limits and check the archive for dimensions."
       ],
-      "next_action": "Build v0.1"
+      "next_action": "Inspect v01",
+      "test_plot_m": [
+        0,
+        0,
+        9,
+        7
+      ]
     },
     {
       "id": "U5",
@@ -680,13 +971,27 @@
         "sheet_sha256": "7965936e00874fe83621ee8dbd360a054c31bcb8b83505ed3cda940bb47529eb"
       },
       "layout": null,
-      "phase": "REFERENCE_INSPECTED",
-      "owner_approval": "NO_MODEL",
+      "phase": "V01_VALIDATED",
+      "owner_approval": "PENDING_OWNER_REVIEW",
       "v01": {
-        "source": null,
-        "render": null,
-        "blend": null,
-        "critique": null
+        "source": "batch/render.py",
+        "render": "/workspace/staging/U5/v01/U5.png",
+        "blend": "/workspace/staging/U5/v01/U5.blend",
+        "critique": null,
+        "run_id": 51209407142,
+        "source_commit": "22da0f964a6793d0be556ffbe418878fb1849c8d",
+        "artifact_id": 17609364666,
+        "expires_at": "2027-01-06T00:34:27Z",
+        "validation": "/workspace/staging/U5/v01/validation.json",
+        "runtime_px": [
+          392,
+          304
+        ],
+        "bytes_rgba": 476672,
+        "anchor": [
+          4.75,
+          223.9
+        ]
       },
       "v02": {
         "source": null,
@@ -694,16 +999,22 @@
         "blend": null,
         "changes": null
       },
-      "validation": null,
-      "source_commit": null,
-      "run_id": null,
-      "artifact_id": null,
-      "expires_at": null,
-      "archive": null,
+      "validation": "Render, projection, sun, anchor, solid bounds, RGBA, runtime, SHA-256 and blend file checked.",
+      "source_commit": "22da0f964a6793d0be556ffbe418878fb1849c8d",
+      "run_id": 51209407142,
+      "artifact_id": 17609364666,
+      "expires_at": "2027-01-06T00:34:27Z",
+      "archive": "/workspace/staging/U5",
       "limitations": [
         "Decorative only. No fixed per-panel plot in town_map.py. Preserve district placement limits and check the archive for dimensions."
       ],
-      "next_action": "Build v0.1"
+      "next_action": "Inspect v01",
+      "test_plot_m": [
+        0,
+        0,
+        9,
+        7
+      ]
     },
     {
       "id": "M1",
@@ -729,13 +1040,27 @@
         "sheet_sha256": "821836df6bfc1aa4db3ba4e07c956856dc2ca6d23fb49b92ec89c5d1952d7a71"
       },
       "layout": null,
-      "phase": "REFERENCE_INSPECTED",
-      "owner_approval": "NO_MODEL",
+      "phase": "V01_VALIDATED",
+      "owner_approval": "PENDING_OWNER_REVIEW",
       "v01": {
-        "source": null,
-        "render": null,
-        "blend": null,
-        "critique": null
+        "source": "batch/render.py",
+        "render": "/workspace/staging/M1/v01/M1.png",
+        "blend": "/workspace/staging/M1/v01/M1.blend",
+        "critique": null,
+        "run_id": 51209407142,
+        "source_commit": "22da0f964a6793d0be556ffbe418878fb1849c8d",
+        "artifact_id": 17609364666,
+        "expires_at": "2027-01-06T00:34:27Z",
+        "validation": "/workspace/staging/M1/v01/validation.json",
+        "runtime_px": [
+          336,
+          264
+        ],
+        "bytes_rgba": 354816,
+        "anchor": [
+          24.4,
+          198.15
+        ]
       },
       "v02": {
         "source": null,
@@ -743,16 +1068,22 @@
         "blend": null,
         "changes": null
       },
-      "validation": null,
-      "source_commit": null,
-      "run_id": null,
-      "artifact_id": null,
-      "expires_at": null,
-      "archive": null,
+      "validation": "Render, projection, sun, anchor, solid bounds, RGBA, runtime, SHA-256 and blend file checked.",
+      "source_commit": "22da0f964a6793d0be556ffbe418878fb1849c8d",
+      "run_id": 51209407142,
+      "artifact_id": 17609364666,
+      "expires_at": "2027-01-06T00:34:27Z",
+      "archive": "/workspace/staging/M1",
       "limitations": [
         "Decorative only. No fixed per-panel plot in town_map.py. Preserve district placement limits and check the archive for dimensions."
       ],
-      "next_action": "Build v0.1"
+      "next_action": "Inspect v01",
+      "test_plot_m": [
+        0,
+        0,
+        6,
+        5
+      ]
     },
     {
       "id": "M3",
@@ -778,13 +1109,27 @@
         "sheet_sha256": "821836df6bfc1aa4db3ba4e07c956856dc2ca6d23fb49b92ec89c5d1952d7a71"
       },
       "layout": null,
-      "phase": "REFERENCE_INSPECTED",
-      "owner_approval": "NO_MODEL",
+      "phase": "V01_VALIDATED",
+      "owner_approval": "PENDING_OWNER_REVIEW",
       "v01": {
-        "source": null,
-        "render": null,
-        "blend": null,
-        "critique": null
+        "source": "batch/render.py",
+        "render": "/workspace/staging/M3/v01/M3.png",
+        "blend": "/workspace/staging/M3/v01/M3.blend",
+        "critique": null,
+        "run_id": 51209407142,
+        "source_commit": "22da0f964a6793d0be556ffbe418878fb1849c8d",
+        "artifact_id": 17610817078,
+        "expires_at": "2027-01-06T00:34:34Z",
+        "validation": "/workspace/staging/M3/v01/validation.json",
+        "runtime_px": [
+          344,
+          248
+        ],
+        "bytes_rgba": 341248,
+        "anchor": [
+          24.2,
+          168.1
+        ]
       },
       "v02": {
         "source": null,
@@ -792,16 +1137,22 @@
         "blend": null,
         "changes": null
       },
-      "validation": null,
-      "source_commit": null,
-      "run_id": null,
-      "artifact_id": null,
-      "expires_at": null,
-      "archive": null,
+      "validation": "Render, projection, sun, anchor, solid bounds, RGBA, runtime, SHA-256 and blend file checked.",
+      "source_commit": "22da0f964a6793d0be556ffbe418878fb1849c8d",
+      "run_id": 51209407142,
+      "artifact_id": 17610817078,
+      "expires_at": "2027-01-06T00:34:34Z",
+      "archive": "/workspace/staging/M3",
       "limitations": [
         "Decorative only. No fixed per-panel plot in town_map.py. Preserve district placement limits and check the archive for dimensions."
       ],
-      "next_action": "Build v0.1"
+      "next_action": "Inspect v01",
+      "test_plot_m": [
+        0,
+        0,
+        8,
+        6
+      ]
     },
     {
       "id": "M4",
@@ -827,13 +1178,27 @@
         "sheet_sha256": "821836df6bfc1aa4db3ba4e07c956856dc2ca6d23fb49b92ec89c5d1952d7a71"
       },
       "layout": null,
-      "phase": "REFERENCE_INSPECTED",
-      "owner_approval": "NO_MODEL",
+      "phase": "V01_VALIDATED",
+      "owner_approval": "PENDING_OWNER_REVIEW",
       "v01": {
-        "source": null,
-        "render": null,
-        "blend": null,
-        "critique": null
+        "source": "batch/render.py",
+        "render": "/workspace/staging/M4/v01/M4.png",
+        "blend": "/workspace/staging/M4/v01/M4.blend",
+        "critique": null,
+        "run_id": 51209407142,
+        "source_commit": "22da0f964a6793d0be556ffbe418878fb1849c8d",
+        "artifact_id": 17610817078,
+        "expires_at": "2027-01-06T00:34:34Z",
+        "validation": "/workspace/staging/M4/v01/validation.json",
+        "runtime_px": [
+          352,
+          272
+        ],
+        "bytes_rgba": 382976,
+        "anchor": [
+          7.5,
+          200.35
+        ]
       },
       "v02": {
         "source": null,
@@ -841,16 +1206,22 @@
         "blend": null,
         "changes": null
       },
-      "validation": null,
-      "source_commit": null,
-      "run_id": null,
-      "artifact_id": null,
-      "expires_at": null,
-      "archive": null,
+      "validation": "Render, projection, sun, anchor, solid bounds, RGBA, runtime, SHA-256 and blend file checked.",
+      "source_commit": "22da0f964a6793d0be556ffbe418878fb1849c8d",
+      "run_id": 51209407142,
+      "artifact_id": 17610817078,
+      "expires_at": "2027-01-06T00:34:34Z",
+      "archive": "/workspace/staging/M4",
       "limitations": [
         "Decorative only. No fixed per-panel plot in town_map.py. Preserve district placement limits and check the archive for dimensions."
       ],
-      "next_action": "Build v0.1"
+      "next_action": "Inspect v01",
+      "test_plot_m": [
+        0,
+        0,
+        8,
+        6
+      ]
     },
     {
       "id": "M5",
@@ -876,13 +1247,27 @@
         "sheet_sha256": "821836df6bfc1aa4db3ba4e07c956856dc2ca6d23fb49b92ec89c5d1952d7a71"
       },
       "layout": null,
-      "phase": "REFERENCE_INSPECTED",
-      "owner_approval": "NO_MODEL",
+      "phase": "V01_VALIDATED",
+      "owner_approval": "PENDING_OWNER_REVIEW",
       "v01": {
-        "source": null,
-        "render": null,
-        "blend": null,
-        "critique": null
+        "source": "batch/render.py",
+        "render": "/workspace/staging/M5/v01/M5.png",
+        "blend": "/workspace/staging/M5/v01/M5.blend",
+        "critique": null,
+        "run_id": 51209407142,
+        "source_commit": "22da0f964a6793d0be556ffbe418878fb1849c8d",
+        "artifact_id": 17610817078,
+        "expires_at": "2027-01-06T00:34:34Z",
+        "validation": "/workspace/staging/M5/v01/validation.json",
+        "runtime_px": [
+          392,
+          288
+        ],
+        "bytes_rgba": 451584,
+        "anchor": [
+          23.55,
+          206.05
+        ]
       },
       "v02": {
         "source": null,
@@ -890,16 +1275,22 @@
         "blend": null,
         "changes": null
       },
-      "validation": null,
-      "source_commit": null,
-      "run_id": null,
-      "artifact_id": null,
-      "expires_at": null,
-      "archive": null,
+      "validation": "Render, projection, sun, anchor, solid bounds, RGBA, runtime, SHA-256 and blend file checked.",
+      "source_commit": "22da0f964a6793d0be556ffbe418878fb1849c8d",
+      "run_id": 51209407142,
+      "artifact_id": 17610817078,
+      "expires_at": "2027-01-06T00:34:34Z",
+      "archive": "/workspace/staging/M5",
       "limitations": [
         "Decorative only. No fixed per-panel plot in town_map.py. Preserve district placement limits and check the archive for dimensions."
       ],
-      "next_action": "Build v0.1"
+      "next_action": "Inspect v01",
+      "test_plot_m": [
+        0,
+        0,
+        8,
+        6
+      ]
     },
     {
       "id": "M6",
@@ -925,13 +1316,27 @@
         "sheet_sha256": "821836df6bfc1aa4db3ba4e07c956856dc2ca6d23fb49b92ec89c5d1952d7a71"
       },
       "layout": null,
-      "phase": "REFERENCE_INSPECTED",
-      "owner_approval": "NO_MODEL",
+      "phase": "V01_VALIDATED",
+      "owner_approval": "PENDING_OWNER_REVIEW",
       "v01": {
-        "source": null,
-        "render": null,
-        "blend": null,
-        "critique": null
+        "source": "batch/render.py",
+        "render": "/workspace/staging/M6/v01/M6.png",
+        "blend": "/workspace/staging/M6/v01/M6.blend",
+        "critique": null,
+        "run_id": 51209407142,
+        "source_commit": "22da0f964a6793d0be556ffbe418878fb1849c8d",
+        "artifact_id": 17610987219,
+        "expires_at": "2027-01-06T00:34:39Z",
+        "validation": "/workspace/staging/M6/v01/validation.json",
+        "runtime_px": [
+          384,
+          280
+        ],
+        "bytes_rgba": 430080,
+        "anchor": [
+          10.95,
+          201.0
+        ]
       },
       "v02": {
         "source": null,
@@ -939,16 +1344,22 @@
         "blend": null,
         "changes": null
       },
-      "validation": null,
-      "source_commit": null,
-      "run_id": null,
-      "artifact_id": null,
-      "expires_at": null,
-      "archive": null,
+      "validation": "Render, projection, sun, anchor, solid bounds, RGBA, runtime, SHA-256 and blend file checked.",
+      "source_commit": "22da0f964a6793d0be556ffbe418878fb1849c8d",
+      "run_id": 51209407142,
+      "artifact_id": 17610987219,
+      "expires_at": "2027-01-06T00:34:39Z",
+      "archive": "/workspace/staging/M6",
       "limitations": [
         "Decorative only. No fixed per-panel plot in town_map.py. Preserve district placement limits and check the archive for dimensions."
       ],
-      "next_action": "Build v0.1"
+      "next_action": "Inspect v01",
+      "test_plot_m": [
+        0,
+        0,
+        8,
+        6
+      ]
     },
     {
       "id": "L1",
@@ -974,13 +1385,27 @@
         "sheet_sha256": "8dccebf94431b6d82f252d8266fc12230bfde461216056da2d7c5d3510e8cc42"
       },
       "layout": null,
-      "phase": "REFERENCE_INSPECTED",
-      "owner_approval": "NO_MODEL",
+      "phase": "V01_VALIDATED",
+      "owner_approval": "PENDING_OWNER_REVIEW",
       "v01": {
-        "source": null,
-        "render": null,
-        "blend": null,
-        "critique": null
+        "source": "batch/render.py",
+        "render": "/workspace/staging/L1/v01/L1.png",
+        "blend": "/workspace/staging/L1/v01/L1.blend",
+        "critique": null,
+        "run_id": 51209407142,
+        "source_commit": "22da0f964a6793d0be556ffbe418878fb1849c8d",
+        "artifact_id": 17610987219,
+        "expires_at": "2027-01-06T00:34:39Z",
+        "validation": "/workspace/staging/L1/v01/validation.json",
+        "runtime_px": [
+          248,
+          200
+        ],
+        "bytes_rgba": 198400,
+        "anchor": [
+          16.05,
+          146.65
+        ]
       },
       "v02": {
         "source": null,
@@ -988,16 +1413,22 @@
         "blend": null,
         "changes": null
       },
-      "validation": null,
-      "source_commit": null,
-      "run_id": null,
-      "artifact_id": null,
-      "expires_at": null,
-      "archive": null,
+      "validation": "Render, projection, sun, anchor, solid bounds, RGBA, runtime, SHA-256 and blend file checked.",
+      "source_commit": "22da0f964a6793d0be556ffbe418878fb1849c8d",
+      "run_id": 51209407142,
+      "artifact_id": 17610987219,
+      "expires_at": "2027-01-06T00:34:39Z",
+      "archive": "/workspace/staging/L1",
       "limitations": [
         "Decorative only. No fixed per-panel plot in town_map.py. Preserve district placement limits and check the archive for dimensions."
       ],
-      "next_action": "Build v0.1"
+      "next_action": "Inspect v01",
+      "test_plot_m": [
+        0,
+        0,
+        4.5,
+        4
+      ]
     },
     {
       "id": "L2",
@@ -1023,13 +1454,27 @@
         "sheet_sha256": "8dccebf94431b6d82f252d8266fc12230bfde461216056da2d7c5d3510e8cc42"
       },
       "layout": null,
-      "phase": "REFERENCE_INSPECTED",
-      "owner_approval": "NO_MODEL",
+      "phase": "V01_VALIDATED",
+      "owner_approval": "PENDING_OWNER_REVIEW",
       "v01": {
-        "source": null,
-        "render": null,
-        "blend": null,
-        "critique": null
+        "source": "batch/render.py",
+        "render": "/workspace/staging/L2/v01/L2.png",
+        "blend": "/workspace/staging/L2/v01/L2.blend",
+        "critique": null,
+        "run_id": 51209407142,
+        "source_commit": "22da0f964a6793d0be556ffbe418878fb1849c8d",
+        "artifact_id": 17610987219,
+        "expires_at": "2027-01-06T00:34:39Z",
+        "validation": "/workspace/staging/L2/v01/validation.json",
+        "runtime_px": [
+          360,
+          272
+        ],
+        "bytes_rgba": 391680,
+        "anchor": [
+          17.0,
+          201.55
+        ]
       },
       "v02": {
         "source": null,
@@ -1037,16 +1482,22 @@
         "blend": null,
         "changes": null
       },
-      "validation": null,
-      "source_commit": null,
-      "run_id": null,
-      "artifact_id": null,
-      "expires_at": null,
-      "archive": null,
+      "validation": "Render, projection, sun, anchor, solid bounds, RGBA, runtime, SHA-256 and blend file checked.",
+      "source_commit": "22da0f964a6793d0be556ffbe418878fb1849c8d",
+      "run_id": 51209407142,
+      "artifact_id": 17610987219,
+      "expires_at": "2027-01-06T00:34:39Z",
+      "archive": "/workspace/staging/L2",
       "limitations": [
         "Decorative only. No fixed per-panel plot in town_map.py. Preserve district placement limits and check the archive for dimensions."
       ],
-      "next_action": "Build v0.1"
+      "next_action": "Inspect v01",
+      "test_plot_m": [
+        0,
+        0,
+        7,
+        5.5
+      ]
     },
     {
       "id": "L3",
@@ -1072,13 +1523,27 @@
         "sheet_sha256": "8dccebf94431b6d82f252d8266fc12230bfde461216056da2d7c5d3510e8cc42"
       },
       "layout": null,
-      "phase": "REFERENCE_INSPECTED",
-      "owner_approval": "NO_MODEL",
+      "phase": "V01_VALIDATED",
+      "owner_approval": "PENDING_OWNER_REVIEW",
       "v01": {
-        "source": null,
-        "render": null,
-        "blend": null,
-        "critique": null
+        "source": "batch/render.py",
+        "render": "/workspace/staging/L3/v01/L3.png",
+        "blend": "/workspace/staging/L3/v01/L3.blend",
+        "critique": null,
+        "run_id": 51209407142,
+        "source_commit": "22da0f964a6793d0be556ffbe418878fb1849c8d",
+        "artifact_id": 17610383543,
+        "expires_at": "2027-01-06T00:34:32Z",
+        "validation": "/workspace/staging/L3/v01/validation.json",
+        "runtime_px": [
+          328,
+          264
+        ],
+        "bytes_rgba": 346368,
+        "anchor": [
+          16.7,
+          199.65
+        ]
       },
       "v02": {
         "source": null,
@@ -1086,16 +1551,22 @@
         "blend": null,
         "changes": null
       },
-      "validation": null,
-      "source_commit": null,
-      "run_id": null,
-      "artifact_id": null,
-      "expires_at": null,
-      "archive": null,
+      "validation": "Render, projection, sun, anchor, solid bounds, RGBA, runtime, SHA-256 and blend file checked.",
+      "source_commit": "22da0f964a6793d0be556ffbe418878fb1849c8d",
+      "run_id": 51209407142,
+      "artifact_id": 17610383543,
+      "expires_at": "2027-01-06T00:34:32Z",
+      "archive": "/workspace/staging/L3",
       "limitations": [
         "Decorative only. No fixed per-panel plot in town_map.py. Preserve district placement limits and check the archive for dimensions."
       ],
-      "next_action": "Build v0.1"
+      "next_action": "Inspect v01",
+      "test_plot_m": [
+        0,
+        0,
+        6,
+        5
+      ]
     },
     {
       "id": "L5",
@@ -1121,13 +1592,27 @@
         "sheet_sha256": "8dccebf94431b6d82f252d8266fc12230bfde461216056da2d7c5d3510e8cc42"
       },
       "layout": null,
-      "phase": "REFERENCE_INSPECTED",
-      "owner_approval": "NO_MODEL",
+      "phase": "V01_VALIDATED",
+      "owner_approval": "PENDING_OWNER_REVIEW",
       "v01": {
-        "source": null,
-        "render": null,
-        "blend": null,
-        "critique": null
+        "source": "batch/render.py",
+        "render": "/workspace/staging/L5/v01/L5.png",
+        "blend": "/workspace/staging/L5/v01/L5.blend",
+        "critique": null,
+        "run_id": 51209407142,
+        "source_commit": "22da0f964a6793d0be556ffbe418878fb1849c8d",
+        "artifact_id": 17610383543,
+        "expires_at": "2027-01-06T00:34:32Z",
+        "validation": "/workspace/staging/L5/v01/validation.json",
+        "runtime_px": [
+          400,
+          304
+        ],
+        "bytes_rgba": 486400,
+        "anchor": [
+          16.3,
+          226.4
+        ]
       },
       "v02": {
         "source": null,
@@ -1135,16 +1620,22 @@
         "blend": null,
         "changes": null
       },
-      "validation": null,
-      "source_commit": null,
-      "run_id": null,
-      "artifact_id": null,
-      "expires_at": null,
-      "archive": null,
+      "validation": "Render, projection, sun, anchor, solid bounds, RGBA, runtime, SHA-256 and blend file checked.",
+      "source_commit": "22da0f964a6793d0be556ffbe418878fb1849c8d",
+      "run_id": 51209407142,
+      "artifact_id": 17610383543,
+      "expires_at": "2027-01-06T00:34:32Z",
+      "archive": "/workspace/staging/L5",
       "limitations": [
         "Decorative only. No fixed per-panel plot in town_map.py. Preserve district placement limits and check the archive for dimensions."
       ],
-      "next_action": "Build v0.1"
+      "next_action": "Inspect v01",
+      "test_plot_m": [
+        0,
+        0,
+        8,
+        6
+      ]
     },
     {
       "id": "H1",
@@ -1170,13 +1661,27 @@
         "sheet_sha256": "8a6a7c5face27b9c2c214d1116cbedc52932f6068847100f5063e5e161add24a"
       },
       "layout": null,
-      "phase": "REFERENCE_INSPECTED",
-      "owner_approval": "NO_MODEL",
+      "phase": "V01_VALIDATED",
+      "owner_approval": "PENDING_OWNER_REVIEW",
       "v01": {
-        "source": null,
-        "render": null,
-        "blend": null,
-        "critique": null
+        "source": "batch/render.py",
+        "render": "/workspace/staging/H1/v01/H1.png",
+        "blend": "/workspace/staging/H1/v01/H1.blend",
+        "critique": null,
+        "run_id": 51209407142,
+        "source_commit": "22da0f964a6793d0be556ffbe418878fb1849c8d",
+        "artifact_id": 17610383543,
+        "expires_at": "2027-01-06T00:34:32Z",
+        "validation": "/workspace/staging/H1/v01/validation.json",
+        "runtime_px": [
+          288,
+          224
+        ],
+        "bytes_rgba": 258048,
+        "anchor": [
+          15.65,
+          159.75
+        ]
       },
       "v02": {
         "source": null,
@@ -1184,16 +1689,22 @@
         "blend": null,
         "changes": null
       },
-      "validation": null,
-      "source_commit": null,
-      "run_id": null,
-      "artifact_id": null,
-      "expires_at": null,
-      "archive": null,
+      "validation": "Render, projection, sun, anchor, solid bounds, RGBA, runtime, SHA-256 and blend file checked.",
+      "source_commit": "22da0f964a6793d0be556ffbe418878fb1849c8d",
+      "run_id": 51209407142,
+      "artifact_id": 17610383543,
+      "expires_at": "2027-01-06T00:34:32Z",
+      "archive": "/workspace/staging/H1",
       "limitations": [
         "Decorative only. No fixed per-panel plot in town_map.py. Preserve district placement limits and check the archive for dimensions."
       ],
-      "next_action": "Build v0.1"
+      "next_action": "Inspect v01",
+      "test_plot_m": [
+        0,
+        0,
+        6,
+        5
+      ]
     },
     {
       "id": "H2",
@@ -1219,13 +1730,27 @@
         "sheet_sha256": "8a6a7c5face27b9c2c214d1116cbedc52932f6068847100f5063e5e161add24a"
       },
       "layout": null,
-      "phase": "REFERENCE_INSPECTED",
-      "owner_approval": "NO_MODEL",
+      "phase": "V01_VALIDATED",
+      "owner_approval": "PENDING_OWNER_REVIEW",
       "v01": {
-        "source": null,
-        "render": null,
-        "blend": null,
-        "critique": null
+        "source": "batch/render.py",
+        "render": "/workspace/staging/H2/v01/H2.png",
+        "blend": "/workspace/staging/H2/v01/H2.blend",
+        "critique": null,
+        "run_id": 51209407142,
+        "source_commit": "22da0f964a6793d0be556ffbe418878fb1849c8d",
+        "artifact_id": 17609919465,
+        "expires_at": "2027-01-06T00:34:28Z",
+        "validation": "/workspace/staging/H2/v01/validation.json",
+        "runtime_px": [
+          368,
+          280
+        ],
+        "bytes_rgba": 412160,
+        "anchor": [
+          6.55,
+          196.45
+        ]
       },
       "v02": {
         "source": null,
@@ -1233,16 +1758,22 @@
         "blend": null,
         "changes": null
       },
-      "validation": null,
-      "source_commit": null,
-      "run_id": null,
-      "artifact_id": null,
-      "expires_at": null,
-      "archive": null,
+      "validation": "Render, projection, sun, anchor, solid bounds, RGBA, runtime, SHA-256 and blend file checked.",
+      "source_commit": "22da0f964a6793d0be556ffbe418878fb1849c8d",
+      "run_id": 51209407142,
+      "artifact_id": 17609919465,
+      "expires_at": "2027-01-06T00:34:28Z",
+      "archive": "/workspace/staging/H2",
       "limitations": [
         "Decorative only. No fixed per-panel plot in town_map.py. Preserve district placement limits and check the archive for dimensions."
       ],
-      "next_action": "Build v0.1"
+      "next_action": "Inspect v01",
+      "test_plot_m": [
+        0,
+        0,
+        7,
+        5.5
+      ]
     },
     {
       "id": "H3",
@@ -1268,13 +1799,27 @@
         "sheet_sha256": "8a6a7c5face27b9c2c214d1116cbedc52932f6068847100f5063e5e161add24a"
       },
       "layout": null,
-      "phase": "REFERENCE_INSPECTED",
-      "owner_approval": "NO_MODEL",
+      "phase": "V01_VALIDATED",
+      "owner_approval": "PENDING_OWNER_REVIEW",
       "v01": {
-        "source": null,
-        "render": null,
-        "blend": null,
-        "critique": null
+        "source": "batch/render.py",
+        "render": "/workspace/staging/H3/v01/H3.png",
+        "blend": "/workspace/staging/H3/v01/H3.blend",
+        "critique": null,
+        "run_id": 51209407142,
+        "source_commit": "22da0f964a6793d0be556ffbe418878fb1849c8d",
+        "artifact_id": 17609919465,
+        "expires_at": "2027-01-06T00:34:28Z",
+        "validation": "/workspace/staging/H3/v01/validation.json",
+        "runtime_px": [
+          384,
+          288
+        ],
+        "bytes_rgba": 442368,
+        "anchor": [
+          18.4,
+          205.85
+        ]
       },
       "v02": {
         "source": null,
@@ -1282,16 +1827,22 @@
         "blend": null,
         "changes": null
       },
-      "validation": null,
-      "source_commit": null,
-      "run_id": null,
-      "artifact_id": null,
-      "expires_at": null,
-      "archive": null,
+      "validation": "Render, projection, sun, anchor, solid bounds, RGBA, runtime, SHA-256 and blend file checked.",
+      "source_commit": "22da0f964a6793d0be556ffbe418878fb1849c8d",
+      "run_id": 51209407142,
+      "artifact_id": 17609919465,
+      "expires_at": "2027-01-06T00:34:28Z",
+      "archive": "/workspace/staging/H3",
       "limitations": [
         "Decorative only. No fixed per-panel plot in town_map.py. Preserve district placement limits and check the archive for dimensions."
       ],
-      "next_action": "Build v0.1"
+      "next_action": "Inspect v01",
+      "test_plot_m": [
+        0,
+        0,
+        8,
+        6
+      ]
     },
     {
       "id": "H5",
@@ -1317,13 +1868,27 @@
         "sheet_sha256": "8a6a7c5face27b9c2c214d1116cbedc52932f6068847100f5063e5e161add24a"
       },
       "layout": null,
-      "phase": "REFERENCE_INSPECTED",
-      "owner_approval": "NO_MODEL",
+      "phase": "V01_VALIDATED",
+      "owner_approval": "PENDING_OWNER_REVIEW",
       "v01": {
-        "source": null,
-        "render": null,
-        "blend": null,
-        "critique": null
+        "source": "batch/render.py",
+        "render": "/workspace/staging/H5/v01/H5.png",
+        "blend": "/workspace/staging/H5/v01/H5.blend",
+        "critique": null,
+        "run_id": 51209407142,
+        "source_commit": "22da0f964a6793d0be556ffbe418878fb1849c8d",
+        "artifact_id": 17609919465,
+        "expires_at": "2027-01-06T00:34:28Z",
+        "validation": "/workspace/staging/H5/v01/validation.json",
+        "runtime_px": [
+          416,
+          304
+        ],
+        "bytes_rgba": 505856,
+        "anchor": [
+          10.75,
+          210.85
+        ]
       },
       "v02": {
         "source": null,
@@ -1331,16 +1896,22 @@
         "blend": null,
         "changes": null
       },
-      "validation": null,
-      "source_commit": null,
-      "run_id": null,
-      "artifact_id": null,
-      "expires_at": null,
-      "archive": null,
+      "validation": "Render, projection, sun, anchor, solid bounds, RGBA, runtime, SHA-256 and blend file checked.",
+      "source_commit": "22da0f964a6793d0be556ffbe418878fb1849c8d",
+      "run_id": 51209407142,
+      "artifact_id": 17609919465,
+      "expires_at": "2027-01-06T00:34:28Z",
+      "archive": "/workspace/staging/H5",
       "limitations": [
         "Decorative only. No fixed per-panel plot in town_map.py. Preserve district placement limits and check the archive for dimensions."
       ],
-      "next_action": "Build v0.1"
+      "next_action": "Inspect v01",
+      "test_plot_m": [
+        0,
+        0,
+        10,
+        7
+      ]
     },
     {
       "id": "temple",
@@ -1423,7 +1994,7 @@
         "approval": "APPROVED",
         "sheet_verified": true,
         "panel_sha256": "58a1c8297e0030ff7345e8cdbfa794acb1d131131d1ae0642aed87d80f6956df",
-        "visual_inspection": false,
+        "visual_inspection": true,
         "inline_sheet_seen": true,
         "rect": [
           732,
@@ -1447,7 +2018,7 @@
           4.5
         ]
       },
-      "phase": "PANEL_EXTRACTED",
+      "phase": "REFERENCE_INSPECTED",
       "owner_approval": "NO_MODEL",
       "v01": {
         "source": null,
@@ -1468,7 +2039,7 @@
       "expires_at": null,
       "archive": null,
       "limitations": [],
-      "next_action": "Inspect extracted panel"
+      "next_action": "Build v0.1"
     },
     {
       "id": "clinic",
@@ -1483,7 +2054,7 @@
         "approval": "APPROVED",
         "sheet_verified": true,
         "panel_sha256": "0ee303b4eb238c78810d3d92c7f5bb0691f37f9cc40612343301a2ad4a9c9334",
-        "visual_inspection": false,
+        "visual_inspection": true,
         "inline_sheet_seen": true,
         "rect": [
           1084,
@@ -1507,7 +2078,7 @@
           7.5
         ]
       },
-      "phase": "PANEL_EXTRACTED",
+      "phase": "REFERENCE_INSPECTED",
       "owner_approval": "NO_MODEL",
       "v01": {
         "source": null,
@@ -1528,7 +2099,7 @@
       "expires_at": null,
       "archive": null,
       "limitations": [],
-      "next_action": "Inspect extracted panel"
+      "next_action": "Build v0.1"
     },
     {
       "id": "studio",
@@ -1543,7 +2114,7 @@
         "approval": "APPROVED",
         "sheet_verified": true,
         "panel_sha256": "3bfce6bf306b2e6881be54b79ea842cad3e915b4f956ddbd19b8bb56dd0d9809",
-        "visual_inspection": false,
+        "visual_inspection": true,
         "inline_sheet_seen": true,
         "rect": [
           0,
@@ -1567,7 +2138,7 @@
           7.5
         ]
       },
-      "phase": "PANEL_EXTRACTED",
+      "phase": "REFERENCE_INSPECTED",
       "owner_approval": "NO_MODEL",
       "v01": {
         "source": null,
@@ -1588,7 +2159,7 @@
       "expires_at": null,
       "archive": null,
       "limitations": [],
-      "next_action": "Inspect extracted panel"
+      "next_action": "Build v0.1"
     },
     {
       "id": "bank",
@@ -1603,7 +2174,7 @@
         "approval": "APPROVED",
         "sheet_verified": true,
         "panel_sha256": "3789e70c4b2c346e7c02ca40fbea8548fdac415b93ecd2dec2647d161759f13c",
-        "visual_inspection": false,
+        "visual_inspection": true,
         "inline_sheet_seen": true,
         "rect": [
           389,
@@ -1627,7 +2198,7 @@
           6.0
         ]
       },
-      "phase": "PANEL_EXTRACTED",
+      "phase": "REFERENCE_INSPECTED",
       "owner_approval": "NO_MODEL",
       "v01": {
         "source": null,
@@ -1648,7 +2219,7 @@
       "expires_at": null,
       "archive": null,
       "limitations": [],
-      "next_action": "Inspect extracted panel"
+      "next_action": "Build v0.1"
     },
     {
       "id": "arena",
@@ -1663,7 +2234,7 @@
         "approval": "APPROVED",
         "sheet_verified": true,
         "panel_sha256": "22f10367c07f6871c6a297c8a91ac9b19da8281e3782221b6470559733441638",
-        "visual_inspection": false,
+        "visual_inspection": true,
         "inline_sheet_seen": true,
         "rect": [
           732,
@@ -1687,7 +2258,7 @@
           10.0
         ]
       },
-      "phase": "PANEL_EXTRACTED",
+      "phase": "REFERENCE_INSPECTED",
       "owner_approval": "NO_MODEL",
       "v01": {
         "source": null,
@@ -1708,7 +2279,7 @@
       "expires_at": null,
       "archive": null,
       "limitations": [],
-      "next_action": "Inspect extracted panel"
+      "next_action": "Build v0.1"
     },
     {
       "id": "school",
@@ -1723,7 +2294,7 @@
         "approval": "APPROVED",
         "sheet_verified": true,
         "panel_sha256": "debad802916c1edaa3856c2475eb42c15d6e1622a900f4ac2f46a8651b5b0a82",
-        "visual_inspection": false,
+        "visual_inspection": true,
         "inline_sheet_seen": false,
         "rect": [
           0,
@@ -1747,7 +2318,7 @@
           6.0
         ]
       },
-      "phase": "PANEL_EXTRACTED",
+      "phase": "REFERENCE_INSPECTED",
       "owner_approval": "NO_MODEL",
       "v01": {
         "source": null,
@@ -1768,7 +2339,7 @@
       "expires_at": null,
       "archive": null,
       "limitations": [],
-      "next_action": "Inspect extracted panel"
+      "next_action": "Build v0.1"
     },
     {
       "id": "player_house",
@@ -1783,7 +2354,7 @@
         "approval": "APPROVED WITH NOTES",
         "sheet_verified": true,
         "panel_sha256": "ca8da1c002af55a09f187207f6bb8834cf22bb6d922910000e8c924ebddda4bd",
-        "visual_inspection": false,
+        "visual_inspection": true,
         "inline_sheet_seen": false,
         "rect": [
           362,
@@ -1807,7 +2378,7 @@
           5.0
         ]
       },
-      "phase": "PANEL_EXTRACTED",
+      "phase": "REFERENCE_INSPECTED",
       "owner_approval": "NO_MODEL",
       "v01": {
         "source": null,
@@ -1830,7 +2401,7 @@
       "limitations": [
         "Distinctive heraldic marker still requires design review."
       ],
-      "next_action": "Inspect extracted panel"
+      "next_action": "Build v0.1"
     },
     {
       "id": "shop",
@@ -1845,7 +2416,7 @@
         "approval": "APPROVED",
         "sheet_verified": true,
         "panel_sha256": "4a5025362249142ba99eef9c29a7cc0e17632ac4f59a58689279586d0d7016bb",
-        "visual_inspection": false,
+        "visual_inspection": true,
         "inline_sheet_seen": false,
         "rect": [
           722,
@@ -1869,7 +2440,7 @@
           6.5
         ]
       },
-      "phase": "PANEL_EXTRACTED",
+      "phase": "REFERENCE_INSPECTED",
       "owner_approval": "NO_MODEL",
       "v01": {
         "source": null,
@@ -1890,7 +2461,7 @@
       "expires_at": null,
       "archive": null,
       "limitations": [],
-      "next_action": "Inspect extracted panel"
+      "next_action": "Build v0.1"
     },
     {
       "id": "workshop",
@@ -1905,7 +2476,7 @@
         "approval": "APPROVED",
         "sheet_verified": true,
         "panel_sha256": "56a2a5aa98ab84f01d7207d8a28311ba9662948f7100c5b93f8ea9b641f1ab9f",
-        "visual_inspection": false,
+        "visual_inspection": true,
         "inline_sheet_seen": false,
         "rect": [
           1074,
@@ -1929,7 +2500,7 @@
           6.0
         ]
       },
-      "phase": "PANEL_EXTRACTED",
+      "phase": "REFERENCE_INSPECTED",
       "owner_approval": "NO_MODEL",
       "v01": {
         "source": null,
@@ -1950,7 +2521,7 @@
       "expires_at": null,
       "archive": null,
       "limitations": [],
-      "next_action": "Inspect extracted panel"
+      "next_action": "Build v0.1"
     },
     {
       "id": "prison",
@@ -1965,7 +2536,7 @@
         "approval": "APPROVED",
         "sheet_verified": true,
         "panel_sha256": "a29ed0041656343dd973f18cd3b40f07b99a013b807198617ad733046cf8bb90",
-        "visual_inspection": false,
+        "visual_inspection": true,
         "inline_sheet_seen": false,
         "rect": [
           379,
@@ -1989,7 +2560,7 @@
           8.0
         ]
       },
-      "phase": "PANEL_EXTRACTED",
+      "phase": "REFERENCE_INSPECTED",
       "owner_approval": "NO_MODEL",
       "v01": {
         "source": null,
@@ -2010,7 +2581,7 @@
       "expires_at": null,
       "archive": null,
       "limitations": [],
-      "next_action": "Inspect extracted panel"
+      "next_action": "Build v0.1"
     },
     {
       "id": "city_gate",
@@ -2025,7 +2596,7 @@
         "approval": "APPROVED",
         "sheet_verified": true,
         "panel_sha256": "92b4dc1a10c7fe3d14d6044bf03707c18c2d3b0158256e474db05305daac2576",
-        "visual_inspection": false,
+        "visual_inspection": true,
         "inline_sheet_seen": false,
         "rect": [
           362,
@@ -2049,7 +2620,7 @@
           4.5
         ]
       },
-      "phase": "PANEL_EXTRACTED",
+      "phase": "REFERENCE_INSPECTED",
       "owner_approval": "NO_MODEL",
       "v01": {
         "source": null,
@@ -2070,7 +2641,7 @@
       "expires_at": null,
       "archive": null,
       "limitations": [],
-      "next_action": "Inspect extracted panel"
+      "next_action": "Build v0.1"
     },
     {
       "id": "farm",
@@ -2085,7 +2656,7 @@
         "approval": "APPROVED",
         "sheet_verified": true,
         "panel_sha256": "6cf67f2c63c7cc1da578400e4aa0bb6dd240726d36d54978d71194c3baa66fbc",
-        "visual_inspection": false,
+        "visual_inspection": true,
         "inline_sheet_seen": false,
         "rect": [
           722,
@@ -2109,7 +2680,7 @@
           9.0
         ]
       },
-      "phase": "PANEL_EXTRACTED",
+      "phase": "REFERENCE_INSPECTED",
       "owner_approval": "NO_MODEL",
       "v01": {
         "source": null,
@@ -2130,7 +2701,7 @@
       "expires_at": null,
       "archive": null,
       "limitations": [],
-      "next_action": "Inspect extracted panel"
+      "next_action": "Build v0.1"
     },
     {
       "id": "centre",
@@ -2145,7 +2716,7 @@
         "approval": "APPROVED",
         "sheet_verified": true,
         "panel_sha256": "c3d580ac4b3b8f07afe969a42ca3a9842e16ed8e0a11a0e4841c1a8af6e8db82",
-        "visual_inspection": false,
+        "visual_inspection": true,
         "inline_sheet_seen": false,
         "rect": [
           780,
@@ -2169,7 +2740,7 @@
           8.5
         ]
       },
-      "phase": "PANEL_EXTRACTED",
+      "phase": "REFERENCE_INSPECTED",
       "owner_approval": "NO_MODEL",
       "v01": {
         "source": null,
@@ -2190,7 +2761,7 @@
       "expires_at": null,
       "archive": null,
       "limitations": [],
-      "next_action": "Inspect extracted panel"
+      "next_action": "Build v0.1"
     },
     {
       "id": "slave_market",
@@ -2205,7 +2776,7 @@
         "approval": "APPROVED",
         "sheet_verified": true,
         "panel_sha256": "5e19a2d540abcf6d58ca221b50034793dc6861596a05868444feee0650389028",
-        "visual_inspection": false,
+        "visual_inspection": true,
         "inline_sheet_seen": false,
         "rect": [
           1031,
@@ -2229,7 +2800,7 @@
           8.5
         ]
       },
-      "phase": "PANEL_EXTRACTED",
+      "phase": "REFERENCE_INSPECTED",
       "owner_approval": "NO_MODEL",
       "v01": {
         "source": null,
@@ -2252,7 +2823,7 @@
       "limitations": [
         "Use LOT-C r1c4 exclusively."
       ],
-      "next_action": "Inspect extracted panel"
+      "next_action": "Build v0.1"
     },
     {
       "id": "golden_rose_tier_01",
@@ -3718,5 +4289,6 @@
     },
     "limitations": "No plot, aura or gameplay tests. Fine hardware disappears at minimum zoom."
   },
-  "archive_sha256": "02e2bad1776d6b08f769828188c61eb8e4da67c4101c3202543b874e2bcf03ca"
+  "archive_sha256": "02e2bad1776d6b08f769828188c61eb8e4da67c4101c3202543b874e2bcf03ca",
+  "completed_props": []
 }
