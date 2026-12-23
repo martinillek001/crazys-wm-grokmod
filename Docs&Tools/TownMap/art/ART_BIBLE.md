@@ -1,6 +1,6 @@
 # Velvet Crown — Town Art Bible v1.7
 
-Status: reference review complete; Golden Rose Tier I v0.2 production sprite and both ownership auras approved and archived; Temple v0.2 production approved and archived; next pilot Rose Street R1; not a game integration. Base game commit `bb3618d9fd577bfd70f588a31f3fcccd6f3b63a5`. Work on `art/town-redesign` only. No changes to master, src, Resources, game logic, layout, saves or tests. No merge without explicit owner approval.
+Status: reference review complete; Golden Rose Tier I v0.2 production sprite and both ownership auras approved and archived; Temple v0.2 production approved and archived; working designs R1, U1, L4 and H4 approved at v0.2, M2 window revision requested; not a game integration. Base game commit `bb3618d9fd577bfd70f588a31f3fcccd6f3b63a5`. Work on `art/town-redesign` only. No changes to master, src, Resources, game logic, layout, saves or tests. No merge without explicit owner approval.
 
 ## Documentation authority
 [PROJECT_INSTRUCTIONS.md](PROJECT_INSTRUCTIONS.md) is the project bootstrap; [WORKFLOW.md](WORKFLOW.md) defines autonomous technical execution, recovery, monitoring and archiving; this Art Bible remains authoritative for visual direction, technical art constraints and approval gates; [REFERENCE_REGISTER.md](REFERENCE_REGISTER.md) defines exact approved reference panels. Read all on resume.
@@ -53,4 +53,9 @@ Original project brief specifies no Git LFS currently. Keep binary masters over 
 
 Temple v0.2 visual render explicitly approved by owner; proceed to production at 64 samples without changing approved geometry or materials. See [Temple asset record](pilots/TEMPLE.md). Final production review was pending at that stage (superseded below).
 
-2026-12-23: Owner explicitly approved the Temple v0.2 production output. Production run 51201579747 succeeded, archive verified and stored in Library at `/Velvet Crown/temple-production-v02.zip`. See [Temple asset record](pilots/TEMPLE.md). Temple production approval CLOSED. Next pilot: Rose Street R1; recover and display exact approved HOUSE-R panel before modeling. Placement/occlusion and integration remain separate.
+2026-12-23: Owner explicitly approved the Temple v0.2 production output. Production run 51201579747 succeeded, archive verified and stored in Library at `/Velvet Crown/temple-production-v02.zip`. See [Temple asset record](pilots/TEMPLE.md). Temple production approval CLOSED. The overnight batch supersedes the former R1 handoff. Placement/occlusion and integration remain separate.
+
+2026-12-23 — Martin approved the v0.2 working designs for Rose Street R1,
+Upper Town U1, Lower Town L4 and Harbour H4. He requested fewer closely
+spaced windows on Market M2. Preserve the approved work. Production sprites
+and map integration require separate approval. See [pilot decisions](OVERNIGHT_BATCH_STATUS.md).

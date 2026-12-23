@@ -8,8 +8,7 @@ panel digests are recorded in the ledger. Recreate with batch/recover.py.
 Local staging is /workspace/staging/{id}/{revision}. Preserve both revisions.
 Only the explicitly queued IDs run in CI after a queue change.
 
-The two approved assets remain untouched. Every new candidate requires owner
-review. Decorative archetypes use test footprints. No placement or occlusion
+Golden Rose I and Temple remain untouched. Decorative archetypes use test footprints. No placement or occlusion
 tests in the live game have been performed.
 
 The standalone component bench passed in Blender 4.5.17 LTS for both revisions.
@@ -17,13 +16,30 @@ The initial straps had weak contrast, flowers formed a thin strip and bright
 glazing dominated. Revised straps, brass pull, hanging flowers and mullions
 were checked in run 51206252129 on a020ab6, artifact 17608898783.
 
-## Owner review ready
+## Owner decisions on 2026-12-23
+
+Martin approved the v0.2 working designs of R1 and U1 together, then L4 and
+H4 together. The approvals apply to the local 16-sample renders in the original
+gallery at 811187b. The per-revision ledger identifies each PNG and blend by
+SHA-256. These decisions supersede the pending labels in the original files.
+
+| Model | Approved design | Local source |
+|---|---|---|
+| R1 · Rose Street Townhouse | v0.2 | cb8c8dd |
+| U1 · Upper Town Noble Villa | v0.2 | c95677b |
+| L4 · Lower Town Add-on House | v0.2 | c95677b |
+| H4 · Harbour Warehouse House | v0.2 | c95677b |
+
+Martin requested a revision of M2 v0.2 because the windows are too close
+together. The other 52 items have no decision yet. Production render approval,
+map testing and integration remain separate.
+
+## Review package
 
 [Review report](OVERNIGHT_REVIEW.md) · [Per-revision records](OVERNIGHT_BATCH_STATUS.json)
 
 All 54 eligible buildings and three prop pilots reached v0.2 with v0.1
-retained. The 114 saved scenes were reopened and checked. All candidates
-remain PENDING_OWNER_REVIEW. The three-light street lamp was selected from
+retained. The 114 saved scenes were reopened and checked. The original archives preserve the initial review state. The three-light street lamp was selected from
 the approved A2-1 panel. No other standalone decorations were attempted.
 
 | Scope | v0.1 | v0.2 |

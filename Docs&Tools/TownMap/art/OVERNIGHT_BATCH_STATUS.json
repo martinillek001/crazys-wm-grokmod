@@ -3,7 +3,7 @@
   "branch": "art/town-redesign",
   "inspected_head": "52e27aa9ed9fd6a2c7bcf13a9055cc1817f59eb2",
   "authorization": "OVERNIGHT_AUTHORIZATION.md",
-  "status": "PENDING_OWNER_REVIEW",
+  "status": "OWNER_REVIEW_IN_PROGRESS",
   "building_queue": [
     "R1",
     "U1",
@@ -147,8 +147,8 @@
         "sheet_sha256": "c83608ae870ffe79b6733425e033d7227e923192442504dcaaf68a3300210ec9"
       },
       "layout": null,
-      "phase": "PENDING_OWNER_REVIEW",
-      "owner_approval": "PENDING_OWNER_REVIEW",
+      "phase": "APPROVED_WORKING_DESIGN",
+      "owner_approval": "APPROVED_WORKING_DESIGN",
       "v01": {
         "source": "batch/render.py",
         "render": "/workspace/staging/R1/v01/R1.png",
@@ -217,7 +217,14 @@
           "zoom_50.png": "3d299f8b028d94d4c9dcc697e6de69383ac652e54ea922bdf1e720f7f8afa746"
         },
         "scene_audit": "/workspace/staging/R1/v02/scene_audit.json",
-        "reopened": true
+        "reopened": true,
+        "decision": {
+          "owner": "Martin",
+          "date": "2026-12-23",
+          "scope": "Working design v0.2",
+          "status": "APPROVED_WORKING_DESIGN",
+          "evidence": "Owner explicitly approved R1 and U1 in chat."
+        }
       },
       "validation": "Verified both editable scenes in Blender 4.5.17 LTS, AgX, Cycles CPU, 8/16 samples, orthographic projection and sun, anchor, RGBA and solid bounds, texture size, zoom PNGs and SHA-256.",
       "source_commit": "cb8c8ddbe46f1a1a23ef8e2b4ec4ad3fdb1ddd91",
@@ -230,7 +237,7 @@
         "No in-game placement or occlusion test.",
         "Decorative archetype footprint only. No fixed per-panel plot or gameplay function."
       ],
-      "next_action": "Individual owner review",
+      "next_action": "Preserve v0.2. Production delivery and placement review remain separate.",
       "test_plot_m": [
         0,
         0,
@@ -264,8 +271,8 @@
         "sheet_sha256": "7965936e00874fe83621ee8dbd360a054c31bcb8b83505ed3cda940bb47529eb"
       },
       "layout": null,
-      "phase": "PENDING_OWNER_REVIEW",
-      "owner_approval": "PENDING_OWNER_REVIEW",
+      "phase": "APPROVED_WORKING_DESIGN",
+      "owner_approval": "APPROVED_WORKING_DESIGN",
       "v01": {
         "source": "batch/render.py",
         "render": "/workspace/staging/U1/v01/U1.png",
@@ -334,7 +341,14 @@
           "zoom_50.png": "7569d94973722e71b5e69d265cc37c322f9e3daef94b01330f3ab52e72de1d19"
         },
         "scene_audit": "/workspace/staging/U1/v02/scene_audit.json",
-        "reopened": true
+        "reopened": true,
+        "decision": {
+          "owner": "Martin",
+          "date": "2026-12-23",
+          "scope": "Working design v0.2",
+          "status": "APPROVED_WORKING_DESIGN",
+          "evidence": "Owner explicitly approved R1 and U1 in chat."
+        }
       },
       "validation": "Verified both editable scenes in Blender 4.5.17 LTS, AgX, Cycles CPU, 8/16 samples, orthographic projection and sun, anchor, RGBA and solid bounds, texture size, zoom PNGs and SHA-256.",
       "source_commit": "c95677bb2d63fea279f720049d49f799354f49be",
@@ -347,7 +361,7 @@
         "No in-game placement or occlusion test.",
         "Decorative archetype footprint only. No fixed per-panel plot or gameplay function."
       ],
-      "next_action": "Individual owner review",
+      "next_action": "Preserve v0.2. Production delivery and placement review remain separate.",
       "test_plot_m": [
         0,
         0,
@@ -381,8 +395,8 @@
         "sheet_sha256": "821836df6bfc1aa4db3ba4e07c956856dc2ca6d23fb49b92ec89c5d1952d7a71"
       },
       "layout": null,
-      "phase": "PENDING_OWNER_REVIEW",
-      "owner_approval": "PENDING_OWNER_REVIEW",
+      "phase": "REVISION_REQUESTED",
+      "owner_approval": "REVISION_REQUESTED",
       "v01": {
         "source": "batch/render.py",
         "render": "/workspace/staging/M2/v01/M2.png",
@@ -451,7 +465,14 @@
           "zoom_50.png": "e18a95d4ab316c14db4f4f862e86c73a07ede7c6e631073e12e5fc146722860e"
         },
         "scene_audit": "/workspace/staging/M2/v02/scene_audit.json",
-        "reopened": true
+        "reopened": true,
+        "decision": {
+          "owner": "Martin",
+          "date": "2026-12-23",
+          "scope": "Working design v0.2",
+          "status": "REVISION_REQUESTED",
+          "evidence": "Owner requested a revision because the windows are too close together."
+        }
       },
       "validation": "Verified both editable scenes in Blender 4.5.17 LTS, AgX, Cycles CPU, 8/16 samples, orthographic projection and sun, anchor, RGBA and solid bounds, texture size, zoom PNGs and SHA-256.",
       "source_commit": "c95677bb2d63fea279f720049d49f799354f49be",
@@ -464,7 +485,7 @@
         "No in-game placement or occlusion test.",
         "Decorative archetype footprint only. No fixed per-panel plot or gameplay function."
       ],
-      "next_action": "Individual owner review",
+      "next_action": "Revise the tight window spacing and present v0.3 to Martin.",
       "test_plot_m": [
         0,
         0,
@@ -498,8 +519,8 @@
         "sheet_sha256": "8dccebf94431b6d82f252d8266fc12230bfde461216056da2d7c5d3510e8cc42"
       },
       "layout": null,
-      "phase": "PENDING_OWNER_REVIEW",
-      "owner_approval": "PENDING_OWNER_REVIEW",
+      "phase": "APPROVED_WORKING_DESIGN",
+      "owner_approval": "APPROVED_WORKING_DESIGN",
       "v01": {
         "source": "batch/render.py",
         "render": "/workspace/staging/L4/v01/L4.png",
@@ -568,7 +589,14 @@
           "zoom_50.png": "98c11aa182df6ddf2a9b2d1722aec4276959790ae59830e0347c59a25f7a0300"
         },
         "scene_audit": "/workspace/staging/L4/v02/scene_audit.json",
-        "reopened": true
+        "reopened": true,
+        "decision": {
+          "owner": "Martin",
+          "date": "2026-12-23",
+          "scope": "Working design v0.2",
+          "status": "APPROVED_WORKING_DESIGN",
+          "evidence": "Owner explicitly approved L4 and H4 in chat."
+        }
       },
       "validation": "Verified both editable scenes in Blender 4.5.17 LTS, AgX, Cycles CPU, 8/16 samples, orthographic projection and sun, anchor, RGBA and solid bounds, texture size, zoom PNGs and SHA-256.",
       "source_commit": "c95677bb2d63fea279f720049d49f799354f49be",
@@ -581,7 +609,7 @@
         "No in-game placement or occlusion test.",
         "Decorative archetype footprint only. No fixed per-panel plot or gameplay function."
       ],
-      "next_action": "Individual owner review",
+      "next_action": "Preserve v0.2. Production delivery and placement review remain separate.",
       "test_plot_m": [
         0,
         0,
@@ -615,8 +643,8 @@
         "sheet_sha256": "8a6a7c5face27b9c2c214d1116cbedc52932f6068847100f5063e5e161add24a"
       },
       "layout": null,
-      "phase": "PENDING_OWNER_REVIEW",
-      "owner_approval": "PENDING_OWNER_REVIEW",
+      "phase": "APPROVED_WORKING_DESIGN",
+      "owner_approval": "APPROVED_WORKING_DESIGN",
       "v01": {
         "source": "batch/render.py",
         "render": "/workspace/staging/H4/v01/H4.png",
@@ -685,7 +713,14 @@
           "zoom_50.png": "beb1967a898db990d2001e03d6eec1724555c1022fb4733cb410d69e7f61dce1"
         },
         "scene_audit": "/workspace/staging/H4/v02/scene_audit.json",
-        "reopened": true
+        "reopened": true,
+        "decision": {
+          "owner": "Martin",
+          "date": "2026-12-23",
+          "scope": "Working design v0.2",
+          "status": "APPROVED_WORKING_DESIGN",
+          "evidence": "Owner explicitly approved L4 and H4 in chat."
+        }
       },
       "validation": "Verified both editable scenes in Blender 4.5.17 LTS, AgX, Cycles CPU, 8/16 samples, orthographic projection and sun, anchor, RGBA and solid bounds, texture size, zoom PNGs and SHA-256.",
       "source_commit": "c95677bb2d63fea279f720049d49f799354f49be",
@@ -698,7 +733,7 @@
         "No in-game placement or occlusion test.",
         "Decorative archetype footprint only. No fixed per-panel plot or gameplay function."
       ],
-      "next_action": "Individual owner review",
+      "next_action": "Preserve v0.2. Production delivery and placement review remain separate.",
       "test_plot_m": [
         0,
         0,
@@ -8686,6 +8721,12 @@
   "contact": "/workspace/Review/Contact.jpg",
   "archive_zip": "/workspace/Velvet_Crown_Complete.zip",
   "working_revisions": 114,
-  "approved_new_assets": 0,
-  "integrated_new_assets": 0
+  "approved_new_assets": 4,
+  "integrated_new_assets": 0,
+  "approved_working_designs": [
+    "R1",
+    "U1",
+    "L4",
+    "H4"
+  ]
 }

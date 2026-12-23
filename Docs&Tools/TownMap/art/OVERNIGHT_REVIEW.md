@@ -1,6 +1,6 @@
 # Velvet Crown | Overnight review
 
-**PENDING_OWNER_REVIEW** · 54 building candidates and three prop pilots · 114 working revisions
+**OWNER_REVIEW_IN_PROGRESS** · 54 building candidates and three prop pilots · 114 working revisions
 
 [Gallery](/workspace/Review/Velvet_Crown.html) · [Contact sheet](/workspace/Review/Contact.jpg) · [Ownership overlays](/workspace/Review/Auras.jpg) · [Ledger](OVERNIGHT_BATCH_STATUS.json)
 
@@ -47,7 +47,7 @@ Each title opens the corresponding comparison sheet. Sizes are runtime pixels.
 
 ### 01 · [Townhouse](/workspace/Review/comparisons/R1.jpg)
 
-`R1` · Rose Street · HOUSE-R / R1 / Townhouse · 352 × 272 px · QA passed
+`R1` · Rose Street · HOUSE-R / R1 / Townhouse · 352 × 272 px · QA passed · **v0.2 design approved by Martin on 2026-12-23**
 
 - **v0.1** Thin isolated vine, empty bench corner and large bright panes.
 - **v0.2** Cascading roses, side pots, divided panes, quoins and entry steps.
@@ -55,7 +55,7 @@ Each title opens the corresponding comparison sheet. Sizes are runtime pixels.
 
 ### 02 · [Noble Villa](/workspace/Review/comparisons/U1.jpg)
 
-`U1` · Upper Town · HOUSE-U / U1 / Noble Villa · 416 × 304 px · QA passed
+`U1` · Upper Town · HOUSE-U / U1 / Noble Villa · 416 × 304 px · QA passed · **v0.2 design approved by Martin on 2026-12-23**
 
 - **v0.1** Blank wall above the portal and an abrupt end to the garden.
 - **v0.2** Added an arched flower window, corner stonework and a return hedge.
@@ -63,7 +63,7 @@ Each title opens the corresponding comparison sheet. Sizes are runtime pixels.
 
 ### 03 · [Arcaded House](/workspace/Review/comparisons/M2.jpg)
 
-`M2` · Market · HOUSE-M / M2 / Arcaded House · 400 × 304 px · QA passed
+`M2` · Market · HOUSE-M / M2 / Arcaded House · 400 × 304 px · QA passed · **v0.2 revision requested by Martin on 2026-12-23. Increase window spacing.**
 
 - **v0.1** The deep arcade hides the entrance and its side wall is blank.
 - **v0.2** Lit the door, glazed the return and added a paved plinth, bracing and stock.
@@ -71,7 +71,7 @@ Each title opens the corresponding comparison sheet. Sizes are runtime pixels.
 
 ### 04 · [Add-on House](/workspace/Review/comparisons/L4.jpg)
 
-`L4` · Lower Town · HOUSE-L / L4 / Add-on House · 344 × 256 px · QA passed
+`L4` · Lower Town · HOUSE-L / L4 / Add-on House · 344 × 256 px · QA passed · **v0.2 design approved by Martin on 2026-12-23**
 
 - **v0.1** Bare gable, shadowed entry and unsupported lean-to edge.
 - **v0.2** Added upright posts, patching, side windows, a barrel and two lanterns.
@@ -79,7 +79,7 @@ Each title opens the corresponding comparison sheet. Sizes are runtime pixels.
 
 ### 05 · [Warehouse House](/workspace/Review/comparisons/H4.jpg)
 
-`H4` · Harbour · HOUSE-H / H4 / Warehouse House · 432 × 296 px · QA passed
+`H4` · Harbour · HOUSE-H / H4 / Warehouse House · 432 × 296 px · QA passed · **v0.2 design approved by Martin on 2026-12-23**
 
 - **v0.1** The crane ends in a thread. Bare timber dominates the door and side.
 - **v0.2** Added a curved hook, blue boards, cargo, service door and a striped shelter.
