@@ -1,12 +1,25 @@
 # Velvet Crown | Overnight review
 
-**OWNER_REVIEW_IN_PROGRESS** · 54 building candidates and three prop pilots · 114 working revisions
+**OWNER_REVIEW_IN_PROGRESS** · 54 building candidates and three prop pilots · 118 working revisions
+
+## Review round 1 · v0.3 · PENDING_OWNER_REVIEW
+
+[Four comparisons](/workspace/Review_03/Srovnani.jpg) · [Interactive review](/workspace/Review_03/Velvet_Crown.html) · [Source and masters](/workspace/Velvet_Crown_03.zip)
+
+| Model | Runtime px | Local source | Changes and review points |
+|---|---|---|---|
+| [M2](/workspace/Review_03/M2.jpg) | 400 × 304 | `2223b57` | Reduced the upper side row from four to two openings and the side arcade glazing from three to two. Narrowed the three front lights and added timber braces. Some arcade columns overlap the entrance in the game camera. |
+| [R3](/workspace/Review_03/R3.jpg) | 384 × 296 | `2223b57` | Reduced side openings to two per floor and bay lights from four to two. Shortened upper windows, added lintels and trained a vine up the rear corner. The balcony rails and flower boxes merge at quarter scale. |
+| [R4](/workspace/Review_03/R4.jpg) | 368 × 280 | `51ed8d8` | Rebuilt the recessed gable and wraparound loggia with a single upper front arch, stone rails, seating, lanterns and wisteria. The fixed game camera exposes more roof and less of the dining furniture than the panel. |
+| [R5](/workspace/Review_03/R5.jpg) | 384 × 288 | `51ed8d8` | Kept two compact bay lights upstairs and two smaller side windows. Added a round crest and a separate side dormer, and reduced the ground floor side row. The bay hides part of the far window surround in this view. |
+
+The four local Blender 4.5.17 LTS scenes were reopened and checked at 24 samples in Cycles CPU with AgX. The gallery compares v0.2 with v0.3 and the registered panel, with 100%, 50% and 25% runtime previews. These are decorative houses on test plots. Map placement and production approval are outstanding. Pause until Martin responds. All 24 other corrections and both additional lamp objects remain deferred. The v0.2 decisions remain on their individual revision records.
 
 [Gallery](/workspace/Review/Velvet_Crown.html) · [Contact sheet](/workspace/Review/Contact.jpg) · [Ownership overlays](/workspace/Review/Auras.jpg) · [Ledger](OVERNIGHT_BATCH_STATUS.json)
 
 Review images are in the private Cloud workspace and the owner package. Use the packaged report for portable links.
 
-## Owner decisions
+## Original gallery instructions · v0.2
 
 Open the self-contained HTML in a browser. Select a model, compare the registered
 panel with the two renders, then inspect the three runtime scales. The gallery

@@ -22,7 +22,8 @@ def version(commit,file):
 
 for a in data['assets']:
     if a['id'] not in data['building_queue']+data['prop_pilots']:continue
-    for rev in ('v01','v02'):
+    revisions=('v01','v02','v03') if a.get('v03') else ('v01','v02')
+    for rev in revisions:
         directory=stage/a['id']/rev
         if not (directory/'validation.json').is_file():
             print('Missing',a['id'],rev)
@@ -35,10 +36,16 @@ for a in data['assets']:
         assert v['reference']['panel_sha256']==a['reference']['panel_sha256']
         assert v['engine']=='CYCLES' and v['device']=='CPU' and v['color']=='AgX'
         assert v['status']=='PENDING_OWNER_REVIEW' and v['blender'].startswith('4.5.17')
-        assert v['samples']==(8 if rev=='v01' else 16)
+        assert v['samples']=={'v01':8,'v02':16,'v03':24}[rev]
+        if rev=='v03':
+            report=json.loads((directory/'scene_audit.json').read_text())
+            assert report['reopened'] and report['revision']==rev and report['asset']==a['id']
+            assert a[rev]['sha256']==v['sha256']
+            assert report['blend_sha256']==v['sha256'][a['id']+'.blend']
+            assert report['samples']==24 and report['sprite_color']=='AgX'
         assert v['decor_budget_ok']!=False
         if a['layout']:assert v['plot_m']==a['layout']['plot_m']
-        expected=rev=='v02' and a['layout'] and a['layout']['kind'] in ('ownable','brothel')
+        expected=rev!='v01' and a['layout'] and a['layout']['kind'] in ('ownable','brothel')
         assert set(v.get('auras',{}))==({'free','owned'} if expected else set())
         assert (directory/(a['id']+'.blend')).read_bytes()[:7]==b'BLENDER'
         for pct in (25,50,100):
@@ -47,4 +54,4 @@ for a in data['assets']:
                 im.verify()
     if (stage/a['id']/'v02/validation.json').exists():
         for suffix in ['png','blend']:
-            assert len({digest((stage/a['id']/rev/(a['id']+'.'+suffix)).read_bytes()) for rev in ('v01','v02')})==2
+            assert len({digest((stage/a['id']/rev/(a['id']+'.'+suffix)).read_bytes()) for rev in revisions})==len(revisions)
