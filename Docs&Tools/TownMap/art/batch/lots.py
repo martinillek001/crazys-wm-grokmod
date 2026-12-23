@@ -196,7 +196,10 @@ def fountain(x,y,s):
         ball(0,0,2.23,.164,gold)
 
 
-def build(id,new,W,D):
+def build(id,new,W,D,revised=False):
+    if revised and id=="studio":
+        theatre_portico(W,D)
+        return
     if 'tier' in id:establishment(id,new,W,D)
     elif id in ('town_hall','studio','clinic','bank','school','centre'):civic(id,new,W,D)
     elif id in ('prison','city_gate','arena'):fort(id,new,W,D)
@@ -586,7 +589,10 @@ def improve_trade(id,W,D):
 initial_build=build
 
 
-def build(id,new,W,D):
+def build(id,new,W,D,revised=False):
+    if revised and id=="studio":
+        theatre_portico(W,D)
+        return
     if new and id=='city_gate':
         # The opening at world Y=-100 runs between X=-9 and X=9.
         with local(1,0,0,-pi/2):
@@ -739,3 +745,99 @@ def revise_est(k,tier,w,d,h,key,cloth,trim):
         with local(-a,0,0,-pi/2):
             for x in (-d*.4,d*.4):column(x,-.71,0,3.17,trim,.157)
     if fine or tier>1:lamp(-1.27,y-.73,2.16,56)
+
+
+def theatre_standard(x,y):
+    # A rectangular performer banner under an arched, gilded headpiece.
+    with local(x,y,0):
+        arch(0,0,1.52,2.27,5.91,pale,.18,dark)
+        box(0,-.17,1.59,2.05,.11,4.52,gold,'Cloth')
+        box(0,-.24,1.72,1.86,.06,4.29,plum,'Cloth')
+        for u in (-.87,-.44,0,.44,.87):
+            cyl(u,-.19,1.34,.04,.28,gold,.12)
+        rod((-1.25,-.27,6.11),(1.25,-.27,6.11),.112,gold)
+        for t in (-1,1):
+            rod((0,-.15,7.21),(.95*t,-.15,6.12),.084,gold)
+            rod((0,-.16,6.15),(.39*t,-.16,6.59),.075,gold)
+        ball(0,-.16,7.16,.145,gold)
+        ball(.04,-.31,4.93,.18,gold,.48,1.21,'Sigil')
+        prism('Sigil',[(-.22,-.32,4.63),(.25,-.32,4.63),(.14,-.32,4.12),(.45,-.32,3.54),
+                       (-.43,-.32,3.34),(-.13,-.32,4.15)],(0,.06,0),gold)
+        for path in [[(-.15,4.54),(-.56,4.82),(-.24,5.42)],[(.21,4.54),(.63,4.21),(.68,4.85)],
+                     [(-.14,3.46),(-.22,2.62),(-.41,2.49)],[(.14,3.45),(.33,2.58),(.5,2.52)]]:
+            for (u,z),(v,h) in zip(path,path[1:]):rod((u,-.32,z),(v,-.32,h),.135,gold,'Sigil',8)
+
+
+def theatre_masks(y):
+    # Separately tilted comedy and tragedy emblems above the stage curtains.
+    for sign in (-1,1):
+        def p(u,v,d=0):
+            return .68*sign+u+.21*v*sign,y-d,8.35+v-.21*u*sign
+        shape=[(-.61,.78),(0,.64),(.61,.78),(.53,-.23),(.32,-.64),(0,-.79),(-.32,-.64),(-.53,-.23)]
+        prism('Sigil',[p(u,v) for u,v in shape],(0,.12,0),gold)
+        for (u,v),(x,z) in zip(shape,shape[1:]+shape[:1]):
+            rod(p(u,v,.02),p(x,z,.02),.066,white,'Sigil',6)
+        for t in (-1,1):
+            prism('Sigil',[p(.24*t+u,v,.04) for u,v in
+                           [(-.17,.23),(.01,.31),(.17,.18),(-.02,.08)]],(0,.04,0),dark)
+        for i in range(-3,3):
+            def lip(j):return p(j*.099,-.286+sign*(.106-.024*j*j),.052)
+            rod(lip(i),lip(i+1),.115,dark,'Sigil',8)
+
+
+def theatre_portico(W,D):
+    from houses import honey_pane
+    w,d=W-3.5,D-6.49
+    a,y,h=w/2,-d/2,8.43
+    front=y-1.42
+    body(w,d,h,pale,pale,4.14)
+    roof(0,0,h,w+.6,d+.63,2.1,'slate',.86)
+    for z,b,t,m in [(7.52,.46,.21,cream),(7.81,.69,.1,gold),(7.93,.84,.38,pale)]:
+        box(0,0,z,w+b,d+b,t,m,'Eaves')
+    for s in (-1,1):
+        with local(s*a,0,0,s*pi/2):
+            for x in (-5.61,-2,2,5.61):
+                box(x,-.11,.16,.53,.42,7.48,cream,'Pillars')
+                for z in (.14,7.21):box(x,-.14,z,.84,.63,.36,pale,'Pillars')
+            for z in (1.29,4.72):
+                window(3.76*s*-1,0,z,.92,1.87,pale,rounded=True,pane=honey_pane())
+            theatre_standard(0,-.16)
+            box(0,-.52,.11,d,1,.56,stone,'Props')
+            for j in range(16):bloom(d*(j/16-.46),-.58,.85,.39,[white,leaves[1]])
+            cypress(3.71*s,-.69,5.71,.69)
+        x=s*(a-.29)
+        box(x,y-.07,.14,.67,.67,h+.25,pale,'Pillars')
+        cyl(x,y-.08,h+.26,.33,.79,gold,.03)
+        flag(x,y+1.47,h+.18,scarlet)
+        theatre_standard(4.79*s,y-.12)
+        planter(s*4.86,y-1.11,.12,1.53)
+        planter(s*5.96,y-1.31,.12,.78,[white])
+    box(0,front+.76,.09,6.54,1.56,7.24,pale,'Walls')
+    steps(0,front-.22,5.35,6,pale,red)
+    door(0,front-.08,1.11,2.55,3.28,False)
+    arch(0,front-.11,4.43,2.55,2.48,beam,.09,glass)
+    for x in (-.65,0,.65):box(x,front-.22,4.42,.09,.11,2.31,beam)
+    curtains(0,front-.4,1.11,3.31,5.79,red)
+    for i in (-1,0,1):ball(i*1.12,front-.53,6.91,.73,wine,.44,.59,'Drapery')
+    for s in (-1,1):
+        for u in (2.24,3.04):
+            column(s*u,front-.51,.13,7.03,pale,.274)
+            cyl(s*u,front-.51,6.59,.31,.32,gold,.43)
+        x=s*2.83
+        cyl(x,front-2.04,.12,.29,.43,iron,.15)
+        cyl(x,front-2.04,.54,.105,1.83,iron)
+        with local(x,front-1.63,2.74,scale=1.54):lamp(0,0,0,88)
+    box(0,front-.43,7.07,6.96,1.05,.29,pale,'Lintels')
+    gable(0,front-.8,7.34,6.94,3.21,1.86,cream)
+    arch(0,front-.87,7.33,4.5,2.35,gold,.14,wine,False)
+    theatre_masks(front-1.11)
+    for s in (-1,1):
+        rod((s*3.67,front-.98,7.37),(0,front-.98,10.66),.28,pale,'Lintels')
+        rod((s*3.51,front-1.03,7.28),(0,front-1.03,10.38),.09,gold,'Brass')
+    for s in (-1,0,1):
+        x,z=3.33*s,8.39 if s else 10.49
+        box(x,y-.58,z,.73,.77,.39,pale,'Pillars')
+        cyl(x,y-.58,z+.36,.36,.91,white,.16)
+        ball(x,y-.58,z+1.49,.21,white,name='Figures')
+        for t in (-1,1):
+            rod((x,y-.58,z+1.16),(x+t*.53,y-.58,z+(1.77 if s!=1 else .78)),.14,white,'Figures')
