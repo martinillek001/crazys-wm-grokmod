@@ -5,8 +5,8 @@ here = Path(__file__).resolve().parent
 sys.path[:0] = [str(here),str(here.parents[1]/"blender")]
 asset, rev, dest = sys.argv[sys.argv.index('--')+1:]
 out=Path(dest).resolve()/asset/rev
-if out.is_relative_to(here.parents[3]) or rev not in ('v01','v02'):
-    raise ValueError("Use external staging and v01 or v02")
+if out.is_relative_to(here.parents[3]) or not (rev in ('v01','v02') or rev=='v03' and asset in ('M2','R3')):
+    raise ValueError("Use external staging and a supported asset revision")
 ledger=json.loads((here.parent/'OVERNIGHT_BATCH_STATUS.json').read_text())
 row=next(a for a in ledger['assets'] if a['id']==asset)
 assert asset in ledger['building_queue']+ledger['prop_pilots']
@@ -19,7 +19,7 @@ import bpy
 import kit as K
 import lib as L
 from PIL import Image
-new=rev=='v02'
+new=rev!='v01'
 plot=None
 kind=row['category']
 if kind=='house':
@@ -27,7 +27,7 @@ if kind=='house':
     w,d=houses.dims[asset]
     plot=[0,0,d,w]
     K.offset=(d/2,w/2)
-    houses.build(asset,new)
+    houses.build(asset,new,rev=='v03')
 elif kind=='prop':
     import props
     props.build(asset,new)
@@ -40,7 +40,7 @@ else:
     lots.build(asset,new,d-b,c-a)
 ink=K.finish(*K.offset)
 png=out/(asset+'.png')
-samples=16 if new else 8
+samples=24 if rev=='v03' else 16 if new else 8
 L.setup_render(str(png),samples=samples,px_per_m=40,margin=.72 if kind=='house' else 2.15 if new and row["layout"] and row["layout"]["kind"] in ("ownable","brothel") else 1.15)
 s=L.S
 s.render.resolution_percentage=100

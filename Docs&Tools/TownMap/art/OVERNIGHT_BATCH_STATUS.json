@@ -899,8 +899,8 @@
         "sheet_sha256": "c83608ae870ffe79b6733425e033d7227e923192442504dcaaf68a3300210ec9"
       },
       "layout": null,
-      "phase": "PENDING_OWNER_REVIEW",
-      "owner_approval": "PENDING_OWNER_REVIEW",
+      "phase": "REVISION_REQUESTED",
+      "owner_approval": "REVISION_REQUESTED",
       "v01": {
         "source": "batch/render.py",
         "render": "/workspace/staging/R3/v01/R3.png",
@@ -977,7 +977,14 @@
         },
         "scene_audit": "/workspace/staging/R3/v02/scene_audit.json",
         "reopened": true,
-        "zip_digest": "sha256:094b9e398729294b75c54d55bb89a0eb9d211034e9beda5c5f2916ccafa5c1f9"
+        "zip_digest": "sha256:094b9e398729294b75c54d55bb89a0eb9d211034e9beda5c5f2916ccafa5c1f9",
+        "decision": {
+          "owner": "Martin",
+          "date": "2026-12-23",
+          "scope": "Working design v0.2",
+          "status": "REVISION_REQUESTED",
+          "evidence": "Owner requested fewer windows and smaller upper floor windows."
+        }
       },
       "validation": "Verified both editable scenes in Blender 4.5.17 LTS, AgX, Cycles CPU, 8/16 samples, orthographic projection and sun, anchor, RGBA and solid bounds, texture size, zoom PNGs and SHA-256.",
       "source_commit": "df5a1d0907acd818b38bcb30967bf21c03b28131",
@@ -990,7 +997,7 @@
         "No in-game placement or occlusion test.",
         "Decorative archetype footprint only. No fixed per-panel plot or gameplay function."
       ],
-      "next_action": "Individual owner review",
+      "next_action": "Reduce window count and upper glazing size, then present v0.3 to Martin.",
       "test_plot_m": [
         0,
         0,

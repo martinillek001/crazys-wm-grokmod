@@ -386,13 +386,19 @@ def balcony(x,y,z,w,m=beam,depth=.83):
         rod((u,y,z-.77),(u,y-depth,z-.16),.14,m)
 
 
-def bay(x,y,z,h,key,m):
+def bay(x,y,z,h,key,m,compact=False):
     cyl(x,y,z,1.37,h,m,n=8,name='Walls')
     for v in (0,h-.23):
         cyl(x,y,z+v,1.47,.22,pale,n=8,name='Eaves')
     for t in range(-2,2):
         with local(x,y,z,(t+.5)*pi/4):
-            window(0,-1.27,.45,.75,h-.95,beam,False,True)
+            if compact:
+                if t in (-1,0):
+                    window(0,-1.27,1.03,.66,1.45,beam,False,True)
+                box(0,-1.28,.77,1.07,.15,.13,pale,'Lintels')
+                box(0,-1.28,2.69,1.07,.15,.13,pale,'Lintels')
+            else:
+                window(0,-1.27,.45,.75,h-.95,beam,False,True)
     cyl(x,y,z+h,1.61,1.55,roofs[key][0],.18,8,'Roof')
     ball(x,y,z+h+1.57,.14,gold)
 

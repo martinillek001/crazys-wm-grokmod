@@ -12,7 +12,7 @@ def body(w,d,h,m,trim=beam,level=3.12):
     box(0,0,h-.19,w+.20,d+.20,.22,trim,'Eaves')
 
 
-def build(id,new):
+def build(id,new,spaced=False):
     w,d=dims[id]
     a,b=w/2,d/2
     if id=='R1':
@@ -103,7 +103,16 @@ def build(id,new):
             with local(rot=angle):
                 for i in range(count):
                     x=-width/2+(i+.5)*width/count
-                    window(x,yy,4.13,1.03,1.62,flowers=i%2==0)
+                    if not spaced:
+                        window(x,yy,4.13,1.03,1.62,flowers=i%2==0)
+                    elif not angle:
+                        window(x,yy,4.25,.84,1.34,flowers=i!=1)
+                    elif i in (0,3):
+                        window(x*.86,yy,4.25,.89,1.34,flowers=True)
+                    else:
+                        # Two plaster panels with short knee braces above the walk.
+                        sign=-1 if i==1 else 1
+                        rod((0,yy-.12,4.76),(sign*1.25,yy-.12,5.99),.155,beam)
                     box(x-width/count/2,yy-.067,3.31,.15,.13,3.23,beam,'Beams')
                 box(0,yy-.09,3.51,width+.2,.22,.17,beam,'Beams')
         lamp(1.06,-b,2.06)
@@ -178,12 +187,15 @@ def build(id,new):
     elif id=='M2':
         box(0,0,.014,w+.47,d+.47,.12,stone,'Stairs')
         with local(-a+.8,0,0,-pi/2):
-            for x in (-1.84,.01,1.84):window(x,0,.75,1,1.6,beam,False,True)
+            for x in ((-1.6,1.6) if spaced else (-1.84,.01,1.84)):window(x,0,.75,1,1.6,beam,False,True)
             lamp(-.97,0,2.37,45)
             cargo(-2.51,-.66,.14,.83,True)
         for s in (-1,1):
             lamp(s*.85,-b+1.23,1.69,56)
-            for x in (-2,0,2):box(x+s*.29,-b-.18,4.13,.052,.045,1.62,oak,'Sash')
+            if not spaced:
+                for x in (-2,0,2):box(x+s*.29,-b-.18,4.13,.052,.045,1.62,oak,'Sash')
+            else:
+                box(s*2,-b-.17,5.7,1.28,.25,.107,pale,'Lintels')
         for angle,width,yy in ((0,w,-b),(-pi/2,d,-a)):
             with local(rot=angle):
                 box(0,yy-.1,5.99,width+.16,.17,.17,beam,'Beams')
@@ -227,9 +239,9 @@ dims.update({k:v for v,ids in [((5,6),'R2 M1 L3 H1'),((5.5,7),'R3 L2 H2'),((6,8)
 pilot=build
 
 
-def build(id,new):
+def build(id,new,spaced=False):
     if id in ('R1','U1','M2','L4','H4'):
-        pilot(id,new)
+        pilot(id,new,spaced)
         return
     W,D=dims[id]
     rose,upper,market,low,sea=[id.startswith(c) for c in 'RUMLH']
@@ -260,6 +272,17 @@ def build(id,new):
     lamp(entry-.95,y,2.21)
     for angle,width,yy in ((0,w,y),(-pi/2,d,-a)):
         with local(rot=angle):
+            if spaced and id=='R3':
+                if angle:
+                    for x in (-1.54,1.54):
+                        window(x,yy,.92,.84,1.34,pale,False,True)
+                        window(x,yy,4.32,.78,1.14,beam,True)
+                        box(x,yy-.16,5.58,1.17,.23,.11,pale,'Lintels')
+                    trail(-width/2+.24,yy-.2,.35,4.82)
+                else:
+                    window(1.14,yy,.92,.89,1.39,pale,False,True)
+                    window(-1.22,yy,4.29,.81,1.18,beam,True)
+                continue
             n=3 if width>5 and not low else 2
             for i in range(n):
                 x=(i-(n-1)/2)*width/n
@@ -271,7 +294,7 @@ def build(id,new):
                     box(x-width/n/2,yy-.07,3.1,.16,.18,h-3.1,beam,'Beams')
     if id in ('R3','R5','M5','U4'):
         bx=1.14 if id=='R3' else 0
-        bay(bx,y,3.18,h-3.18,key,m)
+        bay(bx,y,3.18,h-3.18,key,m,compact=spaced)
         if id=='R3':balcony(-.89,y,3.41,2.79,iron)
     if rose or upper:
         for x in (a-.39,-a+.39):planter(x,y-.63,0,.98)
