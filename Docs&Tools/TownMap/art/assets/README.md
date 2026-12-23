@@ -1,6 +1,6 @@
 # Velvet Crown · Town assets
 
-**58 distinct assets** · 56 buildings and two props. Start with the [17 approved production scenes](production/full). The [56 approved design scenes](designs/full) include 54 buildings, a fountain and a three-light street lamp. Fifteen buildings have both a design and a production scene. Those versions retain different sampling settings. There are 73 Blender files in total.
+**58 distinct assets** · 56 buildings and two props. Start with the [22 approved production scenes](production/full). The [56 approved design scenes](designs/full) include 54 buildings, a fountain and a three-light street lamp. Twenty buildings have both a design and a production scene. Those versions retain different sampling settings. There are 78 Blender files in total.
 
 ## Open or edit a model
 
@@ -30,7 +30,7 @@ cd 'Docs&Tools/TownMap/art/assets'
 
 Use the same ID and resolution for a PNG and its JSON. Half-size JSON for designs and both pilots is derived from the master by halving pixel dimensions, pixel anchors and pixels per metre. World-space values stay unchanged. For example, draw the top left of an untrimmed sprite at `(origin_x - anchor_px[0], origin_y - anchor_px[1])`. The anchor is measured from the top left in pixels. The alpha channel is straight. Draw a selected overlay over its matching sprite at the same position. Each overlay is a separate image.
 
-The [catalog](catalog.json) uses paths relative to this directory. Each record includes its stage, ID, district, revision, approval date, source commit, samples, files and available plot information. Use the production record when both stages exist. The design-only entries comprise 39 buildings and two props. Design approval does not grant production approval. Unapproved revisions and the flowering tree are excluded.
+The [catalog](catalog.json) uses paths relative to this directory. Each record includes its stage, ID, district, revision, approval date, source commit, samples, files and available plot information. Use the production record when both stages exist. The design-only entries comprise 34 buildings and two props. Design approval does not grant production approval. Unapproved revisions and the flowering tree are excluded.
 
 The production directories are a partial handoff. The game exporter reads the master JSON and halves the anchor itself. Map placement, depth sorting, occlusion and integration are separate steps. Match establishment tiers to their catalog lot IDs explicitly, for example `golden_rose_tier_01` to `golden_rose`. Decorative houses have test footprints. No game files are changed by opening or checking this package.
 

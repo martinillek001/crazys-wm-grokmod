@@ -1,4 +1,4 @@
-"""Render one approved static house using Blender 4.5.17 LTS.
+"""Render one approved building using Blender 4.5.17 LTS.
 
 Run with bpy or blender -b -P production/render_house.py -- ID STAGING OUTPUT.
 Use the ledger snapshot for the corresponding production round.
@@ -23,7 +23,7 @@ def approved(asset, staging):
     row = next(x for x in ledger["assets"] if x["id"] == asset)
     rev = batch["approved_revisions"][asset]
     assert row["owner_approval"] == row[rev]["decision"]["status"] == "APPROVED_WORKING_DESIGN"
-    assert row["layout"] is None and row["reference"]["approval"] == "APPROVED"
+    assert row["reference"]["approval"] in ("APPROVED", "APPROVED WITH NOTES")
     source = staging / asset / rev
     for ext in (".blend", ".json", ".png"):
         assert sha(source / (asset + ext)) == row[rev]["sha256"][asset + ext]

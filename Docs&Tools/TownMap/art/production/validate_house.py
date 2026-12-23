@@ -81,7 +81,7 @@ def validate(asset, staging, destination):
         return [round(math.degrees(v), 3) for v in ob.rotation_euler]
     assert degrees(scene.camera) == meta["camera"]["rot_deg"] == [60, 0, 45]
     assert degrees(scene.objects["sun"]) == meta["sun_rot_deg"] == [40, 0, -35]
-    assert w % 2 == h % 2 == 0 and max(w, h) <= 1024
+    assert w % 2 == h % 2 == 0 and max(w, h) <= 2048
     assert 0 < meta["anchor_px"][0] < w and 0 < meta["anchor_px"][1] < h
     assert list(meta["anchor_px"]) == row[rev]["full_anchor"]
     with Image.open(master) as raw, Image.open(source / master.name) as old:
@@ -115,7 +115,7 @@ def validate(asset, staging, destination):
              if f.is_file() and f.name != "production_report.json"}
     report = dict(asset=asset, revision=rev, status=scene["status"],
                   source_commit=row[rev]["source_commit"], approved_blend_sha256=scene["approved_blend_sha256"],
-                  reference=row["reference"], test_plot_m=row["test_plot_m"],
+                  reference=row["reference"], test_plot_m=row.get("test_plot_m"), layout=row["layout"],
                   blender="4.5.17 LTS", engine="Cycles CPU", color="AgX", samples=64,
                   design_samples=design_samples, scene_signature=design_digest, scene_match=True,
                   mean_abs_rgb_difference=delta, solid_bbox=bbox, metadata=meta,

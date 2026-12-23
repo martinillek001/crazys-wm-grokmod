@@ -3,7 +3,7 @@
   "branch": "art/town-redesign",
   "inspected_head": "52e27aa9ed9fd6a2c7bcf13a9055cc1817f59eb2",
   "authorization": "OVERNIGHT_AUTHORIZATION.md",
-  "status": "OWNER_REVIEW_IN_PROGRESS",
+  "status": "PRODUCTION_IN_PROGRESS",
   "building_queue": [
     "R1",
     "U1",
@@ -3425,7 +3425,7 @@
         "No in-game placement or occlusion test.",
         "Decorative archetype footprint only. No fixed per-panel plot or gameplay function."
       ],
-      "next_action": "Await owner decision on production render 04. Preserve the approved working scene.",
+      "next_action": "Preserve approved production files. Placement and integration require separate authorization.",
       "test_plot_m": [
         0,
         0,
@@ -3480,7 +3480,7 @@
       },
       "production": {
         "batch": 4,
-        "status": "PRODUCTION_CANDIDATE_REVIEW_REQUIRED",
+        "status": "APPROVED_PRODUCTION",
         "revision": "v03",
         "source": "23263eca7aac8fde934d49a3019cdc9ec6bcba6e",
         "samples": 64,
@@ -3516,7 +3516,14 @@
           "zoom_25.png": "da0160005d29cc7d77416ec618684d278e04e7068ab7d9df920f097beea513f8",
           "zoom_50.png": "d79fe41e544dfe423d4f0b0d82b9c22407d2b87582a4c4b09788be10819f243f"
         },
-        "integrated": false
+        "integrated": false,
+        "decision": {
+          "owner": "Martin",
+          "date": "2026-12-23",
+          "scope": "Final renders, production series 04",
+          "status": "APPROVED_PRODUCTION",
+          "evidence": "Martin approved all five renders in chat and authorized overnight production."
+        }
       }
     },
     {
@@ -3644,7 +3651,7 @@
         "No in-game placement or occlusion test.",
         "Decorative archetype footprint only. No fixed per-panel plot or gameplay function."
       ],
-      "next_action": "Await owner decision on production render 04. Preserve the approved working scene.",
+      "next_action": "Preserve approved production files. Placement and integration require separate authorization.",
       "test_plot_m": [
         0,
         0,
@@ -3699,7 +3706,7 @@
       },
       "production": {
         "batch": 4,
-        "status": "PRODUCTION_CANDIDATE_REVIEW_REQUIRED",
+        "status": "APPROVED_PRODUCTION",
         "revision": "v03",
         "source": "23263eca7aac8fde934d49a3019cdc9ec6bcba6e",
         "samples": 64,
@@ -3735,7 +3742,14 @@
           "zoom_25.png": "f24e5f16175de95e38238f4faa528941009c0f9b2b9d7a2b3d9329c4c4c850cf",
           "zoom_50.png": "ca72262f02334ad06d60743edcbb8d0b383731ca69b8c0e33ea846cfb967a869"
         },
-        "integrated": false
+        "integrated": false,
+        "decision": {
+          "owner": "Martin",
+          "date": "2026-12-23",
+          "scope": "Final renders, production series 04",
+          "status": "APPROVED_PRODUCTION",
+          "evidence": "Martin approved all five renders in chat and authorized overnight production."
+        }
       }
     },
     {
@@ -3863,7 +3877,7 @@
         "No in-game placement or occlusion test.",
         "Decorative archetype footprint only. No fixed per-panel plot or gameplay function."
       ],
-      "next_action": "Await owner decision on production render 04. Preserve the approved working scene.",
+      "next_action": "Preserve approved production files. Placement and integration require separate authorization.",
       "test_plot_m": [
         0,
         0,
@@ -3918,7 +3932,7 @@
       },
       "production": {
         "batch": 4,
-        "status": "PRODUCTION_CANDIDATE_REVIEW_REQUIRED",
+        "status": "APPROVED_PRODUCTION",
         "revision": "v03",
         "source": "23263eca7aac8fde934d49a3019cdc9ec6bcba6e",
         "samples": 64,
@@ -3954,7 +3968,14 @@
           "zoom_25.png": "574970a4384005bef89e33d421a55ef9f6519332760d114b8eb067841eb83873",
           "zoom_50.png": "41388b96c7e89115f0caf648827d304930c9d5788694c3a466a3e607a48ed119"
         },
-        "integrated": false
+        "integrated": false,
+        "decision": {
+          "owner": "Martin",
+          "date": "2026-12-23",
+          "scope": "Final renders, production series 04",
+          "status": "APPROVED_PRODUCTION",
+          "evidence": "Martin approved all five renders in chat and authorized overnight production."
+        }
       }
     },
     {
@@ -4082,7 +4103,7 @@
         "No in-game placement or occlusion test.",
         "Decorative archetype footprint only. No fixed per-panel plot or gameplay function."
       ],
-      "next_action": "Await owner decision on production render 04. Preserve the approved working scene.",
+      "next_action": "Preserve approved production files. Placement and integration require separate authorization.",
       "test_plot_m": [
         0,
         0,
@@ -4137,7 +4158,7 @@
       },
       "production": {
         "batch": 4,
-        "status": "PRODUCTION_CANDIDATE_REVIEW_REQUIRED",
+        "status": "APPROVED_PRODUCTION",
         "revision": "v03",
         "source": "23263eca7aac8fde934d49a3019cdc9ec6bcba6e",
         "samples": 64,
@@ -4173,7 +4194,14 @@
           "zoom_25.png": "0ba0640946f0882be6c13f16fe6d38338743177d8c03728ab3ee23b9f42b01e9",
           "zoom_50.png": "36a71b39496710677d045e8e656671c99704f3fedfd86cdd8d8d9bb57379fde3"
         },
-        "integrated": false
+        "integrated": false,
+        "decision": {
+          "owner": "Martin",
+          "date": "2026-12-23",
+          "scope": "Final renders, production series 04",
+          "status": "APPROVED_PRODUCTION",
+          "evidence": "Martin approved all five renders in chat and authorized overnight production."
+        }
       }
     },
     {
@@ -4298,7 +4326,7 @@
         "No in-game placement or occlusion test.",
         "Decorative archetype footprint only. No fixed per-panel plot or gameplay function."
       ],
-      "next_action": "Await owner decision on production render 04. Preserve the approved working scene.",
+      "next_action": "Preserve approved production files. Placement and integration require separate authorization.",
       "test_plot_m": [
         0,
         0,
@@ -4309,7 +4337,7 @@
       "order": 20,
       "production": {
         "batch": 4,
-        "status": "PRODUCTION_CANDIDATE_REVIEW_REQUIRED",
+        "status": "APPROVED_PRODUCTION",
         "revision": "v02",
         "source": "23263eca7aac8fde934d49a3019cdc9ec6bcba6e",
         "samples": 64,
@@ -4345,7 +4373,14 @@
           "zoom_25.png": "1ea377e6f3543dba3091f579633e77e56587ee53cb6efcb902430bb2819615e0",
           "zoom_50.png": "29cf09880fe7353d8ae6316c4c830be36a3e3a19f841b368e7d1498410d11ef1"
         },
-        "integrated": false
+        "integrated": false,
+        "decision": {
+          "owner": "Martin",
+          "date": "2026-12-23",
+          "scope": "Final renders, production series 04",
+          "status": "APPROVED_PRODUCTION",
+          "evidence": "Martin approved all five renders in chat and authorized overnight production."
+        }
       }
     },
     {
@@ -12191,37 +12226,82 @@
   ],
   "production_round": {
     "date": "2026-12-23",
+    "batch": 5,
     "scope": [
-      "M4",
-      "M5",
-      "M6",
-      "L1",
-      "L2"
+      "L3",
+      "L5",
+      "H1",
+      "H2",
+      "H3",
+      "H5",
+      "town_hall",
+      "clinic",
+      "studio",
+      "bank",
+      "arena",
+      "school",
+      "player_house",
+      "shop",
+      "workshop",
+      "prison",
+      "city_gate",
+      "farm",
+      "centre",
+      "slave_market",
+      "golden_rose_tier_02",
+      "golden_rose_tier_03",
+      "brothel_2_tier_01",
+      "brothel_2_tier_02",
+      "brothel_2_tier_03",
+      "brothel_3_tier_01",
+      "brothel_3_tier_02",
+      "brothel_3_tier_03",
+      "brothel_4_tier_01",
+      "brothel_4_tier_02",
+      "brothel_4_tier_03",
+      "brothel_5_tier_01",
+      "brothel_5_tier_02",
+      "brothel_5_tier_03"
     ],
-    "status": "PRODUCTION_CANDIDATE_REVIEW_REQUIRED",
-    "batch": 4,
+    "status": "AUTHORIZED",
     "approved_revisions": {
-      "M4": "v03",
-      "M5": "v03",
-      "M6": "v03",
-      "L1": "v03",
-      "L2": "v02"
+      "brothel_3_tier_01": "v02",
+      "brothel_3_tier_02": "v03",
+      "brothel_3_tier_03": "v03",
+      "brothel_2_tier_01": "v02",
+      "brothel_2_tier_02": "v02",
+      "brothel_2_tier_03": "v04",
+      "brothel_4_tier_01": "v02",
+      "brothel_4_tier_02": "v02",
+      "brothel_4_tier_03": "v02",
+      "golden_rose_tier_02": "v02",
+      "golden_rose_tier_03": "v03",
+      "brothel_5_tier_01": "v02",
+      "brothel_5_tier_02": "v02",
+      "brothel_5_tier_03": "v02",
+      "H1": "v03",
+      "H2": "v03",
+      "H3": "v03",
+      "H5": "v03",
+      "L3": "v03",
+      "L5": "v02",
+      "slave_market": "v03",
+      "arena": "v02",
+      "city_gate": "v02",
+      "prison": "v02",
+      "workshop": "v02",
+      "bank": "v04",
+      "centre": "v02",
+      "shop": "v04",
+      "farm": "v02",
+      "clinic": "v02",
+      "player_house": "v03",
+      "school": "v02",
+      "studio": "v03",
+      "town_hall": "v02"
     },
     "samples": 64,
-    "gate": "Collect decisions on these five renders before starting the next batch. Keep placement separate.",
-    "ledger_source": "9e9934bd0516f64cdd9b6c89252165a882f50153",
-    "scale_preview": "/workspace/Production_04/Meritka.png",
-    "render_source": "23263eca7aac8fde934d49a3019cdc9ec6bcba6e",
-    "validation_source": "967a0cb9f1e292d0a842876d327fa198ad60f4af",
-    "engine": "Blender 4.5.17 LTS, local Cycles CPU, AgX",
-    "gallery": "/workspace/Production_04/Velvet_Crown.html",
-    "comparison": "/workspace/Production_04/Srovnani.jpg",
-    "contact": "/workspace/Production_04/Prehled.png",
-    "archive": "/workspace/Velvet_Crown_Production_04.zip",
-    "storage": "Full ZIP in the workspace. Review scenes, images and metadata under review/production_04 in Git.",
-    "decoded_runtime_bytes": 1895936,
-    "archive_sha256": "e764683d94c212a6451b79ad3bb2f1e8918f22010b69e984d04c68c9be5938b7",
-    "review_directory": "review/production_04"
+    "gate": "Overnight production authorized for all remaining buildings. Wait for Martin to approve results."
   },
   "production_history": [
     {
@@ -12367,6 +12447,56 @@
         "evidence": "Martin approved all five renders in chat and requested the next five."
       },
       "review_commit": "7166e7915d7ac8569e406fd21d2847a1928ba28d"
+    },
+    {
+      "date": "2026-12-23",
+      "scope": [
+        "M4",
+        "M5",
+        "M6",
+        "L1",
+        "L2"
+      ],
+      "status": "APPROVED_PRODUCTION",
+      "batch": 4,
+      "approved_revisions": {
+        "M4": "v03",
+        "M5": "v03",
+        "M6": "v03",
+        "L1": "v03",
+        "L2": "v02"
+      },
+      "samples": 64,
+      "gate": "Approved. Proceed to the remaining buildings.",
+      "ledger_source": "9e9934bd0516f64cdd9b6c89252165a882f50153",
+      "scale_preview": "/workspace/Production_04/Meritka.png",
+      "render_source": "23263eca7aac8fde934d49a3019cdc9ec6bcba6e",
+      "validation_source": "967a0cb9f1e292d0a842876d327fa198ad60f4af",
+      "engine": "Blender 4.5.17 LTS, local Cycles CPU, AgX",
+      "gallery": "/workspace/Production_04/Velvet_Crown.html",
+      "comparison": "/workspace/Production_04/Srovnani.jpg",
+      "contact": "/workspace/Production_04/Prehled.png",
+      "archive": "/workspace/Velvet_Crown_Production_04.zip",
+      "storage": "Verified workspace ZIP and assets/production in Git.",
+      "decoded_runtime_bytes": 1895936,
+      "archive_sha256": "e764683d94c212a6451b79ad3bb2f1e8918f22010b69e984d04c68c9be5938b7",
+      "review_directory": "review/production_04",
+      "approved": [
+        "M4",
+        "M5",
+        "M6",
+        "L1",
+        "L2"
+      ],
+      "revision_requested": [],
+      "decision": {
+        "owner": "Martin",
+        "date": "2026-12-23",
+        "scope": "Final renders, production series 04",
+        "status": "APPROVED_PRODUCTION",
+        "evidence": "Martin approved all five renders in chat and authorized overnight production."
+      },
+      "review_commit": "e8c37e2ef580e9cdd9c6f94fe21a64a51e91e633"
     }
   ],
   "asset_handoff": {
@@ -12376,7 +12506,7 @@
     "guide": "assets/README.md",
     "checksums": "assets/SHA256SUMS.txt",
     "working_scenes": 56,
-    "production_scenes": 17,
+    "production_scenes": 22,
     "distinct_assets": 58,
     "integration": false
   }
