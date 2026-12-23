@@ -248,6 +248,12 @@ def build(id,new,spaced=False,center_sides=False):
         return
     small=spaced and id in ('U4','M1','M4')
     pane=L.mat_basic('Honey glass',srgb('D17C31'),emit=srgb('FFAE4B'),emit_strength=.64) if small else None
+    if spaced and id=='M5':
+        corner_shop()
+        return
+    if spaced and id=='M6':
+        covered_stall()
+        return
     if spaced and id in ('L1','L3','H1'):
         modest_house(id)
         return
@@ -866,3 +872,99 @@ def modest_house(id):
     for j in range(16):
         def ring(t):return -1.32+.46*cos(t*pi/8),y-.34,.585+.46*sin(t*pi/8)
         rod(ring(j),ring(j+1),.228,white if j%4 else red,'Buoy',8)
+
+
+def corner_shop():
+    """M5. A diagonal entrance and a turret meeting two street facades."""
+    pane=honey_pane()
+    a,b=2.84,3.44
+    h=6.12
+    cut=1.94
+    for z,height,ext,mat,name in [(0,h,0,cream,'Walls'),(.02,.42,.065,stone,'Ashlar'),
+                                  (3.08,.18,.11,pale,'Eaves'),(h-.24,.26,.12,beam,'Eaves')]:
+        u,v=a+ext,b+ext
+        prism(name,[(-u,-v+cut,z),(-u+cut,-v,z),(u,-v,z),(u,v,z),(-u,v,z)],(0,0,height),mat)
+    roof(0,0,h,6.27,7.49,2.13,'slate',.72)
+    dormer(1.05,-b+.69,h+.53,'slate',cream,.84)
+    with local(-a+.58,.32,h+.51,-pi/2):dormer(0,0,0,'slate',cream,.84)
+    chimney(-1.07,1.97,h+.53,1.62,stone)
+    # Begin each awning beyond the entry to leave both lanterns unobstructed.
+    for angle,span,wall in [(0,2*a-cut,-b),(-pi/2,2*b-cut,-a)]:
+        with local(rot=angle):
+            mid=(-1 if angle else 1)*cut/2
+            for x in (mid-span/2+.1,mid+span/2-.1):
+                box(x,wall-.04,.43,.18,.16,5.48,stone,'Pillars')
+            for x in ([mid-.92,mid+.92] if angle else [mid]):
+                window(x,wall,4.07,.72,1.09,beam,True,True,pane=pane)
+                box(x,wall-.12,5.31,1.06,.22,.11,pale,'Lintels')
+            window(mid,wall,1.05,.94,1.14,beam,False,True,pane=pane)
+            awning(mid,wall,3.07,span-.51,1.02,roofs['green'][1],drop=.49)
+            goods(mid,wall-.60,span-.98)
+    with local(-a+cut/2,-b+cut/2,0,-pi/4):
+        door(0,0,.17,1.18,2.43,True,pale)
+        for side in (-1,1):
+            lamp(side*.95,0,2.21,29)
+            planter(side*1.12,-.55,0,.70,[white,leaves[1]])
+            column(side*1.23,-.09,.09,2.99,pale,.103)
+    # Face normals of the 12-sided bay point down the diagonal and 30° either side.
+    tx,ty=-a+.66,-b+.66
+    cyl(tx,ty,3.06,1.33,3.32,cream,n=12,name='Walls')
+    for z,rad,hei,mat in [(2.95,1.23,.15,stone),(3.10,1.48,.21,pale),(3.55,1.41,.11,stone),
+                          (5.66,1.43,.14,stone),(6.09,1.52,.23,pale)]:
+        cyl(tx,ty,z,rad,hei,mat,n=12,name='Eaves')
+    for i in (-1,0,1):
+        with local(tx,ty,0,-pi/4+i*pi/6):
+            window(0,-1.286,3.99,.51,1.18,beam,False,True,pane=pane)
+    cyl(tx,ty,6.32,1.54,1.85,roofs['green'][0],.10,12,'Roof')
+    for i in range(12):
+        t=i*pi/6
+        rod((tx+1.54*cos(t),ty+1.54*sin(t),6.32),(tx+.1*cos(t),ty+.1*sin(t),8.17),
+            .067,roofs['harbour'][1],'Ribs',6)
+    ball(tx,ty,8.19,.138,gold)
+
+
+def covered_stall():
+    """M6. Two small upper lights per wall and an open, braced fruit stand."""
+    a,b=2.84,2.90
+    h=6.12
+    pane=honey_pane()
+    body(2*a,2*b,h,cream)
+    roof(0,0,h,2*a+.59,2*b+.61,1.89,'rust',0,True)
+    gable(0,-b,h-.05,2*a,1.89,2*b,cream)
+    chimney(-a+.76,.8,h+.47,1.82,stone)
+    box(0,-b-.07,h,.16,.15,1.76,beam,'Beams')
+    for sign in (-1,1):
+        rod((sign*.29,-b-.08,h),(sign*1.54,-b-.08,h+.83),.159,beam)
+    door(.31,-b,.17,1.13,2.25,False,beam)
+    for angle,width,yy in ((0,2*a,-b),(-pi/2,2*b,-a)):
+        with local(rot=angle):
+            for x in (-width/2,0,width/2):
+                box(x,yy-.066,3.18,.16,.17,h-3.18,beam,'Beams')
+            dx=(width+.94)/6
+            for x in (-dx,dx):
+                window(x,yy,4.18,.69,1.01,beam,True,pane=pane)
+                box(x,yy-.13,5.31,1.08,.22,.12,beam,'Lintels')
+                if angle:window(x,yy,1.11,.7,1.02,beam,pane=pane)
+    # Timber posts carry the low roof, retaining space for the display and door.
+    roof(0,-b-.81,2.86,2*a+.74,2.58,.65,'rust',.75)
+    for s in (-1,1):
+        u=s*a
+        box(u,-b-1.82,0,.22,.22,2.92,oak,'Beams')
+        box(u,-b-1.82,0,.34,.34,.39,stone,'Pillars')
+        rod((u,-b-1.82,2.05),(u-s*.79,-b-1.82,2.85),.17,beam)
+        rod((u,-b-1.82,2.05),(u,-b-1.02,2.85),.17,beam)
+    box(0,-b-1.82,2.79,2*a+.16,.17,.13,beam,'Beams')
+    goods(-1.23,-b-1.39,2.59)
+    goods(1.87,-b-1.19,1.18)
+    lamp(.54,-b-1.52,2.34,28)
+    for j in range(3):
+        x=-1.85+j*.84
+        rod((x,-b-1.71,2.8),(x,-b-1.71,2.48),.05,beam)
+        for k in range(3):
+            for i in range(3-k):
+                ball(x+(i-1+k*.5)*.136,-b-1.74,2.44-k*.163,.108,
+                     [shades[0],leaves[3],gold][j],.94,1.3,'Fruit')
+    with local(-a,0,0,-pi/2):
+        lean_tiles(0,0,3.54,2*b,1.11,.67,'rust')
+        goods(.07,-.63,3.61)
+        planter(2.36,-.62,0,.83,[white])
