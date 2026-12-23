@@ -471,7 +471,7 @@ def anchor_framing(w,d,h,tier):
                 box(0,yy-.12,h,.16,.17,1.81,beam,'DockFrame')
 
 
-def establishment(id,new,W,D,revised=False):
+def establishment(id,new,W,D,revised=False,match_awning=False):
     k='rose' if id.startswith('golden') else id.split('_')[1]
     tier=int(id[-1])
     fine=tier==3 or k=='5'
@@ -564,7 +564,7 @@ def establishment(id,new,W,D,revised=False):
             ball(0,y-1.09,6.43,1.05,cloth,.17,1,'Medal')
             motif(0,y-1.31,6.43,k,1.48)
             for t in (-1,1):column(t*1.74,y-.63,3.34,h-3.5,pale,.17)
-        if new:revise_est(k,tier,w,d,h,key,cloth,trim)
+        if new:revise_est(k,tier,w,d,h,key,cloth,trim,match_awning)
 
 
 def improve_trade(id,W,D):
@@ -633,14 +633,14 @@ def improve_trade(id,W,D):
 initial_build=build
 
 
-def build(id,new,W,D,revised=False,signage=False):
+def build(id,new,W,D,revised=False,signage=False,match_awning=False):
     if revised and id in ("brothel_3_tier_02","brothel_3_tier_03"):
         establishment(id,new,W,D,revised=True)
         return
     if revised and id=="brothel_2_tier_03":
         # EST-LT right. Clear the side lanterns without changing the registered plot.
         with local(.20,0):
-            establishment(id,new,W,D,revised=True)
+            establishment(id,new,W,D,revised=True,match_awning=match_awning)
         return
     if revised and id=="golden_rose_tier_03":
         rose_palace()
@@ -723,7 +723,7 @@ def build(id,new,W,D,revised=False,signage=False):
 pink_petals=color('EC88CE')
 
 
-def revise_est(k,tier,w,d,h,key,cloth,trim):
+def revise_est(k,tier,w,d,h,key,cloth,trim,match_awning=False):
     a,y=w/2,-d/2
     fine=k in ('rose','4','5')
     if tier==1:
@@ -750,7 +750,7 @@ def revise_est(k,tier,w,d,h,key,cloth,trim):
         else:
             trail(-a-.35,y-.32,.11,5.51,[leaves[1]])
             with local(-a,0,0,-pi/2):
-                awning(0,0,5.96,d+.25,.79,plum if tier==2 else green)
+                awning(0,0,5.96,d+.25,.79,plum if tier==2 or match_awning else green)
                 for i in (-1,0,1):lamp(i*2.85,-.86,3.89,36)
             awning(-.41,y,6.14,4.84,1.14,wine)
             if tier==3:
