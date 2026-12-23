@@ -7,7 +7,7 @@ asset, rev, dest = sys.argv[sys.argv.index('--')+1:]
 out=Path(dest).resolve()/asset/rev
 supported = (rev in ('v01','v02')
              or rev == 'v03' and asset in ('M2','R3','R4','R5','U4','U5','M1','M3','M4','L1','L3','H1','M5','M6','H2','H3','H4','H5','studio','bank','player_house','shop','slave_market','golden_rose_tier_03')
-             or rev == 'v04' and asset in ('R3','R4'))
+             or rev == 'v04' and asset in ('R3','R4','bank','shop'))
 if out.is_relative_to(here.parents[3]) or not supported:
     raise ValueError("Use external staging and a supported asset revision")
 ledger=json.loads((here.parent/'OVERNIGHT_BATCH_STATUS.json').read_text())
@@ -40,7 +40,7 @@ else:
     a,b,c,d=plot
     K.offset=((a+c)/2,(b+d)/2)
     K.box(0,0,.005,d-b,c-a,.09,L.COBBLE,"Plot")
-    lots.build(asset,new,d-b,c-a,revised=rev=='v03')
+    lots.build(asset,new,d-b,c-a,revised=rev in ('v03','v04'),signage=rev=='v04')
 ink=K.finish(*K.offset)
 png=out/(asset+'.png')
 samples=24 if rev in ('v03','v04') else 16 if new else 8

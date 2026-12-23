@@ -23,7 +23,16 @@ def motif(x,y,z,key,s=1,m=gold):
     with local(x,y,z,scale=s):
         def stroke(points,t=.15,mat=m):
             for (a,b),(c,d) in zip(points,points[1:]):rod((a,0,b),(c,0,d),t,mat,'Sigil',8)
-        if key=='clinic':
+        if key=='coins':
+            coin_stacks(0,.067,0,1.06)
+        elif key=='purse':
+            # Rounded pouch with a flared mouth and dark drawstrings.
+            ball(0,.06,-.165,.46,gilt(),.29,.94,'Purse',16)
+            cyl(0,.042,.023,.404,.32,gilt(),.132,16,'Purse')
+            cyl(0,.04,.328,.128,.277,gilt(),.316,12,'Purse')
+            rod((-.196,-.094,.32),(.196,-.094,.32),.077,beam,'Purse',8)
+            rod((-.22,-.1,.30),(-.081,-.31,.038),.047,beam,'Purse',8)
+        elif key=='clinic':
             box(0,0,-.56,.36,.15,1.12,scarlet,'Sigil');box(0,0,-.18,1.12,.15,.36,scarlet,'Sigil')
         elif key=='bank':
             for j in range(3):
@@ -586,7 +595,7 @@ def improve_trade(id,W,D):
 initial_build=build
 
 
-def build(id,new,W,D,revised=False):
+def build(id,new,W,D,revised=False,signage=False):
     if revised and id=="golden_rose_tier_03":
         rose_palace()
         return
@@ -595,14 +604,14 @@ def build(id,new,W,D,revised=False):
             auction_yard()
         return
     if revised and id=="shop":
-        corner_store()
+        corner_store(signage)
         return
     if revised and id=="player_house":
         residence()
         return
     if revised and id=="bank":
         with local(0,.63):
-            bank_hall(W,D)
+            bank_hall(W,D,signage)
         return
     if revised and id=="studio":
         # Reserve a paved margin in front of the bottom step and street lamps.
@@ -859,7 +868,56 @@ def theatre_portico(W,D):
             rod((x,y-.58,z+1.16),(x+t*.53,y-.58,z+(1.77 if s!=1 else .78)),.14,white,'Figures')
 
 
-def bank_hall(W,D):
+def gilt():
+    # Keep the struck faces bright even under the deep projecting eaves.
+    return L.mat_basic("BurnishedGold",srgb('FFCB30'),emit=srgb('FFB512'),emit_strength=.82)
+
+
+def coin_stacks(x,y,z,scale):
+    """Two low relief stacks. The dark spaces between discs survive downsampling."""
+    with local(x,y,z,scale=scale):
+        for u,count in ((-.29,3),(.29,5)):
+            for i in range(count):
+                v=-.44+i*.207
+                # A shallow crescent under the bright top face of each coin.
+                for dy,dz,r,h,m in ((0,0,.273,.101,gilt()),(-.014,.042,.252,.051,color('FFEC83'))):
+                    ring=[(u+r*cos(tau*j/20),dy,v+dz+h*sin(tau*j/20)) for j in range(20)]
+                    prism('CoinStacks',ring,(0,.045,0),m)
+
+
+def bank_portal(front):
+    door(0,front-.12,.94,2.51,2.65,False)
+    for k in (-1,1):
+        box(.17*k,front-.47,1.81,.085,.09,.65,gilt(),'Brass')
+        for z in (1.81,2.46):
+            ball(.17*k,front-.48,z,.088,gold,name='Brass')
+        for z in (1.28,3.21):
+            box(1.05*k,front-.43,z,.39,.088,.096,gold,'Brass')
+    # Break the vertical mullion lines with a light stone entablature.
+    for z,w,d,h,m in [(3.62,2.84,.62,.14,gold),(3.76,2.86,.49,.42,pale),
+                      (4.18,3.03,.61,.09,gold),(4.27,3.12,.73,.19,pale)]:
+        box(0,front-.23,z,w,d,h,m,'DoorLintel')
+    arch(0,front-.17,4.68,2.06,2.24,beam,.14,glass)
+    box(0,front-.305,4.59,2.41,.29,.12,cream,'Lintels')
+    box(0,front-.30,5.84,2.09,.08,.105,beam)
+    for u in (-.39,.39):
+        box(u,front-.3,4.68,.083,.086,1.2,beam)
+    for i in range(1,6):
+        ang=i*pi/6
+        rod((0,front-.31,5.89),(1.04*cos(ang),front-.31,5.89+1.04*sin(ang)),.083,beam)
+
+
+def purse_standard():
+    # Stand off from the return awning, with a braced post tied into the eaves.
+    with local(2.16,-1.96,6.16):
+        box(0,1.31,-2.16,.19,.22,2.33,beam,'SignBracket')
+        box(0,.71,-.06,.165,1.63,.151,beam,'SignBracket')
+        rod((0,1.31,-1.18),(0,.14,-.05),.129,gold,'SignBracket',8)
+        ball(0,1.31,.19,.142,gold,name='SignBracket')
+        banner(0,0,0,'purse',color('701238'),1.47)
+
+
+def bank_hall(W,D,signage):
     from houses import honey_pane
     # LOT-A r2c2. The paired standards leave the centre clear for the fanlight.
     w,d=W-3.66,D-5.72
@@ -871,16 +929,20 @@ def bank_hall(W,D):
         box(0,0,z,w+b,d+b,t,m,'Eaves')
     box(0,front+.42,.12,6.12,.97,7.83,pale,'Walls')
     steps(0,front-.18,5.24,5,pale)
-    door(0,front-.12,.94,2.53,3.04,False)
-    arch(0,front-.17,4.08,2.59,3.01,beam,.14,glass)
-    for i in range(-2,3):
-        x=i*.49
-        box(x,front-.42,1.04,.071,.085,2.81,iron)
-        box(x,front-.26,4.1,.07,.07,1.72,beam)
-    for z in (2.34,3.65,5.73):box(0,front-.43,z,2.57,.087,.11,beam)
-    for i in range(1,6):
-        ang=i*pi/6
-        rod((0,front-.34,5.77),(1.29*cos(ang),front-.34,5.77+1.29*sin(ang)),.079,beam)
+    if signage:
+        bank_portal(front)
+    else:
+        door(0,front-.12,.94,2.53,3.04,False)
+        arch(0,front-.17,4.08,2.59,3.01,beam,.14,glass)
+        for i in range(-2,3):
+            x=i*.49
+            box(x,front-.42,1.04,.071,.085,2.81,iron)
+            box(x,front-.26,4.1,.07,.07,1.72,beam)
+        for z in (2.34,3.65,5.73):box(0,front-.43,z,2.57,.087,.11,beam)
+        for i in range(1,6):
+            ang=i*pi/6
+            rod((0,front-.34,5.77),(1.29*cos(ang),front-.34,5.77+1.29*sin(ang)),.079,beam)
+    symbol,cloth=('coins',color('491665')) if signage else ('4',plum)
     for s in (-1,1):
         with local(s*a,0,0,s*pi/2):
             for x in (-3.81,0,3.81):
@@ -888,13 +950,13 @@ def bank_hall(W,D):
                 for z in (.12,7.25):box(x,-.14,z,.73,.6,.36,pale,'Pillars')
             for z in (1.24,4.74):
                 window(-1.91*s,0,z,.85,1.81,pale,rounded=True,pane=honey_pane())
-            banner(1.91*s,-.37,7.12,'4',plum,1.71)
+            banner(1.91*s,-.37,7.12,symbol,cloth,1.71)
             box(0,-.51,.12,d,1,.46,stone,'Props')
             for j in range(14):bloom(d*(j/14-.46),-.59,.68,.33,[white,leaves[1]])
         for u in (1.76,2.73):
             column(s*u,front-.32,.17,7.39,pale,.28)
             cyl(s*u,front-.32,7.02,.29,.27,gold,.4)
-        banner(4.09*s,y-.49,7.24,'4',plum,1.57)
+        banner(4.09*s,y-.49,7.24,symbol,cloth,1.57)
         x=3.46*s
         box(x,front-1.07,.11,1.56,1.49,1.31,stone,'Pillars')
         for z in (.12,1.33):box(x,front-1.07,z,1.77,1.63,.19,pale,'Pillars')
@@ -913,9 +975,14 @@ def bank_hall(W,D):
     gable(0,front-.61,8.01,6.48,2.31,2.13,cream)
     for s in (-1,1):
         rod((s*3.43,front-.75,7.98),(0,front-.75,10.41),.24,pale,'Lintels')
-    ball(0,front-.91,8.56,1.08,gold,.17,.89,'Medal')
-    ball(0,front-1.04,8.56,.94,plum,.15,.86,'Medal')
-    motif(0,front-1.32,8.56,'bank',1.14)
+    if signage:
+        rod((0,front-.67,8.67),(0,front-.96,8.67),2.72,gilt(),'Medal',40)
+        rod((0,front-.95,8.67),(0,front-1.0,8.67),2.44,cloth,'Medal',40)
+        coin_stacks(0,front-1.06,8.67,1.61)
+    else:
+        ball(0,front-.91,8.56,1.08,gold,.17,.89,'Medal')
+        ball(0,front-1.04,8.56,.94,plum,.15,.86,'Medal')
+        motif(0,front-1.32,8.56,'bank',1.14)
     cyl(0,front-.72,10.3,.16,.51,gold,.03)
 
 
@@ -997,7 +1064,7 @@ def residence():
     motif(x,front-.22,1.36,'player_house',.68,beam)
 
 
-def corner_store():
+def corner_store(signage):
     """LOT-B r1c3. Stocked shelves under the awning replace the lower windows."""
     from houses import honey_pane
     w,d,h=7.68,7.24,4.52
@@ -1058,6 +1125,9 @@ def corner_store():
     box(2.28,y-.93,5.92,.13,1.95,.15,beam,'Beams')
     rod((2.28,y-.03,5.07),(2.28,y-1.32,5.91),.101,gold,'Brass')
     banner(2.28,y-1.75,5.96,'shop',wine,1.05)
+    if signage:
+        with local(-a,0,0,-pi/2):
+            purse_standard()
     ball(0,0,7.36,.166,gold,name='Brass')
 
 
