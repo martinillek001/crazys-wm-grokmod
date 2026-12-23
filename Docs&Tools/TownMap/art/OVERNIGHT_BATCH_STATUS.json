@@ -237,7 +237,7 @@
         "No in-game placement or occlusion test.",
         "Decorative archetype footprint only. No fixed per-panel plot or gameplay function."
       ],
-      "next_action": "Preserve v0.2. Production and placement review remain separate.",
+      "next_action": "Render the approved scene at 64 samples for production review 01.",
       "test_plot_m": [
         0,
         0,
@@ -361,7 +361,7 @@
         "No in-game placement or occlusion test.",
         "Decorative archetype footprint only. No fixed per-panel plot or gameplay function."
       ],
-      "next_action": "Preserve v0.2. Production and placement review remain separate.",
+      "next_action": "Render the approved scene at 64 samples for production review 01.",
       "test_plot_m": [
         0,
         0,
@@ -488,7 +488,7 @@
         "No in-game placement or occlusion test.",
         "Decorative archetype footprint only. No fixed per-panel plot or gameplay function."
       ],
-      "next_action": "Preserve v0.3. Production delivery and placement review remain separate.",
+      "next_action": "Render the approved scene at 64 samples for production review 01.",
       "test_plot_m": [
         0,
         0,
@@ -657,7 +657,7 @@
         "No in-game placement or occlusion test.",
         "Decorative archetype footprint only. No fixed per-panel plot or gameplay function."
       ],
-      "next_action": "Preserve v0.2. Production and placement review remain separate.",
+      "next_action": "Render the approved scene at 64 samples for production review 01.",
       "test_plot_m": [
         0,
         0,
@@ -793,7 +793,7 @@
         "No in-game placement or occlusion test.",
         "Decorative archetype footprint only. No fixed per-panel plot or gameplay function."
       ],
-      "next_action": "Preserve v0.3. Production and placement review remain separate.",
+      "next_action": "Render the approved scene at 64 samples for production review 01.",
       "test_plot_m": [
         0,
         0,
@@ -8030,8 +8030,8 @@
           2.8
         ]
       },
-      "phase": "PENDING_OWNER_REVIEW",
-      "owner_approval": "PENDING_OWNER_REVIEW",
+      "phase": "APPROVED_WORKING_DESIGN",
+      "owner_approval": "APPROVED_WORKING_DESIGN",
       "v01": {
         "source": "batch/render.py",
         "render": "/workspace/staging/brothel_2_tier_03/v01/brothel_2_tier_03.png",
@@ -8168,7 +8168,7 @@
         "The front awning retains its wine fabric, as on Tier II.",
         "No in-game placement or occlusion test."
       ],
-      "next_action": "Wait for Martin to review v0.4. No further work on the queue until the next authorization.",
+      "next_action": "Preserve v0.4 for a later production batch.",
       "comparison": "/workspace/Review_11/brothel_2_tier_03.jpg",
       "order": 45,
       "v03": {
@@ -8295,7 +8295,7 @@
         "scene_audit": "/workspace/staging/brothel_2_tier_03/v04/scene_audit.json",
         "reopened": true,
         "changes": "Matched the upper side awning to the plum canvas on the approved Broken Silk II. Preserved all geometry and all other materials.",
-        "owner_approval": "PENDING_OWNER_REVIEW",
+        "owner_approval": "APPROVED_WORKING_DESIGN",
         "samples": 24,
         "window_audit": "/workspace/staging/brothel_2_tier_03/v04/window_audit.json",
         "plot_audit": "/workspace/staging/brothel_2_tier_03/v04/plot_audit.json",
@@ -8335,6 +8335,13 @@
               816
             ]
           }
+        },
+        "decision": {
+          "owner": "Martin",
+          "date": "2026-12-23",
+          "scope": "Working design v0.4",
+          "status": "APPROVED_WORKING_DESIGN",
+          "evidence": "Martin approved the purple upper side awning in gallery 11 and authorized production renders in groups of five."
         }
       }
     },
@@ -10869,7 +10876,7 @@
   "contact": "/workspace/Review/Contact.jpg",
   "archive_zip": "/workspace/Velvet_Crown_Complete.zip",
   "working_revisions": 146,
-  "approved_new_assets": 55,
+  "approved_new_assets": 56,
   "integrated_new_assets": 0,
   "approved_working_designs": [
     "R1",
@@ -10926,7 +10933,8 @@
     "bank",
     "shop",
     "brothel_3_tier_02",
-    "brothel_3_tier_03"
+    "brothel_3_tier_03",
+    "brothel_2_tier_03"
   ],
   "review_round": {
     "date": "2026-12-23",
@@ -10934,8 +10942,8 @@
       "brothel_2_tier_03"
     ],
     "revision": "v04",
-    "gate": "Present Broken Silk III and await owner review.",
-    "status": "PENDING_OWNER_REVIEW",
+    "gate": "Design approved. Production authorized in groups of five.",
+    "status": "REVIEWED",
     "deferred_revisions": [
       "flowering_tree"
     ],
@@ -10947,7 +10955,11 @@
     "awning_comparison": "/workspace/Review_11/Markyza.jpg",
     "gallery": "/workspace/Review_11/Velvet_Crown.html",
     "comparison": "/workspace/Review_11/Srovnani.jpg",
-    "archive": "/workspace/Velvet_Crown_11.zip"
+    "archive": "/workspace/Velvet_Crown_11.zip",
+    "approved": [
+      "brothel_2_tier_03"
+    ],
+    "revision_requested": []
   },
   "review_history": [
     {
@@ -11271,5 +11283,26 @@
         "brothel_2_tier_03"
       ]
     }
-  ]
+  ],
+  "production_round": {
+    "date": "2026-12-23",
+    "scope": [
+      "R1",
+      "U1",
+      "M2",
+      "L4",
+      "H4"
+    ],
+    "status": "AUTHORIZED",
+    "batch": 1,
+    "approved_revisions": {
+      "R1": "v02",
+      "U1": "v02",
+      "M2": "v03",
+      "L4": "v02",
+      "H4": "v03"
+    },
+    "samples": 64,
+    "gate": "Present only these five production renders and wait for owner review."
+  }
 }

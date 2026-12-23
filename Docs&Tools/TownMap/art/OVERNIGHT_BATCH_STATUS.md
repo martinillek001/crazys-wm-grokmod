@@ -20,7 +20,7 @@ were checked in run 51206252129 on a020ab6, artifact 17608898783.
 
 Martin restricted the next review to M2, R3, R4 and R5, followed by a mandatory pause. The later Harbour instruction reopened H4. The Clinic approval supersedes the earlier revision request. Keep the approved triple lamp. Two additional objects (a single post lantern and wall lantern) are deferred. All 57 v0.2 designs were reviewed, with 29 approved and 28 revisions requested. The ledger records the PNG and Blender file hashes, historical decisions and all 24 deferred corrections. Original gallery labels are historical.
 
-## Broken Silk III · v0.4 · PENDING_OWNER_REVIEW
+## Broken Silk III · v0.4 · APPROVED_WORKING_DESIGN
 
 [Awning comparison](/workspace/Review_11/Markyza.jpg) · [Registered panel](/workspace/Review_11/Srovnani.jpg) · [All tiers](/workspace/Review_11/Urovne.jpg) · [Interactive review](/workspace/Review_11/Velvet_Crown.html) · [Source and masters](/workspace/Velvet_Crown_11.zip)
 
@@ -28,7 +28,7 @@ Martin restricted the next review to M2, R3, R4 and R5, followed by a mandatory 
 |---|---|---|---|
 | [brothel_2_tier_03](/workspace/Review_11/brothel_2_tier_03.jpg) | 560 × 408 | `e29c9a5` | Matched the upper side awning to the plum canvas on the approved Broken Silk II. Preserved all geometry and all other materials. Sash count 14 → 14. The front awning retains its wine fabric, as on Tier II. |
 
-The saved Blender 4.5.17 LTS scene passed geometry and material comparison with v0.3. Verified Cycles CPU at 24 samples, both ownership overlays and three runtime preview sizes. Await owner review. Placement and production remain separate. The flowering tree and two additional lamps remain deferred.
+The saved Blender 4.5.17 LTS scene passed geometry and material comparison with v0.3. Verified Cycles CPU at 24 samples, both ownership overlays and three runtime preview sizes. Martin approved the revised awning and authorized production in groups of five, starting with R1, U1, M2, L4 and H4. Placement remains separate. The flowering tree and two additional lamps remain deferred.
 
 ## Broken Silk and Blue Anchor · v0.3 · REVIEWED
 
