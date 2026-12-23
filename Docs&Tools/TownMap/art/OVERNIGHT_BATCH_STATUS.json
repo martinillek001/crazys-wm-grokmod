@@ -956,8 +956,8 @@
         "sheet_sha256": "c83608ae870ffe79b6733425e033d7227e923192442504dcaaf68a3300210ec9"
       },
       "layout": null,
-      "phase": "REVISION_REQUESTED",
-      "owner_approval": "REVISION_REQUESTED",
+      "phase": "PENDING_OWNER_REVIEW",
+      "owner_approval": "PENDING_OWNER_REVIEW",
       "v01": {
         "source": "batch/render.py",
         "render": "/workspace/staging/R3/v01/R3.png",
@@ -1046,25 +1046,25 @@
         "archive": "/workspace/Velvet_Crown_Complete.zip#staging/R3/",
         "review_point": "Dark balcony rails obscure the bottom edge of one window."
       },
-      "validation": "Local Blender 4.5.17 LTS saved scene reopened. Verified Cycles CPU at 24 samples, AgX, camera and sun, bounds, anchor, RGBA and three runtime sizes. Inspected full and reduced previews.",
-      "source_commit": "2223b57cc454a02736ca547fa5dcdd2cb45892cc",
+      "validation": "Local Blender 4.5.17 LTS scenes reopened. Camera, sun, plot, alpha, anchors, 24 samples, three runtime sizes, saved mesh spacing and SHA-256 verified.",
+      "source_commit": "b8b0f652b2690f8258199077026f86249917d0b6",
       "run_id": null,
       "artifact_id": null,
       "expires_at": null,
-      "archive": "/workspace/Velvet_Crown_03.zip#staging/R3/v03/",
+      "archive": "/workspace/Velvet_Crown_04.zip#staging/R3/v04/",
       "limitations": [
         "The balcony rails and flower boxes merge at quarter scale.",
         "No in-game placement or occlusion test.",
         "Decorative archetype footprint only. No fixed per-panel plot or gameplay function."
       ],
-      "next_action": "Move both pairs of side windows inward and reduce the gap between them.",
+      "next_action": "Wait for Martin to review R3 and R4 v0.4. Other revisions remain on hold.",
       "test_plot_m": [
         0,
         0,
         7,
         5.5
       ],
-      "comparison": "/workspace/Review_03/R3.jpg",
+      "comparison": "/workspace/Review_04/R3.jpg",
       "order": 7,
       "v03": {
         "source": "batch/render.py",
@@ -1109,7 +1109,47 @@
           "status": "REVISION_REQUESTED",
           "evidence": "Move both pairs of side windows inward and reduce the gap between them.",
           "export_sha256": "f1c49b5ffc63a263187989f8b7e2c1d3cc36ada82ff5a8ce58d1e4368502972b"
-        }
+        },
+        "comparison": "/workspace/Review_03/R3.jpg",
+        "archive": "/workspace/Velvet_Crown_03.zip#staging/R3/v03/"
+      },
+      "v04": {
+        "source": "batch/render.py",
+        "source_commit": "b8b0f652b2690f8258199077026f86249917d0b6",
+        "render": "/workspace/staging/R3/v04/R3.png",
+        "blend": "/workspace/staging/R3/v04/R3.blend",
+        "validation": "/workspace/staging/R3/v04/validation.json",
+        "runtime_px": [
+          384,
+          296
+        ],
+        "bytes_rgba": 454656,
+        "anchor": [
+          23.85,
+          215.5
+        ],
+        "full_px": [
+          768,
+          592
+        ],
+        "full_anchor": [
+          47.7,
+          431.0
+        ],
+        "sha256": {
+          "R3.blend": "ede56cb4741144ebc2421febc5c8b781526a3572e8e7a31be336335e9d91d56d",
+          "R3.json": "1641eba26cdadbf053431e317cbcb2950dc483d10497381c7c6a66bdfd220644",
+          "R3.png": "3c77a77c97213132065322c6f809b5cf056ac8b3f63cfb72967f09144881334d",
+          "zoom_100.png": "90c99a1e2f7c543db91e0e5cfe37f615d87667f9b741ddc901f14004c6a07424",
+          "zoom_25.png": "9c5ed3359fa58f8f14a24053bda3d21ab4ccf2d3f87e41e44ca337093ca44127",
+          "zoom_50.png": "c00b58ecd115d517a52019ac9c4f45078d9b37e63078f0f418c9da9b9e070f46"
+        },
+        "scene_audit": "/workspace/staging/R3/v04/scene_audit.json",
+        "window_audit": "/workspace/staging/R3/v04/window_audit.json",
+        "reopened": true,
+        "changes": "Moved each side window 0.45 m toward the wall centre on both floors. Centre spacing changed from 3.08 m to 2.18 m. Sizes are unchanged.",
+        "owner_approval": "PENDING_OWNER_REVIEW",
+        "samples": 24
       }
     },
     {
@@ -1136,8 +1176,8 @@
         "sheet_sha256": "c83608ae870ffe79b6733425e033d7227e923192442504dcaaf68a3300210ec9"
       },
       "layout": null,
-      "phase": "REVISION_REQUESTED",
-      "owner_approval": "REVISION_REQUESTED",
+      "phase": "PENDING_OWNER_REVIEW",
+      "owner_approval": "PENDING_OWNER_REVIEW",
       "v01": {
         "source": "batch/render.py",
         "render": "/workspace/staging/R4/v01/R4.png",
@@ -1226,25 +1266,25 @@
         "archive": "/workspace/Velvet_Crown_Complete.zip#staging/R4/",
         "review_point": "Wisteria reads as a single stripe and the terrace is tight."
       },
-      "validation": "Local Blender 4.5.17 LTS saved scene reopened. Verified Cycles CPU at 24 samples, AgX, camera and sun, bounds, anchor, RGBA and three runtime sizes. Inspected full and reduced previews.",
-      "source_commit": "51ed8d8072ccfe5f19dddce63b83b7adc1220cbe",
+      "validation": "Local Blender 4.5.17 LTS scenes reopened. Camera, sun, plot, alpha, anchors, 24 samples, three runtime sizes, saved mesh spacing and SHA-256 verified.",
+      "source_commit": "b8b0f652b2690f8258199077026f86249917d0b6",
       "run_id": null,
       "artifact_id": null,
       "expires_at": null,
-      "archive": "/workspace/Velvet_Crown_03.zip#staging/R4/v03/",
+      "archive": "/workspace/Velvet_Crown_04.zip#staging/R4/v04/",
       "limitations": [
         "The fixed game camera exposes more roof and less of the dining furniture than the panel.",
         "No in-game placement or occlusion test.",
         "Decorative archetype footprint only. No fixed per-panel plot or gameplay function."
       ],
-      "next_action": "Keep the ground floor side window unchanged. Add one upper side window and equalize the two outer gaps and the gap between frames.",
+      "next_action": "Wait for Martin to review R3 and R4 v0.4. Other revisions remain on hold.",
       "test_plot_m": [
         0,
         0,
         8,
         6
       ],
-      "comparison": "/workspace/Review_03/R4.jpg",
+      "comparison": "/workspace/Review_04/R4.jpg",
       "order": 8,
       "v03": {
         "source": "batch/render.py",
@@ -1289,7 +1329,48 @@
           "status": "REVISION_REQUESTED",
           "evidence": "Keep the ground floor side window unchanged. Add one upper side window and equalize the two outer gaps and the gap between frames.",
           "export_sha256": "f1c49b5ffc63a263187989f8b7e2c1d3cc36ada82ff5a8ce58d1e4368502972b"
-        }
+        },
+        "comparison": "/workspace/Review_03/R4.jpg",
+        "archive": "/workspace/Velvet_Crown_03.zip#staging/R4/v03/"
+      },
+      "v04": {
+        "source": "batch/render.py",
+        "source_commit": "b8b0f652b2690f8258199077026f86249917d0b6",
+        "render": "/workspace/staging/R4/v04/R4.png",
+        "blend": "/workspace/staging/R4/v04/R4.blend",
+        "validation": "/workspace/staging/R4/v04/validation.json",
+        "runtime_px": [
+          368,
+          280
+        ],
+        "bytes_rgba": 412160,
+        "anchor": [
+          23.65,
+          197.4
+        ],
+        "full_px": [
+          736,
+          560
+        ],
+        "full_anchor": [
+          47.3,
+          394.8
+        ],
+        "sha256": {
+          "R4.blend": "357b88c4058eb1a6c695aae474d44adb4a967aa110730c81187bbb630cd1acde",
+          "R4.json": "7ea8c98e03526f9467cb92400920697d35772a6840e7bd96be1d4a4e6f4577a8",
+          "R4.png": "3bde35418780488057026eedcf9e524840838bf85db55740cca8f38d47fbb022",
+          "window_audit.json": "23e6ff9435382fc606e7a366f22670735573c34ea81ffcd7a1dc77838c30bf04",
+          "zoom_100.png": "ba0265e8c234abdf68ca8a76df0e4524f0fc5fd0fdce6d008f68058da49e9dc5",
+          "zoom_25.png": "866fa5221b0dfd3622945e428b2a18563597f81861c1371eec1a7884f958ec3f",
+          "zoom_50.png": "70feb6cabf5c455b03471321627b703d9f9500489111370f0fad27162f02f8c3"
+        },
+        "scene_audit": "/workspace/staging/R4/v04/scene_audit.json",
+        "window_audit": "/workspace/staging/R4/v04/window_audit.json",
+        "reopened": true,
+        "changes": "Preserved the lower side opening and added a second upper side window. Three equal clear spans of 1.12667 m separate the outside frame edges and the wall ends.",
+        "owner_approval": "PENDING_OWNER_REVIEW",
+        "samples": 24
       }
     },
     {
@@ -9294,7 +9375,7 @@
   "gallery": "/workspace/Review/Velvet_Crown.html",
   "contact": "/workspace/Review/Contact.jpg",
   "archive_zip": "/workspace/Velvet_Crown_Complete.zip",
-  "working_revisions": 118,
+  "working_revisions": 120,
   "approved_new_assets": 31,
   "integrated_new_assets": 0,
   "approved_working_designs": [
@@ -9338,7 +9419,7 @@
     ],
     "revision": "v04",
     "gate": "Only R3 and R4 may advance to v0.4. Present both and wait for owner feedback.",
-    "status": "REVISION_REQUESTED",
+    "status": "PENDING_OWNER_REVIEW",
     "deferred_revisions": [
       "U4",
       "U5",
@@ -9368,7 +9449,10 @@
     "deferred_new_props": [
       "DEC-A2 A2-1 single post lantern",
       "DEC-A2 A2-1 wall-mounted lantern"
-    ]
+    ],
+    "gallery": "/workspace/Review_04/Velvet_Crown.html",
+    "comparison": "/workspace/Review_04/Srovnani.jpg",
+    "archive": "/workspace/Velvet_Crown_04.zip"
   },
   "review_history": [
     {
