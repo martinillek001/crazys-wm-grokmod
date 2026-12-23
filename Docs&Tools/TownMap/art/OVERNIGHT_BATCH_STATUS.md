@@ -24,6 +24,24 @@ Martin restricted the next review to M2, R3, R4 and R5, followed by a mandatory 
 
 Martin requested the [portable collection](assets/README.md) in Git. Its [catalog](assets/catalog.json) covers the 56 approved working scenes and 12 production scenes, including Golden Rose I and Temple. Ten houses have both versions. All 68 scenes open in Blender 4.5.17 LTS without external dependencies. Historical workspace paths below identify the original builds. Series 03 is authorized. Game integration remains separate.
 
+## Production review 03 · Five houses · Awaiting Martin
+
+All 56 building designs are approved. Twelve final renders are approved, including the two pilots and series 01 and 02. Five new renders are ready for review, leaving 39 to render. Do not start the next group until Martin reviews these five.
+
+| ID | Model | Revision | Master (px) | Runtime (px) | Runtime anchor (px) | RGBA bytes |
+|---|---|---|---:|---:|---:|---:|
+| U3 | Garden House | 0.2 | 784 × 624 | 392 × 312 | (9.15, 204.2) | 489,216 |
+| U4 | City Mansion | 0.3 | 848 × 608 | 424 × 304 | (24.95, 210.45) | 515,584 |
+| U5 | Grand Estate | 0.3 | 800 × 624 | 400 × 312 | (12.0, 225.2) | 499,200 |
+| M1 | Small Shop | 0.3 | 672 × 544 | 336 × 272 | (24.4, 199.75) | 365,568 |
+| M3 | Bakery | 0.3 | 672 × 496 | 336 × 248 | (19.5, 169.65) | 333,312 |
+
+U3 retains its garden fountain and U4 its smaller upstairs windows. U5 keeps the raised windows and detailed cornice. M1 uses the smaller panes, and M3 keeps the masonry oven and teal canopy.
+
+Local Blender 4.5.17 LTS, Cycles CPU, AgX, 64 samples. Render script at `23263ec`, validator at `967a0cb`. Reopened scenes match their approved geometry, face materials, lighting and camera. Each 40 px/m master and 20 px/m runtime PNG uses straight alpha and retains its approved anchor. The five runtime sprites use 2,202,880 decoded RGBA bytes. These decorative houses use test footprints and have no ownership overlays. Map placement, occlusion and game integration remain untested.
+
+Review in `/workspace/Production_03/Velvet_Crown.html` with the original panels and preview scales. Bundle in `/workspace/Velvet_Crown_Production_03.zip`. It includes approved inputs, render sources, output scenes, PNGs, metadata, validation reports and checksums. The review scenes and sprites are also in Git under `review/production_03` until approval.
+
 ## Production review 02 · Five houses · APPROVED
 
 All 56 building designs are approved. Martin approved all five production renders in series 02 on 2026-12-23 and paused further work. Twelve final renders are now approved, including both pilots and series 01. There are 44 left to render. The ledger supersedes the original review labels in the unchanged ZIP.
