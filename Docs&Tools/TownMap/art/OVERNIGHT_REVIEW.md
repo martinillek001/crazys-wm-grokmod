@@ -1,6 +1,20 @@
 # Velvet Crown | Overnight review
 
-**OWNER_REVIEW_IN_PROGRESS** · 54 building candidates and three prop pilots · 135 working revisions
+**OWNER_REVIEW_IN_PROGRESS** · 54 building candidates and three prop pilots · 140 working revisions
+
+## Market, Upper Town, Harbour and Rose Street · v0.3 · PENDING_OWNER_REVIEW
+
+[Five comparisons](/workspace/Review_08/Srovnani.jpg) · [Interactive review](/workspace/Review_08/Velvet_Crown.html) · [Source and masters](/workspace/Velvet_Crown_08.zip)
+
+| Model | Runtime px | Local source | Changes and review points |
+|---|---|---|---|
+| [bank](/workspace/Review_08/bank.jpg) | 616 × 416 | `94ebf18` | Reduced each side to two windows. Added scale standards, a central fanlight, paired lions and a coin medallion. Shifted the bank 0.63 m back inside the lot. Sash count 17 → 4. The central fanlight is separate from the four side windows. |
+| [player_house](/workspace/Review_08/player_house.jpg) | 632 × 416 | `e4bdd2b` | Rebuilt the villa with a two-level octagonal turret, a balcony over the entrance and a gold house shield on the arched gate. Split the former full-height glazing by floor. Sash count 12 → 13. The small gate shield replaces the blue flag and still needs owner review. |
+| [shop](/workspace/Review_08/shop.jpg) | 528 × 360 | `70caf9b` | Replaced broad glazing with two gable windows, two small side windows, stocked shelves, a brass-bound chest and a hanging purse sign. Sash count 12 → 4. The awnings shade some stock. |
+| [slave_market](/workspace/Review_08/slave_market.jpg) | 592 × 400 | `8d7f6ac` | Added four courtyard-facing office windows and two entrance windows. Enclosed the raised platform with closely spaced stakes, a gate opening and a pleated red canopy. Sash count 3 → 6. The banner and column partly screen the front windows. |
+| [golden_rose_tier_03](/workspace/Review_08/golden_rose_tier_03.jpg) | 568 × 416 | `45c1c74` | Used the approved Tier II pink palette for the roof and smaller gilded cupola. Added a double arch, two sculpted attendants, rose medallion, flowered gallery and layered cornices. Sash count 13 → 8. The statues and rose petals lose detail at quarter scale. |
+
+The five local Blender 4.5.17 LTS scenes were reopened and checked at 24 samples in Cycles CPU with AgX. The gallery compares v0.2 with v0.3 and the registered panel, with 100%, 50% and 25% runtime previews. All five designs fit their registered plots. Golden Rose III includes both ownership overlays and an optional Tier II color comparison in the gallery. Window counts measure separate sash assemblies on all sides, excluding integral fanlights. Map placement and production approval are outstanding. Pause until Martin responds. All four other corrections and both additional lamp objects remain deferred. The v0.2 decisions remain on their individual revision records.
 
 ## Harbour and Theatre · v0.3 · APPROVED_WORKING_DESIGN
 

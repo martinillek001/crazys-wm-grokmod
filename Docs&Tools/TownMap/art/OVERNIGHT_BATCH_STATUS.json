@@ -5164,8 +5164,8 @@
           6.0
         ]
       },
-      "phase": "REVISION_REQUESTED",
-      "owner_approval": "REVISION_REQUESTED",
+      "phase": "PENDING_OWNER_REVIEW",
+      "owner_approval": "PENDING_OWNER_REVIEW",
       "v01": {
         "source": "batch/render.py",
         "render": "/workspace/staging/bank/v01/bank.png",
@@ -5249,21 +5249,64 @@
           "scope": "Working design v0.2",
           "status": "REVISION_REQUESTED",
           "evidence": "Reduce window count."
-        }
+        },
+        "comparison": "/workspace/Review/comparisons/bank.jpg",
+        "archive": "/workspace/Velvet_Crown_Complete.zip#staging/bank/",
+        "review_point": "The guardian lions lack facial definition and the coin motif is small."
       },
-      "validation": "Verified both editable scenes in Blender 4.5.17 LTS, AgX, Cycles CPU, 8/16 samples, orthographic projection and sun, anchor, RGBA and solid bounds, texture size, zoom PNGs and SHA-256.",
-      "source_commit": "84ee96bd176171b7ed5cefdab38c1d1e893ee1b1",
-      "run_id": 51210992931,
-      "artifact_id": 17612371916,
-      "expires_at": "2027-01-06T00:43:59Z",
-      "archive": "/workspace/Velvet_Crown_Complete.zip#staging/bank/",
+      "validation": "Local Blender 4.5.17 LTS saved scene reopened. Verified Cycles CPU at 24 samples, AgX, camera and sun, bounds, anchor, RGBA and three runtime sizes. Inspected full and reduced previews.",
+      "source_commit": "94ebf18ba03aa1b8ef3d4f7660de24e220bba507",
+      "run_id": null,
+      "artifact_id": null,
+      "expires_at": null,
+      "archive": "/workspace/Velvet_Crown_08.zip#staging/bank/v03/",
       "limitations": [
-        "The guardian lions lack facial definition and the coin motif is small.",
+        "The central fanlight is separate from the four side windows.",
         "No in-game placement or occlusion test."
       ],
-      "next_action": "Reduce window count.",
-      "comparison": "/workspace/Review/comparisons/bank.jpg",
-      "order": 30
+      "next_action": "Wait for Martin to review v0.3. No further work on the queue until the next authorization.",
+      "comparison": "/workspace/Review_08/bank.jpg",
+      "order": 30,
+      "v03": {
+        "source": "batch/render.py",
+        "source_commit": "94ebf18ba03aa1b8ef3d4f7660de24e220bba507",
+        "render": "/workspace/staging/bank/v03/bank.png",
+        "blend": "/workspace/staging/bank/v03/bank.blend",
+        "validation": "/workspace/staging/bank/v03/validation.json",
+        "runtime_px": [
+          616,
+          416
+        ],
+        "bytes_rgba": 1025024,
+        "anchor": [
+          252.95,
+          277.5
+        ],
+        "full_px": [
+          1232,
+          832
+        ],
+        "full_anchor": [
+          505.9,
+          555.0
+        ],
+        "sha256": {
+          "bank.blend": "6c5f032cca75d3df7f3fc735128b522fb310c964fce71b50d30fc2c083964107",
+          "bank.json": "42487970f75edb9f75b0164eab5f10b9d07c727db031a201e1cc67f79a119d3e",
+          "bank.png": "422252707b7862ed090656819a215f46be2c32daa7226900b6c01a8e94c93edb",
+          "plot_audit.json": "7f724f546ca7d3a13a494f5b7901a6f726dcb453b0fe87e88af747a6f6c2dc16",
+          "zoom_100.png": "7031fe61a15975c726a082fa41d9cab706ff00daf6e3222ad46711032a6e69ee",
+          "zoom_25.png": "4c5ed5edc17332a331ef1d97201c050eb88cee5b3e870369619ca83e48ad518a",
+          "zoom_50.png": "ac1cbf20db679b1b24f416834a23434b0a9fe64b93efadfdefb4f6c7b664f2d7"
+        },
+        "scene_audit": "/workspace/staging/bank/v03/scene_audit.json",
+        "reopened": true,
+        "changes": "Reduced each side to two windows. Added scale standards, a central fanlight, paired lions and a coin medallion. Shifted the bank 0.63 m back inside the lot.",
+        "owner_approval": "PENDING_OWNER_REVIEW",
+        "samples": 24,
+        "window_audit": "/workspace/staging/bank/v03/window_audit.json",
+        "plot_audit": "/workspace/staging/bank/v03/plot_audit.json"
+      }
     },
     {
       "id": "arena",
@@ -5654,8 +5697,8 @@
           5.0
         ]
       },
-      "phase": "REVISION_REQUESTED",
-      "owner_approval": "REVISION_REQUESTED",
+      "phase": "PENDING_OWNER_REVIEW",
+      "owner_approval": "PENDING_OWNER_REVIEW",
       "v01": {
         "source": "batch/render.py",
         "render": "/workspace/staging/player_house/v01/player_house.png",
@@ -5739,21 +5782,64 @@
           "scope": "Working design v0.2",
           "status": "REVISION_REQUESTED",
           "evidence": "Rework to match the registered residence reference."
-        }
+        },
+        "comparison": "/workspace/Review/comparisons/player_house.jpg",
+        "archive": "/workspace/Velvet_Crown_Complete.zip#staging/player_house/",
+        "review_point": "The new house emblem and flag require explicit design review. The balcony shadows the door."
       },
-      "validation": "Verified both editable scenes in Blender 4.5.17 LTS, AgX, Cycles CPU, 8/16 samples, orthographic projection and sun, anchor, RGBA and solid bounds, texture size, zoom PNGs and SHA-256.",
-      "source_commit": "4efe93edf778a5fc13a66bdb652ce287d4b98703",
-      "run_id": 51211652674,
-      "artifact_id": 17613020372,
-      "expires_at": "2027-01-06T00:48:01Z",
-      "archive": "/workspace/Velvet_Crown_Complete.zip#staging/player_house/",
+      "validation": "Local Blender 4.5.17 LTS saved scene reopened. Verified Cycles CPU at 24 samples, AgX, camera and sun, bounds, anchor, RGBA and three runtime sizes. Inspected full and reduced previews.",
+      "source_commit": "e4bdd2b23eeb710a47a28529237828fa695f7d84",
+      "run_id": null,
+      "artifact_id": null,
+      "expires_at": null,
+      "archive": "/workspace/Velvet_Crown_08.zip#staging/player_house/v03/",
       "limitations": [
-        "The new house emblem and flag require explicit design review. The balcony shadows the door.",
+        "The small gate shield replaces the blue flag and still needs owner review.",
         "No in-game placement or occlusion test."
       ],
-      "next_action": "Rework to match the registered residence reference.",
-      "comparison": "/workspace/Review/comparisons/player_house.jpg",
-      "order": 33
+      "next_action": "Wait for Martin to review v0.3. No further work on the queue until the next authorization.",
+      "comparison": "/workspace/Review_08/player_house.jpg",
+      "order": 33,
+      "v03": {
+        "source": "batch/render.py",
+        "source_commit": "e4bdd2b23eeb710a47a28529237828fa695f7d84",
+        "render": "/workspace/staging/player_house/v03/player_house.png",
+        "blend": "/workspace/staging/player_house/v03/player_house.blend",
+        "validation": "/workspace/staging/player_house/v03/validation.json",
+        "runtime_px": [
+          632,
+          416
+        ],
+        "bytes_rgba": 1051648,
+        "anchor": [
+          271.6,
+          256.65
+        ],
+        "full_px": [
+          1264,
+          832
+        ],
+        "full_anchor": [
+          543.2,
+          513.3
+        ],
+        "sha256": {
+          "player_house.blend": "ab0a5e65e63e461826e892b1260fb83f956400386f3d007438ba1b44454f969e",
+          "player_house.json": "b7f62ea5c2e728ee0ae8613d8ab39a53c94c4bbc2b139dbaeba2ea0306f2283d",
+          "player_house.png": "66bf4e76cfdc889c6ca4eedab5de4267c79534c93e28aeb48f4f080809da3a57",
+          "plot_audit.json": "845661d700ead632bf49ee2960f0e26f801129363f53f2cafe116f606a392150",
+          "zoom_100.png": "cb89836793ac0496cb9100036c5d1e32bede1e2f357416c2d893cca1285d6796",
+          "zoom_25.png": "247b5d6ddd96b589a9b37de73681d9903757e1bef3b4efe5984c640c3b340906",
+          "zoom_50.png": "4e40fd97d35ebd63a691de0ef89750f1050141597152bc4b2ed6f2f32b5cd48d"
+        },
+        "scene_audit": "/workspace/staging/player_house/v03/scene_audit.json",
+        "reopened": true,
+        "changes": "Rebuilt the villa with a two-level octagonal turret, a balcony over the entrance and a gold house shield on the arched gate. Split the former full-height glazing by floor.",
+        "owner_approval": "PENDING_OWNER_REVIEW",
+        "samples": 24,
+        "window_audit": "/workspace/staging/player_house/v03/window_audit.json",
+        "plot_audit": "/workspace/staging/player_house/v03/plot_audit.json"
+      }
     },
     {
       "id": "shop",
@@ -5792,8 +5878,8 @@
           6.5
         ]
       },
-      "phase": "REVISION_REQUESTED",
-      "owner_approval": "REVISION_REQUESTED",
+      "phase": "PENDING_OWNER_REVIEW",
+      "owner_approval": "PENDING_OWNER_REVIEW",
       "v01": {
         "source": "batch/render.py",
         "render": "/workspace/staging/shop/v01/shop.png",
@@ -5877,21 +5963,64 @@
           "scope": "Working design v0.2",
           "status": "REVISION_REQUESTED",
           "evidence": "Reduce window count."
-        }
+        },
+        "comparison": "/workspace/Review/comparisons/shop.jpg",
+        "archive": "/workspace/Velvet_Crown_Complete.zip#staging/shop/",
+        "review_point": "The front bag is partly hidden. The side standard is clearer."
       },
-      "validation": "Verified both editable scenes in Blender 4.5.17 LTS, AgX, Cycles CPU, 8/16 samples, orthographic projection and sun, anchor, RGBA and solid bounds, texture size, zoom PNGs and SHA-256.",
-      "source_commit": "4efe93edf778a5fc13a66bdb652ce287d4b98703",
-      "run_id": 51211652674,
-      "artifact_id": 17612591032,
-      "expires_at": "2027-01-06T00:47:46Z",
-      "archive": "/workspace/Velvet_Crown_Complete.zip#staging/shop/",
+      "validation": "Local Blender 4.5.17 LTS saved scene reopened. Verified Cycles CPU at 24 samples, AgX, camera and sun, bounds, anchor, RGBA and three runtime sizes. Inspected full and reduced previews.",
+      "source_commit": "70caf9b4302ceda6119b3226793c54c3f642f445",
+      "run_id": null,
+      "artifact_id": null,
+      "expires_at": null,
+      "archive": "/workspace/Velvet_Crown_08.zip#staging/shop/v03/",
       "limitations": [
-        "The front bag is partly hidden. The side standard is clearer.",
+        "The awnings shade some stock.",
         "No in-game placement or occlusion test."
       ],
-      "next_action": "Reduce window count.",
-      "comparison": "/workspace/Review/comparisons/shop.jpg",
-      "order": 34
+      "next_action": "Wait for Martin to review v0.3. No further work on the queue until the next authorization.",
+      "comparison": "/workspace/Review_08/shop.jpg",
+      "order": 34,
+      "v03": {
+        "source": "batch/render.py",
+        "source_commit": "70caf9b4302ceda6119b3226793c54c3f642f445",
+        "render": "/workspace/staging/shop/v03/shop.png",
+        "blend": "/workspace/staging/shop/v03/shop.blend",
+        "validation": "/workspace/staging/shop/v03/validation.json",
+        "runtime_px": [
+          528,
+          360
+        ],
+        "bytes_rgba": 760320,
+        "anchor": [
+          265.0,
+          224.15
+        ],
+        "full_px": [
+          1056,
+          720
+        ],
+        "full_anchor": [
+          530.0,
+          448.3
+        ],
+        "sha256": {
+          "plot_audit.json": "79bc1f8893abe351c07a83c2f66dedd99e9a1562c7afe8378180cf215324ac2b",
+          "shop.blend": "2fc812542beb8ef66e76ce00b2f056c4d421abaaab0c8ed852fa3afa48283f0e",
+          "shop.json": "b7653bfc2c11812f123cc8bb42b560648da60b057535b02e277f665625eab90a",
+          "shop.png": "a5c796ca5f59d5a379c3c4f73d624453ab96e42c79356614e149fa46d526915d",
+          "zoom_100.png": "0efa534d3831cf69a1ff7e2d8b8ee319263500ca673ac955a56192bfcee37aab",
+          "zoom_25.png": "bc6a49b6a4414e8adae9c42ef1903091a47550a2abe5dd38113e5fe366c198d5",
+          "zoom_50.png": "87196ffaaa1c19ddaeddc75db12da9c5f912fe04d48b77a2dc15446a9a58f917"
+        },
+        "scene_audit": "/workspace/staging/shop/v03/scene_audit.json",
+        "reopened": true,
+        "changes": "Replaced broad glazing with two gable windows, two small side windows, stocked shelves, a brass-bound chest and a hanging purse sign.",
+        "owner_approval": "PENDING_OWNER_REVIEW",
+        "samples": 24,
+        "window_audit": "/workspace/staging/shop/v03/window_audit.json",
+        "plot_audit": "/workspace/staging/shop/v03/plot_audit.json"
+      }
     },
     {
       "id": "workshop",
@@ -6734,8 +6863,8 @@
           8.5
         ]
       },
-      "phase": "REVISION_REQUESTED",
-      "owner_approval": "REVISION_REQUESTED",
+      "phase": "PENDING_OWNER_REVIEW",
+      "owner_approval": "PENDING_OWNER_REVIEW",
       "v01": {
         "source": "batch/render.py",
         "render": "/workspace/staging/slave_market/v01/slave_market.png",
@@ -6819,21 +6948,64 @@
           "scope": "Working design v0.2",
           "status": "REVISION_REQUESTED",
           "evidence": "Add missing windows and rework the palisade and remaining structure to match LOT-C r1c4."
-        }
+        },
+        "comparison": "/workspace/Review/comparisons/slave_market.jpg",
+        "archive": "/workspace/Velvet_Crown_Complete.zip#staging/slave_market/",
+        "review_point": "The yard is visible but the office side facing it is bare."
       },
-      "validation": "Verified both editable scenes in Blender 4.5.17 LTS, AgX, Cycles CPU, 8/16 samples, orthographic projection and sun, anchor, RGBA and solid bounds, texture size, zoom PNGs and SHA-256.",
-      "source_commit": "4efe93edf778a5fc13a66bdb652ce287d4b98703",
-      "run_id": 51211652674,
-      "artifact_id": 17611804314,
-      "expires_at": "2027-01-06T00:48:38Z",
-      "archive": "/workspace/Velvet_Crown_Complete.zip#staging/slave_market/",
+      "validation": "Local Blender 4.5.17 LTS saved scene reopened. Verified Cycles CPU at 24 samples, AgX, camera and sun, bounds, anchor, RGBA and three runtime sizes. Inspected full and reduced previews.",
+      "source_commit": "8d7f6accd6ddbe4b653752976034a4101b475c0e",
+      "run_id": null,
+      "artifact_id": null,
+      "expires_at": null,
+      "archive": "/workspace/Velvet_Crown_08.zip#staging/slave_market/v03/",
       "limitations": [
-        "The yard is visible but the office side facing it is bare.",
+        "The banner and column partly screen the front windows.",
         "No in-game placement or occlusion test."
       ],
-      "next_action": "Add missing windows and rework the palisade and remaining structure to match LOT-C r1c4.",
-      "comparison": "/workspace/Review/comparisons/slave_market.jpg",
-      "order": 40
+      "next_action": "Wait for Martin to review v0.3. No further work on the queue until the next authorization.",
+      "comparison": "/workspace/Review_08/slave_market.jpg",
+      "order": 40,
+      "v03": {
+        "source": "batch/render.py",
+        "source_commit": "8d7f6accd6ddbe4b653752976034a4101b475c0e",
+        "render": "/workspace/staging/slave_market/v03/slave_market.png",
+        "blend": "/workspace/staging/slave_market/v03/slave_market.blend",
+        "validation": "/workspace/staging/slave_market/v03/validation.json",
+        "runtime_px": [
+          592,
+          400
+        ],
+        "bytes_rgba": 947200,
+        "anchor": [
+          292.0,
+          241.3
+        ],
+        "full_px": [
+          1184,
+          800
+        ],
+        "full_anchor": [
+          584.0,
+          482.6
+        ],
+        "sha256": {
+          "plot_audit.json": "c4e56b60fbc0a8392cfca5b9c262dfff8a530e0bb89423a00e06ea71d8f765fc",
+          "slave_market.blend": "ba4e5bfd345cb1a69983c7dbaa6603972141c5cd92879f02ef03500ce7423f85",
+          "slave_market.json": "b07f825f11c888ab58c53a47b54b7ae7698c9c7c07bca4584546386aa10d0886",
+          "slave_market.png": "0d95f0b2cebdce7161d2c40b853f9705e5d140af0381f5bab89305519af8ca86",
+          "zoom_100.png": "5096a70a1073835c0fff533917adb03a6669a680737d77bb7d9cb5805a0c9858",
+          "zoom_25.png": "5c448f1f08f80758c22f76716acfaec13cf06794a3e58b2c78bd1d263560c2f1",
+          "zoom_50.png": "4ebb623992075303254d19d691c3ed73813e98a77cf18ff1ece90c1d80988159"
+        },
+        "scene_audit": "/workspace/staging/slave_market/v03/scene_audit.json",
+        "reopened": true,
+        "changes": "Added four courtyard-facing office windows and two entrance windows. Enclosed the raised platform with closely spaced stakes, a gate opening and a pleated red canopy.",
+        "owner_approval": "PENDING_OWNER_REVIEW",
+        "samples": 24,
+        "window_audit": "/workspace/staging/slave_market/v03/window_audit.json",
+        "plot_audit": "/workspace/staging/slave_market/v03/plot_audit.json"
+      }
     },
     {
       "id": "golden_rose_tier_01",
@@ -7116,8 +7288,8 @@
           2.8
         ]
       },
-      "phase": "REVISION_REQUESTED",
-      "owner_approval": "REVISION_REQUESTED",
+      "phase": "PENDING_OWNER_REVIEW",
+      "owner_approval": "PENDING_OWNER_REVIEW",
       "v01": {
         "source": "batch/render.py",
         "render": "/workspace/staging/golden_rose_tier_03/v01/golden_rose_tier_03.png",
@@ -7239,21 +7411,102 @@
           "scope": "Working design v0.2",
           "status": "REVISION_REQUESTED",
           "evidence": "Use the Tier II pink roof palette and increase architectural opulence."
-        }
+        },
+        "comparison": "/workspace/Review/comparisons/golden_rose_tier_03.jpg",
+        "archive": "/workspace/Velvet_Crown_Complete.zip#staging/golden_rose_tier_03/",
+        "review_point": "The carvings are abstract. The central cupola dominates the roof."
       },
-      "validation": "Verified both editable scenes in Blender 4.5.17 LTS, AgX, Cycles CPU, 8/16 samples, orthographic projection and sun, anchor, RGBA and solid bounds, texture size, zoom PNGs and SHA-256. Both v0.2 overlays passed frame, anchor and alpha bounds checks.",
-      "source_commit": "67b8f0dc8d4a0c1c6527c72486f6feeb8c97cb9b",
-      "run_id": 51211882181,
-      "artifact_id": 17612742297,
-      "expires_at": "2027-01-06T00:50:27Z",
-      "archive": "/workspace/Velvet_Crown_Complete.zip#staging/golden_rose_tier_03/",
+      "validation": "Local Blender 4.5.17 LTS saved scene reopened. Verified Cycles CPU at 24 samples, AgX, camera and sun, bounds, anchor, RGBA and three runtime sizes. Inspected full and reduced previews. Gold and blue overlays verified in the same frame and at the same anchor.",
+      "source_commit": "45c1c74933f3d25f4e1d9209aac4bd602babe9b7",
+      "run_id": null,
+      "artifact_id": null,
+      "expires_at": null,
+      "archive": "/workspace/Velvet_Crown_08.zip#staging/golden_rose_tier_03/v03/",
       "limitations": [
-        "The carvings are abstract. The central cupola dominates the roof.",
+        "The statues and rose petals lose detail at quarter scale.",
         "No in-game placement or occlusion test."
       ],
-      "next_action": "Use the Tier II pink roof palette and increase architectural opulence.",
-      "comparison": "/workspace/Review/comparisons/golden_rose_tier_03.jpg",
-      "order": 42
+      "next_action": "Wait for Martin to review v0.3. No further work on the queue until the next authorization.",
+      "comparison": "/workspace/Review_08/golden_rose_tier_03.jpg",
+      "order": 42,
+      "v03": {
+        "source": "batch/render.py",
+        "source_commit": "45c1c74933f3d25f4e1d9209aac4bd602babe9b7",
+        "render": "/workspace/staging/golden_rose_tier_03/v03/golden_rose_tier_03.png",
+        "blend": "/workspace/staging/golden_rose_tier_03/v03/golden_rose_tier_03.blend",
+        "validation": "/workspace/staging/golden_rose_tier_03/v03/validation.json",
+        "runtime_px": [
+          568,
+          416
+        ],
+        "bytes_rgba": 945152,
+        "anchor": [
+          201.65,
+          256.9
+        ],
+        "full_px": [
+          1136,
+          832
+        ],
+        "full_anchor": [
+          403.3,
+          513.8
+        ],
+        "sha256": {
+          "aura_free.png": "b161ad76f473c9fb93142d181290491df12e3d68e9037b3345c8427da356f892",
+          "aura_owned.png": "b470756f0373f186d7139efb30c4d6529fa2904c26072b6cc746f8aa31681ece",
+          "golden_rose_tier_03.blend": "c3aae78e7ebe429aad31c0898faf0d282ccf06674122e8135f177a8edd1c6c8c",
+          "golden_rose_tier_03.json": "ab606a5150f7c056728ed8530b57272c1010b4bf068d62152e254cda8ac03617",
+          "golden_rose_tier_03.png": "3e1e63463c66230b4420a810b38652a37527f2ed7ad2f0f56156385df99c664a",
+          "plot_audit.json": "1b854088e18c5928657b29766d80c9591a17625a24b1cc5cb5e954b553c056a4",
+          "zoom_100.png": "596ccfbbd45eea3c0e6ff909e50cc7de02e2e1fb7645d25824c4710d1aa89abf",
+          "zoom_25.png": "1a4811c64166eae7d3efd88edeb369b2b4aa7b6b6cea27027f7fde8413dceb2d",
+          "zoom_50.png": "639f272b3e2bce7a4cee0bcd781fb965fa3120e6cfa3872bedcc4fa21da7b26f"
+        },
+        "scene_audit": "/workspace/staging/golden_rose_tier_03/v03/scene_audit.json",
+        "reopened": true,
+        "changes": "Used the approved Tier II pink palette for the roof and smaller gilded cupola. Added a double arch, two sculpted attendants, rose medallion, flowered gallery and layered cornices.",
+        "owner_approval": "PENDING_OWNER_REVIEW",
+        "samples": 24,
+        "window_audit": "/workspace/staging/golden_rose_tier_03/v03/window_audit.json",
+        "plot_audit": "/workspace/staging/golden_rose_tier_03/v03/plot_audit.json",
+        "auras": {
+          "owned": {
+            "samples": 24,
+            "bounds": [
+              55,
+              439,
+              763,
+              763
+            ],
+            "anchor_px": [
+              403.3,
+              513.8
+            ],
+            "size": [
+              1136,
+              832
+            ]
+          },
+          "free": {
+            "samples": 24,
+            "bounds": [
+              55,
+              468,
+              763,
+              763
+            ],
+            "anchor_px": [
+              403.3,
+              513.8
+            ],
+            "size": [
+              1136,
+              832
+            ]
+          }
+        }
+      }
     },
     {
       "id": "brothel_2_tier_01",
@@ -10138,7 +10391,7 @@
   "gallery": "/workspace/Review/Velvet_Crown.html",
   "contact": "/workspace/Review/Contact.jpg",
   "archive_zip": "/workspace/Velvet_Crown_Complete.zip",
-  "working_revisions": 135,
+  "working_revisions": 140,
   "approved_new_assets": 48,
   "integrated_new_assets": 0,
   "approved_working_designs": [
@@ -10202,7 +10455,7 @@
     ],
     "revision": "v03",
     "gate": "Present these five revisions and await owner review.",
-    "status": "REVISION_REQUESTED",
+    "status": "PENDING_OWNER_REVIEW",
     "deferred_revisions": [
       "brothel_2_tier_03",
       "brothel_3_tier_02",
@@ -10212,7 +10465,10 @@
     "deferred_new_props": [
       "DEC-A2 A2-1 single post lantern",
       "DEC-A2 A2-1 wall-mounted lantern"
-    ]
+    ],
+    "gallery": "/workspace/Review_08/Velvet_Crown.html",
+    "comparison": "/workspace/Review_08/Srovnani.jpg",
+    "archive": "/workspace/Velvet_Crown_08.zip"
   },
   "review_history": [
     {
