@@ -587,6 +587,10 @@ initial_build=build
 
 
 def build(id,new,W,D,revised=False):
+    if revised and id=="slave_market":
+        with local(rot=-pi/2):
+            auction_yard()
+        return
     if revised and id=="shop":
         corner_store()
         return
@@ -1051,3 +1055,83 @@ def corner_store():
     rod((2.28,y-.03,5.07),(2.28,y-1.32,5.91),.101,gold,'Brass')
     banner(2.28,y-1.75,5.96,'shop',wine,1.05)
     ball(0,0,7.36,.166,gold,name='Brass')
+
+
+def auction_yard():
+    """LOT-C r1c4. Office on the left, fenced yard and fabric canopy on the right."""
+    from houses import honey_pane
+    pane=honey_pane()
+    with local(-4.27,-.63,.11):
+        y=-4.61
+        body(6.34,9.22,5.51,cream,pale)
+        roof(0,0,5.51,7.11,9.92,1.98,'rose',.46,True)
+        door(0,y,.62,1.51,2.95,True,beam)
+        steps(0,y-.21,3.98,3,pale)
+        box(0,y-.74,5.18,6.41,1.61,.39,pale,'Lintels')
+        gable(0,y-1.49,5.57,6.42,1.89,2.58,cream)
+        for t in (-1,1):
+            window(1.47*t,y,1.04,.67,2.32,beam,rounded=True,pane=pane)
+            column(t*2.52,y-1.19,.04,5.21,pale,.34)
+            rod((t*3.39,y-1.62,5.54),(0,y-1.62,7.55),.26,pale,'Lintels')
+            cyl(t*3.01,y-1.21,5.67,.17,.59,gold,.02)
+        ball(0,y-1.62,6.39,.47,beam,.21,1,'Medal')
+        for s in (-1,1):cyl(.14*s,y-1.77,6.12,.044,.52,gold)
+        banner(0,y-1.77,5.24,'slave_market',wine,.96)
+        with local(3.17,0,0,pi/2):
+            for u in (-3.29,-1.1,1.1,3.29):
+                window(u,0,1.11,.86,2.13,beam,rounded=True,pane=pane)
+                arch(u,-.19,.93,1.19,2.56,pale,.15,None)
+                box(u,-.12,3.99,.92,.19,.56,beam,'Frames')
+                for t in (-1,0,1):box(u+.23*t,-.26,4.04,.105,.08,.42,oak,'Frames')
+            awning(-1.04,0,3.88,3.96,1.75,red,cream,.52)
+            for u in (-2.83,.77):box(u,-1.63,.04,.13,.14,3.32,beam,'Beams')
+    # Closely spaced stakes wrap around the yard with an unobstructed passage.
+    def run(x,y,length,angle=0):
+        with local(x,y,0,angle):
+            n=round(length/.37)
+            for j in range(n):
+                u=length*(j+.5)/n
+                h=2.21+rng.uniform(-.12,.12)
+                m=rng.choice([oak,oak,wear])
+                cyl(u,0,.11,.193,h,m,n=7,name='Palisade')
+                cyl(u,0,.11+h,.193,.42,m,.018,7,'Palisade')
+            for z in (.54,1.96):box(length/2,.16,z,length,.13,.17,beam,'Fence')
+    run(-1.1,-5.22,3.23)
+    run(4.76,-5.22,2.94)
+    run(7.7,-5.22,11.44,pi/2)
+    run(7.7,6.22,8.85,pi)
+    run(-1.14,6.22,2.28,-pi/2)
+    # A short barred return with a separate striped cover at the office.
+    for j in range(9):cyl(-.93+j*.254,-4.4,.11,.056,2.51,iron,n=8)
+    for z in (.26,2.42):box(.09,-4.4,z,2.21,.12,.17,iron,'Fence')
+    for x in (2.12,4.76):
+        box(x,-5.22,.11,.29,.31,2.83,beam,'Fence')
+        cyl(x,-5.22,2.92,.17,.39,gold,.021)
+    cargo(-.38,-5.94,.11,.97)
+    cargo(6.94,-5.98,.11,.92)
+    cargo(5.83,-5.87,.11,.86,True)
+    with local(3.51,2.91):
+        box(0,0,.11,5.41,4.19,.92,beam,'Walls')
+        for j in range(13):box(0,-1.95+.326*j,1.03,5.57,.304,.14,oak,'Deck')
+        steps(0,-2.14,2.36,6,oak)
+        box(0,.35,1.19,1.43,.74,1.15,oak,'Props')
+        box(0,.35,2.32,1.63,.89,.14,beam,'Props')
+        box(0,-.054,1.41,.94,.068,.59,gold,'Brass')
+        for s in (-1,1):
+            for t in (-1,1):
+                cyl(s*2.45,t*1.83,1.17,.102,4.51,beam,name='Pillars')
+                ball(s*2.45,t*1.83,5.71,.14,gold,name='Brass')
+            lamp(s*2.45,-1.87,4.42,51)
+        corners=[(-2.51,-1.91),(2.51,-1.91),(2.51,1.91),(-2.51,1.91)]
+        for idx,(x,y) in enumerate(corners):
+            u,v=corners[(idx+1)%4]
+            def cloth_point(i,r):
+                f=i/16
+                return ((x+(u-x)*f)*r,(y+(v-y)*f)*r,
+                        6.51-1.01*r-.39*sin(pi*f)*r-.16*sin(pi*r)+.055*cos(i*pi)*r)
+            for j in range(16):
+                for k in range(4):
+                    pts=[cloth_point(i,r/4) for i,r in [(j,k),(j,k+1),(j+1,k+1),(j+1,k)]]
+                    prism('Canvas',pts if k else pts[:3],(0,0,-.049),[wine,scarlet][j%2])
+                rod(cloth_point(j,1),cloth_point(j+1,1),.072,gold,'Brass')
+        ball(0,0,6.63,.17,gold,name='Brass')
