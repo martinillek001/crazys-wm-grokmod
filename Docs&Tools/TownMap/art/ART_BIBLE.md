@@ -1,6 +1,6 @@
 # Velvet Crown — Town Art Bible v1.7
 
-Status: reference review complete; Golden Rose Tier I v0.2 production sprite and both ownership auras approved and archived; Temple v0.2 production approved and archived; 51 working designs approved, Bank and Shop authorized for v0.4; not a game integration. Base game commit `bb3618d9fd577bfd70f588a31f3fcccd6f3b63a5`. Work on `art/town-redesign` only. No changes to master, src, Resources, game logic, layout, saves or tests. No merge without explicit owner approval.
+Status: reference review complete; Golden Rose Tier I v0.2 production sprite and both ownership auras approved and archived; Temple v0.2 production approved and archived; 53 working designs approved, including Bank and Shop v0.4; not a game integration. Base game commit `bb3618d9fd577bfd70f588a31f3fcccd6f3b63a5`. Work on `art/town-redesign` only. No changes to master, src, Resources, game logic, layout, saves or tests. No merge without explicit owner approval.
 
 ## Documentation authority
 [PROJECT_INSTRUCTIONS.md](PROJECT_INSTRUCTIONS.md) is the project bootstrap; [WORKFLOW.md](WORKFLOW.md) defines autonomous technical execution, recovery, monitoring and archiving; this Art Bible remains authoritative for visual direction, technical art constraints and approval gates; [REFERENCE_REGISTER.md](REFERENCE_REGISTER.md) defines exact approved reference panels. Read all on resume.
@@ -79,3 +79,5 @@ He reopened H4 as part of H1–H5. Preserve the prior v0.2 files and decision hi
 2026-12-23 — Martin approved H2, H3, H4, H5 and Theatre at v0.3. Keep the approved Theatre as the civic precedent for sparse glazing and legible emblems. Use the approved Tier II rose palette for the Golden Rose III roof.
 
 2026-12-23 — Martin approved Player House, Slave Market and Golden Rose III at v0.3 and reconfirmed Golden Rose II. For the Bank, use coins in place of scales on the standards and separate the fanlight from the doors with a stone lintel. Preserve the Shop storefront and restore a large purse standard on its second street elevation. Check both marks at quarter scale.
+
+2026-12-23 — Martin approved Bank and Shop v0.4. Preserve the coin standards and stone lintel on the Bank and both purse signs on the Shop.

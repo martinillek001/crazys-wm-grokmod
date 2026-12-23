@@ -5164,8 +5164,8 @@
           6.0
         ]
       },
-      "phase": "PENDING_OWNER_REVIEW",
-      "owner_approval": "PENDING_OWNER_REVIEW",
+      "phase": "APPROVED_WORKING_DESIGN",
+      "owner_approval": "APPROVED_WORKING_DESIGN",
       "v01": {
         "source": "batch/render.py",
         "render": "/workspace/staging/bank/v01/bank.png",
@@ -5264,7 +5264,7 @@
         "The far front standard is partly behind the column at this angle.",
         "No in-game placement or occlusion test."
       ],
-      "next_action": "Wait for Martin to review v0.4. No further work on the queue until the next authorization.",
+      "next_action": "Preserve v0.4. Production and placement review remain separate.",
       "comparison": "/workspace/Review_09/bank.jpg",
       "order": 30,
       "v03": {
@@ -5351,10 +5351,17 @@
         "scene_audit": "/workspace/staging/bank/v04/scene_audit.json",
         "reopened": true,
         "changes": "Replaced scales on all four standards with gold coin stacks and enlarged the matching pediment medal. Added brass pulls and a stepped stone lintel between the double doors and the smaller arched window.",
-        "owner_approval": "PENDING_OWNER_REVIEW",
+        "owner_approval": "APPROVED_WORKING_DESIGN",
         "samples": 24,
         "window_audit": "/workspace/staging/bank/v04/window_audit.json",
-        "plot_audit": "/workspace/staging/bank/v04/plot_audit.json"
+        "plot_audit": "/workspace/staging/bank/v04/plot_audit.json",
+        "decision": {
+          "owner": "Martin",
+          "date": "2026-12-23",
+          "scope": "Working design v0.4",
+          "status": "APPROVED_WORKING_DESIGN",
+          "evidence": "Martin approved both models in gallery 09 via chat."
+        }
       }
     },
     {
@@ -5934,8 +5941,8 @@
           6.5
         ]
       },
-      "phase": "PENDING_OWNER_REVIEW",
-      "owner_approval": "PENDING_OWNER_REVIEW",
+      "phase": "APPROVED_WORKING_DESIGN",
+      "owner_approval": "APPROVED_WORKING_DESIGN",
       "v01": {
         "source": "batch/render.py",
         "render": "/workspace/staging/shop/v01/shop.png",
@@ -6034,7 +6041,7 @@
         "The new banner overlaps a short section of the striped awning.",
         "No in-game placement or occlusion test."
       ],
-      "next_action": "Wait for Martin to review v0.4. No further work on the queue until the next authorization.",
+      "next_action": "Preserve v0.4. Production and placement review remain separate.",
       "comparison": "/workspace/Review_09/shop.jpg",
       "order": 34,
       "v03": {
@@ -6121,10 +6128,17 @@
         "scene_audit": "/workspace/staging/shop/v04/scene_audit.json",
         "reopened": true,
         "changes": "Restored a large burgundy purse banner on a braced bracket above the return awning. Retained the front sign, stall inventory, chest and paired gables.",
-        "owner_approval": "PENDING_OWNER_REVIEW",
+        "owner_approval": "APPROVED_WORKING_DESIGN",
         "samples": 24,
         "window_audit": "/workspace/staging/shop/v04/window_audit.json",
-        "plot_audit": "/workspace/staging/shop/v04/plot_audit.json"
+        "plot_audit": "/workspace/staging/shop/v04/plot_audit.json",
+        "decision": {
+          "owner": "Martin",
+          "date": "2026-12-23",
+          "scope": "Working design v0.4",
+          "status": "APPROVED_WORKING_DESIGN",
+          "evidence": "Martin approved both models in gallery 09 via chat."
+        }
       }
     },
     {
@@ -10511,7 +10525,7 @@
   "contact": "/workspace/Review/Contact.jpg",
   "archive_zip": "/workspace/Velvet_Crown_Complete.zip",
   "working_revisions": 142,
-  "approved_new_assets": 51,
+  "approved_new_assets": 53,
   "integrated_new_assets": 0,
   "approved_working_designs": [
     "R1",
@@ -10564,7 +10578,9 @@
     "studio",
     "player_house",
     "slave_market",
-    "golden_rose_tier_03"
+    "golden_rose_tier_03",
+    "bank",
+    "shop"
   ],
   "review_round": {
     "date": "2026-12-23",
@@ -10573,8 +10589,8 @@
       "shop"
     ],
     "revision": "v04",
-    "gate": "Present these two revisions and await owner review.",
-    "status": "PENDING_OWNER_REVIEW",
+    "gate": "Wait for Martin to authorize another round. No further modeling requested.",
+    "status": "REVIEWED",
     "deferred_revisions": [
       "brothel_2_tier_03",
       "brothel_3_tier_02",
@@ -10587,7 +10603,12 @@
     ],
     "gallery": "/workspace/Review_09/Velvet_Crown.html",
     "comparison": "/workspace/Review_09/Srovnani.jpg",
-    "archive": "/workspace/Velvet_Crown_09.zip"
+    "archive": "/workspace/Velvet_Crown_09.zip",
+    "approved": [
+      "bank",
+      "shop"
+    ],
+    "revision_requested": []
   },
   "review_history": [
     {

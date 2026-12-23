@@ -2,7 +2,7 @@
 
 **OWNER_REVIEW_IN_PROGRESS** · 54 building candidates and three prop pilots · 142 working revisions
 
-## Market · Bank and Shop · v0.4 · PENDING_OWNER_REVIEW
+## Market · Bank and Shop · v0.4 · APPROVED_WORKING_DESIGN
 
 [Two comparisons](/workspace/Review_09/Srovnani.jpg) · [Interactive review](/workspace/Review_09/Velvet_Crown.html) · [Source and masters](/workspace/Velvet_Crown_09.zip)
 
@@ -11,7 +11,7 @@
 | [bank](/workspace/Review_09/bank.jpg) | 592 × 416 | `c2faec9` | Replaced scales on all four standards with gold coin stacks and enlarged the matching pediment medal. Added brass pulls and a stepped stone lintel between the double doors and the smaller arched window. Sash count 4 → 4. The far front standard is partly behind the column at this angle. |
 | [shop](/workspace/Review_09/shop.jpg) | 528 × 360 | `30bb1f1` | Restored a large burgundy purse banner on a braced bracket above the return awning. Retained the front sign, stall inventory, chest and paired gables. Sash count 4 → 4. The new banner overlaps a short section of the striped awning. |
 
-The two local Blender 4.5.17 LTS scenes were reopened and checked at 24 samples in Cycles CPU with AgX. The gallery compares v0.3 with v0.4 and the registered panel, with 100%, 50% and 25% runtime previews. Both designs fit their registered plots. Martin requested coin emblems on the Bank banners in place of the scales shown in LOT-A. Window counts measure separate sash assemblies on all sides, excluding integral fanlights. Map placement and production approval are outstanding. Pause until Martin responds. All four other corrections and both additional lamp objects remain deferred. The v0.3 decisions remain on their individual revision records.
+The two local Blender 4.5.17 LTS scenes were reopened and checked at 24 samples in Cycles CPU with AgX. The gallery compares v0.3 with v0.4 and the registered panel, with 100%, 50% and 25% runtime previews. Both designs fit their registered plots. Martin requested coin emblems on the Bank banners in place of the scales shown in LOT-A. Window counts measure separate sash assemblies on all sides, excluding integral fanlights. Map placement and production approval are outstanding. Martin approved both working designs. Of 54 building variants in the batch, 51 are approved. Broken Silk III, Blue Anchor II and Blue Anchor III remain on hold along with the flowering tree and two additional lamps. The v0.3 decisions remain on their individual revision records.
 
 ## Market, Upper Town, Harbour and Rose Street · v0.3 · REVIEWED
 
