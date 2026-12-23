@@ -50,6 +50,11 @@ length of the guarantee matters little.
 A rich kidnapper ends two years with a median of about 770 000 gold if he pays the fines (a loss before) and about
 1 million if he always gives up a girl (6 games each).
 
+## Found by the study of crime: bug fixed
+* **Catacomb loot in a new game.** The shares of girls, items and beasts were all 0% until the player moved a slider or
+  the game was first saved, so gangs brought back only beasts, and girls who explore the catacombs looked only for girls.
+  A new game now starts with 33% girls, 34% items and 33% beasts, as the first save used to set.
+
 ## The review of 22 December: bugs fixed
 An unbiased review of the code and the mechanics (simulated games of two years, the tests under AddressSanitizer) found
 these bugs. No number of the balance is changed; two things feel different because a bug is gone: a theft can meet

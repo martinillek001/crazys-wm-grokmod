@@ -22,6 +22,7 @@
 #include <memory>
 #include <string>
 #include <vector>
+#include <tinyxml2.h>
 #include "doctest.h"
 #include "IGame.h"
 #include "DungeonActions.h"
@@ -164,6 +165,31 @@ TEST_CASE("gang management") {
         gangs.SetMission(gang, MISS_RECRUIT);
         CHECK(gang.m_AutoRecruit);
         CHECK(gang.m_LastMissID == MISS_GUARDING);
+    }
+
+    SUBCASE("a new game looks for girls, items and beasts in the catacombs") {
+        cGangManager fresh;
+        CHECK(fresh.Gang_Gets_Girls() == 33);
+        CHECK(fresh.Gang_Gets_Items() == 34);
+        CHECK(fresh.Gang_Gets_Beast() == 33);
+    }
+
+    SUBCASE("saving and loading keeps the loot shares, and broken ones become the default") {
+        gangs.SetLootShares(0, 0);    // beasts only is a valid choice
+        tinyxml2::XMLDocument doc;
+        auto* root = doc.NewElement("Root");
+        doc.InsertEndChild(root);
+        auto& saved = gangs.SaveGangsXML(*root);
+        cGangManager loaded;
+        REQUIRE(loaded.LoadGangsXML(&saved));
+        CHECK(loaded.Gang_Gets_Girls() == 0);
+        CHECK(loaded.Gang_Gets_Items() == 0);
+        CHECK(loaded.Gang_Gets_Beast() == 100);
+        saved.SetAttribute("Gang_Gets_Beast", 0);
+        REQUIRE(loaded.LoadGangsXML(&saved));
+        CHECK(loaded.Gang_Gets_Girls() == 33);
+        CHECK(loaded.Gang_Gets_Items() == 34);
+        CHECK(loaded.Gang_Gets_Beast() == 33);
     }
 
     SUBCASE("loot shares always add up to 100") {

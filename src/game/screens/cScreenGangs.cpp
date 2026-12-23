@@ -445,8 +445,6 @@ void cScreenGangs::draw_loot_bar()
     if (r.w <= 0 || r.h <= 0) return;
     auto& gangs = g_Game->gang_manager();
     gfx.FillRect(r, kit_color::TRACK);
-    // before the first save of a new game no shares are set yet: an empty bar, like the labels say
-    if (gangs.Gang_Gets_Girls() + gangs.Gang_Gets_Items() + gangs.Gang_Gets_Beast() <= 0) return;
     const int girls = r.w * gangs.Gang_Gets_Girls() / 100;
     const int items = r.w * (gangs.Gang_Gets_Girls() + gangs.Gang_Gets_Items()) / 100 - girls;
     gfx.FillRect(SDL_Rect{r.x, r.y, girls, r.h}, kit_color::BRASS);

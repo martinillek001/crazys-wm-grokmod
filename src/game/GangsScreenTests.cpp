@@ -327,8 +327,10 @@ TEST_CASE("gangs: opening the screen leaves the catacomb loot shares as they are
     sGangsUi ui;
     if (!ui.ok) return;
     auto& gangs = g_Game->gang_manager();
-    // a new game has no shares until it is first saved; showing the screen must not set them
-    CHECK(gangs.Gang_Gets_Girls() + gangs.Gang_Gets_Items() + gangs.Gang_Gets_Beast() == 0);
+    // a new game starts with a third of each
+    CHECK(gangs.Gang_Gets_Girls() == 33);
+    CHECK(gangs.Gang_Gets_Items() == 34);
+    CHECK(gangs.Gang_Gets_Beast() == 33);
     gangs.SetLootShares(30, 50);
     ui.screen->init(false);
     ui.screen->init(false);

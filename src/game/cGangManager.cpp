@@ -29,8 +29,14 @@ namespace settings {
     extern const char* GANG_MAX_RIVAL_SKILL;
 }
 
+namespace {
+    // what gangs look for in the catacombs until the player moves the sliders, in percent; the rest is beasts
+    constexpr int DEFAULT_LOOT_GIRLS = 33;
+    constexpr int DEFAULT_LOOT_ITEMS = 34;
+}
+
 cGangManager::cGangManager() {
-    m_Gang_Gets_Girls = m_Gang_Gets_Items = m_Gang_Gets_Beast = 0;
+    SetLootShares(DEFAULT_LOOT_GIRLS, DEFAULT_LOOT_ITEMS);
 
     // load gang names
     std::ifstream in;
@@ -110,12 +116,9 @@ bool cGangManager::LoadGangsXML(const tinyxml2::XMLElement* pGangManager)
     pGangManager->QueryIntAttribute("Gang_Gets_Girls", &m_Gang_Gets_Girls);
     pGangManager->QueryIntAttribute("Gang_Gets_Items", &m_Gang_Gets_Items);
     pGangManager->QueryIntAttribute("Gang_Gets_Beast", &m_Gang_Gets_Beast);
-    if ((m_Gang_Gets_Girls == 0 && m_Gang_Gets_Items == 0 && m_Gang_Gets_Beast == 0) ||
-    m_Gang_Gets_Girls + m_Gang_Gets_Items + m_Gang_Gets_Beast != 100)
+    if (m_Gang_Gets_Girls + m_Gang_Gets_Items + m_Gang_Gets_Beast != 100)
     {
-        m_Gang_Gets_Items = 34;
-        m_Gang_Gets_Beast = 33;
-        m_Gang_Gets_Girls = 33;
+        SetLootShares(DEFAULT_LOOT_GIRLS, DEFAULT_LOOT_ITEMS);
     }
 
     return true;
@@ -144,13 +147,6 @@ tinyxml2::XMLElement& cGangManager::SaveGangsXML(tinyxml2::XMLElement& elRoot)
     elGangManager.SetAttribute("KeepNetsStocked", m_KeepNetsStocked);
 
     // `J` added for .06.01.10
-    if (m_Gang_Gets_Girls == 0 && m_Gang_Gets_Items == 0 && m_Gang_Gets_Beast == 0)
-    {
-        m_Gang_Gets_Items = 34;
-        m_Gang_Gets_Beast = 33;
-        m_Gang_Gets_Girls = 33;
-
-    }
     elGangManager.SetAttribute("Gang_Gets_Girls", m_Gang_Gets_Girls);
     elGangManager.SetAttribute("Gang_Gets_Items", m_Gang_Gets_Items);
     elGangManager.SetAttribute("Gang_Gets_Beast", m_Gang_Gets_Beast);
