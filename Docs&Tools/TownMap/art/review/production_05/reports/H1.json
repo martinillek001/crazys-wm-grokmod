@@ -1,0 +1,95 @@
+{
+  "asset": "H1",
+  "revision": "v03",
+  "status": "PRODUCTION_CANDIDATE_REVIEW_REQUIRED",
+  "source_commit": "427f2533cdcf58b531b53152f059db68df9f51eb",
+  "approved_blend_sha256": "a991641370d7e868e7386576ec2293378985a174f34c25cf06040ec3bdbfbd38",
+  "reference": {
+    "sheet": "HOUSE-H",
+    "path": "references/HOUSE-H.png",
+    "panel": "H1 / Fisherman’s House",
+    "sha256": "8a6a7c5face27b9c2c214d1116cbedc52932f6068847100f5063e5e161add24a",
+    "approval": "APPROVED",
+    "sheet_verified": true,
+    "panel_sha256": "b82e33379bf3096a8b2fa0e40ccbe63e581484b881b15f26798a4cafa2c38c10",
+    "visual_inspection": true,
+    "inline_sheet_seen": true,
+    "rect": [
+      0,
+      119,
+      439,
+      712
+    ],
+    "sheet_sha256": "8a6a7c5face27b9c2c214d1116cbedc52932f6068847100f5063e5e161add24a"
+  },
+  "test_plot_m": [
+    0,
+    0,
+    6,
+    5
+  ],
+  "layout": null,
+  "blender": "4.5.17 LTS",
+  "engine": "Cycles CPU",
+  "color": "AgX",
+  "samples": 64,
+  "design_samples": 24,
+  "scene_signature": "ddde3f636c4e7aa26ea3a684dc2ddbf01d0bae9c22c97296bbae0f10f7d26d46",
+  "scene_match": true,
+  "mean_abs_rgb_difference": [
+    0.8284143518518519,
+    0.6711973075048733,
+    0.6701084307992202
+  ],
+  "solid_bbox": [
+    39,
+    81,
+    347,
+    389
+  ],
+  "metadata": {
+    "width": 608,
+    "height": 432,
+    "px_per_m": 40,
+    "anchor_px": [
+      37.8,
+      313.5
+    ],
+    "center_local": [
+      6.655488014221191,
+      2.437042713165283
+    ],
+    "camera": {
+      "type": "ortho",
+      "rot_deg": [
+        60,
+        0,
+        45
+      ]
+    },
+    "sun_rot_deg": [
+      40,
+      0,
+      -35
+    ]
+  },
+  "runtime_size": [
+    304,
+    216
+  ],
+  "runtime_anchor": [
+    18.9,
+    156.75
+  ],
+  "decoded_runtime_bytes": 262656,
+  "ownership_auras": false,
+  "overlays": {},
+  "placement_tested": false,
+  "sha256": {
+    "full/H1.blend": "7d036c43f4cb18e2e3dc704d8ee62a2d77f7da5b58b7c17fd18a5b56f66a32f2",
+    "full/H1.json": "4bbf9b1774f8c31913a826186591fc2911f9a6dc00b72867bc014772be81832a",
+    "full/H1.png": "b3f1309bb25da0768b9536f2ecaf64a7afdb415c42f4a217d9830b66a5c2e126",
+    "lod50/H1.json": "da4f79a33602a44dc073700708232777b95fd2fbb2c0ab204c575a766f8dbe91",
+    "lod50/H1.png": "937e108b79ff26a426c0f8252e02c00b91003ccade3df5470a3def6014fdcf2c"
+  }
+}

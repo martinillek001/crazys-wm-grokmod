@@ -1,0 +1,95 @@
+{
+  "asset": "L5",
+  "revision": "v02",
+  "status": "PRODUCTION_CANDIDATE_REVIEW_REQUIRED",
+  "source_commit": "df5a1d0907acd818b38bcb30967bf21c03b28131",
+  "approved_blend_sha256": "269439228dc5bd4c484562442acad519a38535515c7c4b68362765ffae491d2d",
+  "reference": {
+    "sheet": "HOUSE-L",
+    "path": "references/HOUSE-L.png",
+    "panel": "L5 / Town Block",
+    "sha256": "8dccebf94431b6d82f252d8266fc12230bfde461216056da2d7c5d3510e8cc42",
+    "approval": "APPROVED",
+    "sheet_verified": true,
+    "panel_sha256": "a3ca4b180042ad37804d8d0eaf9d4ed2c3929448138e2ffb7fba85fc1682815d",
+    "visual_inspection": true,
+    "inline_sheet_seen": true,
+    "rect": [
+      1690,
+      119,
+      2172,
+      712
+    ],
+    "sheet_sha256": "8dccebf94431b6d82f252d8266fc12230bfde461216056da2d7c5d3510e8cc42"
+  },
+  "test_plot_m": [
+    0,
+    0,
+    8,
+    6
+  ],
+  "layout": null,
+  "blender": "4.5.17 LTS",
+  "engine": "Cycles CPU",
+  "color": "AgX",
+  "samples": 64,
+  "design_samples": 16,
+  "scene_signature": "a96917afdb4143e507e20e679615c7df019a9db4bc8d116e2684921fad0f871d",
+  "scene_match": true,
+  "mean_abs_rgb_difference": [
+    1.1190841879514963,
+    0.7752918601651186,
+    0.7392547890866873
+  ],
+  "solid_bbox": [
+    49,
+    84,
+    459,
+    564
+  ],
+  "metadata": {
+    "width": 816,
+    "height": 608,
+    "px_per_m": 40,
+    "anchor_px": [
+      48.2,
+      448.3
+    ],
+    "center_local": [
+      8.995806694030762,
+      3.608651638031006
+    ],
+    "camera": {
+      "type": "ortho",
+      "rot_deg": [
+        60,
+        0,
+        45
+      ]
+    },
+    "sun_rot_deg": [
+      40,
+      0,
+      -35
+    ]
+  },
+  "runtime_size": [
+    408,
+    304
+  ],
+  "runtime_anchor": [
+    24.1,
+    224.15
+  ],
+  "decoded_runtime_bytes": 496128,
+  "ownership_auras": false,
+  "overlays": {},
+  "placement_tested": false,
+  "sha256": {
+    "full/L5.blend": "2703f6ff775b502a9d78850f85e536cafd1a7a6eff18a4d14a6f97fe3cd7f2b3",
+    "full/L5.json": "e6d7753822d0e9efcdcabf2e3372133dc377b8f5906a5ce96107238208b7f61b",
+    "full/L5.png": "c2bae61e9aba32f3f93ffc19edabbc28ceedb411633e654faddebf5a2200cbf6",
+    "lod50/L5.json": "61234c53e46bf0f6ac528d185414248934bebae14b1eda500b1ab1c7d37618d8",
+    "lod50/L5.png": "1cbdfbd43a30e96cb1f9ccef9cf897b77acefc124375470869449834760eb195"
+  }
+}

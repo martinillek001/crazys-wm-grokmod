@@ -1,0 +1,95 @@
+{
+  "asset": "H3",
+  "revision": "v03",
+  "status": "PRODUCTION_CANDIDATE_REVIEW_REQUIRED",
+  "source_commit": "24971516ad9e758561543f4b040d8ee6650b7502",
+  "approved_blend_sha256": "02cda5344ad36bdf67db1f3c36cbbb41b3b9a85fc5ab41bf8266031812c0775c",
+  "reference": {
+    "sheet": "HOUSE-H",
+    "path": "references/HOUSE-H.png",
+    "panel": "H3 / Seaside House",
+    "sha256": "8a6a7c5face27b9c2c214d1116cbedc52932f6068847100f5063e5e161add24a",
+    "approval": "APPROVED",
+    "sheet_verified": true,
+    "panel_sha256": "6100e459b46f6a4bee2f77c96717d660d9f3e72e3acf693a8569db39ce013ed8",
+    "visual_inspection": true,
+    "inline_sheet_seen": true,
+    "rect": [
+      844,
+      119,
+      1256,
+      712
+    ],
+    "sheet_sha256": "8a6a7c5face27b9c2c214d1116cbedc52932f6068847100f5063e5e161add24a"
+  },
+  "test_plot_m": [
+    0,
+    0,
+    8,
+    6
+  ],
+  "layout": null,
+  "blender": "4.5.17 LTS",
+  "engine": "Cycles CPU",
+  "color": "AgX",
+  "samples": 64,
+  "design_samples": 24,
+  "scene_signature": "bfb4e761f871b26657dd7e0951998229595586d2869a3a568f5bfb166d6c9e4e",
+  "scene_match": true,
+  "mean_abs_rgb_difference": [
+    0.8636565031828703,
+    0.6285762080439815,
+    0.6091760706018519
+  ],
+  "solid_bbox": [
+    32,
+    112,
+    437,
+    520
+  ],
+  "metadata": {
+    "width": 768,
+    "height": 576,
+    "px_per_m": 40,
+    "anchor_px": [
+      28.3,
+      415.0
+    ],
+    "center_local": [
+      8.89256477355957,
+      3.1758828163146973
+    ],
+    "camera": {
+      "type": "ortho",
+      "rot_deg": [
+        60,
+        0,
+        45
+      ]
+    },
+    "sun_rot_deg": [
+      40,
+      0,
+      -35
+    ]
+  },
+  "runtime_size": [
+    384,
+    288
+  ],
+  "runtime_anchor": [
+    14.15,
+    207.5
+  ],
+  "decoded_runtime_bytes": 442368,
+  "ownership_auras": false,
+  "overlays": {},
+  "placement_tested": false,
+  "sha256": {
+    "full/H3.blend": "eae6adc158eaac443db0f9372c0470b983170a11808fd24a90efc24c2d9f4388",
+    "full/H3.json": "67d60aee5225a62326c93efa07e01851a9cf2b74264dbdca617cb80f25e2d190",
+    "full/H3.png": "7880e93ec727d3128a8f41fbe44edfb4930b47cfb664dd3ef997a4e00a100eb6",
+    "lod50/H3.json": "f149c5b4a593888eee67a2fb14ee4d6a2105741f684ccda60cb40731d3f85022",
+    "lod50/H3.png": "d018a40c1c1e4ef87addfe96c245587824206eeb919771bdf5beeaa249a20ceb"
+  }
+}

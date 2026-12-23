@@ -1,0 +1,95 @@
+{
+  "asset": "H2",
+  "revision": "v03",
+  "status": "PRODUCTION_CANDIDATE_REVIEW_REQUIRED",
+  "source_commit": "24971516ad9e758561543f4b040d8ee6650b7502",
+  "approved_blend_sha256": "1edd64a9cfc8ab0de6e618b9add76ac7ae1d536934a494d090fe585c107c6fd5",
+  "reference": {
+    "sheet": "HOUSE-H",
+    "path": "references/HOUSE-H.png",
+    "panel": "H2 / Dockhouse",
+    "sha256": "8a6a7c5face27b9c2c214d1116cbedc52932f6068847100f5063e5e161add24a",
+    "approval": "APPROVED",
+    "sheet_verified": true,
+    "panel_sha256": "2b4d363af6f1eae9e0883a09724b40275e7bdd22ec9c6515b2e1ac9ee191ff7e",
+    "visual_inspection": true,
+    "inline_sheet_seen": true,
+    "rect": [
+      439,
+      119,
+      844,
+      712
+    ],
+    "sheet_sha256": "8a6a7c5face27b9c2c214d1116cbedc52932f6068847100f5063e5e161add24a"
+  },
+  "test_plot_m": [
+    0,
+    0,
+    7,
+    5.5
+  ],
+  "layout": null,
+  "blender": "4.5.17 LTS",
+  "engine": "Cycles CPU",
+  "color": "AgX",
+  "samples": 64,
+  "design_samples": 24,
+  "scene_signature": "e00203aa14028eda9e808645c2ea2be28ff6ad2b3448e43a79401d58fb70f3eb",
+  "scene_match": true,
+  "mean_abs_rgb_difference": [
+    0.9348525267923133,
+    0.6370074602734663,
+    0.5884550535846268
+  ],
+  "solid_bbox": [
+    33,
+    74,
+    350,
+    488
+  ],
+  "metadata": {
+    "width": 656,
+    "height": 528,
+    "px_per_m": 40,
+    "anchor_px": [
+      4.5,
+      394.1
+    ],
+    "center_local": [
+      8.086505889892578,
+      3.252413749694824
+    ],
+    "camera": {
+      "type": "ortho",
+      "rot_deg": [
+        60,
+        0,
+        45
+      ]
+    },
+    "sun_rot_deg": [
+      40,
+      0,
+      -35
+    ]
+  },
+  "runtime_size": [
+    328,
+    264
+  ],
+  "runtime_anchor": [
+    2.25,
+    197.05
+  ],
+  "decoded_runtime_bytes": 346368,
+  "ownership_auras": false,
+  "overlays": {},
+  "placement_tested": false,
+  "sha256": {
+    "full/H2.blend": "7e37ba740ff3d1ef0319b305ef4161b9659a464f856a4c4e6ac92b59ef3b4be3",
+    "full/H2.json": "69944306d56ec2ffc9f04820d00233fa81b4fb73d3be57c88d55e22f4026b7c9",
+    "full/H2.png": "23bc8e0819102302279a623b60221fe15b47d0512b33eb1158ee44bd39e8c62b",
+    "lod50/H2.json": "4cfc9e9d5ef0cba50cb85f598b5f3662675102a163ff5995dc91e03e5f14f9bb",
+    "lod50/H2.png": "297d2e0b2ca6c5165c384f9608d10efd6e6a3b2d4adc9388fa76f383284f3a50"
+  }
+}

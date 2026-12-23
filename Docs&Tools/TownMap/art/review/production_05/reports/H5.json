@@ -1,0 +1,95 @@
+{
+  "asset": "H5",
+  "revision": "v03",
+  "status": "PRODUCTION_CANDIDATE_REVIEW_REQUIRED",
+  "source_commit": "c318ca5cddede858dd4806571910359d9f1c9a52",
+  "approved_blend_sha256": "ef18981c1ebd03f77e2b9712620a66f687ef27e281cb1163f6769e2abb13d4b0",
+  "reference": {
+    "sheet": "HOUSE-H",
+    "path": "references/HOUSE-H.png",
+    "panel": "H5 / Pier Building",
+    "sha256": "8a6a7c5face27b9c2c214d1116cbedc52932f6068847100f5063e5e161add24a",
+    "approval": "APPROVED",
+    "sheet_verified": true,
+    "panel_sha256": "d3878f876b5cf5ab47524345ac4a8ebe3f978357422a3c7bb4ccada86a997e7b",
+    "visual_inspection": true,
+    "inline_sheet_seen": true,
+    "rect": [
+      1709,
+      119,
+      2172,
+      712
+    ],
+    "sheet_sha256": "8a6a7c5face27b9c2c214d1116cbedc52932f6068847100f5063e5e161add24a"
+  },
+  "test_plot_m": [
+    0,
+    0,
+    10,
+    7
+  ],
+  "layout": null,
+  "blender": "4.5.17 LTS",
+  "engine": "Cycles CPU",
+  "color": "AgX",
+  "samples": 64,
+  "design_samples": 24,
+  "scene_signature": "94c9150c341d9056cd0d37ef7a7d3cd30f495153fdd25c46ac85dbb3b64f7ae4",
+  "scene_match": true,
+  "mean_abs_rgb_difference": [
+    1.0677725870827286,
+    0.7168110486211902,
+    0.716219536163522
+  ],
+  "solid_bbox": [
+    32,
+    104,
+    533,
+    582
+  ],
+  "metadata": {
+    "width": 848,
+    "height": 624,
+    "px_per_m": 40,
+    "anchor_px": [
+      18.5,
+      424.5
+    ],
+    "center_local": [
+      10.137417793273926,
+      2.8136892318725586
+    ],
+    "camera": {
+      "type": "ortho",
+      "rot_deg": [
+        60,
+        0,
+        45
+      ]
+    },
+    "sun_rot_deg": [
+      40,
+      0,
+      -35
+    ]
+  },
+  "runtime_size": [
+    424,
+    312
+  ],
+  "runtime_anchor": [
+    9.25,
+    212.25
+  ],
+  "decoded_runtime_bytes": 529152,
+  "ownership_auras": false,
+  "overlays": {},
+  "placement_tested": false,
+  "sha256": {
+    "full/H5.blend": "2967c6d2a3d9872686f84df5e70d67eb54bb6da137bad9002ff05faa3c688b61",
+    "full/H5.json": "e79d92f369c0c5a72ed671867708de5d55980cc3d7d44d44ebfc1ba2cec0c96b",
+    "full/H5.png": "de599de669049c6ef013863017b30dfea476bf2a5cd486b38b5898d12dbcf2f0",
+    "lod50/H5.json": "ad9e80f19bc1d3c8eb2dfca445fad72bd1f00be98aee446dbf21065635a8495f",
+    "lod50/H5.png": "c8b38cfdaf05ea2a01dd5452b913e66ad647a6455d1dc6937f2a15fb41aadee3"
+  }
+}

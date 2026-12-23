@@ -1,0 +1,94 @@
+{
+  "asset": "L3",
+  "revision": "v03",
+  "status": "PRODUCTION_CANDIDATE_REVIEW_REQUIRED",
+  "source_commit": "427f2533cdcf58b531b53152f059db68df9f51eb",
+  "approved_blend_sha256": "be21efe8e95748c50552bbfe156c90d1c828441a763f2aab825b30150afc8da1",
+  "reference": {
+    "sheet": "HOUSE-L",
+    "path": "references/HOUSE-L.png",
+    "panel": "L3 / Old Townhouse",
+    "sha256": "8dccebf94431b6d82f252d8266fc12230bfde461216056da2d7c5d3510e8cc42",
+    "approval": "APPROVED",
+    "sheet_verified": true,
+    "panel_sha256": "8d1c123850c9153d95852998636e8ca3aad9d330770653ad979e2f2a6fe85d48",
+    "visual_inspection": true,
+    "inline_sheet_seen": true,
+    "rect": [
+      840,
+      119,
+      1248,
+      712
+    ],
+    "sheet_sha256": "8dccebf94431b6d82f252d8266fc12230bfde461216056da2d7c5d3510e8cc42"
+  },
+  "test_plot_m": [
+    0,
+    0,
+    6,
+    5
+  ],
+  "layout": null,
+  "blender": "4.5.17 LTS",
+  "engine": "Cycles CPU",
+  "color": "AgX",
+  "samples": 64,
+  "design_samples": 24,
+  "scene_signature": "8d6442b3e74bfa6fbd2920617f0213c8bece4abd8df047186c80238502b7fa8b",
+  "scene_match": true,
+  "mean_abs_rgb_difference": [
+    0.9058660153362897,
+    0.6712831439393939,
+    0.6375069290465631
+  ],
+  "solid_bbox": [
+    34,
+    105,
+    344,
+    479
+  ],
+  "metadata": {
+    "width": 656,
+    "height": 528,
+    "px_per_m": 40,
+    "anchor_px": [
+      33.4,
+      397.3
+    ],
+    "center_local": [
+      7.363896369934082,
+      3.333493709564209
+    ],
+    "camera": {
+      "type": "ortho",
+      "rot_deg": [
+        60,
+        0,
+        45
+      ]
+    },
+    "sun_rot_deg": [
+      40,
+      0,
+      -35
+    ]
+  },
+  "runtime_size": [
+    328,
+    264
+  ],
+  "runtime_anchor": [
+    16.7,
+    198.65
+  ],
+  "decoded_runtime_bytes": 346368,
+  "ownership_auras": false,
+  "placement_tested": false,
+  "sha256": {
+    "full/L3.blend": "6d1bc5d988155c499acfd2ed53dd0b65eec24f46223fd27be1a77896c343c97e",
+    "full/L3.json": "e3cb418b01f4f72814a5c3c2cdec6b7d90b82e6acdb1b5cd53d3d1a9126a2f95",
+    "full/L3.png": "a5720183407e3be8224c47d942260af06f6846f1929dbab81b9291c082928e0c",
+    "lod50/L3.json": "1f83a7ebd9b0f2e0e0cff0e40f8a2aec886e73feceecf330d640ea6a306bca91",
+    "lod50/L3.png": "0afdd5b9845262aaf26d851d847868d48dd3bc5471fa3a9f508b20701acb217e"
+  }
+}

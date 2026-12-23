@@ -1,0 +1,16 @@
+# Production 05 · Overnight review
+
+**6 of 34 renders ready for review.** Design approval is recorded in the [ledger](../../OVERNIGHT_BATCH_STATUS.json). All renders here await Martin’s decision. The [approved collection](../../assets) stays separate.
+
+Use Blender 4.5.17 LTS and save changes to a new location. Cycles CPU at 64 samples, AgX, transparent canvas, 40 px/m master and 20 px/m runtime. Each PNG uses its matching JSON anchor. For eligible properties, draw the same-size image from aura_owned or aura_free on top at the same origin. The 24-sample layers are reused from the matching approved scenes. The camera, layout data, dimensions and anchors are unchanged. Placement, simultaneous memory use and occlusion in the game remain untested.
+
+Run `sha256sum -c SHA256SUMS.txt` in this directory.
+
+| ID | Name | Design | Files | Validation |
+|---|---|---|---|---|
+| L3 | Old Townhouse | v03 | [Scene](full/L3.blend) · [Master](full/L3.png) · [Runtime](lod50/L3.png) | [Checks](reports/L3.json) |
+| L5 | Town Block | v02 | [Scene](full/L5.blend) · [Master](full/L5.png) · [Runtime](lod50/L5.png) | [Checks](reports/L5.json) |
+| H1 | Fisherman’s House | v03 | [Scene](full/H1.blend) · [Master](full/H1.png) · [Runtime](lod50/H1.png) | [Checks](reports/H1.json) |
+| H2 | Dockhouse | v03 | [Scene](full/H2.blend) · [Master](full/H2.png) · [Runtime](lod50/H2.png) | [Checks](reports/H2.json) |
+| H3 | Seaside House | v03 | [Scene](full/H3.blend) · [Master](full/H3.png) · [Runtime](lod50/H3.png) | [Checks](reports/H3.json) |
+| H5 | Pier Building | v03 | [Scene](full/H5.blend) · [Master](full/H5.png) · [Runtime](lod50/H5.png) | [Checks](reports/H5.json) |
