@@ -79,13 +79,20 @@
         "panel": "R1 / Townhouse",
         "sha256": "c83608ae870ffe79b6733425e033d7227e923192442504dcaaf68a3300210ec9",
         "approval": "APPROVED",
-        "sheet_verified": false,
-        "panel_sha256": null,
-        "visual_inspection": false,
-        "inline_sheet_seen": true
+        "sheet_verified": true,
+        "panel_sha256": "9c0e42625e8338208bc273e80c3fa7757f186213592ade34803dd5d9ca98c4ce",
+        "visual_inspection": true,
+        "inline_sheet_seen": true,
+        "rect": [
+          0,
+          119,
+          435,
+          712
+        ],
+        "sheet_sha256": "c83608ae870ffe79b6733425e033d7227e923192442504dcaaf68a3300210ec9"
       },
       "layout": null,
-      "phase": "INLINE_REFERENCE_AVAILABLE",
+      "phase": "REFERENCE_INSPECTED",
       "owner_approval": "NO_MODEL",
       "v01": {
         "source": null,
@@ -106,10 +113,9 @@
       "expires_at": null,
       "archive": null,
       "limitations": [
-        "Original hash and crop deferred by owner for these working revisions.",
         "Decorative only. No fixed per-panel plot in town_map.py. Preserve district placement limits and check the archive for dimensions."
       ],
-      "next_action": "Use the registered chat panel for two working revisions. Recover original bytes and record hashes and crop when supplied."
+      "next_action": "Build v0.1"
     },
     {
       "id": "U1",
@@ -122,13 +128,20 @@
         "panel": "U1 / Noble Villa",
         "sha256": "7965936e00874fe83621ee8dbd360a054c31bcb8b83505ed3cda940bb47529eb",
         "approval": "APPROVED",
-        "sheet_verified": false,
-        "panel_sha256": null,
-        "visual_inspection": false,
-        "inline_sheet_seen": true
+        "sheet_verified": true,
+        "panel_sha256": "2c8589b57edcef2fce38cb79b7e7ab083bfe441465905659adce70649393b7dd",
+        "visual_inspection": true,
+        "inline_sheet_seen": true,
+        "rect": [
+          0,
+          119,
+          431,
+          712
+        ],
+        "sheet_sha256": "7965936e00874fe83621ee8dbd360a054c31bcb8b83505ed3cda940bb47529eb"
       },
       "layout": null,
-      "phase": "INLINE_REFERENCE_AVAILABLE",
+      "phase": "REFERENCE_INSPECTED",
       "owner_approval": "NO_MODEL",
       "v01": {
         "source": null,
@@ -149,10 +162,9 @@
       "expires_at": null,
       "archive": null,
       "limitations": [
-        "Original hash and crop deferred by owner for these working revisions.",
         "Decorative only. No fixed per-panel plot in town_map.py. Preserve district placement limits and check the archive for dimensions."
       ],
-      "next_action": "Use the registered chat panel for two working revisions. Recover original bytes and record hashes and crop when supplied."
+      "next_action": "Build v0.1"
     },
     {
       "id": "M2",
@@ -165,13 +177,20 @@
         "panel": "M2 / Arcaded House",
         "sha256": "821836df6bfc1aa4db3ba4e07c956856dc2ca6d23fb49b92ec89c5d1952d7a71",
         "approval": "APPROVED",
-        "sheet_verified": false,
-        "panel_sha256": null,
-        "visual_inspection": false,
-        "inline_sheet_seen": true
+        "sheet_verified": true,
+        "panel_sha256": "2337bcba8e77d4c05e4928db657bd5e51c9edcffef14290aab1186dc83538538",
+        "visual_inspection": true,
+        "inline_sheet_seen": true,
+        "rect": [
+          365,
+          119,
+          720,
+          712
+        ],
+        "sheet_sha256": "821836df6bfc1aa4db3ba4e07c956856dc2ca6d23fb49b92ec89c5d1952d7a71"
       },
       "layout": null,
-      "phase": "INLINE_REFERENCE_AVAILABLE",
+      "phase": "REFERENCE_INSPECTED",
       "owner_approval": "NO_MODEL",
       "v01": {
         "source": null,
@@ -192,10 +211,9 @@
       "expires_at": null,
       "archive": null,
       "limitations": [
-        "Original hash and crop deferred by owner for these working revisions.",
         "Decorative only. No fixed per-panel plot in town_map.py. Preserve district placement limits and check the archive for dimensions."
       ],
-      "next_action": "Use the registered chat panel for two working revisions. Recover original bytes and record hashes and crop when supplied."
+      "next_action": "Build v0.1"
     },
     {
       "id": "L4",
@@ -208,13 +226,20 @@
         "panel": "L4 / Add-on House",
         "sha256": "8dccebf94431b6d82f252d8266fc12230bfde461216056da2d7c5d3510e8cc42",
         "approval": "APPROVED",
-        "sheet_verified": false,
-        "panel_sha256": null,
-        "visual_inspection": false,
-        "inline_sheet_seen": true
+        "sheet_verified": true,
+        "panel_sha256": "e9dbd0a0fd970fc12d5cf7cf384718225c910906b8cdc51739072f8d0ef70a05",
+        "visual_inspection": true,
+        "inline_sheet_seen": true,
+        "rect": [
+          1248,
+          119,
+          1690,
+          712
+        ],
+        "sheet_sha256": "8dccebf94431b6d82f252d8266fc12230bfde461216056da2d7c5d3510e8cc42"
       },
       "layout": null,
-      "phase": "INLINE_REFERENCE_AVAILABLE",
+      "phase": "REFERENCE_INSPECTED",
       "owner_approval": "NO_MODEL",
       "v01": {
         "source": null,
@@ -235,10 +260,9 @@
       "expires_at": null,
       "archive": null,
       "limitations": [
-        "Original hash and crop deferred by owner for these working revisions.",
         "Decorative only. No fixed per-panel plot in town_map.py. Preserve district placement limits and check the archive for dimensions."
       ],
-      "next_action": "Use the registered chat panel for two working revisions. Recover original bytes and record hashes and crop when supplied."
+      "next_action": "Build v0.1"
     },
     {
       "id": "H4",
@@ -251,13 +275,20 @@
         "panel": "H4 / Warehouse House",
         "sha256": "8a6a7c5face27b9c2c214d1116cbedc52932f6068847100f5063e5e161add24a",
         "approval": "APPROVED",
-        "sheet_verified": false,
-        "panel_sha256": null,
-        "visual_inspection": false,
-        "inline_sheet_seen": true
+        "sheet_verified": true,
+        "panel_sha256": "b4a113b492768a15b1981bbd6e815dd753542d5527dbc334331f27cdbbf24640",
+        "visual_inspection": true,
+        "inline_sheet_seen": true,
+        "rect": [
+          1256,
+          119,
+          1709,
+          712
+        ],
+        "sheet_sha256": "8a6a7c5face27b9c2c214d1116cbedc52932f6068847100f5063e5e161add24a"
       },
       "layout": null,
-      "phase": "INLINE_REFERENCE_AVAILABLE",
+      "phase": "REFERENCE_INSPECTED",
       "owner_approval": "NO_MODEL",
       "v01": {
         "source": null,
@@ -278,10 +309,9 @@
       "expires_at": null,
       "archive": null,
       "limitations": [
-        "Original hash and crop deferred by owner for these working revisions.",
         "Decorative only. No fixed per-panel plot in town_map.py. Preserve district placement limits and check the archive for dimensions."
       ],
-      "next_action": "Use the registered chat panel for two working revisions. Recover original bytes and record hashes and crop when supplied."
+      "next_action": "Build v0.1"
     },
     {
       "id": "R2",
@@ -294,13 +324,20 @@
         "panel": "R2 / Street House",
         "sha256": "c83608ae870ffe79b6733425e033d7227e923192442504dcaaf68a3300210ec9",
         "approval": "APPROVED",
-        "sheet_verified": false,
-        "panel_sha256": null,
+        "sheet_verified": true,
+        "panel_sha256": "c53547d97250a1246a4340718616c6cc8cc24f79b5ec5ce24f4466b1b30fc199",
         "visual_inspection": false,
-        "inline_sheet_seen": true
+        "inline_sheet_seen": true,
+        "rect": [
+          435,
+          119,
+          850,
+          712
+        ],
+        "sheet_sha256": "c83608ae870ffe79b6733425e033d7227e923192442504dcaaf68a3300210ec9"
       },
       "layout": null,
-      "phase": "INLINE_REFERENCE_AVAILABLE",
+      "phase": "PANEL_EXTRACTED",
       "owner_approval": "NO_MODEL",
       "v01": {
         "source": null,
@@ -321,10 +358,9 @@
       "expires_at": null,
       "archive": null,
       "limitations": [
-        "Original hash and crop deferred by owner for these working revisions.",
         "Decorative only. No fixed per-panel plot in town_map.py. Preserve district placement limits and check the archive for dimensions."
       ],
-      "next_action": "Use the registered chat panel for two working revisions. Recover original bytes and record hashes and crop when supplied."
+      "next_action": "Inspect extracted panel"
     },
     {
       "id": "R3",
@@ -337,13 +373,20 @@
         "panel": "R3 / City House",
         "sha256": "c83608ae870ffe79b6733425e033d7227e923192442504dcaaf68a3300210ec9",
         "approval": "APPROVED",
-        "sheet_verified": false,
-        "panel_sha256": null,
+        "sheet_verified": true,
+        "panel_sha256": "f9091f58c0ee840940b75f66fddffdeb32729f085792bc5d9cb2f4bceb916210",
         "visual_inspection": false,
-        "inline_sheet_seen": true
+        "inline_sheet_seen": true,
+        "rect": [
+          850,
+          119,
+          1253,
+          712
+        ],
+        "sheet_sha256": "c83608ae870ffe79b6733425e033d7227e923192442504dcaaf68a3300210ec9"
       },
       "layout": null,
-      "phase": "INLINE_REFERENCE_AVAILABLE",
+      "phase": "PANEL_EXTRACTED",
       "owner_approval": "NO_MODEL",
       "v01": {
         "source": null,
@@ -364,10 +407,9 @@
       "expires_at": null,
       "archive": null,
       "limitations": [
-        "Original hash and crop deferred by owner for these working revisions.",
         "Decorative only. No fixed per-panel plot in town_map.py. Preserve district placement limits and check the archive for dimensions."
       ],
-      "next_action": "Use the registered chat panel for two working revisions. Recover original bytes and record hashes and crop when supplied."
+      "next_action": "Inspect extracted panel"
     },
     {
       "id": "R4",
@@ -380,13 +422,20 @@
         "panel": "R4 / Terrace House",
         "sha256": "c83608ae870ffe79b6733425e033d7227e923192442504dcaaf68a3300210ec9",
         "approval": "APPROVED",
-        "sheet_verified": false,
-        "panel_sha256": null,
+        "sheet_verified": true,
+        "panel_sha256": "bcb47fe38a2b2f567b69c57cbe554dd940bb11df772eb0a3b40d15aca4df4878",
         "visual_inspection": false,
-        "inline_sheet_seen": true
+        "inline_sheet_seen": true,
+        "rect": [
+          1253,
+          119,
+          1705,
+          712
+        ],
+        "sheet_sha256": "c83608ae870ffe79b6733425e033d7227e923192442504dcaaf68a3300210ec9"
       },
       "layout": null,
-      "phase": "INLINE_REFERENCE_AVAILABLE",
+      "phase": "PANEL_EXTRACTED",
       "owner_approval": "NO_MODEL",
       "v01": {
         "source": null,
@@ -407,10 +456,9 @@
       "expires_at": null,
       "archive": null,
       "limitations": [
-        "Original hash and crop deferred by owner for these working revisions.",
         "Decorative only. No fixed per-panel plot in town_map.py. Preserve district placement limits and check the archive for dimensions."
       ],
-      "next_action": "Use the registered chat panel for two working revisions. Recover original bytes and record hashes and crop when supplied."
+      "next_action": "Inspect extracted panel"
     },
     {
       "id": "R5",
@@ -423,13 +471,20 @@
         "panel": "R5 / Corner House",
         "sha256": "c83608ae870ffe79b6733425e033d7227e923192442504dcaaf68a3300210ec9",
         "approval": "APPROVED",
-        "sheet_verified": false,
-        "panel_sha256": null,
+        "sheet_verified": true,
+        "panel_sha256": "b1b1600128ca3100116bd681220e0567954a23a7d86a6b8eae218d9076a95bf6",
         "visual_inspection": false,
-        "inline_sheet_seen": true
+        "inline_sheet_seen": true,
+        "rect": [
+          1705,
+          119,
+          2172,
+          712
+        ],
+        "sheet_sha256": "c83608ae870ffe79b6733425e033d7227e923192442504dcaaf68a3300210ec9"
       },
       "layout": null,
-      "phase": "INLINE_REFERENCE_AVAILABLE",
+      "phase": "PANEL_EXTRACTED",
       "owner_approval": "NO_MODEL",
       "v01": {
         "source": null,
@@ -450,10 +505,9 @@
       "expires_at": null,
       "archive": null,
       "limitations": [
-        "Original hash and crop deferred by owner for these working revisions.",
         "Decorative only. No fixed per-panel plot in town_map.py. Preserve district placement limits and check the archive for dimensions."
       ],
-      "next_action": "Use the registered chat panel for two working revisions. Recover original bytes and record hashes and crop when supplied."
+      "next_action": "Inspect extracted panel"
     },
     {
       "id": "U2",
@@ -466,13 +520,20 @@
         "panel": "U2 / Town Residence",
         "sha256": "7965936e00874fe83621ee8dbd360a054c31bcb8b83505ed3cda940bb47529eb",
         "approval": "APPROVED",
-        "sheet_verified": false,
-        "panel_sha256": null,
+        "sheet_verified": true,
+        "panel_sha256": "79a805b34dbdb6d6f10f96c0ec595afa3599ce66d39dc53bb7941105efc2fbbc",
         "visual_inspection": false,
-        "inline_sheet_seen": true
+        "inline_sheet_seen": true,
+        "rect": [
+          431,
+          119,
+          836,
+          712
+        ],
+        "sheet_sha256": "7965936e00874fe83621ee8dbd360a054c31bcb8b83505ed3cda940bb47529eb"
       },
       "layout": null,
-      "phase": "INLINE_REFERENCE_AVAILABLE",
+      "phase": "PANEL_EXTRACTED",
       "owner_approval": "NO_MODEL",
       "v01": {
         "source": null,
@@ -493,10 +554,9 @@
       "expires_at": null,
       "archive": null,
       "limitations": [
-        "Original hash and crop deferred by owner for these working revisions.",
         "Decorative only. No fixed per-panel plot in town_map.py. Preserve district placement limits and check the archive for dimensions."
       ],
-      "next_action": "Use the registered chat panel for two working revisions. Recover original bytes and record hashes and crop when supplied."
+      "next_action": "Inspect extracted panel"
     },
     {
       "id": "U3",
@@ -509,13 +569,20 @@
         "panel": "U3 / Garden House",
         "sha256": "7965936e00874fe83621ee8dbd360a054c31bcb8b83505ed3cda940bb47529eb",
         "approval": "APPROVED",
-        "sheet_verified": false,
-        "panel_sha256": null,
+        "sheet_verified": true,
+        "panel_sha256": "8cc6b87031c4a4809f84e8a5ba8265a44c35c8c2a9edf4e55a6a6be3cb479597",
         "visual_inspection": false,
-        "inline_sheet_seen": true
+        "inline_sheet_seen": true,
+        "rect": [
+          836,
+          119,
+          1254,
+          712
+        ],
+        "sheet_sha256": "7965936e00874fe83621ee8dbd360a054c31bcb8b83505ed3cda940bb47529eb"
       },
       "layout": null,
-      "phase": "INLINE_REFERENCE_AVAILABLE",
+      "phase": "PANEL_EXTRACTED",
       "owner_approval": "NO_MODEL",
       "v01": {
         "source": null,
@@ -536,10 +603,9 @@
       "expires_at": null,
       "archive": null,
       "limitations": [
-        "Original hash and crop deferred by owner for these working revisions.",
         "Decorative only. No fixed per-panel plot in town_map.py. Preserve district placement limits and check the archive for dimensions."
       ],
-      "next_action": "Use the registered chat panel for two working revisions. Recover original bytes and record hashes and crop when supplied."
+      "next_action": "Inspect extracted panel"
     },
     {
       "id": "U4",
@@ -552,13 +618,20 @@
         "panel": "U4 / City Mansion",
         "sha256": "7965936e00874fe83621ee8dbd360a054c31bcb8b83505ed3cda940bb47529eb",
         "approval": "APPROVED",
-        "sheet_verified": false,
-        "panel_sha256": null,
+        "sheet_verified": true,
+        "panel_sha256": "e19078410fc63f36148a853d8d5a01c6c83544634d1b544fac45cc62f026d57c",
         "visual_inspection": false,
-        "inline_sheet_seen": true
+        "inline_sheet_seen": true,
+        "rect": [
+          1254,
+          119,
+          1660,
+          712
+        ],
+        "sheet_sha256": "7965936e00874fe83621ee8dbd360a054c31bcb8b83505ed3cda940bb47529eb"
       },
       "layout": null,
-      "phase": "INLINE_REFERENCE_AVAILABLE",
+      "phase": "PANEL_EXTRACTED",
       "owner_approval": "NO_MODEL",
       "v01": {
         "source": null,
@@ -579,10 +652,9 @@
       "expires_at": null,
       "archive": null,
       "limitations": [
-        "Original hash and crop deferred by owner for these working revisions.",
         "Decorative only. No fixed per-panel plot in town_map.py. Preserve district placement limits and check the archive for dimensions."
       ],
-      "next_action": "Use the registered chat panel for two working revisions. Recover original bytes and record hashes and crop when supplied."
+      "next_action": "Inspect extracted panel"
     },
     {
       "id": "U5",
@@ -595,13 +667,20 @@
         "panel": "U5 / Grand Estate",
         "sha256": "7965936e00874fe83621ee8dbd360a054c31bcb8b83505ed3cda940bb47529eb",
         "approval": "APPROVED",
-        "sheet_verified": false,
-        "panel_sha256": null,
+        "sheet_verified": true,
+        "panel_sha256": "0b3a7599093ba15c552dd037f8850b408eca029e14795b30cd7dbb01d322d557",
         "visual_inspection": false,
-        "inline_sheet_seen": true
+        "inline_sheet_seen": true,
+        "rect": [
+          1660,
+          119,
+          2172,
+          712
+        ],
+        "sheet_sha256": "7965936e00874fe83621ee8dbd360a054c31bcb8b83505ed3cda940bb47529eb"
       },
       "layout": null,
-      "phase": "INLINE_REFERENCE_AVAILABLE",
+      "phase": "PANEL_EXTRACTED",
       "owner_approval": "NO_MODEL",
       "v01": {
         "source": null,
@@ -622,10 +701,9 @@
       "expires_at": null,
       "archive": null,
       "limitations": [
-        "Original hash and crop deferred by owner for these working revisions.",
         "Decorative only. No fixed per-panel plot in town_map.py. Preserve district placement limits and check the archive for dimensions."
       ],
-      "next_action": "Use the registered chat panel for two working revisions. Recover original bytes and record hashes and crop when supplied."
+      "next_action": "Inspect extracted panel"
     },
     {
       "id": "M1",
@@ -638,13 +716,20 @@
         "panel": "M1 / Small Shop",
         "sha256": "821836df6bfc1aa4db3ba4e07c956856dc2ca6d23fb49b92ec89c5d1952d7a71",
         "approval": "APPROVED",
-        "sheet_verified": false,
-        "panel_sha256": null,
+        "sheet_verified": true,
+        "panel_sha256": "949b278897ce3459e57cdcabe9af2d63f8b2075e1b89d825908d5824594f5861",
         "visual_inspection": false,
-        "inline_sheet_seen": true
+        "inline_sheet_seen": true,
+        "rect": [
+          0,
+          119,
+          365,
+          712
+        ],
+        "sheet_sha256": "821836df6bfc1aa4db3ba4e07c956856dc2ca6d23fb49b92ec89c5d1952d7a71"
       },
       "layout": null,
-      "phase": "INLINE_REFERENCE_AVAILABLE",
+      "phase": "PANEL_EXTRACTED",
       "owner_approval": "NO_MODEL",
       "v01": {
         "source": null,
@@ -665,10 +750,9 @@
       "expires_at": null,
       "archive": null,
       "limitations": [
-        "Original hash and crop deferred by owner for these working revisions.",
         "Decorative only. No fixed per-panel plot in town_map.py. Preserve district placement limits and check the archive for dimensions."
       ],
-      "next_action": "Use the registered chat panel for two working revisions. Recover original bytes and record hashes and crop when supplied."
+      "next_action": "Inspect extracted panel"
     },
     {
       "id": "M3",
@@ -681,13 +765,20 @@
         "panel": "M3 / Bakery",
         "sha256": "821836df6bfc1aa4db3ba4e07c956856dc2ca6d23fb49b92ec89c5d1952d7a71",
         "approval": "APPROVED",
-        "sheet_verified": false,
-        "panel_sha256": null,
+        "sheet_verified": true,
+        "panel_sha256": "95b07e3e8cd1f0ec192a73c6e996d5712093f56ae99eb5759c5cc65f0752212d",
         "visual_inspection": false,
-        "inline_sheet_seen": true
+        "inline_sheet_seen": true,
+        "rect": [
+          720,
+          119,
+          1060,
+          712
+        ],
+        "sheet_sha256": "821836df6bfc1aa4db3ba4e07c956856dc2ca6d23fb49b92ec89c5d1952d7a71"
       },
       "layout": null,
-      "phase": "INLINE_REFERENCE_AVAILABLE",
+      "phase": "PANEL_EXTRACTED",
       "owner_approval": "NO_MODEL",
       "v01": {
         "source": null,
@@ -708,10 +799,9 @@
       "expires_at": null,
       "archive": null,
       "limitations": [
-        "Original hash and crop deferred by owner for these working revisions.",
         "Decorative only. No fixed per-panel plot in town_map.py. Preserve district placement limits and check the archive for dimensions."
       ],
-      "next_action": "Use the registered chat panel for two working revisions. Recover original bytes and record hashes and crop when supplied."
+      "next_action": "Inspect extracted panel"
     },
     {
       "id": "M4",
@@ -724,13 +814,20 @@
         "panel": "M4 / Tavern House",
         "sha256": "821836df6bfc1aa4db3ba4e07c956856dc2ca6d23fb49b92ec89c5d1952d7a71",
         "approval": "APPROVED",
-        "sheet_verified": false,
-        "panel_sha256": null,
+        "sheet_verified": true,
+        "panel_sha256": "b20d3af6bd61b98d43d558acd65973639ec3d512076aaae49545729e521cb578",
         "visual_inspection": false,
-        "inline_sheet_seen": true
+        "inline_sheet_seen": true,
+        "rect": [
+          1060,
+          119,
+          1478,
+          712
+        ],
+        "sheet_sha256": "821836df6bfc1aa4db3ba4e07c956856dc2ca6d23fb49b92ec89c5d1952d7a71"
       },
       "layout": null,
-      "phase": "INLINE_REFERENCE_AVAILABLE",
+      "phase": "PANEL_EXTRACTED",
       "owner_approval": "NO_MODEL",
       "v01": {
         "source": null,
@@ -751,10 +848,9 @@
       "expires_at": null,
       "archive": null,
       "limitations": [
-        "Original hash and crop deferred by owner for these working revisions.",
         "Decorative only. No fixed per-panel plot in town_map.py. Preserve district placement limits and check the archive for dimensions."
       ],
-      "next_action": "Use the registered chat panel for two working revisions. Recover original bytes and record hashes and crop when supplied."
+      "next_action": "Inspect extracted panel"
     },
     {
       "id": "M5",
@@ -767,13 +863,20 @@
         "panel": "M5 / Corner House",
         "sha256": "821836df6bfc1aa4db3ba4e07c956856dc2ca6d23fb49b92ec89c5d1952d7a71",
         "approval": "APPROVED",
-        "sheet_verified": false,
-        "panel_sha256": null,
+        "sheet_verified": true,
+        "panel_sha256": "0eed8397c0bff23ce57110e8f66e61d45715dcf6f11bf8e813aed5fcd4115841",
         "visual_inspection": false,
-        "inline_sheet_seen": true
+        "inline_sheet_seen": true,
+        "rect": [
+          1478,
+          119,
+          1808,
+          712
+        ],
+        "sheet_sha256": "821836df6bfc1aa4db3ba4e07c956856dc2ca6d23fb49b92ec89c5d1952d7a71"
       },
       "layout": null,
-      "phase": "INLINE_REFERENCE_AVAILABLE",
+      "phase": "PANEL_EXTRACTED",
       "owner_approval": "NO_MODEL",
       "v01": {
         "source": null,
@@ -794,10 +897,9 @@
       "expires_at": null,
       "archive": null,
       "limitations": [
-        "Original hash and crop deferred by owner for these working revisions.",
         "Decorative only. No fixed per-panel plot in town_map.py. Preserve district placement limits and check the archive for dimensions."
       ],
-      "next_action": "Use the registered chat panel for two working revisions. Recover original bytes and record hashes and crop when supplied."
+      "next_action": "Inspect extracted panel"
     },
     {
       "id": "M6",
@@ -810,13 +912,20 @@
         "panel": "M6 / Covered Stall House",
         "sha256": "821836df6bfc1aa4db3ba4e07c956856dc2ca6d23fb49b92ec89c5d1952d7a71",
         "approval": "APPROVED",
-        "sheet_verified": false,
-        "panel_sha256": null,
+        "sheet_verified": true,
+        "panel_sha256": "0c5e24b2fbad01ed46aae87f074f5fc3bf556b11cb3326ed6a4fc0162f269ec2",
         "visual_inspection": false,
-        "inline_sheet_seen": true
+        "inline_sheet_seen": true,
+        "rect": [
+          1808,
+          119,
+          2172,
+          712
+        ],
+        "sheet_sha256": "821836df6bfc1aa4db3ba4e07c956856dc2ca6d23fb49b92ec89c5d1952d7a71"
       },
       "layout": null,
-      "phase": "INLINE_REFERENCE_AVAILABLE",
+      "phase": "PANEL_EXTRACTED",
       "owner_approval": "NO_MODEL",
       "v01": {
         "source": null,
@@ -837,10 +946,9 @@
       "expires_at": null,
       "archive": null,
       "limitations": [
-        "Original hash and crop deferred by owner for these working revisions.",
         "Decorative only. No fixed per-panel plot in town_map.py. Preserve district placement limits and check the archive for dimensions."
       ],
-      "next_action": "Use the registered chat panel for two working revisions. Recover original bytes and record hashes and crop when supplied."
+      "next_action": "Inspect extracted panel"
     },
     {
       "id": "L1",
@@ -853,13 +961,20 @@
         "panel": "L1 / Worker’s House",
         "sha256": "8dccebf94431b6d82f252d8266fc12230bfde461216056da2d7c5d3510e8cc42",
         "approval": "APPROVED",
-        "sheet_verified": false,
-        "panel_sha256": null,
+        "sheet_verified": true,
+        "panel_sha256": "db1915410b0a14c3051982eea5d840acef51e8f17d7ac8336e0e358b3ca57076",
         "visual_inspection": false,
-        "inline_sheet_seen": true
+        "inline_sheet_seen": true,
+        "rect": [
+          0,
+          119,
+          452,
+          712
+        ],
+        "sheet_sha256": "8dccebf94431b6d82f252d8266fc12230bfde461216056da2d7c5d3510e8cc42"
       },
       "layout": null,
-      "phase": "INLINE_REFERENCE_AVAILABLE",
+      "phase": "PANEL_EXTRACTED",
       "owner_approval": "NO_MODEL",
       "v01": {
         "source": null,
@@ -880,10 +995,9 @@
       "expires_at": null,
       "archive": null,
       "limitations": [
-        "Original hash and crop deferred by owner for these working revisions.",
         "Decorative only. No fixed per-panel plot in town_map.py. Preserve district placement limits and check the archive for dimensions."
       ],
-      "next_action": "Use the registered chat panel for two working revisions. Recover original bytes and record hashes and crop when supplied."
+      "next_action": "Inspect extracted panel"
     },
     {
       "id": "L2",
@@ -896,13 +1010,20 @@
         "panel": "L2 / Tenement House",
         "sha256": "8dccebf94431b6d82f252d8266fc12230bfde461216056da2d7c5d3510e8cc42",
         "approval": "APPROVED",
-        "sheet_verified": false,
-        "panel_sha256": null,
+        "sheet_verified": true,
+        "panel_sha256": "81375f9cf7c087cd1051602156db4fa565675eb887d44826aee7b3e8501b48b8",
         "visual_inspection": false,
-        "inline_sheet_seen": true
+        "inline_sheet_seen": true,
+        "rect": [
+          452,
+          119,
+          840,
+          712
+        ],
+        "sheet_sha256": "8dccebf94431b6d82f252d8266fc12230bfde461216056da2d7c5d3510e8cc42"
       },
       "layout": null,
-      "phase": "INLINE_REFERENCE_AVAILABLE",
+      "phase": "PANEL_EXTRACTED",
       "owner_approval": "NO_MODEL",
       "v01": {
         "source": null,
@@ -923,10 +1044,9 @@
       "expires_at": null,
       "archive": null,
       "limitations": [
-        "Original hash and crop deferred by owner for these working revisions.",
         "Decorative only. No fixed per-panel plot in town_map.py. Preserve district placement limits and check the archive for dimensions."
       ],
-      "next_action": "Use the registered chat panel for two working revisions. Recover original bytes and record hashes and crop when supplied."
+      "next_action": "Inspect extracted panel"
     },
     {
       "id": "L3",
@@ -939,13 +1059,20 @@
         "panel": "L3 / Old Townhouse",
         "sha256": "8dccebf94431b6d82f252d8266fc12230bfde461216056da2d7c5d3510e8cc42",
         "approval": "APPROVED",
-        "sheet_verified": false,
-        "panel_sha256": null,
+        "sheet_verified": true,
+        "panel_sha256": "8d1c123850c9153d95852998636e8ca3aad9d330770653ad979e2f2a6fe85d48",
         "visual_inspection": false,
-        "inline_sheet_seen": true
+        "inline_sheet_seen": true,
+        "rect": [
+          840,
+          119,
+          1248,
+          712
+        ],
+        "sheet_sha256": "8dccebf94431b6d82f252d8266fc12230bfde461216056da2d7c5d3510e8cc42"
       },
       "layout": null,
-      "phase": "INLINE_REFERENCE_AVAILABLE",
+      "phase": "PANEL_EXTRACTED",
       "owner_approval": "NO_MODEL",
       "v01": {
         "source": null,
@@ -966,10 +1093,9 @@
       "expires_at": null,
       "archive": null,
       "limitations": [
-        "Original hash and crop deferred by owner for these working revisions.",
         "Decorative only. No fixed per-panel plot in town_map.py. Preserve district placement limits and check the archive for dimensions."
       ],
-      "next_action": "Use the registered chat panel for two working revisions. Recover original bytes and record hashes and crop when supplied."
+      "next_action": "Inspect extracted panel"
     },
     {
       "id": "L5",
@@ -982,13 +1108,20 @@
         "panel": "L5 / Town Block",
         "sha256": "8dccebf94431b6d82f252d8266fc12230bfde461216056da2d7c5d3510e8cc42",
         "approval": "APPROVED",
-        "sheet_verified": false,
-        "panel_sha256": null,
+        "sheet_verified": true,
+        "panel_sha256": "a3ca4b180042ad37804d8d0eaf9d4ed2c3929448138e2ffb7fba85fc1682815d",
         "visual_inspection": false,
-        "inline_sheet_seen": true
+        "inline_sheet_seen": true,
+        "rect": [
+          1690,
+          119,
+          2172,
+          712
+        ],
+        "sheet_sha256": "8dccebf94431b6d82f252d8266fc12230bfde461216056da2d7c5d3510e8cc42"
       },
       "layout": null,
-      "phase": "INLINE_REFERENCE_AVAILABLE",
+      "phase": "PANEL_EXTRACTED",
       "owner_approval": "NO_MODEL",
       "v01": {
         "source": null,
@@ -1009,10 +1142,9 @@
       "expires_at": null,
       "archive": null,
       "limitations": [
-        "Original hash and crop deferred by owner for these working revisions.",
         "Decorative only. No fixed per-panel plot in town_map.py. Preserve district placement limits and check the archive for dimensions."
       ],
-      "next_action": "Use the registered chat panel for two working revisions. Recover original bytes and record hashes and crop when supplied."
+      "next_action": "Inspect extracted panel"
     },
     {
       "id": "H1",
@@ -1025,13 +1157,20 @@
         "panel": "H1 / Fisherman’s House",
         "sha256": "8a6a7c5face27b9c2c214d1116cbedc52932f6068847100f5063e5e161add24a",
         "approval": "APPROVED",
-        "sheet_verified": false,
-        "panel_sha256": null,
+        "sheet_verified": true,
+        "panel_sha256": "b82e33379bf3096a8b2fa0e40ccbe63e581484b881b15f26798a4cafa2c38c10",
         "visual_inspection": false,
-        "inline_sheet_seen": true
+        "inline_sheet_seen": true,
+        "rect": [
+          0,
+          119,
+          439,
+          712
+        ],
+        "sheet_sha256": "8a6a7c5face27b9c2c214d1116cbedc52932f6068847100f5063e5e161add24a"
       },
       "layout": null,
-      "phase": "INLINE_REFERENCE_AVAILABLE",
+      "phase": "PANEL_EXTRACTED",
       "owner_approval": "NO_MODEL",
       "v01": {
         "source": null,
@@ -1052,10 +1191,9 @@
       "expires_at": null,
       "archive": null,
       "limitations": [
-        "Original hash and crop deferred by owner for these working revisions.",
         "Decorative only. No fixed per-panel plot in town_map.py. Preserve district placement limits and check the archive for dimensions."
       ],
-      "next_action": "Use the registered chat panel for two working revisions. Recover original bytes and record hashes and crop when supplied."
+      "next_action": "Inspect extracted panel"
     },
     {
       "id": "H2",
@@ -1068,13 +1206,20 @@
         "panel": "H2 / Dockhouse",
         "sha256": "8a6a7c5face27b9c2c214d1116cbedc52932f6068847100f5063e5e161add24a",
         "approval": "APPROVED",
-        "sheet_verified": false,
-        "panel_sha256": null,
+        "sheet_verified": true,
+        "panel_sha256": "2b4d363af6f1eae9e0883a09724b40275e7bdd22ec9c6515b2e1ac9ee191ff7e",
         "visual_inspection": false,
-        "inline_sheet_seen": true
+        "inline_sheet_seen": true,
+        "rect": [
+          439,
+          119,
+          844,
+          712
+        ],
+        "sheet_sha256": "8a6a7c5face27b9c2c214d1116cbedc52932f6068847100f5063e5e161add24a"
       },
       "layout": null,
-      "phase": "INLINE_REFERENCE_AVAILABLE",
+      "phase": "PANEL_EXTRACTED",
       "owner_approval": "NO_MODEL",
       "v01": {
         "source": null,
@@ -1095,10 +1240,9 @@
       "expires_at": null,
       "archive": null,
       "limitations": [
-        "Original hash and crop deferred by owner for these working revisions.",
         "Decorative only. No fixed per-panel plot in town_map.py. Preserve district placement limits and check the archive for dimensions."
       ],
-      "next_action": "Use the registered chat panel for two working revisions. Recover original bytes and record hashes and crop when supplied."
+      "next_action": "Inspect extracted panel"
     },
     {
       "id": "H3",
@@ -1111,13 +1255,20 @@
         "panel": "H3 / Seaside House",
         "sha256": "8a6a7c5face27b9c2c214d1116cbedc52932f6068847100f5063e5e161add24a",
         "approval": "APPROVED",
-        "sheet_verified": false,
-        "panel_sha256": null,
+        "sheet_verified": true,
+        "panel_sha256": "6100e459b46f6a4bee2f77c96717d660d9f3e72e3acf693a8569db39ce013ed8",
         "visual_inspection": false,
-        "inline_sheet_seen": true
+        "inline_sheet_seen": true,
+        "rect": [
+          844,
+          119,
+          1256,
+          712
+        ],
+        "sheet_sha256": "8a6a7c5face27b9c2c214d1116cbedc52932f6068847100f5063e5e161add24a"
       },
       "layout": null,
-      "phase": "INLINE_REFERENCE_AVAILABLE",
+      "phase": "PANEL_EXTRACTED",
       "owner_approval": "NO_MODEL",
       "v01": {
         "source": null,
@@ -1138,10 +1289,9 @@
       "expires_at": null,
       "archive": null,
       "limitations": [
-        "Original hash and crop deferred by owner for these working revisions.",
         "Decorative only. No fixed per-panel plot in town_map.py. Preserve district placement limits and check the archive for dimensions."
       ],
-      "next_action": "Use the registered chat panel for two working revisions. Recover original bytes and record hashes and crop when supplied."
+      "next_action": "Inspect extracted panel"
     },
     {
       "id": "H5",
@@ -1154,13 +1304,20 @@
         "panel": "H5 / Pier Building",
         "sha256": "8a6a7c5face27b9c2c214d1116cbedc52932f6068847100f5063e5e161add24a",
         "approval": "APPROVED",
-        "sheet_verified": false,
-        "panel_sha256": null,
+        "sheet_verified": true,
+        "panel_sha256": "d3878f876b5cf5ab47524345ac4a8ebe3f978357422a3c7bb4ccada86a997e7b",
         "visual_inspection": false,
-        "inline_sheet_seen": true
+        "inline_sheet_seen": true,
+        "rect": [
+          1709,
+          119,
+          2172,
+          712
+        ],
+        "sheet_sha256": "8a6a7c5face27b9c2c214d1116cbedc52932f6068847100f5063e5e161add24a"
       },
       "layout": null,
-      "phase": "INLINE_REFERENCE_AVAILABLE",
+      "phase": "PANEL_EXTRACTED",
       "owner_approval": "NO_MODEL",
       "v01": {
         "source": null,
@@ -1181,10 +1338,9 @@
       "expires_at": null,
       "archive": null,
       "limitations": [
-        "Original hash and crop deferred by owner for these working revisions.",
         "Decorative only. No fixed per-panel plot in town_map.py. Preserve district placement limits and check the archive for dimensions."
       ],
-      "next_action": "Use the registered chat panel for two working revisions. Recover original bytes and record hashes and crop when supplied."
+      "next_action": "Inspect extracted panel"
     },
     {
       "id": "temple",
@@ -1197,7 +1353,7 @@
         "panel": "r1c2",
         "sha256": "21f26d697c7ade69ee3e54a367d07525bb7ec88bb5db213d470efd74704f00d9",
         "approval": "APPROVED",
-        "sheet_verified": false,
+        "sheet_verified": true,
         "panel_sha256": null,
         "visual_inspection": false,
         "inline_sheet_seen": true
@@ -1265,10 +1421,17 @@
         "panel": "r1c3",
         "sha256": "21f26d697c7ade69ee3e54a367d07525bb7ec88bb5db213d470efd74704f00d9",
         "approval": "APPROVED",
-        "sheet_verified": false,
-        "panel_sha256": null,
+        "sheet_verified": true,
+        "panel_sha256": "58a1c8297e0030ff7345e8cdbfa794acb1d131131d1ae0642aed87d80f6956df",
         "visual_inspection": false,
-        "inline_sheet_seen": true
+        "inline_sheet_seen": true,
+        "rect": [
+          732,
+          94,
+          1084,
+          550
+        ],
+        "sheet_sha256": "21f26d697c7ade69ee3e54a367d07525bb7ec88bb5db213d470efd74704f00d9"
       },
       "layout": {
         "lot": "town_hall",
@@ -1284,7 +1447,7 @@
           4.5
         ]
       },
-      "phase": "INLINE_REFERENCE_AVAILABLE",
+      "phase": "PANEL_EXTRACTED",
       "owner_approval": "NO_MODEL",
       "v01": {
         "source": null,
@@ -1304,10 +1467,8 @@
       "artifact_id": null,
       "expires_at": null,
       "archive": null,
-      "limitations": [
-        "Original hash and crop deferred by owner for these working revisions."
-      ],
-      "next_action": "Use the registered chat panel for two working revisions. Recover original bytes and record hashes and crop when supplied."
+      "limitations": [],
+      "next_action": "Inspect extracted panel"
     },
     {
       "id": "clinic",
@@ -1320,10 +1481,17 @@
         "panel": "r1c4",
         "sha256": "21f26d697c7ade69ee3e54a367d07525bb7ec88bb5db213d470efd74704f00d9",
         "approval": "APPROVED",
-        "sheet_verified": false,
-        "panel_sha256": null,
+        "sheet_verified": true,
+        "panel_sha256": "0ee303b4eb238c78810d3d92c7f5bb0691f37f9cc40612343301a2ad4a9c9334",
         "visual_inspection": false,
-        "inline_sheet_seen": true
+        "inline_sheet_seen": true,
+        "rect": [
+          1084,
+          94,
+          1448,
+          550
+        ],
+        "sheet_sha256": "21f26d697c7ade69ee3e54a367d07525bb7ec88bb5db213d470efd74704f00d9"
       },
       "layout": {
         "lot": "clinic",
@@ -1339,7 +1507,7 @@
           7.5
         ]
       },
-      "phase": "INLINE_REFERENCE_AVAILABLE",
+      "phase": "PANEL_EXTRACTED",
       "owner_approval": "NO_MODEL",
       "v01": {
         "source": null,
@@ -1359,10 +1527,8 @@
       "artifact_id": null,
       "expires_at": null,
       "archive": null,
-      "limitations": [
-        "Original hash and crop deferred by owner for these working revisions."
-      ],
-      "next_action": "Use the registered chat panel for two working revisions. Recover original bytes and record hashes and crop when supplied."
+      "limitations": [],
+      "next_action": "Inspect extracted panel"
     },
     {
       "id": "studio",
@@ -1375,10 +1541,17 @@
         "panel": "r2c1",
         "sha256": "21f26d697c7ade69ee3e54a367d07525bb7ec88bb5db213d470efd74704f00d9",
         "approval": "APPROVED",
-        "sheet_verified": false,
-        "panel_sha256": null,
+        "sheet_verified": true,
+        "panel_sha256": "3bfce6bf306b2e6881be54b79ea842cad3e915b4f956ddbd19b8bb56dd0d9809",
         "visual_inspection": false,
-        "inline_sheet_seen": true
+        "inline_sheet_seen": true,
+        "rect": [
+          0,
+          550,
+          389,
+          1038
+        ],
+        "sheet_sha256": "21f26d697c7ade69ee3e54a367d07525bb7ec88bb5db213d470efd74704f00d9"
       },
       "layout": {
         "lot": "studio",
@@ -1394,7 +1567,7 @@
           7.5
         ]
       },
-      "phase": "INLINE_REFERENCE_AVAILABLE",
+      "phase": "PANEL_EXTRACTED",
       "owner_approval": "NO_MODEL",
       "v01": {
         "source": null,
@@ -1414,10 +1587,8 @@
       "artifact_id": null,
       "expires_at": null,
       "archive": null,
-      "limitations": [
-        "Original hash and crop deferred by owner for these working revisions."
-      ],
-      "next_action": "Use the registered chat panel for two working revisions. Recover original bytes and record hashes and crop when supplied."
+      "limitations": [],
+      "next_action": "Inspect extracted panel"
     },
     {
       "id": "bank",
@@ -1430,10 +1601,17 @@
         "panel": "r2c2",
         "sha256": "21f26d697c7ade69ee3e54a367d07525bb7ec88bb5db213d470efd74704f00d9",
         "approval": "APPROVED",
-        "sheet_verified": false,
-        "panel_sha256": null,
+        "sheet_verified": true,
+        "panel_sha256": "3789e70c4b2c346e7c02ca40fbea8548fdac415b93ecd2dec2647d161759f13c",
         "visual_inspection": false,
-        "inline_sheet_seen": true
+        "inline_sheet_seen": true,
+        "rect": [
+          389,
+          550,
+          732,
+          1038
+        ],
+        "sheet_sha256": "21f26d697c7ade69ee3e54a367d07525bb7ec88bb5db213d470efd74704f00d9"
       },
       "layout": {
         "lot": "bank",
@@ -1449,7 +1627,7 @@
           6.0
         ]
       },
-      "phase": "INLINE_REFERENCE_AVAILABLE",
+      "phase": "PANEL_EXTRACTED",
       "owner_approval": "NO_MODEL",
       "v01": {
         "source": null,
@@ -1469,10 +1647,8 @@
       "artifact_id": null,
       "expires_at": null,
       "archive": null,
-      "limitations": [
-        "Original hash and crop deferred by owner for these working revisions."
-      ],
-      "next_action": "Use the registered chat panel for two working revisions. Recover original bytes and record hashes and crop when supplied."
+      "limitations": [],
+      "next_action": "Inspect extracted panel"
     },
     {
       "id": "arena",
@@ -1485,10 +1661,17 @@
         "panel": "r2c3",
         "sha256": "21f26d697c7ade69ee3e54a367d07525bb7ec88bb5db213d470efd74704f00d9",
         "approval": "APPROVED",
-        "sheet_verified": false,
-        "panel_sha256": null,
+        "sheet_verified": true,
+        "panel_sha256": "22f10367c07f6871c6a297c8a91ac9b19da8281e3782221b6470559733441638",
         "visual_inspection": false,
-        "inline_sheet_seen": true
+        "inline_sheet_seen": true,
+        "rect": [
+          732,
+          550,
+          1084,
+          1038
+        ],
+        "sheet_sha256": "21f26d697c7ade69ee3e54a367d07525bb7ec88bb5db213d470efd74704f00d9"
       },
       "layout": {
         "lot": "arena",
@@ -1504,7 +1687,7 @@
           10.0
         ]
       },
-      "phase": "INLINE_REFERENCE_AVAILABLE",
+      "phase": "PANEL_EXTRACTED",
       "owner_approval": "NO_MODEL",
       "v01": {
         "source": null,
@@ -1524,10 +1707,8 @@
       "artifact_id": null,
       "expires_at": null,
       "archive": null,
-      "limitations": [
-        "Original hash and crop deferred by owner for these working revisions."
-      ],
-      "next_action": "Use the registered chat panel for two working revisions. Recover original bytes and record hashes and crop when supplied."
+      "limitations": [],
+      "next_action": "Inspect extracted panel"
     },
     {
       "id": "school",
@@ -1540,10 +1721,17 @@
         "panel": "r1c1",
         "sha256": "98f95ed32e8c563ac9681c57626ad9fc9f79c7b4bee46ce0df0858c1fca45f2f",
         "approval": "APPROVED",
-        "sheet_verified": false,
-        "panel_sha256": null,
+        "sheet_verified": true,
+        "panel_sha256": "debad802916c1edaa3856c2475eb42c15d6e1622a900f4ac2f46a8651b5b0a82",
         "visual_inspection": false,
-        "inline_sheet_seen": false
+        "inline_sheet_seen": false,
+        "rect": [
+          0,
+          94,
+          446,
+          550
+        ],
+        "sheet_sha256": "98f95ed32e8c563ac9681c57626ad9fc9f79c7b4bee46ce0df0858c1fca45f2f"
       },
       "layout": {
         "lot": "school",
@@ -1559,7 +1747,7 @@
           6.0
         ]
       },
-      "phase": "BLOCKED_REFERENCE",
+      "phase": "PANEL_EXTRACTED",
       "owner_approval": "NO_MODEL",
       "v01": {
         "source": null,
@@ -1579,10 +1767,8 @@
       "artifact_id": null,
       "expires_at": null,
       "archive": null,
-      "limitations": [
-        "Original sheet unavailable. No model or render attempted."
-      ],
-      "next_action": "Recover candidates/LOT-D.png, match SHA-256, inspect the sheet, extract and visually verify r1c1."
+      "limitations": [],
+      "next_action": "Inspect extracted panel"
     },
     {
       "id": "player_house",
@@ -1595,10 +1781,17 @@
         "panel": "r1c2",
         "sha256": "0b0a116d34ef7ffd3034158e0f27a6feb4f679d7b1cf4eae094d706b9e90646e",
         "approval": "APPROVED WITH NOTES",
-        "sheet_verified": false,
-        "panel_sha256": null,
+        "sheet_verified": true,
+        "panel_sha256": "ca8da1c002af55a09f187207f6bb8834cf22bb6d922910000e8c924ebddda4bd",
         "visual_inspection": false,
-        "inline_sheet_seen": false
+        "inline_sheet_seen": false,
+        "rect": [
+          362,
+          94,
+          722,
+          550
+        ],
+        "sheet_sha256": "0b0a116d34ef7ffd3034158e0f27a6feb4f679d7b1cf4eae094d706b9e90646e"
       },
       "layout": {
         "lot": "player_house",
@@ -1614,7 +1807,7 @@
           5.0
         ]
       },
-      "phase": "BLOCKED_REFERENCE",
+      "phase": "PANEL_EXTRACTED",
       "owner_approval": "NO_MODEL",
       "v01": {
         "source": null,
@@ -1635,10 +1828,9 @@
       "expires_at": null,
       "archive": null,
       "limitations": [
-        "Original sheet unavailable. No model or render attempted.",
         "Distinctive heraldic marker still requires design review."
       ],
-      "next_action": "Recover candidates/LOT-B.png, match SHA-256, inspect the sheet, extract and visually verify r1c2."
+      "next_action": "Inspect extracted panel"
     },
     {
       "id": "shop",
@@ -1651,10 +1843,17 @@
         "panel": "r1c3",
         "sha256": "0b0a116d34ef7ffd3034158e0f27a6feb4f679d7b1cf4eae094d706b9e90646e",
         "approval": "APPROVED",
-        "sheet_verified": false,
-        "panel_sha256": null,
+        "sheet_verified": true,
+        "panel_sha256": "4a5025362249142ba99eef9c29a7cc0e17632ac4f59a58689279586d0d7016bb",
         "visual_inspection": false,
-        "inline_sheet_seen": false
+        "inline_sheet_seen": false,
+        "rect": [
+          722,
+          94,
+          1074,
+          550
+        ],
+        "sheet_sha256": "0b0a116d34ef7ffd3034158e0f27a6feb4f679d7b1cf4eae094d706b9e90646e"
       },
       "layout": {
         "lot": "shop",
@@ -1670,7 +1869,7 @@
           6.5
         ]
       },
-      "phase": "BLOCKED_REFERENCE",
+      "phase": "PANEL_EXTRACTED",
       "owner_approval": "NO_MODEL",
       "v01": {
         "source": null,
@@ -1690,10 +1889,8 @@
       "artifact_id": null,
       "expires_at": null,
       "archive": null,
-      "limitations": [
-        "Original sheet unavailable. No model or render attempted."
-      ],
-      "next_action": "Recover candidates/LOT-B.png, match SHA-256, inspect the sheet, extract and visually verify r1c3."
+      "limitations": [],
+      "next_action": "Inspect extracted panel"
     },
     {
       "id": "workshop",
@@ -1706,10 +1903,17 @@
         "panel": "r1c4",
         "sha256": "0b0a116d34ef7ffd3034158e0f27a6feb4f679d7b1cf4eae094d706b9e90646e",
         "approval": "APPROVED",
-        "sheet_verified": false,
-        "panel_sha256": null,
+        "sheet_verified": true,
+        "panel_sha256": "56a2a5aa98ab84f01d7207d8a28311ba9662948f7100c5b93f8ea9b641f1ab9f",
         "visual_inspection": false,
-        "inline_sheet_seen": false
+        "inline_sheet_seen": false,
+        "rect": [
+          1074,
+          94,
+          1448,
+          550
+        ],
+        "sheet_sha256": "0b0a116d34ef7ffd3034158e0f27a6feb4f679d7b1cf4eae094d706b9e90646e"
       },
       "layout": {
         "lot": "workshop",
@@ -1725,7 +1929,7 @@
           6.0
         ]
       },
-      "phase": "BLOCKED_REFERENCE",
+      "phase": "PANEL_EXTRACTED",
       "owner_approval": "NO_MODEL",
       "v01": {
         "source": null,
@@ -1745,10 +1949,8 @@
       "artifact_id": null,
       "expires_at": null,
       "archive": null,
-      "limitations": [
-        "Original sheet unavailable. No model or render attempted."
-      ],
-      "next_action": "Recover candidates/LOT-B.png, match SHA-256, inspect the sheet, extract and visually verify r1c4."
+      "limitations": [],
+      "next_action": "Inspect extracted panel"
     },
     {
       "id": "prison",
@@ -1761,10 +1963,17 @@
         "panel": "r2c2",
         "sha256": "7bde4f0d125ffd0a7b3af8ccfdad2011773ef2b9d08fdd393c137ecc5fabb305",
         "approval": "APPROVED",
-        "sheet_verified": false,
-        "panel_sha256": null,
+        "sheet_verified": true,
+        "panel_sha256": "a29ed0041656343dd973f18cd3b40f07b99a013b807198617ad733046cf8bb90",
         "visual_inspection": false,
-        "inline_sheet_seen": false
+        "inline_sheet_seen": false,
+        "rect": [
+          379,
+          550,
+          689,
+          1038
+        ],
+        "sheet_sha256": "7bde4f0d125ffd0a7b3af8ccfdad2011773ef2b9d08fdd393c137ecc5fabb305"
       },
       "layout": {
         "lot": "prison",
@@ -1780,7 +1989,7 @@
           8.0
         ]
       },
-      "phase": "BLOCKED_REFERENCE",
+      "phase": "PANEL_EXTRACTED",
       "owner_approval": "NO_MODEL",
       "v01": {
         "source": null,
@@ -1800,10 +2009,8 @@
       "artifact_id": null,
       "expires_at": null,
       "archive": null,
-      "limitations": [
-        "Original sheet unavailable. No model or render attempted."
-      ],
-      "next_action": "Recover candidates/LOT-C.png, match SHA-256, inspect the sheet, extract and visually verify r2c2."
+      "limitations": [],
+      "next_action": "Inspect extracted panel"
     },
     {
       "id": "city_gate",
@@ -1816,10 +2023,17 @@
         "panel": "r2c2",
         "sha256": "0b0a116d34ef7ffd3034158e0f27a6feb4f679d7b1cf4eae094d706b9e90646e",
         "approval": "APPROVED",
-        "sheet_verified": false,
-        "panel_sha256": null,
+        "sheet_verified": true,
+        "panel_sha256": "92b4dc1a10c7fe3d14d6044bf03707c18c2d3b0158256e474db05305daac2576",
         "visual_inspection": false,
-        "inline_sheet_seen": false
+        "inline_sheet_seen": false,
+        "rect": [
+          362,
+          550,
+          722,
+          1038
+        ],
+        "sheet_sha256": "0b0a116d34ef7ffd3034158e0f27a6feb4f679d7b1cf4eae094d706b9e90646e"
       },
       "layout": {
         "lot": "city_gate",
@@ -1835,7 +2049,7 @@
           4.5
         ]
       },
-      "phase": "BLOCKED_REFERENCE",
+      "phase": "PANEL_EXTRACTED",
       "owner_approval": "NO_MODEL",
       "v01": {
         "source": null,
@@ -1855,10 +2069,8 @@
       "artifact_id": null,
       "expires_at": null,
       "archive": null,
-      "limitations": [
-        "Original sheet unavailable. No model or render attempted."
-      ],
-      "next_action": "Recover candidates/LOT-B.png, match SHA-256, inspect the sheet, extract and visually verify r2c2."
+      "limitations": [],
+      "next_action": "Inspect extracted panel"
     },
     {
       "id": "farm",
@@ -1871,10 +2083,17 @@
         "panel": "r2c3",
         "sha256": "0b0a116d34ef7ffd3034158e0f27a6feb4f679d7b1cf4eae094d706b9e90646e",
         "approval": "APPROVED",
-        "sheet_verified": false,
-        "panel_sha256": null,
+        "sheet_verified": true,
+        "panel_sha256": "6cf67f2c63c7cc1da578400e4aa0bb6dd240726d36d54978d71194c3baa66fbc",
         "visual_inspection": false,
-        "inline_sheet_seen": false
+        "inline_sheet_seen": false,
+        "rect": [
+          722,
+          550,
+          1074,
+          1038
+        ],
+        "sheet_sha256": "0b0a116d34ef7ffd3034158e0f27a6feb4f679d7b1cf4eae094d706b9e90646e"
       },
       "layout": {
         "lot": "farm",
@@ -1890,7 +2109,7 @@
           9.0
         ]
       },
-      "phase": "BLOCKED_REFERENCE",
+      "phase": "PANEL_EXTRACTED",
       "owner_approval": "NO_MODEL",
       "v01": {
         "source": null,
@@ -1910,10 +2129,8 @@
       "artifact_id": null,
       "expires_at": null,
       "archive": null,
-      "limitations": [
-        "Original sheet unavailable. No model or render attempted."
-      ],
-      "next_action": "Recover candidates/LOT-B.png, match SHA-256, inspect the sheet, extract and visually verify r2c3."
+      "limitations": [],
+      "next_action": "Inspect extracted panel"
     },
     {
       "id": "centre",
@@ -1926,10 +2143,17 @@
         "panel": "r1c3",
         "sha256": "98f95ed32e8c563ac9681c57626ad9fc9f79c7b4bee46ce0df0858c1fca45f2f",
         "approval": "APPROVED",
-        "sheet_verified": false,
-        "panel_sha256": null,
+        "sheet_verified": true,
+        "panel_sha256": "c3d580ac4b3b8f07afe969a42ca3a9842e16ed8e0a11a0e4841c1a8af6e8db82",
         "visual_inspection": false,
-        "inline_sheet_seen": false
+        "inline_sheet_seen": false,
+        "rect": [
+          780,
+          94,
+          1106,
+          550
+        ],
+        "sheet_sha256": "98f95ed32e8c563ac9681c57626ad9fc9f79c7b4bee46ce0df0858c1fca45f2f"
       },
       "layout": {
         "lot": "centre",
@@ -1945,7 +2169,7 @@
           8.5
         ]
       },
-      "phase": "BLOCKED_REFERENCE",
+      "phase": "PANEL_EXTRACTED",
       "owner_approval": "NO_MODEL",
       "v01": {
         "source": null,
@@ -1965,10 +2189,8 @@
       "artifact_id": null,
       "expires_at": null,
       "archive": null,
-      "limitations": [
-        "Original sheet unavailable. No model or render attempted."
-      ],
-      "next_action": "Recover candidates/LOT-D.png, match SHA-256, inspect the sheet, extract and visually verify r1c3."
+      "limitations": [],
+      "next_action": "Inspect extracted panel"
     },
     {
       "id": "slave_market",
@@ -1981,10 +2203,17 @@
         "panel": "r1c4",
         "sha256": "7bde4f0d125ffd0a7b3af8ccfdad2011773ef2b9d08fdd393c137ecc5fabb305",
         "approval": "APPROVED",
-        "sheet_verified": false,
-        "panel_sha256": null,
+        "sheet_verified": true,
+        "panel_sha256": "5e19a2d540abcf6d58ca221b50034793dc6861596a05868444feee0650389028",
         "visual_inspection": false,
-        "inline_sheet_seen": false
+        "inline_sheet_seen": false,
+        "rect": [
+          1031,
+          94,
+          1448,
+          550
+        ],
+        "sheet_sha256": "7bde4f0d125ffd0a7b3af8ccfdad2011773ef2b9d08fdd393c137ecc5fabb305"
       },
       "layout": {
         "lot": "slave_market",
@@ -2000,7 +2229,7 @@
           8.5
         ]
       },
-      "phase": "BLOCKED_REFERENCE",
+      "phase": "PANEL_EXTRACTED",
       "owner_approval": "NO_MODEL",
       "v01": {
         "source": null,
@@ -2021,10 +2250,9 @@
       "expires_at": null,
       "archive": null,
       "limitations": [
-        "Original sheet unavailable. No model or render attempted.",
         "Use LOT-C r1c4 exclusively."
       ],
-      "next_action": "Recover candidates/LOT-C.png, match SHA-256, inspect the sheet, extract and visually verify r1c4."
+      "next_action": "Inspect extracted panel"
     },
     {
       "id": "golden_rose_tier_01",
@@ -2037,7 +2265,7 @@
         "panel": "left",
         "sha256": "65d6ce933de9ff6f2878cc11b7f980ba51955d66bd3fb847ceb32a4f1e3b8d70",
         "approval": "APPROVED",
-        "sheet_verified": false,
+        "sheet_verified": true,
         "panel_sha256": null,
         "visual_inspection": false,
         "inline_sheet_seen": true
@@ -2105,10 +2333,17 @@
         "panel": "middle",
         "sha256": "65d6ce933de9ff6f2878cc11b7f980ba51955d66bd3fb847ceb32a4f1e3b8d70",
         "approval": "APPROVED",
-        "sheet_verified": false,
-        "panel_sha256": null,
+        "sheet_verified": true,
+        "panel_sha256": "5db53f63272c57f4ab177bac699cc91ce0789a3c13da1062709ac87377e11847",
         "visual_inspection": false,
-        "inline_sheet_seen": true
+        "inline_sheet_seen": true,
+        "rect": [
+          684,
+          83,
+          1398,
+          712
+        ],
+        "sheet_sha256": "65d6ce933de9ff6f2878cc11b7f980ba51955d66bd3fb847ceb32a4f1e3b8d70"
       },
       "layout": {
         "lot": "golden_rose",
@@ -2124,7 +2359,7 @@
           2.8
         ]
       },
-      "phase": "INLINE_REFERENCE_AVAILABLE",
+      "phase": "PANEL_EXTRACTED",
       "owner_approval": "NO_MODEL",
       "v01": {
         "source": null,
@@ -2144,10 +2379,8 @@
       "artifact_id": null,
       "expires_at": null,
       "archive": null,
-      "limitations": [
-        "Original hash and crop deferred by owner for these working revisions."
-      ],
-      "next_action": "Use the registered chat panel for two working revisions. Recover original bytes and record hashes and crop when supplied."
+      "limitations": [],
+      "next_action": "Inspect extracted panel"
     },
     {
       "id": "golden_rose_tier_03",
@@ -2160,10 +2393,17 @@
         "panel": "right",
         "sha256": "65d6ce933de9ff6f2878cc11b7f980ba51955d66bd3fb847ceb32a4f1e3b8d70",
         "approval": "APPROVED",
-        "sheet_verified": false,
-        "panel_sha256": null,
+        "sheet_verified": true,
+        "panel_sha256": "bb4ce3a01701a27602937fe1a22975aac127ff25fa7c31f5f2183295eda484f5",
         "visual_inspection": false,
-        "inline_sheet_seen": true
+        "inline_sheet_seen": true,
+        "rect": [
+          1398,
+          83,
+          2172,
+          712
+        ],
+        "sheet_sha256": "65d6ce933de9ff6f2878cc11b7f980ba51955d66bd3fb847ceb32a4f1e3b8d70"
       },
       "layout": {
         "lot": "golden_rose",
@@ -2179,7 +2419,7 @@
           2.8
         ]
       },
-      "phase": "INLINE_REFERENCE_AVAILABLE",
+      "phase": "PANEL_EXTRACTED",
       "owner_approval": "NO_MODEL",
       "v01": {
         "source": null,
@@ -2199,10 +2439,8 @@
       "artifact_id": null,
       "expires_at": null,
       "archive": null,
-      "limitations": [
-        "Original hash and crop deferred by owner for these working revisions."
-      ],
-      "next_action": "Use the registered chat panel for two working revisions. Recover original bytes and record hashes and crop when supplied."
+      "limitations": [],
+      "next_action": "Inspect extracted panel"
     },
     {
       "id": "brothel_2_tier_01",
@@ -2215,10 +2453,17 @@
         "panel": "left",
         "sha256": "7bfae182577849485a3df866cea2a32893fbd67021f08c62b876c08ef8a2cffb",
         "approval": "APPROVED",
-        "sheet_verified": false,
-        "panel_sha256": null,
+        "sheet_verified": true,
+        "panel_sha256": "2444ffbd2eac54f4f862e6c14541696b9452ae79a15d636042bdb967bee0be0f",
         "visual_inspection": false,
-        "inline_sheet_seen": true
+        "inline_sheet_seen": true,
+        "rect": [
+          0,
+          83,
+          684,
+          712
+        ],
+        "sheet_sha256": "7bfae182577849485a3df866cea2a32893fbd67021f08c62b876c08ef8a2cffb"
       },
       "layout": {
         "lot": "brothel_2",
@@ -2234,7 +2479,7 @@
           2.8
         ]
       },
-      "phase": "INLINE_REFERENCE_AVAILABLE",
+      "phase": "PANEL_EXTRACTED",
       "owner_approval": "NO_MODEL",
       "v01": {
         "source": null,
@@ -2254,10 +2499,8 @@
       "artifact_id": null,
       "expires_at": null,
       "archive": null,
-      "limitations": [
-        "Original hash and crop deferred by owner for these working revisions."
-      ],
-      "next_action": "Use the registered chat panel for two working revisions. Recover original bytes and record hashes and crop when supplied."
+      "limitations": [],
+      "next_action": "Inspect extracted panel"
     },
     {
       "id": "brothel_2_tier_02",
@@ -2270,10 +2513,17 @@
         "panel": "middle",
         "sha256": "7bfae182577849485a3df866cea2a32893fbd67021f08c62b876c08ef8a2cffb",
         "approval": "APPROVED",
-        "sheet_verified": false,
-        "panel_sha256": null,
+        "sheet_verified": true,
+        "panel_sha256": "efe352868597a0b6fc9f2cb988ee45e941722b0ff05d8a56b6831d0b55415963",
         "visual_inspection": false,
-        "inline_sheet_seen": true
+        "inline_sheet_seen": true,
+        "rect": [
+          684,
+          83,
+          1398,
+          712
+        ],
+        "sheet_sha256": "7bfae182577849485a3df866cea2a32893fbd67021f08c62b876c08ef8a2cffb"
       },
       "layout": {
         "lot": "brothel_2",
@@ -2289,7 +2539,7 @@
           2.8
         ]
       },
-      "phase": "INLINE_REFERENCE_AVAILABLE",
+      "phase": "PANEL_EXTRACTED",
       "owner_approval": "NO_MODEL",
       "v01": {
         "source": null,
@@ -2309,10 +2559,8 @@
       "artifact_id": null,
       "expires_at": null,
       "archive": null,
-      "limitations": [
-        "Original hash and crop deferred by owner for these working revisions."
-      ],
-      "next_action": "Use the registered chat panel for two working revisions. Recover original bytes and record hashes and crop when supplied."
+      "limitations": [],
+      "next_action": "Inspect extracted panel"
     },
     {
       "id": "brothel_2_tier_03",
@@ -2325,10 +2573,17 @@
         "panel": "right",
         "sha256": "7bfae182577849485a3df866cea2a32893fbd67021f08c62b876c08ef8a2cffb",
         "approval": "APPROVED",
-        "sheet_verified": false,
-        "panel_sha256": null,
+        "sheet_verified": true,
+        "panel_sha256": "cee401571ea28877bacc6d95ba0e7aaa75b645a5392d0b405d1458a94b83e124",
         "visual_inspection": false,
-        "inline_sheet_seen": true
+        "inline_sheet_seen": true,
+        "rect": [
+          1398,
+          83,
+          2172,
+          712
+        ],
+        "sheet_sha256": "7bfae182577849485a3df866cea2a32893fbd67021f08c62b876c08ef8a2cffb"
       },
       "layout": {
         "lot": "brothel_2",
@@ -2344,7 +2599,7 @@
           2.8
         ]
       },
-      "phase": "INLINE_REFERENCE_AVAILABLE",
+      "phase": "PANEL_EXTRACTED",
       "owner_approval": "NO_MODEL",
       "v01": {
         "source": null,
@@ -2364,10 +2619,8 @@
       "artifact_id": null,
       "expires_at": null,
       "archive": null,
-      "limitations": [
-        "Original hash and crop deferred by owner for these working revisions."
-      ],
-      "next_action": "Use the registered chat panel for two working revisions. Recover original bytes and record hashes and crop when supplied."
+      "limitations": [],
+      "next_action": "Inspect extracted panel"
     },
     {
       "id": "brothel_3_tier_01",
@@ -2380,10 +2633,17 @@
         "panel": "left",
         "sha256": "3efc2f363bdc91a322995ae26df194e0cb5d7b1f0e6181b64a14f568f5a0d3ef",
         "approval": "APPROVED",
-        "sheet_verified": false,
-        "panel_sha256": null,
+        "sheet_verified": true,
+        "panel_sha256": "66890f1e742bd430733805f14c3fd77e56f376f025bb0bb6f4424c63afa2a160",
         "visual_inspection": false,
-        "inline_sheet_seen": true
+        "inline_sheet_seen": true,
+        "rect": [
+          0,
+          83,
+          684,
+          712
+        ],
+        "sheet_sha256": "3efc2f363bdc91a322995ae26df194e0cb5d7b1f0e6181b64a14f568f5a0d3ef"
       },
       "layout": {
         "lot": "brothel_3",
@@ -2399,7 +2659,7 @@
           2.8
         ]
       },
-      "phase": "INLINE_REFERENCE_AVAILABLE",
+      "phase": "PANEL_EXTRACTED",
       "owner_approval": "NO_MODEL",
       "v01": {
         "source": null,
@@ -2419,10 +2679,8 @@
       "artifact_id": null,
       "expires_at": null,
       "archive": null,
-      "limitations": [
-        "Original hash and crop deferred by owner for these working revisions."
-      ],
-      "next_action": "Use the registered chat panel for two working revisions. Recover original bytes and record hashes and crop when supplied."
+      "limitations": [],
+      "next_action": "Inspect extracted panel"
     },
     {
       "id": "brothel_3_tier_02",
@@ -2435,10 +2693,17 @@
         "panel": "middle",
         "sha256": "3efc2f363bdc91a322995ae26df194e0cb5d7b1f0e6181b64a14f568f5a0d3ef",
         "approval": "APPROVED",
-        "sheet_verified": false,
-        "panel_sha256": null,
+        "sheet_verified": true,
+        "panel_sha256": "b9742a87d0854d5ab9de47dea527c7186b23187fc92420a695fde6c91d1635ca",
         "visual_inspection": false,
-        "inline_sheet_seen": true
+        "inline_sheet_seen": true,
+        "rect": [
+          684,
+          83,
+          1398,
+          712
+        ],
+        "sheet_sha256": "3efc2f363bdc91a322995ae26df194e0cb5d7b1f0e6181b64a14f568f5a0d3ef"
       },
       "layout": {
         "lot": "brothel_3",
@@ -2454,7 +2719,7 @@
           2.8
         ]
       },
-      "phase": "INLINE_REFERENCE_AVAILABLE",
+      "phase": "PANEL_EXTRACTED",
       "owner_approval": "NO_MODEL",
       "v01": {
         "source": null,
@@ -2474,10 +2739,8 @@
       "artifact_id": null,
       "expires_at": null,
       "archive": null,
-      "limitations": [
-        "Original hash and crop deferred by owner for these working revisions."
-      ],
-      "next_action": "Use the registered chat panel for two working revisions. Recover original bytes and record hashes and crop when supplied."
+      "limitations": [],
+      "next_action": "Inspect extracted panel"
     },
     {
       "id": "brothel_3_tier_03",
@@ -2490,10 +2753,17 @@
         "panel": "right",
         "sha256": "3efc2f363bdc91a322995ae26df194e0cb5d7b1f0e6181b64a14f568f5a0d3ef",
         "approval": "APPROVED",
-        "sheet_verified": false,
-        "panel_sha256": null,
+        "sheet_verified": true,
+        "panel_sha256": "fd8c6fd9035ab957d8c8867cebc83b575f0d8c7af8e7e226b60b634a781edf64",
         "visual_inspection": false,
-        "inline_sheet_seen": true
+        "inline_sheet_seen": true,
+        "rect": [
+          1398,
+          83,
+          2172,
+          712
+        ],
+        "sheet_sha256": "3efc2f363bdc91a322995ae26df194e0cb5d7b1f0e6181b64a14f568f5a0d3ef"
       },
       "layout": {
         "lot": "brothel_3",
@@ -2509,7 +2779,7 @@
           2.8
         ]
       },
-      "phase": "INLINE_REFERENCE_AVAILABLE",
+      "phase": "PANEL_EXTRACTED",
       "owner_approval": "NO_MODEL",
       "v01": {
         "source": null,
@@ -2529,10 +2799,8 @@
       "artifact_id": null,
       "expires_at": null,
       "archive": null,
-      "limitations": [
-        "Original hash and crop deferred by owner for these working revisions."
-      ],
-      "next_action": "Use the registered chat panel for two working revisions. Recover original bytes and record hashes and crop when supplied."
+      "limitations": [],
+      "next_action": "Inspect extracted panel"
     },
     {
       "id": "brothel_4_tier_01",
@@ -2545,10 +2813,17 @@
         "panel": "left",
         "sha256": "592cedd509b05cb44e55254331b2459bbf737dd54385df5bff009cbc2780e0c7",
         "approval": "APPROVED",
-        "sheet_verified": false,
-        "panel_sha256": null,
+        "sheet_verified": true,
+        "panel_sha256": "b1cdee60339c5fb93d78ae1eb3cfbec5ce5f7ba3013601723817edce84a18f00",
         "visual_inspection": false,
-        "inline_sheet_seen": true
+        "inline_sheet_seen": true,
+        "rect": [
+          0,
+          83,
+          684,
+          712
+        ],
+        "sheet_sha256": "592cedd509b05cb44e55254331b2459bbf737dd54385df5bff009cbc2780e0c7"
       },
       "layout": {
         "lot": "brothel_4",
@@ -2564,7 +2839,7 @@
           2.8
         ]
       },
-      "phase": "INLINE_REFERENCE_AVAILABLE",
+      "phase": "PANEL_EXTRACTED",
       "owner_approval": "NO_MODEL",
       "v01": {
         "source": null,
@@ -2584,10 +2859,8 @@
       "artifact_id": null,
       "expires_at": null,
       "archive": null,
-      "limitations": [
-        "Original hash and crop deferred by owner for these working revisions."
-      ],
-      "next_action": "Use the registered chat panel for two working revisions. Recover original bytes and record hashes and crop when supplied."
+      "limitations": [],
+      "next_action": "Inspect extracted panel"
     },
     {
       "id": "brothel_4_tier_02",
@@ -2600,10 +2873,17 @@
         "panel": "middle",
         "sha256": "592cedd509b05cb44e55254331b2459bbf737dd54385df5bff009cbc2780e0c7",
         "approval": "APPROVED",
-        "sheet_verified": false,
-        "panel_sha256": null,
+        "sheet_verified": true,
+        "panel_sha256": "39c0b0aa022966f62e88e13fbee360bc8ec4191718f2449c453d18d981950c7c",
         "visual_inspection": false,
-        "inline_sheet_seen": true
+        "inline_sheet_seen": true,
+        "rect": [
+          684,
+          83,
+          1398,
+          712
+        ],
+        "sheet_sha256": "592cedd509b05cb44e55254331b2459bbf737dd54385df5bff009cbc2780e0c7"
       },
       "layout": {
         "lot": "brothel_4",
@@ -2619,7 +2899,7 @@
           2.8
         ]
       },
-      "phase": "INLINE_REFERENCE_AVAILABLE",
+      "phase": "PANEL_EXTRACTED",
       "owner_approval": "NO_MODEL",
       "v01": {
         "source": null,
@@ -2639,10 +2919,8 @@
       "artifact_id": null,
       "expires_at": null,
       "archive": null,
-      "limitations": [
-        "Original hash and crop deferred by owner for these working revisions."
-      ],
-      "next_action": "Use the registered chat panel for two working revisions. Recover original bytes and record hashes and crop when supplied."
+      "limitations": [],
+      "next_action": "Inspect extracted panel"
     },
     {
       "id": "brothel_4_tier_03",
@@ -2655,10 +2933,17 @@
         "panel": "right",
         "sha256": "592cedd509b05cb44e55254331b2459bbf737dd54385df5bff009cbc2780e0c7",
         "approval": "APPROVED",
-        "sheet_verified": false,
-        "panel_sha256": null,
+        "sheet_verified": true,
+        "panel_sha256": "e1505771d9c7900e9b4f07398e41a6badf073e4eacfedb9a4fcab41f94e14e4a",
         "visual_inspection": false,
-        "inline_sheet_seen": true
+        "inline_sheet_seen": true,
+        "rect": [
+          1398,
+          83,
+          2172,
+          712
+        ],
+        "sheet_sha256": "592cedd509b05cb44e55254331b2459bbf737dd54385df5bff009cbc2780e0c7"
       },
       "layout": {
         "lot": "brothel_4",
@@ -2674,7 +2959,7 @@
           2.8
         ]
       },
-      "phase": "INLINE_REFERENCE_AVAILABLE",
+      "phase": "PANEL_EXTRACTED",
       "owner_approval": "NO_MODEL",
       "v01": {
         "source": null,
@@ -2694,10 +2979,8 @@
       "artifact_id": null,
       "expires_at": null,
       "archive": null,
-      "limitations": [
-        "Original hash and crop deferred by owner for these working revisions."
-      ],
-      "next_action": "Use the registered chat panel for two working revisions. Recover original bytes and record hashes and crop when supplied."
+      "limitations": [],
+      "next_action": "Inspect extracted panel"
     },
     {
       "id": "brothel_5_tier_01",
@@ -2710,10 +2993,17 @@
         "panel": "left",
         "sha256": "515765d0b2512a4a7d613919ed2af731b689f0b121eb10f29b92718255a3af1c",
         "approval": "APPROVED",
-        "sheet_verified": false,
-        "panel_sha256": null,
+        "sheet_verified": true,
+        "panel_sha256": "75262b82f2bdaa3138ded274266f31f1b334bfecf106958460eb20e43d8cfb39",
         "visual_inspection": false,
-        "inline_sheet_seen": true
+        "inline_sheet_seen": true,
+        "rect": [
+          0,
+          83,
+          684,
+          712
+        ],
+        "sheet_sha256": "515765d0b2512a4a7d613919ed2af731b689f0b121eb10f29b92718255a3af1c"
       },
       "layout": {
         "lot": "brothel_5",
@@ -2729,7 +3019,7 @@
           2.8
         ]
       },
-      "phase": "INLINE_REFERENCE_AVAILABLE",
+      "phase": "PANEL_EXTRACTED",
       "owner_approval": "NO_MODEL",
       "v01": {
         "source": null,
@@ -2749,10 +3039,8 @@
       "artifact_id": null,
       "expires_at": null,
       "archive": null,
-      "limitations": [
-        "Original hash and crop deferred by owner for these working revisions."
-      ],
-      "next_action": "Use the registered chat panel for two working revisions. Recover original bytes and record hashes and crop when supplied."
+      "limitations": [],
+      "next_action": "Inspect extracted panel"
     },
     {
       "id": "brothel_5_tier_02",
@@ -2765,10 +3053,17 @@
         "panel": "middle",
         "sha256": "515765d0b2512a4a7d613919ed2af731b689f0b121eb10f29b92718255a3af1c",
         "approval": "APPROVED",
-        "sheet_verified": false,
-        "panel_sha256": null,
+        "sheet_verified": true,
+        "panel_sha256": "90450ebabbd8df0fab828f8858718da1176198ae21385e36e400ad9182083883",
         "visual_inspection": false,
-        "inline_sheet_seen": true
+        "inline_sheet_seen": true,
+        "rect": [
+          684,
+          83,
+          1398,
+          712
+        ],
+        "sheet_sha256": "515765d0b2512a4a7d613919ed2af731b689f0b121eb10f29b92718255a3af1c"
       },
       "layout": {
         "lot": "brothel_5",
@@ -2784,7 +3079,7 @@
           2.8
         ]
       },
-      "phase": "INLINE_REFERENCE_AVAILABLE",
+      "phase": "PANEL_EXTRACTED",
       "owner_approval": "NO_MODEL",
       "v01": {
         "source": null,
@@ -2804,10 +3099,8 @@
       "artifact_id": null,
       "expires_at": null,
       "archive": null,
-      "limitations": [
-        "Original hash and crop deferred by owner for these working revisions."
-      ],
-      "next_action": "Use the registered chat panel for two working revisions. Recover original bytes and record hashes and crop when supplied."
+      "limitations": [],
+      "next_action": "Inspect extracted panel"
     },
     {
       "id": "brothel_5_tier_03",
@@ -2820,10 +3113,17 @@
         "panel": "right",
         "sha256": "515765d0b2512a4a7d613919ed2af731b689f0b121eb10f29b92718255a3af1c",
         "approval": "APPROVED",
-        "sheet_verified": false,
-        "panel_sha256": null,
+        "sheet_verified": true,
+        "panel_sha256": "5e5846a9ebb5999b45e21ec2fd18d22f234c9e23d043f4df07555a961770d98e",
         "visual_inspection": false,
-        "inline_sheet_seen": true
+        "inline_sheet_seen": true,
+        "rect": [
+          1398,
+          83,
+          2172,
+          712
+        ],
+        "sheet_sha256": "515765d0b2512a4a7d613919ed2af731b689f0b121eb10f29b92718255a3af1c"
       },
       "layout": {
         "lot": "brothel_5",
@@ -2839,7 +3139,7 @@
           2.8
         ]
       },
-      "phase": "INLINE_REFERENCE_AVAILABLE",
+      "phase": "PANEL_EXTRACTED",
       "owner_approval": "NO_MODEL",
       "v01": {
         "source": null,
@@ -2859,10 +3159,8 @@
       "artifact_id": null,
       "expires_at": null,
       "archive": null,
-      "limitations": [
-        "Original hash and crop deferred by owner for these working revisions."
-      ],
-      "next_action": "Use the registered chat panel for two working revisions. Recover original bytes and record hashes and crop when supplied."
+      "limitations": [],
+      "next_action": "Inspect extracted panel"
     },
     {
       "id": "fountain",
@@ -2875,13 +3173,20 @@
         "panel": "A1 / Grand Fountain",
         "sha256": "d5c5fef766e07d10049bd2db68ab2bafa2048add2fbf5078a7332385d4b61430",
         "approval": "APPROVED",
-        "sheet_verified": false,
-        "panel_sha256": null,
+        "sheet_verified": true,
+        "panel_sha256": "aa1fc91155ffe9e617326970d3fe24e42d409022a2b2b08a1473fb076f7170d4",
         "visual_inspection": false,
-        "inline_sheet_seen": true
+        "inline_sheet_seen": true,
+        "rect": [
+          0,
+          104,
+          475,
+          714
+        ],
+        "sheet_sha256": "d5c5fef766e07d10049bd2db68ab2bafa2048add2fbf5078a7332385d4b61430"
       },
       "layout": null,
-      "phase": "INLINE_REFERENCE_AVAILABLE",
+      "phase": "PANEL_EXTRACTED",
       "owner_approval": "NO_MODEL",
       "v01": {
         "source": null,
@@ -2901,11 +3206,8 @@
       "artifact_id": null,
       "expires_at": null,
       "archive": null,
-      "limitations": [
-        "Original hash and crop deferred by owner for these working revisions.",
-        "Check exact panel location on the sheet before extraction."
-      ],
-      "next_action": "Use the registered chat panel for two working revisions. Recover original bytes and record hashes and crop when supplied."
+      "limitations": [],
+      "next_action": "Inspect extracted panel"
     },
     {
       "id": "flowering_tree",
@@ -2918,13 +3220,20 @@
         "panel": "E2 / Flowering Trees",
         "sha256": "f78233d067a701e8fb4940bf8d280d9dd0016754c6e74c51e374cb3ba55e2c29",
         "approval": "APPROVED",
-        "sheet_verified": false,
-        "panel_sha256": null,
+        "sheet_verified": true,
+        "panel_sha256": "ff6d44c1072fd97d33b97e915bb00b15ece4afd7c76f485bde8c3087f3f9f045",
         "visual_inspection": false,
-        "inline_sheet_seen": true
+        "inline_sheet_seen": true,
+        "rect": [
+          425,
+          115,
+          850,
+          714
+        ],
+        "sheet_sha256": "f78233d067a701e8fb4940bf8d280d9dd0016754c6e74c51e374cb3ba55e2c29"
       },
       "layout": null,
-      "phase": "INLINE_REFERENCE_AVAILABLE",
+      "phase": "PANEL_EXTRACTED",
       "owner_approval": "NO_MODEL",
       "v01": {
         "source": null,
@@ -2944,11 +3253,8 @@
       "artifact_id": null,
       "expires_at": null,
       "archive": null,
-      "limitations": [
-        "Original hash and crop deferred by owner for these working revisions.",
-        "Check exact panel location on the sheet before extraction."
-      ],
-      "next_action": "Use the registered chat panel for two working revisions. Recover original bytes and record hashes and crop when supplied."
+      "limitations": [],
+      "next_action": "Inspect extracted panel"
     },
     {
       "id": "street_lamp",
@@ -2961,13 +3267,20 @@
         "panel": "A2-1 / Street Lamps",
         "sha256": "7cc459bb7f7e07fcf03eb2e59e772d760989e19ac9c7ac185f8744eb1beb5215",
         "approval": "APPROVED",
-        "sheet_verified": false,
-        "panel_sha256": null,
+        "sheet_verified": true,
+        "panel_sha256": "ed8995339e33e2336f446f048dec38704a8bfcf8eb9d5797de7a2d1e1793b4ac",
         "visual_inspection": false,
-        "inline_sheet_seen": true
+        "inline_sheet_seen": true,
+        "rect": [
+          0,
+          119,
+          442,
+          714
+        ],
+        "sheet_sha256": "7cc459bb7f7e07fcf03eb2e59e772d760989e19ac9c7ac185f8744eb1beb5215"
       },
       "layout": null,
-      "phase": "INLINE_REFERENCE_AVAILABLE",
+      "phase": "PANEL_EXTRACTED",
       "owner_approval": "NO_MODEL",
       "v01": {
         "source": null,
@@ -2987,11 +3300,8 @@
       "artifact_id": null,
       "expires_at": null,
       "archive": null,
-      "limitations": [
-        "Original hash and crop deferred by owner for these working revisions.",
-        "Check exact panel location on the sheet before extraction."
-      ],
-      "next_action": "Use the registered chat panel for two working revisions. Recover original bytes and record hashes and crop when supplied."
+      "limitations": [],
+      "next_action": "Inspect extracted panel"
     },
     {
       "id": "DEC-A1",
@@ -3004,7 +3314,7 @@
         "panel": "A1–A5",
         "sha256": "d5c5fef766e07d10049bd2db68ab2bafa2048add2fbf5078a7332385d4b61430",
         "approval": "APPROVED",
-        "sheet_verified": false,
+        "sheet_verified": true,
         "panel_sha256": null,
         "visual_inspection": false,
         "inline_sheet_seen": true
@@ -3047,7 +3357,7 @@
         "panel": "A2-1–A2-5",
         "sha256": "7cc459bb7f7e07fcf03eb2e59e772d760989e19ac9c7ac185f8744eb1beb5215",
         "approval": "APPROVED",
-        "sheet_verified": false,
+        "sheet_verified": true,
         "panel_sha256": null,
         "visual_inspection": false,
         "inline_sheet_seen": true
@@ -3090,7 +3400,7 @@
         "panel": "B1–B5",
         "sha256": "97a8fc023d208e9744aa4b4a4554c4c2a26670cb34d1feb90a87d64cad248ed5",
         "approval": "APPROVED",
-        "sheet_verified": false,
+        "sheet_verified": true,
         "panel_sha256": null,
         "visual_inspection": false,
         "inline_sheet_seen": true
@@ -3133,7 +3443,7 @@
         "panel": "C1–C5",
         "sha256": "e1faeec2a140351e814c0e559d558511e1563bde1e2c9fd88c88c2f383671a4b",
         "approval": "APPROVED",
-        "sheet_verified": false,
+        "sheet_verified": true,
         "panel_sha256": null,
         "visual_inspection": false,
         "inline_sheet_seen": true
@@ -3176,7 +3486,7 @@
         "panel": "D1–D5 except D2 for the interactive gate",
         "sha256": "876947dd86c65f55124e006e0cd6ec24379032eccdb3912b05f87f735065f50d",
         "approval": "APPROVED",
-        "sheet_verified": false,
+        "sheet_verified": true,
         "panel_sha256": null,
         "visual_inspection": false,
         "inline_sheet_seen": true
@@ -3219,7 +3529,7 @@
         "panel": "E1–E5",
         "sha256": "f78233d067a701e8fb4940bf8d280d9dd0016754c6e74c51e374cb3ba55e2c29",
         "approval": "APPROVED",
-        "sheet_verified": false,
+        "sheet_verified": true,
         "panel_sha256": null,
         "visual_inspection": false,
         "inline_sheet_seen": true
@@ -3262,7 +3572,7 @@
         "panel": "F1–F5",
         "sha256": "5de83d9c08284c55b9cf220c7889aa7c4db289fd356ef195ec5df00159a0e6d7",
         "approval": "APPROVED",
-        "sheet_verified": false,
+        "sheet_verified": true,
         "panel_sha256": null,
         "visual_inspection": false,
         "inline_sheet_seen": true
@@ -3407,5 +3717,6 @@
       }
     },
     "limitations": "No plot, aura or gameplay tests. Fine hardware disappears at minimum zoom."
-  }
+  },
+  "archive_sha256": "02e2bad1776d6b08f769828188c61eb8e4da67c4101c3202543b874e2bcf03ca"
 }
