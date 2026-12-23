@@ -2750,8 +2750,8 @@
         "sheet_sha256": "821836df6bfc1aa4db3ba4e07c956856dc2ca6d23fb49b92ec89c5d1952d7a71"
       },
       "layout": null,
-      "phase": "REVISION_REQUESTED",
-      "owner_approval": "REVISION_REQUESTED",
+      "phase": "PENDING_OWNER_REVIEW",
+      "owner_approval": "PENDING_OWNER_REVIEW",
       "v01": {
         "source": "batch/render.py",
         "render": "/workspace/staging/M5/v01/M5.png",
@@ -2835,28 +2835,68 @@
           "scope": "Working design v0.2",
           "status": "REVISION_REQUESTED",
           "evidence": "Reduce both the number and size of windows."
-        }
+        },
+        "comparison": "/workspace/Review/comparisons/M5.jpg",
+        "archive": "/workspace/Velvet_Crown_Complete.zip#staging/M5/",
+        "review_point": "The bay cap is angular. Green cloth carries most of the identity."
       },
-      "validation": "Verified both editable scenes in Blender 4.5.17 LTS, AgX, Cycles CPU, 8/16 samples, orthographic projection and sun, anchor, RGBA and solid bounds, texture size, zoom PNGs and SHA-256.",
-      "source_commit": "df5a1d0907acd818b38bcb30967bf21c03b28131",
-      "run_id": 51209947754,
-      "artifact_id": 17611183816,
-      "expires_at": "2027-01-06T00:38:03Z",
-      "archive": "/workspace/Velvet_Crown_Complete.zip#staging/M5/",
+      "validation": "Local Blender 4.5.17 LTS saved scene reopened. Verified Cycles CPU at 24 samples, AgX, camera and sun, bounds, anchor, RGBA and three runtime sizes. Inspected full and reduced previews.",
+      "source_commit": "8ff9c2d1cb8e441a2fb1e9cbc607171e89f875d6",
+      "run_id": null,
+      "artifact_id": null,
+      "expires_at": null,
+      "archive": "/workspace/Velvet_Crown_06.zip#staging/M5/v03/",
       "limitations": [
-        "The bay cap is angular. Green cloth carries most of the identity.",
+        "The corner view shows both shop awnings at an angle.",
         "No in-game placement or occlusion test.",
         "Decorative archetype footprint only. No fixed per-panel plot or gameplay function."
       ],
-      "next_action": "Reduce both the number and size of windows.",
+      "next_action": "Wait for Martin to review v0.3. No further work on the queue until the next authorization.",
       "test_plot_m": [
         0,
         0,
         8,
         6
       ],
-      "comparison": "/workspace/Review/comparisons/M5.jpg",
-      "order": 17
+      "comparison": "/workspace/Review_06/M5.jpg",
+      "order": 17,
+      "v03": {
+        "source": "batch/render.py",
+        "source_commit": "8ff9c2d1cb8e441a2fb1e9cbc607171e89f875d6",
+        "render": "/workspace/staging/M5/v03/M5.png",
+        "blend": "/workspace/staging/M5/v03/M5.blend",
+        "validation": "/workspace/staging/M5/v03/validation.json",
+        "runtime_px": [
+          384,
+          288
+        ],
+        "bytes_rgba": 442368,
+        "anchor": [
+          24.2,
+          204.3
+        ],
+        "full_px": [
+          768,
+          576
+        ],
+        "full_anchor": [
+          48.4,
+          408.6
+        ],
+        "sha256": {
+          "M5.blend": "a820842156db9e5b69f65909ddccfba0084eded0e7258f6637d56de86ffe96c5",
+          "M5.json": "faeae4642499a3b29d91521ad2bdd61089599fbc17e20118d63f522ca0d3ff28",
+          "M5.png": "bc386ac2ddeaf894550222c13af759a16ff6003919a838019cffb3f0fb3fdbdc",
+          "zoom_100.png": "3ada5333fe139883dbd1fd073acd46489b14977ea95553388dec53a177f3290e",
+          "zoom_25.png": "a6a4fc193294059b004208a2491a8d2f60b59db70457177e32251859ba902e73",
+          "zoom_50.png": "6fd97f42ae1489591c0a86c29482f46b5630c5bec168424367321893374d5d32"
+        },
+        "scene_audit": "/workspace/staging/M5/v03/scene_audit.json",
+        "reopened": true,
+        "changes": "Moved the entrance and turret to a chamfered corner. Used three compact turret panes, two upper side windows and one upper front window.",
+        "owner_approval": "PENDING_OWNER_REVIEW",
+        "samples": 24
+      }
     },
     {
       "id": "M6",
@@ -2882,8 +2922,8 @@
         "sheet_sha256": "821836df6bfc1aa4db3ba4e07c956856dc2ca6d23fb49b92ec89c5d1952d7a71"
       },
       "layout": null,
-      "phase": "REVISION_REQUESTED",
-      "owner_approval": "REVISION_REQUESTED",
+      "phase": "PENDING_OWNER_REVIEW",
+      "owner_approval": "PENDING_OWNER_REVIEW",
       "v01": {
         "source": "batch/render.py",
         "render": "/workspace/staging/M6/v01/M6.png",
@@ -2967,28 +3007,68 @@
           "scope": "Working design v0.2",
           "status": "REVISION_REQUESTED",
           "evidence": "Reduce upper window size."
-        }
+        },
+        "comparison": "/workspace/Review/comparisons/M6.jpg",
+        "archive": "/workspace/Velvet_Crown_Complete.zip#staging/M6/",
+        "review_point": "The merchandise is dark beneath the projection."
       },
-      "validation": "Verified both editable scenes in Blender 4.5.17 LTS, AgX, Cycles CPU, 8/16 samples, orthographic projection and sun, anchor, RGBA and solid bounds, texture size, zoom PNGs and SHA-256.",
-      "source_commit": "df5a1d0907acd818b38bcb30967bf21c03b28131",
-      "run_id": 51209947754,
-      "artifact_id": 17612425072,
-      "expires_at": "2027-01-06T00:38:05Z",
-      "archive": "/workspace/Velvet_Crown_Complete.zip#staging/M6/",
+      "validation": "Local Blender 4.5.17 LTS saved scene reopened. Verified Cycles CPU at 24 samples, AgX, camera and sun, bounds, anchor, RGBA and three runtime sizes. Inspected full and reduced previews.",
+      "source_commit": "8ff9c2d1cb8e441a2fb1e9cbc607171e89f875d6",
+      "run_id": null,
+      "artifact_id": null,
+      "expires_at": null,
+      "archive": "/workspace/Velvet_Crown_06.zip#staging/M6/v03/",
       "limitations": [
-        "The merchandise is dark beneath the projection.",
+        "The hanging fruit partly merges with the roof shadow at quarter scale.",
         "No in-game placement or occlusion test.",
         "Decorative archetype footprint only. No fixed per-panel plot or gameplay function."
       ],
-      "next_action": "Reduce upper window size.",
+      "next_action": "Wait for Martin to review v0.3. No further work on the queue until the next authorization.",
       "test_plot_m": [
         0,
         0,
         8,
         6
       ],
-      "comparison": "/workspace/Review/comparisons/M6.jpg",
-      "order": 18
+      "comparison": "/workspace/Review_06/M6.jpg",
+      "order": 18,
+      "v03": {
+        "source": "batch/render.py",
+        "source_commit": "8ff9c2d1cb8e441a2fb1e9cbc607171e89f875d6",
+        "render": "/workspace/staging/M6/v03/M6.png",
+        "blend": "/workspace/staging/M6/v03/M6.blend",
+        "validation": "/workspace/staging/M6/v03/validation.json",
+        "runtime_px": [
+          392,
+          288
+        ],
+        "bytes_rgba": 451584,
+        "anchor": [
+          19.7,
+          201.85
+        ],
+        "full_px": [
+          784,
+          576
+        ],
+        "full_anchor": [
+          39.4,
+          403.7
+        ],
+        "sha256": {
+          "M6.blend": "ed960144a32c6733d9c47e89fd6f76fcbbec80b837eac61ff4282708cfd83602",
+          "M6.json": "52cf40aa50cf7c2a1429dfbadf690878cf82df1d910e3a2457f4d03b424598e5",
+          "M6.png": "3ec3e338e6771b4e9b98c523ed8dc30d0128750f51f4cc4fa846c74997507c79",
+          "zoom_100.png": "09824376162f97557d0379984d0a8714646878d2610d41a7516e841a29e8cbac",
+          "zoom_25.png": "90694ff0a6a9b5b4d4e5b8fd39bd5cbf6e4e716d9085e981d1e27999100dcc7d",
+          "zoom_50.png": "bad05e380269b2dba0972196efd2beafb17f406089f2d09973ab798a4aecec0d"
+        },
+        "scene_audit": "/workspace/staging/M6/v03/scene_audit.json",
+        "reopened": true,
+        "changes": "Reduced three upper windows per visible wall to two at 0.69 × 1.01 m. Added a timber gable and tiled side shelter.",
+        "owner_approval": "PENDING_OWNER_REVIEW",
+        "samples": 24
+      }
     },
     {
       "id": "L1",
@@ -3014,8 +3094,8 @@
         "sheet_sha256": "8dccebf94431b6d82f252d8266fc12230bfde461216056da2d7c5d3510e8cc42"
       },
       "layout": null,
-      "phase": "REVISION_REQUESTED",
-      "owner_approval": "REVISION_REQUESTED",
+      "phase": "PENDING_OWNER_REVIEW",
+      "owner_approval": "PENDING_OWNER_REVIEW",
       "v01": {
         "source": "batch/render.py",
         "render": "/workspace/staging/L1/v01/L1.png",
@@ -3099,28 +3179,68 @@
           "scope": "Working design v0.2",
           "status": "REVISION_REQUESTED",
           "evidence": "Replace the two oversized side windows with one smaller opening."
-        }
+        },
+        "comparison": "/workspace/Review/comparisons/L1.jpg",
+        "archive": "/workspace/Velvet_Crown_Complete.zip#staging/L1/",
+        "review_point": "The front door has low contrast under its awning."
       },
-      "validation": "Verified both editable scenes in Blender 4.5.17 LTS, AgX, Cycles CPU, 8/16 samples, orthographic projection and sun, anchor, RGBA and solid bounds, texture size, zoom PNGs and SHA-256.",
-      "source_commit": "df5a1d0907acd818b38bcb30967bf21c03b28131",
-      "run_id": 51209947754,
-      "artifact_id": 17612425072,
-      "expires_at": "2027-01-06T00:38:05Z",
-      "archive": "/workspace/Velvet_Crown_Complete.zip#staging/L1/",
+      "validation": "Local Blender 4.5.17 LTS saved scene reopened. Verified Cycles CPU at 24 samples, AgX, camera and sun, bounds, anchor, RGBA and three runtime sizes. Inspected full and reduced previews.",
+      "source_commit": "427f2533cdcf58b531b53152f059db68df9f51eb",
+      "run_id": null,
+      "artifact_id": null,
+      "expires_at": null,
+      "archive": "/workspace/Velvet_Crown_06.zip#staging/L1/v03/",
       "limitations": [
-        "The front door has low contrast under its awning.",
+        "The entrance canopy screens part of the small facade windows.",
         "No in-game placement or occlusion test.",
         "Decorative archetype footprint only. No fixed per-panel plot or gameplay function."
       ],
-      "next_action": "Replace the two oversized side windows with one smaller opening.",
+      "next_action": "Wait for Martin to review v0.3. No further work on the queue until the next authorization.",
       "test_plot_m": [
         0,
         0,
         4.5,
         4
       ],
-      "comparison": "/workspace/Review/comparisons/L1.jpg",
-      "order": 19
+      "comparison": "/workspace/Review_06/L1.jpg",
+      "order": 19,
+      "v03": {
+        "source": "batch/render.py",
+        "source_commit": "427f2533cdcf58b531b53152f059db68df9f51eb",
+        "render": "/workspace/staging/L1/v03/L1.png",
+        "blend": "/workspace/staging/L1/v03/L1.blend",
+        "validation": "/workspace/staging/L1/v03/validation.json",
+        "runtime_px": [
+          256,
+          200
+        ],
+        "bytes_rgba": 204800,
+        "anchor": [
+          15.3,
+          145.1
+        ],
+        "full_px": [
+          512,
+          400
+        ],
+        "full_anchor": [
+          30.6,
+          290.2
+        ],
+        "sha256": {
+          "L1.blend": "718f3863dd4a872bb504e19507f281f8961305f43f50dce76734eb981456c1a5",
+          "L1.json": "5de076422839d3de653c4edbfa3542819a6c861222ecb9d1812e0a6f0cdee4e6",
+          "L1.png": "172d67bb851067be75205cf7c5841465f35ed7d649ad53f7087c397e8714e719",
+          "zoom_100.png": "0ac7efe586c63ce6498d616511766d55d794f35a68f36fc66460fe4952884a2f",
+          "zoom_25.png": "81ef9589b250ca880ed72d109fe67f6139e773c57bb7897aafb5d69617c4cd24",
+          "zoom_50.png": "8471d6ce7bf1bc2acd363a44caf8446b5f42ed3907a597d25bf7b667cbaf25a6"
+        },
+        "scene_audit": "/workspace/staging/L1/v03/scene_audit.json",
+        "reopened": true,
+        "changes": "Replaced two side windows with one centered 0.71 × 0.97 m shuttered opening. Added narrow entrance lights and a tiled canopy.",
+        "owner_approval": "PENDING_OWNER_REVIEW",
+        "samples": 24
+      }
     },
     {
       "id": "L2",
@@ -3278,8 +3398,8 @@
         "sheet_sha256": "8dccebf94431b6d82f252d8266fc12230bfde461216056da2d7c5d3510e8cc42"
       },
       "layout": null,
-      "phase": "REVISION_REQUESTED",
-      "owner_approval": "REVISION_REQUESTED",
+      "phase": "PENDING_OWNER_REVIEW",
+      "owner_approval": "PENDING_OWNER_REVIEW",
       "v01": {
         "source": "batch/render.py",
         "render": "/workspace/staging/L3/v01/L3.png",
@@ -3363,28 +3483,68 @@
           "scope": "Working design v0.2",
           "status": "REVISION_REQUESTED",
           "evidence": "Reduce window size."
-        }
+        },
+        "comparison": "/workspace/Review/comparisons/L3.jpg",
+        "archive": "/workspace/Velvet_Crown_Complete.zip#staging/L3/",
+        "review_point": "Regular stonework makes the house look recently repaired."
       },
-      "validation": "Verified both editable scenes in Blender 4.5.17 LTS, AgX, Cycles CPU, 8/16 samples, orthographic projection and sun, anchor, RGBA and solid bounds, texture size, zoom PNGs and SHA-256.",
-      "source_commit": "df5a1d0907acd818b38bcb30967bf21c03b28131",
-      "run_id": 51209947754,
-      "artifact_id": 17610663445,
-      "expires_at": "2027-01-06T00:38:00Z",
-      "archive": "/workspace/Velvet_Crown_Complete.zip#staging/L3/",
+      "validation": "Local Blender 4.5.17 LTS saved scene reopened. Verified Cycles CPU at 24 samples, AgX, camera and sun, bounds, anchor, RGBA and three runtime sizes. Inspected full and reduced previews.",
+      "source_commit": "427f2533cdcf58b531b53152f059db68df9f51eb",
+      "run_id": null,
+      "artifact_id": null,
+      "expires_at": null,
+      "archive": "/workspace/Velvet_Crown_06.zip#staging/L3/v03/",
       "limitations": [
-        "Regular stonework makes the house look recently repaired.",
+        "The shutter details soften at quarter scale.",
         "No in-game placement or occlusion test.",
         "Decorative archetype footprint only. No fixed per-panel plot or gameplay function."
       ],
-      "next_action": "Reduce window size.",
+      "next_action": "Wait for Martin to review v0.3. No further work on the queue until the next authorization.",
       "test_plot_m": [
         0,
         0,
         6,
         5
       ],
-      "comparison": "/workspace/Review/comparisons/L3.jpg",
-      "order": 21
+      "comparison": "/workspace/Review_06/L3.jpg",
+      "order": 21,
+      "v03": {
+        "source": "batch/render.py",
+        "source_commit": "427f2533cdcf58b531b53152f059db68df9f51eb",
+        "render": "/workspace/staging/L3/v03/L3.png",
+        "blend": "/workspace/staging/L3/v03/L3.blend",
+        "validation": "/workspace/staging/L3/v03/validation.json",
+        "runtime_px": [
+          328,
+          264
+        ],
+        "bytes_rgba": 346368,
+        "anchor": [
+          16.7,
+          198.65
+        ],
+        "full_px": [
+          656,
+          528
+        ],
+        "full_anchor": [
+          33.4,
+          397.3
+        ],
+        "sha256": {
+          "L3.blend": "be21efe8e95748c50552bbfe156c90d1c828441a763f2aab825b30150afc8da1",
+          "L3.json": "e3cb418b01f4f72814a5c3c2cdec6b7d90b82e6acdb1b5cd53d3d1a9126a2f95",
+          "L3.png": "5eda6cb2a75051ead56f6717b862d85550f218e1f24e3d0be93e9023667d2b54",
+          "zoom_100.png": "632397cfa2bdea4b80fd146d07983e8bd837bf60a944c80c1b8e84f56fd11dc3",
+          "zoom_25.png": "5220eda1ca58c232a19445072206c091e17674ebaac927d7d4c467a4cf16942b",
+          "zoom_50.png": "99de4e39b50dfdf26679331579ae73ceef290f7716506c765eeda012984eee54"
+        },
+        "scene_audit": "/workspace/staging/L3/v03/scene_audit.json",
+        "reopened": true,
+        "changes": "Reduced the glazing, aligned the single windows on both side floors and shifted the arched entrance left of the bench.",
+        "owner_approval": "PENDING_OWNER_REVIEW",
+        "samples": 24
+      }
     },
     {
       "id": "L5",
@@ -3542,8 +3702,8 @@
         "sheet_sha256": "8a6a7c5face27b9c2c214d1116cbedc52932f6068847100f5063e5e161add24a"
       },
       "layout": null,
-      "phase": "REVISION_REQUESTED",
-      "owner_approval": "REVISION_REQUESTED",
+      "phase": "PENDING_OWNER_REVIEW",
+      "owner_approval": "PENDING_OWNER_REVIEW",
       "v01": {
         "source": "batch/render.py",
         "render": "/workspace/staging/H1/v01/H1.png",
@@ -3627,28 +3787,68 @@
           "scope": "Working design v0.2",
           "status": "REVISION_REQUESTED",
           "evidence": "Reduce window size and excessive blue, restoring natural masonry colors wherever the reference uses stone."
-        }
+        },
+        "comparison": "/workspace/Review/comparisons/H1.jpg",
+        "archive": "/workspace/Velvet_Crown_Complete.zip#staging/H1/",
+        "review_point": "The thin net loses contrast at half scale."
       },
-      "validation": "Verified both editable scenes in Blender 4.5.17 LTS, AgX, Cycles CPU, 8/16 samples, orthographic projection and sun, anchor, RGBA and solid bounds, texture size, zoom PNGs and SHA-256.",
-      "source_commit": "df5a1d0907acd818b38bcb30967bf21c03b28131",
-      "run_id": 51209947754,
-      "artifact_id": 17610663445,
-      "expires_at": "2027-01-06T00:38:00Z",
-      "archive": "/workspace/Velvet_Crown_Complete.zip#staging/H1/",
+      "validation": "Local Blender 4.5.17 LTS saved scene reopened. Verified Cycles CPU at 24 samples, AgX, camera and sun, bounds, anchor, RGBA and three runtime sizes. Inspected full and reduced previews.",
+      "source_commit": "427f2533cdcf58b531b53152f059db68df9f51eb",
+      "run_id": null,
+      "artifact_id": null,
+      "expires_at": null,
+      "archive": "/workspace/Velvet_Crown_06.zip#staging/H1/v03/",
       "limitations": [
-        "The thin net loses contrast at half scale.",
+        "The fishing net reads as a single rope at quarter scale.",
         "No in-game placement or occlusion test.",
         "Decorative archetype footprint only. No fixed per-panel plot or gameplay function."
       ],
-      "next_action": "Reduce window size and excessive blue, restoring natural masonry colors wherever the reference uses stone.",
+      "next_action": "Wait for Martin to review v0.3. No further work on the queue until the next authorization.",
       "test_plot_m": [
         0,
         0,
         6,
         5
       ],
-      "comparison": "/workspace/Review/comparisons/H1.jpg",
-      "order": 23
+      "comparison": "/workspace/Review_06/H1.jpg",
+      "order": 23,
+      "v03": {
+        "source": "batch/render.py",
+        "source_commit": "427f2533cdcf58b531b53152f059db68df9f51eb",
+        "render": "/workspace/staging/H1/v03/H1.png",
+        "blend": "/workspace/staging/H1/v03/H1.blend",
+        "validation": "/workspace/staging/H1/v03/validation.json",
+        "runtime_px": [
+          304,
+          216
+        ],
+        "bytes_rgba": 262656,
+        "anchor": [
+          18.9,
+          156.75
+        ],
+        "full_px": [
+          608,
+          432
+        ],
+        "full_anchor": [
+          37.8,
+          313.5
+        ],
+        "sha256": {
+          "H1.blend": "a991641370d7e868e7386576ec2293378985a174f34c25cf06040ec3bdbfbd38",
+          "H1.json": "4bbf9b1774f8c31913a826186591fc2911f9a6dc00b72867bc014772be81832a",
+          "H1.png": "3262a2c9c38ddc8f6ee2d6ca7c3e9e56f0ca134b0cdb2c1c4a8a4d1fb5bc46cc",
+          "zoom_100.png": "157bf3b20b6f3934a0d1138f447fc31151fb750e0bb96cd7a064b0620c0a1f92",
+          "zoom_25.png": "966a089fe80ba92286f342739b8df40e945f00db45ca2ac1e34efb6998562e8a",
+          "zoom_50.png": "90d99ab989e4ee673b91d78866bc8407ff83db2cb4b59be2a982b0a2c386d9b1"
+        },
+        "scene_audit": "/workspace/staging/H1/v03/scene_audit.json",
+        "reopened": true,
+        "changes": "Restored warm plaster and natural stone. Kept blue slate on the roof and canopy. Added one small side window beside the service door under the net.",
+        "owner_approval": "PENDING_OWNER_REVIEW",
+        "samples": 24
+      }
     },
     {
       "id": "H2",
@@ -9624,7 +9824,7 @@
   "gallery": "/workspace/Review/Velvet_Crown.html",
   "contact": "/workspace/Review/Contact.jpg",
   "archive_zip": "/workspace/Velvet_Crown_Complete.zip",
-  "working_revisions": 125,
+  "working_revisions": 130,
   "approved_new_assets": 38,
   "integrated_new_assets": 0,
   "approved_working_designs": [
@@ -9678,7 +9878,7 @@
     ],
     "revision": "v03",
     "gate": "Present these five revisions and await owner review.",
-    "status": "REVISION_REQUESTED",
+    "status": "PENDING_OWNER_REVIEW",
     "deferred_revisions": [
       "H2",
       "H3",
@@ -9698,7 +9898,10 @@
     "deferred_new_props": [
       "DEC-A2 A2-1 single post lantern",
       "DEC-A2 A2-1 wall-mounted lantern"
-    ]
+    ],
+    "gallery": "/workspace/Review_06/Velvet_Crown.html",
+    "comparison": "/workspace/Review_06/Srovnani.jpg",
+    "archive": "/workspace/Velvet_Crown_06.zip"
   },
   "review_history": [
     {

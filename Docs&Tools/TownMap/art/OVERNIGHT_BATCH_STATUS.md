@@ -20,6 +20,20 @@ were checked in run 51206252129 on a020ab6, artifact 17608898783.
 
 Martin restricted the next review to M2, R3, R4 and R5, followed by a mandatory pause. The later Harbour instruction reopened H4. The Clinic approval supersedes the earlier revision request. Keep the approved triple lamp. Two additional objects (a single post lantern and wall lantern) are deferred. All 57 v0.2 designs were reviewed, with 29 approved and 28 revisions requested. The ledger records the PNG and Blender file hashes, historical decisions and all 24 deferred corrections. Original gallery labels are historical.
 
+## Market, Lower Town and Harbour · v0.3 · PENDING_OWNER_REVIEW
+
+[Five comparisons](/workspace/Review_06/Srovnani.jpg) · [Interactive review](/workspace/Review_06/Velvet_Crown.html) · [Source and masters](/workspace/Velvet_Crown_06.zip)
+
+| Model | Runtime px | Local source | Changes and review points |
+|---|---|---|---|
+| [M5](/workspace/Review_06/M5.jpg) | 384 × 288 | `8ff9c2d` | Moved the entrance and turret to a chamfered corner. Used three compact turret panes, two upper side windows and one upper front window. The corner view shows both shop awnings at an angle. |
+| [M6](/workspace/Review_06/M6.jpg) | 392 × 288 | `8ff9c2d` | Reduced three upper windows per visible wall to two at 0.69 × 1.01 m. Added a timber gable and tiled side shelter. The hanging fruit partly merges with the roof shadow at quarter scale. |
+| [L1](/workspace/Review_06/L1.jpg) | 256 × 200 | `427f253` | Replaced two side windows with one centered 0.71 × 0.97 m shuttered opening. Added narrow entrance lights and a tiled canopy. The entrance canopy screens part of the small facade windows. |
+| [L3](/workspace/Review_06/L3.jpg) | 328 × 264 | `427f253` | Reduced the glazing, aligned the single windows on both side floors and shifted the arched entrance left of the bench. The shutter details soften at quarter scale. |
+| [H1](/workspace/Review_06/H1.jpg) | 304 × 216 | `427f253` | Restored warm plaster and natural stone. Kept blue slate on the roof and canopy. Added one small side window beside the service door under the net. The fishing net reads as a single rope at quarter scale. |
+
+The five local Blender 4.5.17 LTS scenes were reopened and checked at 24 samples in Cycles CPU with AgX. The gallery compares v0.2 with v0.3 and the registered panel, with 100%, 50% and 25% runtime previews. These are decorative houses on test plots. Map placement and production approval are outstanding. Pause until Martin responds. All 14 other corrections and both additional lamp objects remain deferred. The v0.2 decisions remain on their individual revision records.
+
 ## Upper Town and Market · v0.3 · APPROVED_WORKING_DESIGN
 
 [Five comparisons](/workspace/Review_05/Srovnani.jpg) · [Interactive review](/workspace/Review_05/Velvet_Crown.html) · [Source and masters](/workspace/Velvet_Crown_05.zip)
