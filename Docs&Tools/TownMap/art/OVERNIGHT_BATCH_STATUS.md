@@ -20,6 +20,24 @@ were checked in run 51206252129 on a020ab6, artifact 17608898783.
 
 Martin restricted the next review to M2, R3, R4 and R5, followed by a mandatory pause. The later Harbour instruction reopened H4. The Clinic approval supersedes the earlier revision request. Keep the approved triple lamp. Two additional objects (a single post lantern and wall lantern) are deferred. All 57 v0.2 designs were reviewed, with 29 approved and 28 revisions requested. The ledger records the PNG and Blender file hashes, historical decisions and all 24 deferred corrections. Original gallery labels are historical.
 
+## Production review 02 · Five houses · Awaiting Martin
+
+All 56 building designs are approved. Seven final renders are approved, including the two pilots and series 01. Five new renders are ready for review, leaving 44 to render. Do not start the next group until Martin reviews these five.
+
+| ID | Model | Revision | Master (px) | Runtime (px) | Runtime anchor (px) | RGBA bytes |
+|---|---|---|---:|---:|---:|---:|
+| R2 | Street House | 0.2 | 672 × 544 | 336 × 272 | (24.6, 198.35) | 365,568 |
+| R3 | City House | 0.4 | 768 × 592 | 384 × 296 | (23.85, 215.5) | 454,656 |
+| R4 | Terrace House | 0.4 | 736 × 560 | 368 × 280 | (23.65, 197.4) | 412,160 |
+| R5 | Corner House | 0.3 | 768 × 576 | 384 × 288 | (15.6, 204.95) | 442,368 |
+| U2 | Town Residence | 0.2 | 832 × 608 | 416 × 304 | (24.85, 212.2) | 505,856 |
+
+R3 retains 2.18 m centre spacing between side windows on both floors. R4 retains a single lower side window and two upper windows with three equal clear spans of 1.127 m. Checked on the final Blender meshes against the approved v0.4 measurements.
+
+Local Blender 4.5.17 LTS, Cycles CPU, AgX, 64 samples. Render script at `23263ec`, validator at `967a0cb`. Reopened scenes match their approved geometry, face materials, lighting and camera. Each 40 px/m master and 20 px/m runtime PNG uses straight alpha and retains its approved anchor. The five runtime sprites use 2,180,608 decoded RGBA bytes. These decorative houses use test footprints and have no ownership overlays. Map placement, occlusion and game integration remain untested.
+
+Review in `/workspace/Production_02/Velvet_Crown.html` with the original panels and preview scales. Bundle in `/workspace/Velvet_Crown_Production_02.zip`. It includes approved inputs, render sources, output scenes, PNGs, metadata, validation reports and checksums. Workspace storage only. No Actions artifact or Library upload.
+
 ## Production review 01 · Five houses · APPROVED
 
 All 56 building designs are approved. Golden Rose I and Temple retain their prior production approvals. Martin approved all five renders in series 01 on 2026-12-23 and authorized the next five. The archived bundle preserves the original review labels. The approval in the ledger supersedes them.
