@@ -443,3 +443,78 @@ def revise_civic(id,w,d,h,front,key,cloth):
     if id=='clinic':
         box(0,front-.41,4.42,2.47,.15,.13,pale)
         motif(0,front-1.12,5.99,'clinic',.88)
+
+
+def establishment(id,new,W,D):
+    k='rose' if id.startswith('golden') else id.split('_')[1]
+    tier=int(id[-1])
+    fine=tier==3 or k=='5'
+    pier=k=='3'
+    poor=k=='2'
+    m={'rose':pink,'2':oak,'3':blue if tier>1 else oak,'4':cream,'5':pale}[k]
+    if tier==3 and k in ('rose','4'):m=pale
+    cloth={'rose':wine,'2':red,'3':sea,'4':green,'5':plum}[k]
+    key={'rose':'rose' if tier==2 else 'azure','2':'worn' if tier<3 else 'green','3':'worn' if tier==1 else 'harbour','4':'rust' if tier<3 else 'green','5':'violet'}[k]
+    trim=pale if fine and not poor or tier==2 and k in ('rose','4') else beam
+    w,d=6.18+tier*.69,D-4.9+tier*.39
+    a,y=w/2,-d/2
+    h=5.56+tier*.49
+    deck=.49 if pier else .11
+    if pier:
+        for i in range(19):box(0,D*((i+.5)/19-.5),.11,W-.03,D/19-.029,.36,oak,'Deck')
+        for i in range(6):
+            x=(W-.51)*(i/5-.5)
+            cyl(x,-D/2+.24,.12,.17,1.04,beam)
+            cyl(x,-D/2+.24,.92,.19,.09,cream)
+    with local(z=deck):
+        body(w,d,h,m,trim)
+        gable_roof=not fine or poor
+        roof(0,0,h,w+.72,d+.72,1.93,key,0 if gable_roof else .71,gable_roof)
+        if gable_roof:
+            gable(0,y,h-.05,w,1.9,d,m)
+            for s in (-1,1):
+                rod((s*a,y-.14,h),(0,y-.14,h+1.93),.16,beam)
+                box(1.13*s,y-.12,h,.16,.17,1.32,beam,'Beams')
+        if tier==3 and k=='rose':
+            dome(0,0,h+.89,3.54,roofs['azure'][0])
+        if tier==3 and pier:
+            arch(0,y-.52,4.27,4.38,4.34,pale,.28,blue)
+        chimney(-a+.97,1.15,h+.48,2.13,stone if fine else ash)
+        if k=='5' or tier==3:
+            for x in (-2.32,2.32):dormer(x,y+.94,h+.44,key,m,1.16)
+        with local(-a,0,0,-pi/2):
+            for i in (-1,0,1):
+                x=i*d*.304
+                for z in (.87,3.87):
+                    window(x,0,z,1.31,1.59,beam,tier>=2 and not pier and z>2,fine,False,not(tier==1 and k!='5' and i!=0 and z>1))
+                if trim==beam:box(x-d*.153,-.09,.11,.17,.16,h-.08,beam,'Beams')
+            awning(0,0,3.12,d-.19,1.02,cream if tier==1 and not fine else cloth)
+            if tier>=2:balcony(0,0,3.32,d-.46,trim,.84)
+            if tier==1 and not fine:
+                cargo(1.63,-.58,.01,.81,True)
+                cargo(-1.83,-.61,.01,.81)
+        Z=.71 if tier==3 and k in ('rose','5','4') else .14
+        if Z>.3:steps(0,y-.04,3.68,4,pale,cloth)
+        door(0,y,Z,1.76,2.45,tier>=2 or fine,trim)
+        curtains(0,y-.35,Z,2.01,2.53,cloth if k!='4' else red)
+        for t in (-1,1):
+            box(t*a,y,.08,.28,.36,h-.04,trim,'Pillars')
+            window(t*(a-.94),y,.89,1.14,1.51,beam,False,fine)
+            window(t*(a-.94),y,3.97,1.24,1.66,beam,tier>1 and not pier,fine,False,tier>1 or k=='5')
+            lamp(t*1.52,y,2.34,47)
+            if tier>=2:
+                column(t*1.74,y-.68,.03,3.19,trim,.18)
+                if not pier:planter(t*(a-.59),y-1.11,0,1.14,[white] if k=='4' else shades)
+        if tier>=2:
+            balcony(0,y,3.37,w-.32,trim,.87)
+            window(0,y,3.9,1.82,1.81,beam,False,True)
+        elif not fine:awning(0,y,3.22,3.68,1.21,cream)
+        if k=='5' or tier==3 and not pier:pediment(0,y-.72,h-.12,4.32)
+        if tier<3 or poor:
+            banner(a-.65,y-1.09,5.51,k,cloth,1.11)
+        else:
+            ball(0,y-.93,6.43,1.15,gold,.19,1,'Medal')
+            ball(0,y-1.09,6.43,1.05,cloth,.17,1,'Medal')
+            motif(0,y-1.31,6.43,k,1.48)
+            for t in (-1,1):column(t*1.74,y-.63,3.34,h-3.5,pale,.17)
+        if new:revise_est(k,tier,w,d,h,key,cloth,trim)

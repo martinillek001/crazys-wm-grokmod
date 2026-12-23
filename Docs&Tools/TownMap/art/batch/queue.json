@@ -1,22 +1,37 @@
 [
   {
-    "group": 26,
-    "assets": "town_hall",
-    "revision": "v02"
+    "group": 40,
+    "assets": "golden_rose_tier_02 golden_rose_tier_03",
+    "revision": "v01"
   },
   {
-    "group": 27,
-    "assets": "clinic",
-    "revision": "v02"
+    "group": 42,
+    "assets": "brothel_2_tier_01 brothel_2_tier_02",
+    "revision": "v01"
   },
   {
-    "group": 28,
-    "assets": "studio",
-    "revision": "v02"
+    "group": 44,
+    "assets": "brothel_2_tier_03 brothel_3_tier_01",
+    "revision": "v01"
   },
   {
-    "group": 29,
-    "assets": "bank",
-    "revision": "v02"
+    "group": 46,
+    "assets": "brothel_3_tier_02 brothel_3_tier_03",
+    "revision": "v01"
+  },
+  {
+    "group": 48,
+    "assets": "brothel_4_tier_01 brothel_4_tier_02",
+    "revision": "v01"
+  },
+  {
+    "group": 50,
+    "assets": "brothel_4_tier_03 brothel_5_tier_01",
+    "revision": "v01"
+  },
+  {
+    "group": 52,
+    "assets": "brothel_5_tier_02 brothel_5_tier_03",
+    "revision": "v01"
   }
 ]
