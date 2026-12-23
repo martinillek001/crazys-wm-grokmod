@@ -20,7 +20,7 @@ were checked in run 51206252129 on a020ab6, artifact 17608898783.
 
 Martin restricted the next review to M2, R3, R4 and R5, followed by a mandatory pause. The later Harbour instruction reopened H4. The Clinic approval supersedes the earlier revision request. Keep the approved triple lamp. Two additional objects (a single post lantern and wall lantern) are deferred. All 57 v0.2 designs were reviewed, with 29 approved and 28 revisions requested. The ledger records the PNG and Blender file hashes, historical decisions and all 24 deferred corrections. Original gallery labels are historical.
 
-## Market, Lower Town and Harbour · v0.3 · PENDING_OWNER_REVIEW
+## Market, Lower Town and Harbour · v0.3 · APPROVED_WORKING_DESIGN
 
 [Five comparisons](/workspace/Review_06/Srovnani.jpg) · [Interactive review](/workspace/Review_06/Velvet_Crown.html) · [Source and masters](/workspace/Velvet_Crown_06.zip)
 
@@ -32,7 +32,7 @@ Martin restricted the next review to M2, R3, R4 and R5, followed by a mandatory 
 | [L3](/workspace/Review_06/L3.jpg) | 328 × 264 | `427f253` | Reduced the glazing, aligned the single windows on both side floors and shifted the arched entrance left of the bench. The shutter details soften at quarter scale. |
 | [H1](/workspace/Review_06/H1.jpg) | 304 × 216 | `427f253` | Restored warm plaster and natural stone. Kept blue slate on the roof and canopy. Added one small side window beside the service door under the net. The fishing net reads as a single rope at quarter scale. |
 
-The five local Blender 4.5.17 LTS scenes were reopened and checked at 24 samples in Cycles CPU with AgX. The gallery compares v0.2 with v0.3 and the registered panel, with 100%, 50% and 25% runtime previews. These are decorative houses on test plots. Map placement and production approval are outstanding. Pause until Martin responds. All 14 other corrections and both additional lamp objects remain deferred. The v0.2 decisions remain on their individual revision records.
+The five local Blender 4.5.17 LTS scenes were reopened and checked at 24 samples in Cycles CPU with AgX. The gallery compares v0.2 with v0.3 and the registered panel, with 100%, 50% and 25% runtime previews. These are decorative houses on test plots. Map placement and production approval are outstanding. Martin approved all five working designs and authorized H2, H3, H4, H5 and Theatre. The v0.2 decisions remain on their individual revision records.
 
 ## Upper Town and Market · v0.3 · APPROVED_WORKING_DESIGN
 

@@ -1,6 +1,6 @@
 # Velvet Crown — Town Art Bible v1.7
 
-Status: reference review complete; Golden Rose Tier I v0.2 production sprite and both ownership auras approved and archived; Temple v0.2 production approved and archived; 38 working designs approved, H4 reopened, M5 M6 L1 L3 H1 authorized for v0.3; not a game integration. Base game commit `bb3618d9fd577bfd70f588a31f3fcccd6f3b63a5`. Work on `art/town-redesign` only. No changes to master, src, Resources, game logic, layout, saves or tests. No merge without explicit owner approval.
+Status: reference review complete; Golden Rose Tier I v0.2 production sprite and both ownership auras approved and archived; Temple v0.2 production approved and archived; 43 working designs approved, H2 H3 H4 H5 and Theatre authorized for v0.3; not a game integration. Base game commit `bb3618d9fd577bfd70f588a31f3fcccd6f3b63a5`. Work on `art/town-redesign` only. No changes to master, src, Resources, game logic, layout, saves or tests. No merge without explicit owner approval.
 
 ## Documentation authority
 [PROJECT_INSTRUCTIONS.md](PROJECT_INSTRUCTIONS.md) is the project bootstrap; [WORKFLOW.md](WORKFLOW.md) defines autonomous technical execution, recovery, monitoring and archiving; this Art Bible remains authoritative for visual direction, technical art constraints and approval gates; [REFERENCE_REGISTER.md](REFERENCE_REGISTER.md) defines exact approved reference panels. Read all on resume.
@@ -73,3 +73,5 @@ He reopened H4 as part of H1–H5. Preserve the prior v0.2 files and decision hi
 2026-12-23 — Martin approved R3 and R4 at v0.4. Follow their compact glazing, deliberate spacing between frames and alignment across floors. Use cornices to divide tall blank bands. Preserve each reference silhouette and the details that identify the business. The next review covers U4, U5, M1, M3 and M4.
 
 2026-12-23 — Martin approved U4, U5, M1, M3 and M4 at v0.3. Reuse the compact honey glazing and distinct roof details where supported by the reference. For fishermen's houses keep slate colors on roof tiles and use warm plaster and natural stone for walls.
+
+2026-12-23 — Martin approved M5, M6, L1, L3 and H1 at v0.3. Use H1 as the Harbour precedent for reduced windows, warm masonry and slate. Preserve the differences between timber, natural stone and plaster on each registered panel.

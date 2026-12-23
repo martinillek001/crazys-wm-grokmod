@@ -790,7 +790,7 @@
         "No in-game placement or occlusion test.",
         "Decorative archetype footprint only. No fixed per-panel plot or gameplay function."
       ],
-      "next_action": "Deferred until the owner opens the next round. Reduce window size and excessive blue, restoring natural masonry colors wherever the reference uses stone.",
+      "next_action": "Reduce window size and excessive blue, restoring natural masonry colors wherever the reference uses stone.",
       "test_plot_m": [
         0,
         0,
@@ -2750,8 +2750,8 @@
         "sheet_sha256": "821836df6bfc1aa4db3ba4e07c956856dc2ca6d23fb49b92ec89c5d1952d7a71"
       },
       "layout": null,
-      "phase": "PENDING_OWNER_REVIEW",
-      "owner_approval": "PENDING_OWNER_REVIEW",
+      "phase": "APPROVED_WORKING_DESIGN",
+      "owner_approval": "APPROVED_WORKING_DESIGN",
       "v01": {
         "source": "batch/render.py",
         "render": "/workspace/staging/M5/v01/M5.png",
@@ -2851,7 +2851,7 @@
         "No in-game placement or occlusion test.",
         "Decorative archetype footprint only. No fixed per-panel plot or gameplay function."
       ],
-      "next_action": "Wait for Martin to review v0.3. No further work on the queue until the next authorization.",
+      "next_action": "Preserve v0.3. Production and placement review remain separate.",
       "test_plot_m": [
         0,
         0,
@@ -2894,8 +2894,15 @@
         "scene_audit": "/workspace/staging/M5/v03/scene_audit.json",
         "reopened": true,
         "changes": "Moved the entrance and turret to a chamfered corner. Used three compact turret panes, two upper side windows and one upper front window.",
-        "owner_approval": "PENDING_OWNER_REVIEW",
-        "samples": 24
+        "owner_approval": "APPROVED_WORKING_DESIGN",
+        "samples": 24,
+        "decision": {
+          "owner": "Martin",
+          "date": "2026-12-23",
+          "scope": "Working design v0.3",
+          "status": "APPROVED_WORKING_DESIGN",
+          "evidence": "Martin approved the full five-model review in chat."
+        }
       }
     },
     {
@@ -2922,8 +2929,8 @@
         "sheet_sha256": "821836df6bfc1aa4db3ba4e07c956856dc2ca6d23fb49b92ec89c5d1952d7a71"
       },
       "layout": null,
-      "phase": "PENDING_OWNER_REVIEW",
-      "owner_approval": "PENDING_OWNER_REVIEW",
+      "phase": "APPROVED_WORKING_DESIGN",
+      "owner_approval": "APPROVED_WORKING_DESIGN",
       "v01": {
         "source": "batch/render.py",
         "render": "/workspace/staging/M6/v01/M6.png",
@@ -3023,7 +3030,7 @@
         "No in-game placement or occlusion test.",
         "Decorative archetype footprint only. No fixed per-panel plot or gameplay function."
       ],
-      "next_action": "Wait for Martin to review v0.3. No further work on the queue until the next authorization.",
+      "next_action": "Preserve v0.3. Production and placement review remain separate.",
       "test_plot_m": [
         0,
         0,
@@ -3066,8 +3073,15 @@
         "scene_audit": "/workspace/staging/M6/v03/scene_audit.json",
         "reopened": true,
         "changes": "Reduced three upper windows per visible wall to two at 0.69 × 1.01 m. Added a timber gable and tiled side shelter.",
-        "owner_approval": "PENDING_OWNER_REVIEW",
-        "samples": 24
+        "owner_approval": "APPROVED_WORKING_DESIGN",
+        "samples": 24,
+        "decision": {
+          "owner": "Martin",
+          "date": "2026-12-23",
+          "scope": "Working design v0.3",
+          "status": "APPROVED_WORKING_DESIGN",
+          "evidence": "Martin approved the full five-model review in chat."
+        }
       }
     },
     {
@@ -3094,8 +3108,8 @@
         "sheet_sha256": "8dccebf94431b6d82f252d8266fc12230bfde461216056da2d7c5d3510e8cc42"
       },
       "layout": null,
-      "phase": "PENDING_OWNER_REVIEW",
-      "owner_approval": "PENDING_OWNER_REVIEW",
+      "phase": "APPROVED_WORKING_DESIGN",
+      "owner_approval": "APPROVED_WORKING_DESIGN",
       "v01": {
         "source": "batch/render.py",
         "render": "/workspace/staging/L1/v01/L1.png",
@@ -3195,7 +3209,7 @@
         "No in-game placement or occlusion test.",
         "Decorative archetype footprint only. No fixed per-panel plot or gameplay function."
       ],
-      "next_action": "Wait for Martin to review v0.3. No further work on the queue until the next authorization.",
+      "next_action": "Preserve v0.3. Production and placement review remain separate.",
       "test_plot_m": [
         0,
         0,
@@ -3238,8 +3252,15 @@
         "scene_audit": "/workspace/staging/L1/v03/scene_audit.json",
         "reopened": true,
         "changes": "Replaced two side windows with one centered 0.71 × 0.97 m shuttered opening. Added narrow entrance lights and a tiled canopy.",
-        "owner_approval": "PENDING_OWNER_REVIEW",
-        "samples": 24
+        "owner_approval": "APPROVED_WORKING_DESIGN",
+        "samples": 24,
+        "decision": {
+          "owner": "Martin",
+          "date": "2026-12-23",
+          "scope": "Working design v0.3",
+          "status": "APPROVED_WORKING_DESIGN",
+          "evidence": "Martin approved the full five-model review in chat."
+        }
       }
     },
     {
@@ -3398,8 +3419,8 @@
         "sheet_sha256": "8dccebf94431b6d82f252d8266fc12230bfde461216056da2d7c5d3510e8cc42"
       },
       "layout": null,
-      "phase": "PENDING_OWNER_REVIEW",
-      "owner_approval": "PENDING_OWNER_REVIEW",
+      "phase": "APPROVED_WORKING_DESIGN",
+      "owner_approval": "APPROVED_WORKING_DESIGN",
       "v01": {
         "source": "batch/render.py",
         "render": "/workspace/staging/L3/v01/L3.png",
@@ -3499,7 +3520,7 @@
         "No in-game placement or occlusion test.",
         "Decorative archetype footprint only. No fixed per-panel plot or gameplay function."
       ],
-      "next_action": "Wait for Martin to review v0.3. No further work on the queue until the next authorization.",
+      "next_action": "Preserve v0.3. Production and placement review remain separate.",
       "test_plot_m": [
         0,
         0,
@@ -3542,8 +3563,15 @@
         "scene_audit": "/workspace/staging/L3/v03/scene_audit.json",
         "reopened": true,
         "changes": "Reduced the glazing, aligned the single windows on both side floors and shifted the arched entrance left of the bench.",
-        "owner_approval": "PENDING_OWNER_REVIEW",
-        "samples": 24
+        "owner_approval": "APPROVED_WORKING_DESIGN",
+        "samples": 24,
+        "decision": {
+          "owner": "Martin",
+          "date": "2026-12-23",
+          "scope": "Working design v0.3",
+          "status": "APPROVED_WORKING_DESIGN",
+          "evidence": "Martin approved the full five-model review in chat."
+        }
       }
     },
     {
@@ -3702,8 +3730,8 @@
         "sheet_sha256": "8a6a7c5face27b9c2c214d1116cbedc52932f6068847100f5063e5e161add24a"
       },
       "layout": null,
-      "phase": "PENDING_OWNER_REVIEW",
-      "owner_approval": "PENDING_OWNER_REVIEW",
+      "phase": "APPROVED_WORKING_DESIGN",
+      "owner_approval": "APPROVED_WORKING_DESIGN",
       "v01": {
         "source": "batch/render.py",
         "render": "/workspace/staging/H1/v01/H1.png",
@@ -3803,7 +3831,7 @@
         "No in-game placement or occlusion test.",
         "Decorative archetype footprint only. No fixed per-panel plot or gameplay function."
       ],
-      "next_action": "Wait for Martin to review v0.3. No further work on the queue until the next authorization.",
+      "next_action": "Preserve v0.3. Production and placement review remain separate.",
       "test_plot_m": [
         0,
         0,
@@ -3846,8 +3874,15 @@
         "scene_audit": "/workspace/staging/H1/v03/scene_audit.json",
         "reopened": true,
         "changes": "Restored warm plaster and natural stone. Kept blue slate on the roof and canopy. Added one small side window beside the service door under the net.",
-        "owner_approval": "PENDING_OWNER_REVIEW",
-        "samples": 24
+        "owner_approval": "APPROVED_WORKING_DESIGN",
+        "samples": 24,
+        "decision": {
+          "owner": "Martin",
+          "date": "2026-12-23",
+          "scope": "Working design v0.3",
+          "status": "APPROVED_WORKING_DESIGN",
+          "evidence": "Martin approved the full five-model review in chat."
+        }
       }
     },
     {
@@ -3972,7 +4007,7 @@
         "No in-game placement or occlusion test.",
         "Decorative archetype footprint only. No fixed per-panel plot or gameplay function."
       ],
-      "next_action": "Deferred until the owner opens the next round. Reduce window size and excessive blue, restoring natural masonry colors wherever the reference uses stone.",
+      "next_action": "Reduce window size and excessive blue, restoring natural masonry colors wherever the reference uses stone.",
       "test_plot_m": [
         0,
         0,
@@ -4104,7 +4139,7 @@
         "No in-game placement or occlusion test.",
         "Decorative archetype footprint only. No fixed per-panel plot or gameplay function."
       ],
-      "next_action": "Deferred until the owner opens the next round. Reduce window size and excessive blue, restoring natural masonry colors wherever the reference uses stone.",
+      "next_action": "Reduce window size and excessive blue, restoring natural masonry colors wherever the reference uses stone.",
       "test_plot_m": [
         0,
         0,
@@ -4236,7 +4271,7 @@
         "No in-game placement or occlusion test.",
         "Decorative archetype footprint only. No fixed per-panel plot or gameplay function."
       ],
-      "next_action": "Deferred until the owner opens the next round. Reduce window size and excessive blue, restoring natural masonry colors wherever the reference uses stone.",
+      "next_action": "Reduce window size and excessive blue, restoring natural masonry colors wherever the reference uses stone.",
       "test_plot_m": [
         0,
         0,
@@ -4809,7 +4844,7 @@
         "The rooftop figures are schematic. Masks resemble a paired gold dot at quarter scale.",
         "No in-game placement or occlusion test."
       ],
-      "next_action": "Deferred until the owner opens the next round. Reduce window count and match the Theatre reference more closely.",
+      "next_action": "Reduce window count and match the Theatre reference more closely.",
       "comparison": "/workspace/Review/comparisons/studio.jpg",
       "order": 29
     },
@@ -9825,7 +9860,7 @@
   "contact": "/workspace/Review/Contact.jpg",
   "archive_zip": "/workspace/Velvet_Crown_Complete.zip",
   "working_revisions": 130,
-  "approved_new_assets": 38,
+  "approved_new_assets": 43,
   "integrated_new_assets": 0,
   "approved_working_designs": [
     "R1",
@@ -9865,26 +9900,26 @@
     "U5",
     "M1",
     "M3",
-    "M4"
+    "M4",
+    "M5",
+    "M6",
+    "L1",
+    "L3",
+    "H1"
   ],
   "review_round": {
     "date": "2026-12-23",
     "scope": [
-      "M5",
-      "M6",
-      "L1",
-      "L3",
-      "H1"
-    ],
-    "revision": "v03",
-    "gate": "Present these five revisions and await owner review.",
-    "status": "PENDING_OWNER_REVIEW",
-    "deferred_revisions": [
       "H2",
       "H3",
       "H4",
       "H5",
-      "studio",
+      "studio"
+    ],
+    "revision": "v03",
+    "gate": "Present these five revisions and await owner review.",
+    "status": "REVISION_REQUESTED",
+    "deferred_revisions": [
       "bank",
       "player_house",
       "shop",
@@ -9898,10 +9933,7 @@
     "deferred_new_props": [
       "DEC-A2 A2-1 single post lantern",
       "DEC-A2 A2-1 wall-mounted lantern"
-    ],
-    "gallery": "/workspace/Review_06/Velvet_Crown.html",
-    "comparison": "/workspace/Review_06/Srovnani.jpg",
-    "archive": "/workspace/Velvet_Crown_06.zip"
+    ]
   },
   "review_history": [
     {
@@ -10050,6 +10082,49 @@
         "M1",
         "M3",
         "M4"
+      ]
+    },
+    {
+      "date": "2026-12-23",
+      "scope": [
+        "M5",
+        "M6",
+        "L1",
+        "L3",
+        "H1"
+      ],
+      "revision": "v03",
+      "gate": "Owner authorized the next five corrections.",
+      "status": "REVIEWED",
+      "deferred_revisions": [
+        "H2",
+        "H3",
+        "H4",
+        "H5",
+        "studio",
+        "bank",
+        "player_house",
+        "shop",
+        "slave_market",
+        "golden_rose_tier_03",
+        "brothel_2_tier_03",
+        "brothel_3_tier_02",
+        "brothel_3_tier_03",
+        "flowering_tree"
+      ],
+      "deferred_new_props": [
+        "DEC-A2 A2-1 single post lantern",
+        "DEC-A2 A2-1 wall-mounted lantern"
+      ],
+      "gallery": "/workspace/Review_06/Velvet_Crown.html",
+      "comparison": "/workspace/Review_06/Srovnani.jpg",
+      "archive": "/workspace/Velvet_Crown_06.zip",
+      "approved": [
+        "M5",
+        "M6",
+        "L1",
+        "L3",
+        "H1"
       ]
     }
   ]
