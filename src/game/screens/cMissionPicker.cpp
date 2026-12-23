@@ -57,6 +57,7 @@ namespace {
                 {"Raid and earn", {{MISS_EXTORTION, "Acquire territory", "flag"},
                                    {MISS_PETYTHEFT, "Petty theft", "coins"},
                                    {MISS_GRANDTHEFT, "Grand theft", "gold"},
+                                   {MISS_HEIST, "Planned heist", "unlock"},
                                    {MISS_SABOTAGE, "Sabotage", "bolt"},
                                    {MISS_KIDNAPP, "Kidnapping", "girls"},
                                    {MISS_CATACOMBS, "Catacombs", "dungeon"}}},
@@ -133,6 +134,14 @@ std::string gang_mission_notes(int mission) {
                        ", and storm the brothel once its gangs are gone.";
             }
             return "They attack the rival with the most girls. Declare war on a rival on the town map to choose.";
+        case MISS_HEIST:
+        {
+            const auto crew = gangs.gangs_on_mission(MISS_HEIST);
+            const int target = gangs.heist().target();
+            return gangs.heist().status() + " (" + heist::target_text(target) + ". Its guards: " +
+                   heist::odds_text(crew, target) + ".) All gangs on this mission strike together. Plan it with the "
+                   "Plan heist button.";
+        }
         case MISS_CAPTUREGIRL:
         case MISS_KIDNAPP:
             return "They use nets to catch girls. You have " + std::to_string(gangs.GetNets()) + ".";

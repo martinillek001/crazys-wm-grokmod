@@ -395,6 +395,8 @@ namespace screens {
             int m_GirlsPercSlider_id = -1;
             int m_Gold_id            = -1;
             int m_HealPotDescription_id = -1;
+            int m_HeistBtn_id        = -1;
+            int m_HeistStatus_id     = -1;
             int m_HireArrow_id       = -1;
             int m_HireHeader_id      = -1;
             int m_HireHint_id        = -1;

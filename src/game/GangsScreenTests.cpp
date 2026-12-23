@@ -213,6 +213,7 @@ TEST_CASE("gangs: the mission list offers every mission once, grouped, with its 
     std::sort(missions.begin(), missions.end());
     std::vector<int> expected(GANG_MISSION_CHOICES);
     for (int i = 0; i < GANG_MISSION_CHOICES; ++i) expected[i] = i;
+    expected.push_back(MISS_HEIST);     // not among the missions of the W and S keys
     CHECK(missions == expected);
     CHECK(gang_mission_choice_name(MISS_EXTORTION) == "Acquire territory");
     CHECK(gang_mission_notes(MISS_EXTORTION).find("pays you every week") != std::string::npos);
@@ -327,8 +328,10 @@ TEST_CASE("gangs: opening the screen leaves the catacomb loot shares as they are
     sGangsUi ui;
     if (!ui.ok) return;
     auto& gangs = g_Game->gang_manager();
-    // a new game has no shares until it is first saved; showing the screen must not set them
-    CHECK(gangs.Gang_Gets_Girls() + gangs.Gang_Gets_Items() + gangs.Gang_Gets_Beast() == 0);
+    // a new game starts with a third of each
+    CHECK(gangs.Gang_Gets_Girls() == 33);
+    CHECK(gangs.Gang_Gets_Items() == 34);
+    CHECK(gangs.Gang_Gets_Beast() == 33);
     gangs.SetLootShares(30, 50);
     ui.screen->init(false);
     ui.screen->init(false);
@@ -336,4 +339,31 @@ TEST_CASE("gangs: opening the screen leaves the catacomb loot shares as they are
     CHECK(gangs.Gang_Gets_Items() == 50);
     CHECK(gangs.Gang_Gets_Beast() == 20);
     ui.save("gangs_loot");
+}
+
+TEST_CASE("gangs: the plan of a heist: the target and the order to strike") {
+    sGangsUi ui(1024, 768, "Default");
+    if (!ui.ok) return;
+    auto& plan = g_Game->gang_manager().heist();
+    g_Game->gang_manager().GetGang(0)->m_MissionID = MISS_HEIST;
+    ui.screen->init(false);
+    CHECK(gang_mission_notes(MISS_HEIST).find("merchant") != std::string::npos);
+    ui.save("gangs_heist");
+    auto pick = [&](int option) {
+        auto* button = ui.screen->GetWidget(ui.screen->heist_button_id());
+        ui.click(button->GetXPos() + button->GetWidth() / 2, button->GetYPos() + button->GetHeight() / 2);
+        REQUIRE(ui.top() != "Gangs");
+        if (option == 0) ui.save("gangs_heist_plan");
+        for (int i = 0; i <= option; ++i) ui.press(SDLK_DOWN);     // nothing is chosen at first
+        ui.press(SDLK_RETURN);
+        window_manager().UpdateCurrent();
+        CHECK(ui.top() == "Gangs");
+    };
+    pick(0);
+    CHECK(plan.strike_when_ready());
+    pick(3);
+    CHECK(plan.target() == 2);
+    pick(5);
+    CHECK(plan.target() == 2);
+    CHECK(plan.strike_when_ready());
 }

@@ -108,30 +108,33 @@ TEST_CASE("guests: the streets of a district have a limit of their own") {
     CHECK(customers.take_street_customers(districts::EDistrict::HARBOUR, true, 3) == 3);
 }
 
-TEST_CASE("court: the fine has a limit, and giving up a girl costs standings") {
+TEST_CASE("court: the fine has a limit, and the court takes a girl as well") {
     test_game::sHeadlessGame game;
     for (int i = 0; i < 8; ++i) g_Game->moneylender().week_end(0, 100000);
     CHECK(law::court_fine() == law::COURT_MAX_FINE);
 
-    auto loss = [&](int choice) {
-        auto& f = g_Game->factions();
-        const factions::EFaction all[] = {factions::EFaction::CHURCH, factions::EFaction::NOBILITY,
-                                          factions::EFaction::CITY_HALL};
-        std::array<int, 3> lost{};
-        for (int i = 0; i < 3; ++i) lost[i] = f.standing(all[i]);
-        const std::string text = law::sentence(choice);
-        for (int i = 0; i < 3; ++i) lost[i] = f.standing(all[i]) - lost[i];
-        CHECK((text.find("The whole town knows") != std::string::npos) == (choice == law::GIVE_GIRL));
-        return lost;
-    };
+    // without a slave there is only the fine
     g_Game->gold().misc_credit(100000);
-    const auto fine = loss(law::PAY_FINE);
+    long gold = g_Game->gold().ival();
+    CHECK(law::sentence(law::ACCEPT_SENTENCE).find("prison") == std::string::npos);
+    CHECK(g_Game->gold().ival() == gold - law::COURT_MAX_FINE);
+
     add_whore(*game.brothel);
     REQUIRE(law::scapegoat());
-    const auto girl = loss(law::GIVE_GIRL);
-    CHECK(girl[0] - fine[0] == law::SCAPEGOAT_CHURCH);
-    CHECK(girl[1] - fine[1] == law::SCAPEGOAT_NOBILITY);
-    CHECK(girl[2] - fine[2] == law::SCAPEGOAT_CITY_HALL);
+    const int girls = game.brothel->num_girls();
+    gold = g_Game->gold().ival();
+    CHECK(law::sentence(law::ACCEPT_SENTENCE).find("goes to prison") != std::string::npos);
+    CHECK(g_Game->gold().ival() == gold - law::COURT_MAX_FINE);
+    CHECK(game.brothel->num_girls() == girls - 1);
+
+    // a judge who takes the bribe takes no girl; one who does not takes her on top of everything else
+    for (int i = 0; i < 20; ++i) {
+        g_Game->gold().misc_credit(100000);
+        add_whore(*game.brothel);
+        const int before = game.brothel->num_girls();
+        const bool saved = law::sentence(law::BRIBE_JUDGE).find("finds no evidence") != std::string::npos;
+        CHECK(game.brothel->num_girls() == (saved ? before : before - 1));
+    }
 }
 
 TEST_CASE("slave market: in the first four weeks a beginner always finds a girl worth her price") {

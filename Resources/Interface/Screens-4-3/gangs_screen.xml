@@ -76,5 +76,9 @@
 <Text       Name="GangGetsItems"        Text=""                             XPos="860"      YPos="570"      Width="68"      Height="18" FontSize="10"  Color="TextInfoColor" />
 <Text       Name="GangGetsBeast"        Text=""                             XPos="928"      YPos="570"      Width="69"      Height="18" FontSize="10"  Color="TextGainColor" />
 
+<!-- the planned heist: the target and the order to strike -->
+<Button     Name="HeistButton"          Label="Plan heist" Icon="unlock" Style="secondary"                  XPos="792"      YPos="598"      Width="120"     Height="28" Tooltip="Plan heist" TooltipText="Pick what the gangs on the mission Planned heist will rob, and say when they strike."/>
+<Text       Name="HeistStatus"          Text=""                             XPos="792"      YPos="630"      Width="205"     Height="56" FontSize="10"  />
+
 <Button     Name="BackButton"           Label="Back" Icon="back" Style="secondary"                        XPos="847"      YPos="690"      Width="150"     Height="40"     Transparency="true"  PushWindow="<back>" />
 </Screen>

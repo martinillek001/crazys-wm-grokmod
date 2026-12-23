@@ -422,6 +422,7 @@ enum Gang_Missions{
     MISS_SERVICE,                            // men will do community service - `J` added for .06.02.41
     MISS_DUNGEON,                            // men will help break girls in the dungeon
     MISS_CAPTURE_RIVAL_GIRL,                // stage 5c: men take a girl from a rival's house (sGang::m_TargetGirl)
+    MISS_HEIST,                                // the gangs scout a target and rob it together (Heist.h)
     MISS_COUNT
 };
 

@@ -44,6 +44,9 @@
 #include "Takeover.h"
 #include "Fear.h"
 #include "Church.h"
+#include "Establishment.h"
+#include "jobs/cJobManager.h"
+#include "jobs/IGenericJob.h"
 
 
 namespace settings {
@@ -175,17 +178,41 @@ cMissionKidnap::cMissionKidnap() : IGangMission("Kidnapping", true, true)
 
 }
 
+int cMissionKidnap::girls_seen(const sGang& gang)
+{
+    return GIRLS_A_WEEK + gang.intelligence() / INTELLIGENCE_PER_GIRL + gang.m_SearchWeeks;
+}
+
 bool cMissionKidnap::execute_mission(sGang& gang, std::stringstream& ss)
 {
     ss << "Gang   " << gang.name() << "   is kidnapping girls.\n \n";
 
-    if (g_Dice.percent(std::min(75, gang.intelligence())))    // chance to find a girl to kidnap
-    {
+    // a girl like any other is not worth the trouble, unless a task of the player asks for numbers
+    const auto* objective = g_Game->get_objective();
+    const int wanted = objective && objective->m_Objective == OBJECTIVE_KIDNAPXGIRLS ? 0 : GRADE;
+    const auto& whore = *g_Game->job_manager().get_job(JOB_WHOREBROTHEL);
+    std::shared_ptr<sGirl> best;
+    double best_value = 0;
+    for (int i = girls_seen(gang); i > 0; --i) {
         auto girl = g_Game->CreateRandomGirl(SpawnReason::KIDNAPPED);
-        if (girl != nullptr)
-        {
-            return kidnap(gang, ss, std::move(girl));
+        if (!girl) continue;
+        const double value = whore.GetPerformance(*girl, true);
+        if (!best || value > best_value) {
+            best = std::move(girl);
+            best_value = value;
         }
+    }
+    ++gang.m_SearchWeeks;
+    if (best && establishment::grade_of(best_value) >= wanted) {
+        gang.m_SearchWeeks = 0;
+        return kidnap(gang, ss, std::move(best));
+    }
+    if (best) {
+        ss << "The best girl they saw is a " << establishment::grade_letter(establishment::grade_of(best_value))
+           << ", not good enough to be worth the risk. They have been looking for " << gang.m_SearchWeeks
+           << (gang.m_SearchWeeks == 1 ? " week" : " weeks") << " and know the streets better every week.";
+        gang.AddMessage(ss.str());
+        return false;
     }
     ss << "They failed to find any girls to kidnap.";
     gang.AddMessage(ss.str());
@@ -1492,4 +1519,16 @@ cMissionGuarding::cMissionGuarding() : IGangMission("Guarding", false, false)
 cMissionSpyGirls::cMissionSpyGirls() : IGangMission("Spy Girls", false, false)
 {
 
+}
+
+cMissionHeist::cMissionHeist() : IGangMission("Heist", true, false)
+{
+}
+
+bool cMissionHeist::execute_mission(sGang& gang, std::stringstream&)
+{
+    if (gang_manager().heist().strikes_this_week()) return true;
+    if (gang.m_Num < sGang::max_members()) m_Recruiting.run(gang);
+    else m_Training.run(gang);
+    return true;
 }

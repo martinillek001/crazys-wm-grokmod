@@ -9,13 +9,12 @@ function Court()
             "the whip. The town has had enough of it.\"")
     Dialog("The judge looks at you over his spectacles. \"The fine is " .. fine .. " gold. Unless you have " ..
             "something else to offer the court.\"")
-    local options = { "\"I will pay the fine of " .. fine .. " gold.\"" }
-    local actions = { 0 }
+    local accept = "\"I accept the sentence.\" (you pay " .. fine .. " gold"
     if scapegoat ~= "" then
-        table.insert(options, "\"It was " .. scapegoat .. ". Take her.\" (she goes to prison; the " ..
-                "church, the nobility and the city hall will think less of you)")
-        table.insert(actions, 1)
+        accept = accept .. ", and " .. scapegoat .. " goes to prison"
     end
+    local options = { accept .. ")" }
+    local actions = { 0 }
     table.insert(options, "Slip the judge " .. math.floor(fine / 2) .. " gold (" .. chance .. "% he looks away)")
     table.insert(actions, 2)
     local choice = ChoiceBox("", table.unpack(options))

@@ -129,8 +129,9 @@ TEST_CASE("brothel class: no poor customer comes to a salon, and the customers c
             salon[1], " middle class, ", salon[2], " poor");
     CHECK(salon[2] == 0);
     CHECK(salon[0] > 1000);
-    CHECK(dive[2] > 1200);
-    CHECK(dive[0] < 300);
+    // a dive in the town's richest week expects 1200 poor and 300 rich, so the limits leave room for chance
+    CHECK(dive[2] > 1100);
+    CHECK(dive[0] < 400);
 }
 
 TEST_CASE("brothel class: a better house pays more for a girl of its grade, a quarter less for each grade below") {
@@ -253,7 +254,7 @@ TEST_CASE("brothel class: a conviction drops the brothel of the highest class a 
     cPlayer& player = g_Game->player();
     player.suspicion(90 - player.suspicion());
     set_gold(100000);
-    const std::string sentence = law::sentence(law::PAY_FINE);
+    const std::string sentence = law::sentence(law::ACCEPT_SENTENCE);
     CHECK(sentence.find("court convicted") != std::string::npos);
     const int dives = (game.brothel->brothel_class() == EClass::DIVE) + (second.brothel_class() == EClass::DIVE);
     CHECK(dives == 1);

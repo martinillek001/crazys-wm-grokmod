@@ -359,34 +359,31 @@ int judge_bribe_chance() {
     return factions::judge_bribe_chance(g_Game->factions().standing(factions::EFaction::CITY_HALL));
 }
 
+namespace {
+    /// The court takes the scapegoat from the convicted player. Returns what happened, or nothing if he has no slave.
+    std::string take_scapegoat() {
+        sGirl* girl = scapegoat();
+        if (!girl) return "";
+        auto taken = girl->m_Building->remove_girl(girl);
+        if (!taken) return "";
+        if (taken->is_illegal_slave()) {
+            // the court does not give a girl without papers back as a slave; stage 3b: she tells what was done to her
+            testify(*taken);
+            taken->remove_status(STATUS_SLAVE);
+            forget_brand(*taken);
+        }
+        taken->m_DayJob = taken->m_NightJob = JOB_RESTING;
+        const std::string name = taken->FullName();
+        g_Game->GetPrison().AddGirl(std::move(taken));
+        return " The court also takes " + name + " from you: she goes to prison. You can buy her out there later.";
+    }
+}
+
 std::string sentence(int choice) {
     std::stringstream ss;
     const long fine = court_fine();
-    sGirl* girl = choice == GIVE_GIRL ? scapegoat() : nullptr;
     bool convicted = true;
-    if (choice == GIVE_GIRL && girl) {
-        // she takes the blame and goes to prison, from where you can buy her out later
-        ss << girl->FullName() << " takes the blame and goes to prison. You can buy her out there later.";
-        auto taken = girl->m_Building->remove_girl(girl);
-        if (taken) {
-            if (taken->is_illegal_slave()) {
-                // the court does not give a girl without papers back as a slave; stage 3b: she tells what was done
-                // to her
-                testify(*taken);
-                taken->remove_status(STATUS_SLAVE);
-                forget_brand(*taken);
-            }
-            taken->m_DayJob = taken->m_NightJob = JOB_RESTING;
-            g_Game->GetPrison().AddGirl(std::move(taken));
-        }
-        auto& f = g_Game->factions();
-        const std::string reason = "a girl took the blame for you";
-        f.change(factions::EFaction::CHURCH, SCAPEGOAT_CHURCH, reason);
-        f.change(factions::EFaction::NOBILITY, SCAPEGOAT_NOBILITY, reason);
-        f.change(factions::EFaction::CITY_HALL, SCAPEGOAT_CITY_HALL, reason);
-        ss << " The whole town knows whose crimes she pays for: the church, the nobility and the city hall hold it "
-              "against you.";
-    } else if (choice == BRIBE_JUDGE) {
+    if (choice == BRIBE_JUDGE) {
         const long bribe = fine / 2;
         g_Game->gold().fines(bribe);
         if (g_Dice.percent(judge_bribe_chance())) {
@@ -410,6 +407,7 @@ std::string sentence(int choice) {
         g_Game->gold().fines(fine);
         ss << "You pay the court's fine of " << fine << " gold.";
     }
+    if (convicted) ss << take_scapegoat();
     // stage R2: the nobility does not come to a house the court convicted
     if (convicted) {
         const std::string fall = establishment::court_sentence();

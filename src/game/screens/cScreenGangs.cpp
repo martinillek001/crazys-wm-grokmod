@@ -19,6 +19,7 @@
 
 #include "cScreenGangs.h"
 #include <algorithm>
+#include <cctype>
 #include "interface/cWindowManager.h"
 #include "interface/CGraphics.h"
 #include "widgets/IListBox.h"
@@ -78,6 +79,8 @@ void cScreenGangs::setup_callbacks()
     SetButtonCallback(m_GangHireBtn_id, [this]() {
         hire_recruitable();
     });
+
+    SetButtonCallback(m_HeistBtn_id, [this]() { plan_heist(); });
 
     SetButtonCallback(m_WeaponUpBtn_id, [this]() {
         ForAllSelectedItems(m_GangList_id, [&](int selection) {
@@ -190,6 +193,7 @@ void cScreenGangs::init(bool back)
     DisableWidget(m_AutoBuyHealToggle_id, potions < 1);
 
     update_cost_and_gold();
+    EditTextItem(gangs.heist().status(), m_HeistStatus_id);
 
     ClearListBox(m_GangList_id);
     int num = 0;
@@ -335,6 +339,33 @@ void cScreenGangs::set_mission(const std::vector<int>& rows, int mission)
     init(false);
 }
 
+void cScreenGangs::plan_heist()
+{
+    auto& gangs = g_Game->gang_manager();
+    const auto crew = gangs.gangs_on_mission(MISS_HEIST);
+    std::vector<std::string> options;
+    options.emplace_back(gangs.heist().strike_when_ready() ? "Hold the strike until I say so"
+                                                           : "Strike as soon as the target is scouted");
+    for (int i = 0; i < heist::NUM_TARGETS; ++i) {
+        std::string name = heist::target(i).Name;
+        name[0] = (char)std::toupper((unsigned char)name[0]);
+        std::string text = name + ": " + heist::target_text(i);
+        if (!crew.empty()) text += " (" + heist::odds_text(crew, i) + ")";
+        options.push_back(std::move(text));
+    }
+    options.emplace_back("Change nothing");
+    std::string question = gangs.heist().status() + "\n" +
+            (crew.empty() ? std::string("No gang is on the heist yet: send some with the mission Planned heist.")
+                          : std::to_string(crew.size()) + (crew.size() == 1 ? " gang is" : " gangs are") + " on it.") +
+            " A new target must be scouted from the start.";
+    input_choice(std::move(question), std::move(options), [this](int choice) {
+        auto& plan = g_Game->gang_manager().heist();
+        if (choice == 0) plan.strike_when_ready(!plan.strike_when_ready());
+        else if (choice >= 1 && choice <= heist::NUM_TARGETS) plan.target(choice - 1);
+        init(false);
+    });
+}
+
 void cScreenGangs::open_mission_picker(int row)
 {
     std::vector<int> rows = selected_gangs();
@@ -445,8 +476,6 @@ void cScreenGangs::draw_loot_bar()
     if (r.w <= 0 || r.h <= 0) return;
     auto& gangs = g_Game->gang_manager();
     gfx.FillRect(r, kit_color::TRACK);
-    // before the first save of a new game no shares are set yet: an empty bar, like the labels say
-    if (gangs.Gang_Gets_Girls() + gangs.Gang_Gets_Items() + gangs.Gang_Gets_Beast() <= 0) return;
     const int girls = r.w * gangs.Gang_Gets_Girls() / 100;
     const int items = r.w * (gangs.Gang_Gets_Girls() + gangs.Gang_Gets_Items()) / 100 - girls;
     gfx.FillRect(SDL_Rect{r.x, r.y, girls, r.h}, kit_color::BRASS);

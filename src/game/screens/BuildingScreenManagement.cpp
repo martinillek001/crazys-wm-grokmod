@@ -542,9 +542,9 @@ void IBuildingScreenManagement::fire_girls() {
     }
 
     if(!slave_girls.empty()) {
-        int price = 0;
+        int price = 0, sold = 0;
         for(auto& girl : slave_girls) {
-            price += g_Game->tariff().slave_sell_price(*girl);
+            price += g_Game->tariff().slave_sale_price(*girl, sold++);
         }
         if(slave_girls.size() == 1) {
             options.push_back("Sell " + slave_girls.front()->FullName());

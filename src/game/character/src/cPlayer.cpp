@@ -52,6 +52,7 @@ void cPlayer::SetToZero()
     m_CustomerFear = m_Disposition = m_Suspicion = 0;
     m_WinGame = false;
     m_Crimes = sCrimes{};
+    m_SlavesSold = 0;
 }
 
 tinyxml2::XMLElement& cPlayer::SavePlayerXML(tinyxml2::XMLElement& elRoot)
@@ -79,6 +80,7 @@ tinyxml2::XMLElement& cPlayer::SavePlayerXML(tinyxml2::XMLElement& elRoot)
     }
     if (m_Crimes.MurderWeek >= 0) elPlayer.SetAttribute("MurderWeek", m_Crimes.MurderWeek);
     if (m_Crimes.TestimonyWeek >= 0) elPlayer.SetAttribute("TestimonyWeek", m_Crimes.TestimonyWeek);
+    if (m_SlavesSold > 0) elPlayer.SetAttribute("SlavesSold", m_SlavesSold);
     return elPlayer;
 }
 
@@ -106,6 +108,7 @@ bool cPlayer::LoadPlayerXML(const tinyxml2::XMLElement* Player)
     m_Crimes.SlaveCruelty = Player->IntAttribute("SlaveCruelty", 0);
     m_Crimes.MurderWeek = Player->IntAttribute("MurderWeek", -1000);
     m_Crimes.TestimonyWeek = Player->IntAttribute("TestimonyWeek", -1000);
+    m_SlavesSold = std::max(0, Player->IntAttribute("SlavesSold", 0));
     return true;
 }
 

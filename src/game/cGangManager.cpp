@@ -29,8 +29,14 @@ namespace settings {
     extern const char* GANG_MAX_RIVAL_SKILL;
 }
 
+namespace {
+    // what gangs look for in the catacombs until the player moves the sliders, in percent; the rest is beasts
+    constexpr int DEFAULT_LOOT_GIRLS = 33;
+    constexpr int DEFAULT_LOOT_ITEMS = 34;
+}
+
 cGangManager::cGangManager() {
-    m_Gang_Gets_Girls = m_Gang_Gets_Items = m_Gang_Gets_Beast = 0;
+    SetLootShares(DEFAULT_LOOT_GIRLS, DEFAULT_LOOT_ITEMS);
 
     // load gang names
     std::ifstream in;
@@ -61,6 +67,7 @@ cGangManager::cGangManager() {
     m_Missions[MISS_SERVICE] = std::make_unique<cMissionService>();
     m_Missions[MISS_DUNGEON] = nullptr;
     m_Missions[MISS_CAPTURE_RIVAL_GIRL] = std::make_unique<cMissionCaptureRivalGirl>();
+    m_Missions[MISS_HEIST] = std::make_unique<cMissionHeist>();
 }
 
 cGangManager::~cGangManager() = default;
@@ -101,6 +108,7 @@ bool cGangManager::LoadGangsXML(const tinyxml2::XMLElement* pGangManager)
     }
     m_ExtortionTarget = districts::DEFAULT_TARGET;
     if (const char* target = pGangManager->Attribute("ExtortIn")) districts::by_key(target, m_ExtortionTarget);
+    m_Heist.load(*pGangManager);
     pGangManager->QueryIntAttribute("NumHealingPotions", &m_NumHealingPotions);
     pGangManager->QueryIntAttribute("NumNets", &m_NumNets);
     pGangManager->QueryIntAttribute("KeepHealStocked", &m_KeepHealStocked);
@@ -110,12 +118,9 @@ bool cGangManager::LoadGangsXML(const tinyxml2::XMLElement* pGangManager)
     pGangManager->QueryIntAttribute("Gang_Gets_Girls", &m_Gang_Gets_Girls);
     pGangManager->QueryIntAttribute("Gang_Gets_Items", &m_Gang_Gets_Items);
     pGangManager->QueryIntAttribute("Gang_Gets_Beast", &m_Gang_Gets_Beast);
-    if ((m_Gang_Gets_Girls == 0 && m_Gang_Gets_Items == 0 && m_Gang_Gets_Beast == 0) ||
-    m_Gang_Gets_Girls + m_Gang_Gets_Items + m_Gang_Gets_Beast != 100)
+    if (m_Gang_Gets_Girls + m_Gang_Gets_Items + m_Gang_Gets_Beast != 100)
     {
-        m_Gang_Gets_Items = 34;
-        m_Gang_Gets_Beast = 33;
-        m_Gang_Gets_Girls = 33;
+        SetLootShares(DEFAULT_LOOT_GIRLS, DEFAULT_LOOT_ITEMS);
     }
 
     return true;
@@ -138,19 +143,13 @@ tinyxml2::XMLElement& cGangManager::SaveGangsXML(tinyxml2::XMLElement& elRoot)
 
     districts::save_counts(elGangManager, "Businesses-", m_Businesses);
     elGangManager.SetAttribute("ExtortIn", districts::key(m_ExtortionTarget));
+    m_Heist.save(elGangManager);
     elGangManager.SetAttribute("NumHealingPotions", m_NumHealingPotions);
     elGangManager.SetAttribute("NumNets", m_NumNets);
     elGangManager.SetAttribute("KeepHealStocked", m_KeepHealStocked);
     elGangManager.SetAttribute("KeepNetsStocked", m_KeepNetsStocked);
 
     // `J` added for .06.01.10
-    if (m_Gang_Gets_Girls == 0 && m_Gang_Gets_Items == 0 && m_Gang_Gets_Beast == 0)
-    {
-        m_Gang_Gets_Items = 34;
-        m_Gang_Gets_Beast = 33;
-        m_Gang_Gets_Girls = 33;
-
-    }
     elGangManager.SetAttribute("Gang_Gets_Girls", m_Gang_Gets_Girls);
     elGangManager.SetAttribute("Gang_Gets_Items", m_Gang_Gets_Items);
     elGangManager.SetAttribute("Gang_Gets_Beast", m_Gang_Gets_Beast);
@@ -361,6 +360,7 @@ void cGangManager::UpdateGangs()
             case MISS_RECRUIT:
             case MISS_SERVICE:
             case MISS_CAPTURE_RIVAL_GIRL:
+            case MISS_HEIST:
                 m_Missions[currentGang->m_MissionID]->run(*currentGang);
                 break;
             default: {
@@ -372,6 +372,11 @@ void cGangManager::UpdateGangs()
                 break;
         }
     }
+
+    // the gangs on the heist go on together
+    std::vector<sGang*> crew;
+    for (sGang* gang : gangs_on_mission(MISS_HEIST)) if (gang->m_Num > 0) crew.push_back(gang);
+    m_Heist.week(crew);
 
     // remove lost gangs
     erase_if(m_PlayersGangs,  [this](auto& gang) { return this->losegang(*gang); });
@@ -556,6 +561,7 @@ bool cGangManager::losegang(const sGang& gang)
             case MISS_RECRUIT:          ss << "recruiting?";                            break;
             case MISS_SERVICE:          ss << "helping the community.";                 break;
             case MISS_CAPTURE_RIVAL_GIRL: ss << "trying to take a girl from a rival.";  break;
+            case MISS_HEIST:            ss << "on a heist.";                            break;
             default:                    ss << "on a mission.";                          break;
         }
         g_Game->push_message(ss.str(), COLOR_WARNING);
@@ -706,6 +712,7 @@ void cGangManager::SetMission(sGang& gang, int mission_id)
     gang.m_TargetGirl = 0;
     gang.m_TargetLot.clear();
     gang.m_TargetName.clear();
+    gang.m_SearchWeeks = 0;
 }
 
 void cGangManager::SendForGirl(sGang& gang, const std::string& lot, std::uint64_t girl_id, const std::string& name)

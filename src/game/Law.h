@@ -152,17 +152,13 @@ namespace law {
     /// ...and at most this much (Martin, 22 December: a rich player's fine grew until only a sacrifice made sense);
     /// a death makes it `DEATH_FINE_PERCENT` percent of that
     constexpr long COURT_MAX_FINE = 25000;
-    /// The town knows that a girl went to prison for what the player did: these standings fall on top of the sentence.
-    constexpr int SCAPEGOAT_CHURCH = -15;
-    constexpr int SCAPEGOAT_NOBILITY = -10;
-    constexpr int SCAPEGOAT_CITY_HALL = -5;
     /// a bribed judge looks away with this chance, plus half the city hall's standing (stage 3b; 5% to 95%)
     constexpr int JUDGE_BRIBE_CHANCE = 50;
     /// when the bribe fails, the court closes your biggest brothel for this many weeks
     constexpr int COURT_CLOSED_WEEKS = 2;
     /// after the court, the guard leaves you alone for a while
     constexpr int AFTER_COURT_SUSPICION = 20;
-    enum ECourtChoice { PAY_FINE = 0, GIVE_GIRL = 1, BRIBE_JUDGE = 2 };
+    enum ECourtChoice { ACCEPT_SENTENCE = 0, BRIBE_JUDGE = 2 };
 
     // --- the rivals ---------------------------------------------------------------------------------------------
     /// The rivals leave the player alone until this week, and also for 4 weeks after his first gang; from week 26
@@ -278,13 +274,13 @@ namespace law {
     /// The court's fine for the player: `COURT_FINE_WEEKS` times the average weekly profit, at least `COURT_MIN_FINE`;
     /// with evidence of a death, `DEATH_FINE_PERCENT` of that.
     long court_fine();
-    /// The girl the player may give up to the court: his dearest slave without papers, or else his dearest slave.
+    /// The girl the court takes from a convicted player, on top of the fine: his dearest slave without papers, or else his dearest slave.
     sGirl* scapegoat();
     /// The chance that a bribed judge looks away, in percent.
     int judge_bribe_chance();
-    /// The court's sentence, as the player chose: pays the fine, gives up the scapegoat (she goes to prison) or
-    /// bribes the judge (half the fine; when it fails, the full fine as well and the biggest brothel is closed for
-    /// two weeks). The suspicion falls to `AFTER_COURT_SUSPICION`. Returns what happened, for the player.
+    /// The court's sentence, as the player chose: he accepts it (the fine, and the court takes the `scapegoat`, who
+    /// goes to prison) or bribes the judge (half the fine; when it fails, the full sentence as well and the biggest
+    /// brothel is closed for two weeks). The suspicion falls to `AFTER_COURT_SUSPICION`. Returns what happened, for the player.
     std::string sentence(int choice);
 
     /// Explains the suspicion for the office: the raid chance, what raised the suspicion lately and what bribes do.
