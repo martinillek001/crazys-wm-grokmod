@@ -598,7 +598,8 @@ def build(id,new,W,D,revised=False):
         residence()
         return
     if revised and id=="bank":
-        bank_hall(W,D)
+        with local(0,.63):
+            bank_hall(W,D)
         return
     if revised and id=="studio":
         # Reserve a paved margin in front of the bottom step and street lamps.
@@ -895,7 +896,7 @@ def bank_hall(W,D):
         box(x,front-1.07,.11,1.56,1.49,1.31,stone,'Pillars')
         for z in (.12,1.33):box(x,front-1.07,z,1.77,1.63,.19,pale,'Pillars')
         box(x,front-1.83,.48,.97,.09,.63,pale,'Carving')
-        with local(x,front-.91,1.52,scale=1.46):
+        with local(x,front-.57,1.52,scale=1.46):
             lion(0,0,0,gold)
             for k in (-1,1):
                 ball(k*.17,-.667,.992,.048,dark,name='Carving')
