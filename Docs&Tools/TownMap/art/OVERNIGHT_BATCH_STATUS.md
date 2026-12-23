@@ -20,7 +20,7 @@ were checked in run 51206252129 on a020ab6, artifact 17608898783.
 
 Martin restricted the next review to M2, R3, R4 and R5, followed by a mandatory pause. The later Harbour instruction reopened H4. The Clinic approval supersedes the earlier revision request. Keep the approved triple lamp. Two additional objects (a single post lantern and wall lantern) are deferred. All 57 v0.2 designs were reviewed, with 29 approved and 28 revisions requested. The ledger records the PNG and Blender file hashes, historical decisions and all 24 deferred corrections. Original gallery labels are historical.
 
-## Harbour and Theatre · v0.3 · PENDING_OWNER_REVIEW
+## Harbour and Theatre · v0.3 · APPROVED_WORKING_DESIGN
 
 [Five comparisons](/workspace/Review_07/Srovnani.jpg) · [Interactive review](/workspace/Review_07/Velvet_Crown.html) · [Source and masters](/workspace/Velvet_Crown_07.zip)
 
@@ -32,7 +32,7 @@ Martin restricted the next review to M2, R3, R4 and R5, followed by a mandatory 
 | [H5](/workspace/Review_07/H5.jpg) | 424 × 312 | `c318ca5` | Built three stone arches to carry the upper gallery. Reduced the windows and hung a strip of sailcloth on the side wall. Sash count 13 → 10. The upper gallery shades the arcade below. |
 | [studio](/workspace/Review_07/studio.jpg) | 768 × 512 | `bbc9ba6` | Replaced front glazing with two performer standards. Kept two smaller arched windows on each side. Rebuilt the portico, masks, columns and stage curtains. Moved the building back 0.84 m so every mesh fits the original lot. Sash count 17 → 4. At quarter scale the expressions on the masks are difficult to distinguish. |
 
-The five local Blender 4.5.17 LTS scenes were reopened and checked at 24 samples in Cycles CPU with AgX. The gallery compares v0.2 with v0.3 and the registered panel, with 100%, 50% and 25% runtime previews. Four decorative houses use test footprints. The Theatre uses its registered studio plot with both ownership overlays. Window counts include dormers and both sides of the Theatre, excluding door fanlights. Map placement and production approval are outstanding. Pause until Martin responds. All nine other corrections and both additional lamp objects remain deferred. The v0.2 decisions remain on their individual revision records.
+The five local Blender 4.5.17 LTS scenes were reopened and checked at 24 samples in Cycles CPU with AgX. The gallery compares v0.2 with v0.3 and the registered panel, with 100%, 50% and 25% runtime previews. Four decorative houses use test footprints. The Theatre uses its registered studio plot with both ownership overlays. Window counts include dormers and both sides of the Theatre, excluding door fanlights. Map placement and production approval are outstanding. Martin approved all five working designs and authorized Bank, Player House, Shop, Slave Market and Golden Rose III. The v0.2 decisions remain on their individual revision records.
 
 ## Market, Lower Town and Harbour · v0.3 · APPROVED_WORKING_DESIGN
 
