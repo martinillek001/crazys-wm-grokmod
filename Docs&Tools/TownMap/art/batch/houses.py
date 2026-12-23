@@ -160,3 +160,64 @@ def build(id,new):
         rod((2.59,y-.15,4.45),(3.86,y-.25,6.52),.26,beam)
         rod((4.38,y-.28,6.83),(4.38,y-.28,4.48),.06,iron)
         cargo(2.88,y-.57,0,.97,True)
+    if not new:return
+    if id=='U1':
+        window(1.29,y,4.14,.91,1.02,pale,True,True)
+        for x in (-a,a):
+            for i in range(10):
+                box(x,y,.41+i*.52,.37,.31,.49,stone,'Quoins')
+        for x in (-2.45,-1.69,-.88):
+            bloom(x,-b-.26,1.03,.39,[white])
+        with local(-a,0,0,-pi/2):
+            box(0,-.55,0,6.53,.81,.42,pale,'Props')
+            for i in range(14):bloom(-3+i*.46,-.57,.69,.43,[white,leaves[1]])
+            trail(2.94,-.21,.91,4.89,[leaves[1]])
+            lamp(.21,0,2.4)
+        railing(3.05,-b-.52,0,.8,iron)
+        box(0,0,5.38,w+.22,d-1.42,.12,pale,'Eaves')
+    elif id=='M2':
+        box(0,0,.014,w+.47,d+.47,.12,stone,'Stairs')
+        with local(-a+.8,0,0,-pi/2):
+            for x in (-1.84,.01,1.84):window(x,0,.75,1,1.6,beam,False,True)
+            lamp(-.97,0,2.37,45)
+            cargo(-2.51,-.66,.14,.83,True)
+        for s in (-1,1):
+            lamp(s*.85,-b+1.23,1.69,56)
+            for x in (-2,0,2):box(x+s*.29,-b-.18,4.13,.052,.045,1.62,oak,'Sash')
+        for angle,width,yy in ((0,w,-b),(-pi/2,d,-a)):
+            with local(rot=angle):
+                box(0,yy-.1,5.99,width+.16,.17,.17,beam,'Beams')
+                for i in range(int(width/2)):
+                    x=-width/2+1+2*i
+                    for t in (-1,1):
+                        rod((x+t*.95,yy-.14,5.99),(x+t*.61,yy-.14,6.43),.12,beam)
+    elif id=='L4':
+        lamp(.99,-b-.39,2.18,62)
+        for x in (-2.42,1.63):box(x,-b-.41,0,.19,.19,2.8,beam,'Beams')
+        with local(-a-.32,-.49,0,-pi/2):
+            box(0,-.09,5.39,5.26,.15,.19,beam,'Beams')
+            for x in (-2.31,-.82,.85,2.36):box(x,-.1,2.88,.17,.23,2.65,beam,'Beams')
+            window(-1.59,0,3.55,.64,1.03,lit=False)
+            window(1.61,0,3.55,.68,1.08)
+            cargo(-.81,-1.52,0,.78,True)
+            lamp(-.28,-1.17,1.77)
+            for i in range(7):box(-1.48+i*.48,-1.2,.03,.45,.16,.34,ash,'Quoins')
+        for i in range(6):box(-1.63+i*.217,-b-.43,3.17,.17,.09,.16,wear,'Patches')
+    elif id=='H4':
+        for i in range(9):
+            def hook(j):
+                ang=pi*1.63*j/9
+                return (4.38+.23*sin(ang),y-.28,4.48+.23*(cos(ang)-1))
+            rod(hook(i),hook(i+1),.115,iron)
+        cargo(-3.06,y-.64,0,1.04)
+        cargo(-3.06,y-.64,1.04,.74,True)
+        lamp(2.4,y-.19,2.72,43)
+        for x in (-2.66,-1.83,-1.07,1.07,1.83,2.66):
+            box(x,y-.07,4.29,.21,.18,2.82-abs(x)*.79,blue,'Cladding')
+        with local(-a+.56,0,0,-pi/2):
+            door(-2.62,0,.15,1.09,2.32,False)
+            lamp(-1.74,0,2.18)
+            cargo(-.91,-.76,0,.81,True)
+            for i in range(10):
+                x=-1.24+i*.50
+                prism('Canvas',[(x,0,3.03),(x+.502,0,3.03),(x+.502,-1.83,2.63),(x,-1.83,2.63)],(0,0,-.06),blue if i%2 else cream)
