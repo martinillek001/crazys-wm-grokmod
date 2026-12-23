@@ -454,7 +454,7 @@ def revise_civic(id,w,d,h,front,key,cloth):
         motif(0,front-1.12,5.99,'clinic',.88)
 
 
-def establishment(id,new,W,D):
+def establishment(id,new,W,D,revised=False):
     k='rose' if id.startswith('golden') else id.split('_')[1]
     tier=int(id[-1])
     fine=tier==3 or k=='5'
@@ -463,7 +463,7 @@ def establishment(id,new,W,D):
     m={'rose':pink,'2':oak,'3':blue if tier>1 else oak,'4':cream,'5':pale}[k]
     if tier==3 and k in ('rose','4'):m=pale
     cloth={'rose':wine,'2':red,'3':sea,'4':green,'5':plum}[k]
-    key={'rose':'rose' if tier==2 else 'azure','2':'worn' if tier<3 else 'green','3':'worn' if tier==1 else 'harbour','4':'rust' if tier<3 else 'green','5':'violet'}[k]
+    key={'rose':'rose' if tier==2 else 'azure','2':'worn' if tier<3 or revised else 'green','3':'worn' if tier==1 else 'harbour','4':'rust' if tier<3 else 'green','5':'violet'}[k]
     trim=pale if fine and not poor or tier==2 and k in ('rose','4') else beam
     w,d=6.18+tier*.69,D-4.9+tier*.39
     a,y=w/2,-d/2
@@ -596,6 +596,11 @@ initial_build=build
 
 
 def build(id,new,W,D,revised=False,signage=False):
+    if revised and id=="brothel_2_tier_03":
+        # EST-LT right. Clear the side lanterns without changing the registered plot.
+        with local(.20,0):
+            establishment(id,new,W,D,revised=True)
+        return
     if revised and id=="golden_rose_tier_03":
         rose_palace()
         return
