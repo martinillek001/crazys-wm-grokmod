@@ -1,6 +1,20 @@
 # Velvet Crown | Overnight review
 
-**OWNER_REVIEW_IN_PROGRESS** · 54 building candidates and three prop pilots · 120 working revisions
+**OWNER_REVIEW_IN_PROGRESS** · 54 building candidates and three prop pilots · 125 working revisions
+
+## Upper Town and Market · v0.3 · PENDING_OWNER_REVIEW
+
+[Five comparisons](/workspace/Review_05/Srovnani.jpg) · [Interactive review](/workspace/Review_05/Velvet_Crown.html) · [Source and masters](/workspace/Velvet_Crown_05.zip)
+
+| Model | Runtime px | Local source | Changes and review points |
+|---|---|---|---|
+| [U4](/workspace/Review_05/U4.jpg) | 424 × 304 | `1c3fde0` | Reduced the upper side row to two windows, shortened the upper glazing and used a pair of quieter honey glass lights on the bay. The bay partially screens the far front window. |
+| [U5](/workspace/Review_05/U5.jpg) | 400 × 312 | `1c3fde0` | Raised the upper row by 0.22 m and added keystones, a continuous layered stone cornice and projecting corbels. The corbels read as a continuous band at quarter scale. |
+| [M1](/workspace/Review_05/M1.jpg) | 336 × 272 | `1c3fde0` | Reduced the upstairs panes to 0.69 × 1.01 m, reduced the ground floor glazing and replaced the attic light with a shuttered vent. The striped awning partly screens the side windows below. |
+| [M3](/workspace/Review_05/M3.jpg) | 336 × 248 | `fc432ef` | Rebuilt the bakery with a lower oven wing, connected chimney, segmented stone arch, coals, layered flames, a separate wood pile and teal bread awning. The fixed camera shows the bread counter on the left wall. Flame detail merges at quarter scale. |
+| [M4](/workspace/Review_05/M4.jpg) | 352 × 288 | `1c3fde0` | Used two compact upstairs windows per elevation, reduced their glow and replaced the attic light with a timber vent. Kept the outdoor table and canopy. The canopy still screens part of the ground floor. |
+
+The five local Blender 4.5.17 LTS scenes were reopened and checked at 24 samples in Cycles CPU with AgX. The gallery compares v0.2 with v0.3 and the registered panel, with 100%, 50% and 25% runtime previews. These are decorative houses on test plots. Map placement and production approval are outstanding. Pause until Martin responds. All 19 other corrections and both additional lamp objects remain deferred. The v0.2 decisions remain on their individual revision records.
 
 ## Side windows · v0.4 · APPROVED_WORKING_DESIGN
 
