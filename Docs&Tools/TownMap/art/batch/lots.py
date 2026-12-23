@@ -874,15 +874,17 @@ def gilt():
 
 
 def coin_stacks(x,y,z,scale):
-    """Two low relief stacks. The dark spaces between discs survive downsampling."""
+    """Joined rims in shallow relief with a single exposed face atop each stack."""
+    edge=L.mat_basic("CoinEdge",srgb('FFAB09'),emit=srgb('FF9900'),emit_strength=.57)
     with local(x,y,z,scale=scale):
         for u,count in ((-.29,3),(.29,5)):
+            curve=[(u-.265*cos(j*pi/10),-.086*sin(j*pi/10)) for j in range(11)]
             for i in range(count):
-                v=-.44+i*.207
-                # A shallow crescent under the bright top face of each coin.
-                for dy,dz,r,h,m in ((0,0,.273,.101,gilt()),(-.014,.042,.252,.051,color('FFEC83'))):
-                    ring=[(u+r*cos(tau*j/20),dy,v+dz+h*sin(tau*j/20)) for j in range(20)]
-                    prism('CoinStacks',ring,(0,.045,0),m)
+                v=-.41+i*.183
+                rim=[(x,0,v+h) for x,h in curve]+[(x,0,v+.15+h) for x,h in reversed(curve)]
+                prism('CoinStacks',rim,(0,.048,0),edge)
+            top=[(u+.268*cos(tau*j/24),-.01,v+.16+.095*sin(tau*j/24)) for j in range(24)]
+            prism('CoinStacks',top,(0,.054,0),gilt())
 
 
 def bank_portal(front):
@@ -976,9 +978,9 @@ def bank_hall(W,D,signage):
     for s in (-1,1):
         rod((s*3.43,front-.75,7.98),(0,front-.75,10.41),.24,pale,'Lintels')
     if signage:
-        rod((0,front-.67,8.67),(0,front-.96,8.67),2.72,gilt(),'Medal',40)
-        rod((0,front-.95,8.67),(0,front-1.0,8.67),2.44,cloth,'Medal',40)
-        coin_stacks(0,front-1.06,8.67,1.61)
+        rod((0,front-.67,8.85),(0,front-.96,8.85),2.72,gilt(),'Medal',40)
+        rod((0,front-.95,8.85),(0,front-1.0,8.85),2.44,cloth,'Medal',40)
+        coin_stacks(0,front-1.04,8.85,1.61)
     else:
         ball(0,front-.91,8.56,1.08,gold,.17,.89,'Medal')
         ball(0,front-1.04,8.56,.94,plum,.15,.86,'Medal')
