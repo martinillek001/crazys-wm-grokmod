@@ -211,12 +211,13 @@ def lamp(x,y,z,strength=22):
         L.point_light(*(Matrix.Rotation(pi/2,4,'Z') @ (transform @ V((x,y-.19,z))) + V((*offset,0))),strength,(1,.42,.09),.38)
 
 
-def window(x,y,z,w=.92,h=1.25,trim=beam,flowers=False,rounded=False,shutters=False,lit=True):
+def window(x,y,z,w=.92,h=1.25,trim=beam,flowers=False,rounded=False,shutters=False,lit=True,pane=None):
+    glazing=(pane or glass) if lit else dark
     if rounded:
-        arch(x,y-.015,z,w,h,trim,.093,glass if lit else dark)
+        arch(x,y-.015,z,w,h,trim,.093,glazing)
     else:
         box(x,y-.05,z-.07,w+.17,.115,h+.14,trim)
-        box(x,y-.124,z,w,.04,h,glass if lit else dark,"Glass")
+        box(x,y-.124,z,w,.04,h,glazing,"Glass")
     box(x,y-.165,z,.05,.052,h,beam,"Sash")
     box(x,y-.164,z+.59*h,w,.052,.054,beam,"Sash")
     box(x,y-.12,z-.115,w+.28,.29,.12,trim)
@@ -386,7 +387,7 @@ def balcony(x,y,z,w,m=beam,depth=.83):
         rod((u,y,z-.77),(u,y-depth,z-.16),.14,m)
 
 
-def bay(x,y,z,h,key,m,compact=False):
+def bay(x,y,z,h,key,m,compact=False,pane=None):
     cyl(x,y,z,1.37,h,m,n=8,name='Walls')
     for v in (0,h-.23):
         cyl(x,y,z+v,1.47,.22,pale,n=8,name='Eaves')
@@ -394,7 +395,7 @@ def bay(x,y,z,h,key,m,compact=False):
         with local(x,y,z,(t+.5)*pi/4):
             if compact:
                 if t in (-1,0):
-                    window(0,-1.27,1.03,.66,1.45,beam,False,True)
+                    window(0,-1.27,1.03,.66,1.20 if pane else 1.45,beam,False,True,pane=pane)
                 box(0,-1.28,.77,1.07,.15,.13,pale,'Lintels')
                 box(0,-1.28,2.69,1.07,.15,.13,pale,'Lintels')
             else:

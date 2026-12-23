@@ -246,6 +246,8 @@ def build(id,new,spaced=False,center_sides=False):
     if spaced and id=='R4':
         terrace_house(center_sides)
         return
+    small=spaced and id in ('U4','M1','M4')
+    pane=L.mat_basic('Honey glass',srgb('D17C31'),emit=srgb('FFAE4B'),emit_strength=.64) if small else None
     W,D=dims[id]
     rose,upper,market,low,sea=[id.startswith(c) for c in 'RUMLH']
     key='rose' if rose else 'slate' if upper and id!='U3' or id=='M5' else 'harbour' if id in ('H1','H2') else 'worn' if id=='L2' else 'rust'
@@ -264,7 +266,14 @@ def build(id,new,spaced=False,center_sides=False):
             with local(-a,0,0,-pi/2):gable(0,0,h-.04,d,rise,w,m)
         else:
             gable(0,y,h-.05,w,rise,d,m)
-            window(0,y,h+.12,.67,.91,beam,False,id=='R4')
+            if small:
+                # Shuttered attic vent, with a timber king post above it.
+                box(0,y-.09,h+.14,.51,.12,.62,beam)
+                for x in (-.15,0,.15):box(x,y-.17,h+.21,.097,.06,.47,oak)
+                box(0,y-.1,h+.76,.14,.16,.99,beam,'Beams')
+                for sign in (-1,1):
+                    rod((sign*.42,y-.13,h),(sign*1.39,y-.13,h+.91),.147,beam)
+            else:window(0,y,h+.12,.67,.91,beam,False,id=='R4')
     if spaced and id=='R5':
         with local(-a+.46,-1.15,h+.38,-pi/2):
             dormer(0,0,0,key,m,.87)
@@ -305,6 +314,40 @@ def build(id,new,spaced=False,center_sides=False):
                     window(1.14,yy,.92,.89,1.39,pale,False,True)
                     window(-1.22,yy,4.29,.81,1.18,beam,True)
                 continue
+            if small:
+                # Mirror the approved compact pairs. The front of U4 also has a bay.
+                mansion=id=='U4'
+                dx=(1.56 if angle else 2.26) if mansion else (width+.94)/6
+                for x in (-dx,dx):
+                    if angle or mansion or abs(x-entry)>1.39:
+                        window(x,yy,1.02,.86 if mansion else .74,1.24 if mansion else 1.09,
+                               trim,False,mansion or id=='M4',pane=None if mansion else pane)
+                    window(x,yy,4.16,.76 if mansion else .69,1.12 if mansion else 1.01,
+                           trim,mansion or not angle or id=='M4',mansion,pane=pane)
+                    box(x,yy-.145,5.41 if mansion else 5.26,1.12,.22,.115,trim,'Lintels')
+                if not mansion:
+                    for x in (-width/2,0,width/2):
+                        box(x,yy-.066,3.18,.15,.17,h-3.18,beam,'Beams')
+                    for sign in (-1,1):
+                        edge=sign*(width/2-.05)
+                        rod((edge,yy-.09,5.04),(edge-sign*.69,yy-.09,5.94),.14,beam)
+                continue
+            if spaced and id=='U5':
+                # A continuous entablature wraps both elevations under the pediment.
+                if not angle:
+                    for z,expand,height,mat in [(5.86,.26,.14,pale),(6,.17,.51,stone),
+                                                (6.49,.34,.12,pale),(6.61,.45,.17,pale)]:
+                        box(0,0,z,w+expand,d+expand,height,mat,'Eaves')
+                    for face,span,wall in ((0,w,y),(-pi/2,d,-a)):
+                        with local(rot=face):
+                            count=round(span/.45)
+                            for i in range(count):
+                                box(span*((i+.5)/count-.5),wall-.16,6.17,.175,.21,.31,pale,'Corbels')
+                for x in (-width/3,0,width/3):
+                    if angle:window(x,yy,.92,.89,1.39,pale,False,True)
+                    window(x,yy,4.02,1.0,1.55,pale,True,True)
+                    box(x,yy-.16,5.57,.20,.21,.26,pale,'Lintels')
+                continue
             n=3 if width>5 and not low else 2
             for i in range(n):
                 x=(i-(n-1)/2)*width/n
@@ -316,7 +359,7 @@ def build(id,new,spaced=False,center_sides=False):
                     box(x-width/n/2,yy-.07,3.1,.16,.18,h-3.1,beam,'Beams')
     if id in ('R3','R5','M5','U4'):
         bx=1.14 if id=='R3' else 0
-        bay(bx,y,3.18,h-3.18,key,m,compact=spaced)
+        bay(bx,y,3.18,h-3.18,key,m,compact=spaced,pane=pane)
         if id=='R3':balcony(-.89,y,3.41,2.79,iron)
     if rose or upper:
         for x in (a-.39,-a+.39):planter(x,y-.63,0,.98)
