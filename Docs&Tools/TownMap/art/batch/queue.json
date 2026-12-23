@@ -1,27 +1,22 @@
 [
   {
-    "group": 30,
-    "assets": "arena school",
-    "revision": "v01"
+    "group": 26,
+    "assets": "town_hall",
+    "revision": "v02"
   },
   {
-    "group": 32,
-    "assets": "player_house shop",
-    "revision": "v01"
+    "group": 27,
+    "assets": "clinic",
+    "revision": "v02"
   },
   {
-    "group": 34,
-    "assets": "workshop prison",
-    "revision": "v01"
+    "group": 28,
+    "assets": "studio",
+    "revision": "v02"
   },
   {
-    "group": 36,
-    "assets": "city_gate farm",
-    "revision": "v01"
-  },
-  {
-    "group": 38,
-    "assets": "centre slave_market",
-    "revision": "v01"
+    "group": 29,
+    "assets": "bank",
+    "revision": "v02"
   }
 ]

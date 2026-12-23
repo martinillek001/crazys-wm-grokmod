@@ -41,7 +41,7 @@ else:
 ink=K.finish(*K.offset)
 png=out/(asset+'.png')
 samples=16 if new else 8
-L.setup_render(str(png),samples=samples,px_per_m=40,margin=.72 if kind=='house' else 1.15)
+L.setup_render(str(png),samples=samples,px_per_m=40,margin=.72 if kind=='house' else 2.15 if new and row["layout"] and row["layout"]["kind"] in ("ownable","brothel") else 1.15)
 s=L.S
 s.render.resolution_percentage=100
 s.render.image_settings.file_format='PNG'
@@ -89,9 +89,37 @@ with Image.open(png) as im:
     rt=im.resize((W//2,H//2),Image.Resampling.LANCZOS)
 for zoom in (100,50,25):
     rt.resize((W*zoom//200,H*zoom//200),Image.Resampling.LANCZOS).save(out/f'zoom_{zoom}.png')
+aura_check={}
+if new and row['layout'] and row['layout']['kind'] in ('ownable','brothel'):
+    import aura as A
+    A.B.PLOT[:]=plot
+    s.render.use_freestyle=False
+    for ob in list(s.objects):
+        if ob.name.startswith("shadowcatcher"):
+            bpy.data.objects.remove(ob,do_unlink=True)
+        elif ob.type=='MESH':
+            ob.is_holdout=True
+    s.cycles.samples=24
+    s.cycles.use_denoising=False
+    s.cycles.max_bounces=1
+    s.view_settings.view_transform='Standard'
+    s.view_settings.look='None'
+    s.view_settings.exposure=0
+    for state in ('owned','free'):
+        objects=A.build_aura(state)
+        file=out/f'aura_{state}.png'
+        s.render.filepath=str(file)
+        L.render()
+        with Image.open(file) as overlay:
+            assert overlay.mode=='RGBA' and overlay.size==(W,H)
+            bounds=overlay.getchannel('A').point(lambda v:255 if v>4 else 0).getbbox()
+            assert bounds and min(bounds[0],bounds[1],W-bounds[2],H-bounds[3])>0
+            aura_check[state]=dict(samples=24,bounds=bounds,anchor_px=[ax,ay],size=[W,H])
+        for ob in objects:bpy.data.objects.remove(ob,do_unlink=True)
+
 def digest(p):
     return hashlib.sha256(p.read_bytes()).hexdigest()
-result=dict(asset=asset,revision=rev,status=s['status'],reference=ref,plot_m=plot,blender=bpy.app.version_string,
+result=dict(auras=aura_check,asset=asset,revision=rev,status=s['status'],reference=ref,plot_m=plot,blender=bpy.app.version_string,
             samples=samples,engine=s.render.engine,device=s.cycles.device,color=s.view_settings.view_transform,
             objects=len(s.objects),metadata=meta,solid_bbox=bbox,runtime_size=rt.size,runtime_anchor=[ax/2,ay/2],
             decoded_runtime_bytes=W*H,decor_budget_ok=max(rt.size)<=512 if kind=='house' else None,

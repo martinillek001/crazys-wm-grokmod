@@ -398,3 +398,48 @@ def trade(id,new,W,D):
             box(-1.87,y-1.69,.13,1.11,.75,1,iron,'Props')
             box(-1.87,y-1.69,1.09,1.96,.79,.34,iron,'Props')
             cargo(3.87,y-.77,.12,.86,True)
+
+
+def revise_civic(id,w,d,h,front,key,cloth):
+    a,y=w/2,-d/2
+    for t in (-1,1):
+        for j in range(12):
+            box(t*a,y,.48+j*(h-.66)/12,.51,.49,(h-.66)/12-.031,pale,'Ashlar')
+        with local(t*a,0,0,t*pi/2):
+            for j in range(4):
+                x=(j-1.5)*d*.306
+                column(x,-.29,.19,h-.39,pale,.199)
+            box(0,-.52,.11,d,1,.56,stone,'Props')
+            for j in range(16):bloom(d*(j/16-.46),-.58,.85,.39,[white,leaves[1]])
+            if id in ('town_hall','studio','bank'):
+                banner(0,-.72,h-.71,'4' if id=='bank' else id,cloth,1.63)
+        if id=='clinic':
+            trail(2.84*t,y-.83,.26,6.83,[leaves[1],leaves[2]])
+            chimney(t*4.44,1.77,h+.34,2.52,pale)
+            dormer(t*4.69,y+.81,h+.53,key,pale,1.38)
+        elif id in ('bank','studio','town_hall'):
+            x=(a-.31)*t
+            column(x,y-.21,.17,h+.56,pale,.32)
+            ball(x,y-.21,h+.95,.32,gold)
+            if id!='bank':flag(x,y+.21,h+.92,royal if id=='town_hall' else scarlet)
+            else:
+                for j in (-1,0,1):box(j*.48,front-.32,1.18,.079,.13,3.98,iron)
+                motif(t*3.14,y-.69,5.19,'4',1.25)
+        if id=='studio':
+            lamp(2.75*t,front-1.81,2.51,63)
+            cyl(2.75*t,front-2.08,.14,.12,2.31,iron)
+            for x in (2.51,4.21):
+                u=t*x
+                box(u,y+.08,h,.74,.72,.68,pale)
+                cyl(u,y+.06,h+.61,.37,.98,white,.16)
+                ball(u,y+.06,h+1.79,.215,white)
+                rod((u,y,h+1.32),(u+.46*t,y,h+1.92),.151,pale)
+    box(0,0,h-.51,w+.48,d+.47,.17,gold,'Eaves')
+    if id=='town_hall':
+        for i in range(16):
+            q=i*pi/8
+            cyl(3.47*cos(q),.33+3.47*sin(q),h,.127,1.58,pale)
+        for t in (-1,1):column(2.71*t,front-1.89,.16,1.42,pale,.28)
+    if id=='clinic':
+        box(0,front-.41,4.42,2.47,.15,.13,pale)
+        motif(0,front-1.12,5.99,'clinic',.88)
