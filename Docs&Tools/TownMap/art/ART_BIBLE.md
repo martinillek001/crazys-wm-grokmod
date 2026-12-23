@@ -1,6 +1,6 @@
 # Velvet Crown — Town Art Bible v1.7
 
-Status: reference review complete; Golden Rose Tier I v0.2 production sprite and both ownership auras approved and archived; Temple v0.2 production approved and archived; working designs R1, U1, L4 and H4 approved at v0.2, M2 window revision requested; not a game integration. Base game commit `bb3618d9fd577bfd70f588a31f3fcccd6f3b63a5`. Work on `art/town-redesign` only. No changes to master, src, Resources, game logic, layout, saves or tests. No merge without explicit owner approval.
+Status: reference review complete; Golden Rose Tier I v0.2 production sprite and both ownership auras approved and archived; Temple v0.2 production approved and archived; 29 v0.2 working designs approved, H4 reopened, four revisions authorized; not a game integration. Base game commit `bb3618d9fd577bfd70f588a31f3fcccd6f3b63a5`. Work on `art/town-redesign` only. No changes to master, src, Resources, game logic, layout, saves or tests. No merge without explicit owner approval.
 
 ## Documentation authority
 [PROJECT_INSTRUCTIONS.md](PROJECT_INSTRUCTIONS.md) is the project bootstrap; [WORKFLOW.md](WORKFLOW.md) defines autonomous technical execution, recovery, monitoring and archiving; this Art Bible remains authoritative for visual direction, technical art constraints and approval gates; [REFERENCE_REGISTER.md](REFERENCE_REGISTER.md) defines exact approved reference panels. Read all on resume.
@@ -61,3 +61,9 @@ spaced windows on Market M2. Preserve the approved work. Production sprites
 and map integration require separate approval. See [pilot decisions](OVERNIGHT_BATCH_STATUS.md).
 
 2026-12-23 — Martin approved the R2 working design at v0.2. Production delivery and integration remain separate.
+
+2026-12-23 — Current owner decisions supersede earlier reviews. Martin approved these working designs at v0.2, including the three-light street lamp and the Clinic after an initial request for changes.
+
+R1, U1, L4, R2, U2, U3, L2, L5, town_hall, clinic, arena, school, workshop, prison, city_gate, farm, centre, golden_rose_tier_02, brothel_2_tier_01, brothel_2_tier_02, brothel_3_tier_01, brothel_4_tier_01, brothel_4_tier_02, brothel_4_tier_03, brothel_5_tier_01, brothel_5_tier_02, brothel_5_tier_03, fountain, street_lamp.
+
+He reopened H4 as part of H1–H5. Preserve the prior v0.2 files and decision history. Only M2, R3, R4 and R5 are in the first review round. Stop for owner feedback after presenting them. See [ledger](OVERNIGHT_BATCH_STATUS.json) for the other 24 revisions and two additional lamp designs.

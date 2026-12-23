@@ -47,7 +47,7 @@ Each title opens the corresponding comparison sheet. Sizes are runtime pixels.
 
 ### 01 · [Townhouse](/workspace/Review/comparisons/R1.jpg)
 
-`R1` · Rose Street · HOUSE-R / R1 / Townhouse · 352 × 272 px · QA passed · **v0.2 design approved by Martin on 2026-12-23**
+`R1` · Rose Street · HOUSE-R / R1 / Townhouse · 352 × 272 px · QA passed · **v0.2 design approved**
 
 - **v0.1** Thin isolated vine, empty bench corner and large bright panes.
 - **v0.2** Cascading roses, side pots, divided panes, quoins and entry steps.
@@ -55,7 +55,7 @@ Each title opens the corresponding comparison sheet. Sizes are runtime pixels.
 
 ### 02 · [Noble Villa](/workspace/Review/comparisons/U1.jpg)
 
-`U1` · Upper Town · HOUSE-U / U1 / Noble Villa · 416 × 304 px · QA passed · **v0.2 design approved by Martin on 2026-12-23**
+`U1` · Upper Town · HOUSE-U / U1 / Noble Villa · 416 × 304 px · QA passed · **v0.2 design approved**
 
 - **v0.1** Blank wall above the portal and an abrupt end to the garden.
 - **v0.2** Added an arched flower window, corner stonework and a return hedge.
@@ -63,7 +63,7 @@ Each title opens the corresponding comparison sheet. Sizes are runtime pixels.
 
 ### 03 · [Arcaded House](/workspace/Review/comparisons/M2.jpg)
 
-`M2` · Market · HOUSE-M / M2 / Arcaded House · 400 × 304 px · QA passed · **v0.2 revision requested by Martin on 2026-12-23. Increase window spacing.**
+`M2` · Market · HOUSE-M / M2 / Arcaded House · 400 × 304 px · QA passed · **v0.2 revision requested** Separate adjacent windows.
 
 - **v0.1** The deep arcade hides the entrance and its side wall is blank.
 - **v0.2** Lit the door, glazed the return and added a paved plinth, bracing and stock.
@@ -71,7 +71,7 @@ Each title opens the corresponding comparison sheet. Sizes are runtime pixels.
 
 ### 04 · [Add-on House](/workspace/Review/comparisons/L4.jpg)
 
-`L4` · Lower Town · HOUSE-L / L4 / Add-on House · 344 × 256 px · QA passed · **v0.2 design approved by Martin on 2026-12-23**
+`L4` · Lower Town · HOUSE-L / L4 / Add-on House · 344 × 256 px · QA passed · **v0.2 design approved**
 
 - **v0.1** Bare gable, shadowed entry and unsupported lean-to edge.
 - **v0.2** Added upright posts, patching, side windows, a barrel and two lanterns.
@@ -79,7 +79,7 @@ Each title opens the corresponding comparison sheet. Sizes are runtime pixels.
 
 ### 05 · [Warehouse House](/workspace/Review/comparisons/H4.jpg)
 
-`H4` · Harbour · HOUSE-H / H4 / Warehouse House · 432 × 296 px · QA passed · **v0.2 design approved by Martin on 2026-12-23**
+`H4` · Harbour · HOUSE-H / H4 / Warehouse House · 432 × 296 px · QA passed · **v0.2 revision requested** Reduce window size and excessive blue, restoring natural masonry colors wherever the reference uses stone.
 
 - **v0.1** The crane ends in a thread. Bare timber dominates the door and side.
 - **v0.2** Added a curved hook, blue boards, cargo, service door and a striped shelter.
@@ -87,7 +87,7 @@ Each title opens the corresponding comparison sheet. Sizes are runtime pixels.
 
 ### 06 · [Street House](/workspace/Review/comparisons/R2.jpg)
 
-`R2` · Rose Street · HOUSE-R / R2 / Street House · 336 × 272 px · QA passed · **v0.2 design approved by Martin on 2026-12-23**
+`R2` · Rose Street · HOUSE-R / R2 / Street House · 336 × 272 px · QA passed · **v0.2 design approved**
 
 - **v0.1** The striped canopy dominates a bare side facade.
 - **v0.2** Wraparound rose course, bench, upper piers and a planter.
@@ -95,7 +95,7 @@ Each title opens the corresponding comparison sheet. Sizes are runtime pixels.
 
 ### 07 · [City House](/workspace/Review/comparisons/R3.jpg)
 
-`R3` · Rose Street · HOUSE-R / R3 / City House · 384 × 296 px · QA passed
+`R3` · Rose Street · HOUSE-R / R3 / City House · 384 × 296 px · QA passed · **v0.2 revision requested** Reduce the window count and shrink upper glazing.
 
 - **v0.1** Tall unsupported bay and a blank wall below it.
 - **v0.2** Added a deep rose bed, mouldings, side furnishings and flowers along the bay.
@@ -103,7 +103,7 @@ Each title opens the corresponding comparison sheet. Sizes are runtime pixels.
 
 ### 08 · [Terrace House](/workspace/Review/comparisons/R4.jpg)
 
-`R4` · Rose Street · HOUSE-R / R4 / Terrace House · 384 × 288 px · QA passed
+`R4` · Rose Street · HOUSE-R / R4 / Terrace House · 384 × 288 px · QA passed · **v0.2 revision requested** Match the terrace reference and reduce the window count.
 
 - **v0.1** Arcade is sterile and the terrace furniture disappears.
 - **v0.2** Wisteria, benches, extra lanterns and a gable cornice.
@@ -111,7 +111,7 @@ Each title opens the corresponding comparison sheet. Sizes are runtime pixels.
 
 ### 09 · [Corner House](/workspace/Review/comparisons/R5.jpg)
 
-`R5` · Rose Street · HOUSE-R / R5 / Corner House · 392 × 288 px · QA passed
+`R5` · Rose Street · HOUSE-R / R5 / Corner House · 392 × 288 px · QA passed · **v0.2 revision requested** Reduce the window count and shrink upper glazing.
 
 - **v0.1** Roof and bay look too similar to R3.
 - **v0.2** Added a projecting pediment and a second trail of flowers at the corner.
@@ -119,7 +119,7 @@ Each title opens the corresponding comparison sheet. Sizes are runtime pixels.
 
 ### 10 · [Town Residence](/workspace/Review/comparisons/U2.jpg)
 
-`U2` · Upper Town · HOUSE-U / U2 / Town Residence · 416 × 304 px · QA passed
+`U2` · Upper Town · HOUSE-U / U2 / Town Residence · 416 × 304 px · QA passed · **v0.2 design approved**
 
 - **v0.1** Balcony and pediment seem detached, garden missing.
 - **v0.2** Linked them with slender columns and added a hedge, piers and cypresses.
@@ -127,7 +127,7 @@ Each title opens the corresponding comparison sheet. Sizes are runtime pixels.
 
 ### 11 · [Garden House](/workspace/Review/comparisons/U3.jpg)
 
-`U3` · Upper Town · HOUSE-U / U3 / Garden House · 392 × 312 px · QA passed
+`U3` · Upper Town · HOUSE-U / U3 / Garden House · 392 × 312 px · QA passed · **v0.2 design approved**
 
 - **v0.1** The tiny isolated fountain lacks a garden setting.
 - **v0.2** Water jets, curved hedge, hanging wisteria and a long garden border.
@@ -135,7 +135,7 @@ Each title opens the corresponding comparison sheet. Sizes are runtime pixels.
 
 ### 12 · [City Mansion](/workspace/Review/comparisons/U4.jpg)
 
-`U4` · Upper Town · HOUSE-U / U4 / City Mansion · 424 × 304 px · QA passed
+`U4` · Upper Town · HOUSE-U / U4 / City Mansion · 424 × 304 px · QA passed · **v0.2 revision requested** Reduce the scale and prominence of upper windows.
 
 - **v0.1** Unsupported turret and exposed side wall make this read like R5.
 - **v0.2** Paired supports below the bay, white flowers, corner blocks and evergreens.
@@ -143,7 +143,7 @@ Each title opens the corresponding comparison sheet. Sizes are runtime pixels.
 
 ### 13 · [Grand Estate](/workspace/Review/comparisons/U5.jpg)
 
-`U5` · Upper Town · HOUSE-U / U5 / Grand Estate · 400 × 312 px · QA passed
+`U5` · Upper Town · HOUSE-U / U5 / Grand Estate · 400 × 312 px · QA passed · **v0.2 revision requested** Articulate the empty band between windows and roof.
 
 - **v0.1** Entrance stairs lack the stone guardian pair.
 - **v0.2** Sculpted paired lions on tall plinths, new lanterns and a planted return.
@@ -151,7 +151,7 @@ Each title opens the corresponding comparison sheet. Sizes are runtime pixels.
 
 ### 14 · [Small Shop](/workspace/Review/comparisons/M1.jpg)
 
-`M1` · Market · HOUSE-M / M1 / Small Shop · 336 × 272 px · QA passed
+`M1` · Market · HOUSE-M / M1 / Small Shop · 336 × 272 px · QA passed · **v0.2 revision requested** Reduce window size.
 
 - **v0.1** Plain square shop front, sparse below the awning.
 - **v0.2** Added a produce rack, barrel, gable timbers and another lamp.
@@ -159,7 +159,7 @@ Each title opens the corresponding comparison sheet. Sizes are runtime pixels.
 
 ### 15 · [Bakery](/workspace/Review/comparisons/M3.jpg)
 
-`M3` · Market · HOUSE-M / M3 / Bakery · 352 × 264 px · QA passed
+`M3` · Market · HOUSE-M / M3 / Bakery · 352 × 264 px · QA passed · **v0.2 revision requested** Match the bakery reference, rebuild the oven firebox and contrast the side canopy fabric against the wall.
 
 - **v0.1** Shallow oven reads like a lamp, no attic detail.
 - **v0.2** Added stacked fuel, second flue and flowered loft window.
@@ -167,7 +167,7 @@ Each title opens the corresponding comparison sheet. Sizes are runtime pixels.
 
 ### 16 · [Tavern House](/workspace/Review/comparisons/M4.jpg)
 
-`M4` · Market · HOUSE-M / M4 / Tavern House · 352 × 288 px · QA passed
+`M4` · Market · HOUSE-M / M4 / Tavern House · 352 × 288 px · QA passed · **v0.2 revision requested** Reduce the size and prominence of windows.
 
 - **v0.1** Single table under a plain parasol, no garden detail.
 - **v0.2** Added stools, bench, planters and a climbing vine.
@@ -175,7 +175,7 @@ Each title opens the corresponding comparison sheet. Sizes are runtime pixels.
 
 ### 17 · [Corner House](/workspace/Review/comparisons/M5.jpg)
 
-`M5` · Market · HOUSE-M / M5 / Corner House · 392 × 288 px · QA passed
+`M5` · Market · HOUSE-M / M5 / Corner House · 392 × 288 px · QA passed · **v0.2 revision requested** Reduce both the number and size of windows.
 
 - **v0.1** Green canopy ends too abruptly at the corner.
 - **v0.2** Turned the canopy onto the front with a second awning, planter and gold trim.
@@ -183,7 +183,7 @@ Each title opens the corresponding comparison sheet. Sizes are runtime pixels.
 
 ### 18 · [Covered Stall House](/workspace/Review/comparisons/M6.jpg)
 
-`M6` · Market · HOUSE-M / M6 / Covered Stall House · 384 × 288 px · QA passed
+`M6` · Market · HOUSE-M / M6 / Covered Stall House · 384 × 288 px · QA passed · **v0.2 revision requested** Reduce upper window size.
 
 - **v0.1** Dark narrow stall, no hanging produce.
 - **v0.2** Added a side display, canopy, light and suspended clusters.
@@ -191,7 +191,7 @@ Each title opens the corresponding comparison sheet. Sizes are runtime pixels.
 
 ### 19 · [Worker’s House](/workspace/Review/comparisons/L1.jpg)
 
-`L1` · Lower Town · HOUSE-L / L1 / Worker’s House · 248 × 200 px · QA passed
+`L1` · Lower Town · HOUSE-L / L1 / Worker’s House · 248 × 200 px · QA passed · **v0.2 revision requested** Replace the two oversized side windows with one smaller opening.
 
 - **v0.1** Thin overhang and clean foundation look too new.
 - **v0.2** Added canopy posts, rough base courses and sparse ivy.
@@ -199,7 +199,7 @@ Each title opens the corresponding comparison sheet. Sizes are runtime pixels.
 
 ### 20 · [Tenement House](/workspace/Review/comparisons/L2.jpg)
 
-`L2` · Lower Town · HOUSE-L / L2 / Tenement House · 360 × 272 px · QA passed
+`L2` · Lower Town · HOUSE-L / L2 / Tenement House · 360 × 272 px · QA passed · **v0.2 design approved**
 
 - **v0.1** Upper storey needs bracing. Entry wall feels empty.
 - **v0.2** Timber uprights, balcony posts, lower sash and a lamp.
@@ -207,7 +207,7 @@ Each title opens the corresponding comparison sheet. Sizes are runtime pixels.
 
 ### 21 · [Old Townhouse](/workspace/Review/comparisons/L3.jpg)
 
-`L3` · Lower Town · HOUSE-L / L3 / Old Townhouse · 328 × 264 px · QA passed
+`L3` · Lower Town · HOUSE-L / L3 / Old Townhouse · 328 × 264 px · QA passed · **v0.2 revision requested** Reduce window size.
 
 - **v0.1** Too little stone, empty foot of the facade.
 - **v0.2** Exposed corner stones, low masonry, a bench and a short vine.
@@ -215,7 +215,7 @@ Each title opens the corresponding comparison sheet. Sizes are runtime pixels.
 
 ### 22 · [Town Block](/workspace/Review/comparisons/L5.jpg)
 
-`L5` · Lower Town · HOUSE-L / L5 / Town Block · 408 × 304 px · QA passed
+`L5` · Lower Town · HOUSE-L / L5 / Town Block · 408 × 304 px · QA passed · **v0.2 design approved**
 
 - **v0.1** Large bare side elevation weakens the crowded tenement read.
 - **v0.2** Added side balcony, hanging wash, extra glazing and porch supports.
@@ -223,7 +223,7 @@ Each title opens the corresponding comparison sheet. Sizes are runtime pixels.
 
 ### 23 · [Fisherman’s House](/workspace/Review/comparisons/H1.jpg)
 
-`H1` · Harbour · HOUSE-H / H1 / Fisherman’s House · 288 × 224 px · QA passed
+`H1` · Harbour · HOUSE-H / H1 / Fisherman’s House · 288 × 224 px · QA passed · **v0.2 revision requested** Reduce window size and excessive blue, restoring natural masonry colors wherever the reference uses stone.
 
 - **v0.1** Blue roof gives little evidence of a fishing house.
 - **v0.2** Added a hanging net, life ring and weathered stone footing.
@@ -231,7 +231,7 @@ Each title opens the corresponding comparison sheet. Sizes are runtime pixels.
 
 ### 24 · [Dockhouse](/workspace/Review/comparisons/H2.jpg)
 
-`H2` · Harbour · HOUSE-H / H2 / Dockhouse · 368 × 280 px · QA passed
+`H2` · Harbour · HOUSE-H / H2 / Dockhouse · 368 × 280 px · QA passed · **v0.2 revision requested** Reduce window size and excessive blue, restoring natural masonry colors wherever the reference uses stone.
 
 - **v0.1** Floating stair rail and weak landing connection.
 - **v0.2** Added stair balusters, landing, upper cladding and lighting.
@@ -239,7 +239,7 @@ Each title opens the corresponding comparison sheet. Sizes are runtime pixels.
 
 ### 25 · [Seaside House](/workspace/Review/comparisons/H3.jpg)
 
-`H3` · Harbour · HOUSE-H / H3 / Seaside House · 392 × 296 px · QA passed
+`H3` · Harbour · HOUSE-H / H3 / Seaside House · 392 × 296 px · QA passed · **v0.2 revision requested** Reduce window size and excessive blue, restoring natural masonry colors wherever the reference uses stone.
 
 - **v0.1** Blank roof above an unadorned straight balcony.
 - **v0.2** Added a large projecting dormer, cross bracing and lower stone courses.
@@ -247,7 +247,7 @@ Each title opens the corresponding comparison sheet. Sizes are runtime pixels.
 
 ### 26 · [Pier Building](/workspace/Review/comparisons/H5.jpg)
 
-`H5` · Harbour · HOUSE-H / H5 / Pier Building · 416 × 312 px · QA passed
+`H5` · Harbour · HOUSE-H / H5 / Pier Building · 416 × 312 px · QA passed · **v0.2 revision requested** Reduce window size and excessive blue, restoring natural masonry colors wherever the reference uses stone.
 
 - **v0.1** The pier arcade has no deck. Little maritime detail.
 - **v0.2** Added a timber apron, rope net, buoy and braces.
@@ -255,7 +255,7 @@ Each title opens the corresponding comparison sheet. Sizes are runtime pixels.
 
 ### 27 · [Town Hall](/workspace/Review/comparisons/town_hall.jpg)
 
-`town_hall` · Upper Town · LOT-A / r1c3 · 688 × 480 px · QA passed
+`town_hall` · Upper Town · LOT-A / r1c3 · 688 × 480 px · QA passed · **v0.2 design approved**
 
 - **v0.1** Plain drum, identical side openings and a weak civic skyline.
 - **v0.2** Added flags, side heraldry, drum ribs and paired stair piers.
@@ -263,7 +263,7 @@ Each title opens the corresponding comparison sheet. Sizes are runtime pixels.
 
 ### 28 · [Clinic](/workspace/Review/comparisons/clinic.jpg)
 
-`clinic` · Rose Street · LOT-A / r1c4 · 728 × 512 px · QA passed
+`clinic` · Rose Street · LOT-A / r1c4 · 728 × 512 px · QA passed · **v0.2 design approved**
 
 - **v0.1** The featureless red roof and stark white gable overpower the medical symbol.
 - **v0.2** Added vines, dormers, flues, a smaller cross and planting.
@@ -271,7 +271,7 @@ Each title opens the corresponding comparison sheet. Sizes are runtime pixels.
 
 ### 29 · [Theatre](/workspace/Review/comparisons/studio.jpg)
 
-`studio` · Upper Town · LOT-A / r2c1 · 768 × 520 px · QA passed
+`studio` · Upper Town · LOT-A / r2c1 · 768 × 520 px · QA passed · **v0.2 revision requested** Reduce window count and match the Theatre reference more closely.
 
 - **v0.1** Bare roofline, long plain flank and weak stage lighting.
 - **v0.2** Added rooftop figures, flags, lantern posts and a banner on the return.
@@ -279,7 +279,7 @@ Each title opens the corresponding comparison sheet. Sizes are runtime pixels.
 
 ### 30 · [Bank](/workspace/Review/comparisons/bank.jpg)
 
-`bank` · Market · LOT-A / r2c2 · 592 × 408 px · QA passed
+`bank` · Market · LOT-A / r2c2 · 592 × 408 px · QA passed · **v0.2 revision requested** Reduce window count.
 
 - **v0.1** Regular windows make the bank look residential. Coin badges repeat.
 - **v0.2** Added security bars, side scales, finials and stone pilasters.
@@ -287,7 +287,7 @@ Each title opens the corresponding comparison sheet. Sizes are runtime pixels.
 
 ### 31 · [Arena](/workspace/Review/comparisons/arena.jpg)
 
-`arena` · Lower Town · LOT-A / r2c3 · 912 × 608 px · QA passed
+`arena` · Lower Town · LOT-A / r2c3 · 912 × 608 px · QA passed · **v0.2 design approved**
 
 - **v0.1** The open ring has no spectator seating. Its upper storey looks fragile.
 - **v0.2** Added stepped seating, heavier upper masonry, banners, awnings and fire bowls.
@@ -295,7 +295,7 @@ Each title opens the corresponding comparison sheet. Sizes are runtime pixels.
 
 ### 32 · [School](/workspace/Review/comparisons/school.jpg)
 
-`school` · Upper Town · LOT-D / r1c1 · 744 × 528 px · QA passed
+`school` · Upper Town · LOT-D / r1c1 · 744 × 528 px · QA passed · **v0.2 design approved**
 
 - **v0.1** One thin arcade and a dark dome give weak identification.
 - **v0.2** Added an upper loggia, flowering canopy, stair sculptures and additional banners.
@@ -303,7 +303,7 @@ Each title opens the corresponding comparison sheet. Sizes are runtime pixels.
 
 ### 33 · [Player House](/workspace/Review/comparisons/player_house.jpg)
 
-`player_house` · Upper Town · LOT-B / r1c2 · 632 × 408 px · QA passed
+`player_house` · Upper Town · LOT-B / r1c2 · 632 × 408 px · QA passed · **v0.2 revision requested** Rework to match the registered residence reference.
 
 - **v0.1** Empty gate, dark door and small house marker.
 - **v0.2** Added ironwork with a gold house, blue flag, lighting, sash and shrubs.
@@ -311,7 +311,7 @@ Each title opens the corresponding comparison sheet. Sizes are runtime pixels.
 
 ### 34 · [Shop](/workspace/Review/comparisons/shop.jpg)
 
-`shop` · Market · LOT-B / r1c3 · 560 × 384 px · QA passed
+`shop` · Market · LOT-B / r1c3 · 560 × 384 px · QA passed · **v0.2 revision requested** Reduce window count.
 
 - **v0.1** The cloth obscures the front badge and upper wall is empty.
 - **v0.2** Added an outward-facing bag banner, flowered windows, dormer, goods and lighting.
@@ -319,7 +319,7 @@ Each title opens the corresponding comparison sheet. Sizes are runtime pixels.
 
 ### 35 · [Workshop](/workspace/Review/comparisons/workshop.jpg)
 
-`workshop` · Lower Town · LOT-B / r1c4 · 568 × 408 px · QA passed
+`workshop` · Lower Town · LOT-B / r1c4 · 568 × 408 px · QA passed · **v0.2 design approved**
 
 - **v0.1** The bright blob in the forge and domestic side elevation obscure its craft function.
 - **v0.2** Added a rack of blades, coloured cloth rolls, lean-to, flame tips and a flue.
@@ -327,7 +327,7 @@ Each title opens the corresponding comparison sheet. Sizes are runtime pixels.
 
 ### 36 · [Prison](/workspace/Review/comparisons/prison.jpg)
 
-`prison` · Lower Town · LOT-C / r2c2 · 728 × 496 px · QA passed
+`prison` · Lower Town · LOT-C / r2c2 · 728 × 496 px · QA passed · **v0.2 design approved**
 
 - **v0.1** Open-looking upper windows and a bare roof weaken the fortified silhouette.
 - **v0.2** Added grilles, return crenellations, a roof house and two fire bowls.
@@ -335,7 +335,7 @@ Each title opens the corresponding comparison sheet. Sizes are runtime pixels.
 
 ### 37 · [City Gate](/workspace/Review/comparisons/city_gate.jpg)
 
-`city_gate` · Lower Town · LOT-B / r2c2 · 632 × 472 px · QA passed
+`city_gate` · Lower Town · LOT-B / r2c2 · 632 × 472 px · QA passed · **v0.2 design approved**
 
 - **v0.1** The opening faces across the road and towers do not meet the southern walls.
 - **v0.2** Rotated the superstructure, aligned it to the wall axis and filled both ends to the plot boundaries.
@@ -343,7 +343,7 @@ Each title opens the corresponding comparison sheet. Sizes are runtime pixels.
 
 ### 38 · [Farm](/workspace/Review/comparisons/farm.jpg)
 
-`farm` · Outside the walls · LOT-B / r2c3 · 736 × 520 px · QA passed
+`farm` · Outside the walls · LOT-B / r2c3 · 736 × 520 px · QA passed · **v0.2 design approved**
 
 - **v0.1** Silo and barn stand on a largely empty pad, with no mill.
 - **v0.2** Added a windmill, wheat rows, fences and silo hoops.
@@ -351,7 +351,7 @@ Each title opens the corresponding comparison sheet. Sizes are runtime pixels.
 
 ### 39 · [Casino](/workspace/Review/comparisons/centre.jpg)
 
-`centre` · Market · LOT-D / r1c3 · 800 × 560 px · QA passed
+`centre` · Market · LOT-D / r1c3 · 800 × 560 px · QA passed · **v0.2 design approved**
 
 - **v0.1** The rectangular casino has weak gaming cues and a bare side facade.
 - **v0.2** Added dice, spade banner, flank arcades, curtains and paired cupolas.
@@ -359,7 +359,7 @@ Each title opens the corresponding comparison sheet. Sizes are runtime pixels.
 
 ### 40 · [Slave Market](/workspace/Review/comparisons/slave_market.jpg)
 
-`slave_market` · Harbour · LOT-C / r1c4 · 608 × 408 px · QA passed
+`slave_market` · Harbour · LOT-C / r1c4 · 608 × 408 px · QA passed · **v0.2 revision requested** Add missing windows and rework the palisade and remaining structure to match LOT-C r1c4.
 
 - **v0.1** The office hides the platform and much of the fenced yard.
 - **v0.2** Rotated the ensemble on its plot, added a lectern, entry posts and platform lanterns.
@@ -367,7 +367,7 @@ Each title opens the corresponding comparison sheet. Sizes are runtime pixels.
 
 ### 41 · [The Golden Rose / Flourishing](/workspace/Review/comparisons/golden_rose_tier_02.jpg)
 
-`golden_rose_tier_02` · Rose Street · EST-GR / middle · 528 × 392 px · QA passed
+`golden_rose_tier_02` · Rose Street · EST-GR / middle · 528 × 392 px · QA passed · **v0.2 design approved**
 
 - **v0.1** Too few roses and the side balcony floats.
 - **v0.2** Draped both rails with flowers and added loggia arches, a dormer and supports.
@@ -375,7 +375,7 @@ Each title opens the corresponding comparison sheet. Sizes are runtime pixels.
 
 ### 42 · [The Golden Rose / The Golden Rose](/workspace/Review/comparisons/golden_rose_tier_03.jpg)
 
-`golden_rose_tier_03` · Rose Street · EST-GR / right · 592 × 440 px · QA passed
+`golden_rose_tier_03` · Rose Street · EST-GR / right · 592 × 440 px · QA passed · **v0.2 revision requested** Use the Tier II pink roof palette and increase architectural opulence.
 
 - **v0.1** The dome is clear but the entrance lacks sculpture and planting.
 - **v0.2** Paired seated carvings, flower beds, rose standard and finials.
@@ -383,7 +383,7 @@ Each title opens the corresponding comparison sheet. Sizes are runtime pixels.
 
 ### 43 · [The Broken Silk / Dive](/workspace/Review/comparisons/brothel_2_tier_01.jpg)
 
-`brothel_2_tier_01` · Lower Town · EST-LT / left · 504 × 376 px · QA passed
+`brothel_2_tier_01` · Lower Town · EST-LT / left · 504 × 376 px · QA passed · **v0.2 design approved**
 
 - **v0.1** The roof is neat, the yard empty and the loft blank.
 - **v0.2** Added salvaged patch boards, shutters, uneven fence and spare barrel.
@@ -391,7 +391,7 @@ Each title opens the corresponding comparison sheet. Sizes are runtime pixels.
 
 ### 44 · [The Broken Silk / Established](/workspace/Review/comparisons/brothel_2_tier_02.jpg)
 
-`brothel_2_tier_02` · Lower Town · EST-LT / middle · 528 × 392 px · QA passed
+`brothel_2_tier_02` · Lower Town · EST-LT / middle · 528 × 392 px · QA passed · **v0.2 design approved**
 
 - **v0.1** The bare balcony and plain wood upper storey need an inhabited feel.
 - **v0.2** Projecting cloth, lanterns, corner vine and balcony supports.
@@ -399,7 +399,7 @@ Each title opens the corresponding comparison sheet. Sizes are runtime pixels.
 
 ### 45 · [The Broken Silk / Notorious](/workspace/Review/comparisons/brothel_2_tier_03.jpg)
 
-`brothel_2_tier_03` · Lower Town · EST-LT / right · 552 × 408 px · QA passed
+`brothel_2_tier_03` · Lower Town · EST-LT / right · 552 × 408 px · QA passed · **v0.2 revision requested** Match roof color to Broken Silk I and II.
 
 - **v0.1** Green roof distinguishes it but the front feels as plain as tier two.
 - **v0.2** Large central dormer, projecting portal and a line of lanterns.
@@ -407,7 +407,7 @@ Each title opens the corresponding comparison sheet. Sizes are runtime pixels.
 
 ### 46 · [The Blue Anchor / Dockside Dive](/workspace/Review/comparisons/brothel_3_tier_01.jpg)
 
-`brothel_3_tier_01` · Harbour · EST-HB / left · 512 × 384 px · QA passed
+`brothel_3_tier_01` · Harbour · EST-HB / left · 512 × 384 px · QA passed · **v0.2 design approved**
 
 - **v0.1** No rigging, sparse deck and too clean a canopy.
 - **v0.2** Added rope rails, patching, cargo and the centre window.
@@ -415,7 +415,7 @@ Each title opens the corresponding comparison sheet. Sizes are runtime pixels.
 
 ### 47 · [The Blue Anchor / Established](/workspace/Review/comparisons/brothel_3_tier_02.jpg)
 
-`brothel_3_tier_02` · Harbour · EST-HB / middle · 536 × 400 px · QA passed
+`brothel_3_tier_02` · Harbour · EST-HB / middle · 536 × 400 px · QA passed · **v0.2 revision requested** Reduce blue wall saturation and window size to match the panel.
 
 - **v0.1** Plain dock edge and sparse upper rail.
 - **v0.2** Added support posts, a red and ivory life ring, cargo and rope rails.
@@ -423,7 +423,7 @@ Each title opens the corresponding comparison sheet. Sizes are runtime pixels.
 
 ### 48 · [The Blue Anchor / Renowned](/workspace/Review/comparisons/brothel_3_tier_03.jpg)
 
-`brothel_3_tier_03` · Harbour · EST-HB / right · 576 × 416 px · QA passed
+`brothel_3_tier_03` · Harbour · EST-HB / right · 576 × 416 px · QA passed · **v0.2 revision requested** Reduce blue wall saturation to match the panel.
 
 - **v0.1** The wave arch protrudes above a flat roof slope.
 - **v0.2** Raised a blue cupola behind the arch, stronger columns and additional lamps.
@@ -431,7 +431,7 @@ Each title opens the corresponding comparison sheet. Sizes are runtime pixels.
 
 ### 49 · [The Gilded Veil / Backroom House](/workspace/Review/comparisons/brothel_4_tier_01.jpg)
 
-`brothel_4_tier_01` · Market · EST-MK / left · 496 × 368 px · QA passed
+`brothel_4_tier_01` · Market · EST-MK / left · 496 × 368 px · QA passed · **v0.2 design approved**
 
 - **v0.1** Blank plaster above the canopy. Scales are visible from one side only.
 - **v0.2** Added a shuttered sash, exposed bracing, stone base, cargo and second standard.
@@ -439,7 +439,7 @@ Each title opens the corresponding comparison sheet. Sizes are runtime pixels.
 
 ### 50 · [The Gilded Veil / Established](/workspace/Review/comparisons/brothel_4_tier_02.jpg)
 
-`brothel_4_tier_02` · Market · EST-MK / middle · 520 × 384 px · QA passed
+`brothel_4_tier_02` · Market · EST-MK / middle · 520 × 384 px · QA passed · **v0.2 design approved**
 
 - **v0.1** The bare loggia needs more emphasis.
 - **v0.2** Added arches, white flowering vines and a gabled dormer.
@@ -447,7 +447,7 @@ Each title opens the corresponding comparison sheet. Sizes are runtime pixels.
 
 ### 51 · [The Gilded Veil / Premier House](/workspace/Review/comparisons/brothel_4_tier_03.jpg)
 
-`brothel_4_tier_03` · Market · EST-MK / right · 528 × 400 px · QA passed
+`brothel_4_tier_03` · Market · EST-MK / right · 528 × 400 px · QA passed · **v0.2 design approved**
 
 - **v0.1** Green accents are sparse and front columns too thin.
 - **v0.2** Added side scales, stone entrance arch, finials and white flowers.
@@ -455,7 +455,7 @@ Each title opens the corresponding comparison sheet. Sizes are runtime pixels.
 
 ### 52 · [The Violet Salon / Modest Salon](/workspace/Review/comparisons/brothel_5_tier_01.jpg)
 
-`brothel_5_tier_01` · Upper Town · EST-UT / left · 520 × 384 px · QA passed
+`brothel_5_tier_01` · Upper Town · EST-UT / left · 520 × 384 px · QA passed · **v0.2 design approved**
 
 - **v0.1** Empty upper front, no garden and flat sides.
 - **v0.2** Added a rounded sash, purple flower beds, side light and cypresses.
@@ -463,7 +463,7 @@ Each title opens the corresponding comparison sheet. Sizes are runtime pixels.
 
 ### 53 · [The Violet Salon / Established Salon](/workspace/Review/comparisons/brothel_5_tier_02.jpg)
 
-`brothel_5_tier_02` · Upper Town · EST-UT / middle · 544 × 400 px · QA passed
+`brothel_5_tier_02` · Upper Town · EST-UT / middle · 544 × 400 px · QA passed · **v0.2 design approved**
 
 - **v0.1** The balcony reads as a plain horizontal line.
 - **v0.2** Flowered rails, arch detail, garden planting and supporting columns.
@@ -471,7 +471,7 @@ Each title opens the corresponding comparison sheet. Sizes are runtime pixels.
 
 ### 54 · [The Violet Salon / Noble Salon](/workspace/Review/comparisons/brothel_5_tier_03.jpg)
 
-`brothel_5_tier_03` · Upper Town · EST-UT / right · 560 × 408 px · QA passed
+`brothel_5_tier_03` · Upper Town · EST-UT / right · 560 × 408 px · QA passed · **v0.2 design approved**
 
 - **v0.1** The purple stair does too much of the work of distinguishing this tier.
 - **v0.2** Added twin purple standards, gold finials and a third standard on the return.
@@ -479,7 +479,7 @@ Each title opens the corresponding comparison sheet. Sizes are runtime pixels.
 
 ### 55 · [Fountain](/workspace/Review/comparisons/fountain.jpg)
 
-`fountain` · Market · DEC-A1 / A1 / Grand Fountain · 336 × 248 px · QA passed
+`fountain` · Market · DEC-A1 / A1 / Grand Fountain · 336 × 248 px · QA passed · **v0.2 design approved**
 
 - **v0.1** Water is dull and the lower basin wall is bare.
 - **v0.2** Added nine curved cascades on two levels, rim bands, relief panels and a finial.
@@ -487,7 +487,7 @@ Each title opens the corresponding comparison sheet. Sizes are runtime pixels.
 
 ### 56 · [Flowering tree](/workspace/Review/comparisons/flowering_tree.jpg)
 
-`flowering_tree` · Rose Street focus · DEC-E1 / E2 / Flowering Trees · 360 × 264 px · QA passed
+`flowering_tree` · Rose Street focus · DEC-E1 / E2 / Flowering Trees · 360 × 264 px · QA passed · **v0.2 revision requested** Replace oversized spherical masses with fine leaf and blossom clusters.
 
 - **v0.1** Conical canopy looks like a tight clump of balls.
 - **v0.2** Extended the lateral boughs, scattered smaller blossoms, exposed roots and petals.
@@ -495,7 +495,7 @@ Each title opens the corresponding comparison sheet. Sizes are runtime pixels.
 
 ### 57 · [Street lamp](/workspace/Review/comparisons/street_lamp.jpg)
 
-`street_lamp` · Town · DEC-A2 / A2-1 / Street Lamps · 168 × 152 px · QA passed
+`street_lamp` · Town · DEC-A2 / A2-1 / Street Lamps · 168 × 152 px · QA passed · **v0.2 design approved**
 
 - **v0.1** Plain diagonals and plain foot give a utilitarian silhouette.
 - **v0.2** Added brass scrolls between arms, tapered fluting and gold caps.

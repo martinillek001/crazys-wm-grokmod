@@ -18,23 +18,7 @@ were checked in run 51206252129 on a020ab6, artifact 17608898783.
 
 ## Owner decisions on 2026-12-23
 
-Martin approved the v0.2 working designs of R1 and U1 together, then L4 and
-H4 together. The approvals apply to the local 16-sample renders in the original
-gallery at 811187b. The per-revision ledger identifies each PNG and blend by
-SHA-256. These decisions supersede the pending labels in the original files.
-
-| Model | Approved design | Local source |
-|---|---|---|
-| R1 · Rose Street Townhouse | v0.2 | cb8c8dd |
-| U1 · Upper Town Noble Villa | v0.2 | c95677b |
-| L4 · Lower Town Add-on House | v0.2 | c95677b |
-| H4 · Harbour Warehouse House | v0.2 | c95677b |
-
-Martin requested a revision of M2 v0.2 because the windows are too close
-together. See the ledger for the latest review counts. Production render approval,
-map testing and integration remain separate.
-
-Martin also approved R2 (Street House) v0.2 on 2026-12-23, source `df5a1d0`, run 51209947754, artifact 17612061511.
+Martin restricted the next review to M2, R3, R4 and R5, followed by a mandatory pause. The later Harbour instruction reopened H4. The Clinic approval supersedes the earlier revision request. Keep the approved triple lamp. Two additional objects (a single post lantern and wall lantern) are deferred. All 57 v0.2 designs were reviewed, with 29 approved and 28 revisions requested. The ledger records the PNG and Blender file hashes, historical decisions and all 24 deferred corrections. Original gallery labels are historical.
 
 ## Review package
 

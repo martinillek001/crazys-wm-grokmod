@@ -64,7 +64,7 @@ For each asset record: ID, source sheet/panel/hash, version, phase status, owner
 
 - Golden Rose Tier I production sprite and both ownership auras APPROVED by Martin on 2026-12-22 (22:56:55 UTC). Source `6ffe0c9`, run 51189178495; production `01f5cf4`, run 51191028919, artifact 17603956088: success verified, 992x752 full / 496x376 runtime, anchor (196.1,219.45) runtime. Archived and listed in Library at `/Velvet Crown/golden-rose-tier-01-production.zip`; ZIP integrity and all 12 recorded member checksums verified. See [asset approval record](pilots/GOLDEN_ROSE_TIER_01.md). Artistic production gate closed. Artifact expires 2027-01-21; placement/occlusion and game integration remain separate pending tasks.
 - Temple v0.2 production APPROVED and archived (2026-12-23). Run 51201579747, artifact 17607033875, Library `/Velvet Crown/temple-production-v02.zip`; see [Temple asset record](pilots/TEMPLE.md). Placement/occlusion and integration remain separate.
-- Martin approved the R1, U1, L4 and H4 working designs at v0.2 on 2026-12-23. M2 needs a window revision. See [the batch ledger](OVERNIGHT_BATCH_STATUS.json) before continuing. Production and integration have separate gates.
+- Martin limited the current review to M2, R3, R4 and R5 on 2026-12-23. Stop after presenting the four. The [ledger](OVERNIGHT_BATCH_STATUS.json) records 29 approved working designs, including Clinic. H4 was reopened with H1–H5. Keep remaining revisions and two new lamp designs on hold.
 - This is a historical handoff snapshot, not a substitute for current status. Update per-asset records after each meaningful result.
 
 ## 9. Definition of done for the current phase

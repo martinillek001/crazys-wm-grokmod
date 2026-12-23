@@ -223,7 +223,7 @@
           "date": "2026-12-23",
           "scope": "Working design v0.2",
           "status": "APPROVED_WORKING_DESIGN",
-          "evidence": "Owner explicitly approved R1 and U1 in chat."
+          "evidence": "Owner explicitly approved R1 in chat."
         }
       },
       "validation": "Verified both editable scenes in Blender 4.5.17 LTS, AgX, Cycles CPU, 8/16 samples, orthographic projection and sun, anchor, RGBA and solid bounds, texture size, zoom PNGs and SHA-256.",
@@ -237,7 +237,7 @@
         "No in-game placement or occlusion test.",
         "Decorative archetype footprint only. No fixed per-panel plot or gameplay function."
       ],
-      "next_action": "Preserve v0.2. Production delivery and placement review remain separate.",
+      "next_action": "Preserve v0.2. Production and placement review remain separate.",
       "test_plot_m": [
         0,
         0,
@@ -347,7 +347,7 @@
           "date": "2026-12-23",
           "scope": "Working design v0.2",
           "status": "APPROVED_WORKING_DESIGN",
-          "evidence": "Owner explicitly approved R1 and U1 in chat."
+          "evidence": "Owner explicitly approved U1 in chat."
         }
       },
       "validation": "Verified both editable scenes in Blender 4.5.17 LTS, AgX, Cycles CPU, 8/16 samples, orthographic projection and sun, anchor, RGBA and solid bounds, texture size, zoom PNGs and SHA-256.",
@@ -361,7 +361,7 @@
         "No in-game placement or occlusion test.",
         "Decorative archetype footprint only. No fixed per-panel plot or gameplay function."
       ],
-      "next_action": "Preserve v0.2. Production delivery and placement review remain separate.",
+      "next_action": "Preserve v0.2. Production and placement review remain separate.",
       "test_plot_m": [
         0,
         0,
@@ -471,7 +471,7 @@
           "date": "2026-12-23",
           "scope": "Working design v0.2",
           "status": "REVISION_REQUESTED",
-          "evidence": "Owner requested a revision because the windows are too close together."
+          "evidence": "Separate adjacent windows."
         }
       },
       "validation": "Verified both editable scenes in Blender 4.5.17 LTS, AgX, Cycles CPU, 8/16 samples, orthographic projection and sun, anchor, RGBA and solid bounds, texture size, zoom PNGs and SHA-256.",
@@ -485,7 +485,7 @@
         "No in-game placement or occlusion test.",
         "Decorative archetype footprint only. No fixed per-panel plot or gameplay function."
       ],
-      "next_action": "Revise the tight window spacing and present v0.3 to Martin.",
+      "next_action": "Review round 1. Separate adjacent windows.",
       "test_plot_m": [
         0,
         0,
@@ -595,7 +595,7 @@
           "date": "2026-12-23",
           "scope": "Working design v0.2",
           "status": "APPROVED_WORKING_DESIGN",
-          "evidence": "Owner explicitly approved L4 and H4 in chat."
+          "evidence": "Owner explicitly approved L4 in chat."
         }
       },
       "validation": "Verified both editable scenes in Blender 4.5.17 LTS, AgX, Cycles CPU, 8/16 samples, orthographic projection and sun, anchor, RGBA and solid bounds, texture size, zoom PNGs and SHA-256.",
@@ -609,7 +609,7 @@
         "No in-game placement or occlusion test.",
         "Decorative archetype footprint only. No fixed per-panel plot or gameplay function."
       ],
-      "next_action": "Preserve v0.2. Production delivery and placement review remain separate.",
+      "next_action": "Preserve v0.2. Production and placement review remain separate.",
       "test_plot_m": [
         0,
         0,
@@ -643,8 +643,8 @@
         "sheet_sha256": "8a6a7c5face27b9c2c214d1116cbedc52932f6068847100f5063e5e161add24a"
       },
       "layout": null,
-      "phase": "APPROVED_WORKING_DESIGN",
-      "owner_approval": "APPROVED_WORKING_DESIGN",
+      "phase": "REVISION_REQUESTED",
+      "owner_approval": "REVISION_REQUESTED",
       "v01": {
         "source": "batch/render.py",
         "render": "/workspace/staging/H4/v01/H4.png",
@@ -718,9 +718,18 @@
           "owner": "Martin",
           "date": "2026-12-23",
           "scope": "Working design v0.2",
-          "status": "APPROVED_WORKING_DESIGN",
-          "evidence": "Owner explicitly approved L4 and H4 in chat."
-        }
+          "status": "REVISION_REQUESTED",
+          "evidence": "Reduce window size and excessive blue, restoring natural masonry colors wherever the reference uses stone."
+        },
+        "decision_history": [
+          {
+            "owner": "Martin",
+            "date": "2026-12-23",
+            "scope": "Working design v0.2",
+            "status": "APPROVED_WORKING_DESIGN",
+            "evidence": "Owner explicitly approved L4 and H4 in chat."
+          }
+        ]
       },
       "validation": "Verified both editable scenes in Blender 4.5.17 LTS, AgX, Cycles CPU, 8/16 samples, orthographic projection and sun, anchor, RGBA and solid bounds, texture size, zoom PNGs and SHA-256.",
       "source_commit": "c95677bb2d63fea279f720049d49f799354f49be",
@@ -733,7 +742,7 @@
         "No in-game placement or occlusion test.",
         "Decorative archetype footprint only. No fixed per-panel plot or gameplay function."
       ],
-      "next_action": "Preserve v0.2. Production delivery and placement review remain separate.",
+      "next_action": "Deferred until the owner opens the next round. Reduce window size and excessive blue, restoring natural masonry colors wherever the reference uses stone.",
       "test_plot_m": [
         0,
         0,
@@ -865,7 +874,7 @@
         "No in-game placement or occlusion test.",
         "Decorative archetype footprint only. No fixed per-panel plot or gameplay function."
       ],
-      "next_action": "Preserve v0.2. Production delivery and placement review remain separate.",
+      "next_action": "Preserve v0.2. Production and placement review remain separate.",
       "test_plot_m": [
         0,
         0,
@@ -983,7 +992,7 @@
           "date": "2026-12-23",
           "scope": "Working design v0.2",
           "status": "REVISION_REQUESTED",
-          "evidence": "Owner requested fewer windows and smaller upper floor windows."
+          "evidence": "Reduce the window count and shrink upper glazing."
         }
       },
       "validation": "Verified both editable scenes in Blender 4.5.17 LTS, AgX, Cycles CPU, 8/16 samples, orthographic projection and sun, anchor, RGBA and solid bounds, texture size, zoom PNGs and SHA-256.",
@@ -997,7 +1006,7 @@
         "No in-game placement or occlusion test.",
         "Decorative archetype footprint only. No fixed per-panel plot or gameplay function."
       ],
-      "next_action": "Reduce window count and upper glazing size, then present v0.3 to Martin.",
+      "next_action": "Review round 1. Reduce the window count and shrink upper glazing.",
       "test_plot_m": [
         0,
         0,
@@ -1031,8 +1040,8 @@
         "sheet_sha256": "c83608ae870ffe79b6733425e033d7227e923192442504dcaaf68a3300210ec9"
       },
       "layout": null,
-      "phase": "PENDING_OWNER_REVIEW",
-      "owner_approval": "PENDING_OWNER_REVIEW",
+      "phase": "REVISION_REQUESTED",
+      "owner_approval": "REVISION_REQUESTED",
       "v01": {
         "source": "batch/render.py",
         "render": "/workspace/staging/R4/v01/R4.png",
@@ -1109,7 +1118,14 @@
         },
         "scene_audit": "/workspace/staging/R4/v02/scene_audit.json",
         "reopened": true,
-        "zip_digest": "sha256:094b9e398729294b75c54d55bb89a0eb9d211034e9beda5c5f2916ccafa5c1f9"
+        "zip_digest": "sha256:094b9e398729294b75c54d55bb89a0eb9d211034e9beda5c5f2916ccafa5c1f9",
+        "decision": {
+          "owner": "Martin",
+          "date": "2026-12-23",
+          "scope": "Working design v0.2",
+          "status": "REVISION_REQUESTED",
+          "evidence": "Match the terrace reference and reduce the window count."
+        }
       },
       "validation": "Verified both editable scenes in Blender 4.5.17 LTS, AgX, Cycles CPU, 8/16 samples, orthographic projection and sun, anchor, RGBA and solid bounds, texture size, zoom PNGs and SHA-256.",
       "source_commit": "df5a1d0907acd818b38bcb30967bf21c03b28131",
@@ -1122,7 +1138,7 @@
         "No in-game placement or occlusion test.",
         "Decorative archetype footprint only. No fixed per-panel plot or gameplay function."
       ],
-      "next_action": "Individual owner review",
+      "next_action": "Review round 1. Match the terrace reference and reduce the window count.",
       "test_plot_m": [
         0,
         0,
@@ -1156,8 +1172,8 @@
         "sheet_sha256": "c83608ae870ffe79b6733425e033d7227e923192442504dcaaf68a3300210ec9"
       },
       "layout": null,
-      "phase": "PENDING_OWNER_REVIEW",
-      "owner_approval": "PENDING_OWNER_REVIEW",
+      "phase": "REVISION_REQUESTED",
+      "owner_approval": "REVISION_REQUESTED",
       "v01": {
         "source": "batch/render.py",
         "render": "/workspace/staging/R5/v01/R5.png",
@@ -1234,7 +1250,14 @@
         },
         "scene_audit": "/workspace/staging/R5/v02/scene_audit.json",
         "reopened": true,
-        "zip_digest": "sha256:2ab3320b89d670d77df4b063c19f2148872f5b1159e86b52247346e8d600517f"
+        "zip_digest": "sha256:2ab3320b89d670d77df4b063c19f2148872f5b1159e86b52247346e8d600517f",
+        "decision": {
+          "owner": "Martin",
+          "date": "2026-12-23",
+          "scope": "Working design v0.2",
+          "status": "REVISION_REQUESTED",
+          "evidence": "Reduce the window count and shrink upper glazing."
+        }
       },
       "validation": "Verified both editable scenes in Blender 4.5.17 LTS, AgX, Cycles CPU, 8/16 samples, orthographic projection and sun, anchor, RGBA and solid bounds, texture size, zoom PNGs and SHA-256.",
       "source_commit": "df5a1d0907acd818b38bcb30967bf21c03b28131",
@@ -1247,7 +1270,7 @@
         "No in-game placement or occlusion test.",
         "Decorative archetype footprint only. No fixed per-panel plot or gameplay function."
       ],
-      "next_action": "Individual owner review",
+      "next_action": "Review round 1. Reduce the window count and shrink upper glazing.",
       "test_plot_m": [
         0,
         0,
@@ -1281,8 +1304,8 @@
         "sheet_sha256": "7965936e00874fe83621ee8dbd360a054c31bcb8b83505ed3cda940bb47529eb"
       },
       "layout": null,
-      "phase": "PENDING_OWNER_REVIEW",
-      "owner_approval": "PENDING_OWNER_REVIEW",
+      "phase": "APPROVED_WORKING_DESIGN",
+      "owner_approval": "APPROVED_WORKING_DESIGN",
       "v01": {
         "source": "batch/render.py",
         "render": "/workspace/staging/U2/v01/U2.png",
@@ -1359,7 +1382,14 @@
         },
         "scene_audit": "/workspace/staging/U2/v02/scene_audit.json",
         "reopened": true,
-        "zip_digest": "sha256:2ab3320b89d670d77df4b063c19f2148872f5b1159e86b52247346e8d600517f"
+        "zip_digest": "sha256:2ab3320b89d670d77df4b063c19f2148872f5b1159e86b52247346e8d600517f",
+        "decision": {
+          "owner": "Martin",
+          "date": "2026-12-23",
+          "scope": "Working design v0.2",
+          "status": "APPROVED_WORKING_DESIGN",
+          "evidence": "Owner explicitly approved U2 in chat."
+        }
       },
       "validation": "Verified both editable scenes in Blender 4.5.17 LTS, AgX, Cycles CPU, 8/16 samples, orthographic projection and sun, anchor, RGBA and solid bounds, texture size, zoom PNGs and SHA-256.",
       "source_commit": "df5a1d0907acd818b38bcb30967bf21c03b28131",
@@ -1372,7 +1402,7 @@
         "No in-game placement or occlusion test.",
         "Decorative archetype footprint only. No fixed per-panel plot or gameplay function."
       ],
-      "next_action": "Individual owner review",
+      "next_action": "Preserve v0.2. Production and placement review remain separate.",
       "test_plot_m": [
         0,
         0,
@@ -1406,8 +1436,8 @@
         "sheet_sha256": "7965936e00874fe83621ee8dbd360a054c31bcb8b83505ed3cda940bb47529eb"
       },
       "layout": null,
-      "phase": "PENDING_OWNER_REVIEW",
-      "owner_approval": "PENDING_OWNER_REVIEW",
+      "phase": "APPROVED_WORKING_DESIGN",
+      "owner_approval": "APPROVED_WORKING_DESIGN",
       "v01": {
         "source": "batch/render.py",
         "render": "/workspace/staging/U3/v01/U3.png",
@@ -1484,7 +1514,14 @@
         },
         "scene_audit": "/workspace/staging/U3/v02/scene_audit.json",
         "reopened": true,
-        "zip_digest": "sha256:2ab3320b89d670d77df4b063c19f2148872f5b1159e86b52247346e8d600517f"
+        "zip_digest": "sha256:2ab3320b89d670d77df4b063c19f2148872f5b1159e86b52247346e8d600517f",
+        "decision": {
+          "owner": "Martin",
+          "date": "2026-12-23",
+          "scope": "Working design v0.2",
+          "status": "APPROVED_WORKING_DESIGN",
+          "evidence": "Owner explicitly approved U3 in chat."
+        }
       },
       "validation": "Verified both editable scenes in Blender 4.5.17 LTS, AgX, Cycles CPU, 8/16 samples, orthographic projection and sun, anchor, RGBA and solid bounds, texture size, zoom PNGs and SHA-256.",
       "source_commit": "df5a1d0907acd818b38bcb30967bf21c03b28131",
@@ -1497,7 +1534,7 @@
         "No in-game placement or occlusion test.",
         "Decorative archetype footprint only. No fixed per-panel plot or gameplay function."
       ],
-      "next_action": "Individual owner review",
+      "next_action": "Preserve v0.2. Production and placement review remain separate.",
       "test_plot_m": [
         0,
         0,
@@ -1531,8 +1568,8 @@
         "sheet_sha256": "7965936e00874fe83621ee8dbd360a054c31bcb8b83505ed3cda940bb47529eb"
       },
       "layout": null,
-      "phase": "PENDING_OWNER_REVIEW",
-      "owner_approval": "PENDING_OWNER_REVIEW",
+      "phase": "REVISION_REQUESTED",
+      "owner_approval": "REVISION_REQUESTED",
       "v01": {
         "source": "batch/render.py",
         "render": "/workspace/staging/U4/v01/U4.png",
@@ -1609,7 +1646,14 @@
         },
         "scene_audit": "/workspace/staging/U4/v02/scene_audit.json",
         "reopened": true,
-        "zip_digest": "sha256:1d5d0967dccd26938a1c626a81d2f882928cdd2a49b8d1e9251c1648597597ea"
+        "zip_digest": "sha256:1d5d0967dccd26938a1c626a81d2f882928cdd2a49b8d1e9251c1648597597ea",
+        "decision": {
+          "owner": "Martin",
+          "date": "2026-12-23",
+          "scope": "Working design v0.2",
+          "status": "REVISION_REQUESTED",
+          "evidence": "Reduce the scale and prominence of upper windows."
+        }
       },
       "validation": "Verified both editable scenes in Blender 4.5.17 LTS, AgX, Cycles CPU, 8/16 samples, orthographic projection and sun, anchor, RGBA and solid bounds, texture size, zoom PNGs and SHA-256.",
       "source_commit": "df5a1d0907acd818b38bcb30967bf21c03b28131",
@@ -1622,7 +1666,7 @@
         "No in-game placement or occlusion test.",
         "Decorative archetype footprint only. No fixed per-panel plot or gameplay function."
       ],
-      "next_action": "Individual owner review",
+      "next_action": "Deferred until the owner opens the next round. Reduce the scale and prominence of upper windows.",
       "test_plot_m": [
         0,
         0,
@@ -1656,8 +1700,8 @@
         "sheet_sha256": "7965936e00874fe83621ee8dbd360a054c31bcb8b83505ed3cda940bb47529eb"
       },
       "layout": null,
-      "phase": "PENDING_OWNER_REVIEW",
-      "owner_approval": "PENDING_OWNER_REVIEW",
+      "phase": "REVISION_REQUESTED",
+      "owner_approval": "REVISION_REQUESTED",
       "v01": {
         "source": "batch/render.py",
         "render": "/workspace/staging/U5/v01/U5.png",
@@ -1734,7 +1778,14 @@
         },
         "scene_audit": "/workspace/staging/U5/v02/scene_audit.json",
         "reopened": true,
-        "zip_digest": "sha256:1d5d0967dccd26938a1c626a81d2f882928cdd2a49b8d1e9251c1648597597ea"
+        "zip_digest": "sha256:1d5d0967dccd26938a1c626a81d2f882928cdd2a49b8d1e9251c1648597597ea",
+        "decision": {
+          "owner": "Martin",
+          "date": "2026-12-23",
+          "scope": "Working design v0.2",
+          "status": "REVISION_REQUESTED",
+          "evidence": "Articulate the empty band between windows and roof."
+        }
       },
       "validation": "Verified both editable scenes in Blender 4.5.17 LTS, AgX, Cycles CPU, 8/16 samples, orthographic projection and sun, anchor, RGBA and solid bounds, texture size, zoom PNGs and SHA-256.",
       "source_commit": "df5a1d0907acd818b38bcb30967bf21c03b28131",
@@ -1747,7 +1798,7 @@
         "No in-game placement or occlusion test.",
         "Decorative archetype footprint only. No fixed per-panel plot or gameplay function."
       ],
-      "next_action": "Individual owner review",
+      "next_action": "Deferred until the owner opens the next round. Articulate the empty band between windows and roof.",
       "test_plot_m": [
         0,
         0,
@@ -1781,8 +1832,8 @@
         "sheet_sha256": "821836df6bfc1aa4db3ba4e07c956856dc2ca6d23fb49b92ec89c5d1952d7a71"
       },
       "layout": null,
-      "phase": "PENDING_OWNER_REVIEW",
-      "owner_approval": "PENDING_OWNER_REVIEW",
+      "phase": "REVISION_REQUESTED",
+      "owner_approval": "REVISION_REQUESTED",
       "v01": {
         "source": "batch/render.py",
         "render": "/workspace/staging/M1/v01/M1.png",
@@ -1859,7 +1910,14 @@
         },
         "scene_audit": "/workspace/staging/M1/v02/scene_audit.json",
         "reopened": true,
-        "zip_digest": "sha256:1d5d0967dccd26938a1c626a81d2f882928cdd2a49b8d1e9251c1648597597ea"
+        "zip_digest": "sha256:1d5d0967dccd26938a1c626a81d2f882928cdd2a49b8d1e9251c1648597597ea",
+        "decision": {
+          "owner": "Martin",
+          "date": "2026-12-23",
+          "scope": "Working design v0.2",
+          "status": "REVISION_REQUESTED",
+          "evidence": "Reduce window size."
+        }
       },
       "validation": "Verified both editable scenes in Blender 4.5.17 LTS, AgX, Cycles CPU, 8/16 samples, orthographic projection and sun, anchor, RGBA and solid bounds, texture size, zoom PNGs and SHA-256.",
       "source_commit": "df5a1d0907acd818b38bcb30967bf21c03b28131",
@@ -1872,7 +1930,7 @@
         "No in-game placement or occlusion test.",
         "Decorative archetype footprint only. No fixed per-panel plot or gameplay function."
       ],
-      "next_action": "Individual owner review",
+      "next_action": "Deferred until the owner opens the next round. Reduce window size.",
       "test_plot_m": [
         0,
         0,
@@ -1906,8 +1964,8 @@
         "sheet_sha256": "821836df6bfc1aa4db3ba4e07c956856dc2ca6d23fb49b92ec89c5d1952d7a71"
       },
       "layout": null,
-      "phase": "PENDING_OWNER_REVIEW",
-      "owner_approval": "PENDING_OWNER_REVIEW",
+      "phase": "REVISION_REQUESTED",
+      "owner_approval": "REVISION_REQUESTED",
       "v01": {
         "source": "batch/render.py",
         "render": "/workspace/staging/M3/v01/M3.png",
@@ -1984,7 +2042,14 @@
         },
         "scene_audit": "/workspace/staging/M3/v02/scene_audit.json",
         "reopened": true,
-        "zip_digest": "sha256:5e87c89bfd1f69c46a252cb43989b751738bf06cb12549db2fdd2b06caa4a4e3"
+        "zip_digest": "sha256:5e87c89bfd1f69c46a252cb43989b751738bf06cb12549db2fdd2b06caa4a4e3",
+        "decision": {
+          "owner": "Martin",
+          "date": "2026-12-23",
+          "scope": "Working design v0.2",
+          "status": "REVISION_REQUESTED",
+          "evidence": "Match the bakery reference, rebuild the oven firebox and contrast the side canopy fabric against the wall."
+        }
       },
       "validation": "Verified both editable scenes in Blender 4.5.17 LTS, AgX, Cycles CPU, 8/16 samples, orthographic projection and sun, anchor, RGBA and solid bounds, texture size, zoom PNGs and SHA-256.",
       "source_commit": "df5a1d0907acd818b38bcb30967bf21c03b28131",
@@ -1997,7 +2062,7 @@
         "No in-game placement or occlusion test.",
         "Decorative archetype footprint only. No fixed per-panel plot or gameplay function."
       ],
-      "next_action": "Individual owner review",
+      "next_action": "Deferred until the owner opens the next round. Match the bakery reference, rebuild the oven firebox and contrast the side canopy fabric against the wall.",
       "test_plot_m": [
         0,
         0,
@@ -2031,8 +2096,8 @@
         "sheet_sha256": "821836df6bfc1aa4db3ba4e07c956856dc2ca6d23fb49b92ec89c5d1952d7a71"
       },
       "layout": null,
-      "phase": "PENDING_OWNER_REVIEW",
-      "owner_approval": "PENDING_OWNER_REVIEW",
+      "phase": "REVISION_REQUESTED",
+      "owner_approval": "REVISION_REQUESTED",
       "v01": {
         "source": "batch/render.py",
         "render": "/workspace/staging/M4/v01/M4.png",
@@ -2109,7 +2174,14 @@
         },
         "scene_audit": "/workspace/staging/M4/v02/scene_audit.json",
         "reopened": true,
-        "zip_digest": "sha256:5e87c89bfd1f69c46a252cb43989b751738bf06cb12549db2fdd2b06caa4a4e3"
+        "zip_digest": "sha256:5e87c89bfd1f69c46a252cb43989b751738bf06cb12549db2fdd2b06caa4a4e3",
+        "decision": {
+          "owner": "Martin",
+          "date": "2026-12-23",
+          "scope": "Working design v0.2",
+          "status": "REVISION_REQUESTED",
+          "evidence": "Reduce the size and prominence of windows."
+        }
       },
       "validation": "Verified both editable scenes in Blender 4.5.17 LTS, AgX, Cycles CPU, 8/16 samples, orthographic projection and sun, anchor, RGBA and solid bounds, texture size, zoom PNGs and SHA-256.",
       "source_commit": "df5a1d0907acd818b38bcb30967bf21c03b28131",
@@ -2122,7 +2194,7 @@
         "No in-game placement or occlusion test.",
         "Decorative archetype footprint only. No fixed per-panel plot or gameplay function."
       ],
-      "next_action": "Individual owner review",
+      "next_action": "Deferred until the owner opens the next round. Reduce the size and prominence of windows.",
       "test_plot_m": [
         0,
         0,
@@ -2156,8 +2228,8 @@
         "sheet_sha256": "821836df6bfc1aa4db3ba4e07c956856dc2ca6d23fb49b92ec89c5d1952d7a71"
       },
       "layout": null,
-      "phase": "PENDING_OWNER_REVIEW",
-      "owner_approval": "PENDING_OWNER_REVIEW",
+      "phase": "REVISION_REQUESTED",
+      "owner_approval": "REVISION_REQUESTED",
       "v01": {
         "source": "batch/render.py",
         "render": "/workspace/staging/M5/v01/M5.png",
@@ -2234,7 +2306,14 @@
         },
         "scene_audit": "/workspace/staging/M5/v02/scene_audit.json",
         "reopened": true,
-        "zip_digest": "sha256:5e87c89bfd1f69c46a252cb43989b751738bf06cb12549db2fdd2b06caa4a4e3"
+        "zip_digest": "sha256:5e87c89bfd1f69c46a252cb43989b751738bf06cb12549db2fdd2b06caa4a4e3",
+        "decision": {
+          "owner": "Martin",
+          "date": "2026-12-23",
+          "scope": "Working design v0.2",
+          "status": "REVISION_REQUESTED",
+          "evidence": "Reduce both the number and size of windows."
+        }
       },
       "validation": "Verified both editable scenes in Blender 4.5.17 LTS, AgX, Cycles CPU, 8/16 samples, orthographic projection and sun, anchor, RGBA and solid bounds, texture size, zoom PNGs and SHA-256.",
       "source_commit": "df5a1d0907acd818b38bcb30967bf21c03b28131",
@@ -2247,7 +2326,7 @@
         "No in-game placement or occlusion test.",
         "Decorative archetype footprint only. No fixed per-panel plot or gameplay function."
       ],
-      "next_action": "Individual owner review",
+      "next_action": "Deferred until the owner opens the next round. Reduce both the number and size of windows.",
       "test_plot_m": [
         0,
         0,
@@ -2281,8 +2360,8 @@
         "sheet_sha256": "821836df6bfc1aa4db3ba4e07c956856dc2ca6d23fb49b92ec89c5d1952d7a71"
       },
       "layout": null,
-      "phase": "PENDING_OWNER_REVIEW",
-      "owner_approval": "PENDING_OWNER_REVIEW",
+      "phase": "REVISION_REQUESTED",
+      "owner_approval": "REVISION_REQUESTED",
       "v01": {
         "source": "batch/render.py",
         "render": "/workspace/staging/M6/v01/M6.png",
@@ -2359,7 +2438,14 @@
         },
         "scene_audit": "/workspace/staging/M6/v02/scene_audit.json",
         "reopened": true,
-        "zip_digest": "sha256:4de32030130a8e2bfaa5e0c6d424f284585b6628e9ebb77e133a96cbc7b55853"
+        "zip_digest": "sha256:4de32030130a8e2bfaa5e0c6d424f284585b6628e9ebb77e133a96cbc7b55853",
+        "decision": {
+          "owner": "Martin",
+          "date": "2026-12-23",
+          "scope": "Working design v0.2",
+          "status": "REVISION_REQUESTED",
+          "evidence": "Reduce upper window size."
+        }
       },
       "validation": "Verified both editable scenes in Blender 4.5.17 LTS, AgX, Cycles CPU, 8/16 samples, orthographic projection and sun, anchor, RGBA and solid bounds, texture size, zoom PNGs and SHA-256.",
       "source_commit": "df5a1d0907acd818b38bcb30967bf21c03b28131",
@@ -2372,7 +2458,7 @@
         "No in-game placement or occlusion test.",
         "Decorative archetype footprint only. No fixed per-panel plot or gameplay function."
       ],
-      "next_action": "Individual owner review",
+      "next_action": "Deferred until the owner opens the next round. Reduce upper window size.",
       "test_plot_m": [
         0,
         0,
@@ -2406,8 +2492,8 @@
         "sheet_sha256": "8dccebf94431b6d82f252d8266fc12230bfde461216056da2d7c5d3510e8cc42"
       },
       "layout": null,
-      "phase": "PENDING_OWNER_REVIEW",
-      "owner_approval": "PENDING_OWNER_REVIEW",
+      "phase": "REVISION_REQUESTED",
+      "owner_approval": "REVISION_REQUESTED",
       "v01": {
         "source": "batch/render.py",
         "render": "/workspace/staging/L1/v01/L1.png",
@@ -2484,7 +2570,14 @@
         },
         "scene_audit": "/workspace/staging/L1/v02/scene_audit.json",
         "reopened": true,
-        "zip_digest": "sha256:4de32030130a8e2bfaa5e0c6d424f284585b6628e9ebb77e133a96cbc7b55853"
+        "zip_digest": "sha256:4de32030130a8e2bfaa5e0c6d424f284585b6628e9ebb77e133a96cbc7b55853",
+        "decision": {
+          "owner": "Martin",
+          "date": "2026-12-23",
+          "scope": "Working design v0.2",
+          "status": "REVISION_REQUESTED",
+          "evidence": "Replace the two oversized side windows with one smaller opening."
+        }
       },
       "validation": "Verified both editable scenes in Blender 4.5.17 LTS, AgX, Cycles CPU, 8/16 samples, orthographic projection and sun, anchor, RGBA and solid bounds, texture size, zoom PNGs and SHA-256.",
       "source_commit": "df5a1d0907acd818b38bcb30967bf21c03b28131",
@@ -2497,7 +2590,7 @@
         "No in-game placement or occlusion test.",
         "Decorative archetype footprint only. No fixed per-panel plot or gameplay function."
       ],
-      "next_action": "Individual owner review",
+      "next_action": "Deferred until the owner opens the next round. Replace the two oversized side windows with one smaller opening.",
       "test_plot_m": [
         0,
         0,
@@ -2531,8 +2624,8 @@
         "sheet_sha256": "8dccebf94431b6d82f252d8266fc12230bfde461216056da2d7c5d3510e8cc42"
       },
       "layout": null,
-      "phase": "PENDING_OWNER_REVIEW",
-      "owner_approval": "PENDING_OWNER_REVIEW",
+      "phase": "APPROVED_WORKING_DESIGN",
+      "owner_approval": "APPROVED_WORKING_DESIGN",
       "v01": {
         "source": "batch/render.py",
         "render": "/workspace/staging/L2/v01/L2.png",
@@ -2609,7 +2702,14 @@
         },
         "scene_audit": "/workspace/staging/L2/v02/scene_audit.json",
         "reopened": true,
-        "zip_digest": "sha256:4de32030130a8e2bfaa5e0c6d424f284585b6628e9ebb77e133a96cbc7b55853"
+        "zip_digest": "sha256:4de32030130a8e2bfaa5e0c6d424f284585b6628e9ebb77e133a96cbc7b55853",
+        "decision": {
+          "owner": "Martin",
+          "date": "2026-12-23",
+          "scope": "Working design v0.2",
+          "status": "APPROVED_WORKING_DESIGN",
+          "evidence": "Owner explicitly approved L2 in chat."
+        }
       },
       "validation": "Verified both editable scenes in Blender 4.5.17 LTS, AgX, Cycles CPU, 8/16 samples, orthographic projection and sun, anchor, RGBA and solid bounds, texture size, zoom PNGs and SHA-256.",
       "source_commit": "df5a1d0907acd818b38bcb30967bf21c03b28131",
@@ -2622,7 +2722,7 @@
         "No in-game placement or occlusion test.",
         "Decorative archetype footprint only. No fixed per-panel plot or gameplay function."
       ],
-      "next_action": "Individual owner review",
+      "next_action": "Preserve v0.2. Production and placement review remain separate.",
       "test_plot_m": [
         0,
         0,
@@ -2656,8 +2756,8 @@
         "sheet_sha256": "8dccebf94431b6d82f252d8266fc12230bfde461216056da2d7c5d3510e8cc42"
       },
       "layout": null,
-      "phase": "PENDING_OWNER_REVIEW",
-      "owner_approval": "PENDING_OWNER_REVIEW",
+      "phase": "REVISION_REQUESTED",
+      "owner_approval": "REVISION_REQUESTED",
       "v01": {
         "source": "batch/render.py",
         "render": "/workspace/staging/L3/v01/L3.png",
@@ -2734,7 +2834,14 @@
         },
         "scene_audit": "/workspace/staging/L3/v02/scene_audit.json",
         "reopened": true,
-        "zip_digest": "sha256:d3589b3fe9015b4e494e7d3b3710bfe276eed930dba1553a6123521e1c68ef69"
+        "zip_digest": "sha256:d3589b3fe9015b4e494e7d3b3710bfe276eed930dba1553a6123521e1c68ef69",
+        "decision": {
+          "owner": "Martin",
+          "date": "2026-12-23",
+          "scope": "Working design v0.2",
+          "status": "REVISION_REQUESTED",
+          "evidence": "Reduce window size."
+        }
       },
       "validation": "Verified both editable scenes in Blender 4.5.17 LTS, AgX, Cycles CPU, 8/16 samples, orthographic projection and sun, anchor, RGBA and solid bounds, texture size, zoom PNGs and SHA-256.",
       "source_commit": "df5a1d0907acd818b38bcb30967bf21c03b28131",
@@ -2747,7 +2854,7 @@
         "No in-game placement or occlusion test.",
         "Decorative archetype footprint only. No fixed per-panel plot or gameplay function."
       ],
-      "next_action": "Individual owner review",
+      "next_action": "Deferred until the owner opens the next round. Reduce window size.",
       "test_plot_m": [
         0,
         0,
@@ -2781,8 +2888,8 @@
         "sheet_sha256": "8dccebf94431b6d82f252d8266fc12230bfde461216056da2d7c5d3510e8cc42"
       },
       "layout": null,
-      "phase": "PENDING_OWNER_REVIEW",
-      "owner_approval": "PENDING_OWNER_REVIEW",
+      "phase": "APPROVED_WORKING_DESIGN",
+      "owner_approval": "APPROVED_WORKING_DESIGN",
       "v01": {
         "source": "batch/render.py",
         "render": "/workspace/staging/L5/v01/L5.png",
@@ -2859,7 +2966,14 @@
         },
         "scene_audit": "/workspace/staging/L5/v02/scene_audit.json",
         "reopened": true,
-        "zip_digest": "sha256:d3589b3fe9015b4e494e7d3b3710bfe276eed930dba1553a6123521e1c68ef69"
+        "zip_digest": "sha256:d3589b3fe9015b4e494e7d3b3710bfe276eed930dba1553a6123521e1c68ef69",
+        "decision": {
+          "owner": "Martin",
+          "date": "2026-12-23",
+          "scope": "Working design v0.2",
+          "status": "APPROVED_WORKING_DESIGN",
+          "evidence": "Owner explicitly approved L5 in chat."
+        }
       },
       "validation": "Verified both editable scenes in Blender 4.5.17 LTS, AgX, Cycles CPU, 8/16 samples, orthographic projection and sun, anchor, RGBA and solid bounds, texture size, zoom PNGs and SHA-256.",
       "source_commit": "df5a1d0907acd818b38bcb30967bf21c03b28131",
@@ -2872,7 +2986,7 @@
         "No in-game placement or occlusion test.",
         "Decorative archetype footprint only. No fixed per-panel plot or gameplay function."
       ],
-      "next_action": "Individual owner review",
+      "next_action": "Preserve v0.2. Production and placement review remain separate.",
       "test_plot_m": [
         0,
         0,
@@ -2906,8 +3020,8 @@
         "sheet_sha256": "8a6a7c5face27b9c2c214d1116cbedc52932f6068847100f5063e5e161add24a"
       },
       "layout": null,
-      "phase": "PENDING_OWNER_REVIEW",
-      "owner_approval": "PENDING_OWNER_REVIEW",
+      "phase": "REVISION_REQUESTED",
+      "owner_approval": "REVISION_REQUESTED",
       "v01": {
         "source": "batch/render.py",
         "render": "/workspace/staging/H1/v01/H1.png",
@@ -2984,7 +3098,14 @@
         },
         "scene_audit": "/workspace/staging/H1/v02/scene_audit.json",
         "reopened": true,
-        "zip_digest": "sha256:d3589b3fe9015b4e494e7d3b3710bfe276eed930dba1553a6123521e1c68ef69"
+        "zip_digest": "sha256:d3589b3fe9015b4e494e7d3b3710bfe276eed930dba1553a6123521e1c68ef69",
+        "decision": {
+          "owner": "Martin",
+          "date": "2026-12-23",
+          "scope": "Working design v0.2",
+          "status": "REVISION_REQUESTED",
+          "evidence": "Reduce window size and excessive blue, restoring natural masonry colors wherever the reference uses stone."
+        }
       },
       "validation": "Verified both editable scenes in Blender 4.5.17 LTS, AgX, Cycles CPU, 8/16 samples, orthographic projection and sun, anchor, RGBA and solid bounds, texture size, zoom PNGs and SHA-256.",
       "source_commit": "df5a1d0907acd818b38bcb30967bf21c03b28131",
@@ -2997,7 +3118,7 @@
         "No in-game placement or occlusion test.",
         "Decorative archetype footprint only. No fixed per-panel plot or gameplay function."
       ],
-      "next_action": "Individual owner review",
+      "next_action": "Deferred until the owner opens the next round. Reduce window size and excessive blue, restoring natural masonry colors wherever the reference uses stone.",
       "test_plot_m": [
         0,
         0,
@@ -3031,8 +3152,8 @@
         "sheet_sha256": "8a6a7c5face27b9c2c214d1116cbedc52932f6068847100f5063e5e161add24a"
       },
       "layout": null,
-      "phase": "PENDING_OWNER_REVIEW",
-      "owner_approval": "PENDING_OWNER_REVIEW",
+      "phase": "REVISION_REQUESTED",
+      "owner_approval": "REVISION_REQUESTED",
       "v01": {
         "source": "batch/render.py",
         "render": "/workspace/staging/H2/v01/H2.png",
@@ -3109,7 +3230,14 @@
         },
         "scene_audit": "/workspace/staging/H2/v02/scene_audit.json",
         "reopened": true,
-        "zip_digest": "sha256:dea738e96c9ac8d41f0334fc6b3b00e3fe872cd60ba95bf41af26ad63754e737"
+        "zip_digest": "sha256:dea738e96c9ac8d41f0334fc6b3b00e3fe872cd60ba95bf41af26ad63754e737",
+        "decision": {
+          "owner": "Martin",
+          "date": "2026-12-23",
+          "scope": "Working design v0.2",
+          "status": "REVISION_REQUESTED",
+          "evidence": "Reduce window size and excessive blue, restoring natural masonry colors wherever the reference uses stone."
+        }
       },
       "validation": "Verified both editable scenes in Blender 4.5.17 LTS, AgX, Cycles CPU, 8/16 samples, orthographic projection and sun, anchor, RGBA and solid bounds, texture size, zoom PNGs and SHA-256.",
       "source_commit": "df5a1d0907acd818b38bcb30967bf21c03b28131",
@@ -3122,7 +3250,7 @@
         "No in-game placement or occlusion test.",
         "Decorative archetype footprint only. No fixed per-panel plot or gameplay function."
       ],
-      "next_action": "Individual owner review",
+      "next_action": "Deferred until the owner opens the next round. Reduce window size and excessive blue, restoring natural masonry colors wherever the reference uses stone.",
       "test_plot_m": [
         0,
         0,
@@ -3156,8 +3284,8 @@
         "sheet_sha256": "8a6a7c5face27b9c2c214d1116cbedc52932f6068847100f5063e5e161add24a"
       },
       "layout": null,
-      "phase": "PENDING_OWNER_REVIEW",
-      "owner_approval": "PENDING_OWNER_REVIEW",
+      "phase": "REVISION_REQUESTED",
+      "owner_approval": "REVISION_REQUESTED",
       "v01": {
         "source": "batch/render.py",
         "render": "/workspace/staging/H3/v01/H3.png",
@@ -3234,7 +3362,14 @@
         },
         "scene_audit": "/workspace/staging/H3/v02/scene_audit.json",
         "reopened": true,
-        "zip_digest": "sha256:dea738e96c9ac8d41f0334fc6b3b00e3fe872cd60ba95bf41af26ad63754e737"
+        "zip_digest": "sha256:dea738e96c9ac8d41f0334fc6b3b00e3fe872cd60ba95bf41af26ad63754e737",
+        "decision": {
+          "owner": "Martin",
+          "date": "2026-12-23",
+          "scope": "Working design v0.2",
+          "status": "REVISION_REQUESTED",
+          "evidence": "Reduce window size and excessive blue, restoring natural masonry colors wherever the reference uses stone."
+        }
       },
       "validation": "Verified both editable scenes in Blender 4.5.17 LTS, AgX, Cycles CPU, 8/16 samples, orthographic projection and sun, anchor, RGBA and solid bounds, texture size, zoom PNGs and SHA-256.",
       "source_commit": "df5a1d0907acd818b38bcb30967bf21c03b28131",
@@ -3247,7 +3382,7 @@
         "No in-game placement or occlusion test.",
         "Decorative archetype footprint only. No fixed per-panel plot or gameplay function."
       ],
-      "next_action": "Individual owner review",
+      "next_action": "Deferred until the owner opens the next round. Reduce window size and excessive blue, restoring natural masonry colors wherever the reference uses stone.",
       "test_plot_m": [
         0,
         0,
@@ -3281,8 +3416,8 @@
         "sheet_sha256": "8a6a7c5face27b9c2c214d1116cbedc52932f6068847100f5063e5e161add24a"
       },
       "layout": null,
-      "phase": "PENDING_OWNER_REVIEW",
-      "owner_approval": "PENDING_OWNER_REVIEW",
+      "phase": "REVISION_REQUESTED",
+      "owner_approval": "REVISION_REQUESTED",
       "v01": {
         "source": "batch/render.py",
         "render": "/workspace/staging/H5/v01/H5.png",
@@ -3359,7 +3494,14 @@
         },
         "scene_audit": "/workspace/staging/H5/v02/scene_audit.json",
         "reopened": true,
-        "zip_digest": "sha256:dea738e96c9ac8d41f0334fc6b3b00e3fe872cd60ba95bf41af26ad63754e737"
+        "zip_digest": "sha256:dea738e96c9ac8d41f0334fc6b3b00e3fe872cd60ba95bf41af26ad63754e737",
+        "decision": {
+          "owner": "Martin",
+          "date": "2026-12-23",
+          "scope": "Working design v0.2",
+          "status": "REVISION_REQUESTED",
+          "evidence": "Reduce window size and excessive blue, restoring natural masonry colors wherever the reference uses stone."
+        }
       },
       "validation": "Verified both editable scenes in Blender 4.5.17 LTS, AgX, Cycles CPU, 8/16 samples, orthographic projection and sun, anchor, RGBA and solid bounds, texture size, zoom PNGs and SHA-256.",
       "source_commit": "df5a1d0907acd818b38bcb30967bf21c03b28131",
@@ -3372,7 +3514,7 @@
         "No in-game placement or occlusion test.",
         "Decorative archetype footprint only. No fixed per-panel plot or gameplay function."
       ],
-      "next_action": "Individual owner review",
+      "next_action": "Deferred until the owner opens the next round. Reduce window size and excessive blue, restoring natural masonry colors wherever the reference uses stone.",
       "test_plot_m": [
         0,
         0,
@@ -3487,8 +3629,8 @@
           4.5
         ]
       },
-      "phase": "PENDING_OWNER_REVIEW",
-      "owner_approval": "PENDING_OWNER_REVIEW",
+      "phase": "APPROVED_WORKING_DESIGN",
+      "owner_approval": "APPROVED_WORKING_DESIGN",
       "v01": {
         "source": "batch/render.py",
         "render": "/workspace/staging/town_hall/v01/town_hall.png",
@@ -3565,7 +3707,14 @@
         },
         "scene_audit": "/workspace/staging/town_hall/v02/scene_audit.json",
         "reopened": true,
-        "zip_digest": "sha256:235d87b4126d3d6b4d88f142972e7c433e82bffe9bf46a410456b292a2def0e2"
+        "zip_digest": "sha256:235d87b4126d3d6b4d88f142972e7c433e82bffe9bf46a410456b292a2def0e2",
+        "decision": {
+          "owner": "Martin",
+          "date": "2026-12-23",
+          "scope": "Working design v0.2",
+          "status": "APPROVED_WORKING_DESIGN",
+          "evidence": "Owner explicitly approved town_hall in chat."
+        }
       },
       "validation": "Verified both editable scenes in Blender 4.5.17 LTS, AgX, Cycles CPU, 8/16 samples, orthographic projection and sun, anchor, RGBA and solid bounds, texture size, zoom PNGs and SHA-256.",
       "source_commit": "84ee96bd176171b7ed5cefdab38c1d1e893ee1b1",
@@ -3577,7 +3726,7 @@
         "The dome is prominent, but the gold emblem is hard to parse from afar.",
         "No in-game placement or occlusion test."
       ],
-      "next_action": "Individual owner review",
+      "next_action": "Preserve v0.2. Production and placement review remain separate.",
       "comparison": "/workspace/Review/comparisons/town_hall.jpg",
       "order": 27
     },
@@ -3618,8 +3767,8 @@
           7.5
         ]
       },
-      "phase": "PENDING_OWNER_REVIEW",
-      "owner_approval": "PENDING_OWNER_REVIEW",
+      "phase": "APPROVED_WORKING_DESIGN",
+      "owner_approval": "APPROVED_WORKING_DESIGN",
       "v01": {
         "source": "batch/render.py",
         "render": "/workspace/staging/clinic/v01/clinic.png",
@@ -3734,7 +3883,23 @@
         },
         "scene_audit": "/workspace/staging/clinic/v02/scene_audit.json",
         "reopened": true,
-        "zip_digest": "sha256:5614558ded23628e6f00b24bae0f4281bbed0869e23632a6ae70130fdcdda08c"
+        "zip_digest": "sha256:5614558ded23628e6f00b24bae0f4281bbed0869e23632a6ae70130fdcdda08c",
+        "decision_history": [
+          {
+            "owner": "Martin",
+            "date": "2026-12-23",
+            "scope": "Working design v0.2",
+            "status": "REVISION_REQUESTED",
+            "evidence": "Superseded by explicit approval later in the same message."
+          }
+        ],
+        "decision": {
+          "owner": "Martin",
+          "date": "2026-12-23",
+          "scope": "Working design v0.2",
+          "status": "APPROVED_WORKING_DESIGN",
+          "evidence": "Owner explicitly approved clinic in chat."
+        }
       },
       "validation": "Verified both editable scenes in Blender 4.5.17 LTS, AgX, Cycles CPU, 8/16 samples, orthographic projection and sun, anchor, RGBA and solid bounds, texture size, zoom PNGs and SHA-256. Both v0.2 overlays passed frame, anchor and alpha bounds checks.",
       "source_commit": "84ee96bd176171b7ed5cefdab38c1d1e893ee1b1",
@@ -3746,7 +3911,7 @@
         "The crosses lose contrast against the roof at quarter scale.",
         "No in-game placement or occlusion test."
       ],
-      "next_action": "Individual owner review",
+      "next_action": "Preserve v0.2. Production and placement review remain separate.",
       "comparison": "/workspace/Review/comparisons/clinic.jpg",
       "order": 28
     },
@@ -3787,8 +3952,8 @@
           7.5
         ]
       },
-      "phase": "PENDING_OWNER_REVIEW",
-      "owner_approval": "PENDING_OWNER_REVIEW",
+      "phase": "REVISION_REQUESTED",
+      "owner_approval": "REVISION_REQUESTED",
       "v01": {
         "source": "batch/render.py",
         "render": "/workspace/staging/studio/v01/studio.png",
@@ -3903,7 +4068,14 @@
         },
         "scene_audit": "/workspace/staging/studio/v02/scene_audit.json",
         "reopened": true,
-        "zip_digest": "sha256:12e5afad1dd958057f31f1aec6982e23ff9166ab6a0bec2bb34e2388e16f3d2c"
+        "zip_digest": "sha256:12e5afad1dd958057f31f1aec6982e23ff9166ab6a0bec2bb34e2388e16f3d2c",
+        "decision": {
+          "owner": "Martin",
+          "date": "2026-12-23",
+          "scope": "Working design v0.2",
+          "status": "REVISION_REQUESTED",
+          "evidence": "Reduce window count and match the Theatre reference more closely."
+        }
       },
       "validation": "Verified both editable scenes in Blender 4.5.17 LTS, AgX, Cycles CPU, 8/16 samples, orthographic projection and sun, anchor, RGBA and solid bounds, texture size, zoom PNGs and SHA-256. Both v0.2 overlays passed frame, anchor and alpha bounds checks.",
       "source_commit": "84ee96bd176171b7ed5cefdab38c1d1e893ee1b1",
@@ -3915,7 +4087,7 @@
         "The rooftop figures are schematic. Masks resemble a paired gold dot at quarter scale.",
         "No in-game placement or occlusion test."
       ],
-      "next_action": "Individual owner review",
+      "next_action": "Deferred until the owner opens the next round. Reduce window count and match the Theatre reference more closely.",
       "comparison": "/workspace/Review/comparisons/studio.jpg",
       "order": 29
     },
@@ -3956,8 +4128,8 @@
           6.0
         ]
       },
-      "phase": "PENDING_OWNER_REVIEW",
-      "owner_approval": "PENDING_OWNER_REVIEW",
+      "phase": "REVISION_REQUESTED",
+      "owner_approval": "REVISION_REQUESTED",
       "v01": {
         "source": "batch/render.py",
         "render": "/workspace/staging/bank/v01/bank.png",
@@ -4034,7 +4206,14 @@
         },
         "scene_audit": "/workspace/staging/bank/v02/scene_audit.json",
         "reopened": true,
-        "zip_digest": "sha256:21d4f2fd5dbad258d804f4ec94aac25aff9464da2998b738a0d7ffa46c81d1c9"
+        "zip_digest": "sha256:21d4f2fd5dbad258d804f4ec94aac25aff9464da2998b738a0d7ffa46c81d1c9",
+        "decision": {
+          "owner": "Martin",
+          "date": "2026-12-23",
+          "scope": "Working design v0.2",
+          "status": "REVISION_REQUESTED",
+          "evidence": "Reduce window count."
+        }
       },
       "validation": "Verified both editable scenes in Blender 4.5.17 LTS, AgX, Cycles CPU, 8/16 samples, orthographic projection and sun, anchor, RGBA and solid bounds, texture size, zoom PNGs and SHA-256.",
       "source_commit": "84ee96bd176171b7ed5cefdab38c1d1e893ee1b1",
@@ -4046,7 +4225,7 @@
         "The guardian lions lack facial definition and the coin motif is small.",
         "No in-game placement or occlusion test."
       ],
-      "next_action": "Individual owner review",
+      "next_action": "Deferred until the owner opens the next round. Reduce window count.",
       "comparison": "/workspace/Review/comparisons/bank.jpg",
       "order": 30
     },
@@ -4087,8 +4266,8 @@
           10.0
         ]
       },
-      "phase": "PENDING_OWNER_REVIEW",
-      "owner_approval": "PENDING_OWNER_REVIEW",
+      "phase": "APPROVED_WORKING_DESIGN",
+      "owner_approval": "APPROVED_WORKING_DESIGN",
       "v01": {
         "source": "batch/render.py",
         "render": "/workspace/staging/arena/v01/arena.png",
@@ -4203,7 +4382,14 @@
         },
         "scene_audit": "/workspace/staging/arena/v02/scene_audit.json",
         "reopened": true,
-        "zip_digest": "sha256:753054fa0e0fdb8a2e3837f8488bab84c76eaadd3cc29bfc9bf9346a599bf7b2"
+        "zip_digest": "sha256:753054fa0e0fdb8a2e3837f8488bab84c76eaadd3cc29bfc9bf9346a599bf7b2",
+        "decision": {
+          "owner": "Martin",
+          "date": "2026-12-23",
+          "scope": "Working design v0.2",
+          "status": "APPROVED_WORKING_DESIGN",
+          "evidence": "Owner explicitly approved arena in chat."
+        }
       },
       "validation": "Verified both editable scenes in Blender 4.5.17 LTS, AgX, Cycles CPU, 8/16 samples, orthographic projection and sun, anchor, RGBA and solid bounds, texture size, zoom PNGs and SHA-256. Both v0.2 overlays passed frame, anchor and alpha bounds checks.",
       "source_commit": "4efe93edf778a5fc13a66bdb652ce287d4b98703",
@@ -4215,7 +4401,7 @@
         "The ring reads clearly. Banners overlap near the entry and the top colonnade is thin.",
         "No in-game placement or occlusion test."
       ],
-      "next_action": "Individual owner review",
+      "next_action": "Preserve v0.2. Production and placement review remain separate.",
       "comparison": "/workspace/Review/comparisons/arena.jpg",
       "order": 31
     },
@@ -4256,8 +4442,8 @@
           6.0
         ]
       },
-      "phase": "PENDING_OWNER_REVIEW",
-      "owner_approval": "PENDING_OWNER_REVIEW",
+      "phase": "APPROVED_WORKING_DESIGN",
+      "owner_approval": "APPROVED_WORKING_DESIGN",
       "v01": {
         "source": "batch/render.py",
         "render": "/workspace/staging/school/v01/school.png",
@@ -4372,7 +4558,14 @@
         },
         "scene_audit": "/workspace/staging/school/v02/scene_audit.json",
         "reopened": true,
-        "zip_digest": "sha256:e3dda854232fa5ed38b6913f50d267ea356bf6e91135c938f3d513e9d11dd593"
+        "zip_digest": "sha256:e3dda854232fa5ed38b6913f50d267ea356bf6e91135c938f3d513e9d11dd593",
+        "decision": {
+          "owner": "Martin",
+          "date": "2026-12-23",
+          "scope": "Working design v0.2",
+          "status": "APPROVED_WORKING_DESIGN",
+          "evidence": "Owner explicitly approved school in chat."
+        }
       },
       "validation": "Verified both editable scenes in Blender 4.5.17 LTS, AgX, Cycles CPU, 8/16 samples, orthographic projection and sun, anchor, RGBA and solid bounds, texture size, zoom PNGs and SHA-256. Both v0.2 overlays passed frame, anchor and alpha bounds checks.",
       "source_commit": "4efe93edf778a5fc13a66bdb652ce287d4b98703",
@@ -4384,7 +4577,7 @@
         "The flowering arcade is distinct but the small figures and crest are hard to read.",
         "No in-game placement or occlusion test."
       ],
-      "next_action": "Individual owner review",
+      "next_action": "Preserve v0.2. Production and placement review remain separate.",
       "comparison": "/workspace/Review/comparisons/school.jpg",
       "order": 32
     },
@@ -4425,8 +4618,8 @@
           5.0
         ]
       },
-      "phase": "PENDING_OWNER_REVIEW",
-      "owner_approval": "PENDING_OWNER_REVIEW",
+      "phase": "REVISION_REQUESTED",
+      "owner_approval": "REVISION_REQUESTED",
       "v01": {
         "source": "batch/render.py",
         "render": "/workspace/staging/player_house/v01/player_house.png",
@@ -4503,7 +4696,14 @@
         },
         "scene_audit": "/workspace/staging/player_house/v02/scene_audit.json",
         "reopened": true,
-        "zip_digest": "sha256:5028d986fa542c749ff143dd37fe17a6394d6871234c973f7c032fcba7645010"
+        "zip_digest": "sha256:5028d986fa542c749ff143dd37fe17a6394d6871234c973f7c032fcba7645010",
+        "decision": {
+          "owner": "Martin",
+          "date": "2026-12-23",
+          "scope": "Working design v0.2",
+          "status": "REVISION_REQUESTED",
+          "evidence": "Rework to match the registered residence reference."
+        }
       },
       "validation": "Verified both editable scenes in Blender 4.5.17 LTS, AgX, Cycles CPU, 8/16 samples, orthographic projection and sun, anchor, RGBA and solid bounds, texture size, zoom PNGs and SHA-256.",
       "source_commit": "4efe93edf778a5fc13a66bdb652ce287d4b98703",
@@ -4515,7 +4715,7 @@
         "The new house emblem and flag require explicit design review. The balcony shadows the door.",
         "No in-game placement or occlusion test."
       ],
-      "next_action": "Review the proposed blue flag and house device separately from the villa.",
+      "next_action": "Deferred until the owner opens the next round. Rework to match the registered residence reference.",
       "comparison": "/workspace/Review/comparisons/player_house.jpg",
       "order": 33
     },
@@ -4556,8 +4756,8 @@
           6.5
         ]
       },
-      "phase": "PENDING_OWNER_REVIEW",
-      "owner_approval": "PENDING_OWNER_REVIEW",
+      "phase": "REVISION_REQUESTED",
+      "owner_approval": "REVISION_REQUESTED",
       "v01": {
         "source": "batch/render.py",
         "render": "/workspace/staging/shop/v01/shop.png",
@@ -4634,7 +4834,14 @@
         },
         "scene_audit": "/workspace/staging/shop/v02/scene_audit.json",
         "reopened": true,
-        "zip_digest": "sha256:1ceaa72836748edd862c3c814be4a35bb36a67d3be148acf66df5f1aefaa2e65"
+        "zip_digest": "sha256:1ceaa72836748edd862c3c814be4a35bb36a67d3be148acf66df5f1aefaa2e65",
+        "decision": {
+          "owner": "Martin",
+          "date": "2026-12-23",
+          "scope": "Working design v0.2",
+          "status": "REVISION_REQUESTED",
+          "evidence": "Reduce window count."
+        }
       },
       "validation": "Verified both editable scenes in Blender 4.5.17 LTS, AgX, Cycles CPU, 8/16 samples, orthographic projection and sun, anchor, RGBA and solid bounds, texture size, zoom PNGs and SHA-256.",
       "source_commit": "4efe93edf778a5fc13a66bdb652ce287d4b98703",
@@ -4646,7 +4853,7 @@
         "The front bag is partly hidden. The side standard is clearer.",
         "No in-game placement or occlusion test."
       ],
-      "next_action": "Individual owner review",
+      "next_action": "Deferred until the owner opens the next round. Reduce window count.",
       "comparison": "/workspace/Review/comparisons/shop.jpg",
       "order": 34
     },
@@ -4687,8 +4894,8 @@
           6.0
         ]
       },
-      "phase": "PENDING_OWNER_REVIEW",
-      "owner_approval": "PENDING_OWNER_REVIEW",
+      "phase": "APPROVED_WORKING_DESIGN",
+      "owner_approval": "APPROVED_WORKING_DESIGN",
       "v01": {
         "source": "batch/render.py",
         "render": "/workspace/staging/workshop/v01/workshop.png",
@@ -4803,7 +5010,14 @@
         },
         "scene_audit": "/workspace/staging/workshop/v02/scene_audit.json",
         "reopened": true,
-        "zip_digest": "sha256:946a8e6bb7129592c573500f6e52c338fac89cf74c78c43bbfc9c729cd81cb4b"
+        "zip_digest": "sha256:946a8e6bb7129592c573500f6e52c338fac89cf74c78c43bbfc9c729cd81cb4b",
+        "decision": {
+          "owner": "Martin",
+          "date": "2026-12-23",
+          "scope": "Working design v0.2",
+          "status": "APPROVED_WORKING_DESIGN",
+          "evidence": "Owner explicitly approved workshop in chat."
+        }
       },
       "validation": "Verified both editable scenes in Blender 4.5.17 LTS, AgX, Cycles CPU, 8/16 samples, orthographic projection and sun, anchor, RGBA and solid bounds, texture size, zoom PNGs and SHA-256. Both v0.2 overlays passed frame, anchor and alpha bounds checks.",
       "source_commit": "4efe93edf778a5fc13a66bdb652ce287d4b98703",
@@ -4815,7 +5029,7 @@
         "The forge still dominates. Individual swords disappear at small sizes.",
         "No in-game placement or occlusion test."
       ],
-      "next_action": "Individual owner review",
+      "next_action": "Preserve v0.2. Production and placement review remain separate.",
       "comparison": "/workspace/Review/comparisons/workshop.jpg",
       "order": 35
     },
@@ -4856,8 +5070,8 @@
           8.0
         ]
       },
-      "phase": "PENDING_OWNER_REVIEW",
-      "owner_approval": "PENDING_OWNER_REVIEW",
+      "phase": "APPROVED_WORKING_DESIGN",
+      "owner_approval": "APPROVED_WORKING_DESIGN",
       "v01": {
         "source": "batch/render.py",
         "render": "/workspace/staging/prison/v01/prison.png",
@@ -4934,7 +5148,14 @@
         },
         "scene_audit": "/workspace/staging/prison/v02/scene_audit.json",
         "reopened": true,
-        "zip_digest": "sha256:f5c50c8cf3bd6d50fb63a7c90e5ec753b6025e475cfff5d4df689e8900efe641"
+        "zip_digest": "sha256:f5c50c8cf3bd6d50fb63a7c90e5ec753b6025e475cfff5d4df689e8900efe641",
+        "decision": {
+          "owner": "Martin",
+          "date": "2026-12-23",
+          "scope": "Working design v0.2",
+          "status": "APPROVED_WORKING_DESIGN",
+          "evidence": "Owner explicitly approved prison in chat."
+        }
       },
       "validation": "Verified both editable scenes in Blender 4.5.17 LTS, AgX, Cycles CPU, 8/16 samples, orthographic projection and sun, anchor, RGBA and solid bounds, texture size, zoom PNGs and SHA-256.",
       "source_commit": "4efe93edf778a5fc13a66bdb652ce287d4b98703",
@@ -4946,7 +5167,7 @@
         "Bar spacing is fine and the conical watch roofs look plain.",
         "No in-game placement or occlusion test."
       ],
-      "next_action": "Individual owner review",
+      "next_action": "Preserve v0.2. Production and placement review remain separate.",
       "comparison": "/workspace/Review/comparisons/prison.jpg",
       "order": 36
     },
@@ -4987,8 +5208,8 @@
           4.5
         ]
       },
-      "phase": "PENDING_OWNER_REVIEW",
-      "owner_approval": "PENDING_OWNER_REVIEW",
+      "phase": "APPROVED_WORKING_DESIGN",
+      "owner_approval": "APPROVED_WORKING_DESIGN",
       "v01": {
         "source": "batch/render.py",
         "render": "/workspace/staging/city_gate/v01/city_gate.png",
@@ -5065,7 +5286,14 @@
         },
         "scene_audit": "/workspace/staging/city_gate/v02/scene_audit.json",
         "reopened": true,
-        "zip_digest": "sha256:644098056d9765d559040667fc432cf0a7e485865e3bbb2725b90c5a15f96d89"
+        "zip_digest": "sha256:644098056d9765d559040667fc432cf0a7e485865e3bbb2725b90c5a15f96d89",
+        "decision": {
+          "owner": "Martin",
+          "date": "2026-12-23",
+          "scope": "Working design v0.2",
+          "status": "APPROVED_WORKING_DESIGN",
+          "evidence": "Owner explicitly approved city_gate in chat."
+        }
       },
       "validation": "Verified both editable scenes in Blender 4.5.17 LTS, AgX, Cycles CPU, 8/16 samples, orthographic projection and sun, anchor, RGBA and solid bounds, texture size, zoom PNGs and SHA-256.",
       "source_commit": "4efe93edf778a5fc13a66bdb652ce287d4b98703",
@@ -5077,7 +5305,7 @@
         "The road is now visible. Wall seams and depth sorting require a map test.",
         "No in-game placement or occlusion test."
       ],
-      "next_action": "Individual owner review",
+      "next_action": "Preserve v0.2. Production and placement review remain separate.",
       "comparison": "/workspace/Review/comparisons/city_gate.jpg",
       "order": 37
     },
@@ -5118,8 +5346,8 @@
           9.0
         ]
       },
-      "phase": "PENDING_OWNER_REVIEW",
-      "owner_approval": "PENDING_OWNER_REVIEW",
+      "phase": "APPROVED_WORKING_DESIGN",
+      "owner_approval": "APPROVED_WORKING_DESIGN",
       "v01": {
         "source": "batch/render.py",
         "render": "/workspace/staging/farm/v01/farm.png",
@@ -5234,7 +5462,14 @@
         },
         "scene_audit": "/workspace/staging/farm/v02/scene_audit.json",
         "reopened": true,
-        "zip_digest": "sha256:4e89e38ccb498e91f563ffeead41b9f350209362beffecd25669a879e3f2da26"
+        "zip_digest": "sha256:4e89e38ccb498e91f563ffeead41b9f350209362beffecd25669a879e3f2da26",
+        "decision": {
+          "owner": "Martin",
+          "date": "2026-12-23",
+          "scope": "Working design v0.2",
+          "status": "APPROVED_WORKING_DESIGN",
+          "evidence": "Owner explicitly approved farm in chat."
+        }
       },
       "validation": "Verified both editable scenes in Blender 4.5.17 LTS, AgX, Cycles CPU, 8/16 samples, orthographic projection and sun, anchor, RGBA and solid bounds, texture size, zoom PNGs and SHA-256. Both v0.2 overlays passed frame, anchor and alpha bounds checks.",
       "source_commit": "4efe93edf778a5fc13a66bdb652ce287d4b98703",
@@ -5246,7 +5481,7 @@
         "The windmill partly overlaps the silo. The yard is paved and there are no livestock.",
         "No in-game placement or occlusion test."
       ],
-      "next_action": "Individual owner review",
+      "next_action": "Preserve v0.2. Production and placement review remain separate.",
       "comparison": "/workspace/Review/comparisons/farm.jpg",
       "order": 38
     },
@@ -5287,8 +5522,8 @@
           8.5
         ]
       },
-      "phase": "PENDING_OWNER_REVIEW",
-      "owner_approval": "PENDING_OWNER_REVIEW",
+      "phase": "APPROVED_WORKING_DESIGN",
+      "owner_approval": "APPROVED_WORKING_DESIGN",
       "v01": {
         "source": "batch/render.py",
         "render": "/workspace/staging/centre/v01/centre.png",
@@ -5403,7 +5638,14 @@
         },
         "scene_audit": "/workspace/staging/centre/v02/scene_audit.json",
         "reopened": true,
-        "zip_digest": "sha256:070da39009edabaa767faa3ec5e1c59990b1eb487e68b96cb423ec9c8acbb4e5"
+        "zip_digest": "sha256:070da39009edabaa767faa3ec5e1c59990b1eb487e68b96cb423ec9c8acbb4e5",
+        "decision": {
+          "owner": "Martin",
+          "date": "2026-12-23",
+          "scope": "Working design v0.2",
+          "status": "APPROVED_WORKING_DESIGN",
+          "evidence": "Owner explicitly approved centre in chat."
+        }
       },
       "validation": "Verified both editable scenes in Blender 4.5.17 LTS, AgX, Cycles CPU, 8/16 samples, orthographic projection and sun, anchor, RGBA and solid bounds, texture size, zoom PNGs and SHA-256. Both v0.2 overlays passed frame, anchor and alpha bounds checks.",
       "source_commit": "4efe93edf778a5fc13a66bdb652ce287d4b98703",
@@ -5415,7 +5657,7 @@
         "The footprint is squarer than the curved reference. The dice read only at larger scales.",
         "No in-game placement or occlusion test."
       ],
-      "next_action": "Individual owner review",
+      "next_action": "Preserve v0.2. Production and placement review remain separate.",
       "comparison": "/workspace/Review/comparisons/centre.jpg",
       "order": 39
     },
@@ -5456,8 +5698,8 @@
           8.5
         ]
       },
-      "phase": "PENDING_OWNER_REVIEW",
-      "owner_approval": "PENDING_OWNER_REVIEW",
+      "phase": "REVISION_REQUESTED",
+      "owner_approval": "REVISION_REQUESTED",
       "v01": {
         "source": "batch/render.py",
         "render": "/workspace/staging/slave_market/v01/slave_market.png",
@@ -5534,7 +5776,14 @@
         },
         "scene_audit": "/workspace/staging/slave_market/v02/scene_audit.json",
         "reopened": true,
-        "zip_digest": "sha256:02759242ea65434b517bec945ed61f8848e9ef8b258ea6e46e91a6e6664f1207"
+        "zip_digest": "sha256:02759242ea65434b517bec945ed61f8848e9ef8b258ea6e46e91a6e6664f1207",
+        "decision": {
+          "owner": "Martin",
+          "date": "2026-12-23",
+          "scope": "Working design v0.2",
+          "status": "REVISION_REQUESTED",
+          "evidence": "Add missing windows and rework the palisade and remaining structure to match LOT-C r1c4."
+        }
       },
       "validation": "Verified both editable scenes in Blender 4.5.17 LTS, AgX, Cycles CPU, 8/16 samples, orthographic projection and sun, anchor, RGBA and solid bounds, texture size, zoom PNGs and SHA-256.",
       "source_commit": "4efe93edf778a5fc13a66bdb652ce287d4b98703",
@@ -5546,7 +5795,7 @@
         "The yard is visible but the office side facing it is bare.",
         "No in-game placement or occlusion test."
       ],
-      "next_action": "Individual owner review",
+      "next_action": "Deferred until the owner opens the next round. Add missing windows and rework the palisade and remaining structure to match LOT-C r1c4.",
       "comparison": "/workspace/Review/comparisons/slave_market.jpg",
       "order": 40
     },
@@ -5655,8 +5904,8 @@
           2.8
         ]
       },
-      "phase": "PENDING_OWNER_REVIEW",
-      "owner_approval": "PENDING_OWNER_REVIEW",
+      "phase": "APPROVED_WORKING_DESIGN",
+      "owner_approval": "APPROVED_WORKING_DESIGN",
       "v01": {
         "source": "batch/render.py",
         "render": "/workspace/staging/golden_rose_tier_02/v01/golden_rose_tier_02.png",
@@ -5771,7 +6020,14 @@
         },
         "scene_audit": "/workspace/staging/golden_rose_tier_02/v02/scene_audit.json",
         "reopened": true,
-        "zip_digest": "sha256:8d4c9b59f747dd7544aebf4daaee7ba6ea57b9c745b5e6a2b4126f8e2edf83d6"
+        "zip_digest": "sha256:8d4c9b59f747dd7544aebf4daaee7ba6ea57b9c745b5e6a2b4126f8e2edf83d6",
+        "decision": {
+          "owner": "Martin",
+          "date": "2026-12-23",
+          "scope": "Working design v0.2",
+          "status": "APPROVED_WORKING_DESIGN",
+          "evidence": "Owner explicitly approved golden_rose_tier_02 in chat."
+        }
       },
       "validation": "Verified both editable scenes in Blender 4.5.17 LTS, AgX, Cycles CPU, 8/16 samples, orthographic projection and sun, anchor, RGBA and solid bounds, texture size, zoom PNGs and SHA-256. Both v0.2 overlays passed frame, anchor and alpha bounds checks.",
       "source_commit": "67b8f0dc8d4a0c1c6527c72486f6feeb8c97cb9b",
@@ -5783,7 +6039,7 @@
         "The long side rail still looks delicate. The rose insignia shrinks to a dot at quarter scale.",
         "No in-game placement or occlusion test."
       ],
-      "next_action": "Individual owner review",
+      "next_action": "Preserve v0.2. Production and placement review remain separate.",
       "comparison": "/workspace/Review/comparisons/golden_rose_tier_02.jpg",
       "order": 41
     },
@@ -5824,8 +6080,8 @@
           2.8
         ]
       },
-      "phase": "PENDING_OWNER_REVIEW",
-      "owner_approval": "PENDING_OWNER_REVIEW",
+      "phase": "REVISION_REQUESTED",
+      "owner_approval": "REVISION_REQUESTED",
       "v01": {
         "source": "batch/render.py",
         "render": "/workspace/staging/golden_rose_tier_03/v01/golden_rose_tier_03.png",
@@ -5940,7 +6196,14 @@
         },
         "scene_audit": "/workspace/staging/golden_rose_tier_03/v02/scene_audit.json",
         "reopened": true,
-        "zip_digest": "sha256:8d4c9b59f747dd7544aebf4daaee7ba6ea57b9c745b5e6a2b4126f8e2edf83d6"
+        "zip_digest": "sha256:8d4c9b59f747dd7544aebf4daaee7ba6ea57b9c745b5e6a2b4126f8e2edf83d6",
+        "decision": {
+          "owner": "Martin",
+          "date": "2026-12-23",
+          "scope": "Working design v0.2",
+          "status": "REVISION_REQUESTED",
+          "evidence": "Use the Tier II pink roof palette and increase architectural opulence."
+        }
       },
       "validation": "Verified both editable scenes in Blender 4.5.17 LTS, AgX, Cycles CPU, 8/16 samples, orthographic projection and sun, anchor, RGBA and solid bounds, texture size, zoom PNGs and SHA-256. Both v0.2 overlays passed frame, anchor and alpha bounds checks.",
       "source_commit": "67b8f0dc8d4a0c1c6527c72486f6feeb8c97cb9b",
@@ -5952,7 +6215,7 @@
         "The carvings are abstract. The central cupola dominates the roof.",
         "No in-game placement or occlusion test."
       ],
-      "next_action": "Individual owner review",
+      "next_action": "Deferred until the owner opens the next round. Use the Tier II pink roof palette and increase architectural opulence.",
       "comparison": "/workspace/Review/comparisons/golden_rose_tier_03.jpg",
       "order": 42
     },
@@ -5993,8 +6256,8 @@
           2.8
         ]
       },
-      "phase": "PENDING_OWNER_REVIEW",
-      "owner_approval": "PENDING_OWNER_REVIEW",
+      "phase": "APPROVED_WORKING_DESIGN",
+      "owner_approval": "APPROVED_WORKING_DESIGN",
       "v01": {
         "source": "batch/render.py",
         "render": "/workspace/staging/brothel_2_tier_01/v01/brothel_2_tier_01.png",
@@ -6109,7 +6372,14 @@
         },
         "scene_audit": "/workspace/staging/brothel_2_tier_01/v02/scene_audit.json",
         "reopened": true,
-        "zip_digest": "sha256:43be3ec761e7b778711cf340087cd2b8aced20e6f1865e73339e2e213648867c"
+        "zip_digest": "sha256:43be3ec761e7b778711cf340087cd2b8aced20e6f1865e73339e2e213648867c",
+        "decision": {
+          "owner": "Martin",
+          "date": "2026-12-23",
+          "scope": "Working design v0.2",
+          "status": "APPROVED_WORKING_DESIGN",
+          "evidence": "Owner explicitly approved brothel_2_tier_01 in chat."
+        }
       },
       "validation": "Verified both editable scenes in Blender 4.5.17 LTS, AgX, Cycles CPU, 8/16 samples, orthographic projection and sun, anchor, RGBA and solid bounds, texture size, zoom PNGs and SHA-256. Both v0.2 overlays passed frame, anchor and alpha bounds checks.",
       "source_commit": "67b8f0dc8d4a0c1c6527c72486f6feeb8c97cb9b",
@@ -6121,7 +6391,7 @@
         "Weathering is blocky and the upper floor is very dark.",
         "No in-game placement or occlusion test."
       ],
-      "next_action": "Individual owner review",
+      "next_action": "Preserve v0.2. Production and placement review remain separate.",
       "comparison": "/workspace/Review/comparisons/brothel_2_tier_01.jpg",
       "order": 43
     },
@@ -6162,8 +6432,8 @@
           2.8
         ]
       },
-      "phase": "PENDING_OWNER_REVIEW",
-      "owner_approval": "PENDING_OWNER_REVIEW",
+      "phase": "APPROVED_WORKING_DESIGN",
+      "owner_approval": "APPROVED_WORKING_DESIGN",
       "v01": {
         "source": "batch/render.py",
         "render": "/workspace/staging/brothel_2_tier_02/v01/brothel_2_tier_02.png",
@@ -6278,7 +6548,14 @@
         },
         "scene_audit": "/workspace/staging/brothel_2_tier_02/v02/scene_audit.json",
         "reopened": true,
-        "zip_digest": "sha256:43be3ec761e7b778711cf340087cd2b8aced20e6f1865e73339e2e213648867c"
+        "zip_digest": "sha256:43be3ec761e7b778711cf340087cd2b8aced20e6f1865e73339e2e213648867c",
+        "decision": {
+          "owner": "Martin",
+          "date": "2026-12-23",
+          "scope": "Working design v0.2",
+          "status": "APPROVED_WORKING_DESIGN",
+          "evidence": "Owner explicitly approved brothel_2_tier_02 in chat."
+        }
       },
       "validation": "Verified both editable scenes in Blender 4.5.17 LTS, AgX, Cycles CPU, 8/16 samples, orthographic projection and sun, anchor, RGBA and solid bounds, texture size, zoom PNGs and SHA-256. Both v0.2 overlays passed frame, anchor and alpha bounds checks.",
       "source_commit": "67b8f0dc8d4a0c1c6527c72486f6feeb8c97cb9b",
@@ -6290,7 +6567,7 @@
         "The canopy reads more purple than the red standard. Shaded entry needs contrast.",
         "No in-game placement or occlusion test."
       ],
-      "next_action": "Individual owner review",
+      "next_action": "Preserve v0.2. Production and placement review remain separate.",
       "comparison": "/workspace/Review/comparisons/brothel_2_tier_02.jpg",
       "order": 44
     },
@@ -6331,8 +6608,8 @@
           2.8
         ]
       },
-      "phase": "PENDING_OWNER_REVIEW",
-      "owner_approval": "PENDING_OWNER_REVIEW",
+      "phase": "REVISION_REQUESTED",
+      "owner_approval": "REVISION_REQUESTED",
       "v01": {
         "source": "batch/render.py",
         "render": "/workspace/staging/brothel_2_tier_03/v01/brothel_2_tier_03.png",
@@ -6447,7 +6724,14 @@
         },
         "scene_audit": "/workspace/staging/brothel_2_tier_03/v02/scene_audit.json",
         "reopened": true,
-        "zip_digest": "sha256:35e9b82f169b56b8277f95230688ea21e2fcaa63f1c08184533420af5bb786e5"
+        "zip_digest": "sha256:35e9b82f169b56b8277f95230688ea21e2fcaa63f1c08184533420af5bb786e5",
+        "decision": {
+          "owner": "Martin",
+          "date": "2026-12-23",
+          "scope": "Working design v0.2",
+          "status": "REVISION_REQUESTED",
+          "evidence": "Match roof color to Broken Silk I and II."
+        }
       },
       "validation": "Verified both editable scenes in Blender 4.5.17 LTS, AgX, Cycles CPU, 8/16 samples, orthographic projection and sun, anchor, RGBA and solid bounds, texture size, zoom PNGs and SHA-256. Both v0.2 overlays passed frame, anchor and alpha bounds checks.",
       "source_commit": "67b8f0dc8d4a0c1c6527c72486f6feeb8c97cb9b",
@@ -6459,7 +6743,7 @@
         "The upper lanterns and projecting pediment crowd the central window.",
         "No in-game placement or occlusion test."
       ],
-      "next_action": "Individual owner review",
+      "next_action": "Deferred until the owner opens the next round. Match roof color to Broken Silk I and II.",
       "comparison": "/workspace/Review/comparisons/brothel_2_tier_03.jpg",
       "order": 45
     },
@@ -6500,8 +6784,8 @@
           2.8
         ]
       },
-      "phase": "PENDING_OWNER_REVIEW",
-      "owner_approval": "PENDING_OWNER_REVIEW",
+      "phase": "APPROVED_WORKING_DESIGN",
+      "owner_approval": "APPROVED_WORKING_DESIGN",
       "v01": {
         "source": "batch/render.py",
         "render": "/workspace/staging/brothel_3_tier_01/v01/brothel_3_tier_01.png",
@@ -6616,7 +6900,14 @@
         },
         "scene_audit": "/workspace/staging/brothel_3_tier_01/v02/scene_audit.json",
         "reopened": true,
-        "zip_digest": "sha256:35e9b82f169b56b8277f95230688ea21e2fcaa63f1c08184533420af5bb786e5"
+        "zip_digest": "sha256:35e9b82f169b56b8277f95230688ea21e2fcaa63f1c08184533420af5bb786e5",
+        "decision": {
+          "owner": "Martin",
+          "date": "2026-12-23",
+          "scope": "Working design v0.2",
+          "status": "APPROVED_WORKING_DESIGN",
+          "evidence": "Owner explicitly approved brothel_3_tier_01 in chat."
+        }
       },
       "validation": "Verified both editable scenes in Blender 4.5.17 LTS, AgX, Cycles CPU, 8/16 samples, orthographic projection and sun, anchor, RGBA and solid bounds, texture size, zoom PNGs and SHA-256. Both v0.2 overlays passed frame, anchor and alpha bounds checks.",
       "source_commit": "67b8f0dc8d4a0c1c6527c72486f6feeb8c97cb9b",
@@ -6628,7 +6919,7 @@
         "Cargo is visible but the roof patches are regular. Check quay height before placement.",
         "No in-game placement or occlusion test."
       ],
-      "next_action": "Individual owner review",
+      "next_action": "Preserve v0.2. Production and placement review remain separate.",
       "comparison": "/workspace/Review/comparisons/brothel_3_tier_01.jpg",
       "order": 46
     },
@@ -6669,8 +6960,8 @@
           2.8
         ]
       },
-      "phase": "PENDING_OWNER_REVIEW",
-      "owner_approval": "PENDING_OWNER_REVIEW",
+      "phase": "REVISION_REQUESTED",
+      "owner_approval": "REVISION_REQUESTED",
       "v01": {
         "source": "batch/render.py",
         "render": "/workspace/staging/brothel_3_tier_02/v01/brothel_3_tier_02.png",
@@ -6785,7 +7076,14 @@
         },
         "scene_audit": "/workspace/staging/brothel_3_tier_02/v02/scene_audit.json",
         "reopened": true,
-        "zip_digest": "sha256:9238ee77ed536cb70ffb01baa433f3be807d01a41a355ad9d81016b4ccebb4ba"
+        "zip_digest": "sha256:9238ee77ed536cb70ffb01baa433f3be807d01a41a355ad9d81016b4ccebb4ba",
+        "decision": {
+          "owner": "Martin",
+          "date": "2026-12-23",
+          "scope": "Working design v0.2",
+          "status": "REVISION_REQUESTED",
+          "evidence": "Reduce blue wall saturation and window size to match the panel."
+        }
       },
       "validation": "Verified both editable scenes in Blender 4.5.17 LTS, AgX, Cycles CPU, 8/16 samples, orthographic projection and sun, anchor, RGBA and solid bounds, texture size, zoom PNGs and SHA-256. Both v0.2 overlays passed frame, anchor and alpha bounds checks.",
       "source_commit": "67b8f0dc8d4a0c1c6527c72486f6feeb8c97cb9b",
@@ -6797,7 +7095,7 @@
         "The buoy becomes a speck at quarter scale. Rope rails need more sag.",
         "No in-game placement or occlusion test."
       ],
-      "next_action": "Individual owner review",
+      "next_action": "Deferred until the owner opens the next round. Reduce blue wall saturation and window size to match the panel.",
       "comparison": "/workspace/Review/comparisons/brothel_3_tier_02.jpg",
       "order": 47
     },
@@ -6838,8 +7136,8 @@
           2.8
         ]
       },
-      "phase": "PENDING_OWNER_REVIEW",
-      "owner_approval": "PENDING_OWNER_REVIEW",
+      "phase": "REVISION_REQUESTED",
+      "owner_approval": "REVISION_REQUESTED",
       "v01": {
         "source": "batch/render.py",
         "render": "/workspace/staging/brothel_3_tier_03/v01/brothel_3_tier_03.png",
@@ -6954,7 +7252,14 @@
         },
         "scene_audit": "/workspace/staging/brothel_3_tier_03/v02/scene_audit.json",
         "reopened": true,
-        "zip_digest": "sha256:9238ee77ed536cb70ffb01baa433f3be807d01a41a355ad9d81016b4ccebb4ba"
+        "zip_digest": "sha256:9238ee77ed536cb70ffb01baa433f3be807d01a41a355ad9d81016b4ccebb4ba",
+        "decision": {
+          "owner": "Martin",
+          "date": "2026-12-23",
+          "scope": "Working design v0.2",
+          "status": "REVISION_REQUESTED",
+          "evidence": "Reduce blue wall saturation to match the panel."
+        }
       },
       "validation": "Verified both editable scenes in Blender 4.5.17 LTS, AgX, Cycles CPU, 8/16 samples, orthographic projection and sun, anchor, RGBA and solid bounds, texture size, zoom PNGs and SHA-256. Both v0.2 overlays passed frame, anchor and alpha bounds checks.",
       "source_commit": "67b8f0dc8d4a0c1c6527c72486f6feeb8c97cb9b",
@@ -6966,7 +7271,7 @@
         "The circular crest and small dome overlap. Check the deck edge against the quay.",
         "No in-game placement or occlusion test."
       ],
-      "next_action": "Individual owner review",
+      "next_action": "Deferred until the owner opens the next round. Reduce blue wall saturation to match the panel.",
       "comparison": "/workspace/Review/comparisons/brothel_3_tier_03.jpg",
       "order": 48
     },
@@ -7007,8 +7312,8 @@
           2.8
         ]
       },
-      "phase": "PENDING_OWNER_REVIEW",
-      "owner_approval": "PENDING_OWNER_REVIEW",
+      "phase": "APPROVED_WORKING_DESIGN",
+      "owner_approval": "APPROVED_WORKING_DESIGN",
       "v01": {
         "source": "batch/render.py",
         "render": "/workspace/staging/brothel_4_tier_01/v01/brothel_4_tier_01.png",
@@ -7123,7 +7428,14 @@
         },
         "scene_audit": "/workspace/staging/brothel_4_tier_01/v02/scene_audit.json",
         "reopened": true,
-        "zip_digest": "sha256:33c4c5684742cd4d66a2bd394e9c0062d8c1217cf0c28bbc0e0d712a5da1852f"
+        "zip_digest": "sha256:33c4c5684742cd4d66a2bd394e9c0062d8c1217cf0c28bbc0e0d712a5da1852f",
+        "decision": {
+          "owner": "Martin",
+          "date": "2026-12-23",
+          "scope": "Working design v0.2",
+          "status": "APPROVED_WORKING_DESIGN",
+          "evidence": "Owner explicitly approved brothel_4_tier_01 in chat."
+        }
       },
       "validation": "Verified both editable scenes in Blender 4.5.17 LTS, AgX, Cycles CPU, 8/16 samples, orthographic projection and sun, anchor, RGBA and solid bounds, texture size, zoom PNGs and SHA-256. Both v0.2 overlays passed frame, anchor and alpha bounds checks.",
       "source_commit": "67b8f0dc8d4a0c1c6527c72486f6feeb8c97cb9b",
@@ -7135,7 +7447,7 @@
         "The scales are thin at quarter scale. The attic wall feels empty.",
         "No in-game placement or occlusion test."
       ],
-      "next_action": "Individual owner review",
+      "next_action": "Preserve v0.2. Production and placement review remain separate.",
       "comparison": "/workspace/Review/comparisons/brothel_4_tier_01.jpg",
       "order": 49
     },
@@ -7176,8 +7488,8 @@
           2.8
         ]
       },
-      "phase": "PENDING_OWNER_REVIEW",
-      "owner_approval": "PENDING_OWNER_REVIEW",
+      "phase": "APPROVED_WORKING_DESIGN",
+      "owner_approval": "APPROVED_WORKING_DESIGN",
       "v01": {
         "source": "batch/render.py",
         "render": "/workspace/staging/brothel_4_tier_02/v01/brothel_4_tier_02.png",
@@ -7292,7 +7604,14 @@
         },
         "scene_audit": "/workspace/staging/brothel_4_tier_02/v02/scene_audit.json",
         "reopened": true,
-        "zip_digest": "sha256:33c4c5684742cd4d66a2bd394e9c0062d8c1217cf0c28bbc0e0d712a5da1852f"
+        "zip_digest": "sha256:33c4c5684742cd4d66a2bd394e9c0062d8c1217cf0c28bbc0e0d712a5da1852f",
+        "decision": {
+          "owner": "Martin",
+          "date": "2026-12-23",
+          "scope": "Working design v0.2",
+          "status": "APPROVED_WORKING_DESIGN",
+          "evidence": "Owner explicitly approved brothel_4_tier_02 in chat."
+        }
       },
       "validation": "Verified both editable scenes in Blender 4.5.17 LTS, AgX, Cycles CPU, 8/16 samples, orthographic projection and sun, anchor, RGBA and solid bounds, texture size, zoom PNGs and SHA-256. Both v0.2 overlays passed frame, anchor and alpha bounds checks.",
       "source_commit": "67b8f0dc8d4a0c1c6527c72486f6feeb8c97cb9b",
@@ -7304,7 +7623,7 @@
         "The flowers read as a white line and shallow arches are obscured.",
         "No in-game placement or occlusion test."
       ],
-      "next_action": "Individual owner review",
+      "next_action": "Preserve v0.2. Production and placement review remain separate.",
       "comparison": "/workspace/Review/comparisons/brothel_4_tier_02.jpg",
       "order": 50
     },
@@ -7345,8 +7664,8 @@
           2.8
         ]
       },
-      "phase": "PENDING_OWNER_REVIEW",
-      "owner_approval": "PENDING_OWNER_REVIEW",
+      "phase": "APPROVED_WORKING_DESIGN",
+      "owner_approval": "APPROVED_WORKING_DESIGN",
       "v01": {
         "source": "batch/render.py",
         "render": "/workspace/staging/brothel_4_tier_03/v01/brothel_4_tier_03.png",
@@ -7461,7 +7780,14 @@
         },
         "scene_audit": "/workspace/staging/brothel_4_tier_03/v02/scene_audit.json",
         "reopened": true,
-        "zip_digest": "sha256:662e34712093d3c7148685a801478621edc44c2762d54f28e868c1635ceab919"
+        "zip_digest": "sha256:662e34712093d3c7148685a801478621edc44c2762d54f28e868c1635ceab919",
+        "decision": {
+          "owner": "Martin",
+          "date": "2026-12-23",
+          "scope": "Working design v0.2",
+          "status": "APPROVED_WORKING_DESIGN",
+          "evidence": "Owner explicitly approved brothel_4_tier_03 in chat."
+        }
       },
       "validation": "Verified both editable scenes in Blender 4.5.17 LTS, AgX, Cycles CPU, 8/16 samples, orthographic projection and sun, anchor, RGBA and solid bounds, texture size, zoom PNGs and SHA-256. Both v0.2 overlays passed frame, anchor and alpha bounds checks.",
       "source_commit": "67b8f0dc8d4a0c1c6527c72486f6feeb8c97cb9b",
@@ -7473,7 +7799,7 @@
         "The projecting arch intersects the front rail visually. The roof needs more gilding.",
         "No in-game placement or occlusion test."
       ],
-      "next_action": "Individual owner review",
+      "next_action": "Preserve v0.2. Production and placement review remain separate.",
       "comparison": "/workspace/Review/comparisons/brothel_4_tier_03.jpg",
       "order": 51
     },
@@ -7514,8 +7840,8 @@
           2.8
         ]
       },
-      "phase": "PENDING_OWNER_REVIEW",
-      "owner_approval": "PENDING_OWNER_REVIEW",
+      "phase": "APPROVED_WORKING_DESIGN",
+      "owner_approval": "APPROVED_WORKING_DESIGN",
       "v01": {
         "source": "batch/render.py",
         "render": "/workspace/staging/brothel_5_tier_01/v01/brothel_5_tier_01.png",
@@ -7630,7 +7956,14 @@
         },
         "scene_audit": "/workspace/staging/brothel_5_tier_01/v02/scene_audit.json",
         "reopened": true,
-        "zip_digest": "sha256:662e34712093d3c7148685a801478621edc44c2762d54f28e868c1635ceab919"
+        "zip_digest": "sha256:662e34712093d3c7148685a801478621edc44c2762d54f28e868c1635ceab919",
+        "decision": {
+          "owner": "Martin",
+          "date": "2026-12-23",
+          "scope": "Working design v0.2",
+          "status": "APPROVED_WORKING_DESIGN",
+          "evidence": "Owner explicitly approved brothel_5_tier_01 in chat."
+        }
       },
       "validation": "Verified both editable scenes in Blender 4.5.17 LTS, AgX, Cycles CPU, 8/16 samples, orthographic projection and sun, anchor, RGBA and solid bounds, texture size, zoom PNGs and SHA-256. Both v0.2 overlays passed frame, anchor and alpha bounds checks.",
       "source_commit": "67b8f0dc8d4a0c1c6527c72486f6feeb8c97cb9b",
@@ -7642,7 +7975,7 @@
         "The low garden is small and the dormer pair may feel too ornate for tier one.",
         "No in-game placement or occlusion test."
       ],
-      "next_action": "Individual owner review",
+      "next_action": "Preserve v0.2. Production and placement review remain separate.",
       "comparison": "/workspace/Review/comparisons/brothel_5_tier_01.jpg",
       "order": 52
     },
@@ -7683,8 +8016,8 @@
           2.8
         ]
       },
-      "phase": "PENDING_OWNER_REVIEW",
-      "owner_approval": "PENDING_OWNER_REVIEW",
+      "phase": "APPROVED_WORKING_DESIGN",
+      "owner_approval": "APPROVED_WORKING_DESIGN",
       "v01": {
         "source": "batch/render.py",
         "render": "/workspace/staging/brothel_5_tier_02/v01/brothel_5_tier_02.png",
@@ -7799,7 +8132,14 @@
         },
         "scene_audit": "/workspace/staging/brothel_5_tier_02/v02/scene_audit.json",
         "reopened": true,
-        "zip_digest": "sha256:c80d10f73a846d7c55abd2fe43c5f5cc5cee672ae895b962037ff7e1e5a001d8"
+        "zip_digest": "sha256:c80d10f73a846d7c55abd2fe43c5f5cc5cee672ae895b962037ff7e1e5a001d8",
+        "decision": {
+          "owner": "Martin",
+          "date": "2026-12-23",
+          "scope": "Working design v0.2",
+          "status": "APPROVED_WORKING_DESIGN",
+          "evidence": "Owner explicitly approved brothel_5_tier_02 in chat."
+        }
       },
       "validation": "Verified both editable scenes in Blender 4.5.17 LTS, AgX, Cycles CPU, 8/16 samples, orthographic projection and sun, anchor, RGBA and solid bounds, texture size, zoom PNGs and SHA-256. Both v0.2 overlays passed frame, anchor and alpha bounds checks.",
       "source_commit": "67b8f0dc8d4a0c1c6527c72486f6feeb8c97cb9b",
@@ -7811,7 +8151,7 @@
         "The third dormer crowds the roofline. The arch treatment is subtle.",
         "No in-game placement or occlusion test."
       ],
-      "next_action": "Individual owner review",
+      "next_action": "Preserve v0.2. Production and placement review remain separate.",
       "comparison": "/workspace/Review/comparisons/brothel_5_tier_02.jpg",
       "order": 53
     },
@@ -7852,8 +8192,8 @@
           2.8
         ]
       },
-      "phase": "PENDING_OWNER_REVIEW",
-      "owner_approval": "PENDING_OWNER_REVIEW",
+      "phase": "APPROVED_WORKING_DESIGN",
+      "owner_approval": "APPROVED_WORKING_DESIGN",
       "v01": {
         "source": "batch/render.py",
         "render": "/workspace/staging/brothel_5_tier_03/v01/brothel_5_tier_03.png",
@@ -7968,7 +8308,14 @@
         },
         "scene_audit": "/workspace/staging/brothel_5_tier_03/v02/scene_audit.json",
         "reopened": true,
-        "zip_digest": "sha256:c80d10f73a846d7c55abd2fe43c5f5cc5cee672ae895b962037ff7e1e5a001d8"
+        "zip_digest": "sha256:c80d10f73a846d7c55abd2fe43c5f5cc5cee672ae895b962037ff7e1e5a001d8",
+        "decision": {
+          "owner": "Martin",
+          "date": "2026-12-23",
+          "scope": "Working design v0.2",
+          "status": "APPROVED_WORKING_DESIGN",
+          "evidence": "Owner explicitly approved brothel_5_tier_03 in chat."
+        }
       },
       "validation": "Verified both editable scenes in Blender 4.5.17 LTS, AgX, Cycles CPU, 8/16 samples, orthographic projection and sun, anchor, RGBA and solid bounds, texture size, zoom PNGs and SHA-256. Both v0.2 overlays passed frame, anchor and alpha bounds checks.",
       "source_commit": "67b8f0dc8d4a0c1c6527c72486f6feeb8c97cb9b",
@@ -7980,7 +8327,7 @@
         "The extra side standard may compete with the central fleur-de-lis.",
         "No in-game placement or occlusion test."
       ],
-      "next_action": "Individual owner review",
+      "next_action": "Preserve v0.2. Production and placement review remain separate.",
       "comparison": "/workspace/Review/comparisons/brothel_5_tier_03.jpg",
       "order": 54
     },
@@ -8008,8 +8355,8 @@
         "sheet_sha256": "d5c5fef766e07d10049bd2db68ab2bafa2048add2fbf5078a7332385d4b61430"
       },
       "layout": null,
-      "phase": "PENDING_OWNER_REVIEW",
-      "owner_approval": "PENDING_OWNER_REVIEW",
+      "phase": "APPROVED_WORKING_DESIGN",
+      "owner_approval": "APPROVED_WORKING_DESIGN",
       "v01": {
         "source": "batch/render.py",
         "render": "/workspace/staging/fountain/v01/fountain.png",
@@ -8078,7 +8425,14 @@
           "zoom_50.png": "0f19754da519a985d9a9dd5a0431ebc44ef1013104d32c4922db9f68e23f24a8"
         },
         "scene_audit": "/workspace/staging/fountain/v02/scene_audit.json",
-        "reopened": true
+        "reopened": true,
+        "decision": {
+          "owner": "Martin",
+          "date": "2026-12-23",
+          "scope": "Working design v0.2",
+          "status": "APPROVED_WORKING_DESIGN",
+          "evidence": "Owner explicitly approved fountain in chat."
+        }
       },
       "validation": "Verified both editable scenes in Blender 4.5.17 LTS, AgX, Cycles CPU, 8/16 samples, orthographic projection and sun, anchor, RGBA and solid bounds, texture size, zoom PNGs and SHA-256.",
       "source_commit": "b63adafdf322f6416a718934a8ed4b1ed20ee516",
@@ -8090,7 +8444,7 @@
         "Its regular streams need more natural edges. The outer pots break the basin circle.",
         "No in-game placement or occlusion test."
       ],
-      "next_action": "Individual owner review",
+      "next_action": "Preserve v0.2. Production and placement review remain separate.",
       "test_plot_m": null,
       "comparison": "/workspace/Review/comparisons/fountain.jpg",
       "order": 55
@@ -8119,8 +8473,8 @@
         "sheet_sha256": "f78233d067a701e8fb4940bf8d280d9dd0016754c6e74c51e374cb3ba55e2c29"
       },
       "layout": null,
-      "phase": "PENDING_OWNER_REVIEW",
-      "owner_approval": "PENDING_OWNER_REVIEW",
+      "phase": "REVISION_REQUESTED",
+      "owner_approval": "REVISION_REQUESTED",
       "v01": {
         "source": "batch/render.py",
         "render": "/workspace/staging/flowering_tree/v01/flowering_tree.png",
@@ -8189,7 +8543,14 @@
           "zoom_50.png": "d18ebda28a5d6c4696b737ad5274b672916bb9b3412d7c0d240a041094216626"
         },
         "scene_audit": "/workspace/staging/flowering_tree/v02/scene_audit.json",
-        "reopened": true
+        "reopened": true,
+        "decision": {
+          "owner": "Martin",
+          "date": "2026-12-23",
+          "scope": "Working design v0.2",
+          "status": "REVISION_REQUESTED",
+          "evidence": "Replace oversized spherical masses with fine leaf and blossom clusters."
+        }
       },
       "validation": "Verified both editable scenes in Blender 4.5.17 LTS, AgX, Cycles CPU, 8/16 samples, orthographic projection and sun, anchor, RGBA and solid bounds, texture size, zoom PNGs and SHA-256.",
       "source_commit": "b63adafdf322f6416a718934a8ed4b1ed20ee516",
@@ -8201,7 +8562,7 @@
         "The canopy is wider but clusters still read as spheres. Fallen petals need a ground test.",
         "No in-game placement or occlusion test."
       ],
-      "next_action": "Individual owner review",
+      "next_action": "Deferred until the owner opens the next round. Replace oversized spherical masses with fine leaf and blossom clusters.",
       "test_plot_m": null,
       "comparison": "/workspace/Review/comparisons/flowering_tree.jpg",
       "order": 56
@@ -8230,8 +8591,8 @@
         "sheet_sha256": "7cc459bb7f7e07fcf03eb2e59e772d760989e19ac9c7ac185f8744eb1beb5215"
       },
       "layout": null,
-      "phase": "PENDING_OWNER_REVIEW",
-      "owner_approval": "PENDING_OWNER_REVIEW",
+      "phase": "APPROVED_WORKING_DESIGN",
+      "owner_approval": "APPROVED_WORKING_DESIGN",
       "v01": {
         "source": "batch/render.py",
         "render": "/workspace/staging/street_lamp/v01/street_lamp.png",
@@ -8300,7 +8661,14 @@
           "zoom_50.png": "7c355a6016830506803ac3e22e4304c1eabe7bd69d5092c65fd2c02fa0de187d"
         },
         "scene_audit": "/workspace/staging/street_lamp/v02/scene_audit.json",
-        "reopened": true
+        "reopened": true,
+        "decision": {
+          "owner": "Martin",
+          "date": "2026-12-23",
+          "scope": "Working design v0.2",
+          "status": "APPROVED_WORKING_DESIGN",
+          "evidence": "Owner explicitly approved street_lamp in chat."
+        }
       },
       "validation": "Verified both editable scenes in Blender 4.5.17 LTS, AgX, Cycles CPU, 8/16 samples, orthographic projection and sun, anchor, RGBA and solid bounds, texture size, zoom PNGs and SHA-256.",
       "source_commit": "b63adafdf322f6416a718934a8ed4b1ed20ee516",
@@ -8312,7 +8680,7 @@
         "The gold scrolls merge at quarter scale. Only the central three-light variant is modeled.",
         "No in-game placement or occlusion test."
       ],
-      "next_action": "Individual owner review",
+      "next_action": "Preserve v0.2. Production and placement review remain separate.",
       "test_plot_m": null,
       "comparison": "/workspace/Review/comparisons/street_lamp.jpg",
       "order": 57
@@ -8735,13 +9103,77 @@
   "contact": "/workspace/Review/Contact.jpg",
   "archive_zip": "/workspace/Velvet_Crown_Complete.zip",
   "working_revisions": 114,
-  "approved_new_assets": 5,
+  "approved_new_assets": 29,
   "integrated_new_assets": 0,
   "approved_working_designs": [
     "R1",
     "U1",
     "L4",
-    "H4",
-    "R2"
-  ]
+    "R2",
+    "U2",
+    "U3",
+    "L2",
+    "L5",
+    "town_hall",
+    "clinic",
+    "arena",
+    "school",
+    "workshop",
+    "prison",
+    "city_gate",
+    "farm",
+    "centre",
+    "golden_rose_tier_02",
+    "brothel_2_tier_01",
+    "brothel_2_tier_02",
+    "brothel_3_tier_01",
+    "brothel_4_tier_01",
+    "brothel_4_tier_02",
+    "brothel_4_tier_03",
+    "brothel_5_tier_01",
+    "brothel_5_tier_02",
+    "brothel_5_tier_03",
+    "fountain",
+    "street_lamp"
+  ],
+  "review_round": {
+    "scope": [
+      "M2",
+      "R3",
+      "R4",
+      "R5"
+    ],
+    "gate": "Stop after presenting these four. Await owner review before further modeling.",
+    "deferred_revisions": [
+      "U4",
+      "U5",
+      "M1",
+      "M3",
+      "M4",
+      "M5",
+      "M6",
+      "L1",
+      "L3",
+      "H1",
+      "H2",
+      "H3",
+      "H4",
+      "H5",
+      "studio",
+      "bank",
+      "player_house",
+      "shop",
+      "slave_market",
+      "golden_rose_tier_03",
+      "brothel_2_tier_03",
+      "brothel_3_tier_02",
+      "brothel_3_tier_03",
+      "flowering_tree"
+    ],
+    "deferred_new_props": [
+      "DEC-A2 A2-1 single post lantern",
+      "DEC-A2 A2-1 wall-mounted lantern"
+    ],
+    "date": "2026-12-23"
+  }
 }
