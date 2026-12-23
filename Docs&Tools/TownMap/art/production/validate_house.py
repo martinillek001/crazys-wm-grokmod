@@ -111,6 +111,26 @@ def validate(asset, staging, destination):
         with Image.open(zoom) as im:
             assert im.mode == "RGBA" and im.size == size and im.getchannel("A").getextrema() == (0, 255)
     assert sha(root / "zoom_100.png") == sha(lod / master.name)
+    overlays = {}
+    if row["layout"] and row["layout"]["kind"] in ("ownable", "brothel"):
+        # The approved working overlays are already at production quality.
+        # Geometry, camera, plot and canvas were checked above.
+        for state in ("aura_owned", "aura_free"):
+            file = source / (state + ".png")
+            assert sha(file) == row[rev]["sha256"][file.name]
+            overlay_dir = root / state
+            for scale in ("full", "lod50"):
+                (overlay_dir / scale).mkdir(parents=True, exist_ok=True)
+            overlay = overlay_dir / "full" / master.name
+            overlay.write_bytes(file.read_bytes())
+            with Image.open(overlay) as im:
+                assert im.mode == "RGBA" and im.size == (w, h)
+                l, t, right, bottom = im.getchannel("A").point(lambda x: 255 if x > 4 else 0).getbbox()
+                assert min(l, t, w - right, h - bottom) > 0
+                half = im.resize(runtime.size, Image.Resampling.LANCZOS)
+                half.save(overlay_dir / "lod50" / master.name)
+            overlays[state] = dict(source_sha256=sha(file), samples=24,
+                                   anchor_px=meta["anchor_px"], runtime_anchor=runtime_meta["anchor_px"])
     files = {str(f.relative_to(root)): sha(f) for f in sorted(root.rglob("*"))
              if f.is_file() and f.name != "production_report.json"}
     report = dict(asset=asset, revision=rev, status=scene["status"],
@@ -121,7 +141,7 @@ def validate(asset, staging, destination):
                   mean_abs_rgb_difference=delta, solid_bbox=bbox, metadata=meta,
                   runtime_size=runtime.size, runtime_anchor=runtime_meta["anchor_px"],
                   decoded_runtime_bytes=runtime.width * runtime.height * 4,
-                  ownership_auras=False, placement_tested=False, sha256=files)
+                  ownership_auras=bool(overlays), overlays=overlays, placement_tested=False, sha256=files)
     write(root / "production_report.json", report)
     print("Validated", asset, rev, bbox, delta, runtime.size, runtime_meta["anchor_px"])
 
