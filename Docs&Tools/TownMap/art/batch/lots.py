@@ -587,6 +587,9 @@ initial_build=build
 
 
 def build(id,new,W,D,revised=False):
+    if revised and id=="player_house":
+        residence()
+        return
     if revised and id=="bank":
         bank_hall(W,D)
         return
@@ -903,3 +906,81 @@ def bank_hall(W,D):
     ball(0,front-1.04,8.56,.94,plum,.15,.86,'Medal')
     motif(0,front-1.32,8.56,'bank',1.14)
     cyl(0,front-.72,10.3,.16,.51,gold,.03)
+
+
+def residence():
+    """LOT-B r1c2, offset turret, two stacked openings and a gated forecourt."""
+    from houses import honey_pane
+    pane=honey_pane()
+    w,d,h=8.36,8.52,6.81
+    y=-3.48
+    with local(.67,.78):
+        body(w,d,h,pale,cream,3.28)
+        roof(0,0,h,w+.67,d+.7,2.52,'rust',.78)
+        chimney(-2.39,-1.45,h+1.16,2.23,pale)
+        with local(-w/2,0,0,-pi/2):
+            for z in (1.19,4.52):window(-1.06,0,z,.81,1.34,pale,rounded=True,pane=pane)
+            trail(.32,-.21,.28,4.62,[leaves[1]])
+    x=.96
+    box(x,y-.32,.11,3.62,.92,6.9,cream,'Walls')
+    gable(x,y-.8,6.9,3.65,1.97,2.95,pale)
+    roof(x,y+.54,6.96,4.26,3.55,2.18,'rust',0,True)
+    for s in (-1,1):
+        rod((x+1.98*s,y-.95,6.91),(x,y-.95,8.98),.22,pale,'Lintels')
+        box(x+s*1.6,y-.82,.13,.32,.38,6.79,pale,'Pillars')
+        u=x+s*2.7
+        window(u,y,4.56,.76,1.26,beam,flowers=True,pane=pane)
+        window(u,y,1.24,.76,1.21,pale,rounded=True,pane=pane)
+        trail(u+.53*s,y-.37,.24,4.32,[leaves[1],leaves[3]])
+        lamp(x+s*1.31,y-.89,2.36,48)
+    ball(x,y-.84,7.63,.285,gold,.42,1,'Medal')
+    ball(x,y-.92,7.63,.19,beam,.42,1,'Medal')
+    ball(x,y-.99,9.23,.154,gold,name='Brass')
+    door(x,y-.81,.32,1.68,2.72,True,pale)
+    arch(x,y-.94,.29,2.04,2.98,pale,.17,None)
+    window(x,y-.84,3.87,1.21,2.25,pale,rounded=True,pane=pane)
+    box(x,y-1.22,3.33,3.62,1.32,.27,pale,'Eaves')
+    railing(x,y-1.8,3.6,3.44,iron,.91,True)
+    for s in (-1,1):
+        with local(x+s*1.72,y-1.31,3.6,pi/2):railing(0,0,0,1.01,iron,.91)
+        ball(x+s*1.72,y-1.8,4.58,.098,gold,name='Brass')
+    with local(-3.74,-2.67):
+        for z,rise,radius in ((.12,3.02,1.99),(3.25,3.47,1.68)):
+            cyl(0,0,z,radius,rise,pale,n=8,name='Walls')
+            cyl(0,0,z+rise-.18,radius+.09,.21,cream,n=8,name='Eaves')
+            for i in (-2,-1,0):
+                with local(rot=(i+.5)*pi/4):
+                    window(0,-radius*cos(pi/8),z+1.01,.71,1.35,pale,rounded=True,pane=pane)
+            for i in range(6):
+                f=i/6
+                r=radius+.21
+                tip=1.57 if z<1 else .08
+                height=.84 if z<1 else 2.03
+                cyl(0,0,z+rise+height*f,r+(tip-r)*f,height/6+.025,
+                    roofs['rust'][(i+2)%5],r+(tip-r)*(i+1)/6,8,'Roof')
+        ball(0,0,8.89,.16,gold,name='Brass')
+    for s in (-1,1):
+        cypress(5.89*s,-.41,6.64,.77)
+        cypress(5.72*s,2.41,4.73,.65)
+        for j in range(10):bloom(5.57*s,-4.82+j*.91,.72,.56,[leaves[1],white])
+    # Iron pickets follow the gate arch with the shield facing the street.
+    front=-7.31
+    for s in (-1,1):
+        left,right=sorted([x+s*1.57,s*5.96])
+        u=(left+right)/2
+        box(u,front,.12,right-left,.4,.57,cream,'Fence')
+        railing(u,front,.67,right-left,iron,1.09,True)
+        for j in range(7):bloom(left+(right-left)*(j+.5)/7,front+.73,1.08,.38,[leaves[1]])
+        for i in (left,right):
+            box(i,front,.12,.58,.58,2.04,pale,'Pillars')
+            for z in (.12,2.06):box(i,front,z,.77,.71,.22,cream,'Pillars')
+            cyl(i,front,2.27,.15,.19,iron)
+            ball(i,front,2.59,.18,light,1,1.39,'Glow')
+    for j in range(-6,7):
+        u=j*.23
+        z=2.27-.211*u*u
+        cyl(x+u,front,.16,.046,z-.16,iron)
+        if j<6:rod((x+u,front,z),(x+u+.23,front,2.27-.211*(u+.23)**2),.114,iron)
+    for z in (.26,.71,1.71):box(x,front,z,3.05,.11,.099,iron,'Fence')
+    prism('Sigil',[(x+u,front-.16,z) for u,z in [(-.48,1.77),(.48,1.77),(.38,1.11),(0,.83),(-.38,1.11)]],(0,.1,0),gold)
+    motif(x,front-.22,1.36,'player_house',.68,beam)
