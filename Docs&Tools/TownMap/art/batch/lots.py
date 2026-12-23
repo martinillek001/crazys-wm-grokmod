@@ -201,3 +201,200 @@ def build(id,new,W,D):
     elif id in ('town_hall','studio','clinic','bank','school','centre'):civic(id,new,W,D)
     elif id in ('prison','city_gate','arena'):fort(id,new,W,D)
     else:trade(id,new,W,D)
+
+
+def flag(x,y,z,m):
+    cyl(x,y,z,.053,2.1,iron)
+    ball(x,y,z+2.14,.11,gold)
+    for i in range(6):
+        def p(j,u):return x+.27*j,y+.17*sin(j),z+1.94-.04*j+sin(j)*.11-u*(.83-.07*j)
+        prism('Cloth',[p(i,0),p(i+1,0),p(i+1,1),p(i,1)],(0,.045,0),m)
+
+
+def fort(id,new,W,D):
+    gate=id=='city_gate'
+    if id=='arena':
+        r=min(W,D)*.41
+        cyl(0,0,.11,r-.59,.29,wear,n=32)
+        for i in range(24):
+            with local(rot=i*tau/24):
+                w=2*r*math.tan(pi/24)
+                if i not in (0,1,23):
+                    box(0,-r+.56,.12,w+.04,1.14,6.81,pale,'Walls')
+                    window(0,-r,.71,1.43,2.94,stone,False,True,False,False)
+                else:
+                    box(0,-r+.56,4.82,w+.06,1.14,2.14,pale,'Walls')
+                for z in (4.38,6.54,10.17):box(0,-r+.42,z,w+.14,1.54,.34,stone,'Eaves')
+                arcade(-r+.12,6.84,w,3.04,1)
+                if i%4==0:flag(0,-r,10.51,red)
+                if i in (0,3,21):banner(0,-r-.58,8.1,id,scarlet,1.35)
+                if i in (5,19):awning(0,-r,3.03,w,1.5,scarlet)
+        bars(0,-r-.13,.12,4.51,5.75)
+        if new:
+            for j in range(4):
+                for i in range(2,23):
+                    with local(rot=i*tau/24):
+                        rad=r-1.42-.62*j
+                        box(0,-rad,.38,.263*rad,.67,3.31-.78*j,cream if j%2 else stone,'Seating')
+            for t in (-1,1):
+                box(t*3.06,-r+.11,.13,1.16,1.51,4.95,stone,'Pillars')
+                awning(t*5.61,-r+1.3,3.45,2.39,1.79,red)
+                brazier(t*3.64,-r-.94)
+        return
+    a=4.01 if gate else 6.27
+    y=-1.43 if gate else -4.95
+    m=stone if gate else ash
+    h=7.65 if gate else 8.39
+    if gate:
+        for i in range(22):
+            x=(i-10.5)*.24
+            base=3.66+math.sqrt(2.64**2-x*x)
+            box(x,0,base,.241,2.82,h-base,m,'Masonry')
+        arch(0,y,.09,5.24,6.29,pale,.33,None)
+        for j in range(-4,5):box(j*.47,y+.29,5.92-.075*j*j,.13,.15,1.65,iron,'Frames')
+    else:
+        body(12.54,9.9,h,ash,stone,5.28)
+        bars(0,y-.06,.13,3.51,4.87)
+        banner(0,y-.43,8.88,id,wine,1.15)
+        with local(-a,0,0,-pi/2):
+            for x in (-2.47,0,2.47):window(x,0,3.38,1.18,2.48,stone,False,True)
+    box(0,y+.23,h-.37,a*2,.68,.39,m,'Eaves')
+    for j in range(11):box(a*(j/5-1),y+.24,h,a*.11,.69,.78,m,'Towers')
+    for s in (-1,1):
+        for v in ([0] if gate else [y+.91,-y-.91]):
+            x=s*a
+            cyl(x,v,.09,1.71,h+1.27,m,n=12,name='Towers')
+            for z in (.13,h-.32,h+.98):cyl(x,v,z,1.94,.37,m,n=12)
+            if gate:
+                banner(x,v-1.82,h-.24,id,royal,1.14)
+                for j in range(10):
+                    q=j*pi/5
+                    box(x+1.64*cos(q),v+1.64*sin(q),h+1.31,.53,.52,.62,pale,'Towers')
+            else:
+                for j in range(8):
+                    q=j*pi/4
+                    box(x+1.48*cos(q),v+1.48*sin(q),h+1.29,.21,.21,1.38,beam,'Beams')
+                cyl(x,v,h+1.36,.98,1.19,glass)
+            top=h+(1.84 if gate else 2.67)
+            cyl(x,v,top,2.12,2.29 if gate else 1.31,royal if gate else roofs['slate'][0],.06,12,'Roof')
+            if gate:flag(x,v,top+2.26,scarlet)
+            if new:
+                for k in range(8):cyl(x,v,.75+k*.82,1.75,.075,m if gate else stone)
+                for k in (-1,0,1):
+                    with local(x,v,0,k*pi/3):window(0,-1.69,2.48,.46,1.41,stone,False,True,False,False)
+        if not gate:
+            window(3.54*s,y,4.45,1.14,2.43,stone,False,True)
+            if new:
+                for k in (-1,0,1):box(3.54*s+.23*k,y-.24,4.45,.09,.11,2.38,iron)
+                brazier(s*2.83,y-1.3)
+        elif new:
+            lamp(s*2.91,y-.28,3.23,63)
+            column(s*3.02,y-.45,.11,3.66,pale,.21)
+    if new and not gate:
+        with local(-a,0,0,-pi/2):
+            for x in (-2.47,0,2.47):
+                for k in (-1,0,1):box(x+.26*k,-.23,3.38,.11,.14,2.33,iron)
+            for i in range(-4,5):box(i,0,h,.53,.62,.75,m,'Towers')
+
+
+def brazier(x,y):
+    cyl(x,y,.12,.55,.31,iron)
+    cyl(x,y,.42,.29,1,iron,.17)
+    cyl(x,y,1.42,.19,.52,iron,.69)
+    for j in range(6):ball(x+.19*cos(j),y+.19*sin(j),2.1,.23,light,1,1.4+j*.17,'Glow')
+
+
+def trade(id,new,W,D):
+    if id=='farm':
+        with local(2.61,.91,.11):
+            body(7.7,9,4.1,red,white)
+            roof(0,0,4.16,8.48,9.54,3.54,'wine',0,True)
+            gable(0,-4.5,4.1,7.7,3.42,9,red)
+            box(0,-4.6,.01,4.15,.22,3.83,wine,'Doors')
+            for s in (-1,1):
+                box(s*2.15,-4.76,.04,.16,.17,3.89,silk)
+                rod((s*2,-4.74,.17),(-s*2,-4.74,3.91),.22,silk)
+            window(0,-4.55,4.64,1.43,1.47,white)
+            for i in range(13):box(-3.87,-4.11+i*.69,.42,.13,.099,3.52,scarlet,'Siding')
+        cyl(-3,4,.1,1.61,7.64,cream,n=18,name='Towers')
+        dome(-3,4,7.74,1.73,red,beam)
+        for i in range(6):
+            for j in range(8):
+                x,y=-6.66+i*.94,-8.46+j*.94
+                ball(x,y,.41,.42,rng.choice(leaves))
+                for k in range(3):ball(x+.18*sin(k*2),y+.18*cos(k*2),.49,.21,leaves[3])
+        for i in range(7):
+            x=-6.71+i*1.12
+            box(x,0,.12,.19,.19,1.39,beam)
+            if i<6:box(x+.54,0,.84,1.13,.14,.22,oak)
+        for i in range(4):cyl(2.69+i, -5.21,.13,.56,.98,gold)
+        return
+    if id=='slave_market':
+        with local(-3.72,0,.12):
+            body(6.11,9.69,5.62,cream,pale)
+            roof(0,0,5.64,6.91,10.36,2.13,'rose',.63)
+            pediment(0,-5.58,5.52,5.69)
+            for t in (-1,1):column(t*2.19,-5.37,0,5.56,pale,.28)
+            door(0,-4.87,.29,1.86,3.29)
+            banner(0,-5.86,5.58,id,wine,1.03)
+            with local(-3.06,0,0,-pi/2):
+                for x in (-3,0,3):window(x,0,1.21,1.39,2.73,pale,False,True)
+        box(3.47,2,.11,5.35,4.05,1.25,oak,'Walls')
+        steps(3.5,0,2.31,7,oak)
+        for x in (1.14,5.81):
+            for y in (.16,3.86):box(x,y,1.31,.16,.16,3.61,beam)
+        roof(3.47,2,4.9,5.88,4.91,1.52,'wine',1)
+        for i in range(17):
+            for x,y in [(7,-5.52+i*.72),(-.43+i*.46,-5.52)]:
+                if y<0 and 1.94<x<4.31:continue
+                cyl(x,y,.12,.238,2.4,oak,n=7)
+                cyl(x,y,2.52,.238,.48,oak,.016,7)
+        cargo(.19,-6.47,.12)
+        return
+    home=id=='player_house'
+    shop=id=='shop'
+    w,d=(10,10) if home else (8.97,8.59)
+    a,y=w/2,-d/2
+    key='rust' if home else 'rose' if shop else 'slate'
+    m=pale if home else cream
+    h=6.67 if home else 5.51
+    body(w,d,h,m,pale if home else beam)
+    roof(0,0,h,w+.69,d+.71,2.76,key,.73 if home else 0,not home)
+    if not home:
+        gable(0,y,h-.05,w,2.61,d,cream)
+        window(0,y,5.82,1.18,1.38)
+        for x in (-a,-2,2,a):box(x,y-.07,.13,.24,.25,h,beam,'Beams')
+    chimney(-2.87,.76,h+.49,2.42,stone)
+    with local(-a,0,0,-pi/2):
+        for x in (-2.85,0,2.85):
+            for z in (1,3.64):window(x,0,z,1.38,1.61,beam,home and z>2,home)
+            if not home:box(x+1.4,-.14,.11,.21,.23,h,beam,'Beams')
+        if shop:awning(0,0,3.32,d+.34,1.42,red,white);goods(0,-.96,5.37)
+    entry=0 if home or shop else 2.61
+    door(entry,y,.25,1.61,2.68,home)
+    lamp(entry-1.25,y,2.41,44)
+    if home:
+        bay(-a+.76,y+.36,.13,h,'rust',pale)
+        balcony(0,y,3.33,4.13,iron,1.11)
+        window(0,y,3.72,1.74,2.39,pale,False,True)
+        pediment(0,y-.32,6.57,4.36)
+        garden(a,y+1.4)
+        for t in (-1,1):
+            railing(t*3.63,y-2.37,.13,4.05,iron,1.77)
+            for u in (1.62,5.61):column(u*t,y-2.37,.14,2.11,pale,.23)
+        banner(2.83,y-.51,6.52,id,royal,1.07)
+    else:
+        rod((1.68,y-.39,5.29),(4.5,y-.39,5.29),.14,beam)
+        banner(3.25,y-.51,5.24,id,wine if shop else beam,1.12)
+        if shop:
+            for t in (-1,1):
+                window(t*2.74,y,.94,2.34,1.83,beam)
+                goods(t*2.81,y-.97,2.88)
+            awning(0,y,3.44,w+.72,1.48,red,white)
+        else:
+            arch(-1.47,y-.24,.34,3.49,4.05,stone,.34)
+            ball(-1.47,y-.44,1.28,1.13,light,.4,.79,'Glow')
+            box(-1.47,y-.63,.1,3.72,1.34,.99,ash,'Props')
+            box(-1.87,y-1.69,.13,1.11,.75,1,iron,'Props')
+            box(-1.87,y-1.69,1.09,1.96,.79,.34,iron,'Props')
+            cargo(3.87,y-.77,.12,.86,True)

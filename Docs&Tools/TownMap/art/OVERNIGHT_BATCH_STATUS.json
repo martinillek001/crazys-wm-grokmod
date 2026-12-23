@@ -70,7 +70,28 @@
     "U1",
     "M2",
     "L4",
-    "H4"
+    "H4",
+    "R2",
+    "R3",
+    "R4",
+    "R5",
+    "U2",
+    "U3",
+    "U4",
+    "U5",
+    "M1",
+    "M3",
+    "M4",
+    "M5",
+    "M6",
+    "L1",
+    "L2",
+    "L3",
+    "L5",
+    "H1",
+    "H2",
+    "H3",
+    "H5"
   ],
   "recovery": "OVERNIGHT_BATCH_STATUS.md",
   "assets": [
@@ -488,7 +509,7 @@
         "sheet_sha256": "c83608ae870ffe79b6733425e033d7227e923192442504dcaaf68a3300210ec9"
       },
       "layout": null,
-      "phase": "V01_VALIDATED",
+      "phase": "PENDING_OWNER_REVIEW",
       "owner_approval": "PENDING_OWNER_REVIEW",
       "v01": {
         "source": "batch/render.py",
@@ -511,21 +532,36 @@
         ]
       },
       "v02": {
-        "source": null,
-        "render": null,
-        "blend": null,
-        "changes": null
+        "source": "batch/render.py",
+        "render": "/workspace/staging/R2/v02/R2.png",
+        "blend": "/workspace/staging/R2/v02/R2.blend",
+        "changes": "Wraparound rose course, bench, upper piers and a planter.",
+        "run_id": 51209947754,
+        "source_commit": "df5a1d0907acd818b38bcb30967bf21c03b28131",
+        "artifact_id": 17612061511,
+        "expires_at": "2027-01-06T00:38:02Z",
+        "validation": "/workspace/staging/R2/v02/validation.json",
+        "runtime_px": [
+          336,
+          272
+        ],
+        "bytes_rgba": 365568,
+        "anchor": [
+          24.6,
+          198.35
+        ]
       },
       "validation": "Render, projection, sun, anchor, solid bounds, RGBA, runtime, SHA-256 and blend file checked.",
-      "source_commit": "22da0f964a6793d0be556ffbe418878fb1849c8d",
-      "run_id": 51209407142,
-      "artifact_id": 17610139249,
-      "expires_at": "2027-01-06T00:34:46Z",
+      "source_commit": "df5a1d0907acd818b38bcb30967bf21c03b28131",
+      "run_id": 51209947754,
+      "artifact_id": 17612061511,
+      "expires_at": "2027-01-06T00:38:02Z",
       "archive": "/workspace/staging/R2",
       "limitations": [
-        "Decorative only. No fixed per-panel plot in town_map.py. Preserve district placement limits and check the archive for dimensions."
+        "The canopy still shadows the door. The floral strip merges when small.",
+        "No in-game placement or occlusion test."
       ],
-      "next_action": "Build v0.2",
+      "next_action": "Individual owner review",
       "test_plot_m": [
         0,
         0,
@@ -557,7 +593,7 @@
         "sheet_sha256": "c83608ae870ffe79b6733425e033d7227e923192442504dcaaf68a3300210ec9"
       },
       "layout": null,
-      "phase": "V01_VALIDATED",
+      "phase": "PENDING_OWNER_REVIEW",
       "owner_approval": "PENDING_OWNER_REVIEW",
       "v01": {
         "source": "batch/render.py",
@@ -580,21 +616,36 @@
         ]
       },
       "v02": {
-        "source": null,
-        "render": null,
-        "blend": null,
-        "changes": null
+        "source": "batch/render.py",
+        "render": "/workspace/staging/R3/v02/R3.png",
+        "blend": "/workspace/staging/R3/v02/R3.blend",
+        "changes": "Added a deep rose bed, mouldings, side furnishings and flowers along the bay.",
+        "run_id": 51209947754,
+        "source_commit": "df5a1d0907acd818b38bcb30967bf21c03b28131",
+        "artifact_id": 17612061511,
+        "expires_at": "2027-01-06T00:38:02Z",
+        "validation": "/workspace/staging/R3/v02/validation.json",
+        "runtime_px": [
+          384,
+          296
+        ],
+        "bytes_rgba": 454656,
+        "anchor": [
+          23.4,
+          215.6
+        ]
       },
       "validation": "Render, projection, sun, anchor, solid bounds, RGBA, runtime, SHA-256 and blend file checked.",
-      "source_commit": "22da0f964a6793d0be556ffbe418878fb1849c8d",
-      "run_id": 51209407142,
-      "artifact_id": 17610139249,
-      "expires_at": "2027-01-06T00:34:46Z",
+      "source_commit": "df5a1d0907acd818b38bcb30967bf21c03b28131",
+      "run_id": 51209947754,
+      "artifact_id": 17612061511,
+      "expires_at": "2027-01-06T00:38:02Z",
       "archive": "/workspace/staging/R3",
       "limitations": [
-        "Decorative only. No fixed per-panel plot in town_map.py. Preserve district placement limits and check the archive for dimensions."
+        "Dark balcony rails obscure the bottom edge of one window.",
+        "No in-game placement or occlusion test."
       ],
-      "next_action": "Build v0.2",
+      "next_action": "Individual owner review",
       "test_plot_m": [
         0,
         0,
@@ -626,7 +677,7 @@
         "sheet_sha256": "c83608ae870ffe79b6733425e033d7227e923192442504dcaaf68a3300210ec9"
       },
       "layout": null,
-      "phase": "V01_VALIDATED",
+      "phase": "PENDING_OWNER_REVIEW",
       "owner_approval": "PENDING_OWNER_REVIEW",
       "v01": {
         "source": "batch/render.py",
@@ -649,21 +700,36 @@
         ]
       },
       "v02": {
-        "source": null,
-        "render": null,
-        "blend": null,
-        "changes": null
+        "source": "batch/render.py",
+        "render": "/workspace/staging/R4/v02/R4.png",
+        "blend": "/workspace/staging/R4/v02/R4.blend",
+        "changes": "Wisteria, benches, extra lanterns and a gable cornice.",
+        "run_id": 51209947754,
+        "source_commit": "df5a1d0907acd818b38bcb30967bf21c03b28131",
+        "artifact_id": 17612061511,
+        "expires_at": "2027-01-06T00:38:02Z",
+        "validation": "/workspace/staging/R4/v02/validation.json",
+        "runtime_px": [
+          384,
+          288
+        ],
+        "bytes_rgba": 442368,
+        "anchor": [
+          20.1,
+          202.55
+        ]
       },
       "validation": "Render, projection, sun, anchor, solid bounds, RGBA, runtime, SHA-256 and blend file checked.",
-      "source_commit": "22da0f964a6793d0be556ffbe418878fb1849c8d",
-      "run_id": 51209407142,
-      "artifact_id": 17610139249,
-      "expires_at": "2027-01-06T00:34:46Z",
+      "source_commit": "df5a1d0907acd818b38bcb30967bf21c03b28131",
+      "run_id": 51209947754,
+      "artifact_id": 17612061511,
+      "expires_at": "2027-01-06T00:38:02Z",
       "archive": "/workspace/staging/R4",
       "limitations": [
-        "Decorative only. No fixed per-panel plot in town_map.py. Preserve district placement limits and check the archive for dimensions."
+        "Wisteria reads as a single stripe and the terrace is tight.",
+        "No in-game placement or occlusion test."
       ],
-      "next_action": "Build v0.2",
+      "next_action": "Individual owner review",
       "test_plot_m": [
         0,
         0,
@@ -695,7 +761,7 @@
         "sheet_sha256": "c83608ae870ffe79b6733425e033d7227e923192442504dcaaf68a3300210ec9"
       },
       "layout": null,
-      "phase": "V01_VALIDATED",
+      "phase": "PENDING_OWNER_REVIEW",
       "owner_approval": "PENDING_OWNER_REVIEW",
       "v01": {
         "source": "batch/render.py",
@@ -718,21 +784,36 @@
         ]
       },
       "v02": {
-        "source": null,
-        "render": null,
-        "blend": null,
-        "changes": null
+        "source": "batch/render.py",
+        "render": "/workspace/staging/R5/v02/R5.png",
+        "blend": "/workspace/staging/R5/v02/R5.blend",
+        "changes": "Added a projecting pediment and a second trail of flowers at the corner.",
+        "run_id": 51209947754,
+        "source_commit": "df5a1d0907acd818b38bcb30967bf21c03b28131",
+        "artifact_id": 17611660998,
+        "expires_at": "2027-01-06T00:38:32Z",
+        "validation": "/workspace/staging/R5/v02/validation.json",
+        "runtime_px": [
+          392,
+          288
+        ],
+        "bytes_rgba": 451584,
+        "anchor": [
+          23.65,
+          203.15
+        ]
       },
       "validation": "Render, projection, sun, anchor, solid bounds, RGBA, runtime, SHA-256 and blend file checked.",
-      "source_commit": "22da0f964a6793d0be556ffbe418878fb1849c8d",
-      "run_id": 51209407142,
-      "artifact_id": 17610584807,
-      "expires_at": "2027-01-06T00:34:45Z",
+      "source_commit": "df5a1d0907acd818b38bcb30967bf21c03b28131",
+      "run_id": 51209947754,
+      "artifact_id": 17611660998,
+      "expires_at": "2027-01-06T00:38:32Z",
       "archive": "/workspace/staging/R5",
       "limitations": [
-        "Decorative only. No fixed per-panel plot in town_map.py. Preserve district placement limits and check the archive for dimensions."
+        "The two dormers compete with the bay crown.",
+        "No in-game placement or occlusion test."
       ],
-      "next_action": "Build v0.2",
+      "next_action": "Individual owner review",
       "test_plot_m": [
         0,
         0,
@@ -764,7 +845,7 @@
         "sheet_sha256": "7965936e00874fe83621ee8dbd360a054c31bcb8b83505ed3cda940bb47529eb"
       },
       "layout": null,
-      "phase": "V01_VALIDATED",
+      "phase": "PENDING_OWNER_REVIEW",
       "owner_approval": "PENDING_OWNER_REVIEW",
       "v01": {
         "source": "batch/render.py",
@@ -787,21 +868,36 @@
         ]
       },
       "v02": {
-        "source": null,
-        "render": null,
-        "blend": null,
-        "changes": null
+        "source": "batch/render.py",
+        "render": "/workspace/staging/U2/v02/U2.png",
+        "blend": "/workspace/staging/U2/v02/U2.blend",
+        "changes": "Linked them with slender columns and added a hedge, piers and cypresses.",
+        "run_id": 51209947754,
+        "source_commit": "df5a1d0907acd818b38bcb30967bf21c03b28131",
+        "artifact_id": 17611660998,
+        "expires_at": "2027-01-06T00:38:32Z",
+        "validation": "/workspace/staging/U2/v02/validation.json",
+        "runtime_px": [
+          416,
+          304
+        ],
+        "bytes_rgba": 505856,
+        "anchor": [
+          24.85,
+          212.2
+        ]
       },
       "validation": "Render, projection, sun, anchor, solid bounds, RGBA, runtime, SHA-256 and blend file checked.",
-      "source_commit": "22da0f964a6793d0be556ffbe418878fb1849c8d",
-      "run_id": 51209407142,
-      "artifact_id": 17610584807,
-      "expires_at": "2027-01-06T00:34:45Z",
+      "source_commit": "df5a1d0907acd818b38bcb30967bf21c03b28131",
+      "run_id": 51209947754,
+      "artifact_id": 17611660998,
+      "expires_at": "2027-01-06T00:38:32Z",
       "archive": "/workspace/staging/U2",
       "limitations": [
-        "Decorative only. No fixed per-panel plot in town_map.py. Preserve district placement limits and check the archive for dimensions."
+        "Window spacing is regular and the balustrade fades at a distance.",
+        "No in-game placement or occlusion test."
       ],
-      "next_action": "Build v0.2",
+      "next_action": "Individual owner review",
       "test_plot_m": [
         0,
         0,
@@ -833,7 +929,7 @@
         "sheet_sha256": "7965936e00874fe83621ee8dbd360a054c31bcb8b83505ed3cda940bb47529eb"
       },
       "layout": null,
-      "phase": "V01_VALIDATED",
+      "phase": "PENDING_OWNER_REVIEW",
       "owner_approval": "PENDING_OWNER_REVIEW",
       "v01": {
         "source": "batch/render.py",
@@ -856,21 +952,36 @@
         ]
       },
       "v02": {
-        "source": null,
-        "render": null,
-        "blend": null,
-        "changes": null
+        "source": "batch/render.py",
+        "render": "/workspace/staging/U3/v02/U3.png",
+        "blend": "/workspace/staging/U3/v02/U3.blend",
+        "changes": "Water jets, curved hedge, hanging wisteria and a long garden border.",
+        "run_id": 51209947754,
+        "source_commit": "df5a1d0907acd818b38bcb30967bf21c03b28131",
+        "artifact_id": 17611660998,
+        "expires_at": "2027-01-06T00:38:32Z",
+        "validation": "/workspace/staging/U3/v02/validation.json",
+        "runtime_px": [
+          392,
+          312
+        ],
+        "bytes_rgba": 489216,
+        "anchor": [
+          9.15,
+          204.2
+        ]
       },
       "validation": "Render, projection, sun, anchor, solid bounds, RGBA, runtime, SHA-256 and blend file checked.",
-      "source_commit": "22da0f964a6793d0be556ffbe418878fb1849c8d",
-      "run_id": 51209407142,
-      "artifact_id": 17610584807,
-      "expires_at": "2027-01-06T00:34:45Z",
+      "source_commit": "df5a1d0907acd818b38bcb30967bf21c03b28131",
+      "run_id": 51209947754,
+      "artifact_id": 17611660998,
+      "expires_at": "2027-01-06T00:38:32Z",
       "archive": "/workspace/staging/U3",
       "limitations": [
-        "Decorative only. No fixed per-panel plot in town_map.py. Preserve district placement limits and check the archive for dimensions."
+        "The basin occupies much of the approach. Check clearance in the map.",
+        "No in-game placement or occlusion test."
       ],
-      "next_action": "Build v0.2",
+      "next_action": "Individual owner review",
       "test_plot_m": [
         0,
         0,
@@ -902,7 +1013,7 @@
         "sheet_sha256": "7965936e00874fe83621ee8dbd360a054c31bcb8b83505ed3cda940bb47529eb"
       },
       "layout": null,
-      "phase": "V01_VALIDATED",
+      "phase": "PENDING_OWNER_REVIEW",
       "owner_approval": "PENDING_OWNER_REVIEW",
       "v01": {
         "source": "batch/render.py",
@@ -925,21 +1036,36 @@
         ]
       },
       "v02": {
-        "source": null,
-        "render": null,
-        "blend": null,
-        "changes": null
+        "source": "batch/render.py",
+        "render": "/workspace/staging/U4/v02/U4.png",
+        "blend": "/workspace/staging/U4/v02/U4.blend",
+        "changes": "Paired supports below the bay, white flowers, corner blocks and evergreens.",
+        "run_id": 51209947754,
+        "source_commit": "df5a1d0907acd818b38bcb30967bf21c03b28131",
+        "artifact_id": 17612011581,
+        "expires_at": "2027-01-06T00:38:12Z",
+        "validation": "/workspace/staging/U4/v02/validation.json",
+        "runtime_px": [
+          424,
+          304
+        ],
+        "bytes_rgba": 515584,
+        "anchor": [
+          25.0,
+          210.45
+        ]
       },
       "validation": "Render, projection, sun, anchor, solid bounds, RGBA, runtime, SHA-256 and blend file checked.",
-      "source_commit": "22da0f964a6793d0be556ffbe418878fb1849c8d",
-      "run_id": 51209407142,
-      "artifact_id": 17609364666,
-      "expires_at": "2027-01-06T00:34:27Z",
+      "source_commit": "df5a1d0907acd818b38bcb30967bf21c03b28131",
+      "run_id": 51209947754,
+      "artifact_id": 17612011581,
+      "expires_at": "2027-01-06T00:38:12Z",
       "archive": "/workspace/staging/U4",
       "limitations": [
-        "Decorative only. No fixed per-panel plot in town_map.py. Preserve district placement limits and check the archive for dimensions."
+        "The dormer sits directly behind the turret from this camera.",
+        "No in-game placement or occlusion test."
       ],
-      "next_action": "Build v0.2",
+      "next_action": "Individual owner review",
       "test_plot_m": [
         0,
         0,
@@ -971,7 +1097,7 @@
         "sheet_sha256": "7965936e00874fe83621ee8dbd360a054c31bcb8b83505ed3cda940bb47529eb"
       },
       "layout": null,
-      "phase": "V01_VALIDATED",
+      "phase": "PENDING_OWNER_REVIEW",
       "owner_approval": "PENDING_OWNER_REVIEW",
       "v01": {
         "source": "batch/render.py",
@@ -994,21 +1120,36 @@
         ]
       },
       "v02": {
-        "source": null,
-        "render": null,
-        "blend": null,
-        "changes": null
+        "source": "batch/render.py",
+        "render": "/workspace/staging/U5/v02/U5.png",
+        "blend": "/workspace/staging/U5/v02/U5.blend",
+        "changes": "Sculpted paired lions on tall plinths, new lanterns and a planted return.",
+        "run_id": 51209947754,
+        "source_commit": "df5a1d0907acd818b38bcb30967bf21c03b28131",
+        "artifact_id": 17612011581,
+        "expires_at": "2027-01-06T00:38:12Z",
+        "validation": "/workspace/staging/U5/v02/validation.json",
+        "runtime_px": [
+          400,
+          312
+        ],
+        "bytes_rgba": 499200,
+        "anchor": [
+          12.0,
+          225.2
+        ]
       },
       "validation": "Render, projection, sun, anchor, solid bounds, RGBA, runtime, SHA-256 and blend file checked.",
-      "source_commit": "22da0f964a6793d0be556ffbe418878fb1849c8d",
-      "run_id": 51209407142,
-      "artifact_id": 17609364666,
-      "expires_at": "2027-01-06T00:34:27Z",
+      "source_commit": "df5a1d0907acd818b38bcb30967bf21c03b28131",
+      "run_id": 51209947754,
+      "artifact_id": 17612011581,
+      "expires_at": "2027-01-06T00:38:12Z",
       "archive": "/workspace/staging/U5",
       "limitations": [
-        "Decorative only. No fixed per-panel plot in town_map.py. Preserve district placement limits and check the archive for dimensions."
+        "The lion forms need finer carving. They read as plinths at small sizes.",
+        "No in-game placement or occlusion test."
       ],
-      "next_action": "Build v0.2",
+      "next_action": "Individual owner review",
       "test_plot_m": [
         0,
         0,
@@ -1040,7 +1181,7 @@
         "sheet_sha256": "821836df6bfc1aa4db3ba4e07c956856dc2ca6d23fb49b92ec89c5d1952d7a71"
       },
       "layout": null,
-      "phase": "V01_VALIDATED",
+      "phase": "PENDING_OWNER_REVIEW",
       "owner_approval": "PENDING_OWNER_REVIEW",
       "v01": {
         "source": "batch/render.py",
@@ -1063,21 +1204,36 @@
         ]
       },
       "v02": {
-        "source": null,
-        "render": null,
-        "blend": null,
-        "changes": null
+        "source": "batch/render.py",
+        "render": "/workspace/staging/M1/v02/M1.png",
+        "blend": "/workspace/staging/M1/v02/M1.blend",
+        "changes": "Added a produce rack, barrel, gable timbers and another lamp.",
+        "run_id": 51209947754,
+        "source_commit": "df5a1d0907acd818b38bcb30967bf21c03b28131",
+        "artifact_id": 17612011581,
+        "expires_at": "2027-01-06T00:38:12Z",
+        "validation": "/workspace/staging/M1/v02/validation.json",
+        "runtime_px": [
+          336,
+          272
+        ],
+        "bytes_rgba": 365568,
+        "anchor": [
+          24.4,
+          199.75
+        ]
       },
       "validation": "Render, projection, sun, anchor, solid bounds, RGBA, runtime, SHA-256 and blend file checked.",
-      "source_commit": "22da0f964a6793d0be556ffbe418878fb1849c8d",
-      "run_id": 51209407142,
-      "artifact_id": 17609364666,
-      "expires_at": "2027-01-06T00:34:27Z",
+      "source_commit": "df5a1d0907acd818b38bcb30967bf21c03b28131",
+      "run_id": 51209947754,
+      "artifact_id": 17612011581,
+      "expires_at": "2027-01-06T00:38:12Z",
       "archive": "/workspace/staging/M1",
       "limitations": [
-        "Decorative only. No fixed per-panel plot in town_map.py. Preserve district placement limits and check the archive for dimensions."
+        "Bright glazing competes with the red canopy.",
+        "No in-game placement or occlusion test."
       ],
-      "next_action": "Build v0.2",
+      "next_action": "Individual owner review",
       "test_plot_m": [
         0,
         0,
@@ -1109,7 +1265,7 @@
         "sheet_sha256": "821836df6bfc1aa4db3ba4e07c956856dc2ca6d23fb49b92ec89c5d1952d7a71"
       },
       "layout": null,
-      "phase": "V01_VALIDATED",
+      "phase": "PENDING_OWNER_REVIEW",
       "owner_approval": "PENDING_OWNER_REVIEW",
       "v01": {
         "source": "batch/render.py",
@@ -1132,21 +1288,36 @@
         ]
       },
       "v02": {
-        "source": null,
-        "render": null,
-        "blend": null,
-        "changes": null
+        "source": "batch/render.py",
+        "render": "/workspace/staging/M3/v02/M3.png",
+        "blend": "/workspace/staging/M3/v02/M3.blend",
+        "changes": "Added stacked fuel, second flue and flowered loft window.",
+        "run_id": 51209947754,
+        "source_commit": "df5a1d0907acd818b38bcb30967bf21c03b28131",
+        "artifact_id": 17611183816,
+        "expires_at": "2027-01-06T00:38:03Z",
+        "validation": "/workspace/staging/M3/v02/validation.json",
+        "runtime_px": [
+          352,
+          264
+        ],
+        "bytes_rgba": 371712,
+        "anchor": [
+          23.5,
+          180.0
+        ]
       },
       "validation": "Render, projection, sun, anchor, solid bounds, RGBA, runtime, SHA-256 and blend file checked.",
-      "source_commit": "22da0f964a6793d0be556ffbe418878fb1849c8d",
-      "run_id": 51209407142,
-      "artifact_id": 17610817078,
-      "expires_at": "2027-01-06T00:34:34Z",
+      "source_commit": "df5a1d0907acd818b38bcb30967bf21c03b28131",
+      "run_id": 51209947754,
+      "artifact_id": 17611183816,
+      "expires_at": "2027-01-06T00:38:03Z",
       "archive": "/workspace/staging/M3",
       "limitations": [
-        "Decorative only. No fixed per-panel plot in town_map.py. Preserve district placement limits and check the archive for dimensions."
+        "Bread is repetitive and firewood partly hides the oven glow.",
+        "No in-game placement or occlusion test."
       ],
-      "next_action": "Build v0.2",
+      "next_action": "Individual owner review",
       "test_plot_m": [
         0,
         0,
@@ -1178,7 +1349,7 @@
         "sheet_sha256": "821836df6bfc1aa4db3ba4e07c956856dc2ca6d23fb49b92ec89c5d1952d7a71"
       },
       "layout": null,
-      "phase": "V01_VALIDATED",
+      "phase": "PENDING_OWNER_REVIEW",
       "owner_approval": "PENDING_OWNER_REVIEW",
       "v01": {
         "source": "batch/render.py",
@@ -1201,21 +1372,36 @@
         ]
       },
       "v02": {
-        "source": null,
-        "render": null,
-        "blend": null,
-        "changes": null
+        "source": "batch/render.py",
+        "render": "/workspace/staging/M4/v02/M4.png",
+        "blend": "/workspace/staging/M4/v02/M4.blend",
+        "changes": "Added stools, bench, planters and a climbing vine.",
+        "run_id": 51209947754,
+        "source_commit": "df5a1d0907acd818b38bcb30967bf21c03b28131",
+        "artifact_id": 17611183816,
+        "expires_at": "2027-01-06T00:38:03Z",
+        "validation": "/workspace/staging/M4/v02/validation.json",
+        "runtime_px": [
+          352,
+          288
+        ],
+        "bytes_rgba": 405504,
+        "anchor": [
+          8.0,
+          201.7
+        ]
       },
       "validation": "Render, projection, sun, anchor, solid bounds, RGBA, runtime, SHA-256 and blend file checked.",
-      "source_commit": "22da0f964a6793d0be556ffbe418878fb1849c8d",
-      "run_id": 51209407142,
-      "artifact_id": 17610817078,
-      "expires_at": "2027-01-06T00:34:34Z",
+      "source_commit": "df5a1d0907acd818b38bcb30967bf21c03b28131",
+      "run_id": 51209947754,
+      "artifact_id": 17611183816,
+      "expires_at": "2027-01-06T00:38:03Z",
       "archive": "/workspace/staging/M4",
       "limitations": [
-        "Decorative only. No fixed per-panel plot in town_map.py. Preserve district placement limits and check the archive for dimensions."
+        "The table is small and the parasol is nearly flat.",
+        "No in-game placement or occlusion test."
       ],
-      "next_action": "Build v0.2",
+      "next_action": "Individual owner review",
       "test_plot_m": [
         0,
         0,
@@ -1247,7 +1433,7 @@
         "sheet_sha256": "821836df6bfc1aa4db3ba4e07c956856dc2ca6d23fb49b92ec89c5d1952d7a71"
       },
       "layout": null,
-      "phase": "V01_VALIDATED",
+      "phase": "PENDING_OWNER_REVIEW",
       "owner_approval": "PENDING_OWNER_REVIEW",
       "v01": {
         "source": "batch/render.py",
@@ -1270,21 +1456,36 @@
         ]
       },
       "v02": {
-        "source": null,
-        "render": null,
-        "blend": null,
-        "changes": null
+        "source": "batch/render.py",
+        "render": "/workspace/staging/M5/v02/M5.png",
+        "blend": "/workspace/staging/M5/v02/M5.blend",
+        "changes": "Turned the canopy onto the front with a second awning, planter and gold trim.",
+        "run_id": 51209947754,
+        "source_commit": "df5a1d0907acd818b38bcb30967bf21c03b28131",
+        "artifact_id": 17611183816,
+        "expires_at": "2027-01-06T00:38:03Z",
+        "validation": "/workspace/staging/M5/v02/validation.json",
+        "runtime_px": [
+          392,
+          288
+        ],
+        "bytes_rgba": 451584,
+        "anchor": [
+          23.55,
+          204.15
+        ]
       },
       "validation": "Render, projection, sun, anchor, solid bounds, RGBA, runtime, SHA-256 and blend file checked.",
-      "source_commit": "22da0f964a6793d0be556ffbe418878fb1849c8d",
-      "run_id": 51209407142,
-      "artifact_id": 17610817078,
-      "expires_at": "2027-01-06T00:34:34Z",
+      "source_commit": "df5a1d0907acd818b38bcb30967bf21c03b28131",
+      "run_id": 51209947754,
+      "artifact_id": 17611183816,
+      "expires_at": "2027-01-06T00:38:03Z",
       "archive": "/workspace/staging/M5",
       "limitations": [
-        "Decorative only. No fixed per-panel plot in town_map.py. Preserve district placement limits and check the archive for dimensions."
+        "The bay cap is angular. Green cloth carries most of the identity.",
+        "No in-game placement or occlusion test."
       ],
-      "next_action": "Build v0.2",
+      "next_action": "Individual owner review",
       "test_plot_m": [
         0,
         0,
@@ -1316,7 +1517,7 @@
         "sheet_sha256": "821836df6bfc1aa4db3ba4e07c956856dc2ca6d23fb49b92ec89c5d1952d7a71"
       },
       "layout": null,
-      "phase": "V01_VALIDATED",
+      "phase": "PENDING_OWNER_REVIEW",
       "owner_approval": "PENDING_OWNER_REVIEW",
       "v01": {
         "source": "batch/render.py",
@@ -1339,21 +1540,36 @@
         ]
       },
       "v02": {
-        "source": null,
-        "render": null,
-        "blend": null,
-        "changes": null
+        "source": "batch/render.py",
+        "render": "/workspace/staging/M6/v02/M6.png",
+        "blend": "/workspace/staging/M6/v02/M6.blend",
+        "changes": "Added a side display, canopy, light and suspended clusters.",
+        "run_id": 51209947754,
+        "source_commit": "df5a1d0907acd818b38bcb30967bf21c03b28131",
+        "artifact_id": 17612425072,
+        "expires_at": "2027-01-06T00:38:05Z",
+        "validation": "/workspace/staging/M6/v02/validation.json",
+        "runtime_px": [
+          384,
+          288
+        ],
+        "bytes_rgba": 442368,
+        "anchor": [
+          12.9,
+          201.9
+        ]
       },
       "validation": "Render, projection, sun, anchor, solid bounds, RGBA, runtime, SHA-256 and blend file checked.",
-      "source_commit": "22da0f964a6793d0be556ffbe418878fb1849c8d",
-      "run_id": 51209407142,
-      "artifact_id": 17610987219,
-      "expires_at": "2027-01-06T00:34:39Z",
+      "source_commit": "df5a1d0907acd818b38bcb30967bf21c03b28131",
+      "run_id": 51209947754,
+      "artifact_id": 17612425072,
+      "expires_at": "2027-01-06T00:38:05Z",
       "archive": "/workspace/staging/M6",
       "limitations": [
-        "Decorative only. No fixed per-panel plot in town_map.py. Preserve district placement limits and check the archive for dimensions."
+        "The merchandise is dark beneath the projection.",
+        "No in-game placement or occlusion test."
       ],
-      "next_action": "Build v0.2",
+      "next_action": "Individual owner review",
       "test_plot_m": [
         0,
         0,
@@ -1385,7 +1601,7 @@
         "sheet_sha256": "8dccebf94431b6d82f252d8266fc12230bfde461216056da2d7c5d3510e8cc42"
       },
       "layout": null,
-      "phase": "V01_VALIDATED",
+      "phase": "PENDING_OWNER_REVIEW",
       "owner_approval": "PENDING_OWNER_REVIEW",
       "v01": {
         "source": "batch/render.py",
@@ -1408,21 +1624,36 @@
         ]
       },
       "v02": {
-        "source": null,
-        "render": null,
-        "blend": null,
-        "changes": null
+        "source": "batch/render.py",
+        "render": "/workspace/staging/L1/v02/L1.png",
+        "blend": "/workspace/staging/L1/v02/L1.blend",
+        "changes": "Added canopy posts, rough base courses and sparse ivy.",
+        "run_id": 51209947754,
+        "source_commit": "df5a1d0907acd818b38bcb30967bf21c03b28131",
+        "artifact_id": 17612425072,
+        "expires_at": "2027-01-06T00:38:05Z",
+        "validation": "/workspace/staging/L1/v02/validation.json",
+        "runtime_px": [
+          248,
+          200
+        ],
+        "bytes_rgba": 198400,
+        "anchor": [
+          16.05,
+          146.65
+        ]
       },
       "validation": "Render, projection, sun, anchor, solid bounds, RGBA, runtime, SHA-256 and blend file checked.",
-      "source_commit": "22da0f964a6793d0be556ffbe418878fb1849c8d",
-      "run_id": 51209407142,
-      "artifact_id": 17610987219,
-      "expires_at": "2027-01-06T00:34:39Z",
+      "source_commit": "df5a1d0907acd818b38bcb30967bf21c03b28131",
+      "run_id": 51209947754,
+      "artifact_id": 17612425072,
+      "expires_at": "2027-01-06T00:38:05Z",
       "archive": "/workspace/staging/L1",
       "limitations": [
-        "Decorative only. No fixed per-panel plot in town_map.py. Preserve district placement limits and check the archive for dimensions."
+        "The front door has low contrast under its awning.",
+        "No in-game placement or occlusion test."
       ],
-      "next_action": "Build v0.2",
+      "next_action": "Individual owner review",
       "test_plot_m": [
         0,
         0,
@@ -1454,7 +1685,7 @@
         "sheet_sha256": "8dccebf94431b6d82f252d8266fc12230bfde461216056da2d7c5d3510e8cc42"
       },
       "layout": null,
-      "phase": "V01_VALIDATED",
+      "phase": "PENDING_OWNER_REVIEW",
       "owner_approval": "PENDING_OWNER_REVIEW",
       "v01": {
         "source": "batch/render.py",
@@ -1477,21 +1708,36 @@
         ]
       },
       "v02": {
-        "source": null,
-        "render": null,
-        "blend": null,
-        "changes": null
+        "source": "batch/render.py",
+        "render": "/workspace/staging/L2/v02/L2.png",
+        "blend": "/workspace/staging/L2/v02/L2.blend",
+        "changes": "Timber uprights, balcony posts, lower sash and a lamp.",
+        "run_id": 51209947754,
+        "source_commit": "df5a1d0907acd818b38bcb30967bf21c03b28131",
+        "artifact_id": 17612425072,
+        "expires_at": "2027-01-06T00:38:05Z",
+        "validation": "/workspace/staging/L2/v02/validation.json",
+        "runtime_px": [
+          360,
+          272
+        ],
+        "bytes_rgba": 391680,
+        "anchor": [
+          17.0,
+          201.55
+        ]
       },
       "validation": "Render, projection, sun, anchor, solid bounds, RGBA, runtime, SHA-256 and blend file checked.",
-      "source_commit": "22da0f964a6793d0be556ffbe418878fb1849c8d",
-      "run_id": 51209407142,
-      "artifact_id": 17610987219,
-      "expires_at": "2027-01-06T00:34:39Z",
+      "source_commit": "df5a1d0907acd818b38bcb30967bf21c03b28131",
+      "run_id": 51209947754,
+      "artifact_id": 17612425072,
+      "expires_at": "2027-01-06T00:38:05Z",
       "archive": "/workspace/staging/L2",
       "limitations": [
-        "Decorative only. No fixed per-panel plot in town_map.py. Preserve district placement limits and check the archive for dimensions."
+        "Laundry flattens against the front rail.",
+        "No in-game placement or occlusion test."
       ],
-      "next_action": "Build v0.2",
+      "next_action": "Individual owner review",
       "test_plot_m": [
         0,
         0,
@@ -1523,7 +1769,7 @@
         "sheet_sha256": "8dccebf94431b6d82f252d8266fc12230bfde461216056da2d7c5d3510e8cc42"
       },
       "layout": null,
-      "phase": "V01_VALIDATED",
+      "phase": "PENDING_OWNER_REVIEW",
       "owner_approval": "PENDING_OWNER_REVIEW",
       "v01": {
         "source": "batch/render.py",
@@ -1546,21 +1792,36 @@
         ]
       },
       "v02": {
-        "source": null,
-        "render": null,
-        "blend": null,
-        "changes": null
+        "source": "batch/render.py",
+        "render": "/workspace/staging/L3/v02/L3.png",
+        "blend": "/workspace/staging/L3/v02/L3.blend",
+        "changes": "Exposed corner stones, low masonry, a bench and a short vine.",
+        "run_id": 51209947754,
+        "source_commit": "df5a1d0907acd818b38bcb30967bf21c03b28131",
+        "artifact_id": 17610663445,
+        "expires_at": "2027-01-06T00:38:00Z",
+        "validation": "/workspace/staging/L3/v02/validation.json",
+        "runtime_px": [
+          328,
+          264
+        ],
+        "bytes_rgba": 346368,
+        "anchor": [
+          16.7,
+          197.6
+        ]
       },
       "validation": "Render, projection, sun, anchor, solid bounds, RGBA, runtime, SHA-256 and blend file checked.",
-      "source_commit": "22da0f964a6793d0be556ffbe418878fb1849c8d",
-      "run_id": 51209407142,
-      "artifact_id": 17610383543,
-      "expires_at": "2027-01-06T00:34:32Z",
+      "source_commit": "df5a1d0907acd818b38bcb30967bf21c03b28131",
+      "run_id": 51209947754,
+      "artifact_id": 17610663445,
+      "expires_at": "2027-01-06T00:38:00Z",
       "archive": "/workspace/staging/L3",
       "limitations": [
-        "Decorative only. No fixed per-panel plot in town_map.py. Preserve district placement limits and check the archive for dimensions."
+        "Regular stonework makes the house look recently repaired.",
+        "No in-game placement or occlusion test."
       ],
-      "next_action": "Build v0.2",
+      "next_action": "Individual owner review",
       "test_plot_m": [
         0,
         0,
@@ -1592,7 +1853,7 @@
         "sheet_sha256": "8dccebf94431b6d82f252d8266fc12230bfde461216056da2d7c5d3510e8cc42"
       },
       "layout": null,
-      "phase": "V01_VALIDATED",
+      "phase": "PENDING_OWNER_REVIEW",
       "owner_approval": "PENDING_OWNER_REVIEW",
       "v01": {
         "source": "batch/render.py",
@@ -1615,21 +1876,36 @@
         ]
       },
       "v02": {
-        "source": null,
-        "render": null,
-        "blend": null,
-        "changes": null
+        "source": "batch/render.py",
+        "render": "/workspace/staging/L5/v02/L5.png",
+        "blend": "/workspace/staging/L5/v02/L5.blend",
+        "changes": "Added side balcony, hanging wash, extra glazing and porch supports.",
+        "run_id": 51209947754,
+        "source_commit": "df5a1d0907acd818b38bcb30967bf21c03b28131",
+        "artifact_id": 17610663445,
+        "expires_at": "2027-01-06T00:38:00Z",
+        "validation": "/workspace/staging/L5/v02/validation.json",
+        "runtime_px": [
+          408,
+          304
+        ],
+        "bytes_rgba": 496128,
+        "anchor": [
+          24.1,
+          224.15
+        ]
       },
       "validation": "Render, projection, sun, anchor, solid bounds, RGBA, runtime, SHA-256 and blend file checked.",
-      "source_commit": "22da0f964a6793d0be556ffbe418878fb1849c8d",
-      "run_id": 51209407142,
-      "artifact_id": 17610383543,
-      "expires_at": "2027-01-06T00:34:32Z",
+      "source_commit": "df5a1d0907acd818b38bcb30967bf21c03b28131",
+      "run_id": 51209947754,
+      "artifact_id": 17610663445,
+      "expires_at": "2027-01-06T00:38:00Z",
       "archive": "/workspace/staging/L5",
       "limitations": [
-        "Decorative only. No fixed per-panel plot in town_map.py. Preserve district placement limits and check the archive for dimensions."
+        "The upper extension intersects the lower roof and needs cleaner flashing.",
+        "No in-game placement or occlusion test."
       ],
-      "next_action": "Build v0.2",
+      "next_action": "Individual owner review",
       "test_plot_m": [
         0,
         0,
@@ -1661,7 +1937,7 @@
         "sheet_sha256": "8a6a7c5face27b9c2c214d1116cbedc52932f6068847100f5063e5e161add24a"
       },
       "layout": null,
-      "phase": "V01_VALIDATED",
+      "phase": "PENDING_OWNER_REVIEW",
       "owner_approval": "PENDING_OWNER_REVIEW",
       "v01": {
         "source": "batch/render.py",
@@ -1684,21 +1960,36 @@
         ]
       },
       "v02": {
-        "source": null,
-        "render": null,
-        "blend": null,
-        "changes": null
+        "source": "batch/render.py",
+        "render": "/workspace/staging/H1/v02/H1.png",
+        "blend": "/workspace/staging/H1/v02/H1.blend",
+        "changes": "Added a hanging net, life ring and weathered stone footing.",
+        "run_id": 51209947754,
+        "source_commit": "df5a1d0907acd818b38bcb30967bf21c03b28131",
+        "artifact_id": 17610663445,
+        "expires_at": "2027-01-06T00:38:00Z",
+        "validation": "/workspace/staging/H1/v02/validation.json",
+        "runtime_px": [
+          288,
+          224
+        ],
+        "bytes_rgba": 258048,
+        "anchor": [
+          15.65,
+          159.75
+        ]
       },
       "validation": "Render, projection, sun, anchor, solid bounds, RGBA, runtime, SHA-256 and blend file checked.",
-      "source_commit": "22da0f964a6793d0be556ffbe418878fb1849c8d",
-      "run_id": 51209407142,
-      "artifact_id": 17610383543,
-      "expires_at": "2027-01-06T00:34:32Z",
+      "source_commit": "df5a1d0907acd818b38bcb30967bf21c03b28131",
+      "run_id": 51209947754,
+      "artifact_id": 17610663445,
+      "expires_at": "2027-01-06T00:38:00Z",
       "archive": "/workspace/staging/H1",
       "limitations": [
-        "Decorative only. No fixed per-panel plot in town_map.py. Preserve district placement limits and check the archive for dimensions."
+        "The thin net loses contrast at half scale.",
+        "No in-game placement or occlusion test."
       ],
-      "next_action": "Build v0.2",
+      "next_action": "Individual owner review",
       "test_plot_m": [
         0,
         0,
@@ -1730,7 +2021,7 @@
         "sheet_sha256": "8a6a7c5face27b9c2c214d1116cbedc52932f6068847100f5063e5e161add24a"
       },
       "layout": null,
-      "phase": "V01_VALIDATED",
+      "phase": "PENDING_OWNER_REVIEW",
       "owner_approval": "PENDING_OWNER_REVIEW",
       "v01": {
         "source": "batch/render.py",
@@ -1753,21 +2044,36 @@
         ]
       },
       "v02": {
-        "source": null,
-        "render": null,
-        "blend": null,
-        "changes": null
+        "source": "batch/render.py",
+        "render": "/workspace/staging/H2/v02/H2.png",
+        "blend": "/workspace/staging/H2/v02/H2.blend",
+        "changes": "Added stair balusters, landing, upper cladding and lighting.",
+        "run_id": 51209947754,
+        "source_commit": "df5a1d0907acd818b38bcb30967bf21c03b28131",
+        "artifact_id": 17612155564,
+        "expires_at": "2027-01-06T00:38:04Z",
+        "validation": "/workspace/staging/H2/v02/validation.json",
+        "runtime_px": [
+          368,
+          280
+        ],
+        "bytes_rgba": 412160,
+        "anchor": [
+          6.55,
+          196.45
+        ]
       },
       "validation": "Render, projection, sun, anchor, solid bounds, RGBA, runtime, SHA-256 and blend file checked.",
-      "source_commit": "22da0f964a6793d0be556ffbe418878fb1849c8d",
-      "run_id": 51209407142,
-      "artifact_id": 17609919465,
-      "expires_at": "2027-01-06T00:34:28Z",
+      "source_commit": "df5a1d0907acd818b38bcb30967bf21c03b28131",
+      "run_id": 51209947754,
+      "artifact_id": 17612155564,
+      "expires_at": "2027-01-06T00:38:04Z",
       "archive": "/workspace/staging/H2",
       "limitations": [
-        "Decorative only. No fixed per-panel plot in town_map.py. Preserve district placement limits and check the archive for dimensions."
+        "The steep stair rail needs a cleaner upper joint.",
+        "No in-game placement or occlusion test."
       ],
-      "next_action": "Build v0.2",
+      "next_action": "Individual owner review",
       "test_plot_m": [
         0,
         0,
@@ -1799,7 +2105,7 @@
         "sheet_sha256": "8a6a7c5face27b9c2c214d1116cbedc52932f6068847100f5063e5e161add24a"
       },
       "layout": null,
-      "phase": "V01_VALIDATED",
+      "phase": "PENDING_OWNER_REVIEW",
       "owner_approval": "PENDING_OWNER_REVIEW",
       "v01": {
         "source": "batch/render.py",
@@ -1822,21 +2128,36 @@
         ]
       },
       "v02": {
-        "source": null,
-        "render": null,
-        "blend": null,
-        "changes": null
+        "source": "batch/render.py",
+        "render": "/workspace/staging/H3/v02/H3.png",
+        "blend": "/workspace/staging/H3/v02/H3.blend",
+        "changes": "Added a large projecting dormer, cross bracing and lower stone courses.",
+        "run_id": 51209947754,
+        "source_commit": "df5a1d0907acd818b38bcb30967bf21c03b28131",
+        "artifact_id": 17612155564,
+        "expires_at": "2027-01-06T00:38:04Z",
+        "validation": "/workspace/staging/H3/v02/validation.json",
+        "runtime_px": [
+          392,
+          296
+        ],
+        "bytes_rgba": 464128,
+        "anchor": [
+          17.05,
+          215.4
+        ]
       },
       "validation": "Render, projection, sun, anchor, solid bounds, RGBA, runtime, SHA-256 and blend file checked.",
-      "source_commit": "22da0f964a6793d0be556ffbe418878fb1849c8d",
-      "run_id": 51209407142,
-      "artifact_id": 17609919465,
-      "expires_at": "2027-01-06T00:34:28Z",
+      "source_commit": "df5a1d0907acd818b38bcb30967bf21c03b28131",
+      "run_id": 51209947754,
+      "artifact_id": 17612155564,
+      "expires_at": "2027-01-06T00:38:04Z",
       "archive": "/workspace/staging/H3",
       "limitations": [
-        "Decorative only. No fixed per-panel plot in town_map.py. Preserve district placement limits and check the archive for dimensions."
+        "The dormer cap has little surface detail.",
+        "No in-game placement or occlusion test."
       ],
-      "next_action": "Build v0.2",
+      "next_action": "Individual owner review",
       "test_plot_m": [
         0,
         0,
@@ -1868,7 +2189,7 @@
         "sheet_sha256": "8a6a7c5face27b9c2c214d1116cbedc52932f6068847100f5063e5e161add24a"
       },
       "layout": null,
-      "phase": "V01_VALIDATED",
+      "phase": "PENDING_OWNER_REVIEW",
       "owner_approval": "PENDING_OWNER_REVIEW",
       "v01": {
         "source": "batch/render.py",
@@ -1891,21 +2212,36 @@
         ]
       },
       "v02": {
-        "source": null,
-        "render": null,
-        "blend": null,
-        "changes": null
+        "source": "batch/render.py",
+        "render": "/workspace/staging/H5/v02/H5.png",
+        "blend": "/workspace/staging/H5/v02/H5.blend",
+        "changes": "Added a timber apron, rope net, buoy and braces.",
+        "run_id": 51209947754,
+        "source_commit": "df5a1d0907acd818b38bcb30967bf21c03b28131",
+        "artifact_id": 17612155564,
+        "expires_at": "2027-01-06T00:38:04Z",
+        "validation": "/workspace/staging/H5/v02/validation.json",
+        "runtime_px": [
+          416,
+          312
+        ],
+        "bytes_rgba": 519168,
+        "anchor": [
+          10.75,
+          210.25
+        ]
       },
       "validation": "Render, projection, sun, anchor, solid bounds, RGBA, runtime, SHA-256 and blend file checked.",
-      "source_commit": "22da0f964a6793d0be556ffbe418878fb1849c8d",
-      "run_id": 51209407142,
-      "artifact_id": 17609919465,
-      "expires_at": "2027-01-06T00:34:28Z",
+      "source_commit": "df5a1d0907acd818b38bcb30967bf21c03b28131",
+      "run_id": 51209947754,
+      "artifact_id": 17612155564,
+      "expires_at": "2027-01-06T00:38:04Z",
       "archive": "/workspace/staging/H5",
       "limitations": [
-        "Decorative only. No fixed per-panel plot in town_map.py. Preserve district placement limits and check the archive for dimensions."
+        "Some rope detail merges into the canopy and the arcade is dark.",
+        "No in-game placement or occlusion test."
       ],
-      "next_action": "Build v0.2",
+      "next_action": "Individual owner review",
       "test_plot_m": [
         0,
         0,
@@ -2018,13 +2354,27 @@
           4.5
         ]
       },
-      "phase": "REFERENCE_INSPECTED",
-      "owner_approval": "NO_MODEL",
+      "phase": "V01_VALIDATED",
+      "owner_approval": "PENDING_OWNER_REVIEW",
       "v01": {
-        "source": null,
-        "render": null,
-        "blend": null,
-        "critique": null
+        "source": "batch/render.py",
+        "render": "/workspace/staging/town_hall/v01/town_hall.png",
+        "blend": "/workspace/staging/town_hall/v01/town_hall.blend",
+        "critique": null,
+        "run_id": 51210306025,
+        "source_commit": "d6ca2692b178264dedc2f8c3e8bbb1b599929774",
+        "artifact_id": 17612490210,
+        "expires_at": "2027-01-06T00:40:00Z",
+        "validation": "/workspace/staging/town_hall/v01/validation.json",
+        "runtime_px": [
+          672,
+          448
+        ],
+        "bytes_rgba": 1204224,
+        "anchor": [
+          263.65,
+          302.25
+        ]
       },
       "v02": {
         "source": null,
@@ -2032,14 +2382,14 @@
         "blend": null,
         "changes": null
       },
-      "validation": null,
-      "source_commit": null,
-      "run_id": null,
-      "artifact_id": null,
-      "expires_at": null,
-      "archive": null,
+      "validation": "Render, projection, sun, anchor, solid bounds, RGBA, runtime, SHA-256 and blend file checked.",
+      "source_commit": "d6ca2692b178264dedc2f8c3e8bbb1b599929774",
+      "run_id": 51210306025,
+      "artifact_id": 17612490210,
+      "expires_at": "2027-01-06T00:40:00Z",
+      "archive": "/workspace/staging/town_hall",
       "limitations": [],
-      "next_action": "Build v0.1"
+      "next_action": "Inspect v01"
     },
     {
       "id": "clinic",
@@ -2078,13 +2428,27 @@
           7.5
         ]
       },
-      "phase": "REFERENCE_INSPECTED",
-      "owner_approval": "NO_MODEL",
+      "phase": "V01_VALIDATED",
+      "owner_approval": "PENDING_OWNER_REVIEW",
       "v01": {
-        "source": null,
-        "render": null,
-        "blend": null,
-        "critique": null
+        "source": "batch/render.py",
+        "render": "/workspace/staging/clinic/v01/clinic.png",
+        "blend": "/workspace/staging/clinic/v01/clinic.blend",
+        "critique": null,
+        "run_id": 51210306025,
+        "source_commit": "d6ca2692b178264dedc2f8c3e8bbb1b599929774",
+        "artifact_id": 17612066842,
+        "expires_at": "2027-01-06T00:39:55Z",
+        "validation": "/workspace/staging/clinic/v01/validation.json",
+        "runtime_px": [
+          688,
+          472
+        ],
+        "bytes_rgba": 1298944,
+        "anchor": [
+          278.2,
+          315.0
+        ]
       },
       "v02": {
         "source": null,
@@ -2092,14 +2456,14 @@
         "blend": null,
         "changes": null
       },
-      "validation": null,
-      "source_commit": null,
-      "run_id": null,
-      "artifact_id": null,
-      "expires_at": null,
-      "archive": null,
+      "validation": "Render, projection, sun, anchor, solid bounds, RGBA, runtime, SHA-256 and blend file checked.",
+      "source_commit": "d6ca2692b178264dedc2f8c3e8bbb1b599929774",
+      "run_id": 51210306025,
+      "artifact_id": 17612066842,
+      "expires_at": "2027-01-06T00:39:55Z",
+      "archive": "/workspace/staging/clinic",
       "limitations": [],
-      "next_action": "Build v0.1"
+      "next_action": "Inspect v01"
     },
     {
       "id": "studio",
@@ -2138,13 +2502,27 @@
           7.5
         ]
       },
-      "phase": "REFERENCE_INSPECTED",
-      "owner_approval": "NO_MODEL",
+      "phase": "V01_VALIDATED",
+      "owner_approval": "PENDING_OWNER_REVIEW",
       "v01": {
-        "source": null,
-        "render": null,
-        "blend": null,
-        "critique": null
+        "source": "batch/render.py",
+        "render": "/workspace/staging/studio/v01/studio.png",
+        "blend": "/workspace/staging/studio/v01/studio.blend",
+        "critique": null,
+        "run_id": 51210306025,
+        "source_commit": "d6ca2692b178264dedc2f8c3e8bbb1b599929774",
+        "artifact_id": 17611626115,
+        "expires_at": "2027-01-06T00:39:48Z",
+        "validation": "/workspace/staging/studio/v01/validation.json",
+        "runtime_px": [
+          680,
+          456
+        ],
+        "bytes_rgba": 1240320,
+        "anchor": [
+          295.45,
+          299.85
+        ]
       },
       "v02": {
         "source": null,
@@ -2152,14 +2530,14 @@
         "blend": null,
         "changes": null
       },
-      "validation": null,
-      "source_commit": null,
-      "run_id": null,
-      "artifact_id": null,
-      "expires_at": null,
-      "archive": null,
+      "validation": "Render, projection, sun, anchor, solid bounds, RGBA, runtime, SHA-256 and blend file checked.",
+      "source_commit": "d6ca2692b178264dedc2f8c3e8bbb1b599929774",
+      "run_id": 51210306025,
+      "artifact_id": 17611626115,
+      "expires_at": "2027-01-06T00:39:48Z",
+      "archive": "/workspace/staging/studio",
       "limitations": [],
-      "next_action": "Build v0.1"
+      "next_action": "Inspect v01"
     },
     {
       "id": "bank",
@@ -2198,13 +2576,27 @@
           6.0
         ]
       },
-      "phase": "REFERENCE_INSPECTED",
-      "owner_approval": "NO_MODEL",
+      "phase": "V01_VALIDATED",
+      "owner_approval": "PENDING_OWNER_REVIEW",
       "v01": {
-        "source": null,
-        "render": null,
-        "blend": null,
-        "critique": null
+        "source": "batch/render.py",
+        "render": "/workspace/staging/bank/v01/bank.png",
+        "blend": "/workspace/staging/bank/v01/bank.blend",
+        "critique": null,
+        "run_id": 51210306025,
+        "source_commit": "d6ca2692b178264dedc2f8c3e8bbb1b599929774",
+        "artifact_id": 17612016789,
+        "expires_at": "2027-01-06T00:39:40Z",
+        "validation": "/workspace/staging/bank/v01/validation.json",
+        "runtime_px": [
+          584,
+          408
+        ],
+        "bytes_rgba": 953088,
+        "anchor": [
+          252.1,
+          270.55
+        ]
       },
       "v02": {
         "source": null,
@@ -2212,14 +2604,14 @@
         "blend": null,
         "changes": null
       },
-      "validation": null,
-      "source_commit": null,
-      "run_id": null,
-      "artifact_id": null,
-      "expires_at": null,
-      "archive": null,
+      "validation": "Render, projection, sun, anchor, solid bounds, RGBA, runtime, SHA-256 and blend file checked.",
+      "source_commit": "d6ca2692b178264dedc2f8c3e8bbb1b599929774",
+      "run_id": 51210306025,
+      "artifact_id": 17612016789,
+      "expires_at": "2027-01-06T00:39:40Z",
+      "archive": "/workspace/staging/bank",
       "limitations": [],
-      "next_action": "Build v0.1"
+      "next_action": "Inspect v01"
     },
     {
       "id": "arena",
