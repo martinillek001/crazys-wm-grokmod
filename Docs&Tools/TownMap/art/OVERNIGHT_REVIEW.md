@@ -1,6 +1,20 @@
 # Velvet Crown | Overnight review
 
-**OWNER_REVIEW_IN_PROGRESS** · 54 building candidates and three prop pilots · 130 working revisions
+**OWNER_REVIEW_IN_PROGRESS** · 54 building candidates and three prop pilots · 135 working revisions
+
+## Harbour and Theatre · v0.3 · PENDING_OWNER_REVIEW
+
+[Five comparisons](/workspace/Review_07/Srovnani.jpg) · [Interactive review](/workspace/Review_07/Velvet_Crown.html) · [Source and masters](/workspace/Velvet_Crown_07.zip)
+
+| Model | Runtime px | Local source | Changes and review points |
+|---|---|---|---|
+| [H2](/workspace/Review_07/H2.jpg) | 328 × 264 | `2497151` | Ran the exterior stair along the front to a new landing and upstairs door. Set small openings into a warm stone base and timber upper storey. Sash count 9 → 4. The stair partly screens the lower entrance at this angle. |
+| [H3](/workspace/Review_07/H3.jpg) | 384 × 288 | `2497151` | Used shutters, a pale masonry facade and a cross-braced balcony with a pitched roof on the right. Sash count 11 → 4. The timber canopy partly screens the balcony door. |
+| [H4](/workspace/Review_07/H4.jpg) | 424 × 296 | `2497151` | Reduced three side windows to two and shrank the gable window. Replaced blue boards with timber above the loading doors. Kept the slate roof and jib. Sash count 4 → 3. The crane hook is thin at quarter scale. |
+| [H5](/workspace/Review_07/H5.jpg) | 424 × 312 | `c318ca5` | Built three stone arches to carry the upper gallery. Reduced the windows and hung a strip of sailcloth on the side wall. Sash count 13 → 10. The upper gallery shades the arcade below. |
+| [studio](/workspace/Review_07/studio.jpg) | 768 × 512 | `bbc9ba6` | Replaced front glazing with two performer standards. Kept two smaller arched windows on each side. Rebuilt the portico, masks, columns and stage curtains. Moved the building back 0.84 m so every mesh fits the original lot. Sash count 17 → 4. At quarter scale the expressions on the masks are difficult to distinguish. |
+
+The five local Blender 4.5.17 LTS scenes were reopened and checked at 24 samples in Cycles CPU with AgX. The gallery compares v0.2 with v0.3 and the registered panel, with 100%, 50% and 25% runtime previews. Four decorative houses use test footprints. The Theatre uses its registered studio plot with both ownership overlays. Window counts include dormers and both sides of the Theatre, excluding door fanlights. Map placement and production approval are outstanding. Pause until Martin responds. All nine other corrections and both additional lamp objects remain deferred. The v0.2 decisions remain on their individual revision records.
 
 ## Market, Lower Town and Harbour · v0.3 · APPROVED_WORKING_DESIGN
 
