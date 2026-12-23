@@ -81,3 +81,5 @@ He reopened H4 as part of H1–H5. Preserve the prior v0.2 files and decision hi
 2026-12-23 — Martin approved Player House, Slave Market and Golden Rose III at v0.3 and reconfirmed Golden Rose II. For the Bank, use coins in place of scales on the standards and separate the fanlight from the doors with a stone lintel. Preserve the Shop storefront and restore a large purse standard on its second street elevation. Check both marks at quarter scale.
 
 2026-12-23 — Martin approved Bank and Shop v0.4. Preserve the coin standards and stone lintel on the Bank and both purse signs on the Shop.
+
+2026-12-23 — Martin requested the remaining building variants. Match Broken Silk III roof tiles and dormers to the approved lower tiers. For Blue Anchor II and III use warm dockside timber, with marine blues on cloth and roof details. Reduce Tier II glazing. Preserve the approved models.

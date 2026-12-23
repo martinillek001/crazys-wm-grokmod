@@ -8165,7 +8165,7 @@
         "The upper lanterns and projecting pediment crowd the central window.",
         "No in-game placement or occlusion test."
       ],
-      "next_action": "Deferred until the owner opens the next round. Match roof color to Broken Silk I and II.",
+      "next_action": "Match roof color to Broken Silk I and II.",
       "comparison": "/workspace/Review/comparisons/brothel_2_tier_03.jpg",
       "order": 45
     },
@@ -8517,7 +8517,7 @@
         "The buoy becomes a speck at quarter scale. Rope rails need more sag.",
         "No in-game placement or occlusion test."
       ],
-      "next_action": "Deferred until the owner opens the next round. Reduce blue wall saturation and window size to match the panel.",
+      "next_action": "Reduce blue wall saturation and window size to match the panel.",
       "comparison": "/workspace/Review/comparisons/brothel_3_tier_02.jpg",
       "order": 47
     },
@@ -8693,7 +8693,7 @@
         "The circular crest and small dome overlap. Check the deck edge against the quay.",
         "No in-game placement or occlusion test."
       ],
-      "next_action": "Deferred until the owner opens the next round. Reduce blue wall saturation to match the panel.",
+      "next_action": "Reduce blue wall saturation to match the panel.",
       "comparison": "/workspace/Review/comparisons/brothel_3_tier_03.jpg",
       "order": 48
     },
@@ -10585,30 +10585,20 @@
   "review_round": {
     "date": "2026-12-23",
     "scope": [
-      "bank",
-      "shop"
-    ],
-    "revision": "v04",
-    "gate": "Wait for Martin to authorize another round. No further modeling requested.",
-    "status": "REVIEWED",
-    "deferred_revisions": [
       "brothel_2_tier_03",
       "brothel_3_tier_02",
-      "brothel_3_tier_03",
+      "brothel_3_tier_03"
+    ],
+    "revision": "v03",
+    "gate": "Present the last three building revisions and await owner review.",
+    "status": "REVISION_REQUESTED",
+    "deferred_revisions": [
       "flowering_tree"
     ],
     "deferred_new_props": [
       "DEC-A2 A2-1 single post lantern",
       "DEC-A2 A2-1 wall-mounted lantern"
-    ],
-    "gallery": "/workspace/Review_09/Velvet_Crown.html",
-    "comparison": "/workspace/Review_09/Srovnani.jpg",
-    "archive": "/workspace/Velvet_Crown_09.zip",
-    "approved": [
-      "bank",
-      "shop"
-    ],
-    "revision_requested": []
+    ]
   },
   "review_history": [
     {
@@ -10874,6 +10864,34 @@
         "bank",
         "shop"
       ]
+    },
+    {
+      "date": "2026-12-23",
+      "scope": [
+        "bank",
+        "shop"
+      ],
+      "revision": "v04",
+      "gate": "Wait for Martin to authorize another round. No further modeling requested.",
+      "status": "REVIEWED",
+      "deferred_revisions": [
+        "brothel_2_tier_03",
+        "brothel_3_tier_02",
+        "brothel_3_tier_03",
+        "flowering_tree"
+      ],
+      "deferred_new_props": [
+        "DEC-A2 A2-1 single post lantern",
+        "DEC-A2 A2-1 wall-mounted lantern"
+      ],
+      "gallery": "/workspace/Review_09/Velvet_Crown.html",
+      "comparison": "/workspace/Review_09/Srovnani.jpg",
+      "archive": "/workspace/Velvet_Crown_09.zip",
+      "approved": [
+        "bank",
+        "shop"
+      ],
+      "revision_requested": []
     }
   ]
 }
