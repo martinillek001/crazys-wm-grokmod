@@ -237,7 +237,7 @@
         "No in-game placement or occlusion test.",
         "Decorative archetype footprint only. No fixed per-panel plot or gameplay function."
       ],
-      "next_action": "Render the approved scene at 64 samples for production review 01.",
+      "next_action": "Await owner decision on production render 01. Preserve the approved working scene.",
       "test_plot_m": [
         0,
         0,
@@ -245,7 +245,47 @@
         5
       ],
       "comparison": "/workspace/Review/comparisons/R1.jpg",
-      "order": 1
+      "order": 1,
+      "production": {
+        "batch": 1,
+        "status": "PRODUCTION_CANDIDATE_REVIEW_REQUIRED",
+        "revision": "v02",
+        "source": "23263eca7aac8fde934d49a3019cdc9ec6bcba6e",
+        "samples": 64,
+        "validation": "/workspace/Production_01/R1/production_report.json",
+        "validation_sha256": "c485ad605c5c3ee17463a6834f4e7f5f04d582142614c3b9ff1d2cc8029e97ab",
+        "master": "/workspace/Production_01/R1/full/R1.png",
+        "runtime": "/workspace/Production_01/R1/lod50/R1.png",
+        "full_px": [
+          704,
+          544
+        ],
+        "full_anchor": [
+          56.0,
+          406.0
+        ],
+        "runtime_px": [
+          352,
+          272
+        ],
+        "runtime_anchor": [
+          28.0,
+          203.0
+        ],
+        "decoded_runtime_bytes": 382976,
+        "sha256": {
+          "blender.log": "0322f9eb261979398c7b116b66cc337234be00b57de0b08eacff3079c082da89",
+          "full/R1.blend": "7806ad468d856d0ad1845780ed8e97912150e92585da23b33b736023c9aa9d70",
+          "full/R1.json": "fc073fae77e959b0a6c17d2f4fafa5cbbf11f0192f0262e2f253a44b92323004",
+          "full/R1.png": "844cf0d37a21326e31a59e980e4a09e61d697fdb7d2cccd1f44d3bd387c01ff3",
+          "lod50/R1.json": "81c32b4885de8d51166a92b0f183dcb749d4216395d1de853d1fe5d0c4965c44",
+          "lod50/R1.png": "a9c4cedb68bb5c25be57dcc296f85d0b3602ed118551cdbae4fa1ec4ed79b47e",
+          "zoom_100.png": "a9c4cedb68bb5c25be57dcc296f85d0b3602ed118551cdbae4fa1ec4ed79b47e",
+          "zoom_25.png": "e1aa52a2df3c24146201b72b4918132633a3395ada53778009fe400f0110fbb0",
+          "zoom_50.png": "583c6e01e5564891149488eb78887c4df47aac431f64363da7c56102ac210946"
+        },
+        "integrated": false
+      }
     },
     {
       "id": "U1",
@@ -361,7 +401,7 @@
         "No in-game placement or occlusion test.",
         "Decorative archetype footprint only. No fixed per-panel plot or gameplay function."
       ],
-      "next_action": "Render the approved scene at 64 samples for production review 01.",
+      "next_action": "Await owner decision on production render 01. Preserve the approved working scene.",
       "test_plot_m": [
         0,
         0,
@@ -369,7 +409,47 @@
         7
       ],
       "comparison": "/workspace/Review/comparisons/U1.jpg",
-      "order": 2
+      "order": 2,
+      "production": {
+        "batch": 1,
+        "status": "PRODUCTION_CANDIDATE_REVIEW_REQUIRED",
+        "revision": "v02",
+        "source": "23263eca7aac8fde934d49a3019cdc9ec6bcba6e",
+        "samples": 64,
+        "validation": "/workspace/Production_01/U1/production_report.json",
+        "validation_sha256": "6e1a17d1abb5266f5c75a85a3e385c75efb9d6863b76369005a61e693697acc9",
+        "master": "/workspace/Production_01/U1/full/U1.png",
+        "runtime": "/workspace/Production_01/U1/lod50/U1.png",
+        "full_px": [
+          832,
+          608
+        ],
+        "full_anchor": [
+          37.2,
+          423.2
+        ],
+        "runtime_px": [
+          416,
+          304
+        ],
+        "runtime_anchor": [
+          18.6,
+          211.6
+        ],
+        "decoded_runtime_bytes": 505856,
+        "sha256": {
+          "blender.log": "72a9206fc495b6ba28426206e733b20e2d9e3ed32aed06fcf397b2db19a703e4",
+          "full/U1.blend": "b32d60454eb5227d4b8f9acf421ed8798bb727ad32ee943e35d6b6edfbb94824",
+          "full/U1.json": "bb2ad0eb600a412e5a6fd703424c5e321c0b1e851016479802e2dbeb75790820",
+          "full/U1.png": "60c1d7b49dc335fa2171d7c28065251294557726e6318970db9a701e5d808778",
+          "lod50/U1.json": "8a534cdceec7b201958e4d833490164c0d7236bb90e3a33c63b62e723a2f02e5",
+          "lod50/U1.png": "da06e497eed7d52704d11f3ceaa6cd6c8ff71adcca7bf77918d748d99c16a95f",
+          "zoom_100.png": "da06e497eed7d52704d11f3ceaa6cd6c8ff71adcca7bf77918d748d99c16a95f",
+          "zoom_25.png": "9f957a0a84c675cfec74b43264e7cc8c4e39465dcc818d735c3985ca3bd82650",
+          "zoom_50.png": "2c9ff6b57c850b3d54884f11b1796ea3461e09f5a039b0e2c5e1e12aaa865bf6"
+        },
+        "integrated": false
+      }
     },
     {
       "id": "M2",
@@ -488,7 +568,7 @@
         "No in-game placement or occlusion test.",
         "Decorative archetype footprint only. No fixed per-panel plot or gameplay function."
       ],
-      "next_action": "Render the approved scene at 64 samples for production review 01.",
+      "next_action": "Await owner decision on production render 01. Preserve the approved working scene.",
       "test_plot_m": [
         0,
         0,
@@ -541,6 +621,46 @@
           "evidence": "Owner selected approve_v03 in the gallery export.",
           "export_sha256": "f1c49b5ffc63a263187989f8b7e2c1d3cc36ada82ff5a8ce58d1e4368502972b"
         }
+      },
+      "production": {
+        "batch": 1,
+        "status": "PRODUCTION_CANDIDATE_REVIEW_REQUIRED",
+        "revision": "v03",
+        "source": "23263eca7aac8fde934d49a3019cdc9ec6bcba6e",
+        "samples": 64,
+        "validation": "/workspace/Production_01/M2/production_report.json",
+        "validation_sha256": "6bb1abb4f875d937a5e18aa9d7b0c8ff9519525bf0bee5e2e200798ac49cf70e",
+        "master": "/workspace/Production_01/M2/full/M2.png",
+        "runtime": "/workspace/Production_01/M2/lod50/M2.png",
+        "full_px": [
+          800,
+          608
+        ],
+        "full_anchor": [
+          53.8,
+          440.8
+        ],
+        "runtime_px": [
+          400,
+          304
+        ],
+        "runtime_anchor": [
+          26.9,
+          220.4
+        ],
+        "decoded_runtime_bytes": 486400,
+        "sha256": {
+          "blender.log": "40a4ed61c77383c5abcf48ea66593515a35ef0ff7de45cd31a5c6b50f2b39fef",
+          "full/M2.blend": "1ab5fda03e7432154cfd6aaae0faf755a061c88ac3fdeaed60dfc04f63faf8d8",
+          "full/M2.json": "d70ad62451a6112e1298b50173d6794a9d2250b8b04fd9313c51becb0f1be7bb",
+          "full/M2.png": "2e13d4019aa48c4f4c4d7861c85bfc523ab452e246f17ba1582d28f761ffb29d",
+          "lod50/M2.json": "401a4cb609843233482117514a819a55e1e73c565c27f9b36a0d51ce790d6845",
+          "lod50/M2.png": "b9cfbca1842754af4967e6048963475fc8b505f554123c711c3cfdb06aba5628",
+          "zoom_100.png": "b9cfbca1842754af4967e6048963475fc8b505f554123c711c3cfdb06aba5628",
+          "zoom_25.png": "90e4af5159addb6c67aa22b4465278955496650e7c6de5ed55e7783199aa01ff",
+          "zoom_50.png": "81aa3342036e2c33806b6fd4ef64d20fc6c84b8ae79a424cbbdef44e482aa0f6"
+        },
+        "integrated": false
       }
     },
     {
@@ -657,7 +777,7 @@
         "No in-game placement or occlusion test.",
         "Decorative archetype footprint only. No fixed per-panel plot or gameplay function."
       ],
-      "next_action": "Render the approved scene at 64 samples for production review 01.",
+      "next_action": "Await owner decision on production render 01. Preserve the approved working scene.",
       "test_plot_m": [
         0,
         0,
@@ -665,7 +785,47 @@
         4.5
       ],
       "comparison": "/workspace/Review/comparisons/L4.jpg",
-      "order": 4
+      "order": 4,
+      "production": {
+        "batch": 1,
+        "status": "PRODUCTION_CANDIDATE_REVIEW_REQUIRED",
+        "revision": "v02",
+        "source": "23263eca7aac8fde934d49a3019cdc9ec6bcba6e",
+        "samples": 64,
+        "validation": "/workspace/Production_01/L4/production_report.json",
+        "validation_sha256": "7318e0c5658021ae7e88e858c6f8a74213ef937e72fb5c167062ae345f2d339c",
+        "master": "/workspace/Production_01/L4/full/L4.png",
+        "runtime": "/workspace/Production_01/L4/lod50/L4.png",
+        "full_px": [
+          688,
+          512
+        ],
+        "full_anchor": [
+          81.7,
+          360.5
+        ],
+        "runtime_px": [
+          344,
+          256
+        ],
+        "runtime_anchor": [
+          40.85,
+          180.25
+        ],
+        "decoded_runtime_bytes": 352256,
+        "sha256": {
+          "blender.log": "c22a4d8b638b7cdeed53306ffc70c97e8cc7918c80b9ee567d0696f77ad9f942",
+          "full/L4.blend": "8571366f44d70fc8fe391691fd3889e910a23673f873bc4a9d8a81f243a3af80",
+          "full/L4.json": "16d44843f038a0c9fb9480500f5d7b06c28328ee9f27386efe40a25f0581bceb",
+          "full/L4.png": "e1136c62cce8e3e84dfb7e10c61bd544312fc95ef46bb3c16e1d0fd57dbb25df",
+          "lod50/L4.json": "071ab18a72545e22e310fa90fe0d6473f5e5b86db486e62e120b83a88a4902b1",
+          "lod50/L4.png": "b5d796014b5f62e5d714d5912175f82164f7f73da961926bf86452fab4499838",
+          "zoom_100.png": "b5d796014b5f62e5d714d5912175f82164f7f73da961926bf86452fab4499838",
+          "zoom_25.png": "e19c4108592dad605198ad557d9c3c141882c093d8546eb618e00a5385ff214e",
+          "zoom_50.png": "e5bd8616c7079d1e216ae47b11af3173c60afc0fc0e26e137f7f9f1a054aa0af"
+        },
+        "integrated": false
+      }
     },
     {
       "id": "H4",
@@ -793,7 +953,7 @@
         "No in-game placement or occlusion test.",
         "Decorative archetype footprint only. No fixed per-panel plot or gameplay function."
       ],
-      "next_action": "Render the approved scene at 64 samples for production review 01.",
+      "next_action": "Await owner decision on production render 01. Preserve the approved working scene.",
       "test_plot_m": [
         0,
         0,
@@ -846,6 +1006,46 @@
           "status": "APPROVED_WORKING_DESIGN",
           "evidence": "Martin approved the full five-model review in chat."
         }
+      },
+      "production": {
+        "batch": 1,
+        "status": "PRODUCTION_CANDIDATE_REVIEW_REQUIRED",
+        "revision": "v03",
+        "source": "23263eca7aac8fde934d49a3019cdc9ec6bcba6e",
+        "samples": 64,
+        "validation": "/workspace/Production_01/H4/production_report.json",
+        "validation_sha256": "6b2c1098bcf981892ed2abea6e766e847ea8fcb2cbb6b257dbe31b45b3d88a03",
+        "master": "/workspace/Production_01/H4/full/H4.png",
+        "runtime": "/workspace/Production_01/H4/lod50/H4.png",
+        "full_px": [
+          848,
+          592
+        ],
+        "full_anchor": [
+          47.5,
+          400.3
+        ],
+        "runtime_px": [
+          424,
+          296
+        ],
+        "runtime_anchor": [
+          23.75,
+          200.15
+        ],
+        "decoded_runtime_bytes": 502016,
+        "sha256": {
+          "blender.log": "e3123e86c5925f4066699246b249ea376ad5c0d6346675905ef848cf992e9596",
+          "full/H4.blend": "3acb9da5ae53b8196ea941252c75282bcd696303e1aa324bad6ccb4f1f66a5c1",
+          "full/H4.json": "b05c2f45df5c8fa69fa9422d1f629a7c6e22cbca5feb496d96dc99f7227bc5e4",
+          "full/H4.png": "06963b9d11fa1c0ca22628cd211283a57afd4359c66bb7931b1e968419936fd2",
+          "lod50/H4.json": "f0c0755be1488114bf4683e9db1113c59b55c11a32e801ceb92d8d1088a2c7eb",
+          "lod50/H4.png": "ad0036a167a5772702237f1ccc182a34eff9c559caca2e8f1936dd7f74fc4100",
+          "zoom_100.png": "ad0036a167a5772702237f1ccc182a34eff9c559caca2e8f1936dd7f74fc4100",
+          "zoom_25.png": "c702e7f837f7de44c71129a9dbbd233b56c8d40f117da2c8c3cf85c0f34cc097",
+          "zoom_50.png": "efba46c2a0f0b19927899810212310df70f46a0e2381dfb34c277bc2f0695c84"
+        },
+        "integrated": false
       }
     },
     {
@@ -11293,7 +11493,7 @@
       "L4",
       "H4"
     ],
-    "status": "AUTHORIZED",
+    "status": "PRODUCTION_CANDIDATE_REVIEW_REQUIRED",
     "batch": 1,
     "approved_revisions": {
       "R1": "v02",
@@ -11303,6 +11503,16 @@
       "H4": "v03"
     },
     "samples": 64,
-    "gate": "Present only these five production renders and wait for owner review."
+    "gate": "Collect decisions on these five renders before starting the next batch. Keep placement separate.",
+    "render_source": "23263eca7aac8fde934d49a3019cdc9ec6bcba6e",
+    "validation_source": "967a0cb9f1e292d0a842876d327fa198ad60f4af",
+    "engine": "Blender 4.5.17 LTS, local Cycles CPU, AgX",
+    "gallery": "/workspace/Production_01/Velvet_Crown.html",
+    "comparison": "/workspace/Production_01/Srovnani.jpg",
+    "contact": "/workspace/Production_01/Prehled.png",
+    "archive": "/workspace/Velvet_Crown_Production_01.zip",
+    "storage": "Cloud workspace only. No external storage upload or Actions expiry.",
+    "decoded_runtime_bytes": 2229504,
+    "archive_sha256": "9064ee710d892938f1865fce6fd404ae14fffa93401a8b5a375a3fce1fa09dc9"
   }
 }

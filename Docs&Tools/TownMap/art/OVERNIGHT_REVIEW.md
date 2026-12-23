@@ -2,6 +2,22 @@
 
 **OWNER_REVIEW_IN_PROGRESS** · 54 building candidates and three prop pilots · 146 working revisions
 
+## Production review 01 · Five houses · Awaiting Martin
+
+All 56 building designs are approved. Golden Rose I and Temple retain their prior production approvals. Five new renders are ready for review, leaving 49 to render. Do not start the next group until Martin reviews these five.
+
+| ID | Model | Revision | Master (px) | Runtime (px) | Runtime anchor (px) | RGBA bytes |
+|---|---|---|---:|---:|---:|---:|
+| R1 | Townhouse | 0.2 | 704 × 544 | 352 × 272 | (28.0, 203.0) | 382,976 |
+| U1 | Noble Villa | 0.2 | 832 × 608 | 416 × 304 | (18.6, 211.6) | 505,856 |
+| M2 | Arcaded House | 0.3 | 800 × 608 | 400 × 304 | (26.9, 220.4) | 486,400 |
+| L4 | Add-on House | 0.2 | 688 × 512 | 344 × 256 | (40.85, 180.25) | 352,256 |
+| H4 | Warehouse House | 0.3 | 848 × 592 | 424 × 296 | (23.75, 200.15) | 502,016 |
+
+Local Blender 4.5.17 LTS, Cycles CPU, AgX, 64 samples. Render script at `23263ec`, validator at `967a0cb`. Reopened scenes match their approved geometry, face materials, lighting and camera. Each 40 px/m master and 20 px/m runtime PNG uses straight alpha and retains its approved anchor. The five runtime sprites use 2,229,504 decoded RGBA bytes. These decorative houses use test footprints and have no ownership overlays. Map placement, occlusion and game integration remain untested.
+
+Review in `/workspace/Production_01/Velvet_Crown.html` with the original panels and preview scales. Bundle in `/workspace/Velvet_Crown_Production_01.zip`. It includes approved inputs, render sources, output scenes, PNGs, metadata, validation reports and checksums. Workspace storage only. No Actions artifact or Library upload.
+
 ## Broken Silk III · v0.4 · APPROVED_WORKING_DESIGN
 
 [Awning comparison](/workspace/Review_11/Markyza.jpg) · [Registered panel](/workspace/Review_11/Srovnani.jpg) · [All tiers](/workspace/Review_11/Urovne.jpg) · [Interactive review](/workspace/Review_11/Velvet_Crown.html) · [Source and masters](/workspace/Velvet_Crown_11.zip)
