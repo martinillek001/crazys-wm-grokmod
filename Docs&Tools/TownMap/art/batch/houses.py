@@ -248,6 +248,9 @@ def build(id,new,spaced=False,center_sides=False):
         return
     small=spaced and id in ('U4','M1','M4')
     pane=L.mat_basic('Honey glass',srgb('D17C31'),emit=srgb('FFAE4B'),emit_strength=.64) if small else None
+    if spaced and id in ('L1','L3','H1'):
+        modest_house(id)
+        return
     if spaced and id=='M3':
         bakery()
         return
@@ -760,3 +763,106 @@ def bakery():
                 z=.145+j*.249
                 rod((u,-1.39,z),(u,-.72,z),.282,beam,'Firewood',9)
                 rod((u,-1.40,z),(u,-1.385,z),.23,oak,'Firewood',9)
+
+
+def honey_pane():
+    return L.mat_basic('Honey glass',srgb('D17C31'),emit=srgb('FFAE4B'),emit_strength=.64)
+
+
+def lean_tiles(x,y,z,w,depth,drop,key):
+    """Single pitched roof with timber underside and independently laid courses."""
+    count=max(3,round(w/.37))
+    for j in range(4):
+        back=y-depth*j/4
+        low=z-drop*(j+1)/4
+        for i in range(count):
+            u=x+w*(i/count-.5)
+            v=u+w/count-.012
+            prism('Tiles',[(u,back,low+drop/4),(v,back,low+drop/4),
+                           (v,back-depth/4-.024,low),(u,back-depth/4-.024,low)],
+                  (0,0,-.076),rng.choice(roofs[key]))
+    box(x,y-depth,z-drop-.13,w,.115,.115,beam,'Eaves')
+    for s in (-1,1):
+        u=x+s*(w/2-.14)
+        rod((u,y,z-.08),(u,y-depth,z-drop-.08),.145,beam)
+        rod((u,y,z-drop-.69),(u,y-depth*.88,z-drop-.06),.11,beam)
+
+
+def modest_house(id):
+    harbour=id=='H1'
+    tall=id=='L3'
+    W,D=dims[id]
+    w,d=W-.32,D-1.12
+    a,y=w/2,-d/2
+    h=6.12 if tall else 3.83 if harbour else 3.5
+    key='harbour' if harbour else 'rust'
+    wall=texture('F0D1A5','B5855D') if harbour else wear
+    pane=honey_pane()
+    body(w,d,h,wall,stone if tall else beam)
+    roof(0,0,h,w+.59,d+.61,2.13 if tall else 1.89,key,.72 if tall else 0,not tall)
+    chimney(-a+.76,.8,h+.47,1.82,stone)
+    # Both visible elevations have weathered stone foundations.
+    for angle,width,yy in ((0,w,y),(-pi/2,d,-a)):
+        with local(rot=angle):
+            n=round(width/.73)
+            for j in range(2):
+                for i in range(n):
+                    box(width*((i+.5)/n-.5),yy-.08,.04+j*.36,width/n-.033,.21,.33,
+                        rng.choice([ash,stone,stone,wear]),'Ashlar')
+    if tall:
+        dormer(.68,y+.73,h+.54,key,wear,.91)
+        door(-.91,y,.17,1.15,2.29,True,stone)
+        lamp(-1.85,y,2.11,31)
+        window(.99,y,1.12,.73,1.03,beam,shutters=True,pane=pane)
+        for x in (-.91,.99):
+            window(x,y,4.14,.72,1.06,beam,shutters=True,lit=x>0,pane=pane)
+            box(x,y-.125,5.31,1.08,.24,.12,stone,'Lintels')
+        with local(-a,0,0,-pi/2):
+            for z in (1.12,4.14):
+                window(0,0,z,.71,1.04,beam,shutters=True,pane=pane)
+                box(0,-.13,z+1.15,1.05,.25,.12,stone,'Lintels')
+            trail(-1.84,-.22,.19,4.84,[leaves[1]])
+            trail(1.81,-.22,2.82,2.74,[leaves[1]])
+        for j in range(9):box(-a,y,.81+.54*j,.43,.43,.49,rng.choice(masonry),'Ashlar')
+        bench(.99,y-.55,0,1.62)
+        planter(-1.89,y-.59,0,.79,[white,leaves[1]])
+        return
+    gable(0,y,h-.05,w,1.89,d,wall)
+    window(0,y,h+.19,.53 if harbour else .38,.68,beam,pane=pane)
+    box(0,y-.13,h+.96,.86 if harbour else .68,.24,.11,stone,'Lintels')
+    door(0,y,.17,1.08,2.19,False,beam)
+    lean_tiles(0,y,3.13 if harbour else 3.0,2.95 if harbour else 2.32,1.0,.38,key)
+    if not harbour:
+        with local(-a,0,0,-pi/2):
+            window(0,0,1.17,.71,.97,beam,shutters=True,pane=pane)
+            box(0,-.14,2.28,1.04,.24,.13,stone,'Lintels')
+            trail(-1.43,-.18,.29,2.91,[leaves[1]])
+            cargo(-1.08,-.51,0,.75,True)
+        for s in (-1,1):
+            window(s*1.29,y,1.13,.41,.81,beam,pane=pane)
+            box(s*.89,y-.84,0,.14,.15,2.58,beam,'Beams')
+        planter(-1.39,y-.53,0,.63,[leaves[1]])
+        cargo(1.43,y-.55,0,.73,True)
+        box(0,y-.56,.015,1.56,.36,.065,stone,'Stairs')
+        return
+    # The window is forward of the net's low point. Hang a cork line at the eave.
+    with local(-a,0,0,-pi/2):
+        door(-1.09,0,.17,.91,2.03,False,beam)
+        window(.99,0,1.08,.69,.97,beam,shutters=True,pane=pane)
+        box(.99,-.14,2.14,.99,.24,.12,stone,'Lintels')
+        def net(u,v):
+            return u,-.32-.12*cos(.74*u),3.58-.62*cos(.74*u)-v*(.14+.59*cos(.74*u))
+        for i in range(14):
+            u=-2.10+.3*i
+            for k in range(3):
+                rod(net(u,k/3),net(u+.3,(k+1)/3),.032,cream,'Net')
+                rod(net(u+.3,k/3),net(u,(k+1)/3),.032,cream,'Net')
+            for v in (0,1):rod(net(u,v),net(u+.3,v),.048,oak,'Net')
+            if i%2==0:ball(*net(u,0),.079,white,name='Corks')
+        for u in (-2.1,2.1):rod((u,0,3.62),net(u,0),.09,beam)
+    lamp(-.99,y,2.01,34)
+    cargo(1.59,y-.54,0,.9,True)
+    cargo(1.06,y-.51,0,.57)
+    for j in range(16):
+        def ring(t):return -1.32+.46*cos(t*pi/8),y-.34,.585+.46*sin(t*pi/8)
+        rod(ring(j),ring(j+1),.228,white if j%4 else red,'Buoy',8)
