@@ -587,6 +587,9 @@ initial_build=build
 
 
 def build(id,new,W,D,revised=False):
+    if revised and id=="shop":
+        corner_store()
+        return
     if revised and id=="player_house":
         residence()
         return
@@ -984,3 +987,67 @@ def residence():
     for z in (.26,.71,1.71):box(x,front,z,3.05,.11,.099,iron,'Fence')
     prism('Sigil',[(x+u,front-.16,z) for u,z in [(-.48,1.77),(.48,1.77),(.38,1.11),(0,.83),(-.38,1.11)]],(0,.1,0),gold)
     motif(x,front-.22,1.36,'player_house',.68,beam)
+
+
+def corner_store():
+    """LOT-B r1c3. Stocked shelves under the awning replace the lower windows."""
+    from houses import honey_pane
+    w,d,h=7.68,7.24,4.52
+    a,y=w/2,-d/2
+    body(w,d,h,cream,beam)
+    roof(0,0,h,w+.81,d+.83,2.77,'rose',0,True)
+    gable(0,y,h-.05,w,2.73,d,cream)
+    chimney(1.63,.88,5.84,2.13,stone)
+    pane=honey_pane()
+    # Matching gables on the two street elevations.
+    with local(-a,0,0,-pi/2):
+        box(0,.69,3.54,4.18,1.44,.95,cream,'Walls')
+        gable(0,-.04,4.42,4.21,2.07,2.56,cream)
+        roof(0,1.12,4.52,4.85,3.1,2.26,'rose',0,True)
+    for angle,width,yy in ((0,w,y),(-pi/2,d,-a)):
+        with local(rot=angle):
+            for u in (-width/2,-1.16,1.16,width/2):
+                box(u,yy-.104,.12,.19,.23,4.36,beam,'Beams')
+            window(0,yy-.12,4.57,1.01,1.24,beam,flowers=True,pane=pane)
+            for s in (-1,1):
+                u=width*.54 if not angle else 2.37
+                rod((s*u,yy-.44,4.49),(0,yy-.44,6.83 if angle else 7.3),.12,gold,'Brass')
+            awning(0,yy-.07,3.96,width+.68,1.61,red,white,.83)
+            for u in (-width/2+.24,width/2-.24):
+                box(u,yy-1.42,.09,.116,.14,3.04,beam,'Pillars')
+            # Shadowed recesses with individual bottles and wrapped goods.
+            for u in ((-2.37,2.37) if not angle else (0,)):
+                box(u,yy-.12,.78,2.16,.19,1.97,dark,'Props')
+                for k in range(2):
+                    z=.91+.82*k
+                    box(u,yy-.31,z,2.23,.52,.11,oak,'Props')
+                    for j in range(4):
+                        x=u-.77+.51*j
+                        m=[plum,wine,green,gold][(j+2*k)%4]
+                        ball(x,yy-.42,z+.32,.199,m,.94,1.09,'Stock')
+                        cyl(x,yy-.42,z+.44,.081,.21,m)
+                        cyl(x,yy-.42,z+.64,.097,.063,cream)
+                box(u,yy-.25,2.67,2.22,.47,.12,oak,'Eaves')
+            if angle:
+                for s in (-1,1):
+                    window(s*2.35,yy,1.37,.78,1.07,pane=pane)
+                    goods(s*2.19,yy-.92,1.84)
+                cargo(.08,yy-.95,.12,.89,True)
+                lamp(2.81,yy-1.22,2.26,35)
+    door(0,y-.06,.24,1.63,2.63,True,beam)
+    goods(-2.39,y-.96,2.06)
+    lamp(-1.16,y-1.29,2.43,54)
+    # Brass-bound chest and a hanging coin purse over the aisle.
+    with local(2.21,y-1.07,.12):
+        box(0,0,0,1.97,.91,.86,oak,'Props')
+        rod((-.99,0,.81),(.99,0,.81),.92,beam,'Props',12)
+        for u in (-.81,0,.81):
+            box(u,-.47,.02,.12,.059,.84,gold,'Brass')
+            rod((u-.061,0,.81),(u+.061,0,.81),.96,gold,'Brass',12)
+        box(0,-.53,.47,.31,.16,.34,gold,'Brass')
+        ball(0,-.64,.63,.057,dark,name='Brass')
+    cargo(3.83,y-.65,.12,.89,True)
+    box(2.28,y-.93,5.92,.13,1.95,.15,beam,'Beams')
+    rod((2.28,y-.03,5.07),(2.28,y-1.32,5.91),.101,gold,'Brass')
+    banner(2.28,y-1.75,5.96,'shop',wine,1.05)
+    ball(0,0,7.36,.166,gold,name='Brass')
