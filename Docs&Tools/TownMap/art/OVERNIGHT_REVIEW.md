@@ -1,10 +1,28 @@
 # Velvet Crown | Overnight review
 
-**PRODUCTION_IN_PROGRESS** · 54 building candidates and three prop pilots · 146 working revisions
+**OWNER_REVIEW_IN_PROGRESS** · 54 building candidates and three prop pilots · 146 working revisions
 
 ## Approved asset handoff · 2026-12-23
 
 Martin requested the [portable collection](assets/README.md) in Git. Its [catalog](assets/catalog.json) covers the 56 approved working scenes and 17 production scenes, including Golden Rose I and Temple. Fifteen houses have both versions. All 73 scenes open in Blender 4.5.17 LTS without external dependencies. Historical workspace paths below identify the original builds. Series 03 is approved. Game integration remains separate.
+
+## Production review 04 · Five houses · Awaiting Martin
+
+All 56 building designs are approved. Seventeen final renders are approved, including both pilots and the first three series. Five new renders are ready for review, leaving 34 to render. Do not start the next group until Martin reviews these five.
+
+| ID | Model | Revision | Master (px) | Runtime (px) | Runtime anchor (px) | RGBA bytes |
+|---|---|---|---:|---:|---:|---:|
+| M4 | Tavern House | 0.3 | 704 × 576 | 352 × 288 | (7.5, 201.7) | 405,504 |
+| M5 | Corner House | 0.3 | 768 × 576 | 384 × 288 | (24.2, 204.3) | 442,368 |
+| M6 | Covered Stall House | 0.3 | 784 × 576 | 392 × 288 | (19.7, 201.85) | 451,584 |
+| L1 | Worker’s House | 0.3 | 512 × 400 | 256 × 200 | (15.3, 145.1) | 204,800 |
+| L2 | Tenement House | 0.2 | 720 × 544 | 360 × 272 | (17.0, 201.55) | 391,680 |
+
+The three Market houses use the approved smaller windows. L1 retains one small side window and L2 its timber balcony.
+
+Local Blender 4.5.17 LTS, Cycles CPU, AgX, 64 samples. Render script at `23263ec`, validator at `967a0cb`. Reopened scenes match their approved geometry, face materials, lighting and camera. Each 40 px/m master and 20 px/m runtime PNG uses straight alpha and retains its approved anchor. The five runtime sprites use 1,895,936 decoded RGBA bytes. These decorative houses use test footprints and have no ownership overlays. Map placement, occlusion and game integration remain untested.
+
+Review in `/workspace/Production_04/Velvet_Crown.html` with the original panels and preview scales. Bundle in `/workspace/Velvet_Crown_Production_04.zip`. It includes approved inputs, render sources, output scenes, PNGs, metadata, validation reports and checksums. The review scenes and sprites are also in Git under `review/production_04` until approval.
 
 ## Production review 03 · Five houses · APPROVED
 
