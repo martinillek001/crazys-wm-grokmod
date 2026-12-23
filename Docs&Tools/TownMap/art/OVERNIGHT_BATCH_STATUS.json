@@ -1,0 +1,3411 @@
+{
+  "batch": "2026-12-23",
+  "branch": "art/town-redesign",
+  "inspected_head": "52e27aa9ed9fd6a2c7bcf13a9055cc1817f59eb2",
+  "authorization": "OVERNIGHT_AUTHORIZATION.md",
+  "status": "IN_PROGRESS",
+  "building_queue": [
+    "R1",
+    "U1",
+    "M2",
+    "L4",
+    "H4",
+    "R2",
+    "R3",
+    "R4",
+    "R5",
+    "U2",
+    "U3",
+    "U4",
+    "U5",
+    "M1",
+    "M3",
+    "M4",
+    "M5",
+    "M6",
+    "L1",
+    "L2",
+    "L3",
+    "L5",
+    "H1",
+    "H2",
+    "H3",
+    "H5",
+    "town_hall",
+    "clinic",
+    "studio",
+    "bank",
+    "arena",
+    "school",
+    "player_house",
+    "shop",
+    "workshop",
+    "prison",
+    "city_gate",
+    "farm",
+    "centre",
+    "slave_market",
+    "golden_rose_tier_02",
+    "golden_rose_tier_03",
+    "brothel_2_tier_01",
+    "brothel_2_tier_02",
+    "brothel_2_tier_03",
+    "brothel_3_tier_01",
+    "brothel_3_tier_02",
+    "brothel_3_tier_03",
+    "brothel_4_tier_01",
+    "brothel_4_tier_02",
+    "brothel_4_tier_03",
+    "brothel_5_tier_01",
+    "brothel_5_tier_02",
+    "brothel_5_tier_03"
+  ],
+  "prop_pilots": [
+    "fountain",
+    "flowering_tree",
+    "street_lamp"
+  ],
+  "completed_buildings": [],
+  "recovery": "OVERNIGHT_BATCH_STATUS.md",
+  "assets": [
+    {
+      "id": "R1",
+      "name": "Townhouse",
+      "category": "house",
+      "district": "Rose Street",
+      "reference": {
+        "sheet": "HOUSE-R",
+        "path": "references/HOUSE-R.png",
+        "panel": "R1 / Townhouse",
+        "sha256": "c83608ae870ffe79b6733425e033d7227e923192442504dcaaf68a3300210ec9",
+        "approval": "APPROVED",
+        "sheet_verified": false,
+        "panel_sha256": null,
+        "visual_inspection": false,
+        "inline_sheet_seen": true
+      },
+      "layout": null,
+      "phase": "INLINE_REFERENCE_AVAILABLE",
+      "owner_approval": "NO_MODEL",
+      "v01": {
+        "source": null,
+        "render": null,
+        "blend": null,
+        "critique": null
+      },
+      "v02": {
+        "source": null,
+        "render": null,
+        "blend": null,
+        "changes": null
+      },
+      "validation": null,
+      "source_commit": null,
+      "run_id": null,
+      "artifact_id": null,
+      "expires_at": null,
+      "archive": null,
+      "limitations": [
+        "Original hash and crop deferred by owner for these working revisions.",
+        "Decorative only. No fixed per-panel plot in town_map.py. Preserve district placement limits and check the archive for dimensions."
+      ],
+      "next_action": "Use the registered chat panel for two working revisions. Recover original bytes and record hashes and crop when supplied."
+    },
+    {
+      "id": "U1",
+      "name": "Noble Villa",
+      "category": "house",
+      "district": "Upper Town",
+      "reference": {
+        "sheet": "HOUSE-U",
+        "path": "references/HOUSE-U.png",
+        "panel": "U1 / Noble Villa",
+        "sha256": "7965936e00874fe83621ee8dbd360a054c31bcb8b83505ed3cda940bb47529eb",
+        "approval": "APPROVED",
+        "sheet_verified": false,
+        "panel_sha256": null,
+        "visual_inspection": false,
+        "inline_sheet_seen": true
+      },
+      "layout": null,
+      "phase": "INLINE_REFERENCE_AVAILABLE",
+      "owner_approval": "NO_MODEL",
+      "v01": {
+        "source": null,
+        "render": null,
+        "blend": null,
+        "critique": null
+      },
+      "v02": {
+        "source": null,
+        "render": null,
+        "blend": null,
+        "changes": null
+      },
+      "validation": null,
+      "source_commit": null,
+      "run_id": null,
+      "artifact_id": null,
+      "expires_at": null,
+      "archive": null,
+      "limitations": [
+        "Original hash and crop deferred by owner for these working revisions.",
+        "Decorative only. No fixed per-panel plot in town_map.py. Preserve district placement limits and check the archive for dimensions."
+      ],
+      "next_action": "Use the registered chat panel for two working revisions. Recover original bytes and record hashes and crop when supplied."
+    },
+    {
+      "id": "M2",
+      "name": "Arcaded House",
+      "category": "house",
+      "district": "Market",
+      "reference": {
+        "sheet": "HOUSE-M",
+        "path": "references/HOUSE-M.png",
+        "panel": "M2 / Arcaded House",
+        "sha256": "821836df6bfc1aa4db3ba4e07c956856dc2ca6d23fb49b92ec89c5d1952d7a71",
+        "approval": "APPROVED",
+        "sheet_verified": false,
+        "panel_sha256": null,
+        "visual_inspection": false,
+        "inline_sheet_seen": true
+      },
+      "layout": null,
+      "phase": "INLINE_REFERENCE_AVAILABLE",
+      "owner_approval": "NO_MODEL",
+      "v01": {
+        "source": null,
+        "render": null,
+        "blend": null,
+        "critique": null
+      },
+      "v02": {
+        "source": null,
+        "render": null,
+        "blend": null,
+        "changes": null
+      },
+      "validation": null,
+      "source_commit": null,
+      "run_id": null,
+      "artifact_id": null,
+      "expires_at": null,
+      "archive": null,
+      "limitations": [
+        "Original hash and crop deferred by owner for these working revisions.",
+        "Decorative only. No fixed per-panel plot in town_map.py. Preserve district placement limits and check the archive for dimensions."
+      ],
+      "next_action": "Use the registered chat panel for two working revisions. Recover original bytes and record hashes and crop when supplied."
+    },
+    {
+      "id": "L4",
+      "name": "Add-on House",
+      "category": "house",
+      "district": "Lower Town",
+      "reference": {
+        "sheet": "HOUSE-L",
+        "path": "references/HOUSE-L.png",
+        "panel": "L4 / Add-on House",
+        "sha256": "8dccebf94431b6d82f252d8266fc12230bfde461216056da2d7c5d3510e8cc42",
+        "approval": "APPROVED",
+        "sheet_verified": false,
+        "panel_sha256": null,
+        "visual_inspection": false,
+        "inline_sheet_seen": true
+      },
+      "layout": null,
+      "phase": "INLINE_REFERENCE_AVAILABLE",
+      "owner_approval": "NO_MODEL",
+      "v01": {
+        "source": null,
+        "render": null,
+        "blend": null,
+        "critique": null
+      },
+      "v02": {
+        "source": null,
+        "render": null,
+        "blend": null,
+        "changes": null
+      },
+      "validation": null,
+      "source_commit": null,
+      "run_id": null,
+      "artifact_id": null,
+      "expires_at": null,
+      "archive": null,
+      "limitations": [
+        "Original hash and crop deferred by owner for these working revisions.",
+        "Decorative only. No fixed per-panel plot in town_map.py. Preserve district placement limits and check the archive for dimensions."
+      ],
+      "next_action": "Use the registered chat panel for two working revisions. Recover original bytes and record hashes and crop when supplied."
+    },
+    {
+      "id": "H4",
+      "name": "Warehouse House",
+      "category": "house",
+      "district": "Harbour",
+      "reference": {
+        "sheet": "HOUSE-H",
+        "path": "references/HOUSE-H.png",
+        "panel": "H4 / Warehouse House",
+        "sha256": "8a6a7c5face27b9c2c214d1116cbedc52932f6068847100f5063e5e161add24a",
+        "approval": "APPROVED",
+        "sheet_verified": false,
+        "panel_sha256": null,
+        "visual_inspection": false,
+        "inline_sheet_seen": true
+      },
+      "layout": null,
+      "phase": "INLINE_REFERENCE_AVAILABLE",
+      "owner_approval": "NO_MODEL",
+      "v01": {
+        "source": null,
+        "render": null,
+        "blend": null,
+        "critique": null
+      },
+      "v02": {
+        "source": null,
+        "render": null,
+        "blend": null,
+        "changes": null
+      },
+      "validation": null,
+      "source_commit": null,
+      "run_id": null,
+      "artifact_id": null,
+      "expires_at": null,
+      "archive": null,
+      "limitations": [
+        "Original hash and crop deferred by owner for these working revisions.",
+        "Decorative only. No fixed per-panel plot in town_map.py. Preserve district placement limits and check the archive for dimensions."
+      ],
+      "next_action": "Use the registered chat panel for two working revisions. Recover original bytes and record hashes and crop when supplied."
+    },
+    {
+      "id": "R2",
+      "name": "Street House",
+      "category": "house",
+      "district": "Rose Street",
+      "reference": {
+        "sheet": "HOUSE-R",
+        "path": "references/HOUSE-R.png",
+        "panel": "R2 / Street House",
+        "sha256": "c83608ae870ffe79b6733425e033d7227e923192442504dcaaf68a3300210ec9",
+        "approval": "APPROVED",
+        "sheet_verified": false,
+        "panel_sha256": null,
+        "visual_inspection": false,
+        "inline_sheet_seen": true
+      },
+      "layout": null,
+      "phase": "INLINE_REFERENCE_AVAILABLE",
+      "owner_approval": "NO_MODEL",
+      "v01": {
+        "source": null,
+        "render": null,
+        "blend": null,
+        "critique": null
+      },
+      "v02": {
+        "source": null,
+        "render": null,
+        "blend": null,
+        "changes": null
+      },
+      "validation": null,
+      "source_commit": null,
+      "run_id": null,
+      "artifact_id": null,
+      "expires_at": null,
+      "archive": null,
+      "limitations": [
+        "Original hash and crop deferred by owner for these working revisions.",
+        "Decorative only. No fixed per-panel plot in town_map.py. Preserve district placement limits and check the archive for dimensions."
+      ],
+      "next_action": "Use the registered chat panel for two working revisions. Recover original bytes and record hashes and crop when supplied."
+    },
+    {
+      "id": "R3",
+      "name": "City House",
+      "category": "house",
+      "district": "Rose Street",
+      "reference": {
+        "sheet": "HOUSE-R",
+        "path": "references/HOUSE-R.png",
+        "panel": "R3 / City House",
+        "sha256": "c83608ae870ffe79b6733425e033d7227e923192442504dcaaf68a3300210ec9",
+        "approval": "APPROVED",
+        "sheet_verified": false,
+        "panel_sha256": null,
+        "visual_inspection": false,
+        "inline_sheet_seen": true
+      },
+      "layout": null,
+      "phase": "INLINE_REFERENCE_AVAILABLE",
+      "owner_approval": "NO_MODEL",
+      "v01": {
+        "source": null,
+        "render": null,
+        "blend": null,
+        "critique": null
+      },
+      "v02": {
+        "source": null,
+        "render": null,
+        "blend": null,
+        "changes": null
+      },
+      "validation": null,
+      "source_commit": null,
+      "run_id": null,
+      "artifact_id": null,
+      "expires_at": null,
+      "archive": null,
+      "limitations": [
+        "Original hash and crop deferred by owner for these working revisions.",
+        "Decorative only. No fixed per-panel plot in town_map.py. Preserve district placement limits and check the archive for dimensions."
+      ],
+      "next_action": "Use the registered chat panel for two working revisions. Recover original bytes and record hashes and crop when supplied."
+    },
+    {
+      "id": "R4",
+      "name": "Terrace House",
+      "category": "house",
+      "district": "Rose Street",
+      "reference": {
+        "sheet": "HOUSE-R",
+        "path": "references/HOUSE-R.png",
+        "panel": "R4 / Terrace House",
+        "sha256": "c83608ae870ffe79b6733425e033d7227e923192442504dcaaf68a3300210ec9",
+        "approval": "APPROVED",
+        "sheet_verified": false,
+        "panel_sha256": null,
+        "visual_inspection": false,
+        "inline_sheet_seen": true
+      },
+      "layout": null,
+      "phase": "INLINE_REFERENCE_AVAILABLE",
+      "owner_approval": "NO_MODEL",
+      "v01": {
+        "source": null,
+        "render": null,
+        "blend": null,
+        "critique": null
+      },
+      "v02": {
+        "source": null,
+        "render": null,
+        "blend": null,
+        "changes": null
+      },
+      "validation": null,
+      "source_commit": null,
+      "run_id": null,
+      "artifact_id": null,
+      "expires_at": null,
+      "archive": null,
+      "limitations": [
+        "Original hash and crop deferred by owner for these working revisions.",
+        "Decorative only. No fixed per-panel plot in town_map.py. Preserve district placement limits and check the archive for dimensions."
+      ],
+      "next_action": "Use the registered chat panel for two working revisions. Recover original bytes and record hashes and crop when supplied."
+    },
+    {
+      "id": "R5",
+      "name": "Corner House",
+      "category": "house",
+      "district": "Rose Street",
+      "reference": {
+        "sheet": "HOUSE-R",
+        "path": "references/HOUSE-R.png",
+        "panel": "R5 / Corner House",
+        "sha256": "c83608ae870ffe79b6733425e033d7227e923192442504dcaaf68a3300210ec9",
+        "approval": "APPROVED",
+        "sheet_verified": false,
+        "panel_sha256": null,
+        "visual_inspection": false,
+        "inline_sheet_seen": true
+      },
+      "layout": null,
+      "phase": "INLINE_REFERENCE_AVAILABLE",
+      "owner_approval": "NO_MODEL",
+      "v01": {
+        "source": null,
+        "render": null,
+        "blend": null,
+        "critique": null
+      },
+      "v02": {
+        "source": null,
+        "render": null,
+        "blend": null,
+        "changes": null
+      },
+      "validation": null,
+      "source_commit": null,
+      "run_id": null,
+      "artifact_id": null,
+      "expires_at": null,
+      "archive": null,
+      "limitations": [
+        "Original hash and crop deferred by owner for these working revisions.",
+        "Decorative only. No fixed per-panel plot in town_map.py. Preserve district placement limits and check the archive for dimensions."
+      ],
+      "next_action": "Use the registered chat panel for two working revisions. Recover original bytes and record hashes and crop when supplied."
+    },
+    {
+      "id": "U2",
+      "name": "Town Residence",
+      "category": "house",
+      "district": "Upper Town",
+      "reference": {
+        "sheet": "HOUSE-U",
+        "path": "references/HOUSE-U.png",
+        "panel": "U2 / Town Residence",
+        "sha256": "7965936e00874fe83621ee8dbd360a054c31bcb8b83505ed3cda940bb47529eb",
+        "approval": "APPROVED",
+        "sheet_verified": false,
+        "panel_sha256": null,
+        "visual_inspection": false,
+        "inline_sheet_seen": true
+      },
+      "layout": null,
+      "phase": "INLINE_REFERENCE_AVAILABLE",
+      "owner_approval": "NO_MODEL",
+      "v01": {
+        "source": null,
+        "render": null,
+        "blend": null,
+        "critique": null
+      },
+      "v02": {
+        "source": null,
+        "render": null,
+        "blend": null,
+        "changes": null
+      },
+      "validation": null,
+      "source_commit": null,
+      "run_id": null,
+      "artifact_id": null,
+      "expires_at": null,
+      "archive": null,
+      "limitations": [
+        "Original hash and crop deferred by owner for these working revisions.",
+        "Decorative only. No fixed per-panel plot in town_map.py. Preserve district placement limits and check the archive for dimensions."
+      ],
+      "next_action": "Use the registered chat panel for two working revisions. Recover original bytes and record hashes and crop when supplied."
+    },
+    {
+      "id": "U3",
+      "name": "Garden House",
+      "category": "house",
+      "district": "Upper Town",
+      "reference": {
+        "sheet": "HOUSE-U",
+        "path": "references/HOUSE-U.png",
+        "panel": "U3 / Garden House",
+        "sha256": "7965936e00874fe83621ee8dbd360a054c31bcb8b83505ed3cda940bb47529eb",
+        "approval": "APPROVED",
+        "sheet_verified": false,
+        "panel_sha256": null,
+        "visual_inspection": false,
+        "inline_sheet_seen": true
+      },
+      "layout": null,
+      "phase": "INLINE_REFERENCE_AVAILABLE",
+      "owner_approval": "NO_MODEL",
+      "v01": {
+        "source": null,
+        "render": null,
+        "blend": null,
+        "critique": null
+      },
+      "v02": {
+        "source": null,
+        "render": null,
+        "blend": null,
+        "changes": null
+      },
+      "validation": null,
+      "source_commit": null,
+      "run_id": null,
+      "artifact_id": null,
+      "expires_at": null,
+      "archive": null,
+      "limitations": [
+        "Original hash and crop deferred by owner for these working revisions.",
+        "Decorative only. No fixed per-panel plot in town_map.py. Preserve district placement limits and check the archive for dimensions."
+      ],
+      "next_action": "Use the registered chat panel for two working revisions. Recover original bytes and record hashes and crop when supplied."
+    },
+    {
+      "id": "U4",
+      "name": "City Mansion",
+      "category": "house",
+      "district": "Upper Town",
+      "reference": {
+        "sheet": "HOUSE-U",
+        "path": "references/HOUSE-U.png",
+        "panel": "U4 / City Mansion",
+        "sha256": "7965936e00874fe83621ee8dbd360a054c31bcb8b83505ed3cda940bb47529eb",
+        "approval": "APPROVED",
+        "sheet_verified": false,
+        "panel_sha256": null,
+        "visual_inspection": false,
+        "inline_sheet_seen": true
+      },
+      "layout": null,
+      "phase": "INLINE_REFERENCE_AVAILABLE",
+      "owner_approval": "NO_MODEL",
+      "v01": {
+        "source": null,
+        "render": null,
+        "blend": null,
+        "critique": null
+      },
+      "v02": {
+        "source": null,
+        "render": null,
+        "blend": null,
+        "changes": null
+      },
+      "validation": null,
+      "source_commit": null,
+      "run_id": null,
+      "artifact_id": null,
+      "expires_at": null,
+      "archive": null,
+      "limitations": [
+        "Original hash and crop deferred by owner for these working revisions.",
+        "Decorative only. No fixed per-panel plot in town_map.py. Preserve district placement limits and check the archive for dimensions."
+      ],
+      "next_action": "Use the registered chat panel for two working revisions. Recover original bytes and record hashes and crop when supplied."
+    },
+    {
+      "id": "U5",
+      "name": "Grand Estate",
+      "category": "house",
+      "district": "Upper Town",
+      "reference": {
+        "sheet": "HOUSE-U",
+        "path": "references/HOUSE-U.png",
+        "panel": "U5 / Grand Estate",
+        "sha256": "7965936e00874fe83621ee8dbd360a054c31bcb8b83505ed3cda940bb47529eb",
+        "approval": "APPROVED",
+        "sheet_verified": false,
+        "panel_sha256": null,
+        "visual_inspection": false,
+        "inline_sheet_seen": true
+      },
+      "layout": null,
+      "phase": "INLINE_REFERENCE_AVAILABLE",
+      "owner_approval": "NO_MODEL",
+      "v01": {
+        "source": null,
+        "render": null,
+        "blend": null,
+        "critique": null
+      },
+      "v02": {
+        "source": null,
+        "render": null,
+        "blend": null,
+        "changes": null
+      },
+      "validation": null,
+      "source_commit": null,
+      "run_id": null,
+      "artifact_id": null,
+      "expires_at": null,
+      "archive": null,
+      "limitations": [
+        "Original hash and crop deferred by owner for these working revisions.",
+        "Decorative only. No fixed per-panel plot in town_map.py. Preserve district placement limits and check the archive for dimensions."
+      ],
+      "next_action": "Use the registered chat panel for two working revisions. Recover original bytes and record hashes and crop when supplied."
+    },
+    {
+      "id": "M1",
+      "name": "Small Shop",
+      "category": "house",
+      "district": "Market",
+      "reference": {
+        "sheet": "HOUSE-M",
+        "path": "references/HOUSE-M.png",
+        "panel": "M1 / Small Shop",
+        "sha256": "821836df6bfc1aa4db3ba4e07c956856dc2ca6d23fb49b92ec89c5d1952d7a71",
+        "approval": "APPROVED",
+        "sheet_verified": false,
+        "panel_sha256": null,
+        "visual_inspection": false,
+        "inline_sheet_seen": true
+      },
+      "layout": null,
+      "phase": "INLINE_REFERENCE_AVAILABLE",
+      "owner_approval": "NO_MODEL",
+      "v01": {
+        "source": null,
+        "render": null,
+        "blend": null,
+        "critique": null
+      },
+      "v02": {
+        "source": null,
+        "render": null,
+        "blend": null,
+        "changes": null
+      },
+      "validation": null,
+      "source_commit": null,
+      "run_id": null,
+      "artifact_id": null,
+      "expires_at": null,
+      "archive": null,
+      "limitations": [
+        "Original hash and crop deferred by owner for these working revisions.",
+        "Decorative only. No fixed per-panel plot in town_map.py. Preserve district placement limits and check the archive for dimensions."
+      ],
+      "next_action": "Use the registered chat panel for two working revisions. Recover original bytes and record hashes and crop when supplied."
+    },
+    {
+      "id": "M3",
+      "name": "Bakery",
+      "category": "house",
+      "district": "Market",
+      "reference": {
+        "sheet": "HOUSE-M",
+        "path": "references/HOUSE-M.png",
+        "panel": "M3 / Bakery",
+        "sha256": "821836df6bfc1aa4db3ba4e07c956856dc2ca6d23fb49b92ec89c5d1952d7a71",
+        "approval": "APPROVED",
+        "sheet_verified": false,
+        "panel_sha256": null,
+        "visual_inspection": false,
+        "inline_sheet_seen": true
+      },
+      "layout": null,
+      "phase": "INLINE_REFERENCE_AVAILABLE",
+      "owner_approval": "NO_MODEL",
+      "v01": {
+        "source": null,
+        "render": null,
+        "blend": null,
+        "critique": null
+      },
+      "v02": {
+        "source": null,
+        "render": null,
+        "blend": null,
+        "changes": null
+      },
+      "validation": null,
+      "source_commit": null,
+      "run_id": null,
+      "artifact_id": null,
+      "expires_at": null,
+      "archive": null,
+      "limitations": [
+        "Original hash and crop deferred by owner for these working revisions.",
+        "Decorative only. No fixed per-panel plot in town_map.py. Preserve district placement limits and check the archive for dimensions."
+      ],
+      "next_action": "Use the registered chat panel for two working revisions. Recover original bytes and record hashes and crop when supplied."
+    },
+    {
+      "id": "M4",
+      "name": "Tavern House",
+      "category": "house",
+      "district": "Market",
+      "reference": {
+        "sheet": "HOUSE-M",
+        "path": "references/HOUSE-M.png",
+        "panel": "M4 / Tavern House",
+        "sha256": "821836df6bfc1aa4db3ba4e07c956856dc2ca6d23fb49b92ec89c5d1952d7a71",
+        "approval": "APPROVED",
+        "sheet_verified": false,
+        "panel_sha256": null,
+        "visual_inspection": false,
+        "inline_sheet_seen": true
+      },
+      "layout": null,
+      "phase": "INLINE_REFERENCE_AVAILABLE",
+      "owner_approval": "NO_MODEL",
+      "v01": {
+        "source": null,
+        "render": null,
+        "blend": null,
+        "critique": null
+      },
+      "v02": {
+        "source": null,
+        "render": null,
+        "blend": null,
+        "changes": null
+      },
+      "validation": null,
+      "source_commit": null,
+      "run_id": null,
+      "artifact_id": null,
+      "expires_at": null,
+      "archive": null,
+      "limitations": [
+        "Original hash and crop deferred by owner for these working revisions.",
+        "Decorative only. No fixed per-panel plot in town_map.py. Preserve district placement limits and check the archive for dimensions."
+      ],
+      "next_action": "Use the registered chat panel for two working revisions. Recover original bytes and record hashes and crop when supplied."
+    },
+    {
+      "id": "M5",
+      "name": "Corner House",
+      "category": "house",
+      "district": "Market",
+      "reference": {
+        "sheet": "HOUSE-M",
+        "path": "references/HOUSE-M.png",
+        "panel": "M5 / Corner House",
+        "sha256": "821836df6bfc1aa4db3ba4e07c956856dc2ca6d23fb49b92ec89c5d1952d7a71",
+        "approval": "APPROVED",
+        "sheet_verified": false,
+        "panel_sha256": null,
+        "visual_inspection": false,
+        "inline_sheet_seen": true
+      },
+      "layout": null,
+      "phase": "INLINE_REFERENCE_AVAILABLE",
+      "owner_approval": "NO_MODEL",
+      "v01": {
+        "source": null,
+        "render": null,
+        "blend": null,
+        "critique": null
+      },
+      "v02": {
+        "source": null,
+        "render": null,
+        "blend": null,
+        "changes": null
+      },
+      "validation": null,
+      "source_commit": null,
+      "run_id": null,
+      "artifact_id": null,
+      "expires_at": null,
+      "archive": null,
+      "limitations": [
+        "Original hash and crop deferred by owner for these working revisions.",
+        "Decorative only. No fixed per-panel plot in town_map.py. Preserve district placement limits and check the archive for dimensions."
+      ],
+      "next_action": "Use the registered chat panel for two working revisions. Recover original bytes and record hashes and crop when supplied."
+    },
+    {
+      "id": "M6",
+      "name": "Covered Stall House",
+      "category": "house",
+      "district": "Market",
+      "reference": {
+        "sheet": "HOUSE-M",
+        "path": "references/HOUSE-M.png",
+        "panel": "M6 / Covered Stall House",
+        "sha256": "821836df6bfc1aa4db3ba4e07c956856dc2ca6d23fb49b92ec89c5d1952d7a71",
+        "approval": "APPROVED",
+        "sheet_verified": false,
+        "panel_sha256": null,
+        "visual_inspection": false,
+        "inline_sheet_seen": true
+      },
+      "layout": null,
+      "phase": "INLINE_REFERENCE_AVAILABLE",
+      "owner_approval": "NO_MODEL",
+      "v01": {
+        "source": null,
+        "render": null,
+        "blend": null,
+        "critique": null
+      },
+      "v02": {
+        "source": null,
+        "render": null,
+        "blend": null,
+        "changes": null
+      },
+      "validation": null,
+      "source_commit": null,
+      "run_id": null,
+      "artifact_id": null,
+      "expires_at": null,
+      "archive": null,
+      "limitations": [
+        "Original hash and crop deferred by owner for these working revisions.",
+        "Decorative only. No fixed per-panel plot in town_map.py. Preserve district placement limits and check the archive for dimensions."
+      ],
+      "next_action": "Use the registered chat panel for two working revisions. Recover original bytes and record hashes and crop when supplied."
+    },
+    {
+      "id": "L1",
+      "name": "Worker’s House",
+      "category": "house",
+      "district": "Lower Town",
+      "reference": {
+        "sheet": "HOUSE-L",
+        "path": "references/HOUSE-L.png",
+        "panel": "L1 / Worker’s House",
+        "sha256": "8dccebf94431b6d82f252d8266fc12230bfde461216056da2d7c5d3510e8cc42",
+        "approval": "APPROVED",
+        "sheet_verified": false,
+        "panel_sha256": null,
+        "visual_inspection": false,
+        "inline_sheet_seen": true
+      },
+      "layout": null,
+      "phase": "INLINE_REFERENCE_AVAILABLE",
+      "owner_approval": "NO_MODEL",
+      "v01": {
+        "source": null,
+        "render": null,
+        "blend": null,
+        "critique": null
+      },
+      "v02": {
+        "source": null,
+        "render": null,
+        "blend": null,
+        "changes": null
+      },
+      "validation": null,
+      "source_commit": null,
+      "run_id": null,
+      "artifact_id": null,
+      "expires_at": null,
+      "archive": null,
+      "limitations": [
+        "Original hash and crop deferred by owner for these working revisions.",
+        "Decorative only. No fixed per-panel plot in town_map.py. Preserve district placement limits and check the archive for dimensions."
+      ],
+      "next_action": "Use the registered chat panel for two working revisions. Recover original bytes and record hashes and crop when supplied."
+    },
+    {
+      "id": "L2",
+      "name": "Tenement House",
+      "category": "house",
+      "district": "Lower Town",
+      "reference": {
+        "sheet": "HOUSE-L",
+        "path": "references/HOUSE-L.png",
+        "panel": "L2 / Tenement House",
+        "sha256": "8dccebf94431b6d82f252d8266fc12230bfde461216056da2d7c5d3510e8cc42",
+        "approval": "APPROVED",
+        "sheet_verified": false,
+        "panel_sha256": null,
+        "visual_inspection": false,
+        "inline_sheet_seen": true
+      },
+      "layout": null,
+      "phase": "INLINE_REFERENCE_AVAILABLE",
+      "owner_approval": "NO_MODEL",
+      "v01": {
+        "source": null,
+        "render": null,
+        "blend": null,
+        "critique": null
+      },
+      "v02": {
+        "source": null,
+        "render": null,
+        "blend": null,
+        "changes": null
+      },
+      "validation": null,
+      "source_commit": null,
+      "run_id": null,
+      "artifact_id": null,
+      "expires_at": null,
+      "archive": null,
+      "limitations": [
+        "Original hash and crop deferred by owner for these working revisions.",
+        "Decorative only. No fixed per-panel plot in town_map.py. Preserve district placement limits and check the archive for dimensions."
+      ],
+      "next_action": "Use the registered chat panel for two working revisions. Recover original bytes and record hashes and crop when supplied."
+    },
+    {
+      "id": "L3",
+      "name": "Old Townhouse",
+      "category": "house",
+      "district": "Lower Town",
+      "reference": {
+        "sheet": "HOUSE-L",
+        "path": "references/HOUSE-L.png",
+        "panel": "L3 / Old Townhouse",
+        "sha256": "8dccebf94431b6d82f252d8266fc12230bfde461216056da2d7c5d3510e8cc42",
+        "approval": "APPROVED",
+        "sheet_verified": false,
+        "panel_sha256": null,
+        "visual_inspection": false,
+        "inline_sheet_seen": true
+      },
+      "layout": null,
+      "phase": "INLINE_REFERENCE_AVAILABLE",
+      "owner_approval": "NO_MODEL",
+      "v01": {
+        "source": null,
+        "render": null,
+        "blend": null,
+        "critique": null
+      },
+      "v02": {
+        "source": null,
+        "render": null,
+        "blend": null,
+        "changes": null
+      },
+      "validation": null,
+      "source_commit": null,
+      "run_id": null,
+      "artifact_id": null,
+      "expires_at": null,
+      "archive": null,
+      "limitations": [
+        "Original hash and crop deferred by owner for these working revisions.",
+        "Decorative only. No fixed per-panel plot in town_map.py. Preserve district placement limits and check the archive for dimensions."
+      ],
+      "next_action": "Use the registered chat panel for two working revisions. Recover original bytes and record hashes and crop when supplied."
+    },
+    {
+      "id": "L5",
+      "name": "Town Block",
+      "category": "house",
+      "district": "Lower Town",
+      "reference": {
+        "sheet": "HOUSE-L",
+        "path": "references/HOUSE-L.png",
+        "panel": "L5 / Town Block",
+        "sha256": "8dccebf94431b6d82f252d8266fc12230bfde461216056da2d7c5d3510e8cc42",
+        "approval": "APPROVED",
+        "sheet_verified": false,
+        "panel_sha256": null,
+        "visual_inspection": false,
+        "inline_sheet_seen": true
+      },
+      "layout": null,
+      "phase": "INLINE_REFERENCE_AVAILABLE",
+      "owner_approval": "NO_MODEL",
+      "v01": {
+        "source": null,
+        "render": null,
+        "blend": null,
+        "critique": null
+      },
+      "v02": {
+        "source": null,
+        "render": null,
+        "blend": null,
+        "changes": null
+      },
+      "validation": null,
+      "source_commit": null,
+      "run_id": null,
+      "artifact_id": null,
+      "expires_at": null,
+      "archive": null,
+      "limitations": [
+        "Original hash and crop deferred by owner for these working revisions.",
+        "Decorative only. No fixed per-panel plot in town_map.py. Preserve district placement limits and check the archive for dimensions."
+      ],
+      "next_action": "Use the registered chat panel for two working revisions. Recover original bytes and record hashes and crop when supplied."
+    },
+    {
+      "id": "H1",
+      "name": "Fisherman’s House",
+      "category": "house",
+      "district": "Harbour",
+      "reference": {
+        "sheet": "HOUSE-H",
+        "path": "references/HOUSE-H.png",
+        "panel": "H1 / Fisherman’s House",
+        "sha256": "8a6a7c5face27b9c2c214d1116cbedc52932f6068847100f5063e5e161add24a",
+        "approval": "APPROVED",
+        "sheet_verified": false,
+        "panel_sha256": null,
+        "visual_inspection": false,
+        "inline_sheet_seen": true
+      },
+      "layout": null,
+      "phase": "INLINE_REFERENCE_AVAILABLE",
+      "owner_approval": "NO_MODEL",
+      "v01": {
+        "source": null,
+        "render": null,
+        "blend": null,
+        "critique": null
+      },
+      "v02": {
+        "source": null,
+        "render": null,
+        "blend": null,
+        "changes": null
+      },
+      "validation": null,
+      "source_commit": null,
+      "run_id": null,
+      "artifact_id": null,
+      "expires_at": null,
+      "archive": null,
+      "limitations": [
+        "Original hash and crop deferred by owner for these working revisions.",
+        "Decorative only. No fixed per-panel plot in town_map.py. Preserve district placement limits and check the archive for dimensions."
+      ],
+      "next_action": "Use the registered chat panel for two working revisions. Recover original bytes and record hashes and crop when supplied."
+    },
+    {
+      "id": "H2",
+      "name": "Dockhouse",
+      "category": "house",
+      "district": "Harbour",
+      "reference": {
+        "sheet": "HOUSE-H",
+        "path": "references/HOUSE-H.png",
+        "panel": "H2 / Dockhouse",
+        "sha256": "8a6a7c5face27b9c2c214d1116cbedc52932f6068847100f5063e5e161add24a",
+        "approval": "APPROVED",
+        "sheet_verified": false,
+        "panel_sha256": null,
+        "visual_inspection": false,
+        "inline_sheet_seen": true
+      },
+      "layout": null,
+      "phase": "INLINE_REFERENCE_AVAILABLE",
+      "owner_approval": "NO_MODEL",
+      "v01": {
+        "source": null,
+        "render": null,
+        "blend": null,
+        "critique": null
+      },
+      "v02": {
+        "source": null,
+        "render": null,
+        "blend": null,
+        "changes": null
+      },
+      "validation": null,
+      "source_commit": null,
+      "run_id": null,
+      "artifact_id": null,
+      "expires_at": null,
+      "archive": null,
+      "limitations": [
+        "Original hash and crop deferred by owner for these working revisions.",
+        "Decorative only. No fixed per-panel plot in town_map.py. Preserve district placement limits and check the archive for dimensions."
+      ],
+      "next_action": "Use the registered chat panel for two working revisions. Recover original bytes and record hashes and crop when supplied."
+    },
+    {
+      "id": "H3",
+      "name": "Seaside House",
+      "category": "house",
+      "district": "Harbour",
+      "reference": {
+        "sheet": "HOUSE-H",
+        "path": "references/HOUSE-H.png",
+        "panel": "H3 / Seaside House",
+        "sha256": "8a6a7c5face27b9c2c214d1116cbedc52932f6068847100f5063e5e161add24a",
+        "approval": "APPROVED",
+        "sheet_verified": false,
+        "panel_sha256": null,
+        "visual_inspection": false,
+        "inline_sheet_seen": true
+      },
+      "layout": null,
+      "phase": "INLINE_REFERENCE_AVAILABLE",
+      "owner_approval": "NO_MODEL",
+      "v01": {
+        "source": null,
+        "render": null,
+        "blend": null,
+        "critique": null
+      },
+      "v02": {
+        "source": null,
+        "render": null,
+        "blend": null,
+        "changes": null
+      },
+      "validation": null,
+      "source_commit": null,
+      "run_id": null,
+      "artifact_id": null,
+      "expires_at": null,
+      "archive": null,
+      "limitations": [
+        "Original hash and crop deferred by owner for these working revisions.",
+        "Decorative only. No fixed per-panel plot in town_map.py. Preserve district placement limits and check the archive for dimensions."
+      ],
+      "next_action": "Use the registered chat panel for two working revisions. Recover original bytes and record hashes and crop when supplied."
+    },
+    {
+      "id": "H5",
+      "name": "Pier Building",
+      "category": "house",
+      "district": "Harbour",
+      "reference": {
+        "sheet": "HOUSE-H",
+        "path": "references/HOUSE-H.png",
+        "panel": "H5 / Pier Building",
+        "sha256": "8a6a7c5face27b9c2c214d1116cbedc52932f6068847100f5063e5e161add24a",
+        "approval": "APPROVED",
+        "sheet_verified": false,
+        "panel_sha256": null,
+        "visual_inspection": false,
+        "inline_sheet_seen": true
+      },
+      "layout": null,
+      "phase": "INLINE_REFERENCE_AVAILABLE",
+      "owner_approval": "NO_MODEL",
+      "v01": {
+        "source": null,
+        "render": null,
+        "blend": null,
+        "critique": null
+      },
+      "v02": {
+        "source": null,
+        "render": null,
+        "blend": null,
+        "changes": null
+      },
+      "validation": null,
+      "source_commit": null,
+      "run_id": null,
+      "artifact_id": null,
+      "expires_at": null,
+      "archive": null,
+      "limitations": [
+        "Original hash and crop deferred by owner for these working revisions.",
+        "Decorative only. No fixed per-panel plot in town_map.py. Preserve district placement limits and check the archive for dimensions."
+      ],
+      "next_action": "Use the registered chat panel for two working revisions. Recover original bytes and record hashes and crop when supplied."
+    },
+    {
+      "id": "temple",
+      "name": "Temple",
+      "category": "lot",
+      "district": "Market",
+      "reference": {
+        "sheet": "LOT-A",
+        "path": "references/LOT-A.png",
+        "panel": "r1c2",
+        "sha256": "21f26d697c7ade69ee3e54a367d07525bb7ec88bb5db213d470efd74704f00d9",
+        "approval": "APPROVED",
+        "sheet_verified": false,
+        "panel_sha256": null,
+        "visual_inspection": false,
+        "inline_sheet_seen": true
+      },
+      "layout": {
+        "lot": "temple",
+        "kind": "service",
+        "origin_m": [
+          33.0,
+          3.0
+        ],
+        "plot_m": [
+          -7.0,
+          -9.0,
+          7.0,
+          7.0
+        ]
+      },
+      "phase": "APPROVED_BASELINE",
+      "owner_approval": "APPROVED",
+      "v01": {
+        "source": null,
+        "render": null,
+        "blend": null,
+        "critique": null
+      },
+      "v02": {
+        "source": "production/temple.py",
+        "render": "full/temple_v02.png",
+        "blend": "full/temple_v02.blend",
+        "changes": "Historical revision. See approval record."
+      },
+      "validation": {
+        "zip_sha256": "79cf84bbf55262dc89f86c38fe4f92110585f76b02519c25ea29d52348f387e2",
+        "member_hashes_verified": 8,
+        "runtime_size": [
+          712,
+          528
+        ],
+        "runtime_anchor": [
+          269.05,
+          372.9
+        ],
+        "decoded_runtime_bytes": 1503744
+      },
+      "source_commit": "f48ce65b9cc39696a2eea41b00ce6676556f23d6",
+      "run_id": 51201579747,
+      "artifact_id": 17607033875,
+      "expires_at": "2027-01-21T23:52:44Z",
+      "archive": "/Velvet Crown/temple-production-v02.zip",
+      "limitations": [
+        "Library location per approval record. Verified Actions copy. Reference checks refer to this run only. Placement, occlusion and integration remain separate."
+      ],
+      "next_action": "Preserve approved output. No rerender.",
+      "approval_record": "pilots/TEMPLE.md"
+    },
+    {
+      "id": "town_hall",
+      "name": "Town Hall",
+      "category": "lot",
+      "district": "Upper Town",
+      "reference": {
+        "sheet": "LOT-A",
+        "path": "references/LOT-A.png",
+        "panel": "r1c3",
+        "sha256": "21f26d697c7ade69ee3e54a367d07525bb7ec88bb5db213d470efd74704f00d9",
+        "approval": "APPROVED",
+        "sheet_verified": false,
+        "panel_sha256": null,
+        "visual_inspection": false,
+        "inline_sheet_seen": true
+      },
+      "layout": {
+        "lot": "town_hall",
+        "kind": "service",
+        "origin_m": [
+          22.0,
+          38.5
+        ],
+        "plot_m": [
+          -8.5,
+          -8.5,
+          8.5,
+          4.5
+        ]
+      },
+      "phase": "INLINE_REFERENCE_AVAILABLE",
+      "owner_approval": "NO_MODEL",
+      "v01": {
+        "source": null,
+        "render": null,
+        "blend": null,
+        "critique": null
+      },
+      "v02": {
+        "source": null,
+        "render": null,
+        "blend": null,
+        "changes": null
+      },
+      "validation": null,
+      "source_commit": null,
+      "run_id": null,
+      "artifact_id": null,
+      "expires_at": null,
+      "archive": null,
+      "limitations": [
+        "Original hash and crop deferred by owner for these working revisions."
+      ],
+      "next_action": "Use the registered chat panel for two working revisions. Recover original bytes and record hashes and crop when supplied."
+    },
+    {
+      "id": "clinic",
+      "name": "Clinic",
+      "category": "lot",
+      "district": "Rose Street",
+      "reference": {
+        "sheet": "LOT-A",
+        "path": "references/LOT-A.png",
+        "panel": "r1c4",
+        "sha256": "21f26d697c7ade69ee3e54a367d07525bb7ec88bb5db213d470efd74704f00d9",
+        "approval": "APPROVED",
+        "sheet_verified": false,
+        "panel_sha256": null,
+        "visual_inspection": false,
+        "inline_sheet_seen": true
+      },
+      "layout": {
+        "lot": "clinic",
+        "kind": "ownable",
+        "origin_m": [
+          -75.0,
+          39.0
+        ],
+        "plot_m": [
+          -9.0,
+          -9.0,
+          9.5,
+          7.5
+        ]
+      },
+      "phase": "INLINE_REFERENCE_AVAILABLE",
+      "owner_approval": "NO_MODEL",
+      "v01": {
+        "source": null,
+        "render": null,
+        "blend": null,
+        "critique": null
+      },
+      "v02": {
+        "source": null,
+        "render": null,
+        "blend": null,
+        "changes": null
+      },
+      "validation": null,
+      "source_commit": null,
+      "run_id": null,
+      "artifact_id": null,
+      "expires_at": null,
+      "archive": null,
+      "limitations": [
+        "Original hash and crop deferred by owner for these working revisions."
+      ],
+      "next_action": "Use the registered chat panel for two working revisions. Recover original bytes and record hashes and crop when supplied."
+    },
+    {
+      "id": "studio",
+      "name": "Theatre",
+      "category": "lot",
+      "district": "Upper Town",
+      "reference": {
+        "sheet": "LOT-A",
+        "path": "references/LOT-A.png",
+        "panel": "r2c1",
+        "sha256": "21f26d697c7ade69ee3e54a367d07525bb7ec88bb5db213d470efd74704f00d9",
+        "approval": "APPROVED",
+        "sheet_verified": false,
+        "panel_sha256": null,
+        "visual_inspection": false,
+        "inline_sheet_seen": true
+      },
+      "layout": {
+        "lot": "studio",
+        "kind": "ownable",
+        "origin_m": [
+          70.0,
+          39.5
+        ],
+        "plot_m": [
+          -9.5,
+          -9.5,
+          9.0,
+          7.5
+        ]
+      },
+      "phase": "INLINE_REFERENCE_AVAILABLE",
+      "owner_approval": "NO_MODEL",
+      "v01": {
+        "source": null,
+        "render": null,
+        "blend": null,
+        "critique": null
+      },
+      "v02": {
+        "source": null,
+        "render": null,
+        "blend": null,
+        "changes": null
+      },
+      "validation": null,
+      "source_commit": null,
+      "run_id": null,
+      "artifact_id": null,
+      "expires_at": null,
+      "archive": null,
+      "limitations": [
+        "Original hash and crop deferred by owner for these working revisions."
+      ],
+      "next_action": "Use the registered chat panel for two working revisions. Recover original bytes and record hashes and crop when supplied."
+    },
+    {
+      "id": "bank",
+      "name": "Bank",
+      "category": "lot",
+      "district": "Market",
+      "reference": {
+        "sheet": "LOT-A",
+        "path": "references/LOT-A.png",
+        "panel": "r2c2",
+        "sha256": "21f26d697c7ade69ee3e54a367d07525bb7ec88bb5db213d470efd74704f00d9",
+        "approval": "APPROVED",
+        "sheet_verified": false,
+        "panel_sha256": null,
+        "visual_inspection": false,
+        "inline_sheet_seen": true
+      },
+      "layout": {
+        "lot": "bank",
+        "kind": "service",
+        "origin_m": [
+          16.0,
+          3.0
+        ],
+        "plot_m": [
+          -7.0,
+          -9.0,
+          7.0,
+          6.0
+        ]
+      },
+      "phase": "INLINE_REFERENCE_AVAILABLE",
+      "owner_approval": "NO_MODEL",
+      "v01": {
+        "source": null,
+        "render": null,
+        "blend": null,
+        "critique": null
+      },
+      "v02": {
+        "source": null,
+        "render": null,
+        "blend": null,
+        "changes": null
+      },
+      "validation": null,
+      "source_commit": null,
+      "run_id": null,
+      "artifact_id": null,
+      "expires_at": null,
+      "archive": null,
+      "limitations": [
+        "Original hash and crop deferred by owner for these working revisions."
+      ],
+      "next_action": "Use the registered chat panel for two working revisions. Recover original bytes and record hashes and crop when supplied."
+    },
+    {
+      "id": "arena",
+      "name": "Arena",
+      "category": "lot",
+      "district": "Lower Town",
+      "reference": {
+        "sheet": "LOT-A",
+        "path": "references/LOT-A.png",
+        "panel": "r2c3",
+        "sha256": "21f26d697c7ade69ee3e54a367d07525bb7ec88bb5db213d470efd74704f00d9",
+        "approval": "APPROVED",
+        "sheet_verified": false,
+        "panel_sha256": null,
+        "visual_inspection": false,
+        "inline_sheet_seen": true
+      },
+      "layout": {
+        "lot": "arena",
+        "kind": "ownable",
+        "origin_m": [
+          18.0,
+          -62.0
+        ],
+        "plot_m": [
+          -12.8,
+          -12.0,
+          12.8,
+          10.0
+        ]
+      },
+      "phase": "INLINE_REFERENCE_AVAILABLE",
+      "owner_approval": "NO_MODEL",
+      "v01": {
+        "source": null,
+        "render": null,
+        "blend": null,
+        "critique": null
+      },
+      "v02": {
+        "source": null,
+        "render": null,
+        "blend": null,
+        "changes": null
+      },
+      "validation": null,
+      "source_commit": null,
+      "run_id": null,
+      "artifact_id": null,
+      "expires_at": null,
+      "archive": null,
+      "limitations": [
+        "Original hash and crop deferred by owner for these working revisions."
+      ],
+      "next_action": "Use the registered chat panel for two working revisions. Recover original bytes and record hashes and crop when supplied."
+    },
+    {
+      "id": "school",
+      "name": "School",
+      "category": "lot",
+      "district": "Upper Town",
+      "reference": {
+        "sheet": "LOT-D",
+        "path": "candidates/LOT-D.png",
+        "panel": "r1c1",
+        "sha256": "98f95ed32e8c563ac9681c57626ad9fc9f79c7b4bee46ce0df0858c1fca45f2f",
+        "approval": "APPROVED",
+        "sheet_verified": false,
+        "panel_sha256": null,
+        "visual_inspection": false,
+        "inline_sheet_seen": false
+      },
+      "layout": {
+        "lot": "school",
+        "kind": "ownable",
+        "origin_m": [
+          60.0,
+          80.0
+        ],
+        "plot_m": [
+          -8.0,
+          -8.0,
+          8.0,
+          6.0
+        ]
+      },
+      "phase": "BLOCKED_REFERENCE",
+      "owner_approval": "NO_MODEL",
+      "v01": {
+        "source": null,
+        "render": null,
+        "blend": null,
+        "critique": null
+      },
+      "v02": {
+        "source": null,
+        "render": null,
+        "blend": null,
+        "changes": null
+      },
+      "validation": null,
+      "source_commit": null,
+      "run_id": null,
+      "artifact_id": null,
+      "expires_at": null,
+      "archive": null,
+      "limitations": [
+        "Original sheet unavailable. No model or render attempted."
+      ],
+      "next_action": "Recover candidates/LOT-D.png, match SHA-256, inspect the sheet, extract and visually verify r1c1."
+    },
+    {
+      "id": "player_house",
+      "name": "Player House",
+      "category": "lot",
+      "district": "Upper Town",
+      "reference": {
+        "sheet": "LOT-B",
+        "path": "candidates/LOT-B.png",
+        "panel": "r1c2",
+        "sha256": "0b0a116d34ef7ffd3034158e0f27a6feb4f679d7b1cf4eae094d706b9e90646e",
+        "approval": "APPROVED WITH NOTES",
+        "sheet_verified": false,
+        "panel_sha256": null,
+        "visual_inspection": false,
+        "inline_sheet_seen": false
+      },
+      "layout": {
+        "lot": "player_house",
+        "kind": "home",
+        "origin_m": [
+          85.0,
+          81.5
+        ],
+        "plot_m": [
+          -8.0,
+          -9.5,
+          9.5,
+          5.0
+        ]
+      },
+      "phase": "BLOCKED_REFERENCE",
+      "owner_approval": "NO_MODEL",
+      "v01": {
+        "source": null,
+        "render": null,
+        "blend": null,
+        "critique": null
+      },
+      "v02": {
+        "source": null,
+        "render": null,
+        "blend": null,
+        "changes": null
+      },
+      "validation": null,
+      "source_commit": null,
+      "run_id": null,
+      "artifact_id": null,
+      "expires_at": null,
+      "archive": null,
+      "limitations": [
+        "Original sheet unavailable. No model or render attempted.",
+        "Distinctive heraldic marker still requires design review."
+      ],
+      "next_action": "Recover candidates/LOT-B.png, match SHA-256, inspect the sheet, extract and visually verify r1c2."
+    },
+    {
+      "id": "shop",
+      "name": "Shop",
+      "category": "lot",
+      "district": "Market",
+      "reference": {
+        "sheet": "LOT-B",
+        "path": "candidates/LOT-B.png",
+        "panel": "r1c3",
+        "sha256": "0b0a116d34ef7ffd3034158e0f27a6feb4f679d7b1cf4eae094d706b9e90646e",
+        "approval": "APPROVED",
+        "sheet_verified": false,
+        "panel_sha256": null,
+        "visual_inspection": false,
+        "inline_sheet_seen": false
+      },
+      "layout": {
+        "lot": "shop",
+        "kind": "service",
+        "origin_m": [
+          -64.0,
+          -28.0
+        ],
+        "plot_m": [
+          -9.0,
+          -8.0,
+          7.5,
+          6.5
+        ]
+      },
+      "phase": "BLOCKED_REFERENCE",
+      "owner_approval": "NO_MODEL",
+      "v01": {
+        "source": null,
+        "render": null,
+        "blend": null,
+        "critique": null
+      },
+      "v02": {
+        "source": null,
+        "render": null,
+        "blend": null,
+        "changes": null
+      },
+      "validation": null,
+      "source_commit": null,
+      "run_id": null,
+      "artifact_id": null,
+      "expires_at": null,
+      "archive": null,
+      "limitations": [
+        "Original sheet unavailable. No model or render attempted."
+      ],
+      "next_action": "Recover candidates/LOT-B.png, match SHA-256, inspect the sheet, extract and visually verify r1c3."
+    },
+    {
+      "id": "workshop",
+      "name": "Workshop",
+      "category": "lot",
+      "district": "Lower Town",
+      "reference": {
+        "sheet": "LOT-B",
+        "path": "candidates/LOT-B.png",
+        "panel": "r1c4",
+        "sha256": "0b0a116d34ef7ffd3034158e0f27a6feb4f679d7b1cf4eae094d706b9e90646e",
+        "approval": "APPROVED",
+        "sheet_verified": false,
+        "panel_sha256": null,
+        "visual_inspection": false,
+        "inline_sheet_seen": false
+      },
+      "layout": {
+        "lot": "workshop",
+        "kind": "ownable",
+        "origin_m": [
+          -62.0,
+          -66.0
+        ],
+        "plot_m": [
+          -7.0,
+          -8.0,
+          7.0,
+          6.0
+        ]
+      },
+      "phase": "BLOCKED_REFERENCE",
+      "owner_approval": "NO_MODEL",
+      "v01": {
+        "source": null,
+        "render": null,
+        "blend": null,
+        "critique": null
+      },
+      "v02": {
+        "source": null,
+        "render": null,
+        "blend": null,
+        "changes": null
+      },
+      "validation": null,
+      "source_commit": null,
+      "run_id": null,
+      "artifact_id": null,
+      "expires_at": null,
+      "archive": null,
+      "limitations": [
+        "Original sheet unavailable. No model or render attempted."
+      ],
+      "next_action": "Recover candidates/LOT-B.png, match SHA-256, inspect the sheet, extract and visually verify r1c4."
+    },
+    {
+      "id": "prison",
+      "name": "Prison",
+      "category": "lot",
+      "district": "Lower Town",
+      "reference": {
+        "sheet": "LOT-C",
+        "path": "candidates/LOT-C.png",
+        "panel": "r2c2",
+        "sha256": "7bde4f0d125ffd0a7b3af8ccfdad2011773ef2b9d08fdd393c137ecc5fabb305",
+        "approval": "APPROVED",
+        "sheet_verified": false,
+        "panel_sha256": null,
+        "visual_inspection": false,
+        "inline_sheet_seen": false
+      },
+      "layout": {
+        "lot": "prison",
+        "kind": "service",
+        "origin_m": [
+          -80.0,
+          -63.0
+        ],
+        "plot_m": [
+          -9.0,
+          -11.0,
+          9.5,
+          8.0
+        ]
+      },
+      "phase": "BLOCKED_REFERENCE",
+      "owner_approval": "NO_MODEL",
+      "v01": {
+        "source": null,
+        "render": null,
+        "blend": null,
+        "critique": null
+      },
+      "v02": {
+        "source": null,
+        "render": null,
+        "blend": null,
+        "changes": null
+      },
+      "validation": null,
+      "source_commit": null,
+      "run_id": null,
+      "artifact_id": null,
+      "expires_at": null,
+      "archive": null,
+      "limitations": [
+        "Original sheet unavailable. No model or render attempted."
+      ],
+      "next_action": "Recover candidates/LOT-C.png, match SHA-256, inspect the sheet, extract and visually verify r2c2."
+    },
+    {
+      "id": "city_gate",
+      "name": "City Gate",
+      "category": "lot",
+      "district": "Lower Town",
+      "reference": {
+        "sheet": "LOT-B",
+        "path": "candidates/LOT-B.png",
+        "panel": "r2c2",
+        "sha256": "0b0a116d34ef7ffd3034158e0f27a6feb4f679d7b1cf4eae094d706b9e90646e",
+        "approval": "APPROVED",
+        "sheet_verified": false,
+        "panel_sha256": null,
+        "visual_inspection": false,
+        "inline_sheet_seen": false
+      },
+      "layout": {
+        "lot": "city_gate",
+        "kind": "service",
+        "origin_m": [
+          0.0,
+          -100.0
+        ],
+        "plot_m": [
+          -9.0,
+          -6.5,
+          9.0,
+          4.5
+        ]
+      },
+      "phase": "BLOCKED_REFERENCE",
+      "owner_approval": "NO_MODEL",
+      "v01": {
+        "source": null,
+        "render": null,
+        "blend": null,
+        "critique": null
+      },
+      "v02": {
+        "source": null,
+        "render": null,
+        "blend": null,
+        "changes": null
+      },
+      "validation": null,
+      "source_commit": null,
+      "run_id": null,
+      "artifact_id": null,
+      "expires_at": null,
+      "archive": null,
+      "limitations": [
+        "Original sheet unavailable. No model or render attempted."
+      ],
+      "next_action": "Recover candidates/LOT-B.png, match SHA-256, inspect the sheet, extract and visually verify r2c2."
+    },
+    {
+      "id": "farm",
+      "name": "Farm",
+      "category": "lot",
+      "district": "Outside the walls",
+      "reference": {
+        "sheet": "LOT-B",
+        "path": "candidates/LOT-B.png",
+        "panel": "r2c3",
+        "sha256": "0b0a116d34ef7ffd3034158e0f27a6feb4f679d7b1cf4eae094d706b9e90646e",
+        "approval": "APPROVED",
+        "sheet_verified": false,
+        "panel_sha256": null,
+        "visual_inspection": false,
+        "inline_sheet_seen": false
+      },
+      "layout": {
+        "lot": "farm",
+        "kind": "ownable",
+        "origin_m": [
+          -55.0,
+          -128.0
+        ],
+        "plot_m": [
+          -12.0,
+          -10.0,
+          12.0,
+          9.0
+        ]
+      },
+      "phase": "BLOCKED_REFERENCE",
+      "owner_approval": "NO_MODEL",
+      "v01": {
+        "source": null,
+        "render": null,
+        "blend": null,
+        "critique": null
+      },
+      "v02": {
+        "source": null,
+        "render": null,
+        "blend": null,
+        "changes": null
+      },
+      "validation": null,
+      "source_commit": null,
+      "run_id": null,
+      "artifact_id": null,
+      "expires_at": null,
+      "archive": null,
+      "limitations": [
+        "Original sheet unavailable. No model or render attempted."
+      ],
+      "next_action": "Recover candidates/LOT-B.png, match SHA-256, inspect the sheet, extract and visually verify r2c3."
+    },
+    {
+      "id": "centre",
+      "name": "Casino",
+      "category": "lot",
+      "district": "Market",
+      "reference": {
+        "sheet": "LOT-D",
+        "path": "candidates/LOT-D.png",
+        "panel": "r1c3",
+        "sha256": "98f95ed32e8c563ac9681c57626ad9fc9f79c7b4bee46ce0df0858c1fca45f2f",
+        "approval": "APPROVED",
+        "sheet_verified": false,
+        "panel_sha256": null,
+        "visual_inspection": false,
+        "inline_sheet_seen": false
+      },
+      "layout": {
+        "lot": "centre",
+        "kind": "ownable",
+        "origin_m": [
+          -85.0,
+          -28.0
+        ],
+        "plot_m": [
+          -9.5,
+          -8.0,
+          9.5,
+          8.5
+        ]
+      },
+      "phase": "BLOCKED_REFERENCE",
+      "owner_approval": "NO_MODEL",
+      "v01": {
+        "source": null,
+        "render": null,
+        "blend": null,
+        "critique": null
+      },
+      "v02": {
+        "source": null,
+        "render": null,
+        "blend": null,
+        "changes": null
+      },
+      "validation": null,
+      "source_commit": null,
+      "run_id": null,
+      "artifact_id": null,
+      "expires_at": null,
+      "archive": null,
+      "limitations": [
+        "Original sheet unavailable. No model or render attempted."
+      ],
+      "next_action": "Recover candidates/LOT-D.png, match SHA-256, inspect the sheet, extract and visually verify r1c3."
+    },
+    {
+      "id": "slave_market",
+      "name": "Slave Market",
+      "category": "lot",
+      "district": "Harbour",
+      "reference": {
+        "sheet": "LOT-C",
+        "path": "candidates/LOT-C.png",
+        "panel": "r1c4",
+        "sha256": "7bde4f0d125ffd0a7b3af8ccfdad2011773ef2b9d08fdd393c137ecc5fabb305",
+        "approval": "APPROVED",
+        "sheet_verified": false,
+        "panel_sha256": null,
+        "visual_inspection": false,
+        "inline_sheet_seen": false
+      },
+      "layout": {
+        "lot": "slave_market",
+        "kind": "service",
+        "origin_m": [
+          84.0,
+          -64.5
+        ],
+        "plot_m": [
+          -9.5,
+          -9.5,
+          9.5,
+          8.5
+        ]
+      },
+      "phase": "BLOCKED_REFERENCE",
+      "owner_approval": "NO_MODEL",
+      "v01": {
+        "source": null,
+        "render": null,
+        "blend": null,
+        "critique": null
+      },
+      "v02": {
+        "source": null,
+        "render": null,
+        "blend": null,
+        "changes": null
+      },
+      "validation": null,
+      "source_commit": null,
+      "run_id": null,
+      "artifact_id": null,
+      "expires_at": null,
+      "archive": null,
+      "limitations": [
+        "Original sheet unavailable. No model or render attempted.",
+        "Use LOT-C r1c4 exclusively."
+      ],
+      "next_action": "Recover candidates/LOT-C.png, match SHA-256, inspect the sheet, extract and visually verify r1c4."
+    },
+    {
+      "id": "golden_rose_tier_01",
+      "name": "The Golden Rose / Humble House",
+      "category": "establishment",
+      "district": "Rose Street",
+      "reference": {
+        "sheet": "EST-GR",
+        "path": "references/EST-GR.png",
+        "panel": "left",
+        "sha256": "65d6ce933de9ff6f2878cc11b7f980ba51955d66bd3fb847ceb32a4f1e3b8d70",
+        "approval": "APPROVED",
+        "sheet_verified": false,
+        "panel_sha256": null,
+        "visual_inspection": false,
+        "inline_sheet_seen": true
+      },
+      "layout": {
+        "lot": "golden_rose",
+        "kind": "brothel",
+        "origin_m": [
+          -80.0,
+          79.8
+        ],
+        "plot_m": [
+          -3.2,
+          -7.8,
+          8.6,
+          2.8
+        ]
+      },
+      "phase": "APPROVED_BASELINE",
+      "owner_approval": "APPROVED",
+      "v01": {
+        "source": null,
+        "render": null,
+        "blend": null,
+        "critique": null
+      },
+      "v02": {
+        "source": "production/golden_rose_tier_01.py",
+        "render": "full/golden_rose_tier_01.png",
+        "blend": "full/golden_rose_tier_01.blend",
+        "changes": "Historical revision. See approval record."
+      },
+      "validation": {
+        "zip_sha256": "e9b147dea51666536615f3fb811e4016d365835b9aa5004bc9a2d5266f51b0ce",
+        "member_hashes_verified": 12,
+        "runtime_size": [
+          496,
+          376
+        ],
+        "runtime_anchor": [
+          196.1,
+          219.45
+        ],
+        "decoded_runtime_bytes": 2237952
+      },
+      "source_commit": "01f5cf42a642bedd99c03302e1b61eb4f7fc7f52",
+      "run_id": 51191028919,
+      "artifact_id": 17603956088,
+      "expires_at": "2027-01-21T22:53:45Z",
+      "archive": "/Velvet Crown/golden-rose-tier-01-production.zip",
+      "limitations": [
+        "Library location per approval record. Verified Actions copy. Reference checks refer to this run only. Placement, occlusion and integration remain separate."
+      ],
+      "next_action": "Preserve approved output. No rerender.",
+      "approval_record": "pilots/GOLDEN_ROSE_TIER_01.md"
+    },
+    {
+      "id": "golden_rose_tier_02",
+      "name": "The Golden Rose / Flourishing",
+      "category": "establishment",
+      "district": "Rose Street",
+      "reference": {
+        "sheet": "EST-GR",
+        "path": "references/EST-GR.png",
+        "panel": "middle",
+        "sha256": "65d6ce933de9ff6f2878cc11b7f980ba51955d66bd3fb847ceb32a4f1e3b8d70",
+        "approval": "APPROVED",
+        "sheet_verified": false,
+        "panel_sha256": null,
+        "visual_inspection": false,
+        "inline_sheet_seen": true
+      },
+      "layout": {
+        "lot": "golden_rose",
+        "kind": "brothel",
+        "origin_m": [
+          -80.0,
+          79.8
+        ],
+        "plot_m": [
+          -3.2,
+          -7.8,
+          8.6,
+          2.8
+        ]
+      },
+      "phase": "INLINE_REFERENCE_AVAILABLE",
+      "owner_approval": "NO_MODEL",
+      "v01": {
+        "source": null,
+        "render": null,
+        "blend": null,
+        "critique": null
+      },
+      "v02": {
+        "source": null,
+        "render": null,
+        "blend": null,
+        "changes": null
+      },
+      "validation": null,
+      "source_commit": null,
+      "run_id": null,
+      "artifact_id": null,
+      "expires_at": null,
+      "archive": null,
+      "limitations": [
+        "Original hash and crop deferred by owner for these working revisions."
+      ],
+      "next_action": "Use the registered chat panel for two working revisions. Recover original bytes and record hashes and crop when supplied."
+    },
+    {
+      "id": "golden_rose_tier_03",
+      "name": "The Golden Rose / The Golden Rose",
+      "category": "establishment",
+      "district": "Rose Street",
+      "reference": {
+        "sheet": "EST-GR",
+        "path": "references/EST-GR.png",
+        "panel": "right",
+        "sha256": "65d6ce933de9ff6f2878cc11b7f980ba51955d66bd3fb847ceb32a4f1e3b8d70",
+        "approval": "APPROVED",
+        "sheet_verified": false,
+        "panel_sha256": null,
+        "visual_inspection": false,
+        "inline_sheet_seen": true
+      },
+      "layout": {
+        "lot": "golden_rose",
+        "kind": "brothel",
+        "origin_m": [
+          -80.0,
+          79.8
+        ],
+        "plot_m": [
+          -3.2,
+          -7.8,
+          8.6,
+          2.8
+        ]
+      },
+      "phase": "INLINE_REFERENCE_AVAILABLE",
+      "owner_approval": "NO_MODEL",
+      "v01": {
+        "source": null,
+        "render": null,
+        "blend": null,
+        "critique": null
+      },
+      "v02": {
+        "source": null,
+        "render": null,
+        "blend": null,
+        "changes": null
+      },
+      "validation": null,
+      "source_commit": null,
+      "run_id": null,
+      "artifact_id": null,
+      "expires_at": null,
+      "archive": null,
+      "limitations": [
+        "Original hash and crop deferred by owner for these working revisions."
+      ],
+      "next_action": "Use the registered chat panel for two working revisions. Recover original bytes and record hashes and crop when supplied."
+    },
+    {
+      "id": "brothel_2_tier_01",
+      "name": "The Broken Silk / Dive",
+      "category": "establishment",
+      "district": "Lower Town",
+      "reference": {
+        "sheet": "EST-LT",
+        "path": "references/EST-LT.png",
+        "panel": "left",
+        "sha256": "7bfae182577849485a3df866cea2a32893fbd67021f08c62b876c08ef8a2cffb",
+        "approval": "APPROVED",
+        "sheet_verified": false,
+        "panel_sha256": null,
+        "visual_inspection": false,
+        "inline_sheet_seen": true
+      },
+      "layout": {
+        "lot": "brothel_2",
+        "kind": "brothel",
+        "origin_m": [
+          -36.0,
+          -66.2
+        ],
+        "plot_m": [
+          -3.2,
+          -7.8,
+          8.6,
+          2.8
+        ]
+      },
+      "phase": "INLINE_REFERENCE_AVAILABLE",
+      "owner_approval": "NO_MODEL",
+      "v01": {
+        "source": null,
+        "render": null,
+        "blend": null,
+        "critique": null
+      },
+      "v02": {
+        "source": null,
+        "render": null,
+        "blend": null,
+        "changes": null
+      },
+      "validation": null,
+      "source_commit": null,
+      "run_id": null,
+      "artifact_id": null,
+      "expires_at": null,
+      "archive": null,
+      "limitations": [
+        "Original hash and crop deferred by owner for these working revisions."
+      ],
+      "next_action": "Use the registered chat panel for two working revisions. Recover original bytes and record hashes and crop when supplied."
+    },
+    {
+      "id": "brothel_2_tier_02",
+      "name": "The Broken Silk / Established",
+      "category": "establishment",
+      "district": "Lower Town",
+      "reference": {
+        "sheet": "EST-LT",
+        "path": "references/EST-LT.png",
+        "panel": "middle",
+        "sha256": "7bfae182577849485a3df866cea2a32893fbd67021f08c62b876c08ef8a2cffb",
+        "approval": "APPROVED",
+        "sheet_verified": false,
+        "panel_sha256": null,
+        "visual_inspection": false,
+        "inline_sheet_seen": true
+      },
+      "layout": {
+        "lot": "brothel_2",
+        "kind": "brothel",
+        "origin_m": [
+          -36.0,
+          -66.2
+        ],
+        "plot_m": [
+          -3.2,
+          -7.8,
+          8.6,
+          2.8
+        ]
+      },
+      "phase": "INLINE_REFERENCE_AVAILABLE",
+      "owner_approval": "NO_MODEL",
+      "v01": {
+        "source": null,
+        "render": null,
+        "blend": null,
+        "critique": null
+      },
+      "v02": {
+        "source": null,
+        "render": null,
+        "blend": null,
+        "changes": null
+      },
+      "validation": null,
+      "source_commit": null,
+      "run_id": null,
+      "artifact_id": null,
+      "expires_at": null,
+      "archive": null,
+      "limitations": [
+        "Original hash and crop deferred by owner for these working revisions."
+      ],
+      "next_action": "Use the registered chat panel for two working revisions. Recover original bytes and record hashes and crop when supplied."
+    },
+    {
+      "id": "brothel_2_tier_03",
+      "name": "The Broken Silk / Notorious",
+      "category": "establishment",
+      "district": "Lower Town",
+      "reference": {
+        "sheet": "EST-LT",
+        "path": "references/EST-LT.png",
+        "panel": "right",
+        "sha256": "7bfae182577849485a3df866cea2a32893fbd67021f08c62b876c08ef8a2cffb",
+        "approval": "APPROVED",
+        "sheet_verified": false,
+        "panel_sha256": null,
+        "visual_inspection": false,
+        "inline_sheet_seen": true
+      },
+      "layout": {
+        "lot": "brothel_2",
+        "kind": "brothel",
+        "origin_m": [
+          -36.0,
+          -66.2
+        ],
+        "plot_m": [
+          -3.2,
+          -7.8,
+          8.6,
+          2.8
+        ]
+      },
+      "phase": "INLINE_REFERENCE_AVAILABLE",
+      "owner_approval": "NO_MODEL",
+      "v01": {
+        "source": null,
+        "render": null,
+        "blend": null,
+        "critique": null
+      },
+      "v02": {
+        "source": null,
+        "render": null,
+        "blend": null,
+        "changes": null
+      },
+      "validation": null,
+      "source_commit": null,
+      "run_id": null,
+      "artifact_id": null,
+      "expires_at": null,
+      "archive": null,
+      "limitations": [
+        "Original hash and crop deferred by owner for these working revisions."
+      ],
+      "next_action": "Use the registered chat panel for two working revisions. Recover original bytes and record hashes and crop when supplied."
+    },
+    {
+      "id": "brothel_3_tier_01",
+      "name": "The Blue Anchor / Dockside Dive",
+      "category": "establishment",
+      "district": "Harbour",
+      "reference": {
+        "sheet": "EST-HB",
+        "path": "references/EST-HB.png",
+        "panel": "left",
+        "sha256": "3efc2f363bdc91a322995ae26df194e0cb5d7b1f0e6181b64a14f568f5a0d3ef",
+        "approval": "APPROVED",
+        "sheet_verified": false,
+        "panel_sha256": null,
+        "visual_inspection": false,
+        "inline_sheet_seen": true
+      },
+      "layout": {
+        "lot": "brothel_3",
+        "kind": "brothel",
+        "origin_m": [
+          82.0,
+          -28.2
+        ],
+        "plot_m": [
+          -3.2,
+          -7.8,
+          8.6,
+          2.8
+        ]
+      },
+      "phase": "INLINE_REFERENCE_AVAILABLE",
+      "owner_approval": "NO_MODEL",
+      "v01": {
+        "source": null,
+        "render": null,
+        "blend": null,
+        "critique": null
+      },
+      "v02": {
+        "source": null,
+        "render": null,
+        "blend": null,
+        "changes": null
+      },
+      "validation": null,
+      "source_commit": null,
+      "run_id": null,
+      "artifact_id": null,
+      "expires_at": null,
+      "archive": null,
+      "limitations": [
+        "Original hash and crop deferred by owner for these working revisions."
+      ],
+      "next_action": "Use the registered chat panel for two working revisions. Recover original bytes and record hashes and crop when supplied."
+    },
+    {
+      "id": "brothel_3_tier_02",
+      "name": "The Blue Anchor / Established",
+      "category": "establishment",
+      "district": "Harbour",
+      "reference": {
+        "sheet": "EST-HB",
+        "path": "references/EST-HB.png",
+        "panel": "middle",
+        "sha256": "3efc2f363bdc91a322995ae26df194e0cb5d7b1f0e6181b64a14f568f5a0d3ef",
+        "approval": "APPROVED",
+        "sheet_verified": false,
+        "panel_sha256": null,
+        "visual_inspection": false,
+        "inline_sheet_seen": true
+      },
+      "layout": {
+        "lot": "brothel_3",
+        "kind": "brothel",
+        "origin_m": [
+          82.0,
+          -28.2
+        ],
+        "plot_m": [
+          -3.2,
+          -7.8,
+          8.6,
+          2.8
+        ]
+      },
+      "phase": "INLINE_REFERENCE_AVAILABLE",
+      "owner_approval": "NO_MODEL",
+      "v01": {
+        "source": null,
+        "render": null,
+        "blend": null,
+        "critique": null
+      },
+      "v02": {
+        "source": null,
+        "render": null,
+        "blend": null,
+        "changes": null
+      },
+      "validation": null,
+      "source_commit": null,
+      "run_id": null,
+      "artifact_id": null,
+      "expires_at": null,
+      "archive": null,
+      "limitations": [
+        "Original hash and crop deferred by owner for these working revisions."
+      ],
+      "next_action": "Use the registered chat panel for two working revisions. Recover original bytes and record hashes and crop when supplied."
+    },
+    {
+      "id": "brothel_3_tier_03",
+      "name": "The Blue Anchor / Renowned",
+      "category": "establishment",
+      "district": "Harbour",
+      "reference": {
+        "sheet": "EST-HB",
+        "path": "references/EST-HB.png",
+        "panel": "right",
+        "sha256": "3efc2f363bdc91a322995ae26df194e0cb5d7b1f0e6181b64a14f568f5a0d3ef",
+        "approval": "APPROVED",
+        "sheet_verified": false,
+        "panel_sha256": null,
+        "visual_inspection": false,
+        "inline_sheet_seen": true
+      },
+      "layout": {
+        "lot": "brothel_3",
+        "kind": "brothel",
+        "origin_m": [
+          82.0,
+          -28.2
+        ],
+        "plot_m": [
+          -3.2,
+          -7.8,
+          8.6,
+          2.8
+        ]
+      },
+      "phase": "INLINE_REFERENCE_AVAILABLE",
+      "owner_approval": "NO_MODEL",
+      "v01": {
+        "source": null,
+        "render": null,
+        "blend": null,
+        "critique": null
+      },
+      "v02": {
+        "source": null,
+        "render": null,
+        "blend": null,
+        "changes": null
+      },
+      "validation": null,
+      "source_commit": null,
+      "run_id": null,
+      "artifact_id": null,
+      "expires_at": null,
+      "archive": null,
+      "limitations": [
+        "Original hash and crop deferred by owner for these working revisions."
+      ],
+      "next_action": "Use the registered chat panel for two working revisions. Recover original bytes and record hashes and crop when supplied."
+    },
+    {
+      "id": "brothel_4_tier_01",
+      "name": "The Gilded Veil / Backroom House",
+      "category": "establishment",
+      "district": "Market",
+      "reference": {
+        "sheet": "EST-MK",
+        "path": "references/EST-MK.png",
+        "panel": "left",
+        "sha256": "592cedd509b05cb44e55254331b2459bbf737dd54385df5bff009cbc2780e0c7",
+        "approval": "APPROVED",
+        "sheet_verified": false,
+        "panel_sha256": null,
+        "visual_inspection": false,
+        "inline_sheet_seen": true
+      },
+      "layout": {
+        "lot": "brothel_4",
+        "kind": "brothel",
+        "origin_m": [
+          -34.0,
+          -28.2
+        ],
+        "plot_m": [
+          -3.2,
+          -7.8,
+          7.6,
+          2.8
+        ]
+      },
+      "phase": "INLINE_REFERENCE_AVAILABLE",
+      "owner_approval": "NO_MODEL",
+      "v01": {
+        "source": null,
+        "render": null,
+        "blend": null,
+        "critique": null
+      },
+      "v02": {
+        "source": null,
+        "render": null,
+        "blend": null,
+        "changes": null
+      },
+      "validation": null,
+      "source_commit": null,
+      "run_id": null,
+      "artifact_id": null,
+      "expires_at": null,
+      "archive": null,
+      "limitations": [
+        "Original hash and crop deferred by owner for these working revisions."
+      ],
+      "next_action": "Use the registered chat panel for two working revisions. Recover original bytes and record hashes and crop when supplied."
+    },
+    {
+      "id": "brothel_4_tier_02",
+      "name": "The Gilded Veil / Established",
+      "category": "establishment",
+      "district": "Market",
+      "reference": {
+        "sheet": "EST-MK",
+        "path": "references/EST-MK.png",
+        "panel": "middle",
+        "sha256": "592cedd509b05cb44e55254331b2459bbf737dd54385df5bff009cbc2780e0c7",
+        "approval": "APPROVED",
+        "sheet_verified": false,
+        "panel_sha256": null,
+        "visual_inspection": false,
+        "inline_sheet_seen": true
+      },
+      "layout": {
+        "lot": "brothel_4",
+        "kind": "brothel",
+        "origin_m": [
+          -34.0,
+          -28.2
+        ],
+        "plot_m": [
+          -3.2,
+          -7.8,
+          7.6,
+          2.8
+        ]
+      },
+      "phase": "INLINE_REFERENCE_AVAILABLE",
+      "owner_approval": "NO_MODEL",
+      "v01": {
+        "source": null,
+        "render": null,
+        "blend": null,
+        "critique": null
+      },
+      "v02": {
+        "source": null,
+        "render": null,
+        "blend": null,
+        "changes": null
+      },
+      "validation": null,
+      "source_commit": null,
+      "run_id": null,
+      "artifact_id": null,
+      "expires_at": null,
+      "archive": null,
+      "limitations": [
+        "Original hash and crop deferred by owner for these working revisions."
+      ],
+      "next_action": "Use the registered chat panel for two working revisions. Recover original bytes and record hashes and crop when supplied."
+    },
+    {
+      "id": "brothel_4_tier_03",
+      "name": "The Gilded Veil / Premier House",
+      "category": "establishment",
+      "district": "Market",
+      "reference": {
+        "sheet": "EST-MK",
+        "path": "references/EST-MK.png",
+        "panel": "right",
+        "sha256": "592cedd509b05cb44e55254331b2459bbf737dd54385df5bff009cbc2780e0c7",
+        "approval": "APPROVED",
+        "sheet_verified": false,
+        "panel_sha256": null,
+        "visual_inspection": false,
+        "inline_sheet_seen": true
+      },
+      "layout": {
+        "lot": "brothel_4",
+        "kind": "brothel",
+        "origin_m": [
+          -34.0,
+          -28.2
+        ],
+        "plot_m": [
+          -3.2,
+          -7.8,
+          7.6,
+          2.8
+        ]
+      },
+      "phase": "INLINE_REFERENCE_AVAILABLE",
+      "owner_approval": "NO_MODEL",
+      "v01": {
+        "source": null,
+        "render": null,
+        "blend": null,
+        "critique": null
+      },
+      "v02": {
+        "source": null,
+        "render": null,
+        "blend": null,
+        "changes": null
+      },
+      "validation": null,
+      "source_commit": null,
+      "run_id": null,
+      "artifact_id": null,
+      "expires_at": null,
+      "archive": null,
+      "limitations": [
+        "Original hash and crop deferred by owner for these working revisions."
+      ],
+      "next_action": "Use the registered chat panel for two working revisions. Recover original bytes and record hashes and crop when supplied."
+    },
+    {
+      "id": "brothel_5_tier_01",
+      "name": "The Violet Salon / Modest Salon",
+      "category": "establishment",
+      "district": "Upper Town",
+      "reference": {
+        "sheet": "EST-UT",
+        "path": "references/EST-UT.png",
+        "panel": "left",
+        "sha256": "515765d0b2512a4a7d613919ed2af731b689f0b121eb10f29b92718255a3af1c",
+        "approval": "APPROVED",
+        "sheet_verified": false,
+        "panel_sha256": null,
+        "visual_inspection": false,
+        "inline_sheet_seen": true
+      },
+      "layout": {
+        "lot": "brothel_5",
+        "kind": "brothel",
+        "origin_m": [
+          20.0,
+          79.8
+        ],
+        "plot_m": [
+          -3.2,
+          -7.8,
+          9.6,
+          2.8
+        ]
+      },
+      "phase": "INLINE_REFERENCE_AVAILABLE",
+      "owner_approval": "NO_MODEL",
+      "v01": {
+        "source": null,
+        "render": null,
+        "blend": null,
+        "critique": null
+      },
+      "v02": {
+        "source": null,
+        "render": null,
+        "blend": null,
+        "changes": null
+      },
+      "validation": null,
+      "source_commit": null,
+      "run_id": null,
+      "artifact_id": null,
+      "expires_at": null,
+      "archive": null,
+      "limitations": [
+        "Original hash and crop deferred by owner for these working revisions."
+      ],
+      "next_action": "Use the registered chat panel for two working revisions. Recover original bytes and record hashes and crop when supplied."
+    },
+    {
+      "id": "brothel_5_tier_02",
+      "name": "The Violet Salon / Established Salon",
+      "category": "establishment",
+      "district": "Upper Town",
+      "reference": {
+        "sheet": "EST-UT",
+        "path": "references/EST-UT.png",
+        "panel": "middle",
+        "sha256": "515765d0b2512a4a7d613919ed2af731b689f0b121eb10f29b92718255a3af1c",
+        "approval": "APPROVED",
+        "sheet_verified": false,
+        "panel_sha256": null,
+        "visual_inspection": false,
+        "inline_sheet_seen": true
+      },
+      "layout": {
+        "lot": "brothel_5",
+        "kind": "brothel",
+        "origin_m": [
+          20.0,
+          79.8
+        ],
+        "plot_m": [
+          -3.2,
+          -7.8,
+          9.6,
+          2.8
+        ]
+      },
+      "phase": "INLINE_REFERENCE_AVAILABLE",
+      "owner_approval": "NO_MODEL",
+      "v01": {
+        "source": null,
+        "render": null,
+        "blend": null,
+        "critique": null
+      },
+      "v02": {
+        "source": null,
+        "render": null,
+        "blend": null,
+        "changes": null
+      },
+      "validation": null,
+      "source_commit": null,
+      "run_id": null,
+      "artifact_id": null,
+      "expires_at": null,
+      "archive": null,
+      "limitations": [
+        "Original hash and crop deferred by owner for these working revisions."
+      ],
+      "next_action": "Use the registered chat panel for two working revisions. Recover original bytes and record hashes and crop when supplied."
+    },
+    {
+      "id": "brothel_5_tier_03",
+      "name": "The Violet Salon / Noble Salon",
+      "category": "establishment",
+      "district": "Upper Town",
+      "reference": {
+        "sheet": "EST-UT",
+        "path": "references/EST-UT.png",
+        "panel": "right",
+        "sha256": "515765d0b2512a4a7d613919ed2af731b689f0b121eb10f29b92718255a3af1c",
+        "approval": "APPROVED",
+        "sheet_verified": false,
+        "panel_sha256": null,
+        "visual_inspection": false,
+        "inline_sheet_seen": true
+      },
+      "layout": {
+        "lot": "brothel_5",
+        "kind": "brothel",
+        "origin_m": [
+          20.0,
+          79.8
+        ],
+        "plot_m": [
+          -3.2,
+          -7.8,
+          9.6,
+          2.8
+        ]
+      },
+      "phase": "INLINE_REFERENCE_AVAILABLE",
+      "owner_approval": "NO_MODEL",
+      "v01": {
+        "source": null,
+        "render": null,
+        "blend": null,
+        "critique": null
+      },
+      "v02": {
+        "source": null,
+        "render": null,
+        "blend": null,
+        "changes": null
+      },
+      "validation": null,
+      "source_commit": null,
+      "run_id": null,
+      "artifact_id": null,
+      "expires_at": null,
+      "archive": null,
+      "limitations": [
+        "Original hash and crop deferred by owner for these working revisions."
+      ],
+      "next_action": "Use the registered chat panel for two working revisions. Recover original bytes and record hashes and crop when supplied."
+    },
+    {
+      "id": "fountain",
+      "name": "Fountain",
+      "category": "prop",
+      "district": "Market",
+      "reference": {
+        "sheet": "DEC-A1",
+        "path": "references/DEC-A1.png",
+        "panel": "A1 / Grand Fountain",
+        "sha256": "d5c5fef766e07d10049bd2db68ab2bafa2048add2fbf5078a7332385d4b61430",
+        "approval": "APPROVED",
+        "sheet_verified": false,
+        "panel_sha256": null,
+        "visual_inspection": false,
+        "inline_sheet_seen": true
+      },
+      "layout": null,
+      "phase": "INLINE_REFERENCE_AVAILABLE",
+      "owner_approval": "NO_MODEL",
+      "v01": {
+        "source": null,
+        "render": null,
+        "blend": null,
+        "critique": null
+      },
+      "v02": {
+        "source": null,
+        "render": null,
+        "blend": null,
+        "changes": null
+      },
+      "validation": null,
+      "source_commit": null,
+      "run_id": null,
+      "artifact_id": null,
+      "expires_at": null,
+      "archive": null,
+      "limitations": [
+        "Original hash and crop deferred by owner for these working revisions.",
+        "Check exact panel location on the sheet before extraction."
+      ],
+      "next_action": "Use the registered chat panel for two working revisions. Recover original bytes and record hashes and crop when supplied."
+    },
+    {
+      "id": "flowering_tree",
+      "name": "Flowering tree",
+      "category": "prop",
+      "district": "Rose Street focus",
+      "reference": {
+        "sheet": "DEC-E1",
+        "path": "references/DEC-E1.png",
+        "panel": "E2 / Flowering Trees",
+        "sha256": "f78233d067a701e8fb4940bf8d280d9dd0016754c6e74c51e374cb3ba55e2c29",
+        "approval": "APPROVED",
+        "sheet_verified": false,
+        "panel_sha256": null,
+        "visual_inspection": false,
+        "inline_sheet_seen": true
+      },
+      "layout": null,
+      "phase": "INLINE_REFERENCE_AVAILABLE",
+      "owner_approval": "NO_MODEL",
+      "v01": {
+        "source": null,
+        "render": null,
+        "blend": null,
+        "critique": null
+      },
+      "v02": {
+        "source": null,
+        "render": null,
+        "blend": null,
+        "changes": null
+      },
+      "validation": null,
+      "source_commit": null,
+      "run_id": null,
+      "artifact_id": null,
+      "expires_at": null,
+      "archive": null,
+      "limitations": [
+        "Original hash and crop deferred by owner for these working revisions.",
+        "Check exact panel location on the sheet before extraction."
+      ],
+      "next_action": "Use the registered chat panel for two working revisions. Recover original bytes and record hashes and crop when supplied."
+    },
+    {
+      "id": "street_lamp",
+      "name": "Street lamp",
+      "category": "prop",
+      "district": "Town",
+      "reference": {
+        "sheet": "DEC-A2",
+        "path": "references/DEC-A2.png",
+        "panel": "A2-1 / Street Lamps",
+        "sha256": "7cc459bb7f7e07fcf03eb2e59e772d760989e19ac9c7ac185f8744eb1beb5215",
+        "approval": "APPROVED",
+        "sheet_verified": false,
+        "panel_sha256": null,
+        "visual_inspection": false,
+        "inline_sheet_seen": true
+      },
+      "layout": null,
+      "phase": "INLINE_REFERENCE_AVAILABLE",
+      "owner_approval": "NO_MODEL",
+      "v01": {
+        "source": null,
+        "render": null,
+        "blend": null,
+        "critique": null
+      },
+      "v02": {
+        "source": null,
+        "render": null,
+        "blend": null,
+        "changes": null
+      },
+      "validation": null,
+      "source_commit": null,
+      "run_id": null,
+      "artifact_id": null,
+      "expires_at": null,
+      "archive": null,
+      "limitations": [
+        "Original hash and crop deferred by owner for these working revisions.",
+        "Check exact panel location on the sheet before extraction."
+      ],
+      "next_action": "Use the registered chat panel for two working revisions. Recover original bytes and record hashes and crop when supplied."
+    },
+    {
+      "id": "DEC-A1",
+      "name": "Fountains, empty pavilion, statues",
+      "category": "set",
+      "district": "Multiple",
+      "reference": {
+        "sheet": "DEC-A1",
+        "path": "references/DEC-A1.png",
+        "panel": "A1–A5",
+        "sha256": "d5c5fef766e07d10049bd2db68ab2bafa2048add2fbf5078a7332385d4b61430",
+        "approval": "APPROVED",
+        "sheet_verified": false,
+        "panel_sha256": null,
+        "visual_inspection": false,
+        "inline_sheet_seen": true
+      },
+      "layout": null,
+      "phase": "SET_INVENTORY",
+      "owner_approval": "NO_MODEL",
+      "v01": {
+        "source": null,
+        "render": null,
+        "blend": null,
+        "critique": null
+      },
+      "v02": {
+        "source": null,
+        "render": null,
+        "blend": null,
+        "changes": null
+      },
+      "validation": null,
+      "source_commit": null,
+      "run_id": null,
+      "artifact_id": null,
+      "expires_at": null,
+      "archive": null,
+      "limitations": [
+        "Original sheet unavailable. No model or render attempted.",
+        "Inventory only. Resolve individual panels separately. Do not duplicate pilots."
+      ],
+      "next_action": "Recover original board and reconcile individual items with the manifest and register."
+    },
+    {
+      "id": "DEC-A2",
+      "name": "Lamps, benches, planters, pergola, fences",
+      "category": "set",
+      "district": "Multiple",
+      "reference": {
+        "sheet": "DEC-A2",
+        "path": "references/DEC-A2.png",
+        "panel": "A2-1–A2-5",
+        "sha256": "7cc459bb7f7e07fcf03eb2e59e772d760989e19ac9c7ac185f8744eb1beb5215",
+        "approval": "APPROVED",
+        "sheet_verified": false,
+        "panel_sha256": null,
+        "visual_inspection": false,
+        "inline_sheet_seen": true
+      },
+      "layout": null,
+      "phase": "SET_INVENTORY",
+      "owner_approval": "NO_MODEL",
+      "v01": {
+        "source": null,
+        "render": null,
+        "blend": null,
+        "critique": null
+      },
+      "v02": {
+        "source": null,
+        "render": null,
+        "blend": null,
+        "changes": null
+      },
+      "validation": null,
+      "source_commit": null,
+      "run_id": null,
+      "artifact_id": null,
+      "expires_at": null,
+      "archive": null,
+      "limitations": [
+        "Original sheet unavailable. No model or render attempted.",
+        "Inventory only. Resolve individual panels separately. Do not duplicate pilots."
+      ],
+      "next_action": "Recover original board and reconcile individual items with the manifest and register."
+    },
+    {
+      "id": "DEC-B",
+      "name": "Market and utility props",
+      "category": "set",
+      "district": "Multiple",
+      "reference": {
+        "sheet": "DEC-B",
+        "path": "references/DEC-B.png",
+        "panel": "B1–B5",
+        "sha256": "97a8fc023d208e9744aa4b4a4554c4c2a26670cb34d1feb90a87d64cad248ed5",
+        "approval": "APPROVED",
+        "sheet_verified": false,
+        "panel_sha256": null,
+        "visual_inspection": false,
+        "inline_sheet_seen": true
+      },
+      "layout": null,
+      "phase": "SET_INVENTORY",
+      "owner_approval": "NO_MODEL",
+      "v01": {
+        "source": null,
+        "render": null,
+        "blend": null,
+        "critique": null
+      },
+      "v02": {
+        "source": null,
+        "render": null,
+        "blend": null,
+        "changes": null
+      },
+      "validation": null,
+      "source_commit": null,
+      "run_id": null,
+      "artifact_id": null,
+      "expires_at": null,
+      "archive": null,
+      "limitations": [
+        "Original sheet unavailable. No model or render attempted.",
+        "Inventory only. Resolve individual panels separately. Do not duplicate pilots."
+      ],
+      "next_action": "Recover original board and reconcile individual items with the manifest and register."
+    },
+    {
+      "id": "DEC-C",
+      "name": "Harbour infrastructure and cargo",
+      "category": "set",
+      "district": "Multiple",
+      "reference": {
+        "sheet": "DEC-C",
+        "path": "references/DEC-C.png",
+        "panel": "C1–C5",
+        "sha256": "e1faeec2a140351e814c0e559d558511e1563bde1e2c9fd88c88c2f383671a4b",
+        "approval": "APPROVED",
+        "sheet_verified": false,
+        "panel_sha256": null,
+        "visual_inspection": false,
+        "inline_sheet_seen": true
+      },
+      "layout": null,
+      "phase": "SET_INVENTORY",
+      "owner_approval": "NO_MODEL",
+      "v01": {
+        "source": null,
+        "render": null,
+        "blend": null,
+        "critique": null
+      },
+      "v02": {
+        "source": null,
+        "render": null,
+        "blend": null,
+        "changes": null
+      },
+      "validation": null,
+      "source_commit": null,
+      "run_id": null,
+      "artifact_id": null,
+      "expires_at": null,
+      "archive": null,
+      "limitations": [
+        "Original sheet unavailable. No model or render attempted.",
+        "Inventory only. Resolve individual panels separately. Do not duplicate pilots."
+      ],
+      "next_action": "Recover original board and reconcile individual items with the manifest and register."
+    },
+    {
+      "id": "DEC-D",
+      "name": "Fortifications and structures, subject to layout and LOT-B gate precedence",
+      "category": "set",
+      "district": "Multiple",
+      "reference": {
+        "sheet": "DEC-D",
+        "path": "references/DEC-D.png",
+        "panel": "D1–D5 except D2 for the interactive gate",
+        "sha256": "876947dd86c65f55124e006e0cd6ec24379032eccdb3912b05f87f735065f50d",
+        "approval": "APPROVED",
+        "sheet_verified": false,
+        "panel_sha256": null,
+        "visual_inspection": false,
+        "inline_sheet_seen": true
+      },
+      "layout": null,
+      "phase": "SET_INVENTORY",
+      "owner_approval": "NO_MODEL",
+      "v01": {
+        "source": null,
+        "render": null,
+        "blend": null,
+        "critique": null
+      },
+      "v02": {
+        "source": null,
+        "render": null,
+        "blend": null,
+        "changes": null
+      },
+      "validation": null,
+      "source_commit": null,
+      "run_id": null,
+      "artifact_id": null,
+      "expires_at": null,
+      "archive": null,
+      "limitations": [
+        "Original sheet unavailable. No model or render attempted.",
+        "Inventory only. Resolve individual panels separately. Do not duplicate pilots."
+      ],
+      "next_action": "Recover original board and reconcile individual items with the manifest and register."
+    },
+    {
+      "id": "DEC-E1",
+      "name": "Vegetation",
+      "category": "set",
+      "district": "Multiple",
+      "reference": {
+        "sheet": "DEC-E1",
+        "path": "references/DEC-E1.png",
+        "panel": "E1–E5",
+        "sha256": "f78233d067a701e8fb4940bf8d280d9dd0016754c6e74c51e374cb3ba55e2c29",
+        "approval": "APPROVED",
+        "sheet_verified": false,
+        "panel_sha256": null,
+        "visual_inspection": false,
+        "inline_sheet_seen": true
+      },
+      "layout": null,
+      "phase": "SET_INVENTORY",
+      "owner_approval": "NO_MODEL",
+      "v01": {
+        "source": null,
+        "render": null,
+        "blend": null,
+        "critique": null
+      },
+      "v02": {
+        "source": null,
+        "render": null,
+        "blend": null,
+        "changes": null
+      },
+      "validation": null,
+      "source_commit": null,
+      "run_id": null,
+      "artifact_id": null,
+      "expires_at": null,
+      "archive": null,
+      "limitations": [
+        "Original sheet unavailable. No model or render attempted.",
+        "Inventory only. Resolve individual panels separately. Do not duplicate pilots."
+      ],
+      "next_action": "Recover original board and reconcile individual items with the manifest and register."
+    },
+    {
+      "id": "DEC-F",
+      "name": "Surfaces and terrain",
+      "category": "set",
+      "district": "Multiple",
+      "reference": {
+        "sheet": "DEC-F",
+        "path": "references/DEC-F.png",
+        "panel": "F1–F5",
+        "sha256": "5de83d9c08284c55b9cf220c7889aa7c4db289fd356ef195ec5df00159a0e6d7",
+        "approval": "APPROVED",
+        "sheet_verified": false,
+        "panel_sha256": null,
+        "visual_inspection": false,
+        "inline_sheet_seen": true
+      },
+      "layout": null,
+      "phase": "SET_INVENTORY",
+      "owner_approval": "NO_MODEL",
+      "v01": {
+        "source": null,
+        "render": null,
+        "blend": null,
+        "critique": null
+      },
+      "v02": {
+        "source": null,
+        "render": null,
+        "blend": null,
+        "changes": null
+      },
+      "validation": null,
+      "source_commit": null,
+      "run_id": null,
+      "artifact_id": null,
+      "expires_at": null,
+      "archive": null,
+      "limitations": [
+        "Original sheet unavailable. No model or render attempted.",
+        "Inventory only. Resolve individual panels separately. Do not duplicate pilots."
+      ],
+      "next_action": "Recover original board and reconcile individual items with the manifest and register."
+    }
+  ],
+  "component_test": {
+    "status": "PENDING_OWNER_REVIEW",
+    "scope": "Standalone component tests only. No building identity or reference.",
+    "v01": {
+      "source_commit": "1080bf48f2d768a3e2bc630eb52d059195527f4d",
+      "path": "verified01/",
+      "critique": "Thin flower strip and hardware. Glazing dominates.",
+      "validation": {
+        "status": "PENDING_OWNER_REVIEW",
+        "purpose": "Component tests only",
+        "revision": "v0.1",
+        "blender": "4.5.17 LTS",
+        "objects": 233,
+        "samples": 8,
+        "denoise": true,
+        "engine": "CYCLES",
+        "device": "CPU",
+        "camera": "ORTHO",
+        "color": "AgX",
+        "camera_deg": [
+          60.0,
+          0.0,
+          45.0
+        ],
+        "sun_deg": [
+          40.0,
+          0.0,
+          -35.0
+        ],
+        "solid_bbox": [
+          48,
+          48,
+          557,
+          240
+        ],
+        "runtime_size": [
+          368,
+          144
+        ],
+        "runtime_anchor": [
+          152.6,
+          104.85
+        ],
+        "decoded_runtime_bytes": 211968,
+        "sha256": {
+          "bench.blend": "fcd7bd030c5d9c7b6745441b5e0d12eaed295b52f6bb82bbb0549cc74b1a9fb2",
+          "bench.png": "a71e34278729db0ce567be7bc63f38343334dcd58f4f807a091b7f586945461c",
+          "bench.json": "5709f3e877a0fba69ec46283083106df234c594932677aecab8eafb82f8b0223",
+          "report.json": "be4f2c8392858fa69fb9d220a0afa9286d0e29a97549b9472449fcb331b1e42a",
+          "zoom_100.png": "0a9d2542e8b0016faf7858d20edc9ac31b58783799a4c5d02e777709dd0081b3",
+          "zoom_50.png": "ce0eeea40f436c39a5625959334ac4772790560ee4f1d7eba33f2a8f2ce4f0c2",
+          "zoom_25.png": "57e949483c93ab0763868bc199cf90f4addebcefb90388c3ff54ef3b80eed25b"
+        }
+      }
+    },
+    "v02": {
+      "source_commit": "a020ab6e6d58c74d20784fef749f253f4be4839d",
+      "path": "verified02/",
+      "changes": "Scroll hinges, drop pull, trailing blooms, deeper posts, additional mullions and pier relief.",
+      "run_id": 51206252129,
+      "artifact_id": 17608898783,
+      "expires_at": "2027-01-22T00:16:18Z",
+      "zip_sha256": "39647b94de7ddbfc26152dc17c679e19b5132be96e07d63f49e480a66589bf52",
+      "validation": {
+        "status": "PENDING_OWNER_REVIEW",
+        "purpose": "Component tests only",
+        "revision": "v0.2",
+        "blender": "4.5.17 LTS",
+        "objects": 306,
+        "samples": 24,
+        "denoise": true,
+        "engine": "CYCLES",
+        "device": "CPU",
+        "camera": "ORTHO",
+        "color": "AgX",
+        "camera_deg": [
+          60.0,
+          0.0,
+          45.0
+        ],
+        "sun_deg": [
+          40.0,
+          0.0,
+          -35.0
+        ],
+        "solid_bbox": [
+          49,
+          48,
+          558,
+          240
+        ],
+        "runtime_size": [
+          368,
+          144
+        ],
+        "runtime_anchor": [
+          152.6,
+          104.85
+        ],
+        "decoded_runtime_bytes": 211968,
+        "sha256": {
+          "bench.blend": "ad36a0733e200a592fe165d5ea64d5e972b724d55289b09cbce99242d391dcc0",
+          "bench.png": "de513e6fb5c81ac694739f90133f9cdafec421bf580a8230b42653409968d815",
+          "bench.json": "5709f3e877a0fba69ec46283083106df234c594932677aecab8eafb82f8b0223",
+          "report.json": "4833dbca8c616ce3c91b4a2ee088f7591a3b0ca24652028c092dc8888d998822",
+          "zoom_100.png": "2ac37eeb69b2651506a611a50c6e6ed287b74322436e9d78535dc11cac76b6a7",
+          "zoom_50.png": "5a2f12aeaf873c5c7a9ca6b1e53ebbf3b9cf2d603df65d5292ebec7b04e3ec4d",
+          "zoom_25.png": "c405ba9bb565e69098d47afd03458ffed63c954796cedc54def1330a37b2207a"
+        }
+      }
+    },
+    "limitations": "No plot, aura or gameplay tests. Fine hardware disappears at minimum zoom."
+  }
+}

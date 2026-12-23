@@ -14,3 +14,11 @@ No integration, master changes, live resources, layout changes, gameplay edits,
 history rewrite or paid services. Ordinary gates resume outside this task.
 
 Inspected base: 52e27aa9ed9fd6a2c7bcf13a9055cc1817f59eb2.
+
+## Owner clarification during the batch
+
+Martin explicitly authorized the use of the exact panels visible in chat for
+working v0.1 and v0.2 revisions, with original file hashes and separate crops
+deferred until the original bytes arrive. Preserve the registered source and
+panel, track outstanding verification and do not infer missing panels. This
+does not authorize final approval, substitutions or integration.
