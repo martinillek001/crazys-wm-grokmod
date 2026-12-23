@@ -1,6 +1,16 @@
 # Velvet Crown | Overnight review
 
-**OWNER_REVIEW_IN_PROGRESS** · 54 building candidates and three prop pilots · 145 working revisions
+**OWNER_REVIEW_IN_PROGRESS** · 54 building candidates and three prop pilots · 146 working revisions
+
+## Broken Silk III · v0.4 · PENDING_OWNER_REVIEW
+
+[Awning comparison](/workspace/Review_11/Markyza.jpg) · [Registered panel](/workspace/Review_11/Srovnani.jpg) · [All tiers](/workspace/Review_11/Urovne.jpg) · [Interactive review](/workspace/Review_11/Velvet_Crown.html) · [Source and masters](/workspace/Velvet_Crown_11.zip)
+
+| Model | Runtime px | Local source | Changes and review points |
+|---|---|---|---|
+| [brothel_2_tier_03](/workspace/Review_11/brothel_2_tier_03.jpg) | 560 × 408 | `e29c9a5` | Matched the upper side awning to the plum canvas on the approved Broken Silk II. Preserved all geometry and all other materials. Sash count 14 → 14. The front awning retains its wine fabric, as on Tier II. |
+
+The saved Blender 4.5.17 LTS scene passed geometry and material comparison with v0.3. Verified Cycles CPU at 24 samples, both ownership overlays and three runtime preview sizes. Await owner review. Placement and production remain separate. The flowering tree and two additional lamps remain deferred.
 
 ## Broken Silk and Blue Anchor · v0.3 · REVIEWED
 

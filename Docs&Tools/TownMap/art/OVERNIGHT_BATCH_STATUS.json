@@ -8030,8 +8030,8 @@
           2.8
         ]
       },
-      "phase": "REVISION_REQUESTED",
-      "owner_approval": "REVISION_REQUESTED",
+      "phase": "PENDING_OWNER_REVIEW",
+      "owner_approval": "PENDING_OWNER_REVIEW",
       "v01": {
         "source": "batch/render.py",
         "render": "/workspace/staging/brothel_2_tier_03/v01/brothel_2_tier_03.png",
@@ -8158,18 +8158,18 @@
         "archive": "/workspace/Velvet_Crown_Complete.zip#staging/brothel_2_tier_03/",
         "review_point": "The upper lanterns and projecting pediment crowd the central window."
       },
-      "validation": "Local Blender 4.5.17 LTS saved scene reopened. Verified Cycles CPU at 24 samples, AgX, camera and sun, bounds, anchor, RGBA and three runtime sizes. Inspected full and reduced previews. Gold and blue overlays verified in the same frame and at the same anchor.",
-      "source_commit": "07605088c3b1a861caecc2dba6348f174e54e3b6",
+      "validation": "Local Blender 4.5.17 LTS saved scene reopened. Verified Cycles CPU at 24 samples, AgX, camera and sun, bounds, anchor, RGBA and three runtime sizes. Inspected full and reduced previews. Verified the Tier II canvas match, unchanged geometry and both overlay anchors.",
+      "source_commit": "e29c9a556271b003ca7b436cceb40afef538395e",
       "run_id": null,
       "artifact_id": null,
       "expires_at": null,
-      "archive": "/workspace/Velvet_Crown_10.zip#staging/brothel_2_tier_03/v03/",
+      "archive": "/workspace/Velvet_Crown_11.zip#staging/brothel_2_tier_03/v04/",
       "limitations": [
-        "The green upper awning remains distinct from the new roof.",
+        "The front awning retains its wine fabric, as on Tier II.",
         "No in-game placement or occlusion test."
       ],
-      "next_action": "Change only the green upper side awning to the Tier II purple.",
-      "comparison": "/workspace/Review_10/brothel_2_tier_03.jpg",
+      "next_action": "Wait for Martin to review v0.4. No further work on the queue until the next authorization.",
+      "comparison": "/workspace/Review_11/brothel_2_tier_03.jpg",
       "order": 45,
       "v03": {
         "source": "batch/render.py",
@@ -8254,6 +8254,87 @@
           "scope": "Working design v0.3",
           "status": "REVISION_REQUESTED",
           "evidence": "Change only the green upper side awning to the Tier II purple."
+        },
+        "comparison": "/workspace/Review_10/brothel_2_tier_03.jpg",
+        "archive": "/workspace/Velvet_Crown_10.zip#staging/brothel_2_tier_03/v03/",
+        "review_point": "The green upper awning remains distinct from the new roof."
+      },
+      "v04": {
+        "source": "batch/render.py",
+        "source_commit": "e29c9a556271b003ca7b436cceb40afef538395e",
+        "render": "/workspace/staging/brothel_2_tier_03/v04/brothel_2_tier_03.png",
+        "blend": "/workspace/staging/brothel_2_tier_03/v04/brothel_2_tier_03.blend",
+        "validation": "/workspace/staging/brothel_2_tier_03/v04/validation.json",
+        "runtime_px": [
+          560,
+          408
+        ],
+        "bytes_rgba": 913920,
+        "anchor": [
+          201.5,
+          247.35
+        ],
+        "full_px": [
+          1120,
+          816
+        ],
+        "full_anchor": [
+          403.0,
+          494.7
+        ],
+        "sha256": {
+          "aura_free.png": "925c1b7185440d53aaaddea71ebe4929ee45b8c1bd1e5d30343f9507fd92cdac",
+          "aura_owned.png": "579f1e237440c5819fdbc9a2779f4ec7411053b3e756f23053cc129e570b88d7",
+          "brothel_2_tier_03.blend": "385fa29f2ce80dad3f4c25031f8aecf6d06691c992d42a9384e1b1c72d13da93",
+          "brothel_2_tier_03.json": "2e73ff8380d228329c5766adb58eb190a73d1ab0b820ef53c9ef905e2f29c0bf",
+          "brothel_2_tier_03.png": "96816714ad11767158f5f5a4ad1ac16f8604b24eea9f8244c216e39fa42573f1",
+          "zoom_100.png": "0fc274f84d01af249e30f14e3e18d2c848cbcae9e5fbb02c02f86dbc77a48c28",
+          "zoom_25.png": "296d1e5d4d916d85f3d8f74343538db748c0908df46e77c30038b2b0b46e75c5",
+          "zoom_50.png": "822986623001c26140d45afda566642fbbd7ffe0f7d114079d9d394df792d7e6"
+        },
+        "scene_audit": "/workspace/staging/brothel_2_tier_03/v04/scene_audit.json",
+        "reopened": true,
+        "changes": "Matched the upper side awning to the plum canvas on the approved Broken Silk II. Preserved all geometry and all other materials.",
+        "owner_approval": "PENDING_OWNER_REVIEW",
+        "samples": 24,
+        "window_audit": "/workspace/staging/brothel_2_tier_03/v04/window_audit.json",
+        "plot_audit": "/workspace/staging/brothel_2_tier_03/v04/plot_audit.json",
+        "material_audit": "/workspace/staging/brothel_2_tier_03/v04/material_audit.json",
+        "auras": {
+          "owned": {
+            "samples": 24,
+            "bounds": [
+              55,
+              432,
+              763,
+              744
+            ],
+            "anchor_px": [
+              403.0,
+              494.7
+            ],
+            "size": [
+              1120,
+              816
+            ]
+          },
+          "free": {
+            "samples": 24,
+            "bounds": [
+              54,
+              463,
+              763,
+              744
+            ],
+            "anchor_px": [
+              403.0,
+              494.7
+            ],
+            "size": [
+              1120,
+              816
+            ]
+          }
         }
       }
     },
@@ -10787,7 +10868,7 @@
   "gallery": "/workspace/Review/Velvet_Crown.html",
   "contact": "/workspace/Review/Contact.jpg",
   "archive_zip": "/workspace/Velvet_Crown_Complete.zip",
-  "working_revisions": 145,
+  "working_revisions": 146,
   "approved_new_assets": 55,
   "integrated_new_assets": 0,
   "approved_working_designs": [
@@ -10854,14 +10935,19 @@
     ],
     "revision": "v04",
     "gate": "Present Broken Silk III and await owner review.",
-    "status": "REVISION_REQUESTED",
+    "status": "PENDING_OWNER_REVIEW",
     "deferred_revisions": [
       "flowering_tree"
     ],
     "deferred_new_props": [
       "DEC-A2 A2-1 single post lantern",
       "DEC-A2 A2-1 wall-mounted lantern"
-    ]
+    ],
+    "tier_comparison": "/workspace/Review_11/Urovne.jpg",
+    "awning_comparison": "/workspace/Review_11/Markyza.jpg",
+    "gallery": "/workspace/Review_11/Velvet_Crown.html",
+    "comparison": "/workspace/Review_11/Srovnani.jpg",
+    "archive": "/workspace/Velvet_Crown_11.zip"
   },
   "review_history": [
     {
