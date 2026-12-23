@@ -1,0 +1,502 @@
+# Velvet Crown | Overnight review
+
+**PENDING_OWNER_REVIEW** · 54 building candidates and three prop pilots · 114 working revisions
+
+[Gallery](/workspace/Review/Velvet_Crown.html) · [Contact sheet](/workspace/Review/Contact.jpg) · [Ownership overlays](/workspace/Review/Auras.jpg) · [Ledger](OVERNIGHT_BATCH_STATUS.json)
+
+Review images are in the private Cloud workspace and the owner package. Use the packaged report for portable links.
+
+## Owner decisions
+
+Open the self-contained HTML in a browser. Select a model, compare the registered
+panel with the two renders, then inspect the three runtime scales. The gallery
+uses compressed previews. The complete package contains the full RGBA PNGs and
+the original extracted panel bytes. Click a preview for a larger view.
+
+Choose **Schvaluji v0.2** to accept the second working design, **Preferuji v0.1**
+to prefer the first or **Chci úpravu** to request a change. Leave unresolved
+items blank. Add a note as needed. Export via **Stáhnout rozhodnutí** and return
+the JSON, or send individual IDs and verdicts. The page makes no network writes
+and no changes to the approval register. Local browser storage depends on the
+browser and file location. Export the decisions before moving the HTML file.
+
+Please review the new blue flag and gold house symbol on **player_house**
+separately. Also check the angular guardian sculptures, regular window lighting,
+the visibility of the workshop tools and how well the establishment levels
+separate at quarter scale. The full set uses a fixed isometric camera. The
+reference panels include different viewing angles and artwork detail.
+
+## Scope and technical review
+
+All attempted assets below have both v0.1 and v0.2. None are blocked. The
+already approved Golden Rose I and Temple were excluded. The other decoration
+sets remain reference inventory. All new images are working renders. There are
+no new production approvals, engine changes, map edits or live exports.
+
+- Verified the restored 99,680,674-byte reference ZIP, 31 sheet digests and 57 panel identities and checksums. The registered panels remain outside public Git.
+- Reopened all 114 .blend files in Blender 4.5.17 LTS. Verified Cycles CPU, AgX, 8 and 16 samples, camera 60°/0°/45°, sun 40°/0°/−35°, plot meshes where assigned, 40 px/m master, 20 px/m runtime, RGBA transparency, opaque bounds, anchors and checksums. All runtime images fit 2048². The houses fit 512².
+- Inspected both revisions and the v0.2 scale previews. Fine props and heraldry can merge at 25%. Check placement, depth, occlusion, empty rival plots and wall seams in a separate map test before integration. Decorative models use test archetypes without fixed placement.
+- Inspected 42 Standard-color overlay passes at 24 samples, two per eligible v0.2 model. Overlay and sprite use the same orthographic camera, anchor and dimensions. Corrected the original last-pass color metadata in staging by reopening the saved scenes.
+- Decoded RGBA for all new v0.2 interactive variants is 30.85 MB plus 46.09 MB for both sets of overlays. Loading all 76.94 MB at once would exceed the approximate 60 MB lot budget before adding the two approved assets. Measure the active tier and state set before integration. Houses use 11.09 MB and props 0.82 MB separately. Figures exclude mipmaps and engine overhead.
+- Local candidate files are under /workspace/staging/{id}/{v01,v02}/. The archive uses the same relative structure. Blender files use editable part meshes. Objects within a part can contain disconnected islands. The saved .blend uses a relative render path. Work on a copy or select a fresh output before rendering.
+- Each revision has validation.json, scene_audit.json, metadata, a log, master PNG, .blend and three runtime images. Exact source commits, CI IDs, artifact expirations and digests are recorded in the ledger. source/ contains the batch scripts and version snapshots. The standalone component study is under bench/ in the complete package.
+
+## Attempted and completed v0.2 candidates in production order
+
+Each title opens the corresponding comparison sheet. Sizes are runtime pixels.
+
+### 01 · [Townhouse](/workspace/Review/comparisons/R1.jpg)
+
+`R1` · Rose Street · HOUSE-R / R1 / Townhouse · 352 × 272 px · QA passed
+
+- **v0.1** Thin isolated vine, empty bench corner and large bright panes.
+- **v0.2** Cascading roses, side pots, divided panes, quoins and entry steps.
+- **Review** The dormer reads as a dark cap. Roses simplify to dots at quarter scale.
+
+### 02 · [Noble Villa](/workspace/Review/comparisons/U1.jpg)
+
+`U1` · Upper Town · HOUSE-U / U1 / Noble Villa · 416 × 304 px · QA passed
+
+- **v0.1** Blank wall above the portal and an abrupt end to the garden.
+- **v0.2** Added an arched flower window, corner stonework and a return hedge.
+- **Review** The clipped hedge and narrow cypress look stiff.
+
+### 03 · [Arcaded House](/workspace/Review/comparisons/M2.jpg)
+
+`M2` · Market · HOUSE-M / M2 / Arcaded House · 400 × 304 px · QA passed
+
+- **v0.1** The deep arcade hides the entrance and its side wall is blank.
+- **v0.2** Lit the door, glazed the return and added a paved plinth, bracing and stock.
+- **Review** The columns still hide part of the central door. Fine arches fade at quarter scale.
+
+### 04 · [Add-on House](/workspace/Review/comparisons/L4.jpg)
+
+`L4` · Lower Town · HOUSE-L / L4 / Add-on House · 344 × 256 px · QA passed
+
+- **v0.1** Bare gable, shadowed entry and unsupported lean-to edge.
+- **v0.2** Added upright posts, patching, side windows, a barrel and two lanterns.
+- **Review** The door is still recessed and the patched roof looks orderly.
+
+### 05 · [Warehouse House](/workspace/Review/comparisons/H4.jpg)
+
+`H4` · Harbour · HOUSE-H / H4 / Warehouse House · 432 × 296 px · QA passed
+
+- **v0.1** The crane ends in a thread. Bare timber dominates the door and side.
+- **v0.2** Added a curved hook, blue boards, cargo, service door and a striped shelter.
+- **Review** The thin hook fades at quarter scale. The broad slate roof dominates.
+
+### 06 · [Street House](/workspace/Review/comparisons/R2.jpg)
+
+`R2` · Rose Street · HOUSE-R / R2 / Street House · 336 × 272 px · QA passed
+
+- **v0.1** The striped canopy dominates a bare side facade.
+- **v0.2** Wraparound rose course, bench, upper piers and a planter.
+- **Review** The canopy still shadows the door. The floral strip merges when small.
+
+### 07 · [City House](/workspace/Review/comparisons/R3.jpg)
+
+`R3` · Rose Street · HOUSE-R / R3 / City House · 384 × 296 px · QA passed
+
+- **v0.1** Tall unsupported bay and a blank wall below it.
+- **v0.2** Added a deep rose bed, mouldings, side furnishings and flowers along the bay.
+- **Review** Dark balcony rails obscure the bottom edge of one window.
+
+### 08 · [Terrace House](/workspace/Review/comparisons/R4.jpg)
+
+`R4` · Rose Street · HOUSE-R / R4 / Terrace House · 384 × 288 px · QA passed
+
+- **v0.1** Arcade is sterile and the terrace furniture disappears.
+- **v0.2** Wisteria, benches, extra lanterns and a gable cornice.
+- **Review** Wisteria reads as a single stripe and the terrace is tight.
+
+### 09 · [Corner House](/workspace/Review/comparisons/R5.jpg)
+
+`R5` · Rose Street · HOUSE-R / R5 / Corner House · 392 × 288 px · QA passed
+
+- **v0.1** Roof and bay look too similar to R3.
+- **v0.2** Added a projecting pediment and a second trail of flowers at the corner.
+- **Review** The two dormers compete with the bay crown.
+
+### 10 · [Town Residence](/workspace/Review/comparisons/U2.jpg)
+
+`U2` · Upper Town · HOUSE-U / U2 / Town Residence · 416 × 304 px · QA passed
+
+- **v0.1** Balcony and pediment seem detached, garden missing.
+- **v0.2** Linked them with slender columns and added a hedge, piers and cypresses.
+- **Review** Window spacing is regular and the balustrade fades at a distance.
+
+### 11 · [Garden House](/workspace/Review/comparisons/U3.jpg)
+
+`U3` · Upper Town · HOUSE-U / U3 / Garden House · 392 × 312 px · QA passed
+
+- **v0.1** The tiny isolated fountain lacks a garden setting.
+- **v0.2** Water jets, curved hedge, hanging wisteria and a long garden border.
+- **Review** The basin occupies much of the approach. Check clearance in the map.
+
+### 12 · [City Mansion](/workspace/Review/comparisons/U4.jpg)
+
+`U4` · Upper Town · HOUSE-U / U4 / City Mansion · 424 × 304 px · QA passed
+
+- **v0.1** Unsupported turret and exposed side wall make this read like R5.
+- **v0.2** Paired supports below the bay, white flowers, corner blocks and evergreens.
+- **Review** The dormer sits directly behind the turret from this camera.
+
+### 13 · [Grand Estate](/workspace/Review/comparisons/U5.jpg)
+
+`U5` · Upper Town · HOUSE-U / U5 / Grand Estate · 400 × 312 px · QA passed
+
+- **v0.1** Entrance stairs lack the stone guardian pair.
+- **v0.2** Sculpted paired lions on tall plinths, new lanterns and a planted return.
+- **Review** The lion forms need finer carving. They read as plinths at small sizes.
+
+### 14 · [Small Shop](/workspace/Review/comparisons/M1.jpg)
+
+`M1` · Market · HOUSE-M / M1 / Small Shop · 336 × 272 px · QA passed
+
+- **v0.1** Plain square shop front, sparse below the awning.
+- **v0.2** Added a produce rack, barrel, gable timbers and another lamp.
+- **Review** Bright glazing competes with the red canopy.
+
+### 15 · [Bakery](/workspace/Review/comparisons/M3.jpg)
+
+`M3` · Market · HOUSE-M / M3 / Bakery · 352 × 264 px · QA passed
+
+- **v0.1** Shallow oven reads like a lamp, no attic detail.
+- **v0.2** Added stacked fuel, second flue and flowered loft window.
+- **Review** Bread is repetitive and firewood partly hides the oven glow.
+
+### 16 · [Tavern House](/workspace/Review/comparisons/M4.jpg)
+
+`M4` · Market · HOUSE-M / M4 / Tavern House · 352 × 288 px · QA passed
+
+- **v0.1** Single table under a plain parasol, no garden detail.
+- **v0.2** Added stools, bench, planters and a climbing vine.
+- **Review** The table is small and the parasol is nearly flat.
+
+### 17 · [Corner House](/workspace/Review/comparisons/M5.jpg)
+
+`M5` · Market · HOUSE-M / M5 / Corner House · 392 × 288 px · QA passed
+
+- **v0.1** Green canopy ends too abruptly at the corner.
+- **v0.2** Turned the canopy onto the front with a second awning, planter and gold trim.
+- **Review** The bay cap is angular. Green cloth carries most of the identity.
+
+### 18 · [Covered Stall House](/workspace/Review/comparisons/M6.jpg)
+
+`M6` · Market · HOUSE-M / M6 / Covered Stall House · 384 × 288 px · QA passed
+
+- **v0.1** Dark narrow stall, no hanging produce.
+- **v0.2** Added a side display, canopy, light and suspended clusters.
+- **Review** The merchandise is dark beneath the projection.
+
+### 19 · [Worker’s House](/workspace/Review/comparisons/L1.jpg)
+
+`L1` · Lower Town · HOUSE-L / L1 / Worker’s House · 248 × 200 px · QA passed
+
+- **v0.1** Thin overhang and clean foundation look too new.
+- **v0.2** Added canopy posts, rough base courses and sparse ivy.
+- **Review** The front door has low contrast under its awning.
+
+### 20 · [Tenement House](/workspace/Review/comparisons/L2.jpg)
+
+`L2` · Lower Town · HOUSE-L / L2 / Tenement House · 360 × 272 px · QA passed
+
+- **v0.1** Upper storey needs bracing. Entry wall feels empty.
+- **v0.2** Timber uprights, balcony posts, lower sash and a lamp.
+- **Review** Laundry flattens against the front rail.
+
+### 21 · [Old Townhouse](/workspace/Review/comparisons/L3.jpg)
+
+`L3` · Lower Town · HOUSE-L / L3 / Old Townhouse · 328 × 264 px · QA passed
+
+- **v0.1** Too little stone, empty foot of the facade.
+- **v0.2** Exposed corner stones, low masonry, a bench and a short vine.
+- **Review** Regular stonework makes the house look recently repaired.
+
+### 22 · [Town Block](/workspace/Review/comparisons/L5.jpg)
+
+`L5` · Lower Town · HOUSE-L / L5 / Town Block · 408 × 304 px · QA passed
+
+- **v0.1** Large bare side elevation weakens the crowded tenement read.
+- **v0.2** Added side balcony, hanging wash, extra glazing and porch supports.
+- **Review** The upper extension intersects the lower roof and needs cleaner flashing.
+
+### 23 · [Fisherman’s House](/workspace/Review/comparisons/H1.jpg)
+
+`H1` · Harbour · HOUSE-H / H1 / Fisherman’s House · 288 × 224 px · QA passed
+
+- **v0.1** Blue roof gives little evidence of a fishing house.
+- **v0.2** Added a hanging net, life ring and weathered stone footing.
+- **Review** The thin net loses contrast at half scale.
+
+### 24 · [Dockhouse](/workspace/Review/comparisons/H2.jpg)
+
+`H2` · Harbour · HOUSE-H / H2 / Dockhouse · 368 × 280 px · QA passed
+
+- **v0.1** Floating stair rail and weak landing connection.
+- **v0.2** Added stair balusters, landing, upper cladding and lighting.
+- **Review** The steep stair rail needs a cleaner upper joint.
+
+### 25 · [Seaside House](/workspace/Review/comparisons/H3.jpg)
+
+`H3` · Harbour · HOUSE-H / H3 / Seaside House · 392 × 296 px · QA passed
+
+- **v0.1** Blank roof above an unadorned straight balcony.
+- **v0.2** Added a large projecting dormer, cross bracing and lower stone courses.
+- **Review** The dormer cap has little surface detail.
+
+### 26 · [Pier Building](/workspace/Review/comparisons/H5.jpg)
+
+`H5` · Harbour · HOUSE-H / H5 / Pier Building · 416 × 312 px · QA passed
+
+- **v0.1** The pier arcade has no deck. Little maritime detail.
+- **v0.2** Added a timber apron, rope net, buoy and braces.
+- **Review** Some rope detail merges into the canopy and the arcade is dark.
+
+### 27 · [Town Hall](/workspace/Review/comparisons/town_hall.jpg)
+
+`town_hall` · Upper Town · LOT-A / r1c3 · 688 × 480 px · QA passed
+
+- **v0.1** Plain drum, identical side openings and a weak civic skyline.
+- **v0.2** Added flags, side heraldry, drum ribs and paired stair piers.
+- **Review** The dome is prominent, but the gold emblem is hard to parse from afar.
+
+### 28 · [Clinic](/workspace/Review/comparisons/clinic.jpg)
+
+`clinic` · Rose Street · LOT-A / r1c4 · 728 × 512 px · QA passed
+
+- **v0.1** The featureless red roof and stark white gable overpower the medical symbol.
+- **v0.2** Added vines, dormers, flues, a smaller cross and planting.
+- **Review** The crosses lose contrast against the roof at quarter scale.
+
+### 29 · [Theatre](/workspace/Review/comparisons/studio.jpg)
+
+`studio` · Upper Town · LOT-A / r2c1 · 768 × 520 px · QA passed
+
+- **v0.1** Bare roofline, long plain flank and weak stage lighting.
+- **v0.2** Added rooftop figures, flags, lantern posts and a banner on the return.
+- **Review** The rooftop figures are schematic. Masks resemble a paired gold dot at quarter scale.
+
+### 30 · [Bank](/workspace/Review/comparisons/bank.jpg)
+
+`bank` · Market · LOT-A / r2c2 · 592 × 408 px · QA passed
+
+- **v0.1** Regular windows make the bank look residential. Coin badges repeat.
+- **v0.2** Added security bars, side scales, finials and stone pilasters.
+- **Review** The guardian lions lack facial definition and the coin motif is small.
+
+### 31 · [Arena](/workspace/Review/comparisons/arena.jpg)
+
+`arena` · Lower Town · LOT-A / r2c3 · 912 × 608 px · QA passed
+
+- **v0.1** The open ring has no spectator seating. Its upper storey looks fragile.
+- **v0.2** Added stepped seating, heavier upper masonry, banners, awnings and fire bowls.
+- **Review** The ring reads clearly. Banners overlap near the entry and the top colonnade is thin.
+
+### 32 · [School](/workspace/Review/comparisons/school.jpg)
+
+`school` · Upper Town · LOT-D / r1c1 · 744 × 528 px · QA passed
+
+- **v0.1** One thin arcade and a dark dome give weak identification.
+- **v0.2** Added an upper loggia, flowering canopy, stair sculptures and additional banners.
+- **Review** The flowering arcade is distinct but the small figures and crest are hard to read.
+
+### 33 · [Player House](/workspace/Review/comparisons/player_house.jpg)
+
+`player_house` · Upper Town · LOT-B / r1c2 · 632 × 408 px · QA passed
+
+- **v0.1** Empty gate, dark door and small house marker.
+- **v0.2** Added ironwork with a gold house, blue flag, lighting, sash and shrubs.
+- **Review** The new house emblem and flag require explicit design review. The balcony shadows the door.
+
+### 34 · [Shop](/workspace/Review/comparisons/shop.jpg)
+
+`shop` · Market · LOT-B / r1c3 · 560 × 384 px · QA passed
+
+- **v0.1** The cloth obscures the front badge and upper wall is empty.
+- **v0.2** Added an outward-facing bag banner, flowered windows, dormer, goods and lighting.
+- **Review** The front bag is partly hidden. The side standard is clearer.
+
+### 35 · [Workshop](/workspace/Review/comparisons/workshop.jpg)
+
+`workshop` · Lower Town · LOT-B / r1c4 · 568 × 408 px · QA passed
+
+- **v0.1** The bright blob in the forge and domestic side elevation obscure its craft function.
+- **v0.2** Added a rack of blades, coloured cloth rolls, lean-to, flame tips and a flue.
+- **Review** The forge still dominates. Individual swords disappear at small sizes.
+
+### 36 · [Prison](/workspace/Review/comparisons/prison.jpg)
+
+`prison` · Lower Town · LOT-C / r2c2 · 728 × 496 px · QA passed
+
+- **v0.1** Open-looking upper windows and a bare roof weaken the fortified silhouette.
+- **v0.2** Added grilles, return crenellations, a roof house and two fire bowls.
+- **Review** Bar spacing is fine and the conical watch roofs look plain.
+
+### 37 · [City Gate](/workspace/Review/comparisons/city_gate.jpg)
+
+`city_gate` · Lower Town · LOT-B / r2c2 · 632 × 472 px · QA passed
+
+- **v0.1** The opening faces across the road and towers do not meet the southern walls.
+- **v0.2** Rotated the superstructure, aligned it to the wall axis and filled both ends to the plot boundaries.
+- **Review** The road is now visible. Wall seams and depth sorting require a map test.
+
+### 38 · [Farm](/workspace/Review/comparisons/farm.jpg)
+
+`farm` · Outside the walls · LOT-B / r2c3 · 736 × 520 px · QA passed
+
+- **v0.1** Silo and barn stand on a largely empty pad, with no mill.
+- **v0.2** Added a windmill, wheat rows, fences and silo hoops.
+- **Review** The windmill partly overlaps the silo. The yard is paved and there are no livestock.
+
+### 39 · [Casino](/workspace/Review/comparisons/centre.jpg)
+
+`centre` · Market · LOT-D / r1c3 · 800 × 560 px · QA passed
+
+- **v0.1** The rectangular casino has weak gaming cues and a bare side facade.
+- **v0.2** Added dice, spade banner, flank arcades, curtains and paired cupolas.
+- **Review** The footprint is squarer than the curved reference. The dice read only at larger scales.
+
+### 40 · [Slave Market](/workspace/Review/comparisons/slave_market.jpg)
+
+`slave_market` · Harbour · LOT-C / r1c4 · 608 × 408 px · QA passed
+
+- **v0.1** The office hides the platform and much of the fenced yard.
+- **v0.2** Rotated the ensemble on its plot, added a lectern, entry posts and platform lanterns.
+- **Review** The yard is visible but the office side facing it is bare.
+
+### 41 · [The Golden Rose / Flourishing](/workspace/Review/comparisons/golden_rose_tier_02.jpg)
+
+`golden_rose_tier_02` · Rose Street · EST-GR / middle · 528 × 392 px · QA passed
+
+- **v0.1** Too few roses and the side balcony floats.
+- **v0.2** Draped both rails with flowers and added loggia arches, a dormer and supports.
+- **Review** The long side rail still looks delicate. The rose insignia shrinks to a dot at quarter scale.
+
+### 42 · [The Golden Rose / The Golden Rose](/workspace/Review/comparisons/golden_rose_tier_03.jpg)
+
+`golden_rose_tier_03` · Rose Street · EST-GR / right · 592 × 440 px · QA passed
+
+- **v0.1** The dome is clear but the entrance lacks sculpture and planting.
+- **v0.2** Paired seated carvings, flower beds, rose standard and finials.
+- **Review** The carvings are abstract. The central cupola dominates the roof.
+
+### 43 · [The Broken Silk / Dive](/workspace/Review/comparisons/brothel_2_tier_01.jpg)
+
+`brothel_2_tier_01` · Lower Town · EST-LT / left · 504 × 376 px · QA passed
+
+- **v0.1** The roof is neat, the yard empty and the loft blank.
+- **v0.2** Added salvaged patch boards, shutters, uneven fence and spare barrel.
+- **Review** Weathering is blocky and the upper floor is very dark.
+
+### 44 · [The Broken Silk / Established](/workspace/Review/comparisons/brothel_2_tier_02.jpg)
+
+`brothel_2_tier_02` · Lower Town · EST-LT / middle · 528 × 392 px · QA passed
+
+- **v0.1** The bare balcony and plain wood upper storey need an inhabited feel.
+- **v0.2** Projecting cloth, lanterns, corner vine and balcony supports.
+- **Review** The canopy reads more purple than the red standard. Shaded entry needs contrast.
+
+### 45 · [The Broken Silk / Notorious](/workspace/Review/comparisons/brothel_2_tier_03.jpg)
+
+`brothel_2_tier_03` · Lower Town · EST-LT / right · 552 × 408 px · QA passed
+
+- **v0.1** Green roof distinguishes it but the front feels as plain as tier two.
+- **v0.2** Large central dormer, projecting portal and a line of lanterns.
+- **Review** The upper lanterns and projecting pediment crowd the central window.
+
+### 46 · [The Blue Anchor / Dockside Dive](/workspace/Review/comparisons/brothel_3_tier_01.jpg)
+
+`brothel_3_tier_01` · Harbour · EST-HB / left · 512 × 384 px · QA passed
+
+- **v0.1** No rigging, sparse deck and too clean a canopy.
+- **v0.2** Added rope rails, patching, cargo and the centre window.
+- **Review** Cargo is visible but the roof patches are regular. Check quay height before placement.
+
+### 47 · [The Blue Anchor / Established](/workspace/Review/comparisons/brothel_3_tier_02.jpg)
+
+`brothel_3_tier_02` · Harbour · EST-HB / middle · 536 × 400 px · QA passed
+
+- **v0.1** Plain dock edge and sparse upper rail.
+- **v0.2** Added support posts, a red and ivory life ring, cargo and rope rails.
+- **Review** The buoy becomes a speck at quarter scale. Rope rails need more sag.
+
+### 48 · [The Blue Anchor / Renowned](/workspace/Review/comparisons/brothel_3_tier_03.jpg)
+
+`brothel_3_tier_03` · Harbour · EST-HB / right · 576 × 416 px · QA passed
+
+- **v0.1** The wave arch protrudes above a flat roof slope.
+- **v0.2** Raised a blue cupola behind the arch, stronger columns and additional lamps.
+- **Review** The circular crest and small dome overlap. Check the deck edge against the quay.
+
+### 49 · [The Gilded Veil / Backroom House](/workspace/Review/comparisons/brothel_4_tier_01.jpg)
+
+`brothel_4_tier_01` · Market · EST-MK / left · 496 × 368 px · QA passed
+
+- **v0.1** Blank plaster above the canopy. Scales are visible from one side only.
+- **v0.2** Added a shuttered sash, exposed bracing, stone base, cargo and second standard.
+- **Review** The scales are thin at quarter scale. The attic wall feels empty.
+
+### 50 · [The Gilded Veil / Established](/workspace/Review/comparisons/brothel_4_tier_02.jpg)
+
+`brothel_4_tier_02` · Market · EST-MK / middle · 520 × 384 px · QA passed
+
+- **v0.1** The bare loggia needs more emphasis.
+- **v0.2** Added arches, white flowering vines and a gabled dormer.
+- **Review** The flowers read as a white line and shallow arches are obscured.
+
+### 51 · [The Gilded Veil / Premier House](/workspace/Review/comparisons/brothel_4_tier_03.jpg)
+
+`brothel_4_tier_03` · Market · EST-MK / right · 528 × 400 px · QA passed
+
+- **v0.1** Green accents are sparse and front columns too thin.
+- **v0.2** Added side scales, stone entrance arch, finials and white flowers.
+- **Review** The projecting arch intersects the front rail visually. The roof needs more gilding.
+
+### 52 · [The Violet Salon / Modest Salon](/workspace/Review/comparisons/brothel_5_tier_01.jpg)
+
+`brothel_5_tier_01` · Upper Town · EST-UT / left · 520 × 384 px · QA passed
+
+- **v0.1** Empty upper front, no garden and flat sides.
+- **v0.2** Added a rounded sash, purple flower beds, side light and cypresses.
+- **Review** The low garden is small and the dormer pair may feel too ornate for tier one.
+
+### 53 · [The Violet Salon / Established Salon](/workspace/Review/comparisons/brothel_5_tier_02.jpg)
+
+`brothel_5_tier_02` · Upper Town · EST-UT / middle · 544 × 400 px · QA passed
+
+- **v0.1** The balcony reads as a plain horizontal line.
+- **v0.2** Flowered rails, arch detail, garden planting and supporting columns.
+- **Review** The third dormer crowds the roofline. The arch treatment is subtle.
+
+### 54 · [The Violet Salon / Noble Salon](/workspace/Review/comparisons/brothel_5_tier_03.jpg)
+
+`brothel_5_tier_03` · Upper Town · EST-UT / right · 560 × 408 px · QA passed
+
+- **v0.1** The purple stair does too much of the work of distinguishing this tier.
+- **v0.2** Added twin purple standards, gold finials and a third standard on the return.
+- **Review** The extra side standard may compete with the central fleur-de-lis.
+
+### 55 · [Fountain](/workspace/Review/comparisons/fountain.jpg)
+
+`fountain` · Market · DEC-A1 / A1 / Grand Fountain · 336 × 248 px · QA passed
+
+- **v0.1** Water is dull and the lower basin wall is bare.
+- **v0.2** Added nine curved cascades on two levels, rim bands, relief panels and a finial.
+- **Review** Its regular streams need more natural edges. The outer pots break the basin circle.
+
+### 56 · [Flowering tree](/workspace/Review/comparisons/flowering_tree.jpg)
+
+`flowering_tree` · Rose Street focus · DEC-E1 / E2 / Flowering Trees · 360 × 264 px · QA passed
+
+- **v0.1** Conical canopy looks like a tight clump of balls.
+- **v0.2** Extended the lateral boughs, scattered smaller blossoms, exposed roots and petals.
+- **Review** The canopy is wider but clusters still read as spheres. Fallen petals need a ground test.
+
+### 57 · [Street lamp](/workspace/Review/comparisons/street_lamp.jpg)
+
+`street_lamp` · Town · DEC-A2 / A2-1 / Street Lamps · 168 × 152 px · QA passed
+
+- **v0.1** Plain diagonals and plain foot give a utilitarian silhouette.
+- **v0.2** Added brass scrolls between arms, tapered fluting and gold caps.
+- **Review** The gold scrolls merge at quarter scale. Only the central three-light variant is modeled.

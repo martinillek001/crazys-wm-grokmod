@@ -61,6 +61,8 @@ if line.linestyle is None:
     line.linestyle=bpy.data.linestyles.new('Town ink')
 line.linestyle.color=(.10,.038,.025)
 line.linestyle.thickness=1.28
+sprite_objects=len(s.objects)
+sprite_color=s.view_settings.view_transform
 s['status']='PENDING_OWNER_REVIEW'
 s['asset']=asset
 s['revision']=rev
@@ -120,8 +122,8 @@ if new and row['layout'] and row['layout']['kind'] in ('ownable','brothel'):
 def digest(p):
     return hashlib.sha256(p.read_bytes()).hexdigest()
 result=dict(auras=aura_check,asset=asset,revision=rev,status=s['status'],reference=ref,plot_m=plot,blender=bpy.app.version_string,
-            samples=samples,engine=s.render.engine,device=s.cycles.device,color=s.view_settings.view_transform,
-            objects=len(s.objects),metadata=meta,solid_bbox=bbox,runtime_size=rt.size,runtime_anchor=[ax/2,ay/2],
+            samples=samples,engine=s.render.engine,device=s.cycles.device,color=sprite_color,overlay_color="Standard" if aura_check else None,
+            objects=sprite_objects,metadata=meta,solid_bbox=bbox,runtime_size=rt.size,runtime_anchor=[ax/2,ay/2],
             decoded_runtime_bytes=W*H,decor_budget_ok=max(rt.size)<=512 if kind=='house' else None,
             sha256={p.name:digest(p) for p in sorted(out.iterdir()) if p.is_file() and p.suffix in ('.png','.blend','.json')},
             source={p.name:digest(p) for p in (here/'render.py',here/'kit.py',here/('houses.py' if kind=='house' else 'props.py' if kind=='prop' else 'lots.py'),here.parents[1]/'blender/lib.py')})

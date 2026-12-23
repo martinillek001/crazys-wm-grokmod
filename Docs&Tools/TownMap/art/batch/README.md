@@ -49,3 +49,36 @@ an unassigned Freestyle LineStyle respectively. Use the pinned runtime and
 assign a LineStyle when the factory scene has none. If the CLI download fails
 at the temporary storage redirect, the GitHub connector can retrieve the ZIP.
 Verify the artifact digest, CRC and validation manifest before review.
+
+## Rebuild a working revision
+
+The owner review covers working candidates only. Run these commands in the
+art directory using the pinned environment described above. Consult
+OVERNIGHT_BATCH_STATUS.json for the source_commit on each revision. Use the
+original revision tree for exact historic source. The delivered source folder
+also contains a copy of the batch modules at each revision. Keep components.py
+with kit.py and houses.py with lots.py, even for the prop pilots. Use a new
+process and an empty external destination for each render.
+
+```sh
+python batch/recover.py /path/to/Velvet_Crown_Town_Art_v1.zip /path/to/root/panels
+python batch/render.py -- R1 v01 /path/to/root/staging
+python batch/render.py -- R1 v02 /path/to/root/staging
+python batch/reopen.py /path/to/root/staging
+python batch/audit.py /path/to/root/staging
+python batch/review.py /path/to/root
+```
+
+The audit expects the final ledger and Git history with all source commits.
+The review generator expects all candidates, a completed ledger and DejaVu
+fonts. Candidate CI runs only on a change to batch/queue.json on the art
+branch. The checked-in queue is the last submission, not a list of jobs
+to replay. Do not resubmit it for review. Each archive has its own expiration
+in the ledger. Local pilot renders have no GitHub job ID.
+
+For the saved working scenes the sprite color transform is AgX. The subsequent
+holdout aura pass uses Standard. The original CI validation snapshots for
+aura-bearing assets recorded the last pass state. The independent reopen
+audit records both states and fixes the staging metadata without changing
+the actual scenes, exports or GitHub artifacts. Later builds capture the
+sprite values before entering the overlay pass.

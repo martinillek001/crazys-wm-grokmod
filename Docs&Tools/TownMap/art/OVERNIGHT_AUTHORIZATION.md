@@ -22,3 +22,7 @@ working v0.1 and v0.2 revisions, with original file hashes and separate crops
 deferred until the original bytes arrive. Preserve the registered source and
 panel, track outstanding verification and do not infer missing panels. This
 does not authorize final approval, substitutions or integration.
+
+The original bytes arrived in four segments. All panel checks were
+completed with original files. The temporary permission to defer checks
+is no longer needed. This exception ends at the working candidate handoff.

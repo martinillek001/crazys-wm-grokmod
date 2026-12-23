@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="cs">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Velvet Crown · Městská galerie</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f1e9;color:#302332;font:15px/1.48 system-ui,sans-serif}
+header{background:#271c2f;color:#faf0df;padding:28px 4%;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;border-bottom:3px solid #bc9254}
+h1,h2{font:normal clamp(30px,3vw,50px)/1.16 Georgia,serif;margin:4px 0 8px}h2{font-size:30px}
+small,.cap{font:700 11px/1.5 system-ui;letter-spacing:1.55px;text-transform:uppercase;color:#872c46}header small{color:#eec786}
+main{width:92%;margin:24px auto 60px}button,input,select,textarea{font:inherit;background:#fffcf6;color:inherit;border:1px solid #cfc0b6;border-radius:6px;padding:9px 14px;max-width:100%}button,select{cursor:pointer}button:hover,button:focus-visible{border-color:#9c4a54;box-shadow:0 2px 6px #50253420}button.on,.primary{background:#812943;color:white;border-color:#812943}header button{background:#edca89;color:#271c2f;border:0}
+nav,.bar{display:flex;gap:9px;align-items:center;flex-wrap:wrap;margin:15px 0}.right{margin-left:auto}
+#tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(258px,100%),1fr));gap:16px;margin-top:22px}
+.tile{display:flex;flex-direction:column;text-align:left;background:#fffaf2;padding:0;overflow:hidden;border:1px solid #dfd1c5}
+.tile img{width:100%;height:207px;object-fit:contain;background:radial-gradient(#fff9f0,#e6dbce)}
+.tile span{padding:14px 16px}.tile b{display:block;font:normal 21px/1.25 Georgia,serif;margin-top:6px}
+.tile em{font-size:12px;display:block;margin-top:5px;color:#7a2c46}
+aside{color:#6b595c;font-size:13px;margin:12px 0}
+dialog{background:#f6f1e9;border:none;color:inherit;border-radius:12px;width:min(1510px,97vw);max-width:97vw;padding:16px 27px;max-height:95vh;overflow:auto}dialog::backdrop{background:#1d1326cc}
+.images{display:flex;gap:12px;align-items:stretch}
+figure{margin:0;background:#eee3d7;flex:1;min-width:0;padding:14px;border-radius:7px;display:flex;flex-direction:column;justify-content:center;align-items:center}
+figure img{height:min(40vh,460px);width:100%;object-fit:contain;cursor:zoom-in}
+figure.actual img{height:auto;max-width:100%;width:auto}figure.single img{height:56vh;cursor:zoom-out}
+figcaption{font-size:13px;color:#67364a;margin-bottom:8px}#notes{display:grid;grid-template-columns:1fr 1fr 1fr;gap:22px;margin-top:19px;font-size:14px}
+#note{flex:1;min-width:170px}#count{min-width:115px}#status{font-size:13px;color:#6b595c}
+@media(max-width:780px){dialog{padding:12px}#notes{grid-template-columns:1fr;gap:7px}.images{flex-wrap:wrap}figure{flex:1 1 43%}figure:first-child:nth-last-child(3){flex:1 1 100%}figure img{height:23vh}button,select,input{font-size:14px;padding:8px}header{padding:18px}.bar{margin:10px 0}.right{margin-left:0}}
+</style>
+<header><div><small>Velvet Crown &nbsp; / &nbsp; Městská galerie</small><h1>Budovy a dekorace</h1>54 budov · 3 dekorace · pracovní verze v0.1 a v0.2</div>
+<div><div id="count"></div><button id="save">Stáhnout rozhodnutí ↓</button></div></header>
+<main>
+<nav id="filters"></nav>
+<div class="bar"><input id="query" type="search" placeholder="Hledat název nebo ID" aria-label="Najít model"><select id="district" aria-label="Čtvrť"><option value="">Všechny oblasti</option></select><label><input id="pending" type="checkbox"> Bez rozhodnutí</label><span id="results" class="right"></span></div>
+<aside>Kliknutím na model porovnáš originální předlohu a obě revize. Rozhodnutí se ukládají jen v tomto prohlížeči. Pro předání stáhni soubor JSON.</aside>
+<div id="tiles"></div>
+</main>
+<dialog id="detail">
+<div class="bar"><button id="prev" aria-label="Předchozí">←</button><button id="next" aria-label="Další">→</button><span id="position"></span><button class="right" id="close">Zavřít ×</button></div>
+<small id="meta"></small><h2 id="title"></h2>
+<div id="modes" class="bar"></div><div class="images" id="images"></div>
+<div id="notes"></div>
+<div class="bar"><select id="vote" aria-label="Rozhodnutí"><option value="">Bez rozhodnutí</option><option value="approve_v02">Schvaluji v0.2</option><option value="prefer_v01">Preferuji v0.1</option><option value="revise">Chci úpravu</option></select><input id="note" aria-label="Poznámka" placeholder="Poznámka ke konkrétnímu modelu"><button class="primary" id="advance">Další model →</button></div>
+<aside id="status"></aside>
+</dialog>
+<script>
+const data=/*DATA*/[], $=id=>document.getElementById(id), storageKey='vc-overnight-20261223-1'
+let kind='',list=[],current=0,mode=0,answers={},stored=true
+try{answers=JSON.parse(localStorage.getItem(storageKey)||'{}')}catch(e){stored=false}
+const categories={'':'Vše','house':'Obytné domy','lot':'Hlavní budovy','establishment':'Podniky','prop':'Dekorace'}
+const labels=['Předloha','Blender v0.1','Blender v0.2','100 %','50 %','25 %','Vlastněno','Na prodej']
+function button(label,fn,active=false){let b=document.createElement('button');b.textContent=label;b.onclick=fn;b.className=active?'on':'';return b}
+for(let d of new Set(data.map(a=>a.district)))$('district').add(new Option(d,d))
+function grid(){
+ let q=$('query').value.toLowerCase(),dist=$('district').value
+ $('filters').replaceChildren(...Object.entries(categories).map(([v,k])=>button(k,()=>{kind=v;grid()},v===kind)))
+ list=data.filter(a=>(!kind||a.category===kind)&&(!dist||a.district===dist)&&(!$('pending').checked||!answers[a.id]?.decision)&&(a.name+' '+a.id).toLowerCase().includes(q))
+ $('tiles').replaceChildren(...list.map((a,i)=>{
+ let b=button('',()=>{current=i;mode=0;show();$('detail').showModal()})
+ b.className='tile';const img=new Image();img.src=a.images[3];img.alt=a.name;img.loading='lazy'
+ const s=document.createElement('span'), small=document.createElement('small'),name=document.createElement('b'),e=document.createElement('em')
+ small.textContent=String(data.indexOf(a)+1).padStart(2,'0')+'   /   '+a.district;name.textContent=a.name
+ e.textContent=Array.from($('vote').options).find(o=>o.value===answers[a.id]?.decision)?.text||''
+ s.append(small,name,e);b.append(img,s);return b}))
+ $('results').textContent=list.length+' / '+data.length
+ count()
+}
+function count(){$('count').textContent='Posouzeno '+data.filter(a=>answers[a.id]?.decision).length+' z '+data.length}
+function show(){
+ let a=list[current];$('position').textContent=(current+1)+' / '+list.length
+ $('title').textContent=a.name;$('meta').textContent=a.district+'   ·   '+a.id+'   ·   '+a.ref
+ $('vote').value=answers[a.id]?.decision||'';$('note').value=answers[a.id]?.note||''
+ $('notes').replaceChildren(...[a.critique,a.change,a.review].map((val,i)=>{let d=document.createElement('div'),c=document.createElement('small');c.textContent=['v0.1','Změny ve v0.2','K posouzení'][i];d.append(c,document.createElement('br'),val);return d}))
+ $('status').textContent='v0.2   ·   '+a.dims.join(' × ')+' px při 20 px/m. Kliknutím zvětšíš obrázek. Šipkami přepínáš modely.'
+ if(mode===2&&a.images.length<8)mode=0
+ paint();$('detail').scrollTop=0
+}
+function paint(single=null){
+ let a=list[current],groups=[[0,1,2],[3,4,5],[2,6,7]]
+ $('modes').replaceChildren(...['Porovnání','Herní měřítko','Aury'].slice(0,a.images.length===8?3:2).map((s,i)=>button(s,()=>{mode=i;paint()},i===mode)))
+ $('images').replaceChildren(...(single===null?groups[mode]:[single]).map(i=>{
+ let f=document.createElement('figure'),c=document.createElement('figcaption'),img=new Image()
+ f.className=single!==null?'single':mode===1?'actual':''
+ c.textContent=labels[i]+(mode===1?' · '+a.dims.map(v=>v/2**(i-3)).join(' × '):'')
+ img.src=a.images[i];img.alt=labels[i];img.onclick=()=>paint(single===null?i:null);f.append(c,img);return f}))
+}
+function update(){let a=list[current];answers[a.id]={id:a.id,decision:$('vote').value,note:$('note').value}
+ try{localStorage.setItem(storageKey,JSON.stringify(answers))}catch(e){stored=false}
+ $('status').textContent=stored?'Uloženo v prohlížeči. Rozhodnutí předáš stažením souboru JSON.':'Změny zůstanou jen do zavření stránky. Stáhni soubor JSON.';count()}
+function move(n){current=(current+n+list.length)%list.length;show()}
+$('query').oninput=$('district').onchange=$('pending').onchange=grid
+$('prev').onclick=()=>move(-1);$('next').onclick=$('advance').onclick=()=>move(1)
+$('vote').onchange=$('note').oninput=update
+$('close').onclick=()=>$('detail').close();$('detail').onclose=grid
+$('detail').onkeydown=e=>{if(['INPUT','SELECT'].includes(e.target.tagName))return;if(e.key==='ArrowRight')move(1);if(e.key==='ArrowLeft')move(-1)}
+$('save').onclick=()=>{let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({batch:'2026-12-23',decisions:Object.values(answers).filter(x=>x.decision||x.note)},null,2)],{type:'application/json'}));a.download='Velvet_Crown_review.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
+grid()
+</script>
+</html>
