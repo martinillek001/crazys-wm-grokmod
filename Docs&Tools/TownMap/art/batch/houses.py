@@ -239,12 +239,12 @@ dims.update({k:v for v,ids in [((5,6),'R2 M1 L3 H1'),((5.5,7),'R3 L2 H2'),((6,8)
 pilot=build
 
 
-def build(id,new,spaced=False):
+def build(id,new,spaced=False,center_sides=False):
     if id in ('R1','U1','M2','L4','H4'):
         pilot(id,new,spaced)
         return
     if spaced and id=='R4':
-        terrace_house()
+        terrace_house(center_sides)
         return
     W,D=dims[id]
     rose,upper,market,low,sea=[id.startswith(c) for c in 'RUMLH']
@@ -295,7 +295,8 @@ def build(id,new,spaced=False):
                 continue
             if spaced and id=='R3':
                 if angle:
-                    for x in (-1.54,1.54):
+                    dx=1.09 if center_sides else 1.54
+                    for x in (-dx,dx):
                         window(x,yy,.92,.84,1.34,pale,False,True)
                         window(x,yy,4.32,.78,1.14,beam,True)
                         box(x,yy-.16,5.58,1.17,.23,.11,pale,'Lintels')
@@ -544,7 +545,7 @@ def lion(x,y,z,m):
         ball(x+.19*s,y-.62,z+.14,.159,m,1.74,1,'Carving')
 
 
-def terrace_house():
+def terrace_house(center_sides=False):
     """R4. Inset gable and an open, L-shaped dining loggia on the 6 x 8 lot."""
     width,depth=5.56,7.36
     left,front=-width/2,-depth/2
@@ -566,7 +567,18 @@ def terrace_house():
         window(x+side*1.44,face,.88,.68,1.58,beam,False,True)
     with local(left+2*x,y,0,-pi/2):
         window(.11,0,1.04,.81,1.36,beam,False,True)
-        window(-.25,0,4.05,.72,1.03,beam,True)
+        if center_sides:
+            # Three equal clear spans measured between the outside edges of the frames.
+            frame_width=.72+.17
+            gap=(d-2*frame_width)/3
+            dx=(frame_width+gap)/2
+            window(-dx,0,4.05,.72,1.03,beam,True)
+            # The extra flower box must not change any subsequent planting.
+            plant_state=rng.getstate()
+            window(dx,0,4.05,.72,1.03,beam,True)
+            rng.setstate(plant_state)
+        else:
+            window(-.25,0,4.05,.72,1.03,beam,True)
         lamp(1.71,0,2.16,63)
         bench(-1.12,-.39,.26)
     box(0,0,3.43,width+.51,depth+.51,.18,pale,'Eaves')

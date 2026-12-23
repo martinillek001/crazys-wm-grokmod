@@ -22,7 +22,7 @@ def version(commit,file):
 
 for a in data['assets']:
     if a['id'] not in data['building_queue']+data['prop_pilots']:continue
-    revisions=('v01','v02','v03') if a.get('v03') else ('v01','v02')
+    revisions=('v01','v02')+tuple(r for r in ('v03','v04') if a.get(r))
     for rev in revisions:
         directory=stage/a['id']/rev
         if not (directory/'validation.json').is_file():
@@ -36,8 +36,8 @@ for a in data['assets']:
         assert v['reference']['panel_sha256']==a['reference']['panel_sha256']
         assert v['engine']=='CYCLES' and v['device']=='CPU' and v['color']=='AgX'
         assert v['status']=='PENDING_OWNER_REVIEW' and v['blender'].startswith('4.5.17')
-        assert v['samples']=={'v01':8,'v02':16,'v03':24}[rev]
-        if rev=='v03':
+        assert v['samples']=={'v01':8,'v02':16,'v03':24,'v04':24}[rev]
+        if rev in ('v03','v04'):
             report=json.loads((directory/'scene_audit.json').read_text())
             assert report['reopened'] and report['revision']==rev and report['asset']==a['id']
             assert a[rev]['sha256']==v['sha256']
