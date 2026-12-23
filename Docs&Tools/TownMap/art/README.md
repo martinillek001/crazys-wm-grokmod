@@ -9,4 +9,4 @@
 
 For editable scenes, Blender 4.5.17 LTS is sufficient. The [technical workflow](WORKFLOW.md), [design scripts](batch), [production scripts](production) and [shared Blender library](../blender) cover the project pipeline. Historical paths in the ledger refer to the original build workspace. The asset catalog provides portable paths. The original reference archive is separate.
 
-Production remains paused after series 02. The current handoff contains the approved scenes and sprites. Map integration is pending.
+Martin authorized series 03 for U3, U4, U5, M1 and M3. The current handoff contains the approved scenes and sprites. Map integration is pending.

@@ -3,7 +3,7 @@
   "branch": "art/town-redesign",
   "inspected_head": "52e27aa9ed9fd6a2c7bcf13a9055cc1817f59eb2",
   "authorization": "OVERNIGHT_AUTHORIZATION.md",
-  "status": "PAUSED_BY_OWNER",
+  "status": "PRODUCTION_IN_PROGRESS",
   "building_queue": [
     "R1",
     "U1",
@@ -2339,7 +2339,7 @@
         "No in-game placement or occlusion test.",
         "Decorative archetype footprint only. No fixed per-panel plot or gameplay function."
       ],
-      "next_action": "Preserve v0.2. Production and placement review remain separate.",
+      "next_action": "Render the approved scene at 64 samples for production review 03.",
       "test_plot_m": [
         0,
         0,
@@ -2474,7 +2474,7 @@
         "No in-game placement or occlusion test.",
         "Decorative archetype footprint only. No fixed per-panel plot or gameplay function."
       ],
-      "next_action": "Preserve v0.3. Production and placement review remain separate.",
+      "next_action": "Render the approved scene at 64 samples for production review 03.",
       "test_plot_m": [
         0,
         0,
@@ -2653,7 +2653,7 @@
         "No in-game placement or occlusion test.",
         "Decorative archetype footprint only. No fixed per-panel plot or gameplay function."
       ],
-      "next_action": "Preserve v0.3. Production and placement review remain separate.",
+      "next_action": "Render the approved scene at 64 samples for production review 03.",
       "test_plot_m": [
         0,
         0,
@@ -2832,7 +2832,7 @@
         "No in-game placement or occlusion test.",
         "Decorative archetype footprint only. No fixed per-panel plot or gameplay function."
       ],
-      "next_action": "Preserve v0.3. Production and placement review remain separate.",
+      "next_action": "Render the approved scene at 64 samples for production review 03.",
       "test_plot_m": [
         0,
         0,
@@ -3011,7 +3011,7 @@
         "No in-game placement or occlusion test.",
         "Decorative archetype footprint only. No fixed per-panel plot or gameplay function."
       ],
-      "next_action": "Preserve v0.3. Production and placement review remain separate.",
+      "next_action": "Render the approved scene at 64 samples for production review 03.",
       "test_plot_m": [
         0,
         0,
@@ -11757,50 +11757,23 @@
   "production_round": {
     "date": "2026-12-23",
     "scope": [
-      "R2",
-      "R3",
-      "R4",
-      "R5",
-      "U2"
+      "U3",
+      "U4",
+      "U5",
+      "M1",
+      "M3"
     ],
-    "status": "APPROVED_PRODUCTION",
-    "batch": 2,
+    "status": "AUTHORIZED",
+    "batch": 3,
     "approved_revisions": {
-      "R2": "v02",
-      "R3": "v04",
-      "R4": "v04",
-      "R5": "v03",
-      "U2": "v02"
+      "U3": "v02",
+      "U4": "v03",
+      "U5": "v03",
+      "M1": "v03",
+      "M3": "v03"
     },
     "samples": 64,
-    "gate": "Further production and game integration paused by owner. Approved asset handoff to Git authorized.",
-    "ledger_source": "da077ed9343e80ad63f9e9e0b7f22e3211443f74",
-    "scale_preview": "/workspace/Production_02/Meritka.png",
-    "render_source": "23263eca7aac8fde934d49a3019cdc9ec6bcba6e",
-    "validation_source": "967a0cb9f1e292d0a842876d327fa198ad60f4af",
-    "engine": "Blender 4.5.17 LTS, local Cycles CPU, AgX",
-    "gallery": "/workspace/Production_02/Velvet_Crown.html",
-    "comparison": "/workspace/Production_02/Srovnani.jpg",
-    "contact": "/workspace/Production_02/Prehled.png",
-    "archive": "/workspace/Velvet_Crown_Production_02.zip",
-    "storage": "Cloud workspace only. No external storage upload or Actions expiry.",
-    "decoded_runtime_bytes": 2180608,
-    "archive_sha256": "9830c298c9784381da3bdaca8f8c064cce33723048cf2d5a56846bff6d7156ca",
-    "approved": [
-      "R2",
-      "R3",
-      "R4",
-      "R5",
-      "U2"
-    ],
-    "revision_requested": [],
-    "decision": {
-      "owner": "Martin",
-      "date": "2026-12-23",
-      "scope": "Final renders, production series 02",
-      "status": "APPROVED_PRODUCTION",
-      "evidence": "Martin approved series 02 in chat and paused further work."
-    }
+    "gate": "Present only series 03 and wait for owner review."
   },
   "production_history": [
     {
@@ -11847,6 +11820,54 @@
         "scope": "Final renders, production series 01",
         "status": "APPROVED_PRODUCTION",
         "evidence": "Martin explicitly approved all five production renders in chat and requested five more."
+      }
+    },
+    {
+      "date": "2026-12-23",
+      "scope": [
+        "R2",
+        "R3",
+        "R4",
+        "R5",
+        "U2"
+      ],
+      "status": "APPROVED_PRODUCTION",
+      "batch": 2,
+      "approved_revisions": {
+        "R2": "v02",
+        "R3": "v04",
+        "R4": "v04",
+        "R5": "v03",
+        "U2": "v02"
+      },
+      "samples": 64,
+      "gate": "Approved. The pause was lifted only for series 03.",
+      "ledger_source": "da077ed9343e80ad63f9e9e0b7f22e3211443f74",
+      "scale_preview": "/workspace/Production_02/Meritka.png",
+      "render_source": "23263eca7aac8fde934d49a3019cdc9ec6bcba6e",
+      "validation_source": "967a0cb9f1e292d0a842876d327fa198ad60f4af",
+      "engine": "Blender 4.5.17 LTS, local Cycles CPU, AgX",
+      "gallery": "/workspace/Production_02/Velvet_Crown.html",
+      "comparison": "/workspace/Production_02/Srovnani.jpg",
+      "contact": "/workspace/Production_02/Prehled.png",
+      "archive": "/workspace/Velvet_Crown_Production_02.zip",
+      "storage": "Cloud workspace only. No external storage upload or Actions expiry.",
+      "decoded_runtime_bytes": 2180608,
+      "archive_sha256": "9830c298c9784381da3bdaca8f8c064cce33723048cf2d5a56846bff6d7156ca",
+      "approved": [
+        "R2",
+        "R3",
+        "R4",
+        "R5",
+        "U2"
+      ],
+      "revision_requested": [],
+      "decision": {
+        "owner": "Martin",
+        "date": "2026-12-23",
+        "scope": "Final renders, production series 02",
+        "status": "APPROVED_PRODUCTION",
+        "evidence": "Martin approved series 02 in chat and paused further work."
       }
     }
   ],

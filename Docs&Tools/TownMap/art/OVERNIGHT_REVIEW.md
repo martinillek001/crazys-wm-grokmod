@@ -1,10 +1,10 @@
 # Velvet Crown | Overnight review
 
-**PAUSED_BY_OWNER** · 54 building candidates and three prop pilots · 146 working revisions
+**PRODUCTION_IN_PROGRESS** · 54 building candidates and three prop pilots · 146 working revisions
 
 ## Approved asset handoff · 2026-12-23
 
-Martin requested the [portable collection](assets/README.md) in Git. Its [catalog](assets/catalog.json) covers the 56 approved working scenes and 12 production scenes, including Golden Rose I and Temple. Ten houses have both versions. All 68 scenes open in Blender 4.5.17 LTS without external dependencies. Historical workspace paths below identify the original builds. Production and game integration remain paused.
+Martin requested the [portable collection](assets/README.md) in Git. Its [catalog](assets/catalog.json) covers the 56 approved working scenes and 12 production scenes, including Golden Rose I and Temple. Ten houses have both versions. All 68 scenes open in Blender 4.5.17 LTS without external dependencies. Historical workspace paths below identify the original builds. Series 03 is authorized. Game integration remains separate.
 
 ## Production review 02 · Five houses · APPROVED
 

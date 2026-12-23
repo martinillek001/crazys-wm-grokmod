@@ -1,6 +1,6 @@
 # Velvet Crown — Town Art Bible v1.7
 
-Status: reference review complete; Golden Rose Tier I v0.2 production sprite and both ownership auras approved and archived; Temple v0.2 production approved and archived; all 56 building designs approved, 12 production renders approved, 44 remaining, work paused by owner; not a game integration. Base game commit `bb3618d9fd577bfd70f588a31f3fcccd6f3b63a5`. Work on `art/town-redesign` only. No changes to master, src, Resources, game logic, layout, saves or tests. No merge without explicit owner approval.
+Status: reference review complete; Golden Rose Tier I v0.2 production sprite and both ownership auras approved and archived; Temple v0.2 production approved and archived; all 56 building designs approved, 12 production renders approved, 44 awaiting production approval, series 03 authorized; not a game integration. Base game commit `bb3618d9fd577bfd70f588a31f3fcccd6f3b63a5`. Work on `art/town-redesign` only. No changes to master, src, Resources, game logic, layout, saves or tests. No merge without explicit owner approval.
 
 ## Documentation authority
 [PROJECT_INSTRUCTIONS.md](PROJECT_INSTRUCTIONS.md) is the project bootstrap; [WORKFLOW.md](WORKFLOW.md) defines autonomous technical execution, recovery, monitoring and archiving; this Art Bible remains authoritative for visual direction, technical art constraints and approval gates; [REFERENCE_REGISTER.md](REFERENCE_REGISTER.md) defines exact approved reference panels. Read all on resume.
@@ -91,3 +91,5 @@ Martin approved Broken Silk III v0.4 on 2026-12-23. Render approved scenes in gr
 2026-12-23 — Martin approved production renders R1, U1, M2, L4 and H4. Keep these five and both pilots unchanged. Series 02 covers R2, R3, R4, R5 and U2.
 
 2026-12-23 — Martin approved production renders R2, R3, R4, R5 and U2. Further work is paused at his request.
+
+2026-12-23 — Martin authorized the next five production renders. Use U3 v0.2 and U4, U5, M1 and M3 v0.3. Keep the approved scenes unchanged. Wait for review after series 03.
