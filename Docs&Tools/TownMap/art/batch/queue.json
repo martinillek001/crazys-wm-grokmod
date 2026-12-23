@@ -1,37 +1,52 @@
 [
   {
-    "group": 40,
-    "assets": "golden_rose_tier_02 golden_rose_tier_03",
-    "revision": "v01"
+    "group": 30,
+    "assets": "arena",
+    "revision": "v02"
   },
   {
-    "group": 42,
-    "assets": "brothel_2_tier_01 brothel_2_tier_02",
-    "revision": "v01"
+    "group": 31,
+    "assets": "school",
+    "revision": "v02"
   },
   {
-    "group": 44,
-    "assets": "brothel_2_tier_03 brothel_3_tier_01",
-    "revision": "v01"
+    "group": 32,
+    "assets": "player_house",
+    "revision": "v02"
   },
   {
-    "group": 46,
-    "assets": "brothel_3_tier_02 brothel_3_tier_03",
-    "revision": "v01"
+    "group": 33,
+    "assets": "shop",
+    "revision": "v02"
   },
   {
-    "group": 48,
-    "assets": "brothel_4_tier_01 brothel_4_tier_02",
-    "revision": "v01"
+    "group": 34,
+    "assets": "workshop",
+    "revision": "v02"
   },
   {
-    "group": 50,
-    "assets": "brothel_4_tier_03 brothel_5_tier_01",
-    "revision": "v01"
+    "group": 35,
+    "assets": "prison",
+    "revision": "v02"
   },
   {
-    "group": 52,
-    "assets": "brothel_5_tier_02 brothel_5_tier_03",
-    "revision": "v01"
+    "group": 36,
+    "assets": "city_gate",
+    "revision": "v02"
+  },
+  {
+    "group": 37,
+    "assets": "farm",
+    "revision": "v02"
+  },
+  {
+    "group": 38,
+    "assets": "centre",
+    "revision": "v02"
+  },
+  {
+    "group": 39,
+    "assets": "slave_market",
+    "revision": "v02"
   }
 ]

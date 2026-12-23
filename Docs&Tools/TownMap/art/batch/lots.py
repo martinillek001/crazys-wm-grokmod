@@ -518,3 +518,129 @@ def establishment(id,new,W,D):
             motif(0,y-1.31,6.43,k,1.48)
             for t in (-1,1):column(t*1.74,y-.63,3.34,h-3.5,pale,.17)
         if new:revise_est(k,tier,w,d,h,key,cloth,trim)
+
+
+def improve_trade(id,W,D):
+    if id=='farm':
+        with local(-5.3,6.12,.1):
+            cyl(0,0,0,1.42,5.63,oak,.77)
+            cyl(0,0,5.63,1.09,1.28,red,.06)
+            for i in range(4):
+                t=pi/4+i*pi/2
+                def blade(u,r):return r*cos(t)+u*sin(t),-1.11,4.81+r*sin(t)-u*cos(t)
+                rod(blade(0,0),blade(0,3.54),.17,beam)
+                for u in (-.34,.34):rod(blade(u,1.07),blade(u,3.55),.086,oak)
+                for j in range(7):rod(blade(-.34,1.07+j*.41),blade(.34,1.07+j*.41),.111,cream)
+        for i in range(11):
+            for j in range(9):
+                x,y=1.97+i*.53,-9.41+j*.34
+                cyl(x,y,.1,.049,rng.uniform(.86,1.31),gold,n=5,name='Wheat')
+                ball(x,y,1.25,.126,white,1,2.38,'Wheat')
+        for s in (-1,1):
+            box(-1.57,-5.61+3.46*s,.12,.17,.17,1.15,oak)
+            box(-1.57,-5.61,.62+.24*s,.14,7,.14,oak)
+        for z in (1,5.81,7.27):cyl(-3,4,z,1.67,.11,beam)
+        return
+    if id=='slave_market':
+        for t in (-1,1):
+            lamp(3.47+2.36*t,.19,4.32,38)
+            box(2.98+t*1.35,-5.49,.14,.29,.27,3.49,beam)
+        box(3.47,1.71,1.36,1.37,.64,1.11,oak,'Props')
+        awning(-5.05,-4.89,3.35,2.33,1.43,red,cream)
+        banner(-2.01,-5.47,4.56,'slave_market',wine,.91)
+        cargo(6.32,-6.47,.12,1.18,True)
+        return
+    if id=='player_house':
+        railing(0,-7.37,.12,3.19,iron,1.8)
+        motif(0,-7.6,1.28,'player_house',1.31)
+        window(3.44,-5,.93,1.19,1.58,pale,False,True)
+        trail(-3.06,-5.25,.41,5.53,[leaves[1]])
+        lamp(1.37,-5.31,2.51)
+        flag(3.26,-3.18,7.64,royal)
+        for i in range(11):bloom(-5.31,-3.44+.74*i,.56,.45,[white])
+        for x in (-5.61,-1.62,1.62,5.61):ball(x,-7.37,2.41,.2,gold)
+    if id=='shop':
+        for u in (-2.82,2.82):window(u,-4.33,3.69,1.54,1.15,beam,True)
+        dormer(-1.85,-2.16,6.36,'rose',cream,1.59)
+        with local(-4.52,0,0,-pi/2):
+            banner(2.61,-1.54,5.91,'shop',wine,1.29)
+            for i in (-1,1):lamp(i*3.94,-1.03,2.21)
+        cargo(3.38,-6.1,.13,1.14,True)
+        for j in range(6):ball(-3.76+.32*j,-5.68,1.12,.21,[red,gold][j%2])
+    if id=='workshop':
+        for j in range(5):cyl(-2.43+j*.48,-4.85,1.11,.16,.41+.87*sin(j*.81),gold,.03)
+        for j in range(4):
+            x=.48+j*.39
+            box(x,-4.81,2.39,.128,.16,1.55,stone)
+            box(x,-4.84,3.81,.39,.18,.11,gold)
+        with local(-4.49,0,0,-pi/2):
+            roof(0,-.96,2.72,6.56,2.62,.65,'slate',.42)
+            for x in (-2.81,2.81):box(x,-1.76,.11,.21,.23,2.65,beam)
+            for j,m in enumerate([wine,plum,gold,sea]):
+                rod((-1.02,-1.35,.31+.36*j),(1.05,-1.35,.31+.36*j),.34,m,'Cloth',9)
+            cargo(1.89,-1.4,.11,.83,True)
+            lamp(-1.93,-1.22,2.01,52)
+        chimney(2.83,-1.86,5.68,3.07,ash)
+
+
+initial_build=build
+
+
+def build(id,new,W,D):
+    if new and id=='city_gate':
+        # The opening at world Y=-100 runs between X=-9 and X=9.
+        with local(1,0,0,-pi/2):
+            fort(id,True,D,W)
+            for s in (-1,1):
+                box(7.21*s,0,.1,3.58,2.3,6.11,stone,'Walls')
+                for i in range(4):box(s*(5.83+i*.94),0,6.17,.54,2.26,.78,pale,'Towers')
+                box(s*7.26,0,5.76,3.45,2.49,.31,pale,'Eaves')
+                cypress(s*7.71,-1.84,3.74)
+        return
+    if new and id=='slave_market':
+        with local(rot=-pi/2):
+            trade(id,new,D,W)
+            improve_trade(id,D,W)
+        return
+    initial_build(id,new,W,D)
+    if not new:return
+    if id in ('player_house','farm','workshop','shop'):improve_trade(id,W,D)
+    if id=='prison':
+        box(0,0,8.4,11.98,9.79,.16,stone,'Roof')
+        for j in range(11):box(1.14*(j-5),4.56,8.51,.64,.73,.77,ash)
+        for s in (-1,1):
+            for j in range(9):box(s*5.96,j-4,8.51,.54,.56,.84,ash)
+        roof(.44,1.1,8.6,6.86,4.11,1.35,'slate')
+    if id=='arena':
+        r=min(W,D)*.41
+        for i in range(24):
+            with local(rot=i*tau/24):
+                box(0,-r+.31,9.82,2.43,1.34,.39,pale,'Eaves')
+                if i%3==0:banner(0,-r-.28,9.73,id,wine,1.2)
+                if i in (0,1,23):box(0,-r+.63,5.65,2.34,1.21,.95,stone,'Walls')
+    if id=='school':
+        for t in (-1,1):
+            x=3.12*t
+            box(x,-6.14,.11,.89,1.07,.93,pale,'Pillars')
+            cyl(x,-6.14,1.03,.41,1.19,white,.16)
+            ball(x,-6.14,2.35,.191,pale)
+            banner(x,-5.75,6.63,id,wine,.96)
+        with local(-5.24,0,0,-pi/2):
+            arcade(-1.1,4.22,9.54,3.68,3)
+            for j in range(16):bloom(-4.21+j*.54,-1.14,8.14,.57,[plum,pink_petals,white])
+    if id=='centre':
+        with local(-6.51,0,0,-pi/2):
+            arcade(-.93,.11,12.41,3.76,4)
+            for i in (-1,1):
+                curtains(i*3.68,-.95,4.13,2.19,3.84,red)
+                lamp(i*1.52,-1.11,2.87,57)
+            banner(0,-1.34,7.94,'centre',white,1.75)
+        for s in (-1,1):
+            x=1.87*s
+            box(x,-7.47,8.14,1.38,.71,1.42,scarlet,'Props')
+            for i in (-1,1):
+                for j in (-1,1):ball(x+.32*i,-7.85,8.86+.33*j,.119,white)
+            dome(5.36*s,-4.86,8.43,1.39,wine)
+
+
+pink_petals=color('EC88CE')

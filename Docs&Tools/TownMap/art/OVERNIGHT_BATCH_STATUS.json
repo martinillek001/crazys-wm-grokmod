@@ -91,7 +91,11 @@
     "H1",
     "H2",
     "H3",
-    "H5"
+    "H5",
+    "town_hall",
+    "clinic",
+    "studio",
+    "bank"
   ],
   "recovery": "OVERNIGHT_BATCH_STATUS.md",
   "assets": [
@@ -2354,7 +2358,7 @@
           4.5
         ]
       },
-      "phase": "V01_VALIDATED",
+      "phase": "PENDING_OWNER_REVIEW",
       "owner_approval": "PENDING_OWNER_REVIEW",
       "v01": {
         "source": "batch/render.py",
@@ -2377,19 +2381,36 @@
         ]
       },
       "v02": {
-        "source": null,
-        "render": null,
-        "blend": null,
-        "changes": null
+        "source": "batch/render.py",
+        "render": "/workspace/staging/town_hall/v02/town_hall.png",
+        "blend": "/workspace/staging/town_hall/v02/town_hall.blend",
+        "changes": "Added flags, side heraldry, drum ribs and paired stair piers.",
+        "run_id": 51210992931,
+        "source_commit": "84ee96bd176171b7ed5cefdab38c1d1e893ee1b1",
+        "artifact_id": 17611529006,
+        "expires_at": "2027-01-06T00:44:09Z",
+        "validation": "/workspace/staging/town_hall/v02/validation.json",
+        "runtime_px": [
+          688,
+          480
+        ],
+        "bytes_rgba": 1320960,
+        "anchor": [
+          266.25,
+          334.0
+        ]
       },
       "validation": "Render, projection, sun, anchor, solid bounds, RGBA, runtime, SHA-256 and blend file checked.",
-      "source_commit": "d6ca2692b178264dedc2f8c3e8bbb1b599929774",
-      "run_id": 51210306025,
-      "artifact_id": 17612490210,
-      "expires_at": "2027-01-06T00:40:00Z",
+      "source_commit": "84ee96bd176171b7ed5cefdab38c1d1e893ee1b1",
+      "run_id": 51210992931,
+      "artifact_id": 17611529006,
+      "expires_at": "2027-01-06T00:44:09Z",
       "archive": "/workspace/staging/town_hall",
-      "limitations": [],
-      "next_action": "Build v0.2"
+      "limitations": [
+        "The dome is prominent, but the gold emblem is hard to parse from afar.",
+        "No in-game placement or occlusion test."
+      ],
+      "next_action": "Individual owner review"
     },
     {
       "id": "clinic",
@@ -2428,7 +2449,7 @@
           7.5
         ]
       },
-      "phase": "V01_VALIDATED",
+      "phase": "PENDING_OWNER_REVIEW",
       "owner_approval": "PENDING_OWNER_REVIEW",
       "v01": {
         "source": "batch/render.py",
@@ -2451,19 +2472,72 @@
         ]
       },
       "v02": {
-        "source": null,
-        "render": null,
-        "blend": null,
-        "changes": null
+        "source": "batch/render.py",
+        "render": "/workspace/staging/clinic/v02/clinic.png",
+        "blend": "/workspace/staging/clinic/v02/clinic.blend",
+        "changes": "Added vines, dormers, flues, a smaller cross and planting.",
+        "run_id": 51210992931,
+        "source_commit": "84ee96bd176171b7ed5cefdab38c1d1e893ee1b1",
+        "artifact_id": 17612022903,
+        "expires_at": "2027-01-06T00:44:21Z",
+        "validation": "/workspace/staging/clinic/v02/validation.json",
+        "runtime_px": [
+          728,
+          512
+        ],
+        "bytes_rgba": 1490944,
+        "anchor": [
+          298.2,
+          335.0
+        ],
+        "auras": {
+          "owned": {
+            "samples": 24,
+            "bounds": [
+              50,
+              511,
+              1115,
+              949
+            ],
+            "anchor_px": [
+              596.4,
+              670.0
+            ],
+            "size": [
+              1456,
+              1024
+            ]
+          },
+          "free": {
+            "samples": 24,
+            "bounds": [
+              50,
+              538,
+              1114,
+              949
+            ],
+            "anchor_px": [
+              596.4,
+              670.0
+            ],
+            "size": [
+              1456,
+              1024
+            ]
+          }
+        }
       },
       "validation": "Render, projection, sun, anchor, solid bounds, RGBA, runtime, SHA-256 and blend file checked.",
-      "source_commit": "d6ca2692b178264dedc2f8c3e8bbb1b599929774",
-      "run_id": 51210306025,
-      "artifact_id": 17612066842,
-      "expires_at": "2027-01-06T00:39:55Z",
+      "source_commit": "84ee96bd176171b7ed5cefdab38c1d1e893ee1b1",
+      "run_id": 51210992931,
+      "artifact_id": 17612022903,
+      "expires_at": "2027-01-06T00:44:21Z",
       "archive": "/workspace/staging/clinic",
-      "limitations": [],
-      "next_action": "Build v0.2"
+      "limitations": [
+        "The crosses lose contrast against the roof at quarter scale.",
+        "No in-game placement or occlusion test."
+      ],
+      "next_action": "Individual owner review"
     },
     {
       "id": "studio",
@@ -2502,7 +2576,7 @@
           7.5
         ]
       },
-      "phase": "V01_VALIDATED",
+      "phase": "PENDING_OWNER_REVIEW",
       "owner_approval": "PENDING_OWNER_REVIEW",
       "v01": {
         "source": "batch/render.py",
@@ -2525,19 +2599,72 @@
         ]
       },
       "v02": {
-        "source": null,
-        "render": null,
-        "blend": null,
-        "changes": null
+        "source": "batch/render.py",
+        "render": "/workspace/staging/studio/v02/studio.png",
+        "blend": "/workspace/staging/studio/v02/studio.blend",
+        "changes": "Added rooftop figures, flags, lantern posts and a banner on the return.",
+        "run_id": 51210992931,
+        "source_commit": "84ee96bd176171b7ed5cefdab38c1d1e893ee1b1",
+        "artifact_id": 17611424206,
+        "expires_at": "2027-01-06T00:44:09Z",
+        "validation": "/workspace/staging/studio/v02/validation.json",
+        "runtime_px": [
+          768,
+          520
+        ],
+        "bytes_rgba": 1597440,
+        "anchor": [
+          314.55,
+          342.75
+        ],
+        "auras": {
+          "owned": {
+            "samples": 24,
+            "bounds": [
+              54,
+              527,
+              1133,
+              965
+            ],
+            "anchor_px": [
+              629.1,
+              685.5
+            ],
+            "size": [
+              1536,
+              1040
+            ]
+          },
+          "free": {
+            "samples": 24,
+            "bounds": [
+              54,
+              553,
+              1133,
+              965
+            ],
+            "anchor_px": [
+              629.1,
+              685.5
+            ],
+            "size": [
+              1536,
+              1040
+            ]
+          }
+        }
       },
       "validation": "Render, projection, sun, anchor, solid bounds, RGBA, runtime, SHA-256 and blend file checked.",
-      "source_commit": "d6ca2692b178264dedc2f8c3e8bbb1b599929774",
-      "run_id": 51210306025,
-      "artifact_id": 17611626115,
-      "expires_at": "2027-01-06T00:39:48Z",
+      "source_commit": "84ee96bd176171b7ed5cefdab38c1d1e893ee1b1",
+      "run_id": 51210992931,
+      "artifact_id": 17611424206,
+      "expires_at": "2027-01-06T00:44:09Z",
       "archive": "/workspace/staging/studio",
-      "limitations": [],
-      "next_action": "Build v0.2"
+      "limitations": [
+        "The rooftop figures are schematic. Masks resemble a paired gold dot at quarter scale.",
+        "No in-game placement or occlusion test."
+      ],
+      "next_action": "Individual owner review"
     },
     {
       "id": "bank",
@@ -2576,7 +2703,7 @@
           6.0
         ]
       },
-      "phase": "V01_VALIDATED",
+      "phase": "PENDING_OWNER_REVIEW",
       "owner_approval": "PENDING_OWNER_REVIEW",
       "v01": {
         "source": "batch/render.py",
@@ -2599,19 +2726,36 @@
         ]
       },
       "v02": {
-        "source": null,
-        "render": null,
-        "blend": null,
-        "changes": null
+        "source": "batch/render.py",
+        "render": "/workspace/staging/bank/v02/bank.png",
+        "blend": "/workspace/staging/bank/v02/bank.blend",
+        "changes": "Added security bars, side scales, finials and stone pilasters.",
+        "run_id": 51210992931,
+        "source_commit": "84ee96bd176171b7ed5cefdab38c1d1e893ee1b1",
+        "artifact_id": 17612371916,
+        "expires_at": "2027-01-06T00:43:59Z",
+        "validation": "/workspace/staging/bank/v02/validation.json",
+        "runtime_px": [
+          592,
+          408
+        ],
+        "bytes_rgba": 966144,
+        "anchor": [
+          251.3,
+          270.55
+        ]
       },
       "validation": "Render, projection, sun, anchor, solid bounds, RGBA, runtime, SHA-256 and blend file checked.",
-      "source_commit": "d6ca2692b178264dedc2f8c3e8bbb1b599929774",
-      "run_id": 51210306025,
-      "artifact_id": 17612016789,
-      "expires_at": "2027-01-06T00:39:40Z",
+      "source_commit": "84ee96bd176171b7ed5cefdab38c1d1e893ee1b1",
+      "run_id": 51210992931,
+      "artifact_id": 17612371916,
+      "expires_at": "2027-01-06T00:43:59Z",
       "archive": "/workspace/staging/bank",
-      "limitations": [],
-      "next_action": "Build v0.2"
+      "limitations": [
+        "The guardian lions lack facial definition and the coin motif is small.",
+        "No in-game placement or occlusion test."
+      ],
+      "next_action": "Individual owner review"
     },
     {
       "id": "arena",
@@ -2650,13 +2794,27 @@
           10.0
         ]
       },
-      "phase": "REFERENCE_INSPECTED",
-      "owner_approval": "NO_MODEL",
+      "phase": "V01_VALIDATED",
+      "owner_approval": "PENDING_OWNER_REVIEW",
       "v01": {
-        "source": null,
-        "render": null,
-        "blend": null,
-        "critique": null
+        "source": "batch/render.py",
+        "render": "/workspace/staging/arena/v01/arena.png",
+        "blend": "/workspace/staging/arena/v01/arena.blend",
+        "critique": "The open ring has no spectator seating. Its upper storey looks fragile.",
+        "run_id": 51210735210,
+        "source_commit": "a8c7b366ca072bf285c7ce040f0b19795aa1ffd6",
+        "artifact_id": 17611143440,
+        "expires_at": "2027-01-06T00:44:00Z",
+        "validation": "/workspace/staging/arena/v01/validation.json",
+        "runtime_px": [
+          856,
+          568
+        ],
+        "bytes_rgba": 1944832,
+        "anchor": [
+          377.35,
+          366.4
+        ]
       },
       "v02": {
         "source": null,
@@ -2664,14 +2822,14 @@
         "blend": null,
         "changes": null
       },
-      "validation": null,
-      "source_commit": null,
-      "run_id": null,
-      "artifact_id": null,
-      "expires_at": null,
-      "archive": null,
+      "validation": "Render, projection, sun, anchor, solid bounds, RGBA, runtime, SHA-256 and blend file checked.",
+      "source_commit": "a8c7b366ca072bf285c7ce040f0b19795aa1ffd6",
+      "run_id": 51210735210,
+      "artifact_id": 17611143440,
+      "expires_at": "2027-01-06T00:44:00Z",
+      "archive": "/workspace/staging/arena",
       "limitations": [],
-      "next_action": "Build v0.1"
+      "next_action": "Build v0.2"
     },
     {
       "id": "school",
@@ -2710,13 +2868,27 @@
           6.0
         ]
       },
-      "phase": "REFERENCE_INSPECTED",
-      "owner_approval": "NO_MODEL",
+      "phase": "V01_VALIDATED",
+      "owner_approval": "PENDING_OWNER_REVIEW",
       "v01": {
-        "source": null,
-        "render": null,
-        "blend": null,
-        "critique": null
+        "source": "batch/render.py",
+        "render": "/workspace/staging/school/v01/school.png",
+        "blend": "/workspace/staging/school/v01/school.blend",
+        "critique": "One thin arcade and a dark dome give weak identification.",
+        "run_id": 51210735210,
+        "source_commit": "a8c7b366ca072bf285c7ce040f0b19795aa1ffd6",
+        "artifact_id": 17611143440,
+        "expires_at": "2027-01-06T00:44:00Z",
+        "validation": "/workspace/staging/school/v01/validation.json",
+        "runtime_px": [
+          704,
+          488
+        ],
+        "bytes_rgba": 1374208,
+        "anchor": [
+          251.7,
+          347.95
+        ]
       },
       "v02": {
         "source": null,
@@ -2724,14 +2896,14 @@
         "blend": null,
         "changes": null
       },
-      "validation": null,
-      "source_commit": null,
-      "run_id": null,
-      "artifact_id": null,
-      "expires_at": null,
-      "archive": null,
+      "validation": "Render, projection, sun, anchor, solid bounds, RGBA, runtime, SHA-256 and blend file checked.",
+      "source_commit": "a8c7b366ca072bf285c7ce040f0b19795aa1ffd6",
+      "run_id": 51210735210,
+      "artifact_id": 17611143440,
+      "expires_at": "2027-01-06T00:44:00Z",
+      "archive": "/workspace/staging/school",
       "limitations": [],
-      "next_action": "Build v0.1"
+      "next_action": "Build v0.2"
     },
     {
       "id": "player_house",
@@ -2770,13 +2942,27 @@
           5.0
         ]
       },
-      "phase": "REFERENCE_INSPECTED",
-      "owner_approval": "NO_MODEL",
+      "phase": "V01_VALIDATED",
+      "owner_approval": "PENDING_OWNER_REVIEW",
       "v01": {
-        "source": null,
-        "render": null,
-        "blend": null,
-        "critique": null
+        "source": "batch/render.py",
+        "render": "/workspace/staging/player_house/v01/player_house.png",
+        "blend": "/workspace/staging/player_house/v01/player_house.blend",
+        "critique": "Empty gate, dark door and small house marker.",
+        "run_id": 51210735210,
+        "source_commit": "a8c7b366ca072bf285c7ce040f0b19795aa1ffd6",
+        "artifact_id": 17612451438,
+        "expires_at": "2027-01-06T00:43:04Z",
+        "validation": "/workspace/staging/player_house/v01/validation.json",
+        "runtime_px": [
+          624,
+          408
+        ],
+        "bytes_rgba": 1018368,
+        "anchor": [
+          274.45,
+          247.75
+        ]
       },
       "v02": {
         "source": null,
@@ -2784,16 +2970,16 @@
         "blend": null,
         "changes": null
       },
-      "validation": null,
-      "source_commit": null,
-      "run_id": null,
-      "artifact_id": null,
-      "expires_at": null,
-      "archive": null,
+      "validation": "Render, projection, sun, anchor, solid bounds, RGBA, runtime, SHA-256 and blend file checked.",
+      "source_commit": "a8c7b366ca072bf285c7ce040f0b19795aa1ffd6",
+      "run_id": 51210735210,
+      "artifact_id": 17612451438,
+      "expires_at": "2027-01-06T00:43:04Z",
+      "archive": "/workspace/staging/player_house",
       "limitations": [
         "Distinctive heraldic marker still requires design review."
       ],
-      "next_action": "Build v0.1"
+      "next_action": "Build v0.2"
     },
     {
       "id": "shop",
@@ -2832,13 +3018,27 @@
           6.5
         ]
       },
-      "phase": "REFERENCE_INSPECTED",
-      "owner_approval": "NO_MODEL",
+      "phase": "V01_VALIDATED",
+      "owner_approval": "PENDING_OWNER_REVIEW",
       "v01": {
-        "source": null,
-        "render": null,
-        "blend": null,
-        "critique": null
+        "source": "batch/render.py",
+        "render": "/workspace/staging/shop/v01/shop.png",
+        "blend": "/workspace/staging/shop/v01/shop.blend",
+        "critique": "The cloth obscures the front badge and upper wall is empty.",
+        "run_id": 51210735210,
+        "source_commit": "a8c7b366ca072bf285c7ce040f0b19795aa1ffd6",
+        "artifact_id": 17612451438,
+        "expires_at": "2027-01-06T00:43:04Z",
+        "validation": "/workspace/staging/shop/v01/validation.json",
+        "runtime_px": [
+          552,
+          376
+        ],
+        "bytes_rgba": 830208,
+        "anchor": [
+          264.6,
+          240.3
+        ]
       },
       "v02": {
         "source": null,
@@ -2846,14 +3046,14 @@
         "blend": null,
         "changes": null
       },
-      "validation": null,
-      "source_commit": null,
-      "run_id": null,
-      "artifact_id": null,
-      "expires_at": null,
-      "archive": null,
+      "validation": "Render, projection, sun, anchor, solid bounds, RGBA, runtime, SHA-256 and blend file checked.",
+      "source_commit": "a8c7b366ca072bf285c7ce040f0b19795aa1ffd6",
+      "run_id": 51210735210,
+      "artifact_id": 17612451438,
+      "expires_at": "2027-01-06T00:43:04Z",
+      "archive": "/workspace/staging/shop",
       "limitations": [],
-      "next_action": "Build v0.1"
+      "next_action": "Build v0.2"
     },
     {
       "id": "workshop",
@@ -2892,13 +3092,27 @@
           6.0
         ]
       },
-      "phase": "REFERENCE_INSPECTED",
-      "owner_approval": "NO_MODEL",
+      "phase": "V01_VALIDATED",
+      "owner_approval": "PENDING_OWNER_REVIEW",
       "v01": {
-        "source": null,
-        "render": null,
-        "blend": null,
-        "critique": null
+        "source": "batch/render.py",
+        "render": "/workspace/staging/workshop/v01/workshop.png",
+        "blend": "/workspace/staging/workshop/v01/workshop.blend",
+        "critique": "The bright blob in the forge and domestic side elevation obscure its craft function.",
+        "run_id": 51210735210,
+        "source_commit": "a8c7b366ca072bf285c7ce040f0b19795aa1ffd6",
+        "artifact_id": 17610564357,
+        "expires_at": "2027-01-06T00:42:47Z",
+        "validation": "/workspace/staging/workshop/v01/validation.json",
+        "runtime_px": [
+          520,
+          360
+        ],
+        "bytes_rgba": 748800,
+        "anchor": [
+          235.3,
+          230.55
+        ]
       },
       "v02": {
         "source": null,
@@ -2906,14 +3120,14 @@
         "blend": null,
         "changes": null
       },
-      "validation": null,
-      "source_commit": null,
-      "run_id": null,
-      "artifact_id": null,
-      "expires_at": null,
-      "archive": null,
+      "validation": "Render, projection, sun, anchor, solid bounds, RGBA, runtime, SHA-256 and blend file checked.",
+      "source_commit": "a8c7b366ca072bf285c7ce040f0b19795aa1ffd6",
+      "run_id": 51210735210,
+      "artifact_id": 17610564357,
+      "expires_at": "2027-01-06T00:42:47Z",
+      "archive": "/workspace/staging/workshop",
       "limitations": [],
-      "next_action": "Build v0.1"
+      "next_action": "Build v0.2"
     },
     {
       "id": "prison",
@@ -2952,13 +3166,27 @@
           8.0
         ]
       },
-      "phase": "REFERENCE_INSPECTED",
-      "owner_approval": "NO_MODEL",
+      "phase": "V01_VALIDATED",
+      "owner_approval": "PENDING_OWNER_REVIEW",
       "v01": {
-        "source": null,
-        "render": null,
-        "blend": null,
-        "critique": null
+        "source": "batch/render.py",
+        "render": "/workspace/staging/prison/v01/prison.png",
+        "blend": "/workspace/staging/prison/v01/prison.blend",
+        "critique": "Open-looking upper windows and a bare roof weaken the fortified silhouette.",
+        "run_id": 51210735210,
+        "source_commit": "a8c7b366ca072bf285c7ce040f0b19795aa1ffd6",
+        "artifact_id": 17610564357,
+        "expires_at": "2027-01-06T00:42:47Z",
+        "validation": "/workspace/staging/prison/v01/validation.json",
+        "runtime_px": [
+          728,
+          496
+        ],
+        "bytes_rgba": 1444352,
+        "anchor": [
+          309.15,
+          327.95
+        ]
       },
       "v02": {
         "source": null,
@@ -2966,14 +3194,14 @@
         "blend": null,
         "changes": null
       },
-      "validation": null,
-      "source_commit": null,
-      "run_id": null,
-      "artifact_id": null,
-      "expires_at": null,
-      "archive": null,
+      "validation": "Render, projection, sun, anchor, solid bounds, RGBA, runtime, SHA-256 and blend file checked.",
+      "source_commit": "a8c7b366ca072bf285c7ce040f0b19795aa1ffd6",
+      "run_id": 51210735210,
+      "artifact_id": 17610564357,
+      "expires_at": "2027-01-06T00:42:47Z",
+      "archive": "/workspace/staging/prison",
       "limitations": [],
-      "next_action": "Build v0.1"
+      "next_action": "Build v0.2"
     },
     {
       "id": "city_gate",
@@ -3012,13 +3240,27 @@
           4.5
         ]
       },
-      "phase": "REFERENCE_INSPECTED",
-      "owner_approval": "NO_MODEL",
+      "phase": "V01_VALIDATED",
+      "owner_approval": "PENDING_OWNER_REVIEW",
       "v01": {
-        "source": null,
-        "render": null,
-        "blend": null,
-        "critique": null
+        "source": "batch/render.py",
+        "render": "/workspace/staging/city_gate/v01/city_gate.png",
+        "blend": "/workspace/staging/city_gate/v01/city_gate.blend",
+        "critique": "The opening faces across the road and towers do not meet the southern walls.",
+        "run_id": 51210735210,
+        "source_commit": "a8c7b366ca072bf285c7ce040f0b19795aa1ffd6",
+        "artifact_id": 17611279630,
+        "expires_at": "2027-01-06T00:43:01Z",
+        "validation": "/workspace/staging/city_gate/v01/validation.json",
+        "runtime_px": [
+          592,
+          448
+        ],
+        "bytes_rgba": 1060864,
+        "anchor": [
+          242.45,
+          313.55
+        ]
       },
       "v02": {
         "source": null,
@@ -3026,14 +3268,14 @@
         "blend": null,
         "changes": null
       },
-      "validation": null,
-      "source_commit": null,
-      "run_id": null,
-      "artifact_id": null,
-      "expires_at": null,
-      "archive": null,
+      "validation": "Render, projection, sun, anchor, solid bounds, RGBA, runtime, SHA-256 and blend file checked.",
+      "source_commit": "a8c7b366ca072bf285c7ce040f0b19795aa1ffd6",
+      "run_id": 51210735210,
+      "artifact_id": 17611279630,
+      "expires_at": "2027-01-06T00:43:01Z",
+      "archive": "/workspace/staging/city_gate",
       "limitations": [],
-      "next_action": "Build v0.1"
+      "next_action": "Build v0.2"
     },
     {
       "id": "farm",
@@ -3072,13 +3314,27 @@
           9.0
         ]
       },
-      "phase": "REFERENCE_INSPECTED",
-      "owner_approval": "NO_MODEL",
+      "phase": "V01_VALIDATED",
+      "owner_approval": "PENDING_OWNER_REVIEW",
       "v01": {
-        "source": null,
-        "render": null,
-        "blend": null,
-        "critique": null
+        "source": "batch/render.py",
+        "render": "/workspace/staging/farm/v01/farm.png",
+        "blend": "/workspace/staging/farm/v01/farm.blend",
+        "critique": "Silo and barn stand on a largely empty pad, with no mill.",
+        "run_id": 51210735210,
+        "source_commit": "a8c7b366ca072bf285c7ce040f0b19795aa1ffd6",
+        "artifact_id": 17611279630,
+        "expires_at": "2027-01-06T00:43:01Z",
+        "validation": "/workspace/staging/farm/v01/validation.json",
+        "runtime_px": [
+          696,
+          456
+        ],
+        "bytes_rgba": 1269504,
+        "anchor": [
+          335.75,
+          276.4
+        ]
       },
       "v02": {
         "source": null,
@@ -3086,14 +3342,14 @@
         "blend": null,
         "changes": null
       },
-      "validation": null,
-      "source_commit": null,
-      "run_id": null,
-      "artifact_id": null,
-      "expires_at": null,
-      "archive": null,
+      "validation": "Render, projection, sun, anchor, solid bounds, RGBA, runtime, SHA-256 and blend file checked.",
+      "source_commit": "a8c7b366ca072bf285c7ce040f0b19795aa1ffd6",
+      "run_id": 51210735210,
+      "artifact_id": 17611279630,
+      "expires_at": "2027-01-06T00:43:01Z",
+      "archive": "/workspace/staging/farm",
       "limitations": [],
-      "next_action": "Build v0.1"
+      "next_action": "Build v0.2"
     },
     {
       "id": "centre",
@@ -3132,13 +3388,27 @@
           8.5
         ]
       },
-      "phase": "REFERENCE_INSPECTED",
-      "owner_approval": "NO_MODEL",
+      "phase": "V01_VALIDATED",
+      "owner_approval": "PENDING_OWNER_REVIEW",
       "v01": {
-        "source": null,
-        "render": null,
-        "blend": null,
-        "critique": null
+        "source": "batch/render.py",
+        "render": "/workspace/staging/centre/v01/centre.png",
+        "blend": "/workspace/staging/centre/v01/centre.blend",
+        "critique": "The rectangular casino has weak gaming cues and a bare side facade.",
+        "run_id": 51210735210,
+        "source_commit": "a8c7b366ca072bf285c7ce040f0b19795aa1ffd6",
+        "artifact_id": 17611324253,
+        "expires_at": "2027-01-06T00:42:47Z",
+        "validation": "/workspace/staging/centre/v01/validation.json",
+        "runtime_px": [
+          760,
+          520
+        ],
+        "bytes_rgba": 1580800,
+        "anchor": [
+          272.55,
+          369.75
+        ]
       },
       "v02": {
         "source": null,
@@ -3146,14 +3416,14 @@
         "blend": null,
         "changes": null
       },
-      "validation": null,
-      "source_commit": null,
-      "run_id": null,
-      "artifact_id": null,
-      "expires_at": null,
-      "archive": null,
+      "validation": "Render, projection, sun, anchor, solid bounds, RGBA, runtime, SHA-256 and blend file checked.",
+      "source_commit": "a8c7b366ca072bf285c7ce040f0b19795aa1ffd6",
+      "run_id": 51210735210,
+      "artifact_id": 17611324253,
+      "expires_at": "2027-01-06T00:42:47Z",
+      "archive": "/workspace/staging/centre",
       "limitations": [],
-      "next_action": "Build v0.1"
+      "next_action": "Build v0.2"
     },
     {
       "id": "slave_market",
@@ -3192,13 +3462,27 @@
           8.5
         ]
       },
-      "phase": "REFERENCE_INSPECTED",
-      "owner_approval": "NO_MODEL",
+      "phase": "V01_VALIDATED",
+      "owner_approval": "PENDING_OWNER_REVIEW",
       "v01": {
-        "source": null,
-        "render": null,
-        "blend": null,
-        "critique": null
+        "source": "batch/render.py",
+        "render": "/workspace/staging/slave_market/v01/slave_market.png",
+        "blend": "/workspace/staging/slave_market/v01/slave_market.blend",
+        "critique": "The office hides the platform and much of the fenced yard.",
+        "run_id": 51210735210,
+        "source_commit": "a8c7b366ca072bf285c7ce040f0b19795aa1ffd6",
+        "artifact_id": 17611324253,
+        "expires_at": "2027-01-06T00:42:47Z",
+        "validation": "/workspace/staging/slave_market/v01/validation.json",
+        "runtime_px": [
+          608,
+          400
+        ],
+        "bytes_rgba": 972800,
+        "anchor": [
+          292.7,
+          241.8
+        ]
       },
       "v02": {
         "source": null,
@@ -3206,16 +3490,16 @@
         "blend": null,
         "changes": null
       },
-      "validation": null,
-      "source_commit": null,
-      "run_id": null,
-      "artifact_id": null,
-      "expires_at": null,
-      "archive": null,
+      "validation": "Render, projection, sun, anchor, solid bounds, RGBA, runtime, SHA-256 and blend file checked.",
+      "source_commit": "a8c7b366ca072bf285c7ce040f0b19795aa1ffd6",
+      "run_id": 51210735210,
+      "artifact_id": 17611324253,
+      "expires_at": "2027-01-06T00:42:47Z",
+      "archive": "/workspace/staging/slave_market",
       "limitations": [
         "Use LOT-C r1c4 exclusively."
       ],
-      "next_action": "Build v0.1"
+      "next_action": "Build v0.2"
     },
     {
       "id": "golden_rose_tier_01",
@@ -3322,13 +3606,27 @@
           2.8
         ]
       },
-      "phase": "REFERENCE_INSPECTED",
-      "owner_approval": "NO_MODEL",
+      "phase": "V01_VALIDATED",
+      "owner_approval": "PENDING_OWNER_REVIEW",
       "v01": {
-        "source": null,
-        "render": null,
-        "blend": null,
-        "critique": null
+        "source": "batch/render.py",
+        "render": "/workspace/staging/golden_rose_tier_02/v01/golden_rose_tier_02.png",
+        "blend": "/workspace/staging/golden_rose_tier_02/v01/golden_rose_tier_02.blend",
+        "critique": null,
+        "run_id": 51211147325,
+        "source_commit": "bd146923a00171d3b4d889823f075f17c2a705bc",
+        "artifact_id": 17611253087,
+        "expires_at": "2027-01-06T00:44:39Z",
+        "validation": "/workspace/staging/golden_rose_tier_02/v01/validation.json",
+        "runtime_px": [
+          488,
+          352
+        ],
+        "bytes_rgba": 687104,
+        "anchor": [
+          179.9,
+          209.95
+        ]
       },
       "v02": {
         "source": null,
@@ -3336,14 +3634,14 @@
         "blend": null,
         "changes": null
       },
-      "validation": null,
-      "source_commit": null,
-      "run_id": null,
-      "artifact_id": null,
-      "expires_at": null,
-      "archive": null,
+      "validation": "Render, projection, sun, anchor, solid bounds, RGBA, runtime, SHA-256 and blend file checked.",
+      "source_commit": "bd146923a00171d3b4d889823f075f17c2a705bc",
+      "run_id": 51211147325,
+      "artifact_id": 17611253087,
+      "expires_at": "2027-01-06T00:44:39Z",
+      "archive": "/workspace/staging/golden_rose_tier_02",
       "limitations": [],
-      "next_action": "Build v0.1"
+      "next_action": "Inspect v01"
     },
     {
       "id": "golden_rose_tier_03",
@@ -3382,13 +3680,27 @@
           2.8
         ]
       },
-      "phase": "REFERENCE_INSPECTED",
-      "owner_approval": "NO_MODEL",
+      "phase": "V01_VALIDATED",
+      "owner_approval": "PENDING_OWNER_REVIEW",
       "v01": {
-        "source": null,
-        "render": null,
-        "blend": null,
-        "critique": null
+        "source": "batch/render.py",
+        "render": "/workspace/staging/golden_rose_tier_03/v01/golden_rose_tier_03.png",
+        "blend": "/workspace/staging/golden_rose_tier_03/v01/golden_rose_tier_03.blend",
+        "critique": null,
+        "run_id": 51211147325,
+        "source_commit": "bd146923a00171d3b4d889823f075f17c2a705bc",
+        "artifact_id": 17611253087,
+        "expires_at": "2027-01-06T00:44:39Z",
+        "validation": "/workspace/staging/golden_rose_tier_03/v01/validation.json",
+        "runtime_px": [
+          552,
+          392
+        ],
+        "bytes_rgba": 865536,
+        "anchor": [
+          180.35,
+          249.8
+        ]
       },
       "v02": {
         "source": null,
@@ -3396,14 +3708,14 @@
         "blend": null,
         "changes": null
       },
-      "validation": null,
-      "source_commit": null,
-      "run_id": null,
-      "artifact_id": null,
-      "expires_at": null,
-      "archive": null,
+      "validation": "Render, projection, sun, anchor, solid bounds, RGBA, runtime, SHA-256 and blend file checked.",
+      "source_commit": "bd146923a00171d3b4d889823f075f17c2a705bc",
+      "run_id": 51211147325,
+      "artifact_id": 17611253087,
+      "expires_at": "2027-01-06T00:44:39Z",
+      "archive": "/workspace/staging/golden_rose_tier_03",
       "limitations": [],
-      "next_action": "Build v0.1"
+      "next_action": "Inspect v01"
     },
     {
       "id": "brothel_2_tier_01",
@@ -3442,13 +3754,27 @@
           2.8
         ]
       },
-      "phase": "REFERENCE_INSPECTED",
-      "owner_approval": "NO_MODEL",
+      "phase": "V01_VALIDATED",
+      "owner_approval": "PENDING_OWNER_REVIEW",
       "v01": {
-        "source": null,
-        "render": null,
-        "blend": null,
-        "critique": null
+        "source": "batch/render.py",
+        "render": "/workspace/staging/brothel_2_tier_01/v01/brothel_2_tier_01.png",
+        "blend": "/workspace/staging/brothel_2_tier_01/v01/brothel_2_tier_01.blend",
+        "critique": null,
+        "run_id": 51211147325,
+        "source_commit": "bd146923a00171d3b4d889823f075f17c2a705bc",
+        "artifact_id": 17611501852,
+        "expires_at": "2027-01-06T00:44:35Z",
+        "validation": "/workspace/staging/brothel_2_tier_01/v01/validation.json",
+        "runtime_px": [
+          464,
+          336
+        ],
+        "bytes_rgba": 623616,
+        "anchor": [
+          179.05,
+          195.8
+        ]
       },
       "v02": {
         "source": null,
@@ -3456,14 +3782,14 @@
         "blend": null,
         "changes": null
       },
-      "validation": null,
-      "source_commit": null,
-      "run_id": null,
-      "artifact_id": null,
-      "expires_at": null,
-      "archive": null,
+      "validation": "Render, projection, sun, anchor, solid bounds, RGBA, runtime, SHA-256 and blend file checked.",
+      "source_commit": "bd146923a00171d3b4d889823f075f17c2a705bc",
+      "run_id": 51211147325,
+      "artifact_id": 17611501852,
+      "expires_at": "2027-01-06T00:44:35Z",
+      "archive": "/workspace/staging/brothel_2_tier_01",
       "limitations": [],
-      "next_action": "Build v0.1"
+      "next_action": "Inspect v01"
     },
     {
       "id": "brothel_2_tier_02",
@@ -3502,13 +3828,27 @@
           2.8
         ]
       },
-      "phase": "REFERENCE_INSPECTED",
-      "owner_approval": "NO_MODEL",
+      "phase": "V01_VALIDATED",
+      "owner_approval": "PENDING_OWNER_REVIEW",
       "v01": {
-        "source": null,
-        "render": null,
-        "blend": null,
-        "critique": null
+        "source": "batch/render.py",
+        "render": "/workspace/staging/brothel_2_tier_02/v01/brothel_2_tier_02.png",
+        "blend": "/workspace/staging/brothel_2_tier_02/v01/brothel_2_tier_02.blend",
+        "critique": null,
+        "run_id": 51211147325,
+        "source_commit": "bd146923a00171d3b4d889823f075f17c2a705bc",
+        "artifact_id": 17611501852,
+        "expires_at": "2027-01-06T00:44:35Z",
+        "validation": "/workspace/staging/brothel_2_tier_02/v01/validation.json",
+        "runtime_px": [
+          488,
+          352
+        ],
+        "bytes_rgba": 687104,
+        "anchor": [
+          179.9,
+          209.95
+        ]
       },
       "v02": {
         "source": null,
@@ -3516,14 +3856,14 @@
         "blend": null,
         "changes": null
       },
-      "validation": null,
-      "source_commit": null,
-      "run_id": null,
-      "artifact_id": null,
-      "expires_at": null,
-      "archive": null,
+      "validation": "Render, projection, sun, anchor, solid bounds, RGBA, runtime, SHA-256 and blend file checked.",
+      "source_commit": "bd146923a00171d3b4d889823f075f17c2a705bc",
+      "run_id": 51211147325,
+      "artifact_id": 17611501852,
+      "expires_at": "2027-01-06T00:44:35Z",
+      "archive": "/workspace/staging/brothel_2_tier_02",
       "limitations": [],
-      "next_action": "Build v0.1"
+      "next_action": "Inspect v01"
     },
     {
       "id": "brothel_2_tier_03",
@@ -3562,13 +3902,27 @@
           2.8
         ]
       },
-      "phase": "REFERENCE_INSPECTED",
-      "owner_approval": "NO_MODEL",
+      "phase": "V01_VALIDATED",
+      "owner_approval": "PENDING_OWNER_REVIEW",
       "v01": {
-        "source": null,
-        "render": null,
-        "blend": null,
-        "critique": null
+        "source": "batch/render.py",
+        "render": "/workspace/staging/brothel_2_tier_03/v01/brothel_2_tier_03.png",
+        "blend": "/workspace/staging/brothel_2_tier_03/v01/brothel_2_tier_03.blend",
+        "critique": null,
+        "run_id": 51211147325,
+        "source_commit": "bd146923a00171d3b4d889823f075f17c2a705bc",
+        "artifact_id": 17612235938,
+        "expires_at": "2027-01-06T00:44:37Z",
+        "validation": "/workspace/staging/brothel_2_tier_03/v01/validation.json",
+        "runtime_px": [
+          504,
+          360
+        ],
+        "bytes_rgba": 725760,
+        "anchor": [
+          180.05,
+          220.15
+        ]
       },
       "v02": {
         "source": null,
@@ -3576,14 +3930,14 @@
         "blend": null,
         "changes": null
       },
-      "validation": null,
-      "source_commit": null,
-      "run_id": null,
-      "artifact_id": null,
-      "expires_at": null,
-      "archive": null,
+      "validation": "Render, projection, sun, anchor, solid bounds, RGBA, runtime, SHA-256 and blend file checked.",
+      "source_commit": "bd146923a00171d3b4d889823f075f17c2a705bc",
+      "run_id": 51211147325,
+      "artifact_id": 17612235938,
+      "expires_at": "2027-01-06T00:44:37Z",
+      "archive": "/workspace/staging/brothel_2_tier_03",
       "limitations": [],
-      "next_action": "Build v0.1"
+      "next_action": "Inspect v01"
     },
     {
       "id": "brothel_3_tier_01",
@@ -3622,13 +3976,27 @@
           2.8
         ]
       },
-      "phase": "REFERENCE_INSPECTED",
-      "owner_approval": "NO_MODEL",
+      "phase": "V01_VALIDATED",
+      "owner_approval": "PENDING_OWNER_REVIEW",
       "v01": {
-        "source": null,
-        "render": null,
-        "blend": null,
-        "critique": null
+        "source": "batch/render.py",
+        "render": "/workspace/staging/brothel_3_tier_01/v01/brothel_3_tier_01.png",
+        "blend": "/workspace/staging/brothel_3_tier_01/v01/brothel_3_tier_01.blend",
+        "critique": null,
+        "run_id": 51211147325,
+        "source_commit": "bd146923a00171d3b4d889823f075f17c2a705bc",
+        "artifact_id": 17612235938,
+        "expires_at": "2027-01-06T00:44:37Z",
+        "validation": "/workspace/staging/brothel_3_tier_01/v01/validation.json",
+        "runtime_px": [
+          472,
+          344
+        ],
+        "bytes_rgba": 649472,
+        "anchor": [
+          179.9,
+          203.1
+        ]
       },
       "v02": {
         "source": null,
@@ -3636,14 +4004,14 @@
         "blend": null,
         "changes": null
       },
-      "validation": null,
-      "source_commit": null,
-      "run_id": null,
-      "artifact_id": null,
-      "expires_at": null,
-      "archive": null,
+      "validation": "Render, projection, sun, anchor, solid bounds, RGBA, runtime, SHA-256 and blend file checked.",
+      "source_commit": "bd146923a00171d3b4d889823f075f17c2a705bc",
+      "run_id": 51211147325,
+      "artifact_id": 17612235938,
+      "expires_at": "2027-01-06T00:44:37Z",
+      "archive": "/workspace/staging/brothel_3_tier_01",
       "limitations": [],
-      "next_action": "Build v0.1"
+      "next_action": "Inspect v01"
     },
     {
       "id": "brothel_3_tier_02",
@@ -3682,13 +4050,27 @@
           2.8
         ]
       },
-      "phase": "REFERENCE_INSPECTED",
-      "owner_approval": "NO_MODEL",
+      "phase": "V01_VALIDATED",
+      "owner_approval": "PENDING_OWNER_REVIEW",
       "v01": {
-        "source": null,
-        "render": null,
-        "blend": null,
-        "critique": null
+        "source": "batch/render.py",
+        "render": "/workspace/staging/brothel_3_tier_02/v01/brothel_3_tier_02.png",
+        "blend": "/workspace/staging/brothel_3_tier_02/v01/brothel_3_tier_02.blend",
+        "critique": null,
+        "run_id": 51211147325,
+        "source_commit": "bd146923a00171d3b4d889823f075f17c2a705bc",
+        "artifact_id": 17611257398,
+        "expires_at": "2027-01-06T00:44:56Z",
+        "validation": "/workspace/staging/brothel_3_tier_02/v01/validation.json",
+        "runtime_px": [
+          496,
+          360
+        ],
+        "bytes_rgba": 714240,
+        "anchor": [
+          180.8,
+          217.25
+        ]
       },
       "v02": {
         "source": null,
@@ -3696,14 +4078,14 @@
         "blend": null,
         "changes": null
       },
-      "validation": null,
-      "source_commit": null,
-      "run_id": null,
-      "artifact_id": null,
-      "expires_at": null,
-      "archive": null,
+      "validation": "Render, projection, sun, anchor, solid bounds, RGBA, runtime, SHA-256 and blend file checked.",
+      "source_commit": "bd146923a00171d3b4d889823f075f17c2a705bc",
+      "run_id": 51211147325,
+      "artifact_id": 17611257398,
+      "expires_at": "2027-01-06T00:44:56Z",
+      "archive": "/workspace/staging/brothel_3_tier_02",
       "limitations": [],
-      "next_action": "Build v0.1"
+      "next_action": "Inspect v01"
     },
     {
       "id": "brothel_3_tier_03",
@@ -3742,13 +4124,27 @@
           2.8
         ]
       },
-      "phase": "REFERENCE_INSPECTED",
-      "owner_approval": "NO_MODEL",
+      "phase": "V01_VALIDATED",
+      "owner_approval": "PENDING_OWNER_REVIEW",
       "v01": {
-        "source": null,
-        "render": null,
-        "blend": null,
-        "critique": null
+        "source": "batch/render.py",
+        "render": "/workspace/staging/brothel_3_tier_03/v01/brothel_3_tier_03.png",
+        "blend": "/workspace/staging/brothel_3_tier_03/v01/brothel_3_tier_03.blend",
+        "critique": null,
+        "run_id": 51211147325,
+        "source_commit": "bd146923a00171d3b4d889823f075f17c2a705bc",
+        "artifact_id": 17611257398,
+        "expires_at": "2027-01-06T00:44:56Z",
+        "validation": "/workspace/staging/brothel_3_tier_03/v01/validation.json",
+        "runtime_px": [
+          512,
+          368
+        ],
+        "bytes_rgba": 753664,
+        "anchor": [
+          180.9,
+          227.45
+        ]
       },
       "v02": {
         "source": null,
@@ -3756,14 +4152,14 @@
         "blend": null,
         "changes": null
       },
-      "validation": null,
-      "source_commit": null,
-      "run_id": null,
-      "artifact_id": null,
-      "expires_at": null,
-      "archive": null,
+      "validation": "Render, projection, sun, anchor, solid bounds, RGBA, runtime, SHA-256 and blend file checked.",
+      "source_commit": "bd146923a00171d3b4d889823f075f17c2a705bc",
+      "run_id": 51211147325,
+      "artifact_id": 17611257398,
+      "expires_at": "2027-01-06T00:44:56Z",
+      "archive": "/workspace/staging/brothel_3_tier_03",
       "limitations": [],
-      "next_action": "Build v0.1"
+      "next_action": "Inspect v01"
     },
     {
       "id": "brothel_4_tier_01",
@@ -3802,13 +4198,27 @@
           2.8
         ]
       },
-      "phase": "REFERENCE_INSPECTED",
-      "owner_approval": "NO_MODEL",
+      "phase": "V01_VALIDATED",
+      "owner_approval": "PENDING_OWNER_REVIEW",
       "v01": {
-        "source": null,
-        "render": null,
-        "blend": null,
-        "critique": null
+        "source": "batch/render.py",
+        "render": "/workspace/staging/brothel_4_tier_01/v01/brothel_4_tier_01.png",
+        "blend": "/workspace/staging/brothel_4_tier_01/v01/brothel_4_tier_01.blend",
+        "critique": null,
+        "run_id": 51211147325,
+        "source_commit": "bd146923a00171d3b4d889823f075f17c2a705bc",
+        "artifact_id": 17612072959,
+        "expires_at": "2027-01-06T00:44:52Z",
+        "validation": "/workspace/staging/brothel_4_tier_01/v01/validation.json",
+        "runtime_px": [
+          456,
+          328
+        ],
+        "bytes_rgba": 598272,
+        "anchor": [
+          182.1,
+          195.35
+        ]
       },
       "v02": {
         "source": null,
@@ -3816,14 +4226,14 @@
         "blend": null,
         "changes": null
       },
-      "validation": null,
-      "source_commit": null,
-      "run_id": null,
-      "artifact_id": null,
-      "expires_at": null,
-      "archive": null,
+      "validation": "Render, projection, sun, anchor, solid bounds, RGBA, runtime, SHA-256 and blend file checked.",
+      "source_commit": "bd146923a00171d3b4d889823f075f17c2a705bc",
+      "run_id": 51211147325,
+      "artifact_id": 17612072959,
+      "expires_at": "2027-01-06T00:44:52Z",
+      "archive": "/workspace/staging/brothel_4_tier_01",
       "limitations": [],
-      "next_action": "Build v0.1"
+      "next_action": "Inspect v01"
     },
     {
       "id": "brothel_4_tier_02",
@@ -3862,13 +4272,27 @@
           2.8
         ]
       },
-      "phase": "REFERENCE_INSPECTED",
-      "owner_approval": "NO_MODEL",
+      "phase": "V01_VALIDATED",
+      "owner_approval": "PENDING_OWNER_REVIEW",
       "v01": {
-        "source": null,
-        "render": null,
-        "blend": null,
-        "critique": null
+        "source": "batch/render.py",
+        "render": "/workspace/staging/brothel_4_tier_02/v01/brothel_4_tier_02.png",
+        "blend": "/workspace/staging/brothel_4_tier_02/v01/brothel_4_tier_02.blend",
+        "critique": null,
+        "run_id": 51211147325,
+        "source_commit": "bd146923a00171d3b4d889823f075f17c2a705bc",
+        "artifact_id": 17612072959,
+        "expires_at": "2027-01-06T00:44:52Z",
+        "validation": "/workspace/staging/brothel_4_tier_02/v01/validation.json",
+        "runtime_px": [
+          472,
+          344
+        ],
+        "bytes_rgba": 649472,
+        "anchor": [
+          179.0,
+          209.5
+        ]
       },
       "v02": {
         "source": null,
@@ -3876,14 +4300,14 @@
         "blend": null,
         "changes": null
       },
-      "validation": null,
-      "source_commit": null,
-      "run_id": null,
-      "artifact_id": null,
-      "expires_at": null,
-      "archive": null,
+      "validation": "Render, projection, sun, anchor, solid bounds, RGBA, runtime, SHA-256 and blend file checked.",
+      "source_commit": "bd146923a00171d3b4d889823f075f17c2a705bc",
+      "run_id": 51211147325,
+      "artifact_id": 17612072959,
+      "expires_at": "2027-01-06T00:44:52Z",
+      "archive": "/workspace/staging/brothel_4_tier_02",
       "limitations": [],
-      "next_action": "Build v0.1"
+      "next_action": "Inspect v01"
     },
     {
       "id": "brothel_4_tier_03",
@@ -3922,13 +4346,27 @@
           2.8
         ]
       },
-      "phase": "REFERENCE_INSPECTED",
-      "owner_approval": "NO_MODEL",
+      "phase": "V01_VALIDATED",
+      "owner_approval": "PENDING_OWNER_REVIEW",
       "v01": {
-        "source": null,
-        "render": null,
-        "blend": null,
-        "critique": null
+        "source": "batch/render.py",
+        "render": "/workspace/staging/brothel_4_tier_03/v01/brothel_4_tier_03.png",
+        "blend": "/workspace/staging/brothel_4_tier_03/v01/brothel_4_tier_03.blend",
+        "critique": null,
+        "run_id": 51211147325,
+        "source_commit": "bd146923a00171d3b4d889823f075f17c2a705bc",
+        "artifact_id": 17611387160,
+        "expires_at": "2027-01-06T00:44:52Z",
+        "validation": "/workspace/staging/brothel_4_tier_03/v01/validation.json",
+        "runtime_px": [
+          488,
+          352
+        ],
+        "bytes_rgba": 687104,
+        "anchor": [
+          179.15,
+          219.7
+        ]
       },
       "v02": {
         "source": null,
@@ -3936,14 +4374,14 @@
         "blend": null,
         "changes": null
       },
-      "validation": null,
-      "source_commit": null,
-      "run_id": null,
-      "artifact_id": null,
-      "expires_at": null,
-      "archive": null,
+      "validation": "Render, projection, sun, anchor, solid bounds, RGBA, runtime, SHA-256 and blend file checked.",
+      "source_commit": "bd146923a00171d3b4d889823f075f17c2a705bc",
+      "run_id": 51211147325,
+      "artifact_id": 17611387160,
+      "expires_at": "2027-01-06T00:44:52Z",
+      "archive": "/workspace/staging/brothel_4_tier_03",
       "limitations": [],
-      "next_action": "Build v0.1"
+      "next_action": "Inspect v01"
     },
     {
       "id": "brothel_5_tier_01",
@@ -3982,13 +4420,27 @@
           2.8
         ]
       },
-      "phase": "REFERENCE_INSPECTED",
-      "owner_approval": "NO_MODEL",
+      "phase": "V01_VALIDATED",
+      "owner_approval": "PENDING_OWNER_REVIEW",
       "v01": {
-        "source": null,
-        "render": null,
-        "blend": null,
-        "critique": null
+        "source": "batch/render.py",
+        "render": "/workspace/staging/brothel_5_tier_01/v01/brothel_5_tier_01.png",
+        "blend": "/workspace/staging/brothel_5_tier_01/v01/brothel_5_tier_01.blend",
+        "critique": null,
+        "run_id": 51211147325,
+        "source_commit": "bd146923a00171d3b4d889823f075f17c2a705bc",
+        "artifact_id": 17611387160,
+        "expires_at": "2027-01-06T00:44:52Z",
+        "validation": "/workspace/staging/brothel_5_tier_01/v01/validation.json",
+        "runtime_px": [
+          480,
+          344
+        ],
+        "bytes_rgba": 660480,
+        "anchor": [
+          179.05,
+          196.35
+        ]
       },
       "v02": {
         "source": null,
@@ -3996,14 +4448,14 @@
         "blend": null,
         "changes": null
       },
-      "validation": null,
-      "source_commit": null,
-      "run_id": null,
-      "artifact_id": null,
-      "expires_at": null,
-      "archive": null,
+      "validation": "Render, projection, sun, anchor, solid bounds, RGBA, runtime, SHA-256 and blend file checked.",
+      "source_commit": "bd146923a00171d3b4d889823f075f17c2a705bc",
+      "run_id": 51211147325,
+      "artifact_id": 17611387160,
+      "expires_at": "2027-01-06T00:44:52Z",
+      "archive": "/workspace/staging/brothel_5_tier_01",
       "limitations": [],
-      "next_action": "Build v0.1"
+      "next_action": "Inspect v01"
     },
     {
       "id": "brothel_5_tier_02",
@@ -4042,13 +4494,27 @@
           2.8
         ]
       },
-      "phase": "REFERENCE_INSPECTED",
-      "owner_approval": "NO_MODEL",
+      "phase": "V01_VALIDATED",
+      "owner_approval": "PENDING_OWNER_REVIEW",
       "v01": {
-        "source": null,
-        "render": null,
-        "blend": null,
-        "critique": null
+        "source": "batch/render.py",
+        "render": "/workspace/staging/brothel_5_tier_02/v01/brothel_5_tier_02.png",
+        "blend": "/workspace/staging/brothel_5_tier_02/v01/brothel_5_tier_02.blend",
+        "critique": null,
+        "run_id": 51211147325,
+        "source_commit": "bd146923a00171d3b4d889823f075f17c2a705bc",
+        "artifact_id": 17611138387,
+        "expires_at": "2027-01-06T00:44:41Z",
+        "validation": "/workspace/staging/brothel_5_tier_02/v01/validation.json",
+        "runtime_px": [
+          504,
+          360
+        ],
+        "bytes_rgba": 725760,
+        "anchor": [
+          180.85,
+          210.5
+        ]
       },
       "v02": {
         "source": null,
@@ -4056,14 +4522,14 @@
         "blend": null,
         "changes": null
       },
-      "validation": null,
-      "source_commit": null,
-      "run_id": null,
-      "artifact_id": null,
-      "expires_at": null,
-      "archive": null,
+      "validation": "Render, projection, sun, anchor, solid bounds, RGBA, runtime, SHA-256 and blend file checked.",
+      "source_commit": "bd146923a00171d3b4d889823f075f17c2a705bc",
+      "run_id": 51211147325,
+      "artifact_id": 17611138387,
+      "expires_at": "2027-01-06T00:44:41Z",
+      "archive": "/workspace/staging/brothel_5_tier_02",
       "limitations": [],
-      "next_action": "Build v0.1"
+      "next_action": "Inspect v01"
     },
     {
       "id": "brothel_5_tier_03",
@@ -4102,13 +4568,27 @@
           2.8
         ]
       },
-      "phase": "REFERENCE_INSPECTED",
-      "owner_approval": "NO_MODEL",
+      "phase": "V01_VALIDATED",
+      "owner_approval": "PENDING_OWNER_REVIEW",
       "v01": {
-        "source": null,
-        "render": null,
-        "blend": null,
-        "critique": null
+        "source": "batch/render.py",
+        "render": "/workspace/staging/brothel_5_tier_03/v01/brothel_5_tier_03.png",
+        "blend": "/workspace/staging/brothel_5_tier_03/v01/brothel_5_tier_03.blend",
+        "critique": null,
+        "run_id": 51211147325,
+        "source_commit": "bd146923a00171d3b4d889823f075f17c2a705bc",
+        "artifact_id": 17611138387,
+        "expires_at": "2027-01-06T00:44:41Z",
+        "validation": "/workspace/staging/brothel_5_tier_03/v01/validation.json",
+        "runtime_px": [
+          520,
+          368
+        ],
+        "bytes_rgba": 765440,
+        "anchor": [
+          181.0,
+          220.65
+        ]
       },
       "v02": {
         "source": null,
@@ -4116,14 +4596,14 @@
         "blend": null,
         "changes": null
       },
-      "validation": null,
-      "source_commit": null,
-      "run_id": null,
-      "artifact_id": null,
-      "expires_at": null,
-      "archive": null,
+      "validation": "Render, projection, sun, anchor, solid bounds, RGBA, runtime, SHA-256 and blend file checked.",
+      "source_commit": "bd146923a00171d3b4d889823f075f17c2a705bc",
+      "run_id": 51211147325,
+      "artifact_id": 17611138387,
+      "expires_at": "2027-01-06T00:44:41Z",
+      "archive": "/workspace/staging/brothel_5_tier_03",
       "limitations": [],
-      "next_action": "Build v0.1"
+      "next_action": "Inspect v01"
     },
     {
       "id": "fountain",
@@ -4149,13 +4629,24 @@
         "sheet_sha256": "d5c5fef766e07d10049bd2db68ab2bafa2048add2fbf5078a7332385d4b61430"
       },
       "layout": null,
-      "phase": "REFERENCE_INSPECTED",
-      "owner_approval": "NO_MODEL",
+      "phase": "V01_VALIDATED",
+      "owner_approval": "PENDING_OWNER_REVIEW",
       "v01": {
-        "source": null,
-        "render": null,
-        "blend": null,
-        "critique": null
+        "source": "batch/render.py",
+        "render": "/workspace/staging/fountain/v01/fountain.png",
+        "blend": "/workspace/staging/fountain/v01/fountain.blend",
+        "critique": null,
+        "source_commit": "6855a11d64ecaace3a9982f4fe39c340621161cd",
+        "validation": "/workspace/staging/fountain/v01/validation.json",
+        "runtime_px": [
+          320,
+          232
+        ],
+        "bytes_rgba": 296960,
+        "anchor": [
+          120.2,
+          157.7
+        ]
       },
       "v02": {
         "source": null,
@@ -4163,14 +4654,15 @@
         "blend": null,
         "changes": null
       },
-      "validation": null,
-      "source_commit": null,
+      "validation": "Render, projection, sun, anchor, solid bounds, RGBA, runtime, SHA-256 and blend file checked.",
+      "source_commit": "6855a11d64ecaace3a9982f4fe39c340621161cd",
       "run_id": null,
       "artifact_id": null,
       "expires_at": null,
-      "archive": null,
+      "archive": "/workspace/staging/fountain",
       "limitations": [],
-      "next_action": "Build v0.1"
+      "next_action": "Inspect v01",
+      "test_plot_m": null
     },
     {
       "id": "flowering_tree",
@@ -4196,13 +4688,24 @@
         "sheet_sha256": "f78233d067a701e8fb4940bf8d280d9dd0016754c6e74c51e374cb3ba55e2c29"
       },
       "layout": null,
-      "phase": "REFERENCE_INSPECTED",
-      "owner_approval": "NO_MODEL",
+      "phase": "V01_VALIDATED",
+      "owner_approval": "PENDING_OWNER_REVIEW",
       "v01": {
-        "source": null,
-        "render": null,
-        "blend": null,
-        "critique": null
+        "source": "batch/render.py",
+        "render": "/workspace/staging/flowering_tree/v01/flowering_tree.png",
+        "blend": "/workspace/staging/flowering_tree/v01/flowering_tree.blend",
+        "critique": null,
+        "source_commit": "6855a11d64ecaace3a9982f4fe39c340621161cd",
+        "validation": "/workspace/staging/flowering_tree/v01/validation.json",
+        "runtime_px": [
+          336,
+          248
+        ],
+        "bytes_rgba": 333312,
+        "anchor": [
+          105.5,
+          184.4
+        ]
       },
       "v02": {
         "source": null,
@@ -4210,14 +4713,15 @@
         "blend": null,
         "changes": null
       },
-      "validation": null,
-      "source_commit": null,
+      "validation": "Render, projection, sun, anchor, solid bounds, RGBA, runtime, SHA-256 and blend file checked.",
+      "source_commit": "6855a11d64ecaace3a9982f4fe39c340621161cd",
       "run_id": null,
       "artifact_id": null,
       "expires_at": null,
-      "archive": null,
+      "archive": "/workspace/staging/flowering_tree",
       "limitations": [],
-      "next_action": "Build v0.1"
+      "next_action": "Inspect v01",
+      "test_plot_m": null
     },
     {
       "id": "street_lamp",
@@ -4243,13 +4747,24 @@
         "sheet_sha256": "7cc459bb7f7e07fcf03eb2e59e772d760989e19ac9c7ac185f8744eb1beb5215"
       },
       "layout": null,
-      "phase": "REFERENCE_INSPECTED",
-      "owner_approval": "NO_MODEL",
+      "phase": "V01_VALIDATED",
+      "owner_approval": "PENDING_OWNER_REVIEW",
       "v01": {
-        "source": null,
-        "render": null,
-        "blend": null,
-        "critique": null
+        "source": "batch/render.py",
+        "render": "/workspace/staging/street_lamp/v01/street_lamp.png",
+        "blend": "/workspace/staging/street_lamp/v01/street_lamp.blend",
+        "critique": null,
+        "source_commit": "6855a11d64ecaace3a9982f4fe39c340621161cd",
+        "validation": "/workspace/staging/street_lamp/v01/validation.json",
+        "runtime_px": [
+          168,
+          152
+        ],
+        "bytes_rgba": 102144,
+        "anchor": [
+          46.0,
+          115.8
+        ]
       },
       "v02": {
         "source": null,
@@ -4257,14 +4772,15 @@
         "blend": null,
         "changes": null
       },
-      "validation": null,
-      "source_commit": null,
+      "validation": "Render, projection, sun, anchor, solid bounds, RGBA, runtime, SHA-256 and blend file checked.",
+      "source_commit": "6855a11d64ecaace3a9982f4fe39c340621161cd",
       "run_id": null,
       "artifact_id": null,
       "expires_at": null,
-      "archive": null,
+      "archive": "/workspace/staging/street_lamp",
       "limitations": [],
-      "next_action": "Build v0.1"
+      "next_action": "Inspect v01",
+      "test_plot_m": null
     },
     {
       "id": "DEC-A1",
