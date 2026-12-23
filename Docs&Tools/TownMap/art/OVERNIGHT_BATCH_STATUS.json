@@ -8030,8 +8030,8 @@
           2.8
         ]
       },
-      "phase": "PENDING_OWNER_REVIEW",
-      "owner_approval": "PENDING_OWNER_REVIEW",
+      "phase": "REVISION_REQUESTED",
+      "owner_approval": "REVISION_REQUESTED",
       "v01": {
         "source": "batch/render.py",
         "render": "/workspace/staging/brothel_2_tier_03/v01/brothel_2_tier_03.png",
@@ -8168,7 +8168,7 @@
         "The green upper awning remains distinct from the new roof.",
         "No in-game placement or occlusion test."
       ],
-      "next_action": "Wait for Martin to review v0.3. No further work on the queue until the next authorization.",
+      "next_action": "Change only the green upper side awning to the Tier II purple.",
       "comparison": "/workspace/Review_10/brothel_2_tier_03.jpg",
       "order": 45,
       "v03": {
@@ -8208,7 +8208,7 @@
         "scene_audit": "/workspace/staging/brothel_2_tier_03/v03/scene_audit.json",
         "reopened": true,
         "changes": "Matched all roof and dormer materials to the approved Tier I and II roofs. Shifted the building 0.20 m within its fixed plot to clear the side lanterns.",
-        "owner_approval": "PENDING_OWNER_REVIEW",
+        "owner_approval": "REVISION_REQUESTED",
         "samples": 24,
         "window_audit": "/workspace/staging/brothel_2_tier_03/v03/window_audit.json",
         "plot_audit": "/workspace/staging/brothel_2_tier_03/v03/plot_audit.json",
@@ -8247,6 +8247,13 @@
               816
             ]
           }
+        },
+        "decision": {
+          "owner": "Martin",
+          "date": "2026-12-23",
+          "scope": "Working design v0.3",
+          "status": "REVISION_REQUESTED",
+          "evidence": "Change only the green upper side awning to the Tier II purple."
         }
       }
     },
@@ -8463,8 +8470,8 @@
           2.8
         ]
       },
-      "phase": "PENDING_OWNER_REVIEW",
-      "owner_approval": "PENDING_OWNER_REVIEW",
+      "phase": "APPROVED_WORKING_DESIGN",
+      "owner_approval": "APPROVED_WORKING_DESIGN",
       "v01": {
         "source": "batch/render.py",
         "render": "/workspace/staging/brothel_3_tier_02/v01/brothel_3_tier_02.png",
@@ -8601,7 +8608,7 @@
         "The balcony rail partly obscures the sills.",
         "No in-game placement or occlusion test."
       ],
-      "next_action": "Wait for Martin to review v0.3. No further work on the queue until the next authorization.",
+      "next_action": "Preserve v0.3. Production and placement review remain separate.",
       "comparison": "/workspace/Review_10/brothel_3_tier_02.jpg",
       "order": 47,
       "v03": {
@@ -8641,7 +8648,7 @@
         "scene_audit": "/workspace/staging/brothel_3_tier_02/v03/scene_audit.json",
         "reopened": true,
         "changes": "Used Harbour wood and stone footings. Reduced all eleven windows, with warm honey glazing and a rectangular upper centre sash measuring 1.12 by 1.23 m in place of the 1.82 by 1.81 m arch.",
-        "owner_approval": "PENDING_OWNER_REVIEW",
+        "owner_approval": "APPROVED_WORKING_DESIGN",
         "samples": 24,
         "window_audit": "/workspace/staging/brothel_3_tier_02/v03/window_audit.json",
         "plot_audit": "/workspace/staging/brothel_3_tier_02/v03/plot_audit.json",
@@ -8680,6 +8687,13 @@
               800
             ]
           }
+        },
+        "decision": {
+          "owner": "Martin",
+          "date": "2026-12-23",
+          "scope": "Working design v0.3",
+          "status": "APPROVED_WORKING_DESIGN",
+          "evidence": "Martin approved all three Blue Anchor tiers in chat. Tier I remains approved at v0.2."
         }
       }
     },
@@ -8720,8 +8734,8 @@
           2.8
         ]
       },
-      "phase": "PENDING_OWNER_REVIEW",
-      "owner_approval": "PENDING_OWNER_REVIEW",
+      "phase": "APPROVED_WORKING_DESIGN",
+      "owner_approval": "APPROVED_WORKING_DESIGN",
       "v01": {
         "source": "batch/render.py",
         "render": "/workspace/staging/brothel_3_tier_03/v01/brothel_3_tier_03.png",
@@ -8858,7 +8872,7 @@
         "The upper centre window remains behind the wave crest.",
         "No in-game placement or occlusion test."
       ],
-      "next_action": "Wait for Martin to review v0.3. No further work on the queue until the next authorization.",
+      "next_action": "Preserve v0.3. Production and placement review remain separate.",
       "comparison": "/workspace/Review_10/brothel_3_tier_03.jpg",
       "order": 48,
       "v03": {
@@ -8897,7 +8911,7 @@
         "scene_audit": "/workspace/staging/brothel_3_tier_03/v03/scene_audit.json",
         "reopened": true,
         "changes": "Used Harbour timber for walls, dormers and the infill behind the wave emblem. Retained the original window sizes, stone colonnade, teal drapery and cupola.",
-        "owner_approval": "PENDING_OWNER_REVIEW",
+        "owner_approval": "APPROVED_WORKING_DESIGN",
         "samples": 24,
         "window_audit": "/workspace/staging/brothel_3_tier_03/v03/window_audit.json",
         "plot_audit": "/workspace/staging/brothel_3_tier_03/v03/plot_audit.json",
@@ -8936,6 +8950,13 @@
               832
             ]
           }
+        },
+        "decision": {
+          "owner": "Martin",
+          "date": "2026-12-23",
+          "scope": "Working design v0.3",
+          "status": "APPROVED_WORKING_DESIGN",
+          "evidence": "Martin approved all three Blue Anchor tiers in chat. Tier I remains approved at v0.2."
         }
       }
     },
@@ -10767,7 +10788,7 @@
   "contact": "/workspace/Review/Contact.jpg",
   "archive_zip": "/workspace/Velvet_Crown_Complete.zip",
   "working_revisions": 145,
-  "approved_new_assets": 53,
+  "approved_new_assets": 55,
   "integrated_new_assets": 0,
   "approved_working_designs": [
     "R1",
@@ -10822,29 +10843,25 @@
     "slave_market",
     "golden_rose_tier_03",
     "bank",
-    "shop"
+    "shop",
+    "brothel_3_tier_02",
+    "brothel_3_tier_03"
   ],
   "review_round": {
     "date": "2026-12-23",
     "scope": [
-      "brothel_2_tier_03",
-      "brothel_3_tier_02",
-      "brothel_3_tier_03"
+      "brothel_2_tier_03"
     ],
-    "revision": "v03",
-    "gate": "Present the last three building revisions and await owner review.",
-    "status": "PENDING_OWNER_REVIEW",
+    "revision": "v04",
+    "gate": "Present Broken Silk III and await owner review.",
+    "status": "REVISION_REQUESTED",
     "deferred_revisions": [
       "flowering_tree"
     ],
     "deferred_new_props": [
       "DEC-A2 A2-1 single post lantern",
       "DEC-A2 A2-1 wall-mounted lantern"
-    ],
-    "tier_comparison": "/workspace/Review_10/Urovne.jpg",
-    "gallery": "/workspace/Review_10/Velvet_Crown.html",
-    "comparison": "/workspace/Review_10/Srovnani.jpg",
-    "archive": "/workspace/Velvet_Crown_10.zip"
+    ]
   },
   "review_history": [
     {
@@ -11138,6 +11155,35 @@
         "shop"
       ],
       "revision_requested": []
+    },
+    {
+      "date": "2026-12-23",
+      "scope": [
+        "brothel_2_tier_03",
+        "brothel_3_tier_02",
+        "brothel_3_tier_03"
+      ],
+      "revision": "v03",
+      "gate": "All Blue Anchor tiers approved. Only Broken Silk III needs another pass.",
+      "status": "REVIEWED",
+      "deferred_revisions": [
+        "flowering_tree"
+      ],
+      "deferred_new_props": [
+        "DEC-A2 A2-1 single post lantern",
+        "DEC-A2 A2-1 wall-mounted lantern"
+      ],
+      "tier_comparison": "/workspace/Review_10/Urovne.jpg",
+      "gallery": "/workspace/Review_10/Velvet_Crown.html",
+      "comparison": "/workspace/Review_10/Srovnani.jpg",
+      "archive": "/workspace/Velvet_Crown_10.zip",
+      "approved": [
+        "brothel_3_tier_02",
+        "brothel_3_tier_03"
+      ],
+      "revision_requested": [
+        "brothel_2_tier_03"
+      ]
     }
   ]
 }

@@ -2,7 +2,7 @@
 
 **OWNER_REVIEW_IN_PROGRESS** · 54 building candidates and three prop pilots · 145 working revisions
 
-## Broken Silk and Blue Anchor · v0.3 · PENDING_OWNER_REVIEW
+## Broken Silk and Blue Anchor · v0.3 · REVIEWED
 
 [Three comparisons](/workspace/Review_10/Srovnani.jpg) · [All tiers](/workspace/Review_10/Urovne.jpg) · [Interactive review](/workspace/Review_10/Velvet_Crown.html) · [Source and masters](/workspace/Velvet_Crown_10.zip)
 
@@ -12,7 +12,7 @@
 | [brothel_3_tier_02](/workspace/Review_10/brothel_3_tier_02.jpg) | 536 × 400 | `8a892b5` | Used Harbour wood and stone footings. Reduced all eleven windows, with warm honey glazing and a rectangular upper centre sash measuring 1.12 by 1.23 m in place of the 1.82 by 1.81 m arch. Sash count 11 → 11. The balcony rail partly obscures the sills. |
 | [brothel_3_tier_03](/workspace/Review_10/brothel_3_tier_03.jpg) | 576 × 416 | `8a892b5` | Used Harbour timber for walls, dormers and the infill behind the wave emblem. Retained the original window sizes, stone colonnade, teal drapery and cupola. Sash count 13 → 13. The upper centre window remains behind the wave crest. |
 
-The three local Blender 4.5.17 LTS scenes were reopened and checked at 24 samples in Cycles CPU with AgX. The gallery compares v0.2 with v0.3 and the registered panel, with 100%, 50% and 25% runtime previews. All three designs fit their registered plots. Each includes separate owned and free overlays. The gallery also includes the approved lower tiers for comparison. Window counts measure separate sash assemblies on all sides, excluding integral fanlights. Map placement and production approval are outstanding. Pause until Martin responds. The flowering tree and both extra lamps remain deferred. The v0.2 decisions remain on their individual revision records.
+The three local Blender 4.5.17 LTS scenes were reopened and checked at 24 samples in Cycles CPU with AgX. The gallery compares v0.2 with v0.3 and the registered panel, with 100%, 50% and 25% runtime previews. All three designs fit their registered plots. Each includes separate owned and free overlays. The gallery also includes the approved lower tiers for comparison. Window counts measure separate sash assemblies on all sides, excluding integral fanlights. Map placement and production approval are outstanding. Martin approved all Blue Anchor tiers and requested a purple upper side awning on Broken Silk III. The v0.2 decisions remain on their individual revision records.
 
 ## Market · Bank and Shop · v0.4 · APPROVED_WORKING_DESIGN
 

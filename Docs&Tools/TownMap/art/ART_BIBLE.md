@@ -1,6 +1,6 @@
 # Velvet Crown — Town Art Bible v1.7
 
-Status: reference review complete; Golden Rose Tier I v0.2 production sprite and both ownership auras approved and archived; Temple v0.2 production approved and archived; 53 working designs approved, including Bank and Shop v0.4; not a game integration. Base game commit `bb3618d9fd577bfd70f588a31f3fcccd6f3b63a5`. Work on `art/town-redesign` only. No changes to master, src, Resources, game logic, layout, saves or tests. No merge without explicit owner approval.
+Status: reference review complete; Golden Rose Tier I v0.2 production sprite and both ownership auras approved and archived; Temple v0.2 production approved and archived; 55 working designs approved, including all Blue Anchor tiers; not a game integration. Base game commit `bb3618d9fd577bfd70f588a31f3fcccd6f3b63a5`. Work on `art/town-redesign` only. No changes to master, src, Resources, game logic, layout, saves or tests. No merge without explicit owner approval.
 
 ## Documentation authority
 [PROJECT_INSTRUCTIONS.md](PROJECT_INSTRUCTIONS.md) is the project bootstrap; [WORKFLOW.md](WORKFLOW.md) defines autonomous technical execution, recovery, monitoring and archiving; this Art Bible remains authoritative for visual direction, technical art constraints and approval gates; [REFERENCE_REGISTER.md](REFERENCE_REGISTER.md) defines exact approved reference panels. Read all on resume.
@@ -83,3 +83,5 @@ He reopened H4 as part of H1–H5. Preserve the prior v0.2 files and decision hi
 2026-12-23 — Martin approved Bank and Shop v0.4. Preserve the coin standards and stone lintel on the Bank and both purse signs on the Shop.
 
 2026-12-23 — Martin requested the remaining building variants. Match Broken Silk III roof tiles and dormers to the approved lower tiers. For Blue Anchor II and III use warm dockside timber, with marine blues on cloth and roof details. Reduce Tier II glazing. Preserve the approved models.
+
+2026-12-23 — Martin approved Blue Anchor II and III at v0.3 and reconfirmed Tier I at v0.2. Match the upper side awning of Broken Silk III to the purple fabric on the approved Tier II. Preserve the wine front awning and the tile palette.
