@@ -20,9 +20,9 @@ were checked in run 51206252129 on a020ab6, artifact 17608898783.
 
 Martin restricted the next review to M2, R3, R4 and R5, followed by a mandatory pause. The later Harbour instruction reopened H4. The Clinic approval supersedes the earlier revision request. Keep the approved triple lamp. Two additional objects (a single post lantern and wall lantern) are deferred. All 57 v0.2 designs were reviewed, with 29 approved and 28 revisions requested. The ledger records the PNG and Blender file hashes, historical decisions and all 24 deferred corrections. Original gallery labels are historical.
 
-## Production review 02 · Five houses · Awaiting Martin
+## Production review 02 · Five houses · APPROVED
 
-All 56 building designs are approved. Seven final renders are approved, including the two pilots and series 01. Five new renders are ready for review, leaving 44 to render. Do not start the next group until Martin reviews these five.
+All 56 building designs are approved. Martin approved all five production renders in series 02 on 2026-12-23 and paused further work. Twelve final renders are now approved, including both pilots and series 01. There are 44 left to render. The ledger supersedes the original review labels in the unchanged ZIP.
 
 | ID | Model | Revision | Master (px) | Runtime (px) | Runtime anchor (px) | RGBA bytes |
 |---|---|---|---:|---:|---:|---:|

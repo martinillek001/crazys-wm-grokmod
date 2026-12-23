@@ -1,10 +1,10 @@
 # Velvet Crown | Overnight review
 
-**OWNER_REVIEW_IN_PROGRESS** · 54 building candidates and three prop pilots · 146 working revisions
+**PAUSED_BY_OWNER** · 54 building candidates and three prop pilots · 146 working revisions
 
-## Production review 02 · Five houses · Awaiting Martin
+## Production review 02 · Five houses · APPROVED
 
-All 56 building designs are approved. Seven final renders are approved, including the two pilots and series 01. Five new renders are ready for review, leaving 44 to render. Do not start the next group until Martin reviews these five.
+All 56 building designs are approved. Martin approved all five production renders in series 02 on 2026-12-23 and paused further work. Twelve final renders are now approved, including both pilots and series 01. There are 44 left to render. The ledger supersedes the original review labels in the unchanged ZIP.
 
 | ID | Model | Revision | Master (px) | Runtime (px) | Runtime anchor (px) | RGBA bytes |
 |---|---|---|---:|---:|---:|---:|

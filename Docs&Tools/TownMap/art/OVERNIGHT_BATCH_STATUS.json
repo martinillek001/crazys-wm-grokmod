@@ -3,7 +3,7 @@
   "branch": "art/town-redesign",
   "inspected_head": "52e27aa9ed9fd6a2c7bcf13a9055cc1817f59eb2",
   "authorization": "OVERNIGHT_AUTHORIZATION.md",
-  "status": "OWNER_REVIEW_IN_PROGRESS",
+  "status": "PAUSED_BY_OWNER",
   "building_queue": [
     "R1",
     "U1",
@@ -1205,7 +1205,7 @@
         "No in-game placement or occlusion test.",
         "Decorative archetype footprint only. No fixed per-panel plot or gameplay function."
       ],
-      "next_action": "Await owner decision on production render 02. Preserve the approved working scene.",
+      "next_action": "Preserve approved production files. Work paused by owner.",
       "test_plot_m": [
         0,
         0,
@@ -1216,7 +1216,7 @@
       "order": 6,
       "production": {
         "batch": 2,
-        "status": "PRODUCTION_CANDIDATE_REVIEW_REQUIRED",
+        "status": "APPROVED_PRODUCTION",
         "revision": "v02",
         "source": "23263eca7aac8fde934d49a3019cdc9ec6bcba6e",
         "samples": 64,
@@ -1252,7 +1252,14 @@
           "zoom_25.png": "af15ad1c5ab1990f6d2d85ef9020c2a914b1559012be92e51f2b025f3b1cab03",
           "zoom_50.png": "630918c2fc4649391a61462c3fed176857140427039ada3ccf6af6891cad504a"
         },
-        "integrated": false
+        "integrated": false,
+        "decision": {
+          "owner": "Martin",
+          "date": "2026-12-23",
+          "scope": "Final renders, production series 02",
+          "status": "APPROVED_PRODUCTION",
+          "evidence": "Martin approved series 02 in chat and paused further work."
+        }
       }
     },
     {
@@ -1380,7 +1387,7 @@
         "No in-game placement or occlusion test.",
         "Decorative archetype footprint only. No fixed per-panel plot or gameplay function."
       ],
-      "next_action": "Await owner decision on production render 02. Preserve the approved working scene.",
+      "next_action": "Preserve approved production files. Work paused by owner.",
       "test_plot_m": [
         0,
         0,
@@ -1483,7 +1490,7 @@
       },
       "production": {
         "batch": 2,
-        "status": "PRODUCTION_CANDIDATE_REVIEW_REQUIRED",
+        "status": "APPROVED_PRODUCTION",
         "revision": "v04",
         "source": "23263eca7aac8fde934d49a3019cdc9ec6bcba6e",
         "samples": 64,
@@ -1519,7 +1526,14 @@
           "zoom_25.png": "42b2e66fdbe5ea000f670dca3b8457d047ec8243970d687ebd1c238e35391124",
           "zoom_50.png": "807500aee64d82cde1fa2cb34b23c7ec49e18960cfa18c671f2d8908b0900e60"
         },
-        "integrated": false
+        "integrated": false,
+        "decision": {
+          "owner": "Martin",
+          "date": "2026-12-23",
+          "scope": "Final renders, production series 02",
+          "status": "APPROVED_PRODUCTION",
+          "evidence": "Martin approved series 02 in chat and paused further work."
+        }
       }
     },
     {
@@ -1647,7 +1661,7 @@
         "No in-game placement or occlusion test.",
         "Decorative archetype footprint only. No fixed per-panel plot or gameplay function."
       ],
-      "next_action": "Await owner decision on production render 02. Preserve the approved working scene.",
+      "next_action": "Preserve approved production files. Work paused by owner.",
       "test_plot_m": [
         0,
         0,
@@ -1751,7 +1765,7 @@
       },
       "production": {
         "batch": 2,
-        "status": "PRODUCTION_CANDIDATE_REVIEW_REQUIRED",
+        "status": "APPROVED_PRODUCTION",
         "revision": "v04",
         "source": "23263eca7aac8fde934d49a3019cdc9ec6bcba6e",
         "samples": 64,
@@ -1787,7 +1801,14 @@
           "zoom_25.png": "e5545b8316ac79fd6143c29f0f6b840768ff0ad727c5ff55017907260fc3c41c",
           "zoom_50.png": "b78778886a9e64d5338ffa7a03e8906bf24e553fc3c5eac106db546692e99e7b"
         },
-        "integrated": false
+        "integrated": false,
+        "decision": {
+          "owner": "Martin",
+          "date": "2026-12-23",
+          "scope": "Final renders, production series 02",
+          "status": "APPROVED_PRODUCTION",
+          "evidence": "Martin approved series 02 in chat and paused further work."
+        }
       }
     },
     {
@@ -1915,7 +1936,7 @@
         "No in-game placement or occlusion test.",
         "Decorative archetype footprint only. No fixed per-panel plot or gameplay function."
       ],
-      "next_action": "Await owner decision on production render 02. Preserve the approved working scene.",
+      "next_action": "Preserve approved production files. Work paused by owner.",
       "test_plot_m": [
         0,
         0,
@@ -1971,7 +1992,7 @@
       },
       "production": {
         "batch": 2,
-        "status": "PRODUCTION_CANDIDATE_REVIEW_REQUIRED",
+        "status": "APPROVED_PRODUCTION",
         "revision": "v03",
         "source": "23263eca7aac8fde934d49a3019cdc9ec6bcba6e",
         "samples": 64,
@@ -2007,7 +2028,14 @@
           "zoom_25.png": "4b1e5c9fe67175bd18beb0de110f19d61a4434f5313601f782d3cd48725937ce",
           "zoom_50.png": "0ceb966bed5755c142337f5b9cb2587cec6deef34c310667226e7c4aea54a64b"
         },
-        "integrated": false
+        "integrated": false,
+        "decision": {
+          "owner": "Martin",
+          "date": "2026-12-23",
+          "scope": "Final renders, production series 02",
+          "status": "APPROVED_PRODUCTION",
+          "evidence": "Martin approved series 02 in chat and paused further work."
+        }
       }
     },
     {
@@ -2132,7 +2160,7 @@
         "No in-game placement or occlusion test.",
         "Decorative archetype footprint only. No fixed per-panel plot or gameplay function."
       ],
-      "next_action": "Await owner decision on production render 02. Preserve the approved working scene.",
+      "next_action": "Preserve approved production files. Work paused by owner.",
       "test_plot_m": [
         0,
         0,
@@ -2143,7 +2171,7 @@
       "order": 10,
       "production": {
         "batch": 2,
-        "status": "PRODUCTION_CANDIDATE_REVIEW_REQUIRED",
+        "status": "APPROVED_PRODUCTION",
         "revision": "v02",
         "source": "23263eca7aac8fde934d49a3019cdc9ec6bcba6e",
         "samples": 64,
@@ -2179,7 +2207,14 @@
           "zoom_25.png": "5628cb86564c8aa30d4895e9c5bd1b7db13c7753bf90252c08f5b1ba8b26a9af",
           "zoom_50.png": "0deecab484b23b248f9ef50c0484467e451b3730613cef0a2ab416934554476a"
         },
-        "integrated": false
+        "integrated": false,
+        "decision": {
+          "owner": "Martin",
+          "date": "2026-12-23",
+          "scope": "Final renders, production series 02",
+          "status": "APPROVED_PRODUCTION",
+          "evidence": "Martin approved series 02 in chat and paused further work."
+        }
       }
     },
     {
@@ -11728,7 +11763,7 @@
       "R5",
       "U2"
     ],
-    "status": "PRODUCTION_CANDIDATE_REVIEW_REQUIRED",
+    "status": "APPROVED_PRODUCTION",
     "batch": 2,
     "approved_revisions": {
       "R2": "v02",
@@ -11738,7 +11773,7 @@
       "U2": "v02"
     },
     "samples": 64,
-    "gate": "Collect decisions on these five renders before starting the next batch. Keep placement separate.",
+    "gate": "Paused by owner. No further production, uploads of art assets or integration requested.",
     "ledger_source": "da077ed9343e80ad63f9e9e0b7f22e3211443f74",
     "scale_preview": "/workspace/Production_02/Meritka.png",
     "render_source": "23263eca7aac8fde934d49a3019cdc9ec6bcba6e",
@@ -11750,7 +11785,22 @@
     "archive": "/workspace/Velvet_Crown_Production_02.zip",
     "storage": "Cloud workspace only. No external storage upload or Actions expiry.",
     "decoded_runtime_bytes": 2180608,
-    "archive_sha256": "9830c298c9784381da3bdaca8f8c064cce33723048cf2d5a56846bff6d7156ca"
+    "archive_sha256": "9830c298c9784381da3bdaca8f8c064cce33723048cf2d5a56846bff6d7156ca",
+    "approved": [
+      "R2",
+      "R3",
+      "R4",
+      "R5",
+      "U2"
+    ],
+    "revision_requested": [],
+    "decision": {
+      "owner": "Martin",
+      "date": "2026-12-23",
+      "scope": "Final renders, production series 02",
+      "status": "APPROVED_PRODUCTION",
+      "evidence": "Martin approved series 02 in chat and paused further work."
+    }
   },
   "production_history": [
     {
