@@ -1,0 +1,103 @@
+{
+  "asset": "player_house",
+  "revision": "v03",
+  "status": "PRODUCTION_CANDIDATE_REVIEW_REQUIRED",
+  "source_commit": "e4bdd2b23eeb710a47a28529237828fa695f7d84",
+  "approved_blend_sha256": "ab0a5e65e63e461826e892b1260fb83f956400386f3d007438ba1b44454f969e",
+  "reference": {
+    "sheet": "LOT-B",
+    "path": "candidates/LOT-B.png",
+    "panel": "r1c2",
+    "sha256": "0b0a116d34ef7ffd3034158e0f27a6feb4f679d7b1cf4eae094d706b9e90646e",
+    "approval": "APPROVED WITH NOTES",
+    "sheet_verified": true,
+    "panel_sha256": "ca8da1c002af55a09f187207f6bb8834cf22bb6d922910000e8c924ebddda4bd",
+    "visual_inspection": true,
+    "inline_sheet_seen": false,
+    "rect": [
+      362,
+      94,
+      722,
+      550
+    ],
+    "sheet_sha256": "0b0a116d34ef7ffd3034158e0f27a6feb4f679d7b1cf4eae094d706b9e90646e"
+  },
+  "test_plot_m": null,
+  "layout": {
+    "lot": "player_house",
+    "kind": "home",
+    "origin_m": [
+      85.0,
+      81.5
+    ],
+    "plot_m": [
+      -8.0,
+      -9.5,
+      9.5,
+      5.0
+    ]
+  },
+  "blender": "4.5.17 LTS",
+  "engine": "Cycles CPU",
+  "color": "AgX",
+  "samples": 64,
+  "design_samples": 24,
+  "scene_signature": "94b489e31f8821dd92319bd32d12c5ed911fced45a59b478d1673a7bb1b4d064",
+  "scene_match": true,
+  "mean_abs_rgb_difference": [
+    0.7456344708495618,
+    0.5621282025925024,
+    0.5456084165043817
+  ],
+  "solid_bbox": [
+    49,
+    168,
+    953,
+    781
+  ],
+  "metadata": {
+    "width": 1264,
+    "height": 832,
+    "px_per_m": 40,
+    "anchor_px": [
+      543.2,
+      513.3
+    ],
+    "center_local": [
+      2.219479560852051,
+      2.4328086376190186
+    ],
+    "camera": {
+      "type": "ortho",
+      "rot_deg": [
+        60,
+        0,
+        45
+      ]
+    },
+    "sun_rot_deg": [
+      40,
+      0,
+      -35
+    ]
+  },
+  "runtime_size": [
+    632,
+    416
+  ],
+  "runtime_anchor": [
+    271.6,
+    256.65
+  ],
+  "decoded_runtime_bytes": 1051648,
+  "ownership_auras": false,
+  "overlays": {},
+  "placement_tested": false,
+  "sha256": {
+    "full/player_house.blend": "5899d822db24eb98a96e2259294ad83079b896d3a76ac1af59b4966439cf23c8",
+    "full/player_house.json": "b7f62ea5c2e728ee0ae8613d8ab39a53c94c4bbc2b139dbaeba2ea0306f2283d",
+    "full/player_house.png": "b8abdb50da2e241db603ac1573aeb61864ee68d64b16c89d6d0f6e19cd813e89",
+    "lod50/player_house.json": "975b8106e8f6cbb31f4e67507c7d8ac9f42dcb5244e65e1835aa70fc794a2c7b",
+    "lod50/player_house.png": "63fa9a17da369f1c4b276ae878bc7d4334a7559ae2adf2ddbba6ea9260616e52"
+  }
+}

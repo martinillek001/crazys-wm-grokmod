@@ -1,0 +1,132 @@
+{
+  "asset": "arena",
+  "revision": "v02",
+  "status": "PRODUCTION_CANDIDATE_REVIEW_REQUIRED",
+  "source_commit": "4efe93edf778a5fc13a66bdb652ce287d4b98703",
+  "approved_blend_sha256": "2caf74c4f926cd38308a2157ceb639ce89868489b15020a05901d1eb4fca57fd",
+  "reference": {
+    "sheet": "LOT-A",
+    "path": "references/LOT-A.png",
+    "panel": "r2c3",
+    "sha256": "21f26d697c7ade69ee3e54a367d07525bb7ec88bb5db213d470efd74704f00d9",
+    "approval": "APPROVED",
+    "sheet_verified": true,
+    "panel_sha256": "22f10367c07f6871c6a297c8a91ac9b19da8281e3782221b6470559733441638",
+    "visual_inspection": true,
+    "inline_sheet_seen": true,
+    "rect": [
+      732,
+      550,
+      1084,
+      1038
+    ],
+    "sheet_sha256": "21f26d697c7ade69ee3e54a367d07525bb7ec88bb5db213d470efd74704f00d9"
+  },
+  "test_plot_m": null,
+  "layout": {
+    "lot": "arena",
+    "kind": "ownable",
+    "origin_m": [
+      18.0,
+      -62.0
+    ],
+    "plot_m": [
+      -12.8,
+      -12.0,
+      12.8,
+      10.0
+    ]
+  },
+  "blender": "4.5.17 LTS",
+  "engine": "Cycles CPU",
+  "color": "AgX",
+  "samples": 64,
+  "design_samples": 16,
+  "scene_signature": "6c159536cd64c17bf316b061549dbf0855d1bd5d1fcff8bac2850b25d9ecf158",
+  "scene_match": true,
+  "mean_abs_rgb_difference": [
+    0.7811381867497692,
+    0.5986706847299169,
+    0.6050756001846722
+  ],
+  "solid_bbox": [
+    88,
+    173,
+    1433,
+    1124
+  ],
+  "metadata": {
+    "width": 1824,
+    "height": 1216,
+    "px_per_m": 40,
+    "anchor_px": [
+      789.1,
+      774.9
+    ],
+    "center_local": [
+      3.0720338821411133,
+      4.171991348266602
+    ],
+    "camera": {
+      "type": "ortho",
+      "rot_deg": [
+        60,
+        0,
+        45
+      ]
+    },
+    "sun_rot_deg": [
+      40,
+      0,
+      -35
+    ]
+  },
+  "runtime_size": [
+    912,
+    608
+  ],
+  "runtime_anchor": [
+    394.55,
+    387.45
+  ],
+  "decoded_runtime_bytes": 2217984,
+  "ownership_auras": true,
+  "overlays": {
+    "aura_owned": {
+      "source_sha256": "914020f219e7496d4a998e7569741ddcde5be5f8154b1f3a639d27ca2c2ed78f",
+      "samples": 24,
+      "anchor_px": [
+        789.1,
+        774.9
+      ],
+      "runtime_anchor": [
+        394.55,
+        387.45
+      ]
+    },
+    "aura_free": {
+      "source_sha256": "74e7e28f07306b1fd05802ed65842ea1a85c0734e5aaa81055d201422d37027f",
+      "samples": 24,
+      "anchor_px": [
+        789.1,
+        774.9
+      ],
+      "runtime_anchor": [
+        394.55,
+        387.45
+      ]
+    }
+  },
+  "placement_tested": false,
+  "sha256": {
+    "aura_free/full/arena.png": "74e7e28f07306b1fd05802ed65842ea1a85c0734e5aaa81055d201422d37027f",
+    "aura_free/lod50/arena.png": "044f4e59513c4e6a2e1eb170ae287b2c69cc77f98d0e4070cbd37a0cd357e676",
+    "aura_owned/full/arena.png": "914020f219e7496d4a998e7569741ddcde5be5f8154b1f3a639d27ca2c2ed78f",
+    "aura_owned/lod50/arena.png": "117697dd18857d7aceebf27448568beed2d84904770ecff1561a35785928438e",
+    "full/arena.blend": "091073ce34b183ce85cbbb26dca293b7d957366acb1abd3545783702368a7cac",
+    "full/arena.json": "b063d9c3892671c57408894a99b836f1ec03ebcdb1a686afa0777b831839f142",
+    "full/arena.png": "dfa4deaa4efab909d9560d58d821d2992beafd7d841f50ca8aa7856d66c28290",
+    "lod50/arena.json": "6a8c3082bb827a639f252afc78296baaf869b013f0a0c71c16130a6d990195b0",
+    "lod50/arena.png": "a235e44d74af857de1bee917d77626f05fee28b71834baf294c5c7ce0caf030d"
+  }
+}

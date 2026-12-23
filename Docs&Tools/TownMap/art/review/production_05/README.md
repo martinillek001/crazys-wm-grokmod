@@ -1,6 +1,6 @@
 # Production 05 · Overnight review
 
-**10 of 34 renders ready for review.** Design approval is recorded in the [ledger](../../OVERNIGHT_BATCH_STATUS.json). All renders here await Martin’s decision. The [approved collection](../../assets) stays separate.
+**15 of 34 renders ready for review.** Design approval is recorded in the [ledger](../../OVERNIGHT_BATCH_STATUS.json). All renders here await Martin’s decision. The [approved collection](../../assets) stays separate.
 
 Use Blender 4.5.17 LTS and save changes to a new location. Cycles CPU at 64 samples, AgX, transparent canvas, 40 px/m master and 20 px/m runtime. Each PNG uses its matching JSON anchor. For eligible properties, draw the same-size image from aura_owned or aura_free on top at the same origin. The 24-sample layers are reused from the matching approved scenes. The camera, layout data, dimensions and anchors are unchanged. Placement, simultaneous memory use and occlusion in the game remain untested.
 
@@ -18,3 +18,8 @@ Run `sha256sum -c SHA256SUMS.txt` in this directory.
 | clinic | Clinic | v02 | [Scene](full/clinic.blend) · [Master](full/clinic.png) · [Runtime](lod50/clinic.png) | [Checks](reports/clinic.json) |
 | studio | Theatre | v03 | [Scene](full/studio.blend) · [Master](full/studio.png) · [Runtime](lod50/studio.png) | [Checks](reports/studio.json) |
 | bank | Bank | v04 | [Scene](full/bank.blend) · [Master](full/bank.png) · [Runtime](lod50/bank.png) | [Checks](reports/bank.json) |
+| arena | Arena | v02 | [Scene](full/arena.blend) · [Master](full/arena.png) · [Runtime](lod50/arena.png) | [Checks](reports/arena.json) |
+| school | School | v02 | [Scene](full/school.blend) · [Master](full/school.png) · [Runtime](lod50/school.png) | [Checks](reports/school.json) |
+| player_house | Player House | v03 | [Scene](full/player_house.blend) · [Master](full/player_house.png) · [Runtime](lod50/player_house.png) | [Checks](reports/player_house.json) |
+| shop | Shop | v04 | [Scene](full/shop.blend) · [Master](full/shop.png) · [Runtime](lod50/shop.png) | [Checks](reports/shop.json) |
+| workshop | Workshop | v02 | [Scene](full/workshop.blend) · [Master](full/workshop.png) · [Runtime](lod50/workshop.png) | [Checks](reports/workshop.json) |

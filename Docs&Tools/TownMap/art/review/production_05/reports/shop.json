@@ -1,0 +1,103 @@
+{
+  "asset": "shop",
+  "revision": "v04",
+  "status": "PRODUCTION_CANDIDATE_REVIEW_REQUIRED",
+  "source_commit": "30bb1f11bf5bd3b45a16fee72c158c1fbafd80b4",
+  "approved_blend_sha256": "cab1f3b95782f54a9c34abfcb8b0603a654f8de87e2a7b3bf0f32df75b3cafc7",
+  "reference": {
+    "sheet": "LOT-B",
+    "path": "candidates/LOT-B.png",
+    "panel": "r1c3",
+    "sha256": "0b0a116d34ef7ffd3034158e0f27a6feb4f679d7b1cf4eae094d706b9e90646e",
+    "approval": "APPROVED",
+    "sheet_verified": true,
+    "panel_sha256": "4a5025362249142ba99eef9c29a7cc0e17632ac4f59a58689279586d0d7016bb",
+    "visual_inspection": true,
+    "inline_sheet_seen": false,
+    "rect": [
+      722,
+      94,
+      1074,
+      550
+    ],
+    "sheet_sha256": "0b0a116d34ef7ffd3034158e0f27a6feb4f679d7b1cf4eae094d706b9e90646e"
+  },
+  "test_plot_m": null,
+  "layout": {
+    "lot": "shop",
+    "kind": "service",
+    "origin_m": [
+      -64.0,
+      -28.0
+    ],
+    "plot_m": [
+      -9.0,
+      -8.0,
+      7.5,
+      6.5
+    ]
+  },
+  "blender": "4.5.17 LTS",
+  "engine": "Cycles CPU",
+  "color": "AgX",
+  "samples": 64,
+  "design_samples": 24,
+  "scene_signature": "fdaa8f3c8b3c1f13c070871417e6e28d68990857ef0c9c927540d82d7f7d19e6",
+  "scene_match": true,
+  "mean_abs_rgb_difference": [
+    0.8291337857744108,
+    0.6152685711279461,
+    0.5917192760942761
+  ],
+  "solid_bbox": [
+    50,
+    128,
+    925,
+    666
+  ],
+  "metadata": {
+    "width": 1056,
+    "height": 720,
+    "px_per_m": 40,
+    "anchor_px": [
+      530.0,
+      448.3
+    ],
+    "center_local": [
+      -0.04893302917480469,
+      2.2078847885131836
+    ],
+    "camera": {
+      "type": "ortho",
+      "rot_deg": [
+        60,
+        0,
+        45
+      ]
+    },
+    "sun_rot_deg": [
+      40,
+      0,
+      -35
+    ]
+  },
+  "runtime_size": [
+    528,
+    360
+  ],
+  "runtime_anchor": [
+    265.0,
+    224.15
+  ],
+  "decoded_runtime_bytes": 760320,
+  "ownership_auras": false,
+  "overlays": {},
+  "placement_tested": false,
+  "sha256": {
+    "full/shop.blend": "9c5507e99b8613958535e32dc3dffb851c82c0c395427f06dd7dd2d3170330e2",
+    "full/shop.json": "b7653bfc2c11812f123cc8bb42b560648da60b057535b02e277f665625eab90a",
+    "full/shop.png": "79ed4b8544e7af59a1a22ec2435db2da415ec9771f4558c7cd26f362e5f8bd17",
+    "lod50/shop.json": "88418cff982a7350cb5d2862fcb900aa432b845f1db6255945188d6bcfe800d1",
+    "lod50/shop.png": "5973fadafe3942198011d21d2673caf5fd78dfb850c0ac69a531af1a0d643391"
+  }
+}

@@ -1,0 +1,132 @@
+{
+  "asset": "workshop",
+  "revision": "v02",
+  "status": "PRODUCTION_CANDIDATE_REVIEW_REQUIRED",
+  "source_commit": "4efe93edf778a5fc13a66bdb652ce287d4b98703",
+  "approved_blend_sha256": "c0c792c0457b163bebc57d8a0bf975b6a7f95c9a608125a5ec7e774372bb6c95",
+  "reference": {
+    "sheet": "LOT-B",
+    "path": "candidates/LOT-B.png",
+    "panel": "r1c4",
+    "sha256": "0b0a116d34ef7ffd3034158e0f27a6feb4f679d7b1cf4eae094d706b9e90646e",
+    "approval": "APPROVED",
+    "sheet_verified": true,
+    "panel_sha256": "56a2a5aa98ab84f01d7207d8a28311ba9662948f7100c5b93f8ea9b641f1ab9f",
+    "visual_inspection": true,
+    "inline_sheet_seen": false,
+    "rect": [
+      1074,
+      94,
+      1448,
+      550
+    ],
+    "sheet_sha256": "0b0a116d34ef7ffd3034158e0f27a6feb4f679d7b1cf4eae094d706b9e90646e"
+  },
+  "test_plot_m": null,
+  "layout": {
+    "lot": "workshop",
+    "kind": "ownable",
+    "origin_m": [
+      -62.0,
+      -66.0
+    ],
+    "plot_m": [
+      -7.0,
+      -8.0,
+      7.0,
+      6.0
+    ]
+  },
+  "blender": "4.5.17 LTS",
+  "engine": "Cycles CPU",
+  "color": "AgX",
+  "samples": 64,
+  "design_samples": 16,
+  "scene_signature": "63580a05d3f55052e649539f62a3b1d8a2b480c6b5bde16fd6456ca0a7da9af2",
+  "scene_match": true,
+  "mean_abs_rgb_difference": [
+    0.7306003607428887,
+    0.5397518382352942,
+    0.5671365817453742
+  ],
+  "solid_bbox": [
+    90,
+    174,
+    880,
+    726
+  ],
+  "metadata": {
+    "width": 1136,
+    "height": 816,
+    "px_per_m": 40,
+    "anchor_px": [
+      513.1,
+      514.8
+    ],
+    "center_local": [
+      1.371993064880371,
+      2.6693782806396484
+    ],
+    "camera": {
+      "type": "ortho",
+      "rot_deg": [
+        60,
+        0,
+        45
+      ]
+    },
+    "sun_rot_deg": [
+      40,
+      0,
+      -35
+    ]
+  },
+  "runtime_size": [
+    568,
+    408
+  ],
+  "runtime_anchor": [
+    256.55,
+    257.4
+  ],
+  "decoded_runtime_bytes": 926976,
+  "ownership_auras": true,
+  "overlays": {
+    "aura_owned": {
+      "source_sha256": "4eaaa6f7193c2dc51a4fb4cdb30d20490c9b92ddda29261e56672f1a152d3349",
+      "samples": 24,
+      "anchor_px": [
+        513.1,
+        514.8
+      ],
+      "runtime_anchor": [
+        256.55,
+        257.4
+      ]
+    },
+    "aura_free": {
+      "source_sha256": "37b7ea395395c92322438bab3559370735e15f6c461b0048f3cdb47e61044256",
+      "samples": 24,
+      "anchor_px": [
+        513.1,
+        514.8
+      ],
+      "runtime_anchor": [
+        256.55,
+        257.4
+      ]
+    }
+  },
+  "placement_tested": false,
+  "sha256": {
+    "aura_free/full/workshop.png": "37b7ea395395c92322438bab3559370735e15f6c461b0048f3cdb47e61044256",
+    "aura_free/lod50/workshop.png": "79fdf63fc76ba92b8c9ffc4323d7b60f5ff36dd12ac383c21bf3cbd23fc2cb2c",
+    "aura_owned/full/workshop.png": "4eaaa6f7193c2dc51a4fb4cdb30d20490c9b92ddda29261e56672f1a152d3349",
+    "aura_owned/lod50/workshop.png": "d6045fbaa809feb2fbe1d999f966f435cddfae1a82dff996cf4b9e6bfdb81f71",
+    "full/workshop.blend": "25c915f1288881ae09c8d76b43f03c736f887480d4ea3585a5e33b9d21690a4b",
+    "full/workshop.json": "1a98b11d92a7ce446dda0dcc6e648a58f316d07e3e52ae90b151aeefc69b0566",
+    "full/workshop.png": "7f318e203ad4bf57d404428a83315684db8f2795bc2ceb6418aa16e8d0578731",
+    "lod50/workshop.json": "fe7dda7d954a2351519bd91c4aa9f6f4905e2cd7ed86ccebe58092d8883dd6ae",
+    "lod50/workshop.png": "cfce65a438cb991c9938c2dca4d10950e88f203db6f0fe85efec12b601fb0074"
+  }
+}

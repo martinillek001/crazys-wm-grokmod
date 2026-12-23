@@ -1,0 +1,132 @@
+{
+  "asset": "school",
+  "revision": "v02",
+  "status": "PRODUCTION_CANDIDATE_REVIEW_REQUIRED",
+  "source_commit": "4efe93edf778a5fc13a66bdb652ce287d4b98703",
+  "approved_blend_sha256": "1d830f7310660ea458b358e13aa8cbbd3cb6feea47603d9bd07906604fd0e788",
+  "reference": {
+    "sheet": "LOT-D",
+    "path": "candidates/LOT-D.png",
+    "panel": "r1c1",
+    "sha256": "98f95ed32e8c563ac9681c57626ad9fc9f79c7b4bee46ce0df0858c1fca45f2f",
+    "approval": "APPROVED",
+    "sheet_verified": true,
+    "panel_sha256": "debad802916c1edaa3856c2475eb42c15d6e1622a900f4ac2f46a8651b5b0a82",
+    "visual_inspection": true,
+    "inline_sheet_seen": false,
+    "rect": [
+      0,
+      94,
+      446,
+      550
+    ],
+    "sheet_sha256": "98f95ed32e8c563ac9681c57626ad9fc9f79c7b4bee46ce0df0858c1fca45f2f"
+  },
+  "test_plot_m": null,
+  "layout": {
+    "lot": "school",
+    "kind": "ownable",
+    "origin_m": [
+      60.0,
+      80.0
+    ],
+    "plot_m": [
+      -8.0,
+      -8.0,
+      8.0,
+      6.0
+    ]
+  },
+  "blender": "4.5.17 LTS",
+  "engine": "Cycles CPU",
+  "color": "AgX",
+  "samples": 64,
+  "design_samples": 16,
+  "scene_signature": "f82512b73996342a4ac4a95854be5689902b990419854ffa6e28adf56a2ed9b1",
+  "scene_match": true,
+  "mean_abs_rgb_difference": [
+    0.6710495835369827,
+    0.5061648490957967,
+    0.5078551390925383
+  ],
+  "solid_bbox": [
+    92,
+    252,
+    939,
+    961
+  ],
+  "metadata": {
+    "width": 1488,
+    "height": 1056,
+    "px_per_m": 40,
+    "anchor_px": [
+      543.4,
+      736.0
+    ],
+    "center_local": [
+      5.014745712280273,
+      5.201172828674316
+    ],
+    "camera": {
+      "type": "ortho",
+      "rot_deg": [
+        60,
+        0,
+        45
+      ]
+    },
+    "sun_rot_deg": [
+      40,
+      0,
+      -35
+    ]
+  },
+  "runtime_size": [
+    744,
+    528
+  ],
+  "runtime_anchor": [
+    271.7,
+    368.0
+  ],
+  "decoded_runtime_bytes": 1571328,
+  "ownership_auras": true,
+  "overlays": {
+    "aura_owned": {
+      "source_sha256": "1e7126c518dc39ac855783df1599f25b40af712c08c1de433c30ccd096d13a22",
+      "samples": 24,
+      "anchor_px": [
+        543.4,
+        736.0
+      ],
+      "runtime_anchor": [
+        271.7,
+        368.0
+      ]
+    },
+    "aura_free": {
+      "source_sha256": "ef90064c2983063ec690d082010f349df60386397260d52564fc792383f7fe6a",
+      "samples": 24,
+      "anchor_px": [
+        543.4,
+        736.0
+      ],
+      "runtime_anchor": [
+        271.7,
+        368.0
+      ]
+    }
+  },
+  "placement_tested": false,
+  "sha256": {
+    "aura_free/full/school.png": "ef90064c2983063ec690d082010f349df60386397260d52564fc792383f7fe6a",
+    "aura_free/lod50/school.png": "b2530cc1a1a5798d5396bab2579c48f6d350fc0f4d1574b57a0a3a417f8a93ff",
+    "aura_owned/full/school.png": "1e7126c518dc39ac855783df1599f25b40af712c08c1de433c30ccd096d13a22",
+    "aura_owned/lod50/school.png": "f32793fce9cb0fc18749b1799b3cf25d8bdd0a9e9ceb1567c1e6c5e5dcfcbc0d",
+    "full/school.blend": "c3ea23899b5a92bab8b9c887f3549dcbf3af8074979ba6735c2fe670c5c36290",
+    "full/school.json": "f753eb5145dd3de167e89dd98d54524a9f1e272bc610b8d920875d73da0ff7c0",
+    "full/school.png": "e86e08da26db13b1ccde5534c2ddc877a2771355e4f5778286b5b75537300b0a",
+    "lod50/school.json": "eb1c4d35081f88a52ab111e36e07ef49e6829554f505bb624a7355de5aa47290",
+    "lod50/school.png": "ec40014a8f1da7738d0959b32525b8507aa1e8d676fe2af8b78a89ffc92918b9"
+  }
+}
