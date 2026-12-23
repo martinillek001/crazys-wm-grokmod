@@ -2,6 +2,7 @@
 
 #include "cGangs.h"
 #include "Districts.h"
+#include "Heist.h"
 
 /*
  * manages all the player gangs
@@ -51,6 +52,10 @@ class cGangManager {
         /// Stage 3c: the district that the gangs on Acquire territory extort in.
         districts::EDistrict extortion_target() const { return m_ExtortionTarget; }
         void extortion_target(districts::EDistrict district) { m_ExtortionTarget = district; }
+
+        /// The heist that the gangs on MISS_HEIST plan together.
+        heist::cPlan& heist()               { return m_Heist; }
+        const heist::cPlan& heist() const   { return m_Heist; }
 
         int GetNets() const {return m_NumNets;}
         int GetNetRestock() const {return m_KeepNetsStocked;}
@@ -105,6 +110,8 @@ class cGangManager {
     private:
         districts::Counts m_Businesses{};   ///< stage 3c: the businesses under your control, by district
         districts::EDistrict m_ExtortionTarget = districts::DEFAULT_TARGET;
+
+        heist::cPlan m_Heist;
 
         int m_Gang_Gets_Girls;
         int m_Gang_Gets_Items;

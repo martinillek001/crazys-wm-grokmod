@@ -1,0 +1,104 @@
+/*
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <http://www.gnu.org/licenses/>.
+ */
+
+#ifndef WM_HEIST_H
+#define WM_HEIST_H
+
+#include <string>
+#include <vector>
+#include "cGangs.h"
+
+namespace tinyxml2 {
+    class XMLElement;
+}
+
+/// The planned heists: the player picks a target, the gangs on MISS_HEIST scout it for some weeks (they train or
+/// recruit meanwhile) and then strike together. The loot is hot: a fence buys it bit by bit, and a raid of the guard
+/// finds half of what is left and fines the player as much again.
+namespace heist {
+    struct sTarget {
+        const char* Key;        ///< in the save
+        const char* Name;       ///< "a merchant's house"
+        int Weeks;              ///< of scouting
+        int Guards;             ///< gangs of guards, fought one after the other
+        int GuardSkill;         ///< added to the best skill of the guards, see cGangManager::GetTempGang
+        int MinLoot;
+        int MaxLoot;
+        int Suspicion;          ///< a strike that fails raises half of it
+    };
+    constexpr int NUM_TARGETS = 4;
+    const sTarget& target(int index);
+
+    /// what the fence pays for the loot in a week, at most
+    constexpr int FENCE_WEEKLY = 4000;
+    /// a raid finds this part of the loot that is still in the cellar, in percent
+    constexpr int RAID_FINDS = 50;
+    constexpr int RAID_SUSPICION = 5;
+    constexpr int RAID_GUARD = -5;
+    /// the gangs lie low for this many weeks after a strike
+    constexpr int REST_WEEKS = 1;
+    /// a gang with fewer men stays out of the fight
+    constexpr int MIN_MEN = 4;
+
+    /// The strength of the gangs against the guards of the target. The guards fight one after the other with
+    /// fresh men, so about 1.3 is an even fight.
+    double odds(const std::vector<sGang*>& crew, int target);
+    /// The odds in words, for the player.
+    std::string odds_text(const std::vector<sGang*>& crew, int target);
+
+    /// What the player reads before he picks the target: the scouting, the guards, the loot and the suspicion.
+    std::string target_text(int target);
+
+    /// The plan of the player.
+    class cPlan {
+    public:
+        int target() const { return m_Target; }
+        /// Picks the target; a new one must be scouted from the start.
+        void target(int index);
+        int scouted() const { return m_Scouted; }
+        bool ready() const { return m_Scouted >= heist::target(m_Target).Weeks; }
+        /// Whether the gangs strike as soon as the target is scouted, or wait until the player says so.
+        bool strike_when_ready() const { return m_Strike; }
+        void strike_when_ready(bool strike) { m_Strike = strike; }
+        /// The loot that is not sold yet.
+        int loot() const { return m_Loot; }
+        void add_loot(int gold) { m_Loot += gold; }
+        /// The weeks the gangs still lie low. During the week of a strike it is above 0.
+        int resting() const { return m_Rest; }
+        /// Whether the gangs will strike this week if at least one of them is there.
+        bool strikes_this_week() const;
+
+        /// The week of the gangs on the heist (it may be empty), after they have trained or recruited. The fence buys.
+        void week(const std::vector<sGang*>& crew);
+        /// The guard raids the player: it finds a part of the loot and fines him as much again. Returns what it took.
+        int raided();
+        /// The plan in a sentence or two, for the gangs screen.
+        std::string status() const;
+
+        void save(tinyxml2::XMLElement& parent) const;
+        void load(const tinyxml2::XMLElement& parent);
+
+    private:
+        void strike(const std::vector<sGang*>& crew);
+
+        int m_Target = 0;
+        int m_Scouted = 0;
+        int m_Rest = 0;
+        int m_Loot = 0;
+        bool m_Strike = false;
+    };
+}
+
+#endif //WM_HEIST_H

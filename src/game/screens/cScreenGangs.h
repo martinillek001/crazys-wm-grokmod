@@ -55,6 +55,8 @@ public:
     void UpdateWindow(int x, int y) override;
     void OnKeyPress(SDL_Keysym keysym) override;
 
+    /// Asks for the target of the planned heist and when to strike.
+    void plan_heist();
     /// Opens the mission list from the mission cell of a gang's row.
     void open_mission_picker(int row);
 
@@ -64,6 +66,7 @@ public:
     int recruit_list_id() const { return m_RecruitList_id; }
     int hire_button_id() const { return m_GangHireBtn_id; }
     int fire_button_id() const { return m_GangFireBtn_id; }
+    int heist_button_id() const { return m_HeistBtn_id; }
     int weapons_button_id() const { return m_WeaponUpBtn_id; }
 
 private:

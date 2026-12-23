@@ -50,6 +50,34 @@ length of the guarantee matters little.
 A rich kidnapper ends two years with a median of about 770 000 gold if he pays the fines (a loss before) and about
 1 million if he always gives up a girl (6 games each).
 
+## Crime as a way to profit
+After the study of crime, Martin decided on these rules. Crime adds to a small house; it does not replace it.
+* **Planned heists.** A new mission for gangs. The player picks a target on the gangs screen (a merchant's house, a trade
+  caravan, a counting house or the town treasury) and says whether the gangs strike as soon as they are ready or wait
+  for his word. They scout it for one to five weeks and train or recruit meanwhile, then they fight its guards together.
+  The loot is 1 500 to 40 000 gold, but it is hot: a fence buys 4 000 a week, and a raid finds half of what is left and
+  fines the player as much again. The bigger the target, the more suspicion it raises; a strike that fails raises half.
+* **Kidnapping.** A gang waits until it sees a girl of grade B or better as a whore. That takes about five weeks; the
+  longer it looks and the cleverer it is, the more girls it sees. While the player has the task to kidnap a number of
+  girls, it takes anyone, as before.
+* **The slave market** pays less when the player sells many girls in a short time: 5% less for each girl after the
+  fourth, down to 60%. It forgets two sales a week. The papers and the debts still count the full price.
+* **The court** takes the player's dearest slave without papers (or else his dearest slave) and the fine. Giving up a girl
+  instead of the fine is gone, and with it the standings it cost. A judge who takes a bribe still lets him off.
+
+### Measured
+Simulated games of two years, 160 seeds, median gold; a small house rises in class but keeps at most 12 girls.
+
+| | after two years | of the careful brothel |
+|---|---|---|
+| a careful brothel, at most 40 girls | 1.86 million | 100% |
+| a small house without crime | 1.17 million | 63% |
+| a small house, heists and one or two gangs kidnapping | 1.43 to 1.46 million | 77 to 78% |
+| the same without bribes and without waiting for the suspicion to fall | 1.18 million | 63% |
+| a small house and four gangs in the catacombs | 1.22 million | 66% |
+
+With a full house of 40 girls, heists and kidnapping bring 108% (40 seeds).
+
 ## Found by the study of crime: bug fixed
 * **Catacomb loot in a new game.** The shares of girls, items and beasts were all 0% until the player moved a slider or
   the game was first saved, so gangs brought back only beasts, and girls who explore the catacombs looked only for girls.

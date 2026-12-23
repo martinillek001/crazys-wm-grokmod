@@ -66,6 +66,7 @@ tinyxml2::XMLElement& sGang::SaveGangXML(tinyxml2::XMLElement& elRoot)
         elGang.SetAttribute("TargetGirl", m_TargetGirl);
         elGang.SetAttribute("TargetName", m_TargetName.c_str());
     }
+    if (m_SearchWeeks > 0) elGang.SetAttribute("SearchWeeks", m_SearchWeeks);
     return elGang;
 }
 
@@ -111,6 +112,7 @@ bool sGang::LoadGangXML(const tinyxml2::XMLElement& element)
     if (const char* lot = element.Attribute("TargetLot")) m_TargetLot = lot;
     element.QueryAttribute("TargetGirl", &m_TargetGirl);
     if (const char* name = element.Attribute("TargetName")) m_TargetName = name;
+    m_SearchWeeks = std::max(0, element.IntAttribute("SearchWeeks", 0));
     // a mission from a newer game that this one does not know
     if (m_MissionID < 0 || m_MissionID >= MISS_COUNT) m_MissionID = MISS_GUARDING;
     if (m_MissionID == MISS_CAPTURE_RIVAL_GIRL && m_TargetGirl == 0) m_MissionID = MISS_GUARDING;
@@ -326,7 +328,9 @@ std::string gang_mission_description(int mission_id)
     case MISS_EXTORTION:    return "Sends your men out to force local gangs out of their areas of town.";
     case MISS_PETYTHEFT:    return "Your men will mug people in the street.";
     case MISS_GRANDTHEFT:   return "Your men will attempt to rob a bank or other risky place with high rewards.";
-    case MISS_KIDNAPP:      return "Your men will kidnap beggar, homeless or lost girls from the street and also lure other girls into working for you.";
+    case MISS_KIDNAPP:      return "Your men will look for a girl who would make a good whore (grade B or better) and kidnap her, or talk her "
+                                   "into working for you. Such girls are rare, so it can take them many weeks.";
+    case MISS_HEIST:        return "Your men will scout a rich target, train or recruit in the meantime, and then rob it together.";
     case MISS_CATACOMBS:    return "Your men will explore the catacombs for treasure.";
     case MISS_RECRUIT:      return "Your men will replace their missing men (up to " + std::to_string(sGang::max_members()) + ").";
     case MISS_TRAINING:     return "Your men will improve their skills slightly (1-" + std::to_string(sGang::max_members()) + " members ok).";
@@ -353,6 +357,7 @@ std::string gang_mission_short_name(int mission_id)
     case MISS_RECRUIT:      return "Recruiting Men";
     case MISS_SERVICE:      return "Serving the Community";
     case MISS_CAPTURE_RIVAL_GIRL: return "Capturing a girl";
+    case MISS_HEIST:        return "Planning a heist";
     default:                return "Error: Unknown";
     }
 }

@@ -254,7 +254,7 @@ TEST_CASE("brothel class: a conviction drops the brothel of the highest class a 
     cPlayer& player = g_Game->player();
     player.suspicion(90 - player.suspicion());
     set_gold(100000);
-    const std::string sentence = law::sentence(law::PAY_FINE);
+    const std::string sentence = law::sentence(law::ACCEPT_SENTENCE);
     CHECK(sentence.find("court convicted") != std::string::npos);
     const int dives = (game.brothel->brothel_class() == EClass::DIVE) + (second.brothel_class() == EClass::DIVE);
     CHECK(dives == 1);

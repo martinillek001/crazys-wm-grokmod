@@ -381,7 +381,7 @@ TEST_CASE("stage 3b: the city hall sets the price of a licence and the judge's p
 TEST_CASE("stage 3b: a sentence of the court costs 10 with the guard and 15 with the city hall") {
     test_game::sHeadlessGame game;
     set_gold(100000);
-    law::sentence(law::PAY_FINE);
+    law::sentence(law::ACCEPT_SENTENCE);
     CHECK(town().standing(EFaction::GUARD) == factions::COURT_GUARD);
     CHECK(town().standing(EFaction::CITY_HALL) == factions::COURT_CITY_HALL);
     // a judge who looks away convicts nobody

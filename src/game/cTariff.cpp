@@ -21,6 +21,7 @@
 #include "cGirls.h"
 #include "buildings/cBuilding.h"
 #include "IGame.h"
+#include "character/cPlayer.h"
 #include "character/predicates.h"
 
 namespace settings {
@@ -87,6 +88,16 @@ int cTariff::slave_sell_price(sGirl& girl) const
     return int(base_price * g_Game->settings().get_percent(settings::MONEY_SELL_SLAVE).as_ratio());    // multiply by the config factor for selling slaves
 }
 
+int cTariff::slave_sale_price(sGirl& girl, int sold_before) const
+{
+    return slave_sell_price(girl) * slave_demand(g_Game->player().slaves_sold() + sold_before) / 100;
+}
+
+int cTariff::slave_demand(int sold)
+{
+    return std::max(SLAVE_DEMAND_MIN, 100 - SLAVE_DEMAND_DROP * std::max(0, sold - SLAVE_DEMAND_FREE));
+}
+
 int cTariff::empty_room_cost(cBuilding& brothel)
 {
 
@@ -116,6 +127,7 @@ int cTariff::goon_mission_cost(int mission)
     case MISS_SABOTAGE:        cost = 150;    break;
     case MISS_SPYGIRLS:        cost = 40;        break;
     case MISS_CAPTUREGIRL:    cost = 125;    break;
+    case MISS_HEIST:        cost = 90;        break;    // as training: that is what they do most weeks
     case MISS_CAPTURE_RIVAL_GIRL: cost = 150;    break;    // stage 5c: as a kidnapping
     case MISS_EXTORTION:    cost = 116;    break;
     case MISS_PETYTHEFT:    cost = 110;    break;
@@ -173,7 +185,7 @@ double cTariff::slave_price(sGirl& girl, bool buying) const
     {
         return slave_buy_price(girl);
     }
-    return slave_sell_price(girl);
+    return slave_sale_price(girl);
 }
 
 

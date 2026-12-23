@@ -119,6 +119,7 @@ public:
     std::string m_TargetLot;
     std::uint64_t m_TargetGirl = 0;
     std::string m_TargetName;   ///< her name, for the gangs screen
+    int m_SearchWeeks = 0;      ///< the weeks it has looked for a girl worth kidnapping
 private:
     std::string m_Name;
 

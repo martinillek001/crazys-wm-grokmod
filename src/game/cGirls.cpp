@@ -4114,7 +4114,7 @@ void cGirls::SellSlaves(const std::vector<sGirl*>& target) {
     ss << "You sell ";
 
     auto price_of = [&](int i) {
-        return g_Game->tariff().slave_sell_price(*target.at(i));
+        return g_Game->tariff().slave_sale_price(*target.at(i), i);
     };
 
     if (sellsize == 1) ss << target.front()->FullName() << " for " << price_of(0) << " gold";
@@ -4136,12 +4136,16 @@ void cGirls::SellSlaves(const std::vector<sGirl*>& target) {
     }
     ss << ".";
 
+    const int demand = cTariff::slave_demand(g_Game->player().slaves_sold() + sellsize);
+    if (demand < 100) ss << " The town has seen many of your slaves lately: the next one sells for " << demand << "% of her price.";
+
     // now do the actual sale
     for (sGirl* girl : target) {
         assert(girl->is_slave());
         // stage 3b: a slave without papers tells what was done to her
         law::testify(*girl);
-        g_Game->gold().slave_sales(g_Game->tariff().slave_sell_price(*girl));
+        g_Game->gold().slave_sales(g_Game->tariff().slave_sale_price(*girl));
+        g_Game->player().slaves_sold(1);
         g_Game->girl_pool().GiveGirl(girl->m_Building->remove_girl(girl));
     }
 

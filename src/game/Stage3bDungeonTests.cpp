@@ -428,7 +428,7 @@ TEST_CASE("crimes: the court's evidence and its fine") {
     scapegoat->m_Victim.Branded = true;
     REQUIRE(law::scapegoat() == scapegoat.get());
     const int guard = standing(EFaction::GUARD);
-    law::sentence(law::GIVE_GIRL);
+    law::sentence(law::ACCEPT_SENTENCE);
     CHECK_FALSE(scapegoat->is_slave());
     CHECK_FALSE(scapegoat->m_Victim.any());
     CHECK_FALSE(scapegoat->has_active_trait(traits::UNREGISTERED_BRAND));

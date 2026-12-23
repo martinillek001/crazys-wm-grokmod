@@ -173,7 +173,7 @@ int street_crime_tenths(int suspicion) {
 
 bool street_crime(const std::string& source) {
     static const std::set<std::string> crimes = {
-            "your rackets", "extortion", "petty theft", "grand theft", "storming a brothel", "collecting debts",
+            "your rackets", "extortion", "petty theft", "grand theft", "heist", "storming a brothel", "collecting debts",
             "taking a debtor's daughter", "attacking a preacher",
     };
     return crimes.count(source) > 0;

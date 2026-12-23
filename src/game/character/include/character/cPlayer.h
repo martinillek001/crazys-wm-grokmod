@@ -22,6 +22,7 @@
 #ifndef __CPLAYER_H
 #define __CPLAYER_H
 
+#include <algorithm>
 #include <fstream>
 #include <deque>
 #include <map>
@@ -109,6 +110,9 @@ public:
         int TestimonyWeek = -1000;  ///< the week a victim last testified
     };
     sCrimes& crimes()           { return m_Crimes; }
+    /// The slaves the player sold lately; the market forgets some every week (cTariff::slave_demand).
+    int slaves_sold() const     { return m_SlavesSold; }
+    void slaves_sold(int n)     { m_SlavesSold = std::max(0, m_SlavesSold + n); }
     int customerfear()        { return m_CustomerFear; }
     int customerfear(int n);
 
@@ -124,6 +128,7 @@ public:
 
 private:
     sCrimes m_Crimes;
+    int m_SlavesSold = 0;
 };
 
 

@@ -566,6 +566,8 @@ void cGame::NextWeek()
     // Update the time
     advance_date();
 
+    player().slaves_sold(-cTariff::SLAVE_DEMAND_WEEKLY);
+
     // stage 2c: the suspicion is the guard's short-term attention. It falls by a tenth each week, a big racket keeps
     // it up, and above law::RAID_THRESHOLD the guard may raid you. Stage 3b: a city hall on your side buries the
     // complaints, and it falls faster.
@@ -738,6 +740,9 @@ void cGame::CheckRaid()
     // stage 2c: the guard looks for slaves without papers, whatever else they find
     std::stringstream searched;
     const int confiscated = law::search(searched);
+    if (const int found = gang_manager().heist().raided()) {
+        searched << "\nThey find stolen goods worth " << found << " gold in your cellar, take them away and fine you as much again.";
+    }
     // stage 2c: when the guard is really after you and finds slaves without papers or signs of torture, you go to court
     // stage 3b: the evidence is also a testimony of the last weeks, or a free girl's death of the last two months
     const bool court = suspicion > law::COURT_LEVEL && (confiscated > 0 || law::court_evidence());
@@ -849,7 +854,7 @@ void cGame::arrest_gang(std::stringstream& ss)
     for (auto& gang : gang_manager().GetPlayerGangs()) {
         int mission = gang->m_MissionID;
         if (mission == MISS_EXTORTION || mission == MISS_PETYTHEFT || mission == MISS_GRANDTHEFT ||
-            mission == MISS_KIDNAPP) {
+            mission == MISS_KIDNAPP || (mission == MISS_HEIST && gang_manager().heist().resting() > 0)) {
             if (!caught || gang->m_Num > caught->m_Num) caught = gang.get();
         }
     }

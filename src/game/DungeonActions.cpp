@@ -214,8 +214,9 @@ int sell_slaves(cDungeon& dungeon, const sSelection& selection)
         // she's a living slave, she's out of here; stage 3b: a slave without papers tells what was done to her
         law::testify(*girl);
         cGirls::UpdateAskPrice(*girl, false);
-        int cost = g_Game->tariff().slave_sell_price(*girl);
+        int cost = g_Game->tariff().slave_sale_price(*girl);
         g_Game->gold().slave_sales(cost);
+        g_Game->player().slaves_sold(1);
         paid += cost;
         girl_names.push_back(girl->FullName());
         sell_gold.push_back(cost);
@@ -237,6 +238,8 @@ int sell_slaves(cDungeon& dungeon, const sSelection& selection)
         }
         ss << "\nFor a total of " << paid << " gold.";
     }
+    const int demand = cTariff::slave_demand(g_Game->player().slaves_sold());
+    if (demand < 100) ss << " The town has seen many of your slaves lately: the next one sells for " << demand << "% of her price.";
     g_Game->push_message(ss.str(), 0);
     return paid;
 }

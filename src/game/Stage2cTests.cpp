@@ -398,8 +398,9 @@ TEST_CASE("law measurement: raids come with crime, more with kidnapping and tort
     MESSAGE("raids a year: clean ", clean, ", extortion ", extortion, ", with kidnapping and torture ", dark,
             "; raids that took slaves without papers: ", confiscations / RUNS);
     CHECK(clean == 0);
-    CHECK(dark >= extortion + 3);
-    CHECK(dark >= 4);
+    // a gang on kidnapping waits for a good girl now, so there are fewer crimes in a year than there were
+    CHECK(dark >= extortion + 1.5);
+    CHECK(dark >= 2);
     CHECK(confiscations > 0);
 }
 
@@ -723,13 +724,13 @@ TEST_CASE("court: the fine is ten weeks of profit, at least 2 000, and the suspi
     cPlayer& player = g_Game->player();
     player.suspicion(90 - player.suspicion());
     set_gold(10000);
-    std::string text = law::sentence(law::PAY_FINE);
+    std::string text = law::sentence(law::ACCEPT_SENTENCE);
     CHECK(text.find("5000") != std::string::npos);
     CHECK(g_Game->gold().ival() == 5000);
     CHECK(player.suspicion() == law::AFTER_COURT_SUSPICION);
 }
 
-TEST_CASE("court: a girl takes the blame and goes to prison: the dearest slave without papers first") {
+TEST_CASE("court: the court takes a girl on top of the fine: the dearest slave without papers first") {
     test_game::sHeadlessGame game;
     auto legal = std::make_shared<sGirl>(false);
     legal->set_stat(STAT_HEALTH, 100);
@@ -744,13 +745,13 @@ TEST_CASE("court: a girl takes the blame and goes to prison: the dearest slave w
     game.brothel->add_girl(illegal);
     REQUIRE(law::scapegoat() == illegal.get());
 
-    set_gold(1000);
+    set_gold(10000);
     const int prisoners = (int)g_Game->GetPrison().num();
-    law::sentence(law::GIVE_GIRL);
+    law::sentence(law::ACCEPT_SENTENCE);
     CHECK(illegal->m_Building == nullptr);
     CHECK((int)g_Game->GetPrison().num() == prisoners + 1);
     CHECK_FALSE(illegal->is_slave());
-    CHECK(g_Game->gold().ival() == 1000);
+    CHECK(g_Game->gold().ival() == 10000 - law::COURT_MIN_FINE);
 }
 
 TEST_CASE("court: a bribed judge looks away or closes the biggest brothel for two weeks") {

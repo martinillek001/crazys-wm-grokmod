@@ -40,7 +40,7 @@ function wm.RepayDebt(amount) end
 --- Stage 2c: the court's fine (ten weeks of profit, at least 2 000).
 ---@return number
 function wm.CourtFine() end
---- Stage 2c: the name of the girl the player may give up to the court, or "" if he has none.
+--- Stage 2c: the name of the girl the court takes from a convicted player, or "" if he has none.
 ---@return string
 function wm.CourtScapegoat() end
 --- Stage 2c: the chance in percent that a bribed judge looks away.

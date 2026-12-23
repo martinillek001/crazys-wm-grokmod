@@ -39,7 +39,19 @@ public:
 
     double slave_price(sGirl& girl, bool buying) const;
     int slave_buy_price(sGirl& girl) const;
+    /// What she is worth to a buyer. The base of the papers, debts and the rivals' sales.
     int slave_sell_price(sGirl& girl) const;
+    /// What the player gets for her now: `slave_sell_price`, less when he has sold many girls lately. `sold_before`
+    /// counts the girls who are sold before her in the same deal.
+    int slave_sale_price(sGirl& girl, int sold_before = 0) const;
+    /// The percentage of the price that is left after `sold` recent sales: the first `SLAVE_DEMAND_FREE` girls sell
+    /// for all of it, each further one for `SLAVE_DEMAND_DROP` points less, down to `SLAVE_DEMAND_MIN`.
+    static int slave_demand(int sold);
+    static constexpr int SLAVE_DEMAND_FREE = 4;
+    static constexpr int SLAVE_DEMAND_DROP = 5;
+    static constexpr int SLAVE_DEMAND_MIN = 60;
+    /// The market forgets this many sales a week.
+    static constexpr int SLAVE_DEMAND_WEEKLY = 2;
 
     int male_slave_sales();
     int creature_sales();

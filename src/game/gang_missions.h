@@ -67,8 +67,16 @@ public:
     bool execute_mission(sGang& gang, std::stringstream& event_text) override;
 };
 
+/// The gang looks for a girl of grade `GRADE` or better. Each week it sees some girls, more the cleverer it is and the
+/// longer it has searched, and takes the best one if she is good enough.
 class cMissionKidnap : public IGangMission {
 public:
+    static constexpr int GRADE = 4;             ///< B, see establishment::grade_of
+    static constexpr int GIRLS_A_WEEK = 5;      ///< that any gang sees
+    static constexpr int INTELLIGENCE_PER_GIRL = 25;
+    /// How many girls the gang sees this week.
+    static int girls_seen(const sGang& gang);
+
     cMissionKidnap();
     bool execute_mission(sGang& gang, std::stringstream& event_text) override;
 private:
@@ -129,6 +137,17 @@ class cMissionRecruiting : public IGangMission {
 public:
     cMissionRecruiting();
     bool execute_mission(sGang& gang, std::stringstream& event_text) override;
+};
+
+/// A gang's own part of a planned heist: it recruits or trains, unless the gangs strike this week. The scouting and the
+/// strike are done by all of them together, see heist::cPlan::week.
+class cMissionHeist : public IGangMission {
+public:
+    cMissionHeist();
+    bool execute_mission(sGang& gang, std::stringstream& event_text) override;
+private:
+    cMissionRecruiting m_Recruiting;
+    cMissionTraining m_Training;
 };
 
 #endif //CRAZYS_WM_MOD_GANG_MISSIONS_HPP

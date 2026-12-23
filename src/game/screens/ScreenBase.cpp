@@ -282,6 +282,8 @@ void cGangsScreenBase::set_ids() {
     m_GirlsPercSlider_id = get_id("GirlsPercSlider");
     m_Gold_id            = get_id("Gold");
     m_HealPotDescription_id = get_id("HealPotDescription");
+    m_HeistBtn_id        = get_id("HeistButton");
+    m_HeistStatus_id     = get_id("HeistStatus");
     m_HireArrow_id       = get_id("HireArrow");
     m_HireHeader_id      = get_id("HireHeader");
     m_HireHint_id        = get_id("HireHint");
