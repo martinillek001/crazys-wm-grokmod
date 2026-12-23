@@ -248,6 +248,9 @@ def build(id,new,spaced=False,center_sides=False):
         return
     small=spaced and id in ('U4','M1','M4')
     pane=L.mat_basic('Honey glass',srgb('D17C31'),emit=srgb('FFAE4B'),emit_strength=.64) if small else None
+    if spaced and id=='M3':
+        bakery()
+        return
     W,D=dims[id]
     rose,upper,market,low,sea=[id.startswith(c) for c in 'RUMLH']
     key='rose' if rose else 'slate' if upper and id!='U3' or id=='M5' else 'harbour' if id in ('H1','H2') else 'worn' if id=='L2' else 'rust'
@@ -668,3 +671,90 @@ def terrace_house(center_sides=False):
     trail(2.85,front-.11,1.46,2.61)
     for i in range(7):bloom(2.82-.22*i,front-.11,3.77-.22*cos(i*.66),.29)
     planter(left-.38,1.82,.02,.99)
+
+
+def bakery():
+    """M3. Projecting timber shop and a stone oven built into the lower wing."""
+    front=-3.05
+    x=-1.14
+    with local(x,0):
+        body(3.38,6.1,3.98,cream)
+        gable(0,front,3.93,3.38,1.97,6.1,cream)
+        roof(0,0,3.99,3.98,6.82,2.01,'rust',0,True)
+        for side in (-1,1):
+            box(side*1.63,front-.05,.07,.17,.19,3.92,beam,'Beams')
+            box(side*.69,front-.065,3.38,.13,.16,1.74,beam,'Beams')
+            rod((side*1.57,front-.13,4.0),(side*.7,front-.13,4.89),.13,beam)
+        box(0,front-.085,3.24,3.39,.16,.17,beam,'Beams')
+        window(0,front,3.79,.81,1.08,beam,True,True)
+        door(.61,front,.15,1.04,2.16,False,beam)
+        window(-.83,front,1.22,.81,1.04,beam)
+        lamp(-.15,front,2.47,32)
+        cargo(-1,front-.48,0,.8,True)
+    with local(-2.83,0,0,-pi/2):
+        # The dark recess and shelves make the bread legible under the canvas.
+        box(.39,-.06,.53,4.32,.14,2.28,dark,'Doors')
+        for u in (-2.94,-1.84,.39,2.65):
+            box(u,-.11,.07,.16,.17,3.9,beam,'Beams')
+        for u in (-.72,1.5):
+            window(u,-.11,1.29,1.05,1.01,beam,False,True)
+        cloth=color('187477')
+        awning(.39,0,3.28,4.96,1.42,cloth,drop=.59)
+        box(.39,-1.47,2.56,4.95,.024,.044,white,'Canvas')
+        for u in (-2,2.78):
+            box(u,-1.31,0,.103,.12,2.72,beam,'Beams')
+        for u in (-.74,1.52):
+            box(u,-.74,0,2.17,.92,.78,oak,'Props')
+            for j in range(6):
+                box(u-.92+j*.37,-1.21,.06,.345,.052,.72,oak,'Props')
+            for z in (.1,.72):
+                box(u,-1.25,z,2.21,.094,.1,beam,'Props')
+            for j in range(5):
+                cx=u-.81+j*.399
+                ball(cx,-.81,.94,.198,gold,2.03,1.05,'Bread',10)
+                for k in (-1,0,1):
+                    rod((cx-.116,-.88+k*.17,1.089),(cx+.116,-.78+k*.17,1.106),.041,white,'Bread')
+                ball(cx,-.52,1.16,.19,gold,1.26,.84,'Bread')
+    # Lower tiled wing. The flue starts immediately above the oven vault.
+    ox=1.54
+    box(1.63,.18,0,2.4,5.74,3.32,stone,'Walls')
+    gable(1.63,-2.69,3.29,2.4,1.28,5.74,stone)
+    roof(1.63,.05,3.33,3.07,6.95,1.29,'rust',0,True)
+    chimney(ox,-2.26,2.91,3.53,stone)
+    for z in (5.72,6.07):
+        box(ox,-2.26,z,.6,.65,.095,stone,'Eaves')
+    with local(ox,-2.71):
+        for j in range(3):
+            for i in range(4):
+                box((i-1.5)*.62,-.33,.012+j*.317,.608,.68,.306,stone,'Ashlar')
+        box(0,-.46,.92,2.67,1.02,.16,pale,'Lintels')
+        box(0,-.27,2.94,2.44,.58,.35,stone,'Walls')
+        # Recessed soot lining, deep reveal and individual radial voussoirs.
+        arch(0,-.043,1.08,1.90,1.85,dark,.15,iron)
+        arch(0,-.39,1.08,1.71,1.68,beam,.13,None)
+        for i in range(11):
+            a,b=i*pi/11+.009,(i+1)*pi/11-.009
+            radius=1.25 if i==5 else 1.15
+            prism('Lintels',[(r*cos(t),-.74,1.86+r*sin(t)) for r,t in
+                             ((.81,a),(.81,b),(radius,b),(radius,a))],
+                  (0,.74,0),pale if i==5 else masonry[i%4])
+        for sign in (-1,1):
+            for j in range(3):
+                box(sign*.98,-.37,1.08+j*.26,.34,.74,.248,masonry[(j+1)%4],'Pillars')
+        fire=L.mat_basic('Fire',srgb('FF5B0A'),emit=srgb('FF5107'),emit_strength=3.1)
+        core=L.mat_basic('Heart',srgb('FFB72B'),emit=srgb('FFBD1F'),emit_strength=6)
+        for i in range(8):
+            ball((i-3.5)*.17,-.55,1.15,.095,fire,1.18,.81,'Coals')
+        for cx,h,lean in [(-.45,.54,.11),(-.22,.85,-.13),(.02,1.02,.14),(.31,.67,-.11),(.51,.42,.08)]:
+            for depth,scale,mat in [(-.48,1,fire),(-.57,.62,core)]:
+                vs=[(cx+u*scale,depth,1.17+v*h*scale) for u,v in
+                    [(-.18,0),(-.15,.4),(lean-.10,.71),(lean,1),(.12,.51),(.17,.18),(.15,0)]]
+                prism('Flame',vs,(0,.06,0),mat)
+        import kit
+        L.point_light(*(Matrix.Rotation(pi/2,4,'Z') @ (kit.transform @ V((0,-.74,1.52)))+V((*kit.offset,0))),37,(1,.19,.02),.44)
+        for j in range(3):
+            for i in range(4-j):
+                u=.16+i*.29+j*.145
+                z=.145+j*.249
+                rod((u,-1.39,z),(u,-.72,z),.282,beam,'Firewood',9)
+                rod((u,-1.40,z),(u,-1.385,z),.23,oak,'Firewood',9)
