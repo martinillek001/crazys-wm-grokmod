@@ -644,3 +644,98 @@ def build(id,new,W,D):
 
 
 pink_petals=color('EC88CE')
+
+
+def revise_est(k,tier,w,d,h,key,cloth,trim):
+    a,y=w/2,-d/2
+    fine=k in ('rose','4','5')
+    if tier==1:
+        window(0,y,3.8,1.28,1.48,beam,False,k=='5',True,k!='2')
+        if k!='5':
+            for j in range(10):
+                x=-a+.36+j*.67
+                box(x,y-.07,.05,.631,.24,.42,ash if j%3 else stone,'Ashlar')
+            for t in (-1,1):
+                rod((t*a,y-.11,3.19),(t*(a-1),y-.11,4.14),.21,beam)
+        if k in ('2','3'):
+            for j in range(11):
+                x=-a-.14+j*.61
+                f=y-1.11+rng.uniform(-.31,.1)
+                prism('Patches',[(x,y+.05,3.41),(x+.6,y+.05,3.41),(x+.6,f,2.77),(x,f,2.77)],(0,0,-.055),rng.choice([wear,ash,oak]))
+            for i in range(9):
+                x=-a-.52
+                v=-d/2+i*.74
+                prism('Patches',[(x,v,h+.04),(x,v+.71,h+.04),(x+2.01,v+.72,h+1.11),(x+2.01,v,h+1.11)],(0,0,-.14),rng.choice([ash,oak,wear]))
+    if k=='2':
+        if tier==1:
+            for i in range(9):box(-a-.81,1.23+i*.36,.02,.15,.33,1.96+rng.random()*.56,oak,'Fence')
+            cargo(2.61,y-.68,.03,.87,True)
+        else:
+            trail(-a-.35,y-.32,.11,5.51,[leaves[1]])
+            with local(-a,0,0,-pi/2):
+                awning(0,0,5.96,d+.25,.79,plum if tier==2 else green)
+                for i in (-1,0,1):lamp(i*2.85,-.86,3.89,36)
+            awning(-.41,y,6.14,4.84,1.14,wine)
+            if tier==3:
+                pediment(0,y-1.04,3.16,3.42)
+                dormer(.34,y+.12,h+.12,key,oak,1.65)
+                for j in range(4):lamp(-3.64+1.52*j,y-1.32,5.09+.13*sin(j),26)
+    if k=='3':
+        for j in range(7):
+            x=-4.89
+            v=-d/2+j*d/6
+            cyl(x,v,-.26,.137,1.01,beam)
+            if j<6:
+                rod((x,v,.58),(x,v+d/12,.29),.076,cream,'Rope')
+                rod((x,v+d/12,.29),(x,v+d/6,.58),.076,cream,'Rope')
+        cargo(-a+.62,y-1.17,.01,.96,True)
+        cargo(2.93,y-1.06,0,.92)
+        if tier==2:
+            for j in range(12):
+                def ring(t):return -a-.96,-1.03+.49*cos(t*pi/6),3.83+.49*sin(t*pi/6)
+                rod(ring(j),ring(j+1),.213,white if j%3 else red,'Buoy',8)
+        if tier==3:
+            for t in (-1,1):
+                lamp(2.32*t,y-.74,2.49,49)
+                column(2.61*t,y-.68,.05,h+.27,pale,.23)
+            dome(0,y+.87,h+.23,1.81,sea)
+    if k in ('rose','5') or k=='4' and tier>=2:
+        palette=shades if k=='rose' else [white] if k=='4' else colors('CA74D2 ECA0EE E4CCF6')
+        for s in (-1,1):
+            if k=='5':cypress(s*(a+.41),y+.24,3.19,.41)
+            planter(2.22*s,y-1.05,0,.93,palette)
+        trail(-a-.27,y-.32,.08,4.88,palette if k=='rose' else [leaves[1]])
+        with local(-a,0,0,-pi/2):
+            box(0,-.46,.06,d-.22,.68,.44,pale,'Props')
+            for i in range(round(d*2)):
+                x=y+.24+i*.5
+                bloom(x,-.51,.71,.37,palette)
+                if tier>=2:bloom(x,-.96,4.07+.14*sin(i),.31,palette)
+            lamp(d*.43,-.62,2.6,43)
+            if tier==3:banner(.01,-1.03,6.71,k,cloth,1.12)
+        if tier>=2:
+            for j in range(14):bloom(-a+.46+j*(w-.92)/13,y-.96,4.19+.07*sin(j),.25,palette)
+            for s in (-1,1):
+                arch(1.69*s,y-.79,.18,2.73,2.96,pale,.15,None,False)
+            if tier==2:dormer(0,y+.83,h+.48,key,pale,1.34)
+        if tier==3:
+            for s in (-1,1):
+                column(s*(a-.04),y-.29,.06,h+.61,pale,.23)
+                ball(s*(a-.04),y-.29,h+.87,.183,gold)
+                if k=='rose':
+                    x=1.99*s
+                    box(x,y-1.69,0,.71,.69,.97,pale,'Pillars')
+                    ball(x,y-1.71,1.21,.34,white,1.09,.67,'Carving')
+                    rod((x,y-1.69,1.28),(x+.12*s,y-1.69,1.84),.41,pale,'Carving',9,.129)
+                    ball(x+.12*s,y-1.69,1.96,.183,pale,name='Carving')
+            if k=='5':
+                for s in (-1,1):banner(s*3.31,y-1.11,6.86,k,plum,1.19)
+            if k=='4':arch(0,y-1.01,1.16,3.17,2.82,pale,.164,None,False)
+    if k=='4' and tier==1:
+        cargo(-2.66,y-.88,.03,1.07,True)
+        cargo(2.54,y-.87,.02,.98)
+        with local(-a,0,0,-pi/2):banner(2.01,-1.11,4.71,k,green,.88)
+    if tier==2:
+        with local(-a,0,0,-pi/2):
+            for x in (-d*.4,d*.4):column(x,-.71,0,3.17,trim,.157)
+    if fine or tier>1:lamp(-1.27,y-.73,2.16,56)

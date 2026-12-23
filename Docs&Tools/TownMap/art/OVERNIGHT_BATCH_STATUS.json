@@ -3612,7 +3612,7 @@
         "source": "batch/render.py",
         "render": "/workspace/staging/golden_rose_tier_02/v01/golden_rose_tier_02.png",
         "blend": "/workspace/staging/golden_rose_tier_02/v01/golden_rose_tier_02.blend",
-        "critique": null,
+        "critique": "Too few roses and the side balcony floats.",
         "run_id": 51211147325,
         "source_commit": "bd146923a00171d3b4d889823f075f17c2a705bc",
         "artifact_id": 17611253087,
@@ -3641,7 +3641,7 @@
       "expires_at": "2027-01-06T00:44:39Z",
       "archive": "/workspace/staging/golden_rose_tier_02",
       "limitations": [],
-      "next_action": "Inspect v01"
+      "next_action": "Build v0.2"
     },
     {
       "id": "golden_rose_tier_03",
@@ -3686,7 +3686,7 @@
         "source": "batch/render.py",
         "render": "/workspace/staging/golden_rose_tier_03/v01/golden_rose_tier_03.png",
         "blend": "/workspace/staging/golden_rose_tier_03/v01/golden_rose_tier_03.blend",
-        "critique": null,
+        "critique": "The dome is clear but the entrance lacks sculpture and planting.",
         "run_id": 51211147325,
         "source_commit": "bd146923a00171d3b4d889823f075f17c2a705bc",
         "artifact_id": 17611253087,
@@ -3715,7 +3715,7 @@
       "expires_at": "2027-01-06T00:44:39Z",
       "archive": "/workspace/staging/golden_rose_tier_03",
       "limitations": [],
-      "next_action": "Inspect v01"
+      "next_action": "Build v0.2"
     },
     {
       "id": "brothel_2_tier_01",
@@ -3760,7 +3760,7 @@
         "source": "batch/render.py",
         "render": "/workspace/staging/brothel_2_tier_01/v01/brothel_2_tier_01.png",
         "blend": "/workspace/staging/brothel_2_tier_01/v01/brothel_2_tier_01.blend",
-        "critique": null,
+        "critique": "The roof is neat, the yard empty and the loft blank.",
         "run_id": 51211147325,
         "source_commit": "bd146923a00171d3b4d889823f075f17c2a705bc",
         "artifact_id": 17611501852,
@@ -3789,7 +3789,7 @@
       "expires_at": "2027-01-06T00:44:35Z",
       "archive": "/workspace/staging/brothel_2_tier_01",
       "limitations": [],
-      "next_action": "Inspect v01"
+      "next_action": "Build v0.2"
     },
     {
       "id": "brothel_2_tier_02",
@@ -3834,7 +3834,7 @@
         "source": "batch/render.py",
         "render": "/workspace/staging/brothel_2_tier_02/v01/brothel_2_tier_02.png",
         "blend": "/workspace/staging/brothel_2_tier_02/v01/brothel_2_tier_02.blend",
-        "critique": null,
+        "critique": "The bare balcony and plain wood upper storey need an inhabited feel.",
         "run_id": 51211147325,
         "source_commit": "bd146923a00171d3b4d889823f075f17c2a705bc",
         "artifact_id": 17611501852,
@@ -3863,7 +3863,7 @@
       "expires_at": "2027-01-06T00:44:35Z",
       "archive": "/workspace/staging/brothel_2_tier_02",
       "limitations": [],
-      "next_action": "Inspect v01"
+      "next_action": "Build v0.2"
     },
     {
       "id": "brothel_2_tier_03",
@@ -3908,7 +3908,7 @@
         "source": "batch/render.py",
         "render": "/workspace/staging/brothel_2_tier_03/v01/brothel_2_tier_03.png",
         "blend": "/workspace/staging/brothel_2_tier_03/v01/brothel_2_tier_03.blend",
-        "critique": null,
+        "critique": "Green roof distinguishes it but the front feels as plain as tier two.",
         "run_id": 51211147325,
         "source_commit": "bd146923a00171d3b4d889823f075f17c2a705bc",
         "artifact_id": 17612235938,
@@ -3937,7 +3937,7 @@
       "expires_at": "2027-01-06T00:44:37Z",
       "archive": "/workspace/staging/brothel_2_tier_03",
       "limitations": [],
-      "next_action": "Inspect v01"
+      "next_action": "Build v0.2"
     },
     {
       "id": "brothel_3_tier_01",
@@ -3982,7 +3982,7 @@
         "source": "batch/render.py",
         "render": "/workspace/staging/brothel_3_tier_01/v01/brothel_3_tier_01.png",
         "blend": "/workspace/staging/brothel_3_tier_01/v01/brothel_3_tier_01.blend",
-        "critique": null,
+        "critique": "No rigging, sparse deck and too clean a canopy.",
         "run_id": 51211147325,
         "source_commit": "bd146923a00171d3b4d889823f075f17c2a705bc",
         "artifact_id": 17612235938,
@@ -4011,7 +4011,7 @@
       "expires_at": "2027-01-06T00:44:37Z",
       "archive": "/workspace/staging/brothel_3_tier_01",
       "limitations": [],
-      "next_action": "Inspect v01"
+      "next_action": "Build v0.2"
     },
     {
       "id": "brothel_3_tier_02",
@@ -4056,7 +4056,7 @@
         "source": "batch/render.py",
         "render": "/workspace/staging/brothel_3_tier_02/v01/brothel_3_tier_02.png",
         "blend": "/workspace/staging/brothel_3_tier_02/v01/brothel_3_tier_02.blend",
-        "critique": null,
+        "critique": "Plain dock edge and sparse upper rail.",
         "run_id": 51211147325,
         "source_commit": "bd146923a00171d3b4d889823f075f17c2a705bc",
         "artifact_id": 17611257398,
@@ -4085,7 +4085,7 @@
       "expires_at": "2027-01-06T00:44:56Z",
       "archive": "/workspace/staging/brothel_3_tier_02",
       "limitations": [],
-      "next_action": "Inspect v01"
+      "next_action": "Build v0.2"
     },
     {
       "id": "brothel_3_tier_03",
@@ -4130,7 +4130,7 @@
         "source": "batch/render.py",
         "render": "/workspace/staging/brothel_3_tier_03/v01/brothel_3_tier_03.png",
         "blend": "/workspace/staging/brothel_3_tier_03/v01/brothel_3_tier_03.blend",
-        "critique": null,
+        "critique": "The wave arch protrudes above a flat roof slope.",
         "run_id": 51211147325,
         "source_commit": "bd146923a00171d3b4d889823f075f17c2a705bc",
         "artifact_id": 17611257398,
@@ -4159,7 +4159,7 @@
       "expires_at": "2027-01-06T00:44:56Z",
       "archive": "/workspace/staging/brothel_3_tier_03",
       "limitations": [],
-      "next_action": "Inspect v01"
+      "next_action": "Build v0.2"
     },
     {
       "id": "brothel_4_tier_01",
@@ -4204,7 +4204,7 @@
         "source": "batch/render.py",
         "render": "/workspace/staging/brothel_4_tier_01/v01/brothel_4_tier_01.png",
         "blend": "/workspace/staging/brothel_4_tier_01/v01/brothel_4_tier_01.blend",
-        "critique": null,
+        "critique": "Blank plaster above the canopy. Scales are visible from one side only.",
         "run_id": 51211147325,
         "source_commit": "bd146923a00171d3b4d889823f075f17c2a705bc",
         "artifact_id": 17612072959,
@@ -4233,7 +4233,7 @@
       "expires_at": "2027-01-06T00:44:52Z",
       "archive": "/workspace/staging/brothel_4_tier_01",
       "limitations": [],
-      "next_action": "Inspect v01"
+      "next_action": "Build v0.2"
     },
     {
       "id": "brothel_4_tier_02",
@@ -4278,7 +4278,7 @@
         "source": "batch/render.py",
         "render": "/workspace/staging/brothel_4_tier_02/v01/brothel_4_tier_02.png",
         "blend": "/workspace/staging/brothel_4_tier_02/v01/brothel_4_tier_02.blend",
-        "critique": null,
+        "critique": "The bare loggia needs more emphasis.",
         "run_id": 51211147325,
         "source_commit": "bd146923a00171d3b4d889823f075f17c2a705bc",
         "artifact_id": 17612072959,
@@ -4307,7 +4307,7 @@
       "expires_at": "2027-01-06T00:44:52Z",
       "archive": "/workspace/staging/brothel_4_tier_02",
       "limitations": [],
-      "next_action": "Inspect v01"
+      "next_action": "Build v0.2"
     },
     {
       "id": "brothel_4_tier_03",
@@ -4352,7 +4352,7 @@
         "source": "batch/render.py",
         "render": "/workspace/staging/brothel_4_tier_03/v01/brothel_4_tier_03.png",
         "blend": "/workspace/staging/brothel_4_tier_03/v01/brothel_4_tier_03.blend",
-        "critique": null,
+        "critique": "Green accents are sparse and front columns too thin.",
         "run_id": 51211147325,
         "source_commit": "bd146923a00171d3b4d889823f075f17c2a705bc",
         "artifact_id": 17611387160,
@@ -4381,7 +4381,7 @@
       "expires_at": "2027-01-06T00:44:52Z",
       "archive": "/workspace/staging/brothel_4_tier_03",
       "limitations": [],
-      "next_action": "Inspect v01"
+      "next_action": "Build v0.2"
     },
     {
       "id": "brothel_5_tier_01",
@@ -4426,7 +4426,7 @@
         "source": "batch/render.py",
         "render": "/workspace/staging/brothel_5_tier_01/v01/brothel_5_tier_01.png",
         "blend": "/workspace/staging/brothel_5_tier_01/v01/brothel_5_tier_01.blend",
-        "critique": null,
+        "critique": "Empty upper front, no garden and flat sides.",
         "run_id": 51211147325,
         "source_commit": "bd146923a00171d3b4d889823f075f17c2a705bc",
         "artifact_id": 17611387160,
@@ -4455,7 +4455,7 @@
       "expires_at": "2027-01-06T00:44:52Z",
       "archive": "/workspace/staging/brothel_5_tier_01",
       "limitations": [],
-      "next_action": "Inspect v01"
+      "next_action": "Build v0.2"
     },
     {
       "id": "brothel_5_tier_02",
@@ -4500,7 +4500,7 @@
         "source": "batch/render.py",
         "render": "/workspace/staging/brothel_5_tier_02/v01/brothel_5_tier_02.png",
         "blend": "/workspace/staging/brothel_5_tier_02/v01/brothel_5_tier_02.blend",
-        "critique": null,
+        "critique": "The balcony reads as a plain horizontal line.",
         "run_id": 51211147325,
         "source_commit": "bd146923a00171d3b4d889823f075f17c2a705bc",
         "artifact_id": 17611138387,
@@ -4529,7 +4529,7 @@
       "expires_at": "2027-01-06T00:44:41Z",
       "archive": "/workspace/staging/brothel_5_tier_02",
       "limitations": [],
-      "next_action": "Inspect v01"
+      "next_action": "Build v0.2"
     },
     {
       "id": "brothel_5_tier_03",
@@ -4574,7 +4574,7 @@
         "source": "batch/render.py",
         "render": "/workspace/staging/brothel_5_tier_03/v01/brothel_5_tier_03.png",
         "blend": "/workspace/staging/brothel_5_tier_03/v01/brothel_5_tier_03.blend",
-        "critique": null,
+        "critique": "The purple stair does too much of the work of distinguishing this tier.",
         "run_id": 51211147325,
         "source_commit": "bd146923a00171d3b4d889823f075f17c2a705bc",
         "artifact_id": 17611138387,
@@ -4603,7 +4603,7 @@
       "expires_at": "2027-01-06T00:44:41Z",
       "archive": "/workspace/staging/brothel_5_tier_03",
       "limitations": [],
-      "next_action": "Inspect v01"
+      "next_action": "Build v0.2"
     },
     {
       "id": "fountain",
