@@ -1,0 +1,103 @@
+{
+  "asset": "town_hall",
+  "revision": "v02",
+  "status": "PRODUCTION_CANDIDATE_REVIEW_REQUIRED",
+  "source_commit": "84ee96bd176171b7ed5cefdab38c1d1e893ee1b1",
+  "approved_blend_sha256": "9690dc8d03f9f2d5a23c3c57dedd87695020909d1c119e27fc108c8bff6f0f70",
+  "reference": {
+    "sheet": "LOT-A",
+    "path": "references/LOT-A.png",
+    "panel": "r1c3",
+    "sha256": "21f26d697c7ade69ee3e54a367d07525bb7ec88bb5db213d470efd74704f00d9",
+    "approval": "APPROVED",
+    "sheet_verified": true,
+    "panel_sha256": "58a1c8297e0030ff7345e8cdbfa794acb1d131131d1ae0642aed87d80f6956df",
+    "visual_inspection": true,
+    "inline_sheet_seen": true,
+    "rect": [
+      732,
+      94,
+      1084,
+      550
+    ],
+    "sheet_sha256": "21f26d697c7ade69ee3e54a367d07525bb7ec88bb5db213d470efd74704f00d9"
+  },
+  "test_plot_m": null,
+  "layout": {
+    "lot": "town_hall",
+    "kind": "service",
+    "origin_m": [
+      22.0,
+      38.5
+    ],
+    "plot_m": [
+      -8.5,
+      -8.5,
+      8.5,
+      4.5
+    ]
+  },
+  "blender": "4.5.17 LTS",
+  "engine": "Cycles CPU",
+  "color": "AgX",
+  "samples": 64,
+  "design_samples": 16,
+  "scene_signature": "2ef9bfd2f954128e79f8a3a9cf77497303c1cc8cc4c55a9f4caa76dee7a128ba",
+  "scene_match": true,
+  "mean_abs_rgb_difference": [
+    0.7269576671511628,
+    0.5417007328003876,
+    0.5747062742248062
+  ],
+  "solid_bbox": [
+    52,
+    198,
+    900,
+    907
+  ],
+  "metadata": {
+    "width": 1376,
+    "height": 960,
+    "px_per_m": 40,
+    "anchor_px": [
+      532.5,
+      668.0
+    ],
+    "center_local": [
+      3.888225555419922,
+      4.700223922729492
+    ],
+    "camera": {
+      "type": "ortho",
+      "rot_deg": [
+        60,
+        0,
+        45
+      ]
+    },
+    "sun_rot_deg": [
+      40,
+      0,
+      -35
+    ]
+  },
+  "runtime_size": [
+    688,
+    480
+  ],
+  "runtime_anchor": [
+    266.25,
+    334.0
+  ],
+  "decoded_runtime_bytes": 1320960,
+  "ownership_auras": false,
+  "overlays": {},
+  "placement_tested": false,
+  "sha256": {
+    "full/town_hall.blend": "d57c67c1fefd1a79799f1b4f20bbaed5ff91ee1d11f7368f0d836687dea9034e",
+    "full/town_hall.json": "72137c249f8ab8332c1ab18418523a7a5f8f4e77409a86059f48d47c49220496",
+    "full/town_hall.png": "7e19158c82812cfd07bb3f7785da44097f5d551035ee93c312c0c7aacbe3ed29",
+    "lod50/town_hall.json": "0675878b090d69126e0d2d4e173b9d8d1ea1e6b129c8e4c8d4c1745c016a8164",
+    "lod50/town_hall.png": "ad6716e0b76499f80c4de72ed56202f3c40be6079d69288a305ee7e4427f4232"
+  }
+}

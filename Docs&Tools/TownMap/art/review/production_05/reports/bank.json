@@ -1,0 +1,103 @@
+{
+  "asset": "bank",
+  "revision": "v04",
+  "status": "PRODUCTION_CANDIDATE_REVIEW_REQUIRED",
+  "source_commit": "c2faec9e220420679cf53fa466b1d35c1c702262",
+  "approved_blend_sha256": "3e2cb75182cbeda1cf6d9de541f5b8c4604bce5e77a92e86bf01febd684bf973",
+  "reference": {
+    "sheet": "LOT-A",
+    "path": "references/LOT-A.png",
+    "panel": "r2c2",
+    "sha256": "21f26d697c7ade69ee3e54a367d07525bb7ec88bb5db213d470efd74704f00d9",
+    "approval": "APPROVED",
+    "sheet_verified": true,
+    "panel_sha256": "3789e70c4b2c346e7c02ca40fbea8548fdac415b93ecd2dec2647d161759f13c",
+    "visual_inspection": true,
+    "inline_sheet_seen": true,
+    "rect": [
+      389,
+      550,
+      732,
+      1038
+    ],
+    "sheet_sha256": "21f26d697c7ade69ee3e54a367d07525bb7ec88bb5db213d470efd74704f00d9"
+  },
+  "test_plot_m": null,
+  "layout": {
+    "lot": "bank",
+    "kind": "service",
+    "origin_m": [
+      16.0,
+      3.0
+    ],
+    "plot_m": [
+      -7.0,
+      -9.0,
+      7.0,
+      6.0
+    ]
+  },
+  "blender": "4.5.17 LTS",
+  "engine": "Cycles CPU",
+  "color": "AgX",
+  "samples": 64,
+  "design_samples": 24,
+  "scene_signature": "e1ad58c63270e5bc09ea0d77529671bfc3d59ea01f66ddbdcc23e935876606b7",
+  "scene_match": true,
+  "mean_abs_rgb_difference": [
+    0.6608790280665281,
+    0.509069240514553,
+    0.5499275191658004
+  ],
+  "solid_bbox": [
+    47,
+    128,
+    866,
+    780
+  ],
+  "metadata": {
+    "width": 1184,
+    "height": 832,
+    "px_per_m": 40,
+    "anchor_px": [
+      498.8,
+      555.0
+    ],
+    "center_local": [
+      2.3309478759765625,
+      3.4747414588928223
+    ],
+    "camera": {
+      "type": "ortho",
+      "rot_deg": [
+        60,
+        0,
+        45
+      ]
+    },
+    "sun_rot_deg": [
+      40,
+      0,
+      -35
+    ]
+  },
+  "runtime_size": [
+    592,
+    416
+  ],
+  "runtime_anchor": [
+    249.4,
+    277.5
+  ],
+  "decoded_runtime_bytes": 985088,
+  "ownership_auras": false,
+  "overlays": {},
+  "placement_tested": false,
+  "sha256": {
+    "full/bank.blend": "3da385a577c32b9615429ee2abb61df9310c575daea61354726f56cc2c952a72",
+    "full/bank.json": "90bb93dab412b0ead19aed5ea073bacd5d712534ab06bc7a93664d80eb049bd2",
+    "full/bank.png": "a97ddacf342f70536f020cfc0f7dfabdf9775adc6de0bd249861eb35b0521d42",
+    "lod50/bank.json": "b44417886fabf711bb5019836ccef1b0a39781a1a66594cbe299b8bb645ab2d0",
+    "lod50/bank.png": "bf3e388dc207d0c88738d02b2dc7ceea2af6b46f302ca44a7b3186f2aeedd027"
+  }
+}

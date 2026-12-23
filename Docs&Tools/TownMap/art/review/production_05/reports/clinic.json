@@ -1,0 +1,132 @@
+{
+  "asset": "clinic",
+  "revision": "v02",
+  "status": "PRODUCTION_CANDIDATE_REVIEW_REQUIRED",
+  "source_commit": "84ee96bd176171b7ed5cefdab38c1d1e893ee1b1",
+  "approved_blend_sha256": "be643946ea27391313a03a2ba6b68a3883d98b19dd431c225f179aa425913549",
+  "reference": {
+    "sheet": "LOT-A",
+    "path": "references/LOT-A.png",
+    "panel": "r1c4",
+    "sha256": "21f26d697c7ade69ee3e54a367d07525bb7ec88bb5db213d470efd74704f00d9",
+    "approval": "APPROVED",
+    "sheet_verified": true,
+    "panel_sha256": "0ee303b4eb238c78810d3d92c7f5bb0691f37f9cc40612343301a2ad4a9c9334",
+    "visual_inspection": true,
+    "inline_sheet_seen": true,
+    "rect": [
+      1084,
+      94,
+      1448,
+      550
+    ],
+    "sheet_sha256": "21f26d697c7ade69ee3e54a367d07525bb7ec88bb5db213d470efd74704f00d9"
+  },
+  "test_plot_m": null,
+  "layout": {
+    "lot": "clinic",
+    "kind": "ownable",
+    "origin_m": [
+      -75.0,
+      39.0
+    ],
+    "plot_m": [
+      -9.0,
+      -9.0,
+      9.5,
+      7.5
+    ]
+  },
+  "blender": "4.5.17 LTS",
+  "engine": "Cycles CPU",
+  "color": "AgX",
+  "samples": 64,
+  "design_samples": 16,
+  "scene_signature": "316253db00e1c28a24e989225b90bf8c49e5f2ebdafbbdc6a7989592053626d8",
+  "scene_match": true,
+  "mean_abs_rgb_difference": [
+    0.7100125826322116,
+    0.5320320548592034,
+    0.5328691084306318
+  ],
+  "solid_bbox": [
+    88,
+    212,
+    1077,
+    930
+  ],
+  "metadata": {
+    "width": 1456,
+    "height": 1024,
+    "px_per_m": 40,
+    "anchor_px": [
+      596.4,
+      670.0
+    ],
+    "center_local": [
+      3.28938627243042,
+      3.950350761413574
+    ],
+    "camera": {
+      "type": "ortho",
+      "rot_deg": [
+        60,
+        0,
+        45
+      ]
+    },
+    "sun_rot_deg": [
+      40,
+      0,
+      -35
+    ]
+  },
+  "runtime_size": [
+    728,
+    512
+  ],
+  "runtime_anchor": [
+    298.2,
+    335.0
+  ],
+  "decoded_runtime_bytes": 1490944,
+  "ownership_auras": true,
+  "overlays": {
+    "aura_owned": {
+      "source_sha256": "69a811f33215a68fe49bd1a679b1f036bbe31825c3eb0338eec7e8674a3b9c82",
+      "samples": 24,
+      "anchor_px": [
+        596.4,
+        670.0
+      ],
+      "runtime_anchor": [
+        298.2,
+        335.0
+      ]
+    },
+    "aura_free": {
+      "source_sha256": "7e4626950fc70a103b0ef75172bcbc7eee0afa4a006667fbbcf51ce45ab382c8",
+      "samples": 24,
+      "anchor_px": [
+        596.4,
+        670.0
+      ],
+      "runtime_anchor": [
+        298.2,
+        335.0
+      ]
+    }
+  },
+  "placement_tested": false,
+  "sha256": {
+    "aura_free/full/clinic.png": "7e4626950fc70a103b0ef75172bcbc7eee0afa4a006667fbbcf51ce45ab382c8",
+    "aura_free/lod50/clinic.png": "a4cc583185cf3a665ab57d2656034a8afd594264a3af922d2eb0fab0d4be2326",
+    "aura_owned/full/clinic.png": "69a811f33215a68fe49bd1a679b1f036bbe31825c3eb0338eec7e8674a3b9c82",
+    "aura_owned/lod50/clinic.png": "f4ee83c6add964f324ca3242b5c5aa83abe83f83e5dac00fb06e383538f38b5f",
+    "full/clinic.blend": "613a6326e2228daadf02b6f316cb90639a163ba5e60b6e37e008a5c9e202641d",
+    "full/clinic.json": "95560cef036cb504fdd324e40c6b3c81fe348d2aa99cf7c148216a7a95414735",
+    "full/clinic.png": "91049ee81dcfa44d86ebe938c8ec6987230afef26ddd28e964ccecb85bf150b6",
+    "lod50/clinic.json": "e6a504fa47e7a98b08050739fcd409ba5ac6554c38419c95297b6fcc2ae52d51",
+    "lod50/clinic.png": "b7e1fd833bf107ef8a0f2e166d482ff38bf0f324c5a06a68c867571a5db1c94c"
+  }
+}
