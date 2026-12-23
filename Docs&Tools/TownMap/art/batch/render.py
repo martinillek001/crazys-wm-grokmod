@@ -6,7 +6,7 @@ sys.path[:0] = [str(here),str(here.parents[1]/"blender")]
 asset, rev, dest = sys.argv[sys.argv.index('--')+1:]
 out=Path(dest).resolve()/asset/rev
 supported = (rev in ('v01','v02')
-             or rev == 'v03' and asset in ('M2','R3','R4','R5','U4','U5','M1','M3','M4','L1','L3','H1','M5','M6','H2','H3','H4','H5','studio')
+             or rev == 'v03' and asset in ('M2','R3','R4','R5','U4','U5','M1','M3','M4','L1','L3','H1','M5','M6','H2','H3','H4','H5','studio','bank','player_house','shop','slave_market','golden_rose_tier_03')
              or rev == 'v04' and asset in ('R3','R4'))
 if out.is_relative_to(here.parents[3]) or not supported:
     raise ValueError("Use external staging and a supported asset revision")

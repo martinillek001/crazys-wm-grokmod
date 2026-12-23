@@ -587,6 +587,9 @@ initial_build=build
 
 
 def build(id,new,W,D,revised=False):
+    if revised and id=="bank":
+        bank_hall(W,D)
+        return
     if revised and id=="studio":
         # Reserve a paved margin in front of the bottom step and street lamps.
         with local(0,.84):
@@ -840,3 +843,63 @@ def theatre_portico(W,D):
         ball(x,y-.58,z+1.49,.21,white,name='Figures')
         for t in (-1,1):
             rod((x,y-.58,z+1.16),(x+t*.53,y-.58,z+(1.77 if s!=1 else .78)),.14,white,'Figures')
+
+
+def bank_hall(W,D):
+    from houses import honey_pane
+    # LOT-A r2c2. The paired standards leave the centre clear for the fanlight.
+    w,d=W-3.66,D-5.72
+    a,y,h=w/2,-d/2,8.34
+    front=y-.82
+    body(w,d,h,pale,pale,4.08)
+    roof(0,0,h,w+.63,d+.64,2.14,'slate',.88)
+    for z,b,t,m in [(7.61,.39,.2,cream),(7.84,.56,.11,gold),(7.96,.79,.33,pale)]:
+        box(0,0,z,w+b,d+b,t,m,'Eaves')
+    box(0,front+.42,.12,6.12,.97,7.83,pale,'Walls')
+    steps(0,front-.18,5.24,5,pale)
+    door(0,front-.12,.94,2.53,3.04,False)
+    arch(0,front-.17,4.08,2.59,3.01,beam,.14,glass)
+    for i in range(-2,3):
+        x=i*.49
+        box(x,front-.42,1.04,.071,.085,2.81,iron)
+        box(x,front-.26,4.1,.07,.07,1.72,beam)
+    for z in (2.34,3.65,5.73):box(0,front-.43,z,2.57,.087,.11,beam)
+    for i in range(1,6):
+        ang=i*pi/6
+        rod((0,front-.34,5.77),(1.29*cos(ang),front-.34,5.77+1.29*sin(ang)),.079,beam)
+    for s in (-1,1):
+        with local(s*a,0,0,s*pi/2):
+            for x in (-3.81,0,3.81):
+                box(x,-.1,.12,.48,.41,7.62,cream,'Pillars')
+                for z in (.12,7.25):box(x,-.14,z,.73,.6,.36,pale,'Pillars')
+            for z in (1.24,4.74):
+                window(-1.91*s,0,z,.85,1.81,pale,rounded=True,pane=honey_pane())
+            banner(1.91*s,-.37,7.12,'4',plum,1.71)
+            box(0,-.51,.12,d,1,.46,stone,'Props')
+            for j in range(14):bloom(d*(j/14-.46),-.59,.68,.33,[white,leaves[1]])
+        for u in (1.76,2.73):
+            column(s*u,front-.32,.17,7.39,pale,.28)
+            cyl(s*u,front-.32,7.02,.29,.27,gold,.4)
+        banner(4.09*s,y-.49,7.24,'4',plum,1.57)
+        x=3.46*s
+        box(x,front-1.07,.11,1.56,1.49,1.31,stone,'Pillars')
+        for z in (.12,1.33):box(x,front-1.07,z,1.77,1.63,.19,pale,'Pillars')
+        box(x,front-1.83,.48,.97,.09,.63,pale,'Carving')
+        with local(x,front-.91,1.52,scale=1.46):
+            lion(0,0,0,gold)
+            for k in (-1,1):
+                ball(k*.17,-.667,.992,.048,dark,name='Carving')
+                cyl(.21*k,-.48,.13,.109,.53,gold)
+            ball(0,-.85,.851,.067,beam,name='Carving')
+        planter(5.09*s,y-.76,.11,1.04,[leaves[1]])
+        for u in (a-.21,2.71):
+            box(s*u,y-.08,.13,.48,.54,8.46,pale,'Pillars')
+            cyl(s*u,y-.08,8.58,.24,.68,gold,.015)
+    box(0,front-.32,7.55,6.39,.93,.49,pale,'Lintels')
+    gable(0,front-.61,8.01,6.48,2.31,2.13,cream)
+    for s in (-1,1):
+        rod((s*3.43,front-.75,7.98),(0,front-.75,10.41),.24,pale,'Lintels')
+    ball(0,front-.91,8.56,1.08,gold,.17,.89,'Medal')
+    ball(0,front-1.04,8.56,.94,plum,.15,.86,'Medal')
+    motif(0,front-1.32,8.56,'bank',1.14)
+    cyl(0,front-.72,10.3,.16,.51,gold,.03)
