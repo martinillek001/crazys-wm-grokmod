@@ -20,7 +20,9 @@ were checked in run 51206252129 on a020ab6, artifact 17608898783.
 
 Martin restricted the next review to M2, R3, R4 and R5, followed by a mandatory pause. The later Harbour instruction reopened H4. The Clinic approval supersedes the earlier revision request. Keep the approved triple lamp. Two additional objects (a single post lantern and wall lantern) are deferred. All 57 v0.2 designs were reviewed, with 29 approved and 28 revisions requested. The ledger records the PNG and Blender file hashes, historical decisions and all 24 deferred corrections. Original gallery labels are historical.
 
-## Review round 1 · v0.3 · PENDING_OWNER_REVIEW
+## Review round 1 · v0.3 · REVIEWED
+
+Martin approved M2 and R5 at v0.3. His gallery export requests closer side windows for R3 and an evenly spaced upper pair for R4 with the ground floor untouched. Only those two revisions are authorized.
 
 [Four comparisons](/workspace/Review_03/Srovnani.jpg) · [Interactive review](/workspace/Review_03/Velvet_Crown.html) · [Source and masters](/workspace/Velvet_Crown_03.zip)
 
@@ -31,7 +33,7 @@ Martin restricted the next review to M2, R3, R4 and R5, followed by a mandatory 
 | [R4](/workspace/Review_03/R4.jpg) | 368 × 280 | `51ed8d8` | Rebuilt the recessed gable and wraparound loggia with a single upper front arch, stone rails, seating, lanterns and wisteria. The fixed game camera exposes more roof and less of the dining furniture than the panel. |
 | [R5](/workspace/Review_03/R5.jpg) | 384 × 288 | `51ed8d8` | Kept two compact bay lights upstairs and two smaller side windows. Added a round crest and a separate side dormer, and reduced the ground floor side row. The bay hides part of the far window surround in this view. |
 
-The four local Blender 4.5.17 LTS scenes were reopened and checked at 24 samples in Cycles CPU with AgX. The gallery compares v0.2 with v0.3 and the registered panel, with 100%, 50% and 25% runtime previews. These are decorative houses on test plots. Map placement and production approval are outstanding. Pause until Martin responds. All 24 other corrections and both additional lamp objects remain deferred. The v0.2 decisions remain on their individual revision records.
+The four local Blender 4.5.17 LTS scenes were reopened and checked at 24 samples in Cycles CPU with AgX. The gallery compares v0.2 with v0.3 and the registered panel, with 100%, 50% and 25% runtime previews. These are decorative houses on test plots. Map placement and production approval are outstanding. All 24 other corrections and both additional lamp objects remain deferred. The v0.2 decisions remain on their individual revision records.
 
 ## Review package
 

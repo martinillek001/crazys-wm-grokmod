@@ -1,6 +1,6 @@
 # Velvet Crown — Town Art Bible v1.7
 
-Status: reference review complete; Golden Rose Tier I v0.2 production sprite and both ownership auras approved and archived; Temple v0.2 production approved and archived; 29 v0.2 working designs approved, H4 reopened, four revisions authorized; not a game integration. Base game commit `bb3618d9fd577bfd70f588a31f3fcccd6f3b63a5`. Work on `art/town-redesign` only. No changes to master, src, Resources, game logic, layout, saves or tests. No merge without explicit owner approval.
+Status: reference review complete; Golden Rose Tier I v0.2 production sprite and both ownership auras approved and archived; Temple v0.2 production approved and archived; 29 v0.2 and two v0.3 working designs approved, H4 reopened, only R3 and R4 authorized for v0.4; not a game integration. Base game commit `bb3618d9fd577bfd70f588a31f3fcccd6f3b63a5`. Work on `art/town-redesign` only. No changes to master, src, Resources, game logic, layout, saves or tests. No merge without explicit owner approval.
 
 ## Documentation authority
 [PROJECT_INSTRUCTIONS.md](PROJECT_INSTRUCTIONS.md) is the project bootstrap; [WORKFLOW.md](WORKFLOW.md) defines autonomous technical execution, recovery, monitoring and archiving; this Art Bible remains authoritative for visual direction, technical art constraints and approval gates; [REFERENCE_REGISTER.md](REFERENCE_REGISTER.md) defines exact approved reference panels. Read all on resume.
@@ -67,3 +67,5 @@ and map integration require separate approval. See [pilot decisions](OVERNIGHT_B
 R1, U1, L4, R2, U2, U3, L2, L5, town_hall, clinic, arena, school, workshop, prison, city_gate, farm, centre, golden_rose_tier_02, brothel_2_tier_01, brothel_2_tier_02, brothel_3_tier_01, brothel_4_tier_01, brothel_4_tier_02, brothel_4_tier_03, brothel_5_tier_01, brothel_5_tier_02, brothel_5_tier_03, fountain, street_lamp.
 
 He reopened H4 as part of H1–H5. Preserve the prior v0.2 files and decision history. Only M2, R3, R4 and R5 are in the first review round. Stop for owner feedback after presenting them. See [ledger](OVERNIGHT_BATCH_STATUS.json) for the other 24 revisions and two additional lamp designs.
+
+2026-12-23 — Martin approved M2 and R5 at v0.3 through the gallery export. The v0.4 scope is restricted to R3 and R4 side windows. Stop after presenting the pair. Working design approvals now total 31. See the [decision ledger](OVERNIGHT_BATCH_STATUS.json).
