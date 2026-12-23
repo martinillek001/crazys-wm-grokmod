@@ -1,0 +1,2081 @@
+{
+  "format_version": 1,
+  "blender": "4.5.17 LTS",
+  "engine": "Cycles CPU",
+  "assets": [
+    {
+      "id": "brothel_3_tier_01",
+      "name": "The Blue Anchor / Dockside Dive",
+      "category": "establishment",
+      "district": "Harbour",
+      "stage": "designs",
+      "revision": "v02",
+      "approved": "2026-12-23",
+      "source_commit": "67b8f0dc8d4a0c1c6527c72486f6feeb8c97cb9b",
+      "samples": 16,
+      "scene": "designs/full/brothel_3_tier_01.blend",
+      "sprite": "designs/full/brothel_3_tier_01.png",
+      "metadata": "designs/full/brothel_3_tier_01.json",
+      "half_sprite": "designs/lod50/brothel_3_tier_01.png",
+      "half_metadata": "designs/lod50/brothel_3_tier_01.json",
+      "overlays": {
+        "aura_owned/full": "designs/aura_owned/full/brothel_3_tier_01.png",
+        "aura_free/full": "designs/aura_free/full/brothel_3_tier_01.png"
+      },
+      "layout": {
+        "lot": "brothel_3",
+        "kind": "brothel",
+        "origin_m": [
+          82.0,
+          -28.2
+        ],
+        "plot_m": [
+          -3.2,
+          -7.8,
+          8.6,
+          2.8
+        ]
+      },
+      "reference": "EST-HB left",
+      "panel_sha256": "66890f1e742bd430733805f14c3fd77e56f376f025bb0bb6f4424c63afa2a160",
+      "test_plot_m": null
+    },
+    {
+      "id": "brothel_3_tier_02",
+      "name": "The Blue Anchor / Established",
+      "category": "establishment",
+      "district": "Harbour",
+      "stage": "designs",
+      "revision": "v03",
+      "approved": "2026-12-23",
+      "source_commit": "8a892b5aba9d8d507f19fa9305c2ed089a6c69fd",
+      "samples": 24,
+      "scene": "designs/full/brothel_3_tier_02.blend",
+      "sprite": "designs/full/brothel_3_tier_02.png",
+      "metadata": "designs/full/brothel_3_tier_02.json",
+      "half_sprite": "designs/lod50/brothel_3_tier_02.png",
+      "half_metadata": "designs/lod50/brothel_3_tier_02.json",
+      "overlays": {
+        "aura_owned/full": "designs/aura_owned/full/brothel_3_tier_02.png",
+        "aura_free/full": "designs/aura_free/full/brothel_3_tier_02.png"
+      },
+      "layout": {
+        "lot": "brothel_3",
+        "kind": "brothel",
+        "origin_m": [
+          82.0,
+          -28.2
+        ],
+        "plot_m": [
+          -3.2,
+          -7.8,
+          8.6,
+          2.8
+        ]
+      },
+      "reference": "EST-HB middle",
+      "panel_sha256": "b9742a87d0854d5ab9de47dea527c7186b23187fc92420a695fde6c91d1635ca",
+      "test_plot_m": null
+    },
+    {
+      "id": "brothel_3_tier_03",
+      "name": "The Blue Anchor / Renowned",
+      "category": "establishment",
+      "district": "Harbour",
+      "stage": "designs",
+      "revision": "v03",
+      "approved": "2026-12-23",
+      "source_commit": "8a892b5aba9d8d507f19fa9305c2ed089a6c69fd",
+      "samples": 24,
+      "scene": "designs/full/brothel_3_tier_03.blend",
+      "sprite": "designs/full/brothel_3_tier_03.png",
+      "metadata": "designs/full/brothel_3_tier_03.json",
+      "half_sprite": "designs/lod50/brothel_3_tier_03.png",
+      "half_metadata": "designs/lod50/brothel_3_tier_03.json",
+      "overlays": {
+        "aura_owned/full": "designs/aura_owned/full/brothel_3_tier_03.png",
+        "aura_free/full": "designs/aura_free/full/brothel_3_tier_03.png"
+      },
+      "layout": {
+        "lot": "brothel_3",
+        "kind": "brothel",
+        "origin_m": [
+          82.0,
+          -28.2
+        ],
+        "plot_m": [
+          -3.2,
+          -7.8,
+          8.6,
+          2.8
+        ]
+      },
+      "reference": "EST-HB right",
+      "panel_sha256": "fd8c6fd9035ab957d8c8867cebc83b575f0d8c7af8e7e226b60b634a781edf64",
+      "test_plot_m": null
+    },
+    {
+      "id": "brothel_2_tier_01",
+      "name": "The Broken Silk / Dive",
+      "category": "establishment",
+      "district": "Lower Town",
+      "stage": "designs",
+      "revision": "v02",
+      "approved": "2026-12-23",
+      "source_commit": "67b8f0dc8d4a0c1c6527c72486f6feeb8c97cb9b",
+      "samples": 16,
+      "scene": "designs/full/brothel_2_tier_01.blend",
+      "sprite": "designs/full/brothel_2_tier_01.png",
+      "metadata": "designs/full/brothel_2_tier_01.json",
+      "half_sprite": "designs/lod50/brothel_2_tier_01.png",
+      "half_metadata": "designs/lod50/brothel_2_tier_01.json",
+      "overlays": {
+        "aura_owned/full": "designs/aura_owned/full/brothel_2_tier_01.png",
+        "aura_free/full": "designs/aura_free/full/brothel_2_tier_01.png"
+      },
+      "layout": {
+        "lot": "brothel_2",
+        "kind": "brothel",
+        "origin_m": [
+          -36.0,
+          -66.2
+        ],
+        "plot_m": [
+          -3.2,
+          -7.8,
+          8.6,
+          2.8
+        ]
+      },
+      "reference": "EST-LT left",
+      "panel_sha256": "2444ffbd2eac54f4f862e6c14541696b9452ae79a15d636042bdb967bee0be0f",
+      "test_plot_m": null
+    },
+    {
+      "id": "brothel_2_tier_02",
+      "name": "The Broken Silk / Established",
+      "category": "establishment",
+      "district": "Lower Town",
+      "stage": "designs",
+      "revision": "v02",
+      "approved": "2026-12-23",
+      "source_commit": "67b8f0dc8d4a0c1c6527c72486f6feeb8c97cb9b",
+      "samples": 16,
+      "scene": "designs/full/brothel_2_tier_02.blend",
+      "sprite": "designs/full/brothel_2_tier_02.png",
+      "metadata": "designs/full/brothel_2_tier_02.json",
+      "half_sprite": "designs/lod50/brothel_2_tier_02.png",
+      "half_metadata": "designs/lod50/brothel_2_tier_02.json",
+      "overlays": {
+        "aura_owned/full": "designs/aura_owned/full/brothel_2_tier_02.png",
+        "aura_free/full": "designs/aura_free/full/brothel_2_tier_02.png"
+      },
+      "layout": {
+        "lot": "brothel_2",
+        "kind": "brothel",
+        "origin_m": [
+          -36.0,
+          -66.2
+        ],
+        "plot_m": [
+          -3.2,
+          -7.8,
+          8.6,
+          2.8
+        ]
+      },
+      "reference": "EST-LT middle",
+      "panel_sha256": "efe352868597a0b6fc9f2cb988ee45e941722b0ff05d8a56b6831d0b55415963",
+      "test_plot_m": null
+    },
+    {
+      "id": "brothel_2_tier_03",
+      "name": "The Broken Silk / Notorious",
+      "category": "establishment",
+      "district": "Lower Town",
+      "stage": "designs",
+      "revision": "v04",
+      "approved": "2026-12-23",
+      "source_commit": "e29c9a556271b003ca7b436cceb40afef538395e",
+      "samples": 24,
+      "scene": "designs/full/brothel_2_tier_03.blend",
+      "sprite": "designs/full/brothel_2_tier_03.png",
+      "metadata": "designs/full/brothel_2_tier_03.json",
+      "half_sprite": "designs/lod50/brothel_2_tier_03.png",
+      "half_metadata": "designs/lod50/brothel_2_tier_03.json",
+      "overlays": {
+        "aura_owned/full": "designs/aura_owned/full/brothel_2_tier_03.png",
+        "aura_free/full": "designs/aura_free/full/brothel_2_tier_03.png"
+      },
+      "layout": {
+        "lot": "brothel_2",
+        "kind": "brothel",
+        "origin_m": [
+          -36.0,
+          -66.2
+        ],
+        "plot_m": [
+          -3.2,
+          -7.8,
+          8.6,
+          2.8
+        ]
+      },
+      "reference": "EST-LT right",
+      "panel_sha256": "cee401571ea28877bacc6d95ba0e7aaa75b645a5392d0b405d1458a94b83e124",
+      "test_plot_m": null
+    },
+    {
+      "id": "brothel_4_tier_01",
+      "name": "The Gilded Veil / Backroom House",
+      "category": "establishment",
+      "district": "Market",
+      "stage": "designs",
+      "revision": "v02",
+      "approved": "2026-12-23",
+      "source_commit": "67b8f0dc8d4a0c1c6527c72486f6feeb8c97cb9b",
+      "samples": 16,
+      "scene": "designs/full/brothel_4_tier_01.blend",
+      "sprite": "designs/full/brothel_4_tier_01.png",
+      "metadata": "designs/full/brothel_4_tier_01.json",
+      "half_sprite": "designs/lod50/brothel_4_tier_01.png",
+      "half_metadata": "designs/lod50/brothel_4_tier_01.json",
+      "overlays": {
+        "aura_owned/full": "designs/aura_owned/full/brothel_4_tier_01.png",
+        "aura_free/full": "designs/aura_free/full/brothel_4_tier_01.png"
+      },
+      "layout": {
+        "lot": "brothel_4",
+        "kind": "brothel",
+        "origin_m": [
+          -34.0,
+          -28.2
+        ],
+        "plot_m": [
+          -3.2,
+          -7.8,
+          7.6,
+          2.8
+        ]
+      },
+      "reference": "EST-MK left",
+      "panel_sha256": "b1cdee60339c5fb93d78ae1eb3cfbec5ce5f7ba3013601723817edce84a18f00",
+      "test_plot_m": null
+    },
+    {
+      "id": "brothel_4_tier_02",
+      "name": "The Gilded Veil / Established",
+      "category": "establishment",
+      "district": "Market",
+      "stage": "designs",
+      "revision": "v02",
+      "approved": "2026-12-23",
+      "source_commit": "67b8f0dc8d4a0c1c6527c72486f6feeb8c97cb9b",
+      "samples": 16,
+      "scene": "designs/full/brothel_4_tier_02.blend",
+      "sprite": "designs/full/brothel_4_tier_02.png",
+      "metadata": "designs/full/brothel_4_tier_02.json",
+      "half_sprite": "designs/lod50/brothel_4_tier_02.png",
+      "half_metadata": "designs/lod50/brothel_4_tier_02.json",
+      "overlays": {
+        "aura_owned/full": "designs/aura_owned/full/brothel_4_tier_02.png",
+        "aura_free/full": "designs/aura_free/full/brothel_4_tier_02.png"
+      },
+      "layout": {
+        "lot": "brothel_4",
+        "kind": "brothel",
+        "origin_m": [
+          -34.0,
+          -28.2
+        ],
+        "plot_m": [
+          -3.2,
+          -7.8,
+          7.6,
+          2.8
+        ]
+      },
+      "reference": "EST-MK middle",
+      "panel_sha256": "39c0b0aa022966f62e88e13fbee360bc8ec4191718f2449c453d18d981950c7c",
+      "test_plot_m": null
+    },
+    {
+      "id": "brothel_4_tier_03",
+      "name": "The Gilded Veil / Premier House",
+      "category": "establishment",
+      "district": "Market",
+      "stage": "designs",
+      "revision": "v02",
+      "approved": "2026-12-23",
+      "source_commit": "67b8f0dc8d4a0c1c6527c72486f6feeb8c97cb9b",
+      "samples": 16,
+      "scene": "designs/full/brothel_4_tier_03.blend",
+      "sprite": "designs/full/brothel_4_tier_03.png",
+      "metadata": "designs/full/brothel_4_tier_03.json",
+      "half_sprite": "designs/lod50/brothel_4_tier_03.png",
+      "half_metadata": "designs/lod50/brothel_4_tier_03.json",
+      "overlays": {
+        "aura_owned/full": "designs/aura_owned/full/brothel_4_tier_03.png",
+        "aura_free/full": "designs/aura_free/full/brothel_4_tier_03.png"
+      },
+      "layout": {
+        "lot": "brothel_4",
+        "kind": "brothel",
+        "origin_m": [
+          -34.0,
+          -28.2
+        ],
+        "plot_m": [
+          -3.2,
+          -7.8,
+          7.6,
+          2.8
+        ]
+      },
+      "reference": "EST-MK right",
+      "panel_sha256": "e1505771d9c7900e9b4f07398e41a6badf073e4eacfedb9a4fcab41f94e14e4a",
+      "test_plot_m": null
+    },
+    {
+      "id": "golden_rose_tier_02",
+      "name": "The Golden Rose / Flourishing",
+      "category": "establishment",
+      "district": "Rose Street",
+      "stage": "designs",
+      "revision": "v02",
+      "approved": "2026-12-23",
+      "source_commit": "67b8f0dc8d4a0c1c6527c72486f6feeb8c97cb9b",
+      "samples": 16,
+      "scene": "designs/full/golden_rose_tier_02.blend",
+      "sprite": "designs/full/golden_rose_tier_02.png",
+      "metadata": "designs/full/golden_rose_tier_02.json",
+      "half_sprite": "designs/lod50/golden_rose_tier_02.png",
+      "half_metadata": "designs/lod50/golden_rose_tier_02.json",
+      "overlays": {
+        "aura_owned/full": "designs/aura_owned/full/golden_rose_tier_02.png",
+        "aura_free/full": "designs/aura_free/full/golden_rose_tier_02.png"
+      },
+      "layout": {
+        "lot": "golden_rose",
+        "kind": "brothel",
+        "origin_m": [
+          -80.0,
+          79.8
+        ],
+        "plot_m": [
+          -3.2,
+          -7.8,
+          8.6,
+          2.8
+        ]
+      },
+      "reference": "EST-GR middle",
+      "panel_sha256": "5db53f63272c57f4ab177bac699cc91ce0789a3c13da1062709ac87377e11847",
+      "test_plot_m": null
+    },
+    {
+      "id": "golden_rose_tier_03",
+      "name": "The Golden Rose / The Golden Rose",
+      "category": "establishment",
+      "district": "Rose Street",
+      "stage": "designs",
+      "revision": "v03",
+      "approved": "2026-12-23",
+      "source_commit": "45c1c74933f3d25f4e1d9209aac4bd602babe9b7",
+      "samples": 24,
+      "scene": "designs/full/golden_rose_tier_03.blend",
+      "sprite": "designs/full/golden_rose_tier_03.png",
+      "metadata": "designs/full/golden_rose_tier_03.json",
+      "half_sprite": "designs/lod50/golden_rose_tier_03.png",
+      "half_metadata": "designs/lod50/golden_rose_tier_03.json",
+      "overlays": {
+        "aura_owned/full": "designs/aura_owned/full/golden_rose_tier_03.png",
+        "aura_free/full": "designs/aura_free/full/golden_rose_tier_03.png"
+      },
+      "layout": {
+        "lot": "golden_rose",
+        "kind": "brothel",
+        "origin_m": [
+          -80.0,
+          79.8
+        ],
+        "plot_m": [
+          -3.2,
+          -7.8,
+          8.6,
+          2.8
+        ]
+      },
+      "reference": "EST-GR right",
+      "panel_sha256": "bb4ce3a01701a27602937fe1a22975aac127ff25fa7c31f5f2183295eda484f5",
+      "test_plot_m": null
+    },
+    {
+      "id": "brothel_5_tier_01",
+      "name": "The Violet Salon / Modest Salon",
+      "category": "establishment",
+      "district": "Upper Town",
+      "stage": "designs",
+      "revision": "v02",
+      "approved": "2026-12-23",
+      "source_commit": "67b8f0dc8d4a0c1c6527c72486f6feeb8c97cb9b",
+      "samples": 16,
+      "scene": "designs/full/brothel_5_tier_01.blend",
+      "sprite": "designs/full/brothel_5_tier_01.png",
+      "metadata": "designs/full/brothel_5_tier_01.json",
+      "half_sprite": "designs/lod50/brothel_5_tier_01.png",
+      "half_metadata": "designs/lod50/brothel_5_tier_01.json",
+      "overlays": {
+        "aura_owned/full": "designs/aura_owned/full/brothel_5_tier_01.png",
+        "aura_free/full": "designs/aura_free/full/brothel_5_tier_01.png"
+      },
+      "layout": {
+        "lot": "brothel_5",
+        "kind": "brothel",
+        "origin_m": [
+          20.0,
+          79.8
+        ],
+        "plot_m": [
+          -3.2,
+          -7.8,
+          9.6,
+          2.8
+        ]
+      },
+      "reference": "EST-UT left",
+      "panel_sha256": "75262b82f2bdaa3138ded274266f31f1b334bfecf106958460eb20e43d8cfb39",
+      "test_plot_m": null
+    },
+    {
+      "id": "brothel_5_tier_02",
+      "name": "The Violet Salon / Established Salon",
+      "category": "establishment",
+      "district": "Upper Town",
+      "stage": "designs",
+      "revision": "v02",
+      "approved": "2026-12-23",
+      "source_commit": "67b8f0dc8d4a0c1c6527c72486f6feeb8c97cb9b",
+      "samples": 16,
+      "scene": "designs/full/brothel_5_tier_02.blend",
+      "sprite": "designs/full/brothel_5_tier_02.png",
+      "metadata": "designs/full/brothel_5_tier_02.json",
+      "half_sprite": "designs/lod50/brothel_5_tier_02.png",
+      "half_metadata": "designs/lod50/brothel_5_tier_02.json",
+      "overlays": {
+        "aura_owned/full": "designs/aura_owned/full/brothel_5_tier_02.png",
+        "aura_free/full": "designs/aura_free/full/brothel_5_tier_02.png"
+      },
+      "layout": {
+        "lot": "brothel_5",
+        "kind": "brothel",
+        "origin_m": [
+          20.0,
+          79.8
+        ],
+        "plot_m": [
+          -3.2,
+          -7.8,
+          9.6,
+          2.8
+        ]
+      },
+      "reference": "EST-UT middle",
+      "panel_sha256": "90450ebabbd8df0fab828f8858718da1176198ae21385e36e400ad9182083883",
+      "test_plot_m": null
+    },
+    {
+      "id": "brothel_5_tier_03",
+      "name": "The Violet Salon / Noble Salon",
+      "category": "establishment",
+      "district": "Upper Town",
+      "stage": "designs",
+      "revision": "v02",
+      "approved": "2026-12-23",
+      "source_commit": "67b8f0dc8d4a0c1c6527c72486f6feeb8c97cb9b",
+      "samples": 16,
+      "scene": "designs/full/brothel_5_tier_03.blend",
+      "sprite": "designs/full/brothel_5_tier_03.png",
+      "metadata": "designs/full/brothel_5_tier_03.json",
+      "half_sprite": "designs/lod50/brothel_5_tier_03.png",
+      "half_metadata": "designs/lod50/brothel_5_tier_03.json",
+      "overlays": {
+        "aura_owned/full": "designs/aura_owned/full/brothel_5_tier_03.png",
+        "aura_free/full": "designs/aura_free/full/brothel_5_tier_03.png"
+      },
+      "layout": {
+        "lot": "brothel_5",
+        "kind": "brothel",
+        "origin_m": [
+          20.0,
+          79.8
+        ],
+        "plot_m": [
+          -3.2,
+          -7.8,
+          9.6,
+          2.8
+        ]
+      },
+      "reference": "EST-UT right",
+      "panel_sha256": "5e5846a9ebb5999b45e21ec2fd18d22f234c9e23d043f4df07555a961770d98e",
+      "test_plot_m": null
+    },
+    {
+      "id": "H1",
+      "name": "Fisherman’s House",
+      "category": "house",
+      "district": "Harbour",
+      "stage": "designs",
+      "revision": "v03",
+      "approved": "2026-12-23",
+      "source_commit": "427f2533cdcf58b531b53152f059db68df9f51eb",
+      "samples": 24,
+      "scene": "designs/full/H1.blend",
+      "sprite": "designs/full/H1.png",
+      "metadata": "designs/full/H1.json",
+      "half_sprite": "designs/lod50/H1.png",
+      "half_metadata": "designs/lod50/H1.json",
+      "overlays": {},
+      "layout": null,
+      "reference": "HOUSE-H H1 / Fisherman’s House",
+      "panel_sha256": "b82e33379bf3096a8b2fa0e40ccbe63e581484b881b15f26798a4cafa2c38c10",
+      "test_plot_m": [
+        0,
+        0,
+        6,
+        5
+      ]
+    },
+    {
+      "id": "H2",
+      "name": "Dockhouse",
+      "category": "house",
+      "district": "Harbour",
+      "stage": "designs",
+      "revision": "v03",
+      "approved": "2026-12-23",
+      "source_commit": "24971516ad9e758561543f4b040d8ee6650b7502",
+      "samples": 24,
+      "scene": "designs/full/H2.blend",
+      "sprite": "designs/full/H2.png",
+      "metadata": "designs/full/H2.json",
+      "half_sprite": "designs/lod50/H2.png",
+      "half_metadata": "designs/lod50/H2.json",
+      "overlays": {},
+      "layout": null,
+      "reference": "HOUSE-H H2 / Dockhouse",
+      "panel_sha256": "2b4d363af6f1eae9e0883a09724b40275e7bdd22ec9c6515b2e1ac9ee191ff7e",
+      "test_plot_m": [
+        0,
+        0,
+        7,
+        5.5
+      ]
+    },
+    {
+      "id": "H3",
+      "name": "Seaside House",
+      "category": "house",
+      "district": "Harbour",
+      "stage": "designs",
+      "revision": "v03",
+      "approved": "2026-12-23",
+      "source_commit": "24971516ad9e758561543f4b040d8ee6650b7502",
+      "samples": 24,
+      "scene": "designs/full/H3.blend",
+      "sprite": "designs/full/H3.png",
+      "metadata": "designs/full/H3.json",
+      "half_sprite": "designs/lod50/H3.png",
+      "half_metadata": "designs/lod50/H3.json",
+      "overlays": {},
+      "layout": null,
+      "reference": "HOUSE-H H3 / Seaside House",
+      "panel_sha256": "6100e459b46f6a4bee2f77c96717d660d9f3e72e3acf693a8569db39ce013ed8",
+      "test_plot_m": [
+        0,
+        0,
+        8,
+        6
+      ]
+    },
+    {
+      "id": "H4",
+      "name": "Warehouse House",
+      "category": "house",
+      "district": "Harbour",
+      "stage": "designs",
+      "revision": "v03",
+      "approved": "2026-12-23",
+      "source_commit": "24971516ad9e758561543f4b040d8ee6650b7502",
+      "samples": 24,
+      "scene": "designs/full/H4.blend",
+      "sprite": "designs/full/H4.png",
+      "metadata": "designs/full/H4.json",
+      "half_sprite": "designs/lod50/H4.png",
+      "half_metadata": "designs/lod50/H4.json",
+      "overlays": {},
+      "layout": null,
+      "reference": "HOUSE-H H4 / Warehouse House",
+      "panel_sha256": "b4a113b492768a15b1981bbd6e815dd753542d5527dbc334331f27cdbbf24640",
+      "test_plot_m": [
+        0,
+        0,
+        10,
+        7
+      ]
+    },
+    {
+      "id": "H5",
+      "name": "Pier Building",
+      "category": "house",
+      "district": "Harbour",
+      "stage": "designs",
+      "revision": "v03",
+      "approved": "2026-12-23",
+      "source_commit": "c318ca5cddede858dd4806571910359d9f1c9a52",
+      "samples": 24,
+      "scene": "designs/full/H5.blend",
+      "sprite": "designs/full/H5.png",
+      "metadata": "designs/full/H5.json",
+      "half_sprite": "designs/lod50/H5.png",
+      "half_metadata": "designs/lod50/H5.json",
+      "overlays": {},
+      "layout": null,
+      "reference": "HOUSE-H H5 / Pier Building",
+      "panel_sha256": "d3878f876b5cf5ab47524345ac4a8ebe3f978357422a3c7bb4ccada86a997e7b",
+      "test_plot_m": [
+        0,
+        0,
+        10,
+        7
+      ]
+    },
+    {
+      "id": "L1",
+      "name": "Worker’s House",
+      "category": "house",
+      "district": "Lower Town",
+      "stage": "designs",
+      "revision": "v03",
+      "approved": "2026-12-23",
+      "source_commit": "427f2533cdcf58b531b53152f059db68df9f51eb",
+      "samples": 24,
+      "scene": "designs/full/L1.blend",
+      "sprite": "designs/full/L1.png",
+      "metadata": "designs/full/L1.json",
+      "half_sprite": "designs/lod50/L1.png",
+      "half_metadata": "designs/lod50/L1.json",
+      "overlays": {},
+      "layout": null,
+      "reference": "HOUSE-L L1 / Worker’s House",
+      "panel_sha256": "db1915410b0a14c3051982eea5d840acef51e8f17d7ac8336e0e358b3ca57076",
+      "test_plot_m": [
+        0,
+        0,
+        4.5,
+        4
+      ]
+    },
+    {
+      "id": "L2",
+      "name": "Tenement House",
+      "category": "house",
+      "district": "Lower Town",
+      "stage": "designs",
+      "revision": "v02",
+      "approved": "2026-12-23",
+      "source_commit": "df5a1d0907acd818b38bcb30967bf21c03b28131",
+      "samples": 16,
+      "scene": "designs/full/L2.blend",
+      "sprite": "designs/full/L2.png",
+      "metadata": "designs/full/L2.json",
+      "half_sprite": "designs/lod50/L2.png",
+      "half_metadata": "designs/lod50/L2.json",
+      "overlays": {},
+      "layout": null,
+      "reference": "HOUSE-L L2 / Tenement House",
+      "panel_sha256": "81375f9cf7c087cd1051602156db4fa565675eb887d44826aee7b3e8501b48b8",
+      "test_plot_m": [
+        0,
+        0,
+        7,
+        5.5
+      ]
+    },
+    {
+      "id": "L3",
+      "name": "Old Townhouse",
+      "category": "house",
+      "district": "Lower Town",
+      "stage": "designs",
+      "revision": "v03",
+      "approved": "2026-12-23",
+      "source_commit": "427f2533cdcf58b531b53152f059db68df9f51eb",
+      "samples": 24,
+      "scene": "designs/full/L3.blend",
+      "sprite": "designs/full/L3.png",
+      "metadata": "designs/full/L3.json",
+      "half_sprite": "designs/lod50/L3.png",
+      "half_metadata": "designs/lod50/L3.json",
+      "overlays": {},
+      "layout": null,
+      "reference": "HOUSE-L L3 / Old Townhouse",
+      "panel_sha256": "8d1c123850c9153d95852998636e8ca3aad9d330770653ad979e2f2a6fe85d48",
+      "test_plot_m": [
+        0,
+        0,
+        6,
+        5
+      ]
+    },
+    {
+      "id": "L4",
+      "name": "Add-on House",
+      "category": "house",
+      "district": "Lower Town",
+      "stage": "designs",
+      "revision": "v02",
+      "approved": "2026-12-23",
+      "source_commit": "c95677bb2d63fea279f720049d49f799354f49be",
+      "samples": 16,
+      "scene": "designs/full/L4.blend",
+      "sprite": "designs/full/L4.png",
+      "metadata": "designs/full/L4.json",
+      "half_sprite": "designs/lod50/L4.png",
+      "half_metadata": "designs/lod50/L4.json",
+      "overlays": {},
+      "layout": null,
+      "reference": "HOUSE-L L4 / Add-on House",
+      "panel_sha256": "e9dbd0a0fd970fc12d5cf7cf384718225c910906b8cdc51739072f8d0ef70a05",
+      "test_plot_m": [
+        0,
+        0,
+        5.5,
+        4.5
+      ]
+    },
+    {
+      "id": "L5",
+      "name": "Town Block",
+      "category": "house",
+      "district": "Lower Town",
+      "stage": "designs",
+      "revision": "v02",
+      "approved": "2026-12-23",
+      "source_commit": "df5a1d0907acd818b38bcb30967bf21c03b28131",
+      "samples": 16,
+      "scene": "designs/full/L5.blend",
+      "sprite": "designs/full/L5.png",
+      "metadata": "designs/full/L5.json",
+      "half_sprite": "designs/lod50/L5.png",
+      "half_metadata": "designs/lod50/L5.json",
+      "overlays": {},
+      "layout": null,
+      "reference": "HOUSE-L L5 / Town Block",
+      "panel_sha256": "a3ca4b180042ad37804d8d0eaf9d4ed2c3929448138e2ffb7fba85fc1682815d",
+      "test_plot_m": [
+        0,
+        0,
+        8,
+        6
+      ]
+    },
+    {
+      "id": "M1",
+      "name": "Small Shop",
+      "category": "house",
+      "district": "Market",
+      "stage": "designs",
+      "revision": "v03",
+      "approved": "2026-12-23",
+      "source_commit": "1c3fde01ea6aacbe5c7971448c953ba6d496a135",
+      "samples": 24,
+      "scene": "designs/full/M1.blend",
+      "sprite": "designs/full/M1.png",
+      "metadata": "designs/full/M1.json",
+      "half_sprite": "designs/lod50/M1.png",
+      "half_metadata": "designs/lod50/M1.json",
+      "overlays": {},
+      "layout": null,
+      "reference": "HOUSE-M M1 / Small Shop",
+      "panel_sha256": "949b278897ce3459e57cdcabe9af2d63f8b2075e1b89d825908d5824594f5861",
+      "test_plot_m": [
+        0,
+        0,
+        6,
+        5
+      ]
+    },
+    {
+      "id": "M2",
+      "name": "Arcaded House",
+      "category": "house",
+      "district": "Market",
+      "stage": "designs",
+      "revision": "v03",
+      "approved": "2026-12-23",
+      "source_commit": "2223b57cc454a02736ca547fa5dcdd2cb45892cc",
+      "samples": 24,
+      "scene": "designs/full/M2.blend",
+      "sprite": "designs/full/M2.png",
+      "metadata": "designs/full/M2.json",
+      "half_sprite": "designs/lod50/M2.png",
+      "half_metadata": "designs/lod50/M2.json",
+      "overlays": {},
+      "layout": null,
+      "reference": "HOUSE-M M2 / Arcaded House",
+      "panel_sha256": "2337bcba8e77d4c05e4928db657bd5e51c9edcffef14290aab1186dc83538538",
+      "test_plot_m": [
+        0,
+        0,
+        8,
+        6
+      ]
+    },
+    {
+      "id": "M3",
+      "name": "Bakery",
+      "category": "house",
+      "district": "Market",
+      "stage": "designs",
+      "revision": "v03",
+      "approved": "2026-12-23",
+      "source_commit": "fc432efd88e7bb5e335c352db4a50a265f3014ac",
+      "samples": 24,
+      "scene": "designs/full/M3.blend",
+      "sprite": "designs/full/M3.png",
+      "metadata": "designs/full/M3.json",
+      "half_sprite": "designs/lod50/M3.png",
+      "half_metadata": "designs/lod50/M3.json",
+      "overlays": {},
+      "layout": null,
+      "reference": "HOUSE-M M3 / Bakery",
+      "panel_sha256": "95b07e3e8cd1f0ec192a73c6e996d5712093f56ae99eb5759c5cc65f0752212d",
+      "test_plot_m": [
+        0,
+        0,
+        8,
+        6
+      ]
+    },
+    {
+      "id": "M4",
+      "name": "Tavern House",
+      "category": "house",
+      "district": "Market",
+      "stage": "designs",
+      "revision": "v03",
+      "approved": "2026-12-23",
+      "source_commit": "1c3fde01ea6aacbe5c7971448c953ba6d496a135",
+      "samples": 24,
+      "scene": "designs/full/M4.blend",
+      "sprite": "designs/full/M4.png",
+      "metadata": "designs/full/M4.json",
+      "half_sprite": "designs/lod50/M4.png",
+      "half_metadata": "designs/lod50/M4.json",
+      "overlays": {},
+      "layout": null,
+      "reference": "HOUSE-M M4 / Tavern House",
+      "panel_sha256": "b20d3af6bd61b98d43d558acd65973639ec3d512076aaae49545729e521cb578",
+      "test_plot_m": [
+        0,
+        0,
+        8,
+        6
+      ]
+    },
+    {
+      "id": "M5",
+      "name": "Corner House",
+      "category": "house",
+      "district": "Market",
+      "stage": "designs",
+      "revision": "v03",
+      "approved": "2026-12-23",
+      "source_commit": "8ff9c2d1cb8e441a2fb1e9cbc607171e89f875d6",
+      "samples": 24,
+      "scene": "designs/full/M5.blend",
+      "sprite": "designs/full/M5.png",
+      "metadata": "designs/full/M5.json",
+      "half_sprite": "designs/lod50/M5.png",
+      "half_metadata": "designs/lod50/M5.json",
+      "overlays": {},
+      "layout": null,
+      "reference": "HOUSE-M M5 / Corner House",
+      "panel_sha256": "0eed8397c0bff23ce57110e8f66e61d45715dcf6f11bf8e813aed5fcd4115841",
+      "test_plot_m": [
+        0,
+        0,
+        8,
+        6
+      ]
+    },
+    {
+      "id": "M6",
+      "name": "Covered Stall House",
+      "category": "house",
+      "district": "Market",
+      "stage": "designs",
+      "revision": "v03",
+      "approved": "2026-12-23",
+      "source_commit": "8ff9c2d1cb8e441a2fb1e9cbc607171e89f875d6",
+      "samples": 24,
+      "scene": "designs/full/M6.blend",
+      "sprite": "designs/full/M6.png",
+      "metadata": "designs/full/M6.json",
+      "half_sprite": "designs/lod50/M6.png",
+      "half_metadata": "designs/lod50/M6.json",
+      "overlays": {},
+      "layout": null,
+      "reference": "HOUSE-M M6 / Covered Stall House",
+      "panel_sha256": "0c5e24b2fbad01ed46aae87f074f5fc3bf556b11cb3326ed6a4fc0162f269ec2",
+      "test_plot_m": [
+        0,
+        0,
+        8,
+        6
+      ]
+    },
+    {
+      "id": "R1",
+      "name": "Townhouse",
+      "category": "house",
+      "district": "Rose Street",
+      "stage": "designs",
+      "revision": "v02",
+      "approved": "2026-12-23",
+      "source_commit": "cb8c8ddbe46f1a1a23ef8e2b4ec4ad3fdb1ddd91",
+      "samples": 16,
+      "scene": "designs/full/R1.blend",
+      "sprite": "designs/full/R1.png",
+      "metadata": "designs/full/R1.json",
+      "half_sprite": "designs/lod50/R1.png",
+      "half_metadata": "designs/lod50/R1.json",
+      "overlays": {},
+      "layout": null,
+      "reference": "HOUSE-R R1 / Townhouse",
+      "panel_sha256": "9c0e42625e8338208bc273e80c3fa7757f186213592ade34803dd5d9ca98c4ce",
+      "test_plot_m": [
+        0,
+        0,
+        6,
+        5
+      ]
+    },
+    {
+      "id": "R2",
+      "name": "Street House",
+      "category": "house",
+      "district": "Rose Street",
+      "stage": "designs",
+      "revision": "v02",
+      "approved": "2026-12-23",
+      "source_commit": "df5a1d0907acd818b38bcb30967bf21c03b28131",
+      "samples": 16,
+      "scene": "designs/full/R2.blend",
+      "sprite": "designs/full/R2.png",
+      "metadata": "designs/full/R2.json",
+      "half_sprite": "designs/lod50/R2.png",
+      "half_metadata": "designs/lod50/R2.json",
+      "overlays": {},
+      "layout": null,
+      "reference": "HOUSE-R R2 / Street House",
+      "panel_sha256": "c53547d97250a1246a4340718616c6cc8cc24f79b5ec5ce24f4466b1b30fc199",
+      "test_plot_m": [
+        0,
+        0,
+        6,
+        5
+      ]
+    },
+    {
+      "id": "R3",
+      "name": "City House",
+      "category": "house",
+      "district": "Rose Street",
+      "stage": "designs",
+      "revision": "v04",
+      "approved": "2026-12-23",
+      "source_commit": "b8b0f652b2690f8258199077026f86249917d0b6",
+      "samples": 24,
+      "scene": "designs/full/R3.blend",
+      "sprite": "designs/full/R3.png",
+      "metadata": "designs/full/R3.json",
+      "half_sprite": "designs/lod50/R3.png",
+      "half_metadata": "designs/lod50/R3.json",
+      "overlays": {},
+      "layout": null,
+      "reference": "HOUSE-R R3 / City House",
+      "panel_sha256": "f9091f58c0ee840940b75f66fddffdeb32729f085792bc5d9cb2f4bceb916210",
+      "test_plot_m": [
+        0,
+        0,
+        7,
+        5.5
+      ]
+    },
+    {
+      "id": "R4",
+      "name": "Terrace House",
+      "category": "house",
+      "district": "Rose Street",
+      "stage": "designs",
+      "revision": "v04",
+      "approved": "2026-12-23",
+      "source_commit": "b8b0f652b2690f8258199077026f86249917d0b6",
+      "samples": 24,
+      "scene": "designs/full/R4.blend",
+      "sprite": "designs/full/R4.png",
+      "metadata": "designs/full/R4.json",
+      "half_sprite": "designs/lod50/R4.png",
+      "half_metadata": "designs/lod50/R4.json",
+      "overlays": {},
+      "layout": null,
+      "reference": "HOUSE-R R4 / Terrace House",
+      "panel_sha256": "bcb47fe38a2b2f567b69c57cbe554dd940bb11df772eb0a3b40d15aca4df4878",
+      "test_plot_m": [
+        0,
+        0,
+        8,
+        6
+      ]
+    },
+    {
+      "id": "R5",
+      "name": "Corner House",
+      "category": "house",
+      "district": "Rose Street",
+      "stage": "designs",
+      "revision": "v03",
+      "approved": "2026-12-23",
+      "source_commit": "51ed8d8072ccfe5f19dddce63b83b7adc1220cbe",
+      "samples": 24,
+      "scene": "designs/full/R5.blend",
+      "sprite": "designs/full/R5.png",
+      "metadata": "designs/full/R5.json",
+      "half_sprite": "designs/lod50/R5.png",
+      "half_metadata": "designs/lod50/R5.json",
+      "overlays": {},
+      "layout": null,
+      "reference": "HOUSE-R R5 / Corner House",
+      "panel_sha256": "b1b1600128ca3100116bd681220e0567954a23a7d86a6b8eae218d9076a95bf6",
+      "test_plot_m": [
+        0,
+        0,
+        8,
+        6
+      ]
+    },
+    {
+      "id": "U1",
+      "name": "Noble Villa",
+      "category": "house",
+      "district": "Upper Town",
+      "stage": "designs",
+      "revision": "v02",
+      "approved": "2026-12-23",
+      "source_commit": "c95677bb2d63fea279f720049d49f799354f49be",
+      "samples": 16,
+      "scene": "designs/full/U1.blend",
+      "sprite": "designs/full/U1.png",
+      "metadata": "designs/full/U1.json",
+      "half_sprite": "designs/lod50/U1.png",
+      "half_metadata": "designs/lod50/U1.json",
+      "overlays": {},
+      "layout": null,
+      "reference": "HOUSE-U U1 / Noble Villa",
+      "panel_sha256": "2c8589b57edcef2fce38cb79b7e7ab083bfe441465905659adce70649393b7dd",
+      "test_plot_m": [
+        0,
+        0,
+        9,
+        7
+      ]
+    },
+    {
+      "id": "U2",
+      "name": "Town Residence",
+      "category": "house",
+      "district": "Upper Town",
+      "stage": "designs",
+      "revision": "v02",
+      "approved": "2026-12-23",
+      "source_commit": "df5a1d0907acd818b38bcb30967bf21c03b28131",
+      "samples": 16,
+      "scene": "designs/full/U2.blend",
+      "sprite": "designs/full/U2.png",
+      "metadata": "designs/full/U2.json",
+      "half_sprite": "designs/lod50/U2.png",
+      "half_metadata": "designs/lod50/U2.json",
+      "overlays": {},
+      "layout": null,
+      "reference": "HOUSE-U U2 / Town Residence",
+      "panel_sha256": "79a805b34dbdb6d6f10f96c0ec595afa3599ce66d39dc53bb7941105efc2fbbc",
+      "test_plot_m": [
+        0,
+        0,
+        9,
+        7
+      ]
+    },
+    {
+      "id": "U3",
+      "name": "Garden House",
+      "category": "house",
+      "district": "Upper Town",
+      "stage": "designs",
+      "revision": "v02",
+      "approved": "2026-12-23",
+      "source_commit": "df5a1d0907acd818b38bcb30967bf21c03b28131",
+      "samples": 16,
+      "scene": "designs/full/U3.blend",
+      "sprite": "designs/full/U3.png",
+      "metadata": "designs/full/U3.json",
+      "half_sprite": "designs/lod50/U3.png",
+      "half_metadata": "designs/lod50/U3.json",
+      "overlays": {},
+      "layout": null,
+      "reference": "HOUSE-U U3 / Garden House",
+      "panel_sha256": "8cc6b87031c4a4809f84e8a5ba8265a44c35c8c2a9edf4e55a6a6be3cb479597",
+      "test_plot_m": [
+        0,
+        0,
+        9,
+        7
+      ]
+    },
+    {
+      "id": "U4",
+      "name": "City Mansion",
+      "category": "house",
+      "district": "Upper Town",
+      "stage": "designs",
+      "revision": "v03",
+      "approved": "2026-12-23",
+      "source_commit": "1c3fde01ea6aacbe5c7971448c953ba6d496a135",
+      "samples": 24,
+      "scene": "designs/full/U4.blend",
+      "sprite": "designs/full/U4.png",
+      "metadata": "designs/full/U4.json",
+      "half_sprite": "designs/lod50/U4.png",
+      "half_metadata": "designs/lod50/U4.json",
+      "overlays": {},
+      "layout": null,
+      "reference": "HOUSE-U U4 / City Mansion",
+      "panel_sha256": "e19078410fc63f36148a853d8d5a01c6c83544634d1b544fac45cc62f026d57c",
+      "test_plot_m": [
+        0,
+        0,
+        9,
+        7
+      ]
+    },
+    {
+      "id": "U5",
+      "name": "Grand Estate",
+      "category": "house",
+      "district": "Upper Town",
+      "stage": "designs",
+      "revision": "v03",
+      "approved": "2026-12-23",
+      "source_commit": "1c3fde01ea6aacbe5c7971448c953ba6d496a135",
+      "samples": 24,
+      "scene": "designs/full/U5.blend",
+      "sprite": "designs/full/U5.png",
+      "metadata": "designs/full/U5.json",
+      "half_sprite": "designs/lod50/U5.png",
+      "half_metadata": "designs/lod50/U5.json",
+      "overlays": {},
+      "layout": null,
+      "reference": "HOUSE-U U5 / Grand Estate",
+      "panel_sha256": "0b3a7599093ba15c552dd037f8850b408eca029e14795b30cd7dbb01d322d557",
+      "test_plot_m": [
+        0,
+        0,
+        9,
+        7
+      ]
+    },
+    {
+      "id": "slave_market",
+      "name": "Slave Market",
+      "category": "lot",
+      "district": "Harbour",
+      "stage": "designs",
+      "revision": "v03",
+      "approved": "2026-12-23",
+      "source_commit": "8d7f6accd6ddbe4b653752976034a4101b475c0e",
+      "samples": 24,
+      "scene": "designs/full/slave_market.blend",
+      "sprite": "designs/full/slave_market.png",
+      "metadata": "designs/full/slave_market.json",
+      "half_sprite": "designs/lod50/slave_market.png",
+      "half_metadata": "designs/lod50/slave_market.json",
+      "overlays": {},
+      "layout": {
+        "lot": "slave_market",
+        "kind": "service",
+        "origin_m": [
+          84.0,
+          -64.5
+        ],
+        "plot_m": [
+          -9.5,
+          -9.5,
+          9.5,
+          8.5
+        ]
+      },
+      "reference": "LOT-C r1c4",
+      "panel_sha256": "5e19a2d540abcf6d58ca221b50034793dc6861596a05868444feee0650389028",
+      "test_plot_m": null
+    },
+    {
+      "id": "arena",
+      "name": "Arena",
+      "category": "lot",
+      "district": "Lower Town",
+      "stage": "designs",
+      "revision": "v02",
+      "approved": "2026-12-23",
+      "source_commit": "4efe93edf778a5fc13a66bdb652ce287d4b98703",
+      "samples": 16,
+      "scene": "designs/full/arena.blend",
+      "sprite": "designs/full/arena.png",
+      "metadata": "designs/full/arena.json",
+      "half_sprite": "designs/lod50/arena.png",
+      "half_metadata": "designs/lod50/arena.json",
+      "overlays": {
+        "aura_owned/full": "designs/aura_owned/full/arena.png",
+        "aura_free/full": "designs/aura_free/full/arena.png"
+      },
+      "layout": {
+        "lot": "arena",
+        "kind": "ownable",
+        "origin_m": [
+          18.0,
+          -62.0
+        ],
+        "plot_m": [
+          -12.8,
+          -12.0,
+          12.8,
+          10.0
+        ]
+      },
+      "reference": "LOT-A r2c3",
+      "panel_sha256": "22f10367c07f6871c6a297c8a91ac9b19da8281e3782221b6470559733441638",
+      "test_plot_m": null
+    },
+    {
+      "id": "city_gate",
+      "name": "City Gate",
+      "category": "lot",
+      "district": "Lower Town",
+      "stage": "designs",
+      "revision": "v02",
+      "approved": "2026-12-23",
+      "source_commit": "4efe93edf778a5fc13a66bdb652ce287d4b98703",
+      "samples": 16,
+      "scene": "designs/full/city_gate.blend",
+      "sprite": "designs/full/city_gate.png",
+      "metadata": "designs/full/city_gate.json",
+      "half_sprite": "designs/lod50/city_gate.png",
+      "half_metadata": "designs/lod50/city_gate.json",
+      "overlays": {},
+      "layout": {
+        "lot": "city_gate",
+        "kind": "service",
+        "origin_m": [
+          0.0,
+          -100.0
+        ],
+        "plot_m": [
+          -9.0,
+          -6.5,
+          9.0,
+          4.5
+        ]
+      },
+      "reference": "LOT-B r2c2",
+      "panel_sha256": "92b4dc1a10c7fe3d14d6044bf03707c18c2d3b0158256e474db05305daac2576",
+      "test_plot_m": null
+    },
+    {
+      "id": "prison",
+      "name": "Prison",
+      "category": "lot",
+      "district": "Lower Town",
+      "stage": "designs",
+      "revision": "v02",
+      "approved": "2026-12-23",
+      "source_commit": "4efe93edf778a5fc13a66bdb652ce287d4b98703",
+      "samples": 16,
+      "scene": "designs/full/prison.blend",
+      "sprite": "designs/full/prison.png",
+      "metadata": "designs/full/prison.json",
+      "half_sprite": "designs/lod50/prison.png",
+      "half_metadata": "designs/lod50/prison.json",
+      "overlays": {},
+      "layout": {
+        "lot": "prison",
+        "kind": "service",
+        "origin_m": [
+          -80.0,
+          -63.0
+        ],
+        "plot_m": [
+          -9.0,
+          -11.0,
+          9.5,
+          8.0
+        ]
+      },
+      "reference": "LOT-C r2c2",
+      "panel_sha256": "a29ed0041656343dd973f18cd3b40f07b99a013b807198617ad733046cf8bb90",
+      "test_plot_m": null
+    },
+    {
+      "id": "workshop",
+      "name": "Workshop",
+      "category": "lot",
+      "district": "Lower Town",
+      "stage": "designs",
+      "revision": "v02",
+      "approved": "2026-12-23",
+      "source_commit": "4efe93edf778a5fc13a66bdb652ce287d4b98703",
+      "samples": 16,
+      "scene": "designs/full/workshop.blend",
+      "sprite": "designs/full/workshop.png",
+      "metadata": "designs/full/workshop.json",
+      "half_sprite": "designs/lod50/workshop.png",
+      "half_metadata": "designs/lod50/workshop.json",
+      "overlays": {
+        "aura_owned/full": "designs/aura_owned/full/workshop.png",
+        "aura_free/full": "designs/aura_free/full/workshop.png"
+      },
+      "layout": {
+        "lot": "workshop",
+        "kind": "ownable",
+        "origin_m": [
+          -62.0,
+          -66.0
+        ],
+        "plot_m": [
+          -7.0,
+          -8.0,
+          7.0,
+          6.0
+        ]
+      },
+      "reference": "LOT-B r1c4",
+      "panel_sha256": "56a2a5aa98ab84f01d7207d8a28311ba9662948f7100c5b93f8ea9b641f1ab9f",
+      "test_plot_m": null
+    },
+    {
+      "id": "bank",
+      "name": "Bank",
+      "category": "lot",
+      "district": "Market",
+      "stage": "designs",
+      "revision": "v04",
+      "approved": "2026-12-23",
+      "source_commit": "c2faec9e220420679cf53fa466b1d35c1c702262",
+      "samples": 24,
+      "scene": "designs/full/bank.blend",
+      "sprite": "designs/full/bank.png",
+      "metadata": "designs/full/bank.json",
+      "half_sprite": "designs/lod50/bank.png",
+      "half_metadata": "designs/lod50/bank.json",
+      "overlays": {},
+      "layout": {
+        "lot": "bank",
+        "kind": "service",
+        "origin_m": [
+          16.0,
+          3.0
+        ],
+        "plot_m": [
+          -7.0,
+          -9.0,
+          7.0,
+          6.0
+        ]
+      },
+      "reference": "LOT-A r2c2",
+      "panel_sha256": "3789e70c4b2c346e7c02ca40fbea8548fdac415b93ecd2dec2647d161759f13c",
+      "test_plot_m": null
+    },
+    {
+      "id": "centre",
+      "name": "Casino",
+      "category": "lot",
+      "district": "Market",
+      "stage": "designs",
+      "revision": "v02",
+      "approved": "2026-12-23",
+      "source_commit": "4efe93edf778a5fc13a66bdb652ce287d4b98703",
+      "samples": 16,
+      "scene": "designs/full/centre.blend",
+      "sprite": "designs/full/centre.png",
+      "metadata": "designs/full/centre.json",
+      "half_sprite": "designs/lod50/centre.png",
+      "half_metadata": "designs/lod50/centre.json",
+      "overlays": {
+        "aura_owned/full": "designs/aura_owned/full/centre.png",
+        "aura_free/full": "designs/aura_free/full/centre.png"
+      },
+      "layout": {
+        "lot": "centre",
+        "kind": "ownable",
+        "origin_m": [
+          -85.0,
+          -28.0
+        ],
+        "plot_m": [
+          -9.5,
+          -8.0,
+          9.5,
+          8.5
+        ]
+      },
+      "reference": "LOT-D r1c3",
+      "panel_sha256": "c3d580ac4b3b8f07afe969a42ca3a9842e16ed8e0a11a0e4841c1a8af6e8db82",
+      "test_plot_m": null
+    },
+    {
+      "id": "shop",
+      "name": "Shop",
+      "category": "lot",
+      "district": "Market",
+      "stage": "designs",
+      "revision": "v04",
+      "approved": "2026-12-23",
+      "source_commit": "30bb1f11bf5bd3b45a16fee72c158c1fbafd80b4",
+      "samples": 24,
+      "scene": "designs/full/shop.blend",
+      "sprite": "designs/full/shop.png",
+      "metadata": "designs/full/shop.json",
+      "half_sprite": "designs/lod50/shop.png",
+      "half_metadata": "designs/lod50/shop.json",
+      "overlays": {},
+      "layout": {
+        "lot": "shop",
+        "kind": "service",
+        "origin_m": [
+          -64.0,
+          -28.0
+        ],
+        "plot_m": [
+          -9.0,
+          -8.0,
+          7.5,
+          6.5
+        ]
+      },
+      "reference": "LOT-B r1c3",
+      "panel_sha256": "4a5025362249142ba99eef9c29a7cc0e17632ac4f59a58689279586d0d7016bb",
+      "test_plot_m": null
+    },
+    {
+      "id": "farm",
+      "name": "Farm",
+      "category": "lot",
+      "district": "Outside the walls",
+      "stage": "designs",
+      "revision": "v02",
+      "approved": "2026-12-23",
+      "source_commit": "4efe93edf778a5fc13a66bdb652ce287d4b98703",
+      "samples": 16,
+      "scene": "designs/full/farm.blend",
+      "sprite": "designs/full/farm.png",
+      "metadata": "designs/full/farm.json",
+      "half_sprite": "designs/lod50/farm.png",
+      "half_metadata": "designs/lod50/farm.json",
+      "overlays": {
+        "aura_owned/full": "designs/aura_owned/full/farm.png",
+        "aura_free/full": "designs/aura_free/full/farm.png"
+      },
+      "layout": {
+        "lot": "farm",
+        "kind": "ownable",
+        "origin_m": [
+          -55.0,
+          -128.0
+        ],
+        "plot_m": [
+          -12.0,
+          -10.0,
+          12.0,
+          9.0
+        ]
+      },
+      "reference": "LOT-B r2c3",
+      "panel_sha256": "6cf67f2c63c7cc1da578400e4aa0bb6dd240726d36d54978d71194c3baa66fbc",
+      "test_plot_m": null
+    },
+    {
+      "id": "clinic",
+      "name": "Clinic",
+      "category": "lot",
+      "district": "Rose Street",
+      "stage": "designs",
+      "revision": "v02",
+      "approved": "2026-12-23",
+      "source_commit": "84ee96bd176171b7ed5cefdab38c1d1e893ee1b1",
+      "samples": 16,
+      "scene": "designs/full/clinic.blend",
+      "sprite": "designs/full/clinic.png",
+      "metadata": "designs/full/clinic.json",
+      "half_sprite": "designs/lod50/clinic.png",
+      "half_metadata": "designs/lod50/clinic.json",
+      "overlays": {
+        "aura_owned/full": "designs/aura_owned/full/clinic.png",
+        "aura_free/full": "designs/aura_free/full/clinic.png"
+      },
+      "layout": {
+        "lot": "clinic",
+        "kind": "ownable",
+        "origin_m": [
+          -75.0,
+          39.0
+        ],
+        "plot_m": [
+          -9.0,
+          -9.0,
+          9.5,
+          7.5
+        ]
+      },
+      "reference": "LOT-A r1c4",
+      "panel_sha256": "0ee303b4eb238c78810d3d92c7f5bb0691f37f9cc40612343301a2ad4a9c9334",
+      "test_plot_m": null
+    },
+    {
+      "id": "player_house",
+      "name": "Player House",
+      "category": "lot",
+      "district": "Upper Town",
+      "stage": "designs",
+      "revision": "v03",
+      "approved": "2026-12-23",
+      "source_commit": "e4bdd2b23eeb710a47a28529237828fa695f7d84",
+      "samples": 24,
+      "scene": "designs/full/player_house.blend",
+      "sprite": "designs/full/player_house.png",
+      "metadata": "designs/full/player_house.json",
+      "half_sprite": "designs/lod50/player_house.png",
+      "half_metadata": "designs/lod50/player_house.json",
+      "overlays": {},
+      "layout": {
+        "lot": "player_house",
+        "kind": "home",
+        "origin_m": [
+          85.0,
+          81.5
+        ],
+        "plot_m": [
+          -8.0,
+          -9.5,
+          9.5,
+          5.0
+        ]
+      },
+      "reference": "LOT-B r1c2",
+      "panel_sha256": "ca8da1c002af55a09f187207f6bb8834cf22bb6d922910000e8c924ebddda4bd",
+      "test_plot_m": null
+    },
+    {
+      "id": "school",
+      "name": "School",
+      "category": "lot",
+      "district": "Upper Town",
+      "stage": "designs",
+      "revision": "v02",
+      "approved": "2026-12-23",
+      "source_commit": "4efe93edf778a5fc13a66bdb652ce287d4b98703",
+      "samples": 16,
+      "scene": "designs/full/school.blend",
+      "sprite": "designs/full/school.png",
+      "metadata": "designs/full/school.json",
+      "half_sprite": "designs/lod50/school.png",
+      "half_metadata": "designs/lod50/school.json",
+      "overlays": {
+        "aura_owned/full": "designs/aura_owned/full/school.png",
+        "aura_free/full": "designs/aura_free/full/school.png"
+      },
+      "layout": {
+        "lot": "school",
+        "kind": "ownable",
+        "origin_m": [
+          60.0,
+          80.0
+        ],
+        "plot_m": [
+          -8.0,
+          -8.0,
+          8.0,
+          6.0
+        ]
+      },
+      "reference": "LOT-D r1c1",
+      "panel_sha256": "debad802916c1edaa3856c2475eb42c15d6e1622a900f4ac2f46a8651b5b0a82",
+      "test_plot_m": null
+    },
+    {
+      "id": "studio",
+      "name": "Theatre",
+      "category": "lot",
+      "district": "Upper Town",
+      "stage": "designs",
+      "revision": "v03",
+      "approved": "2026-12-23",
+      "source_commit": "bbc9ba6485651545a867e17130032e2f256f8f06",
+      "samples": 24,
+      "scene": "designs/full/studio.blend",
+      "sprite": "designs/full/studio.png",
+      "metadata": "designs/full/studio.json",
+      "half_sprite": "designs/lod50/studio.png",
+      "half_metadata": "designs/lod50/studio.json",
+      "overlays": {
+        "aura_owned/full": "designs/aura_owned/full/studio.png",
+        "aura_free/full": "designs/aura_free/full/studio.png"
+      },
+      "layout": {
+        "lot": "studio",
+        "kind": "ownable",
+        "origin_m": [
+          70.0,
+          39.5
+        ],
+        "plot_m": [
+          -9.5,
+          -9.5,
+          9.0,
+          7.5
+        ]
+      },
+      "reference": "LOT-A r2c1",
+      "panel_sha256": "3bfce6bf306b2e6881be54b79ea842cad3e915b4f956ddbd19b8bb56dd0d9809",
+      "test_plot_m": null
+    },
+    {
+      "id": "town_hall",
+      "name": "Town Hall",
+      "category": "lot",
+      "district": "Upper Town",
+      "stage": "designs",
+      "revision": "v02",
+      "approved": "2026-12-23",
+      "source_commit": "84ee96bd176171b7ed5cefdab38c1d1e893ee1b1",
+      "samples": 16,
+      "scene": "designs/full/town_hall.blend",
+      "sprite": "designs/full/town_hall.png",
+      "metadata": "designs/full/town_hall.json",
+      "half_sprite": "designs/lod50/town_hall.png",
+      "half_metadata": "designs/lod50/town_hall.json",
+      "overlays": {},
+      "layout": {
+        "lot": "town_hall",
+        "kind": "service",
+        "origin_m": [
+          22.0,
+          38.5
+        ],
+        "plot_m": [
+          -8.5,
+          -8.5,
+          8.5,
+          4.5
+        ]
+      },
+      "reference": "LOT-A r1c3",
+      "panel_sha256": "58a1c8297e0030ff7345e8cdbfa794acb1d131131d1ae0642aed87d80f6956df",
+      "test_plot_m": null
+    },
+    {
+      "id": "fountain",
+      "name": "Fountain",
+      "category": "prop",
+      "district": "Market",
+      "stage": "designs",
+      "revision": "v02",
+      "approved": "2026-12-23",
+      "source_commit": "b63adafdf322f6416a718934a8ed4b1ed20ee516",
+      "samples": 16,
+      "scene": "designs/full/fountain.blend",
+      "sprite": "designs/full/fountain.png",
+      "metadata": "designs/full/fountain.json",
+      "half_sprite": "designs/lod50/fountain.png",
+      "half_metadata": "designs/lod50/fountain.json",
+      "overlays": {},
+      "layout": null,
+      "reference": "DEC-A1 A1 / Grand Fountain",
+      "panel_sha256": "aa1fc91155ffe9e617326970d3fe24e42d409022a2b2b08a1473fb076f7170d4",
+      "test_plot_m": null
+    },
+    {
+      "id": "street_lamp",
+      "name": "Street lamp",
+      "category": "prop",
+      "district": "Town",
+      "stage": "designs",
+      "revision": "v02",
+      "approved": "2026-12-23",
+      "source_commit": "b63adafdf322f6416a718934a8ed4b1ed20ee516",
+      "samples": 16,
+      "scene": "designs/full/street_lamp.blend",
+      "sprite": "designs/full/street_lamp.png",
+      "metadata": "designs/full/street_lamp.json",
+      "half_sprite": "designs/lod50/street_lamp.png",
+      "half_metadata": "designs/lod50/street_lamp.json",
+      "overlays": {},
+      "layout": null,
+      "reference": "DEC-A2 A2-1 / Street Lamps",
+      "panel_sha256": "ed8995339e33e2336f446f048dec38704a8bfcf8eb9d5797de7a2d1e1793b4ac",
+      "test_plot_m": null
+    },
+    {
+      "id": "golden_rose_tier_01",
+      "name": "The Golden Rose / Humble House",
+      "category": "establishment",
+      "district": "Rose Street",
+      "stage": "production",
+      "revision": "v02",
+      "approved": "2026-12-22",
+      "source_commit": "01f5cf42a642bedd99c03302e1b61eb4f7fc7f52",
+      "samples": 64,
+      "scene": "production/full/golden_rose_tier_01.blend",
+      "sprite": "production/full/golden_rose_tier_01.png",
+      "metadata": "production/full/golden_rose_tier_01.json",
+      "half_sprite": "production/lod50/golden_rose_tier_01.png",
+      "half_metadata": "production/lod50/golden_rose_tier_01.json",
+      "overlays": {
+        "aura_owned/full": "production/aura_owned/full/golden_rose_tier_01.png",
+        "aura_owned/lod50": "production/aura_owned/lod50/golden_rose_tier_01.png",
+        "aura_free/full": "production/aura_free/full/golden_rose_tier_01.png",
+        "aura_free/lod50": "production/aura_free/lod50/golden_rose_tier_01.png"
+      },
+      "layout": {
+        "lot": "golden_rose",
+        "kind": "brothel",
+        "origin_m": [
+          -80,
+          79.8
+        ],
+        "plot_m": [
+          -3.2,
+          -7.8,
+          8.6,
+          2.8
+        ]
+      },
+      "reference": "EST-GR left panel",
+      "artifact": "17603956088"
+    },
+    {
+      "id": "H4",
+      "name": "Warehouse House",
+      "category": "house",
+      "district": "Harbour",
+      "stage": "production",
+      "revision": "v03",
+      "approved": "2026-12-23",
+      "source_commit": "23263eca7aac8fde934d49a3019cdc9ec6bcba6e",
+      "samples": 64,
+      "scene": "production/full/H4.blend",
+      "sprite": "production/full/H4.png",
+      "metadata": "production/full/H4.json",
+      "half_sprite": "production/lod50/H4.png",
+      "half_metadata": "production/lod50/H4.json",
+      "overlays": {},
+      "layout": null,
+      "reference": "HOUSE-H H4 / Warehouse House",
+      "panel_sha256": "b4a113b492768a15b1981bbd6e815dd753542d5527dbc334331f27cdbbf24640",
+      "test_plot_m": [
+        0,
+        0,
+        10,
+        7
+      ],
+      "series": 1
+    },
+    {
+      "id": "L4",
+      "name": "Add-on House",
+      "category": "house",
+      "district": "Lower Town",
+      "stage": "production",
+      "revision": "v02",
+      "approved": "2026-12-23",
+      "source_commit": "23263eca7aac8fde934d49a3019cdc9ec6bcba6e",
+      "samples": 64,
+      "scene": "production/full/L4.blend",
+      "sprite": "production/full/L4.png",
+      "metadata": "production/full/L4.json",
+      "half_sprite": "production/lod50/L4.png",
+      "half_metadata": "production/lod50/L4.json",
+      "overlays": {},
+      "layout": null,
+      "reference": "HOUSE-L L4 / Add-on House",
+      "panel_sha256": "e9dbd0a0fd970fc12d5cf7cf384718225c910906b8cdc51739072f8d0ef70a05",
+      "test_plot_m": [
+        0,
+        0,
+        5.5,
+        4.5
+      ],
+      "series": 1
+    },
+    {
+      "id": "M2",
+      "name": "Arcaded House",
+      "category": "house",
+      "district": "Market",
+      "stage": "production",
+      "revision": "v03",
+      "approved": "2026-12-23",
+      "source_commit": "23263eca7aac8fde934d49a3019cdc9ec6bcba6e",
+      "samples": 64,
+      "scene": "production/full/M2.blend",
+      "sprite": "production/full/M2.png",
+      "metadata": "production/full/M2.json",
+      "half_sprite": "production/lod50/M2.png",
+      "half_metadata": "production/lod50/M2.json",
+      "overlays": {},
+      "layout": null,
+      "reference": "HOUSE-M M2 / Arcaded House",
+      "panel_sha256": "2337bcba8e77d4c05e4928db657bd5e51c9edcffef14290aab1186dc83538538",
+      "test_plot_m": [
+        0,
+        0,
+        8,
+        6
+      ],
+      "series": 1
+    },
+    {
+      "id": "R1",
+      "name": "Townhouse",
+      "category": "house",
+      "district": "Rose Street",
+      "stage": "production",
+      "revision": "v02",
+      "approved": "2026-12-23",
+      "source_commit": "23263eca7aac8fde934d49a3019cdc9ec6bcba6e",
+      "samples": 64,
+      "scene": "production/full/R1.blend",
+      "sprite": "production/full/R1.png",
+      "metadata": "production/full/R1.json",
+      "half_sprite": "production/lod50/R1.png",
+      "half_metadata": "production/lod50/R1.json",
+      "overlays": {},
+      "layout": null,
+      "reference": "HOUSE-R R1 / Townhouse",
+      "panel_sha256": "9c0e42625e8338208bc273e80c3fa7757f186213592ade34803dd5d9ca98c4ce",
+      "test_plot_m": [
+        0,
+        0,
+        6,
+        5
+      ],
+      "series": 1
+    },
+    {
+      "id": "R2",
+      "name": "Street House",
+      "category": "house",
+      "district": "Rose Street",
+      "stage": "production",
+      "revision": "v02",
+      "approved": "2026-12-23",
+      "source_commit": "23263eca7aac8fde934d49a3019cdc9ec6bcba6e",
+      "samples": 64,
+      "scene": "production/full/R2.blend",
+      "sprite": "production/full/R2.png",
+      "metadata": "production/full/R2.json",
+      "half_sprite": "production/lod50/R2.png",
+      "half_metadata": "production/lod50/R2.json",
+      "overlays": {},
+      "layout": null,
+      "reference": "HOUSE-R R2 / Street House",
+      "panel_sha256": "c53547d97250a1246a4340718616c6cc8cc24f79b5ec5ce24f4466b1b30fc199",
+      "test_plot_m": [
+        0,
+        0,
+        6,
+        5
+      ],
+      "series": 2
+    },
+    {
+      "id": "R3",
+      "name": "City House",
+      "category": "house",
+      "district": "Rose Street",
+      "stage": "production",
+      "revision": "v04",
+      "approved": "2026-12-23",
+      "source_commit": "23263eca7aac8fde934d49a3019cdc9ec6bcba6e",
+      "samples": 64,
+      "scene": "production/full/R3.blend",
+      "sprite": "production/full/R3.png",
+      "metadata": "production/full/R3.json",
+      "half_sprite": "production/lod50/R3.png",
+      "half_metadata": "production/lod50/R3.json",
+      "overlays": {},
+      "layout": null,
+      "reference": "HOUSE-R R3 / City House",
+      "panel_sha256": "f9091f58c0ee840940b75f66fddffdeb32729f085792bc5d9cb2f4bceb916210",
+      "test_plot_m": [
+        0,
+        0,
+        7,
+        5.5
+      ],
+      "series": 2
+    },
+    {
+      "id": "R4",
+      "name": "Terrace House",
+      "category": "house",
+      "district": "Rose Street",
+      "stage": "production",
+      "revision": "v04",
+      "approved": "2026-12-23",
+      "source_commit": "23263eca7aac8fde934d49a3019cdc9ec6bcba6e",
+      "samples": 64,
+      "scene": "production/full/R4.blend",
+      "sprite": "production/full/R4.png",
+      "metadata": "production/full/R4.json",
+      "half_sprite": "production/lod50/R4.png",
+      "half_metadata": "production/lod50/R4.json",
+      "overlays": {},
+      "layout": null,
+      "reference": "HOUSE-R R4 / Terrace House",
+      "panel_sha256": "bcb47fe38a2b2f567b69c57cbe554dd940bb11df772eb0a3b40d15aca4df4878",
+      "test_plot_m": [
+        0,
+        0,
+        8,
+        6
+      ],
+      "series": 2
+    },
+    {
+      "id": "R5",
+      "name": "Corner House",
+      "category": "house",
+      "district": "Rose Street",
+      "stage": "production",
+      "revision": "v03",
+      "approved": "2026-12-23",
+      "source_commit": "23263eca7aac8fde934d49a3019cdc9ec6bcba6e",
+      "samples": 64,
+      "scene": "production/full/R5.blend",
+      "sprite": "production/full/R5.png",
+      "metadata": "production/full/R5.json",
+      "half_sprite": "production/lod50/R5.png",
+      "half_metadata": "production/lod50/R5.json",
+      "overlays": {},
+      "layout": null,
+      "reference": "HOUSE-R R5 / Corner House",
+      "panel_sha256": "b1b1600128ca3100116bd681220e0567954a23a7d86a6b8eae218d9076a95bf6",
+      "test_plot_m": [
+        0,
+        0,
+        8,
+        6
+      ],
+      "series": 2
+    },
+    {
+      "id": "U1",
+      "name": "Noble Villa",
+      "category": "house",
+      "district": "Upper Town",
+      "stage": "production",
+      "revision": "v02",
+      "approved": "2026-12-23",
+      "source_commit": "23263eca7aac8fde934d49a3019cdc9ec6bcba6e",
+      "samples": 64,
+      "scene": "production/full/U1.blend",
+      "sprite": "production/full/U1.png",
+      "metadata": "production/full/U1.json",
+      "half_sprite": "production/lod50/U1.png",
+      "half_metadata": "production/lod50/U1.json",
+      "overlays": {},
+      "layout": null,
+      "reference": "HOUSE-U U1 / Noble Villa",
+      "panel_sha256": "2c8589b57edcef2fce38cb79b7e7ab083bfe441465905659adce70649393b7dd",
+      "test_plot_m": [
+        0,
+        0,
+        9,
+        7
+      ],
+      "series": 1
+    },
+    {
+      "id": "U2",
+      "name": "Town Residence",
+      "category": "house",
+      "district": "Upper Town",
+      "stage": "production",
+      "revision": "v02",
+      "approved": "2026-12-23",
+      "source_commit": "23263eca7aac8fde934d49a3019cdc9ec6bcba6e",
+      "samples": 64,
+      "scene": "production/full/U2.blend",
+      "sprite": "production/full/U2.png",
+      "metadata": "production/full/U2.json",
+      "half_sprite": "production/lod50/U2.png",
+      "half_metadata": "production/lod50/U2.json",
+      "overlays": {},
+      "layout": null,
+      "reference": "HOUSE-U U2 / Town Residence",
+      "panel_sha256": "79a805b34dbdb6d6f10f96c0ec595afa3599ce66d39dc53bb7941105efc2fbbc",
+      "test_plot_m": [
+        0,
+        0,
+        9,
+        7
+      ],
+      "series": 2
+    },
+    {
+      "id": "temple",
+      "name": "Temple",
+      "category": "lot",
+      "district": "Market",
+      "stage": "production",
+      "revision": "v02",
+      "approved": "2026-12-23",
+      "source_commit": "f48ce65b9cc39696a2eea41b00ce6676556f23d6",
+      "samples": 64,
+      "scene": "production/full/temple.blend",
+      "sprite": "production/full/temple.png",
+      "metadata": "production/full/temple.json",
+      "half_sprite": "production/lod50/temple.png",
+      "half_metadata": "production/lod50/temple.json",
+      "overlays": {},
+      "layout": {
+        "lot": "temple",
+        "kind": "service",
+        "origin_m": [
+          33,
+          3
+        ],
+        "plot_m": [
+          -7,
+          -9,
+          7,
+          7
+        ]
+      },
+      "reference": "LOT-A r1c2",
+      "artifact": "17607033875"
+    }
+  ]
+}

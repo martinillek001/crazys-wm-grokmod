@@ -11773,7 +11773,7 @@
       "U2": "v02"
     },
     "samples": 64,
-    "gate": "Paused by owner. No further production, uploads of art assets or integration requested.",
+    "gate": "Further production and game integration paused by owner. Approved asset handoff to Git authorized.",
     "ledger_source": "da077ed9343e80ad63f9e9e0b7f22e3211443f74",
     "scale_preview": "/workspace/Production_02/Meritka.png",
     "render_source": "23263eca7aac8fde934d49a3019cdc9ec6bcba6e",
@@ -11849,5 +11849,16 @@
         "evidence": "Martin explicitly approved all five production renders in chat and requested five more."
       }
     }
-  ]
+  ],
+  "asset_handoff": {
+    "date": "2026-12-23",
+    "branch": "art/town-redesign",
+    "catalog": "assets/catalog.json",
+    "guide": "assets/README.md",
+    "checksums": "assets/SHA256SUMS.txt",
+    "working_scenes": 56,
+    "production_scenes": 12,
+    "distinct_assets": 58,
+    "integration": false
+  }
 }

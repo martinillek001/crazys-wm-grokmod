@@ -2,6 +2,10 @@
 
 **PAUSED_BY_OWNER** · 54 building candidates and three prop pilots · 146 working revisions
 
+## Approved asset handoff · 2026-12-23
+
+Martin requested the [portable collection](assets/README.md) in Git. Its [catalog](assets/catalog.json) covers the 56 approved working scenes and 12 production scenes, including Golden Rose I and Temple. Ten houses have both versions. All 68 scenes open in Blender 4.5.17 LTS without external dependencies. Historical workspace paths below identify the original builds. Production and game integration remain paused.
+
 ## Production review 02 · Five houses · APPROVED
 
 All 56 building designs are approved. Martin approved all five production renders in series 02 on 2026-12-23 and paused further work. Twelve final renders are now approved, including both pilots and series 01. There are 44 left to render. The ledger supersedes the original review labels in the unchanged ZIP.
@@ -18,7 +22,7 @@ R3 retains 2.18 m centre spacing between side windows on both floors. R4 retains
 
 Local Blender 4.5.17 LTS, Cycles CPU, AgX, 64 samples. Render script at `23263ec`, validator at `967a0cb`. Reopened scenes match their approved geometry, face materials, lighting and camera. Each 40 px/m master and 20 px/m runtime PNG uses straight alpha and retains its approved anchor. The five runtime sprites use 2,180,608 decoded RGBA bytes. These decorative houses use test footprints and have no ownership overlays. Map placement, occlusion and game integration remain untested.
 
-Review in `/workspace/Production_02/Velvet_Crown.html` with the original panels and preview scales. Bundle in `/workspace/Velvet_Crown_Production_02.zip`. It includes approved inputs, render sources, output scenes, PNGs, metadata, validation reports and checksums. Workspace storage only. No Actions artifact or Library upload.
+Review in `/workspace/Production_02/Velvet_Crown.html` with the original panels and preview scales. Bundle in `/workspace/Velvet_Crown_Production_02.zip`. It includes approved inputs, render sources, output scenes, PNGs, metadata, validation reports and checksums. The review ZIP remains in the workspace. Its approved scenes and artwork are also in Git.
 
 ## Production review 01 · Five houses · APPROVED
 
@@ -34,7 +38,7 @@ All 56 building designs are approved. Golden Rose I and Temple retain their prio
 
 Local Blender 4.5.17 LTS, Cycles CPU, AgX, 64 samples. Render script at `23263ec`, validator at `967a0cb`. Reopened scenes match their approved geometry, face materials, lighting and camera. Each 40 px/m master and 20 px/m runtime PNG uses straight alpha and retains its approved anchor. The five runtime sprites use 2,229,504 decoded RGBA bytes. These decorative houses use test footprints and have no ownership overlays. Map placement, occlusion and game integration remain untested.
 
-Review in `/workspace/Production_01/Velvet_Crown.html` with the original panels and preview scales. Bundle in `/workspace/Velvet_Crown_Production_01.zip`. It includes approved inputs, render sources, output scenes, PNGs, metadata, validation reports and checksums. Workspace storage only. No Actions artifact or Library upload.
+Review in `/workspace/Production_01/Velvet_Crown.html` with the original panels and preview scales. Bundle in `/workspace/Velvet_Crown_Production_01.zip`. It includes approved inputs, render sources, output scenes, PNGs, metadata, validation reports and checksums. The review ZIP remains in the workspace. Its approved scenes and artwork are also in Git.
 
 ## Broken Silk III · v0.4 · APPROVED_WORKING_DESIGN
 
