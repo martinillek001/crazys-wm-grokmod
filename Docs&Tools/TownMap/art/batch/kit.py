@@ -297,3 +297,67 @@ def bench(x,y,z=0,w=1.65):
     box(x,y,z+.45,w,.51,.095,oak,'Props')
     for k in (0,1):
         box(x,y+.18,z+.63+k*.18,w,.09,.14,oak,'Props')
+
+
+def column(x,y,z,h,m=pale,r=.15):
+    cyl(x,y,z,r,h,m,r*.85,10,'Pillars')
+    for v in (0,h-.19):
+        box(x,y,z+v,r*3.1,r*3.1,.19,m,'Pillars')
+        cyl(x,y,z+v+(.19 if v==0 else -.10),r*1.35,.10,m)
+
+
+def arcade(y,z,w,h,n,m=pale):
+    step=w/n
+    gap=step-.29
+    for i in range(n+1):
+        column(-w/2+i*step,y,z,h-gap/2,m)
+    for i in range(n):
+        x=-w/2+(i+.5)*step
+        arch(x,y+.10,z,gap,h,m,.15,None,False)
+        for k in range(12):
+            dx=gap*((k+.5)/12-.5)
+            v=(gap/2)**2-dx**2
+            bottom=h-gap/2+math.sqrt(max(0,v))+.06
+            box(x+dx,y+.035,z+bottom,gap/12+.006,.16,h+.31-bottom,m,'Spandrel')
+    box(0,y,z+h+.11,w+.46,.42,.25,m,'Eaves')
+
+
+def railing(x,y,z,w,m=beam,h=.86,lux=False):
+    for v in (0,h-.10):
+        box(x,y,z+v,w,.14,.12,m,"Frames")
+    n=round(w/.26)
+    for i in range(n+1):
+        u=x+w*(i/n-.5)
+        cyl(u,y,z,.054,h,m,n=6,name='Rails')
+        if lux:
+            cyl(u,y,z+.13,.066,h*.45,m,.103,8,'Rails')
+            ball(u,y,z+h*.60,.103,m,name='Rails')
+
+
+def cypress(x,y,h=4,r=.46):
+    cyl(x,y,0,.10,h*.78,oak)
+    for j in range(5):
+        ball(x+.025*sin(j),y,h*(.27+.14*j),r*(1-.12*j),leaves[j%3],sz=h*.28/r)
+
+
+def cargo(x,y,z=0,s=1,barrel=False):
+    if barrel:
+        cyl(x,y,z,.35*s,.48*s,oak,.41*s)
+        cyl(x,y,z+.48*s,.41*s,.48*s,oak,.35*s)
+        for t in (.15,.46,.81):
+            cyl(x,y,z+t*s,(.43 if t==.46 else .395)*s,.065*s,iron)
+    else:
+        box(x,y,z,s,s,s,oak,'Props')
+        for side in (-1,1):
+            box(x+side*.435*s,y,z,.115*s,s+.05,s,beam,'Props')
+            rod((x-.45*s,y+side*.52*s,z+.07*s),(x+.45*s,y+side*.52*s,z+.93*s),.12*s,beam,'Props')
+            rod((x+side*.52*s,y-.45*s,z+.07*s),(x+side*.52*s,y+.45*s,z+.93*s),.12*s,beam,'Props')
+
+
+def pediment(x,y,z,w,m=pale):
+    with local(x,y,z):
+        gable(0,0,0,w,w*.32,.24,m)
+        box(0,-.045,-.11,w+.19,.37,.14,m,'Lintels')
+        for s in (-1,1):
+            rod((w*.55*s,-.12,-.01),(0,-.12,w*.34),.16,m,'Lintels')
+        ball(0,-.105,w*.118,w*.065,gold,.4,1,'Brass')

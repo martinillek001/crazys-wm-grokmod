@@ -35,3 +35,29 @@ def build(id,new):
         for x in (-2.11,.48,1.96):
             planter(x,-b-.41,0,.75)
         trail(-a-.04,-b-.05,.24,5.65)
+        if new:
+            for x in (-2.28,-1.62,-.91,-.36):
+                bloom(x,-b-.24,3.29+.12*sin(x*5),.23)
+            with local(-a,0,0,-pi/2):
+                for i in range(14):
+                    bloom(2.94-i*.23,-.19,3.20+sin(i*.67)*.14,.24)
+                for x in (-2.48,.02,2.50):
+                    planter(x,-.45,.02,.72)
+                trail(2.61,-.12,2.55,3.1)
+            for x in (-1.05,1.05):
+                for t in (-.26,.26):
+                    box(x+t,-b-.17,3.98,.034,.06,1.53,oak,"Sash")
+                box(x,-b-.12,5.61,1.37,.22,.115,pale,"Lintels")
+                for i in range(4):
+                    bloom(x-.51+i*.34,-b-.42,3.98+.095*sin(i*3),.20)
+            box(1.13,-b-.35,.08,1.28,.6,.54,stone,"Props")
+            for i in range(6):
+                bloom(.51+i*.23,-b-.42,.73,.265)
+            box(0,0,3.27,w+.08,d+.08,.055,oak,"Eaves")
+            box(0,0,5.76,w+.14,d+.14,.12,pale,"Eaves")
+            lamp(.038,-b,2.27,34)
+            for j in range(10):
+                for x in (-a,a):
+                    box(x,-b,j*.54+.44,.32,.32,.49,pale,"Quoins")
+            for k in range(3):
+                box(-.95,-b-.28,.028+k*.045,1.76-k*.08,.69-k*.12,.063,pale,"Stairs")
