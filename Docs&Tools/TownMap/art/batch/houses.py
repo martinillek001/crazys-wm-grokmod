@@ -1063,12 +1063,21 @@ def harbour_house(id):
                 box(x,-.17,z+1.06,1.01,.22,.11,stone if z<2 or villa else beam,'Lintels')
         if pier:
             # One suspended sailcloth, leaving both rows of windows clear.
-            for j in range(16):
-                def fold(i,k):
-                    f=i/16
-                    return 7.7*(f-.5),-.17-.18*sin(pi*f)-.13*k,3.91-.69*sin(pi*f)-.62*k
-                prism('Canvas',[fold(j,0),fold(j+1,0),fold(j+1,1),fold(j,1)],(0,.04,0),roofs['harbour'][1+j%2])
-                rod(fold(j,1),fold(j+1,1),.064,wear,'Ropes')
+            def fold(i,k):
+                f=i/32
+                sag=sin(pi*f)
+                wave=sin(pi*f*10+.6*k)*sag
+                return 7.7*(f-.5),-.19-(.22+.16*k)*sag-.092*wave,4.0-(.60+.43*k)*sag-.38*k-.051*wave
+            cloth=texture('58758A','354763')
+            for j in range(32):
+                for mid in (0,.5):
+                    prism('Canvas',[fold(j,mid),fold(j+1,mid),fold(j+1,mid+.5),fold(j,mid+.5)],(0,.038,0),cloth)
+                rod(fold(j,1),fold(j+1,1),.065,wear,'Ropes')
+                rod(fold(j,0),fold(j+1,0),.052,beam,'Ropes')
+            for i in (0,32):
+                x,v,z=fold(i,0)
+                rod((x,0,z),(x,-.27,z),.14,iron,'Ropes')
+                ball(x,-.25,z,.086,gold,name='Brass')
         if villa:
             for x in (-1.56,1.44):trail(x,-.19,1.55,3.31,[leaves[1],leaves[2]])
         cargo(-1.33,-.53,0,.87)
@@ -1106,7 +1115,7 @@ def harbour_house(id):
     dock_rail(0,y-1.58,3.30,w,6)
     for s in (-1,1):
         with local(s*a,y-.80,3.30,pi/2):dock_rail(0,0,0,1.56,1)
-    for i in range(4):box(w*(i/3-.5),y-1.57,3.29,.17,.18,2.86,beam,'Beams')
+    for i in range(4):box(w*(i/3-.5),y-1.57,3.29,.17,.18,2.58,beam,'Beams')
     lean_tiles(0,y,6.39,w+.58,1.91,.54,key)
     for x in (-2.14,0,2.14):
         if x:
