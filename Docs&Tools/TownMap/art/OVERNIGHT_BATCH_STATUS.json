@@ -237,7 +237,7 @@
         "No in-game placement or occlusion test.",
         "Decorative archetype footprint only. No fixed per-panel plot or gameplay function."
       ],
-      "next_action": "Await owner decision on production render 01. Preserve the approved working scene.",
+      "next_action": "Preserve approved production files. Placement and integration require separate authorization.",
       "test_plot_m": [
         0,
         0,
@@ -248,7 +248,7 @@
       "order": 1,
       "production": {
         "batch": 1,
-        "status": "PRODUCTION_CANDIDATE_REVIEW_REQUIRED",
+        "status": "APPROVED_PRODUCTION",
         "revision": "v02",
         "source": "23263eca7aac8fde934d49a3019cdc9ec6bcba6e",
         "samples": 64,
@@ -284,7 +284,14 @@
           "zoom_25.png": "e1aa52a2df3c24146201b72b4918132633a3395ada53778009fe400f0110fbb0",
           "zoom_50.png": "583c6e01e5564891149488eb78887c4df47aac431f64363da7c56102ac210946"
         },
-        "integrated": false
+        "integrated": false,
+        "decision": {
+          "owner": "Martin",
+          "date": "2026-12-23",
+          "scope": "Final renders, production series 01",
+          "status": "APPROVED_PRODUCTION",
+          "evidence": "Martin explicitly approved all five production renders in chat and requested five more."
+        }
       }
     },
     {
@@ -401,7 +408,7 @@
         "No in-game placement or occlusion test.",
         "Decorative archetype footprint only. No fixed per-panel plot or gameplay function."
       ],
-      "next_action": "Await owner decision on production render 01. Preserve the approved working scene.",
+      "next_action": "Preserve approved production files. Placement and integration require separate authorization.",
       "test_plot_m": [
         0,
         0,
@@ -412,7 +419,7 @@
       "order": 2,
       "production": {
         "batch": 1,
-        "status": "PRODUCTION_CANDIDATE_REVIEW_REQUIRED",
+        "status": "APPROVED_PRODUCTION",
         "revision": "v02",
         "source": "23263eca7aac8fde934d49a3019cdc9ec6bcba6e",
         "samples": 64,
@@ -448,7 +455,14 @@
           "zoom_25.png": "9f957a0a84c675cfec74b43264e7cc8c4e39465dcc818d735c3985ca3bd82650",
           "zoom_50.png": "2c9ff6b57c850b3d54884f11b1796ea3461e09f5a039b0e2c5e1e12aaa865bf6"
         },
-        "integrated": false
+        "integrated": false,
+        "decision": {
+          "owner": "Martin",
+          "date": "2026-12-23",
+          "scope": "Final renders, production series 01",
+          "status": "APPROVED_PRODUCTION",
+          "evidence": "Martin explicitly approved all five production renders in chat and requested five more."
+        }
       }
     },
     {
@@ -568,7 +582,7 @@
         "No in-game placement or occlusion test.",
         "Decorative archetype footprint only. No fixed per-panel plot or gameplay function."
       ],
-      "next_action": "Await owner decision on production render 01. Preserve the approved working scene.",
+      "next_action": "Preserve approved production files. Placement and integration require separate authorization.",
       "test_plot_m": [
         0,
         0,
@@ -624,7 +638,7 @@
       },
       "production": {
         "batch": 1,
-        "status": "PRODUCTION_CANDIDATE_REVIEW_REQUIRED",
+        "status": "APPROVED_PRODUCTION",
         "revision": "v03",
         "source": "23263eca7aac8fde934d49a3019cdc9ec6bcba6e",
         "samples": 64,
@@ -660,7 +674,14 @@
           "zoom_25.png": "90e4af5159addb6c67aa22b4465278955496650e7c6de5ed55e7783199aa01ff",
           "zoom_50.png": "81aa3342036e2c33806b6fd4ef64d20fc6c84b8ae79a424cbbdef44e482aa0f6"
         },
-        "integrated": false
+        "integrated": false,
+        "decision": {
+          "owner": "Martin",
+          "date": "2026-12-23",
+          "scope": "Final renders, production series 01",
+          "status": "APPROVED_PRODUCTION",
+          "evidence": "Martin explicitly approved all five production renders in chat and requested five more."
+        }
       }
     },
     {
@@ -777,7 +798,7 @@
         "No in-game placement or occlusion test.",
         "Decorative archetype footprint only. No fixed per-panel plot or gameplay function."
       ],
-      "next_action": "Await owner decision on production render 01. Preserve the approved working scene.",
+      "next_action": "Preserve approved production files. Placement and integration require separate authorization.",
       "test_plot_m": [
         0,
         0,
@@ -788,7 +809,7 @@
       "order": 4,
       "production": {
         "batch": 1,
-        "status": "PRODUCTION_CANDIDATE_REVIEW_REQUIRED",
+        "status": "APPROVED_PRODUCTION",
         "revision": "v02",
         "source": "23263eca7aac8fde934d49a3019cdc9ec6bcba6e",
         "samples": 64,
@@ -824,7 +845,14 @@
           "zoom_25.png": "e19c4108592dad605198ad557d9c3c141882c093d8546eb618e00a5385ff214e",
           "zoom_50.png": "e5bd8616c7079d1e216ae47b11af3173c60afc0fc0e26e137f7f9f1a054aa0af"
         },
-        "integrated": false
+        "integrated": false,
+        "decision": {
+          "owner": "Martin",
+          "date": "2026-12-23",
+          "scope": "Final renders, production series 01",
+          "status": "APPROVED_PRODUCTION",
+          "evidence": "Martin explicitly approved all five production renders in chat and requested five more."
+        }
       }
     },
     {
@@ -953,7 +981,7 @@
         "No in-game placement or occlusion test.",
         "Decorative archetype footprint only. No fixed per-panel plot or gameplay function."
       ],
-      "next_action": "Await owner decision on production render 01. Preserve the approved working scene.",
+      "next_action": "Preserve approved production files. Placement and integration require separate authorization.",
       "test_plot_m": [
         0,
         0,
@@ -1009,7 +1037,7 @@
       },
       "production": {
         "batch": 1,
-        "status": "PRODUCTION_CANDIDATE_REVIEW_REQUIRED",
+        "status": "APPROVED_PRODUCTION",
         "revision": "v03",
         "source": "23263eca7aac8fde934d49a3019cdc9ec6bcba6e",
         "samples": 64,
@@ -1045,7 +1073,14 @@
           "zoom_25.png": "c702e7f837f7de44c71129a9dbbd233b56c8d40f117da2c8c3cf85c0f34cc097",
           "zoom_50.png": "efba46c2a0f0b19927899810212310df70f46a0e2381dfb34c277bc2f0695c84"
         },
-        "integrated": false
+        "integrated": false,
+        "decision": {
+          "owner": "Martin",
+          "date": "2026-12-23",
+          "scope": "Final renders, production series 01",
+          "status": "APPROVED_PRODUCTION",
+          "evidence": "Martin explicitly approved all five production renders in chat and requested five more."
+        }
       }
     },
     {
@@ -1170,7 +1205,7 @@
         "No in-game placement or occlusion test.",
         "Decorative archetype footprint only. No fixed per-panel plot or gameplay function."
       ],
-      "next_action": "Preserve v0.2. Production and placement review remain separate.",
+      "next_action": "Render the approved scene at 64 samples for production review 02.",
       "test_plot_m": [
         0,
         0,
@@ -1305,7 +1340,7 @@
         "No in-game placement or occlusion test.",
         "Decorative archetype footprint only. No fixed per-panel plot or gameplay function."
       ],
-      "next_action": "Preserve v0.4. Production and placement review remain separate.",
+      "next_action": "Render the approved scene at 64 samples for production review 02.",
       "test_plot_m": [
         0,
         0,
@@ -1532,7 +1567,7 @@
         "No in-game placement or occlusion test.",
         "Decorative archetype footprint only. No fixed per-panel plot or gameplay function."
       ],
-      "next_action": "Preserve v0.4. Production and placement review remain separate.",
+      "next_action": "Render the approved scene at 64 samples for production review 02.",
       "test_plot_m": [
         0,
         0,
@@ -1760,7 +1795,7 @@
         "No in-game placement or occlusion test.",
         "Decorative archetype footprint only. No fixed per-panel plot or gameplay function."
       ],
-      "next_action": "Preserve v0.3. Production delivery and placement review remain separate.",
+      "next_action": "Render the approved scene at 64 samples for production review 02.",
       "test_plot_m": [
         0,
         0,
@@ -1937,7 +1972,7 @@
         "No in-game placement or occlusion test.",
         "Decorative archetype footprint only. No fixed per-panel plot or gameplay function."
       ],
-      "next_action": "Preserve v0.2. Production and placement review remain separate.",
+      "next_action": "Render the approved scene at 64 samples for production review 02.",
       "test_plot_m": [
         0,
         0,
@@ -11487,32 +11522,70 @@
   "production_round": {
     "date": "2026-12-23",
     "scope": [
-      "R1",
-      "U1",
-      "M2",
-      "L4",
-      "H4"
+      "R2",
+      "R3",
+      "R4",
+      "R5",
+      "U2"
     ],
-    "status": "PRODUCTION_CANDIDATE_REVIEW_REQUIRED",
-    "batch": 1,
+    "status": "AUTHORIZED",
+    "batch": 2,
     "approved_revisions": {
-      "R1": "v02",
-      "U1": "v02",
-      "M2": "v03",
-      "L4": "v02",
-      "H4": "v03"
+      "R2": "v02",
+      "R3": "v04",
+      "R4": "v04",
+      "R5": "v03",
+      "U2": "v02"
     },
     "samples": 64,
-    "gate": "Collect decisions on these five renders before starting the next batch. Keep placement separate.",
-    "render_source": "23263eca7aac8fde934d49a3019cdc9ec6bcba6e",
-    "validation_source": "967a0cb9f1e292d0a842876d327fa198ad60f4af",
-    "engine": "Blender 4.5.17 LTS, local Cycles CPU, AgX",
-    "gallery": "/workspace/Production_01/Velvet_Crown.html",
-    "comparison": "/workspace/Production_01/Srovnani.jpg",
-    "contact": "/workspace/Production_01/Prehled.png",
-    "archive": "/workspace/Velvet_Crown_Production_01.zip",
-    "storage": "Cloud workspace only. No external storage upload or Actions expiry.",
-    "decoded_runtime_bytes": 2229504,
-    "archive_sha256": "9064ee710d892938f1865fce6fd404ae14fffa93401a8b5a375a3fce1fa09dc9"
-  }
+    "gate": "Present only series 02 and wait for owner review."
+  },
+  "production_history": [
+    {
+      "date": "2026-12-23",
+      "scope": [
+        "R1",
+        "U1",
+        "M2",
+        "L4",
+        "H4"
+      ],
+      "status": "APPROVED_PRODUCTION",
+      "batch": 1,
+      "approved_revisions": {
+        "R1": "v02",
+        "U1": "v02",
+        "M2": "v03",
+        "L4": "v02",
+        "H4": "v03"
+      },
+      "samples": 64,
+      "gate": "Artistic approval complete. Placement and game integration remain separate.",
+      "render_source": "23263eca7aac8fde934d49a3019cdc9ec6bcba6e",
+      "validation_source": "967a0cb9f1e292d0a842876d327fa198ad60f4af",
+      "engine": "Blender 4.5.17 LTS, local Cycles CPU, AgX",
+      "gallery": "/workspace/Production_01/Velvet_Crown.html",
+      "comparison": "/workspace/Production_01/Srovnani.jpg",
+      "contact": "/workspace/Production_01/Prehled.png",
+      "archive": "/workspace/Velvet_Crown_Production_01.zip",
+      "storage": "Cloud workspace only. No external storage upload or Actions expiry.",
+      "decoded_runtime_bytes": 2229504,
+      "archive_sha256": "9064ee710d892938f1865fce6fd404ae14fffa93401a8b5a375a3fce1fa09dc9",
+      "approved": [
+        "R1",
+        "U1",
+        "M2",
+        "L4",
+        "H4"
+      ],
+      "revision_requested": [],
+      "decision": {
+        "owner": "Martin",
+        "date": "2026-12-23",
+        "scope": "Final renders, production series 01",
+        "status": "APPROVED_PRODUCTION",
+        "evidence": "Martin explicitly approved all five production renders in chat and requested five more."
+      }
+    }
+  ]
 }

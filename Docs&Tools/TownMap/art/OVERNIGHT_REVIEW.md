@@ -2,9 +2,9 @@
 
 **OWNER_REVIEW_IN_PROGRESS** · 54 building candidates and three prop pilots · 146 working revisions
 
-## Production review 01 · Five houses · Awaiting Martin
+## Production review 01 · Five houses · APPROVED
 
-All 56 building designs are approved. Golden Rose I and Temple retain their prior production approvals. Five new renders are ready for review, leaving 49 to render. Do not start the next group until Martin reviews these five.
+All 56 building designs are approved. Golden Rose I and Temple retain their prior production approvals. Martin approved all five renders in series 01 on 2026-12-23 and authorized the next five. The archived bundle preserves the original review labels. The approval in the ledger supersedes them.
 
 | ID | Model | Revision | Master (px) | Runtime (px) | Runtime anchor (px) | RGBA bytes |
 |---|---|---|---:|---:|---:|---:|
