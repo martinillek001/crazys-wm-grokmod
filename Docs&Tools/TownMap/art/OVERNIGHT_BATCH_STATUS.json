@@ -956,8 +956,8 @@
         "sheet_sha256": "c83608ae870ffe79b6733425e033d7227e923192442504dcaaf68a3300210ec9"
       },
       "layout": null,
-      "phase": "PENDING_OWNER_REVIEW",
-      "owner_approval": "PENDING_OWNER_REVIEW",
+      "phase": "APPROVED_WORKING_DESIGN",
+      "owner_approval": "APPROVED_WORKING_DESIGN",
       "v01": {
         "source": "batch/render.py",
         "render": "/workspace/staging/R3/v01/R3.png",
@@ -1057,7 +1057,7 @@
         "No in-game placement or occlusion test.",
         "Decorative archetype footprint only. No fixed per-panel plot or gameplay function."
       ],
-      "next_action": "Wait for Martin to review R3 and R4 v0.4. Other revisions remain on hold.",
+      "next_action": "Preserve v0.4. Production and placement review remain separate.",
       "test_plot_m": [
         0,
         0,
@@ -1148,8 +1148,15 @@
         "window_audit": "/workspace/staging/R3/v04/window_audit.json",
         "reopened": true,
         "changes": "Moved each side window 0.45 m toward the wall centre on both floors. Centre spacing changed from 3.08 m to 2.18 m. Sizes are unchanged.",
-        "owner_approval": "PENDING_OWNER_REVIEW",
-        "samples": 24
+        "owner_approval": "APPROVED_WORKING_DESIGN",
+        "samples": 24,
+        "decision": {
+          "owner": "Martin",
+          "date": "2026-12-23",
+          "scope": "Working design v0.4",
+          "status": "APPROVED_WORKING_DESIGN",
+          "evidence": "Martin explicitly approved both revised designs in chat."
+        }
       }
     },
     {
@@ -1176,8 +1183,8 @@
         "sheet_sha256": "c83608ae870ffe79b6733425e033d7227e923192442504dcaaf68a3300210ec9"
       },
       "layout": null,
-      "phase": "PENDING_OWNER_REVIEW",
-      "owner_approval": "PENDING_OWNER_REVIEW",
+      "phase": "APPROVED_WORKING_DESIGN",
+      "owner_approval": "APPROVED_WORKING_DESIGN",
       "v01": {
         "source": "batch/render.py",
         "render": "/workspace/staging/R4/v01/R4.png",
@@ -1277,7 +1284,7 @@
         "No in-game placement or occlusion test.",
         "Decorative archetype footprint only. No fixed per-panel plot or gameplay function."
       ],
-      "next_action": "Wait for Martin to review R3 and R4 v0.4. Other revisions remain on hold.",
+      "next_action": "Preserve v0.4. Production and placement review remain separate.",
       "test_plot_m": [
         0,
         0,
@@ -1369,8 +1376,15 @@
         "window_audit": "/workspace/staging/R4/v04/window_audit.json",
         "reopened": true,
         "changes": "Preserved the lower side opening and added a second upper side window. Three equal clear spans of 1.12667 m separate the outside frame edges and the wall ends.",
-        "owner_approval": "PENDING_OWNER_REVIEW",
-        "samples": 24
+        "owner_approval": "APPROVED_WORKING_DESIGN",
+        "samples": 24,
+        "decision": {
+          "owner": "Martin",
+          "date": "2026-12-23",
+          "scope": "Working design v0.4",
+          "status": "APPROVED_WORKING_DESIGN",
+          "evidence": "Martin explicitly approved both revised designs in chat."
+        }
       }
     },
     {
@@ -1939,7 +1953,7 @@
         "No in-game placement or occlusion test.",
         "Decorative archetype footprint only. No fixed per-panel plot or gameplay function."
       ],
-      "next_action": "Deferred until the owner opens the next round. Reduce the scale and prominence of upper windows.",
+      "next_action": "Reduce the scale and prominence of upper windows.",
       "test_plot_m": [
         0,
         0,
@@ -2071,7 +2085,7 @@
         "No in-game placement or occlusion test.",
         "Decorative archetype footprint only. No fixed per-panel plot or gameplay function."
       ],
-      "next_action": "Deferred until the owner opens the next round. Articulate the empty band between windows and roof.",
+      "next_action": "Articulate the empty band between windows and roof.",
       "test_plot_m": [
         0,
         0,
@@ -2203,7 +2217,7 @@
         "No in-game placement or occlusion test.",
         "Decorative archetype footprint only. No fixed per-panel plot or gameplay function."
       ],
-      "next_action": "Deferred until the owner opens the next round. Reduce window size.",
+      "next_action": "Reduce window size.",
       "test_plot_m": [
         0,
         0,
@@ -2335,7 +2349,7 @@
         "No in-game placement or occlusion test.",
         "Decorative archetype footprint only. No fixed per-panel plot or gameplay function."
       ],
-      "next_action": "Deferred until the owner opens the next round. Match the bakery reference, rebuild the oven firebox and contrast the side canopy fabric against the wall.",
+      "next_action": "Match the bakery reference, rebuild the oven firebox and contrast the side canopy fabric against the wall.",
       "test_plot_m": [
         0,
         0,
@@ -2467,7 +2481,7 @@
         "No in-game placement or occlusion test.",
         "Decorative archetype footprint only. No fixed per-panel plot or gameplay function."
       ],
-      "next_action": "Deferred until the owner opens the next round. Reduce the size and prominence of windows.",
+      "next_action": "Reduce the size and prominence of windows.",
       "test_plot_m": [
         0,
         0,
@@ -9376,7 +9390,7 @@
   "contact": "/workspace/Review/Contact.jpg",
   "archive_zip": "/workspace/Velvet_Crown_Complete.zip",
   "working_revisions": 120,
-  "approved_new_assets": 31,
+  "approved_new_assets": 33,
   "integrated_new_assets": 0,
   "approved_working_designs": [
     "R1",
@@ -9409,23 +9423,23 @@
     "fountain",
     "street_lamp",
     "M2",
-    "R5"
+    "R5",
+    "R3",
+    "R4"
   ],
   "review_round": {
     "date": "2026-12-23",
     "scope": [
-      "R3",
-      "R4"
-    ],
-    "revision": "v04",
-    "gate": "Only R3 and R4 may advance to v0.4. Present both and wait for owner feedback.",
-    "status": "PENDING_OWNER_REVIEW",
-    "deferred_revisions": [
       "U4",
       "U5",
       "M1",
       "M3",
-      "M4",
+      "M4"
+    ],
+    "revision": "v03",
+    "gate": "Present these five revisions and await owner review.",
+    "status": "REVISION_REQUESTED",
+    "deferred_revisions": [
       "M5",
       "M6",
       "L1",
@@ -9449,10 +9463,7 @@
     "deferred_new_props": [
       "DEC-A2 A2-1 single post lantern",
       "DEC-A2 A2-1 wall-mounted lantern"
-    ],
-    "gallery": "/workspace/Review_04/Velvet_Crown.html",
-    "comparison": "/workspace/Review_04/Srovnani.jpg",
-    "archive": "/workspace/Velvet_Crown_04.zip"
+    ]
   },
   "review_history": [
     {
@@ -9507,6 +9518,53 @@
         "R4"
       ],
       "export_sha256": "f1c49b5ffc63a263187989f8b7e2c1d3cc36ada82ff5a8ce58d1e4368502972b"
+    },
+    {
+      "date": "2026-12-23",
+      "scope": [
+        "R3",
+        "R4"
+      ],
+      "revision": "v04",
+      "gate": "Owner authorized the next five corrections.",
+      "status": "REVIEWED",
+      "deferred_revisions": [
+        "U4",
+        "U5",
+        "M1",
+        "M3",
+        "M4",
+        "M5",
+        "M6",
+        "L1",
+        "L3",
+        "H1",
+        "H2",
+        "H3",
+        "H4",
+        "H5",
+        "studio",
+        "bank",
+        "player_house",
+        "shop",
+        "slave_market",
+        "golden_rose_tier_03",
+        "brothel_2_tier_03",
+        "brothel_3_tier_02",
+        "brothel_3_tier_03",
+        "flowering_tree"
+      ],
+      "deferred_new_props": [
+        "DEC-A2 A2-1 single post lantern",
+        "DEC-A2 A2-1 wall-mounted lantern"
+      ],
+      "gallery": "/workspace/Review_04/Velvet_Crown.html",
+      "comparison": "/workspace/Review_04/Srovnani.jpg",
+      "archive": "/workspace/Velvet_Crown_04.zip",
+      "approved": [
+        "R3",
+        "R4"
+      ]
     }
   ]
 }

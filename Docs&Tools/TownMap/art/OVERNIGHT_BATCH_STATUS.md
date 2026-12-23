@@ -20,14 +20,14 @@ were checked in run 51206252129 on a020ab6, artifact 17608898783.
 
 Martin restricted the next review to M2, R3, R4 and R5, followed by a mandatory pause. The later Harbour instruction reopened H4. The Clinic approval supersedes the earlier revision request. Keep the approved triple lamp. Two additional objects (a single post lantern and wall lantern) are deferred. All 57 v0.2 designs were reviewed, with 29 approved and 28 revisions requested. The ledger records the PNG and Blender file hashes, historical decisions and all 24 deferred corrections. Original gallery labels are historical.
 
-## Side windows · v0.4 · PENDING_OWNER_REVIEW
+## Side windows · v0.4 · APPROVED_WORKING_DESIGN
 
 [Gallery](/workspace/Review_04/Velvet_Crown.html) · [Comparison](/workspace/Review_04/Srovnani.jpg) · [Editable package](/workspace/Velvet_Crown_04.zip)
 
 - [R3](/workspace/Review_04/R3.jpg) · Moved each side window 0.45 m toward the wall centre on both floors. Centre spacing changed from 3.08 m to 2.18 m. Sizes are unchanged.
 - [R4](/workspace/Review_04/R4.jpg) · Preserved the lower side opening and added a second upper side window. Three equal clear spans of 1.12667 m separate the outside frame edges and the wall ends.
 
-Local source `b8b0f65`. Reopened the two Blender scenes and measured the side windows on the saved meshes. The plot, camera, scale and anchors match v0.3. Inspected full and reduced previews. No placement tests or game integration. M2 and R5 v0.3 are approved working designs and remain byte-identical. Wait for Martin to review R3 and R4 before any further modeling.
+Local source `b8b0f65`. Reopened the two Blender scenes and measured the side windows on the saved meshes. The plot, camera, scale and anchors match v0.3. Inspected full and reduced previews. No placement tests or game integration. M2 and R5 v0.3 are approved working designs and remain byte-identical. Martin approved both v0.4 designs and requested the next five corrections.
 
 ## Review round 1 · v0.3 · REVIEWED
 
