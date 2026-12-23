@@ -699,7 +699,8 @@ def bakery():
         for u in (-.72,1.5):
             window(u,-.11,1.29,1.05,1.01,beam,False,True)
         cloth=color('187477')
-        awning(.39,0,3.28,4.96,1.42,cloth,drop=.59)
+        box(.39,-.14,3.23,4.97,.30,.13,beam,'Beams')
+        awning(.39,-.24,3.28,4.96,1.18,cloth,drop=.59)
         box(.39,-1.47,2.56,4.95,.024,.044,white,'Canvas')
         for u in (-2,2.78):
             box(u,-1.31,0,.103,.12,2.72,beam,'Beams')
@@ -718,7 +719,8 @@ def bakery():
     # Lower tiled wing. The flue starts immediately above the oven vault.
     ox=1.54
     box(1.63,.18,0,2.4,5.74,3.32,stone,'Walls')
-    gable(1.63,-2.69,3.29,2.4,1.28,5.74,stone)
+    gable(1.63,-3.3,3.29,2.4,1.28,6.35,stone)
+    box(1.63,-3.26,3.18,2.46,.22,.15,beam,'Beams')
     roof(1.63,.05,3.33,3.07,6.95,1.29,'rust',0,True)
     chimney(ox,-2.26,2.91,3.53,stone)
     for z in (5.72,6.07):
@@ -741,17 +743,17 @@ def bakery():
         for sign in (-1,1):
             for j in range(3):
                 box(sign*.98,-.37,1.08+j*.26,.34,.74,.248,masonry[(j+1)%4],'Pillars')
-        fire=L.mat_basic('Fire',srgb('FF5B0A'),emit=srgb('FF5107'),emit_strength=3.1)
-        core=L.mat_basic('Heart',srgb('FFB72B'),emit=srgb('FFBD1F'),emit_strength=6)
+        fire=L.mat_basic('Fire',srgb('FF5B0A'),emit=srgb('FF3305'),emit_strength=.82)
+        core=L.mat_basic('Heart',srgb('FFB72B'),emit=srgb('FFAB0B'),emit_strength=2.3)
         for i in range(8):
             ball((i-3.5)*.17,-.55,1.15,.095,fire,1.18,.81,'Coals')
         for cx,h,lean in [(-.45,.54,.11),(-.22,.85,-.13),(.02,1.02,.14),(.31,.67,-.11),(.51,.42,.08)]:
-            for depth,scale,mat in [(-.48,1,fire),(-.57,.62,core)]:
+            for depth,scale,mat in [(-.48,1,fire),(-.56,.54,core)]:
                 vs=[(cx+u*scale,depth,1.17+v*h*scale) for u,v in
                     [(-.18,0),(-.15,.4),(lean-.10,.71),(lean,1),(.12,.51),(.17,.18),(.15,0)]]
                 prism('Flame',vs,(0,.06,0),mat)
         import kit
-        L.point_light(*(Matrix.Rotation(pi/2,4,'Z') @ (kit.transform @ V((0,-.74,1.52)))+V((*kit.offset,0))),37,(1,.19,.02),.44)
+        L.point_light(*(Matrix.Rotation(pi/2,4,'Z') @ (kit.transform @ V((0,-.42,1.25)))+V((*kit.offset,0))),5,(1,.17,.01),.31)
         for j in range(3):
             for i in range(4-j):
                 u=.16+i*.29+j*.145
