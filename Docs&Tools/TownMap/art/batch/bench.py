@@ -19,7 +19,7 @@ out.mkdir(parents=True, exist_ok=True)
 if any(out.iterdir()):
     raise SystemExit("Supply an empty directory for each revision")
 rgb = C.srgb
-glass = L.mat_basic("honey", rgb("F88813"), emit=rgb("FFAB25"), emit_strength=2.6)
+glass = L.mat_basic("honey", rgb("F88813"), emit=rgb("FFAB25"), emit_strength=1.65)
 red = L.mat_basic("cranberry", rgb("A12D47"))
 rose = L.mat_basic("rose", rgb("ED526C"))
 chalk = L.mat_basic("ivory", rgb("FFF1C0"))
@@ -27,7 +27,7 @@ stone = [L.STONE_L, L.MARBLE, L.PLASTER]
 scene = bpy.context.scene
 scene["status"] = "PENDING_OWNER_REVIEW"
 scene["purpose"] = "Component tests only"
-scene["revision"] = "v0.1"
+scene["revision"] = "v0.2"
 for index, label in enumerate(["Portal", "Shutters and flowers", "Paired arches"]):
     x = y = (index-1)*3.1
     old = set(scene.objects)
@@ -38,11 +38,20 @@ for index, label in enumerate(["Portal", "Shutters and flowers", "Paired arches"
         L.box(x-1.78, y-.12, 3.92, x+1.78, y+.45, 4.08, L.TIMBER, .025, "cap")
         if index == 0:
             C.portal(x, y, .4, 1.65, 2.98, stone, glass)
-            L.lantern(x+1.32, y-.18, 2.4, light=25)
+            C.scroll_straps(x, y, .4, 1.65, 2.98)
+            L.lantern(x+1.32, y-.18, 2.4, light=42)
         elif index == 1:
             C.sash(x, y, 1.3, 1.46, 1.86, glass, red)
+            for sign in (-1, 1):
+                u = x+sign*1.50
+                L.box(u-.065, y-.12, .16, u+.065, y, 3.92, L.TIMBER, .009, "post")
+                L.box(x+sign*.365-.023, y-.083, 1.30, x+sign*.365+.023, y-.05, 3.16, L.TIMBER)
+            C.hanging_sprays(x, y-.03, .86, 1.64, [chalk, rose])
             C.flower_box(x, y-.03, .86, 1.64, [rose, chalk, red])
         else:
+            L.box(x-.088, y-.245, .78, x+.088, y-.16, 2.78, L.MARBLE, .018, "pier")
+            for h in (.84, 2.74):
+                L.box(x-.17, y-.31, h-.08, x+.17, y, h+.08, L.MARBLE, .012, "pier_cap")
             for u in (x-.69, x+.69):
                 spring = C.arch(u, y, .86, .98, 2.47, stone, trim=.18, count=9)
                 C.fanlight(u, y-.08, spring, .98, glass, L.TIMBER, 3)
@@ -58,7 +67,7 @@ for index, label in enumerate(["Portal", "Shutters and flowers", "Paired arches"
         scene.collection.objects.unlink(obj)
 
 png = out/"bench.png"
-L.setup_render(str(png), samples=8, px_per_m=40, margin=1)
+L.setup_render(str(png), samples=24, px_per_m=40, margin=1)
 scene.render.resolution_percentage = 100
 scene.render.image_settings.file_format = "PNG"
 scene.render.image_settings.color_mode = "RGBA"

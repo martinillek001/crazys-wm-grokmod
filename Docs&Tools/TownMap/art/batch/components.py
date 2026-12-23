@@ -106,3 +106,37 @@ def sash(x, y, z, width, height, glass, shutter, frame=L.TIMBER):
         L.beam((start, y-.13, z+.22), (end, y-.13, z+height-.22), .053, frame)
     for h in (z-.105, z+height+.075):
         L.box(x-r-.19, y-.24, h-.06, x+r+.19, y, h+.06, frame, .014, "moulding")
+
+
+def scroll_straps(x, y, z, width, height):
+    """Forked hinges and a drop pull for a legible silhouette at half scale."""
+    r = width/2
+    for level in (.18, .81):
+        h = z + (height-r)*level
+        for sign in (-1, 1):
+            p = (x-.24*r, y-.154, h)
+            for u, v in ((.05, .13), (.27, .16), (.38, .11)):
+                q = (x+u*r, y-.154, h+sign*v)
+                L.beam(p, q, .068, L.IRON)
+                p = q
+            L.sphere(*p, .05, L.GOLD)
+    h = z+.48*(height-r)
+    for i in range(12):
+        def point(t):
+            return (x+.66*r+.085*math.cos(t), y-.22, h-.105+.11*math.sin(t))
+        L.beam(point(math.tau*i/12), point(math.tau*(i+1)/12), .037, L.GOLD)
+
+
+def hanging_sprays(x, y, z, width, blooms):
+    """Leaf trails and uneven blooms spilling from a window box."""
+    for side in (-1, 1):
+        for i in range(5 if side == -1 else 3):
+            u = x + side*(width*.38 + .068*(-1)**i)
+            h = z+.26-i*.105
+            L.sphere(u, y-.46, h, .128, L.LEAF, scale=(1, .72, 1.15)).name = "foliage"
+            if i%2 == 0:
+                for k in range(5):
+                    a = k*math.tau/5
+                    L.sphere(u+.061*math.cos(a), y-.545, h+.061*math.sin(a),
+                             .062, blooms[(i//2) % len(blooms)]).name = "petal"
+                L.sphere(u, y-.595, h, .04, L.GOLD).name = "pollen"
