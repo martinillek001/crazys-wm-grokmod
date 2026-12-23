@@ -240,6 +240,9 @@ pilot=build
 
 
 def build(id,new,spaced=False,center_sides=False):
+    if spaced and id in ("H2","H3","H4","H5"):
+        harbour_house(id)
+        return
     if id in ('R1','U1','M2','L4','H4'):
         pilot(id,new,spaced)
         return
@@ -968,3 +971,182 @@ def covered_stall():
         lean_tiles(0,0,3.54,2*b,1.11,.67,'rust')
         goods(.07,-.63,3.61)
         planter(2.36,-.62,0,.83,[white])
+
+
+def dock_rail(x,y,z,w,n):
+    for level in (0,.79):
+        box(x,y,z+level,w+.12,.14,.12,beam,'Rails')
+    for j in range(n+1):
+        u=x+w*(j/n-.5)
+        box(u,y,z,.105,.14,.92,oak,'Rails')
+        if j==n:break
+        for sign in (-1,1):
+            rod((u+.05,y,z+.45+.34*sign),(u+w/n-.05,y,z+.45-.34*sign),.098,oak,'Rails')
+
+
+def dock_stairs(y):
+    # The stair ends flush with the gallery. Leave its left end open for access.
+    edge=y-1.21
+    top=3.27
+    left,right=-2.51,.64
+    box(1.52,y-.61,top-.17,1.88,1.33,.17,beam,'Stairs')
+    dock_rail(1.52,edge,top,1.76,2)
+    with local(2.4,y-.6,top,pi/2):
+        dock_rail(0,0,0,1.19,1)
+    for x in (.64,2.4):
+        box(x,edge,0,.17,.17,top,beam,'Beams')
+        box(x,edge,0,.29,.29,.32,stone,'Ashlar')
+    for j in range(13):
+        box(left+(j+.5)*(right-left)/13,y-.71,(j+1)*top/14-.11,.28,1.04,.11,oak,'Stairs')
+    for v in (edge,y-.22):
+        rod((left,v,.04),(right,v,top-.18),.18,beam,'Stairs')
+        rod((left,v,1.01),(right,v,top+.87),.14,oak,'Rails')
+        for j in range(5):
+            box(left+(right-left)*j/4,v,j*(top-.14)/4,.12,.12,1.03,beam,'Rails')
+
+
+def harbour_house(id):
+    dock=id=='H2'
+    villa=id=='H3'
+    warehouse=id=='H4'
+    pier=id=='H5'
+    W,D=dims[id]
+    w=W-(1.12 if warehouse else .52)
+    d=D-(2.8 if dock else 1.8 if pier else 1.12)
+    a,y=w/2,-d/2
+    h=5.08 if warehouse else 6.32
+    plaster=texture('F0D1A5','B5855D')
+    timber=texture('BC8651','76422B','wood',.8)
+    pane=honey_pane()
+    key='harbour' if warehouse else 'worn' if dock else 'rust'
+    rise=2.47 if warehouse else 2.03
+    body(w,d,h,oak if warehouse else plaster,stone if villa else beam,3.10)
+    roof(0,0,h,w+.6,d+.61,rise,key,.72 if villa else 0,warehouse)
+    if warehouse:
+        gable(0,y,h-.05,w,rise,d,timber)
+    elif not villa:
+        with local(-a,0,0,-pi/2):
+            gable(0,0,h-.05,d,rise,w,timber)
+            box(0,-.08,h,.15,.15,rise,beam,'Beams')
+            for s in (-1,1):rod((s*d*.33,-.09,h),(0,-.09,h+rise*.78),.14,beam)
+        for x in ([.61] if dock else [-1.52,1.46]):
+            dormer(x,y+.69,h+.44,key,timber,1.12 if x>0 else .86)
+    if not dock and not warehouse:chimney(-a+.76,.8,h+.47,1.82,stone)
+    for angle,width,yy in ((0,w,y),(-pi/2,d,-a)):
+        with local(rot=angle):
+            n=round(width/.76)
+            for j in range(1 if warehouse else 2):
+                for i in range(n):
+                    box(width*((i+.5)/n-.5),yy-.08,.04+j*.36,width/n-.033,.20,.33,
+                        rng.choice([ash,stone,stone,wear]),'Ashlar')
+            if not villa:
+                z=3.27 if not warehouse else .42
+                count=round(width/.255)
+                for i in range(count):
+                    u=width*((i+.5)/count-.5)
+                    box(u,yy-.026,z,width/count-.012,.067,h-z-.16,
+                        rng.choice([oak,timber,timber]) if not warehouse or not angle else oak,'Cladding')
+                for i in range(3 if warehouse else 4):
+                    u=(width-.14)*(i/(2 if warehouse else 3)-.5)
+                    box(u,yy-.067,z,.151,.152,h-z,beam,'Beams')
+            if not warehouse:
+                for s in (-1,1):
+                    for j in range(11 if villa else 5):
+                        box(s*(width/2-.14),yy-.055,.47+.51*j,.43,.24,.48,rng.choice(masonry),'Ashlar')
+    if warehouse:
+        warehouse_doors(a,y,pane)
+        return
+    with local(-a,0,0,-pi/2):
+        for x in ([-1.85,1.85] if pier else [0]):
+            for z in (1.14,4.23):
+                window(x,-.045,z,.69,.97,beam,shutters=villa,pane=pane)
+                box(x,-.17,z+1.06,1.01,.22,.11,stone if z<2 or villa else beam,'Lintels')
+        if pier:
+            # One suspended sailcloth, leaving both rows of windows clear.
+            for j in range(16):
+                def fold(i,k):
+                    f=i/16
+                    return 7.7*(f-.5),-.17-.18*sin(pi*f)-.13*k,3.91-.69*sin(pi*f)-.62*k
+                prism('Canvas',[fold(j,0),fold(j+1,0),fold(j+1,1),fold(j,1)],(0,.04,0),roofs['harbour'][1+j%2])
+                rod(fold(j,1),fold(j+1,1),.064,wear,'Ropes')
+        if villa:
+            for x in (-1.56,1.44):trail(x,-.19,1.55,3.31,[leaves[1],leaves[2]])
+        cargo(-1.33,-.53,0,.87)
+        cargo(-.43,-.54,0,.78,True)
+    if dock:
+        dock_stairs(y)
+        for z in (.17,3.31):door(1.43,y,z,.96,2.14,False,beam)
+        window(-1.39,y-.055,4.23,.69,.97,pane=pane)
+        lamp(2.15,y,2.17,38)
+        cargo(-.62,y-.57,0,.79)
+        return
+    if villa:
+        door(-1.25,y,.17,1.22,2.4,True,stone)
+        lamp(-.31,y,2.15,32)
+        window(1.21,y,1.15,.76,1.05,shutters=True,pane=pane)
+        window(-1.25,y,4.22,.7,1.01,flowers=True,shutters=True,pane=pane)
+        door(1.21,y,3.32,1,2.08,False,beam)
+        bench(1.2,y-.63)
+        planter(-2.14,y-.58,0,.73)
+        box(0,y-.54,3.1,4.73,1.22,.18,beam,'Eaves')
+        dock_rail(0,y-1.09,3.28,4.56,4)
+        for s in (-1,1):
+            with local(2.28*s,y-.54,3.28,pi/2):dock_rail(0,0,0,1.07,1)
+            u=1.2+s*1.04
+            box(u,y-1.08,3.27,.14,.14,2.73,beam,'Pillars')
+            rod((u,y-1.08,5.97),(1.2,y-1.08,6.74),.13,beam)
+        roof(1.2,y+.08,5.97,2.66,2.98,.96,'rust',0,True)
+        box(1.2,y-1.1,5.85,2.38,.16,.17,beam,'Beams')
+        box(1.2,y-1.1,5.94,.14,.16,.81,beam,'Beams')
+        return
+    # The pier gallery is carried by three stone arches with an open return.
+    box(0,y-.83,.01,w+.64,2.36,.16,oak,'Props')
+    arcade(y-1.57,.17,w,2.81,3,cream)
+    box(0,y-.83,3.08,w+.44,1.82,.22,beam,'Eaves')
+    dock_rail(0,y-1.58,3.30,w,6)
+    for s in (-1,1):
+        with local(s*a,y-.80,3.30,pi/2):dock_rail(0,0,0,1.56,1)
+    for i in range(4):box(w*(i/3-.5),y-1.57,3.29,.17,.18,2.86,beam,'Beams')
+    lean_tiles(0,y,6.39,w+.58,1.91,.54,key)
+    for x in (-2.14,0,2.14):
+        if x:
+            window(x,y-.05,4.23,.68,.94,pane=pane)
+            window(x,y,1.15,.68,.94,pane=pane)
+            lamp(x*.52,y,2.19,42)
+        else:
+            for z in (.32,3.32):door(0,y,z,1.05,2.15,False,beam)
+    cargo(2.72,y-.63,.17,.69,True)
+    cargo(-2.81,y-.75,.17,.67)
+
+
+def warehouse_doors(a,y,pane):
+    # The high loading aperture, jib and sheltered side store identify H4.
+    for side in (-1,1):
+        x=side*1.04
+        box(x,y-.08,.10,2.05,.2,3.62,beam,'Doors')
+        box(x,y-.201,.27,1.73,.11,3.31,oak,'Doors')
+        for z in (.3,1.86,3.46):
+            box(x,y-.28,z,1.81,.11,.14,beam,'Doors')
+        for z in (.29,3.55):rod((x+side*.88,y-.37,z),(x-side*.84,y-.37,1.92),.21,beam)
+        lamp(side*2.44,y-.16,2.76,38)
+    window(0,y-.12,4.76,.76,1.01,beam,shutters=True,pane=pane)
+    lean_tiles(0,y,4.28,4.45,.75,.32,'worn')
+    with local(-a,0,0,-pi/2):
+        for x in (-1.68,1.68):window(x,-.06,3.66,.68,.94,pane=pane)
+        door(-2.81,-.05,.15,1.09,2.32,False)
+        lamp(-1.89,-.06,2.18)
+        awning(.93,0,3.16,4.92,1.69,cream,wear)
+        for x in (-1.42,3.28):box(x,-1.55,0,.14,.14,2.72,beam,'Beams')
+        cargo(2,-.61)
+        cargo(.93,-.62,barrel=True)
+        cargo(-.91,-.76,0,.81,True)
+    box(2.59,y-.15,.05,.22,.27,5.78,beam)
+    rod((2.59,y-.15,5.8),(4.5,y-.29,6.85),.27,oak)
+    rod((2.59,y-.15,4.45),(3.86,y-.25,6.52),.26,beam)
+    rod((4.38,y-.28,6.83),(4.38,y-.28,4.48),.078,iron)
+    def hook(j):
+        ang=pi*1.63*j/9
+        return (4.38+.23*sin(ang),y-.28,4.48+.23*(cos(ang)-1))
+    for i in range(9):rod(hook(i),hook(i+1),.115,iron)
+    cargo(2.88,y-.57,0,.97,True)
+    cargo(-2.99,y-.59,0,.87)
