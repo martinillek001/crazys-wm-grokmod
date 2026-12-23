@@ -87,7 +87,7 @@ Each title opens the corresponding comparison sheet. Sizes are runtime pixels.
 
 ### 06 · [Street House](/workspace/Review/comparisons/R2.jpg)
 
-`R2` · Rose Street · HOUSE-R / R2 / Street House · 336 × 272 px · QA passed
+`R2` · Rose Street · HOUSE-R / R2 / Street House · 336 × 272 px · QA passed · **v0.2 design approved by Martin on 2026-12-23**
 
 - **v0.1** The striped canopy dominates a bare side facade.
 - **v0.2** Wraparound rose course, bench, upper piers and a planter.

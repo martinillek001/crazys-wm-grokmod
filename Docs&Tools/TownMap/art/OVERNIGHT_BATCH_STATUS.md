@@ -31,8 +31,10 @@ SHA-256. These decisions supersede the pending labels in the original files.
 | H4 · Harbour Warehouse House | v0.2 | c95677b |
 
 Martin requested a revision of M2 v0.2 because the windows are too close
-together. The other 52 items have no decision yet. Production render approval,
+together. See the ledger for the latest review counts. Production render approval,
 map testing and integration remain separate.
+
+Martin also approved R2 (Street House) v0.2 on 2026-12-23, source `df5a1d0`, run 51209947754, artifact 17612061511.
 
 ## Review package
 

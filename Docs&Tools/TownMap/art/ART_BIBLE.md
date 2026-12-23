@@ -59,3 +59,5 @@ Temple v0.2 visual render explicitly approved by owner; proceed to production at
 Upper Town U1, Lower Town L4 and Harbour H4. He requested fewer closely
 spaced windows on Market M2. Preserve the approved work. Production sprites
 and map integration require separate approval. See [pilot decisions](OVERNIGHT_BATCH_STATUS.md).
+
+2026-12-23 — Martin approved the R2 working design at v0.2. Production delivery and integration remain separate.
