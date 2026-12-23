@@ -266,7 +266,7 @@ def build(id,new,spaced=False):
             gable(0,y,h-.05,w,rise,d,m)
             window(0,y,h+.12,.67,.91,beam,False,id=='R4')
     if spaced and id=='R5':
-        with local(-a+.75,.96,h+.46,-pi/2):
+        with local(-a+.46,-1.15,h+.38,-pi/2):
             dormer(0,0,0,key,m,.87)
     elif id in ('R5','U4','L3','H2','H5','M5','U5'):
         for x in ((-1.42,1.42) if id in ('R5','U5','M5','H5') else (.68,)):
@@ -378,10 +378,10 @@ def build(id,new,spaced=False):
                 box(-a+.47,y-3.69+j*.26,.25*j,1.08,.31,.25,oak,'Stairs')
             for x in (-a-.06,-a+.99):rod((x,y-3.71,.89),(x,y-.53,4.04),.13,beam)
         if id=='H3':bench(1.25,y-.62)
-    if new:revise(id,w,d,h,key,entry)
+    if new:revise(id,w,d,h,key,entry,spaced)
 
 
-def revise(id,w,d,h,key,entry):
+def revise(id,w,d,h,key,entry,spaced=False):
     a,y=w/2,-d/2
     group=id[0]
     if group in 'RU':
@@ -394,8 +394,9 @@ def revise(id,w,d,h,key,entry):
             lamp(.08,0,2.37,21)
             if group=='R':
                 for i in range(round(d*4)):bloom(y+.25*i,-.26,3.38+sin(i*.67)*.14,.242)
-                bench(-1.03,-.52)
-                planter(1.11,-.56,0,.93)
+                if not (spaced and id=='R5'):
+                    bench(-1.03,-.52)
+                    planter(1.11,-.56,0,.93)
             else:
                 box(0,-.52,0,d,.72,.48,stone,'Props')
                 for i in range(round(d*2)):bloom(y+.23+.5*i,-.54,.70,.44,[white,leaves[1]])
@@ -424,7 +425,13 @@ def revise(id,w,d,h,key,entry):
                 t=pi*j/10
                 bloom(bx+1.44*cos(t),y-1.45*sin(t),3.62,.21,shades if group=='R' else [white])
             if id=='R5':
-                pediment(0,y-1.44,h-.06,2.47)
+                if spaced:
+                    # Rounded crest over the paired bay lights, with an inset brass roundel.
+                    arch(0,y-1.44,h-.13,1.30,.69,pale,.16,pink,False)
+                    box(0,y-1.5,h-.21,2.39,.30,.15,pale,'Lintels')
+                    ball(0,y-1.59,h+.19,.185,gold,.4,1,'Brass')
+                else:
+                    pediment(0,y-1.44,h-.06,2.47)
                 trail(-a+.22,y-.4,1.23,4.2)
             if id=='R3':
                 box(bx,y-.35,0,1.71,.78,.56,stone,'Props')
@@ -576,6 +583,9 @@ def terrace_house():
             for side in (-1,1):
                 lamp(side*span/3,0,2.63,38)
                 rod((side*span/3,-.27,2.99),(side*span/3,-.27,3.42),.042,iron)
+    railing(left+x,-front,3.69,2*x,pale,.82,True)
+    with local(-left,front+y,0,pi/2):
+        railing(0,0,3.69,2*y,pale,.82,True)
     for side in (-1,1):
         u=side*1.54
         v=front+1.08
