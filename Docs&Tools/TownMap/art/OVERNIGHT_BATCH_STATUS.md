@@ -20,7 +20,7 @@ were checked in run 51206252129 on a020ab6, artifact 17608898783.
 
 Martin restricted the next review to M2, R3, R4 and R5, followed by a mandatory pause. The later Harbour instruction reopened H4. The Clinic approval supersedes the earlier revision request. Keep the approved triple lamp. Two additional objects (a single post lantern and wall lantern) are deferred. All 57 v0.2 designs were reviewed, with 29 approved and 28 revisions requested. The ledger records the PNG and Blender file hashes, historical decisions and all 24 deferred corrections. Original gallery labels are historical.
 
-## Upper Town and Market · v0.3 · PENDING_OWNER_REVIEW
+## Upper Town and Market · v0.3 · APPROVED_WORKING_DESIGN
 
 [Five comparisons](/workspace/Review_05/Srovnani.jpg) · [Interactive review](/workspace/Review_05/Velvet_Crown.html) · [Source and masters](/workspace/Velvet_Crown_05.zip)
 
@@ -32,7 +32,7 @@ Martin restricted the next review to M2, R3, R4 and R5, followed by a mandatory 
 | [M3](/workspace/Review_05/M3.jpg) | 336 × 248 | `fc432ef` | Rebuilt the bakery with a lower oven wing, connected chimney, segmented stone arch, coals, layered flames, a separate wood pile and teal bread awning. The fixed camera shows the bread counter on the left wall. Flame detail merges at quarter scale. |
 | [M4](/workspace/Review_05/M4.jpg) | 352 × 288 | `1c3fde0` | Used two compact upstairs windows per elevation, reduced their glow and replaced the attic light with a timber vent. Kept the outdoor table and canopy. The canopy still screens part of the ground floor. |
 
-The five local Blender 4.5.17 LTS scenes were reopened and checked at 24 samples in Cycles CPU with AgX. The gallery compares v0.2 with v0.3 and the registered panel, with 100%, 50% and 25% runtime previews. These are decorative houses on test plots. Map placement and production approval are outstanding. Pause until Martin responds. All 19 other corrections and both additional lamp objects remain deferred. The v0.2 decisions remain on their individual revision records.
+The five local Blender 4.5.17 LTS scenes were reopened and checked at 24 samples in Cycles CPU with AgX. The gallery compares v0.2 with v0.3 and the registered panel, with 100%, 50% and 25% runtime previews. These are decorative houses on test plots. Map placement and production approval are outstanding. Martin approved all five working designs and authorized M5, M6, L1, L3 and H1. The v0.2 decisions remain on their individual revision records.
 
 ## Side windows · v0.4 · APPROVED_WORKING_DESIGN
 
