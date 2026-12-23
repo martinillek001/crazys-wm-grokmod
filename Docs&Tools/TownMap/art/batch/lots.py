@@ -198,7 +198,9 @@ def fountain(x,y,s):
 
 def build(id,new,W,D,revised=False):
     if revised and id=="studio":
-        theatre_portico(W,D)
+        # Reserve a paved margin in front of the bottom step and street lamps.
+        with local(0,.84):
+            theatre_portico(W,D)
         return
     if 'tier' in id:establishment(id,new,W,D)
     elif id in ('town_hall','studio','clinic','bank','school','centre'):civic(id,new,W,D)
@@ -591,7 +593,9 @@ initial_build=build
 
 def build(id,new,W,D,revised=False):
     if revised and id=="studio":
-        theatre_portico(W,D)
+        # Reserve a paved margin in front of the bottom step and street lamps.
+        with local(0,.84):
+            theatre_portico(W,D)
         return
     if new and id=='city_gate':
         # The opening at world Y=-100 runs between X=-9 and X=9.
