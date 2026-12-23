@@ -5164,8 +5164,8 @@
           6.0
         ]
       },
-      "phase": "REVISION_REQUESTED",
-      "owner_approval": "REVISION_REQUESTED",
+      "phase": "PENDING_OWNER_REVIEW",
+      "owner_approval": "PENDING_OWNER_REVIEW",
       "v01": {
         "source": "batch/render.py",
         "render": "/workspace/staging/bank/v01/bank.png",
@@ -5255,17 +5255,17 @@
         "review_point": "The guardian lions lack facial definition and the coin motif is small."
       },
       "validation": "Local Blender 4.5.17 LTS saved scene reopened. Verified Cycles CPU at 24 samples, AgX, camera and sun, bounds, anchor, RGBA and three runtime sizes. Inspected full and reduced previews.",
-      "source_commit": "94ebf18ba03aa1b8ef3d4f7660de24e220bba507",
+      "source_commit": "c2faec9e220420679cf53fa466b1d35c1c702262",
       "run_id": null,
       "artifact_id": null,
       "expires_at": null,
-      "archive": "/workspace/Velvet_Crown_08.zip#staging/bank/v03/",
+      "archive": "/workspace/Velvet_Crown_09.zip#staging/bank/v04/",
       "limitations": [
-        "The central fanlight is separate from the four side windows.",
+        "The far front standard is partly behind the column at this angle.",
         "No in-game placement or occlusion test."
       ],
-      "next_action": "Make the bank more recognizable. Replace the scales with prominent coins and separate the doors from the window above.",
-      "comparison": "/workspace/Review_08/bank.jpg",
+      "next_action": "Wait for Martin to review v0.4. No further work on the queue until the next authorization.",
+      "comparison": "/workspace/Review_09/bank.jpg",
       "order": 30,
       "v03": {
         "source": "batch/render.py",
@@ -5312,7 +5312,49 @@
           "scope": "Working design v0.3",
           "status": "REVISION_REQUESTED",
           "evidence": "Make the bank more recognizable. Replace the scales with prominent coins and separate the doors from the window above."
-        }
+        },
+        "comparison": "/workspace/Review_08/bank.jpg",
+        "archive": "/workspace/Velvet_Crown_08.zip#staging/bank/v03/",
+        "review_point": "The central fanlight is separate from the four side windows."
+      },
+      "v04": {
+        "source": "batch/render.py",
+        "source_commit": "c2faec9e220420679cf53fa466b1d35c1c702262",
+        "render": "/workspace/staging/bank/v04/bank.png",
+        "blend": "/workspace/staging/bank/v04/bank.blend",
+        "validation": "/workspace/staging/bank/v04/validation.json",
+        "runtime_px": [
+          592,
+          416
+        ],
+        "bytes_rgba": 985088,
+        "anchor": [
+          249.4,
+          277.5
+        ],
+        "full_px": [
+          1184,
+          832
+        ],
+        "full_anchor": [
+          498.8,
+          555.0
+        ],
+        "sha256": {
+          "bank.blend": "3e2cb75182cbeda1cf6d9de541f5b8c4604bce5e77a92e86bf01febd684bf973",
+          "bank.json": "90bb93dab412b0ead19aed5ea073bacd5d712534ab06bc7a93664d80eb049bd2",
+          "bank.png": "f3603062025c2175df055ad0d7c1716347d97053694c96ed8a5c3496c2b55490",
+          "zoom_100.png": "254fed6cb876209ecef39cb3cd50b0ab5628f5baf501ee30a974ed7444f1eb78",
+          "zoom_25.png": "3f9c1647ec9fea2253b346054da56900ac398310279fb733e2e031f5a718dc35",
+          "zoom_50.png": "15ee7859d676d4643d281c1e28f81b0cd49f8ac55b218513b233e1f0f764e3df"
+        },
+        "scene_audit": "/workspace/staging/bank/v04/scene_audit.json",
+        "reopened": true,
+        "changes": "Replaced scales on all four standards with gold coin stacks and enlarged the matching pediment medal. Added brass pulls and a stepped stone lintel between the double doors and the smaller arched window.",
+        "owner_approval": "PENDING_OWNER_REVIEW",
+        "samples": 24,
+        "window_audit": "/workspace/staging/bank/v04/window_audit.json",
+        "plot_audit": "/workspace/staging/bank/v04/plot_audit.json"
       }
     },
     {
@@ -5892,8 +5934,8 @@
           6.5
         ]
       },
-      "phase": "REVISION_REQUESTED",
-      "owner_approval": "REVISION_REQUESTED",
+      "phase": "PENDING_OWNER_REVIEW",
+      "owner_approval": "PENDING_OWNER_REVIEW",
       "v01": {
         "source": "batch/render.py",
         "render": "/workspace/staging/shop/v01/shop.png",
@@ -5983,17 +6025,17 @@
         "review_point": "The front bag is partly hidden. The side standard is clearer."
       },
       "validation": "Local Blender 4.5.17 LTS saved scene reopened. Verified Cycles CPU at 24 samples, AgX, camera and sun, bounds, anchor, RGBA and three runtime sizes. Inspected full and reduced previews.",
-      "source_commit": "70caf9b4302ceda6119b3226793c54c3f642f445",
+      "source_commit": "30bb1f11bf5bd3b45a16fee72c158c1fbafd80b4",
       "run_id": null,
       "artifact_id": null,
       "expires_at": null,
-      "archive": "/workspace/Velvet_Crown_08.zip#staging/shop/v03/",
+      "archive": "/workspace/Velvet_Crown_09.zip#staging/shop/v04/",
       "limitations": [
-        "The awnings shade some stock.",
+        "The new banner overlaps a short section of the striped awning.",
         "No in-game placement or occlusion test."
       ],
-      "next_action": "Keep the revised shop and bring back the large second banner with the purse emblem.",
-      "comparison": "/workspace/Review_08/shop.jpg",
+      "next_action": "Wait for Martin to review v0.4. No further work on the queue until the next authorization.",
+      "comparison": "/workspace/Review_09/shop.jpg",
       "order": 34,
       "v03": {
         "source": "batch/render.py",
@@ -6040,7 +6082,49 @@
           "scope": "Working design v0.3",
           "status": "REVISION_REQUESTED",
           "evidence": "Keep the revised shop and bring back the large second banner with the purse emblem."
-        }
+        },
+        "comparison": "/workspace/Review_08/shop.jpg",
+        "archive": "/workspace/Velvet_Crown_08.zip#staging/shop/v03/",
+        "review_point": "The awnings shade some stock."
+      },
+      "v04": {
+        "source": "batch/render.py",
+        "source_commit": "30bb1f11bf5bd3b45a16fee72c158c1fbafd80b4",
+        "render": "/workspace/staging/shop/v04/shop.png",
+        "blend": "/workspace/staging/shop/v04/shop.blend",
+        "validation": "/workspace/staging/shop/v04/validation.json",
+        "runtime_px": [
+          528,
+          360
+        ],
+        "bytes_rgba": 760320,
+        "anchor": [
+          265.0,
+          224.15
+        ],
+        "full_px": [
+          1056,
+          720
+        ],
+        "full_anchor": [
+          530.0,
+          448.3
+        ],
+        "sha256": {
+          "shop.blend": "cab1f3b95782f54a9c34abfcb8b0603a654f8de87e2a7b3bf0f32df75b3cafc7",
+          "shop.json": "b7653bfc2c11812f123cc8bb42b560648da60b057535b02e277f665625eab90a",
+          "shop.png": "e6bfa18ff3aaa6ae2dffd4c38f0c82acdd9a789f267add51b73601c449a23303",
+          "zoom_100.png": "52cad7cada864d4aee0abf1d3f9cc9ba213f40a1a62d67405950bf90ab41b6bf",
+          "zoom_25.png": "327912c4f76e72f44a369aebf3cc282a6ac4a350d757d6a0fce54933ff2c2b30",
+          "zoom_50.png": "2fd77a9d6935ce0fadfd6b3eb8e3040147d56120049b3f3c3e042bc6b5e6d33f"
+        },
+        "scene_audit": "/workspace/staging/shop/v04/scene_audit.json",
+        "reopened": true,
+        "changes": "Restored a large burgundy purse banner on a braced bracket above the return awning. Retained the front sign, stall inventory, chest and paired gables.",
+        "owner_approval": "PENDING_OWNER_REVIEW",
+        "samples": 24,
+        "window_audit": "/workspace/staging/shop/v04/window_audit.json",
+        "plot_audit": "/workspace/staging/shop/v04/plot_audit.json"
       }
     },
     {
@@ -10426,7 +10510,7 @@
   "gallery": "/workspace/Review/Velvet_Crown.html",
   "contact": "/workspace/Review/Contact.jpg",
   "archive_zip": "/workspace/Velvet_Crown_Complete.zip",
-  "working_revisions": 140,
+  "working_revisions": 142,
   "approved_new_assets": 51,
   "integrated_new_assets": 0,
   "approved_working_designs": [
@@ -10490,7 +10574,7 @@
     ],
     "revision": "v04",
     "gate": "Present these two revisions and await owner review.",
-    "status": "REVISION_REQUESTED",
+    "status": "PENDING_OWNER_REVIEW",
     "deferred_revisions": [
       "brothel_2_tier_03",
       "brothel_3_tier_02",
@@ -10500,7 +10584,10 @@
     "deferred_new_props": [
       "DEC-A2 A2-1 single post lantern",
       "DEC-A2 A2-1 wall-mounted lantern"
-    ]
+    ],
+    "gallery": "/workspace/Review_09/Velvet_Crown.html",
+    "comparison": "/workspace/Review_09/Srovnani.jpg",
+    "archive": "/workspace/Velvet_Crown_09.zip"
   },
   "review_history": [
     {
