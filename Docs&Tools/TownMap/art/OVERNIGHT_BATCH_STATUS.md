@@ -1,18 +1,18 @@
-# Overnight production | 2026-12-23
+# Overnight production
 
-Baseline approvals verified at 52e27aa. Original reference bytes unavailable.
-First blocked panel is HOUSE-R R1. No candidate geometry started.
-[Task authorization](OVERNIGHT_AUTHORIZATION.md).
+[Task authorization](OVERNIGHT_AUTHORIZATION.md) · [Ledger](OVERNIGHT_BATCH_STATUS.json)
 
-Independent component bench v0.1, PENDING_OWNER_REVIEW. Local Blender 4.3.2,
-8 samples without denoising. Portal straps have weak contrast, flowers collapse
-to a thin strip and bright glazing dominates. Preserve this revision for comparison.
+Recovered all four segments, verified all 31 sheets against the register
+and checked the two reference manifests. The archive SHA-256 and individual
+panel digests are recorded in the ledger. Recreate with batch/recover.py.
+Local staging is /workspace/staging/{id}/{revision}. Preserve both revisions.
+Only the explicitly queued IDs run in CI after a queue change.
 
-v0.2 local test rendered and inspected. Added forked straps, brass pull, hanging
-flowers, framing, mullions and pier relief. Both local revisions passed the
-component checks. Pinned environment verification pending.
+The two approved assets remain untouched. Every new candidate requires owner
+review. Decorative archetypes use test footprints. No placement or occlusion
+tests in the live game have been performed.
 
-The component bench passed in Blender 4.5.17 LTS for both revisions. v0.2
-run 51206252129 succeeded on a020ab6. Verified artifact 17608898783.
-Original image checks deferred by explicit owner clarification.
-R1 is the first visible panel. See JSON for the queue.
+The standalone component bench passed in Blender 4.5.17 LTS for both revisions.
+The initial straps had weak contrast, flowers formed a thin strip and bright
+glazing dominated. Revised straps, brass pull, hanging flowers and mullions
+were checked in run 51206252129 on a020ab6, artifact 17608898783.

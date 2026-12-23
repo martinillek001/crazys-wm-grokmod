@@ -221,3 +221,117 @@ def build(id,new):
             for i in range(10):
                 x=-1.24+i*.50
                 prism('Canvas',[(x,0,3.03),(x+.502,0,3.03),(x+.502,-1.83,2.63),(x,-1.83,2.63)],(0,0,-.06),blue if i%2 else cream)
+
+
+dims.update({k:v for v,ids in [((5,6),'R2 M1 L3 H1'),((5.5,7),'R3 L2 H2'),((6,8),'R4 R5 M3 M4 M5 M6 L5 H3'),((7,9),'U2 U3 U4 U5'),((4,4.5),'L1'),((7,10),'H5')] for k in ids.split()})
+pilot=build
+
+
+def build(id,new):
+    if id in ('R1','U1','M2','L4','H4'):
+        pilot(id,new)
+        return
+    W,D=dims[id]
+    rose,upper,market,low,sea=[id.startswith(c) for c in 'RUMLH']
+    key='rose' if rose else 'slate' if upper and id!='U3' or id=='M5' else 'harbour' if id in ('H1','H2') else 'worn' if id=='L2' else 'rust'
+    w=W-.32
+    d=D-({'U3':3.3,'U5':2.7,'H2':2.8,'M4':2.5,'M6':2.2,'R4':1.9,'H5':1.8}.get(id,1.12))
+    a,y=w/2,-d/2
+    h={'M3':4.06,'L1':3.5,'H1':3.83,'L5':7.34,'R3':6.9,'U5':7.16}.get(id,6.12)
+    g=id in ('R4','M1','M3','M4','M6','L1','H1','H2','L2','H5')
+    m=pink if rose else pale if upper else cream if market else wear if low else blue
+    trim=pale if upper or rose else beam
+    rise=1.89 if g else 2.13
+    body(w,d,h,m,trim)
+    roof(0,0,h,w+.59,d+.61,rise,key,0 if g else .72,g and id not in ('L2','H2','H5'))
+    if g:
+        if id in ('L2','H2','H5'):
+            with local(-a,0,0,-pi/2):gable(0,0,h-.04,d,rise,w,m)
+        else:
+            gable(0,y,h-.05,w,rise,d,m)
+            window(0,y,h+.12,.67,.91,beam,False,id=='R4')
+    if id in ('R5','U4','L3','H2','H5','M5','U5'):
+        for x in ((-1.42,1.42) if id in ('R5','U5','M5','H5') else (.68,)):
+            dormer(x,y+.73,h+.54,key,m)
+    chimney(-a+.76,.8,h+.47,1.82,pale if not low else ash)
+    entry={'M3':0,'M1':.89,'M4':-.83,'R2':.92,'R3':-1.22,'L1':.14,'H2':1.27,'H3':-1.17,'M6':1.11}.get(id,0)
+    Z=.88 if id=='U5' else .17
+    door(entry,y,Z,1.49 if upper else 1.15,2.52 if upper else 2.29,id not in ('M1','H1','L1','L2','H2','M6','M3'),trim if not low else stone)
+    lamp(entry-.95,y,2.21)
+    for angle,width,yy in ((0,w,y),(-pi/2,d,-a)):
+        with local(rot=angle):
+            n=3 if width>5 and not low else 2
+            for i in range(n):
+                x=(i-(n-1)/2)*width/n
+                if angle or abs(x-entry)>1.39 and id not in ('M3','L1','H1','U5'):
+                    window(x,yy,.92,.89,1.39,trim,False,upper or rose,low)
+                if h>5 and not (not angle and id in ('R3','R5','U4','M5') and abs(x-(1.14 if id=='R3' else 0))<1.46):
+                    window(x,yy,3.8,1,1.55,beam if not upper else pale,rose or upper or market,upper,low or sea,not(low and i==1))
+                if market or id in ('L2','H2','H5'):
+                    box(x-width/n/2,yy-.07,3.1,.16,.18,h-3.1,beam,'Beams')
+    if id in ('R3','R5','M5','U4'):
+        bx=1.14 if id=='R3' else 0
+        bay(bx,y,3.18,h-3.18,key,m)
+        if id=='R3':balcony(-.89,y,3.41,2.79,iron)
+    if rose or upper:
+        for x in (a-.39,-a+.39):planter(x,y-.63,0,.98)
+        trail(-a-.04,y-.14,.54,4.31,shades if rose else [leaves[2]])
+    if id in ('R2','U2','U5'):
+        pediment(0,y-.27,h-.02,3.16 if id!='U5' else 4.82)
+        if id=='U2':balcony(0,y,3.21,2.37,pale)
+        if id=='R2':
+            awning(0,y,3.14,w+.45,1.46,red,white)
+            bench(-1.11,y-.81)
+        if id=='U5':
+            for j in range(6):box(0,y-1+j*.151,j*.144,3.9-.11*j,2.01-.30*j,.15,pale,'Stairs')
+            for x in (-1.68,1.68):column(x,y-.49,.12,6.91,pale,.28)
+    if id in ('U3','R4','H5'):
+        arcade(y-1.26,0,w,2.93,3,stone if sea else pale)
+        railing(0,y-1.28,3.18,w,pale if not sea else beam,.79,not sea)
+        box(0,y-.66,3.04,w,1.39,.18,trim,'Eaves')
+        if id=='U3':
+            for r,z in ((1.04,0),(.62,.67),(.31,1.14)):
+                cyl(0,y-2.67,z,r*.82,.28,stone,r)
+                cyl(0,y-2.67,z+.28,r*.91,.04,color('39A9DA'))
+            cyl(0,y-2.67,.08,.14,1.58,pale)
+        elif id=='R4':
+            for x in (-1.55,1.55):cyl(x,y-.66,0,.10,.84,oak);cyl(x,y-.66,.84,.52,.11,oak)
+        else:
+            with local(-a,0,0,-pi/2):awning(0,0,3.62,d-.3,.65,roofs['azure'][1],drop=1.18)
+    if market:
+        if id in ('M1','M3','M5'):
+            with local(-a,0,0,-pi/2):
+                awning(0,0,3.05,d-.13,1.2,red if id=='M1' else cream if id=='M3' else roofs['green'][0],white if id=='M1' else None)
+                goods(.13,-.78,d*.62,id=='M3')
+        if id=='M3':
+            arch(1.69,y-.41,.42,1.27,1.59,stone,.27)
+            box(1.69,y-.23,0,1.93,.74,.51,ash,'Props')
+            ball(1.69,y-.57,.7,.42,light,.4,.68,'Glow')
+        elif id=='M4':
+            cyl(1.09,y-1.22,0,.10,2.67,beam)
+            cyl(1.09,y-1.22,2.61,1.67,.73,white,.05,8,'Canvas')
+            cyl(1.09,y-1.22,.84,.79,.12,oak)
+            bench(1.04,y-.51)
+        elif id=='M6':
+            for x in (-a,a):box(x,y-1.52,0,.19,.19,3,beam)
+            roof(0,y-.85,2.85,w+.67,2.43,.67,'rust',.7)
+            goods(-.96,y-1.28,2.78)
+    if low or sea:
+        cargo(-a+.18,y-.69,0,.87,True)
+        cargo(-a-.54,.74,0,.84)
+        if id in ('H1','L1'):
+            awning(0,y,2.92,w*.73,1.01,roofs[key][1])
+        if id in ('L2','H2','H3','L5'):
+            balcony(.51,y,3.25,w-.98,beam,1.03)
+        if id in ('L2','L5'):
+            for j in range(4):box(-.91+j*.79,y-1.14,3.24,.59,.056,.78+.09*(j%2),[cream,pink,red,white][j],'Laundry')
+        if id=='L5':
+            box(.12,-.17,5.75,2.85,d,2.98,wear,'Walls')
+            roof(.12,-.17,8.66,3.55,d+.41,.87,'worn')
+            window(.21,y-.18,6.49,.94,1.2)
+        if id=='H2':
+            for j in range(13):
+                box(-a+.47,y-3.69+j*.26,.25*j,1.08,.31,.25,oak,'Stairs')
+            for x in (-a-.06,-a+.99):rod((x,y-3.71,.89),(x,y-.53,4.04),.13,beam)
+        if id=='H3':bench(1.25,y-.62)
+    if new:revise(id,w,d,h,key,entry)

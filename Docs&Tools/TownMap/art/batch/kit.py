@@ -361,3 +361,47 @@ def pediment(x,y,z,w,m=pale):
         for s in (-1,1):
             rod((w*.55*s,-.12,-.01),(0,-.12,w*.34),.16,m,'Lintels')
         ball(0,-.105,w*.118,w*.065,gold,.4,1,'Brass')
+
+
+def awning(x,y,z,w,d,m,alt=None,drop=.48):
+    n=max(3,round(w/.33))
+    for k in range(n):
+        l=x-w/2+w*k/n
+        r=l+w/n+.003
+        cloth=m if not alt or k%2==0 else alt
+        prism('Canvas',[(l,y,z),(r,y,z),(r,y-d,z-drop),(l,y-d,z-drop)],(0,0,-.05),cloth)
+        box((l+r)/2,y-d,z-drop-.17,r-l,.08,.19,cloth,'Canvas')
+        ball((l+r)/2,y-d,z-drop-.15,(r-l)*.49,cloth,.25,.58,'Canvas')
+    for s in (-1,1):
+        u=x+s*(w/2-.06)
+        rod((u,y,z-drop-.65),(u,y-d,z-drop),.072,beam)
+
+
+def balcony(x,y,z,w,m=beam,depth=.83):
+    box(x,y-depth/2,z-.18,w+.22,depth+.19,.19,m,'Eaves')
+    railing(x,y-depth,z,w,m,.86,m==pale)
+    for s in (-1,1):
+        u=x+s*w/2
+        with local(u,y-depth/2,z,pi/2):railing(0,0,0,depth,m)
+        rod((u,y,z-.77),(u,y-depth,z-.16),.14,m)
+
+
+def bay(x,y,z,h,key,m):
+    cyl(x,y,z,1.37,h,m,n=8,name='Walls')
+    for v in (0,h-.23):
+        cyl(x,y,z+v,1.47,.22,pale,n=8,name='Eaves')
+    for t in range(-2,2):
+        with local(x,y,z,(t+.5)*pi/4):
+            window(0,-1.27,.45,.75,h-.95,beam,False,True)
+    cyl(x,y,z+h,1.61,1.55,roofs[key][0],.18,8,'Roof')
+    ball(x,y,z+h+1.57,.14,gold)
+
+
+def goods(x,y,w,bread=False):
+    box(x,y,0,w,.79,.78,oak,'Props')
+    for j in (-1,1):
+        box(x,y+j*.4,.66,w+.12,.09,.19,beam,'Props')
+    for i in range(4):box(x+w*(i/3-.5),y-.44,.04,.09,.07,.82,beam,'Props')
+    for i in range(int(w*3)):
+        for j in range(3):
+            ball(x-w/2+.18+i*.33,y-.27+j*.27,.91+rng.random()*.09,.16,gold if bread else [gold,red,leaves[3]][i%3],1,1.47 if bread else 1,'Fruit')

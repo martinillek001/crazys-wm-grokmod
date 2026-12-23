@@ -326,7 +326,7 @@
         "approval": "APPROVED",
         "sheet_verified": true,
         "panel_sha256": "c53547d97250a1246a4340718616c6cc8cc24f79b5ec5ce24f4466b1b30fc199",
-        "visual_inspection": false,
+        "visual_inspection": true,
         "inline_sheet_seen": true,
         "rect": [
           435,
@@ -337,7 +337,7 @@
         "sheet_sha256": "c83608ae870ffe79b6733425e033d7227e923192442504dcaaf68a3300210ec9"
       },
       "layout": null,
-      "phase": "PANEL_EXTRACTED",
+      "phase": "REFERENCE_INSPECTED",
       "owner_approval": "NO_MODEL",
       "v01": {
         "source": null,
@@ -360,7 +360,7 @@
       "limitations": [
         "Decorative only. No fixed per-panel plot in town_map.py. Preserve district placement limits and check the archive for dimensions."
       ],
-      "next_action": "Inspect extracted panel"
+      "next_action": "Build v0.1"
     },
     {
       "id": "R3",
@@ -375,7 +375,7 @@
         "approval": "APPROVED",
         "sheet_verified": true,
         "panel_sha256": "f9091f58c0ee840940b75f66fddffdeb32729f085792bc5d9cb2f4bceb916210",
-        "visual_inspection": false,
+        "visual_inspection": true,
         "inline_sheet_seen": true,
         "rect": [
           850,
@@ -386,7 +386,7 @@
         "sheet_sha256": "c83608ae870ffe79b6733425e033d7227e923192442504dcaaf68a3300210ec9"
       },
       "layout": null,
-      "phase": "PANEL_EXTRACTED",
+      "phase": "REFERENCE_INSPECTED",
       "owner_approval": "NO_MODEL",
       "v01": {
         "source": null,
@@ -409,7 +409,7 @@
       "limitations": [
         "Decorative only. No fixed per-panel plot in town_map.py. Preserve district placement limits and check the archive for dimensions."
       ],
-      "next_action": "Inspect extracted panel"
+      "next_action": "Build v0.1"
     },
     {
       "id": "R4",
@@ -424,7 +424,7 @@
         "approval": "APPROVED",
         "sheet_verified": true,
         "panel_sha256": "bcb47fe38a2b2f567b69c57cbe554dd940bb11df772eb0a3b40d15aca4df4878",
-        "visual_inspection": false,
+        "visual_inspection": true,
         "inline_sheet_seen": true,
         "rect": [
           1253,
@@ -435,7 +435,7 @@
         "sheet_sha256": "c83608ae870ffe79b6733425e033d7227e923192442504dcaaf68a3300210ec9"
       },
       "layout": null,
-      "phase": "PANEL_EXTRACTED",
+      "phase": "REFERENCE_INSPECTED",
       "owner_approval": "NO_MODEL",
       "v01": {
         "source": null,
@@ -458,7 +458,7 @@
       "limitations": [
         "Decorative only. No fixed per-panel plot in town_map.py. Preserve district placement limits and check the archive for dimensions."
       ],
-      "next_action": "Inspect extracted panel"
+      "next_action": "Build v0.1"
     },
     {
       "id": "R5",
@@ -473,7 +473,7 @@
         "approval": "APPROVED",
         "sheet_verified": true,
         "panel_sha256": "b1b1600128ca3100116bd681220e0567954a23a7d86a6b8eae218d9076a95bf6",
-        "visual_inspection": false,
+        "visual_inspection": true,
         "inline_sheet_seen": true,
         "rect": [
           1705,
@@ -484,7 +484,7 @@
         "sheet_sha256": "c83608ae870ffe79b6733425e033d7227e923192442504dcaaf68a3300210ec9"
       },
       "layout": null,
-      "phase": "PANEL_EXTRACTED",
+      "phase": "REFERENCE_INSPECTED",
       "owner_approval": "NO_MODEL",
       "v01": {
         "source": null,
@@ -507,7 +507,7 @@
       "limitations": [
         "Decorative only. No fixed per-panel plot in town_map.py. Preserve district placement limits and check the archive for dimensions."
       ],
-      "next_action": "Inspect extracted panel"
+      "next_action": "Build v0.1"
     },
     {
       "id": "U2",
@@ -522,7 +522,7 @@
         "approval": "APPROVED",
         "sheet_verified": true,
         "panel_sha256": "79a805b34dbdb6d6f10f96c0ec595afa3599ce66d39dc53bb7941105efc2fbbc",
-        "visual_inspection": false,
+        "visual_inspection": true,
         "inline_sheet_seen": true,
         "rect": [
           431,
@@ -533,7 +533,7 @@
         "sheet_sha256": "7965936e00874fe83621ee8dbd360a054c31bcb8b83505ed3cda940bb47529eb"
       },
       "layout": null,
-      "phase": "PANEL_EXTRACTED",
+      "phase": "REFERENCE_INSPECTED",
       "owner_approval": "NO_MODEL",
       "v01": {
         "source": null,
@@ -556,7 +556,7 @@
       "limitations": [
         "Decorative only. No fixed per-panel plot in town_map.py. Preserve district placement limits and check the archive for dimensions."
       ],
-      "next_action": "Inspect extracted panel"
+      "next_action": "Build v0.1"
     },
     {
       "id": "U3",
@@ -571,7 +571,7 @@
         "approval": "APPROVED",
         "sheet_verified": true,
         "panel_sha256": "8cc6b87031c4a4809f84e8a5ba8265a44c35c8c2a9edf4e55a6a6be3cb479597",
-        "visual_inspection": false,
+        "visual_inspection": true,
         "inline_sheet_seen": true,
         "rect": [
           836,
@@ -582,7 +582,7 @@
         "sheet_sha256": "7965936e00874fe83621ee8dbd360a054c31bcb8b83505ed3cda940bb47529eb"
       },
       "layout": null,
-      "phase": "PANEL_EXTRACTED",
+      "phase": "REFERENCE_INSPECTED",
       "owner_approval": "NO_MODEL",
       "v01": {
         "source": null,
@@ -605,7 +605,7 @@
       "limitations": [
         "Decorative only. No fixed per-panel plot in town_map.py. Preserve district placement limits and check the archive for dimensions."
       ],
-      "next_action": "Inspect extracted panel"
+      "next_action": "Build v0.1"
     },
     {
       "id": "U4",
@@ -620,7 +620,7 @@
         "approval": "APPROVED",
         "sheet_verified": true,
         "panel_sha256": "e19078410fc63f36148a853d8d5a01c6c83544634d1b544fac45cc62f026d57c",
-        "visual_inspection": false,
+        "visual_inspection": true,
         "inline_sheet_seen": true,
         "rect": [
           1254,
@@ -631,7 +631,7 @@
         "sheet_sha256": "7965936e00874fe83621ee8dbd360a054c31bcb8b83505ed3cda940bb47529eb"
       },
       "layout": null,
-      "phase": "PANEL_EXTRACTED",
+      "phase": "REFERENCE_INSPECTED",
       "owner_approval": "NO_MODEL",
       "v01": {
         "source": null,
@@ -654,7 +654,7 @@
       "limitations": [
         "Decorative only. No fixed per-panel plot in town_map.py. Preserve district placement limits and check the archive for dimensions."
       ],
-      "next_action": "Inspect extracted panel"
+      "next_action": "Build v0.1"
     },
     {
       "id": "U5",
@@ -669,7 +669,7 @@
         "approval": "APPROVED",
         "sheet_verified": true,
         "panel_sha256": "0b3a7599093ba15c552dd037f8850b408eca029e14795b30cd7dbb01d322d557",
-        "visual_inspection": false,
+        "visual_inspection": true,
         "inline_sheet_seen": true,
         "rect": [
           1660,
@@ -680,7 +680,7 @@
         "sheet_sha256": "7965936e00874fe83621ee8dbd360a054c31bcb8b83505ed3cda940bb47529eb"
       },
       "layout": null,
-      "phase": "PANEL_EXTRACTED",
+      "phase": "REFERENCE_INSPECTED",
       "owner_approval": "NO_MODEL",
       "v01": {
         "source": null,
@@ -703,7 +703,7 @@
       "limitations": [
         "Decorative only. No fixed per-panel plot in town_map.py. Preserve district placement limits and check the archive for dimensions."
       ],
-      "next_action": "Inspect extracted panel"
+      "next_action": "Build v0.1"
     },
     {
       "id": "M1",
@@ -718,7 +718,7 @@
         "approval": "APPROVED",
         "sheet_verified": true,
         "panel_sha256": "949b278897ce3459e57cdcabe9af2d63f8b2075e1b89d825908d5824594f5861",
-        "visual_inspection": false,
+        "visual_inspection": true,
         "inline_sheet_seen": true,
         "rect": [
           0,
@@ -729,7 +729,7 @@
         "sheet_sha256": "821836df6bfc1aa4db3ba4e07c956856dc2ca6d23fb49b92ec89c5d1952d7a71"
       },
       "layout": null,
-      "phase": "PANEL_EXTRACTED",
+      "phase": "REFERENCE_INSPECTED",
       "owner_approval": "NO_MODEL",
       "v01": {
         "source": null,
@@ -752,7 +752,7 @@
       "limitations": [
         "Decorative only. No fixed per-panel plot in town_map.py. Preserve district placement limits and check the archive for dimensions."
       ],
-      "next_action": "Inspect extracted panel"
+      "next_action": "Build v0.1"
     },
     {
       "id": "M3",
@@ -767,7 +767,7 @@
         "approval": "APPROVED",
         "sheet_verified": true,
         "panel_sha256": "95b07e3e8cd1f0ec192a73c6e996d5712093f56ae99eb5759c5cc65f0752212d",
-        "visual_inspection": false,
+        "visual_inspection": true,
         "inline_sheet_seen": true,
         "rect": [
           720,
@@ -778,7 +778,7 @@
         "sheet_sha256": "821836df6bfc1aa4db3ba4e07c956856dc2ca6d23fb49b92ec89c5d1952d7a71"
       },
       "layout": null,
-      "phase": "PANEL_EXTRACTED",
+      "phase": "REFERENCE_INSPECTED",
       "owner_approval": "NO_MODEL",
       "v01": {
         "source": null,
@@ -801,7 +801,7 @@
       "limitations": [
         "Decorative only. No fixed per-panel plot in town_map.py. Preserve district placement limits and check the archive for dimensions."
       ],
-      "next_action": "Inspect extracted panel"
+      "next_action": "Build v0.1"
     },
     {
       "id": "M4",
@@ -816,7 +816,7 @@
         "approval": "APPROVED",
         "sheet_verified": true,
         "panel_sha256": "b20d3af6bd61b98d43d558acd65973639ec3d512076aaae49545729e521cb578",
-        "visual_inspection": false,
+        "visual_inspection": true,
         "inline_sheet_seen": true,
         "rect": [
           1060,
@@ -827,7 +827,7 @@
         "sheet_sha256": "821836df6bfc1aa4db3ba4e07c956856dc2ca6d23fb49b92ec89c5d1952d7a71"
       },
       "layout": null,
-      "phase": "PANEL_EXTRACTED",
+      "phase": "REFERENCE_INSPECTED",
       "owner_approval": "NO_MODEL",
       "v01": {
         "source": null,
@@ -850,7 +850,7 @@
       "limitations": [
         "Decorative only. No fixed per-panel plot in town_map.py. Preserve district placement limits and check the archive for dimensions."
       ],
-      "next_action": "Inspect extracted panel"
+      "next_action": "Build v0.1"
     },
     {
       "id": "M5",
@@ -865,7 +865,7 @@
         "approval": "APPROVED",
         "sheet_verified": true,
         "panel_sha256": "0eed8397c0bff23ce57110e8f66e61d45715dcf6f11bf8e813aed5fcd4115841",
-        "visual_inspection": false,
+        "visual_inspection": true,
         "inline_sheet_seen": true,
         "rect": [
           1478,
@@ -876,7 +876,7 @@
         "sheet_sha256": "821836df6bfc1aa4db3ba4e07c956856dc2ca6d23fb49b92ec89c5d1952d7a71"
       },
       "layout": null,
-      "phase": "PANEL_EXTRACTED",
+      "phase": "REFERENCE_INSPECTED",
       "owner_approval": "NO_MODEL",
       "v01": {
         "source": null,
@@ -899,7 +899,7 @@
       "limitations": [
         "Decorative only. No fixed per-panel plot in town_map.py. Preserve district placement limits and check the archive for dimensions."
       ],
-      "next_action": "Inspect extracted panel"
+      "next_action": "Build v0.1"
     },
     {
       "id": "M6",
@@ -914,7 +914,7 @@
         "approval": "APPROVED",
         "sheet_verified": true,
         "panel_sha256": "0c5e24b2fbad01ed46aae87f074f5fc3bf556b11cb3326ed6a4fc0162f269ec2",
-        "visual_inspection": false,
+        "visual_inspection": true,
         "inline_sheet_seen": true,
         "rect": [
           1808,
@@ -925,7 +925,7 @@
         "sheet_sha256": "821836df6bfc1aa4db3ba4e07c956856dc2ca6d23fb49b92ec89c5d1952d7a71"
       },
       "layout": null,
-      "phase": "PANEL_EXTRACTED",
+      "phase": "REFERENCE_INSPECTED",
       "owner_approval": "NO_MODEL",
       "v01": {
         "source": null,
@@ -948,22 +948,22 @@
       "limitations": [
         "Decorative only. No fixed per-panel plot in town_map.py. Preserve district placement limits and check the archive for dimensions."
       ],
-      "next_action": "Inspect extracted panel"
+      "next_action": "Build v0.1"
     },
     {
       "id": "L1",
-      "name": "Worker’s House",
+      "name": "Worker\u2019s House",
       "category": "house",
       "district": "Lower Town",
       "reference": {
         "sheet": "HOUSE-L",
         "path": "references/HOUSE-L.png",
-        "panel": "L1 / Worker’s House",
+        "panel": "L1 / Worker\u2019s House",
         "sha256": "8dccebf94431b6d82f252d8266fc12230bfde461216056da2d7c5d3510e8cc42",
         "approval": "APPROVED",
         "sheet_verified": true,
         "panel_sha256": "db1915410b0a14c3051982eea5d840acef51e8f17d7ac8336e0e358b3ca57076",
-        "visual_inspection": false,
+        "visual_inspection": true,
         "inline_sheet_seen": true,
         "rect": [
           0,
@@ -974,7 +974,7 @@
         "sheet_sha256": "8dccebf94431b6d82f252d8266fc12230bfde461216056da2d7c5d3510e8cc42"
       },
       "layout": null,
-      "phase": "PANEL_EXTRACTED",
+      "phase": "REFERENCE_INSPECTED",
       "owner_approval": "NO_MODEL",
       "v01": {
         "source": null,
@@ -997,7 +997,7 @@
       "limitations": [
         "Decorative only. No fixed per-panel plot in town_map.py. Preserve district placement limits and check the archive for dimensions."
       ],
-      "next_action": "Inspect extracted panel"
+      "next_action": "Build v0.1"
     },
     {
       "id": "L2",
@@ -1012,7 +1012,7 @@
         "approval": "APPROVED",
         "sheet_verified": true,
         "panel_sha256": "81375f9cf7c087cd1051602156db4fa565675eb887d44826aee7b3e8501b48b8",
-        "visual_inspection": false,
+        "visual_inspection": true,
         "inline_sheet_seen": true,
         "rect": [
           452,
@@ -1023,7 +1023,7 @@
         "sheet_sha256": "8dccebf94431b6d82f252d8266fc12230bfde461216056da2d7c5d3510e8cc42"
       },
       "layout": null,
-      "phase": "PANEL_EXTRACTED",
+      "phase": "REFERENCE_INSPECTED",
       "owner_approval": "NO_MODEL",
       "v01": {
         "source": null,
@@ -1046,7 +1046,7 @@
       "limitations": [
         "Decorative only. No fixed per-panel plot in town_map.py. Preserve district placement limits and check the archive for dimensions."
       ],
-      "next_action": "Inspect extracted panel"
+      "next_action": "Build v0.1"
     },
     {
       "id": "L3",
@@ -1061,7 +1061,7 @@
         "approval": "APPROVED",
         "sheet_verified": true,
         "panel_sha256": "8d1c123850c9153d95852998636e8ca3aad9d330770653ad979e2f2a6fe85d48",
-        "visual_inspection": false,
+        "visual_inspection": true,
         "inline_sheet_seen": true,
         "rect": [
           840,
@@ -1072,7 +1072,7 @@
         "sheet_sha256": "8dccebf94431b6d82f252d8266fc12230bfde461216056da2d7c5d3510e8cc42"
       },
       "layout": null,
-      "phase": "PANEL_EXTRACTED",
+      "phase": "REFERENCE_INSPECTED",
       "owner_approval": "NO_MODEL",
       "v01": {
         "source": null,
@@ -1095,7 +1095,7 @@
       "limitations": [
         "Decorative only. No fixed per-panel plot in town_map.py. Preserve district placement limits and check the archive for dimensions."
       ],
-      "next_action": "Inspect extracted panel"
+      "next_action": "Build v0.1"
     },
     {
       "id": "L5",
@@ -1110,7 +1110,7 @@
         "approval": "APPROVED",
         "sheet_verified": true,
         "panel_sha256": "a3ca4b180042ad37804d8d0eaf9d4ed2c3929448138e2ffb7fba85fc1682815d",
-        "visual_inspection": false,
+        "visual_inspection": true,
         "inline_sheet_seen": true,
         "rect": [
           1690,
@@ -1121,7 +1121,7 @@
         "sheet_sha256": "8dccebf94431b6d82f252d8266fc12230bfde461216056da2d7c5d3510e8cc42"
       },
       "layout": null,
-      "phase": "PANEL_EXTRACTED",
+      "phase": "REFERENCE_INSPECTED",
       "owner_approval": "NO_MODEL",
       "v01": {
         "source": null,
@@ -1144,22 +1144,22 @@
       "limitations": [
         "Decorative only. No fixed per-panel plot in town_map.py. Preserve district placement limits and check the archive for dimensions."
       ],
-      "next_action": "Inspect extracted panel"
+      "next_action": "Build v0.1"
     },
     {
       "id": "H1",
-      "name": "Fisherman’s House",
+      "name": "Fisherman\u2019s House",
       "category": "house",
       "district": "Harbour",
       "reference": {
         "sheet": "HOUSE-H",
         "path": "references/HOUSE-H.png",
-        "panel": "H1 / Fisherman’s House",
+        "panel": "H1 / Fisherman\u2019s House",
         "sha256": "8a6a7c5face27b9c2c214d1116cbedc52932f6068847100f5063e5e161add24a",
         "approval": "APPROVED",
         "sheet_verified": true,
         "panel_sha256": "b82e33379bf3096a8b2fa0e40ccbe63e581484b881b15f26798a4cafa2c38c10",
-        "visual_inspection": false,
+        "visual_inspection": true,
         "inline_sheet_seen": true,
         "rect": [
           0,
@@ -1170,7 +1170,7 @@
         "sheet_sha256": "8a6a7c5face27b9c2c214d1116cbedc52932f6068847100f5063e5e161add24a"
       },
       "layout": null,
-      "phase": "PANEL_EXTRACTED",
+      "phase": "REFERENCE_INSPECTED",
       "owner_approval": "NO_MODEL",
       "v01": {
         "source": null,
@@ -1193,7 +1193,7 @@
       "limitations": [
         "Decorative only. No fixed per-panel plot in town_map.py. Preserve district placement limits and check the archive for dimensions."
       ],
-      "next_action": "Inspect extracted panel"
+      "next_action": "Build v0.1"
     },
     {
       "id": "H2",
@@ -1208,7 +1208,7 @@
         "approval": "APPROVED",
         "sheet_verified": true,
         "panel_sha256": "2b4d363af6f1eae9e0883a09724b40275e7bdd22ec9c6515b2e1ac9ee191ff7e",
-        "visual_inspection": false,
+        "visual_inspection": true,
         "inline_sheet_seen": true,
         "rect": [
           439,
@@ -1219,7 +1219,7 @@
         "sheet_sha256": "8a6a7c5face27b9c2c214d1116cbedc52932f6068847100f5063e5e161add24a"
       },
       "layout": null,
-      "phase": "PANEL_EXTRACTED",
+      "phase": "REFERENCE_INSPECTED",
       "owner_approval": "NO_MODEL",
       "v01": {
         "source": null,
@@ -1242,7 +1242,7 @@
       "limitations": [
         "Decorative only. No fixed per-panel plot in town_map.py. Preserve district placement limits and check the archive for dimensions."
       ],
-      "next_action": "Inspect extracted panel"
+      "next_action": "Build v0.1"
     },
     {
       "id": "H3",
@@ -1257,7 +1257,7 @@
         "approval": "APPROVED",
         "sheet_verified": true,
         "panel_sha256": "6100e459b46f6a4bee2f77c96717d660d9f3e72e3acf693a8569db39ce013ed8",
-        "visual_inspection": false,
+        "visual_inspection": true,
         "inline_sheet_seen": true,
         "rect": [
           844,
@@ -1268,7 +1268,7 @@
         "sheet_sha256": "8a6a7c5face27b9c2c214d1116cbedc52932f6068847100f5063e5e161add24a"
       },
       "layout": null,
-      "phase": "PANEL_EXTRACTED",
+      "phase": "REFERENCE_INSPECTED",
       "owner_approval": "NO_MODEL",
       "v01": {
         "source": null,
@@ -1291,7 +1291,7 @@
       "limitations": [
         "Decorative only. No fixed per-panel plot in town_map.py. Preserve district placement limits and check the archive for dimensions."
       ],
-      "next_action": "Inspect extracted panel"
+      "next_action": "Build v0.1"
     },
     {
       "id": "H5",
@@ -1306,7 +1306,7 @@
         "approval": "APPROVED",
         "sheet_verified": true,
         "panel_sha256": "d3878f876b5cf5ab47524345ac4a8ebe3f978357422a3c7bb4ccada86a997e7b",
-        "visual_inspection": false,
+        "visual_inspection": true,
         "inline_sheet_seen": true,
         "rect": [
           1709,
@@ -1317,7 +1317,7 @@
         "sheet_sha256": "8a6a7c5face27b9c2c214d1116cbedc52932f6068847100f5063e5e161add24a"
       },
       "layout": null,
-      "phase": "PANEL_EXTRACTED",
+      "phase": "REFERENCE_INSPECTED",
       "owner_approval": "NO_MODEL",
       "v01": {
         "source": null,
@@ -1340,7 +1340,7 @@
       "limitations": [
         "Decorative only. No fixed per-panel plot in town_map.py. Preserve district placement limits and check the archive for dimensions."
       ],
-      "next_action": "Inspect extracted panel"
+      "next_action": "Build v0.1"
     },
     {
       "id": "temple",
@@ -3311,7 +3311,7 @@
       "reference": {
         "sheet": "DEC-A1",
         "path": "references/DEC-A1.png",
-        "panel": "A1–A5",
+        "panel": "A1\u2013A5",
         "sha256": "d5c5fef766e07d10049bd2db68ab2bafa2048add2fbf5078a7332385d4b61430",
         "approval": "APPROVED",
         "sheet_verified": true,
@@ -3354,7 +3354,7 @@
       "reference": {
         "sheet": "DEC-A2",
         "path": "references/DEC-A2.png",
-        "panel": "A2-1–A2-5",
+        "panel": "A2-1\u2013A2-5",
         "sha256": "7cc459bb7f7e07fcf03eb2e59e772d760989e19ac9c7ac185f8744eb1beb5215",
         "approval": "APPROVED",
         "sheet_verified": true,
@@ -3397,7 +3397,7 @@
       "reference": {
         "sheet": "DEC-B",
         "path": "references/DEC-B.png",
-        "panel": "B1–B5",
+        "panel": "B1\u2013B5",
         "sha256": "97a8fc023d208e9744aa4b4a4554c4c2a26670cb34d1feb90a87d64cad248ed5",
         "approval": "APPROVED",
         "sheet_verified": true,
@@ -3440,7 +3440,7 @@
       "reference": {
         "sheet": "DEC-C",
         "path": "references/DEC-C.png",
-        "panel": "C1–C5",
+        "panel": "C1\u2013C5",
         "sha256": "e1faeec2a140351e814c0e559d558511e1563bde1e2c9fd88c88c2f383671a4b",
         "approval": "APPROVED",
         "sheet_verified": true,
@@ -3483,7 +3483,7 @@
       "reference": {
         "sheet": "DEC-D",
         "path": "references/DEC-D.png",
-        "panel": "D1–D5 except D2 for the interactive gate",
+        "panel": "D1\u2013D5 except D2 for the interactive gate",
         "sha256": "876947dd86c65f55124e006e0cd6ec24379032eccdb3912b05f87f735065f50d",
         "approval": "APPROVED",
         "sheet_verified": true,
@@ -3526,7 +3526,7 @@
       "reference": {
         "sheet": "DEC-E1",
         "path": "references/DEC-E1.png",
-        "panel": "E1–E5",
+        "panel": "E1\u2013E5",
         "sha256": "f78233d067a701e8fb4940bf8d280d9dd0016754c6e74c51e374cb3ba55e2c29",
         "approval": "APPROVED",
         "sheet_verified": true,
@@ -3569,7 +3569,7 @@
       "reference": {
         "sheet": "DEC-F",
         "path": "references/DEC-F.png",
-        "panel": "F1–F5",
+        "panel": "F1\u2013F5",
         "sha256": "5de83d9c08284c55b9cf220c7889aa7c4db289fd356ef195ec5df00159a0e6d7",
         "approval": "APPROVED",
         "sheet_verified": true,
