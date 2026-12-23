@@ -454,6 +454,23 @@ def revise_civic(id,w,d,h,front,key,cloth):
         motif(0,front-1.12,5.99,'clinic',.88)
 
 
+def anchor_framing(w,d,h,tier):
+    """EST-HB. Exposed timber uprights and light stone footings above the dock."""
+    for angle,width,yy in ((0,w,-d/2),(-pi/2,d,-w/2)):
+        with local(rot=angle):
+            for side in (-1,1):
+                u=side*(width*.152 if angle else 1.73)
+                # The Tier III stone arch covers the middle of the upper facade.
+                top=3.12 if tier==3 and not angle else h-.18
+                box(u,yy-.104,.35,.17,.164,top-.35,beam,'DockFrame')
+                box(u,yy-.112,.03,.29,.26,.61,stone,'DockFrame')
+                box(u,yy-.114,.64,.32,.28,.109,pale,'DockFrame')
+                if tier==2 and not angle:
+                    rod((side*1.13,yy-.13,h+.05),(0,yy-.13,h+1.47),.151,beam,'DockFrame')
+            if tier==2 and not angle:
+                box(0,yy-.12,h,.16,.17,1.81,beam,'DockFrame')
+
+
 def establishment(id,new,W,D,revised=False):
     k='rose' if id.startswith('golden') else id.split('_')[1]
     tier=int(id[-1])
@@ -462,6 +479,16 @@ def establishment(id,new,W,D,revised=False):
     poor=k=='2'
     m={'rose':pink,'2':oak,'3':blue if tier>1 else oak,'4':cream,'5':pale}[k]
     if tier==3 and k in ('rose','4'):m=pale
+    dock_refit=revised and pier
+    compact=dock_refit and tier==2
+    if dock_refit:
+        # Approved Harbour timber, also on the dormers and arched infill.
+        m=texture('BC8651','76422B','wood',.8)
+    if compact:
+        from houses import honey_pane
+        pane=honey_pane()
+    else:
+        pane=None
     cloth={'rose':wine,'2':red,'3':sea,'4':green,'5':plum}[k]
     key={'rose':'rose' if tier==2 else 'azure','2':'worn' if tier<3 or revised else 'green','3':'worn' if tier==1 else 'harbour','4':'rust' if tier<3 else 'green','5':'violet'}[k]
     trim=pale if fine and not poor or tier==2 and k in ('rose','4') else beam
@@ -477,6 +504,7 @@ def establishment(id,new,W,D,revised=False):
             cyl(x,-D/2+.24,.92,.19,.09,cream)
     with local(z=deck):
         body(w,d,h,m,trim)
+        if dock_refit:anchor_framing(w,d,h,tier)
         gable_roof=not fine or poor
         roof(0,0,h,w+.72,d+.72,1.93,key,0 if gable_roof else .71,gable_roof)
         if gable_roof:
@@ -487,7 +515,7 @@ def establishment(id,new,W,D,revised=False):
         if tier==3 and k=='rose':
             dome(0,0,h+.89,3.54,roofs['azure'][0])
         if tier==3 and pier:
-            arch(0,y-.52,4.27,4.38,4.34,pale,.28,blue)
+            arch(0,y-.52,4.27,4.38,4.34,pale,.28,m if dock_refit else blue)
         chimney(-a+.97,1.15,h+.48,2.13,stone if fine else ash)
         if k=='5' or tier==3:
             for x in (-2.32,2.32):dormer(x,y+.94,h+.44,key,m,1.16)
@@ -495,8 +523,11 @@ def establishment(id,new,W,D,revised=False):
             for i in (-1,0,1):
                 x=i*d*.304
                 for z in (.87,3.87):
+                    if compact:
+                        window(x,0,z+.19,.88,1.13,beam,pane=pane)
+                        continue
                     window(x,0,z,1.31,1.59,beam,tier>=2 and not pier and z>2,fine,False,not(tier==1 and k!='5' and i!=0 and z>1))
-                if trim==beam:box(x-d*.153,-.09,.11,.17,.16,h-.08,beam,'Beams')
+                if trim==beam and (not compact or i==-1):box(x-d*.153,-.09,.11,.17,.16,h-.08,beam,'Beams')
             awning(0,0,3.12,d-.19,1.02,cream if tier==1 and not fine else cloth)
             if tier>=2:balcony(0,0,3.32,d-.46,trim,.84)
             if tier==1 and not fine:
@@ -508,15 +539,22 @@ def establishment(id,new,W,D,revised=False):
         curtains(0,y-.35,Z,2.01,2.53,cloth if k!='4' else red)
         for t in (-1,1):
             box(t*a,y,.08,.28,.36,h-.04,trim,'Pillars')
-            window(t*(a-.94),y,.89,1.14,1.51,beam,False,fine)
-            window(t*(a-.94),y,3.97,1.24,1.66,beam,tier>1 and not pier,fine,False,tier>1 or k=='5')
+            if compact:
+                for z in (1.07,4.16):
+                    window(t*(a-.94),y,z,.83,1.14,beam,pane=pane)
+            else:
+                window(t*(a-.94),y,.89,1.14,1.51,beam,False,fine)
+                window(t*(a-.94),y,3.97,1.24,1.66,beam,tier>1 and not pier,fine,False,tier>1 or k=='5')
             lamp(t*1.52,y,2.34,47)
             if tier>=2:
                 column(t*1.74,y-.68,.03,3.19,trim,.18)
                 if not pier:planter(t*(a-.59),y-1.11,0,1.14,[white] if k=='4' else shades)
         if tier>=2:
             balcony(0,y,3.37,w-.32,trim,.87)
-            window(0,y,3.9,1.82,1.81,beam,False,True)
+            if compact:
+                window(0,y,4.15,1.12,1.23,beam,pane=pane)
+            else:
+                window(0,y,3.9,1.82,1.81,beam,False,True)
         elif not fine:awning(0,y,3.22,3.68,1.21,cream)
         if k=='5' or tier==3 and not pier:pediment(0,y-.72,h-.12,4.32)
         if tier<3 or poor:
@@ -596,6 +634,9 @@ initial_build=build
 
 
 def build(id,new,W,D,revised=False,signage=False):
+    if revised and id in ("brothel_3_tier_02","brothel_3_tier_03"):
+        establishment(id,new,W,D,revised=True)
+        return
     if revised and id=="brothel_2_tier_03":
         # EST-LT right. Clear the side lanterns without changing the registered plot.
         with local(.20,0):
