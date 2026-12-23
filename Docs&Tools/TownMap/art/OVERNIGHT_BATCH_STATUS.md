@@ -20,6 +20,18 @@ were checked in run 51206252129 on a020ab6, artifact 17608898783.
 
 Martin restricted the next review to M2, R3, R4 and R5, followed by a mandatory pause. The later Harbour instruction reopened H4. The Clinic approval supersedes the earlier revision request. Keep the approved triple lamp. Two additional objects (a single post lantern and wall lantern) are deferred. All 57 v0.2 designs were reviewed, with 29 approved and 28 revisions requested. The ledger records the PNG and Blender file hashes, historical decisions and all 24 deferred corrections. Original gallery labels are historical.
 
+## Broken Silk and Blue Anchor · v0.3 · PENDING_OWNER_REVIEW
+
+[Three comparisons](/workspace/Review_10/Srovnani.jpg) · [All tiers](/workspace/Review_10/Urovne.jpg) · [Interactive review](/workspace/Review_10/Velvet_Crown.html) · [Source and masters](/workspace/Velvet_Crown_10.zip)
+
+| Model | Runtime px | Local source | Changes and review points |
+|---|---|---|---|
+| [brothel_2_tier_03](/workspace/Review_10/brothel_2_tier_03.jpg) | 560 × 408 | `0760508` | Matched all roof and dormer materials to the approved Tier I and II roofs. Shifted the building 0.20 m within its fixed plot to clear the side lanterns. Sash count 14 → 14. The green upper awning remains distinct from the new roof. |
+| [brothel_3_tier_02](/workspace/Review_10/brothel_3_tier_02.jpg) | 536 × 400 | `8a892b5` | Used Harbour wood and stone footings. Reduced all eleven windows, with warm honey glazing and a rectangular upper centre sash measuring 1.12 by 1.23 m in place of the 1.82 by 1.81 m arch. Sash count 11 → 11. The balcony rail partly obscures the sills. |
+| [brothel_3_tier_03](/workspace/Review_10/brothel_3_tier_03.jpg) | 576 × 416 | `8a892b5` | Used Harbour timber for walls, dormers and the infill behind the wave emblem. Retained the original window sizes, stone colonnade, teal drapery and cupola. Sash count 13 → 13. The upper centre window remains behind the wave crest. |
+
+The three local Blender 4.5.17 LTS scenes were reopened and checked at 24 samples in Cycles CPU with AgX. The gallery compares v0.2 with v0.3 and the registered panel, with 100%, 50% and 25% runtime previews. All three designs fit their registered plots. Each includes separate owned and free overlays. The gallery also includes the approved lower tiers for comparison. Window counts measure separate sash assemblies on all sides, excluding integral fanlights. Map placement and production approval are outstanding. Pause until Martin responds. The flowering tree and both extra lamps remain deferred. The v0.2 decisions remain on their individual revision records.
+
 ## Market · Bank and Shop · v0.4 · APPROVED_WORKING_DESIGN
 
 [Two comparisons](/workspace/Review_09/Srovnani.jpg) · [Interactive review](/workspace/Review_09/Velvet_Crown.html) · [Source and masters](/workspace/Velvet_Crown_09.zip)

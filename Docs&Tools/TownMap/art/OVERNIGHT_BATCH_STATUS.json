@@ -8030,8 +8030,8 @@
           2.8
         ]
       },
-      "phase": "REVISION_REQUESTED",
-      "owner_approval": "REVISION_REQUESTED",
+      "phase": "PENDING_OWNER_REVIEW",
+      "owner_approval": "PENDING_OWNER_REVIEW",
       "v01": {
         "source": "batch/render.py",
         "render": "/workspace/staging/brothel_2_tier_03/v01/brothel_2_tier_03.png",
@@ -8153,21 +8153,102 @@
           "scope": "Working design v0.2",
           "status": "REVISION_REQUESTED",
           "evidence": "Match roof color to Broken Silk I and II."
-        }
+        },
+        "comparison": "/workspace/Review/comparisons/brothel_2_tier_03.jpg",
+        "archive": "/workspace/Velvet_Crown_Complete.zip#staging/brothel_2_tier_03/",
+        "review_point": "The upper lanterns and projecting pediment crowd the central window."
       },
-      "validation": "Verified both editable scenes in Blender 4.5.17 LTS, AgX, Cycles CPU, 8/16 samples, orthographic projection and sun, anchor, RGBA and solid bounds, texture size, zoom PNGs and SHA-256. Both v0.2 overlays passed frame, anchor and alpha bounds checks.",
-      "source_commit": "67b8f0dc8d4a0c1c6527c72486f6feeb8c97cb9b",
-      "run_id": 51211882181,
-      "artifact_id": 17612246574,
-      "expires_at": "2027-01-06T00:49:37Z",
-      "archive": "/workspace/Velvet_Crown_Complete.zip#staging/brothel_2_tier_03/",
+      "validation": "Local Blender 4.5.17 LTS saved scene reopened. Verified Cycles CPU at 24 samples, AgX, camera and sun, bounds, anchor, RGBA and three runtime sizes. Inspected full and reduced previews. Gold and blue overlays verified in the same frame and at the same anchor.",
+      "source_commit": "07605088c3b1a861caecc2dba6348f174e54e3b6",
+      "run_id": null,
+      "artifact_id": null,
+      "expires_at": null,
+      "archive": "/workspace/Velvet_Crown_10.zip#staging/brothel_2_tier_03/v03/",
       "limitations": [
-        "The upper lanterns and projecting pediment crowd the central window.",
+        "The green upper awning remains distinct from the new roof.",
         "No in-game placement or occlusion test."
       ],
-      "next_action": "Match roof color to Broken Silk I and II.",
-      "comparison": "/workspace/Review/comparisons/brothel_2_tier_03.jpg",
-      "order": 45
+      "next_action": "Wait for Martin to review v0.3. No further work on the queue until the next authorization.",
+      "comparison": "/workspace/Review_10/brothel_2_tier_03.jpg",
+      "order": 45,
+      "v03": {
+        "source": "batch/render.py",
+        "source_commit": "07605088c3b1a861caecc2dba6348f174e54e3b6",
+        "render": "/workspace/staging/brothel_2_tier_03/v03/brothel_2_tier_03.png",
+        "blend": "/workspace/staging/brothel_2_tier_03/v03/brothel_2_tier_03.blend",
+        "validation": "/workspace/staging/brothel_2_tier_03/v03/validation.json",
+        "runtime_px": [
+          560,
+          408
+        ],
+        "bytes_rgba": 913920,
+        "anchor": [
+          201.5,
+          247.35
+        ],
+        "full_px": [
+          1120,
+          816
+        ],
+        "full_anchor": [
+          403.0,
+          494.7
+        ],
+        "sha256": {
+          "aura_free.png": "ef7421aa75d48c90d71751d62491e99048092b3f7944e9b55c127334b88eff97",
+          "aura_owned.png": "ef583ce3f1e10571785f5a4f20c41bfde541624efd3c442be5bb4354d38ddee9",
+          "brothel_2_tier_03.blend": "077dfa810b0f20731da64e005c3062bb89f6501b22ad1fd45a6e17d04683c2ef",
+          "brothel_2_tier_03.json": "2e73ff8380d228329c5766adb58eb190a73d1ab0b820ef53c9ef905e2f29c0bf",
+          "brothel_2_tier_03.png": "73d268900ec4e60b6426e65363245a3b9b48c4e903725520505a86b52f4ee9c2",
+          "plot_audit.json": "98560770732b450e2e088bea8a300611604b1c8e090e6ded7f858288ded26d23",
+          "zoom_100.png": "1272685a2f36367619a97a5045270ef6554adee5559462e9bf6a8ffc766b56a2",
+          "zoom_25.png": "6b24105172c91e733a0e22df03b1597f2229d8e327b6b0eac3c7f3cea10229c9",
+          "zoom_50.png": "21915a63d46e9359bd1c7ac66c36f4417dca181324cc46e7380f5c543ab99f7d"
+        },
+        "scene_audit": "/workspace/staging/brothel_2_tier_03/v03/scene_audit.json",
+        "reopened": true,
+        "changes": "Matched all roof and dormer materials to the approved Tier I and II roofs. Shifted the building 0.20 m within its fixed plot to clear the side lanterns.",
+        "owner_approval": "PENDING_OWNER_REVIEW",
+        "samples": 24,
+        "window_audit": "/workspace/staging/brothel_2_tier_03/v03/window_audit.json",
+        "plot_audit": "/workspace/staging/brothel_2_tier_03/v03/plot_audit.json",
+        "auras": {
+          "owned": {
+            "samples": 24,
+            "bounds": [
+              55,
+              432,
+              763,
+              744
+            ],
+            "anchor_px": [
+              403.0,
+              494.7
+            ],
+            "size": [
+              1120,
+              816
+            ]
+          },
+          "free": {
+            "samples": 24,
+            "bounds": [
+              54,
+              463,
+              763,
+              744
+            ],
+            "anchor_px": [
+              403.0,
+              494.7
+            ],
+            "size": [
+              1120,
+              816
+            ]
+          }
+        }
+      }
     },
     {
       "id": "brothel_3_tier_01",
@@ -8382,8 +8463,8 @@
           2.8
         ]
       },
-      "phase": "REVISION_REQUESTED",
-      "owner_approval": "REVISION_REQUESTED",
+      "phase": "PENDING_OWNER_REVIEW",
+      "owner_approval": "PENDING_OWNER_REVIEW",
       "v01": {
         "source": "batch/render.py",
         "render": "/workspace/staging/brothel_3_tier_02/v01/brothel_3_tier_02.png",
@@ -8505,21 +8586,102 @@
           "scope": "Working design v0.2",
           "status": "REVISION_REQUESTED",
           "evidence": "Reduce blue wall saturation and window size to match the panel."
-        }
+        },
+        "comparison": "/workspace/Review/comparisons/brothel_3_tier_02.jpg",
+        "archive": "/workspace/Velvet_Crown_Complete.zip#staging/brothel_3_tier_02/",
+        "review_point": "The buoy becomes a speck at quarter scale. Rope rails need more sag."
       },
-      "validation": "Verified both editable scenes in Blender 4.5.17 LTS, AgX, Cycles CPU, 8/16 samples, orthographic projection and sun, anchor, RGBA and solid bounds, texture size, zoom PNGs and SHA-256. Both v0.2 overlays passed frame, anchor and alpha bounds checks.",
-      "source_commit": "67b8f0dc8d4a0c1c6527c72486f6feeb8c97cb9b",
-      "run_id": 51211882181,
-      "artifact_id": 17613100645,
-      "expires_at": "2027-01-06T00:50:18Z",
-      "archive": "/workspace/Velvet_Crown_Complete.zip#staging/brothel_3_tier_02/",
+      "validation": "Local Blender 4.5.17 LTS saved scene reopened. Verified Cycles CPU at 24 samples, AgX, camera and sun, bounds, anchor, RGBA and three runtime sizes. Inspected full and reduced previews. Gold and blue overlays verified in the same frame and at the same anchor.",
+      "source_commit": "8a892b5aba9d8d507f19fa9305c2ed089a6c69fd",
+      "run_id": null,
+      "artifact_id": null,
+      "expires_at": null,
+      "archive": "/workspace/Velvet_Crown_10.zip#staging/brothel_3_tier_02/v03/",
       "limitations": [
-        "The buoy becomes a speck at quarter scale. Rope rails need more sag.",
+        "The balcony rail partly obscures the sills.",
         "No in-game placement or occlusion test."
       ],
-      "next_action": "Reduce blue wall saturation and window size to match the panel.",
-      "comparison": "/workspace/Review/comparisons/brothel_3_tier_02.jpg",
-      "order": 47
+      "next_action": "Wait for Martin to review v0.3. No further work on the queue until the next authorization.",
+      "comparison": "/workspace/Review_10/brothel_3_tier_02.jpg",
+      "order": 47,
+      "v03": {
+        "source": "batch/render.py",
+        "source_commit": "8a892b5aba9d8d507f19fa9305c2ed089a6c69fd",
+        "render": "/workspace/staging/brothel_3_tier_02/v03/brothel_3_tier_02.png",
+        "blend": "/workspace/staging/brothel_3_tier_02/v03/brothel_3_tier_02.blend",
+        "validation": "/workspace/staging/brothel_3_tier_02/v03/validation.json",
+        "runtime_px": [
+          536,
+          400
+        ],
+        "bytes_rgba": 857600,
+        "anchor": [
+          200.8,
+          237.25
+        ],
+        "full_px": [
+          1072,
+          800
+        ],
+        "full_anchor": [
+          401.6,
+          474.5
+        ],
+        "sha256": {
+          "aura_free.png": "5f8f3326e3129c6f1f542f437f67c85dd62aed416f3ea4757bb23b3295b4acec",
+          "aura_owned.png": "51fbfa2dc3e7e4ee5fe6d4a8388a393d74605ec9d48f4a0b4e797180cd923aa9",
+          "brothel_3_tier_02.blend": "4f1b6dd6130824a77a88cd16895a44592594d846e1bfc3961f8f3aedbb3863cf",
+          "brothel_3_tier_02.json": "6a9571131b006e2039b0d4e336d10d878b3837bb6b320de08967d55692b83fc9",
+          "brothel_3_tier_02.png": "fe7dbe039b391e72b7c5d76727ca8c5288b9c38f1d38499969ebf7d1f3ea21dc",
+          "plot_audit.json": "863e39225e3ce915014f1e38570a79dfab47a975e0182fefc3498ea2a7d39754",
+          "zoom_100.png": "38bef42e8f9dd56749cb6a428280349873eee2ff2e38c9a6cc34fc4f52eb043e",
+          "zoom_25.png": "3488f7c54a7dd5e2bb7269bde1f29767dc7ceef4794a364ca56b28883ee8d379",
+          "zoom_50.png": "c5554908e58ca3279e35bd6cb54108581407b27a094ddb70cd87affffeeaba01"
+        },
+        "scene_audit": "/workspace/staging/brothel_3_tier_02/v03/scene_audit.json",
+        "reopened": true,
+        "changes": "Used Harbour wood and stone footings. Reduced all eleven windows, with warm honey glazing and a rectangular upper centre sash measuring 1.12 by 1.23 m in place of the 1.82 by 1.81 m arch.",
+        "owner_approval": "PENDING_OWNER_REVIEW",
+        "samples": 24,
+        "window_audit": "/workspace/staging/brothel_3_tier_02/v03/window_audit.json",
+        "plot_audit": "/workspace/staging/brothel_3_tier_02/v03/plot_audit.json",
+        "auras": {
+          "owned": {
+            "samples": 24,
+            "bounds": [
+              53,
+              402,
+              761,
+              724
+            ],
+            "anchor_px": [
+              401.6,
+              474.5
+            ],
+            "size": [
+              1072,
+              800
+            ]
+          },
+          "free": {
+            "samples": 24,
+            "bounds": [
+              53,
+              437,
+              761,
+              724
+            ],
+            "anchor_px": [
+              401.6,
+              474.5
+            ],
+            "size": [
+              1072,
+              800
+            ]
+          }
+        }
+      }
     },
     {
       "id": "brothel_3_tier_03",
@@ -8558,8 +8720,8 @@
           2.8
         ]
       },
-      "phase": "REVISION_REQUESTED",
-      "owner_approval": "REVISION_REQUESTED",
+      "phase": "PENDING_OWNER_REVIEW",
+      "owner_approval": "PENDING_OWNER_REVIEW",
       "v01": {
         "source": "batch/render.py",
         "render": "/workspace/staging/brothel_3_tier_03/v01/brothel_3_tier_03.png",
@@ -8681,21 +8843,101 @@
           "scope": "Working design v0.2",
           "status": "REVISION_REQUESTED",
           "evidence": "Reduce blue wall saturation to match the panel."
-        }
+        },
+        "comparison": "/workspace/Review/comparisons/brothel_3_tier_03.jpg",
+        "archive": "/workspace/Velvet_Crown_Complete.zip#staging/brothel_3_tier_03/",
+        "review_point": "The circular crest and small dome overlap. Check the deck edge against the quay."
       },
-      "validation": "Verified both editable scenes in Blender 4.5.17 LTS, AgX, Cycles CPU, 8/16 samples, orthographic projection and sun, anchor, RGBA and solid bounds, texture size, zoom PNGs and SHA-256. Both v0.2 overlays passed frame, anchor and alpha bounds checks.",
-      "source_commit": "67b8f0dc8d4a0c1c6527c72486f6feeb8c97cb9b",
-      "run_id": 51211882181,
-      "artifact_id": 17613100645,
-      "expires_at": "2027-01-06T00:50:18Z",
-      "archive": "/workspace/Velvet_Crown_Complete.zip#staging/brothel_3_tier_03/",
+      "validation": "Local Blender 4.5.17 LTS saved scene reopened. Verified Cycles CPU at 24 samples, AgX, camera and sun, bounds, anchor, RGBA and three runtime sizes. Inspected full and reduced previews. Gold and blue overlays verified in the same frame and at the same anchor.",
+      "source_commit": "8a892b5aba9d8d507f19fa9305c2ed089a6c69fd",
+      "run_id": null,
+      "artifact_id": null,
+      "expires_at": null,
+      "archive": "/workspace/Velvet_Crown_10.zip#staging/brothel_3_tier_03/v03/",
       "limitations": [
-        "The circular crest and small dome overlap. Check the deck edge against the quay.",
+        "The upper centre window remains behind the wave crest.",
         "No in-game placement or occlusion test."
       ],
-      "next_action": "Reduce blue wall saturation to match the panel.",
-      "comparison": "/workspace/Review/comparisons/brothel_3_tier_03.jpg",
-      "order": 48
+      "next_action": "Wait for Martin to review v0.3. No further work on the queue until the next authorization.",
+      "comparison": "/workspace/Review_10/brothel_3_tier_03.jpg",
+      "order": 48,
+      "v03": {
+        "source": "batch/render.py",
+        "source_commit": "8a892b5aba9d8d507f19fa9305c2ed089a6c69fd",
+        "render": "/workspace/staging/brothel_3_tier_03/v03/brothel_3_tier_03.png",
+        "blend": "/workspace/staging/brothel_3_tier_03/v03/brothel_3_tier_03.blend",
+        "validation": "/workspace/staging/brothel_3_tier_03/v03/validation.json",
+        "runtime_px": [
+          576,
+          416
+        ],
+        "bytes_rgba": 958464,
+        "anchor": [
+          198.95,
+          256.15
+        ],
+        "full_px": [
+          1152,
+          832
+        ],
+        "full_anchor": [
+          397.9,
+          512.3
+        ],
+        "sha256": {
+          "aura_free.png": "4cda25b5421557194a8645597129389e5ace9e1e69f0901aa350524db305317b",
+          "aura_owned.png": "c84715bd6679191263d223f51066d85621bbbd0646f01f8222ec2ba2635e738c",
+          "brothel_3_tier_03.blend": "19e82004daea54320babf22f59018df9e0cb06f89294ba7b7bf19823a7732275",
+          "brothel_3_tier_03.json": "ea40f321e54f9c8834c0f32d4a1593434391b8c3779786a631955a71bbf5c110",
+          "brothel_3_tier_03.png": "518990f770e2a4870201efb5e9f37106964c1a87eb0bee58fcea44f7707776ab",
+          "zoom_100.png": "e7031b58e449f28d8c8bde9164a814791c6ada5f90b858aca15d4938b0eb0838",
+          "zoom_25.png": "dd3e2251fbe1e5c9add1427e02b474f09e8a6f0f99e53af7dd266c4ea8086e44",
+          "zoom_50.png": "31dde83e068a0998ddfc1a46b19d2f39b79d80a705b09c1495ddc168156b6ba3"
+        },
+        "scene_audit": "/workspace/staging/brothel_3_tier_03/v03/scene_audit.json",
+        "reopened": true,
+        "changes": "Used Harbour timber for walls, dormers and the infill behind the wave emblem. Retained the original window sizes, stone colonnade, teal drapery and cupola.",
+        "owner_approval": "PENDING_OWNER_REVIEW",
+        "samples": 24,
+        "window_audit": "/workspace/staging/brothel_3_tier_03/v03/window_audit.json",
+        "plot_audit": "/workspace/staging/brothel_3_tier_03/v03/plot_audit.json",
+        "auras": {
+          "owned": {
+            "samples": 24,
+            "bounds": [
+              50,
+              451,
+              758,
+              762
+            ],
+            "anchor_px": [
+              397.9,
+              512.3
+            ],
+            "size": [
+              1152,
+              832
+            ]
+          },
+          "free": {
+            "samples": 24,
+            "bounds": [
+              50,
+              480,
+              758,
+              762
+            ],
+            "anchor_px": [
+              397.9,
+              512.3
+            ],
+            "size": [
+              1152,
+              832
+            ]
+          }
+        }
+      }
     },
     {
       "id": "brothel_4_tier_01",
@@ -10524,7 +10766,7 @@
   "gallery": "/workspace/Review/Velvet_Crown.html",
   "contact": "/workspace/Review/Contact.jpg",
   "archive_zip": "/workspace/Velvet_Crown_Complete.zip",
-  "working_revisions": 142,
+  "working_revisions": 145,
   "approved_new_assets": 53,
   "integrated_new_assets": 0,
   "approved_working_designs": [
@@ -10591,14 +10833,18 @@
     ],
     "revision": "v03",
     "gate": "Present the last three building revisions and await owner review.",
-    "status": "REVISION_REQUESTED",
+    "status": "PENDING_OWNER_REVIEW",
     "deferred_revisions": [
       "flowering_tree"
     ],
     "deferred_new_props": [
       "DEC-A2 A2-1 single post lantern",
       "DEC-A2 A2-1 wall-mounted lantern"
-    ]
+    ],
+    "tier_comparison": "/workspace/Review_10/Urovne.jpg",
+    "gallery": "/workspace/Review_10/Velvet_Crown.html",
+    "comparison": "/workspace/Review_10/Srovnani.jpg",
+    "archive": "/workspace/Velvet_Crown_10.zip"
   },
   "review_history": [
     {
