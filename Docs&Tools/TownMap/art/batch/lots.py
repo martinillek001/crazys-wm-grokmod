@@ -196,12 +196,7 @@ def fountain(x,y,s):
         ball(0,0,2.23,.164,gold)
 
 
-def build(id,new,W,D,revised=False):
-    if revised and id=="studio":
-        # Reserve a paved margin in front of the bottom step and street lamps.
-        with local(0,.84):
-            theatre_portico(W,D)
-        return
+def build(id,new,W,D):
     if 'tier' in id:establishment(id,new,W,D)
     elif id in ('town_hall','studio','clinic','bank','school','centre'):civic(id,new,W,D)
     elif id in ('prison','city_gate','arena'):fort(id,new,W,D)
