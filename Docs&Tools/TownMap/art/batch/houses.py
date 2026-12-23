@@ -243,6 +243,9 @@ def build(id,new,spaced=False):
     if id in ('R1','U1','M2','L4','H4'):
         pilot(id,new,spaced)
         return
+    if spaced and id=='R4':
+        terrace_house()
+        return
     W,D=dims[id]
     rose,upper,market,low,sea=[id.startswith(c) for c in 'RUMLH']
     key='rose' if rose else 'slate' if upper and id!='U3' or id=='M5' else 'harbour' if id in ('H1','H2') else 'worn' if id=='L2' else 'rust'
@@ -262,7 +265,10 @@ def build(id,new,spaced=False):
         else:
             gable(0,y,h-.05,w,rise,d,m)
             window(0,y,h+.12,.67,.91,beam,False,id=='R4')
-    if id in ('R5','U4','L3','H2','H5','M5','U5'):
+    if spaced and id=='R5':
+        with local(-a+.75,.96,h+.46,-pi/2):
+            dormer(0,0,0,key,m,.87)
+    elif id in ('R5','U4','L3','H2','H5','M5','U5'):
         for x in ((-1.42,1.42) if id in ('R5','U5','M5','H5') else (.68,)):
             dormer(x,y+.73,h+.54,key,m)
     chimney(-a+.76,.8,h+.47,1.82,pale if not low else ash)
@@ -272,6 +278,21 @@ def build(id,new,spaced=False):
     lamp(entry-.95,y,2.21)
     for angle,width,yy in ((0,w,y),(-pi/2,d,-a)):
         with local(rot=angle):
+            if spaced and id=='R5':
+                # Leave the projecting bay as the only upstairs feature on the front.
+                for side in (-1,1):
+                    x=side*(1.68 if angle else 1.86)
+                    window(x,yy,.98,.79,1.26,pale,False,True)
+                    if angle:
+                        window(x,yy,4.01,.71,1.04,beam,True)
+                        box(x,yy-.16,5.17,1.12,.24,.125,pale,'Lintels')
+                for edge in (-width/2+.18,width/2-.18):
+                    box(edge,yy-.072,3.28,.19,.16,2.38,pale,'Pillars')
+                if angle:
+                    for side in (-1,1):
+                        box(side*1.68,yy-.24,.06,1.54,.52,.49,pale,'Props')
+                        for i in range(6):bloom(side*1.68-.59+i*.235,yy-.34,.68,.22)
+                continue
             if spaced and id=='R3':
                 if angle:
                     for x in (-1.54,1.54):
@@ -514,3 +535,71 @@ def lion(x,y,z,m):
     for s in (-1,1):
         ball(x+.23*s,y-.29,z+1.14,.119,m,name='Carving')
         ball(x+.19*s,y-.62,z+.14,.159,m,1.74,1,'Carving')
+
+
+def terrace_house():
+    """R4. Inset gable and an open, L-shaped dining loggia on the 6 x 8 lot."""
+    width,depth=5.56,7.36
+    left,front=-width/2,-depth/2
+    x,y=.64,1.10
+    w,d=width-2*x,depth-2*y
+    face=front+2*y
+    # Inset both stories to leave a usable upper terrace and shaded lower walk.
+    box(0,0,.02,width+.49,depth+.49,.16,pale,'Stairs')
+    box(0,0,.18,width+.28,depth+.28,.08,stone,'Stairs')
+    box(x,y,.23,w,d,5.51,pink,'Walls')
+    box(x,y,5.56,w+.12,d+.12,.18,pale,'Eaves')
+    roof(x,y,5.74,w+.64,d+.61,1.73,'rose',0,True)
+    gable(x,face,5.68,w,1.73,d,cream)
+    chimney(-1.04,2.31,5.87,1.94,pale)
+    window(x,face,3.93,1.19,2.05,beam,False,True)
+    arch(x,face-.12,3.85,1.48,2.29,pale,.127,None)
+    door(x,face,.35,1.12,2.26)
+    for side in (-1,1):
+        window(x+side*1.44,face,.88,.68,1.58,beam,False,True)
+    with local(left+2*x,y,0,-pi/2):
+        window(.11,0,1.04,.81,1.36,beam,False,True)
+        window(-.25,0,4.05,.72,1.03,beam,True)
+        lamp(1.71,0,2.16,63)
+        bench(-1.12,-.39,.26)
+    box(0,0,3.43,width+.51,depth+.51,.18,pale,'Eaves')
+    box(0,0,3.61,width+.29,depth+.29,.08,stone,'Eaves')
+    for u,v,angle,span in ((0,front,0,width),(left,0,-pi/2,depth)):
+        with local(u,v,0,angle):
+            arcade(0,.26,span,2.95,3)
+            railing(0,0,3.69,span,pale,.82,True)
+            for i in range(4):
+                t=span*(i/3-.5)
+                box(t,0,.25,.437,.437,.59,pale,'Pillars')
+                box(t,0,3.67,.26,.26,.94,pale,'Pillars')
+                box(t,0,4.59,.34,.34,.1,white,'Eaves')
+            for side in (-1,1):
+                lamp(side*span/3,0,2.63,38)
+                rod((side*span/3,-.27,2.99),(side*span/3,-.27,3.42),.042,iron)
+    for side in (-1,1):
+        u=side*1.54
+        v=front+1.08
+        cyl(u,v,.26,.095,.79,beam)
+        cyl(u,v,1.05,.51,.095,oak)
+        cyl(u,v,1.15,.09,.16,pale,.13)
+        bloom(u,v,1.37,.15)
+        for k in (-1,1):
+            with local(u+.72*k,v,.26,-k*pi/2):
+                bench(0,0,0,.52)
+                box(0,0,.54,.52,.45,.074,red,'Props')
+                box(0,.16,.63,.48,.1,.36,red,'Props')
+        planter(side*2.83,front-.36,.03,.87)
+        planter(x+side*1.15,face-.39,3.69,.67)
+    # Wisteria over the open side, pink climbing roses on the far pier.
+    purple=colors('8736AA B354C1 C986E9 F0AAFE')
+    for i in range(27):
+        t=front+.23*i
+        bloom(left-.08,t,4.43,.30,[leaves[1],leaves[2]])
+        for j in range(2+round(4*(.5+.5*cos(i*1.64)))):
+            bloom(left-.27,t,4.34-.204*j,.225-.017*j,purple)
+    for i in range(10):
+        bloom(left+.19*i,front-.13,4.46-.11*sin(i),.25,purple)
+    trail(-2.87,front+.16,.85,3.45,[leaves[2]])
+    trail(2.85,front-.11,1.46,2.61)
+    for i in range(7):bloom(2.82-.22*i,front-.11,3.77-.22*cos(i*.66),.29)
+    planter(left-.38,1.82,.02,.99)

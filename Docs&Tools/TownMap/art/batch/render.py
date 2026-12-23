@@ -5,7 +5,7 @@ here = Path(__file__).resolve().parent
 sys.path[:0] = [str(here),str(here.parents[1]/"blender")]
 asset, rev, dest = sys.argv[sys.argv.index('--')+1:]
 out=Path(dest).resolve()/asset/rev
-if out.is_relative_to(here.parents[3]) or not (rev in ('v01','v02') or rev=='v03' and asset in ('M2','R3')):
+if out.is_relative_to(here.parents[3]) or not (rev in ('v01','v02') or rev=='v03' and asset in ('M2','R3','R4','R5')):
     raise ValueError("Use external staging and a supported asset revision")
 ledger=json.loads((here.parent/'OVERNIGHT_BATCH_STATUS.json').read_text())
 row=next(a for a in ledger['assets'] if a['id']==asset)
