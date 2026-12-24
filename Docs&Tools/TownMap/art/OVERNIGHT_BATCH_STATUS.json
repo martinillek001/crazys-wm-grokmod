@@ -13430,17 +13430,17 @@
         "approval": "APPROVED",
         "sheet_verified": true,
         "panel_sha256": null,
-        "visual_inspection": false,
+        "visual_inspection": true,
         "inline_sheet_seen": true
       },
       "layout": null,
-      "phase": "SET_INVENTORY",
-      "owner_approval": "NO_MODEL",
+      "phase": "DESIGN_REVIEW",
+      "owner_approval": "PENDING_OWNER_REVIEW",
       "v01": {
-        "source": null,
-        "render": null,
-        "blend": null,
-        "critique": null
+        "source": "harbour/v01/port.py",
+        "render": "harbour/v01/full/",
+        "blend": "harbour/v01/full/",
+        "critique": "Thin rigging softens at small zoom. The trading ship is oriented for a berth."
       },
       "v02": {
         "source": null,
@@ -13448,16 +13448,18 @@
         "blend": null,
         "changes": null
       },
-      "validation": null,
-      "source_commit": null,
-      "run_id": null,
-      "artifact_id": null,
-      "expires_at": null,
-      "archive": null,
+      "validation": "harbour/v01/validation.json",
+      "source_commit": "ec4a1b791985ef7feb8906d83475ac7a2f1b522b",
+      "run_id": 51678493620,
+      "artifact_id": 17806002852,
+      "expires_at": "2026-12-31T22:30:04Z",
+      "archive": "harbour/v01",
       "limitations": [
-        "Sheet verified. Only the three standalone pilots are included here."
+        "16-sample previews only. No live placement. Crane and cargo positions illustrative."
       ],
-      "next_action": "Inventory only. Remaining individual decorations are outside the building and pilot batch."
+      "next_action": "Review C1 through C5 before production.",
+      "panel_record": "harbour/v01/panels.json",
+      "artifacts": "harbour/v01/run.json"
     },
     {
       "id": "DEC-D",

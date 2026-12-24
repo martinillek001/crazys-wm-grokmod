@@ -1,0 +1,27 @@
+{
+  "C1": {
+    "samples": 16,
+    "external_paths": [],
+    "objects": 75
+  },
+  "C2": {
+    "samples": 16,
+    "external_paths": [],
+    "objects": 47
+  },
+  "C3": {
+    "samples": 16,
+    "external_paths": [],
+    "objects": 64
+  },
+  "C4": {
+    "samples": 16,
+    "external_paths": [],
+    "objects": 21
+  },
+  "C5": {
+    "samples": 16,
+    "external_paths": [],
+    "objects": 96
+  }
+}
