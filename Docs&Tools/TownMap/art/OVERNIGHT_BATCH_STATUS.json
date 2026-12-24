@@ -13056,9 +13056,9 @@
       "expires_at": null,
       "archive": "/workspace/Velvet_Crown_Complete.zip#staging/flowering_tree/",
       "limitations": [
-        "Production renders await review. No game placement."
+        "Map placement is illustrative only."
       ],
-      "next_action": "Wait for production approval before advancing to city decorations.",
+      "next_action": "Ready for future map placement.",
       "test_plot_m": null,
       "comparison": "/workspace/Review/comparisons/flowering_tree.jpg",
       "order": 56,
@@ -13080,7 +13080,7 @@
       },
       "vegetation_production": {
         "path": "vegetation/production01",
-        "owner_approval": "PENDING_OWNER_REVIEW",
+        "owner_approval": "APPROVED_PRODUCTION",
         "source_commit": "83a4ebb1ccb5e2ad33f312d418d3254d1dcef795",
         "run_id": 51627652707,
         "artifacts": "vegetation/production01/run.json",
@@ -13089,7 +13089,8 @@
           "E2"
         ],
         "validation": "vegetation/production01/validation.json",
-        "checksums": "vegetation/production01/SHA256SUMS.txt"
+        "checksums": "vegetation/production01/SHA256SUMS.txt",
+        "reviewed_commit": "b7005fc23b30c49acae11f3742069e2f1375b846"
       }
     },
     {
@@ -13458,9 +13459,9 @@
       "expires_at": null,
       "archive": null,
       "limitations": [
-        "Production renders await review. No game placement."
+        "Map placement is illustrative only."
       ],
-      "next_action": "Wait for production approval before advancing to city decorations.",
+      "next_action": "Ready for future map placement.",
       "vegetation_review": {
         "path": "vegetation/v01",
         "panels": [
@@ -13477,7 +13478,7 @@
       },
       "vegetation_production": {
         "path": "vegetation/production01",
-        "owner_approval": "PENDING_OWNER_REVIEW",
+        "owner_approval": "APPROVED_PRODUCTION",
         "source_commit": "83a4ebb1ccb5e2ad33f312d418d3254d1dcef795",
         "run_id": 51627652707,
         "artifacts": "vegetation/production01/run.json",
@@ -13490,7 +13491,8 @@
           "E5"
         ],
         "validation": "vegetation/production01/validation.json",
-        "checksums": "vegetation/production01/SHA256SUMS.txt"
+        "checksums": "vegetation/production01/SHA256SUMS.txt",
+        "reviewed_commit": "b7005fc23b30c49acae11f3742069e2f1375b846"
       }
     },
     {

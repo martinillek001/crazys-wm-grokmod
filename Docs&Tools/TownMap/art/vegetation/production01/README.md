@@ -1,6 +1,6 @@
 # Velvet Crown · Vegetation production 01
 
-Pending owner review. The [approved designs](../v01) were rendered with 64 fixed samples in Blender 4.5.17 LTS using Cycles. See [the workflow run](https://github.com/martinillek001/crazys-wm-grokmod/actions/runs/51627652707) and run.json for provenance. No game files changed. The gallery illustrates scale on sample terrain.
+The owner approved all five production renders from b7005fc. The embedded scene status records the original export stage. The [approved designs](../v01) were rendered with 64 fixed samples in Blender 4.5.17 LTS using Cycles. See [the workflow run](https://github.com/martinillek001/crazys-wm-grokmod/actions/runs/51627652707) and run.json for provenance. No game files changed. The gallery illustrates scale on sample terrain.
 
 | ID | Model |
 |---|---|

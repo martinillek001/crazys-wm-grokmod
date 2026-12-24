@@ -114,4 +114,4 @@ The owner requested smaller classical motifs and more surface detail after [stud
 
 ### Vegetation production 01
 
-[Run 51627652707](https://github.com/martinillek001/crazys-wm-grokmod/actions/runs/51627652707) rendered the approved E1–E5 designs at 64 fixed Cycles samples. [Full scenes, runtime sprites and validation](vegetation/production01) await owner review. Terrain placements illustrate scale only. No game changes.
+[Run 51627652707](https://github.com/martinillek001/crazys-wm-grokmod/actions/runs/51627652707) rendered the approved E1–E5 designs at 64 fixed Cycles samples. [Full scenes, runtime sprites and validation](vegetation/production01) were approved by the owner. Terrain placements illustrate scale only. No game changes.
