@@ -13224,17 +13224,17 @@
         "approval": "APPROVED",
         "sheet_verified": true,
         "panel_sha256": null,
-        "visual_inspection": false,
+        "visual_inspection": true,
         "inline_sheet_seen": true
       },
       "layout": null,
-      "phase": "SET_INVENTORY",
-      "owner_approval": "NO_MODEL",
+      "phase": "DESIGN_REVIEW",
+      "owner_approval": "PARTIAL",
       "v01": {
-        "source": null,
-        "render": null,
-        "blend": null,
-        "critique": null
+        "source": "decorations/v01/carve.py",
+        "render": "decorations/v01/full/",
+        "blend": "decorations/v01/full/",
+        "critique": "Fine sculptural details soften at runtime scale. A1 is the existing fountain v0.2."
       },
       "v02": {
         "source": null,
@@ -13242,16 +13242,18 @@
         "blend": null,
         "changes": null
       },
-      "validation": null,
-      "source_commit": null,
-      "run_id": null,
+      "validation": "decorations/v01/validation.json",
+      "source_commit": "3c6bf7d5c061306f19558b53b0cb5adb3def68fe",
+      "run_id": 51654850979,
       "artifact_id": null,
       "expires_at": null,
-      "archive": null,
+      "archive": "decorations/v01",
       "limitations": [
-        "Sheet verified. Only the three standalone pilots are included here."
+        "16-sample previews only. No game placement."
       ],
-      "next_action": "Inventory only. Remaining individual decorations are outside the building and pilot batch."
+      "next_action": "Review A2 through A5. A1 retains its earlier approval.",
+      "panel_record": "decorations/v01/panels.json",
+      "artifacts": "decorations/v01/run.json"
     },
     {
       "id": "DEC-A2",

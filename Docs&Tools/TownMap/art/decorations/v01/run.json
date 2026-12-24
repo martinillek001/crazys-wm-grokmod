@@ -1,0 +1,30 @@
+{
+  "run": 51654850979,
+  "commit": "3c6bf7d5c061306f19558b53b0cb5adb3def68fe",
+  "artifacts": [
+    {
+      "id": 17796620791,
+      "name": "ornament16-A2",
+      "digest": "sha256:e3f2428e2b5203dfbbb71061af69998f7d99614fe8a345701e4f89f30c2c455e",
+      "expires_at": "2026-12-31T19:41:50Z"
+    },
+    {
+      "id": 17796620770,
+      "name": "ornament16-A3",
+      "digest": "sha256:c4ba049eb89131b971df98744de6a1306185a5de5d0f4757b10741396b5103e2",
+      "expires_at": "2026-12-31T19:41:46Z"
+    },
+    {
+      "id": 17795647464,
+      "name": "ornament16-A4",
+      "digest": "sha256:d0954022c860d737056df56692d0e97f31f614ca0ccd697fa4179e4a85139a6c",
+      "expires_at": "2026-12-31T19:41:58Z"
+    },
+    {
+      "id": 17795383921,
+      "name": "ornament16-A5",
+      "digest": "sha256:64365cdcd47171bf4f2f2841fa8a76a5ab26334faa28927187f272341c37d580",
+      "expires_at": "2026-12-31T19:41:43Z"
+    }
+  ]
+}

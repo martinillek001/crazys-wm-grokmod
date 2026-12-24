@@ -1,0 +1,27 @@
+{
+  "A1": {
+    "samples": 16,
+    "external_paths": [],
+    "objects": 11
+  },
+  "A2": {
+    "samples": 16,
+    "external_paths": [],
+    "objects": 30
+  },
+  "A3": {
+    "samples": 16,
+    "external_paths": [],
+    "objects": 30
+  },
+  "A4": {
+    "samples": 16,
+    "external_paths": [],
+    "objects": 41
+  },
+  "A5": {
+    "samples": 16,
+    "external_paths": [],
+    "objects": 42
+  }
+}
