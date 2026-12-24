@@ -9,4 +9,4 @@
 
 For editable scenes, Blender 4.5.17 LTS is sufficient. The [technical workflow](WORKFLOW.md), [design scripts](batch), [production scripts](production) and [shared Blender library](../blender) cover the project pipeline. Historical paths in the ledger refer to the original build workspace. The asset catalog provides portable paths. The original reference archive is separate.
 
-The approved collection contains 22 final renders. The remaining [34 renders](review/production_05) await approval. Map integration is pending.
+The approved collection contains all 56 final building renders, including [series 05](review/production_05). Map integration is pending.

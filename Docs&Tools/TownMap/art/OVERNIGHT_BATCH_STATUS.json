@@ -3,7 +3,7 @@
   "branch": "art/town-redesign",
   "inspected_head": "52e27aa9ed9fd6a2c7bcf13a9055cc1817f59eb2",
   "authorization": "OVERNIGHT_AUTHORIZATION.md",
-  "status": "OWNER_REVIEW_IN_PROGRESS",
+  "status": "BUILDING_PRODUCTION_APPROVED",
   "building_queue": [
     "R1",
     "U1",
@@ -4508,7 +4508,7 @@
         "No in-game placement or occlusion test.",
         "Decorative archetype footprint only. No fixed per-panel plot or gameplay function."
       ],
-      "next_action": "Await owner decision on production 05. Preserve the approved design.",
+      "next_action": "Preserve approved production files. Placement and integration require separate authorization.",
       "test_plot_m": [
         0,
         0,
@@ -4563,7 +4563,7 @@
       },
       "production": {
         "batch": 5,
-        "status": "PRODUCTION_CANDIDATE_REVIEW_REQUIRED",
+        "status": "APPROVED_PRODUCTION",
         "revision": "v03",
         "source": "0ae0b0815f86b606a317e2e9c6f26880d1323bd2",
         "samples": 64,
@@ -4600,7 +4600,16 @@
           "zoom_50.png": "7a027ce4293c07b1a036bbf16a39e76fb9d39173780cb0e860c9a3c8086016ef"
         },
         "integrated": false,
-        "ownership_auras": false
+        "ownership_auras": false,
+        "decision": {
+          "owner": "Martin",
+          "date": "2026-12-24",
+          "recorded_utc": "2026-12-24T08:50:23.694591+00:00",
+          "scope": "All 34 production renders in series 05",
+          "status": "APPROVED_PRODUCTION",
+          "evidence": "Martin approved all completed renders in chat.",
+          "review_commit": "90ccb6b5f8124014d0e062b683a7095b39d18cde"
+        }
       }
     },
     {
@@ -4725,7 +4734,7 @@
         "No in-game placement or occlusion test.",
         "Decorative archetype footprint only. No fixed per-panel plot or gameplay function."
       ],
-      "next_action": "Await owner decision on production 05. Preserve the approved design.",
+      "next_action": "Preserve approved production files. Placement and integration require separate authorization.",
       "test_plot_m": [
         0,
         0,
@@ -4736,7 +4745,7 @@
       "order": 22,
       "production": {
         "batch": 5,
-        "status": "PRODUCTION_CANDIDATE_REVIEW_REQUIRED",
+        "status": "APPROVED_PRODUCTION",
         "revision": "v02",
         "source": "0ae0b0815f86b606a317e2e9c6f26880d1323bd2",
         "samples": 64,
@@ -4773,7 +4782,16 @@
           "zoom_50.png": "c2f5ca49142e48e1586cde1060f991d4a1cba8d22c977a78a582ac6198f8a2d0"
         },
         "integrated": false,
-        "ownership_auras": false
+        "ownership_auras": false,
+        "decision": {
+          "owner": "Martin",
+          "date": "2026-12-24",
+          "recorded_utc": "2026-12-24T08:50:23.694591+00:00",
+          "scope": "All 34 production renders in series 05",
+          "status": "APPROVED_PRODUCTION",
+          "evidence": "Martin approved all completed renders in chat.",
+          "review_commit": "90ccb6b5f8124014d0e062b683a7095b39d18cde"
+        }
       }
     },
     {
@@ -4901,7 +4919,7 @@
         "No in-game placement or occlusion test.",
         "Decorative archetype footprint only. No fixed per-panel plot or gameplay function."
       ],
-      "next_action": "Await owner decision on production 05. Preserve the approved design.",
+      "next_action": "Preserve approved production files. Placement and integration require separate authorization.",
       "test_plot_m": [
         0,
         0,
@@ -4956,7 +4974,7 @@
       },
       "production": {
         "batch": 5,
-        "status": "PRODUCTION_CANDIDATE_REVIEW_REQUIRED",
+        "status": "APPROVED_PRODUCTION",
         "revision": "v03",
         "source": "0ae0b0815f86b606a317e2e9c6f26880d1323bd2",
         "samples": 64,
@@ -4993,7 +5011,16 @@
           "zoom_50.png": "c71b7bd8f0b58870cb29644aaec4df19418e39e755d24723c8aae604aa30aeb6"
         },
         "integrated": false,
-        "ownership_auras": false
+        "ownership_auras": false,
+        "decision": {
+          "owner": "Martin",
+          "date": "2026-12-24",
+          "recorded_utc": "2026-12-24T08:50:23.694591+00:00",
+          "scope": "All 34 production renders in series 05",
+          "status": "APPROVED_PRODUCTION",
+          "evidence": "Martin approved all completed renders in chat.",
+          "review_commit": "90ccb6b5f8124014d0e062b683a7095b39d18cde"
+        }
       }
     },
     {
@@ -5121,7 +5148,7 @@
         "No in-game placement or occlusion test.",
         "Decorative archetype footprint only. No fixed per-panel plot or gameplay function."
       ],
-      "next_action": "Await owner decision on production 05. Preserve the approved design.",
+      "next_action": "Preserve approved production files. Placement and integration require separate authorization.",
       "test_plot_m": [
         0,
         0,
@@ -5177,7 +5204,7 @@
       },
       "production": {
         "batch": 5,
-        "status": "PRODUCTION_CANDIDATE_REVIEW_REQUIRED",
+        "status": "APPROVED_PRODUCTION",
         "revision": "v03",
         "source": "0ae0b0815f86b606a317e2e9c6f26880d1323bd2",
         "samples": 64,
@@ -5214,7 +5241,16 @@
           "zoom_50.png": "35f544d20e1ddb45b23ee4f742e01bda6984000b3f465798bef9e155e0d75c9a"
         },
         "integrated": false,
-        "ownership_auras": false
+        "ownership_auras": false,
+        "decision": {
+          "owner": "Martin",
+          "date": "2026-12-24",
+          "recorded_utc": "2026-12-24T08:50:23.694591+00:00",
+          "scope": "All 34 production renders in series 05",
+          "status": "APPROVED_PRODUCTION",
+          "evidence": "Martin approved all completed renders in chat.",
+          "review_commit": "90ccb6b5f8124014d0e062b683a7095b39d18cde"
+        }
       }
     },
     {
@@ -5342,7 +5378,7 @@
         "No in-game placement or occlusion test.",
         "Decorative archetype footprint only. No fixed per-panel plot or gameplay function."
       ],
-      "next_action": "Await owner decision on production 05. Preserve the approved design.",
+      "next_action": "Preserve approved production files. Placement and integration require separate authorization.",
       "test_plot_m": [
         0,
         0,
@@ -5398,7 +5434,7 @@
       },
       "production": {
         "batch": 5,
-        "status": "PRODUCTION_CANDIDATE_REVIEW_REQUIRED",
+        "status": "APPROVED_PRODUCTION",
         "revision": "v03",
         "source": "0ae0b0815f86b606a317e2e9c6f26880d1323bd2",
         "samples": 64,
@@ -5435,7 +5471,16 @@
           "zoom_50.png": "0fc447c4ab76db2fdddc877c5300788d74d5254daafbb9d8e4553982341a1de9"
         },
         "integrated": false,
-        "ownership_auras": false
+        "ownership_auras": false,
+        "decision": {
+          "owner": "Martin",
+          "date": "2026-12-24",
+          "recorded_utc": "2026-12-24T08:50:23.694591+00:00",
+          "scope": "All 34 production renders in series 05",
+          "status": "APPROVED_PRODUCTION",
+          "evidence": "Martin approved all completed renders in chat.",
+          "review_commit": "90ccb6b5f8124014d0e062b683a7095b39d18cde"
+        }
       }
     },
     {
@@ -5563,7 +5608,7 @@
         "No in-game placement or occlusion test.",
         "Decorative archetype footprint only. No fixed per-panel plot or gameplay function."
       ],
-      "next_action": "Await owner decision on production 05. Preserve the approved design.",
+      "next_action": "Preserve approved production files. Placement and integration require separate authorization.",
       "test_plot_m": [
         0,
         0,
@@ -5619,7 +5664,7 @@
       },
       "production": {
         "batch": 5,
-        "status": "PRODUCTION_CANDIDATE_REVIEW_REQUIRED",
+        "status": "APPROVED_PRODUCTION",
         "revision": "v03",
         "source": "0ae0b0815f86b606a317e2e9c6f26880d1323bd2",
         "samples": 64,
@@ -5656,7 +5701,16 @@
           "zoom_50.png": "c252dc9c6d21ed1aede8d33f6b5a187ae6439e6003102cc466c678593c9aef70"
         },
         "integrated": false,
-        "ownership_auras": false
+        "ownership_auras": false,
+        "decision": {
+          "owner": "Martin",
+          "date": "2026-12-24",
+          "recorded_utc": "2026-12-24T08:50:23.694591+00:00",
+          "scope": "All 34 production renders in series 05",
+          "status": "APPROVED_PRODUCTION",
+          "evidence": "Martin approved all completed renders in chat.",
+          "review_commit": "90ccb6b5f8124014d0e062b683a7095b39d18cde"
+        }
       }
     },
     {
@@ -5861,12 +5915,12 @@
         "The dome is prominent, but the gold emblem is hard to parse from afar.",
         "No in-game placement or occlusion test."
       ],
-      "next_action": "Await owner decision on production 05. Preserve the approved design.",
+      "next_action": "Preserve approved production files. Placement and integration require separate authorization.",
       "comparison": "/workspace/Review/comparisons/town_hall.jpg",
       "order": 27,
       "production": {
         "batch": 5,
-        "status": "PRODUCTION_CANDIDATE_REVIEW_REQUIRED",
+        "status": "APPROVED_PRODUCTION",
         "revision": "v02",
         "source": "0ae0b0815f86b606a317e2e9c6f26880d1323bd2",
         "samples": 64,
@@ -5903,7 +5957,16 @@
           "zoom_50.png": "dc17a7589dd696231fe3495ce1eb4e8a5bd30d2fc9147dfe82a4732f708cf561"
         },
         "integrated": false,
-        "ownership_auras": false
+        "ownership_auras": false,
+        "decision": {
+          "owner": "Martin",
+          "date": "2026-12-24",
+          "recorded_utc": "2026-12-24T08:50:23.694591+00:00",
+          "scope": "All 34 production renders in series 05",
+          "status": "APPROVED_PRODUCTION",
+          "evidence": "Martin approved all completed renders in chat.",
+          "review_commit": "90ccb6b5f8124014d0e062b683a7095b39d18cde"
+        }
       }
     },
     {
@@ -6087,12 +6150,12 @@
         "The crosses lose contrast against the roof at quarter scale.",
         "No in-game placement or occlusion test."
       ],
-      "next_action": "Await owner decision on production 05. Preserve the approved design.",
+      "next_action": "Preserve approved production files. Placement and integration require separate authorization.",
       "comparison": "/workspace/Review/comparisons/clinic.jpg",
       "order": 28,
       "production": {
         "batch": 5,
-        "status": "PRODUCTION_CANDIDATE_REVIEW_REQUIRED",
+        "status": "APPROVED_PRODUCTION",
         "revision": "v02",
         "source": "0ae0b0815f86b606a317e2e9c6f26880d1323bd2",
         "samples": 64,
@@ -6133,7 +6196,16 @@
           "zoom_50.png": "ece50a77fe6ea83280ff082906fa9f59f7169407e0f0f09e4eed72f4b59097c8"
         },
         "integrated": false,
-        "ownership_auras": true
+        "ownership_auras": true,
+        "decision": {
+          "owner": "Martin",
+          "date": "2026-12-24",
+          "recorded_utc": "2026-12-24T08:50:23.694591+00:00",
+          "scope": "All 34 production renders in series 05",
+          "status": "APPROVED_PRODUCTION",
+          "evidence": "Martin approved all completed renders in chat.",
+          "review_commit": "90ccb6b5f8124014d0e062b683a7095b39d18cde"
+        }
       }
     },
     {
@@ -6311,7 +6383,7 @@
         "At quarter scale the expressions on the masks are difficult to distinguish.",
         "No in-game placement or occlusion test."
       ],
-      "next_action": "Await owner decision on production 05. Preserve the approved design.",
+      "next_action": "Preserve approved production files. Placement and integration require separate authorization.",
       "comparison": "/workspace/Review_07/studio.jpg",
       "order": 29,
       "v03": {
@@ -6400,7 +6472,7 @@
       },
       "production": {
         "batch": 5,
-        "status": "PRODUCTION_CANDIDATE_REVIEW_REQUIRED",
+        "status": "APPROVED_PRODUCTION",
         "revision": "v03",
         "source": "0ae0b0815f86b606a317e2e9c6f26880d1323bd2",
         "samples": 64,
@@ -6441,7 +6513,16 @@
           "zoom_50.png": "69e71d3f52cf28b782580794564acdd290008544398636d1908152710403ddbe"
         },
         "integrated": false,
-        "ownership_auras": true
+        "ownership_auras": true,
+        "decision": {
+          "owner": "Martin",
+          "date": "2026-12-24",
+          "recorded_utc": "2026-12-24T08:50:23.694591+00:00",
+          "scope": "All 34 production renders in series 05",
+          "status": "APPROVED_PRODUCTION",
+          "evidence": "Martin approved all completed renders in chat.",
+          "review_commit": "90ccb6b5f8124014d0e062b683a7095b39d18cde"
+        }
       }
     },
     {
@@ -6581,7 +6662,7 @@
         "The far front standard is partly behind the column at this angle.",
         "No in-game placement or occlusion test."
       ],
-      "next_action": "Await owner decision on production 05. Preserve the approved design.",
+      "next_action": "Preserve approved production files. Placement and integration require separate authorization.",
       "comparison": "/workspace/Review_09/bank.jpg",
       "order": 30,
       "v03": {
@@ -6682,7 +6763,7 @@
       },
       "production": {
         "batch": 5,
-        "status": "PRODUCTION_CANDIDATE_REVIEW_REQUIRED",
+        "status": "APPROVED_PRODUCTION",
         "revision": "v04",
         "source": "0ae0b0815f86b606a317e2e9c6f26880d1323bd2",
         "samples": 64,
@@ -6719,7 +6800,16 @@
           "zoom_50.png": "aae7fd0e0d47c8904a124370ba3293e1988b5886a6004a7e8d608f05c3095f72"
         },
         "integrated": false,
-        "ownership_auras": false
+        "ownership_auras": false,
+        "decision": {
+          "owner": "Martin",
+          "date": "2026-12-24",
+          "recorded_utc": "2026-12-24T08:50:23.694591+00:00",
+          "scope": "All 34 production renders in series 05",
+          "status": "APPROVED_PRODUCTION",
+          "evidence": "Martin approved all completed renders in chat.",
+          "review_commit": "90ccb6b5f8124014d0e062b683a7095b39d18cde"
+        }
       }
     },
     {
@@ -6894,12 +6984,12 @@
         "The ring reads clearly. Banners overlap near the entry and the top colonnade is thin.",
         "No in-game placement or occlusion test."
       ],
-      "next_action": "Await owner decision on production 05. Preserve the approved design.",
+      "next_action": "Preserve approved production files. Placement and integration require separate authorization.",
       "comparison": "/workspace/Review/comparisons/arena.jpg",
       "order": 31,
       "production": {
         "batch": 5,
-        "status": "PRODUCTION_CANDIDATE_REVIEW_REQUIRED",
+        "status": "APPROVED_PRODUCTION",
         "revision": "v02",
         "source": "0ae0b0815f86b606a317e2e9c6f26880d1323bd2",
         "samples": 64,
@@ -6940,7 +7030,16 @@
           "zoom_50.png": "dfce6a5b52fb22b11f67f735061de16fc989976cc00d69b2b906996c450ceec1"
         },
         "integrated": false,
-        "ownership_auras": true
+        "ownership_auras": true,
+        "decision": {
+          "owner": "Martin",
+          "date": "2026-12-24",
+          "recorded_utc": "2026-12-24T08:50:23.694591+00:00",
+          "scope": "All 34 production renders in series 05",
+          "status": "APPROVED_PRODUCTION",
+          "evidence": "Martin approved all completed renders in chat.",
+          "review_commit": "90ccb6b5f8124014d0e062b683a7095b39d18cde"
+        }
       }
     },
     {
@@ -7115,12 +7214,12 @@
         "The flowering arcade is distinct but the small figures and crest are hard to read.",
         "No in-game placement or occlusion test."
       ],
-      "next_action": "Await owner decision on production 05. Preserve the approved design.",
+      "next_action": "Preserve approved production files. Placement and integration require separate authorization.",
       "comparison": "/workspace/Review/comparisons/school.jpg",
       "order": 32,
       "production": {
         "batch": 5,
-        "status": "PRODUCTION_CANDIDATE_REVIEW_REQUIRED",
+        "status": "APPROVED_PRODUCTION",
         "revision": "v02",
         "source": "0ae0b0815f86b606a317e2e9c6f26880d1323bd2",
         "samples": 64,
@@ -7161,7 +7260,16 @@
           "zoom_50.png": "06d22d46dac385f80b4a29fb54787e2dbafcbf95145fdd31822323e28a58f777"
         },
         "integrated": false,
-        "ownership_auras": true
+        "ownership_auras": true,
+        "decision": {
+          "owner": "Martin",
+          "date": "2026-12-24",
+          "recorded_utc": "2026-12-24T08:50:23.694591+00:00",
+          "scope": "All 34 production renders in series 05",
+          "status": "APPROVED_PRODUCTION",
+          "evidence": "Martin approved all completed renders in chat.",
+          "review_commit": "90ccb6b5f8124014d0e062b683a7095b39d18cde"
+        }
       }
     },
     {
@@ -7301,7 +7409,7 @@
         "The small gate shield replaces the blue flag and still needs owner review.",
         "No in-game placement or occlusion test."
       ],
-      "next_action": "Await owner decision on production 05. Preserve the approved design.",
+      "next_action": "Preserve approved production files. Placement and integration require separate authorization.",
       "comparison": "/workspace/Review_08/player_house.jpg",
       "order": 33,
       "v03": {
@@ -7353,7 +7461,7 @@
       },
       "production": {
         "batch": 5,
-        "status": "PRODUCTION_CANDIDATE_REVIEW_REQUIRED",
+        "status": "APPROVED_PRODUCTION",
         "revision": "v03",
         "source": "0ae0b0815f86b606a317e2e9c6f26880d1323bd2",
         "samples": 64,
@@ -7390,7 +7498,16 @@
           "zoom_50.png": "578522441b019c69e19e11897aa71c1b8c3a9c81d9fde54218ad8b562a5c48e6"
         },
         "integrated": false,
-        "ownership_auras": false
+        "ownership_auras": false,
+        "decision": {
+          "owner": "Martin",
+          "date": "2026-12-24",
+          "recorded_utc": "2026-12-24T08:50:23.694591+00:00",
+          "scope": "All 34 production renders in series 05",
+          "status": "APPROVED_PRODUCTION",
+          "evidence": "Martin approved all completed renders in chat.",
+          "review_commit": "90ccb6b5f8124014d0e062b683a7095b39d18cde"
+        }
       }
     },
     {
@@ -7530,7 +7647,7 @@
         "The new banner overlaps a short section of the striped awning.",
         "No in-game placement or occlusion test."
       ],
-      "next_action": "Await owner decision on production 05. Preserve the approved design.",
+      "next_action": "Preserve approved production files. Placement and integration require separate authorization.",
       "comparison": "/workspace/Review_09/shop.jpg",
       "order": 34,
       "v03": {
@@ -7631,7 +7748,7 @@
       },
       "production": {
         "batch": 5,
-        "status": "PRODUCTION_CANDIDATE_REVIEW_REQUIRED",
+        "status": "APPROVED_PRODUCTION",
         "revision": "v04",
         "source": "0ae0b0815f86b606a317e2e9c6f26880d1323bd2",
         "samples": 64,
@@ -7668,7 +7785,16 @@
           "zoom_50.png": "7f6b8901376fadcfd7ca2dbd154b1e33006330a3c30eae68a4649824ecdaad66"
         },
         "integrated": false,
-        "ownership_auras": false
+        "ownership_auras": false,
+        "decision": {
+          "owner": "Martin",
+          "date": "2026-12-24",
+          "recorded_utc": "2026-12-24T08:50:23.694591+00:00",
+          "scope": "All 34 production renders in series 05",
+          "status": "APPROVED_PRODUCTION",
+          "evidence": "Martin approved all completed renders in chat.",
+          "review_commit": "90ccb6b5f8124014d0e062b683a7095b39d18cde"
+        }
       }
     },
     {
@@ -7843,12 +7969,12 @@
         "The forge still dominates. Individual swords disappear at small sizes.",
         "No in-game placement or occlusion test."
       ],
-      "next_action": "Await owner decision on production 05. Preserve the approved design.",
+      "next_action": "Preserve approved production files. Placement and integration require separate authorization.",
       "comparison": "/workspace/Review/comparisons/workshop.jpg",
       "order": 35,
       "production": {
         "batch": 5,
-        "status": "PRODUCTION_CANDIDATE_REVIEW_REQUIRED",
+        "status": "APPROVED_PRODUCTION",
         "revision": "v02",
         "source": "0ae0b0815f86b606a317e2e9c6f26880d1323bd2",
         "samples": 64,
@@ -7889,7 +8015,16 @@
           "zoom_50.png": "dcec656880ad1615a8a650a9ba87de0b60c04af1c63b5828026875a2b8149873"
         },
         "integrated": false,
-        "ownership_auras": true
+        "ownership_auras": true,
+        "decision": {
+          "owner": "Martin",
+          "date": "2026-12-24",
+          "recorded_utc": "2026-12-24T08:50:23.694591+00:00",
+          "scope": "All 34 production renders in series 05",
+          "status": "APPROVED_PRODUCTION",
+          "evidence": "Martin approved all completed renders in chat.",
+          "review_commit": "90ccb6b5f8124014d0e062b683a7095b39d18cde"
+        }
       }
     },
     {
@@ -8026,12 +8161,12 @@
         "Bar spacing is fine and the conical watch roofs look plain.",
         "No in-game placement or occlusion test."
       ],
-      "next_action": "Await owner decision on production 05. Preserve the approved design.",
+      "next_action": "Preserve approved production files. Placement and integration require separate authorization.",
       "comparison": "/workspace/Review/comparisons/prison.jpg",
       "order": 36,
       "production": {
         "batch": 5,
-        "status": "PRODUCTION_CANDIDATE_REVIEW_REQUIRED",
+        "status": "APPROVED_PRODUCTION",
         "revision": "v02",
         "source": "0ae0b0815f86b606a317e2e9c6f26880d1323bd2",
         "samples": 64,
@@ -8068,7 +8203,16 @@
           "zoom_50.png": "4a23c5acba6284bc9ce2b9cd964eb6ae80ea627f12da3332ecee4bf2f3721ec2"
         },
         "integrated": false,
-        "ownership_auras": false
+        "ownership_auras": false,
+        "decision": {
+          "owner": "Martin",
+          "date": "2026-12-24",
+          "recorded_utc": "2026-12-24T08:50:23.694591+00:00",
+          "scope": "All 34 production renders in series 05",
+          "status": "APPROVED_PRODUCTION",
+          "evidence": "Martin approved all completed renders in chat.",
+          "review_commit": "90ccb6b5f8124014d0e062b683a7095b39d18cde"
+        }
       }
     },
     {
@@ -8205,12 +8349,12 @@
         "The road is now visible. Wall seams and depth sorting require a map test.",
         "No in-game placement or occlusion test."
       ],
-      "next_action": "Await owner decision on production 05. Preserve the approved design.",
+      "next_action": "Preserve approved production files. Placement and integration require separate authorization.",
       "comparison": "/workspace/Review/comparisons/city_gate.jpg",
       "order": 37,
       "production": {
         "batch": 5,
-        "status": "PRODUCTION_CANDIDATE_REVIEW_REQUIRED",
+        "status": "APPROVED_PRODUCTION",
         "revision": "v02",
         "source": "0ae0b0815f86b606a317e2e9c6f26880d1323bd2",
         "samples": 64,
@@ -8247,7 +8391,16 @@
           "zoom_50.png": "753422f1a2c4d98b1e915426769cdb9a42232de9f5e0a26b9e4323387b4c67b6"
         },
         "integrated": false,
-        "ownership_auras": false
+        "ownership_auras": false,
+        "decision": {
+          "owner": "Martin",
+          "date": "2026-12-24",
+          "recorded_utc": "2026-12-24T08:50:23.694591+00:00",
+          "scope": "All 34 production renders in series 05",
+          "status": "APPROVED_PRODUCTION",
+          "evidence": "Martin approved all completed renders in chat.",
+          "review_commit": "90ccb6b5f8124014d0e062b683a7095b39d18cde"
+        }
       }
     },
     {
@@ -8422,12 +8575,12 @@
         "The windmill partly overlaps the silo. The yard is paved and there are no livestock.",
         "No in-game placement or occlusion test."
       ],
-      "next_action": "Await owner decision on production 05. Preserve the approved design.",
+      "next_action": "Preserve approved production files. Placement and integration require separate authorization.",
       "comparison": "/workspace/Review/comparisons/farm.jpg",
       "order": 38,
       "production": {
         "batch": 5,
-        "status": "PRODUCTION_CANDIDATE_REVIEW_REQUIRED",
+        "status": "APPROVED_PRODUCTION",
         "revision": "v02",
         "source": "0ae0b0815f86b606a317e2e9c6f26880d1323bd2",
         "samples": 64,
@@ -8468,7 +8621,16 @@
           "zoom_50.png": "b9f73d6b9384acc6298c7c2d573e4127666f91faacb11df74b69cf003dded23c"
         },
         "integrated": false,
-        "ownership_auras": true
+        "ownership_auras": true,
+        "decision": {
+          "owner": "Martin",
+          "date": "2026-12-24",
+          "recorded_utc": "2026-12-24T08:50:23.694591+00:00",
+          "scope": "All 34 production renders in series 05",
+          "status": "APPROVED_PRODUCTION",
+          "evidence": "Martin approved all completed renders in chat.",
+          "review_commit": "90ccb6b5f8124014d0e062b683a7095b39d18cde"
+        }
       }
     },
     {
@@ -8643,12 +8805,12 @@
         "The footprint is squarer than the curved reference. The dice read only at larger scales.",
         "No in-game placement or occlusion test."
       ],
-      "next_action": "Await owner decision on production 05. Preserve the approved design.",
+      "next_action": "Preserve approved production files. Placement and integration require separate authorization.",
       "comparison": "/workspace/Review/comparisons/centre.jpg",
       "order": 39,
       "production": {
         "batch": 5,
-        "status": "PRODUCTION_CANDIDATE_REVIEW_REQUIRED",
+        "status": "APPROVED_PRODUCTION",
         "revision": "v02",
         "source": "0ae0b0815f86b606a317e2e9c6f26880d1323bd2",
         "samples": 64,
@@ -8689,7 +8851,16 @@
           "zoom_50.png": "e7b495842ea7479b3c41cded456fa3ccc9b52de4373a1e574d74d0477dbc6cdf"
         },
         "integrated": false,
-        "ownership_auras": true
+        "ownership_auras": true,
+        "decision": {
+          "owner": "Martin",
+          "date": "2026-12-24",
+          "recorded_utc": "2026-12-24T08:50:23.694591+00:00",
+          "scope": "All 34 production renders in series 05",
+          "status": "APPROVED_PRODUCTION",
+          "evidence": "Martin approved all completed renders in chat.",
+          "review_commit": "90ccb6b5f8124014d0e062b683a7095b39d18cde"
+        }
       }
     },
     {
@@ -8829,7 +9000,7 @@
         "The banner and column partly screen the front windows.",
         "No in-game placement or occlusion test."
       ],
-      "next_action": "Await owner decision on production 05. Preserve the approved design.",
+      "next_action": "Preserve approved production files. Placement and integration require separate authorization.",
       "comparison": "/workspace/Review_08/slave_market.jpg",
       "order": 40,
       "v03": {
@@ -8881,7 +9052,7 @@
       },
       "production": {
         "batch": 5,
-        "status": "PRODUCTION_CANDIDATE_REVIEW_REQUIRED",
+        "status": "APPROVED_PRODUCTION",
         "revision": "v03",
         "source": "0ae0b0815f86b606a317e2e9c6f26880d1323bd2",
         "samples": 64,
@@ -8918,7 +9089,16 @@
           "zoom_50.png": "374c5910350671b9254cbe6078a0acde884414013bbdb673bf354f13c6daa119"
         },
         "integrated": false,
-        "ownership_auras": false
+        "ownership_auras": false,
+        "decision": {
+          "owner": "Martin",
+          "date": "2026-12-24",
+          "recorded_utc": "2026-12-24T08:50:23.694591+00:00",
+          "scope": "All 34 production renders in series 05",
+          "status": "APPROVED_PRODUCTION",
+          "evidence": "Martin approved all completed renders in chat.",
+          "review_commit": "90ccb6b5f8124014d0e062b683a7095b39d18cde"
+        }
       }
     },
     {
@@ -9161,12 +9341,12 @@
         "The long side rail still looks delicate. The rose insignia shrinks to a dot at quarter scale.",
         "No in-game placement or occlusion test."
       ],
-      "next_action": "Await owner decision on production 05. Preserve the approved design.",
+      "next_action": "Preserve approved production files. Placement and integration require separate authorization.",
       "comparison": "/workspace/Review/comparisons/golden_rose_tier_02.jpg",
       "order": 41,
       "production": {
         "batch": 5,
-        "status": "PRODUCTION_CANDIDATE_REVIEW_REQUIRED",
+        "status": "APPROVED_PRODUCTION",
         "revision": "v02",
         "source": "0ae0b0815f86b606a317e2e9c6f26880d1323bd2",
         "samples": 64,
@@ -9207,7 +9387,16 @@
           "zoom_50.png": "914d8fddafc48d63231800c08eb5828d7729de8420c7cc2bb75920d9408b7be4"
         },
         "integrated": false,
-        "ownership_auras": true
+        "ownership_auras": true,
+        "decision": {
+          "owner": "Martin",
+          "date": "2026-12-24",
+          "recorded_utc": "2026-12-24T08:50:23.694591+00:00",
+          "scope": "All 34 production renders in series 05",
+          "status": "APPROVED_PRODUCTION",
+          "evidence": "Martin approved all completed renders in chat.",
+          "review_commit": "90ccb6b5f8124014d0e062b683a7095b39d18cde"
+        }
       }
     },
     {
@@ -9385,7 +9574,7 @@
         "The statues and rose petals lose detail at quarter scale.",
         "No in-game placement or occlusion test."
       ],
-      "next_action": "Await owner decision on production 05. Preserve the approved design.",
+      "next_action": "Preserve approved production files. Placement and integration require separate authorization.",
       "comparison": "/workspace/Review_08/golden_rose_tier_03.jpg",
       "order": 42,
       "v03": {
@@ -9475,7 +9664,7 @@
       },
       "production": {
         "batch": 5,
-        "status": "PRODUCTION_CANDIDATE_REVIEW_REQUIRED",
+        "status": "APPROVED_PRODUCTION",
         "revision": "v03",
         "source": "0ae0b0815f86b606a317e2e9c6f26880d1323bd2",
         "samples": 64,
@@ -9516,7 +9705,16 @@
           "zoom_50.png": "aadcccba5125e131fc62675f8f792f741a47e6bbd15c9ba4f1ae015a8e0ed3c2"
         },
         "integrated": false,
-        "ownership_auras": true
+        "ownership_auras": true,
+        "decision": {
+          "owner": "Martin",
+          "date": "2026-12-24",
+          "recorded_utc": "2026-12-24T08:50:23.694591+00:00",
+          "scope": "All 34 production renders in series 05",
+          "status": "APPROVED_PRODUCTION",
+          "evidence": "Martin approved all completed renders in chat.",
+          "review_commit": "90ccb6b5f8124014d0e062b683a7095b39d18cde"
+        }
       }
     },
     {
@@ -9691,12 +9889,12 @@
         "Weathering is blocky and the upper floor is very dark.",
         "No in-game placement or occlusion test."
       ],
-      "next_action": "Await owner decision on production 05. Preserve the approved design.",
+      "next_action": "Preserve approved production files. Placement and integration require separate authorization.",
       "comparison": "/workspace/Review/comparisons/brothel_2_tier_01.jpg",
       "order": 43,
       "production": {
         "batch": 5,
-        "status": "PRODUCTION_CANDIDATE_REVIEW_REQUIRED",
+        "status": "APPROVED_PRODUCTION",
         "revision": "v02",
         "source": "0ae0b0815f86b606a317e2e9c6f26880d1323bd2",
         "samples": 64,
@@ -9737,7 +9935,16 @@
           "zoom_50.png": "e4ba3a24b5556e2ab3027fa8df480b0a3d6c9cb0855b60071c02e39c562764f3"
         },
         "integrated": false,
-        "ownership_auras": true
+        "ownership_auras": true,
+        "decision": {
+          "owner": "Martin",
+          "date": "2026-12-24",
+          "recorded_utc": "2026-12-24T08:50:23.694591+00:00",
+          "scope": "All 34 production renders in series 05",
+          "status": "APPROVED_PRODUCTION",
+          "evidence": "Martin approved all completed renders in chat.",
+          "review_commit": "90ccb6b5f8124014d0e062b683a7095b39d18cde"
+        }
       }
     },
     {
@@ -9912,12 +10119,12 @@
         "The canopy reads more purple than the red standard. Shaded entry needs contrast.",
         "No in-game placement or occlusion test."
       ],
-      "next_action": "Await owner decision on production 05. Preserve the approved design.",
+      "next_action": "Preserve approved production files. Placement and integration require separate authorization.",
       "comparison": "/workspace/Review/comparisons/brothel_2_tier_02.jpg",
       "order": 44,
       "production": {
         "batch": 5,
-        "status": "PRODUCTION_CANDIDATE_REVIEW_REQUIRED",
+        "status": "APPROVED_PRODUCTION",
         "revision": "v02",
         "source": "0ae0b0815f86b606a317e2e9c6f26880d1323bd2",
         "samples": 64,
@@ -9958,7 +10165,16 @@
           "zoom_50.png": "c0ff7c819221e461cb9358434f71fa6a97ffdf88b1bde8a12eb2a039acc20b7d"
         },
         "integrated": false,
-        "ownership_auras": true
+        "ownership_auras": true,
+        "decision": {
+          "owner": "Martin",
+          "date": "2026-12-24",
+          "recorded_utc": "2026-12-24T08:50:23.694591+00:00",
+          "scope": "All 34 production renders in series 05",
+          "status": "APPROVED_PRODUCTION",
+          "evidence": "Martin approved all completed renders in chat.",
+          "review_commit": "90ccb6b5f8124014d0e062b683a7095b39d18cde"
+        }
       }
     },
     {
@@ -10136,7 +10352,7 @@
         "The front awning retains its wine fabric, as on Tier II.",
         "No in-game placement or occlusion test."
       ],
-      "next_action": "Await owner decision on production 05. Preserve the approved design.",
+      "next_action": "Preserve approved production files. Placement and integration require separate authorization.",
       "comparison": "/workspace/Review_11/brothel_2_tier_03.jpg",
       "order": 45,
       "v03": {
@@ -10314,7 +10530,7 @@
       },
       "production": {
         "batch": 5,
-        "status": "PRODUCTION_CANDIDATE_REVIEW_REQUIRED",
+        "status": "APPROVED_PRODUCTION",
         "revision": "v04",
         "source": "0ae0b0815f86b606a317e2e9c6f26880d1323bd2",
         "samples": 64,
@@ -10355,7 +10571,16 @@
           "zoom_50.png": "ba7fdb40903fb0f3567138f81c1d399ae6912f165f1da488ae7786cf8d3e4ab8"
         },
         "integrated": false,
-        "ownership_auras": true
+        "ownership_auras": true,
+        "decision": {
+          "owner": "Martin",
+          "date": "2026-12-24",
+          "recorded_utc": "2026-12-24T08:50:23.694591+00:00",
+          "scope": "All 34 production renders in series 05",
+          "status": "APPROVED_PRODUCTION",
+          "evidence": "Martin approved all completed renders in chat.",
+          "review_commit": "90ccb6b5f8124014d0e062b683a7095b39d18cde"
+        }
       }
     },
     {
@@ -10530,12 +10755,12 @@
         "Cargo is visible but the roof patches are regular. Check quay height before placement.",
         "No in-game placement or occlusion test."
       ],
-      "next_action": "Await owner decision on production 05. Preserve the approved design.",
+      "next_action": "Preserve approved production files. Placement and integration require separate authorization.",
       "comparison": "/workspace/Review/comparisons/brothel_3_tier_01.jpg",
       "order": 46,
       "production": {
         "batch": 5,
-        "status": "PRODUCTION_CANDIDATE_REVIEW_REQUIRED",
+        "status": "APPROVED_PRODUCTION",
         "revision": "v02",
         "source": "0ae0b0815f86b606a317e2e9c6f26880d1323bd2",
         "samples": 64,
@@ -10576,7 +10801,16 @@
           "zoom_50.png": "66ca83806ebc19223940a963b0883e92fd572ba28767c8bd794ba31063ddee1f"
         },
         "integrated": false,
-        "ownership_auras": true
+        "ownership_auras": true,
+        "decision": {
+          "owner": "Martin",
+          "date": "2026-12-24",
+          "recorded_utc": "2026-12-24T08:50:23.694591+00:00",
+          "scope": "All 34 production renders in series 05",
+          "status": "APPROVED_PRODUCTION",
+          "evidence": "Martin approved all completed renders in chat.",
+          "review_commit": "90ccb6b5f8124014d0e062b683a7095b39d18cde"
+        }
       }
     },
     {
@@ -10754,7 +10988,7 @@
         "The balcony rail partly obscures the sills.",
         "No in-game placement or occlusion test."
       ],
-      "next_action": "Await owner decision on production 05. Preserve the approved design.",
+      "next_action": "Preserve approved production files. Placement and integration require separate authorization.",
       "comparison": "/workspace/Review_10/brothel_3_tier_02.jpg",
       "order": 47,
       "v03": {
@@ -10844,7 +11078,7 @@
       },
       "production": {
         "batch": 5,
-        "status": "PRODUCTION_CANDIDATE_REVIEW_REQUIRED",
+        "status": "APPROVED_PRODUCTION",
         "revision": "v03",
         "source": "0ae0b0815f86b606a317e2e9c6f26880d1323bd2",
         "samples": 64,
@@ -10885,7 +11119,16 @@
           "zoom_50.png": "f09ac81d2996c57982d9996b0e9c9f103fc897abe4e94d03d6ce83a1a3099d72"
         },
         "integrated": false,
-        "ownership_auras": true
+        "ownership_auras": true,
+        "decision": {
+          "owner": "Martin",
+          "date": "2026-12-24",
+          "recorded_utc": "2026-12-24T08:50:23.694591+00:00",
+          "scope": "All 34 production renders in series 05",
+          "status": "APPROVED_PRODUCTION",
+          "evidence": "Martin approved all completed renders in chat.",
+          "review_commit": "90ccb6b5f8124014d0e062b683a7095b39d18cde"
+        }
       }
     },
     {
@@ -11063,7 +11306,7 @@
         "The upper centre window remains behind the wave crest.",
         "No in-game placement or occlusion test."
       ],
-      "next_action": "Await owner decision on production 05. Preserve the approved design.",
+      "next_action": "Preserve approved production files. Placement and integration require separate authorization.",
       "comparison": "/workspace/Review_10/brothel_3_tier_03.jpg",
       "order": 48,
       "v03": {
@@ -11152,7 +11395,7 @@
       },
       "production": {
         "batch": 5,
-        "status": "PRODUCTION_CANDIDATE_REVIEW_REQUIRED",
+        "status": "APPROVED_PRODUCTION",
         "revision": "v03",
         "source": "0ae0b0815f86b606a317e2e9c6f26880d1323bd2",
         "samples": 64,
@@ -11193,7 +11436,16 @@
           "zoom_50.png": "722a399ee1f0fc830b73f79d4871602983beeb10b145d2cfc414559bf2d79e5b"
         },
         "integrated": false,
-        "ownership_auras": true
+        "ownership_auras": true,
+        "decision": {
+          "owner": "Martin",
+          "date": "2026-12-24",
+          "recorded_utc": "2026-12-24T08:50:23.694591+00:00",
+          "scope": "All 34 production renders in series 05",
+          "status": "APPROVED_PRODUCTION",
+          "evidence": "Martin approved all completed renders in chat.",
+          "review_commit": "90ccb6b5f8124014d0e062b683a7095b39d18cde"
+        }
       }
     },
     {
@@ -11368,12 +11620,12 @@
         "The scales are thin at quarter scale. The attic wall feels empty.",
         "No in-game placement or occlusion test."
       ],
-      "next_action": "Await owner decision on production 05. Preserve the approved design.",
+      "next_action": "Preserve approved production files. Placement and integration require separate authorization.",
       "comparison": "/workspace/Review/comparisons/brothel_4_tier_01.jpg",
       "order": 49,
       "production": {
         "batch": 5,
-        "status": "PRODUCTION_CANDIDATE_REVIEW_REQUIRED",
+        "status": "APPROVED_PRODUCTION",
         "revision": "v02",
         "source": "0ae0b0815f86b606a317e2e9c6f26880d1323bd2",
         "samples": 64,
@@ -11414,7 +11666,16 @@
           "zoom_50.png": "58c4391ea8d7bc25e67a64f9b9b73dae7187730474df7af1780ce8e2401f598e"
         },
         "integrated": false,
-        "ownership_auras": true
+        "ownership_auras": true,
+        "decision": {
+          "owner": "Martin",
+          "date": "2026-12-24",
+          "recorded_utc": "2026-12-24T08:50:23.694591+00:00",
+          "scope": "All 34 production renders in series 05",
+          "status": "APPROVED_PRODUCTION",
+          "evidence": "Martin approved all completed renders in chat.",
+          "review_commit": "90ccb6b5f8124014d0e062b683a7095b39d18cde"
+        }
       }
     },
     {
@@ -11589,12 +11850,12 @@
         "The flowers read as a white line and shallow arches are obscured.",
         "No in-game placement or occlusion test."
       ],
-      "next_action": "Await owner decision on production 05. Preserve the approved design.",
+      "next_action": "Preserve approved production files. Placement and integration require separate authorization.",
       "comparison": "/workspace/Review/comparisons/brothel_4_tier_02.jpg",
       "order": 50,
       "production": {
         "batch": 5,
-        "status": "PRODUCTION_CANDIDATE_REVIEW_REQUIRED",
+        "status": "APPROVED_PRODUCTION",
         "revision": "v02",
         "source": "0ae0b0815f86b606a317e2e9c6f26880d1323bd2",
         "samples": 64,
@@ -11635,7 +11896,16 @@
           "zoom_50.png": "8e87df13e44110363f8802d269b62ee74befc9c3b811e9f9356cc9f71f245905"
         },
         "integrated": false,
-        "ownership_auras": true
+        "ownership_auras": true,
+        "decision": {
+          "owner": "Martin",
+          "date": "2026-12-24",
+          "recorded_utc": "2026-12-24T08:50:23.694591+00:00",
+          "scope": "All 34 production renders in series 05",
+          "status": "APPROVED_PRODUCTION",
+          "evidence": "Martin approved all completed renders in chat.",
+          "review_commit": "90ccb6b5f8124014d0e062b683a7095b39d18cde"
+        }
       }
     },
     {
@@ -11810,12 +12080,12 @@
         "The projecting arch intersects the front rail visually. The roof needs more gilding.",
         "No in-game placement or occlusion test."
       ],
-      "next_action": "Await owner decision on production 05. Preserve the approved design.",
+      "next_action": "Preserve approved production files. Placement and integration require separate authorization.",
       "comparison": "/workspace/Review/comparisons/brothel_4_tier_03.jpg",
       "order": 51,
       "production": {
         "batch": 5,
-        "status": "PRODUCTION_CANDIDATE_REVIEW_REQUIRED",
+        "status": "APPROVED_PRODUCTION",
         "revision": "v02",
         "source": "0ae0b0815f86b606a317e2e9c6f26880d1323bd2",
         "samples": 64,
@@ -11856,7 +12126,16 @@
           "zoom_50.png": "ffb405fe25420e74371f382c0b9c9d775452d0d43e9120fc6a6968e0d2e3bfcd"
         },
         "integrated": false,
-        "ownership_auras": true
+        "ownership_auras": true,
+        "decision": {
+          "owner": "Martin",
+          "date": "2026-12-24",
+          "recorded_utc": "2026-12-24T08:50:23.694591+00:00",
+          "scope": "All 34 production renders in series 05",
+          "status": "APPROVED_PRODUCTION",
+          "evidence": "Martin approved all completed renders in chat.",
+          "review_commit": "90ccb6b5f8124014d0e062b683a7095b39d18cde"
+        }
       }
     },
     {
@@ -12031,12 +12310,12 @@
         "The low garden is small and the dormer pair may feel too ornate for tier one.",
         "No in-game placement or occlusion test."
       ],
-      "next_action": "Await owner decision on production 05. Preserve the approved design.",
+      "next_action": "Preserve approved production files. Placement and integration require separate authorization.",
       "comparison": "/workspace/Review/comparisons/brothel_5_tier_01.jpg",
       "order": 52,
       "production": {
         "batch": 5,
-        "status": "PRODUCTION_CANDIDATE_REVIEW_REQUIRED",
+        "status": "APPROVED_PRODUCTION",
         "revision": "v02",
         "source": "0ae0b0815f86b606a317e2e9c6f26880d1323bd2",
         "samples": 64,
@@ -12077,7 +12356,16 @@
           "zoom_50.png": "86e5faab61441ad197861f6d7d81df59282f74b8d59fa2d303cb56f24f639f1c"
         },
         "integrated": false,
-        "ownership_auras": true
+        "ownership_auras": true,
+        "decision": {
+          "owner": "Martin",
+          "date": "2026-12-24",
+          "recorded_utc": "2026-12-24T08:50:23.694591+00:00",
+          "scope": "All 34 production renders in series 05",
+          "status": "APPROVED_PRODUCTION",
+          "evidence": "Martin approved all completed renders in chat.",
+          "review_commit": "90ccb6b5f8124014d0e062b683a7095b39d18cde"
+        }
       }
     },
     {
@@ -12252,12 +12540,12 @@
         "The third dormer crowds the roofline. The arch treatment is subtle.",
         "No in-game placement or occlusion test."
       ],
-      "next_action": "Await owner decision on production 05. Preserve the approved design.",
+      "next_action": "Preserve approved production files. Placement and integration require separate authorization.",
       "comparison": "/workspace/Review/comparisons/brothel_5_tier_02.jpg",
       "order": 53,
       "production": {
         "batch": 5,
-        "status": "PRODUCTION_CANDIDATE_REVIEW_REQUIRED",
+        "status": "APPROVED_PRODUCTION",
         "revision": "v02",
         "source": "0ae0b0815f86b606a317e2e9c6f26880d1323bd2",
         "samples": 64,
@@ -12298,7 +12586,16 @@
           "zoom_50.png": "162798e2094ad82d8d28b8711348fcca0c5bff70146d8cbd089d47592d9851b1"
         },
         "integrated": false,
-        "ownership_auras": true
+        "ownership_auras": true,
+        "decision": {
+          "owner": "Martin",
+          "date": "2026-12-24",
+          "recorded_utc": "2026-12-24T08:50:23.694591+00:00",
+          "scope": "All 34 production renders in series 05",
+          "status": "APPROVED_PRODUCTION",
+          "evidence": "Martin approved all completed renders in chat.",
+          "review_commit": "90ccb6b5f8124014d0e062b683a7095b39d18cde"
+        }
       }
     },
     {
@@ -12473,12 +12770,12 @@
         "The extra side standard may compete with the central fleur-de-lis.",
         "No in-game placement or occlusion test."
       ],
-      "next_action": "Await owner decision on production 05. Preserve the approved design.",
+      "next_action": "Preserve approved production files. Placement and integration require separate authorization.",
       "comparison": "/workspace/Review/comparisons/brothel_5_tier_03.jpg",
       "order": 54,
       "production": {
         "batch": 5,
-        "status": "PRODUCTION_CANDIDATE_REVIEW_REQUIRED",
+        "status": "APPROVED_PRODUCTION",
         "revision": "v02",
         "source": "0ae0b0815f86b606a317e2e9c6f26880d1323bd2",
         "samples": 64,
@@ -12519,7 +12816,16 @@
           "zoom_50.png": "466f460c73aecea5abab4abeeee0aa89cfdb7bc6e0c4ba4e847b3079bced9294"
         },
         "integrated": false,
-        "ownership_auras": true
+        "ownership_auras": true,
+        "decision": {
+          "owner": "Martin",
+          "date": "2026-12-24",
+          "recorded_utc": "2026-12-24T08:50:23.694591+00:00",
+          "scope": "All 34 production renders in series 05",
+          "status": "APPROVED_PRODUCTION",
+          "evidence": "Martin approved all completed renders in chat.",
+          "review_commit": "90ccb6b5f8124014d0e062b683a7095b39d18cde"
+        }
       }
     },
     {
@@ -13741,7 +14047,7 @@
       "brothel_5_tier_02",
       "brothel_5_tier_03"
     ],
-    "status": "PRODUCTION_CANDIDATE_REVIEW_REQUIRED",
+    "status": "APPROVED_PRODUCTION",
     "approved_revisions": {
       "brothel_3_tier_01": "v02",
       "brothel_3_tier_02": "v03",
@@ -13779,7 +14085,7 @@
       "town_hall": "v02"
     },
     "samples": 64,
-    "gate": "Wait for owner review before promotion. No placement or integration.",
+    "gate": "All 56 building renders approved. No game integration authorized.",
     "ledger_source": "0ae0b0815f86b606a317e2e9c6f26880d1323bd2",
     "render_source": "0ae0b0815f86b606a317e2e9c6f26880d1323bd2",
     "validation_source": "819c1b481be2b502e98c7c0077b42aee0e21a1ab",
@@ -13790,9 +14096,55 @@
     "contact": "/workspace/Production_05/Prehled.jpg",
     "archive": "/workspace/Velvet_Crown_Production_05.zip",
     "archive_sha256": "4a3e5b2b26c22b8bd895d07adfb371a3be9be5eeed33ccf9fb86dbe5ae17436e",
-    "storage": "Verified workspace ZIP and Git review/production_05",
+    "storage": "Verified workspace ZIP and assets/production in Git.",
     "decoded_runtime_bytes": 33060864,
-    "overlay_pairs": 21
+    "overlay_pairs": 21,
+    "approved": [
+      "L3",
+      "L5",
+      "H1",
+      "H2",
+      "H3",
+      "H5",
+      "town_hall",
+      "clinic",
+      "studio",
+      "bank",
+      "arena",
+      "school",
+      "player_house",
+      "shop",
+      "workshop",
+      "prison",
+      "city_gate",
+      "farm",
+      "centre",
+      "slave_market",
+      "golden_rose_tier_02",
+      "golden_rose_tier_03",
+      "brothel_2_tier_01",
+      "brothel_2_tier_02",
+      "brothel_2_tier_03",
+      "brothel_3_tier_01",
+      "brothel_3_tier_02",
+      "brothel_3_tier_03",
+      "brothel_4_tier_01",
+      "brothel_4_tier_02",
+      "brothel_4_tier_03",
+      "brothel_5_tier_01",
+      "brothel_5_tier_02",
+      "brothel_5_tier_03"
+    ],
+    "revision_requested": [],
+    "decision": {
+      "owner": "Martin",
+      "date": "2026-12-24",
+      "recorded_utc": "2026-12-24T08:50:23.694591+00:00",
+      "scope": "All 34 production renders in series 05",
+      "status": "APPROVED_PRODUCTION",
+      "evidence": "Martin approved all completed renders in chat.",
+      "review_commit": "90ccb6b5f8124014d0e062b683a7095b39d18cde"
+    }
   },
   "production_history": [
     {
@@ -13991,13 +14343,13 @@
     }
   ],
   "asset_handoff": {
-    "date": "2026-12-23",
+    "date": "2026-12-24",
     "branch": "art/town-redesign",
     "catalog": "assets/catalog.json",
     "guide": "assets/README.md",
     "checksums": "assets/SHA256SUMS.txt",
     "working_scenes": 56,
-    "production_scenes": 22,
+    "production_scenes": 56,
     "distinct_assets": 58,
     "integration": false
   }

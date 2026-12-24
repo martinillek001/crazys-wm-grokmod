@@ -1,14 +1,14 @@
 # Velvet Crown | Overnight review
 
-**OWNER_REVIEW_IN_PROGRESS** · 54 building candidates and three prop pilots · 146 working revisions
+**BUILDING_PRODUCTION_APPROVED** · 56 approved building renders including both pilots and three separate prop studies · 146 working revisions
 
-## Approved asset handoff · 2026-12-23
+## Approved asset handoff · 2026-12-24
 
-Martin requested the [portable collection](assets/README.md) in Git. Its [catalog](assets/catalog.json) covers the 56 approved working scenes and 22 production scenes, including Golden Rose I and Temple. Twenty houses have both versions. All 78 scenes open in Blender 4.5.17 LTS without external dependencies. Historical workspace paths below identify the original builds. Series 03 is approved. Game integration remains separate.
+Martin requested the [portable collection](assets/README.md) in Git. Its [catalog](assets/catalog.json) covers the 56 approved working scenes and 56 production scenes, including Golden Rose I and Temple. 54 buildings have both versions. All 112 scenes open in Blender 4.5.17 LTS without external dependencies. Historical workspace paths below identify the original builds. Series 03 is approved. Game integration remains separate.
 
-## Production review 05 · Awaiting Martin
+## Production review 05 · APPROVED
 
-Martin authorized overnight production of all remaining buildings after approval of series 04. There are 22 approved production renders and [34 awaiting review](review/production_05). No buildings remain unrendered. No changes were made to the game.
+Martin authorized overnight production of all remaining buildings after approval of series 04. There are 56 approved production renders and [34 awaiting review](review/production_05). No buildings remain unrendered. No changes were made to the game.
 
 All 34 approved scenes were rendered in local Blender 4.5.17 LTS, Cycles CPU at 64 samples, AgX and Freestyle. The 21 eligible properties retain both validated 24-sample overlays. Runtime sprites without overlays total 33,060,864 decoded RGBA bytes across all variants. This does not measure live memory use. Placement and occlusion remain untested.
 
