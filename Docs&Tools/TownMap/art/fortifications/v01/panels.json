@@ -1,0 +1,56 @@
+{
+  "sheet": "DEC-D",
+  "sha256": "876947dd86c65f55124e006e0cd6ec24379032eccdb3912b05f87f735065f50d",
+  "panels": {
+    "D1": {
+      "xywh": [
+        7,
+        105,
+        471,
+        344
+      ],
+      "crop_sha256": "38b847555a5710ac6b173c073cfdb571e85d15686c29f5df6a6cff354fbe3530",
+      "status": "PENDING_OWNER_REVIEW"
+    },
+    "D2": {
+      "xywh": [
+        478,
+        105,
+        406,
+        344
+      ],
+      "crop_sha256": "7863af793308fef097bd932ff1b98b7555ff402202d276506da6a5096de2e7cd",
+      "status": "PENDING_OWNER_REVIEW"
+    },
+    "D3": {
+      "xywh": [
+        884,
+        105,
+        272,
+        344
+      ],
+      "crop_sha256": "f23117ca4ea979a2809b33f60b80e738ed2175ba25f789b4096878a095e5f3d2",
+      "status": "PENDING_OWNER_REVIEW"
+    },
+    "D4": {
+      "xywh": [
+        1156,
+        105,
+        503,
+        344
+      ],
+      "crop_sha256": "b4d9bf3663ff92b5d41046aa969dd34ccacbc7f2a0e5c85984d10c09c843f11a",
+      "status": "PENDING_OWNER_REVIEW"
+    },
+    "D5": {
+      "xywh": [
+        1659,
+        105,
+        381,
+        344
+      ],
+      "crop_sha256": "21a6f9b52931c2f3f099438d22ba1a9791c0c5538d2bcfc22de04382b2bf2255",
+      "status": "PENDING_OWNER_REVIEW"
+    }
+  }
+}
