@@ -1,6 +1,6 @@
 # Velvet Crown · Terrain production 01
 
-Full-resolution render for owner review. The approved [map01](../map01) and W1 design remains separate. Git commit f1a5b2c records design approval. Production art is staged only. No changes to the game, layout, lot positions or vegetation assets.
+The owner approved the 64-sample background and W1 at `b4aa6fb`. The approved [map01](../map01) and W1 design remains separate. Git commit f1a5b2c records design approval. Production art is staged only. No changes to the game, layout, lot positions or vegetation assets.
 
 ## Outputs
 

@@ -13474,7 +13474,7 @@
       "limitations": [
         "Standalone previews only. No seamless tiling or placement."
       ],
-      "next_action": "Wait for approval of terrain production 01 and W1 before starting vegetation.",
+      "next_action": "Preserve approved terrain and W1. Game integration remains separate.",
       "terrain_study": {
         "path": "terrain/v02",
         "panels": [
@@ -13496,18 +13496,19 @@
         "checksums": "terrain/map01/SHA256SUMS.txt",
         "runtime_textures": 53,
         "source_commit": "cdd479c349f53aca8367b0528ff7fc6a713ab581",
-        "production_render": "RENDERED_PENDING_APPROVAL"
+        "production_render": "APPROVED"
       },
       "terrain_production": {
         "path": "terrain/production01",
-        "owner_approval": "PENDING_OWNER_REVIEW",
+        "owner_approval": "APPROVED",
         "source_commit": "a682fb233a4cb345d6cf1f43f847594e40a9fe66",
         "run_id": 51597856833,
         "artifacts": "terrain/production01/run.json",
         "samples": 64,
         "runtime_textures": 53,
         "validation": "terrain/production01/validation.json",
-        "checksums": "terrain/production01/SHA256SUMS.txt"
+        "checksums": "terrain/production01/SHA256SUMS.txt",
+        "approved_commit": "b4aa6fb97430ef41b89f7bf2f57a2b8fe50520f1"
       }
     }
   ],

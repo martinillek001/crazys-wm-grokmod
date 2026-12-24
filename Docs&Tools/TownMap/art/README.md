@@ -2,7 +2,7 @@
 
 [Open the model catalog and download the artwork](assets/README.md)
 
-- [Terrain production and W1 · 64 samples, pending approval](terrain/production01)
+- [Terrain production and W1 · 64 samples, approved](terrain/production01)
 - [Surface-only map and W1 river · approved design](terrain/map01)
 - [Terrain study 02 · F1–F5, approved](terrain/v02) · [Previous study](terrain/v01)
 - [Production models and master renders](assets/production/full) and [runtime images](assets/production/lod50)
