@@ -13249,9 +13249,9 @@
       "expires_at": null,
       "archive": "decorations/v01",
       "limitations": [
-        "16-sample previews only. No game placement."
+        "Terrain previews illustrate scale only. No live placement or occlusion tests."
       ],
-      "next_action": "Prepare 64-sample production renders of A1 through A5 for separate review.",
+      "next_action": "Wait for owner review of A1 through A5 production renders.",
       "panel_record": "decorations/v01/panels.json",
       "artifacts": "decorations/v01/run.json",
       "design_approval": {
@@ -13265,6 +13265,23 @@
         "reviewed_commit": "bcfdbb51ce17a73741ed5a8715ab299749620c21",
         "run": 51654850979,
         "evidence": "Owner approved the four pending designs in chat. A1 retains its prior approval."
+      },
+      "decoration_production": {
+        "path": "decorations/production01",
+        "owner_approval": "PENDING_OWNER_REVIEW",
+        "samples": 64,
+        "source_commit": "fab0a37d9d4f9f16c28fc21d5c2f3811479f4010",
+        "run_id": 51660907021,
+        "artifacts": "decorations/production01/run.json",
+        "panels": [
+          "A1",
+          "A2",
+          "A3",
+          "A4",
+          "A5"
+        ],
+        "validation": "decorations/production01/validation.json",
+        "checksums": "decorations/production01/SHA256SUMS.txt"
       }
     },
     {

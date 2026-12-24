@@ -1,0 +1,36 @@
+{
+  "commit": "fab0a37d9d4f9f16c28fc21d5c2f3811479f4010",
+  "run": 51660907021,
+  "artifacts": [
+    {
+      "name": "ornaments64-A1",
+      "id": 17799360888,
+      "digest": "sha256:6c2ad9241b7f15154fd65d3b71caf46a49fa57d661446109881fd3f9672345a6",
+      "expires_at": "2026-12-31T20:23:53Z"
+    },
+    {
+      "name": "ornaments64-A2",
+      "id": 17798424160,
+      "digest": "sha256:946c70e9dba97b0ddabca69b7fc7a2497c993def83697ba7fdba1483a4e73fd2",
+      "expires_at": "2026-12-31T20:23:44Z"
+    },
+    {
+      "name": "ornaments64-A3",
+      "id": 17798287328,
+      "digest": "sha256:5fe1a5bd46de2b8af5f0c871703c660a6ed8fab878b88bbabdabbc3c3dac9b6b",
+      "expires_at": "2026-12-31T20:23:41Z"
+    },
+    {
+      "name": "ornaments64-A4",
+      "id": 17798287295,
+      "digest": "sha256:2e625d046e660dc089e83395cf63cfe9c9a6a5928306b8981e452fe9259563b5",
+      "expires_at": "2026-12-31T20:23:29Z"
+    },
+    {
+      "name": "ornaments64-A5",
+      "id": 17799480576,
+      "digest": "sha256:4b9dcd782970c593e1f6d533bef23cb00aed705e8b999dba7533978379453465",
+      "expires_at": "2026-12-31T20:23:34Z"
+    }
+  ]
+}

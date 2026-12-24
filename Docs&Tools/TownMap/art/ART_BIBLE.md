@@ -119,3 +119,7 @@ The owner requested smaller classical motifs and more surface detail after [stud
 ### DEC-A1 · Designs approved
 
 [Decorations 01](decorations/v01) reuses the approved fountain v0.2 as A1. The open pavilion A2, water bearer A3, lion A4 and knight A5 from run 51654850979 received owner approval on 2026-12-24. No production approval or game placement yet.
+
+### DEC-A1 · Production review
+
+[Production 01](decorations/production01) contains all five approved designs rendered at 64 fixed samples in run 51660907021. Scene and sprite checks passed. Production approval and game placement remain pending.
