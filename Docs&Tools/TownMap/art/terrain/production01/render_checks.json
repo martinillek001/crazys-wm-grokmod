@@ -1,0 +1,154 @@
+{
+  "W1": {
+    "source": "ced2685dddd0972920ba8a7caf7a60a94e7cac295267f1a5da4b50d5b11c8018",
+    "sha256": "c13dc7c21a6403804a65f923640ad0ebeb61b6014e2fc9927be79e04c4d5454d",
+    "samples": 64,
+    "adaptive": false,
+    "rows": [
+      0,
+      480
+    ],
+    "engine": "CYCLES",
+    "version": "4.5.17 LTS",
+    "objects": 11
+  },
+  "0": {
+    "source": "13568efd0bc4153d7280d860d9987fb9dbc5a013f4879d6c85e8284dfe04d01b",
+    "sha256": "63e82cabedc205c959011cde1eaab778cee6c3c2adf67a84b042624a8ac368fb",
+    "samples": 64,
+    "adaptive": false,
+    "rows": [
+      0,
+      488
+    ],
+    "engine": "CYCLES",
+    "version": "4.5.17 LTS",
+    "objects": 3163
+  },
+  "1": {
+    "source": "13568efd0bc4153d7280d860d9987fb9dbc5a013f4879d6c85e8284dfe04d01b",
+    "sha256": "b07bb75b25a42d8bea44659a1af0630f6cb9851febeb163e066156af85ff431b",
+    "samples": 64,
+    "adaptive": false,
+    "rows": [
+      360,
+      912
+    ],
+    "engine": "CYCLES",
+    "version": "4.5.17 LTS",
+    "objects": 3163,
+    "overlap_mae": 0.3918
+  },
+  "2": {
+    "source": "13568efd0bc4153d7280d860d9987fb9dbc5a013f4879d6c85e8284dfe04d01b",
+    "sha256": "1d36a77895e63dddc4d21ef3ed9c3f105f971997596a3e13d419c6b841a1d3d0",
+    "samples": 64,
+    "adaptive": false,
+    "rows": [
+      784,
+      1336
+    ],
+    "engine": "CYCLES",
+    "version": "4.5.17 LTS",
+    "objects": 3163,
+    "overlap_mae": 0.3932
+  },
+  "3": {
+    "source": "13568efd0bc4153d7280d860d9987fb9dbc5a013f4879d6c85e8284dfe04d01b",
+    "sha256": "f72b75be2df3637c78e24d84255b6f4462aa0f0557b8a1512655af78304df0a4",
+    "samples": 64,
+    "adaptive": false,
+    "rows": [
+      1208,
+      1760
+    ],
+    "engine": "CYCLES",
+    "version": "4.5.17 LTS",
+    "objects": 3163,
+    "overlap_mae": 0.3931
+  },
+  "4": {
+    "source": "13568efd0bc4153d7280d860d9987fb9dbc5a013f4879d6c85e8284dfe04d01b",
+    "sha256": "880b273898e3b9d47583796f75c0fac44e9df05e9a098d4f7cdc57ed1e6e9bcd",
+    "samples": 64,
+    "adaptive": false,
+    "rows": [
+      1632,
+      2184
+    ],
+    "engine": "CYCLES",
+    "version": "4.5.17 LTS",
+    "objects": 3163,
+    "overlap_mae": 0.3946
+  },
+  "5": {
+    "source": "13568efd0bc4153d7280d860d9987fb9dbc5a013f4879d6c85e8284dfe04d01b",
+    "sha256": "267af259dde597b568bcd4427b4583e296864d599ca165495b4a94dac2324253",
+    "samples": 64,
+    "adaptive": false,
+    "rows": [
+      2056,
+      2608
+    ],
+    "engine": "CYCLES",
+    "version": "4.5.17 LTS",
+    "objects": 3163,
+    "overlap_mae": 0.3953
+  },
+  "6": {
+    "source": "13568efd0bc4153d7280d860d9987fb9dbc5a013f4879d6c85e8284dfe04d01b",
+    "sha256": "6b0075760313ed222508c510cd1dcb44b59ab64ec4cc24a929a176b13d9eddba",
+    "samples": 64,
+    "adaptive": false,
+    "rows": [
+      2480,
+      3032
+    ],
+    "engine": "CYCLES",
+    "version": "4.5.17 LTS",
+    "objects": 3163,
+    "overlap_mae": 0.3961
+  },
+  "7": {
+    "source": "13568efd0bc4153d7280d860d9987fb9dbc5a013f4879d6c85e8284dfe04d01b",
+    "sha256": "b583b2a8d5c3a89d58df88f82ba40a53b5e4c4a34d3d683f04cc652162fd141a",
+    "samples": 64,
+    "adaptive": false,
+    "rows": [
+      2904,
+      3456
+    ],
+    "engine": "CYCLES",
+    "version": "4.5.17 LTS",
+    "objects": 3163,
+    "overlap_mae": 0.3934
+  },
+  "8": {
+    "source": "13568efd0bc4153d7280d860d9987fb9dbc5a013f4879d6c85e8284dfe04d01b",
+    "sha256": "4ea71021f00a47faefcc53ce9ac8cafa66d78fb16415091ce416bb42a9abb459",
+    "samples": 64,
+    "adaptive": false,
+    "rows": [
+      3328,
+      3880
+    ],
+    "engine": "CYCLES",
+    "version": "4.5.17 LTS",
+    "objects": 3163,
+    "overlap_mae": 0.3927
+  },
+  "9": {
+    "source": "13568efd0bc4153d7280d860d9987fb9dbc5a013f4879d6c85e8284dfe04d01b",
+    "sha256": "5319fc56f24f6a600a7ebd067488cc5b882139531af5adc53c88b7148e8ee1ff",
+    "samples": 64,
+    "adaptive": false,
+    "rows": [
+      3752,
+      4240
+    ],
+    "engine": "CYCLES",
+    "version": "4.5.17 LTS",
+    "objects": 3163,
+    "overlap_mae": 0.3917
+  }
+}

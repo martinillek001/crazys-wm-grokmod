@@ -1,0 +1,95 @@
+<!doctype html><html lang="cs"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Velvet Crown • Povrchy na mapě</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;padding:24px;max-width:1370px;background:#1f161d;color:#fff4db;font:15px/1.5 system-ui,sans-serif}
+header,nav,footer,.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}header,footer,.row{justify-content:space-between}
+h1,h2{font:normal 34px Georgia,serif;margin:5px 0 9px}h2{font-size:24px}b{color:#ecc888;letter-spacing:2px;font-size:12px}
+small,p{font-size:14px;color:#dac8ba;margin:4px 0}button,input,select{background:#34232e;color:inherit;font:inherit;border:1px solid #6c4a4b;border-radius:6px;padding:7px 12px}
+button,select{cursor:pointer}button:hover,button:focus-visible{border-color:#f7d49b}button[aria-pressed=true],#save{background:#f4cd90;color:#281923}
+nav{margin:14px 0}#map{display:block;width:100%;height:clamp(355px,55vh,780px);cursor:grab;touch-action:none;border-radius:8px;background:#110d10}
+#map:active{cursor:grabbing}#note{flex:1;min-width:145px}footer{margin-top:16px;border-top:1px solid #755849;padding-top:12px}
+#sheet{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}#sheet canvas{width:100%;border-radius:5px;display:block}#sheet h2{font-size:21px}
+@media(max-width:670px){body{padding:12px}h1{font-size:27px}button,select{font-size:14px;padding:6px 9px}#note{width:100%;flex:auto}}
+</style>
+<header><div><b>VELVET CROWN　 /　 TERÉN　 04　·　PRODUKCE</b><h1>Povrchy na mapě města</h1></div><small>8 000 × 4 240 px　·　20 px/m　·　bez budov</small></header>
+<main><nav id="spots"></nav><div class="row"><div><h2 id="title"></h2><p id="hint"></p></div>
+<nav id="zoom"><button id="compare" aria-pressed="false">Porovnat s návrhem</button><button data-z="0">Celek</button><button data-z=".25">25 %</button><button data-z=".5">50 %</button><button data-z="1">100 %</button><button id="grid" aria-pressed="false">Švy</button></nav></div>
+<canvas id="map" tabindex="0" aria-label="Mapa povrchů, posun šipkami nebo tažením"></canvas>
+<div class="row"><small>Táhni mapu nebo použij šipky. Kolečkem změníš přiblížení.</small><small id="status"></small></div>
+<footer><select id="vote" aria-label="Hodnocení vybraného místa"><option value="pending">K posouzení</option><option value="approved">Schvaluji</option><option value="revise">Přepracovat</option></select>
+<input id="note" aria-label="Poznámka" placeholder="Připomínka k vybranému místu"><button id="save">Stáhnout hodnocení</button></footer>
+<p>Hodnotíš produkční render vybraného místa. Před zavřením ho ulož do souboru JSON.</p></main>
+<script>
+const assets=__TILES__,hash='__HASH__';
+let original=false;
+const stops=[
+ ['Náměstí',13,-31,'Antická dlažba u jižní hrany tržiště.'],
+ ['Křižovatka',-50,27,'Kamenná ulice na rozhraní tržiště a Růžové ulice.'],
+ ['Odbočka',-3,-128.5,'Přechod z hlavní polní cesty na cestu k farmě.'],
+ ['Konec cesty',-43,-128.5,'Příjezd k hranici pozemku farmy.'],
+ ['Louka',-113,-74,'Okraj města s obměnami schváleného povrchu F5.'],
+ ['Nábřeží',103,-45,'Přechod z ulice na dřevěnou plochu a prostřední molo.'],
+ ['Řeka',121,-12,'Mělčina a hlubší proud u konce severního mola.'],
+ ['Východní břeh',158,27,'Přechod z kamenné mostovky na nezpevněnou cestu.']
+];
+const $=s=>document.querySelector(s),c=$('#map'),spot=$('#spots'),images={},choices=stops.map(([name,x,y])=>({name,x,y,status:'pending',note:''}));
+let X=4000,Y=2120,z=1,n=0,grid=false,drag=null;
+const clamp=(v,l,h)=>Math.max(l,Math.min(v,h));
+function project(x,y){return [3681.8+Math.SQRT2*10*(x+y),1940.7+Math.SQRT2*5*(x-y)]}
+function paint(canvas,x,y,zoom,lines){
+ const w=canvas.width,h=canvas.height,ctx=canvas.getContext('2d'),k=zoom>=1?1:zoom>=.5?.5:.25,scale=zoom/k,
+ left=Math.round(w/2-x*zoom),top=Math.round(h/2-y*zoom),size=k==.25?2048:1024;
+ ctx.fillStyle='#140f12';ctx.fillRect(0,0,w,h);
+ for(let r=0;r<Math.ceil(4240*k/size);r++)for(let col=0;col<Math.ceil(8000*k/size);col++){
+  const id=k===.25?'bg_z025':'bg_z'+(k===1?'1':'05')+'_r'+r+'_c'+col,img=images[(original?"old_":"")+id];
+  const a=left+col*size*scale,b=top+r*size*scale;
+  if(a>=w||b>=h||a+size*scale<0||b+size*scale<0)continue;
+  ctx.drawImage(img,a,b,img.width*scale,img.height*scale)
+ }
+ if(lines){
+  ctx.strokeStyle='#ffdc70';ctx.lineWidth=2;ctx.setLineDash([6,3]);
+  for(let dx=1024;dx<8000*k;dx+=1024)if(k>.25)ctx.strokeRect(left+dx*scale,top,0,4240*zoom);
+  for(let dy=1024;dy<4240*k;dy+=1024)if(k>.25)ctx.strokeRect(left,top+dy*scale,8000*zoom,0);
+ }
+}
+function draw(){
+ c.width=c.clientWidth;c.height=c.clientHeight;
+ let q=z||Math.min(c.width/8000,c.height/4240);
+ let px=Math.min(4000,c.width/(2*q)),py=Math.min(2120,c.height/(2*q));
+ X=clamp(X,px,8000-px);Y=clamp(Y,py,4240-py);paint(c,X,Y,q,grid);
+ $('#status').textContent=(original?'Schválený návrh · 8 vzorků　/　':'Produkce · 64 vzorků　/　')+Math.round(100*q)+' %　·　'+(q<.5?'jeden přehledový snímek':grid?'vyznačené hranice dlaždic':'dlaždice 1 024 px');
+ document.querySelectorAll('[data-z]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.z===z))
+}
+function go(i){
+ n=i;const [name,x,y,desc]=stops[i];[X,Y]=project(x,y);z=1;
+ $('#title').textContent=name;$('#hint').textContent=desc;$('#vote').value=choices[i].status;$('#note').value=choices[i].note;
+ [...spot.children].forEach((b,j)=>b.setAttribute('aria-pressed',j===i));draw()
+}
+function zoom(v){if(z===0&&v)[X,Y]=project(stops[n][1],stops[n][2]);z=v;draw()}
+function start(){
+ $('#compare').onclick=e=>{
+  original=!original;
+  e.target.textContent=original?'Zpět na produkční render':'Porovnat s návrhem';
+  e.target.setAttribute('aria-pressed',original);
+  document.querySelector('header small').textContent=original?'NÁVRH · 8 VZORKŮ':'PRODUKCE · 64 VZORKŮ';
+  draw()
+ };
+ stops.forEach(([name],i)=>{let b=document.createElement('button');b.textContent=name;b.onclick=()=>go(i);spot.append(b)});
+ document.querySelectorAll('[data-z]').forEach(b=>b.onclick=()=>zoom(+b.dataset.z));
+ $('#grid').onclick=e=>{grid=!grid;e.target.setAttribute('aria-pressed',grid);draw()};
+ c.onpointerdown=e=>{c.setPointerCapture(e.pointerId);drag=[e.clientX,e.clientY,X,Y]};
+ c.onpointermove=e=>{if(!drag||!z)return;X=drag[2]+(drag[0]-e.clientX)/z;Y=drag[3]+(drag[1]-e.clientY)/z;draw()};
+ c.onlostpointercapture=()=>drag=null;
+ c.onwheel=e=>{e.preventDefault();zoom([0,.25,.5,1][clamp([0,.25,.5,1].indexOf(z)-Math.sign(e.deltaY),0,3)])};
+ c.onkeydown=e=>{if(!z||!e.key.startsWith('Arrow'))return;e.preventDefault();X+=({'ArrowLeft':-72,'ArrowRight':72}[e.key]||0)/z;Y+=({'ArrowDown':72,'ArrowUp':-72}[e.key]||0)/z;draw()};
+ $('#note').oninput=e=>choices[n].note=e.target.value;$('#vote').onchange=e=>choices[n].status=e.target.value;
+ $('#save').onclick=()=>{let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({study:'production01',sha256:hash,choices},null,2)],{type:'application/json'}));a.download='Velvet_Crown_Teren_04.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)};
+ window.onresize=draw;go(0);
+ if(location.hash==='#sheet'){
+  window.onresize=null;$('main').remove();const sheet=document.createElement('div');sheet.id='sheet';document.body.append(sheet);
+  stops.forEach(([name,x,y],i)=>{let section=document.createElement('section');section.innerHTML='<h2><b>0'+(i+1)+'　</b>'+name+'</h2><canvas width="540" height="300"></canvas>';sheet.append(section);paint(section.lastChild,...project(x,y),1,false)})
+ }
+ window.ready=true
+}
+Promise.all(Object.entries(assets).map(([k,v])=>{let img=new Image();images[k]=img;img.src='data:image/jpeg;base64,'+v;return img.decode()})).then(start)
+</script></html>
