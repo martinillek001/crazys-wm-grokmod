@@ -1,6 +1,6 @@
 # Production 05 · Overnight review
 
-**25 of 34 renders ready for review.** Design approval is recorded in the [ledger](../../OVERNIGHT_BATCH_STATUS.json). All renders here await Martin’s decision. The [approved collection](../../assets) stays separate.
+**30 of 34 renders ready for review.** Design approval is recorded in the [ledger](../../OVERNIGHT_BATCH_STATUS.json). All renders here await Martin’s decision. The [approved collection](../../assets) stays separate.
 
 Use Blender 4.5.17 LTS and save changes to a new location. Cycles CPU at 64 samples, AgX, transparent canvas, 40 px/m master and 20 px/m runtime. Each PNG uses its matching JSON anchor. For eligible properties, draw the same-size image from aura_owned or aura_free on top at the same origin. The 24-sample layers are reused from the matching approved scenes. The camera, layout data, dimensions and anchors are unchanged. Placement, simultaneous memory use and occlusion in the game remain untested.
 
@@ -33,3 +33,8 @@ Run `sha256sum -c SHA256SUMS.txt` in this directory.
 | brothel_2_tier_01 | The Broken Silk / Dive | v02 | [Scene](full/brothel_2_tier_01.blend) · [Master](full/brothel_2_tier_01.png) · [Runtime](lod50/brothel_2_tier_01.png) | [Checks](reports/brothel_2_tier_01.json) |
 | brothel_2_tier_02 | The Broken Silk / Established | v02 | [Scene](full/brothel_2_tier_02.blend) · [Master](full/brothel_2_tier_02.png) · [Runtime](lod50/brothel_2_tier_02.png) | [Checks](reports/brothel_2_tier_02.json) |
 | brothel_2_tier_03 | The Broken Silk / Notorious | v04 | [Scene](full/brothel_2_tier_03.blend) · [Master](full/brothel_2_tier_03.png) · [Runtime](lod50/brothel_2_tier_03.png) | [Checks](reports/brothel_2_tier_03.json) |
+| brothel_3_tier_01 | The Blue Anchor / Dockside Dive | v02 | [Scene](full/brothel_3_tier_01.blend) · [Master](full/brothel_3_tier_01.png) · [Runtime](lod50/brothel_3_tier_01.png) | [Checks](reports/brothel_3_tier_01.json) |
+| brothel_3_tier_02 | The Blue Anchor / Established | v03 | [Scene](full/brothel_3_tier_02.blend) · [Master](full/brothel_3_tier_02.png) · [Runtime](lod50/brothel_3_tier_02.png) | [Checks](reports/brothel_3_tier_02.json) |
+| brothel_3_tier_03 | The Blue Anchor / Renowned | v03 | [Scene](full/brothel_3_tier_03.blend) · [Master](full/brothel_3_tier_03.png) · [Runtime](lod50/brothel_3_tier_03.png) | [Checks](reports/brothel_3_tier_03.json) |
+| brothel_4_tier_01 | The Gilded Veil / Backroom House | v02 | [Scene](full/brothel_4_tier_01.blend) · [Master](full/brothel_4_tier_01.png) · [Runtime](lod50/brothel_4_tier_01.png) | [Checks](reports/brothel_4_tier_01.json) |
+| brothel_4_tier_02 | The Gilded Veil / Established | v02 | [Scene](full/brothel_4_tier_02.blend) · [Master](full/brothel_4_tier_02.png) · [Runtime](lod50/brothel_4_tier_02.png) | [Checks](reports/brothel_4_tier_02.json) |

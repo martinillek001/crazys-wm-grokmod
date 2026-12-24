@@ -1,0 +1,132 @@
+{
+  "asset": "brothel_3_tier_01",
+  "revision": "v02",
+  "status": "PRODUCTION_CANDIDATE_REVIEW_REQUIRED",
+  "source_commit": "67b8f0dc8d4a0c1c6527c72486f6feeb8c97cb9b",
+  "approved_blend_sha256": "d3a2e6452f7947b68643f9e26ffe742602d28184ed2913c7fd253e22c20f11be",
+  "reference": {
+    "sheet": "EST-HB",
+    "path": "references/EST-HB.png",
+    "panel": "left",
+    "sha256": "3efc2f363bdc91a322995ae26df194e0cb5d7b1f0e6181b64a14f568f5a0d3ef",
+    "approval": "APPROVED",
+    "sheet_verified": true,
+    "panel_sha256": "66890f1e742bd430733805f14c3fd77e56f376f025bb0bb6f4424c63afa2a160",
+    "visual_inspection": true,
+    "inline_sheet_seen": true,
+    "rect": [
+      0,
+      83,
+      684,
+      712
+    ],
+    "sheet_sha256": "3efc2f363bdc91a322995ae26df194e0cb5d7b1f0e6181b64a14f568f5a0d3ef"
+  },
+  "test_plot_m": null,
+  "layout": {
+    "lot": "brothel_3",
+    "kind": "brothel",
+    "origin_m": [
+      82.0,
+      -28.2
+    ],
+    "plot_m": [
+      -3.2,
+      -7.8,
+      8.6,
+      2.8
+    ]
+  },
+  "blender": "4.5.17 LTS",
+  "engine": "Cycles CPU",
+  "color": "AgX",
+  "samples": 64,
+  "design_samples": 16,
+  "scene_signature": "609f2de93049ec8aaecec6c05bc0fb8fdfba8538eb83a93e89f0f408f1ca4dc3",
+  "scene_match": true,
+  "mean_abs_rgb_difference": [
+    0.8894081115722656,
+    0.5950164794921875,
+    0.5863329569498698
+  ],
+  "solid_bbox": [
+    89,
+    168,
+    722,
+    677
+  ],
+  "metadata": {
+    "width": 1024,
+    "height": 768,
+    "px_per_m": 40,
+    "anchor_px": [
+      399.8,
+      446.2
+    ],
+    "center_local": [
+      2.8057310581207275,
+      1.5556488037109375
+    ],
+    "camera": {
+      "type": "ortho",
+      "rot_deg": [
+        60,
+        0,
+        45
+      ]
+    },
+    "sun_rot_deg": [
+      40,
+      0,
+      -35
+    ]
+  },
+  "runtime_size": [
+    512,
+    384
+  ],
+  "runtime_anchor": [
+    199.9,
+    223.1
+  ],
+  "decoded_runtime_bytes": 786432,
+  "ownership_auras": true,
+  "overlays": {
+    "aura_owned": {
+      "source_sha256": "e3d4d34983513210868a7f6b5116ad6cfaac588b751f2d1593a2333ccd9eb747",
+      "samples": 24,
+      "anchor_px": [
+        399.8,
+        446.2
+      ],
+      "runtime_anchor": [
+        199.9,
+        223.1
+      ]
+    },
+    "aura_free": {
+      "source_sha256": "cd8514d4a6e54ef83eada882d4a88ae6a1212050de598dd5ac9a79d7636a65bc",
+      "samples": 24,
+      "anchor_px": [
+        399.8,
+        446.2
+      ],
+      "runtime_anchor": [
+        199.9,
+        223.1
+      ]
+    }
+  },
+  "placement_tested": false,
+  "sha256": {
+    "aura_free/full/brothel_3_tier_01.png": "cd8514d4a6e54ef83eada882d4a88ae6a1212050de598dd5ac9a79d7636a65bc",
+    "aura_free/lod50/brothel_3_tier_01.png": "dc1fa5652a07015add8d9d92e372fdc63f228b067bc180847bb79bc87a6a4850",
+    "aura_owned/full/brothel_3_tier_01.png": "e3d4d34983513210868a7f6b5116ad6cfaac588b751f2d1593a2333ccd9eb747",
+    "aura_owned/lod50/brothel_3_tier_01.png": "583ffe2baec620587ec691f52eea0b6149160690e20cdb9558decc8324738262",
+    "full/brothel_3_tier_01.blend": "717d1dff41d80d92dfd0f8a778d639cde1ad79b200fbcabded1795e4c34f3de8",
+    "full/brothel_3_tier_01.json": "21bf9c6744cdc898ec6e38fc84bad9c79f84a2bc8e337e31640a62d9e5345f40",
+    "full/brothel_3_tier_01.png": "5418fc4d8d2fe2850a74c121e776f44c38c07ffaa85b81bf308e87f5296827f5",
+    "lod50/brothel_3_tier_01.json": "d354b271fc31858bf28601f239c08abbfc76a06c107b00372ef36743b47d2ae8",
+    "lod50/brothel_3_tier_01.png": "8ede7f5f7b9baf26e1090ebd646c23c3dad3856d5141c43b3426649b17f280d9"
+  }
+}
