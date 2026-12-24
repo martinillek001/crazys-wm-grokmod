@@ -132,6 +132,6 @@ The owner requested smaller classical motifs and more surface detail after [stud
 
 [Street furniture production 01](furnishings/production01) contains all eleven approved designs rendered at 64 fixed samples in run 51673047416. Scene and sprite checks passed. The owner approved all eleven production renders on 2026-12-24. Game placement remains pending.
 
-### DEC-C · Harbour design review
+### DEC-C · Harbour designs approved
 
-[Harbour 01](harbour/v01) stages five designs from run 51678493620 for owner review. The pier and berthed vessels follow the original layout dimensions. Crane and cargo positions are illustrative. No live map or production changes. DEC-B remains pending.
+[Harbour 01](harbour/v01) contains five designs from run 51678493620 approved by the owner on 2026-12-24. The pier and berthed vessels follow the original layout dimensions. Crane and cargo positions are illustrative. No live map or production changes. DEC-B remains pending.

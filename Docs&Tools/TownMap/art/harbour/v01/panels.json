@@ -10,7 +10,7 @@
         356
       ],
       "crop_sha256": "0d1a18c253ecdaf886bc6f0d81626d8a2f8f5db1d91f28fb8371bd8b7fbac029",
-      "status": "PENDING_OWNER_REVIEW"
+      "status": "APPROVED_WORKING_DESIGN"
     },
     "C2": {
       "xywh": [
@@ -20,7 +20,7 @@
         356
       ],
       "crop_sha256": "8dedfb863d153d60cb8182af5f4756767f0b3f71b9e9370cc677baf13dc8df09",
-      "status": "PENDING_OWNER_REVIEW"
+      "status": "APPROVED_WORKING_DESIGN"
     },
     "C3": {
       "xywh": [
@@ -30,7 +30,7 @@
         356
       ],
       "crop_sha256": "ffd6ce060482e10f88f17793a5192d69f64c81aa019024d6ca7bcb026051179d",
-      "status": "PENDING_OWNER_REVIEW"
+      "status": "APPROVED_WORKING_DESIGN"
     },
     "C4": {
       "xywh": [
@@ -40,7 +40,7 @@
         356
       ],
       "crop_sha256": "aababfa0d42fbcc7f24d071e9ea744bc1d99483fb0af119801d0ff1ace4ab557",
-      "status": "PENDING_OWNER_REVIEW"
+      "status": "APPROVED_WORKING_DESIGN"
     },
     "C5": {
       "xywh": [
@@ -50,7 +50,20 @@
         356
       ],
       "crop_sha256": "6e637c1884f4ccb17443ccf745dcc2f778364aa046091da7304b0b33f6126fa3",
-      "status": "PENDING_OWNER_REVIEW"
+      "status": "APPROVED_WORKING_DESIGN"
     }
+  },
+  "design_approval": {
+    "models": [
+      "C1",
+      "C2",
+      "C3",
+      "C4",
+      "C5"
+    ],
+    "date": "2026-12-24",
+    "reviewed_commit": "4fb2d236703ba350cb524b5a0b16b9942c6e28ef",
+    "run": 51678493620,
+    "evidence": "Owner approved all five Harbour 01 designs via chat."
   }
 }

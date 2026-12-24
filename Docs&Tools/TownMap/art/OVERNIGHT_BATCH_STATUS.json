@@ -13434,8 +13434,8 @@
         "inline_sheet_seen": true
       },
       "layout": null,
-      "phase": "DESIGN_REVIEW",
-      "owner_approval": "PENDING_OWNER_REVIEW",
+      "phase": "HARBOUR_DESIGN_APPROVED",
+      "owner_approval": "APPROVED_WORKING_DESIGN",
       "v01": {
         "source": "harbour/v01/port.py",
         "render": "harbour/v01/full/",
@@ -13457,9 +13457,22 @@
       "limitations": [
         "16-sample previews only. No live placement. Crane and cargo positions illustrative."
       ],
-      "next_action": "Review C1 through C5 before production.",
+      "next_action": "Prepare 64-sample production renders of C1 through C5 for separate review.",
       "panel_record": "harbour/v01/panels.json",
-      "artifacts": "harbour/v01/run.json"
+      "artifacts": "harbour/v01/run.json",
+      "design_approval": {
+        "models": [
+          "C1",
+          "C2",
+          "C3",
+          "C4",
+          "C5"
+        ],
+        "date": "2026-12-24",
+        "reviewed_commit": "4fb2d236703ba350cb524b5a0b16b9942c6e28ef",
+        "run": 51678493620,
+        "evidence": "Owner approved all five Harbour 01 designs via chat."
+      }
     },
     {
       "id": "DEC-D",

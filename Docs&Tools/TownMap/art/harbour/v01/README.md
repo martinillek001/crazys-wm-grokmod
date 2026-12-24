@@ -1,6 +1,6 @@
 # DEC-C · Harbour studies
 
-Five independent 16-sample design previews await owner review. [Run 51678493620](https://github.com/martinillek001/crazys-wm-grokmod/actions/runs/51678493620) uses Blender 4.5.17 LTS and the shared town library. See panels.json for reference rectangles and checksums and run.json for source revision and archive verification.
+The owner approved all five 16-sample designs on 2026-12-24. Production renders await separate review. [Run 51678493620](https://github.com/martinillek001/crazys-wm-grokmod/actions/runs/51678493620) uses Blender 4.5.17 LTS and the shared town library. See panels.json for reference rectangles and checksums and run.json for source revision and archive verification.
 
 | ID | Model | Preview placement |
 |---|---|---|
