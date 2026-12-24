@@ -111,3 +111,7 @@ The owner requested smaller classical motifs and more surface detail after [stud
 ## Vegetation review 01
 
 [DEC-E1 panels E1–E5](vegetation/v01) received owner approval at `82a0be1` for all five designs. E2 replaces the previous flowering tree canopy with individually modeled flowers and fine branches. E3 and E5 are each a composite object. The gallery uses temporary positions only.
+
+### Vegetation production 01
+
+[Run 51627652707](https://github.com/martinillek001/crazys-wm-grokmod/actions/runs/51627652707) rendered the approved E1–E5 designs at 64 fixed Cycles samples. [Full scenes, runtime sprites and validation](vegetation/production01) await owner review. Terrain placements illustrate scale only. No game changes.

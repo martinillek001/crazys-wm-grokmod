@@ -13056,9 +13056,9 @@
       "expires_at": null,
       "archive": "/workspace/Velvet_Crown_Complete.zip#staging/flowering_tree/",
       "limitations": [
-        "Production renders and map placement remain separate."
+        "Production renders await review. No game placement."
       ],
-      "next_action": "Preserve approved models for production rendering.",
+      "next_action": "Wait for production approval before advancing to city decorations.",
       "test_plot_m": null,
       "comparison": "/workspace/Review/comparisons/flowering_tree.jpg",
       "order": 56,
@@ -13077,6 +13077,19 @@
         "render": "vegetation/v01/E2.png",
         "blend": "vegetation/v01/E2.blend",
         "changes": "Five-petal blossoms on fine branches replace oversized spherical masses."
+      },
+      "vegetation_production": {
+        "path": "vegetation/production01",
+        "owner_approval": "PENDING_OWNER_REVIEW",
+        "source_commit": "83a4ebb1ccb5e2ad33f312d418d3254d1dcef795",
+        "run_id": 51627652707,
+        "artifacts": "vegetation/production01/run.json",
+        "samples": 64,
+        "panels": [
+          "E2"
+        ],
+        "validation": "vegetation/production01/validation.json",
+        "checksums": "vegetation/production01/SHA256SUMS.txt"
       }
     },
     {
@@ -13445,9 +13458,9 @@
       "expires_at": null,
       "archive": null,
       "limitations": [
-        "Production renders and map placement remain separate."
+        "Production renders await review. No game placement."
       ],
-      "next_action": "Preserve approved models for production rendering.",
+      "next_action": "Wait for production approval before advancing to city decorations.",
       "vegetation_review": {
         "path": "vegetation/v01",
         "panels": [
@@ -13461,6 +13474,23 @@
         "checksums": "vegetation/v01/SHA256SUMS.txt",
         "approved_commit": "82a0be1db52c89dc3165058fec273031030bd66d",
         "owner_approval": "APPROVED_WORKING_DESIGN"
+      },
+      "vegetation_production": {
+        "path": "vegetation/production01",
+        "owner_approval": "PENDING_OWNER_REVIEW",
+        "source_commit": "83a4ebb1ccb5e2ad33f312d418d3254d1dcef795",
+        "run_id": 51627652707,
+        "artifacts": "vegetation/production01/run.json",
+        "samples": 64,
+        "panels": [
+          "E1",
+          "E2",
+          "E3",
+          "E4",
+          "E5"
+        ],
+        "validation": "vegetation/production01/validation.json",
+        "checksums": "vegetation/production01/SHA256SUMS.txt"
       }
     },
     {

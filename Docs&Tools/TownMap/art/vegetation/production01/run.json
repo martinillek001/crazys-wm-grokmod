@@ -1,0 +1,36 @@
+{
+  "commit": "83a4ebb1ccb5e2ad33f312d418d3254d1dcef795",
+  "run": 51627652707,
+  "artifacts": [
+    {
+      "name": "vegetation64-E1",
+      "id": 17784069795,
+      "digest": "sha256:dcb9f8069166d03b2e6306fde32da108e591e9239effe4d8c034d08e53c7a87e",
+      "expires_at": "2026-12-31T16:46:24Z"
+    },
+    {
+      "name": "vegetation64-E2",
+      "id": 17785093558,
+      "digest": "sha256:6447cd383f2fc336460a08f9b6ce21a97f004e8aae1434aa6544d4f6979a42e9",
+      "expires_at": "2026-12-31T16:46:12Z"
+    },
+    {
+      "name": "vegetation64-E3",
+      "id": 17785252879,
+      "digest": "sha256:b39cca355b381cc3aacb6b607c9619f20074237bfda721d0c9c47f87af6229d0",
+      "expires_at": "2026-12-31T16:45:48Z"
+    },
+    {
+      "name": "vegetation64-E4",
+      "id": 17785590461,
+      "digest": "sha256:f157cdd48b3fc749941495313c4362fa74da2d9b549c638a8d360b37af205859",
+      "expires_at": "2026-12-31T16:46:02Z"
+    },
+    {
+      "name": "vegetation64-E5",
+      "id": 17784893971,
+      "digest": "sha256:3c5dcba7a88e2b9fe43a10b4619ecdbbab8634d6af127f985865233c8610424e",
+      "expires_at": "2026-12-31T16:45:40Z"
+    }
+  ]
+}

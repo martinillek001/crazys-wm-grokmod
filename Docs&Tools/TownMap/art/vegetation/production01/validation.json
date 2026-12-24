@@ -1,0 +1,107 @@
+{
+  "E1": {
+    "full": {
+      "size": [
+        912,
+        624
+      ],
+      "edge_max_alpha": 6,
+      "rgba_bytes": 2276352,
+      "sha256": "dee2ba3d84ee4c07d0e1ae170411bd607e4aa4dd9bca90a5417d7a15401a097b"
+    },
+    "silhouette_iou": 0.99324,
+    "lod50": {
+      "size": [
+        456,
+        312
+      ],
+      "edge_max_alpha": 4,
+      "rgba_bytes": 569088,
+      "sha256": "25eaac48758242b25213f3ecede8a229169be3c2fe716233cf192b607b35d350"
+    }
+  },
+  "E2": {
+    "full": {
+      "size": [
+        832,
+        576
+      ],
+      "edge_max_alpha": 4,
+      "rgba_bytes": 1916928,
+      "sha256": "dbbd827975fbd269cb542d0a829eb129d159a106acdf7a6558281c92bacde358"
+    },
+    "silhouette_iou": 0.98414,
+    "lod50": {
+      "size": [
+        416,
+        288
+      ],
+      "edge_max_alpha": 1,
+      "rgba_bytes": 479232,
+      "sha256": "583fcb5d741e75d29aa32e715c881b878053a2b299e9e641d40a0e46653d1f4a"
+    }
+  },
+  "E3": {
+    "full": {
+      "size": [
+        640,
+        512
+      ],
+      "edge_max_alpha": 7,
+      "rgba_bytes": 1310720,
+      "sha256": "9fbb01cb6a7cecde83a9139c28cbe7b492bf1849b9f0b6ad534fa90541dde5c0"
+    },
+    "silhouette_iou": 0.99319,
+    "lod50": {
+      "size": [
+        320,
+        256
+      ],
+      "edge_max_alpha": 5,
+      "rgba_bytes": 327680,
+      "sha256": "784e65acba8b2f413dec9ccdd40bfb29dca9201b5e3f8a5b6039cc7547be4e66"
+    }
+  },
+  "E4": {
+    "full": {
+      "size": [
+        720,
+        512
+      ],
+      "edge_max_alpha": 7,
+      "rgba_bytes": 1474560,
+      "sha256": "0885af6dd223d3e920f26131fe38e0db50c4f72577288c4d18c2377dbe6f6bf2"
+    },
+    "silhouette_iou": 0.9871,
+    "lod50": {
+      "size": [
+        360,
+        256
+      ],
+      "edge_max_alpha": 4,
+      "rgba_bytes": 368640,
+      "sha256": "a4c1e5a6fb205a6a88985f996d0c0a004f4b680e1a7b47b664f81cc4c6c06521"
+    }
+  },
+  "E5": {
+    "full": {
+      "size": [
+        480,
+        336
+      ],
+      "edge_max_alpha": 5,
+      "rgba_bytes": 645120,
+      "sha256": "a75b94ae05963acf4d385c33f5a8e9bf2ddf6cc1422e7cb616765eed9af4576c"
+    },
+    "silhouette_iou": 0.99411,
+    "lod50": {
+      "size": [
+        240,
+        168
+      ],
+      "edge_max_alpha": 2,
+      "rgba_bytes": 161280,
+      "sha256": "3dcb0197838dd7aa2275f9f0346b614fda29e22611cc869d32fa9e054b1f510a"
+    }
+  }
+}
