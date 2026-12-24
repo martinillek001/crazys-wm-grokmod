@@ -12,8 +12,8 @@
       "crop_sha256": "c0a20c5162465bc32c49a7b94f672ae24428dfbcd41232df54792054c8936be8",
       "models": {
         "A2-1a": "APPROVED_WORKING_DESIGN",
-        "A2-1b": "PENDING_OWNER_REVIEW",
-        "A2-1c": "PENDING_OWNER_REVIEW"
+        "A2-1b": "APPROVED_WORKING_DESIGN",
+        "A2-1c": "APPROVED_WORKING_DESIGN"
       }
     },
     "A2-2": {
@@ -25,8 +25,8 @@
       ],
       "crop_sha256": "0b15cd70db6109fb2228e6b06cf1a54fdea9f0b92ce3cde83df560cc9e5e3a75",
       "models": {
-        "A2-2a": "PENDING_OWNER_REVIEW",
-        "A2-2b": "PENDING_OWNER_REVIEW"
+        "A2-2a": "APPROVED_WORKING_DESIGN",
+        "A2-2b": "APPROVED_WORKING_DESIGN"
       }
     },
     "A2-3": {
@@ -38,9 +38,9 @@
       ],
       "crop_sha256": "9f7ac372f5174b39a97cdedc3d13643eb4b734b0f2f33c18b0cf73874e553d6f",
       "models": {
-        "A2-3a": "PENDING_OWNER_REVIEW",
-        "A2-3b": "PENDING_OWNER_REVIEW",
-        "A2-3c": "PENDING_OWNER_REVIEW"
+        "A2-3a": "APPROVED_WORKING_DESIGN",
+        "A2-3b": "APPROVED_WORKING_DESIGN",
+        "A2-3c": "APPROVED_WORKING_DESIGN"
       }
     },
     "A2-4": {
@@ -52,7 +52,7 @@
       ],
       "crop_sha256": "f1103e40369f0aacf2968d874d6fa90c804cc27ef8957e212a3929cbfb723ff1",
       "models": {
-        "A2-4": "PENDING_OWNER_REVIEW"
+        "A2-4": "APPROVED_WORKING_DESIGN"
       }
     },
     "A2-5": {
@@ -64,9 +64,27 @@
       ],
       "crop_sha256": "bd3d2d4dfcac72c300524d68a250229edeca8b483fd6dcf96a28dd26070a5117",
       "models": {
-        "A2-5a": "PENDING_OWNER_REVIEW",
-        "A2-5b": "PENDING_OWNER_REVIEW"
+        "A2-5a": "APPROVED_WORKING_DESIGN",
+        "A2-5b": "APPROVED_WORKING_DESIGN"
       }
     }
+  },
+  "approval": {
+    "models": [
+      "A2-1b",
+      "A2-1c",
+      "A2-2a",
+      "A2-2b",
+      "A2-3a",
+      "A2-3b",
+      "A2-3c",
+      "A2-4",
+      "A2-5a",
+      "A2-5b"
+    ],
+    "date": "2026-12-24",
+    "reviewed_commit": "c92746df9897346abdf3ab2c10b0478ef806fa60",
+    "run": 51664695217,
+    "evidence": "Owner approved the ten pending designs in Decorations 03 via chat. A2-1a retains its prior approval."
   }
 }

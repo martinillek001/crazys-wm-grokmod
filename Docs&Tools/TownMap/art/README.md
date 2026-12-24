@@ -2,7 +2,7 @@
 
 [Open the model catalog and download the artwork](assets/README.md)
 
-- [DEC-A2 · street furniture, ten new designs for review](furnishings/v01)
+- [DEC-A2 · all eleven street furniture designs approved](furnishings/v01)
 - [DEC-A1 · 64-sample production renders, approved](decorations/production01)
 - [DEC-A1 · A1–A5 designs approved](decorations/v01)
 - [Vegetation E1–E5 · 64 samples, approved](vegetation/production01)

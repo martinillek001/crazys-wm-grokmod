@@ -1,6 +1,6 @@
 # DEC-A2 · Street furniture studies
 
-Ten new models await design review. A2-1a is the approved street_lamp v0.2 with original bytes and a panel-based filename. Its Blender output path remains //street_lamp.png. All eleven scenes are independent. The team can place individual variants separately.
+The owner approved the ten new designs on 2026-12-24. All eleven designs are approved. A2-1a is the approved street_lamp v0.2 with original bytes and a panel-based filename. Its Blender output path remains //street_lamp.png. All eleven scenes are independent. The team can place individual variants separately.
 
 | Panel | Models in order |
 |---|---|

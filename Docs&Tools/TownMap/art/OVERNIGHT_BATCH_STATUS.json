@@ -13304,13 +13304,13 @@
         "inline_sheet_seen": true
       },
       "layout": null,
-      "phase": "DESIGN_REVIEW",
-      "owner_approval": "PARTIAL",
+      "phase": "FURNISHINGS_DESIGN_APPROVED",
+      "owner_approval": "APPROVED_WORKING_DESIGN",
       "v01": {
         "source": "furnishings/v01/furnish.py",
         "render": "furnishings/v01/full/",
         "blend": "furnishings/v01/full/",
-        "critique": "Fine metalwork softens at runtime scale. Both deferred lamps are now independent review models."
+        "critique": "Fine metalwork softens at runtime scale. Both additional lamps are approved as independent models."
       },
       "v02": {
         "source": null,
@@ -13327,9 +13327,27 @@
       "limitations": [
         "16-sample previews only. No live placement."
       ],
-      "next_action": "Review the ten new models. A2-1a retains the prior street_lamp approval.",
+      "next_action": "Prepare 64-sample production renders of all eleven DEC-A2 models for separate review.",
       "panel_record": "furnishings/v01/panels.json",
-      "artifacts": "furnishings/v01/run.json"
+      "artifacts": "furnishings/v01/run.json",
+      "design_approval": {
+        "models": [
+          "A2-1b",
+          "A2-1c",
+          "A2-2a",
+          "A2-2b",
+          "A2-3a",
+          "A2-3b",
+          "A2-3c",
+          "A2-4",
+          "A2-5a",
+          "A2-5b"
+        ],
+        "date": "2026-12-24",
+        "reviewed_commit": "c92746df9897346abdf3ab2c10b0478ef806fa60",
+        "run": 51664695217,
+        "evidence": "Owner approved the ten pending designs in Decorations 03 via chat. A2-1a retains its prior approval."
+      }
     },
     {
       "id": "DEC-B",
