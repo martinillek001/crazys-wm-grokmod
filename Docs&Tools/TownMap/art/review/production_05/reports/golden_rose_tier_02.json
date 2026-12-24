@@ -1,0 +1,132 @@
+{
+  "asset": "golden_rose_tier_02",
+  "revision": "v02",
+  "status": "PRODUCTION_CANDIDATE_REVIEW_REQUIRED",
+  "source_commit": "67b8f0dc8d4a0c1c6527c72486f6feeb8c97cb9b",
+  "approved_blend_sha256": "4398f7f208817fe2f66431cc79f43e308920d8775c022790928921edd8769bad",
+  "reference": {
+    "sheet": "EST-GR",
+    "path": "references/EST-GR.png",
+    "panel": "middle",
+    "sha256": "65d6ce933de9ff6f2878cc11b7f980ba51955d66bd3fb847ceb32a4f1e3b8d70",
+    "approval": "APPROVED",
+    "sheet_verified": true,
+    "panel_sha256": "5db53f63272c57f4ab177bac699cc91ce0789a3c13da1062709ac87377e11847",
+    "visual_inspection": true,
+    "inline_sheet_seen": true,
+    "rect": [
+      684,
+      83,
+      1398,
+      712
+    ],
+    "sheet_sha256": "65d6ce933de9ff6f2878cc11b7f980ba51955d66bd3fb847ceb32a4f1e3b8d70"
+  },
+  "test_plot_m": null,
+  "layout": {
+    "lot": "golden_rose",
+    "kind": "brothel",
+    "origin_m": [
+      -80.0,
+      79.8
+    ],
+    "plot_m": [
+      -3.2,
+      -7.8,
+      8.6,
+      2.8
+    ]
+  },
+  "blender": "4.5.17 LTS",
+  "engine": "Cycles CPU",
+  "color": "AgX",
+  "samples": 64,
+  "design_samples": 16,
+  "scene_signature": "7a1bca7f8a94d3cbd56373f1d220ae9d1e143d442281eeb546d24e7cedd6149e",
+  "scene_match": true,
+  "mean_abs_rgb_difference": [
+    1.0015267470624614,
+    0.7680093344155844,
+    0.7263668251391465
+  ],
+  "solid_bbox": [
+    87,
+    177,
+    719,
+    693
+  ],
+  "metadata": {
+    "width": 1056,
+    "height": 784,
+    "px_per_m": 40,
+    "anchor_px": [
+      397.7,
+      462.2
+    ],
+    "center_local": [
+      3.2565996646881104,
+      1.754122257232666
+    ],
+    "camera": {
+      "type": "ortho",
+      "rot_deg": [
+        60,
+        0,
+        45
+      ]
+    },
+    "sun_rot_deg": [
+      40,
+      0,
+      -35
+    ]
+  },
+  "runtime_size": [
+    528,
+    392
+  ],
+  "runtime_anchor": [
+    198.85,
+    231.1
+  ],
+  "decoded_runtime_bytes": 827904,
+  "ownership_auras": true,
+  "overlays": {
+    "aura_owned": {
+      "source_sha256": "4a1f10602c8b775e2307abdb7a0b9e8f94f36bbe180e0b4541a07b3508875c81",
+      "samples": 24,
+      "anchor_px": [
+        397.7,
+        462.2
+      ],
+      "runtime_anchor": [
+        198.85,
+        231.1
+      ]
+    },
+    "aura_free": {
+      "source_sha256": "3d27cd116d22ec2e1d32546a94795226bce2052001188c0799d4f60deaa18f9b",
+      "samples": 24,
+      "anchor_px": [
+        397.7,
+        462.2
+      ],
+      "runtime_anchor": [
+        198.85,
+        231.1
+      ]
+    }
+  },
+  "placement_tested": false,
+  "sha256": {
+    "aura_free/full/golden_rose_tier_02.png": "3d27cd116d22ec2e1d32546a94795226bce2052001188c0799d4f60deaa18f9b",
+    "aura_free/lod50/golden_rose_tier_02.png": "cec938c9cfd0fbe69ae04aa6265106d7012eed67b1e559b5560e351c2c1ae31b",
+    "aura_owned/full/golden_rose_tier_02.png": "4a1f10602c8b775e2307abdb7a0b9e8f94f36bbe180e0b4541a07b3508875c81",
+    "aura_owned/lod50/golden_rose_tier_02.png": "65183d572bc31c4e3bbee83d9d019bf0e5c5e26b8ca6e89e64894875cf4a0df2",
+    "full/golden_rose_tier_02.blend": "2cc5624f3fc613b6f0f7d5a819e9ab8767fc42984e1e38fb5b8ee9c0cf19178b",
+    "full/golden_rose_tier_02.json": "3be0313338ba0553b66c489eb9816e7f67837c8e28c879d9240dfa3c999a7086",
+    "full/golden_rose_tier_02.png": "59c357810fb60b0a141f4918a5b4f2eb4f06e019be6b85734761d1710ae170a3",
+    "lod50/golden_rose_tier_02.json": "42b681c4a5cb9f9b13ece1726595cc499dee6bbafd884cd7705faa3b8c77c30d",
+    "lod50/golden_rose_tier_02.png": "04cd44763947ae6c93727f6d28dfd6fcfafb01c96cae45d0aee3305c05849b59"
+  }
+}
