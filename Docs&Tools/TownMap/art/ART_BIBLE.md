@@ -102,4 +102,4 @@ Martin approved Broken Silk III v0.4 on 2026-12-23. Render approved scenes in gr
 
 ## DEC-F terrain study 02
 
-The owner requested smaller classical motifs and more surface detail after [study 01](terrain/v01). [Five revised previews](terrain/v02) await owner review. Judge the inlay, masonry joints, cart ruts, plank grain and vegetation alongside approved sprites at 20 px/m. These samples do not prescribe map geometry or seamless transitions.
+The owner requested smaller classical motifs and more surface detail after [study 01](terrain/v01). The owner approved [all five revised surface designs](terrain/v02) at 20 px/m. These samples do not prescribe map geometry or seamless transitions.

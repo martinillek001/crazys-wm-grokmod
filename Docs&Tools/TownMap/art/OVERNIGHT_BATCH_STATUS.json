@@ -13452,7 +13452,7 @@
       },
       "layout": null,
       "phase": "TERRAIN_STUDY_V02",
-      "owner_approval": "PENDING_OWNER_REVIEW",
+      "owner_approval": "APPROVED",
       "v01": {
         "source": null,
         "render": null,
@@ -13466,7 +13466,7 @@
         "changes": null
       },
       "validation": null,
-      "source_commit": null,
+      "source_commit": "0dab32bc39400b701b3e7887e8d9935bdf8a7e8f",
       "run_id": null,
       "artifact_id": null,
       "expires_at": null,
@@ -13474,7 +13474,7 @@
       "limitations": [
         "Standalone previews only. No seamless tiling or placement."
       ],
-      "next_action": "Wait for owner review of F1–F5.",
+      "next_action": "Use F1–F5 v02 as the visual baseline for future terrain work.",
       "terrain_study": {
         "path": "terrain/v02",
         "panels": [

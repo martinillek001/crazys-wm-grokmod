@@ -1,6 +1,6 @@
 # DEC-F · Terrain study 02
 
-Pending owner review. Five independent material and scale studies, not seamless tiles or map placements. The building overlays in the offline review are existing approved lod50 images, not baked into the terrain. No changes to the game.
+The owner approved all five surface designs at commit `0dab32b`. The original scene metadata records the review state at render time. Five independent material and scale studies, not seamless tiles or map placements. The building overlays in the offline review are existing approved lod50 images, not baked into the terrain. No changes to the game.
 
 | Reference panel, left to right | Preview | Design | Scale example |
 | --- | --- | --- | --- |
