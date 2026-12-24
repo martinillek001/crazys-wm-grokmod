@@ -13434,7 +13434,7 @@
         "inline_sheet_seen": true
       },
       "layout": null,
-      "phase": "HARBOUR_DESIGN_APPROVED",
+      "phase": "HARBOUR_PRODUCTION_REVIEW",
       "owner_approval": "APPROVED_WORKING_DESIGN",
       "v01": {
         "source": "harbour/v01/port.py",
@@ -13455,9 +13455,9 @@
       "expires_at": "2026-12-31T22:30:04Z",
       "archive": "harbour/v01",
       "limitations": [
-        "16-sample previews only. No live placement. Crane and cargo positions illustrative."
+        "Illustrative placement only. No live depth or water tests."
       ],
-      "next_action": "Prepare 64-sample production renders of C1 through C5 for separate review.",
+      "next_action": "Review the five 64-sample harbour renders.",
       "panel_record": "harbour/v01/panels.json",
       "artifacts": "harbour/v01/run.json",
       "design_approval": {
@@ -13472,6 +13472,23 @@
         "reviewed_commit": "4fb2d236703ba350cb524b5a0b16b9942c6e28ef",
         "run": 51678493620,
         "evidence": "Owner approved all five Harbour 01 designs via chat."
+      },
+      "harbour_production": {
+        "path": "harbour/production01",
+        "owner_approval": "PENDING_OWNER_REVIEW",
+        "samples": 64,
+        "source_commit": "8c6ebecf276190eaf0fd1e0368b7fc60b9ff4214",
+        "run_id": 51681256244,
+        "artifacts": "harbour/production01/run.json",
+        "models": [
+          "C1",
+          "C2",
+          "C3",
+          "C4",
+          "C5"
+        ],
+        "validation": "harbour/production01/validation.json",
+        "checksums": "harbour/production01/SHA256SUMS.txt"
       }
     },
     {

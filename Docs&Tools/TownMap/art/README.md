@@ -2,6 +2,7 @@
 
 [Open the model catalog and download the artwork](assets/README.md)
 
+- [DEC-C · harbour production renders for review](harbour/production01)
 - [DEC-C · harbour designs C1–C5 approved](harbour/v01)
 - [DEC-A2 · 64-sample production renders, approved](furnishings/production01)
 - [DEC-A2 · all eleven street furniture designs approved](furnishings/v01)
