@@ -13474,7 +13474,7 @@
       "limitations": [
         "Standalone previews only. No seamless tiling or placement."
       ],
-      "next_action": "Use F1–F5 v02 as the visual baseline for future terrain work.",
+      "next_action": "Wait for approval of map01 and W1 before further art work.",
       "terrain_study": {
         "path": "terrain/v02",
         "panels": [
@@ -13486,6 +13486,15 @@
         ],
         "source": "terrain/v02/study.py",
         "checksums": "terrain/v02/SHA256SUMS.txt"
+      },
+      "terrain_map": {
+        "path": "terrain/map01",
+        "baseline": "77c59376087a770b1b12f47a94efdb5b6e4cb548",
+        "owner_approval": "PENDING_OWNER_REVIEW",
+        "scope": "Surface-only preview including proposed W1 water and banks",
+        "validation": "terrain/map01/validation.json",
+        "checksums": "terrain/map01/SHA256SUMS.txt",
+        "runtime_textures": 53
       }
     }
   ],

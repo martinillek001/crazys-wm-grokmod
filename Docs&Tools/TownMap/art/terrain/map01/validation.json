@@ -1,0 +1,43 @@
+{
+  "sha256": "8e92b0d6bc831bf8008807d11f540890a2664b3f6af9184cf600df356ca747e3",
+  "levels": {
+    "z1": {
+      "width": 8000,
+      "height": 4240,
+      "textures": 40,
+      "jpeg_boundary_mae_y": [
+        6.027,
+        4.849,
+        4.925,
+        5.521
+      ],
+      "jpeg_boundary_mae_x": [
+        5.754,
+        5.559,
+        5.242,
+        5.395,
+        5.301,
+        5.466,
+        5.661
+      ],
+      "mean_abs_error": 4.06,
+      "render_band_contrast_ratio": [
+        0.991,
+        0.965,
+        0.942,
+        0.96
+      ]
+    },
+    "z05": {
+      "width": 4000,
+      "height": 2120,
+      "textures": 12
+    },
+    "z025": {
+      "width": 2000,
+      "height": 1060,
+      "textures": 1
+    }
+  },
+  "runtime_bytes": 20716716
+}
