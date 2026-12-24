@@ -2,7 +2,7 @@
 
 [Open the model catalog and download the artwork](assets/README.md)
 
-- [Surface-only map and W1 river · pending review](terrain/map01)
+- [Surface-only map and W1 river · approved design](terrain/map01)
 - [Terrain study 02 · F1–F5, approved](terrain/v02) · [Previous study](terrain/v01)
 - [Production models and master renders](assets/production/full) and [runtime images](assets/production/lod50)
 - [Approved working models and previews](assets/designs/full)

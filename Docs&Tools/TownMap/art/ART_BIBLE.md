@@ -104,6 +104,6 @@ Martin approved Broken Silk III v0.4 on 2026-12-23. Render approved scenes in gr
 
 The owner requested smaller classical motifs and more surface detail after [study 01](terrain/v01). The owner approved [all five revised surface designs](terrain/v02) at 20 px/m. These samples do not prescribe map geometry or seamless transitions.
 
-## Terrain map 01 · pending review
+## Terrain map 01 · approved design
 
-[Terrain only](terrain/map01) stages the approved F1–F5 language across the original frame and proposes W1 river water. The candidate uses a single projected world, delivered in three zoom levels. The source layout and all lot records are unchanged. Static objects, walls, vegetation assets and game integration remain separate. Wait for owner review before further art work.
+[Terrain only](terrain/map01) stages the approved F1–F5 language across the original frame and includes W1 river water. The candidate uses a single projected world, delivered in three zoom levels. The source layout and all lot records are unchanged. Static objects, walls, vegetation assets and game integration remain separate. The owner approved the map and W1 at `cdd479c`. The 64-sample production render remains pending.

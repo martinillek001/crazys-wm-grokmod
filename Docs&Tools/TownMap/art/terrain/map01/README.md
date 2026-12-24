@@ -1,6 +1,6 @@
-# Terrain-only town background · candidate 01
+# Terrain-only town background · approved design 01
 
-Pending owner review. The visual baseline is [DEC-F v02](../v02) approved in 77c5937, including the F5 ground dressing. River W1 is a new extension of the water in F4. The geometry follows the shared town layout at 77c5937. No live resources, lots, buildings, standalone vegetation, props, bridge structure or walls are included.
+The owner approved the surface map, river W1 and banks at `cdd479c`. Scene metadata reflects the state at render time. The visual baseline is [DEC-F v02](../v02) approved in 77c5937, including the F5 ground dressing. River W1 is a new extension of the water in F4. The geometry follows the shared town layout at 77c5937. No live resources, lots, buildings, standalone vegetation, props, bridge structure or walls are included.
 
 ## What to inspect
 
@@ -25,4 +25,4 @@ Use the repository's TownMap/blender library or put lib.py, town_map.py and buil
 2. Run `BPY_PYTHON=/path/to/bpy/python bash render.sh` in a disposable copy. It rewrites the scene, camera metadata, master, bands and zoom levels. Allow several GB of temporary space. Use `bash export.sh` to re-export only the JPEG levels from an existing master.
 3. Run `python verify.py /path/to/review` to validate coverage, dimensions, band contrast and full-scale JPEG boundary errors against the lossless master. The report uses 8-bit RGB levels. The offline viewer embeds the exact 53 JPEGs. Review choices are held in memory until exported as JSON.
 
-The current state of the approved F1–F5 designs is independent of this candidate. This branch is for review only.
+The current state of the approved F1–F5 designs is independent of this map. This branch is for review only.

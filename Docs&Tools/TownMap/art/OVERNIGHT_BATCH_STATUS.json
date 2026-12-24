@@ -13474,7 +13474,7 @@
       "limitations": [
         "Standalone previews only. No seamless tiling or placement."
       ],
-      "next_action": "Wait for approval of map01 and W1 before further art work.",
+      "next_action": "Preserve approved map01 and W1 as the baseline for the 64-sample production render.",
       "terrain_study": {
         "path": "terrain/v02",
         "panels": [
@@ -13490,11 +13490,13 @@
       "terrain_map": {
         "path": "terrain/map01",
         "baseline": "77c59376087a770b1b12f47a94efdb5b6e4cb548",
-        "owner_approval": "PENDING_OWNER_REVIEW",
-        "scope": "Surface-only preview including proposed W1 water and banks",
+        "owner_approval": "APPROVED",
+        "scope": "Surface layout and review renders including W1 water and banks",
         "validation": "terrain/map01/validation.json",
         "checksums": "terrain/map01/SHA256SUMS.txt",
-        "runtime_textures": 53
+        "runtime_textures": 53,
+        "source_commit": "cdd479c349f53aca8367b0528ff7fc6a713ab581",
+        "production_render": "PENDING"
       }
     }
   ],
