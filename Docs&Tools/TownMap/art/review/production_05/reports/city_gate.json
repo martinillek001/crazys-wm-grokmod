@@ -1,0 +1,103 @@
+{
+  "asset": "city_gate",
+  "revision": "v02",
+  "status": "PRODUCTION_CANDIDATE_REVIEW_REQUIRED",
+  "source_commit": "4efe93edf778a5fc13a66bdb652ce287d4b98703",
+  "approved_blend_sha256": "5b7f4ef33092ab69331c72bfad200df917fb295135d0c5d0142944995ad95a7c",
+  "reference": {
+    "sheet": "LOT-B",
+    "path": "candidates/LOT-B.png",
+    "panel": "r2c2",
+    "sha256": "0b0a116d34ef7ffd3034158e0f27a6feb4f679d7b1cf4eae094d706b9e90646e",
+    "approval": "APPROVED",
+    "sheet_verified": true,
+    "panel_sha256": "92b4dc1a10c7fe3d14d6044bf03707c18c2d3b0158256e474db05305daac2576",
+    "visual_inspection": true,
+    "inline_sheet_seen": false,
+    "rect": [
+      362,
+      550,
+      722,
+      1038
+    ],
+    "sheet_sha256": "0b0a116d34ef7ffd3034158e0f27a6feb4f679d7b1cf4eae094d706b9e90646e"
+  },
+  "test_plot_m": null,
+  "layout": {
+    "lot": "city_gate",
+    "kind": "service",
+    "origin_m": [
+      0.0,
+      -100.0
+    ],
+    "plot_m": [
+      -9.0,
+      -6.5,
+      9.0,
+      4.5
+    ]
+  },
+  "blender": "4.5.17 LTS",
+  "engine": "Cycles CPU",
+  "color": "AgX",
+  "samples": 64,
+  "design_samples": 16,
+  "scene_signature": "16d37943649876d321c5b1175016e9dfbb3735e16f6d08f668cc2a1963a96df5",
+  "scene_match": true,
+  "mean_abs_rgb_difference": [
+    0.7194472752628192,
+    0.5942813371594079,
+    0.6065230436065222
+  ],
+  "solid_bbox": [
+    47,
+    130,
+    866,
+    889
+  ],
+  "metadata": {
+    "width": 1264,
+    "height": 944,
+    "px_per_m": 40,
+    "anchor_px": [
+      484.4,
+      671.3
+    ],
+    "center_local": [
+      3.689554214477539,
+      4.9829254150390625
+    ],
+    "camera": {
+      "type": "ortho",
+      "rot_deg": [
+        60,
+        0,
+        45
+      ]
+    },
+    "sun_rot_deg": [
+      40,
+      0,
+      -35
+    ]
+  },
+  "runtime_size": [
+    632,
+    472
+  ],
+  "runtime_anchor": [
+    242.2,
+    335.65
+  ],
+  "decoded_runtime_bytes": 1193216,
+  "ownership_auras": false,
+  "overlays": {},
+  "placement_tested": false,
+  "sha256": {
+    "full/city_gate.blend": "a322572f9adb40720e1454a936d7cfe312dbc9974f89bf75391e66e813681385",
+    "full/city_gate.json": "a9aa21387d1b7bff8fc5a85c2bb23929e1e8ac4911d3a52e73fb923356248468",
+    "full/city_gate.png": "9a1693374aa1fd33a153746fd39b665905e88c20f0c775b6b166b71f4f0840d7",
+    "lod50/city_gate.json": "504d399f8812a73aef0251c491caa872d56e223699852f8804d4969f7fc2af6d",
+    "lod50/city_gate.png": "7b469dbb349a0d2b86e7a714cf499c14e34fe609f454e74dba79296b6a97d2cc"
+  }
+}

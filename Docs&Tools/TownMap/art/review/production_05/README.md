@@ -1,6 +1,6 @@
 # Production 05 · Overnight review
 
-**15 of 34 renders ready for review.** Design approval is recorded in the [ledger](../../OVERNIGHT_BATCH_STATUS.json). All renders here await Martin’s decision. The [approved collection](../../assets) stays separate.
+**20 of 34 renders ready for review.** Design approval is recorded in the [ledger](../../OVERNIGHT_BATCH_STATUS.json). All renders here await Martin’s decision. The [approved collection](../../assets) stays separate.
 
 Use Blender 4.5.17 LTS and save changes to a new location. Cycles CPU at 64 samples, AgX, transparent canvas, 40 px/m master and 20 px/m runtime. Each PNG uses its matching JSON anchor. For eligible properties, draw the same-size image from aura_owned or aura_free on top at the same origin. The 24-sample layers are reused from the matching approved scenes. The camera, layout data, dimensions and anchors are unchanged. Placement, simultaneous memory use and occlusion in the game remain untested.
 
@@ -23,3 +23,8 @@ Run `sha256sum -c SHA256SUMS.txt` in this directory.
 | player_house | Player House | v03 | [Scene](full/player_house.blend) · [Master](full/player_house.png) · [Runtime](lod50/player_house.png) | [Checks](reports/player_house.json) |
 | shop | Shop | v04 | [Scene](full/shop.blend) · [Master](full/shop.png) · [Runtime](lod50/shop.png) | [Checks](reports/shop.json) |
 | workshop | Workshop | v02 | [Scene](full/workshop.blend) · [Master](full/workshop.png) · [Runtime](lod50/workshop.png) | [Checks](reports/workshop.json) |
+| prison | Prison | v02 | [Scene](full/prison.blend) · [Master](full/prison.png) · [Runtime](lod50/prison.png) | [Checks](reports/prison.json) |
+| city_gate | City Gate | v02 | [Scene](full/city_gate.blend) · [Master](full/city_gate.png) · [Runtime](lod50/city_gate.png) | [Checks](reports/city_gate.json) |
+| farm | Farm | v02 | [Scene](full/farm.blend) · [Master](full/farm.png) · [Runtime](lod50/farm.png) | [Checks](reports/farm.json) |
+| centre | Casino | v02 | [Scene](full/centre.blend) · [Master](full/centre.png) · [Runtime](lod50/centre.png) | [Checks](reports/centre.json) |
+| slave_market | Slave Market | v03 | [Scene](full/slave_market.blend) · [Master](full/slave_market.png) · [Runtime](lod50/slave_market.png) | [Checks](reports/slave_market.json) |

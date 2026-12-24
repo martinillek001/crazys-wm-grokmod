@@ -1,0 +1,103 @@
+{
+  "asset": "slave_market",
+  "revision": "v03",
+  "status": "PRODUCTION_CANDIDATE_REVIEW_REQUIRED",
+  "source_commit": "8d7f6accd6ddbe4b653752976034a4101b475c0e",
+  "approved_blend_sha256": "ba4e5bfd345cb1a69983c7dbaa6603972141c5cd92879f02ef03500ce7423f85",
+  "reference": {
+    "sheet": "LOT-C",
+    "path": "candidates/LOT-C.png",
+    "panel": "r1c4",
+    "sha256": "7bde4f0d125ffd0a7b3af8ccfdad2011773ef2b9d08fdd393c137ecc5fabb305",
+    "approval": "APPROVED",
+    "sheet_verified": true,
+    "panel_sha256": "5e19a2d540abcf6d58ca221b50034793dc6861596a05868444feee0650389028",
+    "visual_inspection": true,
+    "inline_sheet_seen": false,
+    "rect": [
+      1031,
+      94,
+      1448,
+      550
+    ],
+    "sheet_sha256": "7bde4f0d125ffd0a7b3af8ccfdad2011773ef2b9d08fdd393c137ecc5fabb305"
+  },
+  "test_plot_m": null,
+  "layout": {
+    "lot": "slave_market",
+    "kind": "service",
+    "origin_m": [
+      84.0,
+      -64.5
+    ],
+    "plot_m": [
+      -9.5,
+      -9.5,
+      9.5,
+      8.5
+    ]
+  },
+  "blender": "4.5.17 LTS",
+  "engine": "Cycles CPU",
+  "color": "AgX",
+  "samples": 64,
+  "design_samples": 24,
+  "scene_signature": "9260c3036cd1710f187c66c29e93aeb24092525fc11f5db051c23fd24481a0e9",
+  "scene_match": true,
+  "mean_abs_rgb_difference": [
+    0.9185356841216217,
+    0.6331619510135135,
+    0.6220280827702702
+  ],
+  "solid_bbox": [
+    47,
+    121,
+    1092,
+    750
+  ],
+  "metadata": {
+    "width": 1184,
+    "height": 800,
+    "px_per_m": 40,
+    "anchor_px": [
+      584.0,
+      482.6
+    ],
+    "center_local": [
+      0.20031976699829102,
+      2.0650312900543213
+    ],
+    "camera": {
+      "type": "ortho",
+      "rot_deg": [
+        60,
+        0,
+        45
+      ]
+    },
+    "sun_rot_deg": [
+      40,
+      0,
+      -35
+    ]
+  },
+  "runtime_size": [
+    592,
+    400
+  ],
+  "runtime_anchor": [
+    292.0,
+    241.3
+  ],
+  "decoded_runtime_bytes": 947200,
+  "ownership_auras": false,
+  "overlays": {},
+  "placement_tested": false,
+  "sha256": {
+    "full/slave_market.blend": "b2af0c18f506d6591d47fbe5c88307242047921027246d5b64f21ce6f4357e41",
+    "full/slave_market.json": "b07f825f11c888ab58c53a47b54b7ae7698c9c7c07bca4584546386aa10d0886",
+    "full/slave_market.png": "c1aa0de54d77441732260c5f3a3268bc32201cf98b2d0f6a60e4907eea0e27a1",
+    "lod50/slave_market.json": "1c0782c58bf8a17cac08fe093dcd5d051e6cc2e7c0de8ba13aeb24cfa0779410",
+    "lod50/slave_market.png": "34a9b3e62f3272af6547786e9f617f8a4a1710acd1f6b72916cba52c66dfe03c"
+  }
+}

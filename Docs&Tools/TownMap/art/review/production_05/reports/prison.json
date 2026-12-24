@@ -1,0 +1,103 @@
+{
+  "asset": "prison",
+  "revision": "v02",
+  "status": "PRODUCTION_CANDIDATE_REVIEW_REQUIRED",
+  "source_commit": "4efe93edf778a5fc13a66bdb652ce287d4b98703",
+  "approved_blend_sha256": "51ecd876f7b6912bf36919976a1de1cb24a55d515e532895144dd8f909107ee9",
+  "reference": {
+    "sheet": "LOT-C",
+    "path": "candidates/LOT-C.png",
+    "panel": "r2c2",
+    "sha256": "7bde4f0d125ffd0a7b3af8ccfdad2011773ef2b9d08fdd393c137ecc5fabb305",
+    "approval": "APPROVED",
+    "sheet_verified": true,
+    "panel_sha256": "a29ed0041656343dd973f18cd3b40f07b99a013b807198617ad733046cf8bb90",
+    "visual_inspection": true,
+    "inline_sheet_seen": false,
+    "rect": [
+      379,
+      550,
+      689,
+      1038
+    ],
+    "sheet_sha256": "7bde4f0d125ffd0a7b3af8ccfdad2011773ef2b9d08fdd393c137ecc5fabb305"
+  },
+  "test_plot_m": null,
+  "layout": {
+    "lot": "prison",
+    "kind": "service",
+    "origin_m": [
+      -80.0,
+      -63.0
+    ],
+    "plot_m": [
+      -9.0,
+      -11.0,
+      9.5,
+      8.0
+    ]
+  },
+  "blender": "4.5.17 LTS",
+  "engine": "Cycles CPU",
+  "color": "AgX",
+  "samples": 64,
+  "design_samples": 16,
+  "scene_signature": "df5ba5ede09c78734bf3ece6e78a0445ca582ac3c7901e6e90c09d9c525510e1",
+  "scene_match": true,
+  "mean_abs_rgb_difference": [
+    0.8466744948599787,
+    0.5925494616270826,
+    0.6028578905973059
+  ],
+  "solid_bbox": [
+    53,
+    106,
+    1113,
+    945
+  ],
+  "metadata": {
+    "width": 1456,
+    "height": 992,
+    "px_per_m": 40,
+    "anchor_px": [
+      618.3,
+      655.9
+    ],
+    "center_local": [
+      2.742177963256836,
+      3.99735164642334
+    ],
+    "camera": {
+      "type": "ortho",
+      "rot_deg": [
+        60,
+        0,
+        45
+      ]
+    },
+    "sun_rot_deg": [
+      40,
+      0,
+      -35
+    ]
+  },
+  "runtime_size": [
+    728,
+    496
+  ],
+  "runtime_anchor": [
+    309.15,
+    327.95
+  ],
+  "decoded_runtime_bytes": 1444352,
+  "ownership_auras": false,
+  "overlays": {},
+  "placement_tested": false,
+  "sha256": {
+    "full/prison.blend": "d85ec99606e400b184f36fb8069993bf7a2a7351d0e44ccb11c912fcf87ab8be",
+    "full/prison.json": "c2d6d778bb08fc96c54ac0787c3e584d80dc3a681dbd434d9534fa7f36b94b73",
+    "full/prison.png": "e11733c73cabd4286ec522b9d238e20f8ff02a015a11cd112956603a17b54c4e",
+    "lod50/prison.json": "f58192014bf967aeacbc95079f5a881ce5843f59e7ee78cf7ad37f98068ebb37",
+    "lod50/prison.png": "086d58ba7f10f7df981687c414c739e26b8038c37791462fb9801ae30caf7d47"
+  }
+}
