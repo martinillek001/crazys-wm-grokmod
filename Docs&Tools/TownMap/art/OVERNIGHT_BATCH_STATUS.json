@@ -13228,8 +13228,8 @@
         "inline_sheet_seen": true
       },
       "layout": null,
-      "phase": "DECORATION_DESIGN_APPROVED",
-      "owner_approval": "APPROVED_WORKING_DESIGN",
+      "phase": "DECORATION_PRODUCTION_APPROVED",
+      "owner_approval": "APPROVED_PRODUCTION",
       "v01": {
         "source": "decorations/v01/carve.py",
         "render": "decorations/v01/full/",
@@ -13251,7 +13251,7 @@
       "limitations": [
         "Terrain previews illustrate scale only. No live placement or occlusion tests."
       ],
-      "next_action": "Wait for owner review of A1 through A5 production renders.",
+      "next_action": "Ready for future placement and occlusion tests.",
       "panel_record": "decorations/v01/panels.json",
       "artifacts": "decorations/v01/run.json",
       "design_approval": {
@@ -13268,7 +13268,7 @@
       },
       "decoration_production": {
         "path": "decorations/production01",
-        "owner_approval": "PENDING_OWNER_REVIEW",
+        "owner_approval": "APPROVED_PRODUCTION",
         "samples": 64,
         "source_commit": "fab0a37d9d4f9f16c28fc21d5c2f3811479f4010",
         "run_id": 51660907021,
@@ -13281,7 +13281,10 @@
           "A5"
         ],
         "validation": "decorations/production01/validation.json",
-        "checksums": "decorations/production01/SHA256SUMS.txt"
+        "checksums": "decorations/production01/SHA256SUMS.txt",
+        "reviewed_commit": "50a1b22cacf72cf713884e03cc681234f74f857c",
+        "approval_date": "2026-12-24",
+        "evidence": "Owner approved all five production renders in chat after reviewing Decorations 02."
       }
     },
     {

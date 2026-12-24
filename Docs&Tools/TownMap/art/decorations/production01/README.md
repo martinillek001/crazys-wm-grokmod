@@ -1,6 +1,6 @@
 # DEC-A1 · Ornament production 01
 
-The five designs in [v01](../v01) were approved at ed928e4. These production renders await separate owner review. [Run 51660907021](https://github.com/martinillek001/crazys-wm-grokmod/actions/runs/51660907021) rendered the saved scenes with 64 fixed Cycles samples in Blender 4.5.17 LTS. See run.json for the source revision and archive digests.
+The five designs in [v01](../v01) were approved at ed928e4. The owner approved all five production renders from 50a1b22 on 2026-12-24. The saved scene status reflects the original export stage. [Run 51660907021](https://github.com/martinillek001/crazys-wm-grokmod/actions/runs/51660907021) rendered the saved scenes with 64 fixed Cycles samples in Blender 4.5.17 LTS. See run.json for the source revision and archive digests.
 
 | ID | Model |
 |---|---|

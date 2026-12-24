@@ -2,7 +2,7 @@
 
 [Open the model catalog and download the artwork](assets/README.md)
 
-- [DEC-A1 · 64-sample production renders, pending review](decorations/production01)
+- [DEC-A1 · 64-sample production renders, approved](decorations/production01)
 - [DEC-A1 · A1–A5 designs approved](decorations/v01)
 - [Vegetation E1–E5 · 64 samples, approved](vegetation/production01)
 - [Vegetation 01 · E1–E5, designs approved](vegetation/v01)
