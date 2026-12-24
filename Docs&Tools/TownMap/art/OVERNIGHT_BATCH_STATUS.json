@@ -12970,8 +12970,8 @@
         "sheet_sha256": "f78233d067a701e8fb4940bf8d280d9dd0016754c6e74c51e374cb3ba55e2c29"
       },
       "layout": null,
-      "phase": "VEGETATION_DESIGN_REVIEW",
-      "owner_approval": "PENDING_OWNER_REVIEW",
+      "phase": "VEGETATION_DESIGN_APPROVED",
+      "owner_approval": "APPROVED_WORKING_DESIGN",
       "v01": {
         "source": "batch/render.py",
         "render": "/workspace/staging/flowering_tree/v01/flowering_tree.png",
@@ -13056,9 +13056,9 @@
       "expires_at": null,
       "archive": "/workspace/Velvet_Crown_Complete.zip#staging/flowering_tree/",
       "limitations": [
-        "Design review only. No production renders or placement."
+        "Production renders and map placement remain separate."
       ],
-      "next_action": "Wait for owner review of vegetation 01.",
+      "next_action": "Preserve approved models for production rendering.",
       "test_plot_m": null,
       "comparison": "/workspace/Review/comparisons/flowering_tree.jpg",
       "order": 56,
@@ -13068,7 +13068,9 @@
           "E2"
         ],
         "validation": "vegetation/v01/validation.json",
-        "checksums": "vegetation/v01/SHA256SUMS.txt"
+        "checksums": "vegetation/v01/SHA256SUMS.txt",
+        "approved_commit": "82a0be1db52c89dc3165058fec273031030bd66d",
+        "owner_approval": "APPROVED_WORKING_DESIGN"
       },
       "v03": {
         "source": "vegetation/v01/grow.py",
@@ -13422,8 +13424,8 @@
         "inline_sheet_seen": true
       },
       "layout": null,
-      "phase": "VEGETATION_DESIGN_REVIEW",
-      "owner_approval": "PENDING_OWNER_REVIEW",
+      "phase": "VEGETATION_DESIGN_APPROVED",
+      "owner_approval": "APPROVED_WORKING_DESIGN",
       "v01": {
         "source": null,
         "render": null,
@@ -13443,9 +13445,9 @@
       "expires_at": null,
       "archive": null,
       "limitations": [
-        "Design review only. No production renders or placement."
+        "Production renders and map placement remain separate."
       ],
-      "next_action": "Wait for owner review of vegetation 01.",
+      "next_action": "Preserve approved models for production rendering.",
       "vegetation_review": {
         "path": "vegetation/v01",
         "panels": [
@@ -13456,7 +13458,9 @@
           "E5"
         ],
         "validation": "vegetation/v01/validation.json",
-        "checksums": "vegetation/v01/SHA256SUMS.txt"
+        "checksums": "vegetation/v01/SHA256SUMS.txt",
+        "approved_commit": "82a0be1db52c89dc3165058fec273031030bd66d",
+        "owner_approval": "APPROVED_WORKING_DESIGN"
       }
     },
     {

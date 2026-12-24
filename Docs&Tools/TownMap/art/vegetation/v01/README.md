@@ -1,6 +1,6 @@
 # Vegetation · review 01
 
-Pending owner review. Five editable Blender 4.5.17 LTS scenes based on the verified DEC-E1 sheet, SHA-256 `f78233d067a701e8fb4940bf8d280d9dd0016754c6e74c51e374cb3ba55e2c29`. Panels run from left to right. The gallery uses temporary overlays on the approved terrain, with no change to the map.
+The owner approved all five designs at `82a0be1`. Scene metadata reflects the state at render time. Five editable Blender 4.5.17 LTS scenes based on the verified DEC-E1 sheet, SHA-256 `f78233d067a701e8fb4940bf8d280d9dd0016754c6e74c51e374cb3ba55e2c29`. Panels run from left to right. The gallery uses temporary overlays on the approved terrain, with no change to the map.
 
 | Panel | Asset | Design |
 |---|---|---|

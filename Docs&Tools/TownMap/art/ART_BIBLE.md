@@ -110,4 +110,4 @@ The owner requested smaller classical motifs and more surface detail after [stud
 
 ## Vegetation review 01
 
-[DEC-E1 panels E1–E5](vegetation/v01) await owner review. E2 replaces the previous flowering tree canopy with individually modeled flowers and fine branches. E3 and E5 are each a composite object. The gallery uses temporary positions only.
+[DEC-E1 panels E1–E5](vegetation/v01) received owner approval at `82a0be1` for all five designs. E2 replaces the previous flowering tree canopy with individually modeled flowers and fine branches. E3 and E5 are each a composite object. The gallery uses temporary positions only.
