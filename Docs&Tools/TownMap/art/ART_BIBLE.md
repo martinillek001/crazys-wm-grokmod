@@ -123,3 +123,7 @@ The owner requested smaller classical motifs and more surface detail after [stud
 ### DEC-A1 · Production approved
 
 [Production 01](decorations/production01) contains all five approved designs rendered at 64 fixed samples in run 51660907021. Scene and sprite checks passed. The owner approved all five production renders on 2026-12-24. Game placement remains pending.
+
+### DEC-A2 · Street furniture design review
+
+[Street furniture 01](furnishings/v01) retains the approved three-light street lamp as A2-1a. Run 51664695217 supplied the two outstanding lamps and eight independent seating, planting, pergola and boundary models. These ten designs await owner review. No production or game placement yet.

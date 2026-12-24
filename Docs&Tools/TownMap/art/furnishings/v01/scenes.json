@@ -1,0 +1,57 @@
+{
+  "A2-1a": {
+    "samples": 16,
+    "external_paths": [],
+    "objects": 10
+  },
+  "A2-1b": {
+    "samples": 16,
+    "external_paths": [],
+    "objects": 9
+  },
+  "A2-1c": {
+    "samples": 16,
+    "external_paths": [],
+    "objects": 24
+  },
+  "A2-2a": {
+    "samples": 16,
+    "external_paths": [],
+    "objects": 16
+  },
+  "A2-2b": {
+    "samples": 16,
+    "external_paths": [],
+    "objects": 13
+  },
+  "A2-3a": {
+    "samples": 16,
+    "external_paths": [],
+    "objects": 30
+  },
+  "A2-3b": {
+    "samples": 16,
+    "external_paths": [],
+    "objects": 21
+  },
+  "A2-3c": {
+    "samples": 16,
+    "external_paths": [],
+    "objects": 16
+  },
+  "A2-4": {
+    "samples": 16,
+    "external_paths": [],
+    "objects": 82
+  },
+  "A2-5a": {
+    "samples": 16,
+    "external_paths": [],
+    "objects": 39
+  },
+  "A2-5b": {
+    "samples": 16,
+    "external_paths": [],
+    "objects": 56
+  }
+}

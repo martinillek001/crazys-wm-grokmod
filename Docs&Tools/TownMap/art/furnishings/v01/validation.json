@@ -1,0 +1,266 @@
+{
+  "A2-1a": {
+    "full": {
+      "size": [
+        336,
+        304
+      ],
+      "edge_alpha": 3,
+      "anchor_px": [
+        92.0,
+        231.6
+      ]
+    },
+    "lod50": {
+      "size": [
+        168,
+        152
+      ],
+      "edge_alpha": 1,
+      "anchor_px": [
+        46.0,
+        115.8
+      ]
+    }
+  },
+  "A2-1b": {
+    "full": {
+      "size": [
+        240,
+        224
+      ],
+      "edge_alpha": 4,
+      "anchor_px": [
+        52.9,
+        182.4
+      ]
+    },
+    "lod50": {
+      "size": [
+        120,
+        112
+      ],
+      "edge_alpha": 2,
+      "anchor_px": [
+        26.45,
+        91.2
+      ]
+    }
+  },
+  "A2-1c": {
+    "full": {
+      "size": [
+        256,
+        208
+      ],
+      "edge_alpha": 5,
+      "anchor_px": [
+        76.5,
+        161.9
+      ]
+    },
+    "lod50": {
+      "size": [
+        128,
+        104
+      ],
+      "edge_alpha": 2,
+      "anchor_px": [
+        38.25,
+        80.95
+      ]
+    }
+  },
+  "A2-2a": {
+    "full": {
+      "size": [
+        240,
+        160
+      ],
+      "edge_alpha": 4,
+      "anchor_px": [
+        89.9,
+        112.0
+      ]
+    },
+    "lod50": {
+      "size": [
+        120,
+        80
+      ],
+      "edge_alpha": 2,
+      "anchor_px": [
+        44.95,
+        56.0
+      ]
+    }
+  },
+  "A2-2b": {
+    "full": {
+      "size": [
+        192,
+        128
+      ],
+      "edge_alpha": 4,
+      "anchor_px": [
+        75.6,
+        85.4
+      ]
+    },
+    "lod50": {
+      "size": [
+        96,
+        64
+      ],
+      "edge_alpha": 2,
+      "anchor_px": [
+        37.8,
+        42.7
+      ]
+    }
+  },
+  "A2-3a": {
+    "full": {
+      "size": [
+        240,
+        208
+      ],
+      "edge_alpha": 5,
+      "anchor_px": [
+        71.7,
+        154.8
+      ]
+    },
+    "lod50": {
+      "size": [
+        120,
+        104
+      ],
+      "edge_alpha": 2,
+      "anchor_px": [
+        35.85,
+        77.4
+      ]
+    }
+  },
+  "A2-3b": {
+    "full": {
+      "size": [
+        256,
+        160
+      ],
+      "edge_alpha": 5,
+      "anchor_px": [
+        98.6,
+        111.9
+      ]
+    },
+    "lod50": {
+      "size": [
+        128,
+        80
+      ],
+      "edge_alpha": 1,
+      "anchor_px": [
+        49.3,
+        55.95
+      ]
+    }
+  },
+  "A2-3c": {
+    "full": {
+      "size": [
+        192,
+        144
+      ],
+      "edge_alpha": 4,
+      "anchor_px": [
+        68.7,
+        100.2
+      ]
+    },
+    "lod50": {
+      "size": [
+        96,
+        72
+      ],
+      "edge_alpha": 2,
+      "anchor_px": [
+        34.35,
+        50.1
+      ]
+    }
+  },
+  "A2-4": {
+    "full": {
+      "size": [
+        464,
+        320
+      ],
+      "edge_alpha": 6,
+      "anchor_px": [
+        161.3,
+        232.9
+      ]
+    },
+    "lod50": {
+      "size": [
+        232,
+        160
+      ],
+      "edge_alpha": 3,
+      "anchor_px": [
+        80.65,
+        116.45
+      ]
+    }
+  },
+  "A2-5a": {
+    "full": {
+      "size": [
+        288,
+        176
+      ],
+      "edge_alpha": 4,
+      "anchor_px": [
+        110.0,
+        125.6
+      ]
+    },
+    "lod50": {
+      "size": [
+        144,
+        88
+      ],
+      "edge_alpha": 1,
+      "anchor_px": [
+        55.0,
+        62.8
+      ]
+    }
+  },
+  "A2-5b": {
+    "full": {
+      "size": [
+        336,
+        192
+      ],
+      "edge_alpha": 5,
+      "anchor_px": [
+        125.4,
+        141.6
+      ]
+    },
+    "lod50": {
+      "size": [
+        168,
+        96
+      ],
+      "edge_alpha": 2,
+      "anchor_px": [
+        62.7,
+        70.8
+      ]
+    }
+  }
+}
