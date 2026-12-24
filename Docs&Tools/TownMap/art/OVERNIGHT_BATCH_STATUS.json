@@ -3,7 +3,7 @@
   "branch": "art/town-redesign",
   "inspected_head": "52e27aa9ed9fd6a2c7bcf13a9055cc1817f59eb2",
   "authorization": "OVERNIGHT_AUTHORIZATION.md",
-  "status": "PRODUCTION_IN_PROGRESS",
+  "status": "OWNER_REVIEW_IN_PROGRESS",
   "building_queue": [
     "R1",
     "U1",
@@ -4508,7 +4508,7 @@
         "No in-game placement or occlusion test.",
         "Decorative archetype footprint only. No fixed per-panel plot or gameplay function."
       ],
-      "next_action": "Preserve v0.3. Production and placement review remain separate.",
+      "next_action": "Await owner decision on production 05. Preserve the approved design.",
       "test_plot_m": [
         0,
         0,
@@ -4560,6 +4560,47 @@
           "status": "APPROVED_WORKING_DESIGN",
           "evidence": "Martin approved the full five-model review in chat."
         }
+      },
+      "production": {
+        "batch": 5,
+        "status": "PRODUCTION_CANDIDATE_REVIEW_REQUIRED",
+        "revision": "v03",
+        "source": "0ae0b0815f86b606a317e2e9c6f26880d1323bd2",
+        "samples": 64,
+        "validation": "/workspace/Production_05/L3/production_report.json",
+        "validation_sha256": "c693e1a5f1585e455441fdc0f578e38e786c99eca132df2707acaf5feba78634",
+        "master": "/workspace/Production_05/L3/full/L3.png",
+        "runtime": "/workspace/Production_05/L3/lod50/L3.png",
+        "full_px": [
+          656,
+          528
+        ],
+        "full_anchor": [
+          33.4,
+          397.3
+        ],
+        "runtime_px": [
+          328,
+          264
+        ],
+        "runtime_anchor": [
+          16.7,
+          198.65
+        ],
+        "decoded_runtime_bytes": 346368,
+        "sha256": {
+          "blender.log": "e6f53778702068240f81a0aa34987e899a978ee3dd492f469184a2ba636336bc",
+          "full/L3.blend": "6d1bc5d988155c499acfd2ed53dd0b65eec24f46223fd27be1a77896c343c97e",
+          "full/L3.json": "e3cb418b01f4f72814a5c3c2cdec6b7d90b82e6acdb1b5cd53d3d1a9126a2f95",
+          "full/L3.png": "a5720183407e3be8224c47d942260af06f6846f1929dbab81b9291c082928e0c",
+          "lod50/L3.json": "1f83a7ebd9b0f2e0e0cff0e40f8a2aec886e73feceecf330d640ea6a306bca91",
+          "lod50/L3.png": "0afdd5b9845262aaf26d851d847868d48dd3bc5471fa3a9f508b20701acb217e",
+          "zoom_100.png": "0afdd5b9845262aaf26d851d847868d48dd3bc5471fa3a9f508b20701acb217e",
+          "zoom_25.png": "90c0fe5fc38922cb9eb8dd7278845232492165e67a49e9dc19c70099042e505b",
+          "zoom_50.png": "7a027ce4293c07b1a036bbf16a39e76fb9d39173780cb0e860c9a3c8086016ef"
+        },
+        "integrated": false,
+        "ownership_auras": false
       }
     },
     {
@@ -4684,7 +4725,7 @@
         "No in-game placement or occlusion test.",
         "Decorative archetype footprint only. No fixed per-panel plot or gameplay function."
       ],
-      "next_action": "Preserve v0.2. Production and placement review remain separate.",
+      "next_action": "Await owner decision on production 05. Preserve the approved design.",
       "test_plot_m": [
         0,
         0,
@@ -4692,7 +4733,48 @@
         6
       ],
       "comparison": "/workspace/Review/comparisons/L5.jpg",
-      "order": 22
+      "order": 22,
+      "production": {
+        "batch": 5,
+        "status": "PRODUCTION_CANDIDATE_REVIEW_REQUIRED",
+        "revision": "v02",
+        "source": "0ae0b0815f86b606a317e2e9c6f26880d1323bd2",
+        "samples": 64,
+        "validation": "/workspace/Production_05/L5/production_report.json",
+        "validation_sha256": "a4c569573992c22f4e6b46ba0ec0f6823f91d109d71ac291e80d2d565992fa33",
+        "master": "/workspace/Production_05/L5/full/L5.png",
+        "runtime": "/workspace/Production_05/L5/lod50/L5.png",
+        "full_px": [
+          816,
+          608
+        ],
+        "full_anchor": [
+          48.2,
+          448.3
+        ],
+        "runtime_px": [
+          408,
+          304
+        ],
+        "runtime_anchor": [
+          24.1,
+          224.15
+        ],
+        "decoded_runtime_bytes": 496128,
+        "sha256": {
+          "blender.log": "926051548fb6085912904dd3e74ee49343c61990a2481a2128d4dbc9e142d74b",
+          "full/L5.blend": "2703f6ff775b502a9d78850f85e536cafd1a7a6eff18a4d14a6f97fe3cd7f2b3",
+          "full/L5.json": "e6d7753822d0e9efcdcabf2e3372133dc377b8f5906a5ce96107238208b7f61b",
+          "full/L5.png": "c2bae61e9aba32f3f93ffc19edabbc28ceedb411633e654faddebf5a2200cbf6",
+          "lod50/L5.json": "61234c53e46bf0f6ac528d185414248934bebae14b1eda500b1ab1c7d37618d8",
+          "lod50/L5.png": "1cbdfbd43a30e96cb1f9ccef9cf897b77acefc124375470869449834760eb195",
+          "zoom_100.png": "1cbdfbd43a30e96cb1f9ccef9cf897b77acefc124375470869449834760eb195",
+          "zoom_25.png": "df1ccbdc16eff27e01a027c75a8d75de29e631b3f9df1fb21e44b2fc699dda77",
+          "zoom_50.png": "c2f5ca49142e48e1586cde1060f991d4a1cba8d22c977a78a582ac6198f8a2d0"
+        },
+        "integrated": false,
+        "ownership_auras": false
+      }
     },
     {
       "id": "H1",
@@ -4819,7 +4901,7 @@
         "No in-game placement or occlusion test.",
         "Decorative archetype footprint only. No fixed per-panel plot or gameplay function."
       ],
-      "next_action": "Preserve v0.3. Production and placement review remain separate.",
+      "next_action": "Await owner decision on production 05. Preserve the approved design.",
       "test_plot_m": [
         0,
         0,
@@ -4871,6 +4953,47 @@
           "status": "APPROVED_WORKING_DESIGN",
           "evidence": "Martin approved the full five-model review in chat."
         }
+      },
+      "production": {
+        "batch": 5,
+        "status": "PRODUCTION_CANDIDATE_REVIEW_REQUIRED",
+        "revision": "v03",
+        "source": "0ae0b0815f86b606a317e2e9c6f26880d1323bd2",
+        "samples": 64,
+        "validation": "/workspace/Production_05/H1/production_report.json",
+        "validation_sha256": "b4adfc4127074e883b6f1d08ea69fd546ec02b92af5a791aaf45c333bbf3a8b2",
+        "master": "/workspace/Production_05/H1/full/H1.png",
+        "runtime": "/workspace/Production_05/H1/lod50/H1.png",
+        "full_px": [
+          608,
+          432
+        ],
+        "full_anchor": [
+          37.8,
+          313.5
+        ],
+        "runtime_px": [
+          304,
+          216
+        ],
+        "runtime_anchor": [
+          18.9,
+          156.75
+        ],
+        "decoded_runtime_bytes": 262656,
+        "sha256": {
+          "blender.log": "3262ff0bf05c639046a4ad0e365ac7cf244b681d3be2044b581e8b783611ba0b",
+          "full/H1.blend": "7d036c43f4cb18e2e3dc704d8ee62a2d77f7da5b58b7c17fd18a5b56f66a32f2",
+          "full/H1.json": "4bbf9b1774f8c31913a826186591fc2911f9a6dc00b72867bc014772be81832a",
+          "full/H1.png": "b3f1309bb25da0768b9536f2ecaf64a7afdb415c42f4a217d9830b66a5c2e126",
+          "lod50/H1.json": "da4f79a33602a44dc073700708232777b95fd2fbb2c0ab204c575a766f8dbe91",
+          "lod50/H1.png": "937e108b79ff26a426c0f8252e02c00b91003ccade3df5470a3def6014fdcf2c",
+          "zoom_100.png": "937e108b79ff26a426c0f8252e02c00b91003ccade3df5470a3def6014fdcf2c",
+          "zoom_25.png": "774ba9a4b6f61e25d64a665f5fdcd4d70927a9a4dfb00be3bee8c434a7510f97",
+          "zoom_50.png": "c71b7bd8f0b58870cb29644aaec4df19418e39e755d24723c8aae604aa30aeb6"
+        },
+        "integrated": false,
+        "ownership_auras": false
       }
     },
     {
@@ -4998,7 +5121,7 @@
         "No in-game placement or occlusion test.",
         "Decorative archetype footprint only. No fixed per-panel plot or gameplay function."
       ],
-      "next_action": "Preserve v0.3. Production and placement review remain separate.",
+      "next_action": "Await owner decision on production 05. Preserve the approved design.",
       "test_plot_m": [
         0,
         0,
@@ -5051,6 +5174,47 @@
           "status": "APPROVED_WORKING_DESIGN",
           "evidence": "Martin approved the full five-model review in chat."
         }
+      },
+      "production": {
+        "batch": 5,
+        "status": "PRODUCTION_CANDIDATE_REVIEW_REQUIRED",
+        "revision": "v03",
+        "source": "0ae0b0815f86b606a317e2e9c6f26880d1323bd2",
+        "samples": 64,
+        "validation": "/workspace/Production_05/H2/production_report.json",
+        "validation_sha256": "e9189c6e1c0b136893edab15b91618b8ac2cfc9dca8cdd06ce0889b4ae4da466",
+        "master": "/workspace/Production_05/H2/full/H2.png",
+        "runtime": "/workspace/Production_05/H2/lod50/H2.png",
+        "full_px": [
+          656,
+          528
+        ],
+        "full_anchor": [
+          4.5,
+          394.1
+        ],
+        "runtime_px": [
+          328,
+          264
+        ],
+        "runtime_anchor": [
+          2.25,
+          197.05
+        ],
+        "decoded_runtime_bytes": 346368,
+        "sha256": {
+          "blender.log": "f42187b390aef1c43904f699b478b8d615da955c175b702a2ddb8d4f97f08033",
+          "full/H2.blend": "7e37ba740ff3d1ef0319b305ef4161b9659a464f856a4c4e6ac92b59ef3b4be3",
+          "full/H2.json": "69944306d56ec2ffc9f04820d00233fa81b4fb73d3be57c88d55e22f4026b7c9",
+          "full/H2.png": "23bc8e0819102302279a623b60221fe15b47d0512b33eb1158ee44bd39e8c62b",
+          "lod50/H2.json": "4cfc9e9d5ef0cba50cb85f598b5f3662675102a163ff5995dc91e03e5f14f9bb",
+          "lod50/H2.png": "297d2e0b2ca6c5165c384f9608d10efd6e6a3b2d4adc9388fa76f383284f3a50",
+          "zoom_100.png": "297d2e0b2ca6c5165c384f9608d10efd6e6a3b2d4adc9388fa76f383284f3a50",
+          "zoom_25.png": "baa5f77f5b2da54f88f4f8a1409bc35cb55e310bef88b097ad679463d09c4da2",
+          "zoom_50.png": "35f544d20e1ddb45b23ee4f742e01bda6984000b3f465798bef9e155e0d75c9a"
+        },
+        "integrated": false,
+        "ownership_auras": false
       }
     },
     {
@@ -5178,7 +5342,7 @@
         "No in-game placement or occlusion test.",
         "Decorative archetype footprint only. No fixed per-panel plot or gameplay function."
       ],
-      "next_action": "Preserve v0.3. Production and placement review remain separate.",
+      "next_action": "Await owner decision on production 05. Preserve the approved design.",
       "test_plot_m": [
         0,
         0,
@@ -5231,6 +5395,47 @@
           "status": "APPROVED_WORKING_DESIGN",
           "evidence": "Martin approved the full five-model review in chat."
         }
+      },
+      "production": {
+        "batch": 5,
+        "status": "PRODUCTION_CANDIDATE_REVIEW_REQUIRED",
+        "revision": "v03",
+        "source": "0ae0b0815f86b606a317e2e9c6f26880d1323bd2",
+        "samples": 64,
+        "validation": "/workspace/Production_05/H3/production_report.json",
+        "validation_sha256": "d05e56fe71364c293a794df7b34c8d3e83c7918204ef57dcf18c7678b8ba9d6e",
+        "master": "/workspace/Production_05/H3/full/H3.png",
+        "runtime": "/workspace/Production_05/H3/lod50/H3.png",
+        "full_px": [
+          768,
+          576
+        ],
+        "full_anchor": [
+          28.3,
+          415.0
+        ],
+        "runtime_px": [
+          384,
+          288
+        ],
+        "runtime_anchor": [
+          14.15,
+          207.5
+        ],
+        "decoded_runtime_bytes": 442368,
+        "sha256": {
+          "blender.log": "8dbe0648044e0d81f3d61ea9fc3383ac949648883cd753bc5f288f853956f344",
+          "full/H3.blend": "eae6adc158eaac443db0f9372c0470b983170a11808fd24a90efc24c2d9f4388",
+          "full/H3.json": "67d60aee5225a62326c93efa07e01851a9cf2b74264dbdca617cb80f25e2d190",
+          "full/H3.png": "7880e93ec727d3128a8f41fbe44edfb4930b47cfb664dd3ef997a4e00a100eb6",
+          "lod50/H3.json": "f149c5b4a593888eee67a2fb14ee4d6a2105741f684ccda60cb40731d3f85022",
+          "lod50/H3.png": "d018a40c1c1e4ef87addfe96c245587824206eeb919771bdf5beeaa249a20ceb",
+          "zoom_100.png": "d018a40c1c1e4ef87addfe96c245587824206eeb919771bdf5beeaa249a20ceb",
+          "zoom_25.png": "995a4c0ff369d63516b20aaca8935ceea5bcd94a95cce91c5ce52ff4bfd7ac88",
+          "zoom_50.png": "0fc447c4ab76db2fdddc877c5300788d74d5254daafbb9d8e4553982341a1de9"
+        },
+        "integrated": false,
+        "ownership_auras": false
       }
     },
     {
@@ -5358,7 +5563,7 @@
         "No in-game placement or occlusion test.",
         "Decorative archetype footprint only. No fixed per-panel plot or gameplay function."
       ],
-      "next_action": "Preserve v0.3. Production and placement review remain separate.",
+      "next_action": "Await owner decision on production 05. Preserve the approved design.",
       "test_plot_m": [
         0,
         0,
@@ -5411,6 +5616,47 @@
           "status": "APPROVED_WORKING_DESIGN",
           "evidence": "Martin approved the full five-model review in chat."
         }
+      },
+      "production": {
+        "batch": 5,
+        "status": "PRODUCTION_CANDIDATE_REVIEW_REQUIRED",
+        "revision": "v03",
+        "source": "0ae0b0815f86b606a317e2e9c6f26880d1323bd2",
+        "samples": 64,
+        "validation": "/workspace/Production_05/H5/production_report.json",
+        "validation_sha256": "d6ef612d299a20bbe3d3c7e8238ce2f5b7c19607dbb522f1a191f2a469cd07c3",
+        "master": "/workspace/Production_05/H5/full/H5.png",
+        "runtime": "/workspace/Production_05/H5/lod50/H5.png",
+        "full_px": [
+          848,
+          624
+        ],
+        "full_anchor": [
+          18.5,
+          424.5
+        ],
+        "runtime_px": [
+          424,
+          312
+        ],
+        "runtime_anchor": [
+          9.25,
+          212.25
+        ],
+        "decoded_runtime_bytes": 529152,
+        "sha256": {
+          "blender.log": "5d8b078f8651ffb947122744abcbfe68a752ea795649e803ea7e33983a1a1a64",
+          "full/H5.blend": "2967c6d2a3d9872686f84df5e70d67eb54bb6da137bad9002ff05faa3c688b61",
+          "full/H5.json": "e79d92f369c0c5a72ed671867708de5d55980cc3d7d44d44ebfc1ba2cec0c96b",
+          "full/H5.png": "de599de669049c6ef013863017b30dfea476bf2a5cd486b38b5898d12dbcf2f0",
+          "lod50/H5.json": "ad9e80f19bc1d3c8eb2dfca445fad72bd1f00be98aee446dbf21065635a8495f",
+          "lod50/H5.png": "c8b38cfdaf05ea2a01dd5452b913e66ad647a6455d1dc6937f2a15fb41aadee3",
+          "zoom_100.png": "c8b38cfdaf05ea2a01dd5452b913e66ad647a6455d1dc6937f2a15fb41aadee3",
+          "zoom_25.png": "359bc6d1bc173a52986dd11267673472f4beb605fb2d564cc57bf478b60a40fb",
+          "zoom_50.png": "c252dc9c6d21ed1aede8d33f6b5a187ae6439e6003102cc466c678593c9aef70"
+        },
+        "integrated": false,
+        "ownership_auras": false
       }
     },
     {
@@ -5615,9 +5861,50 @@
         "The dome is prominent, but the gold emblem is hard to parse from afar.",
         "No in-game placement or occlusion test."
       ],
-      "next_action": "Preserve v0.2. Production and placement review remain separate.",
+      "next_action": "Await owner decision on production 05. Preserve the approved design.",
       "comparison": "/workspace/Review/comparisons/town_hall.jpg",
-      "order": 27
+      "order": 27,
+      "production": {
+        "batch": 5,
+        "status": "PRODUCTION_CANDIDATE_REVIEW_REQUIRED",
+        "revision": "v02",
+        "source": "0ae0b0815f86b606a317e2e9c6f26880d1323bd2",
+        "samples": 64,
+        "validation": "/workspace/Production_05/town_hall/production_report.json",
+        "validation_sha256": "a115a2e9a84271489d4e1e429da78a4066ead6c980dd0f1adb47fb2ab02bd70a",
+        "master": "/workspace/Production_05/town_hall/full/town_hall.png",
+        "runtime": "/workspace/Production_05/town_hall/lod50/town_hall.png",
+        "full_px": [
+          1376,
+          960
+        ],
+        "full_anchor": [
+          532.5,
+          668.0
+        ],
+        "runtime_px": [
+          688,
+          480
+        ],
+        "runtime_anchor": [
+          266.25,
+          334.0
+        ],
+        "decoded_runtime_bytes": 1320960,
+        "sha256": {
+          "blender.log": "433c17037feebc782f69679efc57d099021e92298657d9ea6b02fa2004138191",
+          "full/town_hall.blend": "d57c67c1fefd1a79799f1b4f20bbaed5ff91ee1d11f7368f0d836687dea9034e",
+          "full/town_hall.json": "72137c249f8ab8332c1ab18418523a7a5f8f4e77409a86059f48d47c49220496",
+          "full/town_hall.png": "7e19158c82812cfd07bb3f7785da44097f5d551035ee93c312c0c7aacbe3ed29",
+          "lod50/town_hall.json": "0675878b090d69126e0d2d4e173b9d8d1ea1e6b129c8e4c8d4c1745c016a8164",
+          "lod50/town_hall.png": "ad6716e0b76499f80c4de72ed56202f3c40be6079d69288a305ee7e4427f4232",
+          "zoom_100.png": "ad6716e0b76499f80c4de72ed56202f3c40be6079d69288a305ee7e4427f4232",
+          "zoom_25.png": "fbafaba54add853865b587ad6b17ee77ca8aa0bd8db2f0fbe7e141931904f124",
+          "zoom_50.png": "dc17a7589dd696231fe3495ce1eb4e8a5bd30d2fc9147dfe82a4732f708cf561"
+        },
+        "integrated": false,
+        "ownership_auras": false
+      }
     },
     {
       "id": "clinic",
@@ -5800,9 +6087,54 @@
         "The crosses lose contrast against the roof at quarter scale.",
         "No in-game placement or occlusion test."
       ],
-      "next_action": "Preserve v0.2. Production and placement review remain separate.",
+      "next_action": "Await owner decision on production 05. Preserve the approved design.",
       "comparison": "/workspace/Review/comparisons/clinic.jpg",
-      "order": 28
+      "order": 28,
+      "production": {
+        "batch": 5,
+        "status": "PRODUCTION_CANDIDATE_REVIEW_REQUIRED",
+        "revision": "v02",
+        "source": "0ae0b0815f86b606a317e2e9c6f26880d1323bd2",
+        "samples": 64,
+        "validation": "/workspace/Production_05/clinic/production_report.json",
+        "validation_sha256": "dfc31e65be7827173a2226af8954763ebf5d08b7067f0a81c1125439da1e3c3b",
+        "master": "/workspace/Production_05/clinic/full/clinic.png",
+        "runtime": "/workspace/Production_05/clinic/lod50/clinic.png",
+        "full_px": [
+          1456,
+          1024
+        ],
+        "full_anchor": [
+          596.4,
+          670.0
+        ],
+        "runtime_px": [
+          728,
+          512
+        ],
+        "runtime_anchor": [
+          298.2,
+          335.0
+        ],
+        "decoded_runtime_bytes": 1490944,
+        "sha256": {
+          "aura_free/full/clinic.png": "7e4626950fc70a103b0ef75172bcbc7eee0afa4a006667fbbcf51ce45ab382c8",
+          "aura_free/lod50/clinic.png": "a4cc583185cf3a665ab57d2656034a8afd594264a3af922d2eb0fab0d4be2326",
+          "aura_owned/full/clinic.png": "69a811f33215a68fe49bd1a679b1f036bbe31825c3eb0338eec7e8674a3b9c82",
+          "aura_owned/lod50/clinic.png": "f4ee83c6add964f324ca3242b5c5aa83abe83f83e5dac00fb06e383538f38b5f",
+          "blender.log": "0819e66482faa35ac5254ca274d85b22f45090d651597afe09a53f67aec6cb8f",
+          "full/clinic.blend": "613a6326e2228daadf02b6f316cb90639a163ba5e60b6e37e008a5c9e202641d",
+          "full/clinic.json": "95560cef036cb504fdd324e40c6b3c81fe348d2aa99cf7c148216a7a95414735",
+          "full/clinic.png": "91049ee81dcfa44d86ebe938c8ec6987230afef26ddd28e964ccecb85bf150b6",
+          "lod50/clinic.json": "e6a504fa47e7a98b08050739fcd409ba5ac6554c38419c95297b6fcc2ae52d51",
+          "lod50/clinic.png": "b7e1fd833bf107ef8a0f2e166d482ff38bf0f324c5a06a68c867571a5db1c94c",
+          "zoom_100.png": "b7e1fd833bf107ef8a0f2e166d482ff38bf0f324c5a06a68c867571a5db1c94c",
+          "zoom_25.png": "d70df977fc2faa64d7ea5dd31f6534dc92038893725a6bbe0032493a3d3e3bda",
+          "zoom_50.png": "ece50a77fe6ea83280ff082906fa9f59f7169407e0f0f09e4eed72f4b59097c8"
+        },
+        "integrated": false,
+        "ownership_auras": true
+      }
     },
     {
       "id": "studio",
@@ -5979,7 +6311,7 @@
         "At quarter scale the expressions on the masks are difficult to distinguish.",
         "No in-game placement or occlusion test."
       ],
-      "next_action": "Preserve v0.3. Production and placement review remain separate.",
+      "next_action": "Await owner decision on production 05. Preserve the approved design.",
       "comparison": "/workspace/Review_07/studio.jpg",
       "order": 29,
       "v03": {
@@ -6065,6 +6397,51 @@
           "status": "APPROVED_WORKING_DESIGN",
           "evidence": "Martin approved the full five-model review in chat."
         }
+      },
+      "production": {
+        "batch": 5,
+        "status": "PRODUCTION_CANDIDATE_REVIEW_REQUIRED",
+        "revision": "v03",
+        "source": "0ae0b0815f86b606a317e2e9c6f26880d1323bd2",
+        "samples": 64,
+        "validation": "/workspace/Production_05/studio/production_report.json",
+        "validation_sha256": "3a266db2e26fa2c92bcb22fdc32efdb686e929af5580a6cf077b673d2efb352c",
+        "master": "/workspace/Production_05/studio/full/studio.png",
+        "runtime": "/workspace/Production_05/studio/lod50/studio.png",
+        "full_px": [
+          1536,
+          1024
+        ],
+        "full_anchor": [
+          627.3,
+          670.7
+        ],
+        "runtime_px": [
+          768,
+          512
+        ],
+        "runtime_anchor": [
+          313.65,
+          335.35
+        ],
+        "decoded_runtime_bytes": 1572864,
+        "sha256": {
+          "aura_free/full/studio.png": "6d1a02926a478bc0f013158e3b85fcf1a5a8a1882cb050e677989f17e108669b",
+          "aura_free/lod50/studio.png": "61d31f0d2077948244bcfbaa880071e633cc953561100b3c950e4c883df7afe4",
+          "aura_owned/full/studio.png": "2d61f0f1f67f363e367844637c2eb02867d8960c605210a28665a61b1a71a80d",
+          "aura_owned/lod50/studio.png": "41148926866d216a1db37ce986ae8618e6f6ed58132b85eadf07a84b08dbed79",
+          "blender.log": "772209d9cdf35ae0b0433a289477d2e3a22de91ae5380e52e398a50698518488",
+          "full/studio.blend": "8dd0551c2c0cb4174a6ba017fa9f1586981e90362f6fe415cbcd95838cecc4b3",
+          "full/studio.json": "f3b7976f2f35ab127a1164d6379924451d4842593adb2d5d34ed81b21a270aa8",
+          "full/studio.png": "c585e7576fe9251235909c7cde1a53e10bdce72f34e47f7cf774fd653e92c79f",
+          "lod50/studio.json": "4fca7394468ba3eecc9eff2905e632d681f1ded80c6da08b2f826b110ef5495e",
+          "lod50/studio.png": "94236b7f8c8ba4b68741c2ca60d77a7d2ac388186545d06a6d9dffbd650a2f0c",
+          "zoom_100.png": "94236b7f8c8ba4b68741c2ca60d77a7d2ac388186545d06a6d9dffbd650a2f0c",
+          "zoom_25.png": "bc4de2b0101cea1cad2cbd197c7df1e8687cf7ff98f69023a005e77a83454f97",
+          "zoom_50.png": "69e71d3f52cf28b782580794564acdd290008544398636d1908152710403ddbe"
+        },
+        "integrated": false,
+        "ownership_auras": true
       }
     },
     {
@@ -6204,7 +6581,7 @@
         "The far front standard is partly behind the column at this angle.",
         "No in-game placement or occlusion test."
       ],
-      "next_action": "Preserve v0.4. Production and placement review remain separate.",
+      "next_action": "Await owner decision on production 05. Preserve the approved design.",
       "comparison": "/workspace/Review_09/bank.jpg",
       "order": 30,
       "v03": {
@@ -6302,6 +6679,47 @@
           "status": "APPROVED_WORKING_DESIGN",
           "evidence": "Martin approved both models in gallery 09 via chat."
         }
+      },
+      "production": {
+        "batch": 5,
+        "status": "PRODUCTION_CANDIDATE_REVIEW_REQUIRED",
+        "revision": "v04",
+        "source": "0ae0b0815f86b606a317e2e9c6f26880d1323bd2",
+        "samples": 64,
+        "validation": "/workspace/Production_05/bank/production_report.json",
+        "validation_sha256": "272c1cf06a84b63a8a1a6d9ff4cf0cb289c7506cff14afa8d497ed3e4c105a85",
+        "master": "/workspace/Production_05/bank/full/bank.png",
+        "runtime": "/workspace/Production_05/bank/lod50/bank.png",
+        "full_px": [
+          1184,
+          832
+        ],
+        "full_anchor": [
+          498.8,
+          555.0
+        ],
+        "runtime_px": [
+          592,
+          416
+        ],
+        "runtime_anchor": [
+          249.4,
+          277.5
+        ],
+        "decoded_runtime_bytes": 985088,
+        "sha256": {
+          "blender.log": "24843dedfc5f631244979ed6deb7797be06c674de6dcd405042624c4b610bb21",
+          "full/bank.blend": "3da385a577c32b9615429ee2abb61df9310c575daea61354726f56cc2c952a72",
+          "full/bank.json": "90bb93dab412b0ead19aed5ea073bacd5d712534ab06bc7a93664d80eb049bd2",
+          "full/bank.png": "a97ddacf342f70536f020cfc0f7dfabdf9775adc6de0bd249861eb35b0521d42",
+          "lod50/bank.json": "b44417886fabf711bb5019836ccef1b0a39781a1a66594cbe299b8bb645ab2d0",
+          "lod50/bank.png": "bf3e388dc207d0c88738d02b2dc7ceea2af6b46f302ca44a7b3186f2aeedd027",
+          "zoom_100.png": "bf3e388dc207d0c88738d02b2dc7ceea2af6b46f302ca44a7b3186f2aeedd027",
+          "zoom_25.png": "7988dda5e874d795ebcea7cbb7c60112315c3321eb6cdec9cbcf13c92688d4ba",
+          "zoom_50.png": "aae7fd0e0d47c8904a124370ba3293e1988b5886a6004a7e8d608f05c3095f72"
+        },
+        "integrated": false,
+        "ownership_auras": false
       }
     },
     {
@@ -6476,9 +6894,54 @@
         "The ring reads clearly. Banners overlap near the entry and the top colonnade is thin.",
         "No in-game placement or occlusion test."
       ],
-      "next_action": "Preserve v0.2. Production and placement review remain separate.",
+      "next_action": "Await owner decision on production 05. Preserve the approved design.",
       "comparison": "/workspace/Review/comparisons/arena.jpg",
-      "order": 31
+      "order": 31,
+      "production": {
+        "batch": 5,
+        "status": "PRODUCTION_CANDIDATE_REVIEW_REQUIRED",
+        "revision": "v02",
+        "source": "0ae0b0815f86b606a317e2e9c6f26880d1323bd2",
+        "samples": 64,
+        "validation": "/workspace/Production_05/arena/production_report.json",
+        "validation_sha256": "2e1a15711366d9bbee6d5461fcd668e88b5263b8ed8988af041bb2ece470ee51",
+        "master": "/workspace/Production_05/arena/full/arena.png",
+        "runtime": "/workspace/Production_05/arena/lod50/arena.png",
+        "full_px": [
+          1824,
+          1216
+        ],
+        "full_anchor": [
+          789.1,
+          774.9
+        ],
+        "runtime_px": [
+          912,
+          608
+        ],
+        "runtime_anchor": [
+          394.55,
+          387.45
+        ],
+        "decoded_runtime_bytes": 2217984,
+        "sha256": {
+          "aura_free/full/arena.png": "74e7e28f07306b1fd05802ed65842ea1a85c0734e5aaa81055d201422d37027f",
+          "aura_free/lod50/arena.png": "044f4e59513c4e6a2e1eb170ae287b2c69cc77f98d0e4070cbd37a0cd357e676",
+          "aura_owned/full/arena.png": "914020f219e7496d4a998e7569741ddcde5be5f8154b1f3a639d27ca2c2ed78f",
+          "aura_owned/lod50/arena.png": "117697dd18857d7aceebf27448568beed2d84904770ecff1561a35785928438e",
+          "blender.log": "f00a4f5dfc86ae082b2be49cb9c5afb2207d585d366569bf6d799e4d8ab5445c",
+          "full/arena.blend": "091073ce34b183ce85cbbb26dca293b7d957366acb1abd3545783702368a7cac",
+          "full/arena.json": "b063d9c3892671c57408894a99b836f1ec03ebcdb1a686afa0777b831839f142",
+          "full/arena.png": "dfa4deaa4efab909d9560d58d821d2992beafd7d841f50ca8aa7856d66c28290",
+          "lod50/arena.json": "6a8c3082bb827a639f252afc78296baaf869b013f0a0c71c16130a6d990195b0",
+          "lod50/arena.png": "a235e44d74af857de1bee917d77626f05fee28b71834baf294c5c7ce0caf030d",
+          "zoom_100.png": "a235e44d74af857de1bee917d77626f05fee28b71834baf294c5c7ce0caf030d",
+          "zoom_25.png": "44121a3d3735f381da153bcbffb324c218207f9266b06127a224e025681f3ba9",
+          "zoom_50.png": "dfce6a5b52fb22b11f67f735061de16fc989976cc00d69b2b906996c450ceec1"
+        },
+        "integrated": false,
+        "ownership_auras": true
+      }
     },
     {
       "id": "school",
@@ -6652,9 +7115,54 @@
         "The flowering arcade is distinct but the small figures and crest are hard to read.",
         "No in-game placement or occlusion test."
       ],
-      "next_action": "Preserve v0.2. Production and placement review remain separate.",
+      "next_action": "Await owner decision on production 05. Preserve the approved design.",
       "comparison": "/workspace/Review/comparisons/school.jpg",
-      "order": 32
+      "order": 32,
+      "production": {
+        "batch": 5,
+        "status": "PRODUCTION_CANDIDATE_REVIEW_REQUIRED",
+        "revision": "v02",
+        "source": "0ae0b0815f86b606a317e2e9c6f26880d1323bd2",
+        "samples": 64,
+        "validation": "/workspace/Production_05/school/production_report.json",
+        "validation_sha256": "a86212c6c1a6112c1a98efa5b467023df512290920ad00b10ee90c8fc6c59592",
+        "master": "/workspace/Production_05/school/full/school.png",
+        "runtime": "/workspace/Production_05/school/lod50/school.png",
+        "full_px": [
+          1488,
+          1056
+        ],
+        "full_anchor": [
+          543.4,
+          736.0
+        ],
+        "runtime_px": [
+          744,
+          528
+        ],
+        "runtime_anchor": [
+          271.7,
+          368.0
+        ],
+        "decoded_runtime_bytes": 1571328,
+        "sha256": {
+          "aura_free/full/school.png": "ef90064c2983063ec690d082010f349df60386397260d52564fc792383f7fe6a",
+          "aura_free/lod50/school.png": "b2530cc1a1a5798d5396bab2579c48f6d350fc0f4d1574b57a0a3a417f8a93ff",
+          "aura_owned/full/school.png": "1e7126c518dc39ac855783df1599f25b40af712c08c1de433c30ccd096d13a22",
+          "aura_owned/lod50/school.png": "f32793fce9cb0fc18749b1799b3cf25d8bdd0a9e9ceb1567c1e6c5e5dcfcbc0d",
+          "blender.log": "b33887d16925f1e4062346356f58a3d0592a484bb7542d31eb7f40dc71f97c1b",
+          "full/school.blend": "c3ea23899b5a92bab8b9c887f3549dcbf3af8074979ba6735c2fe670c5c36290",
+          "full/school.json": "f753eb5145dd3de167e89dd98d54524a9f1e272bc610b8d920875d73da0ff7c0",
+          "full/school.png": "e86e08da26db13b1ccde5534c2ddc877a2771355e4f5778286b5b75537300b0a",
+          "lod50/school.json": "eb1c4d35081f88a52ab111e36e07ef49e6829554f505bb624a7355de5aa47290",
+          "lod50/school.png": "ec40014a8f1da7738d0959b32525b8507aa1e8d676fe2af8b78a89ffc92918b9",
+          "zoom_100.png": "ec40014a8f1da7738d0959b32525b8507aa1e8d676fe2af8b78a89ffc92918b9",
+          "zoom_25.png": "8ecaea0acf1dc9b21bca19fee610cef13fe937bbf0d4467e34841c71e5383781",
+          "zoom_50.png": "06d22d46dac385f80b4a29fb54787e2dbafcbf95145fdd31822323e28a58f777"
+        },
+        "integrated": false,
+        "ownership_auras": true
+      }
     },
     {
       "id": "player_house",
@@ -6793,7 +7301,7 @@
         "The small gate shield replaces the blue flag and still needs owner review.",
         "No in-game placement or occlusion test."
       ],
-      "next_action": "Preserve v0.3. Production and placement review remain separate.",
+      "next_action": "Await owner decision on production 05. Preserve the approved design.",
       "comparison": "/workspace/Review_08/player_house.jpg",
       "order": 33,
       "v03": {
@@ -6842,6 +7350,47 @@
           "status": "APPROVED_WORKING_DESIGN",
           "evidence": "Martin approved this design in gallery 08 via chat."
         }
+      },
+      "production": {
+        "batch": 5,
+        "status": "PRODUCTION_CANDIDATE_REVIEW_REQUIRED",
+        "revision": "v03",
+        "source": "0ae0b0815f86b606a317e2e9c6f26880d1323bd2",
+        "samples": 64,
+        "validation": "/workspace/Production_05/player_house/production_report.json",
+        "validation_sha256": "4716d0e08e1347fd37505d4b1031df4dd2420bb6fc13aaa5ad1711f3317970d4",
+        "master": "/workspace/Production_05/player_house/full/player_house.png",
+        "runtime": "/workspace/Production_05/player_house/lod50/player_house.png",
+        "full_px": [
+          1264,
+          832
+        ],
+        "full_anchor": [
+          543.2,
+          513.3
+        ],
+        "runtime_px": [
+          632,
+          416
+        ],
+        "runtime_anchor": [
+          271.6,
+          256.65
+        ],
+        "decoded_runtime_bytes": 1051648,
+        "sha256": {
+          "blender.log": "939661889402e3b5a9affc2e989ab66f51106ff255c498b4b7635a5c14cd1f8e",
+          "full/player_house.blend": "5899d822db24eb98a96e2259294ad83079b896d3a76ac1af59b4966439cf23c8",
+          "full/player_house.json": "b7f62ea5c2e728ee0ae8613d8ab39a53c94c4bbc2b139dbaeba2ea0306f2283d",
+          "full/player_house.png": "b8abdb50da2e241db603ac1573aeb61864ee68d64b16c89d6d0f6e19cd813e89",
+          "lod50/player_house.json": "975b8106e8f6cbb31f4e67507c7d8ac9f42dcb5244e65e1835aa70fc794a2c7b",
+          "lod50/player_house.png": "63fa9a17da369f1c4b276ae878bc7d4334a7559ae2adf2ddbba6ea9260616e52",
+          "zoom_100.png": "63fa9a17da369f1c4b276ae878bc7d4334a7559ae2adf2ddbba6ea9260616e52",
+          "zoom_25.png": "c96cd7bf332b885c71dbdd28d3d39430ec55efcce4d277404d875b8d23a2a6b0",
+          "zoom_50.png": "578522441b019c69e19e11897aa71c1b8c3a9c81d9fde54218ad8b562a5c48e6"
+        },
+        "integrated": false,
+        "ownership_auras": false
       }
     },
     {
@@ -6981,7 +7530,7 @@
         "The new banner overlaps a short section of the striped awning.",
         "No in-game placement or occlusion test."
       ],
-      "next_action": "Preserve v0.4. Production and placement review remain separate.",
+      "next_action": "Await owner decision on production 05. Preserve the approved design.",
       "comparison": "/workspace/Review_09/shop.jpg",
       "order": 34,
       "v03": {
@@ -7079,6 +7628,47 @@
           "status": "APPROVED_WORKING_DESIGN",
           "evidence": "Martin approved both models in gallery 09 via chat."
         }
+      },
+      "production": {
+        "batch": 5,
+        "status": "PRODUCTION_CANDIDATE_REVIEW_REQUIRED",
+        "revision": "v04",
+        "source": "0ae0b0815f86b606a317e2e9c6f26880d1323bd2",
+        "samples": 64,
+        "validation": "/workspace/Production_05/shop/production_report.json",
+        "validation_sha256": "fba371d9220843819ba650863e80fa07574c615452113b978712620997cff6e5",
+        "master": "/workspace/Production_05/shop/full/shop.png",
+        "runtime": "/workspace/Production_05/shop/lod50/shop.png",
+        "full_px": [
+          1056,
+          720
+        ],
+        "full_anchor": [
+          530.0,
+          448.3
+        ],
+        "runtime_px": [
+          528,
+          360
+        ],
+        "runtime_anchor": [
+          265.0,
+          224.15
+        ],
+        "decoded_runtime_bytes": 760320,
+        "sha256": {
+          "blender.log": "b0040ce3332f20b80d3ce5515c214f71e4dfc613bf5e20075d881e61df33ceb0",
+          "full/shop.blend": "9c5507e99b8613958535e32dc3dffb851c82c0c395427f06dd7dd2d3170330e2",
+          "full/shop.json": "b7653bfc2c11812f123cc8bb42b560648da60b057535b02e277f665625eab90a",
+          "full/shop.png": "79ed4b8544e7af59a1a22ec2435db2da415ec9771f4558c7cd26f362e5f8bd17",
+          "lod50/shop.json": "88418cff982a7350cb5d2862fcb900aa432b845f1db6255945188d6bcfe800d1",
+          "lod50/shop.png": "5973fadafe3942198011d21d2673caf5fd78dfb850c0ac69a531af1a0d643391",
+          "zoom_100.png": "5973fadafe3942198011d21d2673caf5fd78dfb850c0ac69a531af1a0d643391",
+          "zoom_25.png": "1dc4c2b504d43017f8d4d6bb6fb7b2783627524f87ef9acc0d8ca6755207797d",
+          "zoom_50.png": "7f6b8901376fadcfd7ca2dbd154b1e33006330a3c30eae68a4649824ecdaad66"
+        },
+        "integrated": false,
+        "ownership_auras": false
       }
     },
     {
@@ -7253,9 +7843,54 @@
         "The forge still dominates. Individual swords disappear at small sizes.",
         "No in-game placement or occlusion test."
       ],
-      "next_action": "Preserve v0.2. Production and placement review remain separate.",
+      "next_action": "Await owner decision on production 05. Preserve the approved design.",
       "comparison": "/workspace/Review/comparisons/workshop.jpg",
-      "order": 35
+      "order": 35,
+      "production": {
+        "batch": 5,
+        "status": "PRODUCTION_CANDIDATE_REVIEW_REQUIRED",
+        "revision": "v02",
+        "source": "0ae0b0815f86b606a317e2e9c6f26880d1323bd2",
+        "samples": 64,
+        "validation": "/workspace/Production_05/workshop/production_report.json",
+        "validation_sha256": "d5feac08909ddd5806260ef891b512c958c9f5e29725ac67b945e8bdd0153fc3",
+        "master": "/workspace/Production_05/workshop/full/workshop.png",
+        "runtime": "/workspace/Production_05/workshop/lod50/workshop.png",
+        "full_px": [
+          1136,
+          816
+        ],
+        "full_anchor": [
+          513.1,
+          514.8
+        ],
+        "runtime_px": [
+          568,
+          408
+        ],
+        "runtime_anchor": [
+          256.55,
+          257.4
+        ],
+        "decoded_runtime_bytes": 926976,
+        "sha256": {
+          "aura_free/full/workshop.png": "37b7ea395395c92322438bab3559370735e15f6c461b0048f3cdb47e61044256",
+          "aura_free/lod50/workshop.png": "79fdf63fc76ba92b8c9ffc4323d7b60f5ff36dd12ac383c21bf3cbd23fc2cb2c",
+          "aura_owned/full/workshop.png": "4eaaa6f7193c2dc51a4fb4cdb30d20490c9b92ddda29261e56672f1a152d3349",
+          "aura_owned/lod50/workshop.png": "d6045fbaa809feb2fbe1d999f966f435cddfae1a82dff996cf4b9e6bfdb81f71",
+          "blender.log": "12b5c4c8831371699d599448025e2dfbd586b464ea18e1e909c7b45c1a34feff",
+          "full/workshop.blend": "25c915f1288881ae09c8d76b43f03c736f887480d4ea3585a5e33b9d21690a4b",
+          "full/workshop.json": "1a98b11d92a7ce446dda0dcc6e648a58f316d07e3e52ae90b151aeefc69b0566",
+          "full/workshop.png": "7f318e203ad4bf57d404428a83315684db8f2795bc2ceb6418aa16e8d0578731",
+          "lod50/workshop.json": "fe7dda7d954a2351519bd91c4aa9f6f4905e2cd7ed86ccebe58092d8883dd6ae",
+          "lod50/workshop.png": "cfce65a438cb991c9938c2dca4d10950e88f203db6f0fe85efec12b601fb0074",
+          "zoom_100.png": "cfce65a438cb991c9938c2dca4d10950e88f203db6f0fe85efec12b601fb0074",
+          "zoom_25.png": "7df0ff85acb6930842d4e50a3e2f3c9a04de7f27e330eae0d1db64737efca12a",
+          "zoom_50.png": "dcec656880ad1615a8a650a9ba87de0b60c04af1c63b5828026875a2b8149873"
+        },
+        "integrated": false,
+        "ownership_auras": true
+      }
     },
     {
       "id": "prison",
@@ -7391,9 +8026,50 @@
         "Bar spacing is fine and the conical watch roofs look plain.",
         "No in-game placement or occlusion test."
       ],
-      "next_action": "Preserve v0.2. Production and placement review remain separate.",
+      "next_action": "Await owner decision on production 05. Preserve the approved design.",
       "comparison": "/workspace/Review/comparisons/prison.jpg",
-      "order": 36
+      "order": 36,
+      "production": {
+        "batch": 5,
+        "status": "PRODUCTION_CANDIDATE_REVIEW_REQUIRED",
+        "revision": "v02",
+        "source": "0ae0b0815f86b606a317e2e9c6f26880d1323bd2",
+        "samples": 64,
+        "validation": "/workspace/Production_05/prison/production_report.json",
+        "validation_sha256": "5b80dd41991ca1c281c8232d83bcc1a858ef322a923f67bd5a963e30f350ea0f",
+        "master": "/workspace/Production_05/prison/full/prison.png",
+        "runtime": "/workspace/Production_05/prison/lod50/prison.png",
+        "full_px": [
+          1456,
+          992
+        ],
+        "full_anchor": [
+          618.3,
+          655.9
+        ],
+        "runtime_px": [
+          728,
+          496
+        ],
+        "runtime_anchor": [
+          309.15,
+          327.95
+        ],
+        "decoded_runtime_bytes": 1444352,
+        "sha256": {
+          "blender.log": "960adfbd5b284040c7c8781f4f066f53a9b311a5d7d1e9f0e8eabedcad043950",
+          "full/prison.blend": "d85ec99606e400b184f36fb8069993bf7a2a7351d0e44ccb11c912fcf87ab8be",
+          "full/prison.json": "c2d6d778bb08fc96c54ac0787c3e584d80dc3a681dbd434d9534fa7f36b94b73",
+          "full/prison.png": "e11733c73cabd4286ec522b9d238e20f8ff02a015a11cd112956603a17b54c4e",
+          "lod50/prison.json": "f58192014bf967aeacbc95079f5a881ce5843f59e7ee78cf7ad37f98068ebb37",
+          "lod50/prison.png": "086d58ba7f10f7df981687c414c739e26b8038c37791462fb9801ae30caf7d47",
+          "zoom_100.png": "086d58ba7f10f7df981687c414c739e26b8038c37791462fb9801ae30caf7d47",
+          "zoom_25.png": "e47bb725df03dcb47fef9a9fac51ad55937b8e36fb6c7b02b00c5bbfdd0524ad",
+          "zoom_50.png": "4a23c5acba6284bc9ce2b9cd964eb6ae80ea627f12da3332ecee4bf2f3721ec2"
+        },
+        "integrated": false,
+        "ownership_auras": false
+      }
     },
     {
       "id": "city_gate",
@@ -7529,9 +8205,50 @@
         "The road is now visible. Wall seams and depth sorting require a map test.",
         "No in-game placement or occlusion test."
       ],
-      "next_action": "Preserve v0.2. Production and placement review remain separate.",
+      "next_action": "Await owner decision on production 05. Preserve the approved design.",
       "comparison": "/workspace/Review/comparisons/city_gate.jpg",
-      "order": 37
+      "order": 37,
+      "production": {
+        "batch": 5,
+        "status": "PRODUCTION_CANDIDATE_REVIEW_REQUIRED",
+        "revision": "v02",
+        "source": "0ae0b0815f86b606a317e2e9c6f26880d1323bd2",
+        "samples": 64,
+        "validation": "/workspace/Production_05/city_gate/production_report.json",
+        "validation_sha256": "26851fcbbb041bd49718361c596497463bef891255588436cb15721b46872140",
+        "master": "/workspace/Production_05/city_gate/full/city_gate.png",
+        "runtime": "/workspace/Production_05/city_gate/lod50/city_gate.png",
+        "full_px": [
+          1264,
+          944
+        ],
+        "full_anchor": [
+          484.4,
+          671.3
+        ],
+        "runtime_px": [
+          632,
+          472
+        ],
+        "runtime_anchor": [
+          242.2,
+          335.65
+        ],
+        "decoded_runtime_bytes": 1193216,
+        "sha256": {
+          "blender.log": "9167d9372c4c8a92659f74305cbafda5b2931eb3cd5c82bec79892cf205db1b6",
+          "full/city_gate.blend": "a322572f9adb40720e1454a936d7cfe312dbc9974f89bf75391e66e813681385",
+          "full/city_gate.json": "a9aa21387d1b7bff8fc5a85c2bb23929e1e8ac4911d3a52e73fb923356248468",
+          "full/city_gate.png": "9a1693374aa1fd33a153746fd39b665905e88c20f0c775b6b166b71f4f0840d7",
+          "lod50/city_gate.json": "504d399f8812a73aef0251c491caa872d56e223699852f8804d4969f7fc2af6d",
+          "lod50/city_gate.png": "7b469dbb349a0d2b86e7a714cf499c14e34fe609f454e74dba79296b6a97d2cc",
+          "zoom_100.png": "7b469dbb349a0d2b86e7a714cf499c14e34fe609f454e74dba79296b6a97d2cc",
+          "zoom_25.png": "f97de1f1b44be8557a4c70f8ad69729e882bb62e65c60a9cc9a5b92fa73a3ae3",
+          "zoom_50.png": "753422f1a2c4d98b1e915426769cdb9a42232de9f5e0a26b9e4323387b4c67b6"
+        },
+        "integrated": false,
+        "ownership_auras": false
+      }
     },
     {
       "id": "farm",
@@ -7705,9 +8422,54 @@
         "The windmill partly overlaps the silo. The yard is paved and there are no livestock.",
         "No in-game placement or occlusion test."
       ],
-      "next_action": "Preserve v0.2. Production and placement review remain separate.",
+      "next_action": "Await owner decision on production 05. Preserve the approved design.",
       "comparison": "/workspace/Review/comparisons/farm.jpg",
-      "order": 38
+      "order": 38,
+      "production": {
+        "batch": 5,
+        "status": "PRODUCTION_CANDIDATE_REVIEW_REQUIRED",
+        "revision": "v02",
+        "source": "0ae0b0815f86b606a317e2e9c6f26880d1323bd2",
+        "samples": 64,
+        "validation": "/workspace/Production_05/farm/production_report.json",
+        "validation_sha256": "9603f7b7b75f92399719620d27c215141796bac064a74c7fda8cf1a5a837b5b4",
+        "master": "/workspace/Production_05/farm/full/farm.png",
+        "runtime": "/workspace/Production_05/farm/lod50/farm.png",
+        "full_px": [
+          1472,
+          1040
+        ],
+        "full_anchor": [
+          711.5,
+          639.5
+        ],
+        "runtime_px": [
+          736,
+          520
+        ],
+        "runtime_anchor": [
+          355.75,
+          319.75
+        ],
+        "decoded_runtime_bytes": 1530880,
+        "sha256": {
+          "aura_free/full/farm.png": "89acfc7be47305f50b800afae794d6a1ba6bff5204bc17c6dad147be16d9c129",
+          "aura_free/lod50/farm.png": "03f349a0fa00e1d9a4dd967f71bede9ca317635f61173ddcde3db538122464cd",
+          "aura_owned/full/farm.png": "179c77eff12d259403696288b864ec46dece64c9d23db6b69b286b2df12189b3",
+          "aura_owned/lod50/farm.png": "08af5f502d9d74cc50a0c955ba5476f52bc4bb7315d727b88fe127ba11643df9",
+          "blender.log": "cb56e8f850742f9d18f2b12db3d1e083d61b4b248339088b16db09b64cbb7c2a",
+          "full/farm.blend": "a723523ed93bc6f8a75dd9a167714f6603da3b2817fa542a3dd0ebb912a05b05",
+          "full/farm.json": "a7d22ca51350d32461cd7fa2b1d117bdcea6ac5ea0bb54ed0beed705cfbbfea6",
+          "full/farm.png": "e032e1f2f659bad3e14c31161cbd0caf1667ad77474149234f4eff6537177f8f",
+          "lod50/farm.json": "1de83dbebdcc513d60196bb31f300108541d6b3235ed995f690a62654bc28717",
+          "lod50/farm.png": "c5f94b5122d3e8083500bcfeb93e550817498a9b670d9d3b72787e1ac95fda0b",
+          "zoom_100.png": "c5f94b5122d3e8083500bcfeb93e550817498a9b670d9d3b72787e1ac95fda0b",
+          "zoom_25.png": "853adf84f734226b94bf884205033d0ce058cbe29649fbe0cb97f590005bc2d5",
+          "zoom_50.png": "b9f73d6b9384acc6298c7c2d573e4127666f91faacb11df74b69cf003dded23c"
+        },
+        "integrated": false,
+        "ownership_auras": true
+      }
     },
     {
       "id": "centre",
@@ -7881,9 +8643,54 @@
         "The footprint is squarer than the curved reference. The dice read only at larger scales.",
         "No in-game placement or occlusion test."
       ],
-      "next_action": "Preserve v0.2. Production and placement review remain separate.",
+      "next_action": "Await owner decision on production 05. Preserve the approved design.",
       "comparison": "/workspace/Review/comparisons/centre.jpg",
-      "order": 39
+      "order": 39,
+      "production": {
+        "batch": 5,
+        "status": "PRODUCTION_CANDIDATE_REVIEW_REQUIRED",
+        "revision": "v02",
+        "source": "0ae0b0815f86b606a317e2e9c6f26880d1323bd2",
+        "samples": 64,
+        "validation": "/workspace/Production_05/centre/production_report.json",
+        "validation_sha256": "4684da250b5b248264ad1de31b55a3a4c2b0de920f8723125fcb9e4b09916d96",
+        "master": "/workspace/Production_05/centre/full/centre.png",
+        "runtime": "/workspace/Production_05/centre/lod50/centre.png",
+        "full_px": [
+          1600,
+          1120
+        ],
+        "full_anchor": [
+          585.1,
+          781.9
+        ],
+        "runtime_px": [
+          800,
+          560
+        ],
+        "runtime_anchor": [
+          292.55,
+          390.95
+        ],
+        "decoded_runtime_bytes": 1792000,
+        "sha256": {
+          "aura_free/full/centre.png": "f672ce97d24834ce7d3dad049c1d0c898b6de2ed5184e341fa17c09ccee287f4",
+          "aura_free/lod50/centre.png": "ed344665e1968b32686fb9c5f42f3bf965dd6a45fb57b5295f4f5fe976040669",
+          "aura_owned/full/centre.png": "b5b4c92712e8ae6325beba6d8db80edad179589e10bf14d6381bfac4162a4a9c",
+          "aura_owned/lod50/centre.png": "9313620ed0cfd96c843111caee9f1b9c8238fe39b7b396d154c2ca97c65788cc",
+          "blender.log": "c953713cfd6b540d49f14b72aceadb30227cd045ebba597881126d332c537a41",
+          "full/centre.blend": "7ea5288569d270938db2829392751cc8e8070063968543bd8859a5c510d4f489",
+          "full/centre.json": "a76ac7d372a20c8f4844e626b076793e7f435a199c59ffe0cd80f69767df2b02",
+          "full/centre.png": "a62f36979150f2af79aa84c8a5eced0a9c9af15c12c57cb90d6820cd63e4c5b3",
+          "lod50/centre.json": "25d86b1aec51e99a4c9114d9d15887be063fb9e008ffe6768b9542251298b31e",
+          "lod50/centre.png": "79f8bc6ac598fe2de07e183e101a84d2f5f655a5c4466bb4c627bfa16b406495",
+          "zoom_100.png": "79f8bc6ac598fe2de07e183e101a84d2f5f655a5c4466bb4c627bfa16b406495",
+          "zoom_25.png": "5138ddb7f3225f971c415cea69ceeec795bb3bf236e59ce4069b376d790ff40d",
+          "zoom_50.png": "e7b495842ea7479b3c41cded456fa3ccc9b52de4373a1e574d74d0477dbc6cdf"
+        },
+        "integrated": false,
+        "ownership_auras": true
+      }
     },
     {
       "id": "slave_market",
@@ -8022,7 +8829,7 @@
         "The banner and column partly screen the front windows.",
         "No in-game placement or occlusion test."
       ],
-      "next_action": "Preserve v0.3. Production and placement review remain separate.",
+      "next_action": "Await owner decision on production 05. Preserve the approved design.",
       "comparison": "/workspace/Review_08/slave_market.jpg",
       "order": 40,
       "v03": {
@@ -8071,6 +8878,47 @@
           "status": "APPROVED_WORKING_DESIGN",
           "evidence": "Martin approved this design in gallery 08 via chat."
         }
+      },
+      "production": {
+        "batch": 5,
+        "status": "PRODUCTION_CANDIDATE_REVIEW_REQUIRED",
+        "revision": "v03",
+        "source": "0ae0b0815f86b606a317e2e9c6f26880d1323bd2",
+        "samples": 64,
+        "validation": "/workspace/Production_05/slave_market/production_report.json",
+        "validation_sha256": "c3f8b291cb43fad38a5dac2e9e2f8a54be968bd8c744966c873b8ffd44cee095",
+        "master": "/workspace/Production_05/slave_market/full/slave_market.png",
+        "runtime": "/workspace/Production_05/slave_market/lod50/slave_market.png",
+        "full_px": [
+          1184,
+          800
+        ],
+        "full_anchor": [
+          584.0,
+          482.6
+        ],
+        "runtime_px": [
+          592,
+          400
+        ],
+        "runtime_anchor": [
+          292.0,
+          241.3
+        ],
+        "decoded_runtime_bytes": 947200,
+        "sha256": {
+          "blender.log": "b31e4f5ec0d990522046a82dd45599232b5475a51b57ffff36350d9c8fc039d7",
+          "full/slave_market.blend": "b2af0c18f506d6591d47fbe5c88307242047921027246d5b64f21ce6f4357e41",
+          "full/slave_market.json": "b07f825f11c888ab58c53a47b54b7ae7698c9c7c07bca4584546386aa10d0886",
+          "full/slave_market.png": "c1aa0de54d77441732260c5f3a3268bc32201cf98b2d0f6a60e4907eea0e27a1",
+          "lod50/slave_market.json": "1c0782c58bf8a17cac08fe093dcd5d051e6cc2e7c0de8ba13aeb24cfa0779410",
+          "lod50/slave_market.png": "34a9b3e62f3272af6547786e9f617f8a4a1710acd1f6b72916cba52c66dfe03c",
+          "zoom_100.png": "34a9b3e62f3272af6547786e9f617f8a4a1710acd1f6b72916cba52c66dfe03c",
+          "zoom_25.png": "1eca43d3b80f4e83115f7bd799a06686185ffa09c6c11ca1074875ed085f13e0",
+          "zoom_50.png": "374c5910350671b9254cbe6078a0acde884414013bbdb673bf354f13c6daa119"
+        },
+        "integrated": false,
+        "ownership_auras": false
       }
     },
     {
@@ -8313,9 +9161,54 @@
         "The long side rail still looks delicate. The rose insignia shrinks to a dot at quarter scale.",
         "No in-game placement or occlusion test."
       ],
-      "next_action": "Preserve v0.2. Production and placement review remain separate.",
+      "next_action": "Await owner decision on production 05. Preserve the approved design.",
       "comparison": "/workspace/Review/comparisons/golden_rose_tier_02.jpg",
-      "order": 41
+      "order": 41,
+      "production": {
+        "batch": 5,
+        "status": "PRODUCTION_CANDIDATE_REVIEW_REQUIRED",
+        "revision": "v02",
+        "source": "0ae0b0815f86b606a317e2e9c6f26880d1323bd2",
+        "samples": 64,
+        "validation": "/workspace/Production_05/golden_rose_tier_02/production_report.json",
+        "validation_sha256": "de5eb7e0dc2bb85abac04841edcafc7b0b6ec60034dd8529b82b540e956f82e5",
+        "master": "/workspace/Production_05/golden_rose_tier_02/full/golden_rose_tier_02.png",
+        "runtime": "/workspace/Production_05/golden_rose_tier_02/lod50/golden_rose_tier_02.png",
+        "full_px": [
+          1056,
+          784
+        ],
+        "full_anchor": [
+          397.7,
+          462.2
+        ],
+        "runtime_px": [
+          528,
+          392
+        ],
+        "runtime_anchor": [
+          198.85,
+          231.1
+        ],
+        "decoded_runtime_bytes": 827904,
+        "sha256": {
+          "aura_free/full/golden_rose_tier_02.png": "3d27cd116d22ec2e1d32546a94795226bce2052001188c0799d4f60deaa18f9b",
+          "aura_free/lod50/golden_rose_tier_02.png": "cec938c9cfd0fbe69ae04aa6265106d7012eed67b1e559b5560e351c2c1ae31b",
+          "aura_owned/full/golden_rose_tier_02.png": "4a1f10602c8b775e2307abdb7a0b9e8f94f36bbe180e0b4541a07b3508875c81",
+          "aura_owned/lod50/golden_rose_tier_02.png": "65183d572bc31c4e3bbee83d9d019bf0e5c5e26b8ca6e89e64894875cf4a0df2",
+          "blender.log": "a1245cc0c1e353038e37062d2ecedc33aa1c07dca50c3e33445930427738985a",
+          "full/golden_rose_tier_02.blend": "2cc5624f3fc613b6f0f7d5a819e9ab8767fc42984e1e38fb5b8ee9c0cf19178b",
+          "full/golden_rose_tier_02.json": "3be0313338ba0553b66c489eb9816e7f67837c8e28c879d9240dfa3c999a7086",
+          "full/golden_rose_tier_02.png": "59c357810fb60b0a141f4918a5b4f2eb4f06e019be6b85734761d1710ae170a3",
+          "lod50/golden_rose_tier_02.json": "42b681c4a5cb9f9b13ece1726595cc499dee6bbafd884cd7705faa3b8c77c30d",
+          "lod50/golden_rose_tier_02.png": "04cd44763947ae6c93727f6d28dfd6fcfafb01c96cae45d0aee3305c05849b59",
+          "zoom_100.png": "04cd44763947ae6c93727f6d28dfd6fcfafb01c96cae45d0aee3305c05849b59",
+          "zoom_25.png": "cc7ac54773e8af7d7bf6d7834924eb8064b189ad73e43405d01d2cf51c3e36fa",
+          "zoom_50.png": "914d8fddafc48d63231800c08eb5828d7729de8420c7cc2bb75920d9408b7be4"
+        },
+        "integrated": false,
+        "ownership_auras": true
+      }
     },
     {
       "id": "golden_rose_tier_03",
@@ -8492,7 +9385,7 @@
         "The statues and rose petals lose detail at quarter scale.",
         "No in-game placement or occlusion test."
       ],
-      "next_action": "Preserve v0.3. Production and placement review remain separate.",
+      "next_action": "Await owner decision on production 05. Preserve the approved design.",
       "comparison": "/workspace/Review_08/golden_rose_tier_03.jpg",
       "order": 42,
       "v03": {
@@ -8579,6 +9472,51 @@
           "status": "APPROVED_WORKING_DESIGN",
           "evidence": "Martin explicitly approved the pink dome in gallery 08 after confirming Tier II as well."
         }
+      },
+      "production": {
+        "batch": 5,
+        "status": "PRODUCTION_CANDIDATE_REVIEW_REQUIRED",
+        "revision": "v03",
+        "source": "0ae0b0815f86b606a317e2e9c6f26880d1323bd2",
+        "samples": 64,
+        "validation": "/workspace/Production_05/golden_rose_tier_03/production_report.json",
+        "validation_sha256": "2e16b7b9cf17d3f7faf68e1f7c639c8314dcdf3398dde67f675955637babe38e",
+        "master": "/workspace/Production_05/golden_rose_tier_03/full/golden_rose_tier_03.png",
+        "runtime": "/workspace/Production_05/golden_rose_tier_03/lod50/golden_rose_tier_03.png",
+        "full_px": [
+          1136,
+          832
+        ],
+        "full_anchor": [
+          403.3,
+          513.8
+        ],
+        "runtime_px": [
+          568,
+          416
+        ],
+        "runtime_anchor": [
+          201.65,
+          256.9
+        ],
+        "decoded_runtime_bytes": 945152,
+        "sha256": {
+          "aura_free/full/golden_rose_tier_03.png": "b161ad76f473c9fb93142d181290491df12e3d68e9037b3345c8427da356f892",
+          "aura_free/lod50/golden_rose_tier_03.png": "a0bd95c6aa6e451a135a6cee630703603e6206c64e1ef899ebad82a38d7d0d8d",
+          "aura_owned/full/golden_rose_tier_03.png": "b470756f0373f186d7139efb30c4d6529fa2904c26072b6cc746f8aa31681ece",
+          "aura_owned/lod50/golden_rose_tier_03.png": "f4a59f613bd754e2aec3ef1000827e6a5326dbc1e9b733929a7963ccbdcc3b55",
+          "blender.log": "d6756fcb8d1a1860f0cf857e485e4250d5a376cf3ac720ff79b2bd90038201f4",
+          "full/golden_rose_tier_03.blend": "33a7df2d3c585a3b14eec7eb8876a0ade82f39c6dc08e28efd43f475b033d20b",
+          "full/golden_rose_tier_03.json": "ab606a5150f7c056728ed8530b57272c1010b4bf068d62152e254cda8ac03617",
+          "full/golden_rose_tier_03.png": "50829a854fc2363925c10f3762564b3acc375ddef0cff9dd0773eac49e84552a",
+          "lod50/golden_rose_tier_03.json": "974a8b88af5b952cd869fe5cdd2370c3e31d8939f89c206825ab640a08914c47",
+          "lod50/golden_rose_tier_03.png": "63efadeda7de6ce4951b6fac892d652b43da2d64209c0f81a037da2634590815",
+          "zoom_100.png": "63efadeda7de6ce4951b6fac892d652b43da2d64209c0f81a037da2634590815",
+          "zoom_25.png": "6613ab920e3f42db7e9ee2d6b4a454bdb682ff0a17d0fddf3d2d634d3bb90604",
+          "zoom_50.png": "aadcccba5125e131fc62675f8f792f741a47e6bbd15c9ba4f1ae015a8e0ed3c2"
+        },
+        "integrated": false,
+        "ownership_auras": true
       }
     },
     {
@@ -8753,9 +9691,54 @@
         "Weathering is blocky and the upper floor is very dark.",
         "No in-game placement or occlusion test."
       ],
-      "next_action": "Preserve v0.2. Production and placement review remain separate.",
+      "next_action": "Await owner decision on production 05. Preserve the approved design.",
       "comparison": "/workspace/Review/comparisons/brothel_2_tier_01.jpg",
-      "order": 43
+      "order": 43,
+      "production": {
+        "batch": 5,
+        "status": "PRODUCTION_CANDIDATE_REVIEW_REQUIRED",
+        "revision": "v02",
+        "source": "0ae0b0815f86b606a317e2e9c6f26880d1323bd2",
+        "samples": 64,
+        "validation": "/workspace/Production_05/brothel_2_tier_01/production_report.json",
+        "validation_sha256": "eb584e7aa0180a1d237d5f5b47a384071fee7346134accfe7866919596c8c33b",
+        "master": "/workspace/Production_05/brothel_2_tier_01/full/brothel_2_tier_01.png",
+        "runtime": "/workspace/Production_05/brothel_2_tier_01/lod50/brothel_2_tier_01.png",
+        "full_px": [
+          1008,
+          752
+        ],
+        "full_anchor": [
+          398.1,
+          431.6
+        ],
+        "runtime_px": [
+          504,
+          376
+        ],
+        "runtime_anchor": [
+          199.05,
+          215.8
+        ],
+        "decoded_runtime_bytes": 758016,
+        "sha256": {
+          "aura_free/full/brothel_2_tier_01.png": "9b73736e404f9cb6c73cdf288fe4e8a1440961d1236f2b60064a213d8343a664",
+          "aura_free/lod50/brothel_2_tier_01.png": "88c718be97ef3b830cea9a4c4594205b9295347571e949786268e6c1d9dff66f",
+          "aura_owned/full/brothel_2_tier_01.png": "5069d6277bcaf78206c91691c38859251644c7b8beb1e606aa45829bb64d06ea",
+          "aura_owned/lod50/brothel_2_tier_01.png": "3330be6510ec8f7f73596a47ef238e91c4e71592ba392e7c710ecfff24a8a1be",
+          "blender.log": "1b4b24cc43ddf7a0e8f9003a7cd0ff473fa667db1ae9914fe48b4878186c7b2d",
+          "full/brothel_2_tier_01.blend": "e7d1e030decfb7ac83f32bf7ad993a077ae1cba670f4a036df026ffbe0b23ab2",
+          "full/brothel_2_tier_01.json": "6e111cad7ec7676ac4fb6c79e2bdd86297c0efda4777d18081333f20c459a0d7",
+          "full/brothel_2_tier_01.png": "17a010f7122ec1106d551c538b23381d61e49826394e45d60ecd31b347f38c9a",
+          "lod50/brothel_2_tier_01.json": "0d0efe3a07779c45864259ce986c8cd8f3b91785fdfb0b0f5b6df2a5cba9de5b",
+          "lod50/brothel_2_tier_01.png": "0d8e969a325a8bfd1649ce81e58fbf93319c800e84f2653a1638d29b7ec4104e",
+          "zoom_100.png": "0d8e969a325a8bfd1649ce81e58fbf93319c800e84f2653a1638d29b7ec4104e",
+          "zoom_25.png": "86267f4dc8f7b1a50f8e779822aa445566a88079b9fe9c66e8f3024d3629a0aa",
+          "zoom_50.png": "e4ba3a24b5556e2ab3027fa8df480b0a3d6c9cb0855b60071c02e39c562764f3"
+        },
+        "integrated": false,
+        "ownership_auras": true
+      }
     },
     {
       "id": "brothel_2_tier_02",
@@ -8929,9 +9912,54 @@
         "The canopy reads more purple than the red standard. Shaded entry needs contrast.",
         "No in-game placement or occlusion test."
       ],
-      "next_action": "Preserve v0.2. Production and placement review remain separate.",
+      "next_action": "Await owner decision on production 05. Preserve the approved design.",
       "comparison": "/workspace/Review/comparisons/brothel_2_tier_02.jpg",
-      "order": 44
+      "order": 44,
+      "production": {
+        "batch": 5,
+        "status": "PRODUCTION_CANDIDATE_REVIEW_REQUIRED",
+        "revision": "v02",
+        "source": "0ae0b0815f86b606a317e2e9c6f26880d1323bd2",
+        "samples": 64,
+        "validation": "/workspace/Production_05/brothel_2_tier_02/production_report.json",
+        "validation_sha256": "a9e09691d22f1d186862c016b317b3d164e877ce35c80e823028933474a44a87",
+        "master": "/workspace/Production_05/brothel_2_tier_02/full/brothel_2_tier_02.png",
+        "runtime": "/workspace/Production_05/brothel_2_tier_02/lod50/brothel_2_tier_02.png",
+        "full_px": [
+          1056,
+          784
+        ],
+        "full_anchor": [
+          399.8,
+          459.9
+        ],
+        "runtime_px": [
+          528,
+          392
+        ],
+        "runtime_anchor": [
+          199.9,
+          229.95
+        ],
+        "decoded_runtime_bytes": 827904,
+        "sha256": {
+          "aura_free/full/brothel_2_tier_02.png": "527f580d52cf964c2e8ae2cc9868341d0b7d41dd4b1ddfc0baec21b94c2b1f21",
+          "aura_free/lod50/brothel_2_tier_02.png": "99988c8f050db31a89a9bb0ac265f1624379dcda29685e3f8e81799525d355ee",
+          "aura_owned/full/brothel_2_tier_02.png": "147350ae1383f55c93bd230c91c7277681412ac8ffb83b3630676fbed7be2029",
+          "aura_owned/lod50/brothel_2_tier_02.png": "e24aac7732532614f2c798993d4697cc66c7312c9ba30e0b6e3649a7ce308abf",
+          "blender.log": "907dc2c59650fc4aaed68f4b8e782af78086c9d508459818525676b015ab165b",
+          "full/brothel_2_tier_02.blend": "e4f5d2af827dcca0b1146ffd859efb2461de22f306dbb44705b176954fd4a099",
+          "full/brothel_2_tier_02.json": "17f4c8b5eb9ced096fca327dd7fbaab6387da03f8851840eacf21d524d748251",
+          "full/brothel_2_tier_02.png": "618896db586d9ef4b4efc6a61f6f68417028c7b624578bb071700ea3a0d4b22a",
+          "lod50/brothel_2_tier_02.json": "d02d965e4808b91dc426483a822006f44efb89631f12ac0bce7c4a5647114b5b",
+          "lod50/brothel_2_tier_02.png": "6fdb3b7b5c0c3038cb0581b0c1a745f35daf6c007ae69a4ea86789f2fb724274",
+          "zoom_100.png": "6fdb3b7b5c0c3038cb0581b0c1a745f35daf6c007ae69a4ea86789f2fb724274",
+          "zoom_25.png": "f5787f563f0bc351487614f0a70d20cc94f30c132d8a9b0c1753968968271ac6",
+          "zoom_50.png": "c0ff7c819221e461cb9358434f71fa6a97ffdf88b1bde8a12eb2a039acc20b7d"
+        },
+        "integrated": false,
+        "ownership_auras": true
+      }
     },
     {
       "id": "brothel_2_tier_03",
@@ -9108,7 +10136,7 @@
         "The front awning retains its wine fabric, as on Tier II.",
         "No in-game placement or occlusion test."
       ],
-      "next_action": "Preserve v0.4 for a later production batch.",
+      "next_action": "Await owner decision on production 05. Preserve the approved design.",
       "comparison": "/workspace/Review_11/brothel_2_tier_03.jpg",
       "order": 45,
       "v03": {
@@ -9283,6 +10311,51 @@
           "status": "APPROVED_WORKING_DESIGN",
           "evidence": "Martin approved the purple upper side awning in gallery 11 and authorized production renders in groups of five."
         }
+      },
+      "production": {
+        "batch": 5,
+        "status": "PRODUCTION_CANDIDATE_REVIEW_REQUIRED",
+        "revision": "v04",
+        "source": "0ae0b0815f86b606a317e2e9c6f26880d1323bd2",
+        "samples": 64,
+        "validation": "/workspace/Production_05/brothel_2_tier_03/production_report.json",
+        "validation_sha256": "a05a5eb891bb2a89ccbf38cd1e1a2b5a4a79a796064bd7fcf99855f969b84aec",
+        "master": "/workspace/Production_05/brothel_2_tier_03/full/brothel_2_tier_03.png",
+        "runtime": "/workspace/Production_05/brothel_2_tier_03/lod50/brothel_2_tier_03.png",
+        "full_px": [
+          1120,
+          816
+        ],
+        "full_anchor": [
+          403.0,
+          494.7
+        ],
+        "runtime_px": [
+          560,
+          408
+        ],
+        "runtime_anchor": [
+          201.5,
+          247.35
+        ],
+        "decoded_runtime_bytes": 913920,
+        "sha256": {
+          "aura_free/full/brothel_2_tier_03.png": "925c1b7185440d53aaaddea71ebe4929ee45b8c1bd1e5d30343f9507fd92cdac",
+          "aura_free/lod50/brothel_2_tier_03.png": "2d14921d33a480ef6700658e8572760e1d9b2c89641a7ed5246ee0938c5757c1",
+          "aura_owned/full/brothel_2_tier_03.png": "579f1e237440c5819fdbc9a2779f4ec7411053b3e756f23053cc129e570b88d7",
+          "aura_owned/lod50/brothel_2_tier_03.png": "a26956ba83ae11303dbcd1e9ff4c5341be68374c55112259c73fdb905054a642",
+          "blender.log": "ac53c4545869dfecbee4bcc43ee1f33417e455fd490adff03e541610191755e9",
+          "full/brothel_2_tier_03.blend": "ebd810c3a31e9bde3120152a3834aa06875cbd1389b2cf2ac2c20a65409e6ae2",
+          "full/brothel_2_tier_03.json": "2e73ff8380d228329c5766adb58eb190a73d1ab0b820ef53c9ef905e2f29c0bf",
+          "full/brothel_2_tier_03.png": "b741bbb382192022f3fef6393e14db07971c4018b95bc798735f990ecf4ca5e7",
+          "lod50/brothel_2_tier_03.json": "e3537c0766680ad165ae97b1a1a2c0c02a0f435b7be679a1b96f6ab866d152ef",
+          "lod50/brothel_2_tier_03.png": "8a6dc3759836572a9a052e4bb8f1200348bb4d00e7de19e4faeff9ef9a8aa8ef",
+          "zoom_100.png": "8a6dc3759836572a9a052e4bb8f1200348bb4d00e7de19e4faeff9ef9a8aa8ef",
+          "zoom_25.png": "1895f336de32dab4fb0a8ca6947f3d812059b07c3de099f5095bbfb732ea8321",
+          "zoom_50.png": "ba7fdb40903fb0f3567138f81c1d399ae6912f165f1da488ae7786cf8d3e4ab8"
+        },
+        "integrated": false,
+        "ownership_auras": true
       }
     },
     {
@@ -9457,9 +10530,54 @@
         "Cargo is visible but the roof patches are regular. Check quay height before placement.",
         "No in-game placement or occlusion test."
       ],
-      "next_action": "Preserve v0.2. Production and placement review remain separate.",
+      "next_action": "Await owner decision on production 05. Preserve the approved design.",
       "comparison": "/workspace/Review/comparisons/brothel_3_tier_01.jpg",
-      "order": 46
+      "order": 46,
+      "production": {
+        "batch": 5,
+        "status": "PRODUCTION_CANDIDATE_REVIEW_REQUIRED",
+        "revision": "v02",
+        "source": "0ae0b0815f86b606a317e2e9c6f26880d1323bd2",
+        "samples": 64,
+        "validation": "/workspace/Production_05/brothel_3_tier_01/production_report.json",
+        "validation_sha256": "be78671810e8426af4dce5f5c7fb56fef1b2cdeeb85ffbd23e1d014fda51e9aa",
+        "master": "/workspace/Production_05/brothel_3_tier_01/full/brothel_3_tier_01.png",
+        "runtime": "/workspace/Production_05/brothel_3_tier_01/lod50/brothel_3_tier_01.png",
+        "full_px": [
+          1024,
+          768
+        ],
+        "full_anchor": [
+          399.8,
+          446.2
+        ],
+        "runtime_px": [
+          512,
+          384
+        ],
+        "runtime_anchor": [
+          199.9,
+          223.1
+        ],
+        "decoded_runtime_bytes": 786432,
+        "sha256": {
+          "aura_free/full/brothel_3_tier_01.png": "cd8514d4a6e54ef83eada882d4a88ae6a1212050de598dd5ac9a79d7636a65bc",
+          "aura_free/lod50/brothel_3_tier_01.png": "dc1fa5652a07015add8d9d92e372fdc63f228b067bc180847bb79bc87a6a4850",
+          "aura_owned/full/brothel_3_tier_01.png": "e3d4d34983513210868a7f6b5116ad6cfaac588b751f2d1593a2333ccd9eb747",
+          "aura_owned/lod50/brothel_3_tier_01.png": "583ffe2baec620587ec691f52eea0b6149160690e20cdb9558decc8324738262",
+          "blender.log": "d007ed4ed06c89055e60a62c5c226a05ef96c1a47ea6c5d3497e6548ea531a5d",
+          "full/brothel_3_tier_01.blend": "717d1dff41d80d92dfd0f8a778d639cde1ad79b200fbcabded1795e4c34f3de8",
+          "full/brothel_3_tier_01.json": "21bf9c6744cdc898ec6e38fc84bad9c79f84a2bc8e337e31640a62d9e5345f40",
+          "full/brothel_3_tier_01.png": "5418fc4d8d2fe2850a74c121e776f44c38c07ffaa85b81bf308e87f5296827f5",
+          "lod50/brothel_3_tier_01.json": "d354b271fc31858bf28601f239c08abbfc76a06c107b00372ef36743b47d2ae8",
+          "lod50/brothel_3_tier_01.png": "8ede7f5f7b9baf26e1090ebd646c23c3dad3856d5141c43b3426649b17f280d9",
+          "zoom_100.png": "8ede7f5f7b9baf26e1090ebd646c23c3dad3856d5141c43b3426649b17f280d9",
+          "zoom_25.png": "9df0e7bacf5e2eda052e17bd904ea162a2643afb36f0936793c3a130b5c5306b",
+          "zoom_50.png": "66ca83806ebc19223940a963b0883e92fd572ba28767c8bd794ba31063ddee1f"
+        },
+        "integrated": false,
+        "ownership_auras": true
+      }
     },
     {
       "id": "brothel_3_tier_02",
@@ -9636,7 +10754,7 @@
         "The balcony rail partly obscures the sills.",
         "No in-game placement or occlusion test."
       ],
-      "next_action": "Preserve v0.3. Production and placement review remain separate.",
+      "next_action": "Await owner decision on production 05. Preserve the approved design.",
       "comparison": "/workspace/Review_10/brothel_3_tier_02.jpg",
       "order": 47,
       "v03": {
@@ -9723,6 +10841,51 @@
           "status": "APPROVED_WORKING_DESIGN",
           "evidence": "Martin approved all three Blue Anchor tiers in chat. Tier I remains approved at v0.2."
         }
+      },
+      "production": {
+        "batch": 5,
+        "status": "PRODUCTION_CANDIDATE_REVIEW_REQUIRED",
+        "revision": "v03",
+        "source": "0ae0b0815f86b606a317e2e9c6f26880d1323bd2",
+        "samples": 64,
+        "validation": "/workspace/Production_05/brothel_3_tier_02/production_report.json",
+        "validation_sha256": "370a1bfb2d8e81dc23e49d794c40798d6e016ad0f68458934d71299dea5c0f81",
+        "master": "/workspace/Production_05/brothel_3_tier_02/full/brothel_3_tier_02.png",
+        "runtime": "/workspace/Production_05/brothel_3_tier_02/lod50/brothel_3_tier_02.png",
+        "full_px": [
+          1072,
+          800
+        ],
+        "full_anchor": [
+          401.6,
+          474.5
+        ],
+        "runtime_px": [
+          536,
+          400
+        ],
+        "runtime_anchor": [
+          200.8,
+          237.25
+        ],
+        "decoded_runtime_bytes": 857600,
+        "sha256": {
+          "aura_free/full/brothel_3_tier_02.png": "5f8f3326e3129c6f1f542f437f67c85dd62aed416f3ea4757bb23b3295b4acec",
+          "aura_free/lod50/brothel_3_tier_02.png": "9f2c978b5e669340c804d45d711f9948db71eb7a172fd28397bf91176b1c2762",
+          "aura_owned/full/brothel_3_tier_02.png": "51fbfa2dc3e7e4ee5fe6d4a8388a393d74605ec9d48f4a0b4e797180cd923aa9",
+          "aura_owned/lod50/brothel_3_tier_02.png": "fffb07e8f354192633245a6c33cdbe1dfd6682d6c6687b374d3d5f26ca23c434",
+          "blender.log": "5d5df3d64a8926d2e620e0564d6355f5ad4d6f44c6575c7b6ea64449617d4317",
+          "full/brothel_3_tier_02.blend": "7da0e95e4ffe4f60960fb21b0429ee63a2ef472c4d95ae9557808812d178d67f",
+          "full/brothel_3_tier_02.json": "6a9571131b006e2039b0d4e336d10d878b3837bb6b320de08967d55692b83fc9",
+          "full/brothel_3_tier_02.png": "37bf03f3e1197cd84c5851f86c7f615d2b423eaf5ecd616cef190b08923d6665",
+          "lod50/brothel_3_tier_02.json": "f7c4790cda16ffb974900a2bafe2742752d9c242c38b3b55724e79ccfa905b6d",
+          "lod50/brothel_3_tier_02.png": "a5d26cb9d1f4eee44e482aa4ac7539723062397b97953a94f0403a6ec0709234",
+          "zoom_100.png": "a5d26cb9d1f4eee44e482aa4ac7539723062397b97953a94f0403a6ec0709234",
+          "zoom_25.png": "d1481a1a8103e8175fcfcdcbcfb45fd35911e6756c9bee4375b9e7a135b60d32",
+          "zoom_50.png": "f09ac81d2996c57982d9996b0e9c9f103fc897abe4e94d03d6ce83a1a3099d72"
+        },
+        "integrated": false,
+        "ownership_auras": true
       }
     },
     {
@@ -9900,7 +11063,7 @@
         "The upper centre window remains behind the wave crest.",
         "No in-game placement or occlusion test."
       ],
-      "next_action": "Preserve v0.3. Production and placement review remain separate.",
+      "next_action": "Await owner decision on production 05. Preserve the approved design.",
       "comparison": "/workspace/Review_10/brothel_3_tier_03.jpg",
       "order": 48,
       "v03": {
@@ -9986,6 +11149,51 @@
           "status": "APPROVED_WORKING_DESIGN",
           "evidence": "Martin approved all three Blue Anchor tiers in chat. Tier I remains approved at v0.2."
         }
+      },
+      "production": {
+        "batch": 5,
+        "status": "PRODUCTION_CANDIDATE_REVIEW_REQUIRED",
+        "revision": "v03",
+        "source": "0ae0b0815f86b606a317e2e9c6f26880d1323bd2",
+        "samples": 64,
+        "validation": "/workspace/Production_05/brothel_3_tier_03/production_report.json",
+        "validation_sha256": "0e2208af878af207ef96a0a605c86905a391433572796a28f91df45fff254abb",
+        "master": "/workspace/Production_05/brothel_3_tier_03/full/brothel_3_tier_03.png",
+        "runtime": "/workspace/Production_05/brothel_3_tier_03/lod50/brothel_3_tier_03.png",
+        "full_px": [
+          1152,
+          832
+        ],
+        "full_anchor": [
+          397.9,
+          512.3
+        ],
+        "runtime_px": [
+          576,
+          416
+        ],
+        "runtime_anchor": [
+          198.95,
+          256.15
+        ],
+        "decoded_runtime_bytes": 958464,
+        "sha256": {
+          "aura_free/full/brothel_3_tier_03.png": "4cda25b5421557194a8645597129389e5ace9e1e69f0901aa350524db305317b",
+          "aura_free/lod50/brothel_3_tier_03.png": "f5087a4b58d211289727d7469039f55831bc8a25c5b078f702f674c16751a516",
+          "aura_owned/full/brothel_3_tier_03.png": "c84715bd6679191263d223f51066d85621bbbd0646f01f8222ec2ba2635e738c",
+          "aura_owned/lod50/brothel_3_tier_03.png": "5f34deeebc1bca0c6786843134c1c8b1a0c5d0cec293445289ce96833fc8d185",
+          "blender.log": "21df2e584804d64791f3c87ceac8f483bc0fdfc5d626685ad8a337085095f683",
+          "full/brothel_3_tier_03.blend": "7861b0c65f902fe65a2e55e2733d900b12de4b801a7179f3742e209756bde041",
+          "full/brothel_3_tier_03.json": "ea40f321e54f9c8834c0f32d4a1593434391b8c3779786a631955a71bbf5c110",
+          "full/brothel_3_tier_03.png": "84d5453f4f3dc6f6c22935355791cec8170485a725006e503f692d93c56d3d78",
+          "lod50/brothel_3_tier_03.json": "9859d78b25aea755e39bf52160abb71f3de4d961f5492b100fac8d4f6b5f3f13",
+          "lod50/brothel_3_tier_03.png": "a49969ab3f3d2f15fe93e1d9841287e3ba776ac49a874b77db3fcb1ac65d8889",
+          "zoom_100.png": "a49969ab3f3d2f15fe93e1d9841287e3ba776ac49a874b77db3fcb1ac65d8889",
+          "zoom_25.png": "99b7aca360aab9a6fab5e535b9d5a32a6cd79758999e100afe06ea7bbb980a4e",
+          "zoom_50.png": "722a399ee1f0fc830b73f79d4871602983beeb10b145d2cfc414559bf2d79e5b"
+        },
+        "integrated": false,
+        "ownership_auras": true
       }
     },
     {
@@ -10160,9 +11368,54 @@
         "The scales are thin at quarter scale. The attic wall feels empty.",
         "No in-game placement or occlusion test."
       ],
-      "next_action": "Preserve v0.2. Production and placement review remain separate.",
+      "next_action": "Await owner decision on production 05. Preserve the approved design.",
       "comparison": "/workspace/Review/comparisons/brothel_4_tier_01.jpg",
-      "order": 49
+      "order": 49,
+      "production": {
+        "batch": 5,
+        "status": "PRODUCTION_CANDIDATE_REVIEW_REQUIRED",
+        "revision": "v02",
+        "source": "0ae0b0815f86b606a317e2e9c6f26880d1323bd2",
+        "samples": 64,
+        "validation": "/workspace/Production_05/brothel_4_tier_01/production_report.json",
+        "validation_sha256": "b30eddd1491db2354451e98a22c3eff92546b74976940619d3df5d7727da7c5f",
+        "master": "/workspace/Production_05/brothel_4_tier_01/full/brothel_4_tier_01.png",
+        "runtime": "/workspace/Production_05/brothel_4_tier_01/lod50/brothel_4_tier_01.png",
+        "full_px": [
+          992,
+          736
+        ],
+        "full_anchor": [
+          404.2,
+          430.7
+        ],
+        "runtime_px": [
+          496,
+          368
+        ],
+        "runtime_anchor": [
+          202.1,
+          215.35
+        ],
+        "decoded_runtime_bytes": 730112,
+        "sha256": {
+          "aura_free/full/brothel_4_tier_01.png": "65ea63038a22075e543c605982d3493359b9754de9b22dee69fd58fc5bef3324",
+          "aura_free/lod50/brothel_4_tier_01.png": "0e0723686345f2e9e8a12c5bf0706d7c2ca15841cba1a4ce9d69fcce59206cf0",
+          "aura_owned/full/brothel_4_tier_01.png": "7d361aaf36927878b699ffd9579769bfc1fc1fc0ea27d5b66e69aad511c8a269",
+          "aura_owned/lod50/brothel_4_tier_01.png": "d88b92b0f10aa1edf39490f8ed7d5fa2c5264232d08716d5cb341384a068f9b0",
+          "blender.log": "b2ec19fa2f1276ed75f80c32c4df1eb4f70c8bc622eb045652b65914628f31e0",
+          "full/brothel_4_tier_01.blend": "5e2dfe848924ab2bf4861adca4670237d9d0df1f3daf4248f13aa3ba0be28dc7",
+          "full/brothel_4_tier_01.json": "907ac2256af4a6e0731e8ea8d6ea1d14340562d66cb0cafe249d1fdde2340553",
+          "full/brothel_4_tier_01.png": "144ac638e4563d13aefd9c5d43ab118bb5bcd0a065f1f353e669f4404336bce1",
+          "lod50/brothel_4_tier_01.json": "3b20d636bedcd3c73de00a9e563d3186a7b8b069b4d1d4f17ec46273ef9d7e93",
+          "lod50/brothel_4_tier_01.png": "11f82e0347de4742c8d2d530921d7911e180aaf187268f0f02829d886630e7f4",
+          "zoom_100.png": "11f82e0347de4742c8d2d530921d7911e180aaf187268f0f02829d886630e7f4",
+          "zoom_25.png": "628e183dd7e5e8f4502156b492f3110c87eca0b56b01e7dd992e774c053599ab",
+          "zoom_50.png": "58c4391ea8d7bc25e67a64f9b9b73dae7187730474df7af1780ce8e2401f598e"
+        },
+        "integrated": false,
+        "ownership_auras": true
+      }
     },
     {
       "id": "brothel_4_tier_02",
@@ -10336,9 +11589,54 @@
         "The flowers read as a white line and shallow arches are obscured.",
         "No in-game placement or occlusion test."
       ],
-      "next_action": "Preserve v0.2. Production and placement review remain separate.",
+      "next_action": "Await owner decision on production 05. Preserve the approved design.",
       "comparison": "/workspace/Review/comparisons/brothel_4_tier_02.jpg",
-      "order": 50
+      "order": 50,
+      "production": {
+        "batch": 5,
+        "status": "PRODUCTION_CANDIDATE_REVIEW_REQUIRED",
+        "revision": "v02",
+        "source": "0ae0b0815f86b606a317e2e9c6f26880d1323bd2",
+        "samples": 64,
+        "validation": "/workspace/Production_05/brothel_4_tier_02/production_report.json",
+        "validation_sha256": "003ea54fe572f728c4319c482f9e03726f2343330c6616e97f36e26acc922083",
+        "master": "/workspace/Production_05/brothel_4_tier_02/full/brothel_4_tier_02.png",
+        "runtime": "/workspace/Production_05/brothel_4_tier_02/lod50/brothel_4_tier_02.png",
+        "full_px": [
+          1040,
+          768
+        ],
+        "full_anchor": [
+          403.9,
+          461.2
+        ],
+        "runtime_px": [
+          520,
+          384
+        ],
+        "runtime_anchor": [
+          201.95,
+          230.6
+        ],
+        "decoded_runtime_bytes": 798720,
+        "sha256": {
+          "aura_free/full/brothel_4_tier_02.png": "638bfdbcbe65faab2fe7bc481d87c9d8973d582ce744173b1d9dc47e7b5ba423",
+          "aura_free/lod50/brothel_4_tier_02.png": "b2ec0b77de993e18c2f6b973adb288fff30f8683918671ccbaf0a0327badfe7f",
+          "aura_owned/full/brothel_4_tier_02.png": "12134473a94f1b744d85050094cd1d2484842cde77e65f00e5a4d8f308dca718",
+          "aura_owned/lod50/brothel_4_tier_02.png": "de8fafdaab08bbf939887830c9c788f3b9d9a441cfcca4e395746ede15411eea",
+          "blender.log": "b2893ff9659a4f6927134b25c01285124062da634828d9e0f9b51595a8267581",
+          "full/brothel_4_tier_02.blend": "7db59e4849294b8b76fe470ac95ea35ed95275c126e42a1b09f51ac141949acd",
+          "full/brothel_4_tier_02.json": "89f2f88c4a987a68de8378ac8d39d2015cd7567c82600a0b05430126d455e582",
+          "full/brothel_4_tier_02.png": "e6eab9282117174b59093bcc52ddda9f1d3ae099e6d185bb5a3d06a2e18aff67",
+          "lod50/brothel_4_tier_02.json": "f32a47a256db415491c2d26fa88c6274f909a0a77a47ba9745d582f2a6832199",
+          "lod50/brothel_4_tier_02.png": "c0cdbe6cd2edf39de09c85d2ca0deb56c89510318f281327845b0b93e4cd4fae",
+          "zoom_100.png": "c0cdbe6cd2edf39de09c85d2ca0deb56c89510318f281327845b0b93e4cd4fae",
+          "zoom_25.png": "e5b6d91259757b0d66d36af016705ce57e2a360d1cee53a97e853d9a1002a29b",
+          "zoom_50.png": "8e87df13e44110363f8802d269b62ee74befc9c3b811e9f9356cc9f71f245905"
+        },
+        "integrated": false,
+        "ownership_auras": true
+      }
     },
     {
       "id": "brothel_4_tier_03",
@@ -10512,9 +11810,54 @@
         "The projecting arch intersects the front rail visually. The roof needs more gilding.",
         "No in-game placement or occlusion test."
       ],
-      "next_action": "Preserve v0.2. Production and placement review remain separate.",
+      "next_action": "Await owner decision on production 05. Preserve the approved design.",
       "comparison": "/workspace/Review/comparisons/brothel_4_tier_03.jpg",
-      "order": 51
+      "order": 51,
+      "production": {
+        "batch": 5,
+        "status": "PRODUCTION_CANDIDATE_REVIEW_REQUIRED",
+        "revision": "v02",
+        "source": "0ae0b0815f86b606a317e2e9c6f26880d1323bd2",
+        "samples": 64,
+        "validation": "/workspace/Production_05/brothel_4_tier_03/production_report.json",
+        "validation_sha256": "f9e3e43eb77ec1de6610194a612b8e63137224c0130aef155591762aac90270b",
+        "master": "/workspace/Production_05/brothel_4_tier_03/full/brothel_4_tier_03.png",
+        "runtime": "/workspace/Production_05/brothel_4_tier_03/lod50/brothel_4_tier_03.png",
+        "full_px": [
+          1056,
+          800
+        ],
+        "full_anchor": [
+          398.3,
+          486.3
+        ],
+        "runtime_px": [
+          528,
+          400
+        ],
+        "runtime_anchor": [
+          199.15,
+          243.15
+        ],
+        "decoded_runtime_bytes": 844800,
+        "sha256": {
+          "aura_free/full/brothel_4_tier_03.png": "9081a1f8d556cc198af3eea4a37cc202a7bf2dbc02f180d25ea24ee3998adae5",
+          "aura_free/lod50/brothel_4_tier_03.png": "ffd5f62e8c3bd36157930eacc01ec159750317f61d73c14c45d1fe03bddd6803",
+          "aura_owned/full/brothel_4_tier_03.png": "511f6aa753e5ada200e73d50ac60be05284be01f3760ac41d6b5ce58ec08ab2e",
+          "aura_owned/lod50/brothel_4_tier_03.png": "b37c02e3a1efd46416bc2d5418d84f77a675494d2737e23e3f0689f9b1a8f240",
+          "blender.log": "1468981641a957706c6682ef78d6cbc1a4e02ea608e10c12c15319c84e8f9d05",
+          "full/brothel_4_tier_03.blend": "8355a3e25475897ccc87ebd01d3490fcbab087837ad001d7b488516e74f13c6b",
+          "full/brothel_4_tier_03.json": "9fe67f0975eba79f584bbe31da241a7cb50beeb4deb995db2957fbc1cd072bf0",
+          "full/brothel_4_tier_03.png": "37e1268974858f84bc8c27124c5e05ecfe83f123674c3ef8e443461b6d3283ed",
+          "lod50/brothel_4_tier_03.json": "d42ca88e56e0e01db1de5957f2d7bb739c67103a839b7f1defba66f1f53fcead",
+          "lod50/brothel_4_tier_03.png": "10b7ec7a39ec946745815fb0e0a68ee3dd83bc005503fa2c75d07734ead906d1",
+          "zoom_100.png": "10b7ec7a39ec946745815fb0e0a68ee3dd83bc005503fa2c75d07734ead906d1",
+          "zoom_25.png": "a15f92be9aa7b8df05b0c108f966e766a35a04a93adb288013f3580d317ae8fc",
+          "zoom_50.png": "ffb405fe25420e74371f382c0b9c9d775452d0d43e9120fc6a6968e0d2e3bfcd"
+        },
+        "integrated": false,
+        "ownership_auras": true
+      }
     },
     {
       "id": "brothel_5_tier_01",
@@ -10688,9 +12031,54 @@
         "The low garden is small and the dormer pair may feel too ornate for tier one.",
         "No in-game placement or occlusion test."
       ],
-      "next_action": "Preserve v0.2. Production and placement review remain separate.",
+      "next_action": "Await owner decision on production 05. Preserve the approved design.",
       "comparison": "/workspace/Review/comparisons/brothel_5_tier_01.jpg",
-      "order": 52
+      "order": 52,
+      "production": {
+        "batch": 5,
+        "status": "PRODUCTION_CANDIDATE_REVIEW_REQUIRED",
+        "revision": "v02",
+        "source": "0ae0b0815f86b606a317e2e9c6f26880d1323bd2",
+        "samples": 64,
+        "validation": "/workspace/Production_05/brothel_5_tier_01/production_report.json",
+        "validation_sha256": "b397e1b18f51a1d3098cec8b9387d8be12620b4c1d432c78276aa057fe27efce",
+        "master": "/workspace/Production_05/brothel_5_tier_01/full/brothel_5_tier_01.png",
+        "runtime": "/workspace/Production_05/brothel_5_tier_01/lod50/brothel_5_tier_01.png",
+        "full_px": [
+          1040,
+          768
+        ],
+        "full_anchor": [
+          398.1,
+          432.7
+        ],
+        "runtime_px": [
+          520,
+          384
+        ],
+        "runtime_anchor": [
+          199.05,
+          216.35
+        ],
+        "decoded_runtime_bytes": 798720,
+        "sha256": {
+          "aura_free/full/brothel_5_tier_01.png": "87d98244872566d2584cca83a7427acc09ae0d64191a11b56ca716428327b7eb",
+          "aura_free/lod50/brothel_5_tier_01.png": "734ce66cddab81eb8e79848d605758ee133c81f145975159e37b7af5e43eaa81",
+          "aura_owned/full/brothel_5_tier_01.png": "4381200895d34bb6d7ed20bf1021cc361202ed0d04a47e3a7d71b972d6167fbf",
+          "aura_owned/lod50/brothel_5_tier_01.png": "e924cb8e36baf0870b61b305befe2bb641880144c7c149b02a8c6708f9ea0c00",
+          "blender.log": "c855a05526e79df6c1031101f225e371721b6f14850f8adc3b4b6c945c59c4b3",
+          "full/brothel_5_tier_01.blend": "513578c7a4aadb0a78560b8e0c1a30662d94413094bd5ca8b211e7213561a3bb",
+          "full/brothel_5_tier_01.json": "3dd74890a1bd423141f7b214a5f8dbc3cde27305aafc49d207994619784cbbfc",
+          "full/brothel_5_tier_01.png": "fc211555f1f9ea70a8f4065dc935ebda3ac4182b2d5bf4c9e943f532283b3561",
+          "lod50/brothel_5_tier_01.json": "45d8a9871ccb16a99ee5a952b08917d1c99246eef2564008ba686a860035b4ff",
+          "lod50/brothel_5_tier_01.png": "b08b4471410d9c758f658a03271b434d9025d7d4cf972a1ecba0e8481d543c78",
+          "zoom_100.png": "b08b4471410d9c758f658a03271b434d9025d7d4cf972a1ecba0e8481d543c78",
+          "zoom_25.png": "2a1d092699e86c319941b74bf8da33bd4eb4f6a32ad0b58016b4fca5849bcf46",
+          "zoom_50.png": "86e5faab61441ad197861f6d7d81df59282f74b8d59fa2d303cb56f24f639f1c"
+        },
+        "integrated": false,
+        "ownership_auras": true
+      }
     },
     {
       "id": "brothel_5_tier_02",
@@ -10864,9 +12252,54 @@
         "The third dormer crowds the roofline. The arch treatment is subtle.",
         "No in-game placement or occlusion test."
       ],
-      "next_action": "Preserve v0.2. Production and placement review remain separate.",
+      "next_action": "Await owner decision on production 05. Preserve the approved design.",
       "comparison": "/workspace/Review/comparisons/brothel_5_tier_02.jpg",
-      "order": 53
+      "order": 53,
+      "production": {
+        "batch": 5,
+        "status": "PRODUCTION_CANDIDATE_REVIEW_REQUIRED",
+        "revision": "v02",
+        "source": "0ae0b0815f86b606a317e2e9c6f26880d1323bd2",
+        "samples": 64,
+        "validation": "/workspace/Production_05/brothel_5_tier_02/production_report.json",
+        "validation_sha256": "ef8406cd7831455059cad9bccecb2377f93ba20c3bb4c80377a4841dc2d11e55",
+        "master": "/workspace/Production_05/brothel_5_tier_02/full/brothel_5_tier_02.png",
+        "runtime": "/workspace/Production_05/brothel_5_tier_02/lod50/brothel_5_tier_02.png",
+        "full_px": [
+          1088,
+          800
+        ],
+        "full_anchor": [
+          399.6,
+          463.2
+        ],
+        "runtime_px": [
+          544,
+          400
+        ],
+        "runtime_anchor": [
+          199.8,
+          231.6
+        ],
+        "decoded_runtime_bytes": 870400,
+        "sha256": {
+          "aura_free/full/brothel_5_tier_02.png": "7c3f05228417290f4e42417059bda3cdcdd277f453279e1a3f01a7eb36ec90ec",
+          "aura_free/lod50/brothel_5_tier_02.png": "d690ebc08e0964962bd29da1501c6e6e229a1a6fd927c93dc7512371f754a5cb",
+          "aura_owned/full/brothel_5_tier_02.png": "2febd4fb883b18ef282a5b96849cc078c2a17b4dc952adc093d79670e72e9fbf",
+          "aura_owned/lod50/brothel_5_tier_02.png": "fee846e1cd9917753b162484767894a9950dcae1d6b286d946041a949f95f50f",
+          "blender.log": "e5e852d844f8d3ac41d945e75fc623be8a2ffb4266391cbdcf848afb09293ce6",
+          "full/brothel_5_tier_02.blend": "47e2975ee204e5a800b11bf5b14f5eb14ce957df7e9a6b0299e06863da2cc1d4",
+          "full/brothel_5_tier_02.json": "a7ec387a9bd6becbc258893173b9ff68fedccdad021c0f790b4d4b48adad2864",
+          "full/brothel_5_tier_02.png": "6cf6d57502c3b97ef60c48c7b2b453760cf6f72545ead2b3776b7e23a86774ef",
+          "lod50/brothel_5_tier_02.json": "fc517bf35e7d2ca92faedcaa68285714bbb6ce8a7f0d4db097e43de1359d1195",
+          "lod50/brothel_5_tier_02.png": "2fcb57a2d0ae61b731ea9c3dbfe41e1b0280c0729ae32bcbec165a01a453eb54",
+          "zoom_100.png": "2fcb57a2d0ae61b731ea9c3dbfe41e1b0280c0729ae32bcbec165a01a453eb54",
+          "zoom_25.png": "5573719d432c2bb50869aadacf3983748996cd33d6e4cebd3e6d3e556f37a5d8",
+          "zoom_50.png": "162798e2094ad82d8d28b8711348fcca0c5bff70146d8cbd089d47592d9851b1"
+        },
+        "integrated": false,
+        "ownership_auras": true
+      }
     },
     {
       "id": "brothel_5_tier_03",
@@ -11040,9 +12473,54 @@
         "The extra side standard may compete with the central fleur-de-lis.",
         "No in-game placement or occlusion test."
       ],
-      "next_action": "Preserve v0.2. Production and placement review remain separate.",
+      "next_action": "Await owner decision on production 05. Preserve the approved design.",
       "comparison": "/workspace/Review/comparisons/brothel_5_tier_03.jpg",
-      "order": 54
+      "order": 54,
+      "production": {
+        "batch": 5,
+        "status": "PRODUCTION_CANDIDATE_REVIEW_REQUIRED",
+        "revision": "v02",
+        "source": "0ae0b0815f86b606a317e2e9c6f26880d1323bd2",
+        "samples": 64,
+        "validation": "/workspace/Production_05/brothel_5_tier_03/production_report.json",
+        "validation_sha256": "3d57c7fab62a1106e09e37738029da2fad2e8fa15a8d3735fb951b01b741b541",
+        "master": "/workspace/Production_05/brothel_5_tier_03/full/brothel_5_tier_03.png",
+        "runtime": "/workspace/Production_05/brothel_5_tier_03/lod50/brothel_5_tier_03.png",
+        "full_px": [
+          1120,
+          816
+        ],
+        "full_anchor": [
+          402.0,
+          480.4
+        ],
+        "runtime_px": [
+          560,
+          408
+        ],
+        "runtime_anchor": [
+          201.0,
+          240.2
+        ],
+        "decoded_runtime_bytes": 913920,
+        "sha256": {
+          "aura_free/full/brothel_5_tier_03.png": "b4fd76abd5ab6c439586af3369a452798f9b4b2cae3962fb778460be3a4864ca",
+          "aura_free/lod50/brothel_5_tier_03.png": "8021554b556c0e6a850b04997d1c0c2f045ee0049d203ab94447bdee3ed57446",
+          "aura_owned/full/brothel_5_tier_03.png": "09a95c62e663f3125e106831ecc8f2eb1df11c2a4915528ee478f92ddd971b42",
+          "aura_owned/lod50/brothel_5_tier_03.png": "709398027815df9f383a9810f2b26b56660824973ed8e3afa0f3f5f101e106f0",
+          "blender.log": "f652cbe535a8227a81d593eafeec27fe3e18a6afce677a1d76b0a6ed5069715e",
+          "full/brothel_5_tier_03.blend": "d6610665e003e266071cb8af8c14969c9a195cd8cd4ef3b36f39204efe039909",
+          "full/brothel_5_tier_03.json": "000cec54f0c6f2fc027568e1e5cbba6f3fe857a7b8818c35be5153e7115b8952",
+          "full/brothel_5_tier_03.png": "75cde051796401deb4f55b4e0e9c20fea7cc2bc5bf900bab175e63b8a1e05e90",
+          "lod50/brothel_5_tier_03.json": "92e54b8fb4297bfb53d84a537bc2b26edad235639ed036c8dfafb6f49f50f412",
+          "lod50/brothel_5_tier_03.png": "583a2e3ada2acf9301665a9ff538d269f1bb8fbaaeac8d861de3c37511c52271",
+          "zoom_100.png": "583a2e3ada2acf9301665a9ff538d269f1bb8fbaaeac8d861de3c37511c52271",
+          "zoom_25.png": "d0e095e33669850cae60db1ca18254b3ecae45de86bc224dec84799f8cd17c84",
+          "zoom_50.png": "466f460c73aecea5abab4abeeee0aa89cfdb7bc6e0c4ba4e847b3079bced9294"
+        },
+        "integrated": false,
+        "ownership_auras": true
+      }
     },
     {
       "id": "fountain",
@@ -12263,7 +13741,7 @@
       "brothel_5_tier_02",
       "brothel_5_tier_03"
     ],
-    "status": "AUTHORIZED",
+    "status": "PRODUCTION_CANDIDATE_REVIEW_REQUIRED",
     "approved_revisions": {
       "brothel_3_tier_01": "v02",
       "brothel_3_tier_02": "v03",
@@ -12301,7 +13779,20 @@
       "town_hall": "v02"
     },
     "samples": 64,
-    "gate": "Overnight production authorized for all remaining buildings. Wait for Martin to approve results."
+    "gate": "Wait for owner review before promotion. No placement or integration.",
+    "ledger_source": "0ae0b0815f86b606a317e2e9c6f26880d1323bd2",
+    "render_source": "0ae0b0815f86b606a317e2e9c6f26880d1323bd2",
+    "validation_source": "819c1b481be2b502e98c7c0077b42aee0e21a1ab",
+    "review_commit": "90ccb6b5f8124014d0e062b683a7095b39d18cde",
+    "review_directory": "review/production_05",
+    "engine": "Local Blender 4.5.17 LTS, Cycles CPU, AgX",
+    "gallery": "/workspace/Production_05/Velvet_Crown.html",
+    "contact": "/workspace/Production_05/Prehled.jpg",
+    "archive": "/workspace/Velvet_Crown_Production_05.zip",
+    "archive_sha256": "4a3e5b2b26c22b8bd895d07adfb371a3be9be5eeed33ccf9fb86dbe5ae17436e",
+    "storage": "Verified workspace ZIP and Git review/production_05",
+    "decoded_runtime_bytes": 33060864,
+    "overlay_pairs": 21
   },
   "production_history": [
     {

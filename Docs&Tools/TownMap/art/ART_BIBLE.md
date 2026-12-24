@@ -1,6 +1,6 @@
 # Velvet Crown — Town Art Bible v1.7
 
-Status: reference review complete; Golden Rose Tier I v0.2 production sprite and both ownership auras approved and archived; Temple v0.2 production approved and archived; all 56 building designs approved, 22 production renders approved, 34 in overnight production; not a game integration. Base game commit `bb3618d9fd577bfd70f588a31f3fcccd6f3b63a5`. Work on `art/town-redesign` only. No changes to master, src, Resources, game logic, layout, saves or tests. No merge without explicit owner approval.
+Status: reference review complete; Golden Rose Tier I v0.2 production sprite and both ownership auras approved and archived; Temple v0.2 production approved and archived; all 56 building designs approved, 22 production renders approved, 34 [awaiting production approval](review/production_05); not a game integration. Base game commit `bb3618d9fd577bfd70f588a31f3fcccd6f3b63a5`. Work on `art/town-redesign` only. No changes to master, src, Resources, game logic, layout, saves or tests. No merge without explicit owner approval.
 
 ## Documentation authority
 [PROJECT_INSTRUCTIONS.md](PROJECT_INSTRUCTIONS.md) is the project bootstrap; [WORKFLOW.md](WORKFLOW.md) defines autonomous technical execution, recovery, monitoring and archiving; this Art Bible remains authoritative for visual direction, technical art constraints and approval gates; [REFERENCE_REGISTER.md](REFERENCE_REGISTER.md) defines exact approved reference panels. Read all on resume.

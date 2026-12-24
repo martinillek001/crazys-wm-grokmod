@@ -24,6 +24,14 @@ Martin restricted the next review to M2, R3, R4 and R5, followed by a mandatory 
 
 Martin requested the [portable collection](assets/README.md) in Git. Its [catalog](assets/catalog.json) covers the 56 approved working scenes and 22 production scenes, including Golden Rose I and Temple. Twenty houses have both versions. All 78 scenes open in Blender 4.5.17 LTS without external dependencies. Historical workspace paths below identify the original builds. Series 03 is approved. Game integration remains separate.
 
+## Production review 05 · Awaiting Martin
+
+Martin authorized overnight production of all remaining buildings after approval of series 04. There are 22 approved production renders and [34 awaiting review](review/production_05). No buildings remain unrendered. No changes were made to the game.
+
+All 34 approved scenes were rendered in local Blender 4.5.17 LTS, Cycles CPU at 64 samples, AgX and Freestyle. The 21 eligible properties retain both validated 24-sample overlays. Runtime sprites without overlays total 33,060,864 decoded RGBA bytes across all variants. This does not measure live memory use. Placement and occlusion remain untested.
+
+Render snapshot `0ae0b08`, validator `819c1b4`, candidate collection `90ccb6b`. The [ledger](OVERNIGHT_BATCH_STATUS.json) records per-file digests. The offline gallery is `/workspace/Production_05/Velvet_Crown.html` and the verified bundle is `/workspace/Velvet_Crown_Production_05.zip`. SHA-256 `90ae5df561dbfd49f5bdd36ef8f7fc26dff761eecc2dcc12227c3b3903b55b27`.
+
 ## Production review 04 · Five houses · APPROVED
 
 All 56 building designs are approved. Martin approved all five production renders at `e8c37e2` on 2026-12-23 and authorized overnight production of the remaining 34.
