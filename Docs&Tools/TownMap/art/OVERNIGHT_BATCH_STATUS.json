@@ -13304,8 +13304,8 @@
         "inline_sheet_seen": true
       },
       "layout": null,
-      "phase": "FURNISHINGS_DESIGN_APPROVED",
-      "owner_approval": "APPROVED_WORKING_DESIGN",
+      "phase": "FURNISHINGS_PRODUCTION_APPROVED",
+      "owner_approval": "APPROVED_PRODUCTION",
       "v01": {
         "source": "furnishings/v01/furnish.py",
         "render": "furnishings/v01/full/",
@@ -13327,7 +13327,7 @@
       "limitations": [
         "Terrain previews illustrate scale only. No live placement or occlusion tests."
       ],
-      "next_action": "Wait for production review of all eleven DEC-A2 models.",
+      "next_action": "Ready for future placement and occlusion tests.",
       "panel_record": "furnishings/v01/panels.json",
       "artifacts": "furnishings/v01/run.json",
       "design_approval": {
@@ -13350,7 +13350,7 @@
       },
       "furnishings_production": {
         "path": "furnishings/production01",
-        "owner_approval": "PENDING_OWNER_REVIEW",
+        "owner_approval": "APPROVED_PRODUCTION",
         "samples": 64,
         "source_commit": "5dba2a4ce0ceb9505b5f166c088d6fd0f42061b2",
         "run_id": 51673047416,
@@ -13369,7 +13369,10 @@
           "A2-5b"
         ],
         "validation": "furnishings/production01/validation.json",
-        "checksums": "furnishings/production01/SHA256SUMS.txt"
+        "checksums": "furnishings/production01/SHA256SUMS.txt",
+        "reviewed_commit": "17c24c8e12d0d53f1dbbf6e3a824899e07316fd3",
+        "approval_date": "2026-12-24",
+        "evidence": "Owner approved all eleven production renders in chat following Decorations 04."
       }
     },
     {

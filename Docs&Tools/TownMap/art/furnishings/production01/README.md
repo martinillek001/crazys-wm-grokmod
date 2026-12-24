@@ -1,6 +1,6 @@
 # DEC-A2 · Street furniture production 01
 
-All eleven [designs](../v01) were approved at e48bced. The production sprites await separate owner review. [Run 51673047416](https://github.com/martinillek001/crazys-wm-grokmod/actions/runs/51673047416) rendered the saved scenes with 64 fixed Cycles samples in Blender 4.5.17 LTS. See run.json for the source revision and archive digests.
+All eleven [designs](../v01) were approved at e48bced. The owner approved all eleven production renders from 17c24c8 on 2026-12-24. Saved scene metadata reflects the original export stage. [Run 51673047416](https://github.com/martinillek001/crazys-wm-grokmod/actions/runs/51673047416) rendered the saved scenes with 64 fixed Cycles samples in Blender 4.5.17 LTS. See run.json for the source revision and archive digests.
 
 | IDs | Independent models in order |
 |---|---|
