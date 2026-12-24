@@ -1,0 +1,73 @@
+name: Town art - Vegetation production
+on:
+  push:
+    branches: [art/town-redesign]
+    paths: ['Docs&Tools/TownMap/art/vegetation/production01/render.request']
+permissions:
+  contents: read
+jobs:
+  render:
+    if: github.ref == 'refs/heads/art/town-redesign'
+    strategy:
+      fail-fast: false
+      max-parallel: 5
+      matrix:
+        panel: [E1,E2,E3,E4,E5]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /Docs&Tools/TownMap/art/vegetation/v01/
+            /Docs&Tools/TownMap/art/vegetation/production01/produce.py
+      - name: Restore verified portable Blender
+        id: blender-cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/velvet-crown/blender-4.5.17-linux-x64
+          key: blender-4.5.17-linux-x64-b7d09d1aa7c346fed1e56390e815dbf1589d47324734fbad9e2007fe75ca0b8d-v1
+      - name: Download and verify official Blender on cache miss
+        if: steps.blender-cache.outputs.cache-hit != 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          base=https://download.blender.org/release/Blender4.5
+          archive=blender-4.5.17-linux-x64.tar.xz
+          expected=b7d09d1aa7c346fed1e56390e815dbf1589d47324734fbad9e2007fe75ca0b8d
+          work="$(mktemp -d)"
+          trap 'rm -rf "$work"' EXIT
+          cd "$work"
+          curl --fail --location --retry 2 --retry-max-time 120 --connect-timeout 20 --max-time 60 "$base/blender-4.5.17.sha256" -o official.sha256
+          published="$(awk -v f="$archive" '$2 == f || $2 == "*" f {print $1}' official.sha256)"
+          test "$published" = "$expected"
+          curl --fail --location --retry 2 --retry-max-time 480 --connect-timeout 20 --max-time 300 "$base/$archive" -o "$archive"
+          printf '%s  %s\n' "$expected" "$archive" | sha256sum --check --strict
+          dest="$HOME/.cache/velvet-crown/blender-4.5.17-linux-x64"
+          mkdir -p "$dest"
+          tar -xJf "$archive" --strip-components=1 -C "$dest"
+          printf '%s\n' "$expected" > "$dest/.verified-sha256"
+      - name: Verify Blender runtime and expose binary
+        shell: bash
+        env:
+          CACHE_HIT: ${{ steps.blender-cache.outputs.cache-hit }}
+        run: |
+          dest="$HOME/.cache/velvet-crown/blender-4.5.17-linux-x64"
+          test "$(cat "$dest/.verified-sha256")" = b7d09d1aa7c346fed1e56390e815dbf1589d47324734fbad9e2007fe75ca0b8d
+          test -x "$dest/blender"
+          "$dest/blender" --version | tee "$RUNNER_TEMP/blender-version.txt"
+          grep -q '^Blender 4\.5\.17' "$RUNNER_TEMP/blender-version.txt"
+          echo "$dest" >> "$GITHUB_PATH"
+          echo "VC_CACHE_HIT=${CACHE_HIT:-false}" >> "$GITHUB_ENV"
+          echo "VC_CACHE_HIT=${CACHE_HIT:-false}"
+      - name: Render approved plant
+        working-directory: Docs&Tools/TownMap/art/vegetation/production01
+        run: blender -b --factory-startup --threads 4 --python-exit-code 1 -P produce.py -- "${{ matrix.panel }}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: vegetation64-${{ matrix.panel }}
+          path: Docs&Tools/TownMap/art/vegetation/production01/full/
+          retention-days: 7
+          if-no-files-found: error
