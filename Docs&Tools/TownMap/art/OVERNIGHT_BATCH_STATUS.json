@@ -13447,12 +13447,12 @@
         "approval": "APPROVED",
         "sheet_verified": true,
         "panel_sha256": null,
-        "visual_inspection": false,
+        "visual_inspection": true,
         "inline_sheet_seen": true
       },
       "layout": null,
-      "phase": "SET_INVENTORY",
-      "owner_approval": "NO_MODEL",
+      "phase": "TERRAIN_STUDY_V01",
+      "owner_approval": "PENDING_OWNER_REVIEW",
       "v01": {
         "source": null,
         "render": null,
@@ -13472,9 +13472,21 @@
       "expires_at": null,
       "archive": null,
       "limitations": [
-        "Sheet verified. Only the three standalone pilots are included here."
+        "Standalone previews only. No seamless tiling or placement."
       ],
-      "next_action": "Inventory only. Remaining individual decorations are outside the building and pilot batch."
+      "next_action": "Wait for owner review of F1–F5.",
+      "terrain_study": {
+        "path": "terrain/v01",
+        "panels": [
+          "F1",
+          "F2",
+          "F3",
+          "F4",
+          "F5"
+        ],
+        "source": "terrain/v01/study.py",
+        "checksums": "terrain/v01/SHA256SUMS.txt"
+      }
     }
   ],
   "component_test": {

@@ -99,3 +99,7 @@ Martin approved Broken Silk III v0.4 on 2026-12-23. Render approved scenes in gr
 2026-12-23 — Martin approved M4, M5, M6, L1 and L2 at `e8c37e2`. He authorized the remaining 34 renders overnight with approval deferred.
 
 2026-12-24 — Martin approved all 34 renders in series 05 at `90ccb6b`. All 56 building renders are approved. Map placement and integration remain separate.
+
+## DEC-F terrain study 01
+
+[Five surface previews](terrain/v01) await owner review. Judge the inlay, masonry joints, cart ruts, plank grain and vegetation alongside approved sprites at 20 px/m. These samples do not prescribe map geometry or seamless transitions.

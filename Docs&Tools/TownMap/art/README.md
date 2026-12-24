@@ -2,6 +2,7 @@
 
 [Open the model catalog and download the artwork](assets/README.md)
 
+- [Terrain study 01 · F1–F5, pending review](terrain/v01)
 - [Production models and master renders](assets/production/full) and [runtime images](assets/production/lod50)
 - [Approved working models and previews](assets/designs/full)
 - [Machine-readable catalog](assets/catalog.json) and [integrity checks](assets/verify.py)
