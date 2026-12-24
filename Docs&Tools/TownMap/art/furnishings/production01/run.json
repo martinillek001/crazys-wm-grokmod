@@ -1,0 +1,24 @@
+{
+  "commit": "5dba2a4ce0ceb9505b5f166c088d6fd0f42061b2",
+  "run": 51673047416,
+  "artifacts": [
+    {
+      "name": "furnishings64-gardens",
+      "id": 17803972002,
+      "digest": "sha256:b0a2af11b0132cb2c27fbdcb4bc6f19c4d3e7c4b983ea8e5b41353bccfb8d8f7",
+      "expires_at": "2026-12-31T21:49:59Z"
+    },
+    {
+      "name": "furnishings64-seating",
+      "id": 17803386944,
+      "digest": "sha256:25ff2412ff156f358ef93fa5b0dc748a10dd7395908769dd5772455642d9bec4",
+      "expires_at": "2026-12-31T21:50:02Z"
+    },
+    {
+      "name": "furnishings64-lights",
+      "id": 17802982771,
+      "digest": "sha256:1677fd04b6d1dbaac849a8a99bd3b185acaebc67a6c202982f0a4878a25219bf",
+      "expires_at": "2026-12-31T21:50:05Z"
+    }
+  ]
+}

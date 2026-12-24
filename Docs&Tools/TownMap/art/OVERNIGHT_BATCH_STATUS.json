@@ -13325,9 +13325,9 @@
       "expires_at": "2026-12-31T20:50:33Z",
       "archive": "furnishings/v01",
       "limitations": [
-        "16-sample previews only. No live placement."
+        "Terrain previews illustrate scale only. No live placement or occlusion tests."
       ],
-      "next_action": "Prepare 64-sample production renders of all eleven DEC-A2 models for separate review.",
+      "next_action": "Wait for production review of all eleven DEC-A2 models.",
       "panel_record": "furnishings/v01/panels.json",
       "artifacts": "furnishings/v01/run.json",
       "design_approval": {
@@ -13347,6 +13347,29 @@
         "reviewed_commit": "c92746df9897346abdf3ab2c10b0478ef806fa60",
         "run": 51664695217,
         "evidence": "Owner approved the ten pending designs in Decorations 03 via chat. A2-1a retains its prior approval."
+      },
+      "furnishings_production": {
+        "path": "furnishings/production01",
+        "owner_approval": "PENDING_OWNER_REVIEW",
+        "samples": 64,
+        "source_commit": "5dba2a4ce0ceb9505b5f166c088d6fd0f42061b2",
+        "run_id": 51673047416,
+        "artifacts": "furnishings/production01/run.json",
+        "models": [
+          "A2-1a",
+          "A2-1b",
+          "A2-1c",
+          "A2-2a",
+          "A2-2b",
+          "A2-3a",
+          "A2-3b",
+          "A2-3c",
+          "A2-4",
+          "A2-5a",
+          "A2-5b"
+        ],
+        "validation": "furnishings/production01/validation.json",
+        "checksums": "furnishings/production01/SHA256SUMS.txt"
       }
     },
     {

@@ -1,0 +1,233 @@
+{
+  "A2-1a": {
+    "full": {
+      "size": [
+        336,
+        304
+      ],
+      "edge_max_alpha": 5,
+      "rgba_bytes": 408576,
+      "sha256": "017bd61ca265ff59f065bd3ad5618c113214a6e4c2f470beb0623852d9e3d565"
+    },
+    "silhouette_iou": 0.98598,
+    "lod50": {
+      "size": [
+        168,
+        152
+      ],
+      "edge_max_alpha": 1,
+      "rgba_bytes": 102144,
+      "sha256": "246a0c1a0a459344dbde64a64fc1a60c7b316ef6b2b6e4adbefc5c0b19164e8d"
+    }
+  },
+  "A2-1b": {
+    "full": {
+      "size": [
+        240,
+        224
+      ],
+      "edge_max_alpha": 6,
+      "rgba_bytes": 215040,
+      "sha256": "9e319b4edaecc9e212df508b610deca5adac8d141b2c2c6ec3c1829e89962af6"
+    },
+    "silhouette_iou": 0.98592,
+    "lod50": {
+      "size": [
+        120,
+        112
+      ],
+      "edge_max_alpha": 2,
+      "rgba_bytes": 53760,
+      "sha256": "21bf2e2d215800253895a8f9158ead27ea7f15e181bfae4fdf22253da4a9fdb8"
+    }
+  },
+  "A2-1c": {
+    "full": {
+      "size": [
+        256,
+        208
+      ],
+      "edge_max_alpha": 5,
+      "rgba_bytes": 212992,
+      "sha256": "8ceb0a264bfadcbfdc049de95d844a89b1504edf0e98fff8df1043bf4ee8f33e"
+    },
+    "silhouette_iou": 0.9926,
+    "lod50": {
+      "size": [
+        128,
+        104
+      ],
+      "edge_max_alpha": 1,
+      "rgba_bytes": 53248,
+      "sha256": "5811c5c2f10e7787c3090cbe6462e9b5c5dc6f44d8a869be807ee66294190a3b"
+    }
+  },
+  "A2-2a": {
+    "full": {
+      "size": [
+        240,
+        160
+      ],
+      "edge_max_alpha": 5,
+      "rgba_bytes": 153600,
+      "sha256": "65895b21a3de90ac593a5ad9e9e50a2fa27d347a030ac5f3039dacaf84fe5d44"
+    },
+    "silhouette_iou": 0.99319,
+    "lod50": {
+      "size": [
+        120,
+        80
+      ],
+      "edge_max_alpha": 2,
+      "rgba_bytes": 38400,
+      "sha256": "4a60661267b5cedf488c0f792d1c6085c8a63d25fd0a595e881ebafab18cc420"
+    }
+  },
+  "A2-2b": {
+    "full": {
+      "size": [
+        192,
+        128
+      ],
+      "edge_max_alpha": 5,
+      "rgba_bytes": 98304,
+      "sha256": "ac4fc93aec5f8b76b65e6a1afc7db31ac7723bf6c31df3110ebf39b5162b65f9"
+    },
+    "silhouette_iou": 0.99162,
+    "lod50": {
+      "size": [
+        96,
+        64
+      ],
+      "edge_max_alpha": 2,
+      "rgba_bytes": 24576,
+      "sha256": "931396a1dfa24ceee4bbfc1efc0e1affd885d04a15998946202cff65f6683840"
+    }
+  },
+  "A2-3a": {
+    "full": {
+      "size": [
+        240,
+        208
+      ],
+      "edge_max_alpha": 6,
+      "rgba_bytes": 199680,
+      "sha256": "ca84312da7837ffad2a591c9953e7d7b51f54d0ed1a595955c35c796f99951da"
+    },
+    "silhouette_iou": 0.9951,
+    "lod50": {
+      "size": [
+        120,
+        104
+      ],
+      "edge_max_alpha": 2,
+      "rgba_bytes": 49920,
+      "sha256": "79626ca4c892a54119a21f245eed34bbde8d085eb577ce7dba12979e0123b079"
+    }
+  },
+  "A2-3b": {
+    "full": {
+      "size": [
+        256,
+        160
+      ],
+      "edge_max_alpha": 3,
+      "rgba_bytes": 163840,
+      "sha256": "0e38a6802278a1f3880d6085d2a314720a9be87e91aee2ef0532f409c96db170"
+    },
+    "silhouette_iou": 0.99568,
+    "lod50": {
+      "size": [
+        128,
+        80
+      ],
+      "edge_max_alpha": 1,
+      "rgba_bytes": 40960,
+      "sha256": "631804c80ca2c8a05fd392917069961fe0514298a8cf52b946c3a8f06aa87c2d"
+    }
+  },
+  "A2-3c": {
+    "full": {
+      "size": [
+        192,
+        144
+      ],
+      "edge_max_alpha": 5,
+      "rgba_bytes": 110592,
+      "sha256": "4a018916d55133fe806330fb288c1a1bcf89803127d77db7b860b05b25f44b69"
+    },
+    "silhouette_iou": 0.99325,
+    "lod50": {
+      "size": [
+        96,
+        72
+      ],
+      "edge_max_alpha": 2,
+      "rgba_bytes": 27648,
+      "sha256": "ba8375778d9b964911cd789c559ef35e3e211bfff5c00bd915385bb0f9d7fd9f"
+    }
+  },
+  "A2-4": {
+    "full": {
+      "size": [
+        464,
+        320
+      ],
+      "edge_max_alpha": 5,
+      "rgba_bytes": 593920,
+      "sha256": "0ac8f555e24ec415b9595504ebec27b7aa390f14768522bc049d94be5116a942"
+    },
+    "silhouette_iou": 0.99519,
+    "lod50": {
+      "size": [
+        232,
+        160
+      ],
+      "edge_max_alpha": 2,
+      "rgba_bytes": 148480,
+      "sha256": "147190cfdf305c37343371e295c2665b4fe33ecfeb4dd8b33f0e15b1c8a3684b"
+    }
+  },
+  "A2-5a": {
+    "full": {
+      "size": [
+        288,
+        176
+      ],
+      "edge_max_alpha": 3,
+      "rgba_bytes": 202752,
+      "sha256": "241525d05310c439d7eaffea86ce8854cfabb271f810d83acad3ad69303575f2"
+    },
+    "silhouette_iou": 0.9933,
+    "lod50": {
+      "size": [
+        144,
+        88
+      ],
+      "edge_max_alpha": 1,
+      "rgba_bytes": 50688,
+      "sha256": "76b12f28bffd13f2ec2b213ddde574323e992061593cf42e6670d3dbb1a42b2c"
+    }
+  },
+  "A2-5b": {
+    "full": {
+      "size": [
+        336,
+        192
+      ],
+      "edge_max_alpha": 3,
+      "rgba_bytes": 258048,
+      "sha256": "ea60200531f217c8238a1041f4fd36259c66d2a72bc4e409a5414c845aceae37"
+    },
+    "silhouette_iou": 0.99401,
+    "lod50": {
+      "size": [
+        168,
+        96
+      ],
+      "edge_max_alpha": 1,
+      "rgba_bytes": 64512,
+      "sha256": "c9a362e3304b45878490c8fe83c0a13cb81cd6def7e702d0fe4f538f39d3c7ee"
+    }
+  }
+}
