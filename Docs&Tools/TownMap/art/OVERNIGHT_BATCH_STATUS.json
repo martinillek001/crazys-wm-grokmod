@@ -13451,7 +13451,7 @@
         "inline_sheet_seen": true
       },
       "layout": null,
-      "phase": "TERRAIN_STUDY_V01",
+      "phase": "TERRAIN_STUDY_V02",
       "owner_approval": "PENDING_OWNER_REVIEW",
       "v01": {
         "source": null,
@@ -13476,7 +13476,7 @@
       ],
       "next_action": "Wait for owner review of F1–F5.",
       "terrain_study": {
-        "path": "terrain/v01",
+        "path": "terrain/v02",
         "panels": [
           "F1",
           "F2",
@@ -13484,8 +13484,8 @@
           "F4",
           "F5"
         ],
-        "source": "terrain/v01/study.py",
-        "checksums": "terrain/v01/SHA256SUMS.txt"
+        "source": "terrain/v02/study.py",
+        "checksums": "terrain/v02/SHA256SUMS.txt"
       }
     }
   ],

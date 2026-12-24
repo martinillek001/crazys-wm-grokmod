@@ -1,0 +1,26 @@
+{
+ "width": 512,
+ "height": 320,
+ "px_per_m": 20,
+ "anchor_px": [
+  256.0,
+  192.0
+ ],
+ "center_local": [
+  0.0,
+  1.5999994277954102
+ ],
+ "camera": {
+  "type": "ortho",
+  "rot_deg": [
+   60,
+   0,
+   45
+  ]
+ },
+ "sun_rot_deg": [
+  40,
+  0,
+  -35
+ ]
+}
