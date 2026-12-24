@@ -107,3 +107,7 @@ The owner requested smaller classical motifs and more surface detail after [stud
 ## Terrain map 01 · approved design
 
 [Terrain only](terrain/map01) stages the approved F1–F5 language across the original frame and includes W1 river water. The candidate uses a single projected world, delivered in three zoom levels. The source layout and all lot records are unchanged. Static objects, walls, vegetation assets and game integration remain separate. The owner approved the map and W1 at `cdd479c`. The [64-sample production render](terrain/production01) and standalone W1 render passed validation and received owner approval at `b4aa6fb`. Run 51597856833 at a682fb2 supplied all ten map strips. The game remains unchanged.
+
+## Vegetation review 01
+
+[DEC-E1 panels E1–E5](vegetation/v01) await owner review. E2 replaces the previous flowering tree canopy with individually modeled flowers and fine branches. E3 and E5 are each a composite object. The gallery uses temporary positions only.

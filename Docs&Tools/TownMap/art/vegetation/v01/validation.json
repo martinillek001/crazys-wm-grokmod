@@ -1,0 +1,37 @@
+{
+  "E1": {
+    "max_edge_alpha": 6,
+    "game_preview": [
+      456,
+      312
+    ]
+  },
+  "E2": {
+    "max_edge_alpha": 5,
+    "game_preview": [
+      416,
+      288
+    ]
+  },
+  "E3": {
+    "max_edge_alpha": 7,
+    "game_preview": [
+      320,
+      256
+    ]
+  },
+  "E4": {
+    "max_edge_alpha": 6,
+    "game_preview": [
+      360,
+      256
+    ]
+  },
+  "E5": {
+    "max_edge_alpha": 6,
+    "game_preview": [
+      240,
+      168
+    ]
+  }
+}

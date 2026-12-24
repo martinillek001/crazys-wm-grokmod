@@ -2,6 +2,7 @@
 
 [Open the model catalog and download the artwork](assets/README.md)
 
+- [Vegetation 01 · E1–E5, pending design review](vegetation/v01)
 - [Terrain production and W1 · 64 samples, approved](terrain/production01)
 - [Surface-only map and W1 river · approved design](terrain/map01)
 - [Terrain study 02 · F1–F5, approved](terrain/v02) · [Previous study](terrain/v01)

@@ -12970,8 +12970,8 @@
         "sheet_sha256": "f78233d067a701e8fb4940bf8d280d9dd0016754c6e74c51e374cb3ba55e2c29"
       },
       "layout": null,
-      "phase": "REVISION_REQUESTED",
-      "owner_approval": "REVISION_REQUESTED",
+      "phase": "VEGETATION_DESIGN_REVIEW",
+      "owner_approval": "PENDING_OWNER_REVIEW",
       "v01": {
         "source": "batch/render.py",
         "render": "/workspace/staging/flowering_tree/v01/flowering_tree.png",
@@ -13056,13 +13056,26 @@
       "expires_at": null,
       "archive": "/workspace/Velvet_Crown_Complete.zip#staging/flowering_tree/",
       "limitations": [
-        "The canopy is wider but clusters still read as spheres. Fallen petals need a ground test.",
-        "No in-game placement or occlusion test."
+        "Design review only. No production renders or placement."
       ],
-      "next_action": "Deferred until the owner opens the next round. Replace oversized spherical masses with fine leaf and blossom clusters.",
+      "next_action": "Wait for owner review of vegetation 01.",
       "test_plot_m": null,
       "comparison": "/workspace/Review/comparisons/flowering_tree.jpg",
-      "order": 56
+      "order": 56,
+      "vegetation_review": {
+        "path": "vegetation/v01",
+        "panels": [
+          "E2"
+        ],
+        "validation": "vegetation/v01/validation.json",
+        "checksums": "vegetation/v01/SHA256SUMS.txt"
+      },
+      "v03": {
+        "source": "vegetation/v01/grow.py",
+        "render": "vegetation/v01/E2.png",
+        "blend": "vegetation/v01/E2.blend",
+        "changes": "Five-petal blossoms on fine branches replace oversized spherical masses."
+      }
     },
     {
       "id": "street_lamp",
@@ -13405,12 +13418,12 @@
         "approval": "APPROVED",
         "sheet_verified": true,
         "panel_sha256": null,
-        "visual_inspection": false,
+        "visual_inspection": true,
         "inline_sheet_seen": true
       },
       "layout": null,
-      "phase": "SET_INVENTORY",
-      "owner_approval": "NO_MODEL",
+      "phase": "VEGETATION_DESIGN_REVIEW",
+      "owner_approval": "PENDING_OWNER_REVIEW",
       "v01": {
         "source": null,
         "render": null,
@@ -13430,9 +13443,21 @@
       "expires_at": null,
       "archive": null,
       "limitations": [
-        "Sheet verified. Only the three standalone pilots are included here."
+        "Design review only. No production renders or placement."
       ],
-      "next_action": "Inventory only. Remaining individual decorations are outside the building and pilot batch."
+      "next_action": "Wait for owner review of vegetation 01.",
+      "vegetation_review": {
+        "path": "vegetation/v01",
+        "panels": [
+          "E1",
+          "E2",
+          "E3",
+          "E4",
+          "E5"
+        ],
+        "validation": "vegetation/v01/validation.json",
+        "checksums": "vegetation/v01/SHA256SUMS.txt"
+      }
     },
     {
       "id": "DEC-F",
