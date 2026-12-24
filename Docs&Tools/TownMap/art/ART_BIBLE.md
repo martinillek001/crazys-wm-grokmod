@@ -136,6 +136,6 @@ The owner requested smaller classical motifs and more surface detail after [stud
 
 [Harbour 01](harbour/v01) contains five designs from run 51678493620 approved by the owner on 2026-12-24. The pier and berthed vessels follow the original layout dimensions. Crane and cargo positions are illustrative. No live map or production changes. DEC-B remains pending.
 
-### DEC-C · Harbour production review
+### DEC-C · Harbour production approved
 
-[Harbour production 01](harbour/production01) contains five 64-sample renders from run 51681256244. Scene and sprite checks passed. Owner review and live placement remain pending.
+[Harbour production 01](harbour/production01) contains five 64-sample renders from run 51681256244. Scene and sprite checks passed. The owner approved all five production renders on 2026-12-24. Live placement remains pending.

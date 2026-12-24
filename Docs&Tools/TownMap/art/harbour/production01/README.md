@@ -1,6 +1,6 @@
 # DEC-C · Harbour production 01
 
-All five [designs](../v01) were approved at 84065ba. [Run 51681256244](https://github.com/martinillek001/crazys-wm-grokmod/actions/runs/51681256244) renders the original scenes with 64 fixed Cycles samples. These production images await separate owner review.
+All five [designs](../v01) were approved at 84065ba. [Run 51681256244](https://github.com/martinillek001/crazys-wm-grokmod/actions/runs/51681256244) renders the original scenes with 64 fixed Cycles samples. The owner approved all five production renders from a6947ab on 2026-12-24. Saved scenes retain their export-time status.
 
 | ID | Model |
 |---|---|

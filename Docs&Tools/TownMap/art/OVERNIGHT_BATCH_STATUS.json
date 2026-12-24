@@ -13434,8 +13434,8 @@
         "inline_sheet_seen": true
       },
       "layout": null,
-      "phase": "HARBOUR_PRODUCTION_REVIEW",
-      "owner_approval": "APPROVED_WORKING_DESIGN",
+      "phase": "HARBOUR_PRODUCTION_APPROVED",
+      "owner_approval": "APPROVED_PRODUCTION",
       "v01": {
         "source": "harbour/v01/port.py",
         "render": "harbour/v01/full/",
@@ -13457,7 +13457,7 @@
       "limitations": [
         "Illustrative placement only. No live depth or water tests."
       ],
-      "next_action": "Review the five 64-sample harbour renders.",
+      "next_action": "Ready for future placement, depth sorting and water tests.",
       "panel_record": "harbour/v01/panels.json",
       "artifacts": "harbour/v01/run.json",
       "design_approval": {
@@ -13475,7 +13475,7 @@
       },
       "harbour_production": {
         "path": "harbour/production01",
-        "owner_approval": "PENDING_OWNER_REVIEW",
+        "owner_approval": "APPROVED_PRODUCTION",
         "samples": 64,
         "source_commit": "8c6ebecf276190eaf0fd1e0368b7fc60b9ff4214",
         "run_id": 51681256244,
@@ -13488,7 +13488,10 @@
           "C5"
         ],
         "validation": "harbour/production01/validation.json",
-        "checksums": "harbour/production01/SHA256SUMS.txt"
+        "checksums": "harbour/production01/SHA256SUMS.txt",
+        "reviewed_commit": "a6947ab001dd5ad6e288719fecb95e3086077aa6",
+        "approval_date": "2026-12-24",
+        "evidence": "Owner approved all five production renders in chat following Harbour 02."
       }
     },
     {
