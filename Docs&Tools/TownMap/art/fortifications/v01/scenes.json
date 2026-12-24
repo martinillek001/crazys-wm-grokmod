@@ -1,0 +1,27 @@
+{
+  "D1": {
+    "samples": 16,
+    "external_paths": [],
+    "objects": 263
+  },
+  "D2": {
+    "samples": 16,
+    "external_paths": [],
+    "objects": 119
+  },
+  "D3": {
+    "samples": 16,
+    "external_paths": [],
+    "objects": 59
+  },
+  "D4": {
+    "samples": 16,
+    "external_paths": [],
+    "objects": 227
+  },
+  "D5": {
+    "samples": 16,
+    "external_paths": [],
+    "objects": 105
+  }
+}

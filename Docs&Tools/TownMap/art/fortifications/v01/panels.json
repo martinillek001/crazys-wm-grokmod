@@ -4,52 +4,52 @@
   "panels": {
     "D1": {
       "xywh": [
-        7,
-        105,
-        471,
-        344
+        9,
+        109,
+        502,
+        365
       ],
-      "crop_sha256": "38b847555a5710ac6b173c073cfdb571e85d15686c29f5df6a6cff354fbe3530",
+      "crop_sha256": "3440ed3b30d92d559e9edd8e78003ce394ee69aea46051d3940060856b2b75c8",
       "status": "PENDING_OWNER_REVIEW"
     },
     "D2": {
       "xywh": [
-        478,
-        105,
-        406,
-        344
+        511,
+        109,
+        423,
+        365
       ],
-      "crop_sha256": "7863af793308fef097bd932ff1b98b7555ff402202d276506da6a5096de2e7cd",
+      "crop_sha256": "c2bf83238cac0a5c299800ebdb780a8e1e295830fd3a1ba64b1a30209a6610ed",
       "status": "PENDING_OWNER_REVIEW"
     },
     "D3": {
       "xywh": [
-        884,
-        105,
-        272,
-        344
+        934,
+        109,
+        292,
+        365
       ],
-      "crop_sha256": "f23117ca4ea979a2809b33f60b80e738ed2175ba25f789b4096878a095e5f3d2",
+      "crop_sha256": "e99071204a5524067d2e981deee83a9d8024b92d9e814c68f13634675b459e5b",
       "status": "PENDING_OWNER_REVIEW"
     },
     "D4": {
       "xywh": [
-        1156,
-        105,
-        503,
-        344
+        1226,
+        109,
+        535,
+        365
       ],
-      "crop_sha256": "b4d9bf3663ff92b5d41046aa969dd34ccacbc7f2a0e5c85984d10c09c843f11a",
+      "crop_sha256": "82eaba22ab63dc5eac7e0192c27e39b483bc0bdfd2b72601fd77159ddbb3d18b",
       "status": "PENDING_OWNER_REVIEW"
     },
     "D5": {
       "xywh": [
-        1659,
-        105,
-        381,
-        344
+        1761,
+        109,
+        402,
+        365
       ],
-      "crop_sha256": "21a6f9b52931c2f3f099438d22ba1a9791c0c5538d2bcfc22de04382b2bf2255",
+      "crop_sha256": "820f5cf71a84666a9c055993d748ce62d43b0923b1bdad514ddc471a86ce6341",
       "status": "PENDING_OWNER_REVIEW"
     }
   }

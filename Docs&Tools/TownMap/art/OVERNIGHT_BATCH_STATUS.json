@@ -13507,17 +13507,17 @@
         "approval": "APPROVED",
         "sheet_verified": true,
         "panel_sha256": null,
-        "visual_inspection": false,
+        "visual_inspection": true,
         "inline_sheet_seen": true
       },
       "layout": null,
-      "phase": "SET_INVENTORY",
-      "owner_approval": "NO_MODEL",
+      "phase": "DESIGN_REVIEW",
+      "owner_approval": "PENDING_OWNER_REVIEW",
       "v01": {
-        "source": null,
-        "render": null,
-        "blend": null,
-        "critique": null
+        "source": "fortifications/v01/fort.py",
+        "render": "fortifications/v01/full/",
+        "blend": "fortifications/v01/full/",
+        "critique": "Check modular joints and shadow overlaps at map assembly. Keep the approved LOT-B gate."
       },
       "v02": {
         "source": null,
@@ -13525,16 +13525,18 @@
         "blend": null,
         "changes": null
       },
-      "validation": null,
-      "source_commit": null,
-      "run_id": null,
-      "artifact_id": null,
-      "expires_at": null,
-      "archive": null,
+      "validation": "fortifications/v01/validation.json",
+      "source_commit": "7e766d42ab47f6d722cab848709bddf2c3806c21",
+      "run_id": 51682457929,
+      "artifact_id": 17807846011,
+      "expires_at": "2026-12-31T23:00:32Z",
+      "archive": "fortifications/v01",
       "limitations": [
-        "Sheet verified. Only the three standalone pilots are included here."
+        "16-sample previews only. No live placement. D2 is decorative only. D4 requires bank elevation work. D5 has no assigned location."
       ],
-      "next_action": "Inventory only. Remaining individual decorations are outside the building and pilot batch."
+      "next_action": "Review D1 through D5 before production.",
+      "panel_record": "fortifications/v01/panels.json",
+      "artifacts": "fortifications/v01/run.json"
     },
     {
       "id": "DEC-E1",
