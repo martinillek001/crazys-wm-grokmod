@@ -20,7 +20,7 @@
         378
       ],
       "crop_sha256": "79af618845a7fd9b8c6f53c6fe3b9a4d2d061a14602a9d5101724869d37d1dc1",
-      "status": "PENDING_OWNER_REVIEW"
+      "status": "APPROVED_WORKING_DESIGN"
     },
     "A3": {
       "xywh": [
@@ -30,7 +30,7 @@
         378
       ],
       "crop_sha256": "8e67787a2bc9a1f6561da547bc3d423424357d6c3ac356faf9a1e7f26121c0ee",
-      "status": "PENDING_OWNER_REVIEW"
+      "status": "APPROVED_WORKING_DESIGN"
     },
     "A4": {
       "xywh": [
@@ -40,7 +40,7 @@
         378
       ],
       "crop_sha256": "7cc1b17baf7e4e40f583c1aa7e40e65d5e8444036a426f1b123723b36c0f058c",
-      "status": "PENDING_OWNER_REVIEW"
+      "status": "APPROVED_WORKING_DESIGN"
     },
     "A5": {
       "xywh": [
@@ -50,7 +50,19 @@
         378
       ],
       "crop_sha256": "4ebc20cff83f87b357f450a1d39e08a129b3cc3ba6af1b6c37cc5bef8abb32a8",
-      "status": "PENDING_OWNER_REVIEW"
+      "status": "APPROVED_WORKING_DESIGN"
     }
+  },
+  "approval": {
+    "panels": [
+      "A2",
+      "A3",
+      "A4",
+      "A5"
+    ],
+    "date": "2026-12-24",
+    "reviewed_commit": "bcfdbb51ce17a73741ed5a8715ab299749620c21",
+    "run": 51654850979,
+    "evidence": "Owner approved the four pending designs in chat. A1 retains its prior approval."
   }
 }

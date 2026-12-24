@@ -1,6 +1,6 @@
 # DEC-A1 · Fountains, pavilion and statues
 
-These are 16-sample design previews. Only the original fountain design is approved. No production or game placement is implied.
+These are 16-sample design previews. All five designs are approved. A2–A5 received owner approval on 2026-12-24. No production or game placement is implied.
 
 | Panel | Design | Source |
 |---|---|---|

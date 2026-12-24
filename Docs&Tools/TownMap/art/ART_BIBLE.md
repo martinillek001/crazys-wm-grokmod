@@ -116,6 +116,6 @@ The owner requested smaller classical motifs and more surface detail after [stud
 
 [Run 51627652707](https://github.com/martinillek001/crazys-wm-grokmod/actions/runs/51627652707) rendered the approved E1–E5 designs at 64 fixed Cycles samples. [Full scenes, runtime sprites and validation](vegetation/production01) were approved by the owner. Terrain placements illustrate scale only. No game changes.
 
-### DEC-A1 · Design review
+### DEC-A1 · Designs approved
 
-[Decorations 01](decorations/v01) reuses the approved fountain v0.2 as A1. The open pavilion A2, water bearer A3, lion A4 and knight A5 await design review after run 51654850979. No production approval or game placement yet.
+[Decorations 01](decorations/v01) reuses the approved fountain v0.2 as A1. The open pavilion A2, water bearer A3, lion A4 and knight A5 from run 51654850979 received owner approval on 2026-12-24. No production approval or game placement yet.

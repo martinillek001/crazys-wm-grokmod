@@ -13228,8 +13228,8 @@
         "inline_sheet_seen": true
       },
       "layout": null,
-      "phase": "DESIGN_REVIEW",
-      "owner_approval": "PARTIAL",
+      "phase": "DECORATION_DESIGN_APPROVED",
+      "owner_approval": "APPROVED_WORKING_DESIGN",
       "v01": {
         "source": "decorations/v01/carve.py",
         "render": "decorations/v01/full/",
@@ -13251,9 +13251,21 @@
       "limitations": [
         "16-sample previews only. No game placement."
       ],
-      "next_action": "Review A2 through A5. A1 retains its earlier approval.",
+      "next_action": "Prepare 64-sample production renders of A1 through A5 for separate review.",
       "panel_record": "decorations/v01/panels.json",
-      "artifacts": "decorations/v01/run.json"
+      "artifacts": "decorations/v01/run.json",
+      "design_approval": {
+        "panels": [
+          "A2",
+          "A3",
+          "A4",
+          "A5"
+        ],
+        "date": "2026-12-24",
+        "reviewed_commit": "bcfdbb51ce17a73741ed5a8715ab299749620c21",
+        "run": 51654850979,
+        "evidence": "Owner approved the four pending designs in chat. A1 retains its prior approval."
+      }
     },
     {
       "id": "DEC-A2",
