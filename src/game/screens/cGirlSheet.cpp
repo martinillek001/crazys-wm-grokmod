@@ -496,8 +496,8 @@ namespace {
             case BuildingType::CLINIC:  return "b-clinic";
             case BuildingType::FARM:    return "b-farm";
             case BuildingType::HOUSE:   return "b-house";
-            case BuildingType::SCHOOL:  return "b-mayor";
-            case BuildingType::WORKSHOP: return "b-shop";
+            case BuildingType::SCHOOL:  return "b-school";
+            case BuildingType::WORKSHOP: return "b-workshop";
         }
         return "buildings";
     }

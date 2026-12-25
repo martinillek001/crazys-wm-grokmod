@@ -191,10 +191,10 @@ namespace {
                 "Doctors and nurses treat your girls here, and surgeons can change their bodies."};
             case BuildingType::HOUSE:   return {"House", "b-house", "house",
                 "Your home. Girls here keep house, recruit and train for you, and serve you personally."};
-            case BuildingType::SCHOOL:  return {"Courtesan School", "b-mayor", "town_hall",
+            case BuildingType::SCHOOL:  return {"Courtesan School", "b-school", "school",
                 "Girls learn manners, speech, dance and fitness here. A teacher takes four students; without "
                 "one, a tutor comes for a fee."};
-            case BuildingType::WORKSHOP: return {"Workshop", "b-shop", "shop",
+            case BuildingType::WORKSHOP: return {"Workshop", "b-workshop", "workshop",
                 "Girls make weapons, shoes, jewellery, clothes and other goods here, and sellers sell them."};
         }
         return {"Building", "b-brothel", "brothel", ""};
@@ -507,11 +507,11 @@ namespace {
         info.state = ETownLotState::SERVICE;
         info.icon = "flag";
         switch (district) {
-            case EDistrict::ROSE_STREET: info.medallion = "brothel"; break;
-            case EDistrict::MARKET:      info.medallion = "shop"; break;
-            case EDistrict::UPPER_TOWN:  info.medallion = "town_hall"; break;
-            case EDistrict::LOWER_TOWN:  info.medallion = "city_gate"; break;
-            case EDistrict::HARBOUR:     info.medallion = "slave_market"; break;
+            case EDistrict::ROSE_STREET: info.medallion = "district_rose"; break;
+            case EDistrict::MARKET:      info.medallion = "district_market"; break;
+            case EDistrict::UPPER_TOWN:  info.medallion = "district_upper"; break;
+            case EDistrict::LOWER_TOWN:  info.medallion = "district_lower"; break;
+            case EDistrict::HARBOUR:     info.medallion = "district_harbour"; break;
         }
         info.title = data.Name;
         info.type = "District";
@@ -758,8 +758,7 @@ sTownLotInfo cScreenTown::building_info(const sTownLot& lot) const
              "a bribe each week wins the guard over and makes the raids rarer."},
             {"city_gate", "City Gate", "b-gate", "city_gate", "Walk around town",
              "Walk around town once a week. You may meet a girl who wants to work for you."},
-            // stage 6b: no art of its own yet, so the icon and the medallion of the town hall
-            {"temple", "Temple", "b-mayor", "town_hall", "Give 50",
+            {"temple", "Temple", "b-temple", "temple", "Give 50",
              "The priests judge everyone in town by their deeds and preach against the worst: their guests stay away. "
              "A gift to the temple wins the church over, once a week."},
     };

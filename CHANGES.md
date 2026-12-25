@@ -9,6 +9,10 @@ Implemented by Whoremaster (PRs #1-#5).
 * The town map has new art: the ground, the walls, the bridge, the harbour, every building, its auras and the houses.
   Streets, districts and lots stay where they were, but for one:
 * **The player's house stands next to the Golden Rose**, in Rose Street (before: in Upper Town). Saves need no change.
+* **New medallions**, on the map when it is zoomed out and on the cards. Each building has the emblem and the colours of
+  its new look: the theatre has masks, the casino dice, the town hall a crowned lion. The temple, the school and the
+  workshop have their own (before: the town hall's and the shop's), and so has each district, on a shield. The ring
+  still shows the state. The small icons of the temple, school, workshop, casino and theatre are new too.
 
 ## After the review: Martin's decisions of 22 December
 * **Guests by district.** A district has only so many guests a shift for the player's brothels in it: Rose Street 60, the
