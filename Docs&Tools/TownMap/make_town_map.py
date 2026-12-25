@@ -11,6 +11,9 @@ map_bg_z05.png (else it is made here), and map_layout.json with the lots, the di
 lod50/<id>.png and the ownership auras aura_owned/lod50/<id>.png and aura_free/lod50/<id>.png. Several folders can be
 given, separated by ':'; a sprite is taken from the first folder that has it.
 
+A lot with "looks": <n> in map_layout.json has n looks (a brothel looks like its class: 0 dive, 1 townhouse, 2 salon).
+Its files are then <id>_0, <id>_1, ... in the same folders, and sprite_<lot>_<look>.png and so on in the output.
+
 The output (normally Resources/Themes/Default/TownMap) is cleared of the files this script makes, then gets
   * bg_z1_r<row>_c<col>.jpg    the background at zoom 1, in 1024 px tiles (the game loads the ones in view),
   * bg_z05_r<row>_c<col>.jpg   the background at half size, in 1024 px tiles, for zooms below 0.55,
@@ -47,6 +50,8 @@ XML_HEADER = """<?xml version="1.0" encoding="UTF-8"?>
      Lot: a building. Sprite and auras are the 50 % renders (sprite_<Name>.png); Anchor is the point of the sprite
      that sits on X, Y; SortY orders the drawing; Height is how far the building rises above its plot, so that a click
      on the roof hits it; Polygon is its plot.
+     Look: a brothel has one look per class (dive, townhouse, noble salon), each with its own images
+     (sprite_<Name>_<look>.png, counted from 0), Anchor and Height; those of the Lot are the first look's.
      District: a district of the town: Key (districts::by_key), the point of its name plate (X, Y) and its outline.
      Decor: a house or a tree in front of the lots, not clickable: decor_<Sprite>.png drawn Scale times its size, its
      Anchor (in the unscaled sprite) on X, Y, in the order of SortY among the lots. -->"""
@@ -129,19 +134,22 @@ def main():
 
     lots = []
     for name, lot in layout["lots"].items():
-        anchor = anchor_of(dirs, name)
-        sprite = sprite_of(dirs, name)
-        sprite.save(os.path.join(out, f"sprite_{name}.png"), optimize=True)
         aura = False
-        for kind in ("owned", "free"):
-            src = find(dirs, f"aura_{kind}", "lod50", name + ".png")
-            if src:
-                Image.open(src).convert("RGBA").save(os.path.join(out, f"aura_{kind}_{name}.png"), optimize=True)
-                aura = True
+        looks = []
+        for image in [f"{name}_{i}" for i in range(lot["looks"])] if lot.get("looks") else [name]:
+            anchor = anchor_of(dirs, image)
+            sprite = sprite_of(dirs, image)
+            sprite.save(os.path.join(out, f"sprite_{image}.png"), optimize=True)
+            looks.append((anchor, building_height(sprite, anchor[1])))
+            for kind in ("owned", "free"):
+                src = find(dirs, f"aura_{kind}", "lod50", image + ".png")
+                if src:
+                    Image.open(src).convert("RGBA").save(os.path.join(out, f"aura_{kind}_{image}.png"), optimize=True)
+                    aura = True
         lots.append({
             "name": name, "kind": lot["kind"], "origin": lot["origin_px"], "sort_y": lot["sort_y"],
-            "anchor": anchor, "aura": aura, "height": building_height(sprite, anchor[1]),
-            "polygon": lot["click_polygon_px"],
+            "anchor": looks[0][0], "aura": aura, "height": looks[0][1],
+            "polygon": lot["click_polygon_px"], "looks": looks if lot.get("looks") else [],
         })
     lots.sort(key=lambda lot: lot["sort_y"])
 
@@ -159,7 +167,11 @@ def main():
             f'    <Lot Name="{lot["name"]}" Kind="{lot["kind"]}" X="{lot["origin"][0]:.1f}" Y="{lot["origin"][1]:.1f}" '
             f'SortY="{lot["sort_y"]:.1f}" AnchorX="{lot["anchor"][0]:.1f}" AnchorY="{lot["anchor"][1]:.1f}" '
             f'Height="{lot["height"]:.1f}" Aura="{"true" if lot["aura"] else "false"}" '
-            f'Polygon="{points(lot["polygon"])}"/>')
+            f'Polygon="{points(lot["polygon"])}"' + (">" if lot["looks"] else "/>"))
+        for (x, y), height in lot["looks"]:
+            lines.append(f'        <Look AnchorX="{x:.1f}" AnchorY="{y:.1f}" Height="{height:.1f}"/>')
+        if lot["looks"]:
+            lines.append("    </Lot>")
     for key, district in layout.get("districts", {}).items():
         x, y = district["label_px"]
         lines.append(f'    <District Key="{key}" X="{x:.1f}" Y="{y:.1f}" Polygon="{points(district["polygon_px"])}"/>')

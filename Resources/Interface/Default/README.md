@@ -7,9 +7,9 @@ schemes are gone, and a config that still names one gets `Default` (with a warni
 folder would replace both.
 
 The backdrop behind all windows (`Resources/Themes/Default/Backdrops/background.jpg`) is the town at dusk, dark and
-blurred. The main menu shows the town's brothel street (`main_menu.jpg`), loading, a new game and its preparation the
-same picture blurred (`menu_soft.jpg`); the 4:3 layouts use square crops (`*_square.jpg`). They are cut from the
-renders in the redesign's `menu` folder, made from the same models as the town map.
+blurred. The main menu shows Rose Street with the Golden Rose (`main_menu.jpg`), loading, a new game and its preparation the
+same picture blurred (`menu_soft.jpg`); the 4:3 layouts use crops of their own (`*_4_3.jpg`). They are all made
+from one render of the models of the town map.
 
 A redesigned screen keeps the file name, the window `Name` and the widget names of the old one, so that the game code
 finds its widgets. Buttons use `Label`, `Icon` and `Style`. The old button pictures (`Image`, `On`, `Off`,

@@ -14,6 +14,13 @@ Implemented by Whoremaster (PRs #1-#5).
   workshop have their own (before: the town hall's and the shop's), and so has each district, on a shield. The ring
   still shows the state, and the name of the building stands under it. The small icons of the temple, school, workshop,
   casino, theatre and prison are new too.
+* **A brothel looks like its class** on the map: a plain house as a dive, a well-kept one as a townhouse, a small palace
+  as a noble salon. It changes as soon as the player or a rival raises the class. In `town_map.xml` such a lot has one
+  `Look` per class, with images of its own (`sprite_<lot>_<look>.png`); the game loads only the one that is shown.
+* **The farm has fields**: wheat, sunflowers, cabbages, pumpkins and young plants, with fences, stooks and a scarecrow.
+* **The main menu shows the new town**: Rose Street with the Golden Rose at dusk. The backdrops of loading, a new game
+  and the windows are made from the same picture.
+* `ASSET-LICENSES.md` lists where the art comes from and its licences.
 
 ## After the review: Martin's decisions of 22 December
 * **Guests by district.** A district has only so many guests a shift for the player's brothels in it: Rose Street 60, the

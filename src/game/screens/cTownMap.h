@@ -44,6 +44,14 @@ struct sTooltipContent;
 /// the polygon, a click anywhere in it that is not on a building opens its card, and its name stands at (x, y).
 enum class ETownLotKind { BROTHEL, OWNABLE, HOME, SERVICE, DISTRICT };
 
+/// One look of a building that has several: a brothel looks like its class. Its images are sprite_<lot>_<look>.png and
+/// the auras aura_owned_<lot>_<look>.png and aura_free_<lot>_<look>.png.
+struct sTownLook {
+    float anchor_x = 0;
+    float anchor_y = 0;
+    float height = 0;
+};
+
 /// A building on the map, or a district. Coordinates are map pixels at zoom 1.
 struct sTownLot {
     std::string name;               ///< e.g. "golden_rose", "brothel_2", "bank"
@@ -56,6 +64,7 @@ struct sTownLot {
     float height = 0;               ///< how far the building rises above (x, y)
     bool aura = false;              ///< whether there are ownership auras for it
     std::vector<SDL_FPoint> polygon;    ///< the corners of the plot; of a district, its outline
+    std::vector<sTownLook> looks;   ///< empty for a building with one look; the anchor and height are then of the shown one
 };
 
 /// Stage 6b: a house or a tree that stands in front of a lot, so that it cannot be part of the background. It is drawn
@@ -226,6 +235,7 @@ struct sTownLotStats {
 struct sTownLotInfo {
     ETownLotState state = ETownLotState::HIDDEN;
     std::string icon;               ///< kit icon, e.g. "b-brothel"
+    int look = 0;                   ///< which of the lot's looks to show: the class of a brothel
     std::string medallion;          ///< the middle part of the medallion images, e.g. "brothel"
     std::string title;              ///< the name on the plate and the card
     std::string type;               ///< e.g. "Brothel"
@@ -401,6 +411,11 @@ private:
     int overlay_at(int x, int y) const;
     void draw_badges(const std::vector<ETownBadge>& badges, int cx, int bottom);
     SDL_Rect sprite_rect(const sTownLot& lot) const;
+    cSurface load_image(const std::string& file, bool transparent);
+    /// Loads the sprite, its hit mask and the auras of a lot; the suffix names one of its looks.
+    void load_lot_images(int index, const std::string& suffix);
+    /// Shows one of the looks of a lot; its images are loaded only when it changes.
+    void set_look(int index, int look);
 
     std::string m_LayoutFile;
     std::string m_Directory;
@@ -409,6 +424,7 @@ private:
     sTownMapLayout m_Layout;
     cTownCamera m_Camera;
     std::unique_ptr<sImages> m_Images;
+    std::vector<int> m_Looks;       ///< per lot: the look whose images are loaded, -1 for none yet
     std::vector<sTownLotInfo> m_Infos;
     info_fn m_InfoFn;
     action_fn m_ActionFn;

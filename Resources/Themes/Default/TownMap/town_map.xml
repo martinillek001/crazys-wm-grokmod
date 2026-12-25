@@ -5,29 +5,51 @@
      Lot: a building. Sprite and auras are the 50 % renders (sprite_<Name>.png); Anchor is the point of the sprite
      that sits on X, Y; SortY orders the drawing; Height is how far the building rises above its plot, so that a click
      on the roof hits it; Polygon is its plot.
+     Look: a brothel has one look per class (dive, townhouse, noble salon), each with its own images
+     (sprite_<Name>_<look>.png, counted from 0), Anchor and Height; those of the Lot are the first look's.
      District: a district of the town: Key (districts::by_key), the point of its name plate (X, Y) and its outline.
      Decor: a house or a tree in front of the lots, not clickable: decor_<Sprite>.png drawn Scale times its size, its
      Anchor (in the unscaled sprite) on X, Y, in the order of SortY among the lots. -->
 <TownMap Width="8000" Height="4240" TileSize="1024" Rows="5" Cols="8" HalfRows="3" HalfCols="4">
-    <Lot Name="golden_rose" Kind="brothel" X="3679.0" Y="810.8" SortY="926.7" AnchorX="196.1" AnchorY="219.4" Height="154.4" Aura="true" Polygon="3523.4,843.3 3690.3,926.7 3840.2,851.8 3673.3,768.3"/>
+    <Lot Name="golden_rose" Kind="brothel" X="3679.0" Y="810.8" SortY="926.7" AnchorX="196.1" AnchorY="219.4" Height="154.4" Aura="true" Polygon="3523.4,843.3 3690.3,926.7 3840.2,851.8 3673.3,768.3">
+        <Look AnchorX="196.1" AnchorY="219.4" Height="154.4"/>
+        <Look AnchorX="198.8" AnchorY="231.1" Height="142.1"/>
+        <Look AnchorX="201.7" AnchorY="256.9" Height="160.9"/>
+    </Lot>
     <Lot Name="player_house" Kind="home" X="3985.9" Y="940.2" SortY="1074.5" AnchorX="271.6" AnchorY="256.6" Height="172.6" Aura="true" Polygon="3738.4,950.8 3985.9,1074.5 4190.9,972.0 3943.4,848.2"/>
     <Lot Name="clinic" Kind="ownable" X="3172.7" Y="1134.6" SortY="1265.4" AnchorX="298.2" AnchorY="335.0" Height="229.0" Aura="true" Polygon="2918.1,1134.6 3179.8,1265.4 3413.1,1148.8 3151.5,1017.9"/>
-    <Lot Name="brothel_5" Kind="brothel" X="5093.2" Y="1517.9" SortY="1640.9" AnchorX="201.0" AnchorY="240.2" Height="151.2" Aura="true" Polygon="4937.6,1550.4 5118.6,1640.9 5268.5,1566.0 5087.5,1475.4"/>
+    <Lot Name="brothel_5" Kind="brothel" X="5093.2" Y="1517.9" SortY="1640.9" AnchorX="199.1" AnchorY="216.3" Height="126.3" Aura="true" Polygon="4937.6,1550.4 5118.6,1640.9 5268.5,1566.0 5087.5,1475.4">
+        <Look AnchorX="199.1" AnchorY="216.3" Height="126.3"/>
+        <Look AnchorX="199.8" AnchorY="231.6" Height="138.6"/>
+        <Look AnchorX="201.0" AnchorY="240.2" Height="151.2"/>
+    </Lot>
     <Lot Name="centre" Kind="ownable" X="2083.7" Y="1537.7" SortY="1661.4" AnchorX="292.6" AnchorY="390.9" Height="250.9" Aura="true" Polygon="1836.3,1527.1 2105.0,1661.4 2338.3,1544.7 2069.6,1410.4"/>
     <Lot Name="shop" Kind="service" X="2380.7" Y="1686.2" SortY="1795.8" AnchorX="265.0" AnchorY="224.2" Height="160.2" Aura="false" Polygon="2140.3,1679.1 2373.7,1795.8 2578.7,1693.2 2345.4,1576.6"/>
     <Lot Name="school" Kind="ownable" X="5661.7" Y="1799.3" SortY="1912.4" AnchorX="271.7" AnchorY="368.0" Height="242.0" Aura="true" Polygon="5435.4,1799.3 5661.7,1912.4 5859.7,1813.4 5633.4,1700.3"/>
     <Lot Name="town_hall" Kind="service" X="4537.4" Y="1824.1" SortY="1944.3" AnchorX="266.2" AnchorY="334.0" Height="235.0" Aura="false" Polygon="4297.0,1824.1 4537.4,1944.3 4721.2,1852.3 4480.8,1732.1"/>
     <Lot Name="prison" Kind="service" X="1659.5" Y="1820.5" SortY="1965.5" AnchorX="309.1" AnchorY="327.9" Height="274.9" Aura="false" Polygon="1376.6,1834.7 1638.3,1965.5 1907.0,1831.1 1645.3,1700.3"/>
-    <Lot Name="brothel_4" Kind="brothel" X="2802.2" Y="1899.7" SortY="2008.6" AnchorX="201.9" AnchorY="230.6" Height="142.6" Aura="true" Polygon="2646.6,1932.2 2799.3,2008.6 2949.2,1933.7 2796.5,1857.3"/>
+    <Lot Name="brothel_4" Kind="brothel" X="2802.2" Y="1899.7" SortY="2008.6" AnchorX="202.1" AnchorY="215.3" Height="132.3" Aura="true" Polygon="2646.6,1932.2 2799.3,2008.6 2949.2,1933.7 2796.5,1857.3">
+        <Look AnchorX="202.1" AnchorY="215.3" Height="132.3"/>
+        <Look AnchorX="201.9" AnchorY="230.6" Height="142.6"/>
+        <Look AnchorX="199.2" AnchorY="243.2" Height="151.2"/>
+    </Lot>
     <Lot Name="workshop" Kind="ownable" X="1871.6" Y="1969.0" SortY="2075.1" AnchorX="256.6" AnchorY="257.4" Height="170.4" Aura="true" Polygon="1659.5,1976.1 1857.5,2075.1 2055.5,1976.1 1857.5,1877.1"/>
     <Lot Name="bank" Kind="service" X="3950.5" Y="2032.6" SortY="2145.8" AnchorX="249.4" AnchorY="277.5" Height="213.5" Aura="false" Polygon="3724.2,2046.8 3922.2,2145.8 4134.4,2039.7 3936.4,1940.7"/>
     <Lot Name="temple" Kind="service" X="4190.9" Y="2152.9" SortY="2266.0" AnchorX="269.1" AnchorY="372.9" Height="329.9" Aura="false" Polygon="3964.6,2167.0 4162.6,2266.0 4388.9,2152.9 4190.9,2053.9"/>
-    <Lot Name="brothel_2" Kind="brothel" X="2236.5" Y="2154.3" SortY="2270.2" AnchorX="199.1" AnchorY="215.8" Height="132.8" Aura="true" Polygon="2080.9,2186.8 2247.8,2270.2 2397.7,2195.3 2230.8,2111.8"/>
+    <Lot Name="brothel_2" Kind="brothel" X="2236.5" Y="2154.3" SortY="2270.2" AnchorX="199.1" AnchorY="215.8" Height="132.8" Aura="true" Polygon="2080.9,2186.8 2247.8,2270.2 2397.7,2195.3 2230.8,2111.8">
+        <Look AnchorX="199.1" AnchorY="215.8" Height="132.8"/>
+        <Look AnchorX="199.9" AnchorY="229.9" Height="142.9"/>
+        <Look AnchorX="201.5" AnchorY="247.3" Height="154.3"/>
+    </Lot>
     <Lot Name="studio" Kind="ownable" X="5230.4" Y="2156.4" SortY="2287.2" AnchorX="313.6" AnchorY="335.4" Height="242.4" Aura="true" Polygon="4961.7,2156.4 5223.3,2287.2 5463.7,2167.0 5202.1,2036.2"/>
     <Lot Name="farm" Kind="ownable" X="1093.8" Y="2456.9" SortY="2612.5" AnchorX="355.8" AnchorY="319.8" Height="191.8" Aura="true" Polygon="782.7,2442.8 1122.1,2612.5 1390.8,2478.1 1051.4,2308.4"/>
     <Lot Name="arena" Kind="ownable" X="3059.5" Y="2506.4" SortY="2681.8" AnchorX="394.6" AnchorY="387.4" Height="300.4" Aura="true" Polygon="2708.8,2500.8 3070.9,2681.8 3382.0,2526.2 3019.9,2345.2"/>
     <Lot Name="city_gate" Kind="service" X="2267.6" Y="2647.8" SortY="2757.4" AnchorX="242.2" AnchorY="335.6" Height="270.6" Aura="false" Polygon="2048.4,2630.2 2302.9,2757.4 2458.5,2679.6 2203.9,2552.4"/>
-    <Lot Name="brothel_3" Kind="brothel" X="4442.6" Y="2720.0" SortY="2835.9" AnchorX="199.9" AnchorY="223.1" Height="139.1" Aura="true" Polygon="4287.1,2752.5 4454.0,2835.9 4603.9,2761.0 4437.0,2677.5"/>
+    <Lot Name="brothel_3" Kind="brothel" X="4442.6" Y="2720.0" SortY="2835.9" AnchorX="199.9" AnchorY="223.1" Height="139.1" Aura="true" Polygon="4287.1,2752.5 4454.0,2835.9 4603.9,2761.0 4437.0,2677.5">
+        <Look AnchorX="199.9" AnchorY="223.1" Height="139.1"/>
+        <Look AnchorX="200.8" AnchorY="237.2" Height="149.2"/>
+        <Look AnchorX="198.9" AnchorY="256.1" Height="157.1"/>
+    </Lot>
     <Lot Name="slave_market" Kind="service" X="3957.6" Y="2990.8" SortY="3125.1" AnchorX="292.0" AnchorY="241.3" Height="181.3" Aura="false" Polygon="3688.9,2990.8 3957.6,3125.1 4212.1,2997.8 3943.4,2863.5"/>
     <District Key="rose" X="4374.8" Y="1311.4" Polygon="2607.0,1063.9 4021.2,1771.0 5237.4,1162.9 3823.2,455.8"/>
     <District Key="upper" X="5223.3" Y="1735.7" Polygon="4021.2,1771.0 5435.4,2478.1 6651.7,1870.0 5237.4,1162.9"/>
@@ -253,6 +275,7 @@
     <Decor Sprite="L5" X="2729.8" Y="2232.9" AnchorX="24.1" AnchorY="224.2" Scale="1.000" SortY="2289.4"/>
     <Decor Sprite="L3" X="2428.2" Y="2260.1" AnchorX="16.7" AnchorY="198.7" Scale="1.000" SortY="2302.5"/>
     <Decor Sprite="D1" X="1478.5" Y="2253.2" AnchorX="138.1" AnchorY="205.1" Scale="1.000" SortY="2303.4"/>
+    <Decor Sprite="E1" X="1277.7" Y="2280.1" AnchorX="157.8" AnchorY="224.6" Scale="1.000" SortY="2303.5"/>
     <Decor Sprite="L3" X="1621.1" Y="2269.8" AnchorX="16.7" AnchorY="198.7" Scale="1.000" SortY="2312.2"/>
     <Decor Sprite="E1" X="2012.1" Y="2277.4" AnchorX="157.8" AnchorY="224.6" Scale="0.900" SortY="2312.3"/>
     <Decor Sprite="H5" X="4621.0" Y="2248.9" AnchorX="9.2" AnchorY="212.2" Scale="1.000" SortY="2319.6"/>

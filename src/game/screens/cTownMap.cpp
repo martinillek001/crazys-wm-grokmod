@@ -260,6 +260,10 @@ sTownMapLayout load_town_map_layout(const std::string& file) {
         if (!read_points(el->Attribute("Polygon"), lot.polygon) || lot.polygon.size() < 3) {
             throw std::runtime_error("The lot '" + lot.name + "' has no plot in " + file);
         }
+        for (auto* child = el->FirstChildElement("Look"); child; child = child->NextSiblingElement("Look")) {
+            lot.looks.push_back(sTownLook{child->FloatAttribute("AnchorX"), child->FloatAttribute("AnchorY"),
+                                          child->FloatAttribute("Height")});
+        }
         layout.lots.push_back(std::move(lot));
     }
     // stage 6b: the districts as areas; a district is a lot named district_<key> without a building
@@ -526,12 +530,6 @@ void cTownMap::load() {
     // stage 6b: down to the zoom that shows the whole map
     m_Camera.SetZoomLimits(0.05f, 1.0f);
 
-    CGraphics& gfx = window_manager().GetGraphics();
-    auto load_image = [&](const std::string& file, bool transparent) {
-        sLoadImageParams params;
-        params.Transparency = transparent;
-        return gfx.LoadImage(m_Directory + "/" + file, params);
-    };
     m_Images = std::make_unique<sImages>();
     // stage 6b: only the quarter size picture now; the tiles come when they are in view
     m_Images->overview = load_image("bg_z025.jpg", false);
@@ -550,45 +548,19 @@ void cTownMap::load() {
             m_Images->decor[decor.sprite] = load_image("decor_" + decor.sprite + ".png", true);
         }
     }
-    for (const auto& lot : m_Layout.lots) {
-        // stage 3c: a district has only its label
-        if (lot.kind == ETownLotKind::DISTRICT) {
-            m_Images->sprites.emplace_back();
-            m_Images->masks.emplace_back();
-            m_Images->mask_w.push_back(0);
-            m_Images->mask_h.push_back(0);
-            m_Images->aura_owned.emplace_back();
-            m_Images->aura_free.emplace_back();
-            continue;
-        }
-        cSurface sprite = load_image("sprite_" + lot.name + ".png", true);
-        // where the building itself is, so that a click hits what is seen
-        std::vector<std::uint8_t> mask;
-        int mask_w = 0;
-        int mask_h = 0;
-        if (sprite && sprite.RawSurface() && sprite.RawSurface()->surface()) {
-            SDL_Surface* rgba = SDL_ConvertSurfaceFormat(sprite.RawSurface()->surface(), SDL_PIXELFORMAT_RGBA32, 0);
-            if (rgba) {
-                mask_w = (rgba->w + MASK_STEP - 1) / MASK_STEP;
-                mask_h = (rgba->h + MASK_STEP - 1) / MASK_STEP;
-                mask.assign((std::size_t)mask_w * mask_h, 0);
-                SDL_LockSurface(rgba);
-                for (int y = 0; y < rgba->h; ++y) {
-                    const auto* row = static_cast<const std::uint8_t*>(rgba->pixels) + y * rgba->pitch;
-                    for (int x = 0; x < rgba->w; ++x) {
-                        if (row[x * 4 + 3] >= OPAQUE) mask[(y / MASK_STEP) * mask_w + x / MASK_STEP] = 1;
-                    }
-                }
-                SDL_UnlockSurface(rgba);
-                SDL_FreeSurface(rgba);
-            }
-        }
-        m_Images->sprites.push_back(sprite);
-        m_Images->masks.push_back(std::move(mask));
-        m_Images->mask_w.push_back(mask_w);
-        m_Images->mask_h.push_back(mask_h);
-        m_Images->aura_owned.push_back(lot.aura ? load_image("aura_owned_" + lot.name + ".png", true) : cSurface{});
-        m_Images->aura_free.push_back(lot.aura ? load_image("aura_free_" + lot.name + ".png", true) : cSurface{});
+    for (std::size_t i = 0; i < m_Layout.lots.size(); ++i) {
+        m_Images->sprites.emplace_back();
+        m_Images->masks.emplace_back();
+        m_Images->mask_w.push_back(0);
+        m_Images->mask_h.push_back(0);
+        m_Images->aura_owned.emplace_back();
+        m_Images->aura_free.emplace_back();
+    }
+    m_Looks.assign(m_Layout.lots.size(), -1);
+    for (int i = 0; i < (int)m_Layout.lots.size(); ++i) {
+        // a district has only its label (stage 3c), and a brothel gets its images when its class is known (Refresh)
+        const sTownLot& lot = m_Layout.lots[i];
+        if (lot.kind != ETownLotKind::DISTRICT && lot.looks.empty()) load_lot_images(i, "");
     }
 
     const std::string medium = theme().ui_font(EFontWeight::MEDIUM);
@@ -603,6 +575,57 @@ void cTownMap::load() {
     m_ValueFont = make_font(semibold, 17);
     m_ButtonFont = make_font(semibold, 14);
     m_Infos.assign(m_Layout.lots.size(), sTownLotInfo{});
+}
+
+cSurface cTownMap::load_image(const std::string& file, bool transparent) {
+    sLoadImageParams params;
+    params.Transparency = transparent;
+    return window_manager().GetGraphics().LoadImage(m_Directory + "/" + file, params);
+}
+
+void cTownMap::load_lot_images(int index, const std::string& suffix) {
+    const sTownLot& lot = m_Layout.lots[index];
+    const std::string name = lot.name + suffix;
+    cSurface sprite = load_image("sprite_" + name + ".png", true);
+    // where the building itself is, so that a click hits what is seen
+    std::vector<std::uint8_t> mask;
+    int mask_w = 0;
+    int mask_h = 0;
+    if (sprite && sprite.RawSurface() && sprite.RawSurface()->surface()) {
+        SDL_Surface* rgba = SDL_ConvertSurfaceFormat(sprite.RawSurface()->surface(), SDL_PIXELFORMAT_RGBA32, 0);
+        if (rgba) {
+            mask_w = (rgba->w + MASK_STEP - 1) / MASK_STEP;
+            mask_h = (rgba->h + MASK_STEP - 1) / MASK_STEP;
+            mask.assign((std::size_t)mask_w * mask_h, 0);
+            SDL_LockSurface(rgba);
+            for (int y = 0; y < rgba->h; ++y) {
+                const auto* row = static_cast<const std::uint8_t*>(rgba->pixels) + y * rgba->pitch;
+                for (int x = 0; x < rgba->w; ++x) {
+                    if (row[x * 4 + 3] >= OPAQUE) mask[(y / MASK_STEP) * mask_w + x / MASK_STEP] = 1;
+                }
+            }
+            SDL_UnlockSurface(rgba);
+            SDL_FreeSurface(rgba);
+        }
+    }
+    m_Images->sprites[index] = sprite;
+    m_Images->masks[index] = std::move(mask);
+    m_Images->mask_w[index] = mask_w;
+    m_Images->mask_h[index] = mask_h;
+    m_Images->aura_owned[index] = lot.aura ? load_image("aura_owned_" + name + ".png", true) : cSurface{};
+    m_Images->aura_free[index] = lot.aura ? load_image("aura_free_" + name + ".png", true) : cSurface{};
+}
+
+void cTownMap::set_look(int index, int look) {
+    sTownLot& lot = m_Layout.lots[index];
+    if (lot.looks.empty()) return;
+    look = std::clamp(look, 0, (int)lot.looks.size() - 1);
+    if (m_Looks[index] == look) return;
+    m_Looks[index] = look;
+    lot.anchor_x = lot.looks[look].anchor_x;
+    lot.anchor_y = lot.looks[look].anchor_y;
+    lot.height = lot.looks[look].height;
+    load_lot_images(index, "_" + std::to_string(look));
 }
 
 void cTownMap::SetViewport(const SDL_Rect& viewport) {
@@ -620,6 +643,10 @@ void cTownMap::Refresh() {
     m_Infos.assign(m_Layout.lots.size(), sTownLotInfo{});
     if (m_InfoFn) {
         for (std::size_t i = 0; i < m_Layout.lots.size(); ++i) m_Infos[i] = m_InfoFn(m_Layout.lots[i]);
+    }
+    // a brothel looks like its class
+    for (int i = 0; i < (int)m_Layout.lots.size(); ++i) {
+        if (m_Infos[i].state != ETownLotState::HIDDEN) set_look(i, m_Infos[i].look);
     }
     if (m_KeyFn) m_DistrictKey = m_KeyFn();
     if (m_Selected >= 0 && m_Infos[m_Selected].state == ETownLotState::HIDDEN) m_Selected = -1;
