@@ -315,6 +315,7 @@ namespace {
 
         info.icon = "b-brothel";
         info.medallion = "brothel";
+        info.look = (int)rival.m_Class;
         info.title = rival.m_BrothelName;
         info.type = data.Name;
         switch (rival.m_Relation) {
@@ -640,6 +641,7 @@ sTownLotInfo cScreenTown::building_info(const sTownLot& lot) const
         info.state = ETownLotState::OWNED;
         info.icon = text.icon;
         info.medallion = text.medallion;
+        info.look = (int)building.brothel_class();
         info.title = building.name();
         info.type = text.name;
         info.active = &building == active;

@@ -76,10 +76,21 @@ TEST_CASE("the town map layout") {
         REQUIRE(index >= 0);
         const sTownLot& lot = layout.lots[index];
         CHECK(lot.height > 100);
-        CHECK(file_exists(std::string("Resources/Themes/Default/TownMap/sprite_") + name + ".png"));
-        if (lot.aura) {
-            CHECK(file_exists(std::string("Resources/Themes/Default/TownMap/aura_owned_") + name + ".png"));
-            CHECK(file_exists(std::string("Resources/Themes/Default/TownMap/aura_free_") + name + ".png"));
+        // a brothel has one look per class
+        CHECK(lot.looks.size() == (lot.kind == ETownLotKind::BROTHEL ? establishment::NUM_CLASSES : 0));
+        std::vector<std::string> images{name};
+        if (!lot.looks.empty()) images.clear();
+        for (std::size_t look = 0; look < lot.looks.size(); ++look) {
+            CHECK(lot.looks[look].height > 100);
+            images.push_back(name + ("_" + std::to_string(look)));
+        }
+        for (const auto& image : images) {
+            CAPTURE(image);
+            CHECK(file_exists("Resources/Themes/Default/TownMap/sprite_" + image + ".png"));
+            if (lot.aura) {
+                CHECK(file_exists("Resources/Themes/Default/TownMap/aura_owned_" + image + ".png"));
+                CHECK(file_exists("Resources/Themes/Default/TownMap/aura_free_" + image + ".png"));
+            }
         }
         // the plot is around the point where the building stands
         CHECK(point_in_polygon(lot.polygon, lot.x, lot.y + 20));
@@ -864,6 +875,37 @@ TEST_CASE("stage 3a: rivals run brothels on the brothel street") {
         CHECK(info("brothel_3").actions.front().label == "Manage");
         CHECK(ui.top() == "Town");
     }
+}
+
+TEST_CASE("a brothel looks like its class") {
+    sTownUi ui;
+    if (!ui.ok) return;
+    const int index = ui.lot("golden_rose");
+    REQUIRE(index >= 0);
+    const sTownLot& lot = ui.map().layout().lots[index];
+    REQUIRE(lot.looks.size() == establishment::NUM_CLASSES);
+    ui.map().camera().ZoomAt(1.f, 960, 560, 0);
+    ui.map().CenterOnLot(index);
+    for (int c = 0; c < establishment::NUM_CLASSES; ++c) {
+        CAPTURE(c);
+        ui.brothel->set_brothel_class((establishment::EClass)c);
+        ui.town->init(false);
+        CHECK(ui.map().info(index).look == c);
+        CHECK(lot.height == doctest::Approx(lot.looks[c].height));
+        CHECK(lot.anchor_x == doctest::Approx(lot.looks[c].anchor_x));
+        // the building is drawn, and a click on it still hits it
+        CHECK(ui.map().LotScreenRect(index).w > 100);
+        SDL_Point at = ui.on("golden_rose");
+        CHECK(ui.map().LotAt(at.x, at.y) == index);
+        ui.save("town_map_class_" + std::to_string(c));
+    }
+    // back to a lower class, e.g. after an older save is loaded
+    ui.brothel->set_brothel_class(establishment::EClass::DIVE);
+    ui.town->init(false);
+    CHECK(lot.height == doctest::Approx(lot.looks[0].height));
+    // a lot that no one holds shows nothing, whatever its look
+    CHECK(ui.map().info(ui.lot("brothel_2")).state == ETownLotState::HIDDEN);
+    CHECK(ui.map().LotScreenRect(ui.lot("brothel_2")).w == 0);
 }
 
 TEST_CASE("moving around the town map") {
