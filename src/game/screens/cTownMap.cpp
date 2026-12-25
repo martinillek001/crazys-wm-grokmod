@@ -47,6 +47,9 @@ namespace {
     constexpr int PLATE_PAD = 12;
     constexpr int PLATE_ICON = 16;
     constexpr int PLATE_TEXT_MAX = 190;
+    constexpr int CAPTION_H = 18;           // the name under a medallion
+    constexpr int CAPTION_PAD = 7;
+    constexpr int CAPTION_TEXT_MAX = 130;
     constexpr int TAG_H = 24;
     constexpr int BADGE = 24;
     constexpr int BUTTON_H = 40;
@@ -1021,6 +1024,36 @@ void cTownMap::draw_district_label(int index) {
     m_LabelRects[index] = area;
 }
 
+cSurface& cTownMap::name_text(const sTownLotInfo& info, cFont& font, const sColor& color, int max_width) {
+    const bool for_sale = info.state == ETownLotState::FOR_SALE || info.state == ETownLotState::LOCKED;
+    std::string name = for_sale ? info.type : info.title;
+    cSurface* label = &text(name, font, color);
+    if (*label && label->GetWidth() > px(max_width)) {
+        // a long name is cut
+        while (name.size() > 3) {
+            name.pop_back();
+            label = &text(name + "\u2026", font, color);
+            if (label->GetWidth() <= px(max_width)) break;
+        }
+    }
+    return *label;
+}
+
+void cTownMap::draw_medallion_name(int index) {
+    const sTownLotInfo& info = m_Infos[index];
+    cSurface& name = name_text(info, *m_SmallFont, info.state == ETownLotState::OWNED ? BRASS : TEXT_100, CAPTION_TEXT_MAX);
+    if (!name) return;
+    // under the medallion, or under its value in an overlay; both are centred on the building
+    SDL_Rect& area = m_LabelRects[index];
+    const int width = name.GetWidth() + 2 * px(CAPTION_PAD);
+    SDL_Rect tag{area.x + (area.w - width) / 2, area.y + area.h - px(2), width, px(CAPTION_H)};
+    if (const cNineSlice& image = window_manager().GetUIKit().get("lock_tag")) {
+        image.Draw(tag.x, tag.y, tag.w, tag.h, theme().ui_scale());
+    }
+    name.DrawSurface(tag.x + px(CAPTION_PAD), tag.y + (tag.h - name.GetHeight()) / 2);
+    SDL_UnionRect(&area, &tag, &area);
+}
+
 void cTownMap::draw_label(int index) {
     const sTownLot& lot = m_Layout.lots[index];
     const sTownLotInfo& info = m_Infos[index];
@@ -1061,17 +1094,7 @@ void cTownMap::draw_label(int index) {
 
     // the name plate above the roof
     const sColor icon_color = info.state == ETownLotState::OWNED ? BRASS : TEXT_300;
-    std::string name = for_sale ? info.type : info.title;
-    cSurface* label = &text(name, *m_PlateFont, TEXT_100);
-    if (*label && label->GetWidth() > px(PLATE_TEXT_MAX)) {
-        // a long name is cut
-        std::string cut = name;
-        while (cut.size() > 3) {
-            cut.pop_back();
-            label = &text(cut + "\u2026", *m_PlateFont, TEXT_100);
-            if (label->GetWidth() <= px(PLATE_TEXT_MAX)) break;
-        }
-    }
+    cSurface* label = &name_text(info, *m_PlateFont, TEXT_100, PLATE_TEXT_MAX);
     const int icon = px(PLATE_ICON);
     const int pad = px(PLATE_PAD);
     const int flag = info.active ? px(14) + px(6) : 0;
@@ -1338,6 +1361,13 @@ void cTownMap::Draw(std::uint32_t now) {
     m_LabelRects.assign(m_Layout.lots.size(), SDL_Rect{0, 0, 0, 0});
     for (int i = 0; i < (int)m_Layout.lots.size(); ++i) {
         if (i < (int)m_Infos.size() && m_Infos[i].state != ETownLotState::HIDDEN) draw_label(i);
+    }
+    if (m_Camera.zoom() < MEDALLION_ZOOM) {
+        // after all medallions, so that none of them covers a name
+        for (int i = 0; i < (int)m_Layout.lots.size(); ++i) {
+            if (m_Layout.lots[i].kind == ETownLotKind::DISTRICT) continue;
+            if (i < (int)m_Infos.size() && m_Infos[i].state != ETownLotState::HIDDEN) draw_medallion_name(i);
+        }
     }
     draw_legend();
     draw_overlay_bar();

@@ -158,6 +158,30 @@
     <Image Name="medallion_city_gate_owned" Width="56" Height="56" Slice="0 0 0 0" Outset="4 3 4 5" Group="map" Note="LOD0 medallion (zoomed-out map), city_gate, owned. 48 px, centred on the lot."/>
     <Image Name="medallion_city_gate_free" Width="56" Height="56" Slice="0 0 0 0" Outset="4 3 4 5" Group="map" Note="LOD0 medallion (zoomed-out map), city_gate, free. 48 px, centred on the lot."/>
     <Image Name="medallion_city_gate_neutral" Width="56" Height="56" Slice="0 0 0 0" Outset="4 3 4 5" Group="map" Note="LOD0 medallion (zoomed-out map), city_gate, neutral. 48 px, centred on the lot."/>
+    <Image Name="medallion_temple_owned" Width="56" Height="56" Slice="0 0 0 0" Outset="4 3 4 5" Group="map" Note="LOD0 medallion (zoomed-out map), temple, owned. 48 px, centred on the lot."/>
+    <Image Name="medallion_temple_free" Width="56" Height="56" Slice="0 0 0 0" Outset="4 3 4 5" Group="map" Note="LOD0 medallion (zoomed-out map), temple, free. 48 px, centred on the lot."/>
+    <Image Name="medallion_temple_neutral" Width="56" Height="56" Slice="0 0 0 0" Outset="4 3 4 5" Group="map" Note="LOD0 medallion (zoomed-out map), temple, neutral. 48 px, centred on the lot."/>
+    <Image Name="medallion_school_owned" Width="56" Height="56" Slice="0 0 0 0" Outset="4 3 4 5" Group="map" Note="LOD0 medallion (zoomed-out map), school, owned. 48 px, centred on the lot."/>
+    <Image Name="medallion_school_free" Width="56" Height="56" Slice="0 0 0 0" Outset="4 3 4 5" Group="map" Note="LOD0 medallion (zoomed-out map), school, free. 48 px, centred on the lot."/>
+    <Image Name="medallion_school_neutral" Width="56" Height="56" Slice="0 0 0 0" Outset="4 3 4 5" Group="map" Note="LOD0 medallion (zoomed-out map), school, neutral. 48 px, centred on the lot."/>
+    <Image Name="medallion_workshop_owned" Width="56" Height="56" Slice="0 0 0 0" Outset="4 3 4 5" Group="map" Note="LOD0 medallion (zoomed-out map), workshop, owned. 48 px, centred on the lot."/>
+    <Image Name="medallion_workshop_free" Width="56" Height="56" Slice="0 0 0 0" Outset="4 3 4 5" Group="map" Note="LOD0 medallion (zoomed-out map), workshop, free. 48 px, centred on the lot."/>
+    <Image Name="medallion_workshop_neutral" Width="56" Height="56" Slice="0 0 0 0" Outset="4 3 4 5" Group="map" Note="LOD0 medallion (zoomed-out map), workshop, neutral. 48 px, centred on the lot."/>
+    <Image Name="medallion_district_rose_owned" Width="56" Height="56" Slice="0 0 0 0" Outset="4 3 4 5" Group="map" Note="District shield on the card of the district, district_rose, owned. 48 px."/>
+    <Image Name="medallion_district_rose_free" Width="56" Height="56" Slice="0 0 0 0" Outset="4 3 4 5" Group="map" Note="District shield on the card of the district, district_rose, free. 48 px."/>
+    <Image Name="medallion_district_rose_neutral" Width="56" Height="56" Slice="0 0 0 0" Outset="4 3 4 5" Group="map" Note="District shield on the card of the district, district_rose, neutral. 48 px."/>
+    <Image Name="medallion_district_upper_owned" Width="56" Height="56" Slice="0 0 0 0" Outset="4 3 4 5" Group="map" Note="District shield on the card of the district, district_upper, owned. 48 px."/>
+    <Image Name="medallion_district_upper_free" Width="56" Height="56" Slice="0 0 0 0" Outset="4 3 4 5" Group="map" Note="District shield on the card of the district, district_upper, free. 48 px."/>
+    <Image Name="medallion_district_upper_neutral" Width="56" Height="56" Slice="0 0 0 0" Outset="4 3 4 5" Group="map" Note="District shield on the card of the district, district_upper, neutral. 48 px."/>
+    <Image Name="medallion_district_market_owned" Width="56" Height="56" Slice="0 0 0 0" Outset="4 3 4 5" Group="map" Note="District shield on the card of the district, district_market, owned. 48 px."/>
+    <Image Name="medallion_district_market_free" Width="56" Height="56" Slice="0 0 0 0" Outset="4 3 4 5" Group="map" Note="District shield on the card of the district, district_market, free. 48 px."/>
+    <Image Name="medallion_district_market_neutral" Width="56" Height="56" Slice="0 0 0 0" Outset="4 3 4 5" Group="map" Note="District shield on the card of the district, district_market, neutral. 48 px."/>
+    <Image Name="medallion_district_lower_owned" Width="56" Height="56" Slice="0 0 0 0" Outset="4 3 4 5" Group="map" Note="District shield on the card of the district, district_lower, owned. 48 px."/>
+    <Image Name="medallion_district_lower_free" Width="56" Height="56" Slice="0 0 0 0" Outset="4 3 4 5" Group="map" Note="District shield on the card of the district, district_lower, free. 48 px."/>
+    <Image Name="medallion_district_lower_neutral" Width="56" Height="56" Slice="0 0 0 0" Outset="4 3 4 5" Group="map" Note="District shield on the card of the district, district_lower, neutral. 48 px."/>
+    <Image Name="medallion_district_harbour_owned" Width="56" Height="56" Slice="0 0 0 0" Outset="4 3 4 5" Group="map" Note="District shield on the card of the district, district_harbour, owned. 48 px."/>
+    <Image Name="medallion_district_harbour_free" Width="56" Height="56" Slice="0 0 0 0" Outset="4 3 4 5" Group="map" Note="District shield on the card of the district, district_harbour, free. 48 px."/>
+    <Image Name="medallion_district_harbour_neutral" Width="56" Height="56" Slice="0 0 0 0" Outset="4 3 4 5" Group="map" Note="District shield on the card of the district, district_harbour, neutral. 48 px."/>
     <Image Name="minimap_dot_owned" Width="16" Height="16" Slice="0 0 0 0" Outset="0 0 0 0" Group="hud" Note="Minimap marker: owned. Centre on the lot position."/>
     <Image Name="minimap_dot_free" Width="16" Height="16" Slice="0 0 0 0" Outset="0 0 0 0" Group="hud" Note="Minimap marker: free. Centre on the lot position."/>
     <Image Name="minimap_dot_service" Width="16" Height="16" Slice="0 0 0 0" Outset="0 0 0 0" Group="hud" Note="Minimap marker: service. Centre on the lot position."/>
