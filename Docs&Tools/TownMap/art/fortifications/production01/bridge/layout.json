@@ -1,0 +1,31 @@
+{
+  "terrain": "b253f2af054d166ac8ba9224f79dc89a8cb47949d57e43def99503826f8351f9",
+  "module": "05fd37f537d9dddb8f08ca6890f47dd15b2f7ceb8c44bd5980aca2266857f5c8",
+  "removed": [
+    "Span",
+    "Bridge deck",
+    "Bridge deck.001",
+    "Bridge deck.002",
+    "Bridge deck.003",
+    "Bridge deck.004",
+    "Bridge deck.005",
+    "Bridge deck.006",
+    "Bridge deck.007"
+  ],
+  "river_z": -0.35,
+  "deck_z": 4.042000000000001,
+  "ramp_length": 26,
+  "west": [
+    78,
+    104
+  ],
+  "east": [
+    158,
+    184
+  ],
+  "quay_opening": [
+    97.5,
+    101.5
+  ],
+  "axis_y": 27
+}

@@ -1,0 +1,36 @@
+{
+  "commit": "6adca45a6230833601ae5e4a7c103d933f676547",
+  "run": 51754586847,
+  "artifacts": [
+    {
+      "name": "fortifications64-Most",
+      "id": 17836910958,
+      "expires_at": "2027-01-01T08:25:19Z",
+      "digest": "sha256:5cc204e90829ae807488ce9d750911b0cfaf836e964f4150c3bcbfa5c37b9a24"
+    },
+    {
+      "name": "fortifications64-Nabrezi",
+      "id": 17836740242,
+      "expires_at": "2027-01-01T08:23:48Z",
+      "digest": "sha256:b4feadb860b972e5eb01ab156cb13eec7768718bdd5316cd5cb7557905736edf"
+    },
+    {
+      "name": "fortifications64-east",
+      "id": 17836635347,
+      "expires_at": "2027-01-01T08:23:46Z",
+      "digest": "sha256:63a0f23363d880ba2ecca9a65d0da287c1689dfb6ff1048b992bcd5b2bead184"
+    },
+    {
+      "name": "fortifications64-west",
+      "id": 17836102868,
+      "expires_at": "2027-01-01T08:25:21Z",
+      "digest": "sha256:078598fac573ce1d80100c6be7b4b5c8158b35a6d9e75045e35964822c6c62b9"
+    },
+    {
+      "name": "fortifications64-Breh",
+      "id": 17835049823,
+      "expires_at": "2027-01-01T08:23:36Z",
+      "digest": "sha256:4a94fa5e8fe8e75acde41fcf16df8860311dbd9ac2197df38cb78ca644485316"
+    }
+  ]
+}

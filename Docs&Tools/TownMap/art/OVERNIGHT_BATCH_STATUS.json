@@ -13511,7 +13511,7 @@
         "inline_sheet_seen": true
       },
       "layout": null,
-      "phase": "FORTIFICATIONS_DESIGN_APPROVED",
+      "phase": "FORTIFICATIONS_PRODUCTION_REVIEW",
       "owner_approval": "APPROVED_WORKING_DESIGN",
       "v01": {
         "source": "fortifications/v01/fort.py",
@@ -13532,9 +13532,9 @@
       "expires_at": "2026-12-31T23:00:32Z",
       "archive": "fortifications/v01",
       "limitations": [
-        "16-sample previews only. No live placement. D2 is decorative only. D5 has no assigned location."
+        "No live placement. D2 is decorative. D5 has no assigned location."
       ],
-      "next_action": "Prepare 64-sample production renders for separate review, preserving the approved bridge02 crossing.",
+      "next_action": "Review the 64-sample D1–D5 renders including the revised crossing.",
       "panel_record": "fortifications/v01/panels.json",
       "artifacts": "fortifications/v01/run.json",
       "bridge_review": {
@@ -13555,6 +13555,25 @@
         "reviewed_commit": "a679bfbd73c79ec4177c023dc035562fedef4b7b",
         "run": 51682457929,
         "evidence": "Owner accepted the models and subsequently approved the revised D4 crossing in Fortifications 02. Use bridge02 for placement."
+      },
+      "fortifications_production": {
+        "path": "fortifications/production01",
+        "owner_approval": "PENDING_OWNER_REVIEW",
+        "samples": 64,
+        "source_commit": "6adca45a6230833601ae5e4a7c103d933f676547",
+        "run_id": 51754586847,
+        "artifacts": "fortifications/production01/run.json",
+        "models": [
+          "D1",
+          "D2",
+          "D3",
+          "D4",
+          "D5"
+        ],
+        "validation": "fortifications/production01/validation.json",
+        "checksums": "fortifications/production01/SHA256SUMS.txt",
+        "crossing": "fortifications/production01/bridge/D4.blend",
+        "crossing_validation": "fortifications/production01/bridge/validation.json"
       }
     },
     {

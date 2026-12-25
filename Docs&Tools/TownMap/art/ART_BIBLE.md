@@ -147,3 +147,7 @@ The owner requested smaller classical motifs and more surface detail after [stud
 ### DEC-D · Bridge revision 02
 
 [Crossing study](fortifications/bridge02) supersedes the D4 placement mockup. The flat terrain span has been removed in this scene. The original modular bridge connects to both roads via paved ramps. A passage runs along the west quay. The owner approved all five designs including this revised crossing on 2026-12-25. Production review remains pending.
+
+### DEC-D · Production review
+
+[Production 01](fortifications/production01) contains D1–D5 and the complete revised D4 crossing at 64 fixed samples from run 51754586847. Scene, sprite, water and approach checks passed. Owner review remains pending. Live map unchanged.

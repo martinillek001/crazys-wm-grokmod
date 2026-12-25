@@ -1,0 +1,52 @@
+{
+  "water_checked_at_x": [
+    107,
+    113,
+    119,
+    125,
+    131,
+    137,
+    143,
+    149,
+    155
+  ],
+  "quay_clear_at_m": 2.1,
+  "ramps": [
+    {
+      "start": 78,
+      "end": 104,
+      "road_delta_m": 0.0143,
+      "deck_delta_m": 0.0008
+    },
+    {
+      "start": 184,
+      "end": 158,
+      "road_delta_m": 0.0068,
+      "deck_delta_m": 0.0008
+    }
+  ],
+  "scene_sha256": "83a8ad8bbd54619ca28810b8bff1ee45fbe3baf9683aa59cc2ee5edb28e7bae7",
+  "views": {
+    "Most": {
+      "size": [
+        1760,
+        1000
+      ],
+      "mean_abs_diff_vs_16": 2.546
+    },
+    "Nabrezi": {
+      "size": [
+        1080,
+        516
+      ],
+      "mean_abs_diff_vs_16": 2.817
+    },
+    "Breh": {
+      "size": [
+        1150,
+        480
+      ],
+      "mean_abs_diff_vs_16": 3.086
+    }
+  }
+}
