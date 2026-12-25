@@ -1031,3 +1031,51 @@ TEST_CASE("without a window manager, script dialogs wait until they are answered
     CHECK(ask->is_finished());
     CHECK(scripting::answer_headless_dialogs() == 0);
 }
+
+TEST_CASE("without a window manager, a choice is answered with the first option, or as the chooser says") {
+    // Bug 6 of the study of 25 December: a headless game took the first option of every choice, whatever it did, so a
+    // test or a measurement could not answer otherwise without a UI of its own.
+    sQueueTest test;
+    REQUIRE(!has_window_manager());
+    auto sink = std::make_shared<sPregnancySink>();
+    g_Game->set_message_sink(sink);
+    auto alice = test.make_girl("Alice");
+    auto ask = [&]() {
+        sink->messages.clear();
+        auto run = alice->TriggerEvent("test:ask");
+        CHECK(scripting::answer_headless_dialogs() == 2);
+        CHECK(run->is_finished());
+        REQUIRE(sink->messages.size() == 1);
+        return sink->messages.front();
+    };
+
+    // the default: the first option
+    CHECK(ask() == "picked 0");
+    {
+        // an option by its label
+        scripting::cHeadlessPick pick("b");
+        CHECK(ask() == "picked 1");
+    }
+    // the pick is over with its scope
+    CHECK(ask() == "picked 0");
+    {
+        // a label that the choice does not offer: the first option
+        scripting::cHeadlessPick pick("c");
+        CHECK(ask() == "picked 0");
+    }
+    // a chooser of one's own sees the question and the options; an answer out of range is the first option
+    std::string seen;
+    auto previous = scripting::set_headless_chooser([&seen](const std::string& question,
+                                                            const std::vector<std::string>& options) {
+        seen = question + ":" + std::to_string(options.size());
+        return 1;
+    });
+    CHECK_FALSE(previous);
+    CHECK(ask() == "picked 1");
+    CHECK(seen == "Pick one:2");
+    scripting::set_headless_chooser([](const std::string&, const std::vector<std::string>&) { return 7; });
+    CHECK(ask() == "picked 0");
+    scripting::set_headless_chooser(nullptr);
+    CHECK(ask() == "picked 0");
+    g_Game->set_message_sink(nullptr);
+}

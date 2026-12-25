@@ -5,6 +5,27 @@ Velvet Crown builds are converted when they are loaded.
 
 Implemented by Whoremaster (PRs #1-#5).
 
+## Three bugs the study of the rivals' girls found
+The study of 25 December listed seven bugs (its part 8). Three went with the new rules (the share set to nothing for
+an offer, the offer that cost nothing when refused, the rival in retreat that sold at war). These three are fixed
+here; the fourth that is left, the power of a rival that hardly sets the strength of its gangs, is in `TODO.md`.
+
+* **A rival buys the same girl back only once** (bug 3). A cautious rival offers gold for a girl the player took
+  from it. Before, a girl sold back was forgotten, so his gang could take her again and he could sell her back again
+  (the study's player who sold the girls back had 14 buybacks in a game). Now the rival remembers the girls it paid
+  for. If his men take
+  one of them again, its attitude falls and it wants revenge as for any girl, but it does not ask for her. The offer
+  says so ("If you sell her, it will not buy her a second time."), and so does the question of the Gang button for
+  such a girl ("It bought her back from you once: it will not offer gold for her again."). A save keeps the list
+  (`cRival::m_BoughtBack`); an older save loads with none.
+* **A game without a window can be told how to answer a choice** (bug 6). Tests and measurements run the game without
+  a window, and it took the first option of every choice box of a script, so a rival's offer to buy a girl back was
+  always taken. `scripting::set_headless_chooser` sets how such a game answers, and `scripting::cHeadlessPick`
+  picks an option by its label while it lives ("Keep her"). Without either the first option is picked, as before.
+  This changes nothing for the player.
+* **A comment at the wrong field** (bug 7): "the week of its last offer to buy one back" stood at
+  `cRival::m_ChurchGiftWeek` and belongs to `m_BuybackWeek`.
+
 ## The keys H and J on a girl's screen
 * H and J move the share of her earnings that the house takes by one point down and up, and stop at 0 % and 100 %
   (and at the share promised to a girl the player courted). Before, H set it to 0 % and J to 1 %, whatever it was:

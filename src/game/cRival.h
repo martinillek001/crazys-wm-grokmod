@@ -142,10 +142,13 @@ public:
     std::vector<std::uint64_t> m_LostGirls; ///< girls the player took from it; a cautious rival offers to buy them back
     std::vector<std::uint64_t> m_TakenGirls;///< those of them his gangs took by force (poaching::KEPT_CAPTIVE)
     std::vector<int> m_RaidWeeks;           ///< the weeks of his gangs' break-ins of the last poaching::ALARM_WEEKS
-    int m_BuybackWeek = -1;
+    /// The girls it bought back from the player. It asks for a girl once: taken again, she is not asked back (before,
+    /// he could take the same girl and sell her back over and over).
+    std::vector<std::uint64_t> m_BoughtBack;
+    int m_BuybackWeek = -1;                 ///< the week of its last offer to buy one back
     // stage 5d: the church's standing with the rival, in tenths of a point (Church.h), and its last gift to the temple
     int m_ChurchTenths = 0;
-    int m_ChurchGiftWeek = -1;             ///< the week of its last offer to buy one back
+    int m_ChurchGiftWeek = -1;              ///< the week of its last gift to the temple
     /// stage 3a: the rival has less gold than trouble_line() (and stays so until it has twice that); it hires and buys
     /// nothing and sells its brothel
     bool m_InTrouble = false;
@@ -307,6 +310,8 @@ public:
     void break_in(cRival& rival);
     /// The player's gang took the girl from the rival (MISS_CAPTURE_RIVAL_GIRL): a blow it avenges.
     std::shared_ptr<sGirl> girl_captured(cRival& rival, sGirl& girl);
+    /// Whether the rival bought this girl back from the player before: it will not ask for her a second time.
+    bool bought_back(const cRival& rival, const sGirl& girl) const;
     /// Whether a cautious rival waits for the player's answer to its offer to buy back a girl.
     bool buyback_pending() const { return m_BuybackGirl != 0; }
     /// The offer, for the dialog.

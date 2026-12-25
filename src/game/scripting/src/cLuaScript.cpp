@@ -19,6 +19,7 @@
 
 #include <stdexcept>
 #include <deque>
+#include <algorithm>
 #include <vector>
 
 #include "interface/fwd.hpp"
@@ -368,6 +369,8 @@ namespace {
     /// The default way for scripts to talk to the player.
     /// What scripts have asked the player while there was no window manager, oldest first.
     std::deque<std::function<void()>> g_HeadlessDialogs;
+    /// How the choices among them are answered; empty: the first option.
+    scripting::HeadlessChooser g_HeadlessChooser;
 
     class cWindowManagerScriptUI : public IScriptUI {
     public:
@@ -383,8 +386,13 @@ namespace {
 
         void ShowChoice(std::string question, std::vector<std::string> options, std::function<void(int)> on_choice) override {
             if(!has_window_manager()) {
-                g_LogFile.info("scripting", "No window manager, picking the first option of: ", question);
-                g_HeadlessDialogs.push_back([cb = std::move(on_choice)]() { cb(0); });
+                // answered later (the script has not yielded yet), by the chooser set then
+                g_HeadlessDialogs.push_back([cb = std::move(on_choice), question, options]() {
+                    int pick = g_HeadlessChooser ? g_HeadlessChooser(question, options) : 0;
+                    if(pick < 0 || pick >= (int)options.size()) pick = 0;
+                    g_LogFile.info("scripting", "No window manager, picking option ", pick, " of: ", question);
+                    cb(pick);
+                });
                 return;
             }
             window_manager().InputChoice(std::move(question), std::move(options), std::move(on_choice));
@@ -419,6 +427,23 @@ std::size_t scripting::answer_headless_dialogs() {
     }
     running = false;
     return count;
+}
+
+scripting::HeadlessChooser scripting::set_headless_chooser(HeadlessChooser chooser) {
+    std::swap(g_HeadlessChooser, chooser);
+    return chooser;
+}
+
+scripting::cHeadlessPick::cHeadlessPick(std::string label) {
+    m_Previous = set_headless_chooser([label = std::move(label)](const std::string&,
+                                                               const std::vector<std::string>& options) {
+        const auto found = std::find(options.begin(), options.end(), label);
+        return found == options.end() ? 0 : static_cast<int>(found - options.begin());
+    });
+}
+
+scripting::cHeadlessPick::~cHeadlessPick() {
+    set_headless_chooser(std::move(m_Previous));
 }
 
 IScriptUI* scripting::set_script_ui(IScriptUI* ui) {
