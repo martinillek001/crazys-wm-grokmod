@@ -133,6 +133,8 @@ public:
     int m_PoachWeek = -1;               ///< the week of its last offer to a girl of the player
     int m_PoachHouse = 0;               ///< what the player took of that girl's earnings when the offer came
     std::vector<std::uint64_t> m_LostGirls; ///< girls the player took from it; a cautious rival offers to buy them back
+    std::vector<std::uint64_t> m_TakenGirls;///< those of them his gangs took by force (poaching::KEPT_CAPTIVE)
+    std::vector<int> m_RaidWeeks;           ///< the weeks of his gangs' break-ins of the last poaching::ALARM_WEEKS
     int m_BuybackWeek = -1;
     // stage 5d: the church's standing with the rival, in tenths of a point (Church.h), and its last gift to the temple
     int m_ChurchTenths = 0;
@@ -282,6 +284,9 @@ public:
     /// The player offers `gold` to the rival's free girl: if she takes it, she moves to `target` and `came` is set;
     /// if not, the rival leaves her more of her earnings. One offer to its girls a week. Returns the message.
     std::string make_offer(cRival& rival, sGirl& girl, int gold, cBuilding& target, bool& came);
+    /// The player's gang breaks into the rival's house (MISS_CAPTURE_RIVAL_GIRL): the house is on its guard for
+    /// poaching::ALARM_WEEKS, whether the gang wins or not. Call it after counting the guards of this break-in.
+    void break_in(cRival& rival);
     /// The player's gang took the girl from the rival (MISS_CAPTURE_RIVAL_GIRL): a blow it avenges.
     std::shared_ptr<sGirl> girl_captured(cRival& rival, sGirl& girl);
     /// Whether a cautious rival waits for the player's answer to its offer to buy back a girl.
