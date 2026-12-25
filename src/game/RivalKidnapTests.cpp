@@ -388,6 +388,95 @@ TEST_CASE("rival kidnapping: keeping a girl his men took, when the rival asks fo
         CHECK(rival.m_LostGirls.empty());
         CHECK(rival.m_TakenGirls.empty());
     }
+    SUBCASE("a game without a window keeps her if it is told to (bug 6 of the study)") {
+        g_Game->dungeon().AddGirl(std::move(taken), DUNGEON_GIRLKIDNAPPED);
+        const int attitude = rival.m_Attitude.tenths();
+        {
+            scripting::cHeadlessPick keep("Keep her");
+            rivals_week();
+            REQUIRE(rivals().buyback_pending());
+            CHECK(scripting::answer_headless_dialogs() >= 1);
+        }
+        CHECK_FALSE(rivals().buyback_pending());
+        CHECK(rival.m_Girls.find_by_id(id) == nullptr);
+        CHECK(g_Game->dungeon().GetGirlByID(id) != nullptr);
+        // (the week's drift toward 0 came before the answer)
+        CHECK(rival.m_Attitude.tenths() == attitude - 300);
+        CHECK(rival.m_BoughtBack.empty());
+    }
+}
+
+TEST_CASE("rival kidnapping: a rival buys the same girl back only once (bug 3 of the study)") {
+    g_Dice.seed(408u);
+    test_game::sHeadlessGame game;
+    empty_town();
+    cRival& rival = quiet_rival(EClass::TOWNHOUSE);
+    const sRivalHouse house = fill(rival);
+    const std::uint64_t id = house.Plain->GetID();
+    const std::string name = house.Plain->FullName();
+    auto calm = [&]() {
+        rival.m_LastHitWeek = -1;
+        rival.m_Stance = EStance::EXPANSION;
+        rival.m_Attitude.change(-rival.m_Attitude.points(), "test");
+    };
+
+    // his men take her, the rival asks for her, and he sells her back
+    CHECK_FALSE(rivals().bought_back(rival, *house.Plain));
+    auto taken = rivals().girl_captured(rival, *house.Plain);
+    REQUIRE(taken);
+    g_Game->dungeon().AddGirl(std::move(taken), DUNGEON_GIRLKIDNAPPED);
+    calm();
+    rivals_week();
+    REQUIRE(rivals().buyback_pending());
+    CHECK(rivals().buyback_text().find("it will not ask again. If you sell her, it will not buy her a second time.") !=
+          std::string::npos);
+    const long gold = g_Game->gold().ival();
+    CHECK_FALSE(rivals().buyback_answer(true).empty());
+    scripting::answer_headless_dialogs();
+    sGirl* back = rival.m_Girls.find_by_id(id);
+    REQUIRE(back);
+    CHECK(g_Game->gold().ival() > gold);
+    CHECK(rival.m_BoughtBack == std::vector<std::uint64_t>{id});
+    CHECK(rivals().bought_back(rival, *back));
+
+    // his men take her again: the rival takes it as hard as the first time, but it does not ask for her
+    const int attitude = rival.m_Attitude.tenths();
+    taken = rivals().girl_captured(rival, *back);
+    REQUIRE(taken);
+    CHECK(rival.m_Attitude.tenths() == attitude + 10 * poaching::CAPTURED);
+    CHECK(rival.m_HitGirls);
+    CHECK(rival.m_LostGirls.empty());
+    CHECK(rival.m_TakenGirls.empty());
+    g_Game->dungeon().AddGirl(std::move(taken), DUNGEON_GIRLKIDNAPPED);
+    calm();
+    const long gold_after = g_Game->gold().ival();
+    for (int i = 0; i < 2 * poaching::BUYBACK_WEEKS + 2; ++i) {
+        pass_weeks(1);
+        rivals_week();
+        CHECK_FALSE(rivals().buyback_pending());
+    }
+    scripting::answer_headless_dialogs();
+    CHECK(g_Game->dungeon().GetGirlByID(id) != nullptr);
+    CHECK(g_Game->gold().ival() == gold_after);
+
+    // another girl of the house it still asks for
+    const std::uint64_t other = house.Pride->GetID();
+    taken = rivals().girl_captured(rival, *house.Pride);
+    REQUIRE(taken);
+    CHECK(rival.m_LostGirls == std::vector<std::uint64_t>{other});
+    CHECK(rival.m_TakenGirls == std::vector<std::uint64_t>{other});
+
+    // and it remembers through a save whom it paid for
+    tinyxml2::XMLDocument doc;
+    auto* root = doc.NewElement("Root");
+    doc.InsertEndChild(root);
+    rivals().SaveRivalsXML(*root);
+    empty_town();
+    REQUIRE(rivals().LoadRivalsXML(root->FirstChildElement("Rival_Manager")));
+    cRival* loaded = rivals().rival_on("brothel_2");
+    REQUIRE(loaded);
+    CHECK(loaded->m_BoughtBack == std::vector<std::uint64_t>{id});
+    CHECK(loaded->m_LostGirls == std::vector<std::uint64_t>{other});
 }
 
 TEST_CASE("rival kidnapping: a girl who came for an offer is kept for 5 of its attitude, as before") {

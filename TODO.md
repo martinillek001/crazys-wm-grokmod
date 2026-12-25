@@ -57,6 +57,18 @@ Decided and built:
   for 26 weeks
 * [x] The price of a rival's house counts its girls: half the market price of the girls who stay, on top of the house
 
+Bugs the study found (its part 8):
+* [x] 1 and 5, the offer to a free girl (the share set to nothing for the offer; a refusal that cost nothing): gone
+  with the courtship
+* [x] 2, a rival in retreat sold at war and when hostile: gone with the rules of a purchase
+* [x] 3, a girl taken and bought back could be taken and sold back again: a rival buys the same girl back once
+* [ ] 4, the power of a rival hardly sets the strength of its gangs: `cGangManager::GetTempGang` only raises the upper
+  bound of their random skill by it (a gang of skill 65 wins 85 % of the fights at power 15 and 62 % at power 130).
+  It is in every fight with a rival's gang, so a change needs the fights and whole games measured again
+* [x] 6, a game without a window took the first option of every choice: a test or a measurement can now say which
+  (`scripting::set_headless_chooser`, `cHeadlessPick`)
+* [x] 7, the comment of `m_BuybackWeek` stood at `m_ChurchGiftWeek`
+
 ## Scripting
 * [ ] Extend lua scripting to cover everything the old scripts did
 * [ ] New Commands:

@@ -64,6 +64,8 @@ public:
     void selection_change(int selection);
     /// the text under the picture: her price, her chance, or why not
     std::string deal_text() const;
+    /// the question of the Gang button about the selected girl: her guards, and what taking her costs
+    std::string gang_question() const;
     void buy();
     void offer();
     void send_gang();

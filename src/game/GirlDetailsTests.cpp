@@ -644,6 +644,18 @@ TEST_CASE("rival girls: the player buys a slave from the screen, and sees why no
     CHECK(screen->sheet_girl() == rival.m_Girls.get_girl(free_girl));
     ui.click(gang_button->GetXPos() + gang_button->GetWidth() / 2, gang_button->GetYPos() + gang_button->GetHeight() / 2);
     REQUIRE(ui.top() == "ModalWindow");
+    ui.press(SDLK_UP);                                      // "Cancel" again
+    ui.press(SDLK_RETURN);
+    window_manager().UpdateCurrent();
+    // a girl the rival bought back from him once: the question says that it will not pay for her again
+    CHECK(screen->gang_question().find("Which gang breaks into " + rival.m_BrothelName + " for ") == 0);
+    CHECK(screen->gang_question().find("It bought her back") == std::string::npos);
+    rival.m_BoughtBack.push_back(rival.m_Girls.get_girl(free_girl)->GetID());
+    CHECK(screen->gang_question().find(" and the town guard counts it as a kidnapping. It bought her back from you "
+                                       "once: it will not offer gold for her again.") != std::string::npos);
+    ui.click(gang_button->GetXPos() + gang_button->GetWidth() / 2, gang_button->GetYPos() + gang_button->GetHeight() / 2);
+    REQUIRE(ui.top() == "ModalWindow");
+    ui.save("rival_girls_gang_question_bought_back", false);
     ui.press(SDLK_DOWN);                                    // the first answer: the gang
     ui.press(SDLK_RETURN);
     CHECK(owls.m_MissionID == MISS_CAPTURE_RIVAL_GIRL);

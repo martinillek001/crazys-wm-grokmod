@@ -244,6 +244,21 @@ void cScreenRivalGirls::begin_courting()
     init(true);
 }
 
+std::string cScreenRivalGirls::gang_question() const
+{
+    cRival* owner = rival();
+    sGirl* girl = selected();
+    if (!owner || !girl) return {};
+    return "Which gang breaks into " + owner->m_BrothelName + " for " + girl->FullName() + "? " +
+           poaching::guards_text(*owner, *girl) + " Your men must beat them all in one week; if they are beaten, "
+           "they come home and the house is on its guard for " + std::to_string(poaching::ALARM_WEEKS) + " weeks. " +
+           owner->m_Name + " will want revenge, and the town guard counts it as a kidnapping." +
+           // it pays for a girl once
+           (g_Game->rivals().bought_back(*owner, *girl)
+                    ? " It bought her back from you once: it will not offer gold for her again."
+                    : std::string());
+}
+
 void cScreenRivalGirls::send_gang()
 {
     cRival* owner = rival();
@@ -267,13 +282,7 @@ void cScreenRivalGirls::send_gang()
     const std::string lot = s_Lot;
     const std::uint64_t id = girl->GetID();
     const std::string name = girl->FullName();
-    const std::string rival_name = owner->m_Name;
-    const std::string question = "Which gang breaks into " + owner->m_BrothelName + " for " + name + "? " +
-                                 poaching::guards_text(*owner, *girl) + " Your men must beat them all in one "
-                                 "week; if they are beaten, they come home and the house is on its guard for " +
-                                 std::to_string(poaching::ALARM_WEEKS) + " weeks. " + rival_name + " will want "
-                                 "revenge, and the town guard counts it as a kidnapping.";
-    input_choice(question, std::move(options), [this, lot, id, name](int choice) {
+    input_choice(gang_question(), std::move(options), [this, lot, id, name](int choice) {
         auto& list = g_Game->gang_manager().GetPlayerGangs();
         if (choice < 0 || choice >= (int)list.size()) return;
         sGang& gang = *list[choice];

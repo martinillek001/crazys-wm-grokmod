@@ -46,6 +46,26 @@ namespace scripting {
     /// `cGame::NextWeek` calls it at the end of the week.
     std::size_t answer_headless_dialogs();
 
+    /// How a game without a window answers the choice boxes of scripts: it gets the question and the options and
+    /// returns the index of the answer. Without one (the default) the first option is picked, whatever it does: a
+    /// test or a measurement that wants another answer says so here (the study of 25 December, bug 6: a rival's
+    /// offer to buy a girl back was always taken).
+    using HeadlessChooser = std::function<int(const std::string& question, const std::vector<std::string>& options)>;
+    /// Sets the chooser of the headless game (an empty one: the first option again) and returns the one before.
+    HeadlessChooser set_headless_chooser(HeadlessChooser chooser);
+
+    /// While it lives, a game without a window picks the option `label` of every choice box that offers it, and the
+    /// first option of the others.
+    class cHeadlessPick {
+    public:
+        explicit cHeadlessPick(std::string label);
+        ~cHeadlessPick();
+        cHeadlessPick(const cHeadlessPick&) = delete;
+        cHeadlessPick& operator=(const cHeadlessPick&) = delete;
+    private:
+        HeadlessChooser m_Previous;
+    };
+
     /// Specifies what to execute for a given event: The name of the target script (lua file) and the function's name.
     struct sEventTarget {
         std::string script;

@@ -41,6 +41,8 @@ extern cRng g_Dice;
 namespace {
     /// at most this many girls a rival remembers that the player took from it
     constexpr std::size_t MAX_LOST_GIRLS = 10;
+    /// how many of the girls it bought back a rival remembers
+    constexpr std::size_t MAX_BOUGHT_BACK = 40;
 
     int week_now() { return g_Game ? static_cast<int>(g_Game->get_weeks_played()) : 0; }
 
@@ -114,6 +116,8 @@ std::shared_ptr<sGirl> cRivalManager::lose_to_player(cRival& rival, sGirl& girl,
     if (!taken) return nullptr;
     // a girl it sold it does not want back
     if (!remember) return taken;
+    // nor one it paid for once already
+    if (bought_back(rival, *taken)) return taken;
     rival.m_LostGirls.push_back(taken->GetID());
     if (rival.m_LostGirls.size() > MAX_LOST_GIRLS) {
         auto& forced = rival.m_TakenGirls;
@@ -407,7 +411,7 @@ std::shared_ptr<sGirl> cRivalManager::girl_captured(cRival& rival, sGirl& girl)
     rival.m_HitGirls = true;
     auto taken = lose_to_player(rival, girl, true);
     // if it asks for her back and he keeps her, he keeps what he stole
-    if (taken) rival.m_TakenGirls.push_back(taken->GetID());
+    if (taken && !bought_back(rival, *taken)) rival.m_TakenGirls.push_back(taken->GetID());
     return taken;
 }
 
@@ -517,6 +521,12 @@ bool cRivalManager::take_player_slave(cRival& rival, const std::string& revenge_
 
 // --- a cautious rival buys back a girl ---
 
+bool cRivalManager::bought_back(const cRival& rival, const sGirl& girl) const
+{
+    const auto& ids = rival.m_BoughtBack;
+    return std::find(ids.begin(), ids.end(), girl.GetID()) != ids.end();
+}
+
 void cRivalManager::buyback_week(cRival& rival)
 {
     if (!rival.is(diplomacy::ECharacter::CAUTIOUS) || rival.at_war() || rival.m_InTrouble || buyback_pending() ||
@@ -554,7 +564,8 @@ std::string cRivalManager::buyback_text() const
     return m_BuybackRival + " sends word: it wants " + girl->FullName() + " back, and offers " +
            std::to_string(m_BuybackPrice) + " gold for her. She is in " + where_is(*girl) + " now. If you keep her, " +
            m_BuybackRival + (forced ? " will take it as an insult, for your men took her by force" : " will take it badly") +
-           " (its attitude falls by " + std::to_string(-points) + "), and she is yours for good: it will not ask again.";
+           " (its attitude falls by " + std::to_string(-points) + "), and she is yours for good: it will not ask "
+           "again. If you sell her, it will not buy her a second time.";
 }
 
 std::string cRivalManager::buyback_answer(bool sell)
@@ -590,6 +601,9 @@ std::string cRivalManager::buyback_answer(bool sell)
     g_Game->gold().slave_sales((double)price);
     rival->m_Gold -= price;
     rival->m_Attitude.change(poaching::BUYBACK_THANKS, "you sold its girls back");
+    // it pays for a girl once: if he takes her again, it does not ask for her
+    rival->m_BoughtBack.push_back(id);
+    if (rival->m_BoughtBack.size() > MAX_BOUGHT_BACK) rival->m_BoughtBack.erase(rival->m_BoughtBack.begin());
     back->end_house_promise();
     back->house(poaching::RIVAL_HOUSE_PERCENT);
     give_girl(*rival, std::move(back));

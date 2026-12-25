@@ -935,6 +935,11 @@ tinyxml2::XMLElement& cRivalManager::SaveRivalsXML(tinyxml2::XMLElement& elRoot)
             for (std::uint64_t id : current->m_TakenGirls) ids += (ids.empty() ? "" : " ") + std::to_string(id);
             elRival.SetAttribute("TakenGirls", ids.c_str());
         }
+        if (!current->m_BoughtBack.empty()) {
+            std::string ids;
+            for (std::uint64_t id : current->m_BoughtBack) ids += (ids.empty() ? "" : " ") + std::to_string(id);
+            elRival.SetAttribute("BoughtBack", ids.c_str());
+        }
         if (!current->m_RaidWeeks.empty()) {
             std::string weeks;
             for (int week : current->m_RaidWeeks) weeks += (weeks.empty() ? "" : " ") + std::to_string(week);
@@ -1041,6 +1046,11 @@ bool cRivalManager::LoadRivalsXML(const tinyxml2::XMLElement* pRivalManager)
                 std::istringstream in(ids);
                 std::uint64_t id = 0;
                 while (in >> id) current->m_TakenGirls.push_back(id);
+            }
+            if (const char* ids = pRival->Attribute("BoughtBack")) {
+                std::istringstream in(ids);
+                std::uint64_t id = 0;
+                while (in >> id) current->m_BoughtBack.push_back(id);
             }
             if (const char* weeks = pRival->Attribute("RaidWeeks")) {
                 std::istringstream in(weeks);
