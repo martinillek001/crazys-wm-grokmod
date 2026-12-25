@@ -168,7 +168,8 @@ TEST_CASE("rival girls: the rivals of a new game have real girls, as good as the
     REQUIRE(rivals().GetNumRivals() == 4);
     int slaves = 0, girls = 0;
     for (auto& rival : rivals().GetRivals()) {
-        const int expected = rival->m_Class == EClass::SALON ? 25 : rival->m_Class == EClass::TOWNHOUSE ? 18 : 12;
+        // the study of 25 December: half the girls it had (25, 18 and 12)
+        const int expected = rival->m_Class == EClass::SALON ? 12 : rival->m_Class == EClass::TOWNHOUSE ? 9 : 6;
         CHECK(rival->num_girls() == expected);
         CHECK(rival->m_GirlsToCreate == 0);
         rival->m_Girls.visit([&](const sGirl& girl) {

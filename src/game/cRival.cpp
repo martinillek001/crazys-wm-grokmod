@@ -225,9 +225,14 @@ void cRivalManager::Update(districts::Counts& player)
         profit = totalincome + totalupkeep;
         income = upkeep = 0;
 
-        // stage 5c: its girls grow as content as its house makes them (Poaching.h)
-        for (int i = 0; i < curr->num_girls(); ++i)
-            if (sGirl* girl = curr->m_Girls.get_girl(i)) poaching::content_week(*girl, curr->m_Class);
+        // stage 5c: its girls grow as content as its house makes them (Poaching.h); the study of 25 December: and
+        // the week of work makes them better, as it makes the player's (RivalGirls.h)
+        for (int i = 0; i < curr->num_girls(); ++i) {
+            sGirl* girl = curr->m_Girls.get_girl(i);
+            if (!girl) continue;
+            poaching::content_week(*girl, curr->m_Class);
+            rival_girls::work_week(*girl);
+        }
 
         // stage 5a: the stance of the week, by what the player did to the rival
         stance_week(*curr);
@@ -1047,13 +1052,14 @@ cRival& cRivalManager::CreateRival(establishment::EClass c, const std::string& l
 }
 
 namespace {
-    /// What a rival of a class starts with (stage 3a): the better prize is harder to take.
+    /// What a rival of a class starts with (stage 3a): the better prize is harder to take. Its girls:
+    /// rival_girls::start_girls.
     struct sRivalStart { int Gold; int Gangs; int Girls; int Businesses; };
     sRivalStart rival_start(establishment::EClass c) {
         switch (c) {
-            case establishment::EClass::SALON:     return {30000, 6, 25, 20 + g_Dice % 11};
-            case establishment::EClass::TOWNHOUSE: return {15000, 4, 18, 15 + g_Dice % 11};
-            default:                               return {8000, 3, 12, 10 + g_Dice % 11};
+            case establishment::EClass::SALON:     return {30000, 6, rival_girls::start_girls(c), 20 + g_Dice % 11};
+            case establishment::EClass::TOWNHOUSE: return {15000, 4, rival_girls::start_girls(c), 15 + g_Dice % 11};
+            default:                               return {8000, 3, rival_girls::start_girls(c), 10 + g_Dice % 11};
         }
     }
 }
@@ -1755,6 +1761,8 @@ void cRivalManager::give_girl(cRival& rival, std::shared_ptr<sGirl> girl)
 {
     if (!girl) return;
     girl->m_Building = nullptr;
+    // her job in its house (rival_girls::work_week)
+    girl->m_DayJob = girl->m_NightJob = rival_girls::JOB;
     rival.m_Girls.AddGirl(std::move(girl));
 }
 

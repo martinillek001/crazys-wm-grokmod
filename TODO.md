@@ -39,6 +39,19 @@ Decided and built:
 Decided, stays as it is: no pressure on a passive player for now, the casino for now, and no start without prostitution
 (it is a game about a brothel).
 
+## After the study of 25 December: girls from the rivals (Martin's decisions; the study is in the project files)
+Decided and built:
+* [x] The girls of a rival have a job and get better by it, as the girls of the player do
+* [x] A new rival starts with half the girls it had and fills its rooms from the slave market and with its gangs
+
+Decided, not yet built (until the first of them is, buying from a rival pays better than before):
+* [ ] The price of a rival's girl: a multiple of the market price by her grade, twice as much for the pride of the house,
+  a pause between two sales, the rival's attitude after a sale, gifts, no discount from a rival in retreat, and the
+  screen says why a rival refuses
+* [ ] Kidnapping: guards, an alarm after an attempt, and a player who refuses to give a girl back makes an enemy
+* [ ] Courting the free girls of a rival
+* [ ] The price of a rival's house counts its girls
+
 ## Scripting
 * [ ] Extend lua scripting to cover everything the old scripts did
 * [ ] New Commands:

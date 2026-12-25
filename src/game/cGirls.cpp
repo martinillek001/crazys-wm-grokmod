@@ -294,6 +294,11 @@ void cGirls::LevelUpStats(sGirl& girl)
 */
 void cGirls::EndDayGirls(cBuilding& brothel, sGirl& girl)
 {
+    EndDayGirls(girl);
+}
+
+void cGirls::EndDayGirls(sGirl& girl)
+{
     stringstream goodnews;
     /* */if (girl.m_NumCusts == girl.m_NumCusts_old)    {}    // no customers
     else if (girl.m_NumCusts < girl.m_NumCusts_old)    {}    // lost customers??
@@ -1931,6 +1936,63 @@ void girl_fucks_runaway(sGirl* girl, sCustomer* customer) {
     g_Game->push_message(runawaymsg.str(), COLOR_WARNING);
 }
 
+int cGirls::service_happiness(const sGirl& girl, SKILLS act)
+{
+    int happymod = 0;
+    // If the girls skill < 50 then it will be unsatisfying otherwise it will be satisfying
+    happymod += (girl.get_skill(act) - 50) / 5;
+    // If the girl is famous then he will be slightly happier, but her skill should matter more (+0 to +10)
+    happymod += girl.fame() / 10;
+
+    // her service ability will also make him happier (I.e. does she help clean him well)
+    happymod += girl.service() / 10;
+
+    // and a charming girl makes him feel special, a cold one makes him feel like a number
+    happymod += (girl.charisma() - 50) / 10;
+    return happymod;
+}
+
+int cGirls::fame_from_customer(int happiness)
+{
+    return (happiness - 1) / 33;
+}
+
+void cGirls::customer_teaches(sGirl& girl, SKILLS act, bool first)
+{
+    int skillgain = 3;    int exp = 4;
+    if(first) {
+        // more gains for first time per night, and  quick learner only has an effect once
+        skillgain = 4;
+        if (girl.has_active_trait(traits::QUICK_LEARNER))        { skillgain += 1; exp += 1; }
+        else if (girl.has_active_trait(traits::SLOW_LEARNER))    { skillgain -= 1; exp -= 1; }
+    }
+    if (act == SKILL_GROUP)
+    {
+        girl.upd_skill(SKILL_ANAL, max(0, g_Dice % skillgain + 1));
+        girl.upd_skill(SKILL_BDSM, max(0, g_Dice % skillgain - 1));
+        girl.upd_skill(SKILL_NORMALSEX, max(0, g_Dice % skillgain + 1));
+        girl.upd_skill(SKILL_BEASTIALITY, max(0, g_Dice % skillgain - 3));
+        girl.upd_skill(SKILL_GROUP, max(2, g_Dice % skillgain + 2));
+        girl.upd_skill(SKILL_LESBIAN, max(0, g_Dice % skillgain - 2));
+        girl.upd_skill(SKILL_STRIP, max(0, g_Dice % skillgain - 2));
+        girl.upd_skill(SKILL_ORALSEX, max(0, g_Dice % skillgain + 0));
+        girl.upd_skill(SKILL_TITTYSEX, max(0, g_Dice % skillgain - 1));
+        girl.upd_skill(SKILL_HANDJOB, max(0, g_Dice % skillgain + 0));
+        girl.upd_skill(SKILL_FOOTJOB, max(0, g_Dice % skillgain - 1));
+    }
+    else    // single sex act focus gets more base gain
+    {
+        girl.upd_skill(act, g_Dice.closed_uniform(1, skillgain + 2));
+    }
+    girl.upd_skill(SKILL_SERVICE, max(0, g_Dice % skillgain - 1));    // everyone gets some service gain
+    if(first) {
+        girl.upd_base_stat(STAT_EXP, g_Dice.closed_uniform(1, exp * 3));
+    } else {
+        // reduced xp gain
+        girl.upd_base_stat(STAT_EXP, g_Dice.closed_uniform(1, exp * 2));
+    }
+}
+
 void cGirls::GirlFucks(sGirl* girl, bool Day0Night1, sCustomer* customer, bool group, string& message, SKILLS &SexType, bool first)
 {
     int check = girl->get_skill(SexType);
@@ -1964,16 +2026,8 @@ void cGirls::GirlFucks(sGirl* girl, bool Day0Night1, sCustomer* customer, bool g
         SexType = SKILL_GROUP;
     }
 
-    // If the girls skill < 50 then it will be unsatisfying otherwise it will be satisfying
-    happymod += (girl->get_skill(SexType) - 50) / 5;
-    // If the girl is famous then he will be slightly happier, but her skill should matter more (+0 to +10)
-    happymod += girl->fame() / 10;
-
-    // her service ability will also make him happier (I.e. does she help clean him well)
-    happymod += girl->service() / 10;
-
-    // and a charming girl makes him feel special, a cold one makes him feel like a number
-    happymod += (girl->charisma() - 50) / 10;
+    // her skill in the act, her fame, her service and her charm
+    happymod += service_happiness(*girl, SexType);
 
     // manners matter to rich clients, while poor ones feel looked down upon by a girl who is too refined
     happymod += refinement_happiness_mod(girl->refinement(), customer->m_Class);
@@ -2517,7 +2571,7 @@ void cGirls::GirlFucks(sGirl* girl, bool Day0Night1, sCustomer* customer, bool g
     else /*                                       */    message += "thought it was crap.";
 
     // WD: update Fame based on Customer HAPPINESS
-    girl->upd_base_stat(STAT_FAME, (customer->happiness() - 1) / 33);
+    girl->upd_base_stat(STAT_FAME, fame_from_customer(customer->happiness()));
 
     // The girls STAT_CONSTITUTION and STAT_AGILITY modify how tired she gets
     girl->add_tiredness();
@@ -3099,38 +3153,7 @@ void cGirls::GirlFucks(sGirl* girl, bool Day0Night1, sCustomer* customer, bool g
     }
 
     // Now calculate other skill increases
-    int skillgain = 3;    int exp = 4;
-    if(first) {
-        // more gains for first time per night, and  quick learner only has an effect once
-        skillgain = 4;
-        if (girl->has_active_trait(traits::QUICK_LEARNER))        { skillgain += 1; exp += 1; }
-        else if (girl->has_active_trait(traits::SLOW_LEARNER))    { skillgain -= 1; exp -= 1; }
-    }
-    if (SexType == SKILL_GROUP)
-    {
-        girl->upd_skill(SKILL_ANAL, max(0, g_Dice % skillgain + 1));
-        girl->upd_skill(SKILL_BDSM, max(0, g_Dice % skillgain - 1));
-        girl->upd_skill(SKILL_NORMALSEX, max(0, g_Dice % skillgain + 1));
-        girl->upd_skill(SKILL_BEASTIALITY, max(0, g_Dice % skillgain - 3));
-        girl->upd_skill(SKILL_GROUP, max(2, g_Dice % skillgain + 2));
-        girl->upd_skill(SKILL_LESBIAN, max(0, g_Dice % skillgain - 2));
-        girl->upd_skill(SKILL_STRIP, max(0, g_Dice % skillgain - 2));
-        girl->upd_skill(SKILL_ORALSEX, max(0, g_Dice % skillgain + 0));
-        girl->upd_skill(SKILL_TITTYSEX, max(0, g_Dice % skillgain - 1));
-        girl->upd_skill(SKILL_HANDJOB, max(0, g_Dice % skillgain + 0));
-        girl->upd_skill(SKILL_FOOTJOB, max(0, g_Dice % skillgain - 1));
-    }
-    else    // single sex act focus gets more base gain
-    {
-        girl->upd_skill(SexType, g_Dice.closed_uniform(1, skillgain + 2));
-    }
-    girl->upd_skill(SKILL_SERVICE, max(0, g_Dice % skillgain - 1));    // everyone gets some service gain
-    if(first) {
-        girl->upd_base_stat(STAT_EXP, g_Dice.closed_uniform(1, exp * 3));
-    } else {
-        // reduced xp gain
-        girl->upd_base_stat(STAT_EXP, g_Dice.closed_uniform(1, exp * 2));
-    }
+    customer_teaches(*girl, SexType, first);
 
     int enjoy = 1;
     if (girl->has_active_trait(traits::NYMPHOMANIAC))

@@ -20,6 +20,7 @@
 #ifndef WM_JOBDATA_H
 #define WM_JOBDATA_H
 
+#include <iosfwd>
 #include <string>
 #include <vector>
 
@@ -136,6 +137,9 @@ public:
     void apply(cGirlShift& shift, const std::vector<sPractice>& extra = {}) const;
     void load(const tinyxml2::XMLElement& source);
     const std::vector<sPractice>& practice() const { return Practice; }
+    /// The traits the job may give her or take from her for a shift done with this performance; `debug` takes the
+    /// notes of the debug log. A girl of a rival works without a shift of a building (rival_girls::work_week).
+    void gain_traits(sGirl& girl, int performance, std::ostream* debug = nullptr) const;
 private:
     void gain_traits(cGirlShift& shift) const;
 
