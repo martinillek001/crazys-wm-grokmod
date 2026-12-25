@@ -175,28 +175,16 @@ namespace {
     constexpr int FORGOTTEN_TENTHS = 5;
 }
 
-std::string tenths_text(int tenths) {
-    std::string text = std::to_string(tenths / 10);
-    if (tenths % 10 != 0) text += "." + std::to_string(std::abs(tenths % 10));
-    return text;
-}
-
 int cAttitude::points() const {
     return factions::to_points(m_Tenths);
 }
 
 int cAttitude::change(int amount, const std::string& reason) {
     const int before = m_Tenths;
-    change_tenths(amount * 10, reason);
-    return factions::to_points(m_Tenths) - factions::to_points(before);
-}
-
-int cAttitude::change_tenths(int tenths, const std::string& reason) {
-    const int before = m_Tenths;
-    m_Tenths = std::max(MIN_TENTHS, std::min(MAX_TENTHS, m_Tenths + tenths));
+    m_Tenths = std::max(MIN_TENTHS, std::min(MAX_TENTHS, m_Tenths + amount * 10));
     const int moved = m_Tenths - before;
     if (moved != 0) m_Reasons[reason] += moved;
-    return moved;
+    return factions::to_points(m_Tenths) - factions::to_points(before);
 }
 
 int cAttitude::offend(int amount, const std::string& reason, bool vengeful) {

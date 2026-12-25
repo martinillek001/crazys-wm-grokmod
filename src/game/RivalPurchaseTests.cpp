@@ -15,8 +15,7 @@
 
 // The study of 25 December, the rules of a purchase (Poaching.h): what a rival asks the player for a slave (her
 // market price times the attitude, her grade and the pride of the house), when it sells him nothing (a free girl, at
-// war, hostile, a house less than half full, one girl in 26 weeks), what a purchase does to its attitude, and gifts
-// that are worth less the more of them it got in the last 13 weeks.
+// war, hostile, a house less than half full, one girl in 26 weeks) and what a purchase does to its attitude.
 
 #include <algorithm>
 #include <string>
@@ -414,74 +413,14 @@ TEST_CASE("purchase: what a purchase does to the attitude of the rival") {
     CHECK(poaching::sale_price(third, *slaves[4]) == -1);
 }
 
-TEST_CASE("gifts: each gift of the last 13 weeks halves the next one") {
-    g_Dice.seed(306u);
-    test_game::sHeadlessGame game;
-    empty_town();
-    g_Game->gold().misc_credit(100000.0);
-    CHECK(diplomacy::GIFT_FADE_WEEKS == 13);
-    CHECK(diplomacy::gift_tenths(0) == 50);
-    CHECK(diplomacy::gift_tenths(1) == 25);
-    CHECK(diplomacy::gift_tenths(2) == 12);
-    CHECK(diplomacy::gift_tenths(3) == 6);
-    CHECK(diplomacy::gift_tenths(6) == 0);
-    CHECK(diplomacy::gift_tenths(40) == 0);
-    CHECK(diplomacy::tenths_text(50) == "5");
-    CHECK(diplomacy::tenths_text(25) == "2.5");
-    CHECK(diplomacy::tenths_text(12) == "1.2");
-    CHECK(diplomacy::tenths_text(6) == "0.6");
-
-    cRival& rival = quiet_rival(EClass::TOWNHOUSE, 10);
-    cRival& other = quiet_rival(EClass::DIVE, 6, "brothel_3");
-    REQUIRE(rival.m_Attitude.tenths() == 0);
-    CHECK(rivals().gift_tenths(rival) == 50);
-
-    // 5, then 2.5, then 1.2: each costs the same gold
-    const long gold = g_Game->gold().ival();
-    rivals().send_gift(rival);
-    CHECK(rival.m_Attitude.tenths() == 50);
-    CHECK(rivals().gift_tenths(rival) == 25);
-    CHECK(rivals().why_not_gift(rival).find("already sent") != std::string::npos);
-    pass_weeks(1);
-    REQUIRE(rivals().why_not_gift(rival).empty());
-    rivals().send_gift(rival);
-    CHECK(rival.m_Attitude.tenths() == 75);
-    pass_weeks(1);
-    rivals().send_gift(rival);
-    CHECK(rival.m_Attitude.tenths() == 87);
-    CHECK(rivals().gift_tenths(rival) == 6);
-    CHECK(g_Game->gold().ival() == gold - 3 * diplomacy::GIFT_GOLD);
-    CHECK(rival.m_GiftWeeks.size() == 3);
-    // the gifts to one rival do not make the gifts to another worth less
-    CHECK(rivals().gift_tenths(other) == 50);
-
-    // 13 weeks after a gift it no longer counts
-    pass_weeks(10);                                 // the first gift is 12 weeks old
-    CHECK(rivals().gift_tenths(rival) == 6);
-    pass_weeks(1);
-    CHECK(rivals().gift_tenths(rival) == 12);
-    pass_weeks(1);
-    CHECK(rivals().gift_tenths(rival) == 25);
-    pass_weeks(1);
-    CHECK(rivals().gift_tenths(rival) == 50);
-    const int before = rival.m_Attitude.tenths();
-    rivals().send_gift(rival);
-    CHECK(rival.m_Attitude.tenths() == before + 50);
-    // the old gifts are forgotten
-    CHECK(rival.m_GiftWeeks == std::vector<int>{week()});
-}
-
-TEST_CASE("purchase: the week of the last sale and the gifts are saved, and an older save loads") {
+TEST_CASE("purchase: the week of the last sale is saved, and an older save loads") {
     g_Dice.seed(307u);
     test_game::sHeadlessGame game;
     empty_town();
     cRival& rival = quiet_rival(EClass::SALON, 10);
     rival.m_SoldWeek = 17;
-    rival.m_GiftWeek = 20;
-    rival.m_GiftWeeks = {12, 15, 20};
     cRival& fresh = quiet_rival(EClass::DIVE, 6, "brothel_3");
     REQUIRE(fresh.m_SoldWeek == -1);
-    REQUIRE(fresh.m_GiftWeeks.empty());
 
     tinyxml2::XMLDocument doc;
     auto* root = doc.NewElement("Root");
@@ -492,21 +431,17 @@ TEST_CASE("purchase: the week of the last sale and the gifts are saved, and an o
     cRival* loaded = rivals().rival_on("brothel_2");
     REQUIRE(loaded);
     CHECK(loaded->m_SoldWeek == 17);
-    CHECK(loaded->m_GiftWeek == 20);
-    CHECK(loaded->m_GiftWeeks == std::vector<int>{12, 15, 20});
     cRival* loaded_fresh = rivals().rival_on("brothel_3");
     REQUIRE(loaded_fresh);
     CHECK(loaded_fresh->m_SoldWeek == -1);
-    CHECK(loaded_fresh->m_GiftWeeks.empty());
 
-    // a save from before the study: it knows the week of the last gift only, and no sale
+    // a save from before the study knows no sale: the rival sells at once
     auto* saved = root->FirstChildElement("Rival_Manager")->FirstChildElement("Rivals");
     REQUIRE(saved);
     int stripped = 0;
     for (auto* el = saved->FirstChildElement("Rival"); el; el = el->NextSiblingElement("Rival")) {
         if (el->Attribute("SoldWeek")) ++stripped;
         el->DeleteAttribute("SoldWeek");
-        el->DeleteAttribute("GiftWeeks");
     }
     CHECK(stripped == 1);
     empty_town();
@@ -514,8 +449,5 @@ TEST_CASE("purchase: the week of the last sale and the gifts are saved, and an o
     loaded = rivals().rival_on("brothel_2");
     REQUIRE(loaded);
     CHECK(loaded->m_SoldWeek == -1);
-    CHECK(loaded->m_GiftWeeks == std::vector<int>{20});
-    loaded_fresh = rivals().rival_on("brothel_3");
-    REQUIRE(loaded_fresh);
-    CHECK(loaded_fresh->m_GiftWeeks.empty());
+    CHECK(poaching::weeks_to_next_sale(*loaded) == 0);
 }

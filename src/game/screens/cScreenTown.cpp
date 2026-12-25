@@ -81,13 +81,6 @@ static static_brothel_data brothel_data[] = {
 
 namespace {
     /// 1234567 -> "1,234,567"
-    /// "Send a gift (500 gold, +2.5)": what it costs and what it is worth now (each gift halves the next one)
-    std::string gift_label(const cRivalManager& rivals, const cRival& rival)
-    {
-        return "Send a gift (" + std::to_string(diplomacy::GIFT_GOLD) + " gold, +" +
-               diplomacy::tenths_text(rivals.gift_tenths(rival)) + ")";
-    }
-
     std::string with_thousands(long value)
     {
         std::string digits = std::to_string(value < 0 ? -value : value);
@@ -455,7 +448,7 @@ namespace {
                 break;
             case ERivalRelation::ALLIED:
                 // no war on it while the common war lasts (one war at a time)
-                add_action(ACT_GIFT, gift_label(rivals, rival),
+                add_action(ACT_GIFT, "Send a gift (" + std::to_string(diplomacy::GIFT_GOLD) + " gold)",
                            rivals.why_not_gift(rival));
                 break;
             default:
@@ -463,11 +456,11 @@ namespace {
                 if (rivals.enemy()) {
                     add_action(ACT_ALLIANCE, "Ask for help (" + with_thousands(rivals.war_chest(rival)) + " gold)",
                                rivals.why_not_alliance(rival));
-                    add_action(ACT_GIFT, gift_label(rivals, rival),
+                    add_action(ACT_GIFT, "Send a gift (" + std::to_string(diplomacy::GIFT_GOLD) + " gold)",
                                rivals.why_not_gift(rival));
                 } else {
                     add_action(ACT_WAR, "Declare war", rivals.why_not_war(rival));
-                    add_action(ACT_GIFT, gift_label(rivals, rival),
+                    add_action(ACT_GIFT, "Send a gift (" + std::to_string(diplomacy::GIFT_GOLD) + " gold)",
                                rivals.why_not_gift(rival));
                 }
                 break;

@@ -117,8 +117,6 @@ public:
     int m_WarStartGangs = 0;            ///< the gangs the rival had when the war began
     bool m_OffersTruce = false;         ///< at war: the rival is losing and offers a truce
     int m_GiftWeek = -1;                ///< the week of the player's last gift
-    /// The weeks of the player's gifts of the last diplomacy::GIFT_FADE_WEEKS: each halves what the next one is worth.
-    std::vector<int> m_GiftWeeks;
     int m_LastIncome = 0;               ///< what the rival earned last week (for the tribute)
     std::string m_AllyAgainst;          ///< allied: the name of the rival it fights with the player
     // stage 5a: the stance of the week, and the player's blows it is decided by (see diplomacy::EStance)
@@ -205,12 +203,9 @@ public:
     std::string why_not_accept_truce(const cRival& rival) const;
     /// Returns the businesses the player gets.
     int accept_truce(cRival& rival);
-    /// A gift of GIFT_GOLD gold: the attitude rises, by half as much for each gift of the last
-    /// diplomacy::GIFT_FADE_WEEKS (gift_tenths).
+    /// A gift of GIFT_GOLD gold: the attitude rises.
     std::string why_not_gift(const cRival& rival) const;
     void send_gift(cRival& rival);
-    /// What a gift to the rival is worth now, in tenths of a point of its attitude.
-    int gift_tenths(const cRival& rival) const;
     /// A rival in trouble becomes the player's tributary.
     std::string why_not_tributary(const cRival& rival) const;
     void take_as_tributary(cRival& rival);

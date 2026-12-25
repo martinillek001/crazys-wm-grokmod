@@ -24,40 +24,41 @@ the rivals gets about 14 girls in two years and ends with no more gold than one 
 * **A house keeps half of its rooms taken**: a rival sells no girl if fewer than half of its rooms would be taken
   after the sale. A rival in trouble sells all the same. A new rival has too few girls to sell for its first weeks.
 * **A purchase costs the player its attitude**: 5 points (before: 2), 10 for the pride of the house, 8 for a girl a
-  rival in trouble had to sell. A hostile rival sells nothing, as before, so four plain purchases from a neutral rival
-  end the trade until its attitude mends.
+  rival in trouble had to sell. A hostile rival sells nothing, as before.
 * **A rival in retreat sells like any other** (before: at the market price, even at war and when hostile). It still
   sells its weakest slave to the slave market when it runs short of gold.
-* **Gifts are worth less the more of them a rival got**: a gift raises its attitude by 5 points, the next one within
-  13 weeks by 2.5, the third by 1.2. After 13 weeks a gift no longer counts. The button on the rival's card says what
-  the next gift is worth ("Send a gift (500 gold, +2.5)"). This holds for every use of gifts, also on the way to an
-  alliance: before, four gifts in four weeks made a neutral rival Favourable; now it takes about half a year of gifts,
-  or the other ways to its favour.
 * **The screen of a rival's girls says how the price comes about** ("... asks 7200 gold for her: the market price of
   1200 x 2 x 1.5 (grade B) x 2 (pride of its house). Its attitude falls by 10.") and why a rival does not sell: she is
   free, the war, its hostility and what mends it, the house that is not half full with the number of girls it sells
   from, or the weeks until the next sale.
+* **Gifts stay as they were**: 5 points of its attitude for 500 gold, one a week. The study proposed that each gift
+  of the last 13 weeks halves the next one. With one sale in 26 weeks that hardly changed buying (the careful buyer
+  of the table below bought 13.6 girls instead of 13.5 and ended with 96 % of the gold instead of 100 %; two runs of
+  the same games differ by 2 %), and gifts alone would no longer have made a rival Favourable: against the weekly
+  drift they would have raised its attitude to 16 at most, and an alliance asks for 20.
 * **The rivals' girls get better more slowly.** Of the customers a rival's girl can take, two of ten come to her
   (before: six of ten). With six a girl of a rival kept the pace of a girl of the player, and after two years two
   thirds of the rivals' girls were of grade A: a full house of a rival keeps its girls, the player keeps buying new
   ones. With two the houses of the rivals are as good as the player's after two years. The other rules of their work
   stay.
-* A save from before loads: no sale yet, and the last gift counts.
+* A save from before loads: its rivals have sold the player no girl yet.
 * In the code: `poaching::sale_price`, `asking_price`, `is_pride`, `why_not_sell`, `sale_attitude`, `price_text`
-  (`Poaching.h`), `cRival::m_SoldWeek` and `m_GiftWeeks`, `diplomacy::gift_tenths`, `rival_girls::CUSTOMERS_PERCENT`.
+  (`Poaching.h`), `cRival::m_SoldWeek`, `rival_girls::CUSTOMERS_PERCENT`.
 
 ### Measured
-The player, 96 games of two years, median gold. The careful buyer buys a girl only if she pays for herself in half a
-year and keeps the rival from turning hostile; the naive one buys the best girl a rival sells. Both send gifts.
+The player, 96 games of two years each, median gold. The careful buyer buys a girl only if she pays for herself in
+half a year and keeps the rival from turning hostile; the naive one buys the best girl a rival sells; the third sends
+gifts until a rival is Favourable and buys at a friend's price.
 
 | | girls bought from rivals | of them the pride of a house | price, times the market price | gold after two years |
 |---|---|---|---|---|
-| leaves the rivals alone | | | | 1.86 million |
-| buys carefully | 13.6 | 3.6 | 3.6 | 1.80 million, 96 % |
-| buys the best | 14.1 | 10.9 | 6.2 | 1.64 million, 88 % |
+| leaves the rivals alone | | | | 1.83 million |
+| buys carefully | 13.5 | 3.4 | 3.6 | 1.82 million, 100 % |
+| buys the best | 14.1 | 10.8 | 6.2 | 1.66 million, 91 % |
+| buys as a friend (59 000 gold of gifts) | 13.8 | 6.0 | 3.3 | 1.70 million, 93 % |
 
-Before these rules, on the game of the section below, the same careful buyer bought 80.5 girls and ended with 118 %.
-The study had measured 14.3 girls and 97 % for these rules (its variant with a pause of 26 weeks).
+Before these rules, on the game of the section below, the careful buyer bought 80.5 girls and ended with 118 %. The
+study had measured 14.3 girls and 97 % for these rules.
 
 One girl of a rival's dive at the slower pace, the mean of 60 (the test `rival girls' work measurement`; the pace of
 six of ten customers in brackets).
@@ -76,21 +77,21 @@ six of ten customers in brackets).
 
 | week | 0 | 13 | 26 | 52 | 104 |
 |---|---|---|---|---|---|
-| girls of a rival | 8.2 | 12.9 (14.0) | 19.9 (21.0) | 26.9 (28.2) | 30.6 (31.3) |
-| of them grade C, % | 52 | 60 (64) | 64 (52) | 64 (25) | 22 (6) |
-| grade B, % | 4 | 9 (20) | 12 (32) | 28 (52) | 61 (24) |
-| grade A, % | 0 | 0 (1) | 0 (5) | 2 (22) | 17 (68) |
-| market price of a girl | 903 | 1 258 (1 575) | 1 486 (1 990) | 2 082 (2 866) | 3 154 (4 601) |
-| its girls earn a week, above their rooms | 145 | 367 (521) | 678 (916) | 1 317 (1 958) | 2 178 (3 276) |
-| its gold | 15 250 | 14 700 (15 200) | 17 300 (19 800) | 21 800 (28 400) | 24 200 (32 900) |
+| girls of a rival | 8.2 | 14.1 (14.0) | 20.1 (21.0) | 27.9 (28.2) | 30.4 (31.3) |
+| of them grade C, % | 52 | 60 (64) | 64 (52) | 65 (25) | 21 (6) |
+| grade B, % | 4 | 9 (20) | 14 (32) | 28 (52) | 59 (24) |
+| grade A, % | 0 | 0 (1) | 0 (5) | 3 (22) | 20 (68) |
+| market price of a girl | 903 | 1 251 (1 575) | 1 518 (1 990) | 2 118 (2 866) | 3 216 (4 601) |
+| its girls earn a week, above their rooms | 145 | 427 (521) | 709 (916) | 1 369 (1 958) | 2 203 (3 276) |
+| its gold | 15 250 | 14 400 (15 200) | 17 100 (19 800) | 20 600 (28 400) | 24 500 (32 900) |
 
-After two years the mean grade of a rival's girl is the mean grade of a girl of the player (3.95 on the scale E 1,
-D 2, C 3, B 4, A 5): the player has 40 % of grade C, 28 % of B, 29 % of A and 3 % of S. No rival was in trouble at
-any of these weeks; in the 96 games above a rival was in trouble in 3 of the 416 weeks the four rivals have in two
-years (before the study: 1).
+After two years the mean grade of a rival's girl is 3.98 and of a girl of the player 3.94 (on the scale E 1, D 2, C 3,
+B 4, A 5, S 6): the player has 38 % of grade C, 32 % of B, 26 % of A and 3 % of S. No rival was in trouble at any of
+these weeks; in the 96 games of the player who leaves them alone a rival was in trouble in 3 of the 416 weeks the four
+rivals have in two years (before the study: 1).
 
-The pace was chosen from five (the mean grade of a rival's girl after two years; the player's is 3.95): six of ten
-customers 4.69, four 4.49, three 4.17, two 3.96, three of twenty 3.77.
+The pace was chosen from five, by the mean grade of a rival's girl after two years: six of ten customers 4.69, four
+4.49, three 4.17, two 3.96, three of twenty 3.77.
 
 ## The rivals' girls work and get better
 Martin's decisions after the study of how the player gets girls from the rivals (25 December). This is the part about

@@ -693,7 +693,7 @@ TEST_CASE("stage 3a: rivals run brothels on the brothel street") {
         const auto& card = info("brothel_3");
         REQUIRE(card.actions.size() == 3);
         CHECK(card.actions[0].label == "Declare war");
-        CHECK(card.actions[1].label == "Send a gift (500 gold, +5)");
+        CHECK(card.actions[1].label == "Send a gift (500 gold)");
         // stage 5b: and a look at its girls
         CHECK(card.actions[2].label == "Its girls");
         auto fact = [&](const std::string& label) {
@@ -753,14 +753,7 @@ TEST_CASE("stage 3a: rivals run brothels on the brothel street") {
         CHECK(card.list_title.empty());
         CHECK(card.list.empty());
         REQUIRE(card.actions.size() == 2);
-        CHECK(card.actions[1].label == "Send a gift (500 gold, +5)");
-        // the study of 25 December: the button says what the next gift is worth, half as much after each gift
-        g_Game->gold().misc_credit(2.0 * diplomacy::GIFT_GOLD);
-        g_Game->rivals().send_gift(rival);
-        ui.town->init(false);
-        open("brothel_3");
-        CHECK(info("brothel_3").actions[1].label == "Send a gift (500 gold, +2.5)");
-        CHECK_FALSE(info("brothel_3").actions[1].enabled);       // one gift a week
+        CHECK(card.actions[1].label == "Send a gift (500 gold)");
     }
     SUBCASE("stage 5a: a rival out for revenge says so on its card") {
         rival.m_Character = diplomacy::ECharacter::VENGEFUL;
@@ -826,7 +819,7 @@ TEST_CASE("stage 3a: rivals run brothels on the brothel street") {
         CHECK(info("brothel_3").actions[0].label == "Ask for help (" + std::to_string(chest) + " gold)");
         CHECK_FALSE(info("brothel_3").actions[0].enabled);
         CHECK(info("brothel_3").requirement.find("only when Favourable") != std::string::npos);
-        CHECK(info("brothel_3").actions[1].label == "Send a gift (500 gold, +5)");
+        CHECK(info("brothel_3").actions[1].label == "Send a gift (500 gold)");
 
         rival.m_Attitude.change(diplomacy::ALLIANCE_FROM, "your gifts");
         g_Game->gold().misc_credit((double)chest);
@@ -840,7 +833,7 @@ TEST_CASE("stage 3a: rivals run brothels on the brothel street") {
         CHECK(rival.m_AllyAgainst == foe.m_Name);
         CHECK(info("brothel_3").status == "Your ally: " + rival.m_Name);
         REQUIRE(info("brothel_3").actions.size() == 2);
-        CHECK(info("brothel_3").actions[0].label == "Send a gift (500 gold, +5)");
+        CHECK(info("brothel_3").actions[0].label == "Send a gift (500 gold)");
         ui.save("town_map_card_rival_ally");
     }
     SUBCASE("a rival in trouble sells the brothel, and the card's button buys it") {

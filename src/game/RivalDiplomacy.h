@@ -71,13 +71,6 @@ namespace diplomacy {
     constexpr int SABOTAGE = -3;        ///< the player's sabotage hits it
     constexpr int SABOTAGE_AT_HOME = -6;///< ... and destroys businesses in its home district
     constexpr int GIFT = 5;             ///< a gift of the player
-    /// The study of 25 December: each gift the rival got in the last GIFT_FADE_WEEKS halves what the next one is
-    /// worth (5, 2.5, 1.2 points...), so that gifts do not pay for one purchase after another.
-    constexpr int GIFT_FADE_WEEKS = 13;
-    /// What a gift is worth after `recent` gifts in that time, in tenths of a point.
-    constexpr int gift_tenths(int recent) { return recent >= 0 && recent < 16 ? (GIFT * 10) >> recent : 0; }
-    /// Tenths of a point as points: "5" for 50, "2.5" for 25.
-    std::string tenths_text(int tenths);
     constexpr int GIFT_GOLD = 500;      ///< what a gift costs (at most one a week to each rival)
     constexpr int TRUCE_KEPT = 10;      ///< a truce ran its course
     constexpr int BREACH = -40;         ///< the player broke a truce or a tributary's peace
@@ -180,8 +173,6 @@ namespace diplomacy {
         std::string text() const { return factions::standing_text(points()); }
         /// Moves the attitude by `amount` points (within -100 and 100), noted under `reason`; the real change.
         int change(int amount, const std::string& reason);
-        /// The same in tenths of a point; the real change in tenths.
-        int change_tenths(int tenths, const std::string& reason);
         /// The player hit the rival: the attitude moves by `amount` (times VENGEFUL_FACTOR for a vengeful rival, who
         /// then holds a grudge), and it does not drift this week. The real change.
         int offend(int amount, const std::string& reason, bool vengeful);

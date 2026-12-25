@@ -45,9 +45,10 @@ Decided and built:
   (two of ten customers), so that the houses of the rivals are as good as the player's after two years
 * [x] A new rival starts with half the girls it had and fills its rooms from the slave market and with its gangs
 * [x] The price of a rival's girl: twice her market price (a friend one and a half times), more by her grade, twice
-  as much for the pride of the house; one sale in 26 weeks; the rival's attitude after a sale; gifts worth half as
-  much after each gift of the last 13 weeks; no discount from a rival in retreat; the screen says how the price comes
-  about and why a rival refuses
+  as much for the pride of the house; one sale in 26 weeks; the rival's attitude after a sale; no discount from a
+  rival in retreat; the screen says how the price comes about and why a rival refuses
+* [x] Gifts stay as they were: the fading gifts of the study changed nothing about buying with one sale in 26 weeks,
+  and gifts alone would no longer have made a rival Favourable (an alliance asks for it)
 
 Decided, not yet built:
 * [ ] Kidnapping: guards, an alarm after an attempt, and a player who refuses to give a girl back makes an enemy

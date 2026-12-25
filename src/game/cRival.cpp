@@ -893,11 +893,6 @@ tinyxml2::XMLElement& cRivalManager::SaveRivalsXML(tinyxml2::XMLElement& elRoot)
         if (current->m_WarStartGangs > 0) elRival.SetAttribute("WarStartGangs", current->m_WarStartGangs);
         if (current->m_OffersTruce) elRival.SetAttribute("OffersTruce", true);
         if (current->m_GiftWeek >= 0) elRival.SetAttribute("GiftWeek", current->m_GiftWeek);
-        if (!current->m_GiftWeeks.empty()) {
-            std::string weeks;
-            for (int week : current->m_GiftWeeks) weeks += (weeks.empty() ? "" : " ") + std::to_string(week);
-            elRival.SetAttribute("GiftWeeks", weeks.c_str());
-        }
         elRival.SetAttribute("LastIncome", current->m_LastIncome);
         // stage 5a: the stance and the player's blows
         if (current->m_Stance != diplomacy::EStance::EXPANSION)
@@ -990,14 +985,6 @@ bool cRivalManager::LoadRivalsXML(const tinyxml2::XMLElement* pRivalManager)
             current->m_WarStartGangs = pRival->IntAttribute("WarStartGangs", 0);
             current->m_OffersTruce = pRival->BoolAttribute("OffersTruce", false);
             current->m_GiftWeek = pRival->IntAttribute("GiftWeek", -1);
-            // the study of 25 December: the gifts of the last weeks; an older save knows only the last one
-            current->m_GiftWeeks.clear();
-            if (const char* weeks = pRival->Attribute("GiftWeeks")) {
-                std::istringstream in(weeks);
-                for (int week; in >> week;) current->m_GiftWeeks.push_back(week);
-            } else if (current->m_GiftWeek >= 0) {
-                current->m_GiftWeeks.push_back(current->m_GiftWeek);
-            }
             current->m_LastIncome = pRival->IntAttribute("LastIncome", 0);
             // stage 5a: an older save has no stance and no blows: expansion
             if (const char* stance = pRival->Attribute("Stance")) diplomacy::stance_by_key(stance, current->m_Stance);
@@ -1518,7 +1505,7 @@ std::string cRivalManager::why_not_alliance(const cRival& ally) const
     if (const int weeks = no_deals_weeks()) return no_deals_text(weeks, m_BrokenWith);
     if (ally.m_Attitude.points() < diplomacy::ALLIANCE_FROM) {
         return ally.m_Name + " joins you only when Favourable (from +" + std::to_string(diplomacy::ALLIANCE_FROM) +
-               "); it is " + ally.m_Attitude.text() + ". A gift gives +" + diplomacy::tenths_text(gift_tenths(ally)) + " now.";
+               "); it is " + ally.m_Attitude.text() + ". A gift gives +" + std::to_string(diplomacy::GIFT) + ".";
     }
     if (ally.m_NumGangs <= 0) return ally.m_Name + " has no gangs to send.";
     if (!g_Game->gold().afford((double)war_chest(ally))) return more_gold(war_chest(ally));
@@ -1652,29 +1639,12 @@ std::string cRivalManager::why_not_gift(const cRival& rival) const
     return {};
 }
 
-int cRivalManager::gift_tenths(const cRival& rival) const
-{
-    const int week = g_Game ? (int)g_Game->get_weeks_played() : 0;
-    int recent = 0;
-    for (int sent : rival.m_GiftWeeks) {
-        if (week - sent < diplomacy::GIFT_FADE_WEEKS) ++recent;
-    }
-    return diplomacy::gift_tenths(recent);
-}
-
 void cRivalManager::send_gift(cRival& rival)
 {
     g_Game->gold().misc_debit((double)diplomacy::GIFT_GOLD);
     rival.m_Gold += diplomacy::GIFT_GOLD;
-    // each gift of the last weeks halves this one
-    rival.m_Attitude.change_tenths(gift_tenths(rival), "your gifts");
-    const int week = (int)g_Game->get_weeks_played();
-    rival.m_GiftWeek = week;
-    auto& weeks = rival.m_GiftWeeks;
-    weeks.erase(std::remove_if(weeks.begin(), weeks.end(),
-                               [week](int sent) { return week - sent >= diplomacy::GIFT_FADE_WEEKS; }),
-                weeks.end());
-    weeks.push_back(week);
+    rival.m_Attitude.change(diplomacy::GIFT, "your gifts");
+    rival.m_GiftWeek = (int)g_Game->get_weeks_played();
 }
 
 std::string cRivalManager::why_not_tributary(const cRival& rival) const

@@ -88,6 +88,11 @@ namespace poaching {
     constexpr int BOUGHT_PRESSED = -8;
     /// What the sale of her does to the rival's attitude.
     int sale_attitude(const cRival& rival, const sGirl& girl);
+    // Gifts stay as they were (diplomacy::GIFT a gift, one a week). The study proposed that each gift of the last 13
+    // weeks halves the next one, so that gifts do not pay for one purchase after another. With one sale in
+    // SALE_PAUSE_WEEKS it hardly changed buying (measured: a careful buyer ends with 96 % instead of 100 % of the
+    // gold of a player who does not buy), and against the weekly drift gifts alone would no longer raise an attitude
+    // above 16: no rival would become favourable by them, which an alliance asks for.
     /// What the rival asks for her, also in the weeks in which it sells the player no girl yet (so he can plan);
     /// -1 for a girl it never sells as things are: a free girl, at war, when hostile, out of a house less than half
     /// full. (Her market price refreshes her ask price, so she is not const.)
