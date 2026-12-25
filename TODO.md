@@ -41,13 +41,15 @@ Decided, stays as it is: no pressure on a passive player for now, the casino for
 
 ## After the study of 25 December: girls from the rivals (Martin's decisions; the study is in the project files)
 Decided and built:
-* [x] The girls of a rival have a job and get better by it, as the girls of the player do
+* [x] The girls of a rival have a job and get better by it, by the rules of the girls of the player; more slowly
+  (two of ten customers), so that the houses of the rivals are as good as the player's after two years
 * [x] A new rival starts with half the girls it had and fills its rooms from the slave market and with its gangs
+* [x] The price of a rival's girl: twice her market price (a friend one and a half times), more by her grade, twice
+  as much for the pride of the house; one sale in 26 weeks; the rival's attitude after a sale; gifts worth half as
+  much after each gift of the last 13 weeks; no discount from a rival in retreat; the screen says how the price comes
+  about and why a rival refuses
 
-Decided, not yet built (until the first of them is, buying from a rival pays better than before):
-* [ ] The price of a rival's girl: a multiple of the market price by her grade, twice as much for the pride of the house,
-  a pause between two sales, the rival's attitude after a sale, gifts, no discount from a rival in retreat, and the
-  screen says why a rival refuses
+Decided, not yet built:
 * [ ] Kidnapping: guards, an alarm after an attempt, and a player who refuses to give a girl back makes an enemy
 * [ ] Courting the free girls of a rival
 * [ ] The price of a rival's house counts its girls

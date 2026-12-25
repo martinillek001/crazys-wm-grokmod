@@ -15,7 +15,9 @@
 
 #include "Poaching.h"
 #include <algorithm>
+#include <limits>
 #include "IGame.h"
+#include "RivalGirls.h"
 #include "cRival.h"
 #include "cTariff.h"
 #include "Factions.h"
@@ -56,23 +58,118 @@ void welcome(sGirl& girl, establishment::EClass c) {
     girl.happiness(content_target(girl, c) - girl.happiness());
 }
 
+namespace {
+    bool friendly(const cRival& rival) {
+        return rival.m_Relation == ERivalRelation::ALLIED ||
+               static_cast<int>(rival.m_Attitude.tier()) >= static_cast<int>(factions::ETier::FAVOURABLE);
+    }
+
+    /// Whether the rival asks the surcharge for its pride: an ally and a rival in trouble do not.
+    bool pride_costs_more(const cRival& rival) {
+        return rival.m_Relation != ERivalRelation::ALLIED && !rival.m_InTrouble;
+    }
+
+    int week_now() {
+        return g_Game ? static_cast<int>(g_Game->get_weeks_played()) : 0;
+    }
+
+    /// "x 1.5" for 150
+    std::string times(int percent) {
+        std::string text = "x " + std::to_string(percent / 100);
+        if (percent % 100 != 0) text += "." + std::to_string(percent % 100 / 10);
+        return text;
+    }
+}
+
+int grade_percent(int grade) {
+    if (grade >= 6) return PRICE_GRADE_S;
+    if (grade == 5) return PRICE_GRADE_A;
+    if (grade == 4) return PRICE_GRADE_B;
+    return 100;
+}
+
+bool is_pride(const cRival& rival, const sGirl& girl) {
+    if (rival_girls::grade(girl) < PRIDE_MIN_GRADE) return false;
+    const double mine = rival_girls::performance(girl);
+    int better = 0;
+    rival.m_Girls.visit([&](const sGirl& other) {
+        if (rival_girls::performance(other) > mine) ++better;
+    });
+    return better < PRIDE_GIRLS;
+}
+
+int weeks_to_next_sale(const cRival& rival) {
+    if (rival.m_SoldWeek < 0) return 0;
+    return std::max(0, SALE_PAUSE_WEEKS - (week_now() - rival.m_SoldWeek));
+}
+
+int girls_to_sell(int rooms) {
+    // (girls - 1) * 100 >= rooms * KEEP_ROOMS_PERCENT
+    return (rooms * KEEP_ROOMS_PERCENT + 99) / 100 + 1;
+}
+
+namespace {
+    /// Why the rival has no price for her at all: the reasons the weeks do not mend by themselves.
+    std::string why_no_price(const cRival& rival, const sGirl& girl) {
+        if (!girl.is_slave()) return "She is free: make her an offer.";
+        if (rival.at_war()) return rival.m_Name + " sells you nothing while you are at war.";
+        if (static_cast<int>(rival.m_Attitude.tier()) <= static_cast<int>(factions::ETier::HOSTILE))
+            return rival.m_Name + " is hostile and sells you nothing. Gifts and time mend its attitude.";
+        if (!rival.m_InTrouble && rival.num_girls() < girls_to_sell(rival.max_girls())) {
+            return rival.m_Name + " sells no girl while its house is not half full: it has " +
+                   std::to_string(rival.num_girls()) + " girls and sells from " +
+                   std::to_string(girls_to_sell(rival.max_girls())) + ".";
+        }
+        return "";
+    }
+}
+
 std::string why_not_sell(const cRival& rival, const sGirl& girl) {
-    if (!girl.is_slave()) return "She is free: make her an offer.";
-    if (rival.m_Stance == diplomacy::EStance::RETREAT) return "";
-    if (rival.at_war()) return rival.m_Name + " sells you nothing while you are at war.";
-    if (static_cast<int>(rival.m_Attitude.tier()) <= static_cast<int>(factions::ETier::HOSTILE))
-        return rival.m_Name + " is hostile and sells you nothing.";
+    std::string why = why_no_price(rival, girl);
+    if (!why.empty()) return why;
+    if (const int weeks = weeks_to_next_sale(rival)) {
+        return rival.m_Name + " sells you one girl in " + std::to_string(SALE_PAUSE_WEEKS) + " weeks: the next one in " +
+               std::to_string(weeks) + (weeks == 1 ? " week." : " weeks.");
+    }
     return "";
 }
 
+int sale_attitude(const cRival& rival, const sGirl& girl) {
+    if (rival.m_InTrouble) return BOUGHT_PRESSED;
+    return is_pride(rival, girl) ? BOUGHT_PRIDE : BOUGHT;
+}
+
+int asking_price(const cRival& rival, sGirl& girl) {
+    if (!g_Game || !why_no_price(rival, girl).empty()) return -1;
+    long long price = std::max(1, g_Game->tariff().slave_buy_price(girl));
+    price = price * (friendly(rival) ? PRICE_FAVOURABLE : PRICE_NEUTRAL) / 100;
+    price = price * grade_percent(rival_girls::grade(girl)) / 100;
+    if (is_pride(rival, girl) && pride_costs_more(rival)) price = price * PRIDE_PERCENT / 100;
+    return static_cast<int>(std::min<long long>(price, std::numeric_limits<int>::max()));
+}
+
 int sale_price(const cRival& rival, sGirl& girl) {
-    if (!why_not_sell(rival, girl).empty() || !g_Game) return -1;
-    int percent = PRICE_NEUTRAL;
-    if (rival.m_Stance == diplomacy::EStance::RETREAT) percent = PRICE_RETREAT;
-    else if (rival.m_Relation == ERivalRelation::ALLIED ||
-             static_cast<int>(rival.m_Attitude.tier()) >= static_cast<int>(factions::ETier::FAVOURABLE))
-        percent = PRICE_FAVOURABLE;
-    return std::max(1, g_Game->tariff().slave_buy_price(girl)) * percent / 100;
+    return why_not_sell(rival, girl).empty() ? asking_price(rival, girl) : -1;
+}
+
+std::string price_text(const cRival& rival, sGirl& girl) {
+    if (!g_Game || !why_no_price(rival, girl).empty()) return "";
+    std::string text = "the market price of " + std::to_string(std::max(1, g_Game->tariff().slave_buy_price(girl))) +
+                       " " + times(friendly(rival) ? PRICE_FAVOURABLE : PRICE_NEUTRAL);
+    if (friendly(rival)) text += " (a friend's price)";
+    const int grade = rival_girls::grade(girl);
+    if (grade_percent(grade) != 100) {
+        text += " " + times(grade_percent(grade)) + " (grade " + establishment::grade_letter(grade) + ")";
+    }
+    const bool pride = is_pride(rival, girl);
+    if (pride && pride_costs_more(rival)) text += " " + times(PRIDE_PERCENT) + " (pride of its house)";
+    text += ".";
+    if (pride && !pride_costs_more(rival)) {
+        text += rival.m_InTrouble ? " In its trouble it asks no more for the pride of its house."
+                                  : " An ally pays no more for the pride of its house.";
+    }
+    text += " Its attitude falls by " + std::to_string(-sale_attitude(rival, girl)) + ".";
+    return text;
 }
 
 int offer_chance(int happiness, int rival_house, int player_house, int gold, int worth) {

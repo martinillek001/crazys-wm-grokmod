@@ -478,6 +478,8 @@ TEST_CASE("rival girls: the player buys a slave from the screen, and sees why no
     if (!ui.ok) return;
     cRival& rival = g_Game->rivals().CreateRival(establishment::EClass::TOWNHOUSE, "brothel_2", 20000, 0, 12, 5);
     rival.m_Character = diplomacy::ECharacter::CAUTIOUS;
+    // a house sells a girl only if half of its rooms stay taken
+    rival.m_Rooms = 20;
     auto made = std::make_shared<cScreenRivalGirls>();
     made->SetHasHud(true);
     cScreenRivalGirls* screen = made.get();
@@ -515,17 +517,34 @@ TEST_CASE("rival girls: the player buys a slave from the screen, and sees why no
     screen->selection_change(slave);
     CHECK_FALSE(buy->IsDisabled());
     CHECK(offer->IsDisabled());
-    ui.draw();
+    // the text says how the price comes about and what the purchase costs him with the rival
+    CHECK(screen->deal_text().find(rival.m_Name + " asks " + std::to_string(price) + " gold for her: the market price of ") == 0);
+    CHECK(screen->deal_text().find("Its attitude falls by ") != std::string::npos);
+    ui.save("rival_girls_price", false);
     ui.click(buy->GetXPos() + buy->GetWidth() / 2, buy->GetYPos() + buy->GetHeight() / 2);
     CHECK(rival.m_Girls.find_by_id(id) == nullptr);
     CHECK(ui.brothel->girls().find_by_id(id) != nullptr);
 
+    // it sells him no second girl for 26 weeks: the screen says so, and what she would cost
+    int next = -1;
+    for (int i = 0; i < (int)rival.m_Girls.num(); ++i) {
+        if (rival.m_Girls.get_girl(i)->is_slave()) { next = i; break; }
+    }
+    REQUIRE(next >= 0);
+    g_Game->gold().misc_credit(100000.0);
+    screen->selection_change(next);
+    CHECK(buy->IsDisabled());
+    const int asks = poaching::asking_price(rival, *rival.m_Girls.get_girl(next));
+    CHECK(asks > 0);
+    CHECK(screen->deal_text() == rival.m_Name + " sells you one girl in 26 weeks: the next one in 26 weeks. It would ask " +
+                              std::to_string(asks) + " gold for her today.");
+    ui.save("rival_girls_pause", false);
+
     // a hostile rival sells nothing, and the screen says so
     rival.m_Attitude.change(-60, "test");
-    for (int i = 0; i < (int)rival.m_Girls.num(); ++i) {
-        if (rival.m_Girls.get_girl(i)->is_slave()) { screen->selection_change(i); break; }
-    }
+    screen->selection_change(next);
     CHECK(buy->IsDisabled());
+    CHECK(screen->deal_text().find("is hostile and sells you nothing") != std::string::npos);
 }
 
 TEST_CASE("girl details: a patron's girl shows her patron, his mood and his pay") {

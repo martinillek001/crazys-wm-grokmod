@@ -5,26 +5,115 @@ Velvet Crown builds are converted when they are loaded.
 
 Implemented by Whoremaster (PRs #1-#5).
 
+## Buying a girl from a rival
+Martin's decisions after the study of how the player gets girls from the rivals (25 December): the rules of a
+purchase, and a slower pace for the rivals' girls. Before, a rival sold any slave for one and a half times her market
+price, as many as the player could pay for, so he bought its best girls. With the rules below a player who buys from
+the rivals gets about 14 girls in two years and ends with no more gold than one who leaves them alone.
+
+* **The price** is her market price
+  * times 2; times 1.5 from a rival whose attitude is Favourable or better, and from an ally (before: 1.5 and 1.2);
+  * times 1.5 for a girl of grade B, times 2 for grade A and times 3 for grade S and better (her grade as a whore);
+  * times 2 for **the pride of the house**: its three best girls, if they are of grade C or better. An ally asks no
+    more for its pride, and neither does a rival in trouble.
+
+  So a plain girl costs twice her market price, a girl of grade A four times, and the best girl of a house, of grade A,
+  eight times.
+* **A rival sells the player one girl in 26 weeks.** Each rival counts for itself. In the pause the list still shows
+  what it would ask for each slave, so the player can plan.
+* **A house keeps half of its rooms taken**: a rival sells no girl if fewer than half of its rooms would be taken
+  after the sale. A rival in trouble sells all the same. A new rival has too few girls to sell for its first weeks.
+* **A purchase costs the player its attitude**: 5 points (before: 2), 10 for the pride of the house, 8 for a girl a
+  rival in trouble had to sell. A hostile rival sells nothing, as before, so four plain purchases from a neutral rival
+  end the trade until its attitude mends.
+* **A rival in retreat sells like any other** (before: at the market price, even at war and when hostile). It still
+  sells its weakest slave to the slave market when it runs short of gold.
+* **Gifts are worth less the more of them a rival got**: a gift raises its attitude by 5 points, the next one within
+  13 weeks by 2.5, the third by 1.2. After 13 weeks a gift no longer counts. The button on the rival's card says what
+  the next gift is worth ("Send a gift (500 gold, +2.5)"). This holds for every use of gifts, also on the way to an
+  alliance: before, four gifts in four weeks made a neutral rival Favourable; now it takes about half a year of gifts,
+  or the other ways to its favour.
+* **The screen of a rival's girls says how the price comes about** ("... asks 7200 gold for her: the market price of
+  1200 x 2 x 1.5 (grade B) x 2 (pride of its house). Its attitude falls by 10.") and why a rival does not sell: she is
+  free, the war, its hostility and what mends it, the house that is not half full with the number of girls it sells
+  from, or the weeks until the next sale.
+* **The rivals' girls get better more slowly.** Of the customers a rival's girl can take, two of ten come to her
+  (before: six of ten). With six a girl of a rival kept the pace of a girl of the player, and after two years two
+  thirds of the rivals' girls were of grade A: a full house of a rival keeps its girls, the player keeps buying new
+  ones. With two the houses of the rivals are as good as the player's after two years. The other rules of their work
+  stay.
+* A save from before loads: no sale yet, and the last gift counts.
+* In the code: `poaching::sale_price`, `asking_price`, `is_pride`, `why_not_sell`, `sale_attitude`, `price_text`
+  (`Poaching.h`), `cRival::m_SoldWeek` and `m_GiftWeeks`, `diplomacy::gift_tenths`, `rival_girls::CUSTOMERS_PERCENT`.
+
+### Measured
+The player, 96 games of two years, median gold. The careful buyer buys a girl only if she pays for herself in half a
+year and keeps the rival from turning hostile; the naive one buys the best girl a rival sells. Both send gifts.
+
+| | girls bought from rivals | of them the pride of a house | price, times the market price | gold after two years |
+|---|---|---|---|---|
+| leaves the rivals alone | | | | 1.86 million |
+| buys carefully | 13.6 | 3.6 | 3.6 | 1.80 million, 96 % |
+| buys the best | 14.1 | 10.9 | 6.2 | 1.64 million, 88 % |
+
+Before these rules, on the game of the section below, the same careful buyer bought 80.5 girls and ended with 118 %.
+The study had measured 14.3 girls and 97 % for these rules (its variant with a pause of 26 weeks).
+
+One girl of a rival's dive at the slower pace, the mean of 60 (the test `rival girls' work measurement`; the pace of
+six of ten customers in brackets).
+
+| week | 0 | 10 | 26 | 52 | 104 |
+|---|---|---|---|---|---|
+| performance as a whore | 92 | 101 (113) | 114 (138) | 132 (169) | 160 (199) |
+| the mean of her ten sex skills | 17 | 22 (30) | 31 (47) | 42 (66) | 60 (90) |
+| level | 0 | 0.7 (1.9) | 1.8 (3.9) | 3.2 (6.3) | 5.2 (9.4) |
+| fame | 0 | 16 (58) | 49 (100) | 95 (100) | 100 (100) |
+| market price | 845 | 1 181 (1 536) | 1 762 (2 422) | 2 741 (3 719) | 4 137 (5 892) |
+| customers a week | | 1.6 (5.2) | 1.8 (6.2) | 2.1 (6.8) | 2.3 (7.0) |
+
+The four rivals of a new game over two years, the mean of 8 games in which the player leaves them alone (the pace of
+six of ten customers in brackets).
+
+| week | 0 | 13 | 26 | 52 | 104 |
+|---|---|---|---|---|---|
+| girls of a rival | 8.2 | 12.9 (14.0) | 19.9 (21.0) | 26.9 (28.2) | 30.6 (31.3) |
+| of them grade C, % | 52 | 60 (64) | 64 (52) | 64 (25) | 22 (6) |
+| grade B, % | 4 | 9 (20) | 12 (32) | 28 (52) | 61 (24) |
+| grade A, % | 0 | 0 (1) | 0 (5) | 2 (22) | 17 (68) |
+| market price of a girl | 903 | 1 258 (1 575) | 1 486 (1 990) | 2 082 (2 866) | 3 154 (4 601) |
+| its girls earn a week, above their rooms | 145 | 367 (521) | 678 (916) | 1 317 (1 958) | 2 178 (3 276) |
+| its gold | 15 250 | 14 700 (15 200) | 17 300 (19 800) | 21 800 (28 400) | 24 200 (32 900) |
+
+After two years the mean grade of a rival's girl is the mean grade of a girl of the player (3.95 on the scale E 1,
+D 2, C 3, B 4, A 5): the player has 40 % of grade C, 28 % of B, 29 % of A and 3 % of S. No rival was in trouble at
+any of these weeks; in the 96 games above a rival was in trouble in 3 of the 416 weeks the four rivals have in two
+years (before the study: 1).
+
+The pace was chosen from five (the mean grade of a rival's girl after two years; the player's is 3.95): six of ten
+customers 4.69, four 4.49, three 4.17, two 3.96, three of twenty 3.77.
+
 ## The rivals' girls work and get better
 Martin's decisions after the study of how the player gets girls from the rivals (25 December). This is the part about
 the rivals' houses; the prices and the other rules of taking a girl from a rival come after it.
 
 * **A rival's girl has a job**: the whore of its brothel. Each week she works its two shifts by the rules of the
   player's whore. Of the customers she can take, six of ten come to her: as many as the player's whores had in the
-  games of the study. A customer asks for an act by the odds of the player's customers and teaches her what he teaches
+  games of the study (two of ten since the section above). A customer asks for an act by the odds of the player's customers and teaches her what he teaches
   a girl of the player: the skill of the act, some service and experience. How happy he leaves makes her known. Each
   shift she practises the act she did most, her constitution and her confidence, and the job may give her its traits.
   Her experience brings her levels, the work becomes a habit (her obedience), and a skill near its cap may slip. A
   virgin does not stay one.
 * **So the rivals' houses get better, and their girls dearer.** A girl of a dive goes from grade D to grade A in two
-  years, and the market pays seven times as much for her. Before, a rival's girl never changed.
+  years, and the market pays seven times as much for her (at the slower pace of the section above: to grade B, and
+  five times as much). Before, a rival's girl never changed.
 * **Left out** of her week: her health, her tiredness and her mood, pregnancy, diseases, and the customers' money. What
   she earns the rival is still the formula of stage 5b, with her performance of the week.
 * **A new rival starts with half the girls**: 6 in a dive, 9 in a townhouse and 12 in a salon (before: 12, 18 and 25).
   Its rooms stay, and it fills them within a year, with the girls it buys at the slave market and the ones its gangs
   bring. A save keeps the girls its rivals have; they start to work in its first week.
-* **Buying from a rival** keeps its rules (a slave for 150 % of her market price), and the rivals have better girls
-  to sell. So a player who buys from them buys more until the new prices come: see the last table.
+* **Buying from a rival** kept its rules here (a slave for 150 % of her market price), and the rivals had better
+  girls to sell. So a player who bought from them bought more: see the last table. The section above has the new
+  prices.
 * In the code: `rival_girls::work_week`. The rules it shares with the player's girls moved out of their places without a
   change (`cGirls::customer_teaches`, `service_happiness`, `fame_from_customer`, `EndDayGirls` for a girl without a
   building, `sCustomer::wishes`, `cJobGains::gain_traits` for a girl without a shift).
@@ -32,6 +121,8 @@ the rivals' houses; the prices and the other rules of taking a girl from a rival
   of 300 weeks, whenever the tests before it changed.
 
 ### Measured
+These tables are of the pace of six of ten customers; the section above has the slower pace of today.
+
 One girl of a rival's dive, the mean of 60 (the test `rival girls' work measurement`). The girls of the player in the
 games of the study, bought in the first ten weeks, are in brackets.
 

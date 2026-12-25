@@ -117,6 +117,8 @@ public:
     int m_WarStartGangs = 0;            ///< the gangs the rival had when the war began
     bool m_OffersTruce = false;         ///< at war: the rival is losing and offers a truce
     int m_GiftWeek = -1;                ///< the week of the player's last gift
+    /// The weeks of the player's gifts of the last diplomacy::GIFT_FADE_WEEKS: each halves what the next one is worth.
+    std::vector<int> m_GiftWeeks;
     int m_LastIncome = 0;               ///< what the rival earned last week (for the tribute)
     std::string m_AllyAgainst;          ///< allied: the name of the rival it fights with the player
     // stage 5a: the stance of the week, and the player's blows it is decided by (see diplomacy::EStance)
@@ -128,6 +130,7 @@ public:
     // stage 5c: girls change hands (Poaching.h)
     bool m_HitGirls = false;            ///< the player's last blow took one of its girls: its revenge takes his slaves
     int m_OfferWeek = -1;               ///< the week of the player's last offer to one of its girls
+    int m_SoldWeek = -1;                ///< the week it last sold the player a girl (poaching::SALE_PAUSE_WEEKS)
     std::uint64_t m_PoachGirl = 0;      ///< the player's girl it made an offer to; she decides at the end of next week
     int m_PoachWeek = -1;               ///< the week of its last offer to a girl of the player
     int m_PoachHouse = 0;               ///< what the player took of that girl's earnings when the offer came
@@ -202,9 +205,12 @@ public:
     std::string why_not_accept_truce(const cRival& rival) const;
     /// Returns the businesses the player gets.
     int accept_truce(cRival& rival);
-    /// A gift of GIFT_GOLD gold: the attitude rises.
+    /// A gift of GIFT_GOLD gold: the attitude rises, by half as much for each gift of the last
+    /// diplomacy::GIFT_FADE_WEEKS (gift_tenths).
     std::string why_not_gift(const cRival& rival) const;
     void send_gift(cRival& rival);
+    /// What a gift to the rival is worth now, in tenths of a point of its attitude.
+    int gift_tenths(const cRival& rival) const;
     /// A rival in trouble becomes the player's tributary.
     std::string why_not_tributary(const cRival& rival) const;
     void take_as_tributary(cRival& rival);
