@@ -5,6 +5,11 @@ Velvet Crown builds are converted when they are loaded.
 
 Implemented by Whoremaster (PRs #1-#5).
 
+## The keys H and J on a girl's screen
+* H and J move the share of her earnings that the house takes by one point down and up, and stop at 0 % and 100 %
+  (and at the share promised to a girl the player courted). Before, H set it to 0 % and J to 1 %, whatever it was:
+  the keys passed -1 and 1 where the share itself was expected. The slider still moves it by ten.
+
 ## The price of a rival's house counts its girls
 Martin's decision after the study of how the player gets girls from the rivals (25 December). A rival in trouble, or
 a tributary, sells its house for half its value, and its slaves and the free girls who are content there stay and work

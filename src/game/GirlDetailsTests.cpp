@@ -420,6 +420,58 @@ TEST_CASE("girl details: a girl he courted holds him to the share he promised he
     }
 }
 
+TEST_CASE("girl details: H and J move the share of the house by one point") {
+    sDetailsUi ui;
+    if (!ui.ok) return;
+    sGirl& ivy = *ui.ivy;
+    ivy.remove_status(STATUS_SLAVE);
+    const int slider_id = ui.screen->get_id_optional("HousePercSlider");
+    const int label_id = ui.screen->get_id_optional("HousePercValue");
+    REQUIRE(slider_id >= 0);
+    REQUIRE(label_id >= 0);
+    cSlider* slider = ui.screen->GetSlider(slider_id);
+    REQUIRE(slider);
+    auto text = [&]() { return ui.screen->GetTextItem(label_id)->GetText(); };
+    slider->Value(60, true);
+    REQUIRE(ivy.house() == 60);
+
+    // J: one point more; the slider and the text follow
+    ui.press(SDLK_j);
+    CHECK(ivy.house() == 61);
+    CHECK(slider->Value() == 61);
+    CHECK(text() == "House Percentage: 61%");
+    // H: one point less
+    ui.press(SDLK_h);
+    ui.press(SDLK_h);
+    CHECK(ivy.house() == 59);
+    CHECK(slider->Value() == 59);
+    CHECK(text() == "House Percentage: 59%");
+
+    // they stop at nothing and at everything
+    slider->Value(0, true);
+    ui.press(SDLK_h);
+    CHECK(ivy.house() == 0);
+    ui.press(SDLK_j);
+    CHECK(ivy.house() == 1);
+    slider->Value(100, true);
+    ui.press(SDLK_j);
+    CHECK(ivy.house() == 100);
+    CHECK(text() == "House Percentage: 100%");
+    ui.press(SDLK_h);
+    CHECK(ivy.house() == 99);
+
+    // and at the share he promised a girl he courted
+    ivy.promise_house(50, (int)g_Game->get_weeks_played() + 26);
+    ui.screen->init(false);
+    ui.press(SDLK_j);
+    CHECK(ivy.house() == 50);
+    CHECK(slider->Value() == 50);
+    CHECK(text() == "House: 50%, promised 50%");
+    ui.press(SDLK_h);
+    CHECK(ivy.house() == 49);
+    CHECK(text() == "House: 49%, promised 50%");
+}
+
 TEST_CASE("prison: every prisoner is listed, with her sheet and what her release costs") {
     sDetailsUi ui;
     if (!ui.ok) return;
