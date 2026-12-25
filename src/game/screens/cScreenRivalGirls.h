@@ -67,8 +67,8 @@ public:
     void buy();
     void offer();
     void send_gang();
-    /// the offer of `gold` gold to the selected girl, after the player saw her chance
-    void make_offer(int gold);
+    /// the player begins to court the selected free girl, after he saw what she asks
+    void begin_courting();
 
 private:
     void setup_callbacks() override;

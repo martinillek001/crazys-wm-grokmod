@@ -241,71 +241,7 @@ TEST_CASE("poaching: the player buys a rival's slave") {
     CHECK(rival.m_LostGirls.empty());
 }
 
-TEST_CASE("poaching: the player makes a free girl an offer") {
-    g_Dice.seed(73u);
-    test_game::sHeadlessGame game;
-    empty_town();
-    cRival& rival = quiet_rival(EClass::TOWNHOUSE, ECharacter::CAUTIOUS);
-    sGirl& girl = rival_girl(rival, false);
-    const int worth = std::max(1, g_Game->tariff().slave_buy_price(girl));
-    const int mine = poaching::player_house_percent();
-
-    // her chance: how unhappy she is, the share she keeps with the player, and the gold
-    CHECK(poaching::offer_chance(55, 60, mine, 0, worth) == std::max(0, 60 - 55 + 60 - mine));
-    CHECK(poaching::offer_chance(20, 60, 60, worth, worth) == std::min(95, 60 - 20 + 40));
-    CHECK(poaching::offer_chance(20, 60, 60, 50, 100) == 60 - 20 + 20);
-    CHECK(poaching::offer_chance(100, 30, 60, 0, worth) == 0);
-    CHECK(poaching::offer_chance(0, 60, 60, 10 * worth, worth) == poaching::MAX_OFFER_CHANCE);
-    CHECK(rivals().why_not_offer(rival, *rival_girls::new_girl(EClass::DIVE, true), 0, game.brothel)
-                  .find("slave") != std::string::npos);
-
-    SUBCASE("she says no: the rival lets her keep more, and takes it badly") {
-        girl.set_stat(STAT_HAPPINESS, 100);
-        girl.house(40);
-        REQUIRE(rivals().offer_chance(girl, 0) == 0);
-        const int attitude = rival.m_Attitude.tenths();
-        bool came = true;
-        const std::string text = rivals().make_offer(rival, girl, 0, *game.brothel, came);
-        CHECK_FALSE(came);
-        CHECK(text.find("turns down your offer") != std::string::npos);
-        CHECK(with_rival(rival, girl.GetID()));
-        CHECK(girl.house() == 40 - poaching::KEEP_SHARE);
-        CHECK(rival.m_Attitude.tenths() == attitude + 10 * poaching::OFFER_REFUSED);
-        // one offer to its girls a week
-        CHECK(rivals().why_not_offer(rival, girl, 0, game.brothel).find("this week") != std::string::npos);
-        // the share does not go below MIN_RIVAL_HOUSE_PERCENT
-        for (int i = 0; i < 5; ++i) {
-            rival.m_OfferWeek = -1;
-            rivals().make_offer(rival, girl, 0, *game.brothel, came);
-        }
-        CHECK(girl.house() == poaching::MIN_RIVAL_HOUSE_PERCENT);
-    }
-    SUBCASE("she takes it: she is his, the rival is hurt and wants her back") {
-        girl.set_stat(STAT_HAPPINESS, 0);
-        const std::uint64_t id = girl.GetID();
-        REQUIRE(rivals().offer_chance(girl, worth) == poaching::MAX_OFFER_CHANCE);
-        const long gold = g_Game->gold().ival();
-        bool came = false;
-        std::string text;
-        // 95%: a few tries at most
-        for (int i = 0; i < 10 && !came; ++i) {
-            rival.m_OfferWeek = -1;
-            text = rivals().make_offer(rival, girl, worth / 10, *game.brothel, came);
-        }
-        REQUIRE(came);
-        CHECK(text.find("takes your offer") != std::string::npos);
-        CHECK(in_brothel(game, id));
-        CHECK_FALSE(with_rival(rival, id));
-        CHECK(g_Game->gold().ival() == gold - worth / 10);
-        CHECK(rival.m_LastHitWeek == week());
-        CHECK(rival.m_HitGirls);
-        CHECK(rival.m_LostGirls == std::vector<std::uint64_t>{id});
-        // with the player she gets his share
-        sGirl* mine_now = game.brothel->girls().find_by_id(id);
-        REQUIRE(mine_now);
-        CHECK(mine_now->house() == mine);
-    }
-}
+// The player's offer to a free girl is a courtship of three weeks now: see RivalCourtTests.cpp.
 
 TEST_CASE("poaching: the player's gang takes a girl from a rival's house") {
     g_Dice.seed(74u);
@@ -522,7 +458,13 @@ TEST_CASE("poaching: what changes hands is saved") {
     empty_town();
     cRival& rival = quiet_rival(EClass::SALON, ECharacter::CAUTIOUS);
     rival.m_HitGirls = true;
-    rival.m_OfferWeek = 3;
+    rival.m_CourtGirl = 98765432109876ull;
+    rival.m_CourtWeeks = 2;
+    rival.m_CourtAsks = 900;
+    rival.m_CourtPaid = 600;
+    rival.m_CourtShare = 45;
+    rival.m_CourtAnswered = true;
+    rival.m_CourtTarget = "The Golden Rose";
     rival.m_PoachGirl = 12345678901234ull;
     rival.m_PoachWeek = 4;
     rival.m_PoachHouse = 70;
@@ -538,7 +480,13 @@ TEST_CASE("poaching: what changes hands is saved") {
     cRival* loaded = rivals().rival_on("brothel_2");
     REQUIRE(loaded);
     CHECK(loaded->m_HitGirls);
-    CHECK(loaded->m_OfferWeek == 3);
+    CHECK(loaded->m_CourtGirl == 98765432109876ull);
+    CHECK(loaded->m_CourtWeeks == 2);
+    CHECK(loaded->m_CourtAsks == 900);
+    CHECK(loaded->m_CourtPaid == 600);
+    CHECK(loaded->m_CourtShare == 45);
+    CHECK(loaded->m_CourtAnswered);
+    CHECK(loaded->m_CourtTarget == "The Golden Rose");
     CHECK(loaded->m_PoachGirl == 12345678901234ull);
     CHECK(loaded->m_PoachWeek == 4);
     CHECK(loaded->m_PoachHouse == 70);

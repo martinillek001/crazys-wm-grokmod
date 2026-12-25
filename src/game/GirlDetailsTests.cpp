@@ -38,6 +38,7 @@
 #include "widgets/cCheckBox.h"
 #include "widgets/cSlider.h"
 #include "widgets/cListBox.h"
+#include "widgets/cTextItem.h"
 
 extern std::unique_ptr<IGame> g_Game;
 
@@ -365,6 +366,60 @@ TEST_CASE("girl details: the buttons and sliders do not overlap") {
     }
 }
 
+TEST_CASE("girl details: a girl he courted holds him to the share he promised her") {
+    for (auto size : {std::pair<int, int>{1920, 1080}, std::pair<int, int>{1024, 768}}) {
+        CAPTURE(size.first);
+        sDetailsUi ui(size.first, size.second);
+        if (!ui.ok) return;
+        sGirl& ivy = *ui.ivy;
+        ivy.remove_status(STATUS_SLAVE);
+        const int slider_id = ui.screen->get_id_optional("HousePercSlider");
+        const int label_id = ui.screen->get_id_optional("HousePercValue");
+        REQUIRE(slider_id >= 0);
+        REQUIRE(label_id >= 0);
+        cSlider* slider = ui.screen->GetSlider(slider_id);
+        REQUIRE(slider);
+        auto text = [&]() { return ui.screen->GetTextItem(label_id)->GetText(); };
+
+        // no promise: the share is his to set
+        slider->Value(80, true);
+        CHECK(ivy.house() == 80);
+        CHECK(text() == "House Percentage: 80%");
+
+        // she came for his promise to take no more than half: the screen says so
+        ivy.promise_house(50, (int)g_Game->get_weeks_played() + 26);
+        ui.screen->init(false);
+        CHECK(ivy.house() == 50);
+        CHECK(slider->Value() == 50);
+        CHECK(text() == "House: 50%, promised 50%");
+        // more he cannot take: the slider goes back
+        slider->Value(90, true);
+        CHECK(ivy.house() == 50);
+        CHECK(slider->Value() == 50);
+        CHECK(text() == "House: 50%, promised 50%");
+        // even the widest text fits one line of the label
+        ivy.promise_house(100, (int)g_Game->get_weeks_played() + 26);
+        ui.screen->init(false);
+        slider->Value(100, true);
+        CHECK(text() == "House: 100%, promised 100%");
+        ui.save(size.first == 1920 ? "girl_details_promise_wide_1080p" : "girl_details_promise_wide_4_3");
+        ivy.promise_house(50, (int)g_Game->get_weeks_played() + 26);
+        ui.screen->init(false);
+        // less he can
+        slider->Value(30, true);
+        CHECK(ivy.house() == 30);
+        CHECK(text() == "House: 30%, promised 50%");
+        ui.save(size.first == 1920 ? "girl_details_promise_1080p" : "girl_details_promise_4_3");
+
+        // the promise is over: the share is his to set again
+        ivy.end_house_promise();
+        ui.screen->init(false);
+        slider->Value(90, true);
+        CHECK(ivy.house() == 90);
+        CHECK(text() == "House Percentage: 90%");
+    }
+}
+
 TEST_CASE("prison: every prisoner is listed, with her sheet and what her release costs") {
     sDetailsUi ui;
     if (!ui.ok) return;
@@ -583,6 +638,94 @@ TEST_CASE("rival girls: the player buys a slave from the screen, and sees why no
     screen->selection_change(next);
     CHECK(buy->IsDisabled());
     CHECK(screen->deal_text().find("is hostile and sells you nothing") != std::string::npos);
+}
+
+TEST_CASE("rival girls: the player courts a free girl from the screen") {
+    sDetailsUi ui;
+    if (!ui.ok) return;
+    cRival& rival = g_Game->rivals().CreateRival(establishment::EClass::TOWNHOUSE, "brothel_2", 20000, 0, 12, 5);
+    REQUIRE(rival.m_Girls.num() >= 3);
+    rival.m_Girls.get_girl(0)->set_slave();
+    rival.m_Girls.get_girl(1)->remove_status(STATUS_SLAVE);
+    rival.m_Girls.get_girl(2)->remove_status(STATUS_SLAVE);
+    auto made = std::make_shared<cScreenRivalGirls>();
+    made->SetHasHud(true);
+    cScreenRivalGirls* screen = made.get();
+    window_manager().add_window(made);
+    cScreenRivalGirls::show("brothel_2");
+    window_manager().push("Rival Girls");
+    window_manager().UpdateCurrent();
+    REQUIRE(ui.top() == "Rival Girls");
+    cUIWidget* court = screen->GetWidget(screen->offer_id());
+    REQUIRE(court);
+    auto click_court = [&]() {
+        ui.draw();
+        ui.click(court->GetXPos() + court->GetWidth() / 2, court->GetYPos() + court->GetHeight() / 2);
+    };
+
+    // a slave is bought, not courted
+    screen->selection_change(0);
+    CHECK(court->IsDisabled());
+
+    // a free girl: the screen says what she asks, before he decides
+    screen->selection_change(1);
+    sGirl* girl = rival.m_Girls.get_girl(1);
+    const std::string name = girl->FullName();
+    const int asks = g_Game->rivals().court_asks(rival, *girl);
+    REQUIRE(asks > 0);
+    CHECK_FALSE(court->IsDisabled());
+    CHECK(screen->deal_text().find("She leaves " + rival.m_BrothelName + " for " + std::to_string(asks) + " gold, given in 3 weekly gifts") == 0);
+    ui.save("rival_girls_court_text", false);
+
+    // the question says it again, and Cancel starts nothing
+    const long gold_before = (long)g_Game->gold().ival();
+    click_court();
+    REQUIRE(ui.top() == "ModalWindow");
+    ui.save("rival_girls_court_question", false);
+    ui.press(SDLK_UP);                                      // the last answer: "Cancel"
+    ui.press(SDLK_RETURN);
+    window_manager().UpdateCurrent();
+    CHECK(ui.top() == "Rival Girls");
+    CHECK(rival.m_CourtGirl == 0);
+    CHECK(screen->sheet_girl() == girl);
+
+    // "Court her": the courtship begins, and no gold is given yet
+    click_court();
+    REQUIRE(ui.top() == "ModalWindow");
+    ui.press(SDLK_DOWN);                                    // the first answer: "Court her: ..."
+    ui.press(SDLK_RETURN);
+    CHECK(rival.m_CourtGirl == girl->GetID());
+    CHECK(rival.m_CourtAsks == asks);
+    CHECK((long)g_Game->gold().ival() == gold_before);
+    while (ui.top() != "Rival Girls") window_manager().Pop();
+    CHECK(screen->sheet_girl() == girl);
+    CHECK(screen->deal_text().find("You court her: 0 of " + std::to_string(asks) + " gold given. She comes to you in 3 weeks") == 0);
+    ui.save("rival_girls_courted", false);
+
+    // one girl of a house at a time: the other free girl cannot be courted, and the screen says why
+    screen->selection_change(2);
+    CHECK(court->IsDisabled());
+    CHECK(screen->deal_text().find("You court " + name + " of this house now: one girl at a time.") != std::string::npos);
+
+    // the girl he courts: the button gives her up, which costs nothing before the first gift
+    screen->selection_change(1);
+    CHECK_FALSE(court->IsDisabled());
+    click_court();
+    REQUIRE(ui.top() == "ModalWindow");
+    ui.save("rival_girls_give_up_question", false);
+    ui.press(SDLK_UP);                                      // the last answer: "Go on courting her"
+    ui.press(SDLK_RETURN);
+    window_manager().UpdateCurrent();
+    CHECK(rival.m_CourtGirl == girl->GetID());
+    click_court();
+    REQUIRE(ui.top() == "ModalWindow");
+    ui.press(SDLK_DOWN);                                    // the first answer: "Give her up"
+    ui.press(SDLK_RETURN);
+    CHECK(rival.m_CourtGirl == 0);
+    CHECK(rival.m_Attitude.tenths() == 0);
+    while (ui.top() != "Rival Girls") window_manager().Pop();
+    screen->selection_change(2);
+    CHECK_FALSE(court->IsDisabled());
 }
 
 TEST_CASE("girl details: a patron's girl shows her patron, his mood and his pay") {
