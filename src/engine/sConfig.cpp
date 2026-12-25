@@ -91,6 +91,8 @@ sConfigData::sConfigData(const char *a_filename) : cSimpleKeyValue("Entry", "Key
     add_setting("interface.height", "Height", positive(768));
     add_setting("interface.image-styles", "ImageStyles", unbounded((int)EImageStyle::UNKNOWN));
 
+    add_setting("interface.town-names", "Building names on the town map", true);
+
     FileName = config_file_path(a_filename);
     load(FileName);
     validate();
@@ -246,3 +248,4 @@ int cConfig::width() const { return data->get_integer("interface.width"); }
 int cConfig::height() const { return data->get_integer("interface.height"); }
 bool cConfig::fullscreen() const { return data->get_bool("interface.fullscreen"); }
 int cConfig::image_style() const { return data->get_integer("interface.image-styles"); }
+bool cConfig::town_names() const { return data->get_bool("interface.town-names"); }

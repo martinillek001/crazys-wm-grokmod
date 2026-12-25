@@ -45,6 +45,8 @@ public:
     int                 height() const;
     bool                fullscreen() const;
     int                 image_style() const;
+    /// Whether the town map writes the names of the buildings next to their icons.
+    bool                town_names() const;
 
     template <typename T>
     void set_value(const char* id, T value);
