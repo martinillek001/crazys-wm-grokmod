@@ -190,6 +190,7 @@ add_executable(WhoreMasterTest EXCLUDE_FROM_ALL ${AllWmObjects} unittest.cpp ../
         RivalPurchaseTests.cpp
         RivalKidnapTests.cpp
         RivalCourtTests.cpp
+        RivalHouseTests.cpp
         Stage6bTests.cpp
         Stage6cTests.cpp
         ReviewFixesTests.cpp

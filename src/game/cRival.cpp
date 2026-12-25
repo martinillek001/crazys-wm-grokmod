@@ -688,7 +688,8 @@ void cRivalManager::Update(districts::Counts& player)
         if (curr->m_InTrouble && !was_in_trouble)
         {
             AddMessage(curr->m_Name + " cannot pay the gangs and the girls, and sells " + curr->m_BrothelName +
-                       " for " + std::to_string(takeover::buyout_price(*curr)) + " gold. Click it on the town map: "
+                       " for " + std::to_string(takeover::buyout_price(*curr)) + " gold: " +
+                       takeover::price_parts(*curr) + ". Click it on the town map: "
                        "you can also take " + curr->m_Name + " as your tributary.", EVENT_GOODNEWS);
         }
         else if (was_in_trouble && !curr->m_InTrouble && curr->m_Relation != ERivalRelation::TRIBUTARY)

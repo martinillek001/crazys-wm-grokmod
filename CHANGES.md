@@ -5,6 +5,48 @@ Velvet Crown builds are converted when they are loaded.
 
 Implemented by Whoremaster (PRs #1-#5).
 
+## The price of a rival's house counts its girls
+Martin's decision after the study of how the player gets girls from the rivals (25 December). A rival in trouble, or
+a tributary, sells its house for half its value, and its slaves and the free girls who are content there stay and work
+for the player. Before, they came with the house for nothing. Since the girls of the rivals get better by their work,
+that had become the cheapest way to them by far: after two years a noble salon cost 37 800 gold and came with 31
+girls worth 98 000 on the market, the three that are the pride of the house among them.
+
+* **The girls who stay cost half their market price**, on top of the house. A free girl who is not content and would
+  leave is not paid for; a slave belongs to the house and is paid for, however she feels.
+* **The price follows the girls.** It is counted anew whenever the player looks: a rival with no gold left loses a
+  tenth of its girls each week, so its house gets cheaper, and the house of a tributary gets dearer as its girls get
+  better.
+* **He sees what the price is made of.** The card of the house on the town map shows the price, what of it is for the
+  house and what for the girls who stay ("15 girls stay: 7,632 gold"). The news of a rival in trouble and the report
+  of the purchase say the same ("... for 28632 gold (21000 for the house and 7632 for its 15 girls who stay, half
+  their market price)").
+* **A courtship ends with the house.** If the player buys or storms the house of a rival while he courts one of its
+  girls, the report says what became of her and of his gifts: she stays with the house if she is content there (and
+  is paid for like the others, with no promise of a share), she leaves with the others if not, and she runs with the
+  free girls when his gang storms it.
+* Storming a house stays as it was: the slaves are the gang's loot and the free girls scatter.
+* In the code: `takeover::house_price`, `girls_price`, `buyout_price`, `price_parts`, `GIRLS_PRICE_PERCENT`
+  (`Takeover.h`).
+
+### Measured
+The houses of the rivals in 12 games, as they stand after one and after two years (`POACH takeover` of the study's
+simulator; none of them is in trouble then, so these are the prices a tributary would ask). After two years all but
+one of the 48 houses are noble salons.
+
+| | houses | girls who stay | the house | the girls, half their market price | the price | for each girl: before | now | on the market |
+|---|---|---|---|---|---|---|---|---|
+| dive, after one year | 7 | 20.4 | 13 600 | 17 500 | 31 100 | 690 | 1 530 | 1 680 |
+| townhouse, after one year | 16 | 26.9 | 20 400 | 24 300 | 44 700 | 770 | 1 680 | 1 810 |
+| noble salon, after one year | 25 | 29.3 | 39 700 | 32 600 | 72 300 | 1 400 | 2 530 | 2 250 |
+| noble salon, after two years | 47 | 31.0 | 37 800 | 49 100 | 87 000 | 1 250 | 2 830 | 3 160 |
+
+A house with its girls costs 1.8 to 2.3 times what it did. The player now pays about the market price for each girl
+(0.9 to 1.1 of it) and has the house with them; before he paid 40 to 60 % of it. It is still cheaper
+than buying the girls one by one from the rival (twice the market price and more) and it still brings the pride of
+the house, but a house is for sale only when its rival is in trouble or his tributary. Not measured in whole games:
+the simulated player buys no houses.
+
 ## Courting a free girl of a rival
 Martin's decision after the study of how the player gets girls from the rivals (25 December): a courtship of several
 weeks, in which the rival can outbid the player. Before, the player named a sum, a roll of the dice decided at once,

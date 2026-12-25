@@ -67,6 +67,14 @@ namespace {
         return ss.str();
     }
 
+    /// The study of 25 December: a courtship of one of the rival's girls ends with its house. What became of the
+    /// girl the player courted (`fate`: "stays with the house", "left with the others"), and of his gifts.
+    std::string courtship_over(const std::string& name, int paid, const std::string& fate) {
+        if (name.empty()) return {};
+        return " " + name + ", whom you courted, " + fate +
+               (paid > 0 ? ", with your gifts of " + std::to_string(paid) + " gold." : std::string("."));
+    }
+
     constexpr SKILLS SEX_SKILLS[] = {SKILL_NORMALSEX, SKILL_ORALSEX, SKILL_ANAL, SKILL_HANDJOB, SKILL_TITTYSEX,
                                      SKILL_FOOTJOB, SKILL_BDSM, SKILL_GROUP, SKILL_LESBIAN, SKILL_STRIP};
 }
@@ -90,8 +98,30 @@ long brothel_value(const cRival& rival) {
     return value;
 }
 
-long buyout_price(const cRival& rival) {
+long house_price(const cRival& rival) {
     return brothel_value(rival) / 2;
+}
+
+long girls_price(const cRival& rival) {
+    long market = 0;
+    // the market asks the girl herself for her price
+    const_cast<cRival&>(rival).m_Girls.apply([&market](sGirl& girl) {
+        if (stays(girl)) market += std::max(1, g_Game->tariff().slave_buy_price(girl));
+    });
+    return market * GIRLS_PRICE_PERCENT / 100;
+}
+
+long buyout_price(const cRival& rival) {
+    return house_price(rival) + girls_price(rival);
+}
+
+std::string price_parts(const cRival& rival) {
+    const int girls = girls_bought(rival);
+    std::string text = std::to_string(house_price(rival)) + " for the house";
+    if (girls == 0) return text + "; none of its girls would stay";
+    return text + " and " + std::to_string(girls_price(rival)) + " for " +
+           (girls == 1 ? std::string("its one girl who stays") : "its " + std::to_string(girls) + " girls who stay") +
+           ", half " + (girls == 1 ? "her" : "their") + " market price";
 }
 
 bool stays(const sGirl& girl) {
@@ -129,8 +159,10 @@ cBuilding& take_by_force(cRival& rival, sGang& gang, std::string& report) {
 
     // stage 5b: the slaves are the gang's loot, the free girls run
     int slaves = 0, fled = 0;
+    std::string courted;
     while (rival.num_girls() > 0) {
         auto girl = rival.m_Girls.TakeGirl(0);
+        if (rival.m_CourtGirl != 0 && girl->GetID() == rival.m_CourtGirl) courted = girl->FullName();
         if (girl->is_slave()) {
             girl->AddMessage("${name} was a slave of " + rival.m_Name + " in " + rival.m_BrothelName + ". Your men "
                              "took her when they stormed the house.", EImageBaseType::PROFILE, EVENT_DUNGEON);
@@ -150,6 +182,7 @@ cBuilding& take_by_force(cRival& rival, sGang& gang, std::string& report) {
     }
     if (fled > 0) ss << (fled == 1 ? " Its free girl has" : " Its free girls have") << " scattered.";
     else if (slaves == 0) ss << " It had no girls left.";
+    ss << courtship_over(courted, rival.m_CourtPaid, "ran with the others");
     if (loot > 0) ss << " Your men carried off " << loot << " gold.";
     ss << " The guard will not overlook a fight like this (+" << STORM_SUSPICION << " suspicion).";
     report = ss.str();
@@ -163,14 +196,21 @@ cBuilding& take_by_force(cRival& rival, sGang& gang, std::string& report) {
 
 cBuilding& buy(cRival& rival) {
     const long price = buyout_price(rival);
+    const std::string parts = price_parts(rival);
     g_Game->gold().brothel_cost((double)price);
     cBuilding& building = make_brothel(rival);
 
     // stage 5b: its own girls: the slaves belong to the house, the free girls stay if they are content there
     std::vector<std::string> names;
     int left = 0;
+    std::string courted;
+    bool courted_stays = false;
     while (rival.num_girls() > 0) {
         auto girl = rival.m_Girls.TakeGirl(0);
+        if (rival.m_CourtGirl != 0 && girl->GetID() == rival.m_CourtGirl) {
+            courted = girl->FullName();
+            courted_stays = stays(*girl);
+        }
         if (!stays(*girl)) {
             g_Game->girl_pool().GiveGirl(std::move(girl));
             ++left;
@@ -185,7 +225,7 @@ cBuilding& buy(cRival& rival) {
 
     std::stringstream ss;
     ss << "You bought " << rival.m_BrothelName << " from " << rival.m_Name << " for " << price
-       << " gold, and " << rival.m_Name << " has left the city. " << describe(building);
+       << " gold (" << parts << "), and " << rival.m_Name << " has left the city. " << describe(building);
     if (names.empty()) {
         ss << " None of the girls stayed.";
     } else {
@@ -200,6 +240,7 @@ cBuilding& buy(cRival& rival) {
         ss << " " << (left == 1 ? "One free girl was" : std::to_string(left) + " free girls were")
            << " not content there and left.";
     }
+    ss << courtship_over(courted, rival.m_CourtPaid, courted_stays ? "stays with the house" : "left with the others");
     g_Game->push_message(ss.str(), COLOR_POSITIVE);
 
     pass_objective();

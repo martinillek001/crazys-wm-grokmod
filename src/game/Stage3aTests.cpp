@@ -258,8 +258,11 @@ TEST_CASE("stage 3a: buying the brothel of a rival in trouble") {
         rival.m_InTrouble = true;
         // 40 rooms at 1000, the townhouse (8000 and baths 4000) and the salon (25000 and parlours 6000)
         CHECK(takeover::brothel_value(rival) == 40000 + 12000 + 31000);
+        CHECK(takeover::house_price(rival) == 41500);
+        // the study of 25 December: and half the market price of the girls who stay (RivalHouseTests.cpp)
         const long price = takeover::buyout_price(rival);
-        CHECK(price == 41500);
+        CHECK(price == 41500 + takeover::girls_price(rival));
+        CHECK(takeover::girls_price(rival) > 0);
         // stage 5b: its own girls: the slaves, and the free girls who are content
         int staying = 0, unhappy_free = 0;
         rival.m_Girls.visit([&](const sGirl& girl) {

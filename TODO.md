@@ -55,9 +55,7 @@ Decided and built:
 * [x] Courting a free girl of a rival: she says what she asks, three weekly gifts, the rival leaves the pride of its
   house more of her earnings to keep her, one girl of a house at a time, and the share the player promises her holds
   for 26 weeks
-
-Decided, not yet built:
-* [ ] The price of a rival's house counts its girls
+* [x] The price of a rival's house counts its girls: half the market price of the girls who stay, on top of the house
 
 ## Scripting
 * [ ] Extend lua scripting to cover everything the old scripts did
