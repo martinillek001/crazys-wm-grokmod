@@ -1,13 +1,13 @@
 # DEC-D · Fortifications 01
 
-Five design studies for owner review. [Run 51682457929](https://github.com/martinillek001/crazys-wm-grokmod/actions/runs/51682457929) uses Blender 4.5.17 LTS and 16 Cycles samples. See panels.json for reference rectangles and hashes. The LOT-B interactive city gate and the live map remain unchanged.
+All five designs were approved on 2026-12-25, including the [revised D4 crossing](../bridge02). [Run 51682457929](https://github.com/martinillek001/crazys-wm-grokmod/actions/runs/51682457929) uses Blender 4.5.17 LTS and 16 Cycles samples. See panels.json for reference rectangles and hashes. The LOT-B interactive city gate and the live map remain unchanged.
 
 | ID | Use and constraints |
 |---|---|
 | D1 | 12 m wall module along X. Core 2.2 m deep, 7 m to the walk. End piers, battlements and plants extend outside the core. |
 | D2 | Closed ornamental gate with twin turrets. Separate concept only. Never substitute for city_gate or place across the main road. |
 | D3 | Open watchtower with a 2.35 m shaft radius. Gallery uses the southern tower position at (30, -100). |
-| D4 | Three arches per 18 m module. Repeat at X 113, 131 and 149 along Y 27 to span the 54 m river. The deck is 5.6 m wide. Its top is 4.392 m above the module origin. The existing map deck is at 0.9 m. Resolve bank transitions and elevation before integration. |
+| D4 | Three arches per 18 m module. Repeat at X 113, 131 and 149 along Y 27 to span the 54 m river. The deck is 5.6 m wide. Its top is 4.392 m above the module origin. The existing map deck is at 0.9 m. Use the approved bridge02 approaches and river elevation for integration. |
 | D5 | Standalone 14-step stair and landing. No new terrace in the layout. |
 
 Gallery composites are for scale. They do not test live occlusion, shadow overlaps or collisions. For continuous walls and bridges, assemble the geometry before rendering terrain to avoid sprite seams.

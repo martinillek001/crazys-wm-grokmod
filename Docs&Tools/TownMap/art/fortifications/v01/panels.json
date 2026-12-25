@@ -10,7 +10,7 @@
         365
       ],
       "crop_sha256": "3440ed3b30d92d559e9edd8e78003ce394ee69aea46051d3940060856b2b75c8",
-      "status": "PENDING_OWNER_REVIEW"
+      "status": "APPROVED_WORKING_DESIGN"
     },
     "D2": {
       "xywh": [
@@ -20,7 +20,7 @@
         365
       ],
       "crop_sha256": "c2bf83238cac0a5c299800ebdb780a8e1e295830fd3a1ba64b1a30209a6610ed",
-      "status": "PENDING_OWNER_REVIEW"
+      "status": "APPROVED_WORKING_DESIGN"
     },
     "D3": {
       "xywh": [
@@ -30,7 +30,7 @@
         365
       ],
       "crop_sha256": "e99071204a5524067d2e981deee83a9d8024b92d9e814c68f13634675b459e5b",
-      "status": "PENDING_OWNER_REVIEW"
+      "status": "APPROVED_WORKING_DESIGN"
     },
     "D4": {
       "xywh": [
@@ -40,7 +40,7 @@
         365
       ],
       "crop_sha256": "82eaba22ab63dc5eac7e0192c27e39b483bc0bdfd2b72601fd77159ddbb3d18b",
-      "status": "PENDING_OWNER_REVIEW"
+      "status": "APPROVED_WORKING_DESIGN"
     },
     "D5": {
       "xywh": [
@@ -50,7 +50,20 @@
         365
       ],
       "crop_sha256": "820f5cf71a84666a9c055993d748ce62d43b0923b1bdad514ddc471a86ce6341",
-      "status": "PENDING_OWNER_REVIEW"
+      "status": "APPROVED_WORKING_DESIGN"
     }
+  },
+  "design_approval": {
+    "models": [
+      "D1",
+      "D2",
+      "D3",
+      "D4",
+      "D5"
+    ],
+    "date": "2026-12-25",
+    "reviewed_commit": "a679bfbd73c79ec4177c023dc035562fedef4b7b",
+    "run": 51682457929,
+    "evidence": "Owner accepted the models and subsequently approved the revised D4 crossing in Fortifications 02. Use bridge02 for placement."
   }
 }

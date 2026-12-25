@@ -140,10 +140,10 @@ The owner requested smaller classical motifs and more surface detail after [stud
 
 [Harbour production 01](harbour/production01) contains five 64-sample renders from run 51681256244. Scene and sprite checks passed. The owner approved all five production renders on 2026-12-24. Live placement remains pending.
 
-### DEC-D · Fortification design review
+### DEC-D · Fortification designs approved
 
-[Fortifications 01](fortifications/v01) contains five 16-sample studies from run 51682457929. D2 is a standalone decorative gate. The approved LOT-B gate remains authoritative. D4 shows the 54 m span as three repeated units with bank elevation unresolved. D5 has no assigned placement. The live layout remains unchanged.
+[Fortifications 01](fortifications/v01) contains five 16-sample studies from run 51682457929. D2 is a standalone decorative gate. The approved LOT-B gate remains authoritative. D4 shows the 54 m span as three repeated units with approaches resolved in revision 02. D5 has no assigned placement. The live layout remains unchanged.
 
 ### DEC-D · Bridge revision 02
 
-[Crossing study](fortifications/bridge02) supersedes the D4 placement mockup. The flat terrain span has been removed in this scene. The original modular bridge connects to both roads via paved ramps. A passage runs along the west quay. Placement awaits owner review.
+[Crossing study](fortifications/bridge02) supersedes the D4 placement mockup. The flat terrain span has been removed in this scene. The original modular bridge connects to both roads via paved ramps. A passage runs along the west quay. The owner approved all five designs including this revised crossing on 2026-12-25. Production review remains pending.

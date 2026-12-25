@@ -13511,8 +13511,8 @@
         "inline_sheet_seen": true
       },
       "layout": null,
-      "phase": "DESIGN_REVIEW",
-      "owner_approval": "PENDING_OWNER_REVIEW",
+      "phase": "FORTIFICATIONS_DESIGN_APPROVED",
+      "owner_approval": "APPROVED_WORKING_DESIGN",
       "v01": {
         "source": "fortifications/v01/fort.py",
         "render": "fortifications/v01/full/",
@@ -13534,12 +13534,27 @@
       "limitations": [
         "16-sample previews only. No live placement. D2 is decorative only. D5 has no assigned location."
       ],
-      "next_action": "Review bridge approaches and confirm DEC-D designs before production.",
+      "next_action": "Prepare 64-sample production renders for separate review, preserving the approved bridge02 crossing.",
       "panel_record": "fortifications/v01/panels.json",
       "artifacts": "fortifications/v01/run.json",
       "bridge_review": {
         "validation": "fortifications/bridge02/validation.json",
-        "status": "PENDING_OWNER_REVIEW"
+        "status": "APPROVED_WORKING_DESIGN",
+        "approval_date": "2026-12-25",
+        "reviewed_commit": "a679bfbd73c79ec4177c023dc035562fedef4b7b"
+      },
+      "design_approval": {
+        "models": [
+          "D1",
+          "D2",
+          "D3",
+          "D4",
+          "D5"
+        ],
+        "date": "2026-12-25",
+        "reviewed_commit": "a679bfbd73c79ec4177c023dc035562fedef4b7b",
+        "run": 51682457929,
+        "evidence": "Owner accepted the models and subsequently approved the revised D4 crossing in Fortifications 02. Use bridge02 for placement."
       }
     },
     {

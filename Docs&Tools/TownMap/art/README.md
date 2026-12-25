@@ -2,8 +2,8 @@
 
 [Open the model catalog and download the artwork](assets/README.md)
 
-- [D4 · revised bridge, approaches and quay passage](fortifications/bridge02)
-- [DEC-D · fortification designs D1–D5 for review](fortifications/v01)
+- [D4 · revised bridge, approaches and quay passage approved](fortifications/bridge02)
+- [DEC-D · fortification designs D1–D5 approved](fortifications/v01)
 - [DEC-C · harbour production renders approved](harbour/production01)
 - [DEC-C · harbour designs C1–C5 approved](harbour/v01)
 - [DEC-A2 · 64-sample production renders, approved](furnishings/production01)
