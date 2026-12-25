@@ -93,10 +93,10 @@ bool of_lot(const std::string& lot, EDistrict& district) {
     // brothel of an old save may still stand on one, off the map: it stays in Rose Street, where they were.
     static const struct { const char* lot; EDistrict district; } LOTS[] = {
             {"golden_rose", EDistrict::ROSE_STREET}, {"clinic", EDistrict::ROSE_STREET},
+            {"player_house", EDistrict::ROSE_STREET},
             {"brothel_6", EDistrict::ROSE_STREET}, {"brothel_7", EDistrict::ROSE_STREET},
             {"town_hall", EDistrict::UPPER_TOWN}, {"studio", EDistrict::UPPER_TOWN},
-            {"school", EDistrict::UPPER_TOWN}, {"player_house", EDistrict::UPPER_TOWN},
-            {"brothel_5", EDistrict::UPPER_TOWN},
+            {"school", EDistrict::UPPER_TOWN}, {"brothel_5", EDistrict::UPPER_TOWN},
             {"temple", EDistrict::MARKET}, {"bank", EDistrict::MARKET}, {"centre", EDistrict::MARKET},
             {"shop", EDistrict::MARKET}, {"brothel_4", EDistrict::MARKET},
             {"city_gate", EDistrict::LOWER_TOWN}, {"prison", EDistrict::LOWER_TOWN},

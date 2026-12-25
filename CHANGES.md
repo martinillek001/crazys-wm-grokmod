@@ -5,6 +5,11 @@ Velvet Crown builds are converted when they are loaded.
 
 Implemented by Whoremaster (PRs #1-#5).
 
+## The redrawn town
+* The town map has new art: the ground, the walls, the bridge, the harbour, every building, its auras and the houses.
+  Streets, districts and lots stay where they were, but for one:
+* **The player's house stands next to the Golden Rose**, in Rose Street (before: in Upper Town). Saves need no change.
+
 ## After the review: Martin's decisions of 22 December
 * **Guests by district.** A district has only so many guests a shift for the player's brothels in it: Rose Street 60, the
   Market 70, Upper Town 50, Lower Town 80, the Harbour 60. The girls of a brothel now share the guests who came; before,

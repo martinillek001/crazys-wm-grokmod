@@ -81,8 +81,9 @@ TEST_CASE("stage 6b: five districts, the Harbour cut out of the Market and Lower
 TEST_CASE("stage 6b: the lots and their districts") {
     const std::vector<std::pair<const char*, EDistrict>> lots = {
             {"golden_rose", EDistrict::ROSE_STREET}, {"clinic", EDistrict::ROSE_STREET},
+            {"player_house", EDistrict::ROSE_STREET},
             {"town_hall", EDistrict::UPPER_TOWN}, {"studio", EDistrict::UPPER_TOWN}, {"school", EDistrict::UPPER_TOWN},
-            {"player_house", EDistrict::UPPER_TOWN}, {"brothel_5", EDistrict::UPPER_TOWN},
+            {"brothel_5", EDistrict::UPPER_TOWN},
             {"temple", EDistrict::MARKET}, {"bank", EDistrict::MARKET}, {"centre", EDistrict::MARKET},
             {"shop", EDistrict::MARKET}, {"brothel_4", EDistrict::MARKET},
             {"city_gate", EDistrict::LOWER_TOWN}, {"prison", EDistrict::LOWER_TOWN},
