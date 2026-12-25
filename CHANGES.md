@@ -12,7 +12,8 @@ Implemented by Whoremaster (PRs #1-#5).
 * **New medallions**, on the map when it is zoomed out and on the cards. Each building has the emblem and the colours of
   its new look: the theatre has masks, the casino dice, the town hall a crowned lion. The temple, the school and the
   workshop have their own (before: the town hall's and the shop's), and so has each district, on a shield. The ring
-  still shows the state. The small icons of the temple, school, workshop, casino and theatre are new too.
+  still shows the state, and the name of the building stands under it. The small icons of the temple, school, workshop,
+  casino, theatre and prison are new too.
 
 ## After the review: Martin's decisions of 22 December
 * **Guests by district.** A district has only so many guests a shift for the player's brothels in it: Rose Street 60, the

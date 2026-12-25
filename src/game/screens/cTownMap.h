@@ -387,6 +387,10 @@ private:
     void draw_district_outline(int index, const sColor& color, int alpha);
     void draw_lot(int index, std::uint32_t now);
     void draw_label(int index);
+    /// The name of a building for its label: the kind of building while it is for sale. Cut at max_width layout pixels.
+    cSurface& name_text(const sTownLotInfo& info, cFont& font, const sColor& color, int max_width);
+    /// The name under the medallion of a building, while the map is zoomed out.
+    void draw_medallion_name(int index);
     /// Stage 3c: the label of a district on the ground: its name, and who holds it.
     void draw_district_label(int index);
     void draw_legend();
