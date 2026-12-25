@@ -432,8 +432,10 @@ void cScreenGirlDetails::OnKeyPress(SDL_Keysym keysym)
 
     if (key == SDLK_h || key == SDLK_j)
     {
-        int mod = (key == SDLK_h ? -1 : 1);
-        m_SelectedGirl->house(mod);
+        // H and J move the share of the house by one point (the slider moves it by ten). Before, they set it to
+        // -1 and 1, which made it 0% and 1%.
+        const int mod = (key == SDLK_h ? -1 : 1);
+        m_SelectedGirl->house(m_SelectedGirl->house() + mod);
         SliderValue(m_HousePercSlider_id, m_SelectedGirl->house());
         show_house_percentage();
         // Rebelliousness might have changed, so update details
