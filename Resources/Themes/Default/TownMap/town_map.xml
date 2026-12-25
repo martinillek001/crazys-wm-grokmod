@@ -9,83 +9,389 @@
      Decor: a house or a tree in front of the lots, not clickable: decor_<Sprite>.png drawn Scale times its size, its
      Anchor (in the unscaled sprite) on X, Y, in the order of SortY among the lots. -->
 <TownMap Width="8000" Height="4240" TileSize="1024" Rows="5" Cols="8" HalfRows="3" HalfCols="4">
-    <Lot Name="golden_rose" Kind="brothel" X="3679.0" Y="810.8" SortY="926.7" AnchorX="196.4" AnchorY="281.2" Height="216.2" Aura="true" Polygon="3523.4,843.3 3690.3,926.7 3840.2,851.8 3673.3,768.3"/>
-    <Lot Name="clinic" Kind="ownable" X="3172.7" Y="1134.6" SortY="1265.4" AnchorX="297.1" AnchorY="321.8" Height="276.8" Aura="true" Polygon="2918.1,1134.6 3179.8,1265.4 3413.1,1148.8 3151.5,1017.9"/>
-    <Lot Name="brothel_5" Kind="brothel" X="5093.2" Y="1517.9" SortY="1640.9" AnchorX="197.3" AnchorY="281.6" Height="214.6" Aura="true" Polygon="4937.6,1550.4 5118.6,1640.9 5268.5,1566.0 5087.5,1475.4"/>
-    <Lot Name="centre" Kind="ownable" X="2083.7" Y="1537.7" SortY="1661.4" AnchorX="288.6" AnchorY="386.9" Height="330.9" Aura="true" Polygon="1836.3,1527.1 2105.0,1661.4 2338.3,1544.7 2069.6,1410.4"/>
-    <Lot Name="shop" Kind="service" X="2380.7" Y="1686.2" SortY="1795.8" AnchorX="283.4" AnchorY="290.1" Height="229.1" Aura="false" Polygon="2140.3,1679.1 2373.7,1795.8 2578.7,1693.2 2345.4,1576.6"/>
-    <Lot Name="school" Kind="ownable" X="5661.7" Y="1799.3" SortY="1912.4" AnchorX="268.3" AnchorY="294.4" Height="238.4" Aura="true" Polygon="5435.4,1799.3 5661.7,1912.4 5859.7,1813.4 5633.4,1700.3"/>
-    <Lot Name="town_hall" Kind="service" X="4537.4" Y="1824.1" SortY="1944.3" AnchorX="281.5" AnchorY="493.1" Height="445.1" Aura="false" Polygon="4297.0,1824.1 4537.4,1944.3 4721.2,1852.3 4480.8,1732.1"/>
-    <Lot Name="prison" Kind="service" X="1659.5" Y="1820.5" SortY="1965.5" AnchorX="323.1" AnchorY="333.5" Height="283.5" Aura="false" Polygon="1376.6,1834.7 1638.3,1965.5 1907.0,1831.1 1645.3,1700.3"/>
-    <Lot Name="brothel_4" Kind="brothel" X="2802.2" Y="1899.7" SortY="2008.6" AnchorX="195.8" AnchorY="234.2" Height="176.2" Aura="true" Polygon="2646.6,1932.2 2799.3,2008.6 2949.2,1933.7 2796.5,1857.3"/>
-    <Lot Name="workshop" Kind="ownable" X="1871.6" Y="1969.0" SortY="2075.1" AnchorX="254.6" AnchorY="253.4" Height="199.4" Aura="true" Polygon="1659.5,1976.1 1857.5,2075.1 2055.5,1976.1 1857.5,1877.1"/>
-    <Lot Name="player_house" Kind="home" X="6036.5" Y="1965.5" SortY="2099.8" AnchorX="288.5" AnchorY="425.4" Height="369.4" Aura="true" Polygon="5789.0,1976.1 6036.5,2099.8 6241.5,1997.3 5994.0,1873.5"/>
-    <Lot Name="bank" Kind="service" X="3950.5" Y="2032.6" SortY="2145.8" AnchorX="269.2" AnchorY="331.9" Height="282.9" Aura="false" Polygon="3724.2,2046.8 3922.2,2145.8 4134.4,2039.7 3936.4,1940.7"/>
-    <Lot Name="temple" Kind="service" X="4190.9" Y="2152.9" SortY="2266.0" AnchorX="269.6" AnchorY="382.4" Height="324.4" Aura="false" Polygon="3964.6,2167.0 4162.6,2266.0 4388.9,2152.9 4190.9,2053.9"/>
-    <Lot Name="brothel_2" Kind="brothel" X="2236.5" Y="2154.3" SortY="2270.2" AnchorX="196.4" AnchorY="281.2" Height="220.2" Aura="true" Polygon="2080.9,2186.8 2247.8,2270.2 2397.7,2195.3 2230.8,2111.8"/>
-    <Lot Name="studio" Kind="ownable" X="5230.4" Y="2156.4" SortY="2287.2" AnchorX="311.4" AnchorY="338.1" Height="262.1" Aura="true" Polygon="4961.7,2156.4 5223.3,2287.2 5463.7,2167.0 5202.1,2036.2"/>
-    <Lot Name="farm" Kind="ownable" X="1093.8" Y="2456.9" SortY="2612.5" AnchorX="354.4" AnchorY="313.4" Height="256.4" Aura="true" Polygon="782.7,2442.8 1122.1,2612.5 1390.8,2478.1 1051.4,2308.4"/>
-    <Lot Name="arena" Kind="ownable" X="3059.5" Y="2506.4" SortY="2681.8" AnchorX="392.3" AnchorY="336.4" Height="294.4" Aura="true" Polygon="2708.8,2500.8 3070.9,2681.8 3382.0,2526.2 3019.9,2345.2"/>
-    <Lot Name="city_gate" Kind="service" X="2267.6" Y="2647.8" SortY="2757.4" AnchorX="261.0" AnchorY="415.6" Height="367.6" Aura="false" Polygon="2048.4,2630.2 2302.9,2757.4 2458.5,2679.6 2203.9,2552.4"/>
-    <Lot Name="brothel_3" Kind="brothel" X="4442.6" Y="2720.0" SortY="2835.9" AnchorX="196.4" AnchorY="281.2" Height="214.2" Aura="true" Polygon="4287.1,2752.5 4454.0,2835.9 4603.9,2761.0 4437.0,2677.5"/>
-    <Lot Name="slave_market" Kind="service" X="3957.6" Y="2990.8" SortY="3125.1" AnchorX="309.1" AnchorY="295.1" Height="246.1" Aura="false" Polygon="3688.9,2990.8 3957.6,3125.1 4212.1,2997.8 3943.4,2863.5"/>
+    <Lot Name="golden_rose" Kind="brothel" X="3679.0" Y="810.8" SortY="926.7" AnchorX="196.1" AnchorY="219.4" Height="154.4" Aura="true" Polygon="3523.4,843.3 3690.3,926.7 3840.2,851.8 3673.3,768.3"/>
+    <Lot Name="clinic" Kind="ownable" X="3172.7" Y="1134.6" SortY="1265.4" AnchorX="298.2" AnchorY="335.0" Height="229.0" Aura="true" Polygon="2918.1,1134.6 3179.8,1265.4 3413.1,1148.8 3151.5,1017.9"/>
+    <Lot Name="brothel_5" Kind="brothel" X="5093.2" Y="1517.9" SortY="1640.9" AnchorX="201.0" AnchorY="240.2" Height="151.2" Aura="true" Polygon="4937.6,1550.4 5118.6,1640.9 5268.5,1566.0 5087.5,1475.4"/>
+    <Lot Name="centre" Kind="ownable" X="2083.7" Y="1537.7" SortY="1661.4" AnchorX="292.6" AnchorY="390.9" Height="250.9" Aura="true" Polygon="1836.3,1527.1 2105.0,1661.4 2338.3,1544.7 2069.6,1410.4"/>
+    <Lot Name="shop" Kind="service" X="2380.7" Y="1686.2" SortY="1795.8" AnchorX="265.0" AnchorY="224.2" Height="160.2" Aura="false" Polygon="2140.3,1679.1 2373.7,1795.8 2578.7,1693.2 2345.4,1576.6"/>
+    <Lot Name="school" Kind="ownable" X="5661.7" Y="1799.3" SortY="1912.4" AnchorX="271.7" AnchorY="368.0" Height="242.0" Aura="true" Polygon="5435.4,1799.3 5661.7,1912.4 5859.7,1813.4 5633.4,1700.3"/>
+    <Lot Name="town_hall" Kind="service" X="4537.4" Y="1824.1" SortY="1944.3" AnchorX="266.2" AnchorY="334.0" Height="235.0" Aura="false" Polygon="4297.0,1824.1 4537.4,1944.3 4721.2,1852.3 4480.8,1732.1"/>
+    <Lot Name="prison" Kind="service" X="1659.5" Y="1820.5" SortY="1965.5" AnchorX="309.1" AnchorY="327.9" Height="274.9" Aura="false" Polygon="1376.6,1834.7 1638.3,1965.5 1907.0,1831.1 1645.3,1700.3"/>
+    <Lot Name="brothel_4" Kind="brothel" X="2802.2" Y="1899.7" SortY="2008.6" AnchorX="201.9" AnchorY="230.6" Height="142.6" Aura="true" Polygon="2646.6,1932.2 2799.3,2008.6 2949.2,1933.7 2796.5,1857.3"/>
+    <Lot Name="workshop" Kind="ownable" X="1871.6" Y="1969.0" SortY="2075.1" AnchorX="256.6" AnchorY="257.4" Height="170.4" Aura="true" Polygon="1659.5,1976.1 1857.5,2075.1 2055.5,1976.1 1857.5,1877.1"/>
+    <Lot Name="player_house" Kind="home" X="6036.5" Y="1965.5" SortY="2099.8" AnchorX="271.6" AnchorY="256.6" Height="172.6" Aura="true" Polygon="5789.0,1976.1 6036.5,2099.8 6241.5,1997.3 5994.0,1873.5"/>
+    <Lot Name="bank" Kind="service" X="3950.5" Y="2032.6" SortY="2145.8" AnchorX="249.4" AnchorY="277.5" Height="213.5" Aura="false" Polygon="3724.2,2046.8 3922.2,2145.8 4134.4,2039.7 3936.4,1940.7"/>
+    <Lot Name="temple" Kind="service" X="4190.9" Y="2152.9" SortY="2266.0" AnchorX="269.1" AnchorY="372.9" Height="329.9" Aura="false" Polygon="3964.6,2167.0 4162.6,2266.0 4388.9,2152.9 4190.9,2053.9"/>
+    <Lot Name="brothel_2" Kind="brothel" X="2236.5" Y="2154.3" SortY="2270.2" AnchorX="199.1" AnchorY="215.8" Height="132.8" Aura="true" Polygon="2080.9,2186.8 2247.8,2270.2 2397.7,2195.3 2230.8,2111.8"/>
+    <Lot Name="studio" Kind="ownable" X="5230.4" Y="2156.4" SortY="2287.2" AnchorX="313.6" AnchorY="335.4" Height="242.4" Aura="true" Polygon="4961.7,2156.4 5223.3,2287.2 5463.7,2167.0 5202.1,2036.2"/>
+    <Lot Name="farm" Kind="ownable" X="1093.8" Y="2456.9" SortY="2612.5" AnchorX="355.8" AnchorY="319.8" Height="191.8" Aura="true" Polygon="782.7,2442.8 1122.1,2612.5 1390.8,2478.1 1051.4,2308.4"/>
+    <Lot Name="arena" Kind="ownable" X="3059.5" Y="2506.4" SortY="2681.8" AnchorX="394.6" AnchorY="387.4" Height="300.4" Aura="true" Polygon="2708.8,2500.8 3070.9,2681.8 3382.0,2526.2 3019.9,2345.2"/>
+    <Lot Name="city_gate" Kind="service" X="2267.6" Y="2647.8" SortY="2757.4" AnchorX="242.2" AnchorY="335.6" Height="270.6" Aura="false" Polygon="2048.4,2630.2 2302.9,2757.4 2458.5,2679.6 2203.9,2552.4"/>
+    <Lot Name="brothel_3" Kind="brothel" X="4442.6" Y="2720.0" SortY="2835.9" AnchorX="199.9" AnchorY="223.1" Height="139.1" Aura="true" Polygon="4287.1,2752.5 4454.0,2835.9 4603.9,2761.0 4437.0,2677.5"/>
+    <Lot Name="slave_market" Kind="service" X="3957.6" Y="2990.8" SortY="3125.1" AnchorX="292.0" AnchorY="241.3" Height="181.3" Aura="false" Polygon="3688.9,2990.8 3957.6,3125.1 4212.1,2997.8 3943.4,2863.5"/>
     <District Key="rose" X="4374.8" Y="1311.4" Polygon="2607.0,1063.9 4021.2,1771.0 5237.4,1162.9 3823.2,455.8"/>
     <District Key="upper" X="5223.3" Y="1735.7" Polygon="4021.2,1771.0 5435.4,2478.1 6651.7,1870.0 5237.4,1162.9"/>
     <District Key="market" X="2918.1" Y="2110.4" Polygon="1673.6,1530.6 3710.1,2548.8 4643.5,2082.1 2607.0,1063.9"/>
     <District Key="lower" X="1885.7" Y="2131.6" Polygon="853.4,1940.7 2889.8,2959.0 3710.1,2548.8 1673.6,1530.6"/>
     <District Key="harbour" X="4410.1" Y="2983.7" Polygon="2889.8,2959.0 3724.2,3376.1 5477.9,2499.3 4643.5,2082.1"/>
-    <Decor Sprite="tree_c" X="3872.9" Y="899.4" AnchorX="108.0" AnchorY="187.1" Scale="1.023" SortY="927.7"/>
-    <Decor Sprite="house_rose" X="3221.4" Y="921.5" AnchorX="66.2" AnchorY="260.9" Scale="1.000" SortY="963.9"/>
-    <Decor Sprite="house_rose" X="3872.7" Y="942.7" AnchorX="66.2" AnchorY="260.9" Scale="1.000" SortY="985.1"/>
-    <Decor Sprite="house_c" X="3137.6" Y="962.1" AnchorX="60.9" AnchorY="212.6" Scale="1.000" SortY="997.5"/>
-    <Decor Sprite="house_rose" X="3363.3" Y="985.8" AnchorX="66.2" AnchorY="260.9" Scale="1.000" SortY="1028.2"/>
-    <Decor Sprite="house_c" X="3222.1" Y="1010.3" AnchorX="60.9" AnchorY="212.6" Scale="1.000" SortY="1045.6"/>
-    <Decor Sprite="house_c" X="3325.1" Y="1049.1" AnchorX="60.9" AnchorY="212.6" Scale="1.000" SortY="1084.4"/>
-    <Decor Sprite="house_rose" X="3446.5" Y="1197.0" AnchorX="66.2" AnchorY="260.9" Scale="1.000" SortY="1239.5"/>
-    <Decor Sprite="tree_d" X="3309.3" Y="1267.5" AnchorX="83.5" AnchorY="135.7" Scale="0.988" SortY="1295.8"/>
-    <Decor Sprite="house_c" X="3355.4" Y="1288.1" AnchorX="60.9" AnchorY="212.6" Scale="1.000" SortY="1323.4"/>
-    <Decor Sprite="house_a" X="2835.1" Y="1283.2" AnchorX="59.4" AnchorY="215.1" Scale="1.000" SortY="1325.7"/>
-    <Decor Sprite="house_a" X="2940.5" Y="1326.8" AnchorX="59.4" AnchorY="215.1" Scale="1.000" SortY="1369.2"/>
-    <Decor Sprite="tree_c" X="3106.1" Y="1366.5" AnchorX="108.0" AnchorY="187.1" Scale="0.960" SortY="1394.8"/>
-    <Decor Sprite="house_e" X="2976.2" Y="1466.6" AnchorX="60.1" AnchorY="209.3" Scale="1.000" SortY="1505.5"/>
-    <Decor Sprite="house_b" X="3172.6" Y="1537.3" AnchorX="65.9" AnchorY="268.8" Scale="1.000" SortY="1586.8"/>
-    <Decor Sprite="tree_b" X="4891.9" Y="1666.1" AnchorX="90.3" AnchorY="149.7" Scale="0.838" SortY="1694.4"/>
-    <Decor Sprite="tree_c" X="5312.1" Y="1669.6" AnchorX="108.0" AnchorY="187.1" Scale="0.840" SortY="1697.9"/>
-    <Decor Sprite="house_b" X="5365.5" Y="1686.3" AnchorX="65.9" AnchorY="268.8" Scale="1.000" SortY="1735.8"/>
-    <Decor Sprite="tree_c" X="5019.1" Y="1728.2" AnchorX="108.0" AnchorY="187.1" Scale="0.913" SortY="1756.5"/>
-    <Decor Sprite="villa" X="4719.0" Y="1753.1" AnchorX="67.5" AnchorY="280.9" Scale="1.000" SortY="1816.7"/>
-    <Decor Sprite="house_e" X="2030.0" Y="1811.9" AnchorX="60.1" AnchorY="209.3" Scale="1.000" SortY="1850.8"/>
-    <Decor Sprite="villa" X="4941.4" Y="1813.4" AnchorX="67.5" AnchorY="280.9" Scale="1.000" SortY="1877.0"/>
-    <Decor Sprite="tree_a" X="5305.1" Y="1877.1" AnchorX="99.3" AnchorY="166.1" Scale="1.048" SortY="1905.4"/>
-    <Decor Sprite="shack" X="1923.0" Y="1878.2" AnchorX="60.4" AnchorY="201.4" Scale="1.000" SortY="1910.0"/>
-    <Decor Sprite="villa" X="4800.8" Y="1871.2" AnchorX="67.5" AnchorY="280.9" Scale="1.000" SortY="1934.8"/>
-    <Decor Sprite="shack" X="2044.4" Y="1904.7" AnchorX="60.4" AnchorY="201.4" Scale="1.000" SortY="1936.5"/>
-    <Decor Sprite="tree_d" X="4796.5" Y="1914.6" AnchorX="83.5" AnchorY="135.7" Scale="0.949" SortY="1942.9"/>
-    <Decor Sprite="tree_a" X="5226.3" Y="1922.3" AnchorX="99.3" AnchorY="166.1" Scale="0.884" SortY="1950.6"/>
-    <Decor Sprite="house_e" X="4112.9" Y="1915.5" AnchorX="60.1" AnchorY="209.3" Scale="1.000" SortY="1954.4"/>
-    <Decor Sprite="house_a" X="4204.8" Y="1959.4" AnchorX="59.4" AnchorY="215.1" Scale="1.000" SortY="2001.8"/>
-    <Decor Sprite="villa" X="5265.9" Y="1942.4" AnchorX="67.5" AnchorY="280.9" Scale="1.000" SortY="2006.0"/>
-    <Decor Sprite="villa" X="4615.4" Y="1961.4" AnchorX="67.5" AnchorY="280.9" Scale="1.000" SortY="2025.1"/>
-    <Decor Sprite="tree_a" X="5133.1" Y="2002.2" AnchorX="99.3" AnchorY="166.1" Scale="1.018" SortY="2030.4"/>
-    <Decor Sprite="tree_c" X="5523.5" Y="2019.6" AnchorX="108.0" AnchorY="187.1" Scale="1.065" SortY="2047.9"/>
-    <Decor Sprite="tree_b" X="5348.8" Y="2023.8" AnchorX="90.3" AnchorY="149.7" Scale="1.033" SortY="2052.0"/>
-    <Decor Sprite="tree_c" X="4971.9" Y="2043.8" AnchorX="108.0" AnchorY="187.1" Scale="0.917" SortY="2072.1"/>
-    <Decor Sprite="house_b" X="4331.6" Y="2029.0" AnchorX="65.9" AnchorY="268.8" Scale="1.000" SortY="2078.5"/>
-    <Decor Sprite="villa" X="5553.3" Y="2050.5" AnchorX="67.5" AnchorY="280.9" Scale="1.000" SortY="2114.1"/>
-    <Decor Sprite="shack" X="2084.2" Y="2089.1" AnchorX="60.4" AnchorY="201.4" Scale="1.000" SortY="2121.0"/>
-    <Decor Sprite="tree_d" X="4934.2" Y="2106.3" AnchorX="83.5" AnchorY="135.7" Scale="0.927" SortY="2134.6"/>
-    <Decor Sprite="house_d" X="4466.5" Y="2091.9" AnchorX="65.7" AnchorY="276.8" Scale="1.000" SortY="2148.4"/>
-    <Decor Sprite="villa" X="5397.1" Y="2094.2" AnchorX="67.5" AnchorY="280.9" Scale="1.000" SortY="2157.9"/>
-    <Decor Sprite="house_e" X="4467.9" Y="2170.2" AnchorX="60.1" AnchorY="209.3" Scale="1.000" SortY="2209.1"/>
-    <Decor Sprite="shack" X="2373.8" Y="2238.3" AnchorX="60.4" AnchorY="201.4" Scale="1.000" SortY="2270.1"/>
-    <Decor Sprite="warehouse" X="4614.9" Y="2216.0" AnchorX="64.0" AnchorY="233.6" Scale="1.000" SortY="2286.7"/>
-    <Decor Sprite="shack" X="2462.6" Y="2285.3" AnchorX="60.4" AnchorY="201.4" Scale="1.000" SortY="2317.1"/>
-    <Decor Sprite="shack" X="2329.6" Y="2301.6" AnchorX="60.4" AnchorY="201.4" Scale="1.000" SortY="2333.4"/>
-    <Decor Sprite="house_e" X="2547.3" Y="2323.9" AnchorX="60.1" AnchorY="209.3" Scale="1.000" SortY="2362.8"/>
-    <Decor Sprite="shack" X="2427.9" Y="2343.4" AnchorX="60.4" AnchorY="201.4" Scale="1.000" SortY="2375.2"/>
-    <Decor Sprite="house_e" X="2496.4" Y="2384.5" AnchorX="60.1" AnchorY="209.3" Scale="1.000" SortY="2423.4"/>
-    <Decor Sprite="shack" X="3150.0" Y="2700.2" AnchorX="60.4" AnchorY="201.4" Scale="1.000" SortY="2732.0"/>
-    <Decor Sprite="shack" X="4068.2" Y="2791.8" AnchorX="60.4" AnchorY="201.4" Scale="1.000" SortY="2823.6"/>
-    <Decor Sprite="shack" X="3984.9" Y="2835.0" AnchorX="60.4" AnchorY="201.4" Scale="1.000" SortY="2866.8"/>
-    <Decor Sprite="warehouse" X="4075.9" Y="2874.6" AnchorX="64.0" AnchorY="233.6" Scale="1.000" SortY="2945.3"/>
+    <Decor Sprite="R5" X="3893.4" Y="851.9" AnchorX="15.6" AnchorY="204.9" Scale="1.000" SortY="926.8"/>
+    <Decor Sprite="E1" X="4140.7" Y="895.8" AnchorX="157.8" AnchorY="224.6" Scale="0.900" SortY="926.9"/>
+    <Decor Sprite="R2" X="3821.9" Y="916.0" AnchorX="24.6" AnchorY="198.3" Scale="1.000" SortY="958.4"/>
+    <Decor Sprite="R2" X="4140.0" Y="928.1" AnchorX="24.6" AnchorY="198.3" Scale="1.000" SortY="970.5"/>
+    <Decor Sprite="E2" X="4003.4" Y="943.9" AnchorX="143.2" AnchorY="213.8" Scale="0.800" SortY="970.6"/>
+    <Decor Sprite="E2" X="4321.8" Y="956.2" AnchorX="143.2" AnchorY="213.8" Scale="1.000" SortY="980.2"/>
+    <Decor Sprite="R5" X="4376.9" Y="953.7" AnchorX="15.6" AnchorY="204.9" Scale="1.000" SortY="1010.2"/>
+    <Decor Sprite="E2" X="3493.0" Y="988.9" AnchorX="143.2" AnchorY="213.8" Scale="0.900" SortY="1012.9"/>
+    <Decor Sprite="R3" X="4023.9" Y="972.0" AnchorX="23.9" AnchorY="215.5" Scale="1.000" SortY="1021.5"/>
+    <Decor Sprite="E3" X="3913.4" Y="993.0" AnchorX="86.0" AnchorY="204.8" Scale="0.800" SortY="1021.6"/>
+    <Decor Sprite="R3" X="4288.5" Y="1012.0" AnchorX="23.9" AnchorY="215.5" Scale="1.000" SortY="1061.5"/>
+    <Decor Sprite="E3" X="4217.1" Y="1027.7" AnchorX="86.0" AnchorY="204.8" Scale="0.800" SortY="1061.6"/>
+    <Decor Sprite="R2" X="3940.0" Y="1028.1" AnchorX="24.6" AnchorY="198.3" Scale="1.000" SortY="1070.6"/>
+    <Decor Sprite="E2" X="4112.4" Y="1058.7" AnchorX="143.2" AnchorY="213.8" Scale="0.800" SortY="1082.7"/>
+    <Decor Sprite="R3" X="3448.1" Y="1038.8" AnchorX="23.9" AnchorY="215.5" Scale="1.000" SortY="1088.3"/>
+    <Decor Sprite="R4" X="4563.3" Y="1033.3" AnchorX="23.6" AnchorY="197.4" Scale="1.000" SortY="1089.8"/>
+    <Decor Sprite="E1" X="4492.3" Y="1042.2" AnchorX="157.8" AnchorY="224.6" Scale="0.800" SortY="1089.9"/>
+    <Decor Sprite="E3" X="3650.2" Y="1069.7" AnchorX="86.0" AnchorY="204.8" Scale="0.900" SortY="1093.8"/>
+    <Decor Sprite="R2" X="4206.7" Y="1067.1" AnchorX="24.6" AnchorY="198.3" Scale="1.000" SortY="1109.5"/>
+    <Decor Sprite="R1" X="3367.4" Y="1093.3" AnchorX="28.0" AnchorY="203.0" Scale="1.000" SortY="1135.7"/>
+    <Decor Sprite="R2" X="4490.1" Y="1098.1" AnchorX="24.6" AnchorY="198.3" Scale="1.000" SortY="1140.6"/>
+    <Decor Sprite="E2" X="4353.1" Y="1115.0" AnchorX="143.2" AnchorY="213.8" Scale="1.000" SortY="1140.7"/>
+    <Decor Sprite="R1" X="4109.7" Y="1115.6" AnchorX="28.0" AnchorY="203.0" Scale="1.000" SortY="1158.0"/>
+    <Decor Sprite="R3" X="3648.1" Y="1109.0" AnchorX="23.9" AnchorY="215.5" Scale="1.000" SortY="1158.5"/>
+    <Decor Sprite="R2" X="4739.3" Y="1127.9" AnchorX="24.6" AnchorY="198.3" Scale="1.000" SortY="1170.3"/>
+    <Decor Sprite="R1" X="4394.0" Y="1146.2" AnchorX="28.0" AnchorY="203.0" Scale="1.000" SortY="1188.6"/>
+    <Decor Sprite="E3" X="4865.4" Y="1181.0" AnchorX="86.0" AnchorY="204.8" Scale="0.900" SortY="1205.1"/>
+    <Decor Sprite="R5" X="3522.0" Y="1158.0" AnchorX="15.6" AnchorY="204.9" Scale="1.000" SortY="1214.5"/>
+    <Decor Sprite="R1" X="4634.7" Y="1180.2" AnchorX="28.0" AnchorY="203.0" Scale="1.000" SortY="1222.6"/>
+    <Decor Sprite="R2" X="3859.6" Y="1191.3" AnchorX="24.6" AnchorY="198.3" Scale="1.000" SortY="1233.7"/>
+    <Decor Sprite="R4" X="4914.8" Y="1182.8" AnchorX="23.6" AnchorY="197.4" Scale="1.000" SortY="1239.3"/>
+    <Decor Sprite="R3" X="4269.8" Y="1194.2" AnchorX="23.9" AnchorY="215.5" Scale="1.000" SortY="1243.6"/>
+    <Decor Sprite="E2" X="4026.4" Y="1231.1" AnchorX="143.2" AnchorY="213.8" Scale="0.800" SortY="1255.2"/>
+    <Decor Sprite="R3" X="3432.6" Y="1216.8" AnchorX="23.9" AnchorY="215.5" Scale="1.000" SortY="1266.3"/>
+    <Decor Sprite="E1" X="5194.0" Y="1245.4" AnchorX="157.8" AnchorY="224.6" Scale="0.800" SortY="1269.4"/>
+    <Decor Sprite="R2" X="4539.7" Y="1227.7" AnchorX="24.6" AnchorY="198.3" Scale="1.000" SortY="1270.1"/>
+    <Decor Sprite="R1" X="3757.6" Y="1242.3" AnchorX="28.0" AnchorY="203.0" Scale="1.000" SortY="1284.7"/>
+    <Decor Sprite="R5" X="4803.1" Y="1238.7" AnchorX="15.6" AnchorY="204.9" Scale="1.000" SortY="1295.2"/>
+    <Decor Sprite="E2" X="4724.9" Y="1263.5" AnchorX="143.2" AnchorY="213.8" Scale="0.700" SortY="1295.3"/>
+    <Decor Sprite="R2" X="3350.1" Y="1272.2" AnchorX="24.6" AnchorY="198.3" Scale="1.000" SortY="1314.6"/>
+    <Decor Sprite="R1" X="4439.5" Y="1277.8" AnchorX="28.0" AnchorY="203.0" Scale="1.000" SortY="1320.2"/>
+    <Decor Sprite="E1" X="4152.6" Y="1293.4" AnchorX="157.8" AnchorY="224.6" Scale="0.900" SortY="1320.3"/>
+    <Decor Sprite="E3" X="4629.0" Y="1295.6" AnchorX="86.0" AnchorY="204.8" Scale="0.800" SortY="1320.3"/>
+    <Decor Sprite="R2" X="3660.3" Y="1291.0" AnchorX="24.6" AnchorY="198.3" Scale="1.000" SortY="1333.4"/>
+    <Decor Sprite="E3" X="3039.2" Y="1321.1" AnchorX="86.0" AnchorY="204.8" Scale="0.900" SortY="1345.2"/>
+    <Decor Sprite="R3" X="4714.2" Y="1297.2" AnchorX="23.9" AnchorY="215.5" Scale="1.000" SortY="1346.7"/>
+    <Decor Sprite="E1" X="5117.6" Y="1304.3" AnchorX="157.8" AnchorY="224.6" Scale="0.900" SortY="1346.8"/>
+    <Decor Sprite="R5" X="3926.8" Y="1298.4" AnchorX="15.6" AnchorY="204.9" Scale="1.000" SortY="1354.9"/>
+    <Decor Sprite="R1" X="3561.7" Y="1340.3" AnchorX="28.0" AnchorY="203.0" Scale="1.000" SortY="1382.7"/>
+    <Decor Sprite="U2" X="5166.2" Y="1323.7" AnchorX="24.9" AnchorY="212.2" Scale="1.000" SortY="1387.3"/>
+    <Decor Sprite="E2" X="4958.2" Y="1342.1" AnchorX="143.2" AnchorY="213.8" Scale="0.700" SortY="1387.4"/>
+    <Decor Sprite="E1" X="5155.2" Y="1350.3" AnchorX="157.8" AnchorY="224.6" Scale="0.900" SortY="1387.5"/>
+    <Decor Sprite="E3" X="5422.7" Y="1351.9" AnchorX="86.0" AnchorY="204.8" Scale="0.700" SortY="1387.6"/>
+    <Decor Sprite="E2" X="4314.7" Y="1365.5" AnchorX="143.2" AnchorY="213.8" Scale="0.800" SortY="1389.5"/>
+    <Decor Sprite="M4" X="2816.9" Y="1348.1" AnchorX="7.5" AnchorY="201.7" Scale="1.000" SortY="1404.6"/>
+    <Decor Sprite="E3" X="3097.6" Y="1373.5" AnchorX="86.0" AnchorY="204.8" Scale="0.900" SortY="1404.7"/>
+    <Decor Sprite="R5" X="4583.0" Y="1348.7" AnchorX="15.6" AnchorY="204.9" Scale="1.000" SortY="1405.2"/>
+    <Decor Sprite="E1" X="4991.4" Y="1380.5" AnchorX="157.8" AnchorY="224.6" Scale="0.800" SortY="1405.3"/>
+    <Decor Sprite="R1" X="3850.5" Y="1364.8" AnchorX="28.0" AnchorY="203.0" Scale="1.000" SortY="1407.2"/>
+    <Decor Sprite="E3" X="4050.1" Y="1376.8" AnchorX="86.0" AnchorY="204.8" Scale="0.700" SortY="1407.3"/>
+    <Decor Sprite="E1" X="4911.7" Y="1399.7" AnchorX="157.8" AnchorY="224.6" Scale="0.700" SortY="1423.8"/>
+    <Decor Sprite="R2" X="3464.0" Y="1389.1" AnchorX="24.6" AnchorY="198.3" Scale="1.000" SortY="1431.6"/>
+    <Decor Sprite="R5" X="4087.3" Y="1385.1" AnchorX="15.6" AnchorY="204.9" Scale="1.000" SortY="1441.7"/>
+    <Decor Sprite="E1" X="4359.4" Y="1411.5" AnchorX="157.8" AnchorY="224.6" Scale="0.800" SortY="1441.8"/>
+    <Decor Sprite="M2" X="2705.2" Y="1403.9" AnchorX="26.9" AnchorY="220.4" Scale="1.000" SortY="1460.5"/>
+    <Decor Sprite="E1" X="3165.2" Y="1416.9" AnchorX="157.8" AnchorY="224.6" Scale="0.800" SortY="1460.6"/>
+    <Decor Sprite="E3" X="4426.2" Y="1437.0" AnchorX="86.0" AnchorY="204.8" Scale="0.800" SortY="1461.1"/>
+    <Decor Sprite="R4" X="3708.8" Y="1407.4" AnchorX="23.6" AnchorY="197.4" Scale="1.000" SortY="1463.9"/>
+    <Decor Sprite="E2" X="3991.2" Y="1426.9" AnchorX="143.2" AnchorY="213.8" Scale="0.800" SortY="1464.0"/>
+    <Decor Sprite="U4" X="4999.1" Y="1407.3" AnchorX="24.9" AnchorY="210.4" Scale="1.000" SortY="1470.9"/>
+    <Decor Sprite="M6" X="2972.9" Y="1432.5" AnchorX="19.7" AnchorY="201.8" Scale="1.000" SortY="1489.1"/>
+    <Decor Sprite="R2" X="4016.2" Y="1448.9" AnchorX="24.6" AnchorY="198.3" Scale="1.000" SortY="1491.3"/>
+    <Decor Sprite="U1" X="5394.7" Y="1435.3" AnchorX="18.6" AnchorY="211.6" Scale="1.000" SortY="1498.9"/>
+    <Decor Sprite="E2" X="5666.8" Y="1456.2" AnchorX="143.2" AnchorY="213.8" Scale="0.800" SortY="1499.0"/>
+    <Decor Sprite="E3" X="5257.7" Y="1456.7" AnchorX="86.0" AnchorY="204.8" Scale="0.900" SortY="1499.0"/>
+    <Decor Sprite="E3" X="5002.1" Y="1458.4" AnchorX="86.0" AnchorY="204.8" Scale="0.900" SortY="1499.1"/>
+    <Decor Sprite="E3" X="4916.8" Y="1468.8" AnchorX="86.0" AnchorY="204.8" Scale="0.900" SortY="1499.2"/>
+    <Decor Sprite="E3" X="5202.8" Y="1487.6" AnchorX="86.0" AnchorY="204.8" Scale="0.900" SortY="1511.7"/>
+    <Decor Sprite="R3" X="3618.8" Y="1466.5" AnchorX="23.9" AnchorY="215.5" Scale="1.000" SortY="1516.0"/>
+    <Decor Sprite="R3" X="4272.5" Y="1475.6" AnchorX="23.9" AnchorY="215.5" Scale="1.000" SortY="1525.1"/>
+    <Decor Sprite="E1" X="4207.6" Y="1491.4" AnchorX="157.8" AnchorY="224.6" Scale="0.800" SortY="1525.2"/>
+    <Decor Sprite="E1" X="5540.9" Y="1515.7" AnchorX="157.8" AnchorY="224.6" Scale="0.900" SortY="1539.7"/>
+    <Decor Sprite="M4" X="2868.8" Y="1484.5" AnchorX="7.5" AnchorY="201.7" Scale="1.000" SortY="1541.1"/>
+    <Decor Sprite="R3" X="3899.2" Y="1493.3" AnchorX="23.9" AnchorY="215.5" Scale="1.000" SortY="1542.8"/>
+    <Decor Sprite="M3" X="3255.8" Y="1487.7" AnchorX="19.5" AnchorY="169.7" Scale="1.000" SortY="1544.3"/>
+    <Decor Sprite="E3" X="3461.0" Y="1535.3" AnchorX="86.0" AnchorY="204.8" Scale="0.700" SortY="1559.3"/>
+    <Decor Sprite="R1" X="4183.7" Y="1534.2" AnchorX="28.0" AnchorY="203.0" Scale="1.000" SortY="1576.6"/>
+    <Decor Sprite="E2" X="4090.6" Y="1539.2" AnchorX="143.2" AnchorY="213.8" Scale="0.900" SortY="1576.7"/>
+    <Decor Sprite="U2" X="5230.8" Y="1517.2" AnchorX="24.9" AnchorY="212.2" Scale="1.000" SortY="1580.8"/>
+    <Decor Sprite="M2" X="3146.5" Y="1542.4" AnchorX="26.9" AnchorY="220.4" Scale="1.000" SortY="1598.9"/>
+    <Decor Sprite="R4" X="3772.6" Y="1542.4" AnchorX="23.6" AnchorY="197.4" Scale="1.000" SortY="1599.0"/>
+    <Decor Sprite="E3" X="3521.7" Y="1577.3" AnchorX="86.0" AnchorY="204.8" Scale="0.700" SortY="1601.3"/>
+    <Decor Sprite="U4" X="5622.7" Y="1542.2" AnchorX="24.9" AnchorY="210.4" Scale="1.000" SortY="1605.8"/>
+    <Decor Sprite="E1" X="5511.7" Y="1553.7" AnchorX="157.8" AnchorY="224.6" Scale="0.700" SortY="1605.9"/>
+    <Decor Sprite="D1" X="6026.5" Y="1557.5" AnchorX="138.1" AnchorY="205.1" Scale="1.000" SortY="1607.7"/>
+    <Decor Sprite="D3w" X="5927.5" Y="1513.6" AnchorX="103.5" AnchorY="269.4" Scale="1.000" SortY="1607.8"/>
+    <Decor Sprite="E3" X="3967.1" Y="1585.9" AnchorX="86.0" AnchorY="204.8" Scale="0.900" SortY="1609.9"/>
+    <Decor Sprite="R3" X="4062.5" Y="1580.7" AnchorX="23.9" AnchorY="215.5" Scale="1.000" SortY="1630.2"/>
+    <Decor Sprite="E3" X="3587.1" Y="1616.2" AnchorX="86.0" AnchorY="204.8" Scale="0.800" SortY="1640.3"/>
+    <Decor Sprite="E3" X="5414.3" Y="1580.5" AnchorX="86.0" AnchorY="204.8" Scale="0.900" SortY="1641.0"/>
+    <Decor Sprite="E3" X="5639.1" Y="1585.2" AnchorX="86.0" AnchorY="204.8" Scale="0.700" SortY="1641.1"/>
+    <Decor Sprite="E1" X="5859.6" Y="1616.0" AnchorX="157.8" AnchorY="224.6" Scale="1.000" SortY="1641.2"/>
+    <Decor Sprite="M1" X="3086.7" Y="1600.6" AnchorX="24.4" AnchorY="199.8" Scale="1.000" SortY="1643.0"/>
+    <Decor Sprite="E1" X="4492.6" Y="1627.1" AnchorX="157.8" AnchorY="224.6" Scale="0.700" SortY="1651.2"/>
+    <Decor Sprite="E1" X="4575.1" Y="1635.9" AnchorX="157.8" AnchorY="224.6" Scale="0.900" SortY="1659.9"/>
+    <Decor Sprite="M2" X="2381.7" Y="1566.4" AnchorX="26.9" AnchorY="220.4" Scale="1.000" SortY="1661.5"/>
+    <Decor Sprite="E1" X="1790.0" Y="1627.3" AnchorX="157.8" AnchorY="224.6" Scale="0.900" SortY="1661.5"/>
+    <Decor Sprite="M6" X="2659.7" Y="1589.1" AnchorX="19.7" AnchorY="201.8" Scale="1.000" SortY="1661.6"/>
+    <Decor Sprite="M5" X="3330.2" Y="1611.0" AnchorX="24.2" AnchorY="204.3" Scale="1.000" SortY="1667.6"/>
+    <Decor Sprite="B2" X="3249.0" Y="1627.7" AnchorX="59.5" AnchorY="56.0" Scale="1.000" SortY="1667.7"/>
+    <Decor Sprite="L3" X="1579.9" Y="1634.3" AnchorX="16.7" AnchorY="198.7" Scale="1.000" SortY="1676.8"/>
+    <Decor Sprite="E1" X="4699.1" Y="1661.2" AnchorX="157.8" AnchorY="224.6" Scale="1.000" SortY="1685.3"/>
+    <Decor Sprite="R4" X="3937.4" Y="1629.1" AnchorX="23.6" AnchorY="197.4" Scale="1.000" SortY="1685.6"/>
+    <Decor Sprite="U1" X="5459.8" Y="1623.6" AnchorX="18.6" AnchorY="211.6" Scale="1.000" SortY="1687.3"/>
+    <Decor Sprite="E3" X="4517.9" Y="1668.0" AnchorX="86.0" AnchorY="204.8" Scale="0.800" SortY="1692.1"/>
+    <Decor Sprite="D1" X="6196.2" Y="1642.3" AnchorX="138.1" AnchorY="205.1" Scale="1.000" SortY="1692.5"/>
+    <Decor Sprite="U1" X="5873.4" Y="1636.3" AnchorX="18.6" AnchorY="211.6" Scale="1.000" SortY="1700.0"/>
+    <Decor Sprite="E3" X="5744.6" Y="1650.9" AnchorX="86.0" AnchorY="204.8" Scale="0.900" SortY="1700.1"/>
+    <Decor Sprite="E3" X="5462.5" Y="1663.4" AnchorX="86.0" AnchorY="204.8" Scale="0.900" SortY="1700.2"/>
+    <Decor Sprite="E1" X="5876.5" Y="1664.2" AnchorX="157.8" AnchorY="224.6" Scale="0.900" SortY="1700.2"/>
+    <Decor Sprite="M3" X="2548.4" Y="1644.7" AnchorX="19.5" AnchorY="169.7" Scale="1.000" SortY="1701.3"/>
+    <Decor Sprite="E3" X="2931.3" Y="1671.2" AnchorX="86.0" AnchorY="204.8" Scale="0.900" SortY="1701.4"/>
+    <Decor Sprite="M1" X="3609.5" Y="1661.8" AnchorX="24.4" AnchorY="199.8" Scale="1.000" SortY="1704.2"/>
+    <Decor Sprite="E1" X="4447.2" Y="1692.8" AnchorX="157.8" AnchorY="224.6" Scale="1.000" SortY="1716.9"/>
+    <Decor Sprite="E1" X="1545.8" Y="1695.8" AnchorX="157.8" AnchorY="224.6" Scale="1.000" SortY="1719.8"/>
+    <Decor Sprite="M4" X="3225.5" Y="1663.4" AnchorX="7.5" AnchorY="201.7" Scale="1.000" SortY="1719.9"/>
+    <Decor Sprite="E1" X="2983.6" Y="1696.7" AnchorX="157.8" AnchorY="224.6" Scale="0.900" SortY="1720.8"/>
+    <Decor Sprite="E2" X="3774.9" Y="1703.0" AnchorX="143.2" AnchorY="213.8" Scale="1.000" SortY="1727.0"/>
+    <Decor Sprite="L4" X="1701.2" Y="1694.9" AnchorX="40.9" AnchorY="180.2" Scale="1.000" SortY="1733.8"/>
+    <Decor Sprite="E1" X="1457.0" Y="1719.7" AnchorX="157.8" AnchorY="224.6" Scale="0.900" SortY="1743.8"/>
+    <Decor Sprite="E1" X="6032.4" Y="1720.3" AnchorX="157.8" AnchorY="224.6" Scale="0.800" SortY="1744.3"/>
+    <Decor Sprite="E3" X="2868.9" Y="1721.1" AnchorX="86.0" AnchorY="204.8" Scale="0.800" SortY="1745.1"/>
+    <Decor Sprite="U4" X="4765.1" Y="1686.2" AnchorX="24.9" AnchorY="210.4" Scale="1.000" SortY="1749.9"/>
+    <Decor Sprite="E2" X="4658.0" Y="1703.4" AnchorX="143.2" AnchorY="213.8" Scale="1.000" SortY="1750.0"/>
+    <Decor Sprite="E1" X="4559.4" Y="1705.5" AnchorX="157.8" AnchorY="224.6" Scale="1.000" SortY="1750.1"/>
+    <Decor Sprite="M4" X="3478.8" Y="1698.8" AnchorX="7.5" AnchorY="201.7" Scale="1.000" SortY="1755.4"/>
+    <Decor Sprite="E1" X="2938.3" Y="1736.6" AnchorX="157.8" AnchorY="224.6" Scale="0.900" SortY="1760.7"/>
+    <Decor Sprite="E1" X="3851.1" Y="1745.9" AnchorX="157.8" AnchorY="224.6" Scale="0.700" SortY="1769.9"/>
+    <Decor Sprite="U5" X="5291.6" Y="1707.7" AnchorX="12.0" AnchorY="225.2" Scale="1.000" SortY="1771.3"/>
+    <Decor Sprite="E1" X="5044.6" Y="1727.2" AnchorX="157.8" AnchorY="224.6" Scale="0.800" SortY="1771.4"/>
+    <Decor Sprite="D1" X="6366.0" Y="1727.2" AnchorX="138.1" AnchorY="205.1" Scale="1.000" SortY="1777.4"/>
+    <Decor Sprite="E1" X="6219.9" Y="1738.4" AnchorX="157.8" AnchorY="224.6" Scale="0.700" SortY="1777.5"/>
+    <Decor Sprite="E3" X="6600.7" Y="1757.7" AnchorX="86.0" AnchorY="204.8" Scale="0.900" SortY="1777.5"/>
+    <Decor Sprite="U2" X="5711.4" Y="1717.3" AnchorX="24.9" AnchorY="212.2" Scale="1.000" SortY="1781.0"/>
+    <Decor Sprite="E2" X="5947.8" Y="1760.7" AnchorX="143.2" AnchorY="213.8" Scale="0.900" SortY="1784.7"/>
+    <Decor Sprite="E1" X="5003.5" Y="1762.5" AnchorX="157.8" AnchorY="224.6" Scale="0.900" SortY="1786.5"/>
+    <Decor Sprite="E3" X="2808.1" Y="1763.6" AnchorX="86.0" AnchorY="204.8" Scale="0.700" SortY="1787.6"/>
+    <Decor Sprite="E1" X="4873.4" Y="1767.1" AnchorX="157.8" AnchorY="224.6" Scale="0.800" SortY="1791.2"/>
+    <Decor Sprite="E1" X="6665.5" Y="1782.8" AnchorX="157.8" AnchorY="224.6" Scale="1.000" SortY="1797.0"/>
+    <Decor Sprite="L3" X="1813.1" Y="1755.4" AnchorX="16.7" AnchorY="198.7" Scale="1.000" SortY="1797.8"/>
+    <Decor Sprite="E1" X="6177.2" Y="1781.0" AnchorX="157.8" AnchorY="224.6" Scale="0.900" SortY="1805.1"/>
+    <Decor Sprite="M5" X="3044.1" Y="1752.0" AnchorX="24.2" AnchorY="204.3" Scale="1.000" SortY="1808.6"/>
+    <Decor Sprite="M1" X="3414.5" Y="1759.3" AnchorX="24.4" AnchorY="199.8" Scale="1.000" SortY="1808.7"/>
+    <Decor Sprite="E3" X="2857.8" Y="1794.3" AnchorX="86.0" AnchorY="204.8" Scale="0.800" SortY="1818.3"/>
+    <Decor Sprite="E3" X="6277.5" Y="1797.2" AnchorX="86.0" AnchorY="204.8" Scale="0.900" SortY="1821.2"/>
+    <Decor Sprite="B3" X="2953.4" Y="1802.6" AnchorX="67.3" AnchorY="59.4" Scale="1.000" SortY="1823.8"/>
+    <Decor Sprite="M4" X="3650.2" Y="1772.7" AnchorX="7.5" AnchorY="201.7" Scale="1.000" SortY="1829.2"/>
+    <Decor Sprite="U2" X="4600.5" Y="1768.5" AnchorX="24.9" AnchorY="212.2" Scale="1.000" SortY="1832.2"/>
+    <Decor Sprite="E3" X="4912.1" Y="1800.5" AnchorX="86.0" AnchorY="204.8" Scale="0.900" SortY="1832.3"/>
+    <Decor Sprite="M1" X="2975.8" Y="1814.4" AnchorX="24.4" AnchorY="199.8" Scale="1.000" SortY="1856.8"/>
+    <Decor Sprite="D1" X="6535.7" Y="1812.0" AnchorX="138.1" AnchorY="205.1" Scale="1.000" SortY="1862.2"/>
+    <Decor Sprite="E1" X="6382.2" Y="1804.8" AnchorX="157.8" AnchorY="224.6" Scale="1.000" SortY="1862.3"/>
+    <Decor Sprite="L2" X="1940.1" Y="1814.9" AnchorX="17.0" AnchorY="201.6" Scale="1.000" SortY="1864.4"/>
+    <Decor Sprite="U3" X="4960.3" Y="1810.5" AnchorX="9.2" AnchorY="204.2" Scale="1.000" SortY="1874.2"/>
+    <Decor Sprite="M5" X="3547.6" Y="1824.0" AnchorX="24.2" AnchorY="204.3" Scale="1.000" SortY="1880.5"/>
+    <Decor Sprite="U4" X="5949.6" Y="1817.7" AnchorX="24.9" AnchorY="210.4" Scale="1.000" SortY="1881.3"/>
+    <Decor Sprite="E1" X="6229.5" Y="1857.9" AnchorX="157.8" AnchorY="224.6" Scale="0.700" SortY="1881.9"/>
+    <Decor Sprite="M1" X="3243.6" Y="1842.2" AnchorX="24.4" AnchorY="199.8" Scale="1.000" SortY="1884.6"/>
+    <Decor Sprite="E2" X="6484.0" Y="1863.1" AnchorX="143.2" AnchorY="213.8" Scale="0.800" SortY="1887.1"/>
+    <Decor Sprite="E3" X="6348.8" Y="1869.0" AnchorX="86.0" AnchorY="204.8" Scale="0.800" SortY="1893.0"/>
+    <Decor Sprite="M2" X="2840.7" Y="1853.7" AnchorX="26.9" AnchorY="220.4" Scale="1.000" SortY="1910.3"/>
+    <Decor Sprite="E3" X="5870.1" Y="1871.0" AnchorX="86.0" AnchorY="204.8" Scale="0.800" SortY="1912.5"/>
+    <Decor Sprite="M6" X="3108.9" Y="1881.3" AnchorX="19.7" AnchorY="201.8" Scale="1.000" SortY="1937.8"/>
+    <Decor Sprite="B2" X="3323.8" Y="1911.4" AnchorX="59.5" AnchorY="56.0" Scale="1.000" SortY="1937.9"/>
+    <Decor Sprite="E3" X="6400.3" Y="1914.6" AnchorX="86.0" AnchorY="204.8" Scale="1.000" SortY="1938.6"/>
+    <Decor Sprite="U1" X="4800.0" Y="1890.7" AnchorX="18.6" AnchorY="211.6" Scale="1.000" SortY="1954.4"/>
+    <Decor Sprite="E1" X="4751.0" Y="1902.7" AnchorX="157.8" AnchorY="224.6" Scale="0.700" SortY="1954.5"/>
+    <Decor Sprite="E3" X="5462.8" Y="1935.6" AnchorX="86.0" AnchorY="204.8" Scale="0.900" SortY="1959.6"/>
+    <Decor Sprite="L1" X="1900.6" Y="1870.0" AnchorX="15.3" AnchorY="145.1" Scale="1.000" SortY="1965.6"/>
+    <Decor Sprite="L5" X="2087.9" Y="1875.0" AnchorX="24.1" AnchorY="224.2" Scale="1.000" SortY="1965.7"/>
+    <Decor Sprite="E1" X="4835.3" Y="1948.5" AnchorX="157.8" AnchorY="224.6" Scale="0.800" SortY="1972.5"/>
+    <Decor Sprite="L3" X="2028.5" Y="1933.0" AnchorX="16.7" AnchorY="198.7" Scale="1.000" SortY="1975.4"/>
+    <Decor Sprite="D1low" X="6535.7" Y="1928.0" AnchorX="111.0" AnchorY="137.0" Scale="1.000" SortY="1978.2"/>
+    <Decor Sprite="D3" X="6651.6" Y="1870.0" AnchorX="103.5" AnchorY="269.4" Scale="1.000" SortY="1978.3"/>
+    <Decor Sprite="E1" X="5392.1" Y="1957.2" AnchorX="157.8" AnchorY="224.6" Scale="0.900" SortY="1981.2"/>
+    <Decor Sprite="E3" X="5165.2" Y="1957.5" AnchorX="86.0" AnchorY="204.8" Scale="0.900" SortY="1981.6"/>
+    <Decor Sprite="E3" X="5303.0" Y="1967.2" AnchorX="86.0" AnchorY="204.8" Scale="0.900" SortY="1991.2"/>
+    <Decor Sprite="U1" X="6168.2" Y="1927.9" AnchorX="18.6" AnchorY="211.6" Scale="1.000" SortY="1991.5"/>
+    <Decor Sprite="M2" X="3006.5" Y="1932.5" AnchorX="26.9" AnchorY="220.4" Scale="1.000" SortY="2008.7"/>
+    <Decor Sprite="M2" X="3307.9" Y="1943.8" AnchorX="26.9" AnchorY="220.4" Scale="1.000" SortY="2008.8"/>
+    <Decor Sprite="B3" X="3241.9" Y="1974.5" AnchorX="67.3" AnchorY="59.4" Scale="1.000" SortY="2008.9"/>
+    <Decor Sprite="E3" X="5513.3" Y="1984.9" AnchorX="86.0" AnchorY="204.8" Scale="0.700" SortY="2009.0"/>
+    <Decor Sprite="E3" X="5076.2" Y="1997.1" AnchorX="86.0" AnchorY="204.8" Scale="0.700" SortY="2021.1"/>
+    <Decor Sprite="E3" X="5270.8" Y="2002.4" AnchorX="86.0" AnchorY="204.8" Scale="0.900" SortY="2026.4"/>
+    <Decor Sprite="M1" X="2937.9" Y="1995.1" AnchorX="24.4" AnchorY="199.8" Scale="1.000" SortY="2037.5"/>
+    <Decor Sprite="U3" X="4633.6" Y="1973.9" AnchorX="9.2" AnchorY="204.2" Scale="1.000" SortY="2037.5"/>
+    <Decor Sprite="E3" X="5161.5" Y="2013.9" AnchorX="86.0" AnchorY="204.8" Scale="0.900" SortY="2038.0"/>
+    <Decor Sprite="M1" X="3247.5" Y="2002.3" AnchorX="24.4" AnchorY="199.8" Scale="1.000" SortY="2044.7"/>
+    <Decor Sprite="L2" X="2344.5" Y="1997.8" AnchorX="17.0" AnchorY="201.6" Scale="1.000" SortY="2047.3"/>
+    <Decor Sprite="E1" X="2280.3" Y="2004.0" AnchorX="157.8" AnchorY="224.6" Scale="0.800" SortY="2047.4"/>
+    <Decor Sprite="E3" X="5013.6" Y="2035.2" AnchorX="86.0" AnchorY="204.8" Scale="0.800" SortY="2059.2"/>
+    <Decor Sprite="B2" X="2945.0" Y="2042.7" AnchorX="59.5" AnchorY="56.0" Scale="1.000" SortY="2063.9"/>
+    <Decor Sprite="L1" X="2307.5" Y="2051.7" AnchorX="15.3" AnchorY="145.1" Scale="1.000" SortY="2083.5"/>
+    <Decor Sprite="E1" X="2185.7" Y="2059.6" AnchorX="157.8" AnchorY="224.6" Scale="1.000" SortY="2083.7"/>
+    <Decor Sprite="M5" X="3115.5" Y="2040.0" AnchorX="24.2" AnchorY="204.3" Scale="1.000" SortY="2096.6"/>
+    <Decor Sprite="D1low" X="6310.8" Y="2040.4" AnchorX="111.0" AnchorY="137.0" Scale="1.000" SortY="2099.9"/>
+    <Decor Sprite="D3w" X="6428.9" Y="1987.0" AnchorX="103.5" AnchorY="269.4" Scale="1.000" SortY="2100.0"/>
+    <Decor Sprite="E2" X="4900.2" Y="2077.5" AnchorX="143.2" AnchorY="213.8" Scale="0.900" SortY="2101.6"/>
+    <Decor Sprite="U5" X="5279.6" Y="2041.7" AnchorX="12.0" AnchorY="225.2" Scale="1.000" SortY="2105.3"/>
+    <Decor Sprite="E3" X="5554.7" Y="2051.7" AnchorX="86.0" AnchorY="204.8" Scale="0.900" SortY="2105.4"/>
+    <Decor Sprite="L2" X="2496.3" Y="2058.3" AnchorX="17.0" AnchorY="201.6" Scale="1.000" SortY="2107.8"/>
+    <Decor Sprite="L4" X="2218.2" Y="2082.2" AnchorX="40.9" AnchorY="180.2" Scale="1.000" SortY="2121.0"/>
+    <Decor Sprite="E1" X="5517.7" Y="2097.3" AnchorX="157.8" AnchorY="224.6" Scale="0.800" SortY="2121.3"/>
+    <Decor Sprite="E3" X="5583.2" Y="2114.4" AnchorX="86.0" AnchorY="204.8" Scale="0.700" SortY="2138.4"/>
+    <Decor Sprite="L3" X="2426.3" Y="2107.5" AnchorX="16.7" AnchorY="198.7" Scale="1.000" SortY="2149.9"/>
+    <Decor Sprite="M4" X="3008.7" Y="2093.4" AnchorX="7.5" AnchorY="201.7" Scale="1.000" SortY="2150.0"/>
+    <Decor Sprite="E1" X="2625.7" Y="2120.7" AnchorX="157.8" AnchorY="224.6" Scale="0.800" SortY="2150.0"/>
+    <Decor Sprite="B3" X="2364.5" Y="2135.6" AnchorX="67.3" AnchorY="59.4" Scale="1.000" SortY="2156.8"/>
+    <Decor Sprite="L4" X="2705.1" Y="2128.7" AnchorX="40.9" AnchorY="180.2" Scale="1.000" SortY="2167.6"/>
+    <Decor Sprite="A2-1b" X="2942.2" Y="2169.1" AnchorX="26.4" AnchorY="91.2" Scale="1.000" SortY="2171.9"/>
+    <Decor Sprite="D1low" X="6141.1" Y="2125.3" AnchorX="111.0" AnchorY="137.0" Scale="1.000" SortY="2175.5"/>
+    <Decor Sprite="L1" X="2375.2" Y="2154.2" AnchorX="15.3" AnchorY="145.1" Scale="1.000" SortY="2186.1"/>
+    <Decor Sprite="L5" X="1564.6" Y="2147.5" AnchorX="24.1" AnchorY="224.2" Scale="1.000" SortY="2204.0"/>
+    <Decor Sprite="L3" X="2614.0" Y="2167.2" AnchorX="16.7" AnchorY="198.7" Scale="1.000" SortY="2209.6"/>
+    <Decor Sprite="B2" X="1852.5" Y="2188.4" AnchorX="59.5" AnchorY="56.0" Scale="1.000" SortY="2209.6"/>
+    <Decor Sprite="L2" X="1486.9" Y="2200.5" AnchorX="17.0" AnchorY="201.6" Scale="1.000" SortY="2250.0"/>
+    <Decor Sprite="L5" X="2486.3" Y="2202.7" AnchorX="24.1" AnchorY="224.2" Scale="1.000" SortY="2259.3"/>
+    <Decor Sprite="L1" X="2877.9" Y="2208.3" AnchorX="15.3" AnchorY="145.1" Scale="1.000" SortY="2259.4"/>
+    <Decor Sprite="D1low" X="5971.4" Y="2210.1" AnchorX="111.0" AnchorY="137.0" Scale="1.000" SortY="2260.3"/>
+    <Decor Sprite="H2" X="4454.1" Y="2182.3" AnchorX="2.2" AnchorY="197.1" Scale="1.000" SortY="2266.1"/>
+    <Decor Sprite="L4" X="1718.6" Y="2228.2" AnchorX="40.9" AnchorY="180.2" Scale="1.000" SortY="2267.1"/>
+    <Decor Sprite="B3" X="2419.5" Y="2235.5" AnchorX="67.3" AnchorY="59.4" Scale="1.000" SortY="2270.3"/>
+    <Decor Sprite="B2" X="1954.2" Y="2254.8" AnchorX="59.5" AnchorY="56.0" Scale="1.000" SortY="2276.0"/>
+    <Decor Sprite="H1" X="4376.3" Y="2235.3" AnchorX="18.9" AnchorY="156.8" Scale="1.000" SortY="2277.8"/>
+    <Decor Sprite="E1" X="4878.8" Y="2241.9" AnchorX="157.8" AnchorY="224.6" Scale="1.000" SortY="2287.3"/>
+    <Decor Sprite="L5" X="2729.8" Y="2232.9" AnchorX="24.1" AnchorY="224.2" Scale="1.000" SortY="2289.4"/>
+    <Decor Sprite="L3" X="2428.2" Y="2260.1" AnchorX="16.7" AnchorY="198.7" Scale="1.000" SortY="2302.5"/>
+    <Decor Sprite="D1" X="1478.5" Y="2253.2" AnchorX="138.1" AnchorY="205.1" Scale="1.000" SortY="2303.4"/>
+    <Decor Sprite="L3" X="1621.1" Y="2269.8" AnchorX="16.7" AnchorY="198.7" Scale="1.000" SortY="2312.2"/>
+    <Decor Sprite="E1" X="2012.1" Y="2277.4" AnchorX="157.8" AnchorY="224.6" Scale="0.900" SortY="2312.3"/>
+    <Decor Sprite="H5" X="4621.0" Y="2248.9" AnchorX="9.2" AnchorY="212.2" Scale="1.000" SortY="2319.6"/>
+    <Decor Sprite="H2" X="4263.8" Y="2277.5" AnchorX="2.2" AnchorY="197.1" Scale="1.000" SortY="2327.0"/>
+    <Decor Sprite="L3" X="2669.9" Y="2291.1" AnchorX="16.7" AnchorY="198.7" Scale="1.000" SortY="2333.5"/>
+    <Decor Sprite="L2" X="1809.8" Y="2294.5" AnchorX="17.0" AnchorY="201.6" Scale="1.000" SortY="2344.0"/>
+    <Decor Sprite="L4" X="2351.4" Y="2305.6" AnchorX="40.9" AnchorY="180.2" Scale="1.000" SortY="2344.4"/>
+    <Decor Sprite="B2" X="2105.1" Y="2323.9" AnchorX="59.5" AnchorY="56.0" Scale="1.000" SortY="2345.1"/>
+    <Decor Sprite="A2-1b" X="2178.5" Y="2324.7" AnchorX="26.4" AnchorY="91.2" Scale="1.000" SortY="2345.2"/>
+    <Decor Sprite="H1" X="4579.6" Y="2326.2" AnchorX="18.9" AnchorY="156.8" Scale="1.000" SortY="2368.6"/>
+    <Decor Sprite="E3" X="5462.2" Y="2323.8" AnchorX="86.0" AnchorY="204.8" Scale="0.800" SortY="2372.8"/>
+    <Decor Sprite="E2" X="5557.4" Y="2329.3" AnchorX="143.2" AnchorY="213.8" Scale="0.900" SortY="2372.9"/>
+    <Decor Sprite="D1low" X="5746.5" Y="2322.5" AnchorX="111.0" AnchorY="137.0" Scale="1.000" SortY="2373.0"/>
+    <Decor Sprite="D3w" X="5864.6" Y="2269.1" AnchorX="103.5" AnchorY="269.4" Scale="1.000" SortY="2373.1"/>
+    <Decor Sprite="L1" X="1772.0" Y="2348.7" AnchorX="15.3" AnchorY="145.1" Scale="1.000" SortY="2380.6"/>
+    <Decor Sprite="L2" X="2559.8" Y="2332.0" AnchorX="17.0" AnchorY="201.6" Scale="1.000" SortY="2381.5"/>
+    <Decor Sprite="B2" X="2515.3" Y="2344.8" AnchorX="59.5" AnchorY="56.0" Scale="1.000" SortY="2381.6"/>
+    <Decor Sprite="H1" X="4132.9" Y="2357.0" AnchorX="18.9" AnchorY="156.8" Scale="1.000" SortY="2399.5"/>
+    <Decor Sprite="D3" X="5653.2" Y="2369.2" AnchorX="103.5" AnchorY="269.4" Scale="1.000" SortY="2401.7"/>
+    <Decor Sprite="L5" X="1957.6" Y="2357.9" AnchorX="24.1" AnchorY="224.2" Scale="1.000" SortY="2414.4"/>
+    <Decor Sprite="E1" X="1914.7" Y="2367.7" AnchorX="157.8" AnchorY="224.6" Scale="0.800" SortY="2414.5"/>
+    <Decor Sprite="B2" X="4270.7" Y="2395.9" AnchorX="59.5" AnchorY="56.0" Scale="1.000" SortY="2417.1"/>
+    <Decor Sprite="L4" X="2501.3" Y="2382.5" AnchorX="40.9" AnchorY="180.2" Scale="1.000" SortY="2421.4"/>
+    <Decor Sprite="D1" X="1716.1" Y="2372.0" AnchorX="138.1" AnchorY="205.1" Scale="1.000" SortY="2422.2"/>
+    <Decor Sprite="D3w" X="1591.6" Y="2315.5" AnchorX="103.5" AnchorY="269.4" Scale="1.000" SortY="2422.3"/>
+    <Decor Sprite="H4" X="4398.6" Y="2360.1" AnchorX="23.8" AnchorY="200.2" Scale="1.000" SortY="2430.8"/>
+    <Decor Sprite="H2" X="4020.6" Y="2399.1" AnchorX="2.2" AnchorY="197.1" Scale="1.000" SortY="2448.6"/>
+    <Decor Sprite="L1" X="1929.5" Y="2421.4" AnchorX="15.3" AnchorY="145.1" Scale="1.000" SortY="2453.2"/>
+    <Decor Sprite="H4" X="4791.9" Y="2390.4" AnchorX="23.8" AnchorY="200.2" Scale="1.000" SortY="2461.1"/>
+    <Decor Sprite="E1" X="5140.6" Y="2408.8" AnchorX="157.8" AnchorY="224.6" Scale="0.900" SortY="2461.2"/>
+    <Decor Sprite="C5" X="5238.4" Y="2441.0" AnchorX="62.3" AnchorY="69.0" Scale="1.000" SortY="2462.2"/>
+    <Decor Sprite="B3" X="5049.0" Y="2458.2" AnchorX="67.3" AnchorY="59.4" Scale="1.000" SortY="2479.4"/>
+    <Decor Sprite="L2" X="2115.1" Y="2432.0" AnchorX="17.0" AnchorY="201.6" Scale="1.000" SortY="2481.4"/>
+    <Decor Sprite="H5" X="4274.5" Y="2422.2" AnchorX="9.2" AnchorY="212.2" Scale="1.000" SortY="2492.9"/>
+    <Decor Sprite="H1" X="3937.8" Y="2454.6" AnchorX="18.9" AnchorY="156.8" Scale="1.000" SortY="2497.0"/>
+    <Decor Sprite="E3" X="4158.3" Y="2461.5" AnchorX="86.0" AnchorY="204.8" Scale="0.700" SortY="2497.1"/>
+    <Decor Sprite="H1" X="4757.3" Y="2464.2" AnchorX="18.9" AnchorY="156.8" Scale="1.000" SortY="2506.7"/>
+    <Decor Sprite="C5" X="4961.1" Y="2473.3" AnchorX="62.3" AnchorY="69.0" Scale="1.000" SortY="2506.8"/>
+    <Decor Sprite="D1" X="1885.8" Y="2456.9" AnchorX="138.1" AnchorY="205.1" Scale="1.000" SortY="2507.1"/>
+    <Decor Sprite="L3" X="2046.2" Y="2480.5" AnchorX="16.7" AnchorY="198.7" Scale="1.000" SortY="2522.9"/>
+    <Decor Sprite="L4" X="2291.9" Y="2487.2" AnchorX="40.9" AnchorY="180.2" Scale="1.000" SortY="2526.1"/>
+    <Decor Sprite="H3" X="5074.0" Y="2474.9" AnchorX="14.2" AnchorY="207.5" Scale="1.000" SortY="2531.5"/>
+    <Decor Sprite="H1" X="4235.0" Y="2498.5" AnchorX="18.9" AnchorY="156.8" Scale="1.000" SortY="2540.9"/>
+    <Decor Sprite="H2" X="3820.4" Y="2499.1" AnchorX="2.2" AnchorY="197.1" Scale="1.000" SortY="2548.6"/>
+    <Decor Sprite="E3" X="4034.7" Y="2518.5" AnchorX="86.0" AnchorY="204.8" Scale="0.800" SortY="2548.7"/>
+    <Decor Sprite="L3" X="2197.8" Y="2527.2" AnchorX="16.7" AnchorY="198.7" Scale="1.000" SortY="2569.6"/>
+    <Decor Sprite="H4" X="4574.3" Y="2499.2" AnchorX="23.8" AnchorY="200.2" Scale="1.000" SortY="2569.9"/>
+    <Decor Sprite="C5" X="4866.8" Y="2520.2" AnchorX="62.3" AnchorY="69.0" Scale="1.000" SortY="2570.0"/>
+    <Decor Sprite="B2" X="3988.0" Y="2561.9" AnchorX="59.5" AnchorY="56.0" Scale="1.000" SortY="2583.1"/>
+    <Decor Sprite="D1" X="2055.5" Y="2541.7" AnchorX="138.1" AnchorY="205.1" Scale="1.000" SortY="2591.9"/>
+    <Decor Sprite="H3" X="4098.2" Y="2538.6" AnchorX="14.2" AnchorY="207.5" Scale="1.000" SortY="2595.2"/>
+    <Decor Sprite="H4" X="4917.5" Y="2524.9" AnchorX="23.8" AnchorY="200.2" Scale="1.000" SortY="2595.6"/>
+    <Decor Sprite="C5" X="5271.4" Y="2565.8" AnchorX="62.3" AnchorY="69.0" Scale="1.000" SortY="2595.7"/>
+    <Decor Sprite="A2-1b" X="5101.7" Y="2594.1" AnchorX="26.4" AnchorY="91.2" Scale="1.000" SortY="2596.9"/>
+    <Decor Sprite="H2" X="4518.0" Y="2569.7" AnchorX="2.2" AnchorY="197.1" Scale="1.000" SortY="2619.2"/>
+    <Decor Sprite="B3" X="4750.5" Y="2575.4" AnchorX="67.3" AnchorY="59.4" Scale="1.000" SortY="2619.3"/>
+    <Decor Sprite="H2" X="4011.2" Y="2596.3" AnchorX="2.2" AnchorY="197.1" Scale="1.000" SortY="2645.8"/>
+    <Decor Sprite="H5" X="4790.4" Y="2588.5" AnchorX="9.2" AnchorY="212.2" Scale="1.000" SortY="2659.2"/>
+    <Decor Sprite="B2" X="5144.1" Y="2629.4" AnchorX="59.5" AnchorY="56.0" Scale="1.000" SortY="2659.3"/>
+    <Decor Sprite="H5" X="4356.2" Y="2608.2" AnchorX="9.2" AnchorY="212.2" Scale="1.000" SortY="2678.9"/>
+    <Decor Sprite="C5" X="4655.3" Y="2622.9" AnchorX="62.3" AnchorY="69.0" Scale="1.000" SortY="2679.0"/>
+    <Decor Sprite="E3" X="4379.6" Y="2650.9" AnchorX="86.0" AnchorY="204.8" Scale="0.800" SortY="2679.0"/>
+    <Decor Sprite="L4" X="3425.6" Y="2542.6" AnchorX="40.9" AnchorY="180.2" Scale="1.000" SortY="2681.9"/>
+    <Decor Sprite="L5" X="2558.6" Y="2610.6" AnchorX="24.1" AnchorY="224.2" Scale="1.000" SortY="2681.9"/>
+    <Decor Sprite="L3" X="3331.8" Y="2582.4" AnchorX="16.7" AnchorY="198.7" Scale="1.000" SortY="2682.0"/>
+    <Decor Sprite="A2-1b" X="2857.3" Y="2664.1" AnchorX="26.4" AnchorY="91.2" Scale="1.000" SortY="2682.0"/>
+    <Decor Sprite="E3" X="3689.1" Y="2605.7" AnchorX="86.0" AnchorY="204.8" Scale="0.700" SortY="2682.1"/>
+    <Decor Sprite="L2" X="2479.7" Y="2664.2" AnchorX="17.0" AnchorY="201.6" Scale="1.000" SortY="2713.7"/>
+    <Decor Sprite="B2" X="2849.9" Y="2692.8" AnchorX="59.5" AnchorY="56.0" Scale="1.000" SortY="2714.0"/>
+    <Decor Sprite="E1" X="4274.6" Y="2698.6" AnchorX="157.8" AnchorY="224.6" Scale="0.800" SortY="2722.6"/>
+    <Decor Sprite="H4" X="4663.2" Y="2652.1" AnchorX="23.8" AnchorY="200.2" Scale="1.000" SortY="2722.8"/>
+    <Decor Sprite="B3" X="4601.2" Y="2675.8" AnchorX="67.3" AnchorY="59.4" Scale="1.000" SortY="2722.9"/>
+    <Decor Sprite="C5" X="5045.1" Y="2678.9" AnchorX="62.3" AnchorY="69.0" Scale="1.000" SortY="2722.9"/>
+    <Decor Sprite="A2-1b" X="4875.4" Y="2707.2" AnchorX="26.4" AnchorY="91.2" Scale="1.000" SortY="2722.9"/>
+    <Decor Sprite="L1" X="3138.9" Y="2700.0" AnchorX="15.3" AnchorY="145.1" Scale="1.000" SortY="2731.9"/>
+    <Decor Sprite="L3" X="2677.7" Y="2705.0" AnchorX="16.7" AnchorY="198.7" Scale="1.000" SortY="2747.4"/>
+    <Decor Sprite="H3" X="4578.6" Y="2722.6" AnchorX="14.2" AnchorY="207.5" Scale="1.000" SortY="2779.2"/>
+    <Decor Sprite="H5" X="3653.2" Y="2732.8" AnchorX="9.2" AnchorY="212.2" Scale="1.000" SortY="2803.5"/>
+    <Decor Sprite="D1" X="2479.7" Y="2753.9" AnchorX="138.1" AnchorY="205.1" Scale="1.000" SortY="2804.1"/>
+    <Decor Sprite="C2" X="4841.4" Y="2789.2" AnchorX="85.5" AnchorY="128.6" Scale="1.000" SortY="2809.0"/>
+    <Decor Sprite="L1" X="2828.8" Y="2787.5" AnchorX="15.3" AnchorY="145.1" Scale="1.000" SortY="2819.3"/>
+    <Decor Sprite="B2" X="2963.9" Y="2814.0" AnchorX="59.5" AnchorY="56.0" Scale="1.000" SortY="2835.2"/>
+    <Decor Sprite="A2-1b" X="4649.1" Y="2820.3" AnchorX="26.4" AnchorY="91.2" Scale="1.000" SortY="2836.0"/>
+    <Decor Sprite="H1" X="3616.8" Y="2807.6" AnchorX="18.9" AnchorY="156.8" Scale="1.000" SortY="2850.0"/>
+    <Decor Sprite="L2" X="2703.4" Y="2814.9" AnchorX="17.0" AnchorY="201.6" Scale="1.000" SortY="2864.4"/>
+    <Decor Sprite="C5" X="4705.7" Y="2848.6" AnchorX="62.3" AnchorY="69.0" Scale="1.000" SortY="2868.4"/>
+    <Decor Sprite="L1" X="2953.4" Y="2849.4" AnchorX="15.3" AnchorY="145.1" Scale="1.000" SortY="2881.2"/>
+    <Decor Sprite="D1" X="2649.4" Y="2838.7" AnchorX="138.1" AnchorY="205.1" Scale="1.000" SortY="2888.9"/>
+    <Decor Sprite="H5" X="3929.7" Y="2824.3" AnchorX="9.2" AnchorY="212.2" Scale="1.000" SortY="2895.1"/>
+    <Decor Sprite="C5" X="4183.8" Y="2867.2" AnchorX="62.3" AnchorY="69.0" Scale="1.000" SortY="2895.2"/>
+    <Decor Sprite="H4" X="3433.9" Y="2842.4" AnchorX="23.8" AnchorY="200.2" Scale="1.000" SortY="2913.2"/>
+    <Decor Sprite="B3" X="4113.8" Y="2899.6" AnchorX="67.3" AnchorY="59.4" Scale="1.000" SortY="2920.8"/>
+    <Decor Sprite="L3" X="2847.5" Y="2881.1" AnchorX="16.7" AnchorY="198.7" Scale="1.000" SortY="2923.5"/>
+    <Decor Sprite="H2" X="3098.3" Y="2898.1" AnchorX="2.2" AnchorY="197.1" Scale="1.000" SortY="2947.6"/>
+    <Decor Sprite="C5" X="3285.0" Y="2930.0" AnchorX="62.3" AnchorY="69.0" Scale="1.000" SortY="2951.2"/>
+    <Decor Sprite="D1" X="2819.1" Y="2923.6" AnchorX="138.1" AnchorY="205.1" Scale="1.000" SortY="2973.8"/>
+    <Decor Sprite="H4" X="4127.2" Y="2920.1" AnchorX="23.8" AnchorY="200.2" Scale="1.000" SortY="2990.8"/>
+    <Decor Sprite="A2-1b" X="4422.8" Y="2933.5" AnchorX="26.4" AnchorY="91.2" Scale="1.000" SortY="2990.9"/>
+    <Decor Sprite="H3" X="2973.7" Y="2946.2" AnchorX="14.2" AnchorY="207.5" Scale="1.000" SortY="3002.8"/>
+    <Decor Sprite="B2" X="3206.2" Y="2969.1" AnchorX="59.5" AnchorY="56.0" Scale="1.000" SortY="3002.9"/>
+    <Decor Sprite="H2" X="3235.4" Y="2984.1" AnchorX="2.2" AnchorY="197.1" Scale="1.000" SortY="3033.6"/>
+    <Decor Sprite="B2" X="3161.2" Y="2995.6" AnchorX="59.5" AnchorY="56.0" Scale="1.000" SortY="3033.7"/>
+    <Decor Sprite="C2" X="4374.8" Y="3022.6" AnchorX="85.5" AnchorY="128.6" Scale="1.000" SortY="3042.4"/>
+    <Decor Sprite="D1" X="2988.8" Y="3008.4" AnchorX="138.1" AnchorY="205.1" Scale="1.000" SortY="3058.6"/>
+    <Decor Sprite="H1" X="3153.8" Y="3039.1" AnchorX="18.9" AnchorY="156.8" Scale="1.000" SortY="3081.5"/>
+    <Decor Sprite="C3" X="4725.5" Y="3031.0" AnchorX="140.7" AnchorY="226.8" Scale="1.000" SortY="3096.8"/>
+    <Decor Sprite="A2-1b" X="4196.6" Y="3046.6" AnchorX="26.4" AnchorY="91.2" Scale="1.000" SortY="3125.2"/>
+    <Decor Sprite="C5" X="4295.6" Y="3053.7" AnchorX="62.3" AnchorY="69.0" Scale="1.000" SortY="3125.3"/>
+    <Decor Sprite="D1" X="3167.0" Y="3097.5" AnchorX="138.1" AnchorY="205.1" Scale="1.000" SortY="3147.7"/>
+    <Decor Sprite="D3w" X="3072.3" Y="3055.8" AnchorX="103.5" AnchorY="269.4" Scale="1.000" SortY="3147.8"/>
+    <Decor Sprite="A2-1b" X="3970.3" Y="3159.7" AnchorX="26.4" AnchorY="91.2" Scale="1.000" SortY="3162.6"/>
+    <Decor Sprite="H4" X="3329.4" Y="3120.3" AnchorX="23.8" AnchorY="200.2" Scale="1.000" SortY="3191.0"/>
+    <Decor Sprite="C5" X="3653.4" Y="3152.2" AnchorX="62.3" AnchorY="69.0" Scale="1.000" SortY="3191.1"/>
+    <Decor Sprite="C5" X="3560.9" Y="3179.2" AnchorX="62.3" AnchorY="69.0" Scale="1.000" SortY="3200.4"/>
+    <Decor Sprite="H2" X="3698.9" Y="3176.6" AnchorX="2.2" AnchorY="197.1" Scale="1.000" SortY="3226.1"/>
+    <Decor Sprite="D1" X="3336.7" Y="3182.4" AnchorX="138.1" AnchorY="205.1" Scale="1.000" SortY="3232.6"/>
+    <Decor Sprite="H5" X="3530.5" Y="3218.4" AnchorX="9.2" AnchorY="212.2" Scale="1.000" SortY="3289.2"/>
+    <Decor Sprite="C2" X="3922.2" Y="3248.8" AnchorX="85.5" AnchorY="128.6" Scale="1.000" SortY="3289.3"/>
+    <Decor Sprite="D1" X="3506.4" Y="3267.2" AnchorX="138.1" AnchorY="205.1" Scale="1.000" SortY="3317.4"/>
+    <Decor Sprite="A2-1b" X="3744.0" Y="3272.9" AnchorX="26.4" AnchorY="91.2" Scale="1.000" SortY="3317.5"/>
+    <Decor Sprite="C5" X="3814.7" Y="3294.1" AnchorX="62.3" AnchorY="69.0" Scale="1.000" SortY="3317.6"/>
+    <Decor Sprite="D3" X="3622.4" Y="3325.2" AnchorX="103.5" AnchorY="269.4" Scale="1.000" SortY="3357.7"/>
 </TownMap>
