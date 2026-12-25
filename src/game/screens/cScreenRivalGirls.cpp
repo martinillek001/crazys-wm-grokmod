@@ -60,6 +60,9 @@ cRival* cScreenRivalGirls::rival() const
 void cScreenRivalGirls::init(bool back)
 {
     Focused();
+    // back from a question (which gang, what offer), the girl he looked at stays selected
+    const sGirl* looked_at = back ? selected() : nullptr;
+    const std::uint64_t keep = looked_at ? looked_at->GetID() : 0;
     m_Selection = -1;
     ClearListBox(m_GirlList_id);
 
@@ -90,7 +93,11 @@ void cScreenRivalGirls::init(bool back)
                 price > 0 ? mk_num(price) : FormattedCellData{-1, "-"}});
     }
     update_details();
-    if (owner->num_girls() > 0) SetSelectedItemInList(m_GirlList_id, 0, true);
+    int select = 0;
+    for (int i = 0; looked_at && i < (int)owner->m_Girls.num(); ++i) {
+        if (owner->m_Girls.get_girl(i)->GetID() == keep) select = i;
+    }
+    if (owner->num_girls() > 0) SetSelectedItemInList(m_GirlList_id, select, true);
 }
 
 void cScreenRivalGirls::setup_callbacks()
@@ -246,9 +253,11 @@ void cScreenRivalGirls::send_gang()
     const std::uint64_t id = girl->GetID();
     const std::string name = girl->FullName();
     const std::string rival_name = owner->m_Name;
-    const std::string question = "Which gang breaks into " + owner->m_BrothelName + " for " + name + "? It fights the "
-                                 "guard of the house every week until it wins. " + rival_name + " will take it as a "
-                                 "blow, and the guard counts it as a kidnapping.";
+    const std::string question = "Which gang breaks into " + owner->m_BrothelName + " for " + name + "? " +
+                                 poaching::guards_text(*owner, *girl) + " Your men must beat them all in one "
+                                 "week; if they are beaten, they come home and the house is on its guard for " +
+                                 std::to_string(poaching::ALARM_WEEKS) + " weeks. " + rival_name + " will want "
+                                 "revenge, and the town guard counts it as a kidnapping.";
     input_choice(question, std::move(options), [this, lot, id, name](int choice) {
         auto& list = g_Game->gang_manager().GetPlayerGangs();
         if (choice < 0 || choice >= (int)list.size()) return;

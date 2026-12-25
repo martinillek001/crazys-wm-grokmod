@@ -30,8 +30,8 @@ class cRival;
  *    study of 25 December);
  *  - a free girl decides herself: the player makes her an offer of gold, and she comes the more likely the less content
  *    she is with the rival and the less of her earnings the player takes;
- *  - any girl can be taken by a gang (the mission Capture girl), against the guard of the house: a blow that the rival
- *    avenges.
+ *  - any girl can be taken by a gang (the mission Capture girl), against her guards, two or three and more after a
+ *    break-in: a blow that the rival avenges.
  *
  * The rivals do the same to the player: a rival makes an offer to his best unhappy free girl (with a week's warning,
  * in which the player can make her happier or take less of her earnings), a rival out for revenge for its girls sends
@@ -120,9 +120,30 @@ namespace poaching {
     constexpr int POACHED = -5;
     constexpr int OFFER_REFUSED = -3;
 
-    // --- the player's gang takes a rival's girl (MISS_CAPTURE_RIVAL_GIRL) ---
-    /// The attitude: as the sabotage in its home district.
-    constexpr int CAPTURED = -6;
+    // --- the player's gang takes a rival's girl (MISS_CAPTURE_RIVAL_GIRL; the study of 25 December) ---
+    /// The guards a gang must beat to take a girl, one after another in the same week: GUARDS, and GUARDS_PRIDE for
+    /// the pride of the house (before the study: one for any girl).
+    constexpr int GUARDS = 2;
+    constexpr int GUARDS_PRIDE = 3;
+    /// A break-in puts the house on its guard: it has one more guard for each break-in of the last ALARM_WEEKS,
+    /// at most ALARM_MAX more. A beaten gang goes home (before the study it tried again each week).
+    constexpr int ALARM_WEEKS = 8;
+    constexpr int ALARM_MAX = 2;
+    /// How many more guards the house has now, and for how many more weeks it has that many (0: it is not on its
+    /// guard).
+    int alarm(const cRival& rival);
+    int alarm_weeks(const cRival& rival);
+    /// The guards between a gang and this girl now.
+    int guards(const cRival& rival, const sGirl& girl);
+    /// The attitude after a gang took her: CAPTURED, CAPTURED_PRIDE for the pride of the house (before the study: -6
+    /// for any girl). A vengeful rival takes it twice as hard.
+    constexpr int CAPTURED = -10;
+    constexpr int CAPTURED_PRIDE = -25;
+    /// What taking her does to the rival's attitude, the vengeful rival's double counted in.
+    int capture_attitude(const cRival& rival, const sGirl& girl);
+    /// For the screen: "3 guards stand before her: 2 for any girl, 1 more for the pride of its house. Taking her
+    /// costs you 25 of its attitude."
+    std::string guards_text(const cRival& rival, const sGirl& girl);
 
     // --- the rivals take girls from the player ---
     /// A free girl of the player less happy than this listens to a rival's offer (Martin, 22 December: 50, not the
@@ -139,6 +160,9 @@ namespace poaching {
     constexpr int BUYBACK_WEEKS = 4;
     constexpr int BUYBACK_THANKS = 3;
     constexpr int BUYBACK_REFUSED = -5;
+    /// The same for a girl his men took by force: he keeps what he stole though the rival asked for her (Martin, 25
+    /// December: a player may refuse to give her back, and makes an enemy by it).
+    constexpr int KEPT_CAPTIVE = -30;
 }
 
 #endif //WM_POACHING_H

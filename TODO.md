@@ -49,9 +49,11 @@ Decided and built:
   rival in retreat; the screen says how the price comes about and why a rival refuses
 * [x] Gifts stay as they were: the fading gifts of the study changed nothing about buying with one sale in 26 weeks,
   and gifts alone would no longer have made a rival Favourable (an alliance asks for it)
+* [x] Kidnapping: two guards before a girl and three before the pride of the house, a house on its guard for 8
+  weeks after a break-in, 10 and 25 points of attitude for a girl taken, 30 for keeping her when the rival asks her
+  back
 
 Decided, not yet built:
-* [ ] Kidnapping: guards, an alarm after an attempt, and a player who refuses to give a girl back makes an enemy
 * [ ] Courting the free girls of a rival
 * [ ] The price of a rival's house counts its girls
 

@@ -24,6 +24,8 @@
 #include "screens/cScreenPrison.h"
 #include "screens/cScreenRivalGirls.h"
 #include "cRival.h"
+#include "cGangs.h"
+#include "cGangManager.hpp"
 #include "Poaching.h"
 #include "character/cGirlPool.h"
 #include "cGold.h"
@@ -480,6 +482,11 @@ TEST_CASE("rival girls: the player buys a slave from the screen, and sees why no
     rival.m_Character = diplomacy::ECharacter::CAUTIOUS;
     // a house sells a girl only if half of its rooms stay taken
     rival.m_Rooms = 20;
+    // two slaves and a free girl for what follows, whatever the dice made of its girls
+    REQUIRE(rival.m_Girls.num() >= 3);
+    rival.m_Girls.get_girl(0)->set_slave();
+    rival.m_Girls.get_girl(1)->set_slave();
+    rival.m_Girls.get_girl(2)->remove_status(STATUS_SLAVE);
     auto made = std::make_shared<cScreenRivalGirls>();
     made->SetHasHud(true);
     cScreenRivalGirls* screen = made.get();
@@ -506,6 +513,37 @@ TEST_CASE("rival girls: the player buys a slave from the screen, and sees why no
     screen->selection_change(free_girl);
     CHECK(buy->IsDisabled());
     CHECK_FALSE(offer->IsDisabled());
+
+    // a gang for her: the question says how many guards stand before her and what taking her costs
+    cUIWidget* gang_button = screen->GetWidget(screen->gang_id());
+    REQUIRE(gang_button);
+    CHECK(gang_button->IsDisabled());                       // no gang to send
+    auto men = std::make_unique<sGang>("Night Owls");
+    men->m_Num = 12;
+    g_Game->gang_manager().AddGang(std::move(men));
+    screen->selection_change(free_girl);
+    CHECK_FALSE(gang_button->IsDisabled());
+    ui.draw();
+    ui.click(gang_button->GetXPos() + gang_button->GetWidth() / 2, gang_button->GetYPos() + gang_button->GetHeight() / 2);
+    CHECK(ui.top() == "ModalWindow");
+    ui.save("rival_girls_gang_question", false);
+    ui.press(SDLK_UP);                                      // the last answer: "Cancel"
+    ui.press(SDLK_RETURN);
+    window_manager().UpdateCurrent();                       // the answered question closes
+    CHECK(ui.top() == "Rival Girls");
+    sGang& owls = *g_Game->gang_manager().GetPlayerGangs().front();
+    CHECK(owls.m_MissionID != MISS_CAPTURE_RIVAL_GIRL);
+    // the girl he looked at stays selected, so the next question is about her again
+    CHECK(screen->sheet_girl() == rival.m_Girls.get_girl(free_girl));
+    ui.click(gang_button->GetXPos() + gang_button->GetWidth() / 2, gang_button->GetYPos() + gang_button->GetHeight() / 2);
+    REQUIRE(ui.top() == "ModalWindow");
+    ui.press(SDLK_DOWN);                                    // the first answer: the gang
+    ui.press(SDLK_RETURN);
+    CHECK(owls.m_MissionID == MISS_CAPTURE_RIVAL_GIRL);
+    CHECK(owls.m_TargetGirl == rival.m_Girls.get_girl(free_girl)->GetID());
+    while (ui.top() != "Rival Girls") window_manager().Pop();
+    CHECK(screen->sheet_girl() == rival.m_Girls.get_girl(free_girl));
+    g_Game->gang_manager().SetMission(owls, MISS_GUARDING);
 
     // a slave: the price, and Buy
     screen->selection_change(slave);

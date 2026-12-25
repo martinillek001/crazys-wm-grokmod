@@ -324,14 +324,16 @@ TEST_CASE("poaching: the player's gang takes a girl from a rival's house") {
         CHECK(gang.m_MissionID == MISS_CAPTURE_RIVAL_GIRL);
         const int dungeon = g_Game->dungeon().GetNumGirls();
         const int attitude = rival.m_Attitude.tenths();
+        const int cost = poaching::capture_attitude(rival, girl);
+        CHECK(cost <= poaching::CAPTURED);
         CHECK(mission.run(gang));
         CHECK_FALSE(with_rival(rival, id));
         CHECK(g_Game->dungeon().GetNumGirls() == dungeon + 1);
         sDungeonGirl* prisoner = g_Game->dungeon().GetGirlByID(id);
         REQUIRE(prisoner);
         CHECK(prisoner->m_Girl->has_active_trait(traits::KIDNAPPED));
-        // a blow to the rival, as sabotage in its home district (a vengeful one twice as much)
-        CHECK(rival.m_Attitude.tenths() == attitude + 10 * poaching::CAPTURED);
+        // a blow to the rival (a vengeful one twice as much; the rules of a kidnapping: RivalKidnapTests.cpp)
+        CHECK(rival.m_Attitude.tenths() == attitude + 10 * cost);
         CHECK(rival.m_LastHitWeek == week());
         CHECK(rival.m_HitGirls);
         CHECK(rival.m_LostGirls == std::vector<std::uint64_t>{id});
@@ -490,14 +492,15 @@ TEST_CASE("poaching: a cautious rival buys back a girl it lost") {
         rivals_week();
         REQUIRE(rivals().buyback_pending());
         CHECK(rivals().buyback_text().find("wants " + name + " back") != std::string::npos);
-        CHECK(rivals().buyback_text().find("will take it badly") != std::string::npos);
+        // his men took her by force: keeping her is an insult
+        CHECK(rivals().buyback_text().find("will take it as an insult") != std::string::npos);
         const int attitude = rival.m_Attitude.tenths();
-        CHECK(rivals().buyback_answer(false) == rival.m_Name + " takes it badly. " + name +
+        CHECK(rivals().buyback_answer(false) == rival.m_Name + " takes it as an insult. " + name +
                                                 " is yours for good: it will not ask again.");
         CHECK(in_brothel(game, id));
         CHECK(rival.m_LostGirls.empty());
         // worse than before, and it does not ask again
-        CHECK(rival.m_Attitude.tenths() <= attitude + 10 * poaching::BUYBACK_REFUSED + 10);
+        CHECK(rival.m_Attitude.tenths() <= attitude + 10 * poaching::KEPT_CAPTIVE + 10);
         for (int w = 0; w < 3 * poaching::BUYBACK_WEEKS; ++w) {
             g_Game->advance_date();
             rivals_week();

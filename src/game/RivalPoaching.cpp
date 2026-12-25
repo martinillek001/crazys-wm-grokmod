@@ -115,7 +115,11 @@ std::shared_ptr<sGirl> cRivalManager::lose_to_player(cRival& rival, sGirl& girl,
     // a girl it sold it does not want back
     if (!remember) return taken;
     rival.m_LostGirls.push_back(taken->GetID());
-    if (rival.m_LostGirls.size() > MAX_LOST_GIRLS) rival.m_LostGirls.erase(rival.m_LostGirls.begin());
+    if (rival.m_LostGirls.size() > MAX_LOST_GIRLS) {
+        auto& forced = rival.m_TakenGirls;
+        forced.erase(std::remove(forced.begin(), forced.end(), rival.m_LostGirls.front()), forced.end());
+        rival.m_LostGirls.erase(rival.m_LostGirls.begin());
+    }
     return taken;
 }
 
@@ -196,12 +200,27 @@ std::string cRivalManager::make_offer(cRival& rival, sGirl& girl, int gold, cBui
 
 // --- the player's gang takes a girl ---
 
+void cRivalManager::break_in(cRival& rival)
+{
+    const int week = week_now();
+    auto& raids = rival.m_RaidWeeks;
+    raids.erase(std::remove_if(raids.begin(), raids.end(),
+                               [week](int raid) { return week - raid >= poaching::ALARM_WEEKS; }),
+                raids.end());
+    raids.push_back(week);
+}
+
 std::shared_ptr<sGirl> cRivalManager::girl_captured(cRival& rival, sGirl& girl)
 {
-    rival.m_Attitude.offend(poaching::CAPTURED, "the girls your men took", rival.is(diplomacy::ECharacter::VENGEFUL));
+    // while she is still its girl: the pride of the house costs more of its attitude
+    const int points = poaching::is_pride(rival, girl) ? poaching::CAPTURED_PRIDE : poaching::CAPTURED;
+    rival.m_Attitude.offend(points, "the girls your men took", rival.is(diplomacy::ECharacter::VENGEFUL));
     player_hit(rival, -1, "the girls your men took");
     rival.m_HitGirls = true;
-    return lose_to_player(rival, girl, true);
+    auto taken = lose_to_player(rival, girl, true);
+    // if it asks for her back and he keeps her, he keeps what he stole
+    if (taken) rival.m_TakenGirls.push_back(taken->GetID());
+    return taken;
 }
 
 // --- the rival takes girls from the player ---
@@ -334,9 +353,18 @@ std::string cRivalManager::buyback_text() const
     if (!buyback_pending()) return {};
     const sGirl* girl = held_girl(m_BuybackGirl);
     if (!girl) return {};
+    // a girl his men took: keeping her makes an enemy
+    bool forced = false;
+    for (auto& rival : m_Rivals) {
+        if (rival->m_Name != m_BuybackRival) continue;
+        const auto& ids = rival->m_TakenGirls;
+        forced = std::find(ids.begin(), ids.end(), m_BuybackGirl) != ids.end();
+    }
+    const int points = forced ? poaching::KEPT_CAPTIVE : poaching::BUYBACK_REFUSED;
     return m_BuybackRival + " sends word: it wants " + girl->FullName() + " back, and offers " +
            std::to_string(m_BuybackPrice) + " gold for her. She is in " + where_is(*girl) + " now. If you keep her, " +
-           m_BuybackRival + " will take it badly, and she is yours for good: it will not ask again.";
+           m_BuybackRival + (forced ? " will take it as an insult, for your men took her by force" : " will take it badly") +
+           " (its attitude falls by " + std::to_string(-points) + "), and she is yours for good: it will not ask again.";
 }
 
 std::string cRivalManager::buyback_answer(bool sell)
@@ -354,11 +382,16 @@ std::string cRivalManager::buyback_answer(bool sell)
     // either way it does not ask for her again
     auto& lost = rival->m_LostGirls;
     lost.erase(std::remove(lost.begin(), lost.end(), id), lost.end());
+    auto& taken = rival->m_TakenGirls;
+    const bool forced = std::find(taken.begin(), taken.end(), id) != taken.end();
+    taken.erase(std::remove(taken.begin(), taken.end(), id), taken.end());
     const std::string name = girl->FullName();
     if (!sell) {
-        // she stays for good, and the rival holds it against the player
-        rival->m_Attitude.change(poaching::BUYBACK_REFUSED, "you kept its girl");
-        const std::string text = rival_name + " takes it badly. " + name + " is yours for good: it will not ask again.";
+        // she stays for good, and the rival holds it against the player: much more if his men took her by force
+        rival->m_Attitude.change(forced ? poaching::KEPT_CAPTIVE : poaching::BUYBACK_REFUSED,
+                                 forced ? "you kept the girl your men took" : "you kept its girl");
+        const std::string text = rival_name + (forced ? " takes it as an insult. " : " takes it badly. ") + name +
+                                 " is yours for good: it will not ask again.";
         AddMessage("You kept " + name + ". " + text);
         return text;
     }

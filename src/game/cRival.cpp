@@ -917,6 +917,17 @@ tinyxml2::XMLElement& cRivalManager::SaveRivalsXML(tinyxml2::XMLElement& elRoot)
             for (std::uint64_t id : current->m_LostGirls) ids += (ids.empty() ? "" : " ") + std::to_string(id);
             elRival.SetAttribute("LostGirls", ids.c_str());
         }
+        // the study of 25 December: which of them his gangs took, and the weeks of their break-ins
+        if (!current->m_TakenGirls.empty()) {
+            std::string ids;
+            for (std::uint64_t id : current->m_TakenGirls) ids += (ids.empty() ? "" : " ") + std::to_string(id);
+            elRival.SetAttribute("TakenGirls", ids.c_str());
+        }
+        if (!current->m_RaidWeeks.empty()) {
+            std::string weeks;
+            for (int week : current->m_RaidWeeks) weeks += (weeks.empty() ? "" : " ") + std::to_string(week);
+            elRival.SetAttribute("RaidWeeks", weeks.c_str());
+        }
         if (current->m_BuybackWeek >= 0) elRival.SetAttribute("BuybackWeek", current->m_BuybackWeek);
         // stage 5d: the church's standing with it
         if (current->m_ChurchTenths != 0) elRival.SetAttribute("Church", current->m_ChurchTenths);
@@ -1003,6 +1014,17 @@ bool cRivalManager::LoadRivalsXML(const tinyxml2::XMLElement* pRivalManager)
                 std::istringstream in(ids);
                 std::uint64_t id = 0;
                 while (in >> id) current->m_LostGirls.push_back(id);
+            }
+            // the study of 25 December; a save from before knows neither
+            if (const char* ids = pRival->Attribute("TakenGirls")) {
+                std::istringstream in(ids);
+                std::uint64_t id = 0;
+                while (in >> id) current->m_TakenGirls.push_back(id);
+            }
+            if (const char* weeks = pRival->Attribute("RaidWeeks")) {
+                std::istringstream in(weeks);
+                int week = 0;
+                while (in >> week) current->m_RaidWeeks.push_back(week);
             }
             current->m_BuybackWeek = pRival->IntAttribute("BuybackWeek", -1);
             // stage 5d: an older save: the church starts at neutral with each rival

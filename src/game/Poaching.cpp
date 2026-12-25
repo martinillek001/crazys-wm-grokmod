@@ -15,7 +15,9 @@
 
 #include "Poaching.h"
 #include <algorithm>
+#include <functional>
 #include <limits>
+#include <vector>
 #include "IGame.h"
 #include "RivalGirls.h"
 #include "cRival.h"
@@ -169,6 +171,52 @@ std::string price_text(const cRival& rival, sGirl& girl) {
                                   : " An ally pays no more for the pride of its house.";
     }
     text += " Its attitude falls by " + std::to_string(-sale_attitude(rival, girl)) + ".";
+    return text;
+}
+
+int alarm(const cRival& rival) {
+    const int week = week_now();
+    int recent = 0;
+    for (int raid : rival.m_RaidWeeks) {
+        if (week - raid < ALARM_WEEKS) ++recent;
+    }
+    return std::min(ALARM_MAX, recent);
+}
+
+int alarm_weeks(const cRival& rival) {
+    // the weeks left of each break-in it remembers, the newest first: it has as many more guards as now until the
+    // last of those that count is forgotten
+    const int week = week_now();
+    std::vector<int> left;
+    for (int raid : rival.m_RaidWeeks) {
+        if (week - raid < ALARM_WEEKS) left.push_back(ALARM_WEEKS - (week - raid));
+    }
+    if (left.empty()) return 0;
+    std::sort(left.begin(), left.end(), std::greater<int>());
+    return left[std::min<std::size_t>(ALARM_MAX, left.size()) - 1];
+}
+
+int guards(const cRival& rival, const sGirl& girl) {
+    return (is_pride(rival, girl) ? GUARDS_PRIDE : GUARDS) + alarm(rival);
+}
+
+int capture_attitude(const cRival& rival, const sGirl& girl) {
+    const int points = is_pride(rival, girl) ? CAPTURED_PRIDE : CAPTURED;
+    return rival.is(diplomacy::ECharacter::VENGEFUL) ? points * diplomacy::VENGEFUL_FACTOR : points;
+}
+
+std::string guards_text(const cRival& rival, const sGirl& girl) {
+    std::string text = std::to_string(guards(rival, girl)) + " guards stand before her: " + std::to_string(GUARDS) +
+                       " for any girl";
+    if (is_pride(rival, girl)) {
+        text += ", " + std::to_string(GUARDS_PRIDE - GUARDS) + " more for the pride of its house";
+    }
+    if (const int more = alarm(rival)) {
+        const int weeks = alarm_weeks(rival);
+        text += ", " + std::to_string(more) + " more for " + std::to_string(weeks) + (weeks == 1 ? " week" : " weeks") +
+                ", for the house is on its guard";
+    }
+    text += ". Taking her costs you " + std::to_string(-capture_attitude(rival, girl)) + " of its attitude.";
     return text;
 }
 

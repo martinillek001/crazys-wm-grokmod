@@ -5,6 +5,75 @@ Velvet Crown builds are converted when they are loaded.
 
 Implemented by Whoremaster (PRs #1-#5).
 
+## Kidnapping a girl of a rival
+Martin's decision after the study of how the player gets girls from the rivals (25 December): guards, an alarm after
+a break-in, and a player who keeps a girl his men took makes an enemy. Before, one gang of guards stood before any
+girl of a rival, a beaten gang tried again every week by itself, and a girl taken cost the player 6 points of the
+rival's attitude: a player with a gang of skill 55 took 30 girls in two years, all of them from the three best of a
+house. With the rules below he takes 6.
+
+* **Guards.** Two gangs of guards stand before a girl of a rival, three before the pride of its house (its three best
+  girls, if they are of grade C or better: the same girls that cost twice as much to buy). The player's gang must beat
+  them all in one week, one after another.
+* **The alarm.** A break-in puts the house on its guard for 8 weeks, whether the gang took the girl or not: one more
+  guard stands before every girl, two more after two break-ins. So at most five guards stand before the pride of a
+  house.
+* **A beaten gang comes home** and goes back to guarding (before: it tried again each week until the player called
+  it off). The player sends it again himself, and sees how many guards wait for it.
+* **A girl taken costs the player 10 points of the rival's attitude, 25 for the pride of its house**, twice that with
+  a vengeful rival (before: 6, and 12 with a vengeful one). A break-in that fails costs no attitude. The rest stays:
+  the rival wants revenge, and the town guard counts a kidnapping.
+* **Keeping a girl his men took costs 30 points.** A cautious rival still asks to buy a lost girl back at her market
+  price. If the player keeps a girl who came to him by herself, the rival's attitude falls by 5, as before. If he
+  keeps a girl his gang took by force, it falls by 30: with the 10 or 25 points of the break-in the rival is hostile.
+  The question says which of the two it is.
+* **The player sees it before he sends a gang.** The question of the Gang button says how many guards stand before
+  the girl and why ("5 guards stand before her: 2 for any girl, 1 more for the pride of its house, 2 more for 6 weeks,
+  for the house is on its guard. Taking her costs you 25 of its attitude."). The report of the week says how many
+  guards the gang beat and how many stand before her now.
+* On the screen of a rival's girls the girl the player looked at stays selected after a question (before, the list
+  went back to its first girl, also after Cancel).
+* A save from before loads: no house is on its guard, and a girl lost before is asked back at the old 5 points.
+* In the code: `poaching::guards`, `alarm`, `capture_attitude`, `guards_text`, `KEPT_CAPTIVE` (`Poaching.h`),
+  `cRivalManager::break_in`, `cRival::m_RaidWeeks`, `m_TakenGirls`, `cMissionCaptureRivalGirl`.
+
+### Measured
+The player, whole games of two years each, median gold against a player who leaves the rivals alone. The kidnapper
+trains one gang to the skill of the table and then sends it for the best girl it can reach, week after week, and sends
+gifts when a rival turns hostile. He does not spare a rival's attitude: a player who does takes fewer girls.
+
+| | games | break-ins | girls taken, all the pride of a house | asked back | gold after two years |
+|---|---|---|---|---|---|
+| before these rules: leaves the rivals alone | 48 | | | | 1.83 million |
+| before these rules: gang of skill 55, keeps the girls | 48 | 33.9 | 30.4 | 8.5 | 1.77 million, 97 % |
+| before these rules: sells them back when asked | 48 | 37.9 | 25.4 | 10.2 | 1.71 million, 93 % |
+| leaves the rivals alone | 96 | | | | 1.88 million |
+| gang of skill 55, keeps the girls | 96 | 44.8 | 6.3 | 2.1 | 1.80 million, 96 % |
+| gang of skill 55, sells them back when asked | 96 | 46.4 | 4.1 | 2.2 | 1.75 million, 93 % |
+| gang of skill 75, keeps the girls | 48 | 28.6 | 14.1 | 3.9 | 1.70 million, 90 % |
+| gang of skill 95, keeps the girls | 48 | 2.5 | 2.0 | 0.4 | 1.85 million, 98 % |
+
+The study measured its own proposal, in a copy of the rules outside the game, at 6.9 girls and 95 % for the player
+who keeps the girls, and 4.8 girls and 95 % for the one who sells them back. Of the 6.3 girls 2.9 are of grade B and
+3.3 of grade A. A gang of skill 75 takes more, and the player pays for it: his rivals are hostile in 59 of their 416
+weeks (30 with skill 55), their gangs come for revenge twice as often, and he ends with a tenth less gold. Training a
+gang to 95 takes most of the two years. Two runs of the same games differ by 2 to 3 % of the gold: the player who
+leaves the rivals alone is the same in both halves of the table.
+
+How often a gang of 15 men gets through, 1000 break-ins for each number (`rival kidnapping measurement`):
+
+| skill of the gang | 2 guards | 3 guards | 4 guards | 5 guards |
+|---|---|---|---|---|
+| 40 | 44 % | 29 % | 18 % | 11 % |
+| 55 | 67 % | 56 % | 43 % | 37 % |
+| 70 | 87 % | 80 % | 72 % | 70 % |
+| 85 | 95 % | 92 % | 88 % | 87 % |
+| 100 | 97 % | 96 % | 94 % | 93 % |
+
+These are the guards of a rival of power 30. Against a rival of power 60 a gang of skill 55 gets through 3 guards in
+32 % of the break-ins and through 5 in 15 %, a gang of skill 85 in 82 % and 71 %. A gang that wins loses less than one
+man. The guards stop a middling gang; a trained one they slow down, and what holds it back is the rival's attitude.
+
 ## Buying a girl from a rival
 Martin's decisions after the study of how the player gets girls from the rivals (25 December): the rules of a
 purchase, and a slower pace for the rivals' girls. Before, a rival sold any slave for one and a half times her market

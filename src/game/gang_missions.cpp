@@ -30,6 +30,7 @@
 #include "Districts.h"
 #include "character/sGirl.h"
 #include "cRival.h"
+#include "Poaching.h"
 #include "character/cPlayer.h"
 #include "cInventory.h"
 #include "buildings/cDungeon.h"
@@ -579,15 +580,31 @@ bool cMissionCaptureRivalGirl::execute_mission(sGang& gang, std::stringstream& s
     if (!girl) return give_up(name + " is no longer where she was.");
     if (cRivalManager::spared(*rival)) return give_up("You gave " + rival->m_Name + " your word.");
 
-    // the guard of the house defends her
-    sGang guard = gang_manager().GetTempGang(rival->m_Power);
-    guard.give_potions(10);
-    ss << "Your men break into " << rival->m_BrothelName << " for " << name << ".\n";
-    if (GangBrawl(gang, guard) != EFightResult::VICTORY)
+    // her guards defend her (the study of 25 December): two, three for the pride of the house, and more in a house
+    // that is on its guard after a break-in. The gang must beat them one after another.
+    const int guards = poaching::guards(*rival, *girl);
+    const bool on_guard = poaching::alarm(*rival) > 0;
+    g_Game->rivals().break_in(*rival);
+    ss << "Your men break into " << rival->m_BrothelName << " for " << name << ". " << guards
+       << " guards stand before her" << (on_guard ? ", for the house is on its guard" : "") << ".\n";
+    for (int beaten = 0; beaten < guards; ++beaten)
     {
+        sGang guard = gang_manager().GetTempGang(rival->m_Power);
+        guard.give_potions(10);
+        if (GangBrawl(gang, guard) == EFightResult::VICTORY) continue;
+        // beaten: the gang goes home, and the house stays on its guard
+        if (beaten == 0) ss << "The first of them drives your men off. ";
+        else ss << "They beat " << beaten << " of them, and the next drives them off. ";
+        ss << rival->m_BrothelName
+           << " is on its guard for the next " << poaching::ALARM_WEEKS << " weeks: " << poaching::guards(*rival, *girl)
+           << " guards stand before " << name << " now.";
+        gang.m_MissionID = MISS_GUARDING;
+        gang.m_TargetGirl = 0;
+        gang.m_TargetLot.clear();
+        gang.m_TargetName.clear();
         if (gang.m_Num > 0)
         {
-            ss << "The guard of the house drives them off. They will try again next week.";
+            ss << " Your men go back to guarding.";
             gang.AddMessage(ss.str(), EVENT_DANGER);
         }
         return false;
@@ -605,7 +622,7 @@ bool cMissionCaptureRivalGirl::execute_mission(sGang& gang, std::stringstream& s
                       EImageBaseType::PROFILE, EVENT_GANG);
     g_Game->dungeon().AddGirl(std::move(taken), DUNGEON_GIRLKIDNAPPED);
     gang.BoostSkill(SKILL_COMBAT, 1);
-    ss << "They beat the guard and take " << name << " to your dungeon. " << rival->m_Name << " will want revenge.";
+    ss << "They beat her guards and take " << name << " to your dungeon. " << rival->m_Name << " will want revenge.";
     gang.m_MissionID = MISS_GUARDING;
     gang.m_TargetGirl = 0;
     gang.m_TargetLot.clear();
