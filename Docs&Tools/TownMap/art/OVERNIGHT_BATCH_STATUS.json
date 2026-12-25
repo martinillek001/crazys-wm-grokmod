@@ -13520,10 +13520,10 @@
         "critique": "Check modular joints and shadow overlaps at map assembly. Keep the approved LOT-B gate."
       },
       "v02": {
-        "source": null,
-        "render": null,
-        "blend": null,
-        "changes": null
+        "source": "fortifications/bridge02/build.py",
+        "render": "fortifications/bridge02/Most.png",
+        "blend": "fortifications/bridge02/D4.blend",
+        "changes": "D4 only. Replaced the old span in the review scene with water under nine arches, two paved approaches and a quay passage."
       },
       "validation": "fortifications/v01/validation.json",
       "source_commit": "7e766d42ab47f6d722cab848709bddf2c3806c21",
@@ -13532,11 +13532,15 @@
       "expires_at": "2026-12-31T23:00:32Z",
       "archive": "fortifications/v01",
       "limitations": [
-        "16-sample previews only. No live placement. D2 is decorative only. D4 requires bank elevation work. D5 has no assigned location."
+        "16-sample previews only. No live placement. D2 is decorative only. D5 has no assigned location."
       ],
-      "next_action": "Review D1 through D5 before production.",
+      "next_action": "Review bridge approaches and confirm DEC-D designs before production.",
       "panel_record": "fortifications/v01/panels.json",
-      "artifacts": "fortifications/v01/run.json"
+      "artifacts": "fortifications/v01/run.json",
+      "bridge_review": {
+        "validation": "fortifications/bridge02/validation.json",
+        "status": "PENDING_OWNER_REVIEW"
+      }
     },
     {
       "id": "DEC-E1",

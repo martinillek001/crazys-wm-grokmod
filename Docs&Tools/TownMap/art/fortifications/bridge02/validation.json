@@ -1,0 +1,29 @@
+{
+  "water_checked_at_x": [
+    107,
+    113,
+    119,
+    125,
+    131,
+    137,
+    143,
+    149,
+    155
+  ],
+  "quay_clear_at_m": 2.1,
+  "ramps": [
+    {
+      "start": 78,
+      "end": 104,
+      "road_delta_m": 0.0143,
+      "deck_delta_m": 0.0008
+    },
+    {
+      "start": 184,
+      "end": 158,
+      "road_delta_m": 0.0068,
+      "deck_delta_m": 0.0008
+    }
+  ],
+  "scene_sha256": "6b560ad574e64d2728a9851ddc9d60f6369eef08be0ed009a6b2d9f4ac58adad"
+}
