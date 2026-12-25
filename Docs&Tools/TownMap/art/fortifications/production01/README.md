@@ -1,6 +1,6 @@
 # DEC-D · Fortifications production 01
 
-The owner approved D1–D5 and the revised bridge at 2eaa5a3. These production renders await separate review. [Run 51754586847](https://github.com/martinillek001/crazys-wm-grokmod/actions/runs/51754586847) rendered the saved designs with Blender 4.5.17 LTS and 64 fixed Cycles samples. See run.json for the source revision and archive digests.
+The owner approved D1–D5 and the revised bridge at 2eaa5a3. The owner approved all five production renders and the revised crossing from 6b05dad on 2026-12-25. Saved scene metadata reflects the export stage. [Run 51754586847](https://github.com/martinillek001/crazys-wm-grokmod/actions/runs/51754586847) rendered the saved designs with Blender 4.5.17 LTS and 64 fixed Cycles samples. See run.json for the source revision and archive digests.
 
 | ID | Scene |
 |---|---|

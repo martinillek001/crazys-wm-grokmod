@@ -2,7 +2,7 @@
 
 [Open the model catalog and download the artwork](assets/README.md)
 
-- [DEC-D · fortifications and complete crossing, production review](fortifications/production01)
+- [DEC-D · fortifications and complete crossing, production approved](fortifications/production01)
 - [D4 · revised bridge, approaches and quay passage approved](fortifications/bridge02)
 - [DEC-D · fortification designs D1–D5 approved](fortifications/v01)
 - [DEC-C · harbour production renders approved](harbour/production01)
