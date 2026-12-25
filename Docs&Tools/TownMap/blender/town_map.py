@@ -18,19 +18,19 @@ from mathutils import Vector
 # ------------------------------------------------------------------ layout (world metres; front of every lot faces -y)
 # Stage 6a: the town of five districts, about three times the area of the old one, with houses only inside the walls.
 # Every rival brothel stands in its own district (Rose Street is the player's own street), the temple stands on the
-# market square, the workshop and the school have lots of their own, the player's house is in Upper Town, and the
+# market square, the workshop and the school have lots of their own, the player's house is next to the Golden Rose, and the
 # Harbour lies between the town and the river. Stage 6b: the town sells no brothels (since stage 2a), so the two further
 # brothel lots of Rose Street are gone (Martin's decision of 22 December); the player wins more brothels from the rivals.
 LOTS = {
-    # Rose Street: the Golden Rose and the clinic, among the houses of the pleasure quarter
+    # Rose Street: the Golden Rose, the player's house beside it and the clinic, among the houses of the pleasure quarter
     "golden_rose": (-80.0, 79.8),
     "clinic": (-75.0, 39.0),
-    # Upper Town: the town hall, the theatre, the school, the player's house and the Noble Salon of a rival
+    "player_house": (-60.0, 81.5),
+    # Upper Town: the town hall, the theatre, the school and the Noble Salon of a rival
     "town_hall": (22.0, 38.5),
     "studio": (70.0, 39.5),
     "brothel_5": (20.0, 79.8),
     "school": (60.0, 80.0),
-    "player_house": (85.0, 81.5),
     # Market: the temple and the bank on the square, the casino, the shop and the Townhouse of a rival
     "temple": (33.0, 3.0),
     "bank": (16.0, 3.0),

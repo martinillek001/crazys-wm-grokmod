@@ -32,8 +32,8 @@ of the old town (walls of 200 × 210 m), with houses only inside the walls:
 
 | District | Lots | Houses |
 |---|---|---|
-| Rose Street | the Golden Rose and the clinic; stage 6b: the two further brothel lots (`brothel_6`, `brothel_7`) are gone, as the town sells no brothels (Martin's decision of 22 December), and houses stand there | rose plaster, dense |
-| Upper Town | the town hall, the theatre (`studio`), the school, the player's house, the Noble Salon of a rival (`brothel_5`) | white villas, gardens and trees |
+| Rose Street | the Golden Rose, the player's house beside it and the clinic; stage 6b: the two further brothel lots (`brothel_6`, `brothel_7`) are gone, as the town sells no brothels (Martin's decision of 22 December), and houses stand there | rose plaster, dense |
+| Upper Town | the town hall, the theatre (`studio`), the school, the Noble Salon of a rival (`brothel_5`) | white villas, gardens and trees |
 | Market | the temple and the bank on the north side of the square, the casino (`centre`), the shop, the Townhouse of a rival (`brothel_4`) | mixed, dense |
 | Lower Town | the city gate, the prison, the arena, the workshop, the dive of a rival (`brothel_2`) | wooden shacks, densest |
 | Harbour | the widest district, from the street behind the temple and the arena to the quay, where the east wall opens onto the river; the slave market and the Harbour Dive of a rival (`brothel_3`) | warehouses first, shacks |
