@@ -5,6 +5,69 @@ Velvet Crown builds are converted when they are loaded.
 
 Implemented by Whoremaster (PRs #1-#5).
 
+## The rivals' girls work and get better
+Martin's decisions after the study of how the player gets girls from the rivals (25 December). This is the part about
+the rivals' houses; the prices and the other rules of taking a girl from a rival come after it.
+
+* **A rival's girl has a job**: the whore of its brothel. Each week she works its two shifts by the rules of the
+  player's whore. Of the customers she can take, six of ten come to her: as many as the player's whores had in the
+  games of the study. A customer asks for an act by the odds of the player's customers and teaches her what he teaches
+  a girl of the player: the skill of the act, some service and experience. How happy he leaves makes her known. Each
+  shift she practises the act she did most, her constitution and her confidence, and the job may give her its traits.
+  Her experience brings her levels, the work becomes a habit (her obedience), and a skill near its cap may slip. A
+  virgin does not stay one.
+* **So the rivals' houses get better, and their girls dearer.** A girl of a dive goes from grade D to grade A in two
+  years, and the market pays seven times as much for her. Before, a rival's girl never changed.
+* **Left out** of her week: her health, her tiredness and her mood, pregnancy, diseases, and the customers' money. What
+  she earns the rival is still the formula of stage 5b, with her performance of the week.
+* **A new rival starts with half the girls**: 6 in a dive, 9 in a townhouse and 12 in a salon (before: 12, 18 and 25).
+  Its rooms stay, and it fills them within a year, with the girls it buys at the slave market and the ones its gangs
+  bring. A save keeps the girls its rivals have; they start to work in its first week.
+* **Buying from a rival** keeps its rules (a slave for 150 % of her market price), and the rivals have better girls
+  to sell. So a player who buys from them buys more until the new prices come: see the last table.
+* In the code: `rival_girls::work_week`. The rules it shares with the player's girls moved out of their places without a
+  change (`cGirls::customer_teaches`, `service_happiness`, `fame_from_customer`, `EndDayGirls` for a girl without a
+  building, `sCustomer::wishes`, `cJobGains::gain_traits` for a girl without a shift).
+* The test of the school has dice of its own: what five students learn in a week fell below its bound by chance, in 7
+  of 300 weeks, whenever the tests before it changed.
+
+### Measured
+One girl of a rival's dive, the mean of 60 (the test `rival girls' work measurement`). The girls of the player in the
+games of the study, bought in the first ten weeks, are in brackets.
+
+| week | 0 | 10 | 26 | 52 | 104 |
+|---|---|---|---|---|---|
+| performance as a whore | 92 | 113 (117) | 138 (139) | 169 (175) | 199 (203) |
+| the mean of her ten sex skills | 17 | 30 (25) | 47 (37) | 66 (61) | 90 (86) |
+| level | 0 | 1.9 (0.6) | 3.9 (2.7) | 6.3 (5.4) | 9.4 (8.6) |
+| fame | 0 | 58 (20) | 100 (89) | 100 (100) | 100 (100) |
+| obedience | 27 | 39 | 53 | 67 | 81 |
+| market price | 845 | 1 536 (1 370) | 2 422 (2 780) | 3 719 (4 770) | 5 892 (6 650) |
+| customers a week | | 5.2 (5) | 6.2 | 6.8 (7) | 7.0 (7) |
+
+The four rivals of a new game over two years, the mean of 8 games in which the player leaves them alone (before the
+change in brackets).
+
+| week | 0 | 13 | 26 | 52 | 104 |
+|---|---|---|---|---|---|
+| girls of a rival | 8.2 (16.8) | 14.0 (20.6) | 21.0 (26.4) | 28.2 (30.2) | 31.3 (30.3) |
+| of them grade C, % | 52 (50) | 64 (57) | 52 (56) | 25 (69) | 6 (90) |
+| grade B, % | 4 (4) | 20 (5) | 32 (5) | 52 (6) | 24 (8) |
+| grade A, % | 0 (0) | 1 (0) | 5 (0) | 22 (0) | 68 (0) |
+| market price of a girl | 903 | 1 575 | 1 990 | 2 866 | 4 601 |
+| its girls earn a week, above their rooms | 145 (289) | 521 (492) | 916 (670) | 1 958 (892) | 3 276 (1 134) |
+| its gold | 15 250 | 15 200 (16 400) | 19 800 (19 600) | 28 400 (22 000) | 32 900 (19 100) |
+
+No rival was in trouble at any of these weeks. The player's own house has 38 % of grade C, 33 % of B and 26 % of A after
+two years: he keeps buying new girls, a full house of a rival keeps the ones it has.
+
+The player, 48 games of two years, median gold (before the change in brackets).
+
+| | girls bought from rivals | of them from the best three of a house | gold after two years |
+|---|---|---|---|
+| leaves the rivals alone | | | 1.83 million (1.80) |
+| buys from them at today's prices | 80.5 (45.7) | 36.5 (31.9) | 2.15 million, 118 % (117 %) |
+
 ## The redrawn town
 * The town map has new art: the ground, the walls, the bridge, the harbour, every building, its auras and the houses.
   Streets, districts and lots stay where they were, but for one:

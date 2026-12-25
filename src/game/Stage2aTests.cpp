@@ -342,6 +342,9 @@ namespace {
 }
 
 TEST_CASE("the school: a teacher teaches four students up to her own value; without one a tutor comes for 25 gold") {
+    // its own dice: what five students learn in a week is a matter of chance (below 10 points in 7 of 300 weeks), so
+    // the test must not depend on the tests that ran before it
+    g_Dice.seed(21u);
     test_game::sHeadlessGame game;
     auto& school = add_building<sSchool>("Test School");
     g_Game->gold().misc_credit(10000);
