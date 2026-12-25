@@ -906,6 +906,7 @@ tinyxml2::XMLElement& cRivalManager::SaveRivalsXML(tinyxml2::XMLElement& elRoot)
         // stage 5c: girls changing hands
         if (current->m_HitGirls) elRival.SetAttribute("HitGirls", true);
         if (current->m_OfferWeek >= 0) elRival.SetAttribute("OfferWeek", current->m_OfferWeek);
+        if (current->m_SoldWeek >= 0) elRival.SetAttribute("SoldWeek", current->m_SoldWeek);
         if (current->m_PoachWeek >= 0) elRival.SetAttribute("PoachWeek", current->m_PoachWeek);
         if (current->m_PoachGirl != 0) {
             elRival.SetAttribute("PoachGirl", current->m_PoachGirl);
@@ -994,6 +995,7 @@ bool cRivalManager::LoadRivalsXML(const tinyxml2::XMLElement* pRivalManager)
             // stage 5c: girls changing hands (an older save has none of it)
             current->m_HitGirls = pRival->BoolAttribute("HitGirls", false);
             current->m_OfferWeek = pRival->IntAttribute("OfferWeek", -1);
+            current->m_SoldWeek = pRival->IntAttribute("SoldWeek", -1);
             current->m_PoachWeek = pRival->IntAttribute("PoachWeek", -1);
             current->m_PoachGirl = pRival->Unsigned64Attribute("PoachGirl", 0);
             current->m_PoachHouse = pRival->IntAttribute("PoachHouse", 0);
@@ -1391,8 +1393,7 @@ void cRivalManager::stance_week(cRival& rival)
             break;
         case diplomacy::EStance::RETREAT:
             AddMessage(rival.m_Name + " has lost too many men and pulls the rest back to guard " +
-                       rival.m_BrothelName + ". It needs gold, and sells you its slaves at their market price: see its "
-                       "girls on the town map.", EVENT_GOODNEWS);
+                       rival.m_BrothelName + ". Its gangs attack nobody for now.", EVENT_GOODNEWS);
             break;
         default:
             if (before == diplomacy::EStance::REVENGE) {

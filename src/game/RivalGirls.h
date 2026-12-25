@@ -35,9 +35,10 @@ class cGirlPool;
  * does not earn her room, and takes a better class only if its girls earn more there (see cRivalManager).
  *
  * The study of 25 December (Martin's decision): a rival's girl has a job, the whore of its brothel, and the work makes
- * her better as it makes a girl of the player better (`work_week`). So a rival's house grows better with the weeks,
- * and its girls dearer: their grade, their fame and their obedience are what the market pays for. What she earns the
- * rival still comes from the formula above, with her performance of the week.
+ * her better by the rules that make a girl of the player better (`work_week`), with fewer customers
+ * (CUSTOMERS_PERCENT). So a rival's house grows better with the weeks, and its girls dearer: their grade, their fame
+ * and their obedience are what the market pays for. What she earns the rival still comes from the formula above, with
+ * her performance of the week.
  */
 namespace rival_girls {
     /// What a whore earns a week at grade C (the `Income Base` of Whore.xml).
@@ -64,9 +65,12 @@ namespace rival_girls {
     /// The shifts of her week, as in the player's houses: the day and the night.
     constexpr int SHIFTS = 2;
     /// Of the customers she can take in a shift (`cGirls::customers_per_shift`), each comes to her with this chance.
-    /// The player's whores served 57 to 60 % of theirs over two years of the study's games: they rest, they fall ill
-    /// and the house is not always full.
-    constexpr int CUSTOMERS_PERCENT = 60;
+    /// It sets the pace at which the rivals' girls get better. The player's whores served 57 to 60 % of theirs over
+    /// two years of the study's games; with 60 a rival's girl kept their pace, and two thirds of the rivals' girls
+    /// were of grade A after two years, for a full house of a rival keeps its girls while the player keeps buying new
+    /// ones. Martin, 25 December: slower. With 20 the houses of the rivals are as good as the player's after two
+    /// years (the mean grade of their girls; measured with 15, 20, 30, 40 and 60).
+    constexpr int CUSTOMERS_PERCENT = 20;
 
     /// Her performance as a whore, rested and healthy.
     double performance(const sGirl& girl);

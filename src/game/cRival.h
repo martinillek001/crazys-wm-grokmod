@@ -128,6 +128,7 @@ public:
     // stage 5c: girls change hands (Poaching.h)
     bool m_HitGirls = false;            ///< the player's last blow took one of its girls: its revenge takes his slaves
     int m_OfferWeek = -1;               ///< the week of the player's last offer to one of its girls
+    int m_SoldWeek = -1;                ///< the week it last sold the player a girl (poaching::SALE_PAUSE_WEEKS)
     std::uint64_t m_PoachGirl = 0;      ///< the player's girl it made an offer to; she decides at the end of next week
     int m_PoachWeek = -1;               ///< the week of its last offer to a girl of the player
     int m_PoachHouse = 0;               ///< what the player took of that girl's earnings when the offer came

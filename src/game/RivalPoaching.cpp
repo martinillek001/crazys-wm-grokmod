@@ -140,13 +140,17 @@ std::string cRivalManager::buy_girl(cRival& rival, sGirl& girl, cBuilding& targe
 {
     if (!why_not_buy_girl(rival, girl, &target).empty()) return {};
     const int price = poaching::sale_price(rival, girl);
+    // while she is still its girl: the pride of the house costs more of its attitude
+    const int attitude = poaching::sale_attitude(rival, girl);
     const std::string name = girl.FullName();
     g_Game->gold().slave_cost((double)price);
     rival.m_Gold += price;
-    rival.m_Attitude.change(poaching::BOUGHT, "your purchases of its girls");
+    rival.m_Attitude.change(attitude, "your purchases of its girls");
+    rival.m_SoldWeek = (int)g_Game->get_weeks_played();
     place_with_player(lose_to_player(rival, girl, false), target);
     return "You bought " + name + " from " + rival.m_Name + " for " + std::to_string(price) + " gold. She is in " +
-           target.name() + " now.";
+           target.name() + " now. " + rival.m_Name + " sells you the next girl in " +
+           std::to_string(poaching::SALE_PAUSE_WEEKS) + " weeks.";
 }
 
 // --- the player's offer to a free girl ---

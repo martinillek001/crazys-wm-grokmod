@@ -78,8 +78,9 @@ void cScreenRivalGirls::init(bool back)
         sGirl* girl = owner->m_Girls.get_girl(i);
         const int grade = rival_girls::grade(*girl);
         const int earns = rival_girls::weekly_income(*girl, owner->m_Class);
-        // stage 5c: what it asks for a slave ("-": it does not sell her, or she is free)
-        const int price = poaching::sale_price(*owner, *girl);
+        // stage 5c: what it asks for a slave ("-": she is free, or it sells him nothing). The price also shows in
+        // the weeks in which the rival sells him no girl yet, so he can plan.
+        const int price = poaching::asking_price(*owner, *girl);
         AddToListBox(m_GirlList_id, i, std::vector<FormattedCellData>{
                 mk_text(girl->FullName()),
                 FormattedCellData{grade, establishment::grade_letter(grade)},
@@ -125,8 +126,14 @@ std::string cScreenRivalGirls::deal_text() const
     auto& rivals = g_Game->rivals();
     if (girl->is_slave()) {
         const std::string why = rivals.why_not_buy_girl(*owner, *girl, target());
-        if (!why.empty()) return why;
-        return owner->m_Name + " asks " + gold(poaching::sale_price(*owner, *girl)) + " for her.";
+        const int price = poaching::asking_price(*owner, *girl);
+        if (!why.empty()) {
+            // in the pause between two sales he still sees what she would cost him
+            if (price > 0 && poaching::weeks_to_next_sale(*owner) > 0 && why == poaching::why_not_sell(*owner, *girl))
+                return why + " It would ask " + gold(price) + " for her today.";
+            return why;
+        }
+        return owner->m_Name + " asks " + gold(price) + " for her: " + poaching::price_text(*owner, *girl);
     }
     const std::string why = rivals.why_not_offer(*owner, *girl, 0, target());
     if (!why.empty()) return why;

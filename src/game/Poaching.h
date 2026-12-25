@@ -25,7 +25,9 @@ class cRival;
 /*!
  * \brief Stage 5c: girls change hands between the player and the rivals, both ways.
  * \details Three ways lead to a rival's girl, and each fits another girl:
- *  - a slave is bought: the rival sells her for more than her market price, the more the less it likes the player;
+ *  - a slave is bought: the rival sells her for a multiple of her market price, the more the better she is and the
+ *    less it likes the player; the pride of its house costs twice as much, and it sells one girl in half a year (the
+ *    study of 25 December);
  *  - a free girl decides herself: the player makes her an offer of gold, and she comes the more likely the less content
  *    she is with the rival and the less of her earnings the player takes;
  *  - any girl can be taken by a gang (the mission Capture girl), against the guard of the house: a blow that the rival
@@ -55,18 +57,54 @@ namespace poaching {
     /// she is as content as its house makes her.
     void welcome(sGirl& girl, establishment::EClass c);
 
-    // --- the player buys a rival's slave ---
-    /// What a rival asks for a slave, in % of her market price: a favourable or allied rival 120, any other 150, one
-    /// in retreat (it needs the gold) 100. A hostile rival does not sell, nor one at war, unless it is in retreat.
-    constexpr int PRICE_FAVOURABLE = 120;
-    constexpr int PRICE_NEUTRAL = 150;
-    constexpr int PRICE_RETREAT = 100;
-    /// The attitude after a purchase: it sold, but it does not like it.
-    constexpr int BOUGHT = -2;
-    /// What the rival asks for her; -1 if it does not sell her (see why_not_sell). (Her market price refreshes her
-    /// ask price, so she is not const.)
+    // --- the player buys a rival's slave (the study of 25 December, Martin's decisions) ---
+    /// What a rival asks for a slave, in % of her market price: 200, a favourable or allied rival 150 (before the
+    /// study: 150 and 120, and 100 from a rival in retreat). A retreat changes nothing about it now.
+    constexpr int PRICE_NEUTRAL = 200;
+    constexpr int PRICE_FAVOURABLE = 150;
+    /// A better girl costs that much more again, by her grade as a whore: B 150 %, A 200 %, S and better 300 %.
+    constexpr int PRICE_GRADE_B = 150;
+    constexpr int PRICE_GRADE_A = 200;
+    constexpr int PRICE_GRADE_S = 300;
+    int grade_percent(int grade);
+    /// The pride of a house: its PRIDE_GIRLS best girls (by their performance as whores) who are of grade C or
+    /// better. A rival asks PRIDE_PERCENT of the price above for her; an ally and a rival in trouble ask no more.
+    constexpr int PRIDE_GIRLS = 3;
+    constexpr int PRIDE_MIN_GRADE = 3;
+    constexpr int PRIDE_PERCENT = 200;
+    bool is_pride(const cRival& rival, const sGirl& girl);
+    /// A rival sells the player one girl in this many weeks.
+    constexpr int SALE_PAUSE_WEEKS = 26;
+    /// The weeks until it sells him the next one; 0 if it would now.
+    int weeks_to_next_sale(const cRival& rival);
+    /// It sells no girl if fewer than this many percent of its rooms would stay taken, unless it is in trouble.
+    constexpr int KEEP_ROOMS_PERCENT = 50;
+    /// The fewest girls a rival with this many rooms has when it sells one.
+    int girls_to_sell(int rooms);
+    /// The attitude after a purchase: it sold, but it does not like it (before the study: -2). The pride of the
+    /// house costs more of it, and so does a girl a rival in trouble had to sell.
+    constexpr int BOUGHT = -5;
+    constexpr int BOUGHT_PRIDE = -10;
+    constexpr int BOUGHT_PRESSED = -8;
+    /// What the sale of her does to the rival's attitude.
+    int sale_attitude(const cRival& rival, const sGirl& girl);
+    // Gifts stay as they were (diplomacy::GIFT a gift, one a week). The study proposed that each gift of the last 13
+    // weeks halves the next one, so that gifts do not pay for one purchase after another. With one sale in
+    // SALE_PAUSE_WEEKS it hardly changed buying (measured: a careful buyer ends with 96 % instead of 100 % of the
+    // gold of a player who does not buy), and against the weekly drift gifts alone would no longer raise an attitude
+    // above 16: no rival would become favourable by them, which an alliance asks for.
+    /// What the rival asks for her, also in the weeks in which it sells the player no girl yet (so he can plan);
+    /// -1 for a girl it never sells as things are: a free girl, at war, when hostile, out of a house less than half
+    /// full. (Her market price refreshes her ask price, so she is not const.)
+    int asking_price(const cRival& rival, sGirl& girl);
+    /// What the rival asks for her now; -1 if it does not sell her (see why_not_sell).
     int sale_price(const cRival& rival, sGirl& girl);
-    /// Why the rival does not sell her; empty if it does.
+    /// How the asking price comes about and what the sale costs the player with the rival, for the screen: "the
+    /// market price of 1150 x 2 x 1.5 (grade B) x 2 (pride of its house). Its attitude falls by 10."; empty if it has
+    /// no asking price for her.
+    std::string price_text(const cRival& rival, sGirl& girl);
+    /// Why the rival does not sell her now, and what would change it; empty if it does. It sells no free girl,
+    /// nothing at war or when hostile, no girl out of a house less than half full, and one girl in SALE_PAUSE_WEEKS.
     std::string why_not_sell(const cRival& rival, const sGirl& girl);
 
     // --- the player's offer to a rival's free girl ---

@@ -14,8 +14,9 @@
  */
 
 // The study of 25 December (Martin's decision): the girls of a rival have a job, the whore of its brothel, and the
-// work makes them better as it makes the girls of the player better; and a new rival starts with half the girls it
-// had, for it fills its rooms as the player does.
+// work makes them better by the rules that make the girls of the player better, with fewer customers (so more
+// slowly: rival_girls::CUSTOMERS_PERCENT); and a new rival starts with half the girls it had, for it fills its rooms
+// as the player does.
 
 #include <algorithm>
 #include <array>
@@ -165,19 +166,20 @@ TEST_CASE("rival girls' work: a week of work makes a rival's girl better") {
     // the job
     CHECK(girl->m_DayJob == rival_girls::JOB);
     CHECK(girl->m_NightJob == rival_girls::JOB);
-    // about five customers a week, and each man of a group counts among the customers she has had
-    CHECK(served >= 25);
+    // about two customers a week, and each man of a group counts among the customers she has had
+    CHECK(served >= 10);
+    CHECK(served <= 40);
     CHECK(girl->m_NumCusts >= known + served);
     CHECK(girl->m_NumCusts_old == girl->m_NumCusts);
     // what they taught her
-    CHECK(sex_skills(*girl) >= skills + 40);
+    CHECK(sex_skills(*girl) >= skills + 12);
     CHECK(girl->fame() > fame);
     CHECK(girl->level() == level + levels);
-    CHECK(levels >= 1);
     CHECK(rival_girls::performance(*girl) > performance);
 }
 
-TEST_CASE("rival girls' work: six of ten customers she can take come to her") {
+TEST_CASE("rival girls' work: two of ten customers she can take come to her") {
+    CHECK(rival_girls::CUSTOMERS_PERCENT == 20);
     g_Dice.seed(105u);
     test_game::sHeadlessGame game;
     auto girl = rival_girls::new_girl(EClass::SALON, true);
@@ -278,7 +280,7 @@ TEST_CASE("rival girls' work: the girls of a rival work in its week, and the one
     });
     REQUIRE(stayed >= 8);
     // better girls, who earn the rival more
-    CHECK(now / stayed >= performance / stayed + 10);
+    CHECK(now / stayed >= performance / stayed + 5);
     CHECK(earns > earned);
 }
 
@@ -301,10 +303,10 @@ TEST_CASE("rival girls' work: a year of work raises her grade and what the marke
         price_now += price_of(*girl);
         grades_now += rival_girls::grade(*girl);
     }
-    // the girls of the player in the games of the study: about three and a half times the price after a year, and
-    // a grade and a half better
-    CHECK(price_now >= 3 * price);
-    CHECK(grades_now >= grades + 12);
+    // measured: about three times the price after a year, and most of a grade better (the girls of the player in
+    // the games of the study: three and a half times the price, and a grade and a half)
+    CHECK(price_now >= 5 * price / 2);
+    CHECK(grades_now >= grades + 6);
 }
 
 TEST_CASE("rival girls' work measurement: two years in a rival's house" * doctest::skip()) {
@@ -312,6 +314,9 @@ TEST_CASE("rival girls' work measurement: two years in a rival's house" * doctes
     // at weeks 10 / 26 / 52 / 104: performance 117 / 139 / 175 / 203, the mean of the ten sex skills 25 / 37 / 61 /
     // 86, level 0.6 / 2.7 / 5.4 / 8.6, fame 20 / 89 / 100 / 100, market price 1 370 / 2 780 / 4 770 / 6 650; they
     // served 5 customers a week at first and 7 later.
+    // A rival's girl of a dive with CUSTOMERS_PERCENT 20, the mean of 60: performance 101 / 114 / 132 / 160, the
+    // sex skills 22 / 31 / 42 / 60, level 0.7 / 1.8 / 3.2 / 5.2, fame 16 / 49 / 95 / 100, market price 1 181 /
+    // 1 762 / 2 741 / 4 137; about two customers a week. (With 60: performance 113 / 138 / 169 / 199.)
     const char* girls_env = std::getenv("GIRLS");
     const int GIRLS = girls_env ? std::atoi(girls_env) : 60;
     g_Dice.seed(20261225u);

@@ -198,22 +198,20 @@ TEST_CASE("poaching: the player buys a rival's slave") {
     test_game::sHeadlessGame game;
     empty_town();
     cRival& rival = quiet_rival(EClass::TOWNHOUSE, ECharacter::CAUTIOUS);
+    // a house sells a girl only if half of its rooms stay taken (the rules of a purchase: RivalPurchaseTests.cpp)
+    rival.m_Rooms = 4;
     sGirl& slave = rival_girl(rival, true);
     sGirl& free_girl = rival_girl(rival, false);
+    rival_girl(rival, true);
     const int worth = std::max(1, g_Game->tariff().slave_buy_price(slave));
+    const int price = poaching::sale_price(rival, slave);
+    CHECK(price >= worth * poaching::PRICE_NEUTRAL / 100);
 
-    // the price follows the attitude: neutral, favourable, and in retreat it needs the gold
-    CHECK(poaching::sale_price(rival, slave) == worth * poaching::PRICE_NEUTRAL / 100);
-    rival.m_Attitude.change(40, "test");
-    REQUIRE(rival.m_Attitude.tier() >= factions::ETier::FAVOURABLE);
-    CHECK(poaching::sale_price(rival, slave) == worth * poaching::PRICE_FAVOURABLE / 100);
-    rival.m_Attitude.change(-120, "test");
+    // a hostile rival sells nothing, and says so
+    rival.m_Attitude.change(-80, "test");
     REQUIRE(rival.m_Attitude.tier() <= factions::ETier::HOSTILE);
     CHECK(poaching::sale_price(rival, slave) == -1);
     CHECK(rivals().why_not_buy_girl(rival, slave, game.brothel).find("hostile") != std::string::npos);
-    rival.m_Stance = EStance::RETREAT;
-    CHECK(poaching::sale_price(rival, slave) == worth);
-    rival.m_Stance = EStance::EXPANSION;
     rival.m_Attitude.change(80, "test");
     REQUIRE(rival.m_Attitude.tier() == factions::ETier::NEUTRAL);
 
@@ -221,24 +219,25 @@ TEST_CASE("poaching: the player buys a rival's slave") {
     CHECK(poaching::sale_price(rival, free_girl) == -1);
     CHECK(rivals().why_not_buy_girl(rival, free_girl, game.brothel) == "She is free: make her an offer.");
     CHECK_FALSE(rivals().why_not_buy_girl(rival, slave, nullptr).empty());
-    const int price = poaching::sale_price(rival, slave);
     g_Game->gold().misc_debit((double)g_Game->gold().ival());
     CHECK(rivals().why_not_buy_girl(rival, slave, game.brothel).find("more gold") != std::string::npos);
     g_Game->gold().misc_credit((double)price + 100);
     REQUIRE(rivals().why_not_buy_girl(rival, slave, game.brothel).empty());
 
-    // she is his: the rival has the gold and thinks a little less of him; it does not want her back
+    // she is his: the rival has the gold and thinks less of him; it does not want her back
     const std::uint64_t id = slave.GetID();
     const long gold = g_Game->gold().ival();
     const int rival_gold = rival.m_Gold;
     const int attitude = rival.m_Attitude.tenths();
+    const int costs = poaching::sale_attitude(rival, slave);
+    CHECK(costs <= poaching::BOUGHT);
     const std::string text = rivals().buy_girl(rival, slave, *game.brothel);
     CHECK(text.find("You bought") != std::string::npos);
     CHECK(in_brothel(game, id));
     CHECK_FALSE(with_rival(rival, id));
     CHECK(g_Game->gold().ival() == gold - price);
     CHECK(rival.m_Gold == rival_gold + price);
-    CHECK(rival.m_Attitude.tenths() == attitude + 10 * poaching::BOUGHT);
+    CHECK(rival.m_Attitude.tenths() == attitude + 10 * costs);
     CHECK(rival.m_LostGirls.empty());
 }
 
