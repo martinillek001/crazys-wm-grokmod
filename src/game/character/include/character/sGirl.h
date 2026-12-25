@@ -107,8 +107,18 @@ struct sGirl : public ICharacter, public std::enable_shared_from_this<sGirl>
     std::string m_Desc;                                 // Short story about the girl
 
     int house() const                               { return m_HousePercent; }                /* It's NOT lupus! */
-    void house(int n)                                { m_HousePercent = std::min(std::max(0 , n), 100); }
+    /// The share of her earnings the house takes, in %. A girl the player courted away from a rival holds him to the
+    /// share he promised her (promise_house): while the promise holds he cannot take more.
+    void house(int n);
     int m_HousePercent = 0;
+    /// The share the player promised a girl he courted, and the week in which the promise ends (-1: no promise).
+    int m_HousePromise = -1;
+    int m_HousePromiseEnd = 0;
+    /// She comes to the player on his promise to take no more than `percent` of her earnings before `end_week`.
+    void promise_house(int percent, int end_week);
+    void end_house_promise()                         { m_HousePromise = -1; m_HousePromiseEnd = 0; }
+    /// Whether the promise still holds (a slave has none).
+    bool house_promised() const;
 
     /// gets the girls job for the day or night shift
     JOBS get_job(bool night_shift) const;

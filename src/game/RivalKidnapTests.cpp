@@ -396,18 +396,16 @@ TEST_CASE("rival kidnapping: a girl who came for an offer is kept for 5 of its a
     empty_town();
     cRival& rival = quiet_rival(EClass::TOWNHOUSE);
     fill(rival);
-    sGirl& girl = rival_girl(rival, false, 2);
-    girl.set_stat(STAT_HAPPINESS, 0);
+    // (of grade C: a rival sends away a free girl who does not earn her room)
+    sGirl& girl = rival_girl(rival, false, 3);
     const std::uint64_t id = girl.GetID();
     const std::string name = girl.FullName();
     const int worth = std::max(1, g_Game->tariff().slave_buy_price(girl));
     g_Game->gold().misc_credit(10.0 * worth);
-    bool came = false;
-    for (int i = 0; i < 10 && !came; ++i) {
-        rival.m_OfferWeek = -1;
-        rivals().make_offer(rival, girl, worth, *game.brothel, came);
-    }
-    REQUIRE(came);
+    // he courts her for three weeks, and she comes
+    REQUIRE_FALSE(rivals().court(rival, girl, *game.brothel).empty());
+    for (int i = 0; i < poaching::COURT_WEEKS; ++i) rivals_week();
+    REQUIRE(game.brothel->girls().find_by_id(id) != nullptr);
     CHECK(rival.m_LostGirls == std::vector<std::uint64_t>{id});
     CHECK(rival.m_TakenGirls.empty());
     rival.m_LastHitWeek = -1;

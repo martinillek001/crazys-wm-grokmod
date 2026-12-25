@@ -36,7 +36,7 @@ int player_house_percent() {
 }
 
 
-int content_target(const sGirl& girl, establishment::EClass c) {
+int content_target_at(const sGirl& girl, establishment::EClass c, int house) {
     int target = 40;
     switch (c) {
         case establishment::EClass::SALON:     target = 70; break;
@@ -44,18 +44,27 @@ int content_target(const sGirl& girl, establishment::EClass c) {
         default:                               target = 40; break;
     }
     if (girl.is_slave()) target -= 10;
-    else target += (RIVAL_HOUSE_PERCENT - girl.house()) / 2;
+    else target += (RIVAL_HOUSE_PERCENT - house) / 2;
     return std::max(0, std::min(100, target));
 }
 
+int content_target(const sGirl& girl, establishment::EClass c) {
+    return content_target_at(girl, c, girl.house());
+}
+
+int content_after(int now, int target) {
+    if (now < target) return now + std::min(CONTENT_STEP, target - now);
+    if (now > target) return now - std::min(CONTENT_STEP, now - target);
+    return now;
+}
+
 void content_week(sGirl& girl, establishment::EClass c) {
-    const int target = content_target(girl, c);
-    const int now = girl.happiness();
-    if (now < target) girl.happiness(std::min(CONTENT_STEP, target - now));
-    else if (now > target) girl.happiness(-std::min(CONTENT_STEP, now - target));
+    girl.happiness(content_after(girl.happiness(), content_target(girl, c)) - girl.happiness());
 }
 
 void welcome(sGirl& girl, establishment::EClass c) {
+    // a promise of the player to a girl he courted ends with her leaving him
+    girl.end_house_promise();
     if (!girl.is_slave()) girl.house(RIVAL_HOUSE_PERCENT);
     girl.happiness(content_target(girl, c) - girl.happiness());
 }
@@ -220,11 +229,41 @@ std::string guards_text(const cRival& rival, const sGirl& girl) {
     return text;
 }
 
-int offer_chance(int happiness, int rival_house, int player_house, int gold, int worth) {
+int leaning(int happiness, int rival_house, int player_house, int gold, int worth, bool pride) {
     const int from_gold = worth > 0 ? static_cast<int>(static_cast<long long>(OFFER_GOLD_WEIGHT) * std::max(0, gold) / worth)
                                     : OFFER_GOLD_WEIGHT;
-    const int chance = 60 - happiness + (rival_house - player_house) + from_gold;
-    return std::max(0, std::min(MAX_OFFER_CHANCE, chance));
+    return 60 - happiness + (rival_house - player_house) + from_gold - (pride ? COURT_PRIDE : 0);
+}
+
+int gold_for(int happiness, int rival_house, int player_house, int worth, bool pride) {
+    const int missing = COURT_NEED - leaning(happiness, rival_house, player_house, 0, worth, pride);
+    if (missing <= 0 || worth <= 0) return 0;
+    // the least gold that gives her `missing` points: OFFER_GOLD_WEIGHT * gold / worth, rounded down, is no less
+    int gold = static_cast<int>((static_cast<long long>(missing) * worth + OFFER_GOLD_WEIGHT - 1) / OFFER_GOLD_WEIGHT);
+    while (leaning(happiness, rival_house, player_house, gold, worth, pride) < COURT_NEED) ++gold;
+    return gold;
+}
+
+bool answers(const cRival& rival, const sGirl& girl) {
+    return !girl.is_slave() && !rival.m_InTrouble && girl.house() > MIN_RIVAL_HOUSE_PERCENT && is_pride(rival, girl);
+}
+
+int answered_house(int house) {
+    return std::max(MIN_RIVAL_HOUSE_PERCENT, house - COURT_ANSWER);
+}
+
+sCourtEnd court_end(const cRival& rival, const sGirl& girl) {
+    sCourtEnd end{girl.happiness(), girl.house()};
+    bool to_come = answers(rival, girl);
+    // each week: her happiness moves toward what the house gives her, then the rival answers
+    for (int week = 0; week < COURT_WEEKS; ++week) {
+        end.Happiness = content_after(end.Happiness, content_target_at(girl, rival.m_Class, end.House));
+        if (to_come) {
+            end.House = answered_house(end.House);
+            to_come = false;
+        }
+    }
+    return end;
 }
 
 }

@@ -127,7 +127,14 @@ public:
     int m_GangsBeforeHits = 0;          ///< the gangs it had when the player began to hit it; 0 once it forgot
     // stage 5c: girls change hands (Poaching.h)
     bool m_HitGirls = false;            ///< the player's last blow took one of its girls: its revenge takes his slaves
-    int m_OfferWeek = -1;               ///< the week of the player's last offer to one of its girls
+    // the study of 25 December: the player courts one of its free girls (poaching::COURT_WEEKS)
+    std::uint64_t m_CourtGirl = 0;      ///< the girl he courts; 0 if none
+    int m_CourtWeeks = 0;               ///< the weeks of the courtship that are over
+    int m_CourtAsks = 0;                ///< the gold she asked for when he began: she comes for it
+    int m_CourtPaid = 0;                ///< what she has of it
+    int m_CourtShare = 0;               ///< the share of her earnings he promised to take, in %
+    bool m_CourtAnswered = false;       ///< the rival left her more of her earnings to keep her
+    std::string m_CourtTarget;          ///< the building of his she would come to
     int m_SoldWeek = -1;                ///< the week it last sold the player a girl (poaching::SALE_PAUSE_WEEKS)
     std::uint64_t m_PoachGirl = 0;      ///< the player's girl it made an offer to; she decides at the end of next week
     int m_PoachWeek = -1;               ///< the week of its last offer to a girl of the player
@@ -277,13 +284,24 @@ public:
     std::string why_not_buy_girl(const cRival& rival, sGirl& girl, const cBuilding* target) const;
     /// The player buys the slave at poaching::sale_price; she moves to `target`. Returns the message for the player.
     std::string buy_girl(cRival& rival, sGirl& girl, cBuilding& target);
-    /// Why the player cannot offer `gold` to the rival's free girl, to work in `target`; empty if he can.
-    std::string why_not_offer(const cRival& rival, const sGirl& girl, int gold, const cBuilding* target) const;
-    /// The chance (in %) that she takes an offer of `gold`, with the player's share of her earnings for free girls.
-    int offer_chance(sGirl& girl, int gold) const;
-    /// The player offers `gold` to the rival's free girl: if she takes it, she moves to `target` and `came` is set;
-    /// if not, the rival leaves her more of her earnings. One offer to its girls a week. Returns the message.
-    std::string make_offer(cRival& rival, sGirl& girl, int gold, cBuilding& target, bool& came);
+    // --- the study of 25 December: the player courts a free girl (before: one offer, and the dice) ---
+    /// The girl of the rival whom the player courts, or nullptr; and the weeks until she decides.
+    sGirl* courted(const cRival& rival) const;
+    int court_weeks_left(const cRival& rival) const;
+    /// Why the player cannot begin to court the rival's free girl, to work in `target`; empty if he can.
+    std::string why_not_court(const cRival& rival, const sGirl& girl, const cBuilding* target) const;
+    /// The gold she asks to come to the player at the end of a courtship, with the share of her earnings that he
+    /// takes of a free girl now: her happiness by then and the rival's answer for the pride of its house are
+    /// counted in. Of the girl he courts: what she asked when he began, which holds to the end.
+    int court_asks(const cRival& rival, sGirl& girl) const;
+    /// The player begins to court her: he gives her what she asks in poaching::COURT_WEEKS weekly gifts from the end
+    /// of this week, and promises her the share of her earnings that he takes of a free girl now. One girl of a
+    /// rival at a time. Returns the message.
+    std::string court(cRival& rival, sGirl& girl, cBuilding& target);
+    /// He gives her up: his gifts are lost, and after the first week the rival holds it against him.
+    std::string give_up_courting(cRival& rival);
+    /// The state of a courtship, or what she asks, for the screen of the rival's girls.
+    std::string court_text(const cRival& rival, sGirl& girl) const;
     /// The player's gang breaks into the rival's house (MISS_CAPTURE_RIVAL_GIRL): the house is on its guard for
     /// poaching::ALARM_WEEKS, whether the gang wins or not. Call it after counting the guards of this break-in.
     void break_in(cRival& rival);
@@ -346,6 +364,9 @@ private:
     std::shared_ptr<sGirl> lose_to_player(cRival& rival, sGirl& girl, bool remember);
     /// Stage 5c: the rival's offer to the player's best unhappy free girl, and her answer a week later.
     void poach_week(cRival& rival);
+    /// The week of the player's courtship of one of its girls: his gift, the rival's answer, and at the end her
+    /// decision.
+    void court_week(cRival& rival);
     /// Stage 5c: a cautious rival offers to buy back a girl it lost to the player.
     void buyback_week(cRival& rival);
     /// Stage 5c: a gang of the rival out for revenge for its girls comes for one of the player's slaves; false if he

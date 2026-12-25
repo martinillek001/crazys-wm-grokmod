@@ -343,11 +343,11 @@ namespace {
 
         // what it does now, and why it thinks of the player as it does
         if (tributary) {
-            info.description = "Pays you a tenth of its income, leaves you alone and sells the house at this price. "
-                               "A war would break your word.";
+            info.description = "Pays you a tenth of its income, leaves you alone and sells you the house with the "
+                               "girls who stay. A war would break your word.";
         } else if (rival.m_InTrouble) {
-            info.description = "Cannot pay its gangs and girls: sells the house for half its worth, or becomes your "
-                               "tributary.";
+            info.description = "Cannot pay its gangs and girls: sells the house for half its worth and the girls "
+                               "who stay for half their market price, or becomes your tributary.";
         } else if (rival.at_war() && rival.m_OffersTruce) {
             const int ceded = rival.businesses() / diplomacy::CEDED_DIVISOR;
             info.description = "Is losing the war and offers a truce: " + std::to_string(ceded) +
@@ -405,7 +405,14 @@ namespace {
         add_fact("Businesses", std::to_string(rival.businesses()));
         add_fact("Gold", purse(rival), rival.m_InTrouble ? GAIN : TEXT_100);
         add_fact("Rooms", std::to_string(rival.m_Rooms));
-        if (for_sale) add_fact("Price", with_thousands(price) + " gold", why_not.empty() ? GAIN : LOSS);
+        if (for_sale) {
+            add_fact("Price", with_thousands(price) + " gold", why_not.empty() ? GAIN : LOSS);
+            // the study of 25 December: the girls who stay are part of the price
+            const int staying = takeover::girls_bought(rival);
+            add_fact("The house", with_thousands(takeover::house_price(rival)) + " gold");
+            add_fact(staying == 1 ? "1 girl stays" : std::to_string(staying) + " girls stay",
+                     with_thousands(takeover::girls_price(rival)) + " gold");
+        }
 
         // stage 5b: its best girls, and a button for all of them below the deals
         info.list_title = rival.num_girls() > 0 ? "Its best girls" : "";
@@ -1032,7 +1039,8 @@ void cScreenTown::on_lot_action(const sTownLot& lot, int act)
             }
             g_Game->rivals().take_as_tributary(*rival);
             push_notice(rival->m_Name + " is your tributary: it pays you a tenth of its income each week, leaves you "
-                        "alone, and keeps " + rival->m_BrothelName + " for sale at this price.", COLOR_POSITIVE);
+                        "alone, and keeps " + rival->m_BrothelName + " for sale: the price follows its girls.",
+                        COLOR_POSITIVE);
             m_Map->Refresh();
             return;
         case ACT_BUYOUT: {

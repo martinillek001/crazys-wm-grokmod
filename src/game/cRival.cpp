@@ -239,6 +239,8 @@ void cRivalManager::Update(districts::Counts& player)
         // stage 5c: its offer to a girl of the player, and a cautious rival's offer to buy one back
         poach_week(*curr);
         buyback_week(*curr);
+        // the study of 25 December: the player's courtship of one of its free girls
+        court_week(*curr);
         const int at_player = revenge_gangs(*curr);
         // what the revenge says it is for (at war the war says it)
         const std::string revenge_for = curr->at_war() ? std::string()
@@ -686,7 +688,8 @@ void cRivalManager::Update(districts::Counts& player)
         if (curr->m_InTrouble && !was_in_trouble)
         {
             AddMessage(curr->m_Name + " cannot pay the gangs and the girls, and sells " + curr->m_BrothelName +
-                       " for " + std::to_string(takeover::buyout_price(*curr)) + " gold. Click it on the town map: "
+                       " for " + std::to_string(takeover::buyout_price(*curr)) + " gold: " +
+                       takeover::price_parts(*curr) + ". Click it on the town map: "
                        "you can also take " + curr->m_Name + " as your tributary.", EVENT_GOODNEWS);
         }
         else if (was_in_trouble && !curr->m_InTrouble && curr->m_Relation != ERivalRelation::TRIBUTARY)
@@ -905,7 +908,16 @@ tinyxml2::XMLElement& cRivalManager::SaveRivalsXML(tinyxml2::XMLElement& elRoot)
         if (current->m_GangsBeforeHits > 0) elRival.SetAttribute("GangsBeforeHits", current->m_GangsBeforeHits);
         // stage 5c: girls changing hands
         if (current->m_HitGirls) elRival.SetAttribute("HitGirls", true);
-        if (current->m_OfferWeek >= 0) elRival.SetAttribute("OfferWeek", current->m_OfferWeek);
+        // the study of 25 December: the player's courtship of one of its girls
+        if (current->m_CourtGirl != 0) {
+            elRival.SetAttribute("CourtGirl", std::to_string(current->m_CourtGirl).c_str());
+            elRival.SetAttribute("CourtWeeks", current->m_CourtWeeks);
+            elRival.SetAttribute("CourtAsks", current->m_CourtAsks);
+            elRival.SetAttribute("CourtPaid", current->m_CourtPaid);
+            elRival.SetAttribute("CourtShare", current->m_CourtShare);
+            elRival.SetAttribute("CourtAnswered", current->m_CourtAnswered);
+            elRival.SetAttribute("CourtTarget", current->m_CourtTarget.c_str());
+        }
         if (current->m_SoldWeek >= 0) elRival.SetAttribute("SoldWeek", current->m_SoldWeek);
         if (current->m_PoachWeek >= 0) elRival.SetAttribute("PoachWeek", current->m_PoachWeek);
         if (current->m_PoachGirl != 0) {
@@ -1005,7 +1017,16 @@ bool cRivalManager::LoadRivalsXML(const tinyxml2::XMLElement* pRivalManager)
             current->m_GangsBeforeHits = pRival->IntAttribute("GangsBeforeHits", 0);
             // stage 5c: girls changing hands (an older save has none of it)
             current->m_HitGirls = pRival->BoolAttribute("HitGirls", false);
-            current->m_OfferWeek = pRival->IntAttribute("OfferWeek", -1);
+            // the study of 25 December; a save from before has no courtship
+            if (const char* id = pRival->Attribute("CourtGirl")) {
+                current->m_CourtGirl = std::strtoull(id, nullptr, 10);
+                current->m_CourtWeeks = pRival->IntAttribute("CourtWeeks", 0);
+                current->m_CourtAsks = pRival->IntAttribute("CourtAsks", 0);
+                current->m_CourtPaid = pRival->IntAttribute("CourtPaid", 0);
+                current->m_CourtShare = pRival->IntAttribute("CourtShare", 0);
+                current->m_CourtAnswered = pRival->BoolAttribute("CourtAnswered", false);
+                if (const char* target = pRival->Attribute("CourtTarget")) current->m_CourtTarget = target;
+            }
             current->m_SoldWeek = pRival->IntAttribute("SoldWeek", -1);
             current->m_PoachWeek = pRival->IntAttribute("PoachWeek", -1);
             current->m_PoachGirl = pRival->Unsigned64Attribute("PoachGirl", 0);

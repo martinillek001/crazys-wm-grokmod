@@ -5,6 +5,131 @@ Velvet Crown builds are converted when they are loaded.
 
 Implemented by Whoremaster (PRs #1-#5).
 
+## The price of a rival's house counts its girls
+Martin's decision after the study of how the player gets girls from the rivals (25 December). A rival in trouble, or
+a tributary, sells its house for half its value, and its slaves and the free girls who are content there stay and work
+for the player. Before, they came with the house for nothing. Since the girls of the rivals get better by their work,
+that had become the cheapest way to them by far: after two years a noble salon cost 37 800 gold and came with 31
+girls worth 98 000 on the market, the three that are the pride of the house among them.
+
+* **The girls who stay cost half their market price**, on top of the house. A free girl who is not content and would
+  leave is not paid for; a slave belongs to the house and is paid for, however she feels.
+* **The price follows the girls.** It is counted anew whenever the player looks: a rival with no gold left loses a
+  tenth of its girls each week, so its house gets cheaper, and the house of a tributary gets dearer as its girls get
+  better.
+* **He sees what the price is made of.** The card of the house on the town map shows the price, what of it is for the
+  house and what for the girls who stay ("15 girls stay: 7,632 gold"). The news of a rival in trouble and the report
+  of the purchase say the same ("... for 28632 gold (21000 for the house and 7632 for its 15 girls who stay, half
+  their market price)").
+* **A courtship ends with the house.** If the player buys or storms the house of a rival while he courts one of its
+  girls, the report says what became of her and of his gifts: she stays with the house if she is content there (and
+  is paid for like the others, with no promise of a share), she leaves with the others if not, and she runs with the
+  free girls when his gang storms it.
+* Storming a house stays as it was: the slaves are the gang's loot and the free girls scatter.
+* In the code: `takeover::house_price`, `girls_price`, `buyout_price`, `price_parts`, `GIRLS_PRICE_PERCENT`
+  (`Takeover.h`).
+
+### Measured
+The houses of the rivals in 12 games, as they stand after one and after two years (`POACH takeover` of the study's
+simulator; none of them is in trouble then, so these are the prices a tributary would ask). After two years all but
+one of the 48 houses are noble salons.
+
+| | houses | girls who stay | the house | the girls, half their market price | the price | for each girl: before | now | on the market |
+|---|---|---|---|---|---|---|---|---|
+| dive, after one year | 7 | 20.4 | 13 600 | 17 500 | 31 100 | 690 | 1 530 | 1 680 |
+| townhouse, after one year | 16 | 26.9 | 20 400 | 24 300 | 44 700 | 770 | 1 680 | 1 810 |
+| noble salon, after one year | 25 | 29.3 | 39 700 | 32 600 | 72 300 | 1 400 | 2 530 | 2 250 |
+| noble salon, after two years | 47 | 31.0 | 37 800 | 49 100 | 87 000 | 1 250 | 2 830 | 3 160 |
+
+A house with its girls costs 1.8 to 2.3 times what it did. The player now pays about the market price for each girl
+(0.9 to 1.1 of it) and has the house with them; before he paid 40 to 60 % of it. It is still cheaper
+than buying the girls one by one from the rival (twice the market price and more) and it still brings the pride of
+the house, but a house is for sale only when its rival is in trouble or his tributary. Not measured in whole games:
+the simulated player buys no houses.
+
+## Courting a free girl of a rival
+Martin's decision after the study of how the player gets girls from the rivals (25 December): a courtship of several
+weeks, in which the rival can outbid the player. Before, the player named a sum, a roll of the dice decided at once,
+and a girl who said no cost him nothing: he asked again the next week. The chance read the share of the earnings he
+takes from his free girls at that moment, so he could set it to nothing for the offer and back afterwards. A player
+took 13.8 girls in two years this way, 7.2 of them the pride of a house, for 0.95 of their market price, with 41
+offers. With the rules below the dice are gone, the pride of a house costs about twice its market price, and what he
+promises a girl holds.
+
+* **She says what she asks before he begins.** The screen of the rival's girls says for every free girl how much gold
+  she asks to come. It is the gold that brings her leaning to 50: 60, less her happiness, plus what the rival takes
+  of her earnings, less what the player takes, plus 40 points for gold as high as her market price, less 20 for the
+  pride of the house (its three best girls of grade C or better). Her happiness and the rival's share are taken as
+  they will be after the three weeks, so the price holds to the end: nothing is rolled, and loading a save changes
+  nothing.
+* **Three weekly gifts.** The Court button (before: Offer) begins the courtship. The gold is given in three equal
+  gifts at the ends of the next three weeks, and then she comes. A gift he has no gold for is skipped, and the next
+  one makes up for it. If she has not all she asked for after the third week, she stays and the gifts are lost.
+* **The rival fights for the pride of its house.** At the end of the first week it leaves her 15 points more of her
+  earnings (it takes 45 % instead of 60 %), which also makes her happier. The price she named had that counted in, and
+  the screen says so. A rival in trouble does not answer, nor one that takes the least it can (30 %) already.
+* **One girl of a house at a time.** He can court a girl of each rival at once, but not two of the same house.
+* **The share is a promise.** The share of her earnings he takes when he begins is part of the offer: a lower share
+  means less gold, 2.5 % of her market price for each point. For 26 weeks after she came he cannot take more than
+  that: the slider on her screen goes back to it, with a mark at the promise and "House: 30%, promised 50%" above
+  it. The promise ends if she goes to a rival.
+* **The rival's attitude** falls by 5 when she comes, by 15 for the pride of its house, twice that with a vengeful
+  rival, and it wants revenge as before: its gangs come for his slaves. A courtship that fails, or one he gives up
+  after the first week, costs 3 points and his gifts, and the rival leaves her 10 points more of her earnings to keep
+  her (unless it answered already). Giving her up before the first week is over costs nothing.
+* **What else ends it.** If she is no longer a free girl of the house (the rival sent her away, or he bought her or
+  took her meanwhile), the courtship is over and the gifts are lost. If none of his buildings has a free room when she
+  would come, she waits a week, and asks nothing for it.
+* **He sees it.** Under the picture: "She leaves The Honey Pot for 994 gold, given in 3 weekly gifts: you take 60% of
+  her earnings, Sparse Clan takes 60%. Its attitude falls by 5." The question of the Court button says it again, with
+  what happens if she gets less and with the promise. The report of each week says what was given, what the rival did
+  and when she comes. For the girl he courts the button gives her up.
+* A save from before loads: no courtship is running. The week of the last offer is no longer kept.
+* In the code: `poaching::leaning`, `gold_for`, `answers`, `court_end`, `COURT_WEEKS`, `COURT_PRIDE`, `COURT_ANSWER`,
+  `PROMISE_WEEKS`, `POACHED_PRIDE` (`Poaching.h`), `cRivalManager::court`, `court_asks`, `court_text`,
+  `give_up_courting`, `court_week`, `cRival::m_CourtGirl` and the fields beside it, `sGirl::promise_house`,
+  `house_promised`. `offer_chance` and `make_offer` are gone.
+
+### What she asks
+In market prices of the girl, when the player takes 60 % of her earnings, as the rival does, and she is as happy as
+her house makes her (`rival courting: the numbers`):
+
+| the house of the rival | a girl | the pride of the house | the pride of a rival in trouble |
+|---|---|---|---|
+| dive | 0.75 | 1.8 | 1.25 |
+| townhouse | 1.125 | 2.175 | 1.625 |
+| noble salon | 1.5 | 2.55 | 2.0 |
+
+A player who takes 40 % of her earnings pays half a market price less, and is held to it for 26 weeks.
+
+### Measured
+The player, whole games of two years each, median gold against a player who leaves the rivals alone and keeps as
+many gangs. He courts the best girl he may at each rival, one after another, always takes 60 % of her earnings, has
+gangs of guards of skill 55, and sends gifts when a rival turns hostile.
+
+| | games | girls who came | of them the pride of a house | paid, in market prices | slaves taken from him in revenge | gold after two years |
+|---|---|---|---|---|---|---|
+| before these rules: leaves the rivals alone | 48 | | | | | 1.89 million |
+| before these rules: an offer a week, one gang of guards | 48 | 13.8 | 7.2 | 0.95 | 8.9 | 1.63 million, 86 % |
+| leaves the rivals alone | 96 | | | | | 1.86 million |
+| courts girls of grade A, one gang of guards | 48 | 4.4 | 2.5 | 1.87 | 4.1 | 1.76 million, 95 % |
+| courts girls of grade B or better, one gang of guards | 48 | 19.8 | 3.5 | 1.49 | 24.8 | 1.49 million, 80 % |
+| the same, two gangs of guards | 48 | 12.7 | 3.3 | 1.52 | 3.5 | 1.72 million, 92 % |
+| courts every girl of grade C or better, one gang of guards | 96 | 41.8 | 3.5 | 1.36 | 58.3 | 0.77 million, 41 % |
+| the same, two gangs of guards | 48 | 27.9 | 3.1 | 1.37 | 7.4 | 1.49 million, 79 % |
+
+The study measured a first model of a courtship, in a copy of the rules outside the game, at 13.3 girls, 4.4 of them
+the pride of a house, 2.1 market prices and 83 % of the gold. A girl now costs more than she is worth on the market,
+and the better she is the more: no player comes out with more gold than the one who leaves the rivals alone. What he
+gets is girls of grade B and A, which the market seldom has, and half as many of the pride of a house as before, at
+twice the price. A rival he took a girl from is out for revenge for four weeks, so a player who courts without a
+pause has all four rivals after his slaves all the time. One gang of guards does not hold that: after a few fights it
+is short of men and away recruiting, and more than four of five slaves are taken in weeks when nobody guards. With a
+second gang of guards he loses a slave for every four girls who come. He also courts fewer girls then, because his
+rooms stay full. Of a hundred courtships begun, one to three end without the girl: the rival sent her away meanwhile,
+or he had no gold for the gifts. Not measured: a player who takes a lower share to pay less gold. Two runs of the
+same games differ by 2 to 3 % of the gold.
+
 ## Kidnapping a girl of a rival
 Martin's decision after the study of how the player gets girls from the rivals (25 December): guards, an alarm after
 a break-in, and a player who keeps a girl his men took makes an enemy. Before, one gang of guards stood before any

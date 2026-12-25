@@ -28,8 +28,8 @@ class cRival;
  *  - a slave is bought: the rival sells her for a multiple of her market price, the more the better she is and the
  *    less it likes the player; the pride of its house costs twice as much, and it sells one girl in half a year (the
  *    study of 25 December);
- *  - a free girl decides herself: the player makes her an offer of gold, and she comes the more likely the less content
- *    she is with the rival and the less of her earnings the player takes;
+ *  - a free girl decides herself: the player courts her for three weeks with gifts of gold, and she comes if he
+ *    gives enough: the more, the more content she is with the rival and the more of her earnings the player takes;
  *  - any girl can be taken by a gang (the mission Capture girl), against her guards, two or three and more after a
  *    break-in: a blow that the rival avenges.
  *
@@ -51,8 +51,12 @@ namespace poaching {
     /// the guests); a free girl 1 more for each 2 points of her earnings that the house leaves her below 60, a slave 10
     /// less.
     int content_target(const sGirl& girl, establishment::EClass c);
+    /// The same if the house took `house` % of her earnings.
+    int content_target_at(const sGirl& girl, establishment::EClass c, int house);
     /// The week of a rival's girl: her happiness moves CONTENT_STEP toward content_target.
     void content_week(sGirl& girl, establishment::EClass c);
+    /// Her happiness a week later, from `now` toward `target`.
+    int content_after(int now, int target);
     /// A girl new to a rival (made, bought, kidnapped): it takes RIVAL_HOUSE_PERCENT of a free girl's earnings, and
     /// she is as content as its house makes her.
     void welcome(sGirl& girl, establishment::EClass c);
@@ -107,17 +111,38 @@ namespace poaching {
     /// nothing at war or when hostile, no girl out of a house less than half full, and one girl in SALE_PAUSE_WEEKS.
     std::string why_not_sell(const cRival& rival, const sGirl& girl);
 
-    // --- the player's offer to a rival's free girl ---
-    /// The chance of an offer in %: 60 less her happiness with the rival, plus what she would keep more of her
-    /// earnings with the player (the rival's share less the player's), plus OFFER_GOLD_WEIGHT for gold as much as she
-    /// is worth (her market price); between 0 and MAX_OFFER_CHANCE.
+    // --- the player courts a rival's free girl (the study of 25 December; before it: one offer, and the dice) ---
+    /// A free girl decides herself, and the player courts her for COURT_WEEKS weeks. She names her price before he
+    /// begins: the gold for which she leans toward him by COURT_NEED at the end, with the share of her earnings that
+    /// he promises her. He gives it to her in weekly gifts, and she comes if she has all of it at the end. No dice.
+    constexpr int COURT_WEEKS = 3;
+    constexpr int COURT_NEED = 50;
+    /// How she leans: 60 less her happiness with the rival, plus what she would keep more of her earnings with the
+    /// player (the rival's share less the share he promised), plus OFFER_GOLD_WEIGHT for gold as much as she is
+    /// worth (her market price), less COURT_PRIDE if she is the pride of the house.
     constexpr int OFFER_GOLD_WEIGHT = 40;
-    constexpr int MAX_OFFER_CHANCE = 95;
-    int offer_chance(int happiness, int rival_house, int player_house, int gold, int worth);
-    /// The player's share of a free girl's earnings, in % (the setting; a girl starts with him with it).
+    constexpr int COURT_PRIDE = 20;
+    int leaning(int happiness, int rival_house, int player_house, int gold, int worth, bool pride);
+    /// The least gold for which she comes, the rest being as given.
+    int gold_for(int happiness, int rival_house, int player_house, int worth, bool pride);
+    /// The rival fights for the pride of its house: after the first week of a courtship it leaves her COURT_ANSWER
+    /// points more of her earnings (no less than MIN_RIVAL_HOUSE_PERCENT is left to it). A rival in trouble does not.
+    constexpr int COURT_ANSWER = 15;
+    bool answers(const cRival& rival, const sGirl& girl);
+    int answered_house(int house);
+    /// How she will stand at the end of a courtship that begins now: her happiness with the rival then (it moves
+    /// toward what the house gives her, as each week), and what the rival takes of her earnings then (its answer
+    /// comes at the end of the first week).
+    struct sCourtEnd { int Happiness = 0; int House = 0; };
+    sCourtEnd court_end(const cRival& rival, const sGirl& girl);
+    /// The player's share of a free girl's earnings, in % (the setting). He promises it to a girl he courts, and
+    /// keeps the promise for PROMISE_WEEKS after she came: he cannot take more of her earnings before.
     int player_house_percent();
-    /// The attitude after she came (a vengeful rival twice as much), and after she said no.
+    constexpr int PROMISE_WEEKS = 26;
+    /// The attitude after she came, POACHED_PRIDE for the pride of the house (a vengeful rival twice as much), and
+    /// after she stayed.
     constexpr int POACHED = -5;
+    constexpr int POACHED_PRIDE = -15;
     constexpr int OFFER_REFUSED = -3;
 
     // --- the player's gang takes a rival's girl (MISS_CAPTURE_RIVAL_GIRL; the study of 25 December) ---

@@ -51,6 +51,7 @@ public:
     void on_select_job(int selection, bool fulltime);
 
     void set_house_percentage(int value);
+    void show_house_percentage();                       ///< her share in words, with the share he promised her
     void set_accomodation(int value);
     void update_accommodation_text();
 

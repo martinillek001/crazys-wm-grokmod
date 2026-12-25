@@ -479,6 +479,9 @@ bool sGirl::LoadGirlXML(const tinyxml2::XMLElement* pGirl)
     pGirl->QueryIntAttribute("AccLevel", &m_AccLevel);
     // load house percent
     pGirl->QueryIntAttribute("HousePercent", &m_HousePercent);
+    // the share the player promised a girl he courted (the study of 25 December); a save from before has none
+    m_HousePromise = pGirl->IntAttribute("HousePromise", -1);
+    m_HousePromiseEnd = pGirl->IntAttribute("HousePromiseEnd", 0);
 
     // load partial trait status
     auto* part_trait_el = pGirl->FirstChildElement("TraitProgress");
@@ -602,6 +605,10 @@ tinyxml2::XMLElement& sGirl::SaveGirlXML(tinyxml2::XMLElement& elRoot)
     elGirl.SetAttribute("Money", m_Money);                        // save money
     elGirl.SetAttribute("AccLevel", m_AccLevel);                // save acom level
     elGirl.SetAttribute("HousePercent", m_HousePercent);                // save acom level
+    if (m_HousePromise >= 0) {
+        elGirl.SetAttribute("HousePromise", m_HousePromise);
+        elGirl.SetAttribute("HousePromiseEnd", m_HousePromiseEnd);
+    }
 
     // save working day counter
     if(m_TreatmentProgress.Treatment != JOBS::JOB_UNSET) {
@@ -1361,6 +1368,23 @@ int sGirl::get_preg_duration() const {
     if(is_pregnant())
         return g_Game->settings().get_integer(has_status(STATUS_INSEMINATED) ? settings::PREG_DURATION_MONSTER: settings::PREG_DURATION_HUMAN);
     return -1;
+}
+
+bool sGirl::house_promised() const {
+    return m_HousePromise >= 0 && !is_slave() && g_Game && (int)g_Game->get_weeks_played() < m_HousePromiseEnd;
+}
+
+void sGirl::house(int n) {
+    n = std::min(std::max(0, n), 100);
+    if (house_promised()) n = std::min(n, m_HousePromise);
+    m_HousePercent = n;
+}
+
+void sGirl::promise_house(int percent, int end_week) {
+    end_house_promise();
+    house(percent);
+    m_HousePromise = m_HousePercent;
+    m_HousePromiseEnd = end_week;
 }
 
 void sGirl::set_default_house_percent() {

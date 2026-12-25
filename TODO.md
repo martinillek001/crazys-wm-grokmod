@@ -52,10 +52,10 @@ Decided and built:
 * [x] Kidnapping: two guards before a girl and three before the pride of the house, a house on its guard for 8
   weeks after a break-in, 10 and 25 points of attitude for a girl taken, 30 for keeping her when the rival asks her
   back
-
-Decided, not yet built:
-* [ ] Courting the free girls of a rival
-* [ ] The price of a rival's house counts its girls
+* [x] Courting a free girl of a rival: she says what she asks, three weekly gifts, the rival leaves the pride of its
+  house more of her earnings to keep her, one girl of a house at a time, and the share the player promises her holds
+  for 26 weeks
+* [x] The price of a rival's house counts its girls: half the market price of the girls who stay, on top of the house
 
 ## Scripting
 * [ ] Extend lua scripting to cover everything the old scripts did
