@@ -1,9 +1,8 @@
-# Velvet Crown 1.0 alpha
-The first release under the new name. Velvet Crown counts its own versions from 1.0; it is based on WhoreMaster 7.2.2.
-Saves carry a format number of their own (`SaveFormat`, see `src/game/SaveFormat.h`), and saves of 7.2.2 and of earlier
-Velvet Crown builds are converted when they are loaded.
-
-Implemented by Whoremaster (PRs #1-#5).
+# Velvet Crown 1.5 alpha
+Everything since 1.0 alpha: a redrawn town of five districts, rival houses with girls of their own, the factions of the
+town, the law and a living prison, crime as a career, and a theatre in place of the film studio. Saves of 1.0 alpha, of
+earlier Velvet Crown builds and of WhoreMaster 7.2.2 are converted when they are loaded. Saves carry a format number of
+their own (`SaveFormat`, see `src/game/SaveFormat.h`).
 
 ## The treatments of the clinic are on the girl's card
 * **The Treatment button** on a girl's screen lists what your clinic can do for her now, with the price and about how many
@@ -2518,6 +2517,11 @@ The jobs and buildings of the study "Velvet Crown – Studie povolání a budov"
   come for a bar without whores or dealers).
 * **Left for later:** art for the school and the workshop; the street girls still take a room; more events of their
   own for every job.
+
+# Velvet Crown 1.0 alpha
+The first release under the new name. Velvet Crown counts its own versions from 1.0; it is based on WhoreMaster 7.2.2.
+
+Implemented by Whoremaster (PRs #1-#5).
 
 ## Features
 * **Charisma and Beauty have separate roles.** Beauty is how she looks, Charisma is how she talks and charms.
