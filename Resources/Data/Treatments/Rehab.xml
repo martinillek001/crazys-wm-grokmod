@@ -26,9 +26,6 @@
         <Message Name="no-counselor">
             <Text>${name} sits in rehab doing nothing. You must assign a counselor to treat her.</Text>
         </Message>
-        <Message Name="continue-therapy">
-            <Text>She should stay in rehab to treat her other addictions.</Text>
-        </Message>
         <Message Name="death">
             <Text>${name} died in rehab.</Text>
         </Message>

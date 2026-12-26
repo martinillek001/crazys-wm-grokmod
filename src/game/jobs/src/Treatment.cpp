@@ -128,9 +128,8 @@ void cTreatmentJob::on_complete_treatment(cGirlShift& shift) const {
         }
     }
 
-    if(!has_valid_effect(shift.girl())) {
-        on_fully_finished_treatment(shift);
-    }
+    // one treatment for its price: whether she gets another is for the player to say
+    on_fully_finished_treatment(shift);
 }
 
 bool cTreatmentJob::is_result_possible(const sTreatmentResult& result, const sGirl& target) const {

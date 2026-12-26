@@ -133,6 +133,16 @@ struct sGirl : public ICharacter, public std::enable_shared_from_this<sGirl>
     JOBS m_AutoRestDayJob   = JOB_UNSET;      // day job to give back after "Auto Rest Girls" (JOB_UNSET if not auto resting)
     JOBS m_AutoRestNightJob = JOB_UNSET;      // night job to give back after "Auto Rest Girls" (JOB_UNSET if not auto resting)
 
+    /// Where she belongs while the player has sent her to the clinic (treatments::send).
+    struct sClinicStay {
+        cBuilding* Home = nullptr;
+        JOBS DayJob = JOB_UNSET;
+        JOBS NightJob = JOB_UNSET;
+        int LoadedHome = -1;            ///< the building's place in the list, until all buildings of a save are there
+        bool active() const { return DayJob != JOB_UNSET; }
+    };
+    sClinicStay m_Stay;
+
     bool m_UseAntiPreg;                            // if true she will use anit preg measures
     bool m_ForcedToWork = false;                   // a slave works even against her will, and loses happiness for it
 

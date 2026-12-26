@@ -44,6 +44,8 @@ public:
     }
 
     void DoWork(cGirlShift& shift) const override;
+    int price() const override { return Price; }
+    int weeks(const sGirl& girl, bool nurses) const override { return Duration; }
 protected:
     // common data
     std::string TreatmentName;     //!< Therapy or Rehab
@@ -145,18 +147,12 @@ void TherapyJob::DoWork(cGirlShift& shift) const {
         on_complete_treatment(shift);
 
         OnFinish(girl);
+        // the next one starts from the beginning, and is paid
+        girl.finish_treatment();
 
-        if (has_valid_effect(girl))
-        {
-            shift.data().EventMessage << "\n";
-            shift.add_text("continue-therapy");
-        }
-        else // get out of therapy
-        {
-            shift.data().EventMessage << "\n";
-            shift.add_text("release");
-            girl.FullJobReset(JOB_RESTING);
-        }
+        shift.data().EventMessage << "\n";
+        shift.add_text("release");
+        girl.FullJobReset(JOB_RESTING);
     }
     else
     {

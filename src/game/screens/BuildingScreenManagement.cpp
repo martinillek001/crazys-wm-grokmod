@@ -667,8 +667,6 @@ cScreenClinicManagement::cScreenClinicManagement() :
         IBuildingScreenManagement(BuildingType::CLINIC, "clinic_management_screen.xml")
 {
     add_job_filter(JOBFILTER_CLINICSTAFF);
-    add_job_filter(JOBFILTER_CLINIC);
-    add_job_filter(JOBFILTER_COUNSELINGCENTRE);
 }
 
 

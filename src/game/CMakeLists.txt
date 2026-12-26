@@ -65,6 +65,7 @@ set(SRC cEvents.cpp
         Districts.cpp
         RivalDiplomacy.cpp
         HouseSize.cpp
+        Treatments.cpp
         Moneylender.cpp
         Produce.cpp
         Establishment.cpp
@@ -201,6 +202,7 @@ add_executable(WhoreMasterTest EXCLUDE_FROM_ALL ${AllWmObjects} unittest.cpp ../
         DecidedRulesTests.cpp
         HeistTests.cpp
         HouseSizeTests.cpp
+        TreatmentsTests.cpp
         Stage1FixesTests.cpp
         Stage2aTests.cpp
         Stage2bTests.cpp

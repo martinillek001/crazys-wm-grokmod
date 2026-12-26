@@ -23,9 +23,6 @@
         <Message Name="no-counselor">
             <Text>${name} has no counselor to help her with her extreme mental disorders.</Text>
         </Message>
-        <Message Name="continue-therapy">
-            <Text>She should stay in extreme therapy to treat her other disorders.</Text>
-        </Message>
         <Message Name="death">
             <Text>She died while receiving therapy for her extreme mental issues.
                 May she find peace in death.</Text>

@@ -480,6 +480,7 @@ namespace screens {
             int m_TraitHeader_id     = -1;
             int m_TraitInfoBtn_id    = -1;
             int m_TraitList_id       = -1;
+            int m_TreatmentBtn_id    = -1;
             int m_UseAntiPregToggle_id = -1;
     };
 

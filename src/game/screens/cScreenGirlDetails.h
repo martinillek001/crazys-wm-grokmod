@@ -46,6 +46,9 @@ public:
 
     void send_to_dungeon();
 
+    /// The list of what the clinic can do for her, or the way out of a treatment.
+    void choose_treatment();
+
     void release_from_dungeon();
 
     void on_select_job(int selection, bool fulltime);
