@@ -31,9 +31,12 @@ function wm.TakePlayerGold(change) end
 --- The gold on hand.
 ---@return number
 function wm.GetPlayerGold() end
---- Stage 2c: what the player owes the moneylender, the overdue part included.
+--- Stage 2c: what the player owes the moneylender.
 ---@return number
 function wm.DebtOwed() end
+--- The debt that the moneylender allows; above it he takes a step each week.
+---@return number
+function wm.DebtLimit() end
 --- Stage 2c: pays the moneylender up to `amount` from the gold on hand. Returns what was paid.
 ---@return number
 function wm.RepayDebt(amount) end

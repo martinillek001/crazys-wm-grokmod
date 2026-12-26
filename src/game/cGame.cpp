@@ -678,13 +678,15 @@ void cGame::NextWeek()
     const long profit = gold().total_profit();
     gold().week_end();
 
-    // stage 2c: the moneylender pays the savings their interest (or a debtor defaults) and takes the installment of
-    // the loan; four weeks without one bring his assassin. He comes after the gold of the week is in, so that a player
+    // stage 2c: the moneylender pays the savings their interest (or a debtor defaults) and takes the interest on
+    // the debt. He comes after the gold of the week is in, so that a player
     // who starts the week with nothing can pay him from what he earned in it.
     g_LogFile.info("turn", "Moneylender");
     moneylender().week_end(earned, profit);
     // what the player could not pay this week becomes a debt to the moneylender
     moneylender().cover_shortfall();
+    // a debt above his limit makes him act
+    moneylender().check_limit();
 
     // the change of the player's gold over the whole week: with the taxes, the fines and what the gangs brought
     const long totalProfit = gold().ival() - gold_before;

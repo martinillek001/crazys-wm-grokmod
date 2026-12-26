@@ -79,7 +79,7 @@ Bugs the study found (its part 8):
 * [ ] The profit of a workshop or a farm leaves out the goods it made: they go to the player's store, so a farm that
   earns about 1 000 a week with its goods shows a loss of 3 100. Show the goods beside the cash
 * [ ] While a question is open after Next Week, the summary behind it still shows the old week with 0 entries
-* [ ] The summary says for how many weeks the gold lasts, before the moneylender steps in (7 of 20 lawful games are lost)
+* [ ] The summary says for how many weeks the gold lasts, before the moneylender steps in (12 of 40 lawful games are lost)
 * [ ] Advertising has no effect that can be measured (0, 500 and 2 000 a week, 40 games each): show the guests it brought
 * [ ] The city guard costs more than it earns and kills one girl in ten in 24 weeks
 * [ ] N11: the lawful way has its own recruiting (a chance to meet a girl of 60 % instead of 30 % takes the lawful game

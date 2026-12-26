@@ -29,27 +29,26 @@ class cBuilding;
 
 /*!
  * Stage 2c: the moneylender takes the place of the bank. He lends to the player, keeps the player's savings and lends
- * them on, and he is the only way to lose the game: a loan left unpaid goes from a reminder through a collector and
- * a last chance to the assassin. Gold that the player owes the town becomes such a loan too.
+ * them on, and he is the only way to lose the game. A debt has no term: he is content as long as the interest is paid,
+ * and what is not paid of it is added to the debt. Only a debt above `DEBT_LIMIT` makes him act, from reminders through
+ * a collector and a last chance to the assassin, until it is down to the limit again. Gold that the player owes the
+ * town becomes such a debt too.
  */
 namespace moneylender {
-    /// the weekly interest on what is left of a loan, in percent
+    /// the weekly interest on the debt, in percent
     constexpr int INTEREST_PERCENT = 4;
-    /// a loan is paid back in this many weekly installments
-    constexpr int LOAN_WEEKS = 12;
+    /// He leaves the player alone while the debt is at most this much. Above it, he takes a step each week.
+    constexpr long DEBT_LIMIT = 10000;
+    /// from this debt on, the player is warned that the limit is near
+    constexpr long DEBT_WARNING = 7500;
     /// the player can borrow this much at least, so that he can borrow at the start
     constexpr long MIN_LIMIT = 2000;
-    /// ...or this many times his average weekly income of the last `INCOME_WEEKS` weeks
+    /// ...or this many times his average weekly income of the last `INCOME_WEEKS` weeks, but never above `DEBT_LIMIT`
     constexpr int LIMIT_FACTOR = 4;
     constexpr int INCOME_WEEKS = 4;
     /// Whoever cannot pay the town (a fine, the wages) owes the gold to the moneylender from then on, after the first
     /// weeks of a game: until then nobody asks for it.
     constexpr int SHORTFALL_GRACE_WEEKS = 8;
-    /// Such a debt was never asked for, so while all of it is at most this much, he only sends reminders. A loan that
-    /// the player took, or a larger debt, goes on to the collector and the assassin.
-    constexpr long SHORTFALL_PATIENCE = 3000;
-    /// a missed installment costs this much more, in percent of it
-    constexpr int PENALTY_PERCENT = 10;
     /// the collector beats up a gang: it loses this part of its men (1 / 3)
     constexpr int COLLECTOR_BEATING = 3;
     /// a gang on guard with at least this many men drives the collector away
@@ -71,8 +70,10 @@ namespace moneylender {
     /// playing on credit draws the guard's attention: suspicion each week, for each casino that allows it
     constexpr int CREDIT_SUSPICION = 1;
 
-    /// The steps of a loan that is not paid, by the weeks in a row without a payment.
-    enum EStep { PAID = 0, REMINDER = 1, COLLECTOR = 2, LAST_CHANCE = 3, ASSASSIN = 4 };
+    /// What he does about a debt above the limit, by the weeks in a row that it is there.
+    enum EStep { CONTENT = 0, REMINDER = 1, SECOND_REMINDER = 2, COLLECTOR = 3, LAST_CHANCE = 4, ASSASSIN = 5 };
+    /// A step in a few words, for the screens.
+    const char* step_name(int step);
 
     /// A new woman who is a debt slave by law (with papers), e.g. a debtor's daughter. She is in no pool or building:
     /// whoever gets her decides where she goes.
@@ -87,12 +88,9 @@ namespace moneylender {
 
 /// The player's business with the moneylender. The savings are the game's bank money (IGame::GetBankMoney).
 struct sMoneylender {
-    long Debt = 0;          ///< what is left of the loan, not yet due
-    long Loan = 0;          ///< the loan as taken: each week a twelfth of it is due
-    int WeeksLeft = 0;      ///< installments left
-    long Overdue = 0;       ///< installments and penalties that were not paid
-    int Missed = 0;         ///< weeks in a row without a payment, see moneylender::EStep
-    bool Shortfall = false; ///< all of the debt is gold the player could not pay the town, he took no loan
+    long Debt = 0;          ///< what the player owes, with the interest he did not pay
+    int Step = 0;           ///< weeks in a row with a debt above the limit, see moneylender::EStep
+    bool Warned = false;    ///< the player was told that his debt is near the limit
     bool Dead = false;      ///< the assassin came: the game is over
     std::deque<long> Income;    ///< the player's income of the last weeks, the newest first
     std::deque<long> Profit;    ///< ...and his profit: he knows the player's books (the court and the rivals use it)
@@ -100,21 +98,22 @@ struct sMoneylender {
     /// The player's average weekly profit over the last `INCOME_WEEKS` weeks (0 without any).
     long average_profit() const;
 
-    /// How much the player may borrow now: 4 times his average weekly income, at least 2 000. Nothing while he owes.
+    /// How much the player may borrow now: 4 times his average weekly income, at least 2 000 and at most
+    /// `DEBT_LIMIT`. Nothing while he owes.
     long limit() const;
-    bool owes() const { return Debt > 0 || Overdue > 0; }
-    /// What is due at the end of this week: the overdue part, a twelfth of the loan and the interest.
-    long due() const;
+    bool owes() const { return Debt > 0; }
+    bool above_limit() const { return Debt > moneylender::DEBT_LIMIT; }
+    /// The interest at the end of this week.
     long interest() const;
 
     /// Borrows `amount`: gives the player the gold. False if he owes already or asks for more than the limit.
     bool borrow(long amount);
-    /// Pays up to `amount` of the debt, the overdue part first. Returns what was paid.
+    /// Pays up to `amount` of the debt. Returns what was paid.
     long repay(long amount);
 
     /// What the moneylender gives for her: 70% of what she sells for.
     long slave_value(sGirl& girl) const;
-    /// Gives her to the moneylender against the debt, the overdue part first. False if she is no slave of yours.
+    /// Gives her to the moneylender against the debt. False if she is no slave of yours.
     bool settle_with_slave(sGirl& girl);
     /// Whether he takes this building: an empty one, not the house and not your last brothel.
     bool can_take(const cBuilding& building) const;
@@ -123,20 +122,23 @@ struct sMoneylender {
     bool settle_with_building(cBuilding& building);
 
     /// The end of the week: notes the week's income, pays the savings their interest (or loses some of them) and
-    /// takes the installment, or moves the player a step closer to the assassin.
+    /// takes the interest on the debt. What the player cannot pay of it is added to the debt.
     void week_end(long income, long profit = 0);
 
-    /// The end of the week, after the installment: if the player's gold is below nothing, the moneylender pays what is
-    /// missing and adds it to the debt, spread over new installments. Not in the first weeks of the game. Returns what
-    /// he paid.
+    /// The end of the week, after the interest: if the player's gold is below nothing, the moneylender pays what is
+    /// missing and adds it to the debt. Not in the first weeks of the game. Returns what he paid.
     long cover_shortfall();
+
+    /// The end of the week, when all of the debt is known: warns the player near the limit, and above it moves him a
+    /// step closer to the assassin.
+    void check_limit();
 
     void save(tinyxml2::XMLElement& el) const;
     void load(const tinyxml2::XMLElement* el);
 
 private:
     void savings_week();
-    void missed_week(long due_now);
+    void take_step();
     void settle(long value);
 };
 

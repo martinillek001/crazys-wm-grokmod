@@ -57,6 +57,16 @@ void casino_week() {
     }
 }
 
+const char* step_name(int step) {
+    switch (step) {
+        case CONTENT:         return "He is content";
+        case REMINDER:        return "Reminder sent";
+        case SECOND_REMINDER: return "Second reminder";
+        case COLLECTOR:       return "Collector came";
+        default:              return "Last chance";
+    }
+}
+
 long building_price(const cBuilding& building) {
     switch (building.type()) {
         case BuildingType::BROTHEL:  return 10000;
@@ -79,32 +89,25 @@ long sMoneylender::limit() const {
     long total = 0;
     for (long week : Income) total += std::max(0L, week);
     const long average = Income.empty() ? 0 : total / (long)Income.size();
-    return std::max(MIN_LIMIT, LIMIT_FACTOR * average);
+    return std::min(DEBT_LIMIT, std::max(MIN_LIMIT, LIMIT_FACTOR * average));
 }
 
 long sMoneylender::interest() const {
-    return Debt * INTEREST_PERCENT / 100;
-}
-
-long sMoneylender::due() const {
-    if (!owes()) return 0;
-    const long part = WeeksLeft > 1 ? std::min(Debt, Loan / LOAN_WEEKS) : Debt;
-    return Overdue + part + interest();
+    return owes() ? std::max(1L, Debt * INTEREST_PERCENT / 100) : 0;
 }
 
 bool sMoneylender::borrow(long amount) {
     if (amount <= 0 || amount > limit()) return false;
-    Debt = Loan = amount;
-    WeeksLeft = LOAN_WEEKS;
-    Overdue = 0;
-    Missed = 0;
-    Shortfall = false;
+    Debt = amount;
+    Step = CONTENT;
+    // the terms, with the limit, are on his card and in his answer
+    Warned = Debt >= DEBT_WARNING;
     g_Game->gold().misc_credit(amount);      // a loan is no income: no taxes on it
     return true;
 }
 
 long sMoneylender::repay(long amount) {
-    amount = std::min(amount, Overdue + Debt);
+    amount = std::min(amount, Debt);
     amount = std::min<long>(amount, std::max(0L, (long)g_Game->gold().ival()));
     if (amount <= 0 || !g_Game->gold().misc_debit(amount)) return 0;
     settle(amount);
@@ -112,15 +115,9 @@ long sMoneylender::repay(long amount) {
 }
 
 void sMoneylender::settle(long value) {
-    const long overdue = std::min(value, Overdue);
-    Overdue -= overdue;
-    value -= overdue;
     Debt -= std::min(value, Debt);
-    if (Overdue == 0) Missed = 0;
-    if (Debt == 0) {
-        WeeksLeft = 0;
-        if (Overdue == 0) Loan = 0;
-    }
+    if (!above_limit()) Step = CONTENT;
+    if (Debt < DEBT_WARNING) Warned = false;
 }
 
 long sMoneylender::slave_value(sGirl& girl) const {
@@ -184,24 +181,21 @@ void sMoneylender::savings_week() {
     g_Game->gold().bank_interest(gain);     // not added to the gold on hand, only recorded
 }
 
-void sMoneylender::missed_week(long due_now) {
-    // the installment becomes overdue, with a penalty
-    const long part = due_now - Overdue - interest();
-    Overdue = due_now + std::max(0L, part) * PENALTY_PERCENT / 100;
-    Debt -= std::min(Debt, part);
-    if (WeeksLeft > 0) --WeeksLeft;
-    // a small debt that he took over himself does not go past the reminder
-    if (Shortfall && Overdue + Debt <= SHORTFALL_PATIENCE) Missed = 0;
-    ++Missed;
+void sMoneylender::take_step() {
+    ++Step;
+    const std::string limit = std::to_string(DEBT_LIMIT);
     std::stringstream ss;
-    switch (Missed) {
+    switch (Step) {
         case REMINDER:
-            ss << "The moneylender reminds you that you owe him " << Overdue << " gold, a tenth more for being late. "
-               << "Pay it at his house in town.";
-            if (Shortfall) {
-                ss << " He waits as long as you owe him at most " << SHORTFALL_PATIENCE
-                   << " gold; above that, he sends his collector.";
-            }
+            ss << "The moneylender reminds you: you owe him " << Debt << " gold, and he lets nobody owe more than "
+               << limit << ". Pay at least " << Debt - DEBT_LIMIT << " gold at his house in town. If your debt stays "
+               << "above " << limit << ", he reminds you once more, then his collector comes, then you get a last "
+               << "chance, and after that an assassin.";
+            g_Game->push_message(ss.str(), COLOR_WARNING);
+            break;
+        case SECOND_REMINDER:
+            ss << "The moneylender reminds you for the second time: you owe him " << Debt << " gold, "
+               << Debt - DEBT_LIMIT << " more than he allows. Next week he sends his collector.";
             g_Game->push_message(ss.str(), COLOR_WARNING);
             break;
         case COLLECTOR: {
@@ -211,14 +205,15 @@ void sMoneylender::missed_week(long due_now) {
                 if (gang->m_MissionID == MISS_GUARDING && gang->m_Num >= GUARDS_AGAINST_COLLECTOR) guards = gang.get();
                 if (!biggest || gang->m_Num > biggest->m_Num) biggest = gang.get();
             }
+            const long wanted = Debt - DEBT_LIMIT;
             if (guards) {
-                ss << "The moneylender's collector comes for the " << Overdue << " gold you owe, but your gang "
-                   << guards->name() << " throws him out. The debt stays.";
+                ss << "The moneylender's collector comes for the " << wanted << " gold you owe above the limit, but "
+                   << "your gang " << guards->name() << " throws him out. The debt stays.";
             } else {
-                const long cash = std::min<long>(Overdue, std::max(0L, (long)g_Game->gold().ival()));
+                const long cash = std::min<long>(wanted, std::max(0L, (long)g_Game->gold().ival()));
                 if (cash > 0 && g_Game->gold().misc_debit(cash)) settle(cash);
                 ss << "The moneylender's collector comes for his gold";
-                if (cash > 0) ss << " and takes the " << cash << " gold he finds";
+                if (cash > 0) ss << " and takes " << cash << " gold";
                 if (biggest) {
                     const int lost = std::max(1, biggest->m_Num / COLLECTOR_BEATING);
                     biggest->m_Num -= lost;
@@ -226,16 +221,18 @@ void sMoneylender::missed_week(long due_now) {
                        << (lost == 1 ? " man is" : " men are") << " out for good";
                     if (biggest->m_Num <= 0) g_Game->gang_manager().RemoveGang(biggest);
                 }
-                ss << ". You still owe " << Overdue << " gold.";
+                ss << ". You still owe " << Debt << " gold.";
             }
+            if (above_limit()) ss << " It must fall to " << limit << ", or next week is your last chance.";
+            else ss << " That is within his limit: he leaves you alone.";
             g_Game->push_message(ss.str(), COLOR_WARNING);
             break;
         }
         case LAST_CHANCE:
-            ss << "LAST CHANCE: the moneylender wants the " << Overdue << " gold you owe by the end of next week. "
-               << "If you cannot pay, give him slaves (he takes them for " << SLAVE_SHARE << "% of their price) or an "
-               << "empty building (for " << BUILDING_SHARE << "% of its price) at his house in town. If you do not, "
-               << "he sends someone you will not see coming.";
+            ss << "LAST CHANCE: you owe the moneylender " << Debt << " gold. By the end of next week it must be "
+               << limit << " at most. If you cannot pay, give him slaves (he takes them for " << SLAVE_SHARE
+               << "% of their price) or an empty building (for " << BUILDING_SHARE << "% of its price) at his house in "
+               << "town. If you do not, he sends someone you will not see coming.";
             g_Game->push_message(ss.str(), COLOR_WARNING);
             g_Game->PushEvent(events::MONEYLENDER_LAST_CHANCE);
             break;
@@ -244,6 +241,23 @@ void sMoneylender::missed_week(long due_now) {
             g_Game->push_message("The moneylender's assassin finds you. Your debts die with you.", COLOR_WARNING);
             g_Game->PushEvent(events::MONEYLENDER_ASSASSIN);
             break;
+    }
+}
+
+void sMoneylender::check_limit() {
+    if (Dead) return;
+    if (above_limit()) {
+        take_step();
+        return;
+    }
+    Step = CONTENT;
+    if (Debt < DEBT_WARNING) {
+        Warned = false;
+    } else if (!Warned) {
+        Warned = true;
+        g_Game->push_message("You owe the moneylender " + std::to_string(Debt) + " gold. He is content with the "
+                             "interest while you owe him at most " + std::to_string(DEBT_LIMIT) + ". Above that he "
+                             "sends reminders, then his collector and, in the end, an assassin.", COLOR_WARNING);
     }
 }
 
@@ -263,25 +277,18 @@ void sMoneylender::week_end(long income, long profit) {
     savings_week();
 
     if (!owes() || Dead) return;
-    const long due_now = due();
-    if (g_Game->gold().ival() >= due_now && g_Game->gold().misc_debit(due_now)) {
-        const long part = due_now - Overdue - interest();
-        Overdue = 0;
-        Missed = 0;
-        Debt -= std::min(Debt, part);
-        if (WeeksLeft > 0) --WeeksLeft;
-        if (Debt == 0) {
-            Loan = 0;
-            WeeksLeft = 0;
-            g_Game->push_message("You pay the moneylender the last " + std::to_string(due_now) +
-                                 " gold. You owe him nothing now.", COLOR_POSITIVE);
-        } else {
-            g_Game->push_message("You pay the moneylender " + std::to_string(due_now) + " gold. You still owe him " +
-                                 std::to_string(Debt) + ".", COLOR_NEUTRAL);
-        }
-        return;
+    const long wanted = interest();
+    const long paid = std::min<long>(wanted, std::max(0L, (long)g_Game->gold().ival()));
+    if (paid > 0) g_Game->gold().misc_debit(paid);
+    Debt += wanted - paid;
+    std::stringstream ss;
+    if (paid == wanted) {
+        ss << "You pay the moneylender " << paid << " gold of interest. You owe him " << Debt << ".";
+    } else {
+        ss << "You cannot pay the moneylender " << wanted - paid << " gold of his interest. He adds it to your debt: "
+           << "you owe him " << Debt << " gold now.";
     }
-    missed_week(due_now);
+    g_Game->push_message(ss.str(), paid == wanted ? COLOR_NEUTRAL : COLOR_WARNING);
 }
 
 long sMoneylender::cover_shortfall() {
@@ -292,37 +299,28 @@ long sMoneylender::cover_shortfall() {
         const int left = SHORTFALL_GRACE_WEEKS - weeks;
         g_Game->push_message("You owe the town " + std::to_string(missing) + " gold that you do not have. It waits for " +
                              std::to_string(left) + (left == 1 ? " more week" : " more weeks") +
-                             "; then the moneylender takes the debt over, and he wants it back with interest.",
+                             "; then the moneylender takes the debt over, at " + std::to_string(INTEREST_PERCENT) +
+                             "% interest a week.",
                              COLOR_WARNING);
         return 0;
     }
     const bool owed = owes();
-    if (!owed) Shortfall = true;
     g_Game->gold().misc_credit(missing);
-    // all that is not overdue is paid in new installments, the first one next week
     Debt += missing;
-    Loan = Debt;
-    WeeksLeft = LOAN_WEEKS;
     std::stringstream ss;
     ss << "You cannot pay " << missing << " gold of what you owe this week. The moneylender pays it for you";
-    if (owed) ss << " and adds it to your debt. You owe him " << Overdue + Debt << " gold now, ";
-    else ss << ", and now you owe him. ";
-    ss << (owed ? "in " : "He wants it back in ") << LOAN_WEEKS << " weekly installments with " << INTEREST_PERCENT
-       << "% interest: " << due() << " gold next week. If you do not pay";
-    if (Shortfall) ss << " and owe him more than " << SHORTFALL_PATIENCE << " gold";
-    ss << ", he sends his collector and, in the end, an assassin. You can also pay him with slaves or an empty "
-       << "building at his house in town.";
+    if (owed) ss << " and adds it to your debt. You owe him " << Debt << " gold now, at ";
+    else ss << ", and now you owe him. He wants ";
+    ss << INTEREST_PERCENT << "% interest a week: " << interest() << " gold next week. You may pay the debt back when "
+       << "you like, but never owe him more than " << DEBT_LIMIT << " gold.";
     g_Game->push_message(ss.str(), COLOR_WARNING);
     return missing;
 }
 
 void sMoneylender::save(tinyxml2::XMLElement& el) const {
     el.SetAttribute("Debt", (int64_t)Debt);
-    el.SetAttribute("Loan", (int64_t)Loan);
-    el.SetAttribute("WeeksLeft", WeeksLeft);
-    el.SetAttribute("Overdue", (int64_t)Overdue);
-    el.SetAttribute("Missed", Missed);
-    el.SetAttribute("Shortfall", Shortfall);
+    el.SetAttribute("Step", Step);
+    el.SetAttribute("Warned", Warned);
     auto weeks = [](const std::deque<long>& list) {
         std::string text;
         for (long week : list) text += (text.empty() ? "" : " ") + std::to_string(week);
@@ -337,11 +335,10 @@ void sMoneylender::load(const tinyxml2::XMLElement* el) {
     if (!el) return;
     int64_t value = 0;
     if (el->QueryInt64Attribute("Debt", &value) == tinyxml2::XML_SUCCESS) Debt = (long)value;
-    if (el->QueryInt64Attribute("Loan", &value) == tinyxml2::XML_SUCCESS) Loan = (long)value;
-    el->QueryIntAttribute("WeeksLeft", &WeeksLeft);
-    if (el->QueryInt64Attribute("Overdue", &value) == tinyxml2::XML_SUCCESS) Overdue = (long)value;
-    el->QueryIntAttribute("Missed", &Missed);
-    el->QueryBoolAttribute("Shortfall", &Shortfall);
+    // a save from the time of the installments: what was overdue is a part of the debt, and the steps start anew
+    if (el->QueryInt64Attribute("Overdue", &value) == tinyxml2::XML_SUCCESS) Debt += (long)value;
+    el->QueryIntAttribute("Step", &Step);
+    el->QueryBoolAttribute("Warned", &Warned);
     auto weeks = [&](const char* name, std::deque<long>& list) {
         if (const char* text = el->Attribute(name)) {
             std::stringstream ss(text);

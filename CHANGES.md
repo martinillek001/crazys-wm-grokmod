@@ -5,6 +5,28 @@ Velvet Crown builds are converted when they are loaded.
 
 Implemented by Whoremaster (PRs #1-#5).
 
+## The moneylender wants his interest, not his gold back
+Martin's rule of 26 December. It replaces the 12 weekly installments and the steps after a missed one.
+
+* **A debt has no term.** The moneylender takes 4% interest a week and is content. The player repays when he likes.
+  Interest that he cannot pay is added to the debt; there is no penalty any more.
+* **Up to 10 000 gold (`DEBT_LIMIT`) nothing happens,** however long the debt lasts. Above it the moneylender takes a
+  step each week: a reminder, a second one, the collector, the last chance, the assassin. The steps end as soon as the
+  debt is down to 10 000. The collector takes only what is above the limit.
+* **He lends at most 10 000 gold** (still four times the weekly income, at least 2 000), so a loan alone cannot put the
+  player above the limit.
+* **The player knows it before:** his card in town and his answer to a loan name the limit; from 7 500 gold
+  (`DEBT_WARNING`) a warning comes and the office shows it under "Needs your attention"; the first reminder lists the
+  steps that follow.
+* **Old saves:** what was overdue is a part of the debt, and the steps start anew.
+
+40 games of 104 weeks each, with the same seeds:
+
+| player | killed: 12 installments | killed: interest only | first killed in week: before | after |
+|---|---|---|---|---|
+| lawful, no slaves | 15 of 40 | 12 of 40 | 23 | 37 |
+| careful | 4 of 40 | 2 of 40 | 31 | 49 |
+
 ## The bugs of the independent analysis
 The analysis of 25 December listed 40 bugs in its part 5. The section below fixed B1 to B7 and B36; these are the rest.
 
@@ -71,11 +93,9 @@ earlier decision and waits for his word.
 * **An escort's skill decides the date** (N4). Preparing for the date uses her skills, and a better date pays more.
 * **A bath and a swim do not kill** (N6). A tired girl could die in her free time; now she is hurt at worst.
 * **A debt has a consequence** (N14). This changes a rule: gold below zero used to cost nothing. In the first 8 weeks
-  of a game (`SHORTFALL_GRACE_WEEKS`) the town waits. After them the moneylender pays what is missing and wants it
-  back in instalments with interest. A debt he took over himself he only reminds the player of while it is at most
-  3 000 gold (`SHORTFALL_PATIENCE`); above that he sends his collector and in the end an assassin, as with any loan,
-  so a game can be lost. He also collects after the week's income is in; before, a player with no gold missed an
-  instalment that the same week had earned.
+  of a game (`SHORTFALL_GRACE_WEEKS`) the town waits. After them the moneylender pays what is missing and wants
+  interest for it, see the next section. He collects after the week's income is in; before, a player with no gold
+  missed a payment that the same week had earned.
 * **The clinic has a limited number of patients** (N7): a third of the guests its district can send, 15 more for each
   doctor up to four, and some for fame. More nurses share the same patients. The building's report says how many came.
 * **The support jobs of the casino earn** (N9). Cooks, waitresses, pianists, singers, entertainers and strippers bring

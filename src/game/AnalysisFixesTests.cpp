@@ -175,51 +175,23 @@ TEST_CASE("analysis: the moneylender takes over what the player cannot pay") {
         CHECK_FALSE(lender.owes());
         CHECK(game.sink->has_message_containing("You owe the town 500 gold"));
     }
-    SUBCASE("later it becomes a loan with installments") {
+    SUBCASE("later it becomes a debt with interest") {
         pass_weeks(moneylender::SHORTFALL_GRACE_WEEKS);
         set_gold(-1200);
         CHECK(lender.cover_shortfall() == 1200);
         CHECK(g_Game->gold().ival() == 0);
         CHECK(lender.Debt == 1200);
-        CHECK(lender.due() == 100 + 48);
-        CHECK(lender.WeeksLeft == moneylender::LOAN_WEEKS);
+        CHECK(lender.interest() == 48);
         CHECK(lender.limit() == 0);
         // nothing is missing any more
         CHECK(lender.cover_shortfall() == 0);
 
-        // a second one is added; what is overdue stays overdue
-        lender.Overdue = 160;
-        lender.Missed = 1;
+        // a second one is added
         set_gold(-600);
         CHECK(lender.cover_shortfall() == 600);
         CHECK(lender.Debt == 1800);
-        CHECK(lender.Overdue == 160);
-        CHECK(lender.Missed == 1);
-    }
-    SUBCASE("a small debt he took over only brings reminders, until it grows too large") {
-        pass_weeks(moneylender::SHORTFALL_GRACE_WEEKS);
-        set_gold(-600);
-        lender.cover_shortfall();
-        for (int week = 0; week < 10; ++week) lender.week_end(0);
-        CHECK(lender.Missed == moneylender::REMINDER);
-        CHECK(lender.owes());
-        CHECK_FALSE(lender.Dead);
-        set_gold(-4000);
-        lender.cover_shortfall();
-        lender.week_end(0);
-        CHECK(lender.Missed == moneylender::COLLECTOR);
-        lender.week_end(0);
-        lender.week_end(0);
-        CHECK(lender.Dead);
-    }
-    SUBCASE("a loan the player took himself has no such patience") {
-        pass_weeks(moneylender::SHORTFALL_GRACE_WEEKS);
-        REQUIRE(lender.borrow(600));
-        set_gold(-100);
-        lender.cover_shortfall();
-        lender.week_end(0);
-        lender.week_end(0);
-        CHECK(lender.Missed == moneylender::COLLECTOR);
+        lender.check_limit();
+        CHECK(lender.Step == moneylender::CONTENT);
     }
     SUBCASE("the week's end: a fine nobody pays ends with the last chance, and slaves can pay it") {
         pass_weeks(moneylender::SHORTFALL_GRACE_WEEKS);
@@ -227,22 +199,21 @@ TEST_CASE("analysis: the moneylender takes over what the player cannot pay") {
         g_Game->NextWeek();
         CHECK(g_Game->gold().ival() == 0);
         CHECK(lender.owes());
-        CHECK(lender.Missed == 0);
+        CHECK(lender.Step == moneylender::REMINDER);
         for (int week = 0; week < 3; ++week) g_Game->NextWeek();
-        CHECK(lender.Missed == moneylender::LAST_CHANCE);
+        CHECK(lender.Step == moneylender::LAST_CHANCE);
         CHECK_FALSE(lender.Dead);
     }
 }
 
-TEST_CASE("analysis: the installment is paid from the gold of the same week") {
+TEST_CASE("analysis: the interest is paid from the gold of the same week") {
     test_game::sHeadlessGame game;
     auto& lender = g_Game->moneylender();
     REQUIRE(lender.borrow(1200));
     set_gold(0);
     g_Game->gold().extortion(3000);
     g_Game->NextWeek();
-    CHECK(lender.Missed == 0);
-    CHECK(lender.Debt == 1100);
+    CHECK(lender.Debt == 1200);
 }
 
 TEST_CASE("analysis: the clinic has only so many patients, more with doctors") {

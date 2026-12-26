@@ -1177,8 +1177,9 @@ TEST_CASE("the moneylender is a card on the map: savings and loans without leavi
     CHECK(g_Game->moneylender().Debt == 2000);
     CHECK(g_Game->gold().ival() == 3200);
     info = &ui.map().info(ui.lot("bank"));
-    CHECK(fact(*info, "You owe") == "2,000 gold");
-    CHECK(fact(*info, "Payments") == "Paid on time");
+    CHECK(fact(*info, "You owe") == "2,000 / 10,000");
+    CHECK(fact(*info, "Interest due") == "80 this week");
+    CHECK(fact(*info, "Moneylender") == "He is content");
     CHECK(info->status == "You owe 2,000 gold");
     CHECK_FALSE(enabled(*info, "Borrow\u2026"));
     CHECK(enabled(*info, "Repay\u2026"));
