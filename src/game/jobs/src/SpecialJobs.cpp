@@ -23,6 +23,7 @@
 #include "IBuildingShift.h"
 #include "IGame.h"
 #include "buildings/cBuilding.h"
+#include "buildings/AutoRest.h"
 
 #include "jobs/FreeTime.h"
 void WorkTorturer(sGirl& girl, bool Day0Night1, cRng& rng);
@@ -62,9 +63,17 @@ private:
     void on_pre_shift(cGirlShift& shift) const override {
         auto& girl = shift.girl();
         auto* matron = shift.shift().ActiveMatron();
+        const JOBS psw = shift.is_night_shift() ? girl.m_PrevNightJob : girl.m_PrevDayJob;
+        const JOBS other = shift.is_night_shift() ? girl.m_PrevDayJob : girl.m_PrevNightJob;
+        // a shift the player left free is a part of her schedule: she is off now, and her other shift gets its job back
+        // when it comes (this shift must not forget that job, or give her another one)
+        const bool all_free = girl.m_DayJob == JOB_RESTING && girl.m_NightJob == JOB_RESTING;
+        const bool her_free_shift = auto_rest::is_resting(girl) || !all_free ||
+                (other != JOB_RESTING && other != JOB_UNSET);
+        const bool has_job_back = psw != JOB_RESTING && psw != JOB_UNSET;
+        if (her_free_shift && !has_job_back) return;
         if(girl.health() > 80 && girl.tiredness() < 20 && matron) {
-            int psw = shift.is_night_shift() ? girl.m_PrevNightJob : girl.m_PrevDayJob;
-            if (psw != JOB_RESTING && psw != 255)
+            if (has_job_back)
             {    // if she had a previous job, put her back to work.
                 if(!shift.building().handle_back_to_work(girl, shift.data().EventMessage, shift.is_night_shift())) {
                     if (shift.is_night_shift() == SHIFT_DAY)

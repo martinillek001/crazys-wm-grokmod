@@ -188,7 +188,7 @@ static std::string get_building_summary(const cBuilding& building)
     ss << "Customer Happiness: \t" << happiness_text(&building);
     ss << "\nFame: \t" << fame_text(&building);
     ss << "\nRooms (available/current): \t" << building.free_rooms() << " / " << building.num_rooms();
-    ss << "\nThis brothel's Profit: \t" << profit;
+    ss << "\nProfit of this building: \t" << profit;
     if (building.goods_worth() > 0) {
         ss << "\n  in gold: \t" << building.cash_profit() << "\n  goods in your store: \t" << building.goods_worth();
     }

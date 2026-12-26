@@ -41,27 +41,19 @@ void sFarm::auto_assign_job(sGirl& target, std::stringstream& message, bool is_n
 {
     // if they have no job at all, assign them a job
     message << "The Farm Manager assigns " << target.FullName() << " to ";
-    // `J` zzzzzz need to add this in
-    message << "do nothing because this part of the code has not been added yet.";
-    /*
-    JOB_MARKETER        // free girl, only one
-
-    JOB_VETERINARIAN
-    JOB_FARMHAND
-    JOB_RESEARCH
-
-    JOB_FARMER
-    JOB_GARDENER
-    JOB_SHEPHERD
-    JOB_RANCHER
-    JOB_CATACOMBRANCHER
-    JOB_BEASTCAPTURE
-    JOB_MILKER
-    JOB_MILK
-
-    JOB_BUTCHER
-    JOB_BAKER
-    JOB_BREWER
-    JOB_MAKEPOTIONS
-    //*/
+    // what she makes best, of the things the farm can always sell
+    struct sWork { JOBS job; const char* text; };
+    static constexpr sWork WORK[] = {{JOB_GARDENER, "tend the garden."}, {JOB_BAKER, "bake."},
+                                     {JOB_BREWER, "brew."}, {JOB_BUTCHER, "work as the butcher."}};
+    const sWork* best = nullptr;
+    double best_performance = 0;
+    for (const auto& work : WORK) {
+        const double performance = target.job_performance(work.job);
+        if (!best || performance > best_performance) {
+            best = &work;
+            best_performance = performance;
+        }
+    }
+    target.m_DayJob = target.m_NightJob = best->job;
+    message << best->text;
 }

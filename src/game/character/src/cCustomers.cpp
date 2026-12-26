@@ -297,7 +297,7 @@ void cCustomers::GenerateCustomers(cBuilding& brothel, bool Day0Night1)
  *    (halved the number -- doc)
  */
     int fame_customers = brothel.m_Fame / 4;
-    ss << "This brothel's fame enticed " << fame_customers << " additional " << daynighttime << " customers to visit.\n \n";
+    ss << "The fame of " << brothel.name() << " enticed " << fame_customers << " additional " << daynighttime << " customers to visit.\n \n";
     num += fame_customers;
 
     // In the casino each 100 gold of advertising adds 6 customers, which is then randomized a little (50% to 150%). A
@@ -325,8 +325,8 @@ void cCustomers::GenerateCustomers(cBuilding& brothel, bool Day0Night1)
     num -= LostCustomers;
     brothel.m_AdvertisingGuests += std::max(0, std::min(custsFromAds, num));
 
-    if (LostCustomers <= 0)    ss << "Your brothel was spotlessly clean, so you didn't lose any " << daynighttime << " customers due to filthiness.";
-    else/*               */    ss << "You lost " << LostCustomers << " " << daynighttime << " customers due to the filthiness of your brothel.";
+    if (LostCustomers <= 0)    ss << brothel.name() << " was spotlessly clean, so you didn't lose any " << daynighttime << " customers due to filthiness.";
+    else/*               */    ss << "You lost " << LostCustomers << " " << daynighttime << " customers due to the filthiness of " << brothel.name() << ".";
 
     // Security does not change the number of customers. It used to scare them away above 2000 (a level guards never
     // reach) and attract 0 to 2 below it; stage 1 of the rebuild removed that extra mechanic.

@@ -20,6 +20,8 @@
 #include <sstream>
 #include "Law.h"
 #include "character/sGirl.h"
+#include "traits/ITraitsCollection.h"
+#include "traits/ITraitSpec.h"
 #include "cBuilding.h"
 #include "buildings/cBuildingManager.h"
 #include "interface/constants.h"
@@ -345,16 +347,14 @@ FormattedCellData sDungeonGirl::GetDetail(const std::string& detailName) const
     else if (detailName == "Tortured")    return mk_yesno(m_Girl->m_Tort);
     else if (detailName == "Kidnapped")
     {
-        // TODO (traits) figure out something here!
-#if 0
-        std::ostringstream ss;
-
-        auto info = m_Girl->raw_traits().get_trait_info(traits::KIDNAPPED);
-        if (info.trait && info.remaining_time > 0) ss << info.remaining_time;
-        else ss << "-";
-#else
+        // the weeks until she gets over it
+        for (const auto& info : m_Girl->get_trait_info()) {
+            if (info.active && info.type == traits::sTraitInfo::DYNAMIC && info.remaining_time > 0 &&
+                info.trait->name() == traits::KIDNAPPED) {
+                return {info.remaining_time, std::to_string(info.remaining_time)};
+            }
+        }
         return mk_text("-");
-#endif
     }
     else
     {

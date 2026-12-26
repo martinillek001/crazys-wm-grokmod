@@ -336,16 +336,17 @@ void cJobPicker::layout() {
     const int left = px(LIST_W) + px(PANE_GAP);
     const int line = m_NoteFont->GetFontLineSkip();
     int legend_y = height - px(FOOTER_H) - px(10) - 3 * line;
-    const char* legend[3][2][2] = {
-            {{"S", "Superior"}, {"A", "Amazing"}},
-            {{"B", "Better"}, {"C", "Can do it"}},
-            {{"D", "Don't bother"}, {"E", "Expect failure"}},
+    const char* legend[3][3][2] = {
+            {{"I", "Best of all"}, {"S", "Superior"}, {"A", "Amazing"}},
+            {{"B", "Better"}, {"C", "Can do it"}, {"D", "Weak"}},
+            {{"E", "Expect failure"}, {"X", "Can't do it"}, {"", ""}},
     };
     for (auto& pair : legend) {
         int lx = left;
-        for (int i = 0; i < 2; ++i) {
+        for (int i = 0; i < 3; ++i) {
+            if (!*pair[i][0]) continue;
             cSurface letter = render(*m_NoteFont, pair[i][0], job_rating_color(pair[i][0]));
-            cSurface text = render(*m_NoteFont, std::string(pair[i][1]) + (i == 0 ? "  \u00B7  " : ""), TEXT_300);
+            cSurface text = render(*m_NoteFont, std::string(pair[i][1]) + (i < 2 && *pair[i + 1][0] ? "  \u00B7  " : ""), TEXT_300);
             int letter_w = letter ? letter.GetWidth() : 0;
             m_Fixed.push_back({std::move(letter), lx, legend_y});
             lx += letter_w + px(5);

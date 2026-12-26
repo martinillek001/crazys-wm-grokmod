@@ -91,6 +91,7 @@ void sHouse::auto_assign_job(sGirl& target, std::stringstream& message, bool is_
     }
     else
     {
-        ss << "do nothing because this part of the code has not been finished yet.";
+        target.m_DayJob = target.m_NightJob = JOB_CLEANHOUSE;
+        ss << "work cleaning the house.";
     }
 }
