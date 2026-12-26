@@ -257,6 +257,8 @@ EventRating studio_rating_default(const sGirl& g)
         for (int i = 0; i < events.GetNumEvents(); ++i) {
             const CEvent& event = events.GetMessage(i);
             const EEventType type = event.GetEvent();
+            // how a job is calculated is for developers
+            if (type == EVENT_DEBUG && !g_Game->allow_cheats()) continue;
             sPage page = make_page(event, true);
             const bool after_work = previous_type == EVENT_DAYSHIFT || previous_type == EVENT_NIGHTSHIFT ||
                                     previous_type == EVENT_NOWORK;

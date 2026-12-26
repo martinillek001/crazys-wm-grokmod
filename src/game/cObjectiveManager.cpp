@@ -131,7 +131,7 @@ void cObjectiveManager::CreateNewObjective()
                         m_Objective->m_Limit = std::max(3, (g_Dice % 10) - m_Objective->m_Difficulty);
                         ss << " within " << m_Objective->m_Limit << " weeks.";
                     }
-                    ssf << "The bank has determined that you are not a serious investor and has reduced your interest rate. (Not implemented yet)";
+                    ssf << "The bank has determined that you are not a serious investor.";
                     ssp << "The bank is pleased to hold on to your gold for you";
                 }
                 done = true;
@@ -139,8 +139,8 @@ void cObjectiveManager::CreateNewObjective()
 
             case OBJECTIVE_LAUNCHSUCCESSFULATTACK:
             {
-                cRivalManager r;
-                if (r.GetNumRivals() > 0)
+                // only a rival in the town can be attacked (a new, empty list of rivals was asked before)
+                if (g_Game->rivals().GetRandomRivalToSabotage())
                 {
                     if (g_Game->gang_manager().GetNumGangs() > 0)
                     {
@@ -360,6 +360,7 @@ void cObjectiveManager::PassObjective()
             while (girls > 0)
             {
                 auto girl = g_Game->CreateRandomGirl(SpawnReason::REWARD);
+                girl->set_slave();      // as the reward says
                 std::stringstream ssg;
                 ss << girl->FullName() << "\n";
                 ssg << girl->FullName() << " was given to you as a reward for completing your objective.";
@@ -408,10 +409,10 @@ void cObjectiveManager::PassObjective()
 
         case REWARD_ITEM:
         {
-            int numItems = std::max(1, m_Objective->m_Difficulty);
-            int tries = numItems * 10;
+            const std::size_t numItems = std::max(1, m_Objective->m_Difficulty);
+            int tries = (int)numItems * 10;
             std::vector<std::string> itemnames;
-            while (numItems > 0 && tries > 0)
+            while (itemnames.size() < numItems && tries > 0)
             {
                 tries--;
                 const sInventoryItem* item = g_Game->inventory_manager().GetRandomItem();
@@ -421,26 +422,21 @@ void cObjectiveManager::PassObjective()
                 {
                     if(g_Game->player().inventory().add_item(item)) {
                         itemnames.push_back(item->m_Name);
-                        numItems--;
                     }
-                    else
-                    {
-                        numItems = 0;
-                        ss << "r inventory is full so instead you";
-                    }
+                    // no room for this one: try another
                 }
             }
 
-            if (numItems > 0)
+            if (itemnames.size() == 1)
             {
                 ss << " get one item:\n" << itemnames[0];
             }
-            else if (numItems > 1)
+            else if (!itemnames.empty())
             {
-                ss << " get " << numItems << " items:";
-                for (int i = 0; i < numItems; i++)
+                ss << " get " << itemnames.size() << " items:";
+                for (const auto& item : itemnames)
                 {
-                    ss << "\n" << itemnames[i];
+                    ss << "\n" << item;
                 }
             }
             else        // no items so get gold instead

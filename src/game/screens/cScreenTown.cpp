@@ -431,6 +431,11 @@ namespace {
             const std::size_t i = info.actions.size();
             if (i >= 3) return;
             info.actions.push_back(action(id, std::move(label), KEYS[i], CODES[i], why_not_now.empty()));
+            // a war is not declared with the key that only confirms
+            if (id == ACT_WAR) {
+                info.actions.back().careful = true;
+                if (i == 0) info.actions.back().key = "1";
+            }
             // the reason the first deal cannot be made, unless the price already explains itself
             if (i == 0 && !why_not_now.empty() && info.requirement.empty()) info.requirement = why_not_now;
         };

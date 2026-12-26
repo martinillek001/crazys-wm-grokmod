@@ -26,6 +26,8 @@
 #include "images/sImageSpec.h"
 #include <memory>
 
+namespace tinyxml2 { class XMLElement; }
+
 struct CombatReport {
     std::vector<std::string> rounds;
 };
@@ -79,6 +81,9 @@ public:
     bool            HasWarning() const;
     void            DoSort();
 
+    /// The reports are part of a save, so that the last week can still be read after loading it.
+    void            save(tinyxml2::XMLElement& parent) const;       // nothing if there are none
+    void            load(const tinyxml2::XMLElement& parent);
 
 private:
     std::vector<CEvent>    events;

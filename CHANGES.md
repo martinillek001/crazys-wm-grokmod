@@ -5,6 +5,54 @@ Velvet Crown builds are converted when they are loaded.
 
 Implemented by Whoremaster (PRs #1-#5).
 
+## The bugs of the independent analysis
+The analysis of 25 December listed 40 bugs in its part 5. The section below fixed B1 to B7 and B36; these are the rest.
+
+* **Diseases** (B8, B20, B30). A matron cures a sick girl only with the cure in stock; without it the disease does its
+  harm, where before a matron on duty stopped it for free. A dancer, whom nobody touches, catches nothing, and
+  protection counts for the healthiest girls too (they had a chance of 1% whatever they did). The report of a cure no
+  longer shows the picture of a death.
+* **Milking leaves contraception alone** (B9). The job switched it off for good. The code for a farm manager who makes
+  her cows pregnant could never run and is removed.
+* **The dungeon** (B10, B24). A body that is taken away no longer costs the next prisoner her week. Oral sex
+  there teaches oral sex.
+* **Objectives** (B11, B15, B16, B17). A reward of items gives items and says so (it also gave gold and spoke only of
+  that). A slave girl is a slave. Girls taken by force count for "Kidnap girls". "Launch a successful attack" can come.
+* **"Nothing" is no punishment** (B12). It gave the obedience of a punishment and wiped the refusals.
+* **A save keeps the shop and the last week** (B13, B14): the shelves, the accounts, the reports and the news. Loading
+  a game again brings no other items, and the office shows the last week. Older saves load as before.
+* **Caught stealing** (B18). The gang takes the gold back for the house and she fears you a little more.
+* **Auto Buy of potions** (B19) can be switched on with an empty stock, says what it costs, and the bigger stock that a
+  matron orders is paid for.
+* **Items the code did not find** (B21, B33): Vira Blood, Fishnet Stockings, Gold Pendant, Miko Outfit, Plugsuit and
+  Art Easel. A test checks that every item the code asks for exists.
+* **No notes of the developers** (B22), and the "Debug" reports only with cheats on.
+* **A missing picture leaves its place empty** (B23) instead of closing the screen.
+* **Tattoos** (B25) are not paid when there is no room for them.
+* **Smaller ones** (B26 to B29, B31, B32, B34, B35, B37 to B40): her best skill is her best; day and night; the night
+  shift works with the night's singer and barmaid; a fight in therapy costs the day's progress; an injury that makes her
+  less Tough takes the trait; the test characters are gone; girls cook in their free time; the school shows Charisma
+  instead of a second Beauty; the house names its torturer; the farm's marketer sells as much as her skill allows
+  (all of it at a performance of 200); typos; and Enter on a rival's card does not declare war, the key 1 does.
+
+Left: nine kinds of free time without any text (B34: picnic, quest, casino and others). They are missing content.
+
+### Measured
+20 games each; "before" is the state of the section below.
+
+| player | week 26: before | after | week 52: before | after | week 104: before | after | killed over a debt: before | after |
+|---|---|---|---|---|---|---|---|---|
+| careful | 4 910 | 2 810 | 35 600 | 24 000 | 378 000 | 378 000 | 1 of 20 | 3 of 20 |
+| lawful, no slaves | 458 | 46 | 2 720 | 1 560 | 40 600 | 20 900 | 6 of 20 | 7 of 20 |
+| few good girls | 9 310 | 9 590 | 98 600 | 98 100 | 447 000 | 403 000 | 0 of 20 | 0 of 20 |
+| many cheap girls | 7 810 | 3 840 | 184 000 | 110 000 | 1 090 000 | 884 000 | 0 of 20 | 0 of 20 |
+| gangs | 19 700 | 13 400 | 158 000 | 197 000 | 683 000 | 780 000 | 0 of 20 | 0 of 20 |
+| cruel | 9 750 | 8 480 | 269 000 | 368 000 | 1 420 000 | 1 580 000 | 0 of 20 | 0 of 20 |
+| for profit, no heists | 10 200 | 11 900 | 244 000 | 267 000 | 1 330 000 | 1 380 000 | 0 of 20 | 0 of 20 |
+| for profit | 19 400 | 16 400 | 481 000 | 348 000 | 2 150 000 | 2 010 000 | 0 of 20 | 0 of 20 |
+
+Diseases that cost something make the first year a little harder.
+
 ## The best proposals of the independent analysis
 The analysis of 25 December ended with the ten proposals that give the most for their work. Martin asked for the best
 of them on 26 December. Nine are here; the tenth, costs that grow with the size of the business, changes an earlier

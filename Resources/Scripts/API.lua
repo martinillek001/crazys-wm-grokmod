@@ -206,6 +206,18 @@ function PunishGirl(girl)
             "\"Nothing.  She's had enough.  Take her back to her room.\""
     )
 
+    -- letting her off is no punishment: it neither teaches her anything nor settles what she did
+    if choice == 4 then
+        if girl:obey_check(wm.ACTIVITIES.TEASING) then
+            wm.UpdateImage(wm.IMG.NUDE)
+            Dialog("However, they don't like when anyone disrespects their employer.  Before they leave her room they tear away her clothing and leave her naked and sobbing.")
+        else
+            Dialog("Your men don't like when someone disrespects their boss.  They tell her that they are going to strip her naked when they get to her room...")
+            Dialog("However, as the group rounds the corner to the girl's dormitorys she makes a quick dash for her room and bolts the door behind her.  Your men pound on the door yelling for a bit, but eventually walk away.")
+        end
+        return
+    end
+
     -- punishment only teaches her something if she refused to work in the last two weeks
     local has_reason = girl:refused_shifts() > 0
     if has_reason then
@@ -293,14 +305,6 @@ function PunishGirl(girl)
         girl:tiredness(20)
         girl:pcfear(10)
         girl:add_trait(wm.TRAITS.RECENTLY_PUNISHED, 4)
-    elseif choice == 4 then
-        if girl:obey_check(wm.ACTIVITIES.TEASING) then
-            wm.UpdateImage(wm.IMG.NUDE)
-            Dialog("However, they don't like when anyone disrespects their employer.  Before they leave her room they tear away her clothing and leave her naked and sobbing.")
-        else
-            Dialog("Your men don't like when someone disrespects their boss.  They tell her that they are going to strip her naked when they get to her room...")
-            Dialog("However, as the group rounds the corner to the girl's dormitorys she makes a quick dash for her room and bolts the door behind her.  Your men pound on the door yelling for a bit, but eventually walk away.")
-        end
     end
 end
 

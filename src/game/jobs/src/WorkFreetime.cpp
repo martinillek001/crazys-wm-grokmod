@@ -183,9 +183,8 @@ void WorkFreetime(sGirl& girl, bool Day0Night1, cRng& rng)
 
                         // if there are restrictions for a choice, check them here
                     case FT_Cook:
-                        /*if (girl.m_Enjoyment[ACTION_WORKCOOKING] > -10) {
-                            choicemade = true;    // She is not going to cook if she hates it
-                        }*/
+                        // She is not going to cook if she hates it
+                        if (girl.enjoyment(EActivity::COOKING) > -10) choicemade = true;
                         break;
                     case FT_Shopping:
                         if (girl.m_Money >= 10) {
@@ -386,7 +385,7 @@ void WorkFreetime(sGirl& girl, bool Day0Night1, cRng& rng)
                     if (girl.has_active_trait(traits::VIRAS_BLOOD_ADDICT) ||
                         (girl.happiness() < 20 && rng.percent(10)))    // 10% chance an unhappy girl will try this
                     {
-                        cJobManager::AddictBuysDrugs(traits::VIRAS_BLOOD_ADDICT, "Viras Blood", girl, brothel,
+                        cJobManager::AddictBuysDrugs(traits::VIRAS_BLOOD_ADDICT, "Vira Blood", girl, brothel,
                                                      Day0Night1);
                         break;
                     }

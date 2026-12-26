@@ -2246,20 +2246,16 @@ void cGirls::GirlFucks(sGirl* girl, bool Day0Night1, sCustomer* customer, bool g
                 refusesbecause += '\n';
             }
 
-            //Find top skill - what 'skill' is she most comfortable with? Working from the most extreme down...
+            // Find top skill - what 'skill' is she most comfortable with? Of equal ones the more extreme counts.
             SKILLS TopSkillID = NUM_SKILLS;
             int TopSkillLev = 0;
-
-            /// TODO this code is simply wrong. This will always result in strip.
-            if (TopSkillLev < girl->beastiality())    TopSkillID = SKILL_BEASTIALITY;
-            if (TopSkillLev < girl->anal())            TopSkillID = SKILL_ANAL;
-            if (TopSkillLev < girl->normalsex())    TopSkillID = SKILL_NORMALSEX;
-            if (TopSkillLev < girl->oralsex())        TopSkillID = SKILL_ORALSEX;
-            if (TopSkillLev < girl->tittysex())        TopSkillID = SKILL_TITTYSEX;
-            if (TopSkillLev < girl->handjob())        TopSkillID = SKILL_HANDJOB;
-            if (TopSkillLev < girl->footjob())        TopSkillID = SKILL_FOOTJOB;
-            if (TopSkillLev < girl->strip())        TopSkillID = SKILL_STRIP;
-            TopSkillLev = girl->get_skill(TopSkillID);
+            for (SKILLS skill : {SKILL_BEASTIALITY, SKILL_ANAL, SKILL_NORMALSEX, SKILL_ORALSEX, SKILL_TITTYSEX,
+                                 SKILL_HANDJOB, SKILL_FOOTJOB, SKILL_STRIP}) {
+                if (girl->get_skill(skill) > TopSkillLev) {
+                    TopSkillID = skill;
+                    TopSkillLev = girl->get_skill(skill);
+                }
+            }
 
             //is the thing she's being asked for already her top skill?
             if (TopSkillID == SexType) askedForHerTopSkill = true;
@@ -2465,7 +2461,7 @@ void cGirls::GirlFucks(sGirl* girl, bool Day0Night1, sCustomer* customer, bool g
                             break;
                         case SKILL_ANAL:
                             sexMessage << "\"There is no way That is going in my ass ";
-                            Day0Night1 ? sexMessage << "today,\" " : sexMessage << "tonight,\" ";
+                            sexMessage << (Day0Night1 ? "tonight,\" " : "today,\" ");
                             sexMessage << girlName << " says";
                             break;
                         case SKILL_NORMALSEX:
@@ -2473,7 +2469,7 @@ void cGirls::GirlFucks(sGirl* girl, bool Day0Night1, sCustomer* customer, bool g
                             break;
                         case SKILL_ORALSEX:
                             sexMessage << "\"Your cock is not going in my mouth ";
-                            Day0Night1 ? sexMessage << "today,\" " : sexMessage << "tonight,\" ";
+                            sexMessage << (Day0Night1 ? "tonight,\" " : "today,\" ");
                             sexMessage << girlName << " says";
                             break;
                         default: // no way, if it doesn't match these types, it should not change.
@@ -2619,7 +2615,7 @@ void cGirls::GirlFucks(sGirl* girl, bool Day0Night1, sCustomer* customer, bool g
     {
         if (z)
         {
-            message += "(Z text not done)\n";
+            message += girlName + " hardly noticed what was done to her: the undead feel little.\n";
             //break;
         }
         if (check <= 20)    // if unexperienced then will get hurt
@@ -2673,7 +2669,7 @@ void cGirls::GirlFucks(sGirl* girl, bool Day0Night1, sCustomer* customer, bool g
     {
         if (z)
         {
-            message += "(Z text not done)\n";
+            message += girlName + " hardly noticed what was done to her: the undead feel little.\n";
             //break;
         }
         if (check <= 30)    // if unexperienced then will get hurt
@@ -2730,7 +2726,7 @@ void cGirls::GirlFucks(sGirl* girl, bool Day0Night1, sCustomer* customer, bool g
     {
         if (z)
         {
-            message += "(Z text not done)\n";
+            message += girlName + " hardly noticed what was done to her: the undead feel little.\n";
             //break;
         }
         if (check < 15)
@@ -2801,7 +2797,7 @@ void cGirls::GirlFucks(sGirl* girl, bool Day0Night1, sCustomer* customer, bool g
     {
         if (z)
         {
-            message += "(Z text not done)\n";
+            message += girlName + " hardly noticed what was done to her: the undead feel little.\n";
             //break;
         }
         if (girl->get_skill(SexType) <= 20)    // if unexperienced then will get hurt
@@ -2843,7 +2839,7 @@ void cGirls::GirlFucks(sGirl* girl, bool Day0Night1, sCustomer* customer, bool g
     {
         if (z)
         {
-            message += "(Z text not done)\n";
+            message += girlName + " hardly noticed what was done to her: the undead feel little.\n";
             //break;
         }
         if (check <= 20)    // if unexperienced then will get hurt
@@ -2862,7 +2858,7 @@ void cGirls::GirlFucks(sGirl* girl, bool Day0Night1, sCustomer* customer, bool g
     {
         if (z)
         {
-            message += "(Z text not done)\n";
+            message += girlName + " hardly noticed what was done to her: the undead feel little.\n";
             //break;
         }
         if (check <= 20)    // if unexperienced then will get hurt
@@ -2880,7 +2876,7 @@ void cGirls::GirlFucks(sGirl* girl, bool Day0Night1, sCustomer* customer, bool g
     {
         if (z)
         {
-            message += "(Z text not done)\n";
+            message += girlName + " hardly noticed what was done to her: the undead feel little.\n";
             //break;
         }
         if (check <= 20)    // if unexperienced then will get hurt
@@ -2897,7 +2893,7 @@ void cGirls::GirlFucks(sGirl* girl, bool Day0Night1, sCustomer* customer, bool g
     {
         if (z)
         {
-            message += "(Z text not done)\n";
+            message += girlName + " hardly noticed what was done to her: the undead feel little.\n";
             //break;
         }
         if (check <= 30)    // if unexperienced then will get hurt
@@ -2944,7 +2940,7 @@ void cGirls::GirlFucks(sGirl* girl, bool Day0Night1, sCustomer* customer, bool g
     {
         if (z)
         {
-            message += "(Z text not done)\n";
+            message += girlName + " hardly noticed what was done to her: the undead feel little.\n";
             //break;
         }
         if (check <= 30)    // if unexperienced then will get hurt
@@ -3021,7 +3017,7 @@ void cGirls::GirlFucks(sGirl* girl, bool Day0Night1, sCustomer* customer, bool g
     {
         if (z)
         {
-            message += "(Z text not done)\n";
+            message += girlName + " hardly noticed what was done to her: the undead feel little.\n";
             //break;
         }
         if (check <= 20)    // if unexperienced then will get hurt
@@ -3068,7 +3064,7 @@ void cGirls::GirlFucks(sGirl* girl, bool Day0Night1, sCustomer* customer, bool g
     {
         if (z)
         {
-            message += "(Z text not done)\n";
+            message += girlName + " hardly noticed what was done to her: the undead feel little.\n";
             //break;
         }
         if (check <= 20)    // if inexperienced then will get hurt
@@ -3219,10 +3215,14 @@ void cGirls::GirlFucks(sGirl* girl, bool Day0Night1, sCustomer* customer, bool g
     else if (girl->happiness() <= 5)    enjoy -= 2;
 
     int health = girl->health();
-    /* */if (health > 95)    { STDchance = 1; }
+    // without contact (a dancer) nobody catches anything
+    const bool contact = STDchance >= 1;
+    // the healthiest girls have at most a chance of 1%; protection makes it smaller
+    if (health > 95)    { STDchance = std::min(STDchance, 1.0) / (contraception ? 2 : 1); }
     else if (health > 30)    { STDchance /= (health - 25) / 5; }
     else /*if (health < 30)*/    { STDchance *= (35 - health) / 10; } //SIN: check not required
-    if (STDchance < 0.1)    STDchance = 0.1;
+    if (!contact)            STDchance = 0;
+    else if (STDchance < 0.1)    STDchance = 0.1;
     // stage R2: the baths of her brothel halve her chance to catch a disease from a customer
     double catchChance = STDchance;
     if (girl->m_Building && girl->m_Building->has_equipment(establishment::BATHS))
@@ -3377,7 +3377,7 @@ bool cGirls::GirlInjured(sGirl& girl, unsigned int unModifier, std::function<voi
 
     if (girl.has_active_trait(traits::TOUGH))
     {
-        if (girl.gain_trait(traits::TOUGH, nMod))
+        if (girl.lose_trait(traits::TOUGH, nMod))
         {
             handler("Due to ${name}'s injuries her body has become less Tough.\n");
         }
@@ -3455,13 +3455,10 @@ void cGirls::updateSTD(sGirl& girl)
     if (girl.has_active_trait(traits::AIDS))
     {
         const char* cureitem = "AIDS Cure";
-        if (matron)
-        {
-            stringstream cure;
-            cure << girl.FullName() << " was given an " << cureitem << " from the brothel's stock to cure the disease.";
-            g_Game->player().AutomaticFoodItemUse(girl, cureitem, cure.str());
-        }
-        else
+        stringstream cure;
+        cure << girl.FullName() << " was given an " << cureitem << " from the brothel's stock to cure the disease.";
+        // without the cure in stock the matron cannot help either
+        if (!matron || !g_Game->player().AutomaticFoodItemUse(girl, cureitem, cure.str()))
         {
             Dhea += g_Dice % 15 + 5;
             Dhap += g_Dice % 5 + 5;
@@ -3471,13 +3468,10 @@ void cGirls::updateSTD(sGirl& girl)
     if (girl.has_active_trait(traits::HERPES))
     {
         const char* cureitem = "Herpes Cure";
-        if (matron)
-        {
-            stringstream cure;
-            cure << girl.FullName() << " was given a " << cureitem << " from the brothel's stock to cure the disease.";
-            g_Game->player().AutomaticFoodItemUse(girl, cureitem, cure.str());
-        }
-        else
+        stringstream cure;
+        cure << girl.FullName() << " was given a " << cureitem << " from the brothel's stock to cure the disease.";
+        // without the cure in stock the matron cannot help either
+        if (!matron || !g_Game->player().AutomaticFoodItemUse(girl, cureitem, cure.str()))
         {
             Dhea += max(0, g_Dice % 4 - 2);
             Dhap += max(1, g_Dice % 5 - 2);
@@ -3487,13 +3481,10 @@ void cGirls::updateSTD(sGirl& girl)
     if (girl.has_active_trait(traits::CHLAMYDIA))
     {
         const char* cureitem = "Chlamydia Cure";
-        if (matron)
-        {
-            stringstream cure;
-            cure << girl.FullName() << " was given a " << cureitem << " from the brothel's stock to cure the disease.";
-            g_Game->player().AutomaticFoodItemUse(girl, cureitem, cure.str());
-        }
-        else
+        stringstream cure;
+        cure << girl.FullName() << " was given a " << cureitem << " from the brothel's stock to cure the disease.";
+        // without the cure in stock the matron cannot help either
+        if (!matron || !g_Game->player().AutomaticFoodItemUse(girl, cureitem, cure.str()))
         {
             Dhea += g_Dice % 3 + 1;
             Dhap += g_Dice % 3 + 1;
@@ -3503,13 +3494,10 @@ void cGirls::updateSTD(sGirl& girl)
     if (girl.has_active_trait(traits::SYPHILIS))
     {
         const char* cureitem = "Syphilis Cure";
-        if (matron)
-        {
-            stringstream cure;
-            cure << girl.FullName() << " was given a " << cureitem << " from the brothel's stock to cure the disease.";
-            g_Game->player().AutomaticFoodItemUse(girl, cureitem, cure.str());
-        }
-        else
+        stringstream cure;
+        cure << girl.FullName() << " was given a " << cureitem << " from the brothel's stock to cure the disease.";
+        // without the cure in stock the matron cannot help either
+        if (!matron || !g_Game->player().AutomaticFoodItemUse(girl, cureitem, cure.str()))
         {
             Dhea += g_Dice % 10 + 5;
             Dhap += g_Dice % 5 + 5;
@@ -3529,7 +3517,7 @@ void cGirls::updateSTD(sGirl& girl)
     {
         string msg = "${name} has died from STDs.";
         girl.AddMessage(msg, EImageBaseType::DEATH, EVENT_DANGER);
-        g_Game->push_message(msg, COLOR_WARNING);
+        g_Game->push_message(girl.Interpolate(msg), COLOR_WARNING);
     }
 }
 
@@ -3909,7 +3897,6 @@ string cGirls::catacombs_look_for(int girls, int items, int beast)
     }
     else ss << "bring back anything they can find";
 
-    //else  ss << "have fun. (error code::  CLF01|" << girls << "|" << items << "|" << beast << "  ::  Please report it to pinkpetal.org so it can be fixed)";
     ss << ".\n";
     return ss.str();
 }

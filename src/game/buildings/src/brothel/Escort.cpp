@@ -219,7 +219,7 @@ void cEscortJob::JobProcessing(sGirl& girl, cGirlShift& shift) const {
             {
                 ss << "\"My goodness, you didn't tell me that your lovely girlfriend was with the Royal Guards,\" states the boss as they all pass their eyes over ${name}'s Black Knight Uniform Coat. \"We must be on good behavior this evening,\" he jokes.\n";
             }
-            else if (girl.has_item("Chinese Dress") || girl.has_item("Enchanted Dress") || girl.has_item("Hime Dress") || girl.has_item("Linen Dress") || girl.has_item("Miko Dress") || girl.has_item("Bourgeoise Gown") || girl.has_item("Faerie Gown") || girl.has_item("Peasant Gown"))
+            else if (girl.has_item("Chinese Dress") || girl.has_item("Enchanted Dress") || girl.has_item("Hime Dress") || girl.has_item("Linen Dress") || girl.has_item("Miko Outfit") || girl.has_item("Bourgeoise Gown") || girl.has_item("Faerie Gown") || girl.has_item("Peasant Gown"))
             {
                 ss << "\"What a lovely dress, darling,\" the wife begins with a compliment. ${name} is happy to see that the client is pleased with her choice of attire.";
                 adjust_escort(shift, 1);
@@ -239,7 +239,7 @@ void cEscortJob::JobProcessing(sGirl& girl, cGirlShift& shift) const {
                 ss << "\"Oh, you're a dancer!\" cries the wife with pleasure, looking at ${name}'s dancer costume. \"How wonderful! I always wanted to be a dancer when I was younger. You must tell me everything about it!\"\n";
                 adjust_escort(shift, 1);
             }
-            else if (girl.has_item("Gantz Suit") || girl.has_item("Plug Suit"))
+            else if (girl.has_item("Gantz Suit") || girl.has_item("Plugsuit"))
             {
                 ss << "Nobody says anything as ${name} sits, but they are all staring speechless at the skin-tight leather/latex dress she is wearing. \"Oh my,\" whispers the boss, loosening his collar and turning red. His wife just continues staring as the client buries his face in his hands.\n";
                 adjust_escort(shift, -3);
@@ -251,10 +251,6 @@ void cEscortJob::JobProcessing(sGirl& girl, cGirlShift& shift) const {
             else if (girl.has_item("Maid Uniform"))
             {
                 ss << "\"Do you work at one of the nearby estates?\" inquires the wife, looking at ${name}'s maid shift.uniform. \"I'm so glad you were able to join us with your work schedule.\" The client is surprised, but not disappointed, with the choice of attire, and quickly invents a story about her job.\n";
-            }
-            else if (girl.has_item("Nurse Uniform"))
-            {
-                ss << "\"Oh, you must be coming straight from the hospital,\" exclaims the wife, looking over ${name}'s nurse shift.uniform. \"I'm so glad you could join us. I know how demanding those poor nurses work over there.\" The client is surprised at the choice of attire, but quickly runs with it, inventing a story about her job.\n";
             }
             else if (girl.has_item("Slave Rags"))
             {

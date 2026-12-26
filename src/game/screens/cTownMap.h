@@ -207,6 +207,7 @@ struct sTownLotAction {
     std::string key;                ///< the key that does it while the card is open, e.g. "Enter" or "2"
     SDL_Keycode keycode = SDLK_UNKNOWN;
     bool enabled = true;
+    bool careful = false;           ///< Enter alone does not do it (a war)
 };
 
 /// What the map can show over the player's buildings instead of only their names (key V). Stage 6b: or who holds each

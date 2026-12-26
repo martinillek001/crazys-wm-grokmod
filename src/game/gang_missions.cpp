@@ -248,8 +248,8 @@ bool cMissionKidnap::kidnap(sGang& gang, std::stringstream& ss, std::shared_ptr<
         captured = true;
         if (g_Game->get_objective() && g_Game->get_objective()->m_Objective == OBJECTIVE_KIDNAPXGIRLS)
         {
-            g_Game->get_objective()->m_SoFar++;                        // `J` Added to make Charisma Kidnapping count
-            if (g_Dice.percent(g_Game->get_objective()->m_Target * 10))    // but possibly reduce the reward to gold only
+            // `J` Charisma Kidnapping counts too, but possibly reduces the reward to gold only
+            if (g_Dice.percent(g_Game->get_objective()->m_Target * 10))
                 g_Game->get_objective()->m_Reward = REWARD_GOLD;
         }
     }
@@ -284,6 +284,9 @@ bool cMissionKidnap::kidnap(sGang& gang, std::stringstream& ss, std::shared_ptr<
 
     if (captured)
     {
+        // every girl counts for the objective, however she was brought in
+        if (g_Game->get_objective() && g_Game->get_objective()->m_Objective == OBJECTIVE_KIDNAPXGIRLS)
+            g_Game->get_objective()->m_SoFar++;
         // stage 2c: a girl taken by force is missed; one talked into working for you is not. Stage 3b: and she
         // remembers it
         if (dungeonreason == DUNGEON_GIRLKIDNAPPED) law::kidnapped(*girl);

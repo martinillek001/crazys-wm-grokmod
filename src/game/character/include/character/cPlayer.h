@@ -122,7 +122,8 @@ public:
 
     /// automatically use items on the given girl
     void apply_items(sGirl& girl);
-    void AutomaticFoodItemUse(sGirl& girl, const char* item_name, std::string message);
+    /// Gives her the item from the player's store; false if there is none.
+    bool AutomaticFoodItemUse(sGirl& girl, const char* item_name, std::string message);
     void AutomaticItemUse(sGirl& girl, const char* item_name, std::string message);
     bool AutomaticSlotlessItemUse(sGirl& girl, const char* item_name, std::string message);
 

@@ -609,12 +609,22 @@ void cBuilding::load_xml(const tinyxml2::XMLElement& root)
 {
     load_settings_xml(root);
     load_girls_xml(root);
+    // what the building did last week, for the office and the week summary
+    if (const auto* week = root.FirstChildElement("LastWeek")) {
+        m_Finance.loadGoldXML(week->FirstChildElement("Gold"));
+        m_TotalCustomers = week->IntAttribute("Customers", 0);
+        m_Events.load(*week);
+    }
 }
 
 void cBuilding::save_xml(tinyxml2::XMLElement& root) const
 {
     save_settings_xml(root);
     save_girls_xml(root);
+    auto& week = PushNewElement(root, "LastWeek");
+    m_Finance.saveGoldXML(week);
+    week.SetAttribute("Customers", m_TotalCustomers);
+    m_Events.save(week);
 }
 
 sGirl* cBuilding::get_girl(int index)
@@ -1002,9 +1012,9 @@ void cBuilding::do_daily_items(sGirl& girl)
     if (girl.has_item("Rainbow Underwear"))
     {
     }
-    if (girl.has_item("Fishnet Stocking"))
+    if (girl.has_item("Fishnet Stockings"))
     {
-        ss << girlName << " went around wearing her Fishnet Stockings today making her look sexier even if it did make her feel a litte trashy.\n \n";
+        ss << girlName << " went around wearing her Fishnet Stockings today making her look sexier even if it did make her feel a little trashy.\n \n";
     }
 
 

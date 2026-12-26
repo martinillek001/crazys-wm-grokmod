@@ -248,8 +248,16 @@ void cGame::LoadGame(const tinyxml2::XMLElement& source, const std::function<voi
     g_LogFile.log(ELogLevel::NOTIFY, "Loading Gangs");
     gang_manager().LoadGangsXML(source.FirstChildElement("Gang_Manager"));
 
-    // TODO save the shop, and load items again here
-    shop().RestockShop();
+    // the shop keeps its shelves, so loading a game again does not bring other items; older saves have none
+    if (const auto* shop_el = source.FirstChildElement("Shop")) shop().load(*shop_el);
+    else shop().RestockShop();
+
+    m_WeekNews.clear();
+    if (const auto* news = source.FirstChildElement("WeekNews")) {
+        for (const auto& entry : IterateChildElements(*news, "News")) {
+            if (const char* text = entry.Attribute("Text")) m_WeekNews.push_back({text, entry.IntAttribute("Color", 0)});
+        }
+    }
 
     // stage 3a: a converted save gets its new rivals now that the buildings and the businesses are known
     rivals().after_load();
@@ -469,6 +477,14 @@ void cGame::SaveGame(tinyxml2::XMLElement& root) {
     GetSlaveMarket().SaveXML(market);
 
     storage().save_to_xml(PushNewElement(el, "Storage"));
+    shop().save(PushNewElement(el, "Shop"));
+
+    auto& news = PushNewElement(el, "WeekNews");
+    for (const auto& entry : m_WeekNews) {
+        auto& node = PushNewElement(news, "News");
+        node.SetAttribute("Text", entry.text.c_str());
+        node.SetAttribute("Color", entry.color);
+    }
 
     // output gangs
     gang_manager().SaveGangsXML(el);
