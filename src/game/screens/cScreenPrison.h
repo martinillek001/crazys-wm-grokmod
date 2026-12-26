@@ -20,9 +20,11 @@
 #pragma once
 
 #include <memory>
+#include <string>
 #include "ScreenBase.h"
 
 class cGirlSheetView;
+namespace prison { struct sGangMen; }
 
 class cScreenPrison : public screens::cPrisonScreenBase
 {
@@ -43,10 +45,25 @@ public:
     cGirlSheetView& sheet() { return *m_Sheet; }
     int list_id() const { return m_PrisonList_id; }
     int release_button_id() const { return m_ReleaseBtn_id; }
+    int rig_button_id() const { return m_RigBtn_id; }
+    int send_back_button_id() const { return m_SendBackBtn_id; }
     void more_button();
-    void release_button();
-    int PrisonReleaseCost(sGirl& girl);
+    /// asks whether to have her sentenced to slavery, and does it
+    void rig_trial();
+    /// asks whether a gang shall break the player's girl or men out, and does it
+    void break_out();
+    int ask_button_id() const { return m_AskBtn_id; }
+    int hire_button_id() const { return m_HireBtn_id; }
+    /// asks her what she knows, and shows it
+    void ask();
+    /// hires her for the farm or the workshop, or sends her back to her cell
+    void hire();
+    /// pays for a rival's girl and sends her back, or gets a woman of the town into the church's shelter
+    void send_back();
+    /// what the button of the selected prisoner does
+    void act();
     void update_details();
+    /// the selected girl, or nullptr for the men of a gang
     sGirl* get_selected_girl();
     void selection_change(int selection);
 
@@ -56,4 +73,15 @@ private:
     /// the selected prisoner's sheet, in place of the old detail text
     std::unique_ptr<cGirlSheetView> m_Sheet;
     const sGirl* m_SheetGirl = nullptr;
+    /// Labels the button for the selected prisoner; `why_not` disables it and says why.
+    void set_button(int button_id, const std::string& label, const std::string& icon, const std::string& title,
+                    const std::string& tooltip, const std::string& why_not);
+    /// The four buttons above the main one.
+    void update_other_actions(sGirl* girl);
+    /// The men of a gang in the selected row, or nullptr.
+    prison::sGangMen* get_selected_men();
+    /// Whether the selected prisoner is one of the player's own.
+    bool own_selected();
+    void set_action(const std::string& label, const std::string& icon, const std::string& title,
+                    const std::string& tooltip, const std::string& why_not);
 };

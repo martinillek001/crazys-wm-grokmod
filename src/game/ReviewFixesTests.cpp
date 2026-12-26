@@ -8,6 +8,7 @@
 #include <filesystem>
 #include <fstream>
 #include <iterator>
+#include <regex>
 #include <string>
 #include "HeadlessTestGame.h"
 #include "cGangManager.hpp"
@@ -195,4 +196,45 @@ TEST_CASE("review: nothing in the data refers to minors") {
         }
     }
     CHECK(files > 100);
+}
+
+TEST_CASE("review: no girl of a template is younger than 18") {
+    namespace fs = std::filesystem;
+    const std::regex random_age("Name\\s*=\\s*\"Age\"\\s*Min\\s*=\\s*\"(\\d+)\"");
+    const std::regex fixed_age("\\bAge\\s*=\\s*\"(\\d+)\"");
+    int ages = 0;
+    for (auto& entry : fs::recursive_directory_iterator("Resources")) {
+        const std::string ext = entry.path().extension().string();
+        if (ext != ".girlsx" && ext != ".rgirlsx") continue;
+        std::ifstream in(entry.path(), std::ios::binary);
+        const std::string text{std::istreambuf_iterator<char>(in), std::istreambuf_iterator<char>()};
+        for (const auto& pattern : {random_age, fixed_age}) {
+            for (std::sregex_iterator match(text.begin(), text.end(), pattern), end; match != end; ++match) {
+                ++ages;
+                CHECK_MESSAGE(std::stoi((*match)[1]) >= 18, entry.path().string(), ": ", match->str());
+            }
+        }
+    }
+    CHECK(ages > 50);
+}
+
+TEST_CASE("review: the texts in the code do not bring children into sex scenes") {
+    namespace fs = std::filesystem;
+    const char* const FORBIDDEN[] = {"street kids", "delivery-boy", "delivery boy", "a boy and a girl", "\"kids\""};
+    int files = 0;
+    for (const char* folder : {"src/game", "Resources/Data", "Resources/Scripts"}) {
+        if (!fs::exists(folder)) continue;      // the tests may run without the source
+        for (auto& entry : fs::recursive_directory_iterator(folder)) {
+            const std::string ext = entry.path().extension().string();
+            if (ext != ".cpp" && ext != ".xml" && ext != ".lua") continue;
+            if (entry.path().stem().string().find("Tests") != std::string::npos) continue;
+            ++files;
+            std::ifstream in(entry.path(), std::ios::binary);
+            const std::string text{std::istreambuf_iterator<char>(in), std::istreambuf_iterator<char>()};
+            for (const char* word : FORBIDDEN) {
+                CHECK_MESSAGE(text.find(word) == std::string::npos, entry.path().string(), ": ", word);
+            }
+        }
+    }
+    CHECK(files > 50);
 }

@@ -424,6 +424,7 @@ bool sGirl::LoadGirlXML(const tinyxml2::XMLElement* pGirl)
     // load the amount of days they are unhappy in a row
     pGirl->QueryIntAttribute("DaysUnhappy", &tempInt); m_DaysUnhappy = tempInt; tempInt = 0;
     m_ObedienceTracker.load(*pGirl);
+    m_Events.load(*pGirl);
 
     // loading the image path
     m_ImageFolder = GetStringAttribute(*pGirl, "ImagePath");
@@ -451,6 +452,8 @@ bool sGirl::LoadGirlXML(const tinyxml2::XMLElement* pGirl)
     m_SlaveOrigin = slave_origin_from_name(GetDefaultedStringAttribute(*pGirl, "SlaveOrigin", "Market"));
     m_TimesTortured = 0;
     pGirl->QueryIntAttribute("TimesTortured", &m_TimesTortured);
+    m_FromPrison = pGirl->BoolAttribute("FromPrison", false);
+    m_PrisonDebt = pGirl->IntAttribute("PrisonDebt", 0);
     // stage 3b: what was done to her while the law protected her
     m_Victim = sVictimRecord{};
     m_Victim.Kidnapped = pGirl->BoolAttribute("Kidnapped", false);
@@ -479,6 +482,9 @@ bool sGirl::LoadGirlXML(const tinyxml2::XMLElement* pGirl)
     pGirl->QueryIntAttribute("AccLevel", &m_AccLevel);
     // load house percent
     pGirl->QueryIntAttribute("HousePercent", &m_HousePercent);
+    // the share the player promised a girl he courted (the study of 25 December); a save from before has none
+    m_HousePromise = pGirl->IntAttribute("HousePromise", -1);
+    m_HousePromiseEnd = pGirl->IntAttribute("HousePromiseEnd", 0);
 
     // load partial trait status
     auto* part_trait_el = pGirl->FirstChildElement("TraitProgress");
@@ -592,6 +598,8 @@ tinyxml2::XMLElement& sGirl::SaveGirlXML(tinyxml2::XMLElement& elRoot)
     if (m_ForcedToWork) elGirl.SetAttribute("ForcedToWork", true); // the player makes her work against her will
     elGirl.SetAttribute("Withdrawals", m_Withdrawals);            // save withdrawals
     if (m_SlaveOrigin != ESlaveOrigin::MARKET) elGirl.SetAttribute("SlaveOrigin", slave_origin_name(m_SlaveOrigin));
+    if (m_FromPrison) elGirl.SetAttribute("FromPrison", true);
+    if (m_PrisonDebt != 0) elGirl.SetAttribute("PrisonDebt", m_PrisonDebt);
     if (m_TimesTortured > 0) elGirl.SetAttribute("TimesTortured", m_TimesTortured);
     if (m_Victim.Kidnapped) elGirl.SetAttribute("Kidnapped", true);
     if (m_Victim.Tortures > 0) elGirl.SetAttribute("VictimTortures", m_Victim.Tortures);
@@ -602,6 +610,10 @@ tinyxml2::XMLElement& sGirl::SaveGirlXML(tinyxml2::XMLElement& elRoot)
     elGirl.SetAttribute("Money", m_Money);                        // save money
     elGirl.SetAttribute("AccLevel", m_AccLevel);                // save acom level
     elGirl.SetAttribute("HousePercent", m_HousePercent);                // save acom level
+    if (m_HousePromise >= 0) {
+        elGirl.SetAttribute("HousePromise", m_HousePromise);
+        elGirl.SetAttribute("HousePromiseEnd", m_HousePromiseEnd);
+    }
 
     // save working day counter
     if(m_TreatmentProgress.Treatment != JOBS::JOB_UNSET) {
@@ -610,6 +622,7 @@ tinyxml2::XMLElement& sGirl::SaveGirlXML(tinyxml2::XMLElement& elRoot)
     }
 
     elGirl.SetAttribute("ImagePath", GetImageFolder().c_str());
+    m_Events.save(elGirl);
 
     // Save partial trait status
     auto& part_trait_el = PushNewElement(elGirl, "TraitProgress");
@@ -1361,6 +1374,23 @@ int sGirl::get_preg_duration() const {
     if(is_pregnant())
         return g_Game->settings().get_integer(has_status(STATUS_INSEMINATED) ? settings::PREG_DURATION_MONSTER: settings::PREG_DURATION_HUMAN);
     return -1;
+}
+
+bool sGirl::house_promised() const {
+    return m_HousePromise >= 0 && !is_slave() && g_Game && (int)g_Game->get_weeks_played() < m_HousePromiseEnd;
+}
+
+void sGirl::house(int n) {
+    n = std::min(std::max(0, n), 100);
+    if (house_promised()) n = std::min(n, m_HousePromise);
+    m_HousePercent = n;
+}
+
+void sGirl::promise_house(int percent, int end_week) {
+    end_house_promise();
+    house(percent);
+    m_HousePromise = m_HousePercent;
+    m_HousePromiseEnd = end_week;
 }
 
 void sGirl::set_default_house_percent() {

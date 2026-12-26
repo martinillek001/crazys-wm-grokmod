@@ -26,6 +26,8 @@
 #include "character/predicates.h"
 #include "events.h"
 #include "cGirls.h"
+#include "cGold.h"
+#include "buildings/cBuildingManager.h"
 #include "jobs/IBuildingShift.h"
 #include "character/sGirl.h"
 #include <algorithm>
@@ -124,7 +126,101 @@ sClinic::~sClinic()    = default;
      });
 */
 
+int sClinic::patients_per_shift(bool is_night) const {
+    int staff = 0, fame = 0;
+    girls().visit([&](const sGirl& girl) {
+        const JOBS job = girl.get_job(is_night);
+        if (job != JOB_DOCTOR && job != JOB_NURSE) return;
+        ++staff;
+        fame += girl.fame();
+    });
+    if (staff > 0) fame /= staff;
+    return TOWN_PATIENTS + fame / 20;
+}
+
+int sClinic::cure_chance(double performance) {
+    return std::max(20, std::min(90, (int)performance / 3));
+}
+
+void sClinic::OnEndWeek() {
+    std::vector<sGirl*> patients;
+    for (auto& building : g_Game->buildings().buildings()) {
+        building->girls().apply([&](sGirl& girl) { if (!girl.is_dead()) patients.push_back(&girl); });
+    }
+
+    // the doctors
+    int cured = 0, failed = 0;
+    for (const int chance : m_DoctorRounds) {
+        const auto sick = std::find_if(patients.begin(), patients.end(), [](const sGirl* girl) {
+            return has_disease(*girl) && !girl->has_active_trait(traits::AIDS);
+        });
+        if (sick == patients.end() || !g_Game->gold().afford(MEDICINE_PRICE)) break;
+        if (!g_Dice.percent(chance)) {
+            ++failed;
+            continue;
+        }
+        g_Game->gold().consumable_cost(MEDICINE_PRICE);
+        for (const char* disease : {traits::HERPES, traits::CHLAMYDIA, traits::SYPHILIS}) (*sick)->lose_trait(disease);
+        (*sick)->AddMessage("A doctor of your clinic visited ${name} and cured her. The medicine cost " +
+                            std::to_string(MEDICINE_PRICE) + " gold.", EImageBaseType::NURSE, EVENT_GOODNEWS);
+        ++cured;
+        // a disease the medicine does not reach is for the treatment in the clinic
+        if (has_disease(**sick)) patients.erase(sick);
+    }
+
+    // the nurses: the worst off first, each at most MAX_VISITS times
+    int visits = m_CareLeft / CARE_PER_VISIT, helped = 0;
+    const auto need = [](const sGirl* girl) { return 100 - girl->health() + girl->tiredness(); };
+    std::stable_sort(patients.begin(), patients.end(), [&](const sGirl* a, const sGirl* b) { return need(a) > need(b); });
+    for (sGirl* girl : patients) {
+        // she would recover on her own
+        if (visits <= 0 || need(girl) < VISIT_HEALTH + VISIT_TIREDNESS) break;
+        const int times = std::min({visits, MAX_VISITS, need(girl) / (VISIT_HEALTH + VISIT_TIREDNESS)});
+        visits -= times;
+        girl->upd_base_stat(STAT_HEALTH, times * VISIT_HEALTH, false);
+        girl->upd_base_stat(STAT_TIREDNESS, -times * VISIT_TIREDNESS, false);
+        ++helped;
+    }
+
+    if (m_CareLeft > 0 || !m_DoctorRounds.empty()) {
+        std::string text = "The rounds of your clinic: ";
+        text += helped == 0 ? "none of your girls needed a nurse" : "the nurses cared for " + std::to_string(helped) +
+                (helped == 1 ? " girl" : " girls") + " in your buildings (up to +" +
+                std::to_string(MAX_VISITS * VISIT_HEALTH) + " health and -" +
+                std::to_string(MAX_VISITS * VISIT_TIREDNESS) + " tiredness each)";
+        if (cured > 0) text += ", and the doctors cured " + std::to_string(cured) + (cured == 1 ? " disease" : " diseases");
+        else if (failed > 0) text += ", and the doctors have not cured a sick girl yet";
+        text += ".";
+        AddMessage(text, EEventType::EVENT_BUILDING);
+    }
+    m_CareLeft = 0;
+    m_DoctorRounds.clear();
+}
+
+int sClinic::take_patients(int wanted, bool is_night) {
+    if (m_PatientsLeft < 0) m_PatientsLeft = patients_per_shift(is_night);
+    const int taken = std::max(0, std::min(wanted, m_PatientsLeft));
+    m_PatientsLeft -= taken;
+    m_PatientsMissing += std::max(0, wanted) - taken;
+    return taken;
+}
+
 void sClinic::OnEndShift(bool is_night) {
+    if (m_PatientsLeft >= 0) {
+        const int came = patients_per_shift(is_night);
+        std::string text = std::to_string(came) + " townsfolk came to your nurses";
+        if (m_PatientsMissing > 0) {
+            text += "; that is all who come. The rest of their time is for your own girls.";
+        } else if (m_PatientsLeft > 0) {
+            text += "; " + std::to_string(m_PatientsLeft) + " of them left untreated, because the nurses had no time.";
+        } else {
+            text += ".";
+        }
+        AddMessage(text, EEventType::EVENT_BUILDING);
+    }
+    m_PatientsLeft = -1;
+    m_PatientsMissing = 0;
+
     int total_doctor_actions = shift().GetInteractionConsumed(DoctorInteractionId);
     int possible_doctor_actions = shift().GetInteractionProvided(DoctorInteractionId);
 
@@ -137,6 +233,13 @@ void sClinic::OnEndShift(bool is_night) {
         msg << "Your clinic has enough doctors for " << possible_doctor_actions << " patients. This week you requested treatment for " << total_doctor_actions << " girls.\n";
         AddMessage(msg.str(), EEventType::EVENT_BUILDING);
     }
+
+    // the rounds of the week, see OnEndWeek: the other buildings run at the same time as this one
+    m_CareLeft += running_shift().ConsumeResource(CarePointsBasicId, running_shift().GetResourceAmount(CarePointsBasicId));
+    IterateGirls(is_night, {JOB_DOCTOR}, [&](sGirl& doctor) {
+        const bool refused = is_night ? doctor.m_Refused_To_Work_Night : doctor.m_Refused_To_Work_Day;
+        if (!refused) m_DoctorRounds.push_back(cure_chance(doctor.job_performance(JOB_DOCTOR, false)));
+    });
 
     // stage 2a: a doctor with no patient of yours treats the townsfolk, for 20 to 40 gold a patient, more the better
     // she is, so that the clinic is not only a cost

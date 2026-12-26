@@ -30,6 +30,7 @@
 #include "cObjectiveManager.hpp"
 #include "IGame.h"
 #include "Law.h"
+#include "Prison.h"
 #include "Factions.h"
 #include "Moneylender.h"
 #include "buildings/cDungeon.h"
@@ -351,11 +352,11 @@ namespace {
 
         // what it does now, and why it thinks of the player as it does
         if (tributary) {
-            info.description = "Pays you a tenth of its income, leaves you alone and sells the house at this price. "
-                               "A war would break your word.";
+            info.description = "Pays you a tenth of its income, leaves you alone and sells you the house with the "
+                               "girls who stay. A war would break your word.";
         } else if (rival.m_InTrouble) {
-            info.description = "Cannot pay its gangs and girls: sells the house for half its worth, or becomes your "
-                               "tributary.";
+            info.description = "Cannot pay its gangs and girls: sells the house for half its worth and the girls "
+                               "who stay for half their market price, or becomes your tributary.";
         } else if (rival.at_war() && rival.m_OffersTruce) {
             const int ceded = rival.businesses() / diplomacy::CEDED_DIVISOR;
             info.description = "Is losing the war and offers a truce: " + std::to_string(ceded) +
@@ -413,7 +414,14 @@ namespace {
         add_fact("Businesses", std::to_string(rival.businesses()));
         add_fact("Gold", purse(rival), rival.m_InTrouble ? GAIN : TEXT_100);
         add_fact("Rooms", std::to_string(rival.m_Rooms));
-        if (for_sale) add_fact("Price", with_thousands(price) + " gold", why_not.empty() ? GAIN : LOSS);
+        if (for_sale) {
+            add_fact("Price", with_thousands(price) + " gold", why_not.empty() ? GAIN : LOSS);
+            // the study of 25 December: the girls who stay are part of the price
+            const int staying = takeover::girls_bought(rival);
+            add_fact("The house", with_thousands(takeover::house_price(rival)) + " gold");
+            add_fact(staying == 1 ? "1 girl stays" : std::to_string(staying) + " girls stay",
+                     with_thousands(takeover::girls_price(rival)) + " gold");
+        }
 
         // stage 5b: its best girls, and a button for all of them below the deals
         info.list_title = rival.num_girls() > 0 ? "Its best girls" : "";
@@ -432,6 +440,11 @@ namespace {
             const std::size_t i = info.actions.size();
             if (i >= 3) return;
             info.actions.push_back(action(id, std::move(label), KEYS[i], CODES[i], why_not_now.empty()));
+            // a war is not declared with the key that only confirms
+            if (id == ACT_WAR) {
+                info.actions.back().careful = true;
+                if (i == 0) info.actions.back().key = "1";
+            }
             // the reason the first deal cannot be made, unless the price already explains itself
             if (i == 0 && !why_not_now.empty() && info.requirement.empty()) info.requirement = why_not_now;
         };
@@ -656,10 +669,14 @@ sTownLotInfo cScreenTown::building_info(const sTownLot& lot) const
         info.status = info.active ? "Active building" : "Yours";
         info.description = text.description;
 
-        const long profit = building.m_Finance.total_profit();
+        const long profit = building.week_profit();
         add_fact("Girls / rooms", std::to_string(building.num_girls()) + " / " + std::to_string(building.num_rooms()));
         add_fact("Profit last week", (profit > 0 ? "+" : "") + with_thousands(profit),
                  profit > 0 ? GAIN : (profit < 0 ? LOSS : TEXT_100));
+        if (building.goods_worth() > 0) {
+            add_fact("Of it in gold", with_thousands(building.cash_profit()));
+            add_fact("Goods made", with_thousands(building.goods_worth()));
+        }
         add_fact("Filth", std::to_string(building.filthiness()),
                  building.filthiness() >= FILTH_BADGE ? WARNING : TEXT_100);
         const bool low_security = building.type() == BuildingType::BROTHEL && building.num_girls() > 0 &&
@@ -675,6 +692,7 @@ sTownLotInfo cScreenTown::building_info(const sTownLot& lot) const
         info.stats.girls = building.num_girls();
         info.stats.rooms = building.num_rooms();
 
+        info.need = building_need(building);
         if (had_danger(building)) info.badges.push_back(ETownBadge::CRITICAL);
         if (profit < 0) info.badges.push_back(ETownBadge::LOSS);
         if (building.filthiness() >= FILTH_BADGE) info.badges.push_back(ETownBadge::FILTH);
@@ -761,10 +779,10 @@ sTownLotInfo cScreenTown::building_info(const sTownLot& lot) const
              "Bribes to the officials win the city hall over: lower taxes, cheaper licences, a kinder judge, the "
              "complaints buried. Fewer raids cost a bribe to the captain, at the prison."},
             {"bank", "Moneylender", "b-bank", "bank", "Deposit\u2026",
-             "He lends your savings on for 1.5% a week, but now and then a debtor cannot pay. He lends to you too, "
-             "at 4% a week over 12 weeks. Who does not pay meets his collector, and in the end his assassin."},
+             "Savings earn 1.5% a week, at some risk. Loans cost 4% a week, with no term. Above 10,000 gold of debt "
+             "come reminders, a collector, then an assassin."},
             {"prison", "Prison", "b-prison", "prison", "Visit the prison",
-             "Pay for the release of a prisoner: she then works for you. The captain of the guard sits here too: "
+             "Make free prisoners an offer, buy slaves nobody owns and get your own people out. The captain of the guard sits here too: "
              "a bribe each week wins the guard over and makes the raids rarer."},
             {"city_gate", "City Gate", "b-gate", "city_gate", "Walk around town",
              "Walk around town once a week. You may meet a girl who wants to work for you."},
@@ -785,7 +803,7 @@ sTownLotInfo cScreenTown::building_info(const sTownLot& lot) const
             const sMoneylender& lender = g_Game->moneylender();
             const long banked = g_Game->GetBankMoney();
             const long on_hand = g_Game->gold().ival();
-            const long owed = lender.Overdue + lender.Debt;
+            const long owed = lender.Debt;
             if (owed > 0) info.status = "You owe " + with_thousands(owed) + " gold";
             else info.status = with_thousands(banked) + " gold saved";
             add_fact("Savings", with_thousands(banked) + " gold", BRASS);
@@ -793,11 +811,13 @@ sTownLotInfo cScreenTown::building_info(const sTownLot& lot) const
             add_fact("Interest", "+" + with_thousands(banked * moneylender::SAVINGS_RATE_PERMILLE / 1000) + " a week",
                      banked > 0 ? GAIN : TEXT_100);
             if (owed > 0) {
-                add_fact("You owe", with_thousands(owed) + " gold", LOSS);
-                add_fact("Due this week", with_thousands(lender.due()) + " gold", lender.Missed > 0 ? WARNING : TEXT_100);
-                static const char* steps[] = {"Paid on time", "Reminder sent", "Collector came", "Last chance"};
-                add_fact("Payments", steps[std::min(lender.Missed, 3)], lender.Missed > 0 ? LOSS : TEXT_100);
-                if (lender.Missed > 0) info.badges.push_back(ETownBadge::CRITICAL);
+                const bool near = owed >= moneylender::DEBT_WARNING;
+                add_fact("You owe", with_thousands(owed) + " / " + with_thousands(moneylender::DEBT_LIMIT),
+                         LOSS);
+                add_fact("Interest due", with_thousands(lender.interest()) + " this week", TEXT_100);
+                add_fact("Moneylender", lender.Step == 0 && near ? "Near his limit" : moneylender::step_name(lender.Step),
+                         lender.Step > 0 ? LOSS : near ? WARNING : TEXT_100);
+                if (lender.Step > 0) info.badges.push_back(ETownBadge::CRITICAL);
             } else {
                 add_fact("You may borrow", with_thousands(lender.limit()) + " gold");
             }
@@ -893,6 +913,20 @@ sTownLotInfo cScreenTown::building_info(const sTownLot& lot) const
             const int prisoners = (int)g_Game->GetPrison().num();
             info.status = prisoners == 0 ? "No prisoners" : std::to_string(prisoners) + (prisoners == 1 ? " prisoner"
                                                                                                          : " prisoners");
+            // who can be had
+            int offers = 0, sales = 0, own = 0, theirs = 0;
+            g_Game->GetPrison().apply([&](sGirl& girl) {
+                if (prison::rival_of(girl)) ++theirs;
+                if (prison::can_be_offered(girl)) ++offers;
+                else if (prison::for_sale(girl)) ++sales;
+                else if (g_Game->prison().record(girl).players()) ++own;
+            });
+            for (const auto& men : g_Game->prison().gang_men()) if (men.players()) own += men.Men;
+            add_fact("Free women to ask", offers > 0 ? std::to_string(offers) : "None");
+            add_fact("Slaves for sale", sales > 0 ? std::to_string(sales) : "None");
+            if (g_Game->prison().auction().Girl) add_fact("Auction", "This week", WARNING);
+            if (theirs > 0) add_fact("Rivals' girls", std::to_string(theirs));
+            if (own > 0) add_fact("Your own people", std::to_string(own), WARNING);
             // stage 3b: the captain of the guard, his bribe and the raids
             const int bribe = g_Game->factions().guard_bribe();
             add_faction_fact(factions::EFaction::GUARD);
@@ -1040,7 +1074,8 @@ void cScreenTown::on_lot_action(const sTownLot& lot, int act)
             }
             g_Game->rivals().take_as_tributary(*rival);
             push_notice(rival->m_Name + " is your tributary: it pays you a tenth of its income each week, leaves you "
-                        "alone, and keeps " + rival->m_BrothelName + " for sale at this price.", COLOR_POSITIVE);
+                        "alone, and keeps " + rival->m_BrothelName + " for sale: the price follows its girls.",
+                        COLOR_POSITIVE);
             m_Map->Refresh();
             return;
         case ACT_BUYOUT: {
@@ -1070,7 +1105,7 @@ void cScreenTown::on_lot_action(const sTownLot& lot, int act)
             return;
         case ACT_REPAY: {
             const auto& lender = g_Game->moneylender();
-            const long owed = lender.Overdue + lender.Debt;
+            const long owed = lender.Debt;
             input_integer([this](int amount) { repay(amount); },
                           (int)std::max(0L, std::min<long>(owed, g_Game->gold().ival())));
             return;
@@ -1183,13 +1218,15 @@ void cScreenTown::borrow(long amount)
     if (amount > 0) {
         const long limit = lender.limit();
         if (lender.borrow(amount)) {
-            push_notice("The moneylender counts out " + with_thousands(amount) + " gold. You pay back " +
-                        with_thousands(lender.due()) + " this week and a little less each week after, for " +
-                        std::to_string(moneylender::LOAN_WEEKS) + " weeks.", COLOR_POSITIVE);
+            push_notice("The moneylender counts out " + with_thousands(amount) + " gold. He wants " +
+                        with_thousands(lender.interest()) + " interest a week; pay the rest back when you like. Never "
+                        "owe him more than " + with_thousands(moneylender::DEBT_LIMIT) + ": then come reminders, his "
+                        "collector and, in the end, an assassin.", COLOR_POSITIVE);
         } else if (lender.owes()) {
             push_notice("He lends you nothing more until you have paid what you owe.", COLOR_WARNING);
         } else {
-            push_notice("He lends you at most " + with_thousands(limit) + " gold: four times what you earn in a week.",
+            push_notice("He lends you at most " + with_thousands(limit) + " gold: four times what you earn in a week, and never "
+                        "more than " + with_thousands(moneylender::DEBT_LIMIT) + ".",
                         COLOR_WARNING);
         }
     }
@@ -1208,7 +1245,7 @@ void cScreenTown::repay(long amount)
                         COLOR_POSITIVE);
         } else {
             push_notice("You pay the moneylender " + with_thousands(paid) + " gold. You still owe him " +
-                        with_thousands(lender.Overdue + lender.Debt) + ".", COLOR_NEUTRAL);
+                        with_thousands(lender.Debt) + ".", COLOR_NEUTRAL);
         }
     }
     m_Map->Refresh();
@@ -1228,7 +1265,7 @@ void cScreenTown::give_slaves()
         ids.push_back(girl->GetID());
     }
     options.emplace_back("Not now");
-    input_choice("You owe " + with_thousands(lender.Overdue + lender.Debt) + " gold. The moneylender takes a slave "
+    input_choice("You owe " + with_thousands(lender.Debt) + " gold. The moneylender takes a slave "
                  "for seven tenths of her price.", std::move(options), [this, ids](int selected) {
         if (selected < 0 || selected >= (int)ids.size()) return;
         auto girl = g_Game->FindGirlByID(ids[selected]);
@@ -1239,7 +1276,7 @@ void cScreenTown::give_slaves()
         if (lender.settle_with_slave(*girl)) {
             std::string text = "The moneylender's men take " + name + " away. Her " + with_thousands(value) +
                                " gold go against your debt";
-            if (lender.owes()) text += "; you still owe " + with_thousands(lender.Overdue + lender.Debt) + " gold.";
+            if (lender.owes()) text += "; you still owe " + with_thousands(lender.Debt) + " gold.";
             else text += ", and you owe him nothing now.";
             push_notice(text, COLOR_NEUTRAL);
         }
@@ -1259,7 +1296,7 @@ void cScreenTown::give_building()
         ids.push_back((int)g_Game->buildings().find(building));
     }
     options.emplace_back("Not now");
-    input_choice("You owe " + with_thousands(lender.Overdue + lender.Debt) + " gold. The moneylender takes an empty "
+    input_choice("You owe " + with_thousands(lender.Debt) + " gold. The moneylender takes an empty "
                  "building for half its price. It is gone for good.", std::move(options), [this, ids](int selected) {
         if (selected < 0 || selected >= (int)ids.size()) return;
         if (ids[selected] >= g_Game->buildings().num_buildings()) return;
@@ -1272,7 +1309,7 @@ void cScreenTown::give_building()
             if (was_active) set_active_building(&g_Game->buildings().get_building(0));
             std::string text = "The moneylender takes " + name + ". Its " + with_thousands(value) +
                                " gold go against your debt";
-            if (lender.owes()) text += "; you still owe " + with_thousands(lender.Overdue + lender.Debt) + " gold.";
+            if (lender.owes()) text += "; you still owe " + with_thousands(lender.Debt) + " gold.";
             else text += ", and you owe him nothing now.";
             push_notice(text, COLOR_NEUTRAL);
         }

@@ -177,6 +177,7 @@ public:
     int SliderValue(int ID);  // get slider value
     int SliderValue(int ID, int value);  // set slider value, get result (might be different than requested due to out-of-bounds or whatever)
     void SliderMarker(int ID, int value); // set value for a visual "marker" to be shown at, to denote a default or target value or similar
+    void SliderMarkerOff(int ID);         // stop showing the marker
     void SetSliderCallback(int id, std::function<void(int)>);
     void SetSliderHotKeys(int id, SDL_Keycode increase, SDL_Keycode decrease);
     cSlider* GetSlider(int ID);

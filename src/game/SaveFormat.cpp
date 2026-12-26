@@ -26,6 +26,7 @@
 #include <stdexcept>
 #include <string>
 #include <tinyxml2.h>
+#include "Constants.h"
 #include "Revision.h"
 #include "CLog.h"
 
@@ -832,6 +833,35 @@ namespace {
         notes.push_back(note);
     }
 
+    // ---- 12 -> 13 ----------------------------------------------------------------------------------------------------
+
+    /// 12 -> 13: the living prison. Nothing was known about the prisoners. A slave in prison could only be the
+    /// player's; a free woman may have been anyone's and becomes a thief from the town. Both have four weeks left.
+    void to_living_prison(tinyxml2::XMLElement& root, std::vector<std::string>& notes) {
+        auto* girls = root.FirstChildElement("PrisonGirls");
+        if (!girls || !girls->FirstChildElement("Girl")) return;
+        // the bit of STATUS_SLAVE in the attribute "States"
+        constexpr unsigned SLAVE_BIT = 1u << STATUS_SLAVE;
+        auto* prison = new_child(root, "Prison");
+        std::vector<std::string> slaves;
+        for (auto* girl = girls->FirstChildElement("Girl"); girl; girl = girl->NextSiblingElement("Girl")) {
+            const bool slave = (girl->UnsignedAttribute("States", 0) & SLAVE_BIT) != 0;
+            if (slave) slaves.push_back(name_of(*girl));
+            const char* id = girl->Attribute("ID");
+            if (!id) continue;      // the game makes the same record for her when it needs one
+            auto* record = new_child(*prison, "Prisoner");
+            record->SetAttribute("ID", id);
+            record->SetAttribute("Offence", slave ? "court" : "theft");
+            record->SetAttribute("Origin", slave ? "player" : "town");
+            record->SetAttribute("Weeks", 4);
+        }
+        notes.push_back("The town prison has changed: everyone there sits for a time and then goes back to where she "
+                        "belongs, and you can make offers to free women and buy slaves nobody owns." +
+                        (slaves.empty() ? std::string() : " " + list_of(slaves) + (slaves.size() == 1 ? " comes" : " come") +
+                         " back to you in four weeks, or sooner if you pay."));
+    }
+
+
     /// The steps, in order: STEPS[n] turns format n into format n + 1. Add a step whenever CURRENT is raised.
     const std::vector<step_fn>& steps() {
         static const std::vector<step_fn> list = {
@@ -847,6 +877,7 @@ namespace {
                 to_theatre,
                 to_real_rival_girls,
                 to_five_districts,
+                to_living_prison,
         };
         return list;
     }

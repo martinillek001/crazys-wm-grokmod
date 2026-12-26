@@ -16,6 +16,7 @@
 * You should have received a copy of the GNU General Public License
 * along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
+#include "Applicants.h"
 #include "InterfaceProcesses.h"
 #include "buildings/cBuilding.h"
 #include "interface/cWindowManager.h"
@@ -180,7 +181,7 @@ static std::string happiness_text(const cBuilding* brothel)
 static std::string get_building_summary(const cBuilding& building)
 {
     std::stringstream ss;
-    long profit = building.m_Finance.total_profit();
+    long profit = building.week_profit();
     /*
     *    format the summary into one big string, and return it
     */
@@ -188,6 +189,10 @@ static std::string get_building_summary(const cBuilding& building)
     ss << "\nFame: \t" << fame_text(&building);
     ss << "\nRooms (available/current): \t" << building.free_rooms() << " / " << building.num_rooms();
     ss << "\nThis brothel's Profit: \t" << profit;
+    if (building.goods_worth() > 0) {
+        ss << "\n  in gold: \t" << building.cash_profit() << "\n  goods in your store: \t" << building.goods_worth();
+    }
+    if (const std::string asking = applicants::status(building); !asking.empty()) ss << "\nWomen may ask for work: \t" << asking;
     ss << "\nYour Gold: \t" << g_Game->gold().ival();
     ss << "\nSecurity Level: \t" << building.security();
     ss << "\nDisposition: \t" << g_Game->player().disposition_text();

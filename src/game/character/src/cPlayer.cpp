@@ -573,16 +573,17 @@ std::string cPlayer::suss_text() const
     return ss.str();
 }
 
-void cPlayer::AutomaticFoodItemUse(sGirl& girl, const char* item_name, std::string message)
+bool cPlayer::AutomaticFoodItemUse(sGirl& girl, const char* item_name, std::string message)
 {
     if(!has_item(item_name))
-        return;
+        return false;
 
     auto item = g_Game->inventory_manager().GetItem(item_name);
     girl.add_item(item);
     girl.equip(item, true);
     remove_item(item);
-    girl.AddMessage(message, EImageBaseType::DEATH, EVENT_WARNING);
+    girl.AddMessage(message, EImageBaseType::PROFILE, EVENT_WARNING);
+    return true;
 }
 
 void cPlayer::AutomaticItemUse(sGirl& girl, const char* item_name, std::string message)

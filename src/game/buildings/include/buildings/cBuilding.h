@@ -33,6 +33,7 @@
 #include "cEvents.h"
 #include "Constants.h"
 #include "cGold.h"
+#include "Produce.h"
 
 #include "tinyxml2.h"
 #include "character/sGirl.h"
@@ -132,6 +133,12 @@ public:
     bool play_on_credit() const { return m_PlayOnCredit; }
     void set_play_on_credit(bool enabled) { m_PlayOnCredit = enabled; }
 
+    /// The workshop and the farm only: what they make is sold at once for the usual price, without a seller or a
+    /// marketer; see Produce.h.
+    bool can_auto_sell() const { return m_Type == BuildingType::WORKSHOP || m_Type == BuildingType::FARM; }
+    bool auto_sell() const { return m_AutoSell && can_auto_sell(); }
+    void set_auto_sell(bool enabled) { m_AutoSell = enabled; }
+
     /// Stage 2c: the court may close a brothel. While it is closed, no customers come (the street whores still work).
     int closed_weeks() const { return m_ClosedWeeks; }
     void close_for(int weeks) { m_ClosedWeeks = std::max(m_ClosedWeeks, weeks); }
@@ -156,6 +163,15 @@ public:
     /// Stage R2, for the weekly report of a brothel: the customers a whore took, by class (rich, middle, poor),
     /// those who left because they could not afford the girl they wanted, and those who stayed in debt.
     int m_ServedByClass[3] = {0, 0, 0};
+    /// The guests of the week whom the advertising brought: in a brothel the rich ones a girl took, in the casino all.
+    int m_AdvertisingGuests = 0;
+    /// What the advertising guests of a brothel paid the girls, and what all the others did.
+    long m_PaidForAdvertising = 0;
+    long m_PaidByOthers = 0;
+    /// About how much gold the advertising brought last week (establishment::advertising_gold), without its cost.
+    long m_AdvertisingGold = 0;
+    /// The guests of a brothel who found no girl free this week.
+    int m_GuestsLeft = 0;
     int m_PriceTooHigh = 0;
     int m_NewDebtors = 0;
     int m_NewDebt = 0;
@@ -187,8 +203,10 @@ public:
     unsigned short    m_AdvertisingBudget = 0;        // Budget player has set for weekly advertising
     double            m_AdvertisingLevel  = 0;        // multiplier for how far budget goes, based on girls working in advertising
 
-    int                m_CraftCost = 0;             // what the materials of the things made here for your store cost (this week)
-    int                m_CraftWorth = 0;            // and what the shop would pay for those things
+    int                m_CraftCost = 0;             // what the materials cost this week, paid from the player's purse
+    int                m_CraftWorth = 0;            // what the shop would pay for the things made here for your store
+    int                m_CraftKept = 0;             // and how many they are
+    int                m_Produce[produce::NUM_PRODUCE] = {};    // what the girls here put in your storage this week
     int                m_GuestsMissing[2] = {0, 0};    // the guests the district did not have, by day and at night (this week)
     int                m_TotalCustomers = 0;            // the total number of customers for the last week
     int                m_RejectCustomersRestrict = 0;    // How many customers were turned away by your sex restrictions.
@@ -203,6 +221,12 @@ public:
     void change_fame(int amount) { m_Fame = (unsigned char)std::max(0, std::min(255, int(m_Fame) + amount)); }
     unsigned short   m_Happiness   = 0;                // av. % happy customers last week
     int              m_NumRooms    = 0;                // How many rooms it has
+    /// The goods made for your store this week, at what they sell for.
+    long goods_worth() const;
+    /// The gold of the week: the accounts, less the materials paid from your purse.
+    long cash_profit() const;
+    /// What the week was worth: the gold and the goods.
+    long week_profit() const { return cash_profit() + goods_worth(); }
     cGold            m_Finance;                      // for keeping track of how well the place is doing (for the last week)
 
     // helper functions
@@ -300,11 +324,14 @@ private:
 
     bool m_AutoRestGirls = false;
     bool m_PlayOnCredit = false;
+    bool m_AutoSell = false;
     int m_ClosedWeeks = 0;
     establishment::EClass m_Class = establishment::EClass::DIVE;
     unsigned m_Equipment = 0;
     establishment::ERooms m_RoomsStandard = establishment::ERooms::PLAIN;
     std::string m_Lot;
+    /// who was sent to rest this week (Auto Rest Girls, or the matron), for the report of the building
+    std::vector<std::string> m_SentToRest;
     int  m_AutoRestStart = 75;
     int  m_AutoRestEnd   = 50;
 

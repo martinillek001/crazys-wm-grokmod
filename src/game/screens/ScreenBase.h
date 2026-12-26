@@ -191,6 +191,7 @@ namespace screens {
             int m_10PotionsBtn_id    = -1;
             int m_20PotionsBtn_id    = -1;
             int m_AdvertisingHeading_id = -1;
+            int m_AdvertisingResult_id = -1;
             int m_AdvertisingSlider_id = -1;
             int m_AdvertisingValue_id = -1;
             int m_AutoBuyPotionToggle_id = -1;
@@ -199,6 +200,7 @@ namespace screens {
             int m_AutoRestGirlsToggle_id = -1;
             int m_AutoRestStartSlider_id = -1;
             int m_AutoRestStartValue_id = -1;
+            int m_AutoSellToggle_id  = -1;
             int m_AvailablePotions_id = -1;
             int m_BackBtn_id         = -1;
             int m_BuildRoomsBtn_id   = -1;
@@ -286,6 +288,7 @@ namespace screens {
             int m_GirlImage_id       = -1;
             int m_GirlList_id        = -1;
             int m_Gold_id            = -1;
+            int m_HandOverBtn_id     = -1;
             int m_House_id           = -1;
             int m_InteractBtn_id     = -1;
             int m_InteractCount_id   = -1;
@@ -526,6 +529,7 @@ namespace screens {
         protected:
             int m_ContinueBtn_id     = -1;
             int m_QuitBtn_id         = -1;
+            int m_SaveAsBtn_id       = -1;
             int m_SaveBtn_id         = -1;
     };
 
@@ -709,12 +713,16 @@ namespace screens {
             virtual void setup_callbacks() = 0;
     
         protected:
+            int m_AskBtn_id          = -1;
             int m_BackBtn_id         = -1;
             int m_GirlDescription_id = -1;
+            int m_HireBtn_id         = -1;
             int m_PrisonIcon_id      = -1;
             int m_PrisonList_id      = -1;
             int m_ReleaseBtn_id      = -1;
+            int m_RigBtn_id          = -1;
             int m_ScreenHeader_id    = -1;
+            int m_SendBackBtn_id     = -1;
             int m_ShowMoreBtn_id     = -1;
     };
 

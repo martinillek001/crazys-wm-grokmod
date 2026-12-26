@@ -19,8 +19,9 @@
 
 #include "cGame.h"
 #include "cTaxes.h"
+#include "HouseSize.h"
 #include "CLog.h"
-#include "PrisonActions.h"
+#include "Prison.h"
 #include "Law.h"
 #include "Moneylender.h"
 #include "CustomerDebts.h"
@@ -33,6 +34,7 @@
 #include "jobs/IGenericJob.h"
 #include "Patrons.h"
 #include "TownEvents.h"
+#include "Applicants.h"
 #include "sConfig.h"
 #include "jobs/cJobManager.h"
 #include "cGold.h"
@@ -144,8 +146,10 @@ void cGame::NewGame(const std::function<void(std::string)>& callback) {
     factions().reset(player().disposition());
     // stage 5d: nobody fears the player yet
     fear().reset();
+    prison().reset();
     patrons().reset();
     town_events().reset();
+    applicants().reset();
 
     LoadCommon(callback);
 
@@ -216,10 +220,12 @@ void cGame::LoadGame(const tinyxml2::XMLElement& source, const std::function<voi
     factions().load(source.FirstChildElement("Factions"), player().disposition());
     // stage 5d: the fear in the districts (none in an older save: its customer fear was never read)
     fear().load(source.FirstChildElement("Fear"));
+    prison().load(source.FirstChildElement("Prison"));
     // stage 3b: the noble patrons (none in an older save)
     patrons().load(source.FirstChildElement("Patrons"));
     // stage 3b: the events of the factions (none yet in an older save)
     town_events().load(source.FirstChildElement("TownEvents"));
+    applicants().reset();
 
     g_LogFile.log(ELogLevel::NOTIFY, "Loading Dungeon");
     dungeon().LoadDungeonDataXML(source.FirstChildElement("Dungeon"));
@@ -248,8 +254,16 @@ void cGame::LoadGame(const tinyxml2::XMLElement& source, const std::function<voi
     g_LogFile.log(ELogLevel::NOTIFY, "Loading Gangs");
     gang_manager().LoadGangsXML(source.FirstChildElement("Gang_Manager"));
 
-    // TODO save the shop, and load items again here
-    shop().RestockShop();
+    // the shop keeps its shelves, so loading a game again does not bring other items; older saves have none
+    if (const auto* shop_el = source.FirstChildElement("Shop")) shop().load(*shop_el);
+    else shop().RestockShop();
+
+    m_WeekNews.clear();
+    if (const auto* news = source.FirstChildElement("WeekNews")) {
+        for (const auto& entry : IterateChildElements(*news, "News")) {
+            if (const char* text = entry.Attribute("Text")) m_WeekNews.push_back({text, entry.IntAttribute("Color", 0)});
+        }
+    }
 
     // stage 3a: a converted save gets its new rivals now that the buildings and the businesses are known
     rivals().after_load();
@@ -370,6 +384,7 @@ void cGame::LoadItemFiles(DirPath location) {
 void cGame::ReadGameAttributesXML(const tinyxml2::XMLElement& el) {
     // load cheating
     m_IsCheating = el.BoolAttribute("Cheat", false);
+    m_SaveName = el.Attribute("SaveName") ? el.Attribute("SaveName") : "";
 
     m_TalkCount = el.IntAttribute("TalkCount", 0);
     m_WalkAround = el.IntAttribute("WalkAround", false);
@@ -414,6 +429,7 @@ void cGame::SaveGame(tinyxml2::XMLElement& root) {
 
     // safe cheat
     el.SetAttribute("Cheat", m_IsCheating);
+    if (!m_SaveName.empty()) el.SetAttribute("SaveName", m_SaveName.c_str());
 
     el.SetAttribute("TalkCount", m_TalkCount);
     el.SetAttribute("WalkAround", m_WalkAround);
@@ -426,6 +442,7 @@ void cGame::SaveGame(tinyxml2::XMLElement& root) {
     debt_book().save(PushNewElement(el, "DebtBook"));
     factions().save(PushNewElement(el, "Factions"));
     fear().save(PushNewElement(el, "Fear"));
+    prison().save(PushNewElement(el, "Prison"));
     patrons().save(PushNewElement(el, "Patrons"));
     town_events().save(PushNewElement(el, "TownEvents"));
 
@@ -467,6 +484,14 @@ void cGame::SaveGame(tinyxml2::XMLElement& root) {
     GetSlaveMarket().SaveXML(market);
 
     storage().save_to_xml(PushNewElement(el, "Storage"));
+    shop().save(PushNewElement(el, "Shop"));
+
+    auto& news = PushNewElement(el, "WeekNews");
+    for (const auto& entry : m_WeekNews) {
+        auto& node = PushNewElement(news, "News");
+        node.SetAttribute("Text", entry.text.c_str());
+        node.SetAttribute("Color", entry.color);
+    }
 
     // output gangs
     gang_manager().SaveGangsXML(el);
@@ -504,6 +529,13 @@ namespace {
 void cGame::NextWeek()
 {
     auto start_time_turn = std::chrono::steady_clock::now();
+    // the messages of the week go to the week summary, also if the week ends with an exception
+    struct sProcessing {
+        explicit sProcessing(bool& flag) : m_Flag(flag) { m_Flag = true; }
+        ~sProcessing() { m_Flag = false; }
+        bool& m_Flag;
+    } processing(m_ProcessingWeek);
+    m_WeekNews.clear();
     m_TalkCount = settings().get_integer(settings::PLAYER_TALK_DEFAULT);
     m_WalkAround = false;
     m_TempleDonated = false;
@@ -531,6 +563,8 @@ void cGame::NextWeek()
     g_LogFile.info("turn", "Processing buildings: Night Shift");
     parallel_buildings([&](auto& b){ checked_call(*this, b, &cBuilding::RunShift, true); });
 
+    // the prisoners the player has hired, before the buildings close their accounts
+    prison::hired_week();
     g_LogFile.info("turn", "Processing buildings: EndWeek");
     for(auto& building : buildings().buildings()) {
         checked_call(*this, *building, &cBuilding::EndWeek);
@@ -553,12 +587,19 @@ void cGame::NextWeek()
     // stage 2c: the savings earn their interest from the moneylender at the end of the week, see below
 
     HandleTaxes();
+    // a rich house pays for its size
+    if (const long tax = house_size::tax_now(gold().total_profit())) {
+        gold().tax(tax);
+        push_message("Your business is so profitable that the city taxes its profit too: " + std::to_string(tax) +
+                     " gold. A friendlier city hall asks for less.", COLOR_NEUTRAL);
+    }
 
     g_LogFile.info("turn", "Rivals");
     rivals().check_rivals();
 
     g_LogFile.info("turn", "Prison");
-    prison::weekly_release();
+    prison::settle_debts();
+    prison().week_end();
 
     g_LogFile.info("turn", "Runaways");
     UpdateRunaways();
@@ -643,22 +684,32 @@ void cGame::NextWeek()
 
     // TODO Free customers?
 
-    // stage 2c: the moneylender pays the savings their interest (or a debtor defaults) and takes the installment of
-    // the loan; four weeks without one bring his assassin
-    g_LogFile.info("turn", "Moneylender");
-    moneylender().week_end(gold().total_earned(), gold().total_profit());
     moneylender::casino_week();
     // stage R2: the customers who owe the player pay, or one of them is for the player to deal with
     for (auto& line : debt_book().week_end()) push_message(line, COLOR_NEUTRAL);
 
     // update the players gold
     g_LogFile.info("turn", "Update Gold");
+    const long earned = gold().total_earned();
+    const long profit = gold().total_profit();
     gold().week_end();
+
+    // stage 2c: the moneylender pays the savings their interest (or a debtor defaults) and takes the interest on
+    // the debt. He comes after the gold of the week is in, so that a player
+    // who starts the week with nothing can pay him from what he earned in it.
+    g_LogFile.info("turn", "Moneylender");
+    moneylender().week_end(earned, profit);
+    // what the player could not pay this week becomes a debt to the moneylender
+    const long lent = moneylender().cover_shortfall();
+    // a debt above his limit makes him act
+    moneylender().check_limit();
 
     // the change of the player's gold over the whole week: with the taxes, the fines and what the gangs brought
     const long totalProfit = gold().ival() - gold_before;
+    moneylender().note_change(totalProfit - lent);
     if (totalProfit < 0) {
-        push_message("You had an overall deficit of " + std::to_string(-totalProfit) + " gold.", COLOR_WARNING);
+        push_message("You had an overall deficit of " + std::to_string(-totalProfit) + " gold." +
+                     moneylender::runway_text(), COLOR_WARNING);
     } else if (totalProfit > 0) {
         push_message("You made an overall profit of " + std::to_string(totalProfit) + " gold.", COLOR_POSITIVE);
     } else {
@@ -677,6 +728,8 @@ void cGame::NextWeek()
     factions().week_end();
     // stage 3b: the town may come to the player with an event of one of the factions
     town_events().week_end();
+    // women may ask for work at a house where the girls are content and live well
+    if (town_events().enabled()) applicants().week_end();
 
     // Process Triggers: this runs the global "next-week" event handler (if there is one).
     // All the weekly processing is done at this point, so scripts see the final state of the week.
@@ -861,9 +914,8 @@ void cGame::arrest_gang(std::stringstream& ss)
     if (!caught) return;
     int lost = std::max(1, caught->m_Num / 2);
     ss << "\nThe guard also catches your gang " << caught->name() << " in the act: " << lost
-       << (lost == 1 ? " man goes" : " men go") << " to prison.";
-    caught->m_Num -= lost;
-    if (caught->m_Num <= 0) gang_manager().RemoveGang(caught);
+       << (lost == 1 ? " man goes" : " men go") << " to prison for " << prison::GANG_WEEKS << " weeks.";
+    prison::arrest_men(*caught, lost);
 }
 
 void cGame::HandleTaxes() {
@@ -1138,8 +1190,11 @@ void cGame::error(std::string message) {
 
 void cGame::push_message(std::string text, int color)
 {
+    if (m_ProcessingWeek && !text.empty()) m_WeekNews.push_back(sNews{text, color});
     if(m_MessageSink) {
         m_MessageSink->message(text, color);
+    } else if(m_ProcessingWeek) {
+        g_LogFile.info("game", text);
     } else if(has_window_manager()) {
         window_manager().PushMessage(std::move(text), color);
     } else {

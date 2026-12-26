@@ -25,6 +25,8 @@
 #include "jobs/cJobManager.h"
 #include "character/willingness.h"
 #include "cGangs.h"
+#include <cmath>
+#include "FightRisk.h"
 #include "IGame.h"
 #include "CLog.h"
 #include "traits/ITraitSpec.h"
@@ -131,8 +133,7 @@ void cScreenGirlDetails::init(bool back)
     }
 
     SliderRange(m_HousePercSlider_id, 0, 100, m_SelectedGirl->house(), 10);
-    ss.str("");    ss << "House Percentage: " << SliderValue(m_HousePercSlider_id) << "%";
-    EditTextItem(ss.str(), m_HousePercValue_id);
+    show_house_percentage();
 
     ClearListBox(m_JobTypeList_id);
 
@@ -269,10 +270,24 @@ void cScreenGirlDetails::update_accommodation_text()
 void cScreenGirlDetails::set_house_percentage(int value)
 {
     m_SelectedGirl->house(value);
-    ss.str("");
-    ss << "House Percentage: " << value << "%";
-    EditTextItem(ss.str(), m_HousePercValue_id);
+    // a girl he courted away from a rival holds him to the share he promised her: the slider goes back to it
+    if (m_SelectedGirl->house() != value) SliderValue(m_HousePercSlider_id, m_SelectedGirl->house());
+    show_house_percentage();
     refresh_sheet();                                    // Rebelliousness might have changed, so update details
+}
+
+void cScreenGirlDetails::show_house_percentage()
+{
+    ss.str("");
+    // the promise shows beside her share, and as a mark on the slider (short, for the narrow 4:3 layout)
+    if (m_SelectedGirl->house_promised()) {
+        ss << "House: " << m_SelectedGirl->house() << "%, promised " << m_SelectedGirl->m_HousePromise << "%";
+        SliderMarker(m_HousePercSlider_id, m_SelectedGirl->m_HousePromise);
+    } else {
+        ss << "House Percentage: " << m_SelectedGirl->house() << "%";
+        SliderMarkerOff(m_HousePercSlider_id);
+    }
+    EditTextItem(ss.str(), m_HousePercValue_id);
 }
 
 void cScreenGirlDetails::on_select_job(int selection, bool fulltime)
@@ -366,6 +381,11 @@ void cScreenGirlDetails::RefreshJobList()
         if (m_SelectedGirl) {
             const auto* job = g_Game->job_manager().get_job((JOBS)i);
             if (job && job->IsJobValid(*m_SelectedGirl, m_EditNightShift)) {
+                if (fight_risk::deadly((JOBS)i)) {
+                    // first and short: the list is narrow
+                    const auto risk = fight_risk::estimate(*m_SelectedGirl, (JOBS)i);
+                    btext << "  [Dies " << (risk.Dies < 1 ? std::string("<1") : std::to_string(std::lround(risk.Dies))) << "%]";
+                }
                 auto refuse = job->EstimateRefusal(*m_SelectedGirl);
                 if (refuse.Forced) {
                     btext << "  [Forced]";
@@ -419,11 +439,12 @@ void cScreenGirlDetails::OnKeyPress(SDL_Keysym keysym)
 
     if (key == SDLK_h || key == SDLK_j)
     {
-        int mod = (key == SDLK_h ? -1 : 1);
-        m_SelectedGirl->house(mod);
+        // H and J move the share of the house by one point (the slider moves it by ten). Before, they set it to
+        // -1 and 1, which made it 0% and 1%.
+        const int mod = (key == SDLK_h ? -1 : 1);
+        m_SelectedGirl->house(m_SelectedGirl->house() + mod);
         SliderValue(m_HousePercSlider_id, m_SelectedGirl->house());
-        ss.str(""); ss << "House Percentage: " << m_SelectedGirl->house() << "%";
-        EditTextItem(ss.str(), m_HousePercValue_id);
+        show_house_percentage();
         // Rebelliousness might have changed, so update details
         refresh_sheet();
         MarkKeyHandled();

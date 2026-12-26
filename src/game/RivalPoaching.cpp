@@ -24,6 +24,7 @@
 #include "Fear.h"
 #include "RivalGirls.h"
 #include "IGame.h"
+#include "Prison.h"
 #include "cGold.h"
 #include "cTariff.h"
 #include "cGangs.h"
@@ -41,6 +42,8 @@ extern cRng g_Dice;
 namespace {
     /// at most this many girls a rival remembers that the player took from it
     constexpr std::size_t MAX_LOST_GIRLS = 10;
+    /// how many of the girls it bought back a rival remembers
+    constexpr std::size_t MAX_BOUGHT_BACK = 40;
 
     int week_now() { return g_Game ? static_cast<int>(g_Game->get_weeks_played()) : 0; }
 
@@ -113,10 +116,30 @@ std::shared_ptr<sGirl> cRivalManager::lose_to_player(cRival& rival, sGirl& girl,
     auto taken = rival.m_Girls.TakeGirl(&girl);
     if (!taken) return nullptr;
     // a girl it sold it does not want back
-    if (!remember) return taken;
-    rival.m_LostGirls.push_back(taken->GetID());
-    if (rival.m_LostGirls.size() > MAX_LOST_GIRLS) rival.m_LostGirls.erase(rival.m_LostGirls.begin());
+    if (remember) remember_lost(rival, *taken);
     return taken;
+}
+
+void cRivalManager::remember_lost(cRival& rival, const sGirl& girl)
+{
+    // nor one it paid for once already
+    if (bought_back(rival, girl)) return;
+    rival.m_LostGirls.push_back(girl.GetID());
+    if (rival.m_LostGirls.size() > MAX_LOST_GIRLS) {
+        auto& forced = rival.m_TakenGirls;
+        forced.erase(std::remove(forced.begin(), forced.end(), rival.m_LostGirls.front()), forced.end());
+        rival.m_LostGirls.erase(rival.m_LostGirls.begin());
+    }
+}
+
+void cRivalManager::lost_in_prison(cRival& rival, const sGirl& girl, int points, const std::string& reason,
+                                   bool by_force)
+{
+    rival.m_Attitude.offend(points, reason, rival.is(diplomacy::ECharacter::VENGEFUL));
+    player_hit(rival, -1, reason);
+    rival.m_HitGirls = true;
+    remember_lost(rival, girl);
+    if (by_force && !bought_back(rival, girl)) rival.m_TakenGirls.push_back(girl.GetID());
 }
 
 // --- the player buys a slave ---
@@ -140,64 +163,271 @@ std::string cRivalManager::buy_girl(cRival& rival, sGirl& girl, cBuilding& targe
 {
     if (!why_not_buy_girl(rival, girl, &target).empty()) return {};
     const int price = poaching::sale_price(rival, girl);
+    // while she is still its girl: the pride of the house costs more of its attitude
+    const int attitude = poaching::sale_attitude(rival, girl);
     const std::string name = girl.FullName();
     g_Game->gold().slave_cost((double)price);
     rival.m_Gold += price;
-    rival.m_Attitude.change(poaching::BOUGHT, "your purchases of its girls");
+    rival.m_Attitude.change(attitude, "your purchases of its girls");
+    rival.m_SoldWeek = (int)g_Game->get_weeks_played();
     place_with_player(lose_to_player(rival, girl, false), target);
     return "You bought " + name + " from " + rival.m_Name + " for " + std::to_string(price) + " gold. She is in " +
-           target.name() + " now.";
+           target.name() + " now. " + rival.m_Name + " sells you the next girl in " +
+           std::to_string(poaching::SALE_PAUSE_WEEKS) + " weeks.";
 }
 
-// --- the player's offer to a free girl ---
+// --- the player courts a free girl (the study of 25 December) ---
 
-std::string cRivalManager::why_not_offer(const cRival& rival, const sGirl& girl, int gold, const cBuilding* target) const
+namespace {
+    std::string weeks_text(int weeks) { return std::to_string(weeks) + (weeks == 1 ? " week" : " weeks"); }
+
+    /// The building of the player the girl comes to: the one he chose if it has a free room, or another that has.
+    cBuilding* home_for(const std::string& chosen) {
+        cBuilding* other = nullptr;
+        for (auto& building : g_Game->buildings().buildings()) {
+            if (building->free_rooms() <= 0) continue;
+            if (building->name() == chosen) return building.get();
+            if (!other) other = building.get();
+        }
+        return other;
+    }
+
+    void forget_courtship(cRival& rival) {
+        rival.m_CourtGirl = 0;
+        rival.m_CourtWeeks = 0;
+        rival.m_CourtAsks = 0;
+        rival.m_CourtPaid = 0;
+        rival.m_CourtShare = 0;
+        rival.m_CourtAnswered = false;
+        rival.m_CourtTarget.clear();
+    }
+
+    /// She stays, and the rival knows that he tried: it holds it against him, and leaves her more of her earnings
+    /// unless it did so already to keep her. Returns the sentence about her share, or nothing.
+    std::string rival_keeps(cRival& rival, sGirl& girl) {
+        rival.m_Attitude.change(poaching::OFFER_REFUSED, "your offers to its girls");
+        if (rival.m_CourtAnswered || girl.house() <= poaching::MIN_RIVAL_HOUSE_PERCENT) return {};
+        girl.house(std::max(poaching::MIN_RIVAL_HOUSE_PERCENT, girl.house() - poaching::KEEP_SHARE));
+        return " To keep her, " + rival.m_Name + " now takes only " + std::to_string(girl.house()) +
+               "% of her earnings.";
+    }
+
+    /// What taking her away costs the player of the rival's attitude, the vengeful rival's double counted in.
+    int lure_attitude(const cRival& rival, const sGirl& girl) {
+        return (poaching::is_pride(rival, girl) ? poaching::POACHED_PRIDE : poaching::POACHED) *
+               (rival.is(diplomacy::ECharacter::VENGEFUL) ? diplomacy::VENGEFUL_FACTOR : 1);
+    }
+}
+
+sGirl* cRivalManager::courted(const cRival& rival) const
+{
+    if (rival.m_CourtGirl == 0) return nullptr;
+    return const_cast<cRival&>(rival).m_Girls.find_by_id(rival.m_CourtGirl);
+}
+
+int cRivalManager::court_weeks_left(const cRival& rival) const
+{
+    return std::max(0, poaching::COURT_WEEKS - rival.m_CourtWeeks);
+}
+
+std::string cRivalManager::why_not_court(const cRival& rival, const sGirl& girl, const cBuilding* target) const
 {
     if (girl.is_slave()) return "She is a slave: buy her, or send a gang for her.";
-    if (rival.m_OfferWeek >= 0 && rival.m_OfferWeek == week_now())
-        return "The girls of " + rival.m_Name + " heard an offer of yours this week. Try again next week.";
-    std::string why = no_room(target);
-    if (!why.empty()) return why;
-    if (gold < 0) return "Offer some gold, or none.";
-    if (!g_Game->gold().afford((double)gold)) return more_gold(gold);
-    return {};
-}
-
-int cRivalManager::offer_chance(sGirl& girl, int gold) const
-{
-    return poaching::offer_chance(girl.happiness(), girl.house(), poaching::player_house_percent(), gold, worth_of(girl));
-}
-
-std::string cRivalManager::make_offer(cRival& rival, sGirl& girl, int gold, cBuilding& target, bool& came)
-{
-    came = false;
-    if (!why_not_offer(rival, girl, gold, &target).empty()) return {};
-    rival.m_OfferWeek = week_now();
-    const std::string name = girl.FullName();
-    if (g_Dice.percent(offer_chance(girl, gold))) {
-        came = true;
-        if (gold > 0) g_Game->gold().misc_debit((double)gold);
-        rival.m_Attitude.offend(poaching::POACHED, "the girls you lured away", rival.is(diplomacy::ECharacter::VENGEFUL));
-        player_hit(rival, -1, "the girls you lured away");
-        rival.m_HitGirls = true;
-        place_with_player(lose_to_player(rival, girl, true), target);
-        return name + " takes your offer" + (gold > 0 ? " of " + std::to_string(gold) + " gold" : std::string()) +
-               " and leaves " + rival.m_Name + ". She works for you in " + target.name() + " now.";
+    if (rival.m_CourtGirl == girl.GetID()) return "You court her already.";
+    if (const sGirl* other = courted(rival)) {
+        return "You court " + other->FullName() + " of this house: one girl of a house at a time.";
     }
-    rival.m_Attitude.change(poaching::OFFER_REFUSED, "your offers to its girls");
-    girl.house(std::max(poaching::MIN_RIVAL_HOUSE_PERCENT, girl.house() - poaching::KEEP_SHARE));
-    return name + " turns down your offer. To keep her, " + rival.m_Name + " now takes only " +
-           std::to_string(girl.house()) + "% of her earnings.";
+    return no_room(target);
+}
+
+int cRivalManager::court_asks(const cRival& rival, sGirl& girl) const
+{
+    // she named her price when he began
+    if (rival.m_CourtGirl == girl.GetID()) return rival.m_CourtAsks;
+    const poaching::sCourtEnd end = poaching::court_end(rival, girl);
+    return poaching::gold_for(end.Happiness, end.House, poaching::player_house_percent(), worth_of(girl),
+                              poaching::is_pride(rival, girl));
+}
+
+std::string cRivalManager::court(cRival& rival, sGirl& girl, cBuilding& target)
+{
+    if (!why_not_court(rival, girl, &target).empty()) return {};
+    const int asks = court_asks(rival, girl);
+    rival.m_CourtGirl = girl.GetID();
+    rival.m_CourtWeeks = 0;
+    rival.m_CourtAsks = asks;
+    rival.m_CourtPaid = 0;
+    rival.m_CourtShare = poaching::player_house_percent();
+    rival.m_CourtAnswered = false;
+    rival.m_CourtTarget = target.name();
+    return "You court " + girl.FullName() + " of " + rival.m_BrothelName + ": " +
+           (asks > 0 ? std::to_string(asks) + " gold in " + std::to_string(poaching::COURT_WEEKS) + " weekly gifts"
+                     : std::string("no gold")) +
+           ", and you take " + std::to_string(rival.m_CourtShare) + "% of her earnings. She comes in " +
+           weeks_text(poaching::COURT_WEEKS) + ".";
+}
+
+std::string cRivalManager::give_up_courting(cRival& rival)
+{
+    if (rival.m_CourtGirl == 0) return {};
+    sGirl* girl = courted(rival);
+    const std::string name = girl ? girl->FullName() : std::string("her");
+    std::string text = "You give " + name + " up.";
+    // before the first week is over nobody knows of it
+    if (rival.m_CourtWeeks > 0) {
+        if (rival.m_CourtPaid > 0) text += " Your gifts of " + std::to_string(rival.m_CourtPaid) + " gold are lost.";
+        text += " " + rival.m_Name + " takes your courting badly.";
+        if (girl) text += rival_keeps(rival, *girl);
+        else rival.m_Attitude.change(poaching::OFFER_REFUSED, "your offers to its girls");
+    }
+    forget_courtship(rival);
+    return text;
+}
+
+std::string cRivalManager::court_text(const cRival& rival, sGirl& girl) const
+{
+    if (girl.is_slave()) return {};
+    const int asks = court_asks(rival, girl);
+    if (rival.m_CourtGirl == girl.GetID()) {
+        const int left = court_weeks_left(rival);
+        return "You court her: " + std::to_string(rival.m_CourtPaid) + " of " + std::to_string(asks) +
+               " gold given. " +
+               (left > 0 ? "She comes to you in " + weeks_text(left) + ", if she has all of it by then."
+                         : std::string("She comes to you when one of your buildings has a free room.")) +
+               " Its attitude falls by " + std::to_string(-lure_attitude(rival, girl)) + ".";
+    }
+    std::string text = asks > 0 ? "She leaves " + rival.m_BrothelName + " for " + std::to_string(asks) + " gold, given in " +
+                                  std::to_string(poaching::COURT_WEEKS) + " weekly gifts"
+                                : "She leaves " + rival.m_BrothelName + " for no gold, after " +
+                                  weeks_text(poaching::COURT_WEEKS) + " of courting";
+    text += ": you take " + std::to_string(poaching::player_house_percent()) + "% of her earnings, " + rival.m_Name +
+            " takes " + std::to_string(girl.house()) + "%.";
+    if (poaching::is_pride(rival, girl)) {
+        text += poaching::answers(rival, girl)
+                    ? " She is the pride of its house: it will leave her more to keep her, which is counted in."
+                    : " She is the pride of its house.";
+    }
+    text += " Its attitude falls by " + std::to_string(-lure_attitude(rival, girl)) + ".";
+    if (const sGirl* other = courted(rival)) {
+        text += " You court " + other->FullName() + " of this house now: one girl at a time.";
+    }
+    return text;
+}
+
+void cRivalManager::court_week(cRival& rival)
+{
+    if (rival.m_CourtGirl == 0) return;
+    sGirl* girl = courted(rival);
+    if (!girl || girl->is_slave() || girl->is_dead()) {
+        std::string text = "The girl you courted is no longer a free girl of " + rival.m_BrothelName + ".";
+        if (rival.m_CourtPaid > 0) text += " Your gifts of " + std::to_string(rival.m_CourtPaid) + " gold are lost.";
+        AddMessage(text, EVENT_WARNING);
+        forget_courtship(rival);
+        return;
+    }
+    const std::string name = girl->FullName();
+    std::string text;
+    // the gift of the week: what she has yet to get, in equal parts over the weeks that are left
+    if (rival.m_CourtWeeks < poaching::COURT_WEEKS) {
+        const int weeks_left = poaching::COURT_WEEKS - rival.m_CourtWeeks;
+        const int gift = (std::max(0, rival.m_CourtAsks - rival.m_CourtPaid) + weeks_left - 1) / weeks_left;
+        ++rival.m_CourtWeeks;
+        text = "You court " + name + " of " + rival.m_BrothelName + ", week " + std::to_string(rival.m_CourtWeeks) +
+               " of " + std::to_string(poaching::COURT_WEEKS) + ". ";
+        if (gift > 0 && g_Game->gold().afford((double)gift)) {
+            g_Game->gold().misc_debit((double)gift);
+            rival.m_CourtPaid += gift;
+            text += "Your gift: " + std::to_string(gift) + " gold (" + std::to_string(rival.m_CourtPaid) + " of " +
+                    std::to_string(rival.m_CourtAsks) + " given). ";
+        } else if (gift > 0) {
+            text += "You had no " + std::to_string(gift) + " gold for this week's gift (" +
+                    std::to_string(rival.m_CourtPaid) + " of " + std::to_string(rival.m_CourtAsks) + " given). ";
+        }
+    }
+    // the rival fights for the pride of its house; what she asked had it counted in
+    if (!rival.m_CourtAnswered && poaching::answers(rival, *girl)) {
+        const int before = girl->house();
+        girl->house(poaching::answered_house(before));
+        rival.m_CourtAnswered = true;
+        text += rival.m_Name + " fights for her, the pride of its house: it takes only " +
+                std::to_string(girl->house()) + "% of her earnings now (" + std::to_string(before) +
+                "% before). She asks no more of you for it. ";
+    }
+    const int owed = std::max(0, rival.m_CourtAsks - rival.m_CourtPaid);
+    if (rival.m_CourtWeeks < poaching::COURT_WEEKS) {
+        const int left = court_weeks_left(rival);
+        text += "She comes to you in " + weeks_text(left);
+        if (owed > 0) {
+            text += left == 1 ? ", if she has the last " + std::to_string(owed) + " gold by then."
+                              : ", if she has the other " + std::to_string(owed) + " gold by then.";
+        } else {
+            text += ".";
+        }
+        AddMessage(text, EVENT_RIVAL);
+        return;
+    }
+
+    // the end: she comes if she has what she asked for
+    if (owed > 0) {
+        text += name + " stays with " + rival.m_BrothelName + ": she asked " + std::to_string(rival.m_CourtAsks) +
+                " gold, and she has " + std::to_string(rival.m_CourtPaid) + " of you." +
+                (rival.m_CourtPaid > 0 ? " Your gifts are lost." : "");
+        text += rival_keeps(rival, *girl);
+        AddMessage(text, EVENT_WARNING);
+        forget_courtship(rival);
+        return;
+    }
+    cBuilding* home = home_for(rival.m_CourtTarget);
+    if (!home) {
+        // she waits for a room; nothing more is due
+        text += name + " would come to you, but none of your buildings has a free room. She waits a week.";
+        AddMessage(text, EVENT_WARNING);
+        return;
+    }
+    const int share = rival.m_CourtShare;
+    const int paid = rival.m_CourtPaid;
+    // while she is still its girl: the pride of the house costs more of its attitude
+    const int points = poaching::is_pride(rival, *girl) ? poaching::POACHED_PRIDE : poaching::POACHED;
+    rival.m_Attitude.offend(points, "the girls you lured away", rival.is(diplomacy::ECharacter::VENGEFUL));
+    player_hit(rival, -1, "the girls you lured away");
+    rival.m_HitGirls = true;
+    forget_courtship(rival);
+    std::shared_ptr<sGirl> came = lose_to_player(rival, *girl, true);
+    sGirl* hers = came.get();
+    place_with_player(std::move(came), *home);
+    // he keeps his word: the share he promised her, for half a year
+    hers->promise_house(share, week_now() + poaching::PROMISE_WEEKS);
+    text += name + " leaves " + rival.m_BrothelName + " and comes to you" +
+            (paid > 0 ? " for your gifts of " + std::to_string(paid) + " gold" : std::string()) + ". She works in " +
+            home->name() + " now, and for " + std::to_string(poaching::PROMISE_WEEKS) +
+            " weeks you take no more than the " + std::to_string(share) + "% of her earnings that you promised her. " +
+            rival.m_Name + " will want revenge.";
+    AddMessage(text, EVENT_GOODNEWS);
 }
 
 // --- the player's gang takes a girl ---
 
+void cRivalManager::break_in(cRival& rival)
+{
+    const int week = week_now();
+    auto& raids = rival.m_RaidWeeks;
+    raids.erase(std::remove_if(raids.begin(), raids.end(),
+                               [week](int raid) { return week - raid >= poaching::ALARM_WEEKS; }),
+                raids.end());
+    raids.push_back(week);
+}
+
 std::shared_ptr<sGirl> cRivalManager::girl_captured(cRival& rival, sGirl& girl)
 {
-    rival.m_Attitude.offend(poaching::CAPTURED, "the girls your men took", rival.is(diplomacy::ECharacter::VENGEFUL));
+    // while she is still its girl: the pride of the house costs more of its attitude
+    const int points = poaching::is_pride(rival, girl) ? poaching::CAPTURED_PRIDE : poaching::CAPTURED;
+    rival.m_Attitude.offend(points, "the girls your men took", rival.is(diplomacy::ECharacter::VENGEFUL));
     player_hit(rival, -1, "the girls your men took");
     rival.m_HitGirls = true;
-    return lose_to_player(rival, girl, true);
+    auto taken = lose_to_player(rival, girl, true);
+    // if it asks for her back and he keeps her, he keeps what he stole
+    if (taken && !bought_back(rival, *taken)) rival.m_TakenGirls.push_back(taken->GetID());
+    return taken;
 }
 
 // --- the rival takes girls from the player ---
@@ -218,6 +448,7 @@ void cRivalManager::poach_week(cRival& rival)
                 const std::string from = girl->m_Building ? girl->m_Building->name() : std::string("you");
                 auto gone = take_from_player(*girl);
                 if (gone) {
+                    gone->end_house_promise();
                     gone->house(std::max(poaching::MIN_RIVAL_HOUSE_PERCENT, house_then - poaching::LOWER_SHARE));
                     give_girl(rival, std::move(gone));
                     AddMessage(name + " left " + from + " for " + rival.m_Name + ", who offered her a bigger share "
@@ -239,7 +470,8 @@ void cRivalManager::poach_week(cRival& rival)
     int best_worth = -1;
     // it wants a girl who earns her room in its house (stage 5b), or it would let her go again
     for (sGirl* girl : player_girls([&](sGirl& g) {
-        return !g.is_slave() && g.happiness() < poaching::UNHAPPY_BELOW &&
+        // a girl who works off her fine from the prison is not free to go
+        return !g.is_slave() && !prison::in_debt(g) && g.happiness() < poaching::UNHAPPY_BELOW &&
                std::find(wanted_by_others.begin(), wanted_by_others.end(), g.GetID()) == wanted_by_others.end() &&
                rival_girls::net_income(g, rival.m_Class) > 0;
     })) {
@@ -292,6 +524,7 @@ bool cRivalManager::take_player_slave(cRival& rival, const std::string& revenge_
     const std::string from = girl->m_Building ? girl->m_Building->name() : std::string("your house");
     auto taken = take_from_player(*girl);
     if (taken) {
+        taken->end_house_promise();
         taken->house(poaching::RIVAL_HOUSE_PERCENT);
         give_girl(rival, std::move(taken));
         text += " They took " + name + " from " + from + ".";
@@ -303,6 +536,12 @@ bool cRivalManager::take_player_slave(cRival& rival, const std::string& revenge_
 }
 
 // --- a cautious rival buys back a girl ---
+
+bool cRivalManager::bought_back(const cRival& rival, const sGirl& girl) const
+{
+    const auto& ids = rival.m_BoughtBack;
+    return std::find(ids.begin(), ids.end(), girl.GetID()) != ids.end();
+}
 
 void cRivalManager::buyback_week(cRival& rival)
 {
@@ -330,9 +569,19 @@ std::string cRivalManager::buyback_text() const
     if (!buyback_pending()) return {};
     const sGirl* girl = held_girl(m_BuybackGirl);
     if (!girl) return {};
+    // a girl his men took: keeping her makes an enemy
+    bool forced = false;
+    for (auto& rival : m_Rivals) {
+        if (rival->m_Name != m_BuybackRival) continue;
+        const auto& ids = rival->m_TakenGirls;
+        forced = std::find(ids.begin(), ids.end(), m_BuybackGirl) != ids.end();
+    }
+    const int points = forced ? poaching::KEPT_CAPTIVE : poaching::BUYBACK_REFUSED;
     return m_BuybackRival + " sends word: it wants " + girl->FullName() + " back, and offers " +
            std::to_string(m_BuybackPrice) + " gold for her. She is in " + where_is(*girl) + " now. If you keep her, " +
-           m_BuybackRival + " will take it badly, and she is yours for good: it will not ask again.";
+           m_BuybackRival + (forced ? " will take it as an insult, for your men took her by force" : " will take it badly") +
+           " (its attitude falls by " + std::to_string(-points) + "), and she is yours for good: it will not ask "
+           "again. If you sell her, it will not buy her a second time.";
 }
 
 std::string cRivalManager::buyback_answer(bool sell)
@@ -350,11 +599,16 @@ std::string cRivalManager::buyback_answer(bool sell)
     // either way it does not ask for her again
     auto& lost = rival->m_LostGirls;
     lost.erase(std::remove(lost.begin(), lost.end(), id), lost.end());
+    auto& taken = rival->m_TakenGirls;
+    const bool forced = std::find(taken.begin(), taken.end(), id) != taken.end();
+    taken.erase(std::remove(taken.begin(), taken.end(), id), taken.end());
     const std::string name = girl->FullName();
     if (!sell) {
-        // she stays for good, and the rival holds it against the player
-        rival->m_Attitude.change(poaching::BUYBACK_REFUSED, "you kept its girl");
-        const std::string text = rival_name + " takes it badly. " + name + " is yours for good: it will not ask again.";
+        // she stays for good, and the rival holds it against the player: much more if his men took her by force
+        rival->m_Attitude.change(forced ? poaching::KEPT_CAPTIVE : poaching::BUYBACK_REFUSED,
+                                 forced ? "you kept the girl your men took" : "you kept its girl");
+        const std::string text = rival_name + (forced ? " takes it as an insult. " : " takes it badly. ") + name +
+                                 " is yours for good: it will not ask again.";
         AddMessage("You kept " + name + ". " + text);
         return text;
     }
@@ -363,6 +617,10 @@ std::string cRivalManager::buyback_answer(bool sell)
     g_Game->gold().slave_sales((double)price);
     rival->m_Gold -= price;
     rival->m_Attitude.change(poaching::BUYBACK_THANKS, "you sold its girls back");
+    // it pays for a girl once: if he takes her again, it does not ask for her
+    rival->m_BoughtBack.push_back(id);
+    if (rival->m_BoughtBack.size() > MAX_BOUGHT_BACK) rival->m_BoughtBack.erase(rival->m_BoughtBack.begin());
+    back->end_house_promise();
     back->house(poaching::RIVAL_HOUSE_PERCENT);
     give_girl(*rival, std::move(back));
     std::string text = name + " goes back to " + rival_name + ", and you get " + std::to_string(price) + " gold.";

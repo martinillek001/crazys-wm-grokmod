@@ -939,7 +939,9 @@ void cOfficeView::draw_finance() {
         draw_money_column(f.income_by, "Where the money came from", SDL_Rect{x, y, cw, columns_bottom - y}, scale, GAIN);
         draw_money_column(f.expenses_by, "Where it went", SDL_Rect{x + cw + gap, y, cw, columns_bottom - y}, scale, LOSS);
     }
-    m_Paint.DrawText(m_Paint.Fit("Gangs, bribes and taxes are paid from your gold and are not counted here.", small, w),
+    std::string note = "Gangs, bribes and taxes are paid from your gold and are not counted here.";
+    if (f.goods > 0) note = "With goods for your store worth " + with_thousands(f.goods) + ". " + note;
+    m_Paint.DrawText(m_Paint.Fit(note, small, w),
                      small, TEXT_500, x, p.y + p.h - kit_px(14) - note_h + kit_px(4));
 }
 

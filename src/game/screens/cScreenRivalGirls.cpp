@@ -32,10 +32,7 @@
 #include "widgets/cButton.h"
 
 namespace {
-    std::string gold(int amount) { return std::to_string(amount) + " gold"; }
-
-    /// the offers of gold the player picks from: none, and a quarter, a half and all of her market price
-    std::vector<int> offer_steps(int worth) { return {0, worth / 4, worth / 2, worth}; }
+    std::string gold(int amount) { return amount > 0 ? std::to_string(amount) + " gold" : std::string("no gold"); }
 }
 
 std::string cScreenRivalGirls::s_Lot;
@@ -60,6 +57,9 @@ cRival* cScreenRivalGirls::rival() const
 void cScreenRivalGirls::init(bool back)
 {
     Focused();
+    // back from a question (which gang, whether he courts her), the girl he looked at stays selected
+    const sGirl* looked_at = back ? selected() : nullptr;
+    const std::uint64_t keep = looked_at ? looked_at->GetID() : 0;
     m_Selection = -1;
     ClearListBox(m_GirlList_id);
 
@@ -78,8 +78,9 @@ void cScreenRivalGirls::init(bool back)
         sGirl* girl = owner->m_Girls.get_girl(i);
         const int grade = rival_girls::grade(*girl);
         const int earns = rival_girls::weekly_income(*girl, owner->m_Class);
-        // stage 5c: what it asks for a slave ("-": it does not sell her, or she is free)
-        const int price = poaching::sale_price(*owner, *girl);
+        // stage 5c: what it asks for a slave ("-": she is free, or it sells him nothing). The price also shows in
+        // the weeks in which the rival sells him no girl yet, so he can plan.
+        const int price = poaching::asking_price(*owner, *girl);
         AddToListBox(m_GirlList_id, i, std::vector<FormattedCellData>{
                 mk_text(girl->FullName()),
                 FormattedCellData{grade, establishment::grade_letter(grade)},
@@ -89,7 +90,11 @@ void cScreenRivalGirls::init(bool back)
                 price > 0 ? mk_num(price) : FormattedCellData{-1, "-"}});
     }
     update_details();
-    if (owner->num_girls() > 0) SetSelectedItemInList(m_GirlList_id, 0, true);
+    int select = 0;
+    for (int i = 0; looked_at && i < (int)owner->m_Girls.num(); ++i) {
+        if (owner->m_Girls.get_girl(i)->GetID() == keep) select = i;
+    }
+    if (owner->num_girls() > 0) SetSelectedItemInList(m_GirlList_id, select, true);
 }
 
 void cScreenRivalGirls::setup_callbacks()
@@ -125,14 +130,22 @@ std::string cScreenRivalGirls::deal_text() const
     auto& rivals = g_Game->rivals();
     if (girl->is_slave()) {
         const std::string why = rivals.why_not_buy_girl(*owner, *girl, target());
-        if (!why.empty()) return why;
-        return owner->m_Name + " asks " + gold(poaching::sale_price(*owner, *girl)) + " for her.";
+        const int price = poaching::asking_price(*owner, *girl);
+        if (!why.empty()) {
+            // in the pause between two sales he still sees what she would cost him
+            if (price > 0 && poaching::weeks_to_next_sale(*owner) > 0 && why == poaching::why_not_sell(*owner, *girl))
+                return why + " It would ask " + gold(price) + " for her today.";
+            return why;
+        }
+        return owner->m_Name + " asks " + gold(price) + " for her: " + poaching::price_text(*owner, *girl);
     }
-    const std::string why = rivals.why_not_offer(*owner, *girl, 0, target());
-    if (!why.empty()) return why;
-    return "She would come to you for no gold with a chance of " + std::to_string(rivals.offer_chance(*girl, 0)) +
-           "%. Gold and a smaller share of her earnings than " + owner->m_Name + " takes (" +
-           std::to_string(girl->house()) + "%) tempt her more.";
+    // a free girl: what she asks to come, or how his courtship of her stands
+    std::string text = rivals.court_text(*owner, *girl);
+    if (owner->m_CourtGirl == 0) {
+        const std::string why = rivals.why_not_court(*owner, *girl, target());
+        if (!why.empty()) text += " " + why;
+    }
+    return text;
 }
 
 void cScreenRivalGirls::update_actions()
@@ -148,8 +161,10 @@ void cScreenRivalGirls::update_actions()
     auto& rivals = g_Game->rivals();
     DisableWidget(m_BuyBtn_id, !owner || !girl || !girl->is_slave() ||
                                   !rivals.why_not_buy_girl(*owner, *girl, where).empty());
+    // a free girl he can court, or the one he courts (to give her up)
     DisableWidget(m_OfferBtn_id, !owner || !girl || girl->is_slave() ||
-                                    !rivals.why_not_offer(*owner, *girl, 0, where).empty());
+                                    (owner->m_CourtGirl != girl->GetID() &&
+                                     !rivals.why_not_court(*owner, *girl, where).empty()));
     DisableWidget(m_GangBtn_id, !owner || !girl || cRivalManager::spared(*owner) ||
                                    g_Game->gang_manager().GetPlayerGangs().empty());
     EditTextItem(deal_text(), m_DealText_id);
@@ -175,44 +190,73 @@ void cScreenRivalGirls::offer()
     cRival* owner = rival();
     sGirl* girl = selected();
     if (!owner || !girl) return;
-    const std::string why = g_Game->rivals().why_not_offer(*owner, *girl, 0, target());
+    auto& rivals = g_Game->rivals();
+    const std::string name = girl->FullName();
+
+    // the girl he courts: he can give her up
+    if (owner->m_CourtGirl == girl->GetID()) {
+        std::vector<std::string> options;
+        options.push_back(owner->m_CourtPaid > 0 ? "Give her up: your gifts of " + gold(owner->m_CourtPaid) + " are lost"
+                                                 : std::string("Give her up"));
+        options.emplace_back("Go on courting her");
+        input_choice(rivals.court_text(*owner, *girl), std::move(options), [this](int choice) {
+            cRival* house = rival();
+            if (!house || choice != 0) return;
+            push_message(g_Game->rivals().give_up_courting(*house), COLOR_WARNING);
+            init(true);
+        });
+        return;
+    }
+
+    const std::string why = rivals.why_not_court(*owner, *girl, target());
     if (!why.empty()) {
         push_message(why, COLOR_WARNING);
         return;
     }
-    // the player sees her chance for each offer before he makes it
-    const int worth = std::max(1, g_Game->tariff().slave_buy_price(*girl));
-    std::vector<int> steps = offer_steps(worth);
+    // he sees what she asks before he begins
+    const int asks = rivals.court_asks(*owner, *girl);
+    const std::string weeks = std::to_string(poaching::COURT_WEEKS);
     std::vector<std::string> options;
-    for (int step : steps) {
-        options.push_back((step == 0 ? std::string("No gold") : gold(step)) + ": " +
-                          std::to_string(g_Game->rivals().offer_chance(*girl, step)) + "%");
-    }
+    options.push_back("Court her: " + (asks > 0 ? gold(asks) + " in " + weeks + " weekly gifts" : std::string("no gold")));
     options.emplace_back("Cancel");
-    const std::string question = "What do you offer " + girl->FullName() + "? With you she keeps " +
-                                 std::to_string(100 - poaching::player_house_percent()) + "% of her earnings, with " +
-                                 owner->m_Name + " " + std::to_string(100 - girl->house()) + "%. If she says no, " +
-                                 owner->m_Name + " lets her keep more, and takes it badly.";
-    input_choice(question, std::move(options), [this, steps](int choice) {
-        if (choice >= 0 && choice < (int)steps.size()) make_offer(steps[choice]);
+    const std::string question =
+            "Do you court " + name + "? " + rivals.court_text(*owner, *girl) + " She comes after " + weeks +
+            " weeks, if she has all of it by then; if not, she stays and your gifts are lost. For " +
+            std::to_string(poaching::PROMISE_WEEKS) + " weeks after she came you cannot take more of her earnings "
+            "than you promise her now.";
+    input_choice(question, std::move(options), [this](int choice) {
+        if (choice == 0) begin_courting();
     });
 }
 
-void cScreenRivalGirls::make_offer(int amount)
+void cScreenRivalGirls::begin_courting()
 {
     cRival* owner = rival();
     sGirl* girl = selected();
     cBuilding* where = target();
     if (!owner || !girl || !where) return;
-    const std::string why = g_Game->rivals().why_not_offer(*owner, *girl, amount, where);
+    const std::string why = g_Game->rivals().why_not_court(*owner, *girl, where);
     if (!why.empty()) {
         push_message(why, COLOR_WARNING);
         return;
     }
-    bool came = false;
-    std::string result = g_Game->rivals().make_offer(*owner, *girl, amount, *where, came);
-    push_message(result, came ? COLOR_POSITIVE : COLOR_WARNING);
+    push_message(g_Game->rivals().court(*owner, *girl, *where), COLOR_POSITIVE);
     init(true);
+}
+
+std::string cScreenRivalGirls::gang_question() const
+{
+    cRival* owner = rival();
+    sGirl* girl = selected();
+    if (!owner || !girl) return {};
+    return "Which gang breaks into " + owner->m_BrothelName + " for " + girl->FullName() + "? " +
+           poaching::guards_text(*owner, *girl) + " Your men must beat them all in one week; if they are beaten, "
+           "they come home and the house is on its guard for " + std::to_string(poaching::ALARM_WEEKS) + " weeks. " +
+           owner->m_Name + " will want revenge, and the town guard counts it as a kidnapping." +
+           // it pays for a girl once
+           (g_Game->rivals().bought_back(*owner, *girl)
+                    ? " It bought her back from you once: it will not offer gold for her again."
+                    : std::string());
 }
 
 void cScreenRivalGirls::send_gang()
@@ -238,11 +282,7 @@ void cScreenRivalGirls::send_gang()
     const std::string lot = s_Lot;
     const std::uint64_t id = girl->GetID();
     const std::string name = girl->FullName();
-    const std::string rival_name = owner->m_Name;
-    const std::string question = "Which gang breaks into " + owner->m_BrothelName + " for " + name + "? It fights the "
-                                 "guard of the house every week until it wins. " + rival_name + " will take it as a "
-                                 "blow, and the guard counts it as a kidnapping.";
-    input_choice(question, std::move(options), [this, lot, id, name](int choice) {
+    input_choice(gang_question(), std::move(options), [this, lot, id, name](int choice) {
         auto& list = g_Game->gang_manager().GetPlayerGangs();
         if (choice < 0 || choice >= (int)list.size()) return;
         sGang& gang = *list[choice];

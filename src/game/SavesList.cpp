@@ -35,6 +35,7 @@
 #include "SaveFormat.h"
 #include "interface/constants.h"
 #include <cstdio>
+#include <sys/stat.h>
 
 void SavesList::NotifySaveGame(const std::string& file_name, IGame& game) {
     auto& target = m_SaveData[file_name];
@@ -113,6 +114,11 @@ void SavesList::BuildSaveGameList(const std::string& saves_path) {
         try {
             LoadGame(fl[i].full(), [](const std::string&) {}, *temp_game);
             NotifySaveGame(fl[i].leaf(), *temp_game);
+            // it was saved when its file was written, not now that it is found
+            struct stat info{};
+            if (stat(fl[i].full().c_str(), &info) == 0) {
+                m_SaveData[fl[i].leaf()].LastSaveTime = static_cast<int>(info.st_mtime);
+            }
             built = true;
         } catch (const std::runtime_error& rte) {
             // print error, but otherwise ignore
@@ -180,7 +186,7 @@ std::vector<SavesList::sSaveEntry> SavesList::get_saves(const DirPath& saves_dir
         target.emplace_back(sSaveEntry{entry.first, entry.second});
     }
     std::sort(begin(target), end(target), [](const sSaveEntry& a, const sSaveEntry& b) -> bool {
-        return a.Data.LastSaveTime >= b.Data.LastSaveTime; });
+        return a.Data.LastSaveTime > b.Data.LastSaveTime; });
     return target;
 }
 

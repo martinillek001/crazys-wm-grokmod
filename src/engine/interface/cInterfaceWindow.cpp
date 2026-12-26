@@ -396,6 +396,12 @@ void cInterfaceWindow::SliderMarker(int ID, int value)
     GetSlider(ID)->SetMarker(value);
 }
 
+void cInterfaceWindow::SliderMarkerOff(int ID)
+{
+    if (ID == -1) return;
+    GetSlider(ID)->RemoveMarker();
+}
+
 cSlider* cInterfaceWindow::GetSlider(int id)
 {
     if (id == -1) return nullptr;

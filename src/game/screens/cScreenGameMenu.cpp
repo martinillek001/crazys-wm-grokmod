@@ -17,7 +17,10 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 #include "cScreenGameMenu.h"
+#include "IGame.h"
 #include "InterfaceProcesses.h"
+#include "buildings/cBuildingManager.h"
+#include "buildings/cBuilding.h"
 
 cScreenGameMenu::cScreenGameMenu() = default;
 
@@ -30,10 +33,34 @@ void cScreenGameMenu::setup_callbacks()
     });
 
     SetButtonCallback(m_SaveBtn_id, [this]() {
-        SaveGame();
+        const bool saved = SaveGame();
         pop_window();
-        push_notice("Game saved", COLOR_POSITIVE);
+        if (saved) push_notice("Game saved", COLOR_POSITIVE);
     });
+
+    SetButtonCallback(m_SaveAsBtn_id, [this]() {
+        // a game of an older version has no name of its own yet
+        const std::string current = g_Game->save_name().empty() ? g_Game->buildings().get_building(0).name() : g_Game->save_name();
+        input_string([this](const std::string& name) {
+            // nothing but blanks is no name
+            if (name.find_first_not_of(' ') == std::string::npos) return;
+            if (!save_exists(name)) {
+                save_as(name);
+                return;
+            }
+            input_choice("There is a saved game '" + save_file_name(name) + "' already. Do you want to replace it?",
+                         {"No, keep it", "Yes, replace it"}, [this, name](int answer) {
+                if (answer == 1) save_as(name);
+            });
+        }, current, "Name of the save");
+    });
+}
+
+void cScreenGameMenu::save_as(const std::string& name)
+{
+    const bool saved = SaveGameAs(name);
+    pop_window();
+    if (saved) push_notice("Game saved as '" + g_Game->save_name() + "'", COLOR_POSITIVE);
 }
 
 void cScreenGameMenu::init(bool back)

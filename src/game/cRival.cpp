@@ -19,6 +19,7 @@
 #include "cRival.h"
 #include "TownLots.h"
 #include "Takeover.h"
+#include "Prison.h"
 #include "RivalGirls.h"
 #include "Poaching.h"
 #include "Fear.h"
@@ -59,7 +60,6 @@ extern cRng g_Dice;
 namespace {
     /// stage 3a: what a rival buys a girl for, and the gold it keeps back before it buys anything better
     constexpr int RIVAL_RESERVE = 10000;
-    constexpr int MAX_RIVAL_GANGS = 8;
     /// what a rival keeps above the line of trouble when it buys girls and hires gangs: its own spending never puts it
     /// in trouble, but a theft or a lost fight can
     constexpr int SPENDING_BUFFER = 500;
@@ -138,7 +138,7 @@ std::string cRivalManager::rivals_plunder_pc_gold(cRival* rival)
     if (g_Game->gold().ival() <= 0) return "";                        // no gold to sieze? nothing to do.
     long pc_gold = g_Game->gold().ival();                            // work out how much they take. make a note of how much we have
 
-    // stage 2c: at most the player's average weekly profit (from 45 to 2 000), so that a theft does not wipe out
+    // stage 2c: at most the player's average weekly profit (from 45 to 2 000, a quarter of it above 8 000), so that a theft does not wipe out
     // weeks of a small player's work
     const long cap = law::theft_cap(g_Game->moneylender().average_profit());
     long gold = g_Dice.random(std::min(cap, pc_gold) + 1);
@@ -225,15 +225,22 @@ void cRivalManager::Update(districts::Counts& player)
         profit = totalincome + totalupkeep;
         income = upkeep = 0;
 
-        // stage 5c: its girls grow as content as its house makes them (Poaching.h)
-        for (int i = 0; i < curr->num_girls(); ++i)
-            if (sGirl* girl = curr->m_Girls.get_girl(i)) poaching::content_week(*girl, curr->m_Class);
+        // stage 5c: its girls grow as content as its house makes them (Poaching.h); the study of 25 December: and
+        // the week of work makes them better, as it makes the player's (RivalGirls.h)
+        for (int i = 0; i < curr->num_girls(); ++i) {
+            sGirl* girl = curr->m_Girls.get_girl(i);
+            if (!girl) continue;
+            poaching::content_week(*girl, curr->m_Class);
+            rival_girls::work_week(*girl);
+        }
 
         // stage 5a: the stance of the week, by what the player did to the rival
         stance_week(*curr);
         // stage 5c: its offer to a girl of the player, and a cautious rival's offer to buy one back
         poach_week(*curr);
         buyback_week(*curr);
+        // the study of 25 December: the player's courtship of one of its free girls
+        court_week(*curr);
         const int at_player = revenge_gangs(*curr);
         // what the revenge says it is for (at war the war says it)
         const std::string revenge_for = curr->at_war() ? std::string()
@@ -681,7 +688,8 @@ void cRivalManager::Update(districts::Counts& player)
         if (curr->m_InTrouble && !was_in_trouble)
         {
             AddMessage(curr->m_Name + " cannot pay the gangs and the girls, and sells " + curr->m_BrothelName +
-                       " for " + std::to_string(takeover::buyout_price(*curr)) + " gold. Click it on the town map: "
+                       " for " + std::to_string(takeover::buyout_price(*curr)) + " gold: " +
+                       takeover::price_parts(*curr) + ". Click it on the town map: "
                        "you can also take " + curr->m_Name + " as your tributary.", EVENT_GOODNEWS);
         }
         else if (was_in_trouble && !curr->m_InTrouble && curr->m_Relation != ERivalRelation::TRIBUTARY)
@@ -710,7 +718,7 @@ void cRivalManager::Update(districts::Counts& player)
             // hire gangs
             int gangsavailable = std::max(0, (g_Dice % 5) - 2);
             // stage 6c: at war only the gangs it can pay for a while (cRival::can_hire_gang)
-            while (gangsavailable > 0 && curr->m_NumGangs < MAX_RIVAL_GANGS && curr->can_hire_gang())
+            while (gangsavailable > 0 && curr->m_NumGangs < cRival::MAX_GANGS && curr->can_hire_gang())
             {
                 curr->m_NumGangs++;
                 gangsavailable--;
@@ -848,6 +856,7 @@ tinyxml2::XMLElement& cRivalManager::SaveRivalsXML(tinyxml2::XMLElement& elRoot)
         elRivalManager.SetAttribute("NoDealsUntil", m_NoDealsUntil);
         elRivalManager.SetAttribute("BrokenWith", m_BrokenWith.c_str());
     }
+    m_Events.save(elRivalManager);
     auto& elRivals = PushNewElement(elRivalManager, "Rivals");
 
     for(auto& current : m_Rivals)
@@ -900,7 +909,17 @@ tinyxml2::XMLElement& cRivalManager::SaveRivalsXML(tinyxml2::XMLElement& elRoot)
         if (current->m_GangsBeforeHits > 0) elRival.SetAttribute("GangsBeforeHits", current->m_GangsBeforeHits);
         // stage 5c: girls changing hands
         if (current->m_HitGirls) elRival.SetAttribute("HitGirls", true);
-        if (current->m_OfferWeek >= 0) elRival.SetAttribute("OfferWeek", current->m_OfferWeek);
+        // the study of 25 December: the player's courtship of one of its girls
+        if (current->m_CourtGirl != 0) {
+            elRival.SetAttribute("CourtGirl", std::to_string(current->m_CourtGirl).c_str());
+            elRival.SetAttribute("CourtWeeks", current->m_CourtWeeks);
+            elRival.SetAttribute("CourtAsks", current->m_CourtAsks);
+            elRival.SetAttribute("CourtPaid", current->m_CourtPaid);
+            elRival.SetAttribute("CourtShare", current->m_CourtShare);
+            elRival.SetAttribute("CourtAnswered", current->m_CourtAnswered);
+            elRival.SetAttribute("CourtTarget", current->m_CourtTarget.c_str());
+        }
+        if (current->m_SoldWeek >= 0) elRival.SetAttribute("SoldWeek", current->m_SoldWeek);
         if (current->m_PoachWeek >= 0) elRival.SetAttribute("PoachWeek", current->m_PoachWeek);
         if (current->m_PoachGirl != 0) {
             elRival.SetAttribute("PoachGirl", current->m_PoachGirl);
@@ -910,6 +929,22 @@ tinyxml2::XMLElement& cRivalManager::SaveRivalsXML(tinyxml2::XMLElement& elRoot)
             std::string ids;
             for (std::uint64_t id : current->m_LostGirls) ids += (ids.empty() ? "" : " ") + std::to_string(id);
             elRival.SetAttribute("LostGirls", ids.c_str());
+        }
+        // the study of 25 December: which of them his gangs took, and the weeks of their break-ins
+        if (!current->m_TakenGirls.empty()) {
+            std::string ids;
+            for (std::uint64_t id : current->m_TakenGirls) ids += (ids.empty() ? "" : " ") + std::to_string(id);
+            elRival.SetAttribute("TakenGirls", ids.c_str());
+        }
+        if (!current->m_BoughtBack.empty()) {
+            std::string ids;
+            for (std::uint64_t id : current->m_BoughtBack) ids += (ids.empty() ? "" : " ") + std::to_string(id);
+            elRival.SetAttribute("BoughtBack", ids.c_str());
+        }
+        if (!current->m_RaidWeeks.empty()) {
+            std::string weeks;
+            for (int week : current->m_RaidWeeks) weeks += (weeks.empty() ? "" : " ") + std::to_string(week);
+            elRival.SetAttribute("RaidWeeks", weeks.c_str());
         }
         if (current->m_BuybackWeek >= 0) elRival.SetAttribute("BuybackWeek", current->m_BuybackWeek);
         // stage 5d: the church's standing with it
@@ -922,6 +957,7 @@ tinyxml2::XMLElement& cRivalManager::SaveRivalsXML(tinyxml2::XMLElement& elRoot)
 bool cRivalManager::LoadRivalsXML(const tinyxml2::XMLElement* pRivalManager)
 {
     if (pRivalManager == nullptr) return false;
+    m_Events.load(*pRivalManager);
     m_FirstGangWeek = pRivalManager->IntAttribute("FirstGangWeek", -1);
     m_NewRivals = pRivalManager->BoolAttribute("NewRivals", false);
     m_NoDealsUntil = pRivalManager->IntAttribute("NoDealsUntil", -1);
@@ -988,7 +1024,17 @@ bool cRivalManager::LoadRivalsXML(const tinyxml2::XMLElement* pRivalManager)
             current->m_GangsBeforeHits = pRival->IntAttribute("GangsBeforeHits", 0);
             // stage 5c: girls changing hands (an older save has none of it)
             current->m_HitGirls = pRival->BoolAttribute("HitGirls", false);
-            current->m_OfferWeek = pRival->IntAttribute("OfferWeek", -1);
+            // the study of 25 December; a save from before has no courtship
+            if (const char* id = pRival->Attribute("CourtGirl")) {
+                current->m_CourtGirl = std::strtoull(id, nullptr, 10);
+                current->m_CourtWeeks = pRival->IntAttribute("CourtWeeks", 0);
+                current->m_CourtAsks = pRival->IntAttribute("CourtAsks", 0);
+                current->m_CourtPaid = pRival->IntAttribute("CourtPaid", 0);
+                current->m_CourtShare = pRival->IntAttribute("CourtShare", 0);
+                current->m_CourtAnswered = pRival->BoolAttribute("CourtAnswered", false);
+                if (const char* target = pRival->Attribute("CourtTarget")) current->m_CourtTarget = target;
+            }
+            current->m_SoldWeek = pRival->IntAttribute("SoldWeek", -1);
             current->m_PoachWeek = pRival->IntAttribute("PoachWeek", -1);
             current->m_PoachGirl = pRival->Unsigned64Attribute("PoachGirl", 0);
             current->m_PoachHouse = pRival->IntAttribute("PoachHouse", 0);
@@ -996,6 +1042,22 @@ bool cRivalManager::LoadRivalsXML(const tinyxml2::XMLElement* pRivalManager)
                 std::istringstream in(ids);
                 std::uint64_t id = 0;
                 while (in >> id) current->m_LostGirls.push_back(id);
+            }
+            // the study of 25 December; a save from before knows neither
+            if (const char* ids = pRival->Attribute("TakenGirls")) {
+                std::istringstream in(ids);
+                std::uint64_t id = 0;
+                while (in >> id) current->m_TakenGirls.push_back(id);
+            }
+            if (const char* ids = pRival->Attribute("BoughtBack")) {
+                std::istringstream in(ids);
+                std::uint64_t id = 0;
+                while (in >> id) current->m_BoughtBack.push_back(id);
+            }
+            if (const char* weeks = pRival->Attribute("RaidWeeks")) {
+                std::istringstream in(weeks);
+                int week = 0;
+                while (in >> week) current->m_RaidWeeks.push_back(week);
             }
             current->m_BuybackWeek = pRival->IntAttribute("BuybackWeek", -1);
             // stage 5d: an older save: the church starts at neutral with each rival
@@ -1047,13 +1109,14 @@ cRival& cRivalManager::CreateRival(establishment::EClass c, const std::string& l
 }
 
 namespace {
-    /// What a rival of a class starts with (stage 3a): the better prize is harder to take.
+    /// What a rival of a class starts with (stage 3a): the better prize is harder to take. Its girls:
+    /// rival_girls::start_girls.
     struct sRivalStart { int Gold; int Gangs; int Girls; int Businesses; };
     sRivalStart rival_start(establishment::EClass c) {
         switch (c) {
-            case establishment::EClass::SALON:     return {30000, 6, 25, 20 + g_Dice % 11};
-            case establishment::EClass::TOWNHOUSE: return {15000, 4, 18, 15 + g_Dice % 11};
-            default:                               return {8000, 3, 12, 10 + g_Dice % 11};
+            case establishment::EClass::SALON:     return {30000, 6, rival_girls::start_girls(c), 20 + g_Dice % 11};
+            case establishment::EClass::TOWNHOUSE: return {15000, 4, rival_girls::start_girls(c), 15 + g_Dice % 11};
+            default:                               return {8000, 3, rival_girls::start_girls(c), 10 + g_Dice % 11};
         }
     }
 }
@@ -1385,8 +1448,7 @@ void cRivalManager::stance_week(cRival& rival)
             break;
         case diplomacy::EStance::RETREAT:
             AddMessage(rival.m_Name + " has lost too many men and pulls the rest back to guard " +
-                       rival.m_BrothelName + ". It needs gold, and sells you its slaves at their market price: see its "
-                       "girls on the town map.", EVENT_GOODNEWS);
+                       rival.m_BrothelName + ". Its gangs attack nobody for now.", EVENT_GOODNEWS);
             break;
         default:
             if (before == diplomacy::EStance::REVENGE) {
@@ -1755,6 +1817,8 @@ void cRivalManager::give_girl(cRival& rival, std::shared_ptr<sGirl> girl)
 {
     if (!girl) return;
     girl->m_Building = nullptr;
+    // her job in its house (rival_girls::work_week)
+    girl->m_DayJob = girl->m_NightJob = rival_girls::JOB;
     rival.m_Girls.AddGirl(std::move(girl));
 }
 
@@ -1796,6 +1860,14 @@ void cRivalManager::release_girls(cRival& rival)
         auto girl = rival.m_Girls.TakeGirl(0);
         if (g_Game && girl) g_Game->girl_pool().GiveGirl(std::move(girl));
     }
+    // nobody waits any more for those of its people who sit in the town prison
+    if (g_Game) g_Game->prison().rival_gone(rival.m_Name);
+}
+
+cRival* cRivalManager::rival_named(const std::string& name) const
+{
+    for (auto& rival : m_Rivals) if (rival->m_Name == name && !rival->is_defeated()) return rival.get();
+    return nullptr;
 }
 
 void cRivalManager::add_new_girls(cRival& rival, int count)
@@ -1811,10 +1883,18 @@ void cRivalManager::add_new_girls(cRival& rival, int count)
     }
 }
 
-cRival* cRivalManager::buy_from_market(std::shared_ptr<sGirl>& girl, std::vector<std::shared_ptr<sGirl>>& sold)
+int cRivalManager::can_spend_on(const cRival& rival, const sGirl& girl) const
+{
+    if (rival.is_defeated() || rival.m_InTrouble || rival.m_Stance == diplomacy::EStance::RETREAT) return 0;
+    if (rival.num_girls() >= rival.max_girls()) return 0;
+    return std::max(0, rival.m_Gold - spending_reserve(rival) - cRival::TROUBLE_WEEKS * rival_girls::upkeep(girl, rival.m_Class));
+}
+
+cRival* cRivalManager::buy_from_market(std::shared_ptr<sGirl>& girl, std::vector<std::shared_ptr<sGirl>>& sold,
+                                       int percent, const std::string& where)
 {
     if (!girl || !g_Game) return nullptr;
-    const int price = g_Game->tariff().slave_buy_price(*girl);
+    const int price = g_Game->tariff().slave_buy_price(*girl) * percent / 100;
     // the rival with whom she earns the most bids the most
     cRival* buyer = nullptr;
     int best_income = 0;
@@ -1840,13 +1920,13 @@ cRival* cRivalManager::buy_from_market(std::shared_ptr<sGirl>& girl, std::vector
     if (!buyer) return nullptr;
 
     buyer->m_Gold -= price;
-    std::string news = buyer->m_Name + " bought " + girl->FullName() + " at the slave market for " +
+    std::string news = buyer->m_Name + " bought " + girl->FullName() + " " + where + " for " +
                        std::to_string(price) + " gold.";
     if (buyer->num_girls() >= buyer->max_girls()) {
         sGirl* weak = rival_girls::weakest(buyer->m_Girls, buyer->m_Class, true);
         const int sale = std::max(0, g_Game->tariff().slave_sell_price(*weak));
         buyer->m_Gold += sale;
-        news += " It sold " + weak->FullName() + " there for " + std::to_string(sale) + " gold.";
+        news += " It sold " + weak->FullName() + " at the slave market for " + std::to_string(sale) + " gold.";
         sold.push_back(buyer->m_Girls.TakeGirl(weak));
     }
     poaching::welcome(*girl, buyer->m_Class);

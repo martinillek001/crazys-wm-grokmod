@@ -46,6 +46,8 @@ public:
     sRefusalEstimate EstimateRefusal(const sGirl& girl) const override;
     /// Chance (0..1) that she masturbates instead of working because she is very horny.
     float horny_refuse_chance(const sGirl& girl) const;
+    /// What the job gives her: its practice and the traits it may bring (the `<Gains>` of its file).
+    const cJobGains& gains() const { return m_Gains; }
 
 protected:
     void apply_gains(cGirlShift& shift) const;

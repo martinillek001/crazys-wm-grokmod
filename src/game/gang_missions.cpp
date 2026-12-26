@@ -30,6 +30,7 @@
 #include "Districts.h"
 #include "character/sGirl.h"
 #include "cRival.h"
+#include "Poaching.h"
 #include "character/cPlayer.h"
 #include "cInventory.h"
 #include "buildings/cDungeon.h"
@@ -247,8 +248,8 @@ bool cMissionKidnap::kidnap(sGang& gang, std::stringstream& ss, std::shared_ptr<
         captured = true;
         if (g_Game->get_objective() && g_Game->get_objective()->m_Objective == OBJECTIVE_KIDNAPXGIRLS)
         {
-            g_Game->get_objective()->m_SoFar++;                        // `J` Added to make Charisma Kidnapping count
-            if (g_Dice.percent(g_Game->get_objective()->m_Target * 10))    // but possibly reduce the reward to gold only
+            // `J` Charisma Kidnapping counts too, but possibly reduces the reward to gold only
+            if (g_Dice.percent(g_Game->get_objective()->m_Target * 10))
                 g_Game->get_objective()->m_Reward = REWARD_GOLD;
         }
     }
@@ -283,6 +284,9 @@ bool cMissionKidnap::kidnap(sGang& gang, std::stringstream& ss, std::shared_ptr<
 
     if (captured)
     {
+        // every girl counts for the objective, however she was brought in
+        if (g_Game->get_objective() && g_Game->get_objective()->m_Objective == OBJECTIVE_KIDNAPXGIRLS)
+            g_Game->get_objective()->m_SoFar++;
         // stage 2c: a girl taken by force is missed; one talked into working for you is not. Stage 3b: and she
         // remembers it
         if (dungeonreason == DUNGEON_GIRLKIDNAPPED) law::kidnapped(*girl);
@@ -579,15 +583,31 @@ bool cMissionCaptureRivalGirl::execute_mission(sGang& gang, std::stringstream& s
     if (!girl) return give_up(name + " is no longer where she was.");
     if (cRivalManager::spared(*rival)) return give_up("You gave " + rival->m_Name + " your word.");
 
-    // the guard of the house defends her
-    sGang guard = gang_manager().GetTempGang(rival->m_Power);
-    guard.give_potions(10);
-    ss << "Your men break into " << rival->m_BrothelName << " for " << name << ".\n";
-    if (GangBrawl(gang, guard) != EFightResult::VICTORY)
+    // her guards defend her (the study of 25 December): two, three for the pride of the house, and more in a house
+    // that is on its guard after a break-in. The gang must beat them one after another.
+    const int guards = poaching::guards(*rival, *girl);
+    const bool on_guard = poaching::alarm(*rival) > 0;
+    g_Game->rivals().break_in(*rival);
+    ss << "Your men break into " << rival->m_BrothelName << " for " << name << ". " << guards
+       << " guards stand before her" << (on_guard ? ", for the house is on its guard" : "") << ".\n";
+    for (int beaten = 0; beaten < guards; ++beaten)
     {
+        sGang guard = gang_manager().GetTempGang(rival->m_Power);
+        guard.give_potions(10);
+        if (GangBrawl(gang, guard) == EFightResult::VICTORY) continue;
+        // beaten: the gang goes home, and the house stays on its guard
+        if (beaten == 0) ss << "The first of them drives your men off. ";
+        else ss << "They beat " << beaten << " of them, and the next drives them off. ";
+        ss << rival->m_BrothelName
+           << " is on its guard for the next " << poaching::ALARM_WEEKS << " weeks: " << poaching::guards(*rival, *girl)
+           << " guards stand before " << name << " now.";
+        gang.m_MissionID = MISS_GUARDING;
+        gang.m_TargetGirl = 0;
+        gang.m_TargetLot.clear();
+        gang.m_TargetName.clear();
         if (gang.m_Num > 0)
         {
-            ss << "The guard of the house drives them off. They will try again next week.";
+            ss << " Your men go back to guarding.";
             gang.AddMessage(ss.str(), EVENT_DANGER);
         }
         return false;
@@ -605,7 +625,7 @@ bool cMissionCaptureRivalGirl::execute_mission(sGang& gang, std::stringstream& s
                       EImageBaseType::PROFILE, EVENT_GANG);
     g_Game->dungeon().AddGirl(std::move(taken), DUNGEON_GIRLKIDNAPPED);
     gang.BoostSkill(SKILL_COMBAT, 1);
-    ss << "They beat the guard and take " << name << " to your dungeon. " << rival->m_Name << " will want revenge.";
+    ss << "They beat her guards and take " << name << " to your dungeon. " << rival->m_Name << " will want revenge.";
     gang.m_MissionID = MISS_GUARDING;
     gang.m_TargetGirl = 0;
     gang.m_TargetLot.clear();
@@ -983,7 +1003,7 @@ bool cMissionPettyTheft::execute_mission(sGang& gang, std::stringstream& ss)
     long gold = 0;
     long goldbase = 1;
 
-    if (difficulty <= 0)    { who = "kids";                    fightbackchance = 50;    goldbase += 20;        difficulty = 0; }
+    if (difficulty <= 0)    { who = "beggars";                 fightbackchance = 50;    goldbase += 20;        difficulty = 0; }
     if (difficulty == 1)    { who = "little old ladies";    fightbackchance = 40;    goldbase += 40; }
     if (difficulty == 2)    { who = "noble men and women";    fightbackchance = 30;    goldbase += 60; }
     if (difficulty == 3)    { who = "small stalls";            fightbackchance = 50;    goldbase += 80; }
@@ -1264,7 +1284,7 @@ bool cMissionService::execute_mission(sGang& gang, std::stringstream& ss)
         int addnum = std::max(1, g_Dice.bell(-2, 4));
         if (addnum + gang.m_Num > sGang::max_members()) addnum = sGang::max_members() - gang.m_Num;
         ss << "\n \n";
-        /* */if (addnum <= 1)    { addnum = 1;    ss << "A local boy"; }
+        /* */if (addnum <= 1)    { addnum = 1;    ss << "A local man"; }
         else if (addnum == 2)    { ss << "Two locals"; }
         else /*            */    { ss << "Some locals"; }
         ss << " decided to join your gang to help out their community.";

@@ -17,6 +17,7 @@
 * along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 #include <vector>
+#include "CLog.h"
 #include "widgets/cImageItem.h"
 #include "interface/CGraphics.h"
 #include "utils/FileList.h"
@@ -59,8 +60,16 @@ bool cImageItem::SetImage(std::string filename, bool transparent)
 void cImageItem::SetThemeImage(const std::string& dir, const std::string& source) {
     if(dir.empty()) {
         SetImage(source);
+    } else if(source.empty()) {
+        SetImage(std::string());
     } else {
-        SetImage(GetTheme().get_image(dir, source));
+        // a missing picture leaves its place empty instead of closing the whole screen
+        try {
+            SetImage(GetTheme().get_image(dir, source));
+        } catch (std::exception& exception) {
+            g_LogFile.error("interface", "Cannot load the picture '", source, "' from ", dir, ": ", exception.what());
+            SetImage(std::string());
+        }
     }
 }
 

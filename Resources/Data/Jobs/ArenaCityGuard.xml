@@ -1,7 +1,8 @@
 <!DOCTYPE Job SYSTEM "job.dtd">
 <Job ShortName="CGrd" Title="City Guard">
     <Description>
-        She will help keep Crossgate safe.
+        She will help keep Crossgate safe. The guard pays just enough for her keep, but her work makes the law less suspicious of you
+        and the guard more friendly. She can be badly wounded in a fight, but not killed.
     </Description>
 
     <Config BaseWages="10" Shift="full" DefaultImage="Security" FightingJob="1">
@@ -81,6 +82,12 @@
         </Message>
         <Message Name="refuse">
             <Text>${name} refused to guard the city during the ${shift}.</Text>
+        </Message>
+
+        <Message Name="too-hurt">
+            <Text>
+                The captain of the guard sent ${name} home: she is too badly hurt to patrol. She has to heal first.
+            </Text>
         </Message>
 
         <Message Name="event.calm">

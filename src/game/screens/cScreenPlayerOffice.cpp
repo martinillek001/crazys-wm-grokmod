@@ -199,7 +199,7 @@ void cScreenPlayerOffice::process()
 std::vector<long long> cScreenPlayerOffice::signature() const
 {
     return {(long long)g_Game->get_weeks_played(), g_Game->gold().ival(), g_Game->GetBankMoney(),
-            g_Game->moneylender().Overdue + g_Game->moneylender().Debt,
+            g_Game->moneylender().Debt,
             g_Game->debt_book().total(),
             g_Game->GetTalkCount(), (long long)(std::intptr_t)window_manager().GetActiveBuilding(),
             g_Game->buildings().num_buildings(), get_total_player_girls(), g_Game->gang_manager().GetNumGangs(),
@@ -321,15 +321,16 @@ sOfficeContent cScreenPlayerOffice::build()
         row.rooms = building->num_rooms();
         row.filth = building->filthiness();
         row.security = building->security();
-        row.profit = building->m_Finance.total_profit();
+        row.profit = building->week_profit();
         row.dirty = row.filth >= FILTHY;
         row.unsafe = unsafe(*building);
         row.danger = had_danger(*building);
         row.open = [this, building]() { manage(building); };
         content.buildings.push_back(std::move(row));
 
-        const long income = building->m_Finance.total_earned();
-        const long expenses = building->m_Finance.total_upkeep();
+        const long income = building->m_Finance.total_earned() + building->goods_worth();
+        const long expenses = building->m_Finance.total_upkeep() + building->m_CraftCost;
+        finance.goods += building->goods_worth();
         finance.income += income;
         finance.expenses += expenses;
         if (income > 0) finance.income_by.push_back(sOfficeMoney{building->name(), income});
@@ -362,6 +363,10 @@ sOfficeContent cScreenPlayerOffice::build()
     money.subtitle = "Profit of your buildings";
     money.lines.push_back(line("Income", with_thousands(finance.income), kit_color::GAIN));
     money.lines.push_back(line("Expenses", with_thousands(finance.expenses), kit_color::LOSS));
+    if (finance.goods > 0) {
+        money.lines.push_back(line("Of it goods", with_thousands(finance.goods), kit_color::BRASS, kit_color::TEXT_300,
+                                   "A part of the income is not gold: goods that went to your store, at what they sell for."));
+    }
     if (!content.buildings.empty()) {
         auto best = std::max_element(content.buildings.begin(), content.buildings.end(),
                                      [](const sOfficeBuilding& a, const sOfficeBuilding& b) { return a.profit < b.profit; });
@@ -482,13 +487,13 @@ std::vector<sOfficeAlert> cScreenPlayerOffice::build_alerts()
     // debt
     const long long gold = g_Game->gold().ival();
     const sMoneylender& lender = g_Game->moneylender();
-    if (lender.Missed > 0) {
+    if (lender.Step > 0 || lender.Debt >= moneylender::DEBT_WARNING) {
         // stage 2c: the moneylender's steps, the last one is the assassin
-        static const char* steps[] = {"", "The moneylender sent a reminder", "The moneylender's collector came",
+        static const char* steps[] = {"Your debt is near the moneylender's limit", "The moneylender sent a reminder",
+                                      "The moneylender sent a second reminder", "The moneylender's collector came",
                                       "The moneylender's last chance"};
-        add(EOfficeTone::DANGER, "coins", steps[std::min(lender.Missed, 3)],
-            "You owe " + with_thousands(lender.Overdue + lender.Debt) + DOT + with_thousands(lender.due()) +
-            " due this week",
+        add(lender.Step > 0 ? EOfficeTone::DANGER : EOfficeTone::WARNING, "coins", steps[std::min(lender.Step, 4)],
+            "You owe " + with_thousands(lender.Debt) + DOT + "at most " + with_thousands(moneylender::DEBT_LIMIT),
             {action("Moneylender", "b-bank", "Repay him, or give him slaves or an empty building.",
                     []() { open_town_place("bank"); })});
     } else if (gold < 0) {
@@ -497,6 +502,16 @@ std::vector<sOfficeAlert> cScreenPlayerOffice::build_alerts()
             "Gold " + with_thousands(gold) + (bank > 0 ? DOT + std::string("you have ") + with_thousands(bank) + " saved"
                                                       : DOT + std::string("the costs come every week")),
             {action("Moneylender", "b-bank", "Take out your savings, or borrow gold.", []() { open_town_place("bank"); })});
+    }
+
+    const int weeks_left = moneylender::runway();
+    if (weeks_left >= 0 && weeks_left <= moneylender::INCOME_WEEKS && gold >= 0) {
+        const cBuilding* worst = moneylender::worst_building();
+        add(EOfficeTone::WARNING, "coins",
+            weeks_left < 1 ? "Your gold does not last another week"
+                           : "Your gold lasts for about " + std::to_string(weeks_left) + (weeks_left == 1 ? " week" : " weeks"),
+            worst ? worst->name() + " cost the most last week: " + with_thousands(-worst->cash_profit())
+                  : std::string("You spend more than you earn"), {});
     }
 
     // the girls
@@ -576,23 +591,39 @@ std::vector<sOfficeAlert> cScreenPlayerOffice::build_alerts()
     std::vector<cBuilding*> losing, filthy, unguarded;
     for (int i = 0; i < buildings.num_buildings(); ++i) {
         cBuilding* building = &buildings.get_building(i);
-        if (building->m_Finance.total_profit() < 0) losing.push_back(building);
+        if (building->week_profit() < 0) losing.push_back(building);
         if (building->filthiness() >= FILTHY) filthy.push_back(building);
         if (unsafe(*building)) unguarded.push_back(building);
     }
     std::stable_sort(losing.begin(), losing.end(), [](cBuilding* a, cBuilding* b) {
-        return a->m_Finance.total_profit() < b->m_Finance.total_profit();
+        return a->week_profit() < b->week_profit();
     });
     std::stable_sort(filthy.begin(), filthy.end(), [](cBuilding* a, cBuilding* b) { return a->filthiness() > b->filthiness(); });
     if (!losing.empty()) {
         cBuilding* b = losing.front();
-        const auto& f = b->m_Finance;
         add(EOfficeTone::WARNING, "loss",
-            losing.size() == 1 ? b->name() + " lost " + with_thousands(-f.total_profit()) + " last week"
+            losing.size() == 1 ? b->name() + " lost " + with_thousands(-b->week_profit()) + " last week"
                                : std::to_string(losing.size()) + " buildings lost money last week",
-            losing.size() == 1 ? "Income " + with_thousands(f.total_earned()) + DOT + "expenses " + with_thousands(f.total_upkeep())
-                               : names(losing, [](cBuilding* x) { return x->name() + " " + with_thousands(x->m_Finance.total_profit()); }),
+            losing.size() == 1 ? "Income " + with_thousands(b->m_Finance.total_earned() + b->goods_worth()) + DOT + "expenses " +
+                                 with_thousands(b->m_Finance.total_upkeep() + b->m_CraftCost)
+                               : names(losing, [](cBuilding* x) { return x->name() + " " + with_thousands(x->week_profit()); }),
             {action("Manage", "buildings", "Its girls, rooms and money.", [this, b]() { manage(b); })});
+    }
+    // what a building lacks to earn with its girls
+    for (int i = 0; i < buildings.num_buildings(); ++i) {
+        cBuilding* b = &buildings.get_building(i);
+        const std::string need = building_need(*b);
+        if (need.empty()) continue;
+        if (b->can_auto_sell()) {
+            add(EOfficeTone::WARNING, "coins", b->name() + " does not sell", need,
+                {action("Setup", "buildings", "Turn on the automatic sale there.", [this, b]() {
+                    set_active_building(b);
+                    push_window("Building Setup");
+                })});
+        } else {
+            add(EOfficeTone::WARNING, "buildings", b->name() + " lacks something", need,
+                {action("Girls", "list", "Give a girl of " + b->name() + " the job.", [this, b]() { open_girls(b); })});
+        }
     }
     if (!filthy.empty()) {
         cBuilding* b = filthy.front();
@@ -822,12 +853,10 @@ sOfficeCard cScreenPlayerOffice::player_card()
         // stage 2c: the loan from the moneylender
         const sMoneylender& lender = g_Game->moneylender();
         if (lender.owes()) {
-            std::string why = "You pay " + with_thousands(lender.due()) + " gold at the end of this week.";
-            if (lender.Missed > 0) {
-                why += " You have missed " + plural(lender.Missed, "payment", "payments") + ": after four, his "
-                       "assassin comes.";
-            }
-            card.lines.push_back(line("Debt", with_thousands(lender.Overdue + lender.Debt), kit_color::LOSS,
+            std::string why = "You pay " + with_thousands(lender.interest()) + " gold of interest a week. Above " +
+                              with_thousands(moneylender::DEBT_LIMIT) + " he sends reminders, then his collector, then "
+                              "an assassin.";
+            card.lines.push_back(line("Debt", with_thousands(lender.Debt), kit_color::LOSS,
                                       kit_color::LOSS, why));
         }
     }

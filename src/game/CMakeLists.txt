@@ -55,14 +55,18 @@ set(SRC cEvents.cpp
         cItemTransfer.cpp
         SlaveMarketPurchase.cpp
         SaveFormat.cpp
-        PrisonActions.cpp
+        Prison.cpp
         Law.cpp
         Factions.cpp
         Patrons.cpp
         TownEvents.cpp
+        Applicants.cpp
+        FightRisk.cpp
         Districts.cpp
         RivalDiplomacy.cpp
+        HouseSize.cpp
         Moneylender.cpp
+        Produce.cpp
         Establishment.cpp
         Theatre.cpp
         TheatrePatrons.cpp
@@ -186,11 +190,17 @@ add_executable(WhoreMasterTest EXCLUDE_FROM_ALL ${AllWmObjects} unittest.cpp ../
         Stage5bTests.cpp
         Stage5cTests.cpp
         Stage5dTests.cpp
+        RivalGirlsWorkTests.cpp
+        RivalPurchaseTests.cpp
+        RivalKidnapTests.cpp
+        RivalCourtTests.cpp
+        RivalHouseTests.cpp
         Stage6bTests.cpp
         Stage6cTests.cpp
         ReviewFixesTests.cpp
         DecidedRulesTests.cpp
         HeistTests.cpp
+        HouseSizeTests.cpp
         Stage1FixesTests.cpp
         Stage2aTests.cpp
         Stage2bTests.cpp
@@ -222,6 +232,7 @@ add_executable(WhoreMasterTest EXCLUDE_FROM_ALL ${AllWmObjects} unittest.cpp ../
         MainMenuTests.cpp
         GalleryTests.cpp
         TheatreTests.cpp
+        AnalysisFixesTests.cpp BugPackageTests.cpp ProduceTests.cpp ApplicantsTests.cpp FightRiskTests.cpp AdvertisingTests.cpp PrisonTests.cpp
         )
 target_link_libraries(WhoreMasterTest PUBLIC WmGameObjects)
 # the engine's widgets, for the tests of how lists look (ListBoxTests)

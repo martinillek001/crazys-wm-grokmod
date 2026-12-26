@@ -108,7 +108,8 @@ void TherapyJob::DoWork(cGirlShift& shift) const {
     }
 
     // TODO disobey check based on happiness, tiredness, and obedience
-    if (shift.chance(BasicFightChance))    // `J` - yes, OR, not and.
+    const bool fought = shift.chance(BasicFightChance);
+    if (fought)
     {
         FightEvent(shift, *counselor);
     }
@@ -118,7 +119,8 @@ void TherapyJob::DoWork(cGirlShift& shift) const {
     int enjoy = 0;
     auto msgtype = shift.is_night_shift() ? EVENT_NIGHTSHIFT : EVENT_DAYSHIFT;
 
-    if (!shift.is_night_shift()) {
+    // a fight costs her the day's progress, as its message says
+    if (!shift.is_night_shift() && !fought) {
         girl.make_treatment_progress(shift.uniform(90, 110) / Duration);
     }
 

@@ -22,6 +22,7 @@
 #ifndef __CCLINIC_H
 #define __CCLINIC_H
 
+#include <vector>
 #include "buildings/cBuilding.h"
 
 // defines a single clinic
@@ -36,6 +37,32 @@ struct sClinic : public cBuilding
     bool handle_back_to_work(sGirl& girl, std::stringstream& ss, bool is_night) override;
     bool handle_resting_girl(sGirl& girl, bool is_night, bool has_matron, std::stringstream& ss) override;
     void OnEndShift(bool is_night) override;
+
+    void OnEndWeek() override;
+
+    /// How many townsfolk come to the nurses in a shift. The clinic is there for the player's girls, so only a few
+    /// come: TOWN_PATIENTS, and up to 5 more for the fame of the doctors and nurses.
+    int patients_per_shift(bool is_night) const;
+    /// A nurse asks for patients: she gets as many of those who are left in this shift.
+    int take_patients(int wanted, bool is_night);
+
+    static constexpr int TOWN_PATIENTS = 5;
+
+    /// The rounds: what the nurses have left of their care after the treatments of a shift goes to the player's girls in
+    /// all buildings at the end of the week, the worst off first. A visit costs CARE_PER_VISIT points of basic care.
+    static constexpr int CARE_PER_VISIT = 2;
+    static constexpr int MAX_VISITS = 2;            ///< a week, for each girl
+    static constexpr int VISIT_HEALTH = 10;
+    static constexpr int VISIT_TIREDNESS = 10;
+    /// Each shift of a doctor is one visit to a sick girl, who may be cured of all but AIDS. The medicine costs half of
+    /// what the treatment in the clinic does, and only if it helps.
+    static constexpr int MEDICINE_PRICE = 75;
+    static int cure_chance(double performance);
+private:
+    int m_CareLeft = 0;             ///< of the week, for the rounds
+    std::vector<int> m_DoctorRounds;    ///< of the week: the chance to cure of each visit
+    int m_PatientsLeft = -1;        ///< of the running shift; -1 before the first nurse asks
+    int m_PatientsMissing = 0;      ///< how many more the nurses had time for
 };
 
 #endif  /* __CCLINIC_H */

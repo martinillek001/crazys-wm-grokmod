@@ -34,6 +34,7 @@ class sGirl;
  *    last gangs at home (the garrison), and the storm must beat them and the guard together.
  *  - by buying it: a rival in trouble (less gold than a month of its upkeep) sells it for half its value. Stage 5b:
  *    its slaves belong to the house and stay, and so do the free girls who are content there; they work for the player.
+ *    The study of 25 December (decision 6): the girls who stay are part of what he buys, at half their market price.
  */
 namespace takeover {
     /// the suspicion of storming a house in the middle of the city
@@ -42,6 +43,9 @@ namespace takeover {
     constexpr int STORM_LOOT_PERCENT = 25;
     /// stage 5b: a free girl of the house stays with the buyer if her happiness is at least this
     constexpr int STAY_HAPPINESS = 50;
+    /// The study of 25 December (decision 6): what the rival asks for a girl who stays, in % of her market price.
+    /// Before, the girls came with the house for nothing, which made a house the cheapest way to its best girls.
+    constexpr int GIRLS_PRICE_PERCENT = 50;
     /// Stage 6c: at war, a rival keeps this many of its gangs at home. They go on no mission, and they defend the house
     /// together with its guard, so that a storm must beat them all in one fight. Measured with the war budget of cRival
     /// (16 runs): with 3 the weakest rival falls in week 37 and the salon in week 51 (the study wants 30 to 40 and 50 to
@@ -56,8 +60,14 @@ namespace takeover {
     /// What the brothel of a rival is worth: its rooms at the price of a room, the licences of its class and the
     /// equipment they need.
     long brothel_value(const cRival& rival);
-    /// What a rival in trouble sells the brothel for: half its value.
+    /// What a rival in trouble asks for the house itself: half its value.
+    long house_price(const cRival& rival);
+    /// What it asks for the girls who stay with the house (`stays`): GIRLS_PRICE_PERCENT of their market price.
+    long girls_price(const cRival& rival);
+    /// What a rival in trouble sells the brothel for: the house and the girls who stay. It changes with its girls.
     long buyout_price(const cRival& rival);
+    /// How the price comes about: "21000 for the house and 12250 for its 29 girls who stay, half their market price".
+    std::string price_parts(const cRival& rival);
     /// Stage 5b: whether a girl of the rival stays with the house when the player buys it: a slave belongs to the
     /// house, a free girl stays if she is content there (happiness STAY_HAPPINESS or more).
     bool stays(const sGirl& girl);

@@ -56,7 +56,7 @@
 		       Max    = "0"
 		/>
 		<Stat  Name   = "Age"
-		       Min    = "15"
+		       Min    = "18"
 		       Max    = "30"
 		/>
 		<Stat  Name   = "Obedience"

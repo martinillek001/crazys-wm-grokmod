@@ -1,7 +1,7 @@
 <!DOCTYPE Job SYSTEM "job.dtd">
 <Job ShortName="XXXE" Title="Sexual Entertainer">
     <Description>
-        She will provide sexual entertainment to the customers.
+        She will provide sexual entertainment to the customers. With a dealer on duty she keeps the players at the gambling tables longer, which brings the casino more the better she is (one of a kind is enough).
     </Description>
 
     <Config DefaultImage="Bunny">
@@ -9,7 +9,7 @@
         <Willingness Level="2"/>
         <!-- earnings (the job analysis): the base is what she earns in a week at grade C; a shift earns half of it
              times M(performance): E 0.25, C 1, A 2, S 3 -->
-        <Income Base="100" Capacity="15"/>
+        <Income Base="100" Capacity="15" Regulars="75"/>
     </Config>
 
     <Performance>

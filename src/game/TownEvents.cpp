@@ -22,6 +22,7 @@
 #include "IGame.h"
 #include "Establishment.h"
 #include "Factions.h"
+#include "HouseSize.h"
 #include "Moneylender.h"
 #include "Patrons.h"
 #include "cInventory.h"
@@ -37,7 +38,7 @@ namespace factions {
 
 namespace {
     constexpr const char* KEYS[TOWN_EVENT_COUNT] = {
-            "captain", "street", "bridge", "taxes", "ball", "guest", "preacher", "priest"
+            "captain", "street", "bridge", "taxes", "ball", "guest", "preacher", "priest", "works"
     };
 
     int current_week() { return g_Game ? (int)g_Game->get_weeks_played() : 0; }
@@ -152,6 +153,9 @@ bool cTownEvents::fits(ETownEvent event) const {
             return tier(EFaction::CHURCH) <= ETier::HOSTILE && busiest_brothel();
         case ETownEvent::PRIEST:
             return tier(EFaction::CHURCH) >= ETier::NEUTRAL && unhappy_slave();
+        case ETownEvent::WORKS:
+            return tier(EFaction::CITY_HALL) >= ETier::NEUTRAL && tax_free_weeks() == 0 &&
+                   g_Game->moneylender().average_profit() >= house_size::WORKS_MIN_PROFIT;
         case ETownEvent::NONE:
             break;
     }
@@ -209,6 +213,9 @@ bool cTownEvents::start(ETownEvent event) {
         case ETownEvent::PRIEST:
             girl = unhappy_slave();
             break;
+        case ETownEvent::WORKS:
+            m_Gold = (int)house_size::works_price();
+            break;
         case ETownEvent::BRIDGE:
         case ETownEvent::NONE:
             break;
@@ -220,6 +227,7 @@ bool cTownEvents::start(ETownEvent event) {
         case ETownEvent::STREET: g_Game->PushEvent(events::TOWN_STREET); break;
         case ETownEvent::BRIDGE: g_Game->PushEvent(events::TOWN_BRIDGE); break;
         case ETownEvent::TAXES: g_Game->PushEvent(events::TOWN_TAXES); break;
+        case ETownEvent::WORKS: g_Game->PushEvent(events::TOWN_WORKS); break;
         case ETownEvent::GUEST: g_Game->PushEvent(events::TOWN_GUEST); break;
         case ETownEvent::PREACHER: g_Game->PushEvent(events::TOWN_PREACHER); break;
         case ETownEvent::BALL:
@@ -281,6 +289,14 @@ int cTownEvents::kept_away(const cBuilding& brothel) const {
     return m_AwayPercent;
 }
 
+void cTownEvents::free_of_profit_tax(int weeks) {
+    m_TaxFreeUntil = current_week() + std::max(0, weeks);
+}
+
+int cTownEvents::tax_free_weeks() const {
+    return std::max(0, m_TaxFreeUntil - current_week());
+}
+
 void cTownEvents::save(tinyxml2::XMLElement& el) const {
     el.SetAttribute("Last", town_event_key(m_Last));
     for (int i = 0; i < TOWN_EVENT_COUNT; ++i) {
@@ -292,6 +308,7 @@ void cTownEvents::save(tinyxml2::XMLElement& el) const {
     el.SetAttribute("AwayBrothel", m_AwayBrothel);
     el.SetAttribute("AwayPercent", m_AwayPercent);
     el.SetAttribute("AwayReason", m_AwayReason.c_str());
+    if (m_TaxFreeUntil > 0) el.SetAttribute("TaxFreeUntil", m_TaxFreeUntil);
 }
 
 void cTownEvents::load(const tinyxml2::XMLElement* el) {
@@ -301,6 +318,7 @@ void cTownEvents::load(const tinyxml2::XMLElement* el) {
     for (int i = 0; i < TOWN_EVENT_COUNT; ++i) {
         el->QueryIntAttribute((std::string("Week-") + KEYS[i]).c_str(), &m_Weeks[i]);
     }
+    el->QueryIntAttribute("TaxFreeUntil", &m_TaxFreeUntil);
     el->QueryIntAttribute("LastWeek", &m_LastWeek);
     el->QueryIntAttribute("AwayBrothel", &m_AwayBrothel);
     el->QueryIntAttribute("AwayPercent", &m_AwayPercent);

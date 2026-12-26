@@ -385,6 +385,7 @@ void cFactions::week_end() {
 void cFactions::save(tinyxml2::XMLElement& el) const {
     el.SetAttribute("GuardBribe", m_GuardBribe);
     el.SetAttribute("RaidWarned", m_RaidWarned);
+    m_Events.save(el);
     for (EFaction faction : ALL) {
         const sStanding& s = at(faction);
         auto& node = PushNewElement(el, "Faction");
@@ -408,6 +409,7 @@ void cFactions::save(tinyxml2::XMLElement& el) const {
 void cFactions::load(const tinyxml2::XMLElement* el, int disposition) {
     reset(disposition);
     if (!el) return;
+    m_Events.load(*el);
     el->QueryIntAttribute("GuardBribe", &m_GuardBribe);
     if (m_GuardBribe < 0) m_GuardBribe = 0;
     el->QueryBoolAttribute("RaidWarned", &m_RaidWarned);

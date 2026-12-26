@@ -19,6 +19,7 @@
 
 #include <stdexcept>
 #include <deque>
+#include <algorithm>
 #include <vector>
 
 #include "interface/fwd.hpp"
@@ -40,6 +41,8 @@
 #include "TheatrePatrons.h"
 #include "Factions.h"
 #include "TownEvents.h"
+#include "HouseSize.h"
+#include "Applicants.h"
 #include "cGangManager.hpp"
 #include "CustomerDebts.h"
 #include "cInventory.h"
@@ -131,7 +134,8 @@ static const luaL_Reg funx [] = {
         { "TakePlayerGold",              cify_int_arg_ret([](int amount) { return g_Game->gold().misc_debit(amount); })},
         { "GetPlayerGold",               cify_no_arg([](){ return g_Game->gold().ival(); })},
         // stage 2c: the moneylender
-        { "DebtOwed",                    cify_no_arg([](){ auto& m = g_Game->moneylender(); return (int)(m.Overdue + m.Debt); })},
+        { "DebtOwed",                    cify_no_arg([](){ auto& m = g_Game->moneylender(); return (int)m.Debt; })},
+        { "DebtLimit",                   cify_no_arg([](){ return (int)moneylender::DEBT_LIMIT; })},
         { "RepayDebt",                   cify_int_arg_ret([](int amount) { return (int)g_Game->moneylender().repay(amount); })},
         // stage 2c: the court
         { "CourtFine",                   cify_no_arg([](){ return (int)law::court_fine(); })},
@@ -236,10 +240,34 @@ static const luaL_Reg funx [] = {
         }},
         { "PlayerGangs",                 cify_no_arg([](){ return (int)g_Game->gang_manager().GetPlayerGangs().size(); })},
         { "TownEventGold",               cify_no_arg([](){ return g_Game->town_events().gold(); })},
+        { "PublicWorksPaid",             [](lua_State*) -> int {
+            g_Game->town_events().free_of_profit_tax(house_size::WORKS_FREE_WEEKS);
+            return 0;
+        }},
+        { "PublicWorksWeeks",            cify_no_arg([](){ return house_size::WORKS_FREE_WEEKS; })},
         { "TownEventChance",             cify_no_arg([](){ return g_Game->town_events().chance(); })},
         { "TownEventBrothel",            [](lua_State* L) -> int {
             cBuilding* brothel = g_Game->town_events().brothel();
             lua_pushstring(L, brothel ? brothel->name().c_str() : "");
+            return 1;
+        }},
+        // the woman who asks for work (Applicant.lua)
+        { "ApplicantText",               [](lua_State* L) -> int {
+            lua_pushstring(L, g_Game->applicants().text().c_str());
+            return 1;
+        }},
+        { "ShowApplicant",               [](lua_State* L) -> int {
+            // 1: her picture, 0: no longer
+            const bool show = luaL_checkinteger(L, 1) != 0;
+            if (!has_window_manager()) return 0;
+            if (auto* window = dynamic_cast<cGameWindow*>(window_manager().GetWindow(false))) {
+                window->ShowVisitor(show ? g_Game->applicants().girl().get() : nullptr);
+            }
+            return 0;
+        }},
+        { "ApplicantAnswer",             [](lua_State* L) -> int {
+            int take = luaL_checkinteger(L, 1);
+            lua_pushstring(L, g_Game->applicants().answer(take != 0).c_str());
             return 1;
         }},
         { "KeepCustomersAway",           [](lua_State* L) -> int {
@@ -368,6 +396,8 @@ namespace {
     /// The default way for scripts to talk to the player.
     /// What scripts have asked the player while there was no window manager, oldest first.
     std::deque<std::function<void()>> g_HeadlessDialogs;
+    /// How the choices among them are answered; empty: the first option.
+    scripting::HeadlessChooser g_HeadlessChooser;
 
     class cWindowManagerScriptUI : public IScriptUI {
     public:
@@ -383,8 +413,13 @@ namespace {
 
         void ShowChoice(std::string question, std::vector<std::string> options, std::function<void(int)> on_choice) override {
             if(!has_window_manager()) {
-                g_LogFile.info("scripting", "No window manager, picking the first option of: ", question);
-                g_HeadlessDialogs.push_back([cb = std::move(on_choice)]() { cb(0); });
+                // answered later (the script has not yielded yet), by the chooser set then
+                g_HeadlessDialogs.push_back([cb = std::move(on_choice), question, options]() {
+                    int pick = g_HeadlessChooser ? g_HeadlessChooser(question, options) : 0;
+                    if(pick < 0 || pick >= (int)options.size()) pick = 0;
+                    g_LogFile.info("scripting", "No window manager, picking option ", pick, " of: ", question);
+                    cb(pick);
+                });
                 return;
             }
             window_manager().InputChoice(std::move(question), std::move(options), std::move(on_choice));
@@ -419,6 +454,23 @@ std::size_t scripting::answer_headless_dialogs() {
     }
     running = false;
     return count;
+}
+
+scripting::HeadlessChooser scripting::set_headless_chooser(HeadlessChooser chooser) {
+    std::swap(g_HeadlessChooser, chooser);
+    return chooser;
+}
+
+scripting::cHeadlessPick::cHeadlessPick(std::string label) {
+    m_Previous = set_headless_chooser([label = std::move(label)](const std::string&,
+                                                               const std::vector<std::string>& options) {
+        const auto found = std::find(options.begin(), options.end(), label);
+        return found == options.end() ? 0 : static_cast<int>(found - options.begin());
+    });
+}
+
+scripting::cHeadlessPick::~cHeadlessPick() {
+    set_headless_chooser(std::move(m_Previous));
 }
 
 IScriptUI* scripting::set_script_ui(IScriptUI* ui) {

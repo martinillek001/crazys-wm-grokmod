@@ -62,7 +62,9 @@ class cImageLookup;
 struct sMoneylender;
 struct sDebtBook;
 namespace factions { class cFactions; class cTownEvents; }
+namespace applicants { class cApplicants; }
 namespace fear { class cFear; }
+namespace prison { class cPrison; }
 namespace patrons { class cPatrons; }
 
 namespace tinyxml2
@@ -173,16 +175,28 @@ public:
     factions::cFactions& factions();
     /// Stage 5d: the fear of the player in each district.
     fear::cFear& fear();
+    /// What the town prison knows about its prisoners (the girls themselves: GetPrison).
+    prison::cPrison& prison();
     /// Stage 3b: the noble patrons of the player's girls.
     patrons::cPatrons& patrons();
     /// Stage 3b: the events of the factions at the end of a week.
     factions::cTownEvents& town_events();
+    /// The women who ask for work at a house with a good name.
+    applicants::cApplicants& applicants();
 
     // settings
     IKeyValueStore& settings();
 
     // messages
+    /// A message for the player. While a week is processed, it goes to the news of the week in the week summary instead
+    /// of a window of its own, so that only the messages with something to decide open one.
     virtual void push_message(std::string text, int color) = 0;
+    struct sNews {
+        std::string text;
+        int color = 0;
+    };
+    /// The messages of the last week, in the order they came.
+    const std::vector<sNews>& week_news() const { return m_WeekNews; }
     /// Short feedback that needs no answer, such as "not enough gold". The interface shows it as a toast that goes
     /// away by itself instead of a message box that has to be closed. The first line is the title.
     virtual void notify(std::string text, int color) = 0;
@@ -239,6 +253,11 @@ public:
 
     void check_druggy_girl(std::stringstream& ss);
     sGirl* GetDrugPossessor();
+
+    /// The name of the file this game is saved to, without ".gam"; empty for a game of an older version, which is
+    /// saved under the name of its first building.
+    const std::string& save_name() const { return m_SaveName; }
+    void save_name(std::string name)   { m_SaveName = std::move(name); }
 
     // global stuff
     int GetBribeRate() const           { return m_BribeRate; }
@@ -309,12 +328,17 @@ protected:
     std::unique_ptr<sDebtBook> m_DebtBook;
     std::unique_ptr<factions::cFactions> m_Factions;
     std::unique_ptr<fear::cFear> m_Fear;
+    std::unique_ptr<prison::cPrison> m_PrisonState;
     std::unique_ptr<patrons::cPatrons> m_Patrons;
     std::unique_ptr<factions::cTownEvents> m_TownEvents;
+    std::unique_ptr<applicants::cApplicants> m_Applicants;
 
     Date m_Date = {1209, 1, 1};
 
     bool m_IsCheating = false;
+    bool m_ProcessingWeek = false;
+    std::vector<sNews> m_WeekNews;
+    std::string m_SaveName;
 
     int m_BribeRate       = 0;            // the amount of money spent bribing officials per week
     int m_Influence       = 0;            // based on the bribe rate this is the percentage of influence you have

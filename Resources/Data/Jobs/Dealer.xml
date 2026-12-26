@@ -1,7 +1,7 @@
 <!DOCTYPE Job SYSTEM "job.dtd">
 <Job ShortName="Dlr" Title="Card Dealer">
     <Description>
-        She will manage a game in the gambling hall.
+        She will manage a game in the gambling hall. The singer, the pianist, the entertainers, the stripper, the cook and the waitress bring more the more tables have a dealer (up to 3).
     </Description>
 
     <Config DefaultImage="Card">

@@ -20,7 +20,10 @@
 #ifndef WM_CCASINO_H
 #define WM_CCASINO_H
 
+#include <map>
 #include "buildings/brothel/cBrothel.h"
+
+class cGirlShift;
 
 /*!
  * \brief The casino of stage 2a of the rebuild: the gambling tables, the bar and the shows that used to be part of the
@@ -36,6 +39,13 @@ struct sCasino : public sBrothel
     /// the dealers bring the players (a table seats more than a whore serves), the bar and the shows fewer for each
     /// further girl
     sCustomerDraw customer_draw(JOBS job) const override;
+    /// the week's report says what each support job brought at the gambling tables
+    void OnEndShift(bool is_night) override;
+
+    /// What the girls of a support job brought at the tables in this shift, see casino::support.
+    void note_support(JOBS job, int gold) { m_Support[job] += gold; }
+private:
+    std::map<JOBS, int> m_Support;
 };
 
 /// The spending of the casino's guests (stage 2a of the rebuild). Outside a casino both are 1.
@@ -45,6 +55,18 @@ namespace casino {
     /// The shows (singer, pianist, entertainer, sexual entertainer) put the whole hall in a good mood: each kind on
     /// duty this shift adds 10 % to what the guests spend at the tables and the bar, up to 30 %.
     double mood(const cBuilding& building, bool is_night);
+    /// The support jobs (the shows, the cook and the waitress) keep the players at the gambling tables. For each table
+    /// with a dealer, up to MAX_TABLES, each kind of support brings this much a shift when its girls perform at 100
+    /// (at most twice as much). Two girls of one kind share it: a second singer brings no more than one.
+    constexpr int SUPPORT_PER_TABLE = 65;
+    constexpr int MAX_TABLES = 3;
+    /// Whether the job is a support job of the casino.
+    bool is_support(JOBS job);
+    int tables(const cBuilding& building, bool is_night);
+    /// What one girl of a support job brings at the tables in a shift at this performance.
+    int support_income(const cBuilding& building, JOBS job, double performance, bool is_night);
+    /// Adds it to what she earns in the shift, and says so in her report and in the casino's. Nothing outside a casino.
+    void support(cGirlShift& shift, JOBS job);
     /// What the guests drink: the mood, and the waitresses and cooks, who keep them longer at the bar (10 % each kind).
     double bar_spending(const cBuilding& building, bool is_night);
 }

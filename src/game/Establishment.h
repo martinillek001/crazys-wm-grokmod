@@ -131,6 +131,24 @@ namespace establishment {
     /// rich of Upper Town come instead of the poor, then of the middle class; the poor of Lower Town instead of the
     /// rich, then of the middle class. A house the poor do not come to (a salon) gets the middle class instead.
     void clientele(EClass c, int town_rich, int& poor, int& middle, int& rich, int nobility = 0, int district = 0);
+    /// Martin's order of 26 December: more guests are of no use to a brothel, because each whore already brings as many
+    /// as she can take. Its advertising makes them richer instead: points of rich guests who come instead of the poor,
+    /// then of the middle class. The first gold does the most: 100 gold a week 5 points, 300 gold 10, 2 000 gold 17.
+    constexpr int ADVERTISING_SHIFT = 20;       ///< what no budget reaches
+    constexpr int ADVERTISING_HALF = 300;       ///< the budget that does half of it
+    int advertising_shift(double budget);
+    /// The points for the guests of this brothel now: its budget times the work of the girls who advertise.
+    int advertising_shift(const cBuilding& building);
+    /// The budget times the work of the girls who advertise, in gold.
+    double advertising_reach(const cBuilding& building);
+    /// Moves `points` of the mix to the rich.
+    void more_rich(int points, int& poor, int& middle, int& rich);
+    /// Whether guests come here at all, so that advertising makes sense.
+    bool can_advertise(const cBuilding& building);
+    /// What the advertising of the last week brought, for the setup of the building and the weekly report.
+    long advertising_gold(const cBuilding& building);
+    std::string advertising_result(const cBuilding& building);
+
     constexpr int TOWN_SHIFT = 10;
     constexpr int NOBILITY_SHIFT = 10;
     /// Stage 6b (Martin's decision 2 of the new map): as strong as the town's week, so that the district colours the

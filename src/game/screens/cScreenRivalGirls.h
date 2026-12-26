@@ -64,11 +64,13 @@ public:
     void selection_change(int selection);
     /// the text under the picture: her price, her chance, or why not
     std::string deal_text() const;
+    /// the question of the Gang button about the selected girl: her guards, and what taking her costs
+    std::string gang_question() const;
     void buy();
     void offer();
     void send_gang();
-    /// the offer of `gold` gold to the selected girl, after the player saw her chance
-    void make_offer(int gold);
+    /// the player begins to court the selected free girl, after he saw what she asks
+    void begin_courting();
 
 private:
     void setup_callbacks() override;

@@ -85,6 +85,12 @@ void cScreenDungeon::setup_callbacks()
         init(true);         // the building chosen in the "release to" row stays
     });
 
+    SetButtonCallback(m_HandOverBtn_id, [this]() {
+        hand_over();
+        selection = -1;
+        init(true);         // the building chosen in the "release to" row stays
+    });
+
     SetListBoxSelectionCallback(m_GirlList_id, [this](int selected) {
         selection_change();
         if (IsMultiSelected(m_GirlList_id))         // disable buttons based on multiselection
@@ -141,12 +147,13 @@ void cScreenDungeon::init(bool back)
     if (m_InteractCount_id >= 0)
     {
         ss.str(""); ss << "Interactions Left: ";
-        if (g_Game->allow_cheats()) ss << "Infinate Cheat";
+        if (g_Game->allow_cheats()) ss << "Infinite Cheat";
         else if (g_Game->GetTalkCount() <= 0) ss << "0 (buy in House screen)";
         else ss << g_Game->GetTalkCount();
         EditTextItem(ss.str(), m_InteractCount_id);
     }
     DisableWidget(m_ReleaseBtn_id);
+    DisableWidget(m_HandOverBtn_id);
     DisableWidget(m_BrandSlaveBtn_id);
     DisableWidget(m_TortureBtn_id);
     DisableWidget(m_SellBtn_id);
@@ -179,6 +186,7 @@ void cScreenDungeon::selection_change()
         DisableWidget(m_StopFeedingBtn_id);
         DisableWidget(m_InteractBtn_id);
         DisableWidget(m_ReleaseBtn_id);
+        DisableWidget(m_HandOverBtn_id);
         DisableWidget(m_TortureBtn_id);
         DisableWidget(m_DetailsBtn_id);
         DisableWidget(m_SellBtn_id);
@@ -189,6 +197,11 @@ void cScreenDungeon::selection_change()
     DisableWidget(m_TortureBtn_id, !torture_possible());
     DisableWidget(m_InteractBtn_id, g_Game->GetTalkCount() == 0 || IsMultiSelected(m_GirlList_id));
     EnableWidget(m_ReleaseBtn_id);
+    {
+        const auto chosen = selected_prisoners();
+        DisableWidget(m_HandOverBtn_id, std::none_of(chosen.Customers.begin(), chosen.Customers.end(),
+                                                     [](const sDungeonCust* cust) { return dungeon::guard_takes(*cust); }));
+    }
     DisableWidget(m_BrandSlaveBtn_id);
     // and then decide if this is a customer selected, or a girl customer is easiest, so we do that first
     if ((selection - g_Game->dungeon().GetNumGirls()) >= 0)
@@ -350,6 +363,11 @@ void cScreenDungeon::change_release(BuildingType building, int index)
 void cScreenDungeon::release()
 {
     dungeon::release(g_Game->dungeon(), selected_prisoners(), *m_ReleaseBuilding);
+}
+
+void cScreenDungeon::hand_over()
+{
+    dungeon::hand_over(g_Game->dungeon(), selected_prisoners());
 }
 
 void cScreenDungeon::talk()

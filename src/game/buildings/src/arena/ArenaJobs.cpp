@@ -24,6 +24,7 @@
 #include "cGirls.h"
 #include "IGame.h"
 #include "cGirlGangFight.h"
+#include "FightRisk.h"
 #include "sStorage.h"
 #include "cInventory.h"
 #include "combat/combat.h"
@@ -35,7 +36,11 @@
 
 class CityGuard : public cSimpleJob {
 public:
+    /// With less health than this the captain sends her home, so that she does not go from one fight to the next.
+    static constexpr int MIN_HEALTH = 30;
+
     CityGuard();
+    bool CheckCanWork(cGirlShift& shift) const override;
     void JobProcessing(sGirl& girl, cGirlShift& shift) const override;
 };
 
@@ -69,12 +74,23 @@ CityGuard::CityGuard() : cSimpleJob(JOB_CITYGUARD, "ArenaCityGuard.xml") {
     m_Info.PrimaryAction = EActivity::FIGHTING;
 }
 
+bool CityGuard::CheckCanWork(cGirlShift& shift) const {
+    if (shift.girl().health() < MIN_HEALTH) {
+        shift.add_text("too-hurt");
+        return false;    // not refusing
+    }
+    return true;
+}
+
+/// what the guard pays for a shift: enough to keep her
+constexpr int GUARD_PAY = 55;
+
 void CityGuard::JobProcessing(sGirl& girl, cGirlShift& shift) const {
     auto& ss = shift.data().EventMessage;
     int roll_a = shift.d100();
     int enjoy = 0, sus = 0;
 
-    shift.data().Earnings = 30;
+    shift.data().Earnings = GUARD_PAY;
 
     if (roll_a >= 50)
     {
@@ -84,7 +100,7 @@ void CityGuard::JobProcessing(sGirl& girl, cGirlShift& shift) const {
     else if (roll_a >= 25)
     {
         int catch_thief = girl.agility() / 2 + shift.uniform(0, girl.constitution() / 2);;
-        shift.data().Earnings = 30 + catch_thief / 5;
+        shift.data().Earnings = GUARD_PAY + catch_thief / 5;
         int chance_catch = std::max(5, std::min(95, 2 * catch_thief - 50));
         if( shift.chance(chance_catch)) {
             if(catch_thief > 80) {
@@ -126,6 +142,12 @@ void CityGuard::JobProcessing(sGirl& girl, cGirlShift& shift) const {
                 girl.enjoyment(EActivity::FIGHTING, -3);
                 sus += 10;
                 shift.data().Earnings -= 20;
+            }
+            // the guards do not leave one of theirs in the street: a patrol can end with a wound, not with a death
+            if (first_aid(girl)) {
+                shift.data().EventType = EVENT_DANGER;
+                ss << " She was badly wounded. The other guards bandaged her and carried her home, but it will take "
+                      "her weeks to recover.";
             }
         }
         else
@@ -182,12 +204,9 @@ void FightBeasts::JobProcessing(sGirl& girl, cGirlShift& shift) const {
     // TODO need better dialog
     Combat combat(ECombatObjective::KILL, ECombatObjective::KILL);
     combat.add_combatant(ECombatSide::ATTACKER, girl);
-    auto beast = std::make_unique<Combatant>("Beast", 100, 0, 0,
-                                             g_Dice.in_range(40, 80), g_Dice.in_range(40, 80), 0,
-                                             g_Dice.in_range(40, 80), g_Dice.in_range(40, 80));
-    combat.add_combatant(ECombatSide::DEFENDER, std::move(beast));
+    combat.add_combatant(ECombatSide::DEFENDER, fight_risk::random_beast());
 
-    auto result = combat.run(15);
+    auto result = combat.run(fight_risk::BEAST_FIGHT_ROUNDS);
     auto report = std::make_shared<CombatReport>();
     report->rounds = combat.round_summaries();
     girl.GetEvents().AddMessage(combat.round_summaries().back(), EVENT_GANG, report);

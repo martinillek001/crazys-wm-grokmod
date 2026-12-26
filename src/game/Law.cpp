@@ -30,6 +30,7 @@
 #include "character/cPlayer.h"
 #include "character/sGirl.h"
 #include "Moneylender.h"
+#include "Prison.h"
 #include "traits/ids.h"
 #include "traits/ITraitsCollection.h"
 #include "interface/constants.h"
@@ -49,7 +50,7 @@ int rival_protection_end(int first_gang_week) {
 }
 
 long theft_cap(long average_profit) {
-    return std::max(45L, std::min(2000L, average_profit));
+    return std::max(45L, std::min(std::max(2000L, average_profit / 4), average_profit));
 }
 
 int sabotage_cap(int businesses) {
@@ -364,18 +365,24 @@ namespace {
     std::string take_scapegoat() {
         sGirl* girl = scapegoat();
         if (!girl) return "";
+        const std::string lot = girl->m_Building->lot();
         auto taken = girl->m_Building->remove_girl(girl);
         if (!taken) return "";
-        if (taken->is_illegal_slave()) {
+        const bool freed = taken->is_illegal_slave();
+        if (freed) {
             // the court does not give a girl without papers back as a slave; stage 3b: she tells what was done to her
             testify(*taken);
             taken->remove_status(STATUS_SLAVE);
             forget_brand(*taken);
         }
-        taken->m_DayJob = taken->m_NightJob = JOB_RESTING;
         const std::string name = taken->FullName();
-        g_Game->GetPrison().AddGirl(std::move(taken));
-        return " The court also takes " + name + " from you: she goes to prison. You can buy her out there later.";
+        prison::lock_up_by_court(std::move(taken), freed, lot);
+        if (freed) {
+            return " The court also takes " + name + " from you: she had no papers, so she is a free woman now. The guard "
+                   "keeps her in prison for " + std::to_string(prison::PLAYER_WEEKS) + " weeks.";
+        }
+        return " The court also takes " + name + " from you: she goes to prison for " +
+               std::to_string(prison::COURT_WEEKS) + " weeks. You can pay for her release there.";
     }
 }
 

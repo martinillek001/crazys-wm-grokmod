@@ -604,9 +604,15 @@ TEST_CASE("stage 3b: the week summary says how the factions of the town moved") 
     window_manager().push("Turn Summary");
     window_manager().UpdateCurrent();
     cSummaryFeed& feed = ui.feed();
-    REQUIRE(feed.Count(sFeedFilter::kind(EFeedKind::TOWN)) == 1);
+    // the town report, and the news of the week (the messages that need no answer)
+    REQUIRE(feed.Count(sFeedFilter::kind(EFeedKind::TOWN)) == 2);
     const sFeedEntry* town = nullptr;
-    for (const auto& entry : feed.entries()) if (entry.kind == EFeedKind::TOWN) town = &entry;
+    const sFeedEntry* news = nullptr;
+    for (const auto& entry : feed.entries()) {
+        if (entry.kind == EFeedKind::TOWN) (entry.title == "News of the week" ? news : town) = &entry;
+    }
+    REQUIRE(news);
+    CHECK_FALSE(news->reports.empty());
     REQUIRE(town);
     CHECK(town->title == "The town");
     REQUIRE(town->reports.size() == 1);
@@ -667,4 +673,21 @@ TEST_CASE("the week summary of real weeks") {
     }
     // most of a week is quiet: the important part stays short
     CHECK(tones[EFeedTone::NEUTRAL] > tones[EFeedTone::WARNING] + tones[EFeedTone::DANGER]);
+}
+
+TEST_CASE("the week summary behind a question shows the new week") {
+    sSummaryUi ui;
+    if (!ui.ok) return;
+    REQUIRE(ui.entry("Your rivals") >= 0);
+    // the screen opens before the week is played; a question above it keeps its process() from being called
+    g_Game->NextWeek();
+    ui.brothel->AddMessage("The new week has come.", EVENT_WARNING);
+    window_manager().Draw();
+    const int rose = ui.entry("The Golden Rose");
+    REQUIRE(rose >= 0);
+    bool found = false;
+    for (const auto& report : ui.feed().entries()[rose].reports) {
+        if (report.text.find("The new week has come.") != std::string::npos) found = true;
+    }
+    CHECK(found);
 }

@@ -285,6 +285,20 @@ TEST_CASE("the keyboard selection of a long list is scrolled into view") {
     CHECK(gui.chosen[0] == 10);
 }
 
+TEST_CASE("Enter without a marked choice marks the first one, a second Enter takes it") {
+    sGui gui;
+    if (!gui.ok) { MESSAGE("no video: skipped"); return; }
+    SDL_Keysym enter{};
+    enter.sym = SDLK_RETURN;
+    auto choice = gui.make("A question", {"yes", "no"});
+    choice->OnKeyPress(enter);
+    CHECK(gui.chosen.empty());
+    CHECK(choice->selected() == 0);
+    choice->OnKeyPress(enter);
+    REQUIRE(gui.chosen.size() == 1);
+    CHECK(gui.chosen[0] == 0);
+}
+
 TEST_CASE("choices opened by the window manager are drawn") {
     sGui gui;
     if (!gui.ok) { MESSAGE("no video: skipped"); return; }

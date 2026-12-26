@@ -294,6 +294,11 @@ void cGirls::LevelUpStats(sGirl& girl)
 */
 void cGirls::EndDayGirls(cBuilding& brothel, sGirl& girl)
 {
+    EndDayGirls(girl);
+}
+
+void cGirls::EndDayGirls(sGirl& girl)
+{
     stringstream goodnews;
     /* */if (girl.m_NumCusts == girl.m_NumCusts_old)    {}    // no customers
     else if (girl.m_NumCusts < girl.m_NumCusts_old)    {}    // lost customers??
@@ -379,6 +384,9 @@ void cGirls::EndDayGirls(cBuilding& brothel, sGirl& girl)
 
 void cGirls::AddGirl(shared_ptr<sGirl> girl)
 {
+    // nothing ties her to the player or the town prison any more
+    girl->m_FromPrison = false;
+    girl->m_PrisonDebt = 0;
     m_Girls->AddGirl(std::move(girl));
 }
 
@@ -390,7 +398,7 @@ shared_ptr<sGirl> cGirls::TakeGirl(const sGirl* girl)
 void cGirls::GiveGirl(std::shared_ptr<sGirl> girl)
 {
     if (girl->IsUnique()) {
-        m_Girls->AddGirl(std::move(girl)); // only add unique girls back to main pool
+        AddGirl(std::move(girl)); // only add unique girls back to main pool
     }
 }
 
@@ -854,7 +862,7 @@ std::vector<cGirls::sJobRatings> cGirls::GetJobRatings(const sGirl& girl)
     std::vector<sJobRatings> all;
     all.push_back({BuildingType::BROTHEL, "Brothel", {
         JobRating(girl, {{JOB_MATRON, '-'}, {JOB_SECURITY, '-'}, {JOB_EXPLORECATACOMBS, '-'},
-                         {JOB_ADVERTISING, '-'}, {JOB_CUSTOMERSERVICE, '-'}, {JOB_BEASTCARER, '-'}, {JOB_CLEANING, '?'}}),
+                         {JOB_ADVERTISING, '-'}, {JOB_CUSTOMERSERVICE, '-'}, {JOB_CLEANING, '?'}}),
         JobRating(girl, {{JOB_MASSEUSE, '-'}, {JOB_BROTHELSTRIPPER, '-'}, {JOB_BROTHELBARMAID, '-'}, {JOB_WHOREBROTHEL, '?'}, {JOB_WHORESTREETS, '?'}})}});
     if (g_Game->has_building(BuildingType::CASINO))
     {
@@ -1840,7 +1848,7 @@ void girl_fucks_runaway(sGirl* girl, sCustomer* customer) {
                                       "stripped and locked in the town's public-stocks, being 'punished' by "
                                      });
 
-    runawaymsg << g_Dice.select_text({"rival gang-members.", "bums.", "horny street kids.", "mistreated slaves.",
+    runawaymsg << g_Dice.select_text({"rival gang-members.", "bums.", "drunken sailors.", "mistreated slaves.",
                                       "wild animals.", "pumped-up gladiators.", "the town's gentlemen.", "aristocrats."});
     runawaymsg << '\n';
 
@@ -1931,6 +1939,63 @@ void girl_fucks_runaway(sGirl* girl, sCustomer* customer) {
     g_Game->push_message(runawaymsg.str(), COLOR_WARNING);
 }
 
+int cGirls::service_happiness(const sGirl& girl, SKILLS act)
+{
+    int happymod = 0;
+    // If the girls skill < 50 then it will be unsatisfying otherwise it will be satisfying
+    happymod += (girl.get_skill(act) - 50) / 5;
+    // If the girl is famous then he will be slightly happier, but her skill should matter more (+0 to +10)
+    happymod += girl.fame() / 10;
+
+    // her service ability will also make him happier (I.e. does she help clean him well)
+    happymod += girl.service() / 10;
+
+    // and a charming girl makes him feel special, a cold one makes him feel like a number
+    happymod += (girl.charisma() - 50) / 10;
+    return happymod;
+}
+
+int cGirls::fame_from_customer(int happiness)
+{
+    return (happiness - 1) / 33;
+}
+
+void cGirls::customer_teaches(sGirl& girl, SKILLS act, bool first)
+{
+    int skillgain = 3;    int exp = 4;
+    if(first) {
+        // more gains for first time per night, and  quick learner only has an effect once
+        skillgain = 4;
+        if (girl.has_active_trait(traits::QUICK_LEARNER))        { skillgain += 1; exp += 1; }
+        else if (girl.has_active_trait(traits::SLOW_LEARNER))    { skillgain -= 1; exp -= 1; }
+    }
+    if (act == SKILL_GROUP)
+    {
+        girl.upd_skill(SKILL_ANAL, max(0, g_Dice % skillgain + 1));
+        girl.upd_skill(SKILL_BDSM, max(0, g_Dice % skillgain - 1));
+        girl.upd_skill(SKILL_NORMALSEX, max(0, g_Dice % skillgain + 1));
+        girl.upd_skill(SKILL_BEASTIALITY, max(0, g_Dice % skillgain - 3));
+        girl.upd_skill(SKILL_GROUP, max(2, g_Dice % skillgain + 2));
+        girl.upd_skill(SKILL_LESBIAN, max(0, g_Dice % skillgain - 2));
+        girl.upd_skill(SKILL_STRIP, max(0, g_Dice % skillgain - 2));
+        girl.upd_skill(SKILL_ORALSEX, max(0, g_Dice % skillgain + 0));
+        girl.upd_skill(SKILL_TITTYSEX, max(0, g_Dice % skillgain - 1));
+        girl.upd_skill(SKILL_HANDJOB, max(0, g_Dice % skillgain + 0));
+        girl.upd_skill(SKILL_FOOTJOB, max(0, g_Dice % skillgain - 1));
+    }
+    else    // single sex act focus gets more base gain
+    {
+        girl.upd_skill(act, g_Dice.closed_uniform(1, skillgain + 2));
+    }
+    girl.upd_skill(SKILL_SERVICE, max(0, g_Dice % skillgain - 1));    // everyone gets some service gain
+    if(first) {
+        girl.upd_base_stat(STAT_EXP, g_Dice.closed_uniform(1, exp * 3));
+    } else {
+        // reduced xp gain
+        girl.upd_base_stat(STAT_EXP, g_Dice.closed_uniform(1, exp * 2));
+    }
+}
+
 void cGirls::GirlFucks(sGirl* girl, bool Day0Night1, sCustomer* customer, bool group, string& message, SKILLS &SexType, bool first)
 {
     int check = girl->get_skill(SexType);
@@ -1964,16 +2029,8 @@ void cGirls::GirlFucks(sGirl* girl, bool Day0Night1, sCustomer* customer, bool g
         SexType = SKILL_GROUP;
     }
 
-    // If the girls skill < 50 then it will be unsatisfying otherwise it will be satisfying
-    happymod += (girl->get_skill(SexType) - 50) / 5;
-    // If the girl is famous then he will be slightly happier, but her skill should matter more (+0 to +10)
-    happymod += girl->fame() / 10;
-
-    // her service ability will also make him happier (I.e. does she help clean him well)
-    happymod += girl->service() / 10;
-
-    // and a charming girl makes him feel special, a cold one makes him feel like a number
-    happymod += (girl->charisma() - 50) / 10;
+    // her skill in the act, her fame, her service and her charm
+    happymod += service_happiness(*girl, SexType);
 
     // manners matter to rich clients, while poor ones feel looked down upon by a girl who is too refined
     happymod += refinement_happiness_mod(girl->refinement(), customer->m_Class);
@@ -2192,20 +2249,16 @@ void cGirls::GirlFucks(sGirl* girl, bool Day0Night1, sCustomer* customer, bool g
                 refusesbecause += '\n';
             }
 
-            //Find top skill - what 'skill' is she most comfortable with? Working from the most extreme down...
+            // Find top skill - what 'skill' is she most comfortable with? Of equal ones the more extreme counts.
             SKILLS TopSkillID = NUM_SKILLS;
             int TopSkillLev = 0;
-
-            /// TODO this code is simply wrong. This will always result in strip.
-            if (TopSkillLev < girl->beastiality())    TopSkillID = SKILL_BEASTIALITY;
-            if (TopSkillLev < girl->anal())            TopSkillID = SKILL_ANAL;
-            if (TopSkillLev < girl->normalsex())    TopSkillID = SKILL_NORMALSEX;
-            if (TopSkillLev < girl->oralsex())        TopSkillID = SKILL_ORALSEX;
-            if (TopSkillLev < girl->tittysex())        TopSkillID = SKILL_TITTYSEX;
-            if (TopSkillLev < girl->handjob())        TopSkillID = SKILL_HANDJOB;
-            if (TopSkillLev < girl->footjob())        TopSkillID = SKILL_FOOTJOB;
-            if (TopSkillLev < girl->strip())        TopSkillID = SKILL_STRIP;
-            TopSkillLev = girl->get_skill(TopSkillID);
+            for (SKILLS skill : {SKILL_BEASTIALITY, SKILL_ANAL, SKILL_NORMALSEX, SKILL_ORALSEX, SKILL_TITTYSEX,
+                                 SKILL_HANDJOB, SKILL_FOOTJOB, SKILL_STRIP}) {
+                if (girl->get_skill(skill) > TopSkillLev) {
+                    TopSkillID = skill;
+                    TopSkillLev = girl->get_skill(skill);
+                }
+            }
 
             //is the thing she's being asked for already her top skill?
             if (TopSkillID == SexType) askedForHerTopSkill = true;
@@ -2411,7 +2464,7 @@ void cGirls::GirlFucks(sGirl* girl, bool Day0Night1, sCustomer* customer, bool g
                             break;
                         case SKILL_ANAL:
                             sexMessage << "\"There is no way That is going in my ass ";
-                            Day0Night1 ? sexMessage << "today,\" " : sexMessage << "tonight,\" ";
+                            sexMessage << (Day0Night1 ? "tonight,\" " : "today,\" ");
                             sexMessage << girlName << " says";
                             break;
                         case SKILL_NORMALSEX:
@@ -2419,7 +2472,7 @@ void cGirls::GirlFucks(sGirl* girl, bool Day0Night1, sCustomer* customer, bool g
                             break;
                         case SKILL_ORALSEX:
                             sexMessage << "\"Your cock is not going in my mouth ";
-                            Day0Night1 ? sexMessage << "today,\" " : sexMessage << "tonight,\" ";
+                            sexMessage << (Day0Night1 ? "tonight,\" " : "today,\" ");
                             sexMessage << girlName << " says";
                             break;
                         default: // no way, if it doesn't match these types, it should not change.
@@ -2517,7 +2570,7 @@ void cGirls::GirlFucks(sGirl* girl, bool Day0Night1, sCustomer* customer, bool g
     else /*                                       */    message += "thought it was crap.";
 
     // WD: update Fame based on Customer HAPPINESS
-    girl->upd_base_stat(STAT_FAME, (customer->happiness() - 1) / 33);
+    girl->upd_base_stat(STAT_FAME, fame_from_customer(customer->happiness()));
 
     // The girls STAT_CONSTITUTION and STAT_AGILITY modify how tired she gets
     girl->add_tiredness();
@@ -2565,7 +2618,7 @@ void cGirls::GirlFucks(sGirl* girl, bool Day0Night1, sCustomer* customer, bool g
     {
         if (z)
         {
-            message += "(Z text not done)\n";
+            message += girlName + " hardly noticed what was done to her: the undead feel little.\n";
             //break;
         }
         if (check <= 20)    // if unexperienced then will get hurt
@@ -2619,7 +2672,7 @@ void cGirls::GirlFucks(sGirl* girl, bool Day0Night1, sCustomer* customer, bool g
     {
         if (z)
         {
-            message += "(Z text not done)\n";
+            message += girlName + " hardly noticed what was done to her: the undead feel little.\n";
             //break;
         }
         if (check <= 30)    // if unexperienced then will get hurt
@@ -2676,7 +2729,7 @@ void cGirls::GirlFucks(sGirl* girl, bool Day0Night1, sCustomer* customer, bool g
     {
         if (z)
         {
-            message += "(Z text not done)\n";
+            message += girlName + " hardly noticed what was done to her: the undead feel little.\n";
             //break;
         }
         if (check < 15)
@@ -2747,7 +2800,7 @@ void cGirls::GirlFucks(sGirl* girl, bool Day0Night1, sCustomer* customer, bool g
     {
         if (z)
         {
-            message += "(Z text not done)\n";
+            message += girlName + " hardly noticed what was done to her: the undead feel little.\n";
             //break;
         }
         if (girl->get_skill(SexType) <= 20)    // if unexperienced then will get hurt
@@ -2789,7 +2842,7 @@ void cGirls::GirlFucks(sGirl* girl, bool Day0Night1, sCustomer* customer, bool g
     {
         if (z)
         {
-            message += "(Z text not done)\n";
+            message += girlName + " hardly noticed what was done to her: the undead feel little.\n";
             //break;
         }
         if (check <= 20)    // if unexperienced then will get hurt
@@ -2808,7 +2861,7 @@ void cGirls::GirlFucks(sGirl* girl, bool Day0Night1, sCustomer* customer, bool g
     {
         if (z)
         {
-            message += "(Z text not done)\n";
+            message += girlName + " hardly noticed what was done to her: the undead feel little.\n";
             //break;
         }
         if (check <= 20)    // if unexperienced then will get hurt
@@ -2826,7 +2879,7 @@ void cGirls::GirlFucks(sGirl* girl, bool Day0Night1, sCustomer* customer, bool g
     {
         if (z)
         {
-            message += "(Z text not done)\n";
+            message += girlName + " hardly noticed what was done to her: the undead feel little.\n";
             //break;
         }
         if (check <= 20)    // if unexperienced then will get hurt
@@ -2843,7 +2896,7 @@ void cGirls::GirlFucks(sGirl* girl, bool Day0Night1, sCustomer* customer, bool g
     {
         if (z)
         {
-            message += "(Z text not done)\n";
+            message += girlName + " hardly noticed what was done to her: the undead feel little.\n";
             //break;
         }
         if (check <= 30)    // if unexperienced then will get hurt
@@ -2890,7 +2943,7 @@ void cGirls::GirlFucks(sGirl* girl, bool Day0Night1, sCustomer* customer, bool g
     {
         if (z)
         {
-            message += "(Z text not done)\n";
+            message += girlName + " hardly noticed what was done to her: the undead feel little.\n";
             //break;
         }
         if (check <= 30)    // if unexperienced then will get hurt
@@ -2967,7 +3020,7 @@ void cGirls::GirlFucks(sGirl* girl, bool Day0Night1, sCustomer* customer, bool g
     {
         if (z)
         {
-            message += "(Z text not done)\n";
+            message += girlName + " hardly noticed what was done to her: the undead feel little.\n";
             //break;
         }
         if (check <= 20)    // if unexperienced then will get hurt
@@ -3014,7 +3067,7 @@ void cGirls::GirlFucks(sGirl* girl, bool Day0Night1, sCustomer* customer, bool g
     {
         if (z)
         {
-            message += "(Z text not done)\n";
+            message += girlName + " hardly noticed what was done to her: the undead feel little.\n";
             //break;
         }
         if (check <= 20)    // if inexperienced then will get hurt
@@ -3099,38 +3152,7 @@ void cGirls::GirlFucks(sGirl* girl, bool Day0Night1, sCustomer* customer, bool g
     }
 
     // Now calculate other skill increases
-    int skillgain = 3;    int exp = 4;
-    if(first) {
-        // more gains for first time per night, and  quick learner only has an effect once
-        skillgain = 4;
-        if (girl->has_active_trait(traits::QUICK_LEARNER))        { skillgain += 1; exp += 1; }
-        else if (girl->has_active_trait(traits::SLOW_LEARNER))    { skillgain -= 1; exp -= 1; }
-    }
-    if (SexType == SKILL_GROUP)
-    {
-        girl->upd_skill(SKILL_ANAL, max(0, g_Dice % skillgain + 1));
-        girl->upd_skill(SKILL_BDSM, max(0, g_Dice % skillgain - 1));
-        girl->upd_skill(SKILL_NORMALSEX, max(0, g_Dice % skillgain + 1));
-        girl->upd_skill(SKILL_BEASTIALITY, max(0, g_Dice % skillgain - 3));
-        girl->upd_skill(SKILL_GROUP, max(2, g_Dice % skillgain + 2));
-        girl->upd_skill(SKILL_LESBIAN, max(0, g_Dice % skillgain - 2));
-        girl->upd_skill(SKILL_STRIP, max(0, g_Dice % skillgain - 2));
-        girl->upd_skill(SKILL_ORALSEX, max(0, g_Dice % skillgain + 0));
-        girl->upd_skill(SKILL_TITTYSEX, max(0, g_Dice % skillgain - 1));
-        girl->upd_skill(SKILL_HANDJOB, max(0, g_Dice % skillgain + 0));
-        girl->upd_skill(SKILL_FOOTJOB, max(0, g_Dice % skillgain - 1));
-    }
-    else    // single sex act focus gets more base gain
-    {
-        girl->upd_skill(SexType, g_Dice.closed_uniform(1, skillgain + 2));
-    }
-    girl->upd_skill(SKILL_SERVICE, max(0, g_Dice % skillgain - 1));    // everyone gets some service gain
-    if(first) {
-        girl->upd_base_stat(STAT_EXP, g_Dice.closed_uniform(1, exp * 3));
-    } else {
-        // reduced xp gain
-        girl->upd_base_stat(STAT_EXP, g_Dice.closed_uniform(1, exp * 2));
-    }
+    customer_teaches(*girl, SexType, first);
 
     int enjoy = 1;
     if (girl->has_active_trait(traits::NYMPHOMANIAC))
@@ -3196,10 +3218,14 @@ void cGirls::GirlFucks(sGirl* girl, bool Day0Night1, sCustomer* customer, bool g
     else if (girl->happiness() <= 5)    enjoy -= 2;
 
     int health = girl->health();
-    /* */if (health > 95)    { STDchance = 1; }
+    // without contact (a dancer) nobody catches anything
+    const bool contact = STDchance >= 1;
+    // the healthiest girls have at most a chance of 1%; protection makes it smaller
+    if (health > 95)    { STDchance = std::min(STDchance, 1.0) / (contraception ? 2 : 1); }
     else if (health > 30)    { STDchance /= (health - 25) / 5; }
     else /*if (health < 30)*/    { STDchance *= (35 - health) / 10; } //SIN: check not required
-    if (STDchance < 0.1)    STDchance = 0.1;
+    if (!contact)            STDchance = 0;
+    else if (STDchance < 0.1)    STDchance = 0.1;
     // stage R2: the baths of her brothel halve her chance to catch a disease from a customer
     double catchChance = STDchance;
     if (girl->m_Building && girl->m_Building->has_equipment(establishment::BATHS))
@@ -3354,7 +3380,7 @@ bool cGirls::GirlInjured(sGirl& girl, unsigned int unModifier, std::function<voi
 
     if (girl.has_active_trait(traits::TOUGH))
     {
-        if (girl.gain_trait(traits::TOUGH, nMod))
+        if (girl.lose_trait(traits::TOUGH, nMod))
         {
             handler("Due to ${name}'s injuries her body has become less Tough.\n");
         }
@@ -3432,13 +3458,10 @@ void cGirls::updateSTD(sGirl& girl)
     if (girl.has_active_trait(traits::AIDS))
     {
         const char* cureitem = "AIDS Cure";
-        if (matron)
-        {
-            stringstream cure;
-            cure << girl.FullName() << " was given an " << cureitem << " from the brothel's stock to cure the disease.";
-            g_Game->player().AutomaticFoodItemUse(girl, cureitem, cure.str());
-        }
-        else
+        stringstream cure;
+        cure << girl.FullName() << " was given an " << cureitem << " from the brothel's stock to cure the disease.";
+        // without the cure in stock the matron cannot help either
+        if (!matron || !g_Game->player().AutomaticFoodItemUse(girl, cureitem, cure.str()))
         {
             Dhea += g_Dice % 15 + 5;
             Dhap += g_Dice % 5 + 5;
@@ -3448,13 +3471,10 @@ void cGirls::updateSTD(sGirl& girl)
     if (girl.has_active_trait(traits::HERPES))
     {
         const char* cureitem = "Herpes Cure";
-        if (matron)
-        {
-            stringstream cure;
-            cure << girl.FullName() << " was given a " << cureitem << " from the brothel's stock to cure the disease.";
-            g_Game->player().AutomaticFoodItemUse(girl, cureitem, cure.str());
-        }
-        else
+        stringstream cure;
+        cure << girl.FullName() << " was given a " << cureitem << " from the brothel's stock to cure the disease.";
+        // without the cure in stock the matron cannot help either
+        if (!matron || !g_Game->player().AutomaticFoodItemUse(girl, cureitem, cure.str()))
         {
             Dhea += max(0, g_Dice % 4 - 2);
             Dhap += max(1, g_Dice % 5 - 2);
@@ -3464,13 +3484,10 @@ void cGirls::updateSTD(sGirl& girl)
     if (girl.has_active_trait(traits::CHLAMYDIA))
     {
         const char* cureitem = "Chlamydia Cure";
-        if (matron)
-        {
-            stringstream cure;
-            cure << girl.FullName() << " was given a " << cureitem << " from the brothel's stock to cure the disease.";
-            g_Game->player().AutomaticFoodItemUse(girl, cureitem, cure.str());
-        }
-        else
+        stringstream cure;
+        cure << girl.FullName() << " was given a " << cureitem << " from the brothel's stock to cure the disease.";
+        // without the cure in stock the matron cannot help either
+        if (!matron || !g_Game->player().AutomaticFoodItemUse(girl, cureitem, cure.str()))
         {
             Dhea += g_Dice % 3 + 1;
             Dhap += g_Dice % 3 + 1;
@@ -3480,13 +3497,10 @@ void cGirls::updateSTD(sGirl& girl)
     if (girl.has_active_trait(traits::SYPHILIS))
     {
         const char* cureitem = "Syphilis Cure";
-        if (matron)
-        {
-            stringstream cure;
-            cure << girl.FullName() << " was given a " << cureitem << " from the brothel's stock to cure the disease.";
-            g_Game->player().AutomaticFoodItemUse(girl, cureitem, cure.str());
-        }
-        else
+        stringstream cure;
+        cure << girl.FullName() << " was given a " << cureitem << " from the brothel's stock to cure the disease.";
+        // without the cure in stock the matron cannot help either
+        if (!matron || !g_Game->player().AutomaticFoodItemUse(girl, cureitem, cure.str()))
         {
             Dhea += g_Dice % 10 + 5;
             Dhap += g_Dice % 5 + 5;
@@ -3506,7 +3520,7 @@ void cGirls::updateSTD(sGirl& girl)
     {
         string msg = "${name} has died from STDs.";
         girl.AddMessage(msg, EImageBaseType::DEATH, EVENT_DANGER);
-        g_Game->push_message(msg, COLOR_WARNING);
+        g_Game->push_message(girl.Interpolate(msg), COLOR_WARNING);
     }
 }
 
@@ -3527,7 +3541,8 @@ void cGirls::updateGirlTurnStats(sGirl& girl)
         if (girl.health() - bonus < 10)    // Don't kill the girl from tiredness
         {
             b = bonus / 2 + 1;                // halve the damage
-            girl.health(-b);                // Girl will hate player more if badly hurt from being tired
+            // Girl will hate player more if badly hurt from being tired. This still killed one with 5 health or less.
+            girl.health(-std::min(b, girl.health() - 1));
             girl.pclove(-2);
         }
         else girl.health(-bonus);            // Really tired girls lose more health
@@ -3886,7 +3901,6 @@ string cGirls::catacombs_look_for(int girls, int items, int beast)
     }
     else ss << "bring back anything they can find";
 
-    //else  ss << "have fun. (error code::  CLF01|" << girls << "|" << items << "|" << beast << "  ::  Please report it to pinkpetal.org so it can be fixed)";
     ss << ".\n";
     return ss.str();
 }
@@ -4052,6 +4066,7 @@ void cGirls::FreeGirls(const std::vector<sGirl*>& targets, bool party) {
         // stage 3b: setting a slave free never hurts you, whatever she thinks of you (it used to send a slave without
         // papers who hates you to the guard); the church is pleased
         girl->m_SlaveOrigin = ESlaveOrigin::MARKET;
+        girl->m_FromPrison = false;
         law::forget_record(*girl);      // the unregistered brand and what she could tell
         g_Game->factions().change(factions::EFaction::CHURCH, factions::FREEING_CHURCH, "freeing slaves");
         if(i == 0) {

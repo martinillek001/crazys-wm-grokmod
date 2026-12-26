@@ -78,6 +78,12 @@ namespace dungeon {
      * remaining girls stay in the dungeon. Returns the number of girls that were released.
      */
     int release(cDungeon& dungeon, const sSelection& selection, cBuilding& target);
+
+    /// Whether the guard takes this customer: he beat the girls, did not pay or spied, and was not tortured here.
+    bool guard_takes(const sDungeonCust& customer);
+    /// Hands the selected customers whom the guard takes over to it: a reward for each, and the guard thinks better of
+    /// the player (prison::THANKS, at most THANKS_MAX a week). Neither evil nor suspicion. Returns how many went.
+    int hand_over(cDungeon& dungeon, const sSelection& selection);
 }
 
 #endif //WM_DUNGEONACTIONS_H

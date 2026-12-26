@@ -513,7 +513,7 @@ bool child_is_due(sGirl& girl, sChild& child, std::string& summary, bool PlayerC
             {
                 if (sell == 1) ss << "It was";
                 else ss << "They were " << (sell ==2 ? "both" : "all");
-                ss << " sold for " << g_Game->tariff().creature_sales() << "gold" << (sell > 1 ? " each" : "") << ".";
+                ss << " sold for " << g_Game->tariff().creature_sales() << " gold" << (sell > 1 ? " each" : "") << ".";
             }
             else
             {

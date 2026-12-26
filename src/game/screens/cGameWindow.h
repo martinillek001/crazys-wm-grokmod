@@ -40,6 +40,9 @@ public:
     void PrepareImage(int id, const sGirl& girl, const sImageSpec& spec, std::uint64_t seed=0);
     void PrepareImage(int id, const sGirl& girl, sImagePreset image, std::uint64_t seed=0);
     virtual sGirl* get_image_girl() { return nullptr; };
+    /// Shows the picture of a woman a script is about who is in none of the player's buildings, where there is room;
+    /// nullptr when the script is done with her.
+    virtual void ShowVisitor(const sGirl* girl) {}
 
 protected:
     // active building

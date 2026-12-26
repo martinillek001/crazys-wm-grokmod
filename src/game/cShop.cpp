@@ -154,6 +154,15 @@ void cShop::SellItem(const sInventoryItem* item, int amount) {
     m_Inventory.add_item(item, amount);
 }
 
+void cShop::save(tinyxml2::XMLElement& root) {
+    m_Inventory.save_to_xml(root);
+}
+
+void cShop::load(const tinyxml2::XMLElement& root) {
+    m_Inventory.all_items().clear();
+    m_Inventory.load_from_xml(root, nullptr);
+}
+
 void cShop::RestockShop() {
     // remove x% of old items
     sPercent update_chance = g_Game->settings().get_percent(settings::WORLD_SHOP_UPDATE);

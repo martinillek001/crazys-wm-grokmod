@@ -24,6 +24,7 @@
 #include "utils/FileList.h"
 #include "utils/DirPath.h"
 #include "InterfaceProcesses.h"
+#include "sConfig.h"
 #include "interface/cWindowManager.h"
 #include "cGangs.h"
 #include "cGangManager.hpp"
@@ -42,6 +43,7 @@ namespace settings {
     extern const char* INITIAL_BOOSTED_GANGS;
 }
 
+extern cConfig cfg;
 extern std::string g_ReturnText;
 extern int g_ReturnInt;
 
@@ -148,6 +150,8 @@ bool cScreenPreparingGame::NewGame(std::string name) {
     if(g_ReturnText == "Cheat") {
         g_Game->enable_cheating();
     }
+    // a save of its own, even if there is another game with a first building of the same name
+    g_Game->save_name(new_save_name(DirPath::expand_path(cfg.saves()), name));
     SaveGame();
     return true;
 }

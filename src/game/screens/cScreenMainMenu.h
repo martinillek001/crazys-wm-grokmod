@@ -32,6 +32,8 @@ public:
     void process() override {};
     void Draw(const CGraphics& gfx) override;
 
+    /// The file that Continue loads: the newest save, whether the game or the player saved it; empty without any.
+    std::string continue_file() const { return m_Latest ? m_Latest->File : std::string(); }
     /// What the card under Continue says: a title and up to two lines.
     struct sContinueCard {
         std::string title;
@@ -49,7 +51,6 @@ private:
     int continue_info_id = -1;
 
     std::string m_SaveGamesPath;
-    bool m_HasAutosave = false;
-    std::optional<sSaveData> m_Autosave;
+    std::optional<SavesList::sSaveEntry> m_Latest;
     long long m_Now = 0;
 };

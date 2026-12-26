@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Items>
-<Item Name="Art Easel "
+<Item Name="Art Easel"
       Desc="A nice easel for a girl to practice her painting. Relaxing, and who knows? She may even get famous. (+10 Intelligence, +5 love, -5 Tired, Fear, Hate. Possible increase to fame)"
       Type="Misc"
       Badness="0"

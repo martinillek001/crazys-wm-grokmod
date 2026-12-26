@@ -21,6 +21,7 @@
 
 #include <map>
 #include <memory>
+#include <utility>
 #include <vector>
 #include "Constants.h"
 #include "Districts.h"
@@ -39,6 +40,7 @@ struct sCustomer : public ICharacter
     bool m_Official;       // is the person an official of the town
 
     int m_Money;
+    bool m_FromAdvertising = false;     // a rich guest who came because the brothel advertises
 
     // `J` What the customers want to do in the building
     unsigned char m_GoalA;            // Primary goal
@@ -55,6 +57,9 @@ struct sCustomer : public ICharacter
     sCustomer(sCustomer&&) = default;
 
     void Setup(int social_class, cBuilding& brothel);
+    /// The acts a customer asks for, the first choice and the second: a woman, a group or a single man (the odds
+    /// of Setup, which draws them here). The customers of the rivals' girls ask by them too (rival_girls::work_week).
+    static std::pair<SKILLS, SKILLS> wishes(bool woman, bool group);
     void SetGoals();
 };
 

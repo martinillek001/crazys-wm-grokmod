@@ -16,13 +16,19 @@
 #include "RivalGirls.h"
 #include "Poaching.h"
 #include <algorithm>
+#include <array>
 #include "IGame.h"
 #include "Takeover.h"
+#include "cGirls.h"
 #include "cRng.h"
 #include "character/sGirl.h"
+#include "character/cCustomers.h"
 #include "character/cGirlPool.h"
+#include "character/obedience.h"
+#include "character/predicates.h"
 #include "jobs/JobData.h"
 #include "jobs/IGenericJob.h"
+#include "jobs/cBasicJob.h"
 #include "jobs/cJobManager.h"
 
 namespace rival_girls {
@@ -130,6 +136,70 @@ std::shared_ptr<sGirl> new_girl(establishment::EClass c, bool slave) {
 
 bool pays_back(int net_income, int price) {
     return net_income > 0 && price <= net_income * PAYBACK_WEEKS;
+}
+
+namespace {
+    /// One customer of a rival's girl, or one group. Returns the act.
+    SKILLS serve_customer(sGirl& girl, bool first) {
+        // who comes and what he asks for, by the odds of the player's customers (sCustomer::Setup); a rival forbids
+        // its girls nothing, so he gets his first wish
+        const bool group = g_Dice.percent(5);
+        const int amount = group ? g_Dice % 3 + 2 : 1;
+        const bool woman = !group && g_Dice.percent(15);
+        const SKILLS act = sCustomer::wishes(woman, group).first;
+        girl.m_NumCusts += amount;
+
+        // he comes as content as a customer of the player who gets his first wish (the whore job), and leaves as
+        // happy as she makes him: that is her fame
+        int happiness = 42 + g_Dice.closed_uniform(0, 9) + g_Dice.closed_uniform(0, 9);
+        happiness += girl.get_trait_modifier("sex:*") + cGirls::service_happiness(girl, act);
+        happiness = std::max(0, std::min(100, happiness));
+        girl.upd_base_stat(STAT_FAME, cGirls::fame_from_customer(happiness));
+
+        // the acts that take her virginity in the player's house take it here (cGirls::GirlFucks)
+        if (is_virgin(girl) &&
+            (act == SKILL_NORMALSEX || act == SKILL_GROUP || (act == SKILL_BDSM && g_Dice.percent(70))))
+            girl.lose_trait(traits::VIRGIN);
+
+        cGirls::customer_teaches(girl, act, first);
+        return act;
+    }
+}
+
+sWorkWeek work_week(sGirl& girl) {
+    sWorkWeek week;
+    const auto* job = g_Game ? dynamic_cast<const cBasicJob*>(g_Game->job_manager().get_job(JOB)) : nullptr;
+    if (!job || girl.is_dead()) return week;
+
+    girl.m_DayJob = girl.m_NightJob = JOB;
+    const int level = girl.level();
+    for (int shift = 0; shift < SHIFTS; ++shift) {
+        const int can_take = cGirls::customers_per_shift(girl.beauty(), girl.charisma(), girl.fame(),
+                                                         girl.constitution());
+        std::array<int, NUM_SKILLS> acts{};
+        int served = 0;
+        for (int i = 0; i < can_take; ++i) {
+            if (!g_Dice.percent(CUSTOMERS_PERCENT)) continue;
+            ++acts[serve_customer(girl, served == 0)];
+            ++served;
+        }
+        week.Customers += served;
+        // practice: the act she did most, which the level cap of the skill does not hold back (the whore job)
+        const auto most = std::max_element(acts.begin(), acts.end());
+        if (*most > 0) practice::apply(girl, static_cast<SKILLS>(most - acts.begin()), true, g_Dice);
+        // what the job itself trains in a shift, and the traits it may give her
+        for (const auto& entry : job->gains().practice()) practice::apply(girl, entry.Target, entry.Main, g_Dice);
+        job->gains().gain_traits(girl, static_cast<int>(job->GetPerformance(girl, true)));
+        // the shift counts as work, and it ends with the levels her experience is worth (cBuilding::GirlEndShift)
+        obedience::record_shift(girl, false, true);
+        cGirls::LevelUp(girl);
+    }
+    obedience::update_weekly(girl, g_Dice);
+    cGirls::EndDayGirls(girl);
+    // what these rules wrote for the player about a girl of his own
+    girl.GetEvents().Clear();
+    week.Levels = girl.level() - level;
+    return week;
 }
 
 }

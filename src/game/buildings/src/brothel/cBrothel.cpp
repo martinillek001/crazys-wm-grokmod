@@ -60,6 +60,11 @@ void sBrothel::OnShiftPrepared(bool is_night) {
     m_TotalCustomers += m_ShiftCustomers;
 }
 
+void sBrothel::OnEndShift(bool is_night) {
+    if (type() == BuildingType::BROTHEL) m_GuestsLeft += g_Game->GetNumCustomers();
+    cBuilding::OnEndShift(is_night);
+}
+
 cBuilding::sCustomerDraw sBrothel::customer_draw(JOBS job) const {
     switch (job) {
         case JOB_WHOREBROTHEL:
@@ -285,12 +290,14 @@ void sBrothel::OnEndWeek() {
     m_Finance.advertising_costs(g_Game->tariff().advertising_costs(m_AdvertisingBudget));
 
     ss.str("");
-    ss << "Your advertising budget for this brothel is " << m_AdvertisingBudget << " gold.";
-    if (g_Game->tariff().advertising_costs(m_AdvertisingBudget) != m_AdvertisingBudget)
+    m_AdvertisingGold = establishment::advertising_gold(*this);
+    const int cost = g_Game->tariff().advertising_costs(m_AdvertisingBudget);
+    ss << "Your advertising budget here is " << m_AdvertisingBudget << " gold.";
+    if (cost != m_AdvertisingBudget)
     {
-        ss << " However, due to your configuration, you instead had to pay " <<
-           g_Game->tariff().advertising_costs(m_AdvertisingBudget) << " gold.";
+        ss << " However, due to your configuration, you instead had to pay " << cost << " gold.";
     }
+    if (m_AdvertisingBudget > 0) ss << " " << establishment::advertising_result(*this);
     AddMessage(ss.str());
 
     // `J` include antipreg potions in summary
@@ -302,24 +309,19 @@ void sBrothel::OnEndWeek() {
         bool stocked = m_KeepPotionsStocked;
         bool matron = num_girls_on_job(m_MatronJob, false) >= 1;
         bool skip = false;    // to allow easy skipping of unneeded lines
-        bool error = false;    // in case there is an error this makes for easier debugging
 
         // first line: previous stock
         if (stocked && num > 0)        ss << "You keep a regular stock of " << num << " Anti-Pregnancy potions in this brothel.\n \n";
+        else if (stocked)            ss << "You have no stock of Anti-Pregnancy potions in this brothel, so each one was bought when it was needed.\n \n";
         else if (num + used > 0)    ss << "You " << (used > 0 ? "had" : "have") << " a stock of " << (num + used) << " Anti-Pregnancy potions in this brothel.\n \n";
         else { skip = true;            ss << "You have no Anti-Pregnancy potions in this brothel."; }
 
         // second line: number used
         /* */if (skip){}    // skip the rest of the lines
         else if (used == 0)            { skip = true;    ss << "None were used.\n \n"; }
-        else if (num == 0)            { skip = true;    ss << "All have been used.\n \n"; }
+        else if (num == 0 && !stocked)    { skip = true;    ss << "All have been used.\n \n"; }
         else if (used > 0 && stocked)                ss << used << " were " << (used > num ? "needed" : "used") << " this week.\n \n";
         else if (used > 0 && num > 0 && !stocked)    ss << used << " were used this week leaving " << num << " in stock.\n \n";
-        else
-        {    // `J` put this in just in case I missed something
-            ss << "error code::  BAP02|" << m_AntiPregPotions << "|" << m_AntiPregUsed << "|" << m_KeepPotionsStocked << "  :: Please report it to pinkpetal.org so it can be fixed";
-            error = true;
-        }
 
         // third line: budget
         if (!skip && stocked)
@@ -343,12 +345,12 @@ void sBrothel::OnEndWeek() {
             {
                 int newnum = (((used / 10) + 1) * 10) + 10;
 
+                // the bigger stock is bought like any other
+                const int price = g_Game->tariff().anti_preg_price(newnum - num);
+                g_Game->gold().consumable_cost(price, true);
                 AddAntiPreg(newnum - num);
-                ss << "\n \nThe Matron of this brothel has increased the quantity of Anti-Pregnancy potions for further orders to " << m_AntiPregPotions << ".";
+                ss << "\n \nThe Matron of this brothel has increased the quantity of Anti-Pregnancy potions for further orders to " << m_AntiPregPotions << ", for " << price << " gold.";
             }
-        }
-        if (error) {
-            g_LogFile.log(ELogLevel::ERROR, ss.str());
         }
         AddMessage(ss.str());
     }

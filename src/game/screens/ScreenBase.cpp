@@ -123,6 +123,7 @@ void cBuildingSetupScreenBase::set_ids() {
     m_10PotionsBtn_id    = get_id("10PotionsButton");
     m_20PotionsBtn_id    = get_id("20PotionsButton");
     m_AdvertisingHeading_id = get_id("AdvertisingHeading");
+    m_AdvertisingResult_id = get_id("AdvertisingResult");
     m_AdvertisingSlider_id = get_id("AdvertisingSlider");
     m_AdvertisingValue_id = get_id("AdvertisingValue");
     m_AutoBuyPotionToggle_id = get_id("AutoBuyPotionToggle");
@@ -131,6 +132,7 @@ void cBuildingSetupScreenBase::set_ids() {
     m_AutoRestGirlsToggle_id = get_id("AutoRestGirlsToggle");
     m_AutoRestStartSlider_id = get_id("AutoRestStartSlider");
     m_AutoRestStartValue_id = get_id("AutoRestStartValue");
+    m_AutoSellToggle_id  = get_id("AutoSellToggle");
     m_AvailablePotions_id = get_id("AvailablePotions");
     m_BackBtn_id         = get_id("BackButton");
     m_BuildRoomsBtn_id   = get_id("BuildRoomsButton");
@@ -200,6 +202,7 @@ void cDungeonScreenBase::set_ids() {
     m_GirlImage_id       = get_id("GirlImage");
     m_GirlList_id        = get_id("GirlList");
     m_Gold_id            = get_id("Gold");
+    m_HandOverBtn_id     = get_id("HandOverButton");
     m_House_id           = get_id("House");
     m_InteractBtn_id     = get_id("InteractButton");
     m_InteractCount_id   = get_id("InteractCount");
@@ -377,6 +380,7 @@ cInGameMenuBase::cInGameMenuBase() : cInterfaceWindowXML("in_game_menu.xml") { }
 void cInGameMenuBase::set_ids() {
     m_ContinueBtn_id     = get_id("ContinueBtn");
     m_QuitBtn_id         = get_id("QuitBtn");
+    m_SaveAsBtn_id       = get_id("SaveAsBtn");
     m_SaveBtn_id         = get_id("SaveBtn");
 
     setup_callbacks();
@@ -497,12 +501,16 @@ void cPreparingGameScreenBase::set_ids() {
 cPrisonScreenBase::cPrisonScreenBase() : cGameWindow("prison_screen.xml") { };
 
 void cPrisonScreenBase::set_ids() {
+    m_AskBtn_id          = get_id("AskButton");
     m_BackBtn_id         = get_id("BackButton");
     m_GirlDescription_id = get_id("GirlDescription");
+    m_HireBtn_id         = get_id("HireButton");
     m_PrisonIcon_id      = get_id("PrisonIcon");
     m_PrisonList_id      = get_id("PrisonList");
     m_ReleaseBtn_id      = get_id("ReleaseButton");
+    m_RigBtn_id          = get_id("RigButton");
     m_ScreenHeader_id    = get_id("ScreenHeader");
+    m_SendBackBtn_id     = get_id("SendBackButton");
     m_ShowMoreBtn_id     = get_id("ShowMoreButton");
 
     setup_callbacks();

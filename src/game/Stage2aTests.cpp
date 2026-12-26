@@ -100,7 +100,7 @@ TEST_CASE("a whore brings as many customers as she can take, by day as at night"
     }
 }
 
-TEST_CASE("a barmaid serves at most ten customers a shift: without customers she earns little") {
+TEST_CASE("a barmaid serves at most ten customers a shift: without customers she has her regulars") {
     // what she made over two weeks, from the pay summaries of her shifts ("... made 35 ...")
     auto barmaid_earnings = [](int fame, bool& told) {
         test_game::sHeadlessGame game;
@@ -127,13 +127,15 @@ TEST_CASE("a barmaid serves at most ten customers a shift: without customers she
         }
         return total;
     };
-    // alone in the casino she draws 2 customers at night and 1.5 by day: a fifth of what she can serve, and the
-    // summary of her shift says so
+    // alone in the casino she draws 2 customers at night and 1.5 by day: she earns what her regulars bring, three
+    // quarters of what she can, and the summary of her shift says so
     bool told_empty = false, told_full = false;
     int empty = barmaid_earnings(0, told_empty);
     // a famous casino brings 25 customers a shift more: she serves her full ten
     int full = barmaid_earnings(100, told_full);
-    CHECK(full > 2 * empty);
+    CHECK(empty > 0);
+    CHECK(full > empty);
+    CHECK(full < 2 * empty);
     CHECK(told_empty);
     CHECK_FALSE(told_full);
 }
@@ -342,6 +344,9 @@ namespace {
 }
 
 TEST_CASE("the school: a teacher teaches four students up to her own value; without one a tutor comes for 25 gold") {
+    // its own dice: what five students learn in a week is a matter of chance (below 10 points in 7 of 300 weeks), so
+    // the test must not depend on the tests that ran before it
+    g_Dice.seed(21u);
     test_game::sHeadlessGame game;
     auto& school = add_building<sSchool>("Test School");
     g_Game->gold().misc_credit(10000);

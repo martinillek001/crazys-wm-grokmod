@@ -132,6 +132,15 @@ void Combatant::mark_attack() {
     allies->has_attacked = true;
 }
 
+namespace {
+    const char* const SALVE = "Healing Salve (S)";
+
+    // damage is currently only based on weapon cost
+    double weapon_damage(const sInventoryItem& item) {
+        return 1 + std::min(1.0, std::sqrt(item.m_Cost / 1000.0));
+    }
+}
+
 Combatant::Combatant(ICharacter& character) :
     Combatant(character.FullName(), character.health(), character.mana(), character.tiredness(),
               character.constitution(), character.combat(), character.magic(), character.agility(), character.strength())
@@ -144,9 +153,8 @@ Combatant::Combatant(ICharacter& character) :
     for(auto& entry : character.inventory().all_items()) {
         auto item = entry.first;
         if (item->m_Type == sInventoryItem::Weapon && entry.second.equipped) {
-            // found an equipped weapon -- damage is currently only based on weapon cost.
-            double dmg = 1 + std::min(1.0, std::sqrt(item->m_Cost / 1000.0));
-            set_weapon(item->m_Name, dmg);
+            // found an equipped weapon
+            set_weapon(item->m_Name, weapon_damage(*item));
         }
     }
 }
@@ -159,7 +167,7 @@ void Combatant::finalize() {
         int damage = (initial_hp - hitpoints) * character_src->health() / initial_hp;
         int new_health = character_src->health() - damage;
         // miraculous survival
-        if(new_health <= 0 && g_Dice.percent(50)) {
+        if(new_health <= 0 && g_Dice.percent(SURVIVAL_CHANCE)) {
             new_health = 1;
         }
 
@@ -234,7 +242,25 @@ void Combatant::change_initiative(int amount) {
     initiative += amount;
 }
 
+void Combatant::set_rehearsal() {
+    rehearsal = true;
+    if(!character_src) return;
+    for(auto& entry : character_src->inventory().all_items()) {
+        if(entry.first->m_Type == sInventoryItem::Weapon && weapon_damage(*entry.first) > weapon_strength) {
+            set_weapon(entry.first->m_Name, weapon_damage(*entry.first));
+        }
+        if(entry.first->m_Name == SALVE) rehearsal_salves = entry.second.count;
+    }
+}
+
 bool Combatant::consume_health_potion() {
+    if(rehearsal) {
+        if(rehearsal_salves <= 0) return false;
+        --rehearsal_salves;
+        hitpoints += 250;
+        vitality += 50;
+        return true;
+    }
     if(gang_src) {
         if(gang_src->num_potions() > 0) {
             gang_src->use_potion();
@@ -245,7 +271,7 @@ bool Combatant::consume_health_potion() {
         return false;
     } else if (character_src) {
         // TODO this is a temporary solution! Introduce real health potions.
-        auto hs = g_Game->inventory_manager().GetItem("Healing Salve (S)");
+        auto hs = g_Game->inventory_manager().GetItem(SALVE);
         if(character_src->remove_item(hs) != 0) {
             hitpoints += 250;
             vitality += 50;

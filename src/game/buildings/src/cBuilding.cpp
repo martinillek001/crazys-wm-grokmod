@@ -17,6 +17,7 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 
+#include "HouseSize.h"
 #include "cBuilding.h"
 
 #include <memory>
@@ -109,9 +110,12 @@ void cBuilding::BeginWeek()
     m_Happiness = m_MiscCustomers = m_TotalCustomers = 0;
     m_RejectCustomersRestrict = m_RejectCustomersDisease = 0;
     m_ServedByClass[0] = m_ServedByClass[1] = m_ServedByClass[2] = 0;
+    m_AdvertisingGuests = m_GuestsLeft = 0;
+    m_PaidForAdvertising = m_PaidByOthers = m_AdvertisingGold = 0;
     m_PriceTooHigh = m_NewDebtors = m_NewDebt = 0;
     m_GuestsMissing[0] = m_GuestsMissing[1] = 0;
-    m_CraftCost = m_CraftWorth = 0;
+    m_CraftCost = m_CraftWorth = m_CraftKept = 0;
+    std::fill(std::begin(m_Produce), std::end(m_Produce), 0);
 
     m_HasDoneEncounter = false;
     m_Finance.zero();
@@ -244,7 +248,9 @@ void cBuilding::apply_auto_rest() {
         case auto_rest::EResult::SENT_TO_REST:
             ss << "${name} is exhausted (tiredness " << girl.tiredness() << "%), so she gets free time until she has rested"
                << " (Auto Rest Girls). Day job: " << job_name(old_day) << ", night job: " << job_name(old_night) << ".";
-            girl.AddMessage(ss.str(), EImageBaseType::PROFILE, EVENT_WARNING);
+            // it is taken care of: no warning, and one line for the whole building at the end of the week
+            girl.AddMessage(ss.str(), EImageBaseType::PROFILE, EVENT_SUMMARY);
+            m_SentToRest.push_back(girl.FullName());
             break;
         case auto_rest::EResult::BACK_TO_WORK:
             if (m_AutoRestGirls)
@@ -276,6 +282,12 @@ void cBuilding::EndShift(bool Day0Night1)
     });
     // tiredness changed during the shift; check again so that the jobs shown match it
     apply_auto_rest();
+    if (Day0Night1 && !m_SentToRest.empty()) {
+        std::string names;
+        for (const auto& name : m_SentToRest) names += (names.empty() ? "" : ", ") + name;
+        AddMessage("Exhausted, so they have free time until they are rested: " + names + ".", EVENT_BUILDING);
+        m_SentToRest.clear();
+    }
 }
 
 void cBuilding::GirlEndShift(sGirl& girl, bool is_night) {
@@ -375,7 +387,9 @@ void cBuilding::GirlEndShift(sGirl& girl, bool is_night) {
                 else if (t > 80)        ss << "tiredness.\n";
                 else if (h < 40)        ss << "low health.\n";
                 else /*       */        ss << "girl state.\n";
-                sum = EVENT_WARNING;
+                // the matron has seen to it: only bad health still needs the player
+                if (h < 40) sum = EVENT_WARNING;
+                m_SentToRest.push_back(girl.FullName());
             }
             else    // the girl has already been taken off duty by the matron
             {
@@ -522,6 +536,7 @@ void cBuilding::save_settings_xml(tinyxml2::XMLElement& root) const
     root.SetAttribute("AutoRestStart", m_AutoRestStart);
     root.SetAttribute("AutoRestEnd", m_AutoRestEnd);
     root.SetAttribute("Encounter", m_HasDoneEncounter);
+    if (m_AutoSell) root.SetAttribute("AutoSell", true);
     if (m_PlayOnCredit) root.SetAttribute("PlayOnCredit", true);
     if (m_ClosedWeeks > 0) root.SetAttribute("ClosedWeeks", m_ClosedWeeks);
     // stage R2
@@ -562,6 +577,7 @@ void cBuilding::load_settings_xml(const tinyxml2::XMLElement& root)
     root.QueryIntAttribute("AntiPregUsed", &m_AntiPregUsed);
     root.QueryAttribute("KeepPotionsStocked", &m_KeepPotionsStocked);
     m_AutoRestGirls = root.BoolAttribute("AutoRestGirls", false);
+    m_AutoSell = root.BoolAttribute("AutoSell", false);
     m_PlayOnCredit = root.BoolAttribute("PlayOnCredit", false);
     m_ClosedWeeks = root.IntAttribute("ClosedWeeks", 0);
     m_Class = static_cast<establishment::EClass>(
@@ -599,12 +615,48 @@ void cBuilding::load_xml(const tinyxml2::XMLElement& root)
 {
     load_settings_xml(root);
     load_girls_xml(root);
+    // what the building did last week, for the office and the week summary
+    if (const auto* week = root.FirstChildElement("LastWeek")) {
+        m_Finance.loadGoldXML(week->FirstChildElement("Gold"));
+        m_TotalCustomers = week->IntAttribute("Customers", 0);
+        m_AdvertisingGuests = week->IntAttribute("AdvertisingGuests", 0);
+        m_AdvertisingGold = week->IntAttribute("AdvertisingGold", 0);
+        m_GuestsLeft = week->IntAttribute("GuestsLeft", 0);
+        m_PriceTooHigh = week->IntAttribute("PriceTooHigh", 0);
+        m_ServedByClass[0] = week->IntAttribute("ServedRich", 0);
+        m_ServedByClass[1] = week->IntAttribute("ServedMiddle", 0);
+        m_ServedByClass[2] = week->IntAttribute("ServedPoor", 0);
+        m_CraftCost = week->IntAttribute("Materials", 0);
+        m_CraftWorth = week->IntAttribute("ThingsWorth", 0);
+        m_CraftKept = week->IntAttribute("Things", 0);
+        for (int i = 0; i < produce::NUM_PRODUCE; ++i) {
+            m_Produce[i] = week->IntAttribute(("Produce" + std::to_string(i)).c_str(), 0);
+        }
+        m_Events.load(*week);
+    }
 }
 
 void cBuilding::save_xml(tinyxml2::XMLElement& root) const
 {
     save_settings_xml(root);
     save_girls_xml(root);
+    auto& week = PushNewElement(root, "LastWeek");
+    m_Finance.saveGoldXML(week);
+    week.SetAttribute("Customers", m_TotalCustomers);
+    if (m_AdvertisingGuests > 0) week.SetAttribute("AdvertisingGuests", m_AdvertisingGuests);
+    if (m_AdvertisingGold > 0) week.SetAttribute("AdvertisingGold", static_cast<int>(m_AdvertisingGold));
+    if (m_GuestsLeft > 0) week.SetAttribute("GuestsLeft", m_GuestsLeft);
+    if (m_PriceTooHigh > 0) week.SetAttribute("PriceTooHigh", m_PriceTooHigh);
+    if (m_ServedByClass[0] > 0) week.SetAttribute("ServedRich", m_ServedByClass[0]);
+    if (m_ServedByClass[1] > 0) week.SetAttribute("ServedMiddle", m_ServedByClass[1]);
+    if (m_ServedByClass[2] > 0) week.SetAttribute("ServedPoor", m_ServedByClass[2]);
+    if (m_CraftCost > 0) week.SetAttribute("Materials", m_CraftCost);
+    if (m_CraftWorth > 0) week.SetAttribute("ThingsWorth", m_CraftWorth);
+    if (m_CraftKept > 0) week.SetAttribute("Things", m_CraftKept);
+    for (int i = 0; i < produce::NUM_PRODUCE; ++i) {
+        if (m_Produce[i] > 0) week.SetAttribute(("Produce" + std::to_string(i)).c_str(), m_Produce[i]);
+    }
+    m_Events.save(week);
 }
 
 sGirl* cBuilding::get_girl(int index)
@@ -992,9 +1044,9 @@ void cBuilding::do_daily_items(sGirl& girl)
     if (girl.has_item("Rainbow Underwear"))
     {
     }
-    if (girl.has_item("Fishnet Stocking"))
+    if (girl.has_item("Fishnet Stockings"))
     {
-        ss << girlName << " went around wearing her Fishnet Stockings today making her look sexier even if it did make her feel a litte trashy.\n \n";
+        ss << girlName << " went around wearing her Fishnet Stockings today making her look sexier even if it did make her feel a little trashy.\n \n";
     }
 
 
@@ -1728,15 +1780,31 @@ int cBuilding::event_level_cap() const {
     }
 }
 
+long cBuilding::goods_worth() const {
+    long worth = m_CraftWorth;
+    for (int i = 0; i < produce::NUM_PRODUCE; ++i) worth += produce::worth(static_cast<produce::EProduce>(i), m_Produce[i]);
+    return worth;
+}
+
+long cBuilding::cash_profit() const {
+    return m_Finance.total_profit() - m_CraftCost;
+}
+
 void cBuilding::EndWeek() {
-    // the materials are paid from your purse and the things go to your items, so the accounts show neither
-    if (m_CraftWorth > 0) {
-        AddMessage("Your girls here made things for your store this week. The materials cost you " +
-                   std::to_string(m_CraftCost) + " gold; the shop would pay about " + std::to_string(m_CraftWorth) +
-                   " gold for what they made.");
+    // before the jobs change: who ran the building this week
+    const int leak_percent = house_size::leak_percent(num_girls(), matron_count());
+    produce::end_week(*this);
+    // the materials are paid from your purse and the goods go to your store, so the accounts show neither
+    const long goods = goods_worth();
+    if (goods > 0) {
+        std::string text = "Your girls here made goods for your store this week. ";
+        if (m_CraftCost > 0) text += "The materials cost you " + std::to_string(m_CraftCost) + " gold; the shop";
+        else text += "The shop";
+        text += " would pay about " + std::to_string(goods) + " gold for what they made.";
+        AddMessage(text);
+    } else if (m_CraftCost > 0) {
+        AddMessage("The materials your girls here used this week cost you " + std::to_string(m_CraftCost) + " gold.");
     }
-    // update the global cash
-    g_Game->gold().brothel_accounts(m_Finance, m_id);
     if (m_ClosedWeeks > 0) --m_ClosedWeeks;
 
     m_Girls->apply([this](sGirl& girl){
@@ -1755,6 +1823,19 @@ void cBuilding::EndWeek() {
     if (m_SecurityLevel < 0)    m_SecurityLevel = 0;
 
     OnEndWeek();
+
+    const long leak = (long)m_Finance.total_earned() * leak_percent / 100;
+    if (leak > 0) {
+        m_Finance.building_upkeep((double)leak);
+        AddMessage("Nobody keeps an eye on so many girls and guests all day and night: " + std::to_string(leak) +
+                   " gold disappeared this week. A " + get_job_name(m_MatronJob) +
+                   (leak_percent > house_size::LEAK_PERCENT_PER_SHIFT ? "" : " on both shifts") +
+                   " would stop it.", EVENT_WARNING);
+    }
+
+    // Update the global cash, after the last costs of the week. The advertising and the empty rooms, which come in
+    // OnEndWeek, were on the building's account before, but nobody ever paid them.
+    g_Game->gold().brothel_accounts(m_Finance, m_id);
 }
 
 std::shared_ptr<sGirl> cBuilding::TryEncounter() {

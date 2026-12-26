@@ -67,12 +67,14 @@ tinyxml2::XMLElement& sGang::SaveGangXML(tinyxml2::XMLElement& elRoot)
         elGang.SetAttribute("TargetName", m_TargetName.c_str());
     }
     if (m_SearchWeeks > 0) elGang.SetAttribute("SearchWeeks", m_SearchWeeks);
+    m_Events.save(elGang);
     return elGang;
 }
 
 bool sGang::LoadGangXML(const tinyxml2::XMLElement& element)
 {
     if (element.Attribute("Name")) m_Name = element.Attribute("Name");
+    m_Events.load(element);
     element.QueryIntAttribute("Num", &m_Num);
     LoadSkillsXML(element.FirstChildElement("Skills"), m_Skills);
     LoadStatsXML(element.FirstChildElement("Stats"), m_Stats);
@@ -336,7 +338,9 @@ std::string gang_mission_description(int mission_id)
     case MISS_TRAINING:     return "Your men will improve their skills slightly (1-" + std::to_string(sGang::max_members()) + " members ok).";
     case MISS_SERVICE:      return "Your men will help out in the community (1-" + std::to_string(sGang::max_members()) + " members ok).";
     case MISS_CAPTURE_RIVAL_GIRL: return "Your men will break into a rival's house and take the girl you chose there. "
-                                         "Choose her among the girls of a rival on the town map.";
+                                         "They must beat her guards: two, three for the best girls of the house, and "
+                                         "more after a break-in. Choose her among the girls of a rival on the town "
+                                         "map.";
     default:                return "Error: unexpected mission ID: " + std::to_string(mission_id);
     }
 }

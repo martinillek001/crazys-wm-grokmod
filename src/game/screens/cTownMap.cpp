@@ -1580,6 +1580,9 @@ void cTownMap::layout_card() {
     }
     if (!info.badges.empty()) y += px(6);
 
+    // what it lacks
+    if (!info.need.empty()) y = add_lines(*m_BodyFont, info.need, WARNING, pad, y, inner, 3) + px(10);
+
     // why it cannot be bought
     if (!info.requirement.empty()) {
         m_CardBadges.push_back(ETownBadge::CRITICAL);
@@ -1885,7 +1888,7 @@ bool cTownMap::Key(const SDL_Keysym& key, std::uint32_t now) {
             return true;
         }
         if ((key.sym == SDLK_RETURN || key.sym == SDLK_KP_ENTER) && !actions.empty()) {
-            run_action(0);
+            if (!actions[0].careful) run_action(0);
             return true;
         }
         for (int i = 0; i < (int)actions.size(); ++i) {

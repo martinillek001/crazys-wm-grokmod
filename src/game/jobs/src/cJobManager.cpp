@@ -31,6 +31,7 @@
 #include "cGangs.h"
 #include "cGangManager.hpp"
 #include "IGame.h"
+#include "Prison.h"
 #include "events.h"
 #include "combat/combat.h"
 #include "Inventory.h"
@@ -92,7 +93,8 @@ void cJobManager::setup(const std::function<void(std::string)>& callback)
 
     // General Jobs
     JobFilters[JOBFILTER_GENERAL] = sJobFilter{"General", "General", "These are general jobs that work individually in any building."};
-    register_filter(JOBFILTER_GENERAL, JOB_RESTING, JOB_BEASTCARER, {});
+    // the beasts are cared for and caught on the farm
+    register_filter(JOBFILTER_GENERAL, JOB_RESTING, JOB_EXPLORECATACOMBS, {});
 
     // - Brothel Jobs
     JobFilters[JOBFILTER_BROTHEL] = sJobFilter{"Brothel", "Brothel", "These are jobs for running a brothel."};
@@ -1265,6 +1267,9 @@ std::string cJobManager::GetGirlAttackedString(int attacktype)
     return ss.str();
 }
 
+/// What a girl whom a gang catches stealing gets, besides losing the gold.
+constexpr int CAUGHT_STEALING_FEAR = 3;
+
 double calc_pilfering(sGirl& girl)
 {
     double factor = 0.0;
@@ -1332,15 +1337,30 @@ sPaymentData cJobManager::CalculatePay(sGirlShiftData& shift) const
     // TODO ditto
     shift.shift().Finance().brothel_work(house);                         // and add the rest to the brothel finances
 
+    // a girl the player got out of prison works off her fine: her wage and her share go to him (she keeps her tips)
+    if (const int worked_off = prison::work_off(shift.girl(), shift.Wages + shift.Earnings - house)) {
+        shift.girl().m_Money -= worked_off;
+        retval.GirlGets -= worked_off;
+        retval.PlayerGets += worked_off;
+        shift.shift().Finance().brothel_work(worked_off);
+    }
+
     if (!stolen) return retval;                                    // If she didn't steal anything, we're done
     sGang* gang = g_Game->gang_manager().GetGangOnMission(MISS_SPYGIRLS);    // if no-one is watching for theft, we're done
     if (!gang) return retval;
     int catch_pc = g_Game->gang_manager().chance_to_catch(shift.girl());            // work out the % chance that the girl gets caught
     if (!g_Dice.percent(catch_pc)) return retval;                    // if they don't catch her, we're done
 
-    // OK: she got caught. Tell the player
-    std::stringstream gmess; gmess << "Your Goons spotted " << shift.girl().FullName() << " taking more gold then she reported.";
-    gang->AddMessage(gmess.str());
+    // OK: she got caught. The gang takes the gold back for the house, and she learns that she is watched
+    shift.girl().m_Money -= stolen;
+    shift.shift().Finance().brothel_work(stolen);
+    retval.PlayerGets += stolen;
+    shift.girl().pcfear(CAUGHT_STEALING_FEAR);
+    const std::string gold = std::to_string(stolen) + " gold";
+    gang->AddMessage("Your men caught " + shift.girl().FullName() + " keeping more gold than she reported. They took the " +
+                     gold + " back.");
+    shift.girl().AddMessage("${name} kept " + gold + " for herself, but " + gang->name() + " caught her and took it back. "
+                            "She is more afraid of you now.", EImageBaseType::PROFILE, EVENT_WARNING);
     return retval;
 }
 

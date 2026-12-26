@@ -59,7 +59,10 @@ HouseCook::HouseCook() : cSimpleJob(JOB_HOUSECOOK, "HouseCook.xml") {
 void HouseCook::JobProcessing(sGirl& girl, cGirlShift& shift) const {
     shift.data().Wages += (int)m_PerformanceToEarnings((float)shift.performance());
     // TODO cooks shouldn't be stacking like this.
-    shift.building().update_all_girls_stat(STAT_HAPPINESS, get_performance_class(shift.performance()) - 2);
+    const int mood = get_performance_class(shift.performance()) - 2;
+    shift.building().update_all_girls_stat(STAT_HAPPINESS, mood);
+    shift.data().EventMessage << "Her cooking changed the happiness of every girl in this building by "
+                              << (mood > 0 ? "+" : "") << mood << ".\n";
     add_performance_text(shift);
     shift_enjoyment(shift);
 }
@@ -96,7 +99,7 @@ void HousePet::DoWork(cGirlShift& shift) const {
     /// TODO find a better way to handle these
     const sGirl* headonduty = random_girl_on_job(*girl.m_Building, JOB_HEADGIRL, shift.is_night_shift());
     // torturer can be in any brothel. need not be in house
-    const sGirl* tortureronduty = random_girl_on_job(g_Game->buildings(), JOB_CLEANHOUSE, shift.is_night_shift());
+    const sGirl* tortureronduty = random_girl_on_job(g_Game->buildings(), JOB_TORTURER, shift.is_night_shift());
     const sGirl* recruiteronduty = random_girl_on_job(*girl.m_Building, JOB_RECRUITER, shift.is_night_shift());
     const sGirl* bedwarmeronduty = random_girl_on_job(*girl.m_Building, JOB_PERSONALBEDWARMER, shift.is_night_shift());
     const sGirl* cleaneronduty = random_girl_on_job(*girl.m_Building, JOB_CLEANHOUSE, shift.is_night_shift());

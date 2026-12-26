@@ -12,6 +12,6 @@
 <Column     Name="Age"           Header="Age"                        Offset="1123" />
 <Column     Name="STAT_Refinement" Header="Refine."                     Offset="1193" />
 <Column     Name="STAT_Beauty"   Header="Beauty"                    Offset="1263" />
-<Column     Name="STAT_Beauty"   Header="Beauty"                   Offset="1333" />
+<Column     Name="STAT_Charisma" Header="Charisma"                 Offset="1333" />
 </ListBox>
 </Screen>

@@ -57,7 +57,17 @@ enum class EFightResult {
 EFightResult GangBrawl(sGang& a, sGang& b);
 /// Stage 6c: a gang storms a house that several gangs defend together (the garrison and the guard).
 EFightResult StormBrawl(sGang& attacker, const std::vector<sGang*>& defenders);
+/// How long a fight between two girls lasts at the most.
+constexpr int GIRL_FIGHT_ROUNDS = 10;
+
 EFightResult GirlFightsGirl(sGirl& a, sGirl& b);
+
+/// The health that first aid leaves a girl who was beaten to the ground.
+constexpr int WOUNDED_HEALTH = 5;
+
+/// Keeps a girl alive whom a fight has just killed or nearly killed, for the fights that must not end with a death: she
+/// is left with WOUNDED_HEALTH, tired, bruised and fragile for some weeks. Returns whether she needed it.
+bool first_aid(sGirl& girl);
 
 
 #endif  /* __CGIRLGANGFIGHT_H */

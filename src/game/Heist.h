@@ -49,6 +49,11 @@ namespace heist {
     constexpr int RAID_GUARD = -5;
     /// the gangs lie low for this many weeks after a strike
     constexpr int REST_WEEKS = 1;
+    /// The fence does not know a newcomer: in the first weeks of a game he pays only this share for the loot.
+    constexpr int NEWCOMER_WEEKS = 10;
+    constexpr int NEWCOMER_PERCENT = 50;
+    /// The share in percent that the loot of a strike this week is worth.
+    int loot_percent(int weeks_played);
     /// a gang with fewer men stays out of the fight
     constexpr int MIN_MEN = 4;
 
@@ -69,6 +74,10 @@ namespace heist {
         void target(int index);
         int scouted() const { return m_Scouted; }
         bool ready() const { return m_Scouted >= heist::target(m_Target).Weeks; }
+        /// Somebody in the town prison knows the place (Prison.h): a week less of scouting, once for each heist. Why it
+        /// would not help now; empty if it would.
+        std::string why_no_tip() const;
+        bool tip();
         /// Whether the gangs strike as soon as the target is scouted, or wait until the player says so.
         bool strike_when_ready() const { return m_Strike; }
         void strike_when_ready(bool strike) { m_Strike = strike; }
@@ -98,6 +107,7 @@ namespace heist {
         int m_Rest = 0;
         int m_Loot = 0;
         bool m_Strike = false;
+        bool m_Tipped = false;
     };
 }
 

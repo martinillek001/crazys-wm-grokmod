@@ -49,6 +49,10 @@ public:
     /// fill up the shop's inventory after the end of the week.
     void RestockShop();
 
+    /// The shelves are part of a save.
+    void save(tinyxml2::XMLElement& root);
+    void load(const tinyxml2::XMLElement& root);
+
     /// Gets a direct reference to the inventory
     const Inventory& GetInventory() const {
         return m_Inventory;

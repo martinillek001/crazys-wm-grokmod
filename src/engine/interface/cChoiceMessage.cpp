@@ -16,6 +16,7 @@
 * You should have received a copy of the GNU General Public License
 * along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
+#include <sstream>
 #include "interface/cChoiceMessage.h"
 
 #include <memory>
@@ -33,7 +34,13 @@ cChoice::cChoice(int x, int y, int width, int height, int ID, std::string questi
     m_Font.SetColor(GetTheme().get_color(ChoiceMessageTextColor, {0, 0, 0}));
 
     int question_width = 0, line_height = 0;
-    m_Font.GetSize(question.empty() ? "Select Choice" : question, question_width, line_height);
+    // as wide as the longest line of the question
+    std::istringstream lines(question.empty() ? "Select Choice" : question);
+    for (std::string line; std::getline(lines, line);) {
+        int line_width = 0;
+        m_Font.GetSize(line, line_width, line_height);
+        question_width = std::max(question_width, line_width);
+    }
     int widest = 0;
     for(auto& opt : options) {
         int nw;
@@ -211,6 +218,12 @@ bool cChoice::HandleMouseWheel(bool down) {
 bool cChoice::HandleKeyPress(SDL_Keysym key) {
     if (key.sym == SDLK_RETURN || key.sym == SDLK_KP_ENTER)
     {
+        // nothing is chosen yet: mark the first entry, so that a second Enter takes it. (The answer used to be -1, which
+        // no script expects.)
+        if (m_CurrChoice < 0) {
+            if (num_choices() > 0) m_CurrChoice = 0;
+            return false;
+        }
         SetDisabled(true);
         SetHidden(true);
         if (m_Callback) {

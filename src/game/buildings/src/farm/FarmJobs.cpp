@@ -159,11 +159,11 @@ void cFarmJobFarmer::JobProcessing(sGirl& girl, cGirlShift& shift) const {
 
     if (foodproduced > 0)
     {
-        g_Game->storage().add_to_food((int)foodproduced);
+        produce::store(shift.building(), produce::FOOD, (int)foodproduced);
         ss << "\n${name} brought in " << (int)foodproduced << " units of food.";
     }
-    if (alchemyproduced > 0)    g_Game->storage().add_to_alchemy((int)alchemyproduced);
-    if (goodsproduced > 0)        g_Game->storage().add_to_goods((int)goodsproduced);
+    produce::store(shift.building(), produce::ALCHEMY, (int)alchemyproduced);
+    produce::store(shift.building(), produce::TOYS, (int)goodsproduced);
 
     // Update Enjoyment
     if (shift.performance() < 50) shift.data().Enjoyment -= 1;
@@ -226,12 +226,13 @@ void cFarmJobMarketer::JobProcessing(sGirl& girl, cGirlShift& shift) const {
             ugirl->farming(shift.uniform(0, 10));                ugirl->brewing(shift.uniform(0, 5));
             ugirl->animalhandling(shift.uniform(0, 10));            ugirl->cooking(shift.uniform(0, 20));
 
-            Umsg << "${name} was purchased by Farm Marketer ${name} in exchange for " << cost << " units of food.\n";
+            Umsg << "${name} was purchased by Farm Marketer " << girl.FullName() << " in exchange for " << cost << " units of food.\n";
             ugirl->AddMessage(Umsg.str(), EImageBaseType::PROFILE, EVENT_DUNGEON);
             ss << "\n \nA merchant from a far off village brought a girl from his village to trade for " << cost << " units of food.\n" << ugirl->FullName() << " has been sent to your dungeon.\n";
 
             g_Game->dungeon().AddGirl(std::move(ugirl), DUNGEON_NEWGIRL);    // Either type of girl goes to the dungeon
             g_Game->storage().add_to_food(-cost);
+            produce::sold(shift.building(), produce::FOOD, cost);
         }
     }
 
@@ -266,12 +267,13 @@ void cFarmJobMarketer::JobProcessing(sGirl& girl, cGirlShift& shift) const {
     //    Money                    //
 
     double gold = 0.0;
-    // start with how many of each she can sell
-    int Sell_HandmadeGoods  = std::min(ForSale_HandmadeGoods,    (int)(shift.performance() / 2.0 * ForSale_HandmadeGoods));
-    int Sell_Beasts         = std::min(ForSale_Beasts,           (int)(shift.performance() / 2.5 * ForSale_Beasts));
-    int Sell_Food           = std::min(ForSale_Food,             (int)(shift.performance() / 2.0 * ForSale_Food));
-    int Sell_Drinks         = std::min(ForSale_Drinks,           (int)(shift.performance() / 2.0 * ForSale_Drinks));
-    int Sell_Alchemy        = std::min(ForSale_Alchemy,          (int)(shift.performance() / 3.0 * ForSale_Alchemy));
+    // Start with how many of each she can sell: a performance of 200 sells all handmade goods, food and drinks in one
+    // shift, beasts need 250 and potions 300. What is left waits for the next shift.
+    int Sell_HandmadeGoods  = std::min(ForSale_HandmadeGoods,    (int)(shift.performance() / 200.0 * ForSale_HandmadeGoods));
+    int Sell_Beasts         = std::min(ForSale_Beasts,           (int)(shift.performance() / 250.0 * ForSale_Beasts));
+    int Sell_Food           = std::min(ForSale_Food,             (int)(shift.performance() / 200.0 * ForSale_Food));
+    int Sell_Drinks         = std::min(ForSale_Drinks,           (int)(shift.performance() / 200.0 * ForSale_Drinks));
+    int Sell_Alchemy        = std::min(ForSale_Alchemy,          (int)(shift.performance() / 300.0 * ForSale_Alchemy));
 
     // for how much
     gold += (pricemultiplier * 1 * Sell_HandmadeGoods);
@@ -286,6 +288,11 @@ void cFarmJobMarketer::JobProcessing(sGirl& girl, cGirlShift& shift) const {
     g_Game->storage().add_to_food(-Sell_Food);
     g_Game->storage().add_to_drinks(-Sell_Drinks);
     g_Game->storage().add_to_alchemy(-Sell_Alchemy);
+    produce::sold(shift.building(), produce::TOYS, Sell_HandmadeGoods);
+    produce::sold(shift.building(), produce::BEASTS, Sell_Beasts);
+    produce::sold(shift.building(), produce::FOOD, Sell_Food);
+    produce::sold(shift.building(), produce::DRINKS, Sell_Drinks);
+    produce::sold(shift.building(), produce::ALCHEMY, Sell_Alchemy);
     // tell the player
     if (gold > 0)    // something was sold
     {
@@ -448,7 +455,7 @@ void cFarmJobShepherd::JobProcessing(sGirl& girl, cGirlShift& shift) const {
     ss << "\n${name}";
     if ((int)beasts > 0)
     {
-        g_Game->storage().add_to_beasts((int)beasts);
+        produce::store(shift.building(), produce::BEASTS, (int)beasts);
         ss << " brought " << (int)beasts << " beasts to work in the brothels";
     }
     if ((int)beasts > 0 && (int)food > 0)
@@ -457,7 +464,7 @@ void cFarmJobShepherd::JobProcessing(sGirl& girl, cGirlShift& shift) const {
     }
     if ((int)food > 0)
     {
-        g_Game->storage().add_to_food((int)food);
+        produce::store(shift.building(), produce::FOOD, (int)food);
         ss << " sent " << (int)food << " units of food worth of animals to slaughter";
     }
     if ((int)beasts <= 0 && (int)food <= 0)
@@ -555,7 +562,7 @@ void cFarmJobRancher::JobProcessing(sGirl& girl, cGirlShift& shift) const {
     ss << "\n${name}";
     if ((int)beasts > 0)
     {
-        g_Game->storage().add_to_beasts((int)beasts);
+        produce::store(shift.building(), produce::BEASTS, (int)beasts);
         ss << " brought " << (int)beasts << " beasts to work in the brothels";
     }
     if ((int)beasts > 0 && (int)food > 0)
@@ -564,7 +571,7 @@ void cFarmJobRancher::JobProcessing(sGirl& girl, cGirlShift& shift) const {
     }
     if ((int)food > 0)
     {
-        g_Game->storage().add_to_food((int)food);
+        produce::store(shift.building(), produce::FOOD, (int)food);
         ss << " sent " << (int)food << " units of food worth of animals to slaughter";
     }
     if ((int)beasts <= 0 && (int)food <= 0)
@@ -716,7 +723,7 @@ void cFarmJobMilker::JobProcessing(sGirl& girl, cGirlShift& shift) const {
     ss << "\n${name}";
     if ((int)drinks > 0)
     {
-        g_Game->storage().add_to_drinks((int)drinks);
+        produce::store(shift.building(), produce::DRINKS, (int)drinks);
         ss << " brought in " << (int)drinks << " units of milk.";
     }
     else { ss << " was unable to collect any milk."; }
@@ -905,7 +912,7 @@ void cFarmJobBeastCapture::JobProcessing(sGirl& girl, cGirlShift& shift) const {
 
     //    Finish the shift            //
 
-    g_Game->storage().add_to_beasts(gain);
+    produce::store(shift.building(), produce::BEASTS, gain);
 
     // Improve girl
     if (tired > 0) girl.tiredness(tired);
@@ -966,7 +973,6 @@ void cFarmJobGetMilked::JobProcessing(sGirl& girl, cGirlShift& shift) const {
     std::stringstream ssextra;
     sImagePreset extraimage = EImageBaseType::NUM_TYPES;
     bool extraEvent = false;
-    bool noAnti = girl.m_UseAntiPreg = false;
 
     int breastsize = girl.breast_size();
 
@@ -975,37 +981,6 @@ void cFarmJobGetMilked::JobProcessing(sGirl& girl, cGirlShift& shift) const {
     if (girl.has_active_trait(traits::SCARCE_LACTATION))                { lactation = (lactation * 6) / 10; }
     if (girl.has_active_trait(traits::ABUNDANT_LACTATION))            { lactation = (lactation * 14) / 10; }
     if (girl.has_active_trait(traits::COW_TITS))                        { lactation = (lactation * 16) / 10; }
-
-
-
-    //test code for auto preg
-    // can get pregnant?
-    if (girl.m_WeeksPreg == 0 && girl.m_PregCooldown == 0 && brothel.num_girls_on_job(JOB_FARMMANGER, false) >= 1 && noAnti && !is_virgin(girl))
-    {
-        sCustomer Cust = g_Game->GetCustomer(brothel);
-        ss << farmmanname <<" noticing that ${name} wasn't pregnant decided to take it upon herself to make sure she got knocked up.\n";
-        if (girl.is_sex_type_allowed(SKILL_BEASTIALITY) && g_Game->storage().beasts() >= 1 && shift.chance(50))
-        {
-            ss << "She sends in one of your beasts to get the job done.";
-            girl.beastiality(2);
-            girl.AddMessage(ss.str(), EImageBaseType::BEAST, shift.is_night_shift() ? EVENT_NIGHTSHIFT : EVENT_DAYSHIFT);
-            if (!girl.calc_insemination(cGirls::GetBeast(), 1.0))
-            {
-                g_Game->push_message(girl.FullName() + " has gotten inseminated", 0);
-            }
-        }
-        else
-        {
-            ss << "She found a random man off the street and offered him the shift.chance to have sex with ${name} for free as long as he cummed inside her. He jumped at the shift.chance for it.";
-            girl.normalsex(2);
-            girl.AddMessage(ss.str(), EImageBaseType::VAGINAL, shift.is_night_shift() ? EVENT_NIGHTSHIFT : EVENT_DAYSHIFT);
-            if (!girl.calc_pregnancy(Cust, 1.0))
-            {
-                g_Game->push_message(girl.FullName() + " has gotten pregnant", 0);
-            }
-        }
-    }
-
 
     //Lets get some scenario...
     // TODO Milk is currently not a valid action!
@@ -1340,7 +1315,7 @@ void cFarmJobGetMilked::JobProcessing(sGirl& girl, cGirlShift& shift) const {
         }
         else //you are good
         {
-            ssextra << " and, right behind her, one of the delivery-boys from the market. He knows he shouldn't be in the production area. As you move closer, "
+            ssextra << " and, right behind her, one of the delivery men from the market. He knows he shouldn't be in the production area. As you move closer, "
                     << "you are shocked to find him taunting and abusing ${name} as he roughly shoves a finger in and out of her asshole. You watch horrified as he "
                     << "starts to take down his pants, clearly readying to rape her. She wriggles and squeals but is so tightly strapped in she is powerless to stop him.\nFurious you "
                     << "grab a heavy, wooden milk-bucket and smash it across his head, knocking him out cold. Your gang drag the unconscious wretch to your dungeon as you write a "
@@ -1349,12 +1324,12 @@ void cFarmJobGetMilked::JobProcessing(sGirl& girl, cGirlShift& shift) const {
             {
                 case 0:
                     ssextra << "The trader sends back 100 gold and a note apologizing, and promising this will never happen again. He says you can do what you like with the "
-                            << "delivery boy, \"But if you ever release the fool, tell him he'll need a new job.\"\n";
+                            << "delivery man, \"But if you ever release the fool, tell him he'll need a new job.\"\n";
                     g_Game->dungeon().AddCust(DUNGEON_CUSTBEATGIRL, 0, false);
                     shift.data().Earnings += 100;
                     break;
                 case 1:
-                    ssextra << "The trader arrives soon after, begging for his son's release. Eventually you agree, adding that if his boy EVER enters your farm again "
+                    ssextra << "The trader arrives soon after, begging for the release of his grown son. Eventually you agree, adding that if his son EVER enters your farm again "
                             << "his balls will be staying here. The trader thanks you repeatedly for your kindness and apologizes to ${name}, giving her 200 extra gold for her... discomfort.\n";
                     shift.data().Earnings += 200;
                     break;

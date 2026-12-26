@@ -120,6 +120,7 @@ static void do_effects(tinyxml2::XMLElement *parent, sInventoryItem *item)
             }
         }
         eff.m_Amount = el->IntAttribute("Amount", eff.m_Amount);
+        eff.m_Chance = std::max(0, std::min(100, el->IntAttribute("Chance", eff.m_Chance)));
         eff.m_Duration = el->IntAttribute("Duration", item->m_Special == 2 ? 20 : 0);
 
         // AskPrice is calculated from her other stats (cGirls::UpdateAskPrice), like traits, items cannot change it
@@ -343,7 +344,6 @@ void cInventory::Equip(sGirl& girl, const sInventoryItem* item, bool force)
     if (pregadd + pregend > 0)    // if the item changes pregnancy
     {
         int badchance = 0;
-        int goodchance = 0;
         bool endpreg = false;
         bool startpreg = false;
         int type = STATUS_PREGNANT;
@@ -451,15 +451,6 @@ void cInventory::Equip(sGirl& girl, const sInventoryItem* item, bool force)
                     if (girl.m_WeeksPreg > girl.get_preg_duration() / 2 && g_Dice.percent(50))    // more than halfway through pregnancy
                     {
                         pregmsg << " and it fed on what the item tried to implant.";
-                        // zzzzzz - Add in the effects
-                        pregmsg << " (not implemented yet).";
-
-                    }
-                    else if (girl.m_WeeksPreg < 3 && g_Dice.percent(g_Game->settings().get_percent(settings::PREG_MULTI_CHANCE).as_percentage()*pregadd * 2))    // fairly new pregnancy
-                    {
-                        pregmsg << " and the new implantation" << (pregadd > 1 ? "s" : "") << " seemed to cause it to multiply instead of create a new pregnancy.";
-                        // zzzzzz - Add in the effects
-                        pregmsg << " (not implemented yet).";
                     }
                     else
                     {
@@ -498,7 +489,6 @@ void cInventory::Equip(sGirl& girl, const sInventoryItem* item, bool force)
 
             }
 #else
-            pregmsg << "(Add AND Remove pregnancy. Details not implemented yet)\n";
             endpreg = true;
             startpreg = true;
             int roll = g_Dice % (pregbyP + pregbyC + pregbyB);
@@ -560,19 +550,12 @@ void cInventory::Equip(sGirl& girl, const sInventoryItem* item, bool force)
         }
         else
         {
-            if (badchance > 0 && goodchance > 0)
+            if (badchance > 0)
             {
-                pregmsg << "\n(not implemented yet: badchance = " << badchance << " : goodchance = " << goodchance << ")";
+                // it makes her sick, but it does not kill her
+                girl.health(-std::min(badchance, std::max(0, girl.health() - 1)));
+                girl.tiredness(badchance);
             }
-            else if (badchance > 0)
-            {
-                pregmsg << "\n(not implemented yet: badchance = " << badchance << ")";
-            }
-            else if (goodchance > 0)
-            {
-                pregmsg << "\n(not implemented yet: goodchance = " << goodchance << ")";
-            }
-
 
             if (pregmsg.str().length() > 0)
             {
@@ -591,6 +574,9 @@ void cInventory::Equip(sGirl& girl, const sInventoryItem* item, bool force)
     bool is_consumed = item->m_Type == sInventoryItem::Food || item->m_Type == sInventoryItem::Makeup;
     for (int i = 0; i < item->m_Effects.size(); i++)
     {
+        // Only what is used up rolls for its effects: what she wears must take back what it gave when she takes it off.
+        // The pregnancies had their roll above.
+        if (is_consumed && !g_Dice.percent(item->m_Effects[i].m_Chance)) continue;
         int affects = item->m_Effects[i].m_Affects;
         int eff_id = item->m_Effects[i].m_EffectID;
         int amount = item->m_Effects[i].m_Amount;

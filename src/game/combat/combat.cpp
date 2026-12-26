@@ -241,8 +241,7 @@ Combatant& Combat::add_combatant(ECombatSide side, std::unique_ptr<Combatant> co
     }
 }
 
-ECombatResult Combat::run(int max_duration) {
-    g_LogFile.info("combat", "Starting Combat");
+void Combat::fight(int max_duration) {
     for(int r = 0; r < max_duration; ++r) {
         m_Narration.str("");
         const bool result = round(r);
@@ -250,6 +249,27 @@ ECombatResult Combat::run(int max_duration) {
         g_LogFile.debug("combat", m_RoundSummaries.back());
         if(!result) break;
     }
+}
+
+ECombatResult Combat::result() const {
+    if(m_Attackers.is_defeated() && !m_Defenders.is_defeated())
+        return ECombatResult::DEFEAT;
+    else if (m_Defenders.is_defeated() && !m_Attackers.is_defeated())
+        return ECombatResult::VICTORY;
+    return ECombatResult::DRAW;
+}
+
+ECombatResult Combat::rehearse(int max_duration) {
+    for(auto* party : {&m_Attackers, &m_Defenders}) {
+        for(auto& member : party->members) member->set_rehearsal();
+    }
+    fight(max_duration);
+    return result();
+}
+
+ECombatResult Combat::run(int max_duration) {
+    g_LogFile.info("combat", "Starting Combat");
+    fight(max_duration);
 
     m_Attackers.finalize();
     m_Defenders.finalize();
@@ -264,12 +284,7 @@ ECombatResult Combat::run(int max_duration) {
     g_LogFile.debug("combat", m_RoundSummaries.back());
 
     g_LogFile.info("combat", "End Combat");
-
-    if(m_Attackers.is_defeated() && !m_Defenders.is_defeated())
-        return ECombatResult::DEFEAT;
-    else if (m_Defenders.is_defeated() && !m_Attackers.is_defeated())
-        return ECombatResult::VICTORY;
-    return ECombatResult::DRAW;
+    return result();
 }
 
 void Combat::add_combatants(ECombatSide side, sGang& gang, int chance) {

@@ -78,6 +78,15 @@ public:
 
     // If first == true, then this is the first for the night and we get full XP, otherwise XP is reduced.
     static void GirlFucks(sGirl* girl, bool Day0Night1, sCustomer* customer, bool group, std::string& message, SKILLS &SexType, bool first);    // does the logic for fucking
+    /// What her skill in the act, her fame, her service and her charm add to the happiness of a customer (a part
+    /// of GirlFucks; the rivals' girls please their customers by it too, see rival_girls::work_week).
+    static int service_happiness(const sGirl& girl, SKILLS act);
+    /// The fame a customer who leaves this happy brings her (0 to 3).
+    static int fame_from_customer(int happiness);
+    /// What a customer teaches her (the end of GirlFucks): the skill of the act, or many skills a little with a
+    /// group, some service, and experience. The first customer of a shift teaches her more. Points above the cap of a
+    /// skill turn into experience (ICharacter::upd_skill).
+    static void customer_teaches(sGirl& girl, SKILLS act, bool first);
 
     // MYR: More functions for attack/defense/agility-style combat.
     static bool GirlInjured(sGirl& girl, unsigned int unModifier, std::function<void(std::string)> handler = {});
@@ -91,6 +100,9 @@ public:
     static void SetSlaveStats(sGirl& girl);
 
     static void EndDayGirls(cBuilding& brothel, sGirl& girl);
+    /// The end of her week wherever she lives (the building of the older call was never used): the customers she
+    /// has served so far make her known, her mana and milk come back, and a skill near its cap may slip.
+    static void EndDayGirls(sGirl& girl);
 
     // updates what she enjoys
     static void UpdateEnjoymentMod(sGirl& girl, int whatSheEnjoys, int amount);                            // `J` added for traits

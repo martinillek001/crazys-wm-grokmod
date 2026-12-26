@@ -207,6 +207,7 @@ struct sTownLotAction {
     std::string key;                ///< the key that does it while the card is open, e.g. "Enter" or "2"
     SDL_Keycode keycode = SDLK_UNKNOWN;
     bool enabled = true;
+    bool careful = false;           ///< Enter alone does not do it (a war)
 };
 
 /// What the map can show over the player's buildings instead of only their names (key V). Stage 6b: or who holds each
@@ -250,6 +251,7 @@ struct sTownLotInfo {
     std::string lock_text;          ///< locked: the short reason on the map, e.g. "Needs 18 more businesses"; stage 3c,
                                     ///< a district: who holds it, under its name
     std::string requirement;        ///< locked: the whole reason, for the card
+    std::string need;               ///< yours: what the building lacks, in one sentence
     std::vector<sTownLotAction> actions;    ///< the first one is done by Enter and a double click
     std::vector<ETownBadge> badges;
     bool active = false;            ///< the building that the other screens show

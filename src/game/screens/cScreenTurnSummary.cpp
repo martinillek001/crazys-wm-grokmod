@@ -257,6 +257,8 @@ EventRating studio_rating_default(const sGirl& g)
         for (int i = 0; i < events.GetNumEvents(); ++i) {
             const CEvent& event = events.GetMessage(i);
             const EEventType type = event.GetEvent();
+            // how a job is calculated is for developers
+            if (type == EVENT_DEBUG && !g_Game->allow_cheats()) continue;
             sPage page = make_page(event, true);
             const bool after_work = previous_type == EVENT_DAYSHIFT || previous_type == EVENT_NIGHTSHIFT ||
                                     previous_type == EVENT_NOWORK;
@@ -298,6 +300,40 @@ EventRating studio_rating_default(const sGirl& g)
             out.pages.push_back(std::move(page));
         }
         order_by_group(out);
+        return out;
+    }
+
+    /// The messages of the week as reports: those with a warning first, then the good news, then the rest.
+    sPages news_pages(const std::vector<IGame::sNews>& news) {
+        sPages out;
+        out.groups = {{"Warnings", "warning"}, {"Good news", "star"}, {"Other news", "info"}};
+        int count[3] = {0, 0, 0};
+        for (const auto& message : news) {
+            sPage page;
+            page.report.text = trimmed(message.text);
+            if (page.report.text.empty()) continue;
+            const bool warning = message.color == (int)COLOR_WARNING || message.color == (int)COLOR_ATTENTION;
+            const bool good = message.color == (int)COLOR_POSITIVE;
+            page.report.tone = warning ? EFeedTone::WARNING : good ? EFeedTone::GOOD : EFeedTone::NEUTRAL;
+            page.report.group = warning ? 0 : good ? 1 : 2;
+            page.report.label = out.groups[page.report.group].label;
+            page.report.icon = out.groups[page.report.group].icon;
+            page.image.BasicImage = EImageBaseType::PROFILE;
+            ++count[page.report.group];
+            out.pages.push_back(std::move(page));
+        }
+        order_by_group(out);
+        // only the groups that have something
+        int next = 0, renumbered[3];
+        std::vector<sFeedGroup> groups;
+        for (int i = 0; i < 3; ++i) {
+            renumbered[i] = next;
+            if (count[i] == 0) continue;
+            groups.push_back(out.groups[i]);
+            ++next;
+        }
+        for (auto& page : out.pages) page.report.group = renumbered[page.report.group];
+        out.groups = std::move(groups);
         return out;
     }
 
@@ -428,7 +464,7 @@ void cScreenTurnSummary::rebuild(bool reset)
     long long customers = 0;
     for (int i = 0; i < num_buildings; ++i) {
         cBuilding& building = buildings.get_building(i);
-        profit += building.m_Finance.total_profit();
+        profit += building.week_profit();
         customers += building.m_TotalCustomers;
 
         // the building's own reports, in one line
@@ -539,12 +575,25 @@ void cScreenTurnSummary::rebuild(bool reset)
         add(std::move(entry), std::move(subject));
     }
 
+    // the messages of the week that need no answer
+    if (!g_Game->week_news().empty()) {
+        sFeedEntry entry;
+        entry.kind = EFeedKind::TOWN;
+        entry.section = town_section;
+        entry.title = "News of the week";
+        entry.can_go = false;
+        entry.key = make_key(7, nullptr, 0);
+        sSubject subject;
+        add_pages(news_pages(g_Game->week_news()), entry, subject.images, subject.fights);
+        add(std::move(entry), std::move(subject));
+    }
+
     // the numbers of the week
     const int attention = (int)std::count_if(entries.begin(), entries.end(), [](const sFeedEntry& e) { return e.important(); });
     std::vector<sFeedStat> stats;
     stats.push_back(sFeedStat{"Building profit", (profit > 0 ? "+" : "") + format_hud_gold(profit),
                               profit > 0 ? GAIN : (profit < 0 ? LOSS : TEXT_100),
-                              "What your buildings earned last week, minus what they cost."});
+                              "What your buildings earned last week, with the goods they made, minus what they cost."});
     stats.push_back(sFeedStat{"Customers", format_hud_gold(customers), TEXT_100,
                               "Customers who came to your buildings last week."});
     stats.push_back(sFeedStat{"Need attention", std::to_string(attention), attention > 0 ? WARN : GAIN,
@@ -635,13 +684,32 @@ void cScreenTurnSummary::on_select(int entry, int report)
     place_widgets();
 }
 
+void cScreenTurnSummary::ShowVisitor(const sGirl* girl)
+{
+    m_ShowsVisitor = girl != nullptr;
+    if (girl) {
+        // on the right, beside the question, which is in the middle of the screen
+        const SDL_Rect row = m_Feed->ButtonRow();
+        if (cImageItem* image = GetImage(m_EventImage_id); image && row.w > 0) {
+            const int w = row.w * 2 / 3, h = std::min(w * 4 / 3, row.y - m_Feed->Area().y - 16);
+            image->SetPosition(row.x + row.w - w, row.y - h - 8, w, h);
+        }
+        PrepareImage(m_EventImage_id, *girl, EImageBaseType::PROFILE);
+        HideWidget(m_EventImage_id, false);
+    } else {
+        // back to the picture of the report
+        m_ImagePlaced = SDL_Rect{0, 0, 0, 0};
+        place_widgets();
+    }
+}
+
 void cScreenTurnSummary::place_widgets()
 {
     if (!m_Feed) return;
     const cTheme& theme = window_manager().GetTheme();
 
     // the picture, loaded at the size of its place
-    if (cImageItem* image = GetImage(m_EventImage_id)) {
+    if (cImageItem* image = m_ShowsVisitor ? nullptr : GetImage(m_EventImage_id)) {
         const SDL_Rect r = m_Feed->ImageRect();
         const bool show = r.w > 0 && r.h > 0 && !m_ImageFile.empty();
         HideWidget(m_EventImage_id, !show);
@@ -773,6 +841,8 @@ void cScreenTurnSummary::Draw(const CGraphics& gfx)
         cTurnSummaryBase::Draw(gfx);
         return;
     }
+    // a question of the week lies above the summary, so process() is not called yet: show the new week behind it
+    if ((int)g_Game->get_weeks_played() != m_Week) rebuild(true);
     place_widgets();
     m_Feed->Draw();
     if (m_Feed->IsFullscreen()) {

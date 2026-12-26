@@ -5,6 +5,764 @@ Velvet Crown builds are converted when they are loaded.
 
 Implemented by Whoremaster (PRs #1-#5).
 
+## The prison auction and breaking out
+The fourth and last stage of the living prison (`Prison.h`), on the prison screen.
+
+* **The auction.** Every eight weeks the town sells the best of six women sentenced to slavery; the game says so a week
+  ahead. The bids begin at 80 % of her price at the market and rise by 10 % of it, at least 50 gold. A rival who has the gold
+  and a free room goes up to 70 to 130 % of her price, a predatory one 20 more and a cautious one 20 less. Each click is a
+  bid: a rival answers at once, or she is yours, with papers. A beaten bid costs nothing. Without you the rivals settle it
+  at the end of the week, and if none wants her, she goes to the slave market. Like every slave from the prison she sells
+  for three quarters of her price, so buying her to sell her never pays.
+* **Breaking out.** Your best gang of at least four men tries to get one of your girls, or the men of a gang, out. The
+  chance is 10 %, half the average of its combat, agility and intelligence and 2 for each man, 10 more in a calm week and
+  15 less in a crackdown, from 10 to 85 %. If it fails, half the gang is locked up, the guard's standing falls by 10, your
+  suspicion rises by 10 and the prisoner sits two weeks longer. If it works, your suspicion rises by 5. Then the guard
+  keeps a double watch for four weeks.
+
+Fixed on the way: a rival's gang or girl who came back from prison could give it more than eight gangs, or more girls than
+it has rooms.
+
+Simulated players, 40 games each, 104 weeks a game, median gold at the end. The differences are within the spread of the
+games:
+
+| player | third stage | now | auctions won |
+|---|---|---|---|
+| cautious | 322 000 | 358 000 | 5.2 of 12.0 |
+| for profit | 1 634 000 | 1 512 000 | 3.8 of 6.8 |
+
+They paid about 1 700 gold for a woman at auction.
+
+**Drug raids.** In those games the guard never locked up a girl of the player's, so there was nobody to break out: one raid
+in ten looked for drugs, and only for a girl who still had some on her, while an addict takes them at once. Now one raid in
+four looks, and it takes an addict too, if she is too dull to hide it. A cruel player with four or five raids in two years
+now loses 0.7 girls to prison in that time, a player with many gangs or one for profit 0.1 (12 games each; before, none in
+24 and 40). A house without addicts and drugs has nothing to fear.
+
+## More to do in the prison
+The third stage of the living prison (`Prison.h`). Four new uses, on the prison screen.
+
+* **Ask what she knows**, for 100 gold, once each. A thief or a brawler knows the target of the heist you plan: a week less
+  of scouting, once for each heist, and not for a target that needs a single week. A rival's girl tells how her house
+  stands: its gold, what it earns a week, the gold below which it would sell its house, its girls and its gangs.
+* **Hire a prisoner** whom nobody owns or waits for, for 30 gold a week. She works on your farm (food) or in your workshop
+  (handmade goods) and makes goods worth 40 gold, half her constitution and her farming or crafting. She takes a room, at
+  most four in a building, and her time in prison goes on. Each week she gets away with a chance of 5 %, or 10 % from a
+  spirit of 60 on: you pay 100 gold and the guard's standing falls by 3.
+* **Recruit brawlers.** One to four men of the town sit there now and then, more often in a crackdown. They cost 40 gold a
+  man and join your gang with the fewest men. The men of a rival cannot be recruited.
+* **The church's shelter.** Pay the fine of a free woman of the town and the church takes her in: its standing rises by 3
+  and your disposition by 2. You do not get her.
+
+The guard's standing changes the fines and the price of the brawlers, and an enemy guard allows none of the four.
+
+Simulated players with a workshop, 40 games each, 104 weeks a game, median gold at the end. The differences are within the
+spread of the games:
+
+| player | second stage | now, using all of it |
+|---|---|---|
+| lawful, no slaves | 122 000 | 102 000 |
+| cautious | 377 000 | 322 000 |
+| for profit | 1 643 000 | 1 634 000 |
+
+In two years the player for profit took on brawlers 28 times and asked a thief 7 times. The lawful one sent 20 women to the
+church, which costs him gold and brings him none.
+
+## Rivals in the prison and rigged trials
+The second stage of the living prison (`Prison.h`).
+
+* **The guard locks up the rivals' people too.** Each week a rival loses a girl to it with a chance of 2 %, or 10 % while
+  it is at war or out for revenge, and with the same chance one of its gangs. A girl sits 3 to 6 weeks, a gang 4, and then
+  they go back. A house of three girls or less loses none, and a girl you are courting is left alone. You cannot inform on
+  a rival, nor keep its people there longer.
+* **A cautious rival** pays the guard for its girl itself, with a chance of 50 % a week; the others let her sit.
+* **Send her back.** Pay 400 gold for a rival's girl, slave or free, and its attitude to you rises by 5. The guard's
+  standing changes that price like a fine.
+* **Make a rival's free woman an offer** as you would a woman from the town. How content she is with the rival counts too,
+  and the pride of its house is 20 points harder to win. The rival takes it like a girl you courted away: its attitude
+  falls by 5, or 15 for the pride of its house, and it wants revenge. Its slaves are not for sale.
+* **Rig a trial.** With a guard that is at least favourable, a bribed judge can sentence a free woman to slavery, and you
+  buy her with papers. The bribe is half of what she is worth at the slave market, at least 300 gold; if it works, you pay
+  her whole price as well. The city hall decides the chance (50 % if neutral, 80 % for an ally at 60) and how much the
+  church hears of it (-8, -5). You grow more evil by 6. If it fails, she goes free, your suspicion rises by 10 and the city
+  hall's standing falls by 5. A rival whose girl it is takes it as an attack (-15). The game asks before you do it.
+* **The rivals buy too.** A slave nobody owns may go to a rival after a week, if she pays off for it. An allied guard tells
+  you of her a week before them.
+* **When a rival falls,** its free women in prison are the town's and its slaves are for sale.
+
+Simulated players who take only prisoners better than their average girl, 104 weeks a game, median gold at the end. The
+differences are within the spread of the games:
+
+| player | games each | first stage | now |
+|---|---|---|---|
+| lawful, no slaves | 130 | 120 000 | 176 000 |
+| cautious | 80 | 350 000 | 325 000 |
+| for profit | 40 | 1 552 000 | 1 497 000 |
+
+In two years the four rivals together lose about 8 girls and 8 to 10 gangs to the guard, pay for 2 or 3 of the girls
+themselves, and buy 4 or 5 slaves in the prison. Five prisoners still sit there on the average.
+
+## A living town prison
+The prison was empty unless you filled it yourself, and buying a girl out cost more than two and a half times the slave
+market's price. Now the guard locks people up every week, for a time (`Prison.h`).
+
+* **Who sits there.** Free women for debts, theft, whoring without a permit or brawling; slaves who are held for their
+  owner, have run away from nobody knows whom, or were sentenced to slavery. At most twelve. The town has calm weeks,
+  normal ones and crackdowns, which the week's messages announce.
+* **Everyone goes back when the time is over:** your girls and gang men to you, free women and slaves with an owner home,
+  slaves nobody owns to the slave market. Nobody is let go at random any more.
+* **Make a free woman an offer.** The button shows the chance and its tooltip the reasons: what she sits for, the fear of
+  you in her district, the church, your disposition, the class of your best house, how happy your girls are, her spirit,
+  dignity and libido, the weeks she still has to sit. If she agrees, you pay her fine and she works off one and a half
+  times as much with her wage and her share of the earnings. Until then no rival can lure her away, but she may run
+  away. Then she stays if her happiness is at least 60. If she refuses, you pay nothing and may ask again in two weeks.
+* **Buy a slave nobody owns** for 80 % of the market's price, with papers. She sells for three quarters of a slave's
+  price everywhere, so buying and selling again never earns anything. A slave with an owner is not for sale.
+* **Your own people.** A girl sits 4 weeks, 12 after a sentence of the court; her release costs 50 gold for each week
+  left, 150 after a sentence. A slave without papers whom the court takes is set free and does not come back.
+* **Raids arrest again.** A dull girl with drugs on her can be locked up, and the drugs are taken away; the search for
+  them never found anyone before. Gang men caught in a raid sit 4 weeks and return to their gang, or come free for 40 gold
+  a man; they used to vanish.
+* **Hand customers over to the guard.** Those in your dungeon who did not pay, beat your girls or spied, unless you tortured
+  them: 50 gold for each, and the guard's standing rises by 2, at most 4 a week.
+* **The guard's standing** changes fines, releases and bail: half as much again for an enemy, who does not let you near
+  other people's prisoners either, down to a quarter less for an ally. The price of a slave stays.
+* **Older saves:** a slave in prison is yours and comes back in four weeks, a free woman is a thief from the town.
+
+Simulated players, 104 weeks a game, median gold at the end. "All" takes every prisoner who may pay off, "the better ones"
+only those who are better than his average girl:
+
+| player | games | before | now, all | now, the better ones | women who agreed (all) | slaves bought: market, prison (all) |
+|---|---|---|---|---|---|---|
+| lawful, no slaves | 40 | 21 000 | 158 000 | 149 000 | 23 | 0, 0 |
+| cautious | 100, 60 for the better ones | 371 000 | 252 000 | 332 000 | 4 | 4, 1 |
+| for profit | 60, 20 for the better ones | 1 519 000 | 1 494 000 | 1 587 000 | 11 | 43, 5 |
+
+Five prisoners sit there on the average if nobody takes them, between none and twelve. The slave market stays the main
+source of slaves. The cautious player has few beds: if he fills them with whoever sits in prison, he earns less. The
+lawful one never finds enough girls otherwise, so even seven more get him going. Half as many free women, a lower chance
+and three times the fine still left him with 76 000 gold, so the numbers stay as they were planned.
+
+## Costs of a big house, a clinic for your girls and jobs that pay
+Martin's answers of 26 December to the questions of the independent analysis.
+
+* **Being big costs something** (N13, `HouseSize.h`). A small house notices nothing of it.
+  * The city taxes the profit above 3 000 gold a week: 10 %, 20 % above 10 000 and 30 % above 30 000. A city hall that
+    is an ally takes 30 % less, an enemy 30 % more.
+  * From a profit of 8 000 a week on, the city hall may ask you to pay for a market hall. That costs as much as ten
+    weeks of the tax, frees you from it for thirteen and makes the city hall friendlier.
+  * A building with more than 10 girls loses 5 % of its income for each shift without a manager.
+  * A rival's theft takes up to a quarter of a week's profit from a rich house (2 000 gold at most before).
+* **The clinic is there for your girls.** Only about 5 townsfolk come in a shift. What the nurses have left of their
+  time goes to your girls in all your buildings, the worst off first (up to +20 health and -20 tiredness a week). Each
+  shift of a doctor is a visit to a sick girl, who may be cured of all but AIDS for 75 gold.
+* **Heists bring half in the first ten weeks**, and the target's text says so.
+* **Save As** in the game's menu: as many saves as you like, each under its own name. The game asks before it replaces
+  one. Enter confirms the box for a text, and its question is no longer cut off.
+* **The bar and the shows pay on their own.** The brothel's barmaid and stripper, and the bar and the shows of the casino,
+  have regulars: they earn at least three quarters of what they can, however few guests come.
+* **Customer service** sells 3 gold of drinks to each guest it looks after. **The city guard** pays for a girl's keep.
+  **The catacombs** hold more gold. **The house cook's** report says what her cooking did to the girls' happiness.
+* **The beast carer is gone from the brothel**; beasts are bred and caught on the farm. In an older save she rests.
+
+Gold a week for each girl, skills of 60, three girls alone in a building:
+
+| job | before | now |
+|---|---|---|
+| barmaid, brothel | -17 | 17 |
+| stripper, brothel | -9 | 57 |
+| singer, pianist, cook, waitress, entertainer | -22 to -29 | 7 to 9 |
+| XXX entertainer, casino stripper | -21, -10 | 32, 47 |
+| city guard (four girls) | -22 | 2 |
+| customer service | -31 | -5 |
+| nurse | 152 | 26 |
+
+Simulated players, 40 games each of 104 weeks, median gold at the end:
+
+| player | before | now | killed over a debt: before | now |
+|---|---|---|---|---|
+| lawful, no slaves | 226 000 | 191 000 | 10 of 40 | 12 of 40 |
+| careful | 306 000 | 344 000 | 3 of 40 | 4 of 40 |
+| for profit | 2 166 000 | 1 499 000 | 0 of 40 | 0 of 40 |
+
+The house for profit is still rich in the second year: it needs something to spend its gold on (`TODO.md`, N16).
+
+## The risk of a fight is shown before, and advertising brings something
+* **City guard: a wound instead of a death.** A guard who is beaten to the ground is left with 5 health, bruised, scarred
+  and fragile for some weeks. Below 30 health the captain sends her home until she heals.
+* **Arena: the risk is shown before you choose** (`FightRisk.h`). The list of jobs and the girl's details show how many
+  fights she wins and how likely the next one kills her, for her health, tiredness, skills and weapon of today. Health
+  matters most: a girl with skills of 60 dies in under 1 fight of 100 when she is healthy and in about 8 with 20 health.
+* **Advertising in a brothel brings richer guests, not more of them.** The whores already bring as many guests as they can
+  take, so more guests were of no use. 100 gold a week make 5 of 100 guests rich instead of poor, 300 gold 10, 2 000
+  gold 17. A casino still gets more guests.
+* **The setup shows what it brought last week:** the rich guests, about how much gold, and how many guests left without a
+  girl or found the price too high. Where no guests come (farm, arena and others) the slider is off.
+* **The player pays the advertising and the empty rooms.** Both were on the building's account, but were never taken from
+  the gold, since the accounts were closed before them.
+* A girl who advertises got 70 gold and you paid it twice. Exhaustion could kill a girl with 5 health or less, although
+  the game wanted to spare her. A job's description is shown without the line breaks of its file.
+
+Four girls for 24 weeks, 10 arenas each before and 30 now, skills of 60 / 90:
+
+| crew | died before | die now |
+|---|---|---|
+| city guard | 6 and 2 of 40 | in a fight nobody; 4 and 3 of 120 because they were unhappy |
+| cage match | 7 and 1 of 40 | 20 and 2 of 120 |
+
+Gold a week more or less than without advertising, its cost included, 40 games each:
+
+| building | 100 gold | 300 gold | 500 gold |
+|---|---|---|---|
+| dive, 8 whores, skills of 60 | +50 | -70 | -220 |
+| dive, 8 whores, skills of 90 | +480 | +740 | +840 |
+| noble salon, 8 whores, skills of 90 | -90 | -160 | -300 |
+| casino, 10 girls, skills of 60 | +70 | -60 | -240 |
+| casino, 10 girls, skills of 90 | +130 | +50 | -140 |
+
+## A woman asks for work at a good house
+* **Every second week, with a chance of 50 %, a woman comes to one of your houses** and you may take her on
+  (`Applicants.h`). She only comes where a woman would want to work: at least two girls work there, their happiness is
+  at least 90 on the average, their accommodation at least Comfortable on the average, and a room is free. It does not
+  matter whether they are free or slaves. Plain rooms are enough, the girls only have to be given that accommodation.
+  She moves in at the level of the others. The building's screen says whether women may ask, and if not, why.
+* **How long the gold lasts:** when you lose gold on the average of the last four weeks and it lasts eight weeks or less,
+  the end of the week says so and names the building that cost the most. From four weeks the office warns too.
+* **Enter in a list of choices** without a marked entry answered with nothing: the events of the town broke off with a
+  script error. Now it marks the first entry, and a second Enter takes it. The list is only as wide as its longest line.
+* **Small notes of customers** (below 20 gold) go to the moneylender without a question, and he pays at least 1 gold for
+  a note, not "0 gold now".
+
+40 whole games of 104 weeks each, medians:
+
+| player | gold after 104 weeks, before | now, with comfortable rooms | games lost before | now |
+|---|---|---|---|---|
+| lawful (buys no slaves) | 16 300 | 210 000 | 12 | 8 |
+| careful | 396 000 | 349 000 | 2 | 3 |
+| for profit | 2 035 000 | 2 087 000 | 0 | 0 |
+
+## The workshop and the farm: goods count, and they can sell by themselves
+* **The profit of a building counts the goods it made** for your store, at what they sell for (`Produce.h`), and the
+  materials, which are paid from your purse. Before, a farm that filled the store showed a loss, and a workshop with a
+  seller showed her sales without the materials. The card in town, the building's screen and the office say how much
+  of it is gold and how much goods. Only the numbers shown change, not your gold.
+* **Automatic sale:** a box in the setup of the workshop and the farm, off at first. What the girls make is sold for
+  the usual price without a seller or a marketer. A seller still sells first and for up to a fifth more, a marketer for
+  up to twice as much. The farm's food, drinks, handmade goods and alchemy items are sold at the end of the week, after
+  the kitchens, the bars and the marketer took theirs; what was in the store before stays, and so do the beasts, which
+  the arena and the brothels need.
+* **A building says what it lacks** (N8), on its card in town and under "Needs your attention": unsold goods, a casino
+  without a dealer, a clinic with nurses but no doctor, a theatre without a play, an actress or a crew, a school without
+  a teacher, an arena without beasts.
+* **The week summary behind an open question** shows the new week, not the old one with 0 entries.
+
+Gold a week, girls with skills of 60, 10 games each:
+
+| crew | automatic sale off: gold | goods | profit shown | on: gold | profit shown |
+|---|---|---|---|---|---|
+| workshop, 3 craftswomen | -2 910 | 4 280 | 1 370 | 1 400 | 1 400 |
+| workshop, 3 and a seller | 1 400 | 550 | 1 950 | 1 940 | 1 940 |
+| workshop, 6 craftswomen | -5 790 | 8 570 | 2 780 | 2 800 | 2 800 |
+| workshop, 6 and 2 sellers | 3 720 | 270 | 3 990 | 3 830 | 3 830 |
+| farm, 6 of all kinds | -4 150 | 5 660 | 1 510 | 1 500 | 1 500 |
+| farm, 5 and a marketer | -3 190 | 4 570 | 1 390 | 1 360 | 1 370 |
+
+## The moneylender wants his interest, not his gold back
+Martin's rule of 26 December. It replaces the 12 weekly installments and the steps after a missed one.
+
+* **A debt has no term.** The moneylender takes 4% interest a week and is content. The player repays when he likes.
+  Interest that he cannot pay is added to the debt; there is no penalty any more.
+* **Up to 10 000 gold (`DEBT_LIMIT`) nothing happens,** however long the debt lasts. Above it the moneylender takes a
+  step each week: a reminder, a second one, the collector, the last chance, the assassin. The steps end as soon as the
+  debt is down to 10 000. The collector takes only what is above the limit.
+* **He lends at most 10 000 gold** (still four times the weekly income, at least 2 000), so a loan alone cannot put the
+  player above the limit.
+* **The player knows it before:** his card in town and his answer to a loan name the limit; from 7 500 gold
+  (`DEBT_WARNING`) a warning comes and the office shows it under "Needs your attention"; the first reminder lists the
+  steps that follow.
+* **Old saves:** what was overdue is a part of the debt, and the steps start anew.
+
+40 games of 104 weeks each, with the same seeds:
+
+| player | killed: 12 installments | killed: interest only | first killed in week: before | after |
+|---|---|---|---|---|
+| lawful, no slaves | 15 of 40 | 12 of 40 | 23 | 37 |
+| careful | 4 of 40 | 2 of 40 | 31 | 49 |
+
+## The bugs of the independent analysis
+The analysis of 25 December listed 40 bugs in its part 5. The section below fixed B1 to B7 and B36; these are the rest.
+
+* **Diseases** (B8, B20, B30). A matron cures a sick girl only with the cure in stock; without it the disease does its
+  harm, where before a matron on duty stopped it for free. A dancer, whom nobody touches, catches nothing, and
+  protection counts for the healthiest girls too (they had a chance of 1% whatever they did). The report of a cure no
+  longer shows the picture of a death.
+* **Milking leaves contraception alone** (B9). The job switched it off for good. The code for a farm manager who makes
+  her cows pregnant could never run and is removed.
+* **The dungeon** (B10, B24). A body that is taken away no longer costs the next prisoner her week. Oral sex
+  there teaches oral sex.
+* **Objectives** (B11, B15, B16, B17). A reward of items gives items and says so (it also gave gold and spoke only of
+  that). A slave girl is a slave. Girls taken by force count for "Kidnap girls". "Launch a successful attack" can come.
+* **"Nothing" is no punishment** (B12). It gave the obedience of a punishment and wiped the refusals.
+* **A save keeps the shop and the last week** (B13, B14): the shelves, the accounts, the reports and the news. Loading
+  a game again brings no other items, and the office shows the last week. Older saves load as before.
+* **Caught stealing** (B18). The gang takes the gold back for the house and she fears you a little more.
+* **Auto Buy of potions** (B19) can be switched on with an empty stock, says what it costs, and the bigger stock that a
+  matron orders is paid for.
+* **Items the code did not find** (B21, B33): Vira Blood, Fishnet Stockings, Gold Pendant, Miko Outfit, Plugsuit and
+  Art Easel. A test checks that every item the code asks for exists.
+* **No notes of the developers** (B22), and the "Debug" reports only with cheats on.
+* **A missing picture leaves its place empty** (B23) instead of closing the screen.
+* **Tattoos** (B25) are not paid when there is no room for them.
+* **Smaller ones** (B26 to B29, B31, B32, B34, B35, B37 to B40): her best skill is her best; day and night; the night
+  shift works with the night's singer and barmaid; a fight in therapy costs the day's progress; an injury that makes her
+  less Tough takes the trait; the test characters are gone; girls cook in their free time; the school shows Charisma
+  instead of a second Beauty; the house names its torturer; the farm's marketer sells as much as her skill allows
+  (all of it at a performance of 200); typos; and Enter on a rival's card does not declare war, the key 1 does.
+
+Left: nine kinds of free time without any text (B34: picnic, quest, casino and others). They wait for the review of all texts (`TODO.md`).
+
+### Measured
+20 games each; "before" is the state of the section below.
+
+| player | week 26: before | after | week 52: before | after | week 104: before | after | killed over a debt: before | after |
+|---|---|---|---|---|---|---|---|---|
+| careful | 4 910 | 2 810 | 35 600 | 24 000 | 378 000 | 378 000 | 1 of 20 | 3 of 20 |
+| lawful, no slaves | 458 | 46 | 2 720 | 1 560 | 40 600 | 20 900 | 6 of 20 | 7 of 20 |
+| few good girls | 9 310 | 9 590 | 98 600 | 98 100 | 447 000 | 403 000 | 0 of 20 | 0 of 20 |
+| many cheap girls | 7 810 | 3 840 | 184 000 | 110 000 | 1 090 000 | 884 000 | 0 of 20 | 0 of 20 |
+| gangs | 19 700 | 13 400 | 158 000 | 197 000 | 683 000 | 780 000 | 0 of 20 | 0 of 20 |
+| cruel | 9 750 | 8 480 | 269 000 | 368 000 | 1 420 000 | 1 580 000 | 0 of 20 | 0 of 20 |
+| for profit, no heists | 10 200 | 11 900 | 244 000 | 267 000 | 1 330 000 | 1 380 000 | 0 of 20 | 0 of 20 |
+| for profit | 19 400 | 16 400 | 481 000 | 348 000 | 2 150 000 | 2 010 000 | 0 of 20 | 0 of 20 |
+
+Diseases that cost something make the first year a little harder.
+
+## The best proposals of the independent analysis
+The analysis of 25 December ended with the ten proposals that give the most for their work. Martin asked for the best
+of them on 26 December. Eight of the ten are here, and N9 (the casino) from outside the ten. Two are left in `TODO.md`:
+N8, the game says what a building lacks, and N13, costs that grow with the size of the business, which changes an
+earlier decision and waits for his word.
+
+* **Everyone is an adult** (N1). Texts that spoke of boys, kids and the like now speak of men, women and beggars, and
+  the one girl template with an age under 18 starts at 18. Two tests watch the ages and the phrases in the data.
+* **Continue loads the newest save** (N2), the player's own or the automatic one, and the main menu says which one it
+  is. A new game does not take the file of an older game with the same name.
+* **A save is checked** (N2). It is written to a file beside the old one and replaces it only when it is whole; if
+  that fails the game says "The game was NOT saved". Before, a full disk could destroy the last good save.
+* **Items keep their word** (N3). The `Chance` of an effect was never read, so every philtre did everything it could.
+  It is rolled now for items that are used up. An item that ends a pregnancy makes a girl who is not
+  pregnant sick, as its text says.
+* **An escort's skill decides the date** (N4). Preparing for the date uses her skills, and a better date pays more.
+* **A bath and a swim do not kill** (N6). A tired girl could die in her free time; now she is hurt at worst.
+* **A debt has a consequence** (N14). This changes a rule: gold below zero used to cost nothing. In the first 8 weeks
+  of a game (`SHORTFALL_GRACE_WEEKS`) the town waits. After them the moneylender pays what is missing and wants
+  interest for it, see the next section. He collects after the week's income is in; before, a player with no gold
+  missed a payment that the same week had earned.
+* **The clinic has a limited number of patients** (N7): a third of the guests its district can send, 15 more for each
+  doctor up to four, and some for fame. More nurses share the same patients. The building's report says how many came.
+* **The support jobs of the casino earn** (N9). Cooks, waitresses, pianists, singers, entertainers and strippers bring
+  in gold through the tables they serve, up to three tables (`MAX_TABLES`); without dealers they bring nothing.
+* **Fewer messages** (N10). What happens during the week is gathered under "News of the week" in the summary instead of
+  one box after another. A talk with a girl shows what it changed ("Obedience +3"). Girls sent to rest because they are
+  exhausted are one line per building.
+
+### Measured
+Simulated players, 20 games each of 104 weeks, median gold; "need attention" is the median number of such entries
+a week from week 50.
+
+| player | week 26: before | after | week 52: before | after | week 104: before | after | killed over a debt | need attention: before | after |
+|---|---|---|---|---|---|---|---|---|---|
+| does nothing | 3 500 | 3 500 | 3 000 | 3 000 | 2 000 | 2 000 | 0 | 0 | 0 |
+| careful | 5 240 | 4 910 | 28 300 | 35 600 | 408 000 | 378 000 | 1 of 20 | 7 | 3 |
+| lawful, no slaves | 407 | 458 | 2 870 | 2 720 | 15 000 | 40 600 | 6 of 20 | 6 | 2.5 |
+| few good girls | 8 480 | 9 310 | 74 800 | 98 600 | 386 000 | 447 000 | 0 | 4 | 1 |
+| many cheap girls | 6 650 | 7 810 | 130 000 | 184 000 | 812 000 | 1 090 000 | 0 | 15 | 5 |
+| gangs | 11 600 | 19 700 | 151 000 | 158 000 | 734 000 | 683 000 | 0 | 15 | 8 |
+| cruel | 11 100 | 9 750 | 277 000 | 269 000 | 1 380 000 | 1 420 000 | 0 | 15 | 8 |
+| for profit, no heists | 9 070 | 10 200 | 243 000 | 244 000 | 1 190 000 | 1 330 000 | 0 | 15 | 7 |
+| for profit | 14 900 | 19 400 | 324 000 | 481 000 | 1 970 000 | 2 150 000 | 0 | 28 | 12 |
+
+The lawful player of the simulation never cuts its spending when it is in debt, which is what kills it. The player for
+profit is still very rich in the second year; that is what the tenth proposal is about.
+
+A casino with three dealers, seven support jobs and a manager earns 2 226 a week (372 before). Eight nurses without a
+doctor earn 48 each (594 before), one alone 496 (658).
+
+## Three bugs the study of the rivals' girls found
+The study of 25 December listed seven bugs (its part 8). Three went with the new rules (the share set to nothing for
+an offer, the offer that cost nothing when refused, the rival in retreat that sold at war). These three are fixed
+here; the fourth that is left, the power of a rival that hardly sets the strength of its gangs, is in `TODO.md`.
+
+* **A rival buys the same girl back only once** (bug 3). A cautious rival offers gold for a girl the player took
+  from it. Before, a girl sold back was forgotten, so his gang could take her again and he could sell her back again
+  (the study's player who sold the girls back had 14 buybacks in a game). Now the rival remembers the girls it paid
+  for. If his men take
+  one of them again, its attitude falls and it wants revenge as for any girl, but it does not ask for her. The offer
+  says so ("If you sell her, it will not buy her a second time."), and so does the question of the Gang button for
+  such a girl ("It bought her back from you once: it will not offer gold for her again."). A save keeps the list
+  (`cRival::m_BoughtBack`); an older save loads with none.
+* **A game without a window can be told how to answer a choice** (bug 6). Tests and measurements run the game without
+  a window, and it took the first option of every choice box of a script, so a rival's offer to buy a girl back was
+  always taken. `scripting::set_headless_chooser` sets how such a game answers, and `scripting::cHeadlessPick`
+  picks an option by its label while it lives ("Keep her"). Without either the first option is picked, as before.
+  This changes nothing for the player.
+* **A comment at the wrong field** (bug 7): "the week of its last offer to buy one back" stood at
+  `cRival::m_ChurchGiftWeek` and belongs to `m_BuybackWeek`.
+
+## The keys H and J on a girl's screen
+* H and J move the share of her earnings that the house takes by one point down and up, and stop at 0 % and 100 %
+  (and at the share promised to a girl the player courted). Before, H set it to 0 % and J to 1 %, whatever it was:
+  the keys passed -1 and 1 where the share itself was expected. The slider still moves it by ten.
+
+## The price of a rival's house counts its girls
+Martin's decision after the study of how the player gets girls from the rivals (25 December). A rival in trouble, or
+a tributary, sells its house for half its value, and its slaves and the free girls who are content there stay and work
+for the player. Before, they came with the house for nothing. Since the girls of the rivals get better by their work,
+that had become the cheapest way to them by far: after two years a noble salon cost 37 800 gold and came with 31
+girls worth 98 000 on the market, the three that are the pride of the house among them.
+
+* **The girls who stay cost half their market price**, on top of the house. A free girl who is not content and would
+  leave is not paid for; a slave belongs to the house and is paid for, however she feels.
+* **The price follows the girls.** It is counted anew whenever the player looks: a rival with no gold left loses a
+  tenth of its girls each week, so its house gets cheaper, and the house of a tributary gets dearer as its girls get
+  better.
+* **He sees what the price is made of.** The card of the house on the town map shows the price, what of it is for the
+  house and what for the girls who stay ("15 girls stay: 7,632 gold"). The news of a rival in trouble and the report
+  of the purchase say the same ("... for 28632 gold (21000 for the house and 7632 for its 15 girls who stay, half
+  their market price)").
+* **A courtship ends with the house.** If the player buys or storms the house of a rival while he courts one of its
+  girls, the report says what became of her and of his gifts: she stays with the house if she is content there (and
+  is paid for like the others, with no promise of a share), she leaves with the others if not, and she runs with the
+  free girls when his gang storms it.
+* Storming a house stays as it was: the slaves are the gang's loot and the free girls scatter.
+* In the code: `takeover::house_price`, `girls_price`, `buyout_price`, `price_parts`, `GIRLS_PRICE_PERCENT`
+  (`Takeover.h`).
+
+### Measured
+The houses of the rivals in 12 games, as they stand after one and after two years (`POACH takeover` of the study's
+simulator; none of them is in trouble then, so these are the prices a tributary would ask). After two years all but
+one of the 48 houses are noble salons.
+
+| | houses | girls who stay | the house | the girls, half their market price | the price | for each girl: before | now | on the market |
+|---|---|---|---|---|---|---|---|---|
+| dive, after one year | 7 | 20.4 | 13 600 | 17 500 | 31 100 | 690 | 1 530 | 1 680 |
+| townhouse, after one year | 16 | 26.9 | 20 400 | 24 300 | 44 700 | 770 | 1 680 | 1 810 |
+| noble salon, after one year | 25 | 29.3 | 39 700 | 32 600 | 72 300 | 1 400 | 2 530 | 2 250 |
+| noble salon, after two years | 47 | 31.0 | 37 800 | 49 100 | 87 000 | 1 250 | 2 830 | 3 160 |
+
+A house with its girls costs 1.8 to 2.3 times what it did. The player now pays about the market price for each girl
+(0.9 to 1.1 of it) and has the house with them; before he paid 40 to 60 % of it. It is still cheaper
+than buying the girls one by one from the rival (twice the market price and more) and it still brings the pride of
+the house, but a house is for sale only when its rival is in trouble or his tributary. Not measured in whole games:
+the simulated player buys no houses.
+
+## Courting a free girl of a rival
+Martin's decision after the study of how the player gets girls from the rivals (25 December): a courtship of several
+weeks, in which the rival can outbid the player. Before, the player named a sum, a roll of the dice decided at once,
+and a girl who said no cost him nothing: he asked again the next week. The chance read the share of the earnings he
+takes from his free girls at that moment, so he could set it to nothing for the offer and back afterwards. A player
+took 13.8 girls in two years this way, 7.2 of them the pride of a house, for 0.95 of their market price, with 41
+offers. With the rules below the dice are gone, the pride of a house costs about twice its market price, and what he
+promises a girl holds.
+
+* **She says what she asks before he begins.** The screen of the rival's girls says for every free girl how much gold
+  she asks to come. It is the gold that brings her leaning to 50: 60, less her happiness, plus what the rival takes
+  of her earnings, less what the player takes, plus 40 points for gold as high as her market price, less 20 for the
+  pride of the house (its three best girls of grade C or better). Her happiness and the rival's share are taken as
+  they will be after the three weeks, so the price holds to the end: nothing is rolled, and loading a save changes
+  nothing.
+* **Three weekly gifts.** The Court button (before: Offer) begins the courtship. The gold is given in three equal
+  gifts at the ends of the next three weeks, and then she comes. A gift he has no gold for is skipped, and the next
+  one makes up for it. If she has not all she asked for after the third week, she stays and the gifts are lost.
+* **The rival fights for the pride of its house.** At the end of the first week it leaves her 15 points more of her
+  earnings (it takes 45 % instead of 60 %), which also makes her happier. The price she named had that counted in, and
+  the screen says so. A rival in trouble does not answer, nor one that takes the least it can (30 %) already.
+* **One girl of a house at a time.** He can court a girl of each rival at once, but not two of the same house.
+* **The share is a promise.** The share of her earnings he takes when he begins is part of the offer: a lower share
+  means less gold, 2.5 % of her market price for each point. For 26 weeks after she came he cannot take more than
+  that: the slider on her screen goes back to it, with a mark at the promise and "House: 30%, promised 50%" above
+  it. The promise ends if she goes to a rival.
+* **The rival's attitude** falls by 5 when she comes, by 15 for the pride of its house, twice that with a vengeful
+  rival, and it wants revenge as before: its gangs come for his slaves. A courtship that fails, or one he gives up
+  after the first week, costs 3 points and his gifts, and the rival leaves her 10 points more of her earnings to keep
+  her (unless it answered already). Giving her up before the first week is over costs nothing.
+* **What else ends it.** If she is no longer a free girl of the house (the rival sent her away, or he bought her or
+  took her meanwhile), the courtship is over and the gifts are lost. If none of his buildings has a free room when she
+  would come, she waits a week, and asks nothing for it.
+* **He sees it.** Under the picture: "She leaves The Honey Pot for 994 gold, given in 3 weekly gifts: you take 60% of
+  her earnings, Sparse Clan takes 60%. Its attitude falls by 5." The question of the Court button says it again, with
+  what happens if she gets less and with the promise. The report of each week says what was given, what the rival did
+  and when she comes. For the girl he courts the button gives her up.
+* A save from before loads: no courtship is running. The week of the last offer is no longer kept.
+* In the code: `poaching::leaning`, `gold_for`, `answers`, `court_end`, `COURT_WEEKS`, `COURT_PRIDE`, `COURT_ANSWER`,
+  `PROMISE_WEEKS`, `POACHED_PRIDE` (`Poaching.h`), `cRivalManager::court`, `court_asks`, `court_text`,
+  `give_up_courting`, `court_week`, `cRival::m_CourtGirl` and the fields beside it, `sGirl::promise_house`,
+  `house_promised`. `offer_chance` and `make_offer` are gone.
+
+### What she asks
+In market prices of the girl, when the player takes 60 % of her earnings, as the rival does, and she is as happy as
+her house makes her (`rival courting: the numbers`):
+
+| the house of the rival | a girl | the pride of the house | the pride of a rival in trouble |
+|---|---|---|---|
+| dive | 0.75 | 1.8 | 1.25 |
+| townhouse | 1.125 | 2.175 | 1.625 |
+| noble salon | 1.5 | 2.55 | 2.0 |
+
+A player who takes 40 % of her earnings pays half a market price less, and is held to it for 26 weeks.
+
+### Measured
+The player, whole games of two years each, median gold against a player who leaves the rivals alone and keeps as
+many gangs. He courts the best girl he may at each rival, one after another, always takes 60 % of her earnings, has
+gangs of guards of skill 55, and sends gifts when a rival turns hostile.
+
+| | games | girls who came | of them the pride of a house | paid, in market prices | slaves taken from him in revenge | gold after two years |
+|---|---|---|---|---|---|---|
+| before these rules: leaves the rivals alone | 48 | | | | | 1.89 million |
+| before these rules: an offer a week, one gang of guards | 48 | 13.8 | 7.2 | 0.95 | 8.9 | 1.63 million, 86 % |
+| leaves the rivals alone | 96 | | | | | 1.86 million |
+| courts girls of grade A, one gang of guards | 48 | 4.4 | 2.5 | 1.87 | 4.1 | 1.76 million, 95 % |
+| courts girls of grade B or better, one gang of guards | 48 | 19.8 | 3.5 | 1.49 | 24.8 | 1.49 million, 80 % |
+| the same, two gangs of guards | 48 | 12.7 | 3.3 | 1.52 | 3.5 | 1.72 million, 92 % |
+| courts every girl of grade C or better, one gang of guards | 96 | 41.8 | 3.5 | 1.36 | 58.3 | 0.77 million, 41 % |
+| the same, two gangs of guards | 48 | 27.9 | 3.1 | 1.37 | 7.4 | 1.49 million, 79 % |
+
+The study measured a first model of a courtship, in a copy of the rules outside the game, at 13.3 girls, 4.4 of them
+the pride of a house, 2.1 market prices and 83 % of the gold. A girl now costs more than she is worth on the market,
+and the better she is the more: no player comes out with more gold than the one who leaves the rivals alone. What he
+gets is girls of grade B and A, which the market seldom has, and half as many of the pride of a house as before, at
+twice the price. A rival he took a girl from is out for revenge for four weeks, so a player who courts without a
+pause has all four rivals after his slaves all the time. One gang of guards does not hold that: after a few fights it
+is short of men and away recruiting, and more than four of five slaves are taken in weeks when nobody guards. With a
+second gang of guards he loses a slave for every four girls who come. He also courts fewer girls then, because his
+rooms stay full. Of a hundred courtships begun, one to three end without the girl: the rival sent her away meanwhile,
+or he had no gold for the gifts. Not measured: a player who takes a lower share to pay less gold. Two runs of the
+same games differ by 2 to 3 % of the gold.
+
+## Kidnapping a girl of a rival
+Martin's decision after the study of how the player gets girls from the rivals (25 December): guards, an alarm after
+a break-in, and a player who keeps a girl his men took makes an enemy. Before, one gang of guards stood before any
+girl of a rival, a beaten gang tried again every week by itself, and a girl taken cost the player 6 points of the
+rival's attitude: a player with a gang of skill 55 took 30 girls in two years, all of them from the three best of a
+house. With the rules below he takes 6.
+
+* **Guards.** Two gangs of guards stand before a girl of a rival, three before the pride of its house (its three best
+  girls, if they are of grade C or better: the same girls that cost twice as much to buy). The player's gang must beat
+  them all in one week, one after another.
+* **The alarm.** A break-in puts the house on its guard for 8 weeks, whether the gang took the girl or not: one more
+  guard stands before every girl, two more after two break-ins. So at most five guards stand before the pride of a
+  house.
+* **A beaten gang comes home** and goes back to guarding (before: it tried again each week until the player called
+  it off). The player sends it again himself, and sees how many guards wait for it.
+* **A girl taken costs the player 10 points of the rival's attitude, 25 for the pride of its house**, twice that with
+  a vengeful rival (before: 6, and 12 with a vengeful one). A break-in that fails costs no attitude. The rest stays:
+  the rival wants revenge, and the town guard counts a kidnapping.
+* **Keeping a girl his men took costs 30 points.** A cautious rival still asks to buy a lost girl back at her market
+  price. If the player keeps a girl who came to him by herself, the rival's attitude falls by 5, as before. If he
+  keeps a girl his gang took by force, it falls by 30: with the 10 or 25 points of the break-in the rival is hostile.
+  The question says which of the two it is.
+* **The player sees it before he sends a gang.** The question of the Gang button says how many guards stand before
+  the girl and why ("5 guards stand before her: 2 for any girl, 1 more for the pride of its house, 2 more for 6 weeks,
+  for the house is on its guard. Taking her costs you 25 of its attitude."). The report of the week says how many
+  guards the gang beat and how many stand before her now.
+* On the screen of a rival's girls the girl the player looked at stays selected after a question (before, the list
+  went back to its first girl, also after Cancel).
+* A save from before loads: no house is on its guard, and a girl lost before is asked back at the old 5 points.
+* In the code: `poaching::guards`, `alarm`, `capture_attitude`, `guards_text`, `KEPT_CAPTIVE` (`Poaching.h`),
+  `cRivalManager::break_in`, `cRival::m_RaidWeeks`, `m_TakenGirls`, `cMissionCaptureRivalGirl`.
+
+### Measured
+The player, whole games of two years each, median gold against a player who leaves the rivals alone. The kidnapper
+trains one gang to the skill of the table and then sends it for the best girl it can reach, week after week, and sends
+gifts when a rival turns hostile. He does not spare a rival's attitude: a player who does takes fewer girls.
+
+| | games | break-ins | girls taken, all the pride of a house | asked back | gold after two years |
+|---|---|---|---|---|---|
+| before these rules: leaves the rivals alone | 48 | | | | 1.83 million |
+| before these rules: gang of skill 55, keeps the girls | 48 | 33.9 | 30.4 | 8.5 | 1.77 million, 97 % |
+| before these rules: sells them back when asked | 48 | 37.9 | 25.4 | 10.2 | 1.71 million, 93 % |
+| leaves the rivals alone | 96 | | | | 1.88 million |
+| gang of skill 55, keeps the girls | 96 | 44.8 | 6.3 | 2.1 | 1.80 million, 96 % |
+| gang of skill 55, sells them back when asked | 96 | 46.4 | 4.1 | 2.2 | 1.75 million, 93 % |
+| gang of skill 75, keeps the girls | 48 | 28.6 | 14.1 | 3.9 | 1.70 million, 90 % |
+| gang of skill 95, keeps the girls | 48 | 2.5 | 2.0 | 0.4 | 1.85 million, 98 % |
+
+The study measured its own proposal, in a copy of the rules outside the game, at 6.9 girls and 95 % for the player
+who keeps the girls, and 4.8 girls and 95 % for the one who sells them back. Of the 6.3 girls 2.9 are of grade B and
+3.3 of grade A. A gang of skill 75 takes more, and the player pays for it: his rivals are hostile in 59 of their 416
+weeks (30 with skill 55), their gangs come for revenge twice as often, and he ends with a tenth less gold. Training a
+gang to 95 takes most of the two years. Two runs of the same games differ by 2 to 3 % of the gold: the player who
+leaves the rivals alone is the same in both halves of the table.
+
+How often a gang of 15 men gets through, 1000 break-ins for each number (`rival kidnapping measurement`):
+
+| skill of the gang | 2 guards | 3 guards | 4 guards | 5 guards |
+|---|---|---|---|---|
+| 40 | 44 % | 29 % | 18 % | 11 % |
+| 55 | 67 % | 56 % | 43 % | 37 % |
+| 70 | 87 % | 80 % | 72 % | 70 % |
+| 85 | 95 % | 92 % | 88 % | 87 % |
+| 100 | 97 % | 96 % | 94 % | 93 % |
+
+These are the guards of a rival of power 30. Against a rival of power 60 a gang of skill 55 gets through 3 guards in
+32 % of the break-ins and through 5 in 15 %, a gang of skill 85 in 82 % and 71 %. A gang that wins loses less than one
+man. The guards stop a middling gang; a trained one they slow down, and what holds it back is the rival's attitude.
+
+## Buying a girl from a rival
+Martin's decisions after the study of how the player gets girls from the rivals (25 December): the rules of a
+purchase, and a slower pace for the rivals' girls. Before, a rival sold any slave for one and a half times her market
+price, as many as the player could pay for, so he bought its best girls. With the rules below a player who buys from
+the rivals gets about 14 girls in two years and ends with no more gold than one who leaves them alone.
+
+* **The price** is her market price
+  * times 2; times 1.5 from a rival whose attitude is Favourable or better, and from an ally (before: 1.5 and 1.2);
+  * times 1.5 for a girl of grade B, times 2 for grade A and times 3 for grade S and better (her grade as a whore);
+  * times 2 for **the pride of the house**: its three best girls, if they are of grade C or better. An ally asks no
+    more for its pride, and neither does a rival in trouble.
+
+  So a plain girl costs twice her market price, a girl of grade A four times, and the best girl of a house, of grade A,
+  eight times.
+* **A rival sells the player one girl in 26 weeks.** Each rival counts for itself. In the pause the list still shows
+  what it would ask for each slave, so the player can plan.
+* **A house keeps half of its rooms taken**: a rival sells no girl if fewer than half of its rooms would be taken
+  after the sale. A rival in trouble sells all the same. A new rival has too few girls to sell for its first weeks.
+* **A purchase costs the player its attitude**: 5 points (before: 2), 10 for the pride of the house, 8 for a girl a
+  rival in trouble had to sell. A hostile rival sells nothing, as before.
+* **A rival in retreat sells like any other** (before: at the market price, even at war and when hostile). It still
+  sells its weakest slave to the slave market when it runs short of gold.
+* **The screen of a rival's girls says how the price comes about** ("... asks 7200 gold for her: the market price of
+  1200 x 2 x 1.5 (grade B) x 2 (pride of its house). Its attitude falls by 10.") and why a rival does not sell: she is
+  free, the war, its hostility and what mends it, the house that is not half full with the number of girls it sells
+  from, or the weeks until the next sale.
+* **Gifts stay as they were**: 5 points of its attitude for 500 gold, one a week. The study proposed that each gift
+  of the last 13 weeks halves the next one. With one sale in 26 weeks that hardly changed buying (the careful buyer
+  of the table below bought 13.6 girls instead of 13.5 and ended with 96 % of the gold instead of 100 %; two runs of
+  the same games differ by 2 %), and gifts alone would no longer have made a rival Favourable: against the weekly
+  drift they would have raised its attitude to 16 at most, and an alliance asks for 20.
+* **The rivals' girls get better more slowly.** Of the customers a rival's girl can take, two of ten come to her
+  (before: six of ten). With six a girl of a rival kept the pace of a girl of the player, and after two years two
+  thirds of the rivals' girls were of grade A: a full house of a rival keeps its girls, the player keeps buying new
+  ones. With two the houses of the rivals are as good as the player's after two years. The other rules of their work
+  stay.
+* A save from before loads: its rivals have sold the player no girl yet.
+* In the code: `poaching::sale_price`, `asking_price`, `is_pride`, `why_not_sell`, `sale_attitude`, `price_text`
+  (`Poaching.h`), `cRival::m_SoldWeek`, `rival_girls::CUSTOMERS_PERCENT`.
+
+### Measured
+The player, 96 games of two years each, median gold. The careful buyer buys a girl only if she pays for herself in
+half a year and keeps the rival from turning hostile; the naive one buys the best girl a rival sells; the third sends
+gifts until a rival is Favourable and buys at a friend's price.
+
+| | girls bought from rivals | of them the pride of a house | price, times the market price | gold after two years |
+|---|---|---|---|---|
+| leaves the rivals alone | | | | 1.83 million |
+| buys carefully | 13.5 | 3.4 | 3.6 | 1.82 million, 100 % |
+| buys the best | 14.1 | 10.8 | 6.2 | 1.66 million, 91 % |
+| buys as a friend (59 000 gold of gifts) | 13.8 | 6.0 | 3.3 | 1.70 million, 93 % |
+
+Before these rules, on the game of the section below, the careful buyer bought 80.5 girls and ended with 118 %. The
+study had measured 14.3 girls and 97 % for these rules.
+
+One girl of a rival's dive at the slower pace, the mean of 60 (the test `rival girls' work measurement`; the pace of
+six of ten customers in brackets).
+
+| week | 0 | 10 | 26 | 52 | 104 |
+|---|---|---|---|---|---|
+| performance as a whore | 92 | 101 (113) | 114 (138) | 132 (169) | 160 (199) |
+| the mean of her ten sex skills | 17 | 22 (30) | 31 (47) | 42 (66) | 60 (90) |
+| level | 0 | 0.7 (1.9) | 1.8 (3.9) | 3.2 (6.3) | 5.2 (9.4) |
+| fame | 0 | 16 (58) | 49 (100) | 95 (100) | 100 (100) |
+| market price | 845 | 1 181 (1 536) | 1 762 (2 422) | 2 741 (3 719) | 4 137 (5 892) |
+| customers a week | | 1.6 (5.2) | 1.8 (6.2) | 2.1 (6.8) | 2.3 (7.0) |
+
+The four rivals of a new game over two years, the mean of 8 games in which the player leaves them alone (the pace of
+six of ten customers in brackets).
+
+| week | 0 | 13 | 26 | 52 | 104 |
+|---|---|---|---|---|---|
+| girls of a rival | 8.2 | 14.1 (14.0) | 20.1 (21.0) | 27.9 (28.2) | 30.4 (31.3) |
+| of them grade C, % | 52 | 60 (64) | 64 (52) | 65 (25) | 21 (6) |
+| grade B, % | 4 | 9 (20) | 14 (32) | 28 (52) | 59 (24) |
+| grade A, % | 0 | 0 (1) | 0 (5) | 3 (22) | 20 (68) |
+| market price of a girl | 903 | 1 251 (1 575) | 1 518 (1 990) | 2 118 (2 866) | 3 216 (4 601) |
+| its girls earn a week, above their rooms | 145 | 427 (521) | 709 (916) | 1 369 (1 958) | 2 203 (3 276) |
+| its gold | 15 250 | 14 400 (15 200) | 17 100 (19 800) | 20 600 (28 400) | 24 500 (32 900) |
+
+After two years the mean grade of a rival's girl is 3.98 and of a girl of the player 3.94 (on the scale E 1, D 2, C 3,
+B 4, A 5, S 6): the player has 38 % of grade C, 32 % of B, 26 % of A and 3 % of S. No rival was in trouble at any of
+these weeks; in the 96 games of the player who leaves them alone a rival was in trouble in 3 of the 416 weeks the four
+rivals have in two years (before the study: 1).
+
+The pace was chosen from five, by the mean grade of a rival's girl after two years: six of ten customers 4.69, four
+4.49, three 4.17, two 3.96, three of twenty 3.77.
+
+## The rivals' girls work and get better
+Martin's decisions after the study of how the player gets girls from the rivals (25 December). This is the part about
+the rivals' houses; the prices and the other rules of taking a girl from a rival come after it.
+
+* **A rival's girl has a job**: the whore of its brothel. Each week she works its two shifts by the rules of the
+  player's whore. Of the customers she can take, six of ten come to her: as many as the player's whores had in the
+  games of the study (two of ten since the section above). A customer asks for an act by the odds of the player's customers and teaches her what he teaches
+  a girl of the player: the skill of the act, some service and experience. How happy he leaves makes her known. Each
+  shift she practises the act she did most, her constitution and her confidence, and the job may give her its traits.
+  Her experience brings her levels, the work becomes a habit (her obedience), and a skill near its cap may slip. A
+  virgin does not stay one.
+* **So the rivals' houses get better, and their girls dearer.** A girl of a dive goes from grade D to grade A in two
+  years, and the market pays seven times as much for her (at the slower pace of the section above: to grade B, and
+  five times as much). Before, a rival's girl never changed.
+* **Left out** of her week: her health, her tiredness and her mood, pregnancy, diseases, and the customers' money. What
+  she earns the rival is still the formula of stage 5b, with her performance of the week.
+* **A new rival starts with half the girls**: 6 in a dive, 9 in a townhouse and 12 in a salon (before: 12, 18 and 25).
+  Its rooms stay, and it fills them within a year, with the girls it buys at the slave market and the ones its gangs
+  bring. A save keeps the girls its rivals have; they start to work in its first week.
+* **Buying from a rival** kept its rules here (a slave for 150 % of her market price), and the rivals had better
+  girls to sell. So a player who bought from them bought more: see the last table. The section above has the new
+  prices.
+* In the code: `rival_girls::work_week`. The rules it shares with the player's girls moved out of their places without a
+  change (`cGirls::customer_teaches`, `service_happiness`, `fame_from_customer`, `EndDayGirls` for a girl without a
+  building, `sCustomer::wishes`, `cJobGains::gain_traits` for a girl without a shift).
+* The test of the school has dice of its own: what five students learn in a week fell below its bound by chance, in 7
+  of 300 weeks, whenever the tests before it changed.
+
+### Measured
+These tables are of the pace of six of ten customers; the section above has the slower pace of today.
+
+One girl of a rival's dive, the mean of 60 (the test `rival girls' work measurement`). The girls of the player in the
+games of the study, bought in the first ten weeks, are in brackets.
+
+| week | 0 | 10 | 26 | 52 | 104 |
+|---|---|---|---|---|---|
+| performance as a whore | 92 | 113 (117) | 138 (139) | 169 (175) | 199 (203) |
+| the mean of her ten sex skills | 17 | 30 (25) | 47 (37) | 66 (61) | 90 (86) |
+| level | 0 | 1.9 (0.6) | 3.9 (2.7) | 6.3 (5.4) | 9.4 (8.6) |
+| fame | 0 | 58 (20) | 100 (89) | 100 (100) | 100 (100) |
+| obedience | 27 | 39 | 53 | 67 | 81 |
+| market price | 845 | 1 536 (1 370) | 2 422 (2 780) | 3 719 (4 770) | 5 892 (6 650) |
+| customers a week | | 5.2 (5) | 6.2 | 6.8 (7) | 7.0 (7) |
+
+The four rivals of a new game over two years, the mean of 8 games in which the player leaves them alone (before the
+change in brackets).
+
+| week | 0 | 13 | 26 | 52 | 104 |
+|---|---|---|---|---|---|
+| girls of a rival | 8.2 (16.8) | 14.0 (20.6) | 21.0 (26.4) | 28.2 (30.2) | 31.3 (30.3) |
+| of them grade C, % | 52 (50) | 64 (57) | 52 (56) | 25 (69) | 6 (90) |
+| grade B, % | 4 (4) | 20 (5) | 32 (5) | 52 (6) | 24 (8) |
+| grade A, % | 0 (0) | 1 (0) | 5 (0) | 22 (0) | 68 (0) |
+| market price of a girl | 903 | 1 575 | 1 990 | 2 866 | 4 601 |
+| its girls earn a week, above their rooms | 145 (289) | 521 (492) | 916 (670) | 1 958 (892) | 3 276 (1 134) |
+| its gold | 15 250 | 15 200 (16 400) | 19 800 (19 600) | 28 400 (22 000) | 32 900 (19 100) |
+
+No rival was in trouble at any of these weeks. The player's own house has 38 % of grade C, 33 % of B and 26 % of A after
+two years: he keeps buying new girls, a full house of a rival keeps the ones it has.
+
+The player, 48 games of two years, median gold (before the change in brackets).
+
+| | girls bought from rivals | of them from the best three of a house | gold after two years |
+|---|---|---|---|
+| leaves the rivals alone | | | 1.83 million (1.80) |
+| buys from them at today's prices | 80.5 (45.7) | 36.5 (31.9) | 2.15 million, 118 % (117 %) |
+
 ## The redrawn town
 * The town map has new art: the ground, the walls, the bridge, the harbour, every building, its auras and the houses.
   Streets, districts and lots stay where they were, but for one:

@@ -28,16 +28,13 @@ function TakeBath(girl, result)
         girl:happiness(5)
         result:set_image(wm.IMG.MASTURBATE)
     elseif girl:tiredness() > 80 then
-        if wm.Percent(100) and girl:tiredness() > 95 and
+        if girl:tiredness() > 95 and
                 not girl:has_trait(wm.TRAITS.INCORPOREAL, wm.TRAITS.UNDEAD, wm.TRAITS.ZOMBIE, wm.TRAITS.SKELETON) then
-            -- 'MUTE' this is meant to kill the girl
-            if girl:is_addict() then
-                result:add_text("${name} took an overdose of drugs and drowned in the tub.")
-            else
-                result:add_text("${name} fell asleep in the tub and no one came to check on her so she drowned.")
-            end
-            girl:health(-500)
-            result:set_image(wm.IMG.DEATH)
+            -- a warning that she is worn out: it costs her health, but a bath does not kill her
+            result:add_text("${name} was so exhausted that she fell asleep in the tub. One of the others pulled her " ..
+                    "out half drowned, and she has caught a bad cold. She needs rest.")
+            girl:health(-math.min(15, math.max(0, girl:health() - 1)))
+            girl:happiness(-5)
         else
             result:add_text("She fell asleep in the tub and woke up in the cold water.")
             girl:health(-2)

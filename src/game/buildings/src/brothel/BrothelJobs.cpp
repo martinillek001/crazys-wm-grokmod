@@ -257,6 +257,7 @@ void cEntertainerJob::JobProcessing(sGirl& girl, cGirlShift& shift) const {
 
     //    Finish the shift            //
     shift_enjoyment(shift);
+    casino::support(shift, JOB_ENTERTAINMENT);
 }
 
 class cXXXEntertainerJob : public cSimpleJob {
@@ -364,6 +365,7 @@ void cXXXEntertainerJob::JobProcessing(sGirl& girl, cGirlShift& shift) const {
     //    Finish the shift            //
 
     shift_enjoyment(shift);
+    casino::support(shift, JOB_XXXENTERTAINMENT);
 }
 
 class cMasseuseJob : public cSimpleJob {
@@ -1582,6 +1584,7 @@ void CasinoStripper::JobProcessing(sGirl& girl, cGirlShift& shift) const {
         cGirls::PossiblyLoseExistingTrait(girl, traits::SHY, 15,
                                           "${name} has been stripping for so long now that her confidence is super high and she is no longer Shy.");
     }
+    casino::support(shift, JOB_CASINOSTRIPPER);
 }
 
 class AdvertisingJob : public cSimpleJob {
@@ -1682,7 +1685,6 @@ void AdvertisingJob::JobProcessing(sGirl& girl, cGirlShift& shift) const {
     // if you pay slave girls out of pocket  or if she is a free girl  pay them
     if (!girl.is_unpaid()) {
         shift.data().Wages += 70;
-        g_Game->gold().advertising_costs(70);
         ss << " You paid her 70 gold for her advertising efforts.";
     } else {
         ss << " You do not pay your slave for her advertising efforts.";
@@ -1701,6 +1703,9 @@ public:
 
     void JobProcessing(sGirl& girl, cGirlShift& shift) const override;
 };
+
+/// what a guest without a girl spends when she keeps him company
+constexpr int DRINKS_PER_GUEST = 3;
 
 CustServiceJob::CustServiceJob() : cSimpleJob(JOB_CUSTOMERSERVICE, "CustService.xml") {
 
@@ -1785,6 +1790,11 @@ void CustServiceJob::JobProcessing(sGirl& girl, cGirlShift& shift) const {
     // So in the end, customer service can take care of lots of customers, but won't do it
     // as well as good service from a whore. This is acceptable to me.
     ss << "\n \n${name} took care of " << serviced << " customers this shift.";
+    // a guest who is looked after stays for a drink instead of leaving
+    if (bonus > 0 && serviced > 0) {
+        shift.data().Earnings += serviced * DRINKS_PER_GUEST;
+        ss << " They stayed for a drink while they waited: +" << serviced * DRINKS_PER_GUEST << " gold.";
+    }
 
     /* Note that any customers that aren't handled by either customer service or a whore count as a 0 in the
      * average for the brothel's customer happiness. So customer service leaving customers with 27-60 in their
@@ -2089,7 +2099,7 @@ void CatacombJob::JobProcessing(sGirl& girl, cGirlShift& shift) const {
     int numgirls = 0, numitems = 0;
 
     while (haulcount > 0 && girl.health() > 40) {
-        gold += shift.uniform(0, 150);
+        gold += shift.uniform(50, 250);
         double roll = shift.uniform(0, 10000) / 100.0;
         int getwhat = 0;                                // 0=girl, 1=beast, 2=item
         if (roll < beastpercent) getwhat = 1;

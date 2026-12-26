@@ -31,6 +31,12 @@
 #include "sConfig.h"
 #include "SavesList.h"
 #include "SaveFormat.h"
+#include "interface/constants.h"
+#include <algorithm>
+#include <cctype>
+#include <cstdio>
+#include <cstring>
+#include <filesystem>
 #include <fstream>
 
 extern cRng g_Dice;
@@ -57,39 +63,93 @@ void LoadNames()
     g_BoysNameList.load(location_B);
 }
 
-void AutoSaveGame()
-{
-    auto save_dir = DirPath::expand_path(cfg.saves());
-    SaveGameXML(DirPath(save_dir.c_str()) << "autosave.gam");
-    // what Continue on the main menu shows: the week, the gold, the buildings
-    SavesList list;
-    DirPath list_file = DirPath(save_dir.c_str()) << ".saves.xml";
-    if (std::ifstream(list_file.c_str()).good()) {
-        try {
-            list.LoadXML(list_file.c_str());
-        } catch (const std::exception&) {
-            // a broken list: it starts again with the autosave
+namespace {
+    /// Saves the game as `file` in the folder of the saves and notes it in the list of saves.
+    bool save_as(const std::string& file)
+    {
+        const auto save_dir = DirPath::expand_path(cfg.saves());
+        if (!SaveGameXML(DirPath(save_dir.c_str()) << file)) {
+            g_Game->push_message("The game was NOT saved: the file \"" + file + "\" could not be written to the folder " +
+                                 save_dir + ". Check that the disk is not full and that you may write there.",
+                                 COLOR_WARNING);
+            return false;
         }
+        // what the main menu and the load screen show: the week, the gold, the buildings
+        SavesList list;
+        const DirPath list_file = DirPath(save_dir.c_str()) << ".saves.xml";
+        if (std::ifstream(list_file.c_str()).good()) {
+            try {
+                list.LoadXML(list_file.c_str());
+            } catch (const std::exception&) {
+                // a broken list: it starts again with this save
+            }
+        }
+        list.NotifySaveGame(file, *g_Game);
+        list.SaveXML(list_file.c_str());
+        return true;
     }
-    list.NotifySaveGame("autosave.gam", *g_Game);
-    list.SaveXML(list_file.c_str());
 }
 
-void SaveGame()
+bool AutoSaveGame()
 {
-    std::string filename = g_Game->buildings().get_building(0).name();
-    std::string filenamedotgam = filename + ".gam";
-
-    auto save_dir = DirPath::expand_path(cfg.saves());
-    SavesList list;
-    list.BuildSaveGameList(save_dir);
-
-    SaveGameXML(DirPath(save_dir.c_str()) << filenamedotgam);
-    list.NotifySaveGame(filenamedotgam, *g_Game);
-    list.SaveXML(DirPath(save_dir.c_str()) << ".saves.xml");
+    return save_as("autosave.gam");
 }
 
-void SaveGameXML(std::string filename)
+bool SaveGame()
+{
+    std::string name = g_Game->save_name();
+    if (name.empty()) name = g_Game->buildings().get_building(0).name();    // a game of an older version
+    return save_as(save_file_name(name) + ".gam");
+}
+
+bool SaveGameAs(const std::string& name)
+{
+    const std::string before = g_Game->save_name();
+    g_Game->save_name(save_file_name(name));
+    if (SaveGame()) return true;
+    g_Game->save_name(before);
+    return false;
+}
+
+bool save_exists(const std::string& name)
+{
+    const auto save_dir = DirPath::expand_path(cfg.saves());
+    return std::ifstream((DirPath(save_dir.c_str()) << save_file_name(name) + ".gam").str()).good();
+}
+
+std::string save_file_name(const std::string& name)
+{
+    std::string file;
+    for (const char c : name) {
+        const auto code = static_cast<unsigned char>(c);
+        file += code < 32 || code == 127 || std::strchr("<>:\"/\\|?*", c) ? '-' : c;
+    }
+    // no hidden file, and Windows drops the dots and blanks at the end
+    file.erase(0, file.find_first_not_of(". "));
+    file.erase(file.find_last_not_of(". ") + 1);
+    if (file.empty()) return "My game";
+
+    std::string upper = file.substr(0, file.find('.'));
+    std::transform(upper.begin(), upper.end(), upper.begin(), [](unsigned char c) { return (char)std::toupper(c); });
+    const bool device = upper == "CON" || upper == "PRN" || upper == "AUX" || upper == "NUL" ||
+                        (upper.size() == 4 && (upper.compare(0, 3, "COM") == 0 || upper.compare(0, 3, "LPT") == 0) &&
+                         std::isdigit((unsigned char)upper[3]));
+    // the names Windows keeps for its devices, and the autosave
+    if (device || upper == "AUTOSAVE") file = "My " + file;
+    return file;
+}
+
+std::string new_save_name(const std::string& saves_dir, const std::string& name)
+{
+    const std::string base = save_file_name(name);
+    std::string free_name = base;
+    for (int number = 2; std::ifstream((DirPath(saves_dir.c_str()) << free_name + ".gam").str()).good(); ++number) {
+        free_name = base + " " + std::to_string(number);
+    }
+    return free_name;
+}
+
+bool SaveGameXML(const std::string& filename)
 {
     g_LogFile.info("save", "Saving game to '", filename, '\'');
     tinyxml2::XMLDocument doc;
@@ -105,5 +165,22 @@ void SaveGameXML(std::string filename)
     pRoot->SetAttribute("ExeVersion", "official");
 
     g_Game->SaveGame(*pRoot);
-    doc.SaveFile(filename.c_str());
+
+    const std::string partial = filename + ".part";
+    std::FILE* file = std::fopen(partial.c_str(), "wb");
+    bool written = false;
+    if (file) {
+        written = doc.SaveFile(file) == tinyxml2::XML_SUCCESS && std::fflush(file) == 0 && std::ferror(file) == 0;
+        written = std::fclose(file) == 0 && written;
+    }
+    if (written) {
+        std::error_code error;
+        std::filesystem::rename(partial, filename, error);
+        written = !error;
+    }
+    if (!written) {
+        std::remove(partial.c_str());
+        g_LogFile.error("save", "Could not write the save '", filename, '\'');
+    }
+    return written;
 }

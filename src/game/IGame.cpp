@@ -31,7 +31,9 @@
 #include "Factions.h"
 #include "Fear.h"
 #include "Patrons.h"
+#include "Prison.h"
 #include "TownEvents.h"
+#include "Applicants.h"
 
 extern cConfig cfg;
 
@@ -71,8 +73,10 @@ IGame::IGame() :
     m_DebtBook( std::make_unique<sDebtBook>() ),
     m_Factions( std::make_unique<factions::cFactions>() ),
     m_Fear( std::make_unique<fear::cFear>() ),
+    m_PrisonState( std::make_unique<prison::cPrison>() ),
     m_Patrons( std::make_unique<patrons::cPatrons>() ),
-    m_TownEvents( std::make_unique<factions::cTownEvents>() )
+    m_TownEvents( std::make_unique<factions::cTownEvents>() ),
+    m_Applicants( std::make_unique<applicants::cApplicants>() )
 {
     m_Player = std::make_unique<cPlayer>( create_traits_collection() );
     m_ImageLookup->load_file_name_matchers(DirPath() << "Resources" << "Data" << "ImageFiles.xml");
@@ -181,33 +185,17 @@ IGame::~IGame() = default;
 // ----- Drugs & addiction
 void IGame::check_druggy_girl(std::stringstream& ss)
 {
-    if (g_Dice.percent(90)) return;
+    if (!g_Dice.percent(prison::DRUG_SEARCH)) return;
     sGirl* girl = GetDrugPossessor();
     if (girl == nullptr) return;
-    ss << " They also bust a girl named " << girl->FullName() << " for possession of drugs and send her to prison.";
-    // TODO clear inventory? The old code is not correct, items are removed but not unequipped!
-    /*for (int i = 0; i<girl->m_NumInventory; i++) { girl->m_Inventory[i] = nullptr; }
-    girl->m_NumInventory = 0;
-    */
-    if(girl->m_Building)
-        m_Prison->AddGirl(girl->m_Building->remove_girl(girl));
+    ss << " They also bust a girl named " << girl->FullName() << " for possession of drugs, take the drugs away and "
+          "send her to prison for " << prison::PLAYER_WEEKS << " weeks.";
+    prison::arrest_for_drugs(*girl);
 }
 
 sGirl* IGame::GetDrugPossessor()
 {
-    /*for(auto& current : buildings())
-    {
-        for(sGirl* girl : current->girls())
-        {
-            if (!g_Dice.percent(girl->intelligence()))    // girls will only be found out if low intelligence
-            {
-                if (girl->has_item("Shroud Mushroom") || girl->has_item("Fairy Dust") || girl->has_item("Vira Blood"))
-                    return girl;
-            }
-        }
-    }*/
-
-    return nullptr;
+    return prison::drug_possessor();
 }
 
 cBuildingManager& IGame::buildings()
@@ -275,9 +263,19 @@ fear::cFear& IGame::fear()
     return *m_Fear;
 }
 
+prison::cPrison& IGame::prison()
+{
+    return *m_PrisonState;
+}
+
 factions::cTownEvents& IGame::town_events()
 {
     return *m_TownEvents;
+}
+
+applicants::cApplicants& IGame::applicants()
+{
+    return *m_Applicants;
 }
 
 int IGame::get_skill_cap(SKILLS target, const ICharacter& character) const {
@@ -306,6 +304,30 @@ scripting::IScriptManager &IGame::script_manager() {
     return *m_ScriptManager;
 }
 
+namespace {
+    constexpr STATS TALK_STATS[] = {STAT_OBEDIENCE, STAT_HAPPINESS, STAT_PCLOVE, STAT_PCFEAR, STAT_LUST, STAT_HEALTH,
+                                    STAT_TIREDNESS};
+
+    std::vector<int> talk_stats(const sGirl& girl) {
+        std::vector<int> values;
+        for (STATS stat : TALK_STATS) values.push_back(girl.get_stat(stat));
+        return values;
+    }
+
+    /// "Obedience +3, Happiness -2"; empty if nothing changed.
+    std::string talk_changes(const std::vector<int>& before, const std::vector<int>& after) {
+        static const char* const NAMES[] = {"Obedience", "Happiness", "Love", "Fear", "Lust", "Health", "Tiredness"};
+        std::string text;
+        for (std::size_t i = 0; i < before.size(); ++i) {
+            const int change = after[i] - before[i];
+            if (change == 0) continue;
+            text += (text.empty() ? "" : ", ") + std::string(NAMES[i]) + (change > 0 ? " +" : " ") +
+                    std::to_string(change);
+        }
+        return text;
+    }
+}
+
 void IGame::TalkToGirl(sGirl &target) {
     if (m_TalkCount <= 0) return;    // if we have no talks left, we can go home
 
@@ -321,11 +343,18 @@ void IGame::TalkToGirl(sGirl &target) {
         return;
     }
 
-    if(target.m_Building != nullptr) {
-        target.TriggerEvent(events::GIRL_INTERACT_BROTHEL);
-    } else {
-        target.TriggerEvent(events::GIRL_INTERACT_DUNGEON);
-    }
+    // when the talk is over, the player sees what it changed
+    std::weak_ptr<sGirl> talked_to = target.weak_from_this();
+    const auto before = talk_stats(target);
+    auto talk = target.TriggerEvent(target.m_Building != nullptr ? events::GIRL_INTERACT_BROTHEL
+                                                                 : events::GIRL_INTERACT_DUNGEON);
+    talk->SetDoneCallback([talked_to, before](const scripting::sScriptValue&) {
+        auto girl = talked_to.lock();
+        if (!g_Game || !girl || girl->is_dead()) return;
+        const std::string changes = talk_changes(before, talk_stats(*girl));
+        g_Game->notify(girl->FullName() + "\n" + (changes.empty() ? "The talk changed nothing." : changes),
+                       COLOR_NEUTRAL);
+    });
     if (!allow_cheats()) m_TalkCount--;
 
 }

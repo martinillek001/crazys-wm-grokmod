@@ -39,6 +39,100 @@ Decided and built:
 Decided, stays as it is: no pressure on a passive player for now, the casino for now, and no start without prostitution
 (it is a game about a brothel).
 
+## After the study of 25 December: girls from the rivals (Martin's decisions; the study is in the project files)
+Decided and built:
+* [x] The girls of a rival have a job and get better by it, by the rules of the girls of the player; more slowly
+  (two of ten customers), so that the houses of the rivals are as good as the player's after two years
+* [x] A new rival starts with half the girls it had and fills its rooms from the slave market and with its gangs
+* [x] The price of a rival's girl: twice her market price (a friend one and a half times), more by her grade, twice
+  as much for the pride of the house; one sale in 26 weeks; the rival's attitude after a sale; no discount from a
+  rival in retreat; the screen says how the price comes about and why a rival refuses
+* [x] Gifts stay as they were: the fading gifts of the study changed nothing about buying with one sale in 26 weeks,
+  and gifts alone would no longer have made a rival Favourable (an alliance asks for it)
+* [x] Kidnapping: two guards before a girl and three before the pride of the house, a house on its guard for 8
+  weeks after a break-in, 10 and 25 points of attitude for a girl taken, 30 for keeping her when the rival asks her
+  back
+* [x] Courting a free girl of a rival: she says what she asks, three weekly gifts, the rival leaves the pride of its
+  house more of her earnings to keep her, one girl of a house at a time, and the share the player promises her holds
+  for 26 weeks
+* [x] The price of a rival's house counts its girls: half the market price of the girls who stay, on top of the house
+
+Bugs the study found (its part 8):
+* [x] 1 and 5, the offer to a free girl (the share set to nothing for the offer; a refusal that cost nothing): gone
+  with the courtship
+* [x] 2, a rival in retreat sold at war and when hostile: gone with the rules of a purchase
+* [x] 3, a girl taken and bought back could be taken and sold back again: a rival buys the same girl back once
+* [ ] 4, the power of a rival hardly sets the strength of its gangs: `cGangManager::GetTempGang` only raises the upper
+  bound of their random skill by it (a gang of skill 65 wins 85 % of the fights at power 15 and 62 % at power 130).
+  It is in every fight with a rival's gang, so a change needs the fights and whole games measured again
+* [x] 6, a game without a window took the first option of every choice: a test or a measurement can now say which
+  (`scripting::set_headless_chooser`, `cHeadlessPick`)
+* [x] 7, the comment of `m_BuybackWeek` stood at `m_ChurchGiftWeek`
+
+## After the independent analysis of 25 December (the analysis is in the project files, `nezavisla-analyza`)
+* [x] N1, N2, N3, N4, N6, N7, N9, N10, N14 (see `CHANGES.md`)
+* [x] N13: costs that grow with the size of the business (see `CHANGES.md`). Not built: the nobility that expects show;
+  it belongs to the long goal, N16
+* [x] N5 and all other bugs of part 5 (see `CHANGES.md`)
+* [x] N8: the game says what a building lacks; the profit counts the goods; the summary behind a question
+* [ ] Review all texts of the game together, not one by one (Martin's wish of 26 December). It includes the nine kinds of
+  free time without any text (B34: picnic, quest, casino and others)
+* [x] The summary says for how many weeks the gold lasts, before the moneylender steps in (12 of 40 lawful games are lost)
+* [x] Advertising: richer guests in a brothel, the setup shows what it brought (`CHANGES.md`)
+* [x] The city guard ends with a wound, the arena shows its risk before
+* [x] The city guard pays for a girl's keep
+* [ ] A patient or her counselor can die in a fight of the anger management, as in the arena
+* [x] N11: the lawful way has its own recruiting (a chance to meet a girl of 60 % instead of 30 % takes the lawful game
+  from 20 900 to 196 000 gold after two years)
+* [ ] N12: rewards of objectives by the size of the business
+* [ ] N15: the 15 treatments of the clinic move from the shifts to the girl's card (Martin's yes of 26 December). The small
+  jobs of the casino stay apart and pay on their own instead
+* [ ] N16: a long goal that is not a war, shown after the first licence (Martin, 26 December); which one waits for his word
+* [ ] Pictures from another time: the video camera of the theatre (`Backdrops/Movies.jpg`, `DefaultImages/Camera`) and the
+  modern house of the player (`Backdrops/House.jpg`)
+* [ ] The pictures of the buildings are mostly wrong (Martin, 26 December): go through all of them and replace those that
+  do not fit the building or the time. One known case is the workshop, whose `Brothel5.jpg` shows skyscrapers
+
+### Still open: the analysis read again on 26 December
+Everything of the analysis that is not solved, besides the open lines above (N12, N15, N16, the texts, the pictures, the
+anger management and the power of the rivals' gangs). "Checked" means that the code of today was looked at again; the rest
+is as the analysis saw it. Nobody has decided on these yet.
+
+The player is not told:
+* [ ] Pregnancy: nothing warns that a girl works without contraception before the first one is pregnant. The office and
+  the week's summary say nothing of it (checked)
+* [ ] Two girls got pregnant after Auto Buy of contraception was switched on; B19 explains only a part of it. Find out why
+* [ ] A gift does not show what it changed; only a talk does (checked)
+* [ ] A disease: the message names the disease and the cure, but not where she got it or what protects her (checked)
+* [ ] The list of jobs grades free time like work, so an E looks like a warning (checked)
+
+Few decisions:
+* [ ] M5: a week of a big house is still routine. The messages are fewer (N10) and the city hall asks now and then (N13),
+  but the clicks of such a week were not counted again
+* [ ] M1: the house for profit still has 1 499 000 gold after two years; the goal was less than 20 weeks of expenses (N16)
+* [ ] No reason to own different buildings at once: the farm, the school and the arena can be left out
+* [ ] The theatre: the best thought out building, but ten girls earned 34 to 88 gold each a week. Measure it again
+* [ ] The school cost 39 gold a week for each girl. Measure whether what they learn is worth it
+* [ ] The cage match earns about 650 gold a week for each girl, five times a whore. The risk is shown now, the pay is as it was
+* [ ] M8: talks, forcing and rooms hardly showed in the result of a game. Only advertising was looked at since
+* [ ] The rivals: without a war nothing is decided, and their threat is small
+* [ ] A rich player only has to pay bribes to be safe from the law
+* [ ] The dungeon has few dilemmas
+* [ ] 773 items and few reasons to buy one
+* [ ] A girl has so many traits and stats that the player cannot tell which ones matter
+
+Screens and pictures:
+* [ ] 3 to 11 windows after a week. Count them again after N10
+* [ ] The window of a patron came before the others (`Patrons.cpp` has not changed since)
+* [ ] Cut off columns in tables, and old screens that look empty next to the new ones
+* [ ] The same picture for several girls, and texts that repeat
+
+Never tested by the analysis:
+* [ ] The sound, other resolutions than 1366x768, and Windows
+* [ ] A long game by hand with the theatre, casino, arena, clinic, farm and workshop, and the result of a war
+* [ ] Only partly read: jobs of the brothel, private training, patrons of the theatre, scripts of the bedroom, encounters
+  in town, and the code of most screens
+
 ## Scripting
 * [ ] Extend lua scripting to cover everything the old scripts did
 * [ ] New Commands:

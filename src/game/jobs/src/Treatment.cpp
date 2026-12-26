@@ -185,9 +185,7 @@ void cTreatmentJob::apply_result(const sTreatmentResult& result, cGirlShift& shi
 
 sJobValidResult cTreatmentJob::on_is_valid(const sGirl& girl, bool night_shift) const {
     if (!has_valid_effect(girl)) {
-        // TODO fix this!
-        return {false, {"IMPOSSIBRU"}};
-        //return {false, get_text("no-effect-possible")};
+        return {false, {"This treatment would change nothing for ${name}."}};
     }
     return {true, {}};
 }

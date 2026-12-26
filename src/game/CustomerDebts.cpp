@@ -56,6 +56,10 @@ namespace {
 }
 }
 
+int customer_debts::sell_value(int amount) {
+    return (amount * SELL_PERCENT + 99) / 100;
+}
+
 using namespace customer_debts;
 
 int sDebtBook::add(int social_class, int missing, const std::string& building) {
@@ -109,18 +113,22 @@ std::vector<std::string> sDebtBook::week_end() {
 
     // the biggest debt is for the player to decide; the moneylender buys the others' notes
     std::sort(due.begin(), due.end(), [](const sDebtor& a, const sDebtor& b) { return a.Amount > b.Amount; });
-    Pending = due.front();
-    HasPending = true;
+    const std::size_t asked = due.front().Amount >= MIN_QUESTION ? 1 : 0;
+    if (asked) {
+        Pending = due.front();
+        HasPending = true;
+    }
     long sold = 0;
-    for (std::size_t i = 1; i < due.size(); ++i) sold += due[i].Amount * SELL_PERCENT / 100;
+    for (std::size_t i = asked; i < due.size(); ++i) sold += sell_value(due[i].Amount);
     if (sold > 0) {
+        const std::size_t notes = due.size() - asked;
         g_Game->gold().brothel_work(sold);
         std::stringstream ss;
-        ss << "The moneylender bought " << (due.size() - 1) << (due.size() == 2 ? " note" : " notes")
+        ss << "The moneylender bought " << notes << (notes == 1 ? " note" : " notes")
            << " of customers who did not pay you for " << sold << " gold.";
         report.push_back(ss.str());
     }
-    g_Game->PushEvent(events::DEBT_CUSTOMER);
+    if (asked) g_Game->PushEvent(events::DEBT_CUSTOMER);
     return report;
 }
 
@@ -163,7 +171,7 @@ std::string sDebtBook::resolve(int choice) {
         player.disposition(FORGIVE_GOOD);
         ss << "You tear up the note of " << debtor.Who << ". Word gets around that you are a fair one.";
     } else {
-        const int value = debtor.Amount * SELL_PERCENT / 100;
+        const int value = sell_value(debtor.Amount);
         g_Game->gold().misc_credit(value);
         ss << "The moneylender buys the note of " << debtor.Who << " for " << value << " gold. Collecting it is his "
            << "business now.";

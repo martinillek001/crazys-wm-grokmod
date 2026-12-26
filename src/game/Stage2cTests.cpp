@@ -413,9 +413,16 @@ namespace {
         g_Game->gold().misc_debit(g_Game->gold().ival());
         g_Game->gold().misc_credit(amount);
     }
+    // the moneylender's part of the week's end, as in cGame::NextWeek
+    void lender_week(long income = 0) {
+        auto& lender = g_Game->moneylender();
+        lender.week_end(income);
+        lender.cover_shortfall();
+        lender.check_limit();
+    }
 }
 
-TEST_CASE("moneylender: a loan is paid back in 12 weekly installments with 4% a week on the rest") {
+TEST_CASE("moneylender: a debt has no term, he is content with 4% interest a week") {
     test_game::sHeadlessGame game;
     sMoneylender& lender = g_Game->moneylender();
     // at the start, without income, the player may borrow 2 000
@@ -429,21 +436,59 @@ TEST_CASE("moneylender: a loan is paid back in 12 weekly installments with 4% a 
     CHECK(g_Game->gold().ival() == 4000);
     CHECK(lender.limit() == 0);         // one loan at a time
     CHECK_FALSE(lender.borrow(100));
-    CHECK(lender.due() == 4000 / 12 + 160);
+    CHECK(lender.interest() == 160);
 
     set_gold(100000);
+    for (int week = 0; week < 60; ++week) lender_week(1000);
+    CHECK(lender.Debt == 4000);
+    CHECK(lender.Step == moneylender::CONTENT);
+    CHECK(g_Game->gold().ival() == 100000 - 60 * 160);
+    CHECK_FALSE(lender.Dead);
+}
+
+TEST_CASE("moneylender: he lends at most as much as he allows anyone to owe") {
+    test_game::sHeadlessGame game;
+    sMoneylender& lender = g_Game->moneylender();
+    for (int i = 0; i < 4; ++i) lender.week_end(20000);
+    CHECK(lender.limit() == moneylender::DEBT_LIMIT);
+}
+
+TEST_CASE("moneylender: interest that is not paid is added to the debt, without a penalty") {
+    test_game::sHeadlessGame game;
+    sMoneylender& lender = g_Game->moneylender();
+    set_gold(0);
+    REQUIRE(lender.borrow(2000));
+    set_gold(30);
+    lender.week_end(0);
+    CHECK(g_Game->gold().ival() == 0);
+    CHECK(lender.Debt == 2050);
+    CHECK(game.sink->has_message_containing("cannot pay the moneylender 50 gold of his interest"));
+    // no step, however long it takes to reach the limit
     int weeks = 0;
-    while (lender.owes() && weeks < 20) {
-        lender.week_end(1000);
+    while (lender.Debt * 104 / 100 <= moneylender::DEBT_LIMIT) {
+        lender_week();
+        CHECK(lender.Step == moneylender::CONTENT);
         ++weeks;
     }
-    CHECK(weeks == moneylender::LOAN_WEEKS);
-    CHECK(lender.Missed == 0);
-    // about 26% of the loan in interest
-    const long interest = 100000 - g_Game->gold().ival() - 4000;
-    CHECK(interest > 1000);
-    CHECK(interest < 1100);
-    CHECK(lender.limit() == 4000);
+    CHECK(weeks > 30);
+    CHECK(game.sink->has_message_containing("He is content with the interest while you owe him at most 10000"));
+}
+
+TEST_CASE("moneylender: the warning near the limit comes once, and again after the debt was lower") {
+    test_game::sHeadlessGame game;
+    sMoneylender& lender = g_Game->moneylender();
+    auto warnings = [&](long debt) {
+        game.sink->messages.clear();
+        lender.Debt = debt;
+        lender.check_limit();
+        return game.sink->has_message_containing("He is content with the interest while");
+    };
+    CHECK_FALSE(warnings(7499));
+    CHECK(warnings(7500));
+    CHECK_FALSE(warnings(8000));
+    CHECK_FALSE(warnings(5000));
+    CHECK(warnings(10000));
+    CHECK(lender.Step == moneylender::CONTENT);
 }
 
 TEST_CASE("moneylender: an early repayment costs nothing") {
@@ -458,7 +503,7 @@ TEST_CASE("moneylender: an early repayment costs nothing") {
     CHECK(g_Game->gold().ival() == 0);
 }
 
-TEST_CASE("moneylender: an unpaid loan goes from a reminder through the collector and a last chance to the assassin") {
+TEST_CASE("moneylender: a debt above the limit goes from reminders through the collector and a last chance to the assassin") {
     test_game::sHeadlessGame game;
     sMoneylender& lender = g_Game->moneylender();
     auto& gangs = g_Game->gang_manager();
@@ -469,31 +514,38 @@ TEST_CASE("moneylender: an unpaid loan goes from a reminder through the collecto
     gang->m_Num = 12;
 
     set_gold(0);
-    REQUIRE(lender.borrow(2000));
-    set_gold(-1000);
+    lender.Debt = 12000;
     g_Game->NextWeek();
-    CHECK(lender.Missed == moneylender::REMINDER);
-    CHECK(game.sink->has_message_containing("reminds you"));
-    // a tenth more for being late
-    CHECK(lender.Overdue > 2000 / 12 + 80);
+    CHECK(lender.Step == moneylender::REMINDER);
+    CHECK(game.sink->has_message_containing("The moneylender reminds you: you owe him"));
+    CHECK(game.sink->has_message_containing("after that an assassin"));
 
-    set_gold(-1000);
+    set_gold(0);
     g_Game->NextWeek();
-    CHECK(lender.Missed == moneylender::COLLECTOR);
-    CHECK(game.sink->has_message_containing("collector"));
+    CHECK(lender.Step == moneylender::SECOND_REMINDER);
+    CHECK(game.sink->has_message_containing("for the second time"));
+    CHECK(gangs.GetPlayerGangs().front()->m_Num == 12);
+
+    set_gold(0);
+    g_Game->NextWeek();
+    CHECK(lender.Step == moneylender::COLLECTOR);
+    CHECK(game.sink->has_message_containing("collector comes"));
     REQUIRE_FALSE(gangs.GetPlayerGangs().empty());
     CHECK(gangs.GetPlayerGangs().front()->m_Num < 12);
 
-    set_gold(-1000);
+    set_gold(0);
     game.sink->messages.clear();
     g_Game->NextWeek();
-    CHECK(lender.Missed == moneylender::LAST_CHANCE);
+    CHECK(lender.Step == moneylender::LAST_CHANCE);
     CHECK(game.sink->has_message_containing("LAST CHANCE"));
     // the dialog of the moneylender's man
     CHECK(game.sink->has_message_containing("sends his regards"));
+    CHECK(game.sink->has_message_containing("owe him more than 10000"));
     CHECK_FALSE(lender.Dead);
 
-    set_gold(-1000);
+    // the man may have taken what gold there was; the debt is still above the limit
+    set_gold(0);
+    REQUIRE(lender.above_limit());
     game.sink->messages.clear();
     g_Game->NextWeek();
     CHECK(lender.Dead);
@@ -501,27 +553,37 @@ TEST_CASE("moneylender: an unpaid loan goes from a reminder through the collecto
     CHECK(game.sink->has_message_containing("GAME OVER"));
 }
 
-TEST_CASE("moneylender: paying at the last chance starts over, and guards drive the collector away") {
+TEST_CASE("moneylender: a debt down to the limit ends the steps, and guards drive the collector away") {
     test_game::sHeadlessGame game;
     sMoneylender& lender = g_Game->moneylender();
-    set_gold(0);
-    REQUIRE(lender.borrow(2000));
-    for (int week = 0; week < 3; ++week) {
+    lender.Debt = 11000;
+    for (int week = 0; week < 4; ++week) {
         set_gold(0);
-        lender.week_end(0);
+        lender_week();
         scripting::answer_headless_dialogs();
     }
-    REQUIRE(lender.Missed == moneylender::LAST_CHANCE);
-    set_gold(lender.Overdue);
-    lender.repay(lender.Overdue);
-    CHECK(lender.Missed == 0);
-    CHECK(lender.Overdue == 0);
-    CHECK(lender.owes());
-    // the next installment is paid as usual
+    REQUIRE(lender.Step == moneylender::LAST_CHANCE);
+    // less than what is missing changes nothing, down to the limit is enough
+    const long wanted = lender.Debt - moneylender::DEBT_LIMIT;
+    set_gold(wanted);
+    lender.repay(wanted - 1);
+    CHECK(lender.Step == moneylender::LAST_CHANCE);
+    lender.repay(1);
+    CHECK(lender.Debt == moneylender::DEBT_LIMIT);
+    CHECK(lender.Step == moneylender::CONTENT);
     set_gold(10000);
-    lender.week_end(0);
-    CHECK(lender.Missed == 0);
+    lender_week();
+    CHECK(lender.Step == moneylender::CONTENT);
     CHECK_FALSE(lender.Dead);
+
+    // the collector takes only what is above the limit
+    lender.Debt = 10500;
+    lender.Step = moneylender::SECOND_REMINDER;
+    set_gold(3000);
+    lender.check_limit();
+    CHECK(g_Game->gold().ival() == 2500);
+    CHECK(lender.Debt == moneylender::DEBT_LIMIT);
+    CHECK(lender.Step == moneylender::CONTENT);
 
     // a gang on guard throws the collector out, but the debt stays
     auto& gangs = g_Game->gang_manager();
@@ -530,11 +592,11 @@ TEST_CASE("moneylender: paying at the last chance starts over, and guards drive 
     sGang* guards = gangs.GetPlayerGangs().front().get();
     guards->m_MissionID = MISS_GUARDING;
     guards->m_Num = 10;
-    set_gold(0);
-    lender.week_end(0);
+    lender.Debt = 10500;
+    lender.Step = moneylender::SECOND_REMINDER;
     set_gold(100);
-    lender.week_end(0);
-    CHECK(lender.Missed == moneylender::COLLECTOR);
+    lender.check_limit();
+    CHECK(lender.Step == moneylender::COLLECTOR);
     CHECK(guards->m_Num == 10);
     CHECK(g_Game->gold().ival() == 100);
     CHECK(game.sink->has_message_containing("throws him out"));
@@ -607,10 +669,8 @@ TEST_CASE("moneylender: the loan is saved") {
     test_game::sHeadlessGame game;
     sMoneylender lender;
     lender.Debt = 1500;
-    lender.Loan = 2000;
-    lender.WeeksLeft = 9;
-    lender.Overdue = 300;
-    lender.Missed = 2;
+    lender.Step = 2;
+    lender.Warned = true;
     lender.Income = {100, -50, 2000};
     tinyxml2::XMLDocument doc;
     auto* el = doc.NewElement("Moneylender");
@@ -619,11 +679,20 @@ TEST_CASE("moneylender: the loan is saved") {
     sMoneylender loaded;
     loaded.load(el);
     CHECK(loaded.Debt == 1500);
-    CHECK(loaded.Loan == 2000);
-    CHECK(loaded.WeeksLeft == 9);
-    CHECK(loaded.Overdue == 300);
-    CHECK(loaded.Missed == 2);
+    CHECK(loaded.Step == 2);
+    CHECK(loaded.Warned);
     CHECK(loaded.Income == std::deque<long>{100, -50, 2000});
+    // a save from the time of the installments: what was overdue belongs to the debt, and no step is carried over
+    auto* old = doc.NewElement("Moneylender");
+    old->SetAttribute("Debt", 1500);
+    old->SetAttribute("Loan", 2000);
+    old->SetAttribute("WeeksLeft", 9);
+    old->SetAttribute("Overdue", 300);
+    old->SetAttribute("Missed", 3);
+    el->InsertEndChild(old);
+    loaded.load(old);
+    CHECK(loaded.Debt == 1800);
+    CHECK(loaded.Step == moneylender::CONTENT);
     // an old save has no loan
     loaded.load(nullptr);
     CHECK_FALSE(loaded.owes());
@@ -818,7 +887,8 @@ TEST_CASE("rivals: protection until week 13, and 4 weeks after the first gang, a
     CHECK(law::theft_cap(0) == 45);
     CHECK(law::theft_cap(-500) == 45);
     CHECK(law::theft_cap(700) == 700);
-    CHECK(law::theft_cap(9000) == 2000);
+    CHECK(law::theft_cap(7000) == 2000);
+    CHECK(law::theft_cap(20000) == 5000);
 
     CHECK(law::sabotage_cap(0) == 1);
     CHECK(law::sabotage_cap(15) == 1);

@@ -30,6 +30,7 @@
 #include "character/cGirlPool.h"
 #include <algorithm>
 #include <sstream>
+#include <tuple>
 #include "traits/ITraitsCollection.h"
 extern cRng g_Dice;
 
@@ -115,71 +116,7 @@ void sCustomer::Setup(int social_class, cBuilding& brothel)
         m_ParticularGirl = g_Dice%brothel.num_girls();
 
     // generate their sex preference
-    if (m_IsWoman)
-    {
-        int b = g_Dice.d100();
-        if (b < 20)
-        {
-            m_SexPref = SKILL_BEASTIALITY;
-            if (g_Dice.percent(80))    m_SexPrefB = SKILL_LESBIAN;
-            else                    m_SexPrefB = SKILL_BDSM;
-        }
-        else if (b < 40)
-        {
-            m_SexPref = SKILL_BDSM;
-            if (g_Dice.percent(80))    m_SexPrefB = SKILL_LESBIAN;
-            else                    m_SexPrefB = SKILL_BEASTIALITY;
-        }
-        else
-        {
-            m_SexPref = SKILL_LESBIAN;
-            if (g_Dice.percent(40))    m_SexPrefB = SKILL_BEASTIALITY;
-            else                    m_SexPrefB = SKILL_BDSM;
-        }
-    }
-    else if (m_Amount > 1)
-    {
-        int b = g_Dice.d100();
-        if (b < 10)    // bachelor party
-        {
-            m_SexPref = SKILL_STRIP;
-            m_SexPrefB = SKILL_GROUP;
-        }
-        else
-        {
-            m_SexPref = SKILL_GROUP;
-            m_SexPrefB = SKILL_STRIP;
-        }
-    }
-    else
-    {
-        int b = g_Dice.d100();
-        /* */if (b < 20)    m_SexPref = SKILL_NORMALSEX;        // 20%
-        else if (b < 38)    m_SexPref = SKILL_ANAL;            // 18%
-        else if (b < 52)    m_SexPref = SKILL_BDSM;            // 14%
-        else if (b < 65)    m_SexPref = SKILL_BEASTIALITY;        // 13%
-        else if (b < 77)    m_SexPref = SKILL_ORALSEX;            // 12%
-        else if (b < 87)    m_SexPref = SKILL_TITTYSEX;        // 10%
-        else if (b < 94)    m_SexPref = SKILL_HANDJOB;            // 7%
-        else if (b < 99)    m_SexPref = SKILL_FOOTJOB;            // 5%
-        else /*       */    m_SexPref = SKILL_STRIP;            // 1%
-
-        b = g_Dice.d100();
-        /* */if (b < 20)    m_SexPrefB = SKILL_NORMALSEX;        // 20%
-        else if (b < 38)    m_SexPrefB = SKILL_ANAL;            // 18%
-        else if (b < 52)    m_SexPrefB = SKILL_BDSM;            // 14%
-        else if (b < 65)    m_SexPrefB = SKILL_BEASTIALITY;    // 13%
-        else if (b < 77)    m_SexPrefB = SKILL_ORALSEX;        // 12%
-        else if (b < 87)    m_SexPrefB = SKILL_TITTYSEX;        // 10%
-        else if (b < 94)    m_SexPrefB = SKILL_HANDJOB;        // 7%
-        else if (b < 99)    m_SexPrefB = SKILL_FOOTJOB;        // 5%
-        else /*       */    m_SexPrefB = SKILL_STRIP;            // 1%
-
-        if (m_SexPref == m_SexPrefB)
-        {
-            m_SexPrefB = (m_SexPref == SKILL_NORMALSEX ? SKILL_ANAL : SKILL_NORMALSEX);
-        }
-    }
+    std::tie(m_SexPref, m_SexPrefB) = wishes(m_IsWoman, m_Amount > 1);
 
     m_Official = g_Dice.percent(2);    // are they an official
     m_Class = social_class;
@@ -198,6 +135,77 @@ void sCustomer::Setup(int social_class, cBuilding& brothel)
         gain_trait(traits::HERPES, 60);
     }
     m_Money *= m_Amount;
+}
+
+std::pair<SKILLS, SKILLS> sCustomer::wishes(bool woman, bool group)
+{
+    SKILLS first{}, second{};
+    if (woman)
+    {
+        int b = g_Dice.d100();
+        if (b < 20)
+        {
+            first = SKILL_BEASTIALITY;
+            if (g_Dice.percent(80))    second = SKILL_LESBIAN;
+            else                    second = SKILL_BDSM;
+        }
+        else if (b < 40)
+        {
+            first = SKILL_BDSM;
+            if (g_Dice.percent(80))    second = SKILL_LESBIAN;
+            else                    second = SKILL_BEASTIALITY;
+        }
+        else
+        {
+            first = SKILL_LESBIAN;
+            if (g_Dice.percent(40))    second = SKILL_BEASTIALITY;
+            else                    second = SKILL_BDSM;
+        }
+    }
+    else if (group)
+    {
+        int b = g_Dice.d100();
+        if (b < 10)    // bachelor party
+        {
+            first = SKILL_STRIP;
+            second = SKILL_GROUP;
+        }
+        else
+        {
+            first = SKILL_GROUP;
+            second = SKILL_STRIP;
+        }
+    }
+    else
+    {
+        int b = g_Dice.d100();
+        /* */if (b < 20)    first = SKILL_NORMALSEX;        // 20%
+        else if (b < 38)    first = SKILL_ANAL;            // 18%
+        else if (b < 52)    first = SKILL_BDSM;            // 14%
+        else if (b < 65)    first = SKILL_BEASTIALITY;        // 13%
+        else if (b < 77)    first = SKILL_ORALSEX;            // 12%
+        else if (b < 87)    first = SKILL_TITTYSEX;        // 10%
+        else if (b < 94)    first = SKILL_HANDJOB;            // 7%
+        else if (b < 99)    first = SKILL_FOOTJOB;            // 5%
+        else /*       */    first = SKILL_STRIP;            // 1%
+
+        b = g_Dice.d100();
+        /* */if (b < 20)    second = SKILL_NORMALSEX;        // 20%
+        else if (b < 38)    second = SKILL_ANAL;            // 18%
+        else if (b < 52)    second = SKILL_BDSM;            // 14%
+        else if (b < 65)    second = SKILL_BEASTIALITY;    // 13%
+        else if (b < 77)    second = SKILL_ORALSEX;        // 12%
+        else if (b < 87)    second = SKILL_TITTYSEX;        // 10%
+        else if (b < 94)    second = SKILL_HANDJOB;        // 7%
+        else if (b < 99)    second = SKILL_FOOTJOB;        // 5%
+        else /*       */    second = SKILL_STRIP;            // 1%
+
+        if (first == second)
+        {
+            second = (first == SKILL_NORMALSEX ? SKILL_ANAL : SKILL_NORMALSEX);
+        }
+    }
+    return {first, second};
 }
 
 std::unique_ptr<sCustomer> cCustomers::CreateCustomer(cBuilding& brothel)
@@ -219,8 +227,11 @@ sCustomer cCustomers::GetCustomer(cBuilding& brothel)
         establishment::clientele(brothel.brothel_class(), m_Rich, poor_share, middle_share, rich_share,
                                  g_Game->factions().standing(factions::EFaction::NOBILITY),
                                  districts::data(districts::home_of(brothel.lot())).GuestShift);
+        const int rich_anyway = rich_share;
+        establishment::more_rich(establishment::advertising_shift(brothel), poor_share, middle_share, rich_share);
         rich = rich_share;
         middle = rich_share + middle_share;
+        customer.m_FromAdvertising = level >= rich_anyway && level < rich;
     }
     /* */if (level < rich)    { class_ = 1; }
     else if (level < middle)    { class_ = 2; }
@@ -289,16 +300,19 @@ void cCustomers::GenerateCustomers(cBuilding& brothel, bool Day0Night1)
     ss << "This brothel's fame enticed " << fame_customers << " additional " << daynighttime << " customers to visit.\n \n";
     num += fame_customers;
 
-    // each 100 gold of advertising adds 6 customers which is then randomized a little
-    if (brothel.m_AdvertisingBudget > 0 || brothel.m_AdvertisingLevel > 1.0)
-    {    // advertising value is actual gold budget multiplied by advertising level, set by girls working in advertising
-        double advert = double(brothel.m_AdvertisingBudget);
-        if (brothel.m_AdvertisingLevel > 1.0) advert += 50;        // a 50 gold gimme if you have girls working on advertising
-        advert *= brothel.m_AdvertisingLevel;                        // apply multiplier from girls working on advertising
-        int custsFromAds = int(advert * 0.06);                        // 6 customers per 100 gold or so
-        custsFromAds = g_Dice%custsFromAds + (custsFromAds / 2);    // randomized from 50% to 150%
-        ss << "You brought in " << custsFromAds << " more " << daynighttime << " customers through advertising.\n \n";
-        num += custsFromAds;
+    // In the casino each 100 gold of advertising adds 6 customers, which is then randomized a little (50% to 150%). A
+    // brothel gets richer guests instead (GetCustomer).
+    int custsFromAds = 0;
+    if (brothel.type() != BuildingType::BROTHEL) {
+        custsFromAds = int(establishment::advertising_reach(brothel) * 0.06);
+        if (custsFromAds > 0) {
+            custsFromAds = g_Dice%custsFromAds + (custsFromAds / 2);
+            ss << "You brought in " << custsFromAds << " more " << daynighttime << " customers through advertising.\n \n";
+            num += custsFromAds;
+        }
+    } else if (const int points = establishment::advertising_shift(brothel)) {
+        ss << "Your advertising reached the better houses: of 100 " << daynighttime << " customers, " << points <<
+              " more were rich.\n \n";
     }
 
     // filthiness will take away customers
@@ -309,6 +323,7 @@ void cCustomers::GenerateCustomers(cBuilding& brothel, bool Day0Night1)
                                           establishment::class_data(brothel.brothel_class()).FilthFactor / 10));
     }
     num -= LostCustomers;
+    brothel.m_AdvertisingGuests += std::max(0, std::min(custsFromAds, num));
 
     if (LostCustomers <= 0)    ss << "Your brothel was spotlessly clean, so you didn't lose any " << daynighttime << " customers due to filthiness.";
     else/*               */    ss << "You lost " << LostCustomers << " " << daynighttime << " customers due to the filthiness of your brothel.";
@@ -333,7 +348,7 @@ void cCustomers::GenerateCustomers(cBuilding& brothel, bool Day0Night1)
         if (num > left) {
             brothel.AddMessage("There are only " + std::to_string(districts::guests_limit(district)) + " guests " +
                                districts::in(district) + " for you this " + (Day0Night1 ? "night" : "day") + ": " +
-                               std::to_string(num - left) + " fewer than your girls, your fame and your advertising "
+                               std::to_string(num - left) + " fewer than your girls and your fame "
                                "could bring.");
             brothel.m_GuestsMissing[Day0Night1 ? 1 : 0] = num - left;
             num = left;

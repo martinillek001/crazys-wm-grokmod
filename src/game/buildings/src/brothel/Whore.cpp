@@ -822,6 +822,10 @@ void cWhoreJob::HandleCustomer(cGirlShift& shift, sGirl& girl, cBuilding& brothe
 
     // WD:    Save gold earned
     shift.data().Earnings += pay;
+    if (!bStreetWork) {
+        if (Cust.m_FromAdvertising) ++brothel.m_AdvertisingGuests;
+        (Cust.m_FromAdvertising ? brothel.m_PaidForAdvertising : brothel.m_PaidByOthers) += pay + tip;
+    }
     shift.data().Tips += tip;
     girl.AddMessage(m_FuckMessage.str(), imageType, shift.is_night_shift() ? EVENT_NIGHTSHIFT : EVENT_DAYSHIFT);
 }

@@ -340,15 +340,16 @@ sTraitChange::sTraitChange(bool g, std::string trait, std::string message, EEven
 }
 
 void cJobGains::gain_traits(cGirlShift& shift) const {
-    int performance = shift.performance();
-    auto& girl = shift.girl();
+    gain_traits(shift.girl(), shift.performance(), &shift.data().DebugMessage);
+}
 
+void cJobGains::gain_traits(sGirl& girl, int performance, std::ostream* debug) const {
     for(auto& trait : TraitChanges) {
-        shift.data().DebugMessage << " Trait " << trait.TraitName << "\n";
+        if(debug) *debug << " Trait " << trait.TraitName << "\n";
         int amount = 0;
         for(auto& change : trait.ChangeAmounts) {
             if(!g_Dice.percent(change.Chance)) {
-                shift.data().DebugMessage << "  discarding (" << change.Chance << "%).\n";
+                if(debug) *debug << "  discarding (" << change.Chance << "%).\n";
                 continue;
             }
             int base = change.BaseAmount;
@@ -361,7 +362,7 @@ void cJobGains::gain_traits(cGirlShift& shift) const {
                 factor = std::min(factor, new_factor);
             }
 
-            shift.data().DebugMessage << "  base: " << base << ", factor: " << factor << "\n";
+            if(debug) *debug << "  base: " << base << ", factor: " << factor << "\n";
             amount += (factor * base) / 100;
         }
         if(amount <= 0)

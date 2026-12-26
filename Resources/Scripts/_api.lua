@@ -31,9 +31,12 @@ function wm.TakePlayerGold(change) end
 --- The gold on hand.
 ---@return number
 function wm.GetPlayerGold() end
---- Stage 2c: what the player owes the moneylender, the overdue part included.
+--- Stage 2c: what the player owes the moneylender.
 ---@return number
 function wm.DebtOwed() end
+--- The debt that the moneylender allows; above it he takes a step each week.
+---@return number
+function wm.DebtLimit() end
 --- Stage 2c: pays the moneylender up to `amount` from the gold on hand. Returns what was paid.
 ---@return number
 function wm.RepayDebt(amount) end
@@ -122,6 +125,10 @@ function wm.PlayerGangs() end
 function wm.TownEventGold() end
 ---@return number
 function wm.TownEventChance() end
+--- The player paid for a public building: the city does not tax his profit for `wm.PublicWorksWeeks()` weeks.
+function wm.PublicWorksPaid() end
+---@return integer
+function wm.PublicWorksWeeks() end
 ---@return string
 function wm.TownEventBrothel() end
 --- Stage 3b: next week, this many percent of the guests of the event's brothel stay away, for the reason given.
