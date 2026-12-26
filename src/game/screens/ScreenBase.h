@@ -718,7 +718,9 @@ namespace screens {
             int m_PrisonIcon_id      = -1;
             int m_PrisonList_id      = -1;
             int m_ReleaseBtn_id      = -1;
+            int m_RigBtn_id          = -1;
             int m_ScreenHeader_id    = -1;
+            int m_SendBackBtn_id     = -1;
             int m_ShowMoreBtn_id     = -1;
     };
 

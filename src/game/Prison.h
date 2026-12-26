@@ -27,6 +27,7 @@
 class sGang;
 class sGirl;
 class cBuilding;
+class cRival;
 namespace tinyxml2 { class XMLElement; }
 
 /*!
@@ -35,7 +36,11 @@ namespace tinyxml2 { class XMLElement; }
  *   - pay the fine of a free woman who agrees to work it off with him (`make_offer`),
  *   - buy a slave nobody owns, or one the court sentenced to slavery (`buy_slave`); she comes cheaper than at the
  *     market and sells for less, so that buying and selling again never earns anything,
- *   - pay the release of his own girls and of the men of his gangs, who otherwise sit out their time.
+ *   - pay the release of his own girls and of the men of his gangs, who otherwise sit out their time,
+ *   - have a free woman sentenced to slavery by a bribed judge and buy her (`rig_trial`),
+ *   - pay for a rival's girl and send her back (`send_back`): the rival thinks better of him.
+ * The guard also locks up the rivals' girls and gangs, the more often the more they fight. The player cannot bring that
+ * about by informing on them, nor keep their people there longer.
  * A slave who has an owner is not for sale. The guard's standing changes the fines, not the price of a slave.
  *
  * The girls themselves are in `g_Game->GetPrison()`; `cPrison` keeps what the town knows about each of them, by ID.
@@ -67,28 +72,45 @@ namespace prison {
     };
     const sOffence& data(EOffence offence);
 
-    /// Who she was with before. (The rivals' people are for the next stage.)
-    enum class EOrigin : int { TOWN, PLAYER };
+    /// Who she was with before.
+    enum class EOrigin : int { TOWN, PLAYER, RIVAL };
 
     /// What the town knows about a girl in prison.
     struct sRecord {
         EOffence Offence = EOffence::THEFT;
         EOrigin Origin = EOrigin::TOWN;
-        std::string Owner;                  ///< of a slave from the town, "a merchant"; empty if nobody owns her
+        std::string Owner;                  ///< of a slave from the town, "a merchant"; empty if nobody owns her. The
+                                            ///< name of the rival for any girl of a rival, slave or free
         int WeeksLeft = 4;
         districts::EDistrict Home = districts::EDistrict::ROSE_STREET;
         std::string Lot;                    ///< the player's building she was taken from
         int Refusals = 0;
         int LastRefusal = -1;               ///< the week of the last one
         bool players() const { return Origin == EOrigin::PLAYER; }
+        bool rivals() const { return Origin == EOrigin::RIVAL; }
     };
 
-    /// Men of a gang of the player.
+    /// Men of a gang of the player, or a whole gang of a rival.
     struct sGangMen {
         std::string Gang;
         int Men = 0;
         int WeeksLeft = 0;
+        std::string Rival;                  ///< whose gang it is; empty for the player's
     };
+
+    /// The rivals' people. Each week the guard takes a girl of a rival with a chance of RIVAL_ARREST percent,
+    /// RIVAL_ARREST_FIGHTING if it is at war or out for revenge, and with the same chance one of its gangs.
+    constexpr int RIVAL_ARREST = 2;
+    constexpr int RIVAL_ARREST_FIGHTING = 10;
+    constexpr int RIVAL_MIN_WEEKS = 3;
+    constexpr int RIVAL_MAX_WEEKS = 6;
+    constexpr int RIVAL_KEEPS_GIRLS = 3;    ///< a house with so few girls or less loses none
+    constexpr int CAUTIOUS_PAYS = 50;       ///< the weekly chance that a cautious rival pays for its girl itself, percent
+    int arrest_chance(const cRival& rival);
+    /// The rivals look at a slave nobody owns once she has sat here so many weeks. An allied guard tells the player of
+    /// her first: they come a week later.
+    constexpr int RIVALS_BUY_AFTER = 1;
+    constexpr int RIVALS_BUY_AFTER_ALLY = 2;
 
     /// The player's own people.
     constexpr int PLAYER_WEEKS = 4;
@@ -115,8 +137,10 @@ namespace prison {
         /// THANKS_MAX a week.
         int thanks();
 
-        /// The end of the week: the mood, those who have served their time, and the new prisoners.
+        /// The end of the week: the mood, those who have served their time, what the rivals do and the new prisoners.
         void week_end();
+        /// The rival is gone: its free girls belong to nobody but themselves, its slaves are for sale and its men go.
+        void rival_gone(const std::string& name);
 
         void save(tinyxml2::XMLElement& el) const;
         void load(const tinyxml2::XMLElement* el);
@@ -124,6 +148,9 @@ namespace prison {
     private:
         void change_mood();
         void serve_time();
+        void rivals_pay();
+        void rivals_buy();
+        void rival_arrests();
         void new_prisoners();
 
         EMood m_Mood = EMood::NORMAL;
@@ -144,6 +171,10 @@ namespace prison {
     sGirl* drug_possessor();
     /// The guard takes the drugs away and locks her up.
     void arrest_for_drugs(sGirl& girl);
+    /// The guard takes a girl out of a rival's house.
+    void arrest_rival_girl(cRival& rival, sGirl& girl);
+    /// The guard takes one of the rival's gangs.
+    void arrest_rival_gang(cRival& rival);
     /// So many men of the gang go to prison. The gang is gone if nobody is left.
     void arrest_men(sGang& gang, int men);
 
@@ -182,6 +213,44 @@ namespace prison {
     int work_off(sGirl& girl, int pay);
     /// The end of the week: who has paid her debt stays or leaves.
     void settle_debts();
+
+    // --- a rival's girl ---
+    /// The rival she belongs to, or nullptr.
+    cRival* rival_of(const sGirl& girl);
+    /// A free one can be offered the same as a woman from the town. Her chance also counts how content she is with the
+    /// rival (a point for each RIVAL_CONTENT below 50) and whether she is the pride of its house. The rival resents it
+    /// as if he had courted her away (poaching::POACHED, poaching::POACHED_PRIDE).
+    constexpr int RIVAL_CONTENT = 2;
+    constexpr int RIVAL_PRIDE = 20;
+    /// Paying the guard for her and sending her back, slave or free, raises the rival's attitude.
+    constexpr int SEND_BACK_COST = 400;
+    constexpr int SEND_BACK_THANKS = 5;
+    int send_back_cost();
+    std::string why_not_send_back(const sGirl& girl);
+    bool send_back(sGirl& girl);
+
+    // --- a rigged trial ---
+    /// A bribed judge sentences a free woman to slavery, and the player buys her with papers. The guard must be at
+    /// least favourable. The city hall decides how likely it is (law::judge_bribe_chance) and how much the church hears
+    /// of it. The bribe is RIG_BRIBE_PERCENT of what she is worth at the slave market, at least RIG_MIN_BRIBE; if it
+    /// works, he also pays what she is worth, and she sells for as little as any slave from the prison.
+    constexpr int RIG_BRIBE_PERCENT = 50;
+    constexpr int RIG_MIN_BRIBE = 300;
+    constexpr int RIG_EVIL = 6;
+    /// if it fails, the bribe is lost, she goes free at once, and
+    constexpr int RIG_SUSPICION = 10;
+    constexpr int RIG_CITY_HALL = -5;
+    /// a rival whose girl it is takes it as an attack, whether it works or not
+    constexpr int RIG_RIVAL = -15;
+    int rig_chance();
+    /// The church's points for it (negative): 13 less a tenth of the chance, so 8 with a neutral city hall.
+    int rig_church();
+    int rig_bribe(sGirl& girl);
+    /// What she costs if it works, without the bribe.
+    int rig_price(sGirl& girl);
+    std::string why_not_rig(sGirl& girl);
+    /// Returns whether she is the player's slave now.
+    bool rig_trial(sGirl& girl, cBuilding& destination);
 
     // --- a slave ---
     constexpr int BUY_PERCENT = 80;         ///< of the price at the market

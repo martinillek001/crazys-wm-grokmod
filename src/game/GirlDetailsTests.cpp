@@ -25,6 +25,7 @@
 #include "screens/cScreenPrison.h"
 #include "screens/cScreenRivalGirls.h"
 #include "cRival.h"
+#include "Factions.h"
 #include "cGangs.h"
 #include "cGangManager.hpp"
 #include "Poaching.h"
@@ -571,10 +572,56 @@ TEST_CASE("prison: the button says what can be done for each prisoner, in a 16:9
         ui.draw();
         ui.save(size.first == 1920 ? "prison_gang" : "prison_gang_43");
 
+        // a rival's people: its free girl can be offered, tried or sent back, its slave only sent back
+        cRival& rival = g_Game->rivals().CreateRival(establishment::EClass::TOWNHOUSE, "brothel_2", 20000, 5, 6, 0);
+        for (bool slave : {false, true}) {
+            auto girl = make_girl(slave ? "Berta" : "Cora", "Lane");
+            if (slave) girl->set_slave();
+            sGirl& ref = *girl;
+            g_Game->rivals().give_girl(rival, std::move(girl));
+            arrest_rival_girl(rival, ref);
+        }
+        arrest_rival_gang(rival);
+        auto& factions = g_Game->factions();
+        factions.change(factions::EFaction::GUARD, 40, "test");
+        screen->init(false);
+        REQUIRE(list->NumItems() == 8);
+        cButton* rig = screen->GetButton(screen->rig_button_id());
+        cButton* back = screen->GetButton(screen->send_back_button_id());
+        CHECK(label(1001) == "Belong to someone");
+        CHECK(button->IsDisabled());
+        CHECK(label(5) == "Belongs to someone");
+        CHECK(rig->IsDisabled());
+        CHECK_FALSE(back->IsDisabled());
+        CHECK(label(4).find("Make an offer") == 0);
+        CHECK(rig->GetLabel().find("Rig her trial") == 0);
+        CHECK(rig->GetLabel().find("50%") != std::string::npos);
+        CHECK_FALSE(rig->IsDisabled());
+        CHECK(back->GetLabel().find("340 gold") != std::string::npos);      // a favourable guard asks less
+        ui.draw();
+        ui.save(size.first == 1920 ? "prison_rival" : "prison_rival_43");
+        // the trial asks first
+        ui.click(rig->GetXPos() + rig->GetWidth() / 2, rig->GetYPos() + rig->GetHeight() / 2);
+        CHECK(ui.top() != "Prison");
+        ui.draw();
+        ui.save(size.first == 1920 ? "prison_trial" : "prison_trial_43");
+        CHECK(g_Game->GetPrison().num() == 6);
+        ui.press(SDLK_UP);              // the last answer: "Cancel"
+        ui.press(SDLK_RETURN);
+        window_manager().UpdateCurrent();
+        REQUIRE(ui.top() == "Prison");
+        CHECK(g_Game->GetPrison().num() == 6);
+        label(5);
+        ui.click(back->GetXPos() + back->GetWidth() / 2, back->GetYPos() + back->GetHeight() / 2);
+        CHECK(list->NumItems() == 7);
+        CHECK(rival.m_Attitude.points() == prison::SEND_BACK_THANKS);
+        label(0);
+        CHECK(back->IsDisabled());      // a woman from the town
+
         // buying takes her off the list
         label(1);
         ui.click(button->GetXPos() + button->GetWidth() / 2, button->GetYPos() + button->GetHeight() / 2);
-        CHECK(list->NumItems() == 4);
+        CHECK(list->NumItems() == 6);
         CHECK(ui.brothel->num_girls() == 3);
     }
 }

@@ -506,7 +506,9 @@ void cPrisonScreenBase::set_ids() {
     m_PrisonIcon_id      = get_id("PrisonIcon");
     m_PrisonList_id      = get_id("PrisonList");
     m_ReleaseBtn_id      = get_id("ReleaseButton");
+    m_RigBtn_id          = get_id("RigButton");
     m_ScreenHeader_id    = get_id("ScreenHeader");
+    m_SendBackBtn_id     = get_id("SendBackButton");
     m_ShowMoreBtn_id     = get_id("ShowMoreButton");
 
     setup_callbacks();

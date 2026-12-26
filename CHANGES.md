@@ -5,6 +5,40 @@ Velvet Crown builds are converted when they are loaded.
 
 Implemented by Whoremaster (PRs #1-#5).
 
+## Rivals in the prison and rigged trials
+The second stage of the living prison (`Prison.h`).
+
+* **The guard locks up the rivals' people too.** Each week a rival loses a girl to it with a chance of 2 %, or 10 % while
+  it is at war or out for revenge, and with the same chance one of its gangs. A girl sits 3 to 6 weeks, a gang 4, and then
+  they go back. A house of three girls or less loses none, and a girl you are courting is left alone. You cannot inform on
+  a rival, nor keep its people there longer.
+* **A cautious rival** pays the guard for its girl itself, with a chance of 50 % a week; the others let her sit.
+* **Send her back.** Pay 400 gold for a rival's girl, slave or free, and its attitude to you rises by 5. The guard's
+  standing changes that price like a fine.
+* **Make a rival's free woman an offer** as you would a woman from the town. How content she is with the rival counts too,
+  and the pride of its house is 20 points harder to win. The rival takes it like a girl you courted away: its attitude
+  falls by 5, or 15 for the pride of its house, and it wants revenge. Its slaves are not for sale.
+* **Rig a trial.** With a guard that is at least favourable, a bribed judge can sentence a free woman to slavery, and you
+  buy her with papers. The bribe is half of what she is worth at the slave market, at least 300 gold; if it works, you pay
+  her whole price as well. The city hall decides the chance (50 % if neutral, 80 % for an ally at 60) and how much the
+  church hears of it (-8, -5). You grow more evil by 6. If it fails, she goes free, your suspicion rises by 10 and the city
+  hall's standing falls by 5. A rival whose girl it is takes it as an attack (-15). The game asks before you do it.
+* **The rivals buy too.** A slave nobody owns may go to a rival after a week, if she pays off for it. An allied guard tells
+  you of her a week before them.
+* **When a rival falls,** its free women in prison are the town's and its slaves are for sale.
+
+Simulated players who take only prisoners better than their average girl, 104 weeks a game, median gold at the end. The
+differences are within the spread of the games:
+
+| player | games each | first stage | now |
+|---|---|---|---|
+| lawful, no slaves | 130 | 120 000 | 176 000 |
+| cautious | 80 | 350 000 | 325 000 |
+| for profit | 40 | 1 552 000 | 1 497 000 |
+
+In two years the four rivals together lose about 8 girls and 8 to 10 gangs to the guard, pay for 2 or 3 of the girls
+themselves, and buy 4 or 5 slaves in the prison. Five prisoners still sit there on the average.
+
 ## A living town prison
 The prison was empty unless you filled it yourself, and buying a girl out cost more than two and a half times the slave
 market's price. Now the guard locks people up every week, for a time (`Prison.h`).
