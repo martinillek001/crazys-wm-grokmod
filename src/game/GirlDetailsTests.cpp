@@ -13,6 +13,7 @@
 #include <SDL.h>
 #include "doctest.h"
 #include "IGame.h"
+#include "Prison.h"
 #include "buildings/cBuildingManager.h"
 #include "buildings/brothel/cBrothel.h"
 #include "character/sGirl.h"
@@ -477,8 +478,7 @@ TEST_CASE("prison: every prisoner is listed, with her sheet and what her release
     if (!ui.ok) return;
     // three prisoners; the list used to skip every second one
     for (const char* name : {"Ada", "Bea", "Cora"}) {
-        auto prisoner = make_girl(name, "Vane");
-        g_Game->GetPrison().AddGirl(prisoner);
+        prison::lock_up(make_girl(name, "Vane"), prison::EOffence::THEFT, "");
     }
     g_Game->gold().misc_credit(1000000);
     auto made = std::make_shared<cScreenPrison>();
@@ -527,6 +527,56 @@ TEST_CASE("prison: every prisoner is listed, with her sheet and what her release
     ui.click(release->GetXPos() + release->GetWidth() / 2, release->GetYPos() + release->GetHeight() / 2);
     CHECK(g_Game->GetPrison().num() == 2);
     CHECK(list->NumItems() == 2);
+}
+
+TEST_CASE("prison: the button says what can be done for each prisoner, in a 16:9 and a 4:3 window") {
+    using namespace prison;
+    for (auto size : {std::pair<int, int>{1920, 1080}, std::pair<int, int>{1024, 768}}) {
+        CAPTURE(size.first);
+        sDetailsUi ui(size.first, size.second);
+        if (!ui.ok) return;
+        g_Game->gold().misc_credit(1000000);
+        sGirl* debtor = nullptr;
+        while (!debtor) debtor = add_from_town(EOffence::PROSTITUTION);
+        while (!add_from_town(EOffence::RUNAWAY)) {}
+        while (!add_from_town(EOffence::HELD_SLAVE)) {}
+        lock_up(make_girl("Ada", "Vane"), EOffence::DRUGS, "");
+        g_Game->prison().gang_men().push_back({"Slow Rabbit Dogs", 5, 3});
+        auto made = std::make_shared<cScreenPrison>();
+        made->SetHasHud(true);
+        cScreenPrison* screen = made.get();
+        window_manager().add_window(made);
+        window_manager().push("Prison");
+        window_manager().UpdateCurrent();
+        auto* list = screen->GetListBox(screen->list_id());
+        REQUIRE(list->NumItems() == 5);
+        cButton* button = screen->GetButton(screen->release_button_id());
+        auto label = [&](int row) {
+            screen->SetSelectedItemInList(screen->list_id(), row, true);
+            return button->GetLabel();
+        };
+        CHECK(label(0).find("Make an offer") == 0);
+        CHECK(label(0).find("%") != std::string::npos);
+        CHECK(button->GetTooltipBody().find("Chance that she agrees") != std::string::npos);
+        ui.draw();
+        ui.save(size.first == 1920 ? "prison_offer" : "prison_offer_43");
+        CHECK(label(1).find("Buy") == 0);
+        CHECK_FALSE(button->IsDisabled());
+        CHECK(label(2) == "Belongs to someone");
+        CHECK(button->IsDisabled());
+        CHECK(label(3).find("Pay her release") == 0);
+        CHECK(label(3).find("200 gold") != std::string::npos);
+        CHECK(label(1000).find("Pay their bail") == 0);
+        CHECK(button->IsDisabled());        // the gang does not work for the player
+        ui.draw();
+        ui.save(size.first == 1920 ? "prison_gang" : "prison_gang_43");
+
+        // buying takes her off the list
+        label(1);
+        ui.click(button->GetXPos() + button->GetWidth() / 2, button->GetYPos() + button->GetHeight() / 2);
+        CHECK(list->NumItems() == 4);
+        CHECK(ui.brothel->num_girls() == 3);
+    }
 }
 
 TEST_CASE("rival girls: the screen of a rival's girls fits a 16:9 and a 4:3 window") {

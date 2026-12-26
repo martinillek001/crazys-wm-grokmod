@@ -452,6 +452,8 @@ bool sGirl::LoadGirlXML(const tinyxml2::XMLElement* pGirl)
     m_SlaveOrigin = slave_origin_from_name(GetDefaultedStringAttribute(*pGirl, "SlaveOrigin", "Market"));
     m_TimesTortured = 0;
     pGirl->QueryIntAttribute("TimesTortured", &m_TimesTortured);
+    m_FromPrison = pGirl->BoolAttribute("FromPrison", false);
+    m_PrisonDebt = pGirl->IntAttribute("PrisonDebt", 0);
     // stage 3b: what was done to her while the law protected her
     m_Victim = sVictimRecord{};
     m_Victim.Kidnapped = pGirl->BoolAttribute("Kidnapped", false);
@@ -596,6 +598,8 @@ tinyxml2::XMLElement& sGirl::SaveGirlXML(tinyxml2::XMLElement& elRoot)
     if (m_ForcedToWork) elGirl.SetAttribute("ForcedToWork", true); // the player makes her work against her will
     elGirl.SetAttribute("Withdrawals", m_Withdrawals);            // save withdrawals
     if (m_SlaveOrigin != ESlaveOrigin::MARKET) elGirl.SetAttribute("SlaveOrigin", slave_origin_name(m_SlaveOrigin));
+    if (m_FromPrison) elGirl.SetAttribute("FromPrison", true);
+    if (m_PrisonDebt != 0) elGirl.SetAttribute("PrisonDebt", m_PrisonDebt);
     if (m_TimesTortured > 0) elGirl.SetAttribute("TimesTortured", m_TimesTortured);
     if (m_Victim.Kidnapped) elGirl.SetAttribute("Kidnapped", true);
     if (m_Victim.Tortures > 0) elGirl.SetAttribute("VictimTortures", m_Victim.Tortures);

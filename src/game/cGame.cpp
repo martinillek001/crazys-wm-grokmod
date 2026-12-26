@@ -21,7 +21,7 @@
 #include "cTaxes.h"
 #include "HouseSize.h"
 #include "CLog.h"
-#include "PrisonActions.h"
+#include "Prison.h"
 #include "Law.h"
 #include "Moneylender.h"
 #include "CustomerDebts.h"
@@ -146,6 +146,7 @@ void cGame::NewGame(const std::function<void(std::string)>& callback) {
     factions().reset(player().disposition());
     // stage 5d: nobody fears the player yet
     fear().reset();
+    prison().reset();
     patrons().reset();
     town_events().reset();
     applicants().reset();
@@ -219,6 +220,7 @@ void cGame::LoadGame(const tinyxml2::XMLElement& source, const std::function<voi
     factions().load(source.FirstChildElement("Factions"), player().disposition());
     // stage 5d: the fear in the districts (none in an older save: its customer fear was never read)
     fear().load(source.FirstChildElement("Fear"));
+    prison().load(source.FirstChildElement("Prison"));
     // stage 3b: the noble patrons (none in an older save)
     patrons().load(source.FirstChildElement("Patrons"));
     // stage 3b: the events of the factions (none yet in an older save)
@@ -440,6 +442,7 @@ void cGame::SaveGame(tinyxml2::XMLElement& root) {
     debt_book().save(PushNewElement(el, "DebtBook"));
     factions().save(PushNewElement(el, "Factions"));
     fear().save(PushNewElement(el, "Fear"));
+    prison().save(PushNewElement(el, "Prison"));
     patrons().save(PushNewElement(el, "Patrons"));
     town_events().save(PushNewElement(el, "TownEvents"));
 
@@ -593,7 +596,8 @@ void cGame::NextWeek()
     rivals().check_rivals();
 
     g_LogFile.info("turn", "Prison");
-    prison::weekly_release();
+    prison::settle_debts();
+    prison().week_end();
 
     g_LogFile.info("turn", "Runaways");
     UpdateRunaways();
@@ -908,9 +912,8 @@ void cGame::arrest_gang(std::stringstream& ss)
     if (!caught) return;
     int lost = std::max(1, caught->m_Num / 2);
     ss << "\nThe guard also catches your gang " << caught->name() << " in the act: " << lost
-       << (lost == 1 ? " man goes" : " men go") << " to prison.";
-    caught->m_Num -= lost;
-    if (caught->m_Num <= 0) gang_manager().RemoveGang(caught);
+       << (lost == 1 ? " man goes" : " men go") << " to prison for " << prison::GANG_WEEKS << " weeks.";
+    prison::arrest_men(*caught, lost);
 }
 
 void cGame::HandleTaxes() {

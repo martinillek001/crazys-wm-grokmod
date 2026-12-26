@@ -21,6 +21,7 @@
 #include "cGirls.h"
 #include "buildings/cBuilding.h"
 #include "IGame.h"
+#include "Prison.h"
 #include "character/cPlayer.h"
 #include "character/predicates.h"
 
@@ -84,6 +85,9 @@ int cTariff::slave_sell_price(sGirl& girl) const
     base_price = (base_price * obd_factor) / 100;
     // stage 2c: without papers, a slave sells for half
     if (girl.is_illegal_slave()) base_price /= 2;
+    // everyone knows where a slave from the prison comes from; this and prison::BUY_PERCENT keep the player from
+    // buying there only to sell
+    if (girl.is_slave() && girl.m_FromPrison) base_price = base_price * prison::RESALE_PERCENT / 100;
 
     return int(base_price * g_Game->settings().get_percent(settings::MONEY_SELL_SLAVE).as_ratio());    // multiply by the config factor for selling slaves
 }

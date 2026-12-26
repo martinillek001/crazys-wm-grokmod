@@ -5,6 +5,47 @@ Velvet Crown builds are converted when they are loaded.
 
 Implemented by Whoremaster (PRs #1-#5).
 
+## A living town prison
+The prison was empty unless you filled it yourself, and buying a girl out cost more than two and a half times the slave
+market's price. Now the guard locks people up every week, for a time (`Prison.h`).
+
+* **Who sits there.** Free women for debts, theft, whoring without a permit or brawling; slaves who are held for their
+  owner, have run away from nobody knows whom, or were sentenced to slavery. At most twelve. The town has calm weeks,
+  normal ones and crackdowns, which the week's messages announce.
+* **Everyone goes back when the time is over:** your girls and gang men to you, free women and slaves with an owner home,
+  slaves nobody owns to the slave market. Nobody is let go at random any more.
+* **Make a free woman an offer.** The button shows the chance and its tooltip the reasons: what she sits for, the fear of
+  you in her district, the church, your disposition, the class of your best house, how happy your girls are, her spirit,
+  dignity and libido, the weeks she still has to sit. If she agrees, you pay her fine and she works off one and a half
+  times as much with her wage and her share of the earnings. Until then no rival can lure her away, but she may run
+  away. Then she stays if her happiness is at least 60. If she refuses, you pay nothing and may ask again in two weeks.
+* **Buy a slave nobody owns** for 80 % of the market's price, with papers. She sells for three quarters of a slave's
+  price everywhere, so buying and selling again never earns anything. A slave with an owner is not for sale.
+* **Your own people.** A girl sits 4 weeks, 12 after a sentence of the court; her release costs 50 gold for each week
+  left, 150 after a sentence. A slave without papers whom the court takes is set free and does not come back.
+* **Raids arrest again.** A dull girl with drugs on her can be locked up, and the drugs are taken away; the search for
+  them never found anyone before. Gang men caught in a raid sit 4 weeks and return to their gang, or come free for 40 gold
+  a man; they used to vanish.
+* **Hand customers over to the guard.** Those in your dungeon who did not pay, beat your girls or spied, unless you tortured
+  them: 50 gold for each, and the guard's standing rises by 2, at most 4 a week.
+* **The guard's standing** changes fines, releases and bail: half as much again for an enemy, who does not let you near
+  other people's prisoners either, down to a quarter less for an ally. The price of a slave stays.
+* **Older saves:** a slave in prison is yours and comes back in four weeks, a free woman is a thief from the town.
+
+Simulated players, 104 weeks a game, median gold at the end. "All" takes every prisoner who may pay off, "the better ones"
+only those who are better than his average girl:
+
+| player | games | before | now, all | now, the better ones | women who agreed (all) | slaves bought: market, prison (all) |
+|---|---|---|---|---|---|---|
+| lawful, no slaves | 40 | 21 000 | 158 000 | 149 000 | 23 | 0, 0 |
+| cautious | 100, 60 for the better ones | 371 000 | 252 000 | 332 000 | 4 | 4, 1 |
+| for profit | 60, 20 for the better ones | 1 519 000 | 1 494 000 | 1 587 000 | 11 | 43, 5 |
+
+Five prisoners sit there on the average if nobody takes them, between none and twelve. The slave market stays the main
+source of slaves. The cautious player has few beds: if he fills them with whoever sits in prison, he earns less. The
+lawful one never finds enough girls otherwise, so even seven more get him going. Half as many free women, a lower chance
+and three times the fine still left him with 76 000 gold, so the numbers stay as they were planned.
+
 ## Costs of a big house, a clinic for your girls and jobs that pay
 Martin's answers of 26 December to the questions of the independent analysis.
 

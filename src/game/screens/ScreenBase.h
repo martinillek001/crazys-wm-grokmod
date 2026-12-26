@@ -288,6 +288,7 @@ namespace screens {
             int m_GirlImage_id       = -1;
             int m_GirlList_id        = -1;
             int m_Gold_id            = -1;
+            int m_HandOverBtn_id     = -1;
             int m_House_id           = -1;
             int m_InteractBtn_id     = -1;
             int m_InteractCount_id   = -1;

@@ -24,6 +24,7 @@
 #include "IGenericJob.h"
 
 #include "IGame.h"
+#include "Prison.h"
 #include "Factions.h"
 #include "cGirls.h"
 #include "cShop.h"
@@ -479,7 +480,8 @@ void WorkFreetime(sGirl& girl, bool Day0Night1, cRng& rng)
                                 ss
                                         << "She got caught by the clinic guards and was unable to pay so they sent her to jail.\n";
                                 girl.AddMessage(ss.str(), EImageBaseType::PROFILE, EVENT_WARNING);
-                                g_Game->GetPrison().AddGirl(girl.m_Building->remove_girl(&girl));
+                                const std::string lot = girl.m_Building->lot();
+                                prison::lock_up(girl.m_Building->remove_girl(&girl), prison::EOffence::THEFT, lot);
                                 return;
                             } else if (rng.percent(20)) // 'Mute' Gets raped by guards
                             {

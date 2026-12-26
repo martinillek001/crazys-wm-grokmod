@@ -46,6 +46,7 @@ public:
     void    torture();
     void    change_release(BuildingType type, int index);
     void    release();
+    void    hand_over();
     void    talk();
     void    update_image();
 
@@ -73,6 +74,7 @@ public:
     const cBuilding* release_target() const { return m_ReleaseBuilding; }
     const cDestinationRow& destinations() const { return m_Destinations; }
     int list_id() const { return m_GirlList_id; }
+    int hand_over_button() const { return m_HandOverBtn_id; }
     int release_button() const { return m_ReleaseBtn_id; }
     int rooms_text_id() const { return m_RoomsFree_id; }
     int brand_button() const { return m_BrandSlaveBtn_id; }

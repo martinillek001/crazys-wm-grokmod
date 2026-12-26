@@ -29,6 +29,7 @@
 #include "cObjectiveManager.hpp"
 #include "IGame.h"
 #include "Law.h"
+#include "Prison.h"
 #include "Factions.h"
 #include "Moneylender.h"
 #include "buildings/cDungeon.h"
@@ -773,7 +774,7 @@ sTownLotInfo cScreenTown::building_info(const sTownLot& lot) const
              "Savings earn 1.5% a week, at some risk. Loans cost 4% a week, with no term. Above 10,000 gold of debt "
              "come reminders, a collector, then an assassin."},
             {"prison", "Prison", "b-prison", "prison", "Visit the prison",
-             "Pay for the release of a prisoner: she then works for you. The captain of the guard sits here too: "
+             "Make free prisoners an offer, buy slaves nobody owns and get your own people out. The captain of the guard sits here too: "
              "a bribe each week wins the guard over and makes the raids rarer."},
             {"city_gate", "City Gate", "b-gate", "city_gate", "Walk around town",
              "Walk around town once a week. You may meet a girl who wants to work for you."},
@@ -904,6 +905,17 @@ sTownLotInfo cScreenTown::building_info(const sTownLot& lot) const
             const int prisoners = (int)g_Game->GetPrison().num();
             info.status = prisoners == 0 ? "No prisoners" : std::to_string(prisoners) + (prisoners == 1 ? " prisoner"
                                                                                                          : " prisoners");
+            // who can be had
+            int offers = 0, sales = 0, own = 0;
+            g_Game->GetPrison().apply([&](sGirl& girl) {
+                if (prison::can_be_offered(girl)) ++offers;
+                else if (prison::for_sale(girl)) ++sales;
+                else if (g_Game->prison().record(girl).players()) ++own;
+            });
+            for (const auto& men : g_Game->prison().gang_men()) own += men.Men;
+            add_fact("Free women to ask", offers > 0 ? std::to_string(offers) : "None");
+            add_fact("Slaves for sale", sales > 0 ? std::to_string(sales) : "None");
+            if (own > 0) add_fact("Your own people", std::to_string(own), WARNING);
             // stage 3b: the captain of the guard, his bribe and the raids
             const int bribe = g_Game->factions().guard_bribe();
             add_faction_fact(factions::EFaction::GUARD);

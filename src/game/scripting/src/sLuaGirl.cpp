@@ -31,6 +31,7 @@ extern "C" {
 
 #include "character/sGirl.h"
 #include "IGame.h"
+#include "Prison.h"
 #include "buildings/cDungeon.h"
 #include "buildings/cBuilding.h"
 #include "sLuaGirl.h"
@@ -517,15 +518,14 @@ int sLuaGirl::to_dungeon(lua_State *L) {
 int sLuaGirl::to_jail(lua_State *L) {
     auto& girl = check_type(L, 1);
 
-    std::shared_ptr<sGirl> girl_owner = nullptr;
     if(girl.m_Building) {
-        girl_owner = girl.m_Building->remove_girl(&girl);
-    } else {
-        girl_owner = g_Game->girl_pool().TakeGirl(&girl);
+        // a girl of the player comes back to him
+        const std::string lot = girl.m_Building->lot();
+        prison::lock_up(girl.m_Building->remove_girl(&girl), prison::EOffence::THEFT, lot);
+    } else if(auto girl_owner = g_Game->girl_pool().TakeGirl(&girl)) {
+        g_Game->GetPrison().AddGirl(std::move(girl_owner));
     }
-    // TODO this fails if the girl is already in prison/runaway
-
-    g_Game->GetPrison().AddGirl(std::move(girl_owner));
+    // a girl who is in prison already or has run away stays where she is
     return 0;
 }
 

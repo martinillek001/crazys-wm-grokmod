@@ -42,6 +42,7 @@ struct sDungeonCust
 
     bool            m_Feeding;    // are you feeding them
     bool            m_Tort;        // if true then have already tortured today
+    bool            m_EverTortured = false;     // the guard does not take a man who was tortured here
     int             m_Reason;    // the reason they are here
     int             m_Weeks;    // the number of weeks they have been here
 

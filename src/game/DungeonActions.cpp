@@ -24,6 +24,8 @@
 #include <sstream>
 #include <string>
 #include "IGame.h"
+#include "Factions.h"
+#include "Prison.h"
 #include "cGold.h"
 #include "cTariff.h"
 #include "cGirls.h"
@@ -265,6 +267,7 @@ bool torture_customer(sDungeonCust& cust)
         g_Game->push_message(ss.str(), 0);
         return false;
     }
+    cust.m_EverTortured = true;
     cust.m_Tort = true;        // flag the customer as tortured, decrement their health
     cust.m_Health -= 6;
     ss << "Screams fill the dungeon ";
@@ -327,6 +330,36 @@ int release(cDungeon& dungeon, const sSelection& selection, cBuilding& target)
         ++released;
     }
     return released;
+}
+
+bool guard_takes(const sDungeonCust& customer)
+{
+    if (customer.m_Tort || customer.m_EverTortured || customer.m_Health <= 0) return false;
+    return customer.m_Reason == DUNGEON_CUSTNOPAY || customer.m_Reason == DUNGEON_CUSTBEATGIRL ||
+           customer.m_Reason == DUNGEON_CUSTSPY;
+}
+
+int hand_over(cDungeon& dungeon, const sSelection& selection)
+{
+    int count = 0;
+    int thanks = 0;
+    for (sDungeonCust* cust : selection.Customers) {
+        if (!guard_takes(*cust)) continue;
+        dungeon.RemoveCust(cust);
+        ++count;
+        thanks += g_Game->prison().thanks();
+    }
+    if (count == 0) return 0;
+    const int reward = count * prison::REWARD;
+    g_Game->gold().misc_credit(reward);
+    if (thanks > 0) g_Game->factions().change(factions::EFaction::GUARD, thanks, "criminals you handed over");
+    std::stringstream ss;
+    ss << "The guard takes " << (count == 1 ? "a customer" : std::to_string(count) + " customers")
+       << " away to prison and pays you " << reward << " gold.";
+    ss << (thanks > 0 ? " Its standing rises by " + std::to_string(thanks) + "."
+                      : std::string(" It has thanked you enough for this week: its standing does not rise."));
+    g_Game->push_message(ss.str(), COLOR_POSITIVE);
+    return count;
 }
 
 }

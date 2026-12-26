@@ -162,6 +162,10 @@ struct sGirl : public ICharacter, public std::enable_shared_from_this<sGirl>
     int m_TimesTortured = 0;
     /// stage 2c: how she became a slave; only illegal slaves are a risk. Means nothing while she is free.
     ESlaveOrigin m_SlaveOrigin = ESlaveOrigin::MARKET;
+    /// A slave bought in the town prison: she sells for less (prison::RESALE_PERCENT).
+    bool m_FromPrison = false;
+    /// What a free girl still has to work off of the fine the player paid for her (prison::work_off).
+    int m_PrisonDebt = 0;
     /// Stage 3b: what the player did to her while the law protected her (free, or a slave without papers), for her
     /// testimony once she gets away. A girl from the catacombs counts as a lawful slave for good: nobody knows her.
     struct sVictimRecord {

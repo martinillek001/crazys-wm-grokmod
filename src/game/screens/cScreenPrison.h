@@ -20,6 +20,7 @@
 #pragma once
 
 #include <memory>
+#include <string>
 #include "ScreenBase.h"
 
 class cGirlSheetView;
@@ -44,9 +45,10 @@ public:
     int list_id() const { return m_PrisonList_id; }
     int release_button_id() const { return m_ReleaseBtn_id; }
     void more_button();
-    void release_button();
-    int PrisonReleaseCost(sGirl& girl);
+    /// what the button of the selected prisoner does
+    void act();
     void update_details();
+    /// the selected girl, or nullptr for the men of a gang
     sGirl* get_selected_girl();
     void selection_change(int selection);
 
@@ -56,4 +58,7 @@ private:
     /// the selected prisoner's sheet, in place of the old detail text
     std::unique_ptr<cGirlSheetView> m_Sheet;
     const sGirl* m_SheetGirl = nullptr;
+    /// Labels the button for the selected prisoner; `why_not` disables it and says why.
+    void set_action(const std::string& label, const std::string& icon, const std::string& title,
+                    const std::string& tooltip, const std::string& why_not);
 };

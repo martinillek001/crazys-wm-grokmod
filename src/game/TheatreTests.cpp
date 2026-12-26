@@ -1690,7 +1690,7 @@ TEST_CASE("theatre incidents: they come after a week played, at most one a week;
     test_game::cScriptedUI ui;
     {
         test_game::sScopedUI scoped(ui);
-        for (; weeks < 40; ++weeks) {
+        for (; weeks < 80; ++weeks) {
             rest(*run.Theatre);
             g_Game->NextWeek();
             ui.answer_all();

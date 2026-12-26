@@ -394,7 +394,7 @@ TEST_CASE("dead girls outside of buildings are removed") {
 
     // (the prisoner might have been released into the pool and the runaway recaptured, so check everywhere)
     CHECK(g_Game->GetNumRunaways() == 0);
-    CHECK(g_Game->GetPrison().num() == 0);
+    CHECK(g_Game->GetPrison().get_index(prisoner.get()) < 0);    // the town brings new ones
     for (int i = 0; auto* girl = g_Game->girl_pool().GetGirl(i); ++i) {
         CHECK(girl != prisoner.get());
         CHECK(girl != pooled.get());
@@ -553,7 +553,9 @@ TEST_CASE("girls earn money after saving and loading a game") {
     long gold_before = g_Game->gold().ival();
 
     g_Game->NextWeek();
-    for (int i = 0; i < loaded.num_girls(); ++i) {
+    // (a new girl may have joined during the week)
+    REQUIRE(loaded.num_girls() >= (int)money_before.size());
+    for (int i = 0; i < (int)money_before.size(); ++i) {
         CAPTURE(i);
         CHECK(loaded.get_girl(i)->m_Money > money_before[i]);
     }
