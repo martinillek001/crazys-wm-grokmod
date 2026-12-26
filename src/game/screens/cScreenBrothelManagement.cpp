@@ -17,6 +17,7 @@
 * along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 #include "Applicants.h"
+#include "Factions.h"
 #include "InterfaceProcesses.h"
 #include "buildings/cBuilding.h"
 #include "interface/cWindowManager.h"
@@ -204,6 +205,9 @@ static std::string get_building_summary(const cBuilding& building)
            << "\nDrink Stored: \t" << g_Game->storage().drinks()
            << "\nGoods Stored: \t" << g_Game->storage().goods()
            << "\nAlchemy Items: \t" << g_Game->storage().alchemy();
+    }
+    if (building.type() == BuildingType::THEATRE) {
+        ss << "\nThe nobility: \t" << factions::standing_text(g_Game->factions().standing(factions::EFaction::NOBILITY));
     }
     return ss.str();
 }

@@ -625,3 +625,29 @@ TEST_CASE("the screens that the redesign came to last: game rules, building setu
     }
   }
 }
+
+TEST_CASE("the building setup of a clinic offers the doctor of the town, and only there") {
+  for (auto size : {std::make_pair(1920, 1080), std::make_pair(1024, 768)}) {
+    sOfficeUi ui(size.first, size.second);
+    if (!ui.ok) return;
+    g_Game->gold().misc_credit(50000);
+    auto& clinic = g_Game->buildings().AddBuilding(BrothelCreationData{20, "The Quiet Ward", BuildingType::CLINIC});
+    auto& farm = g_Game->buildings().AddBuilding(BrothelCreationData{20, "The Long Field", BuildingType::FARM});
+    auto setup = std::make_shared<cScreenBuildingSetup>();
+    window_manager().add_window(setup);
+    for (cBuilding* building : {&clinic, &farm}) {
+        window_manager().SetActiveBuilding(building);
+        window_manager().PopAll();
+        window_manager().push("Player's Office");
+        window_manager().push(setup->name());
+        window_manager().UpdateCurrent();
+        auto* doctor = setup->GetWidget(setup->get_id("TownDoctorToggle"));
+        auto* sale = setup->GetWidget(setup->get_id("AutoSellToggle"));
+        REQUIRE(doctor);
+        REQUIRE(sale);
+        CHECK(doctor->IsHidden() == (building != &clinic));
+        CHECK(sale->IsHidden() == (building != &farm));
+        ui.save(std::string("building_setup_") + (building == &clinic ? "clinic_" : "farm_") + std::to_string(size.first));
+    }
+  }
+}

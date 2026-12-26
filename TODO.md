@@ -144,12 +144,12 @@ the other shift free.
    * Tried and left out: auto rest that takes only the day shift from a tired girl. Eight average girls made 787 gold a week
      with it and 939 without
 2. Balance
-   * [ ] The town pays less for more of the same goods: the first 1,500 gold a week of a kind in full, the next 1,500 half,
+   * [x] The town pays less for more of the same goods: the first 1,500 gold a week of a kind in full, the next 1,500 half,
      the rest a quarter
-   * [ ] A beast costs 80, the marketer brings 60 to 100
-   * [ ] The arena: the first four fights of a night in full, the next four half, the rest a quarter; beast fights 50 % more
-   * [ ] The clinic can hire a doctor of the town for 200 a week
-   * [ ] The theatre is the road to the nobility: a small profit, and its favour is easy to see. The first 50 seats without
+   * [x] A beast costs 80, the marketer brings 60 to 100
+   * [x] The arena: the first four fights of a night in full, the next four half, the rest a quarter; beast fights 50 % more
+   * [x] The clinic can hire a doctor of the town for 200 a week
+   * [x] The theatre is the road to the nobility: a small profit, and its favour is easy to see. The first 50 seats without
      upkeep, 1 gold for each one after that
 3. Connect
    * [ ] A card for each building that says what it gives to the others. It also says that the district does not matter to
@@ -164,8 +164,8 @@ the other shift free.
      other courses
    * [ ] The house of the player: the start stays there, the recruiter moves to the city gate, feasts for patrons
 
-Still open: `JTest`, the test girl, is one of only two templates of random girls the game brings, so she turns up in games
-without added packs. Taking her out would leave one template; other girls have to come first.
+Still open: `JTest`, the test girl, is one of the 74 templates of random girls the game brings, so she turns up in games.
+Taking her out changes the dice of many tests with a fixed seed, which would need new seeds.
 
 ## Scripting
 * [ ] Extend lua scripting to cover everything the old scripts did

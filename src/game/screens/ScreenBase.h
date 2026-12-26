@@ -201,6 +201,7 @@ namespace screens {
             int m_AutoRestStartSlider_id = -1;
             int m_AutoRestStartValue_id = -1;
             int m_AutoSellToggle_id  = -1;
+            int m_TownDoctorToggle_id = -1;
             int m_AvailablePotions_id = -1;
             int m_BackBtn_id         = -1;
             int m_BuildRoomsBtn_id   = -1;

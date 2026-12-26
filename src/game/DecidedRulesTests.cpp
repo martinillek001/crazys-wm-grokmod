@@ -166,7 +166,7 @@ TEST_CASE("crafting: a building says what the things made for the store cost and
     REQUIRE(made);
     CHECK(farm.m_CraftCost > 0);
     CHECK(farm.m_CraftCost < farm.m_CraftWorth);
-    CHECK(says(farm, "the shop would pay about " + std::to_string(farm.m_CraftWorth)));
+    CHECK(says(farm, "the shop would pay up to " + std::to_string(farm.m_CraftWorth)));
 }
 
 TEST_CASE("rooms: the class of a brothel limits them") {

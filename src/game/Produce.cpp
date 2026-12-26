@@ -17,6 +17,7 @@
 #include <algorithm>
 #include "IGame.h"
 #include "sStorage.h"
+#include "TownDemand.h"
 #include "buildings/cBuilding.h"
 #include "buildings/theatre/cTheatre.h"
 
@@ -27,7 +28,7 @@ double price(EProduce what) {
         case DRINKS:  return 0.1;
         case TOYS:    return 1;
         case ALCHEMY: return 80;
-        case BEASTS:  return 275;
+        case BEASTS:  return 80;
         default:      return 0;
     }
 }
@@ -92,7 +93,7 @@ void end_week(cBuilding& building) {
         if (amount <= 0 || !sold_automatically(what)) continue;
         add(what, -amount);
         sold(building, what, amount);
-        gold += price(what) * amount;
+        gold += g_Game->town_demand().sell(town_demand::kind_of(what), price(what) * amount);
         list += (list.empty() ? "" : ", ") + text(what, amount);
     }
     if (list.empty()) return;
@@ -131,8 +132,8 @@ std::string building_need(const cBuilding& building) {
             return on_job(JOB_DEALER) == 0 ? "It has no dealer: without tables the shows and the service earn nothing."
                                            : "";
         case BuildingType::CLINIC:
-            return on_job(JOB_NURSE) > 0 && on_job(JOB_DOCTOR) == 0 ? "It has no doctor: nobody treats or cures your girls."
-                                                                    : "";
+            return on_job(JOB_DOCTOR) == 0 && !building.town_doctor()
+                   ? "It has no doctor: nobody treats or cures your girls. You can hire one of the town in its setup." : "";
         case BuildingType::ARENA:
             return on_job(JOB_FIGHTBEASTS) > 0 && g_Game->storage().beasts() == 0
                    ? "It has no beasts, so nobody can fight them." : "";

@@ -69,6 +69,11 @@ void cScreenBuildingSetup::setup_callbacks()
         active_building().set_auto_sell(on);
     });
 
+    // the clinic can hire a doctor of the town
+    SetCheckBoxCallback(m_TownDoctorToggle_id, [this](bool on) {
+        active_building().set_town_doctor(on);
+    });
+
     SetCheckBoxCallback(m_AutoRestGirlsToggle_id, [this](bool on) {
         active_building().set_auto_rest_girls(on);
         // take effect right away, so the girl list matches the switch
@@ -137,6 +142,8 @@ void cScreenBuildingSetup::init(bool back)
     HideWidget(m_PlayOnCreditToggle_id, building.type() != BuildingType::CASINO);
     SetCheckBox(m_AutoSellToggle_id, building.auto_sell());
     HideWidget(m_AutoSellToggle_id, !building.can_auto_sell());
+    SetCheckBox(m_TownDoctorToggle_id, building.town_doctor());
+    HideWidget(m_TownDoctorToggle_id, !building.can_hire_doctor());
     SliderRange(m_AutoRestStartSlider_id, auto_rest::MIN_START_TIREDNESS / auto_rest::THRESHOLD_STEP,
                 auto_rest::MAX_START_TIREDNESS / auto_rest::THRESHOLD_STEP,
                 building.auto_rest_start() / auto_rest::THRESHOLD_STEP, 1);

@@ -22,6 +22,7 @@
 #include "character/sGirl.h"
 #include "character/cCustomers.h"
 #include "character/predicates.h"
+#include "cClinic.h"
 #include "cGirls.h"
 #include "buildings/cBuilding.h"
 #include "IGame.h"
@@ -33,7 +34,7 @@ DoctorJob::DoctorJob() : cSimpleJob(JOB_DOCTOR, "ClinicDoctor.xml") {
 
 void DoctorJob::JobProcessing(sGirl& girl, cGirlShift& shift) const {
     // this will be added to the clinic's code eventually - for now it is just used for her pay
-    shift.provide_interaction(DoctorInteractionId, 1);
+    shift.provide_interaction(DoctorInteractionId, sClinic::PATIENTS_PER_DOCTOR);
 
     // enjoyed the work or not
     int roll = shift.d100();

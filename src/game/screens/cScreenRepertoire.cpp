@@ -190,6 +190,11 @@ void cScreenRepertoire::update_patrons() {
     namespace tp = theatre::patrons;
     const sTheatre& th = *theatre();
     std::stringstream ss;
+    ss << "The nobility: " << factions::standing_text(g_Game->factions().standing(factions::EFaction::NOBILITY));
+    if (const int noble = th.last_week().Nobility; noble > 0) {
+        ss << ", " << noble / 10 << "." << noble % 10 << " points from here last week";
+    }
+    ss << ". A cast of grade C or better and content patrons win it over.\n";
     const auto& members = th.patrons().members();
     if (members.empty()) {
         ss << "No patron supports the theatre yet. Patrons hear of a theatre with fame " << tp::OFFER_FAME << " (now "
@@ -212,10 +217,24 @@ void cScreenRepertoire::update_patrons() {
 void cScreenRepertoire::update_hall() {
     const sTheatre& th = *theatre();
     std::stringstream ss;
-    ss << "Hall: " << th.seats() << " seats, " << EVENINGS << " evenings a week; upkeep " << SEAT_UPKEEP * th.seats()
-       << " gold a week. Fame of the theatre: " << static_cast<int>(th.m_Fame) << ".";
-    if (th.can_expand()) ss << "\nTen more seats cost " << th.expansion_cost() << " gold.";
-    else ss << "\nThe hall cannot grow any more.";
+    const auto upkeep_text = [](int seats) {
+        const int upkeep = hall_upkeep(seats);
+        return upkeep > 0 ? "upkeep " + std::to_string(upkeep) + " gold a week" : std::string("no upkeep");
+    };
+    ss << "Hall: " << th.seats() << " seats, " << EVENINGS << " evenings a week, " << upkeep_text(th.seats())
+       << ". Fame: " << static_cast<int>(th.m_Fame) << ".";
+    if (th.can_expand()) {
+        ss << "\nWith " << th.seats() + SEATS_STEP << " seats: " << upkeep_text(th.seats() + SEATS_STEP) << ", "
+           << th.expansion_cost() << " gold to build.";
+        // whether they would sell: how many wanted to come last week
+        if (const auto& week = th.last_week(); week.Played) {
+            const int unseated = static_cast<int>(std::lround(week.Show.Demand)) - week.Show.Capacity;
+            if (unseated > 0) ss << " Last week " << unseated << " people found no seat.";
+            else ss << " Last week " << week.Show.Capacity - week.Show.Spectators << " seats stayed empty.";
+        }
+    } else {
+        ss << "\nThe hall cannot grow any more.";
+    }
     EditTextItem(ss.str(), m_HallTxt_id);
     DisableWidget(m_ExpandBtn_id, !th.can_expand());
 }
@@ -335,8 +354,9 @@ void cScreenRepertoire::update_offer_text() {
     ss.precision(0);
     if (info.Licence > 0) ss << " (less " << info.Licence << " for the licence)";
     ss << ". Interest falls " << std::lround(100 * info.Decay) << "% a week.";
-    if (show.Spectators < 0.5 * show.Capacity) ss << " Under half full, the theatre loses fame.";
-    else if (show.Spectators >= 0.95 * show.Capacity) ss << " A full house raises the fame of the theatre.";
+    const double fullness = fame_fullness(show.Spectators, show.Capacity);
+    if (fullness < EMPTY_HOUSE) ss << " So empty a hall costs the theatre fame.";
+    else if (fullness >= 0.95) ss << " A full house raises the fame of the theatre.";
     ss << "\n" << patrons_of(th, offer.Genre);
     EditTextItem(ss.str(), m_OfferTxt_id);
 }

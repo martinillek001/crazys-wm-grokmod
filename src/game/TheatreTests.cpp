@@ -663,6 +663,8 @@ TEST_CASE("theatre: the repertoire screen casts the plays and chooses the next o
     auto* patrons_txt = dynamic_cast<cTextItem*>(ui.widget("PatronsTxt"));
     REQUIRE(patrons_txt);
     CHECK(patrons_txt->GetText().find("No patron supports the theatre yet") != std::string::npos);
+    // the way to the nobility stands above the patrons
+    CHECK(patrons_txt->GetText().find("The nobility: Neutral 0") == 0);
 
     // the patrons: what each likes and how he feels; the types of the actresses beside them
     {
@@ -1140,6 +1142,21 @@ TEST_CASE("theatre patrons: a content patron speaks well of the theatre at court
     g_Game->NextWeek();
     REQUIRE(run.Theatre->patrons().member(quill)->Attitude >= tp::CONTENT_FROM);
     CHECK(g_Game->factions().standing(factions::EFaction::NOBILITY) > nobility);
+}
+
+TEST_CASE("theatre: a well played week wins the nobility without any patron, and the week's report says so") {
+    test_game::sHeadlessGame game;
+    auto run = running_theatre(EGenre::FARCE, 70);
+    rest(*run.Theatre);
+    g_Game->NextWeek();
+    const int won = run.Theatre->last_week().Nobility;
+    CHECK(won >= 2);
+    bool told = false;
+    auto& events = run.Theatre->m_Events;
+    for (int i = 0; i < events.GetNumEvents(); ++i) {
+        if (events.GetMessage(i).GetMessage().find("points with the nobility this week") != std::string::npos) told = true;
+    }
+    CHECK(told);
 }
 
 TEST_CASE("theatre patrons: a new patron offers his support after a performance; the answer goes through the script") {
@@ -1963,7 +1980,7 @@ TEST_CASE("theatre measurement: a week of each genre against the model of the st
                 MESSAGE("fame ", fame, ": ", std::string(genre(g).Name), " cast ", value, " (lead ",
                         static_cast<int>(r.Lead), ", grade ", grade_of(r.Lead), "): ", r.Spectators,
                         " spectators and ", r.Revenue, " gold a week of ", START_SEATS * EVENINGS, " seats; licence ",
-                        genre(g).Licence, ", upkeep ", SEAT_UPKEEP * START_SEATS, "; building profit ", r.Profit,
+                        genre(g).Licence, ", upkeep ", hall_upkeep(START_SEATS), "; building profit ", r.Profit,
                         " a week; fame now ", r.Fame, "; refusals ", r.Refusals);
             }
         }

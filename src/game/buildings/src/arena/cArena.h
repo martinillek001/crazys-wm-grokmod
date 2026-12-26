@@ -22,7 +22,10 @@
 #ifndef __CARENA_H
 #define __CARENA_H
 
+#include <vector>
 #include "buildings/cBuilding.h"
+
+struct sGirlShiftData;
 
 // defines a single arena
 class sArena : public cBuilding
@@ -34,6 +37,26 @@ public:
     std::string meet_no_luck() const override;
 
     void auto_assign_job(sGirl& target, std::stringstream& message, bool is_night) override;
+    void OnEndShift(bool is_night) override;
+
+    /// A girl fought and drew `spectators`, who would pay `gold` on their own. The crowd is one for the whole night, so
+    /// she is paid at the end of the shift, when all fights are known (see share).
+    void record_fight(sGirlShiftData& shift, int spectators, int gold);
+
+    /// The crowd pays in full for the best FULL_FIGHTS fights of a night, half for the next FULL_FIGHTS and a quarter for
+    /// the rest. `place` is 0 for the fight that draws the most.
+    static constexpr int FULL_FIGHTS = 4;
+    static double share(int place);
+    /// A fight against a beast is worth this much more to the crowd, in percent: it uses up beasts.
+    static constexpr int BEAST_BONUS = 50;
+
+private:
+    struct sFight {
+        sGirlShiftData* Shift = nullptr;
+        int Spectators = 0;
+        int Gold = 0;
+    };
+    std::vector<sFight> m_Fights;       ///< of the running shift
 };
 
 

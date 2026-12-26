@@ -19,6 +19,7 @@
 
 #include "cCrafting.h"
 #include "IGame.h"
+#include "TownDemand.h"
 #include "cGirls.h"
 #include "character/sGirl.h"
 #include "buildings/cBuilding.h"
@@ -103,7 +104,8 @@ void GenericCraftingJob::DoCrafting(cGirlShift& shift) const {
 
         points_remaining -= item->m_Crafting.craft_cost();
         int item_worth = g_Game->settings().get_percent(settings::MONEY_SELL_ITEM).as_ratio() * item->m_Cost;
-        int cost = std::max(item_worth * 3 / 5, item_worth - 10 * (int)std::sqrt(item_worth));
+        int cost = town_demand::materials(item_worth);
+        int work = item_worth - cost;       // what the town pays for her work
         if(!g_Game->gold().consumable_cost(cost)) {
             shift.data().DebugMessage << "  Tried to craft " << item->m_Name << ", but lacked the "
                                       << cost << " gold required for materials.\n";
@@ -125,10 +127,12 @@ void GenericCraftingJob::DoCrafting(cGirlShift& shift) const {
         }
         shift.building().m_CraftCost += cost;
         if (sells) {
-            // item_sales applies the usual sell factor to the price it is given; booked to the workshop, so its
-            // profit shows the sales, and the gold reaches you at the end of the week
-            shift.building().m_Finance.item_sales(item->m_Cost * (100 + bonus) / 100.0);
-            sold_for += item_worth * (100 + bonus) / 100;
+            // booked to the workshop, so its profit shows the sales, and the gold reaches you at the end of the week;
+            // the town pays less for more of the same kind
+            const double paid = g_Game->town_demand().sell(*item);
+            shift.building().m_Finance.item_sales(paid * (100 + bonus) / 100.0);
+            sold_for += int(paid * (100 + bonus) / 100);
+            work = std::max(0, int(paid) - cost);
             ++sold;
         } else {
             g_Game->player().add_item(item);
@@ -137,9 +141,9 @@ void GenericCraftingJob::DoCrafting(cGirlShift& shift) const {
         }
         numitems++;
 
-        // add partial item worth to wages
+        // she gets a part of what her work brought
         shift.data().Cost += cost;
-        shift.data().Wages += std::min((item_worth - cost) * 2 / 3, 100);
+        shift.data().Wages += std::min(work * 2 / 3, 100);
     }
 
     if (sold > 0) {

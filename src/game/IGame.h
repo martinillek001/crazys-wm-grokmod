@@ -64,6 +64,7 @@ struct sDebtBook;
 namespace factions { class cFactions; class cTownEvents; }
 namespace applicants { class cApplicants; }
 namespace fear { class cFear; }
+namespace town_demand { class cTownDemand; }
 namespace prison { class cPrison; }
 namespace patrons { class cPatrons; }
 
@@ -175,6 +176,9 @@ public:
     factions::cFactions& factions();
     /// Stage 5d: the fear of the player in each district.
     fear::cFear& fear();
+
+    /// What the town has bought of each kind of goods this week, and what it still pays.
+    town_demand::cTownDemand& town_demand();
     /// What the town prison knows about its prisoners (the girls themselves: GetPrison).
     prison::cPrison& prison();
     /// Stage 3b: the noble patrons of the player's girls.
@@ -328,6 +332,7 @@ protected:
     std::unique_ptr<sDebtBook> m_DebtBook;
     std::unique_ptr<factions::cFactions> m_Factions;
     std::unique_ptr<fear::cFear> m_Fear;
+    std::unique_ptr<town_demand::cTownDemand> m_TownDemand;
     std::unique_ptr<prison::cPrison> m_PrisonState;
     std::unique_ptr<patrons::cPatrons> m_Patrons;
     std::unique_ptr<factions::cTownEvents> m_TownEvents;

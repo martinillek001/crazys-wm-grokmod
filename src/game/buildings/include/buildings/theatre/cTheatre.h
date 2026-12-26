@@ -110,6 +110,7 @@ struct sTheatre : public cBuilding
         int AudienceGifts = 0;          ///< the theatre's half of the gifts of the audience
         bool Premiere = false;          ///< the play opened this week
         bool Suspended = false;         ///< the city hall withdrew the licence: the play was not played
+        int Nobility = 0;               ///< tenths of a point it gained with the nobility
         int Church = 0;                 ///< tenths of a point of the church's standing the play cost
         std::vector<std::uint64_t> Cast;    ///< who played each role (the lead first; 0 for nobody)
         std::vector<std::uint64_t> Lights;  ///< the lighting girls who worked

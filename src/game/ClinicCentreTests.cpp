@@ -74,23 +74,26 @@ namespace {
     }
 }
 
-TEST_CASE("a doctor operates on one patient per day shift, the other one waits") {
+TEST_CASE("a doctor operates on two patients per day shift, the third one waits") {
     TreatmentGame game(new sClinic());
     auto& clinic = *game.building;
     add_staff(clinic, JOB_DOCTOR);
     auto first = add_girl(clinic, JOB_COSMETICSURGERY);
     auto second = add_girl(clinic, JOB_COSMETICSURGERY);
+    auto third = add_girl(clinic, JOB_COSMETICSURGERY);
 
     CHECK_NOTHROW(g_Game->NextWeek());
 
-    // exactly one of them was operated on; the other one is told why she waits (this text was missing, and
-    // the error stopped the rest of the clinic's shift)
-    CHECK((first->get_treatment_progress() > 0) != (second->get_treatment_progress() > 0));
-    auto& waiting = first->get_treatment_progress() > 0 ? *second : *first;
-    CHECK(has_event_containing(waiting, "no doctor free"));
-    // both stay in the clinic for their surgery
-    CHECK(first->m_DayJob == JOB_COSMETICSURGERY);
-    CHECK(second->m_DayJob == JOB_COSMETICSURGERY);
+    // two of them were operated on; the third one is told why she waits (this text was missing, and the error stopped
+    // the rest of the clinic's shift)
+    int treated = 0;
+    for (const auto& girl : {first, second, third}) {
+        if (girl->get_treatment_progress() > 0) ++treated;
+        else CHECK(has_event_containing(*girl, "no doctor free"));
+        // all stay in the clinic for their surgery
+        CHECK(girl->m_DayJob == JOB_COSMETICSURGERY);
+    }
+    CHECK(treated == 2);
 }
 
 TEST_CASE("cure diseases makes progress with a doctor and a nurse") {

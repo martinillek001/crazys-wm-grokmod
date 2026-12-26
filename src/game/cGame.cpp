@@ -27,6 +27,7 @@
 #include "CustomerDebts.h"
 #include "Factions.h"
 #include "Fear.h"
+#include "TownDemand.h"
 #include "Rule.h"
 #include "Districts.h"
 #include "Establishment.h"
@@ -147,6 +148,7 @@ void cGame::NewGame(const std::function<void(std::string)>& callback) {
     factions().reset(player().disposition());
     // stage 5d: nobody fears the player yet
     fear().reset();
+    town_demand().reset();
     prison().reset();
     patrons().reset();
     town_events().reset();
@@ -221,6 +223,7 @@ void cGame::LoadGame(const tinyxml2::XMLElement& source, const std::function<voi
     factions().load(source.FirstChildElement("Factions"), player().disposition());
     // stage 5d: the fear in the districts (none in an older save: its customer fear was never read)
     fear().load(source.FirstChildElement("Fear"));
+    town_demand().load(source.FirstChildElement("TownDemand"));
     prison().load(source.FirstChildElement("Prison"));
     // stage 3b: the noble patrons (none in an older save)
     patrons().load(source.FirstChildElement("Patrons"));
@@ -443,6 +446,7 @@ void cGame::SaveGame(tinyxml2::XMLElement& root) {
     debt_book().save(PushNewElement(el, "DebtBook"));
     factions().save(PushNewElement(el, "Factions"));
     fear().save(PushNewElement(el, "Fear"));
+    town_demand().save(PushNewElement(el, "TownDemand"));
     prison().save(PushNewElement(el, "Prison"));
     patrons().save(PushNewElement(el, "Patrons"));
     town_events().save(PushNewElement(el, "TownEvents"));
@@ -570,6 +574,8 @@ void cGame::NextWeek()
     for(auto& building : buildings().buildings()) {
         checked_call(*this, *building, &cBuilding::EndWeek);
     }
+    // next week the town buys again
+    town_demand().week_end();
     // the girls whose treatment is done go home from the clinic
     treatments::week_end();
 
