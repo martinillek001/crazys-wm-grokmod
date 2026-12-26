@@ -3,8 +3,9 @@
 <Text       Name="CurrentBrothel"           Text=""                         XPos="28"   YPos="18"    Width="600"     Height="50"     FontSize="32" Red="217"  Green="164"  Blue="65" />
 <Text       Name="Gold"                     Text="Player Gold: 0"           XPos="660"  YPos="28"    Width="312"     Height="36"     FontSize="20" />
 <Text       Name="AdvertisingHeading" Text="Advertising" XPos="28" YPos="92" Width="450" Height="34" FontSize="22" />
-<Slider     Name="AdvertisingSlider"                                        XPos="28"  YPos="140"    Height="30" Width="440"                     MinValue="0" MaxValue="2000"     Value="0" Increment="100" LiveUpdate="true" Hidden="false" Disabled="false" Tooltip="Advertising budget" TooltipText="Gold spent each week to bring more customers to this building." />
+<Slider     Name="AdvertisingSlider"                                        XPos="28"  YPos="140"    Height="30" Width="440"                     MinValue="0" MaxValue="2000"     Value="0" Increment="100" LiveUpdate="true" Hidden="false" Disabled="false" Tooltip="Advertising budget" TooltipText="Gold spent each week. In a brothel it makes the guests richer, in a casino it brings more of them. The first gold does the most." />
 <Text       Name="AdvertisingValue"         Text="0 gold / week"            XPos="28"  YPos="176"   Width="440"     Height="30"     FontSize="17"/>
+<Text       Name="AdvertisingResult"        Text=""                         XPos="28"  YPos="206"   Width="450"     Height="80"     FontSize="16"/>
 <Text       Name="RoomsHeading" Text="Rooms" XPos="520" YPos="92" Width="450" Height="34" FontSize="22" />
 <Text       Name="RoomAddCost"              Text="Add Rooms: 5000 gold"     XPos="520"  YPos="132"   Width="450"     Height="84"    FontSize="17"/>
 <Button     Name="BuildRoomsButton"         Label="Add 5 Rooms" Icon="rooms" Style="secondary"          XPos="520"  YPos="222"   Width="220"     Height="44"     Transparency="true" Scale="true" Tooltip="Build 5 rooms" TooltipText="More rooms let more girls live and work here."/>

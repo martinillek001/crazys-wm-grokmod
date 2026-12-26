@@ -79,8 +79,10 @@ Bugs the study found (its part 8):
 * [ ] Review all texts of the game together, not one by one (Martin's wish of 26 December). It includes the nine kinds of
   free time without any text (B34: picnic, quest, casino and others)
 * [x] The summary says for how many weeks the gold lasts, before the moneylender steps in (12 of 40 lawful games are lost)
-* [ ] Advertising has no effect that can be measured (0, 500 and 2 000 a week, 40 games each): show the guests it brought
-* [ ] The city guard costs more than it earns and kills one girl in ten in 24 weeks
+* [x] Advertising: richer guests in a brothel, the setup shows what it brought (`CHANGES.md`)
+* [x] The city guard ends with a wound, the arena shows its risk before
+* [ ] The city guard still costs about 70 gold a week for four girls; it only pays in suspicion and in the guard's favour
+* [ ] A patient or her counselor can die in a fight of the anger management, as in the arena
 * [x] N11: the lawful way has its own recruiting (a chance to meet a girl of 60 % instead of 30 % takes the lawful game
   from 20 900 to 196 000 gold after two years)
 * [ ] N12: rewards of objectives by the size of the business

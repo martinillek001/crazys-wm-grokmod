@@ -227,8 +227,11 @@ sCustomer cCustomers::GetCustomer(cBuilding& brothel)
         establishment::clientele(brothel.brothel_class(), m_Rich, poor_share, middle_share, rich_share,
                                  g_Game->factions().standing(factions::EFaction::NOBILITY),
                                  districts::data(districts::home_of(brothel.lot())).GuestShift);
+        const int rich_anyway = rich_share;
+        establishment::more_rich(establishment::advertising_shift(brothel), poor_share, middle_share, rich_share);
         rich = rich_share;
         middle = rich_share + middle_share;
+        customer.m_FromAdvertising = level >= rich_anyway && level < rich;
     }
     /* */if (level < rich)    { class_ = 1; }
     else if (level < middle)    { class_ = 2; }
@@ -297,16 +300,19 @@ void cCustomers::GenerateCustomers(cBuilding& brothel, bool Day0Night1)
     ss << "This brothel's fame enticed " << fame_customers << " additional " << daynighttime << " customers to visit.\n \n";
     num += fame_customers;
 
-    // each 100 gold of advertising adds 6 customers which is then randomized a little
-    if (brothel.m_AdvertisingBudget > 0 || brothel.m_AdvertisingLevel > 1.0)
-    {    // advertising value is actual gold budget multiplied by advertising level, set by girls working in advertising
-        double advert = double(brothel.m_AdvertisingBudget);
-        if (brothel.m_AdvertisingLevel > 1.0) advert += 50;        // a 50 gold gimme if you have girls working on advertising
-        advert *= brothel.m_AdvertisingLevel;                        // apply multiplier from girls working on advertising
-        int custsFromAds = int(advert * 0.06);                        // 6 customers per 100 gold or so
-        custsFromAds = g_Dice%custsFromAds + (custsFromAds / 2);    // randomized from 50% to 150%
-        ss << "You brought in " << custsFromAds << " more " << daynighttime << " customers through advertising.\n \n";
-        num += custsFromAds;
+    // In the casino each 100 gold of advertising adds 6 customers, which is then randomized a little (50% to 150%). A
+    // brothel gets richer guests instead (GetCustomer).
+    int custsFromAds = 0;
+    if (brothel.type() != BuildingType::BROTHEL) {
+        custsFromAds = int(establishment::advertising_reach(brothel) * 0.06);
+        if (custsFromAds > 0) {
+            custsFromAds = g_Dice%custsFromAds + (custsFromAds / 2);
+            ss << "You brought in " << custsFromAds << " more " << daynighttime << " customers through advertising.\n \n";
+            num += custsFromAds;
+        }
+    } else if (const int points = establishment::advertising_shift(brothel)) {
+        ss << "Your advertising reached the better houses: of 100 " << daynighttime << " customers, " << points <<
+              " more were rich.\n \n";
     }
 
     // filthiness will take away customers
@@ -317,6 +323,7 @@ void cCustomers::GenerateCustomers(cBuilding& brothel, bool Day0Night1)
                                           establishment::class_data(brothel.brothel_class()).FilthFactor / 10));
     }
     num -= LostCustomers;
+    brothel.m_AdvertisingGuests += std::max(0, std::min(custsFromAds, num));
 
     if (LostCustomers <= 0)    ss << "Your brothel was spotlessly clean, so you didn't lose any " << daynighttime << " customers due to filthiness.";
     else/*               */    ss << "You lost " << LostCustomers << " " << daynighttime << " customers due to the filthiness of your brothel.";
@@ -341,7 +348,7 @@ void cCustomers::GenerateCustomers(cBuilding& brothel, bool Day0Night1)
         if (num > left) {
             brothel.AddMessage("There are only " + std::to_string(districts::guests_limit(district)) + " guests " +
                                districts::in(district) + " for you this " + (Day0Night1 ? "night" : "day") + ": " +
-                               std::to_string(num - left) + " fewer than your girls, your fame and your advertising "
+                               std::to_string(num - left) + " fewer than your girls and your fame "
                                "could bring.");
             brothel.m_GuestsMissing[Day0Night1 ? 1 : 0] = num - left;
             num = left;

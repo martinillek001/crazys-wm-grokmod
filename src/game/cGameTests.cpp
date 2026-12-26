@@ -139,6 +139,8 @@ TEST_CASE("headless game messaging") {
 TEST_CASE("cGame::NextWeek runs end-to-end without a window manager") {
     HeadlessGame game;
     REQUIRE(!has_window_manager());
+    // the empty rooms cost 2 gold each a week, and the player pays them now
+    g_Game->buildings().get_building(0).m_NumRooms = 0;
 
     const auto before = g_Game->date();
 

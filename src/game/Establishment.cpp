@@ -203,10 +203,7 @@ void clientele(EClass c, int town_rich, int& poor, int& middle, int& rich, int n
     district = std::max(-DISTRICT_SHIFT, std::min(DISTRICT_SHIFT, district));
     if (district > 0) {
         // the rich of Upper Town come instead of the poor, then of the middle class
-        const int take = std::min(district, poor);
-        poor -= take;
-        middle -= std::min(district - take, middle);
-        rich = 100 - poor - middle;
+        more_rich(district, poor, middle, rich);
     } else if (district < 0) {
         // the poor of Lower Town come instead of the rich, then of the middle class; to a house they do not come to,
         // the middle class comes instead of the rich
@@ -220,6 +217,68 @@ void clientele(EClass c, int town_rich, int& poor, int& middle, int& rich, int n
             poor = 100 - middle - rich;
         }
     }
+}
+
+void more_rich(int points, int& poor, int& middle, int& rich) {
+    const int from_poor = std::min(points, poor);
+    poor -= from_poor;
+    middle -= std::min(points - from_poor, middle);
+    rich = 100 - poor - middle;
+}
+
+int advertising_shift(double budget) {
+    if (budget <= 0) return 0;
+    return static_cast<int>(std::lround(ADVERTISING_SHIFT * budget / (budget + ADVERTISING_HALF)));
+}
+
+double advertising_reach(const cBuilding& building) {
+    double budget = building.m_AdvertisingBudget;
+    if (building.m_AdvertisingLevel <= 1.0) return budget;
+    // the girls who advertise do a little without any budget
+    return (budget + 50) * building.m_AdvertisingLevel;
+}
+
+int advertising_shift(const cBuilding& building) {
+    return building.type() == BuildingType::BROTHEL ? advertising_shift(advertising_reach(building)) : 0;
+}
+
+bool can_advertise(const cBuilding& building) {
+    return building.type() == BuildingType::BROTHEL || building.type() == BuildingType::CASINO;
+}
+
+long advertising_gold(const cBuilding& building) {
+    const int served = building.m_ServedByClass[0] + building.m_ServedByClass[1] + building.m_ServedByClass[2];
+    // without the advertising other guests would have asked, and some of them would have found the price too high
+    const int others = served - building.m_AdvertisingGuests + building.m_PriceTooHigh;
+    if (building.m_AdvertisingGuests <= 0 || others <= 0) return 0;
+    const double more = building.m_PaidForAdvertising -
+                        double(building.m_PaidByOthers) * building.m_AdvertisingGuests / others;
+    // half of it, because a girl has the time to ask a second guest when the first one is too poor: measured on 40
+    // dives each with 100, 300 and 500 gold a week, this comes within a third of what they really earned more
+    return std::max(0L, std::lround(more / 20) * 10);
+}
+
+std::string advertising_result(const cBuilding& building) {
+    if (!can_advertise(building)) return "Guests come to a brothel or a casino. Advertising does nothing here.";
+    auto guests = [](int number) { return std::to_string(number) + (number == 1 ? " guest" : " guests"); };
+    const int brought = building.m_AdvertisingGuests;
+    if (building.type() == BuildingType::CASINO) {
+        std::string text = "Last week: " + guests(building.m_TotalCustomers);
+        if (brought > 0) text += ", " + std::to_string(brought) + " of them thanks to the advertising";
+        return text + ".";
+    }
+    const int served = building.m_ServedByClass[0] + building.m_ServedByClass[1] + building.m_ServedByClass[2];
+    std::string text = "Last week your girls took " + guests(served) + ". ";
+    if (brought > 0) {
+        text += std::to_string(brought) + (brought == 1 ? " rich one" : " rich ones") + " came thanks to the advertising " +
+                "and brought about " + std::to_string(building.m_AdvertisingGold) + " gold more. ";
+    }
+    text += guests(building.m_GuestsLeft) + " left without a girl";
+    if (building.m_PriceTooHigh > 0) {
+        text += "; the price was too high " + std::to_string(building.m_PriceTooHigh) +
+                (building.m_PriceTooHigh == 1 ? " time" : " times");
+    }
+    return text + ".";
 }
 
 int licence_price(const cBuilding& building) {

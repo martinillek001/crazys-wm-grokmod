@@ -92,6 +92,9 @@ public:
     void add_combatants(ECombatSide side, sGang& gang, int chance=100);
     void add_combatant(ECombatSide side, ICharacter& character);
     ECombatResult run(int max_duration);
+    /// A rehearsal of the fight, for an estimate of its risk: nobody is hurt, nothing is used up and nothing is logged
+    /// for the player. Afterwards the members of the parties tell how it ended.
+    ECombatResult rehearse(int max_duration);
 
     const std::vector<std::string>& round_summaries() const { return m_RoundSummaries; }
     std::stringstream& narration() { return m_Narration; }
@@ -100,6 +103,8 @@ public:
     Party& get_attackers() { return m_Attackers; };
     Party& get_defenders() { return m_Defenders; };
 private:
+    void fight(int max_duration);
+    ECombatResult result() const;
     void get_initiatives(Party& party);
     bool round(int num);
     void act(Combatant& actor);

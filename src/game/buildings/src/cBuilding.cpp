@@ -109,6 +109,8 @@ void cBuilding::BeginWeek()
     m_Happiness = m_MiscCustomers = m_TotalCustomers = 0;
     m_RejectCustomersRestrict = m_RejectCustomersDisease = 0;
     m_ServedByClass[0] = m_ServedByClass[1] = m_ServedByClass[2] = 0;
+    m_AdvertisingGuests = m_GuestsLeft = 0;
+    m_PaidForAdvertising = m_PaidByOthers = m_AdvertisingGold = 0;
     m_PriceTooHigh = m_NewDebtors = m_NewDebt = 0;
     m_GuestsMissing[0] = m_GuestsMissing[1] = 0;
     m_CraftCost = m_CraftWorth = m_CraftKept = 0;
@@ -616,6 +618,13 @@ void cBuilding::load_xml(const tinyxml2::XMLElement& root)
     if (const auto* week = root.FirstChildElement("LastWeek")) {
         m_Finance.loadGoldXML(week->FirstChildElement("Gold"));
         m_TotalCustomers = week->IntAttribute("Customers", 0);
+        m_AdvertisingGuests = week->IntAttribute("AdvertisingGuests", 0);
+        m_AdvertisingGold = week->IntAttribute("AdvertisingGold", 0);
+        m_GuestsLeft = week->IntAttribute("GuestsLeft", 0);
+        m_PriceTooHigh = week->IntAttribute("PriceTooHigh", 0);
+        m_ServedByClass[0] = week->IntAttribute("ServedRich", 0);
+        m_ServedByClass[1] = week->IntAttribute("ServedMiddle", 0);
+        m_ServedByClass[2] = week->IntAttribute("ServedPoor", 0);
         m_CraftCost = week->IntAttribute("Materials", 0);
         m_CraftWorth = week->IntAttribute("ThingsWorth", 0);
         m_CraftKept = week->IntAttribute("Things", 0);
@@ -633,6 +642,13 @@ void cBuilding::save_xml(tinyxml2::XMLElement& root) const
     auto& week = PushNewElement(root, "LastWeek");
     m_Finance.saveGoldXML(week);
     week.SetAttribute("Customers", m_TotalCustomers);
+    if (m_AdvertisingGuests > 0) week.SetAttribute("AdvertisingGuests", m_AdvertisingGuests);
+    if (m_AdvertisingGold > 0) week.SetAttribute("AdvertisingGold", static_cast<int>(m_AdvertisingGold));
+    if (m_GuestsLeft > 0) week.SetAttribute("GuestsLeft", m_GuestsLeft);
+    if (m_PriceTooHigh > 0) week.SetAttribute("PriceTooHigh", m_PriceTooHigh);
+    if (m_ServedByClass[0] > 0) week.SetAttribute("ServedRich", m_ServedByClass[0]);
+    if (m_ServedByClass[1] > 0) week.SetAttribute("ServedMiddle", m_ServedByClass[1]);
+    if (m_ServedByClass[2] > 0) week.SetAttribute("ServedPoor", m_ServedByClass[2]);
     if (m_CraftCost > 0) week.SetAttribute("Materials", m_CraftCost);
     if (m_CraftWorth > 0) week.SetAttribute("ThingsWorth", m_CraftWorth);
     if (m_CraftKept > 0) week.SetAttribute("Things", m_CraftKept);
@@ -1786,8 +1802,6 @@ void cBuilding::EndWeek() {
     } else if (m_CraftCost > 0) {
         AddMessage("The materials your girls here used this week cost you " + std::to_string(m_CraftCost) + " gold.");
     }
-    // update the global cash
-    g_Game->gold().brothel_accounts(m_Finance, m_id);
     if (m_ClosedWeeks > 0) --m_ClosedWeeks;
 
     m_Girls->apply([this](sGirl& girl){
@@ -1806,6 +1820,10 @@ void cBuilding::EndWeek() {
     if (m_SecurityLevel < 0)    m_SecurityLevel = 0;
 
     OnEndWeek();
+
+    // Update the global cash, after the last costs of the week. The advertising and the empty rooms, which come in
+    // OnEndWeek, were on the building's account before, but nobody ever paid them.
+    g_Game->gold().brothel_accounts(m_Finance, m_id);
 }
 
 std::shared_ptr<sGirl> cBuilding::TryEncounter() {

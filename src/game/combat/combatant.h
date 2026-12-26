@@ -99,6 +99,12 @@ public:
     void setup_parties(Party* allies, Party* enemies);
     void finalize();
 
+    /// For Combat::rehearse(): she has the best weapon she owns, as she would in the fight, and her salves are only
+    /// counted, not used.
+    void set_rehearsal();
+    /// The chance in percent that a fighter who was beaten to the ground survives.
+    static constexpr int SURVIVAL_CHANCE = 50;
+
     void set_gang(sGang* gang);
     void set_weapon(std::string name, double strength);
 
@@ -147,6 +153,10 @@ private:
     // stats tracking
     int initial_hp;
     int vitality_used = 0;
+
+    // a rehearsal does not touch the source
+    bool rehearsal = false;
+    int rehearsal_salves = 0;
 
     // source of this combatant
     ICharacter* character_src = nullptr;

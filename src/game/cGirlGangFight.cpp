@@ -82,6 +82,21 @@ EGirlEscapeAttemptResult AttemptEscape(sGirl& girl) {
 }
 
 
+bool first_aid(sGirl& girl) {
+    if (girl.health() >= WOUNDED_HEALTH) return false;
+    // If she was badly hurt during combat, keep her alive
+    // but increase tiredness and put a temporary fragile state
+    const int hurt = WOUNDED_HEALTH - girl.health();
+    girl.set_stat(STAT_HEALTH, WOUNDED_HEALTH);
+    girl.tiredness(20 + hurt);
+    girl.constitution(-5 - hurt);
+    girl.strength(-5 - hurt);
+    girl.add_temporary_trait(traits::FRAGILE, 5);
+    girl.add_temporary_trait(traits::BRUISES, 5 + hurt);
+    girl.gain_trait(traits::SMALL_SCARS, 50);
+    return true;
+}
+
 EAttemptCaptureResult AttemptCapture(sGang& gang, sGirl& girl) {
     // decide if she's going to fight or flee
     /// TODO need a way to influence this
@@ -99,19 +114,9 @@ EAttemptCaptureResult AttemptCapture(sGang& gang, sGirl& girl) {
     gang.m_Combat = true;
 
     if (result == ECombatResult::VICTORY) {
-        if(girl.health() < 5) {
-            int hurt = 5 - girl.health();
-            // If she was badly hurt during combat, keep her alive
-            // but increase tiredness and put a temporary fragile state
-            girl.set_stat(STAT_HEALTH, 5);
-            girl.tiredness(20 + hurt);
-            girl.constitution(-5 - hurt);
-            girl.strength(-5 - hurt);
-            girl.add_temporary_trait(traits::FRAGILE, 5);
-            girl.add_temporary_trait(traits::BRUISES, 5 + hurt);
-            girl.AddMessage("She has been badly wounded in the fight. You gang has performed first-aid measures"
+        if(first_aid(girl)) {
+            girl.AddMessage("She has been badly wounded in the fight. Your gang has performed first-aid measures"
                             " to keep her alive, but her injuries will leave scars.", EImageBaseType::DEATH, EVENT_DANGER);
-            girl.gain_trait(traits::SMALL_SCARS, 50);
         } else if(girl.health() < 33) {
             girl.add_temporary_trait(traits::BRUISES, 2);
         }
@@ -188,7 +193,7 @@ EFightResult GirlFightsGirl(sGirl& a, sGirl& b) {
     combat.add_combatant(ECombatSide::ATTACKER, a);
     combat.add_combatant(ECombatSide::DEFENDER, b);
 
-    auto result = combat.run(10);
+    auto result = combat.run(GIRL_FIGHT_ROUNDS);
     auto report = std::make_shared<CombatReport>();
     report->rounds = combat.round_summaries();
     a.GetEvents().AddMessage(combat.round_summaries().back(), EVENT_GANG, report);

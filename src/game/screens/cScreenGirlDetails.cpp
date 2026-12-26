@@ -25,6 +25,8 @@
 #include "jobs/cJobManager.h"
 #include "character/willingness.h"
 #include "cGangs.h"
+#include <cmath>
+#include "FightRisk.h"
 #include "IGame.h"
 #include "CLog.h"
 #include "traits/ITraitSpec.h"
@@ -379,6 +381,11 @@ void cScreenGirlDetails::RefreshJobList()
         if (m_SelectedGirl) {
             const auto* job = g_Game->job_manager().get_job((JOBS)i);
             if (job && job->IsJobValid(*m_SelectedGirl, m_EditNightShift)) {
+                if (fight_risk::deadly((JOBS)i)) {
+                    // first and short: the list is narrow
+                    const auto risk = fight_risk::estimate(*m_SelectedGirl, (JOBS)i);
+                    btext << "  [Dies " << (risk.Dies < 1 ? std::string("<1") : std::to_string(std::lround(risk.Dies))) << "%]";
+                }
                 auto refuse = job->EstimateRefusal(*m_SelectedGirl);
                 if (refuse.Forced) {
                     btext << "  [Forced]";

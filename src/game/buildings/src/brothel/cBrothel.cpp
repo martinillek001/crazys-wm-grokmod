@@ -60,6 +60,11 @@ void sBrothel::OnShiftPrepared(bool is_night) {
     m_TotalCustomers += m_ShiftCustomers;
 }
 
+void sBrothel::OnEndShift(bool is_night) {
+    if (type() == BuildingType::BROTHEL) m_GuestsLeft += g_Game->GetNumCustomers();
+    cBuilding::OnEndShift(is_night);
+}
+
 cBuilding::sCustomerDraw sBrothel::customer_draw(JOBS job) const {
     switch (job) {
         case JOB_WHOREBROTHEL:
@@ -285,12 +290,14 @@ void sBrothel::OnEndWeek() {
     m_Finance.advertising_costs(g_Game->tariff().advertising_costs(m_AdvertisingBudget));
 
     ss.str("");
-    ss << "Your advertising budget for this brothel is " << m_AdvertisingBudget << " gold.";
-    if (g_Game->tariff().advertising_costs(m_AdvertisingBudget) != m_AdvertisingBudget)
+    m_AdvertisingGold = establishment::advertising_gold(*this);
+    const int cost = g_Game->tariff().advertising_costs(m_AdvertisingBudget);
+    ss << "Your advertising budget here is " << m_AdvertisingBudget << " gold.";
+    if (cost != m_AdvertisingBudget)
     {
-        ss << " However, due to your configuration, you instead had to pay " <<
-           g_Game->tariff().advertising_costs(m_AdvertisingBudget) << " gold.";
+        ss << " However, due to your configuration, you instead had to pay " << cost << " gold.";
     }
+    if (m_AdvertisingBudget > 0) ss << " " << establishment::advertising_result(*this);
     AddMessage(ss.str());
 
     // `J` include antipreg potions in summary
