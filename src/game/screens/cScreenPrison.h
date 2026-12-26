@@ -44,7 +44,13 @@ public:
     cGirlSheetView& sheet() { return *m_Sheet; }
     int list_id() const { return m_PrisonList_id; }
     int release_button_id() const { return m_ReleaseBtn_id; }
+    int rig_button_id() const { return m_RigBtn_id; }
+    int send_back_button_id() const { return m_SendBackBtn_id; }
     void more_button();
+    /// asks whether to have her sentenced to slavery, and does it
+    void rig_trial();
+    /// pays for a rival's girl and sends her back
+    void send_back();
     /// what the button of the selected prisoner does
     void act();
     void update_details();
@@ -59,6 +65,10 @@ private:
     std::unique_ptr<cGirlSheetView> m_Sheet;
     const sGirl* m_SheetGirl = nullptr;
     /// Labels the button for the selected prisoner; `why_not` disables it and says why.
+    void set_button(int button_id, const std::string& label, const std::string& icon, const std::string& title,
+                    const std::string& tooltip, const std::string& why_not);
+    /// The two buttons for a trial and for sending her back to a rival.
+    void update_other_actions(sGirl* girl);
     void set_action(const std::string& label, const std::string& icon, const std::string& title,
                     const std::string& tooltip, const std::string& why_not);
 };

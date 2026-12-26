@@ -23,6 +23,11 @@
 #include "Factions.h"
 #include "Fear.h"
 #include "IGame.h"
+#include "Law.h"
+#include "Poaching.h"
+#include "RivalDiplomacy.h"
+#include "Takeover.h"
+#include "cRival.h"
 #include "cGangManager.hpp"
 #include "cGangs.h"
 #include "cGirls.h"
@@ -144,6 +149,13 @@ namespace {
         return std::to_string(men) + (men == 1 ? " man" : " men");
     }
 
+    /// Takes a girl out of the prison and gives her back to her rival.
+    void back_to_rival(const sGirl& girl, cRival& rival) {
+        auto freed = g_Game->GetPrison().TakeGirl(&girl);
+        g_Game->prison().forget(girl);
+        g_Game->rivals().give_girl(rival, std::move(freed));
+    }
+
     sGang* players_gang(const std::string& name) {
         for (auto& gang : g_Game->gang_manager().GetPlayerGangs()) {
             if (gang->name() == name) return gang.get();
@@ -208,7 +220,7 @@ void cPrison::save(tinyxml2::XMLElement& el) const {
         auto& node = PushNewElement(el, "Prisoner");
         node.SetAttribute("ID", std::to_string(entry.first).c_str());
         node.SetAttribute("Offence", data(record.Offence).Key);
-        node.SetAttribute("Origin", record.players() ? "player" : "town");
+        node.SetAttribute("Origin", record.players() ? "player" : record.rivals() ? "rival" : "town");
         if (!record.Owner.empty()) node.SetAttribute("Owner", record.Owner.c_str());
         node.SetAttribute("Weeks", record.WeeksLeft);
         node.SetAttribute("Home", districts::key(record.Home));
@@ -223,6 +235,7 @@ void cPrison::save(tinyxml2::XMLElement& el) const {
         node.SetAttribute("Gang", men.Gang.c_str());
         node.SetAttribute("Men", men.Men);
         node.SetAttribute("Weeks", men.WeeksLeft);
+        if (!men.Rival.empty()) node.SetAttribute("Rival", men.Rival.c_str());
     }
 }
 
@@ -241,7 +254,8 @@ void cPrison::load(const tinyxml2::XMLElement* el) {
         for (int i = 0; i < OFFENCES; ++i) {
             if (text(*node, "Offence") == OFFENCE_DATA[i].Key) record.Offence = static_cast<EOffence>(i);
         }
-        record.Origin = text(*node, "Origin") == "player" ? EOrigin::PLAYER : EOrigin::TOWN;
+        const std::string origin = text(*node, "Origin");
+        record.Origin = origin == "player" ? EOrigin::PLAYER : origin == "rival" ? EOrigin::RIVAL : EOrigin::TOWN;
         record.Owner = text(*node, "Owner");
         record.WeeksLeft = std::max(1, node->IntAttribute("Weeks", 4));
         districts::by_key(text(*node, "Home"), record.Home);
@@ -251,7 +265,8 @@ void cPrison::load(const tinyxml2::XMLElement* el) {
         m_Records[id] = record;
     }
     for (auto* node = el->FirstChildElement("GangMen"); node; node = node->NextSiblingElement("GangMen")) {
-        m_GangMen.push_back({text(*node, "Gang"), node->IntAttribute("Men", 0), node->IntAttribute("Weeks", 1)});
+        m_GangMen.push_back({text(*node, "Gang"), node->IntAttribute("Men", 0), node->IntAttribute("Weeks", 1),
+                             text(*node, "Rival")});
     }
 }
 
@@ -261,7 +276,71 @@ void cPrison::week_end() {
     m_Thanks = 0;
     change_mood();
     serve_time();
+    rivals_pay();
+    rivals_buy();
+    rival_arrests();
     new_prisoners();
+}
+
+void cPrison::rival_gone(const std::string& name) {
+    for (auto& entry : m_Records) {
+        sRecord& record = entry.second;
+        if (!record.rivals() || record.Owner != name) continue;
+        record.Origin = EOrigin::TOWN;
+        record.Owner.clear();
+        if (record.Offence == EOffence::HELD_SLAVE) record.Offence = EOffence::RUNAWAY;
+    }
+    m_GangMen.erase(std::remove_if(m_GangMen.begin(), m_GangMen.end(),
+                                   [&](const sGangMen& men) { return !men.Rival.empty() && men.Rival == name; }),
+                    m_GangMen.end());
+}
+
+void cPrison::rivals_pay() {
+    std::vector<sGirl*> paid;
+    g_Game->GetPrison().apply([&](sGirl& girl) {
+        cRival* rival = rival_of(girl);
+        if (!rival || !rival->is(diplomacy::ECharacter::CAUTIOUS) || rival->m_InTrouble) return;
+        if (!g_Dice.percent(CAUTIOUS_PAYS) || rival->m_Gold - SEND_BACK_COST < rival->trouble_line()) return;
+        rival->m_Gold -= SEND_BACK_COST;
+        paid.push_back(&girl);
+    });
+    for (sGirl* girl : paid) {
+        cRival* rival = rival_of(*girl);
+        g_Game->rivals().add_news(rival->m_Name + " paid the guard for " + girl->FullName() + ", who is back in " +
+                                  rival->m_BrothelName + ".");
+        back_to_rival(*girl, *rival);
+    }
+}
+
+void cPrison::rivals_buy() {
+    const bool ally = g_Game->factions().tier(factions::EFaction::GUARD) == factions::ETier::ALLY;
+    const int after = ally ? RIVALS_BUY_AFTER_ALLY : RIVALS_BUY_AFTER;
+    std::vector<sGirl*> offered;
+    g_Game->GetPrison().apply([&](sGirl& girl) {
+        if (for_sale(girl) && data(record(girl).Offence).Weeks - record(girl).WeeksLeft >= after) offered.push_back(&girl);
+    });
+    for (sGirl* girl : offered) {
+        const auto id = girl->GetID();
+        auto taken = g_Game->GetPrison().TakeGirl(girl);
+        std::vector<std::shared_ptr<sGirl>> sold;
+        if (g_Game->rivals().buy_from_market(taken, sold, BUY_PERCENT, "at the town prison")) m_Records.erase(id);
+        else g_Game->GetPrison().AddGirl(std::move(taken));
+        for (auto& weak : sold) g_Game->GetSlaveMarket().AddGirl(std::move(weak));
+    }
+}
+
+void cPrison::rival_arrests() {
+    for (auto& rival : g_Game->rivals().GetRivals()) {
+        if (rival->is_defeated()) continue;
+        const int chance = arrest_chance(*rival);
+        if (rival->num_girls() > RIVAL_KEEPS_GIRLS && (int)g_Game->GetPrison().num() < CELLS && g_Dice.percent(chance)) {
+            sGirl* girl = rival->m_Girls.get_girl(g_Dice % rival->num_girls());
+            // not the one the player courts: his gifts would be lost
+            if (girl && !girl->is_dead() && girl->GetID() != rival->m_CourtGirl) arrest_rival_girl(*rival, *girl);
+        }
+        // the men who guard the house stay out of trouble
+        if (takeover::field_gangs(*rival) > 0 && g_Dice.percent(chance)) arrest_rival_gang(*rival);
+    }
 }
 
 void cPrison::change_mood() {
@@ -293,6 +372,12 @@ void cPrison::serve_time() {
                                  COLOR_POSITIVE);
             continue;
         }
+        if (cRival* rival = rival_of(*girl)) {
+            g_Game->rivals().add_news(name + " has served her time in the town prison and goes back to " +
+                                      rival->m_Name + ".");
+            back_to_rival(*girl, *rival);
+            continue;
+        }
         auto freed = g_Game->GetPrison().TakeGirl(girl);
         forget(*girl);
         freed->m_DayJob = freed->m_NightJob = JOB_RESTING;
@@ -307,6 +392,11 @@ void cPrison::serve_time() {
     for (auto men = m_GangMen.begin(); men != m_GangMen.end();) {
         if (--men->WeeksLeft > 0) {
             ++men;
+            continue;
+        }
+        if (!men->Rival.empty()) {
+            if (cRival* rival = g_Game->rivals().rival_named(men->Rival)) ++rival->m_NumGangs;
+            men = m_GangMen.erase(men);
             continue;
         }
         men_return(*men, men->Men == 1 ? "has served his time in the town prison"
@@ -398,10 +488,40 @@ void arrest_for_drugs(sGirl& girl) {
     lock_up(girl.m_Building->remove_girl(&girl), EOffence::DRUGS, lot);
 }
 
+int arrest_chance(const cRival& rival) {
+    return rival.at_war() || rival.m_Stance == diplomacy::EStance::REVENGE ? RIVAL_ARREST_FIGHTING : RIVAL_ARREST;
+}
+
+void arrest_rival_girl(cRival& rival, sGirl& girl) {
+    sRecord record;
+    const EOffence offences[] = {EOffence::THEFT, EOffence::PROSTITUTION, EOffence::BRAWL};
+    record.Offence = girl.is_slave() ? EOffence::HELD_SLAVE : offences[g_Dice % 3];
+    record.Origin = EOrigin::RIVAL;
+    record.Owner = rival.m_Name;
+    record.WeeksLeft = g_Dice.closed_uniform(RIVAL_MIN_WEEKS, RIVAL_MAX_WEEKS);
+    record.Home = rival.home();
+    auto taken = rival.m_Girls.TakeGirl(&girl);
+    if (!taken) return;
+    taken->m_DayJob = taken->m_NightJob = JOB_RESTING;
+    g_Game->GetPrison().AddGirl(std::move(taken));
+    g_Game->prison().record(girl) = record;
+    g_Game->rivals().add_news("The guard has locked up " + girl.FullName() + " of " + rival.m_BrothelName + " for " +
+                              std::to_string(record.WeeksLeft) + " weeks. You find her in the town prison.");
+}
+
+void arrest_rival_gang(cRival& rival) {
+    if (rival.m_NumGangs <= 0) return;
+    --rival.m_NumGangs;
+    g_Game->prison().gang_men().push_back({"A gang", g_Dice.closed_uniform(5, 10), GANG_WEEKS,
+                                           rival.m_Name});
+    g_Game->rivals().add_news("The guard has locked up a gang of " + rival.m_Name + " for " +
+                              std::to_string(GANG_WEEKS) + " weeks.");
+}
+
 void arrest_men(sGang& gang, int men) {
     men = std::min(men, gang.m_Num);
     if (men <= 0) return;
-    g_Game->prison().gang_men().push_back({gang.name(), men, GANG_WEEKS});
+    g_Game->prison().gang_men().push_back({gang.name(), men, GANG_WEEKS, ""});
     gang.m_Num -= men;
     if (gang.m_Num <= 0) g_Game->gang_manager().RemoveGang(&gang);
 }
@@ -462,6 +582,10 @@ sChance offer_chance(const sGirl& girl) {
     add("her dignity", -girl.dignity() / 5.0);
     add("her libido", (girl.libido() - 30) / 5.0);
     add("the weeks she still has to sit", 3.0 * (record.WeeksLeft - 3));
+    if (const cRival* rival = rival_of(girl)) {
+        add("how content she is with " + rival->m_Name, (50 - girl.happiness()) / (double)RIVAL_CONTENT);
+        if (poaching::is_pride(*rival, girl)) add("she is the pride of its house", -RIVAL_PRIDE);
+    }
     add("she has refused you before", -(double)REFUSAL_PENALTY * record.Refusals);
     std::stable_sort(chance.Reasons.begin(), chance.Reasons.end(), [](const auto& a, const auto& b) {
         return std::abs(a.second) > std::abs(b.second);
@@ -498,11 +622,17 @@ bool make_offer(sGirl& girl, cBuilding& destination) {
     }
     const int paid = fine(girl);
     g_Game->gold().item_cost(paid);
+    cRival* rival = rival_of(girl);
+    if (rival) {
+        const int points = poaching::is_pride(*rival, girl) ? poaching::POACHED_PRIDE : poaching::POACHED;
+        g_Game->rivals().lost_in_prison(*rival, girl, points, "the girls you lured away", false);
+    }
     girl.m_PrisonDebt = percent_of(paid, WORK_OFF_PERCENT);
     const std::string where = move_in(girl, &destination);
     girl.set_default_house_percent();
     g_Game->push_message(name + " agrees. You pay her fine of " + std::to_string(paid) + " gold and she comes " + where +
-                         ". She works off " + std::to_string(girl.m_PrisonDebt) + " gold.", COLOR_POSITIVE);
+                         ". She works off " + std::to_string(girl.m_PrisonDebt) + " gold." +
+                         (rival ? " " + rival->m_Name + " will want revenge." : ""), COLOR_POSITIVE);
     return true;
 }
 
@@ -540,6 +670,106 @@ void settle_debts() {
     }
 }
 
+// ---- a rival's girl ---------------------------------------------------------------------------------------------------
+
+cRival* rival_of(const sGirl& girl) {
+    const sRecord& record = g_Game->prison().record(girl);
+    return record.rivals() ? g_Game->rivals().rival_named(record.Owner) : nullptr;
+}
+
+int send_back_cost() {
+    return percent_of(SEND_BACK_COST, fine_percent());
+}
+
+std::string why_not_send_back(const sGirl& girl) {
+    if (!rival_of(girl)) return "She does not belong to a rival.";
+    const std::string closed = why_no_access();
+    if (!closed.empty()) return closed;
+    if (!g_Game->gold().afford(send_back_cost())) return "You cannot pay " + std::to_string(send_back_cost()) + " gold.";
+    return "";
+}
+
+bool send_back(sGirl& girl) {
+    if (!why_not_send_back(girl).empty()) return false;
+    cRival& rival = *rival_of(girl);
+    g_Game->gold().item_cost(send_back_cost());
+    rival.m_Attitude.change(SEND_BACK_THANKS, "its girls you got out of prison");
+    g_Game->push_message("You pay the guard " + std::to_string(send_back_cost()) + " gold and send " + girl.FullName() +
+                         " back to " + rival.m_Name + ", who thinks better of you for it.", COLOR_POSITIVE);
+    back_to_rival(girl, rival);
+    return true;
+}
+
+// ---- a rigged trial ---------------------------------------------------------------------------------------------------
+
+int rig_chance() {
+    return law::judge_bribe_chance();
+}
+
+int rig_church() {
+    return -(13 - rig_chance() / 10);
+}
+
+int rig_price(sGirl& girl) {
+    return std::max(1, g_Game->tariff().slave_buy_price(girl));
+}
+
+int rig_bribe(sGirl& girl) {
+    return std::max(RIG_MIN_BRIBE, percent_of(rig_price(girl), RIG_BRIBE_PERCENT));
+}
+
+std::string why_not_rig(sGirl& girl) {
+    if (girl.is_slave()) return "She is a slave already.";
+    if (!can_be_offered(girl)) return "She works for you.";
+    if (g_Game->factions().standing(factions::EFaction::GUARD) < factions::FAVOURABLE_FROM) {
+        return "The guard must be at least favourable to you.";
+    }
+    const cRival* rival = rival_of(girl);
+    if (rival && cRivalManager::spared(*rival)) return "You gave " + rival->m_Name + " your word.";
+    const int gold = rig_bribe(girl) + rig_price(girl);
+    if (!g_Game->gold().afford(gold)) return "You need " + std::to_string(gold) + " gold for the bribe and for her.";
+    return "";
+}
+
+bool rig_trial(sGirl& girl, cBuilding& destination) {
+    if (!why_not_rig(girl).empty()) return false;
+    const std::string name = girl.FullName();
+    const int bribe = rig_bribe(girl), cost = rig_price(girl);
+    cRival* rival = rival_of(girl);
+    const bool worked = g_Dice.percent(rig_chance());
+
+    g_Game->gold().fines(bribe);
+    g_Game->player().evil(RIG_EVIL);
+    g_Game->factions().change(factions::EFaction::CHURCH, rig_church(), "rigged trials");
+    const std::string angry = rival ? " " + rival->m_Name + " takes it as an attack." : "";
+    if (!worked) {
+        g_Game->player().suspicion(RIG_SUSPICION, "a rigged trial");
+        g_Game->factions().change(factions::EFaction::CITY_HALL, RIG_CITY_HALL, "rigged trials");
+        g_Game->push_message("The judge keeps your " + std::to_string(bribe) + " gold, but the trial of " + name +
+                             " falls apart and she goes free. People talk about who was behind it." + angry, COLOR_WARNING);
+        if (rival) {
+            rival->m_Attitude.offend(RIG_RIVAL, "your rigged trials", rival->is(diplomacy::ECharacter::VENGEFUL));
+            g_Game->rivals().player_hit(*rival, -1, "your rigged trials");
+            back_to_rival(girl, *rival);
+        } else {
+            auto freed = g_Game->GetPrison().TakeGirl(&girl);
+            g_Game->prison().forget(girl);
+            g_Game->girl_pool().GiveGirl(std::move(freed));
+        }
+        return false;
+    }
+    g_Game->gold().slave_cost(cost);
+    if (rival) g_Game->rivals().lost_in_prison(*rival, girl, RIG_RIVAL, "your rigged trials", true);
+    cGirls::SetSlaveStats(girl);
+    girl.m_SlaveOrigin = ESlaveOrigin::PENAL;
+    girl.m_FromPrison = true;
+    const std::string where = move_in(girl, &destination);
+    g_Game->push_message("The judge sentences " + name + " to slavery. The bribe and her price come to " +
+                         std::to_string(bribe + cost) + " gold, and she goes " + where + ", with papers." + angry,
+                         COLOR_WARNING);
+    return true;
+}
+
 // ---- a slave ----------------------------------------------------------------------------------------------------------
 
 bool for_sale(const sGirl& girl) {
@@ -554,7 +784,7 @@ int price(sGirl& girl) {
 std::string why_not_buy(sGirl& girl) {
     if (!for_sale(girl)) {
         const sRecord& record = g_Game->prison().record(girl);
-        if (record.Owner.empty()) return "She is not for sale.";
+        if (record.Owner.empty() || !girl.is_slave()) return "She is not for sale.";
         return "She belongs to " + record.Owner + ", who takes her back when her time is over.";
     }
     const std::string closed = why_no_access();
@@ -602,6 +832,7 @@ int bail(const sGangMen& men) {
 }
 
 std::string why_not_bail(const sGangMen& men) {
+    if (!men.Rival.empty()) return "They belong to " + men.Rival + " and go back when their time is over.";
     const sGang* gang = players_gang(men.Gang);
     if (!gang) return "Their gang does not work for you any more. They go their own way when their time is over.";
     if (gang->m_Num + men.Men > sGang::max_members()) return "Their gang has no place for them now.";

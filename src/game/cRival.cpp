@@ -19,6 +19,7 @@
 #include "cRival.h"
 #include "TownLots.h"
 #include "Takeover.h"
+#include "Prison.h"
 #include "RivalGirls.h"
 #include "Poaching.h"
 #include "Fear.h"
@@ -1860,6 +1861,14 @@ void cRivalManager::release_girls(cRival& rival)
         auto girl = rival.m_Girls.TakeGirl(0);
         if (g_Game && girl) g_Game->girl_pool().GiveGirl(std::move(girl));
     }
+    // nobody waits any more for those of its people who sit in the town prison
+    if (g_Game) g_Game->prison().rival_gone(rival.m_Name);
+}
+
+cRival* cRivalManager::rival_named(const std::string& name) const
+{
+    for (auto& rival : m_Rivals) if (rival->m_Name == name && !rival->is_defeated()) return rival.get();
+    return nullptr;
 }
 
 void cRivalManager::add_new_girls(cRival& rival, int count)
@@ -1875,10 +1884,11 @@ void cRivalManager::add_new_girls(cRival& rival, int count)
     }
 }
 
-cRival* cRivalManager::buy_from_market(std::shared_ptr<sGirl>& girl, std::vector<std::shared_ptr<sGirl>>& sold)
+cRival* cRivalManager::buy_from_market(std::shared_ptr<sGirl>& girl, std::vector<std::shared_ptr<sGirl>>& sold,
+                                       int percent, const std::string& where)
 {
     if (!girl || !g_Game) return nullptr;
-    const int price = g_Game->tariff().slave_buy_price(*girl);
+    const int price = g_Game->tariff().slave_buy_price(*girl) * percent / 100;
     // the rival with whom she earns the most bids the most
     cRival* buyer = nullptr;
     int best_income = 0;
@@ -1904,13 +1914,13 @@ cRival* cRivalManager::buy_from_market(std::shared_ptr<sGirl>& girl, std::vector
     if (!buyer) return nullptr;
 
     buyer->m_Gold -= price;
-    std::string news = buyer->m_Name + " bought " + girl->FullName() + " at the slave market for " +
+    std::string news = buyer->m_Name + " bought " + girl->FullName() + " " + where + " for " +
                        std::to_string(price) + " gold.";
     if (buyer->num_girls() >= buyer->max_girls()) {
         sGirl* weak = rival_girls::weakest(buyer->m_Girls, buyer->m_Class, true);
         const int sale = std::max(0, g_Game->tariff().slave_sell_price(*weak));
         buyer->m_Gold += sale;
-        news += " It sold " + weak->FullName() + " there for " + std::to_string(sale) + " gold.";
+        news += " It sold " + weak->FullName() + " at the slave market for " + std::to_string(sale) + " gold.";
         sold.push_back(buyer->m_Girls.TakeGirl(weak));
     }
     poaching::welcome(*girl, buyer->m_Class);

@@ -21,6 +21,8 @@
 #include "buildings/cDungeon.h"
 #include "cScreenPrison.h"
 #include "Prison.h"
+#include "cRival.h"
+#include "Factions.h"
 #include "interface/cWindowManager.h"
 #include "IGame.h"
 #include <sstream>
@@ -69,6 +71,7 @@ void cScreenPrison::init(bool back)
             terms = gold_text(prison::release_cost(girl));
             possible = g_Game->gold().afford(prison::release_cost(girl));
         } else if (prison::can_be_offered(girl)) {
+            if (record.rivals()) owner = record.Owner;
             terms = std::to_string(prison::offer_chance(girl).Percent) + "%" + DOT + gold_text(prison::fine(girl));
             possible = prison::why_not_offer(girl, active_building()).empty();
         } else if (prison::for_sale(girl)) {
@@ -85,10 +88,12 @@ void cScreenPrison::init(bool back)
     }
     const auto& gangs = g_Game->prison().gang_men();
     for (int i = 0; i < (int)gangs.size(); ++i) {
+        const bool theirs = !gangs[i].Rival.empty();
         AddToListBox(m_PrisonList_id, GANG_ROWS + i, std::vector<FormattedCellData>{
                 mk_text(gangs[i].Gang + " (" + std::to_string(gangs[i].Men) + (gangs[i].Men == 1 ? " man)" : " men)")),
-                mk_text("Caught in a raid"), mk_text("Gang"), mk_text("You"), mk_num(gangs[i].WeeksLeft),
-                mk_text(gold_text(prison::bail(gangs[i])))},
+                mk_text(theirs ? "Fighting in town" : "Caught in a raid"), mk_text("Gang"),
+                mk_text(theirs ? gangs[i].Rival : "You"), mk_num(gangs[i].WeeksLeft),
+                mk_text(theirs ? "Not for sale" : gold_text(prison::bail(gangs[i])))},
                 prison::why_not_bail(gangs[i]).empty() ? COLOR_NEUTRAL : COLOR_NEUTRAL2);
     }
     if (girls.num() > 0) SetSelectedItemInList(m_PrisonList_id, 0, true);
@@ -102,6 +107,8 @@ void cScreenPrison::setup_callbacks()
         act();
         init(false);
     });
+    SetButtonCallback(m_RigBtn_id, [this]() { rig_trial(); });
+    SetButtonCallback(m_SendBackBtn_id, [this]() { send_back(); });
 
     SetListBoxSelectionCallback(m_PrisonList_id, [this](int sel) { selection_change(sel); });
     SetListBoxHotKeys(m_PrisonList_id, SDLK_a,  SDLK_d);
@@ -116,9 +123,73 @@ void cScreenPrison::selection_change(int selection)
 void cScreenPrison::set_action(const std::string& label, const std::string& icon, const std::string& title,
                                const std::string& tooltip, const std::string& why_not)
 {
-    if (cButton* button = GetButton(m_ReleaseBtn_id)) button->SetLabel(label, icon, button->GetStyle());
-    DisableWidget(m_ReleaseBtn_id, !why_not.empty());
-    SetWidgetTooltip(m_ReleaseBtn_id, title, why_not.empty() ? tooltip : tooltip.empty() ? why_not : why_not + "\n" + tooltip);
+    set_button(m_ReleaseBtn_id, label, icon, title, tooltip, why_not);
+}
+
+void cScreenPrison::set_button(int button_id, const std::string& label, const std::string& icon, const std::string& title,
+                               const std::string& tooltip, const std::string& why_not)
+{
+    if (cButton* button = GetButton(button_id)) button->SetLabel(label, icon, button->GetStyle());
+    DisableWidget(button_id, !why_not.empty());
+    SetWidgetTooltip(button_id, title, why_not.empty() ? tooltip : tooltip.empty() ? why_not : why_not + "\n" + tooltip);
+}
+
+namespace {
+    /// What a rigged trial costs and does, for the tooltip and the question.
+    std::string rig_text(sGirl& girl)
+    {
+        const cRival* rival = prison::rival_of(girl);
+        const int chance = prison::rig_chance();
+        return "A bribe of " + gold_text(prison::rig_bribe(girl)) + " and a " + std::to_string(chance) +
+               "% chance, by your standing with the city hall. If it works, you pay " + gold_text(prison::rig_price(girl)) +
+               " more and she is your slave, with papers. If not, she goes free, your suspicion rises by " +
+               std::to_string(prison::RIG_SUSPICION) + " and the city hall's standing falls by " +
+               std::to_string(-prison::RIG_CITY_HALL) + ". Either way the church's falls by " +
+               std::to_string(-prison::rig_church()) + " and you grow more evil." +
+               (rival ? " " + rival->m_Name + " takes it as an attack." : "");
+    }
+}
+
+void cScreenPrison::update_other_actions(sGirl* girl)
+{
+    const std::string none = "Select a prisoner.";
+    if (girl && prison::can_be_offered(*girl)) {
+        set_button(m_RigBtn_id, "Rig her trial" + std::string(DOT) + std::to_string(prison::rig_chance()) + "%", "chain",
+                   "Have her sentenced to slavery", rig_text(*girl), prison::why_not_rig(*girl));
+    } else {
+        set_button(m_RigBtn_id, "Rig her trial", "chain", "Have her sentenced to slavery", "",
+                   girl ? prison::why_not_rig(*girl) : none);
+    }
+    if (const cRival* rival = girl ? prison::rival_of(*girl) : nullptr) {
+        set_button(m_SendBackBtn_id, "Send her back" + std::string(DOT) + gold_text(prison::send_back_cost()), "transfer",
+                   "Send her back to " + rival->m_Name, "You pay the guard, and the attitude of " + rival->m_Name +
+                   " to you rises by " + std::to_string(prison::SEND_BACK_THANKS) + ".", prison::why_not_send_back(*girl));
+    } else {
+        set_button(m_SendBackBtn_id, "Send her back", "transfer", "Send her back to a rival", "",
+                   girl ? prison::why_not_send_back(*girl) : none);
+    }
+}
+
+void cScreenPrison::rig_trial()
+{
+    sGirl* girl = get_selected_girl();
+    if (!girl || !prison::why_not_rig(*girl).empty()) return;
+    const std::uint64_t id = girl->GetID();
+    input_choice("Have " + girl->FullName() + " sentenced to slavery? " + rig_text(*girl), {"Bribe the judge", "Cancel"},
+                 [this, id](int choice) {
+        sGirl* chosen = g_Game->GetPrison().find_by_id(id);
+        if (choice != 0 || !chosen) return;
+        prison::rig_trial(*chosen, active_building());
+        init(false);
+    });
+}
+
+void cScreenPrison::send_back()
+{
+    sGirl* girl = get_selected_girl();
+    if (!girl) return;
+    prison::send_back(*girl);
+    init(false);
 }
 
 void cScreenPrison::update_details()
@@ -130,8 +201,10 @@ void cScreenPrison::update_details()
     m_Sheet->SetEmptyText("No prisoner selected");
     if (selection >= GANG_ROWS && selection - GANG_ROWS < (int)gangs.size()) {
         const auto& men = gangs[selection - GANG_ROWS];
-        m_Sheet->SetEmptyText("Men of your gang " + men.Gang);
-        set_action("Pay their bail" + std::string(DOT) + gold_text(prison::bail(men)), "unlock", "Pay their bail",
+        m_Sheet->SetEmptyText(men.Rival.empty() ? "Men of your gang " + men.Gang : "Men of " + men.Rival);
+        if (!men.Rival.empty()) {
+            set_action("Belong to someone", "chain", "Not for sale", "", prison::why_not_bail(men));
+        } else set_action("Pay their bail" + std::string(DOT) + gold_text(prison::bail(men)), "unlock", "Pay their bail",
                    "They go back to their gang at once.", prison::why_not_bail(men));
     } else if (!girl) {
         set_action("Release", "unlock", "", "", "Select a prisoner.");
@@ -144,10 +217,12 @@ void cScreenPrison::update_details()
     } else if (prison::can_be_offered(*girl)) {
         const auto chance = prison::offer_chance(*girl);
         const int fine = prison::fine(*girl);
+        const cRival* rival = prison::rival_of(*girl);
         set_action("Make an offer" + std::string(DOT) + std::to_string(chance.Percent) + "%", "talk", "Make her an offer",
                    "You pay her fine of " + gold_text(fine) + " and she works off " +
                    gold_text((fine * prison::WORK_OFF_PERCENT + 50) / 100) + " in " + active_building().name() +
-                   ". If she refuses, you pay nothing.\n" + chance.text(),
+                   ". If she refuses, you pay nothing." +
+                   (rival ? " If she agrees, " + rival->m_Name + " will want revenge." : "") + "\n" + chance.text(),
                    prison::why_not_offer(*girl, active_building()));
     } else if (prison::for_sale(*girl)) {
         set_action("Buy" + std::string(DOT) + gold_text(prison::price(*girl)), "buy", "Buy her",
@@ -156,6 +231,8 @@ void cScreenPrison::update_details()
     } else {
         set_action("Belongs to someone", "chain", "Not for sale", "", prison::why_not_buy(*girl));
     }
+
+    update_other_actions(girl);
 
     if (!girl) {
         m_Sheet->SetSheet(sGirlSheet{}, false);

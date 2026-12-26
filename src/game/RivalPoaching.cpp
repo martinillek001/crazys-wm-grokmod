@@ -116,16 +116,30 @@ std::shared_ptr<sGirl> cRivalManager::lose_to_player(cRival& rival, sGirl& girl,
     auto taken = rival.m_Girls.TakeGirl(&girl);
     if (!taken) return nullptr;
     // a girl it sold it does not want back
-    if (!remember) return taken;
+    if (remember) remember_lost(rival, *taken);
+    return taken;
+}
+
+void cRivalManager::remember_lost(cRival& rival, const sGirl& girl)
+{
     // nor one it paid for once already
-    if (bought_back(rival, *taken)) return taken;
-    rival.m_LostGirls.push_back(taken->GetID());
+    if (bought_back(rival, girl)) return;
+    rival.m_LostGirls.push_back(girl.GetID());
     if (rival.m_LostGirls.size() > MAX_LOST_GIRLS) {
         auto& forced = rival.m_TakenGirls;
         forced.erase(std::remove(forced.begin(), forced.end(), rival.m_LostGirls.front()), forced.end());
         rival.m_LostGirls.erase(rival.m_LostGirls.begin());
     }
-    return taken;
+}
+
+void cRivalManager::lost_in_prison(cRival& rival, const sGirl& girl, int points, const std::string& reason,
+                                   bool by_force)
+{
+    rival.m_Attitude.offend(points, reason, rival.is(diplomacy::ECharacter::VENGEFUL));
+    player_hit(rival, -1, reason);
+    rival.m_HitGirls = true;
+    remember_lost(rival, girl);
+    if (by_force && !bought_back(rival, girl)) rival.m_TakenGirls.push_back(girl.GetID());
 }
 
 // --- the player buys a slave ---
