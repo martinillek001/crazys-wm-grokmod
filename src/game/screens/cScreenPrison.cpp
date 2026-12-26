@@ -18,6 +18,7 @@
  */
 
 #include "buildings/cBuilding.h"
+#include "buildings/cBuildingManager.h"
 #include "buildings/cDungeon.h"
 #include "cScreenPrison.h"
 #include "Prison.h"
@@ -81,6 +82,7 @@ void cScreenPrison::init(bool back)
         } else {
             owner = record.Owner;
         }
+        if (prison::is_hired(girl)) owner = "Works for you";
         AddToListBox(m_PrisonList_id, i, std::vector<FormattedCellData>{
                 mk_text(girl.FullName()), mk_text(prison::data(record.Offence).Name),
                 mk_text(girl.is_slave() ? "Slave" : "Free"), mk_text(owner), mk_num(record.WeeksLeft), mk_text(terms)},
@@ -88,13 +90,13 @@ void cScreenPrison::init(bool back)
     }
     const auto& gangs = g_Game->prison().gang_men();
     for (int i = 0; i < (int)gangs.size(); ++i) {
-        const bool theirs = !gangs[i].Rival.empty();
+        const bool theirs = !gangs[i].Rival.empty(), town = gangs[i].Town;
         AddToListBox(m_PrisonList_id, GANG_ROWS + i, std::vector<FormattedCellData>{
                 mk_text(gangs[i].Gang + " (" + std::to_string(gangs[i].Men) + (gangs[i].Men == 1 ? " man)" : " men)")),
-                mk_text(theirs ? "Fighting in town" : "Caught in a raid"), mk_text("Gang"),
-                mk_text(theirs ? gangs[i].Rival : "You"), mk_num(gangs[i].WeeksLeft),
-                mk_text(theirs ? "Not for sale" : gold_text(prison::bail(gangs[i])))},
-                prison::why_not_bail(gangs[i]).empty() ? COLOR_NEUTRAL : COLOR_NEUTRAL2);
+                mk_text(theirs || town ? "Fighting in town" : "Caught in a raid"), mk_text(town ? "Men" : "Gang"),
+                mk_text(theirs ? gangs[i].Rival : town ? "Nobody" : "You"), mk_num(gangs[i].WeeksLeft),
+                mk_text(theirs ? "Not for sale" : gold_text(town ? prison::recruit_cost(gangs[i]) : prison::bail(gangs[i])))},
+                (town ? prison::why_not_recruit(gangs[i]) : prison::why_not_bail(gangs[i])).empty() ? COLOR_NEUTRAL : COLOR_NEUTRAL2);
     }
     if (girls.num() > 0) SetSelectedItemInList(m_PrisonList_id, 0, true);
     else if (!gangs.empty()) SetSelectedItemInList(m_PrisonList_id, GANG_ROWS, true);
@@ -108,6 +110,8 @@ void cScreenPrison::setup_callbacks()
         init(false);
     });
     SetButtonCallback(m_RigBtn_id, [this]() { rig_trial(); });
+    SetButtonCallback(m_AskBtn_id, [this]() { ask(); });
+    SetButtonCallback(m_HireBtn_id, [this]() { hire(); });
     SetButtonCallback(m_SendBackBtn_id, [this]() { send_back(); });
 
     SetListBoxSelectionCallback(m_PrisonList_id, [this](int sel) { selection_change(sel); });
@@ -160,7 +164,34 @@ void cScreenPrison::update_other_actions(sGirl* girl)
         set_button(m_RigBtn_id, "Rig her trial", "chain", "Have her sentenced to slavery", "",
                    girl ? prison::why_not_rig(*girl) : none);
     }
-    if (const cRival* rival = girl ? prison::rival_of(*girl) : nullptr) {
+    set_button(m_AskBtn_id, "Ask what she knows" + std::string(DOT) + gold_text(prison::ASK_COST), "info",
+               "Ask what she knows", !girl ? "" : prison::rival_of(*girl) ? "She tells you how her house stands: its gold, "
+               "its earnings and its gangs." : "Your men need a week less to scout the target of the heist.",
+               girl ? prison::why_not_ask(*girl) : none);
+    if (girl && prison::is_hired(*girl)) {
+        const cBuilding* place = g_Game->buildings().building_on(g_Game->prison().record(*girl).WorksAt);
+        set_button(m_HireBtn_id, "Back to her cell", "b-farm", "Back to her cell",
+                   "She works in " + (place ? place->name() : std::string("a building you lost")) + " for " +
+                   gold_text(prison::HIRE_COST) + " a week.", "");
+    } else {
+        const std::string why = girl ? prison::why_not_hire(*girl) : none;
+        std::string text;
+        if (girl && why.empty()) {
+            const cBuilding* place = prison::workplace(&active_building());
+            text = "She works in " + place->name() + " while she sits, and makes goods worth about " +
+                   gold_text(prison::work_worth(*girl, *place)) + " a week. Each week she gets away with a chance of " +
+                   std::to_string(prison::escape_chance(*girl)) + "%: then you pay " + gold_text(prison::ESCAPE_FINE) +
+                   " and the guard's standing falls by " + std::to_string(-prison::ESCAPE_GUARD) + ".";
+        }
+        set_button(m_HireBtn_id, "Hire her" + std::string(DOT) + gold_text(prison::HIRE_COST) + " a week", "b-farm",
+                   "Hire her for the farm or the workshop", text, why);
+    }
+    if (girl && prison::can_be_offered(*girl) && !prison::rival_of(*girl)) {
+        set_button(m_SendBackBtn_id, "Church shelter" + std::string(DOT) + gold_text(prison::fine(*girl)), "user-check",
+                   "Get her into the church's shelter", "You pay her fine and the church takes her in. You do not get her, "
+                   "but the church's standing rises by " + std::to_string(prison::SHELTER_CHURCH) +
+                   " and people think better of you.", prison::why_not_church(*girl));
+    } else if (const cRival* rival = girl ? prison::rival_of(*girl) : nullptr) {
         set_button(m_SendBackBtn_id, "Send her back" + std::string(DOT) + gold_text(prison::send_back_cost()), "transfer",
                    "Send her back to " + rival->m_Name, "You pay the guard, and the attitude of " + rival->m_Name +
                    " to you rises by " + std::to_string(prison::SEND_BACK_THANKS) + ".", prison::why_not_send_back(*girl));
@@ -188,8 +219,30 @@ void cScreenPrison::send_back()
 {
     sGirl* girl = get_selected_girl();
     if (!girl) return;
-    prison::send_back(*girl);
+    if (prison::rival_of(*girl)) prison::send_back(*girl);
+    else prison::send_to_church(*girl);
     init(false);
+}
+
+void cScreenPrison::ask()
+{
+    sGirl* girl = get_selected_girl();
+    if (!girl) return;
+    const int row = selection;
+    prison::ask(*girl);
+    init(false);
+    SetSelectedItemInList(m_PrisonList_id, row, true);
+}
+
+void cScreenPrison::hire()
+{
+    sGirl* girl = get_selected_girl();
+    if (!girl) return;
+    const int row = selection;
+    if (prison::is_hired(*girl)) prison::end_hire(*girl);
+    else prison::hire(*girl, &active_building());
+    init(false);
+    SetSelectedItemInList(m_PrisonList_id, row, true);
 }
 
 void cScreenPrison::update_details()
@@ -201,8 +254,13 @@ void cScreenPrison::update_details()
     m_Sheet->SetEmptyText("No prisoner selected");
     if (selection >= GANG_ROWS && selection - GANG_ROWS < (int)gangs.size()) {
         const auto& men = gangs[selection - GANG_ROWS];
-        m_Sheet->SetEmptyText(men.Rival.empty() ? "Men of your gang " + men.Gang : "Men of " + men.Rival);
-        if (!men.Rival.empty()) {
+        m_Sheet->SetEmptyText(men.Town ? "Brawlers of the town" : men.Rival.empty() ? "Men of your gang " + men.Gang : "Men of " + men.Rival);
+        if (men.Town) {
+            const int room = prison::recruits(men), joining = room > 0 ? room : men.Men;
+            set_action("Recruit " + std::to_string(joining) + (joining == 1 ? " man" : " men") + DOT +
+                       gold_text(prison::recruit_cost(men)), "gangs", "Recruit them",
+                       "They join your gang with the fewest men.", prison::why_not_recruit(men));
+        } else if (!men.Rival.empty()) {
             set_action("Belong to someone", "chain", "Not for sale", "", prison::why_not_bail(men));
         } else set_action("Pay their bail" + std::string(DOT) + gold_text(prison::bail(men)), "unlock", "Pay their bail",
                    "They go back to their gang at once.", prison::why_not_bail(men));
@@ -257,7 +315,10 @@ void cScreenPrison::more_button()
 void cScreenPrison::act()
 {
     if (selection >= GANG_ROWS) {
-        prison::buy_bail(selection - GANG_ROWS);
+        const int index = selection - GANG_ROWS;
+        const auto& men = g_Game->prison().gang_men();
+        if (index < (int)men.size() && men[index].Town) prison::recruit(index);
+        else prison::buy_bail(index);
         return;
     }
     sGirl* girl = get_selected_girl();

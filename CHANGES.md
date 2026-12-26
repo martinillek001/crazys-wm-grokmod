@@ -5,6 +5,35 @@ Velvet Crown builds are converted when they are loaded.
 
 Implemented by Whoremaster (PRs #1-#5).
 
+## More to do in the prison
+The third stage of the living prison (`Prison.h`). Four new uses, on the prison screen.
+
+* **Ask what she knows**, for 100 gold, once each. A thief or a brawler knows the target of the heist you plan: a week less
+  of scouting, once for each heist, and not for a target that needs a single week. A rival's girl tells how her house
+  stands: its gold, what it earns a week, the gold below which it would sell its house, its girls and its gangs.
+* **Hire a prisoner** whom nobody owns or waits for, for 30 gold a week. She works on your farm (food) or in your workshop
+  (handmade goods) and makes goods worth 40 gold, half her constitution and her farming or crafting. She takes a room, at
+  most four in a building, and her time in prison goes on. Each week she gets away with a chance of 5 %, or 10 % from a
+  spirit of 60 on: you pay 100 gold and the guard's standing falls by 3.
+* **Recruit brawlers.** One to four men of the town sit there now and then, more often in a crackdown. They cost 40 gold a
+  man and join your gang with the fewest men. The men of a rival cannot be recruited.
+* **The church's shelter.** Pay the fine of a free woman of the town and the church takes her in: its standing rises by 3
+  and your disposition by 2. You do not get her.
+
+The guard's standing changes the fines and the price of the brawlers, and an enemy guard allows none of the four.
+
+Simulated players with a workshop, 40 games each, 104 weeks a game, median gold at the end. The differences are within the
+spread of the games:
+
+| player | second stage | now, using all of it |
+|---|---|---|
+| lawful, no slaves | 122 000 | 102 000 |
+| cautious | 377 000 | 322 000 |
+| for profit | 1 643 000 | 1 634 000 |
+
+In two years the player for profit took on brawlers 28 times and asked a thief 7 times. The lawful one sent 20 women to the
+church, which costs him gold and brings him none.
+
 ## Rivals in the prison and rigged trials
 The second stage of the living prison (`Prison.h`).
 

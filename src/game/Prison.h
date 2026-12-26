@@ -38,7 +38,9 @@ namespace tinyxml2 { class XMLElement; }
  *     market and sells for less, so that buying and selling again never earns anything,
  *   - pay the release of his own girls and of the men of his gangs, who otherwise sit out their time,
  *   - have a free woman sentenced to slavery by a bribed judge and buy her (`rig_trial`),
- *   - pay for a rival's girl and send her back (`send_back`): the rival thinks better of him.
+ *   - pay for a rival's girl and send her back (`send_back`): the rival thinks better of him,
+ *   - pay a prisoner for what she knows of a heist or of her rival (`ask`), hire one for his farm or workshop (`hire`),
+ *     pay for a place with the church (`send_to_church`), or take on brawlers of the town for his gangs (`recruit`).
  * The guard also locks up the rivals' girls and gangs, the more often the more they fight. The player cannot bring that
  * about by informing on them, nor keep their people there longer.
  * A slave who has an owner is not for sale. The guard's standing changes the fines, not the price of a slave.
@@ -84,18 +86,22 @@ namespace prison {
         int WeeksLeft = 4;
         districts::EDistrict Home = districts::EDistrict::ROSE_STREET;
         std::string Lot;                    ///< the player's building she was taken from
+        std::string WorksAt;                ///< the lot of the player's building she is hired out to; empty for none
+        bool Told = false;                  ///< she has told the player what she knows
         int Refusals = 0;
         int LastRefusal = -1;               ///< the week of the last one
         bool players() const { return Origin == EOrigin::PLAYER; }
         bool rivals() const { return Origin == EOrigin::RIVAL; }
     };
 
-    /// Men of a gang of the player, or a whole gang of a rival.
+    /// Men of a gang of the player, a whole gang of a rival, or brawlers of the town, whom nobody waits for.
     struct sGangMen {
         std::string Gang;
         int Men = 0;
         int WeeksLeft = 0;
-        std::string Rival;                  ///< whose gang it is; empty for the player's
+        std::string Rival;                  ///< whose gang it is
+        bool Town = false;
+        bool players() const { return Rival.empty() && !Town; }
     };
 
     /// The rivals' people. Each week the guard takes a girl of a rival with a chance of RIVAL_ARREST percent,
@@ -152,6 +158,7 @@ namespace prison {
         void rivals_buy();
         void rival_arrests();
         void new_prisoners();
+        void new_brawlers();
 
         EMood m_Mood = EMood::NORMAL;
         std::map<std::uint64_t, sRecord> m_Records;
@@ -229,6 +236,49 @@ namespace prison {
     std::string why_not_send_back(const sGirl& girl);
     bool send_back(sGirl& girl);
 
+    // --- what she knows ---
+    /// A thief or a brawler knows the target of the heist the player plans: a week less of scouting, once for each
+    /// heist. A rival's girl tells how her house stands. Each tells once, for ASK_COST.
+    constexpr int ASK_COST = 100;
+    /// Whether she could tell anything at all.
+    bool knows_something(const sGirl& girl);
+    std::string why_not_ask(const sGirl& girl);
+    /// Returns what she told, which the player also gets as a message; empty if he could not ask.
+    std::string ask(sGirl& girl);
+
+    // --- hired out ---
+    /// The guard hires out a prisoner whom nobody owns or waits for: HIRE_COST a week for the work of the week on the
+    /// farm (food) or in the workshop (handmade goods). She takes a room, at most HIRED_MAX in a building, and stays a
+    /// prisoner: her time goes on. She may get away, the more likely the higher her spirit; then the player pays
+    /// ESCAPE_FINE and the guard's standing falls.
+    constexpr int HIRE_COST = 30;
+    constexpr int HIRED_MAX = 4;
+    constexpr int ESCAPE_CHANCE = 5;
+    constexpr int ESCAPE_CHANCE_SPIRITED = 10;
+    constexpr int SPIRITED_FROM = 60;
+    constexpr int ESCAPE_FINE = 100;
+    constexpr int ESCAPE_GUARD = -3;
+    /// The building she would work in: `wanted` if it is a farm or a workshop with room, else another; or nullptr.
+    cBuilding* workplace(const cBuilding* wanted = nullptr);
+    int hired_at(const cBuilding& building);
+    /// What her week there is worth in gold.
+    int work_worth(const sGirl& girl, const cBuilding& building);
+    int escape_chance(const sGirl& girl);
+    bool is_hired(const sGirl& girl);
+    std::string why_not_hire(const sGirl& girl);
+    bool hire(sGirl& girl, const cBuilding* wanted = nullptr);
+    /// Back to her cell.
+    void end_hire(sGirl& girl);
+    /// Their week, before the accounts of the buildings are closed.
+    void hired_week();
+
+    // --- the church's shelter ---
+    /// The player pays the fine of a free woman from the town and the church takes her in. He does not get her.
+    constexpr int SHELTER_CHURCH = 3;
+    constexpr int SHELTER_DISPOSITION = 2;
+    std::string why_not_church(const sGirl& girl);
+    bool send_to_church(sGirl& girl);
+
     // --- a rigged trial ---
     /// A bribed judge sentences a free woman to slavery, and the player buys her with papers. The guard must be at
     /// least favourable. The city hall decides how likely it is (law::judge_bribe_chance) and how much the church hears
@@ -265,6 +315,20 @@ namespace prison {
     /// She goes to `destination`, or to the dungeon if it has no free room. Returns false, and changes nothing, if the
     /// player cannot pay.
     bool buy_release(sGirl& girl, cBuilding& destination);
+    /// The brawlers of the town cost RECRUIT_PER_MAN and join the player's gang with the fewest men, as many as it has room
+    /// for. A week brings some with a chance of BRAWLERS_CALM, BRAWLERS_NORMAL or BRAWLERS_CRACKDOWN percent.
+    constexpr int BRAWLERS_CALM = 10;
+    constexpr int BRAWLERS_NORMAL = 25;
+    constexpr int BRAWLERS_CRACKDOWN = 50;
+    constexpr int BRAWLERS_MAX = 4;
+    constexpr int BRAWLERS_WEEKS = 4;
+    constexpr int RECRUIT_PER_MAN = 40;
+    /// How many of them would join, and what they cost.
+    int recruits(const sGangMen& men);
+    int recruit_cost(const sGangMen& men);
+    std::string why_not_recruit(const sGangMen& men);
+    bool recruit(int index);
+
     int bail(const sGangMen& men);
     std::string why_not_bail(const sGangMen& men);
     bool buy_bail(int index);

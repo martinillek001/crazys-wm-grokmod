@@ -14,6 +14,7 @@
  */
 
 #include <algorithm>
+#include <algorithm>
 #include <cmath>
 #include <memory>
 #include <set>
@@ -24,6 +25,9 @@
 #include "DungeonActions.h"
 #include "Factions.h"
 #include "Fear.h"
+#include "Heist.h"
+#include "Produce.h"
+#include "sStorage.h"
 #include "Poaching.h"
 #include "Prison.h"
 #include "RivalDiplomacy.h"
@@ -72,6 +76,13 @@ namespace {
         girl->set_stat(STAT_HAPPINESS, 100);
         if (slave) girl->set_slave();
         return girl;
+    }
+
+    /// The end of the week, without the brawlers it may bring.
+    void quiet_week() {
+        g_Game->prison().week_end();
+        auto& men = g_Game->prison().gang_men();
+        men.erase(std::remove_if(men.begin(), men.end(), [](const sGangMen& m) { return m.Town; }), men.end());
     }
 
     int number_in(cBuilding& building) { return building.num_girls(); }
@@ -343,7 +354,7 @@ TEST_CASE("prison: the men of a gang come back, or leave if their gang is gone o
     REQUIRE(men.size() == 1);
     for (int week = 0; week < GANG_WEEKS; ++week) {
         CHECK(gang.m_Num == 5);
-        g_Game->prison().week_end();
+        quiet_week();
     }
     CHECK(gang.m_Num == 10);
     CHECK(men.empty());
@@ -363,7 +374,7 @@ TEST_CASE("prison: the men of a gang come back, or leave if their gang is gone o
     gang.m_Num = sGang::max_members() - 2;
     set_gold(10000);
     CHECK_FALSE(buy_bail(0));
-    for (int week = 0; week < GANG_WEEKS; ++week) g_Game->prison().week_end();
+    for (int week = 0; week < GANG_WEEKS; ++week) quiet_week();
     CHECK(gang.m_Num == sGang::max_members());
     CHECK(game.sink->has_message_containing("no place for 3"));
 
@@ -371,7 +382,7 @@ TEST_CASE("prison: the men of a gang come back, or leave if their gang is gone o
     arrest_men(gang, 5);
     gangs.RemoveGang(&gang);
     CHECK_FALSE(buy_bail(0));
-    for (int week = 0; week < GANG_WEEKS; ++week) g_Game->prison().week_end();
+    for (int week = 0; week < GANG_WEEKS; ++week) quiet_week();
     CHECK(men.empty());
     CHECK(game.sink->has_message_containing("does not work for you any more"));
 }
@@ -616,7 +627,7 @@ TEST_CASE("prison: a rival's gang comes back after four weeks, and the player ca
     rival.m_NumGangs = 3;
     for (int week = 0; week < GANG_WEEKS; ++week) {
         CHECK(rival.m_NumGangs == 3);
-        g_Game->prison().week_end();
+        quiet_week();
     }
     CHECK(rival.m_NumGangs == 4);
     CHECK(men.empty());
@@ -905,4 +916,224 @@ TEST_CASE("prison: a save keeps the rivals' people") {
     }
     REQUIRE(g_Game->prison().gang_men().size() == 1);
     CHECK(g_Game->prison().gang_men()[0].Rival == name);
+}
+
+// ---- other uses of the prison -------------------------------------------------------------------------------------------
+
+namespace {
+    sGang& hired_gang(int men) {
+        auto& gangs = g_Game->gang_manager();
+        gangs.AddNewGang(false);
+        gangs.HireGang(0);
+        sGang& gang = *gangs.GetPlayerGangs().back();
+        gang.m_Num = men;
+        return gang;
+    }
+
+    cBuilding& add_workplace(BuildingType type, int rooms) {
+        cBuilding& building = g_Game->buildings().AddBuilding(BrothelCreationData{rooms, "", type});
+        REQUIRE_FALSE(building.lot().empty());
+        return building;
+    }
+}
+
+TEST_CASE("prison: a thief shortens the scouting of a heist by a week, once for each heist") {
+    test_game::sHeadlessGame game;
+    set_gold(1000);
+    sGirl& thief = plain_prisoner(EOffence::THEFT);
+    sGirl& brawler = plain_prisoner(EOffence::BRAWL);
+    sGirl& debtor = plain_prisoner(EOffence::DEBT);
+    auto& plan = g_Game->gang_manager().heist();
+    CHECK_FALSE(why_not_ask(debtor).empty());
+    CHECK(ask(thief).empty());              // no gang yet
+    hired_gang(10);
+    plan.target(0);
+    CHECK(ask(thief).empty());              // a merchant's house needs no more than a week
+    CHECK(g_Game->gold().ival() == 1000);
+    plan.target(3);
+    CHECK_FALSE(ask(thief).empty());
+    CHECK(plan.scouted() == 1);
+    CHECK(g_Game->gold().ival() == 1000 - ASK_COST);
+    CHECK(ask(thief).empty());
+    CHECK(ask(brawler).empty());            // somebody told him about this heist already
+    plan.target(2);
+    CHECK(plan.scouted() == 0);
+    CHECK_FALSE(ask(brawler).empty());
+    CHECK(plan.scouted() == 1);
+}
+
+TEST_CASE("prison: a rival's girl tells how her house stands, and her tale has no effect on it") {
+    test_game::sHeadlessGame game;
+    set_gold(1000);
+    cRival& rival = lone_rival();
+    rival.m_Gold = 34567;
+    sGirl& girl = jailed(rival, true);
+    const std::string tale = ask(girl);
+    CHECK(tale.find("34567 gold") != std::string::npos);
+    CHECK(tale.find(std::to_string(rival.trouble_line())) != std::string::npos);
+    CHECK(rival.m_Attitude.points() == 0);
+    CHECK(ask(girl).empty());
+    CHECK(g_Game->gold().ival() == 1000 - ASK_COST);
+    set_guard(-70);
+    CHECK_FALSE(why_not_ask(jailed(rival, false)).empty());
+}
+
+TEST_CASE("prison: hired prisoners work on the farm and in the workshop, within the free rooms") {
+    test_game::sHeadlessGame game;
+    set_gold(10000);
+    sGirl& first = plain_prisoner();
+    CHECK_FALSE(why_not_hire(first).empty());           // no farm, no workshop
+    cBuilding& farm = add_workplace(BuildingType::FARM, 2);
+    cBuilding& workshop = add_workplace(BuildingType::WORKSHOP, 20);
+    CHECK(hire(first, &farm));
+    CHECK_FALSE(hire(first, &farm));
+    sGirl& second = plain_prisoner(EOffence::RUNAWAY);
+    CHECK(hire(second, &farm));
+    CHECK(hired_at(farm) == 2);
+    // the farm is full: the others go to the workshop, up to four
+    std::vector<sGirl*> others;
+    for (int i = 0; i < HIRED_MAX; ++i) {
+        others.push_back(&plain_prisoner(EOffence::DEBT));
+        CHECK(hire(*others.back(), &farm));
+    }
+    CHECK(hired_at(workshop) == HIRED_MAX);
+    CHECK_FALSE(why_not_hire(plain_prisoner()).empty());
+    CHECK_FALSE(why_not_hire(plain_prisoner(EOffence::HELD_SLAVE)).empty());
+    cRival& rival = lone_rival();
+    CHECK_FALSE(why_not_hire(jailed(rival, false)).empty());
+    auto own = player_girl();
+    lock_up(own, EOffence::DRUGS, "");
+    CHECK_FALSE(why_not_hire(*own).empty());
+
+    const int food = g_Game->storage().food(), goods = g_Game->storage().goods();
+    int expected = 0;
+    for (sGirl* girl : others) expected += work_worth(*girl, workshop);
+    int weeks = 0;
+    // a week in which nobody gets away
+    do {
+        ++weeks;
+        const int before = g_Game->storage().goods();
+        hired_week();
+        if (hired_at(workshop) == HIRED_MAX) CHECK(g_Game->storage().goods() - before == expected);
+    } while (hired_at(workshop) == HIRED_MAX && weeks < 3);
+    CHECK(g_Game->storage().food() > food);
+    CHECK(g_Game->storage().goods() > goods);
+    CHECK(workshop.m_Produce[produce::TOYS] > 0);
+
+    // without rooms they go back to their cells
+    farm.m_NumRooms = 0;
+    workshop.m_NumRooms = 0;
+    hired_week();
+    CHECK(hired_at(farm) == 0);
+    CHECK(hired_at(workshop) == 0);
+}
+
+TEST_CASE("prison: a hired prisoner may get away, the spirited ones twice as often") {
+    test_game::sHeadlessGame game;
+    g_Dice.seed(5);
+    set_gold(1000000);
+    cBuilding& farm = add_workplace(BuildingType::FARM, 20);
+    int away[2] = {0, 0};
+    constexpr int WEEKS = 1000;
+    for (int spirited : {0, 1}) {
+        for (int i = 0; i < WEEKS; ++i) {
+            if (g_Game->GetPrison().num() == 0) plain_prisoner();
+            sGirl& girl = *g_Game->GetPrison().get_girl(0);
+            girl.set_stat(STAT_SPIRIT, spirited ? 90 : 30);
+            if (!is_hired(girl)) REQUIRE(hire(girl, &farm));
+            set_guard(0);
+            hired_week();
+            if (g_Game->GetPrison().num() == 0) {
+                ++away[spirited];
+                CHECK(g_Game->factions().standing(factions::EFaction::GUARD) == ESCAPE_GUARD);
+            }
+        }
+    }
+    CHECK(away[0] > WEEKS * 2 / 100);
+    CHECK(away[0] < WEEKS * 8 / 100);
+    CHECK(away[1] > WEEKS * 6 / 100);
+    CHECK(away[1] < WEEKS * 14 / 100);
+    CHECK(g_Game->prison().records() == g_Game->GetPrison().num());
+}
+
+TEST_CASE("prison: brawlers of the town join the player's smallest gang, as many as it has room for") {
+    test_game::sHeadlessGame game;
+    set_gold(1000);
+    auto& men = g_Game->prison().gang_men();
+    men.push_back({"Brawlers", 4, BRAWLERS_WEEKS, "", true});
+    CHECK_FALSE(recruit(0));                // no gang
+    CHECK_FALSE(buy_bail(0));
+    sGang& big = hired_gang(sGang::max_members());
+    CHECK_FALSE(recruit(0));                // no room
+    sGang& small = hired_gang(sGang::max_members() - 3);
+    CHECK(recruits(men[0]) == 3);
+    CHECK(recruit(0));
+    CHECK(small.m_Num == sGang::max_members());
+    CHECK(big.m_Num == sGang::max_members());
+    CHECK(g_Game->gold().ival() == 1000 - 3 * RECRUIT_PER_MAN);
+    REQUIRE(men.size() == 1);
+    CHECK(men[0].Men == 1);
+    small.m_Num = 5;
+    CHECK(recruit(0));
+    CHECK(men.empty());
+    CHECK(small.m_Num == 6);
+
+    // those nobody takes go home
+    men.push_back({"Brawlers", 4, 1, "", true});
+    g_Game->prison().week_end();
+    for (const auto& left : men) CHECK(left.WeeksLeft == BRAWLERS_WEEKS);
+    CHECK(small.m_Num == 6);
+    // a gang of the player is not to be recruited
+    men.clear();
+    arrest_men(small, 2);
+    CHECK_FALSE(recruit(0));
+}
+
+TEST_CASE("prison: the church takes a free woman in and thinks better of the player") {
+    test_game::sHeadlessGame game;
+    set_gold(1000);
+    set_standing(factions::EFaction::CHURCH, 0);
+    sGirl& girl = plain_prisoner(EOffence::DEBT);
+    const int disposition = g_Game->player().disposition();
+    CHECK(send_to_church(girl));
+    CHECK_FALSE(in_prison(&girl));
+    CHECK(g_Game->gold().ival() == 700);
+    CHECK(g_Game->factions().standing(factions::EFaction::CHURCH) == SHELTER_CHURCH);
+    CHECK(g_Game->player().disposition() > disposition);
+    CHECK(game.brothel->num_girls() == 0);
+    CHECK_FALSE(why_not_church(plain_prisoner(EOffence::RUNAWAY)).empty());
+    CHECK_FALSE(why_not_church(jailed(lone_rival(), false)).empty());
+    set_gold(10);
+    CHECK_FALSE(send_to_church(plain_prisoner(EOffence::DEBT)));
+}
+
+TEST_CASE("prison: a save keeps who works, who has told and the brawlers") {
+    test_game::sHeadlessGame game;
+    set_gold(10000);
+    hired_gang(10);
+    g_Game->gang_manager().heist().target(3);
+    cBuilding& farm = add_workplace(BuildingType::FARM, 5);
+    sGirl& girl = plain_prisoner();
+    CHECK(hire(girl, &farm));
+    CHECK_FALSE(ask(girl).empty());
+    g_Game->prison().gang_men().push_back({"Brawlers", 3, 2, "", true});
+    const auto id = girl.GetID();
+    const std::string lot = farm.lot();
+
+    tinyxml2::XMLDocument doc;
+    auto* root = doc.NewElement("Root");
+    doc.InsertEndChild(root);
+    g_Game->SaveGame(*root);
+    g_Game = IGame::CreateGame();
+    g_Game->set_message_sink(game.sink);
+    g_Game->LoadGame(*root, [](std::string) {});
+
+    const sGirl* again = g_Game->GetPrison().find_by_id(id);
+    REQUIRE(again);
+    CHECK(g_Game->prison().record(*again).WorksAt == lot);
+    CHECK(g_Game->prison().record(*again).Told);
+    CHECK(hired_at(*g_Game->buildings().building_on(lot)) == 1);
+    CHECK_FALSE(g_Game->gang_manager().heist().why_no_tip().empty());
+    REQUIRE(g_Game->prison().gang_men().size() == 1);
+    CHECK(g_Game->prison().gang_men()[0].Town);
 }
