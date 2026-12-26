@@ -916,6 +916,7 @@ sTownLotInfo cScreenTown::building_info(const sTownLot& lot) const
             for (const auto& men : g_Game->prison().gang_men()) if (men.players()) own += men.Men;
             add_fact("Free women to ask", offers > 0 ? std::to_string(offers) : "None");
             add_fact("Slaves for sale", sales > 0 ? std::to_string(sales) : "None");
+            if (g_Game->prison().auction().Girl) add_fact("Auction", "This week", WARNING);
             if (theirs > 0) add_fact("Rivals' girls", std::to_string(theirs));
             if (own > 0) add_fact("Your own people", std::to_string(own), WARNING);
             // stage 3b: the captain of the guard, his bribe and the raids

@@ -85,6 +85,8 @@ public:
     /// What a gang of the rival costs a week, and at war (the war wage).
     static constexpr int GANG_WAGE = 90;
     static constexpr int WAR_WAGE = 135;
+    /// It hires no more gangs than this.
+    static constexpr int MAX_GANGS = 8;
     /// Stage 6c: at war, the rival hires a gang only if its gold pays the war wages of all its gangs, the new one
     /// included, for this many weeks; for a gang of its garrison (takeover::GARRISON) TROUBLE_WEEKS are enough. Before,
     /// a dive hired up to 8 gangs at war and went broke within 15 weeks. The length of a war is steep in it: with 12
@@ -276,6 +278,9 @@ public:
     /// `count` new random girls, as good as the class of the house asks for; SLAVE_PERCENT of them slaves. Without a
     /// game they are made when there is one (m_GirlsToCreate, after_load).
     void add_new_girls(cRival& rival, int count);
+    /// What the rival could bid for a girl at an auction without getting into trouble; 0 if it does not buy now or its
+    /// house is full.
+    int can_spend_on(const cRival& rival, const sGirl& girl) const;
     /// A girl leaves the slave market unsold. The rival with whom she earns the most buys her at the market price, if
     /// she pays it back in PAYBACK_WEEKS, it keeps its reserve and it has a room (or a slave who earns a quarter less,
     /// whom it sells: she goes to `sold`, for the market). Returns the rival, or nullptr if none buys her (then `girl`

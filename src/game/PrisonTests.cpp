@@ -14,7 +14,6 @@
  */
 
 #include <algorithm>
-#include <algorithm>
 #include <cmath>
 #include <memory>
 #include <set>
@@ -331,7 +330,7 @@ TEST_CASE("prison: the town never puts more than twelve girls there, and everyon
         });
     }
     CHECK(most > 4);
-    CHECK((int)most <= CELLS);
+    CHECK((int)most <= CELLS + 1);          // the one at auction has a cell of her own
     CHECK(seen.size() == 7);
     // the player's girls always find room
     while ((int)g_Game->GetPrison().num() < CELLS) plain_prisoner();
@@ -406,6 +405,29 @@ TEST_CASE("prison: a raid finds the drugs of a dull girl, takes them away and lo
     CHECK(g_Game->prison().record(*girl).Offence == EOffence::DRUGS);
     CHECK(g_Game->prison().record(*girl).players());
     CHECK(ss.str().find("for possession of drugs") != std::string::npos);
+}
+
+TEST_CASE("prison: a raid finds an addict too, though she has no drugs left, and one raid in four looks") {
+    test_game::sHeadlessGame game;
+    g_Dice.seed(6);
+    auto girl = player_girl();
+    girl->set_stat(STAT_INTELLIGENCE, 0);
+    game.brothel->add_girl(girl);
+    CHECK(g_Game->GetDrugPossessor() == nullptr);
+    girl->gain_trait("Fairy Dust Addict");
+    CHECK(g_Game->GetDrugPossessor() == girl.get());
+    int arrests = 0;
+    constexpr int RAIDS = 1000;
+    for (int i = 0; i < RAIDS; ++i) {
+        std::stringstream ss;
+        g_Game->check_druggy_girl(ss);
+        if (girl->m_Building) continue;
+        ++arrests;
+        g_Game->prison().forget(*girl);
+        game.brothel->add_girl(g_Game->GetPrison().TakeGirl(girl.get()));
+    }
+    CHECK(arrests > RAIDS * (DRUG_SEARCH - 6) / 100);
+    CHECK(arrests < RAIDS * (DRUG_SEARCH + 6) / 100);
 }
 
 TEST_CASE("prison: the guard's standing changes the fines, not the price of a slave") {
@@ -580,9 +602,9 @@ namespace {
 TEST_CASE("prison: a rival's girl goes back to it, and its slave is not for sale") {
     test_game::sHeadlessGame game;
     cRival& rival = lone_rival();
-    const int before = rival.num_girls();
     for (bool slave : {true, false}) {
         CAPTURE(slave);
+        const int before = rival.num_girls();       // the guard may have taken another one last week
         sGirl& girl = jailed(rival, slave);
         const auto id = girl.GetID();
         CHECK(rival.num_girls() == before);
@@ -615,6 +637,7 @@ TEST_CASE("prison: when a rival is gone, its people in prison belong to nobody")
 
 TEST_CASE("prison: a rival's gang comes back after four weeks, and the player cannot bail it out") {
     test_game::sHeadlessGame game;
+    g_Dice.seed(4);                         // the guard takes another gang in one week of fifty
     cRival& rival = lone_rival();
     rival.m_NumGangs = 5;
     arrest_rival_gang(rival);
@@ -631,6 +654,13 @@ TEST_CASE("prison: a rival's gang comes back after four weeks, and the player ca
     }
     CHECK(rival.m_NumGangs == 4);
     CHECK(men.empty());
+
+    // it has hired others in the meantime: there is no place for more than it can have
+    arrest_rival_gang(rival);
+    rival.m_NumGangs = cRival::MAX_GANGS;
+    men[0].WeeksLeft = 1;
+    quiet_week();
+    CHECK(rival.m_NumGangs <= cRival::MAX_GANGS);
 }
 
 TEST_CASE("prison: the guard arrests the people of a rival that fights far more often") {
@@ -1136,4 +1166,236 @@ TEST_CASE("prison: a save keeps who works, who has told and the brawlers") {
     CHECK_FALSE(g_Game->gang_manager().heist().why_no_tip().empty());
     REQUIRE(g_Game->prison().gang_men().size() == 1);
     CHECK(g_Game->prison().gang_men()[0].Town);
+}
+
+TEST_CASE("prison: every eight weeks the best of the condemned is auctioned") {
+    test_game::sHeadlessGame game;
+    auto& prison = g_Game->prison();
+    int auctions = 0;
+    double lots = 0, ordinary = 0;
+    int others = 0;
+    for (int week = 1; week <= 20 * AUCTION_EVERY; ++week) {
+        prison.week_end();
+        CHECK((prison.auction().Girl != 0) == (week % AUCTION_EVERY == 0));
+        g_Game->GetPrison().apply([&](sGirl& girl) {
+            if (on_auction(girl)) {
+                ++auctions;
+                lots += g_Game->tariff().slave_buy_price(girl);
+                CHECK_FALSE(for_sale(girl));
+                CHECK_FALSE(why_not_buy(girl).empty());
+                CHECK_FALSE(why_not_hire(girl).empty());
+                CHECK(prison.auction().Start < g_Game->tariff().slave_buy_price(girl));
+            } else if (girl.is_slave()) {
+                ++others;
+                ordinary += g_Game->tariff().slave_buy_price(girl);
+            }
+        });
+    }
+    CHECK(auctions == 20);
+    REQUIRE(others > 0);
+    CHECK(lots / auctions > ordinary / others);
+    CHECK(prison.records() == g_Game->GetPrison().num());
+}
+
+TEST_CASE("prison: the player and the rivals raise the bid in turn until nobody answers") {
+    test_game::sHeadlessGame game;
+    set_gold(100000);
+    cRival& rival = lone_rival();
+    rival.m_Gold = 1000000;
+    rival.m_InTrouble = false;
+    rival.m_Stance = diplomacy::EStance::EXPANSION;
+    sGirl* girl = open_auction();
+    REQUIRE(girl);
+    auto& auction = g_Game->prison().auction();
+    const int start = auction.Start, step = auction.Step;
+    auction.Bidders = {{rival.m_Name, start + 2 * step}};
+    CHECK_FALSE(bid(*girl, *game.brothel));             // it answers with one step more
+    CHECK(auction.Bid == start + step);
+    CHECK(auction.Leader == rival.m_Name);
+    CHECK(g_Game->gold().ival() == 100000);             // a bid that is beaten costs nothing
+    CHECK(bid(*girl, *game.brothel));
+    CHECK(g_Game->gold().ival() == 100000 - start - 2 * step);
+    CHECK(girl->is_slave());
+    CHECK(girl->m_FromPrison);
+    CHECK(girl->m_SlaveOrigin == ESlaveOrigin::PENAL);
+    CHECK_FALSE(in_prison(girl));
+    CHECK(auction.Girl == 0);
+    CHECK(number_in(*game.brothel) == 1);
+    CHECK(rival.m_Gold == 1000000);
+    // she cannot be sold again for more than she cost, even without a rival in the hall
+    CHECK(g_Game->tariff().slave_sell_price(*girl) < start);
+
+    // the player cannot pay, or the guard does not let him in
+    sGirl* next = open_auction();
+    REQUIRE(next);
+    set_gold(0);
+    CHECK_FALSE(bid(*next, *game.brothel));
+    set_gold(100000);
+    set_guard(-70);
+    CHECK_FALSE(bid(*next, *game.brothel));
+    CHECK(g_Game->gold().ival() == 100000);
+}
+
+TEST_CASE("prison: without the player the auction goes to the highest rival, or she goes to the market") {
+    test_game::sHeadlessGame game;
+    g_Dice.seed(4);                         // the guard takes a girl of a rival in one week of fifty
+    cRival& rival = lone_rival();
+    rival.m_Gold = 1000000;
+    rival.m_InTrouble = false;
+    rival.m_Stance = diplomacy::EStance::EXPANSION;
+    sGirl* girl = open_auction();
+    REQUIRE(girl);
+    auto& auction = g_Game->prison().auction();
+    const int start = auction.Start;
+    auction.Bidders = {{rival.m_Name, start * 2}, {"Nobody Such", start * 9}};
+    const int girls = rival.num_girls();
+    quiet_week();
+    CHECK(rival.num_girls() == girls + 1);
+    CHECK(rival.m_Gold == 1000000 - start);             // alone, it pays the first bid
+    CHECK(auction.Girl == 0);
+
+    girl = open_auction();
+    REQUIRE(girl);
+    rival.m_Gold = 0;                                   // it has spent its gold since
+    quiet_week();
+    CHECK(in_market(girl));
+    CHECK(rival.m_Gold == 0);
+    CHECK(g_Game->prison().records() == g_Game->GetPrison().num());
+}
+
+TEST_CASE("prison: a gang breaks the player's girl out, or half of it stays there") {
+    test_game::sHeadlessGame game;
+    set_guard(0);
+    g_Dice.seed(3);
+    auto girl = player_girl();
+    game.brothel->add_girl(girl);
+    CHECK(break_out_chance() == 0);
+    int won = 0, lost = 0;
+    sGang& gang = hired_gang(10);
+    gang.m_Skills[SKILL_COMBAT] = gang.m_Stats[STAT_AGILITY] = gang.m_Stats[STAT_INTELLIGENCE] = 40;
+    auto& prison = g_Game->prison();
+    prison.mood(EMood::NORMAL);
+    CHECK(break_out_chance() == 50);
+    prison.mood(EMood::CALM);
+    CHECK(break_out_chance() == 60);
+    prison.mood(EMood::CRACKDOWN);
+    CHECK(break_out_chance() == 35);
+    prison.mood(EMood::NORMAL);
+    for (int i = 0; i < 400; ++i) {
+        lock_up(game.brothel->remove_girl(girl.get()), EOffence::DRUGS, game.brothel->lot());
+        gang.m_Num = 10;
+        prison.alert(0);
+        prison.gang_men().clear();
+        set_guard(0);
+        g_Game->player().suspicion(-1000, "test");
+        const int weeks = prison.record(*girl).WeeksLeft;
+        if (break_out(*girl)) {
+            ++won;
+            CHECK(number_in(*game.brothel) == 1);
+            CHECK(gang.m_Num == 10);
+            CHECK(g_Game->factions().standing(factions::EFaction::GUARD) == 0);
+        } else {
+            ++lost;
+            CHECK(in_prison(girl.get()));
+            CHECK(prison.record(*girl).WeeksLeft == weeks + BREAK_WEEKS);
+            CHECK(gang.m_Num == 5);
+            REQUIRE(prison.gang_men().size() == 1);
+            CHECK(prison.gang_men()[0].Men == 5);
+            CHECK(g_Game->factions().standing(factions::EFaction::GUARD) == BREAK_GUARD);
+            game.brothel->add_girl(g_Game->GetPrison().TakeGirl(girl.get()));
+            prison.forget(*girl);
+        }
+        CHECK(g_Game->player().suspicion() > 0);
+        CHECK(prison.alert() == ALERT_WEEKS);
+    }
+    CHECK(won > 160);
+    CHECK(won < 240);
+}
+
+TEST_CASE("prison: a gang breaks its men out, within its room, and the guard is on the watch then") {
+    test_game::sHeadlessGame game;
+    auto& prison = g_Game->prison();
+    auto& men = prison.gang_men();
+    sGang& gang = hired_gang(8);
+    arrest_men(gang, 3);
+    CHECK_FALSE(break_out_men(1));
+    const int weeks = men[0].WeeksLeft;
+    if (break_out_men(0)) {
+        CHECK(men.empty());
+        CHECK(gang.m_Num == 8);
+    } else {
+        REQUIRE(men.size() == 2);
+        CHECK(men[0].WeeksLeft == weeks + BREAK_WEEKS);
+        CHECK(gang.m_Num == 3);
+    }
+    // the watch lasts four weeks
+    men.clear();
+    gang.m_Num = 8;
+    arrest_men(gang, 3);
+    CHECK_FALSE(break_out_men(0));
+    for (int week = 0; week < ALERT_WEEKS; ++week) {
+        CHECK_FALSE(why_not_break_out(men[0]).empty());
+        men[0].WeeksLeft = 9;
+        quiet_week();
+    }
+    CHECK(why_not_break_out(men[0]).empty());
+    gang.m_Num = sGang::max_members();
+    CHECK_FALSE(why_not_break_out(men[0]).empty());     // no room
+    gang.m_Num = BREAK_MIN_MEN - 1;
+    CHECK_FALSE(why_not_break_out(men[0]).empty());     // too few
+    // nobody else's people
+    CHECK_FALSE(why_not_break_out(plain_prisoner()).empty());
+    CHECK_FALSE(why_not_break_out(sGangMen{"Brawlers", 2, 4, "", true}).empty());
+}
+
+TEST_CASE("prison: a save keeps the auction and the double watch, an older one starts anew") {
+    test_game::sHeadlessGame game;
+    sGirl* girl = open_auction();
+    REQUIRE(girl);
+    auto& prison = g_Game->prison();
+    prison.auction().Bidders = {{"Some Rival", 1234}, {"Another", 999}};
+    prison.auction().Bid = 900;
+    prison.auction().Leader = "Another";
+    prison.auction_in(3);
+    prison.alert(2);
+    const sAuction before = prison.auction();
+
+    tinyxml2::XMLDocument doc;
+    auto* root = doc.NewElement("Root");
+    doc.InsertEndChild(root);
+    g_Game->SaveGame(*root);
+    g_Game = IGame::CreateGame();
+    g_Game->set_message_sink(game.sink);
+    g_Game->LoadGame(*root, [](std::string) {});
+
+    auto& loaded = g_Game->prison();
+    const sAuction& after = loaded.auction();
+    CHECK(after.Girl == before.Girl);
+    CHECK(g_Game->GetPrison().find_by_id(after.Girl));
+    CHECK(after.Start == before.Start);
+    CHECK(after.Step == before.Step);
+    CHECK(after.next() == before.next());
+    CHECK(after.Leader == "Another");
+    REQUIRE(after.Bidders.size() == 2);
+    CHECK(after.Bidders[0].Limit == 1234);
+    CHECK(loaded.auction_in() == 3);
+    CHECK(loaded.alert() == 2);
+
+    loaded.load(doc.NewElement("Prison"));
+    CHECK(loaded.auction_in() == AUCTION_EVERY);
+    CHECK(loaded.alert() == 0);
+    CHECK(loaded.auction().Girl == 0);
+}
+
+TEST_CASE("prison: a rival's girl who comes back never overfills its house") {
+    test_game::sHeadlessGame game;
+    cRival& rival = lone_rival();
+    sGirl& girl = jailed(rival, false);
+    while (rival.num_girls() < rival.max_girls()) {
+        g_Game->rivals().give_girl(rival, rival_girls::new_girl(rival.m_Class, false));
+    }
+    set_gold(1000);
+    CHECK(send_back(girl));
+    CHECK(rival.num_girls() == rival.max_girls());
+    CHECK(rival.m_Girls.find_by_id(girl.GetID()) == &girl);
 }

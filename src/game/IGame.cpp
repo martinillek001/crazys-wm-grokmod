@@ -185,7 +185,7 @@ IGame::~IGame() = default;
 // ----- Drugs & addiction
 void IGame::check_druggy_girl(std::stringstream& ss)
 {
-    if (g_Dice.percent(90)) return;
+    if (!g_Dice.percent(prison::DRUG_SEARCH)) return;
     sGirl* girl = GetDrugPossessor();
     if (girl == nullptr) return;
     ss << " They also bust a girl named " << girl->FullName() << " for possession of drugs, take the drugs away and "

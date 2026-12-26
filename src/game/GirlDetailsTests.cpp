@@ -640,6 +640,50 @@ TEST_CASE("prison: the button says what can be done for each prisoner, in a 16:9
         ui.click(button->GetXPos() + button->GetWidth() / 2, button->GetYPos() + button->GetHeight() / 2);
         CHECK(list->NumItems() == 7);
         CHECK(ui.brothel->num_girls() == 3);
+
+        // the player's own girl can be broken out, after a question
+        auto& gangs = g_Game->gang_manager();
+        gangs.AddNewGang(false);
+        gangs.HireGang(0);
+        gangs.GetPlayerGangs().back()->m_Num = 10;
+        CHECK(label(2).find("Pay her release") == 0);
+        CHECK(rig->GetLabel().find("Break her out") == 0);
+        CHECK(rig->GetLabel().find("%") != std::string::npos);
+        CHECK_FALSE(rig->IsDisabled());
+        ui.draw();
+        ui.save(size.first == 1920 ? "prison_break" : "prison_break_43");
+        ui.click(rig->GetXPos() + rig->GetWidth() / 2, rig->GetYPos() + rig->GetHeight() / 2);
+        CHECK(ui.top() != "Prison");
+        ui.draw();
+        ui.save(size.first == 1920 ? "prison_break_ask" : "prison_break_ask_43");
+        ui.press(SDLK_UP);
+        ui.press(SDLK_RETURN);
+        window_manager().UpdateCurrent();
+        REQUIRE(ui.top() == "Prison");
+        CHECK(g_Game->prison().alert() == 0);
+        // the men of a gang too
+        CHECK(label(1000).find("Pay their bail") == 0);
+        CHECK(rig->GetLabel().find("Break them out") == 0);
+        CHECK(rig->IsDisabled());           // their gang does not work for the player
+
+        // the auction: a rival answers the first bid, and she stays selected
+        REQUIRE(open_auction());
+        rival.m_Gold = 1000000;
+        auto& auction = g_Game->prison().auction();
+        auction.Bidders = {{rival.m_Name, auction.Start + auction.Step}};
+        screen->init(false);
+        CHECK(label(4).find("Bid") == 0);
+        CHECK(button->GetLabel().find(std::to_string(auction.Start) + " gold") != std::string::npos);
+        CHECK_FALSE(button->IsDisabled());
+        CHECK(rig->GetLabel() == "Rig her trial");
+        const int second = auction.Start + 2 * auction.Step;
+        ui.click(button->GetXPos() + button->GetWidth() / 2, button->GetYPos() + button->GetHeight() / 2);
+        CHECK(button->GetLabel().find(std::to_string(second) + " gold") != std::string::npos);
+        ui.draw();
+        ui.save(size.first == 1920 ? "prison_auction" : "prison_auction_43");
+        ui.click(button->GetXPos() + button->GetWidth() / 2, button->GetYPos() + button->GetHeight() / 2);
+        CHECK(auction.Girl == 0);
+        CHECK(ui.brothel->num_girls() == 4);
     }
 }
 
