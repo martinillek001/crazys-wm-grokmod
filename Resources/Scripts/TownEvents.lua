@@ -11,6 +11,8 @@ local STREET_AWAY = 30              -- percent of the guests who cannot get to t
 -- the city hall
 local BRIDGE_GIFTS = { { gold = 500, points = 12 }, { gold = 200, points = 5 } }
 local BRIDGE_REFUSED = -2
+local WORKS_PAID = 15
+local WORKS_REFUSED = -5
 local TAX_CAUGHT = -5               -- the city hall, for a bribe the collector reports
 local TAX_CAUGHT_SUSPICION = 10
 local TAX_UNPAID = -5
@@ -108,6 +110,29 @@ function Bridge()
         wm.TakePlayerGold(gift.gold)
         wm.ChangeFaction("city hall", gift.points, "a gift for the bridge")
         Dialog("Your name goes on the list, near the top. The councillor thanks you warmly.")
+    end
+end
+
+--- The city hall (not hostile): a rich house may pay for a public building and is free of the profit tax for a while.
+function Works()
+    local price = wm.TownEventGold()
+    local weeks = wm.PublicWorksWeeks()
+    Dialog("The mayor's secretary spreads a plan on your desk: a new market hall for the town. \"The city takes its " ..
+            "share of your profit every week, and spends it slowly. Pay for the hall yourself, " .. price ..
+            " gold, and the council will not tax your profit for " .. weeks .. " weeks. Your name goes above the door.\"")
+    local options = {}
+    if wm.GetPlayerGold() >= price then
+        table.insert(options, { key = "pay", label = "Pay for the hall (" .. price .. " gold)" })
+    end
+    table.insert(options, { key = "refuse", label = "\"I pay my taxes. That is enough.\"" })
+    if Choose(options) == "pay" then
+        wm.TakePlayerGold(price)
+        wm.PublicWorksPaid()
+        wm.ChangeFaction("city hall", WORKS_PAID, "the market hall you paid for")
+        Dialog("The secretary bows deeper than he did when he came. The first stones are laid before the week is over.")
+    else
+        wm.ChangeFaction("city hall", WORKS_REFUSED, "no gold for the market hall")
+        Dialog("He rolls up the plan. \"Then the tax collector will keep calling. Good day.\"")
     end
 end
 

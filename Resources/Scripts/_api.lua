@@ -125,6 +125,10 @@ function wm.PlayerGangs() end
 function wm.TownEventGold() end
 ---@return number
 function wm.TownEventChance() end
+--- The player paid for a public building: the city does not tax his profit for `wm.PublicWorksWeeks()` weeks.
+function wm.PublicWorksPaid() end
+---@return integer
+function wm.PublicWorksWeeks() end
 ---@return string
 function wm.TownEventBrothel() end
 --- Stage 3b: next week, this many percent of the guests of the event's brothel stay away, for the reason given.

@@ -44,6 +44,8 @@ protected:
 
     /// how many customers one girl on this job serves in a shift, from <Income Capacity=""/>; 0: no limit
     int m_Capacity = 0;
+    /// guests who come for her alone: she earns at least this share of her income, in percent, however few come
+    int m_Regulars = 0;
     /// Stage 2a of the rebuild: the part of her capacity the customers of the shift fill. The girls on the job share
     /// the customers of the building; a barmaid with nobody at the bar earns nothing.
     double capacity_share(const cGirlShift& shift) const;

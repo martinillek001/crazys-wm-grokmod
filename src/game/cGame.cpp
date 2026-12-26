@@ -19,6 +19,7 @@
 
 #include "cGame.h"
 #include "cTaxes.h"
+#include "HouseSize.h"
 #include "CLog.h"
 #include "PrisonActions.h"
 #include "Law.h"
@@ -581,6 +582,12 @@ void cGame::NextWeek()
     // stage 2c: the savings earn their interest from the moneylender at the end of the week, see below
 
     HandleTaxes();
+    // a rich house pays for its size
+    if (const long tax = house_size::tax_now(gold().total_profit())) {
+        gold().tax(tax);
+        push_message("Your business is so profitable that the city taxes its profit too: " + std::to_string(tax) +
+                     " gold. A friendlier city hall asks for less.", COLOR_NEUTRAL);
+    }
 
     g_LogFile.info("turn", "Rivals");
     rivals().check_rivals();

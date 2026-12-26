@@ -82,12 +82,15 @@ bool CityGuard::CheckCanWork(cGirlShift& shift) const {
     return true;
 }
 
+/// what the guard pays for a shift: enough to keep her
+constexpr int GUARD_PAY = 55;
+
 void CityGuard::JobProcessing(sGirl& girl, cGirlShift& shift) const {
     auto& ss = shift.data().EventMessage;
     int roll_a = shift.d100();
     int enjoy = 0, sus = 0;
 
-    shift.data().Earnings = 30;
+    shift.data().Earnings = GUARD_PAY;
 
     if (roll_a >= 50)
     {
@@ -97,7 +100,7 @@ void CityGuard::JobProcessing(sGirl& girl, cGirlShift& shift) const {
     else if (roll_a >= 25)
     {
         int catch_thief = girl.agility() / 2 + shift.uniform(0, girl.constitution() / 2);;
-        shift.data().Earnings = 30 + catch_thief / 5;
+        shift.data().Earnings = GUARD_PAY + catch_thief / 5;
         int chance_catch = std::max(5, std::min(95, 2 * catch_thief - 50));
         if( shift.chance(chance_catch)) {
             if(catch_thief > 80) {

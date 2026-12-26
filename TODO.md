@@ -71,9 +71,8 @@ Bugs the study found (its part 8):
 
 ## After the independent analysis of 25 December (the analysis is in the project files, `nezavisla-analyza`)
 * [x] N1, N2, N3, N4, N6, N7, N9, N10, N14 (see `CHANGES.md`)
-* [ ] N13: costs that grow with the size of the business: rivals attack the richest house, the city hall taxes profit,
-  the nobility expects show, a building without an able manager leaks gold. Waits for Martin's decision, because it
-  changes the earlier one that a passive player is under no pressure
+* [x] N13: costs that grow with the size of the business (see `CHANGES.md`). Not built: the nobility that expects show;
+  it belongs to the long goal, N16
 * [x] N5 and all other bugs of part 5 (see `CHANGES.md`)
 * [x] N8: the game says what a building lacks; the profit counts the goods; the summary behind a question
 * [ ] Review all texts of the game together, not one by one (Martin's wish of 26 December). It includes the nine kinds of
@@ -81,13 +80,16 @@ Bugs the study found (its part 8):
 * [x] The summary says for how many weeks the gold lasts, before the moneylender steps in (12 of 40 lawful games are lost)
 * [x] Advertising: richer guests in a brothel, the setup shows what it brought (`CHANGES.md`)
 * [x] The city guard ends with a wound, the arena shows its risk before
-* [ ] The city guard still costs about 70 gold a week for four girls; it only pays in suspicion and in the guard's favour
+* [x] The city guard pays for a girl's keep
 * [ ] A patient or her counselor can die in a fight of the anger management, as in the arena
 * [x] N11: the lawful way has its own recruiting (a chance to meet a girl of 60 % instead of 30 % takes the lawful game
   from 20 900 to 196 000 gold after two years)
 * [ ] N12: rewards of objectives by the size of the business
-* [ ] N15: merge the small jobs of the casino and the clinic; the farm's trades earn once their goods are counted
-* [ ] N16: a long goal from the first week that is not a war
+* [ ] N15: the 15 treatments of the clinic move from the shifts to the girl's card (Martin's yes of 26 December). The small
+  jobs of the casino stay apart and pay on their own instead
+* [ ] N16: a long goal that is not a war, shown after the first licence (Martin, 26 December); which one waits for his word
+* [ ] Pictures from another time: the video camera of the theatre (`Backdrops/Movies.jpg`, `DefaultImages/Camera`) and the
+  modern house of the player (`Backdrops/House.jpg`)
 
 ## Scripting
 * [ ] Extend lua scripting to cover everything the old scripts did

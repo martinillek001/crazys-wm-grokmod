@@ -27,6 +27,11 @@ class cConfig;
 bool AutoSaveGame();
 /// Saves the game under its own name (IGame::save_name, or the name of the first building). The same as above.
 bool SaveGame();
+/// Saves the game under the name the player gives, and from then on SaveGame() saves it there too. The save it had
+/// before stays as it was. False if it could not be written; the game then keeps its old name.
+bool SaveGameAs(const std::string& name);
+/// Whether there is a save with this name already.
+bool save_exists(const std::string& name);
 /// Writes the save next to `filename` first and puts it in its place only when all of it is on the disk, so that a
 /// failed save never destroys the one before. False if it could not be written.
 bool SaveGameXML(const std::string& filename);

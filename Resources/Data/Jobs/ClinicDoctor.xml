@@ -1,7 +1,7 @@
 <!DOCTYPE Job SYSTEM "job.dtd">
 <Job ShortName="Doc" Title="Doctor">
     <Description>
-        She will become a doctor. Doctors earn extra cash from treating locals, and each one on duty (up to 4) brings 15 more patients a shift for the nurses. (requires at least 1 to perform surgeries)
+        She will become a doctor. Doctors earn extra cash from treating locals, and visit your girls in all your buildings: each shift she may cure one of a disease (not AIDS) for 75 gold of medicine. (requires at least 1 to perform surgeries)
     </Description>
 
     <Config Shift="full" BaseWages="100" DefaultImage="Nurse" Phase="Produce">

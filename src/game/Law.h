@@ -168,7 +168,8 @@ namespace law {
     constexpr int RIVAL_PROTECTION_MAX = 26;
     /// The week from which the rivals may attack, by the week of the first gang (-1: none yet).
     int rival_protection_end(int first_gang_week);
-    /// What a rival takes at most: the average weekly profit, from 45 to 2 000 gold.
+    /// What a rival takes at most: the average weekly profit, from 45 to 2 000 gold; a quarter of it
+    /// from a rich house.
     long theft_cap(long average_profit);
     /// How many businesses a rival's sabotage destroys at most: a tenth of them, at least 1.
     int sabotage_cap(int businesses);

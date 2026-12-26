@@ -1,7 +1,7 @@
 /*
  * The best proposals of the independent analysis of 25 December: saves that are checked, items that keep to their
  * description, dates that depend on the girl, a bath that does not kill, debts that the moneylender takes over and a
- * clinic with only so many patients.
+ * clinic that is there for your own girls.
  */
 
 #include "doctest.h"
@@ -28,6 +28,7 @@
 #include "traits/ids.h"
 
 extern cRng g_Dice;
+extern cConfig cfg;
 
 namespace {
     std::shared_ptr<sGirl> worker(cBuilding& building, JOBS job, int value) {
@@ -87,6 +88,30 @@ TEST_CASE("analysis: a new game does not take the file of another one, and a fai
     // over an older save, and into a folder that does not exist
     CHECK(SaveGameXML(dir + "/Rose.gam"));
     CHECK_FALSE(SaveGameXML(dir + "/missing/Rose.gam"));
+    fs::remove_all(dir);
+}
+
+TEST_CASE("a save under a name of the player's own") {
+    namespace fs = std::filesystem;
+    test_game::sHeadlessGame game;
+    const auto old_path = cfg.saves();
+    const std::string dir = "save_as_tmp";
+    fs::create_directory(dir);
+    cfg.set_value("folders.saves", dir);
+    g_Game->save_name("Rose");
+    REQUIRE(SaveGame());
+    CHECK(save_exists("Rose"));
+    CHECK_FALSE(save_exists("Before the war?"));
+    CHECK(SaveGameAs("Before the war?"));
+    CHECK(save_exists("Before the war?"));
+    CHECK(fs::exists(dir + "/Rose.gam"));
+    CHECK(fs::exists(dir + "/Before the war-.gam"));
+    CHECK(g_Game->save_name() == "Before the war-");
+    // a save that fails leaves the name
+    cfg.set_value("folders.saves", dir + "/missing");
+    CHECK_FALSE(SaveGameAs("Other"));
+    CHECK(g_Game->save_name() == "Before the war-");
+    cfg.set_value("folders.saves", old_path);
     fs::remove_all(dir);
 }
 
@@ -216,60 +241,82 @@ TEST_CASE("analysis: the interest is paid from the gold of the same week") {
     CHECK(lender.Debt == 1200);
 }
 
-TEST_CASE("analysis: the clinic has only so many patients, more with doctors") {
+TEST_CASE("analysis: only a few townsfolk come to the clinic") {
     g_Dice.seed(13);
     test_game::sHeadlessGame game;
     auto& building = g_Game->buildings().AddBuilding(BrothelCreationData{40, "Clinic.jpg", BuildingType::CLINIC});
     auto& clinic = dynamic_cast<sClinic&>(building);
-    clinic.set_lot("clinic");
 
-    CHECK(clinic.patients_per_shift(false) == 20);
+    CHECK(clinic.patients_per_shift(false) == 5);
     std::vector<std::shared_ptr<sGirl>> doctors;
     for (int i = 0; i < 6; ++i) {
         auto doctor = std::make_shared<sGirl>(false);
         doctor->set_stat(STAT_FAME, 0);
         clinic.add_girl(doctor);
         doctor->m_DayJob = doctor->m_NightJob = JOB_DOCTOR;
-        CHECK(clinic.patients_per_shift(false) == 20 + 15 * std::min(i + 1, 4));
+        CHECK(clinic.patients_per_shift(false) == 5);
         doctors.push_back(doctor);
     }
     for (auto& doctor : doctors) doctor->set_stat(STAT_FAME, 100);
-    CHECK(clinic.patients_per_shift(true) == 100);
+    CHECK(clinic.patients_per_shift(true) == 10);
 
-    CHECK(clinic.take_patients(30, false) == 30);
-    CHECK(clinic.take_patients(80, false) == 70);
+    CHECK(clinic.take_patients(6, false) == 6);
+    CHECK(clinic.take_patients(8, false) == 4);
     CHECK(clinic.take_patients(5, false) == 0);
     clinic.OnEndShift(false);
     CHECK(clinic.take_patients(5, true) == 5);
 }
 
-TEST_CASE("analysis: the eighth nurse adds little") {
+TEST_CASE("clinic: the nurses and doctors make their rounds in all buildings") {
+    g_Dice.seed(14);
     test_game::sHeadlessGame game;
-    auto& clinic = g_Game->buildings().AddBuilding(BrothelCreationData{40, "Clinic.jpg", BuildingType::CLINIC});
-    clinic.set_lot("clinic");
-    std::vector<std::shared_ptr<sGirl>> nurses;
-    double earned[9] = {0};
-    for (int n = 1; n <= 8; ++n) {
-        nurses.push_back(worker(clinic, JOB_NURSE, 60));
-        if (n != 1 && n < 7) continue;
-        g_Dice.seed(100);
-        for (int week = 0; week < 30; ++week) {
-            for (auto& nurse : nurses) rest(*nurse);
+    CHECK(sClinic::cure_chance(0) == 20);
+    CHECK(sClinic::cure_chance(150) == 50);
+    CHECK(sClinic::cure_chance(900) == 90);
+
+    // the same worn out girls with and without a clinic
+    int health[2] = {0, 0}, tiredness[2] = {0, 0};
+    for (int with : {0, 1}) {
+        test_game::sHeadlessGame round;
+        set_gold(5000);
+        auto& clinic = g_Game->buildings().AddBuilding(BrothelCreationData{40, "Clinic.jpg", BuildingType::CLINIC});
+        std::vector<std::shared_ptr<sGirl>> staff, girls;
+        if (with) {
+            for (int i = 0; i < 2; ++i) staff.push_back(worker(clinic, JOB_NURSE, 70));
+            staff.push_back(worker(clinic, JOB_DOCTOR, 100));
+            staff.back()->remove_status(STATUS_SLAVE);
+        }
+        for (auto& girl : staff) rest(*girl);
+        for (int i = 0; i < 6; ++i) {
+            girls.push_back(worker(*round.brothel, JOB_RESTING, 50));
+            rest(*girls.back());
+            girls.back()->set_stat(STAT_HEALTH, 40);
+            girls.back()->set_stat(STAT_TIREDNESS, 90);
+        }
+        girls[0]->gain_trait(traits::HERPES);
+        girls[1]->gain_trait(traits::AIDS);
+        for (int week = 0; week < (with ? 12 : 1); ++week) {
+            for (auto& girl : staff) rest(*girl);
             g_Game->NextWeek();
-            for (auto& nurse : nurses) {
-                auto& events = nurse->GetEvents();
-                for (int i = 0; i < events.GetNumEvents(); ++i) {
-                    const std::string text = events.GetMessage(i).GetMessage();
-                    const auto at = text.find(" earned ");
-                    if (at == std::string::npos || text.find("from taking care of") == std::string::npos) continue;
-                    earned[n] += std::atoi(text.c_str() + at + 8) / 30.0;
-                }
+            if (week > 0) continue;
+            for (auto& girl : girls) {
+                health[with] += girl->health();
+                tiredness[with] += girl->tiredness();
             }
         }
+        if (with) {
+            CHECK_FALSE(girls[0]->has_active_trait(traits::HERPES));
+            CHECK(girls[1]->has_active_trait(traits::AIDS));
+            bool told = false;
+            for (int i = 0; i < clinic.m_Events.GetNumEvents(); ++i) {
+                told |= clinic.m_Events.GetMessage(i).GetMessage().find("The rounds of your clinic") != std::string::npos;
+            }
+            CHECK(told);
+        }
     }
-    MESSAGE("a week: 1 nurse ", earned[1], ", 7 nurses ", earned[7], ", 8 nurses ", earned[8]);
-    CHECK(earned[1] > 200);
-    CHECK((earned[8] - earned[7]) * 4 < earned[1]);
+    MESSAGE("health ", health[0], " and ", health[1], ", tiredness ", tiredness[0], " and ", tiredness[1]);
+    CHECK(health[1] > health[0] + 40);
+    CHECK(tiredness[1] < tiredness[0]);
 }
 
 TEST_CASE("analysis: nobody dies in the bath") {

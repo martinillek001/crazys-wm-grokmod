@@ -43,7 +43,8 @@ void cSimpleJob::DoWork(cGirlShift& shift) const
             std::stringstream note;
             note << "\nOnly " << shift.building().shift_customers() << " customers came this shift";
             if (girls > 1) note << ", to be shared by " << girls << " girls on this job";
-            note << ": she had work for " << int(share * 100 + 0.5) << "% of what she can handle ("
+            note << ": " << (m_Regulars > 0 ? "with her regulars, she" : "she") << " had work for " << int(share * 100 + 0.5)
+                 << "% of what she can handle ("
                  << m_Capacity << " customers), and earned that much less.\n";
             shift.add_literal(note.str());
         }
@@ -72,6 +73,7 @@ void cSimpleJob::load_from_xml_callback(const tinyxml2::XMLElement& job_element)
     if(auto* income_el = job_element.FirstChildElement("Income")) {
         m_IncomeBase = income_el->IntAttribute("Base", 0);
         m_Capacity = income_el->IntAttribute("Capacity", 0);
+        m_Regulars = income_el->IntAttribute("Regulars", 0);
     }
 }
 
@@ -80,7 +82,8 @@ double cSimpleJob::capacity_share(const cGirlShift& shift) const {
     int customers = shift.building().shift_customers();
     if (customers < 0) return 1.0;
     int girls = std::max(1, shift.building().num_girls_on_job(job(), shift.is_night_shift()));
-    return std::min(1.0, double(customers) / double(m_Capacity * girls));
+    const double share = std::min(1.0, double(customers) / double(m_Capacity * girls));
+    return std::max(share, m_Regulars / 100.0);
 }
 
 int cSimpleJob::performance_income(const cGirlShift& shift) const {

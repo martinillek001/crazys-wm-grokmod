@@ -17,6 +17,7 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 
+#include "HouseSize.h"
 #include "cBuilding.h"
 
 #include <memory>
@@ -1790,6 +1791,8 @@ long cBuilding::cash_profit() const {
 }
 
 void cBuilding::EndWeek() {
+    // before the jobs change: who ran the building this week
+    const int leak_percent = house_size::leak_percent(num_girls(), matron_count());
     produce::end_week(*this);
     // the materials are paid from your purse and the goods go to your store, so the accounts show neither
     const long goods = goods_worth();
@@ -1820,6 +1823,15 @@ void cBuilding::EndWeek() {
     if (m_SecurityLevel < 0)    m_SecurityLevel = 0;
 
     OnEndWeek();
+
+    const long leak = (long)m_Finance.total_earned() * leak_percent / 100;
+    if (leak > 0) {
+        m_Finance.building_upkeep((double)leak);
+        AddMessage("Nobody keeps an eye on so many girls and guests all day and night: " + std::to_string(leak) +
+                   " gold disappeared this week. A " + get_job_name(m_MatronJob) +
+                   (leak_percent > house_size::LEAK_PERCENT_PER_SHIFT ? "" : " on both shifts") +
+                   " would stop it.", EVENT_WARNING);
+    }
 
     // Update the global cash, after the last costs of the week. The advertising and the empty rooms, which come in
     // OnEndWeek, were on the building's account before, but nobody ever paid them.

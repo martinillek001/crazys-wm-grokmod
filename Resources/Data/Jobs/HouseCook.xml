@@ -1,7 +1,7 @@
 <!DOCTYPE Job SYSTEM "job.dtd">
 <Job ShortName="Hcok" Title="Cook">
     <Description>
-        She will cook for your house.
+        She will cook for your house. Good cooking makes the girls who live there happier each shift, bad cooking less happy; her report says by how much.
     </Description>
 
     <Config DefaultImage="Cook" BaseWages="20">

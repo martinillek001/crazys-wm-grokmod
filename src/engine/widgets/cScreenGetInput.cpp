@@ -30,7 +30,7 @@ void cScreenGetInput::set_ids()
     id_textfield  = get_id("TextField");
 
     // set callbacks
-    SetButtonCallback(id_btn_ok, [this]() {
+    auto confirm = [this]() {
         std::string text = GetEditBoxText(id_textfield);
 
         pop_window();
@@ -49,7 +49,10 @@ void cScreenGetInput::set_ids()
                 m_StringCallback(text);
             break;
         }
-    });
+    };
+    SetButtonCallback(id_btn_ok, confirm);
+    // Enter in the text field is OK
+    SetEditBoxCallback(id_textfield, [confirm](const std::string&) { confirm(); });
 
     SetButtonCallback(id_btn_cancel, [this]() {
         pop_window();
@@ -58,7 +61,6 @@ void cScreenGetInput::set_ids()
 
 void cScreenGetInput::process()
 {
-    /// TODO handle ENTER key
 }
 
 void cScreenGetInput::init(bool back)

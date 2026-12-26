@@ -59,7 +59,10 @@ HouseCook::HouseCook() : cSimpleJob(JOB_HOUSECOOK, "HouseCook.xml") {
 void HouseCook::JobProcessing(sGirl& girl, cGirlShift& shift) const {
     shift.data().Wages += (int)m_PerformanceToEarnings((float)shift.performance());
     // TODO cooks shouldn't be stacking like this.
-    shift.building().update_all_girls_stat(STAT_HAPPINESS, get_performance_class(shift.performance()) - 2);
+    const int mood = get_performance_class(shift.performance()) - 2;
+    shift.building().update_all_girls_stat(STAT_HAPPINESS, mood);
+    shift.data().EventMessage << "Her cooking changed the happiness of every girl in this building by "
+                              << (mood > 0 ? "+" : "") << mood << ".\n";
     add_performance_text(shift);
     shift_enjoyment(shift);
 }

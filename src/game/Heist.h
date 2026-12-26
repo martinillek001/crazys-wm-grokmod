@@ -49,6 +49,11 @@ namespace heist {
     constexpr int RAID_GUARD = -5;
     /// the gangs lie low for this many weeks after a strike
     constexpr int REST_WEEKS = 1;
+    /// The fence does not know a newcomer: in the first weeks of a game he pays only this share for the loot.
+    constexpr int NEWCOMER_WEEKS = 10;
+    constexpr int NEWCOMER_PERCENT = 50;
+    /// The share in percent that the loot of a strike this week is worth.
+    int loot_percent(int weeks_played);
     /// a gang with fewer men stays out of the fight
     constexpr int MIN_MEN = 4;
 

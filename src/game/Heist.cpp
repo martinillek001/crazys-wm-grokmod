@@ -83,11 +83,21 @@ std::string odds_text(const std::vector<sGang*>& crew, int index) {
     return "your men are stronger";
 }
 
+int loot_percent(int weeks_played) {
+    return weeks_played < NEWCOMER_WEEKS ? NEWCOMER_PERCENT : 100;
+}
+
 std::string target_text(int index) {
     const sTarget& place = target(index);
+    // the strike comes at the end of the last week of scouting
+    const int percent = loot_percent((int)g_Game->get_weeks_played() + place.Weeks);
     std::stringstream ss;
     ss << weeks(place.Weeks) << " of scouting, " << place.Guards << (place.Guards == 1 ? " gang" : " gangs")
-       << " of guards, " << place.MinLoot << " to " << place.MaxLoot << " gold, suspicion +" << place.Suspicion;
+       << " of guards, " << place.MinLoot * percent / 100 << " to " << place.MaxLoot * percent / 100
+       << " gold, suspicion +" << place.Suspicion;
+    if (percent < 100) {
+        ss << ". The fence does not know you yet: until week " << NEWCOMER_WEEKS << " he pays half";
+    }
     return ss.str();
 }
 
@@ -162,7 +172,8 @@ void cPlan::strike(const std::vector<sGang*>& crew) {
     std::stringstream ss;
     ss << "Your gangs strike at " << place.Name << ". ";
     if (won) {
-        const int loot = g_Dice.closed_uniform(place.MinLoot, place.MaxLoot);
+        const int loot = g_Dice.closed_uniform(place.MinLoot, place.MaxLoot) *
+                         loot_percent((int)g_Game->get_weeks_played()) / 100;
         add_loot(loot);
         ss << "They beat the guards and carry off goods worth " << loot << " gold. The goods are hot: the fence buys "
               "for at most " << FENCE_WEEKLY << " gold a week, and a raid could find the rest.";

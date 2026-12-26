@@ -1,7 +1,7 @@
 <!DOCTYPE Job SYSTEM "job.dtd">
 <Job ShortName="CS" Title="Customer Service">
     <Description>
-        She will look after customer needs.
+        She will keep the customers company who have to wait or find no girl. They are less angry, and each of them stays for a drink.
     </Description>
 
     <Config BaseWages="50">

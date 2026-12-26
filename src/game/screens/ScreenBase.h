@@ -191,6 +191,7 @@ namespace screens {
             int m_10PotionsBtn_id    = -1;
             int m_20PotionsBtn_id    = -1;
             int m_AdvertisingHeading_id = -1;
+            int m_AdvertisingResult_id = -1;
             int m_AdvertisingSlider_id = -1;
             int m_AdvertisingValue_id = -1;
             int m_AutoBuyPotionToggle_id = -1;
@@ -200,7 +201,6 @@ namespace screens {
             int m_AutoRestStartSlider_id = -1;
             int m_AutoRestStartValue_id = -1;
             int m_AutoSellToggle_id  = -1;
-            int m_AdvertisingResult_id = -1;
             int m_AvailablePotions_id = -1;
             int m_BackBtn_id         = -1;
             int m_BuildRoomsBtn_id   = -1;
@@ -528,6 +528,7 @@ namespace screens {
         protected:
             int m_ContinueBtn_id     = -1;
             int m_QuitBtn_id         = -1;
+            int m_SaveAsBtn_id       = -1;
             int m_SaveBtn_id         = -1;
     };
 

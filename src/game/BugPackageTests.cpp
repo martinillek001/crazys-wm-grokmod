@@ -245,6 +245,7 @@ TEST_CASE("bug package: a save keeps the shop, and the reports and the accounts 
 }
 
 TEST_CASE("bug package: the gold a thief is caught with goes back to the house") {
+    g_Dice.seed(3);     // the gang does not catch every thief
     test_game::sHeadlessGame game;
     auto girl = new_girl();
     game.brothel->add_girl(girl);

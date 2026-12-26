@@ -1,7 +1,7 @@
 <!DOCTYPE Job SYSTEM "job.dtd">
 <Job ShortName="Nurs" Title="Nurse">
     <Description>
-        Will help the doctor and heal sick people. Only so many townsfolk come in a shift: more with each doctor on duty (up to 4) and with famous doctors and nurses.
+        Helps the doctor and cares for the patients. What she has left of her time goes to your girls in all your buildings: the worst off get up to +20 health and -20 tiredness a week. Only a few townsfolk come, so she earns little.
     </Description>
 
     <Config DefaultImage="Nurse" Shift="full" Phase="Produce">
