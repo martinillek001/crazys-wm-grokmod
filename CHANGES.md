@@ -31,8 +31,13 @@ games:
 | cautious | 322 000 | 358 000 | 5.2 of 12.0 |
 | for profit | 1 634 000 | 1 512 000 | 3.8 of 6.8 |
 
-They paid about 1 700 gold for a woman at auction. In none of these games did the guard lock up anybody of the player's, so
-the break-out is tested, but not measured in whole games.
+They paid about 1 700 gold for a woman at auction.
+
+**Drug raids.** In those games the guard never locked up a girl of the player's, so there was nobody to break out: one raid
+in ten looked for drugs, and only for a girl who still had some on her, while an addict takes them at once. Now one raid in
+four looks, and it takes an addict too, if she is too dull to hide it. A cruel player with four or five raids in two years
+now loses 0.7 girls to prison in that time, a player with many gangs or one for profit 0.1 (12 games each; before, none in
+24 and 40). A house without addicts and drugs has nothing to fear.
 
 ## More to do in the prison
 The third stage of the living prison (`Prison.h`). Four new uses, on the prison screen.

@@ -213,7 +213,9 @@ namespace prison {
     /// The court takes a girl from the player. A slave without papers must have been set free before: she does not come
     /// back to him.
     void lock_up_by_court(std::shared_ptr<sGirl> girl, bool freed, const std::string& lot);
-    /// A girl in the player's buildings with drugs on her, too dull to hide them; or nullptr.
+    /// So many raids in a hundred look for drugs.
+    constexpr int DRUG_SEARCH = 25;
+    /// An addict, or a girl with drugs on her, in the player's buildings and too dull to hide it; or nullptr.
     sGirl* drug_possessor();
     /// The guard takes the drugs away and locks her up.
     void arrest_for_drugs(sGirl& girl);

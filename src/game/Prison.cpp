@@ -44,6 +44,7 @@
 #include "character/cGirlPool.h"
 #include "character/cPlayer.h"
 #include "character/sGirl.h"
+#include "traits/ids.h"
 #include "xml/util.h"
 
 extern cRng g_Dice;
@@ -71,6 +72,12 @@ namespace {
                                   "a farmer", "a retired officer"};
 
     const char* const DRUGS[] = {"Shroud Mushroom", "Fairy Dust", "Vira Blood"};
+
+    /// An addict takes what she gets at once, so the guard goes by what it sees on her.
+    bool takes_drugs(const sGirl& girl) {
+        return girl.has_active_trait(traits::SHROUD_ADDICT) || girl.has_active_trait(traits::FAIRY_DUST_ADDICT) ||
+               girl.has_active_trait(traits::VIRAS_BLOOD_ADDICT);
+    }
 
     /// m_PrisonDebt of a girl who has just paid the last of it; settle_debts decides what she does
     constexpr int DEBT_PAID = -1;
@@ -578,6 +585,10 @@ sGirl* drug_possessor() {
     for (auto& building : g_Game->buildings().buildings()) {
         building->girls().apply([&](sGirl& girl) {
             if (girl.is_dead() || g_Dice.percent(girl.intelligence())) return;
+            if (takes_drugs(girl)) {
+                found.push_back(&girl);
+                return;
+            }
             for (const char* drug : DRUGS) {
                 const auto* item = g_Game->inventory_manager().GetItem(drug);
                 if (item && girl.has_item(item)) {

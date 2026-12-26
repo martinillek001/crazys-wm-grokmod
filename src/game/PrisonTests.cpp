@@ -407,6 +407,29 @@ TEST_CASE("prison: a raid finds the drugs of a dull girl, takes them away and lo
     CHECK(ss.str().find("for possession of drugs") != std::string::npos);
 }
 
+TEST_CASE("prison: a raid finds an addict too, though she has no drugs left, and one raid in four looks") {
+    test_game::sHeadlessGame game;
+    g_Dice.seed(6);
+    auto girl = player_girl();
+    girl->set_stat(STAT_INTELLIGENCE, 0);
+    game.brothel->add_girl(girl);
+    CHECK(g_Game->GetDrugPossessor() == nullptr);
+    girl->gain_trait("Fairy Dust Addict");
+    CHECK(g_Game->GetDrugPossessor() == girl.get());
+    int arrests = 0;
+    constexpr int RAIDS = 1000;
+    for (int i = 0; i < RAIDS; ++i) {
+        std::stringstream ss;
+        g_Game->check_druggy_girl(ss);
+        if (girl->m_Building) continue;
+        ++arrests;
+        g_Game->prison().forget(*girl);
+        game.brothel->add_girl(g_Game->GetPrison().TakeGirl(girl.get()));
+    }
+    CHECK(arrests > RAIDS * (DRUG_SEARCH - 6) / 100);
+    CHECK(arrests < RAIDS * (DRUG_SEARCH + 6) / 100);
+}
+
 TEST_CASE("prison: the guard's standing changes the fines, not the price of a slave") {
     test_game::sHeadlessGame game;
     set_gold(100000);
@@ -579,9 +602,9 @@ namespace {
 TEST_CASE("prison: a rival's girl goes back to it, and its slave is not for sale") {
     test_game::sHeadlessGame game;
     cRival& rival = lone_rival();
-    const int before = rival.num_girls();
     for (bool slave : {true, false}) {
         CAPTURE(slave);
+        const int before = rival.num_girls();       // the guard may have taken another one last week
         sGirl& girl = jailed(rival, slave);
         const auto id = girl.GetID();
         CHECK(rival.num_girls() == before);
@@ -1215,6 +1238,7 @@ TEST_CASE("prison: the player and the rivals raise the bid in turn until nobody 
 
 TEST_CASE("prison: without the player the auction goes to the highest rival, or she goes to the market") {
     test_game::sHeadlessGame game;
+    g_Dice.seed(4);                         // the guard takes a girl of a rival in one week of fifty
     cRival& rival = lone_rival();
     rival.m_Gold = 1000000;
     rival.m_InTrouble = false;
