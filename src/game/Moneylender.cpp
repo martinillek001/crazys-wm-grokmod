@@ -82,6 +82,36 @@ long building_price(const cBuilding& building) {
 }
 }
 
+int moneylender::runway() {
+    const auto& change = g_Game->moneylender().Change;
+    const long gold = g_Game->gold().ival();
+    if (change.size() < 2 || gold <= 0) return -1;
+    long total = 0;
+    for (long week : change) total += week;
+    const long average = total / (long)change.size();
+    return average < 0 ? (int)std::min(9999L, gold / -average) : -1;
+}
+
+const cBuilding* moneylender::worst_building() {
+    const cBuilding* worst = nullptr;
+    for (auto& building : g_Game->buildings().buildings()) {
+        if (building->cash_profit() < (worst ? worst->cash_profit() : 0)) worst = building.get();
+    }
+    return worst;
+}
+
+std::string moneylender::runway_text() {
+    const int weeks = runway();
+    if (weeks < 0 || weeks > RUNWAY_WEEKS) return "";
+    std::string text = weeks < 1 ? " At this rate your gold does not last another week."
+                                 : " At this rate your gold lasts for about " + std::to_string(weeks) +
+                                   (weeks == 1 ? " more week." : " more weeks.");
+    if (const cBuilding* worst = worst_building()) {
+        text += " " + worst->name() + " cost you the most: " + std::to_string(-worst->cash_profit()) + " gold.";
+    }
+    return text;
+}
+
 using namespace moneylender;
 
 long sMoneylender::limit() const {
@@ -261,6 +291,11 @@ void sMoneylender::check_limit() {
     }
 }
 
+void sMoneylender::note_change(long change) {
+    Change.push_front(change);
+    while ((int)Change.size() > INCOME_WEEKS) Change.pop_back();
+}
+
 long sMoneylender::average_profit() const {
     if (Profit.empty()) return 0;
     long total = 0;
@@ -328,6 +363,7 @@ void sMoneylender::save(tinyxml2::XMLElement& el) const {
     };
     el.SetAttribute("Income", weeks(Income).c_str());
     el.SetAttribute("Profit", weeks(Profit).c_str());
+    el.SetAttribute("Change", weeks(Change).c_str());
 }
 
 void sMoneylender::load(const tinyxml2::XMLElement* el) {
@@ -348,4 +384,5 @@ void sMoneylender::load(const tinyxml2::XMLElement* el) {
     };
     weeks("Income", Income);
     weeks("Profit", Profit);
+    weeks("Change", Change);
 }

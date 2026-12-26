@@ -82,6 +82,16 @@ namespace moneylender {
     /// The end of the week in the casinos: the suspicion for playing on credit, and the women in debt.
     void casino_week();
 
+    /// The player is told how long his gold lasts when it is at most this many weeks.
+    constexpr int RUNWAY_WEEKS = 8;
+    /// For how many weeks the player's gold lasts if he goes on losing as much as in the last weeks (the average of
+    /// `INCOME_WEEKS`); -1 if he does not lose any, or if there is no more than one week to judge by.
+    int runway();
+    /// " At this rate your gold lasts for about 3 more weeks. ..." for the end of the week; empty if there is no hurry.
+    std::string runway_text();
+    /// The player's building that lost the most gold last week, or nullptr if none did.
+    const cBuilding* worst_building();
+
     /// The price of a building for the moneylender, by its type; 0 for a building he does not take (the house).
     long building_price(const cBuilding& building);
 }
@@ -94,9 +104,12 @@ struct sMoneylender {
     bool Dead = false;      ///< the assassin came: the game is over
     std::deque<long> Income;    ///< the player's income of the last weeks, the newest first
     std::deque<long> Profit;    ///< ...and his profit: he knows the player's books (the court and the rivals use it)
+    std::deque<long> Change;    ///< how much the player's gold changed in the week end, without what he was lent
 
     /// The player's average weekly profit over the last `INCOME_WEEKS` weeks (0 without any).
     long average_profit() const;
+
+    void note_change(long change);
 
     /// How much the player may borrow now: 4 times his average weekly income, at least 2 000 and at most
     /// `DEBT_LIMIT`. Nothing while he owes.

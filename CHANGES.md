@@ -5,6 +5,25 @@ Velvet Crown builds are converted when they are loaded.
 
 Implemented by Whoremaster (PRs #1-#5).
 
+## Women ask for work at a good house
+* **Every second week, with a chance of 50 %, three women come to one of your houses** and you may take one of them on
+  (`Applicants.h`). They only come where a woman would want to work: at least two girls work there, all of them free, at
+  least 90 % of them content (happiness 60 or more), their accommodation at least Comfortable on the average, and a room
+  is free. Plain rooms are enough for that, the girls only have to be given it. She moves in at the level of the others.
+  The building's screen says whether women may come, and if not, why.
+* **How long the gold lasts:** when you lose gold on the average of the last four weeks and it lasts eight weeks or less,
+  the end of the week says so and names the building that cost the most. From four weeks the office warns too.
+* **Enter in a list of choices** without a marked entry answered with nothing: the events of the town broke off with a
+  script error. Now it marks the first entry, and a second Enter takes it. The list is only as wide as its longest line.
+
+40 whole games of 104 weeks, a lawful player who buys no slaves:
+
+| | gold after 52 weeks | after 104 weeks | girls after 104 weeks | games lost |
+|---|---|---|---|---|
+| before | 2 200 | 16 300 | 19 | 12 |
+| comfortable rooms, nobody asks for work | 2 100 | 24 700 | 22 | 9 |
+| comfortable rooms, women ask for work | 10 200 | 349 000 | 39 | 4 |
+
 ## The workshop and the farm: goods count, and they can sell by themselves
 * **The profit of a building counts the goods it made** for your store, at what they sell for (`Produce.h`), and the
   materials, which are paid from your purse. Before, a farm that filled the store showed a loss, and a workshop with a

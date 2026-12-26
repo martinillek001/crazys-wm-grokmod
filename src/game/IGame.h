@@ -62,6 +62,7 @@ class cImageLookup;
 struct sMoneylender;
 struct sDebtBook;
 namespace factions { class cFactions; class cTownEvents; }
+namespace applicants { class cApplicants; }
 namespace fear { class cFear; }
 namespace patrons { class cPatrons; }
 
@@ -177,6 +178,8 @@ public:
     patrons::cPatrons& patrons();
     /// Stage 3b: the events of the factions at the end of a week.
     factions::cTownEvents& town_events();
+    /// The women who ask for work at a house with a good name.
+    applicants::cApplicants& applicants();
 
     // settings
     IKeyValueStore& settings();
@@ -324,6 +327,7 @@ protected:
     std::unique_ptr<fear::cFear> m_Fear;
     std::unique_ptr<patrons::cPatrons> m_Patrons;
     std::unique_ptr<factions::cTownEvents> m_TownEvents;
+    std::unique_ptr<applicants::cApplicants> m_Applicants;
 
     Date m_Date = {1209, 1, 1};
 

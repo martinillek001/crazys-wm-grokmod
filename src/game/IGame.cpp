@@ -32,6 +32,7 @@
 #include "Fear.h"
 #include "Patrons.h"
 #include "TownEvents.h"
+#include "Applicants.h"
 
 extern cConfig cfg;
 
@@ -72,7 +73,8 @@ IGame::IGame() :
     m_Factions( std::make_unique<factions::cFactions>() ),
     m_Fear( std::make_unique<fear::cFear>() ),
     m_Patrons( std::make_unique<patrons::cPatrons>() ),
-    m_TownEvents( std::make_unique<factions::cTownEvents>() )
+    m_TownEvents( std::make_unique<factions::cTownEvents>() ),
+    m_Applicants( std::make_unique<applicants::cApplicants>() )
 {
     m_Player = std::make_unique<cPlayer>( create_traits_collection() );
     m_ImageLookup->load_file_name_matchers(DirPath() << "Resources" << "Data" << "ImageFiles.xml");
@@ -278,6 +280,11 @@ fear::cFear& IGame::fear()
 factions::cTownEvents& IGame::town_events()
 {
     return *m_TownEvents;
+}
+
+applicants::cApplicants& IGame::applicants()
+{
+    return *m_Applicants;
 }
 
 int IGame::get_skill_cap(SKILLS target, const ICharacter& character) const {
