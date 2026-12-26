@@ -18,6 +18,7 @@
 */
 
 #include "ClinicJobs.h"
+#include "cClinic.h"
 #include "character/sGirl.h"
 #include "character/cCustomers.h"
 #include "character/predicates.h"
@@ -212,11 +213,13 @@ void NurseJob::JobProcessing(sGirl& girl, cGirlShift& shift) const {
     if (girl.is_unpaid())
     {
         shift.data().Performance *= 0.9;
-        patients += (int)(shift.performance() / 5);        // `J` 1 patient per 5 point of performance
     }
-    else
+    // `J` 1 patient per 5 point of performance, as long as there are any: only so many townsfolk come in a shift
+    const int wanted = (int)(shift.performance() / 5);
+    auto* clinic = dynamic_cast<sClinic*>(&shift.building());
+    patients += clinic ? clinic->take_patients(wanted, shift.is_night_shift()) : wanted;
+    if (!girl.is_unpaid())
     {
-        patients += (int)(shift.performance() / 5);        // `J` 1 patient per 5 point of performance
         shift.data().Wages += patients * 2;                // `J` pay her 2 for each patient you send to her
     }
 

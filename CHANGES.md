@@ -5,6 +5,127 @@ Velvet Crown builds are converted when they are loaded.
 
 Implemented by Whoremaster (PRs #1-#5).
 
+## The moneylender wants his interest, not his gold back
+Martin's rule of 26 December. It replaces the 12 weekly installments and the steps after a missed one.
+
+* **A debt has no term.** The moneylender takes 4% interest a week and is content. The player repays when he likes.
+  Interest that he cannot pay is added to the debt; there is no penalty any more.
+* **Up to 10 000 gold (`DEBT_LIMIT`) nothing happens,** however long the debt lasts. Above it the moneylender takes a
+  step each week: a reminder, a second one, the collector, the last chance, the assassin. The steps end as soon as the
+  debt is down to 10 000. The collector takes only what is above the limit.
+* **He lends at most 10 000 gold** (still four times the weekly income, at least 2 000), so a loan alone cannot put the
+  player above the limit.
+* **The player knows it before:** his card in town and his answer to a loan name the limit; from 7 500 gold
+  (`DEBT_WARNING`) a warning comes and the office shows it under "Needs your attention"; the first reminder lists the
+  steps that follow.
+* **Old saves:** what was overdue is a part of the debt, and the steps start anew.
+
+40 games of 104 weeks each, with the same seeds:
+
+| player | killed: 12 installments | killed: interest only | first killed in week: before | after |
+|---|---|---|---|---|
+| lawful, no slaves | 15 of 40 | 12 of 40 | 23 | 37 |
+| careful | 4 of 40 | 2 of 40 | 31 | 49 |
+
+## The bugs of the independent analysis
+The analysis of 25 December listed 40 bugs in its part 5. The section below fixed B1 to B7 and B36; these are the rest.
+
+* **Diseases** (B8, B20, B30). A matron cures a sick girl only with the cure in stock; without it the disease does its
+  harm, where before a matron on duty stopped it for free. A dancer, whom nobody touches, catches nothing, and
+  protection counts for the healthiest girls too (they had a chance of 1% whatever they did). The report of a cure no
+  longer shows the picture of a death.
+* **Milking leaves contraception alone** (B9). The job switched it off for good. The code for a farm manager who makes
+  her cows pregnant could never run and is removed.
+* **The dungeon** (B10, B24). A body that is taken away no longer costs the next prisoner her week. Oral sex
+  there teaches oral sex.
+* **Objectives** (B11, B15, B16, B17). A reward of items gives items and says so (it also gave gold and spoke only of
+  that). A slave girl is a slave. Girls taken by force count for "Kidnap girls". "Launch a successful attack" can come.
+* **"Nothing" is no punishment** (B12). It gave the obedience of a punishment and wiped the refusals.
+* **A save keeps the shop and the last week** (B13, B14): the shelves, the accounts, the reports and the news. Loading
+  a game again brings no other items, and the office shows the last week. Older saves load as before.
+* **Caught stealing** (B18). The gang takes the gold back for the house and she fears you a little more.
+* **Auto Buy of potions** (B19) can be switched on with an empty stock, says what it costs, and the bigger stock that a
+  matron orders is paid for.
+* **Items the code did not find** (B21, B33): Vira Blood, Fishnet Stockings, Gold Pendant, Miko Outfit, Plugsuit and
+  Art Easel. A test checks that every item the code asks for exists.
+* **No notes of the developers** (B22), and the "Debug" reports only with cheats on.
+* **A missing picture leaves its place empty** (B23) instead of closing the screen.
+* **Tattoos** (B25) are not paid when there is no room for them.
+* **Smaller ones** (B26 to B29, B31, B32, B34, B35, B37 to B40): her best skill is her best; day and night; the night
+  shift works with the night's singer and barmaid; a fight in therapy costs the day's progress; an injury that makes her
+  less Tough takes the trait; the test characters are gone; girls cook in their free time; the school shows Charisma
+  instead of a second Beauty; the house names its torturer; the farm's marketer sells as much as her skill allows
+  (all of it at a performance of 200); typos; and Enter on a rival's card does not declare war, the key 1 does.
+
+Left: nine kinds of free time without any text (B34: picnic, quest, casino and others). They are missing content.
+
+### Measured
+20 games each; "before" is the state of the section below.
+
+| player | week 26: before | after | week 52: before | after | week 104: before | after | killed over a debt: before | after |
+|---|---|---|---|---|---|---|---|---|
+| careful | 4 910 | 2 810 | 35 600 | 24 000 | 378 000 | 378 000 | 1 of 20 | 3 of 20 |
+| lawful, no slaves | 458 | 46 | 2 720 | 1 560 | 40 600 | 20 900 | 6 of 20 | 7 of 20 |
+| few good girls | 9 310 | 9 590 | 98 600 | 98 100 | 447 000 | 403 000 | 0 of 20 | 0 of 20 |
+| many cheap girls | 7 810 | 3 840 | 184 000 | 110 000 | 1 090 000 | 884 000 | 0 of 20 | 0 of 20 |
+| gangs | 19 700 | 13 400 | 158 000 | 197 000 | 683 000 | 780 000 | 0 of 20 | 0 of 20 |
+| cruel | 9 750 | 8 480 | 269 000 | 368 000 | 1 420 000 | 1 580 000 | 0 of 20 | 0 of 20 |
+| for profit, no heists | 10 200 | 11 900 | 244 000 | 267 000 | 1 330 000 | 1 380 000 | 0 of 20 | 0 of 20 |
+| for profit | 19 400 | 16 400 | 481 000 | 348 000 | 2 150 000 | 2 010 000 | 0 of 20 | 0 of 20 |
+
+Diseases that cost something make the first year a little harder.
+
+## The best proposals of the independent analysis
+The analysis of 25 December ended with the ten proposals that give the most for their work. Martin asked for the best
+of them on 26 December. Eight of the ten are here, and N9 (the casino) from outside the ten. Two are left in `TODO.md`:
+N8, the game says what a building lacks, and N13, costs that grow with the size of the business, which changes an
+earlier decision and waits for his word.
+
+* **Everyone is an adult** (N1). Texts that spoke of boys, kids and the like now speak of men, women and beggars, and
+  the one girl template with an age under 18 starts at 18. Two tests watch the ages and the phrases in the data.
+* **Continue loads the newest save** (N2), the player's own or the automatic one, and the main menu says which one it
+  is. A new game does not take the file of an older game with the same name.
+* **A save is checked** (N2). It is written to a file beside the old one and replaces it only when it is whole; if
+  that fails the game says "The game was NOT saved". Before, a full disk could destroy the last good save.
+* **Items keep their word** (N3). The `Chance` of an effect was never read, so every philtre did everything it could.
+  It is rolled now for items that are used up. An item that ends a pregnancy makes a girl who is not
+  pregnant sick, as its text says.
+* **An escort's skill decides the date** (N4). Preparing for the date uses her skills, and a better date pays more.
+* **A bath and a swim do not kill** (N6). A tired girl could die in her free time; now she is hurt at worst.
+* **A debt has a consequence** (N14). This changes a rule: gold below zero used to cost nothing. In the first 8 weeks
+  of a game (`SHORTFALL_GRACE_WEEKS`) the town waits. After them the moneylender pays what is missing and wants
+  interest for it, see the next section. He collects after the week's income is in; before, a player with no gold
+  missed a payment that the same week had earned.
+* **The clinic has a limited number of patients** (N7): a third of the guests its district can send, 15 more for each
+  doctor up to four, and some for fame. More nurses share the same patients. The building's report says how many came.
+* **The support jobs of the casino earn** (N9). Cooks, waitresses, pianists, singers, entertainers and strippers bring
+  in gold through the tables they serve, up to three tables (`MAX_TABLES`); without dealers they bring nothing.
+* **Fewer messages** (N10). What happens during the week is gathered under "News of the week" in the summary instead of
+  one box after another. A talk with a girl shows what it changed ("Obedience +3"). Girls sent to rest because they are
+  exhausted are one line per building.
+
+### Measured
+Simulated players, 20 games each of 104 weeks, median gold; "need attention" is the median number of such entries
+a week from week 50.
+
+| player | week 26: before | after | week 52: before | after | week 104: before | after | killed over a debt | need attention: before | after |
+|---|---|---|---|---|---|---|---|---|---|
+| does nothing | 3 500 | 3 500 | 3 000 | 3 000 | 2 000 | 2 000 | 0 | 0 | 0 |
+| careful | 5 240 | 4 910 | 28 300 | 35 600 | 408 000 | 378 000 | 1 of 20 | 7 | 3 |
+| lawful, no slaves | 407 | 458 | 2 870 | 2 720 | 15 000 | 40 600 | 6 of 20 | 6 | 2.5 |
+| few good girls | 8 480 | 9 310 | 74 800 | 98 600 | 386 000 | 447 000 | 0 | 4 | 1 |
+| many cheap girls | 6 650 | 7 810 | 130 000 | 184 000 | 812 000 | 1 090 000 | 0 | 15 | 5 |
+| gangs | 11 600 | 19 700 | 151 000 | 158 000 | 734 000 | 683 000 | 0 | 15 | 8 |
+| cruel | 11 100 | 9 750 | 277 000 | 269 000 | 1 380 000 | 1 420 000 | 0 | 15 | 8 |
+| for profit, no heists | 9 070 | 10 200 | 243 000 | 244 000 | 1 190 000 | 1 330 000 | 0 | 15 | 7 |
+| for profit | 14 900 | 19 400 | 324 000 | 481 000 | 1 970 000 | 2 150 000 | 0 | 28 | 12 |
+
+The lawful player of the simulation never cuts its spending when it is in debt, which is what kills it. The player for
+profit is still very rich in the second year; that is what the tenth proposal is about.
+
+A casino with three dealers, seven support jobs and a manager earns 2 226 a week (372 before). Eight nurses without a
+doctor earn 48 each (594 before), one alone 496 (658).
+
 ## Three bugs the study of the rivals' girls found
 The study of 25 December listed seven bugs (its part 8). Three went with the new rules (the share set to nothing for
 an offer, the offer that cost nothing when refused, the rival in retreat that sold at war). These three are fixed

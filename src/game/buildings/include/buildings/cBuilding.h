@@ -305,6 +305,8 @@ private:
     unsigned m_Equipment = 0;
     establishment::ERooms m_RoomsStandard = establishment::ERooms::PLAIN;
     std::string m_Lot;
+    /// who was sent to rest this week (Auto Rest Girls, or the matron), for the report of the building
+    std::vector<std::string> m_SentToRest;
     int  m_AutoRestStart = 75;
     int  m_AutoRestEnd   = 50;
 

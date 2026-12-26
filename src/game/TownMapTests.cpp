@@ -785,9 +785,12 @@ TEST_CASE("stage 3a: rivals run brothels on the brothel street") {
         CHECK(fact("Gangs") == "5 \u00B7 3 guard the house");
         CHECK(card.description.find("storms the house once only its garrison is left") != std::string::npos);
     }
-    SUBCASE("Enter declares the war, and a truce for a ransom ends it") {
+    SUBCASE("1 declares the war, Enter alone does not, and a truce for a ransom ends it") {
         open("brothel_3");
+        CHECK(info("brothel_3").actions[0].key == "1");
         ui.press(SDLK_RETURN);
+        CHECK_FALSE(rival.at_war());
+        ui.press(SDLK_1);
         CHECK(rival.at_war());
         CHECK(g_Game->rivals().enemy() == &rival);
         CHECK(info("brothel_3").status == "At war with you: " + rival.m_Name);
@@ -1174,8 +1177,9 @@ TEST_CASE("the moneylender is a card on the map: savings and loans without leavi
     CHECK(g_Game->moneylender().Debt == 2000);
     CHECK(g_Game->gold().ival() == 3200);
     info = &ui.map().info(ui.lot("bank"));
-    CHECK(fact(*info, "You owe") == "2,000 gold");
-    CHECK(fact(*info, "Payments") == "Paid on time");
+    CHECK(fact(*info, "You owe") == "2,000 / 10,000");
+    CHECK(fact(*info, "Interest due") == "80 this week");
+    CHECK(fact(*info, "Moneylender") == "He is content");
     CHECK(info->status == "You owe 2,000 gold");
     CHECK_FALSE(enabled(*info, "Borrow\u2026"));
     CHECK(enabled(*info, "Repay\u2026"));

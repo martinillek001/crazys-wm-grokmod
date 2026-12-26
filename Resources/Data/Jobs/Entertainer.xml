@@ -1,7 +1,7 @@
 <!DOCTYPE Job SYSTEM "job.dtd">
 <Job ShortName="Entn" Title="Entertainer">
     <Description>
-        She will provide entertainment to the customers.
+        She will provide entertainment to the customers. With a dealer on duty she keeps the players at the gambling tables longer, which brings the casino more the better she is (one of a kind is enough).
     </Description>
 
     <Config DefaultImage="Bunny">

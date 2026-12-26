@@ -199,7 +199,7 @@ void cScreenPlayerOffice::process()
 std::vector<long long> cScreenPlayerOffice::signature() const
 {
     return {(long long)g_Game->get_weeks_played(), g_Game->gold().ival(), g_Game->GetBankMoney(),
-            g_Game->moneylender().Overdue + g_Game->moneylender().Debt,
+            g_Game->moneylender().Debt,
             g_Game->debt_book().total(),
             g_Game->GetTalkCount(), (long long)(std::intptr_t)window_manager().GetActiveBuilding(),
             g_Game->buildings().num_buildings(), get_total_player_girls(), g_Game->gang_manager().GetNumGangs(),
@@ -482,13 +482,13 @@ std::vector<sOfficeAlert> cScreenPlayerOffice::build_alerts()
     // debt
     const long long gold = g_Game->gold().ival();
     const sMoneylender& lender = g_Game->moneylender();
-    if (lender.Missed > 0) {
+    if (lender.Step > 0 || lender.Debt >= moneylender::DEBT_WARNING) {
         // stage 2c: the moneylender's steps, the last one is the assassin
-        static const char* steps[] = {"", "The moneylender sent a reminder", "The moneylender's collector came",
+        static const char* steps[] = {"Your debt is near the moneylender's limit", "The moneylender sent a reminder",
+                                      "The moneylender sent a second reminder", "The moneylender's collector came",
                                       "The moneylender's last chance"};
-        add(EOfficeTone::DANGER, "coins", steps[std::min(lender.Missed, 3)],
-            "You owe " + with_thousands(lender.Overdue + lender.Debt) + DOT + with_thousands(lender.due()) +
-            " due this week",
+        add(lender.Step > 0 ? EOfficeTone::DANGER : EOfficeTone::WARNING, "coins", steps[std::min(lender.Step, 4)],
+            "You owe " + with_thousands(lender.Debt) + DOT + "at most " + with_thousands(moneylender::DEBT_LIMIT),
             {action("Moneylender", "b-bank", "Repay him, or give him slaves or an empty building.",
                     []() { open_town_place("bank"); })});
     } else if (gold < 0) {
@@ -822,12 +822,10 @@ sOfficeCard cScreenPlayerOffice::player_card()
         // stage 2c: the loan from the moneylender
         const sMoneylender& lender = g_Game->moneylender();
         if (lender.owes()) {
-            std::string why = "You pay " + with_thousands(lender.due()) + " gold at the end of this week.";
-            if (lender.Missed > 0) {
-                why += " You have missed " + plural(lender.Missed, "payment", "payments") + ": after four, his "
-                       "assassin comes.";
-            }
-            card.lines.push_back(line("Debt", with_thousands(lender.Overdue + lender.Debt), kit_color::LOSS,
+            std::string why = "You pay " + with_thousands(lender.interest()) + " gold of interest a week. Above " +
+                              with_thousands(moneylender::DEBT_LIMIT) + " he sends reminders, then his collector, then "
+                              "an assassin.";
+            card.lines.push_back(line("Debt", with_thousands(lender.Debt), kit_color::LOSS,
                                       kit_color::LOSS, why));
         }
     }

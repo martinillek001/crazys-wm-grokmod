@@ -257,6 +257,8 @@ EventRating studio_rating_default(const sGirl& g)
         for (int i = 0; i < events.GetNumEvents(); ++i) {
             const CEvent& event = events.GetMessage(i);
             const EEventType type = event.GetEvent();
+            // how a job is calculated is for developers
+            if (type == EVENT_DEBUG && !g_Game->allow_cheats()) continue;
             sPage page = make_page(event, true);
             const bool after_work = previous_type == EVENT_DAYSHIFT || previous_type == EVENT_NIGHTSHIFT ||
                                     previous_type == EVENT_NOWORK;
@@ -298,6 +300,40 @@ EventRating studio_rating_default(const sGirl& g)
             out.pages.push_back(std::move(page));
         }
         order_by_group(out);
+        return out;
+    }
+
+    /// The messages of the week as reports: those with a warning first, then the good news, then the rest.
+    sPages news_pages(const std::vector<IGame::sNews>& news) {
+        sPages out;
+        out.groups = {{"Warnings", "warning"}, {"Good news", "star"}, {"Other news", "info"}};
+        int count[3] = {0, 0, 0};
+        for (const auto& message : news) {
+            sPage page;
+            page.report.text = trimmed(message.text);
+            if (page.report.text.empty()) continue;
+            const bool warning = message.color == (int)COLOR_WARNING || message.color == (int)COLOR_ATTENTION;
+            const bool good = message.color == (int)COLOR_POSITIVE;
+            page.report.tone = warning ? EFeedTone::WARNING : good ? EFeedTone::GOOD : EFeedTone::NEUTRAL;
+            page.report.group = warning ? 0 : good ? 1 : 2;
+            page.report.label = out.groups[page.report.group].label;
+            page.report.icon = out.groups[page.report.group].icon;
+            page.image.BasicImage = EImageBaseType::PROFILE;
+            ++count[page.report.group];
+            out.pages.push_back(std::move(page));
+        }
+        order_by_group(out);
+        // only the groups that have something
+        int next = 0, renumbered[3];
+        std::vector<sFeedGroup> groups;
+        for (int i = 0; i < 3; ++i) {
+            renumbered[i] = next;
+            if (count[i] == 0) continue;
+            groups.push_back(out.groups[i]);
+            ++next;
+        }
+        for (auto& page : out.pages) page.report.group = renumbered[page.report.group];
+        out.groups = std::move(groups);
         return out;
     }
 
@@ -536,6 +572,19 @@ void cScreenTurnSummary::rebuild(bool reset)
         entry.key = make_key(6, nullptr, 0);
         sSubject subject;
         add_pages(pages_by_type(town, false), entry, subject.images, subject.fights);
+        add(std::move(entry), std::move(subject));
+    }
+
+    // the messages of the week that need no answer
+    if (!g_Game->week_news().empty()) {
+        sFeedEntry entry;
+        entry.kind = EFeedKind::TOWN;
+        entry.section = town_section;
+        entry.title = "News of the week";
+        entry.can_go = false;
+        entry.key = make_key(7, nullptr, 0);
+        sSubject subject;
+        add_pages(news_pages(g_Game->week_news()), entry, subject.images, subject.fights);
         add(std::move(entry), std::move(subject));
     }
 

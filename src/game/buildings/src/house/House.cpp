@@ -96,7 +96,7 @@ void HousePet::DoWork(cGirlShift& shift) const {
     /// TODO find a better way to handle these
     const sGirl* headonduty = random_girl_on_job(*girl.m_Building, JOB_HEADGIRL, shift.is_night_shift());
     // torturer can be in any brothel. need not be in house
-    const sGirl* tortureronduty = random_girl_on_job(g_Game->buildings(), JOB_CLEANHOUSE, shift.is_night_shift());
+    const sGirl* tortureronduty = random_girl_on_job(g_Game->buildings(), JOB_TORTURER, shift.is_night_shift());
     const sGirl* recruiteronduty = random_girl_on_job(*girl.m_Building, JOB_RECRUITER, shift.is_night_shift());
     const sGirl* bedwarmeronduty = random_girl_on_job(*girl.m_Building, JOB_PERSONALBEDWARMER, shift.is_night_shift());
     const sGirl* cleaneronduty = random_girl_on_job(*girl.m_Building, JOB_CLEANHOUSE, shift.is_night_shift());

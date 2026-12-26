@@ -62,6 +62,7 @@ void cBarCookJob::JobProcessing(sGirl& girl, cGirlShift& shift) const
 
     // enjoyed the work or not
     shift_enjoyment(shift);
+    casino::support(shift, JOB_BARCOOK);
 }
 
 
@@ -212,7 +213,7 @@ void cBarMaidJob::JobProcessing(sGirl& girl, cGirlShift& shift) const {
         }
     }
 
-    if (girl.has_item("Golden Pendant") && shift.chance(10))//zzzzz FIXME need more CRAZY
+    if (girl.has_item("Gold Pendant") && shift.chance(10))//zzzzz FIXME need more CRAZY
     {
         shift.add_literal("A patron complimented her gold necklace, you're not sure if it was an actual compliment or ");
         if (girl.breast_size() >= BreastSize::BIG_BOOBS)
@@ -340,7 +341,7 @@ void cBarWaitressJob::JobProcessing(sGirl& girl, cGirlShift& shift) const {
         shift.data().Tips += 30;
     }
 
-    if (shift.building().num_girls_on_job( JOB_BARMAID, false) >= 1 && shift.chance(25))
+    if (shift.building().num_girls_on_job(JOB_BARMAID, shift.is_night_shift()) >= 1 && shift.chance(25))
     {
         if (shift.performance() < 125)
         {
@@ -421,6 +422,7 @@ void cBarWaitressJob::JobProcessing(sGirl& girl, cGirlShift& shift) const {
 
     //enjoyed the work or not
     shift_enjoyment(shift);
+    casino::support(shift, JOB_WAITRESS);
 }
 
 struct cBarPianoJob : public cSimpleJob {
@@ -457,7 +459,7 @@ void cBarPianoJob::JobProcessing(sGirl& girl, cGirlShift& shift) const {
 
     shift.add_text("post-work-text");
 
-    if (shift.building().num_girls_on_job(JOB_SINGER, false) >= 1 && shift.chance(25))
+    if (shift.building().num_girls_on_job(JOB_SINGER, shift.is_night_shift()) >= 1 && shift.chance(25))
     {
         if (shift.performance() < 125)
         {
@@ -501,6 +503,7 @@ void cBarPianoJob::JobProcessing(sGirl& girl, cGirlShift& shift) const {
     {
         shift.data().Earnings = int(shift.data().Earnings * 0.9);
     }
+    casino::support(shift, JOB_PIANO);
 }
 
 
@@ -554,6 +557,7 @@ void cBarSingerJob::JobProcessing(sGirl& girl, cGirlShift& shift) const
 
     shift.building().change_fame(fame);
     shift.building().m_Happiness += happy;
+    casino::support(shift, JOB_SINGER);
 }
 
 void RegisterBarJobs(cJobManager& mgr) {

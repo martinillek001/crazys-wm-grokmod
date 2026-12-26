@@ -130,11 +130,10 @@ function DungeonInteractChoice(girl)
             else
                 return DungeonInteractChoice(girl)      -- tail call
             end
-            -- TODO what???
             girl:happiness(1)
             girl:libido(1)
             girl:spirit(-1)
-            girl:anal(1)
+            girl:oralsex(1)
         elseif choice == 5 then
             if girl:obey_check(wm.ACTIVITIES.FUCKING) then
                 girl:happiness(1)
@@ -188,11 +187,10 @@ function DungeonInteractChoice(girl)
             else
                 return DungeonInteractChoice(girl)      -- tail call
             end
-            -- TODO what???
             girl:happiness(1)
             girl:libido(1)
             girl:spirit(-1)
-            girl:anal(1)
+            girl:oralsex(1)
         elseif choice == 5 then
             wm.UpdateImage(wm.IMG.ANAL)
             Dialog("Although she tries to keep her ass closed you manage to get inside her and proceed to fuck her painfully.")

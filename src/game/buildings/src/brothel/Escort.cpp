@@ -37,6 +37,13 @@ namespace {
             return -1;
         }
     };
+
+    /// How a date went, by the points for how she prepared (-1 to 3, like her beauty and her manners), her looks, her
+    /// conversation and her traits: a girl of skill 60 has a plain date, one of 80 a good one. Below PLAIN_DATE it
+    /// goes wrong and the client does not pay.
+    constexpr int BEST_DATE = 9;
+    constexpr int GOOD_DATE = 6;
+    constexpr int PLAIN_DATE = -1;
 }
 
 void cEscortJob::JobProcessing(sGirl& girl, cGirlShift& shift) const {
@@ -188,7 +195,7 @@ void cEscortJob::JobProcessing(sGirl& girl, cGirlShift& shift) const {
 
             // telling what she is meeting and where; how prepared and when does she arrive...
             shift.add_line("regular");
-            adjust_escort(shift, std::get<int>(shift.get_variable(m_Prepare_id)));
+            adjust_escort(shift, skill_to_mod(std::get<int>(shift.get_variable(m_Prepare_id))));
 
             // beauty check
             shift.add_line("regular.beauty-check");
@@ -212,7 +219,7 @@ void cEscortJob::JobProcessing(sGirl& girl, cGirlShift& shift) const {
             {
                 ss << "\"My goodness, you didn't tell me that your lovely girlfriend was with the Royal Guards,\" states the boss as they all pass their eyes over ${name}'s Black Knight Uniform Coat. \"We must be on good behavior this evening,\" he jokes.\n";
             }
-            else if (girl.has_item("Chinese Dress") || girl.has_item("Enchanted Dress") || girl.has_item("Hime Dress") || girl.has_item("Linen Dress") || girl.has_item("Miko Dress") || girl.has_item("Bourgeoise Gown") || girl.has_item("Faerie Gown") || girl.has_item("Peasant Gown"))
+            else if (girl.has_item("Chinese Dress") || girl.has_item("Enchanted Dress") || girl.has_item("Hime Dress") || girl.has_item("Linen Dress") || girl.has_item("Miko Outfit") || girl.has_item("Bourgeoise Gown") || girl.has_item("Faerie Gown") || girl.has_item("Peasant Gown"))
             {
                 ss << "\"What a lovely dress, darling,\" the wife begins with a compliment. ${name} is happy to see that the client is pleased with her choice of attire.";
                 adjust_escort(shift, 1);
@@ -232,7 +239,7 @@ void cEscortJob::JobProcessing(sGirl& girl, cGirlShift& shift) const {
                 ss << "\"Oh, you're a dancer!\" cries the wife with pleasure, looking at ${name}'s dancer costume. \"How wonderful! I always wanted to be a dancer when I was younger. You must tell me everything about it!\"\n";
                 adjust_escort(shift, 1);
             }
-            else if (girl.has_item("Gantz Suit") || girl.has_item("Plug Suit"))
+            else if (girl.has_item("Gantz Suit") || girl.has_item("Plugsuit"))
             {
                 ss << "Nobody says anything as ${name} sits, but they are all staring speechless at the skin-tight leather/latex dress she is wearing. \"Oh my,\" whispers the boss, loosening his collar and turning red. His wife just continues staring as the client buries his face in his hands.\n";
                 adjust_escort(shift, -3);
@@ -244,10 +251,6 @@ void cEscortJob::JobProcessing(sGirl& girl, cGirlShift& shift) const {
             else if (girl.has_item("Maid Uniform"))
             {
                 ss << "\"Do you work at one of the nearby estates?\" inquires the wife, looking at ${name}'s maid shift.uniform. \"I'm so glad you were able to join us with your work schedule.\" The client is surprised, but not disappointed, with the choice of attire, and quickly invents a story about her job.\n";
-            }
-            else if (girl.has_item("Nurse Uniform"))
-            {
-                ss << "\"Oh, you must be coming straight from the hospital,\" exclaims the wife, looking over ${name}'s nurse shift.uniform. \"I'm so glad you could join us. I know how demanding those poor nurses work over there.\" The client is surprised at the choice of attire, but quickly runs with it, inventing a story about her job.\n";
             }
             else if (girl.has_item("Slave Rags"))
             {
@@ -268,21 +271,21 @@ void cEscortJob::JobProcessing(sGirl& girl, cGirlShift& shift) const {
 
             //RESULTS PHASE (POINT CHECK)
             bool group_offer = false;
-            if (get_escort(shift) >= 9)
+            if (get_escort(shift) >= BEST_DATE)
             {
                 shift.add_line("regular.best");
                 fame += 2;
                 group_offer = true;
                 cust_wealth = 2;
             }
-            else if (get_escort(shift) >= 6)
+            else if (get_escort(shift) >= GOOD_DATE)
             {
                 shift.add_line("regular.good");
                 fame += 1;
                 sex_offer = true;
                 cust_wealth = 1.5;
             }
-            else if (get_escort(shift) >= 1)
+            else if (get_escort(shift) >= PLAIN_DATE)
             {
                 shift.add_line("regular.neutral");
             }
@@ -350,7 +353,7 @@ void cEscortJob::JobProcessing(sGirl& girl, cGirlShift& shift) const {
             //COMMENER
             // telling what she is meeting and where; how prepared and when does she arrive...
             shift.add_line("commoner");
-            adjust_escort(shift, std::get<int>(shift.get_variable(m_Prepare_id)));
+            adjust_escort(shift, skill_to_mod(std::get<int>(shift.get_variable(m_Prepare_id))));
 
             // beauty check
             shift.add_line("commoner.beauty-check");
@@ -377,21 +380,21 @@ void cEscortJob::JobProcessing(sGirl& girl, cGirlShift& shift) const {
             }
 
             //RESULTS PHASE (POINT CHECK)
-            if (get_escort(shift) >= 9)
+            if (get_escort(shift) >= BEST_DATE)
             {
                 shift.add_line("commoner.best");
                 fame += 2;
                 sex_offer = true;
                 cust_wealth = 2;
             }
-            else if (get_escort(shift) >= 6)
+            else if (get_escort(shift) >= GOOD_DATE)
             {
                 shift.add_line("commoner.good");
                 fame += 1;
                 sex_offer = true;
                 cust_wealth = 1.5;
             }
-            else if (get_escort(shift) >= 1)
+            else if (get_escort(shift) >= PLAIN_DATE)
             {
                 shift.add_line("commoner.neutral");
             }
@@ -431,7 +434,7 @@ void cEscortJob::JobProcessing(sGirl& girl, cGirlShift& shift) const {
             cust_type = 1; cust_type_text = "Dead Beat";
             // telling what she is meeting and where; how prepared and when does she arrive...
             shift.add_line("deadbeat");
-            adjust_escort(shift, std::get<int>(shift.get_variable(m_Prepare_id)));
+            adjust_escort(shift, skill_to_mod(std::get<int>(shift.get_variable(m_Prepare_id))));
 
             // beauty check
             shift.add_line("deadbeat.beauty-check");
@@ -448,21 +451,21 @@ void cEscortJob::JobProcessing(sGirl& girl, cGirlShift& shift) const {
             }
 
             //RESULTS PHASE (POINT CHECK)
-            if (get_escort(shift) >= 9)
+            if (get_escort(shift) >= BEST_DATE)
             {
                 shift.add_line("deadbeat.best");
                 fame += 2;
                 sex_offer = true;
                 cust_wealth = 2;
             }
-            else if (get_escort(shift) >= 6)
+            else if (get_escort(shift) >= GOOD_DATE)
             {
                 shift.add_line("deadbeat.good");
                 fame += 1;
                 sex_offer = true;
                 cust_wealth = 1.5;
             }
-            else if (get_escort(shift) >= 1)
+            else if (get_escort(shift) >= PLAIN_DATE)
             {
                 shift.add_line("deadbeat.neutral");
             }
@@ -499,10 +502,10 @@ void cEscortJob::JobProcessing(sGirl& girl, cGirlShift& shift) const {
 
 
     // work out the pay between the house and the girl: earnings by performance (the job analysis). Fame brings better
-    // clients (deadbeat 1, commoner 1.1, regular 1.2) and a good date pays more (bad 0, neutral 1, good 1.1, best 1.2);
-    // both are small, because her performance already counts in M.
+    // clients (deadbeat 1, commoner 1.1, regular 1.2) and a good date pays more (bad 0, plain 1.2, good 1.35, best
+    // 1.5); both are small, because her performance already counts in M.
     double client_factor = 0.9 + cust_type / 10.0;
-    double date_factor = cust_wealth <= 0 ? 0.0 : 1.0 + (cust_wealth - 1.0) / 5.0;
+    double date_factor = cust_wealth <= 0 ? 0.0 : 1.2 + (cust_wealth - 1.0) * 0.3;
     shift.data().Earnings = (int)(performance_income(shift) * client_factor * date_factor);
     // stage 2a: she brings her client luck at the casino's tables. With a dealer on duty he gambles half as much again
     // as a guest alone (about 12 gold a shift for an average player, more for a richer client); a deadbeat or a date

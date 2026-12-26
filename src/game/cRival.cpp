@@ -856,6 +856,7 @@ tinyxml2::XMLElement& cRivalManager::SaveRivalsXML(tinyxml2::XMLElement& elRoot)
         elRivalManager.SetAttribute("NoDealsUntil", m_NoDealsUntil);
         elRivalManager.SetAttribute("BrokenWith", m_BrokenWith.c_str());
     }
+    m_Events.save(elRivalManager);
     auto& elRivals = PushNewElement(elRivalManager, "Rivals");
 
     for(auto& current : m_Rivals)
@@ -956,6 +957,7 @@ tinyxml2::XMLElement& cRivalManager::SaveRivalsXML(tinyxml2::XMLElement& elRoot)
 bool cRivalManager::LoadRivalsXML(const tinyxml2::XMLElement* pRivalManager)
 {
     if (pRivalManager == nullptr) return false;
+    m_Events.load(*pRivalManager);
     m_FirstGangWeek = pRivalManager->IntAttribute("FirstGangWeek", -1);
     m_NewRivals = pRivalManager->BoolAttribute("NewRivals", false);
     m_NoDealsUntil = pRivalManager->IntAttribute("NoDealsUntil", -1);

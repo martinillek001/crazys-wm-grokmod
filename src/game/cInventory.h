@@ -98,8 +98,7 @@ struct sEffect
     std::string m_Trait;
 
     // chance that the effect happens (percent)
-    // this only makes sense for consumable items, otherwise just re-equipping
-    // can change this effect.
+    // only items that are used up (food and makeup) roll for it: an item she wears must take back what it gave
     int m_Chance = 100;
 
     // end mod

@@ -1265,6 +1265,9 @@ std::string cJobManager::GetGirlAttackedString(int attacktype)
     return ss.str();
 }
 
+/// What a girl whom a gang catches stealing gets, besides losing the gold.
+constexpr int CAUGHT_STEALING_FEAR = 3;
+
 double calc_pilfering(sGirl& girl)
 {
     double factor = 0.0;
@@ -1338,9 +1341,16 @@ sPaymentData cJobManager::CalculatePay(sGirlShiftData& shift) const
     int catch_pc = g_Game->gang_manager().chance_to_catch(shift.girl());            // work out the % chance that the girl gets caught
     if (!g_Dice.percent(catch_pc)) return retval;                    // if they don't catch her, we're done
 
-    // OK: she got caught. Tell the player
-    std::stringstream gmess; gmess << "Your Goons spotted " << shift.girl().FullName() << " taking more gold then she reported.";
-    gang->AddMessage(gmess.str());
+    // OK: she got caught. The gang takes the gold back for the house, and she learns that she is watched
+    shift.girl().m_Money -= stolen;
+    shift.shift().Finance().brothel_work(stolen);
+    retval.PlayerGets += stolen;
+    shift.girl().pcfear(CAUGHT_STEALING_FEAR);
+    const std::string gold = std::to_string(stolen) + " gold";
+    gang->AddMessage("Your men caught " + shift.girl().FullName() + " keeping more gold than she reported. They took the " +
+                     gold + " back.");
+    shift.girl().AddMessage("${name} kept " + gold + " for herself, but " + gang->name() + " caught her and took it back. "
+                            "She is more afraid of you now.", EImageBaseType::PROFILE, EVENT_WARNING);
     return retval;
 }
 

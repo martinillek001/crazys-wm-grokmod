@@ -146,7 +146,6 @@ void cScreenBuildingSetup::init(bool back)
     if (antipregused < 0) antipregused = 0;
     ss.str("");    ss << "In stock: " << antipregnum << "\nUsed last week: " << antipregused;
     EditTextItem(ss.str(), m_AvailablePotions_id);
-    DisableWidget(m_AutoBuyPotionToggle_id, antipregnum < 1);
 
     update_rooms_widgets();
     update_class_widgets();

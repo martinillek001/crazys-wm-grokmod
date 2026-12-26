@@ -1,7 +1,7 @@
 <!DOCTYPE Job SYSTEM "job.dtd">
 <Job ShortName="Nurs" Title="Nurse">
     <Description>
-        Will help the doctor and heal sick people.
+        Will help the doctor and heal sick people. Only so many townsfolk come in a shift: more with each doctor on duty (up to 4) and with famous doctors and nurses.
     </Description>
 
     <Config DefaultImage="Nurse" Shift="full" Phase="Produce">

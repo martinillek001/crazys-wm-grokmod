@@ -424,6 +424,7 @@ bool sGirl::LoadGirlXML(const tinyxml2::XMLElement* pGirl)
     // load the amount of days they are unhappy in a row
     pGirl->QueryIntAttribute("DaysUnhappy", &tempInt); m_DaysUnhappy = tempInt; tempInt = 0;
     m_ObedienceTracker.load(*pGirl);
+    m_Events.load(*pGirl);
 
     // loading the image path
     m_ImageFolder = GetStringAttribute(*pGirl, "ImagePath");
@@ -617,6 +618,7 @@ tinyxml2::XMLElement& sGirl::SaveGirlXML(tinyxml2::XMLElement& elRoot)
     }
 
     elGirl.SetAttribute("ImagePath", GetImageFolder().c_str());
+    m_Events.save(elGirl);
 
     // Save partial trait status
     auto& part_trait_el = PushNewElement(elGirl, "TraitProgress");

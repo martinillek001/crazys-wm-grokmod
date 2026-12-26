@@ -244,7 +244,9 @@ void cBuilding::apply_auto_rest() {
         case auto_rest::EResult::SENT_TO_REST:
             ss << "${name} is exhausted (tiredness " << girl.tiredness() << "%), so she gets free time until she has rested"
                << " (Auto Rest Girls). Day job: " << job_name(old_day) << ", night job: " << job_name(old_night) << ".";
-            girl.AddMessage(ss.str(), EImageBaseType::PROFILE, EVENT_WARNING);
+            // it is taken care of: no warning, and one line for the whole building at the end of the week
+            girl.AddMessage(ss.str(), EImageBaseType::PROFILE, EVENT_SUMMARY);
+            m_SentToRest.push_back(girl.FullName());
             break;
         case auto_rest::EResult::BACK_TO_WORK:
             if (m_AutoRestGirls)
@@ -276,6 +278,12 @@ void cBuilding::EndShift(bool Day0Night1)
     });
     // tiredness changed during the shift; check again so that the jobs shown match it
     apply_auto_rest();
+    if (Day0Night1 && !m_SentToRest.empty()) {
+        std::string names;
+        for (const auto& name : m_SentToRest) names += (names.empty() ? "" : ", ") + name;
+        AddMessage("Exhausted, so they have free time until they are rested: " + names + ".", EVENT_BUILDING);
+        m_SentToRest.clear();
+    }
 }
 
 void cBuilding::GirlEndShift(sGirl& girl, bool is_night) {
@@ -375,7 +383,9 @@ void cBuilding::GirlEndShift(sGirl& girl, bool is_night) {
                 else if (t > 80)        ss << "tiredness.\n";
                 else if (h < 40)        ss << "low health.\n";
                 else /*       */        ss << "girl state.\n";
-                sum = EVENT_WARNING;
+                // the matron has seen to it: only bad health still needs the player
+                if (h < 40) sum = EVENT_WARNING;
+                m_SentToRest.push_back(girl.FullName());
             }
             else    // the girl has already been taken off duty by the matron
             {
@@ -599,12 +609,22 @@ void cBuilding::load_xml(const tinyxml2::XMLElement& root)
 {
     load_settings_xml(root);
     load_girls_xml(root);
+    // what the building did last week, for the office and the week summary
+    if (const auto* week = root.FirstChildElement("LastWeek")) {
+        m_Finance.loadGoldXML(week->FirstChildElement("Gold"));
+        m_TotalCustomers = week->IntAttribute("Customers", 0);
+        m_Events.load(*week);
+    }
 }
 
 void cBuilding::save_xml(tinyxml2::XMLElement& root) const
 {
     save_settings_xml(root);
     save_girls_xml(root);
+    auto& week = PushNewElement(root, "LastWeek");
+    m_Finance.saveGoldXML(week);
+    week.SetAttribute("Customers", m_TotalCustomers);
+    m_Events.save(week);
 }
 
 sGirl* cBuilding::get_girl(int index)
@@ -992,9 +1012,9 @@ void cBuilding::do_daily_items(sGirl& girl)
     if (girl.has_item("Rainbow Underwear"))
     {
     }
-    if (girl.has_item("Fishnet Stocking"))
+    if (girl.has_item("Fishnet Stockings"))
     {
-        ss << girlName << " went around wearing her Fishnet Stockings today making her look sexier even if it did make her feel a litte trashy.\n \n";
+        ss << girlName << " went around wearing her Fishnet Stockings today making her look sexier even if it did make her feel a little trashy.\n \n";
     }
 
 

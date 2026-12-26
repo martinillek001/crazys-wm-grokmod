@@ -248,8 +248,8 @@ bool cMissionKidnap::kidnap(sGang& gang, std::stringstream& ss, std::shared_ptr<
         captured = true;
         if (g_Game->get_objective() && g_Game->get_objective()->m_Objective == OBJECTIVE_KIDNAPXGIRLS)
         {
-            g_Game->get_objective()->m_SoFar++;                        // `J` Added to make Charisma Kidnapping count
-            if (g_Dice.percent(g_Game->get_objective()->m_Target * 10))    // but possibly reduce the reward to gold only
+            // `J` Charisma Kidnapping counts too, but possibly reduces the reward to gold only
+            if (g_Dice.percent(g_Game->get_objective()->m_Target * 10))
                 g_Game->get_objective()->m_Reward = REWARD_GOLD;
         }
     }
@@ -284,6 +284,9 @@ bool cMissionKidnap::kidnap(sGang& gang, std::stringstream& ss, std::shared_ptr<
 
     if (captured)
     {
+        // every girl counts for the objective, however she was brought in
+        if (g_Game->get_objective() && g_Game->get_objective()->m_Objective == OBJECTIVE_KIDNAPXGIRLS)
+            g_Game->get_objective()->m_SoFar++;
         // stage 2c: a girl taken by force is missed; one talked into working for you is not. Stage 3b: and she
         // remembers it
         if (dungeonreason == DUNGEON_GIRLKIDNAPPED) law::kidnapped(*girl);
@@ -1000,7 +1003,7 @@ bool cMissionPettyTheft::execute_mission(sGang& gang, std::stringstream& ss)
     long gold = 0;
     long goldbase = 1;
 
-    if (difficulty <= 0)    { who = "kids";                    fightbackchance = 50;    goldbase += 20;        difficulty = 0; }
+    if (difficulty <= 0)    { who = "beggars";                 fightbackchance = 50;    goldbase += 20;        difficulty = 0; }
     if (difficulty == 1)    { who = "little old ladies";    fightbackchance = 40;    goldbase += 40; }
     if (difficulty == 2)    { who = "noble men and women";    fightbackchance = 30;    goldbase += 60; }
     if (difficulty == 3)    { who = "small stalls";            fightbackchance = 50;    goldbase += 80; }
@@ -1281,7 +1284,7 @@ bool cMissionService::execute_mission(sGang& gang, std::stringstream& ss)
         int addnum = std::max(1, g_Dice.bell(-2, 4));
         if (addnum + gang.m_Num > sGang::max_members()) addnum = sGang::max_members() - gang.m_Num;
         ss << "\n \n";
-        /* */if (addnum <= 1)    { addnum = 1;    ss << "A local boy"; }
+        /* */if (addnum <= 1)    { addnum = 1;    ss << "A local man"; }
         else if (addnum == 2)    { ss << "Two locals"; }
         else /*            */    { ss << "Some locals"; }
         ss << " decided to join your gang to help out their community.";

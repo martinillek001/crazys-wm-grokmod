@@ -302,24 +302,19 @@ void sBrothel::OnEndWeek() {
         bool stocked = m_KeepPotionsStocked;
         bool matron = num_girls_on_job(m_MatronJob, false) >= 1;
         bool skip = false;    // to allow easy skipping of unneeded lines
-        bool error = false;    // in case there is an error this makes for easier debugging
 
         // first line: previous stock
         if (stocked && num > 0)        ss << "You keep a regular stock of " << num << " Anti-Pregnancy potions in this brothel.\n \n";
+        else if (stocked)            ss << "You have no stock of Anti-Pregnancy potions in this brothel, so each one was bought when it was needed.\n \n";
         else if (num + used > 0)    ss << "You " << (used > 0 ? "had" : "have") << " a stock of " << (num + used) << " Anti-Pregnancy potions in this brothel.\n \n";
         else { skip = true;            ss << "You have no Anti-Pregnancy potions in this brothel."; }
 
         // second line: number used
         /* */if (skip){}    // skip the rest of the lines
         else if (used == 0)            { skip = true;    ss << "None were used.\n \n"; }
-        else if (num == 0)            { skip = true;    ss << "All have been used.\n \n"; }
+        else if (num == 0 && !stocked)    { skip = true;    ss << "All have been used.\n \n"; }
         else if (used > 0 && stocked)                ss << used << " were " << (used > num ? "needed" : "used") << " this week.\n \n";
         else if (used > 0 && num > 0 && !stocked)    ss << used << " were used this week leaving " << num << " in stock.\n \n";
-        else
-        {    // `J` put this in just in case I missed something
-            ss << "error code::  BAP02|" << m_AntiPregPotions << "|" << m_AntiPregUsed << "|" << m_KeepPotionsStocked << "  :: Please report it to pinkpetal.org so it can be fixed";
-            error = true;
-        }
 
         // third line: budget
         if (!skip && stocked)
@@ -343,12 +338,12 @@ void sBrothel::OnEndWeek() {
             {
                 int newnum = (((used / 10) + 1) * 10) + 10;
 
+                // the bigger stock is bought like any other
+                const int price = g_Game->tariff().anti_preg_price(newnum - num);
+                g_Game->gold().consumable_cost(price, true);
                 AddAntiPreg(newnum - num);
-                ss << "\n \nThe Matron of this brothel has increased the quantity of Anti-Pregnancy potions for further orders to " << m_AntiPregPotions << ".";
+                ss << "\n \nThe Matron of this brothel has increased the quantity of Anti-Pregnancy potions for further orders to " << m_AntiPregPotions << ", for " << price << " gold.";
             }
-        }
-        if (error) {
-            g_LogFile.log(ELogLevel::ERROR, ss.str());
         }
         AddMessage(ss.str());
     }

@@ -67,12 +67,14 @@ tinyxml2::XMLElement& sGang::SaveGangXML(tinyxml2::XMLElement& elRoot)
         elGang.SetAttribute("TargetName", m_TargetName.c_str());
     }
     if (m_SearchWeeks > 0) elGang.SetAttribute("SearchWeeks", m_SearchWeeks);
+    m_Events.save(elGang);
     return elGang;
 }
 
 bool sGang::LoadGangXML(const tinyxml2::XMLElement& element)
 {
     if (element.Attribute("Name")) m_Name = element.Attribute("Name");
+    m_Events.load(element);
     element.QueryIntAttribute("Num", &m_Num);
     LoadSkillsXML(element.FirstChildElement("Skills"), m_Skills);
     LoadStatsXML(element.FirstChildElement("Stats"), m_Stats);

@@ -22,6 +22,8 @@
 #include "cEvents.h"
 #include "interface/constants.h"
 #include "CLog.h"
+#include "xml/util.h"
+#include <tinyxml2.h>
 
 
 std::string CEvent::TitleText() const
@@ -113,6 +115,56 @@ bool CEvent::IsWarning() const
     return m_Event == EVENT_WARNING || m_Event == EVENT_NOWORK;
 }
 
+
+void cEvents::save(tinyxml2::XMLElement& parent) const
+{
+    if (events.empty()) return;
+    auto& root = PushNewElement(parent, "Reports");
+    for (const auto& event : events) {
+        // what only a developer reads is not worth the space
+        if (event.GetEvent() == EVENT_DEBUG) continue;
+        auto& el = PushNewElement(root, "Report");
+        const sImageSpec& image = event.GetImage();
+        el.SetAttribute("Type", static_cast<int>(event.GetEvent()));
+        el.SetAttribute("Image", static_cast<int>(image.BasicImage));
+        el.SetAttribute("Participants", static_cast<int>(image.Participants));
+        el.SetAttribute("Pregnant", static_cast<int>(image.IsPregnant));
+        el.SetAttribute("Futa", static_cast<int>(image.IsFuta));
+        el.SetAttribute("Tied", static_cast<int>(image.IsTied));
+        el.SetAttribute("Text", event.GetMessage().c_str());
+        if (auto report = event.GetReport()) {
+            for (const auto& round : report->rounds) PushNewElement(el, "Round").SetAttribute("Text", round.c_str());
+        }
+    }
+}
+
+void cEvents::load(const tinyxml2::XMLElement& parent)
+{
+    Clear();
+    const auto* root = parent.FirstChildElement("Reports");
+    if (!root) return;
+    auto tri = [](const tinyxml2::XMLElement& el, const char* name) {
+        const int value = el.IntAttribute(name, static_cast<int>(ETriValue::Maybe));
+        return value < 0 || value > static_cast<int>(ETriValue::No) ? ETriValue::Maybe : static_cast<ETriValue>(value);
+    };
+    for (const auto* el = root->FirstChildElement("Report"); el; el = el->NextSiblingElement("Report")) {
+        const char* text = el->Attribute("Text");
+        if (!text) continue;
+        int image = el->IntAttribute("Image", static_cast<int>(EImageBaseType::PROFILE));
+        if (image < 0 || image >= static_cast<int>(EImageBaseType::NUM_TYPES)) image = static_cast<int>(EImageBaseType::PROFILE);
+        int parts = el->IntAttribute("Participants", static_cast<int>(ESexParticipants::ANY));
+        if (parts < 0 || parts >= static_cast<int>(ESexParticipants::COUNT)) parts = static_cast<int>(ESexParticipants::ANY);
+        std::shared_ptr<CombatReport> report;
+        for (const auto* round = el->FirstChildElement("Round"); round; round = round->NextSiblingElement("Round")) {
+            if (!report) report = std::make_shared<CombatReport>();
+            if (const char* line = round->Attribute("Text")) report->rounds.emplace_back(line);
+        }
+        events.emplace_back(static_cast<EEventType>(el->IntAttribute("Type", EVENT_SUMMARY)),
+                            sImageSpec{static_cast<EImageBaseType>(image), static_cast<ESexParticipants>(parts),
+                                       tri(*el, "Pregnant"), tri(*el, "Futa"), tri(*el, "Tied")},
+                            text, std::move(report));
+    }
+}
 
 void cEvents::Clear()
 {

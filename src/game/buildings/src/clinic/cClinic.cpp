@@ -20,6 +20,7 @@
 #include <sstream>
 #include "cClinic.h"
 #include "cGangs.h"
+#include "Districts.h"
 #include "IGame.h"
 #include "jobs/cJobManager.h"
 #include "utils/algorithms.hpp"
@@ -124,7 +125,46 @@ sClinic::~sClinic()    = default;
      });
 */
 
+int sClinic::patients_per_shift(bool is_night) const {
+    int staff = 0, fame = 0, doctors = 0;
+    girls().visit([&](const sGirl& girl) {
+        const JOBS job = girl.get_job(is_night);
+        if (job != JOB_DOCTOR && job != JOB_NURSE) return;
+        ++staff;
+        fame += girl.fame();
+        doctors += job == JOB_DOCTOR;
+    });
+    if (staff > 0) fame /= staff;
+    return districts::guests_limit(districts::home_of(lot())) / 3 +
+           PATIENTS_PER_DOCTOR * std::min(doctors, MAX_DOCTORS) + fame / 5;
+}
+
+int sClinic::take_patients(int wanted, bool is_night) {
+    if (m_PatientsLeft < 0) m_PatientsLeft = patients_per_shift(is_night);
+    const int taken = std::max(0, std::min(wanted, m_PatientsLeft));
+    m_PatientsLeft -= taken;
+    m_PatientsMissing += std::max(0, wanted) - taken;
+    return taken;
+}
+
 void sClinic::OnEndShift(bool is_night) {
+    if (m_PatientsLeft >= 0) {
+        const int came = patients_per_shift(is_night);
+        std::string text = std::to_string(came) + " townsfolk came to your nurses";
+        if (m_PatientsMissing > 0) {
+            text += ", and they had time for " + std::to_string(m_PatientsMissing) + " more. More come with ";
+            if (num_girls_on_job(JOB_DOCTOR, is_night) < MAX_DOCTORS) text += "another doctor on duty and with ";
+            text += "famous doctors and nurses; another nurse would have nothing to do.";
+        } else if (m_PatientsLeft > 0) {
+            text += "; " + std::to_string(m_PatientsLeft) + " of them left untreated, because the nurses had no time.";
+        } else {
+            text += ".";
+        }
+        AddMessage(text, EEventType::EVENT_BUILDING);
+    }
+    m_PatientsLeft = -1;
+    m_PatientsMissing = 0;
+
     int total_doctor_actions = shift().GetInteractionConsumed(DoctorInteractionId);
     int possible_doctor_actions = shift().GetInteractionProvided(DoctorInteractionId);
 

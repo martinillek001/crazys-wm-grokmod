@@ -457,6 +457,18 @@ void cDungeon::Update()
     /*********************************
     *    DO ALL DUNGEON GIRLS
     *********************************/
+    // the bodies of last week go first: taking one out inside the loop below made it skip the next prisoner
+    std::vector<sGirl*> bodies;
+    for (auto& current : m_Girls) {
+        if (current.m_Girl && current.m_Girl->is_dead() && current.m_Reason == DUNGEON_DEAD)
+            bodies.push_back(current.m_Girl.get());
+    }
+    for (sGirl* body : bodies) {
+        g_Game->push_message(body->FullName() + "'s body has been removed from the dungeon since she was dead.",
+                             COLOR_WARNING);
+        RemoveGirl(body);
+    }
+
     for(auto& current : m_Girls)
     {
         sGirl* girl = current.m_Girl.get();
@@ -472,22 +484,9 @@ void cDungeon::Update()
         // Check for dead girls
         if (girl->is_dead())
         {
-            // remove dead bodies from last week
-            if (current.m_Reason == DUNGEON_DEAD)
-            {
-                sDungeonGirl* temp = &current;
-                msg << girlName << "'s body has been removed from the dungeon since she was dead.";
-                g_Game->push_message(msg.str(), COLOR_WARNING);
-                RemoveGirl(temp);
-                continue;
-            }
-            // Mark as dead
-            else
-            {
-                m_NumberDied++;
-                OnGirlDead(current);
-                continue;
-            }
+            m_NumberDied++;
+            OnGirlDead(current);
+            continue;
         }
         /*
         *            DAILY Processing

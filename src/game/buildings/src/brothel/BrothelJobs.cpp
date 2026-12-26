@@ -257,6 +257,7 @@ void cEntertainerJob::JobProcessing(sGirl& girl, cGirlShift& shift) const {
 
     //    Finish the shift            //
     shift_enjoyment(shift);
+    casino::support(shift, JOB_ENTERTAINMENT);
 }
 
 class cXXXEntertainerJob : public cSimpleJob {
@@ -364,6 +365,7 @@ void cXXXEntertainerJob::JobProcessing(sGirl& girl, cGirlShift& shift) const {
     //    Finish the shift            //
 
     shift_enjoyment(shift);
+    casino::support(shift, JOB_XXXENTERTAINMENT);
 }
 
 class cMasseuseJob : public cSimpleJob {
@@ -1582,6 +1584,7 @@ void CasinoStripper::JobProcessing(sGirl& girl, cGirlShift& shift) const {
         cGirls::PossiblyLoseExistingTrait(girl, traits::SHY, 15,
                                           "${name} has been stripping for so long now that her confidence is super high and she is no longer Shy.");
     }
+    casino::support(shift, JOB_CASINOSTRIPPER);
 }
 
 class AdvertisingJob : public cSimpleJob {

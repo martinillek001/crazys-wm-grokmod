@@ -132,7 +132,8 @@ static const luaL_Reg funx [] = {
         { "TakePlayerGold",              cify_int_arg_ret([](int amount) { return g_Game->gold().misc_debit(amount); })},
         { "GetPlayerGold",               cify_no_arg([](){ return g_Game->gold().ival(); })},
         // stage 2c: the moneylender
-        { "DebtOwed",                    cify_no_arg([](){ auto& m = g_Game->moneylender(); return (int)(m.Overdue + m.Debt); })},
+        { "DebtOwed",                    cify_no_arg([](){ auto& m = g_Game->moneylender(); return (int)m.Debt; })},
+        { "DebtLimit",                   cify_no_arg([](){ return (int)moneylender::DEBT_LIMIT; })},
         { "RepayDebt",                   cify_int_arg_ret([](int amount) { return (int)g_Game->moneylender().repay(amount); })},
         // stage 2c: the court
         { "CourtFine",                   cify_no_arg([](){ return (int)law::court_fine(); })},

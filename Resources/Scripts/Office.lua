@@ -225,6 +225,16 @@ function ManageTattoos(girl)
             "Go Back"
     )
 
+    -- no room left: say so before anything is paid
+    if choice < 4 and girl:has_trait(wm.TRAITS.HEAVILY_TATTOOED) then
+        Dialog("${firstname}'s entire body is already covered in tattoos.")
+        return false
+    end
+    if choice == 0 and girl:has_trait(wm.TRAITS.TATTOOED) then
+        Dialog("${firstname} already has many tattoos. Only a professional would find room for another one.")
+        return false
+    end
+
     if choice < 4 then
         if not girl:obey_check() then
             Dialog("${firstname} refuses to get tattooed.")
