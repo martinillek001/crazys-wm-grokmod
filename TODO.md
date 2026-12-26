@@ -91,6 +91,46 @@ Bugs the study found (its part 8):
 * [ ] Pictures from another time: the video camera of the theatre (`Backdrops/Movies.jpg`, `DefaultImages/Camera`) and the
   modern house of the player (`Backdrops/House.jpg`)
 
+### Still open: the analysis read again on 26 December
+Everything of the analysis that is not solved, besides the open lines above (N12, N15, N16, the texts, the pictures, the
+anger management and the power of the rivals' gangs). "Checked" means that the code of today was looked at again; the rest
+is as the analysis saw it. Nobody has decided on these yet.
+
+The player is not told:
+* [ ] Pregnancy: nothing warns that a girl works without contraception before the first one is pregnant. The office and
+  the week's summary say nothing of it (checked)
+* [ ] Two girls got pregnant after Auto Buy of contraception was switched on; B19 explains only a part of it. Find out why
+* [ ] A gift does not show what it changed; only a talk does (checked)
+* [ ] A disease: the message names the disease and the cure, but not where she got it or what protects her (checked)
+* [ ] The list of jobs grades free time like work, so an E looks like a warning (checked)
+
+Few decisions:
+* [ ] M5: a week of a big house is still routine. The messages are fewer (N10) and the city hall asks now and then (N13),
+  but the clicks of such a week were not counted again
+* [ ] M1: the house for profit still has 1 499 000 gold after two years; the goal was less than 20 weeks of expenses (N16)
+* [ ] No reason to own different buildings at once: the farm, the school and the arena can be left out
+* [ ] The theatre: the best thought out building, but ten girls earned 34 to 88 gold each a week. Measure it again
+* [ ] The school cost 39 gold a week for each girl. Measure whether what they learn is worth it
+* [ ] The cage match earns about 650 gold a week for each girl, five times a whore. The risk is shown now, the pay is as it was
+* [ ] M8: talks, forcing and rooms hardly showed in the result of a game. Only advertising was looked at since
+* [ ] The rivals: without a war nothing is decided, and their threat is small
+* [ ] A rich player only has to pay bribes to be safe from the law
+* [ ] The dungeon has few dilemmas
+* [ ] 773 items and few reasons to buy one
+* [ ] A girl has so many traits and stats that the player cannot tell which ones matter
+
+Screens and pictures:
+* [ ] 3 to 11 windows after a week. Count them again after N10
+* [ ] The window of a patron came before the others (`Patrons.cpp` has not changed since)
+* [ ] Cut off columns in tables, and old screens that look empty next to the new ones
+* [ ] The same picture for several girls, and texts that repeat
+
+Never tested by the analysis:
+* [ ] The sound, other resolutions than 1366x768, and Windows
+* [ ] A long game by hand with the theatre, casino, arena, clinic, farm and workshop, and the result of a war
+* [ ] Only partly read: jobs of the brothel, private training, patrons of the theatre, scripts of the bedroom, encounters
+  in town, and the code of most screens
+
 ## Scripting
 * [ ] Extend lua scripting to cover everything the old scripts did
 * [ ] New Commands:
