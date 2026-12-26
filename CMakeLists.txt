@@ -1,8 +1,8 @@
 cmake_minimum_required(VERSION 3.12)
 # the version of Velvet Crown. Saves do not depend on it: they carry their own format number (src/game/SaveFormat.h)
-project(WM VERSION 1.0.0)
+project(WM VERSION 1.5.0)
 set(PROJECT_VERSION_TYPE alpha)
-# what the player sees, e.g. "1.0 alpha"; a patch release shows its third number too
+# what the player sees, e.g. "1.5 alpha"; a patch release shows its third number too
 if(PROJECT_VERSION_PATCH GREATER 0)
     set(GAME_VERSION "${PROJECT_VERSION_MAJOR}.${PROJECT_VERSION_MINOR}.${PROJECT_VERSION_PATCH} ${PROJECT_VERSION_TYPE}")
 else()
@@ -68,7 +68,7 @@ install(FILES Resources/Characters/randoms.rgirlsx DESTINATION Resources/Charact
 if(NOT ${PROJECT_VERSION_TYPE} STREQUAL "alpha")
     install(DIRECTORY Resources/DefaultImages DESTINATION Resources)
 endif()
-install(FILES README.md CHANGES.md "Special Thanks.txt" gpl.txt config.xml DESTINATION .)
+install(FILES README.md CHANGES.md ASSET-LICENSES.md "Special Thanks.txt" gpl.txt config.xml DESTINATION .)
 install(TARGETS WhoreMaster lua tinyxml2)
 
 if(UNIX)
