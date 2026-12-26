@@ -674,3 +674,20 @@ TEST_CASE("the week summary of real weeks") {
     // most of a week is quiet: the important part stays short
     CHECK(tones[EFeedTone::NEUTRAL] > tones[EFeedTone::WARNING] + tones[EFeedTone::DANGER]);
 }
+
+TEST_CASE("the week summary behind a question shows the new week") {
+    sSummaryUi ui;
+    if (!ui.ok) return;
+    REQUIRE(ui.entry("Your rivals") >= 0);
+    // the screen opens before the week is played; a question above it keeps its process() from being called
+    g_Game->NextWeek();
+    ui.brothel->AddMessage("The new week has come.", EVENT_WARNING);
+    window_manager().Draw();
+    const int rose = ui.entry("The Golden Rose");
+    REQUIRE(rose >= 0);
+    bool found = false;
+    for (const auto& report : ui.feed().entries()[rose].reports) {
+        if (report.text.find("The new week has come.") != std::string::npos) found = true;
+    }
+    CHECK(found);
+}

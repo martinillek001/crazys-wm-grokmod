@@ -660,10 +660,14 @@ sTownLotInfo cScreenTown::building_info(const sTownLot& lot) const
         info.status = info.active ? "Active building" : "Yours";
         info.description = text.description;
 
-        const long profit = building.m_Finance.total_profit();
+        const long profit = building.week_profit();
         add_fact("Girls / rooms", std::to_string(building.num_girls()) + " / " + std::to_string(building.num_rooms()));
         add_fact("Profit last week", (profit > 0 ? "+" : "") + with_thousands(profit),
                  profit > 0 ? GAIN : (profit < 0 ? LOSS : TEXT_100));
+        if (building.goods_worth() > 0) {
+            add_fact("Of it in gold", with_thousands(building.cash_profit()));
+            add_fact("Goods made", with_thousands(building.goods_worth()));
+        }
         add_fact("Filth", std::to_string(building.filthiness()),
                  building.filthiness() >= FILTH_BADGE ? WARNING : TEXT_100);
         const bool low_security = building.type() == BuildingType::BROTHEL && building.num_girls() > 0 &&
@@ -679,6 +683,7 @@ sTownLotInfo cScreenTown::building_info(const sTownLot& lot) const
         info.stats.girls = building.num_girls();
         info.stats.rooms = building.num_rooms();
 
+        info.need = building_need(building);
         if (had_danger(building)) info.badges.push_back(ETownBadge::CRITICAL);
         if (profit < 0) info.badges.push_back(ETownBadge::LOSS);
         if (building.filthiness() >= FILTH_BADGE) info.badges.push_back(ETownBadge::FILTH);

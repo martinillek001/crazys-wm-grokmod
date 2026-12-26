@@ -464,7 +464,7 @@ void cScreenTurnSummary::rebuild(bool reset)
     long long customers = 0;
     for (int i = 0; i < num_buildings; ++i) {
         cBuilding& building = buildings.get_building(i);
-        profit += building.m_Finance.total_profit();
+        profit += building.week_profit();
         customers += building.m_TotalCustomers;
 
         // the building's own reports, in one line
@@ -593,7 +593,7 @@ void cScreenTurnSummary::rebuild(bool reset)
     std::vector<sFeedStat> stats;
     stats.push_back(sFeedStat{"Building profit", (profit > 0 ? "+" : "") + format_hud_gold(profit),
                               profit > 0 ? GAIN : (profit < 0 ? LOSS : TEXT_100),
-                              "What your buildings earned last week, minus what they cost."});
+                              "What your buildings earned last week, with the goods they made, minus what they cost."});
     stats.push_back(sFeedStat{"Customers", format_hud_gold(customers), TEXT_100,
                               "Customers who came to your buildings last week."});
     stats.push_back(sFeedStat{"Need attention", std::to_string(attention), attention > 0 ? WARN : GAIN,
@@ -822,6 +822,8 @@ void cScreenTurnSummary::Draw(const CGraphics& gfx)
         cTurnSummaryBase::Draw(gfx);
         return;
     }
+    // a question of the week lies above the summary, so process() is not called yet: show the new week behind it
+    if ((int)g_Game->get_weeks_played() != m_Week) rebuild(true);
     place_widgets();
     m_Feed->Draw();
     if (m_Feed->IsFullscreen()) {

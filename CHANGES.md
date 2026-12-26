@@ -5,6 +5,32 @@ Velvet Crown builds are converted when they are loaded.
 
 Implemented by Whoremaster (PRs #1-#5).
 
+## The workshop and the farm: goods count, and they can sell by themselves
+* **The profit of a building counts the goods it made** for your store, at what they sell for (`Produce.h`), and the
+  materials, which are paid from your purse. Before, a farm that filled the store showed a loss, and a workshop with a
+  seller showed her sales without the materials. The card in town, the building's screen and the office say how much
+  of it is gold and how much goods. Only the numbers shown change, not your gold.
+* **Automatic sale:** a box in the setup of the workshop and the farm, off at first. What the girls make is sold for
+  the usual price without a seller or a marketer. A seller still sells first and for up to a fifth more, a marketer for
+  up to twice as much. The farm's food, drinks, handmade goods and alchemy items are sold at the end of the week, after
+  the kitchens, the bars and the marketer took theirs; what was in the store before stays, and so do the beasts, which
+  the arena and the brothels need.
+* **A building says what it lacks** (N8), on its card in town and under "Needs your attention": unsold goods, a casino
+  without a dealer, a clinic with nurses but no doctor, a theatre without a play, an actress or a crew, a school without
+  a teacher, an arena without beasts.
+* **The week summary behind an open question** shows the new week, not the old one with 0 entries.
+
+Gold a week, girls with skills of 60, 10 games each:
+
+| crew | automatic sale off: gold | goods | profit shown | on: gold | profit shown |
+|---|---|---|---|---|---|
+| workshop, 3 craftswomen | -2 910 | 4 280 | 1 370 | 1 400 | 1 400 |
+| workshop, 3 and a seller | 1 400 | 550 | 1 950 | 1 940 | 1 940 |
+| workshop, 6 craftswomen | -5 790 | 8 570 | 2 780 | 2 800 | 2 800 |
+| workshop, 6 and 2 sellers | 3 720 | 270 | 3 990 | 3 830 | 3 830 |
+| farm, 6 of all kinds | -4 150 | 5 660 | 1 510 | 1 500 | 1 500 |
+| farm, 5 and a marketer | -3 190 | 4 570 | 1 390 | 1 360 | 1 370 |
+
 ## The moneylender wants his interest, not his gold back
 Martin's rule of 26 December. It replaces the 12 weekly installments and the steps after a missed one.
 
@@ -57,7 +83,7 @@ The analysis of 25 December listed 40 bugs in its part 5. The section below fixe
   instead of a second Beauty; the house names its torturer; the farm's marketer sells as much as her skill allows
   (all of it at a performance of 200); typos; and Enter on a rival's card does not declare war, the key 1 does.
 
-Left: nine kinds of free time without any text (B34: picnic, quest, casino and others). They are missing content.
+Left: nine kinds of free time without any text (B34: picnic, quest, casino and others). They wait for the review of all texts (`TODO.md`).
 
 ### Measured
 20 games each; "before" is the state of the section below.

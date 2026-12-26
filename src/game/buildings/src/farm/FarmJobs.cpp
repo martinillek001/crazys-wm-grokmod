@@ -159,11 +159,11 @@ void cFarmJobFarmer::JobProcessing(sGirl& girl, cGirlShift& shift) const {
 
     if (foodproduced > 0)
     {
-        g_Game->storage().add_to_food((int)foodproduced);
+        produce::store(shift.building(), produce::FOOD, (int)foodproduced);
         ss << "\n${name} brought in " << (int)foodproduced << " units of food.";
     }
-    if (alchemyproduced > 0)    g_Game->storage().add_to_alchemy((int)alchemyproduced);
-    if (goodsproduced > 0)        g_Game->storage().add_to_goods((int)goodsproduced);
+    produce::store(shift.building(), produce::ALCHEMY, (int)alchemyproduced);
+    produce::store(shift.building(), produce::TOYS, (int)goodsproduced);
 
     // Update Enjoyment
     if (shift.performance() < 50) shift.data().Enjoyment -= 1;
@@ -232,6 +232,7 @@ void cFarmJobMarketer::JobProcessing(sGirl& girl, cGirlShift& shift) const {
 
             g_Game->dungeon().AddGirl(std::move(ugirl), DUNGEON_NEWGIRL);    // Either type of girl goes to the dungeon
             g_Game->storage().add_to_food(-cost);
+            produce::sold(shift.building(), produce::FOOD, cost);
         }
     }
 
@@ -287,6 +288,11 @@ void cFarmJobMarketer::JobProcessing(sGirl& girl, cGirlShift& shift) const {
     g_Game->storage().add_to_food(-Sell_Food);
     g_Game->storage().add_to_drinks(-Sell_Drinks);
     g_Game->storage().add_to_alchemy(-Sell_Alchemy);
+    produce::sold(shift.building(), produce::TOYS, Sell_HandmadeGoods);
+    produce::sold(shift.building(), produce::BEASTS, Sell_Beasts);
+    produce::sold(shift.building(), produce::FOOD, Sell_Food);
+    produce::sold(shift.building(), produce::DRINKS, Sell_Drinks);
+    produce::sold(shift.building(), produce::ALCHEMY, Sell_Alchemy);
     // tell the player
     if (gold > 0)    // something was sold
     {
@@ -449,7 +455,7 @@ void cFarmJobShepherd::JobProcessing(sGirl& girl, cGirlShift& shift) const {
     ss << "\n${name}";
     if ((int)beasts > 0)
     {
-        g_Game->storage().add_to_beasts((int)beasts);
+        produce::store(shift.building(), produce::BEASTS, (int)beasts);
         ss << " brought " << (int)beasts << " beasts to work in the brothels";
     }
     if ((int)beasts > 0 && (int)food > 0)
@@ -458,7 +464,7 @@ void cFarmJobShepherd::JobProcessing(sGirl& girl, cGirlShift& shift) const {
     }
     if ((int)food > 0)
     {
-        g_Game->storage().add_to_food((int)food);
+        produce::store(shift.building(), produce::FOOD, (int)food);
         ss << " sent " << (int)food << " units of food worth of animals to slaughter";
     }
     if ((int)beasts <= 0 && (int)food <= 0)
@@ -556,7 +562,7 @@ void cFarmJobRancher::JobProcessing(sGirl& girl, cGirlShift& shift) const {
     ss << "\n${name}";
     if ((int)beasts > 0)
     {
-        g_Game->storage().add_to_beasts((int)beasts);
+        produce::store(shift.building(), produce::BEASTS, (int)beasts);
         ss << " brought " << (int)beasts << " beasts to work in the brothels";
     }
     if ((int)beasts > 0 && (int)food > 0)
@@ -565,7 +571,7 @@ void cFarmJobRancher::JobProcessing(sGirl& girl, cGirlShift& shift) const {
     }
     if ((int)food > 0)
     {
-        g_Game->storage().add_to_food((int)food);
+        produce::store(shift.building(), produce::FOOD, (int)food);
         ss << " sent " << (int)food << " units of food worth of animals to slaughter";
     }
     if ((int)beasts <= 0 && (int)food <= 0)
@@ -717,7 +723,7 @@ void cFarmJobMilker::JobProcessing(sGirl& girl, cGirlShift& shift) const {
     ss << "\n${name}";
     if ((int)drinks > 0)
     {
-        g_Game->storage().add_to_drinks((int)drinks);
+        produce::store(shift.building(), produce::DRINKS, (int)drinks);
         ss << " brought in " << (int)drinks << " units of milk.";
     }
     else { ss << " was unable to collect any milk."; }
@@ -906,7 +912,7 @@ void cFarmJobBeastCapture::JobProcessing(sGirl& girl, cGirlShift& shift) const {
 
     //    Finish the shift            //
 
-    g_Game->storage().add_to_beasts(gain);
+    produce::store(shift.building(), produce::BEASTS, gain);
 
     // Improve girl
     if (tired > 0) girl.tiredness(tired);

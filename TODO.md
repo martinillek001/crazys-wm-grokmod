@@ -74,11 +74,10 @@ Bugs the study found (its part 8):
 * [ ] N13: costs that grow with the size of the business: rivals attack the richest house, the city hall taxes profit,
   the nobility expects show, a building without an able manager leaks gold. Waits for Martin's decision, because it
   changes the earlier one that a passive player is under no pressure
-* [x] N5 and all other bugs of part 5 (see `CHANGES.md`); nine kinds of free time still have no text (B34)
-* [ ] N8: the game says what a building lacks ("14 items unsold, you have no seller")
-* [ ] The profit of a workshop or a farm leaves out the goods it made: they go to the player's store, so a farm that
-  earns about 1 000 a week with its goods shows a loss of 3 100. Show the goods beside the cash
-* [ ] While a question is open after Next Week, the summary behind it still shows the old week with 0 entries
+* [x] N5 and all other bugs of part 5 (see `CHANGES.md`)
+* [x] N8: the game says what a building lacks; the profit counts the goods; the summary behind a question
+* [ ] Review all texts of the game together, not one by one (Martin's wish of 26 December). It includes the nine kinds of
+  free time without any text (B34: picnic, quest, casino and others)
 * [ ] The summary says for how many weeks the gold lasts, before the moneylender steps in (12 of 40 lawful games are lost)
 * [ ] Advertising has no effect that can be measured (0, 500 and 2 000 a week, 40 games each): show the guests it brought
 * [ ] The city guard costs more than it earns and kills one girl in ten in 24 weeks

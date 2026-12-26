@@ -111,7 +111,8 @@ void cBuilding::BeginWeek()
     m_ServedByClass[0] = m_ServedByClass[1] = m_ServedByClass[2] = 0;
     m_PriceTooHigh = m_NewDebtors = m_NewDebt = 0;
     m_GuestsMissing[0] = m_GuestsMissing[1] = 0;
-    m_CraftCost = m_CraftWorth = 0;
+    m_CraftCost = m_CraftWorth = m_CraftKept = 0;
+    std::fill(std::begin(m_Produce), std::end(m_Produce), 0);
 
     m_HasDoneEncounter = false;
     m_Finance.zero();
@@ -532,6 +533,7 @@ void cBuilding::save_settings_xml(tinyxml2::XMLElement& root) const
     root.SetAttribute("AutoRestStart", m_AutoRestStart);
     root.SetAttribute("AutoRestEnd", m_AutoRestEnd);
     root.SetAttribute("Encounter", m_HasDoneEncounter);
+    if (m_AutoSell) root.SetAttribute("AutoSell", true);
     if (m_PlayOnCredit) root.SetAttribute("PlayOnCredit", true);
     if (m_ClosedWeeks > 0) root.SetAttribute("ClosedWeeks", m_ClosedWeeks);
     // stage R2
@@ -572,6 +574,7 @@ void cBuilding::load_settings_xml(const tinyxml2::XMLElement& root)
     root.QueryIntAttribute("AntiPregUsed", &m_AntiPregUsed);
     root.QueryAttribute("KeepPotionsStocked", &m_KeepPotionsStocked);
     m_AutoRestGirls = root.BoolAttribute("AutoRestGirls", false);
+    m_AutoSell = root.BoolAttribute("AutoSell", false);
     m_PlayOnCredit = root.BoolAttribute("PlayOnCredit", false);
     m_ClosedWeeks = root.IntAttribute("ClosedWeeks", 0);
     m_Class = static_cast<establishment::EClass>(
@@ -613,6 +616,12 @@ void cBuilding::load_xml(const tinyxml2::XMLElement& root)
     if (const auto* week = root.FirstChildElement("LastWeek")) {
         m_Finance.loadGoldXML(week->FirstChildElement("Gold"));
         m_TotalCustomers = week->IntAttribute("Customers", 0);
+        m_CraftCost = week->IntAttribute("Materials", 0);
+        m_CraftWorth = week->IntAttribute("ThingsWorth", 0);
+        m_CraftKept = week->IntAttribute("Things", 0);
+        for (int i = 0; i < produce::NUM_PRODUCE; ++i) {
+            m_Produce[i] = week->IntAttribute(("Produce" + std::to_string(i)).c_str(), 0);
+        }
         m_Events.load(*week);
     }
 }
@@ -624,6 +633,12 @@ void cBuilding::save_xml(tinyxml2::XMLElement& root) const
     auto& week = PushNewElement(root, "LastWeek");
     m_Finance.saveGoldXML(week);
     week.SetAttribute("Customers", m_TotalCustomers);
+    if (m_CraftCost > 0) week.SetAttribute("Materials", m_CraftCost);
+    if (m_CraftWorth > 0) week.SetAttribute("ThingsWorth", m_CraftWorth);
+    if (m_CraftKept > 0) week.SetAttribute("Things", m_CraftKept);
+    for (int i = 0; i < produce::NUM_PRODUCE; ++i) {
+        if (m_Produce[i] > 0) week.SetAttribute(("Produce" + std::to_string(i)).c_str(), m_Produce[i]);
+    }
     m_Events.save(week);
 }
 
@@ -1748,12 +1763,28 @@ int cBuilding::event_level_cap() const {
     }
 }
 
+long cBuilding::goods_worth() const {
+    long worth = m_CraftWorth;
+    for (int i = 0; i < produce::NUM_PRODUCE; ++i) worth += produce::worth(static_cast<produce::EProduce>(i), m_Produce[i]);
+    return worth;
+}
+
+long cBuilding::cash_profit() const {
+    return m_Finance.total_profit() - m_CraftCost;
+}
+
 void cBuilding::EndWeek() {
-    // the materials are paid from your purse and the things go to your items, so the accounts show neither
-    if (m_CraftWorth > 0) {
-        AddMessage("Your girls here made things for your store this week. The materials cost you " +
-                   std::to_string(m_CraftCost) + " gold; the shop would pay about " + std::to_string(m_CraftWorth) +
-                   " gold for what they made.");
+    produce::end_week(*this);
+    // the materials are paid from your purse and the goods go to your store, so the accounts show neither
+    const long goods = goods_worth();
+    if (goods > 0) {
+        std::string text = "Your girls here made goods for your store this week. ";
+        if (m_CraftCost > 0) text += "The materials cost you " + std::to_string(m_CraftCost) + " gold; the shop";
+        else text += "The shop";
+        text += " would pay about " + std::to_string(goods) + " gold for what they made.";
+        AddMessage(text);
+    } else if (m_CraftCost > 0) {
+        AddMessage("The materials your girls here used this week cost you " + std::to_string(m_CraftCost) + " gold.");
     }
     // update the global cash
     g_Game->gold().brothel_accounts(m_Finance, m_id);

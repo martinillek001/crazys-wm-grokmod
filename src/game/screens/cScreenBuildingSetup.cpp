@@ -64,6 +64,11 @@ void cScreenBuildingSetup::setup_callbacks()
         active_building().set_play_on_credit(on);
     });
 
+    // the workshop and the farm sell what they make by themselves
+    SetCheckBoxCallback(m_AutoSellToggle_id, [this](bool on) {
+        active_building().set_auto_sell(on);
+    });
+
     SetCheckBoxCallback(m_AutoRestGirlsToggle_id, [this](bool on) {
         active_building().set_auto_rest_girls(on);
         // take effect right away, so the girl list matches the switch
@@ -118,6 +123,8 @@ void cScreenBuildingSetup::init(bool back)
     SetCheckBox(m_AutoRestGirlsToggle_id, building.auto_rest_girls());
     SetCheckBox(m_PlayOnCreditToggle_id, building.play_on_credit());
     HideWidget(m_PlayOnCreditToggle_id, building.type() != BuildingType::CASINO);
+    SetCheckBox(m_AutoSellToggle_id, building.auto_sell());
+    HideWidget(m_AutoSellToggle_id, !building.can_auto_sell());
     SliderRange(m_AutoRestStartSlider_id, auto_rest::MIN_START_TIREDNESS / auto_rest::THRESHOLD_STEP,
                 auto_rest::MAX_START_TIREDNESS / auto_rest::THRESHOLD_STEP,
                 building.auto_rest_start() / auto_rest::THRESHOLD_STEP, 1);
