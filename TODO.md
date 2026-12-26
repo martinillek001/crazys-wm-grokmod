@@ -78,10 +78,10 @@ Bugs the study found (its part 8):
 * [x] N8: the game says what a building lacks; the profit counts the goods; the summary behind a question
 * [ ] Review all texts of the game together, not one by one (Martin's wish of 26 December). It includes the nine kinds of
   free time without any text (B34: picnic, quest, casino and others)
-* [ ] The summary says for how many weeks the gold lasts, before the moneylender steps in (12 of 40 lawful games are lost)
+* [x] The summary says for how many weeks the gold lasts, before the moneylender steps in (12 of 40 lawful games are lost)
 * [ ] Advertising has no effect that can be measured (0, 500 and 2 000 a week, 40 games each): show the guests it brought
 * [ ] The city guard costs more than it earns and kills one girl in ten in 24 weeks
-* [ ] N11: the lawful way has its own recruiting (a chance to meet a girl of 60 % instead of 30 % takes the lawful game
+* [x] N11: the lawful way has its own recruiting (a chance to meet a girl of 60 % instead of 30 % takes the lawful game
   from 20 900 to 196 000 gold after two years)
 * [ ] N12: rewards of objectives by the size of the business
 * [ ] N15: merge the small jobs of the casino and the clinic; the farm's trades earn once their goods are counted

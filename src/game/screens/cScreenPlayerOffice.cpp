@@ -504,6 +504,16 @@ std::vector<sOfficeAlert> cScreenPlayerOffice::build_alerts()
             {action("Moneylender", "b-bank", "Take out your savings, or borrow gold.", []() { open_town_place("bank"); })});
     }
 
+    const int weeks_left = moneylender::runway();
+    if (weeks_left >= 0 && weeks_left <= moneylender::INCOME_WEEKS && gold >= 0) {
+        const cBuilding* worst = moneylender::worst_building();
+        add(EOfficeTone::WARNING, "coins",
+            weeks_left < 1 ? "Your gold does not last another week"
+                           : "Your gold lasts for about " + std::to_string(weeks_left) + (weeks_left == 1 ? " week" : " weeks"),
+            worst ? worst->name() + " cost the most last week: " + with_thousands(-worst->cash_profit())
+                  : std::string("You spend more than you earn"), {});
+    }
+
     // the girls
     std::vector<sGirlAt> hurt, tired, unhappy;
     for (int i = 0; i < buildings.num_buildings(); ++i) {

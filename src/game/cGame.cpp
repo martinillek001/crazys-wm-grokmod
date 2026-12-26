@@ -33,6 +33,7 @@
 #include "jobs/IGenericJob.h"
 #include "Patrons.h"
 #include "TownEvents.h"
+#include "Applicants.h"
 #include "sConfig.h"
 #include "jobs/cJobManager.h"
 #include "cGold.h"
@@ -146,6 +147,7 @@ void cGame::NewGame(const std::function<void(std::string)>& callback) {
     fear().reset();
     patrons().reset();
     town_events().reset();
+    applicants().reset();
 
     LoadCommon(callback);
 
@@ -220,6 +222,7 @@ void cGame::LoadGame(const tinyxml2::XMLElement& source, const std::function<voi
     patrons().load(source.FirstChildElement("Patrons"));
     // stage 3b: the events of the factions (none yet in an older save)
     town_events().load(source.FirstChildElement("TownEvents"));
+    applicants().reset();
 
     g_LogFile.log(ELogLevel::NOTIFY, "Loading Dungeon");
     dungeon().LoadDungeonDataXML(source.FirstChildElement("Dungeon"));
@@ -684,14 +687,16 @@ void cGame::NextWeek()
     g_LogFile.info("turn", "Moneylender");
     moneylender().week_end(earned, profit);
     // what the player could not pay this week becomes a debt to the moneylender
-    moneylender().cover_shortfall();
+    const long lent = moneylender().cover_shortfall();
     // a debt above his limit makes him act
     moneylender().check_limit();
 
     // the change of the player's gold over the whole week: with the taxes, the fines and what the gangs brought
     const long totalProfit = gold().ival() - gold_before;
+    moneylender().note_change(totalProfit - lent);
     if (totalProfit < 0) {
-        push_message("You had an overall deficit of " + std::to_string(-totalProfit) + " gold.", COLOR_WARNING);
+        push_message("You had an overall deficit of " + std::to_string(-totalProfit) + " gold." +
+                     moneylender::runway_text(), COLOR_WARNING);
     } else if (totalProfit > 0) {
         push_message("You made an overall profit of " + std::to_string(totalProfit) + " gold.", COLOR_POSITIVE);
     } else {
@@ -710,6 +715,8 @@ void cGame::NextWeek()
     factions().week_end();
     // stage 3b: the town may come to the player with an event of one of the factions
     town_events().week_end();
+    // women may ask for work at a house where the girls are content and live well
+    if (town_events().enabled()) applicants().week_end();
 
     // Process Triggers: this runs the global "next-week" event handler (if there is one).
     // All the weekly processing is done at this point, so scripts see the final state of the week.

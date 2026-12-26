@@ -684,13 +684,32 @@ void cScreenTurnSummary::on_select(int entry, int report)
     place_widgets();
 }
 
+void cScreenTurnSummary::ShowVisitor(const sGirl* girl)
+{
+    m_ShowsVisitor = girl != nullptr;
+    if (girl) {
+        // on the right, beside the question, which is in the middle of the screen
+        const SDL_Rect row = m_Feed->ButtonRow();
+        if (cImageItem* image = GetImage(m_EventImage_id); image && row.w > 0) {
+            const int w = row.w * 2 / 3, h = std::min(w * 4 / 3, row.y - m_Feed->Area().y - 16);
+            image->SetPosition(row.x + row.w - w, row.y - h - 8, w, h);
+        }
+        PrepareImage(m_EventImage_id, *girl, EImageBaseType::PROFILE);
+        HideWidget(m_EventImage_id, false);
+    } else {
+        // back to the picture of the report
+        m_ImagePlaced = SDL_Rect{0, 0, 0, 0};
+        place_widgets();
+    }
+}
+
 void cScreenTurnSummary::place_widgets()
 {
     if (!m_Feed) return;
     const cTheme& theme = window_manager().GetTheme();
 
     // the picture, loaded at the size of its place
-    if (cImageItem* image = GetImage(m_EventImage_id)) {
+    if (cImageItem* image = m_ShowsVisitor ? nullptr : GetImage(m_EventImage_id)) {
         const SDL_Rect r = m_Feed->ImageRect();
         const bool show = r.w > 0 && r.h > 0 && !m_ImageFile.empty();
         HideWidget(m_EventImage_id, !show);

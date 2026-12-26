@@ -48,6 +48,7 @@ public:
     void MouseWheel(int x, int y, bool down) override;
     void UpdateWindow(int x, int y) override;
     void OnKeyPress(SDL_Keysym keysym) override;
+    void ShowVisitor(const sGirl* girl) override;
     bool GetCustomTooltip(int x, int y, const void*& key, sTooltipContent& content) const override;
 
     /// Reads the events of the week again. With `reset`, the filter and the selection start over.
@@ -84,6 +85,7 @@ private:
     SDL_Rect m_ImagePlaced{0, 0, 0, 0};
     std::string m_ImageFile;
     bool m_ClickOnWidget = false;
+    bool m_ShowsVisitor = false;    ///< a script shows a woman who asks for work
 
     // Tracking recently presented images
     struct sRecent {

@@ -60,6 +60,7 @@ set(SRC cEvents.cpp
         Factions.cpp
         Patrons.cpp
         TownEvents.cpp
+        Applicants.cpp
         Districts.cpp
         RivalDiplomacy.cpp
         Moneylender.cpp
@@ -228,7 +229,7 @@ add_executable(WhoreMasterTest EXCLUDE_FROM_ALL ${AllWmObjects} unittest.cpp ../
         MainMenuTests.cpp
         GalleryTests.cpp
         TheatreTests.cpp
-        AnalysisFixesTests.cpp BugPackageTests.cpp ProduceTests.cpp
+        AnalysisFixesTests.cpp BugPackageTests.cpp ProduceTests.cpp ApplicantsTests.cpp
         )
 target_link_libraries(WhoreMasterTest PUBLIC WmGameObjects)
 # the engine's widgets, for the tests of how lists look (ListBoxTests)

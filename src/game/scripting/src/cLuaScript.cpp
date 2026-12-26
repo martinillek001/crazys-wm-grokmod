@@ -41,6 +41,7 @@
 #include "TheatrePatrons.h"
 #include "Factions.h"
 #include "TownEvents.h"
+#include "Applicants.h"
 #include "cGangManager.hpp"
 #include "CustomerDebts.h"
 #include "cInventory.h"
@@ -242,6 +243,25 @@ static const luaL_Reg funx [] = {
         { "TownEventBrothel",            [](lua_State* L) -> int {
             cBuilding* brothel = g_Game->town_events().brothel();
             lua_pushstring(L, brothel ? brothel->name().c_str() : "");
+            return 1;
+        }},
+        // the woman who asks for work (Applicant.lua)
+        { "ApplicantText",               [](lua_State* L) -> int {
+            lua_pushstring(L, g_Game->applicants().text().c_str());
+            return 1;
+        }},
+        { "ShowApplicant",               [](lua_State* L) -> int {
+            // 1: her picture, 0: no longer
+            const bool show = luaL_checkinteger(L, 1) != 0;
+            if (!has_window_manager()) return 0;
+            if (auto* window = dynamic_cast<cGameWindow*>(window_manager().GetWindow(false))) {
+                window->ShowVisitor(show ? g_Game->applicants().girl().get() : nullptr);
+            }
+            return 0;
+        }},
+        { "ApplicantAnswer",             [](lua_State* L) -> int {
+            int take = luaL_checkinteger(L, 1);
+            lua_pushstring(L, g_Game->applicants().answer(take != 0).c_str());
             return 1;
         }},
         { "KeepCustomersAway",           [](lua_State* L) -> int {
