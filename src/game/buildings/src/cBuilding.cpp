@@ -454,6 +454,8 @@ std::shared_ptr<sGirl> cBuilding::remove_girl(sGirl* girl)
     girl->m_Building = nullptr;
     // the remembered jobs belong to this building
     auto_rest::clear(*girl);
+    // moved by hand out of the clinic, she does not go back to where she came from
+    girl->m_Stay = {};
     return girl_sptr;
 }
 

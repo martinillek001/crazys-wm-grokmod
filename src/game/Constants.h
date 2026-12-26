@@ -177,8 +177,6 @@ enum EJobFilter {
   JOBFILTER_ARENA,
   JOBFILTER_ARENASTAFF,
   JOBFILTER_WORKSHOP,             // stage 2a: the crafts moved here from the arena and the farm
-  JOBFILTER_COUNSELINGCENTRE,
-  JOBFILTER_CLINIC,    // teaches can train girls only up to their own skill level
   JOBFILTER_CLINICSTAFF,
   JOBFILTER_FARMSTAFF,
   JOBFILTER_LABORERS,

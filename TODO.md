@@ -85,8 +85,8 @@ Bugs the study found (its part 8):
 * [x] N11: the lawful way has its own recruiting (a chance to meet a girl of 60 % instead of 30 % takes the lawful game
   from 20 900 to 196 000 gold after two years)
 * [ ] N12: rewards of objectives by the size of the business
-* [ ] N15: the 15 treatments of the clinic move from the shifts to the girl's card (Martin's yes of 26 December). The small
-  jobs of the casino stay apart and pay on their own instead
+* [x] N15: the treatments of the clinic are on the girl's card (see `CHANGES.md`). The small jobs of the casino stay apart
+  and pay on their own instead
 * [ ] N16: a long goal that is not a war, shown after the first licence (Martin, 26 December); which one waits for his word
 * [ ] Pictures from another time: the video camera of the theatre (`Backdrops/Movies.jpg`, `DefaultImages/Camera`) and the
   modern house of the player (`Backdrops/House.jpg`)

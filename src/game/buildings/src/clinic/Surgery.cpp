@@ -273,6 +273,17 @@ void CureDiseases::additional_progress(sGirl& girl) const {
     girl.make_treatment_progress(girl.constitution() / 10 + girl.get_trait_modifier(traits::modifiers::DISEASE_RECOVERY));
 }
 
+int CureDiseases::weeks(const sGirl& girl, bool nurses) const {
+    // her own strength twice a week (additional_progress), and the nurses at night
+    const int progress = 2 * (girl.constitution() / 10 + girl.get_trait_modifier(traits::modifiers::DISEASE_RECOVERY)) +
+                         (nurses ? 5 : 0);
+    return std::max(1, (99 + std::max(1, progress)) / std::max(1, progress));
+}
+
+bool Abortion::check_custom_treatment(const sGirl& target) const {
+    return target.is_pregnant();
+}
+
 Abortion::Abortion() : IMedicalJob("Abortion.xml") {
 }
 

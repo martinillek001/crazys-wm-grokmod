@@ -34,6 +34,7 @@
 
 <Button     Name="SendDungeonButton"    Label="Send to Dungeon" Icon="dungeon" Style="danger"                 XPos="730"      YPos="698"      Width="112"     Height="32"     Transparency="true" Disabled="" Tooltip="Send to dungeon" TooltipText="Lock her up in your dungeon."/>
 <Button     Name="ReleaseDungeonButton" Label="Release" Icon="unlock" Style="secondary"                     XPos="730"      YPos="698"      Width="112"     Height="32"     Transparency="true" Disabled="" Tooltip="Release from dungeon" TooltipText="She goes back to the building you are managing, if it has a free room."/>
+<Button     Name="TreatmentButton"      Label="Treatment" Style="secondary"                    XPos="676"      YPos="640"      Width="78"     Height="32"     Transparency="true" Tooltip="Treatment" TooltipText="What your clinic can do for her: healing, therapies and operations. She comes back to her work when it is done."/>
 <Button     Name="TakeGoldButton"       Label="Take Gold" Icon="gold" Style="secondary"                    XPos="585"      YPos="698"      Width="96"     Height="32"     Transparency="true" Tooltip="Take her gold" TooltipText="Take the money she has saved. She may resist, and she will like you less; a free girl much less than a slave."/>
 
 <Checkbox   Name="UseAntiPregToggle"    Text="Use Anti-Preg"                XPos="760"      YPos="636"      Width="12"      Height="16"     FontSize="10" />

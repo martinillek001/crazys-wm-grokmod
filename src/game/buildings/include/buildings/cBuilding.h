@@ -78,6 +78,8 @@ public:
 
     bool matron_on_shift(int shift) const; // `J` added building checks
     int matron_count() const;
+    /// The job of the one who runs the building.
+    JOBS matron_job() const { return m_MatronJob; }
 
     void update_all_girls_stat(STATS stat, int amount);
 
