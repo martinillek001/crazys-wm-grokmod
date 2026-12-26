@@ -2,7 +2,7 @@
 <Window     Name="Prison Screen Window" XPos="130" YPos="130" Width="1660" Height="820" Border="1"  />
 <Image      Name="PrisonIcon" File="Prison.png" XPos="14" YPos="14" Width="56" Height="56" Dir="Icons" />
 <Text       Name="ScreenHeader" Text="Town Prison" XPos="84" YPos="18" Width="440" Height="45" FontSize="28" />
-<ListBox    Name="PrisonList" XPos="14" YPos="84" Width="1000" Height="640" FontSize="17" RowHeight="30" Border="1" Events="true" Multi="false" ShowHeaders="true" HeaderDiv="true" HeaderClicksSort="true">
+<ListBox    Name="PrisonList" XPos="14" YPos="84" Width="1000" Height="500" FontSize="17" RowHeight="30" Border="1" Events="true" Multi="false" ShowHeaders="true" HeaderDiv="true" HeaderClicksSort="true">
     <Column Name="Name" Header="Prisoner" Offset="0"  />
     <Column Name="Offence" Header="Sits for" Offset="230"  />
     <Column Name="Status" Header="Status" Offset="490"  />
@@ -16,6 +16,11 @@
 <Button     Name="ShowMoreButton" Label="More Details" Icon="more" Style="secondary" XPos="14" YPos="744" Width="420" Height="56" Transparency="true" Tooltip="More details" TooltipText="Switches between the pages of her details."/>
 <!-- The screen labels this one for the selected prisoner: an offer, a sale, a release or a bail. -->
 <Button     Name="ReleaseButton" Label="Release" Icon="unlock" Style="primary" XPos="14" YPos="744" Width="420" Height="56" Transparency="true"/>
+<!-- The screen labels these four for the selected prisoner. The last one is the church's shelter for a free woman of the town. -->
+<Button     Name="AskButton" Label="Ask what she knows" Icon="info" Style="secondary" XPos="14" YPos="604" Width="493" Height="56" Transparency="true"/>
+<Button     Name="HireButton" Label="Hire her" Icon="b-farm" Style="secondary" XPos="521" YPos="604" Width="493" Height="56" Transparency="true"/>
+<Button     Name="RigButton" Label="Rig her trial" Icon="chain" Style="danger" XPos="14" YPos="674" Width="493" Height="56" Transparency="true"/>
+<Button     Name="SendBackButton" Label="Send her back" Icon="transfer" Style="secondary" XPos="521" YPos="674" Width="493" Height="56" Transparency="true"/>
 
 <Button     Name="BackButton" Label="Back" Icon="back" Style="secondary" XPos="761" YPos="744" Width="253" Height="56" Transparency="true" PushWindow="<back>"/>
 </Screen>

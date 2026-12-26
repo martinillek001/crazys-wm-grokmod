@@ -85,6 +85,8 @@ public:
     /// What a gang of the rival costs a week, and at war (the war wage).
     static constexpr int GANG_WAGE = 90;
     static constexpr int WAR_WAGE = 135;
+    /// It hires no more gangs than this.
+    static constexpr int MAX_GANGS = 8;
     /// Stage 6c: at war, the rival hires a gang only if its gold pays the war wages of all its gangs, the new one
     /// included, for this many weeks; for a gang of its garrison (takeover::GARRISON) TROUBLE_WEEKS are enough. Before,
     /// a dive hired up to 8 gangs at war and went broke within 15 weeks. The length of a war is steep in it: with 12
@@ -276,11 +278,16 @@ public:
     /// `count` new random girls, as good as the class of the house asks for; SLAVE_PERCENT of them slaves. Without a
     /// game they are made when there is one (m_GirlsToCreate, after_load).
     void add_new_girls(cRival& rival, int count);
+    /// What the rival could bid for a girl at an auction without getting into trouble; 0 if it does not buy now or its
+    /// house is full.
+    int can_spend_on(const cRival& rival, const sGirl& girl) const;
     /// A girl leaves the slave market unsold. The rival with whom she earns the most buys her at the market price, if
     /// she pays it back in PAYBACK_WEEKS, it keeps its reserve and it has a room (or a slave who earns a quarter less,
     /// whom it sells: she goes to `sold`, for the market). Returns the rival, or nullptr if none buys her (then `girl`
     /// is left as it was).
-    cRival* buy_from_market(std::shared_ptr<sGirl>& girl, std::vector<std::shared_ptr<sGirl>>& sold);
+    /// The town prison sells the same way, at `percent` of the market price (Prison.h); `where` is for the news.
+    cRival* buy_from_market(std::shared_ptr<sGirl>& girl, std::vector<std::shared_ptr<sGirl>>& sold, int percent = 100,
+                            const std::string& where = "at the slave market");
 
     // --- stage 5c: girls change hands (Poaching.h) ---
     /// Why the player cannot buy the rival's slave for `target` now; empty if he can.
@@ -310,6 +317,15 @@ public:
     void break_in(cRival& rival);
     /// The player's gang took the girl from the rival (MISS_CAPTURE_RIVAL_GIRL): a blow it avenges.
     std::shared_ptr<sGirl> girl_captured(cRival& rival, sGirl& girl);
+    /// The player got the rival's girl out of the town prison (Prison.h) and keeps her: a blow it avenges, like a girl
+    /// he lured away. `by_force` if the guard and the judge did it for him. She must not be with the rival any more.
+    void lost_in_prison(cRival& rival, const sGirl& girl, int points, const std::string& reason, bool by_force);
+    /// Stage 5a: the player hit the rival (in a district, or -1): it may take revenge.
+    void player_hit(cRival& rival, int district, const std::string& reason);
+    /// The rival with this name, or nullptr.
+    cRival* rival_named(const std::string& name) const;
+    /// News for the rivals' report of the week that is being processed; it comes before their week.
+    void add_news(std::string text) { m_MarketNews.push_back(std::move(text)); }
     /// Whether the rival bought this girl back from the player before: it will not ask for her a second time.
     bool bought_back(const cRival& rival, const sGirl& girl) const;
     /// Whether a cautious rival waits for the player's answer to its offer to buy back a girl.
@@ -361,12 +377,12 @@ private:
     void ally_week(cRival& ally);
     /// Stage 3c: the alliances against this rival end (a truce with it).
     void end_alliances_against(const cRival& enemy);
-    /// Stage 5a: the player hit the rival (in a district, or -1): it may take revenge.
-    void player_hit(cRival& rival, int district, const std::string& reason);
     /// Stage 5a: the rival's stance of this week, and a message when it changes.
     void stance_week(cRival& rival);
     /// Stage 5c: the girl leaves the rival for the player; it remembers her (m_LostGirls).
     std::shared_ptr<sGirl> lose_to_player(cRival& rival, sGirl& girl, bool remember);
+    /// It remembers that the player has her, unless it paid for her once already.
+    void remember_lost(cRival& rival, const sGirl& girl);
     /// Stage 5c: the rival's offer to the player's best unhappy free girl, and her answer a week later.
     void poach_week(cRival& rival);
     /// The week of the player's courtship of one of its girls: his gift, the rival's answer, and at the end her

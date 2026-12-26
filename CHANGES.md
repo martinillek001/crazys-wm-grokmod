@@ -21,6 +21,103 @@ Implemented by Whoremaster (PRs #1-#5).
   a week.
 * **Older saves** load as they are: a girl in treatment finishes it, and rests in the clinic.
 
+## The prison auction and breaking out
+The fourth and last stage of the living prison (`Prison.h`), on the prison screen.
+
+* **The auction.** Every eight weeks the town sells the best of six women sentenced to slavery; the game says so a week
+  ahead. The bids begin at 80 % of her price at the market and rise by 10 % of it, at least 50 gold. A rival who has the gold
+  and a free room goes up to 70 to 130 % of her price, a predatory one 20 more and a cautious one 20 less. Each click is a
+  bid: a rival answers at once, or she is yours, with papers. A beaten bid costs nothing. Without you the rivals settle it
+  at the end of the week, and if none wants her, she goes to the slave market. Like every slave from the prison she sells
+  for three quarters of her price, so buying her to sell her never pays.
+* **Breaking out.** Your best gang of at least four men tries to get one of your girls, or the men of a gang, out. The
+  chance is 10 %, half the average of its combat, agility and intelligence and 2 for each man, 10 more in a calm week and
+  15 less in a crackdown, from 10 to 85 %. If it fails, half the gang is locked up, the guard's standing falls by 10, your
+  suspicion rises by 10 and the prisoner sits two weeks longer. If it works, your suspicion rises by 5. Then the guard
+  keeps a double watch for four weeks.
+
+Fixed on the way: a rival's gang or girl who came back from prison could give it more than eight gangs, or more girls than
+it has rooms.
+
+Simulated players, 40 games each, 104 weeks a game, median gold at the end. The differences are within the spread of the
+games:
+
+| player | third stage | now | auctions won |
+|---|---|---|---|
+| cautious | 322 000 | 358 000 | 5.2 of 12.0 |
+| for profit | 1 634 000 | 1 512 000 | 3.8 of 6.8 |
+
+They paid about 1 700 gold for a woman at auction.
+
+**Drug raids.** In those games the guard never locked up a girl of the player's, so there was nobody to break out: one raid
+in ten looked for drugs, and only for a girl who still had some on her, while an addict takes them at once. Now one raid in
+four looks, and it takes an addict too, if she is too dull to hide it. A cruel player with four or five raids in two years
+now loses 0.7 girls to prison in that time, a player with many gangs or one for profit 0.1 (12 games each; before, none in
+24 and 40). A house without addicts and drugs has nothing to fear.
+
+## More to do in the prison
+The third stage of the living prison (`Prison.h`). Four new uses, on the prison screen.
+
+* **Ask what she knows**, for 100 gold, once each. A thief or a brawler knows the target of the heist you plan: a week less
+  of scouting, once for each heist, and not for a target that needs a single week. A rival's girl tells how her house
+  stands: its gold, what it earns a week, the gold below which it would sell its house, its girls and its gangs.
+* **Hire a prisoner** whom nobody owns or waits for, for 30 gold a week. She works on your farm (food) or in your workshop
+  (handmade goods) and makes goods worth 40 gold, half her constitution and her farming or crafting. She takes a room, at
+  most four in a building, and her time in prison goes on. Each week she gets away with a chance of 5 %, or 10 % from a
+  spirit of 60 on: you pay 100 gold and the guard's standing falls by 3.
+* **Recruit brawlers.** One to four men of the town sit there now and then, more often in a crackdown. They cost 40 gold a
+  man and join your gang with the fewest men. The men of a rival cannot be recruited.
+* **The church's shelter.** Pay the fine of a free woman of the town and the church takes her in: its standing rises by 3
+  and your disposition by 2. You do not get her.
+
+The guard's standing changes the fines and the price of the brawlers, and an enemy guard allows none of the four.
+
+Simulated players with a workshop, 40 games each, 104 weeks a game, median gold at the end. The differences are within the
+spread of the games:
+
+| player | second stage | now, using all of it |
+|---|---|---|
+| lawful, no slaves | 122 000 | 102 000 |
+| cautious | 377 000 | 322 000 |
+| for profit | 1 643 000 | 1 634 000 |
+
+In two years the player for profit took on brawlers 28 times and asked a thief 7 times. The lawful one sent 20 women to the
+church, which costs him gold and brings him none.
+
+## Rivals in the prison and rigged trials
+The second stage of the living prison (`Prison.h`).
+
+* **The guard locks up the rivals' people too.** Each week a rival loses a girl to it with a chance of 2 %, or 10 % while
+  it is at war or out for revenge, and with the same chance one of its gangs. A girl sits 3 to 6 weeks, a gang 4, and then
+  they go back. A house of three girls or less loses none, and a girl you are courting is left alone. You cannot inform on
+  a rival, nor keep its people there longer.
+* **A cautious rival** pays the guard for its girl itself, with a chance of 50 % a week; the others let her sit.
+* **Send her back.** Pay 400 gold for a rival's girl, slave or free, and its attitude to you rises by 5. The guard's
+  standing changes that price like a fine.
+* **Make a rival's free woman an offer** as you would a woman from the town. How content she is with the rival counts too,
+  and the pride of its house is 20 points harder to win. The rival takes it like a girl you courted away: its attitude
+  falls by 5, or 15 for the pride of its house, and it wants revenge. Its slaves are not for sale.
+* **Rig a trial.** With a guard that is at least favourable, a bribed judge can sentence a free woman to slavery, and you
+  buy her with papers. The bribe is half of what she is worth at the slave market, at least 300 gold; if it works, you pay
+  her whole price as well. The city hall decides the chance (50 % if neutral, 80 % for an ally at 60) and how much the
+  church hears of it (-8, -5). You grow more evil by 6. If it fails, she goes free, your suspicion rises by 10 and the city
+  hall's standing falls by 5. A rival whose girl it is takes it as an attack (-15). The game asks before you do it.
+* **The rivals buy too.** A slave nobody owns may go to a rival after a week, if she pays off for it. An allied guard tells
+  you of her a week before them.
+* **When a rival falls,** its free women in prison are the town's and its slaves are for sale.
+
+Simulated players who take only prisoners better than their average girl, 104 weeks a game, median gold at the end. The
+differences are within the spread of the games:
+
+| player | games each | first stage | now |
+|---|---|---|---|
+| lawful, no slaves | 130 | 120 000 | 176 000 |
+| cautious | 80 | 350 000 | 325 000 |
+| for profit | 40 | 1 552 000 | 1 497 000 |
+
+In two years the four rivals together lose about 8 girls and 8 to 10 gangs to the guard, pay for 2 or 3 of the girls
+themselves, and buy 4 or 5 slaves in the prison. Five prisoners still sit there on the average.
+
 ## A living town prison
 The prison was empty unless you filled it yourself, and buying a girl out cost more than two and a half times the slave
 market's price. Now the guard locks people up every week, for a time (`Prison.h`).

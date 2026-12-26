@@ -76,24 +76,29 @@ namespace {
 
     /// As good at the work of a whore as this grade asks for at the least (2 = D, 3 = C, 4 = B, 5 = A; 6 = S, which
     /// asks for her levels too).
-    void set_grade(sGirl& girl, int grade) {
+    /// Returns whether she can be: one trait in her way is enough that she never gets there.
+    bool set_grade(sGirl& girl, int grade) {
         girl.set_stat(STAT_LEVEL, grade >= 6 ? 20 : 0);
         if (grade >= 6) girl.gain_trait("Nymphomaniac");
         for (int value = 0; value <= 100; ++value) {
             set_skills_and_stats(girl, value);
             if (rival_girls::grade(girl) >= grade) break;
         }
-        REQUIRE(rival_girls::grade(girl) == grade);
+        return rival_girls::grade(girl) == grade;
     }
 
     /// A girl of the rival of this grade.
     sGirl& rival_girl(cRival& rival, bool slave, int grade) {
-        auto girl = g_Game->CreateRandomGirl(SpawnReason::SLAVE_MARKET);
-        REQUIRE(girl);
-        if (slave) girl->set_slave();
-        else girl->remove_status(STATUS_SLAVE);
-        girl->set_stat(STAT_HEALTH, 100);
-        set_grade(*girl, grade);
+        std::shared_ptr<sGirl> girl;
+        for (int tries = 0; tries < 50; ++tries) {
+            girl = g_Game->CreateRandomGirl(SpawnReason::SLAVE_MARKET);
+            REQUIRE(girl);
+            if (slave) girl->set_slave();
+            else girl->remove_status(STATUS_SLAVE);
+            girl->set_stat(STAT_HEALTH, 100);
+            if (set_grade(*girl, grade)) break;
+        }
+        REQUIRE(rival_girls::grade(*girl) == grade);
         poaching::welcome(*girl, rival.m_Class);
         sGirl& ref = *girl;
         rivals().give_girl(rival, std::move(girl));

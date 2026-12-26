@@ -564,6 +564,8 @@ void cGame::NextWeek()
     g_LogFile.info("turn", "Processing buildings: Night Shift");
     parallel_buildings([&](auto& b){ checked_call(*this, b, &cBuilding::RunShift, true); });
 
+    // the prisoners the player has hired, before the buildings close their accounts
+    prison::hired_week();
     g_LogFile.info("turn", "Processing buildings: EndWeek");
     for(auto& building : buildings().buildings()) {
         checked_call(*this, *building, &cBuilding::EndWeek);

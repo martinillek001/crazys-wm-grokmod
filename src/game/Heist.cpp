@@ -106,6 +106,23 @@ void cPlan::target(int index) {
     if (index == m_Target) return;
     m_Target = index;
     m_Scouted = 0;
+    m_Tipped = false;
+}
+
+std::string cPlan::why_no_tip() const {
+    const sTarget& place = heist::target(m_Target);
+    if (m_Tipped) return std::string("You have already heard about ") + place.Name + ".";
+    if (m_Scouted + 1 >= place.Weeks) {
+        return std::string("Your men need no more help with ") + place.Name + ". Pick another target on the gangs screen.";
+    }
+    return "";
+}
+
+bool cPlan::tip() {
+    if (!why_no_tip().empty()) return false;
+    m_Tipped = true;
+    ++m_Scouted;
+    return true;
 }
 
 bool cPlan::strikes_this_week() const {
@@ -167,6 +184,7 @@ void cPlan::strike(const std::vector<sGang*>& crew) {
     fear::in_seat(3);
     player.suspicion(won ? place.Suspicion : place.Suspicion / 2, "heist");
     m_Scouted = 0;
+    m_Tipped = false;
     m_Rest = REST_WEEKS;
 
     std::stringstream ss;
@@ -218,6 +236,7 @@ void cPlan::save(tinyxml2::XMLElement& parent) const {
     el.SetAttribute("Rest", m_Rest);
     el.SetAttribute("Loot", m_Loot);
     el.SetAttribute("Strike", m_Strike);
+    if (m_Tipped) el.SetAttribute("Tipped", true);
 }
 
 void cPlan::load(const tinyxml2::XMLElement& parent) {
@@ -231,5 +250,6 @@ void cPlan::load(const tinyxml2::XMLElement& parent) {
     m_Rest = std::max(0, std::min(el->IntAttribute("Rest", 0), REST_WEEKS));
     m_Loot = std::max(0, el->IntAttribute("Loot", 0));
     m_Strike = el->BoolAttribute("Strike", false);
+    m_Tipped = el->BoolAttribute("Tipped", false);
 }
 }

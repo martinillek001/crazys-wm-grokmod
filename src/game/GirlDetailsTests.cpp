@@ -26,6 +26,7 @@
 #include "screens/cScreenPrison.h"
 #include "screens/cScreenRivalGirls.h"
 #include "cRival.h"
+#include "Factions.h"
 #include "cGangs.h"
 #include "cGangManager.hpp"
 #include "Poaching.h"
@@ -572,11 +573,118 @@ TEST_CASE("prison: the button says what can be done for each prisoner, in a 16:9
         ui.draw();
         ui.save(size.first == 1920 ? "prison_gang" : "prison_gang_43");
 
+        // a rival's people: its free girl can be offered, tried or sent back, its slave only sent back
+        cRival& rival = g_Game->rivals().CreateRival(establishment::EClass::TOWNHOUSE, "brothel_2", 20000, 5, 6, 0);
+        for (bool slave : {false, true}) {
+            auto girl = make_girl(slave ? "Berta" : "Cora", "Lane");
+            if (slave) girl->set_slave();
+            sGirl& ref = *girl;
+            g_Game->rivals().give_girl(rival, std::move(girl));
+            arrest_rival_girl(rival, ref);
+        }
+        arrest_rival_gang(rival);
+        g_Game->prison().gang_men().push_back({"Brawlers", 3, 4, "", true});
+        g_Game->buildings().AddBuilding(BrothelCreationData{10, "", BuildingType::FARM});
+        auto& factions = g_Game->factions();
+        factions.change(factions::EFaction::GUARD, 40, "test");
+        screen->init(false);
+        REQUIRE(list->NumItems() == 9);
+        cButton* ask = screen->GetButton(screen->ask_button_id());
+        cButton* hire = screen->GetButton(screen->hire_button_id());
+        CHECK(label(1002).find("Recruit 3 men") == 0);
+        CHECK(ask->IsDisabled());
+        CHECK(hire->IsDisabled());
+        cButton* rig = screen->GetButton(screen->rig_button_id());
+        cButton* back = screen->GetButton(screen->send_back_button_id());
+        CHECK(label(1001) == "Belong to someone");
+        CHECK(button->IsDisabled());
+        CHECK(label(5) == "Belongs to someone");
+        CHECK(rig->IsDisabled());
+        CHECK_FALSE(back->IsDisabled());
+        CHECK(label(4).find("Make an offer") == 0);
+        CHECK(rig->GetLabel().find("Rig her trial") == 0);
+        CHECK(rig->GetLabel().find("50%") != std::string::npos);
+        CHECK_FALSE(rig->IsDisabled());
+        CHECK(back->GetLabel().find("340 gold") != std::string::npos);      // a favourable guard asks less
+        ui.draw();
+        ui.save(size.first == 1920 ? "prison_rival" : "prison_rival_43");
+        // the trial asks first
+        ui.click(rig->GetXPos() + rig->GetWidth() / 2, rig->GetYPos() + rig->GetHeight() / 2);
+        CHECK(ui.top() != "Prison");
+        ui.draw();
+        ui.save(size.first == 1920 ? "prison_trial" : "prison_trial_43");
+        CHECK(g_Game->GetPrison().num() == 6);
+        ui.press(SDLK_UP);              // the last answer: "Cancel"
+        ui.press(SDLK_RETURN);
+        window_manager().UpdateCurrent();
+        REQUIRE(ui.top() == "Prison");
+        CHECK(g_Game->GetPrison().num() == 6);
+        label(5);
+        ui.click(back->GetXPos() + back->GetWidth() / 2, back->GetYPos() + back->GetHeight() / 2);
+        CHECK(list->NumItems() == 8);
+        CHECK(rival.m_Attitude.points() == prison::SEND_BACK_THANKS);
+        label(0);
+        // a woman from the town: to the church, or hired and sent back to her cell
+        CHECK(back->GetLabel().find("Church shelter") == 0);
+        CHECK_FALSE(back->IsDisabled());
+        CHECK_FALSE(hire->IsDisabled());
+        ui.draw();
+        ui.save(size.first == 1920 ? "prison_town" : "prison_town_43");
+        ui.click(hire->GetXPos() + hire->GetWidth() / 2, hire->GetYPos() + hire->GetHeight() / 2);
+        CHECK(is_hired(*screen->get_selected_girl()));
+        CHECK(hire->GetLabel() == "Back to her cell");
+        ui.click(hire->GetXPos() + hire->GetWidth() / 2, hire->GetYPos() + hire->GetHeight() / 2);
+        CHECK_FALSE(is_hired(*screen->get_selected_girl()));
+
         // buying takes her off the list
         label(1);
         ui.click(button->GetXPos() + button->GetWidth() / 2, button->GetYPos() + button->GetHeight() / 2);
-        CHECK(list->NumItems() == 4);
+        CHECK(list->NumItems() == 7);
         CHECK(ui.brothel->num_girls() == 3);
+
+        // the player's own girl can be broken out, after a question
+        auto& gangs = g_Game->gang_manager();
+        gangs.AddNewGang(false);
+        gangs.HireGang(0);
+        gangs.GetPlayerGangs().back()->m_Num = 10;
+        CHECK(label(2).find("Pay her release") == 0);
+        CHECK(rig->GetLabel().find("Break her out") == 0);
+        CHECK(rig->GetLabel().find("%") != std::string::npos);
+        CHECK_FALSE(rig->IsDisabled());
+        ui.draw();
+        ui.save(size.first == 1920 ? "prison_break" : "prison_break_43");
+        ui.click(rig->GetXPos() + rig->GetWidth() / 2, rig->GetYPos() + rig->GetHeight() / 2);
+        CHECK(ui.top() != "Prison");
+        ui.draw();
+        ui.save(size.first == 1920 ? "prison_break_ask" : "prison_break_ask_43");
+        ui.press(SDLK_UP);
+        ui.press(SDLK_RETURN);
+        window_manager().UpdateCurrent();
+        REQUIRE(ui.top() == "Prison");
+        CHECK(g_Game->prison().alert() == 0);
+        // the men of a gang too
+        CHECK(label(1000).find("Pay their bail") == 0);
+        CHECK(rig->GetLabel().find("Break them out") == 0);
+        CHECK(rig->IsDisabled());           // their gang does not work for the player
+
+        // the auction: a rival answers the first bid, and she stays selected
+        REQUIRE(open_auction());
+        rival.m_Gold = 1000000;
+        auto& auction = g_Game->prison().auction();
+        auction.Bidders = {{rival.m_Name, auction.Start + auction.Step}};
+        screen->init(false);
+        CHECK(label(4).find("Bid") == 0);
+        CHECK(button->GetLabel().find(std::to_string(auction.Start) + " gold") != std::string::npos);
+        CHECK_FALSE(button->IsDisabled());
+        CHECK(rig->GetLabel() == "Rig her trial");
+        const int second = auction.Start + 2 * auction.Step;
+        ui.click(button->GetXPos() + button->GetWidth() / 2, button->GetYPos() + button->GetHeight() / 2);
+        CHECK(button->GetLabel().find(std::to_string(second) + " gold") != std::string::npos);
+        ui.draw();
+        ui.save(size.first == 1920 ? "prison_auction" : "prison_auction_43");
+        ui.click(button->GetXPos() + button->GetWidth() / 2, button->GetYPos() + button->GetHeight() / 2);
+        CHECK(auction.Girl == 0);
+        CHECK(ui.brothel->num_girls() == 4);
     }
 }
 

@@ -906,15 +906,18 @@ sTownLotInfo cScreenTown::building_info(const sTownLot& lot) const
             info.status = prisoners == 0 ? "No prisoners" : std::to_string(prisoners) + (prisoners == 1 ? " prisoner"
                                                                                                          : " prisoners");
             // who can be had
-            int offers = 0, sales = 0, own = 0;
+            int offers = 0, sales = 0, own = 0, theirs = 0;
             g_Game->GetPrison().apply([&](sGirl& girl) {
+                if (prison::rival_of(girl)) ++theirs;
                 if (prison::can_be_offered(girl)) ++offers;
                 else if (prison::for_sale(girl)) ++sales;
                 else if (g_Game->prison().record(girl).players()) ++own;
             });
-            for (const auto& men : g_Game->prison().gang_men()) own += men.Men;
+            for (const auto& men : g_Game->prison().gang_men()) if (men.players()) own += men.Men;
             add_fact("Free women to ask", offers > 0 ? std::to_string(offers) : "None");
             add_fact("Slaves for sale", sales > 0 ? std::to_string(sales) : "None");
+            if (g_Game->prison().auction().Girl) add_fact("Auction", "This week", WARNING);
+            if (theirs > 0) add_fact("Rivals' girls", std::to_string(theirs));
             if (own > 0) add_fact("Your own people", std::to_string(own), WARNING);
             // stage 3b: the captain of the guard, his bribe and the raids
             const int bribe = g_Game->factions().guard_bribe();
