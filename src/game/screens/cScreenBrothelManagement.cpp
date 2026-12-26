@@ -192,7 +192,7 @@ static std::string get_building_summary(const cBuilding& building)
     if (building.goods_worth() > 0) {
         ss << "\n  in gold: \t" << building.cash_profit() << "\n  goods in your store: \t" << building.goods_worth();
     }
-    if (const std::string asking = applicants::status(building); !asking.empty()) ss << "\nWomen asking for work: \t" << asking;
+    if (const std::string asking = applicants::status(building); !asking.empty()) ss << "\nWomen may ask for work: \t" << asking;
     ss << "\nYour Gold: \t" << g_Game->gold().ival();
     ss << "\nSecurity Level: \t" << building.security();
     ss << "\nDisposition: \t" << g_Game->player().disposition_text();

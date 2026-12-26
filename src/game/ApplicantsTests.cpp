@@ -17,6 +17,7 @@
 #include <algorithm>
 #include "HeadlessTestGame.h"
 #include "Applicants.h"
+#include "CustomerDebts.h"
 #include "IGame.h"
 #include "Moneylender.h"
 #include "TownEvents.h"
@@ -54,20 +55,17 @@ TEST_CASE("women ask for work only where they would want to work") {
     content_house(house);
     CHECK(applicants::why_not(house) == "");
 
-    SUBCASE("an unhappy girl") {
-        auto girl = add_girl(house, applicants::CONTENT_HAPPINESS - 1);
-        CHECK(applicants::why_not(house) == "1 of 5 girls are not content");
-        girl->set_stat(STAT_HAPPINESS, applicants::CONTENT_HAPPINESS);
+    SUBCASE("the happiness is an average") {
+        auto girl = add_girl(house, 85);
+        CHECK(applicants::why_not(house) == "the girls are not happy enough (89, not 90)");
+        house.girls().get_girl(0)->set_stat(STAT_HAPPINESS, 95);
         CHECK(applicants::why_not(house) == "");
     }
-    SUBCASE("one unhappy girl in ten does not matter") {
-        content_house(house, 5);
-        add_girl(house, 10);
+    SUBCASE("slaves do not matter, only how they live") {
+        add_girl(house, 90, 4, true);
         CHECK(applicants::why_not(house) == "");
-    }
-    SUBCASE("a slave") {
-        add_girl(house, 100, 9, true);
-        CHECK(applicants::why_not(house) == "slaves work here");
+        add_girl(house, 20, 4, true);
+        CHECK(applicants::why_not(house) != "");
     }
     SUBCASE("poor rooms") {
         house.girls().apply([](sGirl& girl) { girl.m_AccLevel = 3; });
@@ -80,7 +78,7 @@ TEST_CASE("women ask for work only where they would want to work") {
     }
 }
 
-TEST_CASE("every second week, half of the times, three women come to a good house") {
+TEST_CASE("every second week, half of the times, a woman comes to a good house") {
     test_game::sHeadlessGame game;
     content_house(*game.brothel);
     g_Dice.seed(5);
@@ -88,14 +86,12 @@ TEST_CASE("every second week, half of the times, three women come to a good hous
     const int weeks = 2000;
     for (int i = 0; i < weeks; ++i) {
         g_Game->applicants().week_end();
-        const auto count = g_Game->applicants().girls().size();
-        if (count > 0) {
-            CHECK(count == applicants::COUNT);
+        if (g_Game->applicants().girl()) {
             ++came;
             if (g_Game->get_weeks_played() % 2 != 0) ++odd;
-            scripting::cHeadlessPick pick("Take none of them on");
+            scripting::cHeadlessPick pick("Send her away");
             scripting::answer_headless_dialogs();
-            CHECK(g_Game->applicants().girls().empty());
+            CHECK_FALSE(g_Game->applicants().girl());
         }
         g_Game->advance_date();
     }
@@ -105,24 +101,49 @@ TEST_CASE("every second week, half of the times, three women come to a good hous
     CHECK(game.brothel->num_girls() == 4);
 }
 
-TEST_CASE("the player takes one of the women on") {
+TEST_CASE("the player takes the woman on") {
     test_game::sHeadlessGame game;
     content_house(*game.brothel);
     REQUIRE(g_Game->applicants().come_to(*game.brothel));
-    REQUIRE(g_Game->applicants().girls().size() == 3);
     CHECK(g_Game->applicants().building() == game.brothel);
-    auto first = g_Game->applicants().girls()[0];
-    CHECK(g_Game->applicants().label(0).find(first->FullName()) == 0);
-    CHECK(g_Game->applicants().details(0).find("Best at: ") != std::string::npos);
-    CHECK(g_Game->applicants().label(3) == "");
-    // without a window, the first options are picked: the first woman, "Take her on"
+    auto girl = g_Game->applicants().girl();
+    REQUIRE(girl);
+    CHECK(g_Game->applicants().text().find(girl->FullName()) == 0);
+    CHECK(g_Game->applicants().text().find("Best at: ") != std::string::npos);
+    // without a window, the first option is picked: "Take her on"
     scripting::answer_headless_dialogs();
     CHECK(game.brothel->num_girls() == 5);
-    CHECK(first->m_Building == game.brothel);
-    CHECK_FALSE(first->is_slave());
-    CHECK(first->m_AccLevel == 4);
-    CHECK(g_Game->applicants().girls().empty());
+    CHECK(girl->m_Building == game.brothel);
+    CHECK_FALSE(girl->is_slave());
+    CHECK(girl->m_AccLevel == 4);
+    CHECK_FALSE(g_Game->applicants().girl());
     CHECK(game.sink->errors.empty());
+}
+
+TEST_CASE("a small note of a customer goes to the moneylender without a question, and never for nothing") {
+    test_game::sHeadlessGame game;
+    auto& book = g_Game->debt_book();
+    auto overdue = [&](int amount) {
+        sDebtor debtor;
+        debtor.Who = "a porter";
+        debtor.Amount = amount;
+        debtor.Weeks = customer_debts::DUE_WEEKS;
+        book.Debtors = {debtor};
+        std::vector<std::string> report;
+        for (int i = 0; i < 100; ++i) {     // until he does not pay by chance
+            report = book.week_end();
+            if (report.empty() || report[0].find("moneylender") != std::string::npos) break;
+            book.Debtors = {debtor};
+        }
+        return report;
+    };
+    auto report = overdue(1);
+    CHECK_FALSE(book.HasPending);
+    REQUIRE(report.size() == 1);
+    CHECK(report[0].find("for 1 gold") != std::string::npos);
+    report = overdue(customer_debts::MIN_QUESTION);
+    CHECK(book.HasPending);
+    CHECK(report.empty());
 }
 
 TEST_CASE("the player is told for how many weeks the gold lasts") {

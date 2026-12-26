@@ -18,23 +18,20 @@
 
 #include <memory>
 #include <string>
-#include <vector>
 
 class sGirl;
 class cBuilding;
 
 /*!
  * Women who ask the player for work. Nobody asks at a house by chance alone: it must be one where a woman would want to
- * work. All of its girls are free, nearly all of them are content, and they live well. Every second week, with a chance
- * of one in two, three women come to one such house, and the player may take one of them on.
+ * work, where the girls are happy and live well. Every second week, with a chance of one in two, a woman comes to one
+ * such house, and the player may take her on.
  */
 namespace applicants {
     constexpr int EVERY_WEEKS = 2;
     constexpr int CHANCE = 50;              ///< percent, each time
-    constexpr int COUNT = 3;                ///< how many come at once
     constexpr int MIN_GIRLS = 2;            ///< below this many girls nobody has heard of the house
-    constexpr int CONTENT_HAPPINESS = 60;   ///< a girl this happy speaks well of the house...
-    constexpr int CONTENT_PERCENT = 90;     ///< ...and so many percent of the girls have to
+    constexpr int MIN_HAPPINESS = 90;       ///< on the average of the girls, free or slaves
     constexpr int MIN_ACCOMMODATION = 4;    ///< "Comfortable", on the average of the girls; plain rooms allow it
 
     /// Why no woman would ask for work in this building, in a few words; empty if they may come.
@@ -46,27 +43,24 @@ namespace applicants {
     public:
         void reset();
 
-        /// The end of the week: whether women come to one of the houses.
+        /// The end of the week: whether a woman comes to one of the houses.
         void week_end();
-        /// Women come to this building now, and the script asks the player. False if they would not.
+        /// A woman comes to this building now, and the script asks the player. False if none would.
         bool come_to(cBuilding& building);
 
-        /// The house they came to, or nullptr.
+        /// The house she came to, or nullptr.
         cBuilding* building() const;
-        const std::vector<std::shared_ptr<sGirl>>& girls() const { return m_Girls; }
+        /// The woman who asks for work now, or nullptr.
+        const std::shared_ptr<sGirl>& girl() const { return m_Girl; }
 
-        /// The words for the script; `index` counts from 0.
-        std::string intro() const;
-        std::string label(int index) const;
-        std::string details(int index) const;
-        /// The player takes her on; returns what happens, for the player. The others go.
-        std::string take(int index);
-        /// Nobody is taken on.
-        void send_away();
+        /// Who she is and where she wants to work, for the script.
+        std::string text() const;
+        /// The player takes her on, or not. Returns what happens, for the player; empty if there is nothing to say.
+        std::string answer(bool take);
 
     private:
-        std::vector<std::shared_ptr<sGirl>> m_Girls;    ///< not saved: they do not wait
-        int m_Building = -1;                            ///< index in the player's buildings
+        std::shared_ptr<sGirl> m_Girl;      ///< not saved: she does not wait
+        int m_Building = -1;                ///< index in the player's buildings
     };
 }
 

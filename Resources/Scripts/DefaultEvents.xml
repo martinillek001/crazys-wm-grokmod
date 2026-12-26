@@ -23,8 +23,8 @@
     <Event Name="town:taxes" Script="TownEvents.lua" Function="Taxes" />
     <Event Name="town:guest" Script="TownEvents.lua" Function="Guest" />
     <Event Name="town:preacher" Script="TownEvents.lua" Function="Preacher" />
-    <!-- Women ask for work at a house where the girls are content and live well (see Applicants.h). -->
-    <Event Name="applicants" Script="Applicants.lua" Function="Ask" />
+    <!-- A woman asks for work at a house where the girls are happy and live well (see Applicants.h). -->
+    <Event Name="applicant" Script="Applicant.lua" Function="Ask" />
     <!-- Stage 4b: a patron of the theatre offers his support, or invites his protégée (see TheatrePatrons.h). -->
     <Event Name="theatre:patron" Script="TheatrePatrons.lua" Function="Ask" />
 </EventMapping>

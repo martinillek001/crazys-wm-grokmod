@@ -245,40 +245,24 @@ static const luaL_Reg funx [] = {
             lua_pushstring(L, brothel ? brothel->name().c_str() : "");
             return 1;
         }},
-        // the women who ask for work (Applicants.lua); they count from 1
-        { "ApplicantCount",              cify_no_arg([](){ return (int)g_Game->applicants().girls().size(); })},
-        { "ApplicantIntro",              [](lua_State* L) -> int {
-            lua_pushstring(L, g_Game->applicants().intro().c_str());
-            return 1;
-        }},
-        { "ApplicantLabel",              [](lua_State* L) -> int {
-            int index = luaL_checkinteger(L, 1);
-            lua_pushstring(L, g_Game->applicants().label(index - 1).c_str());
-            return 1;
-        }},
-        { "ApplicantDetails",            [](lua_State* L) -> int {
-            int index = luaL_checkinteger(L, 1);
-            lua_pushstring(L, g_Game->applicants().details(index - 1).c_str());
+        // the woman who asks for work (Applicant.lua)
+        { "ApplicantText",               [](lua_State* L) -> int {
+            lua_pushstring(L, g_Game->applicants().text().c_str());
             return 1;
         }},
         { "ShowApplicant",               [](lua_State* L) -> int {
-            int index = luaL_checkinteger(L, 1);
-            const auto& girls = g_Game->applicants().girls();
+            // 1: her picture, 0: no longer
+            const bool show = luaL_checkinteger(L, 1) != 0;
             if (!has_window_manager()) return 0;
-            // 0: no longer
             if (auto* window = dynamic_cast<cGameWindow*>(window_manager().GetWindow(false))) {
-                window->ShowVisitor(index >= 1 && index <= (int)girls.size() ? girls[index - 1].get() : nullptr);
+                window->ShowVisitor(show ? g_Game->applicants().girl().get() : nullptr);
             }
             return 0;
         }},
-        { "TakeApplicant",               [](lua_State* L) -> int {
-            int index = luaL_checkinteger(L, 1);
-            lua_pushstring(L, g_Game->applicants().take(index - 1).c_str());
+        { "ApplicantAnswer",             [](lua_State* L) -> int {
+            int take = luaL_checkinteger(L, 1);
+            lua_pushstring(L, g_Game->applicants().answer(take != 0).c_str());
             return 1;
-        }},
-        { "SendApplicantsAway",          [](lua_State* L) -> int {
-            g_Game->applicants().send_away();
-            return 0;
         }},
         { "KeepCustomersAway",           [](lua_State* L) -> int {
             int percent = luaL_checkinteger(L, 1);

@@ -40,6 +40,10 @@ namespace customer_debts {
     constexpr int REPAY_CHANCE_RICH = 90;
     /// the moneylender buys a note for this much of it, in percent
     constexpr int SELL_PERCENT = 50;
+    /// a smaller note is not worth a question: he buys it like the others
+    constexpr int MIN_QUESTION = 20;
+    /// what he pays for a note, at least 1 gold
+    int sell_value(int amount);
     /// a gang gets the gold with this chance; the guard notices
     constexpr int COLLECT_CHANCE = 50;
     constexpr int COLLECT_SUSPICION = 1;

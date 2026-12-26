@@ -18,6 +18,7 @@
 #include <algorithm>
 #include <cmath>
 #include <sstream>
+#include <vector>
 #include "CLog.h"
 #include "Establishment.h"
 #include "IGame.h"
@@ -38,8 +39,7 @@ namespace applicants {
 namespace {
     struct sHouse {
         int girls = 0;
-        int slaves = 0;
-        int content = 0;
+        double happiness = 0;
         double accommodation = 0;
     };
 
@@ -48,11 +48,13 @@ namespace {
         building.girls().visit([&](const sGirl& girl) {
             if (girl.is_dead()) return;
             ++house.girls;
-            if (girl.is_slave()) ++house.slaves;
-            if (girl.happiness() >= CONTENT_HAPPINESS) ++house.content;
+            house.happiness += girl.happiness();
             house.accommodation += girl.m_AccLevel;
         });
-        if (house.girls > 0) house.accommodation /= house.girls;
+        if (house.girls > 0) {
+            house.happiness /= house.girls;
+            house.accommodation /= house.girls;
+        }
         return house;
     }
 
@@ -71,9 +73,9 @@ namespace {
 std::string why_not(const cBuilding& building) {
     const sHouse house = look_at(building);
     if (house.girls < MIN_GIRLS) return "too few girls work here";
-    if (house.slaves > 0) return "slaves work here";
-    if (house.content * 100 < house.girls * CONTENT_PERCENT) {
-        return std::to_string(house.girls - house.content) + " of " + std::to_string(house.girls) + " girls are not content";
+    if (house.happiness < MIN_HAPPINESS) {
+        return "the girls are not happy enough (" + std::to_string((int)house.happiness) + ", not " +
+               std::to_string(MIN_HAPPINESS) + ")";
     }
     if (house.accommodation < MIN_ACCOMMODATION) {
         return "the girls live poorly (" + cGirls::Accommodation((int)house.accommodation) + ", not " +
@@ -86,13 +88,13 @@ std::string why_not(const cBuilding& building) {
 std::string status(const cBuilding& building) {
     if (building.type() == BuildingType::HOUSE) return "";
     const std::string reason = why_not(building);
-    return reason.empty() ? "may come" : "no\n  " + reason;
+    return reason.empty() ? "yes" : "no\n  " + reason;
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
 
 void cApplicants::reset() {
-    m_Girls.clear();
+    m_Girl.reset();
     m_Building = -1;
 }
 
@@ -119,44 +121,26 @@ bool cApplicants::come_to(cBuilding& target) {
     for (int i = 0; i < (int)all.size(); ++i) if (all[i].get() == &target) m_Building = i;
 
     const bool arena = target.type() == BuildingType::ARENA;
-    for (int i = 0; i < COUNT; ++i) {
-        std::shared_ptr<sGirl> girl;
-        if (g_Dice.percent(g_Game->settings().get_percent(settings::WORLD_ENCOUNTER_UNIQUE))) {
-            girl = g_Game->GetRandomUniqueGirl(false, false, arena, false, false);
-        }
-        if (!girl) girl = g_Game->CreateRandomGirl(arena ? SpawnReason::ARENA : SpawnReason::RECRUITED);
-        if (girl) m_Girls.push_back(std::move(girl));
+    if (g_Dice.percent(g_Game->settings().get_percent(settings::WORLD_ENCOUNTER_UNIQUE))) {
+        m_Girl = g_Game->GetRandomUniqueGirl(false, false, arena, false, false);
+        // she stays in the pool of the game, so that she is not lost if she is not taken on
+        if (m_Girl) g_Game->girl_pool().AddGirl(m_Girl);
     }
-    // a unique girl stays in the pool of the game, so that she is not lost if she is not taken on
-    for (auto& girl : m_Girls) if (girl->IsUnique()) g_Game->girl_pool().AddGirl(girl);
-    if (m_Girls.empty()) return false;
+    if (!m_Girl) m_Girl = g_Game->CreateRandomGirl(arena ? SpawnReason::ARENA : SpawnReason::RECRUITED);
+    if (!m_Girl) return false;
 
-    g_LogFile.info("girls", "Women ask for work at ", target.name());
-    g_Game->PushEvent(events::APPLICANTS);
+    g_LogFile.info("girls", m_Girl->FullName(), " asks for work at ", target.name());
+    g_Game->PushEvent(events::APPLICANT);
     return true;
 }
 
-std::string cApplicants::intro() const {
+std::string cApplicants::text() const {
     const cBuilding* house = building();
-    if (!house || m_Girls.empty()) return "";
-    std::string count = m_Girls.size() == 1 ? "A woman asks" : std::to_string(m_Girls.size()) + " women ask";
-    return count + " for work at " + house->name() + ".\nYour girls there are content and live well, and word gets "
-           "around.\nYou can take one of them on.";
-}
-
-std::string cApplicants::label(int index) const {
-    if (index < 0 || index >= (int)m_Girls.size()) return "";
-    const sGirl& girl = *m_Girls[index];
-    const SKILLS best = best_skills(girl).front();
-    return girl.FullName() + ", " + std::to_string(girl.age()) + ": beauty " + std::to_string(girl.beauty()) +
-           ", " + get_skill_name(best) + " " + std::to_string(girl.get_skill(best));
-}
-
-std::string cApplicants::details(int index) const {
-    if (index < 0 || index >= (int)m_Girls.size()) return "";
-    const sGirl& girl = *m_Girls[index];
+    if (!house || !m_Girl) return "";
+    const sGirl& girl = *m_Girl;
     std::stringstream ss;
-    ss << girl.FullName() << ", " << girl.age() << " years old\n"
+    ss << girl.FullName() << ", " << girl.age() << ", asks for work at " << house->name() << ".\n"
+       << "She heard that your girls there are happy and live well.\n"
        << "Beauty " << girl.beauty() << ", charisma " << girl.charisma() << ", intelligence " << girl.intelligence()
        << ", constitution " << girl.constitution() << "\nBest at: ";
     bool first = true;
@@ -167,26 +151,19 @@ std::string cApplicants::details(int index) const {
     return ss.str();
 }
 
-std::string cApplicants::take(int index) {
+std::string cApplicants::answer(bool take) {
     cBuilding* house = building();
-    if (!house || index < 0 || index >= (int)m_Girls.size()) return "";
-    auto girl = m_Girls[index];
-    if (house->free_rooms() <= 0) {
-        send_away();
-        return "There is no free room left at " + house->name() + ", so she goes home again.";
-    }
+    const std::shared_ptr<sGirl> girl = m_Girl;
+    reset();
+    if (!take || !house || !girl) return "";
+    if (house->free_rooms() <= 0) return "There is no free room left at " + house->name() + ", so she goes home again.";
     g_Game->girl_pool().TakeGirl(girl.get());
     girl->set_default_house_percent();
     // she came because of how the others live, and expects the same
     const int level = (int)std::lround(look_at(*house).accommodation);
     house->add_girl(girl);
     girl->m_AccLevel = establishment::allowed_accommodation(*girl, level);
-    send_away();
     return girl->FullName() + " works at " + house->name() + " now. She lives as well as the others there.";
-}
-
-void cApplicants::send_away() {
-    reset();
 }
 
 }

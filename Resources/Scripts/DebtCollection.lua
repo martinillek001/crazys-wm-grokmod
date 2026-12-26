@@ -7,7 +7,7 @@ function Overdue()
     local amount = wm.CustomerDebtAmount()
     Dialog("Your bookkeeper taps a note in the ledger: " .. who .. " owes you " .. amount .. " gold for a night " ..
             "in your brothel. It was due a week ago and he has not paid a copper.")
-    local options = { "Sell the note to the moneylender (" .. math.floor(amount / 2) .. " gold now)" }
+    local options = { "Sell the note to the moneylender (" .. math.ceil(amount / 2) .. " gold now)" }
     local actions = { 0 }
     if wm.CustomerDebtCanCollect() == 1 then
         table.insert(options, "Send a gang to collect it (half the time they find the gold; the guard notices)")
