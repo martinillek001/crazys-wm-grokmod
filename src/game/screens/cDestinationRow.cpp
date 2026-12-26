@@ -30,6 +30,7 @@ namespace {
     constexpr int GAP = 8;                  // between two buttons
     constexpr int DUNGEON_GAP = 24;         // before the dungeon, which is not a building
     constexpr int ROW_GAP = 8;
+    constexpr int MIN_ROW = 3;              // so few buttons in each of two rows always fit
     constexpr int MAX_W = 280;              // a long name is shortened
 
     struct sButtonName {
@@ -88,9 +89,14 @@ void cDestinationRow::update(cInterfaceWindowXML& screen, const cBuilding* targe
     const int gap = kit_px(GAP);
     int x = m_Left;
     int y = m_Top;
+    // the XML has room for two rows: with many buildings the buttons get narrower instead of a third row off the screen
+    int shown = m_Dungeon >= 0 ? 1 : 0;
+    for (const auto& entry : m_Entries) shown += building(entry) ? 1 : 0;
+    const int per_row = std::max(1, (shown + 1) / 2);
+    const int fit = (right - m_Left - kit_px(DUNGEON_GAP) - (per_row - 1) * gap) / per_row;
     auto place = [&](cButton* button, int extra_gap) {
         const int h = button->GetHeight();
-        const int w = std::min(kit_px(MAX_W), m_Paint->ButtonWidth(button->GetLabel(), button->GetIcon(), h));
+        const int w = std::min(shown > 2 * MIN_ROW ? std::min(fit, kit_px(MAX_W)) : kit_px(MAX_W), m_Paint->ButtonWidth(button->GetLabel(), button->GetIcon(), h));
         if (x > m_Left) x += extra_gap;
         if (x > m_Left && x + w > right) {
             x = m_Left;

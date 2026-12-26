@@ -460,11 +460,13 @@ void cScreenTurnSummary::rebuild(bool reset)
     const int town_section = (int)sections.size();
     sections.push_back(sFeedSection{"Town", "b-mayor", false});
 
-    long long profit = 0;
+    long long profit = 0;       // in gold
+    long long goods = 0;        // what the goods they made are worth
     long long customers = 0;
     for (int i = 0; i < num_buildings; ++i) {
         cBuilding& building = buildings.get_building(i);
-        profit += building.week_profit();
+        profit += building.cash_profit();
+        goods += building.goods_worth();
         customers += building.m_TotalCustomers;
 
         // the building's own reports, in one line
@@ -593,7 +595,13 @@ void cScreenTurnSummary::rebuild(bool reset)
     std::vector<sFeedStat> stats;
     stats.push_back(sFeedStat{"Building profit", (profit > 0 ? "+" : "") + format_hud_gold(profit),
                               profit > 0 ? GAIN : (profit < 0 ? LOSS : TEXT_100),
-                              "What your buildings earned last week, with the goods they made, minus what they cost."});
+                              "The gold your buildings earned last week, minus what they cost. Taxes, gangs, shopping "
+                              "and goods still in your store are not in it."});
+    if (goods > 0) {
+        stats.push_back(sFeedStat{"Goods made", format_hud_gold(goods), TEXT_100,
+                                  "What the goods your buildings made for your store last week are worth. They are gold "
+                                  "only when they are sold."});
+    }
     stats.push_back(sFeedStat{"Customers", format_hud_gold(customers), TEXT_100,
                               "Customers who came to your buildings last week."});
     stats.push_back(sFeedStat{"Need attention", std::to_string(attention), attention > 0 ? WARN : GAIN,

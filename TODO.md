@@ -133,6 +133,40 @@ Never tested by the analysis:
 * [ ] Only partly read: jobs of the brothel, private training, patrons of the theatre, scripts of the bedroom, encounters
   in town, and the code of most screens
 
+## After the evaluation of all buildings of 26 December (Martin's decisions; the measurements are in the project files, `hodnoceni-budov`)
+Four stages, each with a pull request of its own.
+
+Shifts: working in a single shift should not be the norm. Strong girls manage two different jobs, weaker ones one job with
+the other shift free.
+
+1. Repair
+   * [x] The matron keeps the schedule, and the small repairs (see `CHANGES.md`)
+   * Tried and left out: auto rest that takes only the day shift from a tired girl. Eight average girls made 787 gold a week
+     with it and 939 without
+2. Balance
+   * [ ] The town pays less for more of the same goods: the first 1,500 gold a week of a kind in full, the next 1,500 half,
+     the rest a quarter
+   * [ ] A beast costs 80, the marketer brings 60 to 100
+   * [ ] The arena: the first four fights of a night in full, the next four half, the rest a quarter; beast fights 50 % more
+   * [ ] The clinic can hire a doctor of the town for 200 a week
+   * [ ] The theatre is the road to the nobility: a small profit, and its favour is easy to see. The first 50 seats without
+     upkeep, 1 gold for each one after that
+3. Connect
+   * [ ] A card for each building that says what it gives to the others. It also says that the district does not matter to
+     the casino, the theatre and the arena (no other change there)
+   * [ ] The girls eat: about 10 gold a week each, from your own farm or bought
+   * [ ] Orders for the workshop; beasts in the shop for 120, at most five a week
+   * [ ] Show whether a girl can stand two shifts, so that the player can choose
+4. Rebuild
+   * [ ] The farm: about 7 jobs instead of 17. The butcher, the baker and the milker promise crops and animals of your own,
+     and the vet heals nothing
+   * [ ] The school teaches trades (service, performance, medicine, crafting) and keeps the attributes, perhaps within
+     other courses
+   * [ ] The house of the player: the start stays there, the recruiter moves to the city gate, feasts for patrons
+
+Still open: `JTest`, the test girl, is one of only two templates of random girls the game brings, so she turns up in games
+without added packs. Taking her out would leave one template; other girls have to come first.
+
 ## Scripting
 * [ ] Extend lua scripting to cover everything the old scripts did
 * [ ] New Commands:

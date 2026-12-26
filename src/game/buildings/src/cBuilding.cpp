@@ -374,6 +374,11 @@ void cBuilding::GirlEndShift(sGirl& girl, bool is_night) {
             else if (h < 40)/*      */    ss << " is hurt.\nShe should rest and recuperate.\n";
             sum = EVENT_WARNING;
         }
+        else if (m_AutoRestGirls && h >= 40 && girl.m_PrevDayJob == JOB_UNSET && girl.m_PrevNightJob == JOB_UNSET &&
+                 !auto_rest::is_resting(girl))
+        {
+            // she is only tired, and auto rest sees to that at the end of this shift, by the player's own sliders
+        }
         else    // do all other girls with a matron working
         {
             // the girl has been working (a girl on auto rest is already resting, the matron just helps her recover)

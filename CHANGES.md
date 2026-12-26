@@ -1,3 +1,40 @@
+# After Velvet Crown 1.5 alpha
+## The buildings, first stage: a matron keeps the schedule
+The first of four stages after the evaluation of all buildings (Martin's decisions are in `TODO.md`). It repairs; prices and
+the balance of the buildings come next.
+
+* **A free shift stays free.** With a matron (or a Doctore, foreman and so on) a rested girl with one job and one free shift
+  lost her job: the matron took the free shift for idleness and gave her other work for both shifts, or none. Fighters of
+  the arena ended in training, and whores who worked only by day stopped earning. Now the free shift is a part of her
+  schedule, and after a rest or a childbirth she returns to the same job in the same shift. Two different jobs, by day and
+  at night, are kept as well. Only a girl without any job gets one from the matron.
+* **One rule for tired girls.** With Auto Rest on, the matron leaves a girl who is only tired to it, so the sliders of the
+  building decide. Hurt girls (health under 40) she still takes off duty at once.
+
+Gold a week, the median of 12 games of 52 weeks with girls of average skill:
+
+| staff | before | now |
+|---|---|---|
+| arena, 6 fighters at night and a Doctore | 176 | 1 770 |
+| brothel, 10 whores by day only and a matron | 62 | 1 027 |
+| workshop, 8 girls in both shifts and a foreman | 2 290 | 2 537 |
+| brothel, 10 whores in both shifts and a matron | 1 118 | 981 |
+
+The last row is within the spread of the games (919 to 1 401 before, 881 to 1 373 now). A manager still costs more than she
+brings in houses of this size: without one the arena makes 2 028 and the brothel 1 140.
+
+Small repairs:
+* The farm and your house gave an idle girl no work ("this part of the code has not been added yet"). On the farm she now
+  gets the garden, the bakery, the brewery or the butcher's, whichever she does best; in your house she cleans.
+* The switch of buildings in the top bar works on the screens of the school and the workshop.
+* The weekly summary counts only gold as the profit of the buildings; the goods they made have a tile of their own.
+* The list of jobs explains all grades, also I and X.
+* With many buildings the buttons for moving girls stay in two rows instead of running off the screen.
+* The office says "Beasts in your store", and the buttons that buy talks with girls say so ("1 talk", "10 talks").
+* The dungeon shows how many weeks a kidnapped girl needs to get over it.
+* Messages about fame and filth name the building instead of calling each one a brothel, and the debtor of the casino is
+  brought by your people, since the casino has no manager.
+
 # Velvet Crown 1.5 alpha
 Everything since 1.0 alpha: a redrawn town of five districts, rival houses with girls of their own, the factions of the
 town, the law and a living prison, crime as a career, and a theatre in place of the film studio. Saves of 1.0 alpha, of

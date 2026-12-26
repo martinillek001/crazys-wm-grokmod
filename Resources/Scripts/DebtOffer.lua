@@ -22,7 +22,7 @@ end
 function FromCasino(girl)
     local debt = wm.SlavePrice(girl)
     Dialog(girl:name() .. " lost everything at your tables tonight, and then " .. debt .. " gold more that she does " ..
-            "not have. Your casino manager brings her to you.")
+            "not have. Your people at the casino bring her to you.")
     Dialog("\"Please,\" she says. \"They will throw me into the debtors' prison. Pay what I owe, and I will sign " ..
             "myself over to you. I will work it off, however you want.\"")
     local choice = ChoiceBox("", "\"Pay her debt of " .. debt .. " gold and take her.\"", "\"The guard can have her.\"")

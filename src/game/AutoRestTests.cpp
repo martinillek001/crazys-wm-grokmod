@@ -441,3 +441,28 @@ TEST_CASE("turning auto rest on applies it at once") {
     CHECK(girl->m_DayJob == JOB_CLEANING);
     CHECK(girl->m_NightJob == JOB_SECURITY);
 }
+
+TEST_CASE("a matron keeps the schedule of a girl with one free shift") {
+    AutoRestGame game;
+    // the fault: a rested girl whose free shift came first lost her job for good, or was given another one
+    auto matron = make_girl(JOB_MATRON, JOB_MATRON, 0);
+    matron->remove_status(STATUS_SLAVE);
+    matron->set_stat(STAT_OBEDIENCE, 100);
+    game.brothel->add_girl(matron, true);
+    JOBS day = JOB_RESTING, night = JOB_CLEANING, free_shift = JOB_RESTING;
+    SUBCASE("works at night") {}
+    SUBCASE("works by day") { day = JOB_CLEANING; night = JOB_RESTING; }
+    // childbirth remembers only the shifts with a job
+    SUBCASE("works at night, back from childbirth") { free_shift = JOB_UNSET; }
+    auto girl = make_girl(JOB_RESTING, JOB_RESTING, 0);
+    girl->set_stat(STAT_OBEDIENCE, 100);
+    girl->set_stat(STAT_HAPPINESS, 100);
+    girl->m_PrevDayJob = day == JOB_RESTING ? free_shift : day;
+    girl->m_PrevNightJob = night;
+    game.brothel->add_girl(girl, true);
+    game.brothel->RunShift(false);
+    CHECK(girl->m_DayJob == day);
+    game.brothel->RunShift(true);
+    CHECK(girl->m_DayJob == day);
+    CHECK(girl->m_NightJob == night);
+}
