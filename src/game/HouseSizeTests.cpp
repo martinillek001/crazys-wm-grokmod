@@ -7,6 +7,7 @@
 #include <deque>
 #include <memory>
 #include <string>
+#include <vector>
 #include <tinyxml2.h>
 #include "HeadlessTestGame.h"
 #include "ScriptedUI.h"
@@ -164,4 +165,55 @@ TEST_CASE("jobs: the beasts are looked after on the farm, not in the brothel") {
     CHECK_FALSE(game.brothel->offers_job(JOB_BEASTCARER));
     CHECK(game.brothel->offers_job(JOB_EXPLORECATACOMBS));
     CHECK(game.brothel->offers_job(JOB_MASSEUSE));
+}
+
+TEST_CASE("casino: a full crew earns more than six escorts") {
+    const std::vector<JOBS> crew = {JOB_CASINOMANAGER, JOB_DEALER, JOB_DEALER, JOB_DEALER, JOB_BARMAID, JOB_WAITRESS,
+                                    JOB_BARCOOK, JOB_SINGER, JOB_PIANO, JOB_ENTERTAINMENT, JOB_XXXENTERTAINMENT};
+    const std::vector<JOBS> escorts(6, JOB_ESCORT);
+    constexpr int GAMES = 6, WEEKS = 16;
+    for (int skill : {60, 90}) {
+        long earned[2] = {0, 0};
+        for (int which : {0, 1}) {
+            for (int seed = 1; seed <= GAMES; ++seed) {
+                g_Dice.seed(seed * 41);
+                test_game::sHeadlessGame game;
+                g_Game->town_events().enabled(false);
+                cBuilding& casino = game.casino();
+                std::vector<std::shared_ptr<sGirl>> girls;
+                const auto& jobs = which == 0 ? crew : escorts;
+                for (JOBS job : jobs) {
+                    auto girl = std::make_shared<sGirl>(false);
+                    girl->SetName("Test", "", "Girl");
+                    for (STATS stat : {STAT_CHARISMA, STAT_BEAUTY, STAT_INTELLIGENCE, STAT_CONFIDENCE, STAT_AGILITY,
+                                       STAT_CONSTITUTION, STAT_STRENGTH, STAT_REFINEMENT}) {
+                        girl->set_stat(stat, skill);
+                    }
+                    for (SKILLS s : SkillsRange) girl->set_skill_direct(s, skill);
+                    // the manager must be free, and is paid
+                    if (job == JOB_CASINOMANAGER) girl->set_default_house_percent();
+                    else {
+                        girl->set_slave();
+                        girl->house(100);
+                    }
+                    casino.add_girl(girl);
+                    girls.push_back(girl);
+                }
+                for (int week = 0; week < WEEKS; ++week) {
+                    for (std::size_t i = 0; i < girls.size(); ++i) {
+                        girls[i]->m_DayJob = girls[i]->m_NightJob = jobs[i];
+                        girls[i]->set_stat(STAT_OBEDIENCE, 100);
+                        girls[i]->set_stat(STAT_HAPPINESS, 90);
+                        girls[i]->set_stat(STAT_HEALTH, 100);
+                        girls[i]->set_stat(STAT_TIREDNESS, 0);
+                    }
+                    g_Game->NextWeek();
+                    earned[which] += casino.week_profit();
+                }
+            }
+        }
+        MESSAGE("skill ", skill, ": full crew ", earned[0] / (GAMES * WEEKS), " a week, six escorts ",
+                earned[1] / (GAMES * WEEKS));
+        CHECK(earned[0] > earned[1]);
+    }
 }
