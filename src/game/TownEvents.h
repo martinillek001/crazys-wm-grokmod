@@ -25,8 +25,8 @@ class sGirl;
 class cBuilding;
 
 /*!
- * Stage 3b: the events of the factions. At the end of a week the town may come to the player with one of eight
- * events, two for each faction, picked by how the faction stands with him: the captain of the guard wants a bigger
+ * Stage 3b: the events of the factions. At the end of a week the town may come to the player with one of nine
+ * events, two for each faction and one for a rich house, picked by how the faction stands with him: the captain of the guard wants a bigger
  * share of the bribe, a hostile guard closes the street to a brothel, a councillor asks for a gift for the bridge, a
  * hostile city hall sends its tax collector, a countess invites a girl to her ball, a nobleman complains of a rough
  * guest, a hostile church preaches in front of a brothel, and a priest asks the player to set an unhappy slave free.
@@ -46,8 +46,9 @@ namespace factions {
         GUEST,          ///< the nobility (not favourable): a nobleman complains of a rough guest
         PREACHER,       ///< a hostile church: a preacher preaches in front of a brothel
         PRIEST,         ///< the church (not hostile): a priest asks the player to set an unhappy slave free
+        WORKS,          ///< the city hall (not hostile) asks a rich house to pay for a public building, see HouseSize.h
     };
-    constexpr int TOWN_EVENT_COUNT = 8;
+    constexpr int TOWN_EVENT_COUNT = 9;
 
     /// "captain", "street", ... (for the save and the log)
     const char* town_event_key(ETownEvent event);
@@ -113,6 +114,10 @@ namespace factions {
         bool enabled() const { return m_Enabled; }
         void enabled(bool on) { m_Enabled = on; }
 
+        /// The player paid for a public building: for so many weeks the city does not tax his profit.
+        void free_of_profit_tax(int weeks);
+        int tax_free_weeks() const;
+
         int last_week() const { return m_LastWeek; }
         void last_week(int week) { m_LastWeek = week; }
         ETownEvent last() const { return m_Last; }
@@ -137,11 +142,12 @@ namespace factions {
         int m_Brothel = -1;             ///< index in the player's buildings
         std::uint64_t m_Girl = 0;
         ETownEvent m_Last = ETownEvent::NONE;
-        int m_Weeks[TOWN_EVENT_COUNT] = {-1000, -1000, -1000, -1000, -1000, -1000, -1000, -1000};
+        int m_Weeks[TOWN_EVENT_COUNT] = {-1000, -1000, -1000, -1000, -1000, -1000, -1000, -1000, -1000};
         int m_LastWeek = -1000;
         int m_AwayBrothel = -1;         ///< index in the player's buildings
         int m_AwayPercent = 0;
         std::string m_AwayReason;
+        int m_TaxFreeUntil = 0;         ///< the first week of the profit tax again
     };
 }
 

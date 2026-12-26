@@ -105,8 +105,8 @@ TEST_CASE("heist: scouting, the order to strike, the loot and the rest") {
         CHECK(strike.resting() == heist::REST_WEEKS);
         if (strike.loot() > 0) {
             ++won;
-            CHECK(strike.loot() >= place.MinLoot);
-            CHECK(strike.loot() <= place.MaxLoot);
+            CHECK(strike.loot() >= place.MinLoot / 2);     // a new game: half
+            CHECK(strike.loot() <= place.MaxLoot / 2);
             CHECK(player.suspicion() == place.Suspicion);
         } else {
             ++lost;

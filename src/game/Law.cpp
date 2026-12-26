@@ -49,7 +49,7 @@ int rival_protection_end(int first_gang_week) {
 }
 
 long theft_cap(long average_profit) {
-    return std::max(45L, std::min(2000L, average_profit));
+    return std::max(45L, std::min(std::max(2000L, average_profit / 4), average_profit));
 }
 
 int sabotage_cap(int businesses) {

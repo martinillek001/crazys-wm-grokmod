@@ -1,7 +1,7 @@
 <!DOCTYPE Job SYSTEM "job.dtd">
 <Job ShortName="CGrd" Title="City Guard">
     <Description>
-        She will help keep Crossgate safe. The guard pays little, but her work makes the law less suspicious of you
+        She will help keep Crossgate safe. The guard pays just enough for her keep, but her work makes the law less suspicious of you
         and the guard more friendly. She can be badly wounded in a fight, but not killed.
     </Description>
 

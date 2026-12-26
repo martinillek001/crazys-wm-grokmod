@@ -92,7 +92,8 @@ void cJobManager::setup(const std::function<void(std::string)>& callback)
 
     // General Jobs
     JobFilters[JOBFILTER_GENERAL] = sJobFilter{"General", "General", "These are general jobs that work individually in any building."};
-    register_filter(JOBFILTER_GENERAL, JOB_RESTING, JOB_BEASTCARER, {});
+    // the beasts are cared for and caught on the farm
+    register_filter(JOBFILTER_GENERAL, JOB_RESTING, JOB_EXPLORECATACOMBS, {});
 
     // - Brothel Jobs
     JobFilters[JOBFILTER_BROTHEL] = sJobFilter{"Brothel", "Brothel", "These are jobs for running a brothel."};

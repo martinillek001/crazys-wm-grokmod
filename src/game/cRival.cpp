@@ -138,7 +138,7 @@ std::string cRivalManager::rivals_plunder_pc_gold(cRival* rival)
     if (g_Game->gold().ival() <= 0) return "";                        // no gold to sieze? nothing to do.
     long pc_gold = g_Game->gold().ival();                            // work out how much they take. make a note of how much we have
 
-    // stage 2c: at most the player's average weekly profit (from 45 to 2 000), so that a theft does not wipe out
+    // stage 2c: at most the player's average weekly profit (from 45 to 2 000, a quarter of it above 8 000), so that a theft does not wipe out
     // weeks of a small player's work
     const long cap = law::theft_cap(g_Game->moneylender().average_profit());
     long gold = g_Dice.random(std::min(cap, pc_gold) + 1);

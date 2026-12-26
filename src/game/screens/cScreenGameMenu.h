@@ -18,6 +18,7 @@
  */
 #pragma once
 
+#include <string>
 #include "ScreenBase.h"
 
 class cScreenGameMenu : public screens::cInGameMenuBase
@@ -28,4 +29,5 @@ public:
     void init(bool back) override;
 private:
     void setup_callbacks() override;
+    void save_as(const std::string& name);
 };

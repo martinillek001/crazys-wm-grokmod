@@ -859,7 +859,7 @@ std::vector<cGirls::sJobRatings> cGirls::GetJobRatings(const sGirl& girl)
     std::vector<sJobRatings> all;
     all.push_back({BuildingType::BROTHEL, "Brothel", {
         JobRating(girl, {{JOB_MATRON, '-'}, {JOB_SECURITY, '-'}, {JOB_EXPLORECATACOMBS, '-'},
-                         {JOB_ADVERTISING, '-'}, {JOB_CUSTOMERSERVICE, '-'}, {JOB_BEASTCARER, '-'}, {JOB_CLEANING, '?'}}),
+                         {JOB_ADVERTISING, '-'}, {JOB_CUSTOMERSERVICE, '-'}, {JOB_CLEANING, '?'}}),
         JobRating(girl, {{JOB_MASSEUSE, '-'}, {JOB_BROTHELSTRIPPER, '-'}, {JOB_BROTHELBARMAID, '-'}, {JOB_WHOREBROTHEL, '?'}, {JOB_WHORESTREETS, '?'}})}});
     if (g_Game->has_building(BuildingType::CASINO))
     {

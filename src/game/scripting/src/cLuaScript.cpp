@@ -41,6 +41,7 @@
 #include "TheatrePatrons.h"
 #include "Factions.h"
 #include "TownEvents.h"
+#include "HouseSize.h"
 #include "Applicants.h"
 #include "cGangManager.hpp"
 #include "CustomerDebts.h"
@@ -239,6 +240,11 @@ static const luaL_Reg funx [] = {
         }},
         { "PlayerGangs",                 cify_no_arg([](){ return (int)g_Game->gang_manager().GetPlayerGangs().size(); })},
         { "TownEventGold",               cify_no_arg([](){ return g_Game->town_events().gold(); })},
+        { "PublicWorksPaid",             [](lua_State*) -> int {
+            g_Game->town_events().free_of_profit_tax(house_size::WORKS_FREE_WEEKS);
+            return 0;
+        }},
+        { "PublicWorksWeeks",            cify_no_arg([](){ return house_size::WORKS_FREE_WEEKS; })},
         { "TownEventChance",             cify_no_arg([](){ return g_Game->town_events().chance(); })},
         { "TownEventBrothel",            [](lua_State* L) -> int {
             cBuilding* brothel = g_Game->town_events().brothel();

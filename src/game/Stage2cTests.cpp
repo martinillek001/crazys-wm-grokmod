@@ -887,7 +887,8 @@ TEST_CASE("rivals: protection until week 13, and 4 weeks after the first gang, a
     CHECK(law::theft_cap(0) == 45);
     CHECK(law::theft_cap(-500) == 45);
     CHECK(law::theft_cap(700) == 700);
-    CHECK(law::theft_cap(9000) == 2000);
+    CHECK(law::theft_cap(7000) == 2000);
+    CHECK(law::theft_cap(20000) == 5000);
 
     CHECK(law::sabotage_cap(0) == 1);
     CHECK(law::sabotage_cap(15) == 1);

@@ -131,7 +131,7 @@ std::string building_need(const cBuilding& building) {
             return on_job(JOB_DEALER) == 0 ? "It has no dealer: without tables the shows and the service earn nothing."
                                            : "";
         case BuildingType::CLINIC:
-            return on_job(JOB_NURSE) > 0 && on_job(JOB_DOCTOR) == 0 ? "It has no doctor: few patients come to its nurses."
+            return on_job(JOB_NURSE) > 0 && on_job(JOB_DOCTOR) == 0 ? "It has no doctor: nobody treats or cures your girls."
                                                                     : "";
         case BuildingType::ARENA:
             return on_job(JOB_FIGHTBEASTS) > 0 && g_Game->storage().beasts() == 0

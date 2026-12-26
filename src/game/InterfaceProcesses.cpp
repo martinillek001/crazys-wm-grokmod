@@ -102,6 +102,21 @@ bool SaveGame()
     return save_as(save_file_name(name) + ".gam");
 }
 
+bool SaveGameAs(const std::string& name)
+{
+    const std::string before = g_Game->save_name();
+    g_Game->save_name(save_file_name(name));
+    if (SaveGame()) return true;
+    g_Game->save_name(before);
+    return false;
+}
+
+bool save_exists(const std::string& name)
+{
+    const auto save_dir = DirPath::expand_path(cfg.saves());
+    return std::ifstream((DirPath(save_dir.c_str()) << save_file_name(name) + ".gam").str()).good();
+}
+
 std::string save_file_name(const std::string& name)
 {
     std::string file;

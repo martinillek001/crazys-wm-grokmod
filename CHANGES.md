@@ -5,6 +5,50 @@ Velvet Crown builds are converted when they are loaded.
 
 Implemented by Whoremaster (PRs #1-#5).
 
+## Costs of a big house, a clinic for your girls and jobs that pay
+Martin's answers of 26 December to the questions of the independent analysis.
+
+* **Being big costs something** (N13, `HouseSize.h`). A small house notices nothing of it.
+  * The city taxes the profit above 3 000 gold a week: 10 %, 20 % above 10 000 and 30 % above 30 000. A city hall that
+    is an ally takes 30 % less, an enemy 30 % more.
+  * From a profit of 8 000 a week on, the city hall may ask you to pay for a market hall. That costs as much as ten
+    weeks of the tax, frees you from it for thirteen and makes the city hall friendlier.
+  * A building with more than 10 girls loses 5 % of its income for each shift without a manager.
+  * A rival's theft takes up to a quarter of a week's profit from a rich house (2 000 gold at most before).
+* **The clinic is there for your girls.** Only about 5 townsfolk come in a shift. What the nurses have left of their
+  time goes to your girls in all your buildings, the worst off first (up to +20 health and -20 tiredness a week). Each
+  shift of a doctor is a visit to a sick girl, who may be cured of all but AIDS for 75 gold.
+* **Heists bring half in the first ten weeks**, and the target's text says so.
+* **Save As** in the game's menu: as many saves as you like, each under its own name. The game asks before it replaces
+  one. Enter confirms the box for a text, and its question is no longer cut off.
+* **The bar and the shows pay on their own.** The brothel's barmaid and stripper, and the bar and the shows of the casino,
+  have regulars: they earn at least three quarters of what they can, however few guests come.
+* **Customer service** sells 3 gold of drinks to each guest it looks after. **The city guard** pays for a girl's keep.
+  **The catacombs** hold more gold. **The house cook's** report says what her cooking did to the girls' happiness.
+* **The beast carer is gone from the brothel**; beasts are bred and caught on the farm. In an older save she rests.
+
+Gold a week for each girl, skills of 60, three girls alone in a building:
+
+| job | before | now |
+|---|---|---|
+| barmaid, brothel | -17 | 17 |
+| stripper, brothel | -9 | 57 |
+| singer, pianist, cook, waitress, entertainer | -22 to -29 | 7 to 9 |
+| XXX entertainer, casino stripper | -21, -10 | 32, 47 |
+| city guard (four girls) | -22 | 2 |
+| customer service | -31 | -5 |
+| nurse | 152 | 26 |
+
+Simulated players, 40 games each of 104 weeks, median gold at the end:
+
+| player | before | now | killed over a debt: before | now |
+|---|---|---|---|---|
+| lawful, no slaves | 226 000 | 191 000 | 10 of 40 | 12 of 40 |
+| careful | 306 000 | 344 000 | 3 of 40 | 4 of 40 |
+| for profit | 2 166 000 | 1 499 000 | 0 of 40 | 0 of 40 |
+
+The house for profit is still rich in the second year: it needs something to spend its gold on (`TODO.md`, N16).
+
 ## The risk of a fight is shown before, and advertising brings something
 * **City guard: a wound instead of a death.** A guard who is beaten to the ground is left with 5 health, bruised, scarred
   and fragile for some weeks. Below 30 health the captain sends her home until she heals.
