@@ -713,8 +713,10 @@ namespace screens {
             virtual void setup_callbacks() = 0;
     
         protected:
+            int m_AskBtn_id          = -1;
             int m_BackBtn_id         = -1;
             int m_GirlDescription_id = -1;
+            int m_HireBtn_id         = -1;
             int m_PrisonIcon_id      = -1;
             int m_PrisonList_id      = -1;
             int m_ReleaseBtn_id      = -1;

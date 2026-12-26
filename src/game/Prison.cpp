@@ -22,6 +22,9 @@
 #include "Establishment.h"
 #include "Factions.h"
 #include "Fear.h"
+#include "Heist.h"
+#include "Produce.h"
+#include "RivalGirls.h"
 #include "IGame.h"
 #include "Law.h"
 #include "Poaching.h"
@@ -225,6 +228,8 @@ void cPrison::save(tinyxml2::XMLElement& el) const {
         node.SetAttribute("Weeks", record.WeeksLeft);
         node.SetAttribute("Home", districts::key(record.Home));
         if (!record.Lot.empty()) node.SetAttribute("Lot", record.Lot.c_str());
+        if (!record.WorksAt.empty()) node.SetAttribute("WorksAt", record.WorksAt.c_str());
+        if (record.Told) node.SetAttribute("Told", true);
         if (record.Refusals > 0) {
             node.SetAttribute("Refusals", record.Refusals);
             node.SetAttribute("LastRefusal", record.LastRefusal);
@@ -236,6 +241,7 @@ void cPrison::save(tinyxml2::XMLElement& el) const {
         node.SetAttribute("Men", men.Men);
         node.SetAttribute("Weeks", men.WeeksLeft);
         if (!men.Rival.empty()) node.SetAttribute("Rival", men.Rival.c_str());
+        if (men.Town) node.SetAttribute("Town", true);
     }
 }
 
@@ -260,13 +266,15 @@ void cPrison::load(const tinyxml2::XMLElement* el) {
         record.WeeksLeft = std::max(1, node->IntAttribute("Weeks", 4));
         districts::by_key(text(*node, "Home"), record.Home);
         record.Lot = text(*node, "Lot");
+        record.WorksAt = text(*node, "WorksAt");
+        record.Told = node->BoolAttribute("Told", false);
         record.Refusals = node->IntAttribute("Refusals", 0);
         record.LastRefusal = node->IntAttribute("LastRefusal", -1);
         m_Records[id] = record;
     }
     for (auto* node = el->FirstChildElement("GangMen"); node; node = node->NextSiblingElement("GangMen")) {
         m_GangMen.push_back({text(*node, "Gang"), node->IntAttribute("Men", 0), node->IntAttribute("Weeks", 1),
-                             text(*node, "Rival")});
+                             text(*node, "Rival"), node->BoolAttribute("Town", false)});
     }
 }
 
@@ -280,6 +288,7 @@ void cPrison::week_end() {
     rivals_buy();
     rival_arrests();
     new_prisoners();
+    new_brawlers();
 }
 
 void cPrison::rival_gone(const std::string& name) {
@@ -399,6 +408,10 @@ void cPrison::serve_time() {
             men = m_GangMen.erase(men);
             continue;
         }
+        if (men->Town) {
+            men = m_GangMen.erase(men);
+            continue;
+        }
         men_return(*men, men->Men == 1 ? "has served his time in the town prison"
                                     : "have served their time in the town prison");
         men = m_GangMen.erase(men);
@@ -416,6 +429,13 @@ void cPrison::new_prisoners() {
     for (int i = 0; i < count && (int)g_Game->GetPrison().num() < CELLS; ++i) {
         add_from_town(random_offence());
     }
+}
+
+void cPrison::new_brawlers() {
+    const int chance = m_Mood == EMood::CALM ? BRAWLERS_CALM : m_Mood == EMood::NORMAL ? BRAWLERS_NORMAL
+                                                                                       : BRAWLERS_CRACKDOWN;
+    if (!g_Dice.percent(chance)) return;
+    m_GangMen.push_back({"Brawlers", g_Dice.closed_uniform(1, BRAWLERS_MAX), BRAWLERS_WEEKS, "", true});
 }
 
 // ---- who comes in -----------------------------------------------------------------------------------------------------
@@ -513,7 +533,7 @@ void arrest_rival_gang(cRival& rival) {
     if (rival.m_NumGangs <= 0) return;
     --rival.m_NumGangs;
     g_Game->prison().gang_men().push_back({"A gang", g_Dice.closed_uniform(5, 10), GANG_WEEKS,
-                                           rival.m_Name});
+                                           rival.m_Name, false});
     g_Game->rivals().add_news("The guard has locked up a gang of " + rival.m_Name + " for " +
                               std::to_string(GANG_WEEKS) + " weeks.");
 }
@@ -521,7 +541,7 @@ void arrest_rival_gang(cRival& rival) {
 void arrest_men(sGang& gang, int men) {
     men = std::min(men, gang.m_Num);
     if (men <= 0) return;
-    g_Game->prison().gang_men().push_back({gang.name(), men, GANG_WEEKS, ""});
+    g_Game->prison().gang_men().push_back({gang.name(), men, GANG_WEEKS, "", false});
     gang.m_Num -= men;
     if (gang.m_Num <= 0) g_Game->gang_manager().RemoveGang(&gang);
 }
@@ -700,6 +720,188 @@ bool send_back(sGirl& girl) {
     return true;
 }
 
+// ---- what she knows ---------------------------------------------------------------------------------------------------
+
+bool knows_something(const sGirl& girl) {
+    const sRecord& record = g_Game->prison().record(girl);
+    if (record.players()) return false;
+    return rival_of(girl) || record.Offence == EOffence::THEFT || record.Offence == EOffence::BRAWL;
+}
+
+std::string why_not_ask(const sGirl& girl) {
+    if (g_Game->prison().record(girl).players()) return "She is one of your own.";
+    if (!knows_something(girl)) return "She knows nothing you could use. Ask a thief, a brawler or a rival's girl.";
+    if (g_Game->prison().record(girl).Told) return "She has told you all she knows.";
+    const std::string closed = why_no_access();
+    if (!closed.empty()) return closed;
+    if (!rival_of(girl)) {
+        if (g_Game->gang_manager().GetPlayerGangs().empty()) return "She knows the rich houses, but you have no gang to rob one.";
+        const std::string why = g_Game->gang_manager().heist().why_no_tip();
+        if (!why.empty()) return why;
+    }
+    if (!g_Game->gold().afford(ASK_COST)) return "You cannot pay " + std::to_string(ASK_COST) + " gold.";
+    return "";
+}
+
+std::string ask(sGirl& girl) {
+    if (!why_not_ask(girl).empty()) return "";
+    std::stringstream ss;
+    if (const cRival* rival = rival_of(girl)) {
+        const int net = rival_girls::weekly_income(rival->m_Girls, rival->m_Class) + districts::income(rival->m_Businesses) -
+                        rival->weekly_upkeep();
+        ss << girl.FullName() << " tells you about " << rival->m_Name << ": it has " << std::max(0, rival->m_Gold)
+           << " gold and " << (net >= 0 ? "earns about " : "loses about ") << std::abs(net) << " a week. ";
+        if (rival->m_InTrouble) ss << "It is in trouble and would sell its house. ";
+        else ss << "Below " << rival->trouble_line() << " gold it would be in trouble and sell its house. ";
+        ss << "It has " << rival->num_girls() << " girls and " << rival->m_NumGangs
+           << (rival->m_NumGangs == 1 ? " gang." : " gangs.");
+        const auto best = rival_girls::best(rival->m_Girls, rival->m_Class, 1);
+        if (!best.empty()) ss << " Its best girl is " << best.front()->FullName() << ".";
+    } else {
+        auto& plan = g_Game->gang_manager().heist();
+        plan.tip();
+        ss << girl.FullName() << " knows " << heist::target(plan.target()).Name
+           << " and tells you about the doors and the guards: your men need a week less of scouting.";
+    }
+    g_Game->gold().item_cost(ASK_COST);
+    g_Game->prison().record(girl).Told = true;
+    g_Game->push_message(ss.str(), COLOR_POSITIVE);
+    return ss.str();
+}
+
+// ---- hired out --------------------------------------------------------------------------------------------------------
+
+namespace {
+    bool takes_prisoners(const cBuilding& building) {
+        return (building.type() == BuildingType::FARM || building.type() == BuildingType::WORKSHOP) &&
+               !building.lot().empty();
+    }
+
+    bool has_place(const cBuilding& building) {
+        const int hired = hired_at(building);
+        return takes_prisoners(building) && hired < HIRED_MAX && building.free_rooms() > hired;
+    }
+}
+
+int hired_at(const cBuilding& building) {
+    int count = 0;
+    g_Game->GetPrison().visit([&](const sGirl& girl) {
+        if (!building.lot().empty() && g_Game->prison().record(girl).WorksAt == building.lot()) ++count;
+    });
+    return count;
+}
+
+cBuilding* workplace(const cBuilding* wanted) {
+    cBuilding* found = nullptr;
+    for (const auto& building : g_Game->buildings().buildings()) {
+        if (!has_place(*building)) continue;
+        if (building.get() == wanted) return building.get();
+        if (!found) found = building.get();
+    }
+    return found;
+}
+
+int work_worth(const sGirl& girl, const cBuilding& building) {
+    const int skill = building.type() == BuildingType::FARM ? girl.farming() : girl.crafting();
+    return 40 + girl.constitution() / 2 + skill;
+}
+
+int escape_chance(const sGirl& girl) {
+    return girl.spirit() >= SPIRITED_FROM ? ESCAPE_CHANCE_SPIRITED : ESCAPE_CHANCE;
+}
+
+bool is_hired(const sGirl& girl) {
+    return !g_Game->prison().record(girl).WorksAt.empty();
+}
+
+std::string why_not_hire(const sGirl& girl) {
+    const sRecord& record = g_Game->prison().record(girl);
+    if (record.players()) return "She is one of your own.";
+    if (!record.Owner.empty()) return "She belongs to " + record.Owner + ", and the guard does not hire her out.";
+    const std::string closed = why_no_access();
+    if (!closed.empty()) return closed;
+    bool any = false;
+    for (const auto& building : g_Game->buildings().buildings()) any = any || takes_prisoners(*building);
+    if (!any) return "You need a farm or a workshop.";
+    if (!workplace()) return "Your farm and your workshop have no free room for her, or enough prisoners already.";
+    return "";
+}
+
+bool hire(sGirl& girl, const cBuilding* wanted) {
+    if (is_hired(girl) || !why_not_hire(girl).empty()) return false;
+    const cBuilding* place = workplace(wanted);
+    g_Game->prison().record(girl).WorksAt = place->lot();
+    g_Game->push_message(girl.FullName() + " works in " + place->name() + " from this week on, for " +
+                         std::to_string(HIRE_COST) + " gold a week.", COLOR_POSITIVE);
+    return true;
+}
+
+void end_hire(sGirl& girl) {
+    g_Game->prison().record(girl).WorksAt.clear();
+}
+
+void hired_week() {
+    std::vector<sGirl*> escaped;
+    std::map<cBuilding*, int> worked;
+    g_Game->GetPrison().apply([&](sGirl& girl) {
+        sRecord& record = g_Game->prison().record(girl);
+        if (record.WorksAt.empty()) return;
+        cBuilding* place = g_Game->buildings().building_on(record.WorksAt);
+        // the building is gone, or its own girls need the room
+        if (!place || !takes_prisoners(*place) || worked[place] >= std::max(0, place->free_rooms())) {
+            record.WorksAt.clear();
+            g_Game->push_message(girl.FullName() + " is back in her cell: there is no room for her at work any more.",
+                                 COLOR_NEUTRAL);
+            return;
+        }
+        if (g_Dice.percent(escape_chance(girl))) {
+            escaped.push_back(&girl);
+            return;
+        }
+        ++worked[place];
+        place->m_Finance.staff_wages(HIRE_COST);
+        const auto what = place->type() == BuildingType::FARM ? produce::FOOD : produce::TOYS;
+        const int amount = (int)std::lround(work_worth(girl, *place) / produce::price(what));
+        produce::store(*place, what, amount);
+        place->AddMessage(girl.FullName() + " from the town prison made " + produce::text(what, amount) + ". You pay the "
+                          "guard " + std::to_string(HIRE_COST) + " gold.");
+    });
+    for (sGirl* girl : escaped) {
+        g_Game->gold().fines(ESCAPE_FINE);
+        g_Game->factions().change(factions::EFaction::GUARD, ESCAPE_GUARD, "prisoners who got away from you");
+        g_Game->push_message(girl->FullName() + " got away from her work for you. The guard fines you " +
+                             std::to_string(ESCAPE_FINE) + " gold.", COLOR_WARNING);
+        g_Game->prison().forget(*girl);
+        g_Game->girl_pool().GiveGirl(g_Game->GetPrison().TakeGirl(girl));
+    }
+}
+
+// ---- the church's shelter ---------------------------------------------------------------------------------------------
+
+std::string why_not_church(const sGirl& girl) {
+    if (girl.is_slave()) return "The church takes in free women only.";
+    if (!can_be_offered(girl)) return "She is one of your own.";
+    if (rival_of(girl)) return "She works for " + rival_of(girl)->m_Name + ".";
+    const std::string closed = why_no_access();
+    if (!closed.empty()) return closed;
+    if (!g_Game->gold().afford(fine(girl))) return "You cannot pay her fine of " + std::to_string(fine(girl)) + " gold.";
+    return "";
+}
+
+bool send_to_church(sGirl& girl) {
+    if (!why_not_church(girl).empty()) return false;
+    const int paid = fine(girl);
+    g_Game->gold().item_cost(paid);
+    g_Game->factions().change(factions::EFaction::CHURCH, SHELTER_CHURCH, "women you got into its shelter");
+    g_Game->player().disposition(SHELTER_DISPOSITION);
+    g_Game->push_message("You pay the fine of " + girl.FullName() + ", " + std::to_string(paid) + " gold, and the church "
+                         "takes her in.", COLOR_POSITIVE);
+    auto freed = g_Game->GetPrison().TakeGirl(&girl);
+    g_Game->prison().forget(girl);
+    g_Game->girl_pool().GiveGirl(std::move(freed));
+    return true;
+}
+
 // ---- a rigged trial ---------------------------------------------------------------------------------------------------
 
 int rig_chance() {
@@ -827,11 +1029,57 @@ bool buy_release(sGirl& girl, cBuilding& destination) {
     return true;
 }
 
+namespace {
+    /// The player's gang with the fewest men, if it has room.
+    sGang* smallest_gang() {
+        sGang* found = nullptr;
+        for (auto& gang : g_Game->gang_manager().GetPlayerGangs()) {
+            if (gang->m_Num < sGang::max_members() && (!found || gang->m_Num < found->m_Num)) found = gang.get();
+        }
+        return found;
+    }
+}
+
+int recruits(const sGangMen& men) {
+    const sGang* gang = men.Town ? smallest_gang() : nullptr;
+    return gang ? std::min(men.Men, sGang::max_members() - gang->m_Num) : 0;
+}
+
+int recruit_cost(const sGangMen& men) {
+    const int joining = recruits(men);
+    return percent_of(RECRUIT_PER_MAN * (joining > 0 ? joining : men.Men), fine_percent());
+}
+
+std::string why_not_recruit(const sGangMen& men) {
+    if (!men.Town) return "They have a gang already.";
+    const std::string closed = why_no_access();
+    if (!closed.empty()) return closed;
+    if (g_Game->gang_manager().GetPlayerGangs().empty()) return "You have no gang they could join.";
+    if (recruits(men) <= 0) return "Your gangs have no place for them.";
+    if (!g_Game->gold().afford(recruit_cost(men))) return "You cannot pay " + std::to_string(recruit_cost(men)) + " gold.";
+    return "";
+}
+
+bool recruit(int index) {
+    auto& all = g_Game->prison().gang_men();
+    if (index < 0 || index >= (int)all.size() || !why_not_recruit(all[index]).empty()) return false;
+    sGang& gang = *smallest_gang();
+    const int joining = recruits(all[index]), cost = recruit_cost(all[index]);
+    g_Game->gold().item_cost(cost);
+    gang.m_Num += joining;
+    all[index].Men -= joining;
+    if (all[index].Men <= 0) all.erase(all.begin() + index);
+    g_Game->push_message("You pay " + std::to_string(cost) + " gold and " + men_text(joining) +
+                         (joining == 1 ? " joins " : " join ") + gang.name() + ".", COLOR_POSITIVE);
+    return true;
+}
+
 int bail(const sGangMen& men) {
     return percent_of(BAIL_PER_MAN * men.Men, fine_percent());
 }
 
 std::string why_not_bail(const sGangMen& men) {
+    if (men.Town) return "They are not your men.";
     if (!men.Rival.empty()) return "They belong to " + men.Rival + " and go back when their time is over.";
     const sGang* gang = players_gang(men.Gang);
     if (!gang) return "Their gang does not work for you any more. They go their own way when their time is over.";

@@ -913,7 +913,7 @@ sTownLotInfo cScreenTown::building_info(const sTownLot& lot) const
                 else if (prison::for_sale(girl)) ++sales;
                 else if (g_Game->prison().record(girl).players()) ++own;
             });
-            for (const auto& men : g_Game->prison().gang_men()) if (men.Rival.empty()) own += men.Men;
+            for (const auto& men : g_Game->prison().gang_men()) if (men.players()) own += men.Men;
             add_fact("Free women to ask", offers > 0 ? std::to_string(offers) : "None");
             add_fact("Slaves for sale", sales > 0 ? std::to_string(sales) : "None");
             if (theirs > 0) add_fact("Rivals' girls", std::to_string(theirs));

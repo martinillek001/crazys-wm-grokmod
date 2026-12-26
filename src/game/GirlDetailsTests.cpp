@@ -582,10 +582,17 @@ TEST_CASE("prison: the button says what can be done for each prisoner, in a 16:9
             arrest_rival_girl(rival, ref);
         }
         arrest_rival_gang(rival);
+        g_Game->prison().gang_men().push_back({"Brawlers", 3, 4, "", true});
+        g_Game->buildings().AddBuilding(BrothelCreationData{10, "", BuildingType::FARM});
         auto& factions = g_Game->factions();
         factions.change(factions::EFaction::GUARD, 40, "test");
         screen->init(false);
-        REQUIRE(list->NumItems() == 8);
+        REQUIRE(list->NumItems() == 9);
+        cButton* ask = screen->GetButton(screen->ask_button_id());
+        cButton* hire = screen->GetButton(screen->hire_button_id());
+        CHECK(label(1002).find("Recruit 3 men") == 0);
+        CHECK(ask->IsDisabled());
+        CHECK(hire->IsDisabled());
         cButton* rig = screen->GetButton(screen->rig_button_id());
         cButton* back = screen->GetButton(screen->send_back_button_id());
         CHECK(label(1001) == "Belong to someone");
@@ -613,15 +620,25 @@ TEST_CASE("prison: the button says what can be done for each prisoner, in a 16:9
         CHECK(g_Game->GetPrison().num() == 6);
         label(5);
         ui.click(back->GetXPos() + back->GetWidth() / 2, back->GetYPos() + back->GetHeight() / 2);
-        CHECK(list->NumItems() == 7);
+        CHECK(list->NumItems() == 8);
         CHECK(rival.m_Attitude.points() == prison::SEND_BACK_THANKS);
         label(0);
-        CHECK(back->IsDisabled());      // a woman from the town
+        // a woman from the town: to the church, or hired and sent back to her cell
+        CHECK(back->GetLabel().find("Church shelter") == 0);
+        CHECK_FALSE(back->IsDisabled());
+        CHECK_FALSE(hire->IsDisabled());
+        ui.draw();
+        ui.save(size.first == 1920 ? "prison_town" : "prison_town_43");
+        ui.click(hire->GetXPos() + hire->GetWidth() / 2, hire->GetYPos() + hire->GetHeight() / 2);
+        CHECK(is_hired(*screen->get_selected_girl()));
+        CHECK(hire->GetLabel() == "Back to her cell");
+        ui.click(hire->GetXPos() + hire->GetWidth() / 2, hire->GetYPos() + hire->GetHeight() / 2);
+        CHECK_FALSE(is_hired(*screen->get_selected_girl()));
 
         // buying takes her off the list
         label(1);
         ui.click(button->GetXPos() + button->GetWidth() / 2, button->GetYPos() + button->GetHeight() / 2);
-        CHECK(list->NumItems() == 6);
+        CHECK(list->NumItems() == 7);
         CHECK(ui.brothel->num_girls() == 3);
     }
 }
