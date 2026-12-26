@@ -31,6 +31,7 @@
 #include "cGangs.h"
 #include "cGangManager.hpp"
 #include "IGame.h"
+#include "Prison.h"
 #include "events.h"
 #include "combat/combat.h"
 #include "Inventory.h"
@@ -1335,6 +1336,14 @@ sPaymentData cJobManager::CalculatePay(sGirlShiftData& shift) const
     retval.GirlGets += shift.Earnings - house;
     // TODO ditto
     shift.shift().Finance().brothel_work(house);                         // and add the rest to the brothel finances
+
+    // a girl the player got out of prison works off her fine: her wage and her share go to him (she keeps her tips)
+    if (const int worked_off = prison::work_off(shift.girl(), shift.Wages + shift.Earnings - house)) {
+        shift.girl().m_Money -= worked_off;
+        retval.GirlGets -= worked_off;
+        retval.PlayerGets += worked_off;
+        shift.shift().Finance().brothel_work(worked_off);
+    }
 
     if (!stolen) return retval;                                    // If she didn't steal anything, we're done
     sGang* gang = g_Game->gang_manager().GetGangOnMission(MISS_SPYGIRLS);    // if no-one is watching for theft, we're done

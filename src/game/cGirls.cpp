@@ -384,6 +384,9 @@ void cGirls::EndDayGirls(sGirl& girl)
 
 void cGirls::AddGirl(shared_ptr<sGirl> girl)
 {
+    // nothing ties her to the player or the town prison any more
+    girl->m_FromPrison = false;
+    girl->m_PrisonDebt = 0;
     m_Girls->AddGirl(std::move(girl));
 }
 
@@ -395,7 +398,7 @@ shared_ptr<sGirl> cGirls::TakeGirl(const sGirl* girl)
 void cGirls::GiveGirl(std::shared_ptr<sGirl> girl)
 {
     if (girl->IsUnique()) {
-        m_Girls->AddGirl(std::move(girl)); // only add unique girls back to main pool
+        AddGirl(std::move(girl)); // only add unique girls back to main pool
     }
 }
 
@@ -4063,6 +4066,7 @@ void cGirls::FreeGirls(const std::vector<sGirl*>& targets, bool party) {
         // stage 3b: setting a slave free never hurts you, whatever she thinks of you (it used to send a slave without
         // papers who hates you to the guard); the church is pleased
         girl->m_SlaveOrigin = ESlaveOrigin::MARKET;
+        girl->m_FromPrison = false;
         law::forget_record(*girl);      // the unregistered brand and what she could tell
         g_Game->factions().change(factions::EFaction::CHURCH, factions::FREEING_CHURCH, "freeing slaves");
         if(i == 0) {

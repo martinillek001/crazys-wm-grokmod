@@ -24,6 +24,7 @@
 #include "Fear.h"
 #include "RivalGirls.h"
 #include "IGame.h"
+#include "Prison.h"
 #include "cGold.h"
 #include "cTariff.h"
 #include "cGangs.h"
@@ -455,7 +456,8 @@ void cRivalManager::poach_week(cRival& rival)
     int best_worth = -1;
     // it wants a girl who earns her room in its house (stage 5b), or it would let her go again
     for (sGirl* girl : player_girls([&](sGirl& g) {
-        return !g.is_slave() && g.happiness() < poaching::UNHAPPY_BELOW &&
+        // a girl who works off her fine from the prison is not free to go
+        return !g.is_slave() && !prison::in_debt(g) && g.happiness() < poaching::UNHAPPY_BELOW &&
                std::find(wanted_by_others.begin(), wanted_by_others.end(), g.GetID()) == wanted_by_others.end() &&
                rival_girls::net_income(g, rival.m_Class) > 0;
     })) {

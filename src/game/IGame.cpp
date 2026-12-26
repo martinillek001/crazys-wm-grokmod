@@ -31,6 +31,7 @@
 #include "Factions.h"
 #include "Fear.h"
 #include "Patrons.h"
+#include "Prison.h"
 #include "TownEvents.h"
 #include "Applicants.h"
 
@@ -72,6 +73,7 @@ IGame::IGame() :
     m_DebtBook( std::make_unique<sDebtBook>() ),
     m_Factions( std::make_unique<factions::cFactions>() ),
     m_Fear( std::make_unique<fear::cFear>() ),
+    m_PrisonState( std::make_unique<prison::cPrison>() ),
     m_Patrons( std::make_unique<patrons::cPatrons>() ),
     m_TownEvents( std::make_unique<factions::cTownEvents>() ),
     m_Applicants( std::make_unique<applicants::cApplicants>() )
@@ -186,30 +188,14 @@ void IGame::check_druggy_girl(std::stringstream& ss)
     if (g_Dice.percent(90)) return;
     sGirl* girl = GetDrugPossessor();
     if (girl == nullptr) return;
-    ss << " They also bust a girl named " << girl->FullName() << " for possession of drugs and send her to prison.";
-    // TODO clear inventory? The old code is not correct, items are removed but not unequipped!
-    /*for (int i = 0; i<girl->m_NumInventory; i++) { girl->m_Inventory[i] = nullptr; }
-    girl->m_NumInventory = 0;
-    */
-    if(girl->m_Building)
-        m_Prison->AddGirl(girl->m_Building->remove_girl(girl));
+    ss << " They also bust a girl named " << girl->FullName() << " for possession of drugs, take the drugs away and "
+          "send her to prison for " << prison::PLAYER_WEEKS << " weeks.";
+    prison::arrest_for_drugs(*girl);
 }
 
 sGirl* IGame::GetDrugPossessor()
 {
-    /*for(auto& current : buildings())
-    {
-        for(sGirl* girl : current->girls())
-        {
-            if (!g_Dice.percent(girl->intelligence()))    // girls will only be found out if low intelligence
-            {
-                if (girl->has_item("Shroud Mushroom") || girl->has_item("Fairy Dust") || girl->has_item("Vira Blood"))
-                    return girl;
-            }
-        }
-    }*/
-
-    return nullptr;
+    return prison::drug_possessor();
 }
 
 cBuildingManager& IGame::buildings()
@@ -275,6 +261,11 @@ factions::cFactions& IGame::factions()
 fear::cFear& IGame::fear()
 {
     return *m_Fear;
+}
+
+prison::cPrison& IGame::prison()
+{
+    return *m_PrisonState;
 }
 
 factions::cTownEvents& IGame::town_events()

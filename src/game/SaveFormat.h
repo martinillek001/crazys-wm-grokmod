@@ -55,7 +55,9 @@ namespace save_format {
     /// 12: stage 6b, the town of five districts: the Harbour takes its share of the businesses of the Market and Lower
     ///     Town, every rival's brothel moves to the district of its class, the workshop and the school to lots of their
     ///     own
-    constexpr int CURRENT = 12;
+    /// 13: the living prison: the town knows of every prisoner what she sits for, whose she is and for how long; the
+    ///     slaves in the prison of an older save are the player's, the free women are thieves from the town
+    constexpr int CURRENT = 13;
 
     /// The format of the save with this root element, or -1 if it is not a save of this game.
     int format_of(const tinyxml2::XMLElement& root);

@@ -246,10 +246,10 @@ TEST_CASE("stage 6b: save format 12 moves a save of format 11 into the town of f
     tinyxml2::XMLDocument doc;
     REQUIRE(doc.Parse(FORMAT_11) == tinyxml2::XML_SUCCESS);
     auto& root = *doc.FirstChildElement("Root");
-    REQUIRE(save_format::CURRENT == 12);
+    REQUIRE(save_format::CURRENT >= 12);
     auto report = save_format::upgrade(root);
     CHECK(report.From == 11);
-    CHECK(root.IntAttribute("SaveFormat") == 12);
+    CHECK(root.IntAttribute("SaveFormat") == save_format::CURRENT);
     auto* rivals_el = root.FirstChildElement("Rival_Manager")->FirstChildElement("Rivals");
     auto* buildings = root.FirstChildElement("Buildings");
     auto* gangs_el = root.FirstChildElement("Gang_Manager");

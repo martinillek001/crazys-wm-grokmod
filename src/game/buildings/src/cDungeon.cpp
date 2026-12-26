@@ -117,6 +117,7 @@ tinyxml2::XMLElement& cDungeon::SaveDungeonDataXML(tinyxml2::XMLElement * pRoot)
         auto& elCustomer = PushNewElement(elDungeonCustomers, "Customer");
         elCustomer.SetAttribute("Feeding", cust->m_Feeding);
         elCustomer.SetAttribute("Tort", cust->m_Tort);
+        elCustomer.SetAttribute("EverTortured", cust->m_EverTortured);
         elCustomer.SetAttribute("HasWife", cust->m_HasWife);
         elCustomer.SetAttribute("NumDaughters", cust->m_NumDaughters);
         elCustomer.SetAttribute("Reason", cust->m_Reason);
@@ -178,6 +179,8 @@ bool cDungeon::LoadDungeonDataXML(const tinyxml2::XMLElement* pDungeon)    // lo
 
             pCustomer->QueryAttribute("Feeding", &customer->m_Feeding);
             pCustomer->QueryAttribute("Tort", &customer->m_Tort);
+            // an older save only knows about this week
+            customer->m_EverTortured = pCustomer->BoolAttribute("EverTortured", customer->m_Tort);
             pCustomer->QueryAttribute("HasWife", &customer->m_HasWife);
             pCustomer->QueryIntAttribute("Reason", &customer->m_Reason);
             pCustomer->QueryIntAttribute("NumDaughters", &customer->m_NumDaughters);

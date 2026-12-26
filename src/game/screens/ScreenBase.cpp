@@ -202,6 +202,7 @@ void cDungeonScreenBase::set_ids() {
     m_GirlImage_id       = get_id("GirlImage");
     m_GirlList_id        = get_id("GirlList");
     m_Gold_id            = get_id("Gold");
+    m_HandOverBtn_id     = get_id("HandOverButton");
     m_House_id           = get_id("House");
     m_InteractBtn_id     = get_id("InteractButton");
     m_InteractCount_id   = get_id("InteractCount");

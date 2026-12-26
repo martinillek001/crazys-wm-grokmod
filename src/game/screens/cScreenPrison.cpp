@@ -20,14 +20,25 @@
 #include "buildings/cBuilding.h"
 #include "buildings/cDungeon.h"
 #include "cScreenPrison.h"
-#include "PrisonActions.h"
+#include "Prison.h"
 #include "interface/cWindowManager.h"
 #include "IGame.h"
 #include <sstream>
 #include "character/predicates.h"
+#include "character/sGirl.h"
 #include "character/cGirlPool.h"
 #include "widgets/cButton.h"
 #include "cGirlSheet.h"
+
+namespace {
+    /// the rows of the list from here on are the men of the player's gangs
+    constexpr int GANG_ROWS = 1000;
+    const char* const DOT = " \xC2\xB7 ";
+
+    std::string gold_text(int gold) {
+        return std::to_string(gold) + " gold";
+    }
+}
 
 cScreenPrison::cScreenPrison() : m_Sheet(std::make_unique<cGirlSheetView>())
 {
@@ -42,27 +53,53 @@ void cScreenPrison::init(bool back)
 
     // the sheet takes the place of the detail text; its tabs take the place of "More Details"
     HideWidget(m_ShowMoreBtn_id, true);
-    DisableWidget(m_ReleaseBtn_id, true);
     selection = -1;
     update_details();
 
     ClearListBox(m_PrisonList_id);
-    auto& prison = g_Game->GetPrison();
-    for(int i = 0; i < prison.num(); ++i)
+    auto& girls = g_Game->GetPrison();
+    for(int i = 0; i < (int)girls.num(); ++i)
     {
-        sGirl* girl = prison.get_girl(i);
-        const int cost = PrisonReleaseCost(*girl);
-        const int color = g_Game->gold().afford((double)cost) ? COLOR_NEUTRAL : COLOR_NEUTRAL2;
-        AddToListBox(m_PrisonList_id, i, std::vector<FormattedCellData>{mk_text(girl->FullName()), mk_num(cost)}, color);
+        sGirl& girl = *girls.get_girl(i);
+        const prison::sRecord& record = g_Game->prison().record(girl);
+        std::string owner = "\xE2\x80\x93", terms = "Not for sale";
+        bool possible = false;
+        if (record.players()) {
+            owner = girl.is_slave() ? "You" : "Works for you";
+            terms = gold_text(prison::release_cost(girl));
+            possible = g_Game->gold().afford(prison::release_cost(girl));
+        } else if (prison::can_be_offered(girl)) {
+            terms = std::to_string(prison::offer_chance(girl).Percent) + "%" + DOT + gold_text(prison::fine(girl));
+            possible = prison::why_not_offer(girl, active_building()).empty();
+        } else if (prison::for_sale(girl)) {
+            owner = "Nobody";
+            terms = gold_text(prison::price(girl));
+            possible = prison::why_not_buy(girl).empty();
+        } else {
+            owner = record.Owner;
+        }
+        AddToListBox(m_PrisonList_id, i, std::vector<FormattedCellData>{
+                mk_text(girl.FullName()), mk_text(prison::data(record.Offence).Name),
+                mk_text(girl.is_slave() ? "Slave" : "Free"), mk_text(owner), mk_num(record.WeeksLeft), mk_text(terms)},
+                possible ? COLOR_NEUTRAL : COLOR_NEUTRAL2);
     }
-    if (prison.num() > 0) SetSelectedItemInList(m_PrisonList_id, 0, true);
+    const auto& gangs = g_Game->prison().gang_men();
+    for (int i = 0; i < (int)gangs.size(); ++i) {
+        AddToListBox(m_PrisonList_id, GANG_ROWS + i, std::vector<FormattedCellData>{
+                mk_text(gangs[i].Gang + " (" + std::to_string(gangs[i].Men) + (gangs[i].Men == 1 ? " man)" : " men)")),
+                mk_text("Caught in a raid"), mk_text("Gang"), mk_text("You"), mk_num(gangs[i].WeeksLeft),
+                mk_text(gold_text(prison::bail(gangs[i])))},
+                prison::why_not_bail(gangs[i]).empty() ? COLOR_NEUTRAL : COLOR_NEUTRAL2);
+    }
+    if (girls.num() > 0) SetSelectedItemInList(m_PrisonList_id, 0, true);
+    else if (!gangs.empty()) SetSelectedItemInList(m_PrisonList_id, GANG_ROWS, true);
 }
 
 void cScreenPrison::setup_callbacks()
 {
     SetButtonCallback(m_ShowMoreBtn_id, [this]() { more_button(); });
     SetButtonCallback(m_ReleaseBtn_id, [this]() {
-        release_button();
+        act();
         init(false);
     });
 
@@ -72,21 +109,52 @@ void cScreenPrison::setup_callbacks()
 
 void cScreenPrison::selection_change(int selection)
 {
-    DisableWidget(m_ReleaseBtn_id, (selection == -1));
     this->selection = selection;
     update_details();
+}
+
+void cScreenPrison::set_action(const std::string& label, const std::string& icon, const std::string& title,
+                               const std::string& tooltip, const std::string& why_not)
+{
+    if (cButton* button = GetButton(m_ReleaseBtn_id)) button->SetLabel(label, icon, button->GetStyle());
+    DisableWidget(m_ReleaseBtn_id, !why_not.empty());
+    SetWidgetTooltip(m_ReleaseBtn_id, title, why_not.empty() ? tooltip : tooltip.empty() ? why_not : why_not + "\n" + tooltip);
 }
 
 void cScreenPrison::update_details()
 {
     m_Sheet->FollowWidget(GetWidget(m_GirlDescription_id));
-    sGirl* girl = selection == -1 ? nullptr : get_selected_girl();
+    const auto& gangs = g_Game->prison().gang_men();
+    sGirl* girl = get_selected_girl();
 
-    // the release button says what it costs
-    if (cButton* release = GetButton(m_ReleaseBtn_id)) {
-        std::string label = "Release";
-        if (girl) label += " \xC2\xB7 " + std::to_string(PrisonReleaseCost(*girl)) + " gold";
-        release->SetLabel(label, release->GetIcon(), release->GetStyle());
+    m_Sheet->SetEmptyText("No prisoner selected");
+    if (selection >= GANG_ROWS && selection - GANG_ROWS < (int)gangs.size()) {
+        const auto& men = gangs[selection - GANG_ROWS];
+        m_Sheet->SetEmptyText("Men of your gang " + men.Gang);
+        set_action("Pay their bail" + std::string(DOT) + gold_text(prison::bail(men)), "unlock", "Pay their bail",
+                   "They go back to their gang at once.", prison::why_not_bail(men));
+    } else if (!girl) {
+        set_action("Release", "unlock", "", "", "Select a prisoner.");
+    } else if (g_Game->prison().record(*girl).players()) {
+        const int cost = prison::release_cost(*girl);
+        set_action("Pay her release" + std::string(DOT) + gold_text(cost), "unlock", "Pay for her release",
+                   "She goes to " + active_building().name() + ", or to your dungeon if it is full. Otherwise she comes "
+                   "back when her time is over.",
+                   g_Game->gold().afford(cost) ? "" : "You cannot pay " + gold_text(cost) + ".");
+    } else if (prison::can_be_offered(*girl)) {
+        const auto chance = prison::offer_chance(*girl);
+        const int fine = prison::fine(*girl);
+        set_action("Make an offer" + std::string(DOT) + std::to_string(chance.Percent) + "%", "talk", "Make her an offer",
+                   "You pay her fine of " + gold_text(fine) + " and she works off " +
+                   gold_text((fine * prison::WORK_OFF_PERCENT + 50) / 100) + " in " + active_building().name() +
+                   ". If she refuses, you pay nothing.\n" + chance.text(),
+                   prison::why_not_offer(*girl, active_building()));
+    } else if (prison::for_sale(*girl)) {
+        set_action("Buy" + std::string(DOT) + gold_text(prison::price(*girl)), "buy", "Buy her",
+                   "She goes to " + active_building().name() + ", or to your dungeon if it is full. She has papers, but a "
+                   "slave from the prison sells for three quarters of her price.", prison::why_not_buy(*girl));
+    } else {
+        set_action("Belongs to someone", "chain", "Not for sale", "", prison::why_not_buy(*girl));
     }
 
     if (!girl) {
@@ -101,7 +169,7 @@ void cScreenPrison::update_details()
 
 sGirl* cScreenPrison::get_selected_girl()
 {
-    return g_Game->GetPrison().get_girl(selection);
+    return selection < 0 || selection >= GANG_ROWS ? nullptr : g_Game->GetPrison().get_girl(selection);
 }
 
 void cScreenPrison::more_button()
@@ -109,20 +177,17 @@ void cScreenPrison::more_button()
     m_Sheet->NextPage();
 }
 
-void cScreenPrison::release_button()
+void cScreenPrison::act()
 {
-    if (selection == -1) return;
+    if (selection >= GANG_ROWS) {
+        prison::buy_bail(selection - GANG_ROWS);
+        return;
+    }
     sGirl* girl = get_selected_girl();
     if (!girl) return;
-    if (!prison::buy_release(*girl, active_building())) {
-        push_notice("Not enough gold\nHer release costs " + std::to_string(prison::release_cost(*girl)) + " gold.",
-                    COLOR_WARNING);
-    }
-}
-
-int cScreenPrison::PrisonReleaseCost(sGirl& girl)
-{
-    return prison::release_cost(girl);
+    if (g_Game->prison().record(*girl).players()) prison::buy_release(*girl, active_building());
+    else if (prison::can_be_offered(*girl)) prison::make_offer(*girl, active_building());
+    else prison::buy_slave(*girl, active_building());
 }
 
 std::shared_ptr<cInterfaceWindow> screens::cPrisonScreenBase::create() {

@@ -22,6 +22,7 @@
 #include <cstring>
 #include <sstream>
 #include "IGame.h"
+#include "Prison.h"
 #include "cGirls.h"
 #include "cTariff.h"
 #include "cGangManager.hpp"
@@ -159,6 +160,16 @@ namespace {
             status.chips.push_back({"Slave", ESheetTone::INFO, why});
         }
         else status.chips.push_back({"Free", ESheetTone::MUTED, "She is not a slave."});
+        if (girl.is_slave() && girl.m_FromPrison) {
+            status.chips.push_back({"From prison", ESheetTone::MUTED,
+                                    "You bought her in the town prison. She sells for three quarters of her price."});
+        }
+        if (prison::in_debt(girl)) {
+            status.chips.push_back({"Works off " + std::to_string(girl.m_PrisonDebt) + " gold", ESheetTone::WARNING,
+                                    "You paid her fine in the town prison. Her wage and her share of the earnings go to "
+                                    "you until she has worked it off. Then she stays if her happiness is at least " +
+                                    std::to_string(prison::STAYS_HAPPINESS) + ", or leaves."});
+        }
         if (girl.m_TimesTortured > 0) {
             status.chips.push_back({"Tortured " + std::to_string(girl.m_TimesTortured) + "\u00d7", ESheetTone::DANGER,
                                     "From the third time on, torture may leave lasting harm; from the sixth her will "
