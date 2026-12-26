@@ -14,6 +14,7 @@
 #include "doctest.h"
 #include "IGame.h"
 #include "Prison.h"
+#include "buildings/src/clinic/cClinic.h"
 #include "buildings/cBuildingManager.h"
 #include "buildings/brothel/cBrothel.h"
 #include "character/sGirl.h"
@@ -983,4 +984,53 @@ TEST_CASE("girl details: a patron's girl shows her patron, his mood and his pay"
     const SDL_Rect content = sheet.ContentRect();
     for (int i = 0; i < 40 && sheet.Scroll() < sheet.MaxScroll(); ++i) ui.wheel(content.x + 20, content.y + 40, true);
     ui.save("details_patron");
+}
+
+TEST_CASE("girl details: the treatment button sends her to the clinic and takes her out again") {
+    for (auto size : {std::pair<int, int>{1920, 1080}, std::pair<int, int>{1024, 768}}) {
+        sDetailsUi ui(size.first, size.second);
+        if (!ui.ok) return;
+        INFO(size.first);
+        const int id = ui.screen->get_id_optional("TreatmentButton");
+        REQUIRE(id >= 0);
+        cUIWidget* button = ui.screen->GetWidget(id);
+        const auto press_button = [&]() {
+            ui.click(button->GetXPos() + button->GetWidth() / 2, button->GetYPos() + button->GetHeight() / 2);
+        };
+        // it covers nothing else
+        const SDL_Rect own{button->GetXPos(), button->GetYPos(), button->GetWidth(), button->GetHeight()};
+        int covered = 0;
+        for (auto& control : ui.controls()) covered += overlap(own, control.second);
+        CHECK(covered == 1);
+
+        // no clinic: a notice, and nothing happens
+        press_button();
+        CHECK(ui.ivy->m_Building == ui.brothel);
+        window_manager().PopAll();
+        window_manager().push("Player's Office");
+
+        auto& clinic = g_Game->buildings().AddBuilding(std::unique_ptr<cBuilding>(new sClinic()));
+        clinic.m_NumRooms = 20;
+        ui.ivy->m_DayJob = ui.ivy->m_NightJob = JOB_CLEANING;
+        window_manager().push("Girl Details");
+        window_manager().UpdateCurrent();
+        ui.save(size.first == 1920 ? "treatment_button_1080p" : "treatment_button_4_3");
+        press_button();
+        ui.save(size.first == 1920 ? "treatment_list_1080p" : "treatment_list_4_3");
+        // she is hurt and nobody else works there: only rest in the clinic
+        ui.press(SDLK_RETURN);
+        ui.press(SDLK_RETURN);
+        window_manager().UpdateCurrent();
+        CHECK(ui.ivy->m_Building == &clinic);
+        CHECK(ui.ivy->m_DayJob == JOB_GETHEALING);
+        ui.save(size.first == 1920 ? "treatment_in_1080p" : "treatment_in_4_3");
+
+        press_button();
+        ui.press(SDLK_DOWN);
+        ui.press(SDLK_DOWN);
+        ui.press(SDLK_RETURN);
+        window_manager().UpdateCurrent();
+        CHECK(ui.ivy->m_Building == ui.brothel);
+        CHECK(ui.ivy->m_DayJob == JOB_CLEANING);
+    }
 }

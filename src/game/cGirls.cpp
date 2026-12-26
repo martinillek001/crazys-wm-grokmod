@@ -886,11 +886,7 @@ std::vector<cGirls::sJobRatings> cGirls::GetJobRatings(const sGirl& girl)
     if (g_Game->has_building(BuildingType::CLINIC))
     {
         all.push_back({BuildingType::CLINIC, "Clinic", {
-            JobRating(girl, {{JOB_CHAIRMAN, '-'}, {JOB_DOCTOR, '-'}, {JOB_NURSE, '!'}, {JOB_INTERN, '!'}}),
-            JobRating(girl, {{JOB_GETHEALING, '!'}, {JOB_CUREDISEASES, '!'}, {JOB_GETABORT, '!'},
-                             {JOB_COSMETICSURGERY, '!'}, {JOB_LIPO, '!'}, {JOB_BREASTREDUCTION, '!'}, {JOB_BOOBJOB, '!'},
-                             {JOB_VAGINAREJUV, '!'}, {JOB_FACELIFT, '!'}, {JOB_ASSJOB, '!'}, {JOB_TUBESTIED, '!'}, {JOB_FERTILITY, '!'}}),
-            JobRating(girl, {{JOB_COUNSELOR, '-'}, {JOB_REHAB, '!'}, {JOB_THERAPY, '!'}, {JOB_EXTHERAPY, '!'}, {JOB_ANGER, '!'}})}});
+            JobRating(girl, {{JOB_CHAIRMAN, '-'}, {JOB_DOCTOR, '-'}, {JOB_NURSE, '!'}, {JOB_INTERN, '!'}, {JOB_COUNSELOR, '-'}})}});
     }
     if (g_Game->has_building(BuildingType::FARM))
     {

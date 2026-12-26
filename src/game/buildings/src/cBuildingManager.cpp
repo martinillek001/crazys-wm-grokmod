@@ -66,6 +66,14 @@ void cBuildingManager::LoadXML(const tinyxml2::XMLElement& root)
                 g_LogFile.log(ELogLevel::WARNING, "Skipping XML node ", brothel.Value());
             }
         }
+        // the girls in the clinic know the building they came from by its place in the list
+        for (auto& building : m_Buildings) {
+            building->girls().apply([this](sGirl& girl) {
+                const int home = girl.m_Stay.LoadedHome;
+                if (home >= 0 && home < (int)m_Buildings.size()) girl.m_Stay.Home = m_Buildings[home].get();
+                girl.m_Stay.LoadedHome = -1;
+            });
+        }
     }
 }
 

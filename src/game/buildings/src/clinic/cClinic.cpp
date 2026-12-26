@@ -19,6 +19,7 @@
 
 #include <sstream>
 #include "cClinic.h"
+#include "Treatments.h"
 #include "cGangs.h"
 #include "IGame.h"
 #include "jobs/cJobManager.h"
@@ -353,7 +354,7 @@ bool sClinic::handle_back_to_work(sGirl& girl, std::stringstream& ss, bool is_ni
             backtowork = true;
         }
     }
-    else if (psw != JOB_RESTING && psw >= firstjob && psw<=lastjob)
+    else if (psw != JOB_RESTING && psw >= firstjob && psw<=lastjob && !treatments::is_treatment(psw))
     {    // if she had a previous job that shift, put her back to work.
         if (g_Game->job_manager().is_full_time(psw))
         {

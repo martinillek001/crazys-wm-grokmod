@@ -32,6 +32,7 @@
 #include "traits/ITraitSpec.h"
 #include "cGirlSheet.h"
 #include "Establishment.h"
+#include "Treatments.h"
 
 extern bool g_AllTogle;
 
@@ -60,6 +61,7 @@ void cScreenGirlDetails::setup_callbacks()
     SetButtonCallback(m_SendDungeonBtn_id, [this]( ) { send_to_dungeon(); });
     SetButtonCallback(m_ReleaseDungeonBtn_id, [this]( ) { release_from_dungeon(); });
     SetButtonCallback(m_TakeGoldBtn_id, [this]( ) { take_gold(*m_SelectedGirl); });
+    SetButtonCallback(m_TreatmentBtn_id, [this]( ) { choose_treatment(); });
     // the sheet's tabs and the S key turn its pages
     SetButtonCallback(m_MoreBtn_id, [this]( ) { m_Sheet->NextPage(); });
     SetButtonCallback(m_InventoryBtn_id, [this]( ) {
@@ -153,6 +155,7 @@ void cScreenGirlDetails::init(bool back)
         else ss << g_Game->GetTalkCount();
         EditTextItem(ss.str(), m_InteractCount_id);
     }
+    DisableWidget(m_TreatmentBtn_id, !m_SelectedGirl->m_Building);
     DisableWidget(m_TakeGoldBtn_id, (m_SelectedGirl->m_Money <= 0));
     SetCheckBox(m_UseAntiPregToggle_id, (m_SelectedGirl->m_UseAntiPreg));
     SetCheckBox(m_ForcedWorkToggle_id, willingness::is_forced(*m_SelectedGirl));
@@ -171,6 +174,11 @@ void cScreenGirlDetails::init(bool back)
         ClearListBox(m_JobList_id);
         AddToListBox(m_JobTypeList_id, -1, "Languishing in dungeon");
         SetSelectedItemInList(m_JobTypeList_id, 0, false);
+    } else if (treatments::is_treatment(m_SelectedGirl->m_DayJob)) {
+        // her work waits until she is done; the Treatment button takes her out
+        HideDNButtons = true;
+        AddToListBox(m_JobTypeList_id, -1, "In treatment: " + g_Game->job_manager().get_job_name(m_SelectedGirl->m_DayJob));
+        SetSelectedItemInList(m_JobTypeList_id, 0, false);
     } else if(pBuilding) {
         std::vector<EJobFilter> jobfilters;
         switch (pBuilding->type()) {
@@ -185,9 +193,7 @@ void cScreenGirlDetails::init(bool back)
                 jobfilters.push_back(JOBFILTER_WORKSHOP);
                 break;
             case BuildingType::CLINIC:
-                jobfilters.push_back(JOBFILTER_CLINIC);
                 jobfilters.push_back(JOBFILTER_CLINICSTAFF);
-                jobfilters.push_back(JOBFILTER_COUNSELINGCENTRE);
                 break;
             case BuildingType::CASINO:
                 jobfilters.push_back(JOBFILTER_CASINO);
@@ -340,6 +346,54 @@ void cScreenGirlDetails::send_to_dungeon()
 
     // cannot call init() directly, because we would enable the release button directly under the pressed mouse
     m_Refresh = true;
+}
+
+void cScreenGirlDetails::choose_treatment()
+{
+    if (!m_SelectedGirl) return;
+    auto girl = m_SelectedGirl;
+
+    if (treatments::is_treatment(girl->m_DayJob)) {
+        const std::string name = g_Game->job_manager().get_job_name(girl->m_DayJob);
+        const int done = girl->get_active_treatment() == girl->m_DayJob ? girl->get_treatment_progress() : 0;
+        // the box is as wide as its question
+        input_choice(girl->FullName() + ": " + name + ", " + std::to_string(done) + "% done",
+                     {"Let her finish", "Take her out (what is done counts if she comes back for the same)"}, [this, girl](int choice) {
+                         if (choice != 1) return;
+                         treatments::take_home(*girl);
+                         m_Refresh = true;
+                     });
+        return;
+    }
+
+    const std::string blocked = treatments::blocked(*girl);
+    if (!blocked.empty()) {
+        push_notice(blocked, COLOR_WARNING);
+        return;
+    }
+    std::vector<JOBS> jobs;
+    std::vector<std::string> options;
+    std::string missing;
+    for (const auto& offer : treatments::offers(*girl)) {
+        if (offer.Possible) {
+            jobs.push_back(offer.Job);
+            options.push_back(offer.text());
+        } else if (offer.StaffMissing && missing.find(offer.Reason) == std::string::npos) {
+            missing += (missing.empty() ? "" : " ") + offer.Reason;
+        }
+    }
+    if (!missing.empty()) missing = " " + missing;
+    if (jobs.empty()) {
+        push_notice("The clinic can do nothing for " + girl->FullName() + " now." + missing, COLOR_NEUTRAL);
+        return;
+    }
+    options.emplace_back("Nothing");
+    input_choice("Which treatment should " + girl->FullName() + " get? You pay when it starts." + missing,
+                 std::move(options), [this, girl, jobs](int choice) {
+                     if (choice < 0 || choice >= (int)jobs.size()) return;
+                     treatments::send(*girl, jobs[choice]);
+                     m_Refresh = true;
+                 });
 }
 
 void cScreenGirlDetails::do_interaction()

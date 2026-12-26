@@ -119,16 +119,10 @@ void cJobManager::setup(const std::function<void(std::string)>& callback)
     JobFilters[JOBFILTER_WORKSHOP] = sJobFilter{"Workshop", "Workshop", "These are the crafts of the workshop and its seller."};
     register_filter(JOBFILTER_WORKSHOP, JOB_WORKSHOPMASTER, JOB_SELLER, {JOB_RESTING});
 
-    // - Counseling Centre Jobs
-    JobFilters[JOBFILTER_COUNSELINGCENTRE] = sJobFilter{"Counseling", "Therapy", "These are the counselor and the therapies of the clinic."};
-    register_filter(JOBFILTER_COUNSELINGCENTRE, JOB_COUNSELOR, JOB_ANGER, {});
-
-    // - Clinic Surgeries
-    JobFilters[JOBFILTER_CLINIC] = sJobFilter{"Clinic", "Medical Clinic", "These are procedures the girls can have done in the Medical Clinic."};
-    register_filter(JOBFILTER_CLINIC, JOB_GETHEALING, JOB_FERTILITY, {});
     // Clinic staff
-    JobFilters[JOBFILTER_CLINICSTAFF] = sJobFilter{"ClinicStaff", "Clinic Staff", "These are jobs that help run a medical clinic."};
-    JobFilters[JOBFILTER_CLINICSTAFF].Contents.push_back(JOB_RESTING);
+    JobFilters[JOBFILTER_CLINICSTAFF] = sJobFilter{"ClinicStaff", "Clinic Staff", "These are jobs that help run a medical clinic. "
+                                                       "A girl gets a treatment from her own card."};
+    register_filter(JOBFILTER_CLINICSTAFF, JOB_RESTING, JOB_RESTING, {JOB_COUNSELOR});
 
     // - Farm Staff
     JobFilters[JOBFILTER_FARMSTAFF] = sJobFilter{"FarmStaff", "Farm Staff", "These are jobs for running a farm"};

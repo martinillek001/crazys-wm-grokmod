@@ -24,9 +24,6 @@
         <Message Name="no-counselor">
             <Text>${name} has no counselor to help her.</Text>
         </Message>
-        <Message Name="continue-therapy">
-            <Text>She should stay in therapy to treat her other disorders.</Text>
-        </Message>
         <Message Name="death">
             <Text>She died in therapy.</Text>
         </Message>

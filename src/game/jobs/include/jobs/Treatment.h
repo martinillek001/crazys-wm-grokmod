@@ -53,6 +53,11 @@ public:
     cTreatmentJob(std::string xml_file);
     ~cTreatmentJob() override;
 
+    /// What the player pays when the treatment starts.
+    virtual int price() const { return 0; }
+    /// About how many weeks it takes; `nurses` tells whether nurses look after her at night.
+    virtual int weeks(const sGirl& girl, bool nurses) const { return 1; }
+
 protected:
     void on_complete_treatment(cGirlShift& shift) const;
     virtual void on_fully_finished_treatment(cGirlShift& shift) const {}

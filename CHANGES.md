@@ -5,6 +5,22 @@ Velvet Crown builds are converted when they are loaded.
 
 Implemented by Whoremaster (PRs #1-#5).
 
+## The treatments of the clinic are on the girl's card
+* **The Treatment button** on a girl's screen lists what your clinic can do for her now, with the price and about how many
+  weeks it takes ("Cure Diseases: 150 gold, about 6 weeks"). It works from every building (`Treatments.h`).
+* **She comes back by herself.** She moves to the clinic, and when the treatment is done she returns to her building and
+  her jobs of day and night. If the building is full or gone, or somebody else runs it in her place, the week's report says
+  so and she rests.
+* **The same button takes her out again.** What is done and paid counts if she comes back for the same treatment.
+* **The schedule of the clinic has only work:** chairman, doctor, nurse, intern, janitor, counselor. The healing, the cure,
+  the abortion, four therapies and nine operations are gone from it.
+* **One treatment for one price.** Before, an operation that could be repeated started again and was paid again until
+  nothing was left to change.
+* **An abortion can be ordered again.** The game always answered that it would change nothing.
+* **A second therapy starts from the beginning.** It took over the finished progress of the first, so it was free and done in
+  a week.
+* **Older saves** load as they are: a girl in treatment finishes it, and rests in the clinic.
+
 ## The prison auction and breaking out
 The fourth and last stage of the living prison (`Prison.h`), on the prison screen.
 

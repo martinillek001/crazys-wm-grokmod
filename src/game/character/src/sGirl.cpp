@@ -523,6 +523,11 @@ bool sGirl::LoadGirlXML(const tinyxml2::XMLElement* pGirl)
     };
     load_optional_job("AutoRestDayJob", m_AutoRestDayJob);
     load_optional_job("AutoRestNightJob", m_AutoRestNightJob);
+    // only while she is in the clinic for a treatment
+    m_Stay = {};
+    load_optional_job("StayDayJob", m_Stay.DayJob);
+    load_optional_job("StayNightJob", m_Stay.NightJob);
+    m_Stay.LoadedHome = pGirl->IntAttribute("StayHome", -1);
 
     // load runayway value
     m_RunAway = pGirl->IntAttribute("RunAway", 0);
@@ -648,6 +653,14 @@ tinyxml2::XMLElement& sGirl::SaveGirlXML(tinyxml2::XMLElement& elRoot)
     save_job("YesterNightJob", m_YesterNightJob);
     if (m_AutoRestDayJob != JOB_UNSET)   save_job("AutoRestDayJob", m_AutoRestDayJob);
     if (m_AutoRestNightJob != JOB_UNSET) save_job("AutoRestNightJob", m_AutoRestNightJob);
+    if (m_Stay.active()) {
+        save_job("StayDayJob", m_Stay.DayJob);
+        save_job("StayNightJob", m_Stay.NightJob);
+        const auto& buildings = g_Game->buildings().buildings();
+        for (std::size_t i = 0; i < buildings.size(); ++i) {
+            if (buildings[i].get() == m_Stay.Home) elGirl.SetAttribute("StayHome", (int)i);
+        }
+    }
 
     elGirl.SetAttribute("RunAway", m_RunAway);                    // save runnayway vale
     elGirl.SetAttribute("Spotted", m_Spotted);                    // save spotted

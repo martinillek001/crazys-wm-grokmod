@@ -45,7 +45,8 @@ public:
     }
     void on_fully_finished_treatment(cGirlShift& shift) const override;
     bool pay_for_treatment(cGirlShift& shift) const override;
-    int price() const { return m_SurgeryData.Price; }
+    int price() const override { return m_SurgeryData.Price; }
+    int weeks(const sGirl& girl, bool nurses) const override { return m_SurgeryData.Duration; }
 
     void DoWork(cGirlShift& shift) const override;
     virtual void additional_progress(sGirl& girl) const {}
@@ -98,12 +99,15 @@ class CureDiseases : public SurgeryJob {
 public:
     CureDiseases();
     void additional_progress(sGirl& girl) const override;
+    int weeks(const sGirl& girl, bool nurses) const override;
 };
 
 class Abortion : public IMedicalJob {
 public:
     Abortion();
+    int weeks(const sGirl& girl, bool nurses) const override { return nurses ? 2 : 4; }
 private:
+    bool check_custom_treatment(const sGirl& target) const override;
     void DoWork(cGirlShift& shift) const override;
     double GetPerformance(const sGirl& girl, bool estimate) const final;
 };

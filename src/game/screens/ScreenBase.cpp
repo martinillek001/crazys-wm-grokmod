@@ -349,6 +349,7 @@ void cGirlDetailsScreenBase::set_ids() {
     m_TraitHeader_id     = get_id("TraitHeader");
     m_TraitInfoBtn_id    = get_id("TraitInfoBtn");
     m_TraitList_id       = get_id("TraitList");
+    m_TreatmentBtn_id    = get_id("TreatmentButton");
     m_UseAntiPregToggle_id = get_id("UseAntiPregToggle");
 
     setup_callbacks();

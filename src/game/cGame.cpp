@@ -33,6 +33,7 @@
 #include "cTariff.h"
 #include "jobs/IGenericJob.h"
 #include "Patrons.h"
+#include "Treatments.h"
 #include "TownEvents.h"
 #include "Applicants.h"
 #include "sConfig.h"
@@ -569,6 +570,8 @@ void cGame::NextWeek()
     for(auto& building : buildings().buildings()) {
         checked_call(*this, *building, &cBuilding::EndWeek);
     }
+    // the girls whose treatment is done go home from the clinic
+    treatments::week_end();
 
     // clear the events of dungeon girls
     dungeon().ClearDungeonGirlEvents();

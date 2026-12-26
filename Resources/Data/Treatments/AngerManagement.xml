@@ -23,9 +23,6 @@
         <Message Name="no-counselor">
             <Text>${name} has no counselor to help her with her anger issues.</Text>
         </Message>
-        <Message Name="continue-therapy">
-            <Text>She should stay in anger management to treat her other anger issues.</Text>
-        </Message>
         <Message Name="death">
             <Text>She died in anger management.</Text>
         </Message>
