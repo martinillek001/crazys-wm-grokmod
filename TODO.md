@@ -90,6 +90,8 @@ Bugs the study found (its part 8):
 * [ ] N16: a long goal that is not a war, shown after the first licence (Martin, 26 December); which one waits for his word
 * [ ] Pictures from another time: the video camera of the theatre (`Backdrops/Movies.jpg`, `DefaultImages/Camera`) and the
   modern house of the player (`Backdrops/House.jpg`)
+* [ ] The pictures of the buildings are mostly wrong (Martin, 26 December): go through all of them and replace those that
+  do not fit the building or the time. One known case is the workshop, whose `Brothel5.jpg` shows skyscrapers
 
 ### Still open: the analysis read again on 26 December
 Everything of the analysis that is not solved, besides the open lines above (N12, N15, N16, the texts, the pictures, the
