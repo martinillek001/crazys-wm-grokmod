@@ -62,6 +62,7 @@ void cBarCookJob::JobProcessing(sGirl& girl, cGirlShift& shift) const
 
     // enjoyed the work or not
     shift_enjoyment(shift);
+    casino::support(shift, JOB_BARCOOK);
 }
 
 
@@ -421,6 +422,7 @@ void cBarWaitressJob::JobProcessing(sGirl& girl, cGirlShift& shift) const {
 
     //enjoyed the work or not
     shift_enjoyment(shift);
+    casino::support(shift, JOB_WAITRESS);
 }
 
 struct cBarPianoJob : public cSimpleJob {
@@ -501,6 +503,7 @@ void cBarPianoJob::JobProcessing(sGirl& girl, cGirlShift& shift) const {
     {
         shift.data().Earnings = int(shift.data().Earnings * 0.9);
     }
+    casino::support(shift, JOB_PIANO);
 }
 
 
@@ -554,6 +557,7 @@ void cBarSingerJob::JobProcessing(sGirl& girl, cGirlShift& shift) const
 
     shift.building().change_fame(fame);
     shift.building().m_Happiness += happy;
+    casino::support(shift, JOB_SINGER);
 }
 
 void RegisterBarJobs(cJobManager& mgr) {

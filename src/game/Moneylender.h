@@ -30,7 +30,7 @@ class cBuilding;
 /*!
  * Stage 2c: the moneylender takes the place of the bank. He lends to the player, keeps the player's savings and lends
  * them on, and he is the only way to lose the game: a loan left unpaid goes from a reminder through a collector and
- * a last chance to the assassin.
+ * a last chance to the assassin. Gold that the player owes the town becomes such a loan too.
  */
 namespace moneylender {
     /// the weekly interest on what is left of a loan, in percent
@@ -42,6 +42,12 @@ namespace moneylender {
     /// ...or this many times his average weekly income of the last `INCOME_WEEKS` weeks
     constexpr int LIMIT_FACTOR = 4;
     constexpr int INCOME_WEEKS = 4;
+    /// Whoever cannot pay the town (a fine, the wages) owes the gold to the moneylender from then on, after the first
+    /// weeks of a game: until then nobody asks for it.
+    constexpr int SHORTFALL_GRACE_WEEKS = 8;
+    /// Such a debt was never asked for, so while all of it is at most this much, he only sends reminders. A loan that
+    /// the player took, or a larger debt, goes on to the collector and the assassin.
+    constexpr long SHORTFALL_PATIENCE = 3000;
     /// a missed installment costs this much more, in percent of it
     constexpr int PENALTY_PERCENT = 10;
     /// the collector beats up a gang: it loses this part of its men (1 / 3)
@@ -86,6 +92,7 @@ struct sMoneylender {
     int WeeksLeft = 0;      ///< installments left
     long Overdue = 0;       ///< installments and penalties that were not paid
     int Missed = 0;         ///< weeks in a row without a payment, see moneylender::EStep
+    bool Shortfall = false; ///< all of the debt is gold the player could not pay the town, he took no loan
     bool Dead = false;      ///< the assassin came: the game is over
     std::deque<long> Income;    ///< the player's income of the last weeks, the newest first
     std::deque<long> Profit;    ///< ...and his profit: he knows the player's books (the court and the rivals use it)
@@ -118,6 +125,11 @@ struct sMoneylender {
     /// The end of the week: notes the week's income, pays the savings their interest (or loses some of them) and
     /// takes the installment, or moves the player a step closer to the assassin.
     void week_end(long income, long profit = 0);
+
+    /// The end of the week, after the installment: if the player's gold is below nothing, the moneylender pays what is
+    /// missing and adds it to the debt, spread over new installments. Not in the first weeks of the game. Returns what
+    /// he paid.
+    long cover_shortfall();
 
     void save(tinyxml2::XMLElement& el) const;
     void load(const tinyxml2::XMLElement* el);

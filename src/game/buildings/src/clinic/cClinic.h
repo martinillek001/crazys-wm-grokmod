@@ -36,6 +36,18 @@ struct sClinic : public cBuilding
     bool handle_back_to_work(sGirl& girl, std::stringstream& ss, bool is_night) override;
     bool handle_resting_girl(sGirl& girl, bool is_night, bool has_matron, std::stringstream& ss) override;
     void OnEndShift(bool is_night) override;
+
+    /// How many townsfolk come to the nurses in a shift: a third of the guests of its district, more for each doctor on
+    /// duty (up to MAX_DOCTORS) and for the fame of the doctors and nurses.
+    int patients_per_shift(bool is_night) const;
+    /// A nurse asks for patients: she gets as many of those who are left in this shift.
+    int take_patients(int wanted, bool is_night);
+
+    static constexpr int PATIENTS_PER_DOCTOR = 15;
+    static constexpr int MAX_DOCTORS = 4;
+private:
+    int m_PatientsLeft = -1;        ///< of the running shift; -1 before the first nurse asks
+    int m_PatientsMissing = 0;      ///< how many more the nurses had time for
 };
 
 #endif  /* __CCLINIC_H */

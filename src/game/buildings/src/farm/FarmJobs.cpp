@@ -1340,7 +1340,7 @@ void cFarmJobGetMilked::JobProcessing(sGirl& girl, cGirlShift& shift) const {
         }
         else //you are good
         {
-            ssextra << " and, right behind her, one of the delivery-boys from the market. He knows he shouldn't be in the production area. As you move closer, "
+            ssextra << " and, right behind her, one of the delivery men from the market. He knows he shouldn't be in the production area. As you move closer, "
                     << "you are shocked to find him taunting and abusing ${name} as he roughly shoves a finger in and out of her asshole. You watch horrified as he "
                     << "starts to take down his pants, clearly readying to rape her. She wriggles and squeals but is so tightly strapped in she is powerless to stop him.\nFurious you "
                     << "grab a heavy, wooden milk-bucket and smash it across his head, knocking him out cold. Your gang drag the unconscious wretch to your dungeon as you write a "
@@ -1349,12 +1349,12 @@ void cFarmJobGetMilked::JobProcessing(sGirl& girl, cGirlShift& shift) const {
             {
                 case 0:
                     ssextra << "The trader sends back 100 gold and a note apologizing, and promising this will never happen again. He says you can do what you like with the "
-                            << "delivery boy, \"But if you ever release the fool, tell him he'll need a new job.\"\n";
+                            << "delivery man, \"But if you ever release the fool, tell him he'll need a new job.\"\n";
                     g_Game->dungeon().AddCust(DUNGEON_CUSTBEATGIRL, 0, false);
                     shift.data().Earnings += 100;
                     break;
                 case 1:
-                    ssextra << "The trader arrives soon after, begging for his son's release. Eventually you agree, adding that if his boy EVER enters your farm again "
+                    ssextra << "The trader arrives soon after, begging for the release of his grown son. Eventually you agree, adding that if his son EVER enters your farm again "
                             << "his balls will be staying here. The trader thanks you repeatedly for your kindness and apologizes to ${name}, giving her 200 extra gold for her... discomfort.\n";
                     shift.data().Earnings += 200;
                     break;

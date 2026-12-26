@@ -145,20 +145,38 @@ TEST_CASE("main menu: Continue shows the game it continues") {
     auto card = ui.menu->continue_card();
     CHECK(card.title == "The Golden Rose");
     CHECK(card.facts == "Week 34 \xC2\xB7 12,500 gold \xC2\xB7 3 buildings \xC2\xB7 18 girls");
-    CHECK(card.saved == "Saved 2 minutes ago");
+    CHECK(card.saved == "Autosaved 2 minutes ago");
+    CHECK(ui.menu->continue_file() == "autosave.gam");
     CHECK_FALSE(ui.menu->GetWidget(ui.menu->continue_button())->IsDisabled());
     CHECK_FALSE(ui.menu->GetWidget(ui.menu->load_button())->IsDisabled());
     CHECK(ui.menu->GetWidget(ui.menu->load_button())->GetTooltipBody() == "Load one of your 3 saved games.");
     ui.save("main_menu");
 }
 
-TEST_CASE("main menu: without an autosave, Continue is off and the card says how to start") {
+TEST_CASE("main menu: Continue loads the newest save, also one of the player") {
     sMenuUi ui(false);
     if (!ui.ok) return;
     auto card = ui.menu->continue_card();
+    CHECK(card.title == "The Golden Rose");
+    CHECK(card.saved.rfind("Saved by you ", 0) == 0);
+    CHECK(ui.menu->continue_file() == "The Golden Rose.gam");
+    CHECK_FALSE(ui.menu->GetWidget(ui.menu->continue_button())->IsDisabled());
+    g_ReturnText.clear();
+    ui.press(SDLK_c);
+    CHECK(ui.top() == "Preparing Game");
+    CHECK(g_ReturnText.find("The Golden Rose.gam") != std::string::npos);
+}
+
+TEST_CASE("main menu: without any save, Continue is off and the card says how to start") {
+    sMenuUi ui(false);
+    if (!ui.ok) return;
+    std::remove((ui.saves.dir + "/The Golden Rose.gam").c_str());
+    std::remove((ui.saves.dir + "/Old.gam").c_str());
+    ui.menu->init(true);
+    auto card = ui.menu->continue_card();
     CHECK(card.title == "No game to continue yet");
     CHECK(ui.menu->GetWidget(ui.menu->continue_button())->IsDisabled());
-    CHECK_FALSE(ui.menu->GetWidget(ui.menu->load_button())->IsDisabled());
+    CHECK(ui.menu->GetWidget(ui.menu->load_button())->IsDisabled());
 }
 
 TEST_CASE("load game: every save with its week, gold, buildings and girls, the newest selected") {

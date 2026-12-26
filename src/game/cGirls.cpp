@@ -1845,7 +1845,7 @@ void girl_fucks_runaway(sGirl* girl, sCustomer* customer) {
                                       "stripped and locked in the town's public-stocks, being 'punished' by "
                                      });
 
-    runawaymsg << g_Dice.select_text({"rival gang-members.", "bums.", "horny street kids.", "mistreated slaves.",
+    runawaymsg << g_Dice.select_text({"rival gang-members.", "bums.", "drunken sailors.", "mistreated slaves.",
                                       "wild animals.", "pumped-up gladiators.", "the town's gentlemen.", "aristocrats."});
     runawaymsg << '\n';
 

@@ -98,6 +98,7 @@ bool sMoneylender::borrow(long amount) {
     WeeksLeft = LOAN_WEEKS;
     Overdue = 0;
     Missed = 0;
+    Shortfall = false;
     g_Game->gold().misc_credit(amount);      // a loan is no income: no taxes on it
     return true;
 }
@@ -189,12 +190,18 @@ void sMoneylender::missed_week(long due_now) {
     Overdue = due_now + std::max(0L, part) * PENALTY_PERCENT / 100;
     Debt -= std::min(Debt, part);
     if (WeeksLeft > 0) --WeeksLeft;
+    // a small debt that he took over himself does not go past the reminder
+    if (Shortfall && Overdue + Debt <= SHORTFALL_PATIENCE) Missed = 0;
     ++Missed;
     std::stringstream ss;
     switch (Missed) {
         case REMINDER:
             ss << "The moneylender reminds you that you owe him " << Overdue << " gold, a tenth more for being late. "
                << "Pay it at his house in town.";
+            if (Shortfall) {
+                ss << " He waits as long as you owe him at most " << SHORTFALL_PATIENCE
+                   << " gold; above that, he sends his collector.";
+            }
             g_Game->push_message(ss.str(), COLOR_WARNING);
             break;
         case COLLECTOR: {
@@ -277,12 +284,45 @@ void sMoneylender::week_end(long income, long profit) {
     missed_week(due_now);
 }
 
+long sMoneylender::cover_shortfall() {
+    const long missing = -std::min(0L, (long)g_Game->gold().ival());
+    if (missing <= 0 || Dead) return 0;
+    const int weeks = (int)g_Game->get_weeks_played();
+    if (weeks < SHORTFALL_GRACE_WEEKS) {
+        const int left = SHORTFALL_GRACE_WEEKS - weeks;
+        g_Game->push_message("You owe the town " + std::to_string(missing) + " gold that you do not have. It waits for " +
+                             std::to_string(left) + (left == 1 ? " more week" : " more weeks") +
+                             "; then the moneylender takes the debt over, and he wants it back with interest.",
+                             COLOR_WARNING);
+        return 0;
+    }
+    const bool owed = owes();
+    if (!owed) Shortfall = true;
+    g_Game->gold().misc_credit(missing);
+    // all that is not overdue is paid in new installments, the first one next week
+    Debt += missing;
+    Loan = Debt;
+    WeeksLeft = LOAN_WEEKS;
+    std::stringstream ss;
+    ss << "You cannot pay " << missing << " gold of what you owe this week. The moneylender pays it for you";
+    if (owed) ss << " and adds it to your debt. You owe him " << Overdue + Debt << " gold now, ";
+    else ss << ", and now you owe him. ";
+    ss << (owed ? "in " : "He wants it back in ") << LOAN_WEEKS << " weekly installments with " << INTEREST_PERCENT
+       << "% interest: " << due() << " gold next week. If you do not pay";
+    if (Shortfall) ss << " and owe him more than " << SHORTFALL_PATIENCE << " gold";
+    ss << ", he sends his collector and, in the end, an assassin. You can also pay him with slaves or an empty "
+       << "building at his house in town.";
+    g_Game->push_message(ss.str(), COLOR_WARNING);
+    return missing;
+}
+
 void sMoneylender::save(tinyxml2::XMLElement& el) const {
     el.SetAttribute("Debt", (int64_t)Debt);
     el.SetAttribute("Loan", (int64_t)Loan);
     el.SetAttribute("WeeksLeft", WeeksLeft);
     el.SetAttribute("Overdue", (int64_t)Overdue);
     el.SetAttribute("Missed", Missed);
+    el.SetAttribute("Shortfall", Shortfall);
     auto weeks = [](const std::deque<long>& list) {
         std::string text;
         for (long week : list) text += (text.empty() ? "" : " ") + std::to_string(week);
@@ -301,6 +341,7 @@ void sMoneylender::load(const tinyxml2::XMLElement* el) {
     el->QueryIntAttribute("WeeksLeft", &WeeksLeft);
     if (el->QueryInt64Attribute("Overdue", &value) == tinyxml2::XML_SUCCESS) Overdue = (long)value;
     el->QueryIntAttribute("Missed", &Missed);
+    el->QueryBoolAttribute("Shortfall", &Shortfall);
     auto weeks = [&](const char* name, std::deque<long>& list) {
         if (const char* text = el->Attribute(name)) {
             std::stringstream ss(text);

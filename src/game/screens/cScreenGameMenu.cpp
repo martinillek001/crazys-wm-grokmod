@@ -30,9 +30,9 @@ void cScreenGameMenu::setup_callbacks()
     });
 
     SetButtonCallback(m_SaveBtn_id, [this]() {
-        SaveGame();
+        const bool saved = SaveGame();
         pop_window();
-        push_notice("Game saved", COLOR_POSITIVE);
+        if (saved) push_notice("Game saved", COLOR_POSITIVE);
     });
 }
 

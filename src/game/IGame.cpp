@@ -306,6 +306,30 @@ scripting::IScriptManager &IGame::script_manager() {
     return *m_ScriptManager;
 }
 
+namespace {
+    constexpr STATS TALK_STATS[] = {STAT_OBEDIENCE, STAT_HAPPINESS, STAT_PCLOVE, STAT_PCFEAR, STAT_LUST, STAT_HEALTH,
+                                    STAT_TIREDNESS};
+
+    std::vector<int> talk_stats(const sGirl& girl) {
+        std::vector<int> values;
+        for (STATS stat : TALK_STATS) values.push_back(girl.get_stat(stat));
+        return values;
+    }
+
+    /// "Obedience +3, Happiness -2"; empty if nothing changed.
+    std::string talk_changes(const std::vector<int>& before, const std::vector<int>& after) {
+        static const char* const NAMES[] = {"Obedience", "Happiness", "Love", "Fear", "Lust", "Health", "Tiredness"};
+        std::string text;
+        for (std::size_t i = 0; i < before.size(); ++i) {
+            const int change = after[i] - before[i];
+            if (change == 0) continue;
+            text += (text.empty() ? "" : ", ") + std::string(NAMES[i]) + (change > 0 ? " +" : " ") +
+                    std::to_string(change);
+        }
+        return text;
+    }
+}
+
 void IGame::TalkToGirl(sGirl &target) {
     if (m_TalkCount <= 0) return;    // if we have no talks left, we can go home
 
@@ -321,11 +345,18 @@ void IGame::TalkToGirl(sGirl &target) {
         return;
     }
 
-    if(target.m_Building != nullptr) {
-        target.TriggerEvent(events::GIRL_INTERACT_BROTHEL);
-    } else {
-        target.TriggerEvent(events::GIRL_INTERACT_DUNGEON);
-    }
+    // when the talk is over, the player sees what it changed
+    std::weak_ptr<sGirl> talked_to = target.weak_from_this();
+    const auto before = talk_stats(target);
+    auto talk = target.TriggerEvent(target.m_Building != nullptr ? events::GIRL_INTERACT_BROTHEL
+                                                                 : events::GIRL_INTERACT_DUNGEON);
+    talk->SetDoneCallback([talked_to, before](const scripting::sScriptValue&) {
+        auto girl = talked_to.lock();
+        if (!g_Game || !girl || girl->is_dead()) return;
+        const std::string changes = talk_changes(before, talk_stats(*girl));
+        g_Game->notify(girl->FullName() + "\n" + (changes.empty() ? "The talk changed nothing." : changes),
+                       COLOR_NEUTRAL);
+    });
     if (!allow_cheats()) m_TalkCount--;
 
 }

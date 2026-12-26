@@ -760,8 +760,8 @@
             <Group Condition="skill:Group > 35 ^ skill:Group < 60">
                 ${name} has some experience with group sex, so ${mistress} can work on refining her skills.
                 <Text Condition="Lesbian">
-                    She brings in a boy and a girl for a threesome. It quickly becomes clear, however, that
-                    the lucky man is in fact rather left out, with ${name} focusing all her energy on the girl.
+                    She brings in a man and a woman for a threesome. It quickly becomes clear, however, that
+                    the lucky man is in fact rather left out, with ${name} focusing all her energy on the woman.
                     ${mistress} has to step in multiple times, admonishing ${name} to not ignore one of her partners.
                 </Text>
                 <Text Condition="Cum Addict">
@@ -809,7 +809,7 @@
                 ${name} is quite comfortable with group sex.
                 <Text Condition="Lesbian">
                     Knowing ${name} prefers girls, ${mistress} wants to make sure she still can handle a mixed group.
-                    She brings in a boy and a girl for a threesome, and instructs the latter to only focus on ${name}.
+                    She brings in a man and a woman for a threesome, and instructs the latter to only focus on ${name}.
 
                     While you can see that ${name} would prefer to reciprocate the other woman's actions, she is
                     well-trained enough to instead make sure the guy doesn't feel left out. Maybe not the most enjoyable

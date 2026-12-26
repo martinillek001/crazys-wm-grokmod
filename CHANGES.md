@@ -5,6 +5,58 @@ Velvet Crown builds are converted when they are loaded.
 
 Implemented by Whoremaster (PRs #1-#5).
 
+## The best proposals of the independent analysis
+The analysis of 25 December ended with the ten proposals that give the most for their work. Martin asked for the best
+of them on 26 December. Nine are here; the tenth, costs that grow with the size of the business, changes an earlier
+decision and waits for his word in `TODO.md`.
+
+* **Everyone is an adult** (N1). Texts that spoke of boys, kids and the like now speak of men, women and beggars, and
+  the one girl template with an age under 18 starts at 18. Two tests watch the ages and the phrases in the data.
+* **Continue loads the newest save** (N2), the player's own or the automatic one, and the main menu says which one it
+  is. A new game does not take the file of an older game with the same name.
+* **A save is checked** (N2). It is written to a file beside the old one and replaces it only when it is whole; if
+  that fails the game says "The game was NOT saved". Before, a full disk could destroy the last good save.
+* **Items keep their word** (N3). The `Chance` of an effect was never read, so every philtre did everything it could.
+  It is rolled now for items that are used up. An item that ends a pregnancy makes a girl who is not
+  pregnant sick, as its text says.
+* **An escort's skill decides the date** (N4). Preparing for the date uses her skills, and a better date pays more.
+* **A bath and a swim do not kill** (N6). A tired girl could die in her free time; now she is hurt at worst.
+* **A debt has a consequence** (N14). This changes a rule: gold below zero used to cost nothing. In the first 8 weeks
+  of a game (`SHORTFALL_GRACE_WEEKS`) the town waits. After them the moneylender pays what is missing and wants it
+  back in instalments with interest. A debt he took over himself he only reminds the player of while it is at most
+  3 000 gold (`SHORTFALL_PATIENCE`); above that he sends his collector and in the end an assassin, as with any loan,
+  so a game can be lost. He also collects after the week's income is in; before, a player with no gold missed an
+  instalment that the same week had earned.
+* **The clinic has a limited number of patients** (N7): a third of the guests its district can send, 15 more for each
+  doctor up to four, and some for fame. More nurses share the same patients. The building's report says how many came.
+* **The support jobs of the casino earn** (N9). Cooks, waitresses, pianists, singers, entertainers and strippers bring
+  in gold through the tables they serve, up to three tables (`MAX_TABLES`); without dealers they bring nothing.
+* **Fewer messages** (N10). What happens during the week is gathered under "News of the week" in the summary instead of
+  one box after another. A talk with a girl shows what it changed ("Obedience +3"). Girls sent to rest because they are
+  exhausted are one line per building.
+
+### Measured
+Simulated players, 20 games each of 104 weeks, median gold; "need attention" is the median number of such entries
+a week from week 50.
+
+| player | week 26: before | after | week 52: before | after | week 104: before | after | killed over a debt | need attention: before | after |
+|---|---|---|---|---|---|---|---|---|---|
+| does nothing | 3 500 | 3 500 | 3 000 | 3 000 | 2 000 | 2 000 | 0 | 0 | 0 |
+| careful | 5 240 | 4 910 | 28 300 | 35 600 | 408 000 | 378 000 | 1 of 20 | 7 | 3 |
+| lawful, no slaves | 407 | 458 | 2 870 | 2 720 | 15 000 | 40 600 | 6 of 20 | 6 | 2.5 |
+| few good girls | 8 480 | 9 310 | 74 800 | 98 600 | 386 000 | 447 000 | 0 | 4 | 1 |
+| many cheap girls | 6 650 | 7 810 | 130 000 | 184 000 | 812 000 | 1 090 000 | 0 | 15 | 5 |
+| gangs | 11 600 | 19 700 | 151 000 | 158 000 | 734 000 | 683 000 | 0 | 15 | 8 |
+| cruel | 11 100 | 9 750 | 277 000 | 269 000 | 1 380 000 | 1 420 000 | 0 | 15 | 8 |
+| for profit, no heists | 9 070 | 10 200 | 243 000 | 244 000 | 1 190 000 | 1 330 000 | 0 | 15 | 7 |
+| for profit | 14 900 | 19 400 | 324 000 | 481 000 | 1 970 000 | 2 150 000 | 0 | 28 | 12 |
+
+The lawful player of the simulation never cuts its spending when it is in debt, which is what kills it. The player for
+profit is still very rich in the second year; that is what the tenth proposal is about.
+
+A casino with three dealers, seven support jobs and a manager earns 2 226 a week (372 before). Eight nurses without a
+doctor earn 48 each (594 before), one alone 496 (658).
+
 ## Three bugs the study of the rivals' girls found
 The study of 25 December listed seven bugs (its part 8). Three went with the new rules (the share set to nothing for
 an offer, the offer that cost nothing when refused, the rival in retreat that sold at war). These three are fixed

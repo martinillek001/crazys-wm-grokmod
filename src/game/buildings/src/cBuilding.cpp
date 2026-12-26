@@ -244,7 +244,9 @@ void cBuilding::apply_auto_rest() {
         case auto_rest::EResult::SENT_TO_REST:
             ss << "${name} is exhausted (tiredness " << girl.tiredness() << "%), so she gets free time until she has rested"
                << " (Auto Rest Girls). Day job: " << job_name(old_day) << ", night job: " << job_name(old_night) << ".";
-            girl.AddMessage(ss.str(), EImageBaseType::PROFILE, EVENT_WARNING);
+            // it is taken care of: no warning, and one line for the whole building at the end of the week
+            girl.AddMessage(ss.str(), EImageBaseType::PROFILE, EVENT_SUMMARY);
+            m_SentToRest.push_back(girl.FullName());
             break;
         case auto_rest::EResult::BACK_TO_WORK:
             if (m_AutoRestGirls)
@@ -276,6 +278,12 @@ void cBuilding::EndShift(bool Day0Night1)
     });
     // tiredness changed during the shift; check again so that the jobs shown match it
     apply_auto_rest();
+    if (Day0Night1 && !m_SentToRest.empty()) {
+        std::string names;
+        for (const auto& name : m_SentToRest) names += (names.empty() ? "" : ", ") + name;
+        AddMessage("Exhausted, so they have free time until they are rested: " + names + ".", EVENT_BUILDING);
+        m_SentToRest.clear();
+    }
 }
 
 void cBuilding::GirlEndShift(sGirl& girl, bool is_night) {
@@ -375,7 +383,9 @@ void cBuilding::GirlEndShift(sGirl& girl, bool is_night) {
                 else if (t > 80)        ss << "tiredness.\n";
                 else if (h < 40)        ss << "low health.\n";
                 else /*       */        ss << "girl state.\n";
-                sum = EVENT_WARNING;
+                // the matron has seen to it: only bad health still needs the player
+                if (h < 40) sum = EVENT_WARNING;
+                m_SentToRest.push_back(girl.FullName());
             }
             else    // the girl has already been taken off duty by the matron
             {

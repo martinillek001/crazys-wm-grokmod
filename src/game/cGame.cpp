@@ -370,6 +370,7 @@ void cGame::LoadItemFiles(DirPath location) {
 void cGame::ReadGameAttributesXML(const tinyxml2::XMLElement& el) {
     // load cheating
     m_IsCheating = el.BoolAttribute("Cheat", false);
+    m_SaveName = el.Attribute("SaveName") ? el.Attribute("SaveName") : "";
 
     m_TalkCount = el.IntAttribute("TalkCount", 0);
     m_WalkAround = el.IntAttribute("WalkAround", false);
@@ -414,6 +415,7 @@ void cGame::SaveGame(tinyxml2::XMLElement& root) {
 
     // safe cheat
     el.SetAttribute("Cheat", m_IsCheating);
+    if (!m_SaveName.empty()) el.SetAttribute("SaveName", m_SaveName.c_str());
 
     el.SetAttribute("TalkCount", m_TalkCount);
     el.SetAttribute("WalkAround", m_WalkAround);
@@ -504,6 +506,13 @@ namespace {
 void cGame::NextWeek()
 {
     auto start_time_turn = std::chrono::steady_clock::now();
+    // the messages of the week go to the week summary, also if the week ends with an exception
+    struct sProcessing {
+        explicit sProcessing(bool& flag) : m_Flag(flag) { m_Flag = true; }
+        ~sProcessing() { m_Flag = false; }
+        bool& m_Flag;
+    } processing(m_ProcessingWeek);
+    m_WeekNews.clear();
     m_TalkCount = settings().get_integer(settings::PLAYER_TALK_DEFAULT);
     m_WalkAround = false;
     m_TempleDonated = false;
@@ -643,17 +652,23 @@ void cGame::NextWeek()
 
     // TODO Free customers?
 
-    // stage 2c: the moneylender pays the savings their interest (or a debtor defaults) and takes the installment of
-    // the loan; four weeks without one bring his assassin
-    g_LogFile.info("turn", "Moneylender");
-    moneylender().week_end(gold().total_earned(), gold().total_profit());
     moneylender::casino_week();
     // stage R2: the customers who owe the player pay, or one of them is for the player to deal with
     for (auto& line : debt_book().week_end()) push_message(line, COLOR_NEUTRAL);
 
     // update the players gold
     g_LogFile.info("turn", "Update Gold");
+    const long earned = gold().total_earned();
+    const long profit = gold().total_profit();
     gold().week_end();
+
+    // stage 2c: the moneylender pays the savings their interest (or a debtor defaults) and takes the installment of
+    // the loan; four weeks without one bring his assassin. He comes after the gold of the week is in, so that a player
+    // who starts the week with nothing can pay him from what he earned in it.
+    g_LogFile.info("turn", "Moneylender");
+    moneylender().week_end(earned, profit);
+    // what the player could not pay this week becomes a debt to the moneylender
+    moneylender().cover_shortfall();
 
     // the change of the player's gold over the whole week: with the taxes, the fines and what the gangs brought
     const long totalProfit = gold().ival() - gold_before;
@@ -1138,8 +1153,11 @@ void cGame::error(std::string message) {
 
 void cGame::push_message(std::string text, int color)
 {
+    if (m_ProcessingWeek && !text.empty()) m_WeekNews.push_back(sNews{text, color});
     if(m_MessageSink) {
         m_MessageSink->message(text, color);
+    } else if(m_ProcessingWeek) {
+        g_LogFile.info("game", text);
     } else if(has_window_manager()) {
         window_manager().PushMessage(std::move(text), color);
     } else {

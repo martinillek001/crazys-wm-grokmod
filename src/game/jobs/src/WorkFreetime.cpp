@@ -320,21 +320,11 @@ void WorkFreetime(sGirl& girl, bool Day0Night1, cRng& rng)
                                 U_Health -= 25;
                                 ss
                                         << " She made an almost musical racket as her bare bones crashed onto the concrete pool bed. Several people around the pool looked on curiosly but then started screaming as your skeleton girl pulled herself together and made her way out of the dry pool.\n";
-                            } else        // 'MUTE' this is meant to kill the girl
+                            } else        // a serious accident, but nobody dies without a warning
                             {
-                                if (girl.has_active_trait(traits::SKELETON)) {
-                                    ss
-                                            << " She made an almost musical racket as her bare bones crashed onto the concrete pool bed.\n";
-                                    girldiedmsg
-                                            << "Your Skeleton girl ${name} shattered all her bones in a pool accident and was unable to recover.";
-                                } else {
-                                    ss
-                                            << " She landed on the pool's floor with a loud crack from all her bones shattering.\n";
-                                    girldiedmsg << girl.FullName()
-                                                << " died from internal bleeding due to an incident at the pool.";
-                                }
-                                U_Health -= 500;
-                                imagetype = EImageBaseType::DEATH;
+                                ss << " She landed on the pool's floor with a loud crack and broke several bones. "
+                                   << "She needs a doctor and a long rest.\n";
+                                U_Health -= std::min(60, std::max(0, girl.health() - 1));
                                 messagetype = EVENT_WARNING;
                             }
                         } else {

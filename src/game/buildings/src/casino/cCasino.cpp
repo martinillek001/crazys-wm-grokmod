@@ -21,6 +21,9 @@
 #include "cCasino.h"
 #include "character/sGirl.h"
 #include "jobs/cJobManager.h"
+#include "jobs/cGirlShift.h"
+#include <algorithm>
+#include <string>
 #include "IGame.h"
 
 sCasino::sCasino() : sBrothel(BuildingType::CASINO, "Casino")
@@ -87,6 +90,20 @@ cBuilding::sCustomerDraw sCasino::customer_draw(JOBS job) const {
     }
 }
 
+void sCasino::OnEndShift(bool is_night) {
+    sBrothel::OnEndShift(is_night);
+    if (m_Support.empty()) return;
+    int total = 0;
+    std::string parts;
+    for (const auto& entry : m_Support) {
+        total += entry.second;
+        parts += (parts.empty() ? "" : ", ") + std::string(get_job_name(entry.first)) + " +" + std::to_string(entry.second);
+    }
+    AddMessage(std::string(is_night ? "Night" : "Day") + " shift: the shows and the service brought " +
+               std::to_string(total) + " gold at the gambling tables (" + parts + ").", EEventType::EVENT_BUILDING);
+    m_Support.clear();
+}
+
 namespace casino {
     double mood(const cBuilding& building, bool is_night) {
         if (building.type() != BuildingType::CASINO) return 1.0;
@@ -95,6 +112,51 @@ namespace casino {
             if (building.num_girls_on_job(job, is_night) > 0) ++kinds;
         }
         return 1.0 + 0.1 * std::min(3, kinds);
+    }
+
+    bool is_support(JOBS job) {
+        switch (job) {
+            case JOB_SINGER:
+            case JOB_PIANO:
+            case JOB_ENTERTAINMENT:
+            case JOB_XXXENTERTAINMENT:
+            case JOB_CASINOSTRIPPER:
+            case JOB_BARCOOK:
+            case JOB_WAITRESS:
+                return true;
+            default:
+                return false;
+        }
+    }
+
+    int tables(const cBuilding& building, bool is_night) {
+        return std::min(MAX_TABLES, building.num_girls_on_job(JOB_DEALER, is_night));
+    }
+
+    int support_income(const cBuilding& building, JOBS job, double performance, bool is_night) {
+        if (building.type() != BuildingType::CASINO || !is_support(job)) return 0;
+        const int girls = std::max(1, building.num_girls_on_job(job, is_night));
+        return int(SUPPORT_PER_TABLE * tables(building, is_night) * std::max(0.0, std::min(2.0, performance / 100)) /
+                   girls);
+    }
+
+    void support(cGirlShift& shift, JOBS job) {
+        auto* casino = dynamic_cast<sCasino*>(&shift.building());
+        if (!casino) return;
+        const int num_tables = tables(*casino, shift.is_night_shift());
+        if (num_tables == 0) {
+            shift.data().EventMessage << "\nThere was no dealer on duty, so no players stayed at the tables because of "
+                                      << "her. With a dealer, ${name} would bring gold there too.\n";
+            return;
+        }
+        const int gold = support_income(*casino, job, shift.performance(), shift.is_night_shift());
+        if (gold <= 0) return;
+        shift.data().Earnings += gold;
+        casino->note_support(job, gold);
+        shift.data().EventMessage << "\nBecause of ${name}, the players stayed longer at "
+                                  << (num_tables == 1 ? std::string("the gambling table")
+                                                      : "the " + std::to_string(num_tables) + " gambling tables")
+                                  << ": +" << gold << " gold.\n";
     }
 
     double bar_spending(const cBuilding& building, bool is_night) {

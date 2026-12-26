@@ -43,8 +43,9 @@ void cScreenMainMenu::set_ids()
     SetButtonHotKey(settings_id, SDLK_s);
     SetButtonCallback(continue_id, [this]()
     {
+        if (!m_Latest) return;
         g_ReturnInt = 0;
-        g_ReturnText = (DirPath(m_SaveGamesPath.c_str()) << "autosave.gam").str();
+        g_ReturnText = (DirPath(m_SaveGamesPath.c_str()) << m_Latest->File).str();
         push_window("Preparing Game");
     });
     SetButtonHotKey(continue_id, SDLK_c);
@@ -70,25 +71,24 @@ void cScreenMainMenu::init(bool back)
     Focused();
 
     DirPath location = DirPath(m_SaveGamesPath.c_str());
-    FileList fl(location, "autosave.gam");
     FileList fla(location, "*.gam");
-    m_HasAutosave = fl.size() > 0;
-    DisableWidget(continue_id, !m_HasAutosave);
     // the load screen lists the autosave too
     DisableWidget(load_id, fla.size() < 1);
     if (version_id >= 0) EditTextItem(std::string("Version ") + GAME_VERSION, version_id);
 
     // what the saves are, for the card under Continue and the tooltip of Load Game
-    m_Autosave.reset();
+    m_Latest.reset();
     std::size_t count = 0;
     if (fla.size() > 0) {
         SavesList list;
         list.BuildSaveGameList(m_SaveGamesPath);
         for (const auto& save : list.get_saves(location)) {
             ++count;
-            if (save.File == "autosave.gam") m_Autosave = save.Data;
+            // the newest comes first
+            if (!m_Latest) m_Latest = save;
         }
     }
+    DisableWidget(continue_id, !m_Latest);
     m_Now = (long long)std::time(nullptr);
     SetWidgetTooltip(load_id, "Load game", count == 1 ? std::string("Load your saved game.")
                                                       : "Load one of your " + std::to_string(count) + " saved games.");
@@ -110,14 +110,14 @@ namespace {
 cScreenMainMenu::sContinueCard cScreenMainMenu::continue_card() const
 {
     sContinueCard card;
-    if (!m_HasAutosave) {
+    if (!m_Latest) {
         card.title = "No game to continue yet";
         card.facts = "Start a new game. It saves itself each time you press Next Week.";
         return card;
     }
     card.title = "Your last game";
-    if (m_Autosave) {
-        const sSaveData& data = *m_Autosave;
+    {
+        const sSaveData& data = m_Latest->Data;
         // a save made by an older version, or one that could not be read, has no buildings
         if (data.Buildings > 0) {
             if (!data.Name.empty()) card.title = data.Name;
@@ -126,7 +126,7 @@ cScreenMainMenu::sContinueCard cScreenMainMenu::continue_card() const
             if (data.Girls >= 0) card.facts += " \xC2\xB7 " + count_of(data.Girls, "girl", "girls");
         }
         std::string when = describe_save_time(data.LastSaveTime, m_Now);
-        if (!when.empty()) card.saved = "Saved " + when;
+        if (!when.empty()) card.saved = (m_Latest->File == "autosave.gam" ? "Autosaved " : "Saved by you ") + when;
     }
     return card;
 }

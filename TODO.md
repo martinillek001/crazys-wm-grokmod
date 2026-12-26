@@ -69,6 +69,18 @@ Bugs the study found (its part 8):
   (`scripting::set_headless_chooser`, `cHeadlessPick`)
 * [x] 7, the comment of `m_BuybackWeek` stood at `m_ChurchGiftWeek`
 
+## After the independent analysis of 25 December (the analysis is in the project files, `nezavisla-analyza`)
+* [x] N1, N2, N3, N4, N6, N7, N9, N10, N14 (see `CHANGES.md`)
+* [ ] N13: costs that grow with the size of the business: rivals attack the richest house, the city hall taxes profit,
+  the nobility expects show, a building without an able manager leaks gold. Waits for Martin's decision, because it
+  changes the earlier one that a passive player is under no pressure
+* [ ] N5: the package of small fixes (B8-B12, B15-B21, B24-B31)
+* [ ] N8: the game says what a building lacks ("14 items unsold, you have no seller")
+* [ ] N11: the lawful way has its own recruiting
+* [ ] N12: rewards of objectives by the size of the business
+* [ ] N15: merge the small jobs of the farm, the casino and the clinic
+* [ ] N16: a long goal from the first week that is not a war
+
 ## Scripting
 * [ ] Extend lua scripting to cover everything the old scripts did
 * [ ] New Commands:
