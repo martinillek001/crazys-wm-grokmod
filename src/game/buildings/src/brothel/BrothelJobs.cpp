@@ -1685,7 +1685,6 @@ void AdvertisingJob::JobProcessing(sGirl& girl, cGirlShift& shift) const {
     // if you pay slave girls out of pocket  or if she is a free girl  pay them
     if (!girl.is_unpaid()) {
         shift.data().Wages += 70;
-        g_Game->gold().advertising_costs(70);
         ss << " You paid her 70 gold for her advertising efforts.";
     } else {
         ss << " You do not pay your slave for her advertising efforts.";

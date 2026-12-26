@@ -39,6 +39,7 @@ struct sBrothel : public cBuilding
 
     void OnEndWeek() override;
     void OnShiftPrepared(bool is_night) override;
+    void OnEndShift(bool is_night) override;
 
     /// the whores and the masseuse bring customers, the stripper and the barmaid fewer for each further girl
     sCustomerDraw customer_draw(JOBS job) const override;

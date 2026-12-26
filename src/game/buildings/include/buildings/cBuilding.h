@@ -163,6 +163,15 @@ public:
     /// Stage R2, for the weekly report of a brothel: the customers a whore took, by class (rich, middle, poor),
     /// those who left because they could not afford the girl they wanted, and those who stayed in debt.
     int m_ServedByClass[3] = {0, 0, 0};
+    /// The guests of the week whom the advertising brought: in a brothel the rich ones a girl took, in the casino all.
+    int m_AdvertisingGuests = 0;
+    /// What the advertising guests of a brothel paid the girls, and what all the others did.
+    long m_PaidForAdvertising = 0;
+    long m_PaidByOthers = 0;
+    /// About how much gold the advertising brought last week (establishment::advertising_gold), without its cost.
+    long m_AdvertisingGold = 0;
+    /// The guests of a brothel who found no girl free this week.
+    int m_GuestsLeft = 0;
     int m_PriceTooHigh = 0;
     int m_NewDebtors = 0;
     int m_NewDebt = 0;

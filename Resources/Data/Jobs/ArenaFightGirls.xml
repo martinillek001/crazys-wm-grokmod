@@ -1,7 +1,8 @@
 <!DOCTYPE Job SYSTEM "job.dtd">
 <Job ShortName="Cage" Title="Gladiatrix">
     <Description>
-        She will fight against other girls. Dangerous.
+        She will fight against other girls. She can die there, above all when she is hurt or
+        tired when she goes in. A lost fight costs you 150 gold.
     </Description>
 
     <Config Shift="night-only" DefaultImage="Combat" FightingJob="1" BaseWages="50">

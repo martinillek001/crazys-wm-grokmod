@@ -5,6 +5,39 @@ Velvet Crown builds are converted when they are loaded.
 
 Implemented by Whoremaster (PRs #1-#5).
 
+## The risk of a fight is shown before, and advertising brings something
+* **City guard: a wound instead of a death.** A guard who is beaten to the ground is left with 5 health, bruised, scarred
+  and fragile for some weeks. Below 30 health the captain sends her home until she heals.
+* **Arena: the risk is shown before you choose** (`FightRisk.h`). The list of jobs and the girl's details show how many
+  fights she wins and how likely the next one kills her, for her health, tiredness, skills and weapon of today. Health
+  matters most: a girl with skills of 60 dies in under 1 fight of 100 when she is healthy and in about 8 with 20 health.
+* **Advertising in a brothel brings richer guests, not more of them.** The whores already bring as many guests as they can
+  take, so more guests were of no use. 100 gold a week make 5 of 100 guests rich instead of poor, 300 gold 10, 2 000
+  gold 17. A casino still gets more guests.
+* **The setup shows what it brought last week:** the rich guests, about how much gold, and how many guests left without a
+  girl or found the price too high. Where no guests come (farm, arena and others) the slider is off.
+* **The player pays the advertising and the empty rooms.** Both were on the building's account, but were never taken from
+  the gold, since the accounts were closed before them.
+* A girl who advertises got 70 gold and you paid it twice. Exhaustion could kill a girl with 5 health or less, although
+  the game wanted to spare her. A job's description is shown without the line breaks of its file.
+
+Four girls for 24 weeks, 10 arenas each before and 30 now, skills of 60 / 90:
+
+| crew | died before | die now |
+|---|---|---|
+| city guard | 6 and 2 of 40 | in a fight nobody; 4 and 3 of 120 because they were unhappy |
+| cage match | 7 and 1 of 40 | 20 and 2 of 120 |
+
+Gold a week more or less than without advertising, its cost included, 40 games each:
+
+| building | 100 gold | 300 gold | 500 gold |
+|---|---|---|---|
+| dive, 8 whores, skills of 60 | +50 | -70 | -220 |
+| dive, 8 whores, skills of 90 | +480 | +740 | +840 |
+| noble salon, 8 whores, skills of 90 | -90 | -160 | -300 |
+| casino, 10 girls, skills of 60 | +70 | -60 | -240 |
+| casino, 10 girls, skills of 90 | +130 | +50 | -140 |
+
 ## A woman asks for work at a good house
 * **Every second week, with a chance of 50 %, a woman comes to one of your houses** and you may take her on
   (`Applicants.h`). She only comes where a woman would want to work: at least two girls work there, their happiness is

@@ -17,6 +17,7 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 
+#include <boost/algorithm/string/trim_all.hpp>
 #include <boost/algorithm/string/trim.hpp>
 #include "cGenericJob.h"
 #include "TextInterface.h"
@@ -415,7 +416,8 @@ void cGenericJob::load_job() {
         if(const auto* desc_el = job_data->FirstChildElement("Description")) {
             if(const char* description = desc_el->GetText()) {
                 m_Info.Description = description;
-                boost::trim(m_Info.Description);
+                // the file breaks its lines where it likes; the screens break them again
+                boost::trim_all(m_Info.Description);
             } else {
                 g_LogFile.error("jobs", "<Description> element does not contain text. File: ", m_XMLFile);
             }

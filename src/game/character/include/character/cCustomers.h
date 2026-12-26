@@ -40,6 +40,7 @@ struct sCustomer : public ICharacter
     bool m_Official;       // is the person an official of the town
 
     int m_Money;
+    bool m_FromAdvertising = false;     // a rich guest who came because the brothel advertises
 
     // `J` What the customers want to do in the building
     unsigned char m_GoalA;            // Primary goal

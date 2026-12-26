@@ -90,9 +90,21 @@ void cScreenBuildingSetup::setup_callbacks()
 
     SetSliderCallback(m_AdvertisingSlider_id, [this](int value) {
         active_building().m_AdvertisingBudget = value * 50;
-        ss.str(""); ss << "Advertising Budget: " << g_Game->tariff().advertising_costs(value * 50) << " gold / week";
-        EditTextItem(ss.str(), m_AdvertisingValue_id);
+        update_advertising_text();
     });
+}
+
+void cScreenBuildingSetup::update_advertising_text()
+{
+    const cBuilding& building = active_building();
+    const bool can = establishment::can_advertise(building);
+    const int budget = can ? building.m_AdvertisingBudget : 0;
+    std::string text = "Advertising Budget: " + std::to_string(g_Game->tariff().advertising_costs(budget)) + " gold / week";
+    if (building.type() == BuildingType::BROTHEL && budget > 0) {
+        text += " (+" + std::to_string(establishment::advertising_shift(double(budget))) + " % rich guests)";
+    }
+    EditTextItem(text, m_AdvertisingValue_id);
+    EditTextItem(establishment::advertising_result(building), m_AdvertisingResult_id);
 }
 
 void cScreenBuildingSetup::update_auto_rest_widgets()
@@ -145,10 +157,10 @@ void cScreenBuildingSetup::init(bool back)
     ss.str("");    ss << g_Game->tariff().anti_preg_price(1) << " gold each.";
     EditTextItem(ss.str(), m_PotionCost_id);
 
-    // let's limit advertising budget to multiples of 50 gold (~3 added customers), from 0 - 2000
-    advert = SliderRange(m_AdvertisingSlider_id, 0, (2000 / 50), advert, 4);  // set slider min/max range
-    ss.str("");    ss << "Advertising Budget: " << (advert * 50) << " gold / week";
-    EditTextItem(ss.str(), m_AdvertisingValue_id);
+    // let's limit advertising budget to multiples of 50 gold from 0 - 2000
+    SliderRange(m_AdvertisingSlider_id, 0, (2000 / 50), advert, 4);  // set slider min/max range
+    DisableWidget(m_AdvertisingSlider_id, !establishment::can_advertise(building));
+    update_advertising_text();
 
     if (antipregused < 0) antipregused = 0;
     ss.str("");    ss << "In stock: " << antipregnum << "\nUsed last week: " << antipregused;

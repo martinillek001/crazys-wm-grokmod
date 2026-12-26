@@ -24,6 +24,7 @@
 #include "cGirls.h"
 #include "IGame.h"
 #include "cGirlGangFight.h"
+#include "FightRisk.h"
 #include "sStorage.h"
 #include "cInventory.h"
 #include "combat/combat.h"
@@ -35,7 +36,11 @@
 
 class CityGuard : public cSimpleJob {
 public:
+    /// With less health than this the captain sends her home, so that she does not go from one fight to the next.
+    static constexpr int MIN_HEALTH = 30;
+
     CityGuard();
+    bool CheckCanWork(cGirlShift& shift) const override;
     void JobProcessing(sGirl& girl, cGirlShift& shift) const override;
 };
 
@@ -67,6 +72,14 @@ public:
 
 CityGuard::CityGuard() : cSimpleJob(JOB_CITYGUARD, "ArenaCityGuard.xml") {
     m_Info.PrimaryAction = EActivity::FIGHTING;
+}
+
+bool CityGuard::CheckCanWork(cGirlShift& shift) const {
+    if (shift.girl().health() < MIN_HEALTH) {
+        shift.add_text("too-hurt");
+        return false;    // not refusing
+    }
+    return true;
 }
 
 void CityGuard::JobProcessing(sGirl& girl, cGirlShift& shift) const {
@@ -127,6 +140,12 @@ void CityGuard::JobProcessing(sGirl& girl, cGirlShift& shift) const {
                 sus += 10;
                 shift.data().Earnings -= 20;
             }
+            // the guards do not leave one of theirs in the street: a patrol can end with a wound, not with a death
+            if (first_aid(girl)) {
+                shift.data().EventType = EVENT_DANGER;
+                ss << " She was badly wounded. The other guards bandaged her and carried her home, but it will take "
+                      "her weeks to recover.";
+            }
         }
         else
         {
@@ -182,12 +201,9 @@ void FightBeasts::JobProcessing(sGirl& girl, cGirlShift& shift) const {
     // TODO need better dialog
     Combat combat(ECombatObjective::KILL, ECombatObjective::KILL);
     combat.add_combatant(ECombatSide::ATTACKER, girl);
-    auto beast = std::make_unique<Combatant>("Beast", 100, 0, 0,
-                                             g_Dice.in_range(40, 80), g_Dice.in_range(40, 80), 0,
-                                             g_Dice.in_range(40, 80), g_Dice.in_range(40, 80));
-    combat.add_combatant(ECombatSide::DEFENDER, std::move(beast));
+    combat.add_combatant(ECombatSide::DEFENDER, fight_risk::random_beast());
 
-    auto result = combat.run(15);
+    auto result = combat.run(fight_risk::BEAST_FIGHT_ROUNDS);
     auto report = std::make_shared<CombatReport>();
     report->rounds = combat.round_summaries();
     girl.GetEvents().AddMessage(combat.round_summaries().back(), EVENT_GANG, report);

@@ -3538,7 +3538,8 @@ void cGirls::updateGirlTurnStats(sGirl& girl)
         if (girl.health() - bonus < 10)    // Don't kill the girl from tiredness
         {
             b = bonus / 2 + 1;                // halve the damage
-            girl.health(-b);                // Girl will hate player more if badly hurt from being tired
+            // Girl will hate player more if badly hurt from being tired. This still killed one with 5 health or less.
+            girl.health(-std::min(b, girl.health() - 1));
             girl.pclove(-2);
         }
         else girl.health(-bonus);            // Really tired girls lose more health

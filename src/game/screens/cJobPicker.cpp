@@ -21,6 +21,7 @@
 #include <algorithm>
 #include <cctype>
 #include <variant>
+#include "FightRisk.h"
 #include "IGame.h"
 #include "buildings/cBuilding.h"
 #include "character/sGirl.h"
@@ -519,6 +520,12 @@ void cJobPicker::update_pane() {
             std::string text = std::to_string(refuse.Chance) + " %";
             if (!refuse.Reason.empty()) text += " - " + refuse.Reason;
             add_info("Refuse chance", text, refuse.Chance >= 25 || refuse.Forced ? WARNING : TEXT_100);
+        }
+        if (fight_risk::deadly(row.job)) {
+            const auto risk = fight_risk::estimate(*m_Girls.front(), row.job);
+            add_info("Wins the fight", fight_risk::percent_text(risk.Wins), TEXT_100);
+            add_info("Risk of death", fight_risk::percent_text(risk.Dies) + " a fight",
+                     risk.Dies >= fight_risk::DANGER_FROM ? LOSS : risk.Dies >= fight_risk::WARN_FROM ? WARNING : TEXT_100);
         }
     }
 
