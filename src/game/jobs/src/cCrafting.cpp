@@ -84,6 +84,7 @@ void GenericCraftingJob::DoCrafting(cGirlShift& shift) const {
         seller = shift.request_interaction(SalesInteractionId);
         if (seller) bonus = workshop::seller_bonus(seller->job_performance(JOB_SELLER, false));
     }
+    const bool sells = seller || shift.building().auto_sell();      // without a seller, at the usual price
     int sold = 0;
     int sold_for = 0;
 
@@ -122,7 +123,8 @@ void GenericCraftingJob::DoCrafting(cGirlShift& shift) const {
         if(get_setting_bool(settings::USER_SHOW_NUMBERS)) {
             shift.data().EventMessage << " (" << item_worth << ") ";
         }
-        if (seller) {
+        shift.building().m_CraftCost += cost;
+        if (sells) {
             // item_sales applies the usual sell factor to the price it is given; booked to the workshop, so its
             // profit shows the sales, and the gold reaches you at the end of the week
             shift.building().m_Finance.item_sales(item->m_Cost * (100 + bonus) / 100.0);
@@ -130,8 +132,8 @@ void GenericCraftingJob::DoCrafting(cGirlShift& shift) const {
             ++sold;
         } else {
             g_Game->player().add_item(item);
-            shift.building().m_CraftCost += cost;
             shift.building().m_CraftWorth += item_worth;
+            ++shift.building().m_CraftKept;
         }
         numitems++;
 
@@ -141,8 +143,13 @@ void GenericCraftingJob::DoCrafting(cGirlShift& shift) const {
     }
 
     if (sold > 0) {
-        shift.data().EventMessage << "\n" << seller->FullName() << " sold " << (sold == 1 ? "it" : "them")
-                                  << " for " << sold_for << " gold.";
+        if (seller) {
+            shift.data().EventMessage << "\n" << seller->FullName() << " sold " << (sold == 1 ? "it" : "them")
+                                      << " for " << sold_for << " gold.";
+        } else {
+            shift.data().EventMessage << "\n" << (sold == 1 ? "It was" : "They were") << " sold at once for " << sold_for
+                                      << " gold.";
+        }
     }
 
     if(out_of_money) {

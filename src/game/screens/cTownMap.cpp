@@ -1556,6 +1556,9 @@ void cTownMap::layout_card() {
     }
     if (!info.badges.empty()) y += px(6);
 
+    // what it lacks
+    if (!info.need.empty()) y = add_lines(*m_BodyFont, info.need, WARNING, pad, y, inner, 3) + px(10);
+
     // why it cannot be bought
     if (!info.requirement.empty()) {
         m_CardBadges.push_back(ETownBadge::CRITICAL);

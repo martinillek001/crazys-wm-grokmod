@@ -81,6 +81,7 @@ struct sOfficeFinance {
     long income = 0;
     long expenses = 0;
     long profit = 0;
+    long goods = 0;                 ///< the part of the income that is goods for the store, not gold
     std::vector<sOfficeMoney> income_by;        ///< largest first
     std::vector<sOfficeMoney> expenses_by;      ///< largest first
     std::string note;
