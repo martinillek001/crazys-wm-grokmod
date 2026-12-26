@@ -55,8 +55,9 @@ Diseases that cost something make the first year a little harder.
 
 ## The best proposals of the independent analysis
 The analysis of 25 December ended with the ten proposals that give the most for their work. Martin asked for the best
-of them on 26 December. Nine are here; the tenth, costs that grow with the size of the business, changes an earlier
-decision and waits for his word in `TODO.md`.
+of them on 26 December. Eight of the ten are here, and N9 (the casino) from outside the ten. Two are left in `TODO.md`:
+N8, the game says what a building lacks, and N13, costs that grow with the size of the business, which changes an
+earlier decision and waits for his word.
 
 * **Everyone is an adult** (N1). Texts that spoke of boys, kids and the like now speak of men, women and beggars, and
   the one girl template with an age under 18 starts at 18. Two tests watch the ages and the phrases in the data.
