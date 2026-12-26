@@ -60,7 +60,6 @@ extern cRng g_Dice;
 namespace {
     /// stage 3a: what a rival buys a girl for, and the gold it keeps back before it buys anything better
     constexpr int RIVAL_RESERVE = 10000;
-    constexpr int MAX_RIVAL_GANGS = 8;
     /// what a rival keeps above the line of trouble when it buys girls and hires gangs: its own spending never puts it
     /// in trouble, but a theft or a lost fight can
     constexpr int SPENDING_BUFFER = 500;
@@ -719,7 +718,7 @@ void cRivalManager::Update(districts::Counts& player)
             // hire gangs
             int gangsavailable = std::max(0, (g_Dice % 5) - 2);
             // stage 6c: at war only the gangs it can pay for a while (cRival::can_hire_gang)
-            while (gangsavailable > 0 && curr->m_NumGangs < MAX_RIVAL_GANGS && curr->can_hire_gang())
+            while (gangsavailable > 0 && curr->m_NumGangs < cRival::MAX_GANGS && curr->can_hire_gang())
             {
                 curr->m_NumGangs++;
                 gangsavailable--;
@@ -1882,6 +1881,13 @@ void cRivalManager::add_new_girls(cRival& rival, int count)
         }
         give_girl(rival, std::move(girl));
     }
+}
+
+int cRivalManager::can_spend_on(const cRival& rival, const sGirl& girl) const
+{
+    if (rival.is_defeated() || rival.m_InTrouble || rival.m_Stance == diplomacy::EStance::RETREAT) return 0;
+    if (rival.num_girls() >= rival.max_girls()) return 0;
+    return std::max(0, rival.m_Gold - spending_reserve(rival) - cRival::TROUBLE_WEEKS * rival_girls::upkeep(girl, rival.m_Class));
 }
 
 cRival* cRivalManager::buy_from_market(std::shared_ptr<sGirl>& girl, std::vector<std::shared_ptr<sGirl>>& sold,

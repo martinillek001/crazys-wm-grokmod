@@ -40,7 +40,9 @@ namespace tinyxml2 { class XMLElement; }
  *   - have a free woman sentenced to slavery by a bribed judge and buy her (`rig_trial`),
  *   - pay for a rival's girl and send her back (`send_back`): the rival thinks better of him,
  *   - pay a prisoner for what she knows of a heist or of her rival (`ask`), hire one for his farm or workshop (`hire`),
- *     pay for a place with the church (`send_to_church`), or take on brawlers of the town for his gangs (`recruit`).
+ *     pay for a place with the church (`send_to_church`), or take on brawlers of the town for his gangs (`recruit`),
+ *   - bid against the rivals for the best of the condemned, every eight weeks (`bid`),
+ *   - send a gang to break his own people out (`break_out`).
  * The guard also locks up the rivals' girls and gangs, the more often the more they fight. The player cannot bring that
  * about by informing on them, nor keep their people there longer.
  * A slave who has an owner is not for sale. The guard's standing changes the fines, not the price of a slave.
@@ -126,6 +128,31 @@ namespace prison {
     constexpr int GANG_WEEKS = 4;
     constexpr int BAIL_PER_MAN = 40;
 
+    /// The auction: every AUCTION_EVERY weeks the town sells the best of AUCTION_POOL condemned women. The bids begin at
+    /// BUY_PERCENT of her price at the market and rise by AUCTION_STEP percent of it, at least AUCTION_MIN_STEP. A rival
+    /// goes up to 70 to 130 percent of her price, a predatory one 20 more and a cautious one 20 less, within what it can
+    /// spend. The hammer falls when no rival answers the player's bid, or at the end of the week without him.
+    constexpr int AUCTION_EVERY = 8;
+    constexpr int AUCTION_POOL = 6;
+    constexpr int AUCTION_STEP = 10;
+    constexpr int AUCTION_MIN_STEP = 50;
+    constexpr int BIDDER_MIN = 70;
+    constexpr int BIDDER_MAX = 130;
+    constexpr int BIDDER_CHARACTER = 20;
+    struct sBidder {
+        std::string Rival;
+        int Limit = 0;                      ///< the highest bid it makes; the player is not told
+    };
+    struct sAuction {
+        std::uint64_t Girl = 0;             ///< 0 without an auction
+        int Start = 0;
+        int Step = 0;
+        int Bid = 0;                        ///< the highest so far, always a rival's; 0 if nobody has bid
+        std::string Leader;                 ///< whose bid it is
+        std::vector<sBidder> Bidders;
+        int next() const { return Bid > 0 ? Bid + Step : Start; }
+    };
+
     class cPrison {
     public:
         void reset();
@@ -138,6 +165,13 @@ namespace prison {
         void forget(const sGirl& girl);
         std::size_t records() const { return m_Records.size(); }
         std::vector<sGangMen>& gang_men() { return m_GangMen; }
+        sAuction& auction() { return m_Auction; }
+        /// The weeks until the next auction.
+        int auction_in() const { return m_AuctionIn; }
+        void auction_in(int weeks) { m_AuctionIn = weeks; }
+        /// The weeks the guard still keeps a double watch after somebody tried to break in.
+        int alert() const { return m_Alert; }
+        void alert(int weeks) { m_Alert = weeks; }
 
         /// The guard thanks the player for a customer he hands over: returns the points of standing for it, within
         /// THANKS_MAX a week.
@@ -159,10 +193,15 @@ namespace prison {
         void rival_arrests();
         void new_prisoners();
         void new_brawlers();
+        void close_auction();
+        void next_auction();
 
         EMood m_Mood = EMood::NORMAL;
         std::map<std::uint64_t, sRecord> m_Records;
         std::vector<sGangMen> m_GangMen;
+        sAuction m_Auction;
+        int m_AuctionIn = AUCTION_EVERY;
+        int m_Alert = 0;
         int m_Thanks = 0;                   ///< the points of standing for handed-over customers this week
     };
 
@@ -310,6 +349,14 @@ namespace prison {
     std::string why_not_buy(sGirl& girl);
     bool buy_slave(sGirl& girl, cBuilding& destination);
 
+    // --- the auction ---
+    /// A new lot for the auction, with the rivals who bid. Returns nullptr if no girl could be made.
+    sGirl* open_auction();
+    bool on_auction(const sGirl& girl);
+    std::string why_not_bid(const sGirl& girl);
+    /// The player makes the next bid. A rival answers at once, or she is his. Returns whether she is.
+    bool bid(sGirl& girl, cBuilding& destination);
+
     // --- the player's own people ---
     int release_cost(const sGirl& girl);
     /// She goes to `destination`, or to the dungeon if it has no free room. Returns false, and changes nothing, if the
@@ -332,6 +379,34 @@ namespace prison {
     int bail(const sGangMen& men);
     std::string why_not_bail(const sGangMen& men);
     bool buy_bail(int index);
+
+    // --- breaking out ---
+    /// The player's best gang tries to get one of his girls, or the men of a gang, out of the prison. The chance is
+    /// BREAK_START, half the average of the gang's combat, agility and intelligence and BREAK_PER_MAN for each man, more
+    /// in a calm week and less in a crackdown. If it works, she is back at once. If it fails, half the gang is locked
+    /// up, the guard's standing falls and she sits BREAK_WEEKS longer. Either way people suspect the player, and the
+    /// guard keeps a double watch for ALERT_WEEKS: nobody gets in.
+    constexpr int BREAK_START = 10;
+    constexpr int BREAK_PER_MAN = 2;
+    constexpr int BREAK_CALM = 10;
+    constexpr int BREAK_CRACKDOWN = -15;
+    constexpr int BREAK_MIN = 10;
+    constexpr int BREAK_MAX = 85;
+    constexpr int BREAK_MIN_MEN = 4;        ///< a smaller gang does not dare
+    constexpr int BREAK_WEEKS = 2;
+    constexpr int BREAK_GUARD = -10;
+    constexpr int BREAK_SUSPICION = 5;
+    constexpr int BREAK_SUSPICION_FAILED = 10;
+    constexpr int ALERT_WEEKS = 4;
+    /// The gang that would go, the one with the best chance; or nullptr.
+    sGang* break_out_gang();
+    /// 0 without a gang.
+    int break_out_chance();
+    std::string why_not_break_out(const sGirl& girl);
+    std::string why_not_break_out(const sGangMen& men);
+    /// Return whether it worked.
+    bool break_out(sGirl& girl);
+    bool break_out_men(int index);
 
     // --- customers from the player's dungeon ---
     constexpr int THANKS = 2;

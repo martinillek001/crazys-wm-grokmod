@@ -5,6 +5,35 @@ Velvet Crown builds are converted when they are loaded.
 
 Implemented by Whoremaster (PRs #1-#5).
 
+## The prison auction and breaking out
+The fourth and last stage of the living prison (`Prison.h`), on the prison screen.
+
+* **The auction.** Every eight weeks the town sells the best of six women sentenced to slavery; the game says so a week
+  ahead. The bids begin at 80 % of her price at the market and rise by 10 % of it, at least 50 gold. A rival who has the gold
+  and a free room goes up to 70 to 130 % of her price, a predatory one 20 more and a cautious one 20 less. Each click is a
+  bid: a rival answers at once, or she is yours, with papers. A beaten bid costs nothing. Without you the rivals settle it
+  at the end of the week, and if none wants her, she goes to the slave market. Like every slave from the prison she sells
+  for three quarters of her price, so buying her to sell her never pays.
+* **Breaking out.** Your best gang of at least four men tries to get one of your girls, or the men of a gang, out. The
+  chance is 10 %, half the average of its combat, agility and intelligence and 2 for each man, 10 more in a calm week and
+  15 less in a crackdown, from 10 to 85 %. If it fails, half the gang is locked up, the guard's standing falls by 10, your
+  suspicion rises by 10 and the prisoner sits two weeks longer. If it works, your suspicion rises by 5. Then the guard
+  keeps a double watch for four weeks.
+
+Fixed on the way: a rival's gang or girl who came back from prison could give it more than eight gangs, or more girls than
+it has rooms.
+
+Simulated players, 40 games each, 104 weeks a game, median gold at the end. The differences are within the spread of the
+games:
+
+| player | third stage | now | auctions won |
+|---|---|---|---|
+| cautious | 322 000 | 358 000 | 5.2 of 12.0 |
+| for profit | 1 634 000 | 1 512 000 | 3.8 of 6.8 |
+
+They paid about 1 700 gold for a woman at auction. In none of these games did the guard lock up anybody of the player's, so
+the break-out is tested, but not measured in whole games.
+
 ## More to do in the prison
 The third stage of the living prison (`Prison.h`). Four new uses, on the prison screen.
 

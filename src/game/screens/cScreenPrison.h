@@ -24,6 +24,7 @@
 #include "ScreenBase.h"
 
 class cGirlSheetView;
+namespace prison { struct sGangMen; }
 
 class cScreenPrison : public screens::cPrisonScreenBase
 {
@@ -49,6 +50,8 @@ public:
     void more_button();
     /// asks whether to have her sentenced to slavery, and does it
     void rig_trial();
+    /// asks whether a gang shall break the player's girl or men out, and does it
+    void break_out();
     int ask_button_id() const { return m_AskBtn_id; }
     int hire_button_id() const { return m_HireBtn_id; }
     /// asks her what she knows, and shows it
@@ -75,6 +78,10 @@ private:
                     const std::string& tooltip, const std::string& why_not);
     /// The four buttons above the main one.
     void update_other_actions(sGirl* girl);
+    /// The men of a gang in the selected row, or nullptr.
+    prison::sGangMen* get_selected_men();
+    /// Whether the selected prisoner is one of the player's own.
+    bool own_selected();
     void set_action(const std::string& label, const std::string& icon, const std::string& title,
                     const std::string& tooltip, const std::string& why_not);
 };
