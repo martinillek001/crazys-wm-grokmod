@@ -794,6 +794,9 @@ The player, 48 games of two years, median gold (before the change in brackets).
 * **The farm has fields**: wheat, sunflowers, cabbages, pumpkins and young plants, with fences, stooks and a scarecrow.
 * **The main menu shows the new town**: Rose Street with the Golden Rose at dusk. The backdrops of loading, a new game
   and the windows are made from the same picture.
+* **The names of the buildings can be hidden** on the town map, with the checkbox "Building names" in the bar at the
+  bottom. The icons and medallions stay, and the mouse over a building still shows its name. The game remembers the
+  choice (`interface.town-names` in `config.xml`).
 * `ASSET-LICENSES.md` lists where the art comes from and its licences.
 
 ## After the review: Martin's decisions of 22 December

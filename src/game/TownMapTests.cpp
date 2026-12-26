@@ -40,9 +40,11 @@
 #include "character/sGirl.h"
 #include "widgets/IListBox.h"
 #include "TownLots.h"
+#include "sConfig.h"
 
 extern std::unique_ptr<IGame> g_Game;
 extern cScreenGetInput* g_GetInput;
+extern cConfig cfg;
 
 namespace {
     const char* LAYOUT = "Resources/Themes/Default/TownMap/town_map.xml";
@@ -980,6 +982,64 @@ TEST_CASE("moving around the town map") {
         SDL_FPoint p = camera.ToScreen(rose.x, rose.y - rose.height / 2);
         CHECK(std::abs(p.x - 960) < 2);
     }
+}
+
+TEST_CASE("the names of the buildings can be hidden") {
+    // the choice goes to the config file, so the test has one of its own
+    const std::string path = "townmaptest_config.xml";
+    std::remove(path.c_str());
+    cConfig before = std::move(cfg);
+    cfg = cConfig::load(path);
+    for (auto [w, h] : {std::pair<int, int>{1920, 1080}, std::pair<int, int>{1366, 768}, std::pair<int, int>{1024, 768}}) {
+        CAPTURE(w);
+        sTownUi ui(w, h);
+        if (!ui.ok) break;
+        cTownMap& map = ui.map();
+        const std::string size = "_" + std::to_string(w);
+        ui.draw();
+        CHECK(map.ShowNames());
+        // the bar fits between the buttons beside it, with the checkbox in it
+        const SDL_Rect bar = map.LegendRect();
+        const SDL_Rect box = map.NamesRect();
+        CHECK(bar.x > 0);
+        CHECK(bar.x + bar.w < w);
+        REQUIRE(box.w > 0);
+        CHECK(box.x >= bar.x);
+        CHECK(box.x + box.w <= bar.x + bar.w);
+        ui.save("town_names_on" + size);
+
+        map.Select(ui.lot("bank"));
+        ui.click(box);
+        CHECK_FALSE(map.ShowNames());
+        // it is saved at once, and is no click on the ground: the card stays
+        CHECK_FALSE(cConfig::load(path).town_names());
+        CHECK(map.Selected() == ui.lot("bank"));
+        map.CloseCard();
+        ui.save("town_names_off" + size);
+        // the building and its icon are still there
+        ui.draw();
+        SDL_Point bank = ui.on("bank");
+        CHECK(map.LotAt(bank.x, bank.y) == ui.lot("bank"));
+        map.camera().ZoomAt(0.75f, w / 2.f, h / 2.f, 0);
+        map.CenterOnLot(ui.lot("bank"));
+        ui.save("town_names_off_near" + size);
+
+        const void* key = nullptr;
+        sTooltipContent content;
+        const SDL_Rect r = map.NamesRect();
+        REQUIRE(ui.town->GetCustomTooltip(r.x + r.w / 2, r.y + r.h / 2, key, content));
+        CHECK(content.title == "Building names");
+
+        // a press that leaves the checkbox changes nothing
+        ui.down(r.x + r.w / 2, r.y + r.h / 2);
+        ui.up(r.x + r.w / 2, r.y - 100);
+        CHECK_FALSE(map.ShowNames());
+        ui.click(r);
+        CHECK(map.ShowNames());
+        CHECK(cConfig::load(path).town_names());
+    }
+    cfg = std::move(before);
+    std::remove(path.c_str());
 }
 
 TEST_CASE("overlays show the numbers of your buildings") {

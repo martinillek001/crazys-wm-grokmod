@@ -341,8 +341,15 @@ public:
     bool IsPressed() const { return m_Pressed; }
     /// For the mouse over a widget of the screen: no building is under it.
     void ClearHover() { m_Hovered = -1; m_HoveredOverlay = -1; }
-    /// The key to the colours at the bottom of the map.
+    /// The key to the colours at the bottom of the map, with the checkbox for the names.
     const SDL_Rect& LegendRect() const { return m_LegendRect; }
+    /// Whether the names of the buildings are written next to their icons and medallions. The checkbox in the bar at the
+    /// bottom changes it, and then calls the callback, which keeps the choice.
+    bool ShowNames() const { return m_ShowNames; }
+    void SetShowNames(bool show) { m_ShowNames = show; }
+    void SetNamesCallback(std::function<void(bool)> changed) { m_NamesFn = std::move(changed); }
+    /// The checkbox with its label (for tests).
+    const SDL_Rect& NamesRect() const { return m_NamesRect; }
     /// Stage 6b: the key of the Districts overlay: the player, each rival and nobody, with their colours.
     void SetDistrictKey(std::vector<sTownKeyEntry> key) { m_DistrictKey = std::move(key); }
     const std::vector<sTownKeyEntry>& DistrictKey() const { return m_DistrictKey; }
@@ -451,6 +458,10 @@ private:
 
     std::vector<SDL_Rect> m_LabelRects;     ///< where the name plates were drawn, per lot
     SDL_Rect m_LegendRect{0, 0, 0, 0};
+    SDL_Rect m_NamesRect{0, 0, 0, 0};
+    bool m_ShowNames = true;
+    bool m_PressedNames = false;
+    std::function<void(bool)> m_NamesFn;
     std::vector<sTownKeyEntry> m_DistrictKey;
     int m_TileLoads = 0;                    ///< tiles loaded in this frame
     bool m_FirstFrame = true;               ///< the first frame loads every tile in view at once

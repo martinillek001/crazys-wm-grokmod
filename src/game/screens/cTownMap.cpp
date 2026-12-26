@@ -51,6 +51,7 @@ namespace {
     constexpr int CAPTION_PAD = 7;
     constexpr int CAPTION_TEXT_MAX = 130;
     constexpr int TAG_H = 24;
+    constexpr int LEGEND_SIDE = 290;        // kept free on each side of the bar at the bottom, for the buttons there
     constexpr int BADGE = 24;
     constexpr int BUTTON_H = 40;
     constexpr int DESCRIPTION_LINES = 4;
@@ -1121,11 +1122,13 @@ void cTownMap::draw_label(int index) {
 
     // the name plate above the roof
     const sColor icon_color = info.state == ETownLotState::OWNED ? BRASS : TEXT_300;
-    cSurface* label = &name_text(info, *m_PlateFont, TEXT_100, PLATE_TEXT_MAX);
+    // without the names, the plate has only the icon
+    cSurface* label = m_ShowNames ? &name_text(info, *m_PlateFont, TEXT_100, PLATE_TEXT_MAX) : nullptr;
+    const int label_w = label && *label ? px(6) + label->GetWidth() : 0;
     const int icon = px(PLATE_ICON);
     const int pad = px(PLATE_PAD);
     const int flag = info.active ? px(14) + px(6) : 0;
-    const int width = pad + icon + px(6) + (*label ? label->GetWidth() : 0) + flag + pad;
+    const int width = pad + icon + label_w + flag + pad;
     const int height = px(PLATE_H);
     SDL_FPoint roof = m_Camera.ToScreen(lot.x, lot.y - lot.height);
     const int x = (int)std::lround(roof.x) - width / 2;
@@ -1138,12 +1141,11 @@ void cTownMap::draw_label(int index) {
     if (const cNineSlice& image = kit.get(plate)) image.Draw(x, y, width, height, scale);
     const int mid = y + height / 2;
     if (const cSurface& symbol = kit.icon(info.icon)) symbol.DrawTinted(x + pad, mid - icon / 2, icon, icon, icon_color);
-    int text_x = x + pad + icon + px(6);
-    if (*label) label->DrawSurface(text_x, mid - label->GetHeight() / 2);
+    if (label_w > 0) label->DrawSurface(x + pad + icon + px(6), mid - label->GetHeight() / 2);
     if (info.active) {
         if (const cSurface& pin = kit.icon("flag")) {
             int size = px(14);
-            pin.DrawTinted(text_x + label->GetWidth() + px(6), mid - size / 2, size, size, BRASS);
+            pin.DrawTinted(x + pad + icon + label_w + px(6), mid - size / 2, size, size, BRASS);
         }
     }
     area = SDL_Rect{x, y, width, height};
@@ -1321,7 +1323,15 @@ void cTownMap::draw_legend() {
         width += swatch_w + px(8) + labels.back()->GetWidth() + gap;
     }
     cSurface& help = text("Drag to move \u00B7 Wheel to zoom \u00B7 Click a building", *m_SubtitleFont, TEXT_300);
-    width += px(4) + help.GetWidth() + px(18);
+    // the checkbox for the names, between the colours and the help
+    cSurface& names = text("Building names", *m_SubtitleFont, m_ShowNames ? TEXT_100 : TEXT_300);
+    const int box = px(20);
+    const int names_w = box + px(8) + names.GetWidth();
+    width += px(4) + names_w + gap;
+    // the help gives way if the buttons beside the bar leave no room for it, e.g. for a long list of rivals
+    const int help_w = px(4) + help.GetWidth();
+    const bool show_help = width + help_w + px(18) <= vp.w - 2 * px(LEGEND_SIDE);
+    width += show_help ? help_w + px(18) : px(2);
     const int height = px(36);
     const int x = vp.x + (vp.w - width) / 2;
     const int y = vp.y + vp.h - px(EDGE) - height - px(6);
@@ -1345,8 +1355,22 @@ void cTownMap::draw_legend() {
         labels[i]->DrawSurface(cx, mid - labels[i]->GetHeight() / 2);
         cx += labels[i]->GetWidth() + gap;
     }
-    window_manager().GetGraphics().FillRect(SDL_Rect{cx - gap / 2, mid - px(9), std::max(1, px(1)), px(18)}, RULE);
-    help.DrawSurface(cx + px(4), mid - help.GetHeight() / 2);
+    auto rule = [&](int at) {
+        window_manager().GetGraphics().FillRect(SDL_Rect{at, mid - px(9), std::max(1, px(1)), px(18)}, RULE);
+    };
+    rule(cx - gap / 2);
+    cx += px(4);
+    m_NamesRect = SDL_Rect{cx - px(6), y, names_w + px(12), height};
+    const bool hovered = m_PressedNames || inside(m_NamesRect, m_MouseX, m_MouseY);
+    if (const cNineSlice& image = kit.get(m_ShowNames ? "checkbox_on" : (hovered ? "checkbox_off_hover" : "checkbox_off"))) {
+        image.Draw(cx, mid - box / 2, box, box, scale);
+    }
+    names.DrawSurface(cx + box + px(8), mid - names.GetHeight() / 2);
+    cx += names_w + gap;
+    if (show_help) {
+        rule(cx - gap / 2);
+        help.DrawSurface(cx + px(4), mid - help.GetHeight() / 2);
+    }
 }
 
 void cTownMap::Draw(std::uint32_t now) {
@@ -1389,7 +1413,7 @@ void cTownMap::Draw(std::uint32_t now) {
     for (int i = 0; i < (int)m_Layout.lots.size(); ++i) {
         if (i < (int)m_Infos.size() && m_Infos[i].state != ETownLotState::HIDDEN) draw_label(i);
     }
-    if (m_Camera.zoom() < MEDALLION_ZOOM) {
+    if (m_ShowNames && m_Camera.zoom() < MEDALLION_ZOOM) {
         // after all medallions, so that none of them covers a name
         for (int i = 0; i < (int)m_Layout.lots.size(); ++i) {
             if (m_Layout.lots[i].kind == ETownLotKind::DISTRICT) continue;
@@ -1746,6 +1770,10 @@ bool cTownMap::MouseDown(int x, int y, std::uint32_t now) {
         m_PressedOverlay = overlay_at(x, y);
         return true;
     }
+    if (inside(m_NamesRect, x, y)) {
+        m_PressedNames = true;
+        return true;
+    }
     if (!inside(m_Camera.viewport(), x, y)) return false;
     m_Pressed = true;
     m_Dragging = false;
@@ -1764,6 +1792,14 @@ bool cTownMap::MouseUp(int x, int y, std::uint32_t now) {
         m_PressedAction = -1;
         if (close) CloseCard();
         else if (action >= 0) run_action(action);
+        return true;
+    }
+    if (m_PressedNames) {
+        m_PressedNames = false;
+        if (inside(m_NamesRect, x, y)) {
+            m_ShowNames = !m_ShowNames;
+            if (m_NamesFn) m_NamesFn(m_ShowNames);
+        }
         return true;
     }
     if (m_PressedOverlay >= 0 || (!m_Pressed && inside(m_OverlayBar, x, y))) {
@@ -1909,6 +1945,14 @@ bool cTownMap::TooltipAt(int x, int y, const void*& key, sTooltipContent& conten
         key = &m_OverlayRects[choice];
         content.title = choice == 0 ? "Names only" : OVERLAYS[choice].label;
         content.body = std::string(OVERLAYS[choice].tooltip) + "\nV shows the next one, Shift+V only the names.";
+        content.shortcut.clear();
+        return true;
+    }
+    if (inside(m_NamesRect, x, y)) {
+        key = &m_NamesRect;
+        content.title = "Building names";
+        content.body = "Writes the names of the buildings on the map. Without them, only the icons show; rest the mouse "
+                       "on a building to see its name.";
         content.shortcut.clear();
         return true;
     }

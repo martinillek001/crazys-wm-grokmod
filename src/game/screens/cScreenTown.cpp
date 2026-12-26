@@ -24,6 +24,7 @@
 #include "interface/cTooltip.h"
 #include <SDL_keyboard.h>
 #include <SDL_timer.h>
+#include "sConfig.h"
 #include "cGangs.h"
 #include "cGangManager.hpp"
 #include "cObjectiveManager.hpp"
@@ -52,6 +53,7 @@
 #include "character/cPlayer.h"
 
 extern bool                        g_AllTogle;
+extern cConfig cfg;
 
 namespace settings {
     extern const char* TAXES_RATE;
@@ -270,6 +272,12 @@ void cScreenTown::update_viewport()
         m_Map->SetCallbacks([this](const sTownLot& lot) { return lot_info(lot); },
                             [this](const sTownLot& lot, int act) { on_lot_action(lot, act); });
         m_Map->SetKeyCallback([this]() { return district_key(); });
+        // the choice is kept with the settings of the interface
+        m_Map->SetShowNames(cfg.town_names());
+        m_Map->SetNamesCallback([](bool show) {
+            cfg.set_value("interface.town-names", show);
+            cfg.save();
+        });
     }
     const CGraphics& gfx = window_manager().GetGraphics();
     // the map fills the screen below the HUD
