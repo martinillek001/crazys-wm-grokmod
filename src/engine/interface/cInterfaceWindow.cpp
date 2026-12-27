@@ -608,14 +608,19 @@ void cInterfaceWindow::update()
     process();
 }
 
+bool cInterfaceWindow::HandleKeyCallback(SDL_Keysym keysym)
+{
+    auto callback = m_KeyCallbacks.find(keysym.sym);
+    if(callback == m_KeyCallbacks.end()) return false;
+    m_KeyHandled = true;
+    callback->second();
+    return true;
+}
+
 void cInterfaceWindow::OnKeyPress(SDL_Keysym keysym)
 {
     try {
-        if(m_KeyCallbacks.count(keysym.sym) != 0) {
-            m_KeyHandled = true;
-            m_KeyCallbacks[keysym.sym]();
-            return;
-        }
+        if(HandleKeyCallback(keysym)) return;
 
         if(m_KeyboardFocusWidget) {
             if(m_KeyboardFocusWidget->OnKeyPress(keysym)) { m_KeyHandled = true; return; }
@@ -829,6 +834,33 @@ void cModalWindow::Draw(const CGraphics& gfx)
 {
     if(!m_Widgets.empty())
         m_Widgets.front()->Draw(gfx);
+}
+
+void cModalWindow::on_top(const std::function<bool(cUIWidget&)>& handle)
+{
+    if(m_Widgets.empty()) return;
+    try {
+        // what it does may open another dialog here; the widget itself stays where it is
+        if(handle(*m_Widgets.front())) MarkKeyHandled();
+    } catch (std::exception& exception) {
+        g_LogFile.error("interface", "Error in a dialog: ", exception.what());
+        push_error(exception.what());
+    }
+}
+
+void cModalWindow::MouseClick(int x, int y, bool down)
+{
+    on_top([&](cUIWidget& widget) { widget.OnMouseClick(x, y, down); return false; });
+}
+
+void cModalWindow::MouseWheel(int x, int y, bool down)
+{
+    on_top([&](cUIWidget& widget) { widget.OnMouseWheel(down, x, y, false); return false; });
+}
+
+void cModalWindow::OnKeyPress(SDL_Keysym keysym)
+{
+    on_top([&](cUIWidget& widget) { return HandleKeyCallback(keysym) || widget.OnKeyPress(keysym); });
 }
 
 cModalWindow::cModalWindow() : cInterfaceWindow("ModalWindow") {
