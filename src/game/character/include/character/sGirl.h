@@ -379,9 +379,10 @@ public:
     void start_treatment(JOBS job) { m_TreatmentProgress.Treatment = job; m_TreatmentProgress.Progress = 0; }
     void finish_treatment() { m_TreatmentProgress.Treatment = JOBS::JOB_UNSET; m_TreatmentProgress.Progress = 0; }
 
-    // trait progress
-    int progress_trait(const std::string& trait_name, int amount);
-    void reset_trait_progress(const std::string& trait_name);
+    /// A step towards a trait (amount above 0) or away from one she has (below 0). Every step counts in full; at 1 000 she
+    /// gains or loses it. Returns whether she did.
+    bool progress_trait(const std::string& trait_name, int amount);
+    /// The steps so far, for the screens.
     id_lookup_t<int> get_trait_progress() const;
 
     void DecayTemp() override;

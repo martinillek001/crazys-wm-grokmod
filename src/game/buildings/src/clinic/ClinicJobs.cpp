@@ -379,7 +379,7 @@ void InternJob::DoWork(cGirlShift& shift) const {
     ss << girl.exp() - exp_start << " Exp.\n";
 
     if(shift.chance(50)) {
-        girl.progress_trait(traits::DOCTOR, 10);
+        cGirls::PossiblyGainNewTrait(girl, traits::DOCTOR, 10, "${name} has learned so much at the clinic that she has become a Doctor.");
     }
 
 

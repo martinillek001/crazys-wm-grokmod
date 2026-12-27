@@ -100,15 +100,9 @@ Bugs the study found (its part 8):
 * [ ] The player's house, stage 3: your evenings, a favourite and a wife instead of the bed warmer. "Your Wife" and the
   title of the player cannot be had today
 * [ ] The player's house, stage 4: the residence, with room for a fourth position
-* [ ] The jobs hardly ever give or take their traits: `sGirl::progress_trait` takes a tenth of the progress so far off every
-  step, so that a job with a step below 100 crawls on by one point of 1 000, and most have 30 to 80. Of the 170 changes of
-  the 47 jobs with traits, 17 come within a year of best work, 144 take more than five. Measured without it (40 games of
-  a year, four sizes): 46 % of the whores become a Good Kisser instead of 3 %, 68 % of the farmers Tough instead of none,
-  and the profit stays within the noise. To do: drop it, and set the steps of the school and of the arena's training, which
-  were made for it, so that a course still takes about 23 lessons
-* [ ] From Lua the progress counts twice (`sLuaGirl::progress_trait`): a drink with a girl (Social Drinker)
-* [ ] `PunishGirl` in `API.lua` names a trait that does not exist (`MIND_BROKEN`): when a girl is punished again within four
-  weeks, the script stops with an error in one of three cases, before the punishment. `MIND_FUCKED` is probably meant
+* [x] The jobs hardly ever gave or took their traits, and the scripts counted the progress twice (see `CHANGES.md`)
+* [ ] `PrivateChambers.lua`: the woman woken up in her bed never protests, because the condition before that branch begins
+  with `true or`. It looks like a leftover of a test; decide whether the branch should come back
 * [ ] Pictures from another time: the video camera of the theatre (`Backdrops/Movies.jpg`, `DefaultImages/Camera`) and the
   modern house of the player (`Backdrops/House.jpg`)
 * [ ] The pictures of the buildings are mostly wrong (Martin, 26 December): go through all of them and replace those that
