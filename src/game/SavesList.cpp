@@ -112,7 +112,7 @@ void SavesList::BuildSaveGameList(const std::string& saves_path) {
 
         auto temp_game = IGame::CreateGame();
         try {
-            LoadGame(fl[i].full(), [](const std::string&) {}, *temp_game);
+            read_save(fl[i].full(), [](const std::string&) {}, *temp_game, false);
             NotifySaveGame(fl[i].leaf(), *temp_game);
             // it was saved when its file was written, not now that it is found
             struct stat info{};
@@ -131,6 +131,11 @@ void SavesList::BuildSaveGameList(const std::string& saves_path) {
 }
 
 bool SavesList::LoadGame(const std::string& source_file, const std::function<void(std::string)>& callback, IGame& target) {
+    return read_save(source_file, callback, target, true);
+}
+
+bool SavesList::read_save(const std::string& source_file, const std::function<void(std::string)>& callback, IGame& target,
+                          bool tell_player) {
     tinyxml2::XMLDocument doc;
     if (doc.LoadFile(source_file.c_str()) != tinyxml2::XML_SUCCESS) {
         callback(doc.ErrorStr());
@@ -163,8 +168,8 @@ bool SavesList::LoadGame(const std::string& source_file, const std::function<voi
     try {
         target.LoadGame(*pRoot, callback);
         // what the converter changed, so that the player sees it in the first turn
-        for (const auto& note : conversion.Notes) {
-            target.push_message(note, COLOR_WARNING);
+        if (tell_player) {
+            for (const auto& note : conversion.Notes) target.push_message(note, COLOR_WARNING);
         }
     } catch(...) {
         g_Game.release();

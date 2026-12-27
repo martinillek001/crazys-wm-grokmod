@@ -1,4 +1,11 @@
 # After Velvet Crown 1.5 alpha
+## Repairs for the test build of 27 December
+* An older save that the game sees for the first time told what the converter changed in the main menu already, and a
+  second time when it was loaded. Now only loading it tells (`SavesList::read_save`).
+* The overview of the jobs and their traits that comes with the game (`Docs&Tools/jobs.html`, `traits.html`) still had the
+  old jobs of the farm and the old courses of the school.
+* The tests can be built for Windows again: three of them made their folders with a call that only Linux has.
+
 ## The buildings, fourth stage: the rebuild
 * **The farm has seven jobs instead of seventeen**, and a farm hand who cleans. The farmer also bakes, the shepherd milks,
   butchers and looks after the animals, the gardener finds the herbs, the brewer makes the potions, and the rancher breeds

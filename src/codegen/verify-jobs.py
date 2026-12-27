@@ -158,7 +158,7 @@ th {
 </style></head>
 """
 
-out_file += '<table class="outer"><tr><th>Trait</th><<th>Gain Jobs</th><th>Lose Jobs</th></tr>'
+out_file += '<table class="outer"><tr><th>Trait</th><th>Gain Jobs</th><th>Lose Jobs</th></tr>'
 for key in sorted(trait_info_changes.keys()):
     gains = {k: v for k, v in trait_info_changes[key].items() if v > 0}
     losses = {k: -v for k, v in trait_info_changes[key].items() if v < 0}

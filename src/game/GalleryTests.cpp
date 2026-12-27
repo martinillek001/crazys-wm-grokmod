@@ -8,14 +8,13 @@
 #include <chrono>
 #include <cstdio>
 #include <cstdlib>
+#include <filesystem>
 #include <fstream>
 #include <memory>
 #include <string>
 #include <thread>
 #include <utility>
 #include <vector>
-#include <sys/stat.h>
-#include <unistd.h>
 #include <SDL.h>
 #include "doctest.h"
 #include "IGame.h"
@@ -51,7 +50,7 @@ namespace {
         sPictureFolder() {
             static int counter = 0;
             dir = "gallerytest_tmp_" + std::to_string(counter++);
-            mkdir(dir.c_str(), 0755);
+            std::filesystem::create_directory(dir);
             std::string xml = "<?xml version=\"1.0\" ?>\n<Images>\n";
             auto add = [&](const std::string& type, int n, Uint8 r, Uint8 g, Uint8 b) {
                 for (int i = 1; i <= n; ++i) {
@@ -77,7 +76,7 @@ namespace {
         ~sPictureFolder() {
             for (const auto& f : files) std::remove((dir + "/" + f).c_str());
             std::remove((dir + "/images.xml").c_str());
-            rmdir(dir.c_str());
+            std::filesystem::remove(dir);
         }
         std::string dir;
         std::vector<std::string> files;

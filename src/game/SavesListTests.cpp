@@ -3,10 +3,9 @@
  */
 
 #include <cstdio>
+#include <filesystem>
 #include <fstream>
 #include <string>
-#include <sys/stat.h>
-#include <unistd.h>
 #include "doctest.h"
 #include "SavesList.h"
 #include "IGame.h"
@@ -20,11 +19,11 @@ namespace {
         TempSaves() {
             static int counter = 0;
             dir = "savestest_tmp_" + std::to_string(counter++);
-            mkdir(dir.c_str(), 0755);
+            std::filesystem::create_directory(dir);
         }
         ~TempSaves() {
             for (auto& f : {"a.gam", "b.gam", ".saves.xml"}) std::remove((dir + "/" + f).c_str());
-            rmdir(dir.c_str());
+            std::filesystem::remove(dir);
         }
         void write(const std::string& name, const std::string& content) {
             std::ofstream out(dir + "/" + name);
