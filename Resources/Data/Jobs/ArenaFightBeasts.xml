@@ -2,7 +2,9 @@
 <Job ShortName="FiBs" Title="Gladiatrix">
     <Description>
         She will fight to the death against beasts you own. She can die there, above all when
-        she is hurt or tired when she goes in.
+        she is hurt or tired when she goes in. The crowd pays half as much again as for a fight
+        between girls, in full for the best four fights of a night, half for the next four and a
+        quarter for the rest.
     </Description>
 
     <Config Shift="night-only" DefaultImage="Combat" FightingJob="1" BaseWages="100">

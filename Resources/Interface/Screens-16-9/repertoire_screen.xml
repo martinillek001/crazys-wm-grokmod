@@ -28,7 +28,7 @@
 <Text       Name="OfferTxt"         Text=""                             XPos="14"       YPos="676"      Width="906"     Height="190"    FontSize="17" />
 
 <!-- the patrons (stage 4b) -->
-<Text       Name="PatronsHeading"   Text="Patrons"                      XPos="14"       YPos="872"      Width="640"     Height="30"     FontSize="22" />
+<Text       Name="PatronsHeading"   Text="The Nobility and the Patrons"                XPos="14"       YPos="872"      Width="640"     Height="30"     FontSize="22" />
 <Text       Name="PatronsTxt"       Text=""                             XPos="14"       YPos="906"      Width="906"     Height="125"    FontSize="17" />
 
 <!-- the cast -->

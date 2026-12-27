@@ -37,7 +37,7 @@ namespace {
         if (is_therapy(job)) {
             return clinic.num_girls_on_job(JOB_COUNSELOR, SHIFT_DAY) > 0 ? "" : "The clinic has no counselor.";
         }
-        return clinic.num_girls_on_job(JOB_DOCTOR, SHIFT_DAY) > 0 ? "" : "The clinic has no doctor.";
+        return clinic.has_doctor(SHIFT_DAY) ? "" : "The clinic has no doctor. Its setup lets you hire one of the town.";
     }
 
     /// Her job, if it is still there for her.

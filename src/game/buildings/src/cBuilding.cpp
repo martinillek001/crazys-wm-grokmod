@@ -28,6 +28,7 @@
 #include <sstream>
 #include "xml/util.h"
 #include "AutoRest.h"
+#include "TownDemand.h"
 #include "jobs/cJobManager.h"
 #include "Inventory.h"
 #include "character/cPlayer.h"
@@ -544,6 +545,7 @@ void cBuilding::save_settings_xml(tinyxml2::XMLElement& root) const
     root.SetAttribute("AutoRestEnd", m_AutoRestEnd);
     root.SetAttribute("Encounter", m_HasDoneEncounter);
     if (m_AutoSell) root.SetAttribute("AutoSell", true);
+    if (m_TownDoctor) root.SetAttribute("TownDoctor", true);
     if (m_PlayOnCredit) root.SetAttribute("PlayOnCredit", true);
     if (m_ClosedWeeks > 0) root.SetAttribute("ClosedWeeks", m_ClosedWeeks);
     // stage R2
@@ -585,6 +587,7 @@ void cBuilding::load_settings_xml(const tinyxml2::XMLElement& root)
     root.QueryAttribute("KeepPotionsStocked", &m_KeepPotionsStocked);
     m_AutoRestGirls = root.BoolAttribute("AutoRestGirls", false);
     m_AutoSell = root.BoolAttribute("AutoSell", false);
+    m_TownDoctor = root.BoolAttribute("TownDoctor", false);
     m_PlayOnCredit = root.BoolAttribute("PlayOnCredit", false);
     m_ClosedWeeks = root.IntAttribute("ClosedWeeks", 0);
     m_Class = static_cast<establishment::EClass>(
@@ -1807,10 +1810,13 @@ void cBuilding::EndWeek() {
         std::string text = "Your girls here made goods for your store this week. ";
         if (m_CraftCost > 0) text += "The materials cost you " + std::to_string(m_CraftCost) + " gold; the shop";
         else text += "The shop";
-        text += " would pay about " + std::to_string(goods) + " gold for what they made.";
+        text += " would pay up to " + std::to_string(goods) + " gold for what they made.";
         AddMessage(text);
     } else if (m_CraftCost > 0) {
         AddMessage("The materials your girls here used this week cost you " + std::to_string(m_CraftCost) + " gold.");
+    }
+    if (num_girls() > 0) {
+        if (const std::string enough = town_demand::enough_text(*this); !enough.empty()) AddMessage(enough);
     }
     if (m_ClosedWeeks > 0) --m_ClosedWeeks;
 

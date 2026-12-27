@@ -22,6 +22,7 @@
 #ifndef __CCLINIC_H
 #define __CCLINIC_H
 
+#include <memory>
 #include <vector>
 #include "buildings/cBuilding.h"
 
@@ -36,6 +37,7 @@ struct sClinic : public cBuilding
     void auto_assign_job(sGirl& target, std::stringstream& message, bool is_night) override;
     bool handle_back_to_work(sGirl& girl, std::stringstream& ss, bool is_night) override;
     bool handle_resting_girl(sGirl& girl, bool is_night, bool has_matron, std::stringstream& ss) override;
+    void OnShiftPrepared(bool is_night) override;
     void OnEndShift(bool is_night) override;
 
     void OnEndWeek() override;
@@ -58,7 +60,18 @@ struct sClinic : public cBuilding
     /// what the treatment in the clinic does, and only if it helps.
     static constexpr int MEDICINE_PRICE = 75;
     static int cure_chance(double performance);
+
+    /// The doctor of the town, for a clinic whose girls cannot be doctors yet: one patient a shift and, each
+    /// week, a visit to a sick girl and TOWN_DOCTOR_VISITS to the worst off, as a nurse makes them. A girl of yours costs
+    /// no fee, takes PATIENTS_PER_DOCTOR and visits a sick girl each shift.
+    static constexpr int TOWN_DOCTOR_FEE = 200;
+    static constexpr int TOWN_DOCTOR_PERFORMANCE = 120;
+    static constexpr int TOWN_DOCTOR_VISITS = 8;
+    static constexpr int PATIENTS_PER_DOCTOR = 2;
 private:
+    std::shared_ptr<sGirl> m_Hired;     ///< the doctor of the town while she works here; not one of the player's girls
+    bool m_HiredCame = false;           ///< this week
+    bool m_HiredUnpaid = false;         ///< this week: the player could not pay her
     int m_CareLeft = 0;             ///< of the week, for the rounds
     std::vector<int> m_DoctorRounds;    ///< of the week: the chance to cure of each visit
     int m_PatientsLeft = -1;        ///< of the running shift; -1 before the first nurse asks

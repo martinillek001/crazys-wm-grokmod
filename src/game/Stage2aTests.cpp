@@ -101,13 +101,14 @@ TEST_CASE("a whore brings as many customers as she can take, by day as at night"
 }
 
 TEST_CASE("a barmaid serves at most ten customers a shift: without customers she has her regulars") {
-    // what she made over two weeks, from the pay summaries of her shifts ("... made 35 ...")
+    // what she made over eight weeks (two left too much to the dice), from the pay summaries of her shifts
+    // ("... made 35 ...")
     auto barmaid_earnings = [](int fame, bool& told) {
         test_game::sHeadlessGame game;
         auto& casino = game.casino();
         auto girl = plain_girl(casino, JOB_BARMAID);
         int total = 0;
-        for (int week = 0; week < 2; ++week) {
+        for (int week = 0; week < 8; ++week) {
             casino.m_Fame = fame;
             girl->set_skill_direct(SKILL_SERVICE, 60);
             girl->set_stat(STAT_CHARISMA, 60);
@@ -186,12 +187,12 @@ TEST_CASE("the clinic: a therapy is paid when it starts, and an idle doctor trea
     doctor->set_stat(STAT_INTELLIGENCE, 80);
     doctor->set_skill_direct(SKILL_MEDICINE, 80);
 
-    SUBCASE("without patients the doctor earns 20 to 40 gold a shift from the town") {
+    SUBCASE("without patients the doctor earns 20 to 40 gold a patient from the town") {
         g_Game->NextWeek();
         auto& events = doctor->GetEvents();
         bool treated = false;
         for (int i = 0; i < events.GetNumEvents(); ++i) {
-            if (events.GetMessage(i).GetMessage().find("treated townsfolk") != std::string::npos) treated = true;
+            if (events.GetMessage(i).GetMessage().find("of the townsfolk and earned the clinic") != std::string::npos) treated = true;
         }
         CHECK(treated);
     }

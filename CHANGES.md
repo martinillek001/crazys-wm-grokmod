@@ -1,4 +1,50 @@
 # After Velvet Crown 1.5 alpha
+## The buildings, second stage: balance
+* **The town buys only so much of one kind.** The first 1,500 gold a week of one kind of goods sell in full, the next 1,500
+  for half and the rest for a quarter. Materials are always paid, so only the work falls and nobody works at a loss. It
+  counts for the workshop, the farm, the marketer and your own sales in the shop alike. There are ten kinds (food, drinks,
+  handmade goods, alchemy, beasts, jewelry, clothes, shoes, arms, sundries), so several crafts beat one. The building says
+  what the town had enough of, and the card of an item shows what it would pay now (`TownDemand.h`).
+* **A beast is worth 80 gold** instead of 275, and a marketer brings 60 to 100 for it instead of 50 to 500 times her skill.
+* **The arena has one crowd a night.** It pays in full for the best four fights, half for the next four and a quarter for
+  the rest. A fight against a beast brings half as much again as before.
+* **A clinic can hire a doctor of the town** in its setup, for 200 gold a week. In each shift without a doctor of yours she
+  treats one patient; each week she visits a sick girl and the eight worst off in all your buildings. A doctor of your own
+  now treats two patients a shift instead of one.
+* **The theatre is the road to the nobility.** Each week of a play with a good cast wins it over: 0.5 points for grade C, 1 for
+  B and 1.5 for A, half of it before a hall less than half full, nothing for sex on the stage. Content patrons add to it
+  as before. The week's report, the repertoire and the page of the theatre show the standing.
+* **A bigger hall no longer hurts.** The first 50 seats cost no upkeep and each one after that 1 gold a week (it was 2 for
+  every seat). Fame is judged by at most 50 seats, and it falls only when the hall is less than a third full. Before you
+  build, the repertoire says how many people found no seat last week, or how many seats stayed empty.
+
+Gold a week, the median of 12 games of 52 weeks:
+
+| staff | before | now |
+|---|---|---|
+| beasts, 4 average girls | 2 921 | 679 |
+| brewery, 8 average girls | 2 880 | 1 862 |
+| jewelry, 4 average girls | 1 319 | 1 263 |
+| jewelry, 8 average girls | 2 788 | 1 967 |
+| workshop, 8 average girls in four crafts | 2 238 | 2 233 |
+| arena, 4 average fighters | 1 303 | 1 303 |
+| arena, 8 average fighters | 2 966 | 2 512 |
+| theatre, 8 average girls | 203 | 327 |
+| theatre, 12 excellent girls and 50 seats | 1 070 | 1 299 |
+| theatre, 12 excellent girls and 70 seats | 939 | 1 830 |
+
+A brothel with 8 average girls makes 920. With a clinic that has only the hired doctor both make 1 323 together, with an
+average nurse beside her 1 660, and with an excellent doctor and nurse of your own 1 676.
+
+After a year the standing with the nobility is 8 with eight average girls in the theatre (it was 2) and 37 with eight excellent
+ones (it was 16).
+
+Small repairs:
+* `JTest`, a girl made to test the game, no longer turns up among the random girls. In an older save the ones you have stay,
+  with the default pictures.
+* An idle doctor wrote one message for each patient from the town; now there is one a shift.
+* The test of the barmaid's regulars failed now and then by chance; it measures eight weeks instead of two.
+
 ## The buildings, first stage: a matron keeps the schedule
 The first of four stages after the evaluation of all buildings (Martin's decisions are in `TODO.md`). It repairs; prices and
 the balance of the buildings come next.

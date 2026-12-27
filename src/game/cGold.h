@@ -111,7 +111,7 @@ public:
     *    income methods
     */
     void brothel_work(double income);
-    void item_sales(double income);
+    void item_sales(double income);      // what the town paid, see TownDemand.h
     void slave_sales(double income);
     void creature_sales(double income);
     void theatre_income(double income);

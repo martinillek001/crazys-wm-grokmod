@@ -30,6 +30,7 @@
 #include "CustomerDebts.h"
 #include "Factions.h"
 #include "Fear.h"
+#include "TownDemand.h"
 #include "Patrons.h"
 #include "Prison.h"
 #include "TownEvents.h"
@@ -73,6 +74,7 @@ IGame::IGame() :
     m_DebtBook( std::make_unique<sDebtBook>() ),
     m_Factions( std::make_unique<factions::cFactions>() ),
     m_Fear( std::make_unique<fear::cFear>() ),
+    m_TownDemand( std::make_unique<town_demand::cTownDemand>() ),
     m_PrisonState( std::make_unique<prison::cPrison>() ),
     m_Patrons( std::make_unique<patrons::cPatrons>() ),
     m_TownEvents( std::make_unique<factions::cTownEvents>() ),
@@ -256,6 +258,11 @@ patrons::cPatrons& IGame::patrons()
 factions::cFactions& IGame::factions()
 {
     return *m_Factions;
+}
+
+town_demand::cTownDemand& IGame::town_demand()
+{
+    return *m_TownDemand;
 }
 
 fear::cFear& IGame::fear()

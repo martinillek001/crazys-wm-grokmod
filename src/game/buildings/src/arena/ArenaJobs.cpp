@@ -30,6 +30,7 @@
 #include "combat/combat.h"
 #include "combat/combatant.h"
 #include "buildings/cBuilding.h"
+#include "cArena.h"
 #include "buildings/cDungeon.h"
 #include "jobs/cCrafting.h"
 #include "jobs/cJobManager.h"
@@ -69,6 +70,14 @@ public:
 
     sJobValidResult IsJobValid(const sGirl& girl, bool night_shift) const override;
 };
+
+/// The crowd pays when all fights of the shift are known, see sArena::record_fight.
+static void crowd_pays(cGirlShift& shift, int gold) {
+    shift.data().Earnings = gold;
+    if (auto* arena = dynamic_cast<sArena*>(&shift.building())) {
+        arena->record_fight(shift.data(), int(shift.performance()), gold);
+    }
+}
 
 CityGuard::CityGuard() : cSimpleJob(JOB_CITYGUARD, "ArenaCityGuard.xml") {
     m_Info.PrimaryAction = EActivity::FIGHTING;
@@ -278,13 +287,9 @@ void FightBeasts::JobProcessing(sGirl& girl, cGirlShift& shift) const {
         earned += shift.uniform(5,
                           15); // 5-15 gold per customer  This may need tweaked to get it where it should be for the pay
     }
-    // TODO figure out finances
-    shift.data().Earnings = earned;
-    // shift.building().m_Finance.arena_income(earned);
+    earned += earned * sArena::BEAST_BONUS / 100;
     ss.str("");
-    shift.set_image(EImageBaseType::PROFILE);
-    ss << "${name} drew in " << shift.performance() << " people to watch her and you earned " << earned << " from it.";
-    shift.generate_event();
+    crowd_pays(shift, earned);
 
     girl.enjoyment(EActivity::FIGHTING, enjoy);
 }
@@ -390,13 +395,8 @@ void FightGirls::JobProcessing(sGirl& girl, cGirlShift& shift) const {
     for (int i = 0; i < shift.performance(); i++) {
         earned += shift.uniform(5, 15); // 5-15 gold per customer  This may need tweaked to get it where it should be for the pay
     }
-    //shift.building().m_Finance.arena_income(earned);
-    shift.data().Earnings = earned;
     ss.str("");
-    ss << "${name} drew in " << shift.performance() << " people to watch her and you earned " << earned << " from it.";
-    shift.data().EventType = shift.is_night_shift() ? EVENT_NIGHTSHIFT : EVENT_DAYSHIFT;
-    shift.set_image(EImageBaseType::PROFILE);
-    shift.generate_event();
+    crowd_pays(shift, earned);
 }
 
 FightTraining::FightTraining() : cSimpleJob(JOB_FIGHTTRAIN, "ArenaFightTrain.xml") {

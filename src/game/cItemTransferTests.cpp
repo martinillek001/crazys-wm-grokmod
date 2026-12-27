@@ -8,6 +8,7 @@
 #include "cGold.h"
 #include "cInventory.h"
 #include "cItemTransfer.h"
+#include "TownDemand.h"
 #include "cShop.h"
 #include "cGirls.h"
 #include "Inventory.h"
@@ -224,7 +225,9 @@ TEST_CASE("selling items to the shop") {
         CHECK(result.Moved == 4);
         CHECK(result.Limit == eLimit::Stock);
         CHECK(game.player_has(item) == 0);
-        CHECK(g_Game->gold().ival() == long(4 * cost * game.sell_factor()));
+        // the town pays a bit less for the work above 1,500 gold of a kind (see BalanceTests)
+        CHECK(g_Game->gold().ival() == long(town_demand::cTownDemand{}.offer(*item, 4)));
+        CHECK(g_Game->gold().ival() < long(4 * cost * game.sell_factor()));
         CHECK(game.sink->messages.empty());
     }
 
@@ -257,7 +260,7 @@ TEST_CASE("buying and selling again loses money only through the sell factor") {
 
     CHECK(transfer_items(game.shop, game.player, item, 4).Moved == 4);
     CHECK(transfer_items(game.player, game.shop, item, 4).Moved == 4);
-    CHECK(g_Game->gold().ival() == long(cost * 6 + 4 * cost * game.sell_factor()));
+    CHECK(g_Game->gold().ival() == long(cost * 6 + town_demand::cTownDemand{}.offer(*item, 4)));
 }
 
 TEST_CASE("giving items to girls") {

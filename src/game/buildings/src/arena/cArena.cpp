@@ -17,6 +17,7 @@
 * along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
+#include <algorithm>
 #include <sstream>
 
 #include "cArena.h"
@@ -25,6 +26,8 @@
 #include "IGame.h"
 #include "sStorage.h"
 #include "jobs/cJobManager.h"
+#include "jobs/sGirlShiftData.h"
+#include "character/sGirl.h"
 #include "events.h"
 #include "cGirls.h"
 
@@ -46,6 +49,42 @@ sArena::sArena() : cBuilding(BuildingType::ARENA, "Arena")
 }
 
 sArena::~sArena() = default;
+
+double sArena::share(int place) {
+    return place < FULL_FIGHTS ? 1.0 : place < 2 * FULL_FIGHTS ? 0.5 : 0.25;
+}
+
+void sArena::record_fight(sGirlShiftData& shift, int spectators, int gold) {
+    m_Fights.push_back({&shift, spectators, gold});
+}
+
+void sArena::OnEndShift(bool is_night) {
+    std::stable_sort(m_Fights.begin(), m_Fights.end(), [](const sFight& a, const sFight& b) { return a.Gold > b.Gold; });
+    int place = 0;
+    long lost = 0;
+    for (const auto& fight : m_Fights) {
+        sGirl& girl = fight.Shift->girl();
+        // nobody pays for a girl who died in the ring
+        if (girl.is_dead()) continue;
+        const int paid = int(fight.Gold * share(place));
+        fight.Shift->Earnings = paid;
+        lost += fight.Gold - paid;
+        std::stringstream ss;
+        ss << "${name} drew in " << fight.Spectators << " people to watch her and you earned " << paid << " from it.";
+        if (paid < fight.Gold) {
+            ss << " It was number " << place + 1 << " among the fights of the shift, and the crowd paid only "
+               << (share(place) >= 0.5 ? "half" : "a quarter") << " for it.";
+        }
+        girl.AddMessage(ss.str(), EImageBaseType::PROFILE, is_night ? EVENT_NIGHTSHIFT : EVENT_DAYSHIFT);
+        ++place;
+    }
+    if (lost > 0) {
+        AddMessage("There were " + std::to_string(place) + " fights. The crowd pays in full for the best " +
+                   std::to_string(FULL_FIGHTS) + " of a night, half for the next " + std::to_string(FULL_FIGHTS) +
+                   " and a quarter for the rest. The weaker fighters could train instead.");
+    }
+    m_Fights.clear();
+}
 
 void sArena::auto_assign_job(sGirl& target, std::stringstream& message, bool is_night)
 {

@@ -32,6 +32,7 @@
 #include "jobs/IBuildingShift.h"
 #include "character/sGirl.h"
 #include <algorithm>
+#include <map>
 #include <string>
 
 
@@ -183,9 +184,18 @@ void sClinic::OnEndWeek() {
         ++helped;
     }
 
+    if (m_HiredCame) {
+        AddMessage("The doctor of the town worked in your clinic for " + std::to_string(TOWN_DOCTOR_FEE) + " gold this week.",
+                   EEventType::EVENT_BUILDING);
+    } else if (m_HiredUnpaid) {
+        AddMessage("The doctor of the town did not come: you could not pay her " + std::to_string(TOWN_DOCTOR_FEE) +
+                   " gold.", EEventType::EVENT_WARNING);
+    }
+    m_HiredCame = m_HiredUnpaid = false;
+
     if (m_CareLeft > 0 || !m_DoctorRounds.empty()) {
         std::string text = "The rounds of your clinic: ";
-        text += helped == 0 ? "none of your girls needed a nurse" : "the nurses cared for " + std::to_string(helped) +
+        text += helped == 0 ? "none of your girls needed care" : "it cared for " + std::to_string(helped) +
                 (helped == 1 ? " girl" : " girls") + " in your buildings (up to +" +
                 std::to_string(MAX_VISITS * VISIT_HEALTH) + " health and -" +
                 std::to_string(MAX_VISITS * VISIT_TIREDNESS) + " tiredness each)";
@@ -196,6 +206,25 @@ void sClinic::OnEndWeek() {
     }
     m_CareLeft = 0;
     m_DoctorRounds.clear();
+}
+
+void sClinic::OnShiftPrepared(bool is_night) {
+    if (!town_doctor() || num_girls_on_job(JOB_DOCTOR, is_night) > 0) return;
+    if (!m_HiredCame) {
+        if (!g_Game->gold().afford(TOWN_DOCTOR_FEE)) {
+            m_HiredUnpaid = true;
+            return;
+        }
+        m_HiredCame = true;
+        m_Finance.clinic_costs(TOWN_DOCTOR_FEE);
+        m_DoctorRounds.push_back(cure_chance(TOWN_DOCTOR_PERFORMANCE));
+        m_CareLeft += TOWN_DOCTOR_VISITS * CARE_PER_VISIT;
+    }
+    if (!m_Hired) {
+        m_Hired = std::make_shared<sGirl>(false);
+        m_Hired->SetName("Agnes", "", "Thornbury");
+    }
+    running_shift().ProvideInteraction(DoctorInteractionId, m_Hired.get(), 1);
 }
 
 int sClinic::take_patients(int wanted, bool is_night) {
@@ -245,14 +274,21 @@ void sClinic::OnEndShift(bool is_night) {
     // stage 2a: a doctor with no patient of yours treats the townsfolk, for 20 to 40 gold a patient, more the better
     // she is, so that the clinic is not only a cost
     int townsfolk = 0, fees = 0;
+    std::map<sGirl*, std::pair<int, int>> by_doctor;    // her townsfolk and fees
     while (sGirl* doctor = running_shift().RequestInteraction(DoctorInteractionId)) {
+        if (doctor == m_Hired.get()) continue;          // she is paid for your girls only
         int performance = doctor->job_performance(JOB_DOCTOR, false);
         int fee = std::max(20, std::min(40, 20 + performance / 10 + g_Dice % 6));
-        doctor->AddMessage("${name} had no patient of yours this shift, so she treated townsfolk and earned the clinic " +
-                           std::to_string(fee) + " gold.", EImageBaseType::PROFILE,
-                           is_night ? EVENT_NIGHTSHIFT : EVENT_DAYSHIFT);
+        ++by_doctor[doctor].first;
+        by_doctor[doctor].second += fee;
         ++townsfolk;
         fees += fee;
+    }
+    for (const auto& [doctor, work] : by_doctor) {
+        doctor->AddMessage("${name} had time left after your girls this shift, so she treated " +
+                           std::to_string(work.first) + " of the townsfolk and earned the clinic " +
+                           std::to_string(work.second) + " gold.", EImageBaseType::PROFILE,
+                           is_night ? EVENT_NIGHTSHIFT : EVENT_DAYSHIFT);
     }
     if (townsfolk > 0) {
         m_Finance.clinic_income(fees);

@@ -21,6 +21,7 @@
 #include <algorithm>
 #include <array>
 #include "IGame.h"
+#include "TownDemand.h"
 #include "cInventory.h"
 #include "Inventory.h"
 #include "character/sGirl.h"
@@ -28,10 +29,6 @@
 #include "traits/ITraitsManager.h"
 #include "traits/ITraitSpec.h"
 #include "traits/ITraitsCollection.h"
-
-namespace settings {
-    extern const char* MONEY_SELL_ITEM;
-}
 
 namespace {
     const char* const ARROW = " \xE2\x86\x92 ";       // " -> "
@@ -181,8 +178,13 @@ sGirlSheet build_item_card(const sItemCardContext& context) {
     facts.rows.push_back(price);
     sSheetRow sell;
     sell.label = "Sells for";
-    sell.value = std::to_string(int((float)item.m_Cost *
-                                    g_Game->settings().get_percent(settings::MONEY_SELL_ITEM).as_ratio())) + " gold";
+    const auto kind = town_demand::kind_of(item);
+    sell.value = std::to_string(int(g_Game->town_demand().offer(item))) + " gold";
+    if (g_Game->town_demand().sated(kind)) {
+        sell.tone = ESheetTone::WARNING;
+        sell.tooltip = std::string("The town has bought a lot this week (") + town_demand::name(kind) +
+                       "), so it pays less for more. Next week it pays in full again.";
+    }
     facts.rows.push_back(sell);
     if (!context.count_label.empty()) {
         sSheetRow count;

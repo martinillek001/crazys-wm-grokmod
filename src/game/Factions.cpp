@@ -300,7 +300,7 @@ std::string cFactions::effects(EFaction faction) const {
             const int rich = establishment::nobility_shift(value);
             if (rich > 0) ss << "Nobles come as guests: " << rich << " points more rich customers in your brothels. ";
             else if (rich < 0) ss << "Nobles avoid your brothels: " << -rich << " points fewer rich customers. ";
-            ss << "Content patrons and your girls' success at court raise it; a scandal with a patron's girl, a "
+            ss << "Good plays in your theatre, content patrons and your girls' success at court raise it; a scandal with a patron's girl, a "
                   "patron you drove away and a faux pas at court lower it.";
             break;
         }

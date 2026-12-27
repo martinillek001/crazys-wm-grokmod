@@ -53,6 +53,10 @@ namespace {
         return [id](const sGirl& girl) { return girl.GetID() == id; };
     }
 
+    std::string tenths_text(int tenths) {
+        return std::to_string(tenths / 10) + "." + std::to_string(tenths % 10);
+    }
+
     std::string quoted(const sPlay& play) {
         return "\"" + play.Title + "\" (" + play.info().Name + ")";
     }
@@ -388,7 +392,7 @@ void sTheatre::end_day() {
 }
 
 void sTheatre::end_night() {
-    const int upkeep = SEAT_UPKEEP * m_Seats;
+    const int upkeep = hall_upkeep(m_Seats);
     m_Finance.theatre_cost(upkeep);
     m_LastWeek.Upkeep = upkeep;
     if (!m_Current) {
@@ -473,9 +477,10 @@ void sTheatre::end_night() {
 
     // the fame of the theatre (counted up to 100) and of the actresses
     int fame_change = 0;
-    if (show.Spectators >= 0.95 * show.Capacity) fame_change += FULL_HOUSE_FAME;
-    else if (show.Spectators < 0.5 * show.Capacity) fame_change += EMPTY_HOUSE_FAME;
-    if (premiere_week && show.Spectators >= 0.9 * show.Capacity) fame_change += PREMIERE_FAME;
+    const double fullness = fame_fullness(show.Spectators, show.Capacity);
+    if (fullness >= 0.95) fame_change += FULL_HOUSE_FAME;
+    else if (fullness < EMPTY_HOUSE) fame_change += EMPTY_HOUSE_FAME;
+    if (premiere_week && fullness >= 0.9) fame_change += PREMIERE_FAME;
     if (fame_change > 0) m_Fame = static_cast<unsigned char>(std::min(100, m_Fame + fame_change));
     else if (fame_change < 0) change_fame(fame_change);
     for (std::size_t i = 0; i < performers.size(); ++i) {
@@ -500,6 +505,14 @@ void sTheatre::end_night() {
         g_Game->factions().change_tenths(factions::EFaction::CHURCH, -church,
                                          play.info().Intensity >= 4 ? "sex on the stage" : "nudity on the stage");
         ss << " The church preaches against it.";
+    }
+    // the road to the nobility: a good cast is talked about at court, with or without a patron
+    const int noble = nobility_tenths(establishment::grade_of(2 * show.Quality), fullness < 0.5,
+                                      play.info());
+    if (noble > 0 && g_Game) {
+        m_LastWeek.Nobility += g_Game->factions().change_tenths(factions::EFaction::NOBILITY, noble,
+                                                                "the plays of your theatre");
+        ss << " The court talks of its cast.";
     }
     AddMessage(ss.str(), EVENT_SUMMARY);
 
@@ -660,8 +673,13 @@ void sTheatre::patrons_week(bool played, const std::vector<std::uint64_t>& cast,
         AddMessage(left.str(), EVENT_WARNING);
     }
     if (content > 0 && g_Game) {
-        g_Game->factions().change(factions::EFaction::NOBILITY, content * tp::CONTENT_NOBILITY,
-                                  "the patrons of the theatre speak well of it at court");
+        m_LastWeek.Nobility += 10 * g_Game->factions().change(factions::EFaction::NOBILITY,
+                content * tp::CONTENT_NOBILITY, "the patrons of the theatre speak well of it at court");
+    }
+    if (m_LastWeek.Nobility > 0) {
+        AddMessage("Your theatre won you " + tenths_text(m_LastWeek.Nobility) + " points with the nobility this week. Its standing with you is now " +
+                   factions::standing_text(g_Game->factions().standing(factions::EFaction::NOBILITY)) + ".",
+                   EVENT_SUMMARY);
     }
     maybe_ask(played);
 }

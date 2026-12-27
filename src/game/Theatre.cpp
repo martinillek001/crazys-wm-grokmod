@@ -234,6 +234,17 @@ double crew_need(int roles, int seats) {
     return roles / 4.0 + std::max(0, seats - 50) / 50.0;
 }
 
+double fame_fullness(int spectators, int capacity) {
+    const int judged = std::min(capacity, FAME_SEATS * EVENINGS);
+    return judged > 0 ? clamp(double(spectators) / judged, 0, 1) : 0;
+}
+
+int nobility_tenths(int grade, bool half_empty, const sGenre& genre) {
+    if (genre.Licence > 0) return 0;
+    const int tenths = grade >= 5 ? 15 : grade == 4 ? 10 : grade == 3 ? 5 : 0;
+    return half_empty ? tenths / 2 : tenths;
+}
+
 double herald_reach(double performance) {
     if (performance < 0) return 0.8;
     return clamp(0.8 + 0.2 * performance / 100.0, 0.8, 1.2);

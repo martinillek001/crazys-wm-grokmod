@@ -122,7 +122,7 @@ TEST_CASE("produce: a farm sells its week's produce, but not the beasts and not 
     produce::store(farm, produce::ALCHEMY, 2);
     produce::store(farm, produce::BEASTS, 3);
     const int beasts = g_Game->storage().beasts();
-    CHECK(farm.goods_worth() == 100 + 160 + 825);
+    CHECK(farm.goods_worth() == 100 + 160 + 240);
 
     SUBCASE("off: it stays in the store") {
         produce::end_week(farm);
@@ -136,7 +136,7 @@ TEST_CASE("produce: a farm sells its week's produce, but not the beasts and not 
         CHECK(g_Game->storage().alchemy() == 0);
         CHECK(g_Game->storage().beasts() == beasts);
         CHECK(farm.m_Finance.total_earned() == 260);
-        CHECK(farm.goods_worth() == 825);
+        CHECK(farm.goods_worth() == 240);
         CHECK(says(farm, "Sold automatically at the end of the week: 1000 food, 2 alchemy items, for 260 gold."));
     }
     SUBCASE("what the kitchens used is not sold") {
@@ -148,7 +148,7 @@ TEST_CASE("produce: a farm sells its week's produce, but not the beasts and not 
     }
     SUBCASE("what a marketer sold is not counted as goods too") {
         produce::sold(farm, produce::FOOD, 1200);
-        CHECK(farm.goods_worth() == 160 + 825);
+        CHECK(farm.goods_worth() == 160 + 240);
     }
 }
 

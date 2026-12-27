@@ -19,6 +19,7 @@
 #include <algorithm>
 #include <climits>
 #include "cItemTransfer.h"
+#include "TownDemand.h"
 #include "IGame.h"
 #include "cGold.h"
 #include "cGirls.h"
@@ -127,8 +128,8 @@ int cShopItems::free_space(const sInventoryItem*) const {
 }
 
 void cShopItems::give_item(const sInventoryItem* item, int amount) {
-    // note that this applies the sell factor
-    g_Game->gold().item_sales(static_cast<double>(amount) * item->m_Cost);
+    // the usual price for selling, and less for more of the same kind in a week
+    g_Game->gold().item_sales(g_Game->town_demand().sell(*item, amount));
     // sold items are no longer destroyed, they can be bought back
     g_Game->shop().SellItem(item, amount);
 }

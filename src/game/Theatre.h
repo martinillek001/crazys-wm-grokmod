@@ -81,7 +81,10 @@ namespace theatre {
     constexpr int SEATS_STEP = 10;
     constexpr int MAX_SEATS = 100;
     constexpr int EVENINGS = 6;             ///< performances a week
-    constexpr int SEAT_UPKEEP = 2;          ///< gold a seat a week
+    constexpr int FREE_SEATS = 50;          ///< the first seats cost no upkeep
+    constexpr int SEAT_UPKEEP = 1;          ///< gold a week for each seat above FREE_SEATS
+    /// The upkeep of a hall, in gold a week.
+    constexpr int hall_upkeep(int seats) { return seats > FREE_SEATS ? (seats - FREE_SEATS) * SEAT_UPKEEP : 0; }
     constexpr int EXPANSION_ROOMS = 5;      ///< a step of the hall costs as much as this many rooms of the building
     constexpr int STARTING_FAME = 20;       ///< the fame of a new theatre
 
@@ -92,8 +95,14 @@ namespace theatre {
     constexpr int ROLE_CAP_BASE = 50;       ///< a role is at most this + the quality of the director
 
     // --- fame ----------------------------------------------------------------------------------------------------
+    /// Fame is judged by at most this many seats: who fills fifty of a hundred seats is as famous as with a full hall of
+    /// fifty, so a bigger hall never costs fame.
+    constexpr int FAME_SEATS = 50;
     constexpr int FULL_HOUSE_FAME = 1;      ///< a week the hall is full
-    constexpr int EMPTY_HOUSE_FAME = -1;    ///< a week the hall is less than half full
+    constexpr double EMPTY_HOUSE = 1.0 / 3; ///< less than this and the town talks of an empty hall
+    constexpr int EMPTY_HOUSE_FAME = -1;    ///< a week the hall is emptier than EMPTY_HOUSE
+    /// How full the hall was for its fame, 0 to 1.
+    double fame_fullness(int spectators, int capacity);
     constexpr int PREMIERE_FAME = 3;        ///< a premiere that fills the hall
     constexpr int SPECTATORS_PER_FAME = 400;    ///< an actress gains 1 fame with the chance spectators / this
 
@@ -155,6 +164,9 @@ namespace theatre {
 
     /// The crew (lighting or sets) a play needs: roles / 4, and above 50 seats (seats - 50) / 50 more.
     double crew_need(int roles, int seats);
+    /// What a week of a play is worth with the nobility, in tenths of a point: 5 for a cast of grade C, 10 for B and 15
+    /// for A or better, half of it in a hall that is less than half full. Nothing for sex on the stage.
+    int nobility_tenths(int grade, bool half_empty, const sGenre& genre);
     /// How far the herald carries the play: 0.8 without her (performance < 0), 1 at 100, at most 1.2.
     double herald_reach(double performance);
     /// The share of the pool of a genre the theatre reaches at this fame: 0.5 + fame / 100 (fame up to 100).

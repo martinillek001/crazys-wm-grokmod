@@ -133,6 +133,7 @@ void cBuildingSetupScreenBase::set_ids() {
     m_AutoRestStartSlider_id = get_id("AutoRestStartSlider");
     m_AutoRestStartValue_id = get_id("AutoRestStartValue");
     m_AutoSellToggle_id  = get_id("AutoSellToggle");
+    m_TownDoctorToggle_id = get_id("TownDoctorToggle");
     m_AvailablePotions_id = get_id("AvailablePotions");
     m_BackBtn_id         = get_id("BackButton");
     m_BuildRoomsBtn_id   = get_id("BuildRoomsButton");

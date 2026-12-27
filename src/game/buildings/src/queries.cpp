@@ -22,7 +22,7 @@
 
 
 bool DoctorNeeded(cBuilding& building) {
-    return !(building.num_girls_on_job(JOB_DOCTOR, 0) > 0 ||
+    return !(building.has_doctor(false) ||
              building.num_girls_on_job(JOB_GETHEALING, 0) +
              building.num_girls_on_job(JOB_GETABORT, 0) +
              building.num_girls_on_job(JOB_COSMETICSURGERY, 0) +

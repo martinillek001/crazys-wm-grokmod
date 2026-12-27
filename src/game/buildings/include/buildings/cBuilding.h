@@ -141,6 +141,14 @@ public:
     bool auto_sell() const { return m_AutoSell && can_auto_sell(); }
     void set_auto_sell(bool enabled) { m_AutoSell = enabled; }
 
+    /// The clinic only: a doctor of the town comes for sClinic::TOWN_DOCTOR_FEE a week, as long as no girl works there
+    /// as a doctor.
+    bool can_hire_doctor() const { return m_Type == BuildingType::CLINIC; }
+    bool town_doctor() const { return m_TownDoctor && can_hire_doctor(); }
+    void set_town_doctor(bool hired) { m_TownDoctor = hired; }
+    /// Whether anybody can treat the patients here: a girl on the job or the doctor of the town.
+    bool has_doctor(bool is_night) const { return num_girls_on_job(JOB_DOCTOR, is_night) > 0 || town_doctor(); }
+
     /// Stage 2c: the court may close a brothel. While it is closed, no customers come (the street whores still work).
     int closed_weeks() const { return m_ClosedWeeks; }
     void close_for(int weeks) { m_ClosedWeeks = std::max(m_ClosedWeeks, weeks); }
@@ -327,6 +335,7 @@ private:
     bool m_AutoRestGirls = false;
     bool m_PlayOnCredit = false;
     bool m_AutoSell = false;
+    bool m_TownDoctor = false;
     int m_ClosedWeeks = 0;
     establishment::EClass m_Class = establishment::EClass::DIVE;
     unsigned m_Equipment = 0;

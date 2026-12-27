@@ -17,6 +17,7 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 
+#include <algorithm>
 #include "cGirlGangFight.h"
 #include "FarmJobs.h"
 #include "character/sGirl.h"
@@ -26,6 +27,7 @@
 #include "IGame.h"
 #include "cGirls.h"
 #include "sStorage.h"
+#include "TownDemand.h"
 #include "cInventory.h"
 #include "cGold.h"
 #include "buildings/cDungeon.h"
@@ -172,6 +174,12 @@ void cFarmJobFarmer::JobProcessing(sGirl& girl, cGirlShift& shift) const {
     if (tired > 0) girl.tiredness(tired);
 }
 
+namespace {
+    /// what a marketer gets for a beast, by her skill
+    constexpr int BEAST_PRICE_MIN = 60;
+    constexpr int BEAST_PRICE_MAX = 100;
+}
+
 cFarmJobMarketer::cFarmJobMarketer() : cSimpleJob(JOB_MARKETER, "FarmMarketer.xml") {
 }
 
@@ -276,11 +284,17 @@ void cFarmJobMarketer::JobProcessing(sGirl& girl, cGirlShift& shift) const {
     int Sell_Alchemy        = std::min(ForSale_Alchemy,          (int)(shift.performance() / 300.0 * ForSale_Alchemy));
 
     // for how much
-    gold += (pricemultiplier * 1 * Sell_HandmadeGoods);
-    gold += (pricemultiplier * shift.uniform(50, 500) * Sell_Beasts);
-    gold += (pricemultiplier * 0.1 * Sell_Food);
-    gold += (pricemultiplier * 0.1 * Sell_Drinks);
-    gold += (pricemultiplier * shift.uniform(10, 150) * Sell_Alchemy);
+    // the town pays less for more of the same goods, whoever sells them; her skill counts on top of what it pays
+    auto town_pays = [](produce::EProduce what, double worth) {
+        return g_Game->town_demand().sell(town_demand::kind_of(what), worth);
+    };
+    gold += pricemultiplier * town_pays(produce::TOYS, produce::price(produce::TOYS) * Sell_HandmadeGoods);
+    const double beast_price = produce::price(produce::BEASTS);
+    gold += std::clamp(pricemultiplier * beast_price, double(BEAST_PRICE_MIN), double(BEAST_PRICE_MAX)) / beast_price *
+            town_pays(produce::BEASTS, beast_price * Sell_Beasts);
+    gold += pricemultiplier * town_pays(produce::FOOD, produce::price(produce::FOOD) * Sell_Food);
+    gold += pricemultiplier * town_pays(produce::DRINKS, produce::price(produce::DRINKS) * Sell_Drinks);
+    gold += pricemultiplier * town_pays(produce::ALCHEMY, shift.uniform(10, 150) * Sell_Alchemy);
 
     // remove them from the count
     g_Game->storage().add_to_goods(-Sell_HandmadeGoods);
