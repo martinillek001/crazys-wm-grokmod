@@ -32,6 +32,19 @@ namespace settings{
     extern const char* PREG_COOL_DOWN;
 }
 
+namespace {
+    /// Hands the result of a shift from SpecialWork.h over to the shift: a girl who refused gets nothing, and what the
+    /// player owes the others is paid after the shift (cJobManager::CalculatePay).
+    void take_result(cGirlShift& shift, const sWorkJobResult& result) {
+        if (result.Refused) {
+            shift.set_result(ECheckWorkResult::REFUSES);
+            return;
+        }
+        shift.data().Wages = result.Wages;
+        shift.data().Gifts = result.Tips;     // neither job has customers: the extra gold comes from the player
+    }
+}
+
 class FreeTimeJob: public cGenericJob {
 public:
     FreeTimeJob() : cGenericJob(JOB_RESTING) {
@@ -151,7 +164,7 @@ private:
     }
 
     void DoWork(cGirlShift& shift) const override {
-        WorkTorturer(shift.girl(), shift.is_night_shift(), shift.rng());
+        take_result(shift, WorkTorturer(shift.girl(), shift.is_night_shift(), shift.rng()));
     }
 };
 
@@ -177,7 +190,7 @@ private:
     }
 
     void DoWork(cGirlShift& shift) const override {
-        WorkPersonalBedWarmer(shift.girl(), shift.is_night_shift(), shift.rng());
+        take_result(shift, WorkPersonalBedWarmer(shift.girl(), shift.is_night_shift(), shift.rng()));
     }
 };
 

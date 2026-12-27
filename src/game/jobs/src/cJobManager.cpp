@@ -1274,7 +1274,7 @@ sPaymentData cJobManager::CalculatePay(sGirlShiftData& shift) const
 {
     sPaymentData retval{0, 0, 0, 0, 0};
     // no pay or tips, no need to continue
-    if(shift.Wages == 0 && shift.Tips == 0 && shift.Earnings == 0 && shift.Cost == 0) return retval;
+    if(shift.Wages == 0 && shift.Tips == 0 && shift.Earnings == 0 && shift.Cost == 0 && shift.Gifts == 0) return retval;
 
     if(shift.girl().is_unpaid()) {
         shift.Wages = 0;
@@ -1306,6 +1306,12 @@ sPaymentData cJobManager::CalculatePay(sGirlShiftData& shift) const
     retval.PlayerGets -= shift.Wages;
     shift.girl().m_Money += shift.Wages;    // she gets it all
     retval.GirlGets += shift.Wages;
+
+    // what the player gave her himself is all hers
+    shift.shift().Finance().girl_support(shift.Gifts);
+    retval.PlayerGets -= shift.Gifts;
+    shift.girl().m_Money += shift.Gifts;
+    retval.GirlGets += shift.Gifts;
 
     // work out how much gold (if any) she steals
     double steal_factor = calc_pilfering(shift.girl());

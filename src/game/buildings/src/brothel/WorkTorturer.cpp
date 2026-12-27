@@ -152,8 +152,7 @@ sWorkJobResult WorkTorturer(sGirl& girl, bool Day0Night1, cRng& rng)
 
     if (!forFree)
     {
-        wages += 65;
-        //g_Game->gold().staff_wages(65);  // wages come from you
+        wages += 65;    // cJobManager::CalculatePay takes it from you
     }
 
     girl.exp(xp);
