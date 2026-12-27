@@ -87,8 +87,8 @@ Bugs the study found (its part 8):
 * [x] N15: the treatments of the clinic are on the girl's card (see `CHANGES.md`). The small jobs of the casino stay apart
   and pay on their own instead
 * [ ] N16: a long goal that is not a war, shown after the first licence (Martin, 26 December); which one waits for his word
-  * Recommended, for later (Martin, 27 December): the noble title, with a palace as its last step. The player's house grows
-    into a residence first (stage 4 of the study of the house, in the project files, `dum-hrace`); the palace needs the title
+  * Recommended, for later (Martin, 27 December): the noble title, with a palace as its last step. The player's house can
+    become a residence already (`Residence.h`; the study is in the project files, `dum-hrace`); the palace needs the title
     and costs about 150,000 gold and 1,500 a week. It gives a rich player something to spend on in the second year (M1),
     great feasts, and an ending. The numbers are estimates until a whole game is measured
 * [x] The player's house, stage 1: the household (`Household.h`): the onboarding, three of four positions, your own lessons
@@ -98,7 +98,7 @@ Bugs the study found (its part 8):
   a message at the end of the week tell of them, so that they are easy to miss from the other screens and when the week ends
 * [x] The player's house, stage 3: evenings, a favourite and a wife instead of the bed warmer, the honourable release of a
   slave (`Family.h`, `Resources/Scripts/Family.lua`)
-* [ ] The player's house, stage 4: the residence, with room for a fourth position
+* [x] The player's house, stage 4: the residence, with room for a fourth position and four wings (`Residence.h`)
 * [x] The jobs hardly ever gave or took their traits, and the scripts counted the progress twice (see `CHANGES.md`)
 * [ ] `PrivateChambers.lua`: the woman woken up in her bed never protests, because the condition before that branch begins
   with `true or`. It looks like a leftover of a test; decide whether the branch should come back

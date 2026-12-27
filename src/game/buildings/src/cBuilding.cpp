@@ -1967,7 +1967,7 @@ void cBuilding::end_of_week_update(sGirl& girl) {
     girl.upd_base_stat(STAT_HEALTH, g_Game->settings().get_integer(settings::BALANCING_HEALTH_REGAIN), false);
     girl.upd_base_stat(STAT_TIREDNESS, -g_Game->settings().get_integer(settings::BALANCING_FATIGUE_REGAIN), false);
     // stage R2: the baths
-    if (has_equipment(establishment::BATHS)) {
+    if (has_baths()) {
         girl.upd_base_stat(STAT_HEALTH, establishment::BATH_HEALTH, false);
         girl.upd_base_stat(STAT_TIREDNESS, -establishment::BATH_TIREDNESS, false);
     }

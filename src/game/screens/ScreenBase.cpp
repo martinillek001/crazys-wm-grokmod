@@ -151,6 +151,9 @@ void cBuildingSetupScreenBase::set_ids() {
     m_GirlCare_id        = get_id("GirlCare");
     m_Gold_id            = get_id("Gold");
     m_GownsToggle_id     = get_id("GownsToggle");
+    m_GrandFeastToggle_id = get_id("GrandFeastToggle");
+    m_LetterBtn_id       = get_id("LetterButton");
+    m_MassToggle_id      = get_id("MassToggle");
     m_OnboardingTargetBtn_id = get_id("OnboardingTargetButton");
     m_PlayOnCreditToggle_id = get_id("PlayOnCreditToggle");
     m_PotionCost_id      = get_id("PotionCost");
@@ -167,6 +170,8 @@ void cBuildingSetupScreenBase::set_ids() {
     m_ProhibitStripToggle_id = get_id("ProhibitStripToggle");
     m_ProhibitTittyToggle_id = get_id("ProhibitTittyToggle");
     m_RefitRoomsBtn_id   = get_id("RefitRoomsButton");
+    m_ResidenceBtn_id    = get_id("ResidenceButton");
+    m_ResidenceInfo_id   = get_id("ResidenceInfo");
     m_RoomAddCost_id     = get_id("RoomAddCost");
     m_RoomsHeading_id    = get_id("RoomsHeading");
     m_SexHint_id         = get_id("SexHint");

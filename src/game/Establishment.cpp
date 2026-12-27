@@ -20,6 +20,7 @@
 #include <sstream>
 #include "IGame.h"
 #include "Factions.h"
+#include "Residence.h"
 #include "cGold.h"
 #include "cTariff.h"
 #include "buildings/cBuilding.h"
@@ -101,6 +102,7 @@ int room_extra_cost(const cBuilding& building) {
 
 int max_rooms(const cBuilding& building) {
     if (building.type() == BuildingType::BROTHEL) return class_data(building.brothel_class()).MaxRooms;
+    if (building.type() == BuildingType::HOUSE) return residence::max_rooms(building);
     return OTHER_MAX_ROOMS;
 }
 
@@ -116,6 +118,10 @@ int new_rooms_cost(const cBuilding& building) {
 std::string why_not_build_rooms(const cBuilding& building) {
     const int rooms = rooms_to_build(building);
     if (rooms <= 0) {
+        if (building.type() == BuildingType::HOUSE && !residence::is_residence(building)) {
+            return "Your house has at most " + std::to_string(residence::HOUSE_ROOMS) + " rooms. A residence can have " +
+                   std::to_string(residence::ROOMS) + ".";
+        }
         if (building.type() != BuildingType::BROTHEL) return "No more rooms can be built here.";
         const EClass c = building.brothel_class();
         std::string reason = std::string("A ") + class_data(c).Name + " has at most " +

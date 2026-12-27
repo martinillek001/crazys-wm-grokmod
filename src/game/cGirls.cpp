@@ -3188,7 +3188,7 @@ void cGirls::GirlFucks(sGirl* girl, bool Day0Night1, sCustomer* customer, bool g
     else if (STDchance < 0.1)    STDchance = 0.1;
     // stage R2: the baths of her brothel halve her chance to catch a disease from a customer
     double catchChance = STDchance;
-    if (girl->m_Building && girl->m_Building->has_equipment(establishment::BATHS))
+    if (girl->m_Building && girl->m_Building->has_baths())
         catchChance = STDchance * establishment::BATH_DISEASE_PERCENT / 100.0;
     // stage 3b: the blessing of a church on your side
     catchChance *= factions::blessing_disease_percent(g_Game->factions().standing(factions::EFaction::CHURCH)) / 100.0;

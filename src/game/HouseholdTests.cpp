@@ -197,6 +197,30 @@ TEST_CASE("household: who arrives while the week runs moves in when it is over, 
     CHECK(house().num_girls() + game.brothel->num_girls() - 1 + g_Game->dungeon().GetNumGirls() == brought);
 }
 
+TEST_CASE("household: a room that a new girl was promised is not given to one who ends her onboarding") {
+    g_Dice.seed(712u);
+    test_game::sHeadlessGame game;
+    house().m_NumRooms = 1;
+    game.brothel->m_NumRooms = 2;
+    auto recruiter = add_worker(*game.brothel, JOB_RECRUITER, 100);
+    auto learner = new_girl(90);
+    bool brought = false;
+    for (int week = 0; week < 80 && !brought; ++week) {
+        // the house is full, the brothel has one room, and this week ends her onboarding
+        if (learner->m_Building) learner->m_Building->remove_girl(learner.get());
+        house().add_girl(learner);
+        learner->m_DayJob = learner->m_NightJob = JOB_TRAINING;
+        learner->m_OnboardingWeeks = household::ONBOARDING_MAX_WEEKS - 1;
+        recruiter->set_stat(STAT_OBEDIENCE, 100);
+        rested_week();
+        brought = says(recruiter->GetEvents(), "convinced her to work for you");
+        CHECK(game.brothel->num_girls() == 2);
+        CHECK(lives_in(*learner, brought ? static_cast<cBuilding&>(house()) : *game.brothel));
+        CHECK(learner->m_OnboardingWeeks == (brought ? household::WAITS_FOR_ROOM : household::ONBOARDED));
+    }
+    CHECK(brought);
+}
+
 TEST_CASE("household: your daughter moves into the house and is free") {
     test_game::sHeadlessGame game;
     auto mom = add_worker(*game.brothel, JOB_RESTING);
@@ -320,7 +344,7 @@ TEST_CASE("positions: the house has room for three of four, however the player a
     CHECK(household::positions(house()).size() == 3);
 
     // a fourth position, or a second girl in one
-    CHECK(assign(*other, JOB_SCRIBE) == "Your house has room for three positions.");
+    CHECK(assign(*other, JOB_SCRIBE) == "Your house has room for three positions, a residence for four.");
     CHECK(assign(*other, JOB_HEADGIRL) == "There can be only one Head Girl!");
     CHECK(assign(*other, JOB_MISTRESS) == "There can be only one Mistress in your house.");
     CHECK(other->m_DayJob == JOB_RESTING);
@@ -329,7 +353,7 @@ TEST_CASE("positions: the house has room for three of four, however the player a
 
     // who has a position may take the free one
     CHECK(assign(*head, JOB_SCRIBE).empty());
-    CHECK(assign(*other, JOB_HEADGIRL) == "Your house has room for three positions.");
+    CHECK(assign(*other, JOB_HEADGIRL) == "Your house has room for three positions, a residence for four.");
 
     // auto rest gives a girl a week off, and her position back after it
     mistress->m_AutoRestDayJob = mistress->m_AutoRestNightJob = JOB_MISTRESS;

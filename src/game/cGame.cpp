@@ -43,6 +43,7 @@
 #include "Family.h"
 #include "Household.h"
 #include "Feasts.h"
+#include "Residence.h"
 #include "sConfig.h"
 #include "jobs/cJobManager.h"
 #include "cGold.h"
@@ -597,6 +598,8 @@ void cGame::NextWeek()
     outfits::week();
     // the hostesses of your house may have a feast ready for the nobility
     feasts::week();
+    // what a residence costs, and the mass in its chapel
+    residence::week();
     g_LogFile.info("turn", "Processing buildings: EndWeek");
     for(auto& building : buildings().buildings()) {
         checked_call(*this, *building, &cBuilding::EndWeek);

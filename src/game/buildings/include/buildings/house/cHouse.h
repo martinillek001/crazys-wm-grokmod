@@ -24,6 +24,7 @@
 
 #include "buildings/cBuilding.h"
 #include "Feasts.h"
+#include "Residence.h"
 
 // defines a single House
 struct sHouse : public cBuilding
@@ -38,12 +39,18 @@ struct sHouse : public cBuilding
     /// the feasts for the nobility that the hostesses prepare
     feasts::cFeasts& feasts() { return m_Feasts; }
     const feasts::cFeasts& feasts() const { return m_Feasts; }
+    /// what the player has made of his house
+    residence::cResidence& residence() { return m_Residence; }
+    const residence::cResidence& residence() const { return m_Residence; }
+
+    bool has_baths() const override { return m_Residence.has(residence::GARDEN); }
 
     void load_xml(const tinyxml2::XMLElement& root) override;
     void save_xml(tinyxml2::XMLElement& root) const override;
 
 private:
     feasts::cFeasts m_Feasts;
+    residence::cResidence m_Residence;
 };
 
 

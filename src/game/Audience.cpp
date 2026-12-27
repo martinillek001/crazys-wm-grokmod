@@ -28,6 +28,7 @@
 #include "Law.h"
 #include "Patrons.h"
 #include "Poaching.h"
+#include "Residence.h"
 #include "TownEvents.h"
 #include "cGangManager.hpp"
 #include "cGirls.h"
@@ -466,8 +467,61 @@ bool cAudiences::invite(EGuest kind) {
     }
 }
 
-void cAudiences::after_feast(int grade) {
-    if (grade >= GIFT_GRADE && fits(EGuest::GIFT) && g_Dice.percent(GIFT_CHANCE)) invite(EGuest::GIFT);
+void cAudiences::after_feast(int grade, bool grand) {
+    if (grade >= GIFT_GRADE && fits(EGuest::GIFT) && g_Dice.percent(GIFT_CHANCE * (grand ? 2 : 1))) invite(EGuest::GIFT);
+}
+
+// ---- the letters ----------------------------------------------------------------------------------------------------
+
+const char* addressee(EGuest kind) {
+    switch (kind) {
+        case EGuest::SHELTER:    return "the temple, for a woman who seeks protection";
+        case EGuest::COMMISSION: return "a lord, for a maid your school can teach";
+        default:                 return "the rivals, for an envoy with an offer";
+    }
+}
+
+std::string cAudiences::why_no_letter(EGuest kind) {
+    if (!residence::has(residence::STUDY)) return "you have no study";
+    if (m_Letter) return "you wrote a letter this week";
+    if (const int weeks = LETTER_PAUSE - (now() - m_LetterWeek); weeks > 0) {
+        return "your next letter can go out in " + std::to_string(weeks) + (weeks == 1 ? " week" : " weeks");
+    }
+    if (std::find(std::begin(LETTERS), std::end(LETTERS), kind) == std::end(LETTERS)) return "nobody would answer";
+    if (now() - m_LastWeek[index(kind)] >= NEW_REPEAT) {
+        if (fits(kind)) {
+            // a good scribe finds the words herself
+            return g_Game->allow_cheats() || household::scribe_finds_out() || g_Game->GetTalkCount() > 0 ? "" : "you have no interaction left for it";
+        }
+        switch (kind) {
+            case EGuest::SHELTER:
+                if (g_Game->factions().tier(EFaction::CHURCH) < ETier::NEUTRAL) return "the church does not trust you with her";
+                break;
+            case EGuest::COMMISSION:
+                if (m_Ward.Girl != 0) return "you teach a lord's maid already";
+                return school_with_room() ? "the nobility does not like you enough" : "you have no school with a free room";
+            default:
+                return "no rival needs a truce or a loan";
+        }
+    }
+    return "one came to you not long ago";
+}
+
+bool cAudiences::write_letter(EGuest kind) {
+    if (!why_no_letter(kind).empty()) return false;
+    if (!g_Game->allow_cheats() && !household::scribe_finds_out()) g_Game->AddTalkCount(-1);
+    m_Letter = kind;
+    m_LetterWeek = now();
+    return true;
+}
+
+void cAudiences::letter_week() {
+    if (!m_Letter) return;
+    const EGuest kind = *m_Letter;
+    m_Letter.reset();
+    if (!invite(kind)) {
+        g_Game->push_message(std::string("Nobody answered your letter to ") + addressee(kind) + ".", COLOR_WARNING);
+    }
 }
 
 // ---- the new guests -------------------------------------------------------------------------------------------------
@@ -773,6 +827,7 @@ void cAudiences::week_end() {
     ward_week();
     hiding_week();
     loans_week();
+    letter_week();
 
     // a new guest only comes when nobody else did
     const bool quiet = waiting().empty() && g_Game->town_events().last_week() != now() &&
@@ -837,8 +892,10 @@ void cAudiences::hiding_week() {
             continue;
         }
         const bool seen = girl->m_Building && girl->m_Building->type() != BuildingType::HOUSE;
-        g_Game->player().suspicion(seen ? HIDING_SUSPICION_WORK : HIDING_SUSPICION, "hiding a runaway slave");
-        if (!g_Dice.percent(seen ? FOUND_CHANCE_WORK : FOUND_CHANCE)) continue;
+        // nobody looks for her near the altar
+        const bool sanctuary = girl->m_Building && !seen && residence::has(residence::CHAPEL);
+        if (!sanctuary) g_Game->player().suspicion(seen ? HIDING_SUSPICION_WORK : HIDING_SUSPICION, "hiding a runaway slave");
+        if (!g_Dice.percent(sanctuary ? FOUND_CHANCE_CHAPEL : seen ? FOUND_CHANCE_WORK : FOUND_CHANCE)) continue;
         const std::string where = !girl->m_Building ? "your dungeon"
                                 : seen ? girl->m_Building->name() : std::string("your house");
         const std::string owner = girl->m_HidesFrom;
@@ -878,6 +935,8 @@ void cAudiences::save(tinyxml2::XMLElement& el) const {
         if (m_LastWeek[i] > -1000) el.SetAttribute((std::string("Week-") + KEYS[i]).c_str(), m_LastWeek[i]);
     }
     if (m_GirlWeek > -1000) el.SetAttribute("GirlWeek", m_GirlWeek);
+    if (m_LetterWeek > -1000) el.SetAttribute("LetterWeek", m_LetterWeek);
+    if (m_Letter) el.SetAttribute("Letter", key(*m_Letter));
     auto write = [&](const sGuest& guest) {
         auto& g = PushNewElement(el, "Guest");
         g.SetAttribute("Kind", key(guest.Kind));
@@ -917,6 +976,8 @@ void cAudiences::load(const tinyxml2::XMLElement* el) {
     };
     for (int i = 0; i < GUESTS; ++i) el->QueryIntAttribute((std::string("Week-") + KEYS[i]).c_str(), &m_LastWeek[i]);
     m_GirlWeek = el->IntAttribute("GirlWeek", -1000);
+    m_LetterWeek = el->IntAttribute("LetterWeek", -1000);
+    for (EGuest kind : LETTERS) if (text(*el, "Letter") == key(kind)) m_Letter = kind;
     for (const auto& g : IterateChildElements(*el, "Guest")) {
         const std::string kind = text(g, "Kind");
         const auto found = std::find_if(std::begin(KEYS), std::end(KEYS), [&](const char* k) { return kind == k; });

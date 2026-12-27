@@ -174,6 +174,8 @@ public:
     bool has_equipment(unsigned e) const { return (m_Equipment & e) != 0; }
     unsigned equipment() const { return m_Equipment; }
     void add_equipment(unsigned e) { m_Equipment |= e; }
+    /// Whether the girls who live here can use baths: those of a brothel, or the garden of your residence.
+    virtual bool has_baths() const { return has_equipment(establishment::BATHS); }
     /// Stage R2: the standard of the rooms, which sets the best accommodation of the girls who live here.
     establishment::ERooms rooms_standard() const { return m_RoomsStandard; }
     void set_rooms_standard(establishment::ERooms r) { m_RoomsStandard = r; }

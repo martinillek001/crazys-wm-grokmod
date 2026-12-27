@@ -38,6 +38,9 @@ public:
     /// Only for your house: the next building the girls can go to after the onboarding.
     void next_onboarding_target();
     void next_feast_guests();
+    /// What you can make of your house: a residence, and then its wings.
+    void extend_house();
+    void write_letter();
 
 private:
     void setup_callbacks() override;
@@ -46,6 +49,7 @@ private:
     void update_auto_rest_widgets();
     void update_rooms_widgets();
     void update_class_widgets();
+    void update_residence_widgets();
     int new_rooms_cost() const;
 
     struct STCB {

@@ -32,8 +32,9 @@ namespace tinyxml2 { class XMLElement; }
  * Who comes to you of her own will, as a gift or with papers moves into the house and starts with the onboarding; who is
  * brought by force waits in the dungeon. The onboarding ends by itself, and then she goes to the building you chose.
  *
- * The house has room for three of four positions: the housekeeper (the Head Girl), the teacher (the Mistress), the
- * companion (the best of the hostesses) and the scribe. And your own time buys a girl a personal lesson.
+ * The house has room for three of four positions, a residence for all of them (Residence.h): the housekeeper (the Head
+ * Girl), the teacher (the Mistress), the companion (the best of the hostesses) and the scribe. And your own time buys a girl
+ * a personal lesson.
  */
 namespace household {
     // ---- the onboarding ----
@@ -51,12 +52,11 @@ namespace household {
     bool needs_onboarding(const sGirl& girl);
 
     // ---- the positions ----
-    constexpr int POSITIONS = 3;                ///< so many of the four the house has room for
     enum class EPosition { HOUSEKEEPER, TEACHER, COMPANION, SCRIBE, NONE };
     EPosition position_of(JOBS job);
     /// The positions the girls of the house hold, also while auto rest gives them a week off.
     std::vector<EPosition> positions(const cBuilding& house, const sGirl* without = nullptr);
-    /// Those that count for the three: what your wife does is beside them (Family.h).
+    /// Those that take up the room for them: what your wife does is beside them (Family.h).
     std::vector<EPosition> positions_beside_wife(const cBuilding& house, const sGirl* without = nullptr);
     /// Why the rules of the house keep her from this job, or an empty string.
     std::string why_not(const sGirl& girl, JOBS job);
@@ -137,6 +137,8 @@ namespace household {
             std::shared_ptr<sGirl> Girl;
             cBuilding* Building;
         };
+        /// Whether one more girl fits in, besides those who are on their way.
+        bool has_room(const cBuilding& building) const;
         void onboarding_week(cBuilding& house);
 
         std::vector<sArrival> m_Arrivals;       // not saved: they have moved in when the week is over

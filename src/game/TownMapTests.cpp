@@ -513,8 +513,9 @@ TEST_CASE("a click on a building opens its card") {
         ui.click(ui.on("player_house"));
         REQUIRE(ui.map().Selected() == ui.lot("player_house"));
         const auto& actions = ui.map().info(ui.lot("player_house")).actions;
-        REQUIRE(actions.size() == 3);
-        CHECK(actions[2].label == "Set active");
+        REQUIRE(actions.size() == 4);
+        CHECK(actions[2].label == "Setup");
+        CHECK(actions[3].label == "Set active");
         ui.press(SDLK_4);
         CHECK(window_manager().GetActiveBuilding() == ui.house);
         CHECK(ui.top() == "Town");

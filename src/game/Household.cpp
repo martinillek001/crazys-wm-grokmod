@@ -23,6 +23,7 @@
 #include "Family.h"
 #include "cGirls.h"
 #include "IGame.h"
+#include "Residence.h"
 #include "buildings/AutoRest.h"
 #include "buildings/cBuilding.h"
 #include "buildings/cBuildingManager.h"
@@ -143,7 +144,9 @@ std::string why_not(const sGirl& girl, JOBS job) {
     }
     if (family::is_wife(girl)) return "";
     const auto taken = positions_beside_wife(*girl.m_Building, &girl);
-    if (!among(taken) && (int)taken.size() >= POSITIONS) return "Your house has room for three positions.";
+    if (!among(taken) && (int)taken.size() >= residence::positions(*girl.m_Building)) {
+        return "Your house has room for three positions, a residence for four.";
+    }
     return "";
 }
 
@@ -283,12 +286,13 @@ void cHousehold::after_onboarding(const cBuilding* building) {
     m_After = building && building->type() != BuildingType::HOUSE ? building->lot() : STAYS;
 }
 
+bool cHousehold::has_room(const cBuilding& building) const {
+    const auto coming = std::count_if(m_Arrivals.begin(), m_Arrivals.end(),
+                                      [&](const sArrival& arrival) { return arrival.Building == &building; });
+    return building.free_rooms() > coming;
+}
+
 cBuilding* cHousehold::free_home() const {
-    auto has_room = [this](const cBuilding& building) {
-        const auto coming = std::count_if(m_Arrivals.begin(), m_Arrivals.end(),
-                                          [&](const sArrival& arrival) { return arrival.Building == &building; });
-        return building.free_rooms() > coming;
-    };
     cBuilding* house = g_Game->buildings().building_with_type(BuildingType::HOUSE);
     if (house && has_room(*house)) return house;
     for (const auto& building : g_Game->buildings().buildings()) {
@@ -349,7 +353,7 @@ void cHousehold::begin_week() {
                 held = true;
             });
         }
-        if ((int)positions_beside_wife(*building).size() > POSITIONS) {
+        if ((int)positions_beside_wife(*building).size() > residence::positions(*building)) {
             building->girls().apply([&](sGirl& girl) {
                 if (has_job(girl, JOB_SCRIBE) && !family::is_wife(girl)) lose(girl, JOB_SCRIBE, "your house has room for three positions.");
             });
@@ -423,7 +427,7 @@ void cHousehold::onboarding_week(cBuilding& house) {
             continue;
         }
         girl->FullJobReset(JOB_RESTING);
-        if (target->free_rooms() <= 0) {
+        if (!has_room(*target)) {
             girl->m_OnboardingWeeks = WAITS_FOR_ROOM;
             if (!waited) wait.push_back(girl->FullName());
             continue;

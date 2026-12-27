@@ -158,7 +158,8 @@ std::string building_need(const cBuilding& building) {
         }
         case BuildingType::HOUSE: {
             const auto* feasts = feasts::of(building);
-            return feasts && feasts->unpaid() ? "The feast for the nobility is ready: it waits for " + std::to_string(feasts::COST) + " gold."
+            return feasts && feasts->unpaid() ? "The feast for " + feasts::name(feasts->guests()) + " is ready: it waits for " +
+                                                std::to_string(feasts->price()) + " gold."
                                               : "";
         }
         default:

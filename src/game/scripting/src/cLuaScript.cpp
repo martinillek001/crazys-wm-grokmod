@@ -42,6 +42,7 @@
 #include "Factions.h"
 #include "TownEvents.h"
 #include "Family.h"
+#include "Residence.h"
 #include "HouseSize.h"
 #include "Applicants.h"
 #include "Audience.h"
@@ -144,6 +145,10 @@ static const luaL_Reg funx [] = {
         { "WeddingCost",                 cify_no_arg([](){ return family::WEDDING_COST; })},
         { "DivorceShare",                cify_no_arg([](){ return family::divorce_share(); })},
         { "FarewellGold",                cify_no_arg([](){ return family::FAREWELL_GOLD; })},
+        { "HasGarden",                   [](lua_State* L) -> int {
+            lua_pushboolean(L, residence::has(residence::GARDEN));
+            return 1;
+        }},
         // stage 2c: the moneylender
         { "DebtOwed",                    cify_no_arg([](){ auto& m = g_Game->moneylender(); return (int)m.Debt; })},
         { "DebtLimit",                   cify_no_arg([](){ return (int)moneylender::DEBT_LIMIT; })},

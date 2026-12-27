@@ -205,8 +205,6 @@ TEST_CASE("rooms: the class of a brothel limits them") {
     CHECK(brothel.m_NumRooms == 40);
     CHECK(rooms_to_build(brothel) == 0);
 
-    // every other building can have as many as a salon
-    const cBuilding* house = g_Game->buildings().building_with_type(BuildingType::HOUSE);
-    REQUIRE(house);
-    CHECK(max_rooms(*house) == 60);
+    // every other building can have as many as a salon, except the player's house (Residence.h)
+    CHECK(max_rooms(game.casino()) == 60);
 }

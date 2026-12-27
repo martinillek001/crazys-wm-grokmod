@@ -23,11 +23,14 @@
 #include "Establishment.h"
 #include "Feasts.h"
 #include "Household.h"
+#include "Audience.h"
+#include "Residence.h"
 #include "buildings/cBuildingManager.h"
 #include <algorithm>
 #include <cmath>
 #include "cGirls.h"
 #include "interface/cWindowManager.h"
+#include "widgets/cButton.h"
 #include "cGold.h"
 #include "cTariff.h"
 #include "IGame.h"
@@ -48,6 +51,15 @@ void cScreenBuildingSetup::setup_callbacks()
     SetButtonCallback(m_BuyParloursBtn_id, [this](){ buy_equipment(establishment::PARLOURS); });
     SetButtonCallback(m_OnboardingTargetBtn_id, [this](){ next_onboarding_target(); });
     SetButtonCallback(m_FeastGuestsBtn_id, [this](){ next_feast_guests(); });
+    SetButtonCallback(m_ResidenceBtn_id, [this](){ extend_house(); });
+    SetButtonCallback(m_LetterBtn_id, [this](){ write_letter(); });
+    SetCheckBoxCallback(m_GrandFeastToggle_id, [this](bool on) {
+        if (auto* feasts = feasts::of(active_building())) feasts->grand(on);
+        update_class_widgets();
+    });
+    SetCheckBoxCallback(m_MassToggle_id, [this](bool on) {
+        if (auto* residence = residence::of(active_building())) residence->masses(on);
+    });
     SetButtonCallback(m_10PotionsBtn_id, [this](){ buy_potions(10); });
     SetButtonCallback(m_20PotionsBtn_id, [this](){ buy_potions(20); });
 
@@ -212,11 +224,15 @@ void cScreenBuildingSetup::update_rooms_widgets()
     const auto& standard = rooms_data(building.rooms_standard());
 
     ss.str("");
-    ss << "Rooms: " << rooms << " of at most " << maxrooms;
+    ss << "Rooms: " << rooms;
+    if (rooms <= maxrooms) ss << " of at most " << maxrooms;
     if (rooms < maxrooms) ss << "; " << rooms_to_build(building) << " more cost " << new_rooms_cost() << " gold.\n";
     else if (building.type() == BuildingType::BROTHEL && building.brothel_class() != EClass::SALON) {
         const auto& next = class_data(next_class(building.brothel_class()));
         ss << "; a " << next.Name << " can have " << next.MaxRooms << ".\n";
+    }
+    else if (building.type() == BuildingType::HOUSE && !residence::is_residence(building)) {
+        ss << "; a residence can have " << residence::ROOMS << ".\n";
     }
     else ss << "; no more can be built.\n";
     ss << standard.Name << ": accommodation up to " << cGirls::Accommodation(standard.MaxAccommodation) << ".\n";
@@ -252,6 +268,7 @@ void cScreenBuildingSetup::update_class_widgets()
     const bool house = building.type() == BuildingType::HOUSE;
     HideWidget(m_OnboardingTargetBtn_id, !house);
     HideWidget(m_FeastGuestsBtn_id, !house);
+    update_residence_widgets();
     EditTextItem(house ? "Onboarding" : "Class", m_ClassHeading_id);
     EditTextItem(house ? "Feasts" : "Equipment", m_EquipmentHeading_id);
     if (house) {
@@ -262,7 +279,7 @@ void cScreenBuildingSetup::update_class_widgets()
             const std::string text = feasts->weeks() == 0
                     ? "Your next feast is for "
                     : "Your hostesses prepare one for " + feasts::name(feasts->guests()) + ". The one after it is for ";
-            EditTextItem(text + feasts::name(feasts->open()) + ". " + feasts::describe(feasts->open()), m_EquipmentInfo_id);
+            EditTextItem(text + feasts::name(feasts->open()) + ". " + feasts::describe(feasts->open(), feasts->grand()), m_EquipmentInfo_id);
         }
         return;
     }
@@ -330,6 +347,106 @@ void cScreenBuildingSetup::update_class_widgets()
         SetWidgetTooltip(id, std::string("Buy ") + equipment_data(e).Name,
                          reason.empty() ? std::string(equipment_data(e).Effect) : reason);
     }
+}
+
+void cScreenBuildingSetup::update_residence_widgets()
+{
+    using namespace residence;
+    const cBuilding& building = active_building();
+    const cResidence* mine = residence::of(building);
+    // nobody advertises a house, so it has something else in this place
+    for (int id : {m_AdvertisingSlider_id, m_AdvertisingValue_id, m_AdvertisingResult_id}) HideWidget(id, mine != nullptr);
+    for (int id : {m_ResidenceInfo_id, m_ResidenceBtn_id}) HideWidget(id, !mine);
+    HideWidget(m_LetterBtn_id, !mine || !mine->has(STUDY));
+    HideWidget(m_GrandFeastToggle_id, !mine || !mine->has(GREAT_HALL));
+    HideWidget(m_MassToggle_id, !mine || !mine->has(CHAPEL));
+    EditTextItem(mine ? "Residence" : "Advertising", m_AdvertisingHeading_id);
+    if (!mine) return;
+
+    if (const auto* feasts = feasts::of(building)) SetCheckBox(m_GrandFeastToggle_id, feasts->grand());
+    SetCheckBox(m_MassToggle_id, mine->masses());
+    if (!mine->built()) {
+        EditTextItem("Your house has room for three positions and " + std::to_string(HOUSE_ROOMS) + " rooms. A residence has room "
+                     "for all four and " + std::to_string(ROOMS) + " rooms, and you can add wings to it.", m_ResidenceInfo_id);
+    } else {
+        const std::string built = wings(building);
+        std::string text = "Room for all four positions, for " + std::to_string(UPKEEP) + " gold a week. " +
+                           (built.empty() ? std::string("It has no wings yet.") : "It has " + built + ".");
+        if (const auto letter = g_Game->audiences().letter()) text += std::string(" You wrote to ") + audience::addressee(*letter) + ".";
+        EditTextItem(text, m_ResidenceInfo_id);
+    }
+    const bool complete = mine->built() && std::all_of(std::begin(ALL_WINGS), std::end(ALL_WINGS), [&](EWing wing) { return mine->has(wing); });
+    GetButton(m_ResidenceBtn_id)->SetLabel(mine->built() ? "Add a wing" : "Rebuild", "b-house");
+    DisableWidget(m_ResidenceBtn_id, complete);
+    SetWidgetTooltip(m_ResidenceBtn_id, "Rebuild your house", complete ? "Your residence has every wing." :
+                     mine->built() ? "Add a wing: a great hall, a study, a chapel or a garden with baths." :
+                     "Make it a residence for " + std::to_string(PRICE) + " gold, and " + std::to_string(UPKEEP) + " gold a week.");
+}
+
+void cScreenBuildingSetup::extend_house()
+{
+    using namespace residence;
+    auto& building = active_building();
+    if (!is_residence(building)) {
+        input_choice("A residence costs " + std::to_string(PRICE) + " gold, and " + std::to_string(UPKEEP) + " gold a week from then on. "
+                     "It has room for all four positions and for " + std::to_string(ROOMS) + " rooms. Then you can add a great hall, "
+                     "a study, a chapel and a garden with baths. You cannot go back.", {"Rebuild your house", "Not now"}, [this](int choice) {
+            if (choice != 0) return;
+            auto& building = active_building();
+            const std::string why_not = why_not_rebuild(building);
+            if (rebuild(building)) push_message("You pay " + std::to_string(PRICE) + " gold. Your house is a residence now.", COLOR_POSITIVE);
+            else push_message(why_not, COLOR_WARNING);
+            init(false);
+        });
+        return;
+    }
+    std::vector<EWing> open;
+    std::vector<std::string> options;
+    for (EWing wing : ALL_WINGS) {
+        if (residence::of(building)->has(wing)) continue;
+        open.push_back(wing);
+        options.push_back(std::string("A ") + data(wing).Name + " for " + std::to_string(data(wing).Price) + " gold");
+    }
+    options.emplace_back("Not now");
+    input_choice("What do you add to your residence?", options, [this, open](int choice) {
+        if (choice < 0 || choice >= (int)open.size()) return;
+        const EWing wing = open[choice];
+        const std::string name = data(wing).Name;
+        input_choice("The " + name + " costs " + std::to_string(data(wing).Price) + " gold, once. " + data(wing).Effect,
+                     {"Build it", "Not now"}, [this, wing, name](int answer) {
+            if (answer != 0) return;
+            auto& building = active_building();
+            const std::string why_not = why_not_build(building, wing);
+            if (residence::build(building, wing)) push_message("Your residence has a " + name + " now.", COLOR_POSITIVE);
+            else push_message(why_not, COLOR_WARNING);
+            init(false);
+        });
+    });
+}
+
+void cScreenBuildingSetup::write_letter()
+{
+    auto& audiences = g_Game->audiences();
+    std::vector<audience::EGuest> kinds;
+    std::vector<std::string> options;
+    for (audience::EGuest kind : audience::LETTERS) {
+        const std::string why_not = audiences.why_no_letter(kind);
+        kinds.push_back(kind);
+        options.push_back(std::string("To ") + audience::addressee(kind) + (why_not.empty() ? "" : " (" + why_not + ")"));
+    }
+    options.emplace_back("Not now");
+    input_choice(household::scribe_finds_out() ? "Your scribe writes it for you. Your guest comes at the end of the week."
+                                               : "It costs you an interaction. Your guest comes at the end of the week.",
+                 options, [this, kinds](int choice) {
+        if (choice < 0 || choice >= (int)kinds.size()) return;
+        const std::string why_not = g_Game->audiences().why_no_letter(kinds[choice]);
+        if (g_Game->audiences().write_letter(kinds[choice])) {
+            push_message(std::string("Your letter goes to ") + audience::addressee(kinds[choice]) + ".", COLOR_POSITIVE);
+        } else {
+            push_message("You cannot write this letter now: " + why_not + ".", COLOR_WARNING);
+        }
+        init(false);
+    });
 }
 
 void cScreenBuildingSetup::next_onboarding_target()

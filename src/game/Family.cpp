@@ -26,6 +26,7 @@
 #include "Household.h"
 #include "IGame.h"
 #include "Prison.h"
+#include "Residence.h"
 #include "buildings/cBuilding.h"
 #include "buildings/cBuildingManager.h"
 #include "buildings/cDungeon.h"
@@ -113,7 +114,7 @@ std::string why_no_evening(const sGirl& girl) {
     if (!is_favourite(girl) && !g_Game->allow_cheats() && g_Game->GetTalkCount() <= 0) return "you have no interaction left for it";
     if (girl.m_EveningWeek == this_week()) return "you spent an evening with her this week";
     if (g_Game->household().lessons() >= household::LESSONS_A_WEEK) return "you have no more time this week";
-    if (girl.tiredness() > 75) return "she is too tired";
+    if (girl.tiredness() > 75 && !residence::has(residence::GARDEN)) return "she is too tired";
     if (girl.health() < 40) return "she is too weak";
     return "";
 }
@@ -138,6 +139,7 @@ bool cFamily::end_evening(sGirl& girl) {
     girl.pclove(EVENING_LOVE);
     girl.happiness(EVENING_HAPPINESS);
     girl.pcfear(EVENING_FEAR);
+    if (residence::has(residence::GARDEN)) girl.tiredness(residence::GARDEN_TIREDNESS);
     return true;
 }
 
