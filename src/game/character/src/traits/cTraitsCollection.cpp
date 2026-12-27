@@ -31,8 +31,8 @@ bool cTraitsCollection::_add_inherent_trait(sTraitID id, bool active) {
     // update an existing trait or add a new one
     if(existing != end(m_InherentTraits)) {
         // if either the existing one or the added one are active, make this trait active.
+        has_added = active && !existing->active;
         existing->active |= active;
-        has_added = !existing->active;
         active = existing->active;
     } else {
         m_InherentTraits.emplace_back(trait, active);
@@ -76,8 +76,8 @@ bool cTraitsCollection::_add_permanent_trait(sTraitID id, bool active) {
     bool has_added = false;
     if(existing != end(m_PermanentTraits)) {
         // if either the existing one or the added one are active, make this trait active.
+        has_added = active && !existing->active;
         existing->active |= active;
-        has_added = !existing->active;
         active = existing->active;
     } else {
         m_PermanentTraits.emplace_back(trait, active);

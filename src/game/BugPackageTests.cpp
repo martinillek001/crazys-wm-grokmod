@@ -32,8 +32,10 @@
 #include "character/cPlayer.h"
 #include "character/sGirl.h"
 #include "jobs/IBuildingShift.h"
+#include "jobs/cBasicJob.h"
 #include "jobs/cJobManager.h"
 #include "jobs/sGirlShiftData.h"
+#include "traits/ITraitsCollection.h"
 #include "traits/ids.h"
 
 extern cRng g_Dice;
@@ -342,5 +344,85 @@ TEST_CASE("bug package: the player reads no notes of the developers") {
     }
     for (const auto& file : fs::directory_iterator("Resources/Characters")) {
         CHECK(file.path().filename().string().rfind("test", 0) != 0);
+    }
+}
+
+TEST_CASE("trait progress: every step counts in full, and it fades after ten weeks without one") {
+    test_game::sHeadlessGame game;
+    auto girl = std::make_shared<sGirl>(false);
+    girl->lose_trait(traits::TOUGH);
+    for (int i = 1; i < 20; ++i) {
+        REQUIRE_FALSE(cGirls::PossiblyGainNewTrait(*girl, traits::TOUGH, 50, ""));
+        REQUIRE(girl->get_trait_progress().at(traits::TOUGH) == 50 * i);
+    }
+    SUBCASE("the last step gives the trait") {
+        CHECK(cGirls::PossiblyGainNewTrait(*girl, traits::TOUGH, 50, ""));
+        CHECK(girl->has_active_trait(traits::TOUGH));
+        CHECK(girl->get_trait_progress().count(traits::TOUGH) == 0);
+        for (int i = 1; i < 20; ++i) REQUIRE_FALSE(cGirls::PossiblyLoseExistingTrait(*girl, traits::TOUGH, 50, ""));
+        CHECK(girl->get_trait_progress().at(traits::TOUGH) == -950);
+        CHECK(cGirls::PossiblyLoseExistingTrait(*girl, traits::TOUGH, 50, ""));
+        CHECK_FALSE(girl->has_active_trait(traits::TOUGH));
+    }
+    SUBCASE("without another step") {
+        for (int week = 1; week < 10; ++week) girl->DecayTemp();
+        CHECK(girl->get_trait_progress().at(traits::TOUGH) == 950);
+        girl->DecayTemp();
+        CHECK(girl->get_trait_progress().at(traits::TOUGH) == 665);
+    }
+}
+
+TEST_CASE("trait progress: a trait she was born with counts like one she gained") {
+    test_game::sHeadlessGame game;
+    auto girl = std::make_shared<sGirl>(false);
+    auto& born = girl->raw_traits();
+    for (const char* trait : {traits::NERVOUS, traits::TOUGH, traits::SINGER}) girl->lose_trait(trait);
+    born.add_inherent_trait(traits::NERVOUS);
+    born.add_inherent_trait(traits::SINGER, false);       // it sleeps in her
+    born.update();
+    REQUIRE(girl->has_active_trait(traits::NERVOUS));
+
+    // she cannot gain it once more, but she can lose it
+    CHECK_FALSE(cGirls::PossiblyGainNewTrait(*girl, traits::NERVOUS, 1000, ""));
+    CHECK(girl->get_trait_progress().empty());
+    CHECK_FALSE(cGirls::PossiblyLoseExistingTrait(*girl, traits::NERVOUS, 500, ""));
+    CHECK(cGirls::PossiblyLoseExistingTrait(*girl, traits::NERVOUS, 500, ""));
+    CHECK_FALSE(girl->has_active_trait(traits::NERVOUS));
+    CHECK_FALSE(cGirls::PossiblyLoseExistingTrait(*girl, traits::NERVOUS, 1000, ""));
+
+    // one that sleeps in her wakes twice as fast
+    CHECK_FALSE(cGirls::PossiblyGainNewTrait(*girl, traits::SINGER, 499, ""));
+    CHECK(cGirls::PossiblyGainNewTrait(*girl, traits::SINGER, 1, ""));
+    CHECK(girl->has_active_trait(traits::SINGER));
+
+    // and so does one she got rid of
+    girl->gain_trait(traits::SMOKER);
+    girl->lose_trait(traits::SMOKER, true);
+    REQUIRE_FALSE(girl->has_active_trait(traits::SMOKER));
+    CHECK(girl->gain_trait(traits::SMOKER));
+    CHECK(girl->has_active_trait(traits::SMOKER));
+}
+
+TEST_CASE("trait progress: a year of good work gives the traits of a job") {
+    g_Dice.seed(271u);
+    test_game::sHeadlessGame game;
+    struct sCase { JOBS Job; const char* Trait; };
+    for (const sCase& c : {sCase{JOB_FARMER, traits::FARMER}, sCase{JOB_FARMER, traits::TOUGH}, sCase{JOB_ACTRESS, traits::ACTRESS},
+                           sCase{JOB_WAITRESS, traits::WAITRESS}, sCase{JOB_DOCTOR, traits::DOCTOR}}) {
+        CAPTURE(c.Job);
+        CAPTURE(c.Trait);
+        const auto* job = dynamic_cast<const cBasicJob*>(g_Game->job_manager().get_job(c.Job));
+        REQUIRE(job);
+        auto girl = std::make_shared<sGirl>(false);
+        for (STATS stat : StatsRange) girl->set_stat(stat, 90);
+        for (SKILLS skill : SkillsRange) girl->set_skill_direct(skill, 90);
+        girl->lose_trait(c.Trait);
+        int shifts = 0;
+        while (!girl->has_active_trait(c.Trait) && shifts < 104) {
+            job->gains().gain_traits(*girl, 250);
+            ++shifts;
+        }
+        CHECK(girl->has_active_trait(c.Trait));
+        CHECK(shifts > 20);
     }
 }

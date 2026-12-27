@@ -20,6 +20,8 @@
 #include <deque>
 #include <filesystem>
 #include <fstream>
+#include <regex>
+#include <set>
 #include <sstream>
 #include "doctest.h"
 #include "IGame.h"
@@ -30,6 +32,7 @@
 #include "character/sGirl.h"
 #include "scripting/IScriptManager.h"
 #include "scripting/sLuaParameter.h"
+#include "traits/ids.h"
 #include "cLuaScript.h"
 #include "interface/fwd.hpp"
 
@@ -601,6 +604,50 @@ TEST_CASE("lua scripts use Dialog and ChoiceBox of the API") {
             CHECK(line.find("wm.ChoiceBox(") == std::string::npos);
         }
     }
+}
+
+TEST_CASE("lua scripts only name constants that exist") {
+    // wm.TRAITS.MIND_BROKEN was none, and the script stopped with an error in the middle of the punishment
+    ensure_game();
+    const std::regex constant(R"(\bwm\.([A-Z_]+)\.([A-Za-z_0-9]+))");
+    std::set<std::string> used;
+    std::string source = "function Missing()\n  local missing = ''\n";
+    for(const auto& entry : std::filesystem::directory_iterator("Resources/Scripts")) {
+        if(entry.path().extension() != ".lua") continue;
+        std::ifstream in(entry.path());
+        std::string line;
+        while(std::getline(in, line)) {
+            line = line.substr(0, line.find("--"));
+            for(std::sregex_iterator it(line.begin(), line.end(), constant), end; it != end; ++it) {
+                if(!used.insert(it->str()).second) continue;
+                const std::string table = (*it)[1], name = (*it)[2];
+                source += "  if wm." + table + " == nil or wm." + table + "['" + name + "'] == nil then missing = missing .. ' " +
+                          it->str() + "' end\n";
+            }
+        }
+    }
+    REQUIRE(used.size() > 50);
+    source += "  return missing\nend\n";
+    sTestScript test(source);
+    CHECK(run_string(test.script, "Missing") == "");
+}
+
+TEST_CASE("lua trait progress counts once") {
+    ensure_game();
+    sTestScript test("function Drink(girl) return girl:progress_trait(wm.TRAITS.SOCIAL_DRINKER, 10) and 'yes' or 'no' end\n"
+                     "function Forget(girl) return girl:progress_trait(wm.TRAITS.SOCIAL_DRINKER, -10) and 'yes' or 'no' end\n");
+    auto girl = std::make_shared<sGirl>(false);
+    girl->lose_trait(traits::SOCIAL_DRINKER);
+    auto run = [&](const char* function) { return std::get<std::string>(test.script.RunSynchronous(function, {sLuaParameter(*girl)})); };
+    CHECK(run("Forget") == "no");       // nothing to forget yet
+    CHECK(girl->get_trait_progress().count(traits::SOCIAL_DRINKER) == 0);
+    CHECK(run("Drink") == "no");
+    CHECK(girl->get_trait_progress().at(traits::SOCIAL_DRINKER) == 10);
+    for(int i = 2; i < 100; ++i) REQUIRE(run("Drink") == "no");
+    CHECK(run("Drink") == "yes");
+    CHECK(girl->has_active_trait(traits::SOCIAL_DRINKER));
+    CHECK(run("Drink") == "no");
+    CHECK(girl->get_trait_progress().count(traits::SOCIAL_DRINKER) == 0);
 }
 
 TEST_CASE("generic triggers run all handlers and can be waited for") {

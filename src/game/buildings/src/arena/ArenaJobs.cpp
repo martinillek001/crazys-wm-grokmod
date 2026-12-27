@@ -412,7 +412,7 @@ void FightGirls::JobProcessing(sGirl& girl, cGirlShift& shift) const {
 namespace {
     // the veteran who trained a girl for gold in the talk with her is gone; the arena makes the gladiators
     constexpr int GLADIATRIX_COMBAT = 50;
-    constexpr int GLADIATRIX_STEP = 110;        // as school::TRAIT_STEP: about 23 shifts
+    constexpr int GLADIATRIX_STEP = 44;         // as school::TRAIT_STEP: 23 shifts
 }
 
 FightTraining::FightTraining() : cSimpleJob(JOB_FIGHTTRAIN, "ArenaFightTrain.xml") {

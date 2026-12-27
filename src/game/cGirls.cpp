@@ -1664,30 +1664,16 @@ int cGirls::GetNumItemType(const sGirl& girl, int Type, bool splitsubtype)
 // If a girl enjoys a job enough, she has a chance of gaining traits associated with it
 bool cGirls::PossiblyGainNewTrait(sGirl& girl, const string& Trait, int Amount, const string& Message, sImagePreset image, EEventType eventtype)
 {
-    auto state = girl.raw_traits().has_permanent_trait(Trait.c_str());
-    if(state == ITraitsCollection::TRAIT_ACTIVE) return false;
-    if(state == ITraitsCollection::TRAIT_INACTIVE) Amount *= 2;
-
-    if(girl.progress_trait(Trait, Amount) >= 1000) {
-        girl.reset_trait_progress(Trait);
-        girl.gain_trait(Trait.c_str());
-        girl.AddMessage(Message, image, eventtype);
-        return true;
-    };
-    return false;
+    if(!girl.progress_trait(Trait, std::max(0, Amount))) return false;
+    girl.AddMessage(Message, image, eventtype);
+    return true;
 }
 
 bool cGirls::PossiblyLoseExistingTrait(sGirl& girl, const string& Trait, int Amount, const std::string& Message, sImagePreset image, EEventType eventtype)
 {
-    if(girl.raw_traits().has_permanent_trait(Trait.c_str()) != ITraitsCollection::TRAIT_ACTIVE) return false;
-
-    if(girl.progress_trait(Trait, -Amount) <= -1000) {
-        girl.reset_trait_progress(Trait);
-        girl.lose_trait(Trait.c_str());
-        girl.AddMessage(Message, image, eventtype);
-        return true;
-    };
-    return false;
+    if(!girl.progress_trait(Trait, -std::max(0, Amount))) return false;
+    girl.AddMessage(Message, image, eventtype);
+    return true;
 }
 
 std::string AdjustTraitGroup(sGirl& girl, int adjustment, std::string group, bool event,

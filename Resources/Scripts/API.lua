@@ -236,7 +236,7 @@ function PunishGirl(girl)
 
     if girl:has_trait(wm.TRAITS.RECENTLY_PUNISHED)  then
         if wm.Percent(33) then
-            girl:progress_trait(wm.TRAITS.MIND_BROKEN, 100)
+            girl:progress_trait(wm.TRAITS.MIND_FUCKED, 100)
         end
         girl:sanity(-1)
     end

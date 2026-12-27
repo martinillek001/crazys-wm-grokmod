@@ -1,4 +1,35 @@
 # After Velvet Crown 1.5 alpha
+## The jobs give their traits
+47 jobs should give a girl a trait in time, or take one: the whore becomes a Good Kisser, the farmer Tough, the waitress is
+no longer Shy. A girl needs 1 000 points for it, and a shift brings 30 to 80. But the game took a tenth of the points so far
+off every step, so that most jobs came to a stand half way: of the 170 traits, 17 came within a year of the best work, and
+144 took more than five.
+* **Every step counts in full.** The number of shifts in `Docs&Tools/jobs.html` is right now. A course of the school and the
+  training of the arena take as long as before, 23 lessons for a trait.
+* A job also takes a trait the girl was born with. About half of her traits are of this kind, and no job could change
+  them. It does not give her one she was born with a second time either.
+* A dormant trait that comes back works at once.
+* The intern of the clinic becomes a Doctor when her progress is full; it only filled up before.
+
+### Repairs on the way
+* Drinks with a girl counted twice on her way to a Social Drinker, and went on counting when she was one.
+* Punishing a girl again within four weeks stopped the script with an error in one of three cases, before the punishment:
+  it named a trait that does not exist. A test looks for such names in all scripts now.
+
+### Measured
+40 games of a year for each of four sizes. The profit stays within the noise: small 78 300 and 78 100 gold, medium 178 800
+and 180 800, large 444 800 and 447 100, large with excellent girls 993 200 and 1 002 000 (each ± 3 000 to 6 400).
+
+| Has the trait after a year, of the girls without it | before | now |
+|---|---|---|
+| Whore, Good Kisser | 3 % | 50 % |
+| Farmer, Tough | 0 % | 69 % |
+| Farmer, Farmer | 0 % | 44 % |
+| Singer, Charismatic | 0 % | 70 % |
+| Cleaner, Maid | 0 % | 42 % |
+| Actress, Actress | 0 % | 12 % |
+| Security, Aggressive | 32 % | 64 % |
+
 ## Your house, second stage: open doors
 Whoever wanted something from the player used to open a window at the end of the week. Now they come to his house and wait.
 The rules are in `Audience.h` and `Feasts.h`.

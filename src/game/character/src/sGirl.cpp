@@ -1555,31 +1555,25 @@ bool sGirl::is_sex_type_allowed(SKILLS sex_type) const {
     return true;
 }
 
-int sGirl::progress_trait(const std::string& trait_name, int amount) {
-    auto found = m_PartialTraits.find(trait_name);
-    if(found != m_PartialTraits.end()) {
-        auto& progress = found->second;
-        // dampen amount
-        if(amount > 0 && progress.Progress > 0) {
-            amount = std::max(1, amount - progress.Progress / 10);
-        } else if(amount < 0 && progress.Progress < 0) {
-            amount = std::min(-1, amount - progress.Progress / 10);
-        }
-        // make progress
-        progress.Progress += amount;
-        // reset timer if we are going in the same direction as current value
-        if(amount * progress.Progress > 0) {
-            progress.Timer = 10;
-        }
-        return progress.Progress;
-    } else {
-        m_PartialTraits[trait_name] = sTraitProgress{amount, 10};
-        return amount;
-    }
-}
+bool sGirl::progress_trait(const std::string& trait_name, int amount) {
+    // born with it, or gained since: both count
+    const auto born = raw_traits().has_inherent_trait(trait_name.c_str());
+    const auto gained = raw_traits().has_permanent_trait(trait_name.c_str());
+    const bool has_it = born == ITraitsCollection::TRAIT_ACTIVE || gained == ITraitsCollection::TRAIT_ACTIVE;
+    if (amount == 0 || (amount > 0) == has_it) return false;
+    // one that sleeps in her comes twice as fast
+    if (amount > 0 && (born == ITraitsCollection::TRAIT_INACTIVE || gained == ITraitsCollection::TRAIT_INACTIVE)) amount *= 2;
 
-void sGirl::reset_trait_progress(const std::string& trait_name) {
+    auto& progress = m_PartialTraits.try_emplace(trait_name, sTraitProgress{0, 10}).first->second;
+    progress.Progress += amount;
+    // it only fades (DecayTemp) after ten weeks without another step in its direction
+    if (amount * progress.Progress > 0) progress.Timer = 10;
+    if (has_it ? progress.Progress > -1000 : progress.Progress < 1000) return false;
+
     m_PartialTraits.erase(trait_name);
+    if (has_it) lose_trait(trait_name.c_str());
+    else gain_trait(trait_name.c_str());
+    return true;
 }
 
 id_lookup_t<int> sGirl::get_trait_progress() const {
