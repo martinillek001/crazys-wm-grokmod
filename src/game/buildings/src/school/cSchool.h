@@ -25,9 +25,10 @@
 class cGirlShift;
 
 /*!
- * \brief The courtesan school of stage 2a of the rebuild: it teaches the attributes that no work trains.
- * \details Four courses of two attributes each (etiquette: refinement and charisma; rhetoric: intelligence and
- * confidence; dance: agility and beauty; fitness: constitution and strength). A student learns the whole week and does
+ * \brief The school of stage 2a of the rebuild; since December 2026 it teaches trades.
+ * \details Four courses of a trade and two attributes each (service: refinement and charisma; medicine: intelligence and
+ * confidence; the stage: agility and beauty; the crafts: constitution and strength). Work teaches a trade too, but more
+ * slowly, and the attributes hardly at all. A student learns the whole week and does
  * not work. A teacher takes up to four students a shift and teaches them up to her own value; without a teacher the
  * school hires a tutor for a fee, who teaches up to 60. See school::lesson_gain for the gains.
  */
@@ -45,9 +46,12 @@ namespace school {
     constexpr int SLOW_ABOVE = 70;          ///< above this value she learns half as fast
     constexpr int PRICE = 10000;
 
-    /// The points of a lesson: 1 or 2, +1 half of the time for a Quick Learner, -1 half of the time for a Slow Learner,
-    /// half of it above SLOW_ABOVE. Two shifts a week make 2 to 4 points.
+    /// The points of each attribute in a lesson: 2 or 3, +1 half of the time for a Quick Learner, -1 half of the time for a
+    /// Slow Learner, half of it above SLOW_ABOVE. Two shifts a week make 4 to 6 points.
     int lesson_gain(cGirlShift& shift, int value);
+    /// The points of the trade in a lesson: 4 or 5, with the same exceptions; 8 to 10 points in two shifts a week, about
+    /// three times what work teaches.
+    int trade_gain(cGirlShift& shift, int value);
 }
 
 #endif //WM_CSCHOOL_H

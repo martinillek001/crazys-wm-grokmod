@@ -628,7 +628,6 @@ cScreenFarmManagement::cScreenFarmManagement() :
 {
     add_job_filter(JOBFILTER_FARMSTAFF);
     add_job_filter(JOBFILTER_LABORERS);
-    add_job_filter(JOBFILTER_PRODUCERS);
 }
 
 

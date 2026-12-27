@@ -190,8 +190,6 @@ namespace {
         } else if (girl.has_status(STATUS_PREGNANT_BY_PLAYER)) {
             status.chips.push_back({std::string("Pregnant with your child") + DOT + "due in " + weeks(to_go),
                                     ESheetTone::WARNING, ""});
-        } else if (girl.has_status(STATUS_INSEMINATED)) {
-            status.chips.push_back({std::string("Inseminated") + DOT + "due in " + weeks(to_go), ESheetTone::WARNING, ""});
         } else if (girl.m_PregCooldown != 0) {
             status.chips.push_back({std::string("Can't get pregnant") + DOT + weeks(girl.m_PregCooldown),
                                     ESheetTone::MUTED, ""});
@@ -430,7 +428,6 @@ namespace {
         const int to_go = girl.get_preg_duration() - girl.m_WeeksPreg;
         if (girl.has_status(STATUS_PREGNANT)) family.rows.push_back(fact("Pregnant", "due in " + weeks(to_go), ESheetTone::WARNING));
         else if (girl.has_status(STATUS_PREGNANT_BY_PLAYER)) family.rows.push_back(fact("Pregnant with your child", "due in " + weeks(to_go), ESheetTone::WARNING));
-        else if (girl.has_status(STATUS_INSEMINATED)) family.rows.push_back(fact("Inseminated", "due in " + weeks(to_go), ESheetTone::WARNING));
         else if (girl.m_PregCooldown != 0) family.rows.push_back(fact("Can't get pregnant", "for " + weeks(girl.m_PregCooldown)));
         const int* count = girl.m_ChildrenCount;
         if (count[CHILD00_TOTAL_BIRTHS] > 0) family.rows.push_back(fact("Births", std::to_string(count[CHILD00_TOTAL_BIRTHS])));

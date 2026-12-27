@@ -36,6 +36,7 @@ sCasino::sCasino() : sBrothel(BuildingType::CASINO, "Casino")
 bool sCasino::offers_job(JOBS job) const {
     // the casino has its own staff, and shares the cleaners, guards, advertisers and hosts with the brothel
     switch (job) {
+        case JOB_RECRUITER:
         case JOB_RESTING:
         case JOB_CLEANING:
         case JOB_SECURITY:

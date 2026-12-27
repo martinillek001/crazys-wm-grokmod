@@ -54,5 +54,4 @@ public:
     static constexpr int SLAVE_DEMAND_WEEKLY = 2;
 
     int male_slave_sales();
-    int creature_sales();
 };

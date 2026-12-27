@@ -13,7 +13,7 @@
    <Effect What="Trait" Name="Pessimist"               Amount="0"    />
    <Effect What="Trait" Name="Optimist"                Amount="1"    />
    <Crafting CraftPoints="40" ManaCost="20">
-      <Job Name="Baker"/>
+      <Job Name="Farmer"/>
       <Skill Name="Magic" Minimum="60" />
    </Crafting>
 </Item>

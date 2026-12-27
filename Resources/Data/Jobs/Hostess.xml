@@ -1,0 +1,109 @@
+<!DOCTYPE Job SYSTEM "job.dtd">
+<Job ShortName="Hste" Title="Hostess">
+    <Description>
+        She prepares the feasts for the nobility in your house: invitations, tables, music and small talk. After four weeks of work you give a feast for 500 gold. A good one wins favour with the nobility and may bring a patron for one of your girls; a bad one costs you favour. Three hostesses in each shift and a good cook make the best feasts.
+    </Description>
+
+    <Config DefaultImage="Formal" BaseWages="20">
+        <Enjoyment PrimaryAction="Social" SecondaryAction="Service" />
+        <Willingness Level="0"/>
+    </Config>
+
+    <Performance>
+        <Factor Skill="Service" Weight="2"/>
+        <Factor Stat="Refinement" Weight="2" Min="-100" Max="100"/>
+        <Factor Stat="Charisma" Weight="1"/>
+        <Factor Stat="Beauty" Weight="1"/>
+        <Factor Stat="Confidence" Weight="1"/>
+
+        <!-- good traits -->
+        <Trait Name="Noble" Value="15"/> <!-- knows who sits next to whom -->
+        <Trait Name="Princess" Value="15"/>
+        <Trait Name="Elegant" Value="15"/>
+        <Trait Name="Charming" Value="10"/>
+        <Trait Name="Charismatic" Value="10"/>
+        <Trait Name="Maid" Value="10"/> <!-- used to serving -->
+        <Trait Name="Waitress" Value="10"/>
+        <Trait Name="Quick Learner" Value="5"/>
+
+        <!-- bad traits -->
+        <Trait Name="Dependent" Value="-50"/> <!-- needs others to do the job -->
+        <Trait Name="Clumsy" Value="-20"/> <!-- a tray goes down a countess's back -->
+        <Trait Name="Nervous" Value="-30"/>
+        <Trait Name="Shy" Value="-10"/>
+        <Trait Name="Meek" Value="-10"/>
+        <Trait Name="Aggressive" Value="-20"/>
+        <Trait Name="Slow Learner" Value="-5"/>
+
+        <Trait Name="One Arm" Value="-30"/>
+        <Trait Name="One Foot" Value="-20"/>
+        <Trait Name="One Hand" Value="-15"/>
+        <Trait Name="One Leg" Value="-40"/>
+        <Trait Name="No Arms" Value="-100"/>
+        <Trait Name="No Feet" Value="-30"/>
+        <Trait Name="No Hands" Value="-25"/>
+        <Trait Name="No Legs" Value="-60"/>
+        <Trait Name="Blind" Value="-60"/>
+        <Trait Name="Deaf" Value="-40"/>
+        <Trait Name="Retarded" Value="-60"/>
+        <Trait Name="Smoker" Value="-5"/>
+        <Trait Name="Alcoholic" Value="-25"/> <!-- drinks the wine of the guests -->
+        <Trait Name="Fairy Dust Addict" Value="-25"/>
+        <Trait Name="Shroud Addict" Value="-25"/>
+        <Trait Name="Viras Blood Addict" Value="-25"/>
+    </Performance>
+
+    <Gains XP="15" Skill="0">
+        <!-- growth by practice: the main skill learns quickly up to 90, the others slowly up to 70 -->
+        <Practice Skill="Service" Main="true"/>
+        <Practice Stat="Refinement"/>
+        <Practice Stat="Charisma"/>
+
+        <LoseTrait Trait="Nervous">
+            <TraitChangeAmount Value="60" Chance="50">
+                <TraitChangeCondition What="Confidence" Lower="10" Upper="40"/>
+            </TraitChangeAmount>
+            <Text>After so many guests, ${name} is not so Nervous anymore.</Text>
+        </LoseTrait>
+    </Gains>
+
+    <Messages>
+        <Message Name="work">
+            <Text>${name} prepared the next feast for the nobility.</Text>
+            <Text>${name} wrote invitations and planned who sits next to whom at your next feast.</Text>
+            <Text>${name} chose the music and the wine for your next feast.</Text>
+        </Message>
+        <Message Name="refuse">
+            <Text>${name} refused to prepare your feast during the ${shift} shift.</Text>
+        </Message>
+
+        <Message Name="work.perfect">
+            <Text>A duchess could not have done it better.</Text>
+        </Message>
+        <Message Name="work.great">
+            <Text>She thought of everything, down to the flowers on the tables.</Text>
+        </Message>
+        <Message Name="work.good">
+            <Text>She knows what the nobility likes.</Text>
+        </Message>
+        <Message Name="work.ok">
+            <Text>She forgot a few things, but most of it will do.</Text>
+        </Message>
+        <Message Name="work.bad">
+            <Text>She mixed up two families who have not spoken for years.</Text>
+        </Message>
+        <Message Name="work.worst">
+            <Text>She spilled ink on the invitations and broke a dozen glasses.</Text>
+        </Message>
+
+        <Message Name="shift.good">
+            <Text>She had a pleasant time working.</Text>
+        </Message>
+        <Message Name="shift.bad">
+            <Text>Everybody wanted something else from her, and she was glad when the shift was over.</Text>
+        </Message>
+        <Message Name="shift.neutral">
+            <Text>Otherwise, the shift passed uneventfully.</Text>
+        </Message>
+    </Messages>
+</Job>

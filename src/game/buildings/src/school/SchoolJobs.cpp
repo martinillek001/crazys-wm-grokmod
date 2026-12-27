@@ -44,14 +44,14 @@ namespace {
         }
     };
 
-    /// A course: two attributes the student learns, up to the value of her teacher (or the tutor's 60).
+    /// A course: a trade and the two attributes that go with it. In a lesson the student learns all three, each up to
+    /// the value of her teacher (or the tutor's 60).
     class CourseJob : public cBasicJob {
     public:
-        CourseJob(JOBS job, const char* xml, STATS first, STATS second) :
-                cBasicJob(job, xml), m_First(first), m_Second(second) {
+        CourseJob(JOBS job, const char* xml, SKILLS trade, STATS first, STATS second) :
+                cBasicJob(job, xml), m_Trade(trade), m_First(first), m_Second(second) {
             m_Info.Consumes.emplace_back(TeachingInteractionId);
             m_TeacherId = RegisterVariable("teacher", "the tutor");
-            m_StatId = RegisterVariable("stat", "");
         }
 
         void DoWork(cGirlShift& shift) const override {
@@ -60,7 +60,6 @@ namespace {
             shift.data().EventImage = EImageBaseType::TEACHER;
 
             sGirl* teacher = shift.request_interaction(TeachingInteractionId);
-            int limit = school::TUTOR_LIMIT;
             if (teacher) {
                 shift.data().set_var(m_TeacherId, teacher->FullName());
             } else {
@@ -75,33 +74,51 @@ namespace {
                 shift.add_literal(" ");
             }
 
-            auto limit_of = [&](STATS stat) { return teacher ? std::min(100, teacher->get_stat(stat)) : limit; };
-            const int room_first = limit_of(m_First) - girl.get_stat(m_First);
-            const int room_second = limit_of(m_Second) - girl.get_stat(m_Second);
-            if (room_first <= 0 && room_second <= 0) {
+            // how much she can still learn of each from this teacher
+            auto stat_room = [&](STATS stat) {
+                return (teacher ? std::min(100, teacher->get_stat(stat)) : school::TUTOR_LIMIT) - girl.get_stat(stat);
+            };
+            auto trade_room = [&]() {
+                return (teacher ? std::min(100, teacher->get_skill(m_Trade)) : school::TUTOR_LIMIT) - girl.get_skill(m_Trade);
+            };
+            auto finished = [&]() { return trade_room() <= 0 && stat_room(m_First) <= 0 && stat_room(m_Second) <= 0; };
+            if (finished()) {
                 shift.add_text(teacher ? "nothing-to-learn" : "nothing-from-tutor");
                 shift.generate_event();
                 return;
             }
-            STATS target = room_first > room_second ? m_First : (room_second > room_first ? m_Second
-                                                                     : (shift.chance(50) ? m_First : m_Second));
-            shift.data().set_var(m_StatId, get_stat_name(target));
-
-            int gain = school::lesson_gain(shift, girl.get_stat(target));
+            int trade = school::trade_gain(shift, girl.get_skill(m_Trade));
+            int gains[] = {school::lesson_gain(shift, girl.get_stat(m_First)),
+                           school::lesson_gain(shift, girl.get_stat(m_Second))};
             if (shift.chance(10)) {
                 shift.add_text("distracted");
-                gain = 0;
+                trade = gains[0] = gains[1] = 0;
             } else if (shift.chance(5)) {
                 shift.add_text("excels");
-                gain += 1;
+                ++trade;
+                ++gains[0];
+                ++gains[1];
             } else {
                 shift.add_text("lesson");
             }
-            gain = std::min(gain, limit_of(target) - girl.get_stat(target));
-            if (gain > 0) {
-                girl.upd_base_stat(target, gain, false);
-                shift.data().EventMessage << "\n" << get_stat_name(target) << " +" << gain;
+            std::string learned;
+            auto note = [&](const char* what, int points) {
+                learned += (learned.empty() ? "" : ", ") + std::string(what) + " +" + std::to_string(points);
+            };
+            trade = std::min(trade, trade_room());
+            if (trade > 0) {
+                // she learns it here, whatever her level: the school is no work she has to grow into
+                girl.set_skill_direct(m_Trade, girl.get_base_skill(m_Trade) + trade);
+                note(get_skill_name(m_Trade), trade);
             }
+            for (int i = 0; i < 2; ++i) {
+                const STATS stat = i == 0 ? m_First : m_Second;
+                const int gain = std::min(gains[i], stat_room(stat));
+                if (gain <= 0) continue;
+                girl.upd_base_stat(stat, gain, false);
+                note(get_stat_name(stat), gain);
+            }
+            if (!learned.empty()) shift.data().EventMessage << "\n" << learned;
 
             if (teacher && shift.chance(3)) {
                 shift.add_literal("\n");
@@ -111,7 +128,7 @@ namespace {
             }
 
             // she has learned all her teacher knows: the school's closing ball
-            if (gain > 0 && girl.get_stat(m_First) >= limit_of(m_First) && girl.get_stat(m_Second) >= limit_of(m_Second)) {
+            if (!learned.empty() && finished()) {
                 shift.add_literal("\n");
                 shift.add_text("ball");
                 girl.fame(3);
@@ -120,25 +137,34 @@ namespace {
         }
 
     private:
+        SKILLS m_Trade;
         STATS m_First;
         STATS m_Second;
         int m_TeacherId;
-        int m_StatId;
     };
+
+    /// `gain` for this girl at this value: a Quick Learner gets one more half of the time, a Slow Learner one less, and
+    /// above SLOW_ABOVE everybody learns half as fast.
+    int learn(cGirlShift& shift, int gain, int value) {
+        if (shift.girl().has_active_trait(traits::QUICK_LEARNER) && shift.chance(50)) gain += 1;
+        else if (shift.girl().has_active_trait(traits::SLOW_LEARNER) && shift.chance(50)) gain -= 1;
+        if (value >= school::SLOW_ABOVE) gain = (gain + (shift.chance(50) ? 1 : 0)) / 2;
+        return std::max(0, gain);
+    }
 }
 
 int school::lesson_gain(cGirlShift& shift, int value) {
-    int gain = shift.uniform(1, 2);
-    if (shift.girl().has_active_trait(traits::QUICK_LEARNER) && shift.chance(50)) gain += 1;
-    else if (shift.girl().has_active_trait(traits::SLOW_LEARNER) && shift.chance(50)) gain -= 1;
-    if (value >= SLOW_ABOVE) gain = (gain + (shift.chance(50) ? 1 : 0)) / 2;
-    return std::max(0, gain);
+    return learn(shift, shift.uniform(2, 3), value);
+}
+
+int school::trade_gain(cGirlShift& shift, int value) {
+    return learn(shift, shift.uniform(4, 5), value);
 }
 
 void RegisterSchoolJobs(cJobManager& mgr) {
     mgr.register_job(std::make_unique<TeacherJob>());
-    mgr.register_job(std::make_unique<CourseJob>(JOB_ETIQUETTE, "Etiquette.xml", STAT_REFINEMENT, STAT_CHARISMA));
-    mgr.register_job(std::make_unique<CourseJob>(JOB_RHETORIC, "Rhetoric.xml", STAT_INTELLIGENCE, STAT_CONFIDENCE));
-    mgr.register_job(std::make_unique<CourseJob>(JOB_DANCE, "Dance.xml", STAT_AGILITY, STAT_BEAUTY));
-    mgr.register_job(std::make_unique<CourseJob>(JOB_FITNESS, "Fitness.xml", STAT_CONSTITUTION, STAT_STRENGTH));
+    mgr.register_job(std::make_unique<CourseJob>(JOB_COURSE_SERVICE, "CourseService.xml", SKILL_SERVICE, STAT_REFINEMENT, STAT_CHARISMA));
+    mgr.register_job(std::make_unique<CourseJob>(JOB_COURSE_MEDICINE, "CourseMedicine.xml", SKILL_MEDICINE, STAT_INTELLIGENCE, STAT_CONFIDENCE));
+    mgr.register_job(std::make_unique<CourseJob>(JOB_COURSE_STAGE, "CourseStage.xml", SKILL_PERFORMANCE, STAT_AGILITY, STAT_BEAUTY));
+    mgr.register_job(std::make_unique<CourseJob>(JOB_COURSE_CRAFTS, "CourseCrafts.xml", SKILL_CRAFTING, STAT_CONSTITUTION, STAT_STRENGTH));
 }

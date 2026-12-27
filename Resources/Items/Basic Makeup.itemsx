@@ -9,8 +9,8 @@
       Rarity="Common"
       Infinite="false">
    <Effect What="Stat"  Name="Beauty"                  Amount="10"    />
-   <Crafting CraftPoints="40" ManaCost="0" Weight="2">
-      <Job Name="Make Potions"/>
+   <Crafting CraftPoints="20" ManaCost="0" Weight="2">
+      <Job Name="Brewer"/>
    </Crafting>
 </Item>
 </Items>

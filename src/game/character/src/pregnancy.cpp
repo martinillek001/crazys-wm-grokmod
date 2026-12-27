@@ -52,13 +52,10 @@ namespace settings {
     extern const char* PREG_GOOD_FACTOR;
     extern const char* PREG_CHANCE_PLAYER;
     extern const char* PREG_CHANCE_CUST;
-    extern const char* PREG_CHANCE_BEAST;
     extern const char* PREG_DURATION_HUMAN;
-    extern const char* PREG_DURATION_MONSTER;
     extern const char* PREG_GIRL_CHILD;
     extern const char* PREG_COOL_DOWN;
     extern const char* PREG_MISS_HUMAN;
-    extern const char* PREG_MISS_MONSTER;
     extern const char* PREG_WEEKS_GROW;
     extern const char* PREG_CHANCE_GIRL;
 }
@@ -67,7 +64,7 @@ bool child_is_due(sGirl& girl, sChild& child, std::string& summary, bool PlayerC
 void handle_son(sGirl& mom, std::string& summary, bool PlayerControlled);
 void handle_daughter(sGirl& mom, const sChild& child, std::string& summary, bool PlayerControlled);
 
-// ----- Pregnancy, insemination & children
+// ----- Pregnancy & children
 
 namespace settings {
     extern const char* USER_ANTIPREG;
@@ -205,8 +202,7 @@ void create_pregnancy(sGirl& girl, int num_children, int type, const ICharacter&
 
 bool child_is_due(sGirl& girl, sChild& child, std::string& summary, bool PlayerControlled) {
     if (child.m_MultiBirth < 1) child.m_MultiBirth = 1; // `J` fix old code
-    if (child.m_MultiBirth > 5 && girl.carrying_human())
-        child.m_MultiBirth = 5; // `J` fix old code - maximum 5 human children - no max for beasts
+    if (child.m_MultiBirth > 5) child.m_MultiBirth = 5; // `J` fix old code - maximum 5 children
     /*
     *    clock on the count and see if she's due
     *    if not, return false (meaning "do not remove this child yet)
@@ -227,10 +223,6 @@ bool child_is_due(sGirl& girl, sChild& child, std::string& summary, bool PlayerC
     //ADB low health is risky for pregnancy!
     //80 health will add 2 to percent chance of sterility and death, 10 health will add 9 percent!
     int healthFactor = (100 - girl.health()) / 10;
-    /*
-    *    the human-baby case is marginally easier than the
-    *    tentacle-beast-monstrosity one, so we do that first
-    */
     bool is_broodmother = girl.has_active_trait(traits::BROODMOTHER);
     bool is_fertile = girl.has_active_trait(traits::FERTILE);
     if (girl.carrying_human())
@@ -428,147 +420,8 @@ bool child_is_due(sGirl& girl, sChild& child, std::string& summary, bool PlayerC
             else return true;                            // or they all died so we can remove this pregnancy
         }
     }
-    /*
-    *    It's monster time!
-    *
-    *    How much does one of these suckers bring on the open market
-    *    anyway?
-    *
-    *    might as well record the transaction and clear the preggo bit
-    *    while we're at it
-    */
-
-
-    if (PlayerControlled)
-    {
-        int number = child.m_MultiBirth;
-        ss << "The ";
-        if (number > 1)    { ss << number << " creatures within her have"; }
-        else { number = 1;    ss << "creature within her has"; }
-        ss << " matured and emerged from her womb.\n";
-
-        int died = 0; int add = 0; int sell = 0; long gold = 0;
-        for (int i = 0; i < number; i++)
-        {
-            if (g_Dice.percent(g_Game->settings().get_percent(settings::PREG_MISS_MONSTER).as_percentage() + number - 1))    died++;        // some may die
-            else if (g_Dice.percent(child.m_Stats[STAT_BEAUTY]))                    add++;        // keep the good looking ones
-            else if (g_Dice.percent(child.m_Stats[STAT_CONSTITUTION]))                add++;        // and the realy healthy ones
-            else sell++;                                                                        // sell the rest
-        }
-        girl.m_ChildrenCount[CHILD01_ALL_BEASTS] += add + sell;
-        girl.m_ChildrenCount[CHILD08_MISCARRIAGES] += died;
-        if (died > 0)
-        {
-            healthFactor += died;
-            if (died > 2) healthFactor += died;    // the more that died the worse off she will be
-        }
-        if (add > 0)
-        {
-            g_Game->storage().add_to_beasts(add);
-        }
-        if (sell > 0)
-        {
-            gold = sell * g_Game->tariff().creature_sales();
-            g_Game->gold().creature_sales(gold);
-        }
-
-        if (died > 0)
-        {
-            ss << "\nUnfortunately ";
-            if (add + sell < 1)
-            {
-                /* */if (died == 1)    ss << "it did not survive.";
-                else if (died == 2)    ss << "neither of them survived.";
-                else /*          */    ss << "none of them survived.";
-            }
-            else
-            {
-                if (died == 1) ss << "one";
-                else ss << died;
-                ss << " of them did not survive.";
-            }
-        }
-
-        if (add > 0)
-        {
-            ss << "\n";
-            if (died + sell < 1)    // all added
-            {
-                if (add == 1) ss << "It was";
-                else ss << "They were " << (add == 2 ? "both" : "all");
-                ss << " added to your stable of beasts.";
-            }
-            else
-            {
-                if (add == 1) ss << "One of them was";
-                else ss << add << " of them were";
-                ss << " good enough to be added to your stable of beasts.";
-            }
-        }
-
-        if (sell > 0)
-        {
-            ss << "\n";
-            if (died + add < 1)    // all sold
-            {
-                if (sell == 1) ss << "It was";
-                else ss << "They were " << (sell ==2 ? "both" : "all");
-                ss << " sold for " << g_Game->tariff().creature_sales() << " gold" << (sell > 1 ? " each" : "") << ".";
-            }
-            else
-            {
-                if (sell == 1) ss << "One of them was";
-                else ss << sell << " of them were";
-                ss << " sold for " << g_Game->tariff().creature_sales() << " gold" << (sell > 1 ? " each" : "") << ".";
-            }
-            if (sell > 1) ss << "\nYou made " << int(gold) << " gold for selling " << (sell == 2 ? "both" : "all") << " of them.";
-        }
-
-        ss << "\n \nYou grant her the week off for her body to recover.";
-    }
+    // there is no pregnancy after all
     girl.clear_pregnancy();
-    /*
-    *    check for death
-    */
-    if (g_Dice.percent(healthFactor))
-    {
-        //summary += "And died from it. ";
-        ss << "\nSadly, the girl did not survive the experience.";
-        girl.set_stat(STAT_HEALTH, 0);
-    }
-        /*
-        *    and sterility
-        *    slight mod: 1% death, 5% sterility for monster births
-        *    as opposed to other way around. Seems better this way.
-        */
-    else if (g_Dice.percent(5 + healthFactor))
-    {
-        // `J` updated old code to use new traits from new code
-        ss << "It was a difficult birth and ";
-        if (is_broodmother)
-        {
-            ss << "her womb has been damaged.\n";
-            girl.health(-(1 + g_Dice % 2));
-            if (girl.health() < 1) girl.set_stat(STAT_HEALTH, 1);    // don't kill her now, it causes all the babies to go away.
-        }
-        else if (is_fertile)    // loose fertile
-        {
-            ss << "her womb has been damaged reducing her fertility.\n";
-            cGirls::AdjustTraitGroupFertility(girl, -1);
-        }
-        else    // add sterile
-        {
-            ss << "she has lost the ability to have children.\n";
-            cGirls::AdjustTraitGroupFertility(girl, -1);
-        }
-    }
-    /*
-    *    queue the message and return TRUE
-    *    because we're not interested in watching
-    *    little tentacles grow to adulthood
-    */
-    if (PlayerControlled) girl.AddMessage(ss.str(), EImageBaseType::BIRTH_HUMAN, EVENT_DANGER);
-    girl.m_JustGaveBirth = true;
     return true;
 }
 

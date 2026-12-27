@@ -160,12 +160,21 @@ TEST_CASE("produce: the need of a farm") {
     auto farmer = add_worker(farm, JOB_FARMER);
     rested_week({farmer});
     REQUIRE(farm.m_Produce[produce::FOOD] > 0);
-    CHECK(building_need(farm) == "Its produce is unsold: it has no marketer and no automatic sale.");
+    // what the farmer baked counts too
+    CHECK(building_need(farm) == (farm.m_CraftKept > 0
+            ? std::to_string(farm.m_CraftKept) + (farm.m_CraftKept == 1 ? " thing" : " things") + " unsold last week: the automatic sale is off."
+            : "Its produce is unsold: it has no marketer and no automatic sale."));
     farm.set_auto_sell(true);
     CHECK(building_need(farm).empty());
     rested_week({farmer});
     CHECK(farm.m_Produce[produce::FOOD] == 0);
     CHECK(farm.m_Finance.total_earned() > 0);
+
+    // the automatic sale leaves the beasts, so without a marketer and an arena nobody wants them
+    farmer->m_DayJob = farmer->m_NightJob = JOB_RANCHER;
+    CHECK(building_need(farm) == "Nobody buys its beasts: it has no marketer, and you have no arena.");
+    add_worker(farm, JOB_MARKETER);
+    CHECK(building_need(farm).empty());
 }
 
 TEST_CASE("produce: what the other buildings lack") {
@@ -187,7 +196,7 @@ TEST_CASE("produce: what the other buildings lack") {
     CHECK(building_need(theatre).find("no play") != std::string::npos);
 
     auto& school = add_building(BuildingType::SCHOOL);
-    add_worker(school, JOB_DANCE);
+    add_worker(school, JOB_COURSE_STAGE);
     CHECK(building_need(school) == "It has students but no teacher.");
     CHECK(building_need(*game.brothel).empty());
 }

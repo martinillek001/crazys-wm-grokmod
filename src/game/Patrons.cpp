@@ -21,6 +21,7 @@
 #include <tinyxml2.h>
 #include "IGame.h"
 #include "Establishment.h"
+#include "Feasts.h"
 #include "Factions.h"
 #include "cInventory.h"
 #include "cRng.h"
@@ -447,6 +448,12 @@ void cPatrons::demand(sGirl& girl, EPending kind) {
         m_Pending.Gold = pay * BUYOUT_WEEKS;
     }
     trigger(girl);
+}
+
+void cPatrons::feast(int grade) {
+    const int change = grade >= feasts::GOOD_GRADE ? FEAST_SATISFACTION : grade < MIN_GRADE - 1 ? -FEAST_SATISFACTION : 0;
+    for (auto& contract : m_Contracts) contract.Satisfaction = std::clamp(contract.Satisfaction + change, 0, 100);
+    if (grade >= feasts::GOOD_GRADE) m_LastOffer = std::min(m_LastOffer, current_week() - OFFER_EVERY_WEEKS);
 }
 
 void cPatrons::maybe_offer() {

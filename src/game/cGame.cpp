@@ -39,6 +39,7 @@
 #include "Treatments.h"
 #include "TownEvents.h"
 #include "Applicants.h"
+#include "Feasts.h"
 #include "sConfig.h"
 #include "jobs/cJobManager.h"
 #include "cGold.h"
@@ -575,6 +576,8 @@ void cGame::NextWeek()
     // the girls eat before the farm sells what is left, and the outfits the workshop did not make are bought
     kitchen::week();
     outfits::week();
+    // the hostesses of your house may have a feast ready for the nobility
+    feasts::week();
     g_LogFile.info("turn", "Processing buildings: EndWeek");
     for(auto& building : buildings().buildings()) {
         checked_call(*this, *building, &cBuilding::EndWeek);

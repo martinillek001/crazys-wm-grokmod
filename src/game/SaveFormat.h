@@ -57,7 +57,9 @@ namespace save_format {
     ///     own
     /// 13: the living prison: the town knows of every prisoner what she sits for, whose she is and for how long; the
     ///     slaves in the prison of an older save are the player's, the free women are thieves from the town
-    constexpr int CURRENT = 13;
+    /// 14: the rebuild of the farm, the school and the player's house: the farm has seven jobs instead of seventeen, the
+    ///     courses of the school teach trades, and the recruiter stands at the city gate, one for all buildings
+    constexpr int CURRENT = 14;
 
     /// The format of the save with this root element, or -1 if it is not a save of this game.
     int format_of(const tinyxml2::XMLElement& root);

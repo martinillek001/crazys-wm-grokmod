@@ -67,7 +67,6 @@ namespace settings {
     extern const char* PREG_WEEKS_GROW;
     extern const char* PREG_MULTI_CHANCE;
     extern const char* PREG_MISS_HUMAN;
-    extern const char* PREG_MISS_MONSTER;
     extern const char* PREG_COOL_DOWN;
 }
 
@@ -588,7 +587,6 @@ string cGirls::GetDetailsString(sGirl& girl, bool purchase)
         int to_go = girl.get_preg_duration() - girl.m_WeeksPreg;
         /* */if (girl.has_status(STATUS_PREGNANT))                { ss << "Is pregnant, due: " << to_go << " weeks\n"; }
         else if (girl.has_status(STATUS_PREGNANT_BY_PLAYER))    { ss << "Is pregnant with your child, due: " << to_go << " weeks\n"; }
-        else if (girl.has_status(STATUS_INSEMINATED))            { ss << "Is inseminated, due: " << to_go << " weeks\n"; }
         else if (girl.m_PregCooldown != 0)                            { ss << "Cannot get pregnant for: " << girl.m_PregCooldown << " weeks\n"; }
         else ss << '\n';
         // `J` moved the rest of children lines to second detail list
@@ -685,7 +683,6 @@ string cGirls::GetMoreDetailsString(const sGirl& girl, bool purchase)
         // first line is current pregnancy
         /* */if (girl.has_status(STATUS_PREGNANT))                { ss << "Is pregnant, due: " << to_go << " weeks\n"; }
         else if (girl.has_status(STATUS_PREGNANT_BY_PLAYER))    { ss << "Is pregnant with your child, due: " << to_go << " weeks\n"; }
-        else if (girl.has_status(STATUS_INSEMINATED))            { ss << "Is inseminated, due: " << to_go << " weeks\n"; }
         else if (girl.m_PregCooldown != 0)                            { ss << "Cannot get pregnant for: " << girl.m_PregCooldown << " weeks\n"; }
         else ss << '\n';
         // count the total births
@@ -891,10 +888,8 @@ std::vector<cGirls::sJobRatings> cGirls::GetJobRatings(const sGirl& girl)
     if (g_Game->has_building(BuildingType::FARM))
     {
         all.push_back({BuildingType::FARM, "Farm", {
-            JobRating(girl, {{JOB_FARMMANGER, '-'}, {JOB_VETERINARIAN, '-'}, {JOB_MARKETER, '-'}, {JOB_RESEARCH, '!'}, {JOB_FARMHAND, '-'}}),
-            JobRating(girl, {{JOB_FARMER, '-'}, {JOB_GARDENER, '-'}, {JOB_SHEPHERD, '-'}, {JOB_RANCHER, '-'}, {JOB_CATACOMBRANCHER, '-'},
-                             {JOB_BEASTCAPTURE, '-'}, {JOB_MILKER, '-'}, {JOB_MILK, '?'}}),
-            JobRating(girl, {{JOB_BUTCHER, '-'}, {JOB_BAKER, '-'}, {JOB_BREWER, '-'}, {JOB_MAKEPOTIONS, '-'}})}});
+            JobRating(girl, {{JOB_FARMMANGER, '-'}, {JOB_MARKETER, '-'}, {JOB_FARMHAND, '-'}}),
+            JobRating(girl, {{JOB_FARMER, '-'}, {JOB_GARDENER, '-'}, {JOB_SHEPHERD, '-'}, {JOB_RANCHER, '-'}, {JOB_BREWER, '-'}})}});
     }
     if (g_Game->has_building(BuildingType::SCHOOL))
     {
@@ -909,7 +904,7 @@ std::vector<cGirls::sJobRatings> cGirls::GetJobRatings(const sGirl& girl)
     }
     // House_Data += JobRating(*girl, m_JobManager.JP_PersonalBedWarmer(girl, true), "* PersonalBedWarmer");
     all.push_back({BuildingType::HOUSE, "House", {
-        JobRating(girl, {{JOB_HEADGIRL, '-'}, {JOB_RECRUITER, '-'}, {JOB_PERSONALTRAINING, '!'}, {JOB_TRAINING, '!'},
+        JobRating(girl, {{JOB_HEADGIRL, '-'}, {JOB_HOSTESS, '-'}, {JOB_HOUSECOOK, '-'}, {JOB_PERSONALTRAINING, '!'}, {JOB_TRAINING, '!'},
                          {JOB_FAKEORGASM, '!'}, {JOB_SO_STRAIGHT, '!'}, {JOB_SO_BISEXUAL, '!'}, {JOB_SO_LESBIAN, '!'}})}});
 
     // `J` Show the current building first
@@ -1034,7 +1029,6 @@ string cGirls::GetSimpleDetails(const sGirl& girl)
     int to_go = girl.get_preg_duration() - girl.m_WeeksPreg;
     ss << '\n';    if (girl.has_status(STATUS_PREGNANT))        { ss << "Is pregnant " << "(" << to_go << ")"; }
     else if (girl.has_status(STATUS_PREGNANT_BY_PLAYER))    { ss << "Is pregnant with your child " << "(" << to_go << ")"; }
-    else if (girl.has_status(STATUS_INSEMINATED))            { ss << "Is inseminated " << "(" << to_go << ")"; }
     ss << '\n';    if (is_addict(girl) && !has_disease(girl))    { ss << "Has an addiciton"; }
     else if (!is_addict(girl) && has_disease(girl))            { ss << "Has a disease"; }
     else if (is_addict(girl) && has_disease(girl))            { ss << "Has an addiciton and a disease"; }
@@ -1553,16 +1547,6 @@ void cGirls::UseItems(sGirl& girl)
                         {
                             if (girl.pclove()<-90)    // she hates you and doesn't want to have your child
                                 checktouseit--;
-                        }
-                        break;
-                    case STATUS_INSEMINATED:
-                        if (curEffect->m_Amount == 0 && girl.has_status((STATUS)curEffect->m_EffectID))
-                        {
-                            if (g_Dice.percent(50)) checktouseit--;    // she might not want give birth to a beast
-                        }
-                        if (curEffect->m_Amount == 1 && !girl.is_pregnant())
-                        {
-                            if (g_Dice.percent(50)) checktouseit--;    // she might want give birth to a beast
                         }
                         break;
                         // if she has these statuses and the item removes it she will use it
@@ -2905,12 +2889,7 @@ void cGirls::GirlFucks(sGirl* girl, bool Day0Night1, sCustomer* customer, bool g
             //girl->upd_stat(STAT_SANITY, -4);
         }
         girl->upd_base_stat(STAT_SPIRIT, -1);    // is pretty degrading
-        // mod: added check for number of beasts owned; otherwise, fake beasts could somehow inseminate the girl
-        if (g_Game->storage().beasts() > 0)
-        {
-            contraception = girl->calc_insemination(GetBeast());
-            STDchance += (contraception ? 2 : 20);
-        }
+        if (g_Game->storage().beasts() > 0) STDchance += 2;     // no girl gets pregnant by a beast
         girl->lust_release_regular();
 
     //SIN - GIFT DROP
@@ -3388,7 +3367,7 @@ bool cGirls::GirlInjured(sGirl& girl, unsigned int unModifier, std::function<voi
     }
     
 
-    // and if pregnant, she might lose the baby; I'll assume inseminations can't be aborted so easily
+    // and if pregnant, she might lose the baby
     if (girl.carrying_human() && g_Dice.percent((nMod * 2)))
     {  // unintended abortion time
         //injured = true;
@@ -3398,16 +3377,6 @@ bool cGirls::GirlInjured(sGirl& girl, unsigned int unModifier, std::function<voi
         girl.spirit(-5);
         handler("Her unborn child has been lost due to the injuries she sustained, leaving her quite distraught.");
     }
-    if (girl.carrying_monster() && g_Dice.percent((nMod)))
-    {  // unintended abortion time
-        //injured = true;
-        girl.m_ChildrenCount[CHILD08_MISCARRIAGES]++;
-        girl.clear_pregnancy();
-        girl.happiness(-10);
-        girl.spirit(-5);
-        handler("The creature growing inside her has been lost due to the injuries she sustained, leaving her distraught.");
-    }
-
     // Lose between 5 - 14 hp
     girl.health(-5 - g_Dice % 10);
 
@@ -3901,35 +3870,6 @@ string cGirls::catacombs_look_for(int girls, int items, int beast)
     return ss.str();
 }
 
-// `J` for use with beast jobs where the girl has sex with a beast
-sCustomer cGirls::GetBeast()
-{
-    sCustomer beast;
-    beast.m_Amount = 1;
-    beast.m_IsWoman = false;
-    // get their stats generated
-    for(auto stat: StatsRange)  beast.set_stat(stat, g_Dice % 100);
-    for(auto skill : SkillsRange)  beast.set_skill_direct(skill, g_Dice % 10);
-
-    beast.set_skill_direct(SKILL_BEASTIALITY, 40 + g_Dice % 61);
-    beast.set_skill_direct(SKILL_COMBAT, 40 + g_Dice % 61);
-    beast.set_skill_direct(SKILL_FARMING, g_Dice % 20);
-    beast.set_skill_direct(SKILL_ANIMALHANDLING, 40 + g_Dice % 61);
-    beast.set_stat(STAT_INTELLIGENCE, g_Dice % 30);
-    beast.set_stat(STAT_LEVEL, 0);
-    beast.set_stat(STAT_AGE, g_Dice % 20);
-    beast.set_stat(STAT_STRENGTH, 20+g_Dice % 81);
-
-    beast.m_SexPref = beast.m_SexPrefB = SKILL_BEASTIALITY;
-
-    beast.gain_trait(traits::AIDS, 0.5);
-    beast.gain_trait(traits::CHLAMYDIA, 1.0);
-    beast.gain_trait(traits::SYPHILIS, 1.5);
-    beast.gain_trait(traits::HERPES, 2.5);
-    beast.m_Money = 0;
-
-    return beast;
-}
 
 bool do_take_gold(sGirl& girl, string &message)    // returns TRUE if the girl won
 {

@@ -1,8 +1,8 @@
 <!DOCTYPE Job SYSTEM "job.dtd">
 <Job ShortName="Tchr" Title="Teacher">
     <Description>
-        She will teach up to 4 students a shift, in any course. A student learns from her up to her own value of the
-        attribute, so a teacher with a high Refinement teaches etiquette well, one with a high Agility dancing.
+        She will teach up to 4 students a shift, in any course. A student learns from her up to her own values, so a teacher
+        with a high Medicine teaches medicine well, one with a high Performance and Agility the stage.
     </Description>
 
     <Config DefaultImage="Teacher" BaseWages="40" Phase="Produce">

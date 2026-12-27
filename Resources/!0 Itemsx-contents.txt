@@ -107,7 +107,6 @@ For "GirlStatus" and "Trait":
    <Effect What="GirlStatus" Name="Controlled" Amount="0" />
    <Effect What="GirlStatus" Name="Pregnant" Amount="0" />
    <Effect What="GirlStatus" Name="Pregnant By Player" Amount="0" />
-   <Effect What="GirlStatus" Name="Inseminated" Amount="0" />
    <Effect What="GirlStatus" Name="Poisoned" Amount="0" />
    <Effect What="GirlStatus" Name="Badly Poisoned" Amount="0" />
 

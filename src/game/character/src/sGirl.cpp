@@ -43,9 +43,7 @@ namespace settings {
     extern const char* PREG_GOOD_FACTOR;
     extern const char* PREG_CHANCE_PLAYER;
     extern const char* PREG_CHANCE_CUST;
-    extern const char* PREG_CHANCE_BEAST;
     extern const char* PREG_DURATION_HUMAN;
-    extern const char* PREG_DURATION_MONSTER;
     extern const char* PREG_GIRL_CHILD;
 }
 
@@ -310,7 +308,7 @@ int sGirl::upd_base_stat(STATS stat_id, int amount, bool usetraits) {
     return ICharacter::upd_base_stat(stat_id, amount, true);
 }
 
-// ----- Pregnancy, insemination & children
+// ----- Pregnancy & children
 // returns false if she becomes pregnant or true if she does not
 bool sGirl::calc_pregnancy(double chance, int type, const ICharacter& father)
 {
@@ -322,9 +320,6 @@ bool sGirl::calc_pregnancy(double chance, int type, const ICharacter& father)
     std::string text = "She has";
     switch (type)
     {
-    case STATUS_INSEMINATED:
-        text += " been inseminated.";
-        break;
     case STATUS_PREGNANT_BY_PLAYER:
         text += " become pregnant with your child.";
         break;
@@ -570,6 +565,8 @@ bool sGirl::LoadGirlXML(const tinyxml2::XMLElement* pGirl)
             if (success) { m_Children.push_back(std::move(child)); }                // add it if it loaded
         }
     }
+    // no girl gets pregnant by a beast any more; one who was when the game was saved no longer is
+    if (has_status(STATUS_INSEMINATED)) clear_pregnancy();
 
     if (age() < 18) set_stat(STAT_AGE, 18);    // `J` Legal Note: 18 is the Legal Age of Majority for the USA where I live
 
@@ -984,17 +981,10 @@ bool sGirl::calc_pregnancy(const sCustomer& cust, double factor)
     return calc_pregnancy(chance, STATUS_PREGNANT, cust);
 }
 
-bool sGirl::calc_insemination(const sCustomer& cust, double factor)
-{
-    double chance = pregnancy_chance(fertility(*this), g_Game->settings().get_percent(settings::PREG_CHANCE_BEAST), factor);
-    return calc_pregnancy(chance, STATUS_INSEMINATED, cust);
-}
-
-bool sGirl::carrying_monster() const    { return(m_States & (1u << STATUS_INSEMINATED)) != 0; }
 bool sGirl::carrying_human() const         { return carrying_players_child() || carrying_customer_child(); }
 bool sGirl::carrying_players_child() const    { return(m_States & (1u << STATUS_PREGNANT_BY_PLAYER)) != 0; }
 bool sGirl::carrying_customer_child() const    { return(m_States & (1u << STATUS_PREGNANT)) != 0; }
-bool sGirl::is_pregnant() const            { return(m_States & (1u << STATUS_PREGNANT) || m_States & (1 << STATUS_PREGNANT_BY_PLAYER) || m_States & (1 << STATUS_INSEMINATED)); }
+bool sGirl::is_pregnant() const            { return carrying_human(); }
 bool sGirl::is_mother()    const            { return m_ChildrenCount[CHILD00_TOTAL_BIRTHS] > 0; }
 bool sGirl::is_poisoned() const            { return(has_status(STATUS_POISONED) || has_status(STATUS_BADLY_POISONED)); }
 void sGirl::clear_dating()                { m_States &= ~(1 << STATUS_DATING_PERV); m_States &= ~(1 << STATUS_DATING_MEAN); m_States &= ~(1 << STATUS_DATING_NICE); }
@@ -1183,7 +1173,6 @@ FormattedCellData sGirl::GetDetail(const std::string& detailName) const
             std::ostringstream ss;
 
             if (carrying_players_child())      ss << "Yours";
-            else if (carrying_monster())       ss << "Beast";
             else /*                      */    ss << "Yes";
 
             int to_go = get_preg_duration() - (this)->m_WeeksPreg;
@@ -1397,7 +1386,7 @@ void sGirl::FullJobReset(JOBS job) {
 
 int sGirl::get_preg_duration() const {
     if(is_pregnant())
-        return g_Game->settings().get_integer(has_status(STATUS_INSEMINATED) ? settings::PREG_DURATION_MONSTER: settings::PREG_DURATION_HUMAN);
+        return g_Game->settings().get_integer(settings::PREG_DURATION_HUMAN);
     return -1;
 }
 

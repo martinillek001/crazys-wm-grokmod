@@ -321,18 +321,6 @@ TEST_CASE("birth of girls outside of buildings") {
         }
     }
 
-    SUBCASE("monster birth") {
-        auto girl = make_pregnant_girl(preg_duration() - 1, STATUS_INSEMINATED);
-        // she is carrying a beast, so the duration is the one for monsters
-        girl->m_WeeksPreg = girl->get_preg_duration() - 1;
-        long gold_before = g_Game->gold().ival();
-        cGirls::HandleUncontrolledPregnancy(*girl);
-        check_birth(*girl);
-        // the offspring is not tracked for girls not controlled by the player, and nothing is sold
-        CHECK(girl->m_Children.empty());
-        CHECK(g_Game->gold().ival() == gold_before);
-    }
-
     SUBCASE("giving birth during the weekly update") {
         auto runaway = make_pregnant_girl(preg_duration() - 1);
         runaway->m_RunAway = 20;

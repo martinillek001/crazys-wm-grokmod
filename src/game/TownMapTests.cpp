@@ -41,6 +41,8 @@
 #include "widgets/IListBox.h"
 #include "TownLots.h"
 #include "BuildingLinks.h"
+#include "Recruiting.h"
+#include "Feasts.h"
 #include "Outfits.h"
 #include "Produce.h"
 #include "cShop.h"
@@ -701,7 +703,7 @@ TEST_CASE("stage 3 of the buildings: a card says what a building gives the other
         };
 
         struct sLot { const char* Name; BuildingType Type; const char* Earns; };
-        const sLot lots[] = {{"centre", BuildingType::CASINO, "900 to 2,300"}, {"farm", BuildingType::FARM, "1,700 to 3,200"},
+        const sLot lots[] = {{"centre", BuildingType::CASINO, "900 to 2,300"}, {"farm", BuildingType::FARM, "1,300 to 3,200"},
                              {"arena", BuildingType::ARENA, "2,200 to 6,400"}, {"studio", BuildingType::THEATRE, "200 to 900"},
                              {"clinic", BuildingType::CLINIC, ""}, {"school", BuildingType::SCHOOL, ""},
                              {"workshop", BuildingType::WORKSHOP, "2,200 to 4,400"}};
@@ -729,7 +731,7 @@ TEST_CASE("stage 3 of the buildings: a card says what a building gives the other
                 girl->SetName("Mira", "", "Hale");
                 girl->set_stat(STAT_HEALTH, 100);
                 building.add_girl(girl);
-                const JOBS job = lot.Type == BuildingType::ARENA ? JOB_CITYGUARD : lot.Type == BuildingType::SCHOOL ? JOB_DANCE
+                const JOBS job = lot.Type == BuildingType::ARENA ? JOB_CITYGUARD : lot.Type == BuildingType::SCHOOL ? JOB_COURSE_STAGE
                                : lot.Type == BuildingType::CLINIC ? JOB_NURSE : JOB_RESTING;
                 girl->m_DayJob = girl->m_NightJob = job;
             }
@@ -748,7 +750,8 @@ TEST_CASE("stage 3 of the buildings: a card says what a building gives the other
                 {"farm", "It fed 20 girls last week and saved you 200 gold. It bred 2 beasts."},
                 {"arena", "3 girls on patrol with the city guard: +3 points a week with the captain, and less suspicion."},
                 {"clinic", "Last week it cared for 9 of your girls and saved them 6 shifts of rest. It cured 1 disease."},
-                {"school", "3 girls in its courses. Etiquette pays with rich guests, fitness lets a girl stand two shifts."},
+                {"school", "3 girls in its courses. A trade takes about two months: a nurse for your clinic, an actress, a waitress or a "
+                           "smith."},
                 {"workshop", "It made 3 costumes, 1 suit of armor for your other buildings last week."},
                 {"studio", links::outline(BuildingType::THEATRE).Gives}};
         for (const auto& lot : lots) {
@@ -1379,6 +1382,82 @@ TEST_CASE("the moneylender is a card on the map: savings and loans without leavi
     window_manager().Pop();
     CHECK_FALSE(g_Game->moneylender().owes());
     CHECK(g_Game->gold().ival() == 1200);
+}
+
+TEST_CASE("stage 4 of the buildings: the recruiter is sent from the city gate, and the house tells of its feasts") {
+    for (auto size : {std::make_pair(1920, 1080), std::make_pair(1024, 768)}) {
+        sTownUi ui(size.first, size.second);
+        if (!ui.ok) return;
+        const std::string suffix = "_" + std::to_string(size.first);
+        CAPTURE(size.first);
+        const SDL_Rect vp = ui.map().camera().viewport();
+        auto on_screen = [&]() {
+            const SDL_Rect card = ui.map().CardRect();
+            CHECK(card.y >= vp.y);
+            CHECK(card.y + card.h <= vp.y + vp.h);
+            const auto& info = ui.map().info(ui.map().Selected());
+            for (int i = 0; i < (int)info.actions.size(); ++i) CHECK(ui.map().ActionRect(i).w > 0);
+        };
+        ui.town->open_place("city_gate");
+        REQUIRE(ui.map().Selected() == ui.lot("city_gate"));
+        CHECK(fact(ui.map().info(ui.lot("city_gate")), "Recruiter") == "None");
+        CHECK_FALSE(enabled(ui.map().info(ui.lot("city_gate")), "Send a recruiter\u2026"));
+
+        auto girl = [&](cBuilding& building, const char* name, int charisma, JOBS job) {
+            auto made = std::make_shared<sGirl>(false);
+            made->SetName(name, "", "Hale");
+            made->set_stat(STAT_HEALTH, 100);
+            made->set_stat(STAT_CHARISMA, charisma);
+            made->set_stat(STAT_REFINEMENT, 80);
+            made->set_stat(STAT_BEAUTY, 80);
+            made->set_stat(STAT_CONFIDENCE, 80);
+            made->set_skill_direct(SKILL_SERVICE, 80);
+            building.add_girl(made);
+            made->m_DayJob = made->m_NightJob = job;
+            return made;
+        };
+        auto mira = girl(*ui.brothel, "Mira", 40, JOB_RESTING);
+        auto vera = girl(*ui.brothel, "Vera", 95, JOB_WHOREBROTHEL);
+        girl(*ui.house, "Nela", 80, JOB_HOSTESS);
+        girl(*ui.house, "Iris", 70, JOB_HOSTESS);
+        ui.town->init(true);
+        on_screen();
+        ui.save("card_gate" + suffix);
+
+        // 2: the best one is the first in the list
+        ui.press(SDLK_2);
+        ui.save("gate_recruiters" + suffix);
+        REQUIRE(ui.top() != "Town");
+        ui.press(SDLK_DOWN);        // the first Enter would only mark the first one
+        ui.press(SDLK_RETURN);
+        for (int frame = 0; frame < 2; ++frame) window_manager().UpdateCurrent();     // the answered question closes
+        CHECK(ui.top() == "Town");
+        REQUIRE(recruiting::recruiter());
+        CHECK(recruiting::recruiter() == vera);
+        CHECK(mira->m_DayJob == JOB_RESTING);
+        const auto& info = ui.map().info(ui.lot("city_gate"));
+        CHECK(fact(info, "Recruiter") == recruiting::recruiter()->FullName());
+        CHECK(fact(info, "Brings you a girl").find("% a week") != std::string::npos);
+        on_screen();
+        ui.save("card_gate_recruiter" + suffix);
+        // 3: she comes back
+        ui.press(SDLK_3);
+        CHECK_FALSE(recruiting::recruiter());
+
+        // the house says when the next feast is
+        auto& feasts = *feasts::of(*ui.house);
+        for (int week = 0; week < 2; ++week) {
+            for (bool night : {false, true}) for (int i = 0; i < 3; ++i) feasts.hostess(190, night);
+            feasts.week(*ui.house);
+        }
+        ui.town->init(false);
+        ui.town->open_place("player_house");
+        REQUIRE(ui.map().Selected() == ui.lot("player_house"));
+        const auto& home = ui.map().info(ui.lot("player_house"));
+        CHECK(home.notes.at(0).text.find("The next feast for the nobility is in 2 weeks and promises to be of grade ") == 0);
+        on_screen();
+        ui.save("card_house" + suffix);
+    }
 }
 
 TEST_CASE("the mayor is a card on the map: influence, taxes and bribes") {

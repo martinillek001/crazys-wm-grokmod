@@ -27,7 +27,6 @@
 #include "Factions.h"
 #include "Inventory.h"
 #include "buildings/cDungeon.h"
-#include "buildings/src/farm/cFarm.h"
 #include "character/cCustomers.h"
 #include "character/cGirlPool.h"
 #include "character/cPlayer.h"
@@ -102,18 +101,6 @@ TEST_CASE("bug package: a matron without the cure in stock does not stop a disea
     CHECK_FALSE(girl->has_active_trait(traits::SYPHILIS));
     CHECK(girl->health() >= 90);
     CHECK_FALSE(g_Game->player().has_item("Syphilis Cure"));
-}
-
-TEST_CASE("bug package: milking leaves her contraception as it was") {
-    test_game::sHeadlessGame game;
-    auto& farm = g_Game->buildings().AddBuilding(std::unique_ptr<cBuilding>(new sFarm()));
-    farm.m_NumRooms = 20;
-    auto girl = new_girl();
-    girl->m_UseAntiPreg = true;
-    farm.add_girl(girl);
-    girl->m_DayJob = girl->m_NightJob = JOB_MILK;
-    for (int week = 0; week < 3; ++week) g_Game->NextWeek();
-    CHECK(girl->m_UseAntiPreg);
 }
 
 TEST_CASE("bug package: a body in the dungeon does not cost the next prisoner her week") {

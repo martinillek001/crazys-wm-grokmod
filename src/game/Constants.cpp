@@ -18,6 +18,7 @@
  */
 
 #include "Constants.h"
+#include <map>
 #include <unordered_map>
 #include "character/sAttribute.h"
 #include "CLog.h"
@@ -204,18 +205,14 @@ const std::array<const char*, NUM_JOBS>& get_job_names() {
             "Vaginal Rejuvenation", "Face Lift", "Arse Job", "Tubes Tied",
             "Fertility Treatment", "Chairman", "Doctor",
             "Nurse", "Intern", "Janitor",
-            "Farm Manager", "Veterinarian", "Marketer", "Researcher",
-            "Farm Hand", "Farmer", "Gardener", "Shepherd",
-            "Rancher", "Catacombs Rancher", "Beast Capture", "Milker",
-            "Get Milked", "Butcher", "Baker", "Brewer",
-            "Make Potions",
-            "Head Girl", "Recruiter", "Bed Warmer", "House Cook",
+            "Farm Manager", "Marketer", "Farm Hand", "Farmer", "Gardener", "Shepherd", "Rancher", "Brewer",
+            "Head Girl", "Bed Warmer", "House Cook", "Hostess",
             "Clean House", "Mistress", "Personal Training", "Practice Skills", "Fake Orgasm Expert",
             "SO Straight", "SO Bisexual", "SO Lesbian",
             "House Pet",
-            "Headmistress", "Teacher", "Etiquette", "Rhetoric", "Dance", "Fitness",
+            "Headmistress", "Teacher", "Service Course", "Medicine Course", "Stage Course", "Crafts Course",
             "Workshop Master", "Blacksmith", "Cobbler", "Jeweler", "Tailor", "Make Items", "Seller",
-            "Patron's Mistress", "In the Dungeon", "Runaway"
+            "Patron's Mistress", "Recruiter", "In the Dungeon", "Runaway"
     };
     return names;
 }
@@ -231,6 +228,16 @@ auto get_job_lookup() -> const auto& {
 
 JOBS get_job_id(const std::string& name) {
     return get_job_lookup().at(name, "Trying to get invalid JOB");
+}
+
+std::string farm_job_successor(const std::string& name) {
+    static const std::map<std::string, std::string> map = {
+            {"Veterinarian", "Shepherd"}, {"Milker", "Shepherd"}, {"Butcher", "Shepherd"}, {"Get Milked", "Shepherd"},
+            {"Catacombs Rancher", "Rancher"}, {"Beast Capture", "Rancher"},
+            {"Baker", "Farmer"}, {"Researcher", "Gardener"}, {"Make Potions", "Brewer"},
+    };
+    const auto found = map.find(name);
+    return found == map.end() ? name : found->second;
 }
 
 const std::array<const char*, NUM_SPAWN>& get_spawn_names() {

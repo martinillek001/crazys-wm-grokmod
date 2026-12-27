@@ -89,12 +89,6 @@ void cGoldBase::brothel_work(double income)
     m_income += income;
 }
 
-// for when a girl gives birth to a monster -  The cash goes to the brothel, so we add this to m_income
-void cGoldBase::creature_sales(double income)
-{
-    m_income += income;
-}
-
 // income from the tickets of the theatre
 void cGoldBase::theatre_income(double income)
 {

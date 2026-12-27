@@ -1,7 +1,7 @@
 <!DOCTYPE Treatment SYSTEM "treatment.dtd">
 <Treatment Name="Abortion" ShortName="Abrt" Title="Patient">
     <Description>
-        She will get an abortion, removing pregnancy and/or insemination.
+        She will get an abortion, which ends her pregnancy.
     </Description>
 
     <Messages>

@@ -1,7 +1,7 @@
 <!DOCTYPE Job SYSTEM "job.dtd">
 <Job ShortName="Rcrt" Title="Recruiter">
     <Description>
-        She will go out and try and recruit girls for you.
+        She stands at the city gate day and night and talks the women who come to town into working for you. You send her there from the city gate on the town map; she keeps her room in her building. She needs charisma, and she tries harder if she likes you. How the town sees you counts too.
     </Description>
 
     <Config Shift="full" BaseWages="100">
@@ -14,11 +14,11 @@
     <Performance>
         <Factor Stat="PCLove" Weight="1" />
         <Factor Stat="Charisma" Weight="1" />
+        <Mod>work.recruiter</Mod>
     </Performance>
 
     <Gains XP="15" Skill="3">
         <Skill Name="Service" Weight="1"/>
-        <Skill Name="Lesbian" Weight="1"/>
         <Stat Name="Charisma" Weight="1" />
         <Stat Name="Intelligence" Weight="1" />
 
@@ -48,20 +48,20 @@
 
     <Messages>
         <Message Name="work">
-            <Text>${name} worked trying to recruit girls for you.</Text>
+            <Text>${name} stood at the city gate and talked to the women who came to town.</Text>
         </Message>
         <Message Name="refuse">
-            <Text>${name} refused to work during the ${shift} shift.</Text>
+            <Text>${name} refused to stand at the city gate during the ${shift} shift.</Text>
         </Message>
 
         <Message Name="work.perfect">
-            <Text>She must be the perfect recruiter."</Text>
+            <Text>She must be the perfect recruiter.</Text>
         </Message>
         <Message Name="work.great">
             <Text>She's unbelievable at this.</Text>
         </Message>
         <Message Name="work.good">
-            <Text>"She's good at this job.</Text>
+            <Text>She's good at this job.</Text>
         </Message>
         <Message Name="work.ok">
             <Text>She made a few mistakes but overall she is okay at this.</Text>
@@ -77,7 +77,7 @@
             <Text>She had a pleasant time working.</Text>
         </Message>
         <Message Name="shift.bad">
-            <Text>Some of the people abused her during the shift.</Text>
+            <Text>Some of the travellers were rude to her.</Text>
         </Message>
         <Message Name="shift.neutral">
             <Text>Otherwise, the shift passed uneventfully.</Text>

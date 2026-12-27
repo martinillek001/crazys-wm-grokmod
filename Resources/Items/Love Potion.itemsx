@@ -10,8 +10,8 @@
       Infinite="false"
       GirlBuyChance="0">
    <Effect What="Stat"  Name="PCLove"                  Amount="100"    />
-   <Crafting CraftPoints="150" ManaCost="30">
-      <Job Name="Make Potions"/>
+   <Crafting CraftPoints="75" ManaCost="30">
+      <Job Name="Brewer"/>
    </Crafting>
 </Item>
 </Items>

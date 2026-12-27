@@ -2169,11 +2169,6 @@ void CatacombJob::JobProcessing(sGirl& girl, cGirlShift& shift) const {
         }
         girl.AddMessage(ss.str(), EImageBaseType::DEATH, EVENT_DANGER);
 
-        if (!girl.calc_insemination(cGirls::GetBeast(), 1.0 + (NumMon * 0.5))) {
-            g_Game->push_message(girl.FullName() + " has gotten inseminated", 0);
-            health -= 1, happy -= 10, spirit -= 4, sex -= 4, combat -= 2, injury += 2;
-        }
-
         girl.health(health);
         girl.happiness(happy);
         girl.spirit(spirit);
@@ -2271,9 +2266,6 @@ void CatacombJob::JobProcessing(sGirl& girl, cGirlShift& shift) const {
         girl.lust_release_regular();
         girl.beastiality(type_beasts);
         girl.AddMessage(ss.str(), EImageBaseType::BEAST, shift.is_night_shift() ? EVENT_NIGHTSHIFT : EVENT_DAYSHIFT);
-        if (!girl.calc_insemination(cGirls::GetBeast(), 1.0)) {
-            g_Game->push_message(girl.FullName() + " has gotten inseminated", 0);
-        }
     }
 
     if (girl.is_pregnant()) {

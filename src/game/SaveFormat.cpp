@@ -861,6 +861,93 @@ namespace {
                          " back to you in four weeks, or sooner if you pay."));
     }
 
+    // ---- 13 -> 14 ----------------------------------------------------------------------------------------------------
+
+    /// the courses of the school by their old name
+    const std::map<std::string, std::string>& renamed_courses() {
+        static const std::map<std::string, std::string> map = {
+                {"Etiquette", "Service Course"},
+                {"Rhetoric", "Medicine Course"},
+                {"Dance", "Stage Course"},
+                {"Fitness", "Crafts Course"},
+        };
+        return map;
+    }
+
+    /// The jobs a girl may have now, in the shifts or remembered for after a rest, a treatment or a tiring week.
+    const char* const LATER_JOB_ATTRIBUTES[] = {"TiringDayJob", "TiringNightJob", "StayDayJob", "StayNightJob"};
+
+    /// Renames the jobs of every girl in the save, wherever she is.
+    void rename_farm_and_school_jobs(tinyxml2::XMLElement& element) {
+        if (std::string(element.Name()) == "Girl") {
+            auto rename = [&](const char* attribute) {
+                const char* value = element.Attribute(attribute);
+                if (!value) return;
+                const std::string old_name = value;
+                const auto course = renamed_courses().find(old_name);
+                const std::string name = course != renamed_courses().end() ? course->second : farm_job_successor(old_name);
+                if (name != old_name) element.SetAttribute(attribute, name.c_str());
+            };
+            for (const char* attribute : JOB_ATTRIBUTES) {
+                if (std::string(attribute) != "TreatmentKind") rename(attribute);
+            }
+            for (const char* attribute : LATER_JOB_ATTRIBUTES) rename(attribute);
+        }
+        for (auto* child = element.FirstChildElement(); child; child = child->NextSiblingElement()) {
+            rename_farm_and_school_jobs(*child);
+        }
+    }
+
+    /// 13 -> 14: the rebuild of the farm, the school and the player's house.
+    ///  - The jobs of the farm that are gone go on under the job that took over their work (`farm_job_successor`).
+    ///  - The four courses of the school keep their students and teach a trade now.
+    ///  - The first recruiter of the house stands at the city gate now and keeps her room; the others get free time.
+    void to_rebuilt_jobs(tinyxml2::XMLElement& root, std::vector<std::string>& notes) {
+        auto now = [](const tinyxml2::XMLElement& girl) {
+            return std::vector<std::string>{job_of(girl, "DayJob"), job_of(girl, "NightJob"),
+                                            job_of(girl, "AutoRestDayJob"), job_of(girl, "AutoRestNightJob")};
+        };
+        std::vector<std::string> farm, students, idle;
+        std::string recruiter;
+        auto* buildings = root.FirstChildElement("Buildings");
+        for (auto* building = buildings ? buildings->FirstChildElement() : nullptr; building;
+             building = building->NextSiblingElement()) {
+            auto& girls = girls_of(*building);
+            for (auto* girl = girls.FirstChildElement("Girl"); girl; girl = girl->NextSiblingElement("Girl")) {
+                const auto jobs = now(*girl);
+                auto any = [&](const std::function<bool(const std::string&)>& which) {
+                    return std::any_of(jobs.begin(), jobs.end(), which);
+                };
+                if (any([](const std::string& job) { return farm_job_successor(job) != job; })) farm.push_back(name_of(*girl));
+                if (any([](const std::string& job) { return renamed_courses().count(job) > 0; })) students.push_back(name_of(*girl));
+                auto recruits = [](const std::string& job) { return job == "Recruiter"; };
+                if (!any(recruits)) continue;
+                if (recruiter.empty()) {
+                    recruiter = name_of(*girl);
+                    continue;
+                }
+                idle.push_back(name_of(*girl));
+                reset_jobs(*girl, recruits);
+            }
+        }
+        rename_farm_and_school_jobs(root);
+
+        if (!farm.empty()) {
+            notes.push_back("The farm has seven jobs now instead of seventeen. The farmer also bakes, the shepherd milks, "
+                            "butchers and looks after the animals, the gardener finds the herbs and the brewer makes the "
+                            "potions. " + list_of(farm) + (farm.size() == 1 ? " has a new job there." : " have new jobs there."));
+        }
+        if (!students.empty()) {
+            notes.push_back("The courses of the school teach a trade now, and two attributes with it: service, medicine, the "
+                            "stage and the crafts. Look at the courses of " + list_of(students) + ".");
+        }
+        if (!recruiter.empty()) {
+            notes.push_back("The recruiter stands at the city gate now, one for all your buildings: " + recruiter +
+                            " goes there. You choose her at the city gate on the town map." +
+                            (idle.empty() ? std::string() : " " + list_of(idle) + (idle.size() == 1 ? " has" : " have") +
+                             " free time now."));
+        }
+    }
 
     /// The steps, in order: STEPS[n] turns format n into format n + 1. Add a step whenever CURRENT is raised.
     const std::vector<step_fn>& steps() {
@@ -878,6 +965,7 @@ namespace {
                 to_real_rival_girls,
                 to_five_districts,
                 to_living_prison,
+                to_rebuilt_jobs,
         };
         return list;
     }

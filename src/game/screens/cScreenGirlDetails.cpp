@@ -205,7 +205,6 @@ void cScreenGirlDetails::init(bool back)
             case BuildingType::FARM:
                 jobfilters.push_back(JOBFILTER_FARMSTAFF);
                 jobfilters.push_back(JOBFILTER_LABORERS);
-                jobfilters.push_back(JOBFILTER_PRODUCERS);
                 break;
             case BuildingType::BROTHEL:
                 jobfilters.push_back(JOBFILTER_GENERAL);

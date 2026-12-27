@@ -16,8 +16,8 @@
    <Effect What="Stat"  Name="PCLove"                  Amount="10"    />
    <Effect What="Stat"  Name="Spirit"                  Amount="10"    />
 
-   <Crafting CraftPoints="70" ManaCost="0">
-      <Job Name="Butcher"/>
+   <Crafting CraftPoints="35" ManaCost="0">
+      <Job Name="Shepherd"/>
    </Crafting>
 </Item>
 </Items>

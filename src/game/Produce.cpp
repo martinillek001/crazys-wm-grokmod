@@ -15,6 +15,7 @@
 
 #include "Produce.h"
 #include <algorithm>
+#include "Feasts.h"
 #include "IGame.h"
 #include "sStorage.h"
 #include "TownDemand.h"
@@ -116,6 +117,10 @@ std::string building_need(const cBuilding& building) {
             return things() + (on_job(JOB_SELLER) == 0 ? ": it has no seller and no automatic sale."
                                                        : ": its sellers are too few.");
         case BuildingType::FARM: {
+            // the automatic sale leaves the beasts, which the arena may need
+            if (on_job(JOB_RANCHER) > 0 && on_job(JOB_MARKETER) == 0 && !g_Game->has_building(BuildingType::ARENA)) {
+                return "Nobody buys its beasts: it has no marketer, and you have no arena.";
+            }
             if (building.auto_sell()) return "";
             int stored = 0;
             for (int i = 0; i < produce::NUM_PRODUCE; ++i) {
@@ -139,7 +144,7 @@ std::string building_need(const cBuilding& building) {
                    ? (building.buy_beasts() ? "It has no beasts to fight, and the shop had none left. A rancher on your farm breeds them."
                                              : "It has no beasts to fight. The shop sells them, or a rancher on your farm breeds them.") : "";
         case BuildingType::SCHOOL: {
-            const int students = on_job(JOB_ETIQUETTE) + on_job(JOB_RHETORIC) + on_job(JOB_DANCE) + on_job(JOB_FITNESS);
+            const int students = on_job(JOB_COURSE_SERVICE) + on_job(JOB_COURSE_MEDICINE) + on_job(JOB_COURSE_STAGE) + on_job(JOB_COURSE_CRAFTS);
             return students > 0 && on_job(JOB_TEACHER) == 0 ? "It has students but no teacher." : "";
         }
         case BuildingType::THEATRE: {
@@ -150,6 +155,11 @@ std::string building_need(const cBuilding& building) {
             if (theatre->current() && !theatre->playing()) return "Its play has no licence of the city hall.";
             if (on_job(JOB_LIGHTING) == 0 && on_job(JOB_STAGEHAND) == 0) return "It has nobody for the lights and the sets.";
             return "";
+        }
+        case BuildingType::HOUSE: {
+            const auto* feasts = feasts::of(building);
+            return feasts && feasts->unpaid() ? "The feast for the nobility is ready: it waits for " + std::to_string(feasts::COST) + " gold."
+                                              : "";
         }
         default:
             return "";

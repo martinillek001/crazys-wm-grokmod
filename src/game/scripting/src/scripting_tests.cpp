@@ -878,7 +878,6 @@ TEST_CASE("meeting a girl in town shows her picture when she is presented") {
 namespace settings {
     extern const char* PREG_GOOD_FACTOR;
     extern const char* PREG_MISS_HUMAN;
-    extern const char* PREG_MISS_MONSTER;
 }
 
 namespace {
@@ -985,11 +984,8 @@ TEST_CASE("pregnancy settings are described correctly") {
     ensure_game();
     auto contains = [](const std::string& text, const char* what) { return text.find(what) != std::string::npos; };
     auto human = g_Game->settings().get_description(settings::PREG_MISS_HUMAN);
-    auto monster = g_Game->settings().get_description(settings::PREG_MISS_MONSTER);
     CHECK(contains(human, "human"));
     CHECK(!contains(human, "monster"));
-    CHECK(contains(monster, "monster"));
-    CHECK(!contains(monster, "human"));
     CHECK(!contains(g_Game->settings().get_description(settings::PREG_GOOD_FACTOR), "?"));
 }
 

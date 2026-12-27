@@ -197,8 +197,3 @@ int cTariff::male_slave_sales()
 {
     return g_Dice.random(300) + 200;
 }
-
-int cTariff::creature_sales()
-{
-    return g_Dice.random(2000) + 100;
-}

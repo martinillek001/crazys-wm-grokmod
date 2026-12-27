@@ -23,6 +23,7 @@
 #define __CHOUSE_H
 
 #include "buildings/cBuilding.h"
+#include "Feasts.h"
 
 // defines a single House
 struct sHouse : public cBuilding
@@ -31,6 +32,16 @@ struct sHouse : public cBuilding
     ~sHouse();                        // destructor
 
     void auto_assign_job(sGirl& target, std::stringstream& message, bool is_night) override;
+
+    /// the feasts for the nobility that the hostesses prepare
+    feasts::cFeasts& feasts() { return m_Feasts; }
+    const feasts::cFeasts& feasts() const { return m_Feasts; }
+
+    void load_xml(const tinyxml2::XMLElement& root) override;
+    void save_xml(tinyxml2::XMLElement& root) const override;
+
+private:
+    feasts::cFeasts m_Feasts;
 };
 
 

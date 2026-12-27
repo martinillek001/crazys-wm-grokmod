@@ -156,8 +156,8 @@ TEST_CASE("crafting: a building says what the things made for the store cost and
     test_game::sHeadlessGame game;
     g_Game->gold().misc_credit(20000);
     auto& farm = g_Game->buildings().AddBuilding(BrothelCreationData{20, "x", BuildingType::FARM});
-    auto girl = add_whore(farm, JOB_BAKER);
-    for (SKILLS skill : {SKILL_COOKING, SKILL_CRAFTING, SKILL_SERVICE}) girl->set_skill_direct(skill, 90);
+    auto girl = add_whore(farm, JOB_FARMER);
+    for (SKILLS skill : {SKILL_FARMING, SKILL_COOKING, SKILL_CRAFTING, SKILL_SERVICE}) girl->set_skill_direct(skill, 90);
     bool made = false;
     for (int week = 0; week < 5 && !made; ++week) {
         g_Game->NextWeek();
@@ -166,7 +166,8 @@ TEST_CASE("crafting: a building says what the things made for the store cost and
     REQUIRE(made);
     CHECK(farm.m_CraftCost > 0);
     CHECK(farm.m_CraftCost < farm.m_CraftWorth);
-    CHECK(says(farm, "the shop would pay up to " + std::to_string(farm.m_CraftWorth)));
+    // the harvest counts too
+    CHECK(says(farm, "would pay up to " + std::to_string(farm.store_worth()) + " gold for what they made."));
 }
 
 TEST_CASE("rooms: the class of a brothel limits them") {

@@ -9,8 +9,8 @@
       Rarity="Shop05"
       Infinite="false">
    <Effect What="Stat"  Name="Health"                  Amount="100"    />
-   <Crafting CraftPoints="150" ManaCost="0" Weight="3">
-      <Job Name="Make Potions"/>
+   <Crafting CraftPoints="75" ManaCost="0" Weight="3">
+      <Job Name="Brewer"/>
       <Skill Name="Herbalism" Minimum="60" />
       <Skill Name="Brewing" Minimum="80" />
       <Skill Name="Medicine" Minimum="40" />
@@ -25,8 +25,8 @@
       Rarity="Shop25"
       Infinite="false">
    <Effect What="Stat"  Name="Health"                  Amount="50"    />
-   <Crafting CraftPoints="100" ManaCost="0" Weight="3">
-      <Job Name="Make Potions"/>
+   <Crafting CraftPoints="50" ManaCost="0" Weight="3">
+      <Job Name="Brewer"/>
       <Skill Name="Herbalism" Minimum="50" />
       <Skill Name="Brewing" Minimum="50" />
       <Skill Name="Medicine" Minimum="35" />
@@ -41,8 +41,8 @@
       Rarity="Shop50"
       Infinite="false">
    <Effect What="Stat"  Name="Health"                  Amount="25"    />
-   <Crafting CraftPoints="60" ManaCost="0" Weight="3">
-      <Job Name="Make Potions"/>
+   <Crafting CraftPoints="30" ManaCost="0" Weight="3">
+      <Job Name="Brewer"/>
       <Skill Name="Herbalism" Minimum="35" />
       <Skill Name="Brewing" Minimum="35" />
       <Skill Name="Medicine" Minimum="30" />
@@ -57,8 +57,8 @@
       Rarity="Common"
       Infinite="false">
    <Effect What="Stat"  Name="Health"                  Amount="10"    />
-   <Crafting CraftPoints="50" ManaCost="0" Weight="3">
-      <Job Name="Make Potions"/>
+   <Crafting CraftPoints="25" ManaCost="0" Weight="3">
+      <Job Name="Brewer"/>
       <Skill Name="Herbalism" Minimum="30" />
       <Skill Name="Brewing" Minimum="30" />
       <Skill Name="Medicine" Minimum="30" />

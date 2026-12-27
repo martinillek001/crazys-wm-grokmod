@@ -234,7 +234,7 @@ struct sGirl : public ICharacter, public std::enable_shared_from_this<sGirl>
 
     unsigned char m_DaysUnhappy;                    // used to track how many days they are really unhappy for
 
-    int m_WeeksPreg;                                // number of weeks pregnant or inseminated
+    int m_WeeksPreg;                                // number of weeks pregnant
     int m_PregCooldown;                             // number of weeks until can get pregnant again
     std::vector<std::unique_ptr<sChild>> m_Children;
     int m_ChildrenCount[CHILD_COUNT_TYPES];
@@ -281,7 +281,6 @@ struct sGirl : public ICharacter, public std::enable_shared_from_this<sGirl>
     /*
     *    convenience func. Also easier to read like this
     */
-    bool carrying_monster() const;
     bool carrying_human() const;
     bool carrying_players_child() const;
     bool carrying_customer_child() const;
@@ -296,7 +295,6 @@ struct sGirl : public ICharacter, public std::enable_shared_from_this<sGirl>
 
     bool calc_pregnancy(cPlayer* player, double factor = 1.0, bool nomessage=false);
     bool calc_pregnancy(const sCustomer& cust, double factor = 1.0);
-    bool calc_insemination(const sCustomer& cust, double factor = 1.0);
     bool calc_group_pregnancy(cPlayer* player, double factor = 1.0);
     bool calc_group_pregnancy(const sCustomer& cust, double factor = 1.0);
     /*

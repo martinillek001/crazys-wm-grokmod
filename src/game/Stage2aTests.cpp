@@ -353,47 +353,60 @@ TEST_CASE("the school: a teacher teaches four students up to her own value; with
     g_Game->gold().misc_credit(10000);
 
     auto student = [&](int value) {
-        auto girl = plain_girl(school, JOB_DANCE);
+        auto girl = plain_girl(school, JOB_COURSE_STAGE);
         girl->set_stat(STAT_AGILITY, value);
         girl->set_stat(STAT_BEAUTY, value);
+        girl->set_skill_direct(SKILL_PERFORMANCE, value);
         return girl;
     };
-    // the dance course: agility and beauty do not drift during the week (refinement and confidence do, with your
+    // the stage course: agility and beauty do not drift during the week (refinement and confidence do, with your
     // disposition), so what she has is what she learned
     auto learned = [](const sGirl& girl, int before) {
         return girl.get_stat(STAT_AGILITY) + girl.get_stat(STAT_BEAUTY) - 2 * before;
     };
+    // her trade
+    auto trade = [](const sGirl& girl, int before) { return girl.get_skill(SKILL_PERFORMANCE) - before; };
+    auto knows = [](sGirl& teacher, int value) {
+        for (auto stat : {STAT_AGILITY, STAT_BEAUTY, STAT_INTELLIGENCE}) teacher.set_stat(stat, value);
+        teacher.set_skill_direct(SKILL_PERFORMANCE, value);
+    };
 
     SUBCASE("four students a shift with the teacher, the fifth with a tutor") {
         auto teacher = plain_girl(school, JOB_TEACHER);
-        for (auto stat : {STAT_AGILITY, STAT_BEAUTY, STAT_INTELLIGENCE}) teacher->set_stat(stat, 90);
+        knows(*teacher, 90);
         std::vector<std::shared_ptr<sGirl>> students;
         for (int i = 0; i < 5; ++i) students.push_back(student(30));
         g_Game->NextWeek();
-        int tutored = 0, total = 0;
+        int tutored = 0, total = 0, trades = 0;
         for (auto& girl : students) {
             tutored += events_with(*girl, "hired a tutor");
             const int gain = learned(*girl, 30);
             CHECK(gain >= 0);
-            CHECK(gain <= 2 * 3);       // 1-2 a shift, +1 if she excels
+            CHECK(gain <= 2 * 2 * 5);   // 2-3 of each a shift, +1 if she is quick, +1 if she excels
             total += gain;
+            CHECK(trade(*girl, 30) >= 0);
+            CHECK(trade(*girl, 30) <= 2 * 7);   // 4-5 a shift, with the same exceptions
+            trades += trade(*girl, 30);
         }
         CHECK(tutored == 2);            // one a shift
-        CHECK(total >= 10);             // 20 lessons, a tenth of them lost to daydreams
+        CHECK(total >= 28);             // 10 lessons, a tenth of them lost to daydreams
+        CHECK(trades >= 28);
     }
     SUBCASE("the tutor teaches up to 60") {
         auto girl = student(60);
         g_Game->NextWeek();
         CHECK(events_with(*girl, "The tutor has nothing more to teach") == 2);
         CHECK(learned(*girl, 60) == 0);
+        CHECK(trade(*girl, 60) == 0);
     }
     SUBCASE("a teacher teaches up to her own value") {
         auto teacher = plain_girl(school, JOB_TEACHER);
-        for (auto stat : {STAT_AGILITY, STAT_BEAUTY, STAT_INTELLIGENCE}) teacher->set_stat(stat, 50);
+        knows(*teacher, 50);
         auto girl = student(50);
         g_Game->NextWeek();
         CHECK(events_with(*girl, "has nothing more to teach") == 2);
         CHECK(learned(*girl, 50) == 0);
+        CHECK(trade(*girl, 50) == 0);
     }
     SUBCASE("without the gold for a tutor, no lesson") {
         g_Game->gold().misc_debit(g_Game->gold().ival());
@@ -401,14 +414,16 @@ TEST_CASE("the school: a teacher teaches four students up to her own value; with
         g_Game->NextWeek();
         CHECK(events_with(*girl, "could not pay a tutor") == 2);
         CHECK(learned(*girl, 30) == 0);
+        CHECK(trade(*girl, 30) == 0);
     }
     SUBCASE("above 70 she learns half as fast") {
         auto teacher = plain_girl(school, JOB_TEACHER);
-        for (auto stat : {STAT_AGILITY, STAT_BEAUTY, STAT_INTELLIGENCE}) teacher->set_stat(stat, 100);
+        knows(*teacher, 100);
         auto girl = student(80);
         g_Game->NextWeek();
         CHECK(events_with(*girl, "hired a tutor") == 0);
-        CHECK(learned(*girl, 80) <= 2 * 2);     // 0-1 a shift, +1 if she excels
+        CHECK(learned(*girl, 80) <= 2 * 2 * 3);     // 1-2 of each a shift, +1 if she excels
+        CHECK(trade(*girl, 80) <= 2 * 4);
     }
 }
 
@@ -446,7 +461,7 @@ TEST_CASE("the school and the workshop give their jobs to new girls") {
     auto girl = plain_girl(school, JOB_RESTING);
     school.auto_assign_job(*girl, message, false);
     CHECK(girl->m_DayJob >= JOB_TEACHER);
-    CHECK(girl->m_DayJob <= JOB_FITNESS);
+    CHECK(girl->m_DayJob <= JOB_COURSE_CRAFTS);
     auto crafter = plain_girl(workshop, JOB_RESTING);
     workshop.auto_assign_job(*crafter, message, false);
     CHECK(crafter->m_DayJob >= JOB_BLACKSMITH);

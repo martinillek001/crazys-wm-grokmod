@@ -217,7 +217,6 @@ public:
     static int PreferredAccom(const sGirl& girl);
     static std::string catacombs_look_for(int girls, int items, int beast);
 
-    static sCustomer GetBeast();
 
     static void TakeGold(sGirl& girl);
 

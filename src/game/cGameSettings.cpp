@@ -90,15 +90,12 @@ namespace settings {
 
     const char* PREG_CONTRA_FAIL   = "pregnancy.chance.contraception_fail";
     const char* PREG_MULTI_CHANCE  = "pregnancy.chance.multiplets";
-    const char* PREG_MISS_MONSTER  = "pregnancy.chance.miscarriage.beast";
     const char* PREG_MISS_HUMAN    = "pregnancy.chance.miscarriage.human";
     const char* PREG_CHANCE_PLAYER = "pregnancy.chance.player";
     const char* PREG_CHANCE_CUST   = "pregnancy.chance.customer";
-    const char* PREG_CHANCE_BEAST  = "pregnancy.chance.beast";
     const char* PREG_CHANCE_GIRL  = "pregnancy.chance.girl";
     const char* PREG_GIRL_CHILD   = "pregnancy.child.girl-chance";
     const char* PREG_DURATION_HUMAN    = "pregnancy.duration.human";
-    const char* PREG_DURATION_MONSTER  = "pregnancy.duration.monster";
     const char* PREG_WEEKS_GROW    = "pregnancy.duration.growth";
     const char* PREG_COOL_DOWN     = "pregnancy.duration.cooldown";
     const char* PREG_GOOD_FACTOR   = "pregnancy.good_sex_factor";
@@ -215,18 +212,14 @@ cGameSettings::cGameSettings() : cKeyValueBase("Setting", "Name", "Value")
     add_setting(PREG_CONTRA_FAIL, "Contraception Failure", "Chance for a contraceptive to fail", sPercent(0.00f));
     add_setting(PREG_MULTI_CHANCE, "Multi Birth Chance", "Chance for multiple babies in one pregnancy", sPercent(0.01f));
     add_setting(PREG_MISS_HUMAN, "Miscarriage Chance", "Chance for miscarriage in human pregnancy", sPercent(0.01f));
-    add_setting(PREG_MISS_MONSTER, "Miscarriage Monster", "Chance for miscarriage in monster pregnancy", sPercent(0.001f));
 
     add_setting(PREG_CHANCE_PLAYER, "Player Chance", "Base chance for getting impregnated by the player.", sPercent(0.25f));
     add_setting(PREG_CHANCE_CUST, "Customer Chance", "Base chance for getting impregnated by a customer.", sPercent(0.25f));
-    add_setting(PREG_CHANCE_BEAST, "Monster Chance", "Base chance for getting impregnated by a monster.", sPercent(0.25f));
     add_setting(PREG_CHANCE_GIRL, "Girl Chance", "Base chance that the girl is fertile.", sPercent(0.25f));
 
     add_setting(PREG_GIRL_CHILD, "Chance Of Girl", "Percentage of children that will be girls.", sPercent(0.5f));
     add_setting(PREG_DURATION_HUMAN, "Weeks Pregnant", "Pregnancy duration (in weeks) for human babies.",
                 positive(38));
-    add_setting(PREG_DURATION_MONSTER, "Weeks Monster P", "Pregnancy duration (in weeks) for monster babies.",
-                positive(20));
     add_setting(PREG_WEEKS_GROW, "Weeks Till Grown", "How long (weeks) it takes for a child to grow up.",
                 positive(60));
     add_setting(PREG_COOL_DOWN, "Cool Down", "How long it take after birth until the next pregnancy is possible.",

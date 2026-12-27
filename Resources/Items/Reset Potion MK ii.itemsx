@@ -228,8 +228,8 @@
    <Effect What="Trait" Name="Your Daughter"                             Amount="0"/>
    <Effect What="Trait" Name="Your Wife"                                 Amount="0"/>
 
-   <Crafting CraftPoints="250" ManaCost="50">
-      <Job Name="Make Potions"/>
+   <Crafting CraftPoints="125" ManaCost="50">
+      <Job Name="Brewer"/>
       <Skill Name="Brewing" Minimum="90" />
       <Skill Name="Magic" Minimum="80" />
    </Crafting>

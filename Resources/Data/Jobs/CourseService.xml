@@ -1,13 +1,14 @@
 <!DOCTYPE Job SYSTEM "job.dtd">
-<Job ShortName="Danc" Title="Dance">
+<Job ShortName="SvcC" Title="Service Course">
     <Description>
-        She will learn dancing (Agility and Beauty), 2 to 4 points a week, half of it above 70. A teacher teaches her up to her own
-        value; without a teacher the school hires a tutor for 25 gold a shift, who teaches up to 60. She does not work
-        while she learns.
+        She learns to wait on guests (Service) and good manners (Refinement, Charisma), for the bar, the tables,
+        the massage room and the feasts of your house. A lesson a shift: 8 to 10 points of the trade a week and
+        4 to 6 of each attribute, half of it above 70. A teacher teaches her up to her own values; without one
+        the school hires a tutor for 25 gold a shift, who teaches up to 60. She does not work while she learns.
     </Description>
 
     <Config DefaultImage="Teacher" BaseWages="0">
-        <Enjoyment PrimaryAction="Performing" BaseEnjoyment="0"/>
+        <Enjoyment PrimaryAction="Social" BaseEnjoyment="0"/>
         <Willingness Level="0"/>
     </Config>
 
@@ -32,8 +33,9 @@
             <Text>The tutor has nothing more to teach ${name} in this course; she would need a better teacher.</Text>
         </Message>
         <Message Name="lesson">
-            <Text>${teacher} led ${name} through the steps of the court dances until her feet found them alone (${stat}).</Text>
-            <Text>${name} practised posture and grace in front of the great mirror of the dance hall (${stat}).</Text>
+            <Text>${teacher} drilled ${name} on carrying six glasses at once, on forms of address and the art of small talk.</Text>
+            <Text>${name} served a formal dinner under the eyes of ${teacher}, from the first bow to the last course.</Text>
+            <Text>${teacher} had ${name} lay a table for twelve until every fork lay straight, and taught her which guest to greet first.</Text>
         </Message>
         <Message Name="excels">
             <Text>${name} excelled in the lesson; ${teacher} was delighted with her.</Text>

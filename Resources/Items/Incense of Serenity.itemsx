@@ -10,8 +10,8 @@
       Infinite="false">
    <Effect What="Stat"  Name="Tiredness"               Amount="-100"    />
    <Effect What="Stat"  Name="Mana"                    Amount="20"    />
-   <Crafting CraftPoints="1550" ManaCost="0" Weight="2">
-      <Job Name="Make Potions"/>
+   <Crafting CraftPoints="75" ManaCost="0" Weight="2">
+      <Job Name="Brewer"/>
       <Skill Name="Herbalism" Minimum="20" />
       <Skill Name="Brewing" Minimum="60" />
    </Crafting>
@@ -26,8 +26,8 @@
       Infinite="true">
    <Effect What="Stat"  Name="Tiredness"               Amount="-50"    />
    <Effect What="Stat"  Name="Mana"                    Amount="10"    />
-   <Crafting CraftPoints="100" ManaCost="0" Weight="2">
-      <Job Name="Make Potions"/>
+   <Crafting CraftPoints="50" ManaCost="0" Weight="2">
+      <Job Name="Brewer"/>
       <Skill Name="Herbalism" Minimum="20" />
       <Skill Name="Brewing" Minimum="50" />
    </Crafting>
@@ -41,8 +41,8 @@
       Rarity="Shop25"
       Infinite="true">
    <Effect What="Stat"  Name="Tiredness"               Amount="-25"    />
-   <Crafting CraftPoints="60" ManaCost="0" Weight="2">
-      <Job Name="Make Potions"/>
+   <Crafting CraftPoints="30" ManaCost="0" Weight="2">
+      <Job Name="Brewer"/>
       <Skill Name="Herbalism" Minimum="20" />
       <Skill Name="Brewing" Minimum="40" />
    </Crafting>
@@ -56,8 +56,8 @@
       Rarity="Common"
       Infinite="false">
    <Effect What="Stat"  Name="Tiredness"               Amount="-10"    />
-   <Crafting CraftPoints="50" ManaCost="0" Weight="2">
-      <Job Name="Make Potions"/>
+   <Crafting CraftPoints="25" ManaCost="0" Weight="2">
+      <Job Name="Brewer"/>
       <Skill Name="Herbalism" Minimum="20" />
       <Skill Name="Brewing" Minimum="30" />
    </Crafting>

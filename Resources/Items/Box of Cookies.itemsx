@@ -30,7 +30,7 @@
 			Name="Tiredness"
 			Amount="15" />
 		<Crafting CraftPoints="25" ManaCost="0" Weight="5">
-			<Job Name="Baker"/>
+			<Job Name="Farmer"/>
 			<Skill Name="Cooking" Minimum="25" />
 		</Crafting>
 	</Item>
@@ -64,7 +64,7 @@
 			Name="Tiredness"
 			Amount="5" />
 		<Crafting CraftPoints="20" ManaCost="0" Weight="5">
-			<Job Name="Baker"/>
+			<Job Name="Farmer"/>
 			<Skill Name="Cooking" Minimum="20" />
 		</Crafting>
 	</Item>
@@ -98,7 +98,7 @@
 			Name="Tiredness"
 			Amount="10" />
 		<Crafting CraftPoints="20" ManaCost="0" Weight="5">
-			<Job Name="Baker"/>
+			<Job Name="Farmer"/>
 			<Skill Name="Cooking" Minimum="20" />
 		</Crafting>
 	</Item>
