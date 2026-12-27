@@ -12,8 +12,8 @@
    <Effect What="Stat"  Name="Age" Amount="-1" />
    <Effect What="Stat"  Name="Age" Amount="-1" Chance="33" />
    <Effect What="Stat"  Name="Age" Amount="-1" Chance="33" />
-   <Crafting CraftPoints="100" ManaCost="0">
-      <Job Name="Make Potions"/>
+   <Crafting CraftPoints="50" ManaCost="0">
+      <Job Name="Brewer"/>
       <Skill Name="Herbalism" Minimum="50" />
    </Crafting>
 </Item>

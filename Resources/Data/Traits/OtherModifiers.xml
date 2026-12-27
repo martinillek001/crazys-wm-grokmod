@@ -380,28 +380,6 @@
         <Trait Name="MILF" Value="-2" />
         <Trait Name="Angel" Value="-10" />
     </Modifier>
-
-    <Modifier Name="inseminated.abort.happy">
-        <!-- How happy the girl is to not have to carry the monster baby. Note that this compounds with general abortion happiness-->
-        <Trait Name="Adventurer" Value="-2" /> <!-- "It could have been interesting to see what became of that." -->
-        <Trait Name="Angel" Value="5" /> <!-- "DEAR GOD, WHAT WAS THAT THING?" -->
-        <Trait Name="Cat Girl" Value="-2" /> <!-- "No kittens for me. :(" -->
-        <Trait Name="Demon" Value="-10" /> <!-- "I guess my evil brood will have to wait." -->
-        <Trait Name="Shape Shifter" Value="-2" /> <!-- "What would that have looked like?" -->
-        <Trait Name="Twisted" Value="-2" /> <!-- "What would that have felt like?" -->
-        <Trait Name="Queen" Value="40" /> <!-- "Thank God I didn't have to carry that." -->
-        <Trait Name="Princess" Value="20" /> <!-- "Thank God I didn't have to carry that." -->
-        <Trait Name="Noble" Value="15" /> <!-- "Thank God I didn't have to carry that." -->
-    </Modifier>
-
-    <Modifier Name="inseminated.abort.love">
-        <!-- How love changes with an abortion - compounds with preg -->
-        <Trait Name="Angel" Value="-5" />
-        <Trait Name="Demon" Value="-2" />
-        <Trait Name="Queen" Value="8" />
-        <Trait Name="Princess" Value="4" />
-        <Trait Name="Noble" Value="4" />
-    </Modifier>
     
     <!-- Bonus / Malus to recovery in HealDisease job -->
     <Modifier Name="disease.recovery">

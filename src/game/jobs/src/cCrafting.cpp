@@ -245,47 +245,6 @@ void cMakeItemJob::DoWorkEvents(sGirl& girl, cGirlShift& shift) const {
     girl.tiredness(tired);
 }
 
-struct cMakePotionsJob : GenericCraftingJob {
-    cMakePotionsJob();
-    void DoWorkEvents(sGirl& girl, cGirlShift& shift) const override;
-};
-
-
-cMakePotionsJob::cMakePotionsJob() :
-        GenericCraftingJob(JOB_MAKEPOTIONS, "MakePotions.xml") {
-}
-
-void cMakePotionsJob::DoWorkEvents(sGirl& girl, cGirlShift& shift) const {
-    auto& ss = shift.data().EventMessage;
-    int roll =shift.uniform(0, 100) + (shift.performance() - 75) / 20;
-    //enjoyed the work or not
-    if (roll >= 90)
-    {
-        shift.data().Enjoyment += shift.uniform(1, 4);
-        ss << "She had a great time making potions today.";
-    }
-    else if (roll <= 10)
-    {
-        shift.data().Enjoyment -= shift.uniform(1, 6);
-        ss << "Some potions blew up in her face today.";
-        girl.health(-shift.uniform(0, 10));
-        girl.happiness(-shift.uniform(0, 20));
-        girl.beauty(-shift.uniform(0, 3));
-
-    }
-    else if (roll <= 20)
-    {
-        shift.data().Enjoyment -= shift.uniform(1, 4);
-        ss << "She did not like making potions today.";
-    }
-    else
-    {
-        shift.data().Enjoyment += shift.uniform(0, 2);
-        ss << "The shift passed uneventfully.";
-    }
-    ss << "\n \n";
-}
-
 struct cTailorJob : GenericCraftingJob {
     cTailorJob();
 
@@ -349,11 +308,8 @@ void cTailorJob::DoWorkEvents(sGirl& girl, cGirlShift& shift) const {
 }
 
 void RegisterCraftingJobs(cJobManager& mgr) {
-    mgr.register_job(std::make_unique<GenericCraftingJob>(JOB_BAKER, "Baker.xml"));
     mgr.register_job(std::make_unique<GenericCraftingJob>(JOB_BREWER, "Brewer.xml"));
-    mgr.register_job(std::make_unique<GenericCraftingJob>(JOB_BUTCHER, "Butcher.xml"));
     mgr.register_job(std::make_unique<GenericCraftingJob>(JOB_GARDENER, "Gardener.xml"));
     mgr.register_job(std::make_unique<cMakeItemJob>());
-    mgr.register_job(std::make_unique<cMakePotionsJob>());
     mgr.register_job(std::make_unique<cTailorJob>());
 }

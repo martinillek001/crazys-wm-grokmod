@@ -409,27 +409,6 @@ void Abortion::DoWork(cGirlShift& shift) const {
                                "She is overjoyed not to be forced to carry your hellspawn."
                               });
         }
-        else if (girl.has_status(STATUS_INSEMINATED))
-        {
-            // `J` Some traits would react differently to non-human pregnancies.
-            happy += girl.get_trait_modifier(traits::modifiers::INSEMINATED_ABORT_HAPPY);
-            love += girl.get_trait_modifier(traits::modifiers::INSEMINATED_ABORT_LOVE);
-
-            if (girl.has_active_trait(traits::ANGEL))        // "DEAR GOD, WHAT WAS THAT THING?"
-            {
-                spirit -= 5;    mana -= 5;
-            }
-
-            process_happiness(shift.data().EventMessage, girl, happy, love,
-                              {"She is very distraught about the loss of the creature growing inside her.",
-                               "She is distraught about the loss of the creature growing inside her.",
-                               "She is sad about the loss of the creature growing inside her.",
-                               "She accepts that she is not ready to bring a strange creature into this world.",
-                               "She is glad she is not going to have to carry that strange creature inside her.",
-                               "She is happy she is not going to have to carry that strange creature inside her.",
-                               "She is overjoyed not to be forced to carry that hellspawn anymore."
-                              });
-        }
         // `J` now apply all the stat changes and finalize the transaction
         girl.happiness(happy);
         girl.health(health);
@@ -457,7 +436,6 @@ void Abortion::DoWork(cGirlShift& shift) const {
 double Abortion::GetPerformance(const sGirl& girl, bool estimate) const {
     if (!girl.is_pregnant())              return -1000;    // X - not needed
     if (girl.carrying_players_child())    return 1;        // E - its yours
-    if (girl.carrying_monster())          return 150;      // B - Beast
     return 100;                                            // C - customer's child
 }
 

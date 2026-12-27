@@ -310,9 +310,7 @@ void cInventory::Equip(sGirl& girl, const sInventoryItem* item, bool force)
     stringstream pregmsg;
     bool pregbefore = girl.is_pregnant();
     int pregadd = 0;    int pregend = 0;
-    int pregbyC = 0;    int pregrmC = 0;
-    int pregbyP = 0;    int pregrmP = 0;
-    int pregbyB = 0;    int pregrmB = 0;
+    int pregbyC = 0;    int pregbyP = 0;
 
     for (auto effect : item->m_Effects)
     {
@@ -323,22 +321,15 @@ void cInventory::Equip(sGirl& girl, const sInventoryItem* item, bool force)
         int eff_id = effect.m_EffectID;
         int amount = effect.m_Amount;
 
-        if (affects == sEffect::GirlStatus && (eff_id == STATUS_PREGNANT || eff_id == STATUS_PREGNANT_BY_PLAYER || eff_id == STATUS_INSEMINATED))
+        if (affects == sEffect::GirlStatus && (eff_id == STATUS_PREGNANT || eff_id == STATUS_PREGNANT_BY_PLAYER))
         {
             if (amount >= 1)
             {
                 pregadd++;
                 if (eff_id == STATUS_PREGNANT)                pregbyC++;
                 if (eff_id == STATUS_PREGNANT_BY_PLAYER)    pregbyP++;
-                if (eff_id == STATUS_INSEMINATED)            pregbyB++;
             }
-            if (amount == 0)
-            {
-                pregend++;
-                if (eff_id == STATUS_PREGNANT)                pregrmC++;
-                if (eff_id == STATUS_PREGNANT_BY_PLAYER)    pregrmP++;
-                if (eff_id == STATUS_INSEMINATED)            pregrmB++;
-            }
+            if (amount == 0) pregend++;
         }
     }
     if (pregadd + pregend > 0)    // if the item changes pregnancy
@@ -353,24 +344,7 @@ void cInventory::Equip(sGirl& girl, const sInventoryItem* item, bool force)
         {
             if (pregbefore)        // can end normally
             {
-                if (((girl.has_status(STATUS_PREGNANT) || girl.has_status(STATUS_PREGNANT_BY_PLAYER))    // abort human
-                    && pregrmC + pregrmP > 0) || (girl.has_status(STATUS_INSEMINATED) && pregrmB > 0))        // abort beast
-                {
-                    endpreg = true;    // the item can do what is intended
-                }
-                else    // if made to abort human only but trying on beast or beast on human - can be bad
-                {
-                    badchance += pregend * 5;
-                    pregmsg << "It was not intended to end "
-                        << (girl.has_status(STATUS_INSEMINATED) ? "beast " : "human ") << "pregnancies ";
-                    if (g_Dice.percent(min(80, pregend * 10)))    // may still abort
-                    {
-                        endpreg = true;
-                        pregmsg << "but it still worked.";
-                        badchance *= 4;
-                    }
-                    else pregmsg << "so it made her sick.";
-                }
+                endpreg = true;
             }
             else                // not pregnant so possible bad effects
             {
@@ -383,121 +357,21 @@ void cInventory::Equip(sGirl& girl, const sInventoryItem* item, bool force)
             if (!pregbefore)    // can add normally
             {
                 startpreg = true;
-                if (pregbyC == 0 && pregbyP == 0)                    // add beast
-                {
-                    type = STATUS_INSEMINATED;
-                }
-                else if (pregbyC == 0 && pregbyB == 0)                // add Player
-                {
-                    type = STATUS_PREGNANT_BY_PLAYER;
-                }
-                else if (pregbyP == 0 && pregbyB == 0)                // add Customer
-                {
-                    type = STATUS_PREGNANT;
-                }
-                else if (pregbyP > 0 && pregbyC > 0 && pregbyB > 0)    // tries to add all three
-                {
-                    if (pregbyP == pregbyC && pregbyP == pregbyB)    // all are equal
-                    {
-                        int roll = g_Dice % 100;
-                        /* */if (roll < 33)    type = STATUS_PREGNANT;
-                        else if (roll < 66)    type = STATUS_PREGNANT_BY_PLAYER;
-                        else/*           */    type = STATUS_INSEMINATED;            // slightly higher chance for beast
-                    }
-                    else if (pregbyP > pregbyC && pregbyP > pregbyB)    type = STATUS_PREGNANT_BY_PLAYER;    // Player is highest
-                    else if (pregbyC > pregbyP && pregbyC > pregbyB)    type = STATUS_PREGNANT;                // Cust is highest
-                    else if (pregbyB > pregbyC && pregbyB > pregbyP)    type = STATUS_INSEMINATED;            // Beast is highest
-                    else
-                    {
-                        int roll = g_Dice % (pregbyP + pregbyC + pregbyB);
-                        /* */if (roll < pregbyC)/*      */    type = STATUS_PREGNANT;
-                        else if (roll < pregbyP + pregbyC)    type = STATUS_PREGNANT_BY_PLAYER;
-                        else/*                          */    type = STATUS_INSEMINATED;
-                    }
-                }
-
+                // the item may name both fathers; then it is by chance, more likely the one it names more often
+                type = g_Dice % (pregbyP + pregbyC) < pregbyC ? STATUS_PREGNANT : STATUS_PREGNANT_BY_PLAYER;
             }
             else                // already pregnant
             {
-                if (girl.has_status(STATUS_PREGNANT) || girl.has_status(STATUS_PREGNANT_BY_PLAYER))
-                {
-                    pregmsg << "She is already pregnant";
-                    if (girl.has_status(STATUS_PREGNANT_BY_PLAYER))
-                        pregmsg << " with your child";
-                    if (pregbyB == 0)    // human only
-                    {
-                        pregmsg << " so the new pregnancy did not take hold.";
-                    }
-                    else                // possible beast insemination
-                    {
-                        double chance = 10.0;
-                        if (pregbyC + pregbyP > 0) chance /= pregbyC + pregbyP;
-                        if (chance < 1.0) chance = 1.0;
-                        if (g_Dice.percent(pregbyB * chance))
-                        {
-                            pregmsg << " but the insemination fluid consumed the human baby and took over the pregnancy.";
-                            girl.clear_pregnancy();
-                            type = STATUS_INSEMINATED;
-                            startpreg = true;
-                            badchance += pregbyB * 5;
-                        }
-                        else pregmsg << " so the new pregnancy did not take hold.";
-                    }
-
-                }
-                else            // already inseminated
-                {
-                    pregmsg << "She is already carrying some type of beast in her";
-                    if (girl.m_WeeksPreg > girl.get_preg_duration() / 2 && g_Dice.percent(50))    // more than halfway through pregnancy
-                    {
-                        pregmsg << " and it fed on what the item tried to implant.";
-                    }
-                    else
-                    {
-                        pregmsg << " so the new pregnancy did not take hold.";
-                    }
-
-                }
+                pregmsg << "She is already pregnant";
+                if (girl.has_status(STATUS_PREGNANT_BY_PLAYER)) pregmsg << " with your child";
+                pregmsg << " so the new pregnancy did not take hold.";
             }
         }
         else                    // some combination of add and end
         {
-#if 0
-            if (pregbefore)        // end old pregnancy to start a new one?
-            {
-                if (girl.has_status(STATUS_PREGNANT))
-                {
-
-                }
-                else if (girl.has_status(STATUS_PREGNANT_BY_PLAYER))
-                {
-
-                }
-                else    // girl.has_status(STATUS_INSEMINATED)
-                {
-
-                }
-
-//                pregbyC                pregbyP                pregbyB
-//                pregrmC                pregrmP                pregrmB
-
-
-
-            }
-            else                // or just start a new one
-            {
-
-            }
-#else
-            endpreg = true;
+            endpreg = pregbefore;
             startpreg = true;
-            int roll = g_Dice % (pregbyP + pregbyC + pregbyB);
-            /* */if (roll < pregbyC)/*      */    type = STATUS_PREGNANT;
-            else if (roll < pregbyP + pregbyC)    type = STATUS_PREGNANT_BY_PLAYER;
-            else/*                          */    type = STATUS_INSEMINATED;
-#endif
-
-
+            type = g_Dice % (pregbyP + pregbyC) < pregbyC ? STATUS_PREGNANT : STATUS_PREGNANT_BY_PLAYER;
         }
 
         if (endpreg)
@@ -508,10 +382,6 @@ void cInventory::Equip(sGirl& girl, const sInventoryItem* item, bool force)
             {
                 pregmsg << "pregnant with your child.";
             }
-            else if (girl.has_status(STATUS_INSEMINATED))
-            {
-                pregmsg << "inseminated.";
-            }
             else
             {
                 pregmsg << "pregnant.";
@@ -520,26 +390,16 @@ void cInventory::Equip(sGirl& girl, const sInventoryItem* item, bool force)
         }
         if (startpreg)
         {
-            int numchildren = 1 + g_Dice % pregbyP;
             if (type == STATUS_PREGNANT_BY_PLAYER)
             {
-                create_pregnancy(girl, numchildren, type, g_Game->player());
+                create_pregnancy(girl, 1 + g_Dice % pregbyP, type, g_Game->player());
                 pregmsg << "\nThe item has gotten her pregnant with your child.";
             }
             else
             {
-                if (type == STATUS_INSEMINATED)
-                {
-                    numchildren = pregbyB;
-                    pregmsg << "\nThe item has gotten her inseminated.";
-                }
-                else
-                {
-                    numchildren = 1 + g_Dice % pregbyC;
-                    pregmsg << "\nThe item has gotten her pregnant.";
-                }
+                pregmsg << "\nThe item has gotten her pregnant.";
                 sCustomer Cust{};
-                create_pregnancy(girl, numchildren, type, Cust);
+                create_pregnancy(girl, 1 + g_Dice % pregbyC, type, Cust);
             }
         }
 
@@ -935,7 +795,7 @@ void CraftingData::from_xml(tinyxml2::XMLElement& element) {
     for(auto job = element.FirstChildElement("Job"); job; job = job->NextSiblingElement("Job")) {
         auto job_name = job->Attribute("Name");
         if(job_name) {
-            m_CraftableBy.insert(get_job_id(job_name));
+            m_CraftableBy.insert(get_job_id(farm_job_successor(job_name)));
         } else {
             g_LogFile.error("items", "No name given for <Job> tag.");
         }

@@ -1,7 +1,8 @@
 <!DOCTYPE Job SYSTEM "job.dtd">
 <Job ShortName="Rancher" Title="Rancher">
     <Description>
-        She will tend to larger animals.
+        She breeds beasts: for the fights of your arena, or for a marketer to sell. They also give a little meat. A shepherd
+        of her shift helps the herd to grow.
     </Description>
 
     <Config DefaultImage="Herd" BaseWages="20">

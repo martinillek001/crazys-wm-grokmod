@@ -10,8 +10,8 @@
       Infinite="false">
    <Effect What="Stat"  Name="Health"                  Amount="-50"    />
    <Effect What="Trait" Name="Not Human"               Amount="0"    />
-   <Crafting CraftPoints="100" ManaCost="30">
-      <Job Name="Make Potions"/>
+   <Crafting CraftPoints="50" ManaCost="30">
+      <Job Name="Brewer"/>
       <Skill Name="Brewing" Minimum="50" />
    </Crafting>
 </Item>

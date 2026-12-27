@@ -49,6 +49,9 @@ public:
     /// What the job gives her: its practice and the traits it may bring (the `<Gains>` of its file).
     const cJobGains& gains() const { return m_Gains; }
 
+    /// Returns a number between 0 and 5 (inclusive) that classifies the given performance, from worst (0) to perfect (5)
+    static int get_performance_class(int performance);
+
 protected:
     void apply_gains(cGirlShift& shift) const;
     /// What she practises in this shift besides the practice of the job's `<Gains>`; the actress practises the
@@ -69,9 +72,6 @@ protected:
     }
 
     bool CheckRefuseWork(cGirlShift& shift) const override;
-
-    /// Returns a number between 0 and 5 (inclusive) that classifies the given performance, from worst (0) to perfect (5)
-    static int get_performance_class(int performance);
 
     template<class T>
     T performance_based_lookup(const cGirlShift& shift, T worst, T bad, T ok, T good, T great, T perfect) const {

@@ -130,10 +130,7 @@ void cJobManager::setup(const std::function<void(std::string)>& callback)
 
     // - Laborers
     JobFilters[JOBFILTER_LABORERS] = sJobFilter{"FarmLaborers", "Laborers", "These are jobs your girls can do at your farm."};
-    register_filter(JOBFILTER_LABORERS, JOB_FARMER, JOB_MILK, {});
-    // - Producers
-    JobFilters[JOBFILTER_PRODUCERS] = sJobFilter{"FarmProducers", "Producers", "These are jobs your girls can do at your farm."};
-    register_filter(JOBFILTER_PRODUCERS, JOB_BUTCHER, JOB_MAKEPOTIONS, {});
+    register_filter(JOBFILTER_LABORERS, JOB_FARMER, JOB_BREWER, {});
 
     // - House
     JobFilters[JOBFILTER_HOUSE] = sJobFilter{"PlayerHouse", "Player House", "These are jobs your girls can do at your house."};
@@ -146,8 +143,8 @@ void cJobManager::setup(const std::function<void(std::string)>& callback)
     JobFilters[JOBFILTER_HOUSETTRAINING] = sJobFilter{"HouseTraining", "Sex Training", "Training the girl in sexual matters."};
 
     // - School (stage 2a: the courtesan school)
-    JobFilters[JOBFILTER_SCHOOL] = sJobFilter{"School", "School", "These are the teachers and the courses of the school: each course teaches two attributes."};
-    register_filter(JOBFILTER_SCHOOL, JOB_HEADMISTRESS, JOB_FITNESS, {JOB_RESTING});
+    JobFilters[JOBFILTER_SCHOOL] = sJobFilter{"School", "School", "These are the teachers and the courses of the school: each course teaches a trade and the two attributes that go with it."};
+    register_filter(JOBFILTER_SCHOOL, JOB_HEADMISTRESS, JOB_COURSE_CRAFTS, {JOB_RESTING});
 
     RegisterCraftingJobs(*this);
     RegisterSpecialJobs(*this);
@@ -205,7 +202,6 @@ bool cJobManager::is_job_Paid_Player(JOBS Job)
         Job ==    JOB_MATRON                ||    // looks after the needs of the girls (only 1 allowed)
         Job ==    JOB_TORTURER            ||    // Tortures the people in the dungeons to help break their will (this is in addition to player torture) (only 1 allowed)
         //Job ==    JOB_EXPLORECATACOMBS    ||    // goes adventuring in the catacombs
-        Job ==    JOB_BEASTCAPTURE        ||    // captures beasts for use (only 2 allowed) (creates beasts resource)
         Job ==    JOB_BEASTCARER            ||    // cares for captured beasts (only 1 allowed) (creates beasts resource and lowers their loss)
 
         // Clinic
@@ -360,10 +356,6 @@ bool cJobManager::HandleSpecialJobs(sGirl& Girl, JOBS JobID, JOBS OldJobID, bool
     {
         if (Girl.m_Building->num_girls_on_job(JOB_HEADGIRL, Day0Night1) > 0)    g_Game->notify("There can be only one Head Girl!", COLOR_WARNING);
         else /*                                 */    Girl.m_NightJob = Girl.m_DayJob = JOB_HEADGIRL;
-    }
-    else if (JobID == JOB_RECRUITER)
-    {
-        Girl.m_NightJob = Girl.m_DayJob = JOB_RECRUITER;
     }
     else if (JobID == JOB_FAKEORGASM)
     {

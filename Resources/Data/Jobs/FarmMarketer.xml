@@ -1,7 +1,8 @@
 <!DOCTYPE Job SYSTEM "job.dtd">
 <Job ShortName="Mrkt" Title="Marketer">
     <Description>
-        She will buy and sell things.
+        She sells what the farm makes, for more than the automatic sale brings. Only she sells the beasts; she keeps enough
+        for your arena, and food for your girls.
     </Description>
 
     <Config BaseWages="20" Phase="Late">

@@ -1,7 +1,8 @@
 <!DOCTYPE Job SYSTEM "job.dtd">
 <Job ShortName="Frmr" Title="Farmer">
     <Description>
-        She will tend to your crops.
+        She grows food. Your girls eat it first, and the rest is sold. With what is left of her shift she bakes cakes,
+        cookies and scones.
     </Description>
 
     <Config DefaultImage="Farm" BaseWages="20">
@@ -92,6 +93,13 @@
         </Message>
         <Message Name="refuse">
             <Text>${name} refused to work during the ${shift} shift.</Text>
+        </Message>
+
+        <Message Name="repair">
+            <Text>She spent some of her time mending the tools of the farm.</Text>
+        </Message>
+        <Message Name="produce">
+            <Text>In the evening ${name} fired up the oven and baked:</Text>
         </Message>
 
         <Message Name="work.perfect">

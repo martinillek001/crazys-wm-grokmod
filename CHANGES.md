@@ -1,4 +1,60 @@
 # After Velvet Crown 1.5 alpha
+## The buildings, fourth stage: the rebuild
+* **The farm has seven jobs instead of seventeen**, and a farm hand who cleans. The farmer also bakes, the shepherd milks,
+  butchers and looks after the animals, the gardener finds the herbs, the brewer makes the potions, and the rancher breeds
+  the beasts for the arena and the marketer. A shepherd takes care of the herds of two ranchers in her shift, and each of
+  them breeds one beast more. Gone are the vet, the researcher, the catacombs rancher, the beast capture, the milker and
+  the girls who were milked, the butcher, the baker and the potion maker. No job that makes something loses money any more
+  with average girls (`cFarm.h`, `farm_job_successor`).
+* **The school teaches trades.** Four courses: service, medicine, the stage and the crafts. A lesson gives 4 or 5 points
+  of the trade and 2 or 3 of each of the two attributes that go with it, half of it above 70, up to what the teacher knows
+  or up to 60 with a tutor. A nurse from the slave market is ready after about a month, a girl knows all a tutor teaches
+  after two (`cSchool.h`).
+* **The recruiter stands at the city gate.** You send her from the card of the city gate on the town map: one free girl of
+  yours, from any building. The list says how often each of them would bring a girl. She keeps her room and her place in
+  the auto rest (`Recruiting.h`).
+* **Feasts for the nobility in your house.** Three hostesses in each shift and the cook prepare a feast for four weeks, then
+  you give it for 500 gold. A feast of grade B wins 6 points of favour with the nobility, one of grade E costs 2. A good one
+  pleases your patrons, and a new one may come at once. Without hostesses there are no feasts. The card and the page of the
+  house say when the next one is and how good it promises to be (`Feasts.h`).
+* **No girl gets pregnant by a beast.** Neither the arena, the catacombs, the farm nor the brothel can do it, and no item.
+  The three settings for it are gone, the Artificial Insemination Kit makes an ordinary pregnancy, and the Chalice of
+  Bestial Purge is gone. A girl who carries a beast's young in an older save is not pregnant any more.
+* **Older saves** get the new jobs when they load, and a note says who has one. The first recruiter goes to the gate; any
+  others get free time (save format 14).
+
+Gold a week per farm with four average girls, or four excellent ones, the mean of 8 games of 26 weeks before and 24 now:
+
+| job | before | now |
+|---|---|---|
+| farmer | -200 / 316 | 14 / 1 207 |
+| baker, now the farmer | 642 / 1 381 | |
+| gardener | 314 / 837 | 275 / 835 |
+| shepherd | -203 / -59 | 61 / 1 400 |
+| butcher, now the shepherd | -108 / 860 | |
+| brewer | 888 / 2 284 | 691 / 1 791 |
+| potion maker, now the brewer | 91 / 947 | |
+| two ranchers, a shepherd and a marketer | 211 / 1 732 | 338 / 1 881 |
+
+Whole games, 30 weeks: seven buildings with 39 average girls make 4 134 gold a week (4 196 before), with excellent ones
+15 843 (15 838). A farm that mostly grows food makes 184 instead of -142, and 2 809 instead of 1 576; a farm of brewers
+alone makes less (1 254 instead of 1 473, and 2 420 instead of 3 026), because the potions share their brewers now.
+
+The school pays where the trade decides: a workshop of eight girls from the slave market makes 99 to 102 thousand gold in
+its first year with a school and 94 without. It does not pay for whores, whose trade it does not teach: a brothel that sends
+its whores there makes 47 thousand instead of 81. Work teaches a trade too, about 3 points a week.
+
+A year of feasts costs about 360 gold a week with average girls and 250 with excellent ones, wages and the feast itself
+included, and brings the nobility from 2 to 21 or to 40. With hostesses in one shift only, average girls cost you favour.
+
+Small repairs:
+* The Incense of Serenity (L) asked for 1 550 points of work and nobody could ever make it. It asks for 75.
+* The traits that should make a better or worse recruiter were written down but never used. They count now, and she no
+  longer learns the skill Lesbian at her post. Two of her reports had a stray quotation mark.
+* A shepherd or rancher killed by an accident was reported as killed while milking.
+* The need of a farm says when nobody buys its beasts: without a marketer and an arena they only pile up.
+* Three tests depended on random numbers that this stage moved; they try more girls or make sure of what they need.
+
 ## The buildings, third stage: what ties them together
 * **The girls eat.** Each girl eats 80 units of food a week, from your store if a farm fills it, otherwise bought for
   10 gold and paid by her building. Food counts for the farm at what it saves you. The marketer and the automatic sale

@@ -33,5 +33,10 @@ struct sFarm : public cBuilding
     void auto_assign_job(sGirl& target, std::stringstream& message, bool is_night) override;
 };
 
+namespace farm {
+    constexpr int HERDS_PER_SHEPHERD = 2;       ///< a shepherd looks after the herds of this many ranchers in her shift
+    constexpr int CARED_BEASTS = 1;             ///< ... and each of these ranchers breeds this many beasts more
+    constexpr double MILK_AND_MEAT = 3.0;       ///< a shepherd's food, times her performance
+}
 
 #endif  /* __CFARM_H */

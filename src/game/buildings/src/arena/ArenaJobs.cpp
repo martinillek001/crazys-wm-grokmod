@@ -253,9 +253,6 @@ void FightBeasts::JobProcessing(sGirl& girl, cGirlShift& shift) const {
             girl.lust_release_spent();
             girl.beastiality(2);
             shift.set_image(EImageBaseType::RAPE_BEAST);
-            if (!girl.calc_insemination(cGirls::GetBeast(), 1.0)) {
-                g_Game->push_message(girl.FullName() + " has gotten inseminated", 0);
-            }
         } else {
             ss << " So you send your men in to cage the beast before it can harm her further.";
             girl.fame(-1);

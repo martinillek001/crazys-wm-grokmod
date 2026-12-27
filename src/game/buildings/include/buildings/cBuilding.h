@@ -294,8 +294,9 @@ public:
     virtual bool handle_back_to_work(sGirl& girl, std::stringstream& ss, bool is_night)
     { return false; }
 
-    /// Whether a girl in this building can work this job: by default the jobs from m_FirstJob to m_LastJob.
-    virtual bool offers_job(JOBS job) const { return job >= m_FirstJob && job <= m_LastJob; }
+    /// Whether a girl in this building can work this job: by default the jobs from m_FirstJob to m_LastJob. The recruiter
+    /// at the city gate can live in any building.
+    virtual bool offers_job(JOBS job) const { return (job >= m_FirstJob && job <= m_LastJob) || job == JOB_RECRUITER; }
 
     /// How the girls on a job bring customers to the building (stage 2a of the rebuild): each girl brings PerGirl
     /// customers a night shift and three quarters of that by day. On a Diminishing job the second girl brings half

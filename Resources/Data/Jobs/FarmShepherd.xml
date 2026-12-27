@@ -1,10 +1,11 @@
 <!DOCTYPE Job SYSTEM "job.dtd">
 <Job ShortName="SHrd" Title="Shepherd">
     <Description>
-        She will tend to food animals.
+        She keeps the animals of the farm for milk and meat, and makes a few good things of it. She also looks after the
+        beasts: two ranchers of her shift breed one beast more each.
     </Description>
 
-    <Config DefaultImage="Herd" BaseWages="20">
+    <Config DefaultImage="Herd" BaseWages="20" Phase="Produce">
         <Enjoyment PrimaryAction="Farming" />
         <Willingness Level="0"/>
     </Config>
@@ -80,29 +81,35 @@
 
     <Messages>
         <Message Name="work">
-            <Text>${name} worked as a shepherd in the farm.</Text>
+            <Text>${name} looked after the animals of the farm.</Text>
         </Message>
         <Message Name="refuse">
             <Text>${name} refused to work during the ${shift} shift.</Text>
         </Message>
+        <Message Name="repair">
+            <Text>She spent some of her time mending the fences and the milk pails.</Text>
+        </Message>
+        <Message Name="produce">
+            <Text>From the best cuts ${name} made:</Text>
+        </Message>
 
         <Message Name="work.perfect">
-            <Text>The animals come to ${name} when they are ready for market.</Text>
+            <Text>The animals trust ${name} completely. She sees that one of them is ill before it knows itself.</Text>
         </Message>
         <Message Name="work.great">
-            <Text>${name} seems to know just when to choose the best animals to send to market.</Text>
+            <Text>${name} knows every animal by name, and what each of them needs.</Text>
         </Message>
         <Message Name="work.good">
-            <Text>${name} has little trouble finding animals to send to market.</Text>
+            <Text>${name} milks quickly, and has a good eye for an animal that is ready for the butcher.</Text>
         </Message>
         <Message Name="work.ok">
-            <Text>${name} usually sends the right animals to market.</Text>
+            <Text>${name} does what has to be done, and the animals put up with her.</Text>
         </Message>
         <Message Name="work.bad">
-            <Text>${name} doesn't know what animals to send to the market so she just guesses.</Text>
+            <Text>${name} doesn't know which animals are ready for the butcher, so she just guesses.</Text>
         </Message>
         <Message Name="work.worst">
-            <Text>${name} has no idea what she is doing.</Text>
+            <Text>${name} has no idea what she is doing, and the cows know it.</Text>
         </Message>
     </Messages>
 </Job>

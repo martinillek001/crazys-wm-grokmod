@@ -16,7 +16,7 @@
    <Effect What="Stat"  Name="Tiredness"  Amount="-5"    Chance="50" />
 
    <Crafting CraftPoints="30" ManaCost="10" Weight="2">
-      <Job Name="Baker"/>
+      <Job Name="Farmer"/>
       <Skill Name="Cooking" Minimum="20" />
       <Skill Name="Magic" Minimum="40" />
    </Crafting>

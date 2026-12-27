@@ -12,7 +12,7 @@
    <Effect What="Stat"  Name="Happiness"               Amount="10"    />
    <Effect What="Stat"  Name="Charisma"                Amount="1"    />
    <Crafting CraftPoints="15" ManaCost="0" Weight="10">
-      <Job Name="Baker"/>
+      <Job Name="Farmer"/>
       <Skill Name="Cooking" Minimum="20" />
    </Crafting>
 </Item>

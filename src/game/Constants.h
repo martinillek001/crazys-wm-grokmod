@@ -148,7 +148,7 @@ enum STATUS{
     STATUS_PREGNANT                    ,    //
     STATUS_PREGNANT_BY_PLAYER        ,    //
     STATUS_SLAVE                    ,    //
-    STATUS_INSEMINATED                ,    //
+    STATUS_INSEMINATED                ,    // no longer used (a girl pregnant by a beast), kept for the saves
     STATUS_CONTROLLED                ,    //
     STATUS_CATACOMBS                ,    //
     STATUS_ARENA                    ,    //
@@ -180,7 +180,6 @@ enum EJobFilter {
   JOBFILTER_CLINICSTAFF,
   JOBFILTER_FARMSTAFF,
   JOBFILTER_LABORERS,
-  JOBFILTER_PRODUCERS,
   JOBFILTER_HOUSE,
   JOBFILTER_HOUSETTRAINING,
   JOBFILTER_SCHOOL,               // stage 2a: the courtesan school
@@ -289,33 +288,22 @@ enum JOBS {
     // Job Clinic - Drug lab
     //JOB_DRUGDEALER,    
 
-    // `J` Job Farm - Staff
-    JOB_FARMMANGER,            //matron of farm
-    JOB_VETERINARIAN,        //tends to the animals to keep them from dying - full time
-    JOB_MARKETER,            // buys and sells food - full time
-    JOB_RESEARCH,            // potions - unlock various types of potions and garden qualities - full time
-    JOB_FARMHAND,            //cleaning of the farm
-    // `J` Job Farm - Laborers
-    JOB_FARMER,                //tends crops
-    JOB_GARDENER,            // produces herbs and potion ingredients
-    JOB_SHEPHERD,            //tends food animals - 100% food
-    JOB_RANCHER,            // tends animals for food or beast - % food/beast based on skills
-    JOB_CATACOMBRANCHER,    //tends strange beasts - 100% beast - dangerous
-    JOB_BEASTCAPTURE,        //
-    JOB_MILKER,                // produces milk from animals/beasts/girls - if food animals < beasts - can be dangerous
-    JOB_MILK,                //milker not required but increases yield
-    // `J` Job Farm - Producers
-    JOB_BUTCHER,            // produces food from animals
-    JOB_BAKER,                // produces food from crops
-    JOB_BREWER,                // Produces beers and wines
-    // (the tailor and the craftswoman moved to the workshop in stage 2a)
-    JOB_MAKEPOTIONS,        // create potions with items gained from the garden
+    // Job Farm (the rebuild of December 2026: seven jobs and the cleaning instead of seventeen; the baker's things are made
+    // by the farmer, the butcher's by the shepherd, the potions by the brewer)
+    JOB_FARMMANGER,         // matron of the farm
+    JOB_MARKETER,           // sells what the farm makes
+    JOB_FARMHAND,           // cleans the farm
+    JOB_FARMER,             // grows food for your girls, and bakes
+    JOB_GARDENER,           // produces herbs
+    JOB_SHEPHERD,           // meat and milk; she looks after the animals, so the ranchers' herds grow faster
+    JOB_RANCHER,            // breeds beasts
+    JOB_BREWER,             // beers, wines and potions
 
     // `J` Job House - General
     JOB_HEADGIRL,            //
-    JOB_RECRUITER,            //
     JOB_PERSONALBEDWARMER,    //
     JOB_HOUSECOOK,            // cooks for the harem, (helps keep them happy, and increase job performance)
+    JOB_HOSTESS,              // prepares the feasts for the nobility, see Feasts.h
     //JOB_HOUSEDATE,
     //JOB_HOUSEVAC,
     JOB_CLEANHOUSE,            //
@@ -331,13 +319,13 @@ enum JOBS {
     JOB_HOUSEPET,            //        
     //JOB_PONYGIRL,            //        
 
-    // Job School (stage 2a): the courses teach the attributes no work trains
+    // Job School (stage 2a): each course teaches a trade and the two attributes that go with it
     JOB_HEADMISTRESS,       // matron of the school
     JOB_TEACHER,            // teaches up to 4 students, up to her own value
-    JOB_ETIQUETTE,          // course: refinement, charisma
-    JOB_RHETORIC,           // course: intelligence, confidence
-    JOB_DANCE,              // course: agility, beauty
-    JOB_FITNESS,            // course: constitution, strength
+    JOB_COURSE_SERVICE,     // service; refinement, charisma
+    JOB_COURSE_MEDICINE,    // medicine; intelligence, confidence
+    JOB_COURSE_STAGE,       // performance; agility, beauty
+    JOB_COURSE_CRAFTS,      // crafting; constitution, strength
 
     // Job Workshop (stage 2a): the crafts of the arena and the farm
     JOB_WORKSHOPMASTER,     // matron of the workshop
@@ -352,6 +340,7 @@ enum JOBS {
 
     // - extra unassignable
     JOB_PATRONMISTRESS,       // stage 3b: the girl of a noble patron; only a patron's offer gives this job
+    JOB_RECRUITER,            // stands at the city gate, from any building; sent from the town map, see Recruiting.h
     JOB_INDUNGEON,            //
     JOB_RUNAWAY,            //
 
@@ -401,6 +390,9 @@ const unsigned int JOB_TRAIN            = ;    // not added yet    // trains the
 const std::array<const char*, NUM_JOBS>& get_job_names();
 const char* get_job_name(JOBS job);
 JOBS get_job_id(const std::string& name);
+/// The name of the job that took over the work of a farm job that is gone ("Baker" -> "Farmer"), for old saves and for
+/// the item files of others; any other name as it is.
+std::string farm_job_successor(const std::string& name);
 
 
 

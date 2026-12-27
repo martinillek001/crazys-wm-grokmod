@@ -13,8 +13,8 @@
    <Effect What="Stat"  Name="PCLove"                  Amount="-75"    />
    <Effect What="Stat"  Name="PCFear"                  Amount="25"    />
    <Effect What="Trait" Name="Your Daughter"           Amount="0"    />
-   <Crafting CraftPoints="100" ManaCost="30">
-      <Job Name="Make Potions"/>
+   <Crafting CraftPoints="50" ManaCost="30">
+      <Job Name="Brewer"/>
       <Skill Name="Brewing" Minimum="50" />
    </Crafting>
 </Item>

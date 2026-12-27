@@ -536,8 +536,6 @@ namespace traits {
     /// Her breasts produce a smaller amount of milk than usual.
     constexpr const char* SCARCE_LACTATION = "Scarce Lactation";
 
-    /// This girl looks very young and is sexually flirtatious.
-
     /// This woman has had children before.
     constexpr const char* MILF = "MILF";
 
@@ -883,8 +881,6 @@ namespace traits {
         constexpr const char* FEAR_BONUS = "fear-bonus";
         constexpr const char* FERTILITY = "fertility";
         constexpr const char* FIGHT_BACK_CHANCE = "fight-back-chance";
-        constexpr const char* INSEMINATED_ABORT_HAPPY = "inseminated.abort.happy";
-        constexpr const char* INSEMINATED_ABORT_LOVE = "inseminated.abort.love";
         constexpr const char* PRACTICE_ANAL = "practice:Anal";
         constexpr const char* PRACTICE_BDSM = "practice:BDSM";
         constexpr const char* PRACTICE_BEASTIALITY = "practice:Beastiality";

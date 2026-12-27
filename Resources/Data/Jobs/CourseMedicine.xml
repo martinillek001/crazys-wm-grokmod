@@ -1,13 +1,15 @@
 <!DOCTYPE Job SYSTEM "job.dtd">
-<Job ShortName="Fitn" Title="Fitness">
+<Job ShortName="MedC" Title="Medicine Course">
     <Description>
-        She will learn fitness (Constitution and Strength), 2 to 4 points a week, half of it above 70. A teacher teaches her up to her own
-        value; without a teacher the school hires a tutor for 25 gold a shift, who teaches up to 60. She does not work
-        while she learns.
+        She learns medicine (Medicine), and to think and to speak calmly at a sickbed (Intelligence,
+        Confidence). A nurse needs 25 Medicine, a doctor 50 Medicine and 50 Intelligence. A lesson a shift: 8 to
+        10 points of the trade a week and 4 to 6 of each attribute, half of it above 70. A teacher teaches her
+        up to her own values; without one the school hires a tutor for 25 gold a shift, who teaches up to 60.
+        She does not work while she learns.
     </Description>
 
     <Config DefaultImage="Teacher" BaseWages="0">
-        <Enjoyment PrimaryAction="Physical" BaseEnjoyment="0"/>
+        <Enjoyment PrimaryAction="Mental" BaseEnjoyment="0"/>
         <Willingness Level="0"/>
     </Config>
 
@@ -32,8 +34,9 @@
             <Text>The tutor has nothing more to teach ${name} in this course; she would need a better teacher.</Text>
         </Message>
         <Message Name="lesson">
-            <Text>${teacher} had ${name} run, lift and stretch until she could barely stand (${stat}).</Text>
-            <Text>${name} swam laps and climbed ropes all lesson long (${stat}).</Text>
+            <Text>${teacher} had ${name} read about fevers and herbs, then find the right one for a case in front of the class.</Text>
+            <Text>${name} bandaged ${teacher} from head to toe, and learned to tell a worried patient the truth with a calm voice.</Text>
+            <Text>${name} learned to clean and to stitch a wound on a piece of pork, and ${teacher} asked her the reason of every step.</Text>
         </Message>
         <Message Name="excels">
             <Text>${name} excelled in the lesson; ${teacher} was delighted with her.</Text>

@@ -96,11 +96,11 @@ namespace {
         return nullptr;
     }
 
-    /// A girl of about `performance` for whom `wanted` holds: her price and her traits are her own, so it takes a try
-    /// or two.
+    /// A girl of about `performance` for whom `wanted` holds: her price and her traits are her own, so it takes some
+    /// tries.
     template<class F>
     std::shared_ptr<sGirl> girl_where(double performance, F wanted) {
-        for (int tries = 0; tries < 30; ++tries) {
+        for (int tries = 0; tries < 200; ++tries) {
             auto girl = girl_of(performance);
             if (wanted(*girl)) return girl;
         }

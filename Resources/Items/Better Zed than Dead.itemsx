@@ -4,7 +4,6 @@
     Desc="Zed is only a doctor in the loosest sense of the word, but if you're gonna die anyway, he might be able to do something... (Health +100, chance for side effects)" 
     Type="Food" Badness="100" Special="None" Cost="2800" Rarity="Shop05" Infinite="false">
 
-        <Effect What="GirlStatus" Name="Inseminated" Amount="0" />
         <Effect What="GirlStatus" Name="Pregnant By Player" Amount="0" />
         <Effect What="GirlStatus" Name="Pregnant" Amount="0" />
 
@@ -35,8 +34,8 @@
         <Effect What="Trait" Name="Dry Milk" Amount="1" Chance="50"/>
         <Effect What="Trait" Name="Malformed" Amount="1" Chance="50"/>
 
-        <Crafting CraftPoints="200" ManaCost="20">
-            <Job Name="Make Potions"/>
+        <Crafting CraftPoints="100" ManaCost="20">
+            <Job Name="Brewer"/>
             <Skill Name="Brewing" Minimum="40" />
         </Crafting>
     </Item>

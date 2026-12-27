@@ -11,8 +11,8 @@
       GirlBuyChance="0">
    <Effect What="Stat"  Name="Charisma"                Amount="-10"    />
    <Effect What="Trait" Name="Syphilis"                Amount="0"    />
-   <Crafting CraftPoints="200" ManaCost="0" Weight="2">
-      <Job Name="Make Potions"/>
+   <Crafting CraftPoints="100" ManaCost="0" Weight="2">
+      <Job Name="Brewer"/>
       <Skill Name="Medicine" Minimum="80" />
    </Crafting>
 </Item>

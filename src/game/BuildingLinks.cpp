@@ -17,6 +17,7 @@
 #include <algorithm>
 #include <cmath>
 #include "Factions.h"
+#include "Feasts.h"
 #include "IGame.h"
 #include "Kitchen.h"
 #include "Outfits.h"
@@ -122,10 +123,10 @@ namespace {
 
     std::string school(const cBuilding& building) {
         int students = 0;
-        for (JOBS course : {JOB_ETIQUETTE, JOB_RHETORIC, JOB_DANCE, JOB_FITNESS}) students += workers(building, course);
+        for (JOBS course : {JOB_COURSE_SERVICE, JOB_COURSE_MEDICINE, JOB_COURSE_STAGE, JOB_COURSE_CRAFTS}) students += workers(building, course);
         if (students == 0) return "";
-        return count(students, "girl", "girls") + " in its courses. Etiquette pays with rich guests, fitness lets a girl "
-               "stand two shifts.";
+        return count(students, "girl", "girls") + " in its courses. A trade takes about two months: a nurse for your clinic, "
+               "an actress, a waitress or a smith.";
     }
 }
 
@@ -135,16 +136,16 @@ const sOutline& outline(BuildingType type) {
     static const sOutline casino{"Every other rich guest who wins goes on to your brothel. Women in debt sell themselves to you.",
                                  "Dealers first, then barmaids, waitresses, singers and strippers.", 900, 2300};
     static const sOutline farm{"Food for your girls, who eat for 10 gold a week each. Beasts for the arena, drinks for the bars.",
-                               "Brewers earn the most, farmers feed your girls, a rancher breeds beasts.", 1700, 3200};
+                               "Brewers first. Farmers and shepherds feed your girls, a rancher breeds beasts for a marketer to sell.", 1300, 3200};
     static const sOutline arena{"Girls on patrol win over the city guard and calm the suspicion. Fights win you girls.",
                                 "Fighters with a combat of 60 or more, for one shift each. Weaker ones may die.", 2200, 6400};
     static const sOutline theatre{"The favour of the nobility: rich guests for your brothels, and patrons for your girls.",
                                   "A director, four actresses, a girl each for the lights, the sets and the streets.", 200, 900};
     static const sOutline clinic{"It cares for the tired and the hurt in all your buildings, cures diseases and does surgery.",
                                  "A nurse and a doctor. The doctor can be one of the town, for 200 gold a week.", -200, -100};
-    static const sOutline house{"New girls learn to trust you here before they work elsewhere.",
-                                "A head girl, a recruiter, and the girls you train.", 0, 0};
-    static const sOutline school{"Better girls for every building: manners, speech, dance and fitness.",
+    static const sOutline house{"New girls learn to trust you here. Its feasts win over the nobility and bring patrons for your girls.",
+                                "The girls you train, a head girl, and three hostesses and a cook for a feast every four weeks.", -500, -300};
+    static const sOutline school{"Girls with a trade for every building: nurses, actresses, waitresses and smiths, with better attributes too.",
                                  "Students, and a teacher for every four of them.", -600, -300};
     static const sOutline workshop{"Costumes for the theatre, gowns for a townhouse or a salon, armor for the arena. Who wears "
                                    "them earns 10 % more.",
@@ -188,6 +189,7 @@ std::string last_week(const cBuilding& building) {
         case BuildingType::THEATRE:  text = theatre(building); break;
         case BuildingType::ARENA:    text = arena(building); break;
         case BuildingType::SCHOOL:   text = school(building); break;
+        case BuildingType::HOUSE:    text = feasts::text(building); break;
         default: break;
     }
     return text.empty() ? outline(building.type()).Gives : text;

@@ -1,13 +1,14 @@
 <!DOCTYPE Job SYSTEM "job.dtd">
-<Job ShortName="Rhet" Title="Rhetoric">
+<Job ShortName="CrfC" Title="Crafts Course">
     <Description>
-        She will learn rhetoric and letters (Intelligence and Confidence), 2 to 4 points a week, half of it above 70. A teacher teaches her up to her own
-        value; without a teacher the school hires a tutor for 25 gold a shift, who teaches up to 60. She does not work
-        while she learns.
+        She learns to work with her hands (Crafting), which also makes her strong (Constitution, Strength), for
+        the workshop. A lesson a shift: 8 to 10 points of the trade a week and 4 to 6 of each attribute, half of
+        it above 70. A teacher teaches her up to her own values; without one the school hires a tutor for 25
+        gold a shift, who teaches up to 60. She does not work while she learns.
     </Description>
 
     <Config DefaultImage="Teacher" BaseWages="0">
-        <Enjoyment PrimaryAction="Mental" BaseEnjoyment="0"/>
+        <Enjoyment PrimaryAction="Physical" BaseEnjoyment="0"/>
         <Willingness Level="0"/>
     </Config>
 
@@ -32,8 +33,9 @@
             <Text>The tutor has nothing more to teach ${name} in this course; she would need a better teacher.</Text>
         </Message>
         <Message Name="lesson">
-            <Text>${teacher} had ${name} read, then argue a case in front of the class (${stat}).</Text>
-            <Text>${name} learned to hold a room with her voice and to answer any question with grace (${stat}).</Text>
+            <Text>${teacher} had ${name} hammer, saw and lift until she could barely stand.</Text>
+            <Text>${name} cut and sewed a pair of gloves under the eyes of ${teacher}, then carried the timber for the next lesson.</Text>
+            <Text>${name} learned to read a drawing and to keep a fire at the right heat, and ${teacher} let her swing the big hammer.</Text>
         </Message>
         <Message Name="excels">
             <Text>${name} excelled in the lesson; ${teacher} was delighted with her.</Text>

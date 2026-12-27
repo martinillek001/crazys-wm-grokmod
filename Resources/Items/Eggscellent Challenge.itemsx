@@ -13,7 +13,7 @@
    <Effect What="Stat"  Name="Tiredness"               Amount="-10"    />
    <Effect What="Stat"  Name="Constitution"            Amount="2"    />
    <Crafting CraftPoints="25" ManaCost="0" Weight="4">
-      <Job Name="Baker"/>
+      <Job Name="Farmer"/>
       <Skill Name="Cooking" Minimum="30" />
    </Crafting>
 </Item>

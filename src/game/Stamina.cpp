@@ -61,7 +61,6 @@ double estimate(const sGirl& girl, JOBS job) {
         case JOB_FIGHTBEASTS:
         case JOB_FARMER:         return by_skill(girl, job, 10);
         case JOB_MAKEITEM:       return by_skill(girl, job, 17);
-        case JOB_BEASTCAPTURE:
         case JOB_EXPLORECATACOMBS: return 25;
         case JOB_SECURITY:       return 3;
         default:                 return 0;

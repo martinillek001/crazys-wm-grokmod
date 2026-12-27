@@ -380,6 +380,7 @@ TEST_CASE("poaching: a rival hurt by the player's raids on its girls takes one o
     auto taken = rivals().girl_captured(rival, girl);
     REQUIRE(taken);
     sGirl& slave = player_girl(game, true, 50);
+    make_earner(slave, rival.m_Class);      // it would sell a girl who earns it nothing in the same week
     const std::uint64_t id = slave.GetID();
 
     SUBCASE("no guard: they take her") {

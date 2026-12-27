@@ -9,8 +9,8 @@
       Rarity="Shop50"
       Infinite="false">
    <Effect What="Stat"  Name="Mana"                    Amount="25"    />
-   <Crafting CraftPoints="50" ManaCost="5" Weight="2">
-      <Job Name="Make Potions"/>
+   <Crafting CraftPoints="25" ManaCost="5" Weight="2">
+      <Job Name="Brewer"/>
       <Skill Name="Magic" Minimum="50" />
       <Skill Name="Brewing" Minimum="50" />
    </Crafting>

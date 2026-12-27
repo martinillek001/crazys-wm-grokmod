@@ -261,7 +261,7 @@ TEST_CASE("rival girls' work: the girls of a rival work in its week, and the one
     });
     for (int week = 0; week < 12; ++week) rivals_week();
 
-    // the girls of the start who are still there (its gangs bring new ones, and it may sell one)
+    // the girls of the start who are still there (its gangs bring new ones, and it sells some)
     int stayed = 0, earned = 0, earns = 0;
     double performance = 0, now = 0;
     rival.m_Girls.visit([&](const sGirl& girl) {
@@ -278,7 +278,7 @@ TEST_CASE("rival girls' work: the girls of a rival work in its week, and the one
         now += rival_girls::performance(girl);
         earns += rival_girls::weekly_income(girl, rival.m_Class);
     });
-    REQUIRE(stayed >= 8);
+    REQUIRE(stayed >= 5);
     // better girls, who earn the rival more
     CHECK(now / stayed >= performance / stayed + 5);
     CHECK(earns > earned);

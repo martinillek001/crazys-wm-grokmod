@@ -158,12 +158,12 @@ the other shift free.
    * [x] Orders for the workshop; beasts in the shop for 120, at most five a week
    * [x] Show whether a girl can stand two shifts, so that the player can choose
 4. Rebuild
-   * [ ] The farm: about 7 jobs instead of 17. The butcher, the baker and the milker promise crops and animals of your own,
+   * [x] The farm: about 7 jobs instead of 17. The butcher, the baker and the milker promise crops and animals of your own,
      and the vet heals nothing
-   * [ ] The school teaches trades (service, performance, medicine, crafting) and keeps the attributes, perhaps within
+   * [x] The school teaches trades (service, performance, medicine, crafting) and keeps the attributes, perhaps within
      other courses
-   * [ ] The house of the player: the start stays there, the recruiter moves to the city gate, feasts for patrons
-   * [ ] A girl cannot get pregnant by a beast (Martin, 27 December): the fights of the arena, the catacombs, the beast
+   * [x] The house of the player: the start stays there, the recruiter moves to the city gate, feasts for patrons
+   * [x] A girl cannot get pregnant by a beast (Martin, 27 December): the fights of the arena, the catacombs, the beast
      capture, the farm and the brothel, and the items that do it
 
 ## Scripting

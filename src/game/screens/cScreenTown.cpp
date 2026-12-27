@@ -44,6 +44,8 @@
 #include "Church.h"
 #include "Takeover.h"
 #include "RivalGirls.h"
+#include "Recruiting.h"
+#include "Stamina.h"
 #include "cScreenRivalGirls.h"
 #include "TownLots.h"
 #include "BuildingLinks.h"
@@ -116,7 +118,8 @@ namespace {
         ACT_DONATE_50, ACT_DONATE_200, ACT_DONATE_500, ACT_PAPERS,
         ACT_WAR, ACT_BUYOUT, ACT_GUARD_BRIBE, ACT_STOP_GUARD_BRIBE, ACT_EXTORT_HERE,
         ACT_BUY_BEAST, ACT_BUY_BEASTS,
-        ACT_RANSOM, ACT_ACCEPT_TRUCE, ACT_GIFT, ACT_TRIBUTARY, ACT_ALLIANCE, ACT_RIVAL_GIRLS
+        ACT_RANSOM, ACT_ACCEPT_TRUCE, ACT_GIFT, ACT_TRIBUTARY, ACT_ALLIANCE, ACT_RIVAL_GIRLS,
+        ACT_SEND_RECRUITER, ACT_CALL_RECRUITER
     };
 
     /// Stage 2c: the slaves the moneylender takes against the debt (the ones who live in a building), dearest first.
@@ -143,6 +146,12 @@ namespace {
             if (g_Game->moneylender().can_take(*building)) taken.push_back(building.get());
         }
         return taken;
+    }
+
+    /// "20% a week": how often a recruiter at the city gate brings a girl.
+    std::string recruiter_chance(const sGirl& girl)
+    {
+        return std::to_string(recruiting::week_chance(girl)) + "% a week";
     }
 
     /// The slot in brothel_data of a lot where the town sells a building, -1 for the others.
@@ -197,10 +206,10 @@ namespace {
             case BuildingType::CLINIC:  return {"Clinic", "b-clinic", "clinic",
                 "Doctors and nurses treat your girls here, and surgeons can change their bodies."};
             case BuildingType::HOUSE:   return {"House", "b-house", "house",
-                "Your home. Girls here keep house, recruit and train for you, and serve you personally."};
+                "Your home. Girls keep house here, get used to you and your trade, and prepare feasts for the nobility."};
             case BuildingType::SCHOOL:  return {"Courtesan School", "b-school", "school",
-                "Girls learn manners, speech, dance and fitness here. A teacher takes four students; without "
-                "one, a tutor comes for a fee."};
+                "Girls learn a trade here: service, medicine, the stage or the crafts, and two attributes with it. A "
+                "teacher takes four students; without one, a tutor comes for a fee."};
             case BuildingType::WORKSHOP: return {"Workshop", "b-workshop", "workshop",
                 "Girls make weapons, shoes, jewellery, clothes and other goods here, and sellers sell them."};
         }
@@ -806,7 +815,8 @@ sTownLotInfo cScreenTown::building_info(const sTownLot& lot) const
              "Make free prisoners an offer, buy slaves nobody owns and get your own people out. The captain of the guard sits here too: "
              "a bribe each week wins the guard over and makes the raids rarer."},
             {"city_gate", "City Gate", "b-gate", "city_gate", "Walk around town",
-             "Walk around town once a week. You may meet a girl who wants to work for you."},
+             "Women who look for work come to town here. Walk around town once a week, and send one of your free girls to "
+             "talk to them: a recruiter stands here day and night."},
             {"temple", "Temple", "b-temple", "temple", "Give 50",
              "The priests judge everyone in town by their deeds and preach against the worst: their guests stay away. "
              "A gift to the temple wins the church over, once a week."},
@@ -963,6 +973,16 @@ sTownLotInfo cScreenTown::building_info(const sTownLot& lot) const
             info.status = can_walk ? "You can walk this week" : "Already walked this week";
             if (can_walk) info.badges.push_back(ETownBadge::WALK);
             info.actions.push_back(action(ACT_WALK, place.action, "Enter", SDLK_1, can_walk));
+            // the recruiter: one of the player's girls, from any building
+            const auto recruiter = recruiting::recruiter();
+            add_fact("Recruiter", recruiter ? recruiter->FullName() : "None");
+            if (recruiter) {
+                if (recruiter->m_Building) add_fact("Lives in", recruiter->m_Building->name());
+                add_fact("Brings you a girl", recruiter_chance(*recruiter));
+            }
+            info.actions.push_back(action(ACT_SEND_RECRUITER, recruiter ? "Send another\u2026" : "Send a recruiter\u2026", "2", SDLK_2,
+                                          !recruiting::candidates().empty()));
+            if (recruiter) info.actions.push_back(action(ACT_CALL_RECRUITER, "Call her back", "3", SDLK_3));
         } else {
             info.actions.push_back(action(ACT_OPEN, place.action, "Enter", SDLK_1));
             if (lot.name == "shop") {
@@ -1149,6 +1169,16 @@ void cScreenTown::on_lot_action(const sTownLot& lot, int act)
         case ACT_GIVE_SLAVES:
             give_slaves();
             return;
+        case ACT_SEND_RECRUITER:
+            send_recruiter();
+            return;
+        case ACT_CALL_RECRUITER:
+            if (const auto girl = recruiting::recruiter()) {
+                recruiting::call_back();
+                push_notice(girl->FullName() + " comes back from the gate. She has no job now.", COLOR_NEUTRAL);
+            }
+            m_Map->Refresh();
+            return;
         case ACT_GIVE_BUILDING:
             give_building();
             return;
@@ -1321,6 +1351,32 @@ void cScreenTown::give_slaves()
             else text += ", and you owe him nothing now.";
             push_notice(text, COLOR_NEUTRAL);
         }
+        m_Map->Refresh();
+    });
+}
+
+void cScreenTown::send_recruiter()
+{
+    auto girls = recruiting::candidates();
+    if (girls.empty()) return;
+    // the best ones first; a long list would not fit the window
+    if (girls.size() > 10) girls.resize(10);
+    std::vector<std::string> options;
+    std::vector<std::uint64_t> ids;
+    for (const auto& girl : girls) {
+        options.push_back(girl->FullName() + ": " + recruiter_chance(*girl) + ", now " +
+                          get_job_name(stamina::planned(*girl, false)));
+        ids.push_back(girl->GetID());
+    }
+    options.emplace_back("Not now");
+    input_choice("Who shall stand at the city gate, day and night? How often would she bring a girl?", std::move(options),
+                 [this, ids](int selected) {
+        if (selected < 0 || selected >= (int)ids.size()) return;
+        auto girl = g_Game->FindGirlByID(ids[selected]);
+        if (!girl) return;
+        const std::string error = recruiting::send(*girl);
+        push_notice(error.empty() ? girl->FullName() + " goes to the city gate." : error,
+                    error.empty() ? COLOR_POSITIVE : COLOR_WARNING);
         m_Map->Refresh();
     });
 }

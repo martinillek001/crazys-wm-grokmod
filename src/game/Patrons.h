@@ -105,6 +105,7 @@ namespace patrons {
     constexpr int FAUX_PAS_REFINEMENT = 40;     ///< below this refinement a show at court may go wrong
     constexpr int PUBLIC_CHURCH = -1;           ///< each evening in public offends the church
     constexpr int ROOM_SATISFACTION = 10;       ///< he got her a better room
+    constexpr int FEAST_SATISFACTION = 5;       ///< a good feast in your house pleases your patrons, a bad one annoys them
     constexpr int FETISH_SATISFACTION = 5;      ///< an evening she spends in his fetish
     constexpr int REFUSED_DEMAND = -15;
     constexpr int SPORT_INJURY_CHANCE = 5;
@@ -190,6 +191,9 @@ namespace patrons {
         static bool may_have_patron(const sGirl& girl);
         /// Makes the offer: the patron wants her (the event asks the player).
         void offer(sGirl& girl, int patron);
+        /// You gave a feast of this grade in your house (see Feasts.h): your patrons were among the guests, and after a
+        /// good one a new patron need not wait the usual weeks with his offer.
+        void feast(int grade);
         /// Her patron asks for something (a ball, a better room, to buy her out); the event asks the player.
         void demand(sGirl& girl, EPending kind);
         /// The words of the pending offer or demand, and the two choices.

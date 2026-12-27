@@ -28,10 +28,18 @@
 #include "jobs/cJobManager.h"
 #include "cGirls.h"
 #include "IGame.h"
+#include "Feasts.h"
+#include "Recruiting.h"
 
 namespace {
     struct HouseCook: public cSimpleJob {
         HouseCook();
+        void JobProcessing(sGirl& girl, cGirlShift& shift) const override;
+    };
+
+    /// She prepares the feasts for the nobility (see Feasts.h).
+    struct Hostess: public cSimpleJob {
+        Hostess();
         void JobProcessing(sGirl& girl, cGirlShift& shift) const override;
     };
 
@@ -63,6 +71,16 @@ void HouseCook::JobProcessing(sGirl& girl, cGirlShift& shift) const {
     shift.building().update_all_girls_stat(STAT_HAPPINESS, mood);
     shift.data().EventMessage << "Her cooking changed the happiness of every girl in this building by "
                               << (mood > 0 ? "+" : "") << mood << ".\n";
+    if (auto* feasts = feasts::of(shift.building())) feasts->cook(shift.performance(), shift.is_night_shift());
+    add_performance_text(shift);
+    shift_enjoyment(shift);
+}
+
+Hostess::Hostess() : cSimpleJob(JOB_HOSTESS, "Hostess.xml") {
+}
+
+void Hostess::JobProcessing(sGirl& girl, cGirlShift& shift) const {
+    if (auto* feasts = feasts::of(shift.building())) feasts->hostess(shift.performance(), shift.is_night_shift());
     add_performance_text(shift);
     shift_enjoyment(shift);
 }
@@ -100,7 +118,8 @@ void HousePet::DoWork(cGirlShift& shift) const {
     const sGirl* headonduty = random_girl_on_job(*girl.m_Building, JOB_HEADGIRL, shift.is_night_shift());
     // torturer can be in any brothel. need not be in house
     const sGirl* tortureronduty = random_girl_on_job(g_Game->buildings(), JOB_TORTURER, shift.is_night_shift());
-    const sGirl* recruiteronduty = random_girl_on_job(*girl.m_Building, JOB_RECRUITER, shift.is_night_shift());
+    // the recruiter may live in any building
+    const sGirl* recruiteronduty = random_girl_on_job(g_Game->buildings(), JOB_RECRUITER, shift.is_night_shift());
     const sGirl* bedwarmeronduty = random_girl_on_job(*girl.m_Building, JOB_PERSONALBEDWARMER, shift.is_night_shift());
     const sGirl* cleaneronduty = random_girl_on_job(*girl.m_Building, JOB_CLEANHOUSE, shift.is_night_shift());
     const sGirl* traningonduty = random_girl_on_job(*girl.m_Building, JOB_PERSONALTRAINING, shift.is_night_shift());
@@ -629,7 +648,6 @@ Recruiter::Recruiter() : cSimpleJob(JOB_RECRUITER, "Recruiter.xml") {
 }
 
 void Recruiter::JobProcessing(sGirl& girl, cGirlShift& shift) const {
-    int fame = 0;
     auto& ss = shift.data().EventMessage;
 
     int HateLove = girl.pclove();
@@ -647,102 +665,34 @@ void Recruiter::JobProcessing(sGirl& girl, cGirlShift& shift) const {
     ss << "\n \n";
 
     add_performance_text(shift);
-    int findchance = performance_based_lookup(shift, 4, 8, 10, 12, 15, 20);
-
-    // `J` add in player's disposition so if the girl has heard of you
-    int dispmod = 0;
-    /* */if (g_Game->player().disposition() >= 100)    dispmod = 3;    // "Saint"
-    else if (g_Game->player().disposition() >= 80)    dispmod = 2;    // "Benevolent"
-    else if (g_Game->player().disposition() >= 50)    dispmod = 1;    // "Nice"
-    else if (g_Game->player().disposition() >= 10)    dispmod = 0;    // "Pleasant"
-    else if (g_Game->player().disposition() >= -10)    dispmod = 0;    // "Neutral"
-    else if (g_Game->player().disposition() >= -50)    dispmod = -1;    // "Not nice"
-    else if (g_Game->player().disposition() >= -80)    dispmod = -2;    // "Mean"
-    else /*                                  */    dispmod = -3;    // "Evil"
-
-    int findroll = (shift.d100());
-    if (findroll < findchance + 10)    // `J` While out recruiting she does find someone...
+    const int chance = recruiting::chance(shift.performance());
+    const int disposition = g_Game->player().disposition();
+    const int roll = shift.d100();
+    // she finds more women than she can talk into it
+    auto newgirl = roll <= chance + 10 ? g_Game->CreateRandomGirl(SpawnReason::RECRUITED) : nullptr;
+    if (!newgirl)
     {
-        std::shared_ptr<sGirl> newgirl = g_Game->CreateRandomGirl(SpawnReason::RECRUITED);
-        if (newgirl)
-        {
-            bool add = false;
-            ss << "She finds a girl, ";
-            ss << newgirl->FullName();
-            if (findroll < findchance - 5)
-            {        // `J` ... and your disposition did not come up.
-                add = true;
-                ss << " and convinces her that she should work for you.";
-            }
-            else if (findroll < findchance + 5)    // `J` ... and your disposition did come up...
-            {
-                if (findroll < findchance + dispmod)    // `J` ... and she was recruited
-                {
-                    add = true;
-                    if (dispmod > 0)
-                    {
-                        ss << "\nYour nice reputation has helped you today as she agrees to come work for you.";
-                    }
-                    else if (dispmod < 0)
-                    {
-                        ss << "\nScared of what you might to do to her if you don't come work for her she agrees to taking the job.";
-                    }
-                    else
-                    {
-                        ss << "\nThe fact that your neither good nor evil seems to have helped you today.  As the girl doesn't think your evil nor a \"pussy\" and comes to work for you.";
-                    }
-                    if (dispmod == 3)
-                    {
-                        if (shift.chance(25))    newgirl->gain_trait(traits::OPTIMIST);
-                    }
-                    if (dispmod == -3)
-                    {
-                        int rollt = shift.uniform(0, 3);
-                        if (rollt == 0)    newgirl->raw_traits().add_inherent_trait(traits::DEMON);
-                        if (rollt == 1)    newgirl->gain_trait(traits::FEARLESS);
-                    }
-                }
-                else    // `J` ... and she was not recruited
-                {
-
-                    if (dispmod > 0)
-                    {
-                        ss << "\nBeing so nice she is worried you will get yourself killed and someone else will take over that she won't like.  So she won't come work for you.";
-                    }
-                    else if (dispmod < 0)
-                    {
-                        ss << "\nShe fears you to much to come and work for you.";
-                    }
-                    else
-                    {
-                        ss << "\nAs you are on the fence with your reputation she doesn't know what to think about you and won't work for you.";
-                    }
-                }
-            }
-            else    // `J` ... She was not recruited.
-            {
-                ss << " but was unable to convince her that she should work for you.";
-            }
-            if (add)
-            {
-                newgirl->house(60);
-                std::stringstream NGmsg;
-                NGmsg << "${name} was recruited by " << girl.FullName() << " to work for you.";
-                newgirl->AddMessage(NGmsg.str(), EImageBaseType::PROFILE, EVENT_GANG);
-
-                g_Game->dungeon().AddGirl(std::move(newgirl), DUNGEON_RECRUITED);
-            }
-        }
-        else
-        {
-            ss << "But was unable to find anyone to join.";
-        }
+        ss << "Nobody who came through the gate today was looking for work.";
+    }
+    else if (roll > chance)
+    {
+        ss << "She talked to a girl, " << newgirl->FullName() << ", ";
+        if (disposition >= 50)       ss << "who heard that you are kind, and fears that somebody else will soon run your houses.";
+        else if (disposition < -10)  ss << "who heard about you, and is too afraid of you to come.";
+        else                         ss << "but could not convince her to work for you.";
     }
     else
     {
-        ss << "But was unable to find anyone to join.";
+        ss << "She talked to a girl, " << newgirl->FullName() << ", and convinced her to work for you.";
+        if (disposition >= 50)       ss << " Your good name helped.";
+        else if (disposition < -50)  ss << " The girl was too afraid of you to refuse.";
+        if (disposition >= 100 && shift.chance(25)) newgirl->gain_trait(traits::OPTIMIST);
+        if (disposition < -80 && shift.chance(25)) newgirl->gain_trait(traits::FEARLESS);
+        newgirl->house(60);
+        newgirl->AddMessage("${name} was recruited at the city gate by " + girl.FullName() + " to work for you.",
+                            EImageBaseType::PROFILE, EVENT_GANG);
+        g_Game->dungeon().AddGirl(std::move(newgirl), DUNGEON_RECRUITED);
     }
-
     ss << "\n \n";
 
     shift_enjoyment(shift);
@@ -753,6 +703,7 @@ void Recruiter::JobProcessing(sGirl& girl, cGirlShift& shift) const {
 
 void RegisterHouseJobs(cJobManager& mgr) {
     mgr.register_job(std::make_unique<HouseCook>());
+    mgr.register_job(std::make_unique<Hostess>());
     mgr.register_job(std::make_unique<HousePet>());
     mgr.register_job(std::make_unique<PersonalTraining>());
     mgr.register_job(std::make_unique<Recruiter>());

@@ -689,8 +689,7 @@ int sLuaGirl::start_pregnancy(lua_State *L) {
     else
     {
         sCustomer Cust;
-        int status = (by_whom == 1 ? STATUS_PREGNANT : STATUS_INSEMINATED);
-        create_pregnancy(girl, 1, status, Cust);
+        create_pregnancy(girl, 1, STATUS_PREGNANT, Cust);
     }
     return 0;
 }

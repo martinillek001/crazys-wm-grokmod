@@ -25,6 +25,7 @@
 #include "jobs/cJobManager.h"
 #include "character/predicates.h"
 #include "cGirls.h"
+#include "xml/util.h"
 extern cRng             g_Dice;
 
 extern const char* const TrainingInteractionId = "TrainingInteraction";
@@ -46,23 +47,12 @@ void sHouse::auto_assign_job(sGirl& target, std::stringstream& message, bool is_
     // if they have no job at all, assign them a job
     ss << "The Head Girl assigns " << target.FullName() << " to ";
 
-    // Set any free girls who would do well at recruiting to recruit for you
-    if (target.is_free() && target.job_performance(JOB_RECRUITER) >= 185)
-    {
-        target.m_DayJob = target.m_NightJob = JOB_RECRUITER;
-        ss << "work recruiting girls for you.";
-    }
-        // assign a slave to clean
-    else if (target.is_slave() && num_girls_on_job(JOB_CLEANHOUSE, is_night) < std::max(1, num_girls() / 20))
+    // 1 cleaner per 20 girls, a slave if there is one
+    const bool needs_cleaner = num_girls_on_job(JOB_CLEANHOUSE, is_night) < std::max(1, num_girls() / 20);
+    if (target.is_slave() && needs_cleaner)
     {
         target.m_DayJob = target.m_NightJob = JOB_CLEANHOUSE;
         ss << "work cleaning the house.";
-    }
-        // and a free girl to recruit for you
-    else if (target.is_free() && num_girls_on_job(JOB_RECRUITER, is_night) < 1)
-    {
-        target.m_DayJob = target.m_NightJob = JOB_RECRUITER;
-        ss << "work recruiting girls for you.";
     }
         // set at least 1 bed warmer
     else if (num_girls_on_job(JOB_PERSONALBEDWARMER, is_night) < 1
@@ -71,8 +61,7 @@ void sHouse::auto_assign_job(sGirl& target, std::stringstream& message, bool is_
         target.m_DayJob = target.m_NightJob = JOB_PERSONALBEDWARMER;
         ss << "work warming your bed.";
     }
-        // assign 1 cleaner per 20 girls
-    else if (num_girls_on_job(JOB_CLEANHOUSE, is_night) < std::max(1, num_girls() / 20))
+    else if (needs_cleaner)
     {
         target.m_DayJob = target.m_NightJob = JOB_CLEANHOUSE;
         ss << "work cleaning the house.";
@@ -83,15 +72,28 @@ void sHouse::auto_assign_job(sGirl& target, std::stringstream& message, bool is_
         target.m_DayJob = target.m_NightJob = JOB_PERSONALTRAINING;
         ss << "get personal training from you.";
     }
-        // Set any other free girls to recruit for you
-    else if (target.is_free())
+        // where the player gives feasts, up to three hostesses; the first one is the player's decision, because a feast
+        // costs gold
+    else if (num_girls_on_job(JOB_HOSTESS, is_night) > 0 && num_girls_on_job(JOB_HOSTESS, is_night) < feasts::HOSTESSES)
     {
-        target.m_DayJob = target.m_NightJob = JOB_RECRUITER;
-        ss << "work recruiting girls for you.";
+        target.m_DayJob = target.m_NightJob = JOB_HOSTESS;
+        ss << "prepare the next feast for the nobility.";
     }
     else
     {
         target.m_DayJob = target.m_NightJob = JOB_CLEANHOUSE;
         ss << "work cleaning the house.";
     }
+}
+
+void sHouse::save_xml(tinyxml2::XMLElement& root) const
+{
+    cBuilding::save_xml(root);
+    m_Feasts.save(PushNewElement(root, "Feasts"));
+}
+
+void sHouse::load_xml(const tinyxml2::XMLElement& root)
+{
+    cBuilding::load_xml(root);
+    m_Feasts.load(root.FirstChildElement("Feasts"));
 }

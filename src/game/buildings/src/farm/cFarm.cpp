@@ -26,12 +26,15 @@
 
 extern cRng             g_Dice;
 
+extern const char* const HerdCareInteractionId = "HerdCareInteraction";
+
 // // ----- Strut sFarm Create / destroy
 sFarm::sFarm() : cBuilding(BuildingType::FARM, "Farm")
 {
     m_FirstJob = JOB_FARMMANGER;
-    m_LastJob = JOB_MAKEPOTIONS;
+    m_LastJob = JOB_BREWER;
     m_MatronJob = JOB_FARMMANGER;
+    declare_interaction(HerdCareInteractionId);
 }
 
 sFarm::~sFarm()    = default;
@@ -43,8 +46,8 @@ void sFarm::auto_assign_job(sGirl& target, std::stringstream& message, bool is_n
     message << "The Farm Manager assigns " << target.FullName() << " to ";
     // what she makes best, of the things the farm can always sell
     struct sWork { JOBS job; const char* text; };
-    static constexpr sWork WORK[] = {{JOB_GARDENER, "tend the garden."}, {JOB_BAKER, "bake."},
-                                     {JOB_BREWER, "brew."}, {JOB_BUTCHER, "work as the butcher."}};
+    static constexpr sWork WORK[] = {{JOB_GARDENER, "tend the garden."}, {JOB_FARMER, "work in the fields."},
+                                     {JOB_BREWER, "brew."}, {JOB_SHEPHERD, "look after the animals."}};
     const sWork* best = nullptr;
     double best_performance = 0;
     for (const auto& work : WORK) {

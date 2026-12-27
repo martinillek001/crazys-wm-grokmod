@@ -21,11 +21,14 @@
 #define WM_FARMJOBS_H
 
 #include "jobs/cSimpleJob.h"
+#include "jobs/cCrafting.h"
 
-class cFarmJobFarmer : public cSimpleJob {
+/// She grows food, and bakes with what is left of her shift.
+class cFarmJobFarmer : public GenericCraftingJob {
 public:
     cFarmJobFarmer();
-    void JobProcessing(sGirl& girl, cGirlShift& shift) const override;
+private:
+    void DoWorkEvents(sGirl& girl, cGirlShift& shift) const override;
 };
 
 class cFarmJobMarketer : public cSimpleJob {
@@ -35,57 +38,18 @@ public:
     double GetPerformance(const sGirl& girl, bool estimate) const override;
 };
 
-class cFarmJobVeterinarian : public cSimpleJob {
-public:
-    cFarmJobVeterinarian();
-    void JobProcessing(sGirl& girl, cGirlShift& shift) const override;
-private:
-};
-
-class cFarmJobShepherd : public cSimpleJob {
+/// Milk and meat, and things made of it. She looks after the animals of the farm: the herds of two ranchers grow faster.
+class cFarmJobShepherd : public GenericCraftingJob {
 public:
     cFarmJobShepherd();
-    void JobProcessing(sGirl& girl, cGirlShift& shift) const override;
+private:
+    void DoWorkEvents(sGirl& girl, cGirlShift& shift) const override;
 };
 
 class cFarmJobRancher : public cSimpleJob {
 public:
     cFarmJobRancher();
     void JobProcessing(sGirl& girl, cGirlShift& shift) const override;
-};
-
-class cFarmJobMilker : public cSimpleJob {
-public:
-    cFarmJobMilker();
-    void JobProcessing(sGirl& girl, cGirlShift& shift) const override;
-};
-
-class cFarmJobGetMilked : public cSimpleJob {
-public:
-    cFarmJobGetMilked();
-    void JobProcessing(sGirl& girl, cGirlShift& shift) const override;
-    double GetPerformance(const sGirl& girl, bool estimate) const override;
-private:
-    double toOz(int ml) const { return (0.0338 * ml); }
-};
-
-class cFarmJobCatacombRancher : public cSimpleJob {
-public:
-    cFarmJobCatacombRancher();
-    void JobProcessing(sGirl& girl, cGirlShift& shift) const override;
-};
-
-class cFarmJobBeastCapture : public cSimpleJob {
-public:
-    cFarmJobBeastCapture();
-    void JobProcessing(sGirl& girl, cGirlShift& shift) const override;
-};
-
-class cFarmJobResearch : public cSimpleJob {
-public:
-    cFarmJobResearch();
-    void JobProcessing(sGirl& girl, cGirlShift& shift) const override;
-    double GetPerformance(const sGirl& girl, bool estimate) const override;
 };
 
 #endif //WM_FARMJOBS_H

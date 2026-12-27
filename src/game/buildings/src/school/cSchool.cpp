@@ -26,7 +26,7 @@ extern const char* const TeachingInteractionId = "TeachingInteraction";
 sSchool::sSchool() : cBuilding(BuildingType::SCHOOL, "Courtesan School")
 {
     m_FirstJob = JOB_HEADMISTRESS;
-    m_LastJob = JOB_FITNESS;
+    m_LastJob = JOB_COURSE_CRAFTS;
     m_MatronJob = JOB_HEADMISTRESS;
     m_MeetGirlData.Spawn = SpawnReason::RECRUITED;
     declare_interaction(TeachingInteractionId);
@@ -37,7 +37,7 @@ void sSchool::auto_assign_job(sGirl& target, std::stringstream& message, bool is
     message << "The Headmistress assigns " << target.FullName() << " to ";
     // a teacher for every four students
     int students = 0;
-    for (auto course : {JOB_ETIQUETTE, JOB_RHETORIC, JOB_DANCE, JOB_FITNESS}) {
+    for (auto course : {JOB_COURSE_SERVICE, JOB_COURSE_MEDICINE, JOB_COURSE_STAGE, JOB_COURSE_CRAFTS}) {
         students += num_girls_on_job(course, is_night);
     }
     if (num_girls_on_job(JOB_TEACHER, is_night) * school::STUDENTS_PER_TEACHER < students &&
@@ -46,18 +46,20 @@ void sSchool::auto_assign_job(sGirl& target, std::stringstream& message, bool is
         message << "teach the other girls.";
         return;
     }
-    // the course of her weakest pair of attributes
-    struct sCourse { JOBS Job; STATS A; STATS B; const char* Text; };
+    // the course she knows the least of
+    struct sCourse { JOBS Job; SKILLS Trade; STATS A; STATS B; const char* Text; };
     const sCourse courses[] = {
-            {JOB_ETIQUETTE, STAT_REFINEMENT, STAT_CHARISMA, "learn etiquette."},
-            {JOB_RHETORIC, STAT_INTELLIGENCE, STAT_CONFIDENCE, "learn rhetoric."},
-            {JOB_DANCE, STAT_AGILITY, STAT_BEAUTY, "learn to dance."},
-            {JOB_FITNESS, STAT_CONSTITUTION, STAT_STRENGTH, "get fit."},
+            {JOB_COURSE_SERVICE, SKILL_SERVICE, STAT_REFINEMENT, STAT_CHARISMA, "learn to serve, with good manners."},
+            {JOB_COURSE_MEDICINE, SKILL_MEDICINE, STAT_INTELLIGENCE, STAT_CONFIDENCE, "learn medicine."},
+            {JOB_COURSE_STAGE, SKILL_PERFORMANCE, STAT_AGILITY, STAT_BEAUTY, "learn to dance and to perform."},
+            {JOB_COURSE_CRAFTS, SKILL_CRAFTING, STAT_CONSTITUTION, STAT_STRENGTH, "learn a craft."},
+    };
+    auto knows = [&](const sCourse& course) {
+        return target.get_skill(course.Trade) + target.get_stat(course.A) + target.get_stat(course.B);
     };
     const sCourse* best = &courses[0];
     for (auto& course : courses) {
-        if (target.get_stat(course.A) + target.get_stat(course.B) < target.get_stat(best->A) + target.get_stat(best->B))
-            best = &course;
+        if (knows(course) < knows(*best)) best = &course;
     }
     target.m_DayJob = target.m_NightJob = best->Job;
     message << best->Text;

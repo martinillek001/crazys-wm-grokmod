@@ -84,6 +84,8 @@ private:
     void repay(long amount);
     void give_slaves();
     void give_building();
+    /// The recruiter at the city gate, one of the player's free girls.
+    void send_recruiter();
     void on_lot_action(const sTownLot& lot, int action);
     /// The card of a building, a rival's brothel or a place of the town (lot_info adds its district).
     sTownLotInfo building_info(const sTownLot& lot) const;
