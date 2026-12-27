@@ -194,6 +194,7 @@ namespace screens {
             int m_AdvertisingResult_id = -1;
             int m_AdvertisingSlider_id = -1;
             int m_AdvertisingValue_id = -1;
+            int m_ArmorToggle_id     = -1;
             int m_AutoBuyPotionToggle_id = -1;
             int m_AutoRestEndSlider_id = -1;
             int m_AutoRestEndValue_id = -1;
@@ -201,24 +202,23 @@ namespace screens {
             int m_AutoRestStartSlider_id = -1;
             int m_AutoRestStartValue_id = -1;
             int m_AutoSellToggle_id  = -1;
-            int m_TownDoctorToggle_id = -1;
-            int m_CostumesToggle_id = -1;
-            int m_GownsToggle_id = -1;
-            int m_ArmorToggle_id = -1;
-            int m_BeastsToggle_id = -1;
             int m_AvailablePotions_id = -1;
             int m_BackBtn_id         = -1;
+            int m_BeastsToggle_id    = -1;
             int m_BuildRoomsBtn_id   = -1;
             int m_BuyBathsBtn_id     = -1;
             int m_BuyParloursBtn_id  = -1;
             int m_ClassHeading_id    = -1;
             int m_ClassInfo_id       = -1;
+            int m_CostumesToggle_id  = -1;
             int m_CurrentBrothel_id  = -1;
             int m_DowngradeClassBtn_id = -1;
             int m_EquipmentHeading_id = -1;
             int m_EquipmentInfo_id   = -1;
             int m_GirlCare_id        = -1;
             int m_Gold_id            = -1;
+            int m_GownsToggle_id     = -1;
+            int m_OnboardingTargetBtn_id = -1;
             int m_PlayOnCreditToggle_id = -1;
             int m_PotionCost_id      = -1;
             int m_PotionsHeading_id  = -1;
@@ -238,6 +238,7 @@ namespace screens {
             int m_RoomsHeading_id    = -1;
             int m_SexHint_id         = -1;
             int m_SexRestrictions_id = -1;
+            int m_TownDoctorToggle_id = -1;
             int m_UpgradeClassBtn_id = -1;
     };
 

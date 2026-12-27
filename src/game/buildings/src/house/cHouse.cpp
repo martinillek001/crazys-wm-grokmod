@@ -21,6 +21,7 @@
 
 #include "house/cHouse.h"
 #include "cGangs.h"
+#include "Household.h"
 #include "IGame.h"
 #include "jobs/cJobManager.h"
 #include "character/predicates.h"
@@ -34,7 +35,7 @@ extern const char* const TrainingInteractionId = "TrainingInteraction";
 sHouse::sHouse() : cBuilding(BuildingType::HOUSE, "House")
 {
     m_FirstJob = JOB_HEADGIRL;
-    m_LastJob = JOB_HOUSEPET;
+    m_LastJob = JOB_SO_LESBIAN;
     m_MatronJob = JOB_HEADGIRL;
     declare_interaction(TrainingInteractionId);
 }
@@ -44,47 +45,48 @@ sHouse::~sHouse() = default;
 void sHouse::auto_assign_job(sGirl& target, std::stringstream& message, bool is_night)
 {
     std::stringstream& ss = message;
-    // if they have no job at all, assign them a job
-    ss << "The Head Girl assigns " << target.FullName() << " to ";
+    const std::string assigns = "The Head Girl assigns " + target.FullName() + " to ";
+    const int hostesses = num_girls_on_job(JOB_HOSTESS, is_night);
 
-    // 1 cleaner per 20 girls, a slave if there is one
-    const bool needs_cleaner = num_girls_on_job(JOB_CLEANHOUSE, is_night) < std::max(1, num_girls() / 20);
-    if (target.is_slave() && needs_cleaner)
+    // a new girl learns first
+    if (household::needs_onboarding(target))
+    {
+        target.m_DayJob = target.m_NightJob = JOB_TRAINING;
+        ss << assigns << "the onboarding.";
+    }
+    // the Head Girl keeps a small house clean herself, a big one needs a cleaner for every 20 girls
+    else if (num_girls() > household::KEEPS_CLEAN && num_girls_on_job(JOB_CLEANHOUSE, is_night) < std::max(1, num_girls() / 20))
     {
         target.m_DayJob = target.m_NightJob = JOB_CLEANHOUSE;
-        ss << "work cleaning the house.";
+        ss << assigns << "work cleaning the house.";
     }
-        // set at least 1 bed warmer; she works at night only, by day she is free
-    else if (num_girls_on_job(JOB_PERSONALBEDWARMER, SHIFT_NIGHT) < 1
-             && !is_virgin(target))    // Crazy added this so that it wont set virgins to this
+    // one bed warmer; she works at night only, by day she is free
+    else if (num_girls_on_job(JOB_PERSONALBEDWARMER, SHIFT_NIGHT) < 1 && !is_virgin(target) && !is_your_daughter(target))
     {
         target.m_DayJob = JOB_RESTING;
         target.m_NightJob = JOB_PERSONALBEDWARMER;
-        ss << "work warming your bed.";
+        ss << assigns << "work warming your bed.";
     }
-    else if (needs_cleaner)
-    {
-        target.m_DayJob = target.m_NightJob = JOB_CLEANHOUSE;
-        ss << "work cleaning the house.";
-    }
-        // Put every one else who is not a virgin and needs some training
-    else if (!is_virgin(target) && cGirls::GetAverageOfSexSkills(target) < 99)
-    {
-        target.m_DayJob = target.m_NightJob = JOB_PERSONALTRAINING;
-        ss << "get personal training from you.";
-    }
-        // where the player gives feasts, up to three hostesses; the first one is the player's decision, because a feast
-        // costs gold
-    else if (num_girls_on_job(JOB_HOSTESS, is_night) > 0 && num_girls_on_job(JOB_HOSTESS, is_night) < feasts::HOSTESSES)
+    // where the player gives feasts, up to three hostesses; the first one is the player's decision, because a feast
+    // costs gold
+    else if (hostesses > 0 && hostesses < feasts::HOSTESSES)
     {
         target.m_DayJob = target.m_NightJob = JOB_HOSTESS;
-        ss << "prepare the next feast for the nobility.";
+        ss << assigns << "prepare the next feast for the nobility.";
     }
-    else
-    {
-        target.m_DayJob = target.m_NightJob = JOB_CLEANHOUSE;
-        ss << "work cleaning the house.";
+    // the others rest: who has a position in the house is the player's decision
+}
+
+bool sHouse::handle_back_to_work(sGirl& girl, std::stringstream& ss, bool is_night)
+{
+    for (JOBS job : {girl.m_PrevDayJob, girl.m_PrevNightJob}) {
+        if (job >= NUM_JOBS) continue;
+        const std::string reason = household::why_not(girl, job);
+        if (reason.empty()) continue;
+        ss << "${name} cannot go back to work as " << get_job_name(job) << ". " << reason << "\n";
+        return true;
     }
+    return false;
 }
 
 void sHouse::save_xml(tinyxml2::XMLElement& root) const

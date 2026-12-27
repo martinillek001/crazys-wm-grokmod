@@ -1,4 +1,62 @@
 # After Velvet Crown 1.5 alpha
+## Your house, first stage: the household
+The house of the player was the weakest building of the game: new girls went to the dungeon, some of its jobs did
+nothing, and only the feasts gave a reason to keep it full. The rules are in `Household.h`.
+* **New girls move into your house, not into your dungeon.** That goes for everybody who comes of her own will, as a gift or
+  with papers: the women your recruiter or a gang talks into it, a reward for an objective, debt slaves, a slave won in the
+  arena, a daughter who has grown up. Without a free room there, she goes to another building of yours, and into the
+  dungeon only if everything is full; the message says where she is. Who was taken by force still goes to the dungeon. A
+  girl who arrives during the week moves in at its end.
+* **The onboarding.** A new girl starts with Practice Skills. It ends by itself after four weeks if her obedience is 50 or
+  more, and after eight weeks in any case, or when there is nothing left to teach her. Then she goes to the building you
+  choose in the settings of the house (your first brothel, unless you say otherwise), or she stays. If that building is
+  full, she rests in the house until there is a room.
+* **Four positions, and room for three.** The Head Girl, the Mistress, the Scribe and the hostesses, who share one.
+  * *The Head Girl* saves you 20 to 50 % of the profit tax and of the food you buy, at most 1 000 gold a week. She keeps
+    a house with up to ten girls clean, and she may be a slave now.
+  * *The Mistress* teaches the onboarding, as before; there is one.
+  * *The Scribe* (new) leaves you one or two more interactions a week.
+  * *The hostesses* prepare the feasts. With three in a shift, the best one is your companion and counts twice.
+* **You give lessons yourself.** "Train" in the talk with a girl teaches her a sex skill: 8 to 12 points, half of it from 60
+  on, up to 80. It costs one more interaction. You have time for five lessons a week, and one for each girl. This replaces
+  the job Personal Training. Your daughter never gets one.
+* **The lessons for gold moved to where they belong.** "Train" used to sell lessons in magic, fighting, singing and hard work.
+  The school has a magic course now (a mage from the town takes 100 gold a shift, your own teacher nothing), the stage
+  course may make a girl Agile, a Singer or Charismatic, the crafts course may make her Tough, and the training of the arena
+  a Gladiatrix. That takes about three months of lessons.
+* The House Pet is gone: the job had no use, and by night it did nothing at all.
+* The Head Girl sends new girls to the onboarding, finds a cleaner only for a big house, one bed warmer, and hostesses only
+  if you already have one. She leaves the others alone.
+* Older saves: Personal Training becomes the onboarding, the House Pet gets free time, the best Mistress keeps the job, and
+  the women who were recruited or born to you leave the dungeon. A message tells what changed (`SaveFormat.cpp`, format 15).
+
+### Repairs on the way
+* Your daughter could be made your bed warmer or get your personal training, also by the Head Girl on her own.
+* Personal training ignored the sex restrictions of the house.
+* A slave you bought into the house had no text, and the hint for more interactions named a screen that does not exist.
+* The descriptions of 23 jobs broke their lines in the middle of a sentence.
+
+### Measured
+60 games of a year each, before and after, with nobody in a position: the median of the gold changed by +2.7 % for a small
+business, by -0.6 % for a medium one, by -2.0 % for a large one and by +0.5 % for a large one with excellent girls. That is
+within the noise.
+
+| Gold a week more than with nobody (25 games) | as Head Girl | as one more whore |
+|---|---|---|
+| small, 2 300 profit a week | -47 | +180 |
+| medium, 5 000 | -33 | +188 |
+| large, 9 900 | +273 | +291 |
+| large with excellent girls, 17 800 | +293 | +308 |
+
+* The Head Girl was planned with 10 to 25 %. With that, one more whore was worth more than she was in every business.
+* A lesson was planned to tire the girl by 10. Five lessons a week then cost a medium business 7 300 gold in half a year,
+  because the girls had to rest more. Without it, the profit stays the same, and the girls are worth 2 800 gold more. Buying
+  the interactions for it would cost 220 000.
+* The companion was planned to count twice in every feast. With only one or two hostesses the nobility then liked you 8 to 11
+  points more after a year. With the rule for a full shift it is 2 at most.
+* In the onboarding with a good Mistress, 43 % of the new girls have an obedience of 50 after four weeks and 83 % after eight.
+  In the dungeon the mean is 49 after eight weeks, in the onboarding 65.
+
 ## Repairs for the test build of 27 December
 * **The game no longer crashes on Windows when a girl works as torturer or as bed warmer.** Both jobs were declared without
   the result they return. Linux did not mind, but on Windows the result was written over the girl, and the game crashed in

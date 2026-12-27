@@ -35,6 +35,7 @@
 #include "Prison.h"
 #include "TownEvents.h"
 #include "Applicants.h"
+#include "Household.h"
 
 extern cConfig cfg;
 
@@ -78,7 +79,8 @@ IGame::IGame() :
     m_PrisonState( std::make_unique<prison::cPrison>() ),
     m_Patrons( std::make_unique<patrons::cPatrons>() ),
     m_TownEvents( std::make_unique<factions::cTownEvents>() ),
-    m_Applicants( std::make_unique<applicants::cApplicants>() )
+    m_Applicants( std::make_unique<applicants::cApplicants>() ),
+    m_Household( std::make_unique<household::cHousehold>() )
 {
     m_Player = std::make_unique<cPlayer>( create_traits_collection() );
     m_ImageLookup->load_file_name_matchers(DirPath() << "Resources" << "Data" << "ImageFiles.xml");
@@ -285,6 +287,11 @@ applicants::cApplicants& IGame::applicants()
     return *m_Applicants;
 }
 
+household::cHousehold& IGame::household()
+{
+    return *m_Household;
+}
+
 int IGame::get_skill_cap(SKILLS target, const ICharacter& character) const {
     return m_SkillCaps->get_cap(target, character);
 }
@@ -350,6 +357,9 @@ void IGame::TalkToGirl(sGirl &target) {
         return;
     }
 
+    // paid before she speaks: a lesson she may get in this talk costs another one
+    if (!allow_cheats()) m_TalkCount--;
+
     // when the talk is over, the player sees what it changed
     std::weak_ptr<sGirl> talked_to = target.weak_from_this();
     const auto before = talk_stats(target);
@@ -362,8 +372,6 @@ void IGame::TalkToGirl(sGirl &target) {
         g_Game->notify(girl->FullName() + "\n" + (changes.empty() ? "The talk changed nothing." : changes),
                        COLOR_NEUTRAL);
     });
-    if (!allow_cheats()) m_TalkCount--;
-
 }
 
 IKeyValueStore& IGame::settings()

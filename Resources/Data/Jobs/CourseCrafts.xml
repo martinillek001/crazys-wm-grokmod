@@ -4,7 +4,8 @@
         She learns to work with her hands (Crafting), which also makes her strong (Constitution, Strength), for
         the workshop. A lesson a shift: 8 to 10 points of the trade a week and 4 to 6 of each attribute, half of
         it above 70. A teacher teaches her up to her own values; without one the school hires a tutor for 25
-        gold a shift, who teaches up to 60. She does not work while she learns.
+        gold a shift, who teaches up to 60. She does not work while she learns. After some months she may become
+        Tough.
     </Description>
 
     <Config DefaultImage="Teacher" BaseWages="0">

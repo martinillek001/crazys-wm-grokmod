@@ -949,6 +949,122 @@ namespace {
         }
     }
 
+    // ---- 14 -> 15 ----------------------------------------------------------------------------------------------------
+
+    /// Changes every job a girl has now or gets back later.
+    void change_jobs(tinyxml2::XMLElement& girl, const std::string& from, const char* to) {
+        auto change = [&](const char* attribute) {
+            const char* value = girl.Attribute(attribute);
+            if (value && from == value) girl.SetAttribute(attribute, to);
+        };
+        for (const char* attribute : JOB_ATTRIBUTES) {
+            if (std::string(attribute) != "TreatmentKind") change(attribute);
+        }
+        for (const char* attribute : LATER_JOB_ATTRIBUTES) change(attribute);
+    }
+
+    bool now_works_as(const tinyxml2::XMLElement& girl, const std::string& job) {
+        for (const char* attribute : {"DayJob", "NightJob", "AutoRestDayJob", "AutoRestNightJob", "StayDayJob", "StayNightJob"}) {
+            if (job_of(girl, attribute) == job) return true;
+        }
+        return false;
+    }
+
+    bool has_trait(const tinyxml2::XMLElement& girl, const std::string& trait) {
+        const auto* traits = girl.FirstChildElement("Traits");
+        for (auto* it = traits ? traits->FirstChildElement("Trait") : nullptr; it; it = it->NextSiblingElement("Trait")) {
+            const char* name = it->Attribute("Name");
+            if (name && trait == name) return true;
+        }
+        return false;
+    }
+
+    /// How much she knows of what the onboarding teaches.
+    int basics_of(const tinyxml2::XMLElement& girl) {
+        static const std::set<std::string> basics = {"NormalSex", "Anal", "BDSM", "Beastiality", "Footjob", "Handjob",
+                                                     "Lesbian", "TittySex", "OralSex", "Group", "Performance", "Strip"};
+        const auto* stats = girl.FirstChildElement("Stats");
+        int sum = 0;
+        for (auto* it = stats ? stats->FirstChildElement("Skill") : nullptr; it; it = it->NextSiblingElement("Skill")) {
+            const char* name = it->Attribute("Name");
+            if (name && basics.count(name)) sum += it->IntAttribute("Value", 0);
+        }
+        return sum;
+    }
+
+    /// 14 -> 15: the household.
+    ///  - Personal Training becomes the onboarding, the House Pet gets free time, wherever the job is remembered.
+    ///  - The best Mistress of the house stays, the others get free time.
+    ///  - The player's daughter does not warm his bed.
+    ///  - Who was recruited or born to a girl of the player's moves from the dungeon into the house, while there is room.
+    void to_household(tinyxml2::XMLElement& root, std::vector<std::string>& notes) {
+        std::vector<std::string> trainees, idle, moved;
+        std::function<void(tinyxml2::XMLElement&)> visit = [&](tinyxml2::XMLElement& element) {
+            if (std::string(element.Name()) == "Girl") {
+                if (now_works_as(element, "Personal Training")) trainees.push_back(name_of(element));
+                if (now_works_as(element, "House Pet")) idle.push_back(name_of(element));
+                change_jobs(element, "Personal Training", "Practice Skills");
+                change_jobs(element, "House Pet", "Free Time");
+                if (now_works_as(element, "Bed Warmer") && has_trait(element, "Your Daughter")) {
+                    idle.push_back(name_of(element));
+                    change_jobs(element, "Bed Warmer", "Free Time");
+                }
+            }
+            for (auto* child = element.FirstChildElement(); child; child = child->NextSiblingElement()) visit(*child);
+        };
+        visit(root);
+
+        int count = 0;
+        auto* buildings = root.FirstChildElement("Buildings");
+        if (auto* house = buildings ? buildings->FirstChildElement("House") : nullptr) {
+            auto& girls = girls_of(*house);
+            tinyxml2::XMLElement* mistress = nullptr;
+            for (auto* girl = girls.FirstChildElement("Girl"); girl; girl = girl->NextSiblingElement("Girl")) {
+                ++count;
+                if (!now_works_as(*girl, "Mistress")) continue;
+                tinyxml2::XMLElement* leaves = girl;
+                if (!mistress || basics_of(*girl) > basics_of(*mistress)) std::swap(leaves, mistress);
+                if (!leaves) continue;
+                idle.push_back(name_of(*leaves));
+                change_jobs(*leaves, "Mistress", "Free Time");
+            }
+
+            int rooms = house->IntAttribute("NumRooms", 0) - count;
+            auto* dungeon = root.FirstChildElement("Dungeon");
+            auto* prisoners = dungeon ? dungeon->FirstChildElement("Dungeon_Girls") : nullptr;
+            for (auto* prisoner = prisoners ? prisoners->FirstChildElement("Girl") : nullptr; prisoner && rooms > 0;) {
+                auto* next = prisoner->NextSiblingElement("Girl");
+                auto* data = prisoner->FirstChildElement("Dungeon_Data");
+                const int reason = data ? data->IntAttribute("Reason", -1) : -1;
+                if (reason == DUNGEON_RECRUITED || reason == DUNGEON_KID) {
+                    moved.push_back(name_of(*prisoner));
+                    prisoner->DeleteChild(data);
+                    const char* job = has_trait(*prisoner, "Your Daughter") ? "Free Time" : "Practice Skills";
+                    prisoner->SetAttribute("DayJob", job);
+                    prisoner->SetAttribute("NightJob", job);
+                    girls.InsertEndChild(prisoner);
+                    --rooms;
+                }
+                prisoner = next;
+            }
+        }
+
+        // without a girl in the house, there is nothing to explain yet
+        if (count == 0 && trainees.empty() && idle.empty() && moved.empty()) return;
+        std::string note = "Your house is a household now, with room for three of four positions: the Head Girl saves you "
+                           "taxes, the Mistress teaches the new girls, the best hostess leads your feasts, and a Scribe "
+                           "leaves you more time. You give lessons yourself when you talk to a girl.";
+        if (!trainees.empty()) {
+            note += " The personal training is over: " + list_of(trainees) + (trainees.size() == 1 ? " is" : " are") +
+                    " in the onboarding now.";
+        }
+        if (!idle.empty()) note += " " + list_of(idle) + (idle.size() == 1 ? " has" : " have") + " free time now.";
+        if (!moved.empty()) {
+            note += " " + list_of(moved) + (moved.size() == 1 ? " has" : " have") + " moved from your dungeon into your house.";
+        }
+        notes.push_back(note);
+    }
+
     /// The steps, in order: STEPS[n] turns format n into format n + 1. Add a step whenever CURRENT is raised.
     const std::vector<step_fn>& steps() {
         static const std::vector<step_fn> list = {
@@ -966,6 +1082,7 @@ namespace {
                 to_five_districts,
                 to_living_prison,
                 to_rebuilt_jobs,
+                to_household,
         };
         return list;
     }

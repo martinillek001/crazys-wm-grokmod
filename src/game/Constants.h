@@ -304,19 +304,18 @@ enum JOBS {
     JOB_PERSONALBEDWARMER,    //
     JOB_HOUSECOOK,            // cooks for the harem, (helps keep them happy, and increase job performance)
     JOB_HOSTESS,              // prepares the feasts for the nobility, see Feasts.h
+    JOB_SCRIBE,               // keeps the player's letters and calendar: more talks a week, see Household.h
     //JOB_HOUSEDATE,
     //JOB_HOUSEVAC,
     JOB_CLEANHOUSE,            //
 
     // `J` Job House - Training
     JOB_MISTRESS,
-    JOB_PERSONALTRAINING,    //
     JOB_TRAINING,            // trains skills at a basic level
     JOB_FAKEORGASM,            //
     JOB_SO_STRAIGHT,        //
     JOB_SO_BISEXUAL,        //
     JOB_SO_LESBIAN,            //
-    JOB_HOUSEPET,            //        
     //JOB_PONYGIRL,            //        
 
     // Job School (stage 2a): each course teaches a trade and the two attributes that go with it
@@ -326,6 +325,7 @@ enum JOBS {
     JOB_COURSE_MEDICINE,    // medicine; intelligence, confidence
     JOB_COURSE_STAGE,       // performance; agility, beauty
     JOB_COURSE_CRAFTS,      // crafting; constitution, strength
+    JOB_COURSE_MAGIC,       // magic; intelligence, confidence
 
     // Job Workshop (stage 2a): the crafts of the arena and the farm
     JOB_WORKSHOPMASTER,     // matron of the workshop

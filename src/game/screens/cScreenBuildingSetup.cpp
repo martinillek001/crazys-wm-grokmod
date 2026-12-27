@@ -21,6 +21,9 @@
 #include "buildings/AutoRest.h"
 #include "cScreenBuildingSetup.h"
 #include "Establishment.h"
+#include "Household.h"
+#include "buildings/cBuildingManager.h"
+#include <algorithm>
 #include <cmath>
 #include "cGirls.h"
 #include "interface/cWindowManager.h"
@@ -42,6 +45,7 @@ void cScreenBuildingSetup::setup_callbacks()
     SetButtonCallback(m_DowngradeClassBtn_id, [this](){ downgrade_class(); });
     SetButtonCallback(m_BuyBathsBtn_id, [this](){ buy_equipment(establishment::BATHS); });
     SetButtonCallback(m_BuyParloursBtn_id, [this](){ buy_equipment(establishment::PARLOURS); });
+    SetButtonCallback(m_OnboardingTargetBtn_id, [this](){ next_onboarding_target(); });
     SetButtonCallback(m_10PotionsBtn_id, [this](){ buy_potions(10); });
     SetButtonCallback(m_20PotionsBtn_id, [this](){ buy_potions(20); });
 
@@ -243,6 +247,16 @@ void cScreenBuildingSetup::update_class_widgets()
     for (int id : {m_UpgradeClassBtn_id, m_DowngradeClassBtn_id, m_BuyBathsBtn_id, m_BuyParloursBtn_id}) {
         HideWidget(id, !brothel);
     }
+    const bool house = building.type() == BuildingType::HOUSE;
+    HideWidget(m_OnboardingTargetBtn_id, !house);
+    EditTextItem(house ? "Onboarding" : "Class", m_ClassHeading_id);
+    if (house) {
+        const cBuilding* target = g_Game->household().after_onboarding();
+        EditTextItem("New girls learn here for four to eight weeks. Then they " +
+                     (target ? "go to " + target->name() + "." : std::string("stay in your house.")), m_ClassInfo_id);
+        EditTextItem("Only a brothel has baths and private parlours.", m_EquipmentInfo_id);
+        return;
+    }
     if (!brothel) {
         std::string info = "Only a brothel has a class.";
         if (outfits::wears(building)) {
@@ -307,6 +321,21 @@ void cScreenBuildingSetup::update_class_widgets()
         SetWidgetTooltip(id, std::string("Buy ") + equipment_data(e).Name,
                          reason.empty() ? std::string(equipment_data(e).Effect) : reason);
     }
+}
+
+void cScreenBuildingSetup::next_onboarding_target()
+{
+    auto& household = g_Game->household();
+    // the other buildings in their order, and at last your house itself
+    std::vector<const cBuilding*> targets;
+    for (const auto& building : g_Game->buildings().buildings()) {
+        if (building->type() != BuildingType::HOUSE && !building->lot().empty()) targets.push_back(building.get());
+    }
+    targets.push_back(nullptr);
+    auto at = std::find(targets.begin(), targets.end(), household.after_onboarding());
+    if (at == targets.end() || ++at == targets.end()) at = targets.begin();
+    household.after_onboarding(*at);
+    update_class_widgets();
 }
 
 void cScreenBuildingSetup::refit_rooms()

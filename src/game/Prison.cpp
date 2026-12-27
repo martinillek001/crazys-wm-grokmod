@@ -25,6 +25,7 @@
 #include "Heist.h"
 #include "Produce.h"
 #include "RivalGirls.h"
+#include "Household.h"
 #include "IGame.h"
 #include "Law.h"
 #include "Poaching.h"
@@ -139,6 +140,11 @@ namespace {
             return "to " + destination->name();
         }
         const int reason = freed->is_slave() ? DUNGEON_NEWSLAVE : DUNGEON_NEWGIRL;
+        if (const cBuilding* other = destination ? g_Game->household().free_home() : nullptr) {
+            const std::string where = other->type() == BuildingType::HOUSE ? std::string("your house") : other->name();
+            g_Game->household().arrive(std::move(freed), reason);
+            return "to " + where + ", because " + destination->name() + " is full";
+        }
         g_Game->dungeon().AddGirl(std::move(freed), reason);
         return destination ? "to your dungeon, because " + destination->name() + " is full"
                            : std::string("to your dungeon, because none of your buildings has a free room");

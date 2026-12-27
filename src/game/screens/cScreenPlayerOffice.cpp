@@ -43,6 +43,7 @@
 #include "interface/cWindowManager.h"
 #include "InterfaceProcesses.h"
 #include "cHud.h"
+#include "Household.h"
 #include "cOfficeView.h"
 #include "cScreenTown.h"
 #include "cScreenTurnSummary.h"
@@ -201,7 +202,7 @@ std::vector<long long> cScreenPlayerOffice::signature() const
     return {(long long)g_Game->get_weeks_played(), g_Game->gold().ival(), g_Game->GetBankMoney(),
             g_Game->moneylender().Debt,
             g_Game->debt_book().total(),
-            g_Game->GetTalkCount(), (long long)(std::intptr_t)window_manager().GetActiveBuilding(),
+            g_Game->GetTalkCount(), g_Game->household().lessons(), (long long)(std::intptr_t)window_manager().GetActiveBuilding(),
             g_Game->buildings().num_buildings(), get_total_player_girls(), g_Game->gang_manager().GetNumGangs(),
             g_Game->dungeon().GetNumGirls() + g_Game->dungeon().GetNumCusts(), g_Game->CanWalkAround() ? 1 : 0};
 }
@@ -848,6 +849,13 @@ sOfficeCard cScreenPlayerOffice::player_card()
         card.subtitle = "More cost 1 000 gold each";
     }
     card.tooltip = "You need an interaction each time you talk to a girl. You get new ones every week.";
+    {
+        const int lessons = g_Game->household().lessons();
+        card.lines.push_back(line("Your lessons", std::to_string(lessons) + " of " + std::to_string(household::LESSONS_A_WEEK),
+                                  lessons < household::LESSONS_A_WEEK ? kit_color::TEXT_300 : kit_color::WARN, kit_color::TEXT_300,
+                                  "Your lessons of this week. Choose \"Train\" when you talk to a girl: you teach her a sex skill yourself. That costs "
+                                  "another interaction, and each girl has one lesson a week."));
+    }
     card.lines.push_back(line("Savings", with_thousands(g_Game->GetBankMoney()), kit_color::BRASS));
     {
         // stage 2c: the loan from the moneylender

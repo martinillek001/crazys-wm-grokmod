@@ -30,6 +30,7 @@ extern "C" {
 #include "character/cPlayer.h"
 
 #include "character/sGirl.h"
+#include "Household.h"
 #include "IGame.h"
 #include "Prison.h"
 #include "buildings/cDungeon.h"
@@ -114,6 +115,9 @@ void sLuaGirl::init(lua_State* L) {
             {"clear_refusals", sLuaGirl::clear_refusals},
             {"worked_all_shifts", sLuaGirl::worked_all_shifts},
             {"weekly_flag", sLuaGirl::weekly_flag},
+            {"lesson_refusal", sLuaGirl::lesson_refusal},
+            {"lesson_skills", sLuaGirl::lesson_skills},
+            {"give_lesson", sLuaGirl::give_lesson},
             {"change_obedience", sLuaGirl::change_obedience},
             {"dungeon_regime", sLuaGirl::dungeon_regime},
             {"is_sex_type_allowed", sLuaGirl::is_sex_type_allowed},
@@ -449,9 +453,8 @@ int sLuaGirl::acquire_girl(lua_State* L) {
 */
     // as rebellious as before the willingness rework: about obedience 25 or less
     if(girl.refuse_chance(EActivity::GENERIC, 30) >= 50) {
-        text += " has been sent to your dungeon, as she is rebellious and poorly trained.";
+        text += " is rebellious and poorly trained. " + g_Game->household().arrive(std::move(girl_owner), DUNGEON_NEWGIRL);
         g_Game->push_message(text, 0);
-        g_Game->dungeon().AddGirl(std::move(girl_owner), DUNGEON_NEWGIRL);
         return 0;
     }
 /*
@@ -462,9 +465,8 @@ int sLuaGirl::acquire_girl(lua_State* L) {
     cBuilding* active = has_window_manager() ? window_manager().GetActiveBuilding() : nullptr;
     if(!active) active = g_Game->buildings().building_with_type(BuildingType::BROTHEL);
     if(!active) {
-        text += " has been sent to your dungeon.";
+        text += " works for you now. " + g_Game->household().arrive(std::move(girl_owner), DUNGEON_NEWGIRL);
         g_Game->push_message(text, 0);
-        g_Game->dungeon().AddGirl(std::move(girl_owner), DUNGEON_NEWGIRL);
         return 0;
     }
     cBuilding& building = *active;
@@ -475,9 +477,9 @@ int sLuaGirl::acquire_girl(lua_State* L) {
 *    now then...
 */
     if(diff <= 0) {
-        text += (" has been sent to your dungeon, since current brothel is full.");
+        text += " works for you now, but " + building.name() + " is full. " +
+                g_Game->household().arrive(std::move(girl_owner), DUNGEON_NEWGIRL);
         g_Game->push_message(text, 0);
-        g_Game->dungeon().AddGirl(std::move(girl_owner), DUNGEON_NEWGIRL);
         return 0;
     }
 /*
@@ -567,6 +569,41 @@ int sLuaGirl::weekly_flag(lua_State *L) {
         *flag = lua_toboolean(L, 3);
     }
     lua_pushboolean(L, *flag);
+    return 1;
+}
+
+int sLuaGirl::lesson_refusal(lua_State *L) {
+    auto& girl = check_type(L, 1);
+    lua_pushstring(L, household::why_no_lesson(girl).c_str());
+    return 1;
+}
+
+int sLuaGirl::lesson_skills(lua_State *L) {
+    auto& girl = check_type(L, 1);
+    lua_newtable(L);
+    int index = 0;
+    for (SKILLS skill : household::lesson_skills(girl)) {
+        const std::string name = get_skill_name(skill);
+        const auto gain = household::lesson_gain(girl, skill);
+        std::string text = name + ": " + std::to_string(girl.get_skill(skill)) + ", +" + std::to_string(gain.first);
+        if (gain.second > gain.first) text += " to +" + std::to_string(gain.second);
+        lua_newtable(L);
+        lua_pushinteger(L, skill);
+        lua_setfield(L, -2, "skill");
+        lua_pushstring(L, name.c_str());
+        lua_setfield(L, -2, "name");
+        lua_pushstring(L, text.c_str());
+        lua_setfield(L, -2, "text");
+        lua_rawseti(L, -2, ++index);
+    }
+    return 1;
+}
+
+int sLuaGirl::give_lesson(lua_State *L) {
+    auto& girl = check_type(L, 1);
+    const long skill = luaL_checkinteger(L, 2);
+    if (skill < 0 || skill >= NUM_SKILLS) return luaL_error(L, "Unknown skill %d", (int)skill);
+    lua_pushinteger(L, g_Game->household().give_lesson(girl, static_cast<SKILLS>(skill)));
     return 1;
 }
 

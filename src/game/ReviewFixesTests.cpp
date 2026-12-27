@@ -21,6 +21,7 @@
 #include "cTariff.h"
 #include "Constants.h"
 #include "gang_missions.h"
+#include "Household.h"
 #include "sStorage.h"
 #include "buildings/cDungeon.h"
 #include "character/cGirlPool.h"
@@ -285,6 +286,8 @@ TEST_CASE("review: the matrons give no girl a job in a shift in which it does no
             auto girl = worker(*building, JOB_RESTING, number % 3 == 0);
             girl->lose_trait(traits::VIRGIN);
             girl->set_skill_direct(SKILL_COMBAT, number % 2 ? 90 : 10);
+            // in the house, a girl who has not finished her onboarding gets no other job
+            if (number % 2) girl->m_OnboardingWeeks = household::ONBOARDED;
             std::stringstream message;
             building->auto_assign_job(*girl, message, number % 4 == 0);
             CAPTURE(message.str());
@@ -297,7 +300,7 @@ TEST_CASE("review: the matrons give no girl a job in a shift in which it does no
             }
         }
     }
-    for (JOBS job : {JOB_PERSONALBEDWARMER, JOB_FIGHTBEASTS, JOB_FIGHTARENAGIRLS}) {
+    for (JOBS job : {JOB_TRAINING, JOB_PERSONALBEDWARMER, JOB_FIGHTBEASTS, JOB_FIGHTARENAGIRLS}) {
         CAPTURE(g_Game->job_manager().get_job_name(job));
         CHECK(std::count(given.begin(), given.end(), job) > 0);
     }

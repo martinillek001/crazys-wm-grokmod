@@ -59,7 +59,9 @@ namespace save_format {
     ///     slaves in the prison of an older save are the player's, the free women are thieves from the town
     /// 14: the rebuild of the farm, the school and the player's house: the farm has seven jobs instead of seventeen, the
     ///     courses of the school teach trades, and the recruiter stands at the city gate, one for all buildings
-    constexpr int CURRENT = 14;
+    /// 15: the household: the personal training and the pet are gone, the house has one Mistress, and who was recruited
+    ///     or born to a girl of the player's moves out of the dungeon
+    constexpr int CURRENT = 15;
 
     /// The format of the save with this root element, or -1 if it is not a save of this game.
     int format_of(const tinyxml2::XMLElement& root);

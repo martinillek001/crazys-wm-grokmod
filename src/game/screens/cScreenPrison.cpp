@@ -184,7 +184,7 @@ namespace {
         std::string names;
         for (const auto& bidder : auction.Bidders) names += (names.empty() ? "" : ", ") + bidder.Rival;
         text += names.empty() ? " No rival has come." : " In the hall: " + names + ".";
-        return text + " If nobody answers your bid, she goes to " + destination.name() + ", or to your dungeon if it is full. "
+        return text + " If nobody answers your bid, she goes to " + destination.name() + ", or to your house if it is full. "
                "Without you the rivals settle it at the end of the week.";
     }
 }
@@ -329,7 +329,7 @@ void cScreenPrison::update_details()
     } else if (g_Game->prison().record(*girl).players()) {
         const int cost = prison::release_cost(*girl);
         set_action("Pay her release" + std::string(DOT) + gold_text(cost), "unlock", "Pay for her release",
-                   "She goes to " + active_building().name() + ", or to your dungeon if it is full. Otherwise she comes "
+                   "She goes to " + active_building().name() + ", or to your house if it is full. Otherwise she comes "
                    "back when her time is over.",
                    g_Game->gold().afford(cost) ? "" : "You cannot pay " + gold_text(cost) + ".");
     } else if (prison::can_be_offered(*girl)) {
@@ -347,7 +347,7 @@ void cScreenPrison::update_details()
                    auction_text(active_building()), prison::why_not_bid(*girl));
     } else if (prison::for_sale(*girl)) {
         set_action("Buy" + std::string(DOT) + gold_text(prison::price(*girl)), "buy", "Buy her",
-                   "She goes to " + active_building().name() + ", or to your dungeon if it is full. She has papers, but a "
+                   "She goes to " + active_building().name() + ", or to your house if it is full. She has papers, but a "
                    "slave from the prison sells for three quarters of her price.", prison::why_not_buy(*girl));
     } else {
         set_action("Belongs to someone", "chain", "Not for sale", "", prison::why_not_buy(*girl));

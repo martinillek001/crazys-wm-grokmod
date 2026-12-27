@@ -42,6 +42,10 @@ struct sSchool : public cBuilding
 namespace school {
     constexpr int STUDENTS_PER_TEACHER = 4;
     constexpr int TUTOR_FEE = 25;           ///< gold a shift for a hired tutor (50 a week)
+    constexpr int MAGE_FEE = 100;           ///< for the mage who comes for the magic course
+    /// What a lesson adds to the progress of a trait the course can give her, of 1 000. The progress slows down on its
+    /// way (sGirl::progress_trait), so that this takes about 23 lessons.
+    constexpr int TRAIT_STEP = 110;
     constexpr int TUTOR_LIMIT = 60;         ///< a hired tutor teaches up to this value
     constexpr int SLOW_ABOVE = 70;          ///< above this value she learns half as fast
     constexpr int PRICE = 10000;

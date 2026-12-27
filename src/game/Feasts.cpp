@@ -52,7 +52,8 @@ int cFeasts::quality() const {
 void cFeasts::week(cBuilding& house) {
     m_LastGrade = -1;
     m_LastFavour = 0;
-    // the week's work: the three best hostesses of each shift, and the cook
+    // the week's work: the three best hostesses of each shift, and the cook. With all three, the best one is your
+    // companion: she leads the evening and counts twice
     double work = 0;
     bool worked = false;
     for (auto& shift : m_Shifts) {
@@ -60,7 +61,9 @@ void cFeasts::week(cBuilding& house) {
         worked |= !hostesses.empty();
         std::sort(hostesses.begin(), hostesses.end(), std::greater<>());
         if (hostesses.size() > HOSTESSES) hostesses.resize(HOSTESSES);
-        const double serving = std::accumulate(hostesses.begin(), hostesses.end(), 0.0) / HOSTESSES;
+        double serving = std::accumulate(hostesses.begin(), hostesses.end(), 0.0);
+        if (hostesses.size() == HOSTESSES) serving = (serving + hostesses.front()) / (HOSTESSES + 1);
+        else serving /= HOSTESSES;
         const double food = std::max<double>(INN_FOOD, shift.Cook);
         work += (serving * (100 - COOK_PERCENT) + food * COOK_PERCENT) / 100 / 2;
         shift = {};

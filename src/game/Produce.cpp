@@ -144,7 +144,7 @@ std::string building_need(const cBuilding& building) {
                    ? (building.buy_beasts() ? "It has no beasts to fight, and the shop had none left. A rancher on your farm breeds them."
                                              : "It has no beasts to fight. The shop sells them, or a rancher on your farm breeds them.") : "";
         case BuildingType::SCHOOL: {
-            const int students = on_job(JOB_COURSE_SERVICE) + on_job(JOB_COURSE_MEDICINE) + on_job(JOB_COURSE_STAGE) + on_job(JOB_COURSE_CRAFTS);
+            const int students = on_job(JOB_COURSE_SERVICE) + on_job(JOB_COURSE_MEDICINE) + on_job(JOB_COURSE_STAGE) + on_job(JOB_COURSE_CRAFTS) + on_job(JOB_COURSE_MAGIC);
             return students > 0 && on_job(JOB_TEACHER) == 0 ? "It has students but no teacher." : "";
         }
         case BuildingType::THEATRE: {

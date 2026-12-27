@@ -39,6 +39,7 @@
 #include "Treatments.h"
 #include "TownEvents.h"
 #include "Applicants.h"
+#include "Household.h"
 #include "Feasts.h"
 #include "sConfig.h"
 #include "jobs/cJobManager.h"
@@ -156,6 +157,7 @@ void cGame::NewGame(const std::function<void(std::string)>& callback) {
     patrons().reset();
     town_events().reset();
     applicants().reset();
+    household().reset();
 
     LoadCommon(callback);
 
@@ -233,6 +235,7 @@ void cGame::LoadGame(const tinyxml2::XMLElement& source, const std::function<voi
     // stage 3b: the events of the factions (none yet in an older save)
     town_events().load(source.FirstChildElement("TownEvents"));
     applicants().reset();
+    household().load(source.FirstChildElement("Household"));
 
     g_LogFile.log(ELogLevel::NOTIFY, "Loading Dungeon");
     dungeon().LoadDungeonDataXML(source.FirstChildElement("Dungeon"));
@@ -453,6 +456,7 @@ void cGame::SaveGame(tinyxml2::XMLElement& root) {
     prison().save(PushNewElement(el, "Prison"));
     patrons().save(PushNewElement(el, "Patrons"));
     town_events().save(PushNewElement(el, "TownEvents"));
+    household().save(PushNewElement(el, "Household"));
 
     // girl file list
     auto& gf = PushNewElement(el, "GirlFiles");
@@ -554,6 +558,7 @@ void cGame::NextWeek()
     // stage 5d: the town as it stood, to tell the player at the end of the week what he won or lost
     const rule::sSnapshot rule_before = rule::snapshot();
     const long gold_before = gold().ival();
+    household().begin_week();
     gang_manager().GangStartOfShift();
 
     auto parallel_buildings = [&](auto&& f){
@@ -573,6 +578,8 @@ void cGame::NextWeek()
 
     // the prisoners the player has hired, before the buildings close their accounts
     prison::hired_week();
+    // the scribe has made room for more talks next week
+    household().shifts_done();
     // the girls eat before the farm sells what is left, and the outfits the workshop did not make are bought
     kitchen::week();
     outfits::week();
@@ -606,10 +613,13 @@ void cGame::NextWeek()
     HandleTaxes();
     // a rich house pays for its size
     if (const long tax = house_size::tax_now(gold().total_profit())) {
-        gold().tax(tax);
-        push_message("Your business is so profitable that the city taxes its profit too: " + std::to_string(tax) +
-                     " gold. A friendlier city hall asks for less.", COLOR_NEUTRAL);
+        const long saved = household().save_on(tax);
+        gold().tax(tax - saved);
+        push_message("Your business is so profitable that the city taxes its profit too: " + std::to_string(tax - saved) +
+                     " gold." + (saved > 0 ? " Your housekeeper saved you " + std::to_string(saved) + " gold of it."
+                                           : std::string(" A friendlier city hall asks for less.")), COLOR_NEUTRAL);
     }
+    household().week_end();
 
     g_LogFile.info("turn", "Rivals");
     rivals().check_rivals();
@@ -661,9 +671,9 @@ void cGame::NextWeek()
             // stage 2c: by law, she is your debt slave for good, with papers
             auto girl = moneylender::debt_slave();
             ss << "A man cannot pay so he signs his daughter " << girl->FullName()
-               << " over to you as a debt slave to clear his debt. She waits in your dungeon.\n";
+               << " over to you as a debt slave to clear his debt. ";
             girl->AddMessage("${name}'s father could not pay his debt to you so he gave her to you as a debt slave.", EImageBaseType::PROFILE, EVENT_DUNGEON);
-            dungeon().AddGirl(std::move(girl), DUNGEON_NEWSLAVE);
+            ss << household().arrive(std::move(girl), DUNGEON_NEWSLAVE) << "\n";
             gang_manager().lose_businesses(1);
             num_businesses_extortet = gang_manager().GetNumBusinessExtorted();
         }
@@ -747,6 +757,8 @@ void cGame::NextWeek()
     town_events().week_end();
     // women may ask for work at a house where the girls are content and live well
     if (town_events().enabled()) applicants().week_end();
+    // who joined the player since the taxes
+    household().move_in();
 
     // Process Triggers: this runs the global "next-week" event handler (if there is one).
     // All the weekly processing is done at this point, so scripts see the final state of the week.

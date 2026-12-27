@@ -22,6 +22,7 @@
 #include "character/predicates.h"
 #include "character/cCustomers.h"
 #include "cGirls.h"
+#include "Household.h"
 #include "IGame.h"
 #include "cGirlGangFight.h"
 #include "FightRisk.h"
@@ -341,11 +342,13 @@ void FightGirls::JobProcessing(sGirl& girl, cGirlShift& shift) const {
                 }
                 msg << Tmsg.str();
                 Umsg << Tmsg.str();
-                ss << msg.str();
-                g_Game->push_message(msg.str(), 0);
                 ugirl->AddMessage(Umsg.str(), EImageBaseType::PROFILE, EVENT_DUNGEON);
 
-                g_Game->dungeon().AddGirl(ugirl, DUNGEON_NEWARENA);
+                // a slave is a gift; a free woman who has to work for her life is not here of her own will
+                if (ugirl->is_slave()) msg << g_Game->household().arrive(ugirl, DUNGEON_NEWARENA);
+                else g_Game->dungeon().AddGirl(ugirl, DUNGEON_NEWARENA);
+                ss << msg.str();
+                g_Game->push_message(msg.str(), 0);
             } else {
                 shift.add_line("victory");
                 shift.data().Tips = shift.uniform(100, 100 + girl.fame() + girl.charisma());
@@ -404,6 +407,12 @@ void FightGirls::JobProcessing(sGirl& girl, cGirlShift& shift) const {
     }
     ss.str("");
     crowd_pays(shift, earned);
+}
+
+namespace {
+    // the veteran who trained a girl for gold in the talk with her is gone; the arena makes the gladiators
+    constexpr int GLADIATRIX_COMBAT = 50;
+    constexpr int GLADIATRIX_STEP = 110;        // as school::TRAIT_STEP: about 23 shifts
 }
 
 FightTraining::FightTraining() : cSimpleJob(JOB_FIGHTTRAIN, "ArenaFightTrain.xml") {
@@ -491,6 +500,11 @@ void FightTraining::JobProcessing(sGirl& girl, cGirlShift& shift) const {
         if (sgAgi > 0) { ss << sgAgi << " Agility\n";       girl.agility(sgAgi); }
         if (sgCns > 0) { ss << sgCns << " Constitution\n";  girl.constitution(sgCns); }
         if (sgStr > 0) { ss << sgStr << " Strength\n";      girl.strength(sgStr); }
+    }
+
+    if (girl.combat() >= GLADIATRIX_COMBAT) {
+        cGirls::PossiblyGainNewTrait(girl, traits::GLADIATRIX, GLADIATRIX_STEP, "Her training has turned ${name} into a Gladiatrix.",
+                                     EImageBaseType::COMBAT, EVENT_GOODNEWS);
     }
 
     int trycount = 20;

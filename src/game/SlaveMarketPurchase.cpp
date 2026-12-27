@@ -21,6 +21,7 @@
 #include <sstream>
 #include <stdexcept>
 #include "CLog.h"
+#include "Household.h"
 #include "IGame.h"
 #include "cGold.h"
 #include "cTariff.h"
@@ -485,7 +486,10 @@ sPurchaseResult cPurchase::buy(const std::vector<sGirl*>& girls, cBuilding* targ
         case BuildingType::ARENA:  arena_text(ss, girls);  break;
         case BuildingType::CASINO: casino_text(ss, girls); break;
         case BuildingType::FARM:   farm_text(ss, girls);   break;
-        case BuildingType::HOUSE:  break;     // no texts yet
+        case BuildingType::HOUSE:
+            ss << (numgirls == 1 ? "She gets a room in your house. If she is new to the trade, she starts with the onboarding."
+                                 : "They get rooms in your house. Who is new to the trade starts with the onboarding.") << "\n";
+            break;
         case BuildingType::SCHOOL: break;
         case BuildingType::WORKSHOP: break;
         }
@@ -505,6 +509,9 @@ sPurchaseResult cPurchase::buy(const std::vector<sGirl*>& girls, cBuilding* targ
         if(target) {
             target->add_girl(g_Game->GetSlaveMarket().TakeGirl(girl));
             affect_girl_by_disposition(*girl, disposition);
+            if (target->type() == BuildingType::HOUSE && household::needs_onboarding(*girl)) {
+                girl->m_DayJob = girl->m_NightJob = JOB_TRAINING;
+            }
         } else {
             g_Game->dungeon().AddGirl(g_Game->GetSlaveMarket().TakeGirl(girl), DUNGEON_NEWSLAVE);
             affect_dungeon_girl_by_disposition(*girl, disposition);

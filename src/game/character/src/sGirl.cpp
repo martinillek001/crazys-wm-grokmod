@@ -527,6 +527,8 @@ bool sGirl::LoadGirlXML(const tinyxml2::XMLElement* pGirl)
     load_optional_job("StayDayJob", m_Stay.DayJob);
     load_optional_job("StayNightJob", m_Stay.NightJob);
     m_Stay.LoadedHome = pGirl->IntAttribute("StayHome", -1);
+    m_OnboardingWeeks = pGirl->IntAttribute("OnboardingWeeks", 0);
+    m_LessonWeek = pGirl->IntAttribute("LessonWeek", -1);
 
     // load runayway value
     m_RunAway = pGirl->IntAttribute("RunAway", 0);
@@ -662,6 +664,8 @@ tinyxml2::XMLElement& sGirl::SaveGirlXML(tinyxml2::XMLElement& elRoot)
         save_job("TiringNightJob", m_Tiring[1].Job);
         elGirl.SetAttribute("TiringNight", m_Tiring[1].Change);
     }
+    if (m_OnboardingWeeks != 0) elGirl.SetAttribute("OnboardingWeeks", m_OnboardingWeeks);
+    if (m_LessonWeek >= 0) elGirl.SetAttribute("LessonWeek", m_LessonWeek);
     if (m_Stay.active()) {
         save_job("StayDayJob", m_Stay.DayJob);
         save_job("StayNightJob", m_Stay.NightJob);
@@ -1030,12 +1034,10 @@ bool sGirl::is_havingsex() const
             m_DayJob == JOB_WHOREBROTHEL || m_NightJob == JOB_WHOREBROTHEL ||
             m_DayJob == JOB_WHORESTREETS || m_NightJob == JOB_WHORESTREETS ||
             m_DayJob == JOB_PERSONALBEDWARMER || m_NightJob == JOB_PERSONALBEDWARMER ||
-            m_DayJob == JOB_PERSONALTRAINING || m_NightJob == JOB_PERSONALTRAINING ||
             m_DayJob == JOB_FAKEORGASM || m_NightJob == JOB_FAKEORGASM ||
             m_DayJob == JOB_SO_STRAIGHT || m_NightJob == JOB_SO_STRAIGHT ||
             m_DayJob == JOB_SO_BISEXUAL || m_NightJob == JOB_SO_BISEXUAL ||
-            m_DayJob == JOB_SO_LESBIAN || m_NightJob == JOB_SO_LESBIAN ||
-            m_DayJob == JOB_HOUSEPET || m_NightJob == JOB_HOUSEPET
+            m_DayJob == JOB_SO_LESBIAN || m_NightJob == JOB_SO_LESBIAN
     );
 }
 bool sGirl::was_resting() const

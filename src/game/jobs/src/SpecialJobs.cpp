@@ -110,8 +110,11 @@ private:
                 shift.data().Job = girl.get_job(shift.is_night_shift());
             }
             girl.m_PrevDayJob = girl.m_PrevNightJob = JOB_UNSET;
-            shift.data().EventType = EVENT_BACKTOWORK;
-            shift.generate_event();
+            // the Head Girl leaves a girl alone she has no work for, and says nothing
+            if (!shift.data().EventMessage.str().empty()) {
+                shift.data().EventType = EVENT_BACKTOWORK;
+                shift.generate_event();
+            }
         } else if(girl.health() == 100 && girl.tiredness() == 0) {
             shift.add_literal("${name} is doing nothing!\n");
             shift.data().EventType = EVENT_WARNING;

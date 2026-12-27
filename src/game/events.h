@@ -150,7 +150,7 @@ namespace events {
     // DefaultInteract.lua: Refuse
     constexpr const char* GIRL_REFUSE = "girl:refuse";
 
-    // Training.lua: Training
+    // PersonalLesson.lua: PersonalLesson
     constexpr const char* GIRL_TRAINING = "girl:training";
 
     // Bedroom/PleasureHer.lua: FingerHer

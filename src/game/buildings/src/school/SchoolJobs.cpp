@@ -18,11 +18,13 @@
  */
 
 #include <algorithm>
+#include <vector>
 #include "cSchool.h"
 #include "jobs/cBasicJob.h"
 #include "jobs/cJobManager.h"
 #include "character/sGirl.h"
 #include "IGame.h"
+#include "cGirls.h"
 #include "cGold.h"
 
 extern const char* const TeachingInteractionId;
@@ -48,8 +50,9 @@ namespace {
     /// the value of her teacher (or the tutor's 60).
     class CourseJob : public cBasicJob {
     public:
-        CourseJob(JOBS job, const char* xml, SKILLS trade, STATS first, STATS second) :
-                cBasicJob(job, xml), m_Trade(trade), m_First(first), m_Second(second) {
+        CourseJob(JOBS job, const char* xml, SKILLS trade, STATS first, STATS second, std::vector<const char*> traits = {},
+                  int fee = school::TUTOR_FEE) :
+                cBasicJob(job, xml), m_Trade(trade), m_First(first), m_Second(second), m_Traits(std::move(traits)), m_Fee(fee) {
             m_Info.Consumes.emplace_back(TeachingInteractionId);
             m_TeacherId = RegisterVariable("teacher", "the tutor");
         }
@@ -64,12 +67,12 @@ namespace {
                 shift.data().set_var(m_TeacherId, teacher->FullName());
             } else {
                 // a hired tutor, if the player can pay her
-                if (!g_Game->gold().consumable_cost(school::TUTOR_FEE)) {
+                if (!g_Game->gold().consumable_cost(m_Fee)) {
                     shift.add_text("no-money");
                     shift.generate_event();
                     return;
                 }
-                shift.data().Cost += school::TUTOR_FEE;
+                shift.data().Cost += m_Fee;
                 shift.add_text("tutor");
                 shift.add_literal(" ");
             }
@@ -119,6 +122,7 @@ namespace {
                 note(get_stat_name(stat), gain);
             }
             if (!learned.empty()) shift.data().EventMessage << "\n" << learned;
+            if (!learned.empty()) learn_trait(shift);
 
             if (teacher && shift.chance(3)) {
                 shift.add_literal("\n");
@@ -137,9 +141,24 @@ namespace {
         }
 
     private:
+        /// Every lesson brings her closer to one of the traits of the course she does not have yet.
+        void learn_trait(cGirlShift& shift) const {
+            auto& girl = shift.girl();
+            std::vector<const char*> open;
+            for (const char* trait : m_Traits) {
+                if (!girl.has_active_trait(trait)) open.push_back(trait);
+            }
+            if (open.empty()) return;
+            const std::string trait = open[shift.uniform(0, (int)open.size() - 1)];
+            cGirls::PossiblyGainNewTrait(girl, trait, school::TRAIT_STEP, "The lessons have changed ${name}: she has gained the trait " + trait + ".",
+                                         EImageBaseType::PROFILE, EVENT_GOODNEWS);
+        }
+
         SKILLS m_Trade;
         STATS m_First;
         STATS m_Second;
+        std::vector<const char*> m_Traits;
+        int m_Fee;
         int m_TeacherId;
     };
 
@@ -165,6 +184,10 @@ void RegisterSchoolJobs(cJobManager& mgr) {
     mgr.register_job(std::make_unique<TeacherJob>());
     mgr.register_job(std::make_unique<CourseJob>(JOB_COURSE_SERVICE, "CourseService.xml", SKILL_SERVICE, STAT_REFINEMENT, STAT_CHARISMA));
     mgr.register_job(std::make_unique<CourseJob>(JOB_COURSE_MEDICINE, "CourseMedicine.xml", SKILL_MEDICINE, STAT_INTELLIGENCE, STAT_CONFIDENCE));
-    mgr.register_job(std::make_unique<CourseJob>(JOB_COURSE_STAGE, "CourseStage.xml", SKILL_PERFORMANCE, STAT_AGILITY, STAT_BEAUTY));
-    mgr.register_job(std::make_unique<CourseJob>(JOB_COURSE_CRAFTS, "CourseCrafts.xml", SKILL_CRAFTING, STAT_CONSTITUTION, STAT_STRENGTH));
+    mgr.register_job(std::make_unique<CourseJob>(JOB_COURSE_STAGE, "CourseStage.xml", SKILL_PERFORMANCE, STAT_AGILITY, STAT_BEAUTY,
+                                                 std::vector<const char*>{traits::AGILE, traits::SINGER, traits::CHARISMATIC}));
+    mgr.register_job(std::make_unique<CourseJob>(JOB_COURSE_CRAFTS, "CourseCrafts.xml", SKILL_CRAFTING, STAT_CONSTITUTION, STAT_STRENGTH,
+                                                 std::vector<const char*>{traits::TOUGH}));
+    mgr.register_job(std::make_unique<CourseJob>(JOB_COURSE_MAGIC, "CourseMagic.xml", SKILL_MAGIC, STAT_INTELLIGENCE, STAT_CONFIDENCE,
+                                                 std::vector<const char*>{}, school::MAGE_FEE));
 }

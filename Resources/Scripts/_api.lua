@@ -257,6 +257,16 @@ function g:worked_all_shifts() end
 ---@param value boolean|nil
 ---@return boolean
 function g:weekly_flag(name, value) end
+--- Why the player cannot give her a lesson now, in a few words, or an empty string.
+---@return string
+function g:lesson_refusal() end
+--- What he can teach her now: a list of tables with `skill`, its `name` and a `text` with her value and the gain.
+---@return table[]
+function g:lesson_skills() end
+--- Gives her the lesson, which costs an interaction. Returns the points she gained.
+---@param skill number
+---@return number
+function g:give_lesson(skill) end
 --- Change her obedience and list the change, with its reason, in her weekly summary
 ---@param amount number
 ---@param reason string|nil

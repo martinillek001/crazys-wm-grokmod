@@ -220,57 +220,62 @@ end
 
 function BrothelInteractChoice(girl)
     wm.UpdateImage(wm.IMG.PROFILE)
-    local options = {"Reward ${firstname}" ,
-                     "Chat with ${firstname}", "Visit ${firstname}'s Bedroom",
-                     "Call ${firstname} to your office", "Invite ${firstname} to your private chambers",
-                     "Train ${firstname}", "Scold ${firstname}", "Punish ${firstname}"}
-    if wm.IsCheating() then
-        table.insert(options, "Cheat")
+    local options = {}
+    local actions = {}
+    local function option(text, action)
+        table.insert(options, text)
+        table.insert(actions, action)
     end
-    local choice = ChoiceBox("What would you like to do?", table.unpack(options))
 
-    if choice == 0 then
-        local reward = ChoiceBox("What?", "Money (100G)",
-                "Let her go to a concert (50G)", "Sent her to see a movie (10G)", "Praise her work")
-        if reward == 0 then
-            Dialog("You give ${firstname} some spending money to cheer her up.")
-            girl:give_money(100)
-            girl:happiness(2)
-            girl:pclove(2)
-        elseif reward == 1 then
-            girl:give_money(50)
-            local text, image = girl:run_event("girl:free-time:concert")
-            Dialog(text)
-        elseif reward == 2 then
-            girl:give_money(10)
-            local text, image = girl:run_event("girl:free-time:movie")
-            Dialog(text)
-        elseif reward == 3 then
-            PraiseGirl(girl)
-        end
-    elseif choice == 1 then
-        return girl:trigger("girl:chat:brothel")
-    elseif choice == 2 then
-        return girl:trigger("girl:interact:bedroom")
-    elseif choice == 3  then -- Office
-        return girl:trigger("girl:interact:office")
-    elseif choice == 4 then
-        Dialog("\"Hello My Dear, I wanted to ask you to come by my private quarters this evening.  Perhaps, we can get to know each other better.\" ")
-        if girl:obey_check(wm.ACTIVITIES.FUCKING) then
-            return girl:trigger("girl:interact:private")
-        else
-            Dialog("She declines your invitation.")
-            return girl:trigger("girl:refuse")
-        end
-    elseif choice == 5 then
-        return girl:trigger("girl:training")
-    elseif choice == 6 then
-        ScoldGirl(girl)
-    elseif choice == 7 then
-        PunishGirl(girl)
+    option("Reward ${firstname}", RewardGirl)
+    option("Chat with ${firstname}", function() return girl:trigger("girl:chat:brothel") end)
+    option("Visit ${firstname}'s Bedroom", function() return girl:trigger("girl:interact:bedroom") end)
+    option("Call ${firstname} to your office", function() return girl:trigger("girl:interact:office") end)
+    option("Invite ${firstname} to your private chambers", InviteGirl)
+    -- your own lesson (PersonalLesson.lua); your daughter never gets one
+    if not girl:is_your_daughter() then
+        local why_not = girl:lesson_refusal()
+        option("Train ${firstname}" .. (why_not == "" and "" or " (" .. why_not .. ")"),
+               function() return girl:trigger("girl:training") end)
+    end
+    option("Scold ${firstname}", ScoldGirl)
+    option("Punish ${firstname}", PunishGirl)
+    if wm.IsCheating() then
+        option("Cheat", CheatMenu)
+    end
+
+    local choice = ChoiceBox("What would you like to do?", table.unpack(options))
+    return actions[choice + 1](girl)
+end
+
+function RewardGirl(girl)
+    local reward = ChoiceBox("What?", "Money (100G)",
+            "Let her go to a concert (50G)", "Sent her to see a movie (10G)", "Praise her work")
+    if reward == 0 then
+        Dialog("You give ${firstname} some spending money to cheer her up.")
+        girl:give_money(100)
+        girl:happiness(2)
+        girl:pclove(2)
+    elseif reward == 1 then
+        girl:give_money(50)
+        local text, image = girl:run_event("girl:free-time:concert")
+        Dialog(text)
+    elseif reward == 2 then
+        girl:give_money(10)
+        local text, image = girl:run_event("girl:free-time:movie")
+        Dialog(text)
+    elseif reward == 3 then
+        PraiseGirl(girl)
+    end
+end
+
+function InviteGirl(girl)
+    Dialog("\"Hello My Dear, I wanted to ask you to come by my private quarters this evening.  Perhaps, we can get to know each other better.\" ")
+    if girl:obey_check(wm.ACTIVITIES.FUCKING) then
+        return girl:trigger("girl:interact:private")
     else
-        -- cheat
-        CheatMenu(girl)
+        Dialog("She declines your invitation.")
+        return girl:trigger("girl:refuse")
     end
 end
 

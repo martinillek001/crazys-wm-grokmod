@@ -24,6 +24,7 @@
 #include "cJobManager.h"
 #include "IBuildingShift.h"
 
+#include "Household.h"
 #include "IGame.h"
 #include "CLog.h"
 #include "cRng.h"
@@ -373,6 +374,9 @@ sJobValidResult cGenericJob::IsJobValid(const sGirl& girl, bool night_shift) con
         return {false, "The " + m_Info.Name + " job can only be assigned for the night shift."};
     }
 
+    // the house has room for few positions, see Household.h
+    if (std::string reason = household::why_not(girl, job()); !reason.empty()) return {false, reason};
+
     // check attribute conditions
     for(auto& cond : m_Info.Conditions) {
         if(!check_condition_boolean(cond, girl)) {
@@ -417,7 +421,8 @@ void cGenericJob::load_job() {
             if(const char* description = desc_el->GetText()) {
                 m_Info.Description = description;
                 // the file breaks its lines where it likes; the screens break them again
-                boost::trim_all(m_Info.Description);
+                // (trim_all would keep the first character of each gap, and so the line breaks of the xml file)
+                boost::trim_fill(m_Info.Description, " ");
             } else {
                 g_LogFile.error("jobs", "<Description> element does not contain text. File: ", m_XMLFile);
             }
