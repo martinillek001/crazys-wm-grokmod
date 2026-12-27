@@ -210,67 +210,6 @@ TEST_CASE("review: the torturer gets her wage once a week") {
     CHECK(paid > 0);
 }
 
-TEST_CASE("review: the bed warmer gets the gold the player pays for her") {
-    g_Dice.seed(5);
-    test_game::sHeadlessGame game;
-    g_Game->gold().misc_credit(100000);
-    cBuilding& house = *g_Game->buildings().building_with_type(BuildingType::HOUSE, 0);
-    bool slave = false, paid_slaves = false;
-    SUBCASE("a free girl") {}
-    SUBCASE("a slave, and the player does not pay his slaves") { slave = true; }
-    SUBCASE("a slave, and the player pays his slaves") { slave = paid_slaves = true; }
-    g_Game->settings().set_value(settings::USER_PAY_SLAVE, paid_slaves);
-
-    int with_wage = 0, with_extra = 0, refused = 0;
-    for (int number = 0; number < 8; ++number) {
-        auto girl = worker(house, JOB_PERSONALBEDWARMER, slave);
-        girl->gain_trait(traits::VIRAS_BLOOD_ADDICT);     // so that the player has to promise her more, or she steals
-        for (int week = 0; week < 15; ++week) {
-            girl->set_stat(STAT_OBEDIENCE, 20);
-            girl->set_stat(STAT_PCLOVE, -10);
-            const sShiftGold night = work_shift(*girl, true);
-            CAPTURE(night.Texts);
-            CHECK(night.Building == night.Girl);
-            CHECK(night.Girl >= 0);
-            if (night.Report.find("refused to work") != std::string::npos) {
-                ++refused;
-                CHECK(night.Girl == 0);
-                continue;
-            }
-            const bool wage = night.Report.find("You paid her a salary of") != std::string::npos;
-            const bool extra = night.Report.find("gold of yours went to her") != std::string::npos;
-            CHECK(wage == (!slave || paid_slaves));
-            CHECK((night.Girl > 0) == (wage || extra));
-            CHECK(night.Report.find("she got " + std::to_string(night.Girl) + " gold and you spent " +
-                                    std::to_string(night.Girl) + " gold.") != std::string::npos);
-            if (wage) ++with_wage;
-            if (extra) ++with_extra;
-        }
-        house.remove_girl(girl.get());
-    }
-    CHECK((with_wage > 0) == (!slave || paid_slaves));
-    CHECK(with_extra > 0);
-    CHECK((slave || refused > 0));
-}
-
-TEST_CASE("review: the head girl finds one bed warmer, for the night") {
-    g_Dice.seed(5);
-    test_game::sHeadlessGame game;
-    cBuilding& house = *g_Game->buildings().building_with_type(BuildingType::HOUSE, 0);
-    worker(house, JOB_CLEANHOUSE, false);
-    for (int i = 0; i < 3; ++i) {
-        auto girl = worker(house, JOB_RESTING, false);
-        girl->lose_trait(traits::VIRGIN);
-        std::stringstream message;
-        house.auto_assign_job(*girl, message, false);
-        CAPTURE(message.str());
-        CHECK((girl->m_NightJob == JOB_PERSONALBEDWARMER) == (i == 0));
-        CHECK(girl->m_DayJob != JOB_PERSONALBEDWARMER);
-        if (i == 0) CHECK(girl->m_DayJob == JOB_RESTING);
-    }
-    CHECK(house.num_girls_on_job(JOB_PERSONALBEDWARMER, SHIFT_NIGHT) == 1);
-}
-
 TEST_CASE("review: the matrons give no girl a job in a shift in which it does not exist") {
     g_Dice.seed(5);
     test_game::sHeadlessGame game;
@@ -300,7 +239,7 @@ TEST_CASE("review: the matrons give no girl a job in a shift in which it does no
             }
         }
     }
-    for (JOBS job : {JOB_TRAINING, JOB_PERSONALBEDWARMER, JOB_FIGHTBEASTS, JOB_FIGHTARENAGIRLS}) {
+    for (JOBS job : {JOB_TRAINING, JOB_FIGHTBEASTS, JOB_FIGHTARENAGIRLS}) {
         CAPTURE(g_Game->job_manager().get_job_name(job));
         CHECK(std::count(given.begin(), given.end(), job) > 0);
     }

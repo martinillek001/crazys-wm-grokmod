@@ -61,7 +61,8 @@ namespace save_format {
     ///     courses of the school teach trades, and the recruiter stands at the city gate, one for all buildings
     /// 15: the household: the personal training and the pet are gone, the house has one Mistress, and who was recruited
     ///     or born to a girl of the player's moves out of the dungeon
-    constexpr int CURRENT = 15;
+    /// 16: the family: the bed warmers are gone, the one who loves the player most is his favourite
+    constexpr int CURRENT = 16;
 
     /// The format of the save with this root element, or -1 if it is not a save of this game.
     int format_of(const tinyxml2::XMLElement& root);

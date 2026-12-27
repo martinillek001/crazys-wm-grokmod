@@ -29,6 +29,7 @@
 #include "Constants.h"
 #include "Revision.h"
 #include "CLog.h"
+#include "xml/util.h"
 
 namespace save_format {
 namespace {
@@ -1065,6 +1066,47 @@ namespace {
         notes.push_back(note);
     }
 
+    int stat_of(const tinyxml2::XMLElement& girl, const std::string& stat) {
+        const auto* stats = girl.FirstChildElement("Stats");
+        for (auto* it = stats ? stats->FirstChildElement("Stat") : nullptr; it; it = it->NextSiblingElement("Stat")) {
+            const char* name = it->Attribute("Name");
+            if (name && stat == name) return it->IntAttribute("Value", 0);
+        }
+        return 0;
+    }
+
+    /// 15 -> 16: the family. The Bed Warmers get free time; the one of the house who loves the player most is his favourite.
+    void to_family(tinyxml2::XMLElement& root, std::vector<std::string>& notes) {
+        std::vector<std::string> idle;
+        const tinyxml2::XMLElement* favourite = nullptr;
+        std::function<void(tinyxml2::XMLElement&, bool)> visit = [&](tinyxml2::XMLElement& element, bool in_house) {
+            const std::string kind = element.Name();
+            if (kind == "Girl") {
+                if (now_works_as(element, "Bed Warmer")) {
+                    idle.push_back(name_of(element));
+                    if (in_house && element.Attribute("ID") &&
+                        (!favourite || stat_of(element, "PCLove") > stat_of(*favourite, "PCLove"))) favourite = &element;
+                }
+                change_jobs(element, "Bed Warmer", "Free Time");
+            }
+            if (kind == "House") in_house = true;
+            for (auto* child = element.FirstChildElement(); child; child = child->NextSiblingElement()) visit(*child, in_house);
+        };
+        visit(root, false);
+        if (idle.empty()) return;
+
+        std::string note = "Nobody works in your bed any more: " + list_of(idle) + (idle.size() == 1 ? " has" : " have") +
+                           " free time now. You can invite a girl for an evening instead, and she may become your favourite, or your wife.";
+        if (favourite) {
+            auto* family = root.FirstChildElement("Family");
+            if (!family) family = &PushNewElement(root, "Family");
+            family->SetAttribute("Favourite", favourite->Attribute("ID"));
+            family->SetAttribute("RoomBefore", favourite->IntAttribute("AccLevel", 0));
+            note += " " + name_of(*favourite) + " is your favourite.";
+        }
+        notes.push_back(note);
+    }
+
     /// The steps, in order: STEPS[n] turns format n into format n + 1. Add a step whenever CURRENT is raised.
     const std::vector<step_fn>& steps() {
         static const std::vector<step_fn> list = {
@@ -1083,6 +1125,7 @@ namespace {
                 to_living_prison,
                 to_rebuilt_jobs,
                 to_household,
+                to_family,
         };
         return list;
     }

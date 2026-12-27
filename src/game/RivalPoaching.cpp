@@ -21,6 +21,7 @@
 #include "cRival.h"
 #include "Poaching.h"
 #include "Audience.h"
+#include "Family.h"
 #include "Church.h"
 #include "Fear.h"
 #include "RivalGirls.h"
@@ -472,7 +473,7 @@ void cRivalManager::poach_week(cRival& rival)
     // it wants a girl who earns her room in its house (stage 5b), or it would let her go again
     for (sGirl* girl : player_girls([&](sGirl& g) {
         // a girl who works off her fine from the prison is not free to go
-        return !g.is_slave() && !prison::in_debt(g) && !audience::is_ward(g) && g.happiness() < poaching::UNHAPPY_BELOW &&
+        return !g.is_slave() && !prison::in_debt(g) && !audience::is_ward(g) && !family::is_wife(g) && g.happiness() < poaching::UNHAPPY_BELOW &&
                std::find(wanted_by_others.begin(), wanted_by_others.end(), g.GetID()) == wanted_by_others.end() &&
                rival_girls::net_income(g, rival.m_Class) > 0;
     })) {

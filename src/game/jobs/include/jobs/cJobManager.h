@@ -58,6 +58,9 @@ struct sWorkJobResult {
     int Wages = 0;          // how much do you pay her for the job
 };
 
+/// Whether the customers pay for her body: the whores, the strippers, the masseuse, the escort and the patron's mistress.
+bool is_sex_job(JOBS job);
+
 struct sPaymentData {
     int Tips;
     int Earnings;

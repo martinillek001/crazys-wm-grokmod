@@ -156,6 +156,9 @@ namespace events {
     // PersonalLesson.lua: PersonalLesson
     constexpr const char* GIRL_TRAINING = "girl:training";
 
+    // Family.lua: YouAndHer
+    constexpr const char* GIRL_FAMILY = "girl:family";
+
     // Bedroom/PleasureHer.lua: FingerHer
     constexpr const char* GIRL_BEDROOM_FINGER = "girl:bedroom:finger";
 

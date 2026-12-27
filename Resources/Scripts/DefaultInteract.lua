@@ -231,12 +231,16 @@ function BrothelInteractChoice(girl)
     option("Chat with ${firstname}", function() return girl:trigger("girl:chat:brothel") end)
     option("Visit ${firstname}'s Bedroom", function() return girl:trigger("girl:interact:bedroom") end)
     option("Call ${firstname} to your office", function() return girl:trigger("girl:interact:office") end)
-    option("Invite ${firstname} to your private chambers", InviteGirl)
-    -- your own lesson (PersonalLesson.lua); your daughter never gets one
+    -- your evening (PrivateChambers.lua) and your own lesson (PersonalLesson.lua); your daughter gets neither
     if not girl:is_your_daughter() then
-        local why_not = girl:lesson_refusal()
+        local why_not = girl:evening_refusal()
+        option("Invite ${firstname} for an evening" .. (why_not == "" and "" or " (" .. why_not .. ")"), InviteGirl)
+        why_not = girl:lesson_refusal()
         option("Train ${firstname}" .. (why_not == "" and "" or " (" .. why_not .. ")"),
                function() return girl:trigger("girl:training") end)
+    end
+    if not girl:is_your_daughter() or girl:is_slave() then
+        option("Talk about you and her", function() return girl:trigger("girl:family") end)
     end
     option("Scold ${firstname}", ScoldGirl)
     option("Punish ${firstname}", PunishGirl)
@@ -270,6 +274,11 @@ function RewardGirl(girl)
 end
 
 function InviteGirl(girl)
+    local why_not = girl:evening_refusal()
+    if why_not ~= "" then
+        Dialog("You cannot invite ${firstname}: " .. why_not .. ".")
+        return girl:trigger("girl:interact:brothel")
+    end
     Dialog("\"Hello My Dear, I wanted to ask you to come by my private quarters this evening.  Perhaps, we can get to know each other better.\" ")
     if girl:obey_check(wm.ACTIVITIES.FUCKING) then
         return girl:trigger("girl:interact:private")

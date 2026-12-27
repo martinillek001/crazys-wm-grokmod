@@ -902,7 +902,6 @@ std::vector<cGirls::sJobRatings> cGirls::GetJobRatings(const sGirl& girl)
             JobRating(girl, {{JOB_WORKSHOPMASTER, '-'}, {JOB_SELLER, '-'}}),
             JobRating(girl, {{JOB_BLACKSMITH, '-'}, {JOB_COBBLER, '-'}, {JOB_JEWELER, '-'}, {JOB_TAILOR, '-'}, {JOB_MAKEITEM, '-'}})}});
     }
-    // House_Data += JobRating(*girl, m_JobManager.JP_PersonalBedWarmer(girl, true), "* PersonalBedWarmer");
     all.push_back({BuildingType::HOUSE, "House", {
         JobRating(girl, {{JOB_HEADGIRL, '-'}, {JOB_HOSTESS, '-'}, {JOB_HOUSECOOK, '-'}, {JOB_SCRIBE, '-'}, {JOB_TRAINING, '!'},
                          {JOB_FAKEORGASM, '!'}, {JOB_SO_STRAIGHT, '!'}, {JOB_SO_BISEXUAL, '!'}, {JOB_SO_LESBIAN, '!'}})}});

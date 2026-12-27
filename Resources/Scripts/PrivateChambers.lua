@@ -31,6 +31,7 @@ function Drinks(girl, dinner_already)
             Dialog("As you are mixing her " .. cocktail .. " you liberally add a large amount of alcohol.")
         end
     elseif mix == 2 then
+        girl:spoil_evening()
         Dialog("When ${firstname} is momentarily distracted, you add a few large drops of an aphrodisiac to her drink. " ..
         "She'll enjoy her " .. cocktail .. ", and then she'll want to enjoy you.")
         if DetectSpikedCocktail(girl, cocktail) then
@@ -40,6 +41,7 @@ function Drinks(girl, dinner_already)
         girl:tiredness(5)
         girl:make_horny(25)
     elseif mix == 3 then
+        girl:spoil_evening()
         Dialog("When ${firstname} is momentarily distracted, you add a few drops of a strong sedative to her " .. cocktail)
         girl:stat(wm.STATS.TIREDNESS, 10, true)
         if DetectSpikedCocktail(girl, cocktail) then
@@ -68,6 +70,7 @@ function Drinks(girl, dinner_already)
                 "There can be no doubt that this girl is completely drunk.")
         local choice = ChoiceBox("", "Take Advantage of her intoxication.", "Lead her back to her room")
         if choice == 0 then
+            girl:spoil_evening()
             wm.UpdateImage(wm.IMG.FONDLE, {participants=wm.IMG_PART.HETERO})
             Dialog("You sense an opportunity in her inebriated state.  You start rubbing her shoulders and back. " ..
                     "Soon your hands are roaming towards her breasts...")
@@ -179,6 +182,7 @@ function SheIsAsleep(girl)
         Dialog("You spend a few moments watching her breath deeply and sleeping soundly.  You grab a nearby blanket and  gently tuck her in.  ")
         wm.SetPlayerDisposition(5)
     elseif choice == 1 then
+        girl:spoil_evening()
         wm.SetPlayerDisposition(-2)
         Dialog("As you look at her sleeping soundly, an idea seeps into your brain.  You shake her slightly and call her name to see how deeply she is sleeping.  Satisfied, you begin to run your hands over her breasts.")
         wm.UpdateImage(wm.IMG.FONDLE)
@@ -329,6 +333,7 @@ function AfterDinner(girl)
             Dialog("She yawns and apologizes. \"I'm sorry, but I think it might be best to call it a night.\"")
             return HerRoom(girl)
         elseif girl:pclove() < -50 then
+            girl:spoil_evening()
             wm.UpdateImage(wm.IMG.REFUSE)
             Dialog("She looks at you seriously. \"I appreciate that you're trying to be nice and all, but if you think a little wine and food means i'm going to fuck you, then you can go to hell.\"  She turns to storm out of your quarters.")
         elseif girl:pclove() > 50 then
@@ -349,13 +354,25 @@ function AfterDinner(girl)
     end
 end
 
+--- The evening costs another interaction beside the talk, except with your favourite. It brings you closer, unless you put
+--- something in her drink or do not leave her alone: then it does not count, and she loves you less (Family.h).
 ---@param girl wm.Girl
 function PrivateChambers(girl)
+    if not girl:begin_evening() then
+        Dialog("Not tonight: " .. girl:evening_refusal() .. ".")
+        return
+    end
     Dialog("She smiles slightly and nods her agreement.")
     local event = ChoiceBox("", "Cocktails", "Dinner")
     if event == 0 then
-        return Drinks(girl, false)
+        Drinks(girl, false)
     else
-        return Dinner(girl, false)
+        Dinner(girl, false)
+    end
+    if girl:end_evening() then
+        local evenings = girl:evenings()
+        Dialog(evenings == 1 and "It was your first evening together." or "You have spent " .. evenings .. " evenings together.")
+    else
+        Dialog("She will not remember this as an evening together.")
     end
 end

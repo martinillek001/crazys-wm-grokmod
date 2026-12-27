@@ -31,6 +31,15 @@ function wm.TakePlayerGold(change) end
 --- The gold on hand.
 ---@return number
 function wm.GetPlayerGold() end
+--- The name of the player's favourite, or an empty string (Family.h).
+---@return string
+function wm.FavouriteName() end
+--- What the player's wife takes if they part.
+---@return number
+function wm.DivorceShare() end
+function wm.WeddingCost() end
+--- What a slave gets when she leaves with honours.
+function wm.FarewellGold() end
 --- Stage 2c: what the player owes the moneylender.
 ---@return number
 function wm.DebtOwed() end
@@ -311,6 +320,47 @@ function g:lesson_skills() end
 ---@param skill number
 ---@return number
 function g:give_lesson(skill) end
+
+-- You and her, see Family.h
+--- Why the player cannot invite her for an evening now, in a few words, or an empty string.
+---@return string
+function g:evening_refusal() end
+--- The evening begins: it costs an interaction, except with the favourite. false if he cannot invite her.
+---@return boolean
+function g:begin_evening() end
+--- Something happened that makes the evening worth nothing to her.
+function g:spoil_evening() end
+--- The evening is over. Returns whether it counts as an evening together.
+---@return boolean
+function g:end_evening() end
+--- The evenings they spent together.
+---@return number
+function g:evenings() end
+function g:weeks_with_you() end
+function g:is_favourite() end
+---@return string
+function g:favourite_refusal() end
+function g:make_favourite() end
+function g:end_favourite() end
+function g:is_your_wife() end
+---@return string
+function g:wedding_refusal() end
+--- The chance in percent that she says yes.
+---@return number
+function g:yes_chance() end
+--- What the town thinks of the wedding: "The church +10, the nobility +2."
+---@return string
+function g:wedding_effect() end
+--- He asks her. If she says yes, they are married at once.
+---@return boolean
+function g:propose() end
+function g:divorce() end
+---@return string
+function g:release_refusal() end
+--- A slave is set free for her long service. Returns whether she stays.
+---@param ask_her_to_stay boolean
+---@return boolean
+function g:release(ask_her_to_stay) end
 --- Change her obedience and list the change, with its reason, in her weekly summary
 ---@param amount number
 ---@param reason string|nil

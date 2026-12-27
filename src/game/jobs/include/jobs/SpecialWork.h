@@ -28,8 +28,4 @@ class cRng;
 /// One shift of the torturer. The result says what the player pays her.
 sWorkJobResult WorkTorturer(sGirl& girl, bool Day0Night1, cRng& rng);
 
-/// One night of the girl who warms the player's bed. The result says what the player pays her; the tips in it are his too:
-/// what he promises her so that she stays, and what she takes from his room.
-sWorkJobResult WorkPersonalBedWarmer(sGirl& girl, bool Day0Night1, cRng& rng);
-
 #endif //WM_JOBS_SPECIALWORK_H

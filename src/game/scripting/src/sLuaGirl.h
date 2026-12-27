@@ -76,6 +76,25 @@ struct sLuaGirl : public sCharacter<sLuaGirl>{
     static int lesson_refusal(lua_State* L);
     static int lesson_skills(lua_State* L);
     static int give_lesson(lua_State* L);
+    /// you and her, see Family.h
+    static int evening_refusal(lua_State* L);
+    static int begin_evening(lua_State* L);
+    static int spoil_evening(lua_State* L);
+    static int end_evening(lua_State* L);
+    static int evenings(lua_State* L);
+    static int weeks_with_you(lua_State* L);
+    static int is_favourite(lua_State* L);
+    static int favourite_refusal(lua_State* L);
+    static int make_favourite(lua_State* L);
+    static int end_favourite(lua_State* L);
+    static int is_your_wife(lua_State* L);
+    static int wedding_refusal(lua_State* L);
+    static int yes_chance(lua_State* L);
+    static int wedding_effect(lua_State* L);
+    static int propose(lua_State* L);
+    static int divorce(lua_State* L);
+    static int release_refusal(lua_State* L);
+    static int release(lua_State* L);
     static int change_obedience(lua_State* L);
     static int dungeon_regime(lua_State* L);
     static int is_sex_type_allowed(lua_State* L);

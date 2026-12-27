@@ -14,6 +14,7 @@
 #include "jobs/cJobManager.h"
 #include "jobs/IGenericJob.h"
 #include "cGirls.h"
+#include "Family.h"
 
 namespace settings {
     extern const char* USER_ACCOMODATION_FREE;
@@ -495,7 +496,7 @@ void IBuildingScreenManagement::free_girls() {
     std::stringstream ask;
     ask << "You call in ";
     if(girls.size() == 1) {
-        ask << girls.front()->FullName() << "because you want to grant her freedom.";
+        ask << girls.front()->FullName() << " because you want to grant her freedom.";
     } else {
         ask << girls.size() << " slaves because you want to grant them their freedom.";
     }
@@ -515,16 +516,23 @@ void IBuildingScreenManagement::free_girls() {
 void IBuildingScreenManagement::fire_girls() {
     std::vector<sGirl*> free_girls;
     std::vector<sGirl*> slave_girls;
+    std::string wife;
     ForAllSelectedItems(girllist_id, [&](int sel){
         sGirl* girl = active_building().get_girl(sel);
         if(girl->is_dead()) return;
-        if(girl->is_slave()) {
+        if(family::is_wife(*girl)) {
+            wife = girl->FullName();
+        } else if(girl->is_slave()) {
             slave_girls.push_back(girl);
         } else {
             free_girls.push_back(girl);
         }
     });
 
+    if(!wife.empty()) {
+        push_notice(wife + " is your wife. To part, talk to her about the two of you.", COLOR_WARNING);
+        if(free_girls.empty() && slave_girls.empty()) return;
+    }
     if(free_girls.empty() && slave_girls.empty()) {
         g_LogFile.error("ui", "FireGirls called but no live girls selected.");
         return;

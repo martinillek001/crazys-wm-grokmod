@@ -65,6 +65,7 @@ set(SRC cEvents.cpp
         Districts.cpp
         RivalDiplomacy.cpp
         HouseSize.cpp
+        Family.cpp
         Household.cpp
         Audience.cpp
         Treatments.cpp
@@ -247,6 +248,7 @@ add_executable(WhoreMasterTest EXCLUDE_FROM_ALL ${AllWmObjects} unittest.cpp ../
         BalanceTests.cpp
         LinksTests.cpp
         RebuildTests.cpp
+        FamilyTests.cpp
         HouseholdTests.cpp
         AudienceTests.cpp
         )

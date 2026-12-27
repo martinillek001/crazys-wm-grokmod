@@ -74,25 +74,8 @@ EventRating default_rating(const sGirl& g) {
     return {0.0, COLOR_NEUTRAL};
 }
 
-bool is_sex_job(JOBS job) {
-    switch (job)
-    {
-    case JOB_XXXENTERTAINMENT:
-    case JOB_CASINOSTRIPPER:
-    case JOB_BROTHELSTRIPPER:
-    case JOB_MASSEUSE:
-    case JOB_WHOREBROTHEL:
-    case JOB_WHORESTREETS:
-    case JOB_ESCORT:
-    case JOB_PATRONMISTRESS:
-        return true;
-    default:
-        return false;
-    }
-}
-
 EventRating brothel_rating(const sGirl& g) {
-    bool sexjob = is_sex_job((JOBS)g.m_DayJob) || is_sex_job((JOBS)g.m_NightJob);
+    bool sexjob = is_sex_job(g.m_DayJob) || is_sex_job(g.m_NightJob);
 
     if(!g.GetEvents().HasUrgent() && sexjob) {
         return {0.0, COLOR_NEUTRAL};

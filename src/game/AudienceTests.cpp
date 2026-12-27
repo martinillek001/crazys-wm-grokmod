@@ -755,7 +755,7 @@ TEST_CASE("audience: a lord's maid learns manners for eight weeks, does nothing 
     auto valid = [&](JOBS job) { return jobs.get_job(job)->IsJobValid(*maid, false); };
     CHECK(valid(JOB_HOSTESS));
     CHECK(valid(JOB_CLEANHOUSE));
-    for (JOBS job : {JOB_PERSONALBEDWARMER, JOB_WHOREBROTHEL, JOB_BROTHELSTRIPPER, JOB_FIGHTARENAGIRLS, JOB_TRAINING}) {
+    for (JOBS job : {JOB_WHOREBROTHEL, JOB_BROTHELSTRIPPER, JOB_FIGHTARENAGIRLS, JOB_TRAINING}) {
         const auto check = valid(job);
         CHECK_FALSE(check);
         if (job == JOB_WHOREBROTHEL || job == JOB_BROTHELSTRIPPER) {

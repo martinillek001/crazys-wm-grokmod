@@ -56,6 +56,8 @@ namespace household {
     EPosition position_of(JOBS job);
     /// The positions the girls of the house hold, also while auto rest gives them a week off.
     std::vector<EPosition> positions(const cBuilding& house, const sGirl* without = nullptr);
+    /// Those that count for the three: what your wife does is beside them (Family.h).
+    std::vector<EPosition> positions_beside_wife(const cBuilding& house, const sGirl* without = nullptr);
     /// Why the rules of the house keep her from this job, or an empty string.
     std::string why_not(const sGirl& girl, JOBS job);
 
@@ -78,7 +80,7 @@ namespace household {
     bool scribe_finds_out();
 
     // ---- your lessons ----
-    constexpr int LESSONS_A_WEEK = 5;
+    constexpr int LESSONS_A_WEEK = 5;           ///< together with your evenings (Family.h)
     constexpr int LESSON_LIMIT = 80;            ///< you teach a skill up to this value
     constexpr int LESSON_SLOW_ABOVE = 60;       ///< and from here on half as fast
     /// The skills you may teach her now, the ones she knows least first.
@@ -123,8 +125,11 @@ namespace household {
 
         long saved_last_week() const { return m_SavedLastWeek; }
 
-        /// Your lessons of this week, and one more: she learns, and it costs you a talk. Returns the points she gained.
+        /// Your lessons and evenings of this week.
         int lessons() const;
+        /// One more of them.
+        void spend_time();
+        /// Your lesson: she learns, and it costs you a talk. Returns the points she gained.
         int give_lesson(sGirl& girl, SKILLS skill);
 
     private:
@@ -140,8 +145,8 @@ namespace household {
         long m_Saved = 0;
         long m_SavedLastWeek = 0;
         std::string m_After;                    // the lot of the building, "house", or empty for your first brothel
-        int m_Lessons = 0;
-        int m_LessonWeek = -1;                  // the week they were given in
+        int m_Lessons = 0;                      // and evenings
+        int m_LessonWeek = -1;                  // the week they were in
     };
 }
 

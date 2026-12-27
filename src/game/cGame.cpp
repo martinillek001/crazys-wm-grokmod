@@ -40,6 +40,7 @@
 #include "TownEvents.h"
 #include "Applicants.h"
 #include "Audience.h"
+#include "Family.h"
 #include "Household.h"
 #include "Feasts.h"
 #include "sConfig.h"
@@ -159,6 +160,7 @@ void cGame::NewGame(const std::function<void(std::string)>& callback) {
     town_events().reset();
     applicants().reset();
     household().reset();
+    family().reset();
     audiences().reset();
 
     LoadCommon(callback);
@@ -238,6 +240,7 @@ void cGame::LoadGame(const tinyxml2::XMLElement& source, const std::function<voi
     town_events().load(source.FirstChildElement("TownEvents"));
     applicants().load(source.FirstChildElement("Applicant"));
     household().load(source.FirstChildElement("Household"));
+    family().load(source.FirstChildElement("Family"));
     audiences().load(source.FirstChildElement("Audiences"));
 
     g_LogFile.log(ELogLevel::NOTIFY, "Loading Dungeon");
@@ -461,6 +464,7 @@ void cGame::SaveGame(tinyxml2::XMLElement& root) {
     town_events().save(PushNewElement(el, "TownEvents"));
     applicants().save(PushNewElement(el, "Applicant"));
     household().save(PushNewElement(el, "Household"));
+    family().save(PushNewElement(el, "Family"));
     audiences().save(PushNewElement(el, "Audiences"));
 
     // girl file list
@@ -566,6 +570,7 @@ void cGame::NextWeek()
     // who still waits to talk to the player has waited long enough
     audiences().close();
     household().begin_week();
+    family().begin_week();
     gang_manager().GangStartOfShift();
 
     auto parallel_buildings = [&](auto&& f){
@@ -627,6 +632,7 @@ void cGame::NextWeek()
                                            : std::string(" A friendlier city hall asks for less.")), COLOR_NEUTRAL);
     }
     household().week_end();
+    family().week_end();
 
     g_LogFile.info("turn", "Rivals");
     rivals().check_rivals();

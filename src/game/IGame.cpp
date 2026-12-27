@@ -36,6 +36,7 @@
 #include "TownEvents.h"
 #include "Applicants.h"
 #include "Audience.h"
+#include "Family.h"
 #include "Household.h"
 
 extern cConfig cfg;
@@ -82,6 +83,7 @@ IGame::IGame() :
     m_TownEvents( std::make_unique<factions::cTownEvents>() ),
     m_Applicants( std::make_unique<applicants::cApplicants>() ),
     m_Household( std::make_unique<household::cHousehold>() ),
+    m_Family( std::make_unique<family::cFamily>() ),
     m_Audiences( std::make_unique<audience::cAudiences>() )
 {
     m_Player = std::make_unique<cPlayer>( create_traits_collection() );
@@ -287,6 +289,11 @@ factions::cTownEvents& IGame::town_events()
 applicants::cApplicants& IGame::applicants()
 {
     return *m_Applicants;
+}
+
+family::cFamily& IGame::family()
+{
+    return *m_Family;
 }
 
 household::cHousehold& IGame::household()

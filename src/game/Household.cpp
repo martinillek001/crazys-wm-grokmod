@@ -16,9 +16,11 @@
 
 #include "Household.h"
 #include <algorithm>
+#include <functional>
 #include <iterator>
 #include <tinyxml2.h>
 #include "CLog.h"
+#include "Family.h"
 #include "cGirls.h"
 #include "IGame.h"
 #include "buildings/AutoRest.h"
@@ -104,30 +106,44 @@ EPosition position_of(JOBS job) {
     }
 }
 
+namespace {
+    std::vector<EPosition> positions_of(const cBuilding& house, const std::function<bool(const sGirl&)>& counts) {
+        std::vector<EPosition> taken;
+        house.girls().visit([&](const sGirl& girl) {
+            if (girl.is_dead() || !counts(girl)) return;
+            for (JOBS job : jobs_of(girl)) {
+                const EPosition position = position_of(job);
+                if (position == EPosition::NONE) continue;
+                if (std::find(taken.begin(), taken.end(), position) == taken.end()) taken.push_back(position);
+            }
+        });
+        return taken;
+    }
+}
+
 std::vector<EPosition> positions(const cBuilding& house, const sGirl* without) {
-    std::vector<EPosition> taken;
-    house.girls().visit([&](const sGirl& girl) {
-        if (&girl == without || girl.is_dead()) return;
-        for (JOBS job : jobs_of(girl)) {
-            const EPosition position = position_of(job);
-            if (position == EPosition::NONE) continue;
-            if (std::find(taken.begin(), taken.end(), position) == taken.end()) taken.push_back(position);
-        }
-    });
-    return taken;
+    return positions_of(house, [without](const sGirl& girl) { return &girl != without; });
+}
+
+std::vector<EPosition> positions_beside_wife(const cBuilding& house, const sGirl* without) {
+    return positions_of(house, [without](const sGirl& girl) { return &girl != without && !family::is_wife(girl); });
 }
 
 std::string why_not(const sGirl& girl, JOBS job) {
-    if (job == JOB_PERSONALBEDWARMER && is_your_daughter(girl)) return "She is your daughter.";
     const EPosition position = position_of(job);
     if (position == EPosition::NONE || !girl.m_Building || girl.m_Building->type() != BuildingType::HOUSE) return "";
-    const auto taken = positions(*girl.m_Building, &girl);
-    const bool held = std::find(taken.begin(), taken.end(), position) != taken.end();
+    auto among = [position](const std::vector<EPosition>& taken) {
+        return std::find(taken.begin(), taken.end(), position) != taken.end();
+    };
     // the hostesses hold one position together
-    if (held && position == EPosition::HOUSEKEEPER) return "There can be only one Head Girl!";
-    if (held && position == EPosition::TEACHER) return "There can be only one Mistress in your house.";
-    if (held && position == EPosition::SCRIBE) return "There can be only one Scribe.";
-    if (!held && (int)taken.size() >= POSITIONS) return "Your house has room for three positions.";
+    if (position != EPosition::COMPANION && among(positions(*girl.m_Building, &girl))) {
+        return position == EPosition::HOUSEKEEPER ? "There can be only one Head Girl!"
+             : position == EPosition::TEACHER ? "There can be only one Mistress in your house."
+                                              : "There can be only one Scribe.";
+    }
+    if (family::is_wife(girl)) return "";
+    const auto taken = positions_beside_wife(*girl.m_Building, &girl);
+    if (!among(taken) && (int)taken.size() >= POSITIONS) return "Your house has room for three positions.";
     return "";
 }
 
@@ -198,7 +214,7 @@ std::string why_no_lesson(const sGirl& girl) {
     if (is_your_daughter(girl)) return "she is your daughter";
     if (!girl.m_Building) return "she is your prisoner";
     if (!g_Game->allow_cheats() && g_Game->GetTalkCount() <= 0) return "you have no interaction left for it";
-    if (g_Game->household().lessons() >= LESSONS_A_WEEK) return "you gave five lessons this week";
+    if (g_Game->household().lessons() >= LESSONS_A_WEEK) return "you have no more time this week";
     if (girl.m_LessonWeek == (int)g_Game->get_weeks_played()) return "she had her lesson this week";
     if (girl.tiredness() > 75) return "she is too tired";
     if (girl.health() < 40) return "she is too weak";
@@ -208,6 +224,11 @@ std::string why_no_lesson(const sGirl& girl) {
 
 int cHousehold::lessons() const {
     return m_LessonWeek == (int)g_Game->get_weeks_played() ? m_Lessons : 0;
+}
+
+void cHousehold::spend_time() {
+    m_Lessons = lessons() + 1;
+    m_LessonWeek = (int)g_Game->get_weeks_played();
 }
 
 int cHousehold::give_lesson(sGirl& girl, SKILLS skill) {
@@ -220,8 +241,8 @@ int cHousehold::give_lesson(sGirl& girl, SKILLS skill) {
     // it does not tire her: 10 points a lesson would send her to bed for more weeks than the lesson is worth
     obedience::change(girl, 1, "your lesson");
 
-    m_Lessons = lessons() + 1;
-    m_LessonWeek = girl.m_LessonWeek = (int)g_Game->get_weeks_played();
+    spend_time();
+    girl.m_LessonWeek = (int)g_Game->get_weeks_played();
     if (!g_Game->allow_cheats()) g_Game->AddTalkCount(-1);
     return girl.get_skill(skill) - before;
 }
@@ -328,9 +349,9 @@ void cHousehold::begin_week() {
                 held = true;
             });
         }
-        if ((int)positions(*building).size() > POSITIONS) {
+        if ((int)positions_beside_wife(*building).size() > POSITIONS) {
             building->girls().apply([&](sGirl& girl) {
-                if (has_job(girl, JOB_SCRIBE)) lose(girl, JOB_SCRIBE, "your house has room for three positions.");
+                if (has_job(girl, JOB_SCRIBE) && !family::is_wife(girl)) lose(girl, JOB_SCRIBE, "your house has room for three positions.");
             });
         }
     }
