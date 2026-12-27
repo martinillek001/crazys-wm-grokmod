@@ -19,7 +19,9 @@
 #include "Factions.h"
 #include "Feasts.h"
 #include "Family.h"
+#include "Audience.h"
 #include "Household.h"
+#include "Residence.h"
 #include "IGame.h"
 #include "Kitchen.h"
 #include "Outfits.h"
@@ -153,6 +155,15 @@ namespace {
             add("Your housekeeper saved you " + thousands((int)saved) + " gold last week.");
         }
         add(feasts::text(building));
+        if (residence::is_residence(building)) {
+            const std::string wings = residence::wings(building);
+            add("It is a residence" + (wings.empty() ? "." : " with " + wings + "."));
+            auto& audiences = g_Game->audiences();
+            if (std::any_of(std::begin(audience::LETTERS), std::end(audience::LETTERS),
+                            [&](audience::EGuest kind) { return audiences.why_no_letter(kind).empty(); })) {
+                add("You can write a letter in your study.");
+            }
+        }
         return text;
     }
 }

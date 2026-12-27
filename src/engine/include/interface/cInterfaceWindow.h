@@ -77,6 +77,8 @@ public:
 protected:
     /// For screens that handle a key in their own OnKeyPress: the key does not go on to the HUD.
     void MarkKeyHandled() { m_KeyHandled = true; }
+    /// Does what the window itself does on this key; false if that is nothing.
+    bool HandleKeyCallback(SDL_Keysym keysym);
 public:
 
     /// Whether the HUD bar is shown above this window. Such a window is laid out below the bar. Set before loading.
@@ -258,6 +260,12 @@ public:
     bool IsTransparent() const override { return true; }
     void process() override;
     void Draw(const CGraphics& gfx) override;
+    /// Only the dialog on top gets the keys and the mouse. Those behind it are not drawn yet, and must not be answered.
+    void MouseClick(int x, int y, bool down) override;
+    void MouseWheel(int x, int y, bool down) override;
+    void OnKeyPress(SDL_Keysym keysym) override;
+private:
+    void on_top(const std::function<bool(cUIWidget&)>& handle);
 };
 
 #endif

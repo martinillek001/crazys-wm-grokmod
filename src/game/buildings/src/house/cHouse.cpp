@@ -86,10 +86,12 @@ void sHouse::save_xml(tinyxml2::XMLElement& root) const
 {
     cBuilding::save_xml(root);
     m_Feasts.save(PushNewElement(root, "Feasts"));
+    m_Residence.save(PushNewElement(root, "Residence"));
 }
 
 void sHouse::load_xml(const tinyxml2::XMLElement& root)
 {
     cBuilding::load_xml(root);
     m_Feasts.load(root.FirstChildElement("Feasts"));
+    m_Residence.load(root.FirstChildElement("Residence"));
 }

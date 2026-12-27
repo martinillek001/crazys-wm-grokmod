@@ -219,6 +219,9 @@ namespace screens {
             int m_GirlCare_id        = -1;
             int m_Gold_id            = -1;
             int m_GownsToggle_id     = -1;
+            int m_GrandFeastToggle_id = -1;
+            int m_LetterBtn_id       = -1;
+            int m_MassToggle_id      = -1;
             int m_OnboardingTargetBtn_id = -1;
             int m_PlayOnCreditToggle_id = -1;
             int m_PotionCost_id      = -1;
@@ -235,6 +238,8 @@ namespace screens {
             int m_ProhibitStripToggle_id = -1;
             int m_ProhibitTittyToggle_id = -1;
             int m_RefitRoomsBtn_id   = -1;
+            int m_ResidenceBtn_id    = -1;
+            int m_ResidenceInfo_id   = -1;
             int m_RoomAddCost_id     = -1;
             int m_RoomsHeading_id    = -1;
             int m_SexHint_id         = -1;

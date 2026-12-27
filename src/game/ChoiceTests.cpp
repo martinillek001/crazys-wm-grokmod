@@ -321,3 +321,30 @@ TEST_CASE("choices opened by the window manager are drawn") {
     CHECK(chosen.size() == 1);
     SDL_FreeSurface(shot);
 }
+
+TEST_CASE("only the dialog on top gets the keys and the mouse; those behind it wait for their turn") {
+    sGui gui;
+    if (!gui.ok) { MESSAGE("no video: skipped"); return; }
+
+    std::vector<int> chosen;
+    int read = 0;
+    window_manager().InputChoice("A question", {"yes", "no"}, [&](int c) { chosen.push_back(c); });
+    window_manager().PushMessage("Behind the question", 0, [&] { ++read; });
+    // moving the selection, and a click or the wheel beside the box
+    window_manager().OnKeyEvent(key(SDLK_DOWN), true);
+    window_manager().OnKeyEvent(key(SDLK_DOWN), false);
+    window_manager().OnMouseClick(2, 2, true);
+    window_manager().OnMouseClick(2, 2, false);
+    window_manager().OnMouseWheel(2, 2, true);
+    CHECK(read == 0);
+    CHECK(chosen.empty());
+    // the answer does not close the message either
+    window_manager().OnKeyEvent(key(SDLK_RETURN), true);
+    window_manager().OnKeyEvent(key(SDLK_RETURN), false);
+    REQUIRE(chosen.size() == 1);
+    CHECK(chosen.front() == 0);
+    CHECK(read == 0);
+    window_manager().UpdateCurrent();
+    window_manager().OnKeyEvent(key(SDLK_RETURN), true);
+    CHECK(read == 1);
+}

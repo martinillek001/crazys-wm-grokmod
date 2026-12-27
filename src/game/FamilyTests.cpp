@@ -527,10 +527,10 @@ TEST_CASE("wife: her position is beside the three of the others") {
 
     // she may take a place among the hostesses too; without her there would be three positions again
     CHECK(assign(*mine, JOB_HOSTESS).empty());
-    CHECK(assign(*girls[3], JOB_SCRIBE) == "Your house has room for three positions.");
+    CHECK(assign(*girls[3], JOB_SCRIBE) == "Your house has room for three positions, a residence for four.");
     // the only hostess: her position is hers, and another girl cannot join her as the fourth
     CHECK(assign(*girls[2], JOB_SCRIBE).empty());       // she changes hers
-    CHECK(assign(*girls[3], JOB_HOSTESS) == "Your house has room for three positions.");
+    CHECK(assign(*girls[3], JOB_HOSTESS) == "Your house has room for three positions, a residence for four.");
 
     // when the marriage is over, the fourth position goes
     kin().divorce();

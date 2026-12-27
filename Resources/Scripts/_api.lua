@@ -40,6 +40,9 @@ function wm.DivorceShare() end
 function wm.WeddingCost() end
 --- What a slave gets when she leaves with honours.
 function wm.FarewellGold() end
+--- Whether the player's residence has a garden with baths (Residence.h).
+---@return boolean
+function wm.HasGarden() end
 --- Stage 2c: what the player owes the moneylender.
 ---@return number
 function wm.DebtOwed() end

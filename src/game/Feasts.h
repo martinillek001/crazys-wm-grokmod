@@ -31,7 +31,8 @@ namespace tinyxml2 { class XMLElement; }
  *
  * Stage 2 of the changes to the player's house: before the hostesses begin, you choose whom the feast is for. The
  * nobility comes as often as you invite it. The city hall, the poor of the church and each rival come once in eight
- * weeks at most, and then the next feast is for the nobility again.
+ * weeks at most, and then the next feast is for the nobility again. Stage 4: in the great hall of a residence the player
+ * can give grand feasts.
  */
 namespace feasts {
     constexpr int WEEKS = 4;            ///< of work for one feast
@@ -42,6 +43,9 @@ namespace feasts {
     constexpr int COOK_PERCENT_CHURCH = 60; ///< the poor come for the food
     constexpr int INN_FOOD = 60;        ///< the food without a cook of your own, as a performance
     constexpr int GOOD_GRADE = 4;       ///< from grade B on, a guest may ask for one of your girls at once
+
+    constexpr int GRAND_COST = 2;       ///< a grand feast in the great hall (Residence.h) costs so many times as much
+    constexpr int GRAND_PERCENT = 150;  ///< and changes the favour of its guests by so much
 
     constexpr int PAUSE = 8;            ///< weeks between two feasts for the same guests, except for the nobility
 
@@ -60,10 +64,10 @@ namespace feasts {
     int cost(EGuests guests);
     int cook_percent(EGuests guests);
     /// What a feast for them costs and brings, in a sentence or two.
-    std::string describe(const sInvitation& invitation);
+    std::string describe(const sInvitation& invitation, bool grand = false);
 
     /// The favour of these guests for a feast of this grade (`establishment::grade_of`); of a rival, his attitude.
-    int favour(EGuests guests, int grade);
+    int favour(EGuests guests, int grade, bool grand = false);
 
     class cFeasts {
     public:
@@ -83,6 +87,12 @@ namespace feasts {
         std::string why_not(const sInvitation& invitation) const;
         /// False if they would not come.
         bool invite(const sInvitation& invitation);
+
+        /// The player gives grand feasts from now on; only with a great hall.
+        void grand(bool on) { m_Grand = on; }
+        bool grand() const { return m_Grand; }
+        /// What the feast in preparation costs.
+        int price() const { return cost(m_Guests.Guests) * (m_Grand ? GRAND_COST : 1); }
 
         int weeks() const { return m_Weeks; }           ///< of work done for the next feast
         int quality() const;                            ///< of this work, as a performance
@@ -106,6 +116,7 @@ namespace feasts {
         int m_Weeks = 0;
         double m_Work = 0;              // the sum of the quality of these weeks
         bool m_Unpaid = false;
+        bool m_Grand = false;
         int m_LastGrade = -1;
         int m_LastFavour = 0;
     };

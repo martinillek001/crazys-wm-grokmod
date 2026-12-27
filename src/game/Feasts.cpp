@@ -79,8 +79,8 @@ int cost(EGuests guests) { return guests == EGuests::CHURCH ? COST_CHURCH : COST
 
 int cook_percent(EGuests guests) { return guests == EGuests::CHURCH ? COOK_PERCENT_CHURCH : COOK_PERCENT; }
 
-std::string describe(const sInvitation& invitation) {
-    const std::string gold = "It costs " + std::to_string(cost(invitation.Guests)) + " gold. ";
+std::string describe(const sInvitation& invitation, bool grand) {
+    const std::string gold = "It costs " + std::to_string(cost(invitation.Guests) * (grand ? GRAND_COST : 1)) + " gold. ";
     switch (invitation.Guests) {
         case EGuests::CITY_HALL: return gold + "A good one wins you their favour.";
         case EGuests::CHURCH:    return gold + "A good one wins you the favour of the church. The cook matters most.";
@@ -89,7 +89,7 @@ std::string describe(const sInvitation& invitation) {
     }
 }
 
-int favour(EGuests guests, int grade) {
+int favour(EGuests guests, int grade, bool grand) {
     // F to I. At grade B the favour of the city hall costs as much as with bribes
     static constexpr int POINTS[][8] = {
             {-5, -2, 1, 4, 6, 8, 10, 12},       // the nobility
@@ -97,7 +97,8 @@ int favour(EGuests guests, int grade) {
             {-3, 0, 3, 6, 9, 11, 13, 15},       // the church
             {-5, -2, 3, 8, 12, 15, 18, 20},     // a rival
     };
-    return POINTS[static_cast<int>(guests)][std::clamp(grade, 0, 7)];
+    const int points = POINTS[static_cast<int>(guests)][std::clamp(grade, 0, 7)];
+    return grand ? static_cast<int>(std::lround(points * GRAND_PERCENT / 100.0)) : points;
 }
 
 bool cFeasts::may_come(const sInvitation& invitation, int in_weeks) const {
@@ -164,10 +165,10 @@ void cFeasts::week(cBuilding& house) {
     }
     if (m_Weeks < WEEKS) return;
 
-    const int price = cost(m_Guests.Guests);
-    m_Unpaid = !g_Game->gold().afford(price);
+    const int gold = price();
+    m_Unpaid = !g_Game->gold().afford(gold);
     if (m_Unpaid) {
-        house.AddMessage("The feast for " + name(m_Guests) + " is ready, but you do not have the " + std::to_string(price) +
+        house.AddMessage("The feast for " + name(m_Guests) + " is ready, but you do not have the " + std::to_string(gold) +
                          " gold for it. Your hostesses wait.", EVENT_WARNING);
         return;
     }
@@ -176,7 +177,7 @@ void cFeasts::week(cBuilding& house) {
         const cRival* rival = g_Game->rivals().rival_named(m_Guests.Rival);
         if (!rival || rival->is_defeated()) m_Guests = {};
     }
-    g_Game->gold().misc_debit(price);
+    g_Game->gold().misc_debit(gold);
     m_LastGrade = establishment::grade_of(quality());
     m_LastGuests = m_Guests;
     const std::string result = hold(m_LastGrade);
@@ -194,7 +195,7 @@ void cFeasts::week(cBuilding& house) {
     double best_performance = 0;
     house.girls().apply([&](sGirl& girl) {
         if (girl.is_dead() || (girl.m_DayJob != JOB_HOSTESS && girl.m_NightJob != JOB_HOSTESS)) return;
-        girl.fame(m_LastGrade >= 3 ? 1 : 0);
+        girl.fame(m_LastGrade >= 3 ? (m_Grand ? 2 : 1) : 0);
         const double performance = girl.job_performance(JOB_HOSTESS);
         if (!best || performance > best_performance) {
             best = &girl;
@@ -205,7 +206,9 @@ void cFeasts::week(cBuilding& house) {
 }
 
 std::string cFeasts::hold(int grade) {
-    std::string intro = "You gave a feast for " + name(m_Guests) + " in your house";
+    const int points = favour(m_Guests.Guests, grade, m_Grand);
+    std::string intro = std::string(m_Grand ? "You gave a grand feast for " : "You gave a feast for ") + name(m_Guests) +
+                        (m_Grand ? " in your great hall" : " in your house");
     std::string who = "Your favour with " + name(m_Guests);
     const char* told[5] = {
             "The soup was cold, a tray went down a countess's back, and the guests fled before midnight.",
@@ -216,27 +219,28 @@ std::string cFeasts::hold(int grade) {
     std::string more;
     switch (m_Guests.Guests) {
         case EGuests::NOBILITY:
-            m_LastFavour = g_Game->factions().change(factions::EFaction::NOBILITY, favour(m_Guests.Guests, grade), "your feasts");
+            m_LastFavour = g_Game->factions().change(factions::EFaction::NOBILITY, points, "your feasts");
             g_Game->patrons().feast(grade);
-            g_Game->audiences().after_feast(grade);
+            g_Game->audiences().after_feast(grade, m_Grand);
             break;
         case EGuests::CITY_HALL:
             told[0] = "The soup was cold, a tray went down the mayor's back, and the councillors remembered other business.";
             told[4] = "The council was an hour late for its next session, and nobody minded.";
-            m_LastFavour = g_Game->factions().change(factions::EFaction::CITY_HALL, favour(m_Guests.Guests, grade), "your feasts");
+            m_LastFavour = g_Game->factions().change(factions::EFaction::CITY_HALL, points, "your feasts");
             break;
         case EGuests::CHURCH:
-            intro = "You fed the poor of the parish in your house";
+            intro = m_Grand ? "You fed the poor of the whole town in your great hall" : "You fed the poor of the parish in your house";
             who = "Your favour with the church";
             told[0] = "The soup was thin, the bread was old, and the priest saw it.";
             told[1] = "Most of them left hungry.";
             told[2] = "Everyone had enough to eat.";
             told[3] = "Everyone had enough to eat, and something to take home.";
             told[4] = "They sang on the way home, and the priest spoke of it on the temple steps.";
-            m_LastFavour = g_Game->factions().change(factions::EFaction::CHURCH, favour(m_Guests.Guests, grade), "your feasts");
+            m_LastFavour = g_Game->factions().change(factions::EFaction::CHURCH, points, "your feasts");
             break;
         case EGuests::RIVAL: {
-            intro = "You gave a dinner for " + m_Guests.Rival + " in your house";
+            intro = std::string(m_Grand ? "You gave a grand dinner for " : "You gave a dinner for ") + m_Guests.Rival +
+                    (m_Grand ? " in your great hall" : " in your house");
             who = "The attitude of " + m_Guests.Rival;
             told[0] = "The soup was cold, and your guests tasted each course as if it were poisoned.";
             told[1] = "Your guests were polite about it and left early.";
@@ -245,7 +249,7 @@ std::string cFeasts::hold(int grade) {
             told[4] = "Your guests raised their glasses to you and kept your girls laughing until dawn.";
             auto& rivals = g_Game->rivals();
             cRival& rival = *rivals.rival_named(m_Guests.Rival);
-            m_LastFavour = rival.m_Attitude.change(favour(m_Guests.Guests, grade), "your dinner");
+            m_LastFavour = rival.m_Attitude.change(points, "your dinner");
             if (rival.at_war() && grade >= GOOD_GRADE && rivals.no_deals_weeks() == 0) {
                 rivals.truce(rival);
                 more = " You shook hands on a truce of " + std::to_string(diplomacy::TRUCE_WEEKS) + " weeks.";
@@ -253,7 +257,7 @@ std::string cFeasts::hold(int grade) {
             break;
         }
     }
-    return intro + " (grade " + establishment::grade_letter(grade) + ", " + std::to_string(cost(m_Guests.Guests)) + " gold). " +
+    return intro + " (grade " + establishment::grade_letter(grade) + ", " + std::to_string(price()) + " gold). " +
            told[std::clamp(grade - 1, 0, 4)] + " " + who + ": " + signed_text(m_LastFavour) + "." + more;
 }
 
@@ -261,6 +265,7 @@ void cFeasts::save(tinyxml2::XMLElement& el) const {
     el.SetAttribute("Weeks", m_Weeks);
     el.SetAttribute("Work", m_Work);
     if (m_Unpaid) el.SetAttribute("Unpaid", true);
+    if (m_Grand) el.SetAttribute("Grand", true);
     if (m_LastGrade >= 0) {
         el.SetAttribute("LastGrade", m_LastGrade);
         el.SetAttribute("LastFavour", m_LastFavour);
@@ -282,6 +287,7 @@ void cFeasts::load(const tinyxml2::XMLElement* el) {
     m_Weeks = std::clamp(el->IntAttribute("Weeks", 0), 0, WEEKS);
     m_Work = el->DoubleAttribute("Work", 0);
     m_Unpaid = el->BoolAttribute("Unpaid", false);
+    m_Grand = el->BoolAttribute("Grand", false);
     m_LastGrade = el->IntAttribute("LastGrade", -1);
     m_LastFavour = el->IntAttribute("LastFavour", 0);
     auto guests = [](const tinyxml2::XMLElement& e, const char* attribute) {

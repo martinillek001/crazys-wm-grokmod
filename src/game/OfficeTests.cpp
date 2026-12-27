@@ -40,7 +40,11 @@
 #include "screens/BuildingScreenManagement.h"
 #include "buildings/src/school/cSchool.h"
 #include "Family.h"
+#include "Audience.h"
+#include "Feasts.h"
 #include "Household.h"
+#include "Residence.h"
+#include "widgets/cCheckBox.h"
 #include "widgets/IListBox.h"
 
 extern std::unique_ptr<IGame> g_Game;
@@ -808,6 +812,106 @@ TEST_CASE("the household on the screens: the setup of the house, its girls, the 
     window_manager().InputChoice("What do you teach Elsa? The lesson costs one more interaction.",
                                  {"Oral Sex: 60, +4 to +6", "Anal: 60, +4 to +6", "Go Back"}, [](int) {});
     ui.save("household_lesson" + width);
+  }
+}
+
+TEST_CASE("the residence on the screens: the setup of the house rebuilds it, adds the wings and sends the letters") {
+  for (auto size : {std::make_pair(1920, 1080), std::make_pair(1024, 768)}) {
+    sOfficeUi ui(size.first, size.second);
+    if (!ui.ok) return;
+    const std::string width = "_" + std::to_string(size.first);
+    g_Game->gold().misc_credit(100000);
+    g_Game->AddTalkCount(5 - g_Game->GetTalkCount());
+    auto setup = std::make_shared<cScreenBuildingSetup>();
+    window_manager().add_window(setup);
+    auto open_setup = [&](cBuilding* building) {
+        window_manager().SetActiveBuilding(building);
+        window_manager().PopAll();
+        window_manager().push("Player's Office");
+        window_manager().push(setup->name());
+        window_manager().UpdateCurrent();
+    };
+    auto widget = [&](const char* name) { return setup->GetWidget(setup->get_id(name)); };
+    auto choose = [&](int option) {
+        window_manager().UpdateCurrent();
+        for (int i = 0; i <= option; ++i) ui.press(SDLK_DOWN);
+        ui.press(SDLK_RETURN);
+        for (int i = 0; i < 2; ++i) window_manager().UpdateCurrent();       // the dialog goes, and then its window
+    };
+    auto read_message = [&]() {                     // what the game says after it
+        REQUIRE(ui.top() != setup->name());
+        ui.press(SDLK_RETURN);
+        for (int i = 0; i < 2; ++i) window_manager().UpdateCurrent();
+    };
+    const auto only_house = {"ResidenceInfo", "ResidenceButton"};
+    const auto wings = {"LetterButton", "GrandFeastToggle", "MassToggle"};
+    const auto elsewhere = {"AdvertisingSlider", "AdvertisingValue", "AdvertisingResult"};
+
+    open_setup(ui.brothel);
+    for (const char* name : only_house) CHECK(widget(name)->IsHidden());
+    for (const char* name : wings) CHECK(widget(name)->IsHidden());
+    for (const char* name : elsewhere) CHECK_FALSE(widget(name)->IsHidden());
+    open_setup(ui.house);
+    for (const char* name : only_house) CHECK_FALSE(widget(name)->IsHidden());
+    for (const char* name : wings) CHECK(widget(name)->IsHidden());
+    for (const char* name : elsewhere) CHECK(widget(name)->IsHidden());
+    ui.save("residence_before" + width);
+
+    // no, and then yes
+    ui.click(widget("ResidenceButton"));
+    ui.save("residence_ask" + width);
+    choose(1);
+    CHECK_FALSE(residence::is_residence(*ui.house));
+    ui.click(widget("ResidenceButton"));
+    choose(0);
+    read_message();
+    REQUIRE(residence::is_residence(*ui.house));
+    CHECK(ui.top() == setup->name());
+
+    // one wing after the other: the first one that is left
+    for (residence::EWing wing : residence::ALL_WINGS) {
+        CHECK_FALSE(residence::has(wing));
+        ui.click(widget("ResidenceButton"));
+        if (wing == residence::GREAT_HALL) ui.save("residence_wings" + width);
+        choose(0);
+        if (wing == residence::GREAT_HALL) ui.save("residence_hall" + width);
+        choose(0);
+        read_message();
+        CHECK(residence::has(wing));
+        CHECK(ui.top() == setup->name());
+    }
+    CHECK(widget("ResidenceButton")->IsDisabled());
+    for (const char* name : wings) CHECK_FALSE(widget(name)->IsHidden());
+    // nothing lies on something else
+    std::vector<cUIWidget*> shown;
+    for (int i = 0; i < (int)setup->NumWidgets(); ++i) {
+        cUIWidget* w = setup->GetWidget(i);
+        if (w && !w->IsHidden() && (dynamic_cast<cButton*>(w) || dynamic_cast<cCheckBox*>(w))) shown.push_back(w);
+    }
+    for (std::size_t i = 0; i < shown.size(); ++i) {
+        for (std::size_t j = i + 1; j < shown.size(); ++j) CHECK_FALSE(overlaps(rect_of(shown[i]), rect_of(shown[j])));
+    }
+
+    ui.click(widget("GrandFeastToggle"));
+    CHECK(feasts::of(*ui.house)->grand());
+    ui.click(widget("MassToggle"));
+    CHECK_FALSE(residence::of(*ui.house)->masses());
+    ui.click(widget("MassToggle"));
+    CHECK(residence::of(*ui.house)->masses());
+
+    // a letter that cannot be sent now, and one that can
+    ui.click(widget("LetterButton"));
+    ui.save("residence_letter" + width);
+    choose(1);
+    read_message();
+    CHECK_FALSE(g_Game->audiences().letter());
+    ui.click(widget("LetterButton"));
+    choose(0);
+    CHECK(g_Game->audiences().letter() == audience::EGuest::SHELTER);
+    CHECK(g_Game->GetTalkCount() == 4);
+    read_message();
+    CHECK(ui.top() == setup->name());
+    ui.save("residence_after" + width);
   }
 }
 

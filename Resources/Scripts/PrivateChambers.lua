@@ -363,6 +363,9 @@ function PrivateChambers(girl)
         return
     end
     Dialog("She smiles slightly and nods her agreement.")
+    if wm.HasGarden() then
+        Dialog("You meet her in your garden. She takes a warm bath under the lanterns, and the week falls off her shoulders.")
+    end
     local event = ChoiceBox("", "Cocktails", "Dinner")
     if event == 0 then
         Drinks(girl, false)

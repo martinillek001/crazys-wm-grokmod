@@ -75,7 +75,7 @@ double cost(const sGirl& girl, JOBS job, bool night) {
 double week(const sGirl& girl, JOBS day, JOBS night) {
     if (never_tires(girl)) return 0;
     double change = a_week_of_life(girl) - g_Game->settings().get_integer(settings::BALANCING_FATIGUE_REGAIN);
-    if (girl.m_Building && girl.m_Building->has_equipment(establishment::BATHS)) change -= establishment::BATH_TIREDNESS;
+    if (girl.m_Building && girl.m_Building->has_baths()) change -= establishment::BATH_TIREDNESS;
     return change + cost(girl, day, false) + cost(girl, night, true);
 }
 

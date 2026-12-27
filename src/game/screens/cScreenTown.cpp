@@ -45,6 +45,7 @@
 #include "Takeover.h"
 #include "RivalGirls.h"
 #include "Recruiting.h"
+#include "Residence.h"
 #include "Stamina.h"
 #include "cScreenRivalGirls.h"
 #include "TownLots.h"
@@ -725,16 +726,14 @@ sTownLotInfo cScreenTown::building_info(const sTownLot& lot) const
 
         info.actions.push_back(action(ACT_MANAGE, "Manage", "Enter", SDLK_1));
         info.actions.push_back(action(ACT_GIRLS, "Girls", "2", SDLK_2));
-        if (building.type() != BuildingType::HOUSE) {
-            info.actions.push_back(action(ACT_SETUP, "Setup", "3", SDLK_3));
-        }
+        info.actions.push_back(action(ACT_SETUP, "Setup", "3", SDLK_3));
         if (!info.active) info.actions.push_back(action(ACT_MAKE_ACTIVE, "Set active", "4", SDLK_4));
     };
 
     // stage 3a: every building remembers its lot
     if (cBuilding* building = g_Game->buildings().building_on(lot.name)) {
         fill_owned(*building);
-        if (lot.name == "player_house") info.title = "Your House";
+        if (lot.name == "player_house") info.title = residence::is_residence(*building) ? "Your Residence" : "Your House";
         // Tab goes through the brothel street first and shows the house last
         info.order = town_lots::order_of(lot.name);
         return info;

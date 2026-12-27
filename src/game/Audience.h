@@ -81,6 +81,7 @@ namespace audience {
     constexpr int HIDING_SUSPICION_WORK = 4;///< a week in another building, where the customers see her
     constexpr int FOUND_CHANCE = 2;         ///< percent a week, in the house or the dungeon
     constexpr int FOUND_CHANCE_WORK = 5;
+    constexpr int FOUND_CHANCE_CHAPEL = 1;  ///< in a house with a chapel, where she raises no suspicion either
     constexpr int HIDING_DISPOSITION = 2;   ///< hiding her; sending her back costs as much
     constexpr int REWARD_PERCENT = 10;      ///< of her price, what her owner pays for her
     constexpr int REWARD_MIN = 100;
@@ -117,6 +118,13 @@ namespace audience {
     constexpr int LOAN_PERCENT_MORE = 50;
     constexpr int LOAN_THANKS = 8;
     constexpr int LOAN_THANKS_MORE = 3;
+
+    // --- a letter from the study ---
+    constexpr int LETTER_PAUSE = 4;         ///< weeks between two letters
+    /// Whom the player can write to.
+    constexpr EGuest LETTERS[] = {EGuest::SHELTER, EGuest::COMMISSION, EGuest::ENVOY};
+    /// "the temple, for a woman who seeks protection", ...
+    const char* addressee(EGuest kind);
 
     // --- a gift of the nobility ---
     constexpr int GIFT_GRADE = 5;           ///< a feast of grade A or better
@@ -203,8 +211,16 @@ namespace audience {
         bool fits(EGuest kind);
         /// One of this kind comes now (the end of the week, or the tests). False if he does not fit.
         bool invite(EGuest kind);
-        /// The nobility was at a feast of this grade: it may send a gift.
-        void after_feast(int grade);
+        /// The nobility was at a feast of this grade: it may send a gift, and after a grand one it is twice as likely to.
+        void after_feast(int grade, bool grand = false);
+
+        // --- the letters from the study (Residence.h) ---
+        /// Why the player cannot write to somebody of this kind now, in a few words; empty if he can.
+        std::string why_no_letter(EGuest kind);
+        /// He writes, and the guest comes at the end of the week. False if he cannot.
+        bool write_letter(EGuest kind);
+        /// Whom he wrote to this week.
+        std::optional<EGuest> letter() const { return m_Letter; }
         /// The chance that a woman who seeks protection takes the player's offer.
         prison::sChance shelter_chance(const sGuest& guest) const;
         /// The chance that the envoy gives more.
@@ -232,6 +248,7 @@ namespace audience {
         std::string shelter(bool temple);
         std::string runaway(EAnswer answer);
         std::string envoy(EAnswer answer);
+        void letter_week();
         void ward_week();
         void hiding_week();
         void loans_week();
@@ -244,6 +261,8 @@ namespace audience {
         int m_GirlWeek = -1000;             ///< the last week a girl came to the player through his house
         sWard m_Ward;
         std::vector<sLoan> m_Loans;
+        std::optional<EGuest> m_Letter;     ///< the answer comes at the end of the week
+        int m_LetterWeek = -1000;           ///< when the player last wrote one
     };
 
     /// Whether she is the maid of a lord, who only learns here.

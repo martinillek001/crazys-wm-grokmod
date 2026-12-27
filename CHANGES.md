@@ -1,4 +1,47 @@
 # After Velvet Crown 1.5 alpha
+## Your house, fourth stage: the residence
+In the setup of your house you can rebuild it into a residence, for 25 000 gold once and 300 gold a week from then on. The
+rules are in `Residence.h`. There is no way back.
+* **Room for all four positions**: housekeeper, teacher, companion and scribe. A house has room for three of them.
+* **30 rooms.** A house has at most 20 now, instead of 60. Rooms you have built already stay.
+* **Four wings**, each bought once. Each gives you something new to do:
+
+| Wing | Gold | What it gives |
+|---|---|---|
+| Great hall | 8 000 | Grand feasts, switched on next to the guests of the feast. They cost twice as much, and the favour they win or lose is half as much again. After an excellent one the nobility is twice as likely to send a gift. |
+| Study | 6 000 | Every four weeks a letter: you choose who comes to talk to you at the end of the week. A woman who seeks protection, a lord with a maid for your school, or the envoy of a rival; the same guest once in eight weeks. A letter costs an interaction, unless a good scribe writes it. |
+| Chapel | 5 000 | A mass every week for 100 gold, which brings 3 points with the church. You can switch it off. A runaway slave you hide in the house raises no suspicion there, and is found half as often. |
+| Garden with baths | 7 000 | The girls of the house recover as in a brothel with baths. A tired girl can come for an evening too, and it takes 20 tiredness from her. |
+
+* The setup of the house has a section for the residence instead of the advertising, which did nothing there. The town map and
+  the card of the house say what it has.
+
+### Repairs on the way
+* The keys and the mouse went to every dialog that was waiting, not only to the one you saw. A message behind a question was
+  gone before you could read it.
+* The warning that you cannot pay the next feast always spoke of the nobility and 500 gold, whoever was invited.
+* The card of your house on the town map had no "Setup", unlike those of all other buildings.
+* A girl who ended her onboarding could take the last room of a building in the same week in which a new girl was promised it,
+  and the building had one girl too many.
+* The setup said "Rooms: 40 of at most 20" when a building had more rooms than its class allows now.
+
+### Measured
+40 games of a year for each line, against the same games without the change. A player who does not rebuild the house gets
+exactly the same games as before, to the last gold. The prices of the residence and its wings are not in the numbers.
+
+| Large business, 432 000 gold a year | Gold a year | Besides |
+|---|---|---|
+| Residence without anything new in it | -13 000 ± 1 000 | |
+| Housekeeper as the fourth position | +4 200 ± 3 300 | she saves 240 gold a week |
+| The same with excellent girls, 1 000 000 gold a year | +22 400 ± 3 200 | she saves 500 gold a week |
+| Great hall, every feast a grand one | -5 200 ± 2 300 | nobility +11 |
+| Chapel | -4 900 ± 600 | church +57 |
+| Garden with baths | +2 300 ± 2 500 | within the noise |
+| Study, a maid for the school whenever it can be | +400 ± 1 200 | nobility +2, two orders a year instead of one |
+
+A residence is something to spend gold on, not an investment: only a large business with excellent girls earns its weekly
+costs back, and the price only after three to four years.
+
 ## Your house, third stage: the family
 Your Wife was a trait that nobody could get, and the favourite was a job on a shift list. Now both come from evenings together.
 The rules are in `Family.h`.
