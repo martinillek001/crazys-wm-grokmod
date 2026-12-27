@@ -171,32 +171,6 @@ private:
     }
 };
 
-class PersonalBedWarmerJob: public cGenericJob {
-public:
-    PersonalBedWarmerJob() : cGenericJob(JOB_PERSONALBEDWARMER) {
-        m_Info.ShortName = "BdWm";
-        m_Info.Description = "She will stay in your bed at night with you.";
-        m_Info.Shift = EJobShift::NIGHT;
-        m_Info.Phases = EJobPhase::PRODUCE;
-        m_Info.FreeOnly = false;
-    }
-
-    bool CheckCanWork(cGirlShift& girl) const override {
-        return true;
-    }
-    bool CheckRefuseWork(cGirlShift& girl) const override {
-        return false;
-    }
-private:
-    double GetPerformance(const sGirl& girl, bool estimate) const override {
-        return 0;
-    }
-
-    void DoWork(cGirlShift& shift) const override {
-        take_result(shift, WorkPersonalBedWarmer(shift.girl(), shift.is_night_shift(), shift.rng()));
-    }
-};
-
 class NullJob : public cGenericJob {
 public:
     NullJob(JOBS job, const char* desc) : cGenericJob(job) {
@@ -224,7 +198,6 @@ public:
 void RegisterSpecialJobs(cJobManager& mgr) {
     mgr.register_job(std::make_unique<FreeTimeJob>());
     mgr.register_job(std::make_unique<TorturerJob>());
-    mgr.register_job(std::make_unique<PersonalBedWarmerJob>());
     mgr.register_job(std::make_unique<NullJob>(JOB_INDUNGEON, "She is languishing in the dungeon."));
     mgr.register_job(std::make_unique<NullJob>(JOB_RUNAWAY, "She has escaped."));
 }

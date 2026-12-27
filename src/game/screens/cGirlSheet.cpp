@@ -22,6 +22,7 @@
 #include <cstring>
 #include <sstream>
 #include "Audience.h"
+#include "Family.h"
 #include "IGame.h"
 #include "Stamina.h"
 #include "Prison.h"
@@ -179,6 +180,25 @@ namespace {
                                     ", who comes for her in " + std::to_string(ward.WeeksLeft) + (ward.WeeksLeft == 1 ? " week" : " weeks") +
                                     " and pays you by her manners, the average of refinement and charisma. They are at " +
                                     std::to_string(audience::manners(girl)) + " now."});
+        }
+        if (!purchase) {
+            const std::string evenings = "You have spent " + std::to_string(girl.m_Evenings) +
+                                         (girl.m_Evenings == 1 ? " evening" : " evenings") + " together.";
+            if (family::is_wife(girl)) {
+                status.chips.push_back({"Your wife", ESheetTone::BRASS, evenings + " Her position in your house is beside the others. "
+                                        "If she works for customers, you lose her love and the church. To part, talk to her about it."});
+            }
+            if (family::is_favourite(girl)) {
+                status.chips.push_back({"Your favourite", ESheetTone::BRASS, evenings + " She has the best room of your house, and an evening "
+                                        "with her costs you no more than the talk."});
+            } else if (girl.m_Evenings > 0 && !family::is_wife(girl)) {
+                status.chips.push_back({std::to_string(girl.m_Evenings) + (girl.m_Evenings == 1 ? " evening" : " evenings") + " with you",
+                                        ESheetTone::MUTED, "After " + std::to_string(family::FAVOURITE_EVENINGS) + " she may be your "
+                                        "favourite, after " + std::to_string(family::WEDDING_EVENINGS) + " a free girl may marry you."});
+            }
+            if (g_Game->family().leaving(girl)) {
+                status.chips.push_back({"Leaves you", ESheetTone::WARNING, "She has packed her things and leaves at the end of the week."});
+            }
         }
         if (prison::in_debt(girl)) {
             status.chips.push_back({"Works off " + std::to_string(girl.m_PrisonDebt) + " gold", ESheetTone::WARNING,

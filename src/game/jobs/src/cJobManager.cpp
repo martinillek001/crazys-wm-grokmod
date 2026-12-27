@@ -180,6 +180,22 @@ sCustomer cJobManager::GetMiscCustomer(cBuilding& brothel)
 
 // ----- Job related
 
+bool is_sex_job(JOBS job) {
+    switch (job) {
+        case JOB_XXXENTERTAINMENT:
+        case JOB_CASINOSTRIPPER:
+        case JOB_BROTHELSTRIPPER:
+        case JOB_MASSEUSE:
+        case JOB_WHOREBROTHEL:
+        case JOB_WHORESTREETS:
+        case JOB_ESCORT:
+        case JOB_PATRONMISTRESS:
+            return true;
+        default:
+            return false;
+    }
+}
+
 bool cJobManager::is_job_Paid_Player(JOBS Job)
 {
 /*
@@ -233,7 +249,6 @@ bool cJobManager::is_job_Paid_Player(JOBS Job)
         //house
         Job ==    JOB_HEADGIRL            ||    //
         Job ==    JOB_RECRUITER            ||    //
-        Job ==    JOB_PERSONALBEDWARMER    ||    //
         Job ==    JOB_HOUSECOOK            ||    //
         Job ==    JOB_SCRIBE                ||    //
         Job ==    JOB_CLEANHOUSE            ||    //

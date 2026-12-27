@@ -30,6 +30,7 @@ extern "C" {
 #include "character/cPlayer.h"
 
 #include "character/sGirl.h"
+#include "Family.h"
 #include "Household.h"
 #include "IGame.h"
 #include "Prison.h"
@@ -118,6 +119,24 @@ void sLuaGirl::init(lua_State* L) {
             {"lesson_refusal", sLuaGirl::lesson_refusal},
             {"lesson_skills", sLuaGirl::lesson_skills},
             {"give_lesson", sLuaGirl::give_lesson},
+            {"evening_refusal", sLuaGirl::evening_refusal},
+            {"begin_evening", sLuaGirl::begin_evening},
+            {"spoil_evening", sLuaGirl::spoil_evening},
+            {"end_evening", sLuaGirl::end_evening},
+            {"evenings", sLuaGirl::evenings},
+            {"weeks_with_you", sLuaGirl::weeks_with_you},
+            {"is_favourite", sLuaGirl::is_favourite},
+            {"favourite_refusal", sLuaGirl::favourite_refusal},
+            {"make_favourite", sLuaGirl::make_favourite},
+            {"end_favourite", sLuaGirl::end_favourite},
+            {"is_your_wife", sLuaGirl::is_your_wife},
+            {"wedding_refusal", sLuaGirl::wedding_refusal},
+            {"yes_chance", sLuaGirl::yes_chance},
+            {"wedding_effect", sLuaGirl::wedding_effect},
+            {"propose", sLuaGirl::propose},
+            {"divorce", sLuaGirl::divorce},
+            {"release_refusal", sLuaGirl::release_refusal},
+            {"release", sLuaGirl::release},
             {"change_obedience", sLuaGirl::change_obedience},
             {"dungeon_regime", sLuaGirl::dungeon_regime},
             {"is_sex_type_allowed", sLuaGirl::is_sex_type_allowed},
@@ -579,6 +598,105 @@ int sLuaGirl::give_lesson(lua_State *L) {
     const long skill = luaL_checkinteger(L, 2);
     if (skill < 0 || skill >= NUM_SKILLS) return luaL_error(L, "Unknown skill %d", (int)skill);
     lua_pushinteger(L, g_Game->household().give_lesson(girl, static_cast<SKILLS>(skill)));
+    return 1;
+}
+
+// ---- you and her, see Family.h ----
+
+int sLuaGirl::evening_refusal(lua_State *L) {
+    lua_pushstring(L, family::why_no_evening(check_type(L, 1)).c_str());
+    return 1;
+}
+
+int sLuaGirl::begin_evening(lua_State *L) {
+    lua_pushboolean(L, g_Game->family().begin_evening(check_type(L, 1)));
+    return 1;
+}
+
+int sLuaGirl::spoil_evening(lua_State *L) {
+    check_type(L, 1);
+    g_Game->family().spoil_evening();
+    return 0;
+}
+
+int sLuaGirl::end_evening(lua_State *L) {
+    lua_pushboolean(L, g_Game->family().end_evening(check_type(L, 1)));
+    return 1;
+}
+
+int sLuaGirl::evenings(lua_State *L) {
+    lua_pushinteger(L, check_type(L, 1).m_Evenings);
+    return 1;
+}
+
+int sLuaGirl::weeks_with_you(lua_State *L) {
+    lua_pushinteger(L, check_type(L, 1).m_WeeksPast);
+    return 1;
+}
+
+int sLuaGirl::is_favourite(lua_State *L) {
+    lua_pushboolean(L, family::is_favourite(check_type(L, 1)));
+    return 1;
+}
+
+int sLuaGirl::favourite_refusal(lua_State *L) {
+    lua_pushstring(L, family::why_not_favourite(check_type(L, 1)).c_str());
+    return 1;
+}
+
+int sLuaGirl::make_favourite(lua_State *L) {
+    auto& girl = check_type(L, 1);
+    if (family::why_not_favourite(girl).empty()) g_Game->family().make_favourite(girl);
+    return 0;
+}
+
+int sLuaGirl::end_favourite(lua_State *L) {
+    if (family::is_favourite(check_type(L, 1))) g_Game->family().end_favourite();
+    return 0;
+}
+
+int sLuaGirl::is_your_wife(lua_State *L) {
+    lua_pushboolean(L, family::is_wife(check_type(L, 1)));
+    return 1;
+}
+
+int sLuaGirl::wedding_refusal(lua_State *L) {
+    lua_pushstring(L, family::why_no_wedding(check_type(L, 1)).c_str());
+    return 1;
+}
+
+int sLuaGirl::yes_chance(lua_State *L) {
+    lua_pushinteger(L, family::yes_chance(check_type(L, 1)));
+    return 1;
+}
+
+int sLuaGirl::wedding_effect(lua_State *L) {
+    const int nobility = family::wedding_nobility(check_type(L, 1));
+    std::string text = "Your favour with the church: +" + std::to_string(family::WEDDING_CHURCH);
+    if (nobility != 0) text += ", with the nobility: " + std::string(nobility > 0 ? "+" : "") + std::to_string(nobility);
+    lua_pushstring(L, (text + ".").c_str());
+    return 1;
+}
+
+int sLuaGirl::propose(lua_State *L) {
+    lua_pushboolean(L, g_Game->family().propose(check_type(L, 1)));
+    return 1;
+}
+
+int sLuaGirl::divorce(lua_State *L) {
+    if (family::is_wife(check_type(L, 1))) g_Game->family().divorce();
+    return 0;
+}
+
+int sLuaGirl::release_refusal(lua_State *L) {
+    lua_pushstring(L, family::why_no_release(check_type(L, 1)).c_str());
+    return 1;
+}
+
+int sLuaGirl::release(lua_State *L) {
+    auto& girl = check_type(L, 1);
+    luaL_checktype(L, 2, LUA_TBOOLEAN);
+    lua_pushboolean(L, g_Game->family().release(girl, lua_toboolean(L, 2)));
     return 1;
 }
 

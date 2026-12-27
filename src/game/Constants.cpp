@@ -206,7 +206,7 @@ const std::array<const char*, NUM_JOBS>& get_job_names() {
             "Fertility Treatment", "Chairman", "Doctor",
             "Nurse", "Intern", "Janitor",
             "Farm Manager", "Marketer", "Farm Hand", "Farmer", "Gardener", "Shepherd", "Rancher", "Brewer",
-            "Head Girl", "Bed Warmer", "House Cook", "Hostess", "Scribe",
+            "Head Girl", "House Cook", "Hostess", "Scribe",
             "Clean House", "Mistress", "Practice Skills", "Fake Orgasm Expert",
             "SO Straight", "SO Bisexual", "SO Lesbian",
             "Headmistress", "Teacher", "Service Course", "Medicine Course", "Stage Course", "Crafts Course", "Magic Course",

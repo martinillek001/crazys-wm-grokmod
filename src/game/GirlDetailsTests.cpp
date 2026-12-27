@@ -27,6 +27,8 @@
 #include "screens/cScreenRivalGirls.h"
 #include "cRival.h"
 #include "Factions.h"
+#include "Family.h"
+#include "buildings/house/cHouse.h"
 #include "cGangs.h"
 #include "cGangManager.hpp"
 #include "Poaching.h"
@@ -1032,5 +1034,96 @@ TEST_CASE("girl details: the treatment button sends her to the clinic and takes 
         window_manager().UpdateCurrent();
         CHECK(ui.ivy->m_Building == ui.brothel);
         CHECK(ui.ivy->m_DayJob == JOB_CLEANING);
+    }
+}
+
+TEST_CASE("girl details: the talk leads to an evening, to the favourite and to the wedding") {
+    for (auto size : {std::make_pair(1920, 1080), std::make_pair(1024, 768)}) {
+        sDetailsUi ui(size.first, size.second);
+        if (!ui.ok) return;
+        const std::string width = "_" + std::to_string(size.first);
+        auto& house = g_Game->buildings().AddBuilding(std::unique_ptr<cBuilding>(new sHouse()));
+        house.m_NumRooms = 20;
+        house.set_name("Your House");
+        house.add_girl(ui.brothel->remove_girl(ui.ivy.get()));
+        g_Game->gold().misc_credit(50000);
+        g_Game->AddTalkCount(20 - g_Game->GetTalkCount());
+        auto& ivy = *ui.ivy;
+        ivy.set_stat(STAT_HEALTH, 90);
+        ivy.set_stat(STAT_TIREDNESS, 10);
+        ivy.set_stat(STAT_PCLOVE, 85);
+        ivy.set_stat(STAT_REFINEMENT, 75);
+        ivy.m_Evenings = 2;
+        ivy.m_WeeksPast = 30;
+        // the shots show the interface, not the pictures
+        auto shot = [&](const std::string& name) {
+            for (int i = 0; i < (int)ui.screen->NumWidgets(); ++i) {
+                auto* image = dynamic_cast<cImageItem*>(ui.screen->GetWidget(i));
+                if (image && image->GetWidth() > 200) image->hide();
+            }
+            ui.save(name + width);
+        };
+        auto choose = [&](int option) {
+            for (int i = 0; i <= option; ++i) ui.press(SDLK_DOWN);
+            ui.press(SDLK_RETURN);
+        };
+        auto talk = [&] {
+            cButton* button = nullptr;
+            for (int i = 0; i < (int)ui.screen->NumWidgets(); ++i) {
+                auto* made = dynamic_cast<cButton*>(ui.screen->GetWidget(i));
+                if (made && made->GetLabel() == "Interact") button = made;
+            }
+            REQUIRE(button);
+            ui.click(button->GetXPos() + button->GetWidth() / 2, button->GetYPos() + button->GetHeight() / 2);
+            REQUIRE(ui.top() != "Girl Details");
+        };
+        // the talk: reward, chat, bedroom, office, evening, lesson, you and her
+        const int YOU_AND_HER = 6;
+        auto until_card = [&] { for (int i = 0; i < 20 && ui.top() != "Girl Details"; ++i) choose(0); };
+        ui.screen->init(false);
+        shot("family_card");
+
+        talk();
+        shot("family_talk");
+        choose(YOU_AND_HER);
+        shot("family_not_yet");                         // "2 of 3 evenings together"
+        choose(2);                                      // "Go Back", and the first options
+        until_card();
+
+        ivy.m_Evenings = 9;
+        talk();
+        choose(YOU_AND_HER);
+        shot("family_menu");
+        choose(0);
+        shot("family_favourite");
+        choose(0);
+        until_card();
+        CHECK(family::is_favourite(ivy));
+
+        for (int i = 0; i < 30 && !family::is_wife(ivy); ++i) {
+            g_Game->AddTalkCount(20 - g_Game->GetTalkCount());
+            ivy.m_ProposalWeek = -1;
+            talk();
+            choose(YOU_AND_HER);
+            choose(1);
+            if (i == 0) shot("family_wedding");
+            choose(0);
+            until_card();
+        }
+        REQUIRE(family::is_wife(ivy));
+        ui.screen->init(false);
+        shot("family_wife");
+        const auto& chips = ui.page(SHEET_OVERVIEW).sections.front().chips;
+        for (const char* label : {"Your wife", "Your favourite"}) {
+            CHECK(std::any_of(chips.begin(), chips.end(), [&](const sSheetChip& chip) { return chip.label == label; }));
+        }
+        talk();
+        choose(YOU_AND_HER);
+        choose(1);
+        shot("family_divorce");
+        choose(1);                                      // "Stay married"
+        CHECK(family::is_wife(ivy));
+        choose(2);
+        until_card();
     }
 }

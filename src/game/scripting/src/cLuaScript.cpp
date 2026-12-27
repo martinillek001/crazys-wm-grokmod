@@ -41,6 +41,7 @@
 #include "TheatrePatrons.h"
 #include "Factions.h"
 #include "TownEvents.h"
+#include "Family.h"
 #include "HouseSize.h"
 #include "Applicants.h"
 #include "Audience.h"
@@ -134,6 +135,15 @@ static const luaL_Reg funx [] = {
         { "AddPlayerGold",               cify_int_arg([](int amount) { g_Game->gold().misc_credit(amount); })},
         { "TakePlayerGold",              cify_int_arg_ret([](int amount) { return g_Game->gold().misc_debit(amount); })},
         { "GetPlayerGold",               cify_no_arg([](){ return g_Game->gold().ival(); })},
+        // the player's favourite and wife, see Family.h
+        { "FavouriteName",               [](lua_State* L) -> int {
+            const sGirl* girl = g_Game->family().favourite();
+            lua_pushstring(L, girl ? girl->FullName().c_str() : "");
+            return 1;
+        }},
+        { "WeddingCost",                 cify_no_arg([](){ return family::WEDDING_COST; })},
+        { "DivorceShare",                cify_no_arg([](){ return family::divorce_share(); })},
+        { "FarewellGold",                cify_no_arg([](){ return family::FAREWELL_GOLD; })},
         // stage 2c: the moneylender
         { "DebtOwed",                    cify_no_arg([](){ auto& m = g_Game->moneylender(); return (int)m.Debt; })},
         { "DebtLimit",                   cify_no_arg([](){ return (int)moneylender::DEBT_LIMIT; })},

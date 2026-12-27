@@ -153,6 +153,9 @@ struct sGirl : public ICharacter, public std::enable_shared_from_this<sGirl>
     int m_OnboardingWeeks = 0;      ///< in the onboarding of the player's house, or below zero when it is over (Household.h)
     std::string m_HidesFrom;        ///< a runaway slave whom the player hides: her owner, "a merchant" (Audience.h)
     int m_LessonWeek = -1;          ///< the week in which the player gave her a lesson
+    int m_Evenings = 0;             ///< spent together with the player (Family.h)
+    int m_EveningWeek = -1;         ///< the week of the last one, also if it was spoiled
+    int m_ProposalWeek = -1;        ///< the week in which the player asked her to marry him
 
     bool m_UseAntiPreg;                            // if true she will use anit preg measures
     bool m_ForcedToWork = false;                   // a slave works even against her will, and loses happiness for it

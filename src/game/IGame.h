@@ -63,6 +63,7 @@ struct sMoneylender;
 struct sDebtBook;
 namespace factions { class cFactions; class cTownEvents; }
 namespace applicants { class cApplicants; }
+namespace family { class cFamily; }
 namespace household { class cHousehold; }
 namespace audience { class cAudiences; }
 namespace fear { class cFear; }
@@ -191,6 +192,8 @@ public:
     applicants::cApplicants& applicants();
     /// The player's household: the onboarding, the positions of the house and his own lessons.
     household::cHousehold& household();
+    /// The player's evenings, his favourite and his wife.
+    family::cFamily& family();
     /// The guests who wait in the player's house to talk to him.
     audience::cAudiences& audiences();
 
@@ -346,6 +349,7 @@ protected:
     std::unique_ptr<factions::cTownEvents> m_TownEvents;
     std::unique_ptr<applicants::cApplicants> m_Applicants;
     std::unique_ptr<household::cHousehold> m_Household;
+    std::unique_ptr<family::cFamily> m_Family;
     std::unique_ptr<audience::cAudiences> m_Audiences;
 
     Date m_Date = {1209, 1, 1};

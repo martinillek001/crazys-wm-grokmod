@@ -18,6 +18,7 @@
 #include <cmath>
 #include "Factions.h"
 #include "Feasts.h"
+#include "Family.h"
 #include "Household.h"
 #include "IGame.h"
 #include "Kitchen.h"
@@ -141,6 +142,10 @@ namespace {
         }
         std::string text = who.empty() ? "" : who + ".";
         auto add = [&](const std::string& more) { if (!more.empty()) text += (text.empty() ? "" : " ") + more; };
+        const sGirl* wife = g_Game->family().wife();
+        const sGirl* favourite = g_Game->family().favourite();
+        if (wife) add(wife->FullName() + " is your wife.");
+        if (favourite && favourite != wife) add(favourite->FullName() + " is your favourite.");
         if (const int students = workers(building, JOB_TRAINING)) {
             add(count(students, "new girl", "new girls") + " in the onboarding.");
         }

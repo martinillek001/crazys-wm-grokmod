@@ -25,7 +25,6 @@ set(BUILDING_SRC
         src/house/cHouse.cpp
         src/house/House.cpp
         src/house/Training.cpp
-        src/house/WorkPersonalBedWarmer.cpp
         src/school/cSchool.cpp
         src/school/SchoolJobs.cpp
         src/workshop/cWorkshop.cpp

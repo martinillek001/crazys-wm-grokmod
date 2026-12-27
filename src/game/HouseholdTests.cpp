@@ -354,7 +354,6 @@ TEST_CASE("positions: the Head Girl fills none of them, and the first hostess is
     CHECK(count(JOB_MISTRESS) == 0);
     CHECK(count(JOB_SCRIBE) == 0);
     CHECK(count(JOB_HOSTESS) == 0);
-    CHECK(count(JOB_PERSONALBEDWARMER) == 1);
     add_worker(house(), JOB_HOSTESS);
     for (int i = 0; i < 6; ++i) {
         std::stringstream message;
@@ -505,7 +504,7 @@ TEST_CASE("lessons: eight to twelve points for one more interaction, one a week 
     }
     for (int i = 0; i < 4; ++i) CHECK(home().give_lesson(*others[i], SKILL_ANAL) > 0);
     CHECK(home().lessons() == household::LESSONS_A_WEEK);
-    CHECK(household::why_no_lesson(*others[4]) == "you gave five lessons this week");
+    CHECK(household::why_no_lesson(*others[4]) == "you have no more time this week");
     CHECK(home().give_lesson(*others[4], SKILL_ANAL) == 0);
     g_Game->advance_date();
     CHECK(home().lessons() == 0);
@@ -538,14 +537,13 @@ TEST_CASE("lessons: half as fast from 60, never above 80, and the rules of the b
     CHECK_FALSE(offers(SKILL_ANAL));
 }
 
-TEST_CASE("lessons: your daughter gets none, warms no bed, and nobody sends her to the onboarding") {
+TEST_CASE("lessons: your daughter gets none, and nobody sends her to the onboarding") {
     test_game::sHeadlessGame game;
     auto girl = daughter();
     girl->lose_trait(traits::VIRGIN);
     house().add_girl(girl);
     CHECK(household::why_no_lesson(*girl) == "she is your daughter");
     CHECK(home().give_lesson(*girl, SKILL_ORALSEX) == 0);
-    CHECK(g_Game->job_manager().assign_job(*girl, JOB_PERSONALBEDWARMER, EJobShift::NIGHT) == "She is your daughter.");
     CHECK_FALSE(household::needs_onboarding(*girl));
     std::stringstream message;
     house().auto_assign_job(*girl, message, false);

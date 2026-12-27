@@ -35,6 +35,7 @@
     <Event Name="girl:chat:brothel" Script="Chat.lua" Function="ChatBrothel" />
     <Event Name="girl:refuse" Script="DefaultInteract.lua" Function="Refuse" />
     <Event Name="girl:training" Script="PersonalLesson.lua" Function="PersonalLesson" />
+    <Event Name="girl:family" Script="Family.lua" Function="YouAndHer" />
 
     <Event Name="girl:bedroom:finger" Script="Bedroom/PleasureHer.lua" Function="FingerHer" />
     <Event Name="girl:bedroom:lick" Script="Bedroom/PleasureHer.lua" Function="EatHerOut" />
