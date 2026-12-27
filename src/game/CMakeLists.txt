@@ -246,7 +246,7 @@ add_executable(WhoreMasterTest EXCLUDE_FROM_ALL ${AllWmObjects} unittest.cpp ../
         LinksTests.cpp
         RebuildTests.cpp
         )
-target_link_libraries(WhoreMasterTest PUBLIC WmGameObjects)
+target_link_libraries(WhoreMasterTest PUBLIC WmGameObjects PRIVATE SDL2::Image)
 # the engine's widgets, for the tests of how lists look (ListBoxTests)
 target_include_directories(WhoreMasterTest PRIVATE ${CMAKE_CURRENT_SOURCE_DIR} ${CMAKE_CURRENT_SOURCE_DIR}/scripting/src
                            ${CMAKE_CURRENT_SOURCE_DIR}/../engine)

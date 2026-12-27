@@ -26,8 +26,7 @@
 #include "buildings/AutoRest.h"
 
 #include "jobs/FreeTime.h"
-void WorkTorturer(sGirl& girl, bool Day0Night1, cRng& rng);
-void WorkPersonalBedWarmer(sGirl& girl, bool Day0Night1, cRng& rng);
+#include "jobs/SpecialWork.h"
 
 namespace settings{
     extern const char* PREG_COOL_DOWN;
@@ -152,7 +151,7 @@ private:
     }
 
     void DoWork(cGirlShift& shift) const override {
-        return WorkTorturer(shift.girl(), shift.is_night_shift(), shift.rng());
+        WorkTorturer(shift.girl(), shift.is_night_shift(), shift.rng());
     }
 };
 
@@ -178,7 +177,7 @@ private:
     }
 
     void DoWork(cGirlShift& shift) const override {
-        return WorkPersonalBedWarmer(shift.girl(), shift.is_night_shift(), shift.rng());
+        WorkPersonalBedWarmer(shift.girl(), shift.is_night_shift(), shift.rng());
     }
 };
 
