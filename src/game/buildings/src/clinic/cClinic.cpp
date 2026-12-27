@@ -320,7 +320,8 @@ void sClinic::auto_assign_job(sGirl& target, std::stringstream& message, bool is
         target.m_DayJob = target.m_NightJob = JOB_DOCTOR;            // as a Doctor
         ss << "work as a Doctor.";
     }
-    else if (num_girls_on_job(JOB_NURSE, is_night) < 1)            // make sure there is at least 1 Nurse
+    else if (num_girls_on_job(JOB_NURSE, is_night) < 1 &&          // make sure there is at least 1 Nurse
+             g_Game->job_manager().get_job(JOB_NURSE)->IsJobValid(target, is_night))    // who knows enough medicine
     {
         target.m_DayJob = target.m_NightJob = JOB_NURSE;
         ss << "work as a Nurse.";

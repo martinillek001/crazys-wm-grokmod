@@ -16,6 +16,7 @@
 * You should have received a copy of the GNU General Public License
 * along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
+#include "jobs/SpecialWork.h"
 #include "buildings/cBuildingManager.h"
 #include "cRng.h"
 #include <sstream>
@@ -151,8 +152,7 @@ sWorkJobResult WorkTorturer(sGirl& girl, bool Day0Night1, cRng& rng)
 
     if (!forFree)
     {
-        wages += 65;
-        //g_Game->gold().staff_wages(65);  // wages come from you
+        wages += 65;    // cJobManager::CalculatePay takes it from you
     }
 
     girl.exp(xp);

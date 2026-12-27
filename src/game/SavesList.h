@@ -51,6 +51,7 @@ public:
     void SaveXML(const std::string& target_file);
     void LoadXML(const std::string& source_file);
 
+    /// Loads the save `source_file` into `target`. What the converter changed in an older save is shown to the player.
     static bool LoadGame(const std::string& source_file, const std::function<void(std::string)>& callback, IGame& target);
 
     struct sSaveEntry {
@@ -64,6 +65,11 @@ public:
     /// list of saves. Returns false if the file could not be deleted, or if the name is not a plain file name.
     bool DeleteSave(const DirPath& saves_dir, const std::string& file_name);
 private:
+    /// Loads a save; `tell_player`: whether the player is told what the converter changed. The list of saves only looks
+    /// into the file, so it stays silent.
+    static bool read_save(const std::string& source_file, const std::function<void(std::string)>& callback, IGame& target,
+                          bool tell_player);
+
     id_lookup_t<sSaveData> m_SaveData;
 };
 

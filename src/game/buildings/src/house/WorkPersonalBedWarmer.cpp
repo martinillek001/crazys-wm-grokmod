@@ -16,6 +16,7 @@
 * You should have received a copy of the GNU General Public License
 * along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
+#include "jobs/SpecialWork.h"
 #include "jobs/cJobManager.h"
 #include "buildings/cBuildingManager.h"
 #include "cRng.h"
@@ -45,7 +46,8 @@ sWorkJobResult WorkPersonalBedWarmer(sGirl& girl, bool Day0Night1, cRng& rng)
     ss << "You tell ${name} she is going to warm your bed tonight";
 
     //initiate things I need
-    int wages = 0, tips = 0;
+    int wages = 0;
+    int extra = 0;    // what you give her on top of her pay, or she takes; slaves get it too
     int HateLove = girl.pclove();
 
 
@@ -116,7 +118,7 @@ sWorkJobResult WorkPersonalBedWarmer(sGirl& girl, bool Day0Night1, cRng& rng)
                     ss << "Noticing the girl's shakes, and the look in her eye, " << headName
                        << " suggests that tonight could help ${name} raise a little \"spending money.\"\nShe agrees to stay for "
                        << effectiveness / 2 << " extra drug money.";
-                    tips += (effectiveness / 2);
+                    extra += (effectiveness / 2);
                     girl.obedience(1);
                 }
 
@@ -218,7 +220,7 @@ sWorkJobResult WorkPersonalBedWarmer(sGirl& girl, bool Day0Night1, cRng& rng)
                 else if (is_addict(girl, true) && effectiveness > 20)
                 {
                     ss << " and offers her some drug money if she'll stay. ${name} agrees to stay for " << effectiveness << " extra gold.\n";
-                    tips += effectiveness;
+                    extra += effectiveness;
                 }
 
                 //if headgirl is a bully
@@ -251,7 +253,7 @@ sWorkJobResult WorkPersonalBedWarmer(sGirl& girl, bool Day0Night1, cRng& rng)
                     {
                         int pay = 2 * girl.askprice();
                         ss << "${name} agrees to stay for " << pay << " extra gold.\n";
-                        tips += pay;
+                        extra += pay;
                     }
 
                     else
@@ -308,7 +310,7 @@ sWorkJobResult WorkPersonalBedWarmer(sGirl& girl, bool Day0Night1, cRng& rng)
                 {
                     ss << ". Noticing her shakes and the look in her eye, you suggest tonight could help her raise a little \"spending money.\"\n"
                         << "She agrees to stay for " << effectiveness / 2 << " extra drug money.";
-                    tips += (effectiveness / 2);
+                    extra += (effectiveness / 2);
                     girl.obedience(1);
                 }
                 //Are you psychopathic
@@ -409,7 +411,7 @@ sWorkJobResult WorkPersonalBedWarmer(sGirl& girl, bool Day0Night1, cRng& rng)
                 else if (is_addict(girl, true) && effectiveness > 40)
                 {
                     ss << "You offer her some drug money if she'll stay. ${name} agrees to stay for " << 2 * effectiveness << " extra gold.\n";
-                    tips += (2 * effectiveness);
+                    extra += (2 * effectiveness);
                 }
                 //if she's worth more
                 else if (girl.beauty() > 95 || girl.any_active_trait({traits::PRINCESS, traits::QUEEN, traits::GODDESS}))
@@ -420,7 +422,7 @@ sWorkJobResult WorkPersonalBedWarmer(sGirl& girl, bool Day0Night1, cRng& rng)
                     {
                         int pay = 2 * girl.askprice();
                         ss << "${name} agrees to stay for " << pay << " extra gold.\n";
-                        tips += pay;
+                        extra += pay;
                     }
                     else
                     {
@@ -1241,13 +1243,13 @@ sWorkJobResult WorkPersonalBedWarmer(sGirl& girl, bool Day0Night1, cRng& rng)
     {
         int theft = rng.in_range(5, 50);
         ss << "\nWhile you're not looking, she steals " << theft << " gold from your room to feed her addiction.\n";
-        wages += theft;
+        extra += theft;
     }
     if (rng.percent(30) && girl.has_active_trait(traits::NATURAL_PHEROMONES))
     {
         int wowfactor = rng.in_range(5, 55);
         ss << "\nSomething about her drives you wild. You pay her " << wowfactor << " gold extra.\n";
-        wages += wowfactor;
+        extra += wowfactor;
     }
     if (rng.percent(30) && (girl.any_active_trait({traits::EXOTIC, traits::FURRY})))
     {
@@ -1299,8 +1301,6 @@ sWorkJobResult WorkPersonalBedWarmer(sGirl& girl, bool Day0Night1, cRng& rng)
     }
 
 #endif
-    if (wages < 0) wages = 0;
-    g_Game->gold().girl_support(wages);  // wages come from you
 
     // Improve stats
     int xp = 10;
@@ -1312,5 +1312,5 @@ sWorkJobResult WorkPersonalBedWarmer(sGirl& girl, bool Day0Night1, cRng& rng)
 
     girl.exp(xp);
     girl.AddMessage(ss.str(), imagetype, msgtype);
-    return {false, std::max(0, tips), 0, wages};
+    return {false, std::max(0, extra), 0, std::max(0, wages)};    // cJobManager::CalculatePay takes it from you
 }

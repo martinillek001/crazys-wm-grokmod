@@ -1,4 +1,26 @@
 # After Velvet Crown 1.5 alpha
+## Repairs for the test build of 27 December
+* **The game no longer crashes on Windows when a girl works as torturer or as bed warmer.** Both jobs were declared without
+  the result they return. Linux did not mind, but on Windows the result was written over the girl, and the game crashed in
+  the same week. 1.5 alpha has this bug too (`SpecialWork.h`).
+* **The torturer gets her wage of 65 gold a week.** The game worked it out and then forgot it.
+* **The bed warmer gets the gold the player pays for her**, and what he promises her so that she stays. Until now her pay
+  left his purse and reached nobody, and the promise was only a sentence. Both are now expenses of the house, and the
+  report of her shift names them. A slave gets a wage only if the player pays his slaves ("Pay Slaves"), as in every
+  other job, but she gets what she was promised (`SpecialJobs.cpp`, `sGirlShiftData::Gifts`).
+* A torturer or a bed warmer who refuses is reported as such, not as a girl who made 0 gold.
+* The head girl gave the bed warmer the job by day too, and the doctore did the same with the fighters of the arena.
+  Neither job exists by day: the girl neither worked nor rested. Now they work at night and are free by day
+  (`auto_assign_job`).
+* The chairman of the clinic made the first girl without a job a nurse even if she knew too little medicine for it, and
+  she did nothing. Now she starts as a janitor or an intern.
+* An older save that the game sees for the first time told what the converter changed in the main menu already, and a
+  second time when it was loaded. Now only loading it tells (`SavesList::read_save`).
+* The overview of the jobs and their traits that comes with the game (`Docs&Tools/jobs.html`, `traits.html`) still had the
+  old jobs of the farm and the old courses of the school.
+* The tests can be built for Windows again: three of them made their folders with a call that only Linux has, and one did
+  not find SDL_image.
+
 ## The buildings, fourth stage: the rebuild
 * **The farm has seven jobs instead of seventeen**, and a farm hand who cleans. The farmer also bakes, the shepherd milks,
   butchers and looks after the animals, the gardener finds the herbs, the brewer makes the potions, and the rancher breeds

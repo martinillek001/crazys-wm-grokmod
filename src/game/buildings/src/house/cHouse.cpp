@@ -54,11 +54,12 @@ void sHouse::auto_assign_job(sGirl& target, std::stringstream& message, bool is_
         target.m_DayJob = target.m_NightJob = JOB_CLEANHOUSE;
         ss << "work cleaning the house.";
     }
-        // set at least 1 bed warmer
-    else if (num_girls_on_job(JOB_PERSONALBEDWARMER, is_night) < 1
+        // set at least 1 bed warmer; she works at night only, by day she is free
+    else if (num_girls_on_job(JOB_PERSONALBEDWARMER, SHIFT_NIGHT) < 1
              && !is_virgin(target))    // Crazy added this so that it wont set virgins to this
     {
-        target.m_DayJob = target.m_NightJob = JOB_PERSONALBEDWARMER;
+        target.m_DayJob = JOB_RESTING;
+        target.m_NightJob = JOB_PERSONALBEDWARMER;
         ss << "work warming your bed.";
     }
     else if (needs_cleaner)

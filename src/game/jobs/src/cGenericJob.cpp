@@ -584,6 +584,7 @@ void cGenericJob::on_post_shift(cGirlShift& shift) const {
         ss << " gold. ";
     }
     if (money_data.Wages > 0) ss << "You paid her a salary of " << money_data.Wages << ". ";
+    if (data.Gifts > 0) ss << "On top of it, " << data.Gifts << " gold of yours went to her. ";
     ss << "In total, she got " << money_data.GirlGets << " gold and you ";
     if(money_data.PlayerGets > 0) {
         ss << "got " << money_data.PlayerGets << " gold.";

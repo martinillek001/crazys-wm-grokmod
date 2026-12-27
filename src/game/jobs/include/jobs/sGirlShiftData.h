@@ -44,6 +44,7 @@ struct sGirlShiftData {
     int Tips = 0;               // how much she received in tips
     int Earnings = 0;           // how much money did she make you directly
     int Wages = 0;              // how much do you pay her for the job
+    int Gifts = 0;              // what you give her on top of her wages; slaves whom you do not pay get it too
     int Cost = 0;               // How much money she used up to support her work (e.g. for raw materials)
     int Performance = 0;        // How well did she perform this shift
     int Enjoyment = 0;          // How much did she enjoy working this job

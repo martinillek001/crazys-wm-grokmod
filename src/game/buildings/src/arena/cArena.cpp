@@ -137,7 +137,7 @@ void sArena::auto_assign_job(sGirl& target, std::stringstream& message, bool is_
         ss << "work cleaning the arena.";
     }
 
-        // Assign fighters - 50+ combat
+        // Assign fighters - 50+ combat. The fights are at night only, by day the fighters are free
 
         /*    Only fight beasts if there are 10 or more available
         *        and 1 girl per 10 beasts so they don't get depleted too fast.
@@ -146,15 +146,17 @@ void sArena::auto_assign_job(sGirl& target, std::stringstream& message, bool is_
         *    The farm will supply them when more work gets done to it
         */
     else if (target.combat() > 60 && g_Game->storage().beasts() >= 10 &&
-            num_girls_on_job(JOB_FIGHTBEASTS, is_night) < g_Game->storage().beasts() / 10)
+            num_girls_on_job(JOB_FIGHTBEASTS, SHIFT_NIGHT) < g_Game->storage().beasts() / 10)
     {
-        target.m_DayJob = target.m_NightJob = JOB_FIGHTBEASTS;
+        target.m_DayJob = JOB_RESTING;
+        target.m_NightJob = JOB_FIGHTBEASTS;
         ss << "work fighting beast in the arena.";
     }
         // if there are not enough beasts, have the girls fight other girls
-    else if (target.combat() > 60 && num_girls_on_job(JOB_FIGHTARENAGIRLS, is_night) < 1)
+    else if (target.combat() > 60 && num_girls_on_job(JOB_FIGHTARENAGIRLS, SHIFT_NIGHT) < 1)
     {
-        target.m_DayJob = target.m_NightJob = JOB_FIGHTARENAGIRLS;
+        target.m_DayJob = JOB_RESTING;
+        target.m_NightJob = JOB_FIGHTARENAGIRLS;
         ss << "work fighting other girls in the arena.";
     }
 

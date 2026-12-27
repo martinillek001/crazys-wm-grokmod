@@ -9,11 +9,10 @@
 #include <cstdio>
 #include <cstdlib>
 #include <ctime>
+#include <filesystem>
 #include <fstream>
 #include <memory>
 #include <string>
-#include <sys/stat.h>
-#include <unistd.h>
 #include <SDL.h>
 #include "doctest.h"
 #include "IGame.h"
@@ -50,7 +49,7 @@ namespace {
         explicit sSavesFolder(bool autosave = true) {
             static int counter = 0;
             dir = "menutest_tmp_" + std::to_string(counter++);
-            mkdir(dir.c_str(), 0755);
+            std::filesystem::create_directory(dir);
             const long long now = (long long)std::time(nullptr);
             std::string list = "<?xml version=\"1.0\" ?>\n<SavesList>\n";
             if (autosave) {
@@ -71,7 +70,7 @@ namespace {
             for (auto& f : {"autosave.gam", "The Golden Rose.gam", "Old.gam", ".saves.xml"}) {
                 std::remove((dir + "/" + f).c_str());
             }
-            rmdir(dir.c_str());
+            std::filesystem::remove(dir);
         }
         void write(const std::string& name) { std::ofstream(dir + "/" + name) << "x"; }
         std::string dir;
@@ -177,6 +176,23 @@ TEST_CASE("main menu: without any save, Continue is off and the card says how to
     CHECK(card.title == "No game to continue yet");
     CHECK(ui.menu->GetWidget(ui.menu->continue_button())->IsDisabled());
     CHECK(ui.menu->GetWidget(ui.menu->load_button())->IsDisabled());
+}
+
+TEST_CASE("main menu: an older save that the menu finds is listed without a word, only loading it tells what changed") {
+    sMenuUi ui(false);
+    if (!ui.ok) return;
+    const std::string file = ui.saves.dir + "/Dira.gam";
+    std::filesystem::copy_file("src/game/test_data/saves/Dira.gam", file);
+    ui.menu->init(true);
+    window_manager().UpdateCurrent();
+    CHECK(ui.top() == "Main Menu");
+    CHECK(ui.menu->GetWidget(ui.menu->load_button())->GetTooltipBody() == "Load one of your 3 saved games.");
+
+    auto game = IGame::CreateGame();
+    REQUIRE(SavesList::LoadGame(file, [](std::string) {}, *game));
+    window_manager().UpdateCurrent();
+    CHECK(ui.top() != "Main Menu");
+    std::remove(file.c_str());
 }
 
 TEST_CASE("load game: every save with its week, gold, buildings and girls, the newest selected") {
