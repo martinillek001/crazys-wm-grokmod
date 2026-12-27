@@ -17,7 +17,6 @@
 * [ ] De-interlacing
 * [ ] Convert job functions to classes
   - [ ] Torturer
-  - [ ] PersonalBedWarmer
   - [ ] Free Time
 * [x] adjustable unique chance for overworld encounters (done by Whoremaster)
 
@@ -97,8 +96,8 @@ Bugs the study found (its part 8):
   feasts for others than the nobility (`Audience.h`, `Feasts.h`)
 * [ ] Guests who wait in the player's house must stand out (Martin, 27 December). Today only the first lines of the office and
   a message at the end of the week tell of them, so that they are easy to miss from the other screens and when the week ends
-* [ ] The player's house, stage 3: your evenings, a favourite and a wife instead of the bed warmer. "Your Wife" and the
-  title of the player cannot be had today
+* [x] The player's house, stage 3: evenings, a favourite and a wife instead of the bed warmer, the honourable release of a
+  slave (`Family.h`, `Resources/Scripts/Family.lua`)
 * [ ] The player's house, stage 4: the residence, with room for a fourth position
 * [x] The jobs hardly ever gave or took their traits, and the scripts counted the progress twice (see `CHANGES.md`)
 * [ ] `PrivateChambers.lua`: the woman woken up in her bed never protests, because the condition before that branch begins

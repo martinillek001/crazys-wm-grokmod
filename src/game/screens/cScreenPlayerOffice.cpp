@@ -872,15 +872,21 @@ sOfficeCard cScreenPlayerOffice::player_card()
     card.tooltip = "You need an interaction each time you talk to a girl. You get new ones every week.";
     {
         const int lessons = g_Game->household().lessons();
-        card.lines.push_back(line("Lessons and evenings", std::to_string(lessons) + " of " + std::to_string(household::LESSONS_A_WEEK),
+        card.lines.push_back(line("Your time", std::to_string(lessons) + " of " + std::to_string(household::LESSONS_A_WEEK),
                                   lessons < household::LESSONS_A_WEEK ? kit_color::TEXT_300 : kit_color::WARN, kit_color::TEXT_300,
-                                  "What you had time for this week. Choose \"Train\" when you talk to a girl: you teach her a sex skill yourself. Or "
+                                  "Your lessons and evenings this week. Choose \"Train\" when you talk to a girl: you teach her a sex skill yourself. Or "
                                   "invite her for an evening, which brings you closer. Each costs another interaction, and each girl has one lesson and "
                                   "one evening a week."));
         const sGirl* wife = g_Game->family().wife();
         const sGirl* favourite = g_Game->family().favourite();
-        if (wife) card.lines.push_back(line("Your wife", wife->FullName(), kit_color::BRASS));
-        if (favourite && favourite != wife) card.lines.push_back(line("Your favourite", favourite->FullName(), kit_color::BRASS));
+        if (wife) {
+            card.lines.push_back(line("Wife", wife->FirstName(), kit_color::BRASS, kit_color::TEXT_300,
+                                      "You are married to " + wife->FullName() + "."));
+        }
+        if (favourite && favourite != wife) {
+            card.lines.push_back(line("Favourite", favourite->FirstName(), kit_color::BRASS, kit_color::TEXT_300,
+                                      favourite->FullName() + " has the best room of your house."));
+        }
     }
     card.lines.push_back(line("Savings", with_thousands(g_Game->GetBankMoney()), kit_color::BRASS));
     {

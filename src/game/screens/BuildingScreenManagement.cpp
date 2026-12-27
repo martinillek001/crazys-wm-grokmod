@@ -556,7 +556,7 @@ void IBuildingScreenManagement::fire_girls() {
         }
         if(slave_girls.size() == 1) {
             options.push_back("Sell " + slave_girls.front()->FullName());
-        } else if(slave_girls.empty()) {
+        } else if(free_girls.empty()) {
             options.emplace_back("Sell them");
         } else {
             options.emplace_back("Sell the slaves");

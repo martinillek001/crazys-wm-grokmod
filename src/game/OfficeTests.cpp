@@ -39,6 +39,7 @@
 #include "screens/cScreenBuildingSetup.h"
 #include "screens/BuildingScreenManagement.h"
 #include "buildings/src/school/cSchool.h"
+#include "Family.h"
 #include "Household.h"
 #include "widgets/IListBox.h"
 
@@ -798,6 +799,8 @@ TEST_CASE("the household on the screens: the setup of the house, its girls, the 
 
     // the office counts the lessons
     REQUIRE(g_Game->household().give_lesson(*free, SKILL_ORALSEX) > 0);
+    free->m_Evenings = 3;
+    g_Game->family().make_favourite(*free);
     ui.back_to_office();
     ui.save("household_office" + width);
 

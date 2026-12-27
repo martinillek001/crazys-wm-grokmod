@@ -1,4 +1,47 @@
 # After Velvet Crown 1.5 alpha
+## Your house, third stage: the family
+Your Wife was a trait that nobody could get, and the favourite was a job on a shift list. Now both come from evenings together.
+The rules are in `Family.h`.
+* **Evenings.** Invite a girl for an evening when you talk to her. It costs one more interaction and counts among your five
+  lessons a week; each girl has one evening a week. It brings love 3, happiness 5 and takes fear 2, besides what happens in the
+  story. A drugged drink, taking advantage of a drunk or sleeping girl, or being thrown out spoils it: it does not count
+  and costs love 3. She must not be too tired or hurt, and the menu says why an evening cannot be.
+* **A favourite** instead of the job of the Bed Warmer. She lives in your house, has spent three evenings with you and loves
+  you (50). She keeps her job, gets the best room of the house, and an evening with her costs no more than the talk. Every week
+  she gets love 2, happiness 5 and obedience 1, and she can bear your child. The others in the house who love you may be jealous,
+  one a week at most. To lose her place, or to be moved out of the house, costs her love 10 and happiness 20.
+* **A wife.** A free girl who has been with you for 26 weeks and eight evenings may marry you for 5 000 gold. The menu shows
+  the chance that she says yes, by her love and spirit, your reputation, the church and your evenings; if she refuses, ask again
+  after eight weeks. The wedding brings the church 10 points and the nobility up to 5 either way, by her refinement. She becomes
+  your favourite, her position in the house does not count among the three, and nobody lures her away.
+  * Work for customers costs you 3 points with the church a week, and her love 10 and happiness 10. Another favourite costs her
+    love 3 and happiness 5 a week.
+  * A divorced wife, or one who runs away, takes a tenth of your gold and savings, at most 20 000, and the church takes offence
+    (10 points). To put her in the dungeon or make her a slave ends the marriage too. She cannot be fired.
+* **An honourable release.** After 52 weeks of service you may set a slave free when you talk to her. She stays if she loves
+  you (40), or she leaves with 500 gold. The other slaves gain happiness 5 and obedience 2, at most once in eight weeks.
+* None of the evenings is for your daughters, nor for the maid of a lord. The card of a girl shows your wife, your favourite
+  and the evenings together; the office and the town map name both.
+* In old saves the Bed Warmers have free time, and the one in your house who loves you most is your favourite.
+
+### Repairs on the way
+* "Set free" asked about "Annabecause you want to grant her freedom" (a missing space).
+* The question about several slaves at once offers "Sell them"; a wrong condition always made it "Sell the slaves".
+
+### Measured
+40 games of a year for each size. A player who does not use the evenings gets exactly the same games as before, to the last
+gold. One evening a week with the same girl of the house gives:
+
+| | medium | large |
+|---|---|---|
+| Favourite, week (median, range) | 5 (4 to 19) | 5 (4 to 5) |
+| Gold after a year with a favourite, against a game without | +1 000 ± 1 500 | +500 ± 3 600 |
+| Conditions of the wedding, week (median) | 27 | 27 |
+| Chance of yes at the first question | 63 % (53 to 73) | 63 % (52 to 73) |
+| Married within the year | 37 of 40 | 38 of 40 |
+| Gold after a year with a wife | -3 300 ± 1 500 | -6 900 ± 3 500 |
+| Jealous scenes a year | none, she lives alone | 8 |
+
 ## The jobs give their traits
 47 jobs should give a girl a trait in time, or take one: the whore becomes a Good Kisser, the farmer Tough, the waitress is
 no longer Shy. A girl needs 1 000 points for it, and a shift brings 30 to 80. But the game took a tenth of the points so far
