@@ -142,8 +142,11 @@ TEST_CASE("bug package: an objective gives the reward it names") {
     SUBCASE("slave girls are slaves") {
         objective(OBJECTIVE_HAVEXGOONS, REWARD_GIRLS);
         g_Game->objective_manager().PassObjective();
-        REQUIRE(g_Game->dungeon().girls().size() == 1);
-        CHECK(g_Game->dungeon().girls()[0].m_Girl->is_slave());
+        // stage 1 of the house: she takes a room in the house of the player
+        auto& house = *g_Game->buildings().building_with_type(BuildingType::HOUSE);
+        CHECK(g_Game->dungeon().girls().empty());
+        REQUIRE(house.num_girls() == 1);
+        CHECK(house.girls().get_girl(0)->is_slave());
     }
     SUBCASE("the attack on a rival is asked for") {
         g_Game->rivals().CreateRival(establishment::EClass::TOWNHOUSE, "brothel_2", 20000, 3, 12, 5);

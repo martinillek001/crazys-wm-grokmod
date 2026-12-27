@@ -63,6 +63,7 @@ struct sMoneylender;
 struct sDebtBook;
 namespace factions { class cFactions; class cTownEvents; }
 namespace applicants { class cApplicants; }
+namespace household { class cHousehold; }
 namespace fear { class cFear; }
 namespace town_demand { class cTownDemand; }
 namespace prison { class cPrison; }
@@ -187,6 +188,8 @@ public:
     factions::cTownEvents& town_events();
     /// The women who ask for work at a house with a good name.
     applicants::cApplicants& applicants();
+    /// The player's household: the onboarding, the positions of the house and his own lessons.
+    household::cHousehold& household();
 
     // settings
     IKeyValueStore& settings();
@@ -281,6 +284,8 @@ public:
     // other data
     int GetTalkCount() const { return m_TalkCount; }
     void AddTalkCount(int value) { m_TalkCount += value; }
+    /// While NextWeek runs.
+    bool processing_week() const { return m_ProcessingWeek; }
 
     bool CanWalkAround() const;
     void DoWalkAround();
@@ -337,6 +342,7 @@ protected:
     std::unique_ptr<patrons::cPatrons> m_Patrons;
     std::unique_ptr<factions::cTownEvents> m_TownEvents;
     std::unique_ptr<applicants::cApplicants> m_Applicants;
+    std::unique_ptr<household::cHousehold> m_Household;
 
     Date m_Date = {1209, 1, 1};
 

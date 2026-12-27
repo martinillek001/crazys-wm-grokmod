@@ -18,6 +18,7 @@
 #include <cmath>
 #include "Factions.h"
 #include "Feasts.h"
+#include "Household.h"
 #include "IGame.h"
 #include "Kitchen.h"
 #include "Outfits.h"
@@ -123,10 +124,31 @@ namespace {
 
     std::string school(const cBuilding& building) {
         int students = 0;
-        for (JOBS course : {JOB_COURSE_SERVICE, JOB_COURSE_MEDICINE, JOB_COURSE_STAGE, JOB_COURSE_CRAFTS}) students += workers(building, course);
+        for (JOBS course : {JOB_COURSE_SERVICE, JOB_COURSE_MEDICINE, JOB_COURSE_STAGE, JOB_COURSE_CRAFTS, JOB_COURSE_MAGIC}) students += workers(building, course);
         if (students == 0) return "";
         return count(students, "girl", "girls") + " in its courses. A trade takes about two months: a nurse for your clinic, "
                "an actress, a waitress or a smith.";
+    }
+
+    /// Who runs the household, and what it did last week.
+    std::string house(const cBuilding& building) {
+        std::string who;
+        for (auto [job, what] : {std::pair{JOB_HEADGIRL, "runs your house"}, std::pair{JOB_MISTRESS, "teaches"},
+                                 std::pair{JOB_SCRIBE, "writes your letters"}}) {
+            const sGirl* girl = building.girls().get_first_girl(
+                    [job = job](const sGirl& g) { return g.m_DayJob == job || g.m_NightJob == job; });
+            if (girl) who += (who.empty() ? "" : ", ") + girl->FullName() + " " + what;
+        }
+        std::string text = who.empty() ? "" : who + ".";
+        auto add = [&](const std::string& more) { if (!more.empty()) text += (text.empty() ? "" : " ") + more; };
+        if (const int students = workers(building, JOB_TRAINING)) {
+            add(count(students, "new girl", "new girls") + " in the onboarding.");
+        }
+        if (const long saved = g_Game->household().saved_last_week()) {
+            add("Your housekeeper saved you " + thousands((int)saved) + " gold last week.");
+        }
+        add(feasts::text(building));
+        return text;
     }
 }
 
@@ -143,8 +165,8 @@ const sOutline& outline(BuildingType type) {
                                   "A director, four actresses, a girl each for the lights, the sets and the streets.", 200, 900};
     static const sOutline clinic{"It cares for the tired and the hurt in all your buildings, cures diseases and does surgery.",
                                  "A nurse and a doctor. The doctor can be one of the town, for 200 gold a week.", -200, -100};
-    static const sOutline house{"New girls learn to trust you here. Its feasts win over the nobility and bring patrons for your girls.",
-                                "The girls you train, a head girl, and three hostesses and a cook for a feast every four weeks.", -500, -300};
+    static const sOutline house{"New girls start here. Your household saves you taxes and time, and its feasts win over the nobility.",
+                                "New girls and a Mistress. A Head Girl for a big business, a Scribe, or hostesses and a cook for a feast every four weeks.", -500, -300};
     static const sOutline school{"Girls with a trade for every building: nurses, actresses, waitresses and smiths, with better attributes too.",
                                  "Students, and a teacher for every four of them.", -600, -300};
     static const sOutline workshop{"Costumes for the theatre, gowns for a townhouse or a salon, armor for the arena. Who wears "
@@ -189,7 +211,7 @@ std::string last_week(const cBuilding& building) {
         case BuildingType::THEATRE:  text = theatre(building); break;
         case BuildingType::ARENA:    text = arena(building); break;
         case BuildingType::SCHOOL:   text = school(building); break;
-        case BuildingType::HOUSE:    text = feasts::text(building); break;
+        case BuildingType::HOUSE:    text = house(building); break;
         default: break;
     }
     return text.empty() ? outline(building.type()).Gives : text;

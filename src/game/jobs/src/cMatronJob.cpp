@@ -22,6 +22,7 @@
 #include "character/sGirl.h"
 #include "character/predicates.h"
 #include "buildings/cBuilding.h"
+#include "Household.h"
 #include "IGame.h"
 #include "cInventory.h"
 #include "jobs/cJobManager.h"
@@ -35,7 +36,7 @@ double MatronJob::GetPerformance(const sGirl& girl, bool estimate) const {
                          ((girl.service() + girl.intelligence() + girl.medicine()) / 3) +
                          girl.level(); // maybe add obedience?
 
-        if (girl.is_slave()) jobperformance -= 1000;
+        if (girl.is_slave() && get_info().FreeOnly) jobperformance -= 1000;
 
         //traits, commented for now
 
@@ -344,13 +345,25 @@ void BrothelMatronJob::DoWork(cGirlShift& shift) const {
     girl.AddMessage(ss.str(), imagetype, is_night ? EVENT_NIGHTSHIFT : EVENT_DAYSHIFT);
 }
 
+/// The housekeeper of the player's house, see Household.h.
+class HeadGirlJob : public MatronJob {
+public:
+    HeadGirlJob() : MatronJob(JOB_HEADGIRL, "HeadGirl.xml", "Head Girl") {}
+    void DoWork(cGirlShift& shift) const override {
+        g_Game->household().housekeeper(GetPerformance(shift.girl(), true), shift.is_night_shift());
+        auto& house = shift.building();
+        if (house.num_girls() <= household::KEEPS_CLEAN) house.m_Filthiness = std::min(house.m_Filthiness, 0);
+        MatronJob::DoWork(shift);
+    }
+};
+
 void RegisterManagerJobs(cJobManager& mgr) {
     mgr.register_job(std::make_unique<BrothelMatronJob>(JOB_MATRON, "Matron.xml", "Matron"));
     mgr.register_job(std::make_unique<BrothelMatronJob>(JOB_CASINOMANAGER, "CasinoManager.xml", "Casino Manager"));
     mgr.register_job(std::make_unique<MatronJob>(JOB_CHAIRMAN, "ClinicChairman.xml", "Clinic Chairman"));
     mgr.register_job(std::make_unique<MatronJob>(JOB_DOCTORE, "ArenaDoctore.xml", "Doctore"));
     mgr.register_job(std::make_unique<MatronJob>(JOB_FARMMANGER, "FarmManager.xml", "Farm Manager"));
-    mgr.register_job(std::make_unique<MatronJob>(JOB_HEADGIRL, "HeadGirl.xml", "Head Girl"));
+    mgr.register_job(std::make_unique<HeadGirlJob>());
     mgr.register_job(std::make_unique<MatronJob>(JOB_EXECUTIVE, "Executive.xml", "Executive"));
     mgr.register_job(std::make_unique<MatronJob>(JOB_HEADMISTRESS, "Headmistress.xml", "Headmistress"));
     mgr.register_job(std::make_unique<MatronJob>(JOB_WORKSHOPMASTER, "WorkshopMaster.xml", "Workshop Master"));

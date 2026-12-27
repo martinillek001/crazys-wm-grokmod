@@ -326,7 +326,8 @@ namespace {
     };
 
     /// A year of a brothel with 8 slave whores and 3 gangs: two guard, one extorts if `extort`; if `dark`, the
-    /// second gang kidnaps and every kidnapped girl is tortured once, branded and put to work.
+    /// second gang kidnaps and every girl it brings is tortured once, branded and put to work, also one who came of
+    /// her own will and has a room in the house.
     sLawYear law_year(bool extort, bool dark) {
         test_game::sHeadlessGame game;
         cBuilding& brothel = *game.brothel;
@@ -353,6 +354,10 @@ namespace {
             }
             if (dark) {
                 auto& dungeon = g_Game->dungeon();
+                auto& house = *g_Game->buildings().building_with_type(BuildingType::HOUSE);
+                while (house.num_girls() > 0) {
+                    dungeon.AddGirl(house.remove_girl(house.girls().get_girl(0)), DUNGEON_NEWGIRL);
+                }
                 dungeon::sSelection fresh, free, slaves;
                 for (auto& prisoner : dungeon.girls()) {
                     sGirl* girl = prisoner.m_Girl.get();

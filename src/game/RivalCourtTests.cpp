@@ -88,13 +88,16 @@ namespace {
     /// Returns whether she can be: one trait in her way is enough that she never gets there.
     bool set_grade(sGirl& girl, int grade) {
         girl.set_stat(STAT_LEVEL, 0);
-        for (int value = 0; value <= 100; ++value) {
+        auto set = [&](int value) {
             for (SKILLS skill : {SKILL_NORMALSEX, SKILL_ORALSEX, SKILL_ANAL, SKILL_HANDJOB, SKILL_TITTYSEX}) {
                 girl.set_skill_direct(skill, value);
             }
             for (STATS stat : {STAT_BEAUTY, STAT_CHARISMA, STAT_CONSTITUTION}) girl.set_stat(stat, value);
-            if (rival_girls::grade(girl) >= grade) break;
-        }
+        };
+        int value = 0;
+        for (set(value); value < 100 && rival_girls::grade(girl) < grade; set(value)) ++value;
+        // a week may take a point from her: on the very edge of a grade, she would no longer earn her room
+        set(std::min(100, value + 3));
         return rival_girls::grade(girl) == grade;
     }
 
@@ -357,7 +360,8 @@ TEST_CASE("rival courting: she comes whatever the dice") {
         g_Dice.seed(seed);
         const long before = gold();
         const int asks = rivals().court_asks(rival, *house.Plain);
-        court_through(rival, *house.Plain, *game.brothel);
+        const std::string news = court_through(rival, *house.Plain, *game.brothel);
+        CAPTURE(news);
         CHECK(game.brothel->girls().find_by_id(plain) != nullptr);
         CHECK(gold() == before - asks);
         const int more = rivals().court_asks(rival, *house.Pride);

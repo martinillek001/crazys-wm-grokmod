@@ -22,6 +22,7 @@
 #include <sstream>
 #include <vector>
 
+#include "Household.h"
 #include "IGame.h"
 #include "Factions.h"
 #include "Law.h"
@@ -241,7 +242,7 @@ bool cMissionKidnap::kidnap(sGang& gang, std::stringstream& ss, std::shared_ptr<
     ss << "Your men find a girl, " << girlName << ", and ";
     if (g_Dice.percent(std::min(75, gang.charisma())))    // convince her
     {
-        ss << "convince her that she should work for you.\n";
+        ss << "convince her that she should work for you. ";
         NGmsg << girlName << " was talked into working for you by " << gang.name() << ".";
         dungeonreason = DUNGEON_NEWGIRL;
         gang.BoostStat(STAT_CHARISMA, 3);
@@ -293,7 +294,9 @@ bool cMissionKidnap::kidnap(sGang& gang, std::stringstream& ss, std::shared_ptr<
         // stage 5d: the church judges a kidnapping, whoever does it
         if (dungeonreason == DUNGEON_GIRLKIDNAPPED) church::judge_player(church::KIDNAPPING, "the girls you kidnapped");
         girl->AddMessage(NGmsg.str(), girlimagetype, eventtype);
-        g_Game->dungeon().AddGirl(std::move(girl), dungeonreason);
+        // who comes of her own will moves into your house
+        if (dungeonreason == DUNGEON_NEWGIRL) ss << g_Game->household().arrive(std::move(girl), dungeonreason) << "\n";
+        else g_Game->dungeon().AddGirl(std::move(girl), dungeonreason);
         gang.BoostStat(STAT_INTELLIGENCE);
     }
     gang.AddMessage(ss.str(), gangeventtype);

@@ -288,7 +288,6 @@ TEST_CASE("recruiter: she brings girls, more of them the better she is and the b
     g_Dice.seed(405u);
     auto girl = add_worker(*game.brothel, JOB_RESTING, 100);
     REQUIRE(recruiting::send(*girl).empty());
-    const int before = g_Game->dungeon().GetNumGirls();
     int brought = 0;
     for (int week = 0; week < 26; ++week) {
         rested_week();
@@ -296,7 +295,9 @@ TEST_CASE("recruiter: she brings girls, more of them the better she is and the b
     }
     CHECK(brought >= 2);        // about one in four weeks
     CHECK(brought <= 16);
-    CHECK(g_Game->dungeon().GetNumGirls() > before);
+    // they come of their own will, so they move into the house instead of the dungeon
+    CHECK(house().num_girls() + game.brothel->num_girls() - 1 >= brought);
+    CHECK(g_Game->dungeon().GetNumGirls() == 0);
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
@@ -336,7 +337,7 @@ TEST_CASE("feasts: four weeks of hostesses make one feast for 500 gold, and the 
     CHECK(feasts->weeks() == 1);
 }
 
-TEST_CASE("feasts: the three best hostesses of a shift count, and the cook") {
+TEST_CASE("feasts: the three best hostesses of a shift count, the best of three twice, and the cook") {
     test_game::sHeadlessGame game;
     g_Game->gold().misc_credit(20000);
     feasts::cFeasts feasts;
@@ -354,6 +355,7 @@ TEST_CASE("feasts: the three best hostesses of a shift count, and the cook") {
     CHECK(quality({200, 200, 200}, 0) == 165);          // the food comes from an inn
     CHECK(quality({200, 200, 200}, 20) == 165);         // which is better than a bad cook
     CHECK(quality({200}, 200) == 100);
+    CHECK(quality({200, 100, 100}, 200) == 163);
     CHECK(quality({}, 200) == 0);                       // the cook alone gives no feast
     CHECK(feasts.weeks() == 0);
 }
@@ -474,8 +476,8 @@ TEST_CASE("rebuild: the converter gives the girls of the farm, the school and th
     CHECK(job(prisoner, "DayJob") == "Shepherd");
     CHECK(job(prisoner, "NightJob") == "Rancher");
 
-    // every name in it is a job of the game
-    REQUIRE(report.Notes.size() == 3);
+    // every name in it is a job of the game; the last note is about the household
+    REQUIRE(report.Notes.size() == 4);
     CHECK(report.Notes[0].find("Cyd Fox has a new job there.") != std::string::npos);
     CHECK(report.Notes[1].find("the courses of Eve Ash") != std::string::npos);
     CHECK(report.Notes[2].find("Ivy Oak goes there.") != std::string::npos);

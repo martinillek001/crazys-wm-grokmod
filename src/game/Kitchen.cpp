@@ -16,6 +16,7 @@
 #include "Kitchen.h"
 #include <algorithm>
 #include <string>
+#include "Household.h"
 #include "IGame.h"
 #include "Produce.h"
 #include "sStorage.h"
@@ -71,6 +72,7 @@ void week() {
 
     // the rest is bought, and every building pays for its own girls
     int bill = saves(all * RATION - eaten);
+    bill -= static_cast<int>(g_Game->household().save_on(bill));
     int left = all;
     for (const auto& building : g_Game->buildings().buildings()) {
         const int here = eaters(*building);

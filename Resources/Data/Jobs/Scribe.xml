@@ -1,0 +1,92 @@
+<!DOCTYPE Job SYSTEM "job.dtd">
+<Job ShortName="Scrb" Title="Scribe">
+    <Description>
+        She keeps your letters and your calendar, day and night. A decent one leaves you time for one more interaction with
+        a girl each week, a good one for two. One of the four positions of the house.
+    </Description>
+
+    <Config DefaultImage="Formal" BaseWages="20" Shift="full">
+        <Enjoyment PrimaryAction="Mental" SecondaryAction="Service" />
+        <Willingness Level="0"/>
+    </Config>
+
+    <Performance>
+        <Factor Stat="Intelligence" Weight="2"/>
+        <Factor Stat="Refinement" Weight="1" Min="-100" Max="100"/>
+        <Factor Skill="Service" Weight="1"/>
+
+        <!-- good traits -->
+        <Trait Name="Noble" Value="10"/> <!-- knows how to address them -->
+        <Trait Name="Princess" Value="10"/>
+        <Trait Name="Elegant" Value="5"/>
+        <Trait Name="Nerd" Value="10"/>
+        <Trait Name="Quick Learner" Value="5"/>
+
+        <!-- bad traits -->
+        <Trait Name="Dependent" Value="-50"/> <!-- needs others to do the job -->
+        <Trait Name="Nervous" Value="-10"/>
+        <Trait Name="Slow Learner" Value="-15"/>
+        <Trait Name="One Arm" Value="-10"/>
+        <Trait Name="One Hand" Value="-10"/>
+        <Trait Name="Blind" Value="-80"/>
+        <Trait Name="Bimbo" Value="-20"/>
+        <Trait Name="Retarded" Value="-80"/>
+        <Trait Name="Smoker" Value="-5"/>
+        <Trait Name="Alcoholic" Value="-25"/>
+        <Trait Name="Fairy Dust Addict" Value="-25"/>
+        <Trait Name="Shroud Addict" Value="-25"/>
+        <Trait Name="Viras Blood Addict" Value="-25"/>
+    </Performance>
+
+    <Gains XP="15" Skill="0">
+        <!-- growth by practice: the main attribute learns quickly up to 90, the others slowly up to 70 -->
+        <Practice Stat="Intelligence" Main="true"/>
+        <Practice Stat="Refinement"/>
+        <Practice Skill="Service"/>
+    </Gains>
+
+    <Requirements FreeOnly="1">
+        <Condition ForbiddenTrait="No Arms" />
+        <Condition ForbiddenTrait="No Hands" />
+    </Requirements>
+
+    <Messages>
+        <Message Name="work">
+            <Text>${name} answered your letters.</Text>
+            <Text>${name} sorted your papers and wrote your calendar for the week.</Text>
+            <Text>${name} sent away the visitors who only wanted to waste your time.</Text>
+        </Message>
+        <Message Name="refuse">
+            <Text>${name} refused to look after your letters during the ${shift} shift.</Text>
+        </Message>
+
+        <Message Name="work.perfect">
+            <Text>You did not have to ask her for anything.</Text>
+        </Message>
+        <Message Name="work.great">
+            <Text>Every letter was answered the day it came.</Text>
+        </Message>
+        <Message Name="work.good">
+            <Text>Your desk is almost empty.</Text>
+        </Message>
+        <Message Name="work.ok">
+            <Text>She mixed up two dates, but most of it was in order.</Text>
+        </Message>
+        <Message Name="work.bad">
+            <Text>You had to write half of the letters again.</Text>
+        </Message>
+        <Message Name="work.worst">
+            <Text>She lost a letter from the city hall and spilled ink on two others.</Text>
+        </Message>
+
+        <Message Name="shift.good">
+            <Text>She had a pleasant time working.</Text>
+        </Message>
+        <Message Name="shift.bad">
+            <Text>Her hand hurt when the shift was over.</Text>
+        </Message>
+        <Message Name="shift.neutral">
+            <Text>Otherwise, the shift passed uneventfully.</Text>
+        </Message>
+    </Messages>
+</Job>

@@ -24,6 +24,7 @@
 #include "character/cPlayer.h"
 #include "character/predicates.h"
 #include "character/cCustomers.h"
+#include "Household.h"
 #include "IGame.h"
 #include "cGirls.h"
 #include "sStorage.h"
@@ -245,9 +246,9 @@ void cFarmJobMarketer::JobProcessing(sGirl& girl, cGirlShift& shift) const {
 
             Umsg << "${name} was purchased by Farm Marketer " << girl.FullName() << " in exchange for " << cost << " units of food.\n";
             ugirl->AddMessage(Umsg.str(), EImageBaseType::PROFILE, EVENT_DUNGEON);
-            ss << "\n \nA merchant from a far off village brought a girl from his village to trade for " << cost << " units of food.\n" << ugirl->FullName() << " has been sent to your dungeon.\n";
+            ss << "\n \nA merchant from a far off village brought a girl from his village to trade for " << cost << " units of food.\n" << ugirl->FullName() << " is yours now. ";
 
-            g_Game->dungeon().AddGirl(std::move(ugirl), DUNGEON_NEWGIRL);    // Either type of girl goes to the dungeon
+            ss << g_Game->household().arrive(std::move(ugirl), DUNGEON_NEWGIRL) << "\n";
             g_Game->storage().add_to_food(-cost);
             produce::sold(shift.building(), produce::FOOD, cost);
         }

@@ -126,6 +126,7 @@ void cBuildingSetupScreenBase::set_ids() {
     m_AdvertisingResult_id = get_id("AdvertisingResult");
     m_AdvertisingSlider_id = get_id("AdvertisingSlider");
     m_AdvertisingValue_id = get_id("AdvertisingValue");
+    m_ArmorToggle_id     = get_id("ArmorToggle");
     m_AutoBuyPotionToggle_id = get_id("AutoBuyPotionToggle");
     m_AutoRestEndSlider_id = get_id("AutoRestEndSlider");
     m_AutoRestEndValue_id = get_id("AutoRestEndValue");
@@ -133,24 +134,23 @@ void cBuildingSetupScreenBase::set_ids() {
     m_AutoRestStartSlider_id = get_id("AutoRestStartSlider");
     m_AutoRestStartValue_id = get_id("AutoRestStartValue");
     m_AutoSellToggle_id  = get_id("AutoSellToggle");
-    m_TownDoctorToggle_id = get_id("TownDoctorToggle");
-    m_CostumesToggle_id = get_id("CostumesToggle");
-    m_GownsToggle_id = get_id("GownsToggle");
-    m_ArmorToggle_id = get_id("ArmorToggle");
-    m_BeastsToggle_id = get_id("BeastsToggle");
     m_AvailablePotions_id = get_id("AvailablePotions");
     m_BackBtn_id         = get_id("BackButton");
+    m_BeastsToggle_id    = get_id("BeastsToggle");
     m_BuildRoomsBtn_id   = get_id("BuildRoomsButton");
     m_BuyBathsBtn_id     = get_id("BuyBathsButton");
     m_BuyParloursBtn_id  = get_id("BuyParloursButton");
     m_ClassHeading_id    = get_id("ClassHeading");
     m_ClassInfo_id       = get_id("ClassInfo");
+    m_CostumesToggle_id  = get_id("CostumesToggle");
     m_CurrentBrothel_id  = get_id("CurrentBrothel");
     m_DowngradeClassBtn_id = get_id("DowngradeClassButton");
     m_EquipmentHeading_id = get_id("EquipmentHeading");
     m_EquipmentInfo_id   = get_id("EquipmentInfo");
     m_GirlCare_id        = get_id("GirlCare");
     m_Gold_id            = get_id("Gold");
+    m_GownsToggle_id     = get_id("GownsToggle");
+    m_OnboardingTargetBtn_id = get_id("OnboardingTargetButton");
     m_PlayOnCreditToggle_id = get_id("PlayOnCreditToggle");
     m_PotionCost_id      = get_id("PotionCost");
     m_PotionsHeading_id  = get_id("PotionsHeading");
@@ -170,6 +170,7 @@ void cBuildingSetupScreenBase::set_ids() {
     m_RoomsHeading_id    = get_id("RoomsHeading");
     m_SexHint_id         = get_id("SexHint");
     m_SexRestrictions_id = get_id("SexRestrictions");
+    m_TownDoctorToggle_id = get_id("TownDoctorToggle");
     m_UpgradeClassBtn_id = get_id("UpgradeClassButton");
 
     setup_callbacks();

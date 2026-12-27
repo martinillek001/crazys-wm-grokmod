@@ -4,7 +4,8 @@
         She learns to sing, to act and to dance (Performance) with grace (Agility, Beauty), for the theatre and
         the shows. A lesson a shift: 8 to 10 points of the trade a week and 4 to 6 of each attribute, half of it
         above 70. A teacher teaches her up to her own values; without one the school hires a tutor for 25 gold a
-        shift, who teaches up to 60. She does not work while she learns.
+        shift, who teaches up to 60. She does not work while she learns. After some months she may become Agile, a
+        Singer or Charismatic.
     </Description>
 
     <Config DefaultImage="Teacher" BaseWages="0">

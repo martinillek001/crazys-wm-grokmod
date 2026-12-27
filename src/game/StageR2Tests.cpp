@@ -492,15 +492,16 @@ TEST_CASE("customer debts: the player sells the note, sends a gang, takes the da
     CHECK(found > 70);
     CHECK(found < 130);
 
-    // a big debt: his daughter, a debt slave with papers, goes to the dungeon
+    // a big debt: his daughter, a debt slave with papers, goes to the house
     pend(300);
     REQUIRE(book.can_take_daughter());
     player.suspicion(-player.suspicion());
-    const int prisoners = g_Game->dungeon().GetNumGirls();
+    auto& house = *g_Game->buildings().building_with_type(BuildingType::HOUSE);
+    REQUIRE(house.num_girls() == 0);
     const std::string text = book.resolve(customer_debts::DAUGHTER);
     CHECK(text.find("debt slave") != std::string::npos);
-    REQUIRE(g_Game->dungeon().GetNumGirls() == prisoners + 1);
-    sGirl* daughter = g_Game->dungeon().girls().back().m_Girl.get();
+    REQUIRE(house.num_girls() == 1);
+    sGirl* daughter = house.girls().get_girl(0);
     REQUIRE(daughter);
     CHECK(daughter->is_slave());
     CHECK(daughter->m_SlaveOrigin == ESlaveOrigin::DEBT);
@@ -626,8 +627,8 @@ TEST_CASE("save format 5: brothels become dives, and the rooms fit the girls who
     CHECK_FALSE(lily->Attribute("RoomsStandard"));
     CHECK(house->IntAttribute("RoomsStandard", 0) == static_cast<int>(ERooms::COSY));
     CHECK_FALSE(rose->Attribute("Class"));
-    // and (stage 3a) the rivals on the map
-    REQUIRE(report.Notes.size() == 3);
+    // and (stage 3a) the rivals on the map, and the household
+    REQUIRE(report.Notes.size() == 4);
     CHECK(report.Notes[0].find("yours are dives") != std::string::npos);
     CHECK(report.Notes[1].find("The Rose") != std::string::npos);
     CHECK(report.Notes[1].find("Your House") != std::string::npos);

@@ -274,8 +274,8 @@ TEST_CASE("stage 2a: an owned community centre is sold for 5000 gold, its counse
     }
     // no casino: nobody worked in the bar or the gambling hall
     CHECK_FALSE(buildings->FirstChildElement("Casino"));
-    // the centre, (stage R2) the class of the brothels and (stage 3a) the rivals on the map
-    REQUIRE(report.Notes.size() == 3);
+    // the centre, (stage R2) the class of the brothels, (stage 3a) the rivals on the map and the household
+    REQUIRE(report.Notes.size() == 4);
     CHECK(report.Notes.front().find("5000 gold") != std::string::npos);
     CHECK(report.Notes.front().find("Ann Lee") != std::string::npos);
     CHECK(report.Notes.front().find("Bea Moss moved to your house") != std::string::npos);

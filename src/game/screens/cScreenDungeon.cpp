@@ -148,7 +148,7 @@ void cScreenDungeon::init(bool back)
     {
         ss.str(""); ss << "Interactions Left: ";
         if (g_Game->allow_cheats()) ss << "Infinite Cheat";
-        else if (g_Game->GetTalkCount() <= 0) ss << "0 (buy in House screen)";
+        else if (g_Game->GetTalkCount() <= 0) ss << "0 (buy more in your office)";
         else ss << g_Game->GetTalkCount();
         EditTextItem(ss.str(), m_InteractCount_id);
     }

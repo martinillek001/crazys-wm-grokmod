@@ -144,7 +144,7 @@ void cJobManager::setup(const std::function<void(std::string)>& callback)
 
     // - School (stage 2a: the courtesan school)
     JobFilters[JOBFILTER_SCHOOL] = sJobFilter{"School", "School", "These are the teachers and the courses of the school: each course teaches a trade and the two attributes that go with it."};
-    register_filter(JOBFILTER_SCHOOL, JOB_HEADMISTRESS, JOB_COURSE_CRAFTS, {JOB_RESTING});
+    register_filter(JOBFILTER_SCHOOL, JOB_HEADMISTRESS, JOB_COURSE_MAGIC, {JOB_RESTING});
 
     RegisterCraftingJobs(*this);
     RegisterSpecialJobs(*this);
@@ -235,14 +235,13 @@ bool cJobManager::is_job_Paid_Player(JOBS Job)
         Job ==    JOB_RECRUITER            ||    //
         Job ==    JOB_PERSONALBEDWARMER    ||    //
         Job ==    JOB_HOUSECOOK            ||    //
+        Job ==    JOB_SCRIBE                ||    //
         Job ==    JOB_CLEANHOUSE            ||    //
-        Job ==    JOB_PERSONALTRAINING    ||    //
         Job ==    JOB_FAKEORGASM            ||    //
         Job ==    JOB_SO_STRAIGHT            ||    //
         Job ==    JOB_SO_BISEXUAL            ||    //
         Job ==    JOB_SO_LESBIAN            ||    //
         Job ==    JOB_TRAINING            ||    // trains skills at a basic level
-        Job ==    JOB_HOUSEPET            ||    //
 
         // - Brothel
         //Job ==    JOB_WHOREBROTHEL        ||    // whore herself inside the building
@@ -376,11 +375,6 @@ bool cJobManager::HandleSpecialJobs(sGirl& Girl, JOBS JobID, JOBS OldJobID, bool
     {
         if (Girl.has_active_trait(traits::STRAIGHT))/*      */    g_Game->notify("She is already Straight.", COLOR_WARNING);
         else /*                                 */    Girl.m_DayJob = Girl.m_NightJob = JOB_SO_STRAIGHT;
-    }
-    else if (JobID == JOB_HOUSEPET)
-    {
-        if (Girl.is_slave())/*                 */    Girl.m_NightJob = Girl.m_DayJob = JOB_HOUSEPET;
-        else /*                                 */    g_Game->notify("Only slaves can take this training.", COLOR_WARNING);
     }
 //    else if (JobID == JOB_PONYGIRL)
 //    {

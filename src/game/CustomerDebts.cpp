@@ -17,6 +17,7 @@
 #include <algorithm>
 #include <sstream>
 #include <tinyxml2.h>
+#include "Household.h"
 #include "IGame.h"
 #include "cGold.h"
 #include "cGangManager.hpp"
@@ -160,12 +161,12 @@ std::string sDebtBook::resolve(int choice) {
         if (girl) {
             player.suspicion(DAUGHTER_SUSPICION, "taking a debtor's daughter");
             player.evil(DAUGHTER_EVIL);
-            ss << capitalized(debtor.Who) << " signs his daughter " << girl->FullName() << " over to you for his debt of "
-               << debtor.Amount << " gold. She waits in your dungeon as your debt slave.";
+            ss << capitalized(debtor.Who) << " signs his daughter " << girl->FullName() << " over to you as a debt slave for his debt of "
+               << debtor.Amount << " gold. ";
             girl->AddMessage("${name}'s father owed you " + std::to_string(debtor.Amount) +
                              " gold for a night in your brothel, so he gave her to you as a debt slave.",
                              EImageBaseType::PROFILE, EVENT_DUNGEON);
-            g_Game->dungeon().AddGirl(std::move(girl), DUNGEON_NEWSLAVE);
+            ss << g_Game->household().arrive(std::move(girl), DUNGEON_NEWSLAVE);
         }
     } else if (choice == FORGIVE) {
         player.disposition(FORGIVE_GOOD);

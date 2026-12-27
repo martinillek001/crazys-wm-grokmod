@@ -1,7 +1,10 @@
 <!DOCTYPE Job SYSTEM "job.dtd">
 <Job ShortName="Hste" Title="Hostess">
     <Description>
-        She prepares the feasts for the nobility in your house: invitations, tables, music and small talk. After four weeks of work you give a feast for 500 gold. A good one wins favour with the nobility and may bring a patron for one of your girls; a bad one costs you favour. Three hostesses in each shift and a good cook make the best feasts.
+        She prepares the feasts for the nobility in your house. After four weeks of work you give one for 500 gold. A good
+        one wins favour with the nobility and may bring a patron for one of your girls; a bad one costs you favour. Three
+        hostesses in each shift and a good cook make the best feasts. The best of the three is your companion: she leads
+        the evening, and her work counts twice. The hostesses hold one of the four positions of the house together.
     </Description>
 
     <Config DefaultImage="Formal" BaseWages="20">

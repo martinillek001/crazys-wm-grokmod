@@ -35,6 +35,8 @@ public:
     void upgrade_class();
     void downgrade_class();
     void buy_equipment(unsigned equipment);
+    /// Only for your house: the next building the girls can go to after the onboarding.
+    void next_onboarding_target();
 
 private:
     void setup_callbacks() override;

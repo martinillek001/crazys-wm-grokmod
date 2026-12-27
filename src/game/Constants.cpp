@@ -206,11 +206,10 @@ const std::array<const char*, NUM_JOBS>& get_job_names() {
             "Fertility Treatment", "Chairman", "Doctor",
             "Nurse", "Intern", "Janitor",
             "Farm Manager", "Marketer", "Farm Hand", "Farmer", "Gardener", "Shepherd", "Rancher", "Brewer",
-            "Head Girl", "Bed Warmer", "House Cook", "Hostess",
-            "Clean House", "Mistress", "Personal Training", "Practice Skills", "Fake Orgasm Expert",
+            "Head Girl", "Bed Warmer", "House Cook", "Hostess", "Scribe",
+            "Clean House", "Mistress", "Practice Skills", "Fake Orgasm Expert",
             "SO Straight", "SO Bisexual", "SO Lesbian",
-            "House Pet",
-            "Headmistress", "Teacher", "Service Course", "Medicine Course", "Stage Course", "Crafts Course",
+            "Headmistress", "Teacher", "Service Course", "Medicine Course", "Stage Course", "Crafts Course", "Magic Course",
             "Workshop Master", "Blacksmith", "Cobbler", "Jeweler", "Tailor", "Make Items", "Seller",
             "Patron's Mistress", "Recruiter", "In the Dungeon", "Runaway"
     };

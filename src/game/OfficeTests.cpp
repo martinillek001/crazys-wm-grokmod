@@ -32,6 +32,10 @@
 #include "screens/cScreenGameMenu.h"
 #include "screens/cScreenInfoTraits.h"
 #include "screens/cScreenBuildingSetup.h"
+#include "screens/BuildingScreenManagement.h"
+#include "buildings/src/school/cSchool.h"
+#include "Household.h"
+#include "widgets/IListBox.h"
 
 extern std::unique_ptr<IGame> g_Game;
 
@@ -694,5 +698,106 @@ TEST_CASE("the building setup says where the outfits and the beasts come from") 
         }
         ui.save("building_setup_" + building->name() + "_" + std::to_string(size.first));
     }
+  }
+}
+
+TEST_CASE("the household on the screens: the setup of the house, its girls, the school and the office") {
+  for (auto size : {std::make_pair(1920, 1080), std::make_pair(1024, 768)}) {
+    sOfficeUi ui(size.first, size.second);
+    if (!ui.ok) return;
+    const std::string width = "_" + std::to_string(size.first);
+    g_Game->gold().misc_credit(50000);
+    ui.brothel->set_lot("golden_rose");
+    ui.house->set_lot("house");
+    auto& casino = g_Game->buildings().AddBuilding(BrothelCreationData{20, "The Lucky Fool", BuildingType::CASINO});
+    casino.set_name("The Lucky Fool");
+    casino.set_lot("casino_1");
+
+    // where the new girls go after the onboarding: one building after the other, and at last nowhere
+    auto setup = std::make_shared<cScreenBuildingSetup>();
+    window_manager().add_window(setup);
+    auto open_setup = [&](cBuilding* building) {
+        window_manager().SetActiveBuilding(building);
+        window_manager().PopAll();
+        window_manager().push("Player's Office");
+        window_manager().push(setup->name());
+        window_manager().UpdateCurrent();
+    };
+    open_setup(ui.brothel);
+    auto* button = setup->GetWidget(setup->get_id("OnboardingTargetButton"));
+    REQUIRE(button);
+    CHECK(button->IsHidden());
+    open_setup(ui.house);
+    CHECK_FALSE(button->IsHidden());
+    CHECK(g_Game->household().after_onboarding() == ui.brothel);
+    ui.save("household_setup" + width);
+    ui.click(button);
+    CHECK(g_Game->household().after_onboarding() == &casino);
+    ui.click(button);
+    CHECK(g_Game->household().after_onboarding() == nullptr);
+    ui.save("household_setup_stay" + width);
+    ui.click(button);
+    CHECK(g_Game->household().after_onboarding() == ui.brothel);
+
+    // the girls of the house, and the jobs it offers
+    auto add = [](cBuilding& building, const char* first, const char* last, JOBS job) {
+        auto girl = make_girl(first, last);
+        for (SKILLS skill : SkillsRange) girl->set_skill_direct(skill, 60);
+        for (STATS stat : {STAT_INTELLIGENCE, STAT_CHARISMA, STAT_REFINEMENT, STAT_CONFIDENCE}) girl->set_stat(stat, 70);
+        girl->set_stat(STAT_LEVEL, 20);         // so that the caps of her skills do not hold her back
+        building.add_girl(girl);
+        girl->m_DayJob = girl->m_NightJob = job;
+        return girl;
+    };
+    add(*ui.house, "Anna", "Reed", JOB_HEADGIRL);
+    add(*ui.house, "Bella", "Stone", JOB_MISTRESS);
+    add(*ui.house, "Cora", "Lane", JOB_SCRIBE);
+    add(*ui.house, "Dina", "Frost", JOB_TRAINING);
+    auto free = add(*ui.house, "Elsa", "Wood", JOB_RESTING);
+    CHECK(free->m_Building == ui.house);
+    window_manager().SetActiveBuilding(ui.house);
+    auto house = std::make_shared<cScreenHouseManagement>();
+    house->set_name("House Girls");
+    house->SetHasHud(true);
+    window_manager().add_window(house);
+    window_manager().push("House Girls");
+    window_manager().UpdateCurrent();
+    ui.save("household_girls" + width);
+    auto& table = *house->GetListBox(house->girl_table_id());
+    for (int row = 0; row < 5; ++row) {
+        const SDL_Rect cell = table.GetCellRect(row, "DayJob");
+        if (cell.w <= 0) continue;
+        ui.click(cell);
+        ui.save("household_jobs_" + std::to_string(row) + width);
+        ui.press(SDLK_ESCAPE);
+        break;
+    }
+
+    // the courses of the school
+    auto& school = g_Game->buildings().AddBuilding(BrothelCreationData{20, "The Silver Quill", BuildingType::SCHOOL});
+    school.set_name("The Silver Quill");
+    add(school, "Faye", "Marsh", JOB_COURSE_MAGIC);
+    add(school, "Greta", "Hill", JOB_TEACHER);
+    window_manager().SetActiveBuilding(&school);
+    auto courses = std::make_shared<cScreenSchoolManagement>();
+    courses->set_name("School Girls");
+    courses->SetHasHud(true);
+    window_manager().add_window(courses);
+    window_manager().push("School Girls");
+    window_manager().UpdateCurrent();
+    const SDL_Rect cell = courses->GetListBox(courses->girl_table_id())->GetCellRect(0, "DayJob");
+    if (cell.w > 0) ui.click(cell);
+    ui.save("household_school" + width);
+    ui.press(SDLK_ESCAPE);
+
+    // the office counts the lessons
+    REQUIRE(g_Game->household().give_lesson(*free, SKILL_ORALSEX) > 0);
+    ui.back_to_office();
+    ui.save("household_office" + width);
+
+    // and the talk offers one
+    window_manager().InputChoice("What do you teach Elsa? The lesson costs one more interaction.",
+                                 {"Oral Sex: 60, +4 to +6", "Anal: 60, +4 to +6", "Go Back"}, [](int) {});
+    ui.save("household_lesson" + width);
   }
 }

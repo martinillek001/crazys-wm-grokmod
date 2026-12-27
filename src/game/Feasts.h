@@ -31,7 +31,7 @@ namespace tinyxml2 { class XMLElement; }
 namespace feasts {
     constexpr int WEEKS = 4;            ///< of work for one feast
     constexpr int COST = 500;           ///< gold for a feast
-    constexpr int HOSTESSES = 3;        ///< so many work on it in a shift; the best ones count
+    constexpr int HOSTESSES = 3;        ///< so many work on it in a shift; the best ones count, and the best of three twice
     constexpr int COOK_PERCENT = 25;    ///< the cook's part of the quality
     constexpr int INN_FOOD = 60;        ///< the food without a cook of your own, as a performance
     constexpr int GOOD_GRADE = 4;       ///< from grade B on, a guest may ask for one of your girls at once

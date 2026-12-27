@@ -3,7 +3,7 @@ function InteractOffice(girl)
     -- Stage 3b: "Send her on a mission" and the quests of the tavern, the church and the streets are gone: they were
     -- skeletons with placeholder texts. The events of the factions (TownEvents.lua) took their place.
     local choice = ChoiceBox("", "Instruct her to tidy up your office", "Review her performance",
-            "Personal instruction", "Inspect her", "Manage Tattoos", "Manage Piercings", "Go Back")
+            "Inspect her", "Manage Tattoos", "Manage Piercings", "Go Back")
     if choice == 0 then
         if girl:obey_check(wm.ACTIVITIES.SERVICE) then
             wm.UpdateImage(wm.IMG.MAID)
@@ -50,46 +50,20 @@ function InteractOffice(girl)
 
         Dialog("Well,  That is where things stand for now.  Remember, there is always room for improvement.")
     elseif choice == 2 then
-        Dialog("\"After observing your work these past couple days, I've noticed some things that could use improvement.  I think you will benefit from my personal instruction in these areas\"  *You wink at her slyly*")
-        if girl:obey_check(wm.ACTIVITIES.FUCKING) then
-            Dialog("\"Please, join me on my office couch there and we will begin....\"")
-            -- TODO: Prefer easily trainable skills (not maxed-out, no
-            -- adverse traits).
-            local action = wm.Range(1, 5)
-            if action == 1 then
-                wm.UpdateImage(wm.IMG.ORAL)
-                Dialog("You lay back on your leather couch and pull your erect member from your trousers.   \"Now my dear, I'm going to teach you the right way to suck a cock...\"")
-                girl:oralsex(2)
-            elseif action == 2 then
-                PlayerFucksGirl(girl)
-                Dialog("You gently help her remove her clothing and lay her down on the sofa.  As you position yourself on top of her you begin explaining the finer points of vaginal sex.")
-            elseif action == 3 then
-                PlayerFucksGirl_BDSM(girl)
-                Dialog("You chat with her a few moments on the merits of pain and pleasure sex.  She listens intently and doesn't notice as you bind her with the hidden couch restraints.  She notices as you cinch the last strap and looks up at you inquiringly.  \"No lesson is complete without a demonstration\"  You explain. \"Now be mindful of what I told you, as I demonstrate....\"")
-            else
-                wm.UpdateImage(wm.IMG.ANAL)
-                Dialog("You instruct her to kneel on the couch, facing away from you.  You admire her ass for a moment as you ask her to pull her dress up.  Reaching out, you slowly pull down her panties.  As you stimulate her clitoris and rub her juices on her anus, You explain some techniques to help her relax her muscles during anal sex.  You continue your lesson with a practical demonstration and you easily slide your penis into her ass...")
-                girl:anal(2)
-            end
-        else
-            Dialog("She refuses your offer of instruction.")
-            return girl:trigger("girl:refuse")
-        end
-    elseif choice == 3 then
         return Inspect(girl)
-    elseif choice == 4 then
+    elseif choice == 3 then
         if ManageTattoos(girl) then
             return
         else
             return InteractOffice(girl)
         end
-    elseif choice == 5 then
+    elseif choice == 4 then
         if ManagePiercings(girl) then
             return
         else
             return InteractOffice(girl)
         end
-    elseif choice == 6 then
+    elseif choice == 5 then
        return girl:trigger("girl:interact:brothel")
     end
 end

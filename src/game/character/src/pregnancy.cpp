@@ -25,6 +25,7 @@
 #include "sGirl.h"
 #include "predicates.h"
 #include "cTariff.h"
+#include "Household.h"
 #include "sStorage.h"
 #include "CLog.h"
 #include "traits/ITraitsCollection.h"
@@ -682,8 +683,7 @@ void handle_daughter(sGirl& mom, const sChild& child, std::string& summary, bool
 
     ss << "Her daughter, " << sprog->FullName() << ", has grown of age. ";
     if (PlayerControlled) {
-        // TODO decide where to send the new girl.
-        g_Game->dungeon().AddGirl(sprog, DUNGEON_KID);
+        ss << g_Game->household().arrive(sprog, DUNGEON_KID) << " ";
         mom.AddMessage(ss.str(), EImageBaseType::PROFILE, EVENT_GOODNEWS);
     } else {
         // The mother is not under the player's control (runaway, prisoner, ...), so her daughter

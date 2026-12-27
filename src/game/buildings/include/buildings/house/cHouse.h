@@ -32,6 +32,8 @@ struct sHouse : public cBuilding
     ~sHouse();                        // destructor
 
     void auto_assign_job(sGirl& target, std::stringstream& message, bool is_night) override;
+    /// She rests on if her old position is taken by now.
+    bool handle_back_to_work(sGirl& girl, std::stringstream& ss, bool is_night) override;
 
     /// the feasts for the nobility that the hostesses prepare
     feasts::cFeasts& feasts() { return m_Feasts; }

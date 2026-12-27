@@ -208,7 +208,7 @@ namespace {
             case BuildingType::HOUSE:   return {"House", "b-house", "house",
                 "Your home. Girls keep house here, get used to you and your trade, and prepare feasts for the nobility."};
             case BuildingType::SCHOOL:  return {"Courtesan School", "b-school", "school",
-                "Girls learn a trade here: service, medicine, the stage or the crafts, and two attributes with it. A "
+                "Girls learn a trade here: service, medicine, the stage, the crafts or magic, and two attributes with it. A "
                 "teacher takes four students; without one, a tutor comes for a fee."};
             case BuildingType::WORKSHOP: return {"Workshop", "b-workshop", "workshop",
                 "Girls make weapons, shoes, jewellery, clothes and other goods here, and sellers sell them."};

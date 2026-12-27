@@ -24,6 +24,7 @@
 #include "cGangs.h"
 #include "cGangManager.hpp"
 #include "cRival.h"
+#include "Household.h"
 #include "IGame.h"
 #include "cInventory.h"
 #include <sstream>
@@ -362,10 +363,10 @@ void cObjectiveManager::PassObjective()
                 auto girl = g_Game->CreateRandomGirl(SpawnReason::REWARD);
                 girl->set_slave();      // as the reward says
                 std::stringstream ssg;
-                ss << girl->FullName() << "\n";
+                ss << girl->FullName() << ". ";
                 ssg << girl->FullName() << " was given to you as a reward for completing your objective.";
                 girl->AddMessage(ssg.str(), EImageBaseType::PROFILE, EVENT_DUNGEON);
-                g_Game->dungeon().AddGirl(std::move(girl), DUNGEON_NEWGIRL);
+                ss << g_Game->household().arrive(std::move(girl), DUNGEON_NEWGIRL) << "\n";
                 girls--;
             }
         }break;
