@@ -40,6 +40,8 @@ After a year the standing with the nobility is 8 with eight average girls in the
 ones (it was 16).
 
 Small repairs:
+* `JTest`, a girl made to test the game, no longer turns up among the random girls. In an older save the ones you have stay,
+  with the default pictures.
 * An idle doctor wrote one message for each patient from the town; now there is one a shift.
 * The test of the barmaid's regulars failed now and then by chance; it measures eight weeks instead of two.
 

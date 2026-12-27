@@ -108,10 +108,11 @@ namespace {
         return nullptr;
     }
 
-    /// A girl the salon buys at the market: she pays back her price there.
+    /// A girl the salon buys at the market: she pays back her price there and earns more than in a dive.
     std::shared_ptr<sGirl> salon_buys() {
         return girl_where(115.0, [](sGirl& girl) {
-            return rival_girls::pays_back(rival_girls::net_income(girl, EClass::SALON),
+            return rival_girls::net_income(girl, EClass::SALON) > rival_girls::net_income(girl, EClass::DIVE) &&
+                   rival_girls::pays_back(rival_girls::net_income(girl, EClass::SALON),
                                           g_Game->tariff().slave_buy_price(girl));
         });
     }
@@ -232,7 +233,8 @@ TEST_CASE("rival girls: a girl who leaves the slave market unsold goes to the ri
     }
     SUBCASE("a full house buys only a girl who earns a quarter more than its weakest slave, and sells that one") {
         salon.m_Rooms = 2;
-        auto a = girl_of(100.0), b = girl_of(100.0);
+        const auto earns = [](sGirl& girl) { return rival_girls::net_income(girl, EClass::SALON) > 0; };
+        auto a = girl_where(100.0, earns), b = girl_where(100.0, earns);
         const sGirl* weak = rival_girls::net_income(*a, EClass::SALON) <= rival_girls::net_income(*b, EClass::SALON)
                             ? a.get() : b.get();
         const int weak_net = rival_girls::net_income(*weak, EClass::SALON);

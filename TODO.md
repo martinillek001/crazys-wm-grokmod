@@ -164,9 +164,6 @@ the other shift free.
      other courses
    * [ ] The house of the player: the start stays there, the recruiter moves to the city gate, feasts for patrons
 
-Still open: `JTest`, the test girl, is one of the 74 templates of random girls the game brings, so she turns up in games.
-Taking her out changes the dice of many tests with a fixed seed, which would need new seeds.
-
 ## Scripting
 * [ ] Extend lua scripting to cover everything the old scripts did
 * [ ] New Commands:

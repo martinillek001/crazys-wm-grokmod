@@ -40,6 +40,8 @@
 #include "character/cGirlPool.h"
 #include "character/cPlayer.h"
 #include "scripting.h"
+#include "traits/ITraitSpec.h"
+#include "traits/ITraitsCollection.h"
 
 extern cRng g_Dice;
 
@@ -82,11 +84,14 @@ namespace {
         if (slave) girl->set_slave();
         else girl->remove_status(STATUS_SLAVE);
         girl->set_stat(STAT_HEALTH, 100);
+        // these two move her happiness by a point now and then, whatever changes it
+        girl->lose_trait(traits::PESSIMIST, false);
+        girl->lose_trait(traits::OPTIMIST, false);
         return girl;
     }
 
     /// Better at the work of a whore until she earns her room in a house of this class.
-    void make_earner(sGirl& girl, EClass c) {
+    void make_earner(sGirl& girl, EClass c, bool may_lose_traits = true) {
         for (int i = 0; i < 20 && rival_girls::net_income(girl, c) <= 0; ++i) {
             for (SKILLS skill : {SKILL_NORMALSEX, SKILL_ORALSEX, SKILL_ANAL, SKILL_HANDJOB, SKILL_TITTYSEX}) {
                 girl.set_skill(skill, std::min(100, girl.get_skill(skill) + 5));
@@ -94,6 +99,13 @@ namespace {
             for (STATS stat : {STAT_BEAUTY, STAT_CHARISMA, STAT_CONSTITUTION}) {
                 girl.set_stat(stat, std::min(100, girl.get_stat(stat) + 5));
             }
+        }
+        if (rival_girls::net_income(girl, c) <= 0 && may_lose_traits) {
+            // a trait like Dependent keeps her from it for good: then she earns it without her traits
+            std::vector<std::string> names;
+            for (const auto* trait : girl.raw_traits().get_active_traits()) names.push_back(trait->name());
+            for (const auto& name : names) girl.lose_trait(name.c_str(), false);
+            make_earner(girl, c, false);
         }
         REQUIRE(rival_girls::net_income(girl, c) > 0);
     }

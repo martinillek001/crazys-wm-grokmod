@@ -51,12 +51,13 @@ namespace {
 }
 
 TEST_CASE("Arena: the risk of death grows as her health falls") {
+    g_Dice.seed(11);        // the girls she fights are random
     test_game::sHeadlessGame game;
     for (JOBS job : {JOB_FIGHTARENAGIRLS, JOB_FIGHTBEASTS}) {
         CAPTURE(job);
         CHECK(fight_risk::deadly(job));
-        const auto fresh = fight_risk::estimate(*fighter(60, 100), job);
-        const auto hurt = fight_risk::estimate(*fighter(60, 15), job);
+        const auto fresh = fight_risk::estimate(*fighter(80, 100), job);
+        const auto hurt = fight_risk::estimate(*fighter(80, 15), job);
         CHECK(fresh.Dies < fight_risk::WARN_FROM);
         CHECK(hurt.Dies >= fight_risk::WARN_FROM);
         CHECK(fresh.Wins > hurt.Wins);
