@@ -136,7 +136,8 @@ std::string building_need(const cBuilding& building) {
                    ? "It has no doctor: nobody treats or cures your girls. You can hire one of the town in its setup." : "";
         case BuildingType::ARENA:
             return on_job(JOB_FIGHTBEASTS) > 0 && g_Game->storage().beasts() == 0
-                   ? "It has no beasts, so nobody can fight them." : "";
+                   ? (building.buy_beasts() ? "It has no beasts to fight, and the shop had none left. A rancher on your farm breeds them."
+                                             : "It has no beasts to fight. The shop sells them, or a rancher on your farm breeds them.") : "";
         case BuildingType::SCHOOL: {
             const int students = on_job(JOB_ETIQUETTE) + on_job(JOB_RHETORIC) + on_job(JOB_DANCE) + on_job(JOB_FITNESS);
             return students > 0 && on_job(JOB_TEACHER) == 0 ? "It has students but no teacher." : "";

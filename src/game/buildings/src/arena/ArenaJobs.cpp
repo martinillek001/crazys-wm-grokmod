@@ -72,11 +72,21 @@ public:
 };
 
 /// The crowd pays when all fights of the shift are known, see sArena::record_fight.
+/// It likes to see her in armor, her own or the arena's (Outfits.h).
 static void crowd_pays(cGirlShift& shift, int gold) {
+    gold = int(gold * outfits::armor_factor(shift.building(), shift.girl()));
     shift.data().Earnings = gold;
     if (auto* arena = dynamic_cast<sArena*>(&shift.building())) {
         arena->record_fight(shift.data(), int(shift.performance()), gold);
     }
+}
+
+/// The armor takes a part of the wounds of a fight that began with `health`. The dead stay dead.
+static void armor_helps(cGirlShift& shift, int health) {
+    sGirl& girl = shift.girl();
+    const int lost = health - girl.health();
+    if (girl.is_dead() || lost <= 0) return;
+    girl.health(int(lost * outfits::ARMOR_PERCENT / 100.0 * outfits::share(shift.building())));
 }
 
 CityGuard::CityGuard() : cSimpleJob(JOB_CITYGUARD, "ArenaCityGuard.xml") {
@@ -187,7 +197,8 @@ bool FightBeasts::CheckCanWork(cGirlShift& shift) const {
 void FightBeasts::JobProcessing(sGirl& girl, cGirlShift& shift) const {
     auto& ss = shift.data().EventMessage;
 
-    bool has_armor = girl.get_num_item_equiped(sInventoryItem::Armor);
+    const bool own_armor = girl.get_num_item_equiped(sInventoryItem::Armor);
+    const bool has_armor = own_armor || shift.chance(100 * outfits::share(shift.building()));
     bool has_wpn =
             girl.get_num_item_equiped(sInventoryItem::Weapon) + girl.get_num_item_equiped(sInventoryItem::SmWeapon);
 
@@ -215,7 +226,9 @@ void FightBeasts::JobProcessing(sGirl& girl, cGirlShift& shift) const {
     combat.add_combatant(ECombatSide::ATTACKER, girl);
     combat.add_combatant(ECombatSide::DEFENDER, fight_risk::random_beast());
 
+    const int health = girl.health();
     auto result = combat.run(fight_risk::BEAST_FIGHT_ROUNDS);
+    if (!own_armor) armor_helps(shift, health);
     auto report = std::make_shared<CombatReport>();
     report->rounds = combat.round_summaries();
     girl.GetEvents().AddMessage(combat.round_summaries().back(), EVENT_GANG, report);
@@ -224,7 +237,6 @@ void FightBeasts::JobProcessing(sGirl& girl, cGirlShift& shift) const {
     {
         ss << "${name} fights against a beast. She won the fight.";//was confusing
         enjoy += 3;
-        shift.generate_event();
         int roll_max = girl.fame() + girl.charisma();
         roll_max /= 4;
         shift.data().Tips = shift.uniform(10, 10 + roll_max);
@@ -241,13 +253,11 @@ void FightBeasts::JobProcessing(sGirl& girl, cGirlShift& shift) const {
             girl.lust_release_spent();
             girl.beastiality(2);
             shift.set_image(EImageBaseType::RAPE_BEAST);
-            shift.generate_event();
             if (!girl.calc_insemination(cGirls::GetBeast(), 1.0)) {
                 g_Game->push_message(girl.FullName() + " has gotten inseminated", 0);
             }
         } else {
             ss << " So you send your men in to cage the beast before it can harm her further.";
-            shift.generate_event();
             girl.fame(-1);
         }
     }
@@ -270,6 +280,7 @@ void FightBeasts::JobProcessing(sGirl& girl, cGirlShift& shift) const {
 
 
     int roll = shift.d100();
+    ss << "\n \n${name}";
     if (roll <= 15) {
         ss << " didn't like fighting beasts today.";
         enjoy -= 3;
@@ -280,7 +291,7 @@ void FightBeasts::JobProcessing(sGirl& girl, cGirlShift& shift) const {
         ss << " had a pleasant time fighting beasts today.";
         enjoy += 1;
     }
-    ss << "\n \n";
+    shift.generate_event();
 
     int earned = 0;
     for (int i = 0; i < shift.performance(); i++) {
@@ -288,7 +299,6 @@ void FightBeasts::JobProcessing(sGirl& girl, cGirlShift& shift) const {
                           15); // 5-15 gold per customer  This may need tweaked to get it where it should be for the pay
     }
     earned += earned * sArena::BEAST_BONUS / 100;
-    ss.str("");
     crowd_pays(shift, earned);
 
     girl.enjoyment(EActivity::FIGHTING, enjoy);

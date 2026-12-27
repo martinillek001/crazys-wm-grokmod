@@ -23,6 +23,8 @@
 #include "character/sGirl.h"
 #include "cGirls.h"
 #include "IGame.h"
+#include "cGold.h"
+#include "sStorage.h"
 
 namespace settings {
     extern const char* WORLD_SHOP_UPDATE;
@@ -156,14 +158,27 @@ void cShop::SellItem(const sInventoryItem* item, int amount) {
 
 void cShop::save(tinyxml2::XMLElement& root) {
     m_Inventory.save_to_xml(root);
+    root.SetAttribute("Beasts", m_Beasts);
 }
 
 void cShop::load(const tinyxml2::XMLElement& root) {
     m_Inventory.all_items().clear();
     m_Inventory.load_from_xml(root, nullptr);
+    m_Beasts = std::clamp(root.IntAttribute("Beasts", BEASTS_PER_WEEK), 0, int(BEASTS_PER_WEEK));
+}
+
+int cShop::buy_beasts(int amount, cGoldBase* account) {
+    amount = std::clamp(amount, 0, std::min(m_Beasts, std::max(0, g_Game->gold().ival()) / BEAST_PRICE));
+    if (amount == 0) return 0;
+    if (account) account->arena_costs(amount * BEAST_PRICE);
+    else if (!g_Game->gold().item_cost(amount * BEAST_PRICE)) return 0;
+    m_Beasts -= amount;
+    g_Game->storage().add_to_beasts(amount);
+    return amount;
 }
 
 void cShop::RestockShop() {
+    m_Beasts = BEASTS_PER_WEEK;
     // remove x% of old items
     sPercent update_chance = g_Game->settings().get_percent(settings::WORLD_SHOP_UPDATE);
     for(auto it = m_Inventory.all_items().begin(); it != m_Inventory.all_items().end(); ) {

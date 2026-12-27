@@ -27,11 +27,13 @@
 #include "IGame.h"
 #include "cGirls.h"
 #include "sStorage.h"
+#include "Kitchen.h"
 #include "TownDemand.h"
 #include "cInventory.h"
 #include "cGold.h"
 #include "buildings/cDungeon.h"
 #include "buildings/cBuildingManager.h"
+#include "buildings/src/arena/cArena.h"
 #include "character/lust.h"
 #include "jobs/cJobManager.h"
 
@@ -196,8 +198,9 @@ void cFarmJobMarketer::JobProcessing(sGirl& girl, cGirlShift& shift) const {
 
     //    Create Items                //
     int ForSale_HandmadeGoods = g_Game->storage().get_excess_goods();
-    int ForSale_Beasts = g_Game->storage().get_excess_beasts();
-    int ForSale_Food = g_Game->storage().get_excess_food();
+    // what your girls eat this week stays, and a beast for each fight of the arena
+    int ForSale_Beasts = std::max(0, g_Game->storage().get_excess_beasts() - arena::beasts_needed());
+    int ForSale_Food = std::max(0, g_Game->storage().get_excess_food() - kitchen::need());
     int ForSale_Drinks = g_Game->storage().get_excess_drinks();
     int ForSale_Alchemy =g_Game->storage().get_excess_alchemy();
 

@@ -23,6 +23,7 @@
 #include <variant>
 #include "FightRisk.h"
 #include "IGame.h"
+#include "Stamina.h"
 #include "buildings/cBuilding.h"
 #include "character/sGirl.h"
 #include "character/cGirlPool.h"
@@ -521,6 +522,17 @@ void cJobPicker::update_pane() {
             std::string text = std::to_string(refuse.Chance) + " %";
             if (!refuse.Reason.empty()) text += " - " + refuse.Reason;
             add_info("Refuse chance", text, refuse.Chance >= 25 || refuse.Forced ? WARNING : TEXT_100);
+        }
+        {
+            // whether she can stand it with what she does in the other shift
+            const sGirl& girl = *m_Girls.front();
+            const bool both = jobs.is_full_time(row.job);
+            const auto outlook = stamina::outlook(girl, !m_Night || both ? row.job : stamina::planned(girl, false),
+                                                  m_Night || both ? row.job : stamina::planned(girl, true));
+            add_info("Both her shifts", outlook.Weeks == 0 ? std::string("do not tire her")
+                                                         : "rests 1 week in " + std::to_string(outlook.Weeks + 1),
+                     outlook.Verdict == stamina::EVerdict::TOO_MUCH ? LOSS
+                     : outlook.Verdict == stamina::EVerdict::TIRES ? WARNING : TEXT_100);
         }
         if (fight_risk::deadly(row.job)) {
             const auto risk = fight_risk::estimate(*m_Girls.front(), row.job);

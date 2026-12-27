@@ -40,6 +40,12 @@
 #include "character/sGirl.h"
 #include "widgets/IListBox.h"
 #include "TownLots.h"
+#include "BuildingLinks.h"
+#include "Outfits.h"
+#include "Produce.h"
+#include "cShop.h"
+#include "sStorage.h"
+#include <map>
 #include "sConfig.h"
 
 extern std::unique_ptr<IGame> g_Game;
@@ -667,6 +673,128 @@ TEST_CASE("buying and visiting from the town map") {
         CHECK(content.body.find("double-click to deposit") != std::string::npos);
         CHECK(key != nullptr);
     }
+}
+
+TEST_CASE("stage 3 of the buildings: a card says what a building gives the others, and fits on the screen") {
+    for (auto size : {std::make_pair(1920, 1080), std::make_pair(1024, 768)}) {
+        sTownUi ui(size.first, size.second);
+        if (!ui.ok) return;
+        const std::string suffix = "_" + std::to_string(size.first);
+        g_Game->gold().misc_credit(500000);
+        ui.town->init(false);
+        ui.map().camera().ZoomAt(0.75f, size.first / 2, size.second / 2, 0);
+        const SDL_Rect vp = ui.map().camera().viewport();
+        auto open = [&](const char* lot) -> const sTownLotInfo& {
+            ui.map().CenterOnLot(ui.lot(lot));
+            ui.map().Select(ui.lot(lot));
+            const SDL_Rect card = ui.map().CardRect();
+            CAPTURE(lot);
+            CAPTURE(size.first);
+            CHECK(card.w > 0);
+            CHECK(card.y >= vp.y);
+            CHECK(card.y + card.h <= vp.y + vp.h);
+            return ui.map().info(ui.lot(lot));
+        };
+        auto fact = [](const sTownLotInfo& info, const std::string& label) -> std::string {
+            for (const auto& f : info.facts) if (f.label == label) return f.value;
+            return "";
+        };
+
+        struct sLot { const char* Name; BuildingType Type; const char* Earns; };
+        const sLot lots[] = {{"centre", BuildingType::CASINO, "900 to 2,300"}, {"farm", BuildingType::FARM, "1,700 to 3,200"},
+                             {"arena", BuildingType::ARENA, "2,200 to 6,400"}, {"studio", BuildingType::THEATRE, "200 to 900"},
+                             {"clinic", BuildingType::CLINIC, ""}, {"school", BuildingType::SCHOOL, ""},
+                             {"workshop", BuildingType::WORKSHOP, "2,200 to 4,400"}};
+        for (const auto& lot : lots) {
+            const auto& info = open(lot.Name);
+            REQUIRE(info.state == ETownLotState::FOR_SALE);
+            REQUIRE(info.notes.size() == 2);
+            CHECK(info.notes[0].text == links::outline(lot.Type).Gives);
+            CHECK(info.notes[1].text == links::outline(lot.Type).Needs);
+            CHECK(fact(info, "8 girls earn a week") == lot.Earns);
+            CHECK(fact(info, "A week").empty() == (lot.Earns[0] != 0));
+            // the district is nothing to weigh for these three
+            CHECK((fact(info, "Guests") == "From all the town") == links::town_guests(lot.Type));
+            ui.save("card_sale_" + std::string(lot.Name) + suffix);
+        }
+
+        // owned, after a busy week, with everything that can be wrong
+        for (const auto& lot : lots) {
+            auto& building = g_Game->buildings().AddBuilding(BrothelCreationData{20, "The House of Many Names", lot.Type});
+            building.set_lot(lot.Name);
+            building.m_Filthiness = 90;
+            building.m_Finance.building_upkeep(100);
+            for (int i = 0; i < 3; ++i) {
+                auto girl = std::make_shared<sGirl>(false);
+                girl->SetName("Mira", "", "Hale");
+                girl->set_stat(STAT_HEALTH, 100);
+                building.add_girl(girl);
+                const JOBS job = lot.Type == BuildingType::ARENA ? JOB_CITYGUARD : lot.Type == BuildingType::SCHOOL ? JOB_DANCE
+                               : lot.Type == BuildingType::CLINIC ? JOB_NURSE : JOB_RESTING;
+                girl->m_DayJob = girl->m_NightJob = job;
+            }
+            building.m_Given.Guests = 4;
+            building.m_Given.Girls = 9;
+            building.m_Given.Tiredness = 130;
+            building.m_Given.Cured = 1;
+            building.m_FoodEaten = 1600;
+            building.m_Produce[produce::BEASTS] = 2;
+            building.m_OutfitsMade[outfits::COSTUME] = 3;
+            building.m_OutfitsMade[outfits::ARMOR] = 1;
+        }
+        ui.town->init(false);
+        const std::map<std::string, std::string> gave{
+                {"centre", "Last week 4 rich guests went on from its tables to your brothels."},
+                {"farm", "It fed 20 girls last week and saved you 200 gold. It bred 2 beasts."},
+                {"arena", "3 girls on patrol with the city guard: +3 points a week with the captain, and less suspicion."},
+                {"clinic", "Last week it cared for 9 of your girls and saved them 6 shifts of rest. It cured 1 disease."},
+                {"school", "3 girls in its courses. Etiquette pays with rich guests, fitness lets a girl stand two shifts."},
+                {"workshop", "It made 3 costumes, 1 suit of armor for your other buildings last week."},
+                {"studio", links::outline(BuildingType::THEATRE).Gives}};
+        for (const auto& lot : lots) {
+            const auto& info = open(lot.Name);
+            REQUIRE(info.state == ETownLotState::OWNED);
+            REQUIRE(info.notes.size() == 1);
+            CHECK(info.notes[0].text == gave.at(lot.Name));
+            ui.save("card_own_" + std::string(lot.Name) + suffix);
+        }
+        ui.brothel->m_Given.Guests = 4;
+        ui.brothel->add_girl(std::make_shared<sGirl>(false));
+        ui.town->init(false);
+        CHECK(open("golden_rose").notes.at(0).text == "Your casino sent it 4 rich guests last week.");
+        ui.save("card_own_brothel" + suffix);
+    }
+}
+
+TEST_CASE("stage 3 of the buildings: the shop sells beasts on its card") {
+    sTownUi ui;
+    if (!ui.ok) return;
+    g_Game->gold().misc_debit(g_Game->gold().ival());
+    g_Game->gold().misc_credit(10 * cShop::BEAST_PRICE);
+    ui.town->init(false);
+    ui.map().CenterOnLot(ui.lot("shop"));
+    ui.map().Select(ui.lot("shop"));
+    auto info = [&]() -> const sTownLotInfo& { return ui.map().info(ui.lot("shop")); };
+    REQUIRE(info().actions.size() == 3);
+    ui.save("card_shop");
+    const int gold = g_Game->gold().ival();
+    const int beasts = g_Game->storage().beasts();
+
+    ui.press(SDLK_2);
+    CHECK(g_Game->storage().beasts() == beasts + 1);
+    CHECK(g_Game->gold().ival() == gold - cShop::BEAST_PRICE);
+    CHECK(info().actions[2].label == "Buy 4 for 480");
+    ui.press(SDLK_3);
+    CHECK(g_Game->storage().beasts() == beasts + cShop::BEASTS_PER_WEEK);
+    CHECK(g_Game->gold().ival() == gold - cShop::BEASTS_PER_WEEK * cShop::BEAST_PRICE);
+    // no more this week
+    CHECK(info().actions.size() == 1);
+    ui.press(SDLK_2);
+    CHECK(g_Game->storage().beasts() == beasts + cShop::BEASTS_PER_WEEK);
+    CHECK(ui.map().IsCardOpen());
+    ui.save("card_shop_sold_out");
+    g_Game->shop().RestockShop();
+    CHECK(g_Game->shop().beasts() == cShop::BEASTS_PER_WEEK);
 }
 
 TEST_CASE("stage 3a: rivals run brothels on the brothel street") {

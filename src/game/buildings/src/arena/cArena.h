@@ -37,6 +37,8 @@ public:
     std::string meet_no_luck() const override;
 
     void auto_assign_job(sGirl& target, std::stringstream& message, bool is_night) override;
+    /// The arena buys the beasts it lacks for the fights of the shift, if the player lets it (buy_beasts).
+    void OnShiftPrepared(bool is_night) override;
     void OnEndShift(bool is_night) override;
 
     /// A girl fought and drew `spectators`, who would pay `gold` on their own. The crowd is one for the whole night, so
@@ -59,5 +61,9 @@ private:
     std::vector<sFight> m_Fights;       ///< of the running shift
 };
 
+namespace arena {
+    /// The beast fights your girls are down for in a week: the marketer of the farm leaves a beast for each in the store.
+    int beasts_needed();
+}
 
 #endif  /* __CARENA_H */

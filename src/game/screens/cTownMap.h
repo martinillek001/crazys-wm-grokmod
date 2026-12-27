@@ -247,6 +247,9 @@ struct sTownLotInfo {
     /// girls; with its title
     std::string list_title;
     std::vector<sTownFact> list;
+    /// A short text with a title, e.g. "What it gives the others".
+    struct sNote { std::string title, text; };
+    std::vector<sNote> notes;
     std::string price;              ///< for sale: the price, e.g. "10,000"
     std::string lock_text;          ///< locked: the short reason on the map, e.g. "Needs 18 more businesses"; stage 3c,
                                     ///< a district: who holds it, under its name

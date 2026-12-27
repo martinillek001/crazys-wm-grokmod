@@ -34,6 +34,7 @@
 #include "Constants.h"
 #include "cGold.h"
 #include "Produce.h"
+#include "Outfits.h"
 
 #include "tinyxml2.h"
 #include "character/sGirl.h"
@@ -149,6 +150,19 @@ public:
     /// Whether anybody can treat the patients here: a girl on the job or the doctor of the town.
     bool has_doctor(bool is_night) const { return num_girls_on_job(JOB_DOCTOR, is_night) > 0 || town_doctor(); }
 
+    /// The arena only: when it runs out of beasts for the fights, it buys some in the shop (cShop::BEAST_PRICE).
+    bool can_buy_beasts() const { return m_Type == BuildingType::ARENA; }
+    bool buy_beasts() const { return m_BuyBeasts && can_buy_beasts(); }
+    void set_buy_beasts(bool enabled) { m_BuyBeasts = enabled; }
+
+    /// The outfits the workshop does not make (costumes, gowns, armor) are bought in the town; see Outfits.h.
+    bool buy_outfits() const { return m_BuyOutfits; }
+    void set_buy_outfits(bool enabled) { m_BuyOutfits = enabled; }
+    /// The gowns or the armor of this building: how much of them is not worn out yet.
+    double m_Outfits = 0;
+    /// The workshop: the craft points spent on an outfit that is not finished, of the seamstresses and of the smiths.
+    int m_OrderWork[2] = {0, 0};
+
     /// Stage 2c: the court may close a brothel. While it is closed, no customers come (the street whores still work).
     int closed_weeks() const { return m_ClosedWeeks; }
     void close_for(int weeks) { m_ClosedWeeks = std::max(m_ClosedWeeks, weeks); }
@@ -217,6 +231,16 @@ public:
     int                m_CraftWorth = 0;            // what the shop would pay for the things made here for your store
     int                m_CraftKept = 0;             // and how many they are
     int                m_Produce[produce::NUM_PRODUCE] = {};    // what the girls here put in your storage this week
+    int                m_FoodEaten = 0;             // the food of these that your girls ate, see Kitchen.h
+    int                m_FoodCost = 0;              // what the food bought for the girls here cost
+    int                m_OutfitsMade[outfits::NUM_OUTFITS] = {};    // for your other buildings, see Outfits.h
+    /// What the building gave the others this week, for its card (BuildingLinks.h).
+    struct sGiven {
+        int Guests = 0;         ///< the casino: rich guests who went on to your brothels; a brothel: those it got
+        int Girls = 0;          ///< the clinic: girls it cared for on its rounds, the tiredness it took from them,
+        int Tiredness = 0;
+        int Cured = 0;          ///< and the diseases it cured
+    } m_Given;
     int                m_GuestsMissing[2] = {0, 0};    // the guests the district did not have, by day and at night (this week)
     int                m_TotalCustomers = 0;            // the total number of customers for the last week
     int                m_RejectCustomersRestrict = 0;    // How many customers were turned away by your sex restrictions.
@@ -231,8 +255,11 @@ public:
     void change_fame(int amount) { m_Fame = (unsigned char)std::max(0, std::min(255, int(m_Fame) + amount)); }
     unsigned short   m_Happiness   = 0;                // av. % happy customers last week
     int              m_NumRooms    = 0;                // How many rooms it has
-    /// The goods made for your store this week, at what they sell for.
-    long goods_worth() const;
+    /// The goods made this week for your store, at what they sell for, and for your own buildings.
+    long goods_worth() const { return store_worth() + own_use_worth(); }
+    long store_worth() const;
+    /// Of it the food your girls ate and the outfits made for your buildings.
+    long own_use_worth() const;
     /// The gold of the week: the accounts, less the materials paid from your purse.
     long cash_profit() const;
     /// What the week was worth: the gold and the goods.
@@ -336,6 +363,8 @@ private:
     bool m_PlayOnCredit = false;
     bool m_AutoSell = false;
     bool m_TownDoctor = false;
+    bool m_BuyBeasts = true;
+    bool m_BuyOutfits = false;
     int m_ClosedWeeks = 0;
     establishment::EClass m_Class = establishment::EClass::DIVE;
     unsigned m_Equipment = 0;

@@ -19,6 +19,7 @@
 #include "Applicants.h"
 #include "Factions.h"
 #include "InterfaceProcesses.h"
+#include "Outfits.h"
 #include "buildings/cBuilding.h"
 #include "interface/cWindowManager.h"
 #include "widgets/cButton.h"
@@ -191,7 +192,8 @@ static std::string get_building_summary(const cBuilding& building)
     ss << "\nRooms (available/current): \t" << building.free_rooms() << " / " << building.num_rooms();
     ss << "\nProfit of this building: \t" << profit;
     if (building.goods_worth() > 0) {
-        ss << "\n  in gold: \t" << building.cash_profit() << "\n  goods in your store: \t" << building.goods_worth();
+        ss << "\n  in gold: \t" << building.cash_profit() << "\n  goods in your store: \t" << building.store_worth();
+        if (building.own_use_worth() > 0) ss << "\n  for your buildings: \t" << building.own_use_worth();
     }
     if (const std::string asking = applicants::status(building); !asking.empty()) ss << "\nWomen may ask for work: \t" << asking;
     ss << "\nYour Gold: \t" << g_Game->gold().ival();
@@ -204,8 +206,15 @@ static std::string get_building_summary(const cBuilding& building)
         ss << "\nFood Stored: \t" << g_Game->storage().food()
            << "\nDrink Stored: \t" << g_Game->storage().drinks()
            << "\nGoods Stored: \t" << g_Game->storage().goods()
-           << "\nAlchemy Items: \t" << g_Game->storage().alchemy();
+           << "\nAlchemy Items: \t" << g_Game->storage().alchemy()
+           << "\nBeasts Stored: \t" << g_Game->storage().beasts();
     }
+    if (building.type() == BuildingType::ARENA) ss << "\nBeasts Stored: \t" << g_Game->storage().beasts();
+    if (const int need = outfits::needed(building)) {
+        const char* label[] = {"Costumes", "Gowns", "Armor"};
+        ss << "\n" << label[outfits::kind_of(building)] << ": \t" << std::min(outfits::owned(building), need) << " of " << need;
+    }
+    if (building.m_FoodCost > 0) ss << "\nFood bought for the girls: \t" << building.m_FoodCost;
     if (building.type() == BuildingType::THEATRE) {
         ss << "\nThe nobility: \t" << factions::standing_text(g_Game->factions().standing(factions::EFaction::NOBILITY));
     }

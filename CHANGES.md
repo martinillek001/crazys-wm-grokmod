@@ -1,4 +1,52 @@
 # After Velvet Crown 1.5 alpha
+## The buildings, third stage: what ties them together
+* **The girls eat.** Each girl eats 80 units of food a week, from your store if a farm fills it, otherwise bought for
+  10 gold and paid by her building. Food counts for the farm at what it saves you. The marketer and the automatic sale
+  leave the girls their food. The dead, the undead, spirits, machines and a patron's mistress do not eat; nobody
+  starves (`Kitchen.h`).
+* **Orders for the workshop.** A play wants a costume for each role, a townhouse and a noble salon a gown for each
+  whore, and the arena armor for each fighter who has none. Tailors and blacksmiths make these before anything they
+  sell, for 30 gold of materials and 35 for the girl. With an outfit for everybody the building earns 10 % more;
+  costumes also please the nobility (20 % more favour), and armor heals a third of the wounds. Gowns and armor last
+  six weeks, costumes as long as the play. Without a workshop nothing is missing: the setup of the building can buy
+  them in the town for 160 gold each, and it is off at the start (`Outfits.h`).
+* **The shop sells beasts**, at most five a week for 120 gold each, on its card on the town map. The arena buys what
+  the fights of a shift lack by itself; its setup can forbid it.
+* **Who can stand two shifts.** The sheet of a girl says "Stands both", "Rests 1 week in 4", "Could work both" or "One
+  is enough", with an advice in the tooltip, and the list of jobs says it for each job before you choose. What a shift
+  costs a girl is measured while she works; before that it is estimated from a measurement of all jobs (`Stamina.h`).
+* **The card of a building on the town map says what it gives the others.** Before you buy: what it gives, who works
+  there and what eight girls earn there in a week, from average ones to excellent ones. Later: what it gave last week,
+  such as "Last week it cared for 9 of your girls and saved them 6 shifts of rest" or "It fed 20 girls and saved you
+  200 gold". The casino, the theatre and the arena say that their guests come from all the town, so their district
+  does not matter (`BuildingLinks.h`).
+
+Gold a week of the whole business, the mean of 48 games of 30 weeks (96 for the town):
+
+| staff | before | now |
+|---|---|---|
+| brothel, 8 average girls | 465 | 372 |
+| brothel, 8 excellent girls | 2 779 | 2 667 |
+| arena, 3 average girls against beasts, no farm | -183 | 482 |
+| arena, 3 excellent girls against beasts, no farm | -184 | 2 454 |
+| farm, 8 excellent girls who mostly grow food | 1 605 | 1 532 |
+| farm, 8 average girls who mostly grow food | -105 | -154 |
+| seven buildings, 39 average girls | 4 335 | 4 163 |
+| seven buildings, 39 excellent girls | 15 875 | 15 825 |
+
+The food takes about 10 gold a girl, and the links give it back only to a business that has them. A workshop with two
+tailors and two blacksmiths and the arena make 40 gold a week more together than apart with average girls and 456 with
+excellent ones; with a townhouse it is 39 and 311. With the theatre it is next to nothing in gold, but the nobility
+likes the costumes: 21.6 instead of 18.0 after 30 weeks of the seven buildings with excellent girls.
+
+Small repairs:
+* A fight against a beast threw away what happened after it: that the girl got pregnant, and that she grew to like or
+  dislike the fights. Now its report says it.
+* The page of the farm shows how many beasts it has in the store. The need of an arena without beasts says where to
+  get them.
+* The test of the escort's pay failed now and then by the random traits of its girl; it takes four girls instead of
+  one.
+
 ## The buildings, second stage: balance
 * **The town buys only so much of one kind.** The first 1,500 gold a week of one kind of goods sell in full, the next 1,500
   for half and the rest for a quarter. Materials are always paid, so only the work falls and nobody works at a loss. It

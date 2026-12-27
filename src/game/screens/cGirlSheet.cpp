@@ -22,6 +22,7 @@
 #include <cstring>
 #include <sstream>
 #include "IGame.h"
+#include "Stamina.h"
 #include "Prison.h"
 #include "cGirls.h"
 #include "cTariff.h"
@@ -295,6 +296,14 @@ namespace {
                                    "What a customer pays her on average."));
         glance.rows.push_back(fact("Customers", std::to_string(girl.m_NumCusts), ESheetTone::NEUTRAL,
                                    "How many customers she has slept with."));
+        // whether she can stand her two shifts, and what would suit her better
+        if (girl.m_Building) {
+            const auto advice = stamina::advice(girl);
+            glance.rows.push_back(fact("Two shifts", advice.Short,
+                                       advice.Verdict == stamina::EVerdict::TOO_MUCH ? ESheetTone::DANGER
+                                       : advice.Verdict == stamina::EVerdict::TIRES ? ESheetTone::WARNING : ESheetTone::GOOD,
+                                       advice.Long));
+        }
         const int refuse = girl.job_refuse_chance();
         glance.rows.push_back(fact("Refuse chance", std::to_string(refuse) + "%",
                                    refuse >= 50 ? ESheetTone::DANGER : refuse >= 25 ? ESheetTone::WARNING

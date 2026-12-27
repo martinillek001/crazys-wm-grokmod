@@ -372,7 +372,8 @@ void cWhoreJob::HandleCustomer(cGirlShift& shift, sGirl& girl, cBuilding& brothe
     // its grade
     if (!bStreetWork) {
         pay = std::max(1, (int)std::lround(pay * establishment::room_price_factor(girl.m_AccLevel) *
-                                           establishment::price_factor(brothel.brothel_class(), act_perf)));
+                                           establishment::price_factor(brothel.brothel_class(), act_perf) *
+                                           outfits::factor(brothel)));
         const double grade = establishment::grade_factor(brothel.brothel_class(), act_perf);
         if (grade < 1.0) tally.Discount = std::min(tally.Discount, grade);
     }

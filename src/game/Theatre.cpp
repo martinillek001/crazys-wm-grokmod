@@ -21,6 +21,7 @@
 #include "cRng.h"
 #include "CLog.h"
 #include "Establishment.h"
+#include "Outfits.h"
 #include "character/sGirl.h"
 #include "traits/ids.h"
 #include "utils/DirPath.h"
@@ -144,6 +145,7 @@ void sPlay::save(tinyxml2::XMLElement& el) const {
     el.SetAttribute("Rehearsed", Rehearsed);
     el.SetAttribute("Weeks", Weeks);
     if (Review != 0) el.SetAttribute("Review", Review);
+    if (Costumes > 0) el.SetAttribute("Costumes", Costumes);
     el.SetAttribute("Spectators", Spectators);
     el.SetAttribute("Revenue", Revenue);
     el.SetAttribute("TotalSpectators", TotalSpectators);
@@ -168,6 +170,7 @@ sPlay sPlay::load(const tinyxml2::XMLElement& el) {
     play.Effects = el.IntAttribute("Effects", 100);
     play.Rehearsed = clamp(el.DoubleAttribute("Rehearsed", 0), 0, 100);
     play.Weeks = el.IntAttribute("Weeks", 0);
+    play.Costumes = std::max(0, std::min(play.Roles, el.IntAttribute("Costumes", 0)));
     play.Review = std::max(-1, std::min(1, el.IntAttribute("Review", 0)));
     play.Spectators = el.IntAttribute("Spectators", 0);
     play.Revenue = el.IntAttribute("Revenue", 0);
@@ -284,7 +287,8 @@ sShowResult evaluate_show(const sShowInput& in) {
     double rehearsed = 0.7 + 0.3 * clamp(in.Rehearsed, 0, 100) / 100.0;
     double size = 1.0 + 0.15 * (in.Roles - 2);
 
-    result.Strength = 3.0 * result.Quality * size * light * sets * rehearsed * (1.0 + in.DirectorBonus);
+    result.Strength = 3.0 * result.Quality * size * light * sets * rehearsed * (1.0 + in.DirectorBonus) *
+                      (1.0 + outfits::BONUS / 100.0 * clamp(in.Costumes, 0, 1));
     result.Ratio = g.Threshold > 0 ? result.Strength / g.Threshold : 0;
 
     double hype = clamp(in.CastFame / 100.0, 0, 1);
