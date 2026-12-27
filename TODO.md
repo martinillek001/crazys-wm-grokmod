@@ -163,6 +163,8 @@ the other shift free.
    * [ ] The school teaches trades (service, performance, medicine, crafting) and keeps the attributes, perhaps within
      other courses
    * [ ] The house of the player: the start stays there, the recruiter moves to the city gate, feasts for patrons
+   * [ ] A girl cannot get pregnant by a beast (Martin, 27 December): the fights of the arena, the catacombs, the beast
+     capture, the farm and the brothel, and the items that do it
 
 ## Scripting
 * [ ] Extend lua scripting to cover everything the old scripts did
