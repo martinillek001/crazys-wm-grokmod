@@ -261,12 +261,18 @@ int search(std::stringstream& ss) {
     }
     std::vector<std::string> slaves;
     std::vector<std::string> prisoners;
+    std::vector<std::string> runaways;
     for (sGirl* girl : found) {
         const bool in_dungeon = girl->m_Building == nullptr;
         if (!g_Dice.percent(in_dungeon ? SEARCH_CHANCE_DUNGEON : SEARCH_CHANCE)) continue;
         const bool slave = girl->is_slave();
+        const bool runaway = !girl->m_HidesFrom.empty();
         std::shared_ptr<sGirl> taken = in_dungeon ? g_Game->dungeon().RemoveGirl(girl) : girl->m_Building->remove_girl(girl);
         if (!taken) continue;
+        if (runaway) {                      // she goes back to her owner
+            runaways.push_back(taken->FullName());
+            continue;
+        }
         (slave ? slaves : prisoners).push_back(taken->FullName());
         // she is free, and tells the guard what was done to her
         taken->remove_status(STATUS_SLAVE);
@@ -275,7 +281,7 @@ int search(std::stringstream& ss) {
         taken->m_DayJob = taken->m_NightJob = JOB_RESTING;
         g_Game->girl_pool().AddGirl(std::move(taken));
     }
-    const int count = (int)(slaves.size() + prisoners.size());
+    const int count = (int)(slaves.size() + prisoners.size() + runaways.size());
     if (count == 0) return 0;
     const int fine = CONFISCATION_FINE * count;
     g_Game->gold().fines(fine);
@@ -283,6 +289,10 @@ int search(std::stringstream& ss) {
         ss << "\nThe guard finds " << (slaves.size() == 1 ? "a slave" : std::to_string(slaves.size()) + " slaves")
            << " without papers and sets " << (slaves.size() == 1 ? "her" : "them") << " free: " << list_names(slaves)
            << ".";
+    }
+    if (!runaways.empty()) {
+        ss << "\nThe guard finds " << list_names(runaways) << ", whom you hid, and takes "
+           << (runaways.size() == 1 ? "her back to her owner." : "them back to their owners.");
     }
     if (!prisoners.empty()) {
         ss << "\nThe guard finds " << list_names(prisoners) << " held against "
@@ -294,6 +304,9 @@ int search(std::stringstream& ss) {
     auto& f = g_Game->factions();
     if (!slaves.empty()) {
         f.change(factions::EFaction::GUARD, factions::CONFISCATION_GUARD * (int)slaves.size(), "slaves without papers");
+    }
+    if (!runaways.empty()) {
+        f.change(factions::EFaction::GUARD, factions::CONFISCATION_GUARD * (int)runaways.size(), "a runaway slave you hid");
     }
     if (!prisoners.empty()) {
         f.change(factions::EFaction::GUARD, factions::CONFISCATION_GUARD * (int)prisoners.size(),
@@ -640,6 +653,8 @@ bool testify(sGirl& girl) {
 
 void forget_record(sGirl& girl) {
     girl.lose_trait(traits::UNREGISTERED_BRAND);
+    girl.lose_trait(traits::HIDDEN_SLAVE);
+    girl.m_HidesFrom.clear();
     girl.m_Victim.clear();
 }
 
@@ -650,7 +665,8 @@ void forget_brand(sGirl& girl) {
 
 void expire_brands() {
     for (sGirl* girl : illegal_slaves()) {
-        if (girl->has_active_trait(traits::UNREGISTERED_BRAND)) continue;
+        // a runaway slave whom the player hides: her owner looks for her (Audience.h)
+        if (girl->has_active_trait(traits::UNREGISTERED_BRAND) || !girl->m_HidesFrom.empty()) continue;
         forget_brand(*girl);
         g_Game->push_message("Nobody remembers anymore that " + girl->FullName() + " was ever free. She counts as a "
                              "lawful slave now.", COLOR_NEUTRAL);

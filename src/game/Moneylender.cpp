@@ -22,6 +22,7 @@
 #include "cGold.h"
 #include "cRng.h"
 #include "cTariff.h"
+#include "Audience.h"
 #include "cGangs.h"
 #include "cGangManager.hpp"
 #include "events.h"
@@ -53,7 +54,7 @@ void casino_week() {
         if (!dealer) continue;
         if (g_Dice.random(1000) >= (credit ? CASINO_DEBTOR_CREDIT_PERMILLE : CASINO_DEBTOR_PERMILLE)) continue;
         // a guest of the casino, who signs herself over if the player pays what she owes
-        if (auto girl = debt_slave(SpawnReason::CUSTOMER)) girl->TriggerEvent(events::GIRL_DEBT_OFFER_CASINO);
+        if (auto girl = debt_slave(SpawnReason::CUSTOMER)) g_Game->audiences().comes(audience::EGuest::CASINO, std::move(girl));
     }
 }
 
@@ -187,7 +188,11 @@ long sMoneylender::building_value(const cBuilding& building) const {
 bool sMoneylender::settle_with_building(cBuilding& building) {
     if (!can_take(building)) return false;
     const long value = building_value(building);
+    const auto& all = g_Game->buildings().buildings();
+    const auto it = std::find_if(all.begin(), all.end(), [&](const auto& b) { return b.get() == &building; });
+    const int index = (int)(it - all.begin());
     if (!g_Game->buildings().RemoveBuilding(&building)) return false;
+    g_Game->audiences().building_sold(index);
     settle(value);
     return true;
 }

@@ -19,13 +19,14 @@
 #include <cmath>
 #include <sstream>
 #include <vector>
+#include <tinyxml2.h>
+#include "Audience.h"
 #include "CLog.h"
 #include "Establishment.h"
 #include "IGame.h"
 #include "cGameSettings.h"
 #include "cGirls.h"
 #include "cRng.h"
-#include "events.h"
 #include "buildings/cBuilding.h"
 #include "buildings/cBuildingManager.h"
 #include "character/sGirl.h"
@@ -123,15 +124,34 @@ bool cApplicants::come_to(cBuilding& target) {
     const bool arena = target.type() == BuildingType::ARENA;
     if (g_Dice.percent(g_Game->settings().get_percent(settings::WORLD_ENCOUNTER_UNIQUE))) {
         m_Girl = g_Game->GetRandomUniqueGirl(false, false, arena, false, false);
-        // she stays in the pool of the game, so that she is not lost if she is not taken on
-        if (m_Girl) g_Game->girl_pool().AddGirl(m_Girl);
     }
     if (!m_Girl) m_Girl = g_Game->CreateRandomGirl(arena ? SpawnReason::ARENA : SpawnReason::RECRUITED);
     if (!m_Girl) return false;
 
     g_LogFile.info("girls", m_Girl->FullName(), " asks for work at ", target.name());
-    g_Game->PushEvent(events::APPLICANT);
+    g_Game->audiences().comes(audience::EGuest::APPLICANT);
     return true;
+}
+
+void cApplicants::save(tinyxml2::XMLElement& el) const {
+    if (!m_Girl) return;
+    el.SetAttribute("Building", m_Building);
+    m_Girl->SaveGirlXML(el);
+}
+
+void cApplicants::load(const tinyxml2::XMLElement* el) {
+    reset();
+    const auto* girl_el = el ? el->FirstChildElement("Girl") : nullptr;
+    if (!girl_el) return;
+    auto girl = std::make_shared<sGirl>(false);
+    if (!girl->LoadGirlXML(girl_el)) return;
+    m_Girl = std::move(girl);
+    m_Building = el->IntAttribute("Building", -1);
+}
+
+void cApplicants::building_sold(int index) {
+    if (m_Building == index) answer(false);
+    else if (m_Building > index) --m_Building;
 }
 
 std::string cApplicants::text() const {
@@ -140,7 +160,7 @@ std::string cApplicants::text() const {
     const sGirl& girl = *m_Girl;
     std::stringstream ss;
     ss << girl.FullName() << ", " << girl.age() << ", asks for work at " << house->name() << ".\n"
-       << "She heard that your girls there are happy and live well.\n"
+       << "She has heard that your girls there are happy and live well.\n"
        << "Beauty " << girl.beauty() << ", charisma " << girl.charisma() << ", intelligence " << girl.intelligence()
        << ", constitution " << girl.constitution() << "\nBest at: ";
     bool first = true;
@@ -148,16 +168,18 @@ std::string cApplicants::text() const {
         ss << (first ? "" : ", ") << get_skill_name(skill) << " " << girl.get_skill(skill);
         first = false;
     }
-    return ss.str();
+    return ss.str() + g_Game->audiences().note();
 }
 
 std::string cApplicants::answer(bool take) {
     cBuilding* house = building();
     const std::shared_ptr<sGirl> girl = m_Girl;
     reset();
-    if (!take || !house || !girl) return "";
-    if (house->free_rooms() <= 0) return "There is no free room left at " + house->name() + ", so she goes home again.";
-    g_Game->girl_pool().TakeGirl(girl.get());
+    if (!girl) return "";
+    if (!take || !house || house->free_rooms() <= 0) {
+        g_Game->girl_pool().GiveGirl(girl);     // a unique girl is still in town
+        return take && house ? "There is no free room left at " + house->name() + ", so she goes home again." : "";
+    }
     girl->set_default_house_percent();
     // she came because of how the others live, and expects the same
     const int level = (int)std::lround(look_at(*house).accommodation);

@@ -66,6 +66,7 @@ set(SRC cEvents.cpp
         RivalDiplomacy.cpp
         HouseSize.cpp
         Household.cpp
+        Audience.cpp
         Treatments.cpp
         Moneylender.cpp
         Produce.cpp
@@ -247,6 +248,7 @@ add_executable(WhoreMasterTest EXCLUDE_FROM_ALL ${AllWmObjects} unittest.cpp ../
         LinksTests.cpp
         RebuildTests.cpp
         HouseholdTests.cpp
+        AudienceTests.cpp
         )
 target_link_libraries(WhoreMasterTest PUBLIC WmGameObjects PRIVATE SDL2::Image)
 # the engine's widgets, for the tests of how lists look (ListBoxTests)

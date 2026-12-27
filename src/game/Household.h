@@ -59,6 +59,12 @@ namespace household {
     /// Why the rules of the house keep her from this job, or an empty string.
     std::string why_not(const sGirl& girl, JOBS job);
 
+    /// The companion: the best of the hostesses, or nullptr.
+    const sGirl* companion();
+    /// How much her word counts when somebody comes to talk to you (Audience.h), 0 to 3. The nobility listens less to a
+    /// slave.
+    int companions_word(bool nobility);
+
     // ---- the housekeeper ----
     constexpr long SAVES_AT_MOST = 1000;        ///< gold a week, of the profit tax and the food together
     constexpr int KEEPS_CLEAN = 10;             ///< in a house with up to so many girls nobody else has to clean
@@ -68,6 +74,8 @@ namespace household {
     // ---- the scribe ----
     /// How many more talks she makes time for in a week.
     int talks(double performance);
+    /// Whether she is good enough to find out what your guests want before you receive them (Audience.h).
+    bool scribe_finds_out();
 
     // ---- your lessons ----
     constexpr int LESSONS_A_WEEK = 5;

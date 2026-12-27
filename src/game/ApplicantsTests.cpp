@@ -17,6 +17,7 @@
 #include <algorithm>
 #include "HeadlessTestGame.h"
 #include "Applicants.h"
+#include "Audience.h"
 #include "CustomerDebts.h"
 #include "IGame.h"
 #include "Moneylender.h"
@@ -90,7 +91,7 @@ TEST_CASE("every second week, half of the times, a woman comes to a good house")
             ++came;
             if (g_Game->get_weeks_played() % 2 != 0) ++odd;
             scripting::cHeadlessPick pick("Send her away");
-            scripting::answer_headless_dialogs();
+            g_Game->audiences().receive_all();
             CHECK_FALSE(g_Game->applicants().girl());
         }
         g_Game->advance_date();
@@ -110,8 +111,9 @@ TEST_CASE("the player takes the woman on") {
     REQUIRE(girl);
     CHECK(g_Game->applicants().text().find(girl->FullName()) == 0);
     CHECK(g_Game->applicants().text().find("Best at: ") != std::string::npos);
-    // without a window, the first option is picked: "Take her on"
-    scripting::answer_headless_dialogs();
+    // she waits in the player's house; without a window, the first option is picked: "Take her on"
+    CHECK(game.brothel->num_girls() == 4);
+    g_Game->audiences().receive_all();
     CHECK(game.brothel->num_girls() == 5);
     CHECK(girl->m_Building == game.brothel);
     CHECK_FALSE(girl->is_slave());

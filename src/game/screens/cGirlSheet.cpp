@@ -21,6 +21,7 @@
 #include <cctype>
 #include <cstring>
 #include <sstream>
+#include "Audience.h"
 #include "IGame.h"
 #include "Stamina.h"
 #include "Prison.h"
@@ -152,8 +153,15 @@ namespace {
         if (girl.is_illegal_slave()) {
             status.chips.push_back({"Slave", ESheetTone::INFO, "She is branded a slave."});
             status.chips.push_back({"No papers", ESheetTone::DANGER,
-                                    "You branded her yourself, against the law. A raid may set her free and fine you; "
-                                    "she sells for half. Papers cost half her price at the slave market."});
+                                    girl.m_HidesFrom.empty()
+                                    ? "You branded her yourself, against the law. A raid may set her free and fine you; "
+                                      "she sells for half. Papers cost half her price at the slave market."
+                                    : "A raid may find her and fine you; she sells for half. Papers cost half her price at "
+                                      "the slave market, and settle the matter with her owner."});
+            if (!girl.m_HidesFrom.empty()) {
+                status.chips.push_back({"Runaway", ESheetTone::DANGER, "She ran away from " + girl.m_HidesFrom + ", who looks for her. "
+                                        "Fewer people see her in your house than in another building."});
+            }
         } else if (girl.is_slave()) {
             const char* why = girl.m_SlaveOrigin == ESlaveOrigin::DEBT ? "She is a debt slave, for good, with papers."
                             : girl.m_SlaveOrigin == ESlaveOrigin::PENAL ? "She was sentenced to slavery for a crime, with papers."
@@ -165,9 +173,16 @@ namespace {
             status.chips.push_back({"From prison", ESheetTone::MUTED,
                                     "You bought her in the town prison. She sells for three quarters of her price."});
         }
+        if (audience::is_ward(girl)) {
+            const auto& ward = g_Game->audiences().ward();
+            status.chips.push_back({"A lord's maid", ESheetTone::INFO, "She belongs to the household of " + ward.Lord +
+                                    ", who comes for her in " + std::to_string(ward.WeeksLeft) + (ward.WeeksLeft == 1 ? " week" : " weeks") +
+                                    " and pays you by her manners, the average of refinement and charisma. They are at " +
+                                    std::to_string(audience::manners(girl)) + " now."});
+        }
         if (prison::in_debt(girl)) {
             status.chips.push_back({"Works off " + std::to_string(girl.m_PrisonDebt) + " gold", ESheetTone::WARNING,
-                                    "You paid her fine in the town prison. Her wage and her share of the earnings go to "
+                                    "You paid her fine or her debt. Her wage and her share of the earnings go to "
                                     "you until she has worked it off. Then she stays if her happiness is at least " +
                                     std::to_string(prison::STAYS_HAPPINESS) + ", or leaves."});
         }

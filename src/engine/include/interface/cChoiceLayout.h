@@ -67,9 +67,12 @@ namespace choice_layout {
 
     /// The width of the entries. They are as wide as the widest option or question, as far as the screen allows
     /// (the room for the scroll column is always kept free).
+    constexpr int QUESTION_PERCENT = 40;    ///< of the width of the screen, at most, for the question
     inline int text_width(int widest_option, int question_width, int screen_width) {
         int available = std::max(1, screen_width - 2 * BORDER - SCROLL_WIDTH);
-        return std::clamp(std::max(widest_option, question_width), 1, available);
+        // a long question is wrapped, so that it can be read and leaves room for a picture beside it
+        const int question = std::min(question_width, std::max(1, screen_width * QUESTION_PERCENT / 100));
+        return std::clamp(std::max(widest_option, question), 1, available);
     }
 
     /// Computes the whole layout. The header (the question) is placed above the list, and the two together are

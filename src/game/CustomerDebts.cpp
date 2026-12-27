@@ -17,6 +17,7 @@
 #include <algorithm>
 #include <sstream>
 #include <tinyxml2.h>
+#include "Audience.h"
 #include "Household.h"
 #include "IGame.h"
 #include "cGold.h"
@@ -24,7 +25,6 @@
 #include "cGangs.h"
 #include "cRng.h"
 #include "Moneylender.h"
-#include "events.h"
 #include "buildings/cDungeon.h"
 #include "character/cPlayer.h"
 #include "character/sGirl.h"
@@ -117,6 +117,7 @@ std::vector<std::string> sDebtBook::week_end() {
     const std::size_t asked = due.front().Amount >= MIN_QUESTION ? 1 : 0;
     if (asked) {
         Pending = due.front();
+        Pending.HasGold = g_Dice.percent(COLLECT_CHANCE);
         HasPending = true;
     }
     long sold = 0;
@@ -129,7 +130,7 @@ std::vector<std::string> sDebtBook::week_end() {
            << " of customers who did not pay you for " << sold << " gold.";
         report.push_back(ss.str());
     }
-    if (asked) g_Game->PushEvent(events::DEBT_CUSTOMER);
+    if (asked) g_Game->audiences().comes(audience::EGuest::DEBTOR);
     return report;
 }
 
@@ -150,7 +151,7 @@ std::string sDebtBook::resolve(int choice) {
     cPlayer& player = g_Game->player();
     if (choice == COLLECT && !g_Game->gang_manager().GetPlayerGangs().empty()) {
         player.suspicion(COLLECT_SUSPICION, "collecting debts");
-        if (g_Dice.percent(COLLECT_CHANCE)) {
+        if (debtor.HasGold) {
             g_Game->gold().misc_credit(debtor.Amount);
             ss << "Your men pay " << debtor.Who << " a visit. He finds the " << debtor.Amount << " gold he owes you.";
         } else {
@@ -172,7 +173,7 @@ std::string sDebtBook::resolve(int choice) {
         player.disposition(FORGIVE_GOOD);
         ss << "You tear up the note of " << debtor.Who << ". Word gets around that you are a fair one.";
     } else {
-        const int value = sell_value(debtor.Amount);
+        const int value = g_Game->audiences().dearer(sell_value(debtor.Amount));
         g_Game->gold().misc_credit(value);
         ss << "The moneylender buys the note of " << debtor.Who << " for " << value << " gold. Collecting it is his "
            << "business now.";
@@ -188,6 +189,7 @@ void sDebtBook::save(tinyxml2::XMLElement& el) const {
         d.SetAttribute("Amount", debtor.Amount);
         d.SetAttribute("Weeks", debtor.Weeks);
         d.SetAttribute("Building", debtor.Building.c_str());
+        if (debtor.HasGold) d.SetAttribute("HasGold", true);
     };
     for (auto& debtor : Debtors) write(debtor, "Debtor");
     if (HasPending) write(Pending, "Pending");
@@ -205,6 +207,7 @@ void sDebtBook::load(const tinyxml2::XMLElement* el) {
         debtor.Amount = d.IntAttribute("Amount", 0);
         debtor.Weeks = d.IntAttribute("Weeks", 0);
         if (const char* building = d.Attribute("Building")) debtor.Building = building;
+        debtor.HasGold = d.BoolAttribute("HasGold", false);
         return debtor;
     };
     for (auto* d = el->FirstChildElement("Debtor"); d; d = d->NextSiblingElement("Debtor")) {

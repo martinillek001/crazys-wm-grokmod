@@ -43,6 +43,7 @@
 #include "TownEvents.h"
 #include "HouseSize.h"
 #include "Applicants.h"
+#include "Audience.h"
 #include "cGangManager.hpp"
 #include "CustomerDebts.h"
 #include "cInventory.h"
@@ -256,19 +257,64 @@ static const luaL_Reg funx [] = {
             lua_pushstring(L, g_Game->applicants().text().c_str());
             return 1;
         }},
-        { "ShowApplicant",               [](lua_State* L) -> int {
-            // 1: her picture, 0: no longer
-            const bool show = luaL_checkinteger(L, 1) != 0;
-            if (!has_window_manager()) return 0;
-            if (auto* window = dynamic_cast<cGameWindow*>(window_manager().GetWindow(false))) {
-                window->ShowVisitor(show ? g_Game->applicants().girl().get() : nullptr);
-            }
-            return 0;
-        }},
         { "ApplicantAnswer",             [](lua_State* L) -> int {
             int take = luaL_checkinteger(L, 1);
             lua_pushstring(L, g_Game->applicants().answer(take != 0).c_str());
             return 1;
+        }},
+        // the guests who talk to the player in his house (Audience.lua and the scripts of the other visitors)
+        { "InAudience",                  cify_no_arg([](){ return g_Game->audiences().present() ? 1 : 0; })},
+        { "ThinkAboutIt",                [](lua_State*) -> int {
+            g_Game->audiences().think_about_it();
+            return 0;
+        }},
+        { "ShowGuest",                   [](lua_State* L) -> int {
+            // 1: the picture of the girl it is about, 0: no longer
+            const bool show = luaL_checkinteger(L, 1) != 0;
+            if (!has_window_manager()) return 0;
+            if (auto* window = dynamic_cast<cGameWindow*>(window_manager().GetWindow(false))) {
+                const auto* guest = g_Game->audiences().present();
+                window->ShowVisitor(show && guest ? audience::cAudiences::girl_of(*guest) : nullptr);
+            }
+            return 0;
+        }},
+        { "AudienceText",                [](lua_State* L) -> int {
+            lua_pushstring(L, g_Game->audiences().text().c_str());
+            return 1;
+        }},
+        { "AudienceOptions",             cify_no_arg([](){ return (int)g_Game->audiences().options().size(); })},
+        { "AudienceOption",              [](lua_State* L) -> int {
+            const int index = luaL_checkinteger(L, 1);
+            const auto options = g_Game->audiences().options();
+            lua_pushstring(L, index >= 0 && index < (int)options.size() ? options[index].Label.c_str() : "");
+            return 1;
+        }},
+        { "AudienceAnswer",              [](lua_State* L) -> int {
+            const int index = luaL_checkinteger(L, 1);
+            const auto options = g_Game->audiences().options();
+            const bool valid = index >= 0 && index < (int)options.size();
+            lua_pushstring(L, valid ? g_Game->audiences().answer(options[index].Answer).c_str() : "");
+            return 1;
+        }},
+        { "AudienceFavour",              [](lua_State* L) -> int {
+            auto faction = check_faction(L, 1);
+            lua_pushinteger(L, g_Game->audiences().favour(faction, luaL_checkinteger(L, 2)));
+            return 1;
+        }},
+        { "AudienceEffect",              [](lua_State* L) -> int {
+            auto faction = check_faction(L, 1);
+            lua_pushstring(L, g_Game->audiences().effect(faction, luaL_checkinteger(L, 2)).c_str());
+            return 1;
+        }},
+        { "AudiencePrice",               cify_int_arg_ret([](int gold) { return g_Game->audiences().cheaper(gold); })},
+        { "AudienceSale",                cify_int_arg_ret([](int gold) { return g_Game->audiences().dearer(gold); })},
+        { "AudienceNote",                [](lua_State* L) -> int {
+            lua_pushstring(L, g_Game->audiences().note().c_str());
+            return 1;
+        }},
+        { "TownEventRefused",            [](lua_State*) -> int {
+            g_Game->town_events().refused();
+            return 0;
         }},
         { "KeepCustomersAway",           [](lua_State* L) -> int {
             int percent = luaL_checkinteger(L, 1);

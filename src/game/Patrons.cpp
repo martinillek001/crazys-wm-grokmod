@@ -19,6 +19,7 @@
 #include <cmath>
 #include <sstream>
 #include <tinyxml2.h>
+#include "Audience.h"
 #include "IGame.h"
 #include "Establishment.h"
 #include "Feasts.h"
@@ -310,7 +311,7 @@ bool cPatrons::may_have_patron(const sGirl& girl) {
     if (building.type() != BuildingType::BROTHEL) return false;
     if (building.brothel_class() == establishment::EClass::DIVE) return false;
     if (girl.m_DayJob == JOB_PATRONMISTRESS || girl.m_NightJob == JOB_PATRONMISTRESS) return false;
-    return !girl.is_pregnant();
+    return !girl.is_pregnant() && !audience::is_ward(girl);
 }
 
 int cPatrons::best_patron_for(const sGirl& girl) const {

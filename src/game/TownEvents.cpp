@@ -16,9 +16,11 @@
 #include "TownEvents.h"
 
 #include <algorithm>
+#include <cstdlib>
 #include <cstring>
 #include <string>
 #include <tinyxml2.h>
+#include "Audience.h"
 #include "IGame.h"
 #include "Establishment.h"
 #include "Factions.h"
@@ -85,6 +87,10 @@ ETownEvent town_event_from_key(const char* key) {
         if (std::strcmp(key, KEYS[i]) == 0) return static_cast<ETownEvent>(i);
     }
     return ETownEvent::NONE;
+}
+
+bool visits(ETownEvent event) {
+    return event == ETownEvent::BRIDGE || event == ETownEvent::WORKS || event == ETownEvent::GUEST || event == ETownEvent::PRIEST;
 }
 
 int ball_outcome(const sGirl& girl) {
@@ -171,7 +177,7 @@ std::vector<ETownEvent> cTownEvents::fitting() const {
     return result;
 }
 
-bool cTownEvents::start(ETownEvent event) {
+bool cTownEvents::prepare(ETownEvent event) {
     if (!fits(event)) return false;
     m_Pending = event;
     m_Gold = 0;
@@ -221,27 +227,89 @@ bool cTownEvents::start(ETownEvent event) {
             break;
     }
 
+    if (girl) m_Girl = girl->GetID();
     g_LogFile.info("factions", "Town event: ", town_event_key(event));
-    switch (event) {
-        case ETownEvent::CAPTAIN: g_Game->PushEvent(events::TOWN_CAPTAIN); break;
-        case ETownEvent::STREET: g_Game->PushEvent(events::TOWN_STREET); break;
-        case ETownEvent::BRIDGE: g_Game->PushEvent(events::TOWN_BRIDGE); break;
-        case ETownEvent::TAXES: g_Game->PushEvent(events::TOWN_TAXES); break;
-        case ETownEvent::WORKS: g_Game->PushEvent(events::TOWN_WORKS); break;
-        case ETownEvent::GUEST: g_Game->PushEvent(events::TOWN_GUEST); break;
-        case ETownEvent::PREACHER: g_Game->PushEvent(events::TOWN_PREACHER); break;
-        case ETownEvent::BALL:
-            m_Girl = girl->GetID();
-            girl->TriggerEvent(events::GIRL_TOWN_BALL);
-            break;
-        case ETownEvent::PRIEST:
-            m_Girl = girl->GetID();
-            girl->TriggerEvent(events::GIRL_TOWN_PRIEST);
-            break;
-        case ETownEvent::NONE:
-            break;
-    }
     return true;
+}
+
+const char* cTownEvents::script_event() const {
+    switch (m_Pending) {
+        case ETownEvent::CAPTAIN:  return events::TOWN_CAPTAIN;
+        case ETownEvent::STREET:   return events::TOWN_STREET;
+        case ETownEvent::BRIDGE:   return events::TOWN_BRIDGE;
+        case ETownEvent::TAXES:    return events::TOWN_TAXES;
+        case ETownEvent::WORKS:    return events::TOWN_WORKS;
+        case ETownEvent::GUEST:    return events::TOWN_GUEST;
+        case ETownEvent::PREACHER: return events::TOWN_PREACHER;
+        case ETownEvent::BALL:     return events::GIRL_TOWN_BALL;
+        case ETownEvent::PRIEST:   return events::GIRL_TOWN_PRIEST;
+        case ETownEvent::NONE:     break;
+    }
+    return "";
+}
+
+bool cTownEvents::start(ETownEvent event) {
+    if (!prepare(event)) return false;
+    if (sGirl* about = girl()) about->TriggerEvent(script_event());
+    else g_Game->PushEvent(script_event());
+    return true;
+}
+
+bool cTownEvents::waits() const {
+    if (!visits(m_Pending)) return false;
+    if (m_Pending == ETownEvent::GUEST) return brothel() != nullptr;
+    if (m_Pending != ETownEvent::PRIEST) return true;
+    const sGirl* slave = girl();
+    return slave && slave->is_slave() && !slave->is_dead();
+}
+
+void cTownEvents::building_sold(int index) {
+    for (int* brothel : {&m_Brothel, &m_AwayBrothel}) {
+        if (*brothel == index) *brothel = -1;
+        else if (*brothel > index) --*brothel;
+    }
+}
+
+std::string cTownEvents::visitor() const {
+    switch (m_Pending) {
+        case ETownEvent::BRIDGE: return "A councillor wants to talk to you";
+        case ETownEvent::WORKS:  return "The mayor's secretary wants to talk to you";
+        case ETownEvent::GUEST:  return "A lord complains about one of your guests";
+        case ETownEvent::PRIEST: return "A priest wants to talk to you";
+        default:                 return "";
+    }
+}
+
+std::string cTownEvents::matter() const {
+    switch (m_Pending) {
+        case ETownEvent::BRIDGE: return "He asks for a gift for the old bridge";
+        case ETownEvent::WORKS:  return "The town would like a new market hall";
+        case ETownEvent::GUEST:  return "He was pushed on the stairs of " + (brothel() ? brothel()->name() : std::string("your brothel"));
+        case ETownEvent::PRIEST: return "He is worried about " + (girl() ? girl()->FullName() : std::string("one of your slaves"));
+        default:                 return "";
+    }
+}
+
+std::string cTownEvents::refused() {
+    struct sRefusal { EFaction Faction; int Points; const char* Reason; const char* Text; };
+    auto refusal = [&]() -> sRefusal {
+        switch (m_Pending) {
+            case ETownEvent::BRIDGE:
+                return {EFaction::CITY_HALL, BRIDGE_REFUSED, "no gift for the bridge", "The councillor left without a gift for the bridge."};
+            case ETownEvent::WORKS:
+                return {EFaction::CITY_HALL, WORKS_REFUSED, "no gold for the market hall", "The mayor's secretary took his plan for the market hall home."};
+            case ETownEvent::GUEST:
+                return {EFaction::NOBILITY, GUEST_REFUSED, "a lord's complaint ignored", "The lord got no answer to his complaint."};
+            case ETownEvent::PRIEST:
+                return {EFaction::CHURCH, PRIEST_REFUSED, "a priest sent away", "The priest left without the freedom of your slave."};
+            default: return {EFaction::CHURCH, 0, "", ""};
+        }
+    }();
+    m_Pending = ETownEvent::NONE;
+    if (refusal.Points == 0) return "";
+    const int points = g_Game->factions().change(refusal.Faction, g_Game->audiences().favour(refusal.Faction, refusal.Points), refusal.Reason);
+    static constexpr const char* WHOSE[COUNT] = {"guard", "city hall", "nobility", "church"};
+    return std::string(refusal.Text) + " Your favour with the " + WHOSE[static_cast<int>(refusal.Faction)] + ": " + std::to_string(points) + ".";
 }
 
 void cTownEvents::week_end() {
@@ -260,7 +328,9 @@ void cTownEvents::week_end() {
         return current_week() - week_of(event) < TOWN_EVENT_REPEAT;
     }), candidates.end());
     if (candidates.empty()) return;
-    start(candidates[g_Dice % candidates.size()]);
+    const ETownEvent event = candidates[g_Dice % candidates.size()];
+    if (!visits(event)) start(event);
+    else if (prepare(event)) g_Game->audiences().comes(audience::EGuest::TOWN);
 }
 
 int cTownEvents::week_of(ETownEvent event) const {
@@ -305,6 +375,12 @@ void cTownEvents::save(tinyxml2::XMLElement& el) const {
         }
     }
     el.SetAttribute("LastWeek", m_LastWeek);
+    if (waits()) {
+        el.SetAttribute("Pending", town_event_key(m_Pending));
+        el.SetAttribute("Gold", m_Gold);
+        el.SetAttribute("Brothel", m_Brothel);
+        el.SetAttribute("Girl", std::to_string(m_Girl).c_str());
+    }
     el.SetAttribute("AwayBrothel", m_AwayBrothel);
     el.SetAttribute("AwayPercent", m_AwayPercent);
     el.SetAttribute("AwayReason", m_AwayReason.c_str());
@@ -318,6 +394,10 @@ void cTownEvents::load(const tinyxml2::XMLElement* el) {
     for (int i = 0; i < TOWN_EVENT_COUNT; ++i) {
         el->QueryIntAttribute((std::string("Week-") + KEYS[i]).c_str(), &m_Weeks[i]);
     }
+    m_Pending = town_event_from_key(el->Attribute("Pending"));
+    el->QueryIntAttribute("Gold", &m_Gold);
+    el->QueryIntAttribute("Brothel", &m_Brothel);
+    if (const char* girl = el->Attribute("Girl")) m_Girl = std::strtoull(girl, nullptr, 10);
     el->QueryIntAttribute("TaxFreeUntil", &m_TaxFreeUntil);
     el->QueryIntAttribute("LastWeek", &m_LastWeek);
     el->QueryIntAttribute("AwayBrothel", &m_AwayBrothel);

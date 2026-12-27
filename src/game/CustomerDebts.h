@@ -27,7 +27,8 @@ namespace tinyxml2 {
  * Stage R2: the customers who owe the house. A customer asks the price first; one who cannot pay for the girl he wants
  * leaves. A few (drunk, stupid) take her anyway: they pay what they have and sign a note for the rest and a penalty.
  * Most pay within a few weeks; for one who does not, the player decides: sell the note to the moneylender, send a
- * gang, take his daughter as a debt slave (a big debt only) or forgive him.
+ * gang, take his daughter as a debt slave (a big debt only) or forgive him. That note waits for him in his house
+ * (Audience.h); if he has no time for it, the moneylender buys it too.
  */
 namespace customer_debts {
     /// the note is for what he did not pay and this much more, in percent
@@ -66,6 +67,7 @@ struct sDebtor {
     int Amount = 0;         ///< what he owes, the penalty included
     int Weeks = 0;          ///< weeks since he signed the note
     std::string Building;   ///< where he did not pay
+    bool HasGold = false;   ///< past due: whether a gang would find the gold at his place
 };
 
 /// The customers who owe the player.

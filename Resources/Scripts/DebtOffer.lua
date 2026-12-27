@@ -18,15 +18,20 @@ function FromMoneylender(girl)
 end
 
 --- A woman lost more than she has at the player's casino and offers herself as a debt slave if he pays what she owes.
+--- She waits in the player's house (see Audience.h).
 ---@param girl wm.Girl
 function FromCasino(girl)
-    local debt = wm.SlavePrice(girl)
-    Dialog(girl:name() .. " lost everything at your tables tonight, and then " .. debt .. " gold more that she does " ..
-            "not have. Your people at the casino bring her to you.")
+    local debt = wm.AudiencePrice(wm.SlavePrice(girl))
+    wm.ShowGuest(1)
+    Dialog(girl:name() .. " lost everything at your tables, and then " .. debt .. " gold more that she does " ..
+            "not have. Your people at the casino brought her to you." .. wm.AudienceNote())
     Dialog("\"Please,\" she says. \"They will throw me into the debtors' prison. Pay what I owe, and I will sign " ..
             "myself over to you. I will work it off, however you want.\"")
-    local choice = ChoiceBox("", "\"Pay her debt of " .. debt .. " gold and take her.\"", "\"The guard can have her.\"")
-    if choice == 0 then
+    local choice = ChoiceBox("", "\"I pay the " .. debt .. " gold, and you are mine.\"", "\"The guard can have her.\"",
+            "Let me think about it")
+    if choice == 2 then
+        wm.ThinkAboutIt()
+    elseif choice == 0 then
         if wm.GetPlayerGold() >= debt then
             wm.TakePlayerGold(debt)
             Dialog("You pay the house what she owes. " .. girl:name() .. " signs the contract with a shaking hand. " ..
@@ -38,4 +43,5 @@ function FromCasino(girl)
     else
         Dialog("She is still crying when the guard takes her away.")
     end
+    wm.ShowGuest(0)
 end

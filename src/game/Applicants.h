@@ -21,11 +21,12 @@
 
 class sGirl;
 class cBuilding;
+namespace tinyxml2 { class XMLElement; }
 
 /*!
  * Women who ask the player for work. Nobody asks at a house by chance alone: it must be one where a woman would want to
  * work, where the girls are happy and live well. Every second week, with a chance of one in two, a woman comes to one
- * such house, and the player may take her on.
+ * such house, and the player may take her on. She waits in the player's house until he receives her (Audience.h).
  */
 namespace applicants {
     constexpr int EVERY_WEEKS = 2;
@@ -43,10 +44,16 @@ namespace applicants {
     public:
         void reset();
 
+        void save(tinyxml2::XMLElement& el) const;
+        void load(const tinyxml2::XMLElement* el);
+
         /// The end of the week: whether a woman comes to one of the houses.
         void week_end();
-        /// A woman comes to this building now, and the script asks the player. False if none would.
+        /// A woman comes to this building now and waits for the player. False if none would.
         bool come_to(cBuilding& building);
+
+        /// The player lost the building at this index in his list.
+        void building_sold(int index);
 
         /// The house she came to, or nullptr.
         cBuilding* building() const;
@@ -59,7 +66,7 @@ namespace applicants {
         std::string answer(bool take);
 
     private:
-        std::shared_ptr<sGirl> m_Girl;      ///< not saved: she does not wait
+        std::shared_ptr<sGirl> m_Girl;
         int m_Building = -1;                ///< index in the player's buildings
     };
 }

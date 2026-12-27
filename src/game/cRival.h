@@ -217,6 +217,8 @@ public:
     std::string why_not_accept_truce(const cRival& rival) const;
     /// Returns the businesses the player gets.
     int accept_truce(cRival& rival);
+    /// A truce that costs nobody anything: his envoy asked for it, or you invited him to dinner (Audience.h, Feasts.h).
+    void truce(cRival& rival) { start_truce(rival); }
     /// A gift of GIFT_GOLD gold: the attitude rises.
     std::string why_not_gift(const cRival& rival) const;
     void send_gift(cRival& rival);

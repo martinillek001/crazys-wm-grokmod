@@ -93,7 +93,8 @@ Bugs the study found (its part 8):
     and costs about 150,000 gold and 1,500 a week. It gives a rich player something to spend on in the second year (M1),
     great feasts, and an ending. The numbers are estimates until a whole game is measured
 * [x] The player's house, stage 1: the household (`Household.h`): the onboarding, three of four positions, your own lessons
-* [ ] The player's house, stage 2: audiences and other guests, feasts for others than the nobility
+* [x] The player's house, stage 2: the guests wait in the house, four new ones, the word of the companion and of the scribe,
+  feasts for others than the nobility (`Audience.h`, `Feasts.h`)
 * [ ] The player's house, stage 3: your evenings, a favourite and a wife instead of the bed warmer. "Your Wife" and the
   title of the player cannot be had today
 * [ ] The player's house, stage 4: the residence, with room for a fourth position

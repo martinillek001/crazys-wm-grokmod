@@ -2,6 +2,10 @@
 --- by how the faction stands with him (see TownEvents.h). The game prepares what the event is about: the brothel, the
 --- girl and the sums (wm.TownEventGold, wm.TownEventChance, wm.TownEventBrothel); this script asks the player and does
 --- what his answer means.
+---
+--- The councillor, the mayor's secretary, the lord with a complaint and the priest wait in the player's house until he
+--- receives them (see Audience.h). His companion sits with him: `wm.AudienceFavour` and `wm.AudiencePrice` say what a
+--- change of favour or a price is after her word, and `wm.AudienceEffect` what the scribe has found out about it.
 
 -- the guard
 local CAPTAIN_PAID = 5
@@ -10,9 +14,7 @@ local STREET_BRIBED = 2
 local STREET_AWAY = 30              -- percent of the guests who cannot get to the brothel for a week
 -- the city hall
 local BRIDGE_GIFTS = { { gold = 500, points = 12 }, { gold = 200, points = 5 } }
-local BRIDGE_REFUSED = -2
 local WORKS_PAID = 15
-local WORKS_REFUSED = -5
 local TAX_CAUGHT = -5               -- the city hall, for a bribe the collector reports
 local TAX_CAUGHT_SUSPICION = 10
 local TAX_UNPAID = -5
@@ -23,7 +25,6 @@ local BALL_FAUX_PAS = -5
 local BALL_TIREDNESS = 10
 local GUEST_OUT_NOBILITY = 3
 local GUEST_OUT_CITY_HALL = -3
-local GUEST_KEPT = -5
 -- the church
 local PREACHER_GIFT = 200
 local PREACHER_GIFT_POINTS = 5
@@ -31,7 +32,6 @@ local PREACHER_GANG = -10
 local PREACHER_GANG_SUSPICION = 10
 local PREACHER_AWAY = 20
 local PRIEST_FREED = 5              -- on top of what setting a slave free always gives
-local PRIEST_REFUSED = -3
 
 --- Shows the options the player can take and returns the key of the chosen one.
 local function Choose(options)
@@ -41,6 +41,23 @@ local function Choose(options)
     end
     local choice = ChoiceBox("", table.unpack(labels))
     return options[choice + 1].key
+end
+
+--- The favour of a faction, after the word of the companion.
+local function Favour(faction, points, reason)
+    wm.ChangeFaction(faction, wm.AudienceFavour(faction, points), reason)
+end
+
+--- As Choose, for a visitor who can wait until the player has made up his mind; "wait" if he lets him wait.
+local function ChooseOrWait(options)
+    if wm.InAudience() == 1 then
+        table.insert(options, { key = "wait", label = "Let me think about it" })
+    end
+    local key = Choose(options)
+    if key == "wait" then
+        wm.ThinkAboutIt()
+    end
+    return key
 end
 
 local function round10(gold)
@@ -98,40 +115,45 @@ function Bridge()
     local options = {}
     for _, gift in ipairs(BRIDGE_GIFTS) do
         if wm.GetPlayerGold() >= gift.gold then
-            table.insert(options, { key = gift, label = "Give " .. gift.gold .. " gold" })
+            table.insert(options, { key = gift, label = "Give " .. gift.gold .. " gold" ..
+                    wm.AudienceEffect("city hall", gift.points) })
         end
     end
     table.insert(options, { key = "none", label = "Give nothing" })
-    local gift = Choose(options)
-    if gift == "none" then
-        wm.ChangeFaction("city hall", BRIDGE_REFUSED, "no gift for the bridge")
+    local gift = ChooseOrWait(options)
+    if gift == "wait" then
+        return
+    elseif gift == "none" then
+        wm.TownEventRefused()
         Dialog("He folds the list away. \"I see. Good day.\" Your name will not be on it, and the council will notice.")
     else
         wm.TakePlayerGold(gift.gold)
-        wm.ChangeFaction("city hall", gift.points, "a gift for the bridge")
+        Favour("city hall", gift.points, "a gift for the bridge")
         Dialog("Your name goes on the list, near the top. The councillor thanks you warmly.")
     end
 end
 
 --- The city hall (not hostile): a rich house may pay for a public building and is free of the profit tax for a while.
 function Works()
-    local price = wm.TownEventGold()
+    local price = wm.AudiencePrice(wm.TownEventGold())
     local weeks = wm.PublicWorksWeeks()
     Dialog("The mayor's secretary spreads a plan on your desk: a new market hall for the town. \"The city takes its " ..
             "share of your profit every week, and spends it slowly. Pay for the hall yourself, " .. price ..
             " gold, and the council will not tax your profit for " .. weeks .. " weeks. Your name goes above the door.\"")
     local options = {}
     if wm.GetPlayerGold() >= price then
-        table.insert(options, { key = "pay", label = "Pay for the hall (" .. price .. " gold)" })
+        table.insert(options, { key = "pay", label = "Pay for the hall (" .. price .. " gold)" ..
+                wm.AudienceEffect("city hall", WORKS_PAID) })
     end
     table.insert(options, { key = "refuse", label = "\"I pay my taxes. That is enough.\"" })
-    if Choose(options) == "pay" then
+    local key = ChooseOrWait(options)
+    if key == "pay" then
         wm.TakePlayerGold(price)
         wm.PublicWorksPaid()
-        wm.ChangeFaction("city hall", WORKS_PAID, "the market hall you paid for")
+        Favour("city hall", WORKS_PAID, "the market hall you paid for")
         Dialog("The secretary bows deeper than he did when he came. The first stones are laid before the week is over.")
-    else
-        wm.ChangeFaction("city hall", WORKS_REFUSED, "no gold for the market hall")
+    elseif key == "refuse" then
+        wm.TownEventRefused()
         Dialog("He rolls up the plan. \"Then the tax collector will keep calling. Good day.\"")
     end
 end
@@ -218,21 +240,22 @@ end
 --- The nobility (not favourable): a nobleman complains of a rough guest.
 function Guest()
     local brothel = wm.TownEventBrothel()
-    Dialog("A lord sends you a stiff letter. Another guest of " .. brothel .. " pushed him aside on the stairs " ..
+    Dialog("A stiff old lord calls on you. Another guest of " .. brothel .. " pushed him aside on the stairs " ..
             "and laughed at him. The guest is a guildmaster of the merchants, with a full purse and friends at the " ..
             "city hall.")
-    local key = Choose({
-        { key = "out", label = "Throw the guildmaster out for good" },
+    local key = ChooseOrWait({
+        { key = "out", label = "Throw the guildmaster out for good" .. wm.AudienceEffect("nobility", GUEST_OUT_NOBILITY) ..
+                wm.AudienceEffect("city hall", GUEST_OUT_CITY_HALL) },
         { key = "nothing", label = "Do nothing" },
     })
     if key == "out" then
-        wm.ChangeFaction("nobility", GUEST_OUT_NOBILITY, "you took a lord's side")
-        wm.ChangeFaction("city hall", GUEST_OUT_CITY_HALL, "a guildmaster thrown out")
+        Favour("nobility", GUEST_OUT_NOBILITY, "you took a lord's side")
+        Favour("city hall", GUEST_OUT_CITY_HALL, "a guildmaster thrown out")
         Dialog("The guildmaster is shown the door. The lord is satisfied; the guildmaster's friends at the city " ..
                 "hall are not.")
-    else
-        wm.ChangeFaction("nobility", GUEST_KEPT, "a lord's complaint ignored")
-        Dialog("The letter goes into the fire. The lord will tell his friends what kind of house you keep.")
+    elseif key == "nothing" then
+        wm.TownEventRefused()
+        Dialog("You shrug. The lord will tell his friends what kind of house you keep.")
     end
 end
 
@@ -270,16 +293,16 @@ end
 function Priest(girl)
     Dialog("A priest of the temple asks to see you. \"${name} weeps at her window every night; I heard her from " ..
             "the street. Set her free, and the church will not forget it.\"")
-    local key = Choose({
-        { key = "free", label = "Set " .. girl:firstname() .. " free" },
+    local key = ChooseOrWait({
+        { key = "free", label = "Set " .. girl:firstname() .. " free" .. wm.AudienceEffect("church", PRIEST_FREED) },
         { key = "refuse", label = "Send the priest away" },
     })
     if key == "free" then
         girl:set_free()
-        wm.ChangeFaction("church", PRIEST_FREED, "a slave set free at the church's request")
+        Favour("church", PRIEST_FREED, "a slave set free at the church's request")
         Dialog("${name} cannot believe it at first. The priest blesses her, and your house.")
-    else
-        wm.ChangeFaction("church", PRIEST_REFUSED, "a priest sent away")
+    elseif key == "refuse" then
+        wm.TownEventRefused()
         Dialog("\"Then I will pray for her,\" he says, \"and for you.\"")
     end
 end

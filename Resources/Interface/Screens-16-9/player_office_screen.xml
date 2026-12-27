@@ -12,6 +12,9 @@
     <Button     Name="BuyInteract"          Label="1 talk" Icon="buy" Style="secondary"             XPos="28"       YPos="881"      Width="120"     Height="34" Tooltip="Buy 1 interaction" TooltipText="Costs 1,000 gold. You need an interaction each time you talk to a girl. You get new ones every week."/>
     <Button     Name="BuyInteract10"        Label="10 talks" Icon="buy" Style="secondary"            XPos="160"      YPos="881"      Width="120"     Height="34" Tooltip="Buy 10 interactions" TooltipText="Costs 10,000 gold."/>
 
+    <!-- the woman a guest of your house talks about, beside the question in the middle of the screen (see Audience.h) -->
+    <Image      Name="GuestImage"           File=""                                                XPos="1376"     YPos="250"      Width="435"     Height="580"  Hidden="true" />
+
     <Button     Name="Next Week"            Label="Next Week" Icon="next-week" Style="primary"      XPos="1546"     YPos="14"       Width="240"     Height="48" Tooltip="End the week" TooltipText="Your girls work, gangs do their missions and you get the weekly report. The game saves first; hold Ctrl to skip the save." Hidden="true" />
     <Button     Name="Gang Management"      Label="Gang Management" Icon="gangs" Style="secondary" XPos="1546"     YPos="544"      Width="240"     Height="48"      PushWindow="Gangs" Tooltip="Gangs" TooltipText="Hire gangs, send them on missions and buy their equipment." Hidden="true" />
     <Button     Name="InventoryButton"      Label="Manage Inventory" Icon="items" Style="secondary" XPos="1546"    YPos="614"      Width="240"     Height="48"      PushWindow="Item Management" Tooltip="Items" TooltipText="Shop, and give items to your girls or take them away." Hidden="true" />

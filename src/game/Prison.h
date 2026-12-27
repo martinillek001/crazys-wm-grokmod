@@ -248,12 +248,19 @@ namespace prison {
         std::string text() const;                               ///< for the tooltip
     };
     sChance offer_chance(const sGirl& girl);
+    /// The chance that a free woman from this district goes to work for the player: START and what every woman in town
+    /// goes by (the fear, the church, his disposition and houses, her own mind), with more reasons of her own.
+    sChance willing(const sGirl& girl, districts::EDistrict home,
+                    const std::vector<std::pair<std::string, double>>& more = {});
     int fine(const sGirl& girl);
     /// Whether she is a free woman from the town.
     bool can_be_offered(const sGirl& girl);
     std::string why_not_offer(const sGirl& girl, const cBuilding& destination);
     /// Makes the offer. If she agrees, the player pays her fine and she moves in. Returns whether she did.
     bool make_offer(sGirl& girl, cBuilding& destination);
+
+    /// Somebody who owns a slave and lost her: "a merchant", "a noble house", ...
+    std::string random_owner();
 
     /// Whether she still works off her fine. She does not go to a rival before it is paid, but she may run away.
     bool in_debt(const sGirl& girl);

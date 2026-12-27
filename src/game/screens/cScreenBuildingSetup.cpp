@@ -21,6 +21,7 @@
 #include "buildings/AutoRest.h"
 #include "cScreenBuildingSetup.h"
 #include "Establishment.h"
+#include "Feasts.h"
 #include "Household.h"
 #include "buildings/cBuildingManager.h"
 #include <algorithm>
@@ -46,6 +47,7 @@ void cScreenBuildingSetup::setup_callbacks()
     SetButtonCallback(m_BuyBathsBtn_id, [this](){ buy_equipment(establishment::BATHS); });
     SetButtonCallback(m_BuyParloursBtn_id, [this](){ buy_equipment(establishment::PARLOURS); });
     SetButtonCallback(m_OnboardingTargetBtn_id, [this](){ next_onboarding_target(); });
+    SetButtonCallback(m_FeastGuestsBtn_id, [this](){ next_feast_guests(); });
     SetButtonCallback(m_10PotionsBtn_id, [this](){ buy_potions(10); });
     SetButtonCallback(m_20PotionsBtn_id, [this](){ buy_potions(20); });
 
@@ -249,12 +251,19 @@ void cScreenBuildingSetup::update_class_widgets()
     }
     const bool house = building.type() == BuildingType::HOUSE;
     HideWidget(m_OnboardingTargetBtn_id, !house);
+    HideWidget(m_FeastGuestsBtn_id, !house);
     EditTextItem(house ? "Onboarding" : "Class", m_ClassHeading_id);
+    EditTextItem(house ? "Feasts" : "Equipment", m_EquipmentHeading_id);
     if (house) {
         const cBuilding* target = g_Game->household().after_onboarding();
         EditTextItem("New girls learn here for four to eight weeks. Then they " +
                      (target ? "go to " + target->name() + "." : std::string("stay in your house.")), m_ClassInfo_id);
-        EditTextItem("Only a brothel has baths and private parlours.", m_EquipmentInfo_id);
+        if (const auto* feasts = feasts::of(building)) {
+            const std::string text = feasts->weeks() == 0
+                    ? "Your next feast is for "
+                    : "Your hostesses prepare one for " + feasts::name(feasts->guests()) + ". The one after it is for ";
+            EditTextItem(text + feasts::name(feasts->open()) + ". " + feasts::describe(feasts->open()), m_EquipmentInfo_id);
+        }
         return;
     }
     if (!brothel) {
@@ -335,6 +344,20 @@ void cScreenBuildingSetup::next_onboarding_target()
     auto at = std::find(targets.begin(), targets.end(), household.after_onboarding());
     if (at == targets.end() || ++at == targets.end()) at = targets.begin();
     household.after_onboarding(*at);
+    update_class_widgets();
+}
+
+void cScreenBuildingSetup::next_feast_guests()
+{
+    auto* feasts = feasts::of(active_building());
+    if (!feasts) return;
+    const auto everyone = feasts::everyone();
+    const auto now = std::find(everyone.begin(), everyone.end(), feasts->open());
+    // the next ones who would come; the nobility always would
+    const std::size_t start = now == everyone.end() ? 0 : now - everyone.begin();
+    for (std::size_t i = 1; i <= everyone.size(); ++i) {
+        if (feasts->invite(everyone[(start + i) % everyone.size()])) break;
+    }
     update_class_widgets();
 }
 

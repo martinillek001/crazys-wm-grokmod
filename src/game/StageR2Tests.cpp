@@ -10,6 +10,7 @@
 #include <tinyxml2.h>
 #include "doctest.h"
 #include "HeadlessTestGame.h"
+#include "Audience.h"
 #include "CustomerDebts.h"
 #include "Establishment.h"
 #include "Law.h"
@@ -415,7 +416,7 @@ TEST_CASE("customer debts: a note is for the missing gold and half again; most p
     CHECK_FALSE(book.HasPending);
 
     // four weeks after the note, those who did not pay are due: the biggest for the player, the rest sold for half.
-    // No Lua: the headless player answers the event with its first choice, selling the note. The big debtor may have
+    // The debtor waits in the house; the headless player answers with the first choice, selling the note. The big debtor may have
     // paid (a quarter of the time); try again until he has not.
     bool big_note = false;
     for (int attempt = 0; attempt < 20 && !big_note; ++attempt) {
@@ -427,7 +428,7 @@ TEST_CASE("customer debts: a note is for the missing gold and half again; most p
         income = g_Game->gold().total_income();
         game.sink->messages.clear();
         report = book.week_end();
-        scripting::answer_headless_dialogs();
+        g_Game->audiences().receive_all();
         CHECK(book.Debtors.empty());
         CHECK_FALSE(book.HasPending);
         big_note = game.sink->has_message_containing("owes you 600 gold");
@@ -473,13 +474,14 @@ TEST_CASE("customer debts: the player sells the note, sends a gang, takes the da
     book.resolve(customer_debts::DAUGHTER);
     CHECK(g_Game->gold().ival() == 100);
 
-    // a gang finds the gold half of the time, and the guard notices
+    // a gang finds the gold if he has it, and the guard notices
     auto gang = std::make_unique<sGang>("The Red Fist");
     gang->m_Num = 10;
     g_Game->gang_manager().AddGang(std::move(gang));
     int found = 0;
     for (int i = 0; i < 200; ++i) {
         pend(200);
+        book.Pending.HasGold = i % 2 == 0;      // decided when the note is past due
         REQUIRE(book.can_collect());
         set_gold(0);
         player.suspicion(-player.suspicion());
@@ -488,9 +490,7 @@ TEST_CASE("customer debts: the player sells the note, sends a gang, takes the da
         if (g_Game->gold().ival() == 200) ++found;
         else CHECK(g_Game->gold().ival() == 0);
     }
-    MESSAGE("the gang found the gold ", found, " times of 200");
-    CHECK(found > 70);
-    CHECK(found < 130);
+    CHECK(found == 100);
 
     // a big debt: his daughter, a debt slave with papers, goes to the house
     pend(300);
@@ -515,7 +515,7 @@ TEST_CASE("customer debts: the player sells the note, sends a gang, takes the da
     CHECK(player.disposition() > disposition);
     CHECK(g_Game->gold().ival() == 0);
 
-    // an event nobody answered: the note goes to the moneylender with the next week
+    // a debtor nobody received: the note goes to the moneylender with the next week
     pend(300);
     set_gold(0);
     book.week_end();

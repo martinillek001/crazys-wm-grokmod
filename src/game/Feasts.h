@@ -16,6 +16,7 @@
 #ifndef WM_FEASTS_H
 #define WM_FEASTS_H
 
+#include <map>
 #include <string>
 #include <vector>
 
@@ -27,17 +28,42 @@ namespace tinyxml2 { class XMLElement; }
  * a feast for four weeks, the cook of the house helps them, and then you pay 500 gold and the nobility comes. How good
  * their work was decides how much favour the feast wins; the patrons of your girls are among the guests, and after a
  * good feast one of the others may ask for a girl. Without hostesses there are no feasts and no costs.
+ *
+ * Stage 2 of the changes to the player's house: before the hostesses begin, you choose whom the feast is for. The
+ * nobility comes as often as you invite it. The city hall, the poor of the church and each rival come once in eight
+ * weeks at most, and then the next feast is for the nobility again.
  */
 namespace feasts {
     constexpr int WEEKS = 4;            ///< of work for one feast
     constexpr int COST = 500;           ///< gold for a feast
+    constexpr int COST_CHURCH = 250;    ///< the poor want no wine and no musicians
     constexpr int HOSTESSES = 3;        ///< so many work on it in a shift; the best ones count, and the best of three twice
     constexpr int COOK_PERCENT = 25;    ///< the cook's part of the quality
+    constexpr int COOK_PERCENT_CHURCH = 60; ///< the poor come for the food
     constexpr int INN_FOOD = 60;        ///< the food without a cook of your own, as a performance
     constexpr int GOOD_GRADE = 4;       ///< from grade B on, a guest may ask for one of your girls at once
 
-    /// The favour of the nobility for a feast of this grade (`establishment::grade_of`).
-    int favour(int grade);
+    constexpr int PAUSE = 8;            ///< weeks between two feasts for the same guests, except for the nobility
+
+    enum class EGuests : int { NOBILITY, CITY_HALL, CHURCH, RIVAL };
+    /// Whom a feast is for.
+    struct sInvitation {
+        EGuests Guests = EGuests::NOBILITY;
+        std::string Rival;              ///< his name, for a dinner of reconciliation
+        bool operator==(const sInvitation& other) const { return Guests == other.Guests && Rival == other.Rival; }
+        bool operator!=(const sInvitation& other) const { return !(*this == other); }
+    };
+    /// "the nobility", "the city hall", "the poor of the church", or the name of the rival.
+    std::string name(const sInvitation& invitation);
+    /// Everyone you could invite: the nobility, the city hall, the church and the rivals.
+    std::vector<sInvitation> everyone();
+    int cost(EGuests guests);
+    int cook_percent(EGuests guests);
+    /// What a feast for them costs and brings, in a sentence or two.
+    std::string describe(const sInvitation& invitation);
+
+    /// The favour of these guests for a feast of this grade (`establishment::grade_of`); of a rival, his attitude.
+    int favour(EGuests guests, int grade);
 
     class cFeasts {
     public:
@@ -47,16 +73,35 @@ namespace feasts {
         /// The end of the week, after the last shift: holds the feast when it is ready and paid for.
         void week(cBuilding& house);
 
+        /// Whom the feast in preparation is for, and the one after it. Without any work done yet, the choice is for the
+        /// next feast; otherwise for the one after it.
+        const sInvitation& guests() const { return m_Guests; }
+        const sInvitation& later() const { return m_Later; }
+        /// The invitation that `invite` changes.
+        const sInvitation& open() const { return m_Weeks == 0 ? m_Guests : m_Later; }
+        /// Why they would not come to the feast you can still choose the guests of; empty if they would.
+        std::string why_not(const sInvitation& invitation) const;
+        /// False if they would not come.
+        bool invite(const sInvitation& invitation);
+
         int weeks() const { return m_Weeks; }           ///< of work done for the next feast
         int quality() const;                            ///< of this work, as a performance
         bool unpaid() const { return m_Unpaid; }        ///< the last feast had to wait for the gold
         int last_grade() const { return m_LastGrade; }  ///< of the feast of last week, or -1
         int last_favour() const { return m_LastFavour; }
+        const sInvitation& last_guests() const { return m_LastGuests; }
 
         void save(tinyxml2::XMLElement& el) const;
         void load(const tinyxml2::XMLElement* el);
     private:
         struct sShift { std::vector<double> Hostesses; double Cook = 0; };
+        bool may_come(const sInvitation& invitation, int in_weeks) const;
+        std::string hold(int grade);    // the effects of the feast on its guests, for the news
+
+        sInvitation m_Guests;
+        sInvitation m_Later;
+        sInvitation m_LastGuests;
+        std::map<std::string, int> m_LastWeeks;     // by guests, the week of their last feast
         sShift m_Shifts[2];             // this week's
         int m_Weeks = 0;
         double m_Work = 0;              // the sum of the quality of these weeks
@@ -70,7 +115,7 @@ namespace feasts {
     const cFeasts* of(const cBuilding& building);
     /// The end of the week for your house.
     void week();
-    /// "The next feast for the nobility is in 2 weeks and promises to be of grade B." and what the last one brought;
+    /// "The next feast, for the nobility, is in 2 weeks and promises to be of grade B." and what the last one brought;
     /// empty without hostesses.
     std::string text(const cBuilding& house);
 }

@@ -131,6 +131,50 @@ function wm.PublicWorksPaid() end
 function wm.PublicWorksWeeks() end
 ---@return string
 function wm.TownEventBrothel() end
+--- The visitor of the town who is here (the councillor, the mayor's secretary, the lord, the priest) goes without what he
+--- came for; it costs what his refusal costs.
+function wm.TownEventRefused() end
+--- The audiences: 1 while somebody who waited in the player's house talks to him (see Audience.h), else 0.
+---@return number
+function wm.InAudience() end
+--- The audiences: the player wants to think about it; the guest goes on waiting.
+function wm.ThinkAboutIt() end
+--- The audiences: shows (1) or hides (0) the picture of the girl it is about.
+---@param show number
+function wm.ShowGuest(show) end
+--- The audiences: the words of the guest who is with the player, or "" if his script has words of its own.
+---@return string
+function wm.AudienceText() end
+--- The audiences: how many options that guest offers, and the words of each (from 0).
+---@return number
+function wm.AudienceOptions() end
+---@param index number
+---@return string
+function wm.AudienceOption(index) end
+--- The audiences: answers that guest with the option chosen (from 0). Returns what happens; "" if he goes on waiting.
+---@param index number
+---@return string
+function wm.AudienceAnswer(index) end
+--- The audiences: how many points of favour these are after the word of the player's companion.
+---@param faction string
+---@param points number
+---@return number
+function wm.AudienceFavour(faction, points) end
+--- The audiences: what these points come to, as " (+5 with the church)"; "" if the player has no scribe to find out.
+---@param faction string
+---@param points number
+---@return string
+function wm.AudienceEffect(faction, points) end
+--- The audiences: what the player pays, or gets, after the word of his companion.
+---@param gold number
+---@return number
+function wm.AudiencePrice(gold) end
+---@param gold number
+---@return number
+function wm.AudienceSale(gold) end
+--- The audiences: what the scribe has found out about the guest, as a paragraph of its own; "" without her.
+---@return string
+function wm.AudienceNote() end
 --- Stage 3b: next week, this many percent of the guests of the event's brothel stay away, for the reason given.
 ---@param percent number
 ---@param reason string
