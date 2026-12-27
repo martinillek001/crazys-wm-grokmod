@@ -24,7 +24,7 @@
 ## After the review of 22 December (Martin's answers; the studies start when he says so)
 Needs a study first:
 * [ ] Great goals of the town for a rich player (a title, a palace, influence on the city hall): something to spend gold
-  on in the second year, and an ending
+  on in the second year, and an ending. The recommendation stands at N16 below
 
 Decided and built:
 * [x] A cap on the customers of each district: further growth needs another district
@@ -88,6 +88,10 @@ Bugs the study found (its part 8):
 * [x] N15: the treatments of the clinic are on the girl's card (see `CHANGES.md`). The small jobs of the casino stay apart
   and pay on their own instead
 * [ ] N16: a long goal that is not a war, shown after the first licence (Martin, 26 December); which one waits for his word
+  * Recommended, for later (Martin, 27 December): the noble title, with a palace as its last step. The player's house grows
+    into a residence first (stage 4 of the study of the house, in the project files, `dum-hrace`); the palace needs the title
+    and costs about 150,000 gold and 1,500 a week. It gives a rich player something to spend on in the second year (M1),
+    great feasts, and an ending. The numbers are estimates until a whole game is measured
 * [ ] Pictures from another time: the video camera of the theatre (`Backdrops/Movies.jpg`, `DefaultImages/Camera`) and the
   modern house of the player (`Backdrops/House.jpg`)
 * [ ] The pictures of the buildings are mostly wrong (Martin, 26 December): go through all of them and replace those that
