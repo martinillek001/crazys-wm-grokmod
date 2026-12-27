@@ -417,6 +417,9 @@ namespace traits {
     /// remember she was ever free.
     constexpr const char* UNREGISTERED_BRAND = "Unregistered Brand";
 
+    /// She ran away from her owner, and you hide her. He still looks for her.
+    constexpr const char* HIDDEN_SLAVE = "Hidden Slave";
+
     /// This girl was a customer but broke the law in some way, allowing you to take her
     /// as a slave.
     constexpr const char* EMPRISONED_CUSTOMER = "Emprisoned Customer";

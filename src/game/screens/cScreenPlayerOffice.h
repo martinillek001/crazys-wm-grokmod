@@ -53,6 +53,7 @@ public:
     void UpdateWindow(int x, int y) override;
     void OnKeyPress(SDL_Keysym keysym) override;
     bool GetCustomTooltip(int x, int y, const void*& key, sTooltipContent& content) const override;
+    void ShowVisitor(const sGirl* girl) override;
 
     /// Reads the game again.
     void refresh();

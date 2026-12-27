@@ -546,6 +546,10 @@ void cPrison::new_brawlers() {
 
 // ---- who comes in -----------------------------------------------------------------------------------------------------
 
+std::string random_owner() {
+    return OWNERS[g_Dice % (int)(sizeof(OWNERS) / sizeof(OWNERS[0]))];
+}
+
 sGirl* add_from_town(EOffence offence) {
     auto girl = g_Game->CreateRandomGirl(is_slave_offence(offence) ? SpawnReason::SLAVE_MARKET : SpawnReason::RECRUITED);
     if (!girl) return nullptr;
@@ -553,7 +557,7 @@ sGirl* add_from_town(EOffence offence) {
     record.Offence = offence;
     record.WeeksLeft = data(offence).Weeks;
     record.Home = districts::ALL[g_Dice % districts::COUNT];
-    if (offence == EOffence::HELD_SLAVE) record.Owner = OWNERS[g_Dice % (int)(sizeof(OWNERS) / sizeof(OWNERS[0]))];
+    if (offence == EOffence::HELD_SLAVE) record.Owner = random_owner();
     if (offence == EOffence::CONDEMNED) girl->m_SlaveOrigin = ESlaveOrigin::PENAL;
     girl->m_DayJob = girl->m_NightJob = JOB_RESTING;
     sGirl* prisoner = girl.get();
@@ -694,16 +698,14 @@ std::string sChance::text() const {
     return ss.str();
 }
 
-sChance offer_chance(const sGirl& girl) {
-    const sRecord& record = g_Game->prison().record(girl);
+sChance willing(const sGirl& girl, districts::EDistrict home, const std::vector<std::pair<std::string, double>>& more) {
     sChance chance;
     double sum = START;
     auto add = [&](const std::string& reason, double points) {
         sum += points;
         chance.Reasons.emplace_back(reason, points);
     };
-    add("what she sits for", data(record.Offence).Agrees);
-    add(std::string("the fear of you ") + districts::in(record.Home), -g_Game->fear().value(record.Home) / 4.0);
+    add(std::string("the fear of you ") + districts::in(home), -g_Game->fear().value(home) / 4.0);
     add("your standing with the church", g_Game->factions().standing(factions::EFaction::CHURCH) / 8.0);
     add("your disposition", g_Game->player().disposition() / 10.0);
     add("the class of your best house", 5.0 * best_class());
@@ -711,17 +713,25 @@ sChance offer_chance(const sGirl& girl) {
     add("her spirit", -(girl.spirit() - 50) / 4.0);
     add("her dignity", -girl.dignity() / 5.0);
     add("her libido", (girl.libido() - 30) / 5.0);
-    add("the weeks she still has to sit", 3.0 * (record.WeeksLeft - 3));
-    if (const cRival* rival = rival_of(girl)) {
-        add("how content she is with " + rival->m_Name, (50 - girl.happiness()) / (double)RIVAL_CONTENT);
-        if (poaching::is_pride(*rival, girl)) add("she is the pride of its house", -RIVAL_PRIDE);
-    }
-    add("she has refused you before", -(double)REFUSAL_PENALTY * record.Refusals);
+    for (const auto& reason : more) add(reason.first, reason.second);
     std::stable_sort(chance.Reasons.begin(), chance.Reasons.end(), [](const auto& a, const auto& b) {
         return std::abs(a.second) > std::abs(b.second);
     });
     chance.Percent = std::max(MIN_CHANCE, std::min(MAX_CHANCE, (int)std::lround(sum)));
     return chance;
+}
+
+sChance offer_chance(const sGirl& girl) {
+    const sRecord& record = g_Game->prison().record(girl);
+    std::vector<std::pair<std::string, double>> more{
+            {"what she sits for", data(record.Offence).Agrees},
+            {"the weeks she still has to sit", 3.0 * (record.WeeksLeft - 3)}};
+    if (const cRival* rival = rival_of(girl)) {
+        more.emplace_back("how content she is with " + rival->m_Name, (50 - girl.happiness()) / (double)RIVAL_CONTENT);
+        if (poaching::is_pride(*rival, girl)) more.emplace_back("she is the pride of its house", -RIVAL_PRIDE);
+    }
+    more.emplace_back("she has refused you before", -(double)REFUSAL_PENALTY * record.Refusals);
+    return willing(girl, record.Home, more);
 }
 
 std::string why_not_offer(const sGirl& girl, const cBuilding& destination) {
@@ -786,7 +796,7 @@ void settle_debts() {
             if (girl.m_PrisonDebt != DEBT_PAID || girl.is_dead()) return;
             girl.m_PrisonDebt = 0;
             if (girl.happiness() >= STAYS_HAPPINESS) {
-                g_Game->push_message(girl.FullName() + " has worked off her fine. She likes it here and stays.",
+                g_Game->push_message(girl.FullName() + " has worked off what you paid for her. She likes it here and stays.",
                                      COLOR_POSITIVE);
             } else {
                 leaving.push_back(&girl);
@@ -794,7 +804,7 @@ void settle_debts() {
         });
     }
     for (sGirl* girl : leaving) {
-        g_Game->push_message(girl->FullName() + " has worked off her fine. She is not happy with you and leaves.",
+        g_Game->push_message(girl->FullName() + " has worked off what you paid for her. She is not happy with you and leaves.",
                              COLOR_WARNING);
         g_Game->girl_pool().GiveGirl(girl->m_Building->remove_girl(girl));
     }

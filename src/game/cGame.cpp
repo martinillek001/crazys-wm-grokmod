@@ -39,6 +39,7 @@
 #include "Treatments.h"
 #include "TownEvents.h"
 #include "Applicants.h"
+#include "Audience.h"
 #include "Household.h"
 #include "Feasts.h"
 #include "sConfig.h"
@@ -158,6 +159,7 @@ void cGame::NewGame(const std::function<void(std::string)>& callback) {
     town_events().reset();
     applicants().reset();
     household().reset();
+    audiences().reset();
 
     LoadCommon(callback);
 
@@ -234,8 +236,9 @@ void cGame::LoadGame(const tinyxml2::XMLElement& source, const std::function<voi
     patrons().load(source.FirstChildElement("Patrons"));
     // stage 3b: the events of the factions (none yet in an older save)
     town_events().load(source.FirstChildElement("TownEvents"));
-    applicants().reset();
+    applicants().load(source.FirstChildElement("Applicant"));
     household().load(source.FirstChildElement("Household"));
+    audiences().load(source.FirstChildElement("Audiences"));
 
     g_LogFile.log(ELogLevel::NOTIFY, "Loading Dungeon");
     dungeon().LoadDungeonDataXML(source.FirstChildElement("Dungeon"));
@@ -456,7 +459,9 @@ void cGame::SaveGame(tinyxml2::XMLElement& root) {
     prison().save(PushNewElement(el, "Prison"));
     patrons().save(PushNewElement(el, "Patrons"));
     town_events().save(PushNewElement(el, "TownEvents"));
+    applicants().save(PushNewElement(el, "Applicant"));
     household().save(PushNewElement(el, "Household"));
+    audiences().save(PushNewElement(el, "Audiences"));
 
     // girl file list
     auto& gf = PushNewElement(el, "GirlFiles");
@@ -558,6 +563,8 @@ void cGame::NextWeek()
     // stage 5d: the town as it stood, to tell the player at the end of the week what he won or lost
     const rule::sSnapshot rule_before = rule::snapshot();
     const long gold_before = gold().ival();
+    // who still waits to talk to the player has waited long enough
+    audiences().close();
     household().begin_week();
     gang_manager().GangStartOfShift();
 
@@ -757,6 +764,8 @@ void cGame::NextWeek()
     town_events().week_end();
     // women may ask for work at a house where the girls are content and live well
     if (town_events().enabled()) applicants().week_end();
+    // who wants to talk to the player waits in his house
+    audiences().week_end();
     // who joined the player since the taxes
     household().move_in();
 
@@ -776,8 +785,11 @@ void cGame::NextWeek()
 
     // Without a window manager (headless game, tests), nobody can answer the dialogs of the scripts that ran this
     // week, so they would wait forever. Answer them the way a player clicking through them would.
+    // Nobody can go to the office either, so the guests who came are received at once.
     if(!has_window_manager()) {
         scripting::answer_headless_dialogs();
+        audiences().receive_all();
+        household().move_in();
     }
 
     // cheat gold

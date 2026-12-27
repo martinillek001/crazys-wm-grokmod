@@ -151,6 +151,7 @@ struct sGirl : public ICharacter, public std::enable_shared_from_this<sGirl>
     sClinicStay m_Stay;
 
     int m_OnboardingWeeks = 0;      ///< in the onboarding of the player's house, or below zero when it is over (Household.h)
+    std::string m_HidesFrom;        ///< a runaway slave whom the player hides: her owner, "a merchant" (Audience.h)
     int m_LessonWeek = -1;          ///< the week in which the player gave her a lesson
 
     bool m_UseAntiPreg;                            // if true she will use anit preg measures

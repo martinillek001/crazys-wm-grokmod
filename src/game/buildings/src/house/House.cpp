@@ -38,7 +38,7 @@ namespace {
         void JobProcessing(sGirl& girl, cGirlShift& shift) const override;
     };
 
-    /// She prepares the feasts for the nobility (see Feasts.h).
+    /// She prepares the feasts (see Feasts.h) and sits with you when a guest comes to talk to you (see Audience.h).
     struct Hostess: public cSimpleJob {
         Hostess();
         void JobProcessing(sGirl& girl, cGirlShift& shift) const override;

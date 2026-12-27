@@ -93,13 +93,22 @@ Bugs the study found (its part 8):
     and costs about 150,000 gold and 1,500 a week. It gives a rich player something to spend on in the second year (M1),
     great feasts, and an ending. The numbers are estimates until a whole game is measured
 * [x] The player's house, stage 1: the household (`Household.h`): the onboarding, three of four positions, your own lessons
-* [ ] The player's house, stage 2: audiences and other guests, feasts for others than the nobility
+* [x] The player's house, stage 2: the guests wait in the house, four new ones, the word of the companion and of the scribe,
+  feasts for others than the nobility (`Audience.h`, `Feasts.h`)
+* [ ] Guests who wait in the player's house must stand out (Martin, 27 December). Today only the first lines of the office and
+  a message at the end of the week tell of them, so that they are easy to miss from the other screens and when the week ends
 * [ ] The player's house, stage 3: your evenings, a favourite and a wife instead of the bed warmer. "Your Wife" and the
   title of the player cannot be had today
 * [ ] The player's house, stage 4: the residence, with room for a fourth position
-* [ ] The jobs hardly ever give their traits: `sGirl::progress_trait` takes a tenth of the progress so far off every
-  step, so that a job with a step below 100 crawls on by one point of 1 000, and most have 30 to 80. From Lua the progress
-  counts twice (`sLuaGirl::progress_trait`). Both change the balance of the whole game
+* [ ] The jobs hardly ever give or take their traits: `sGirl::progress_trait` takes a tenth of the progress so far off every
+  step, so that a job with a step below 100 crawls on by one point of 1 000, and most have 30 to 80. Of the 170 changes of
+  the 47 jobs with traits, 17 come within a year of best work, 144 take more than five. Measured without it (40 games of
+  a year, four sizes): 46 % of the whores become a Good Kisser instead of 3 %, 68 % of the farmers Tough instead of none,
+  and the profit stays within the noise. To do: drop it, and set the steps of the school and of the arena's training, which
+  were made for it, so that a course still takes about 23 lessons
+* [ ] From Lua the progress counts twice (`sLuaGirl::progress_trait`): a drink with a girl (Social Drinker)
+* [ ] `PunishGirl` in `API.lua` names a trait that does not exist (`MIND_BROKEN`): when a girl is punished again within four
+  weeks, the script stops with an error in one of three cases, before the punishment. `MIND_FUCKED` is probably meant
 * [ ] Pictures from another time: the video camera of the theatre (`Backdrops/Movies.jpg`, `DefaultImages/Camera`) and the
   modern house of the player (`Backdrops/House.jpg`)
 * [ ] The pictures of the buildings are mostly wrong (Martin, 26 December): go through all of them and replace those that

@@ -35,6 +35,7 @@
 #include "Prison.h"
 #include "TownEvents.h"
 #include "Applicants.h"
+#include "Audience.h"
 #include "Household.h"
 
 extern cConfig cfg;
@@ -80,7 +81,8 @@ IGame::IGame() :
     m_Patrons( std::make_unique<patrons::cPatrons>() ),
     m_TownEvents( std::make_unique<factions::cTownEvents>() ),
     m_Applicants( std::make_unique<applicants::cApplicants>() ),
-    m_Household( std::make_unique<household::cHousehold>() )
+    m_Household( std::make_unique<household::cHousehold>() ),
+    m_Audiences( std::make_unique<audience::cAudiences>() )
 {
     m_Player = std::make_unique<cPlayer>( create_traits_collection() );
     m_ImageLookup->load_file_name_matchers(DirPath() << "Resources" << "Data" << "ImageFiles.xml");
@@ -290,6 +292,11 @@ applicants::cApplicants& IGame::applicants()
 household::cHousehold& IGame::household()
 {
     return *m_Household;
+}
+
+audience::cAudiences& IGame::audiences()
+{
+    return *m_Audiences;
 }
 
 int IGame::get_skill_cap(SKILLS target, const ICharacter& character) const {

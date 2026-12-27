@@ -10,6 +10,11 @@
 #include <SDL.h>
 #include "doctest.h"
 #include "IGame.h"
+#include "cRng.h"
+#include "Audience.h"
+#include "Factions.h"
+#include "Feasts.h"
+#include "TownEvents.h"
 #include "Establishment.h"
 #include "cGangs.h"
 #include "cGangManager.hpp"
@@ -38,6 +43,7 @@
 #include "widgets/IListBox.h"
 
 extern std::unique_ptr<IGame> g_Game;
+extern cRng g_Dice;
 
 namespace {
     class cEmptyScreen : public cInterfaceWindow {
@@ -799,5 +805,99 @@ TEST_CASE("the household on the screens: the setup of the house, its girls, the 
     window_manager().InputChoice("What do you teach Elsa? The lesson costs one more interaction.",
                                  {"Oral Sex: 60, +4 to +6", "Anal: 60, +4 to +6", "Go Back"}, [](int) {});
     ui.save("household_lesson" + width);
+  }
+}
+
+TEST_CASE("the guests of the house on the screens: the office lists them, the player receives them, the setup invites others") {
+  for (auto size : {std::make_pair(1920, 1080), std::make_pair(1024, 768)}) {
+    sOfficeUi ui(size.first, size.second, false);
+    if (!ui.ok) return;
+    const std::string width = "_" + std::to_string(size.first);
+    auto& audiences = g_Game->audiences();
+    g_Dice.seed(7);
+    g_Game->gold().misc_credit(50000);
+    g_Game->factions().change(factions::EFaction::NOBILITY, 30, "test");
+    g_Game->buildings().AddBuilding(BrothelCreationData{20, "The Silver Quill", BuildingType::SCHOOL}).set_name("The Silver Quill");
+    auto hostess = [&](const char* first, const char* last, JOBS job) {
+        auto girl = make_girl(first, last);
+        for (SKILLS skill : SkillsRange) girl->set_skill_direct(skill, 95);
+        for (STATS stat : {STAT_INTELLIGENCE, STAT_CHARISMA, STAT_REFINEMENT, STAT_CONFIDENCE, STAT_BEAUTY}) girl->set_stat(stat, 95);
+        ui.house->add_girl(girl);
+        girl->m_DayJob = girl->m_NightJob = job;
+    };
+    hostess("Anna", "Reed", JOB_HOSTESS);
+    hostess("Cora", "Lane", JOB_SCRIBE);
+
+    REQUIRE(audiences.invite(audience::EGuest::SHELTER));
+    REQUIRE(audiences.invite(audience::EGuest::RUNAWAY));
+    REQUIRE(audiences.invite(audience::EGuest::COMMISSION));
+    const char* girls[] = {"Ivy", "Mela", "Lyra"};
+    for (int i = 0; i < 3; ++i) if (auto& girl = audiences.waiting()[i].Girl) girl->SetName(girls[i], "", "Thorne");
+    REQUIRE(g_Game->town_events().prepare(factions::ETownEvent::BRIDGE));
+    audiences.comes(audience::EGuest::TOWN);
+    window_manager().UpdateCurrent();
+    ui.save("audience_office" + width);
+    REQUIRE(ui.alerts().size() >= 4);
+    for (int i = 0; i < 4; ++i) {
+        CHECK(ui.alerts()[i].title == audience::cAudiences::title(audiences.waiting()[i]));
+        REQUIRE(ui.alerts()[i].actions.size() == 1);
+        CHECK(ui.alerts()[i].actions[0].label == "Receive");
+    }
+
+    // each of them talks to the player, and he wants to think about it: they stay in the list
+    auto* picture = ui.widget(ui.screen->get_id("GuestImage"));
+    REQUIRE(picture);
+    CHECK(picture->IsHidden());
+    const char* names[] = {"shelter", "runaway", "commission", "bridge"};
+    for (int i = 0; i < 4; ++i) {
+        ui.back_to_office();
+        const int id = audiences.waiting()[i].Id;
+        ui.alerts()[i].actions[0].run();
+        window_manager().UpdateCurrent();
+        REQUIRE(audiences.present());
+        CHECK(audiences.present()->Id == id);
+        if (i == 3) {                               // first his words, then the question
+            ui.save("audience_words" + width);
+            ui.press(SDLK_RETURN);
+            window_manager().UpdateCurrent();
+        }
+        CHECK(picture->IsHidden() == (i == 3));
+        ui.save(std::string("audience_") + names[i] + width);
+        ui.press(SDLK_UP);                          // the last option: "Let me think about it"
+        ui.press(SDLK_RETURN);
+        window_manager().UpdateCurrent();
+        CHECK_FALSE(audiences.present());
+        CHECK(picture->IsHidden());
+        CHECK(audiences.waiting().size() == 4);
+    }
+
+    // the feasts of the house
+    auto setup = std::make_shared<cScreenBuildingSetup>();
+    window_manager().add_window(setup);
+    window_manager().SetActiveBuilding(ui.house);
+    window_manager().PopAll();
+    window_manager().push("Player's Office");
+    window_manager().push(setup->name());
+    window_manager().UpdateCurrent();
+    auto* button = setup->GetWidget(setup->get_id("FeastGuestsButton"));
+    REQUIRE(button);
+    REQUIRE_FALSE(button->IsHidden());
+    auto& feasts = *feasts::of(*ui.house);
+    CHECK(feasts.guests().Guests == feasts::EGuests::NOBILITY);
+    ui.save("feasts_nobility" + width);
+    ui.click(button);
+    CHECK(feasts.guests().Guests == feasts::EGuests::CITY_HALL);
+    ui.click(button);
+    CHECK(feasts.guests().Guests == feasts::EGuests::CHURCH);
+    for (bool night : {false, true}) feasts.hostess(150, night);
+    feasts.week(*ui.house);
+    setup->init(false);
+    ui.click(button);
+    CHECK(feasts.guests().Guests == feasts::EGuests::CHURCH);
+    CHECK(feasts.later().Guests == feasts::EGuests::CITY_HALL);
+    ui.click(button);                           // the church has the feast before it
+    CHECK(feasts.later().Guests == feasts::EGuests::NOBILITY);
+    ui.click(button);
+    ui.save("feasts_later" + width);
   }
 }

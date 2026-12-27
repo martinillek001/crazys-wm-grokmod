@@ -1,10 +1,11 @@
 <!DOCTYPE Job SYSTEM "job.dtd">
 <Job ShortName="Hste" Title="Hostess">
     <Description>
-        She prepares the feasts for the nobility in your house. After four weeks of work you give one for 500 gold. A good
-        one wins favour with the nobility and may bring a patron for one of your girls; a bad one costs you favour. Three
-        hostesses in each shift and a good cook make the best feasts. The best of the three is your companion: she leads
-        the evening, and her work counts twice. The hostesses hold one of the four positions of the house together.
+        She prepares the feasts in your house. After four weeks of work you give one: for the nobility, the city hall, the
+        poor of the church or a rival, as you choose in the Building Setup. A good one wins favour, a bad one costs it.
+        Three hostesses in each shift and a good cook make the best feasts. The best of the three is your companion: she
+        leads the evening, and her work counts twice. She also sits with you when a guest comes to talk to you, and speaks
+        for you. The hostesses hold one of the four positions of the house together.
     </Description>
 
     <Config DefaultImage="Formal" BaseWages="20">
@@ -72,7 +73,7 @@
 
     <Messages>
         <Message Name="work">
-            <Text>${name} prepared the next feast for the nobility.</Text>
+            <Text>${name} prepared your next feast.</Text>
             <Text>${name} wrote invitations and planned who sits next to whom at your next feast.</Text>
             <Text>${name} chose the music and the wine for your next feast.</Text>
         </Message>
@@ -87,7 +88,7 @@
             <Text>She thought of everything, down to the flowers on the tables.</Text>
         </Message>
         <Message Name="work.good">
-            <Text>She knows what the nobility likes.</Text>
+            <Text>She knows what your guests like.</Text>
         </Message>
         <Message Name="work.ok">
             <Text>She forgot a few things, but most of it will do.</Text>

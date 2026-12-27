@@ -129,6 +129,9 @@ TEST_CASE("the question stays on the screen, even if the list needs the whole sc
 TEST_CASE("the entries are not wider than the screen") {
     CHECK(text_width(50, 80, SCREEN_W) == 80);
     CHECK(text_width(120, 80, SCREEN_W) == 120);
+    // a long question is wrapped, unless an option is as long
+    CHECK(text_width(120, 5000, SCREEN_W) == SCREEN_W * QUESTION_PERCENT / 100);
+    CHECK(text_width(SCREEN_W / 2, 5000, SCREEN_W) == SCREEN_W / 2);
     CHECK(text_width(0, 0, SCREEN_W) == 1);
     int cap = text_width(5000, 10, SCREEN_W);
     // there is still room for the scroll column and the border

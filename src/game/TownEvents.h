@@ -34,6 +34,10 @@ class cBuilding;
  * The game decides whether an event comes and prepares what it is about (the brothel, the girl, the sums); the
  * script (TownEvents.lua) asks the player and does what his answer means through the factions functions of the
  * script API.
+ *
+ * Stage 2 of the changes to the player's house (December 2026): the councillor, the mayor's secretary, the lord with a
+ * complaint and the priest want to talk to the player. They wait in his house until he receives them (Audience.h), and
+ * one he does not receive counts as refused. The other events happen at the end of the week, as before.
  */
 namespace factions {
     enum class ETownEvent : int {
@@ -53,6 +57,14 @@ namespace factions {
     /// "captain", "street", ... (for the save and the log)
     const char* town_event_key(ETownEvent event);
     ETownEvent town_event_from_key(const char* key);
+
+    /// Whether somebody comes to talk to the player, and waits in his house until he has time for him.
+    bool visits(ETownEvent event);
+    /// The favour that sending such a visitor away costs.
+    constexpr int BRIDGE_REFUSED = -2;
+    constexpr int WORKS_REFUSED = -5;
+    constexpr int GUEST_REFUSED = -5;
+    constexpr int PRIEST_REFUSED = -3;
 
     /// the captain wants this much more a week, up to the bribe that still buys his favour (see BRIBE_MAX_POINTS)
     constexpr int CAPTAIN_RAISE = 50;
@@ -89,6 +101,21 @@ namespace factions {
         bool fits(ETownEvent event) const;
         /// Starts the event (the week end, or the tests): prepares it and runs its script. False if it does not fit.
         bool start(ETownEvent event);
+        /// Only prepares it: the visitor waits. False if it does not fit.
+        bool prepare(ETownEvent event);
+        /// The event in the scripts (events.h) of the one that is prepared.
+        const char* script_event() const;
+
+        /// Whether the visitor still has something to talk about: the slave the priest asks for is still a slave, ...
+        bool waits() const;
+        /// The player lost the building at this index in his list.
+        void building_sold(int index);
+        /// The visitor and what he wants, for the office.
+        std::string visitor() const;
+        std::string matter() const;
+        /// The player sent the visitor away, or had no time for him: it costs him favour, a little less after the word
+        /// of the companion if she sits with him. Returns what happened, for the news of the week.
+        std::string refused();
 
         /// The event the script is about, and what it is about.
         ETownEvent pending() const { return m_Pending; }

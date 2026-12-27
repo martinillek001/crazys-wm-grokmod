@@ -44,6 +44,7 @@
 #include "InterfaceProcesses.h"
 #include "cHud.h"
 #include "Household.h"
+#include "Audience.h"
 #include "cOfficeView.h"
 #include "cScreenTown.h"
 #include "cScreenTurnSummary.h"
@@ -199,12 +200,17 @@ void cScreenPlayerOffice::process()
 
 std::vector<long long> cScreenPlayerOffice::signature() const
 {
-    return {(long long)g_Game->get_weeks_played(), g_Game->gold().ival(), g_Game->GetBankMoney(),
+    std::vector<long long> now{(long long)g_Game->get_weeks_played(), g_Game->gold().ival(), g_Game->GetBankMoney(),
             g_Game->moneylender().Debt,
             g_Game->debt_book().total(),
             g_Game->GetTalkCount(), g_Game->household().lessons(), (long long)(std::intptr_t)window_manager().GetActiveBuilding(),
             g_Game->buildings().num_buildings(), get_total_player_girls(), g_Game->gang_manager().GetNumGangs(),
             g_Game->dungeon().GetNumGirls() + g_Game->dungeon().GetNumCusts(), g_Game->CanWalkAround() ? 1 : 0};
+    // who waits in the house, and who talks to the player right now
+    auto& audiences = g_Game->audiences();
+    now.push_back(audiences.present() ? audiences.present()->Id : 0);
+    for (const auto& guest : audiences.waiting()) now.push_back(guest.Id);
+    return now;
 }
 
 void cScreenPlayerOffice::refresh()
@@ -219,6 +225,12 @@ void cScreenPlayerOffice::refresh()
     if (m_BuyInteract_id >= 0) DisableWidget(m_BuyInteract_id, cheats || !g_Game->gold().afford(1000));
     if (m_BuyInteract10_id >= 0) DisableWidget(m_BuyInteract10_id, cheats || !g_Game->gold().afford(10000));
     place_widgets();
+}
+
+void cScreenPlayerOffice::ShowVisitor(const sGirl* girl)
+{
+    if (girl) PrepareImage(m_GuestImage_id, *girl, EImageBaseType::PROFILE);
+    HideWidget(m_GuestImage_id, girl == nullptr);
 }
 
 void cScreenPlayerOffice::buy_interactions(int num)
@@ -485,6 +497,14 @@ std::vector<sOfficeAlert> cScreenPlayerOffice::build_alerts()
 
     auto& buildings = g_Game->buildings();
 
+    // who waits in the house; they leave when the week ends, so they come before everything else
+    for (const auto& guest : g_Game->audiences().waiting()) {
+        add(EOfficeTone::WARNING, "talk", audience::cAudiences::title(guest), audience::cAudiences::matter(guest),
+            {action("Receive", "talk", "Receive the guest now. Who still waits when you end the week leaves.",
+                    [id = guest.Id]() { g_Game->audiences().receive(id); })});
+    }
+    const std::size_t guests = alerts.size();
+
     // debt
     const long long gold = g_Game->gold().ival();
     const sMoneylender& lender = g_Game->moneylender();
@@ -697,7 +717,7 @@ std::vector<sOfficeAlert> cScreenPlayerOffice::build_alerts()
     }
 
     // the most urgent first
-    std::stable_sort(alerts.begin(), alerts.end(), [](const sOfficeAlert& a, const sOfficeAlert& b) {
+    std::stable_sort(alerts.begin() + (std::ptrdiff_t)guests, alerts.end(), [](const sOfficeAlert& a, const sOfficeAlert& b) {
         return a.tone > b.tone;
     });
     return alerts;
@@ -877,6 +897,11 @@ sOfficeCard cScreenPlayerOffice::player_card()
                                       "Customers who could not pay the full price signed a note for the rest and half "
                                       "again. Most pay within four weeks; the rest you sell, collect or forgive."));
         }
+    }
+    for (const auto& loan : g_Game->audiences().loans()) {
+        card.lines.push_back(line(loan.Rival + " owes", with_thousands(loan.Due), kit_color::GAIN, kit_color::TEXT_300,
+                                  loan.WeeksLeft > 0 ? "It pays you back in " + plural(loan.WeeksLeft, "week", "weeks") + "."
+                                                     : std::string("It pays you back what it can each week.")));
     }
     card.lines.push_back(line("Disposition", g_Game->player().disposition_text(), kit_color::INFO));
     // stage 3b: the suspicion and the raids moved to the town card

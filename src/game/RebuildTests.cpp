@@ -313,7 +313,7 @@ TEST_CASE("feasts: four weeks of hostesses make one feast for 500 gold, and the 
     CHECK(feasts::of(*game.brothel) == nullptr);
     CHECK(feasts::text(house()).empty());
     for (int i = 0; i < 3; ++i) add_worker(house(), JOB_HOSTESS, 95);
-    CHECK(links::last_week(house()).find("The next feast for the nobility is in 4 weeks.") != std::string::npos);
+    CHECK(links::last_week(house()).find("The next feast, for the nobility, is in 4 weeks.") != std::string::npos);
 
     for (int week = 1; week < feasts::WEEKS; ++week) {
         rested_week();
@@ -327,7 +327,7 @@ TEST_CASE("feasts: four weeks of hostesses make one feast for 500 gold, and the 
     rested_week();
     CHECK(feasts->weeks() == 0);
     CHECK(feasts->last_grade() >= feasts::GOOD_GRADE);
-    CHECK(feasts->last_favour() == feasts::favour(feasts->last_grade()));
+    CHECK(feasts->last_favour() == feasts::favour(feasts::EGuests::NOBILITY, feasts->last_grade()));
     CHECK(nobility() > before);
     CHECK(says(house().m_Events, "You gave a feast for the nobility in your house (grade "));
     CHECK(feasts::text(house()).find("won you ") != std::string::npos);
@@ -391,8 +391,8 @@ TEST_CASE("feasts: a bad one costs favour, and without the gold it waits") {
     CHECK(nobility() < before);
     int last = -100;
     for (int grade = 0; grade <= 7; ++grade) {
-        CHECK(feasts::favour(grade) > last);
-        last = feasts::favour(grade);
+        CHECK(feasts::favour(feasts::EGuests::NOBILITY, grade) > last);
+        last = feasts::favour(feasts::EGuests::NOBILITY, grade);
     }
 }
 

@@ -131,6 +131,31 @@ std::string why_not(const sGirl& girl, JOBS job) {
     return "";
 }
 
+namespace {
+    /// The best of the girls of your house who have this job, and what she performs.
+    std::pair<const sGirl*, double> best_at(JOBS job) {
+        std::pair<const sGirl*, double> best{nullptr, 0};
+        const cBuilding* house = g_Game->buildings().building_with_type(BuildingType::HOUSE);
+        if (!house) return best;
+        house->girls().visit([&](const sGirl& girl) {
+            if (girl.is_dead() || !has_job(girl, job)) return;
+            const double performance = girl.job_performance(job);
+            if (!best.first || performance > best.second) best = {&girl, performance};
+        });
+        return best;
+    }
+}
+
+const sGirl* companion() { return best_at(JOB_HOSTESS).first; }
+
+int companions_word(bool nobility) {
+    const auto [girl, performance] = best_at(JOB_HOSTESS);
+    if (!girl) return 0;
+    static constexpr int WORD[] = {0, 1, 1, 2, 2, 3};
+    const int word = WORD[std::clamp(cBasicJob::get_performance_class((int)performance), 0, 5)];
+    return std::max(0, word - (nobility && girl->is_slave() ? 1 : 0));
+}
+
 int saves_percent(double performance) {
     static constexpr int PERCENT[] = {0, 20, 30, 40, 50, 50};
     return PERCENT[std::clamp(cBasicJob::get_performance_class((int)performance), 0, 5)];
@@ -140,6 +165,8 @@ int talks(double performance) {
     const int level = cBasicJob::get_performance_class((int)performance);
     return level >= 3 ? 2 : level >= 1 ? 1 : 0;
 }
+
+bool scribe_finds_out() { return talks(best_at(JOB_SCRIBE).second) > 0; }
 
 // ---- your lessons ---------------------------------------------------------------------------------------------------
 

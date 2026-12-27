@@ -8,6 +8,7 @@
 #include <tinyxml2.h>
 #include "doctest.h"
 #include "HeadlessTestGame.h"
+#include "Audience.h"
 #include "Law.h"
 #include "Factions.h"
 #include "Moneylender.h"
@@ -738,7 +739,7 @@ TEST_CASE("casino: playing on credit brings more players, more women in debt and
             set_gold(1000000);
             game.sink->messages.clear();
             moneylender::casino_week();
-            scripting::answer_headless_dialogs();
+            g_Game->audiences().receive_all();
             if (game.sink->has_message_containing("lost everything at your tables")) ++count;
         }
         return count;
@@ -768,7 +769,7 @@ TEST_CASE("casino: playing on credit brings more players, more women in debt and
     set_gold(1000000);
     for (int week = 0; week < 200 && debt_slaves() == before; ++week) {
         moneylender::casino_week();
-        scripting::answer_headless_dialogs();
+        g_Game->audiences().receive_all();
     }
     CHECK(debt_slaves() == before + 1);
     CHECK(g_Game->gold().ival() < 1000000);

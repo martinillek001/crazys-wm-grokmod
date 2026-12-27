@@ -117,6 +117,7 @@
 --- @field DEMON_POSSESSED string Her body is currently being physically possessed by a demon.
 --- @field KIDNAPPED string This girl was taken from her family.
 --- @field UNREGISTERED_BRAND string Her slave brand was never entered in the city's register. In time, nobody will remember she was ever free.
+--- @field HIDDEN_SLAVE string She ran away from her owner, and you hide her. He still looks for her.
 --- @field EMPRISONED_CUSTOMER string This girl was a customer but broke the law in some way, allowing you to take her as a slave.
 --- @field RECENTLY_PUNISHED string You have recently punished this girl. Her fear and obedience are increased.
 --- @field RECENTLY_SCOLDED string You have recently scolded this girl. Her fear and obedience are increased.             Scolding her again will be less effective.

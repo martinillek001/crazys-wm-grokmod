@@ -1454,7 +1454,7 @@ TEST_CASE("stage 4 of the buildings: the recruiter is sent from the city gate, a
         ui.town->open_place("player_house");
         REQUIRE(ui.map().Selected() == ui.lot("player_house"));
         const auto& home = ui.map().info(ui.lot("player_house"));
-        CHECK(home.notes.at(0).text.find("The next feast for the nobility is in 2 weeks and promises to be of grade ") == 0);
+        CHECK(home.notes.at(0).text.find("The next feast, for the nobility, is in 2 weeks and promises to be of grade ") == 0);
         on_screen();
         ui.save("card_house" + suffix);
     }

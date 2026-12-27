@@ -215,6 +215,7 @@ namespace screens {
             int m_DowngradeClassBtn_id = -1;
             int m_EquipmentHeading_id = -1;
             int m_EquipmentInfo_id   = -1;
+            int m_FeastGuestsBtn_id  = -1;
             int m_GirlCare_id        = -1;
             int m_Gold_id            = -1;
             int m_GownsToggle_id     = -1;
@@ -659,6 +660,7 @@ namespace screens {
             int m_BuyInteract_id     = -1;
             int m_Dungeon_id         = -1;
             int m_GangManagement_id  = -1;
+            int m_GuestImage_id      = -1;
             int m_InventoryBtn_id    = -1;
             int m_Menu_id            = -1;
             int m_NextWeek_id        = -1;

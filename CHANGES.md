@@ -1,4 +1,56 @@
 # After Velvet Crown 1.5 alpha
+## Your house, second stage: open doors
+Whoever wanted something from the player used to open a window at the end of the week. Now they come to his house and wait.
+The rules are in `Audience.h` and `Feasts.h`.
+* **The guests wait in your house.** The office lists them first under "Needs your attention", with the button Receive. You
+  receive them when you like, until you end the next week; "Let me think about it" lets a guest wait. Who still waits then
+  leaves, and that counts as a refusal. The guests of before come this way too: the councillor, the mayor's secretary, the
+  lord with a complaint, the priest, the customer who has not paid, the woman who asks for work and the woman in debt to
+  your casino. The captain, the tax collector, the ball, the preacher, the patrons and the moneylender are as they were.
+* **Four new guests**, in a week in which nobody else came. Turning them away costs nothing.
+  * *A woman who seeks protection*, sometimes one who ran away from a rival. Pay her debt and offer her work, or send her to
+    the temple, which the church likes.
+  * *A runaway slave.* Hide her: she is yours without papers, the guard grows suspicious, and somebody may tell her owner.
+    Fewer people see her in your house or your dungeon than in another building. After 26 weeks her owner gives up. Or you
+    send her back for a reward, or hand her to the guard.
+  * *A lord with a commission*, if the nobility likes you and your school has a free room. His maid learns there for eight weeks,
+    and he pays 800, 1 400 or 2 000 gold by her manners at the end, the average of refinement and charisma. She does no
+    indecent work, and to lose her costs you 10 points with the nobility.
+  * *The envoy of a rival* asks for a truce, or for a loan of 500 to 3 000 gold that it pays back with interest.
+* **A gift**: after an excellent feast the nobility may send you a slave with papers.
+* A girl comes to you through the house at most once in six weeks.
+* **The companion speaks for you.** With a good hostess in the house, each change of favour is one to three points better and
+  each price and chance 5 to 15 % better. The nobility listens less to a slave.
+* **The scribe asks around**: with a decent one you see what an answer brings before you give it, and what people say of the
+  guest.
+* **Feasts for others.** "Other guests" in the settings of your house chooses whom the next feast is for: the city hall, the
+  poor of the church (250 gold, and the cook matters most) or a rival, whom a good dinner reconciles and who ends a war with
+  a truce. Each of them comes once in eight weeks; the feast after theirs is for the nobility again.
+* The question of a choice box is at most 40 % of the screen wide, so that a long one can be read.
+
+### Repairs on the way
+* A unique girl who asked for work stayed in the town meanwhile, so that you could meet her there at the same time.
+* When the moneylender took a building, the guests kept away from a brothel by an event of the town stayed away from the next one.
+
+### Measured
+40 games of a year for each size, the average of the gold:
+
+| | before | new guests turned away | first option each time |
+|---|---|---|---|
+| small | 81 100 ± 3 100 | 78 300 ± 3 000 | 73 700 ± 3 200 |
+| medium | 181 700 ± 3 600 | 178 800 ± 3 700 | 175 200 ± 3 900 |
+| large | 439 100 ± 6 100 | 444 800 ± 6 400 | 442 500 ± 6 000 |
+| large with excellent girls | 992 400 ± 5 200 | 991 500 ± 5 100 | 985 500 ± 5 500 |
+
+* Who turns the new guests away plays as before. Who takes everybody in pays up to 7 000 gold a year for it; the
+  measurement does not count the girls he gets, because it lets them go.
+* Seven to eleven new guests come in a year, with the others 19 to 39.
+* The commission was planned with 40, 55 and 70. After eight weeks in the service course a maid is at 50 on average with a
+  hired tutor, at 53 with an excellent teacher and at 34 with a poor one; as a hostess she is at 24. So the steps are 35, 45
+  and 55 now, and the lord only comes to a player with a school. It pays 1 440 on average with the tutor, who costs 400.
+* Feasts for the city hall every eight weeks bring it to 27 points in a year, and to 38 in an excellent house; the church
+  to 20 and 33. The nobility then has 13 and 21 instead of 26 and 41. The profit stays the same.
+
 ## Your house, first stage: the household
 The house of the player was the weakest building of the game: new girls went to the dungeon, some of its jobs did
 nothing, and only the feasts gave a reason to keep it full. The rules are in `Household.h`.

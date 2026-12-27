@@ -459,7 +459,8 @@ bool sGirl::LoadGirlXML(const tinyxml2::XMLElement* pGirl)
     m_Victim.ForcedWeek = pGirl->IntAttribute("ForcedWeek", -1);
     // a slave without papers from an older save gets the full time of the unregistered brand, so that she does not
     // become a lawful slave at the end of the first week
-    if (is_illegal_slave() && !has_active_trait(traits::UNREGISTERED_BRAND)) {
+    m_HidesFrom = GetDefaultedStringAttribute(*pGirl, "HidesFrom", "");
+    if (is_illegal_slave() && m_HidesFrom.empty() && !has_active_trait(traits::UNREGISTERED_BRAND)) {
         add_temporary_trait(traits::UNREGISTERED_BRAND, law::ILLEGAL_BRAND_WEEKS);
     }
 
@@ -666,6 +667,7 @@ tinyxml2::XMLElement& sGirl::SaveGirlXML(tinyxml2::XMLElement& elRoot)
     }
     if (m_OnboardingWeeks != 0) elGirl.SetAttribute("OnboardingWeeks", m_OnboardingWeeks);
     if (m_LessonWeek >= 0) elGirl.SetAttribute("LessonWeek", m_LessonWeek);
+    if (!m_HidesFrom.empty()) elGirl.SetAttribute("HidesFrom", m_HidesFrom.c_str());
     if (m_Stay.active()) {
         save_job("StayDayJob", m_Stay.DayJob);
         save_job("StayNightJob", m_Stay.NightJob);

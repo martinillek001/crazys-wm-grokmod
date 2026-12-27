@@ -21,6 +21,7 @@
 
 #include "house/cHouse.h"
 #include "cGangs.h"
+#include "Audience.h"
 #include "Household.h"
 #include "IGame.h"
 #include "jobs/cJobManager.h"
@@ -61,7 +62,8 @@ void sHouse::auto_assign_job(sGirl& target, std::stringstream& message, bool is_
         ss << assigns << "work cleaning the house.";
     }
     // one bed warmer; she works at night only, by day she is free
-    else if (num_girls_on_job(JOB_PERSONALBEDWARMER, SHIFT_NIGHT) < 1 && !is_virgin(target) && !is_your_daughter(target))
+    else if (num_girls_on_job(JOB_PERSONALBEDWARMER, SHIFT_NIGHT) < 1 && !is_virgin(target) && !is_your_daughter(target) &&
+             !audience::is_ward(target))
     {
         target.m_DayJob = JOB_RESTING;
         target.m_NightJob = JOB_PERSONALBEDWARMER;
@@ -72,7 +74,7 @@ void sHouse::auto_assign_job(sGirl& target, std::stringstream& message, bool is_
     else if (hostesses > 0 && hostesses < feasts::HOSTESSES)
     {
         target.m_DayJob = target.m_NightJob = JOB_HOSTESS;
-        ss << assigns << "prepare the next feast for the nobility.";
+        ss << assigns << "prepare the next feast.";
     }
     // the others rest: who has a position in the house is the player's decision
 }

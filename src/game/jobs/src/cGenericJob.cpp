@@ -24,6 +24,7 @@
 #include "cJobManager.h"
 #include "IBuildingShift.h"
 
+#include "Audience.h"
 #include "Household.h"
 #include "IGame.h"
 #include "CLog.h"
@@ -376,6 +377,9 @@ sJobValidResult cGenericJob::IsJobValid(const sGirl& girl, bool night_shift) con
 
     // the house has room for few positions, see Household.h
     if (std::string reason = household::why_not(girl, job()); !reason.empty()) return {false, reason};
+
+    // the maid of a lord only learns here, see Audience.h
+    if (std::string reason = audience::why_not(girl, job(), m_Info.PrimaryAction); !reason.empty()) return {false, reason};
 
     // check attribute conditions
     for(auto& cond : m_Info.Conditions) {

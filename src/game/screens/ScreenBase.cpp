@@ -147,6 +147,7 @@ void cBuildingSetupScreenBase::set_ids() {
     m_DowngradeClassBtn_id = get_id("DowngradeClassButton");
     m_EquipmentHeading_id = get_id("EquipmentHeading");
     m_EquipmentInfo_id   = get_id("EquipmentInfo");
+    m_FeastGuestsBtn_id  = get_id("FeastGuestsButton");
     m_GirlCare_id        = get_id("GirlCare");
     m_Gold_id            = get_id("Gold");
     m_GownsToggle_id     = get_id("GownsToggle");
@@ -474,6 +475,7 @@ void cPlayerOfficeScreenBase::set_ids() {
     m_BuyInteract_id     = get_id("BuyInteract");
     m_Dungeon_id         = get_id("Dungeon");
     m_GangManagement_id  = get_id("Gang Management");
+    m_GuestImage_id      = get_id("GuestImage");
     m_InventoryBtn_id    = get_id("InventoryButton");
     m_Menu_id            = get_id("Menu");
     m_NextWeek_id        = get_id("Next Week");
