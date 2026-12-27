@@ -47,6 +47,7 @@ struct sGirlShiftData {
     int Cost = 0;               // How much money she used up to support her work (e.g. for raw materials)
     int Performance = 0;        // How well did she perform this shift
     int Enjoyment = 0;          // How much did she enjoy working this job
+    int TirednessBefore = 0;    // How tired she was when the shift began (Stamina.h)
 
     using JobStateVar_t = std::variant<int, std::string>;
 

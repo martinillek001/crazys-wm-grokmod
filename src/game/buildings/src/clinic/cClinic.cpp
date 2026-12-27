@@ -180,9 +180,14 @@ void sClinic::OnEndWeek() {
         const int times = std::min({visits, MAX_VISITS, need(girl) / (VISIT_HEALTH + VISIT_TIREDNESS)});
         visits -= times;
         girl->upd_base_stat(STAT_HEALTH, times * VISIT_HEALTH, false);
+        const int tired = girl->tiredness();
         girl->upd_base_stat(STAT_TIREDNESS, -times * VISIT_TIREDNESS, false);
+        m_Given.Tiredness += tired - girl->tiredness();
         ++helped;
     }
+
+    m_Given.Girls = helped;
+    m_Given.Cured = cured;
 
     if (m_HiredCame) {
         AddMessage("The doctor of the town worked in your clinic for " + std::to_string(TOWN_DOCTOR_FEE) + " gold this week.",

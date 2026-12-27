@@ -25,6 +25,7 @@
 #include <functional>
 #include "Inventory.h"
 
+class cGoldBase;
 class sInventoryItem;
 class sGirl;
 
@@ -85,7 +86,17 @@ public:
     /// girl buys selected item if possible (she can pay, wants room for it and the shop has it; it is taken off the
     /// shelves); returns true if bought
     bool GirlBuyItem(sGirl& girl, const sInventoryItem& item);
+
+    /// Beasts for the arena (stage 3 of the changes to the buildings): dearer than a farm sells them, and few.
+    static constexpr int BEAST_PRICE = 120;
+    static constexpr int BEASTS_PER_WEEK = 5;
+    /// How many it still has this week.
+    int beasts() const { return m_Beasts; }
+    /// Buys up to `amount` into the player's store, as long as the shop has some and he can pay. The gold is booked
+    /// to `account`, or taken from his purse. Returns how many.
+    int buy_beasts(int amount, cGoldBase* account = nullptr);
 private:
+    int m_Beasts = BEASTS_PER_WEEK;
     int m_Capacity;                             // basic amount of items the shop carries
     Inventory m_Inventory;
 };

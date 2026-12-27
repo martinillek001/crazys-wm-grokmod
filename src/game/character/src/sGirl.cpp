@@ -523,6 +523,10 @@ bool sGirl::LoadGirlXML(const tinyxml2::XMLElement* pGirl)
     };
     load_optional_job("AutoRestDayJob", m_AutoRestDayJob);
     load_optional_job("AutoRestNightJob", m_AutoRestNightJob);
+    load_optional_job("TiringDayJob", m_Tiring[0].Job);
+    load_optional_job("TiringNightJob", m_Tiring[1].Job);
+    m_Tiring[0].Change = pGirl->FloatAttribute("TiringDay", 0);
+    m_Tiring[1].Change = pGirl->FloatAttribute("TiringNight", 0);
     // only while she is in the clinic for a treatment
     m_Stay = {};
     load_optional_job("StayDayJob", m_Stay.DayJob);
@@ -653,6 +657,14 @@ tinyxml2::XMLElement& sGirl::SaveGirlXML(tinyxml2::XMLElement& elRoot)
     save_job("YesterNightJob", m_YesterNightJob);
     if (m_AutoRestDayJob != JOB_UNSET)   save_job("AutoRestDayJob", m_AutoRestDayJob);
     if (m_AutoRestNightJob != JOB_UNSET) save_job("AutoRestNightJob", m_AutoRestNightJob);
+    if (m_Tiring[0].Job != JOB_UNSET) {
+        save_job("TiringDayJob", m_Tiring[0].Job);
+        elGirl.SetAttribute("TiringDay", m_Tiring[0].Change);
+    }
+    if (m_Tiring[1].Job != JOB_UNSET) {
+        save_job("TiringNightJob", m_Tiring[1].Job);
+        elGirl.SetAttribute("TiringNight", m_Tiring[1].Change);
+    }
     if (m_Stay.active()) {
         save_job("StayDayJob", m_Stay.DayJob);
         save_job("StayNightJob", m_Stay.NightJob);

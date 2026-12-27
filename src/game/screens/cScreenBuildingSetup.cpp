@@ -27,6 +27,7 @@
 #include "cGold.h"
 #include "cTariff.h"
 #include "IGame.h"
+#include "Outfits.h"
 #include "CLog.h"
 
 static std::stringstream ss;
@@ -73,6 +74,13 @@ void cScreenBuildingSetup::setup_callbacks()
     SetCheckBoxCallback(m_TownDoctorToggle_id, [this](bool on) {
         active_building().set_town_doctor(on);
     });
+
+    // stage 3 of the buildings: what the workshop does not make for the others can be bought in the town
+    for (int id : {m_CostumesToggle_id, m_GownsToggle_id, m_ArmorToggle_id}) {
+        SetCheckBoxCallback(id, [this](bool on) { active_building().set_buy_outfits(on); });
+    }
+    // and the beasts of the arena in the shop
+    SetCheckBoxCallback(m_BeastsToggle_id, [this](bool on) { active_building().set_buy_beasts(on); });
 
     SetCheckBoxCallback(m_AutoRestGirlsToggle_id, [this](bool on) {
         active_building().set_auto_rest_girls(on);
@@ -144,6 +152,13 @@ void cScreenBuildingSetup::init(bool back)
     HideWidget(m_AutoSellToggle_id, !building.can_auto_sell());
     SetCheckBox(m_TownDoctorToggle_id, building.town_doctor());
     HideWidget(m_TownDoctorToggle_id, !building.can_hire_doctor());
+    for (auto [id, what] : {std::pair{m_CostumesToggle_id, outfits::COSTUME}, std::pair{m_GownsToggle_id, outfits::GOWN},
+                            std::pair{m_ArmorToggle_id, outfits::ARMOR}}) {
+        SetCheckBox(id, building.buy_outfits());
+        HideWidget(id, !outfits::wears(building) || outfits::kind_of(building) != what);
+    }
+    SetCheckBox(m_BeastsToggle_id, building.buy_beasts());
+    HideWidget(m_BeastsToggle_id, !building.can_buy_beasts());
     SliderRange(m_AutoRestStartSlider_id, auto_rest::MIN_START_TIREDNESS / auto_rest::THRESHOLD_STEP,
                 auto_rest::MAX_START_TIREDNESS / auto_rest::THRESHOLD_STEP,
                 building.auto_rest_start() / auto_rest::THRESHOLD_STEP, 1);
@@ -229,7 +244,19 @@ void cScreenBuildingSetup::update_class_widgets()
         HideWidget(id, !brothel);
     }
     if (!brothel) {
-        EditTextItem("Only a brothel has a class.", m_ClassInfo_id);
+        std::string info = "Only a brothel has a class.";
+        if (outfits::wears(building)) {
+            const auto what = outfits::kind_of(building);
+            const int need = outfits::needed(building);
+            if (need == 0) {
+                info += what == outfits::COSTUME ? "\nIt has no play that needs costumes yet."
+                                                 : "\nIt has no fighter who needs armor.";
+            } else {
+                info += "\nIt has " + std::to_string(std::min(outfits::owned(building), need)) + " of the " +
+                        outfits::text(what, need) + " it needs. Your workshop makes them, or you buy them in the town.";
+            }
+        }
+        EditTextItem(info, m_ClassInfo_id);
         EditTextItem("Only a brothel has baths and private parlours.", m_EquipmentInfo_id);
         return;
     }

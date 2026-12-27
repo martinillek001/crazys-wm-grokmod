@@ -28,6 +28,8 @@
 #include "Factions.h"
 #include "Fear.h"
 #include "TownDemand.h"
+#include "Kitchen.h"
+#include "Outfits.h"
 #include "Rule.h"
 #include "Districts.h"
 #include "Establishment.h"
@@ -570,6 +572,9 @@ void cGame::NextWeek()
 
     // the prisoners the player has hired, before the buildings close their accounts
     prison::hired_week();
+    // the girls eat before the farm sells what is left, and the outfits the workshop did not make are bought
+    kitchen::week();
+    outfits::week();
     g_LogFile.info("turn", "Processing buildings: EndWeek");
     for(auto& building : buildings().buildings()) {
         checked_call(*this, *building, &cBuilding::EndWeek);

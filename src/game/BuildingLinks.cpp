@@ -1,0 +1,195 @@
+/*
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <http://www.gnu.org/licenses/>.
+ */
+
+#include "BuildingLinks.h"
+#include <algorithm>
+#include <cmath>
+#include "Factions.h"
+#include "IGame.h"
+#include "Kitchen.h"
+#include "Outfits.h"
+#include "Stamina.h"
+#include "buildings/cBuilding.h"
+#include "buildings/cBuildingManager.h"
+#include "buildings/theatre/cTheatre.h"
+
+namespace links {
+namespace {
+    std::string count(int n, const char* one, const char* many) {
+        return std::to_string(n) + " " + (n == 1 ? one : many);
+    }
+
+    std::string thousands(int value) {
+        const std::string digits = std::to_string(value);
+        return value < 1000 ? digits : digits.substr(0, digits.size() - 3) + "," + digits.substr(digits.size() - 3);
+    }
+
+    /// The girls on a job in either shift.
+    int workers(const cBuilding& building, JOBS job) {
+        int n = 0;
+        building.girls().visit([&](const sGirl& girl) {
+            n += !girl.is_dead() && (girl.m_DayJob == job || girl.m_NightJob == job);
+        });
+        return n;
+    }
+
+    /// The buildings that wait for outfits of this craft.
+    std::string waiting(const cBuilding& workshop, JOBS craft, const char* who) {
+        const int orders = outfits::orders(craft);
+        if (orders == 0 || workers(workshop, craft) > 0) return "";
+        return " Your buildings wait for " + std::to_string(orders) + (craft == JOB_BLACKSMITH ? " suits of armor" : " outfits") +
+               ": it has no " + who + ".";
+    }
+
+    std::string brothel(const cBuilding& building) {
+        std::string text;
+        if (building.m_Given.Guests > 0) {
+            text = "Your casino sent it " + count(building.m_Given.Guests, "rich guest", "rich guests") + " last week.";
+        }
+        if (outfits::wears(building)) {
+            const int need = outfits::needed(building);
+            if (need > 0) {
+                text += (text.empty() ? "" : " ") + count(outfits::owned(building), "girl", "girls") + " of " +
+                        std::to_string(need) + " work in gowns, for up to " + std::to_string(outfits::BONUS) + " % more.";
+            }
+        }
+        return text;
+    }
+
+    std::string farm(const cBuilding& building) {
+        std::string text;
+        if (building.m_FoodEaten > 0) {
+            text = "It fed " + count(std::max(1, building.m_FoodEaten / kitchen::RATION), "girl", "girls") +
+                   " last week and saved you " + std::to_string(kitchen::saves(building.m_FoodEaten)) + " gold.";
+        }
+        if (const int beasts = building.m_Produce[produce::BEASTS]) {
+            text += (text.empty() ? "It bred " : " It bred ") + count(beasts, "beast", "beasts") + ".";
+        }
+        return text;
+    }
+
+    std::string workshop(const cBuilding& building) {
+        std::string text;
+        for (int i = 0; i < outfits::NUM_OUTFITS; ++i) {
+            if (building.m_OutfitsMade[i] == 0) continue;
+            text += (text.empty() ? "" : ", ") + outfits::text(static_cast<outfits::EOutfit>(i), building.m_OutfitsMade[i]);
+        }
+        if (!text.empty()) text = "It made " + text + " for your other buildings last week.";
+        text += waiting(building, JOB_TAILOR, "tailor");
+        text += waiting(building, JOB_BLACKSMITH, "blacksmith");
+        if (!text.empty() && text.front() == ' ') text.erase(0, 1);
+        return text;
+    }
+
+    std::string clinic(const cBuilding& building) {
+        const auto& given = building.m_Given;
+        if (given.Girls == 0 && given.Cured == 0) return "";
+        std::string text = "Last week it cared for " + count(given.Girls, "of your girls", "of your girls");
+        const int shifts = static_cast<int>(std::lround(given.Tiredness / -stamina::FREE_SHIFT));
+        if (shifts > 0) text += " and saved them " + count(shifts, "shift", "shifts") + " of rest";
+        text += ".";
+        if (given.Cured > 0) text += " It cured " + count(given.Cured, "disease", "diseases") + ".";
+        return text;
+    }
+
+    std::string theatre(const cBuilding& building) {
+        const auto* house = dynamic_cast<const sTheatre*>(&building);
+        if (!house || house->last_week().Nobility <= 0) return "";
+        const int tenths = house->last_week().Nobility;
+        return "Last week its play won you " + std::to_string(tenths / 10) + "." + std::to_string(tenths % 10) +
+               " points of favour with the nobility. A friendly nobility sends your brothels rich guests and patrons.";
+    }
+
+    std::string arena(const cBuilding& building) {
+        const int guards = workers(building, JOB_CITYGUARD);
+        if (guards == 0) return "";
+        const int points = std::min(factions::CITY_GUARD_MAX_POINTS, guards * factions::CITY_GUARD_POINTS);
+        return count(guards, "girl", "girls") + " on patrol with the city guard: +" + count(points, "point", "points") +
+               " a week with the captain, and less suspicion.";
+    }
+
+    std::string school(const cBuilding& building) {
+        int students = 0;
+        for (JOBS course : {JOB_ETIQUETTE, JOB_RHETORIC, JOB_DANCE, JOB_FITNESS}) students += workers(building, course);
+        if (students == 0) return "";
+        return count(students, "girl", "girls") + " in its courses. Etiquette pays with rich guests, fitness lets a girl "
+               "stand two shifts.";
+    }
+}
+
+const sOutline& outline(BuildingType type) {
+    static const sOutline brothel{"Gold for everything else. A good name brings women who ask you for work.",
+                                  "Whores, and a girl each for cleaning and security.", 900, 4000};
+    static const sOutline casino{"Every other rich guest who wins goes on to your brothel. Women in debt sell themselves to you.",
+                                 "Dealers first, then barmaids, waitresses, singers and strippers.", 900, 2300};
+    static const sOutline farm{"Food for your girls, who eat for 10 gold a week each. Beasts for the arena, drinks for the bars.",
+                               "Brewers earn the most, farmers feed your girls, a rancher breeds beasts.", 1700, 3200};
+    static const sOutline arena{"Girls on patrol win over the city guard and calm the suspicion. Fights win you girls.",
+                                "Fighters with a combat of 60 or more, for one shift each. Weaker ones may die.", 2200, 6400};
+    static const sOutline theatre{"The favour of the nobility: rich guests for your brothels, and patrons for your girls.",
+                                  "A director, four actresses, a girl each for the lights, the sets and the streets.", 200, 900};
+    static const sOutline clinic{"It cares for the tired and the hurt in all your buildings, cures diseases and does surgery.",
+                                 "A nurse and a doctor. The doctor can be one of the town, for 200 gold a week.", -200, -100};
+    static const sOutline house{"New girls learn to trust you here before they work elsewhere.",
+                                "A head girl, a recruiter, and the girls you train.", 0, 0};
+    static const sOutline school{"Better girls for every building: manners, speech, dance and fitness.",
+                                 "Students, and a teacher for every four of them.", -600, -300};
+    static const sOutline workshop{"Costumes for the theatre, gowns for a townhouse or a salon, armor for the arena. Who wears "
+                                   "them earns 10 % more.",
+                                   "Girls good at crafting, in several crafts, and a seller for every four.", 2200, 4400};
+    switch (type) {
+        case BuildingType::CASINO:   return casino;
+        case BuildingType::FARM:     return farm;
+        case BuildingType::ARENA:    return arena;
+        case BuildingType::THEATRE:  return theatre;
+        case BuildingType::CLINIC:   return clinic;
+        case BuildingType::HOUSE:    return house;
+        case BuildingType::SCHOOL:   return school;
+        case BuildingType::WORKSHOP: return workshop;
+        default:                     return brothel;
+    }
+}
+
+std::string earns_text(const sOutline& outline) {
+    if (outline.High <= 0) return "Costs " + thousands(-outline.High) + " to " + thousands(-outline.Low);
+    return thousands(outline.Low) + " to " + thousands(outline.High);
+}
+
+bool town_guests(BuildingType type) {
+    return type == BuildingType::CASINO || type == BuildingType::THEATRE || type == BuildingType::ARENA;
+}
+
+std::string last_week(const cBuilding& building) {
+    if (building.num_girls() == 0) return outline(building.type()).Gives;
+    std::string text;
+    switch (building.type()) {
+        case BuildingType::BROTHEL: return brothel(building);
+        case BuildingType::CASINO:
+            if (building.m_Given.Guests > 0) {
+                text = "Last week " + count(building.m_Given.Guests, "rich guest", "rich guests") +
+                       " went on from its tables to your brothels.";
+            }
+            break;
+        case BuildingType::FARM:     text = farm(building); break;
+        case BuildingType::WORKSHOP: text = workshop(building); break;
+        case BuildingType::CLINIC:   text = clinic(building); break;
+        case BuildingType::THEATRE:  text = theatre(building); break;
+        case BuildingType::ARENA:    text = arena(building); break;
+        case BuildingType::SCHOOL:   text = school(building); break;
+        default: break;
+    }
+    return text.empty() ? outline(building.type()).Gives : text;
+}
+}

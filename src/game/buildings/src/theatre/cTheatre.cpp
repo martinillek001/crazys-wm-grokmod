@@ -144,6 +144,7 @@ bool sTheatre::choose_offer(int index) {
     play.Cast.assign(play.Roles, 0);
     play.Understudy = 0;
     play.Rehearsed = 0;
+    play.Costumes = 0;
     play.Weeks = 0;
     m_Next = std::move(play);
     m_Offers[index] = generate_play(m_Offers[index].Genre, g_Dice);
@@ -225,6 +226,7 @@ sShowResult sTheatre::estimate(const sPlay& play) {
     in.TheatreFame = m_Fame;
     in.HeraldPerformance = herald;
     in.Seats = m_Seats;
+    in.Costumes = double(play.Costumes) / std::max(1, play.Roles);
     return evaluate_show(in);
 }
 
@@ -458,6 +460,7 @@ void sTheatre::end_night() {
     in.Seats = m_Seats;
     in.Weeks = play.Weeks;
     in.Review = play.Review;
+    in.Costumes = double(play.Costumes) / play.Roles;
     const sShowResult show = evaluate_show(in);
 
     m_Finance.theatre_income(show.Revenue);
@@ -507,12 +510,13 @@ void sTheatre::end_night() {
         ss << " The church preaches against it.";
     }
     // the road to the nobility: a good cast is talked about at court, with or without a patron
-    const int noble = nobility_tenths(establishment::grade_of(2 * show.Quality), fullness < 0.5,
-                                      play.info());
+    int noble = nobility_tenths(establishment::grade_of(2 * show.Quality), fullness < 0.5, play.info());
+    // a play with a costume for every role is a feast for the eyes
+    if (play.Costumes >= play.Roles) noble += noble * COSTUME_NOBILITY / 100;
     if (noble > 0 && g_Game) {
         m_LastWeek.Nobility += g_Game->factions().change_tenths(factions::EFaction::NOBILITY, noble,
                                                                 "the plays of your theatre");
-        ss << " The court talks of its cast.";
+        ss << (play.Costumes >= play.Roles ? " The court talks of its cast and its costumes." : " The court talks of its cast.");
     }
     AddMessage(ss.str(), EVENT_SUMMARY);
 

@@ -22,6 +22,7 @@
 #include "buildings/cBuilding.h"
 #include "character/cCustomers.h"
 #include "IGame.h"
+#include "Stamina.h"
 #include "CLog.h"
 #include "jobs/cJobManager.h"
 #include "cGirls.h"
@@ -152,8 +153,9 @@ void cBuildingShift::setup_girls() {
     g_LogFile.info("shift", "Set up girls");
     apply_to_girls([&](sGirl& girl){
         if(!girl.is_dead()) {
-            m_GirlShiftData.emplace(girl.GetID(),
-                                    sGirlShiftData{&girl, this, girl.get_job(m_IsNightShift)});
+            auto entry = m_GirlShiftData.emplace(girl.GetID(),
+                                                 sGirlShiftData{&girl, this, girl.get_job(m_IsNightShift)});
+            entry.first->second.TirednessBefore = girl.tiredness();
         }
     });
 }
@@ -164,6 +166,7 @@ void cBuildingShift::end_shift() {
     apply_to_girls([&](const sGirl& current)
     {
         try {
+            stamina::record(get_girl_data(current), m_IsNightShift);
             g_Game->job_manager().handle_post_shift(get_girl_data(current));
         } catch (std::exception& exception) {
             g_LogFile.error("shift", "Error in the post shift of ", current.FullName(), ": ", exception.what());

@@ -10,6 +10,7 @@
 #include <SDL.h>
 #include "doctest.h"
 #include "IGame.h"
+#include "Establishment.h"
 #include "cGangs.h"
 #include "cGangManager.hpp"
 #include "Districts.h"
@@ -354,6 +355,16 @@ TEST_CASE("from the office to a building and back") {
     ui.click(ui.view().BuildingRect(0));
     CHECK(ui.top() == "Brothel Management");
     ui.save("building_brothel");
+    {
+        // the longest summary: a townhouse with gowns, its own goods and the food of its girls
+        ui.brothel->set_brothel_class(establishment::EClass::TOWNHOUSE);
+        ui.brothel->m_FoodCost = 120;
+        ui.brothel->m_CraftWorth = 300;
+        ui.brothel->m_CraftKept = 2;
+        ui.brothel->m_FoodEaten = 800;
+        window_manager().GetWindow()->init(true);
+        ui.save("building_brothel_long");
+    }
     // Escape is its "Your Office": the office that is already open
     ui.press(SDLK_ESCAPE);
     REQUIRE(ui.top() == "Player's Office");
@@ -648,6 +659,40 @@ TEST_CASE("the building setup of a clinic offers the doctor of the town, and onl
         CHECK(doctor->IsHidden() == (building != &clinic));
         CHECK(sale->IsHidden() == (building != &farm));
         ui.save(std::string("building_setup_") + (building == &clinic ? "clinic_" : "farm_") + std::to_string(size.first));
+    }
+  }
+}
+
+TEST_CASE("the building setup says where the outfits and the beasts come from") {
+  for (auto size : {std::make_pair(1920, 1080), std::make_pair(1024, 768)}) {
+    sOfficeUi ui(size.first, size.second);
+    if (!ui.ok) return;
+    g_Game->gold().misc_credit(50000);
+    auto& theatre = g_Game->buildings().AddBuilding(BrothelCreationData{20, "The Gilded Curtain", BuildingType::THEATRE});
+    auto& arena = g_Game->buildings().AddBuilding(BrothelCreationData{20, "The Red Sand", BuildingType::ARENA});
+    auto& townhouse = g_Game->buildings().AddBuilding(BrothelCreationData{20, "The Silver Swan", BuildingType::BROTHEL});
+    townhouse.set_brothel_class(establishment::EClass::TOWNHOUSE);
+    auto& dive = g_Game->buildings().AddBuilding(BrothelCreationData{20, "The Hole", BuildingType::BROTHEL});
+    auto setup = std::make_shared<cScreenBuildingSetup>();
+    window_manager().add_window(setup);
+    townhouse.set_name("Townhouse");
+    dive.set_name("Dive");
+    for (cBuilding* building : {&theatre, &arena, &townhouse, &dive}) {
+        CAPTURE(building->name());
+        window_manager().SetActiveBuilding(building);
+        window_manager().PopAll();
+        window_manager().push("Player's Office");
+        window_manager().push(setup->name());
+        window_manager().UpdateCurrent();
+        struct sToggle { const char* Name; const cBuilding* On; };
+        for (auto toggle : {sToggle{"CostumesToggle", &theatre}, {"ArmorToggle", &arena}, {"BeastsToggle", &arena},
+                            {"GownsToggle", &townhouse}}) {
+            CAPTURE(toggle.Name);
+            auto* box = setup->GetWidget(setup->get_id(toggle.Name));
+            REQUIRE(box);
+            CHECK(box->IsHidden() == (building != toggle.On));
+        }
+        ui.save("building_setup_" + building->name() + "_" + std::to_string(size.first));
     }
   }
 }

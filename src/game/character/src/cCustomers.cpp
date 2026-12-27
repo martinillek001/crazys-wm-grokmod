@@ -441,6 +441,7 @@ void cCustomers::GenerateCustomers(cBuilding& brothel, bool Day0Night1)
             cBuilding& other = g_Game->buildings().get_building(i);
             if (other.type() != BuildingType::CASINO) continue;
             winners += other.m_RichWinners;
+            other.m_Given.Guests += other.m_RichWinners / casino_link::WINNERS_PER_CUSTOMER;
             other.m_RichWinners = 0;
         }
         const int celebrating = winners / casino_link::WINNERS_PER_CUSTOMER;
@@ -449,6 +450,7 @@ void cCustomers::GenerateCustomers(cBuilding& brothel, bool Day0Night1)
             customer->Setup(1, brothel);    // rich
             Add(std::move(customer));
         }
+        brothel.m_Given.Guests += celebrating;
         if (celebrating > 0) {
             brothel.AddMessage(std::to_string(celebrating) + (celebrating == 1 ? " rich guest" : " rich guests") +
                                " came over from your casino to celebrate their winnings.");

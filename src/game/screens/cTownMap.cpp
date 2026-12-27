@@ -55,6 +55,7 @@ namespace {
     constexpr int BADGE = 24;
     constexpr int BUTTON_H = 40;
     constexpr int DESCRIPTION_LINES = 4;
+    constexpr int NOTE_LINES = 4;
     constexpr int MASK_STEP = 2;            // the hit mask has one point per 2 x 2 pixels of the sprite
     constexpr std::uint8_t OPAQUE = 250;    // the building itself; its baked shadow is far below this
 
@@ -1568,6 +1569,13 @@ void cTownMap::layout_card() {
             y += skip + px(2);
         }
         y += px(10);
+    }
+
+    // what it gives the other buildings, who works there
+    for (const auto& note : info.notes) {
+        add(render(*m_SubtitleFont, note.title, TEXT_300), pad, y);
+        y += m_SubtitleFont->GetFontLineSkip() + px(2);
+        y = add_lines(*m_BodyFont, note.text, TEXT_100, pad, y, inner, NOTE_LINES) + px(10);
     }
 
     // what needs attention

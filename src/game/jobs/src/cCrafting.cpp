@@ -20,6 +20,7 @@
 #include "cCrafting.h"
 #include "IGame.h"
 #include "TownDemand.h"
+#include "Outfits.h"
 #include "cGirls.h"
 #include "character/sGirl.h"
 #include "buildings/cBuilding.h"
@@ -88,6 +89,14 @@ void GenericCraftingJob::DoCrafting(cGirlShift& shift) const {
     const bool sells = seller || shift.building().auto_sell();      // without a seller, at the usual price
     int sold = 0;
     int sold_for = 0;
+
+    // what the other buildings ordered comes first
+    std::string orders;
+    if (const int made = outfits::work(shift.building(), job(), points_remaining, orders)) {
+        shift.data().EventMessage << "\nShe worked on the orders of your buildings and made:" << orders << ".";
+        shift.data().Cost += made * outfits::MATERIALS;
+        shift.data().Wages += std::min(made * outfits::PAY, 100);
+    }
 
     while (points_remaining > 0 && numitems < (1 + girl.crafting() / 15))
     {

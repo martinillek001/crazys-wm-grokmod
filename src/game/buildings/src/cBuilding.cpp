@@ -29,6 +29,7 @@
 #include "xml/util.h"
 #include "AutoRest.h"
 #include "TownDemand.h"
+#include "Kitchen.h"
 #include "jobs/cJobManager.h"
 #include "Inventory.h"
 #include "character/cPlayer.h"
@@ -117,6 +118,9 @@ void cBuilding::BeginWeek()
     m_GuestsMissing[0] = m_GuestsMissing[1] = 0;
     m_CraftCost = m_CraftWorth = m_CraftKept = 0;
     std::fill(std::begin(m_Produce), std::end(m_Produce), 0);
+    std::fill(std::begin(m_OutfitsMade), std::end(m_OutfitsMade), 0);
+    m_FoodEaten = m_FoodCost = 0;
+    m_Given = {};
 
     m_HasDoneEncounter = false;
     m_Finance.zero();
@@ -546,6 +550,11 @@ void cBuilding::save_settings_xml(tinyxml2::XMLElement& root) const
     root.SetAttribute("Encounter", m_HasDoneEncounter);
     if (m_AutoSell) root.SetAttribute("AutoSell", true);
     if (m_TownDoctor) root.SetAttribute("TownDoctor", true);
+    if (!m_BuyBeasts) root.SetAttribute("BuyBeasts", false);
+    if (m_BuyOutfits) root.SetAttribute("BuyOutfits", true);
+    if (m_Outfits > 0) root.SetAttribute("Outfits", m_Outfits);
+    if (m_OrderWork[0] > 0) root.SetAttribute("SewingBegun", m_OrderWork[0]);
+    if (m_OrderWork[1] > 0) root.SetAttribute("SmithingBegun", m_OrderWork[1]);
     if (m_PlayOnCredit) root.SetAttribute("PlayOnCredit", true);
     if (m_ClosedWeeks > 0) root.SetAttribute("ClosedWeeks", m_ClosedWeeks);
     // stage R2
@@ -588,6 +597,11 @@ void cBuilding::load_settings_xml(const tinyxml2::XMLElement& root)
     m_AutoRestGirls = root.BoolAttribute("AutoRestGirls", false);
     m_AutoSell = root.BoolAttribute("AutoSell", false);
     m_TownDoctor = root.BoolAttribute("TownDoctor", false);
+    m_BuyBeasts = root.BoolAttribute("BuyBeasts", true);
+    m_BuyOutfits = root.BoolAttribute("BuyOutfits", false);
+    m_Outfits = std::max(0.0, root.DoubleAttribute("Outfits", 0));
+    m_OrderWork[0] = std::clamp(root.IntAttribute("SewingBegun", 0), 0, outfits::WORK - 1);
+    m_OrderWork[1] = std::clamp(root.IntAttribute("SmithingBegun", 0), 0, outfits::WORK - 1);
     m_PlayOnCredit = root.BoolAttribute("PlayOnCredit", false);
     m_ClosedWeeks = root.IntAttribute("ClosedWeeks", 0);
     m_Class = static_cast<establishment::EClass>(
@@ -642,6 +656,15 @@ void cBuilding::load_xml(const tinyxml2::XMLElement& root)
         for (int i = 0; i < produce::NUM_PRODUCE; ++i) {
             m_Produce[i] = week->IntAttribute(("Produce" + std::to_string(i)).c_str(), 0);
         }
+        m_FoodEaten = week->IntAttribute("FoodEaten", 0);
+        m_FoodCost = week->IntAttribute("FoodCost", 0);
+        m_Given.Guests = week->IntAttribute("GuestsSent", 0);
+        m_Given.Girls = week->IntAttribute("GirlsHelped", 0);
+        m_Given.Tiredness = week->IntAttribute("TirednessTaken", 0);
+        m_Given.Cured = week->IntAttribute("Cured", 0);
+        for (int i = 0; i < outfits::NUM_OUTFITS; ++i) {
+            m_OutfitsMade[i] = week->IntAttribute(("Outfits" + std::to_string(i)).c_str(), 0);
+        }
         m_Events.load(*week);
     }
 }
@@ -665,6 +688,15 @@ void cBuilding::save_xml(tinyxml2::XMLElement& root) const
     if (m_CraftKept > 0) week.SetAttribute("Things", m_CraftKept);
     for (int i = 0; i < produce::NUM_PRODUCE; ++i) {
         if (m_Produce[i] > 0) week.SetAttribute(("Produce" + std::to_string(i)).c_str(), m_Produce[i]);
+    }
+    if (m_FoodEaten > 0) week.SetAttribute("FoodEaten", m_FoodEaten);
+    if (m_FoodCost > 0) week.SetAttribute("FoodCost", m_FoodCost);
+    if (m_Given.Guests > 0) week.SetAttribute("GuestsSent", m_Given.Guests);
+    if (m_Given.Girls > 0) week.SetAttribute("GirlsHelped", m_Given.Girls);
+    if (m_Given.Tiredness > 0) week.SetAttribute("TirednessTaken", m_Given.Tiredness);
+    if (m_Given.Cured > 0) week.SetAttribute("Cured", m_Given.Cured);
+    for (int i = 0; i < outfits::NUM_OUTFITS; ++i) {
+        if (m_OutfitsMade[i] > 0) week.SetAttribute(("Outfits" + std::to_string(i)).c_str(), m_OutfitsMade[i]);
     }
     m_Events.save(week);
 }
@@ -1790,9 +1822,15 @@ int cBuilding::event_level_cap() const {
     }
 }
 
-long cBuilding::goods_worth() const {
+long cBuilding::store_worth() const {
     long worth = m_CraftWorth;
     for (int i = 0; i < produce::NUM_PRODUCE; ++i) worth += produce::worth(static_cast<produce::EProduce>(i), m_Produce[i]);
+    return worth;
+}
+
+long cBuilding::own_use_worth() const {
+    long worth = kitchen::saves(m_FoodEaten);
+    for (int made : m_OutfitsMade) worth += made * outfits::WORTH;
     return worth;
 }
 
@@ -1805,7 +1843,7 @@ void cBuilding::EndWeek() {
     const int leak_percent = house_size::leak_percent(num_girls(), matron_count());
     produce::end_week(*this);
     // the materials are paid from your purse and the goods go to your store, so the accounts show neither
-    const long goods = goods_worth();
+    const long goods = store_worth();
     if (goods > 0) {
         std::string text = "Your girls here made goods for your store this week. ";
         if (m_CraftCost > 0) text += "The materials cost you " + std::to_string(m_CraftCost) + " gold; the shop";

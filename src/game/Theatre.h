@@ -125,6 +125,7 @@ namespace theatre {
         std::vector<std::uint64_t> Cast;    ///< the girls (their IDs) by role, the lead first; 0 for nobody
         std::uint64_t Understudy = 0;       ///< steps in for an actress who does not play; 0 for nobody
         double Rehearsed = 0;       ///< percent, 0 to 100
+        int Costumes = 0;           ///< how many roles have a costume (Outfits.h)
         int Weeks = 0;              ///< weeks played
         int Review = 0;             ///< the critic's review of its premiere: -1 a harsh one, 1 a rave, 0 none or fair
         int Spectators = 0;         ///< last week
@@ -167,6 +168,7 @@ namespace theatre {
     /// What a week of a play is worth with the nobility, in tenths of a point: 5 for a cast of grade C, 10 for B and 15
     /// for A or better, half of it in a hall that is less than half full. Nothing for sex on the stage.
     int nobility_tenths(int grade, bool half_empty, const sGenre& genre);
+    constexpr int COSTUME_NOBILITY = 20;    ///< percent more with a costume for every role (Outfits.h)
     /// How far the herald carries the play: 0.8 without her (performance < 0), 1 at 100, at most 1.2.
     double herald_reach(double performance);
     /// The share of the pool of a genre the theatre reaches at this fame: 0.5 + fame / 100 (fame up to 100).
@@ -188,6 +190,7 @@ namespace theatre {
         int Seats = START_SEATS;
         int Weeks = 0;                      ///< weeks the play ran before this one
         int Review = 0;                     ///< the critic's review: the interest x (1 + REVIEW_EFFECT x review)
+        double Costumes = 0;                ///< the part of the roles in costume, 0 to 1: +10 % for all of them
     };
 
     struct sShowResult {

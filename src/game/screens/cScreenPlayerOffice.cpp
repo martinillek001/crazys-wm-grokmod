@@ -874,8 +874,8 @@ sOfficeCard cScreenPlayerOffice::player_card()
     // stage 3b: the suspicion and the raids moved to the town card
     card.lines.push_back(line("Beasts in your store", std::to_string(g_Game->storage().beasts()),
                               kit_color::TEXT_500, kit_color::TEXT_300,
-                              "Beasts for the fights in the arena. A rancher on the farm breeds them, and gangs bring them "
-                              "from the catacombs."));
+                              "Beasts for the fights in the arena. A rancher on the farm breeds them, gangs bring them from "
+                              "the catacombs, and the shop sells up to five a week."));
     if (g_Game->GetNumRunaways() > 0) {
         card.lines.push_back(line("Runaways", std::to_string(g_Game->GetNumRunaways()), kit_color::LOSS, kit_color::LOSS));
     }

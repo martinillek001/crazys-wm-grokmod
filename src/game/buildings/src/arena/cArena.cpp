@@ -25,6 +25,8 @@
 #include "buildings/cBuilding.h"
 #include "IGame.h"
 #include "sStorage.h"
+#include "cShop.h"
+#include "buildings/cBuildingManager.h"
 #include "jobs/cJobManager.h"
 #include "jobs/sGirlShiftData.h"
 #include "character/sGirl.h"
@@ -56,6 +58,24 @@ double sArena::share(int place) {
 
 void sArena::record_fight(sGirlShiftData& shift, int spectators, int gold) {
     m_Fights.push_back({&shift, spectators, gold});
+}
+
+void sArena::OnShiftPrepared(bool is_night) {
+    if (!buy_beasts()) return;
+    const int missing = num_girls_on_job(JOB_FIGHTBEASTS, is_night) - g_Game->storage().beasts();
+    if (missing <= 0) return;
+    if (const int bought = g_Game->shop().buy_beasts(missing, &m_Finance)) {
+        AddMessage("The arena had too few beasts for its fights and bought " + std::to_string(bought) +
+                   " in the shop for " + std::to_string(bought * cShop::BEAST_PRICE) + " gold.");
+    }
+}
+
+int arena::beasts_needed() {
+    int fights = 0;
+    for (const auto& building : g_Game->buildings().buildings()) {
+        fights += building->num_girls_on_job(JOB_FIGHTBEASTS, false) + building->num_girls_on_job(JOB_FIGHTBEASTS, true);
+    }
+    return fights;
 }
 
 void sArena::OnEndShift(bool is_night) {

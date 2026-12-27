@@ -46,6 +46,9 @@
 #include "RivalGirls.h"
 #include "cScreenRivalGirls.h"
 #include "TownLots.h"
+#include "BuildingLinks.h"
+#include "cShop.h"
+#include "sStorage.h"
 #include "Districts.h"
 #include "Establishment.h"
 #include "cTaxes.h"
@@ -112,6 +115,7 @@ namespace {
         ACT_DEPOSIT, ACT_WITHDRAW, ACT_BORROW, ACT_REPAY, ACT_GIVE_SLAVES, ACT_GIVE_BUILDING, ACT_BRIBE, ACT_STOP_BRIBES,
         ACT_DONATE_50, ACT_DONATE_200, ACT_DONATE_500, ACT_PAPERS,
         ACT_WAR, ACT_BUYOUT, ACT_GUARD_BRIBE, ACT_STOP_GUARD_BRIBE, ACT_EXTORT_HERE,
+        ACT_BUY_BEAST, ACT_BUY_BEASTS,
         ACT_RANSOM, ACT_ACCEPT_TRUCE, ACT_GIFT, ACT_TRIBUTARY, ACT_ALLIANCE, ACT_RIVAL_GIRLS
     };
 
@@ -622,6 +626,13 @@ sTownLotInfo cScreenTown::lot_info(const sTownLot& lot) const
         if (lot.kind == ETownLotKind::BROTHEL && !guests.empty()) {
             info.facts.push_back(sTownFact{"Guests", guests, TEXT_100});
         }
+        // the district changes nothing for the other houses with guests
+        const cBuilding* building = g_Game->buildings().building_on(lot.name);
+        const int slot = slot_of(lot.name);
+        if (building ? links::town_guests(building->type())
+                     : slot >= 0 && links::town_guests(brothel_data[slot].data.type)) {
+            info.facts.push_back(sTownFact{"Guests", "From all the town", TEXT_100});
+        }
     }
     return info;
 }
@@ -692,6 +703,11 @@ sTownLotInfo cScreenTown::building_info(const sTownLot& lot) const
         info.stats.girls = building.num_girls();
         info.stats.rooms = building.num_rooms();
 
+        const std::string gave = links::last_week(building);
+        if (!gave.empty()) {
+            info.notes.push_back({building.type() == BuildingType::BROTHEL ? "With your other buildings"
+                                                                           : "What it gives the others", gave});
+        }
         info.need = building_need(building);
         if (had_danger(building)) info.badges.push_back(ETownBadge::CRITICAL);
         if (profit < 0) info.badges.push_back(ETownBadge::LOSS);
@@ -746,6 +762,11 @@ sTownLotInfo cScreenTown::building_info(const sTownLot& lot) const
                                                  : "none needed", enough ? GAIN : LOSS);
         add_fact("Rooms", std::to_string(data.data.rooms));
         add_fact("Your gold", with_thousands(gold));
+        const auto& outline = links::outline(type);
+        add_fact(outline.High > 0 ? "8 girls earn a week" : "A week", links::earns_text(outline),
+                 outline.High > 0 ? TEXT_100 : WARNING);
+        info.notes.push_back({"What it gives the others", outline.Gives});
+        info.notes.push_back({"Who works there", outline.Needs});
 
         if (!enough) {
             info.lock_text = "Needs " + std::to_string(data.business - businesses) + " more businesses";
@@ -772,7 +793,7 @@ sTownLotInfo cScreenTown::building_info(const sTownLot& lot) const
                     const char* description; };
     static const sPlace places[] = {
             {"shop", "Shop", "b-shop", "shop", "Open the shop",
-             "Buy and sell items, and hand them out to your girls."},
+             "Buy and sell items, and hand them out to your girls. It also has a few beasts for the arena."},
             {"slave_market", "Slave Market", "b-slave-market", "slave_market", "See the slaves",
              "Buy slaves to work in your buildings."},
             {"town_hall", "Mayor's Office", "b-mayor", "town_hall", "Set bribes\u2026",
@@ -944,6 +965,21 @@ sTownLotInfo cScreenTown::building_info(const sTownLot& lot) const
             info.actions.push_back(action(ACT_WALK, place.action, "Enter", SDLK_1, can_walk));
         } else {
             info.actions.push_back(action(ACT_OPEN, place.action, "Enter", SDLK_1));
+            if (lot.name == "shop") {
+                // beasts for the arena, a few a week
+                const int left = g_Game->shop().beasts();
+                const long on_hand = g_Game->gold().ival();
+                add_fact("Beasts for sale", left > 0 ? std::to_string(left) + " this week" : "None left this week",
+                         left > 0 ? TEXT_100 : WARNING);
+                add_fact("Yours", std::to_string(g_Game->storage().beasts()));
+                auto offer = [&](int act, int amount, const char* key, SDL_Keycode code) {
+                    const int cost = amount * cShop::BEAST_PRICE;
+                    info.actions.push_back(action(act, "Buy " + std::to_string(amount) + " for " + std::to_string(cost), key,
+                                                  code, on_hand >= cost));
+                };
+                if (left > 0) offer(ACT_BUY_BEAST, 1, "2", SDLK_2);
+                if (left > 1) offer(ACT_BUY_BEASTS, left, "3", SDLK_3);
+            }
         }
         return info;
     }
@@ -1152,6 +1188,11 @@ void cScreenTown::on_lot_action(const sTownLot& lot, int act)
         }
         case ACT_PAPERS:
             buy_papers();
+            return;
+        case ACT_BUY_BEAST:
+        case ACT_BUY_BEASTS:
+            g_Game->shop().buy_beasts(act == ACT_BUY_BEAST ? 1 : g_Game->shop().beasts());
+            m_Map->Refresh();
             return;
         case ACT_OPEN:
             m_Map->CloseCard();
