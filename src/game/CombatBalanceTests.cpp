@@ -282,17 +282,26 @@ TEST_CASE("Catacombs: a daughter has no fun with what she caught") {
 }
 
 namespace {
-    sInventoryItem weapon(const std::string& name, int cost, SKILLS skill, int amount) {
+    sInventoryItem gear(sInventoryItem::Type type, const std::string& name, int cost, std::vector<sEffect> effects) {
         sInventoryItem item{};
         item.m_Name = name;
-        item.m_Type = sInventoryItem::Weapon;
+        item.m_Type = type;
         item.m_Cost = cost;
-        sEffect effect{};
-        effect.m_Affects = sEffect::Skill;
-        effect.m_EffectID = skill;
-        effect.m_Amount = amount;
-        item.m_Effects.push_back(effect);
+        item.m_Effects = std::move(effects);
         return item;
+    }
+
+    sEffect effect(sEffect::What what, int id, int amount, const std::string& trait = "") {
+        sEffect made{};
+        made.m_Affects = what;
+        made.m_EffectID = id;
+        made.m_Amount = amount;
+        made.m_Trait = trait;
+        return made;
+    }
+
+    sInventoryItem weapon(const std::string& name, int cost, SKILLS skill, int amount) {
+        return gear(sInventoryItem::Weapon, name, cost, {effect(sEffect::Skill, skill, amount)});
     }
 
     std::unique_ptr<sGirl> fighter(int combat, int magic) {
@@ -304,7 +313,8 @@ namespace {
         return girl;
     }
 
-    std::vector<std::string> worn_weapons(const sGirl& girl) {
+    /// The names of all she wears, in the order of the alphabet.
+    std::vector<std::string> worn_gear(const sGirl& girl) {
         std::vector<std::string> names;
         for (const auto& [item, entry] : girl.inventory().all_items()) {
             names.insert(names.end(), entry.equipped, item->m_Name);
@@ -324,9 +334,9 @@ TEST_CASE("Weapons: a girl with three or more goes to a fight with the best two"
         auto girl = fighter(50, 10);
         for (const auto& sword : swords) girl->add_item(&sword, 1);
         cGirls::EquipCombat(*girl);
-        CHECK(worn_weapons(*girl) == std::vector<std::string>{"A good sword", "B sword"});
+        CHECK(worn_gear(*girl) == std::vector<std::string>{"A good sword", "B sword"});
         cGirls::EquipCombat(*girl);    // what she wears already does not count twice
-        CHECK(worn_weapons(*girl) == std::vector<std::string>{"A good sword", "B sword"});
+        CHECK(worn_gear(*girl) == std::vector<std::string>{"A good sword", "B sword"});
     } while (std::next_permutation(swords.begin(), swords.end(),
                                    [](const auto& a, const auto& b) { return a.m_Name < b.m_Name; }));
 }
@@ -339,7 +349,7 @@ TEST_CASE("Weapons: a mage takes her staff along, though her swords are dearer")
     auto girl = fighter(20, 70);
     for (const auto& item : weapons) girl->add_item(&item, 1);
     cGirls::EquipCombat(*girl);
-    const auto worn = worn_weapons(*girl);
+    const auto worn = worn_gear(*girl);
     CHECK(std::find(worn.begin(), worn.end(), "Staff") != worn.end());
     CHECK(Combatant(*girl).get_focus_multiplier() > 1.8);
 }
@@ -352,11 +362,80 @@ TEST_CASE("Weapons: she can hold two of the same, and puts both away after the f
     girl->add_item(&weapons[0], 3);
     girl->add_item(&weapons[1], 2);
     cGirls::EquipCombat(*girl);
-    CHECK(worn_weapons(*girl) == std::vector<std::string>{"Sword", "Sword"});
+    CHECK(worn_gear(*girl) == std::vector<std::string>{"Sword", "Sword"});
     CHECK(girl->combat() == 80);
     cGirls::EquipCombat(*girl);
     CHECK(girl->combat() == 80);
     cGirls::UnequipCombat(*girl);
-    CHECK(worn_weapons(*girl).empty());
+    CHECK(worn_gear(*girl).empty());
     CHECK(girl->combat() == 50);
+}
+
+TEST_CASE("Armor: a mage takes the robe, a warrior the mail, whatever they cost") {
+    test_game::sHeadlessGame game;
+    for (int dearer : {0, 1}) {
+        const std::vector<sInventoryItem> armors = {
+            gear(sInventoryItem::Armor, "Mail", dearer == 0 ? 2000 : 500,
+                 {effect(sEffect::Skill, SKILL_COMBAT, 15), effect(sEffect::Stat, STAT_CONSTITUTION, 10),
+                  effect(sEffect::Skill, SKILL_MAGIC, -40)}),
+            gear(sInventoryItem::Armor, "Robe", dearer == 1 ? 2000 : 500,
+                 {effect(sEffect::Skill, SKILL_MAGIC, 20), effect(sEffect::Skill, SKILL_COMBAT, -20)})};
+        auto warrior = fighter(70, 10), mage = fighter(20, 70);
+        for (auto* girl : {warrior.get(), mage.get()}) {
+            for (const auto& armor : armors) girl->add_item(&armor, 1);
+            cGirls::EquipCombat(*girl);
+        }
+        CHECK(worn_gear(*warrior) == std::vector<std::string>{"Mail"});
+        CHECK(worn_gear(*mage) == std::vector<std::string>{"Robe"});
+    }
+}
+
+TEST_CASE("Armor: helmet, boots and shield are chosen for what they do too, the traits they give among it") {
+    test_game::sHeadlessGame game;
+    const std::vector<sInventoryItem> items = {
+        gear(sInventoryItem::Helmet, "Gilded helmet", 5000, {effect(sEffect::Stat, STAT_CHARISMA, 20)}),
+        gear(sInventoryItem::Helmet, "Iron helmet", 100, {effect(sEffect::Trait, 0, 1, traits::TOUGH)}),
+        gear(sInventoryItem::Combatshoes, "Heavy boots", 5000, {effect(sEffect::Stat, STAT_AGILITY, -30)}),
+        gear(sInventoryItem::Combatshoes, "Light boots", 100, {effect(sEffect::Stat, STAT_AGILITY, 10)}),
+        gear(sInventoryItem::Shield, "Fine shield", 5000, {effect(sEffect::Stat, STAT_BEAUTY, 20)}),
+        gear(sInventoryItem::Shield, "Good shield", 100, {effect(sEffect::Stat, STAT_CONSTITUTION, 20)}),
+        gear(sInventoryItem::Hat, "Hat", 10, {}), gear(sInventoryItem::Shoes, "Shoes", 10, {})};
+    auto girl = fighter(60, 10);
+    for (const auto& item : items) girl->add_item(&item, 1);
+    for (std::size_t i : {6, 7}) girl->equip(&items[i], false);
+    REQUIRE(worn_gear(*girl) == std::vector<std::string>{"Hat", "Shoes"});
+
+    const std::vector<std::string> best = {"Good shield", "Iron helmet", "Light boots"};
+    for (int fight = 0; fight < 2; ++fight) {
+        cGirls::EquipCombat(*girl);
+        CHECK(worn_gear(*girl) == best);
+        CHECK(girl->has_active_trait(traits::TOUGH));
+        CHECK(girl->agility() == 60);
+        CHECK(girl->constitution() == 70);
+    }
+    // weighing the helmet does not leave her with its trait
+    cGirls::UnequipCombat(*girl);
+    CHECK_FALSE(girl->has_active_trait(traits::TOUGH));
+    CHECK(worn_gear(*girl) == std::vector<std::string>{"Hat", "Shoes"});
+    CHECK(girl->agility() == 50);
+}
+
+TEST_CASE("Armor: she wears the only one she has, unless it would kill her") {
+    test_game::sHeadlessGame game;
+    const std::vector<sInventoryItem> items = {
+        gear(sInventoryItem::Armor, "Clumsy armor", 100, {effect(sEffect::Stat, STAT_AGILITY, -30)}),
+        gear(sInventoryItem::Armor, "Cursed armor", 3000,
+             {effect(sEffect::Skill, SKILL_COMBAT, 100), effect(sEffect::Stat, STAT_HEALTH, -40)})};
+    auto girl = fighter(50, 10);
+    girl->add_item(&items[0], 1);
+    cGirls::EquipCombat(*girl);
+    CHECK(worn_gear(*girl) == std::vector<std::string>{"Clumsy armor"});
+    girl->add_item(&items[1], 1);
+    cGirls::EquipCombat(*girl);
+    CHECK(worn_gear(*girl) == std::vector<std::string>{"Cursed armor"});
+    cGirls::UnequipCombat(*girl);
+    girl->set_stat(STAT_HEALTH, 35);
+    cGirls::EquipCombat(*girl);
+    CHECK(worn_gear(*girl) == std::vector<std::string>{"Clumsy armor"});
+    CHECK_FALSE(girl->is_dead());
 }

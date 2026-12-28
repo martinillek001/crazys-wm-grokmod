@@ -54,7 +54,7 @@
 #include "character/pregnancy.h"
 #include "character/cGirlPool.h"
 #include "cGirlGangFight.h"
-#include "combat/weapon_choice.h"
+#include "combat/gear_choice.h"
 
 namespace settings {
     extern const char* MONEY_SELL_ITEM;
@@ -1299,53 +1299,18 @@ void cGirls::EquipCombat(sGirl& girl)
     if (girl.has_active_trait(traits::RETARDED)) refusal += 30;    // if she's retarded, she might refuse or forget
     if (g_Dice.percent(refusal)) return;
     
-    const sInventoryItem* Armor = nullptr, *Helm=nullptr, *Shield=nullptr, *Boot=nullptr;
-    for(auto& entry : girl.inventory().all_items()) {
-        auto item = entry.first;
-        if (item->m_Type == sInventoryItem::Weapon)
-        {
-            while (girl.unequip(item)) {}    // she may hold two of the same
+    auto take_off = [&](std::initializer_list<sInventoryItem::Type> types) {
+        for (const auto& entry : girl.inventory().all_items()) {
+            if (!is_in(entry.first->m_Type, types)) continue;
+            while (girl.unequip(entry.first)) {}    // she may hold two of the same
         }
-        if (item->m_Type == sInventoryItem::Armor)
-        {
-            girl.unequip(item);
-            if (!Armor || item->m_Cost > Armor->m_Cost) Armor = item;
-        }
-        if (item->m_Type == sInventoryItem::Helmet)
-        {
-            girl.unequip(item);
-            if (!Helm || item->m_Cost > Helm->m_Cost) Helm = item;
-        }
-        if (item->m_Type == sInventoryItem::Combatshoes)
-        {
-            girl.unequip(item);
-            if (!Boot || item->m_Cost > Boot->m_Cost) Boot = item;
-
-        }
-        if (item->m_Type == sInventoryItem::Shield)
-        {
-            girl.unequip(item);
-            if (!Shield || item->m_Cost > Shield->m_Cost) Shield = item;
-
-        }
-    }
-    
-    // unequip hats and shoes if boots and helms were found
-    if (Helm || Boot)
-    {
-        for(auto& entry : girl.inventory().all_items()) {
-            auto item = entry.first;
-            if (Helm && item->m_Type == sInventoryItem::Hat)                    girl.unequip(item);
-            if (Boot && item->m_Type == sInventoryItem::Shoes)                    girl.unequip(item);
-        }
-    }
-
-    if (Armor)        girl.equip(Armor, false);
-    if (Helm)        girl.equip(Helm, false);
-    if (Boot)        girl.equip(Boot, false);
-    if (Shield)        girl.equip(Shield, false);
-    // last, because her armor changes her skills too
-    for (const auto* weapon : best_weapons(girl)) girl.equip(weapon, false);
+    };
+    take_off({sInventoryItem::Weapon, sInventoryItem::Armor, sInventoryItem::Helmet, sInventoryItem::Combatshoes,
+              sInventoryItem::Shield});
+    // a hat and shoes make room for a helmet and boots
+    if (girl.inventory().get_num_of_type(sInventoryItem::Helmet) > 0) take_off({sInventoryItem::Hat});
+    if (girl.inventory().get_num_of_type(sInventoryItem::Combatshoes) > 0) take_off({sInventoryItem::Shoes});
+    for (const auto* item : best_gear(girl)) girl.equip(item, false);
 }
 
 void cGirls::UnequipCombat(sGirl& girl)

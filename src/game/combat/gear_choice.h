@@ -13,16 +13,16 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-#ifndef WM_WEAPON_CHOICE_H
-#define WM_WEAPON_CHOICE_H
+#ifndef WM_GEAR_CHOICE_H
+#define WM_GEAR_CHOICE_H
 
 #include <vector>
 
 class ICharacter;
 struct sInventoryItem;
 
-/// The weapons she fights best with, two at the most: for what they do to her blows and spells, and to her skills. Ask when
-/// she wears no weapon, or the skills it gives count twice.
-std::vector<const sInventoryItem*> best_weapons(const ICharacter& her);
+/// Of all she owns, the armor, helmet, boots, shield and weapons she fights best with: for what they do to her blows and
+/// spells, her skills and her traits. Ask when she wears nothing of the kind, or it counts twice.
+std::vector<const sInventoryItem*> best_gear(ICharacter& her);
 
-#endif // WM_WEAPON_CHOICE_H
+#endif // WM_GEAR_CHOICE_H
