@@ -75,7 +75,7 @@ void cScreenBuildingSetup::setup_callbacks()
     }
 
     SetCheckBoxCallback(m_AutoBuyPotionToggle_id, [this](bool on) {
-        active_building().m_KeepPotionsStocked = on;
+        active_building().m_AntiPreg.AutoBuy = on;
     });
 
     // stage 2c: only casinos let their players play on credit
@@ -152,17 +152,15 @@ void cScreenBuildingSetup::init(bool back)
 {;
     Focused();
 
-    int antipregnum = 0, antipregused = 0, advert = 0;
+    int advert = 0;
     std::string brothel;
     cBuilding& building = active_building();
     brothel = building.name();
 
-    antipregnum = building.GetNumPotions();
-    antipregused = building.m_AntiPregUsed;
     advert = building.m_AdvertisingBudget / 50;
 
     // setup check boxes
-    SetCheckBox(m_AutoBuyPotionToggle_id, building.GetPotionRestock());
+    SetCheckBox(m_AutoBuyPotionToggle_id, building.m_AntiPreg.AutoBuy);
     SetCheckBox(m_AutoRestGirlsToggle_id, building.auto_rest_girls());
     SetCheckBox(m_PlayOnCreditToggle_id, building.play_on_credit());
     HideWidget(m_PlayOnCreditToggle_id, building.type() != BuildingType::CASINO);
@@ -202,8 +200,7 @@ void cScreenBuildingSetup::init(bool back)
     DisableWidget(m_AdvertisingSlider_id, !establishment::can_advertise(building));
     update_advertising_text();
 
-    if (antipregused < 0) antipregused = 0;
-    ss.str("");    ss << "In stock: " << antipregnum << "\nUsed last week: " << antipregused;
+    ss.str("");    ss << "In stock: " << building.m_AntiPreg.Potions << "\nUsed last week: " << building.m_AntiPreg.Used;
     EditTextItem(ss.str(), m_AvailablePotions_id);
 
     update_rooms_widgets();
@@ -529,36 +526,9 @@ void cScreenBuildingSetup::buy_equipment(unsigned equipment)
     init(false);
 }
 
-void cScreenBuildingSetup::buy_potions(int buypotions)
+void cScreenBuildingSetup::buy_potions(int amount)
 {
-    int buynum = buypotions;
-    int buysum = buynum;
-    int antipregnum = 0;
-    if (!g_Game->gold().afford(g_Game->tariff().anti_preg_price(buynum))) {
-        push_notice("Not enough gold\n" + std::to_string(buynum) + " potions cost " +
-                    std::to_string(g_Game->tariff().anti_preg_price(buynum)) + " gold.", COLOR_WARNING);
-    }
-    else
-    {
-        int MaxSupplies = g_Game->MaxSupplies();
-
-        auto& building = active_building();
-        antipregnum = building.m_AntiPregPotions;
-        if (antipregnum + buynum > MaxSupplies) buysum = std::max(0, MaxSupplies - antipregnum);
-        building.m_AntiPregPotions += buysum;
-
-        if (buysum < buynum)
-        {
-            ss.str(""); ss << "You can only store up to " << MaxSupplies << " potions.";
-            if (buysum > 0)
-            {
-                ss << "\nYou buy " << buysum << " to fill the stock.";
-                g_Game->gold().item_cost(g_Game->tariff().anti_preg_price(buysum));
-            }
-            push_message(ss.str(), 0);
-        }
-        else g_Game->gold().item_cost(g_Game->tariff().anti_preg_price(buynum));
-    }
+    buy_anti_preg_potions(active_building().m_AntiPreg, amount);
     init(false);
 }
 

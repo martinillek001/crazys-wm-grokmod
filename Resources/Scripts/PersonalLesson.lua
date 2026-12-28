@@ -12,7 +12,8 @@ function PersonalLesson(girl)
     local lessons = girl:lesson_skills()
     local options = {}
     for i, lesson in ipairs(lessons) do
-        options[i] = lesson.text
+        local risky = lesson.skill == wm.SKILLS.NORMALSEX or lesson.skill == wm.SKILLS.GROUP
+        options[i] = risky and PregnancyRisk(girl, lesson.text) or lesson.text
     end
     table.insert(options, "Go Back")
     local choice = ChoiceBox("What do you teach ${firstname}? The lesson costs one more interaction.", table.unpack(options))

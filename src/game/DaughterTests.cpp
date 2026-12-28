@@ -51,6 +51,10 @@ namespace {
         return count;
     }
 
+    /// The template of a daughter is random. A girl of an ageless race (an Asari, say) stays 100, which the game shows as
+    /// an unknown age, see sGirl::set_stat.
+    bool just_of_age(const sGirl& girl) { return girl.age() == 18 || girl.age() == 100; }
+
     sGirl& newest_dungeon_girl() {
         auto& girls = g_Game->dungeon().girls();
         REQUIRE(!girls.empty());
@@ -73,7 +77,7 @@ TEST_CASE("daughter of a free girl and the player") {
 
     auto& daughter = newest_dungeon_girl();
     CHECK(is_your_daughter(daughter));
-    CHECK(daughter.age() == 18);
+    CHECK(just_of_age(daughter));
     CHECK(daughter.health() == 100);
     CHECK(daughter.level() == 0);
     CHECK(daughter.Surname() == "Playersurname");
@@ -116,7 +120,7 @@ TEST_CASE("daughter of a customer is not your daughter") {
 
     auto& daughter = newest_dungeon_girl();
     CHECK(!is_your_daughter(daughter));
-    CHECK(daughter.age() == 18);
+    CHECK(just_of_age(daughter));
 }
 
 TEST_CASE("daughter of a girl that is not controlled by the player can be found again") {
@@ -133,7 +137,7 @@ TEST_CASE("daughter of a girl that is not controlled by the player can be found 
     REQUIRE(pool_size() == pool_before + 1);
     sGirl* daughter = g_Game->girl_pool().GetGirl(pool_before);
     REQUIRE(daughter);
-    CHECK(daughter->age() == 18);
+    CHECK(just_of_age(*daughter));
     // only unique girls are ever selected from the pool (and returned to it); otherwise she is lost
     CHECK(daughter->IsUnique());
     CHECK(mom->GetEvents().IsEmpty());

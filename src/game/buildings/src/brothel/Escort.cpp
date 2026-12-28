@@ -21,6 +21,7 @@
 #include <character/predicates.h>
 #include "character/sGirl.h"
 #include "cGirls.h"
+#include "jobs/EventActs.h"
 #include "buildings/src/casino/cCasino.h"
 
 namespace {
@@ -324,6 +325,7 @@ void cEscortJob::JobProcessing(sGirl& girl, cGirlShift& shift) const {
                         fame += skill_to_mod(girl.group());
                         shift.set_image(EImagePresets::ORGY);
                         girl.group(2);
+                        event_acts::risk_pregnancy(shift, 2);       // the client and his boss
                         girl.lust_release_regular();
                     }
                     shift.add_line("regular.group.after-sex");
@@ -546,6 +548,7 @@ sImagePreset cEscortJob::handle_sex(const std::string& prefix, int& fame, cGirlS
         shift.add_text(prefix + ".normal-sex.outro");
         fame += skill_to_mod(girl.normalsex());
         girl.normalsex(2);
+        event_acts::risk_pregnancy(shift);
         girl.lust_release_regular();
         return EImageBaseType::VAGINAL;
     break;

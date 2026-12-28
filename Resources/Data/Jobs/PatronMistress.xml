@@ -5,7 +5,7 @@
         evenings a week with him, and sees no other guests. Only a patron's offer gives this job.
     </Description>
 
-    <Config DefaultImage="Formal">
+    <Config DefaultImage="Formal" PregnancyRisk="often">
         <Enjoyment BaseEnjoyment="0" PrimaryAction="Social" SecondaryAction="Performing"/>
         <!-- company is the least he asks; the other evenings ask her again (patrons::evening_level) -->
         <Willingness Level="1"/>

@@ -7,6 +7,7 @@
 #define WM_HEADLESSTESTGAME_H
 
 #include <algorithm>
+#include <functional>
 #include <memory>
 #include <string>
 #include <utility>
@@ -81,6 +82,41 @@ namespace test_game {
     private:
         cBuilding* casino_ = nullptr;
     };
+
+    /// Answers each choice box with the first option that begins with one of these, and notes what was asked.
+    class cAnswers {
+    public:
+        explicit cAnswers(std::vector<std::string> starts) {
+            m_Previous = scripting::set_headless_chooser(
+                    [this, starts = std::move(starts)](const std::string& question, const std::vector<std::string>& options) {
+                questions.push_back(question);
+                offered.insert(offered.end(), options.begin(), options.end());
+                std::vector<std::string> wanted = starts;
+                if (const std::string start = first ? first(options) : ""; !start.empty()) wanted.insert(wanted.begin(), start);
+                for (const auto& start : wanted) {
+                    for (std::size_t i = 0; i < options.size(); ++i) if (options[i].rfind(start, 0) == 0) return (int)i;
+                }
+                return 0;
+            });
+        }
+        ~cAnswers() { scripting::set_headless_chooser(m_Previous); }
+        cAnswers(const cAnswers&) = delete;
+        cAnswers& operator=(const cAnswers&) = delete;
+        bool offers(const std::string& start) const {
+            return std::any_of(offered.begin(), offered.end(), [&](const std::string& o) { return o.rfind(start, 0) == 0; });
+        }
+        std::vector<std::string> questions;
+        std::vector<std::string> offered;
+        std::function<std::string(const std::vector<std::string>&)> first;      ///< what to look for before the others
+    private:
+        scripting::HeadlessChooser m_Previous;
+    };
+
+    /// Talks to her and answers the scripts.
+    inline void talk(sGirl& girl) {
+        g_Game->TalkToGirl(girl);
+        scripting::answer_headless_dialogs();
+    }
 }
 
 #endif //WM_HEADLESSTESTGAME_H

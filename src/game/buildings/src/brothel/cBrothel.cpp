@@ -302,11 +302,11 @@ void sBrothel::OnEndWeek() {
 
     // `J` include antipreg potions in summary
     ss.str("");
-    if (m_AntiPregPotions > 0 || m_AntiPregUsed > 0)
+    if (m_AntiPreg.Potions > 0 || m_AntiPreg.Used > 0)
     {
-        int num = m_AntiPregPotions;
-        int used = m_AntiPregUsed;
-        bool stocked = m_KeepPotionsStocked;
+        int num = m_AntiPreg.Potions;
+        int used = m_AntiPreg.Used;
+        bool stocked = m_AntiPreg.AutoBuy;
         bool matron = num_girls_on_job(m_MatronJob, false) >= 1;
         bool skip = false;    // to allow easy skipping of unneeded lines
 
@@ -348,8 +348,8 @@ void sBrothel::OnEndWeek() {
                 // the bigger stock is bought like any other
                 const int price = g_Game->tariff().anti_preg_price(newnum - num);
                 g_Game->gold().consumable_cost(price, true);
-                AddAntiPreg(newnum - num);
-                ss << "\n \nThe Matron of this brothel has increased the quantity of Anti-Pregnancy potions for further orders to " << m_AntiPregPotions << ", for " << price << " gold.";
+                m_AntiPreg.add(newnum - num);
+                ss << "\n \nThe Matron of this brothel has increased the quantity of Anti-Pregnancy potions for further orders to " << m_AntiPreg.Potions << ", for " << price << " gold.";
             }
         }
         AddMessage(ss.str());

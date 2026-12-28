@@ -119,7 +119,7 @@ function HandleLesBDSM(girl, other_name)
                     Dialog("You've barely started pumping away when you feel her contract around your length. She must've really needed it. " ..
                             "You take this as encouragement and speed up your pounding. You make her cum one more time, then you feel yourself about to explode ...")
                     SheJustCame(girl, 10)
-                    local inside = ChoiceBox("Where?", "In Her", "On Her")
+                    local inside = ChoiceBox("Where?", PregnancyRisk(girl, "In Her"), "On Her")
                     if inside == 0 then
                         Dialog("With a few more deep thrusts, you spurt your load into her.")
                         PlayerFucksGirlUpdate(girl)

@@ -54,6 +54,9 @@ namespace event_acts {
     /// Whether she can do the act at all (a virgin has no sex in an event).
     bool possible(const sGirl& girl, const sAct& act);
 
+    /// She has sex with a customer, or with several at once: she can get pregnant, unless she uses anti-preg.
+    void risk_pregnancy(cGirlShift& shift, int partners = 1);
+
     /// She does the act in this shift.
     void perform(cGirlShift& shift, const sAct& act);
 }

@@ -13,6 +13,7 @@ No third-party model, texture, brush, photograph or HDR sky is in any of these.
 | The pictures behind the main menu, loading and the windows | `main_menu*.jpg`, `menu_soft*.jpg` and `background.jpg` in `Resources/Themes/Default/Backdrops` | Rendered in Blender from the same models |
 | The medallions of the map | `Resources/Themes/Default/Kit/medallion_*.png` | Drawn as SVG, rendered with Chromium |
 | The icons of the temple, school, workshop, casino, theatre and prison | `b-temple`, `b-school`, `b-workshop`, `b-centre`, `b-studio` and `b-prison` in `Resources/Themes/Default/KitIcons` | Drawn as SVG, rendered with Chromium |
+| The icon for a job that can make a girl pregnant | `pregnancy` in `Resources/Themes/Default/KitIcons` | Drawn as SVG, rendered with Chromium |
 
 The models were built with the help of AI tools: the scripts that make them were written with AI assistants, and the
 buildings follow concept pictures that were generated with an AI image model in ChatGPT. The concept pictures are not

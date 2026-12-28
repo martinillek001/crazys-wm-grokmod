@@ -28,8 +28,8 @@ end
 
 function DungeonInteractChoice(girl)
     wm.UpdateImage(wm.IMG.JAIL)
-    local choice = ChoiceBox("What would you like to do with her?", "Torture", "Chat", "Scold", "Ask", "Force",
-            "Change how she is kept")
+    local choice = ChoiceBox("What would you like to do with her?", PregnancyRisk(girl, "Torture", true), "Chat", "Scold",
+            "Ask", "Force", "Change how she is kept")
     if choice == 0 then
         girl:torture()
         wm.UpdateImage(wm.IMG.TORTURE)
@@ -49,9 +49,9 @@ function DungeonInteractChoice(girl)
             have_sex = "To make love"
         end
 
-        choice = ChoiceBox("", have_sex, "To have sex with another girl", "To have sex with a beast",
-                "To be in a bondage session", "For a blowjob", "For some anal sex",
-                "To join in with a group session", "Go Back")
+        choice = ChoiceBox("", PregnancyRisk(girl, have_sex), "To have sex with another girl", "To have sex with a beast",
+                PregnancyRisk(girl, "To be in a bondage session"), "For a blowjob", "For some anal sex",
+                PregnancyRisk(girl, "To join in with a group session"), "Go Back")
         if choice == 0 then
             if girl:pclove() > 90 then
                 girl:happiness(5)
@@ -160,7 +160,8 @@ function DungeonInteractChoice(girl)
             return DungeonInteractChoice(girl)      -- tail call
         end
     elseif choice == 4 then -- FORCE
-        choice = ChoiceBox("", "To have sex with you", "To have sex with another girl", "To have sex with a beast",
+        choice = ChoiceBox("", PregnancyRisk(girl, "To have sex with you"), "To have sex with another girl",
+                "To have sex with a beast",
                 "To be in a bondage session", "For a blowjob", "For some anal sex",
                 "To join in with a group session", "Go Back")
         if choice == 0 then
@@ -234,7 +235,8 @@ function BrothelInteractChoice(girl)
     -- your evening (PrivateChambers.lua) and your own lesson (PersonalLesson.lua); your daughter gets neither
     if not girl:is_your_daughter() then
         local why_not = girl:evening_refusal()
-        option("Invite ${firstname} for an evening" .. (why_not == "" and "" or " (" .. why_not .. ")"), InviteGirl)
+        option(why_not == "" and PregnancyRisk(girl, "Invite ${firstname} for an evening", true) or
+               "Invite ${firstname} for an evening (" .. why_not .. ")", InviteGirl)
         why_not = girl:lesson_refusal()
         option("Train ${firstname}" .. (why_not == "" and "" or " (" .. why_not .. ")"),
                function() return girl:trigger("girl:training") end)
@@ -291,7 +293,7 @@ end
 function Refuse(girl)
     wm.UpdateImage(wm.IMG.REFUSE)
     local choice = ChoiceBox("", "Allow Her to Refuse.", "Scold Her", "Spank Her", "Take Her Clothing.",
-        "Force Sex")
+        PregnancyRisk(girl, "Force Sex"))
     if choice == 0 then
         Dialog("You say nothing and go about your other business.")
         if girl:has_trait(wm.TRAITS.RECENTLY_SCOLDED) then

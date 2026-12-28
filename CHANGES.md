@@ -1,4 +1,24 @@
 # After Velvet Crown 1.5 alpha
+## Contraception: the player's choice everywhere, and a warning
+Every building lets you buy anti-pregnancy potions in its setup. Only the dungeon had none, so nothing could protect a prisoner.
+* **The dungeon has potions of its own**: "Buy 10" and "Auto Buy" on its screen, with the same prices and rules as in a
+  building. A prisoner uses them if "Use Anti-Preg" is on in her details. In older saves the stock is empty.
+* **An escort can get pregnant** by sex with her client, or with him and his boss. The potions of the casino protect her.
+  Before, it never happened.
+* **So can group sex in the bedroom**: with another girl or one of your men if it comes to that, and always a chance with
+  "Everyone!". The same goes for sex during the inspection in your office.
+* **The list of jobs marks what can make her pregnant** with a small pram: orange if the work is sex (whore, mistress of a
+  patron), grey if only some shifts come to it (escort, masseuse, stripper and barmaid of the brothel, nurse, security). The
+  details on the right say why: there are no potions here, or she does not use them. A girl who is protected, pregnant or
+  barren has no mark.
+* **The talk says so too**: "(pregnancy risk)" or "(small pregnancy risk)" behind the option, in the bedroom, the dungeon,
+  an evening, a lesson, a punishment, the office and the offer to become your favourite.
+* What you cannot choose stays as it was: free time, meetings in town and attacks have no such note.
+
+### Repairs on the way
+* An event of a job with several customers counted the chance of a pregnancy as if there were only one.
+* The matron who raises the stock of potions could lower it to 700, if your supply sheds hold more.
+
 ## Your house, fourth stage: the residence
 In the setup of your house you can rebuild it into a residence, for 25 000 gold once and 300 gold a week from then on. The
 rules are in `Residence.h`. There is no way back.

@@ -1,10 +1,10 @@
 function SelectActionChoice(girl)
     if girl:pclove() > 90 then
         return ChoiceBox("What do you want to do?",
-                "Make Love",
+                PregnancyRisk(girl, "Make Love"),
                 "Watch her have sex with another girl",
                 "Watch her have sex with your pet sex beast",
-                "Play your favorite bondage roleplay",
+                PregnancyRisk(girl, "Play your favorite bondage roleplay"),
                 "Ask her to lick your love shaft",
                 "Worship her cute little ass hole",
                 "Watch her masturbate for you",
@@ -15,10 +15,10 @@ function SelectActionChoice(girl)
                 "Go Back")
     else
         return ChoiceBox("What do you want to do?",
-                "Have Sex",
+                PregnancyRisk(girl, "Have Sex"),
                 "Ask her to have sex with another girl",
                 "Ask her to have sex with a beast",
-                "Ask her to be in a bondage session",
+                PregnancyRisk(girl, "Ask her to be in a bondage session"),
                 "Ask for a blowjob",
                 "Have anal sex",
                 "Ask her to masturbate while you watch",
@@ -60,9 +60,9 @@ function VisitBedroom(girl)
         return girl:trigger("girl:bedroom:mast")
     elseif choice == 7 then
         choice = ChoiceBox("Who shall join you?",
-                    "Another girl",
-                    "One of your goons",
-                    "Everyone!",
+                    PregnancyRisk(girl, "Another girl"),
+                    PregnancyRisk(girl, "One of your goons", true),
+                    PregnancyRisk(girl, "Everyone!"),
                     "Go Back")
         if choice == 0 then
             return girl:trigger("girl:bedroom:ffm")
@@ -102,7 +102,8 @@ function NormalSex(girl)
     else
         wm.UpdateImage(wm.IMG.REFUSE)
         Dialog("She refuses to have sex; mumbling some half hearted excuse.")
-        local choice = ChoiceBox("", "Address her refusal.", "Tie her up and get on with it.")
+        local choice = ChoiceBox("", "Address her refusal.",
+                PregnancyRisk(girl, "Tie her up and get on with it."))
         if choice == 0 then
             return girl:trigger("girl:refuse")
         else

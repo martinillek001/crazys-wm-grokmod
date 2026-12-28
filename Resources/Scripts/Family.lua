@@ -42,7 +42,7 @@ function MakeFavourite(girl)
     if before ~= "" then
         text = text .. " It is " .. before .. "'s room now, and to lose it will hurt her."
     end
-    if ChoiceBox(text, "Give ${firstname} the best room", "Not now") ~= 0 then
+    if ChoiceBox(text, PregnancyRisk(girl, "Give ${firstname} the best room"), "Not now") ~= 0 then
         return YouAndHer(girl)
     end
     girl:make_favourite()

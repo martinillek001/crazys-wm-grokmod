@@ -22,6 +22,8 @@
 #include "interface/cTheme.h"
 #include "interface/cWindowManager.h"
 #include "screens/cScreenDungeon.h"
+#include "cTariff.h"
+#include "cGold.h"
 #include "screens/cScreenSlaveMarket.h"
 #include "screens/cHud.h"
 #include "widgets/cButton.h"
@@ -45,7 +47,7 @@ namespace {
 
     /// A game with a brothel, a clinic and the house, girls at the slave market, and the real slave market and dungeon.
     struct sMarketUi {
-        sMarketUi() {
+        explicit sMarketUi(int width = 1920, int height = 1080) : width(width), height(height) {
             previous = std::move(g_Game);
             g_Game = IGame::CreateGame();
             sink = std::make_shared<sSilentSink>();
@@ -67,7 +69,7 @@ namespace {
 
             SDL_setenv("SDL_VIDEODRIVER", "dummy", 1);
             SDL_setenv("SDL_AUDIODRIVER", "dummy", 1);
-            if (!gfx.InitGraphics("test", 1920, 1080, false)) return;
+            if (!gfx.InitGraphics("test", width, height, false)) return;
             auto theme = std::make_unique<cTheme>();
             theme->load("Default");
             gfx.SetTheme(*theme);
@@ -121,6 +123,11 @@ namespace {
             window_manager().OnMouseClick(x, y, true);
             window_manager().OnMouseClick(x, y, false);
         }
+        void press(SDL_Keycode key) {
+            SDL_Keysym sym{SDL_GetScancodeFromKey(key), key, KMOD_NONE, 0};
+            window_manager().OnKeyEvent(sym, true);
+            window_manager().OnKeyEvent(sym, false);
+        }
         void save(const std::string& name) {
             const char* folder = std::getenv("WM_UI_SHOTS");
             window_manager().UpdateCurrent();
@@ -139,12 +146,14 @@ namespace {
                     SDL_RenderFillRect(renderer, &r);
                 }
             }
-            SDL_Surface* shot = SDL_CreateRGBSurfaceWithFormat(0, 1920, 1080, 32, SDL_PIXELFORMAT_ARGB8888);
+            SDL_Surface* shot = SDL_CreateRGBSurfaceWithFormat(0, width, height, 32, SDL_PIXELFORMAT_ARGB8888);
             SDL_RenderReadPixels(renderer, nullptr, SDL_PIXELFORMAT_ARGB8888, shot->pixels, shot->pitch);
             SDL_SaveBMP(shot, (std::string(folder) + "/" + name + ".bmp").c_str());
             SDL_FreeSurface(shot);
         }
 
+        int width;
+        int height;
         CGraphics gfx;
         bool ok = false;
         std::unique_ptr<IGame> previous;
@@ -271,6 +280,59 @@ TEST_CASE("the dungeon releases girls to the building chosen in its row") {
     CHECK(ui.clinic->num_girls() == 1);
     // the clinic stays chosen
     CHECK(dungeon->release_target() == ui.clinic);
+}
+
+TEST_CASE("the player buys anti-preg potions for the dungeon") {
+    for (auto [width, height] : {std::pair{1920, 1080}, std::pair{1024, 768}}) {
+        CAPTURE(width);
+        sMarketUi ui(width, height);
+        if (!ui.ok) return;
+        auto prisoner = std::make_shared<sGirl>(false);
+        prisoner->SetName("Sable", "", "Night");
+        prisoner->set_stat(STAT_HEALTH, 100);
+        g_Game->dungeon().AddGirl(prisoner, DUNGEON_NEWSLAVE);
+        window_manager().push("Dungeon");
+        window_manager().UpdateCurrent();
+        cScreenDungeon* dungeon = ui.dungeon;
+        auto& potions = g_Game->dungeon().m_AntiPreg;
+        dungeon->SetSelectedItemInList(dungeon->list_id(), 0, true);
+        auto text = [&]() { return dungeon->GetWidget(dungeon->potions_text_id())->GetTooltipTitle(); };
+        CHECK(text() == "Anti-pregnancy potions");
+        CHECK_FALSE(dungeon->IsCheckboxOn(dungeon->auto_buy_toggle()));
+
+        const int gold = g_Game->gold().ival();
+        ui.click(ui.button(dungeon, dungeon->buy_potions_button()));
+        CHECK(potions.Potions == 10);
+        CHECK(gold - g_Game->gold().ival() == g_Game->tariff().anti_preg_price(10));
+        // the prisoner stays selected
+        CHECK(dungeon->GetSelectedItemFromList(dungeon->list_id()) == 0);
+        ui.click(dungeon->GetWidget(dungeon->auto_buy_toggle()));
+        CHECK(potions.AutoBuy);
+        ui.save("dungeon_potions_" + std::to_string(width));
+        ui.click(dungeon->GetWidget(dungeon->auto_buy_toggle()));
+        CHECK_FALSE(potions.AutoBuy);
+
+        // the talk marks what can make her pregnant, if there are no potions for her
+        potions.Potions = 0;
+        dungeon->init(true);
+        ui.click(ui.button(dungeon, dungeon->interact_button()));
+        window_manager().UpdateCurrent();
+        ui.save("dungeon_talk_" + std::to_string(width));
+        for (int i = 0; i < 4; ++i) ui.press(SDLK_DOWN);            // "Ask"
+        ui.press(SDLK_RETURN);
+        window_manager().UpdateCurrent();
+        window_manager().UpdateCurrent();
+        ui.save("dungeon_ask_" + std::to_string(width));
+
+        // nothing on the screen covers the new row
+        for (int id : {dungeon->buy_potions_button(), dungeon->potions_text_id(), dungeon->auto_buy_toggle()}) {
+            const cUIWidget* mine = dungeon->GetWidget(id);
+            for (int other : {dungeon->buy_potions_button(), dungeon->potions_text_id(), dungeon->auto_buy_toggle(),
+                              dungeon->interact_button(), dungeon->interact_text_id(), dungeon->feed_button()}) {
+                if (other != id) CHECK_FALSE(overlaps(mine, dungeon->GetWidget(other)));
+            }
+        }
+    }
 }
 
 TEST_CASE("the dungeon shows what each prisoner is for the law, and what branding a free girl costs") {

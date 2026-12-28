@@ -73,18 +73,21 @@ namespace {
     }
 }
 
+void risk_pregnancy(cGirlShift& shift, int partners) {
+    sGirl& girl = shift.girl();
+    sCustomer customer = g_Game->GetCustomer(shift.building());
+    customer.m_Amount = partners;
+    if (!girl.calc_group_pregnancy(customer, 1.0)) {
+        g_Game->push_message(girl.FullName() + " has gotten pregnant.", 0);
+    }
+}
+
 void perform(cGirlShift& shift, const sAct& act) {
     sGirl& girl = shift.girl();
     if (act.Skill >= 0) girl.upd_skill(act.Skill, 1);
     shift.set_image(image_of(act));
     if (act.Release) girl.lust_release_regular();
     if (act.Customer) girl.m_NumCusts++;
-    if (act.Pregnancy) {
-        sCustomer customer = g_Game->GetCustomer(shift.building());
-        customer.m_Amount = std::string(act.Name) == "group" ? 3 : 1;
-        if (!girl.calc_pregnancy(customer, 1.0)) {
-            g_Game->push_message(girl.FullName() + " has gotten pregnant.", 0);
-        }
-    }
+    if (act.Pregnancy) risk_pregnancy(shift, act.Skill == SKILL_GROUP ? 3 : 1);
 }
 }

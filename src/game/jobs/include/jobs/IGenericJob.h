@@ -47,6 +47,13 @@ enum EJobPhase {
 
 EJobPhase get_phase_id(const std::string& name);
 
+/// How likely a job is to make a girl pregnant who does not use anti-preg.
+enum class EPregnancyRisk {
+    NONE,
+    SELDOM,     ///< only some shifts come to it
+    OFTEN       ///< the work itself is sex
+};
+
 struct sJobInfo {
     JOBS        JobId;
     std::string Name;
@@ -58,6 +65,7 @@ struct sJobInfo {
     bool FreeOnly = false;
     bool Singleton = false;
     bool IsFightingJob = false;
+    EPregnancyRisk PregnancyRisk = EPregnancyRisk::NONE;    ///< the job list warns about it
     EJobPhase Phases = EJobPhase::MAIN;
 
     int BaseWages = 0;

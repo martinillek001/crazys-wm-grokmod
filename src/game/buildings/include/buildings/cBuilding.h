@@ -42,6 +42,7 @@
 #include "jobs/IGenericJob.h"
 #include "IBuilding.h"
 #include "Establishment.h"
+#include "AntiPregStock.h"
 
 struct sWorkJobResult;
 class IBuildingShift;
@@ -112,18 +113,7 @@ public:
     // private:
 
     // potions
-    int  GetNumPotions()                    { return m_AntiPregPotions; }
-    void KeepPotionsStocked(bool stocked)    { m_KeepPotionsStocked = stocked; }
-    bool GetPotionRestock()                    { return m_KeepPotionsStocked; }
-    void AddAntiPreg(int amount);
-
-    int     m_AntiPregPotions    = 0;          // `J` added so all buildings save their own number of potions
-    int     m_AntiPregUsed       = 0;          // `J` number of potions used last turn
-    bool m_KeepPotionsStocked = false;        // `J` and if they get restocked
-
-    /// returns true if an anti-preg potion is available and subtracts that potion from the stock.
-    /// also handles auto-buy if no potion is in stock.
-    bool provide_anti_preg();
+    sAntiPregStock m_AntiPreg;          // `J` all buildings have their own potions
 
     /// "Auto Rest Girls": if on, girls whose tiredness reaches `auto_rest_start()` (default 75%) get free time
     /// until it drops to `auto_rest_end()` (default 50%), then they go back to their old day and night jobs.

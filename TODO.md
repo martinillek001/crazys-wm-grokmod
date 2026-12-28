@@ -113,9 +113,17 @@ anger management and the power of the rivals' gangs). "Checked" means that the c
 is as the analysis saw it. Nobody has decided on these yet.
 
 The player is not told:
-* [ ] Pregnancy: nothing warns that a girl works without contraception before the first one is pregnant. The office and
-  the week's summary say nothing of it (checked)
-* [ ] Two girls got pregnant after Auto Buy of contraception was switched on; B19 explains only a part of it. Find out why
+* [ ] Pregnancy: the list of jobs and the talk mark what can make an unprotected girl pregnant (28 December). The office
+  and the week's summary still say nothing of girls who work without contraception
+* [x] Two girls got pregnant after Auto Buy of contraception was switched on; B19 explains only a part of it. Checked on 28
+  December: with Auto Buy a girl of the building gets pregnant only if her own "Use Anti-Preg" is off, if she is a Cum
+  Addict who forgets it (the text of the shift says so), or while she has run away. The dungeon had no potions at all; it
+  has its own now
+* [ ] The settings "Rape Streets" (5 %) and "Rape Brothel" (1 %) do nothing: `work_related_violence` reads them as a
+  fraction (0.05), and its lower limit makes 1 % of anything below 1. So the night, which should double the chance, does
+  nothing either, and `Whore.cpp` never says that she works on the streets. Every whore has 1 % a customer. Repaired, it
+  would be 2 % at night in the brothel and 5 % by day and 10 % at night on the streets, so Martin decides (found on 28
+  December)
 * [ ] A gift does not show what it changed; only a talk does (checked)
 * [ ] A disease: the message names the disease and the cure, but not where she got it or what protects her (checked)
 * [ ] The list of jobs grades free time like work, so an E looks like a warning (checked)

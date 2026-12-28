@@ -490,6 +490,13 @@ void cGenericJob::load_job() {
             }
             m_Info.IsFightingJob = config_el->BoolAttribute("FightingJob", false);
 
+            const std::string pregnancy = tolower(GetDefaultedStringAttribute(*config_el, "PregnancyRisk", "none"));
+            if(pregnancy == "often") {
+                m_Info.PregnancyRisk = EPregnancyRisk::OFTEN;
+            } else if(pregnancy == "seldom") {
+                m_Info.PregnancyRisk = EPregnancyRisk::SELDOM;
+            }
+
             const char* image_preset_name = config_el->Attribute("DefaultImage");
             if(image_preset_name) {
                 m_Info.DefaultImage = get_image_preset(image_preset_name);

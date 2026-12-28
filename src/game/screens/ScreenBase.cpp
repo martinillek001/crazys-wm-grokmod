@@ -196,7 +196,9 @@ cDungeonScreenBase::cDungeonScreenBase() : cGameWindow("dungeon_screen.xml") { }
 
 void cDungeonScreenBase::set_ids() {
     m_AllowFoodBtn_id    = get_id("AllowFoodButton");
+    m_AntiPregPotions_id = get_id("AntiPregPotions");
     m_Arena_id           = get_id("Arena");
+    m_AutoBuyPotionToggle_id = get_id("AutoBuyPotionToggle");
     m_BackBtn_id         = get_id("BackButton");
     m_BrandSlaveBtn_id   = get_id("BrandSlaveButton");
     m_Brothel0_id        = get_id("Brothel0");
@@ -206,6 +208,7 @@ void cDungeonScreenBase::set_ids() {
     m_Brothel4_id        = get_id("Brothel4");
     m_Brothel5_id        = get_id("Brothel5");
     m_Brothel6_id        = get_id("Brothel6");
+    m_BuyPotionsBtn_id   = get_id("BuyPotionsButton");
     m_Casino_id          = get_id("Casino");
     m_Clinic_id          = get_id("Clinic");
     m_DetailsBtn_id      = get_id("DetailsButton");

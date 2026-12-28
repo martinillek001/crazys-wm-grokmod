@@ -59,6 +59,18 @@ public:
     ScopedAntiPregSuppression& operator=(const ScopedAntiPregSuppression&) = delete;
 };
 
+/// Whether sex could make a girl pregnant now.
+enum class EPregnancyOutlook {
+    CANNOT,         ///< she is pregnant, was so a short time ago, or is barren
+    PROTECTED,      ///< she uses anti-preg, and there is a potion for her
+    NO_POTION,      ///< she uses anti-preg, but there is no potion for her where she is
+    NOT_USING       ///< she does not use anti-preg
+};
+/// This only looks: unlike fertility(), it does not take a potion.
+EPregnancyOutlook pregnancy_outlook(const sGirl& girl);
+/// She can, and nothing protects her.
+bool may_get_pregnant(const sGirl& girl);
+
 int fertility(const sGirl& girl);
 
 /// The chance (in percent, 0-100) that a girl with the given fertility (in percent) gets pregnant from one or more

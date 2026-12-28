@@ -137,9 +137,32 @@ TEST_CASE("the rows of the job list") {
         // no best fit and no single rating
         CHECK(both.front().text != "Best fit for Mela");
         for (auto& row : both) CHECK(row.rating.empty());
+        // one who is not protected is enough for the mark
+        game.brothel->m_AntiPreg.AutoBuy = true;
+        kira.m_UseAntiPreg = false;
+        both = make_job_picker_rows(brothel_groups(), {&mela, &kira}, *game.brothel, true, "");
+        CHECK(both[find_job(both, JOB_WHOREBROTHEL)].pregnancy == EPregnancyRisk::OFTEN);
+        kira.m_UseAntiPreg = true;
+        both = make_job_picker_rows(brothel_groups(), {&mela, &kira}, *game.brothel, true, "");
+        CHECK(both[find_job(both, JOB_WHOREBROTHEL)].pregnancy == EPregnancyRisk::NONE);
         CHECK(both[find_job(both, JOB_BROTHELBARMAID)].current);
         auto day = make_job_picker_rows(brothel_groups(), {&mela, &kira}, *game.brothel, false, "");
         CHECK_FALSE(day[find_job(day, JOB_MASSEUSE)].current);
+    }
+    SUBCASE("the jobs that can make her pregnant are marked, if nothing protects her") {
+        auto risk = [&](JOBS job) {
+            auto now = make_job_picker_rows(brothel_groups(), {&mela}, *game.brothel, true, "");
+            return now[find_job(now, job)].pregnancy;
+        };
+        CHECK(risk(JOB_WHOREBROTHEL) == EPregnancyRisk::OFTEN);
+        CHECK(risk(JOB_MASSEUSE) == EPregnancyRisk::SELDOM);
+        CHECK(risk(JOB_CLEANING) == EPregnancyRisk::NONE);
+        game.brothel->m_AntiPreg.Potions = 1;
+        CHECK(risk(JOB_WHOREBROTHEL) == EPregnancyRisk::NONE);
+        mela.m_UseAntiPreg = false;
+        CHECK(risk(JOB_WHOREBROTHEL) == EPregnancyRisk::OFTEN);
+        mela.m_PregCooldown = 3;
+        CHECK(risk(JOB_WHOREBROTHEL) == EPregnancyRisk::NONE);
     }
     SUBCASE("a job she cannot do is locked, with the game's reason") {
         mela.set_slave();
@@ -169,14 +192,14 @@ TEST_CASE("job ratings") {
 namespace {
     /// The game above, with the interface, the HUD and the real brothel screen.
     struct sScreenUi : sGame {
-        sScreenUi() {
+        explicit sScreenUi(int width = 1920, int height = 1080) : width(width), height(height) {
             mela = &add_girl(*brothel, "Mela", "Ross", JOB_MASSEUSE, JOB_BROTHELBARMAID);
             kira = &add_girl(*brothel, "Kira", "Moon", JOB_CLEANING, JOB_RESTING);
             lyra = &add_girl(*brothel, "Lyra", "Vale", JOB_RESTING, JOB_MASSEUSE);
 
             SDL_setenv("SDL_VIDEODRIVER", "dummy", 1);
             SDL_setenv("SDL_AUDIODRIVER", "dummy", 1);
-            if (!gfx.InitGraphics("test", 1920, 1080, false)) return;
+            if (!gfx.InitGraphics("test", width, height, false)) return;
             auto theme = std::make_unique<cTheme>();
             theme->load("Default");
             gfx.SetTheme(*theme);
@@ -235,12 +258,14 @@ namespace {
             SDL_SetRenderDrawColor(renderer, 20, 17, 26, 255);
             SDL_RenderClear(renderer);
             window_manager().Draw();
-            SDL_Surface* shot = SDL_CreateRGBSurfaceWithFormat(0, 1920, 1080, 32, SDL_PIXELFORMAT_ARGB8888);
+            SDL_Surface* shot = SDL_CreateRGBSurfaceWithFormat(0, width, height, 32, SDL_PIXELFORMAT_ARGB8888);
             SDL_RenderReadPixels(renderer, nullptr, SDL_PIXELFORMAT_ARGB8888, shot->pixels, shot->pitch);
             SDL_SaveBMP(shot, (std::string(folder) + "/" + name + ".bmp").c_str());
             SDL_FreeSurface(shot);
         }
 
+        int width;
+        int height;
         CGraphics gfx;
         bool ok = false;
         IBuildingScreenManagement* screen = nullptr;
@@ -330,6 +355,31 @@ TEST_CASE("a click on a job cell opens the job list for that shift") {
             ui.click_row(matron);
             CHECK(ui.mela->m_DayJob == JOB_MASSEUSE);
         }
+    }
+}
+
+TEST_CASE("the job list warns of a pregnancy") {
+    for (auto [width, height] : {std::pair{1920, 1080}, std::pair{1024, 768}}) {
+        CAPTURE(width);
+        sScreenUi ui(width, height);
+        if (!ui.ok) return;
+        const std::string size = std::to_string(width);
+        ui.click_cell(0, "NightJob");
+        REQUIRE(ui.picker().IsOpen());
+        ui.save("job_pregnancy_seldom_" + size);
+        auto highlight = [&](JOBS job) {
+            const auto& rows = ui.picker().Rows();
+            for (int i = 0; i < (int)rows.size() && rows[ui.picker().Highlighted()].job != job; ++i) ui.press(SDLK_DOWN);
+            REQUIRE(rows[ui.picker().Highlighted()].job == job);
+            return rows[ui.picker().Highlighted()].pregnancy;
+        };
+        CHECK(highlight(JOB_WHOREBROTHEL) == EPregnancyRisk::OFTEN);
+        ui.save("job_pregnancy_often_" + size);
+        ui.press(SDLK_ESCAPE);
+        ui.brothel->m_AntiPreg.AutoBuy = true;
+        ui.click_cell(0, "NightJob");
+        CHECK(highlight(JOB_WHOREBROTHEL) == EPregnancyRisk::NONE);
+        ui.save("job_pregnancy_protected_" + size);
     }
 }
 
