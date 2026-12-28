@@ -193,7 +193,12 @@ Decided:
   pull request of its own
 * Nobody cheats: no forbidden potion, no bribes and no fixed fights, neither for the player nor for the rivals
 * Any owner may hold as many places of a league as his women win
-* 24 famous women warriors, three of each style, made by hand, start the gold league. Martin confirms the list first
+* 24 famous women warriors, three of each style, made by hand, start the gold league. Martin chose them; their strength,
+  wishes, first rivals and stories are in the document. The first of each style is the strongest:
+  - Swordswomen: Xena, Arwen, Kitana. Heavy armour: Éowyn, Athena, Brunhild
+  - Net: Diana (Wonder Woman), Ivy Valentine, Sylvanas. Savage: Red Sonja, Vlasta, Hippolyta
+  - Fire: Triss Merigold, Mei Terumi, Maleficent. Ice: Jaina Proudmoore, the Snow Queen, Morana
+  - Ward: Unohana, Yennefer, Galadriel. Illusion: Morgana, Medusa, Freya
 
 Open:
 * [ ] Stage 1, magic in a fight. Today the better mage fails her spells more often (`MagicalAttack::spell_chance` in
