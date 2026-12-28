@@ -194,7 +194,8 @@ Decided:
 * Nobody cheats: no forbidden potion, no bribes and no fixed fights, neither for the player nor for the rivals
 * Any owner may hold as many places of a league as his women win
 * 24 famous women warriors, three of each style, made by hand, start the gold league. Martin chose them; their strength,
-  wishes, first rivals and stories are in the document. The first of each style is the strongest:
+  wishes, first rivals and stories are in the document. Twelve are free and twelve are slaves of townspeople, none
+  begins with a rival of the player. The first of each style is the strongest:
   - Swordswomen: Xena, Arwen, Kitana. Heavy armour: Éowyn, Athena, Brunhild
   - Net: Diana (Wonder Woman), Ivy Valentine, Sylvanas. Savage: Red Sonja, Vlasta, Hippolyta
   - Fire: Triss Merigold, Mei Terumi, Maleficent. Ice: Jaina Proudmoore, the Snow Queen, Morana
