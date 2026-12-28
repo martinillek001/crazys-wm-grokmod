@@ -510,6 +510,8 @@ int sLuaGirl::to_dungeon(lua_State *L) {
         girl_owner = girl.m_Building->remove_girl(&girl);
     } else {
         girl_owner = g_Game->girl_pool().TakeGirl(&girl);
+        // a girl met at the try-outs belongs to nobody yet
+        if (!girl_owner) girl_owner = girl.shared_from_this();
     }
     // TODO this fails if the girl is in prison/runaway
 

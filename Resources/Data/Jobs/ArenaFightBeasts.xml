@@ -1,23 +1,21 @@
 <!DOCTYPE Job SYSTEM "job.dtd">
 <Job ShortName="FiBs" Title="Gladiatrix">
     <Description>
-        She will fight to the death against beasts you own. She can die there, above all when
-        she is hurt or tired when she goes in. The crowd pays half as much again as for a fight
-        between girls, in full for the best four fights of a night, half for the next four and a
+        She will fight against beasts you own, by her style with weapons or with magic. She does
+        not die there, but a wound keeps her out for two weeks, and some of the beasts do die. She
+        learns half as much as from a fight against another girl. The crowd pays 40 percent more
+        than for a fight between girls, in full for the best four fights of a night, half for the next four and a
         quarter for the rest.
     </Description>
 
     <Config Shift="night-only" DefaultImage="Combat" FightingJob="1" BaseWages="100">
         <Filter>ArenaFight</Filter>
         <Enjoyment BaseEnjoyment="-15" PrimaryAction="Fighting" SecondaryAction="Physical"/>
-        <Willingness Level="0" Danger="65"/>
+        <Willingness Level="0" Danger="50"/>
     </Config>
 
     <Performance>
-        <Factor Skill="Combat" Weight="1"/>
-        <Factor Skill="Magic" Weight="1"/>
-        <Factor Stat="Constitution" Weight="1"/>
-        <Factor Stat="Agility" Weight="1"/>
+        <!-- the skills of her style come from the code with a weight of 4 (Gladiators.h) -->
         <Factor Stat="Fame" Weight="1"/>
         <Factor Stat="Beauty" Weight="1"/>
 
@@ -25,8 +23,8 @@
     </Performance>
 
     <Gains XP="15" Skill="3">
-        <Skill Name="Combat" Weight="3"/>
-        <Skill Name="Magic" Weight="1"/>
+        <Skill Name="Combat" Weight="2"/>
+        <Skill Name="Magic" Weight="2"/>
         <Stat Name="Constitution" Weight="1"/>
         <Stat Name="Agility" Weight="1"/>
 

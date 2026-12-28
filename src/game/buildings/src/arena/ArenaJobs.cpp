@@ -17,6 +17,7 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 
+#include <cmath>
 #include "character/sGirl.h"
 #include "character/cPlayer.h"
 #include "character/predicates.h"
@@ -25,11 +26,9 @@
 #include "Household.h"
 #include "IGame.h"
 #include "cGirlGangFight.h"
-#include "FightRisk.h"
+#include "Gladiators.h"
 #include "sStorage.h"
 #include "cInventory.h"
-#include "combat/combat.h"
-#include "combat/combatant.h"
 #include "buildings/cBuilding.h"
 #include "cArena.h"
 #include "buildings/cDungeon.h"
@@ -46,16 +45,34 @@ public:
     void JobProcessing(sGirl& girl, cGirlShift& shift) const override;
 };
 
-class FightBeasts : public cSimpleJob {
+/// A fight of the arena (Gladiators.h).
+class ArenaFight : public cSimpleJob {
+public:
+    using cSimpleJob::cSimpleJob;
+
+    /// How well she fights by her style, with her fame, her looks and her traits: her rating for the job.
+    double GetPerformance(const sGirl& girl, bool estimate) const override;
+
+protected:
+    /// The healer of the arena does not let the wounded in.
+    bool CheckCanWork(cGirlShift& shift) const override;
+    /// What a fight costs her, and what is the same for beasts and girls.
+    gladiators::sResult fight(cGirlShift& shift, const sArenaOpponent& opponent, bool beast) const;
+    /// The crowd pays for a good fight, and more when its fighter wins.
+    void crowd_pays(cGirlShift& shift, const gladiators::sResult& result, int bonus = 0) const;
+};
+
+class FightBeasts : public ArenaFight {
 public:
     FightBeasts();
 
     void JobProcessing(sGirl& girl, cGirlShift& shift) const override;
 
+protected:
     bool CheckCanWork(cGirlShift& shift) const override;
 };
 
-class FightGirls : public cSimpleJob {
+class FightGirls : public ArenaFight {
 public:
     FightGirls();
 
@@ -71,24 +88,6 @@ public:
 
     sJobValidResult IsJobValid(const sGirl& girl, bool night_shift) const override;
 };
-
-/// The crowd pays when all fights of the shift are known, see sArena::record_fight.
-/// It likes to see her in armor, her own or the arena's (Outfits.h).
-static void crowd_pays(cGirlShift& shift, int gold) {
-    gold = int(gold * outfits::armor_factor(shift.building(), shift.girl()));
-    shift.data().Earnings = gold;
-    if (auto* arena = dynamic_cast<sArena*>(&shift.building())) {
-        arena->record_fight(shift.data(), int(shift.performance()), gold);
-    }
-}
-
-/// The armor takes a part of the wounds of a fight that began with `health`. The dead stay dead.
-static void armor_helps(cGirlShift& shift, int health) {
-    sGirl& girl = shift.girl();
-    const int lost = health - girl.health();
-    if (girl.is_dead() || lost <= 0) return;
-    girl.health(int(lost * outfits::ARMOR_PERCENT / 100.0 * outfits::share(shift.building())));
-}
 
 CityGuard::CityGuard() : cSimpleJob(JOB_CITYGUARD, "ArenaCityGuard.xml") {
     m_Info.PrimaryAction = EActivity::FIGHTING;
@@ -182,11 +181,144 @@ void CityGuard::JobProcessing(sGirl& girl, cGirlShift& shift) const {
     g_Game->player().suspicion(sus);
 }
 
-FightBeasts::FightBeasts() : cSimpleJob(JOB_FIGHTBEASTS, "ArenaFightBeasts.xml") {
+double ArenaFight::GetPerformance(const sGirl& girl, bool estimate) const {
+    if (get_info().FreeOnly && girl.is_slave()) return -1000;
+    // combat or magic and the stats of her style weigh as much as all of them did together
+    return m_PerformanceData.eval(girl, estimate, static_cast<float>(gladiators::skills(girl, gladiators::style(girl))), 4.f);
+}
+
+bool ArenaFight::CheckCanWork(cGirlShift& shift) const {
+    const sGirl& girl = shift.girl();
+    if (const int weeks = gladiators::weeks_wounded(girl)) {
+        shift.add_literal("The healer of the arena does not let ${name} fight before her wound has closed: this week" +
+                          std::string(weeks > 1 ? " and the next." : "."));
+        return false;    // not refusing
+    }
+    if (girl.health() < gladiators::TOO_HURT) {
+        shift.add_literal("${name} is in no state to fight. The healer of the arena sent her home to recover.");
+        return false;
+    }
+    return true;
+}
+
+gladiators::sResult ArenaFight::fight(cGirlShift& shift, const sArenaOpponent& opponent, bool beast) const {
+    sGirl& girl = shift.girl();
+    auto& ss = shift.data().EventMessage;
+    // before the fight changes her
+    const auto hers = gladiators::strength(girl, opponent);
+    const auto result = gladiators::fight(girl, opponent, beast);
+
+    ss << "${name}, " << gladiators::with_article(gladiators::style(girl)) << " of strength " << std::lround(result.Hers)
+       << " (" << hers.text() << "), met " << opponent.Name;
+    if (!beast) ss << ", " << gladiators::with_article(gladiators::EStyle(opponent.Style));
+    ss << " of strength " << std::lround(result.Others) << ". She had " << gladiators::percent_text(result.Chance)
+       << " to win.\n";
+    if (hers.Advantage >= 8) {
+        ss << gladiators::reason(gladiators::style(girl), gladiators::EStyle(opponent.Style)) << "\n";
+    } else if (hers.Advantage <= -8) {
+        ss << gladiators::reason(gladiators::EStyle(opponent.Style), gladiators::style(girl)) << "\n";
+    }
+    ss << "\n";
+
+    girl.tiredness(std::max(0, static_cast<int>((300 - shift.performance()) / 10)));    // as Stamina.cpp says
+    if (gladiators::practise_style(girl)) {
+        girl.AddMessage("${name} has learned a new style. She fights as " +
+                        gladiators::with_article(gladiators::style(girl)) + " now.", EImageBaseType::COMBAT, EVENT_GOODNEWS);
+    }
+    return result;
+}
+
+namespace {
+    void tell_wound(cGirlShift& shift, const gladiators::sResult& result) {
+        if (!result.Wounded) return;
+        shift.data().EventType = EVENT_DANGER;
+        shift.data().EventMessage << "\n\nShe was wounded. The healer closed the wound, and she can not fight for the next "
+                                  << gladiators::WOUND_WEEKS << " weeks.";
+        g_Game->push_message(shift.girl().FullName() + " was wounded in the arena and can not fight for " +
+                             std::to_string(gladiators::WOUND_WEEKS) + " weeks.", COLOR_WARNING);
+    }
+
+    void tell_pregnancy(cGirlShift& shift) {
+        sGirl& girl = shift.girl();
+        if (!girl.is_pregnant()) return;
+        shift.data().EventMessage << "\n \nAll that fighting proved to be quite exhausting for a pregnant girl"
+                                  << (girl.strength() >= 60 ? ", even for one as strong as ${name}.\n" : " like ${name}.\n");
+        girl.tiredness(10 - girl.strength() / 20);
+    }
+
+    /// The beaten opponent as a girl of the player: her name, her style and what she can.
+    std::shared_ptr<sGirl> come_alive(const sArenaOpponent& opponent) {
+        auto girl = g_Game->CreateRandomGirl(SpawnReason::ARENA);
+        if (!girl) return girl;
+        const auto space = opponent.Name.find(' ');
+        girl->SetName(opponent.Name.substr(0, space), "",
+                      space == std::string::npos ? std::string() : opponent.Name.substr(space + 1));
+        const auto& style = gladiators::data(gladiators::EStyle(opponent.Style));
+        const int skills = static_cast<int>(std::lround(opponent.Skills));
+        // the player gets what he saw in the ring, whatever her traits add
+        const auto set = [&](SKILLS id, int value) { girl->set_skill_direct(id, value); };
+        const auto set_stat = [&](STATS id, int value) { girl->set_stat(id, value); };
+        const auto exactly = [&](auto setter, auto id) {
+            setter(id, skills);
+            setter(id, std::clamp(2 * skills - girl->get_attribute_bare(id), 0, 100));
+        };
+        exactly(set, style.Magic ? SKILL_MAGIC : SKILL_COMBAT);
+        for (STATS stat : {style.First, style.Second, STAT_CONSTITUTION}) exactly(set_stat, stat);
+        girl->m_Gladiator.Style = opponent.Style;
+        girl->m_Gladiator.Experience = opponent.Experience;
+        return girl;
+    }
+
+    /// One win in ten brings a girl: one of the unique girls who fight in arenas if there are any left, or the loser
+    /// herself if she is new here and nobody owns her.
+    bool loser_joins(sGirl& girl, cGirlShift& shift, const sArenaOpponent& opponent) {
+        if (!shift.chance(10)) return false;
+        auto joins = g_Game->GetRandomUniqueGirl(false, false, true);
+        const bool unique = joins != nullptr;
+        if (!joins && opponent.Free && opponent.Experience <= gladiators::NEWCOMER_LIMIT) joins = come_alive(opponent);
+        if (!joins) return false;
+
+        joins->set_stat(STAT_HEALTH, shift.uniform(30, 60));
+        joins->set_stat(STAT_TIREDNESS, shift.uniform(50, 100));
+        joins->set_status(STATUS_ARENA);
+        std::string text;
+        if (unique) {
+            text = "${name} also beat " + joins->FullName() + ", who had come to the arena to challenge her. ";
+        }
+        if (unique && shift.chance(10)) {
+            joins->set_status(STATUS_SLAVE);
+            text += joins->FullName() + "'s owner could not pay you your winnings, so he gave her to you instead. ";
+        } else {
+            text += joins->FullName() + " put up a good fight, and you offered her a place among your girls. She took it. ";
+        }
+        joins->AddMessage(joins->FullName() + " lost her fight against your girl " + girl.FullName() + " and is yours now.",
+                          EImageBaseType::PROFILE, EVENT_DUNGEON);
+        text += g_Game->household().arrive(joins, DUNGEON_NEWARENA);
+        shift.data().EventMessage << "\n\n" << text << "\n";
+        g_Game->push_message(girl.Interpolate(text), 0);
+        return true;
+    }
+}
+
+void ArenaFight::crowd_pays(cGirlShift& shift, const gladiators::sResult& result, int bonus) const {
+    const sGirl& girl = shift.girl();
+    const int crowd = static_cast<int>(std::lround(gladiators::spectators(result.Hers, result.Others) * gladiators::appeal(girl)));
+    int gold = 0;
+    for (int i = 0; i < crowd; ++i) gold += shift.uniform(5, 15);
+    gold = static_cast<int>(gold * (result.Won ? gladiators::WINNER_PAY : gladiators::LOSER_PAY) * (100 + bonus) / 100.0 *
+                            // it likes to see her in armor, her own or the arena's (Outfits.h)
+                            outfits::armor_factor(shift.building(), girl));
+    shift.data().Earnings = gold;
+    // it pays when all fights of the shift are known
+    if (auto* arena = dynamic_cast<sArena*>(&shift.building())) arena->record_fight(shift.data(), crowd, gold);
+}
+
+FightBeasts::FightBeasts() : ArenaFight(JOB_FIGHTBEASTS, "ArenaFightBeasts.xml") {
 
 }
 
 bool FightBeasts::CheckCanWork(cGirlShift& shift) const {
+    if (!ArenaFight::CheckCanWork(shift)) return false;
     if (g_Game->storage().beasts() < 1) {
         shift.add_text("no-beasts");
         return false;    // not refusing
@@ -212,7 +344,7 @@ void FightBeasts::JobProcessing(sGirl& girl, cGirlShift& shift) const {
         }
     } else {
         ss << "${name} came out in armor";
-        if (has_wpn) {
+        if (!has_wpn) {
             ss << " but didn't have a weapon.";
         } else {
             ss << " and with a weapon in hand. The crowd felt she was ready for battle.";
@@ -222,28 +354,16 @@ void FightBeasts::JobProcessing(sGirl& girl, cGirlShift& shift) const {
 
     int enjoy = 0;
 
-    // TODO need better dialog
-    Combat combat(ECombatObjective::KILL, ECombatObjective::KILL);
-    combat.add_combatant(ECombatSide::ATTACKER, girl);
-    combat.add_combatant(ECombatSide::DEFENDER, fight_risk::random_beast());
-
-    const int health = girl.health();
-    auto result = combat.run(fight_risk::BEAST_FIGHT_ROUNDS);
-    if (!own_armor) armor_helps(shift, health);
-    auto report = std::make_shared<CombatReport>();
-    report->rounds = combat.round_summaries();
-    girl.GetEvents().AddMessage(combat.round_summaries().back(), EVENT_GANG, report);
-
-    if (result == ECombatResult::VICTORY)    // she won
+    const auto result = fight(shift, gladiators::draw_beast(), true);
+    if (result.Won)
     {
-        ss << "${name} fights against a beast. She won the fight.";//was confusing
+        ss << "She won the fight.";
         enjoy += 3;
         int roll_max = girl.fame() + girl.charisma();
         roll_max /= 4;
         shift.data().Tips = shift.uniform(10, 10 + roll_max);
         girl.fame(2);
-    } else  // she lost or it was a draw
-    {
+    } else {
         ss << "${name} was unable to win the fight.";
         enjoy -= 1;
         //Crazy: I feel there needs to be more of a bad outcome for losses added this... Maybe could use some more
@@ -259,6 +379,7 @@ void FightBeasts::JobProcessing(sGirl& girl, cGirlShift& shift) const {
             girl.fame(-1);
         }
     }
+    tell_wound(shift, result);
 
     int kills = shift.uniform(0, 2);                 // `J` how many beasts she kills 0-2
     if (g_Game->storage().beasts() < kills)    // or however many there are
@@ -266,16 +387,7 @@ void FightBeasts::JobProcessing(sGirl& girl, cGirlShift& shift) const {
     if (kills < 0) kills = 0;                // can't gain any
     g_Game->storage().add_to_beasts(-kills);
 
-    if (girl.is_pregnant()) {
-        if (girl.strength() >= 60) {
-            ss
-                    << "\n \nAll that fighting proved to be quite exhausting for a pregnant girl, even for one as strong as ${name} .\n";
-        } else {
-            ss << "\n \nAll that fighting proved to be quite exhausting for a pregnant girl like ${name} .\n";
-        }
-        girl.tiredness(10 - girl.strength() / 20);
-    }
-
+    tell_pregnancy(shift);
 
     int roll = shift.d100();
     ss << "\n \n${name}";
@@ -291,97 +403,27 @@ void FightBeasts::JobProcessing(sGirl& girl, cGirlShift& shift) const {
     }
     shift.generate_event();
 
-    int earned = 0;
-    for (int i = 0; i < shift.performance(); i++) {
-        earned += shift.uniform(5,
-                          15); // 5-15 gold per customer  This may need tweaked to get it where it should be for the pay
-    }
-    earned += earned * sArena::BEAST_BONUS / 100;
-    crowd_pays(shift, earned);
+    crowd_pays(shift, result, sArena::BEAST_BONUS);
 
     girl.enjoyment(EActivity::FIGHTING, enjoy);
 }
 
-FightGirls::FightGirls() : cSimpleJob(JOB_FIGHTARENAGIRLS, "ArenaFightGirls.xml") {
+FightGirls::FightGirls() : ArenaFight(JOB_FIGHTARENAGIRLS, "ArenaFightGirls.xml") {
 
 }
 
 void FightGirls::JobProcessing(sGirl& girl, cGirlShift& shift) const {
     auto& ss = shift.data().EventMessage;
-    int enjoy = 0, fame = 0;
-    auto tempgirl = g_Game->CreateRandomGirl(SpawnReason::ARENA);
-    if (tempgirl) {
-        auto fight_outcome = GirlFightsGirl(girl, *tempgirl);
-        if (fight_outcome == EFightResult::VICTORY)    // she won
-        {
-            enjoy = shift.uniform(1, 3);
-            fame = shift.uniform(1, 3);
-            std::shared_ptr<sGirl> ugirl = nullptr;
-            if (shift.chance(10))        // chance of getting unique girl
-            {
-                ugirl = g_Game->GetRandomUniqueGirl(false, false, true);
-            }
-            if (ugirl) {
-                std::stringstream msg;    // goes to the girl and the g_MessageQue
-                std::stringstream Umsg;    // goes to the new girl
-                std::stringstream Tmsg;    // temp msg
-                ugirl->set_stat(STAT_HEALTH, shift.uniform(1, 50));
-                ugirl->set_stat(STAT_HAPPINESS, shift.uniform(1, 80));
-                ugirl->set_stat(STAT_TIREDNESS, shift.uniform(50, 100));
-                ugirl->set_status(STATUS_ARENA);
-                msg << "${name} won her fight against " << ugirl->FullName() << ".\n \n";
-                Umsg << ugirl->FullName() << " lost her fight against your girl ${name}.\n \n";
-                Tmsg << ugirl->FullName();
-                if (shift.chance(10)) {
-                    ugirl->set_status(STATUS_SLAVE);
-                    Tmsg
-                            << "'s owner could not afford to pay you your winnings so he gave her to you instead.\n \n";
-                } else {
-                    Tmsg << " put up a good fight so you let her live as long as she came work for you.\n \n";
-                    shift.data().Tips = shift.uniform(100, 100 + girl.fame() + girl.charisma());
-                }
-                msg << Tmsg.str();
-                Umsg << Tmsg.str();
-                ugirl->AddMessage(Umsg.str(), EImageBaseType::PROFILE, EVENT_DUNGEON);
+    const sArenaOpponent opponent = gladiators::opponent(girl);
+    const auto result = fight(shift, opponent, false);
+    girl.m_Gladiator.Opponent = {};    // the next one is somebody else
 
-                // a slave is a gift; a free woman who has to work for her life is not here of her own will
-                if (ugirl->is_slave()) msg << g_Game->household().arrive(ugirl, DUNGEON_NEWARENA);
-                else g_Game->dungeon().AddGirl(ugirl, DUNGEON_NEWARENA);
-                ss << msg.str();
-                g_Game->push_message(msg.str(), 0);
-            } else {
-                shift.add_line("victory");
-                shift.data().Tips = shift.uniform(100, 100 + girl.fame() + girl.charisma());
-            }
-        } else if (fight_outcome == EFightResult::DEFEAT) // she lost
-        {
-            enjoy = -shift.uniform(1, 3);
-            fame = -shift.uniform(1, 3);
-            shift.add_line("defeat");
-            int cost = 150;
-            shift.building().m_Finance.arena_costs(cost);
-            ss << " You had to pay " << cost << " gold cause your girl lost.";
-            /*that should work but now need to make if you lose the girl if you dont have the gold zzzzz FIXME*/
-        } else  // it was a draw
-        {
-            enjoy = shift.uniform(-2, 2);
-            fame = shift.uniform(-2, 2);
-            shift.add_text("draw");
-        }
-    } else {
-        g_LogFile.log(ELogLevel::ERROR, "You have no Arena Girls for your girls to fight\n");
-        ss << "There were no Arena Girls for her to fight.\n \n(Error: You need an Arena Girl to allow WorkFightArenaGirls randomness)";
-        shift.set_image(EImageBaseType::PROFILE);
-    }
-
-    if (girl.is_pregnant()) {
-        if (girl.strength() >= 60) {
-            ss << "\n \nAll that fighting proved to be quite exhausting for a pregnant girl, even for one as strong as ${name} .\n";
-        } else {
-            ss << "\n \nAll that fighting proved to be quite exhausting for a pregnant girl like ${name} .\n";
-        }
-        girl.tiredness(10 - girl.strength() / 20);
-    }
+    shift.add_line(result.Won ? "victory" : "defeat");
+    const int enjoy = result.Won ? shift.uniform(1, 3) : -shift.uniform(1, 3);
+    const int fame = result.Won ? shift.uniform(1, 4) : -shift.uniform(0, 2);
+    if (result.Won) loser_joins(girl, shift, opponent);
+    tell_wound(shift, result);
+    tell_pregnancy(shift);
 
     if (girl.has_active_trait(traits::EXHIBITIONIST) && shift.chance(15)) {
         ss
@@ -398,15 +440,7 @@ void FightGirls::JobProcessing(sGirl& girl, cGirlShift& shift) const {
     girl.fame(fame);
     girl.enjoyment(EActivity::FIGHTING, enjoy);
 
-    /* `J` this will be a placeholder until a better payment system gets done
-    *
-    */
-    int earned = 0;
-    for (int i = 0; i < shift.performance(); i++) {
-        earned += shift.uniform(5, 15); // 5-15 gold per customer  This may need tweaked to get it where it should be for the pay
-    }
-    ss.str("");
-    crowd_pays(shift, earned);
+    crowd_pays(shift, result);
 }
 
 namespace {
@@ -502,6 +536,11 @@ void FightTraining::JobProcessing(sGirl& girl, cGirlShift& shift) const {
         if (sgStr > 0) { ss << sgStr << " Strength\n";      girl.strength(sgStr); }
     }
 
+    // her first training writes down her experience, or the trait below would make her a veteran
+    gladiators::train(girl);
+    if (gladiators::practise_style(girl)) {
+        ss << "She has learned a new style and fights as " << gladiators::with_article(gladiators::style(girl)) << " now.\n";
+    }
     if (girl.combat() >= GLADIATRIX_COMBAT) {
         cGirls::PossiblyGainNewTrait(girl, traits::GLADIATRIX, GLADIATRIX_STEP, "Her training has turned ${name} into a Gladiatrix.",
                                      EImageBaseType::COMBAT, EVENT_GOODNEWS);

@@ -1,4 +1,78 @@
 # After Velvet Crown 1.5 alpha
+## The arena: an honest fight
+The second step of the new arena. The fights of the arena have rules of their own now, and you see them before you send a
+girl in. The gangs, the catacombs and the city guard fight as before.
+* **Every fight has a winner, and nobody dies.** A girl who loses is bruised. One lost fight in twenty and one won fight in a
+  hundred ends with a wound, which keeps her out of the arena for two weeks. The fine of 150 gold for a lost fight is gone.
+* **Her strength is one number, and you see what it is made of**: her skills, her gear, her style, her tactics, and what
+  tiredness takes. 10 points more win 64 of 100 fights, 20 more win 76 and 30 more win 85. Her sheet shows it with her next
+  opponent and her chance to win; the job picker and the report of the fight show it too.
+* **Experience.** A girl who has never fought uses half of what she can, and it takes about two years of fights to use all of
+  it. A win over somebody stronger teaches the most. Training brings her up to 15 of 100, and a Doctore with an experience
+  over 80 teaches a quarter faster.
+* **Eight styles**, four with weapons and four with magic. Each needs combat or magic, constitution and two stats of its own,
+  and each is strong against some and weak against others:
+
+| Style | Stats | Strong against | Weak against |
+|---|---|---|---|
+| Swordswoman | agility, confidence | | ironclad, ice mage |
+| Ironclad | strength, spirit | swordswoman | netfighter, fire mage |
+| Netfighter | agility, intelligence | ironclad | illusionist |
+| Berserker | strength, spirit | ward mage | |
+| Fire mage | spirit, confidence | ironclad | ward mage |
+| Ice mage | intelligence, spirit | swordswoman | |
+| Ward mage | intelligence, confidence | fire mage, illusionist | berserker |
+| Illusionist | charisma, intelligence | netfighter | ward mage |
+
+  Smaller advantages make up for the empty places, so that no style is better than another. An ironclad is wounded half as
+  often. The game proposes the style that suits her; the new button "Arena" on her page changes it. Before her first fight
+  she just takes it, later she learns it in four weeks of fights or training.
+* **Tactics**: careful for 4 points less and a third of the wounds, or all out for 4 points more and three times the wounds.
+* **Gear** counts whether she wears it or not: a decent, an excellent or a masterly weapon adds 4, 7 or 10 points, armor 4, 5
+  or 8. A staff and a robe do for a mage what a sword and a mail do for a warrior. A masterpiece needs an experience of 50.
+* **The crowd pays for strong fighters**, 1.37 times for a win and 0.63 times for a defeat, and more for a girl who is famous,
+  beautiful or has a trait it likes: an Idol, a Heroine, a Gladiatrix. A fight against a beast pays 40 % more and teaches half.
+* A beaten newcomer whom nobody owns may join you, as before. Now she is the woman your girl fought, with her name, her style
+  and her experience.
+* **Old games**: a Gladiatrix has an experience of 30, everybody else starts anew. Her style is the one that suits her.
+
+### Repairs on the way
+* The try-outs of the arena broke off in three places, in about three of ten visits. The potion and the hidden talent of a
+  girl raised her BDSM and refinement instead of combat and magic. The potion took more than it had given from a quick girl.
+  The woman you threw into the dungeon was somebody else than the one who had slapped you.
+* The traits of a girl did nothing for what she earns in the arena.
+* "You earned" in the report of a fight was the gold before the share of the girl. It says what the crowd paid now.
+* In the text of a beast fight, armor and weapon were mixed up.
+* The Doctore sent only warriors to fight, never a mage, and only one girl a night against other girls. Now up to four.
+* In a fight of gangs or in the catacombs the slowest acted first. Now the fastest does.
+* The Shield of the Lost cost 5 gold; the other pieces of the set cost 10 000. So does the shield now.
+
+### Measured
+A new girl with skills of 90, a Long Sword and a Chain Mail, how many of 100 fights she wins (20 000 for each number):
+
+| Her experience | Newcomers | Middling | Good | The best |
+|---|---|---|---|---|
+| 0 | 82 | 68 | 43 | 10 |
+| 42, after half a year | 93 | 86 | 68 | 24 |
+| 97, after two years | 98 | 96 | 90 | 55 |
+
+Against the strongest of all she wins 3 of 100 at first. The eight styles win 52.8 to 53.0 of 100 fights in the arena.
+
+Gold a girl earns the arena in a week, after all costs but the beasts; 4 girls, 24 games of two years. The girls of the new
+arena have a decent weapon and armor:
+
+| Skills | | First quarter | First half-year | Second year | Two years |
+|---|---|---|---|---|---|
+| 45 | before | 359 | 374 | 591 | 503 |
+| | now | 200 | 236 | 691 | 505 |
+| 60 | before | 500 | 503 | 709 | 619 |
+| | now | 282 | 321 | 829 | 622 |
+| 80 | before | 786 | 775 | 996 | 910 |
+| | now | 446 | 506 | 1104 | 877 |
+
+Before, a quarter of the weeks passed without a fight, more than half of the fights were draws, and up to three girls a game
+died or were lost. Now one week in ten passes without a fight, and nobody dies.
+
 ## Magic and weapons are worth the same
 The first step of the new arena. It holds for every fight: the arena, the gangs, the catacombs, the hunt for girls and the
 girls who run away.

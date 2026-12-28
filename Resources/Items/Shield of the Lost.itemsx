@@ -3,7 +3,7 @@
 	<Item
 		Name="Shield of the Lost"
 		Desc="This shield had a dark past of pain, deception, and death. You can feel it has absorbed all of it. Whoever wields this shield, will gain power but will also gain madness.....(Traits that can help timid girls turn into blood-crazed warriors.....) (What? It's not like i'm going to tell you what it does.....)"
-		Type="Shield"		Badness="18"		Special="None"		Cost="5"		Rarity="Catacomb01"		Infinite="false"		GirlBuyChance="0">
+		Type="Shield"		Badness="18"		Special="None"		Cost="10000"		Rarity="Catacomb01"		Infinite="false"		GirlBuyChance="0">
 		<Effect			What="GirlStatus"		Name="Controlled"		Amount="1" />
 		<Effect			What="Skill"			Name="Combat"			Amount="30" />
 		<Effect			What="Stat"			Name="Strength"			Amount="30" />

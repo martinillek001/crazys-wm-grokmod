@@ -337,6 +337,7 @@ cGirlDetailsScreenBase::cGirlDetailsScreenBase() : cGameWindow("girl_details_scr
 void cGirlDetailsScreenBase::set_ids() {
     m_AccomSlider_id     = get_id("AccomSlider");
     m_AccomValue_id      = get_id("AccomValue");
+    m_ArenaBtn_id        = get_id("ArenaButton");
     m_BackBtn_id         = get_id("BackButton");
     m_DayBtn_id          = get_id("DayButton");
     m_ForcedWorkToggle_id = get_id("ForcedWorkToggle");

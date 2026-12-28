@@ -524,6 +524,49 @@
     </Modifier>
 
     <Modifier Name="work.fightarena">
+        <!-- what the crowd thinks of her; her strength is in Gladiators.h -->
+        <!-- good traits -->
+        <Trait Name="Gladiatrix" Value="15"/> <!-- the crowd knows her from the ring -->
+        <Trait Name="Heroine" Value="10"/>
+        <Trait Name="Idol" Value="10"/> <!-- people come just for her -->
+        <Trait Name="Charismatic" Value="5"/>
+        <Trait Name="Cool Person" Value="5"/>
+        <Trait Name="Demon" Value="5"/> <!-- something to see -->
+        <Trait Name="Exhibitionist" Value="5"/> <!-- she fights with as little as possible -->
+        <Trait Name="Fearless" Value="5"/>
+        <Trait Name="Fleet of Foot" Value="5"/>
+        <Trait Name="Flight" Value="5"/>
+        <Trait Name="Giant" Value="5"/>
+        <Trait Name="Goddess" Value="10"/>
+        <Trait Name="Brawler" Value="5"/>
+        <Trait Name="Muscular" Value="5"/>
+        <Trait Name="Tough" Value="5"/>
+        <Trait Name="Yandere" Value="5"/>
+
+        <!-- bad traits -->
+        <Trait Name="Blind" Value="-40"/> <!-- nobody wants to see that -->
+        <Trait Name="No Arms" Value="-60"/>
+        <Trait Name="No Hands" Value="-60"/>
+        <Trait Name="One Arm" Value="-25"/>
+        <Trait Name="One Hand" Value="-20"/>
+        <Trait Name="No Legs" Value="-60"/>
+        <Trait Name="No Feet" Value="-40"/>
+        <Trait Name="One Leg" Value="-25"/>
+        <Trait Name="One Foot" Value="-20"/>
+        <Trait Name="Broken Will" Value="-40"/> <!-- she waits for the blow -->
+        <Trait Name="Mind Fucked" Value="-50"/>
+        <Trait Name="Retarded" Value="-30"/>
+        <Trait Name="Clumsy" Value="-10"/>
+        <Trait Name="Delicate" Value="-5"/>
+        <Trait Name="Dependent" Value="-15"/>
+        <Trait Name="Fragile" Value="-10"/>
+        <Trait Name="Meek" Value="-15"/>
+        <Trait Name="Nervous" Value="-10"/>
+        <Trait Name="Merciless" Value="-5"/> <!-- the crowd feels sorry for the other one -->
+        <Trait Name="Sadistic" Value="-5"/>
+        <Trait Name="Fairy Dust Addict" Value="-15"/>
+        <Trait Name="Shroud Addict" Value="-15"/>
+        <Trait Name="Viras Blood Addict" Value="-15"/>
     </Modifier>
 
     <Modifier Name="work.halldealer">

@@ -50,7 +50,7 @@ public:
     static constexpr int FULL_FIGHTS = 4;
     static double share(int place);
     /// A fight against a beast is worth this much more to the crowd, in percent: it uses up beasts.
-    static constexpr int BEAST_BONUS = 50;
+    static constexpr int BEAST_BONUS = 40;
 
 private:
     struct sFight {

@@ -1122,3 +1122,48 @@ TEST_CASE("without a window manager, a choice is answered with the first option,
     CHECK(ask() == "picked 0");
     g_Game->set_message_sink(nullptr);
 }
+
+TEST_CASE("the try-outs of the arena never break off, and train combat and magic") {
+    ensure_game();
+    std::ifstream file("Resources/Scripts/MeetArenaTry.lua");
+    REQUIRE(file.good());
+    std::stringstream buffer;
+    buffer << file.rdbuf();
+    // every value of the girl is remembered, so that one can see what the potion and her hidden talent do
+    const char* suffix = R"LUA(
+        function Run()
+            local hired, talented, dungeon = 0, 0, 0
+            for run = 1, 5000 do
+                math.randomseed(run)
+                local values, changed, taken, locked = {}, {}, nil, nil
+                local girl = setmetatable({}, {__index = function(_, k)
+                    if k == "has_trait" then return function() return false end end
+                    return function(_, by)
+                        values[k] = values[k] or 40
+                        if by then
+                            values[k] = math.max(0, math.min(100, values[k] + by))
+                            changed[k] = true
+                        end
+                        return values[k]
+                    end
+                end})
+                values.agility = 80
+                wm.AcquireGirl = function(g) taken = g end
+                wm.ToDungeon = function(g) locked = g end
+                local ok, err = pcall(MeetArena, girl)
+                if not ok then return "error: " .. tostring(err) end
+                if changed.bdsm or changed.refinement then return "bdsm or refinement" end
+                if (taken and taken ~= girl) or (locked and locked ~= girl) then return "somebody else" end
+                if taken and values.agility < 80 then return "the potion took more than it gave" end
+                if taken then hired = hired + 1 end
+                if locked then dungeon = dungeon + 1 end
+                if taken and (values.combat > 40 or values.magic > 40) then talented = talented + 1 end
+            end
+            return string.format("ok: %s", hired > 500 and talented > 100 and dungeon > 0)
+        end
+    )LUA";
+    sTestScript test(std::string(MEET_TOWN_PREFIX) + buffer.str() + suffix);
+    auto result = test.script.RunSynchronous("Run", {});
+    REQUIRE(std::holds_alternative<std::string>(result));
+    CHECK(std::get<std::string>(result) == "ok: true");
+}
