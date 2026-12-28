@@ -187,6 +187,24 @@ the other shift free.
    * [x] A girl cannot get pregnant by a beast (Martin, 27 December): the fights of the arena, the catacombs, the beast
      capture, the farm and the brothel, and the items that do it
 
+## The arena around a league (Martin's decisions of 28 December; the project's document "Aréna ve Velvet Crown")
+Decided:
+* Magic and weapons are balanced in every fight, also in those of the gangs and in the catacombs. This comes first, as a
+  pull request of its own
+* Nobody cheats: no forbidden potion, no bribes and no fixed fights, neither for the player nor for the rivals
+* Any owner may hold as many places of a league as his women win
+* 24 famous women warriors, three of each style, made by hand, start the gold league. Martin confirms the list first
+
+Open:
+* [ ] Stage 1, magic in a fight. Today the better mage fails her spells more often (`MagicalAttack::spell_chance` in
+  `combat/action.cpp` counts the magic the wrong way round), and still beats an equal warrior in about three fights of four.
+  Repair both at once: the repair alone makes a mage nearly unbeatable
+* [ ] The later stages: an honest fight with eight styles and experience; the league, the qualification and the big
+  tournament; items of the workshop; the arena as a business; gladiators who change their owner; the other buildings; the
+  town and the rivals. The faults found in the arena of today are listed in the document and belong to the first two stages
+* [ ] Work out the chariot races and the breeding of horses in the same detail as the gladiators: stables, drivers and
+  horses with names, rules, items and links to the farm and the workshop. They are built after the farm or together with it
+
 ## Scripting
 * [ ] Extend lua scripting to cover everything the old scripts did
 * [ ] New Commands:
