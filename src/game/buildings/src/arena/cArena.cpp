@@ -22,6 +22,7 @@
 
 #include "cArena.h"
 #include "cGangs.h"
+#include "Gladiators.h"
 #include "buildings/cBuilding.h"
 #include "IGame.h"
 #include "sStorage.h"
@@ -84,13 +85,12 @@ void sArena::OnEndShift(bool is_night) {
     long lost = 0;
     for (const auto& fight : m_Fights) {
         sGirl& girl = fight.Shift->girl();
-        // nobody pays for a girl who died in the ring
-        if (girl.is_dead()) continue;
+        if (girl.is_dead()) continue;       // the shift can end badly for another reason
         const int paid = int(fight.Gold * share(place));
         fight.Shift->Earnings = paid;
         lost += fight.Gold - paid;
         std::stringstream ss;
-        ss << "${name} drew in " << fight.Spectators << " people to watch her and you earned " << paid << " from it.";
+        ss << "${name} drew in " << fight.Spectators << " people, who paid " << paid << " gold to watch her.";
         if (paid < fight.Gold) {
             ss << " It was number " << place + 1 << " among the fights of the shift, and the crowd paid only "
                << (share(place) >= 0.5 ? "half" : "a quarter") << " for it.";
@@ -112,6 +112,8 @@ void sArena::auto_assign_job(sGirl& target, std::stringstream& message, bool is_
     std::stringstream& ss = message;
 
     ss << "The Doctore assigns " << target.FullName() << " to ";
+    constexpr double GOOD_FIGHTER = 55;     // of 100, a new one of the bronze league or better
+    const bool fighter = gladiators::skills(target, gladiators::style(target)) >= GOOD_FIGHTER && !gladiators::wounded(target);
 
     // need at least 1 guard and 1 cleaner (because guards must be free, they get assigned first)
     if (target.is_free() && num_girls_on_job(JOB_CITYGUARD, is_night) < 1)
@@ -137,7 +139,8 @@ void sArena::auto_assign_job(sGirl& target, std::stringstream& message, bool is_
         ss << "work cleaning the arena.";
     }
 
-        // Assign fighters - 50+ combat. The fights are at night only, by day the fighters are free
+        // Assign fighters who are good in their style, with weapons or magic. The fights are at night only, by day the
+        // fighters are free
 
         /*    Only fight beasts if there are 10 or more available
         *        and 1 girl per 10 beasts so they don't get depleted too fast.
@@ -145,7 +148,7 @@ void sArena::auto_assign_job(sGirl& target, std::stringstream& message, bool is_
         *        until each building has their own beast supply.
         *    The farm will supply them when more work gets done to it
         */
-    else if (target.combat() > 60 && g_Game->storage().beasts() >= 10 &&
+    else if (fighter && g_Game->storage().beasts() >= 10 &&
             num_girls_on_job(JOB_FIGHTBEASTS, SHIFT_NIGHT) < g_Game->storage().beasts() / 10)
     {
         target.m_DayJob = JOB_RESTING;
@@ -153,7 +156,7 @@ void sArena::auto_assign_job(sGirl& target, std::stringstream& message, bool is_
         ss << "work fighting beast in the arena.";
     }
         // if there are not enough beasts, have the girls fight other girls
-    else if (target.combat() > 60 && num_girls_on_job(JOB_FIGHTARENAGIRLS, SHIFT_NIGHT) < 1)
+    else if (fighter && num_girls_on_job(JOB_FIGHTARENAGIRLS, SHIFT_NIGHT) < FULL_FIGHTS)
     {
         target.m_DayJob = JOB_RESTING;
         target.m_NightJob = JOB_FIGHTARENAGIRLS;

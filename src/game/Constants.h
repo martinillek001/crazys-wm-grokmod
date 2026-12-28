@@ -236,7 +236,7 @@ enum JOBS {
 
 
     // `J` Job Arena - Fighting
-    JOB_FIGHTBEASTS,        // customers come to place bets on who will win, girl may die (uses beasts resource)
+    JOB_FIGHTBEASTS,        // customers come to place bets on who will win (uses beasts resource)
     JOB_FIGHTARENAGIRLS,
     JOB_FIGHTTRAIN,
     //JOB_JOUSTING        = ;

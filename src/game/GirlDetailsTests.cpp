@@ -11,6 +11,7 @@
 #include <utility>
 #include <vector>
 #include <SDL.h>
+#include "Gladiators.h"
 #include "doctest.h"
 #include "IGame.h"
 #include "Prison.h"
@@ -1034,6 +1035,68 @@ TEST_CASE("girl details: the treatment button sends her to the clinic and takes 
         window_manager().UpdateCurrent();
         CHECK(ui.ivy->m_Building == ui.brothel);
         CHECK(ui.ivy->m_DayJob == JOB_CLEANING);
+    }
+}
+
+TEST_CASE("girl details: the sheet of a fighter shows her strength, and the arena button changes her style and tactics") {
+    for (auto size : {std::pair<int, int>{1920, 1080}, std::pair<int, int>{1024, 768}}) {
+        sDetailsUi ui(size.first, size.second);
+        if (!ui.ok) return;
+        INFO(size.first);
+        const int id = ui.screen->get_id_optional("ArenaButton");
+        REQUIRE(id >= 0);
+        cUIWidget* button = ui.screen->GetWidget(id);
+        CHECK(button->IsHidden());                      // she is in a brothel
+        CHECK(ui.find("Strength").first == -1);
+
+        auto& arena = g_Game->buildings().AddBuilding(BrothelCreationData{20, "Sands", BuildingType::ARENA});
+        for (STATS stat : {STAT_STRENGTH, STAT_SPIRIT, STAT_CONSTITUTION}) ui.mela->set_stat(stat, 70);
+        ui.mela->set_skill_direct(SKILL_COMBAT, 70);
+        ui.mela->m_Gladiator.Experience = 42;
+        ui.mela->m_Gladiator.Style = gladiators::IRONCLAD;
+        ui.mela->m_Gladiator.Wins = 9;
+        ui.mela->m_Gladiator.Losses = 7;
+        auto& other = ui.mela->m_Gladiator.Opponent;
+        other.Name = "Kara Vale";
+        other.Style = gladiators::NET;
+        other.Skills = 60;
+        other.Experience = 50;
+        arena.add_girl(ui.brothel->remove_girl(ui.mela.get()));
+        ui.press(SDLK_d);
+        CHECK_FALSE(button->IsHidden());
+        const SDL_Rect own{button->GetXPos(), button->GetYPos(), button->GetWidth(), button->GetHeight()};
+        int covered = 0;
+        for (auto& control : ui.controls()) covered += overlap(own, control.second);
+        CHECK(covered == 1);
+        CHECK(ui.row("Style").value == "Ironclad");
+        CHECK(ui.row("Strength").value == "42");        // 70 x 71 %, and a net is bad for plates
+        CHECK(ui.row("Experience").value == "42");
+        CHECK(ui.row("Opponent").value == "Kara Vale, 45");
+        CHECK(ui.row("Opponent").tone == ESheetTone::WARNING);
+        CHECK(ui.row("Chance").value == "45 %");
+        ui.save(size.first == 1920 ? "arena_sheet_1080p" : "arena_sheet_4_3");
+
+        const auto choose = [&](int first, int second) {
+            ui.click(own.x + own.w / 2, own.y + own.h / 2);
+            if (first == 0 && second == 5) ui.save(size.first == 1920 ? "arena_what_1080p" : "arena_what_4_3");
+            for (int i = 0; i <= first; ++i) ui.press(SDLK_DOWN);
+            ui.press(SDLK_RETURN);
+            if (second == 5 || second == 0) {
+                ui.save(std::string(first ? "arena_tactics_" : "arena_styles_") + (size.first == 1920 ? "1080p" : "4_3"));
+            }
+            for (int i = 0; i <= second; ++i) ui.press(SDLK_DOWN);
+            ui.press(SDLK_RETURN);
+            window_manager().UpdateCurrent();
+        };
+        choose(0, 5);
+        CHECK(gladiators::style(*ui.mela) == gladiators::IRONCLAD);
+        CHECK(ui.mela->m_Gladiator.NewStyle == gladiators::ICE);
+        const auto& text = ui.page(SHEET_OVERVIEW).sections.at(ui.find("Style").first).text;
+        CHECK(text.find("She learns to be an ice mage: 4 weeks more") != std::string::npos);
+        choose(1, 0);
+        CHECK(ui.mela->m_Gladiator.Tactics == gladiators::CAREFUL);
+        CHECK(ui.row("Strength").value == "38");
+        ui.save(size.first == 1920 ? "arena_after_1080p" : "arena_after_4_3");
     }
 }
 

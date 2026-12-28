@@ -61,7 +61,8 @@ set(SRC cEvents.cpp
         Patrons.cpp
         TownEvents.cpp
         Applicants.cpp
-        FightRisk.cpp
+        Gladiators.cpp
+        Meeting.cpp
         Districts.cpp
         RivalDiplomacy.cpp
         HouseSize.cpp
@@ -246,7 +247,7 @@ add_executable(WhoreMasterTest EXCLUDE_FROM_ALL ${AllWmObjects} unittest.cpp ../
         MainMenuTests.cpp
         GalleryTests.cpp
         TheatreTests.cpp
-        AnalysisFixesTests.cpp BugPackageTests.cpp ProduceTests.cpp ApplicantsTests.cpp FightRiskTests.cpp AdvertisingTests.cpp PrisonTests.cpp
+        AnalysisFixesTests.cpp BugPackageTests.cpp ProduceTests.cpp ApplicantsTests.cpp GladiatorTests.cpp MeetingTests.cpp AdvertisingTests.cpp PrisonTests.cpp
         BalanceTests.cpp
         LinksTests.cpp
         RebuildTests.cpp

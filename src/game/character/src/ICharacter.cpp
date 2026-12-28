@@ -514,6 +514,24 @@ int ICharacter::get_attribute(StatSkill id) const {
     return std::visit(visitor, id);
 }
 
+int ICharacter::get_attribute_bare(StatSkill id) const {
+    const bool is_stat = std::holds_alternative<STATS>(id);
+    const int index = is_stat ? static_cast<int>(std::get<STATS>(id)) : static_cast<int>(std::get<SKILLS>(id));
+    const auto& data = is_stat ? m_Stats[index] : m_Skills[index];
+    int value = data.m_Value + data.m_PermanentMods + data.m_TempMods;
+    value += is_stat ? m_Traits->stat_effects()[index] : m_Traits->skill_effects()[index];
+    for (const auto& [item, entry] : inventory().all_items()) {
+        if (entry.equipped <= 0) continue;
+        for (const auto& effect : item->m_Effects) {
+            if (effect.m_Affects == (is_stat ? sEffect::Stat : sEffect::Skill) && effect.m_EffectID == index) {
+                value -= entry.equipped * effect.m_Amount;
+            }
+        }
+    }
+    const auto& limits = is_stat ? get_all_stats()[index] : get_all_skills()[index];
+    return std::clamp(value, limits.Min, limits.Max);
+}
+
 int ICharacter::update_attribute(StatSkill id, int amount) {
     UpdateVisitor visitor{this, amount};
     return std::visit(visitor, id);

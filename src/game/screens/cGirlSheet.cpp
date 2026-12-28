@@ -19,10 +19,12 @@
 #include "cGirlSheet.h"
 #include <algorithm>
 #include <cctype>
+#include <cmath>
 #include <cstring>
 #include <sstream>
 #include "Audience.h"
 #include "Family.h"
+#include "Gladiators.h"
 #include "IGame.h"
 #include "Stamina.h"
 #include "Prison.h"
@@ -272,6 +274,73 @@ namespace {
         return traits;
     }
 
+    /// How she fights in the arena: for a girl who lives there or who has fought there.
+    sSheetSection arena_section(sGirl& girl, bool purchase) {
+        namespace g = gladiators;
+        const auto& her = girl.m_Gladiator;
+        const auto style = g::style(girl);
+        const double known = g::experience(girl);
+        sSheetSection arena;
+        arena.title = "Arena";
+        arena.icon = "b-arena";
+        arena.columns = 2;
+
+        sSheetRow experience;
+        experience.kind = sSheetRow::BAR;
+        experience.label = "Experience";
+        experience.value = std::to_string(std::lround(known));
+        experience.fraction = std::clamp((float)known / 100.f, 0.f, 1.f);
+        experience.tone = ESheetTone::BRASS;
+        experience.tooltip = "With no experience she uses half of what she can, with 100 all of it. She learns in fights, most "
+                             "from a win over somebody stronger. Training brings her up to " +
+                             std::to_string((int)g::TRAINING_LIMIT) + ".";
+        arena.rows.push_back(experience);
+
+        auto strength = g::strength(girl);
+        arena.rows.push_back(fact("Style", capitalized(g::data(style).Name), ESheetTone::NEUTRAL,
+                                  "She fights with " + std::string(g::data(style).Fights) + ". Her skills for it are " +
+                                  std::to_string(std::lround(strength.Skills)) + " of 100."));
+        if (her.Wins + her.Losses > 0) {
+            arena.rows.push_back(fact("Fights", std::to_string(her.Wins) + " won" + DOT + std::to_string(her.Losses) + " lost"));
+        }
+        if (purchase || !girl.m_Building || girl.m_Building->type() != BuildingType::ARENA) {
+            arena.rows.push_back(fact("Strength", std::to_string(std::lround(strength.total())), ESheetTone::NEUTRAL, strength.text()));
+            return arena;
+        }
+
+        const auto percent = [](double chance) { return std::to_string(std::max(1L, std::lround(100 * chance))) + " %"; };
+        const auto& other = g::opponent(girl);
+        const auto others = g::EStyle(other.Style);
+        strength = g::strength(girl, other);
+        const auto fight = g::outlook(girl, JOB_FIGHTARENAGIRLS);
+        const auto tone = strength.Advantage > 0 ? ESheetTone::GOOD : strength.Advantage < 0 ? ESheetTone::WARNING : ESheetTone::NEUTRAL;
+        arena.rows.push_back(fact("Strength", std::to_string(std::lround(strength.total())), ESheetTone::NEUTRAL,
+                                  "In her next fight."));
+        arena.rows.push_back(fact("Opponent", other.Name + ", " + std::to_string(std::lround(g::strength(other))), tone,
+                                  capitalized(g::with_article(others)) + ", " + g::advantage_text(strength.Advantage) + "."));
+        arena.rows.push_back(fact("Chance", percent(fight.Wins), ESheetTone::NEUTRAL,
+                                  "Every fight has a winner."));
+        arena.rows.push_back(fact("Tactics", capitalized(g::tactics_text(her.Tactics))));
+        if (const int out = g::weeks_wounded(girl)) {
+            arena.rows.push_back(fact("Wounded", weeks(out) + " more", ESheetTone::DANGER, "The healer does not let her fight before."));
+        } else {
+            arena.rows.push_back(fact("Wound risk", percent(fight.Wound), ESheetTone::NEUTRAL,
+                                      "A wound keeps her out of the arena for " + weeks(g::WOUND_WEEKS) + ". Nobody dies there."));
+        }
+        arena.text = "Her strength: " + strength.text() + ".";
+        const std::string why = strength.Advantage > 0 ? g::reason(style, others) : g::reason(others, style);
+        if (!why.empty()) arena.text += "\n" + why;
+        if (her.NewStyle >= 0) {
+            arena.text += "\nShe learns to be " + g::with_article(g::EStyle(her.NewStyle)) + ": " + weeks(her.StyleWeeks) +
+                          " more of fights or training.";
+        }
+        return arena;
+    }
+
+    bool has_arena_section(const sGirl& girl) {
+        return (girl.m_Building && girl.m_Building->type() == BuildingType::ARENA) || gladiators::experience(girl) > 0;
+    }
+
     sSheetPage overview_page(sGirl& girl, bool purchase) {
         sSheetPage page;
         page.name = "Overview";
@@ -293,6 +362,7 @@ namespace {
             glance.rows.push_back(fact("Pay per customer", std::to_string(girl.askprice()) + " gold",
                                        ESheetTone::NEUTRAL, "What a customer would pay her on average."));
             page.sections.push_back(glance);
+            if (has_arena_section(girl)) page.sections.push_back(arena_section(girl, purchase));
             page.sections.push_back(traits_section(girl));
         }
 
@@ -311,6 +381,7 @@ namespace {
         condition.rows.push_back(tiredness);
         condition.rows.push_back(stat_bar(girl, STAT_OBEDIENCE, "Obedience"));
         page.sections.push_back(condition);
+        if (has_arena_section(girl)) page.sections.push_back(arena_section(girl, purchase));
 
         sSheetSection glance;
         glance.title = "At a glance";

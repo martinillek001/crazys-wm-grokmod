@@ -26,7 +26,7 @@
 #include "character/willingness.h"
 #include "cGangs.h"
 #include <cmath>
-#include "FightRisk.h"
+#include "Gladiators.h"
 #include "IGame.h"
 #include "CLog.h"
 #include "traits/ITraitSpec.h"
@@ -62,6 +62,7 @@ void cScreenGirlDetails::setup_callbacks()
     SetButtonCallback(m_ReleaseDungeonBtn_id, [this]( ) { release_from_dungeon(); });
     SetButtonCallback(m_TakeGoldBtn_id, [this]( ) { take_gold(*m_SelectedGirl); });
     SetButtonCallback(m_TreatmentBtn_id, [this]( ) { choose_treatment(); });
+    SetButtonCallback(m_ArenaBtn_id, [this]( ) { choose_fight(); });
     // the sheet's tabs and the S key turn its pages
     SetButtonCallback(m_MoreBtn_id, [this]( ) { m_Sheet->NextPage(); });
     SetButtonCallback(m_InventoryBtn_id, [this]( ) {
@@ -156,6 +157,7 @@ void cScreenGirlDetails::init(bool back)
         EditTextItem(ss.str(), m_InteractCount_id);
     }
     DisableWidget(m_TreatmentBtn_id, !m_SelectedGirl->m_Building);
+    HideWidget(m_ArenaBtn_id, !m_SelectedGirl->m_Building || m_SelectedGirl->m_Building->type() != BuildingType::ARENA);
     DisableWidget(m_TakeGoldBtn_id, (m_SelectedGirl->m_Money <= 0));
     SetCheckBox(m_UseAntiPregToggle_id, (m_SelectedGirl->m_UseAntiPreg));
     SetCheckBox(m_ForcedWorkToggle_id, willingness::is_forced(*m_SelectedGirl));
@@ -395,6 +397,69 @@ void cScreenGirlDetails::choose_treatment()
                  });
 }
 
+void cScreenGirlDetails::choose_fight()
+{
+    if (!m_SelectedGirl) return;
+    const auto& girl = *m_SelectedGirl;
+    const auto learns = girl.m_Gladiator.NewStyle >= 0
+            ? ", and learns to be " + gladiators::with_article(gladiators::EStyle(girl.m_Gladiator.NewStyle)) : std::string();
+    input_choice("How should " + girl.FullName() + " fight?",
+                 {"Her style: " + std::string(gladiators::data(gladiators::style(girl)).Name) + learns,
+                  "Her tactics: " + std::string(gladiators::tactics_text(girl.m_Gladiator.Tactics)),
+                  "Leave it so"}, [this](int choice) {
+                     if (choice == 0) choose_style();
+                     if (choice == 1) choose_tactics();
+                 });
+}
+
+void cScreenGirlDetails::choose_style()
+{
+    if (!m_SelectedGirl) return;
+    auto girl = m_SelectedGirl;
+    const auto hers = gladiators::style(*girl);
+    std::vector<std::string> options;
+    for (int i = 0; i < gladiators::NUM_STYLES; ++i) {
+        const auto style = gladiators::EStyle(i);
+        std::string text = gladiators::data(style).Name;
+        text[0] = (char)std::toupper((unsigned char)text[0]);
+        text += ", strength " + std::to_string(std::lround(gladiators::strength(*girl, style).total()));
+        if (style == hers) text += " (now)";
+        for (const int points : {8, -8}) {
+            std::string others;
+            for (int j = 0; j < gladiators::NUM_STYLES; ++j) {
+                if (gladiators::advantage(style, gladiators::EStyle(j)) != points) continue;
+                others += (others.empty() ? "" : " and ") + std::string(gladiators::data(gladiators::EStyle(j)).Name);
+            }
+            if (!others.empty()) text += (points > 0 ? ", strong against " : ", weak against ") + others;
+        }
+        options.push_back(text);
+    }
+    const bool learns = gladiators::experience(*girl) > 0;
+    input_choice("In which style should " + girl->FullName() + " fight?" +
+                 (learns ? " She learns another one in " + std::to_string(gladiators::LEARN_WEEKS) +
+                           " weeks of fights or training, and fights in her own until then." : std::string()),
+                 std::move(options), [this, girl](int choice) {
+                     if (choice < 0 || choice >= gladiators::NUM_STYLES) return;
+                     gladiators::choose_style(*girl, gladiators::EStyle(choice));
+                     m_Refresh = true;
+                 });
+}
+
+void cScreenGirlDetails::choose_tactics()
+{
+    if (!m_SelectedGirl) return;
+    auto girl = m_SelectedGirl;
+    const std::string points = std::to_string(gladiators::TACTICS_POINTS);
+    input_choice("What matters most for " + girl->FullName() + "?",
+                 {"Careful: " + points + " less strength, a third of the wounds",
+                  "As usual",
+                  "All out: " + points + " more strength, three times the wounds"}, [this, girl](int choice) {
+                     if (choice < 0 || choice > 2) return;
+                     girl->m_Gladiator.Tactics = choice - 1;
+                     m_Refresh = true;
+                 });
+}
+
 void cScreenGirlDetails::do_interaction()
 {
     if (!m_SelectedGirl) return;
@@ -434,10 +499,9 @@ void cScreenGirlDetails::RefreshJobList()
         if (m_SelectedGirl) {
             const auto* job = g_Game->job_manager().get_job((JOBS)i);
             if (job && job->IsJobValid(*m_SelectedGirl, m_EditNightShift)) {
-                if (fight_risk::deadly((JOBS)i)) {
+                if (gladiators::is_fight((JOBS)i)) {
                     // first and short: the list is narrow
-                    const auto risk = fight_risk::estimate(*m_SelectedGirl, (JOBS)i);
-                    btext << "  [Dies " << (risk.Dies < 1 ? std::string("<1") : std::to_string(std::lround(risk.Dies))) << "%]";
+                    btext << "  [Wins " << std::lround(100 * gladiators::outlook(*m_SelectedGirl, (JOBS)i).Wins) << "%]";
                 }
                 auto refuse = job->EstimateRefusal(*m_SelectedGirl);
                 if (refuse.Forced) {

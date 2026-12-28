@@ -143,6 +143,8 @@ public:
     //                                        STATS
     // -----------------------------------------------------------------------------------------------------------------
     int get_attribute(StatSkill id) const;
+    /// What it is without the gear she wears.
+    int get_attribute_bare(StatSkill id) const;
     int update_attribute(StatSkill id, int amount);
     /// Updates the attribute with an amount between min and max (inclusive), if its current value is less than target.
     /// If the current value exceeds target, the update amount is decreased.

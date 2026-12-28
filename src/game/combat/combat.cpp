@@ -112,7 +112,7 @@ bool Combat::round(int num) {
     get_initiatives(m_Attackers);
     get_initiatives(m_Defenders);
 
-    // sort combatants according to initiative
+    // sort combatants according to initiative, the fastest first
 
     // for some reason, std::sort occasionally caused crashes here,
     // this manual bubble sort might be less efficient, but we do
@@ -121,7 +121,7 @@ bool Combat::round(int num) {
         bool swapped = false;
         for(int i = 0; i < m_CombatOrder.size() - 1; ++i)
         {
-            if(m_CombatOrder[i].initiative > m_CombatOrder[i+1].initiative) {
+            if(m_CombatOrder[i].initiative < m_CombatOrder[i+1].initiative) {
                 std::swap(m_CombatOrder[i], m_CombatOrder[i+1]);
                 swapped = true;
             }

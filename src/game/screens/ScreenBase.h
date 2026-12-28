@@ -468,6 +468,7 @@ namespace screens {
         protected:
             int m_AccomSlider_id     = -1;
             int m_AccomValue_id      = -1;
+            int m_ArenaBtn_id        = -1;
             int m_BackBtn_id         = -1;
             int m_DayBtn_id          = -1;
             int m_ForcedWorkToggle_id = -1;

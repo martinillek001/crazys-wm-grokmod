@@ -48,6 +48,10 @@ public:
 
     /// The list of what the clinic can do for her, or the way out of a treatment.
     void choose_treatment();
+    /// Her style and her tactics in the arena.
+    void choose_fight();
+    void choose_style();
+    void choose_tactics();
 
     void release_from_dungeon();
 

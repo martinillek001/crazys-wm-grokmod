@@ -95,24 +95,32 @@ function BouncerShakedown(girl, dangerLev)
             Dialog("One girl rubs your penis and kisses you sweetly as she accepts your offer.")
             wm.AcquireGirl(stripper1)
             count = count + 1
+        else
+            wm.LeavesForGood(stripper1)
         end
         
         if wm.Percent(stripper2:charisma()) and wm.Percent(stripper2:intelligence()) then
             Dialog("With a smile and a boob jiggle, one girl says she will join your club.")
             wm.AcquireGirl(stripper2)
             count = count + 1
+        else
+            wm.LeavesForGood(stripper2)
         end
         
         if wm.Percent(stripper3:charisma()) and wm.Percent(stripper3:intelligence()) then
             Dialog("A big smile lights up one girl\'s face as she says yes")
             wm.AcquireGirl(stripper3)
             count = count + 1
+        else
+            wm.LeavesForGood(stripper3)
         end
         
         if wm.Percent(stripper4:charisma()) and wm.Percent(stripper4:intelligence()) then
             Dialog("One girl excitedly says yes, jumping up and down with her breasts swinging wildly.")
             wm.AcquireGirl(stripper4)
             count = count + 1
+        else
+            wm.LeavesForGood(stripper4)
         end
         
         if count < 4 then
@@ -165,6 +173,7 @@ function DefendBrothel(girl)
         wm.SetPlayerDisposition(-5)
         if wm.Percent(70) then
             Dialog("She never sees you coming. Such a pity. But your strike is true, and the mage drops dead at your feet.")
+            wm.LeavesForGood(girl)
             Dialog("Your men scream their battle cries and charge into the fray. The enemy gang beats a hasty retreat.")
             Dialog("The serenity you felt at the church is destroyed, but your quick action has prevented serious damage to your brothel.")
             return

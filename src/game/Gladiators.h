@@ -1,0 +1,192 @@
+/*
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <http://www.gnu.org/licenses/>.
+ */
+
+#ifndef WM_GLADIATORS_H
+#define WM_GLADIATORS_H
+
+#include <array>
+#include <string>
+#include <vector>
+#include "Constants.h"
+#include "character/gladiator.h"
+
+class cBuilding;
+struct sGirl;
+struct sInventoryItem;
+
+/*!
+ * \brief The fights of the arena: eight styles, experience and a strength that the player sees in parts.
+ * \details The arena does not use the blows and spells of Combat, which the gangs, the catacombs and the guard use. A
+ * fighter has one number:
+ *
+ *   strength = skills x (50 % + half her experience) + weapon and armor + the advantage of her style + tactics - tired
+ *
+ * Her skills are 35 % combat, or magic for the four styles of magic, 25 % and 20 % the two stats of her style and 20 %
+ * constitution, all without what her gear adds, or it would count twice. The difference of two strengths is her chance
+ * to win: 10 more is 64 %, 20 more is 76 %, 30 more is 85 %. Every fight has a winner, and nobody dies.
+ *
+ * She gets her experience only in fights: a new girl uses half of what she can, after a year about 86 %.
+ */
+namespace gladiators {
+    enum EStyle { NO_STYLE = -1, SWORD, IRONCLAD, NET, BERSERKER, FIRE, ICE, WARD, ILLUSION, NUM_STYLES };
+
+    struct sStyle {
+        const char* Id;             ///< in the save
+        const char* Name;           ///< "ice mage"
+        const char* Article;        ///< "an"
+        bool Magic;                 ///< she fights with magic instead of combat
+        STATS First, Second;        ///< 25 % and 20 % of her skills
+        const char* Fights;         ///< "a staff and a winter cloak"
+    };
+    const sStyle& data(EStyle style);
+    std::string with_article(EStyle style);         ///< "an ice mage"
+
+    /// What her style adds to her strength against the other style: -8, -4, 0, 4 or 8.
+    int advantage(EStyle hers, EStyle others);
+    const char* advantage_text(int points);         ///< "very good for her", "bad for her"
+    /// Why the first beats the second, for the big advantages; empty for the others.
+    std::string reason(EStyle winner, EStyle loser);
+
+    // ---------------------------------------------------------------------------------------------------------------
+    //  Her style
+    // ---------------------------------------------------------------------------------------------------------------
+    constexpr int LEARN_WEEKS = 4;
+    double skills(const sGirl& girl, EStyle style);     ///< 0..100
+    EStyle suggested(const sGirl& girl);                ///< the style that suits her best
+    EStyle style(const sGirl& girl);                    ///< the one she has, or the suggested one
+    /// The player chooses. Before her first fight she just takes the style, later she learns it for LEARN_WEEKS weeks of
+    /// fights or training. Her own style ends the learning.
+    void choose_style(sGirl& girl, EStyle style);
+    /// A shift of fights or training: a week of learning, once a week. Returns true when she has the new style now.
+    bool practise_style(sGirl& girl);
+
+    enum ETactics { CAREFUL = -1, NORMAL = 0, ALL_OUT = 1 };
+    constexpr int TACTICS_POINTS = 4;                   ///< what the tactics add or take
+    const char* tactics_text(int tactics);
+
+    // ---------------------------------------------------------------------------------------------------------------
+    //  Her experience
+    // ---------------------------------------------------------------------------------------------------------------
+    constexpr double GLADIATRIX_EXPERIENCE = 30;        ///< a Gladiatrix of an old save, or one who comes as one
+    constexpr double TRAINING_LIMIT = 15;               ///< training alone does not bring her further
+    constexpr double TRAINING_STEP = 0.5;               ///< a shift
+    constexpr double DOCTORE_FROM = 80;                 ///< a doctore of this experience teaches what she knows
+    constexpr double DOCTORE_BONUS = 0.25;
+    double experience(const sGirl& girl);
+    /// Before her first fight or training: writes down what style() and experience() say.
+    void settle(sGirl& girl);
+    /// What a fight gives her. `lead` is how much stronger the other one is.
+    double experience_gain(double experience, bool won, double lead);
+    void train(sGirl& girl);
+
+    // ---------------------------------------------------------------------------------------------------------------
+    //  Her gear
+    // ---------------------------------------------------------------------------------------------------------------
+    constexpr int MASTER_FROM = 50;                     ///< the experience a masterpiece needs
+    /// What the best weapon and armor she owns add to her strength, by what they do for her style: none, decent,
+    /// excellent and masterly gear add 0, 4, 7, 10 for a weapon and 0, 4, 5, 8 for armor.
+    struct sGear {
+        const sInventoryItem* Weapon = nullptr;
+        const sInventoryItem* Armor = nullptr;
+        int WeaponPoints = 0;
+        int ArmorPoints = 0;
+    };
+    sGear gear(const sGirl& girl, EStyle style);
+    int weapon_points(const sInventoryItem& item, EStyle style);
+    int armor_points(const sInventoryItem& item, EStyle style);
+
+    // ---------------------------------------------------------------------------------------------------------------
+    //  Her strength
+    // ---------------------------------------------------------------------------------------------------------------
+    struct sStrength {
+        double Skills = 0;          ///< 0..100
+        double Experience = 0;      ///< 0..100
+        int Weapon = 0;
+        int Armor = 0;
+        int Advantage = 0;
+        int Tactics = 0;
+        double Tired = 0;           ///< what tiredness, wounds and a mage's empty mana take
+
+        double used() const;        ///< the part of her skills that she uses, 50..100 %
+        double total() const;
+        /// "31 skills (60 at 52 %) + 8 gear + 4 style - 3 tired"
+        std::string text() const;
+    };
+    /// Against nobody in particular, so without the advantage of her style.
+    sStrength strength(const sGirl& girl);
+    sStrength strength(const sGirl& girl, EStyle style);        ///< as she would be in this style
+    sStrength strength(const sGirl& girl, const sArenaOpponent& opponent);
+    double strength(const sArenaOpponent& opponent);
+    /// The chance to win, 0..1, for one who is `lead` stronger.
+    double win_chance(double lead);
+
+    // ---------------------------------------------------------------------------------------------------------------
+    //  Her opponents
+    // ---------------------------------------------------------------------------------------------------------------
+    /// The women of the arena are of four levels, as the leagues will be.
+    enum ELevel { NEWCOMER, BRONZE, SILVER, GOLD, NUM_LEVELS };
+    constexpr int NEWCOMER_LIMIT = 20;                  ///< the most experience of a newcomer
+    sArenaOpponent draw_opponent(ELevel level);
+    /// The arena looks for somebody of her strength: the closest of a few it knows.
+    sArenaOpponent find_opponent(const sGirl& girl);
+    /// The one she fights next. The arena chooses her when somebody asks, and she waits until the fight; the dice of the
+    /// game do not notice.
+    const sArenaOpponent& opponent(sGirl& girl);
+    /// A beast has no style, no experience and no gear.
+    sArenaOpponent draw_beast();
+    /// The weakest and the strongest beast.
+    constexpr int WEAKEST_BEAST = 25;
+    constexpr int STRONGEST_BEAST = 65;
+
+    // ---------------------------------------------------------------------------------------------------------------
+    //  The fight
+    // ---------------------------------------------------------------------------------------------------------------
+    constexpr int WOUND_WEEKS = 2;                      ///< a wounded fighter misses so many fights
+    constexpr int TOO_HURT = 20;                        ///< with less health the arena does not let her in
+    struct sResult {
+        bool Won = false;
+        bool Wounded = false;
+        double Chance = 0;          ///< 0..1, before the fight
+        double Hers = 0;            ///< the strengths
+        double Others = 0;
+    };
+    /// Every fight has a winner. She gains experience and bruises, and may get a wound that keeps her out of the arena for
+    /// WOUND_WEEKS weeks. She never dies. `beast`: half the experience.
+    sResult fight(sGirl& girl, const sArenaOpponent& opponent, bool beast);
+    bool wounded(const sGirl& girl);
+    int weeks_wounded(const sGirl& girl);
+    /// The chance of a wound, 0..1.
+    double wound_chance(const sGirl& girl, bool won);
+
+    /// Whether the job is a fight of the arena.
+    bool is_fight(JOBS job);
+    /// What to expect of the next fight in this job.
+    struct sOutlook {
+        double Wins = 0;            ///< 0..1
+        double Wound = 0;           ///< 0..1
+    };
+    sOutlook outlook(sGirl& girl, JOBS job);
+    std::string percent_text(double chance);            ///< "about 64 %", "under 1 %"
+
+    /// How many come to see a fight between these two strengths, and how much more or fewer because of her: her fame, her
+    /// looks and her traits (`work.fightarena`).
+    double spectators(double hers, double others);
+    double appeal(const sGirl& girl);
+    /// The winner's side gets more of the crowd's gold than the loser's.
+    constexpr double WINNER_PAY = 1.37;
+    constexpr double LOSER_PAY = 0.63;
+}
+
+#endif // WM_GLADIATORS_H

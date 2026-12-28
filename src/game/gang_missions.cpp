@@ -26,6 +26,7 @@
 #include "IGame.h"
 #include "Factions.h"
 #include "Law.h"
+#include "Meeting.h"
 #include "cGangs.h"
 #include "cGangManager.hpp"
 #include "Districts.h"
@@ -1060,7 +1061,7 @@ bool cMissionCatacombs::execute_mission(sGang& gang, std::stringstream& ss)
     int bringbacknum = 0;
     int gold = 0;
 
-    std::vector<std::shared_ptr<sGirl>> captured_girls;
+    std::vector<meeting::cStranger> captured_girls;
 
     // do the intro text
     ss << cGirls::catacombs_look_for(gang_manager().Gang_Gets_Girls(), gang_manager().Gang_Gets_Items(), gang_manager().Gang_Gets_Beast());
@@ -1087,12 +1088,16 @@ bool cMissionCatacombs::execute_mission(sGang& gang, std::stringstream& ss)
                 ugirl = g_Game->CreateRandomGirl(SpawnReason::CATACOMBS);
             }
 
-            if(ugirl && AttemptCapture(gang, *ugirl) == EAttemptCaptureResult::CAPTURED)
-            {
-                bringbacknum += 10;
-                captured_girls.push_back(ugirl);
+            bringbacknum += 5;
+            if (ugirl) {
+                const meeting::cStranger met(ugirl);
+                if (AttemptCapture(gang, *ugirl) == EAttemptCaptureResult::CAPTURED) {
+                    bringbacknum += 5;
+                    captured_girls.push_back(met);
+                } else {
+                    met.goes_away();
+                }
             }
-            else bringbacknum += 5;
         }
         else if (choice < gang_manager().Gang_Gets_Girls() + gang_manager().Gang_Gets_Items())    // get item = 4 points
         {
@@ -1171,7 +1176,11 @@ bool cMissionCatacombs::execute_mission(sGang& gang, std::stringstream& ss)
     }
 
     // determine loot
-    if (gang.m_Num < 1) return false;    // they all died
+    if (gang.m_Num < 1)    // they all died
+    {
+        for (const auto& captured : captured_girls) captured.goes_away();
+        return false;
+    }
     else
     {
         if (num == gang.m_Num)    ss << "All " << gang.m_Num << " of them return.\n \n";
@@ -1187,28 +1196,16 @@ bool cMissionCatacombs::execute_mission(sGang& gang, std::stringstream& ss)
         if (!captured_girls.empty())
         {
             ss << "Your men captured " << captured_girls.size() << " girl" << (captured_girls.size() > 1 ? "s" : "") << ":\n";
-            for (auto& girl: captured_girls)
+            for (const auto& captured : captured_girls)
             {
-                if (girl.unique())
-                {
-                    ss << "   " << girl->FullName() << "   (u)\n";
-                    girl->remove_status(STATUS_CATACOMBS);
-                    std::stringstream NGmsg;
-                    girl->add_temporary_trait(traits::KIDNAPPED, 2 + g_Dice % 10);
-                    NGmsg << girl->FullName() << " was captured in the catacombs by " << gang.name() << ".";
-                    girl->AddMessage(NGmsg.str(), EImageBaseType::PROFILE, EVENT_GANG);
-                    g_Game->dungeon().AddGirl(girl, DUNGEON_GIRLCAPTURED);
-                }
-                else
-                {
-                    ss << "   " << girl->FullName() << "\n";
-                    std::stringstream NGmsg;
-                    girl->add_temporary_trait(traits::KIDNAPPED, 2 + g_Dice % 10);
-                    NGmsg << girl->FullName() << " was captured in the catacombs by " << gang.name() << ".";
-                    girl->AddMessage(NGmsg.str(), EImageBaseType::PROFILE, EVENT_GANG);
-                    g_Game->dungeon().AddGirl(girl, DUNGEON_GIRLCAPTURED);
-
-                }
+                const auto& girl = captured.owner();
+                ss << "   " << girl->FullName() << (girl->IsUnique() ? "   (u)\n" : "\n");
+                girl->remove_status(STATUS_CATACOMBS);
+                std::stringstream NGmsg;
+                girl->add_temporary_trait(traits::KIDNAPPED, 2 + g_Dice % 10);
+                NGmsg << girl->FullName() << " was captured in the catacombs by " << gang.name() << ".";
+                girl->AddMessage(NGmsg.str(), EImageBaseType::PROFILE, EVENT_GANG);
+                g_Game->dungeon().AddGirl(girl, DUNGEON_GIRLCAPTURED);
                 if (g_Game->get_objective() && g_Game->get_objective()->m_Objective == OBJECTIVE_CAPTUREXCATACOMBGIRLS)
                 {
                     g_Game->get_objective()->m_SoFar++;

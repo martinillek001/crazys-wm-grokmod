@@ -2,7 +2,7 @@ IsStrongGirl = false
 
 ---@param girl wm.Girl
 function MeetArena(girl)
-    Dialog("You hold open try outs to all girls willing to step into the arena and fight for their life.")
+    Dialog("You hold open try outs to all girls willing to step onto the sand and fight for a living.")
     IsStrongGirl = false
     if girl:has_trait(wm.TRAITS.TOUGH, wm.TRAITS.STRONG) or
             girl:magic() >= 50 or girl:combat() >= 50
@@ -14,9 +14,9 @@ function MeetArena(girl)
             r3 = wm.Range(1, 3)
             IsStrongGirl = true
             if r3 >= 2 then
-                girl:bdsm(50)
+                girl:combat(50)
             else
-                girl:refinement(50)
+                girl:magic(50)
             end
         end
     end
@@ -65,11 +65,7 @@ function PersonalSupervision(girl)
                 )
                 if choice == 0 then
                     Dialog("Spitting with anger, you detail five of your guards to drag her off to the dungeons.")
-                    -- TODO this creates a new girl, why?
-                    local age = wm.Range(18, 30)
-                    local girl = wm.CreateRandomGirl(wm.SPAWN.KIDNAPPED, age)
-                    -- TODO DUNGEON_GIRLKIDNAPPED
-                    wm.ToDungeon(girl, 3)
+                    wm.ToDungeon(girl, 3)  -- 3 is kidnapped
                     Dialog("You hear murmurings from the crowd. You realize you have just kidnapped a woman in front of hundreds of witnesses. Your faux pas infuriates you even more.")
                     wm.SetPlayerDisposition(-25)
                     wm.SetPlayerSuspicion(25)
@@ -113,7 +109,7 @@ function PersonalSupervision(girl)
                 Dialog("You gesture angrily to the rest of the girls. \"Alright, get back to the tryout!\"")
                 Dialog("The girls get back to their matches, but you can see they are not really into it.")
                 Dialog("Many women obviously let inferior opponents defeat them, and the eventual winner knows she isn't actually the best warrior in the arena today.")
-                if wm.Percent(50) < 5 then
+                if wm.Percent(50) then
                     Dialog("Still, when you offer her the job, she takes it. You hear her mutter under her breath, \"Better working for an asshole than starving to death.\"")
                     girl:pclove(-125)
                     wm.AcquireGirl(girl)
@@ -128,9 +124,10 @@ function PersonalSupervision(girl)
             Dialog("I have a potion that will temporarily increase your combat skills. Drink it, and spar with me. If you defeat me, I'll give you a job. ")
             Dialog("The girl agrees and drinks the potion. She suddenly looks... sleeker.  \"Let's dance!\" she purrs, and then strikes with astonishing speed.")
             wm.SetPlayerDisposition(10)
-            girl:bdsm(50)
+            local combat, agility, magic = girl:combat(), girl:agility(), girl:magic()
+            girl:combat(50)
             girl:agility(50)
-            girl:refinement(50)
+            girl:magic(50)
             local wins = 0
             if wm.Percent(girl:combat()) then
                 Dialog("You manage to deflect her first strike, but just barely.")
@@ -139,14 +136,14 @@ function PersonalSupervision(girl)
                 Dialog("Despite her increased speed, you still parry her strike easily.")
             end
 
-            if wm:Percent(girl:agility()) then
+            if wm.Percent(girl:agility()) then
                 Dialog("Your riposte meets only empty air, as she dances around your blade and scores the first strike.")
                 wins = 3
             else
                 Dialog("You catch her by surprise with a high line riposte, scoring the first touch.")
             end
 
-            if wm:Percent(girl:magic()) then
+            if wm.Percent(girl:magic()) then
                 wins = 2
                 Dialog("Suddenly, you feel weak and slow. The girl's eyes have started to glow, and she is smiling... lazily.  Like a spider looks at a fly.")
             else
@@ -154,10 +151,10 @@ function PersonalSupervision(girl)
             end
 
             if wins > 0 then
-                -- TODO this is wrong, this should be a temp buff
-                girl:agility(-50)
-                girl:bdsm(-50)
-                girl:refinement(-50)
+                -- the potion wears off: back to what she could do before
+                girl:agility(agility - girl:agility())
+                girl:combat(combat - girl:combat())
+                girl:magic(magic - girl:magic())
                 Dialog("The change in this girl is amazing. It's a hard fight, and her lack of experience hinders her, but she gets to five touches before you.")
                 Dialog("\"A deal's a deal, girl. You are hired. I am only sorry that the effects of that potion are temporary. ")
                 if wins == 2 then
@@ -165,8 +162,8 @@ function PersonalSupervision(girl)
                         Dialog("The girl's eyes start to glow again. \"Do not worry. I... I like the way I am now. I think I'm going to stay this way.\"")
                         Dialog("Awestruck, you turn to your guards. \"Get this woman a uniform!\"")
                         girl:agility(50)
-                        girl:bdsm(50)
-                        girl:refinement(50)
+                        girl:combat(50)
+                        girl:magic(50)
                     end
                 end
                 girl:confidence(25)
@@ -228,13 +225,13 @@ function FightTentacleBeast(girl)
     wm.SetPlayerDisposition(-10)
     Dialog("Girl: \"Oh, not another tentacled sex beast. It's almost boring killing these things, you just have to keep them from grabbing your arms.\"")
     Dialog("True to her word, she dances away from any tentacles near her legs. She hacks at a tentacle groping for her arms.")
-    if Percent(girl:combat()) then
+    if wm.Percent(girl:combat()) then
         Dialog("If she's surprised that her blade goes right through the tentacle, she doesn't show it. She jumps away from the beast and studies it closely.")
         Dialog("Girl: \"Ah, I see. Only about half those tentacles are real. The others are illusions designed to distract me.\"")
         Dialog("She jumps back on the attack, targeting particular tentacles and ignoring others.")
         Dialog("Her next two swings meet with success, and she actually lops off about six feet from one of the tentacles.")
         Dialog("Her third swing goes awry again. The tentacle simply isn't there as her blade passes through it.")
-        if Percent(girl:combat()) then
+        if wm.Percent(girl:combat()) then
             Dialog("The girl dances away and analyzes the situtation again: \"Oh, my. worse than I thought. The beast can route it's real tentacles through an alternate dimension and avoid damage if I'm not quick enough in my strikes.")
             Dialog("The girl then proceeds to methodically chop off all the tentacles from the phasing horror with swift and precise strokes. She finishes it off with a thrust through the horror's now defenseless thorax.")
             Dialog("Girl: \"Well, this was a nice change of pace. Do you have other interesting challenges like that in your bestiary?\"")
@@ -253,7 +250,7 @@ function FightTentacleBeast(girl)
     Dialog("And just that suddenly, the fight is over. Each arm is grabbed by a tentacle that appears as if from nowhere. Other tentacles wrap up her legs.")
     Dialog("The tentacles force her legs apart while pinning her arms to the floor. Her armor momentarily stymies the beast, but after a few seconds, the horror's tentacles ripple seemingly pass right through her armor into the juicy orifices beneath.")
     Dialog("\"Please, don't let it kill me!\" The rest of her plea suddenly turns into inarticulate moans as a tentacle forces itself into her mouth.")
-    Dialog("\"My dear, I'm sorry, but you failed the test. Don't worry, the phasing horror will not permanently injure you - but it does usually play with any new toy for a couple of days to insure fertilization. Enjoy your weekend!\"")
+    Dialog("\"My dear, I'm sorry, but you failed the test. Don't worry, the phasing horror will not permanently injure you. The beastmaster will have it back in its cage in a moment. Good day!\"")
 end
 
 function HireFuckChoice(girl)
@@ -270,9 +267,9 @@ function HireFuckChoice(girl)
         Dialog("\"Thank you, sir! I will make you proud of me!\"")
         wm.SetPlayerDisposition(5)
         if IsStrongGirl == false then
-            -- TODO WHAT???
-            girl:bdsm(50)
-            girl:refinement(50)
+            -- the winner of a try-out can fight, whatever the girl you talked to before could do
+            girl:combat(50)
+            girl:magic(50)
         end
         wm.AcquireGirl(girl)
         return
