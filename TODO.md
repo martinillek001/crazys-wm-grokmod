@@ -202,9 +202,10 @@ Decided:
   - Ward: Unohana, Yennefer, Galadriel. Illusion: Morgana, Medusa, Freya
 
 Open:
-* [ ] Stage 1, magic in a fight. Today the better mage fails her spells more often (`MagicalAttack::spell_chance` in
-  `combat/action.cpp` counts the magic the wrong way round), and still beats an equal warrior in about three fights of four.
-  Repair both at once: the repair alone makes a mage nearly unbeatable
+* [x] Stage 1, magic and weapons are worth the same in every fight (`combat/action.cpp`, `CombatBalanceTests.cpp`)
+* [ ] In a fight the slowest acts first: `Combat::round` sorts by initiative from the lowest. It makes no difference to magic
+  and weapons. Turn it round together with the eight styles, where agility will count
+* [ ] A warrior beats a beast less often than a mage does. Decide it with the beast fights of the new arena
 * [ ] The later stages: an honest fight with eight styles and experience; the league, the qualification and the big
   tournament; items of the workshop; the arena as a business; gladiators who change their owner; the other buildings; the
   town and the rivals. The faults found in the arena of today are listed in the document and belong to the first two stages

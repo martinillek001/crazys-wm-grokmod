@@ -247,7 +247,7 @@ void FightBeasts::JobProcessing(sGirl& girl, cGirlShift& shift) const {
         ss << "${name} was unable to win the fight.";
         enjoy -= 1;
         //Crazy: I feel there needs to be more of a bad outcome for losses added this... Maybe could use some more
-        if (girl.is_sex_type_allowed(SKILL_BEASTIALITY) && !is_virgin(girl)) {
+        if (girl.is_sex_type_allowed(SKILL_BEASTIALITY) && !is_virgin(girl) && !is_your_daughter(girl)) {
             ss << " So as punishment you allow the beast to have its way with her.";
             enjoy -= 5;
             girl.libido(-2);

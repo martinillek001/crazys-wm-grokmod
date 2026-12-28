@@ -133,7 +133,7 @@ EFightResult GangBrawl(sGang& a, sGang& b) {
     int start_num_a = a.m_Num;
     int start_num_b = b.m_Num;
 
-    auto result = combat.run(10);
+    auto result = combat.run(GANG_FIGHT_ROUNDS);
     auto report = std::make_shared<CombatReport>();
     report->rounds = combat.round_summaries();
 

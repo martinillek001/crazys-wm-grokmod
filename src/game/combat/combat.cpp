@@ -299,7 +299,7 @@ void Combat::add_combatants(ECombatSide side, sGang& gang, int chance) {
         // mages are good at magic, but not so good at combat
         int magic = mage ? gang.magic() : rng() % gang.magic();
         int combat = mage ? (gang.combat() + rng() % gang.combat()) / 2 : gang.combat();
-        int constitution = mage ? (gang.constitution() + rng() % gang.constitution()) / 2 : gang.combat();
+        int constitution = mage ? (gang.constitution() + rng() % gang.constitution()) / 2 : gang.constitution();
         int strength = mage ? rng() % gang.strength() : gang.strength();
 
         auto& cbt = add_combatant(side, std::make_unique<Combatant>( g_BoysNameList.random(),
@@ -312,15 +312,16 @@ void Combat::add_combatants(ECombatSide side, sGang& gang, int chance) {
         cbt.set_male();
         switch(gang.weapon_level()) {
         case 3:
-            cbt.set_weapon("a sword", 2.0);
+            cbt.set_weapon(mage ? "a rune staff" : "a sword", 2.0);
             break;
         case 2:
-            cbt.set_weapon("an axe", 1.66);
+            cbt.set_weapon(mage ? "a carved staff" : "an axe", 1.66);
             break;
         case 1:
-            cbt.set_weapon("a club", 1.33);
+            cbt.set_weapon(mage ? "a plain staff" : "a club", 1.33);
             break;
         }
+        if (mage) cbt.set_focus(cbt.get_weapon_multiplier());
     }
 }
 

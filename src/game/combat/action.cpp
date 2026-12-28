@@ -331,7 +331,7 @@ void PhysicalAttack::do_act(Combatant& self, Combatant& target) const {
 
 PhysicalAttack::PhysicalAttack(Combat* c) : ICombatAction(c, "PhysicalAttack") {
 
-    m_BaseDamageMultiplier = 20;
+    m_BaseDamageMultiplier = 23;
     m_VitalityCost = 100;
 }
 
@@ -363,12 +363,11 @@ double MagicalAttack::deflect(Combatant& self, Combatant& target) const {
 }
 
 double MagicalAttack::expected_damage(Combatant& self, Combatant& target) const {
+    // A fighter who relies on magic and one who relies on weapons should win about as often against each other when they
+    // are equally good and equally armed; CombatBalanceTests.cpp measures it. The staff does for a spell what the sword
+    // does for a blow.
     double attack = (self.get_magic() + (1 - target.get_magic())) / 2.0;
-    double base_dmg = 50;
-    if(self.get_mana() > 300) {
-        base_dmg = 70;
-    }
-    return base_dmg * (1 + 2 * attack) * (1 + 2*self.get_magic()) * target.magical_hurt_multiplier();
+    return m_BaseDamage * self.get_focus_multiplier() * (1 + 0.5 * attack) * target.magical_hurt_multiplier();
 }
 
 ActionResult MagicalAttack::calc_score(Combatant& self, Combatant& target) const {
@@ -377,11 +376,11 @@ ActionResult MagicalAttack::calc_score(Combatant& self, Combatant& target) const
 
     double dmg = expected_damage(self, target);
     double chance = spell_chance(self) * (1.0 - miss_chance) * (1.0 - target.crowd_protection());
-    return ActionResult{dmg, chance, 0, 20, 100};
+    return ActionResult{dmg, chance, 0, m_VitalityCost, m_ManaCost};
 }
 
 void MagicalAttack::do_act(Combatant& self, Combatant& target) const {
-    if(self.get_mana() < 100) return;
+    if(self.get_mana() < m_ManaCost) return;
 
     int crowd = 100*target.crowd_protection();
     if(rng().percent(crowd)) {
@@ -395,13 +394,8 @@ void MagicalAttack::do_act(Combatant& self, Combatant& target) const {
     bool smart = rng().percent(target.get_smarts());
     bool success = false;
 
-    self.use_vitality(20);
-    if(self.get_mana() > 300) {
-        // use a big spell!
-        self.use_mana(150);
-    } else {
-        self.use_mana(100);
-    }
+    self.use_vitality(m_VitalityCost);
+    self.use_mana(m_ManaCost);
     self.mark_attack();
     target.inc_crowding();
 
@@ -449,12 +443,14 @@ void MagicalAttack::do_act(Combatant& self, Combatant& target) const {
 
 MagicalAttack::MagicalAttack(Combat* c) : ICombatAction(c, "MagicalAttack") {
 
+    m_BaseDamage = 69;
+    m_VitalityCost = 20;
+    m_ManaCost = 100;
 }
 
 double MagicalAttack::spell_chance(const Combatant& self) const {
     // TODO use confidence; intelligence; magic combination
-    double fail = std::min(self.get_magic(), 1.0);
-    return std::max(0.25, 0.75 - fail * 0.5);
+    return 0.5 + 0.3 * std::min(self.get_magic(), 1.0);
 }
 
 // ---------------------------------------------------------------------------------------------------------------------

@@ -2270,14 +2270,15 @@ void CatacombJob::JobProcessing(sGirl& girl, cGirlShift& shift) const {
     girl.AddMessage(ss.str(), EImageBaseType::COMBAT, shift.is_night_shift() ? EVENT_NIGHTSHIFT : EVENT_DAYSHIFT);
 
     ss.str("");
-    if (girl.lust() > 90 && type_monster_girls + type_unique_monster_girls > 0 &&
-        girl.is_sex_type_allowed(SKILL_LESBIAN)) {
+    // your daughter brings her catch home, and that is all
+    const bool has_fun = girl.lust() > 90 && !is_your_daughter(girl);
+    if (has_fun && type_monster_girls + type_unique_monster_girls > 0 && girl.is_sex_type_allowed(SKILL_LESBIAN)) {
         ss << "${name} was real horny so she had a little fun with the girl"
            << (type_monster_girls + type_unique_monster_girls > 1 ? "s" : "") << " she captured.";
         girl.lust_release_regular();
         girl.lesbian(type_monster_girls + type_unique_monster_girls);
         girl.AddMessage(ss.str(), EImagePresets::LESBIAN, shift.is_night_shift() ? EVENT_NIGHTSHIFT : EVENT_DAYSHIFT);
-    } else if (girl.lust() > 90 && type_beasts > 0 && girl.is_sex_type_allowed(SKILL_BEASTIALITY)) {
+    } else if (has_fun && type_beasts > 0 && girl.is_sex_type_allowed(SKILL_BEASTIALITY)) {
         ss << "${name} was real horny so she had a little fun with the beast" << (type_beasts > 1 ? "s" : "")
            << " she captured.";
         girl.lust_release_regular();

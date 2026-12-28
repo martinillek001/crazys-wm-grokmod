@@ -128,7 +128,12 @@ namespace {
         return gang;
     }
 
-    sGang strong_gang() { return gang_of(15, 100); }
+    /// With swords and staffs: without them even the best men lose to the armed guards now and then.
+    sGang strong_gang() {
+        sGang gang = gang_of(15, 100);
+        gang.set_weapon_level(sGang::MAX_WEAPON_LEVEL);
+        return gang;
+    }
 
     std::string last_message(sGang& gang) {
         const int count = gang.GetEvents().GetNumEvents();

@@ -15,8 +15,10 @@
 
 #include "FightRisk.h"
 #include <cmath>
+#include <functional>
 #include <map>
 #include <memory>
+#include <string>
 #include <vector>
 #include "cGirlGangFight.h"
 #include "cInventory.h"
@@ -77,7 +79,8 @@ namespace {
                                         girl.get_trait_modifier(traits::modifiers::COMBAT_HURT_PHYSICAL),
                                         girl.get_trait_modifier(traits::modifiers::COMBAT_HURT_MAGICAL)};
         for (const auto& [item, entry] : girl.inventory().all_items()) {
-            state.push_back(item->m_Cost * 1000LL + entry.count);    // weapons and salves
+            state.push_back(static_cast<long long>(std::hash<std::string>{}(item->m_Name)));    // weapons, staffs and
+            state.push_back(entry.count);                                                       // salves
         }
         return state;
     }

@@ -59,6 +59,9 @@ EFightResult GangBrawl(sGang& a, sGang& b);
 EFightResult StormBrawl(sGang& attacker, const std::vector<sGang*>& defenders);
 /// How long a fight between two girls lasts at the most.
 constexpr int GIRL_FIGHT_ROUNDS = 10;
+/// How long a fight between two gangs lasts at the most. With 10 rounds the missions against the men of a rival would be
+/// harder than before magic and weapons were made equal (stage 1 of the arena).
+constexpr int GANG_FIGHT_ROUNDS = 12;
 
 EFightResult GirlFightsGirl(sGirl& a, sGirl& b);
 
