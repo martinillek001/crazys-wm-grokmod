@@ -87,19 +87,33 @@ end
 ---@param girl wm.Girl
 function PlayerFucksGirl_Group(girl)
     girl:group(2);
+    PlayerFucksGirl_GroupUpdate(girl)
 
+    -- Set image
+    wm.UpdateImage(wm.IMG.GROUP)
+end
+
+---@param girl wm.Girl
+--- Like PlayerFucksGirlUpdate, but the player is one of several men.
+function PlayerFucksGirl_GroupUpdate(girl)
     if (girl:check_virginity()) then
         girl:lose_virginity();
     end -- `J` updated for trait/status
 
     local preg = girl:calc_group_pregnancy(false, 1.0);
     if preg then Dialog(girl:name() .. " has gotten pregnant") end
-
-    -- Set image
-    wm.UpdateImage(wm.IMG.GROUP)
 end
 
-
+--- The text of an option that can make her pregnant, with a note about it. There is no note if she uses anti-preg and
+--- there is a potion for her, or if she cannot get pregnant now.
+---@param girl wm.Girl
+---@param text string
+---@param seldom boolean|nil true if the option only sometimes leads to sex
+---@return string
+function PregnancyRisk(girl, text, seldom)
+    if not girl:may_get_pregnant() then return text end
+    return text .. (seldom and " (small pregnancy risk)" or " (pregnancy risk)")
+end
 
 ---@param girl wm.Girl
 function PraiseGirl(girl)
@@ -199,8 +213,9 @@ end
 
 ---@param girl wm.Girl
 function PunishGirl(girl)
-    local choice = ChoiceBox("", "\"Guard the door, I'm going to teach this bitch a lesson!\" [Rape her]",
-            "\"Boys, help me teach this whore some manners!\"",
+    local choice = ChoiceBox("",
+            PregnancyRisk(girl, "\"Guard the door, I'm going to teach this bitch a lesson!\" [Rape her]"),
+            PregnancyRisk(girl, "\"Boys, help me teach this whore some manners!\""),
             "\"Hold her! I'm going to beat some sense into her!\"",
             "\"Throw her into the beast pit for a while!\"",
             "\"Nothing.  She's had enough.  Take her back to her room.\""

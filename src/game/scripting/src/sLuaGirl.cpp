@@ -156,6 +156,7 @@ void sLuaGirl::init(lua_State* L) {
 
             {"calc_player_pregnancy", sLuaGirl::calc_player_pregnancy},
             {"calc_group_pregnancy", sLuaGirl::calc_group_pregnancy},
+            {"may_get_pregnant", sLuaGirl::may_get_pregnant},
             {"clear_pregnancy", sLuaGirl::clear_pregnancy},
             {"is_pregnant", sLuaGirl::is_pregnant},
             {"start_pregnancy", sLuaGirl::start_pregnancy},
@@ -407,6 +408,11 @@ int sLuaGirl::calc_group_pregnancy(lua_State *L) {
     double factor = get_pregnancy_factor(L);
     bool not_preg = girl.calc_group_pregnancy(&g_Game->player(), factor);
     lua_pushboolean(L, !not_preg);
+    return 1;
+}
+
+int sLuaGirl::may_get_pregnant(lua_State *L) {
+    lua_pushboolean(L, ::may_get_pregnant(check_type(L, 1)));
     return 1;
 }
 

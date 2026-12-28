@@ -282,7 +282,9 @@ namespace screens {
     
         protected:
             int m_AllowFoodBtn_id    = -1;
+            int m_AntiPregPotions_id = -1;
             int m_Arena_id           = -1;
+            int m_AutoBuyPotionToggle_id = -1;
             int m_BackBtn_id         = -1;
             int m_BrandSlaveBtn_id   = -1;
             int m_Brothel0_id        = -1;
@@ -292,6 +294,7 @@ namespace screens {
             int m_Brothel4_id        = -1;
             int m_Brothel5_id        = -1;
             int m_Brothel6_id        = -1;
+            int m_BuyPotionsBtn_id   = -1;
             int m_Casino_id          = -1;
             int m_Clinic_id          = -1;
             int m_DetailsBtn_id      = -1;

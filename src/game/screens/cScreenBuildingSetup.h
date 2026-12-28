@@ -29,7 +29,7 @@ public:
     void init(bool back) override;
 
     void buy_rooms();
-    void buy_potions(int buypotions);
+    void buy_potions(int amount);
     // stage R2
     void refit_rooms();
     void upgrade_class();

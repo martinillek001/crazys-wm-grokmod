@@ -124,7 +124,7 @@ void NurseJob::JobProcessing(sGirl& girl, cGirlShift& shift) const {
         }
     }
 
-    if (girl.intelligence() < 45 && shift.chance(30))//didnt put a check on this one as we could use some randomness and its an intel check... guess we can if people keep bitching
+    if (girl.intelligence() < 45 && girl.is_sex_type_allowed(SKILL_HANDJOB) && shift.chance(30))//didnt put a check on this one as we could use some randomness and its an intel check... guess we can if people keep bitching
     {
         hand = true;
         ss << "An elderly fellow managed to convince ${name} that her touch can heal! She ended up giving him a hand job!\n";
@@ -146,7 +146,7 @@ void NurseJob::JobProcessing(sGirl& girl, cGirlShift& shift) const {
         }
     }
 
-    if (likes_women(girl) && girl.has_active_trait(traits::AGGRESSIVE) &&
+    if (likes_women(girl) && girl.has_active_trait(traits::AGGRESSIVE) && girl.is_sex_type_allowed(SKILL_LESBIAN) &&
         girl.lust() > 65 && shift.chance(10))
     {
         les = true;
@@ -176,7 +176,7 @@ void NurseJob::JobProcessing(sGirl& girl, cGirlShift& shift) const {
 
     if (sex)
     {
-        if (girl.is_sex_type_allowed(SKILL_NORMALSEX) && (roll_b <= 50 || girl.is_sex_type_allowed(SKILL_ANAL))) //Tweak to avoid an issue when roll > 50 && anal is restricted
+        if (girl.is_sex_type_allowed(SKILL_NORMALSEX) && (roll_b <= 50 || !girl.is_sex_type_allowed(SKILL_ANAL)))
         {
             shift.set_image(EImageBaseType::VAGINAL);
             girl.normalsex(2);

@@ -53,7 +53,21 @@ const sAct* find(const std::string& name) {
 }
 
 bool possible(const sGirl& girl, const sAct& act) {
+    if (act.Skill >= 0 && !girl.is_sex_type_allowed(static_cast<SKILLS>(act.Skill))) return false;
     return !(act.NeedsExperience && is_virgin(girl));
+}
+
+std::optional<SKILLS> allowed_act(cGirlShift& shift, SKILLS wanted, const std::vector<SKILLS>& others) {
+    const sGirl& girl = shift.girl();
+    if (girl.is_sex_type_allowed(wanted)) return wanted;
+    std::vector<SKILLS> allowed;
+    for (SKILLS act : others) {
+        if (!girl.is_sex_type_allowed(act)) continue;
+        if ((act == SKILL_NORMALSEX || act == SKILL_GROUP) && is_virgin(girl)) continue;
+        allowed.push_back(act);
+    }
+    if (allowed.empty()) return std::nullopt;
+    return allowed[shift.uniform(0, int(allowed.size()) - 1)];
 }
 
 namespace {
@@ -73,18 +87,21 @@ namespace {
     }
 }
 
+void risk_pregnancy(cGirlShift& shift, int partners) {
+    sGirl& girl = shift.girl();
+    sCustomer customer = g_Game->GetCustomer(shift.building());
+    customer.m_Amount = partners;
+    if (!girl.calc_group_pregnancy(customer, 1.0)) {
+        g_Game->push_message(girl.FullName() + " has gotten pregnant.", 0);
+    }
+}
+
 void perform(cGirlShift& shift, const sAct& act) {
     sGirl& girl = shift.girl();
     if (act.Skill >= 0) girl.upd_skill(act.Skill, 1);
     shift.set_image(image_of(act));
     if (act.Release) girl.lust_release_regular();
     if (act.Customer) girl.m_NumCusts++;
-    if (act.Pregnancy) {
-        sCustomer customer = g_Game->GetCustomer(shift.building());
-        customer.m_Amount = std::string(act.Name) == "group" ? 3 : 1;
-        if (!girl.calc_pregnancy(customer, 1.0)) {
-            g_Game->push_message(girl.FullName() + " has gotten pregnant.", 0);
-        }
-    }
+    if (act.Pregnancy) risk_pregnancy(shift, act.Skill == SKILL_GROUP ? 3 : 1);
 }
 }

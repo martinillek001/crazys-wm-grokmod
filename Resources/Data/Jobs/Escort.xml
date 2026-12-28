@@ -4,7 +4,7 @@
         She will be an escort.
     </Description>
 
-    <Config DefaultImage="Escort">
+    <Config DefaultImage="Escort" PregnancyRisk="seldom" PregnancyActs="NormalSex Group">
         <Enjoyment BaseEnjoyment="-5" PrimaryAction="Social" SecondaryAction="Teasing" />
         <Willingness Level="1"/>
         <!-- earnings (the job analysis): the base is what she earns in a week at grade C; a shift earns half of it
@@ -433,6 +433,12 @@
                 The client is surprised at the suggestion, since it means that he may have to pay for another group date with his "girlfriend,"
                 but he is hardly angry, as the possibility of fucking his boss's wife is a bit too enticing for him to ignore.
                 The client escorts her outside and discreetly hands her an envelope with a substantial tip for her excellent work tonight.
+            </Text>
+        </Message>
+        <Message Name="regular.group.prohibited">
+            <Text>
+                ${name} thanks them, but the rules of the house do not let her go with all of them.
+                The client sees her out, and asks if she would come with him alone.
             </Text>
         </Message>
         <Message Name="regular.group.virgin">
@@ -1637,6 +1643,13 @@
             <Text />
         </Message>
 
+
+        <Message Name="client.prohibited">
+            <Text>
+                He would like more than her company, but the rules of the house allow none of it.
+                ${name} thanks him for the evening and goes home.
+            </Text>
+        </Message>
 
         <Message Name="client.ass-lover">
             <Text>

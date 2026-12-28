@@ -26,6 +26,7 @@
 
 class cBuilding;
 class sGirl;
+struct sAntiPregStock;
 
 class cGameWindow : public cInterfaceWindowXML {
 public:
@@ -62,6 +63,9 @@ protected:
     bool remove_from_cycle();
 
     void add_to_cycle_list(std::shared_ptr<sGirl> girl);
+
+    /// Buys anti-pregnancy potions for a building or the dungeon, as many as fit in; tells the player if it cannot.
+    void buy_anti_preg_potions(sAntiPregStock& stock, int amount);
 
     int m_MainImageId;
 private:

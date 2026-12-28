@@ -1,4 +1,34 @@
 # After Velvet Crown 1.5 alpha
+## Contraception: the player's choice everywhere, and a warning
+Every building lets you buy anti-pregnancy potions in its setup. Only the dungeon had none, so nothing could protect a prisoner.
+* **The dungeon has potions of its own**: "Buy 10" and "Auto Buy" on its screen, with the same prices and rules as in a
+  building. A prisoner uses them if "Use Anti-Preg" is on in her details. In older saves the stock is empty.
+* **An escort can get pregnant** by sex with her client, or with him and his boss. The potions of the casino protect her.
+  Before, it never happened.
+* **So can group sex in the bedroom**: with another girl or one of your men if it comes to that, and always a chance with
+  "Everyone!". The same goes for sex during the inspection in your office.
+* **The list of jobs marks what can make her pregnant** with a small pram: orange if the work is sex (whore, mistress of a
+  patron), grey if only some shifts come to it (escort, masseuse, stripper and barmaid of the brothel, nurse, security). The
+  details on the right say why: there are no potions here, or she does not use them. A girl who is protected, pregnant or
+  barren has no mark.
+* **The talk says so too**: "(pregnancy risk)" or "(small pregnancy risk)" behind the option, in the bedroom, the dungeon,
+  an evening, a lesson, a punishment, the office and the offer to become your favourite.
+* **The sex restrictions in the setup of a building** have "(preg.)" behind normal sex, group sex and BDSM: with these an
+  unprotected girl can get pregnant.
+* **The sex restrictions bind every job now**, not only the whores. The escort, the masseuse, the stripper, the barmaid, the
+  nurse, the mistress of a patron and the events of a job keep to them. A girl does something else that is allowed, or
+  nothing. If a patron may have nothing of what he likes in bed, or no striptease, he goes home in a bad temper. The list of
+  jobs has no pram where the restrictions rule a pregnancy out. They do not count on the streets, in an attack, or if an
+  addict sells herself for drugs in secret.
+* What you cannot choose stays as it was: free time, meetings in town and attacks have no such note.
+
+### Repairs on the way
+* An event of a job with several customers counted the chance of a pregnancy as if there were only one.
+* The matron who raises the stock of potions could lower it to 700, if your supply sheds hold more.
+* Some scenes of the barmaid, the waitress and the stripper came up only if the act was prohibited. Now it is the other way
+  round. A waitress earns about 3 gold more a week by it, the others the same as before.
+* The nurse who comes to sex never had anal sex if it was allowed, and none at all in half the cases if it was prohibited.
+
 ## Your house, fourth stage: the residence
 In the setup of your house you can rebuild it into a residence, for 25 000 gold once and 300 gold a week from then on. The
 rules are in `Residence.h`. There is no way back.

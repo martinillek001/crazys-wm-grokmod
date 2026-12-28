@@ -36,10 +36,19 @@
 #include "cGangs.h"
 #include "cGangManager.hpp"
 #include "character/lust.h"
+#include "jobs/EventActs.h"
 #include "buildings/src/casino/cCasino.h"
 
 namespace settings {
     extern const char* WORLD_CATACOMB_UNIQUE;
+}
+
+namespace {
+    /// What the masseuse and the stripper offer a man in place of an act that the building prohibits.
+    const std::vector<SKILLS> ACTS_WITH_A_MAN = {SKILL_NORMALSEX, SKILL_ORALSEX, SKILL_TITTYSEX, SKILL_HANDJOB,
+                                                 SKILL_ANAL, SKILL_FOOTJOB};
+    /// A woman wants only one thing.
+    const std::vector<SKILLS> NOTHING_ELSE = {};
 }
 
 class cDealerJob : public cSimpleJob {
@@ -408,13 +417,15 @@ void cMasseuseJob::JobProcessing(sGirl& girl, cGirlShift& shift) const {
     }
 
     sCustomer Cust = g_Game->GetCustomer(shift.building());
-    if (Cust.m_IsWoman && girl.is_sex_type_allowed(SKILL_LESBIAN)) {
+    if (Cust.m_IsWoman) {
         target_sex = SKILL_LESBIAN;
         target_part = ESexParticipants::LESBIAN;
     }
+    // what the building prohibits she replaces with something it allows
+    const auto act = event_acts::allowed_act(shift, target_sex, Cust.m_IsWoman ? NOTHING_ELSE : ACTS_WITH_A_MAN);
+    if (act) target_sex = *act;
 
-
-    if (g_Dice.percent(chance_horny_public(girl, target_part, target_sex, true)))
+    if (act && g_Dice.percent(chance_horny_public(girl, target_part, target_sex, true)))
         //ANON: TODO: sanity check: not gonna give 'perks' to the cust she just banned for wanting perks!
     {
         shift.building().m_Happiness += 100;
@@ -506,8 +517,10 @@ void cBrothelStripper::StageShow(sGirl& girl, cGirlShift& shift) const {
 
     //try and add randomness here
     if (girl.lust() > 80) {
-        if (is_sex_crazy(girl)) {
-            if (likes_women(girl) && (!likes_men(girl) || roll_c < 50)) {
+        const bool with_woman = likes_women(girl) && girl.is_sex_type_allowed(SKILL_LESBIAN);
+        const bool with_man = (likes_men(girl) || !likes_women(girl)) && girl.is_sex_type_allowed(SKILL_NORMALSEX);
+        if (is_sex_crazy(girl) && (with_woman || with_man)) {
+            if (with_woman && (!with_man || roll_c < 50)) {
                 ss << "\nShe was horny and she loves sex so she brought in another girl and had sex with her while the customers watched.\n";
                 sextype = SKILL_LESBIAN;
             } else {
@@ -838,6 +851,17 @@ void cBrothelStripper::JobProcessing(sGirl& girl, cGirlShift& shift) const {
     //    }
     //}
 
+    // what the building prohibits she replaces with something it allows
+    std::optional<SKILLS> act;
+    if (sex) {
+        static const std::array<SKILLS, 5> SOMETIMES = {SKILL_ORALSEX, SKILL_TITTYSEX, SKILL_HANDJOB, SKILL_ANAL, SKILL_FOOTJOB};
+        const int roll = shift.uniform(0, 10);
+        const SKILLS wanted = roll < int(SOMETIMES.size()) ? SOMETIMES[roll] : SKILL_NORMALSEX;
+        act = Cust.m_IsWoman ? event_acts::allowed_act(shift, SKILL_LESBIAN, NOTHING_ELSE)
+                             : event_acts::allowed_act(shift, wanted, ACTS_WITH_A_MAN);
+        sex = act.has_value();
+    }
+
     if (is_addict(girl, true) && !sex && !mast && shift.chance(60)) // not going to get money or drugs any other way
     {
         const char* warning = "Noticing her addiction, a customer offered her drugs for a blowjob. She accepted, taking him out of sight of security and sucking him off for no money.\n";
@@ -852,37 +876,30 @@ void cBrothelStripper::JobProcessing(sGirl& girl, cGirlShift& shift) const {
     }
 
     if (sex) {
-        int n;
+        const SKILLS n = *act;
         ss << "In one of the private shows, she ended up ";
         shift.building().m_Happiness += 100;
         //int imageType = EBaseImage::SEX;
-        if (Cust.m_IsWoman && girl.is_sex_type_allowed(SKILL_LESBIAN)) {
-            n = SKILL_LESBIAN;
+        if (n == SKILL_LESBIAN) {
             ss << "licking the customer's clit until she screamed out in pleasure, making her very happy.";
         } else {
-            switch (shift.uniform(0, 10)) {
-                case 0:
-                    n = SKILL_ORALSEX;
+            switch (n) {
+                case SKILL_ORALSEX:
                     ss << "sucking the customer off";
                     break;
-                case 1:
-                    n = SKILL_TITTYSEX;
+                case SKILL_TITTYSEX:
                     ss << "using her tits to get the customer off";
                     break;
-                case 2:
-                    n = SKILL_HANDJOB;
+                case SKILL_HANDJOB:
                     ss << "using her hand to get the customer off";
                     break;
-                case 3:
-                    n = SKILL_ANAL;
+                case SKILL_ANAL:
                     ss << "letting the customer use her ass";
                     break;
-                case 4:
-                    n = SKILL_FOOTJOB;
+                case SKILL_FOOTJOB:
                     ss << "using her feet to get the customer off";
                     break;
                 default:
-                    n = SKILL_NORMALSEX;
                     ss << "fucking the customer as well";
                     break;
             }
@@ -1055,7 +1072,7 @@ void BrothelBarmaid::ServeTables(sGirl& girl, cGirlShift& shift) const {
     };
 
     //a little pre-game randomness
-    if (girl.has_active_trait(traits::CUM_ADDICT) && shift.chance(30)) {
+    if (girl.has_active_trait(traits::CUM_ADDICT) && girl.is_sex_type_allowed(SKILL_ORALSEX) && shift.chance(30)) {
         ss << "${name} is addicted to cum, and she cannot serve her shift without taking advantage of a room full of cocks. Since most of your patrons are already sexually primed with all this nubile flesh walking around in skimpy shift.uniforms, she does not need to be very persuasive to convince various men to satisfy her addiction. You see her feet sticking out from under the tables from time to time as a satisfied customer smiles at the ceiling. Her service with the other tables suffers, but her tips are still quite high.\n";
         shift.data().Performance -= 10;
         shift.data().Tips += 40;
@@ -1084,7 +1101,7 @@ void BrothelBarmaid::ServeTables(sGirl& girl, cGirlShift& shift) const {
         if (shift.performance() >= 185) //great
         {
             ss << "A patron reached out to grab her ass. But she skillfully avoided it";
-            if (girl.lust() > 70 && likes_men(girl)) {
+            if (girl.lust() > 70 && likes_men(girl) && girl.is_sex_type_allowed(SKILL_ANAL)) {
                 int roll_c = shift.d100();
                 std::string dick_type_text = "normal sized";
                 if (roll_c <= 10) { dick_type_text = "huge"; }
@@ -1377,7 +1394,7 @@ void BrothelBarmaid::ServeTables(sGirl& girl, cGirlShift& shift) const {
 
     if (girl.has_active_trait(traits::DOJIKKO) && shift.chance(35)) {
         ss << "${name}  is clumsy in the most adorable way, and when she trips and falls face-first into a patron's lap, spilling a tray all over the floor, he just laughs and asks if there is anything he can do to help.\n";
-        if (girl.dignity() >= 50 || girl.lust() <= 50) {
+        if (girl.dignity() >= 50 || girl.lust() <= 50 || !girl.is_sex_type_allowed(SKILL_ORALSEX)) {
             ss << "${name} gives him a nervous smile as she gets back up and dusts herself off. \"I'm so sorry, sir,\" she mutters, and he waves the whole thing away as if nothing happened. \"I'm happy to wait for another drink, for you, cutie,\" he says.\n";
         } else {
             ss << "\"There might be something I can do for you while I'm here,\" replies ${name}. She places her mouth over the bulge in his pants and starts sucking the pants until he unzips himself and pulls out his dick for her. \"I hope this makes up for me spilling that drink,\" she says before she locks her mouth around his dick.\n";
@@ -1396,7 +1413,7 @@ void BrothelBarmaid::ServeTables(sGirl& girl, cGirlShift& shift) const {
 
     if (girl.has_active_trait(traits::SEXY_AIR) && shift.chance(35)) {
         ss << "Customers enjoy watching ${name} work. Her sexy body and her indefinably attractive way of carrying herself draw attention, whether she likes it or not. It is uncanny how many drinks the customers accidentally spill on their laps, and they would all like her help drying themselves off.\n";
-        if (girl.dignity() <= 0 || girl.lust() >= 60) {
+        if ((girl.dignity() <= 0 || girl.lust() >= 60) && girl.is_sex_type_allowed(SKILL_HANDJOB)) {
             ss << "\"What a terrible spill,\" she cries in mock indignation as she kneels down beside one of them. \"Maybe I can deal with all of this.. wetness..\" she continues, quickly working her hand down his pants, stroking vigorously and using the spilled drink as lubrication.\n";
             if (girl.handjob() >= 50) {
                 ss << "The customer sighs with satisfaction and then erupts with an ecstatic cry as she finishes him with her skilled fingers. ${name} stands back up and smiles as she asks him if that solves the problem. He assures her that it did and thanks her by placing a handful of coins on the table.\n";
@@ -1422,7 +1439,7 @@ void BrothelBarmaid::ServeTables(sGirl& girl, cGirlShift& shift) const {
             shift.building().m_Happiness += 15;
         } else if (girl.dignity() <= 0) {
             ss << "${name} has been blessed with great tits and the wisdom to know it. She leans deep over the tables to give customers a good view down her cleavage as she takes their orders. When a customer \"accidentally\" grabs her left tit instead of his glass, she pushes the tit deeper into his hands, stares into his eyes, and smiles. \"These aren�t on the menu,\" she purrs.\n";
-            if (girl.lust() >= 60) {
+            if (girl.lust() >= 60 && girl.is_sex_type_allowed(SKILL_TITTYSEX)) {
                 ss << "\"But they could be the daily special,\" she continues, grinding the breast against his hand. The customer grins and places a handful of coins on the table. \"That looks about right,\" ${name} says as she gets down on the floor and crawls under the table. He is laughing and high-fiving his buddies in no time as she wraps his dick around her tits and starts mashing them together for his pleasure.\n";
                 if (girl.tittysex() >= 50) {
                     ss << "He enjoys it immensely, and adds a few more coins to the table as ${name} crawls back from under the table and sexily wipes the cum from her face.\n";

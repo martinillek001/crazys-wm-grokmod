@@ -124,7 +124,7 @@ void cBuilding::BeginWeek()
 
     m_HasDoneEncounter = false;
     m_Finance.zero();
-    m_AntiPregUsed = 0;
+    m_AntiPreg.Used = 0;
     m_Events.Clear();
     if (m_ClosedWeeks > 0) {
         AddMessage("The court has closed " + name() + ": no customers come this week" +
@@ -493,23 +493,6 @@ cBuilding::cBuilding(BuildingType type, std::string name) :
 
 }
 
-bool cBuilding::provide_anti_preg() {
-    int cost = g_Game->tariff().anti_preg_price(1);
-
-    if (m_KeepPotionsStocked) {
-        if (m_AntiPregPotions < m_AntiPregUsed) cost *= 5;
-        g_Game->gold().consumable_cost(cost);
-        m_AntiPregUsed++;
-        return true;
-    }
-    if (m_AntiPregPotions > 0) {
-        m_AntiPregUsed++;
-        m_AntiPregPotions--;
-        return true;
-    }
-    return false;
-}
-
 bool cBuilding::is_sex_type_allowed(SKILLS sex_type) const
 {
     return m_ForbiddenSexType.count(sex_type) == 0;
@@ -541,9 +524,7 @@ void cBuilding::save_settings_xml(tinyxml2::XMLElement& root) const
     root.SetAttribute("Filthiness", m_Filthiness);
     root.SetAttribute("SecurityLevel", m_SecurityLevel);
     root.SetAttribute("AdvertisingBudget", m_AdvertisingBudget);
-    root.SetAttribute("AntiPregPotions", m_AntiPregPotions);
-    root.SetAttribute("AntiPregUsed", m_AntiPregUsed);
-    root.SetAttribute("KeepPotionsStocked", m_KeepPotionsStocked);
+    m_AntiPreg.save_xml(root);
     root.SetAttribute("AutoRestGirls", m_AutoRestGirls);
     root.SetAttribute("AutoRestStart", m_AutoRestStart);
     root.SetAttribute("AutoRestEnd", m_AutoRestEnd);
@@ -591,9 +572,7 @@ void cBuilding::load_settings_xml(const tinyxml2::XMLElement& root)
     }
 
     m_AdvertisingBudget = root.IntAttribute("AdvertisingBudget", 0);
-    root.QueryIntAttribute("AntiPregPotions", &m_AntiPregPotions);
-    root.QueryIntAttribute("AntiPregUsed", &m_AntiPregUsed);
-    root.QueryAttribute("KeepPotionsStocked", &m_KeepPotionsStocked);
+    m_AntiPreg.load_xml(root);
     m_AutoRestGirls = root.BoolAttribute("AutoRestGirls", false);
     m_AutoSell = root.BoolAttribute("AutoSell", false);
     m_TownDoctor = root.BoolAttribute("TownDoctor", false);
@@ -704,14 +683,6 @@ void cBuilding::save_xml(tinyxml2::XMLElement& root) const
 sGirl* cBuilding::get_girl(int index)
 {
     return m_Girls->get_girl(index);
-}
-
-//void cBrothelManager::AddAntiPreg(int amount)
-void cBuilding::AddAntiPreg(int amount) // unused
-{
-    m_AntiPregPotions += amount;
-    if (m_AntiPregPotions > 700)
-        m_AntiPregPotions = 700;
 }
 
 sGirl* cBuilding::SetupMatron(bool is_night)

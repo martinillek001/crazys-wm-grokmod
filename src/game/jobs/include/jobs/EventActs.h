@@ -20,6 +20,7 @@
 #ifndef WM_EVENTACTS_H
 #define WM_EVENTACTS_H
 
+#include <optional>
 #include <string>
 #include <vector>
 #include "Constants.h"
@@ -51,8 +52,15 @@ namespace event_acts {
     /// The act with this name, or nullptr.
     const sAct* find(const std::string& name);
 
-    /// Whether she can do the act at all (a virgin has no sex in an event).
+    /// Whether she can do the act at all: a virgin has no sex in an event, and her building may prohibit it.
     bool possible(const sGirl& girl, const sAct& act);
+
+    /// What she does for a customer who wants `wanted`: just that, or one of `others` if her building prohibits it (no
+    /// normal sex or group sex for a virgin). Nothing if all of them are prohibited.
+    std::optional<SKILLS> allowed_act(cGirlShift& shift, SKILLS wanted, const std::vector<SKILLS>& others);
+
+    /// She has sex with a customer, or with several at once: she can get pregnant, unless she uses anti-preg.
+    void risk_pregnancy(cGirlShift& shift, int partners = 1);
 
     /// She does the act in this shift.
     void perform(cGirlShift& shift, const sAct& act);

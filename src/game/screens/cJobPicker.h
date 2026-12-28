@@ -28,6 +28,7 @@
 #include <SDL_keyboard.h>
 #include <SDL_rect.h>
 #include "Constants.h"
+#include "jobs/IGenericJob.h"
 #include "interface/cFont.h"
 #include "interface/cSurface.h"
 #include "interface/sColor.h"
@@ -56,6 +57,8 @@ struct sJobPickerRow {
     bool locked = false;            ///< the game would refuse it for all the chosen girls
     std::string reason;             ///< why it is locked
     std::string holder;             ///< who has it, for a job that only one girl may have
+    /// how likely the job makes the chosen girls pregnant; NONE if all are protected or cannot get pregnant
+    EPregnancyRisk pregnancy = EPregnancyRisk::NONE;
 };
 
 /*!

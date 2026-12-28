@@ -118,6 +118,24 @@ bool girl_uses_anti_preg(const sGirl& girl)
 ScopedAntiPregSuppression::ScopedAntiPregSuppression()  { ++g_AntiPregSuppression; }
 ScopedAntiPregSuppression::~ScopedAntiPregSuppression() { --g_AntiPregSuppression; }
 
+namespace {
+    /// The potions she can use: those of her building, or of the dungeon if she is kept there. nullptr if she is
+    /// somewhere else.
+    sAntiPregStock* anti_preg_stock(const sGirl& girl)
+    {
+        if (girl.m_Building) return &girl.m_Building->m_AntiPreg;
+        if (g_Game->dungeon().GetGirlPos(&girl) >= 0) return &g_Game->dungeon().m_AntiPreg;
+        return nullptr;
+    }
+
+    /// The chance in percent, if nothing keeps her from getting pregnant.
+    int base_fertility(const sGirl& girl)
+    {
+        int chance = g_Game->settings().get_percent(settings::PREG_CHANCE_GIRL).as_percentage();
+        return chance + girl.get_trait_modifier(traits::modifiers::FERTILITY);
+    }
+}
+
 bool UseAntiPreg(const sGirl& girl)
 {
     if (!girl_uses_anti_preg(girl)) return false;
@@ -139,14 +157,28 @@ bool UseAntiPreg(const sGirl& girl)
     *
     */
     // TODO base this on a status effect!
-    auto building = girl.m_Building;
-    if(building && building->provide_anti_preg()) {
+    auto* stock = anti_preg_stock(girl);
+    if(stock && stock->provide()) {
         return !g_Dice.percent( g_Game->settings().get_percent(settings::PREG_CONTRA_FAIL) );
     }
 
     return false;
 }
 
+EPregnancyOutlook pregnancy_outlook(const sGirl& girl) {
+    if (girl.get_trait_modifier(traits::modifiers::TAG_STERILE) > 0 || girl.is_pregnant() || girl.m_PregCooldown > 0 ||
+        base_fertility(girl) <= 0) {
+        return EPregnancyOutlook::CANNOT;
+    }
+    if (!girl_uses_anti_preg(girl)) return EPregnancyOutlook::NOT_USING;
+    const auto* stock = anti_preg_stock(girl);
+    return stock && stock->available() ? EPregnancyOutlook::PROTECTED : EPregnancyOutlook::NO_POTION;
+}
+
+bool may_get_pregnant(const sGirl& girl) {
+    const auto outlook = pregnancy_outlook(girl);
+    return outlook == EPregnancyOutlook::NO_POTION || outlook == EPregnancyOutlook::NOT_USING;
+}
 
 int fertility(const sGirl& girl) {
     if (girl.get_trait_modifier(traits::modifiers::TAG_STERILE) > 0) {
@@ -166,8 +198,7 @@ int fertility(const sGirl& girl) {
         return 0;
     }
 
-    int chance = g_Game->settings().get_percent(settings::PREG_CHANCE_GIRL).as_percentage();
-    chance += girl.get_trait_modifier(traits::modifiers::FERTILITY);
+    int chance = base_fertility(girl);
     g_LogFile.debug("pregnancy", girl.FullName(), "'s fertility: ", chance);
     return chance;
 }

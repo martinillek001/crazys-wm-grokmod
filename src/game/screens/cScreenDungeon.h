@@ -49,6 +49,7 @@ public:
     void    hand_over();
     void    talk();
     void    update_image();
+    void    update_potions();
 
     sGirl* get_image_girl() override;
 
@@ -78,4 +79,10 @@ public:
     int release_button() const { return m_ReleaseBtn_id; }
     int rooms_text_id() const { return m_RoomsFree_id; }
     int brand_button() const { return m_BrandSlaveBtn_id; }
+    int buy_potions_button() const { return m_BuyPotionsBtn_id; }
+    int potions_text_id() const { return m_AntiPregPotions_id; }
+    int auto_buy_toggle() const { return m_AutoBuyPotionToggle_id; }
+    int interact_button() const { return m_InteractBtn_id; }
+    int interact_text_id() const { return m_InteractCount_id; }
+    int feed_button() const { return m_AllowFoodBtn_id; }
 };

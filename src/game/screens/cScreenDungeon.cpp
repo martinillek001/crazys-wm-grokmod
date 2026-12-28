@@ -27,6 +27,7 @@
 #include "character/cPlayer.h"
 #include "DungeonActions.h"
 #include "Law.h"
+#include "cTariff.h"
 #include "IGame.h"
 
 static std::stringstream ss;
@@ -66,6 +67,15 @@ void cScreenDungeon::setup_callbacks()
     SetButtonCallback(m_AllowFoodBtn_id, [this]() {
         set_feeding(true);
         selection = -1;
+    });
+
+    // these do not touch the selected prisoners
+    SetButtonCallback(m_BuyPotionsBtn_id, [this]() {
+        buy_anti_preg_potions(g_Game->dungeon().m_AntiPreg, 10);
+        update_potions();
+    });
+    SetCheckBoxCallback(m_AutoBuyPotionToggle_id, [](bool on) {
+        g_Game->dungeon().m_AntiPreg.AutoBuy = on;
     });
 
     SetButtonCallback(m_InteractBtn_id, [this]() {
@@ -113,11 +123,7 @@ void cScreenDungeon::init(bool back)
     Focused();
     ClearListBox(m_GirlList_id);                // clear the lists
 
-    if (m_Gold_id >= 0)
-    {
-        ss.str(""); ss << "Gold: " << g_Game->gold().ival();
-        EditTextItem(ss.str(), m_Gold_id);
-    }
+    update_potions();
 
     ss.str("");    ss << "Your Dungeon where " << g_Game->dungeon().GetNumDied() << " people have died.";
     EditTextItem(ss.str(), m_DungeonHeader_id);
@@ -382,6 +388,15 @@ void cScreenDungeon::talk()
 
     g_Game->TalkToGirl(*girl->m_Girl);
 
+}
+
+void cScreenDungeon::update_potions()
+{
+    const auto& potions = g_Game->dungeon().m_AntiPreg;
+    if (m_Gold_id >= 0) EditTextItem("Gold: " + std::to_string(g_Game->gold().ival()), m_Gold_id);
+    EditTextItem("Anti-pregnancy potions: " + std::to_string(potions.Potions) + " (" +
+                 std::to_string(g_Game->tariff().anti_preg_price(1)) + " gold each)", m_AntiPregPotions_id);
+    SetCheckBox(m_AutoBuyPotionToggle_id, potions.AutoBuy);
 }
 
 void cScreenDungeon::update_image()

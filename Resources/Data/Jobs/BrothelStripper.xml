@@ -4,7 +4,7 @@
         She will strip for the customers: on the stage for the whole room, or in private dances where she may go further.
     </Description>
 
-    <Config DefaultImage="Strip">
+    <Config DefaultImage="Strip" PregnancyRisk="seldom" PregnancyActs="NormalSex">
         <Enjoyment BaseEnjoyment="-5" PrimaryAction="Teasing"/>
         <Willingness Level="2"/>
         <!-- earnings (the job analysis): the base is what she earns in a week at grade C; a shift earns half of it

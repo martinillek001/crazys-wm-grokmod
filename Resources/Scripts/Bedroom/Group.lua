@@ -26,7 +26,8 @@ function FFMSex(girl)
             end
         elseif girl:has_trait(wm.TRAITS.STRAIGHT) and girl:pclove() > 75 and wm.Percent(50) then
             Dialog("\"I'd much rather have you all to myself\"")
-            local choice = ChoiceBox("", "Sorry, but I already promised " .. other_name, "OK, it'll be just us two")
+            local choice = ChoiceBox("", "Sorry, but I already promised " .. other_name,
+                    PregnancyRisk(girl, "OK, it'll be just us two"))
             if choice == 0 then
                 Dialog("She sights: \"If you insist.\"")
                 girl:pclove(-1)
@@ -73,6 +74,7 @@ function FFMSex(girl)
                 wm.UpdateImage(wm.IMG.FFM)
                 Dialog("You spent the next hours with ${firstname} and " .. other_name ..
                         " engaged in various positions. Why can't every evening be like this one?")
+                PlayerFucksGirlUpdate(girl)
             end
             girl:happiness(5)
             girl:libido(2)
@@ -135,7 +137,8 @@ function MMFSex(girl)
             girl:happiness(-3)
         elseif girl:pclove() > 80 and wm.Percent(33) then
             Dialog("\"I'd much rather have you all to myself\", she says.")
-            local choice = ChoiceBox("", "Sorry, but I already promised " .. other_name, "OK, it'll be just us two")
+            local choice = ChoiceBox("", "Sorry, but I already promised " .. other_name,
+                    PregnancyRisk(girl, "OK, it'll be just us two"))
             if choice == 0 then
                 Dialog("She sights: \"If you insist.\"")
                 girl:pclove(-1)
@@ -165,6 +168,7 @@ function MMFSex(girl)
                 elseif option == 1 then
                     Dialog("She expertly sucks " .. other_name .. "'s cock while you pound her from behind. This is exactly the kind of relaxation you needed tonight.")
                     girl:normalsex(1)
+                    PlayerFucksGirlUpdate(girl)
                 else
                     Dialog("One cock in her hand, the other in her mouth, ${firstname} expertly demonstrates how to pleasure two men at the same time.")
                     girl:oralsex(1)
@@ -219,6 +223,7 @@ function OrgySex(girl)
             girl:happiness(2)
             girl:tiredness(6)
             girl:group(1)
+            PlayerFucksGirl_GroupUpdate(girl)
         else
             if girl:skill_check(wm.SKILLS.GROUP, 75) then
                 wm.UpdateImage(wm.IMG.ECCHI)
@@ -230,6 +235,7 @@ function OrgySex(girl)
                 girl:happiness(5)
                 girl:libido(2)
                 girl:group(1)
+                PlayerFucksGirl_GroupUpdate(girl)
             else
                 wm.UpdateImage(wm.IMG.FORMAL)
                 Dialog("The room has been arranged with a table in the center circled by chairs.  She bows \"It will be my pleasure to serve you tonight, gentlemen.\"  You sigh to yourself as you realize she has gotten the wrong idea.  She realizes her error as the group removes erect penises from their pants and move toward her.")
@@ -240,6 +246,7 @@ function OrgySex(girl)
                 girl:libido(-3)
                 girl:tiredness(5)
                 girl:group(2)
+                PlayerFucksGirl_GroupUpdate(girl)
             end
         end
     else

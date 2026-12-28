@@ -92,6 +92,7 @@ tinyxml2::XMLElement& cDungeon::SaveDungeonDataXML(tinyxml2::XMLElement * pRoot)
 
     // save number died
     elDungeon.SetAttribute("NumberDied", m_NumberDied);
+    m_AntiPreg.save_xml(elDungeon);
 
     // save girls
     auto& elDungeonGirls = PushNewElement(elDungeon, "Dungeon_Girls");
@@ -138,6 +139,8 @@ bool cDungeon::LoadDungeonDataXML(const tinyxml2::XMLElement* pDungeon)    // lo
 
     // load number died
     pDungeon->QueryAttribute("NumberDied", &m_NumberDied);
+    // an older save has no potions here
+    m_AntiPreg.load_xml(*pDungeon);
 
     // load girls
     auto* pDungeonGirls = pDungeon->FirstChildElement("Dungeon_Girls");
@@ -248,7 +251,7 @@ void cDungeon::PlaceDungeonCustomer(sDungeonCust *newCust)
     m_NumCusts++;
 }
 
-int cDungeon::GetGirlPos(sGirl* girl)
+int cDungeon::GetGirlPos(const sGirl* girl) const
 {
     if (girl == nullptr || m_Girls.empty()) return -1;
 
@@ -446,6 +449,7 @@ void cDungeon::Update()
 
     // Reset counters
     m_NumGirlsTort = m_NumCustsTort = 0;
+    m_AntiPreg.Used = 0;
 
     // WD:    Did we torture the girls
     // WD: If so, who is the Torturer

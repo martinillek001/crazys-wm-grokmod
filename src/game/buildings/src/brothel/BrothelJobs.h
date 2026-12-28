@@ -49,6 +49,8 @@ private:
     void adjust_escort(cGirlShift& shift, int amount) const;
 
     SexType choose_sex(const std::string& prefix, cGirlShift& shift, const sClientData& client) const;
+    /// The acts that her building allows her on a date; without sex if she offers less than `ANY`.
+    static std::vector<SexType> allowed_types(const sGirl& girl, SexType offer);
     sImagePreset handle_sex(const std::string& prefix, int& fame, cGirlShift& shift, SexType type) const;
 };
 

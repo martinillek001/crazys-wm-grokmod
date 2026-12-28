@@ -23,6 +23,8 @@
 #include "interface/cWindowManager.h"
 #include "IGame.h"
 #include "buildings/cBuildingManager.h"
+#include "buildings/AntiPregStock.h"
+#include "cTariff.h"
 #include "CLog.h"
 #include "widgets/cImageItem.h"
 #include "interface/CGraphics.h"
@@ -45,6 +47,23 @@ cBuilding& cGameWindow::active_building() const {
 void cGameWindow::set_active_building(cBuilding* building)
 {
     window_manager().SetActiveBuilding(building);
+}
+
+void cGameWindow::buy_anti_preg_potions(sAntiPregStock& stock, int amount)
+{
+    auto& tariff = g_Game->tariff();
+    if (!g_Game->gold().afford(tariff.anti_preg_price(amount))) {
+        push_notice("Not enough gold\n" + std::to_string(amount) + " potions cost " +
+                    std::to_string(tariff.anti_preg_price(amount)) + " gold.", COLOR_WARNING);
+        return;
+    }
+    const int bought = stock.add(amount);
+    if (bought > 0) g_Game->gold().item_cost(tariff.anti_preg_price(bought));
+    if (bought < amount) {
+        std::string text = "You can only store up to " + std::to_string(g_Game->MaxSupplies()) + " potions.";
+        if (bought > 0) text += "\nYou buy " + std::to_string(bought) + " to fill the stock.";
+        push_message(text, 0);
+    }
 }
 
 cBuilding& cGameWindow::cycle_building(int direction)

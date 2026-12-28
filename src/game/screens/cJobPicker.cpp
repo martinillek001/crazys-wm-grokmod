@@ -27,6 +27,7 @@
 #include "buildings/cBuilding.h"
 #include "character/sGirl.h"
 #include "character/cGirlPool.h"
+#include "character/pregnancy.h"
 #include "jobs/cJobManager.h"
 #include "jobs/IGenericJob.h"
 #include "interface/CGraphics.h"
@@ -163,6 +164,9 @@ std::vector<sJobPickerRow> make_job_picker_rows(const std::vector<EJobFilter>& g
             }
         }
         row.locked = !any_valid;
+        if (!row.locked && std::any_of(girls.begin(), girls.end(), [](sGirl* girl) { return may_get_pregnant(*girl); })) {
+            row.pregnancy = pregnancy_risk(jobs.get_job_info(job), building);
+        }
         return row;
     };
 
@@ -513,6 +517,12 @@ void cJobPicker::update_pane() {
         y += line + px(4);
     };
 
+    std::string pregnancy_note;
+    if (m_Girls.size() > 1 && row.pregnancy != EPregnancyRisk::NONE) {
+        const auto risky = std::count_if(m_Girls.begin(), m_Girls.end(), [](sGirl* girl) { return may_get_pregnant(*girl); });
+        add_info("Pregnancy", std::string(row.pregnancy == EPregnancyRisk::OFTEN ? "a risk" : "a small risk") + " for " +
+                              std::to_string(risky) + " of " + std::to_string(m_Girls.size()), WARNING);
+    }
     if (m_Girls.size() == 1 && !row.locked) {
         const IGenericJob* job = jobs.get_job(row.job);
         IGenericJob::sRefusalEstimate refuse;
@@ -533,6 +543,20 @@ void cJobPicker::update_pane() {
                                                          : "rests 1 week in " + std::to_string(outlook.Weeks + 1),
                      outlook.Verdict == stamina::EVerdict::TOO_MUCH ? LOSS
                      : outlook.Verdict == stamina::EVerdict::TIRES ? WARNING : TEXT_100);
+        }
+        const cBuilding* building = m_Girls.front()->m_Building;
+        const auto pregnancy = building ? pregnancy_risk(info, *building) : info.PregnancyRisk;
+        if (pregnancy != EPregnancyRisk::NONE) {
+            const auto outlook = pregnancy_outlook(*m_Girls.front());
+            if (outlook == EPregnancyOutlook::PROTECTED) {
+                add_info("Pregnancy", "protected by potions", TEXT_100);
+            } else if (outlook != EPregnancyOutlook::CANNOT) {
+                add_info("Pregnancy", pregnancy == EPregnancyRisk::OFTEN ? "a risk every shift" : "a small risk",
+                         WARNING);
+                pregnancy_note = outlook == EPregnancyOutlook::NOT_USING
+                        ? short_name(*m_Girls.front()) + " does not use anti-pregnancy potions."
+                        : "There are no anti-pregnancy potions here. Buy them in the setup of the building.";
+            }
         }
         if (fight_risk::deadly(row.job)) {
             const auto risk = fight_risk::estimate(*m_Girls.front(), row.job);
@@ -556,6 +580,8 @@ void cJobPicker::update_pane() {
     y += px(4);
 
     if (row.locked && !row.reason.empty()) add_lines(*m_BodyFont, row.reason, LOSS, 3);
+
+    if (!pregnancy_note.empty()) add_lines(*m_BodyFont, pregnancy_note, WARNING, 3);
 
     // a treatment that would have to start over
     if (m_Girls.size() == 1) {
@@ -655,6 +681,14 @@ void cJobPicker::Draw() {
             if (const cSurface& check = kit.icon("check")) {
                 int size = px(14);
                 check.DrawTinted(x, mid - size / 2, size, size, BRASS);
+                x += size + px(8);
+            }
+        }
+        if (row.pregnancy != EPregnancyRisk::NONE) {
+            if (const cSurface& baby = kit.icon("pregnancy")) {
+                int size = px(16);
+                baby.DrawTinted(x, mid - size / 2, size, size,
+                                row.pregnancy == EPregnancyRisk::OFTEN ? WARNING : TEXT_300);
             }
         }
         int note_right = row_rect.x + row_rect.w - px(8);

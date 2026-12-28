@@ -279,6 +279,10 @@ function g:calc_player_pregnancy(good, factor) end
 ---@param factor number|nil
 ---@return boolean
 function g:calc_group_pregnancy(good, factor) end
+--- Whether sex could make her pregnant now: she is not barren, not pregnant and was not so a short time ago, and she
+--- has no anti-preg potion (she does not use them, or there is none for her). This does not take a potion.
+---@return boolean
+function g:may_get_pregnant() end
 function g:weeks_pregnant() end
 function g:pregnancy_term() end
 function g:stat(stat, change) end

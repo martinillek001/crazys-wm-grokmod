@@ -29,6 +29,7 @@
 #include <memory>
 
 #include "cGirls.h"
+#include "buildings/AntiPregStock.h"
 
 #include "interface/TableCells.h"
 
@@ -118,7 +119,7 @@ public:
     void ClearDungeonGirlEvents();
     void Update();
 
-    int GetGirlPos(sGirl* girl);
+    int GetGirlPos(const sGirl* girl) const;
     int GetNumCusts()                { return m_NumCusts; }
     int GetNumGirls()                { return m_Girls.size(); }
     unsigned long GetNumDied()        { return m_NumberDied; }
@@ -132,6 +133,9 @@ public:
     void PlaceDungeonCustomer(sDungeonCust* newCust);
 
     void SetTortureDone();
+
+    /// The potions for the girls kept here. A girl in the dungeon belongs to no building that would give her any.
+    sAntiPregStock m_AntiPreg;
 
     // actions
     void SetFeeding(int num, bool allow);

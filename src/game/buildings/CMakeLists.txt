@@ -3,6 +3,7 @@ set(BUILDING_SRC
         src/cBuildingManager.cpp
         src/queries.cpp
         src/cBuilding.cpp
+        src/AntiPregStock.cpp
         src/AutoRest.cpp
         src/arena/ArenaJobs.cpp
         src/arena/cArena.cpp

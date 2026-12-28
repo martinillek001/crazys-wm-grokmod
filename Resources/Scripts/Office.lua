@@ -87,7 +87,8 @@ function Inspect(girl)
                     "Her body is exactly what you had hoped it would be. Her breasts are large and firm, and she has long, toned legs that stretch out from her hips.")
             Dialog("You're quite beautiful,\" you say, allowing yourself to be drawn into the sight of her nude form.\nYou rise from your seat and walk around her, taking in every detail of her body.")
             Dialog("${name} bites her lip. \"Maybe you want to sample the wares?\"")
-            local choice = ChoiceBox("You pause, considering her offer.", "Decline her", "Have sex")
+            local choice = ChoiceBox("You pause, considering her offer.", "Decline her",
+                    PregnancyRisk(girl, "Have sex"))
             if choice == 0 then
                 Dialog("\"Not right now, my dear\" you say firmly but politely. \"We will have plenty of opportunities later.\"")
                 Dialog("${name} looks a little disappointed but doesn't seem too upset. \"Of course, boss.\" She gathers her clothes and heads out of your office.")
@@ -105,6 +106,7 @@ function Inspect(girl)
                 Dialog("Afterward, ${name} looks up at you with a satisfied expression. \"That was amazing,\" she says, a little breathlessly.\n"..
                     "It seems you inspected her a little more thoroughly than originally intended :P")
                 SheJustCame(girl, 5)
+                PlayerFucksGirlUpdate(girl)
                 return
             end
         elseif girl:has_trait(wm.TRAITS.EXHIBITIONIST, wm.TRAITS.NYMPHOMANIAC) and girl:pclove() > 0 then

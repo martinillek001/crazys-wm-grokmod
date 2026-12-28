@@ -5,7 +5,7 @@
         The customers waiting for a girl drink while they wait, and the bolder ones pay to see more of her.
     </Description>
 
-    <Config DefaultImage="Ecchi">
+    <Config DefaultImage="Ecchi" PregnancyRisk="seldom">
         <Enjoyment BaseEnjoyment="-2" PrimaryAction="Social" SecondaryAction="Service"/>
         <Willingness Level="2"/>
         <!-- earnings (the job analysis): the base is what she earns in a week at grade C; a shift earns half of it

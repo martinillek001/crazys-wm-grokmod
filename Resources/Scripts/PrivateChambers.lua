@@ -134,7 +134,7 @@ function HerRoom(girl)
         end
     elseif choice == 1 then
         Dialog("As you lean in to kiss her, you ponder exactly what kind of kiss it should be...")
-        local kiss = ChoiceBox("", "French Kiss", "Kiss")
+        local kiss = ChoiceBox("", PregnancyRisk(girl, "French Kiss"), "Kiss")
         if kiss == 0 then
             FrenchKiss(girl)
         else
@@ -249,7 +249,8 @@ function SheIsAsleep(girl)
                 wm.UpdateImage(wm.IMG.REFUSE)
                 Dialog("She awakes with a sudden start and stares wide-eyed at your fingers inside her and your erection moving closer. " ..
                         " \"What the fuck!\" She cries \"Get off of me!\"")
-                local action = ChoiceBox("", "Hold her down and Fuck her anyway.", "Apologize and Leave")
+                local action = ChoiceBox("", PregnancyRisk(girl, "Hold her down and Fuck her anyway."),
+                        "Apologize and Leave")
                 girl:pclove(-5)
                 girl:pcfear(5)
                 if action == 0 then
@@ -283,10 +284,11 @@ function Dinner(girl, drinks_already)
         girl:make_horny(-10)
     end
     local choice
+    local dessert = PregnancyRisk(girl, "Dessert", true)
     if drinks_already then
-        choice = ChoiceBox("", "Dessert", "Escort her back to her room.")
+        choice = ChoiceBox("", dessert, "Escort her back to her room.")
     else
-        choice = ChoiceBox("", "Dessert", "Escort her back to her room.", "After-Dinner Cocktails")
+        choice = ChoiceBox("", dessert, "Escort her back to her room.", "After-Dinner Cocktails")
     end
 
     if choice == 0 then
@@ -324,7 +326,7 @@ end
 
 ---@param girl wm.Girl
 function AfterDinner(girl)
-    local choice = ChoiceBox("", "Escort her to her room.", "Invite her to spend the night.")
+    local choice = ChoiceBox("", "Escort her to her room.", PregnancyRisk(girl, "Invite her to spend the night."))
     if choice == 0 then
         return HerRoom(girl)
     elseif choice == 1 then
