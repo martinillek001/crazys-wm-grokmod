@@ -17,6 +17,10 @@ girls who run away.
 * The men of a gang who are no mages took their toughness from the combat skill of the gang. The constitution of the gang did
   nothing for them.
 * A girl who wears two weapons fought with the last one of her inventory. Now it is the better one.
+* **A girl goes to a fight with the best two of her weapons**, however many she has. With three or more she could leave the
+  best one at home, and price was all that counted. Now it is what the weapons do for her blows, her spells and her skills,
+  so a mage takes her staff along though her swords are dearer. She can hold two of the same. This needs the option
+  "Auto Equip Combat", which is on unless you switched it off.
 
 ### Measured
 Duels of a warrior and a mage who are equally good, 4000 for each number; how many of 100 the warrior wins:
@@ -48,6 +52,9 @@ Gangs, 300 to 1500 fights for each number:
 
 * A gang of good fighters and one of good mages lose the same number of men against each other: 3.6 of 10. 36 of 100 such
   brawls end without a winner, 55 before.
+
+The choice of weapons: 135 girls with three to five weapons each, 400 fights for every pair of weapons. She wins
+77 of 100 now, as many as with the best pair there is, and 73 before.
 
 Beasts are still easier for a mage than for a warrior: with a weapon of 360 gold at level 65, she knocks out 43 of 100 (49
 before) and the warrior 22 (29). Without a staff a mage loses to them nearly as often as a warrior without a sword; before,

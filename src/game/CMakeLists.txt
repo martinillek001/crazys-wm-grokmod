@@ -112,6 +112,7 @@ set(SRC cEvents.cpp
         combat/combat.cpp
         combat/action.cpp
         combat/combatant.cpp
+        combat/weapon_choice.cpp
         cGame.cpp
         SavesList.cpp
         images/cImageLookup.cpp

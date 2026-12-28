@@ -54,6 +54,7 @@
 #include "character/pregnancy.h"
 #include "character/cGirlPool.h"
 #include "cGirlGangFight.h"
+#include "combat/weapon_choice.h"
 
 namespace settings {
     extern const char* MONEY_SELL_ITEM;
@@ -1298,21 +1299,12 @@ void cGirls::EquipCombat(sGirl& girl)
     if (girl.has_active_trait(traits::RETARDED)) refusal += 30;    // if she's retarded, she might refuse or forget
     if (g_Dice.percent(refusal)) return;
     
-    const sInventoryItem* Armor = nullptr, *Helm=nullptr, *Shield=nullptr, *Boot=nullptr, *Weap1=nullptr, *Weap2=nullptr;
+    const sInventoryItem* Armor = nullptr, *Helm=nullptr, *Shield=nullptr, *Boot=nullptr;
     for(auto& entry : girl.inventory().all_items()) {
         auto item = entry.first;
         if (item->m_Type == sInventoryItem::Weapon)
         {
-            girl.unequip(item);
-            if(!Weap1) Weap1 = item;
-            else if (!Weap2) Weap2 = item;
-            else if (item->m_Cost > Weap1->m_Cost)
-            {
-                Weap2 = Weap1;
-                Weap1 = item;
-            }
-            else if (item->m_Cost > Weap2->m_Cost)
-                Weap2 = item;
+            while (girl.unequip(item)) {}    // she may hold two of the same
         }
         if (item->m_Type == sInventoryItem::Armor)
         {
@@ -1349,11 +1341,11 @@ void cGirls::EquipCombat(sGirl& girl)
     }
 
     if (Armor)        girl.equip(Armor, false);
-    if (Weap1)        girl.equip(Weap1, false);
-    if (Weap2)        girl.equip(Weap2, false);
     if (Helm)        girl.equip(Helm, false);
     if (Boot)        girl.equip(Boot, false);
     if (Shield)        girl.equip(Shield, false);
+    // last, because her armor changes her skills too
+    for (const auto* weapon : best_weapons(girl)) girl.equip(weapon, false);
 }
 
 void cGirls::UnequipCombat(sGirl& girl)
@@ -1366,7 +1358,7 @@ void cGirls::UnequipCombat(sGirl& girl)
     for(auto& entry : girl.inventory().all_items()) {
         auto item = entry.first;
         if (is_in(item->m_Type, {sInventoryItem::Weapon, sInventoryItem::Armor, sInventoryItem::Helmet, sInventoryItem::Combatshoes, sInventoryItem::Shield}))
-            girl.unequip(item);
+            while (girl.unequip(item)) {}    // she may hold two of the same
     }
     // reequip shoes and hats
     for(auto& entry : girl.inventory().all_items()) {

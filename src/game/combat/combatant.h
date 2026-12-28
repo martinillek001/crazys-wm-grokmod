@@ -26,6 +26,7 @@
 
 class Party;
 class ICharacter;
+struct sGang;
 struct sInventoryItem;
 
 enum class EEscapeStatus {

@@ -22,9 +22,11 @@
 #include <memory>
 #include "cGangs.h"
 #include "cGirlGangFight.h"
+#include "cGirls.h"
 #include "cInventory.h"
 #include "cRng.h"
 #include "IGame.h"
+#include "Inventory.h"
 #include "sStorage.h"
 #include "buildings/cBuilding.h"
 #include "buildings/cBuildingManager.h"
@@ -277,4 +279,84 @@ TEST_CASE("Catacombs: a daughter has no fun with what she caught") {
     CHECK(fun[0] > 0);
     CHECK(fun[1] == 0);
     CHECK(catches[1] > 0);
+}
+
+namespace {
+    sInventoryItem weapon(const std::string& name, int cost, SKILLS skill, int amount) {
+        sInventoryItem item{};
+        item.m_Name = name;
+        item.m_Type = sInventoryItem::Weapon;
+        item.m_Cost = cost;
+        sEffect effect{};
+        effect.m_Affects = sEffect::Skill;
+        effect.m_EffectID = skill;
+        effect.m_Amount = amount;
+        item.m_Effects.push_back(effect);
+        return item;
+    }
+
+    std::unique_ptr<sGirl> fighter(int combat, int magic) {
+        auto girl = std::make_unique<sGirl>(false);
+        for (STATS stat : {STAT_HEALTH, STAT_HAPPINESS}) girl->set_stat(stat, 100);
+        for (STATS stat : {STAT_MANA, STAT_CONSTITUTION, STAT_AGILITY, STAT_STRENGTH}) girl->set_stat(stat, 50);
+        girl->set_skill_direct(SKILL_COMBAT, combat);
+        girl->set_skill_direct(SKILL_MAGIC, magic);
+        return girl;
+    }
+
+    std::vector<std::string> worn_weapons(const sGirl& girl) {
+        std::vector<std::string> names;
+        for (const auto& [item, entry] : girl.inventory().all_items()) {
+            names.insert(names.end(), entry.equipped, item->m_Name);
+        }
+        std::sort(names.begin(), names.end());
+        return names;
+    }
+}
+
+TEST_CASE("Weapons: a girl with three or more goes to a fight with the best two") {
+    test_game::sHeadlessGame game;
+    // the inventory is sorted by where the items lie in memory, so every order has to come out the same
+    std::vector<sInventoryItem> swords = {
+        weapon("A good sword", 1000, SKILL_COMBAT, 15), weapon("B sword", 500, SKILL_COMBAT, 10),
+        weapon("C knife", 100, SKILL_COMBAT, 2), weapon("D club", 50, SKILL_COMBAT, 1)};
+    do {
+        auto girl = fighter(50, 10);
+        for (const auto& sword : swords) girl->add_item(&sword, 1);
+        cGirls::EquipCombat(*girl);
+        CHECK(worn_weapons(*girl) == std::vector<std::string>{"A good sword", "B sword"});
+        cGirls::EquipCombat(*girl);    // what she wears already does not count twice
+        CHECK(worn_weapons(*girl) == std::vector<std::string>{"A good sword", "B sword"});
+    } while (std::next_permutation(swords.begin(), swords.end(),
+                                   [](const auto& a, const auto& b) { return a.m_Name < b.m_Name; }));
+}
+
+TEST_CASE("Weapons: a mage takes her staff along, though her swords are dearer") {
+    test_game::sHeadlessGame game;
+    const std::vector<sInventoryItem> weapons = {weapon("Sabre", 2000, SKILL_COMBAT, 15),
+                                                 weapon("Staff", 800, SKILL_MAGIC, 15),
+                                                 weapon("Gladius", 1500, SKILL_COMBAT, 15)};
+    auto girl = fighter(20, 70);
+    for (const auto& item : weapons) girl->add_item(&item, 1);
+    cGirls::EquipCombat(*girl);
+    const auto worn = worn_weapons(*girl);
+    CHECK(std::find(worn.begin(), worn.end(), "Staff") != worn.end());
+    CHECK(Combatant(*girl).get_focus_multiplier() > 1.8);
+}
+
+TEST_CASE("Weapons: she can hold two of the same, and puts both away after the fight") {
+    test_game::sHeadlessGame game;
+    const std::vector<sInventoryItem> weapons = {weapon("Knife", 100, SKILL_COMBAT, 2),
+                                                 weapon("Sword", 1000, SKILL_COMBAT, 15)};
+    auto girl = fighter(50, 10);
+    girl->add_item(&weapons[0], 3);
+    girl->add_item(&weapons[1], 2);
+    cGirls::EquipCombat(*girl);
+    CHECK(worn_weapons(*girl) == std::vector<std::string>{"Sword", "Sword"});
+    CHECK(girl->combat() == 80);
+    cGirls::EquipCombat(*girl);
+    CHECK(girl->combat() == 80);
+    cGirls::UnequipCombat(*girl);
+    CHECK(worn_weapons(*girl).empty());
+    CHECK(girl->combat() == 50);
 }

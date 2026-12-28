@@ -206,6 +206,8 @@ Open:
 * [ ] In a fight the slowest acts first: `Combat::round` sorts by initiative from the lowest. It makes no difference to magic
   and weapons. Turn it round together with the eight styles, where agility will count
 * [ ] A warrior beats a beast less often than a mage does. Decide it with the beast fights of the new arena
+* [ ] The risk the arena shows does not count what weapons and armor add to the skills of a girl who does not wear them yet
+* [ ] She still takes the dearest armor, helmet, boots and shield to a fight, not the best (`cGirls::EquipCombat`)
 * [ ] The later stages: an honest fight with eight styles and experience; the league, the qualification and the big
   tournament; items of the workshop; the arena as a business; gladiators who change their owner; the other buildings; the
   town and the rivals. The faults found in the arena of today are listed in the document and belong to the first two stages
