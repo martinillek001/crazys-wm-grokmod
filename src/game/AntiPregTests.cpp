@@ -3,6 +3,9 @@
  */
 
 #include <memory>
+#include <vector>
+#include <set>
+#include <map>
 #include <string>
 #include <sstream>
 #include <tinyxml2.h>
@@ -11,6 +14,7 @@
 #include "cGameSettings.h"
 #include "character/cCustomers.h"
 #include "character/sGirl.h"
+#include "character/lust.h"
 #include "character/pregnancy.h"
 #include "buildings/cBuildingManager.h"
 #include "buildings/cDungeon.h"
@@ -21,6 +25,11 @@
 #include "cRng.h"
 #include "cTariff.h"
 #include "traits/ids.h"
+#include "jobs/EventActs.h"
+#include "jobs/IBuildingShift.h"
+#include "jobs/cGenericJob.h"
+#include "jobs/cGirlShift.h"
+#include "jobs/sGirlShiftData.h"
 #include "jobs/cJobManager.h"
 
 extern cRng g_Dice;
@@ -478,4 +487,160 @@ TEST_CASE("the setup of a building marks the acts that can make a girl pregnant"
             CHECK(marked == pregnant);
         }
     }
+}
+
+namespace {
+    const std::vector<SKILLS> SEX_ACTS = {SKILL_ANAL, SKILL_BDSM, SKILL_BEASTIALITY, SKILL_FOOTJOB, SKILL_GROUP, SKILL_HANDJOB,
+                                          SKILL_LESBIAN, SKILL_NORMALSEX, SKILL_ORALSEX, SKILL_TITTYSEX};
+
+    /// Everything that the messages of her last week say.
+    std::string week_text(const sGirl& girl) {
+        std::string text;
+        const auto& events = girl.GetEvents();
+        for (int i = 0; i < events.GetNumEvents(); ++i) text += events.GetMessage(i).GetMessage() + "\n";
+        return text;
+    }
+}
+
+TEST_CASE("the sex restrictions of a building bind every job that comes to sex") {
+    g_Dice.seed(91);
+    test_game::sHeadlessGame game;
+    certain_pregnancy();
+    auto& clinic = g_Game->buildings().AddBuilding(BrothelCreationData{20, "The Quiet Ward", BuildingType::CLINIC});
+    struct sWork { cBuilding* Building; JOBS Job; };
+    for (auto work : {sWork{&game.casino(), JOB_ESCORT}, sWork{game.brothel, JOB_WHOREBROTHEL}, sWork{game.brothel, JOB_MASSEUSE},
+                      sWork{game.brothel, JOB_BROTHELSTRIPPER}, sWork{game.brothel, JOB_BROTHELBARMAID}, sWork{&clinic, JOB_NURSE}}) {
+        CAPTURE(g_Game->job_manager().get_job_name(work.Job));
+        for (bool prohibited : {false, true}) {
+            CAPTURE(prohibited);
+            for (SKILLS act : {SKILL_NORMALSEX, SKILL_GROUP, SKILL_BDSM}) work.Building->set_sex_type_allowed(act, !prohibited);
+            int pregnant = 0;
+            for (int i = 0; i < (prohibited ? 150 : 400) && (prohibited || !pregnant); ++i) {
+                auto girl = willing_girl();
+                girl->set_stat(STAT_LUST, 95);
+                girl->gain_trait(traits::NYMPHOMANIAC);
+                work.Building->add_girl(girl);
+                girl->m_DayJob = girl->m_NightJob = work.Job;
+                g_Game->NextWeek();
+                // the rules do not stop an attack
+                const bool attacked = week_text(*girl).find("calling card behind") != std::string::npos;
+                pregnant += girl->is_pregnant() && !attacked;
+                work.Building->remove_girl(girl.get());
+            }
+            CHECK((pregnant > 0) == !prohibited);
+        }
+    }
+}
+
+TEST_CASE("an escort offers something else in place of what is prohibited, or nothing") {
+    g_Dice.seed(92);
+    test_game::sHeadlessGame game;
+    auto& casino = game.casino();
+    // how often the skill of each act grew in 250 weeks; the work itself practises none of them
+    auto grown = [&](std::string& texts) {
+        std::map<SKILLS, int> result;
+        for (int i = 0; i < 250; ++i) {
+            auto girl = willing_girl();
+            for (SKILLS act : SEX_ACTS) girl->set_skill_direct(act, 40);
+            girl->set_stat(STAT_LUST, 90);
+            girl->set_stat(STAT_FAME, 100);
+            girl->set_stat(STAT_LEVEL, 10);                                 // skills grow up to a cap by her level
+            casino.add_girl(girl);
+            girl->m_DayJob = girl->m_NightJob = JOB_ESCORT;
+            g_Game->NextWeek();
+            for (SKILLS act : SEX_ACTS) result[act] += girl->get_skill(act) > 40;
+            texts += week_text(*girl);
+            casino.remove_girl(girl.get());
+        }
+        return result;
+    };
+    std::string texts;
+    SUBCASE("only one act is left") {
+        for (SKILLS act : SEX_ACTS) casino.set_sex_type_allowed(act, act == SKILL_HANDJOB);
+        auto acts = grown(texts);
+        for (SKILLS act : SEX_ACTS) {
+            CAPTURE(get_skill_name(act));
+            CHECK((acts[act] > 0) == (act == SKILL_HANDJOB));
+        }
+        CHECK(texts.find("the rules of the house do not let her go with all of them") != std::string::npos);
+        CHECK(texts.find("the rules of the house allow none of it") == std::string::npos);
+    }
+    SUBCASE("nothing is left") {
+        for (SKILLS act : SEX_ACTS) casino.set_sex_type_allowed(act, false);
+        auto acts = grown(texts);
+        for (SKILLS act : SEX_ACTS) {
+            CAPTURE(get_skill_name(act));
+            CHECK(acts[act] == 0);
+        }
+        CHECK(texts.find("the rules of the house allow none of it") != std::string::npos);
+    }
+    SUBCASE("nothing is prohibited") {
+        auto acts = grown(texts);
+        for (SKILLS act : {SKILL_NORMALSEX, SKILL_ANAL, SKILL_HANDJOB, SKILL_ORALSEX}) CHECK(acts[act] > 0);
+        CHECK(texts.find("the rules of the house") == std::string::npos);
+    }
+}
+
+TEST_CASE("an act in place of a prohibited one") {
+    g_Dice.seed(93);
+    test_game::sHeadlessGame game;
+    auto girl = willing_girl();
+    game.brothel->add_girl(girl);
+    auto building_shift = IBuildingShift::create(game.brothel);
+    sGirlShiftData data(girl.get(), building_shift.get(), JOB_MASSEUSE);
+    cGirlShift shift(&data, dynamic_cast<const cGenericJob*>(g_Game->job_manager().get_job(JOB_MASSEUSE)));
+    const std::vector<SKILLS> others = {SKILL_NORMALSEX, SKILL_ANAL, SKILL_ORALSEX};
+    CHECK(event_acts::allowed_act(shift, SKILL_ANAL, others) == SKILL_ANAL);
+    game.brothel->set_sex_type_allowed(SKILL_ANAL, false);
+    std::set<SKILLS> seen;
+    for (int i = 0; i < 100; ++i) seen.insert(event_acts::allowed_act(shift, SKILL_ANAL, others).value());
+    CHECK(seen == std::set<SKILLS>{SKILL_NORMALSEX, SKILL_ORALSEX});
+    CHECK_FALSE(event_acts::allowed_act(shift, SKILL_ANAL, {}));
+    // a virgin does not lose her virginity instead
+    girl->gain_trait(traits::VIRGIN);
+    for (int i = 0; i < 100; ++i) CHECK(event_acts::allowed_act(shift, SKILL_ANAL, others) == SKILL_ORALSEX);
+    game.brothel->set_sex_type_allowed(SKILL_ORALSEX, false);
+    CHECK_FALSE(event_acts::allowed_act(shift, SKILL_ANAL, others));
+    // the events of the job texts
+    girl->lose_trait(traits::VIRGIN);
+    CHECK(event_acts::possible(*girl, *event_acts::find("sex")));
+    CHECK(event_acts::possible(*girl, *event_acts::find("mast")));
+    game.brothel->set_sex_type_allowed(SKILL_NORMALSEX, false);
+    CHECK_FALSE(event_acts::possible(*girl, *event_acts::find("sex")));
+    CHECK(event_acts::possible(*girl, *event_acts::find("mast")));
+}
+
+TEST_CASE("sex in public happens only where it is allowed") {
+    g_Dice.seed(94);
+    test_game::sHeadlessGame game;
+    auto girl = willing_girl();
+    girl->set_stat(STAT_LUST, 100);
+    game.brothel->add_girl(girl);
+    for (bool allowed : {true, false}) {
+        game.brothel->set_sex_type_allowed(SKILL_ORALSEX, allowed);
+        int count = 0;
+        for (int i = 0; i < 200; ++i) {
+            count += check_public_sex(*girl, ESexParticipants::HETERO, SKILL_ORALSEX, sPercent(90), false);
+        }
+        CHECK((count > 0) == allowed);
+    }
+}
+
+TEST_CASE("the job list knows what the building prohibits") {
+    test_game::sHeadlessGame game;
+    auto risk = [&](JOBS job) { return pregnancy_risk(g_Game->job_manager().get_job_info(job), *game.brothel); };
+    game.brothel->set_sex_type_allowed(SKILL_NORMALSEX, false);
+    CHECK(risk(JOB_MASSEUSE) == EPregnancyRisk::NONE);
+    CHECK(risk(JOB_BROTHELSTRIPPER) == EPregnancyRisk::NONE);
+    CHECK(risk(JOB_NURSE) == EPregnancyRisk::NONE);
+    CHECK(risk(JOB_WHOREBROTHEL) == EPregnancyRisk::OFTEN);             // group sex and BDSM are left
+    CHECK(risk(JOB_ESCORT) == EPregnancyRisk::SELDOM);
+    game.brothel->set_sex_type_allowed(SKILL_GROUP, false);
+    CHECK(risk(JOB_ESCORT) == EPregnancyRisk::NONE);
+    CHECK(risk(JOB_PATRONMISTRESS) == EPregnancyRisk::NONE);
+    CHECK(risk(JOB_WHOREBROTHEL) == EPregnancyRisk::OFTEN);
+    game.brothel->set_sex_type_allowed(SKILL_BDSM, false);
+    CHECK(risk(JOB_WHOREBROTHEL) == EPregnancyRisk::NONE);
+    CHECK(risk(JOB_WHORESTREETS) == EPregnancyRisk::OFTEN);             // the rules do not count on the streets
+    CHECK(risk(JOB_SECURITY) == EPregnancyRisk::SELDOM);                // nor against an attack
 }

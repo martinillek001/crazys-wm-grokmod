@@ -18,6 +18,7 @@
  */
 
 #include "IGenericJob.h"
+#include <algorithm>
 #include <functional>
 #include <boost/throw_exception.hpp>
 #include "CLog.h"
@@ -104,3 +105,10 @@ void RegisterWrappedJobs(cJobManager& mgr) {
     REGISTER_JOB(JOB_RUNAWAY, NullJob, "", "She has escaped.");
 }
 */
+
+EPregnancyRisk pregnancy_risk(const sJobInfo& info, const cBuilding& building) {
+    if (info.JobId == JOB_WHORESTREETS || info.PregnancyActs.empty()) return info.PregnancyRisk;
+    const bool possible = std::any_of(info.PregnancyActs.begin(), info.PregnancyActs.end(),
+                                      [&](SKILLS act) { return building.is_sex_type_allowed(act); });
+    return possible ? info.PregnancyRisk : EPregnancyRisk::NONE;
+}

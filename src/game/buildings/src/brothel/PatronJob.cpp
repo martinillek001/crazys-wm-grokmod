@@ -25,6 +25,7 @@
 #include "character/sGirl.h"
 #include "character/cCustomers.h"
 #include "character/willingness.h"
+#include "jobs/EventActs.h"
 #include "traits/ids.h"
 #include "xml/util.h"
 #include "xml/getattr.h"
@@ -126,7 +127,20 @@ namespace {
         int bed_skill = -1;
         if (evening == EEvening::BED) {
             act = p.BedSkills.at(shift.uniform(0, (int)p.BedSkills.size() - 1));
-            bed_skill = girl.get_skill(act);
+        }
+        // the rules of your building: in bed another of his acts, otherwise he goes home without it
+        if (evening == EEvening::BED || evening == EEvening::STRIP) {
+            const auto allowed = event_acts::allowed_act(shift, evening == EEvening::BED ? act : SKILL_STRIP,
+                                                         evening == EEvening::BED ? p.BedSkills : std::vector<SKILLS>{});
+            if (!allowed) {
+                say(shift, "prohibited", w);
+                shift.set_image(EImageBaseType::REFUSE);
+                return grade_points(1);
+            }
+            if (evening == EEvening::BED) {
+                act = *allowed;
+                bed_skill = girl.get_skill(act);
+            }
         }
 
         // his fetish: the outfit he gave her, if she still has it; a lover of feet only when he asks for them

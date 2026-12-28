@@ -5,7 +5,7 @@
        DUMMY
     </Description>
 
-    <Config PregnancyRisk="often">
+    <Config PregnancyRisk="often" PregnancyActs="NormalSex Group BDSM">
         <Enjoyment BaseEnjoyment="-15" PrimaryAction="Fucking" />
         <Willingness Level="4"/>
         <!-- earnings (the job analysis): the base is what she earns in a week at grade C; a shift earns half of it

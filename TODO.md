@@ -124,13 +124,6 @@ The player is not told:
   nothing either, and `Whore.cpp` never says that she works on the streets. Every whore has 1 % a customer. Repaired, it
   would be 2 % at night in the brothel and 5 % by day and 10 % at night on the streets, so Martin decides (found on 28
   December)
-* [ ] The sex restrictions of a building bind only whores and a part of the other jobs. The escort, the masseuse, the
-  stripper, the mistress of a patron and the events of a job (`event_acts`) have sex that is prohibited: in a test with
-  normal sex, group sex and BDSM prohibited, as many escorts, masseuses and strippers got pregnant as without it, and no
-  whore. Somebody has to decide what they do instead (found on 28 December)
-* [ ] `check_public_sex` in `lust.cpp` has its condition the wrong way round: the waitress, the barmaid and the glory hole of the
-  peep show come to such an act only if it is prohibited. Repaired, these scenes would come up in every building without
-  restrictions (found on 28 December)
 * [ ] A gift does not show what it changed; only a talk does (checked)
 * [ ] A disease: the message names the disease and the cure, but not where she got it or what protects her (checked)
 * [ ] The list of jobs grades free time like work, so an E looks like a warning (checked)

@@ -285,6 +285,48 @@ TEST_CASE("patrons: a week with him is two or three evenings, each with its own 
     CHECK(book().describe(girl.GetID()).find("Lord Admiral Cassian Rook") == 0);
 }
 
+TEST_CASE("patrons: the rules of your building bind his nights in bed too") {
+    test_game::sHeadlessGame game;
+    g_Dice.seed(6u);
+    auto& brothel = townhouse(game);
+    sGirl& girl = candidate(brothel, 100);
+    girl.set_stat(STAT_LEVEL, 10);                                      // skills grow up to a cap by her level
+    const int patron = index_of("Roderick Hale");                       // normal or oral sex
+    CHECK(all()[patron].BedSkills == std::vector<SKILLS>{SKILL_NORMALSEX, SKILL_ORALSEX});
+    engage(girl, patron);
+    // the skills of a few weeks with him
+    auto spend = [&](int& forbidden) {
+        girl.set_skill_direct(SKILL_NORMALSEX, 50);
+        girl.set_skill_direct(SKILL_ORALSEX, 50);
+        for (int week = 0; week < 6; ++week) {
+            book().contract_of(girl.GetID())->Satisfaction = 100;        // or he may leave after three such nights
+            for (STATS stat : {STAT_HEALTH, STAT_HAPPINESS, STAT_OBEDIENCE, STAT_PCLOVE, STAT_CHARISMA, STAT_BEAUTY,
+                               STAT_INTELLIGENCE, STAT_CONFIDENCE, STAT_AGILITY, STAT_CONSTITUTION, STAT_STRENGTH}) {
+                girl.set_stat(stat, 100);
+            }
+            girl.set_stat(STAT_TIREDNESS, 0);
+            girl.clear_pregnancy();
+            g_Game->NextWeek();
+            REQUIRE(book().contract_of(girl.GetID()));
+            auto& events = girl.GetEvents();
+            for (int i = 0; i < events.GetNumEvents(); ++i) {
+                forbidden += events.GetMessage(i).GetMessage().find("the rules of your building forbid it") != std::string::npos;
+            }
+        }
+    };
+    int forbidden = 0;
+    brothel.set_sex_type_allowed(SKILL_NORMALSEX, false);
+    spend(forbidden);
+    CHECK(girl.get_skill(SKILL_NORMALSEX) <= 50);
+    CHECK(girl.get_skill(SKILL_ORALSEX) > 50);
+    CHECK(forbidden == 0);
+    brothel.set_sex_type_allowed(SKILL_ORALSEX, false);
+    spend(forbidden);
+    CHECK(girl.get_skill(SKILL_NORMALSEX) <= 50);
+    CHECK(girl.get_skill(SKILL_ORALSEX) <= 50);
+    CHECK(forbidden > 0);
+}
+
 TEST_CASE("patrons: a girl who is good at his evenings pleases him, a poor one tires him") {
     test_game::sHeadlessGame game;
     g_Dice.seed(7u);

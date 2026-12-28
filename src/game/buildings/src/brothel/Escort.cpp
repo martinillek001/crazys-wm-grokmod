@@ -18,6 +18,7 @@
 */
 
 #include "BrothelJobs.h"
+#include <algorithm>
 #include <character/predicates.h>
 #include "character/sGirl.h"
 #include "cGirls.h"
@@ -132,6 +133,14 @@ void cEscortJob::JobProcessing(sGirl& girl, cGirlShift& shift) const {
                 choicemade = true;    // ready so continue
             }
         }
+    };
+
+    // the rules of the building may leave nothing she could do for him
+    auto offer_sex = [&](SexType offer) {
+        const bool any = !allowed_types(girl, offer).empty();
+        if (any) client.SexOffer = offer;
+        else shift.add_line("client.prohibited");
+        return any;
     };
 
     auto sex_event_fn = [&](const std::string& prefix) {
@@ -309,6 +318,11 @@ void cEscortJob::JobProcessing(sGirl& girl, cGirlShift& shift) const {
                 {
                     shift.add_text("regular.group.no-lust");
                 }
+                else if (!girl.is_sex_type_allowed(is_virgin(girl) ? SKILL_LESBIAN : SKILL_GROUP))
+                {
+                    shift.add_line("regular.group.prohibited");
+                    sex_offer = true;
+                }
                 else
                 {
                     if (is_virgin(girl))
@@ -335,12 +349,11 @@ void cEscortJob::JobProcessing(sGirl& girl, cGirlShift& shift) const {
             if (sex_offer)
             {
                 if (girl.morality() >= 50) {
-                    shift.add_line("regular.client.moral");
-                    client.SexOffer = SexType::ORAL;
+                    if (offer_sex(SexType::ORAL)) shift.add_line("regular.client.moral");
                 } else if (girl.lust() <= 50) {
                     shift.add_line("regular.client.no-lust");
                 } else {
-                    client.SexOffer = SexType::ANY;
+                    offer_sex(SexType::ANY);
                 }
             }
 
@@ -420,8 +433,7 @@ void cEscortJob::JobProcessing(sGirl& girl, cGirlShift& shift) const {
                 }
                 else
                 {
-                    shift.add_line("commoner.sex.accept");
-                    client.SexOffer = SexType::ANY;
+                    if (offer_sex(SexType::ANY)) shift.add_line("commoner.sex.accept");
                 }
             }
 
@@ -491,8 +503,7 @@ void cEscortJob::JobProcessing(sGirl& girl, cGirlShift& shift) const {
                 }
                 else
                 {
-                    shift.add_line("deadbeat.sex.accept");
-                    client.SexOffer = SexType::ANY;
+                    if (offer_sex(SexType::ANY)) shift.add_line("deadbeat.sex.accept");
                 }
             }
 
@@ -609,26 +620,40 @@ sImagePreset cEscortJob::handle_sex(const std::string& prefix, int& fame, cGirlS
     }
 }
 
+auto cEscortJob::allowed_types(const sGirl& girl, SexType offer) -> std::vector<SexType> {
+    static const std::vector<std::pair<SexType, SKILLS>> ACTS = {
+            {SexType::SEX, SKILL_NORMALSEX}, {SexType::ANAL, SKILL_ANAL}, {SexType::HAND, SKILL_HANDJOB},
+            {SexType::ORAL, SKILL_ORALSEX}, {SexType::TITTY, SKILL_TITTYSEX}};
+    std::vector<SexType> types;
+    for (auto [type, skill] : ACTS) {
+        if (!girl.is_sex_type_allowed(skill)) continue;
+        if (type == SexType::SEX && is_virgin(girl)) continue;
+        // a girl who only wants to help him "in some other ways" stays with these
+        if (offer != SexType::ANY && (type == SexType::SEX || type == SexType::ANAL)) continue;
+        types.push_back(type);
+    }
+    return types;
+}
+
 auto cEscortJob::choose_sex(const std::string& prefix, cGirlShift& shift, const sClientData& client) const -> SexType {
     SexType type = client.SexOffer;
     if(type == SexType::NONE) return type;
 
-    if (client.TittyLover && shift.chance(50)) {
-        type = SexType::TITTY;
+    const sGirl& girl = shift.girl();
+    const auto allowed = allowed_types(girl, client.SexOffer);
+    auto allows = [&](SexType act) { return std::find(allowed.begin(), allowed.end(), act) != allowed.end(); };
+    const bool anal = allows(SexType::ANAL), sex = allows(SexType::SEX);
+    if (client.TittyLover && allows(SexType::TITTY) && shift.chance(50)) {
+        return SexType::TITTY;
     }
-    else if (client.AssLover && shift.chance(50))
+    else if (client.AssLover && (anal || sex) && shift.chance(50))
     {
         shift.add_line("client.ass-lover");
-        if (is_virgin(shift.girl())) {
+        if (is_virgin(girl)) {
             shift.add_line("client.ass-lover.virgin");
-            type = SexType::ANAL;
-        } else {
-            if(shift.chance(50)) {
-                type = SexType::ANAL;
-            } else {
-                type = SexType::SEX;
-            }
+            return SexType::ANAL;
         }
+        return anal && (!sex || shift.chance(50)) ? SexType::ANAL : SexType::SEX;
     }
     else
     {
@@ -637,18 +662,20 @@ auto cEscortJob::choose_sex(const std::string& prefix, cGirlShift& shift, const 
 
     if(type == SexType::ANY) {
         int roll_sex = shift.d100();
-        if (roll_sex >= 50 && !is_virgin(shift.girl())) {
-            return SexType::SEX;
+        if (roll_sex >= 50 && !is_virgin(girl)) {
+            type = SexType::SEX;
         } else if(roll_sex > 40) {
-            return SexType::ANAL;
+            type = SexType::ANAL;
         } else if(roll_sex > 25) {
-            return SexType::HAND;
+            type = SexType::HAND;
         } else {
-            return SexType::ORAL;
+            type = SexType::ORAL;
         }
     }
 
-    return type;
+    // what the building prohibits she replaces with something it allows
+    if (allows(type)) return type;
+    return allowed.empty() ? SexType::NONE : allowed[shift.uniform(0, int(allowed.size()) - 1)];
 }
 
 cEscortJob::cEscortJob() : cSimpleJob(JOB_ESCORT, "Escort.xml") {

@@ -496,6 +496,9 @@ void cGenericJob::load_job() {
             } else if(pregnancy == "seldom") {
                 m_Info.PregnancyRisk = EPregnancyRisk::SELDOM;
             }
+            std::stringstream acts(GetDefaultedStringAttribute(*config_el, "PregnancyActs", ""));
+            m_Info.PregnancyActs.clear();
+            for (std::string act; acts >> act;) m_Info.PregnancyActs.push_back(get_skill_id(act));
 
             const char* image_preset_name = config_el->Attribute("DefaultImage");
             if(image_preset_name) {

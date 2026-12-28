@@ -5,7 +5,7 @@
         evenings a week with him, and sees no other guests. Only a patron's offer gives this job.
     </Description>
 
-    <Config DefaultImage="Formal" PregnancyRisk="often">
+    <Config DefaultImage="Formal" PregnancyRisk="often" PregnancyActs="NormalSex Group">
         <Enjoyment BaseEnjoyment="0" PrimaryAction="Social" SecondaryAction="Performing"/>
         <!-- company is the least he asks; the other evenings ask her again (patrons::evening_level) -->
         <Willingness Level="1"/>
@@ -140,6 +140,10 @@
         </Message>
         <Message Name="refused">
             <Text>${patron} wanted ${evening} tonight, but ${name} would not. ${He} leaves early and in a bad temper.</Text>
+        </Message>
+
+        <Message Name="prohibited">
+            <Text>${patron} wanted ${evening} tonight, but the rules of your building forbid it. ${He} leaves early and in a bad temper.</Text>
         </Message>
 
         <!-- his fetish -->

@@ -4,7 +4,7 @@
         She will give massages to the customers.
     </Description>
 
-    <Config DefaultImage="Massage" PregnancyRisk="seldom">
+    <Config DefaultImage="Massage" PregnancyRisk="seldom" PregnancyActs="NormalSex">
         <Enjoyment PrimaryAction="Service" SecondaryAction="Teasing" />
         <Willingness Level="3"/>
         <!-- earnings (the job analysis): the base is what she earns in a week at grade C; a shift earns half of it

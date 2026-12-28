@@ -15,11 +15,19 @@ Every building lets you buy anti-pregnancy potions in its setup. Only the dungeo
   an evening, a lesson, a punishment, the office and the offer to become your favourite.
 * **The sex restrictions in the setup of a building** have "(preg.)" behind normal sex, group sex and BDSM: with these an
   unprotected girl can get pregnant.
+* **The sex restrictions bind every job now**, not only the whores. The escort, the masseuse, the stripper, the barmaid, the
+  nurse, the mistress of a patron and the events of a job keep to them. A girl does something else that is allowed, or
+  nothing. If a patron may have nothing of what he likes in bed, or no striptease, he goes home in a bad temper. The list of
+  jobs has no pram where the restrictions rule a pregnancy out. They do not count on the streets, in an attack, or if an
+  addict sells herself for drugs in secret.
 * What you cannot choose stays as it was: free time, meetings in town and attacks have no such note.
 
 ### Repairs on the way
 * An event of a job with several customers counted the chance of a pregnancy as if there were only one.
 * The matron who raises the stock of potions could lower it to 700, if your supply sheds hold more.
+* Some scenes of the barmaid, the waitress and the stripper came up only if the act was prohibited. Now it is the other way
+  round. A waitress earns about 3 gold more a week by it, the others the same as before.
+* The nurse who comes to sex never had anal sex if it was allowed, and none at all in half the cases if it was prohibited.
 
 ## Your house, fourth stage: the residence
 In the setup of your house you can rebuild it into a residence, for 25 000 gold once and 300 gold a week from then on. The

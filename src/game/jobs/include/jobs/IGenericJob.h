@@ -31,6 +31,7 @@ class sGirl;
 class IBuildingShift;
 class cRng;
 struct sGirlShiftData;
+class cBuilding;
 class cGirlShift;
 
 enum EJobPhase {
@@ -66,6 +67,8 @@ struct sJobInfo {
     bool Singleton = false;
     bool IsFightingJob = false;
     EPregnancyRisk PregnancyRisk = EPregnancyRisk::NONE;    ///< the job list warns about it
+    /// What it comes from; there is no risk in a building that prohibits all of it. Empty if no rule helps.
+    std::vector<SKILLS> PregnancyActs;
     EJobPhase Phases = EJobPhase::MAIN;
 
     int BaseWages = 0;
@@ -86,6 +89,10 @@ struct sJobInfo {
     std::vector<EJobFilter> Filters;
     std::vector<vGirlCondition> Conditions;
 };
+
+/// How likely the job is to make a girl of this building pregnant who does not use anti-preg. There is no risk if the
+/// building prohibits all it comes from; its rules do not count on the streets.
+EPregnancyRisk pregnancy_risk(const sJobInfo& info, const cBuilding& building);
 
 struct sJobValidResult {
     bool IsValid;

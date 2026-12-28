@@ -53,7 +53,21 @@ const sAct* find(const std::string& name) {
 }
 
 bool possible(const sGirl& girl, const sAct& act) {
+    if (act.Skill >= 0 && !girl.is_sex_type_allowed(static_cast<SKILLS>(act.Skill))) return false;
     return !(act.NeedsExperience && is_virgin(girl));
+}
+
+std::optional<SKILLS> allowed_act(cGirlShift& shift, SKILLS wanted, const std::vector<SKILLS>& others) {
+    const sGirl& girl = shift.girl();
+    if (girl.is_sex_type_allowed(wanted)) return wanted;
+    std::vector<SKILLS> allowed;
+    for (SKILLS act : others) {
+        if (!girl.is_sex_type_allowed(act)) continue;
+        if ((act == SKILL_NORMALSEX || act == SKILL_GROUP) && is_virgin(girl)) continue;
+        allowed.push_back(act);
+    }
+    if (allowed.empty()) return std::nullopt;
+    return allowed[shift.uniform(0, int(allowed.size()) - 1)];
 }
 
 namespace {

@@ -4,7 +4,7 @@
         Helps the doctor and cares for the patients. What she has left of her time goes to your girls in all your buildings: the worst off get up to +20 health and -20 tiredness a week. Only a few townsfolk come, so she earns little.
     </Description>
 
-    <Config DefaultImage="Nurse" Shift="full" Phase="Produce" PregnancyRisk="seldom">
+    <Config DefaultImage="Nurse" Shift="full" Phase="Produce" PregnancyRisk="seldom" PregnancyActs="NormalSex">
         <Filter>ClinicStaff</Filter>
         <Enjoyment PrimaryAction="Medical" SecondaryAction="Social" />
         <Willingness Level="0"/>

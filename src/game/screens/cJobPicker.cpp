@@ -165,7 +165,7 @@ std::vector<sJobPickerRow> make_job_picker_rows(const std::vector<EJobFilter>& g
         }
         row.locked = !any_valid;
         if (!row.locked && std::any_of(girls.begin(), girls.end(), [](sGirl* girl) { return may_get_pregnant(*girl); })) {
-            row.pregnancy = jobs.get_job_info(job).PregnancyRisk;
+            row.pregnancy = pregnancy_risk(jobs.get_job_info(job), building);
         }
         return row;
     };
@@ -544,12 +544,14 @@ void cJobPicker::update_pane() {
                      outlook.Verdict == stamina::EVerdict::TOO_MUCH ? LOSS
                      : outlook.Verdict == stamina::EVerdict::TIRES ? WARNING : TEXT_100);
         }
-        if (info.PregnancyRisk != EPregnancyRisk::NONE) {
+        const cBuilding* building = m_Girls.front()->m_Building;
+        const auto pregnancy = building ? pregnancy_risk(info, *building) : info.PregnancyRisk;
+        if (pregnancy != EPregnancyRisk::NONE) {
             const auto outlook = pregnancy_outlook(*m_Girls.front());
             if (outlook == EPregnancyOutlook::PROTECTED) {
                 add_info("Pregnancy", "protected by potions", TEXT_100);
             } else if (outlook != EPregnancyOutlook::CANNOT) {
-                add_info("Pregnancy", info.PregnancyRisk == EPregnancyRisk::OFTEN ? "a risk every shift" : "a small risk",
+                add_info("Pregnancy", pregnancy == EPregnancyRisk::OFTEN ? "a risk every shift" : "a small risk",
                          WARNING);
                 pregnancy_note = outlook == EPregnancyOutlook::NOT_USING
                         ? short_name(*m_Girls.front()) + " does not use anti-pregnancy potions."

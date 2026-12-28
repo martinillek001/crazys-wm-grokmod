@@ -255,7 +255,7 @@ void CleanBrothel::DoneEarly(cGirlShift& shift) const {
     int choice = shift.uniform(0, 5);
     if (choice == 1 && (!girl.is_sex_type_allowed(SKILL_ORALSEX) || likes_women(girl))) choice = 0;
     if (choice != 2 && girl.tiredness() >= 80) choice = 2;
-    if (choice != 1 && shift.chance(30) && girl.has_active_trait(traits::CUM_ADDICT)) choice = 1;
+    if (choice != 1 && shift.chance(30) && girl.has_active_trait(traits::CUM_ADDICT) && girl.is_sex_type_allowed(SKILL_ORALSEX)) choice = 1;
 
     switch (choice)
     {
