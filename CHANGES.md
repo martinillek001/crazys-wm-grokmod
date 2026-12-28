@@ -13,6 +13,8 @@ Every building lets you buy anti-pregnancy potions in its setup. Only the dungeo
   barren has no mark.
 * **The talk says so too**: "(pregnancy risk)" or "(small pregnancy risk)" behind the option, in the bedroom, the dungeon,
   an evening, a lesson, a punishment, the office and the offer to become your favourite.
+* **The sex restrictions in the setup of a building** have "(preg.)" behind normal sex, group sex and BDSM: with these an
+  unprotected girl can get pregnant.
 * What you cannot choose stays as it was: free time, meetings in town and attacks have no such note.
 
 ### Repairs on the way
