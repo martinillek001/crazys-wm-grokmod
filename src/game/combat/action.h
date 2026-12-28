@@ -86,7 +86,13 @@ public:
     double evade_chance(Combatant& self, Combatant& target) const;
     double deflect(Combatant& self, Combatant& target) const;
     double expected_damage(Combatant& self, Combatant& target) const;
+    /// The better the mage, the more often her spell succeeds: from 50 % without any magic to 80 %.
     double spell_chance(const Combatant& self) const;
+
+private:
+    double m_BaseDamage;
+    int    m_VitalityCost;
+    int    m_ManaCost;
 };
 
 class Rest : public ICombatAction {

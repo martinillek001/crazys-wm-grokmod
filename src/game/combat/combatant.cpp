@@ -17,6 +17,7 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 
+#include <algorithm>
 #include <iomanip>
 #include <cmath>
 #include <cGirls.h>
@@ -139,6 +140,19 @@ namespace {
     double weapon_damage(const sInventoryItem& item) {
         return 1 + std::min(1.0, std::sqrt(item.m_Cost / 1000.0));
     }
+
+    /// A staff, or any other weapon that helps her with magic.
+    bool is_focus(const sInventoryItem& item) {
+        return std::any_of(item.m_Effects.begin(), item.m_Effects.end(), [](const sEffect& effect) {
+            return effect.m_Affects == sEffect::Skill && effect.m_EffectID == SKILL_MAGIC && effect.m_Amount > 0;
+        });
+    }
+}
+
+void Combatant::wield(const sInventoryItem& item) {
+    const double strength = weapon_damage(item);
+    if (strength >= weapon_strength) set_weapon(item.m_Name, strength);
+    if (is_focus(item)) set_focus(std::max(focus_strength, strength));
 }
 
 Combatant::Combatant(ICharacter& character) :
@@ -154,7 +168,7 @@ Combatant::Combatant(ICharacter& character) :
         auto item = entry.first;
         if (item->m_Type == sInventoryItem::Weapon && entry.second.equipped) {
             // found an equipped weapon
-            set_weapon(item->m_Name, weapon_damage(*item));
+            wield(*item);
         }
     }
 }
@@ -246,9 +260,7 @@ void Combatant::set_rehearsal() {
     rehearsal = true;
     if(!character_src) return;
     for(auto& entry : character_src->inventory().all_items()) {
-        if(entry.first->m_Type == sInventoryItem::Weapon && weapon_damage(*entry.first) > weapon_strength) {
-            set_weapon(entry.first->m_Name, weapon_damage(*entry.first));
-        }
+        if(entry.first->m_Type == sInventoryItem::Weapon) wield(*entry.first);
         if(entry.first->m_Name == SALVE) rehearsal_salves = entry.second.count;
     }
 }

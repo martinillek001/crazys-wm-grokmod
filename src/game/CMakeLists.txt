@@ -112,6 +112,7 @@ set(SRC cEvents.cpp
         combat/combat.cpp
         combat/action.cpp
         combat/combatant.cpp
+        combat/gear_choice.cpp
         cGame.cpp
         SavesList.cpp
         images/cImageLookup.cpp
@@ -253,6 +254,7 @@ add_executable(WhoreMasterTest EXCLUDE_FROM_ALL ${AllWmObjects} unittest.cpp ../
         ResidenceTests.cpp
         HouseholdTests.cpp
         AudienceTests.cpp
+        CombatBalanceTests.cpp
         )
 target_link_libraries(WhoreMasterTest PUBLIC WmGameObjects PRIVATE SDL2::Image)
 # the engine's widgets, for the tests of how lists look (ListBoxTests)

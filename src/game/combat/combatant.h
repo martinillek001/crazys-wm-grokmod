@@ -26,6 +26,8 @@
 
 class Party;
 class ICharacter;
+struct sGang;
+struct sInventoryItem;
 
 enum class EEscapeStatus {
     FIGHTING,
@@ -42,6 +44,8 @@ public:
     const std::string& get_name() const { return name; }
     const std::string& get_weapon_name() const { return weapon; }
     double get_weapon_multiplier() const { return weapon_strength; }
+    /// What her staff, or another weapon that helps with magic, does for her spells.
+    double get_focus_multiplier() const { return focus_strength; }
 
     // dumb getters
     int get_vitality() const { return vitality; }
@@ -107,6 +111,9 @@ public:
 
     void set_gang(sGang* gang);
     void set_weapon(std::string name, double strength);
+    void set_focus(double strength) { focus_strength = strength; }
+    /// She holds this weapon too. The strongest one counts for her blows, the strongest staff for her spells.
+    void wield(const sInventoryItem& item);
 
     // setup pronouns
     void set_male();
@@ -121,6 +128,7 @@ private:
     std::string name;           // name used in messages
     std::string weapon  = "fists";
     double weapon_strength = 1.0;
+    double focus_strength = 1.0;
     const char* he_she  = "he/she";
     const char* him_her = "him/her";
     const char* his_her = "his/her";

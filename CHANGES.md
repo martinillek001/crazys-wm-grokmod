@@ -1,4 +1,67 @@
 # After Velvet Crown 1.5 alpha
+## Magic and weapons are worth the same
+The first step of the new arena. It holds for every fight: the arena, the gangs, the catacombs, the hunt for girls and the
+girls who run away.
+* **The better the mage, the more often her spell succeeds**: from 50 % without any magic to 80 %. Before, it was the other
+  way round, and the best mages failed three spells of four.
+* **A mage needs a staff as a warrior needs a sword.** A weapon that improves her magic makes her spells stronger, as much as
+  its price makes a blow stronger: a Crystal Staff nearly doubles them, a Rune Staff does. A sword does nothing for a spell.
+  If she wears several, the best one counts.
+* **Every spell costs the same mana.** With more than 30 mana, spells used to be stronger whatever her skill.
+* **The weapons of a gang are staffs for its mages**, so better weapons help all its members.
+* A fight between two gangs lasts up to 12 rounds instead of 10. Fewer end without a winner.
+
+### Repairs on the way
+* Your daughter could be left to the beast that beat her in the arena. Now your men always take her out of the ring. Nor does
+  she have fun with what she catches in the catacombs any more.
+* The men of a gang who are no mages took their toughness from the combat skill of the gang. The constitution of the gang did
+  nothing for them.
+* A girl who wears two weapons fought with the last one of her inventory. Now it is the better one.
+* **A girl goes to a fight with the best gear she has**: two weapons, an armor, a helmet, boots and a shield. Before, only the
+  price counted, and with three or more weapons she could leave the best one at home. Now it is what the pieces do for her
+  blows, her spells, her skills and her traits. A mage takes her staff and her robe though a sword and a plate mail are
+  dearer. She can hold two weapons of the same kind, and puts nothing on that would kill her. This needs the option
+  "Auto Equip Combat", which is on unless you switched it off.
+
+### Measured
+Duels of a warrior and a mage who are equally good, 4000 for each number; how many of 100 the warrior wins:
+
+| Weapon | | Level 30 | 50 | 65 | 80 | 95 |
+|---|---|---|---|---|---|---|
+| None | before | 51 | 27 | 21 | 19 | 21 |
+| | now | 61 | 53 | 56 | 56 | 52 |
+| Middling (200 gold) | before | 56 | 34 | 28 | 27 | 34 |
+| | now | 61 | 49 | 49 | 47 | 47 |
+| The best (from 1000 gold) | before | 59 | 43 | 40 | 41 | 47 |
+| | now | 58 | 51 | 50 | 51 | 52 |
+
+A beginner among the mages is still a little weaker, because she has mana for few spells.
+
+Gangs, 300 to 1500 fights for each number:
+* Your men catch a girl about as often as before: a weak gang 42 times of 100 (37 before), a good one 86 (82), the best 94
+  (96).
+* 15 men against two guards of a rival of the first year, how many of 100 break-ins succeed. Weapons count for more now:
+
+| Skill of the gang | | 40 | 55 | 70 | 85 |
+|---|---|---|---|---|---|
+| Without weapons | before | 45 | 66 | 90 | 95 |
+| | now | 39 | 58 | 74 | 92 |
+| Weapons of level 1 | before | 48 | 69 | 90 | 98 |
+| | now | 46 | 73 | 94 | 98 |
+| Weapons of level 2 | before | 50 | 78 | 91 | 98 |
+| | now | 64 | 88 | 99 | 99 |
+
+* A gang of good fighters and one of good mages lose the same number of men against each other: 3.6 of 10. 36 of 100 such
+  brawls end without a winner, 55 before.
+
+The choice of gear: 135 girls with three to five weapons each win 77 of 100 fights now, as many as with the best pair there
+is, and 73 before. 60 girls with several pieces of every kind win 74, as many as with the best of all their gear, and 67
+before.
+
+Beasts are still easier for a mage than for a warrior: with a weapon of 360 gold at level 65, she knocks out 43 of 100 (49
+before) and the warrior 22 (29). Without a staff a mage loses to them nearly as often as a warrior without a sword; before,
+she did not need one.
+
 ## Contraception: the player's choice everywhere, and a warning
 Every building lets you buy anti-pregnancy potions in its setup. Only the dungeon had none, so nothing could protect a prisoner.
 * **The dungeon has potions of its own**: "Buy 10" and "Auto Buy" on its screen, with the same prices and rules as in a
