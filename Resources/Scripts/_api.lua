@@ -248,6 +248,9 @@ function wm.SlavePrice(girl) end
 function wm.CreateRandomGirl(reason, age) end
 function wm.ToDungeon(girl, reason) end
 function wm.ToJail(girl) end
+--- A girl who belongs to nobody dies or leaves the town: you never meet her again. Without this, a unique girl whom you
+--- meet and do not hire is back in town when the script is over, as she was before it.
+function wm.LeavesForGood(girl) end
 
 ---@class wm.Girl
 local g = {}

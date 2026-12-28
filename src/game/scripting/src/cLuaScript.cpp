@@ -377,6 +377,7 @@ static const luaL_Reg funx [] = {
         {"CreateRandomGirl",             sLuaGirl::create_random_girl},
         {"ToDungeon",                    sLuaGirl::to_dungeon},
         {"ToJail",                       sLuaGirl::to_jail},
+        {"LeavesForGood",                sLuaGirl::leaves_for_good},
         {"IsCheating",                   cLuaScript::IsCheating},
         { nullptr,                       nullptr }
 };

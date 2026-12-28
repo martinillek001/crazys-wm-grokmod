@@ -127,6 +127,8 @@ struct sLuaGirl : public sCharacter<sLuaGirl>{
     static int acquire_girl(lua_State* L);
     static int to_dungeon(lua_State* L);
     static int to_jail(lua_State* L);
+    /// A girl of nobody dies or leaves the town (see meeting::run).
+    static int leaves_for_good(lua_State* L);
     static int torture(lua_State* L);
     /// TODO memory management
     static int create_random_girl(lua_State* L);

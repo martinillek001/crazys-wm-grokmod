@@ -30,6 +30,7 @@
 #include "AutoRest.h"
 #include "TownDemand.h"
 #include "Kitchen.h"
+#include "Meeting.h"
 #include "jobs/cJobManager.h"
 #include "Inventory.h"
 #include "character/cPlayer.h"
@@ -1774,9 +1775,7 @@ std::shared_ptr<sGirl> cBuilding::meet_girl() const
     }
     if(!girl)
         girl = g_Game->CreateRandomGirl(m_MeetGirlData.Spawn);
-    if(girl) {
-        girl->TriggerEvent(m_MeetGirlData.Event);
-    }
+    if(girl) meeting::run(girl, m_MeetGirlData.Event);
     return girl;
 }
 

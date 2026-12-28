@@ -32,6 +32,7 @@
 #include "Law.h"
 #include "Prison.h"
 #include "Factions.h"
+#include "Meeting.h"
 #include "Moneylender.h"
 #include "buildings/cDungeon.h"
 #include <sstream>
@@ -1626,7 +1627,7 @@ void cScreenTown::do_walk()
         HideWidget(m_GirlImage_id, true);
     }
 
-    m_MeetingGirl->TriggerEvent("girl:meet:town");
+    meeting::run(m_MeetingGirl, "girl:meet:town");
 }
 
 sGirl* cScreenTown::get_image_girl() {

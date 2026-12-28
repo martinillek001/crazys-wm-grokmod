@@ -211,8 +211,7 @@ Open:
 * [ ] The later stages: the league, the qualification and the big tournament; items of the workshop; the arena as a
   business; gladiators who change their owner; the other buildings; the town and the rivals. Until the league comes, the
   opponents of `Gladiators.cpp` are drawn for each fight
-* [ ] A unique girl whom you meet on a walk and do not hire is gone for good: `cBuilding::meet_girl` takes her out of
-  the pool and nobody puts her back
+* [x] A unique girl whom you meet and do not hire stays in the game (`Meeting.h`, `MeetingTests.cpp`)
 * [ ] Work out the chariot races and the breeding of horses in the same detail as the gladiators: stables, drivers and
   horses with names, rules, items and links to the farm and the workshop. They are built after the farm or together with it
 

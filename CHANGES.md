@@ -46,6 +46,12 @@ girl in. The gangs, the catacombs and the city guard fight as before.
 * The Doctore sent only warriors to fight, never a mage, and only one girl a night against other girls. Now up to four.
 * In a fight of gangs or in the catacombs the slowest acted first. Now the fastest does.
 * The Shield of the Lost cost 5 gold; the other pieces of the set cost 10 000. So does the shield now.
+* **A unique girl whom you meet and do not hire is not gone for good any more.** That holds for the walk in town, the
+  try-outs of the arena, the castings and the clinic, and for the catacombs, if she gets away or all the men who caught her
+  die. You can meet her again. She is as she was, without the effects of a potion or a wound, but she remembers what she
+  thinks of you.
+* A girl you kidnapped on a walk could sit in your dungeon twice if none of your buildings had a free room.
+* The report of the catacombs marked every captured girl as unique.
 
 ### Measured
 A new girl with skills of 90, a Long Sword and a Chain Mail, how many of 100 fights she wins (20 000 for each number):
