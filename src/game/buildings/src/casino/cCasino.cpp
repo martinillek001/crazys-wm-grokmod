@@ -20,9 +20,11 @@
 #include <sstream>
 #include "cCasino.h"
 #include "character/sGirl.h"
+#include "jobs/cBasicJob.h"
 #include "jobs/cJobManager.h"
 #include "jobs/cGirlShift.h"
 #include <algorithm>
+#include <memory>
 #include <string>
 #include "IGame.h"
 
@@ -57,6 +59,7 @@ void sCasino::auto_assign_job(sGirl& target, std::stringstream& message, bool is
             {JOB_CLEANING, 20, "clean the casino."},
             {JOB_DEALER, 4, "deal at the tables."},
             {JOB_BARMAID, 8, "work at the bar."},
+            {JOB_BOOKMAKER, 8, "take the bets on the arena."},
             {JOB_WAITRESS, 8, "wait on the tables."},
             {JOB_ENTERTAINMENT, 10, "entertain the guests."},
     };
@@ -76,6 +79,9 @@ cBuilding::sCustomerDraw sCasino::customer_draw(JOBS job) const {
         case JOB_DEALER:
             // stage 2c: playing on credit brings a fifth more players
             return {play_on_credit() ? 3.6 : 3.0, false};
+        case JOB_BOOKMAKER:
+            // who has put gold on a fight stays for a game
+            return {m_Book.High ? bets::HIGH_GUESTS : bets::LOW_GUESTS, true};
         case JOB_BARMAID:
         case JOB_WAITRESS:
         case JOB_SINGER:
@@ -103,6 +109,44 @@ void sCasino::OnEndShift(bool is_night) {
     AddMessage(std::string(is_night ? "Night" : "Day") + " shift: the shows and the service brought " +
                std::to_string(total) + " gold at the gambling tables (" + parts + ").", EEventType::EVENT_BUILDING);
     m_Support.clear();
+}
+
+void sCasino::OnEndWeek() {
+    sBrothel::OnEndWeek();
+    bets::settle(*this);
+}
+
+void sCasino::save_xml(tinyxml2::XMLElement& root) const {
+    sBrothel::save_xml(root);
+    m_Book.save(root);
+}
+
+void sCasino::load_xml(const tinyxml2::XMLElement& root) {
+    sBrothel::load_xml(root);
+    m_Book.load(root);
+}
+
+namespace {
+    /// She writes down the bets of the town on the fights of the arena.
+    class BookmakerJob : public cBasicJob {
+    public:
+        BookmakerJob() : cBasicJob(JOB_BOOKMAKER, "Bookmaker.xml") {}
+
+        void DoWork(cGirlShift& shift) const override {
+            auto* casino = dynamic_cast<sCasino*>(&shift.building());
+            const double writes = bets::writes(shift.performance());
+            if (casino) casino->book().Room += writes;
+            shift.add_text("work");
+            shift.add_literal(" ");
+            add_performance_text(shift);
+            shift.add_literal(" She could write down bets of " + std::to_string(int(writes)) + " gold.");
+            shift.data().EventImage = EImageBaseType::CARD;
+        }
+    };
+}
+
+void RegisterCasinoJobs(cJobManager& mgr) {
+    mgr.register_job(std::make_unique<BookmakerJob>());
 }
 
 namespace casino {

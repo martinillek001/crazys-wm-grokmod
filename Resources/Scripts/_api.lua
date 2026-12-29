@@ -94,6 +94,17 @@ function wm.TheatrePatronNo() end
 --- Stage 4b: answers the question of the patron of the theatre (1 yes, 0 no). Returns what happens.
 ---@return string
 function wm.TheatrePatronAnswer(yes) end
+--- Stage 7 of the arena: the words of a noble who wants to bet on the big tournament, or "" without one.
+---@return string
+function wm.ArenaBetText() end
+--- Stage 7 of the arena: the two answers to the noble who wants to bet.
+---@return string
+function wm.ArenaBetYes() end
+---@return string
+function wm.ArenaBetNo() end
+--- Stage 7 of the arena: answers the noble's bet (1 takes it, 0 does not). Returns what happens.
+---@return string
+function wm.ArenaBetAnswer(yes) end
 --- Stage 4c: the words of the incident of the theatre that waits for the player (the critic, the crystals, the
 --- admirer, the jealousy), or "" without one.
 ---@return string

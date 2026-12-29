@@ -21,6 +21,7 @@
 #define WM_CCASINO_H
 
 #include <map>
+#include "ArenaBets.h"
 #include "buildings/brothel/cBrothel.h"
 
 class cGirlShift;
@@ -41,11 +42,20 @@ struct sCasino : public sBrothel
     sCustomerDraw customer_draw(JOBS job) const override;
     /// the week's report says what each support job brought at the gambling tables
     void OnEndShift(bool is_night) override;
+    /// the book of the bets on the arena (ArenaBets.h)
+    void OnEndWeek() override;
+
+    void save_xml(tinyxml2::XMLElement& root) const override;
+    void load_xml(const tinyxml2::XMLElement& root) override;
+
+    bets::sBook& book() { return m_Book; }
+    const bets::sBook& book() const { return m_Book; }
 
     /// What the girls of a support job brought at the tables in this shift, see casino::support.
     void note_support(JOBS job, int gold) { m_Support[job] += gold; }
 private:
     std::map<JOBS, int> m_Support;
+    bets::sBook m_Book;
 };
 
 /// The spending of the casino's guests (stage 2a of the rebuild). Outside a casino both are 1.

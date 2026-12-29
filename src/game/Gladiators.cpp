@@ -19,6 +19,7 @@
 #include <tinyxml2.h>
 #include "ArenaBusiness.h"
 #include "ArenaKit.h"
+#include "ArenaPatients.h"
 #include "cGirls.h"
 #include "cInventory.h"
 #include "cNameList.h"
@@ -423,8 +424,9 @@ void suffer(sGirl& girl, sResult& result) {
         result.Blessed = true;
     }
     if (result.Wounded) {
-        result.Infirmary = arena::infirmary_takes(girl);
-        result.WeeksOut = result.Infirmary ? WOUND_WEEKS - 1 : g_Game->armory().use_salve(girl) ? kit::SALVE_WEEKS : WOUND_WEEKS;
+        result.Clinic = patients::takes(girl);
+        result.Infirmary = !result.Clinic && arena::infirmary_takes(girl);
+        result.WeeksOut = result.Clinic ? patients::WEEKS : result.Infirmary ? WOUND_WEEKS - 1 : g_Game->armory().use_salve(girl) ? kit::SALVE_WEEKS : WOUND_WEEKS;
         girl.m_Gladiator.HealedWeek = this_week() + result.WeeksOut + 1;
         if (girl.health() > WOUNDED_TO) girl.health(WOUNDED_TO - girl.health());
         girl.add_temporary_trait(traits::BRUISES, result.WeeksOut);

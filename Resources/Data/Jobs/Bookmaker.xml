@@ -1,0 +1,68 @@
+<!DOCTYPE Job SYSTEM "job.dtd">
+<Job ShortName="Bkm" Title="Bookmaker">
+    <Description>
+        She takes the bets of the town on the fights of the arena. A part of them stays in the book of the casino, a little
+        more or less as the favourites win or lose. A good bookmaker writes down bets of about 2,100 gold in a shift. Who has
+        a bet stays for a game at the tables, and goes to the arena to see the fight, so your own arena earns more, too.
+    </Description>
+
+    <Config DefaultImage="Card" BaseWages="50">
+        <Filter>Casino</Filter>
+        <Enjoyment BaseEnjoyment="0" PrimaryAction="Social" />
+        <Willingness Level="0"/>
+    </Config>
+
+    <Performance>
+        <Factor Stat="Intelligence" Weight="4"/>
+        <Factor Skill="Service" Weight="2"/>
+        <Factor Stat="Charisma" Weight="2"/>
+        <Factor Stat="Confidence" Weight="1"/>
+
+        <!-- who has fought there knows who wins -->
+        <Trait Name="Arena Legend" Value="25"/>
+        <Trait Name="Gladiatrix" Value="10"/>
+        <Trait Name="Quick Learner" Value="10"/>
+        <Trait Name="Psychic" Value="10"/>
+        <Trait Name="Slow Learner" Value="-15"/>
+        <Trait Name="Mute" Value="-30"/>
+    </Performance>
+
+    <Gains XP="10" Skill="0">
+        <Practice Stat="Intelligence" Main="true"/>
+        <Practice Skill="Service"/>
+        <Practice Stat="Charisma"/>
+    </Gains>
+
+    <Requirements>
+        <Condition ForbiddenTrait="No Arms" />
+        <Condition ForbiddenTrait="No Hands" />
+    </Requirements>
+
+    <Messages>
+        <Message Name="refuse">
+            <Text>${name} refused to take bets to${shift}.</Text>
+        </Message>
+        <Message Name="work">
+            <Text>${name} sat behind the board with the odds and wrote down one bet after the other.</Text>
+            <Text>${name} took the bets on the fights of the week and gave everyone a slip with her sign.</Text>
+        </Message>
+        <Message Name="work.perfect">
+            <Text>She knew the odds of every fight by heart, and the queue in front of her never stood still.</Text>
+        </Message>
+        <Message Name="work.great">
+            <Text>She worked out the odds faster than the guests could ask for them.</Text>
+        </Message>
+        <Message Name="work.good">
+            <Text>She kept her book in good order.</Text>
+        </Message>
+        <Message Name="work.ok">
+            <Text>She had to look up some of the odds, and the queue grew long.</Text>
+        </Message>
+        <Message Name="work.bad">
+            <Text>She got her numbers wrong and had to start again more than once.</Text>
+        </Message>
+        <Message Name="work.worst">
+            <Text>She mixed up the slips, and most of the guests went to a bookmaker in the street.</Text>
+        </Message>
+    </Messages>
+</Job>

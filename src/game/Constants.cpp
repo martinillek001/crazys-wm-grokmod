@@ -194,7 +194,7 @@ const std::array<const char*, NUM_JOBS>& get_job_names() {
             "Explore Catacombs", "Beast Carer",
             "Masseuse", "Brothel Stripper", "Brothel Barmaid", "Brothel Whore", "Whore on Streets",
             "Casino Manager", "Barmaid", "Waitress", "Singer", "Piano", "Escort", "Bar Cook",
-            "Game Dealer", "Entertainer", "XXX Entertainer", "Casino Stripper",
+            "Game Dealer", "Entertainer", "XXX Entertainer", "Bookmaker", "Casino Stripper",
             "Executive", "Director", "Herald", "Lighting", "Stagehand", "Actress",
             "Fight Beasts", "Cage Match", "Combat Training", "Doctore",
             "City Guard", "Announcer",

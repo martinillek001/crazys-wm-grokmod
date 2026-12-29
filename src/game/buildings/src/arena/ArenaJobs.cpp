@@ -287,9 +287,9 @@ namespace {
         }
         if (!result.Wounded) return;
         shift.data().EventType = EVENT_DANGER;
-        const bool salve = result.WeeksOut < gladiators::WOUND_WEEKS && !result.Infirmary;
+        const bool salve = result.WeeksOut < gladiators::WOUND_WEEKS && !result.Infirmary && !result.Clinic;
         const std::string out = result.WeeksOut == 1 ? "a week" : std::to_string(result.WeeksOut) + " weeks";
-        shift.data().EventMessage << "\n\nShe was wounded. The healer closed the wound" << (salve ? " and put your salve on it" : result.Infirmary ? " in the infirmary of your arena" : "")
+        shift.data().EventMessage << "\n\nShe was wounded. The healer closed the wound" << (salve ? " and put your salve on it" : result.Infirmary ? " in the infirmary of your arena" : result.Clinic ? ", your clinic nurses her" : "")
                                   << ", and she can not fight for " << out << ".";
         g_Game->push_message(shift.girl().FullName() + " was wounded in the arena and can not fight for " + out + ".", COLOR_WARNING);
     }

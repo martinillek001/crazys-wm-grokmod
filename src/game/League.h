@@ -187,6 +187,15 @@ namespace league {
         bool Own = false;                               ///< one of the two is the player's
     };
 
+    /// A fight on which the town has put gold (ArenaBets.h).
+    struct sWager {
+        int League = QUALIFICATION;
+        bool Cup = false;                               ///< of the big tournament
+        double Chance = 0;                              ///< the winner had this chance, 0..1
+        double Favour = 0;                              ///< the town knows the winner better (over 0) or the loser
+        std::string Winner, Loser;
+    };
+
     /// What one of the player's girls did in the tournament.
     struct sCupRun {
         int Fights = 0;
@@ -235,8 +244,12 @@ namespace league {
         void load(const tinyxml2::XMLElement* el);
 
         // ----- the week
-        /// The women who have not fought yet do it, and the league is ready for the next week. Before the date moves on.
+        /// The women who have not fought yet do it, once a week. The buildings close their books after that.
+        void play_out();
+        /// They do, and the league is ready for the next week. Before the date moves on.
         void week_end();
+        /// All fights of this week, until week_end().
+        const std::vector<sWager>& wagers() const { return m_Wagers; }
         /// Chooses the next opponent of the player's girl, unless she has one. False if she has none this week: it is the
         /// week of the tournament and she is not in it.
         bool draw(sGirl& girl);
@@ -253,6 +266,10 @@ namespace league {
         bool cup_week() { return round() > ROUNDS; }
         const sCup& cup() const { return m_Cup; }       ///< the coming or the last one
         int organiser() const { return (m_Season - 1) % NUM_ORGANISERS; }   ///< of the tournament of this season
+        /// The invitations to the tournament are out, and it has not been held yet.
+        bool invited() const { return !m_Cup.Played && !m_Cup.Field.empty(); }
+        /// The chance of each woman in the field to win the tournament, 0..1, as they are today.
+        std::map<int, double> title_chances() const;
 
         // ----- the women
         const std::map<int, sFighter>& fighters();
@@ -270,6 +287,10 @@ namespace league {
         sArenaOpponent as_opponent(const sFighter& fighter) const;
         std::string story(const sFighter& fighter) const;
         int weeks_wounded(const sFighter& fighter) const;
+        /// Those who were wounded this week and are not the player's, the best league first.
+        std::vector<const sFighter*> fresh_wounds();
+        /// The clinic of the player has nursed her: she is back a week sooner, and does not forget it (ArenaPatients.h).
+        void nursed(int id);
         const sFighter* rival(const sFighter& fighter) const;       ///< nullptr for none
         /// Her name with her nickname: "Runa Hale, the Red Storm".
         static std::string full_name(const sFighter& fighter);
@@ -345,6 +366,8 @@ namespace league {
         bool bout(sFighter& a, sFighter& b, double lead, double chance);
         void note(const sFighter& winner, const sFighter& loser, double winners, double losers);
         void play_rest();
+        void drop_gone();
+        void bet_on(const sFighter& winner, const sFighter& loser, double chance, bool cup = false);
         /// What a fight makes of the two for each other, if she is the player's.
         void remember(sFighter& fighter, bool won, sFighter& other);
         void count_streak(sFighter& fighter, bool won);
@@ -377,6 +400,8 @@ namespace league {
         sNote m_Best;
         int m_BestWeek = -1;
         std::vector<std::string> m_News;
+        std::vector<sWager> m_Wagers;
+        bool m_PlayedOut = false;                       ///< this week, until week_end()
         int m_LicenceDiscount = 0;
         int m_Blessings = 0;
         std::vector<sLegend> m_Legends;                 ///< the champions and the ended careers by time, then the streaks

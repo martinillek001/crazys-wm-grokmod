@@ -1,4 +1,47 @@
 # After Velvet Crown 1.5 alpha
+## The arena and the other buildings: the casino and the clinic
+The first part of the seventh step of the new arena. The league has fights and wounds every week, and now two of your buildings
+live on them, even in a week in which you win nothing and even if you own no arena. Nothing of it needs a click every week.
+* **The book of bets.** The town bets on all of the about 70 fights of a week, some 4,300 gold, and up to a quarter more if you
+  have a city arena or a colosseum. A new job in the casino, the **bookmaker**, writes the bets down: about 2,100 gold in a
+  shift if she is good. 8 percent of it stays in your book, a little more or less as the women win whom the town knows. The
+  casino manager finds a bookmaker by herself.
+* **The margin** is a switch in the setup of the casino. With the high one 15 percent stays, but the town bets 40 percent less,
+  fewer guests stay for a game, and fewer go to your arena.
+* **Who has a bet comes to see the fight.** Each 1,000 gold in bets brings your own arena 1 percent more in the next week, up to 5.
+* **The bet of a noble.** Before each big tournament a noble may come with a large sum on one woman, four times what he pays a
+  girl in a week. You take it or not. If she wins, you pay by her odds, at most 15,000 gold, and the nobility likes you more
+  (+3). If you can not pay, that costs you 10 points. A bet you do not take costs 1.
+* **Beds for the wounded.** A clinic with a doctor and a nurse, also with the doctor of the town, closes a wound in one week, not
+  in two. Your own fighters are always first and pay nothing, one for each nurse and shift.
+* **The wounded of the others** come for 200, 100, 60 or 40 gold by their league, a famous one for 300. Each takes as much care
+  as three visits to your girls. She remembers it: for half a year she comes to you more easily (+10 percent), and you know what
+  she wants. If she is a rival's, he likes you a little more. The women of an enemy do not come, and neither does who can not
+  stand something about you. A button in the setup of the clinic says who gets a bed: nobody else, the gold and the silver
+  league, or everybody.
+* The cards of the casino, the clinic and the arena in the town say what they had from each other last week.
+
+### Measured
+Gold a week over a year, 80 games each. The casino has eight girls, the clinic a doctor of the town and one nurse:
+
+| | No arena | A city arena | A colosseum |
+|---|---|---|---|
+| No bookmaker | 195 | 1,202 | 2,764 |
+| One more dealer in her place | 210 | | |
+| One bookmaker, low margin | 483 | 1,678 | 3,247 |
+| One bookmaker, high margin | 540 | 1,627 | 3,276 |
+| Two bookmakers, low margin | 492 | 1,650 | 3,285 |
+| Two bookmakers, high margin | 524 | 1,641 | 3,313 |
+
+* Without an arena the high margin is a little better, with one the two are the same within what chance does. A second bookmaker
+  is worth her place only if the first one is weak.
+* The book loses gold in one week of a hundred. Of the bets of the nobles they won 15 percent, as their odds say, and the casino
+  kept about 320 gold of each.
+* The clinic costs 217 gold a week without the strangers, 3 with those of the two best leagues, and earns 83 with all of them.
+
+### Repaired
+* The card of the arena in the town said that weak fighters may die. Nobody has died there since the second step.
+
 ## The arena: gladiators who change their owner
 The sixth step of the new arena. Every woman of the league wants something, and you can hire, buy or lose her. The buttons for
 it are in the League screen. Nothing of it needs a click every week.

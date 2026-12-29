@@ -224,7 +224,11 @@ Open:
   hall of fame (`ArenaBusiness.h`, `ArenaBusinessTests.cpp`)
 * [x] Stage 6, gladiators who change their owner: wishes, contracts, the price of a slave by her league, rivals who lure, two
   rivals who make peace (`Transfers.h`, `TransfersTests.cpp`, `cScreenLeague.cpp`)
-* [ ] The later stages: the other buildings; the town and the rivals
+* [x] Stage 7, the first part: the book of bets in the casino, the bet of a noble, and the wounded fighters in the clinic
+  (`ArenaBets.h`, `ArenaPatients.h`, `ArenaLinksTests.cpp`)
+* [ ] Stage 7, the rest: the school (a scholarship, magic for fighters), the theatre (a play about a champion), the brothel (the
+  evening of the winner), the farm (food for fighters), your house (trophies) and what a star brings to other buildings
+* [ ] Stage 8: the town and the rivals
 * [ ] A wish for a horse of her own (Eowyn, Freya, Xena, Arwen), together with the breeding of horses
 * [ ] A veteran of the arena as a bodyguard of the player and as a trainer of the gangs: neither job exists yet
 * [x] A unique girl whom you meet and do not hire stays in the game (`Meeting.h`, `MeetingTests.cpp`)

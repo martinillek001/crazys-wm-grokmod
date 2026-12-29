@@ -31,4 +31,6 @@
     <Event Name="audience" Script="Audience.lua" Function="Talk" />
     <!-- Stage 4b: a patron of the theatre offers his support, or invites his protégée (see TheatrePatrons.h). -->
     <Event Name="theatre:patron" Script="TheatrePatrons.lua" Function="Ask" />
+    <!-- Stage 7 of the arena: a noble wants to put a large sum on a fighter before the big tournament (see ArenaBets.h). -->
+    <Event Name="arena:bet" Script="ArenaBet.lua" Function="Ask" />
 </EventMapping>

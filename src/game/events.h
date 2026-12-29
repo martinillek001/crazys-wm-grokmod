@@ -66,6 +66,9 @@ namespace events {
     // TheatrePatrons.lua: Ask
     constexpr const char* THEATRE_PATRON = "theatre:patron";
 
+    // ArenaBet.lua: Ask
+    constexpr const char* ARENA_BET = "arena:bet";
+
 
 
     // DefaultGirl.xml

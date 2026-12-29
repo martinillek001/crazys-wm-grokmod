@@ -24,6 +24,7 @@
 
 #include <memory>
 #include <vector>
+#include "ArenaPatients.h"
 #include "buildings/cBuilding.h"
 
 // defines a single clinic
@@ -41,6 +42,12 @@ struct sClinic : public cBuilding
     void OnEndShift(bool is_night) override;
 
     void OnEndWeek() override;
+
+    void save_xml(tinyxml2::XMLElement& root) const override;
+    void load_xml(const tinyxml2::XMLElement& root) override;
+
+    /// The wounded fighters of the arena (ArenaPatients.h).
+    patients::sWard& ward() { return m_Ward; }
 
     /// How many townsfolk come to the nurses in a shift. The clinic is there for the player's girls, so only a few
     /// come: TOWN_PATIENTS, and up to 5 more for the fame of the doctors and nurses.
@@ -73,6 +80,7 @@ private:
     bool m_HiredCame = false;           ///< this week
     bool m_HiredUnpaid = false;         ///< this week: the player could not pay her
     int m_CareLeft = 0;             ///< of the week, for the rounds
+    patients::sWard m_Ward;
     std::vector<int> m_DoctorRounds;    ///< of the week: the chance to cure of each visit
     int m_PatientsLeft = -1;        ///< of the running shift; -1 before the first nurse asks
     int m_PatientsMissing = 0;      ///< how many more the nurses had time for

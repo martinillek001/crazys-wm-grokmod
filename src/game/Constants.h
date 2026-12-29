@@ -218,6 +218,7 @@ enum JOBS {
     JOB_DEALER,                // dealer for gambling tables
     JOB_ENTERTAINMENT,        // sings, dances and other shows for patrons
     JOB_XXXENTERTAINMENT,    // naughty shows for patrons
+    JOB_BOOKMAKER,          // takes the bets on the fights of the arena (ArenaBets.h)
     JOB_CASINOSTRIPPER,     // stage and lap dances, nothing more
 
 

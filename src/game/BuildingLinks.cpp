@@ -17,6 +17,8 @@
 #include <algorithm>
 #include <cmath>
 #include "ArenaKit.h"
+#include "ArenaBets.h"
+#include "ArenaPatients.h"
 #include "Factions.h"
 #include "Feasts.h"
 #include "Family.h"
@@ -119,13 +121,14 @@ namespace {
 
     std::string clinic(const cBuilding& building) {
         const auto& given = building.m_Given;
-        if (given.Girls == 0 && given.Cured == 0) return "";
+        const std::string fighters = patients::last_week(building);
+        if (given.Girls == 0 && given.Cured == 0) return fighters;
         std::string text = "Last week it cared for " + count(given.Girls, "of your girls", "of your girls");
         const int shifts = static_cast<int>(std::lround(given.Tiredness / -stamina::FREE_SHIFT));
         if (shifts > 0) text += " and saved them " + count(shifts, "shift", "shifts") + " of rest";
         text += ".";
         if (given.Cured > 0) text += " It cured " + count(given.Cured, "disease", "diseases") + ".";
-        return text;
+        return text + (fighters.empty() ? "" : " " + fighters);
     }
 
     std::string theatre(const cBuilding& building) {
@@ -137,7 +140,10 @@ namespace {
     }
 
     std::string arena(const cBuilding& building) {
-        const std::string wait = fighters_wait();
+        std::string wait = fighters_wait();
+        if (const int gold = building.m_Given.Bettors) {
+            wait = "Guests with a bet in your casino paid it " + thousands(gold) + " gold more last week." + (wait.empty() ? "" : " " + wait);
+        }
         const int guards = workers(building, JOB_CITYGUARD);
         if (guards == 0) return wait;
         const int points = std::min(factions::CITY_GUARD_MAX_POINTS, guards * factions::CITY_GUARD_POINTS);
@@ -192,15 +198,15 @@ const sOutline& outline(BuildingType type) {
     static const sOutline brothel{"Gold for everything else. A good name brings women who ask you for work.",
                                   "Whores, and a girl each for cleaning and security.", 900, 4000};
     static const sOutline casino{"Every other rich guest who wins goes on to your brothel. Women in debt sell themselves to you.",
-                                 "Dealers first, then barmaids, waitresses, singers and strippers.", 900, 2300};
+                                 "Dealers first, then barmaids, a bookmaker, waitresses, singers and strippers.", 900, 2300};
     static const sOutline farm{"Food for your girls, who eat for 10 gold a week each. Beasts for the arena, drinks for the bars.",
                                "Brewers first. Farmers and shepherds feed your girls, a rancher breeds beasts for a marketer to sell.", 1300, 3200};
     static const sOutline arena{"Girls on patrol win over the city guard and calm the suspicion. Fights win you girls.",
-                                "Fighters with a combat of 60 or more, for one shift each. Weaker ones may die.", 2200, 6400};
+                                "Fighters with a combat or a magic of 60 or more, for one shift each. A wound costs two weeks.", 2200, 6400};
     static const sOutline theatre{"The favour of the nobility: rich guests for your brothels, and patrons for your girls.",
                                   "A director, four actresses, a girl each for the lights, the sets and the streets.", 200, 900};
-    static const sOutline clinic{"It cares for the tired and the hurt in all your buildings, cures diseases and does surgery.",
-                                 "A nurse and a doctor. The doctor can be one of the town, for 200 gold a week.", -200, -100};
+    static const sOutline clinic{"It cares for the tired and the hurt in all your buildings, cures diseases and does surgery. Wounded fighters pay.",
+                                 "A nurse and a doctor. The doctor can be one of the town, for 200 gold a week.", -200, 0};
     static const sOutline house{"New girls start here. Your household saves you taxes and time, and its feasts win over the nobility.",
                                 "New girls and a Mistress. A Head Girl for a big business, a Scribe, or hostesses and a cook for a feast every four weeks.", -500, -300};
     static const sOutline school{"Girls with a trade for every building: nurses, actresses, waitresses and smiths, with better attributes too.",
@@ -240,6 +246,7 @@ std::string last_week(const cBuilding& building) {
                 text = "Last week " + count(building.m_Given.Guests, "rich guest", "rich guests") +
                        " went on from its tables to your brothels.";
             }
+            if (const std::string bets = bets::last_week(building); !bets.empty()) text += (text.empty() ? "" : " ") + bets;
             break;
         case BuildingType::FARM:     text = farm(building); break;
         case BuildingType::WORKSHOP: text = workshop(building); break;

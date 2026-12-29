@@ -63,7 +63,7 @@ set(SRC cEvents.cpp
         Patrons.cpp
         TownEvents.cpp
         Applicants.cpp League.cpp Transfers.cpp
-        Gladiators.cpp ArenaKit.cpp ArenaBusiness.cpp
+        Gladiators.cpp ArenaKit.cpp ArenaBusiness.cpp ArenaBets.cpp ArenaPatients.cpp
         Meeting.cpp
         Districts.cpp
         RivalDiplomacy.cpp
@@ -249,7 +249,7 @@ add_executable(WhoreMasterTest EXCLUDE_FROM_ALL ${AllWmObjects} unittest.cpp ../
         MainMenuTests.cpp
         GalleryTests.cpp
         TheatreTests.cpp
-        AnalysisFixesTests.cpp BugPackageTests.cpp ProduceTests.cpp ApplicantsTests.cpp GladiatorTests.cpp LeagueTests.cpp ArenaKitTests.cpp ArenaBusinessTests.cpp TransfersTests.cpp MeetingTests.cpp AdvertisingTests.cpp PrisonTests.cpp
+        AnalysisFixesTests.cpp BugPackageTests.cpp ProduceTests.cpp ApplicantsTests.cpp GladiatorTests.cpp LeagueTests.cpp ArenaKitTests.cpp ArenaBusinessTests.cpp TransfersTests.cpp ArenaLinksTests.cpp MeetingTests.cpp AdvertisingTests.cpp PrisonTests.cpp
         BalanceTests.cpp
         LinksTests.cpp
         RebuildTests.cpp

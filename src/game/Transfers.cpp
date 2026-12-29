@@ -20,6 +20,7 @@
 #include <sstream>
 #include <tinyxml2.h>
 #include "ArenaKit.h"
+#include "ArenaPatients.h"
 #include "Audience.h"
 #include "Constants.h"
 #include "Factions.h"
@@ -214,6 +215,7 @@ void sTerms::save(tinyxml2::XMLElement& el) const {
     if (!House.empty()) el.SetAttribute("House", House.c_str());
     if (Scouted) el.SetAttribute("Scouted", true);
     if (BeatenWeek >= 0) el.SetAttribute("BeatenWeek", BeatenWeek);
+    if (NursedWeek >= 0) el.SetAttribute("NursedWeek", NursedWeek);
     if (RefusedWeek >= 0) el.SetAttribute("RefusedWeek", RefusedWeek);
     if (JoinedWeek >= 0) el.SetAttribute("JoinedWeek", JoinedWeek);
     if (End) el.SetAttribute("ContractEnd", End);
@@ -241,6 +243,7 @@ void sTerms::load(const tinyxml2::XMLElement& el) {
     House = text("House");
     Scouted = el.BoolAttribute("Scouted", false);
     BeatenWeek = el.IntAttribute("BeatenWeek", -1);
+    NursedWeek = el.IntAttribute("NursedWeek", -1);
     RefusedWeek = el.IntAttribute("RefusedWeek", -1);
     JoinedWeek = el.IntAttribute("JoinedWeek", -1);
     End = el.IntAttribute("ContractEnd", 0);
@@ -454,6 +457,7 @@ std::string cTransfers::text(const sFighter& fighter) const {
         ss << " A scout can find out what else she wants and what she can not stand.";
     }
     const int week = this_week();
+    if (!his && lately(terms.NursedWeek, patients::NURSED_WEEKS)) ss << " She remembers how your clinic nursed her.";
     if (girl && girl->is_slave()) {
         const int percent = sale_percent(*girl);
         if (percent > 100) ss << "\nA buyer pays you " << gold_text(sale_prices({const_cast<sGirl*>(girl)}).front()) << " for her now.";
@@ -490,6 +494,7 @@ int cTransfers::chance(const sFighter& fighter, sPromise promise) const {
     if (fulfils(terms.Second, fighter, promise)) points += CHANCE_SECOND;
     if (!stands(fighter)) points += CHANCE_DISLIKE;
     if (lately(terms.BeatenWeek, BEATEN_WEEKS)) points += CHANCE_BEATEN;
+    if (lately(terms.NursedWeek, patients::NURSED_WEEKS)) points += patients::CHANCE_NURSED;
     for (const auto& [id, other] : m_League.fighters()) {
         const auto& friends = other.Terms.Friends;
         if (std::count(friends.begin(), friends.end(), fighter.Id) && m_League.owner(other) == EOwner::PLAYER) {
@@ -930,7 +935,8 @@ int cTransfers::court_points(const sGirl& girl) const {
     const auto* fighter = m_League.find(girl);
     if (!fighter) return 0;
     const auto& terms = fighter->Terms;
-    return (fulfils(terms.Wish, *fighter) ? COURT_WISH : 0) - (stands(*fighter) ? 0 : COURT_WISH);
+    return (fulfils(terms.Wish, *fighter) ? COURT_WISH : 0) - (stands(*fighter) ? 0 : COURT_WISH) +
+           (lately(terms.NursedWeek, patients::NURSED_WEEKS) ? patients::CHANCE_NURSED : 0);
 }
 
 std::string cTransfers::court_text(const sGirl& girl) const {

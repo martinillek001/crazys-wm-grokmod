@@ -20,7 +20,9 @@
 #include "buildings/cBuilding.h"
 #include "buildings/AutoRest.h"
 #include "cScreenBuildingSetup.h"
+#include "ArenaBets.h"
 #include "ArenaBusiness.h"
+#include "ArenaPatients.h"
 #include "Establishment.h"
 #include "Feasts.h"
 #include "Household.h"
@@ -84,6 +86,13 @@ void cScreenBuildingSetup::setup_callbacks()
     SetCheckBoxCallback(m_PlayOnCreditToggle_id, [this](bool on) {
         active_building().set_play_on_credit(on);
     });
+
+    // the casino's book of the bets on the arena
+    SetCheckBoxCallback(m_HighMarginToggle_id, [this](bool on) {
+        if (auto* book = bets::of(active_building())) book->High = on;
+        update_class_widgets();
+    });
+    SetButtonCallback(m_FighterBedsBtn_id, [this](){ choose_beds(); });
 
     // the workshop and the farm sell what they make by themselves
     SetCheckBoxCallback(m_AutoSellToggle_id, [this](bool on) {
@@ -269,6 +278,8 @@ void cScreenBuildingSetup::update_class_widgets()
     const bool house = building.type() == BuildingType::HOUSE;
     HideWidget(m_OnboardingTargetBtn_id, !house);
     HideWidget(m_FeastGuestsBtn_id, !house);
+    HideWidget(m_HighMarginToggle_id, building.type() != BuildingType::CASINO);
+    HideWidget(m_FighterBedsBtn_id, building.type() != BuildingType::CLINIC);
     update_residence_widgets();
     EditTextItem(house ? "Onboarding" : "Class", m_ClassHeading_id);
     EditTextItem(house ? "Feasts" : "Equipment", m_EquipmentHeading_id);
@@ -286,6 +297,14 @@ void cScreenBuildingSetup::update_class_widgets()
     }
     if (arena) {
         update_arena_widgets();
+        return;
+    }
+    if (building.type() == BuildingType::CASINO) {
+        update_book_widgets();
+        return;
+    }
+    if (building.type() == BuildingType::CLINIC) {
+        update_ward_widgets();
         return;
     }
     if (!brothel) {
@@ -351,6 +370,42 @@ void cScreenBuildingSetup::update_class_widgets()
         SetWidgetTooltip(id, std::string("Buy ") + equipment_data(e).Name,
                          reason.empty() ? std::string(equipment_data(e).Effect) : reason);
     }
+}
+
+void cScreenBuildingSetup::update_book_widgets()
+{
+    const cBuilding& building = active_building();
+    const auto* book = bets::of(building);
+    if (!book) return;
+    EditTextItem("Bets on the arena", m_ClassHeading_id);
+    EditTextItem("The last week of the book", m_EquipmentHeading_id);
+    EditTextItem(bets::book_text(building), m_ClassInfo_id);
+    SetCheckBox(m_HighMarginToggle_id, book->High);
+    const std::string week = bets::last_week(building), noble = bets::noble_status(building);
+    EditTextItem((week.empty() ? std::string("No bets yet. Before a big tournament a noble may come with a large sum.") : week) +
+                 (noble.empty() ? "" : "\n" + noble), m_EquipmentInfo_id);
+}
+
+void cScreenBuildingSetup::update_ward_widgets()
+{
+    const cBuilding& building = active_building();
+    EditTextItem("Doctor", m_ClassHeading_id);
+    EditTextItem("Fighters of the arena", m_EquipmentHeading_id);
+    EditTextItem("Without a doctor the clinic treats nobody. One of the town helps out when you have none of your own on a shift.", m_ClassInfo_id);
+    const std::string week = patients::last_week(building);
+    EditTextItem(patients::ward_text(building) + (week.empty() ? "" : "\n" + week), m_EquipmentInfo_id);
+}
+
+void cScreenBuildingSetup::choose_beds()
+{
+    if (!patients::of(active_building())) return;
+    input_choice("Your own fighters always have a bed. Others pay for theirs, by their league: 200, 100, 60 and 40 gold, and a famous one 300. "
+                 "They remember it for half a year, and join you more easily.",
+                 {"Nobody else", "Those of the gold and the silver league", "Every wounded fighter"}, [this](int choice) {
+        if (choice < patients::NOBODY || choice > patients::EVERYBODY) return;
+        if (auto* ward = patients::of(active_building())) ward->Beds = choice;
+        update_class_widgets();
+    });
 }
 
 void cScreenBuildingSetup::update_residence_widgets()

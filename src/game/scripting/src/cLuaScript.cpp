@@ -38,6 +38,7 @@
 #include "cRival.h"
 #include "Fear.h"
 #include "TheatreIncidents.h"
+#include "ArenaBets.h"
 #include "TheatrePatrons.h"
 #include "Factions.h"
 #include "TownEvents.h"
@@ -216,6 +217,24 @@ static const luaL_Reg funx [] = {
         { "TheatrePatronAnswer",         [](lua_State* L) -> int {
             int yes = luaL_checkinteger(L, 1);
             lua_pushstring(L, theatre::patrons::script_answer(yes != 0).c_str());
+            return 1;
+        }},
+        // stage 7 of the arena: the noble's bet on the big tournament
+        { "ArenaBetText",                [](lua_State* L) -> int {
+            lua_pushstring(L, bets::noble_text().c_str());
+            return 1;
+        }},
+        { "ArenaBetYes",                 [](lua_State* L) -> int {
+            lua_pushstring(L, bets::noble_yes().c_str());
+            return 1;
+        }},
+        { "ArenaBetNo",                  [](lua_State* L) -> int {
+            lua_pushstring(L, bets::noble_no().c_str());
+            return 1;
+        }},
+        { "ArenaBetAnswer",              [](lua_State* L) -> int {
+            int yes = luaL_checkinteger(L, 1);
+            lua_pushstring(L, bets::answer(yes != 0).c_str());
             return 1;
         }},
         // stage 4c: the incidents of the theatre

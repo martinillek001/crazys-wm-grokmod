@@ -149,10 +149,12 @@ void cBuildingSetupScreenBase::set_ids() {
     m_EquipmentHeading_id = get_id("EquipmentHeading");
     m_EquipmentInfo_id   = get_id("EquipmentInfo");
     m_FeastGuestsBtn_id  = get_id("FeastGuestsButton");
+    m_FighterBedsBtn_id  = get_id("FighterBedsButton");
     m_GirlCare_id        = get_id("GirlCare");
     m_Gold_id            = get_id("Gold");
     m_GownsToggle_id     = get_id("GownsToggle");
     m_GrandFeastToggle_id = get_id("GrandFeastToggle");
+    m_HighMarginToggle_id = get_id("HighMarginToggle");
     m_LetterBtn_id       = get_id("LetterButton");
     m_MassToggle_id      = get_id("MassToggle");
     m_OnboardingTargetBtn_id = get_id("OnboardingTargetButton");

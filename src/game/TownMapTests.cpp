@@ -40,6 +40,8 @@
 #include "character/sGirl.h"
 #include "widgets/IListBox.h"
 #include "TownLots.h"
+#include "ArenaBets.h"
+#include "ArenaPatients.h"
 #include "BuildingLinks.h"
 #include "Recruiting.h"
 #include "Feasts.h"
@@ -744,13 +746,28 @@ TEST_CASE("stage 3 of the buildings: a card says what a building gives the other
             building.m_Produce[produce::BEASTS] = 2;
             building.m_OutfitsMade[outfits::COSTUME] = 3;
             building.m_OutfitsMade[outfits::ARMOR] = 1;
+            // and what the casino, the clinic and the arena have with each other
+            if (lot.Type == BuildingType::ARENA) building.m_Given.Bettors = 1300;
+            if (auto* book = bets::of(building)) {
+                book->Stakes = 5400;
+                book->Paid = 5010;
+                book->Fights = 62;
+            }
+            if (auto* ward = patients::of(building)) {
+                ward->LastOwn = 1;
+                ward->Strangers = {"Freya of the gold league", "Runa of the silver league"};
+                ward->Fees = 400;
+            }
         }
         ui.town->init(false);
         const std::map<std::string, std::string> gave{
-                {"centre", "Last week 4 rich guests went on from its tables to your brothels."},
+                {"centre", "Last week 4 rich guests went on from its tables to your brothels. Last week the town put 5400 gold on 62 "
+                           "fights of the arena, and 390 gold stayed in its book."},
                 {"farm", "It fed 20 girls last week and saved you 200 gold. It bred 2 beasts."},
-                {"arena", "3 girls on patrol with the city guard: +3 points a week with the captain, and less suspicion."},
-                {"clinic", "Last week it cared for 9 of your girls and saved them 6 shifts of rest. It cured 1 disease."},
+                {"arena", "3 girls on patrol with the city guard: +3 points a week with the captain, and less suspicion. Guests with a bet in "
+                          "your casino paid it 1,300 gold more last week."},
+                {"clinic", "Last week it cared for 9 of your girls and saved them 6 shifts of rest. It cured 1 disease. "
+                           "Last week it took in 1 wounded fighter of yours and 2 of others, for 400 gold."},
                 {"school", "3 girls in its courses. A trade takes about two months: a nurse for your clinic, an actress, a waitress or a "
                            "smith."},
                 {"workshop", "It made 3 costumes, 1 suit of armor for your other buildings last week."},
