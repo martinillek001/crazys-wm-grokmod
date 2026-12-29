@@ -38,7 +38,7 @@ Nothing of it needs a click every week.
 | You break it | 11,500 | nobody believes you for a year |
 | You brand her, and she fights | 14,400 | she remains a slave |
 
-* The six wins take 13 weeks and bring 2,300 gold, with skills of 70 they take 10 weeks and bring 4,100. A branded woman needs 15 to
+* The six wins take 13 weeks and bring 2,300 gold, with skills of 76 they take 10 weeks and bring 4,100. A branded woman needs 15 to
   18 weeks for six wins and brings 1,900 gold until then, because she refuses fights and fewer people come.
 * 40 to 100 games each. The gold of a whole year can be off by 1,000 to 1,600.
 
