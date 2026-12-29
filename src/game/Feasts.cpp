@@ -25,6 +25,7 @@
 #include "Factions.h"
 #include "IGame.h"
 #include "Patrons.h"
+#include "Trophies.h"
 #include "buildings/cBuilding.h"
 #include "buildings/cBuildingManager.h"
 #include "buildings/house/cHouse.h"
@@ -138,8 +139,15 @@ int cFeasts::quality() const {
     return m_Weeks == 0 ? 0 : static_cast<int>(std::lround(m_Work / m_Weeks));
 }
 
+int cFeasts::extra() const {
+    if (m_Guests.Guests == EGuests::CHURCH) return 0;
+    const auto fighters = show::pair(m_Show);
+    return trophies::quality() + (fighters ? fighters->quality() : 0);
+}
+
 void cFeasts::week(cBuilding& house) {
     m_LastGrade = -1;
+    m_LastShow = false;
     m_LastFavour = 0;
     // the week's work: the three best hostesses of each shift, and the cook. With all three, the best one is your
     // companion: she leads the evening and counts twice
@@ -178,9 +186,15 @@ void cFeasts::week(cBuilding& house) {
         if (!rival || rival->is_defeated()) m_Guests = {};
     }
     g_Game->gold().misc_debit(gold);
-    m_LastGrade = establishment::grade_of(quality());
+    m_LastGrade = establishment::grade_of(quality() + extra());
     m_LastGuests = m_Guests;
-    const std::string result = hold(m_LastGrade);
+    std::string result = hold(m_LastGrade);
+    if (m_Guests.Guests != EGuests::CHURCH) {
+        if (const auto fighters = show::pair(m_Show)) {
+            result += show::fought(m_Show, *fighters, m_Guests.Guests == EGuests::NOBILITY);
+            m_LastShow = true;
+        }
+    }
     house.AddMessage(result);
     m_Weeks = 0;
     m_Work = 0;
@@ -266,10 +280,12 @@ void cFeasts::save(tinyxml2::XMLElement& el) const {
     el.SetAttribute("Work", m_Work);
     if (m_Unpaid) el.SetAttribute("Unpaid", true);
     if (m_Grand) el.SetAttribute("Grand", true);
+    if (m_Show != show::NOBODY) el.SetAttribute("Show", show::key(m_Show));
     if (m_LastGrade >= 0) {
         el.SetAttribute("LastGrade", m_LastGrade);
         el.SetAttribute("LastFavour", m_LastFavour);
         el.SetAttribute("LastGuests", key(m_LastGuests).c_str());
+        if (m_LastShow) el.SetAttribute("LastShow", true);
     }
     if (m_Guests != sInvitation{}) el.SetAttribute("For", key(m_Guests).c_str());
     if (m_Later != sInvitation{}) el.SetAttribute("Later", key(m_Later).c_str());
@@ -288,6 +304,8 @@ void cFeasts::load(const tinyxml2::XMLElement* el) {
     m_Work = el->DoubleAttribute("Work", 0);
     m_Unpaid = el->BoolAttribute("Unpaid", false);
     m_Grand = el->BoolAttribute("Grand", false);
+    m_Show = show::from_key(el->Attribute("Show"));
+    m_LastShow = el->BoolAttribute("LastShow", false);
     m_LastGrade = el->IntAttribute("LastGrade", -1);
     m_LastFavour = el->IntAttribute("LastFavour", 0);
     auto guests = [](const tinyxml2::XMLElement& e, const char* attribute) {
@@ -325,6 +343,7 @@ std::string text(const cBuilding& house) {
         const auto& guests = feasts->last_guests();
         const std::string whom = guests.Guests == EGuests::CHURCH ? "the church" : name(guests);
         text = std::string("Your feast last week, of grade ") + establishment::grade_letter(feasts->last_grade()) +
+               (feasts->last_show() ? " and with a show fight" : "") +
                (points >= 0 ? ", won you " : ", cost you ") + std::to_string(std::abs(points)) +
                (std::abs(points) == 1 ? " point" : " points") + " of favour with " + whom + ".";
     }
@@ -334,7 +353,7 @@ std::string text(const cBuilding& house) {
     text += std::string(text.empty() ? "" : " ") + "The next feast, for " + name(feasts->guests()) + ", is in " + std::to_string(left) +
             (left == 1 ? " week" : " weeks");
     if (feasts->weeks() > 0) {
-        text += std::string(" and promises to be of grade ") + establishment::grade_letter(establishment::grade_of(feasts->quality()));
+        text += std::string(" and promises to be of grade ") + establishment::grade_letter(establishment::grade_of(feasts->quality() + feasts->extra()));
     }
     return text + ".";
 }

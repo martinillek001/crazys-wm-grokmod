@@ -176,7 +176,7 @@ const char* an_owner(std::uint64_t number) { return OWNERS[number % OWNERS.size(
 
 bool planned(const sGirl& girl) {
     return !girl.is_dead() && !girl.m_Gladiator.Retired && girl.m_Building && girl.m_Building->type() == BuildingType::ARENA &&
-           stamina::planned(girl, true) == JOB_FIGHTARENAGIRLS && !gladiators::on_stage(girl);
+           stamina::planned(girl, true) == JOB_FIGHTARENAGIRLS && gladiators::away(girl).empty();
 }
 
 const char* name(int league) {
@@ -1049,6 +1049,7 @@ void cLeague::play_cup(const Present& present) {
     }
     if (m_Cup.Own) {
         thank(m_Cup.Organiser, *champion.Girl);
+        champion.Girl->m_Gladiator.EveningOffer = true;
         m_Transfers.won_cup(*field.front(), *champion.Girl, m_Week);
     }
 }
@@ -1352,7 +1353,7 @@ int cLeague::patrons_pay(cBuilding& building) {
     return gold;
 }
 
-void cLeague::find_patron(sFighter& fighter, sGirl& girl) {
+void cLeague::find_patron(sFighter& fighter, sGirl& girl, int percent) {
     const auto& form = fighter.Form;
     if (fighter.League > SILVER || form.size() < 3 || std::count(form.end() - 3, form.end(), 'W') < 2) return;
     int patrons = 0;
@@ -1362,7 +1363,7 @@ void cLeague::find_patron(sFighter& fighter, sGirl& girl) {
         ++patrons;
         taken.insert(other.Patron);
     }
-    if (patrons >= (arena::any_has(arena::BOXES) ? 2 : 1) || !g_Dice.percent(PATRON_CHANCE)) return;
+    if (patrons >= (arena::any_has(arena::BOXES) ? 2 : 1) || !g_Dice.percent(percent)) return;
     const int style = gladiators::style(girl);
     std::vector<int> fans;
     for (int i = 0; i < static_cast<int>(patrons::all().size()); ++i) {
@@ -1374,6 +1375,13 @@ void cLeague::find_patron(sFighter& fighter, sGirl& girl) {
     tell(noble(fighter.Patron)->Name + " likes to watch " + fighter.Name + " fight and has become her patron: " +
          std::to_string(patron_pay(fighter)) + " gold a week, as long as she stays in the " + name(fighter.League) +
          (fighter.League == SILVER ? " or rises" : " or the one below") + " and does not lose " + std::to_string(PATRON_LOSSES) + " fights in a row.");
+}
+
+bool cLeague::seen_by_nobles(sGirl& girl, int percent) {
+    auto* fighter = get(girl);
+    if (!fighter || fighter->Patron >= 0) return false;
+    find_patron(*fighter, girl, percent);
+    return fighter->Patron >= 0;
 }
 
 void cLeague::stories() {
@@ -1441,7 +1449,7 @@ std::string cLeague::retire(sGirl& girl) {
                                std::to_string(her.Losses) + " lost", 0, true});
     const std::string text = full_name(her) + " fought for the last time, and the whole town came to see it. It brought " + std::to_string(gold) +
                              " gold, and her name is in the hall of fame. Now she can be the Doctore or the announcer of your arena, a guard, "
-                             "or a recruiter.";
+                             "your own bodyguard, or a recruiter.";
     leaves(her.Id);
     for (auto& [id, other] : m_Fighters) {
         if (other.Rival && !m_Fighters.count(other.Rival)) other.Rival = 0;

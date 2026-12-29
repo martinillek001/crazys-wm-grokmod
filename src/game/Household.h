@@ -32,7 +32,7 @@ namespace tinyxml2 { class XMLElement; }
  * Who comes to you of her own will, as a gift or with papers moves into the house and starts with the onboarding; who is
  * brought by force waits in the dungeon. The onboarding ends by itself, and then she goes to the building you chose.
  *
- * The house has room for three of four positions, a residence for all of them (Residence.h): the housekeeper (the Head
+ * The house has room for three of five positions, a residence for four (Residence.h): the housekeeper (the Head
  * Girl), the teacher (the Mistress), the companion (the best of the hostesses) and the scribe. And your own time buys a girl
  * a personal lesson.
  */
@@ -52,7 +52,7 @@ namespace household {
     bool needs_onboarding(const sGirl& girl);
 
     // ---- the positions ----
-    enum class EPosition { HOUSEKEEPER, TEACHER, COMPANION, SCRIBE, NONE };
+    enum class EPosition { HOUSEKEEPER, TEACHER, COMPANION, SCRIBE, BODYGUARD, NONE };
     EPosition position_of(JOBS job);
     /// The positions the girls of the house hold, also while auto rest gives them a week off.
     std::vector<EPosition> positions(const cBuilding& house, const sGirl* without = nullptr);

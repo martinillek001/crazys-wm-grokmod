@@ -1,0 +1,72 @@
+<!DOCTYPE Job SYSTEM "job.dtd">
+<Job ShortName="Bdyg" Title="Bodyguard">
+    <Description>
+        She stands behind you, day and night. When the men of a rival get past your gangs to steal one of your slaves or
+        your gold, she stands in their way; she can be hurt, but not killed. The envoys of your rivals give in more often with her in
+        the room, and she shows her skill at your feasts. A woman who has ended her career in the arena does it best. One of the five
+        positions of the house.
+    </Description>
+
+    <Config BaseWages="30" Shift="full" DefaultImage="Security" FightingJob="1">
+        <Enjoyment PrimaryAction="Fighting" SecondaryAction="Physical" />
+        <Willingness Level="0" Danger="15"/>
+    </Config>
+
+    <Performance>
+        <!-- the skills of her style come from the code with a weight of 4 (Gladiators.h) -->
+        <Factor Stat="Constitution" Weight="1"/>
+        <Factor Stat="Agility" Weight="1"/>
+        <Mod Weight="1">work.security</Mod>
+    </Performance>
+
+    <Gains XP="13" Skill="0">
+        <Practice Stat="Constitution"/>
+        <Practice Stat="Agility"/>
+    </Gains>
+
+    <Requirements>
+        <Condition ForbiddenTrait="No Arms" />
+        <Condition ForbiddenTrait="No Hands" />
+        <Condition ForbiddenTrait="No Legs" />
+    </Requirements>
+
+    <Messages>
+        <Message Name="work">
+            <Text>${name} went wherever you went.</Text>
+            <Text>${name} stood behind your chair and looked at everyone who came to see you.</Text>
+            <Text>${name} walked around your house every evening before you went to bed.</Text>
+        </Message>
+        <Message Name="refuse">
+            <Text>${name} refused to watch over you during the ${shift} shift.</Text>
+        </Message>
+
+        <Message Name="work.perfect">
+            <Text>Nobody in this town would try it with her in the room.</Text>
+        </Message>
+        <Message Name="work.great">
+            <Text>She saw every hand that went under a coat.</Text>
+        </Message>
+        <Message Name="work.good">
+            <Text>You felt safe with her.</Text>
+        </Message>
+        <Message Name="work.ok">
+            <Text>She was where she should have been, most of the time.</Text>
+        </Message>
+        <Message Name="work.bad">
+            <Text>She let a stranger walk up to your desk.</Text>
+        </Message>
+        <Message Name="work.worst">
+            <Text>You found her asleep in front of your door.</Text>
+        </Message>
+
+        <Message Name="shift.good">
+            <Text>She had a pleasant time working.</Text>
+        </Message>
+        <Message Name="shift.bad">
+            <Text>She was bored, and her feet hurt.</Text>
+        </Message>
+        <Message Name="shift.neutral">
+            <Text>Otherwise, the shift passed uneventfully.</Text>
+        </Message>
+    </Messages>
+</Job>

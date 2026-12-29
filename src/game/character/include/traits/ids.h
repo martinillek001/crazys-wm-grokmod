@@ -251,7 +251,7 @@ namespace traits {
     constexpr const char* ADVENTURER = "Adventurer";
 
     /// She ended a great career in the arena, and the town still knows her name.
-    /// (better as a guard, an announcer and a recruiter)
+    /// (better as a guard, a bodyguard, an announcer and a recruiter)
     constexpr const char* ARENA_LEGEND = "Arena Legend";
 
     /// This girl loves to fight in an arena. (+combat skills/stats)

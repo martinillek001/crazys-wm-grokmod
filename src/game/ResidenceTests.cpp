@@ -157,7 +157,7 @@ TEST_CASE("residence: it has room for more girls; an old house keeps the rooms i
     }
 }
 
-TEST_CASE("residence: all four positions of the household") {
+TEST_CASE("residence: four positions of the household") {
     test_game::sHeadlessGame game;
     std::vector<std::shared_ptr<sGirl>> girls;
     for (int i = 0; i < 4; ++i) {
@@ -204,7 +204,7 @@ TEST_CASE("residence: a wing is built once, and only in a residence") {
         CHECK(why_not_build(house(), wing) == "It is built already.");
         CHECK_FALSE(residence::build(house(), wing));
     }
-    CHECK(wings(house()) == "a great hall, a study, a chapel and a garden with baths");
+    CHECK(wings(house()) == "a great hall, a study, a chapel, a garden with baths and a trophy hall");
     CHECK(links::last_week(house()).empty() == false);
 }
 

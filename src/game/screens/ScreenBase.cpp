@@ -180,6 +180,7 @@ void cBuildingSetupScreenBase::set_ids() {
     m_ScholarshipBtn_id  = get_id("ScholarshipButton");
     m_SexHint_id         = get_id("SexHint");
     m_SexRestrictions_id = get_id("SexRestrictions");
+    m_ShowFightBtn_id    = get_id("ShowFightButton");
     m_TownDoctorToggle_id = get_id("TownDoctorToggle");
     m_UpgradeClassBtn_id = get_id("UpgradeClassButton");
 

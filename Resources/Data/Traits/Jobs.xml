@@ -414,7 +414,7 @@
     </Trait>
 
     <Trait Name="Arena Legend">
-        <description>She ended a great career in the arena, and the town still knows her name. (better as a guard, an announcer and a recruiter)</description>
+        <description>She ended a great career in the arena, and the town still knows her name. (better as a guard, a bodyguard, an announcer and a recruiter)</description>
         <Modifiers>
             <Modifier Name="fetish:Dangerous" Value="10" />
             <Modifier Name="fetish:Cool" Value="20" />

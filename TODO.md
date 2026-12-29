@@ -207,7 +207,7 @@ Open:
   (`Gladiators.h`, `GladiatorTests.cpp`)
 * [x] In a fight the fastest acts first (`Combat::round`)
 * [x] The arena counts gear she does not wear; a warrior and a mage of the same strength do as well against its beasts
-* [ ] A second style for a fighter with an experience of 60: 13 weeks, weapons in the arena and magic in the school
+* [x] A second style for a fighter with an experience of 60: 13 weeks, weapons in the arena and magic in the school
 * [x] Stage 3, the league, the qualification and the big tournament (`League.h`, `LeagueTests.cpp`, `cScreenLeague.cpp`,
   `Resources/Data/ArenaStars.xml`)
 * [ ] Pictures of the 24 stars, for the screen of the league
@@ -228,11 +228,13 @@ Open:
   (`ArenaBets.h`, `ArenaPatients.h`, `ArenaLinksTests.cpp`)
 * [x] Stage 7, the second part: a second style, the scholarship and the magic lessons in the school, the play about a champion in
   the theatre (`Scholarship.h`, `HeroPlay.h`, `Gladiators.h`, `ArenaLessonsTests.cpp`)
-* [ ] Stage 7, the rest: the brothel (the evening of the winner), the farm (food for fighters), your house (trophies), the
-  dungeon (a fight for her freedom) and what a star brings to other buildings
+* [x] Stage 7, the third part: the evening of the winner in the brothel, and in your house the trophies, the show fight and the
+  bodyguard (`WinnersEvening.h`, `Trophies.h`, `ShowFight.h`, `Bodyguard.h`, `ArenaHouseTests.cpp`)
+* [ ] Stage 7, the rest: the farm (food for fighters), the dungeon (a fight for her freedom) and what a star brings to other
+  buildings
 * [ ] Stage 8: the town and the rivals
 * [ ] A wish for a horse of her own (Eowyn, Freya, Xena, Arwen), together with the breeding of horses
-* [ ] A veteran of the arena as a bodyguard of the player and as a trainer of the gangs: neither job exists yet
+* [ ] A veteran of the arena as a trainer of the gangs: the job does not exist yet (the bodyguard does)
 * [x] A unique girl whom you meet and do not hire stays in the game (`Meeting.h`, `MeetingTests.cpp`)
 * [ ] Work out the chariot races and the breeding of horses in the same detail as the gladiators: stables, drivers and
   horses with names, rules, items and links to the farm and the workshop. They are built after the farm or together with it

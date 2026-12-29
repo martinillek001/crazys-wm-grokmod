@@ -40,6 +40,7 @@
 #include "TownEvents.h"
 #include "Applicants.h"
 #include "ArenaBets.h"
+#include "WinnersEvening.h"
 #include "ArenaKit.h"
 #include "League.h"
 #include "Audience.h"
@@ -608,6 +609,8 @@ void cGame::NextWeek()
     kitchen::week();
     outfits::week();
     armory().week_end();
+    // the winner of the big tournament has been the guest of a brothel
+    evening::week();
     // the hostesses of your house may have a feast ready for the nobility
     feasts::week();
     // what a residence costs, and the mass in its chapel
@@ -662,6 +665,7 @@ void cGame::NextWeek()
     g_LogFile.info("turn", "League");
     league().week_end();
     bets::noble_comes();
+    evening::ask();
 
     g_LogFile.info("turn", "Runaways");
     UpdateRunaways();

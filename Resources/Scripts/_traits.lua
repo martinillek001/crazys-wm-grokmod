@@ -72,6 +72,7 @@
 --- @field TEACHER string This girl used to be a teacher at a neighborhood school.
 --- @field WAITRESS string This girl has worked in the service industry in the past.
 --- @field ADVENTURER string This girl loves adventure. (+combat skills/stats)
+--- @field ARENA_LEGEND string She ended a great career in the arena, and the town still knows her name. (better as a guard, a bodyguard, an announcer and a recruiter)
 --- @field GLADIATRIX string This girl loves to fight in an arena. (+combat skills/stats)
 --- @field ASSASSIN string This girl has been trained to kill, if the price is right. (+combat skills/stats)
 --- @field WHORE string This girl has serviced thousands of customers, willingly or unwillingly. That has put a toll on her body.

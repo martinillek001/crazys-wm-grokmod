@@ -46,6 +46,10 @@
 #include "buildings/theatre/cTheatre.h"
 #include "BuildingLinks.h"
 #include "Recruiting.h"
+#include "Residence.h"
+#include "ShowFight.h"
+#include "League.h"
+#include <tinyxml2.h>
 #include "Feasts.h"
 #include "Outfits.h"
 #include "Produce.h"
@@ -1492,6 +1496,55 @@ TEST_CASE("stage 4 of the buildings: the recruiter is sent from the city gate, a
         CHECK(home.notes.at(0).text.find("The next feast, for the nobility, is in 2 weeks and promises to be of grade ") == 0);
         on_screen();
         ui.save("card_house" + suffix);
+
+        // and, in a busy house with a trophy hall, of its bodyguard, the trophies and the fight for the guests
+        g_Game->gold().misc_credit(200000);
+        auto& arena = g_Game->buildings().AddBuilding(BrothelCreationData{20, "The Pit", BuildingType::ARENA});
+        for (const char* name : {"Wilhelmina", "Hippolyta"}) girl(arena, name, 60, JOB_FIGHTARENAGIRLS);
+        girl(*ui.house, "Vera", 70, JOB_BODYGUARD);
+        girl(*ui.house, "Ottilie", 70, JOB_HEADGIRL);
+        REQUIRE(residence::rebuild(*ui.house));
+        for (auto wing : residence::ALL_WINGS) REQUIRE(residence::build(*ui.house, wing));
+        auto& league = g_Game->league();
+        league.fighters();
+        tinyxml2::XMLDocument doc;
+        auto* el = doc.NewElement("League");
+        doc.InsertEndChild(el);
+        league.save(*el);
+        for (int season = 1; season <= 3; ++season) {
+            auto* cup = doc.NewElement("Legend");
+            cup->SetAttribute("Kind", "champion");
+            cup->SetAttribute("Season", season);
+            cup->SetAttribute("Name", "Wilhelmina Hale");
+            cup->SetAttribute("Own", true);
+            el->InsertEndChild(cup);
+        }
+        league.load(el);
+        feasts.show(show::BEST);
+        for (int week = 0; week < 2 && feasts.last_grade() < 0; ++week) {
+            for (bool night : {false, true}) for (int i = 0; i < 3; ++i) feasts.hostess(190, night);
+            feasts.week(*ui.house);
+        }
+        REQUIRE(feasts.last_show());
+        ui.town->init(false);
+        ui.town->open_place("player_house");
+        const std::string note = ui.map().info(ui.lot("player_house")).notes.at(0).text;
+        CHECK(note.find("Ottilie Hale runs your house, Vera Hale guards you. 3 trophies of the arena (+9 for a feast). Your feast last week, "
+                        "of grade ") == 0);
+        CHECK(note.find(" and with a show fight, won you ") != std::string::npos);
+        on_screen();
+        ui.save("card_house_busy" + suffix);
+
+        // the brothel tells of the evening of the winner
+        ui.brothel->m_Given.Guests = 4;
+        ui.brothel->m_Given.Admirers = 16;
+        ui.brothel->m_Given.Winner = "Wilhelmina Hale";
+        ui.town->init(false);
+        ui.map().Select(ui.lot("golden_rose"));
+        CHECK(ui.map().info(ui.lot("golden_rose")).notes.at(0).text == "Your casino sent it 4 rich guests last week. 16 rich guests came last "
+              "week to see Wilhelmina Hale, who won the big tournament, for 1,600 gold.");
+        on_screen();
+        ui.save("card_brothel_evening" + suffix);
     }
 }
 

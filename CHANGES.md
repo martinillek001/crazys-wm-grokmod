@@ -1,4 +1,54 @@
 # After Velvet Crown 1.5 alpha
+## The arena and the other buildings: the brothel and your house
+The third part of the seventh step of the new arena. To win the big tournament means more now: the town wants to see the winner,
+and her cup stays in your house. Nothing of it needs a click every week.
+* **The evening of the winner.** When a fighter of yours has won the big tournament, the game asks you once how she spends the week
+  after it. In one of your three largest brothels 10 rich guests come more, and one for each 10 points of her fame. Each pays 100
+  gold for a seat at her table. She tells them of the final and goes home alone, and the rest of the night is up to the girls
+  who work there. She becomes more famous (+3), so does the brothel (+5), and the nobility likes it (+1), but she does not fight in
+  the league in that week. Who wants only to fight does not like it (-20 happiness). Or you let her rest. Your daughters are not
+  asked.
+* **Trophies.** The cup of each big tournament your fighters won hangs in your house, and the weapon of each who ended her career,
+  also of those in an older game. Each makes a feast better (+3) and a free woman of the arena 1 percent more likely to sign with
+  you. The house has room for two. The **trophy hall**, a new wing of the residence for 5,000 gold, has room for ten.
+* **A show fight at your feasts**, a button in the setup of the house. You choose once who fights with blunt weapons for your guests:
+  your best two make a better show, become more famous (+2), and a noble may become the patron of one of them; two novices learn
+  from it. It costs them 25 tiredness, beside their fight in the league. The poor of the church get no fight and look at no cups.
+* **The bodyguard**, a new job in your house and the fifth of its positions. A house still has room for three of them and a
+  residence for four, so you choose. When the men of a rival have come past your gangs for one of your slaves or for your gold, she
+  stands in their way. She fights in her own style, so a mage is as good as a fencer, and who ended her career in the arena
+  as a legend is the best. If she loses, she is hurt, never killed, and nobody carries her off. The envoys of the rivals give in
+  more often with her in the room (+10 percent), and she takes the place of one of the two at the show fights.
+* The cards of the brothel and of your house in the town say so.
+
+### Measured
+| The week after the tournament, 100 games each | Ten whores with skills of 50 | 80 |
+|---|---|---|
+| She gives an evening, against a week with a fight | 860 gold more | 990 gold more |
+
+| Feasts for the nobility, half a year, one hostess with skills of 50, 40 games each | Average grade (E is 1, D is 2) | Favour of each |
+|---|---|---|
+| Nothing of it | 0.9 | -2.4 |
+| Two trophies | 1.0 | -2.1 |
+| The best two fight, skills 70 | 1.5 | -0.4 |
+| The trophy hall with ten trophies | 1.9 | +0.6 |
+| The hall and the best two | 2.5 | +2.6 |
+
+| You took girls from a rival twice in a year and have no gang on guard, 48 games each | Slaves lost |
+|---|---|
+| No bodyguard | 6.2 |
+| A bodyguard with skills of 40 | 4.5 |
+| 60 | 3.2 |
+| 90 | 0.9 |
+
+* A rival comes for your slaves only if you took his girls before. Who lives in peace needs no bodyguard: in two years without a
+  quarrel nobody came.
+
+### Repaired
+* When a rival's gang beat your men on guard, the news said "They destroy 0 of your territories", and it was true. Now it destroys
+  one to three of them, as it does when you have no guard at all, at most a tenth.
+* The news of an attack on a player without guards and without territories in reach ended with two full stops.
+
 ## The arena and the other buildings: the school and the theatre
 The second part of the seventh step of the new arena. Nothing of it needs a click every week.
 * **A second style.** A fighter with an experience of 60 can learn one more style in 13 weeks of fights or training. From then on

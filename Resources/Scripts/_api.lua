@@ -105,6 +105,20 @@ function wm.ArenaBetNo() end
 --- Stage 7 of the arena: answers the noble's bet (1 takes it, 0 does not). Returns what happens.
 ---@return string
 function wm.ArenaBetAnswer(yes) end
+--- Stage 7 of the arena: the question how the winner of the big tournament spends the week after it, or "" if she is not
+--- the player's.
+---@return string
+function wm.WinnersEveningText() end
+--- Stage 7 of the arena: how many answers there are, and the words of each (from 0).
+---@return number
+function wm.WinnersEveningOptions() end
+---@param index number
+---@return string
+function wm.WinnersEveningOption(index) end
+--- Stage 7 of the arena: the answer chosen (from 0). Returns what happens.
+---@param choice number
+---@return string
+function wm.WinnersEveningAnswer(choice) end
 --- Stage 4c: the words of the incident of the theatre that waits for the player (the critic, the crystals, the
 --- admirer, the jealousy), or "" without one.
 ---@return string

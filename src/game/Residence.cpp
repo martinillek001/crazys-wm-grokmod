@@ -27,7 +27,7 @@
 
 namespace residence {
 namespace {
-    constexpr unsigned EVERY_WING = GREAT_HALL | STUDY | CHAPEL | GARDEN;
+    constexpr unsigned EVERY_WING = GREAT_HALL | STUDY | CHAPEL | GARDEN | TROPHY_HALL;
 
     std::string gold_text(int gold) { return std::to_string(gold) + " gold"; }
 }
@@ -45,10 +45,15 @@ const sWing& data(EWing wing) {
     static const sWing garden{"garden with baths", 7000,
             "The girls in your house heal 8 health and lose 8 tiredness more a week. A tired girl can come for an evening too, "
             "and it takes 20 tiredness from her."};
+    static const sWing trophies{"trophy hall", 5000,
+            "The cups of the tournaments your fighters won, and the weapons of those who ended their careers. Your guests see ten "
+            "of them, without the hall two. Each makes your feasts a little better, and a woman of the arena is 1 % more likely to "
+            "sign with you."};
     switch (wing) {
         case GREAT_HALL: return hall;
         case STUDY:      return study;
         case CHAPEL:     return chapel;
+        case TROPHY_HALL: return trophies;
         default:         return garden;
     }
 }
