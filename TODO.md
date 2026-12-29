@@ -224,6 +224,13 @@ Open:
 * [ ] Work out the chariot races and the breeding of horses in the same detail as the gladiators: stables, drivers and
   horses with names, rules, items and links to the farm and the workshop. They are built after the farm or together with it
 
+## The list of items (Martin's decision of 29 December)
+* [ ] Go through all of the items (`Resources/Items`, about 800 in 771 files). Those with an unclear effect and those that make
+  no sense in the game are taken out, so that the list is shorter. Martin gets the list of what goes before it goes
+  * The 16 items whose effect varies are several items with one name (see the arena above): one effect each, or out
+  * What an old save does with an item that is gone: today it is lost without a word
+  * What needs an item by its name: scripts, the workshop, the gear of the stars and the gangs, the rewards, the tests
+
 ## Scripting
 * [ ] Extend lua scripting to cover everything the old scripts did
 * [ ] New Commands:
