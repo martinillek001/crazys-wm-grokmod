@@ -26,6 +26,7 @@
 #include "cGangs.h"
 #include "Gladiators.h"
 #include "League.h"
+#include "TownEvents.h"
 #include "Factions.h"
 #include "cTariff.h"
 #include "buildings/cBuilding.h"
@@ -99,8 +100,9 @@ void sArena::OnEndShift(bool is_night) {
     const auto crowd = arena::crowd(*this);
     const double announcer = arena::announcer_points(m_Announcer), posters = arena::posters_factor(crowd);
     const double bettors = bets::crowd_factor();
-    const double house = posters * arena::fame_factor() * bettors;
-    double called = 0, posted = 0, bet = 0;     // what the announcer, the posters and the bets brought
+    const double town = 1.0 + g_Game->town_events().crowd_percent(*this) / 100.0;     // a preacher in front of it
+    const double house = posters * arena::fame_factor() * bettors * town;
+    double called = 0, posted = 0, bet = 0, sermon = 0;     // what the announcer, the posters, the bets and the sermon brought
     for (auto& fight : m_Fights) {
         const double liked = arena::style_factor(crowd, gladiators::style_today(fight.Shift->girl()));
         fight.Style = std::min(1.0 + arena::STYLE_LIMIT, liked + announcer);
@@ -120,6 +122,7 @@ void sArena::OnEndShift(bool is_night) {
         called += paid * (fight.Style - liked) / fight.Style;
         posted += paid * (posters - 1) / posters;
         bet += paid * (bettors - 1) / bettors;
+        sermon += paid * (town - 1) / town;
         std::stringstream ss;
         ss << "${name} drew in " << fight.Spectators << " people, who paid " << paid << " gold to watch her.";
         if (part < 1) {
@@ -144,6 +147,10 @@ void sArena::OnEndShift(bool is_night) {
     }
     if (called >= 1) {
         AddMessage("Your announcer won the crowd over for your fighters. It paid " + std::to_string(int(called)) + " gold more.");
+    }
+    if (std::abs(sermon) >= 1) {
+        AddMessage(g_Game->town_events().kept_away_reason() + ": the crowd paid about " + std::to_string(std::lround(std::abs(sermon))) + " gold " +
+                   (sermon > 0 ? "more." : "less."), sermon > 0 ? EVENT_GOODNEWS : EVENT_WARNING);
     }
     m_AdvertisingGold += std::lround(posted);
     m_Given.Bettors += static_cast<int>(std::lround(bet));

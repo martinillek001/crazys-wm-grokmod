@@ -1,4 +1,37 @@
 # After Velvet Crown 1.5 alpha
+## The arena and the town: a preacher at the gate and a duel at a ball
+The third part of the eighth step of the new arena. Two events of the town for a player with an arena. They come like the others: at most
+one event in three weeks, and the same one not again within half a year.
+* **The preacher.** If the church is not your friend, a preacher stands on a cart in front of your arena: "Gold for blood!" You can:
+  * give him gold for the poor: a tenth of what the arena earned this week, at least 300. The church thinks 5 points better of you.
+  * let one of your fighters speak to him, the one with the best words (charisma and spirit). The church likes ward mages and ironclads,
+    and can not stand illusionists and berserkers. If she wins him over, the crowd pays 10 % more next week, she gets 3 fame, and the
+    church thinks 2 points better of you. If not, it is 2 points worse, and he goes on.
+  * send a gang to chase him away: 10 points less with the church, and 10 more suspicion.
+  * let him preach: the crowd pays 20 % less next week. The arena tells you how much gold that was.
+* **The duel.** A countess wants a fight with blunt weapons between the dances. She has invited a real woman of the gold or the silver
+  league, of about the strength of your best fighter. You choose among your best three, with their chances, or decline.
+  * A win brings a purse of 1,000 gold, 6 points with the nobility and 5 fame, and maybe a noble patron, if she wins in the league, too.
+  * A defeat costs 3 points with the nobility. To decline costs nothing.
+  * Nobody is hurt, and it is no fight of the league. She is tired after it, and has learned something.
+
+### Measured
+| One year with the arena open, no brothel | How often |
+|---|---|
+| The preacher | about twice |
+| The duel, with fighters of the gold or silver league | once or twice |
+
+| What a week of the preacher means to you | The house earns a week | 20 % less | 10 % more | The gift |
+|---|---|---|---|---|
+| 4 fighters, skills of 60 | 2,700 gold | -540 | 270 | 300 |
+| 10 fighters, skills of 60 | 4,800 gold | -960 | 480 | 480 |
+| 10 fighters, skills of 80 | 6,600 gold | -1,320 | 660 | 660 |
+
+* So a speaker costs you less gold than the gift from a chance of a third on, and brings gold from two thirds on. The gift is for those
+  who want the favour of the church.
+* The duel: your best one wins about half of them (46 to 56 %), so an invitation brings 460 to 560 gold and 1 to 2 points with the
+  nobility on average.
+
 ## The arena and the town: the week of the big tournament
 The second part of the eighth step of the new arena. In the week of the big tournament the guard of the town watches the arena, and
 everything else is watched less. A week before you hear of it, and whether one of your gangs is on guard. Nothing of it needs a click

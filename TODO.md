@@ -238,8 +238,9 @@ Open:
   (`HouseBets.h`, `Parade.h`, `ArenaTownTests.cpp`)
 * [x] Stage 8, the second part: the week of the big tournament, when the guard watches the arena: an easier heist, and thieves who
   come for your gold (`TournamentWeek.h`, `Heist.h`, `TournamentWeekTests.cpp`)
-* [ ] Stage 8, the rest: what the gangs and the city guard do for the arena, and two events in the town (a preacher in front of
-  the arena, a duel at the ball of the countess)
+* [x] Stage 8, the third part: two events in the town, a preacher in front of the arena and a duel at the ball of a countess
+  (`ArenaEvents.h`, `ArenaEventsTests.cpp`)
+* [ ] Stage 8, the rest: what the gangs and the city guard do for the arena
 * [ ] A wish for a horse of her own (Eowyn, Freya, Xena, Arwen), together with the breeding of horses
 * [ ] A veteran of the arena as a trainer of the gangs: the job does not exist yet (the bodyguard does)
 * [x] A unique girl whom you meet and do not hire stays in the game (`Meeting.h`, `MeetingTests.cpp`)
