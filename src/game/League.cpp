@@ -24,6 +24,7 @@
 #include "ArenaBusiness.h"
 #include "ArenaKit.h"
 #include "FreedomFight.h"
+#include "HouseBets.h"
 #include "Kitchen.h"
 #include "ArenaPatients.h"
 #include "CLog.h"
@@ -449,6 +450,7 @@ void cLeague::reset() {
     m_News.clear();
     m_LicenceDiscount = 0;
     m_Blessings = 0;
+    m_Parade = {};
     m_Legends.clear();
     m_Transfers.reset();
     cRng dice = g_Dice;         // the game goes on as if there were no league
@@ -557,7 +559,9 @@ bool cLeague::valid(const sGirl& girl, const sFighter* her, const Present& prese
     const auto& chosen = girl.m_Gladiator.Opponent;
     if (chosen.Name.empty() || chosen.Week != m_Week) return false;
     const auto* other = find(chosen.Id);
-    if (!other || other->League != (her ? her->League : QUALIFICATION) || other->FoughtWeek == m_Week || !healthy(*other)) return false;
+    if (!other || other->FoughtWeek == m_Week || !healthy(*other)) return false;
+    const auto* bet = houses::agreed(girl, m_Week);
+    if (other->League != (her ? her->League : QUALIFICATION) && !(bet && bet->Other == other->Id)) return false;
     const auto person = who(*other);
     if (person.Owner == EOwner::GONE) return false;
     if (person.Owner != EOwner::PLAYER) return true;
@@ -606,10 +610,18 @@ sFighter* cLeague::choose(const sGirl& girl, const sFighter* her, const Present&
     return const_cast<sFighter*>(best);
 }
 
+/// Two houses have a bet on their fight, whatever their leagues are (HouseBets.h).
+sFighter* cLeague::bet_against(const sGirl& girl) {
+    const auto* bet = houses::agreed(girl, m_Week);
+    auto* other = bet ? get(bet->Other) : nullptr;
+    return other && other->FoughtWeek != m_Week && healthy(*other) && who(*other).Owner == EOwner::RIVAL ? other : nullptr;
+}
+
 /// Her opponent of this week; the arena chooses her if she has none.
 sFighter* cLeague::opponent_of(sGirl& girl, const sFighter* her, const Present& present) {
     auto& chosen = girl.m_Gladiator.Opponent;
-    sFighter* other = valid(girl, her, present) ? get(chosen.Id) : choose(girl, her, present);
+    sFighter* bet = bet_against(girl);
+    sFighter* other = bet ? bet : valid(girl, her, present) ? get(chosen.Id) : choose(girl, her, present);
     // the qualification takes everybody, so somebody new comes
     if (!other && (her ? her->League : QUALIFICATION) == QUALIFICATION && (present || planned(girl))) {
         const sLeagueDice dice(m_Dice, m_Rolling);
@@ -622,6 +634,11 @@ sFighter* cLeague::opponent_of(sGirl& girl, const sFighter* her, const Present& 
     const auto hers = her ? as_opponent(*her) : sArenaOpponent{};
     chosen = as_opponent(*other, her ? &hers : nullptr);
     if (const auto person = who(*other); her && person.Owner == EOwner::PLAYER) person.Girl->m_Gladiator.Opponent = as_opponent(*her, &chosen);
+    if (bet) {
+        // what the player has given his fighter since then, the rival gives its own one
+        const double grown = gladiators::strength(girl, chosen).total() - gladiators::strength(chosen) - houses::agreed(girl, m_Week)->Lead;
+        if (grown > 0) chosen.Gear += static_cast<int>(std::ceil(grown));
+    }
     return other;
 }
 
@@ -637,7 +654,7 @@ bool cLeague::draw(sGirl& girl) {
     start();
     m_Week = this_week();
     auto& chosen = girl.m_Gladiator.Opponent;
-    if (guest(chosen, m_Week)) return true;
+    if (guest(chosen, m_Week) && !bet_against(girl)) return true;
     if (!cup_week()) return opponent_of(girl, get(girl), {}) != nullptr;
     chosen = {};
     const auto* her = get(girl);
@@ -757,7 +774,7 @@ std::optional<sBout> cLeague::fight(sGirl& girl, const Present& present) {
     auto& her = enter(girl, QUALIFICATION);
     if (her.FoughtWeek == m_Week) return {};
 
-    const bool stranger = guest(girl.m_Gladiator.Opponent, m_Week);
+    const bool stranger = guest(girl.m_Gladiator.Opponent, m_Week) && !bet_against(girl);
     sFighter* other = stranger ? nullptr : opponent_of(girl, &her, present);
     if (!stranger && !other) return {};
     sBout hers;
@@ -799,6 +816,7 @@ std::optional<sBout> cLeague::fight(sGirl& girl, const Present& present) {
         after_fight(*other, !won, lead);
         note(won ? her : *other, won ? *other : her, won ? hers.Result.Hers : hers.Result.Others,
              won ? hers.Result.Others : hers.Result.Hers);
+        if (const auto* bet = houses::agreed(girl, m_Week); bet && bet->Other == other->Id) hers.House = houses::fought(girl, won);
     } else {
         record(her, won, 0, 0);
     }
@@ -1053,6 +1071,7 @@ void cLeague::play_cup(const Present& present) {
     if (m_Cup.Own) {
         thank(m_Cup.Organiser, *champion.Girl);
         champion.Girl->m_Gladiator.EveningOffer = true;
+        m_Parade.Girl = champion.Girl->GetID();
         m_Transfers.won_cup(*field.front(), *champion.Girl, m_Week);
     }
 }
@@ -1592,6 +1611,7 @@ void cLeague::save(tinyxml2::XMLElement& el) const {
         if (entry.Own) node.SetAttribute("Own", true);
     }
     for (const auto& text : m_News) PushNewElement(el, "News").SetText(text.c_str());
+    m_Parade.save(el);
     m_Transfers.save(el);
 }
 
@@ -1603,6 +1623,7 @@ void cLeague::load(const tinyxml2::XMLElement* el) {
     m_NextId = el->IntAttribute("NextId", 1);
     m_LicenceDiscount = el->IntAttribute("LicenceDiscount", 0);
     m_Blessings = el->IntAttribute("Blessings", 0);
+    m_Parade.load(*el);
     for (const auto& node : IterateChildElements(*el, "Fighter")) {
         sFighter fighter;
         fighter.Id = node.IntAttribute("Id", 0);

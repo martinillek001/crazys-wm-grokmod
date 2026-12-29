@@ -921,6 +921,7 @@ tinyxml2::XMLElement& cRivalManager::SaveRivalsXML(tinyxml2::XMLElement& elRoot)
             elRival.SetAttribute("CourtTarget", current->m_CourtTarget.c_str());
         }
         if (current->m_SoldWeek >= 0) elRival.SetAttribute("SoldWeek", current->m_SoldWeek);
+        current->m_Bet.save(elRival);
         if (current->m_PoachWeek >= 0) elRival.SetAttribute("PoachWeek", current->m_PoachWeek);
         if (current->m_PoachGirl != 0) {
             elRival.SetAttribute("PoachGirl", current->m_PoachGirl);
@@ -1036,6 +1037,7 @@ bool cRivalManager::LoadRivalsXML(const tinyxml2::XMLElement* pRivalManager)
                 if (const char* target = pRival->Attribute("CourtTarget")) current->m_CourtTarget = target;
             }
             current->m_SoldWeek = pRival->IntAttribute("SoldWeek", -1);
+            current->m_Bet.load(*pRival);
             current->m_PoachWeek = pRival->IntAttribute("PoachWeek", -1);
             current->m_PoachGirl = pRival->Unsigned64Attribute("PoachGirl", 0);
             current->m_PoachHouse = pRival->IntAttribute("PoachHouse", 0);
@@ -1162,6 +1164,7 @@ bool cRivalManager::CreateRandomRival()
 
 void cRivalManager::RemoveRival(cRival* rival)
 {
+    houses::call_off(*rival);
     // stage 5b: the girls still with it scatter; a unique girl goes back to the town
     release_girls(*rival);
     m_Rivals.erase(std::find_if(m_Rivals.begin(), m_Rivals.end(), [rival](auto& c) { return c.get() == rival; }));

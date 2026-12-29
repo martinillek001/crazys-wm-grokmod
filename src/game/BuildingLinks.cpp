@@ -34,6 +34,7 @@
 #include "Trophies.h"
 #include "WinnersEvening.h"
 #include "FreedomFight.h"
+#include "HouseBets.h"
 #include "Stamina.h"
 #include "buildings/cBuilding.h"
 #include "buildings/cBuildingManager.h"
@@ -93,6 +94,9 @@ namespace {
         }
         if (building.m_Given.Fans > 0) {
             text += (text.empty() ? "" : " ") + count(building.m_Given.Fans, "rich admirer", "rich admirers") + " of your fighters came last week.";
+        }
+        if (building.m_Given.Parade > 0) {
+            text += (text.empty() ? "" : " ") + count(building.m_Given.Parade, "guest", "guests") + " more came last week after the parade of your winner.";
         }
         if (outfits::wears(building)) {
             const int need = outfits::needed(building);
@@ -181,6 +185,7 @@ namespace {
             const std::string join = men == 0 ? "" : count(men, "poor man", "poor men") + " joined your gangs";
             wait = come + (come.empty() || join.empty() ? "" : ", and ") + join + "." + (wait.empty() ? "" : " " + wait);
         }
+        if (const std::string bets = houses::status(); !bets.empty()) wait = bets + (wait.empty() ? "" : " " + wait);
         const int guards = workers(building, JOB_CITYGUARD);
         if (guards == 0) return wait;
         const int points = std::min(factions::CITY_GUARD_MAX_POINTS, guards * factions::CITY_GUARD_POINTS);

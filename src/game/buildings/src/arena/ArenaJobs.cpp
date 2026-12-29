@@ -490,6 +490,10 @@ void FightGirls::round_of_league(sGirl& girl, cGirlShift& shift, const league::P
     tire(shift);
 
     if (bout->Rivals) ss << "The two are old rivals, and the stands were full of people who had come only for this fight.\n\n";
+    if (!bout->House.empty()) {
+        ss << "Your house and the one of " << bout->House << " had a bet on this fight, and the whole town wanted to see it. "
+           << (result.Won ? "You have won the bet." : "You have lost the bet.") << "\n\n";
+    }
     shift.add_line(result.Won ? "victory" : "defeat");
     const int enjoy = result.Won ? shift.uniform(1, 3) : -shift.uniform(1, 3);
     const int fame = result.Won ? shift.uniform(1, 4) : -shift.uniform(0, 2);
@@ -514,7 +518,7 @@ void FightGirls::round_of_league(sGirl& girl, cGirlShift& shift, const league::P
     girl.enjoyment(EActivity::FIGHTING, enjoy);
 
     const auto& pay = league::PAY[bout->League];
-    crowd_pays(shift, (result.Won ? pay.Win : pay.Loss) / sArena::OWNER_SHARE, sArena::TICKETS[bout->League], bout->League, bout->Rivals);
+    crowd_pays(shift, (result.Won ? pay.Win : pay.Loss) / sArena::OWNER_SHARE, sArena::TICKETS[bout->League], bout->League, bout->Rivals || !bout->House.empty());
 }
 
 void FightGirls::tournament(sGirl& girl, cGirlShift& shift, const league::Present& present) const {

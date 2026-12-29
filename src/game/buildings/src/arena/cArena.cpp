@@ -126,7 +126,7 @@ void sArena::OnEndShift(bool is_night) {
             ss << " It was number " << place + 1 << " among the fights of the shift, and the crowd paid only "
                << (part >= 0.5 ? "half" : "15 percent") << " for it.";
         }
-        if (fight.Rivals) ss << " The two are rivals, and that brought a quarter more.";
+        if (fight.Rivals) ss << " Everybody wanted to see just these two, and that brought a quarter more.";
         if (fight.League < arena::class_data(m_Business.Class).League) {
             ss << " The " << league::name(fight.League) << " does not fight in your arena, so 15 percent stayed elsewhere.";
         }

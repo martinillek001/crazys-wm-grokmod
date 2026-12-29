@@ -26,6 +26,7 @@
 #include "Establishment.h"
 #include "Districts.h"
 #include "RivalDiplomacy.h"
+#include "HouseBets.h"
 #include "character/cGirlPool.h"
 #include <array>
 #include <cstdint>
@@ -151,6 +152,7 @@ public:
     // stage 5d: the church's standing with the rival, in tenths of a point (Church.h), and its last gift to the temple
     int m_ChurchTenths = 0;
     int m_ChurchGiftWeek = -1;              ///< the week of its last gift to the temple
+    houses::sBet m_Bet;                     ///< stage 8 of the arena: its bet with the player on a fight (HouseBets.h)
     /// stage 3a: the rival has less gold than trouble_line() (and stays so until it has twice that); it hires and buys
     /// nothing and sells its brothel
     bool m_InTrouble = false;
@@ -296,6 +298,9 @@ public:
     std::string why_not_buy_girl(const cRival& rival, sGirl& girl, const cBuilding* target) const;
     /// The player buys the slave at poaching::sale_price; she moves to `target`. Returns the message for the player.
     std::string buy_girl(cRival& rival, sGirl& girl, cBuilding& target);
+    /// A bet of the houses (HouseBets.h) is over: the slave of the rival is the player's now, or his is the rival's.
+    void win_girl(cRival& rival, sGirl& girl, cBuilding& target);
+    void lose_girl(cRival& rival, sGirl& girl);
     // --- the study of 25 December: the player courts a free girl (before: one offer, and the dice) ---
     /// The girl of the rival whom the player courts, or nullptr; and the weeks until she decides.
     sGirl* courted(const cRival& rival) const;

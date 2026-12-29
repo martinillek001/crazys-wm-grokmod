@@ -18,6 +18,7 @@
  */
 #include "WinnersEvening.h"
 #include "Admirers.h"
+#include "Parade.h"
 #include "Fear.h"
 #include "character/cCustomers.h"
 #include "buildings/cBuilding.h"
@@ -374,6 +375,8 @@ void cCustomers::GenerateCustomers(cBuilding& brothel, bool Day0Night1)
                                daynighttime + " customers away from you.", EVENT_WARNING);
         }
         num += change;
+        // stage 8 of the arena: the winner of the big tournament went through this district
+        num += parade::more_guests(brothel, num, Day0Night1);
     }
 
     if (num < 0)    num = 0;  // negative number of customers doesn't make sense

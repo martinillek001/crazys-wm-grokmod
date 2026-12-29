@@ -211,8 +211,8 @@ Open:
 * [x] Stage 3, the league, the qualification and the big tournament (`League.h`, `LeagueTests.cpp`, `cScreenLeague.cpp`,
   `Resources/Data/ArenaStars.xml`)
 * [ ] Pictures of the 24 stars, for the screen of the league
-* [ ] The winner of the big tournament walks through a district the player picks: more guests there for four weeks, less fear,
-  or new men for the gangs
+* [x] The winner of the big tournament walks through a district the player picks: more guests there for four weeks, less fear,
+  and gold, the nobility or new men for the gangs (`Parade.h`)
 * [x] `RandomGirlNames.txt` had names of men in it (Henry, Maxim)
 * [x] `RandomBoysNames.txt` had names of women in it (Patricia, Mary)
 * [x] The same dice give the same game (`Inventory::by_name`, `gladiators::lot`)
@@ -234,7 +234,10 @@ Open:
   (`Kitchen.h`, `FreedomFight.h`, `ArenaFarmTests.cpp`)
 * [x] Stage 7, the last part: the admirers of the best fighters go on to the brothel, the casino and the gangs
   (`Admirers.h`, `ArenaAdmirersTests.cpp`)
-* [ ] Stage 8: the town and the rivals
+* [x] Stage 8, the first part: the bet of the houses with a rival and the parade of the winner through a district
+  (`HouseBets.h`, `Parade.h`, `ArenaTownTests.cpp`)
+* [ ] Stage 8, the rest: a robbery in the week of the big tournament, what the gangs and the city guard do for the arena, and three
+  events in the town
 * [ ] A wish for a horse of her own (Eowyn, Freya, Xena, Arwen), together with the breeding of horses
 * [ ] A veteran of the arena as a trainer of the gangs: the job does not exist yet (the bodyguard does)
 * [x] A unique girl whom you meet and do not hire stays in the game (`Meeting.h`, `MeetingTests.cpp`)

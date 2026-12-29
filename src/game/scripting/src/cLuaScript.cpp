@@ -40,6 +40,7 @@
 #include "TheatreIncidents.h"
 #include "ArenaBets.h"
 #include "WinnersEvening.h"
+#include "Parade.h"
 #include "FreedomFight.h"
 #include "TheatrePatrons.h"
 #include "Factions.h"
@@ -253,6 +254,22 @@ static const luaL_Reg funx [] = {
         }},
         { "WinnersEveningAnswer",        [](lua_State* L) -> int {
             lua_pushstring(L, evening::answer(static_cast<int>(luaL_checkinteger(L, 1))).c_str());
+            return 1;
+        }},
+        // stage 8 of the arena: the winner of the big tournament goes through a district
+        { "WinnersParadeText",           [](lua_State* L) -> int {
+            lua_pushstring(L, parade::text().c_str());
+            return 1;
+        }},
+        { "WinnersParadeOptions",        cify_no_arg([](){ return static_cast<int>(parade::options().size()); })},
+        { "WinnersParadeOption",         [](lua_State* L) -> int {
+            const auto options = parade::options();
+            const auto index = luaL_checkinteger(L, 1);
+            lua_pushstring(L, index >= 0 && index < static_cast<lua_Integer>(options.size()) ? options[index].c_str() : "");
+            return 1;
+        }},
+        { "WinnersParadeAnswer",         [](lua_State* L) -> int {
+            lua_pushstring(L, parade::answer(static_cast<int>(luaL_checkinteger(L, 1))).c_str());
             return 1;
         }},
         // stage 7 of the arena: a prisoner has won her freedom

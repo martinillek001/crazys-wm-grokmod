@@ -1,4 +1,42 @@
 # After Velvet Crown 1.5 alpha
+## The arena and the town: a bet with a rival and the parade of the winner
+The first part of the eighth step of the new arena. Your arena reaches the rivals and the districts now. Nothing of it needs a click
+every week.
+* **The bet of the houses**, a button on the card of a rival on the town map, if you have an arena. You choose one of your fighters, and
+  the rival sends the one of its women who has the best chance against her. You see your chance before you bet. The two meet in the
+  league this week, whatever their leagues are, in place of the opponents they would have had. The fight counts there like any other,
+  and the crowd pays a quarter more for it.
+* **What you bet**, always as much as the rival does:
+  * 1,000, 3,000 or 6,000 gold. A rival bets at most a third of what it can spare.
+  * A slave of yours against one of its slaves who is worth about the same. You choose among up to three pairs.
+  * A truce of 8 weeks against the gold that the rival asks for one. At war this is all it bets.
+* **A rival bets only if its fighter has a fair chance**: a predatory one from 20 %, a vengeful one from 30 % and a cautious one from 40 %.
+  Each bets once in 13 weeks, and not in the week of the big tournament. What you give your fighter after the bet, its fighter gets, too,
+  so it does not help to hide her armor before it. If the two do not fight, everybody keeps what is his.
+* A rival thinks 3 points less of you when you win, and 3 points better when it does.
+* **The parade.** When your fighter has won the big tournament, you choose through which district the town carries her:
+  * For four weeks a quarter more guests come to your brothels there, and each of them drinks to her for 30 gold.
+  * The people there fear you 25 points less.
+  * The inns and shops of Rose Street and the Market give you 1,000 gold, Upper Town 5 points with the nobility, and in Lower Town and the
+    Harbour 6 men join your gangs if they have room.
+  * Your daughter brings no guests to a brothel. The district thanks you twice for her.
+* The card of the arena tells you of your bets, or which rival would take one. The card of a district shows the parade.
+
+### Measured
+| Bets of gold with all four rivals, one year, 100 games each | Bets | Won | Gold a year |
+|---|---|---|---|
+| Fighters with skills of 40, every bet that a rival takes | 17 | 20 % | -24,700 (±1,200) |
+| Skills of 60 (about as good as the rivals' own), every bet | 17 | 34 % | -12,800 (±1,300) |
+| Skills of 60, only with a chance of 50 % or more | 6 | 54 % | 1,500 (±600) |
+| Skills of 80, only with a chance of 50 % or more | 14 | 60 % | 8,600 (±1,100) |
+
+* So the bet pays for a house with the better fighters. Against skills of 80 a rival often says no.
+* The parade brings a brothel with 10 girls 230 gold a week more (±9), and one with 20 girls 430 (±16), for four weeks.
+
+### Repaired
+* The button "Send a gift (500 gold)" on the card of a rival was too narrow for its words. A button whose words do not fit beside another
+  one has its own row now.
+
 ## The arena and the other buildings: the admirers of your fighters
 The last part of the seventh step of the new arena. Your best fighters bring guests to your other buildings. You decide it once for each
 arena, and nothing of it needs a click every week.

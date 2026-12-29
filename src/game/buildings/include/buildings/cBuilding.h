@@ -242,6 +242,7 @@ public:
         std::string Winner;     ///< and her name
         int Fans = 0;           ///< a brothel or a casino: the admirers of your fighters who came (Admirers.h); the arena: who come next week,
         int Men = 0;            ///< and the men who joined your gangs
+        int Parade = 0;         ///< a brothel: guests who came after the parade of the winner of the big tournament (Parade.h)
         int Bettors = 0;        ///< the arena: the gold of those who had a bet in your casino (ArenaBets.h)
         int Fighters = 0;       ///< the farm: who had its hearty food, and how much of it (Kitchen.h)
         int Hearty = 0;
