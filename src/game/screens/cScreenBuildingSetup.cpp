@@ -29,6 +29,7 @@
 #include "Kitchen.h"
 #include "sStorage.h"
 #include "Audience.h"
+#include "Admirers.h"
 #include "ShowFight.h"
 #include "Trophies.h"
 #include "Residence.h"
@@ -63,6 +64,7 @@ void cScreenBuildingSetup::setup_callbacks()
     SetButtonCallback(m_ResidenceBtn_id, [this](){ extend_house(); });
     SetButtonCallback(m_LetterBtn_id, [this](){ write_letter(); });
     SetButtonCallback(m_ShowFightBtn_id, [this](){ choose_show_fight(); });
+    SetButtonCallback(m_AdmirersBtn_id, [this](){ choose_admirers(); });
     SetCheckBoxCallback(m_GrandFeastToggle_id, [this](bool on) {
         if (auto* feasts = feasts::of(active_building())) feasts->grand(on);
         update_class_widgets();
@@ -288,6 +290,7 @@ void cScreenBuildingSetup::update_class_widgets()
         HideWidget(id, !brothel);
     }
     HideWidget(m_ArenaEquipmentBtn_id, !arena);
+    HideWidget(m_AdmirersBtn_id, !arena);
     const bool house = building.type() == BuildingType::HOUSE;
     HideWidget(m_OnboardingTargetBtn_id, !house);
     HideWidget(m_FeastGuestsBtn_id, !house);
@@ -677,7 +680,24 @@ void cScreenBuildingSetup::update_arena_widgets()
     } else {
         SetWidgetTooltip(m_UpgradeClassBtn_id, "Rise a class", why_not);
     }
+    const auto who = static_cast<admirers::EWho>(business.Admirers);
+    GetButton(m_AdmirersBtn_id)->SetLabel(who == admirers::ALL ? "Admirers: all" : who == admirers::ALL_BUT_BEST ? "Admirers: all but 1" : "Admirers: none", "girls");
+    SetWidgetTooltip(m_AdmirersBtn_id, "The admirers of your fighters",
+                     std::string("After her fight she meets them, and they go on to your brothel, your casino or your gangs. Now: ") + admirers::name(who) + ".");
     DisableWidget(m_ArenaEquipmentBtn_id, std::all_of(std::begin(ALL_EQUIPMENT), std::end(ALL_EQUIPMENT), [&](EEquipment e) { return business.has(e); }));
+}
+
+void cScreenBuildingSetup::choose_admirers()
+{
+    const auto* business = arena::of(active_building());
+    if (!business) return;
+    std::vector<std::string> options = {"Nobody", "All but my strongest", "All of them"};
+    options.at(business->Admirers) += " (as now)";
+    input_choice(admirers::question(active_building()), options, [this](int choice) {
+        if (choice < admirers::NOBODY || choice >= admirers::NUM_WHO) return;
+        if (auto* arena = arena::of(active_building())) arena->Admirers = choice;
+        update_class_widgets();
+    });
 }
 
 void cScreenBuildingSetup::equip_arena()

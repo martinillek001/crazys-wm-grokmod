@@ -17,6 +17,7 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 #include "WinnersEvening.h"
+#include "Admirers.h"
 #include "Fear.h"
 #include "character/cCustomers.h"
 #include "buildings/cBuilding.h"
@@ -456,14 +457,19 @@ void cCustomers::GenerateCustomers(cBuilding& brothel, bool Day0Night1)
             brothel.AddMessage(std::to_string(celebrating) + (celebrating == 1 ? " rich guest" : " rich guests") +
                                " came over from your casino to celebrate their winnings.");
         }
-        // and those who want to see the winner of the big tournament
-        for (int i = evening::guests(brothel, Day0Night1); i > 0; --i) {
+        // and those who want to see the winner of the big tournament or who have met a fighter they admire
+        for (int i = evening::guests(brothel, Day0Night1) + admirers::guests(brothel, Day0Night1); i > 0; --i) {
             auto customer = std::make_unique<sCustomer>();
             customer->Setup(1, brothel);
             Add(std::move(customer));
         }
     } else if (brothel.type() == BuildingType::CASINO &&
                brothel.num_girls_on_job(JOB_DEALER, Day0Night1) > 0) {
+        for (int i = admirers::guests(brothel, Day0Night1); i > 0; --i) {
+            auto customer = std::make_unique<sCustomer>();
+            customer->Setup(2, brothel);    // of the middle class
+            Add(std::move(customer));
+        }
         int rich = 0;
         for (const auto& customer : m_Customers) {
             if (customer->m_Class == 1) ++rich;

@@ -754,7 +754,11 @@ TEST_CASE("stage 3 of the buildings: a card says what a building gives the other
             building.m_OutfitsMade[outfits::COSTUME] = 3;
             building.m_OutfitsMade[outfits::ARMOR] = 1;
             // and what the casino, the clinic and the arena have with each other
-            if (lot.Type == BuildingType::ARENA) building.m_Given.Bettors = 1300;
+            if (lot.Type == BuildingType::ARENA) {
+                building.m_Given.Bettors = 1300;
+                building.m_Given.Men = 3;
+            }
+            if (lot.Type == BuildingType::ARENA || lot.Type == BuildingType::CASINO) building.m_Given.Fans = 18;
             if (auto* book = bets::of(building)) {
                 book->Stakes = 5400;
                 book->Paid = 5010;
@@ -783,10 +787,12 @@ TEST_CASE("stage 3 of the buildings: a card says what a building gives the other
         }
         ui.town->init(false);
         const std::map<std::string, std::string> gave{
-                {"centre", "Last week 4 rich guests went on from its tables to your brothels. Last week the town put 5400 gold on 62 "
+                {"centre", "Last week 4 rich guests went on from its tables to your brothels. 18 admirers of your "
+                           "fighters came to play last week. Last week the town put 5400 gold on 62 "
                            "fights of the arena, and 390 gold stayed in its book."},
                 {"farm", "It fed 20 girls last week and saved you 200 gold. It bred 2 beasts."},
-                {"arena", "3 girls on patrol with the city guard: +3 points a week with the captain. The play about Mira Hale draws 10 % "
+                {"arena", "3 girls on patrol with the city guard: +3 points a week with the captain. 18 admirers come "
+                          "to your other buildings this week, and 3 poor men joined your gangs. The play about Mira Hale draws 10 % "
                           "more people to her fights. Bettors of your casino paid it 1,300 gold more last week."},
                 {"clinic", "Last week it cared for 9 of your girls and saved them 6 shifts of rest. It cured 1 disease. "
                            "Last week it took in 1 wounded fighter of yours and 2 of others, for 400 gold."},
@@ -801,9 +807,10 @@ TEST_CASE("stage 3 of the buildings: a card says what a building gives the other
             ui.save("card_own_" + std::string(lot.Name) + suffix);
         }
         ui.brothel->m_Given.Guests = 4;
+        ui.brothel->m_Given.Fans = 5;
         ui.brothel->add_girl(std::make_shared<sGirl>(false));
         ui.town->init(false);
-        CHECK(open("golden_rose").notes.at(0).text == "Your casino sent it 4 rich guests last week.");
+        CHECK(open("golden_rose").notes.at(0).text == "Your casino sent it 4 rich guests last week. 5 rich admirers of your fighters came last week.");
         ui.save("card_own_brothel" + suffix);
     }
 }

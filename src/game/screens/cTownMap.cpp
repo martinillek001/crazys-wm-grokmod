@@ -55,7 +55,8 @@ namespace {
     constexpr int BADGE = 24;
     constexpr int BUTTON_H = 40;
     constexpr int DESCRIPTION_LINES = 4;
-    constexpr int NOTE_LINES = 4;
+    constexpr int NOTE_LINES = 4;           // for each of the two notes of a building for sale,
+    constexpr int OWN_NOTE_LINES = 7;       // and for the only one of a building of the player
     constexpr int MASK_STEP = 2;            // the hit mask has one point per 2 x 2 pixels of the sprite
     constexpr std::uint8_t OPAQUE = 250;    // the building itself; its baked shadow is far below this
 
@@ -1575,7 +1576,7 @@ void cTownMap::layout_card() {
     for (const auto& note : info.notes) {
         add(render(*m_SubtitleFont, note.title, TEXT_300), pad, y);
         y += m_SubtitleFont->GetFontLineSkip() + px(2);
-        y = add_lines(*m_BodyFont, note.text, TEXT_100, pad, y, inner, NOTE_LINES) + px(10);
+        y = add_lines(*m_BodyFont, note.text, TEXT_100, pad, y, inner, info.notes.size() == 1 ? OWN_NOTE_LINES : NOTE_LINES) + px(10);
     }
 
     // what needs attention

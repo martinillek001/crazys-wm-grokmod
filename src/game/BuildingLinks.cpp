@@ -16,6 +16,7 @@
 #include "BuildingLinks.h"
 #include <algorithm>
 #include <cmath>
+#include "Admirers.h"
 #include "ArenaKit.h"
 #include "ArenaBets.h"
 #include "ArenaPatients.h"
@@ -89,6 +90,9 @@ namespace {
         if (building.m_Given.Admirers > 0) {
             text += (text.empty() ? "" : " ") + count(building.m_Given.Admirers, "rich guest", "rich guests") + " came last week to see " +
                     building.m_Given.Winner + ", who won the big tournament, for " + thousands(building.m_Given.Admirers * evening::SEAT) + " gold.";
+        }
+        if (building.m_Given.Fans > 0) {
+            text += (text.empty() ? "" : " ") + count(building.m_Given.Fans, "rich admirer", "rich admirers") + " of your fighters came last week.";
         }
         if (outfits::wears(building)) {
             const int need = outfits::needed(building);
@@ -172,11 +176,16 @@ namespace {
                    " % more people to her fights." + (wait.empty() ? "" : " " + wait);
         });
         if (const std::string free = freedom::status(building); !free.empty()) wait = free + (wait.empty() ? "" : " " + wait);
+        if (const int fans = building.m_Given.Fans, men = building.m_Given.Men; fans > 0 || men > 0) {
+            const std::string come = fans == 0 ? "" : count(fans, "admirer comes", "admirers come") + " to your other buildings this week";
+            const std::string join = men == 0 ? "" : count(men, "poor man", "poor men") + " joined your gangs";
+            wait = come + (come.empty() || join.empty() ? "" : ", and ") + join + "." + (wait.empty() ? "" : " " + wait);
+        }
         const int guards = workers(building, JOB_CITYGUARD);
         if (guards == 0) return wait;
         const int points = std::min(factions::CITY_GUARD_MAX_POINTS, guards * factions::CITY_GUARD_POINTS);
         return count(guards, "girl", "girls") + " on patrol with the city guard: +" + count(points, "point", "points") +
-               " a week with the captain" + (wait.empty() ? ", and less suspicion." : ". " + wait);     // the card has five lines
+               " a week with the captain" + (wait.empty() ? ", and less suspicion." : ". " + wait);     // the card has seven lines
     }
 
     std::string school(const cBuilding& building) {
@@ -281,6 +290,9 @@ std::string last_week(const cBuilding& building) {
             if (building.m_Given.Guests > 0) {
                 text = "Last week " + count(building.m_Given.Guests, "rich guest", "rich guests") +
                        " went on from its tables to your brothels.";
+            }
+            if (building.m_Given.Fans > 0) {
+                text += (text.empty() ? "" : " ") + count(building.m_Given.Fans, "admirer", "admirers") + " of your fighters came to play last week.";
             }
             if (const std::string bets = bets::last_week(building); !bets.empty()) text += (text.empty() ? "" : " ") + bets;
             break;

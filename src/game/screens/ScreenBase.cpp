@@ -122,6 +122,7 @@ cBuildingSetupScreenBase::cBuildingSetupScreenBase() : cGameWindow("building_set
 void cBuildingSetupScreenBase::set_ids() {
     m_10PotionsBtn_id    = get_id("10PotionsButton");
     m_20PotionsBtn_id    = get_id("20PotionsButton");
+    m_AdmirersBtn_id     = get_id("AdmirersButton");
     m_AdvertisingHeading_id = get_id("AdvertisingHeading");
     m_AdvertisingResult_id = get_id("AdvertisingResult");
     m_AdvertisingSlider_id = get_id("AdvertisingSlider");

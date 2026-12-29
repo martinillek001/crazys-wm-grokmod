@@ -23,6 +23,8 @@
 #include <cstring>
 #include <sstream>
 #include "Audience.h"
+#include "Admirers.h"
+#include "ArenaBusiness.h"
 #include "Family.h"
 #include "ArenaKit.h"
 #include "FreedomFight.h"
@@ -368,6 +370,14 @@ namespace {
         }
         if (kitchen::hearty(girl)) {
             arena.rows.push_back(fact("Food", "Hearty", ESheetTone::GOOD, "Your farm feeds her well: " + std::to_string(kitchen::STRENGTH) + " points of strength, a fifth fewer wounds and bruises, and the big tournament tires her less."));
+        }
+        if (const int fans = admirers::count(girl)) {
+            const auto* business = girl.m_Building ? arena::of(*girl.m_Building) : nullptr;
+            const std::string whom = admirers::text(girl), why_not = admirers::why_not(girl);
+            const bool goes = business && business->Admirers != admirers::NOBODY && why_not.empty();
+            arena.rows.push_back(fact("Admirers", std::to_string(fans), goes ? ESheetTone::GOOD : ESheetTone::NEUTRAL,
+                                      (!why_not.empty() ? "She does not meet them now. " + why_not : "After her fight she can meet them: " + whom + ".") +
+                                      (business && business->Admirers == admirers::NOBODY ? " You decide it in the setup of the arena." : "")));
         }
         const bool rests = other.Name.empty();
         const auto others = g::EStyle(other.Style);
