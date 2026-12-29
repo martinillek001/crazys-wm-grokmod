@@ -27,6 +27,8 @@ namespace tinyxml2 {
 /// The planned heists: the player picks a target, the gangs on MISS_HEIST scout it for some weeks (they train or
 /// recruit meanwhile) and then strike together. The loot is hot: a fence buys it bit by bit, and a raid of the guard
 /// finds half of what is left and fines the player as much again.
+/// In the week of the big tournament the guard of the town watches the arena, so the target has a gang of guards less. The
+/// player can order the gangs to wait for it (TournamentWeek.h).
 namespace heist {
     struct sTarget {
         const char* Key;        ///< in the save
@@ -40,6 +42,11 @@ namespace heist {
     };
     constexpr int NUM_TARGETS = 4;
     const sTarget& target(int index);
+    /// The gangs of guards there, in an ordinary week or in the one of the tournament. One always stays.
+    int guards(int target, bool tournament);
+
+    /// When the gangs strike: when the player says so, as soon as they know the target, or in the week of the tournament.
+    enum class EWhen { HOLD, READY, TOURNAMENT };
 
     /// what the fence pays for the loot in a week, at most
     constexpr int FENCE_WEEKLY = 4000;
@@ -59,12 +66,16 @@ namespace heist {
 
     /// The strength of the gangs against the guards of the target. The guards fight one after the other with
     /// fresh men, so about 1.3 is an even fight.
-    double odds(const std::vector<sGang*>& crew, int target);
+    double odds(const std::vector<sGang*>& crew, int target, bool tournament = false);
     /// The odds in words, for the player.
-    std::string odds_text(const std::vector<sGang*>& crew, int target);
+    std::string odds_text(const std::vector<sGang*>& crew, int target, bool tournament = false);
 
     /// What the player reads before he picks the target: the scouting, the guards, the loot and the suspicion.
     std::string target_text(int target);
+    /// The same in a line for the list of the targets, without what the fence pays a newcomer: "A trade caravan: 2 weeks, ..."
+    std::string target_line(int target, bool tournament);
+    /// "The fence does not know you yet: until week 10 he pays half", or nothing.
+    std::string newcomer_text();
 
     /// The plan of the player.
     class cPlan {
@@ -78,15 +89,19 @@ namespace heist {
         /// would not help now; empty if it would.
         std::string why_no_tip() const;
         bool tip();
-        /// Whether the gangs strike as soon as the target is scouted, or wait until the player says so.
-        bool strike_when_ready() const { return m_Strike; }
-        void strike_when_ready(bool strike) { m_Strike = strike; }
+        /// Whether the gangs strike as soon as the target is scouted, wait for the tournament or until the player says so.
+        EWhen when() const { return m_When; }
+        void when(EWhen when) { m_When = when; }
+        bool strike_when_ready() const { return m_When == EWhen::READY; }
+        void strike_when_ready(bool strike) { m_When = strike ? EWhen::READY : EWhen::HOLD; }
+        /// The weeks until the strike in the tournament, 0 for this one: the next tournament for which they can be ready.
+        int weeks_to_tournament() const;
         /// The loot that is not sold yet.
         int loot() const { return m_Loot; }
         void add_loot(int gold) { m_Loot += gold; }
         /// The weeks the gangs still lie low. During the week of a strike it is above 0.
         int resting() const { return m_Rest; }
-        /// Whether the gangs will strike this week if at least one of them is there.
+        /// Whether the gangs strike in the week that ends now if at least one of them is there.
         bool strikes_this_week() const;
 
         /// The week of the gangs on the heist (it may be empty), after they have trained or recruited. The fence buys.
@@ -106,7 +121,7 @@ namespace heist {
         int m_Scouted = 0;
         int m_Rest = 0;
         int m_Loot = 0;
-        bool m_Strike = false;
+        EWhen m_When = EWhen::HOLD;
         bool m_Tipped = false;
     };
 }

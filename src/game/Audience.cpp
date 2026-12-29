@@ -427,15 +427,19 @@ bool cAudiences::invite(EGuest kind) {
             return true;
         }
         case EGuest::COMMISSION: {
-            auto girl = g_Game->CreateRandomGirl(SpawnReason::RECRUITED);
-            if (!girl) return false;
-            // she can lay a table, and not much more
-            auto start_at = [&](STATS stat, int value) {        // with what her traits add
-                girl->set_stat(stat, value);
-                girl->set_stat(stat, 2 * value - girl->get_stat(stat));
-            };
-            start_at(STAT_REFINEMENT, g_Dice.closed_uniform(0, 10));
-            start_at(STAT_CHARISMA, g_Dice.closed_uniform(25, 35));
+            // she can lay a table, and not much more; a woman whose traits alone make her charming needs no school
+            std::shared_ptr<sGirl> girl;
+            for (int tries = 0; tries < 30; ++tries) {
+                girl = g_Game->CreateRandomGirl(SpawnReason::RECRUITED);
+                if (!girl) return false;
+                auto start_at = [&](STATS stat, int value) {        // with what her traits add
+                    girl->set_stat(stat, value);
+                    girl->set_stat(stat, 2 * value - girl->get_stat(stat));
+                    return girl->get_stat(stat) <= value;
+                };
+                const bool plain = start_at(STAT_REFINEMENT, g_Dice.closed_uniform(0, 10));
+                if (start_at(STAT_CHARISMA, g_Dice.closed_uniform(25, 35)) && plain) break;
+            }
             girl->set_stat(STAT_OBEDIENCE, 70);
             comes(kind, std::move(girl)).Name = LORDS[g_Dice % (int)std::size(LORDS)];
             return true;

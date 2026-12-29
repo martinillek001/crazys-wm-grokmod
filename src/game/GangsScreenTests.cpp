@@ -361,9 +361,16 @@ TEST_CASE("gangs: the plan of a heist: the target and the order to strike") {
     };
     pick(0);
     CHECK(plan.strike_when_ready());
-    pick(3);
+    // the first two are the orders they do not have, then the targets
+    pick(4);
     CHECK(plan.target() == 2);
-    pick(5);
+    pick(6);
     CHECK(plan.target() == 2);
     CHECK(plan.strike_when_ready());
+    pick(0);
+    CHECK(plan.when() == heist::EWhen::TOURNAMENT);
+    ui.save("gangs_heist_tournament");
+    CHECK(gang_mission_notes(MISS_HEIST).find("They strike at the tournament in 12 weeks.") != std::string::npos);
+    pick(1);
+    CHECK(plan.when() == heist::EWhen::HOLD);
 }

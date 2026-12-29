@@ -139,7 +139,7 @@ std::string gang_mission_notes(int mission) {
             const auto crew = gangs.gangs_on_mission(MISS_HEIST);
             const int target = gangs.heist().target();
             return gangs.heist().status() + " (" + heist::target_text(target) + ". Its guards: " +
-                   heist::odds_text(crew, target) + ".) All gangs on this mission strike together. Plan it with the "
+                   heist::odds_text(crew, target, gangs.heist().when() == heist::EWhen::TOURNAMENT) + ".) All gangs on this mission strike together. Plan it with the "
                    "Plan heist button.";
         }
         case MISS_CAPTUREGIRL:
