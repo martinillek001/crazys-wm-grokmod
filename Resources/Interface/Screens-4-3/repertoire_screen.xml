@@ -15,7 +15,7 @@
 
 <Text       Name="OffersHeading"    Text="Plays on Offer"               XPos="7"       YPos="291"      Width="342"     Height="21"     FontSize="13" />
 <Button     Name="ChooseButton"     Label="Rehearse This" Icon="check" Style="secondary" XPos="358" YPos="281"  Width="133"   Height="33"     Transparency="true" Tooltip="Rehearse this play" TooltipText="The play becomes the next one; a play in rehearsal is dropped."/>
-<ListBox    Name="OffersList"                                           XPos="7"       YPos="317"      Width="484"     Height="156"    FontSize="11"       RowHeight="21"      Border="1"          Events="true"      Multi="false"   ShowHeaders="true"   HeaderDiv="true"   HeaderClicksSort="false"   >
+<ListBox    Name="OffersList"                                           XPos="7"       YPos="317"      Width="484"     Height="156"    FontSize="11"       RowHeight="19"      Border="1"          Events="true"      Multi="false"   ShowHeaders="true"   HeaderDiv="true"   HeaderClicksSort="false"   >
 <Column     Name="Genre"            Header="Genre"                      Offset="0"  />
 <Column     Name="Title"            Header="Title"                      Offset="101"  />
 <Column     Name="Roles"            Header="Roles"                      Offset="242"  />

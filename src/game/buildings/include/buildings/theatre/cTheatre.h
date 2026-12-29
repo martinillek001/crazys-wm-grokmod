@@ -61,8 +61,10 @@ struct sTheatre : public cBuilding
     theatre::sPlay* next() { return m_Next ? &*m_Next : nullptr; }
     const std::vector<theatre::sPlay>& offers() const { return m_Offers; }
     /// The offer becomes the next play; a play in rehearsal is dropped. The offer is replaced by a new one of its genre.
-    /// False (and nothing changes) if the theatre cannot have the licence the play needs (stage 4c).
-    bool choose_offer(int index);
+    /// False (and nothing changes) if the theatre cannot have the licence the play needs (stage 4c), or if a champion who
+    /// is not the player's does not get the gold for her story. `guest`: the player's champion plays herself in the week of
+    /// the premiere (HeroPlay.h).
+    bool choose_offer(int index, bool guest = false);
     /// Whether the offer can be chosen: the licence of a sex genre is to be had.
     bool may_choose(int index) const;
     /// Whether the next play can open now.
@@ -114,6 +116,8 @@ struct sTheatre : public cBuilding
         int Church = 0;                 ///< tenths of a point of the church's standing the play cost
         std::vector<std::uint64_t> Cast;    ///< who played each role (the lead first; 0 for nobody)
         std::vector<std::uint64_t> Lights;  ///< the lighting girls who worked
+        bool Heroic = false;            ///< the play tells of a champion of the arena
+        bool Guest = false;             ///< she played herself
     };
     const sWeekReport& last_week() const { return m_LastWeek; }
 
@@ -159,6 +163,10 @@ private:
     /// The licence: withdrawn when the city hall turns hostile, granted again from LICENCE_FROM, lapsed without a sex
     /// play.
     void update_licence();
+    /// The heroic play among the offers, always the last one: about the last champion, once a year.
+    void update_heroic_offer();
+    /// She plays herself this week, unless the big tournament of the arena is held.
+    void call_guest();
     /// An incident may come after a week played.
     void week_incident();
 
@@ -166,6 +174,7 @@ private:
     std::optional<theatre::sPlay> m_Current;
     std::optional<theatre::sPlay> m_Next;
     std::vector<theatre::sPlay> m_Offers;
+    int m_HeroicWeek = -1;                      ///< when the player chose the last heroic play
 
     // the shift
     double m_DirectorPerformance = -1;          ///< -1: no director this shift

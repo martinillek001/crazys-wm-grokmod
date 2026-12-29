@@ -38,6 +38,8 @@ struct sInventoryItem;
  * constitution, all without what her gear adds, or it would count twice. The difference of two strengths is her chance
  * to win: 10 more is 64 %, 20 more is 76 %, 30 more is 85 %. Every fight has a winner, and nobody dies.
  *
+ * An experienced fighter can learn a second style and takes the better of the two into each fight.
+ *
  * She gets her experience only in fights: a new girl uses half of what she can, after a year about 86 %.
  */
 namespace gladiators {
@@ -79,6 +81,34 @@ namespace gladiators {
     void choose_style(sGirl& girl, EStyle style);
     /// A shift of fights or training: a week of learning, once a week. Returns true when she has the new style now.
     bool practise_style(sGirl& girl);
+
+    // ---------------------------------------------------------------------------------------------------------------
+    //  Her second style
+    // ---------------------------------------------------------------------------------------------------------------
+    // A Doctore in her arena teaches the four styles of the weapons, the player's school the four of magic: a teacher who
+    // knows enough of it, or a mage from the town for a fee. Her kit is made for both of her styles.
+    constexpr int SECOND_FROM = 60;                     ///< the experience it takes
+    constexpr int SECOND_WEEKS = 13;                    ///< of fights or training
+    constexpr int MAGIC_TEACHER = 60;                   ///< the magic of a teacher in the school who can teach it
+    constexpr int MAGIC_FEE = 40;                       ///< gold a week for the mage from the town
+    EStyle second_style(const sGirl& girl);             ///< the one she can use, or NO_STYLE
+    /// Why she can not begin to learn it; empty if she can.
+    std::string why_not_second(const sGirl& girl, EStyle style);
+    void choose_second(sGirl& girl, EStyle style);      ///< NO_STYLE ends the learning
+    bool magic_is_free();                               ///< a teacher of the player's school can teach it
+    /// Who is missing for the second style she learns: "It waits: no Doctore works in her arena."; empty if nobody is.
+    std::string second_waits(const sGirl& girl);
+    /// A shift of fights or training for what she learns, her own style or the second one, each once a week. Returns what
+    /// to tell the player when she has learned something: "She has learned a new style and fights as an ice mage now."
+    std::string practise(sGirl& girl);
+    /// A lesson of the magic course in the player's school is training for a mage: MAGIC_STEP of experience up to
+    /// TRAINING_LIMIT, and a week for the style of magic that she learns. Returns what to tell the player.
+    constexpr double MAGIC_STEP = 1.0;
+    std::string magic_lesson(sGirl& girl);
+    /// The better one of her styles in this fight.
+    EStyle style(const sGirl& girl, const sArenaOpponent& opponent);
+    /// The style in which she has fought this week, or else her own.
+    EStyle style_today(const sGirl& girl);
 
     enum ETactics { CAREFUL = -1, NORMAL = 0, ALL_OUT = 1 };
     constexpr int TACTICS_POINTS = 4;                   ///< what the tactics add or take
@@ -122,6 +152,7 @@ namespace gladiators {
     //  Her strength
     // ---------------------------------------------------------------------------------------------------------------
     struct sStrength {
+        EStyle Style = NO_STYLE;
         double Skills = 0;          ///< 0..100
         double Experience = 0;      ///< 0..100
         int Weapon = 0;
@@ -140,7 +171,9 @@ namespace gladiators {
     /// Against nobody in particular, so without the advantage of her style.
     sStrength strength(const sGirl& girl);
     sStrength strength(const sGirl& girl, EStyle style);        ///< as she would be in this style
+    /// In the better one of her styles.
     sStrength strength(const sGirl& girl, const sArenaOpponent& opponent);
+    sStrength strength(const sGirl& girl, EStyle style, const sArenaOpponent& opponent);
     double strength(const sArenaOpponent& opponent);
     /// The chance to win, 0..1, for one who is `lead` stronger.
     double win_chance(double lead);
@@ -182,6 +215,7 @@ namespace gladiators {
         double Chance = 0;          ///< 0..1, before the fight
         double Hers = 0;            ///< the strengths
         double Others = 0;
+        EStyle Style = NO_STYLE;    ///< in which she fought
     };
     /// Every fight has a winner. She gains experience and bruises, and may get a wound that keeps her out of the arena for
     /// WOUND_WEEKS weeks. She never dies. `beast`: half the experience.
@@ -193,10 +227,12 @@ namespace gladiators {
     void suffer(sGirl& girl, sResult& result);
     bool wounded(const sGirl& girl);
     int weeks_wounded(const sGirl& girl);
+    /// Whether she stands on the stage of a theatre this week, so she does not fight.
+    bool on_stage(const sGirl& girl);
     /// Whether she has fought this week.
     bool fought(const sGirl& girl);
-    /// The chance of a wound, 0..1.
-    double wound_chance(const sGirl& girl, bool won);
+    /// The chance of a wound, 0..1; without a style in her own.
+    double wound_chance(const sGirl& girl, bool won, EStyle style = NO_STYLE);
 
     /// Whether the job is a fight of the arena.
     bool is_fight(JOBS job);

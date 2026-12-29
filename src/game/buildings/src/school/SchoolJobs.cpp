@@ -26,6 +26,7 @@
 #include "IGame.h"
 #include "cGirls.h"
 #include "cGold.h"
+#include "Gladiators.h"
 
 extern const char* const TeachingInteractionId;
 
@@ -122,6 +123,9 @@ namespace {
                 note(get_stat_name(stat), gain);
             }
             if (!learned.empty()) shift.data().EventMessage << "\n" << learned;
+            if (m_Trade == SKILL_MAGIC) {
+                if (const auto ring = gladiators::magic_lesson(girl); !ring.empty()) shift.data().EventMessage << "\n" << ring;
+            }
             if (!learned.empty()) learn_trait(shift);
 
             if (teacher && shift.chance(3)) {

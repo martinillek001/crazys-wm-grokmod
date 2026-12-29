@@ -42,6 +42,8 @@
 #include "TownLots.h"
 #include "ArenaBets.h"
 #include "ArenaPatients.h"
+#include "Scholarship.h"
+#include "buildings/theatre/cTheatre.h"
 #include "BuildingLinks.h"
 #include "Recruiting.h"
 #include "Feasts.h"
@@ -49,6 +51,7 @@
 #include "Produce.h"
 #include "cShop.h"
 #include "sStorage.h"
+#include <algorithm>
 #include <map>
 #include "sConfig.h"
 
@@ -758,18 +761,32 @@ TEST_CASE("stage 3 of the buildings: a card says what a building gives the other
                 ward->Strangers = {"Freya of the gold league", "Runa of the silver league"};
                 ward->Fees = 400;
             }
+            if (auto* grant = scholarship::of(building)) {
+                grant->Pupil = {"Wilhelmina Ashcombe-Montclair", 0, 21, 55};
+                grant->WeeksLeft = 11;
+            }
+            if (auto* theatre = dynamic_cast<sTheatre*>(&building)) {
+                // a play about one of the women of the arena
+                const auto& all = g_Game->buildings().buildings();
+                const auto arena = std::find_if(all.begin(), all.end(), [](const auto& other) { return other->type() == BuildingType::ARENA; });
+                REQUIRE(arena != all.end());
+                REQUIRE(theatre->choose_offer(0));
+                theatre->next()->About = "Mira Hale";
+                theatre->next()->AboutGirl = (*arena)->girls().get_first_girl([](const sGirl&) { return true; })->GetID();
+                theatre->premiere();
+                theatre->current()->Costumes = theatre->current()->Roles;       // the workshop has nothing to do for it
+            }
         }
         ui.town->init(false);
         const std::map<std::string, std::string> gave{
                 {"centre", "Last week 4 rich guests went on from its tables to your brothels. Last week the town put 5400 gold on 62 "
                            "fights of the arena, and 390 gold stayed in its book."},
                 {"farm", "It fed 20 girls last week and saved you 200 gold. It bred 2 beasts."},
-                {"arena", "3 girls on patrol with the city guard: +3 points a week with the captain, and less suspicion. Guests with a bet in "
-                          "your casino paid it 1,300 gold more last week."},
+                {"arena", "3 girls on patrol with the city guard: +3 points a week with the captain. The play about Mira Hale draws 10 % "
+                          "more people to her fights. Bettors of your casino paid it 1,300 gold more last week."},
                 {"clinic", "Last week it cared for 9 of your girls and saved them 6 shifts of rest. It cured 1 disease. "
                            "Last week it took in 1 wounded fighter of yours and 2 of others, for 400 gold."},
-                {"school", "3 girls in its courses. A trade takes about two months: a nurse for your clinic, an actress, a waitress or a "
-                           "smith."},
+                {"school", "3 girls in its courses. Wilhelmina Ashcombe-Montclair learns on your scholarship and fights in your arena in 11 weeks."},
                 {"workshop", "It made 3 costumes, 1 suit of armor for your other buildings last week."},
                 {"studio", links::outline(BuildingType::THEATRE).Gives}};
         for (const auto& lot : lots) {

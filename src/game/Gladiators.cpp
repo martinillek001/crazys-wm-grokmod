@@ -24,6 +24,7 @@
 #include "cInventory.h"
 #include "cNameList.h"
 #include "cRng.h"
+#include "HeroPlay.h"
 #include "IGame.h"
 #include "Inventory.h"
 #include "League.h"
@@ -206,6 +207,15 @@ EStyle style(const sGirl& girl) {
 void choose_style(sGirl& girl, EStyle chosen) {
     auto& her = girl.m_Gladiator;
     if (valid(chosen) == NO_STYLE) return;
+    if (chosen == second_style(girl)) {
+        // she can do both, so they only change places
+        her.Second = style(girl);
+        her.Style = chosen;
+        her.NewStyle = NO_STYLE;
+        her.StyleWeeks = 0;
+        return;
+    }
+    if (chosen == her.Second) choose_second(girl, NO_STYLE);
     if (experience(girl) <= 0 || chosen == style(girl)) {
         her.Style = chosen;
         her.NewStyle = NO_STYLE;
@@ -227,6 +237,121 @@ bool practise_style(sGirl& girl) {
     her.NewStyle = NO_STYLE;
     her.StyleWeeks = 0;
     return true;
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+//  The second style
+// ---------------------------------------------------------------------------------------------------------------------
+namespace {
+    enum class ETeacher { NOBODY, TEACHER, MAGE };
+
+    /// Who teaches her a style of magic: the player's school, by a teacher or by a mage from the town.
+    ETeacher magic_teacher() {
+        ETeacher best = ETeacher::NOBODY;
+        for (const auto& building : g_Game->buildings().buildings()) {
+            if (building->type() != BuildingType::SCHOOL) continue;
+            if (best == ETeacher::NOBODY) best = ETeacher::MAGE;
+            building->girls().visit([&](const sGirl& other) {
+                if (!other.is_dead() && (other.m_DayJob == JOB_TEACHER || other.m_NightJob == JOB_TEACHER) &&
+                    other.magic() >= MAGIC_TEACHER) best = ETeacher::TEACHER;
+            });
+        }
+        return best;
+    }
+
+    bool has_doctore(const sGirl& girl) {
+        bool found = false;
+        if (girl.m_Building) {
+            girl.m_Building->girls().visit([&](const sGirl& other) {
+                found = found || (&other != &girl && !other.is_dead() && (other.m_DayJob == JOB_DOCTORE || other.m_NightJob == JOB_DOCTORE));
+            });
+        }
+        return found;
+    }
+
+    bool learns_second(const sGirl& girl) { return valid(girl.m_Gladiator.Second) != NO_STYLE && girl.m_Gladiator.SecondWeeks > 0; }
+}
+
+EStyle second_style(const sGirl& girl) {
+    const auto& her = girl.m_Gladiator;
+    return her.SecondWeeks > 0 || her.Second == style(girl) ? NO_STYLE : valid(her.Second);
+}
+
+std::string why_not_second(const sGirl& girl, EStyle chosen) {
+    if (experience(girl) < SECOND_FROM) return "She needs an experience of " + std::to_string(SECOND_FROM) + " for a second style.";
+    if (chosen == style(girl)) return "It is her own style.";
+    if (valid(chosen) == NO_STYLE) return "";
+    if (data(chosen).Magic) return magic_teacher() == ETeacher::NOBODY ? "You need a school to teach her a style of magic." : "";
+    return has_doctore(girl) ? "" : "Only a Doctore in her arena can teach her a style of the weapons.";
+}
+
+void choose_second(sGirl& girl, EStyle chosen) {
+    auto& her = girl.m_Gladiator;
+    if (valid(chosen) == NO_STYLE) {
+        if (!learns_second(girl)) return;       // what she can do she does not forget
+        her.Second = NO_STYLE;
+        her.SecondWeeks = 0;
+        return;
+    }
+    if (chosen == her.Second || !why_not_second(girl, chosen).empty()) return;
+    settle(girl);
+    her.Second = chosen;
+    her.SecondWeeks = SECOND_WEEKS;
+}
+
+bool magic_is_free() { return magic_teacher() == ETeacher::TEACHER; }
+
+std::string second_waits(const sGirl& girl) {
+    if (!learns_second(girl)) return "";
+    if (valid(girl.m_Gladiator.NewStyle) != NO_STYLE) return "It waits until she has learned her new style.";
+    if (!data(EStyle(girl.m_Gladiator.Second)).Magic) return has_doctore(girl) ? "" : "It waits: no Doctore works in her arena.";
+    switch (magic_teacher()) {
+        case ETeacher::NOBODY: return "It waits: you have no school.";
+        case ETeacher::MAGE: return g_Game->gold().afford(MAGIC_FEE) ? "" : "It waits: you can not pay the mage of your school.";
+        default: return "";
+    }
+}
+
+std::string practise(sGirl& girl) {
+    auto& her = girl.m_Gladiator;
+    if (valid(her.NewStyle) != NO_STYLE) {
+        return practise_style(girl) ? "She has learned a new style and fights as " + with_article(style(girl)) + " now." : "";
+    }
+    if (!learns_second(girl) || her.SecondWeek == this_week() || !second_waits(girl).empty()) return "";
+    const auto second = EStyle(her.Second);
+    if (data(second).Magic && magic_teacher() == ETeacher::MAGE && girl.m_Building) girl.m_Building->m_Finance.arena_costs(MAGIC_FEE);
+    her.SecondWeek = this_week();
+    if (--her.SecondWeeks > 0) return "";
+    return "She has learned a second style. She is " + with_article(style(girl)) + " and " + with_article(second) +
+           " now and takes the better of the two into each fight.";
+}
+
+std::string magic_lesson(sGirl& girl) {
+    const auto& all = g_Game->buildings().buildings();
+    const bool arena = std::any_of(all.begin(), all.end(), [](const auto& building) { return building->type() == BuildingType::ARENA; });
+    if (!arena || !data(style(girl)).Magic) return "";
+    settle(girl);
+    std::string text;
+    auto& her = girl.m_Gladiator;
+    if (her.Experience < TRAINING_LIMIT) {
+        her.Experience = std::min(TRAINING_LIMIT, her.Experience + MAGIC_STEP);
+        text = "She trained for the ring as " + with_article(style(girl)) + ": her experience is " + std::to_string(std::lround(her.Experience)) + ".";
+    }
+    if (valid(her.NewStyle) != NO_STYLE && data(EStyle(her.NewStyle)).Magic && practise_style(girl)) {
+        text += (text.empty() ? "" : " ") + std::string("She has learned a new style and is ") + with_article(style(girl)) + " now.";
+    }
+    return text;
+}
+
+EStyle style(const sGirl& girl, const sArenaOpponent& opponent) {
+    const EStyle hers = style(girl), second = second_style(girl);
+    if (second == NO_STYLE) return hers;
+    return strength(girl, second, opponent).total() > strength(girl, hers, opponent).total() ? second : hers;
+}
+
+EStyle style_today(const sGirl& girl) {
+    const EStyle hers = valid(girl.m_Gladiator.FoughtStyle);
+    return fought(girl) && hers != NO_STYLE ? hers : style(girl);
 }
 
 const char* tactics_text(int tactics) {
@@ -315,6 +440,7 @@ sStrength strength(const sGirl& girl) { return strength(girl, style(girl)); }
 sStrength strength(const sGirl& girl, EStyle hers) {
     sStrength result;
     const sGear worn = gear(girl, hers);
+    result.Style = hers;
     result.Skills = skills(girl, hers);
     result.Experience = experience(girl);
     result.Weapon = worn.WeaponPoints;
@@ -327,11 +453,13 @@ sStrength strength(const sGirl& girl, EStyle hers) {
     return result;
 }
 
-sStrength strength(const sGirl& girl, const sArenaOpponent& opponent) {
-    sStrength result = strength(girl);
+sStrength strength(const sGirl& girl, const sArenaOpponent& opponent) { return strength(girl, style(girl, opponent), opponent); }
+
+sStrength strength(const sGirl& girl, EStyle chosen, const sArenaOpponent& opponent) {
+    sStrength result = strength(girl, chosen);
     sArenaOpponent hers;
-    hers.Style = style(girl);
-    hers.Guarded = kit::has(girl, kit::GUARD);
+    hers.Style = chosen;
+    hers.Guarded = kit::guards(girl, chosen);
     result.Advantage = advantage(hers, opponent);
     // nobody wastes a draught on a beast
     if (valid(opponent.Style) == NO_STYLE) result.Draught = 0;
@@ -395,9 +523,9 @@ sArenaOpponent draw_beast() {
 // ---------------------------------------------------------------------------------------------------------------------
 //  The fight
 // ---------------------------------------------------------------------------------------------------------------------
-double wound_chance(const sGirl& girl, bool won) {
+double wound_chance(const sGirl& girl, bool won, EStyle fights_as) {
     double chance = won ? 0.01 : 0.05;
-    if (style(girl) == IRONCLAD) chance /= 2;
+    if ((fights_as == NO_STYLE ? style(girl) : fights_as) == IRONCLAD) chance /= 2;
     if (girl.m_Gladiator.Tactics > 0) chance *= 3;
     if (girl.m_Gladiator.Tactics < 0) chance /= 3;
     if (kit::has(girl, kit::PADDING)) chance /= 2;
@@ -415,7 +543,7 @@ void learn(sGirl& girl, bool won, double lead, double part) {
 void suffer(sGirl& girl, sResult& result) {
     // what she can lose of her health; nobody dies in the arena
     constexpr int LEAST_HEALTH = 5, WOUNDED_TO = 30;
-    result.Wounded = g_Dice.randomd(1.0) < wound_chance(girl, result.Won);
+    result.Wounded = g_Dice.randomd(1.0) < wound_chance(girl, result.Won, result.Style);
     const double bruises = (result.Won ? g_Dice.closed_uniform(3, 10) : g_Dice.closed_uniform(10, 22)) * through_armor(girl) *
                            (kit::has(girl, kit::PADDING) ? 0.5 : 1.0);
     girl.health(-std::clamp(static_cast<int>(std::lround(bruises)), 0, std::max(0, girl.health() - LEAST_HEALTH)));
@@ -436,7 +564,9 @@ void suffer(sGirl& girl, sResult& result) {
 sResult fight(sGirl& girl, const sArenaOpponent& opponent, bool beast) {
     settle(girl);
     sResult result;
-    result.Hers = strength(girl, opponent).total();
+    const auto hers = strength(girl, opponent);
+    girl.m_Gladiator.FoughtStyle = result.Style = hers.Style;
+    result.Hers = hers.total();
     result.Others = strength(opponent);
     result.Chance = win_chance(girl, opponent);
     const double roll = g_Dice.randomd(1.0);
@@ -451,12 +581,15 @@ bool wounded(const sGirl& girl) { return weeks_wounded(girl) > 0; }
 
 int weeks_wounded(const sGirl& girl) { return std::max(0, girl.m_Gladiator.HealedWeek - this_week()); }
 
+bool on_stage(const sGirl& girl) { return girl.m_Gladiator.StageWeek == this_week(); }
+
 bool fought(const sGirl& girl) { return girl.m_Gladiator.Kit.WornWeek == this_week(); }
 
 bool is_fight(JOBS job) { return job == JOB_FIGHTARENAGIRLS || job == JOB_FIGHTBEASTS; }
 
 sOutlook outlook(sGirl& girl, JOBS job) {
     sOutlook result;
+    EStyle fights_as = NO_STYLE;
     if (job == JOB_FIGHTBEASTS) {
         constexpr int STEPS = 20;
         const double hers = strength(girl, sArenaOpponent{0, "", NO_STYLE}).total();
@@ -471,8 +604,9 @@ sOutlook outlook(sGirl& girl, JOBS job) {
             return result;
         }
         result.Wins = win_chance(girl, other);
+        fights_as = style(girl, other);
     }
-    result.Wound = result.Wins * wound_chance(girl, true) + (1 - result.Wins) * wound_chance(girl, false);
+    result.Wound = result.Wins * wound_chance(girl, true, fights_as) + (1 - result.Wins) * wound_chance(girl, false, fights_as);
     return result;
 }
 
@@ -485,7 +619,7 @@ double spectators(double hers, double others) { return std::pow(std::max(0.0, (h
 
 double appeal(const sGirl& girl) {
     return std::clamp(1.0 + (girl.fame() + girl.beauty() - 100) / 500.0 + girl.get_trait_modifier("work.fightarena") / 100.0,
-                      0.5, 1.4);
+                      0.5, 1.4) * (heroplay::played(girl) ? 1 + heroplay::CROWD : 1.0);
 }
 } // namespace gladiators
 
@@ -504,9 +638,17 @@ void sGladiator::save(tinyxml2::XMLElement& girl) const {
         element.SetAttribute("StyleWeeks", StyleWeeks);
         element.SetAttribute("StyleWeek", StyleWeek);
     }
+    if (Second >= 0) {
+        element.SetAttribute("Second", style_id(Second));
+        if (SecondWeeks > 0) {
+            element.SetAttribute("SecondWeeks", SecondWeeks);
+            element.SetAttribute("SecondWeek", SecondWeek);
+        }
+    }
     if (Experience >= 0) element.SetAttribute("Experience", Experience);
     if (Tactics != 0) element.SetAttribute("Tactics", Tactics);
     if (Retired) element.SetAttribute("Retired", true);
+    if (StageWeek >= 0) element.SetAttribute("StageWeek", StageWeek);
     if (HealedWeek > 0) element.SetAttribute("HealedWeek", HealedWeek);
     if (Wins > 0) element.SetAttribute("Wins", Wins);
     if (Losses > 0) element.SetAttribute("Losses", Losses);
@@ -533,9 +675,13 @@ void sGladiator::load(const tinyxml2::XMLElement& girl) {
     NewStyle = gladiators::style_from(element->Attribute("NewStyle"));
     StyleWeeks = element->IntAttribute("StyleWeeks", 0);
     StyleWeek = element->IntAttribute("StyleWeek", -1);
+    Second = gladiators::style_from(element->Attribute("Second"));
+    SecondWeeks = Second < 0 ? 0 : element->IntAttribute("SecondWeeks", 0);
+    SecondWeek = element->IntAttribute("SecondWeek", -1);
     Experience = element->DoubleAttribute("Experience", -1);
     Tactics = element->IntAttribute("Tactics", 0);
     Retired = element->BoolAttribute("Retired", false);
+    StageWeek = element->IntAttribute("StageWeek", -1);
     HealedWeek = element->IntAttribute("HealedWeek", 0);
     Wins = element->IntAttribute("Wins", 0);
     Losses = element->IntAttribute("Losses", 0);

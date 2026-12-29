@@ -307,7 +307,7 @@ TEST_CASE("Arena links: a bookmaker works in the casino, and its week pays") {
         CHECK((arena.m_Given.Bettors > 0) == (week > 0));               // those who bet last week
         CHECK(says(arena, "People who had a bet in your casino") == (week > 0));
     }
-    CHECK(links::last_week(arena).find("Guests with a bet in your casino paid it ") != std::string::npos);
+    CHECK(links::last_week(arena).find("Bettors of your casino paid it ") != std::string::npos);
 }
 
 TEST_CASE("Arena links: the book is in the save") {

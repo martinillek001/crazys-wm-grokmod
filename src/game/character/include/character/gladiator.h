@@ -67,8 +67,13 @@ struct sGladiator {
     int NewStyle = -1;          ///< the style she learns, below 0 for none
     int StyleWeeks = 0;         ///< how long she still learns it
     int StyleWeek = -1;         ///< the last week that counted
+    int Second = -1;            ///< her second style, below 0 for none
+    int SecondWeeks = 0;        ///< how long she still learns it; 0 when she can use it
+    int SecondWeek = -1;        ///< the last week that counted
+    int FoughtStyle = -1;       ///< the style of her last fight; not saved, it is for the shift she fights in
     double Experience = -1;     ///< 0..100; below 0 until she fights or trains
     int Tactics = 0;            ///< gladiators::ETactics
+    int StageWeek = -1;         ///< the week in which she plays herself in the theatre and does not fight (HeroPlay.h)
     int HealedWeek = 0;         ///< a wound keeps her out of the arena until this week
     int Wins = 0;
     int Losses = 0;

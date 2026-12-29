@@ -226,8 +226,10 @@ Open:
   rivals who make peace (`Transfers.h`, `TransfersTests.cpp`, `cScreenLeague.cpp`)
 * [x] Stage 7, the first part: the book of bets in the casino, the bet of a noble, and the wounded fighters in the clinic
   (`ArenaBets.h`, `ArenaPatients.h`, `ArenaLinksTests.cpp`)
-* [ ] Stage 7, the rest: the school (a scholarship, magic for fighters), the theatre (a play about a champion), the brothel (the
-  evening of the winner), the farm (food for fighters), your house (trophies) and what a star brings to other buildings
+* [x] Stage 7, the second part: a second style, the scholarship and the magic lessons in the school, the play about a champion in
+  the theatre (`Scholarship.h`, `HeroPlay.h`, `Gladiators.h`, `ArenaLessonsTests.cpp`)
+* [ ] Stage 7, the rest: the brothel (the evening of the winner), the farm (food for fighters), your house (trophies), the
+  dungeon (a fight for her freedom) and what a star brings to other buildings
 * [ ] Stage 8: the town and the rivals
 * [ ] A wish for a horse of her own (Eowyn, Freya, Xena, Arwen), together with the breeding of horses
 * [ ] A veteran of the arena as a bodyguard of the player and as a trainer of the gangs: neither job exists yet

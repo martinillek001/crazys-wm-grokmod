@@ -284,7 +284,8 @@ namespace league {
         std::string owner_text(const sFighter& fighter) const;     ///< "yours", "free", "a slave of an arms dealer"
         sGirl* girl(const sFighter& fighter) const;     ///< nullptr if she is only a record
         double strength(const sFighter& fighter) const; ///< against nobody in particular
-        sArenaOpponent as_opponent(const sFighter& fighter) const;
+        /// A girl of the player with two styles comes in the better one `against` this opponent, or else in her own.
+        sArenaOpponent as_opponent(const sFighter& fighter, const sArenaOpponent* against = nullptr) const;
         std::string story(const sFighter& fighter) const;
         int weeks_wounded(const sFighter& fighter) const;
         /// Those who were wounded this week and are not the player's, the best league first.
@@ -316,6 +317,8 @@ namespace league {
         void sign_up();
         /// A woman who was at the try-outs and did not get a place tries it on her own.
         void add_candidate(const sGirl& girl);
+        /// A free woman of the player's school enters the qualification (Scholarship.h).
+        sFighter& add_scholar(const sArenaOpponent& woman);
         /// She is no record any more: she has joined the player as a girl.
         void leaves(int id);
 

@@ -132,7 +132,13 @@ namespace theatre {
         int Revenue = 0;            ///< last week
         int TotalSpectators = 0;
         int TotalRevenue = 0;
+        // a heroic play (HeroPlay.h): a farce by its rules
+        std::string About;          ///< the champion of whom it tells; empty for any other play
+        std::uint64_t AboutGirl = 0;    ///< if she was the player's when the play was written
+        bool Guest = false;         ///< she plays herself in the week of the premiere
 
+        bool heroic() const { return !About.empty(); }
+        const char* kind() const { return heroic() ? "Heroic Play" : info().Name; }     ///< for the player
         const sGenre& info() const { return genre(Genre); }
         /// The role she plays (0 the lead), or -1.
         int role_of(std::uint64_t girl_id) const;
@@ -190,6 +196,7 @@ namespace theatre {
         int Seats = START_SEATS;
         int Weeks = 0;                      ///< weeks the play ran before this one
         int Review = 0;                     ///< the critic's review: the interest x (1 + REVIEW_EFFECT x review)
+        double Attraction = 0;              ///< the interest x (1 + this): a heroic play (HeroPlay.h)
         double Costumes = 0;                ///< the part of the roles in costume, 0 to 1: +10 % for all of them
     };
 

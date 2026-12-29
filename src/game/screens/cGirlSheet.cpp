@@ -299,9 +299,15 @@ namespace {
         arena.rows.push_back(experience);
 
         auto strength = g::strength(girl);
+        const auto second = g::second_style(girl);
         arena.rows.push_back(fact("Style", capitalized(g::data(style).Name), ESheetTone::NEUTRAL,
                                   "She fights with " + std::string(g::data(style).Fights) + ". Her skills for it are " +
                                   std::to_string(std::lround(strength.Skills)) + " of 100."));
+        if (second != g::NO_STYLE) {
+            arena.rows.push_back(fact("Also", capitalized(g::data(second).Name), ESheetTone::NEUTRAL,
+                                      "Her second style: " + std::string(g::data(second).Fights) + ". Her skills for it are " +
+                                      std::to_string(std::lround(g::skills(girl, second))) + " of 100. She takes the better of the two into each fight."));
+        }
         if (her.Wins + her.Losses > 0) {
             arena.rows.push_back(fact("Fights", std::to_string(her.Wins) + " won" + DOT + std::to_string(her.Losses) + " lost"));
         }
@@ -382,11 +388,17 @@ namespace {
                                       "A wound keeps her out of the arena for " + weeks(g::WOUND_WEEKS) + ". Nobody dies there."));
         }
         arena.text = "Her strength: " + strength.text() + ".";
-        const std::string why = rests ? "" : strength.Advantage > 0 ? g::reason(style, others) : g::reason(others, style);
+        if (!rests && second != g::NO_STYLE) arena.text += " She fights as " + g::with_article(strength.Style) + " this week.";
+        const std::string why = rests ? "" : strength.Advantage > 0 ? g::reason(strength.Style, others) : g::reason(others, strength.Style);
         if (!why.empty()) arena.text += "\n" + why;
         if (her.NewStyle >= 0) {
             arena.text += "\nShe learns to be " + g::with_article(g::EStyle(her.NewStyle)) + ": " + weeks(her.StyleWeeks) +
                           " more of fights or training.";
+        }
+        if (her.Second >= 0 && her.SecondWeeks > 0) {
+            const std::string waits = g::second_waits(girl);
+            arena.text += "\nShe learns to be " + g::with_article(g::EStyle(her.Second)) + ", too: " + weeks(her.SecondWeeks) + " more of fights or training." +
+                          (waits.empty() ? "" : " " + waits);
         }
         return arena;
     }

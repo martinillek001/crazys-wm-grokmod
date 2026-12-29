@@ -151,6 +151,11 @@ void sPlay::save(tinyxml2::XMLElement& el) const {
     el.SetAttribute("TotalSpectators", TotalSpectators);
     el.SetAttribute("TotalRevenue", TotalRevenue);
     if (Understudy != 0) el.SetAttribute("Understudy", Understudy);
+    if (heroic()) {
+        el.SetAttribute("About", About.c_str());
+        if (AboutGirl) el.SetAttribute("AboutGirl", AboutGirl);
+        if (Guest) el.SetAttribute("Guest", true);
+    }
     for (auto id : Cast) {
         auto* role = el.GetDocument()->NewElement("Role");
         role->SetAttribute("Girl", id);
@@ -177,6 +182,9 @@ sPlay sPlay::load(const tinyxml2::XMLElement& el) {
     play.TotalSpectators = el.IntAttribute("TotalSpectators", 0);
     play.TotalRevenue = el.IntAttribute("TotalRevenue", 0);
     el.QueryAttribute("Understudy", &play.Understudy);
+    if (const char* about = el.Attribute("About")) play.About = about;
+    el.QueryAttribute("AboutGirl", &play.AboutGirl);
+    play.Guest = el.BoolAttribute("Guest", false);
     for (auto& role : IterateChildElements(el, "Role")) {
         std::uint64_t id = 0;
         role.QueryAttribute("Girl", &id);
@@ -294,7 +302,7 @@ sShowResult evaluate_show(const sShowInput& in) {
     double hype = clamp(in.CastFame / 100.0, 0, 1);
     double sigmoid = 1.0 / (1.0 + std::exp(-5.0 * (result.Ratio - 1.0)));
     result.Interest = sigmoid * (0.8 + 0.2 * hype) * std::pow(1.0 - g.Decay, std::max(0, in.Weeks)) *
-                      (1.0 + REVIEW_EFFECT * std::max(-1, std::min(1, in.Review)));
+                      (1.0 + REVIEW_EFFECT * std::max(-1, std::min(1, in.Review))) * (1.0 + in.Attraction);
 
     double pool = g.Pool * fame_reach(in.TheatreFame) * herald_reach(in.HeraldPerformance);
     result.Demand = pool * result.Interest;

@@ -26,6 +26,7 @@
 #include "Establishment.h"
 #include "IGame.h"
 #include "Factions.h"
+#include "HeroPlay.h"
 #include "TheatrePatrons.h"
 
 using namespace theatre;
@@ -36,7 +37,7 @@ namespace {
     }
 
     std::string quoted(const sPlay& play) {
-        return "\"" + play.Title + "\" (" + play.info().Name + ")";
+        return "\"" + play.Title + "\" (" + play.kind() + ")";
     }
 
     const char* content_of(int intensity) {
@@ -146,15 +147,19 @@ void cScreenRepertoire::setup_callbacks() {
     });
     SetButtonCallback(m_ChooseBtn_id, [this]() {
         const int sel = GetSelectedItemFromList(m_OffersList_id);
-        if (sel < 0) return;
-        sTheatre& th = *theatre();
-        if (!th.choose_offer(sel)) {
-            push_message("The city hall will not grant the licence for sex on the stage now.", COLOR_WARNING);
+        if (sel < 0 || sel >= static_cast<int>(theatre()->offers().size())) return;
+        const sPlay& offer = theatre()->offers()[sel];
+        const sGirl* champion = heroplay::girl_of(offer);
+        if (!champion) {
+            choose_offer(sel, false);
             return;
         }
-        th.auto_cast(*th.next());
-        m_ShowNext = true;
-        init(false);
+        // the only question about it: she plays or she fights
+        input_choice("Should " + champion->FullName() + " play herself in the week of the premiere? Many more people come, and she becomes more famous, "
+                     "but she does not fight that week. In the week of the big tournament she fights, and plays a week later.",
+                     {"She plays herself", "An actress plays her", "Not this play"}, [this, sel](int choice) {
+            if (choice == 0 || choice == 1) choose_offer(sel, choice == 0);
+        });
     });
     SetButtonCallback(m_ShowCurrentBtn_id, [this]() { m_ShowNext = false; update_cast(); update_buttons(); });
     SetButtonCallback(m_ShowNextBtn_id, [this]() { m_ShowNext = true; update_cast(); update_buttons(); });
@@ -169,6 +174,19 @@ void cScreenRepertoire::setup_callbacks() {
     SetListBoxSelectionCallback(m_OffersList_id, [this](int) { update_offer_text(); update_buttons(); });
     SetListBoxSelectionCallback(m_CastList_id, [this](int) { update_buttons(); });
     SetListBoxSelectionCallback(m_ActressList_id, [this](int) { update_buttons(); });
+}
+
+void cScreenRepertoire::choose_offer(int index, bool guest) {
+    sTheatre& th = *theatre();
+    const bool heroic = index < static_cast<int>(th.offers().size()) && th.offers()[index].heroic();
+    if (!th.choose_offer(index, guest)) {
+        push_message(heroic ? "She wants " + std::to_string(heroplay::STORY_PRICE) + " gold for her story, and you do not have it."
+                            : std::string("The city hall will not grant the licence for sex on the stage now."), COLOR_WARNING);
+        return;
+    }
+    th.auto_cast(*th.next());
+    m_ShowNext = true;
+    init(false);
 }
 
 void cScreenRepertoire::init(bool back) {
@@ -280,7 +298,7 @@ void cScreenRepertoire::update_offers() {
         const sPlay& offer = offers[i];
         const int takings = theatre()->estimate(offer).Revenue - offer.info().Licence;
         AddToListBox(m_OffersList_id, i, std::vector<FormattedCellData>{
-                mk_text(offer.info().Name), mk_text(offer.Title), mk_num(offer.Roles),
+                mk_text(offer.kind()), mk_text(offer.Title), mk_num(offer.Roles),
                 FormattedCellData{offer.info().Intensity, content_of(offer.info().Intensity)},
                 mk_percent(offer.Difficulty), mk_percent(offer.Effects), mk_num(takings)});
     }
@@ -300,7 +318,16 @@ void cScreenRepertoire::update_offer_text() {
     const sPlay& offer = th.offers()[sel];
     const sGenre& info = offer.info();
     std::stringstream ss;
-    ss << info.Description << " " << offer.Roles << " roles.";
+    if (offer.heroic()) {
+        const sGirl* champion = heroplay::girl_of(offer);
+        ss << "The story of " << offer.About << ", who won the big tournament of the arena. " << offer.Roles << " roles. The town wants to see it: "
+           << std::lround(100 * heroplay::INTEREST) << "% more interest. ";
+        if (champion) ss << "While it is played, she becomes more famous and " << std::lround(100 * heroplay::CROWD) << "% more people come to her fights.";
+        else ss << "She is not yours, so she wants " << heroplay::STORY_PRICE << " gold for her story.";
+        ss << " You can rehearse such a play once a year.";
+    } else {
+        ss << info.Description << " " << offer.Roles << " roles.";
+    }
     if (info.ChurchTenths > 0) {
         ss << " The church minds it: " << (info.ChurchTenths % 10 ? std::to_string(info.ChurchTenths / 10) + "." +
                                            std::to_string(info.ChurchTenths % 10)

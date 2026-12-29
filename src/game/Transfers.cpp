@@ -679,6 +679,28 @@ sAnswer cTransfers::buy(int id) {
                   " now and keeps her place in the " + league::name(fighter->League) + "."};
 }
 
+std::string cTransfers::graduate(const sArenaOpponent& woman, int age, int weeks) {
+    cBuilding* arena = home();
+    if (!arena) return "";
+    auto& fighter = m_League.add_scholar(woman);
+    auto girl = make(fighter);
+    if (!girl) {
+        m_League.leaves(fighter.Id);
+        return "";
+    }
+    girl->set_stat(STAT_AGE, age);
+    set_skills(*girl, woman);
+    sGirl& her = *girl;
+    hire(fighter, std::move(girl), *arena);
+    auto& terms = fighter.Terms;
+    terms.End = this_week() + weeks;
+    // what a contract can give her stands in it
+    if (terms.Wish == HALF) her.promise_house(std::min(50, her.house()), terms.End);
+    terms.OnlyFights = terms.Wish == ONLY_FIGHTS;
+    terms.Met = fulfils(terms.Wish, fighter);
+    return arena->name();
+}
+
 std::string cTransfers::why_not_scout(const sFighter& fighter) const {
     if (m_League.owner(fighter) == EOwner::PLAYER || knows(fighter)) return "You know what she wants.";
     if (!g_Game->gold().afford(static_cast<double>(SCOUT))) return "A scout costs " + gold_text(SCOUT) + ".";
