@@ -172,6 +172,11 @@ namespace {
     };
 }
 
+std::string short_wish(int wish) {
+    static const char* names[NUM_WISHES] = {"", "Half", "Glory", "Good arms", "A teacher", "Safety", "Only fights", "Faith", "A strong owner", "Revenge", "A school", "A friend"};
+    return names[std::clamp<int>(wish, NO_WISH, NUM_WISHES - 1)];
+}
+
 int wish_from(const char* id) { return find_id(WISHES, NUM_WISHES, id); }
 
 int dislike_from(const char* id) { return find_id(DISLIKES, NUM_DISLIKES, id); }
@@ -470,8 +475,7 @@ std::string cTransfers::text(const sFighter& fighter) const {
         ss << "\nFor " << gold_text(signing(fighter)) << " she signs a contract for " << weeks_text(CONTRACT_WEEKS) << ". The chance that she does is "
            << known_chance(fighter, promise) << " %" << (promise.Half || promise.OnlyFights ? " with your word." : ".");
     } else if (owner == EOwner::TOWN) {
-        ss << "\nHer owner asks " << gold_text(price(fighter)) << " for her" <<
-              (fighter.League == league::QUALIFICATION ? ", her market price." : ", as a fighter of the " + std::string(league::name(fighter.League)) + ".");
+        ss << "\nHer owner asks " << gold_text(price(fighter)) << " for her, as a fighter of the " << league::name(fighter.League) << ".";
     }
     return ss.str();
 }
@@ -693,7 +697,10 @@ std::string cTransfers::why_no_contract(const sFighter& fighter) const {
     if (!girl) return "She is not yours.";
     if (girl->is_slave()) return "She is a slave and needs no contract.";
     if (bound(*girl)) return "She stays with you without a contract.";
-    if (fighter.Terms.End) return "She has a contract. It goes on by itself, if she wants to stay and you have the gold.";
+    if (fighter.Terms.End) {
+        return fighter.Terms.Came ? "She has a contract. It goes on by itself, if she wants to stay and you have the gold."
+                                  : "She has a contract, and no rival can lure her away until it ends.";
+    }
     if (!g_Game->gold().afford(static_cast<double>(again(fighter)))) return "A contract with her costs " + gold_text(again(fighter)) + ".";
     return "";
 }
@@ -775,11 +782,18 @@ void cTransfers::sold(const sGirl& girl) {
     if (!girl.IsUnique() && !girl.is_dead()) becomes_record(*fighter, girl, league::an_owner(number_of(fighter->Name, 3)));
 }
 
+void cTransfers::parted(sGirl& girl) {
+    auto* fighter = m_League.get(girl);
+    if (!fighter || girl.IsUnique() || girl.is_dead()) return;
+    kit::take_off(girl);
+    becomes_record(*fighter, girl, "");
+}
+
 std::string cTransfers::freed(sGirl& girl) {
     auto* fighter = m_League.get(girl);
     if (!fighter || m_League.owner(*fighter) != EOwner::PLAYER) return "";
     fighter->Terms.AskedWeek = -1;
-    if (!fighter->Terms.Came || bound(girl) || !girl.m_Building) return "";
+    if (!fighter->Terms.Came || bound(girl) || !girl.m_Building || g_Game->family().leaving(girl)) return "";
     auto& terms = fighter->Terms;
     terms.End = this_week() + CONTRACT_WEEKS;
     terms.Unmet = 0;
@@ -811,8 +825,7 @@ void cTransfers::becomes_record(sFighter& fighter, const sGirl& girl, const std:
 
 void cTransfers::go(sFighter& fighter, sGirl& girl) {
     if (!girl.m_Building) return;
-    kit::take_off(girl);
-    becomes_record(fighter, girl, "");
+    parted(girl);
     fighter.Terms.RefusedWeek = this_week();
     girl.m_Building->remove_girl(&girl);
 }
@@ -825,12 +838,20 @@ void cTransfers::contract_week(sFighter& fighter, sGirl& girl, int week) {
         terms.Came = false;
         return;
     }
+    const int left = terms.End - week - 1;
+    if (!terms.Came) {
+        // a woman of his own does not leave because of it, only a rival can try it again
+        if (left > 0) return;
+        terms.End = 0;
+        m_League.tell("The contract of " + fighter.Name + " is over. She stays with you, but a rival can make her an offer now.");
+        return;
+    }
     const bool word = !terms.OnlyFights || only_fights(girl);
     const bool happy = fulfils(terms.Wish, fighter) && word;
     if (happy) {
         terms.Met = true;
         terms.Unmet = 0;
-    } else if (terms.Came && (terms.Met || !word)) {
+    } else if (terms.Met || !word) {
         ++terms.Unmet;
         const std::string what = word ? wish_text(terms.Wish, fighter) : wish_text(ONLY_FIGHTS, fighter);
         if (terms.Unmet > GRACE_WEEKS && girl.m_Building) {
@@ -844,27 +865,23 @@ void cTransfers::contract_week(sFighter& fighter, sGirl& girl, int week) {
                           weeks_text(GRACE_WEEKS) + " if it stays like this.");
         }
     }
-    const int left = terms.End - week - 1;
     const int gold = again(fighter);
-    const bool stays = happy || !terms.Came;
     const bool pays = Keeps && g_Game->gold().afford(static_cast<double>(gold));
     if (left == NOTICE_WEEKS) {
         m_League.tell("The contract of " + fighter.Name + " ends in " + weeks_text(NOTICE_WEEKS) + ". " +
-                      (!stays ? "She will leave, because you do not give her what she wants: " + wish_text(terms.Wish, fighter) + "."
+                      (!happy ? "She will leave, because you do not give her what she wants: " + wish_text(terms.Wish, fighter) + "."
                        : Keeps ? "She signs the next one by herself if you have " + gold_text(gold) + " for her then."
-                               : "She will " + std::string(terms.Came ? "leave" : "stay without one") + ", because you do not want to go on with the contracts."));
+                               : "She will leave, because you do not want to go on with the contracts."));
     }
     if (left > 0) return;
-    if (stays && pays) {
+    if (happy && pays) {
         g_Game->gold().misc_debit(static_cast<double>(gold));
         terms.End = week + 1 + CONTRACT_WEEKS;
         if (girl.house_promised()) girl.promise_house(girl.house(), terms.End);
         m_League.tell(fighter.Name + " has signed again for " + weeks_text(CONTRACT_WEEKS) + " and got " + gold_text(gold) + ".");
-    } else if (terms.Came && girl.m_Building) {
+    } else if (girl.m_Building) {
         m_League.tell("The contract of " + fighter.Name + " is over, and she has left you.");
         go(fighter, girl);
-    } else {
-        terms.End = 0;
     }
 }
 
@@ -906,7 +923,7 @@ int cTransfers::league_percent(const sGirl& girl) const {
 
 int cTransfers::least_worth(const sGirl& girl) const {
     const auto* fighter = m_League.find(girl);
-    return fighter ? WORTH[fighter->League] : 0;
+    return fighter && fighter->League < league::QUALIFICATION ? WORTH[fighter->League] : 0;
 }
 
 int cTransfers::court_points(const sGirl& girl) const {
@@ -919,22 +936,16 @@ int cTransfers::court_points(const sGirl& girl) const {
 std::string cTransfers::court_text(const sGirl& girl) const {
     const auto* fighter = m_League.find(girl);
     if (!fighter) return "";
-    std::string text = std::string(" She fights in the ") + league::name(fighter->League);
-    if (const int percent = PRICE_PERCENT[fighter->League]; percent > 100) {
-        text += percent == 150 ? ", and that makes her half as much again as dear" : percent == 200 ? ", and that makes her twice as dear"
-                                                                                       : ", and that makes her " + std::to_string(percent / 100) + " times as dear";
-    }
-    text += ". She wants " + wish_text(fighter->Terms.Wish, *fighter) +
-            (fulfils(fighter->Terms.Wish, *fighter) ? ", and she has it with you." : ", and she does not have it with you.");
-    if (knows(*fighter) && !stands(*fighter)) text += " She can not stand " + dislike_text(*fighter) + ", and that speaks against you.";
-    return text;
+    const int points = court_points(girl);
+    return std::string(" As a fighter of the ") + league::name(fighter->League) + " she " +
+           (points > 0 ? "likes you" : points < 0 ? "does not like you" : "does not care about you") + ": the League tells why.";
 }
 
 void cTransfers::lure_week(int week) {
     auto& rivals = g_Game->rivals();
     const auto wants_more = [&](const sFighter& fighter) {
         const auto* girl = m_League.owner(fighter) == EOwner::PLAYER ? m_League.girl(fighter) : nullptr;
-        return girl && girl->m_Building && !girl->is_slave() && !bound(*girl) && !fighter.Terms.End;
+        return girl && girl->m_Building && !girl->is_slave() && !bound(*girl) && !g_Game->family().leaving(*girl) && !fighter.Terms.End;
     };
     if (m_Lured) {
         auto* fighter = m_League.get(m_Lured);

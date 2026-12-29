@@ -329,6 +329,19 @@ namespace {
                 arena.rows.push_back(fact("Rival", rival->Name, ESheetTone::NEUTRAL, "The crowd pays a quarter more to see the two fight. An announcer "
                                           "brings them together every fourth week."));
             }
+            if (const auto& terms = place->Terms; league.owner(*place) == league::EOwner::PLAYER && terms.Wish) {
+                const auto& transfers = league.transfers();
+                const bool has = transfers.fulfils(terms.Wish, *place);
+                arena.rows.push_back(fact("Wants", transfers::short_wish(terms.Wish) + (has ? ": has it" : ": does not have it"), has ? ESheetTone::GOOD : ESheetTone::NEUTRAL,
+                                          capitalized(transfers.wish_text(terms.Wish, *place)) + (girl.is_slave()
+                                          ? ". A slave out of the league who has it obeys more and is happier each week."
+                                          : ". A free fighter of the silver or the gold league who does not have it and has no contract can be lured away by a rival.")));
+                if (terms.End) {
+                    const int left = std::max(1, terms.End - static_cast<int>(g_Game->get_weeks_played()));
+                    arena.rows.push_back(fact("Contract", std::to_string(left) + (left == 1 ? " week left" : " weeks left"), left <= transfers::NOTICE_WEEKS ? ESheetTone::WARNING : ESheetTone::NEUTRAL,
+                                              "No rival can lure her away until it ends. The League screen says what the next one costs."));
+                }
+            }
             if (const int pay = league.patron_pay(*place)) {
                 const auto& patron = *patrons::cPatrons::patron(place->Patron);
                 const std::string who = patron.Female ? "She" : "He";

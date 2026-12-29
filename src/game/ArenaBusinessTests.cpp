@@ -52,6 +52,7 @@ extern cRng g_Dice;
 namespace {
     using arena::EClass;
     using gladiators::EStyle;
+    using test_game::sheet;
     using test_game::sNames;
     using sBusinessUi = test_game::sScreens;
 
@@ -100,17 +101,6 @@ namespace {
     bool says_news(const std::string& text) {
         const auto& news = the_league().news();
         return std::any_of(news.begin(), news.end(), [&](const std::string& line) { return line.find(text) != std::string::npos; });
-    }
-
-    /// What her sheet says about a line of the arena.
-    std::string sheet(sGirl& girl, const std::string& label) {
-        for (const auto& page : build_girl_sheet(girl).pages) {
-            for (const auto& section : page.sections) {
-                if (section.title != "Arena") continue;
-                for (const auto& row : section.rows) if (row.label == label) return row.value;
-            }
-        }
-        return "";
     }
 
     bool valid(JOBS job, const sGirl& girl, bool night) { return g_Game->job_manager().get_job(job)->IsJobValid(girl, night).IsValid; }

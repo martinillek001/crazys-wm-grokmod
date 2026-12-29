@@ -25,6 +25,7 @@
 #include "Factions.h"
 #include "Household.h"
 #include "IGame.h"
+#include "League.h"
 #include "Prison.h"
 #include "Residence.h"
 #include "buildings/cBuilding.h"
@@ -382,6 +383,7 @@ std::string why_no_release(const sGirl& girl) {
 bool cFamily::release(sGirl& girl, bool ask_her_to_stay) {
     if (!why_no_release(girl).empty()) return true;
     const bool stays = ask_her_to_stay && (girl.pclove() >= STAYS_FROM_LOVE || is_your_daughter(girl));
+    if (!stays) m_Leaving.push_back(girl.GetID());      // so a fighter of the arena signs no contract now
     cGirls::FreeGirls({&girl}, false);
     if (!ask_her_to_stay) {
         g_Game->gold().misc_debit(FAREWELL_GOLD);
@@ -400,7 +402,6 @@ bool cFamily::release(sGirl& girl, bool ask_her_to_stay) {
     if (!stays) {
         if (is_favourite(girl)) m_Favourite = 0;
         girl.FullJobReset(JOB_RESTING);
-        m_Leaving.push_back(girl.GetID());
     }
     return stays;
 }
@@ -414,6 +415,7 @@ void cFamily::move_out() {
         sGirl* girl = in_a_building(id);
         if (!girl) continue;
         g_Game->push_message(girl->FullName() + " has left you.", COLOR_NEUTRAL);
+        g_Game->league().transfers().parted(*girl);
         g_Game->girl_pool().GiveGirl(girl->m_Building->remove_girl(girl));
     }
     m_Leaving.clear();

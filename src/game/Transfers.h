@@ -75,8 +75,8 @@ namespace transfers {
     // ----- slaves
     constexpr int PRICE_PERCENT[] = {300, 200, 150, 100};   ///< of the market price, by the league
     /// The market looks at everything that a girl can, and most fighters can nothing but fight. So nobody takes a fighter of
-    /// a league for a girl who costs less than this.
-    constexpr int WORTH[] = {5700, 2500, 2300, 0};
+    /// a league for a girl who costs less than this: times PRICE_PERCENT it is what she earns in about ten weeks.
+    constexpr int WORTH[] = {6500, 4000, 3200, 2000};
     constexpr int RESALE_PERCENT = 90;          ///< of that when the player sells: nobody lives on buying and selling
     constexpr int SALE_WEEKS = 13;              ///< that she has fought for the player, and between two such sales
 
@@ -123,6 +123,7 @@ namespace transfers {
     /// The girl whom the player saw in the ring: her name, her style and what she can.
     std::shared_ptr<sGirl> come_alive(const sArenaOpponent& opponent);
 
+    std::string short_wish(int wish);           ///< "Half", "A teacher"
     int wish_from(const char* id);              ///< "half"; NO_WISH for an unknown one
     int dislike_from(const char* id);
 
@@ -182,6 +183,8 @@ namespace transfers {
         std::vector<int> sale_prices(const std::vector<sGirl*>& girls) const;
         /// Before the player's slave goes to her buyer: she goes on fighting for somebody of the town.
         void sold(const sGirl& girl);
+        /// Before a free girl leaves the player for good: a fighter goes on in the league on her own account.
+        void parted(sGirl& girl);
         /// The player set her free: she stays with a contract, or she goes. Returns the sentence about it, or nothing.
         std::string freed(sGirl& girl);
         /// Contracts go on by themselves and a rival is outbid, as long as there is gold for it.
@@ -189,9 +192,9 @@ namespace transfers {
 
         // ----- the girls of the rivals
         int league_percent(const sGirl& girl) const;            ///< of her price, by her league; 100 if she has none
-        int least_worth(const sGirl& girl) const;               ///< WORTH of her league; 0 if she has none
+        int least_worth(const sGirl& girl) const;               ///< WORTH of her league; 0 for none and in the qualification
         int court_points(const sGirl& girl) const;              ///< what her wishes add to a courtship
-        std::string court_text(const sGirl& girl) const;        ///< the sentences about both; empty for no fighter
+        std::string court_text(const sGirl& girl) const;        ///< the sentence about them; empty for no fighter
 
         // ----- the week
         void week(int week);

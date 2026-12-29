@@ -3923,6 +3923,7 @@ void cGirls::FireGirls(const std::vector<sGirl*>& targets) {
         }
         assert(girl->m_Building);
         kit::take_off(*girl);       // the arena keeps its weapons
+        g_Game->league().transfers().parted(*girl);
         g_Game->girl_pool().GiveGirl(girl->m_Building->remove_girl(girl));
     }
     ss << ".";

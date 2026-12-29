@@ -1,4 +1,66 @@
 # After Velvet Crown 1.5 alpha
+## The arena: gladiators who change their owner
+The sixth step of the new arena. Every woman of the league wants something, and you can hire, buy or lose her. The buttons for
+it are in the League screen. Nothing of it needs a click every week.
+* **Wishes.** Each of the 24 stars has a main wish, a second one and something she can not stand, and every other woman has a
+  main wish. A star in the tables marks a free woman who finds with you what she wants most. The rest you learn from a scout
+  for 50 gold, or when she meets one of your fighters.
+
+  | She wants | You have it if |
+  |---|---|
+  | half of what she earns | your free girls keep half, or you promise it to her |
+  | glory | one of yours is in the gold league |
+  | good arms | the armory orders excellent work, or has a piece for her style |
+  | a teacher | a Doctore with an experience of 80 works for you |
+  | safety | nobody of yours was wounded in the last four weeks, or you own a clinic |
+  | only fights | you promise it, and she does no other work |
+  | faith | the church likes you |
+  | a strong owner | your district fears you |
+  | revenge | you are at war with the rival she hates, or he is an enemy |
+  | a school | a teacher works in your school |
+  | a friend | a certain woman lives with you |
+
+* **A free woman** signs for 26 weeks and gets 15,000 gold in the gold league, 6,500 in the silver one, 3,500 in the bronze one
+  and 1,500 in the qualification. The screen shows the chance. If she says no, it costs nothing, but she does not talk to you
+  for eight weeks. She brings her place, her experience and her weapon.
+* **The contract** goes on by itself for half of that, as long as she has what she wants. If she loses it, she waits four weeks
+  and leaves. One switch turns the renewals off.
+* **A slave of the town** costs her market price, times 1.5 in the bronze league, 2 in the silver one and 3 in the gold one. A
+  fighter costs at least 19,500, 8,000, 4,800 and 2,000 gold.
+* **Your own slave** sells for the same multiple, less a tenth of the least price: one in 13 weeks, and only after she has fought
+  for you for 13 weeks. A slave who has what she wants obeys more and is happier, and one who wins the big tournament asks for
+  her freedom.
+* **Rivals** can lure away a free fighter of the silver or the gold league who does not have what she wants. They try it once in
+  13 weeks at the most. You keep her with her wish, or with a contract for half the gold, which you can leave to the switch.
+  Their own fighters cost more by the same rule, and their wishes count when you court them.
+* **Peace** between two rivals of the arena: a feast for 300 gold makes them friends, and the other one comes to you more easily.
+* The three best women of the year are not to be had, and one woman out of the leagues can come in four weeks.
+* A fighter who leaves you, is fired or is sold goes on in the league, and so does a star whom everybody has lost.
+* The sheet of a girl shows what she wants, whether she has it, and how long her contract runs.
+
+### Measured
+Gold a week over two years, 24 games each, after what the women cost. The player has four fighters of his own with skills of 60:
+
+| | Gold a week |
+|---|---|
+| Nobody new | 2,420 |
+| One free woman of the gold league | 2,797 |
+| One slave of the gold league | 4,168 |
+| The same, sold and bought again every 13 weeks | 4,401, the same within what chance does |
+| Eight slaves of the silver league, never sold | 7,660 |
+| The same, sold when the multiple counts | 7,477 |
+
+* A slave of the gold league comes back in about eleven weeks. Buying and selling without fights loses 1,000 to 2,400 gold a week.
+* Who has eight free fighters and gives none of them what she wants gets an offer about every 35 weeks. With the switch on that
+  leaves 2,074 gold a week, with it off 1,270, because 2.5 women go in two years.
+* No kind of player is without a chance. The best chance of a beginner is 55 percent in each league, of a good player 67 to 82, of
+  a feared one 58 to 65 and of a cruel one 31 to 46. With one offer after the other a woman comes after one to four weeks. The
+  cruel player waits up to 22 weeks for one of the gold league.
+
+### Repaired
+* A girl without a surname had a space at the end of her name.
+* The message about three or more slaves you sold never said "and" before the last one.
+
 ## The arena: a business with a class, a crowd and stories
 The fifth step of the new arena. It grows in three classes, its crowd has a taste, and your fighters have rivals, patrons
 and an end of their career. Nothing of it needs a click every week.

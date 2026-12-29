@@ -49,6 +49,7 @@
 #include "character/cPlayer.h"
 #include "character/sGirl.h"
 #include "screens/cScreenLeague.h"
+#include "screens/cScreenRivalGirls.h"
 #include "traits/ids.h"
 #include "widgets/cListBox.h"
 
@@ -57,6 +58,7 @@ extern cRng g_Dice;
 namespace {
     using league::EOwner;
     using league::sFighter;
+    using test_game::sheet;
 
     league::cLeague& the_league() { return g_Game->league(); }
     transfers::cTransfers& market() { return g_Game->league().transfers(); }
@@ -403,6 +405,10 @@ TEST_CASE("Transfers: a free woman signs for half a year, keeps her place and br
     CHECK(kit::grade(girl, kit::WEAPON, gladiators::BERSERKER) == kit::EXCELLENT);
     CHECK(market().contracted(girl));
 
+    // her sheet tells it, too
+    CHECK(sheet(girl, "Wants").find(": has it") != std::string::npos);
+    CHECK(sheet(girl, "Contract") == "26 weeks left");
+
     // Ivy is her rival from the first day
     REQUIRE(the_league().rival(her));
     CHECK(the_league().rival(her)->Name == "Ivy Valentine");
@@ -714,11 +720,12 @@ TEST_CASE("Transfers: a fighter of a rival costs more, and her wish counts when 
     girl.house(60);
     wants(id, "gear");
     const int without = g_Game->rivals().court_asks(*game.rival, girl);
-    CHECK(g_Game->rivals().court_text(*game.rival, girl).find("she does not have it with you") != std::string::npos);
+    CHECK(g_Game->rivals().court_text(*game.rival, girl).find("does not care about you") != std::string::npos);
     g_Game->armory().Wishes.Grade = kit::EXCELLENT;
     const int with = g_Game->rivals().court_asks(*game.rival, girl);
     CHECK(market().court_points(girl) == transfers::COURT_WISH);
     CHECK(with < without);
+    CHECK(g_Game->rivals().court_text(*game.rival, girl).find("she likes you") != std::string::npos);
 }
 
 TEST_CASE("Transfers: a rival lures a free fighter away who does not have what she wants") {
@@ -757,6 +764,49 @@ TEST_CASE("Transfers: a rival lures a free fighter away who does not have what s
             CHECK((her.Terms.End > 0) == (way == "gold"));
         }
     }
+}
+
+TEST_CASE("Transfers: the contract of a woman of the player's own costs him once, and she stays when it ends") {
+    sTransferGame game;
+    auto runa = fighter(75, "Runa", 60);
+    game.arena->add_girl(runa);
+    refresh(*runa);
+    the_league().sign_up();
+    const int id = the_league().find(*runa)->Id;
+    wants(id, "gear");
+    CHECK(sheet(*runa, "Wants") == "Good arms: does not have it");
+    CHECK(sheet(*runa, "Contract").empty());
+    rewrite(id, [](tinyxml2::XMLElement& node) { node.SetAttribute("ContractEnd", week_now() + 2); });
+    CHECK(sheet(*runa, "Contract") == "2 weeks left");
+    refresh(*runa, JOB_RESTING);
+    g_Game->NextWeek();
+    CHECK(market().contracted(*runa));
+    CHECK(sheet(*runa, "Contract") == "1 week left");
+    refresh(*runa, JOB_RESTING);
+    g_Game->NextWeek();
+    CHECK(says_news("The contract of Runa Hale is over. She stays with you"));
+    CHECK_FALSE(says_news("has signed again"));
+    CHECK_FALSE(market().contracted(*runa));
+    CHECK(the_league().owner(*the_league().find(id)) == EOwner::PLAYER);
+    CHECK(runa->m_Building == game.arena);
+}
+
+TEST_CASE("Transfers: a free fighter whom the player fires goes on in the league on her own account") {
+    sTransferGame game;
+    auto runa = fighter(75, "Runa", 60);
+    game.arena->add_girl(runa);
+    refresh(*runa);
+    the_league().sign_up();
+    const int id = the_league().find(*runa)->Id;
+    rewrite(id, [](tinyxml2::XMLElement& node) { node.SetAttribute("League", league::SILVER); });
+    cGirls::FireGirls({runa.get()});
+    CHECK(game.arena->num_girls() == 0);
+    const auto* her = the_league().find(id);
+    REQUIRE(her);
+    CHECK(her->Name == "Runa Hale");
+    CHECK(her->League == league::SILVER);
+    CHECK(the_league().owner(*her) == EOwner::FREE);
+    CHECK(her->Skills == doctest::Approx(gladiators::skills(*runa, gladiators::style(*runa))));
 }
 
 TEST_CASE("Transfers: two rivals make peace, and the other one comes more easily") {
@@ -924,5 +974,31 @@ TEST_CASE("Transfers: the screen of the league shows what a woman wants and make
         CHECK(ui.text("WomanTxt").find("belongs to the house of") != std::string::npos);
         ui.check_texts(buttons);
         ui.save("transfers_rival");
+        // the texts of his house fit, too: free or a slave, in the gold league
+        cRival* house = nullptr;
+        int place = -1;
+        for (auto& rival : g_Game->rivals().GetRivals()) {
+            for (int i = 0; i < static_cast<int>(rival->m_Girls.num()); ++i) {
+                if (rival->m_Girls.get_girl(i)->GetID() != foreign->Girl) continue;
+                house = &*rival;
+                place = i;
+            }
+        }
+        REQUIRE(house);
+        rewrite(foreign->Id, [](tinyxml2::XMLElement& node) { node.SetAttribute("League", league::GOLD); });
+        cScreenRivalGirls::show(house->m_Lot);
+        auto girls = std::make_shared<cScreenRivalGirls>();
+        ui.open(girls, building);
+        auto& woman = *house->m_Girls.get_girl(place);
+        house->m_InTrouble = true;                              // so it sells her, though its house is not half full
+        for (const bool slave : {false, true}) {
+            CAPTURE(slave);
+            if (woman.is_slave() != slave) slave ? woman.set_status(STATUS_SLAVE) : woman.remove_status(STATUS_SLAVE);
+            girls->init(false);
+            girls->selection_change(place);
+            CHECK(ui.text("DealText").find("gold league") != std::string::npos);
+            ui.check_texts({"DealText"});
+            ui.save(slave ? "transfers_rival_slave" : "transfers_rival_free");
+        }
     }
 }

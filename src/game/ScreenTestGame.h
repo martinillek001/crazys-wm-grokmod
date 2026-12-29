@@ -34,6 +34,7 @@
 #include "interface/cTheme.h"
 #include "interface/cWindowManager.h"
 #include "screens/cGameWindow.h"
+#include "screens/cGirlSheet.h"
 #include "screens/cHud.h"
 #include "widgets/cTextItem.h"
 
@@ -51,6 +52,17 @@ namespace test_game {
         }
         const cNameList girls = g_GirlNameList, boys = g_BoysNameList, surnames = g_SurnameList;
     };
+
+    /// What her sheet says about a line of the arena.
+    inline std::string sheet(sGirl& girl, const std::string& label) {
+        for (const auto& page : build_girl_sheet(girl).pages) {
+            for (const auto& section : page.sections) {
+                if (section.title != "Arena") continue;
+                for (const auto& row : section.rows) if (row.label == label) return row.value;
+            }
+        }
+        return "";
+    }
 
     /// With WM_UI_SHOTS=<folder> save() writes pictures of the screens there.
     struct sScreens {
