@@ -24,6 +24,9 @@
     <Event Name="town:works" Script="TownEvents.lua" Function="Works" />
     <Event Name="town:guest" Script="TownEvents.lua" Function="Guest" />
     <Event Name="town:preacher" Script="TownEvents.lua" Function="Preacher" />
+    <!-- Stage 8 of the arena: a preacher in front of it, and a duel at the ball of a countess (see ArenaEvents.h). -->
+    <Event Name="town:sermon" Script="ArenaEvents.lua" Function="Ask" />
+    <Event Name="town:duel" Script="ArenaEvents.lua" Function="Ask" />
     <!-- A woman asks for work at a house where the girls are happy and live well (see Applicants.h). -->
     <Event Name="applicant" Script="Applicant.lua" Function="Ask" />
     <!-- Stage 2 of the changes to the player's house: a guest who waited in the house talks to the player: a woman who

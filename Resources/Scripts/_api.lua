@@ -132,6 +132,19 @@ function wm.WinnersParadeOption(index) end
 ---@param choice number
 ---@return string
 function wm.WinnersParadeAnswer(choice) end
+--- Stage 8 of the arena: the question of the town event around the arena (the sermon or the duel), or "" if there is none.
+---@return string
+function wm.ArenaEventText() end
+--- Stage 8 of the arena: how many answers there are, and the words of each (from 0).
+---@return number
+function wm.ArenaEventOptions() end
+---@param index number
+---@return string
+function wm.ArenaEventOption(index) end
+--- Stage 8 of the arena: the answer chosen (from 0). Returns what happens.
+---@param choice number
+---@return string
+function wm.ArenaEventAnswer(choice) end
 --- Stage 7 of the arena: the question about the next prisoner who has won her freedom, or "" if there is none.
 ---@return string
 function wm.FreedomFightText() end
