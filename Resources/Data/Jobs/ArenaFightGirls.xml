@@ -23,11 +23,8 @@
         <Mod>work.fightarena</Mod>
     </Performance>
 
-    <Gains XP="15" Skill="3">
-        <Skill Name="Combat" Weight="2"/>
-        <Skill Name="Magic" Weight="2"/>
-        <Stat Name="Constitution" Weight="1"/>
-        <Stat Name="Agility" Weight="1"/>
+    <!-- a fight teaches her what her style needs, see ArenaFight::shift_practice -->
+    <Gains XP="15" Skill="0">
 
         <GainTrait Trait="Tough">
             <TraitChangeAmount Value="80" Chance="50">
@@ -61,6 +58,15 @@
             <Text>${name} has been fighting other girls for so long, she is ready to be an Assassin.</Text>
         </GainTrait>
 
+        <!-- for the mages, as the traits of the fighters above and below -->
+        <GainTrait Trait="Strong Magic">
+            <TraitChangeAmount Value="60" Chance="50">
+                <TraitChangeCondition What="Magic" Lower="65" Upper="85" />
+                <TraitChangeCondition What="JobPerformance" Lower="100" Upper="200" />
+            </TraitChangeAmount>
+            <Text>In all these fights ${name} has learned to call on a Strong Magic.</Text>
+        </GainTrait>
+
         <GainTrait Trait="Aggressive" Event="2">
             <TraitChangeAmount Value="20" Chance="25">
                 <TraitChangeCondition What="Spirit" Value="50"/>
@@ -84,7 +90,7 @@
         </GainTrait>
 
         <GainTrait Trait="Fleet of Foot">
-            <TraitChangeAmount Value="60" Chance="50">
+            <TraitChangeAmount Value="30" Chance="50">
                 <TraitChangeCondition What="JobPerformance" Lower="100" Upper="200" />
             </TraitChangeAmount>
             <Text>Having to evade so many attacks, ${name} has gotten quite fast.</Text>

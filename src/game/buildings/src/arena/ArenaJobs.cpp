@@ -59,6 +59,9 @@ public:
 protected:
     /// The healer of the arena does not let the wounded in.
     bool CheckCanWork(cGirlShift& shift) const override;
+    /// A fight teaches her what her style needs: combat or magic quickly, the stats slowly. A night without a fight
+    /// teaches nothing.
+    std::vector<sPractice> shift_practice(cGirlShift& shift) const override;
     /// Who met whom, and what the fight costs her. `strength` is hers before the fight.
     void tell_fight(cGirlShift& shift, const gladiators::sStrength& strength, const gladiators::sResult& result,
                     const sArenaOpponent& opponent, const std::string& whose) const;
@@ -210,6 +213,12 @@ bool ArenaFight::CheckCanWork(cGirlShift& shift) const {
         return false;
     }
     return true;
+}
+
+std::vector<sPractice> ArenaFight::shift_practice(cGirlShift& shift) const {
+    if (!gladiators::fought(shift.girl())) return {};
+    const auto& style = gladiators::data(gladiators::style(shift.girl()));
+    return {{style.Magic ? SKILL_MAGIC : SKILL_COMBAT, true}, {style.First}, {style.Second}, {STAT_CONSTITUTION}};
 }
 
 void ArenaFight::tell_fight(cGirlShift& shift, const gladiators::sStrength& strength, const gladiators::sResult& result,

@@ -190,6 +190,8 @@ namespace gladiators {
     void suffer(sGirl& girl, sResult& result);
     bool wounded(const sGirl& girl);
     int weeks_wounded(const sGirl& girl);
+    /// Whether she has fought this week.
+    bool fought(const sGirl& girl);
     /// The chance of a wound, 0..1.
     double wound_chance(const sGirl& girl, bool won);
 

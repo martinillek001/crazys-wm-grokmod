@@ -32,6 +32,40 @@ in the league) shows who has what, what there is for her and what it costs.
   "simple" now and add 2 points instead of 4, and so does the armor that the workshop makes for the whole arena. An excellent
   or masterly weapon of her own adds one point less than before, and such armor one more.
 
+### Repairs on the way
+* **The fights taught warriors faster than mages.** Every fight gave points at random to combat, magic, constitution and
+  agility, whatever her style, so a swordswoman learned what she needed and a mage did not. In two years a stable of
+  warriors earned 30 percent more than one of mages. A fight now teaches her what her style needs, combat or magic quickly
+  and up to 90, her stats slowly, and a night without a fight teaches nothing. A mage may win Strong Magic in the arena, as
+  a warrior may become a Brawler or Strong, and Fleet of Foot comes half as often. The difference is about 7 percent now.
+* "You fire Vala, and Kara, Mira." had the "and" in the wrong place.
+
+### Measured
+Gold a girl earns the arena in a week of the second year, after all costs, with 16 fighters. Each line is an average of 50
+games and is right to about 12 either way. What a line adds is against the first one, and what the kit itself costs is not
+in it:
+
+| | Skills of 60 | Skills of 80 |
+|---|---|---|
+| Decent weapon and armor | 357 | 534 |
+| No kit | -96 | -110 |
+| Excellent | +30 | +20 |
+| Masterly | +39 | +44 |
+| The accessory of her style | +23 | +24 |
+| A grip or a focus | +31 | +6 |
+| The talisman | +52 | +35 |
+| Padding | +19 | +8 |
+| Padding, and she fights all out | +38 | +22 |
+
+* The talisman does the most and costs the most: 10 gold a week from the workshop with a rare raw material, 35 in the town.
+  The others cost 3 to 5 from the workshop and 12 to 15 in the town. It is the best for most fighters while you have rare raw
+  materials for it, and a masterpiece needs them, too. Without them the accessory of her style or the grip does more for its
+  price, and padding for a girl who fights all out.
+* With fewer fighters each of them earns more, and so does her kit, because the crowd pays the best four fights in full.
+* 16 warriors with an excellent kit earn 412 and 582 each, 16 mages 386 and 546.
+* Four girls with a decent kit and the new way of learning earn 630, 842 and 1,139 each with skills of 45, 60 and 80. Before the
+  new arena it was 691, 829 and 1,104.
+
 ## The arena: the league, the qualification and the big tournament
 The third step of the new arena. Whoever has the job of a fighter takes part by herself. You choose nobody's opponent and
 sign nobody up.

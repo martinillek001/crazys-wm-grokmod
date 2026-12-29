@@ -547,7 +547,7 @@ void cArmory::week_end() {
     };
     visit_girls([&](sGirl& girl) {
         auto& hers = girl.m_Gladiator.Kit;
-        const bool fought = hers.WornWeek == this_week();
+        const bool fought = gladiators::fought(girl);
         if (hers.DrinkWeek == this_week() && !fought) {
             // she did not need it
             hers.DrinkWeek = -1;

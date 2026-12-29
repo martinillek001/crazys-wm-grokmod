@@ -447,6 +447,8 @@ bool wounded(const sGirl& girl) { return weeks_wounded(girl) > 0; }
 
 int weeks_wounded(const sGirl& girl) { return std::max(0, girl.m_Gladiator.HealedWeek - this_week()); }
 
+bool fought(const sGirl& girl) { return girl.m_Gladiator.Kit.WornWeek == this_week(); }
+
 bool is_fight(JOBS job) { return job == JOB_FIGHTARENAGIRLS || job == JOB_FIGHTBEASTS; }
 
 sOutlook outlook(sGirl& girl, JOBS job) {

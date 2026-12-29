@@ -517,6 +517,38 @@ TEST_CASE("Arena: weeks of fights without a draw, a death or a wrong sum") {
     for (auto& girl : girls) CHECK(experience(*girl) > 5);
 }
 
+TEST_CASE("Arena: a fight teaches a warrior and a mage the same, each what her style needs") {
+    g_Dice.seed(22);
+    test_game::sHeadlessGame game;
+    auto& arena = new_arena();
+    std::map<EStyle, std::shared_ptr<sGirl>> girls;
+    for (const EStyle style : {SWORD, IRONCLAD, FIRE, ICE}) {
+        girls[style] = fighter(50);
+        girls[style]->SetName(data(style).Id, "", "Hale");
+        girls[style]->m_Gladiator.Style = style;
+        arena.add_girl(girls[style]);
+    }
+    for (int week = 0; week < 40; ++week) {
+        for (auto& [style, girl] : girls) refresh(*girl, JOB_FIGHTARENAGIRLS);
+        g_Game->NextWeek();
+    }
+    for (auto& [style, girl] : girls) {
+        CAPTURE(data(style).Id);
+        const SKILLS main = data(style).Magic ? SKILL_MAGIC : SKILL_COMBAT, other = data(style).Magic ? SKILL_COMBAT : SKILL_MAGIC;
+        CHECK(girl->get_base_skill(main) >= 68);
+        CHECK(girl->get_base_skill(main) <= 86);
+        CHECK(girl->get_base_skill(other) <= 52);
+        CHECK(girl->get_base_stat(data(style).First) >= 50);
+    }
+    // nobody learns from a night without a fight
+    auto& wounded = *girls[SWORD];
+    refresh(wounded, JOB_FIGHTARENAGIRLS);
+    wounded.m_Gladiator.HealedWeek = static_cast<int>(g_Game->get_weeks_played()) + 3;
+    const int combat = wounded.get_base_skill(SKILL_COMBAT);
+    g_Game->NextWeek();
+    CHECK(wounded.get_base_skill(SKILL_COMBAT) == combat);
+}
+
 TEST_CASE("Arena: a fighter in a bad state is sent home") {
     test_game::sHeadlessGame game;
     auto& arena = new_arena();
