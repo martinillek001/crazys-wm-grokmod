@@ -41,7 +41,13 @@ private:
         int equipped = 0;       // How many of those are equipped
     };
 
-    using item_map_t = std::map<const sInventoryItem*, ItemData>;
+    /// By their names. By their places in memory, a girl who sorts through her things, or the shop that clears its shelves,
+    /// would come out differently each time, also with the same dice.
+    struct by_name {
+        bool operator()(const sInventoryItem* a, const sInventoryItem* b) const;
+    };
+
+    using item_map_t = std::map<const sInventoryItem*, ItemData, by_name>;
     using item_map_iter = typename item_map_t::iterator;
     using item_map_citer = typename item_map_t::const_iterator;
 public:

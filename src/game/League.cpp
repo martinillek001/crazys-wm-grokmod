@@ -374,8 +374,8 @@ void cLeague::add_candidate(const sGirl& girl) {
     fighter.Style = gladiators::style(girl);
     fighter.Skills = gladiators::skills(girl, gladiators::EStyle(fighter.Style));
     fighter.Experience = gladiators::experience(girl);
-    fighter.Gear = chance_of(girl.GetID(), m_NextId, 5) * 5;
-    if (girl.is_slave()) fighter.Owner = OWNERS[girl.GetID() % OWNERS.size()];
+    fighter.Gear = chance_of(gladiators::lot(girl), m_NextId, 5) * 5;
+    if (girl.is_slave()) fighter.Owner = OWNERS[gladiators::lot(girl) % OWNERS.size()];
     add(std::move(fighter), QUALIFICATION);
 }
 
@@ -524,6 +524,7 @@ sFighter* cLeague::choose(const sGirl& girl, const sFighter* her, const Present&
     const sFighter* best = nullptr;
     const sFighter* best_own = nullptr;
     double cost = 0, cost_own = 0;
+    const auto lot = gladiators::lot(girl);
     for (const auto& [id, other] : m_Fighters) {
         if (other.League != league || &other == her || other.FoughtWeek == m_Week || reserved.count(id) || busy.count(id)) continue;
         if (!healthy(other)) continue;
@@ -532,7 +533,7 @@ sFighter* cLeague::choose(const sGirl& girl, const sFighter* her, const Present&
         const bool own = person.Owner == EOwner::PLAYER;
         if (own && (!her || person.Girl == &girl || !(present ? present(*person.Girl) : planned(*person.Girl)))) continue;
         const bool met = her && std::count(her->Met.begin(), her->Met.end(), id) > 0;
-        const double costs = std::abs(other.score() - score) + (met ? 1000 : 0) + chance_of(girl.GetID(), id, m_Week);
+        const double costs = std::abs(other.score() - score) + (met ? 1000 : 0) + chance_of(lot, id, m_Week);
         if (own ? !best_own || costs < cost_own : !best || costs < cost) {
             (own ? best_own : best) = &other;
             (own ? cost_own : cost) = costs;

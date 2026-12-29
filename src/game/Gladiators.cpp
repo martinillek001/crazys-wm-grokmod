@@ -176,13 +176,19 @@ double skills(const sGirl& girl, EStyle style) {
            SECOND * girl.get_attribute_bare(s.Second) + CONSTITUTION * girl.get_attribute_bare(STAT_CONSTITUTION);
 }
 
+std::uint64_t lot(const sGirl& girl) {
+    std::uint64_t number = 14695981039346656037ull;     // FNV-1a
+    for (const unsigned char letter : girl.FullName()) number = (number ^ letter) * 1099511628211ull;
+    return number ^ number >> 32;
+}
+
 EStyle suggested(const sGirl& girl) {
     int best = 0;
     for (int i = 1; i < NUM_STYLES; ++i) {
         if (skills(girl, EStyle(i)) > skills(girl, EStyle(best)) + 1e-9) best = i;
     }
     // these two ask for the same
-    if (best == IRONCLAD && girl.GetID() % 2) best = BERSERKER;
+    if (best == IRONCLAD && lot(girl) % 2) best = BERSERKER;
     return EStyle(best);
 }
 

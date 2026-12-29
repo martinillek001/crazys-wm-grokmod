@@ -21,12 +21,20 @@
 #include "cInventory.h"
 #include "IGame.h"
 #include <algorithm>
+#include <functional>
 #include <tinyxml2.h>
 #include "xml/util.h"
 #include "xml/getattr.h"
 #include "character/ICharacter.h"
 #include "traits/ITraitsCollection.h"
 
+
+bool Inventory::by_name::operator()(const sInventoryItem* a, const sInventoryItem* b) const {
+    if (a == b || !a || !b) return !a && b;
+    if (const int order = a->m_Name.compare(b->m_Name)) return order < 0;
+    // an item whose effect varies is several items with one name
+    return a->m_Number != b->m_Number ? a->m_Number < b->m_Number : std::less<const sInventoryItem*>()(a, b);
+}
 
 int Inventory::add_item(const sInventoryItem *item, int count) {
     // don't insert anything when adding zero elements.

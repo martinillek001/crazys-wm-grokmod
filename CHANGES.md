@@ -28,8 +28,14 @@ sign nobody up.
 * **Old games**: the league begins with the next week, and your fighters start in the qualification.
 
 ### Repairs on the way
-* A girl could be called Henry, Maxim or John: the list of girls' names had 360 names of men in it. They are gone, and 8,145
-  names are left. Names for both, such as Robin or Sydney, stay. Girls you have already met keep their names.
+* A girl could be called Henry, Maxim or John: the list of girls' names had 360 names of men in it, and 18 words that are not
+  names, such as Hyundai or Ashamed. They are gone, and 8,127 names are left. Names for both, such as Robin or Sydney, stay.
+  Girls you have already met keep their names.
+* A man of a gang, or you in a new game, could be called Patricia or Mary: 56 names of women are gone from the list of men's
+  names, and 2,224 are left.
+* The same dice give the same game again. The shop and the things of the girls were gone through in the order of their places
+  in the memory of the computer, so two games with the same dice went apart after some weeks. You do not notice it when you
+  play, but the tests and the measurements do.
 
 ### Measured
 Gold a girl earns the arena in a week, after all costs; 4 girls with a decent weapon and armor, games of two years in which nobody

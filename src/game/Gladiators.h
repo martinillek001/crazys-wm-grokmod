@@ -17,6 +17,7 @@
 #define WM_GLADIATORS_H
 
 #include <array>
+#include <cstdint>
 #include <string>
 #include <vector>
 #include "Constants.h"
@@ -66,6 +67,9 @@ namespace gladiators {
     // ---------------------------------------------------------------------------------------------------------------
     constexpr int LEARN_WEEKS = 4;
     double skills(const sGirl& girl, EStyle style);     ///< 0..100
+    /// A number of her own for what is hers by chance and never changes, from her name. Her ID would not do: it counts the
+    /// girls of the games played before this one, too.
+    std::uint64_t lot(const sGirl& girl);
     EStyle suggested(const sGirl& girl);                ///< the style that suits her best
     EStyle style(const sGirl& girl);                    ///< the one she has, or the suggested one
     /// The player chooses. Before her first fight she just takes the style, later she learns it for LEARN_WEEKS weeks of

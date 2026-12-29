@@ -351,6 +351,13 @@ TEST_CASE("Gladiators: the player chooses her style, and a fighter learns a new 
     girl->set_stat(STAT_STRENGTH, 90);
     girl->set_stat(STAT_SPIRIT, 80);
     CHECK((suggested(*girl) == IRONCLAD || suggested(*girl) == BERSERKER));
+    // it is her name that decides between the two, not how many girls there were before her
+    for (int i = 0; i < 2; ++i) {
+        auto twin = fighter(50);
+        twin->set_stat(STAT_STRENGTH, 90);
+        twin->set_stat(STAT_SPIRIT, 80);
+        CHECK(suggested(*twin) == suggested(*girl));
+    }
     girl->set_skill_direct(SKILL_MAGIC, 90);
     CHECK(data(suggested(*girl)).Magic);
 

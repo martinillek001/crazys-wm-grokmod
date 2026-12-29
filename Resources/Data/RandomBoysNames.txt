@@ -1,4 +1,4 @@
-2281 total names. These random boys names come from many different world cultures.
+2224 total names. These random boys names come from many different world cultures.
 Aadam
 Aapeli
 Aaron
@@ -61,7 +61,6 @@ Alfredo
 Ali
 Allan
 Allen
-Ally
 Almond
 Alonso
 Alonzo
@@ -104,7 +103,6 @@ Antoine
 Anton
 Antone
 Antonello
-Antonia
 Antonio
 Antony
 Antwan
@@ -115,7 +113,6 @@ Archibaldo
 Archie
 Arden
 Ardito
-Arica
 Ariel
 Aristarkh
 Arlen
@@ -138,7 +135,6 @@ Artur
 Arturo
 Asa
 Asghar
-Ashley
 Asselin
 Attilio
 Atwal
@@ -196,7 +192,6 @@ Beer
 Bekhterev
 Belgum
 Bell
-Bella
 Bellone
 Ben
 Benedict
@@ -219,10 +214,8 @@ Bert
 Bertram
 Betances
 Bethune
-Betti
 Bhandari
 Bill
-Billie
 Billy
 Birkeland
 Blaine
@@ -231,7 +224,6 @@ Blake
 Blanco
 Bo
 Bob
-Bobbie
 Bobby
 Bogdan
 Bogomil
@@ -327,12 +319,10 @@ Carlsen
 Carlson
 Carlton
 Carmelo
-Carmen
 Carmi
 Carmine
 Carnall
 Carneiro
-Carol
 Carrol
 Carroll
 Carson
@@ -397,7 +387,6 @@ Clay
 Clayton
 Clement
 Clemente
-Cleo
 Cletus
 Cleveland
 Cliff
@@ -419,7 +408,6 @@ Colton
 Columbus
 Commins
 Connell
-Connie
 Conrad
 Constantino
 Contini
@@ -432,7 +420,6 @@ Cornell
 Corpus
 Cortez
 Cory
-Courtney
 Cox
 Coy
 Craig
@@ -499,7 +486,6 @@ Dean
 Deandre
 Deangelo
 Decimo
-Dee
 Del
 Delbert
 Delmar
@@ -616,7 +602,6 @@ Efren
 Egide
 Egner
 Ehrenbaum
-Eilis
 Einbjorn
 Ekkehard
 Elbaz
@@ -667,7 +652,6 @@ Erich
 Erick
 Erico
 Erik
-Erin
 Erksun
 Ernest
 Ernesto
@@ -736,7 +720,6 @@ Floyd
 Forest
 Forrest
 Foster
-Frances
 Francesco
 Francis
 Francisco
@@ -767,7 +750,6 @@ Furtado
 Gabe
 Gabriel
 Gaetano
-Gail
 Gaither
 Gale
 Galen
@@ -784,7 +766,6 @@ Gary
 Gaston
 Gautam
 Gavin
-Gayle
 Gaylord
 Genaro
 Gene
@@ -804,14 +785,12 @@ Gert
 Gervaso
 Ghaazi
 Ghani
-Ghazal
 Ghosh
 Gianluca
 Gibbs
 Gil
 Gilbert
 Gilberto
-Ginessa
 Gino
 Giosuele
 Giovanni
@@ -831,7 +810,6 @@ Gonzalez
 Gonzalo
 Gordon
 Goricki
-Gracia
 Grady
 Graetz
 Graham
@@ -852,7 +830,6 @@ Grosskopf
 Grossman
 Grover
 Grzegorz
-Guadalupe
 Guddor
 Gudmundson
 Guerrero
@@ -998,7 +975,6 @@ Irwin
 Isaac
 Isaiah
 Isaias
-Isha
 Isiah
 Isidro
 Ismael
@@ -1031,7 +1007,6 @@ Jame
 Jamel
 James
 Jamey
-Jami
 Jamie
 Jamison
 Jan
@@ -1078,22 +1053,16 @@ Jerrold
 Jerry
 Jess
 Jesse
-Jessie
 Jesus
-Jewel
-Jewell
 Jewett
 Jim
 Jimmie
 Jimmy
 Jin
 Joachim
-Joan
 Joaquin
 Job
-Jocelyn
 Jochen
-Jody
 Joe
 Joel
 Joesph
@@ -1146,7 +1115,6 @@ Justin
 Justo
 Kaapro
 Kadish
-Kae
 Kaleel
 Kaleva
 Kamali
@@ -1159,7 +1127,6 @@ Karatay
 Kareem
 Karl
 Kasey
-Kata
 Kaymak
 Kazi
 Kazimir
@@ -1236,7 +1203,6 @@ Kyle
 Kyu
 Kyung
 La
-Lacy
 Ladislao
 Laham
 Lais
@@ -1254,14 +1220,12 @@ Larry
 Latchman
 Latham
 Laudano
-Lauren
 Laurence
 Laurent
 Laurenz
 Laurin
 Lavan
 Lavern
-Laverne
 Lawerence
 Lawrence
 Lazaro
@@ -1287,7 +1251,6 @@ Leopold
 Leopoldo
 Leroy
 Les
-Lesley
 Leslie
 Lester
 Levesque
@@ -1296,8 +1259,6 @@ Lewis
 Lijan
 Lima
 Lincoln
-Lindsay
-Lindsey
 Lindstrom
 Lino
 Linwood
@@ -1337,7 +1298,6 @@ Luigi
 Luis
 Luke
 Lukomski
-Lupe
 Luther
 Lutz
 Luu
@@ -1345,7 +1305,6 @@ Luxemburg
 Lyle
 Lyman
 Lyndon
-Lynn
 Lynwood
 Mac
 Macedo
@@ -1382,10 +1341,8 @@ Marco
 Marcos
 Marcus
 Margarito
-Maria
 Marian
 Mariano
-Marie
 Mario
 Marion
 Mark
@@ -1399,7 +1356,6 @@ Martin
 Martinez
 Marty
 Marvin
-Mary
 Masciantonio
 Masing
 Mason
@@ -1431,11 +1387,9 @@ Mel
 Melara
 Melo
 Melvin
-Mena
 Menard
 Mendenhall
 Menezes
-Mercedes
 Merle
 Merlin
 Merrill
@@ -1567,7 +1521,6 @@ Norman
 Normand
 Norris
 Novak
-Numbers
 Octavio
 Oddkjell
 Odell
@@ -1623,7 +1576,6 @@ Pasha
 Pasquale
 Passos
 Pat
-Patricia
 Patricio
 Patrick
 Patrido
@@ -1821,7 +1773,6 @@ Rothstein
 Roy
 Royal
 Royce
-Roza
 Rozenkwit
 Ru
 Ruben
@@ -1847,7 +1798,6 @@ Saajid
 Saalim
 Saavedra
 Saban
-Sada
 Saeed
 Saetern
 Saglam
@@ -1865,7 +1815,6 @@ Salvador
 Salvatore
 Sam
 Samantaka
-Samara
 Sammie
 Sammy
 Samual
@@ -1931,7 +1880,6 @@ Sheldon
 Shelton
 Sherman
 Sherwood
-Shirley
 Shlomo
 Shmelev
 Shmerkin
@@ -1977,8 +1925,6 @@ Soto
 Spencer
 Spiegel
 Srinivas
-Stacey
-Stacy
 Stan
 Stanford
 Stangl
@@ -2091,7 +2037,6 @@ Toro
 Torres
 Torun
 Tory
-Tracey
 Tracy
 Travis
 Trent
@@ -2163,7 +2108,6 @@ Virgil
 Virgilio
 Vitalievich
 Vito
-Vivian
 Vladislavovich
 Vomlel
 Von
@@ -2206,7 +2150,6 @@ Wesley
 Weston
 Wheat
 White
-Whitney
 Wiedenfeld
 Wilber
 Wilbert

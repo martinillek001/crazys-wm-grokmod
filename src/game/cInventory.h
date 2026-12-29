@@ -180,6 +180,7 @@ struct sInventoryItem
      *    if 1 then this item doesn't run out if stocked in shop inventory
      */
     bool m_Infinite;
+    int m_Number = 0;       ///< its place in the order of loading; tells items of the same name apart
     /*
      *    the number of effects this item has
      */
