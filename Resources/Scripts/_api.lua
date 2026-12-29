@@ -119,6 +119,19 @@ function wm.WinnersEveningOption(index) end
 ---@param choice number
 ---@return string
 function wm.WinnersEveningAnswer(choice) end
+--- Stage 8 of the arena: through which district the winner of the big tournament goes, or "" if she is not the player's.
+---@return string
+function wm.WinnersParadeText() end
+--- Stage 8 of the arena: how many districts there are, and what each of them gets (from 0).
+---@return number
+function wm.WinnersParadeOptions() end
+---@param index number
+---@return string
+function wm.WinnersParadeOption(index) end
+--- Stage 8 of the arena: the district chosen (from 0). Returns what happens.
+---@param choice number
+---@return string
+function wm.WinnersParadeAnswer(choice) end
 --- Stage 7 of the arena: the question about the next prisoner who has won her freedom, or "" if there is none.
 ---@return string
 function wm.FreedomFightText() end

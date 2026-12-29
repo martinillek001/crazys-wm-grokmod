@@ -180,6 +180,21 @@ std::string cRivalManager::buy_girl(cRival& rival, sGirl& girl, cBuilding& targe
            std::to_string(poaching::SALE_PAUSE_WEEKS) + " weeks.";
 }
 
+void cRivalManager::win_girl(cRival& rival, sGirl& girl, cBuilding& target)
+{
+    // it has lost her fairly and does not want her back
+    if (auto won = lose_to_player(rival, girl, false)) place_with_player(std::move(won), target);
+}
+
+void cRivalManager::lose_girl(cRival& rival, sGirl& girl)
+{
+    auto lost = take_from_player(girl);
+    if (!lost) return;
+    lost->end_house_promise();
+    lost->house(poaching::RIVAL_HOUSE_PERCENT);
+    give_girl(rival, std::move(lost));
+}
+
 // --- the player courts a free girl (the study of 25 December) ---
 
 namespace {

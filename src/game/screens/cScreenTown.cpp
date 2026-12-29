@@ -35,6 +35,7 @@
 #include "Meeting.h"
 #include "Moneylender.h"
 #include "buildings/cDungeon.h"
+#include <algorithm>
 #include <sstream>
 #include "cGirls.h"
 #include "character/sGirl.h"
@@ -42,6 +43,7 @@
 #include "cGold.h"
 #include "cRival.h"
 #include "Fear.h"
+#include "Parade.h"
 #include "Church.h"
 #include "Takeover.h"
 #include "RivalGirls.h"
@@ -121,7 +123,7 @@ namespace {
         ACT_WAR, ACT_BUYOUT, ACT_GUARD_BRIBE, ACT_STOP_GUARD_BRIBE, ACT_EXTORT_HERE,
         ACT_BUY_BEAST, ACT_BUY_BEASTS,
         ACT_RANSOM, ACT_ACCEPT_TRUCE, ACT_GIFT, ACT_TRIBUTARY, ACT_ALLIANCE, ACT_RIVAL_GIRLS,
-        ACT_SEND_RECRUITER, ACT_CALL_RECRUITER
+        ACT_SEND_RECRUITER, ACT_CALL_RECRUITER, ACT_HOUSE_BET
     };
 
     /// Stage 2c: the slaves the moneylender takes against the debt (the ones who live in a building), dearest first.
@@ -501,6 +503,11 @@ namespace {
                 }
                 break;
         }
+        // stage 8 of the arena: a bet on a fight between two of their women
+        const std::string bet = houses::text(rival);
+        if (!bet.empty()) info.description = "Your bet: " + bet + " " + info.description;
+        // a click tells him why it does not bet now
+        if (houses::possible() && !for_sale) add_action(ACT_HOUSE_BET, "Bet on a fight", bet);
         // stage 5b: all its girls, on a screen of their own
         if (rival.num_girls() > 0) {
             const std::size_t i = info.actions.size();
@@ -612,6 +619,10 @@ namespace {
         add_fact("Guests for you", std::to_string(districts::guests_limit(district)) + " a shift");
         const std::string guests = guest_text(district);
         if (!guests.empty()) add_fact("Brothel guests", guests);
+        // stage 8 of the arena: the winner of the big tournament went through it
+        if (const int weeks = parade::weeks_left(district)) {
+            add_fact("Parade, " + std::to_string(weeks) + (weeks == 1 ? " week" : " weeks"), "+" + std::to_string(parade::GUESTS) + "% guests", GAIN);
+        }
 
         info.actions.push_back(action(ACT_EXTORT_HERE, target ? "Your gangs extort here" : "Extort here", "Enter",
                                       SDLK_1, !target));
@@ -646,6 +657,39 @@ sTownLotInfo cScreenTown::lot_info(const sTownLot& lot) const
         }
     }
     return info;
+}
+
+void cScreenTown::choose_bet_fighter(const std::string& lot)
+{
+    const cRival* rival = g_Game->rivals().rival_on(lot);
+    if (!rival) return;
+    auto pairs = houses::pairs(*rival);
+    pairs.erase(std::remove_if(pairs.begin(), pairs.end(), [](const auto& pair) { return !pair.Taken; }), pairs.end());
+    if (pairs.size() > houses::FIGHTERS) pairs.resize(houses::FIGHTERS);
+    std::vector<std::string> options;
+    for (const auto& pair : pairs) options.push_back(houses::text(pair));
+    options.emplace_back("No bet");
+    input_choice(houses::question(*rival), options, [this, lot, pairs](int choice) {
+        if (choice >= 0 && choice < static_cast<int>(pairs.size())) choose_bet_stake(lot, pairs[choice]);
+    });
+}
+
+void cScreenTown::choose_bet_stake(const std::string& lot, const houses::sPair& pair)
+{
+    const cRival* rival = g_Game->rivals().rival_on(lot);
+    if (!rival) return;
+    const auto stakes = houses::stakes(*rival, pair);
+    std::vector<std::string> options;
+    for (const auto& stake : stakes) options.push_back(stake.Text);
+    options.emplace_back("No bet");
+    const std::string nothing = stakes.empty() ? "\n\nYou two have nothing to bet that is worth about the same, or not enough gold." : "";
+    input_choice(houses::question(*rival, pair) + nothing, options, [this, lot, pair, stakes](int choice) {
+        cRival* rival = g_Game->rivals().rival_on(lot);
+        if (!rival || choice < 0 || choice >= static_cast<int>(stakes.size())) return;
+        const std::string result = houses::make(*rival, pair, stakes[choice]);
+        if (!result.empty()) push_notice(result, COLOR_POSITIVE);
+        m_Map->Refresh();
+    });
 }
 
 std::vector<sTownKeyEntry> cScreenTown::district_key() const
@@ -1101,6 +1145,11 @@ void cScreenTown::on_lot_action(const sTownLot& lot, int act)
             m_Map->Refresh();
             return;
         }
+        case ACT_HOUSE_BET:
+            if (!rival) return;
+            if (const std::string why_not = houses::why_not(*rival); !why_not.empty()) push_notice(why_not, COLOR_NEUTRAL);
+            else choose_bet_fighter(rival->m_Lot);
+            return;
         case ACT_GIFT:
             if (!rival || !g_Game->rivals().why_not_gift(*rival).empty()) {
                 m_Map->Refresh();

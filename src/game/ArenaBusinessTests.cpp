@@ -409,7 +409,7 @@ TEST_CASE("Business: two women who have beaten each other are rivals") {
     CHECK(gladiators::opponent(*runa).Name == name);
     g_Game->NextWeek();
     CHECK(says(runa->GetEvents(), "The two are old rivals"));
-    CHECK(says(runa->GetEvents(), "The two are rivals, and that brought a quarter more."));
+    CHECK(says(runa->GetEvents(), "Everybody wanted to see just these two, and that brought a quarter more."));
     her = the_league().find(*runa);
     REQUIRE(her->Past.count(other));
     CHECK(her->Past.at(other).Wins + her->Past.at(other).Losses == 3);

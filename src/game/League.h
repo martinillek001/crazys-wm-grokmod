@@ -25,6 +25,7 @@
 #include <vector>
 #include "Gladiators.h"
 #include "Transfers.h"
+#include "Parade.h"
 #include "cRng.h"
 
 class cBuilding;
@@ -175,6 +176,7 @@ namespace league {
         int League = QUALIFICATION;
         bool First = false;                             ///< her first one in the league
         bool Rivals = false;                            ///< the two are rivals
+        std::string House;                              ///< the rival who has a bet with the player on it (HouseBets.h)
         std::string Standing;                           ///< "She has 8 points in the bronze league."
     };
 
@@ -339,6 +341,8 @@ namespace league {
         int blessings() const { return m_Blessings; }
         bool use_blessing();                            ///< a wound heals at once
         void thank(int organiser, sGirl& champion);
+        /// How the player's winner of the tournament goes through the town (Parade.h).
+        parade::sParade& parade() { return m_Parade; }
 
         /// For the tests and the measurements: the league starts with these dice.
         void seed(unsigned value) { m_Dice.seed(value); }
@@ -365,6 +369,7 @@ namespace league {
         // the round
         bool valid(const sGirl& girl, const sFighter* her, const Present& present) const;
         sFighter* choose(const sGirl& girl, const sFighter* her, const Present& present) const;
+        sFighter* bet_against(const sGirl& girl);       ///< the one she meets because of a bet of the houses
         sFighter* opponent_of(sGirl& girl, const sFighter* her, const Present& present);
         void record(sFighter& fighter, bool won, int others_points, int other);
         /// What she takes from a fight, if she is not the player's.
@@ -409,6 +414,7 @@ namespace league {
         std::vector<sWager> m_Wagers;
         bool m_PlayedOut = false;                       ///< this week, until week_end()
         int m_LicenceDiscount = 0;
+        parade::sParade m_Parade;
         int m_Blessings = 0;
         std::vector<sLegend> m_Legends;                 ///< the champions and the ended careers by time, then the streaks
         transfers::cTransfers m_Transfers;

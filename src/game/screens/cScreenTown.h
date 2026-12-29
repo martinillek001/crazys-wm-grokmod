@@ -23,6 +23,7 @@
 #include <memory>
 #include "ScreenBase.h"
 #include "cTownMap.h"
+#include "HouseBets.h"
 
 struct static_brothel_data;
 class cBuilding;
@@ -86,6 +87,9 @@ private:
     void give_building();
     /// The recruiter at the city gate, one of the player's free girls.
     void send_recruiter();
+    /// Stage 8 of the arena: the two questions of a bet of the houses with the rival on this lot (HouseBets.h).
+    void choose_bet_fighter(const std::string& lot);
+    void choose_bet_stake(const std::string& lot, const houses::sPair& pair);
     void on_lot_action(const sTownLot& lot, int action);
     /// The card of a building, a rival's brothel or a place of the town (lot_info adds its district).
     sTownLotInfo building_info(const sTownLot& lot) const;

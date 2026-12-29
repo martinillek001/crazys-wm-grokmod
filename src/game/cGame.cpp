@@ -48,6 +48,8 @@
 #include "Audience.h"
 #include "Family.h"
 #include "Household.h"
+#include "HouseBets.h"
+#include "Parade.h"
 #include "Feasts.h"
 #include "Residence.h"
 #include "sConfig.h"
@@ -657,6 +659,8 @@ void cGame::NextWeek()
     family().week_end();
 
     g_LogFile.info("turn", "Rivals");
+    // the houses that had a bet on a fight of the arena pay it
+    houses::week();
     rivals().check_rivals();
 
     g_LogFile.info("turn", "Prison");
@@ -667,6 +671,7 @@ void cGame::NextWeek()
     g_LogFile.info("turn", "League");
     league().week_end();
     bets::noble_comes();
+    parade::ask();
     evening::ask();
     // the best fighters meet their admirers
     admirers::week();
