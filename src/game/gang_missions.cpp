@@ -18,6 +18,7 @@
  */
 
 #include "gang_missions.h"
+#include "ArenaKit.h"
 
 #include <sstream>
 #include <vector>
@@ -1213,6 +1214,13 @@ bool cMissionCatacombs::execute_mission(sGang& gang, std::stringstream& ss)
             }
         }
         ss << "\n";
+
+        // the raw material of a masterpiece (ArenaKit.h)
+        constexpr int RARE_MATERIAL = 15;
+        if (g_Dice.percent(RARE_MATERIAL)) {
+            g_Game->armory().add_rare(1);
+            ss << "They also found a lump of star metal, enough for one masterpiece for a fighter of the arena.\n";
+        }
 
         // get items
         if (totalitems > 0)

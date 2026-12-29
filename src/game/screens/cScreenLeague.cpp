@@ -273,7 +273,7 @@ void cScreenLeague::update_woman() {
                 ss << "\nShe meets " << other.Name << ", " << gladiators::with_article(gladiators::EStyle(other.Style))
                    << " of strength " << std::lround(gladiators::strength(other)) << ". The match of the styles is "
                    << gladiators::advantage_text(hers.Advantage) << ". She has "
-                   << gladiators::percent_text(gladiators::win_chance(hers.total() - gladiators::strength(other))) << " to win.";
+                   << gladiators::percent_text(gladiators::win_chance(girl, other)) << " to win.";
             }
         }
     }

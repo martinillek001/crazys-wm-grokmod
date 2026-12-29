@@ -121,6 +121,7 @@ void LoadInterface(const cConfig& cfg)
     load_window_easy<screens::cPlayerOfficeScreenBase>(false);
     load_window_easy<screens::cRepertoireScreenBase>(false);
     load_window_easy<screens::cLeagueScreenBase>(false);
+    load_window_easy<screens::cKitScreenBase>(false);
     load_window_easy<screens::cInfoTraitsScreenBase>(false);
     load_window_easy<screens::cInGameMenuBase>(true);
     load_window<cScreenGameConfig>("GameSetup", false, false);

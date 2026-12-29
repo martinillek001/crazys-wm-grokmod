@@ -218,8 +218,10 @@ Open:
 * [x] The same dice give the same game (`Inventory::by_name`, `gladiators::lot`)
 * [ ] An item whose effect varies (Underground Plastic Surgery, Lobotomy, MDMA) is several items with one name. A save keeps
   the name only: after loading, all of them are the first one, and of two kinds in one inventory only one is left
-* [ ] The later stages: items of the workshop, with a raw material for masterpieces as the prize of the merchants; the arena
-  as a business; gladiators who change their owner; the other buildings; the town and the rivals
+* [x] Stage 4, the kit of the fighters from the workshop and the farm, with a raw material for masterpieces as the prize of the
+  merchants (`ArenaKit.h`, `ArenaKitTests.cpp`, `cScreenKit.cpp`)
+* [ ] The later stages: the arena as a business; gladiators who change their owner; the other buildings; the town and the
+  rivals
 * [x] A unique girl whom you meet and do not hire stays in the game (`Meeting.h`, `MeetingTests.cpp`)
 * [ ] Work out the chariot races and the breeding of horses in the same detail as the gladiators: stables, drivers and
   horses with names, rules, items and links to the farm and the workshop. They are built after the farm or together with it

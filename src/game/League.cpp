@@ -21,6 +21,7 @@
 #include <set>
 #include <sstream>
 #include <tinyxml2.h>
+#include "ArenaKit.h"
 #include "CLog.h"
 #include "cGirls.h"
 #include "cInventory.h"
@@ -174,7 +175,7 @@ const char* organiser_name(int organiser) {
 const char* organiser_thanks(int organiser) {
     static const char* thanks[] = {
         "the favour of the city hall and a quarter off the next licence of a brothel",
-        "a weapon or armor of the best quality for the winner",
+        "rare raw materials for two masterpieces",
         "the favour of the nobility, and a noble patron may come sooner",
         "the favour of the church and a blessing: the next wound of a fighter heals at once"};
     return thanks[std::clamp<int>(organiser, CITY_HALL, CHURCH)];
@@ -259,6 +260,8 @@ sArenaOpponent cLeague::as_opponent(const sFighter& fighter) const {
         result.Experience = hers.Experience;
         result.Gear = static_cast<int>(std::lround(hers.total() - hers.Skills * hers.used()));
         result.Free = person.Girl->is_free();
+        result.Guarded = kit::has(*person.Girl, kit::GUARD);
+        result.SecondBreath = kit::has(*person.Girl, kit::TALISMAN);
     } else {
         result.Style = fighter.Style;
         result.Skills = fighter.Skills;
@@ -586,6 +589,11 @@ bool cLeague::draw(sGirl& girl) {
     return true;
 }
 
+bool cLeague::in_cup(const sGirl& girl) const {
+    const auto* her = find(girl);
+    return her && std::count(m_Cup.Field.begin(), m_Cup.Field.end(), her->Id) > 0;
+}
+
 void cLeague::record(sFighter& fighter, bool won, int others_points, int other) {
     if (won) fighter.Points += WIN_POINTS;
     fighter.Opposition += others_points;
@@ -614,10 +622,10 @@ void cLeague::after_fight(sFighter& fighter, bool won, double lead) {
     }
 }
 
-/// Two who are not the player's. `lead` is how much stronger the first one is. Returns whether she wins.
-bool cLeague::bout(sFighter& a, sFighter& b, double lead) {
+/// `lead` is how much stronger the first one is, and `chance` her chance to win. Returns whether she wins.
+bool cLeague::bout(sFighter& a, sFighter& b, double lead, double chance) {
     const sLeagueDice dice(m_Dice, m_Rolling);
-    const bool won = g_Dice.randomd(1.0) < gladiators::win_chance(lead);
+    const bool won = g_Dice.randomd(1.0) < chance;
     after_fight(a, won, -lead);
     after_fight(b, !won, lead);
     return won;
@@ -686,7 +694,8 @@ std::optional<sBout> cLeague::fight(sGirl& girl, const Present& present) {
         result.Won = !won;
         result.Hers = others.Strength.total();
         result.Others = gladiators::strength(others.Opponent);
-        result.Chance = gladiators::win_chance(result.Hers - result.Others);
+        result.Chance = 1 - hers.Result.Chance;
+        result.Again = hers.Result.Again;
         gladiators::learn(*second, result.Won, lead);
         gladiators::suffer(*second, result);
         others.Standing = standing(*other);
@@ -723,10 +732,10 @@ void cLeague::play_rest() {
             auto& b = **partner;
             women.erase(partner);
             const auto first = as_opponent(a), second = as_opponent(b);
-            const double advantage = gladiators::advantage(gladiators::EStyle(first.Style), gladiators::EStyle(second.Style));
+            const double advantage = gladiators::advantage(first, second);
             const double hers = gladiators::strength(first) + advantage, others = gladiators::strength(second);
             const int points = a.score(), others_points = b.score();
-            const bool won = bout(a, b, hers - others);
+            const bool won = bout(a, b, hers - others, gladiators::win_chance(hers - others));
             record(a, won, others_points, b.Id);
             record(b, !won, points, a.Id);
             note(won ? a : b, won ? b : a, won ? hers : others, won ? others : hers);
@@ -816,10 +825,11 @@ void cLeague::play_cup(const Present& present) {
         for (std::size_t i = 0; i + 1 < field.size(); i += 2) {
             auto &a = *field[i], &b = *field[i + 1];
             const auto first = as_opponent(a), second = as_opponent(b);
-            const int advantage = gladiators::advantage(gladiators::EStyle(first.Style), gladiators::EStyle(second.Style));
+            const int advantage = gladiators::advantage(first, second);
             const double hers = gladiators::strength(first) - tired[&a], others = gladiators::strength(second) - tired[&b];
             const double lead = hers + advantage - others;
-            const bool won = bout(a, b, lead);
+            const double chance = gladiators::win_chance(lead, first.SecondBreath, second.SecondBreath);
+            const bool won = bout(a, b, lead, chance);
             auto &winner = won ? a : b, &loser = won ? b : a;
             tired[&winner] += CUP_TIRED;
             const bool final_fight = field.size() == 2;
@@ -847,7 +857,7 @@ void cLeague::play_cup(const Present& present) {
                 run.Last.Won = wins;
                 run.Last.Hers = is_first ? hers + advantage : others - advantage;
                 run.Last.Others = is_first ? others : hers;
-                run.Last.Chance = gladiators::win_chance(run.Last.Hers - run.Last.Others);
+                run.Last.Chance = is_first ? chance : 1 - chance;
                 gladiators::learn(girl, wins, run.Last.Others - run.Last.Hers);
                 static const char* rounds[] = {"In the first round", "In the quarterfinal", "In the semifinal", "In the final"};
                 const auto& other = is_first ? second : first;
@@ -904,25 +914,10 @@ void cLeague::thank(int organiser, sGirl& champion) {
             text += "The city hall is proud of her and gives you a quarter off the next licence of a brothel.";
             break;
         case MERCHANTS: {
-            // the best weapon for her style if she has none as good, or armor
-            const auto style = gladiators::style(champion);
-            const auto worn = gladiators::gear(champion, style);
-            const bool weapon = worn.WeaponPoints <= worn.ArmorPoints;
-            int points = 0;
-            auto better = [&](const sInventoryItem& item) {
-                if (item.m_Badness > 0) return 0;
-                const bool fits = weapon ? item.m_Type == sInventoryItem::Weapon || item.m_Type == sInventoryItem::SmWeapon
-                                         : item.m_Type == sInventoryItem::Armor;
-                return !fits ? 0 : weapon ? gladiators::weapon_points(item, style) : gladiators::armor_points(item, style);
-            };
-            g_Game->inventory_manager().GetRandomItem([&](const sInventoryItem& item) {
-                points = std::max(points, better(item));
-                return false;
-            });
-            const auto* gift = points > 0 ? g_Game->inventory_manager().GetRandomItem([&](const sInventoryItem& item) { return better(item) == points; }) : nullptr;
-            if (gift) champion.add_item(gift, 1);
-            text += gift ? "The guild of the merchants gave her " + gift->m_Name + "."
-                         : std::string("The guild of the merchants drank to her health.");
+            constexpr int MATERIALS = 2;
+            g_Game->armory().add_rare(MATERIALS);
+            text += "The guild of the merchants sent the rare raw materials for " + std::to_string(MATERIALS) +
+                    " masterpieces. Your workshop can make them for a fighter.";
             break;
         }
         case NOBILITY:

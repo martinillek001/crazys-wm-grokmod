@@ -120,6 +120,7 @@ void cBuilding::BeginWeek()
     m_CraftCost = m_CraftWorth = m_CraftKept = 0;
     std::fill(std::begin(m_Produce), std::end(m_Produce), 0);
     std::fill(std::begin(m_OutfitsMade), std::end(m_OutfitsMade), 0);
+    m_KitMade = m_KitWorth = 0;
     m_FoodEaten = m_FoodCost = 0;
     m_Given = {};
 
@@ -645,6 +646,8 @@ void cBuilding::load_xml(const tinyxml2::XMLElement& root)
         for (int i = 0; i < outfits::NUM_OUTFITS; ++i) {
             m_OutfitsMade[i] = week->IntAttribute(("Outfits" + std::to_string(i)).c_str(), 0);
         }
+        m_KitMade = week->IntAttribute("KitMade", 0);
+        m_KitWorth = week->IntAttribute("KitWorth", 0);
         m_Events.load(*week);
     }
 }
@@ -678,6 +681,8 @@ void cBuilding::save_xml(tinyxml2::XMLElement& root) const
     for (int i = 0; i < outfits::NUM_OUTFITS; ++i) {
         if (m_OutfitsMade[i] > 0) week.SetAttribute(("Outfits" + std::to_string(i)).c_str(), m_OutfitsMade[i]);
     }
+    if (m_KitMade > 0) week.SetAttribute("KitMade", m_KitMade);
+    if (m_KitWorth > 0) week.SetAttribute("KitWorth", m_KitWorth);
     m_Events.save(week);
 }
 
@@ -1799,7 +1804,7 @@ long cBuilding::store_worth() const {
 }
 
 long cBuilding::own_use_worth() const {
-    long worth = kitchen::saves(m_FoodEaten);
+    long worth = kitchen::saves(m_FoodEaten) + m_KitWorth;
     for (int made : m_OutfitsMade) worth += made * outfits::WORTH;
     return worth;
 }

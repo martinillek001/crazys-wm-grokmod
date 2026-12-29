@@ -32,7 +32,7 @@ struct sInventoryItem;
  * \details The arena does not use the blows and spells of Combat, which the gangs, the catacombs and the guard use. A
  * fighter has one number:
  *
- *   strength = skills x (50 % + half her experience) + weapon and armor + the advantage of her style + tactics - tired
+ *   strength = skills x (50 % + half her experience) + her kit + the advantage of her style + tactics - tired
  *
  * Her skills are 35 % combat, or magic for the four styles of magic, 25 % and 20 % the two stats of her style and 20 %
  * constitution, all without what her gear adds, or it would count twice. The difference of two strengths is her chance
@@ -58,6 +58,8 @@ namespace gladiators {
 
     /// What her style adds to her strength against the other style: -8, -4, 0, 4 or 8.
     int advantage(EStyle hers, EStyle others);
+    /// The same between these two, where the accessory of a style takes away what is bad for it (ArenaKit.h).
+    int advantage(const sArenaOpponent& hers, const sArenaOpponent& others);
     const char* advantage_text(int points);         ///< "very good for her", "bad for her"
     /// Why the first beats the second, for the big advantages; empty for the others.
     std::string reason(EStyle winner, EStyle loser);
@@ -101,17 +103,19 @@ namespace gladiators {
     //  Her gear
     // ---------------------------------------------------------------------------------------------------------------
     constexpr int MASTER_FROM = 50;                     ///< the experience a masterpiece needs
-    /// What the best weapon and armor she owns add to her strength, by what they do for her style: none, decent,
-    /// excellent and masterly gear add 0, 4, 7, 10 for a weapon and 0, 4, 5, 8 for armor.
+    /// The best weapon and armor she has, of her own or of her kit, with their grades (kit::EGrade) and what these add to
+    /// her strength (kit::POINTS). An item of her own is graded by what it does for her style.
     struct sGear {
-        const sInventoryItem* Weapon = nullptr;
+        const sInventoryItem* Weapon = nullptr;     ///< nullptr for one of her kit, too
         const sInventoryItem* Armor = nullptr;
+        int WeaponGrade = 0;
+        int ArmorGrade = 0;
         int WeaponPoints = 0;
         int ArmorPoints = 0;
     };
     sGear gear(const sGirl& girl, EStyle style);
-    int weapon_points(const sInventoryItem& item, EStyle style);
-    int armor_points(const sInventoryItem& item, EStyle style);
+    int weapon_grade(const sInventoryItem& item, EStyle style);
+    int armor_grade(const sInventoryItem& item, EStyle style);
 
     // ---------------------------------------------------------------------------------------------------------------
     //  Her strength
@@ -121,6 +125,8 @@ namespace gladiators {
         double Experience = 0;      ///< 0..100
         int Weapon = 0;
         int Armor = 0;
+        int Accessory = 0;          ///< the grip or focus made to measure
+        int Draught = 0;
         int Advantage = 0;
         int Tactics = 0;
         double Tired = 0;           ///< what tiredness, wounds and a mage's empty mana take
@@ -137,6 +143,9 @@ namespace gladiators {
     double strength(const sArenaOpponent& opponent);
     /// The chance to win, 0..1, for one who is `lead` stronger.
     double win_chance(double lead);
+    /// The same when a talisman of the second breath lets her or the other one fight a part of the lost fights again.
+    double win_chance(double lead, bool hers, bool others);
+    double win_chance(const sGirl& girl, const sArenaOpponent& opponent);
 
     // ---------------------------------------------------------------------------------------------------------------
     //  Her opponents
@@ -165,6 +174,8 @@ namespace gladiators {
         bool Won = false;
         bool Wounded = false;
         bool Blessed = false;       ///< she was wounded, and the blessing of the church healed her at once
+        bool Again = false;         ///< a talisman gave the winner a second breath when she was beaten already
+        int WeeksOut = 0;           ///< how many weeks the wound costs her
         double Chance = 0;          ///< 0..1, before the fight
         double Hers = 0;            ///< the strengths
         double Others = 0;

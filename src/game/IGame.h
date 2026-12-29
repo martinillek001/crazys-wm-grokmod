@@ -64,6 +64,7 @@ struct sDebtBook;
 namespace factions { class cFactions; class cTownEvents; }
 namespace applicants { class cApplicants; }
 namespace league { class cLeague; }
+namespace kit { class cArmory; }
 namespace family { class cFamily; }
 namespace household { class cHousehold; }
 namespace audience { class cAudiences; }
@@ -193,6 +194,8 @@ public:
     applicants::cApplicants& applicants();
     /// The league of the arena: its women, their fights and the big tournament.
     league::cLeague& league();
+    /// The store of the arena: the kit of its fighters and what the player wants for all of them.
+    kit::cArmory& armory();
     /// The player's household: the onboarding, the positions of the house and his own lessons.
     household::cHousehold& household();
     /// The player's evenings, his favourite and his wife.
@@ -352,6 +355,7 @@ protected:
     std::unique_ptr<factions::cTownEvents> m_TownEvents;
     std::unique_ptr<applicants::cApplicants> m_Applicants;
     std::unique_ptr<league::cLeague> m_League;
+    std::unique_ptr<kit::cArmory> m_Armory;
     std::unique_ptr<household::cHousehold> m_Household;
     std::unique_ptr<family::cFamily> m_Family;
     std::unique_ptr<audience::cAudiences> m_Audiences;

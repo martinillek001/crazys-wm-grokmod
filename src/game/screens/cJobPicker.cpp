@@ -21,6 +21,7 @@
 #include <algorithm>
 #include <cctype>
 #include <variant>
+#include "ArenaKit.h"
 #include "Gladiators.h"
 #include "League.h"
 #include "IGame.h"
@@ -580,7 +581,7 @@ void cJobPicker::update_pane() {
             if (!fight.Rests) {
                 add_info("Wins the fight", gladiators::percent_text(fight.Wins), TEXT_100);
                 add_info("Risk of a wound", gladiators::percent_text(fight.Wound) + ", then " +
-                                            std::to_string(gladiators::WOUND_WEEKS) + " weeks off", TEXT_100);
+                                            (g_Game->armory().heals(girl) ? "a week off" : std::to_string(gladiators::WOUND_WEEKS) + " weeks off"), TEXT_100);
             }
             if (!beasts) {
                 const auto* place = g_Game->league().find(girl);

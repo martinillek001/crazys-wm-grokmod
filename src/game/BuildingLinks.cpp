@@ -16,6 +16,7 @@
 #include "BuildingLinks.h"
 #include <algorithm>
 #include <cmath>
+#include "ArenaKit.h"
 #include "Factions.h"
 #include "Feasts.h"
 #include "Family.h"
@@ -58,6 +59,21 @@ namespace {
                ": it has no " + who + ".";
     }
 
+    /// The fighters who wait for a craft that no girl of yours has.
+    std::string fighters_wait() {
+        std::string crafts;
+        int orders = 0;
+        for (const JOBS craft : {JOB_BLACKSMITH, JOB_MAKEITEM, JOB_TAILOR, JOB_COBBLER, JOB_JEWELER, JOB_BREWER}) {
+            const int waiting = kit::orders(craft);
+            if (waiting == 0 || kit::makers(craft) > 0) continue;
+            orders += waiting;
+            crafts += (crafts.empty() ? "" : ", ") + kit::craft_name(craft);
+        }
+        if (orders == 0) return "";
+        return count(orders, "order", "orders") + " for the kit of your fighters " + (orders == 1 ? "waits" : "wait") +
+               ". You have no " + crafts + ".";
+    }
+
     std::string brothel(const cBuilding& building) {
         std::string text;
         if (building.m_Given.Guests > 0) {
@@ -92,6 +108,9 @@ namespace {
             text += (text.empty() ? "" : ", ") + outfits::text(static_cast<outfits::EOutfit>(i), building.m_OutfitsMade[i]);
         }
         if (!text.empty()) text = "It made " + text + " for your other buildings last week.";
+        if (building.m_KitMade > 0) {
+            text += (text.empty() ? "" : " ") + std::string("It made ") + count(building.m_KitMade, "piece", "pieces") + " for your fighters.";
+        }
         text += waiting(building, JOB_TAILOR, "tailor");
         text += waiting(building, JOB_BLACKSMITH, "blacksmith");
         if (!text.empty() && text.front() == ' ') text.erase(0, 1);
@@ -118,11 +137,12 @@ namespace {
     }
 
     std::string arena(const cBuilding& building) {
+        const std::string wait = fighters_wait();
         const int guards = workers(building, JOB_CITYGUARD);
-        if (guards == 0) return "";
+        if (guards == 0) return wait;
         const int points = std::min(factions::CITY_GUARD_MAX_POINTS, guards * factions::CITY_GUARD_POINTS);
         return count(guards, "girl", "girls") + " on patrol with the city guard: +" + count(points, "point", "points") +
-               " a week with the captain, and less suspicion.";
+               " a week with the captain, and less suspicion." + (wait.empty() ? "" : " " + wait);
     }
 
     std::string school(const cBuilding& building) {
@@ -185,7 +205,7 @@ const sOutline& outline(BuildingType type) {
                                 "New girls and a Mistress. A Head Girl for a big business, a Scribe, or hostesses and a cook for a feast every four weeks.", -500, -300};
     static const sOutline school{"Girls with a trade for every building: nurses, actresses, waitresses and smiths, with better attributes too.",
                                  "Students, and a teacher for every four of them.", -600, -300};
-    static const sOutline workshop{"Costumes for the theatre, gowns for a townhouse or a salon, armor for the arena. Who wears "
+    static const sOutline workshop{"Costumes for the theatre, gowns for a townhouse or a salon, the kit of the arena. Who wears "
                                    "them earns 10 % more.",
                                    "Girls good at crafting, in several crafts, and a seller for every four.", 2200, 4400};
     switch (type) {

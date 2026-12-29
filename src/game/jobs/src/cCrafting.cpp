@@ -18,6 +18,7 @@
  */
 
 #include "cCrafting.h"
+#include "ArenaKit.h"
 #include "IGame.h"
 #include "TownDemand.h"
 #include "Outfits.h"
@@ -97,6 +98,15 @@ void GenericCraftingJob::DoCrafting(cGirlShift& shift) const {
         shift.data().Cost += made * outfits::MATERIALS;
         shift.data().Wages += std::min(made * outfits::PAY, 100);
     }
+    // and then what a fighter of the arena waits for
+    const auto kit = kit::work(shift.building(), girl, job(), points_remaining);
+    if (kit.Pieces > 0) {
+        shift.data().EventMessage << "\nShe worked for the fighters of your arena and made:" << kit.Text << ".";
+    } else if (kit.Pay > 0) {
+        shift.data().EventMessage << "\nShe worked on an order for the fighters of your arena.";
+    }
+    shift.data().Cost += kit.Cost;
+    shift.data().Wages += kit.Pay;
 
     while (points_remaining > 0 && numitems < (1 + girl.crafting() / 15))
     {

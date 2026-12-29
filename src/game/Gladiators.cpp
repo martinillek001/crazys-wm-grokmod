@@ -17,6 +17,7 @@
 #include <algorithm>
 #include <cmath>
 #include <tinyxml2.h>
+#include "ArenaKit.h"
 #include "cGirls.h"
 #include "cInventory.h"
 #include "cNameList.h"
@@ -95,21 +96,19 @@ namespace {
                SECOND * stat(s.Second) + CONSTITUTION * stat(STAT_CONSTITUTION);
     }
 
-    struct sGrades {
-        double Decent, Excellent, Masterly;     ///< from this worth
-        int Points[3];
-    };
-    constexpr sGrades WEAPONS = {2.5, 9.5, 14.5, {4, 7, 10}};
-    constexpr sGrades ARMORS = {0.5, 7, 13, {4, 5, 8}};
+    /// The worth from which an item is simple, decent, excellent and masterly.
+    constexpr double WEAPONS[] = {2.5, 6.5, 9.5, 14.5};
+    constexpr double ARMORS[] = {0.5, 3, 7, 13};
 
-    int points(double worth, const sGrades& grades) {
-        return worth >= grades.Masterly ? grades.Points[2] : worth >= grades.Excellent ? grades.Points[1]
-             : worth >= grades.Decent ? grades.Points[0] : 0;
+    int grade(double worth, const double (&from)[4]) {
+        int result = kit::NO_GRADE;
+        while (result < kit::MASTERLY && worth >= from[result]) ++result;
+        return result;
     }
 
     /// The part of a wound or bruise that goes through her armor, her own or the arena's.
     double through_armor(const sGirl& girl) {
-        const double covered = girl.inventory().get_num_of_type(sInventoryItem::Armor) > 0 ? 1.0
+        const double covered = kit::wears_armor(girl) || girl.inventory().get_num_of_type(sInventoryItem::Armor) > 0 ? 1.0
                              : girl.m_Building ? outfits::share(*girl.m_Building) : 0.0;
         return 1.0 - outfits::ARMOR_PERCENT / 100.0 * covered;
     }
@@ -149,6 +148,11 @@ std::string with_article(EStyle style) { return std::string(data(style).Article)
 
 int advantage(EStyle hers, EStyle others) {
     return hers == NO_STYLE || others == NO_STYLE ? 0 : ADVANTAGE[hers][others];
+}
+
+int advantage(const sArenaOpponent& hers, const sArenaOpponent& others) {
+    const int points = advantage(valid(hers.Style), valid(others.Style));
+    return (points < 0 && hers.Guarded) || (points > 0 && others.Guarded) ? 0 : points;
 }
 
 const char* advantage_text(int points) {
@@ -254,31 +258,36 @@ void train(sGirl& girl) {
 // ---------------------------------------------------------------------------------------------------------------------
 //  Gear
 // ---------------------------------------------------------------------------------------------------------------------
-int weapon_points(const sInventoryItem& item, EStyle style) { return points(worth(item, style, false), WEAPONS); }
+int weapon_grade(const sInventoryItem& item, EStyle style) { return grade(worth(item, style, false), WEAPONS); }
 
-int armor_points(const sInventoryItem& item, EStyle style) { return points(worth(item, style, true), ARMORS); }
+int armor_grade(const sInventoryItem& item, EStyle style) { return grade(worth(item, style, true), ARMORS); }
 
 sGear gear(const sGirl& girl, EStyle style) {
     const bool master = experience(girl) >= MASTER_FROM;
     sGear best;
-    auto take = [&](const sInventoryItem* item, int points, const sGrades& grades, const sInventoryItem*& chosen, int& gained) {
-        if (!master) points = std::min(points, grades.Points[1]);
-        if (points > gained) {
+    best.WeaponGrade = kit::grade(girl, kit::WEAPON, style);
+    best.ArmorGrade = kit::grade(girl, kit::ARMOR, style);
+    auto take = [&](const sInventoryItem* item, int grade, const sInventoryItem*& chosen, int& best_grade) {
+        if (!master) grade = std::min<int>(grade, kit::EXCELLENT);
+        if (grade > best_grade) {
             chosen = item;
-            gained = points;
+            best_grade = grade;
         }
     };
     for (const auto& [item, entry] : girl.inventory().all_items()) {
         if (entry.count <= 0) continue;
         if (item->m_Type == sInventoryItem::Weapon || item->m_Type == sInventoryItem::SmWeapon) {
-            take(item, weapon_points(*item, style), WEAPONS, best.Weapon, best.WeaponPoints);
+            take(item, weapon_grade(*item, style), best.Weapon, best.WeaponGrade);
         } else if (item->m_Type == sInventoryItem::Armor) {
-            take(item, armor_points(*item, style), ARMORS, best.Armor, best.ArmorPoints);
+            take(item, armor_grade(*item, style), best.Armor, best.ArmorGrade);
         }
     }
+    best.WeaponPoints = kit::POINTS[best.WeaponGrade];
+    best.ArmorPoints = kit::POINTS[best.ArmorGrade];
     // the armor that the workshop makes for the arena is for those who have none
-    if (!best.Armor && girl.m_Building && girl.m_Building->type() == BuildingType::ARENA) {
-        best.ArmorPoints = static_cast<int>(std::lround(ARMORS.Points[0] * outfits::share(*girl.m_Building)));
+    if (best.ArmorGrade == kit::NO_GRADE && girl.m_Building && girl.m_Building->type() == BuildingType::ARENA) {
+        best.ArmorPoints = static_cast<int>(std::lround(kit::POINTS[kit::SIMPLE] * outfits::share(*girl.m_Building)));
+        if (best.ArmorPoints > 0) best.ArmorGrade = kit::SIMPLE;
     }
     return best;
 }
@@ -289,12 +298,13 @@ sGear gear(const sGirl& girl, EStyle style) {
 double sStrength::used() const { return 0.5 + 0.5 * Experience / 100.0; }
 
 double sStrength::total() const {
-    return std::max(1.0, Skills * used() + Weapon + Armor + Advantage + Tactics - Tired);
+    return std::max(1.0, Skills * used() + Weapon + Armor + Accessory + Draught + Advantage + Tactics - Tired);
 }
 
 std::string sStrength::text() const {
     std::string text = std::to_string(std::lround(Skills * used())) + " skills";
-    text += signed_part(Weapon + Armor, "gear") + signed_part(Advantage, "style") + signed_part(Tactics, "tactics");
+    text += signed_part(Weapon + Armor + Accessory, "gear") + signed_part(Draught, "draught") + signed_part(Advantage, "style") +
+            signed_part(Tactics, "tactics");
     return text + signed_part(-static_cast<int>(std::lround(Tired)), "tired");
 }
 
@@ -307,6 +317,8 @@ sStrength strength(const sGirl& girl, EStyle hers) {
     result.Experience = experience(girl);
     result.Weapon = worn.WeaponPoints;
     result.Armor = worn.ArmorPoints;
+    if (kit::has(girl, kit::GRIP)) result.Accessory = kit::GRIP_POINTS;
+    if (kit::drinks(girl)) result.Draught = kit::DRAUGHT_POINTS;
     result.Tactics = TACTICS_POINTS * std::clamp(girl.m_Gladiator.Tactics, -1, 1);
     result.Tired = std::max(0, girl.tiredness() - 50) / 5.0 + std::max(0, 60 - girl.health()) / 6.0;
     if (data(hers).Magic) result.Tired += std::max(0, 30 - girl.mana()) / 3.0;
@@ -315,7 +327,12 @@ sStrength strength(const sGirl& girl, EStyle hers) {
 
 sStrength strength(const sGirl& girl, const sArenaOpponent& opponent) {
     sStrength result = strength(girl);
-    result.Advantage = advantage(style(girl), valid(opponent.Style));
+    sArenaOpponent hers;
+    hers.Style = style(girl);
+    hers.Guarded = kit::has(girl, kit::GUARD);
+    result.Advantage = advantage(hers, opponent);
+    // nobody wastes a draught on a beast
+    if (valid(opponent.Style) == NO_STYLE) result.Draught = 0;
     return result;
 }
 
@@ -324,6 +341,15 @@ double strength(const sArenaOpponent& opponent) {
 }
 
 double win_chance(double lead) { return 1.0 / (1.0 + std::pow(10.0, -lead / 40.0)); }
+
+double win_chance(double lead, bool hers, bool others) {
+    const double chance = win_chance(lead);
+    return chance + kit::SECOND_BREATH * chance * (1 - chance) * (int(hers) - int(others));
+}
+
+double win_chance(const sGirl& girl, const sArenaOpponent& opponent) {
+    return win_chance(strength(girl, opponent).total() - strength(opponent), kit::has(girl, kit::TALISMAN), opponent.SecondBreath);
+}
 
 // ---------------------------------------------------------------------------------------------------------------------
 //  Opponents
@@ -372,6 +398,7 @@ double wound_chance(const sGirl& girl, bool won) {
     if (style(girl) == IRONCLAD) chance /= 2;
     if (girl.m_Gladiator.Tactics > 0) chance *= 3;
     if (girl.m_Gladiator.Tactics < 0) chance /= 3;
+    if (kit::has(girl, kit::PADDING)) chance /= 2;
     return chance * through_armor(girl);
 }
 
@@ -379,6 +406,7 @@ void learn(sGirl& girl, bool won, double lead, double part) {
     settle(girl);
     auto& her = girl.m_Gladiator;
     ++(won ? her.Wins : her.Losses);
+    her.Kit.WornWeek = this_week();
     her.Experience = std::min(100.0, her.Experience + experience_gain(her.Experience, won, lead) * pupil_factor(girl) * part);
 }
 
@@ -386,16 +414,18 @@ void suffer(sGirl& girl, sResult& result) {
     // what she can lose of her health; nobody dies in the arena
     constexpr int LEAST_HEALTH = 5, WOUNDED_TO = 30;
     result.Wounded = g_Dice.randomd(1.0) < wound_chance(girl, result.Won);
-    const double bruises = (result.Won ? g_Dice.closed_uniform(3, 10) : g_Dice.closed_uniform(10, 22)) * through_armor(girl);
+    const double bruises = (result.Won ? g_Dice.closed_uniform(3, 10) : g_Dice.closed_uniform(10, 22)) * through_armor(girl) *
+                           (kit::has(girl, kit::PADDING) ? 0.5 : 1.0);
     girl.health(-std::clamp(static_cast<int>(std::lround(bruises)), 0, std::max(0, girl.health() - LEAST_HEALTH)));
     if (result.Wounded && g_Game->league().use_blessing()) {
         result.Wounded = false;
         result.Blessed = true;
     }
     if (result.Wounded) {
-        girl.m_Gladiator.HealedWeek = this_week() + WOUND_WEEKS + 1;
+        result.WeeksOut = g_Game->armory().use_salve(girl) ? kit::SALVE_WEEKS : WOUND_WEEKS;
+        girl.m_Gladiator.HealedWeek = this_week() + result.WeeksOut + 1;
         if (girl.health() > WOUNDED_TO) girl.health(WOUNDED_TO - girl.health());
-        girl.add_temporary_trait(traits::BRUISES, WOUND_WEEKS);
+        girl.add_temporary_trait(traits::BRUISES, result.WeeksOut);
     }
 }
 
@@ -404,8 +434,10 @@ sResult fight(sGirl& girl, const sArenaOpponent& opponent, bool beast) {
     sResult result;
     result.Hers = strength(girl, opponent).total();
     result.Others = strength(opponent);
-    result.Chance = win_chance(result.Hers - result.Others);
-    result.Won = g_Dice.randomd(1.0) < result.Chance;
+    result.Chance = win_chance(girl, opponent);
+    const double roll = g_Dice.randomd(1.0);
+    result.Won = roll < result.Chance;
+    result.Again = result.Won != (roll < win_chance(result.Hers - result.Others));
     suffer(girl, result);
     learn(girl, result.Won, result.Others - result.Hers, beast ? 0.5 : 1.0);
     return result;
@@ -421,10 +453,10 @@ sOutlook outlook(sGirl& girl, JOBS job) {
     sOutlook result;
     if (job == JOB_FIGHTBEASTS) {
         constexpr int STEPS = 20;
-        const double hers = strength(girl).total();
+        const double hers = strength(girl, sArenaOpponent{0, "", NO_STYLE}).total();
         for (int i = 0; i < STEPS; ++i) {
             const double beast = WEAKEST_BEAST + (i + 0.5) * (STRONGEST_BEAST - WEAKEST_BEAST) / STEPS;
-            result.Wins += win_chance(hers - beast) / STEPS;
+            result.Wins += win_chance(hers - beast, kit::has(girl, kit::TALISMAN), false) / STEPS;
         }
     } else {
         const auto& other = opponent(girl);
@@ -432,7 +464,7 @@ sOutlook outlook(sGirl& girl, JOBS job) {
             result.Rests = true;
             return result;
         }
-        result.Wins = win_chance(strength(girl, other).total() - strength(other));
+        result.Wins = win_chance(girl, other);
     }
     result.Wound = result.Wins * wound_chance(girl, true) + (1 - result.Wins) * wound_chance(girl, false);
     return result;
@@ -458,7 +490,7 @@ using gladiators::style_id;
 
 void sGladiator::save(tinyxml2::XMLElement& girl) const {
     // most girls never see the arena
-    if (Style < 0 && Experience < 0 && Tactics == 0 && Opponent.Name.empty()) return;
+    if (Style < 0 && Experience < 0 && Tactics == 0 && Opponent.Name.empty() && Kit.empty()) return;
     auto& element = PushNewElement(girl, "Gladiator");
     if (Style >= 0) element.SetAttribute("Style", style_id(Style));
     if (NewStyle >= 0) {
@@ -471,6 +503,7 @@ void sGladiator::save(tinyxml2::XMLElement& girl) const {
     if (HealedWeek > 0) element.SetAttribute("HealedWeek", HealedWeek);
     if (Wins > 0) element.SetAttribute("Wins", Wins);
     if (Losses > 0) element.SetAttribute("Losses", Losses);
+    Kit.save(element);
     if (Opponent.Name.empty()) return;
     auto& other = PushNewElement(element, "Opponent");
     if (Opponent.Id) other.SetAttribute("Id", Opponent.Id);
@@ -480,6 +513,8 @@ void sGladiator::save(tinyxml2::XMLElement& girl) const {
     other.SetAttribute("Experience", Opponent.Experience);
     other.SetAttribute("Gear", Opponent.Gear);
     other.SetAttribute("Free", Opponent.Free);
+    if (Opponent.Guarded) other.SetAttribute("Guarded", true);
+    if (Opponent.SecondBreath) other.SetAttribute("SecondBreath", true);
     other.SetAttribute("Week", Opponent.Week);
 }
 
@@ -496,6 +531,7 @@ void sGladiator::load(const tinyxml2::XMLElement& girl) {
     HealedWeek = element->IntAttribute("HealedWeek", 0);
     Wins = element->IntAttribute("Wins", 0);
     Losses = element->IntAttribute("Losses", 0);
+    Kit.load(*element);
     const auto* other = element->FirstChildElement("Opponent");
     if (!other || !other->Attribute("Name")) return;
     Opponent.Id = other->IntAttribute("Id", 0);
@@ -505,5 +541,7 @@ void sGladiator::load(const tinyxml2::XMLElement& girl) {
     Opponent.Experience = other->DoubleAttribute("Experience", 0);
     Opponent.Gear = other->IntAttribute("Gear", 0);
     Opponent.Free = other->BoolAttribute("Free", false);
+    Opponent.Guarded = other->BoolAttribute("Guarded", false);
+    Opponent.SecondBreath = other->BoolAttribute("SecondBreath", false);
     Opponent.Week = other->IntAttribute("Week", 0);
 }

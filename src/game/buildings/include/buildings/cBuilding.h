@@ -226,6 +226,8 @@ public:
     int                m_FoodEaten = 0;             // the food of these that your girls ate, see Kitchen.h
     int                m_FoodCost = 0;              // what the food bought for the girls here cost
     int                m_OutfitsMade[outfits::NUM_OUTFITS] = {};    // for your other buildings, see Outfits.h
+    int                m_KitMade = 0;               // for the fighters of the arena, see ArenaKit.h
+    int                m_KitWorth = 0;              // and what that is worth in the accounts
     /// What the building gave the others this week, for its card (BuildingLinks.h).
     struct sGiven {
         int Guests = 0;         ///< the casino: rich guests who went on to your brothels; a brothel: those it got

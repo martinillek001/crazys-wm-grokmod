@@ -188,11 +188,11 @@ TEST_CASE("Gladiators: a masterpiece needs experience") {
     girl->add_item(sword);
     girl->add_item(armor);
     girl->m_Gladiator.Experience = MASTER_FROM - 1;
-    CHECK(gear(*girl, SWORD).WeaponPoints == 7);
-    CHECK(gear(*girl, SWORD).ArmorPoints == 5);
+    CHECK(gear(*girl, SWORD).WeaponPoints == 6);
+    CHECK(gear(*girl, SWORD).ArmorPoints == 6);
     girl->m_Gladiator.Experience = MASTER_FROM;
-    CHECK(gear(*girl, SWORD).WeaponPoints == 10);
-    CHECK(gear(*girl, SWORD).ArmorPoints == 8);
+    CHECK(gear(*girl, SWORD).WeaponPoints == 9);
+    CHECK(gear(*girl, SWORD).ArmorPoints == 9);
 }
 
 TEST_CASE("Gladiators: experience takes a year or two, and an old Gladiatrix has some") {

@@ -16,6 +16,7 @@
 #include "Outfits.h"
 #include <algorithm>
 #include <cmath>
+#include "ArenaKit.h"
 #include "IGame.h"
 #include "buildings/cBuilding.h"
 #include "buildings/cBuildingManager.h"
@@ -38,7 +39,7 @@ namespace {
         auto works = [&](JOBS job) { return girl.m_DayJob == job || girl.m_NightJob == job; };
         if (building.type() == BuildingType::ARENA) {
             return (works(JOB_FIGHTBEASTS) || works(JOB_FIGHTARENAGIRLS)) &&
-                   girl.get_num_item_equiped(sInventoryItem::Armor) == 0;
+                   girl.get_num_item_equiped(sInventoryItem::Armor) == 0 && !kit::wears_armor(girl);
         }
         return works(JOB_WHOREBROTHEL);
     }
@@ -112,7 +113,8 @@ double factor(const cBuilding& building) {
 }
 
 double armor_factor(const cBuilding& arena, const sGirl& girl) {
-    return girl.get_num_item_equiped(sInventoryItem::Armor) > 0 ? 1.0 + BONUS / 100.0 : factor(arena);
+    const bool own = girl.get_num_item_equiped(sInventoryItem::Armor) > 0 || kit::wears_armor(girl);
+    return own ? 1.0 + BONUS / 100.0 : factor(arena);
 }
 
 void add(cBuilding& building, int amount) {
