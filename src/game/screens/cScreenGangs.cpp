@@ -32,6 +32,7 @@
 #include "CLog.h"
 #include "cKitPainter.h"
 #include "cMissionPicker.h"
+#include "TournamentWeek.h"
 #include <vector>
 
 static std::stringstream ss;
@@ -344,24 +345,34 @@ void cScreenGangs::plan_heist()
     auto& gangs = g_Game->gang_manager();
     const auto crew = gangs.gangs_on_mission(MISS_HEIST);
     std::vector<std::string> options;
-    options.emplace_back(gangs.heist().strike_when_ready() ? "Hold the strike until I say so"
-                                                           : "Strike as soon as the target is scouted");
+    // the two other orders than the one they have
+    std::vector<heist::EWhen> orders;
+    for (const auto when : {heist::EWhen::READY, heist::EWhen::TOURNAMENT, heist::EWhen::HOLD}) {
+        if (when != gangs.heist().when()) orders.push_back(when);
+    }
+    for (const auto when : orders) {
+        options.emplace_back(when == heist::EWhen::READY ? "Strike as soon as the target is scouted"
+                           : when == heist::EWhen::HOLD  ? std::string("Hold the strike until I say so")
+                           : "Strike during the big tournament, when the guard watches the arena (" +
+                             tournament::when_text(gangs.heist().weeks_to_tournament()) + ")");
+    }
+    const bool tournament = gangs.heist().when() == heist::EWhen::TOURNAMENT;
     for (int i = 0; i < heist::NUM_TARGETS; ++i) {
-        std::string name = heist::target(i).Name;
-        name[0] = (char)std::toupper((unsigned char)name[0]);
-        std::string text = name + ": " + heist::target_text(i);
-        if (!crew.empty()) text += " (" + heist::odds_text(crew, i) + ")";
+        std::string text = heist::target_line(i, tournament);
+        if (!crew.empty()) text += " (" + heist::odds_text(crew, i, tournament) + ")";
         options.push_back(std::move(text));
     }
     options.emplace_back("Change nothing");
     std::string question = gangs.heist().status() + "\n" +
             (crew.empty() ? std::string("No gang is on the heist yet: send some with the mission Planned heist.")
                           : std::to_string(crew.size()) + (crew.size() == 1 ? " gang is" : " gangs are") + " on it.") +
-            " A new target must be scouted from the start.";
-    input_choice(std::move(question), std::move(options), [this](int choice) {
+            " A new target must be scouted from the start.\nDuring the tournament there is a gang of guards less, but at least one.";
+    if (const std::string newcomer = heist::newcomer_text(); !newcomer.empty()) question += "\n" + newcomer + ".";
+    input_choice(std::move(question), std::move(options), [this, orders](int choice) {
         auto& plan = g_Game->gang_manager().heist();
-        if (choice == 0) plan.strike_when_ready(!plan.strike_when_ready());
-        else if (choice >= 1 && choice <= heist::NUM_TARGETS) plan.target(choice - 1);
+        const int first = static_cast<int>(orders.size());
+        if (choice >= 0 && choice < first) plan.when(orders[choice]);
+        else if (choice >= first && choice < first + heist::NUM_TARGETS) plan.target(choice - first);
         init(false);
     });
 }

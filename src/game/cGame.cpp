@@ -50,6 +50,7 @@
 #include "Household.h"
 #include "HouseBets.h"
 #include "Parade.h"
+#include "TournamentWeek.h"
 #include "Feasts.h"
 #include "Residence.h"
 #include "sConfig.h"
@@ -739,6 +740,9 @@ void cGame::NextWeek()
     g_LogFile.info("turn", "Update Slave Market");
     // update slave market
     UpdateMarketSlaves();
+
+    // the guard of the town watched the big tournament, and thieves come to the player
+    tournament::week();
 
     // go through and update all the gang-related data (send them on missions, etc.)
     g_LogFile.info("turn", "Update Gangs");

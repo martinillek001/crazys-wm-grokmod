@@ -15,6 +15,7 @@
 
 #include "Heist.h"
 #include <algorithm>
+#include <cctype>
 #include <sstream>
 #include <tinyxml2.h>
 #include "cGangManager.hpp"
@@ -25,6 +26,8 @@
 #include "Factions.h"
 #include "Fear.h"
 #include "IGame.h"
+#include "League.h"
+#include "TournamentWeek.h"
 #include "character/cPlayer.h"
 #include "xml/util.h"
 
@@ -56,7 +59,11 @@ const sTarget& target(int index) {
     return TARGETS[std::max(0, std::min(NUM_TARGETS - 1, index))];
 }
 
-double odds(const std::vector<sGang*>& crew, int index) {
+int guards(int index, bool tournament) {
+    return std::max(1, target(index).Guards - (tournament ? tournament::GUARDS_LESS : 0));
+}
+
+double odds_against(const std::vector<sGang*>& crew, int guard_skill, int gangs) {
     double ours = 0;
     for (const sGang* gang : crew) {
         if (gang->m_Num < MIN_MEN) continue;
@@ -68,13 +75,20 @@ double odds(const std::vector<sGang*>& crew, int index) {
     const double men = (settings.get_integer(settings::GANG_MIN_RIVAL_MEMBERS) +
                         settings.get_integer(settings::GANG_MAX_RIVAL_MEMBERS)) / 2.0;
     const double skill = (settings.get_integer(settings::GANG_MIN_RIVAL_SKILL) +
-                          settings.get_integer(settings::GANG_MAX_RIVAL_SKILL) + target(index).GuardSkill) / 2.0;
-    const double theirs = target(index).Guards * strength(men, std::min(100.0, skill), 2);
+                          settings.get_integer(settings::GANG_MAX_RIVAL_SKILL) + guard_skill) / 2.0;
+    const double theirs = gangs * strength(men, std::min(100.0, skill), 2);
     return theirs > 0 ? ours / theirs : 0;
 }
 
-std::string odds_text(const std::vector<sGang*>& crew, int index) {
-    const double value = odds(crew, index);
+double odds(const std::vector<sGang*>& crew, int index, bool tournament) {
+    return odds_against(crew, target(index).GuardSkill, guards(index, tournament));
+}
+
+std::string odds_text(const std::vector<sGang*>& crew, int index, bool tournament) {
+    return odds_text(odds(crew, index, tournament));
+}
+
+std::string odds_text(double value) {
     if (value <= 0) return "no gang is on it";
     // measured: the gangs win about 10%, 40%, 60% and 90% of the fights in these bands
     if (value < 0.6) return "far too strong for your men";
@@ -87,18 +101,35 @@ int loot_percent(int weeks_played) {
     return weeks_played < NEWCOMER_WEEKS ? NEWCOMER_PERCENT : 100;
 }
 
+namespace {
+    // the strike comes at the end of the last week of scouting
+    int percent_of(const sTarget& place) { return loot_percent((int)g_Game->get_weeks_played() + place.Weeks); }
+
+    std::string loot_and_suspicion(const sTarget& place) {
+        const int percent = percent_of(place);
+        return std::to_string(place.MinLoot * percent / 100) + " to " + std::to_string(place.MaxLoot * percent / 100) +
+               " gold, suspicion +" + std::to_string(place.Suspicion);
+    }
+    std::string guards_text(int gangs) { return std::to_string(gangs) + (gangs == 1 ? " gang" : " gangs") + " of guards"; }
+}
+
+std::string newcomer_text() {
+    if (loot_percent((int)g_Game->get_weeks_played() + target(0).Weeks) == 100) return "";
+    return "The fence does not know you yet: until week " + std::to_string(NEWCOMER_WEEKS) + " he pays half";
+}
+
 std::string target_text(int index) {
     const sTarget& place = target(index);
-    // the strike comes at the end of the last week of scouting
-    const int percent = loot_percent((int)g_Game->get_weeks_played() + place.Weeks);
-    std::stringstream ss;
-    ss << weeks(place.Weeks) << " of scouting, " << place.Guards << (place.Guards == 1 ? " gang" : " gangs")
-       << " of guards, " << place.MinLoot * percent / 100 << " to " << place.MaxLoot * percent / 100
-       << " gold, suspicion +" << place.Suspicion;
-    if (percent < 100) {
-        ss << ". The fence does not know you yet: until week " << NEWCOMER_WEEKS << " he pays half";
-    }
-    return ss.str();
+    return weeks(place.Weeks) + " of scouting, " + guards_text(place.Guards) +
+           (guards(index, true) < place.Guards ? " (one less during the tournament), " : ", ") + loot_and_suspicion(place) +
+           (percent_of(place) < 100 ? ". " + newcomer_text() : "");
+}
+
+std::string target_line(int index, bool tournament) {
+    const sTarget& place = target(index);
+    std::string text = std::string(place.Name) + ": " + weeks(place.Weeks) + ", " + guards_text(guards(index, tournament)) + ", " + loot_and_suspicion(place);
+    text[0] = (char)std::toupper((unsigned char)text[0]);
+    return text;
 }
 
 void cPlan::target(int index) {
@@ -126,8 +157,17 @@ bool cPlan::tip() {
 }
 
 bool cPlan::strikes_this_week() const {
+    if (m_When == EWhen::HOLD || (m_When == EWhen::TOURNAMENT && !tournament::just_held())) return false;
     // the last week of scouting ends with the strike
-    return m_Strike && m_Rest == 0 && m_Scouted + 1 >= heist::target(m_Target).Weeks;
+    return m_Rest == 0 && m_Scouted + 1 >= heist::target(m_Target).Weeks;
+}
+
+int cPlan::weeks_to_tournament() const {
+    // the weeks before the one in which they strike
+    const int busy = m_Rest + std::max(0, heist::target(m_Target).Weeks - m_Scouted - 1);
+    int weeks = tournament::weeks_until();
+    while (weeks < busy) weeks += league::SEASON_WEEKS;
+    return weeks;
 }
 
 void cPlan::week(const std::vector<sGang*>& crew) {
@@ -152,8 +192,10 @@ void cPlan::week(const std::vector<sGang*>& crew) {
     if (!ready()) {
         ++m_Scouted;
         if (ready() && !strikes) {
-            g_Game->push_message(std::string("Your men know all they need about ") + place.Name + ". They wait for your "
-                                 "word to strike (on the gangs screen).", COLOR_ATTENTION);
+            g_Game->push_message(std::string("Your men know all they need about ") + place.Name +
+                                 (m_When == EWhen::TOURNAMENT ? ". They wait for the week of the tournament."
+                                                              : ". They wait for your word to strike (on the gangs screen)."),
+                                 COLOR_ATTENTION);
         }
     }
     if (strikes) {
@@ -161,7 +203,8 @@ void cPlan::week(const std::vector<sGang*>& crew) {
         return;
     }
     for (sGang* gang : crew) {
-        gang->AddMessage(ready() ? std::string("The men are ready to rob ") + place.Name + " and wait for your word."
+        gang->AddMessage(ready() ? std::string("The men are ready to rob ") + place.Name + " and wait for " +
+                                   (m_When == EWhen::TOURNAMENT ? "the week of the tournament." : "your word.")
                                  : std::string("The men watch ") + place.Name + ": " + std::to_string(m_Scouted) +
                                    " of " + weeks(place.Weeks) + ".");
     }
@@ -169,16 +212,18 @@ void cPlan::week(const std::vector<sGang*>& crew) {
 
 void cPlan::strike(const std::vector<sGang*>& crew) {
     const sTarget& place = heist::target(m_Target);
+    const bool tournament = tournament::just_held();
+    const int all = guards(m_Target, tournament);
     int beaten = 0;
     for (sGang* gang : crew) {
-        while (beaten < place.Guards && gang->m_Num >= MIN_MEN) {
-            sGang guards = g_Game->gang_manager().GetTempGang(place.GuardSkill);
-            guards.give_potions(5);
-            if (GangBrawl(*gang, guards) != EFightResult::VICTORY) break;
+        while (beaten < all && gang->m_Num >= MIN_MEN) {
+            sGang watch = g_Game->gang_manager().GetTempGang(place.GuardSkill);
+            watch.give_potions(5);
+            if (GangBrawl(*gang, watch) != EFightResult::VICTORY) break;
             ++beaten;
         }
     }
-    const bool won = beaten >= place.Guards;
+    const bool won = beaten >= all;
     cPlayer& player = g_Game->player();
     player.disposition(-3);
     fear::in_seat(3);
@@ -188,7 +233,8 @@ void cPlan::strike(const std::vector<sGang*>& crew) {
     m_Rest = REST_WEEKS;
 
     std::stringstream ss;
-    ss << "Your gangs strike at " << place.Name << ". ";
+    ss << "Your gangs strike at " << place.Name
+       << (all < place.Guards ? " while the guard of the town watches the tournament. " : ". ");
     if (won) {
         const int loot = g_Dice.closed_uniform(place.MinLoot, place.MaxLoot) *
                          loot_percent((int)g_Game->get_weeks_played()) / 100;
@@ -199,7 +245,7 @@ void cPlan::strike(const std::vector<sGang*>& crew) {
             if (objective->m_Objective == OBJECTIVE_STEALXAMOUNTOFGOLD) objective->m_SoFar += loot;
         }
     } else {
-        ss << "They beat " << beaten << " of " << place.Guards << (place.Guards == 1 ? " gang" : " gangs")
+        ss << "They beat " << beaten << " of " << all << (all == 1 ? " gang" : " gangs")
            << " of guards, then they have to run with empty hands.";
     }
     g_Game->push_message(ss.str(), won ? COLOR_POSITIVE : COLOR_WARNING);
@@ -222,9 +268,14 @@ std::string cPlan::status() const {
     std::stringstream ss;
     ss << "Target: " << place.Name << ". ";
     if (m_Rest > 0) ss << "The men lie low this week.";
-    else if (ready() && !m_Strike) ss << "Ready: they wait for your word.";
-    else if (ready()) ss << "They strike this week.";
-    else ss << "Scouted " << m_Scouted << " of " << weeks(place.Weeks) << (m_Strike ? ", then they strike." : ".");
+    else if (ready() && m_When == EWhen::HOLD) ss << "Ready: they wait for your word.";
+    else if (ready() && m_When == EWhen::READY) ss << "They strike this week.";
+    else if (ready()) ss << "Ready:";
+    else ss << "Scouted " << m_Scouted << " of " << weeks(place.Weeks) << (m_When == EWhen::READY ? ", then they strike." : ".");
+    if (m_When == EWhen::TOURNAMENT) {
+        ss << (ready() && m_Rest == 0 ? " they" : " They") << " strike at the tournament "
+           << tournament::when_text(weeks_to_tournament()) << ".";
+    }
     if (m_Loot > 0) ss << " Hidden loot: " << m_Loot << " gold.";
     return ss.str();
 }
@@ -235,7 +286,8 @@ void cPlan::save(tinyxml2::XMLElement& parent) const {
     el.SetAttribute("Scouted", m_Scouted);
     el.SetAttribute("Rest", m_Rest);
     el.SetAttribute("Loot", m_Loot);
-    el.SetAttribute("Strike", m_Strike);
+    el.SetAttribute("Strike", m_When == EWhen::READY);
+    if (m_When == EWhen::TOURNAMENT) el.SetAttribute("Tournament", true);
     if (m_Tipped) el.SetAttribute("Tipped", true);
 }
 
@@ -249,7 +301,8 @@ void cPlan::load(const tinyxml2::XMLElement& parent) {
     m_Scouted = std::max(0, std::min(el->IntAttribute("Scouted", 0), heist::target(m_Target).Weeks));
     m_Rest = std::max(0, std::min(el->IntAttribute("Rest", 0), REST_WEEKS));
     m_Loot = std::max(0, el->IntAttribute("Loot", 0));
-    m_Strike = el->BoolAttribute("Strike", false);
+    m_When = el->BoolAttribute("Tournament", false) ? EWhen::TOURNAMENT
+           : el->BoolAttribute("Strike", false) ? EWhen::READY : EWhen::HOLD;
     m_Tipped = el->BoolAttribute("Tipped", false);
 }
 }

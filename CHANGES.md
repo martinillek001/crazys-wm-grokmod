@@ -1,4 +1,42 @@
 # After Velvet Crown 1.5 alpha
+## The arena and the town: the week of the big tournament
+The second part of the eighth step of the new arena. In the week of the big tournament the guard of the town watches the arena, and
+everything else is watched less. A week before you hear of it, and whether one of your gangs is on guard. Nothing of it needs a click
+every week.
+* **The heist.** The target has a gang of guards less in that week: a caravan one, a counting house two, the treasury three. A merchant
+  keeps his only one.
+* **Your gangs can wait for it.** "Plan heist" on the gangs screen has a third order: "Strike during the big tournament". They scout
+  the target, then they train or recruit, and strike in the right week, each season again. The screen tells you how long it takes.
+  If there is too little time left to scout the target, they wait for the next tournament.
+* **Thieves come to you, too**, in six of ten tournaments, or in three of ten if the guard likes you (a standing of 20 or more). They
+  stay away if you have less than 500 gold and no trophies.
+  * A gang on guard meets them first. If it beats them, the guard of the town thinks 2 points better of you.
+  * Then your bodyguard stands before your chest.
+  * Otherwise they take between a half and all of what a rival could take: at most your average profit of a week, and at most 2,000 gold,
+    or a quarter of the profit in a rich house. Your savings with the moneylender are safe.
+* **The stolen trophy.** If trophies of the arena hang in your house, the thieves take one of them in half of the cases, and leave the
+  gold. The cup that you have won in this very week is still safe. You buy the trophy back for 1,500 gold, send your best gang to fetch
+  it, or let it go. A trophy that is gone helps your feasts no more; the hall of fame remembers the woman as before.
+
+### Measured
+| Heist: how often it succeeds, 480 tries each | Caravan | Counting house | Treasury |
+|---|---|---|---|
+| One gang, 10 men, skills of 40 | 12 to 35 % | 5 to 12 % | 0 to 2 % |
+| One gang, 12 men, skills of 60 | 81 to 91 % | 61 to 75 % | 45 to 55 % |
+| Two gangs, 12 men each, skills of 50 | 86 to 95 % | 67 to 82 % | 45 to 58 % |
+| Three gangs, 15 men each, skills of 60 | 100 % | 100 % | 100 % |
+
+* The first number is an ordinary week, the second the week of the tournament. So the week helps small and middling gangs. Three good
+  gangs succeed in any week; they only lose fewer men.
+* What thieves take in an average tournament, with an average profit of 3,000 gold a week: 850 gold without guards, 420 with a gang of
+  10 men and skills of 40, 200 with two of them, and almost nothing with a gang of 12 men and skills of 60.
+
+### Repaired
+* The list of the targets under "Plan heist" was wider than a small window (1024 x 768): in the first ten weeks you could not read how
+  strong the guards are. The lines are shorter now, and what is true for all targets stands above them.
+* Some of the maids whom a lord sends to your school (at least 12 of 150) were so charming by their traits that they knew half of the
+  lessons on the first day. He sends another one now.
+
 ## The arena and the town: a bet with a rival and the parade of the winner
 The first part of the eighth step of the new arena. Your arena reaches the rivals and the districts now. Nothing of it needs a click
 every week.

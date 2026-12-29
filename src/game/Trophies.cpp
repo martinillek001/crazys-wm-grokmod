@@ -25,19 +25,21 @@ namespace {
     template<class F> void each(F&& f) {
         const auto& legends = g_Game->league().hall_of_fame();
         for (auto it = legends.rbegin(); it != legends.rend(); ++it) {
-            if (it->Own && it->Kind != league::sLegend::STREAK) f(*it);
+            if (it->Own && it->Kind != league::sLegend::STREAK && it->Trophy == league::sLegend::HERE) f(*it);
         }
     }
 }
 
 std::vector<std::string> all() {
     std::vector<std::string> result;
-    each([&](const league::sLegend& entry) {
-        const std::string name = entry.Name.substr(0, entry.Name.find(','));
-        result.push_back((entry.Kind == league::sLegend::CHAMPION ? "the cup that " + name + " won in season " + std::to_string(entry.Season)
-                                                                   : "what " + name + " fought with in her last season"));
-    });
+    each([&](const league::sLegend& entry) { result.push_back(name(entry)); });
     return result;
+}
+
+std::string name(const league::sLegend& entry) {
+    const std::string name = entry.Name.substr(0, entry.Name.find(','));
+    return entry.Kind == league::sLegend::CHAMPION ? "the cup that " + name + " won in season " + std::to_string(entry.Season)
+                                                   : "what " + name + " fought with in her last season";
 }
 
 int room() { return residence::has(residence::TROPHY_HALL) ? SHOWN_HALL : SHOWN; }

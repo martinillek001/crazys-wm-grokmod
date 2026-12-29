@@ -20,6 +20,7 @@
 #include <vector>
 
 class cBuilding;
+namespace league { struct sLegend; }
 
 /*!
  * The trophies of the arena in the house of the player (stage 7 of the changes to the arena, December 2026): the cup of each
@@ -36,8 +37,9 @@ namespace trophies {
     constexpr int QUALITY = 3;              ///< of a feast, as a performance, for each one the guests see
     constexpr int CHANCE = 1;               ///< percent, that a free woman of the arena signs, for each
 
-    /// "the cup of Xena, 2nd season", the last one first.
+    /// "the cup that Xena won in season 2", the last one first, without the stolen ones.
     std::vector<std::string> all();
+    std::string name(const league::sLegend& entry);
     /// How many of them a guest sees.
     int shown();
     int room();

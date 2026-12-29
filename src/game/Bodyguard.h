@@ -50,8 +50,8 @@ namespace bodyguard {
         EMet What = EMet::NOBODY;
         std::string Text;                   ///< a sentence for the news, with a space before it; empty without a bodyguard
     };
-    /// The men of a rival have come past the gangs, for a slave or for the gold.
-    sMeeting stands(bool for_gold);
+    /// The men of a rival, or `who` else, have come past the gangs, for a slave or for the gold.
+    sMeeting stands(bool for_gold, const std::string& who = "the men of a rival");
 }
 
 #endif //WM_BODYGUARD_H

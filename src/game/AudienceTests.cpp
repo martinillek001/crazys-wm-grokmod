@@ -718,6 +718,23 @@ TEST_CASE("audience: the lord pays for the manners of his maid") {
     CHECK(audience::pay_for(55).Nobility == 8);
 }
 
+TEST_CASE("audience: a lord sends no maid whose traits have made her charming already") {
+    test_game::sHeadlessGame game;
+    neutral();
+    add_school();
+    g_Game->factions().change(EFaction::NOBILITY, 30, "test");
+    for (int seed = 1; seed <= 150; ++seed) {
+        CAPTURE(seed);
+        g_Dice.seed(seed);
+        audiences().close();
+        REQUIRE(audiences().invite(EGuest::COMMISSION));
+        const sGirl& maid = *audiences().waiting().back().Girl;
+        CHECK(maid.refinement() <= 10);
+        CHECK(maid.charisma() >= 25);
+        CHECK(maid.charisma() <= 35);
+    }
+}
+
 TEST_CASE("audience: a lord's maid learns manners for eight weeks, does nothing indecent, and goes home") {
     test_game::sHeadlessGame game;
     neutral();
