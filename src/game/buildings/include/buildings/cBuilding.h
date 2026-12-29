@@ -234,6 +234,7 @@ public:
         int Girls = 0;          ///< the clinic: girls it cared for on its rounds, the tiredness it took from them,
         int Tiredness = 0;
         int Cured = 0;          ///< and the diseases it cured
+        int Bettors = 0;        ///< the arena: the gold of those who had a bet in your casino (ArenaBets.h)
     } m_Given;
     int                m_GuestsMissing[2] = {0, 0};    // the guests the district did not have, by day and at night (this week)
     int                m_TotalCustomers = 0;            // the total number of customers for the last week

@@ -57,6 +57,7 @@ void RegisterTherapyJobs(cJobManager& mgr);
 void RegisterBarJobs(cJobManager& mgr);
 void RegisterFarmJobs(cJobManager& mgr);
 void RegisterClinicJobs(cJobManager& mgr);
+void RegisterCasinoJobs(cJobManager& mgr);
 void RegisterTheatreJobs(cJobManager& mgr);
 void RegisterTrainingJobs(cJobManager& mgr);
 void RegisterArenaJobs(cJobManager& mgr);
@@ -154,6 +155,7 @@ void cJobManager::setup(const std::function<void(std::string)>& callback)
     RegisterBarJobs(*this);
     RegisterFarmJobs(*this);
     RegisterClinicJobs(*this);
+    RegisterCasinoJobs(*this);
     RegisterTrainingJobs(*this);
     RegisterArenaJobs(*this);
     RegisterCleaningJobs(*this);
@@ -234,6 +236,7 @@ bool cJobManager::is_job_Paid_Player(JOBS Job)
 
         // - Casino
         Job ==    JOB_CASINOMANAGER        ||    // runs the casino
+        Job ==    JOB_BOOKMAKER            ||    // takes the bets on the fights of the arena
 
         //arena
         Job ==    JOB_DOCTORE                ||    //

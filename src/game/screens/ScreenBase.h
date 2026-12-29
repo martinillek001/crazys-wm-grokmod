@@ -217,10 +217,12 @@ namespace screens {
             int m_EquipmentHeading_id = -1;
             int m_EquipmentInfo_id   = -1;
             int m_FeastGuestsBtn_id  = -1;
+            int m_FighterBedsBtn_id  = -1;
             int m_GirlCare_id        = -1;
             int m_Gold_id            = -1;
             int m_GownsToggle_id     = -1;
             int m_GrandFeastToggle_id = -1;
+            int m_HighMarginToggle_id = -1;
             int m_LetterBtn_id       = -1;
             int m_MassToggle_id      = -1;
             int m_OnboardingTargetBtn_id = -1;

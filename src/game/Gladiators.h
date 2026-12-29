@@ -176,7 +176,8 @@ namespace gladiators {
         bool Wounded = false;
         bool Blessed = false;       ///< she was wounded, and the blessing of the church healed her at once
         bool Again = false;         ///< a talisman gave the winner a second breath when she was beaten already
-        bool Infirmary = false;     ///< the infirmary of her arena heals the wound a week sooner
+        bool Clinic = false;        ///< a clinic of the player heals the wound a week sooner (ArenaPatients.h)
+        bool Infirmary = false;     ///< or the infirmary of her arena
         int WeeksOut = 0;           ///< how many weeks the wound costs her
         double Chance = 0;          ///< 0..1, before the fight
         double Hers = 0;            ///< the strengths

@@ -35,6 +35,10 @@ public:
     void upgrade_class();
     void update_arena_widgets();
     void equip_arena();
+    // what the casino and the clinic have with the arena (ArenaBets.h, ArenaPatients.h)
+    void update_book_widgets();
+    void update_ward_widgets();
+    void choose_beds();
     void downgrade_class();
     void buy_equipment(unsigned equipment);
     /// Only for your house: the next building the girls can go to after the onboarding.

@@ -144,7 +144,19 @@ int sClinic::cure_chance(double performance) {
     return std::max(20, std::min(90, (int)performance / 3));
 }
 
+void sClinic::save_xml(tinyxml2::XMLElement& root) const {
+    cBuilding::save_xml(root);
+    m_Ward.save(root);
+}
+
+void sClinic::load_xml(const tinyxml2::XMLElement& root) {
+    cBuilding::load_xml(root);
+    m_Ward.load(root);
+}
+
 void sClinic::OnEndWeek() {
+    // the wounded of the arena before the rounds
+    m_CareLeft = patients::week(*this, m_CareLeft);
     std::vector<sGirl*> patients;
     for (auto& building : g_Game->buildings().buildings()) {
         building->girls().apply([&](sGirl& girl) { if (!girl.is_dead()) patients.push_back(&girl); });

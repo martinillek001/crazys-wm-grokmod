@@ -643,6 +643,7 @@ void cBuilding::load_xml(const tinyxml2::XMLElement& root)
         m_Given.Girls = week->IntAttribute("GirlsHelped", 0);
         m_Given.Tiredness = week->IntAttribute("TirednessTaken", 0);
         m_Given.Cured = week->IntAttribute("Cured", 0);
+        m_Given.Bettors = week->IntAttribute("Bettors", 0);
         for (int i = 0; i < outfits::NUM_OUTFITS; ++i) {
             m_OutfitsMade[i] = week->IntAttribute(("Outfits" + std::to_string(i)).c_str(), 0);
         }
@@ -678,6 +679,7 @@ void cBuilding::save_xml(tinyxml2::XMLElement& root) const
     if (m_Given.Girls > 0) week.SetAttribute("GirlsHelped", m_Given.Girls);
     if (m_Given.Tiredness > 0) week.SetAttribute("TirednessTaken", m_Given.Tiredness);
     if (m_Given.Cured > 0) week.SetAttribute("Cured", m_Given.Cured);
+    if (m_Given.Bettors > 0) week.SetAttribute("Bettors", m_Given.Bettors);
     for (int i = 0; i < outfits::NUM_OUTFITS; ++i) {
         if (m_OutfitsMade[i] > 0) week.SetAttribute(("Outfits" + std::to_string(i)).c_str(), m_OutfitsMade[i]);
     }

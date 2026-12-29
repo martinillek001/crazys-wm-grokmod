@@ -39,6 +39,7 @@
 #include "Treatments.h"
 #include "TownEvents.h"
 #include "Applicants.h"
+#include "ArenaBets.h"
 #include "ArenaKit.h"
 #include "League.h"
 #include "Audience.h"
@@ -611,6 +612,8 @@ void cGame::NextWeek()
     feasts::week();
     // what a residence costs, and the mass in its chapel
     residence::week();
+    // all fights of the arena are over before the casino pays the bets and the clinic takes in the wounded
+    league().play_out();
     g_LogFile.info("turn", "Processing buildings: EndWeek");
     for(auto& building : buildings().buildings()) {
         checked_call(*this, *building, &cBuilding::EndWeek);
@@ -658,6 +661,7 @@ void cGame::NextWeek()
     // the other women of the arena fight, and the league is ready for the next week
     g_LogFile.info("turn", "League");
     league().week_end();
+    bets::noble_comes();
 
     g_LogFile.info("turn", "Runaways");
     UpdateRunaways();

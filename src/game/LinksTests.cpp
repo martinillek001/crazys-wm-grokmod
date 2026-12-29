@@ -507,7 +507,7 @@ TEST_CASE("links: only the brothels care for the district") {
     for (auto type : {BuildingType::BROTHEL, BuildingType::FARM, BuildingType::CLINIC, BuildingType::SCHOOL,
                       BuildingType::WORKSHOP, BuildingType::HOUSE}) CHECK_FALSE(links::town_guests(type));
     CHECK(links::earns_text(links::outline(BuildingType::CASINO)) == "900 to 2,300");
-    CHECK(links::earns_text(links::outline(BuildingType::CLINIC)) == "Costs 100 to 200");
+    CHECK(links::earns_text(links::outline(BuildingType::CLINIC)) == "Costs 0 to 200");
 }
 
 TEST_CASE("links: an empty building says what it could give, a workshop without a tailor what waits for one") {

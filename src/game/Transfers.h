@@ -94,6 +94,7 @@ namespace transfers {
         bool Scouted = false;                   ///< the player knows all of it
         int BeatenWeek = -1;                    ///< when one of the player's women beat her last
         int RefusedWeek = -1;
+        int NursedWeek = -1;                    ///< when the player's clinic healed her wound (ArenaPatients.h)
         // while she is the player's
         int JoinedWeek = -1;                    ///< since when she fights for him
         int End = 0;                            ///< the week in which her contract ends; 0 for none

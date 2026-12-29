@@ -23,6 +23,7 @@
 #include <tinyxml2.h>
 #include "ArenaBusiness.h"
 #include "ArenaKit.h"
+#include "ArenaPatients.h"
 #include "CLog.h"
 #include "cGirls.h"
 #include "cInventory.h"
@@ -298,6 +299,30 @@ std::string cLeague::story(const sFighter& fighter) const {
 int cLeague::weeks_wounded(const sFighter& fighter) const {
     const auto* her = girl(fighter);
     return std::max(0, std::max(fighter.HealedWeek, her ? her->m_Gladiator.HealedWeek : 0) - this_week());
+}
+
+std::vector<const sFighter*> cLeague::fresh_wounds() {
+    start();
+    std::vector<const sFighter*> result;
+    const int week = this_week();
+    for (int league = GOLD; league < NUM_LEAGUES; ++league) {
+        for (const auto* fighter : sorted(league)) {
+            const auto whose = owner(*fighter);
+            if (whose == EOwner::PLAYER || whose == EOwner::GONE || fighter->HealedWeek != week + gladiators::WOUND_WEEKS + 1) continue;
+            result.push_back(fighter);
+        }
+    }
+    return result;
+}
+
+void cLeague::nursed(int id) {
+    auto* fighter = get(id);
+    if (!fighter) return;
+    const int week = this_week();
+    fighter->HealedWeek = week + patients::WEEKS + 1;
+    if (auto* her = girl(*fighter)) her->m_Gladiator.HealedWeek = fighter->HealedWeek;
+    fighter->Terms.NursedWeek = week;
+    fighter->Terms.Scouted = true;
 }
 
 bool cLeague::healthy(const sFighter& fighter) const {
@@ -702,6 +727,11 @@ void cLeague::note(const sFighter& winner, const sFighter& loser, double winners
               owner(winner) == EOwner::PLAYER || owner(loser) == EOwner::PLAYER};
 }
 
+void cLeague::bet_on(const sFighter& winner, const sFighter& loser, double chance, bool cup) {
+    const auto known = [](const sFighter& fighter) { return (fighter.Star ? 0.15 : 0.0) + (fighter.Nickname.empty() ? 0.0 : 0.10); };
+    m_Wagers.push_back({winner.League, cup, chance, known(winner) - known(loser), winner.Name, loser.Name});
+}
+
 std::optional<sBout> cLeague::fight(sGirl& girl, const Present& present) {
     start();
     m_Week = this_week();
@@ -745,6 +775,7 @@ std::optional<sBout> cLeague::fight(sGirl& girl, const Present& present) {
     const bool won = hers.Result.Won;
     const double lead = hers.Result.Hers - hers.Result.Others;
     if (other) {
+        bet_on(won ? her : *other, won ? *other : her, won ? hers.Result.Chance : 1 - hers.Result.Chance);
         const int points = her.score(), others_points = other->score();
         record(her, won, others_points, other->Id);
         record(*other, !won, points, her.Id);
@@ -804,7 +835,9 @@ void cLeague::play_rest() {
             const double advantage = gladiators::advantage(first, second);
             const double hers = gladiators::strength(first) + advantage, others = gladiators::strength(second);
             const int points = a.score(), others_points = b.score();
-            const bool won = bout(a, b, hers - others, gladiators::win_chance(hers - others));
+            const double chance = gladiators::win_chance(hers - others);
+            const bool won = bout(a, b, hers - others, chance);
+            bet_on(won ? a : b, won ? b : a, won ? chance : 1 - chance);
             record(a, won, others_points, b.Id);
             record(b, !won, points, a.Id);
             note(won ? a : b, won ? b : a, won ? hers : others, won ? others : hers);
@@ -836,6 +869,42 @@ std::vector<sFighter*> cLeague::cup_field(const Present* present) {
     for (int league = BRONZE; league >= GOLD && missing > 0; --league) missing = take(league, missing);
     if (missing > 0) take(QUALIFICATION, missing);
     return field;
+}
+
+std::map<int, double> cLeague::title_chances() const {
+    // the chance of each to come so far; the blocks of the bracket that meet grow from round to round
+    const auto& field = m_Cup.Field;
+    const std::size_t size = field.size();
+    std::vector<double> comes(size);
+    std::vector<sArenaOpponent> women(size);
+    for (std::size_t i = 0; i < size; ++i) {
+        const auto* fighter = find(field[i]);
+        if (!fighter || who(*fighter).Owner == EOwner::GONE) continue;
+        comes[i] = 1;
+        women[i] = as_opponent(*fighter);
+    }
+    const auto beats = [&](std::size_t a, std::size_t b) {
+        return gladiators::win_chance(gladiators::strength(women[a]) + gladiators::advantage(women[a], women[b]) - gladiators::strength(women[b]),
+                                      women[a].SecondBreath, women[b].SecondBreath);
+    };
+    for (std::size_t block = 1; block < size; block *= 2) {
+        std::vector<double> next(size);
+        for (std::size_t i = 0; i < size; ++i) {
+            if (comes[i] <= 0) continue;
+            const std::size_t others = (i / block ^ 1) * block;
+            double wins = 0, somebody = 0;
+            for (std::size_t j = others; j < std::min(size, others + block); ++j) {
+                if (comes[j] <= 0) continue;
+                somebody += comes[j];
+                wins += comes[j] * beats(i, j);
+            }
+            next[i] = comes[i] * (wins + 1 - somebody);
+        }
+        comes = std::move(next);
+    }
+    std::map<int, double> result;
+    for (std::size_t i = 0; i < size; ++i) if (comes[i] > 0) result[field[i]] = comes[i];
+    return result;
 }
 
 void cLeague::invite() {
@@ -900,6 +969,7 @@ void cLeague::play_cup(const Present& present) {
             const double chance = gladiators::win_chance(lead, first.SecondBreath, second.SecondBreath);
             const bool won = bout(a, b, lead, chance);
             auto &winner = won ? a : b, &loser = won ? b : a;
+            bet_on(winner, loser, won ? chance : 1 - chance, true);
             tired[&winner] += CUP_TIRED;
             const bool final_fight = field.size() == 2;
             const int left = static_cast<int>(field.size());        // 16, 8, 4, 2
@@ -1121,48 +1191,60 @@ void cLeague::season_ends() {
     m_Start = m_Week + 1;
 }
 
-void cLeague::week_end() {
-    start();
-    const sLeagueDice dice(m_Dice, m_Rolling);
-    m_Week = this_week();
-    m_News.clear();
-    const int round = std::clamp(m_Week - m_Start, 0, SEASON_WEEKS - 1) + 1;
-    auto drop_gone = [&] {
-        for (auto it = m_Fighters.begin(); it != m_Fighters.end();) {
-            auto& fighter = it->second;
-            const auto person = who(fighter);
-            const auto* famous = person.Owner == EOwner::GONE && !person.Girl && fighter.Star ? star(fighter.Name) : nullptr;
-            if (famous) {
-                // she had enough of her owner, or he of her, and fights on her own account
-                const auto& before = famous->Fighter;
-                fighter.Kind = EKind::STAR;
-                fighter.Girl = 0;
-                fighter.Style = before.Style;
-                fighter.Skills = before.Skills;
-                fighter.Experience = before.Experience;
-                fighter.Gear = before.Gear;
-                fighter.Owner.clear();
-                fighter.Terms.left_player();
-            }
-            it = person.Owner == EOwner::GONE && !famous ? m_Fighters.erase(it) : std::next(it);
+/// Who is nobody's any more goes, except for a star: she goes on alone.
+void cLeague::drop_gone() {
+    for (auto it = m_Fighters.begin(); it != m_Fighters.end();) {
+        auto& fighter = it->second;
+        const auto person = who(fighter);
+        const auto* famous = person.Owner == EOwner::GONE && !person.Girl && fighter.Star ? star(fighter.Name) : nullptr;
+        if (famous) {
+            // she had enough of her owner, or he of her, and fights on her own account
+            const auto& before = famous->Fighter;
+            fighter.Kind = EKind::STAR;
+            fighter.Girl = 0;
+            fighter.Style = before.Style;
+            fighter.Skills = before.Skills;
+            fighter.Experience = before.Experience;
+            fighter.Gear = before.Gear;
+            fighter.Owner.clear();
+            fighter.Terms.left_player();
         }
-    };
-    drop_gone();
+        it = person.Owner == EOwner::GONE && !famous ? m_Fighters.erase(it) : std::next(it);
+    }
     for (auto& [id, fighter] : m_Fighters) {
         if (const auto* her = girl(fighter)) fighter.Name = her->FullName();
     }
-    if (round > ROUNDS) {
-        // the player had nobody there
-        if (!m_Cup.Played) {
-            if (m_Cup.Field.empty()) invite();
-            play_cup({});
-        }
-        if (!m_Cup.Fights.empty()) m_Best = m_Cup.Fights.back();
-        m_News.push_back(m_Cup.Champion + " has won the big tournament of " + organiser_name(m_Cup.Organiser) + ".");
-        if (!m_Cup.Own) g_Game->push_message(m_News.back(), COLOR_NEUTRAL);
-    } else {
+}
+
+void cLeague::play_out() {
+    start();
+    const sLeagueDice dice(m_Dice, m_Rolling);
+    m_Week = this_week();
+    drop_gone();
+    if (m_PlayedOut) return;
+    m_PlayedOut = true;
+    m_News.clear();
+    if (m_Week - m_Start < ROUNDS) {
         play_rest();
+        return;
     }
+    // the player had nobody there
+    if (!m_Cup.Played) {
+        if (m_Cup.Field.empty()) invite();
+        play_cup({});
+    }
+    if (!m_Cup.Fights.empty()) m_Best = m_Cup.Fights.back();
+    m_News.push_back(m_Cup.Champion + " has won the big tournament of " + organiser_name(m_Cup.Organiser) + ".");
+    if (!m_Cup.Own) g_Game->push_message(m_News.back(), COLOR_NEUTRAL);
+}
+
+void cLeague::week_end() {
+    start();
+    const sLeagueDice dice(m_Dice, m_Rolling);
+    play_out();
+    m_PlayedOut = false;
+    m_Wagers.clear();
+    const int round = std::clamp(m_Week - m_Start, 0, SEASON_WEEKS - 1) + 1;
     m_Bouts.clear();
     m_Runs.clear();
     rivals_train();

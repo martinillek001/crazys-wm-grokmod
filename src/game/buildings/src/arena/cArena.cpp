@@ -22,6 +22,7 @@
 #include <sstream>
 
 #include "cArena.h"
+#include "ArenaBets.h"
 #include "cGangs.h"
 #include "Gladiators.h"
 #include "League.h"
@@ -97,8 +98,9 @@ int arena::beasts_needed() {
 void sArena::OnEndShift(bool is_night) {
     const auto crowd = arena::crowd(*this);
     const double announcer = arena::announcer_points(m_Announcer), posters = arena::posters_factor(crowd);
-    const double house = posters * arena::fame_factor();
-    double called = 0, posted = 0;      // what the announcer and the posters brought
+    const double bettors = bets::crowd_factor();
+    const double house = posters * arena::fame_factor() * bettors;
+    double called = 0, posted = 0, bet = 0;     // what the announcer, the posters and the bets brought
     for (auto& fight : m_Fights) {
         const double liked = arena::style_factor(crowd, gladiators::style(fight.Shift->girl()));
         fight.Style = std::min(1.0 + arena::STYLE_LIMIT, liked + announcer);
@@ -117,6 +119,7 @@ void sArena::OnEndShift(bool is_night) {
         const double liked = arena::style_factor(crowd, gladiators::style(girl));
         called += paid * (fight.Style - liked) / fight.Style;
         posted += paid * (posters - 1) / posters;
+        bet += paid * (bettors - 1) / bettors;
         std::stringstream ss;
         ss << "${name} drew in " << fight.Spectators << " people, who paid " << paid << " gold to watch her.";
         if (part < 1) {
@@ -143,11 +146,15 @@ void sArena::OnEndShift(bool is_night) {
         AddMessage("Your announcer won the crowd over for your fighters. It paid " + std::to_string(int(called)) + " gold more.");
     }
     m_AdvertisingGold += std::lround(posted);
+    m_Given.Bettors += static_cast<int>(std::lround(bet));
     m_Fights.clear();
     m_Announcer = 0;
 }
 
 void sArena::OnEndWeek() {
+    if (m_Given.Bettors > 0) {
+        AddMessage("People who had a bet in your casino came to see how it ends. They paid about " + std::to_string(m_Given.Bettors) + " gold more.");
+    }
     if (m_AdvertisingBudget > 0) {
         const int cost = g_Game->tariff().advertising_costs(m_AdvertisingBudget);
         m_Finance.advertising_costs(cost);
