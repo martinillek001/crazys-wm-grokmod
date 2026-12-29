@@ -1,4 +1,40 @@
 # After Velvet Crown 1.5 alpha
+## The arena and the other buildings: the admirers of your fighters
+The last part of the seventh step of the new arena. Your best fighters bring guests to your other buildings. You decide it once for each
+arena, and nothing of it needs a click every week.
+* **Admirers.** A fighter of the gold league has 8 admirers, one of the silver league 4, and one more for each 25 points of her fame. If
+  you want it, she meets them after her fight. Where they go on to depends on her style:
+  * The rich like swordswomen and illusionists. Half of the admirers are **rich guests of your largest brothel** in the night of the
+    next week. Each pays 30 gold for wine, and the rest is the work of the girls there.
+  * The middle class likes ironclads, netfighters, ice and ward mages. They all **play in your casino**, and each leaves 25 gold more at
+    the tables and at the bar.
+  * The poor like berserkers and fire mages. One in three **joins your gangs** if they have room, and the poor tell the guard
+    nothing: a point of suspicion less for each of these fighters.
+* **It costs her 4 points of strength in the next fight**, with weapons and with magic. So the button "Admirers" in the setup of the arena
+  asks who goes: nobody, all but your strongest, or all of them. It says for each fighter what her admirers would bring. Nobody goes at
+  first, as in an older save.
+* The arena sends nobody who is wounded, wants only to fight, did not fight this week or is invited to the big tournament of the next
+  week, and nobody whose admirers have nowhere to go because you have no brothel or casino.
+* The admirers of your daughter never go to a brothel. They speak well of your family, and the nobility likes that (0.4 points a week or
+  more in the gold league).
+* The cards of the brothel, the casino and the arena in the town say how many came, and her sheet how many admirers she has.
+
+### Measured
+| Four fighters with skills of 80, all with styles that this part of the crowd likes, one year, 100 games each | Gold a week more | What comes |
+|---|---|---|
+| The rich, all your fighters go | 270 (±36) | 5 guests a week for the brothel |
+| The rich, all but the strongest | 160 (±28) | 3 guests |
+| The middle class, all your fighters go | 220 (±32) | 11 players a week for the casino |
+| The middle class, all but the strongest | 140 (±31) | 7 players |
+| The poor, all your fighters go | -75 (±20) | 3 men for your gangs a week, and less suspicion |
+
+* On average two of the four are in the silver or the gold league. The last line also says what the evenings cost: about 75 gold a week,
+  and the fighters spend about a fifth less time in the gold league, or a tenth less if the strongest stays at home.
+
+### Repaired
+* The card of a building of yours on the town map cut what it gives the others after four lines. An arena with a patrol, a play about
+  one of its women and bettors lost its last sentence. There are up to seven lines now.
+
 ## The arena and the other buildings: the farm and the dungeon
 The fourth part of the seventh step of the new arena. The farm makes your fighters stronger, and a prisoner can win her freedom.
 Nothing of it needs a click every week.

@@ -74,6 +74,7 @@ namespace arena {
         EClass Class = EClass::COURTYARD;
         unsigned Equipment = 0;
         int InfirmaryFree = 0;          ///< the week from which the infirmary takes the next one
+        int Admirers = 0;               ///< admirers::EWho: which of the best fighters meet their admirers
 
         bool has(unsigned e) const { return (Equipment & e) == e; }
         void save(tinyxml2::XMLElement& el) const;
@@ -100,6 +101,9 @@ namespace arena {
         int Posters = 0;                                ///< the points of rich guests who come thanks to the posters
     };
     sCrowd crowd(const cBuilding& building);
+    /// Which part of the crowd likes a style. Each likes as many styles with a weapon as with magic.
+    enum EGroup { POOR, MIDDLE, RICH };
+    EGroup liked_by(int style);
     constexpr double STYLE_LIMIT = 0.10;
     double style_factor(const sCrowd& crowd, int style);        ///< 0.9..1.1
     /// The styles this crowd likes best (or least) of all: "berserkers and fire mages".

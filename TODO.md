@@ -232,7 +232,8 @@ Open:
   bodyguard (`WinnersEvening.h`, `Trophies.h`, `ShowFight.h`, `Bodyguard.h`, `ArenaHouseTests.cpp`)
 * [x] Stage 7, the fourth part: hearty food from the farm for the fighters, and the fight of a prisoner for her freedom
   (`Kitchen.h`, `FreedomFight.h`, `ArenaFarmTests.cpp`)
-* [ ] Stage 7, the rest: what a star brings to other buildings
+* [x] Stage 7, the last part: the admirers of the best fighters go on to the brothel, the casino and the gangs
+  (`Admirers.h`, `ArenaAdmirersTests.cpp`)
 * [ ] Stage 8: the town and the rivals
 * [ ] A wish for a horse of her own (Eowyn, Freya, Xena, Arwen), together with the breeding of horses
 * [ ] A veteran of the arena as a trainer of the gangs: the job does not exist yet (the bodyguard does)

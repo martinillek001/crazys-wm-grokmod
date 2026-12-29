@@ -647,6 +647,8 @@ void cBuilding::load_xml(const tinyxml2::XMLElement& root)
         m_Given.Cured = week->IntAttribute("Cured", 0);
         m_Given.Bettors = week->IntAttribute("Bettors", 0);
         m_Given.Admirers = week->IntAttribute("Admirers", 0);
+        m_Given.Fans = week->IntAttribute("Fans", 0);
+        m_Given.Men = week->IntAttribute("MenJoined", 0);
         m_Given.Fighters = week->IntAttribute("FightersFed", 0);
         m_Given.Hearty = week->IntAttribute("HeartyFood", 0);
         if (const char* winner = week->Attribute("Winner")) m_Given.Winner = winner;
@@ -690,6 +692,8 @@ void cBuilding::save_xml(tinyxml2::XMLElement& root) const
         week.SetAttribute("FightersFed", m_Given.Fighters);
         week.SetAttribute("HeartyFood", m_Given.Hearty);
     }
+    if (m_Given.Fans > 0) week.SetAttribute("Fans", m_Given.Fans);
+    if (m_Given.Men > 0) week.SetAttribute("MenJoined", m_Given.Men);
     if (m_Given.Admirers > 0) {
         week.SetAttribute("Admirers", m_Given.Admirers);
         week.SetAttribute("Winner", m_Given.Winner.c_str());

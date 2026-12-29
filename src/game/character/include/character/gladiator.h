@@ -78,6 +78,8 @@ struct sGladiator {
     int EveningWeek = -1;       ///< the week of her evening in a brothel of the player, in which she does not fight (WinnersEvening.h)
     std::string EveningAt;      ///< and the name of the brothel
     int FedWeek = -1;           ///< the last week in which she had the hearty food of the farm (Kitchen.h)
+    int MetWeek = -1;           ///< the last week in which she met her admirers (Admirers.h),
+    int Guests = 0;             ///< and how many of them come to a brothel or a casino of the player in the week after it
     int FreedomFrom = -1;       ///< she fights for her freedom since she had won so many fights; below 0 for no promise (FreedomFight.h)
     int HealedWeek = 0;         ///< a wound keeps her out of the arena until this week
     int Wins = 0;

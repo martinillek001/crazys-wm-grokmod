@@ -190,6 +190,7 @@ namespace screens {
         protected:
             int m_10PotionsBtn_id    = -1;
             int m_20PotionsBtn_id    = -1;
+            int m_AdmirersBtn_id     = -1;
             int m_AdvertisingHeading_id = -1;
             int m_AdvertisingResult_id = -1;
             int m_AdvertisingSlider_id = -1;

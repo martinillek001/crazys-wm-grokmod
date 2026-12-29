@@ -20,6 +20,7 @@
 #include <sstream>
 #include <tinyxml2.h>
 #include <vector>
+#include "Admirers.h"
 #include "Establishment.h"
 #include "Factions.h"
 #include "Gladiators.h"
@@ -43,9 +44,6 @@ namespace {
              "The gold league and the big tournament are held here, and every fight brings 15% more."},
     }};
 
-    /// Which group of the crowd likes this style: the poor, the middle class or the rich. Each likes as many styles with a
-    /// weapon as with magic.
-    enum EGroup { POOR, MIDDLE, RICH };
     constexpr EGroup LIKED_BY[gladiators::NUM_STYLES] = {RICH, MIDDLE, MIDDLE, POOR, POOR, MIDDLE, MIDDLE, RICH};
     constexpr double STYLES_OF[] = {2, 4, 2};
     /// How strongly the crowd shows what it likes.
@@ -99,6 +97,7 @@ void sBusiness::save(tinyxml2::XMLElement& el) const {
     el.SetAttribute("ArenaClass", static_cast<int>(Class));
     if (Equipment) el.SetAttribute("ArenaEquipment", Equipment);
     if (InfirmaryFree) el.SetAttribute("InfirmaryFree", InfirmaryFree);
+    if (Admirers) el.SetAttribute("Admirers", Admirers);
 }
 
 void sBusiness::load(const tinyxml2::XMLElement& el) {
@@ -108,6 +107,7 @@ void sBusiness::load(const tinyxml2::XMLElement& el) {
     Class = static_cast<EClass>(std::clamp(el.IntAttribute("ArenaClass", static_cast<int>(EClass::CITY)), 0, NUM_CLASSES - 1));
     Equipment = el.UnsignedAttribute("ArenaEquipment", old ? STANDS | INFIRMARY : 0) & ALL;
     InfirmaryFree = el.IntAttribute("InfirmaryFree", 0);
+    Admirers = std::clamp(el.IntAttribute("Admirers", admirers::NOBODY), 0, admirers::NUM_WHO - 1);
 }
 
 sBusiness* of(cBuilding& building) {
@@ -195,6 +195,8 @@ sCrowd crowd(const cBuilding& building) {
     establishment::more_rich(result.Posters, result.Poor, result.Middle, result.Rich);
     return result;
 }
+
+EGroup liked_by(int style) { return LIKED_BY[std::clamp(style, 0, gladiators::NUM_STYLES - 1)]; }
 
 double style_factor(const sCrowd& crowd, int style) {
     if (style < 0 || style >= gladiators::NUM_STYLES) return 1.0;

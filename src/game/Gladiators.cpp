@@ -18,6 +18,7 @@
 #include <cmath>
 #include <tinyxml2.h>
 #include "ArenaBusiness.h"
+#include "Admirers.h"
 #include "ArenaKit.h"
 #include "ArenaPatients.h"
 #include "cGirls.h"
@@ -428,13 +429,13 @@ sGear gear(const sGirl& girl, EStyle style) {
 double sStrength::used() const { return 0.5 + 0.5 * Experience / 100.0; }
 
 double sStrength::total() const {
-    return std::max(1.0, Skills * used() + Weapon + Armor + Accessory + Draught + Food + Advantage + Tactics - Tired);
+    return std::max(1.0, Skills * used() + Weapon + Armor + Accessory + Draught + Food + Advantage + Tactics + Admirers - Tired);
 }
 
 std::string sStrength::text() const {
     std::string text = std::to_string(std::lround(Skills * used())) + " skills";
     text += signed_part(Weapon + Armor + Accessory, "gear") + signed_part(Draught, "draught") + signed_part(Food, "food") + signed_part(Advantage, "style") +
-            signed_part(Tactics, "tactics");
+            signed_part(Tactics, "tactics") + signed_part(Admirers, "admirers");
     return text + signed_part(-static_cast<int>(std::lround(Tired)), "tired");
 }
 
@@ -451,6 +452,7 @@ sStrength strength(const sGirl& girl, EStyle hers) {
     if (kit::has(girl, kit::GRIP)) result.Accessory = kit::GRIP_POINTS;
     if (kit::drinks(girl)) result.Draught = kit::DRAUGHT_POINTS;
     if (kitchen::hearty(girl)) result.Food = kitchen::STRENGTH;
+    if (admirers::tired(girl)) result.Admirers = -admirers::TIRED;
     result.Tactics = TACTICS_POINTS * std::clamp(girl.m_Gladiator.Tactics, -1, 1);
     result.Tired = std::max(0, girl.tiredness() - 50) / 5.0 + std::max(0, 60 - girl.health()) / 6.0;
     if (data(hers).Magic) result.Tired += std::max(0, 30 - girl.mana()) / 3.0;
@@ -668,6 +670,8 @@ void sGladiator::save(tinyxml2::XMLElement& girl) const {
     }
     if (FedWeek >= 0) element.SetAttribute("FedWeek", FedWeek);
     if (FreedomFrom >= 0) element.SetAttribute("FreedomFrom", FreedomFrom);
+    if (MetWeek >= 0) element.SetAttribute("MetWeek", MetWeek);
+    if (Guests > 0) element.SetAttribute("Guests", Guests);
     if (HealedWeek > 0) element.SetAttribute("HealedWeek", HealedWeek);
     if (Wins > 0) element.SetAttribute("Wins", Wins);
     if (Losses > 0) element.SetAttribute("Losses", Losses);
@@ -706,6 +710,8 @@ void sGladiator::load(const tinyxml2::XMLElement& girl) {
     if (const char* at = element->Attribute("EveningAt")) EveningAt = at;
     FedWeek = element->IntAttribute("FedWeek", -1);
     FreedomFrom = element->IntAttribute("FreedomFrom", -1);
+    MetWeek = element->IntAttribute("MetWeek", -1);
+    Guests = std::max(0, element->IntAttribute("Guests", 0));
     HealedWeek = element->IntAttribute("HealedWeek", 0);
     Wins = element->IntAttribute("Wins", 0);
     Losses = element->IntAttribute("Losses", 0);
