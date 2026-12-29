@@ -20,6 +20,7 @@
 #include <algorithm>
 #include "cTariff.h"
 #include "cGirls.h"
+#include "ArenaKit.h"
 #include "character/sanity.h"
 #include <tinyxml2.h>
 #include "utils/algorithms.hpp"
@@ -3914,12 +3915,13 @@ void cGirls::FireGirls(const std::vector<sGirl*>& targets) {
         auto girl = targets[i];
         if(i == 0) {
             ss << girl->FullName();
-        } else if (i == targets.size() - 2) {
+        } else if (i == targets.size() - 1) {
             ss << ", and " << girl->FullName();
         } else {
             ss << ", " << girl->FullName();
         }
         assert(girl->m_Building);
+        kit::take_off(*girl);       // the arena keeps its weapons
         g_Game->girl_pool().GiveGirl(girl->m_Building->remove_girl(girl));
     }
     ss << ".";
@@ -4037,6 +4039,7 @@ void cGirls::SellSlaves(const std::vector<sGirl*>& target) {
         assert(girl->is_slave());
         // stage 3b: a slave without papers tells what was done to her
         law::testify(*girl);
+        kit::take_off(*girl);       // the arena keeps its weapons
         g_Game->gold().slave_sales(g_Game->tariff().slave_sale_price(*girl));
         g_Game->player().slaves_sold(1);
         g_Game->girl_pool().GiveGirl(girl->m_Building->remove_girl(girl));

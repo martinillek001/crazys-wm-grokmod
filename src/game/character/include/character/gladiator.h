@@ -31,7 +31,34 @@ struct sArenaOpponent {
     double Experience = 0;      ///< 0..100
     int Gear = 0;               ///< what her weapon and armor add
     bool Free = false;          ///< nobody owns her, so she may join the player
+    bool Guarded = false;       ///< no style has an advantage over her: the accessory of her style (ArenaKit.h)
+    bool SecondBreath = false;  ///< the talisman: a fight she loses may be fought again
     int Week = 0;               ///< the week in which the arena chose her
+};
+
+/// The kit of a fighter, made for her or bought for her (ArenaKit.h). None of it is an item of her inventory.
+struct sArenaKit {
+    static constexpr int SLOTS = 3;             ///< kit::ESlot
+    struct sPiece {
+        int Grade = 0;          ///< kit::EGrade; 0 for none
+        bool Magic = false;     ///< a focus or a robe instead of a weapon or armor
+    };
+    struct sOrder {
+        int What = 0;           ///< the grade or the accessory; 0 for no order
+        int Done = 0;           ///< the craft points that are in it already
+    };
+    sPiece Pieces[2];           ///< the weapon and the armor
+    int Accessory = 0;          ///< kit::EAccessory
+    int AccessoryStyle = -1;    ///< gladiators::EStyle, for the accessory of a style
+    int Evenings = 0;           ///< how many evenings of fights the accessory still lasts
+    sOrder Orders[SLOTS];
+    int Drinks = 0;             ///< kit::EDrinks: when she gets a draught
+    int DrinkWeek = -1;         ///< the week in which she got the last one
+    int WornWeek = -1;          ///< the week in which she fought last
+
+    bool empty() const;
+    void save(tinyxml2::XMLElement& gladiator) const;
+    void load(const tinyxml2::XMLElement& gladiator);
 };
 
 /// What the arena knows of a girl: her style, her experience and her next fight (Gladiators.h).
@@ -46,6 +73,7 @@ struct sGladiator {
     int Wins = 0;
     int Losses = 0;
     sArenaOpponent Opponent;
+    sArenaKit Kit;
 
     void save(tinyxml2::XMLElement& girl) const;
     void load(const tinyxml2::XMLElement& girl);

@@ -623,6 +623,45 @@ namespace screens {
             int m_UnequipRightBtn_id = -1;
     };
 
+    class cKitScreenBase : public cInterfaceWindowXML 
+    {
+        public:
+            cKitScreenBase();
+            
+            static std::shared_ptr<cInterfaceWindow> create();
+            
+        private:
+            void process() override { };
+            void set_ids() override;
+            
+            virtual void setup_callbacks() = 0;
+    
+        protected:
+            int m_AccessoriesToggle_id = -1;
+            int m_BackBtn_id         = -1;
+            int m_BuyBtn_id          = -1;
+            int m_BuysToggle_id      = -1;
+            int m_CancelBtn_id       = -1;
+            int m_DrinksBtn_id       = -1;
+            int m_DrinksTxt_id       = -1;
+            int m_FighterList_id     = -1;
+            int m_FightersHeading_id = -1;
+            int m_GradeBtn_id        = -1;
+            int m_GradeTxt_id        = -1;
+            int m_KitName_id         = -1;
+            int m_OfferHeading_id    = -1;
+            int m_OfferList_id       = -1;
+            int m_OfferTxt_id        = -1;
+            int m_OrderBtn_id        = -1;
+            int m_SalveToggle_id     = -1;
+            int m_StoreTxt_id        = -1;
+            int m_TakeBtn_id         = -1;
+            int m_TakeOffBtn_id      = -1;
+            int m_WishesHeading_id   = -1;
+            int m_WomanHeading_id    = -1;
+            int m_WomanTxt_id        = -1;
+    };
+
     class cLeagueScreenBase : public cGameWindow 
     {
         public:
@@ -641,6 +680,7 @@ namespace screens {
             int m_BronzeBtn_id       = -1;
             int m_CupList_id         = -1;
             int m_GoldBtn_id         = -1;
+            int m_KitBtn_id          = -1;
             int m_LeagueName_id      = -1;
             int m_OwnHeading_id      = -1;
             int m_OwnList_id         = -1;

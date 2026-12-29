@@ -24,6 +24,7 @@
 #include <sstream>
 #include "Audience.h"
 #include "Family.h"
+#include "ArenaKit.h"
 #include "Gladiators.h"
 #include "League.h"
 #include "IGame.h"
@@ -334,6 +335,15 @@ namespace {
             arena.rows.push_back(fact("Chance", percent(fight.Wins), ESheetTone::NEUTRAL, "Every fight has a winner."));
         }
         arena.rows.push_back(fact("Tactics", capitalized(g::tactics_text(her.Tactics))));
+        static const char* places[] = {"Weapon", "Armor", "Accessory"};
+        for (int slot = 0; slot < kit::NUM_SLOTS; ++slot) {
+            const std::string order = kit::order_text(girl, kit::ESlot(slot));
+            const bool lasts = slot == kit::ACCESSORY && her.Kit.Evenings > 0;
+            arena.rows.push_back(fact(places[slot], capitalized(kit::short_text(girl, kit::ESlot(slot))), ESheetTone::NEUTRAL,
+                                      capitalized(kit::text(girl, kit::ESlot(slot))) + ". " + (lasts ? "It lasts for " + std::to_string(her.Kit.Evenings) + " more evenings of fights. " : "") +
+                                      (order.empty() ? "The Kit button among the girls of the arena shows what there is for her."
+                                                     : "Ordered: " + order + ".")));
+        }
         if (const int out = g::weeks_wounded(girl)) {
             arena.rows.push_back(fact("Wounded", weeks(out) + " more", ESheetTone::DANGER, "The healer does not let her fight before."));
         } else if (!rests) {

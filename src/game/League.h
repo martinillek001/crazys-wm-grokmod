@@ -171,6 +171,8 @@ namespace league {
         /// Chooses the next opponent of the player's girl, unless she has one. False if she has none this week: it is the
         /// week of the tournament and she is not in it.
         bool draw(sGirl& girl);
+        /// Whether she is one of the sixteen women of the coming tournament.
+        bool in_cup(const sGirl& girl) const;
         /// Her fight of this week. Nothing if nobody was left for her.
         std::optional<sBout> fight(sGirl& girl, const Present& present);
         /// The tournament of this week, as it went for her. Nothing if she did not take part.
@@ -247,7 +249,7 @@ namespace league {
         void record(sFighter& fighter, bool won, int others_points, int other);
         /// What she takes from a fight, if she is not the player's.
         void after_fight(sFighter& fighter, bool won, double lead);
-        bool bout(sFighter& a, sFighter& b, double lead);
+        bool bout(sFighter& a, sFighter& b, double lead, double chance);
         void note(const sFighter& winner, const sFighter& loser, double winners, double losers);
         void play_rest();
 

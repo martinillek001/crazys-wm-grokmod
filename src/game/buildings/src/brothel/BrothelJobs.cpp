@@ -18,6 +18,7 @@
 */
 
 #include "BrothelJobs.h"
+#include "ArenaKit.h"
 #include "cGirls.h"
 #include "IGame.h"
 #include "sStorage.h"
@@ -2239,6 +2240,13 @@ void CatacombJob::JobProcessing(sGirl& girl, cGirlShift& shift) const {
             item_list += ((item_list.empty()) ? "   " : ",\n   ") + TempItem->m_Name;
             num_items++;
         }
+    }
+
+    // the raw material of a masterpiece (ArenaKit.h)
+    constexpr int RARE_MATERIAL = 10;
+    if (shift.chance(RARE_MATERIAL)) {
+        g_Game->armory().add_rare(1);
+        ss << "She found a crystal of the deep, enough for one masterpiece for a fighter of the arena.\n \n";
     }
 
     if (num_monsters > 0) {

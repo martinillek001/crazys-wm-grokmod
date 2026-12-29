@@ -39,6 +39,7 @@
 #include "Treatments.h"
 #include "TownEvents.h"
 #include "Applicants.h"
+#include "ArenaKit.h"
 #include "League.h"
 #include "Audience.h"
 #include "Family.h"
@@ -162,6 +163,7 @@ void cGame::NewGame(const std::function<void(std::string)>& callback) {
     town_events().reset();
     applicants().reset();
     league().reset();
+    armory().reset();
     household().reset();
     family().reset();
     audiences().reset();
@@ -244,6 +246,7 @@ void cGame::LoadGame(const tinyxml2::XMLElement& source, const std::function<voi
     applicants().load(source.FirstChildElement("Applicant"));
     // the league of the arena (an older save starts with a new one)
     league().load(source.FirstChildElement("League"));
+    armory().load(source.FirstChildElement("Armory"));
     household().load(source.FirstChildElement("Household"));
     family().load(source.FirstChildElement("Family"));
     audiences().load(source.FirstChildElement("Audiences"));
@@ -469,6 +472,7 @@ void cGame::SaveGame(tinyxml2::XMLElement& root) {
     town_events().save(PushNewElement(el, "TownEvents"));
     applicants().save(PushNewElement(el, "Applicant"));
     league().save(PushNewElement(el, "League"));
+    armory().save(PushNewElement(el, "Armory"));
     household().save(PushNewElement(el, "Household"));
     family().save(PushNewElement(el, "Family"));
     audiences().save(PushNewElement(el, "Audiences"));
@@ -577,6 +581,7 @@ void cGame::NextWeek()
     audiences().close();
     household().begin_week();
     family().begin_week();
+    armory().begin_week();
     gang_manager().GangStartOfShift();
 
     auto parallel_buildings = [&](auto&& f){
@@ -601,6 +606,7 @@ void cGame::NextWeek()
     // the girls eat before the farm sells what is left, and the outfits the workshop did not make are bought
     kitchen::week();
     outfits::week();
+    armory().week_end();
     // the hostesses of your house may have a feast ready for the nobility
     feasts::week();
     // what a residence costs, and the mass in its chapel

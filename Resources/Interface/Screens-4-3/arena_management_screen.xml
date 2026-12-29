@@ -1,5 +1,6 @@
 <Screen Extends="girl_management_base.xml">
 <Button     Name="LeagueButton"         Label="League" Icon="list" Style="secondary"         XPos="862"     YPos="550"      Width="120"     Height="32"     Transparency="true" PushWindow="League" Tooltip="The league" TooltipText="Where your fighters stand, whom they fight next, and the tables of all leagues."/>
+<Button     Name="KitButton"            Label="Kit" Style="secondary"         XPos="778"     YPos="550"      Width="80"     Height="32"     Transparency="true" PushWindow="Kit" Tooltip="The kit" TooltipText="Weapons, armor, accessories and draughts for your fighters: order them in the workshop or buy them in the town."/>
 <ListBox    Name="GirlList"                                         XPos="7"       YPos="35"       Width="765"     Height="548"    FontSize="11"       RowHeight="21"      Border="1"          Events="true"      Multi="true"   ShowHeaders="true"   HeaderDiv="true"   HeaderClicksSort="true"   >
 <Column     Name="Name"              Header="Girl Name"                  Offset="0" />
 <Column     Name="Health"            Header="Health"                     Offset="150" />

@@ -26,6 +26,7 @@
 #include "Household.h"
 #include "IGame.h"
 #include "cGirlGangFight.h"
+#include "ArenaKit.h"
 #include "Gladiators.h"
 #include "League.h"
 #include "sStorage.h"
@@ -58,6 +59,9 @@ public:
 protected:
     /// The healer of the arena does not let the wounded in.
     bool CheckCanWork(cGirlShift& shift) const override;
+    /// A fight teaches her what her style needs: combat or magic quickly, the stats slowly. A night without a fight
+    /// teaches nothing.
+    std::vector<sPractice> shift_practice(cGirlShift& shift) const override;
     /// Who met whom, and what the fight costs her. `strength` is hers before the fight.
     void tell_fight(cGirlShift& shift, const gladiators::sStrength& strength, const gladiators::sResult& result,
                     const sArenaOpponent& opponent, const std::string& whose) const;
@@ -211,6 +215,12 @@ bool ArenaFight::CheckCanWork(cGirlShift& shift) const {
     return true;
 }
 
+std::vector<sPractice> ArenaFight::shift_practice(cGirlShift& shift) const {
+    if (!gladiators::fought(shift.girl())) return {};
+    const auto& style = gladiators::data(gladiators::style(shift.girl()));
+    return {{style.Magic ? SKILL_MAGIC : SKILL_COMBAT, true}, {style.First}, {style.Second}, {STAT_CONSTITUTION}};
+}
+
 void ArenaFight::tell_fight(cGirlShift& shift, const gladiators::sStrength& strength, const gladiators::sResult& result,
                             const sArenaOpponent& opponent, const std::string& whose) const {
     const auto hers = gladiators::style(shift.girl()), others = gladiators::EStyle(opponent.Style);
@@ -222,6 +232,8 @@ void ArenaFight::tell_fight(cGirlShift& shift, const gladiators::sStrength& stre
        << " to win.\n";
     if (strength.Advantage >= 8) ss << gladiators::reason(hers, others) << "\n";
     else if (strength.Advantage <= -8) ss << gladiators::reason(others, hers) << "\n";
+    if (result.Again && result.Won) ss << "She was beaten already when her talisman gave her a second breath, and she fought on.\n";
+    else if (result.Again) ss << "She had won already when a talisman gave the other one a second breath.\n";
     ss << "\n";
 }
 
@@ -241,10 +253,11 @@ namespace {
         }
         if (!result.Wounded) return;
         shift.data().EventType = EVENT_DANGER;
-        shift.data().EventMessage << "\n\nShe was wounded. The healer closed the wound, and she can not fight for the next "
-                                  << gladiators::WOUND_WEEKS << " weeks.";
-        g_Game->push_message(shift.girl().FullName() + " was wounded in the arena and can not fight for " +
-                             std::to_string(gladiators::WOUND_WEEKS) + " weeks.", COLOR_WARNING);
+        const bool salve = result.WeeksOut < gladiators::WOUND_WEEKS;
+        const std::string out = result.WeeksOut == 1 ? "a week" : std::to_string(result.WeeksOut) + " weeks";
+        shift.data().EventMessage << "\n\nShe was wounded. The healer closed the wound" << (salve ? " and put your salve on it" : "")
+                                  << ", and she can not fight for " << out << ".";
+        g_Game->push_message(shift.girl().FullName() + " was wounded in the arena and can not fight for " + out + ".", COLOR_WARNING);
     }
 
     void tell_pregnancy(cGirlShift& shift) {
@@ -279,12 +292,15 @@ namespace {
     }
 
     /// One win in ten brings a girl: one of the unique girls who fight in arenas if there are any left, or the loser
-    /// herself if she is new here and nobody owns her.
+    /// herself if she is new here and nobody owns her. The festive cloak wins over more of them, and not only the new ones.
     bool loser_joins(sGirl& girl, cGirlShift& shift, const sArenaOpponent& opponent) {
-        if (!shift.chance(10)) return false;
-        auto joins = g_Game->GetRandomUniqueGirl(false, false, true);
+        const bool lucky = shift.chance(10);
+        const bool cloak = kit::has(girl, kit::CLOAK) && opponent.Free && opponent.Experience <= kit::CLOAK_LIMIT &&
+                           shift.chance(kit::CLOAK_PERCENT);
+        if (!lucky && !cloak) return false;
+        auto joins = lucky ? g_Game->GetRandomUniqueGirl(false, false, true) : nullptr;
         const bool unique = joins != nullptr;
-        if (!joins && opponent.Free && opponent.Experience <= gladiators::NEWCOMER_LIMIT) {
+        if (!joins && (cloak || (opponent.Free && opponent.Experience <= gladiators::NEWCOMER_LIMIT))) {
             joins = come_alive(opponent);
             if (joins) g_Game->league().leaves(opponent.Id);
         }
@@ -322,6 +338,9 @@ void ArenaFight::crowd_pays(cGirlShift& shift, double gold, double ticket) const
     }
 }
 
+/// percent of the beaten beasts whose skin is the rare raw material of a masterpiece (ArenaKit.h)
+constexpr int BEAST_TROPHY = 8;
+
 FightBeasts::FightBeasts() : ArenaFight(JOB_FIGHTBEASTS, "ArenaFightBeasts.xml") {
 
 }
@@ -344,10 +363,11 @@ bool FightBeasts::CheckCanWork(cGirlShift& shift) const {
 void FightBeasts::JobProcessing(sGirl& girl, cGirlShift& shift) const {
     auto& ss = shift.data().EventMessage;
 
-    const bool own_armor = girl.get_num_item_equiped(sInventoryItem::Armor);
+    const bool own_armor = girl.get_num_item_equiped(sInventoryItem::Armor) || kit::wears_armor(girl);
     const bool has_armor = own_armor || shift.chance(100 * outfits::share(shift.building()));
     bool has_wpn =
-            girl.get_num_item_equiped(sInventoryItem::Weapon) + girl.get_num_item_equiped(sInventoryItem::SmWeapon);
+            girl.get_num_item_equiped(sInventoryItem::Weapon) + girl.get_num_item_equiped(sInventoryItem::SmWeapon) > 0 ||
+            kit::grade(girl, kit::WEAPON, gladiators::style(girl)) > 0;
 
     if (!has_armor) {
         ss << "The crowd can't believe you sent ${name} out to fight without armor";
@@ -381,6 +401,10 @@ void FightBeasts::JobProcessing(sGirl& girl, cGirlShift& shift) const {
         roll_max /= 4;
         shift.data().Tips = shift.uniform(10, 10 + roll_max);
         girl.fame(2);
+        if (shift.chance(BEAST_TROPHY)) {
+            g_Game->armory().add_rare(1);
+            ss << " Its skin was so fine that the workshop can make a masterpiece of it.";
+        }
     } else {
         ss << "${name} was unable to win the fight.";
         enjoy -= 1;

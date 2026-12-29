@@ -24,6 +24,7 @@
 #include <set>
 #include <tinyxml2.h>
 #include "League.h"
+#include "ArenaKit.h"
 #include "cGold.h"
 #include "cInventory.h"
 #include "cNameList.h"
@@ -392,11 +393,8 @@ TEST_CASE("League: the organisers thank the owner of the winner") {
     league.licence_bought();
     CHECK(establishment::licence_price(brothel) == price);
 
-    const auto worn = gladiators::gear(*girl, gladiators::SWORD);
     league.thank(league::MERCHANTS, *girl);
-    CHECK(gladiators::gear(*girl, gladiators::SWORD).WeaponPoints > worn.WeaponPoints);
-    league.thank(league::MERCHANTS, *girl);
-    CHECK(gladiators::gear(*girl, gladiators::SWORD).ArmorPoints > worn.ArmorPoints);
+    CHECK(g_Game->armory().rare() == 2);        // for two masterpieces of the workshop
 
     before = standing(factions::EFaction::NOBILITY);
     league.thank(league::NOBILITY, *girl);

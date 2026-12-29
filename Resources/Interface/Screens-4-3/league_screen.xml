@@ -46,5 +46,6 @@
 <Column     Name="LoserStrength"    Header="Str."                   Offset="428"  />
 </ListBox>
 
+<Button     Name="KitButton"        Label="Kit" Style="secondary"         XPos="690" YPos="690"  Width="150"   Height="40"     Transparency="true" PushWindow="Kit" Tooltip="The kit" TooltipText="Weapons, armor, accessories and draughts for your fighters: order them in the workshop or buy them in the town."/>
 <Button     Name="BackButton"       Label="Back" Icon="back" Style="secondary"         XPos="847" YPos="690"  Width="150"   Height="40"     Transparency="true" PushWindow="<back>"/>
 </Screen>

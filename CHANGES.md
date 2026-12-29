@@ -1,4 +1,71 @@
 # After Velvet Crown 1.5 alpha
+## The arena: the kit of the fighters, from your workshop
+The fourth step of the new arena. You order a weapon, armor, an accessory or a draught for one fighter, and the workshop and
+the brewer of the farm make it before anything they sell. The new screen "Kit" (a button in the management of the arena and
+in the league) shows who has what, what there is for her and what it costs.
+* **Weapon and armor**, for a mage a focus and a robe, in three grades. A warrior and a mage pay the same for the same strength:
+
+  | | Strength | In the town | Materials in the workshop | |
+  |---|---|---|---|---|
+  | Decent | +4 | 400 | 120 | |
+  | Excellent | +6 | 800 | 240 | |
+  | Masterly | +9 | not for sale | 750 and a rare raw material | from an experience of 50 |
+
+* **One accessory** from an experience of 20. It lasts for 26 evenings of fights.
+  - The accessory of her style takes away what is bad for it: a rune blade, a beast skin lining, bell sinkers, war paint, a
+    lava crystal, a winter robe, a forged circle or a mirror veil. 300 in the town or 90 for materials, for an ice mage half.
+  - A grip or a focus made to measure adds 2 points (400 or 120).
+  - The talisman of the second breath: every fifth lost fight is fought again (900, or 270 and a rare raw material).
+  - Leather padding halves the risk of a wound and the bruises (400 or 120).
+  - The festive cloak: a free woman she beats joins you more often, by 10 of 100 wins, up to an experience of 30 (400 or 120).
+* **Draughts**: 4 points more for one evening (100 or 30), never, in the big tournament or for every fight. **The wound salve**
+  (250 or 75) makes one week of rest out of two.
+* **Who makes it**: the blacksmith, the tailor, the cobbler, the jeweler, the craftswoman and the brewer. A decent piece comes out
+  excellent in 5 to 33 of 100 cases, the better the better she is at crafting.
+* **Rare raw materials** come from the catacombs, now and then from a beaten beast, and from the big tournament of the merchants.
+* **Repairs** cost 1 % of the price in a week with a fight, in the workshop only the materials, and for a berserker half.
+* **Without a click**: the arena orders weapons and armor up to the grade you choose, keeps up the accessories and the salve, and
+  buys in the town what no girl of yours makes. All of this is off until you turn it on. What a fighter no longer needs goes
+  to the store and to the next one, also when you sell her.
+* The kit is no item. The list of items has not grown, and nothing of it is in her inventory.
+* **Old games**: what a girl owns still counts, if it is better. Things of little worth, such as a dagger or leather pads, are
+  "simple" now and add 2 points instead of 4, and so does the armor that the workshop makes for the whole arena. An excellent
+  or masterly weapon of her own adds one point less than before, and such armor one more.
+
+### Repairs on the way
+* **The fights taught warriors faster than mages.** Every fight gave points at random to combat, magic, constitution and
+  agility, whatever her style, so a swordswoman learned what she needed and a mage did not. In two years a stable of
+  warriors earned 30 percent more than one of mages. A fight now teaches her what her style needs, combat or magic quickly
+  and up to 90, her stats slowly, and a night without a fight teaches nothing. A mage may win Strong Magic in the arena, as
+  a warrior may become a Brawler or Strong, and Fleet of Foot comes half as often. The difference is about 7 percent now.
+* "You fire Vala, and Kara, Mira." had the "and" in the wrong place.
+
+### Measured
+Gold a girl earns the arena in a week of the second year, after all costs, with 16 fighters. Each line is an average of 50
+games and is right to about 12 either way. What a line adds is against the first one, and what the kit itself costs is not
+in it:
+
+| | Skills of 60 | Skills of 80 |
+|---|---|---|
+| Decent weapon and armor | 357 | 534 |
+| No kit | -96 | -110 |
+| Excellent | +30 | +20 |
+| Masterly | +39 | +44 |
+| The accessory of her style | +23 | +24 |
+| A grip or a focus | +31 | +6 |
+| The talisman | +52 | +35 |
+| Padding | +19 | +8 |
+| Padding, and she fights all out | +38 | +22 |
+
+* The talisman does the most and costs the most: 10 gold a week from the workshop with a rare raw material, 35 in the town.
+  The others cost 3 to 5 from the workshop and 12 to 15 in the town. It is the best for most fighters while you have rare raw
+  materials for it, and a masterpiece needs them, too. Without them the accessory of her style or the grip does more for its
+  price, and padding for a girl who fights all out.
+* With fewer fighters each of them earns more, and so does her kit, because the crowd pays the best four fights in full.
+* 16 warriors with an excellent kit earn 412 and 582 each, 16 mages 386 and 546.
+* Four girls with a decent kit and the new way of learning earn 630, 842 and 1,139 each with skills of 45, 60 and 80. Before the
+  new arena it was 691, 829 and 1,104.
+
 ## The arena: the league, the qualification and the big tournament
 The third step of the new arena. Whoever has the job of a fighter takes part by herself. You choose nobody's opponent and
 sign nobody up.
@@ -10,8 +77,8 @@ sign nobody up.
 * **The big tournament** follows in the 13th week, while the others rest: 10 women of the gold league, 4 of the silver one
   and 2 of the bronze one, in one evening. The prize is 16,500 gold before the share of the girl. The city hall, the
   merchants, the nobility and the church hold it in turns, and each thanks the owner of the winner in its own way: a
-  quarter off the next licence of a brothel, a weapon or an armor of the best quality, a patron who comes sooner, a
-  blessing that heals the next wound.
+  quarter off the next licence of a brothel, the raw materials for two masterpieces, a patron who comes sooner, a blessing
+  that heals the next wound.
 * **24 famous women** start the gold league, three of each style, from Xena to Morgana. They have no pictures yet. Twelve
   are free. Twelve are slaves of townspeople, and each has a story of the mistake that cost her her freedom.
 * **Your rivals** send two to eight girls each. They are the real girls of their houses, so a girl who comes to you brings
@@ -86,8 +153,8 @@ girl in. The gangs, the catacombs and the city guard fight as before.
   often. The game proposes the style that suits her; the new button "Arena" on her page changes it. Before her first fight
   she just takes it, later she learns it in four weeks of fights or training.
 * **Tactics**: careful for 4 points less and a third of the wounds, or all out for 4 points more and three times the wounds.
-* **Gear** counts whether she wears it or not: a decent, an excellent or a masterly weapon adds 4, 7 or 10 points, armor 4, 5
-  or 8. A staff and a robe do for a mage what a sword and a mail do for a warrior. A masterpiece needs an experience of 50.
+* **Gear** counts whether she wears it or not: a simple, decent, excellent or masterly weapon adds 2, 4, 6 or 9 points, and
+  armor as much. A staff and a robe do for a mage what a sword and a mail do for a warrior. A masterpiece needs an experience of 50.
 * **The crowd pays for strong fighters**, 1.37 times for a win and 0.63 times for a defeat, and more for a girl who is famous,
   beautiful or has a trait it likes: an Idol, a Heroine, a Gladiatrix. A fight against a beast pays 40 % more and teaches half.
 * A beaten newcomer whom nobody owns may join you, as before. Now she is the woman your girl fought, with her name, her style
