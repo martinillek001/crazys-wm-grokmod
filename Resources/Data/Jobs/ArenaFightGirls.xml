@@ -5,8 +5,8 @@
         week, against a woman with about as many points. Everybody starts in the qualification and can
         rise to the bronze, the silver and the gold league, where the crowd pays more. Every 13 weeks the
         best sixteen meet in the big tournament. Every fight has a winner and nobody dies, but a wound
-        keeps her out for two weeks. The crowd pays in full for the best four fights of a night, half for
-        the next four and 15 percent for the rest.
+        keeps her out for two weeks. The crowd pays in full for the best three fights of a night, or
+        four with stands, half for the next four and 15 percent for the rest.
     </Description>
 
     <Config Shift="night-only" DefaultImage="Combat" FightingJob="1" BaseWages="50">

@@ -22,7 +22,9 @@
 #ifndef __CARENA_H
 #define __CARENA_H
 
+#include <algorithm>
 #include <vector>
+#include "ArenaBusiness.h"
 #include "buildings/cBuilding.h"
 
 struct sGirlShiftData;
@@ -40,15 +42,28 @@ public:
     /// The arena buys the beasts it lacks for the fights of the shift, if the player lets it (buy_beasts).
     void OnShiftPrepared(bool is_night) override;
     void OnEndShift(bool is_night) override;
+    /// The posters, the patrons of the fighters and the gate of the big tournament.
+    void OnEndWeek() override;
+
+    void save_xml(tinyxml2::XMLElement& root) const override;
+    void load_xml(const tinyxml2::XMLElement& root) override;
+
+    /// The class, the equipment and the crowd (ArenaBusiness.h).
+    arena::sBusiness& business() { return m_Business; }
+    const arena::sBusiness& business() const { return m_Business; }
 
     /// A girl fought and drew `spectators`, who would pay `gold` on their own. The crowd is one for the whole night, so
-    /// she is paid at the end of the shift, when all fights are known (see share).
-    void record_fight(sGirlShiftData& shift, int spectators, int gold);
+    /// she is paid at the end of the shift, when all fights are known (see share) and the announcer has done her work.
+    /// `league`: of the fight, league::NUM_LEAGUES for one against a beast. `rivals`: the two are rivals (League.h).
+    void record_fight(sGirlShiftData& shift, int spectators, int gold, int league, bool rivals = false);
+    /// The announcer has worked as well as this. Only the best one of a night counts.
+    void record_announcer(double performance) { m_Announcer = std::max(m_Announcer, performance); }
 
-    /// The crowd pays in full for the best FULL_FIGHTS fights of a night, half for the next FULL_FIGHTS and 15 % for the
-    /// rest. `place` is 0 for the fight that brings the most.
+    /// The crowd pays in full for the best fights of a night, FULL_FIGHTS of them if the arena has stands and one fewer if
+    /// not, half for the next FULL_FIGHTS and 15 % for the rest. `place` is 0 for the fight that brings the most.
     static constexpr int FULL_FIGHTS = 4;
-    static double share(int place);
+    static double share(int place, int full = FULL_FIGHTS);
+    int full_fights() const { return m_Business.has(arena::STANDS) ? FULL_FIGHTS : FULL_FIGHTS - 1; }
     /// What a seat costs, by the league of the fight. A fight against a beast counts for no league and fills few seats
     /// that cost anything.
     static constexpr double TICKETS[] = {22, 17, 13, 10};
@@ -60,9 +75,14 @@ private:
     struct sFight {
         sGirlShiftData* Shift = nullptr;
         int Spectators = 0;
-        int Gold = 0;
+        double Gold = 0;
+        int League = 0;
+        bool Rivals = false;
+        double Style = 1;               ///< what the crowd adds or takes for her style
     };
     std::vector<sFight> m_Fights;       ///< of the running shift
+    double m_Announcer = 0;             ///< of the running shift
+    arena::sBusiness m_Business;
 };
 
 namespace arena {

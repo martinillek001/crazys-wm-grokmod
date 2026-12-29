@@ -237,6 +237,7 @@ bool cJobManager::is_job_Paid_Player(JOBS Job)
 
         //arena
         Job ==    JOB_DOCTORE                ||    //
+        Job ==    JOB_ANNOUNCER              ||    // wins the crowd over for the fighters
         Job ==    JOB_GROUNDSKEEPER          ||    //
         Job ==    JOB_FIGHTTRAIN            ||    //
         Job ==    JOB_FIGHTARENAGIRLS        ||    //

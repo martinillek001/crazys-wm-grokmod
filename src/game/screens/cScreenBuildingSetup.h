@@ -33,6 +33,8 @@ public:
     // stage R2
     void refit_rooms();
     void upgrade_class();
+    void update_arena_widgets();
+    void equip_arena();
     void downgrade_class();
     void buy_equipment(unsigned equipment);
     /// Only for your house: the next building the girls can go to after the onboarding.

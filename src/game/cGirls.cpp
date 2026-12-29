@@ -879,7 +879,7 @@ std::vector<cGirls::sJobRatings> cGirls::GetJobRatings(const sGirl& girl)
     if (g_Game->has_building(BuildingType::ARENA))
     {
         all.push_back({BuildingType::ARENA, "Arena", {
-            JobRating(girl, {{JOB_DOCTORE, '-'}, {JOB_CITYGUARD, '?'}}),
+            JobRating(girl, {{JOB_DOCTORE, '-'}, {JOB_ANNOUNCER, '-'}, {JOB_CITYGUARD, '?'}}),
             JobRating(girl, {{JOB_FIGHTBEASTS, '-'}, {JOB_FIGHTARENAGIRLS, '-'}, {JOB_FIGHTTRAIN, '!'}})}});
     }
     if (g_Game->has_building(BuildingType::CLINIC))

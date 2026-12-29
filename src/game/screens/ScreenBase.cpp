@@ -126,6 +126,7 @@ void cBuildingSetupScreenBase::set_ids() {
     m_AdvertisingResult_id = get_id("AdvertisingResult");
     m_AdvertisingSlider_id = get_id("AdvertisingSlider");
     m_AdvertisingValue_id = get_id("AdvertisingValue");
+    m_ArenaEquipmentBtn_id = get_id("ArenaEquipmentButton");
     m_ArmorToggle_id     = get_id("ArmorToggle");
     m_AutoBuyPotionToggle_id = get_id("AutoBuyPotionToggle");
     m_AutoRestEndSlider_id = get_id("AutoRestEndSlider");
@@ -494,12 +495,15 @@ void cLeagueScreenBase::set_ids() {
     m_BackBtn_id         = get_id("BackButton");
     m_BronzeBtn_id       = get_id("BronzeButton");
     m_CupList_id         = get_id("CupList");
+    m_FameBtn_id         = get_id("FameButton");
+    m_FameList_id        = get_id("FameList");
     m_GoldBtn_id         = get_id("GoldButton");
     m_KitBtn_id          = get_id("KitButton");
     m_LeagueName_id      = get_id("LeagueName");
     m_OwnHeading_id      = get_id("OwnHeading");
     m_OwnList_id         = get_id("OwnList");
     m_QualificationBtn_id = get_id("QualificationButton");
+    m_RetireBtn_id       = get_id("RetireButton");
     m_SeasonTxt_id       = get_id("SeasonTxt");
     m_SilverBtn_id       = get_id("SilverButton");
     m_TableHeading_id    = get_id("TableHeading");

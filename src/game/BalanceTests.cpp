@@ -21,6 +21,8 @@
 #include <memory>
 #include <tinyxml2.h>
 #include "Factions.h"
+#include "Gladiators.h"
+#include "League.h"
 #include "IGame.h"
 #include "Produce.h"
 #include "Theatre.h"
@@ -181,14 +183,16 @@ TEST_CASE("arena: the crowd pays in full for four fights, half for four more and
 
     test_game::sHeadlessGame game;
     sArena arena;
+    arena.business() = {arena::EClass::CITY, arena::STANDS | arena::INFIRMARY};      // as before the classes
     std::vector<std::shared_ptr<sGirl>> girls;
     std::vector<std::unique_ptr<sGirlShiftData>> shifts;
     for (int i = 0; i < 10; ++i) {
         girls.push_back(std::make_shared<sGirl>(false));
         girls.back()->set_stat(STAT_HEALTH, 100);
+        girls.back()->m_Gladiator.Style = gladiators::ICE;        // the crowd of a city arena pays the usual for her
         shifts.push_back(std::make_unique<sGirlShiftData>(girls.back().get(), nullptr, JOB_FIGHTARENAGIRLS));
         // the best fights come last: the order of the girls does not matter
-        arena.record_fight(*shifts.back(), 100, 100 + 100 * i);
+        arena.record_fight(*shifts.back(), 100, 100 + 100 * i, league::BRONZE);
     }
     girls[9]->set_stat(STAT_HEALTH, 0);
     REQUIRE(girls[9]->is_dead());

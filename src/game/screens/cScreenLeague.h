@@ -23,7 +23,8 @@ namespace league { struct sFighter; }
 
 /**
  * The league of the arena: the girls of the player with their places and their next opponents, the tables of the three
- * leagues and the qualification, the ranking of the year and the last big tournament. Nothing has to be done here.
+ * leagues and the qualification, the ranking of the year, the last big tournament and the hall of fame. Nothing has to be
+ * done here, but the player can end the career of a great fighter.
  */
 class cScreenLeague : public screens::cLeagueScreenBase
 {
@@ -31,7 +32,7 @@ public:
     void init(bool back) override;
 
 private:
-    enum ETab { QUALIFICATION = 3, YEAR, TOURNAMENT, NUM_TABS };    ///< and before them the leagues
+    enum ETab { QUALIFICATION = 3, YEAR, TOURNAMENT, FAME, NUM_TABS };    ///< and before them the leagues
 
     void setup_callbacks() override;
 
@@ -40,6 +41,8 @@ private:
     void update_own();
     void update_table();
     void update_woman();
+    void update_fame();
+    void retire();
 
     int m_Tab = 0;
     int m_Woman = 0;            ///< her ID in the league

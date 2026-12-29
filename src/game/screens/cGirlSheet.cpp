@@ -305,6 +305,12 @@ namespace {
         if (her.Wins + her.Losses > 0) {
             arena.rows.push_back(fact("Fights", std::to_string(her.Wins) + " won" + DOT + std::to_string(her.Losses) + " lost"));
         }
+        if (her.Retired) {
+            arena.rows.push_back(fact("Career", "Ended with honours", ESheetTone::BRASS,
+                                      "She is in the hall of fame of the arena and does not fight any more. She is a better announcer, "
+                                      "guard and recruiter than before, and the best Doctore."));
+            return arena;
+        }
         if (purchase || !girl.m_Building || girl.m_Building->type() != BuildingType::ARENA) {
             arena.rows.push_back(fact("Strength", std::to_string(std::lround(strength.total())), ESheetTone::NEUTRAL, strength.text()));
             return arena;
@@ -318,6 +324,18 @@ namespace {
                                       place->League < league::QUALIFICATION ? ESheetTone::GOOD : ESheetTone::NEUTRAL,
                                       "Her place, with " + std::to_string(place->score()) + " points. The League button among the "
                                       "girls of the arena shows all tables."));
+            if (!place->Nickname.empty()) arena.rows.push_back(fact("Known as", capitalized(place->Nickname), ESheetTone::BRASS, "The crowd calls her so."));
+            if (const auto* rival = league.rival(*place)) {
+                arena.rows.push_back(fact("Rival", rival->Name, ESheetTone::NEUTRAL, "The crowd pays a quarter more to see the two fight. An announcer "
+                                          "brings them together every fourth week."));
+            }
+            if (const int pay = league.patron_pay(*place)) {
+                const auto& patron = *patrons::cPatrons::patron(place->Patron);
+                const std::string who = patron.Female ? "She" : "He";
+                arena.rows.push_back(fact("Patron", patron.Name, ESheetTone::GOOD,
+                                          who + " likes her style and pays you " + std::to_string(pay) + " gold a week. " + who + " leaves when she goes down into the "
+                                          "bronze league or loses " + std::to_string(league::PATRON_LOSSES) + " fights in a row."));
+            }
         }
         const bool rests = other.Name.empty();
         const auto others = g::EStyle(other.Style);

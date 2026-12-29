@@ -20,12 +20,13 @@
 <Text       Name="WomanTxt"         Text=""                             XPos="14"       YPos="630"      Width="906"     Height="330"    FontSize="17" />
 
 <!-- the tables -->
-<Button     Name="GoldButton"       Label="Gold" Icon="star" Style="secondary"         XPos="950"  YPos="12"   Width="148"   Height="46"     Transparency="true" Tooltip="Gold league" TooltipText="The 24 best women of the town."/>
-<Button     Name="SilverButton"     Label="Silver" Icon="star" Style="secondary"       XPos="1104" YPos="12"   Width="148"   Height="46"     Transparency="true" Tooltip="Silver league" TooltipText="32 women. The best three change places with the last three of the gold league twice in a season."/>
-<Button     Name="BronzeButton"     Label="Bronze" Icon="star" Style="secondary"       XPos="1258" YPos="12"   Width="148"   Height="46"     Transparency="true" Tooltip="Bronze league" TooltipText="48 women. The best four change places with the last four of the silver league twice in a season."/>
-<Button     Name="QualificationButton" Label="Qualify" Icon="list" Style="secondary"   XPos="1412" YPos="12"   Width="148"   Height="46"     Transparency="true" Tooltip="Qualification" TooltipText="Everybody can fight here. Every fourth week the best four move up into the bronze league."/>
-<Button     Name="YearButton"       Label="Year" Icon="list" Style="secondary"         XPos="1566" YPos="12"   Width="148"   Height="46"     Transparency="true" Tooltip="Ranking of the year" TooltipText="The points of the last four seasons. The best four are seeded in the big tournament."/>
-<Button     Name="TournamentButton" Label="Finals" Icon="star" Style="secondary"       XPos="1720" YPos="12"   Width="148"   Height="46"     Transparency="true" Tooltip="Big tournament" TooltipText="The fights of the last big tournament."/>
+<Button     Name="GoldButton"       Label="Gold" Style="secondary"         XPos="950"  YPos="12"   Width="127"   Height="46"     Transparency="true" Tooltip="Gold league" TooltipText="The 24 best women of the town."/>
+<Button     Name="SilverButton"     Label="Silver" Style="secondary"       XPos="1082" YPos="12"   Width="127"   Height="46"     Transparency="true" Tooltip="Silver league" TooltipText="32 women. The best three change places with the last three of the gold league twice in a season."/>
+<Button     Name="BronzeButton"     Label="Bronze" Style="secondary"       XPos="1214" YPos="12"   Width="127"   Height="46"     Transparency="true" Tooltip="Bronze league" TooltipText="48 women. The best four change places with the last four of the silver league twice in a season."/>
+<Button     Name="QualificationButton" Label="Qualify" Style="secondary"   XPos="1346" YPos="12"   Width="127"   Height="46"     Transparency="true" Tooltip="Qualification" TooltipText="Everybody can fight here. Every fourth week the best four move up into the bronze league."/>
+<Button     Name="YearButton"       Label="Year" Style="secondary"         XPos="1478" YPos="12"   Width="127"   Height="46"     Transparency="true" Tooltip="Ranking of the year" TooltipText="The points of the last four seasons. The best four are seeded in the big tournament."/>
+<Button     Name="TournamentButton" Label="Finals" Style="secondary"       XPos="1610" YPos="12"   Width="127"   Height="46"     Transparency="true" Tooltip="Big tournament" TooltipText="The fights of the last big tournament."/>
+<Button     Name="FameButton"       Label="Fame" Style="secondary"         XPos="1742"  YPos="12"   Width="127"   Height="46"     Transparency="true" Tooltip="Hall of fame" TooltipText="The winners of the big tournaments, the longest streaks of wins and the women of yours who ended a great career. Each of yours brings your arenas 1 percent more, up to five."/>
 <Text       Name="TableHeading"     Text=""                             XPos="950"      YPos="72"       Width="919"     Height="30"     FontSize="22" />
 <Text       Name="TableTxt"         Text=""                             XPos="950"      YPos="104"      Width="919"     Height="50"     FontSize="17" />
 <ListBox    Name="TableList"                                            XPos="950"      YPos="160"      Width="919"     Height="796"    FontSize="17"       RowHeight="30"      Border="1"          Events="true"      Multi="false"   ShowHeaders="true"   HeaderDiv="true"   HeaderClicksSort="true"   >
@@ -46,6 +47,14 @@
 <Column     Name="LoserStrength"    Header="Strength"                   Offset="800"  />
 </ListBox>
 
+<!-- and the hall of fame -->
+<ListBox    Name="FameList"                                             XPos="950"      YPos="160"      Width="919"     Height="796"    FontSize="17"       RowHeight="30"      Border="1"          Events="true"      Multi="false"   ShowHeaders="true"   HeaderDiv="true"   HeaderClicksSort="false"   >
+<Column     Name="Season"           Header="Season"                     Offset="0"  />
+<Column     Name="Name"             Header="Name"                       Offset="90"  />
+<Column     Name="Deed"             Header="What she did"               Offset="430"  />
+</ListBox>
+
+<Button     Name="RetireButton"     Label="End her career" Style="secondary"  XPos="14" YPos="970"  Width="281"   Height="56"     Transparency="true" Tooltip="The end of her career" TooltipText="From an experience of 80 a fighter of yours can end her career with a last fight that brings a lot of gold and a place in the hall of fame."/>
 <Button     Name="KitButton"        Label="Kit" Style="secondary"         XPos="1296" YPos="970"  Width="281"   Height="56"     Transparency="true" PushWindow="Kit" Tooltip="The kit" TooltipText="Weapons, armor, accessories and draughts for your fighters: order them in the workshop or buy them in the town."/>
 <Button     Name="BackButton"       Label="Back" Icon="back" Style="secondary"         XPos="1588" YPos="970"  Width="281"   Height="56"     Transparency="true" PushWindow="<back>"/>
 </Screen>

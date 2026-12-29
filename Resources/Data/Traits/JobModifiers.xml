@@ -232,6 +232,7 @@
     <Modifier Name="work.security">
         <!-- Good traits -->
         <Trait Name="Incorporeal" Value="100"/>    <!-- I'm fucking Superman! -->
+        <Trait Name="Arena Legend" Value="30"/>    <!-- everybody has seen what she can do -->
         <Trait Name="Assassin"
                Value="50"/>    <!-- I was born for this job. I know how you think. Is 50 too high? Assassin is a relatively rare trait, and there's no way to gain it (That I'm aware of) so it trades off(?) -->
         <Trait Name="Zombie" Value="20"/>  <!-- You have what guarding the city?!?! I'm out of here. -->
@@ -749,6 +750,7 @@
 
     <Modifier Name="work.recruiter">
         <!-- good traits -->
+        <Trait Name="Arena Legend" Value="15"/> <!-- girls come because of her name -->
         <Trait Name="Charismatic" Value="20"/>
         <Trait Name="Psychic" Value="20"/> <!-- knows what people want to hear -->
         <Trait Name="Cool Person" Value="10"/> <!-- people love to be around her -->

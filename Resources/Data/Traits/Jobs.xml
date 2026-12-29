@@ -413,6 +413,18 @@
         </Properties>
     </Trait>
 
+    <Trait Name="Arena Legend">
+        <description>She ended a great career in the arena, and the town still knows her name. (better as a guard, an announcer and a recruiter)</description>
+        <Modifiers>
+            <Modifier Name="fetish:Dangerous" Value="10" />
+            <Modifier Name="fetish:Cool" Value="20" />
+        </Modifiers>
+
+        <Properties>
+            <Setting Name="random:chance" Value="0" />
+        </Properties>
+    </Trait>
+
     <Trait Name="Gladiatrix">
         <description>This girl loves to fight in an arena. (+combat skills/stats)</description>
         <Modifiers>

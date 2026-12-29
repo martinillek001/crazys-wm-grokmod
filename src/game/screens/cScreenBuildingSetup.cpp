@@ -20,6 +20,7 @@
 #include "buildings/cBuilding.h"
 #include "buildings/AutoRest.h"
 #include "cScreenBuildingSetup.h"
+#include "ArenaBusiness.h"
 #include "Establishment.h"
 #include "Feasts.h"
 #include "Household.h"
@@ -47,6 +48,7 @@ void cScreenBuildingSetup::setup_callbacks()
     SetButtonCallback(m_RefitRoomsBtn_id, [this](){ refit_rooms(); });
     SetButtonCallback(m_UpgradeClassBtn_id, [this](){ upgrade_class(); });
     SetButtonCallback(m_DowngradeClassBtn_id, [this](){ downgrade_class(); });
+    SetButtonCallback(m_ArenaEquipmentBtn_id, [this](){ equip_arena(); });
     SetButtonCallback(m_BuyBathsBtn_id, [this](){ buy_equipment(establishment::BATHS); });
     SetButtonCallback(m_BuyParloursBtn_id, [this](){ buy_equipment(establishment::PARLOURS); });
     SetButtonCallback(m_OnboardingTargetBtn_id, [this](){ next_onboarding_target(); });
@@ -131,7 +133,7 @@ void cScreenBuildingSetup::update_advertising_text()
     const bool can = establishment::can_advertise(building);
     const int budget = can ? building.m_AdvertisingBudget : 0;
     std::string text = "Advertising Budget: " + std::to_string(g_Game->tariff().advertising_costs(budget)) + " gold / week";
-    if (building.type() == BuildingType::BROTHEL && budget > 0) {
+    if ((building.type() == BuildingType::BROTHEL || building.type() == BuildingType::ARENA) && budget > 0) {
         text += " (+" + std::to_string(establishment::advertising_shift(double(budget))) + " % rich guests)";
     }
     EditTextItem(text, m_AdvertisingValue_id);
@@ -259,9 +261,11 @@ void cScreenBuildingSetup::update_class_widgets()
     using namespace establishment;
     const cBuilding& building = active_building();
     const bool brothel = building.type() == BuildingType::BROTHEL;
+    const bool arena = building.type() == BuildingType::ARENA;
     for (int id : {m_UpgradeClassBtn_id, m_DowngradeClassBtn_id, m_BuyBathsBtn_id, m_BuyParloursBtn_id}) {
         HideWidget(id, !brothel);
     }
+    HideWidget(m_ArenaEquipmentBtn_id, !arena);
     const bool house = building.type() == BuildingType::HOUSE;
     HideWidget(m_OnboardingTargetBtn_id, !house);
     HideWidget(m_FeastGuestsBtn_id, !house);
@@ -280,14 +284,17 @@ void cScreenBuildingSetup::update_class_widgets()
         }
         return;
     }
+    if (arena) {
+        update_arena_widgets();
+        return;
+    }
     if (!brothel) {
-        std::string info = "Only a brothel has a class.";
+        std::string info = "Only a brothel or an arena has a class.";
         if (outfits::wears(building)) {
             const auto what = outfits::kind_of(building);
             const int need = outfits::needed(building);
             if (need == 0) {
-                info += what == outfits::COSTUME ? "\nIt has no play that needs costumes yet."
-                                                 : "\nIt has no fighter who needs armor.";
+                info += "\nIt has no play that needs costumes yet.";
             } else {
                 info += "\nIt has " + std::to_string(std::min(outfits::owned(building), need)) + " of the " +
                         outfits::text(what, need) + " it needs. Your workshop makes them, or you buy them in the town.";
@@ -357,7 +364,7 @@ void cScreenBuildingSetup::update_residence_widgets()
     HideWidget(m_LetterBtn_id, !mine || !mine->has(STUDY));
     HideWidget(m_GrandFeastToggle_id, !mine || !mine->has(GREAT_HALL));
     HideWidget(m_MassToggle_id, !mine || !mine->has(CHAPEL));
-    EditTextItem(mine ? "Residence" : "Advertising", m_AdvertisingHeading_id);
+    EditTextItem(mine ? "Residence" : building.type() == BuildingType::ARENA ? "Posters" : "Advertising", m_AdvertisingHeading_id);
     if (!mine) return;
 
     if (const auto* feasts = feasts::of(building)) SetCheckBox(m_GrandFeastToggle_id, feasts->grand());
@@ -488,9 +495,71 @@ void cScreenBuildingSetup::refit_rooms()
     init(false);
 }
 
+void cScreenBuildingSetup::update_arena_widgets()
+{
+    using namespace arena;
+    const cBuilding& building = active_building();
+    const auto& business = *arena::of(building);
+    EditTextItem(class_text(building), m_ClassInfo_id);
+    std::string text = equipment_text(building);
+    if (const int need = outfits::needed(building)) {
+        text += "\nArmor for " + std::to_string(std::min(outfits::owned(building), need)) + " of the " + std::to_string(need) +
+                (need == 1 ? " fighter who has" : " fighters who have") + " none.";
+    }
+    EditTextItem(text, m_EquipmentInfo_id);
+
+    HideWidget(m_UpgradeClassBtn_id, business.Class == EClass::COLOSSEUM);
+    const std::string why_not = why_not_upgrade(building);
+    DisableWidget(m_UpgradeClassBtn_id, !why_not.empty());
+    if (why_not.empty()) {
+        const auto& next = class_data(static_cast<EClass>(static_cast<int>(business.Class) + 1));
+        SetWidgetTooltip(m_UpgradeClassBtn_id, "Rise a class", std::string("A ") + next.Name + " for " + std::to_string(licence_price(building)) +
+                         " gold, once. " + next.Description);
+    } else {
+        SetWidgetTooltip(m_UpgradeClassBtn_id, "Rise a class", why_not);
+    }
+    DisableWidget(m_ArenaEquipmentBtn_id, std::all_of(std::begin(ALL_EQUIPMENT), std::end(ALL_EQUIPMENT), [&](EEquipment e) { return business.has(e); }));
+}
+
+void cScreenBuildingSetup::equip_arena()
+{
+    using namespace arena;
+    std::vector<EEquipment> open;
+    std::vector<std::string> options;
+    std::string question = "What do you buy for your arena?";
+    for (EEquipment e : ALL_EQUIPMENT) {
+        if (arena::of(active_building())->has(e)) continue;
+        const auto& what = equipment_data(e);
+        open.push_back(e);
+        options.push_back(std::string(what.Name) + " for " + std::to_string(what.Price) + " gold");
+        question += std::string("\n") + what.Name + ": " + what.Effect;
+    }
+    options.emplace_back("Not now");
+    input_choice(question, options, [this, open](int choice) {
+        if (choice < 0 || choice >= (int)open.size()) return;
+        auto& building = active_building();
+        const auto& what = equipment_data(open[choice]);
+        const std::string why_not = why_not_buy(building, open[choice]);
+        if (arena::buy(building, open[choice])) push_message("You buy for " + building.name() + ": " + what.Name + ". " + what.Effect, COLOR_POSITIVE);
+        else push_message("You do not have the gold. " + why_not, COLOR_WARNING);
+        init(false);
+    });
+}
+
 void cScreenBuildingSetup::upgrade_class()
 {
     auto& building = active_building();
+    if (const auto* business = arena::of(building)) {
+        const std::string why_not = arena::why_not_upgrade(building);
+        if (arena::upgrade(building)) {
+            const auto& data = arena::class_data(business->Class);
+            push_message("You buy the licence: " + building.name() + " is a " + data.Name + " now. " + data.Description, COLOR_POSITIVE);
+        } else {
+            push_message(why_not, COLOR_WARNING);
+        }
+        init(false);
+        return;
+    }
     if (establishment::upgrade(building)) {
         const auto& data = establishment::class_data(building.brothel_class());
         push_message("You buy the licence: " + building.name() + " is a " + data.Name + " now. " + data.Description,
