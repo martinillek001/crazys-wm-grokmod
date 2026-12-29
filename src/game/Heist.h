@@ -64,13 +64,10 @@ namespace heist {
     /// a gang with fewer men stays out of the fight
     constexpr int MIN_MEN = 4;
 
-    /// The strength of the gangs against so many others, which come from cGangManager::GetTempGang with this skill. They
-    /// fight one after the other with fresh men, so about 1.3 is an even fight.
-    double odds_against(const std::vector<sGang*>& crew, int skill, int gangs);
-    /// The same against the guards of the target.
+    /// The strength of the gangs against the guards of the target. The guards fight one after the other with
+    /// fresh men, so about 1.3 is an even fight.
     double odds(const std::vector<sGang*>& crew, int target, bool tournament = false);
     /// The odds in words, for the player.
-    std::string odds_text(double odds);
     std::string odds_text(const std::vector<sGang*>& crew, int target, bool tournament = false);
 
     /// What the player reads before he picks the target: the scouting, the guards, the loot and the suspicion.

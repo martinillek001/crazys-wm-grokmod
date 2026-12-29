@@ -1609,7 +1609,6 @@ void cLeague::save(tinyxml2::XMLElement& el) const {
         node.SetAttribute("Text", entry.Text.c_str());
         if (entry.Count) node.SetAttribute("Count", entry.Count);
         if (entry.Own) node.SetAttribute("Own", true);
-        if (entry.Trophy) node.SetAttribute("Trophy", entry.Trophy);
     }
     for (const auto& text : m_News) PushNewElement(el, "News").SetText(text.c_str());
     m_Parade.save(el);
@@ -1684,8 +1683,7 @@ void cLeague::load(const tinyxml2::XMLElement* el) {
         const int id = static_cast<int>(std::find(std::begin(LEGEND_KINDS), std::end(LEGEND_KINDS), kind) - std::begin(LEGEND_KINDS));
         if (id > sLegend::RETIRED) continue;
         m_Legends.push_back({id, node.IntAttribute("Id", 0), node.IntAttribute("Season", 1), text_of(node, "Name"), text_of(node, "Text"),
-                             node.IntAttribute("Count", 0), node.BoolAttribute("Own", false),
-                             std::clamp(node.IntAttribute("Trophy", 0), 0, static_cast<int>(sLegend::LOST))});
+                             node.IntAttribute("Count", 0), node.BoolAttribute("Own", false)});
     }
     for (const auto& text : IterateChildElements(*el, "News")) {
         if (text.GetText()) m_News.emplace_back(text.GetText());

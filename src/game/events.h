@@ -75,9 +75,6 @@ namespace events {
     // WinnersParade.lua: Ask
     constexpr const char* ARENA_PARADE = "arena:parade";
 
-    // StolenTrophy.lua: Ask
-    constexpr const char* ARENA_TROPHY = "arena:trophy";
-
     // FreedomFight.lua: Ask
     constexpr const char* ARENA_FREEDOM = "arena:freedom";
 

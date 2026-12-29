@@ -27,7 +27,6 @@
 #include <vector>
 #include <tinyxml2.h>
 #include "Factions.h"
-#include "Fear.h"
 #include "Gladiators.h"
 #include "Heist.h"
 #include "Household.h"
@@ -51,7 +50,6 @@ extern cRng g_Dice;
 namespace {
     using factions::EFaction;
     using heist::EWhen;
-    using league::sLegend;
 
     league::cLeague& the_league() { return g_Game->league(); }
     int gold_now() { return g_Game->gold().ival(); }
@@ -104,9 +102,20 @@ namespace {
         test_game::sHeadlessGame game;
     };
 
-    /// Writes into the hall of fame that a fighter of the player won the cup, or ended her career.
-    void remember(int kind, const std::string& name, int season) {
-        the_league().hall_of_fame().push_back({kind, 0, season, name, "test", 0, true});
+    /// Writes into the hall of fame that a fighter of the player won the cup, by way of the save of the league.
+    void remember(const std::string& name, int season) {
+        tinyxml2::XMLDocument doc;
+        auto* el = doc.NewElement("League");
+        doc.InsertEndChild(el);
+        the_league().save(*el);
+        auto* node = doc.NewElement("Legend");
+        node->SetAttribute("Kind", "champion");
+        node->SetAttribute("Season", season);
+        node->SetAttribute("Name", name.c_str());
+        node->SetAttribute("Text", "test");
+        node->SetAttribute("Own", true);
+        el->InsertEndChild(node);
+        the_league().load(el);
     }
 }
 
@@ -286,7 +295,7 @@ TEST_CASE("Tournament week: thieves take gold from the chest") {
         CHECK(taken >= cap / 2);
         CHECK(taken <= cap);
     }
-    // a man without gold and trophies has nothing to fear
+    // a man without gold has nothing to fear
     g_Game->gold().misc_debit(gold_now() - tournament::WORTH_FROM + 1);
     CHECK(game.thieves(20).empty());
 }
@@ -348,100 +357,23 @@ TEST_CASE("Tournament week: a gang on guard meets them first, then the bodyguard
     }
 }
 
-// ---------------------------------------------------------------------------------------------------------------------
-//  The stolen trophy
-// ---------------------------------------------------------------------------------------------------------------------
-TEST_CASE("Tournament week: the thieves take a trophy, and the player is asked about it") {
+TEST_CASE("Tournament week: nobody steals the trophies of the arena") {
     sWeekGame game;
     for (int season = 1; season <= 2; ++season) game.after_the_tournament();
-    REQUIRE(the_league().season() == 3);
-    remember(sLegend::CHAMPION, "Xena Hale", 1);
-    remember(sLegend::RETIRED, "Mira Hale, the Iron Wall", 1);
-    REQUIRE(trophies::shown() == 2);
-    CHECK(tournament::text().empty());
-    CHECK(tournament::options().empty());
-    CHECK(tournament::answer(0).empty());
-
-    auto& gangs = g_Game->gang_manager();
-    std::string first;
-    auto steal = [&](std::initializer_list<const char*> choose) {
-        test_game::cAnswers answers{std::vector<std::string>(choose.begin(), choose.end())};
-        while (tournament::text().empty()) game.thieves();
-        CHECK(trophies::shown() == 1);
-        const auto text = tournament::text();
-        CHECK((text.find("took the cup that Xena Hale won in season 1.") != std::string::npos) !=
-              (text.find("took what Mira Hale fought with in her last season.") != std::string::npos));
-        const auto options = tournament::options();
-        first = options.front();
-        scripting::answer_headless_dialogs();
-        CHECK(tournament::text().empty());                      // it asks once
-        return options;
-    };
-    SUBCASE("he buys it back") {
-        CHECK(steal({"Buy it back"}).size() == 2);              // he has no gang
-        CHECK(first == "Buy it back for 1500 gold");
-        CHECK(trophies::shown() == 2);
-    }
-    SUBCASE("he lets it go") {
-        steal({"Let the thieves"});
-        CHECK(trophies::shown() == 1);
-        CHECK(trophies::all().size() == 1);
-        CHECK(the_league().hall_of_fame().size() >= 2);         // the hall of fame does not forget her
-        game.thieves();
-        CHECK(trophies::all().size() <= 1);
-    }
-    SUBCASE("a gang fetches it") {
-        gangs.AddGang(gang_of(5, MISS_TRAINING, "The Mice", 5));
-        gangs.AddGang(gang_of(100, MISS_TRAINING));
-        const auto options = steal({"Send your gang"});
-        REQUIRE(options.size() == 3);
-        CHECK(options[1] == "Send your gang The Wolves to fetch it (your men are stronger)");
-        CHECK(trophies::shown() == 2);
-    }
-    SUBCASE("the gang loses") {
-        gangs.AddGang(gang_of(1, MISS_TRAINING, "The Mice", 4));
-        CHECK(steal({"Send your gang"})[1].find("far too strong for your men") != std::string::npos);
-        CHECK(trophies::shown() == 1);
-    }
-    SUBCASE("without the gold he can not buy it") {
-        g_Game->gold().misc_debit(gold_now() - tournament::WORTH_FROM + 1);
-        CHECK(steal({"Let the thieves"}).size() == 1);
-    }
-}
-
-TEST_CASE("Tournament week: nobody steals the cup that was won in this week") {
-    sWeekGame game;
-    game.after_the_tournament();
-    REQUIRE(the_league().season() == 2);
-    remember(sLegend::CHAMPION, "Xena Hale", 1);
-    REQUIRE(trophies::shown() == 1);
+    remember("Xena Hale", 1);
+    remember("Mira Hale", 2);
+    const auto all = trophies::all();
+    REQUIRE(all.size() == 2);
     for (int i = 0; i < 30; ++i) CHECK(game.thieves().find(" gold.") != std::string::npos);
-    CHECK(trophies::shown() == 1);
-    // and nobody comes for it alone
+    CHECK(trophies::all() == all);
+    // and nobody comes for them alone
     g_Game->gold().misc_debit(gold_now());
     CHECK(game.thieves(20).empty());
-}
-
-TEST_CASE("Tournament week: what happened to a trophy is saved") {
-    sWeekGame game;
-    for (int season = 1; season <= 3; ++season) remember(sLegend::CHAMPION, "Xena Hale", season);
-    auto& all = the_league().hall_of_fame();
-    all[all.size() - 2].Trophy = sLegend::LOST;
-    all[all.size() - 1].Trophy = sLegend::STOLEN;
-    tinyxml2::XMLDocument doc;
-    auto* el = doc.NewElement("League");
-    doc.InsertEndChild(el);
-    the_league().save(*el);
-    the_league().load(el);
-    CHECK(trophies::all() == std::vector<std::string>{"the cup that Xena Hale won in season 1"});
-    CHECK(tournament::text().find("the cup that Xena Hale won in season 3") != std::string::npos);
-    tournament::answer(0);                                      // bought back
-    CHECK(trophies::all().size() == 2);
+    CHECK(trophies::all() == all);
 }
 
 TEST_CASE("Tournament week: the whole week of the game") {
     sWeekGame game;
-    remember(sLegend::CHAMPION, "Xena Hale", 1);
     auto& gangs = g_Game->gang_manager();
     gangs.AddGang(gang_of(100, MISS_HEIST));
     gangs.heist().target(1);

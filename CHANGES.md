@@ -9,14 +9,12 @@ every week.
   the target, then they train or recruit, and strike in the right week, each season again. The screen tells you how long it takes.
   If there is too little time left to scout the target, they wait for the next tournament.
 * **Thieves come to you, too**, in six of ten tournaments, or in three of ten if the guard likes you (a standing of 20 or more). They
-  stay away if you have less than 500 gold and no trophies.
+  stay away if you have less than 500 gold.
   * A gang on guard meets them first. If it beats them, the guard of the town thinks 2 points better of you.
   * Then your bodyguard stands before your chest.
   * Otherwise they take between a half and all of what a rival could take: at most your average profit of a week, and at most 2,000 gold,
-    or a quarter of the profit in a rich house. Your savings with the moneylender are safe.
-* **The stolen trophy.** If trophies of the arena hang in your house, the thieves take one of them in half of the cases, and leave the
-  gold. The cup that you have won in this very week is still safe. You buy the trophy back for 1,500 gold, send your best gang to fetch
-  it, or let it go. A trophy that is gone helps your feasts no more; the hall of fame remembers the woman as before.
+    or a quarter of the profit in a rich house. Your savings with the moneylender are safe, and nobody
+    ever steals the trophies of the arena.
 
 ### Measured
 | Heist: how often it succeeds, 480 tries each | Caravan | Counting house | Treasury |

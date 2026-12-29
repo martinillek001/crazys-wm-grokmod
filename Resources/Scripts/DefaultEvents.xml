@@ -37,8 +37,6 @@
     <Event Name="arena:evening" Script="WinnersEvening.lua" Function="Ask" />
     <!-- Stage 8 of the arena: through which district the winner of the big tournament goes (see Parade.h). -->
     <Event Name="arena:parade" Script="WinnersParade.lua" Function="Ask" />
-    <!-- Stage 8 of the arena: thieves took a trophy of the player during the big tournament (see TournamentWeek.h). -->
-    <Event Name="arena:trophy" Script="StolenTrophy.lua" Function="Ask" />
     <!-- Stage 7 of the arena: a prisoner has won the six fights after which the player promised her freedom (see
          FreedomFight.h). -->
     <Event Name="arena:freedom" Script="FreedomFight.lua" Function="Ask" />

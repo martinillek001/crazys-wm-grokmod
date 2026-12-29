@@ -227,9 +227,6 @@ namespace league {
         std::string Text;                               ///< "won the tournament of the city hall"
         int Count = 0;                                  ///< the wins of the streak
         bool Own = false;                               ///< she was the player's then
-        /// Where the trophy of a fighter of the player is: in his house, just stolen or gone for good (TournamentWeek.h).
-        enum ETrophy { HERE, STOLEN, LOST };
-        int Trophy = HERE;
     };
 
     /// Whether the player wants her to fight in the league: she has the job, or goes back to it after a rest.
@@ -317,7 +314,6 @@ namespace league {
         /// She fights once more for the crowd and never again. Returns what happens, for the player.
         std::string retire(sGirl& girl);
         const std::vector<sLegend>& hall_of_fame() const { return m_Legends; }
-        std::vector<sLegend>& hall_of_fame() { return m_Legends; }  ///< for its trophies
         int own_legends() const;                        ///< the player's champions and women who ended their careers there
 
         // ----- who comes and goes

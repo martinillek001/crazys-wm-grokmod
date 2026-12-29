@@ -63,7 +63,7 @@ int guards(int index, bool tournament) {
     return std::max(1, target(index).Guards - (tournament ? tournament::GUARDS_LESS : 0));
 }
 
-double odds_against(const std::vector<sGang*>& crew, int guard_skill, int gangs) {
+double odds(const std::vector<sGang*>& crew, int index, bool tournament) {
     double ours = 0;
     for (const sGang* gang : crew) {
         if (gang->m_Num < MIN_MEN) continue;
@@ -75,20 +75,13 @@ double odds_against(const std::vector<sGang*>& crew, int guard_skill, int gangs)
     const double men = (settings.get_integer(settings::GANG_MIN_RIVAL_MEMBERS) +
                         settings.get_integer(settings::GANG_MAX_RIVAL_MEMBERS)) / 2.0;
     const double skill = (settings.get_integer(settings::GANG_MIN_RIVAL_SKILL) +
-                          settings.get_integer(settings::GANG_MAX_RIVAL_SKILL) + guard_skill) / 2.0;
-    const double theirs = gangs * strength(men, std::min(100.0, skill), 2);
+                          settings.get_integer(settings::GANG_MAX_RIVAL_SKILL) + target(index).GuardSkill) / 2.0;
+    const double theirs = guards(index, tournament) * strength(men, std::min(100.0, skill), 2);
     return theirs > 0 ? ours / theirs : 0;
 }
 
-double odds(const std::vector<sGang*>& crew, int index, bool tournament) {
-    return odds_against(crew, target(index).GuardSkill, guards(index, tournament));
-}
-
 std::string odds_text(const std::vector<sGang*>& crew, int index, bool tournament) {
-    return odds_text(odds(crew, index, tournament));
-}
-
-std::string odds_text(double value) {
+    const double value = odds(crew, index, tournament);
     if (value <= 0) return "no gang is on it";
     // measured: the gangs win about 10%, 40%, 60% and 90% of the fights in these bands
     if (value < 0.6) return "far too strong for your men";
