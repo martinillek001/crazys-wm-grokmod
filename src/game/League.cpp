@@ -106,42 +106,6 @@ namespace {
         return static_cast<double>(x % 1000003) / 1000003.0;
     }
 
-    struct sStar {
-        sFighter Fighter;
-        std::string Story;
-    };
-
-    const std::vector<sStar>& stars() {
-        static const std::vector<sStar> all = [] {
-            std::vector<sStar> result;
-            try {
-                const auto doc = LoadXMLDocument((DirPath() << "Resources" << "Data" << "ArenaStars.xml").str());
-                for (const auto& el : IterateChildElements(*doc->RootElement(), "Star")) {
-                    sStar star;
-                    star.Fighter.Kind = EKind::STAR;
-                    star.Fighter.Name = el.Attribute("Name") ? el.Attribute("Name") : "";
-                    star.Fighter.Style = gladiators::style_from(el.Attribute("Style"));
-                    star.Fighter.Skills = el.DoubleAttribute("Skills", 80);
-                    star.Fighter.Experience = el.DoubleAttribute("Experience", 80);
-                    star.Fighter.Gear = el.DoubleAttribute("Gear", 14);
-                    if (const char* owner = el.Attribute("Owner")) star.Fighter.Owner = owner;
-                    if (star.Fighter.Name.empty() || star.Fighter.Style < 0) {
-                        g_LogFile.error("arena", "A star of the arena has no name or no known style: ", star.Fighter.Name);
-                        continue;
-                    }
-                    // the lines of the file are no lines of the text
-                    std::istringstream words(el.GetText() ? el.GetText() : "");
-                    for (std::string word; words >> word;) star.Story += (star.Story.empty() ? "" : " ") + word;
-                    result.push_back(std::move(star));
-                }
-            } catch (std::exception& error) {
-                g_LogFile.error("arena", "Can not read the stars of the arena: ", error.what());
-            }
-            return result;
-        }();
-        return all;
-    }
-
     void learn(double& known, bool won, double lead) {
         known = std::min(100.0, known + gladiators::experience_gain(known, won, lead));
     }
@@ -159,6 +123,55 @@ namespace {
         return text;
     }
 }
+
+const std::vector<sStar>& stars() {
+    static const std::vector<sStar> all = [] {
+        std::vector<sStar> result;
+        try {
+            const auto doc = LoadXMLDocument((DirPath() << "Resources" << "Data" << "ArenaStars.xml").str());
+            for (const auto& el : IterateChildElements(*doc->RootElement(), "Star")) {
+                sStar star;
+                star.Fighter.Kind = EKind::STAR;
+                star.Fighter.Name = el.Attribute("Name") ? el.Attribute("Name") : "";
+                star.Fighter.Style = gladiators::style_from(el.Attribute("Style"));
+                star.Fighter.Skills = el.DoubleAttribute("Skills", 80);
+                star.Fighter.Experience = el.DoubleAttribute("Experience", 80);
+                star.Fighter.Gear = el.DoubleAttribute("Gear", 14);
+                if (const char* owner = el.Attribute("Owner")) star.Fighter.Owner = owner;
+                star.Fighter.Star = true;
+                auto& terms = star.Fighter.Terms;
+                terms.Known = true;
+                terms.Wish = transfers::wish_from(el.Attribute("Wish"));
+                terms.Second = transfers::wish_from(el.Attribute("Second"));
+                terms.Dislike = transfers::dislike_from(el.Attribute("Dislike"));
+                if (const char* name = el.Attribute("Friend")) terms.Friend = name;
+                if (const char* name = el.Attribute("Foe")) terms.Foe = name;
+                if (const char* name = el.Attribute("Rival")) star.Rival = name;
+                std::istringstream traits(el.Attribute("Traits") ? el.Attribute("Traits") : "");
+                for (std::string trait; std::getline(traits >> std::ws, trait, ',');) star.Traits.push_back(trait);
+                if (star.Fighter.Name.empty() || star.Fighter.Style < 0) {
+                    g_LogFile.error("arena", "A star of the arena has no name or no known style: ", star.Fighter.Name);
+                    continue;
+                }
+                // the lines of the file are no lines of the text
+                std::istringstream words(el.GetText() ? el.GetText() : "");
+                for (std::string word; words >> word;) star.Story += (star.Story.empty() ? "" : " ") + word;
+                result.push_back(std::move(star));
+            }
+        } catch (std::exception& error) {
+            g_LogFile.error("arena", "Can not read the stars of the arena: ", error.what());
+        }
+        return result;
+    }();
+    return all;
+}
+
+const sStar* star(const std::string& name) {
+    const auto found = std::find_if(stars().begin(), stars().end(), [&](const sStar& one) { return one.Fighter.Name == name; });
+    return found == stars().end() ? nullptr : &*found;
+}
+
+const char* an_owner(std::uint64_t number) { return OWNERS[number % OWNERS.size()]; }
 
 bool planned(const sGirl& girl) {
     return !girl.is_dead() && !girl.m_Gladiator.Retired && girl.m_Building && girl.m_Building->type() == BuildingType::ARENA &&
@@ -278,11 +291,8 @@ sArenaOpponent cLeague::as_opponent(const sFighter& fighter) const {
 double cLeague::strength(const sFighter& fighter) const { return gladiators::strength(as_opponent(fighter)); }
 
 std::string cLeague::story(const sFighter& fighter) const {
-    if (fighter.Kind != EKind::STAR) return "";
-    for (const auto& star : stars()) {
-        if (star.Fighter.Name == fighter.Name) return star.Story;
-    }
-    return "";
+    const auto* star = fighter.Star ? league::star(fighter.Name) : nullptr;
+    return star ? star->Story : "";
 }
 
 int cLeague::weeks_wounded(const sFighter& fighter) const {
@@ -343,6 +353,7 @@ int cLeague::place(const sFighter& fighter) {
 sFighter& cLeague::add(sFighter fighter, int league) {
     fighter.Id = m_NextId++;
     fighter.League = league;
+    m_Transfers.give_wishes(fighter);
     return m_Fighters.emplace(fighter.Id, std::move(fighter)).first->second;
 }
 
@@ -381,7 +392,7 @@ void cLeague::add_candidate(const sGirl& girl) {
     fighter.Skills = gladiators::skills(girl, gladiators::EStyle(fighter.Style));
     fighter.Experience = gladiators::experience(girl);
     fighter.Gear = chance_of(gladiators::lot(girl), m_NextId, 5) * 5;
-    if (girl.is_slave()) fighter.Owner = OWNERS[gladiators::lot(girl) % OWNERS.size()];
+    if (girl.is_slave()) fighter.Owner = an_owner(gladiators::lot(girl));
     add(std::move(fighter), QUALIFICATION);
 }
 
@@ -401,13 +412,17 @@ void cLeague::reset() {
     m_LicenceDiscount = 0;
     m_Blessings = 0;
     m_Legends.clear();
+    m_Transfers.reset();
     cRng dice = g_Dice;         // the game goes on as if there were no league
     m_Dice.seed(static_cast<unsigned>(dice.random(1 << 30)));
 }
 
 /// The league begins when somebody wants to know about it, in a new game or in one from before the league.
 void cLeague::start() {
-    if (!m_Fighters.empty()) return;
+    if (!m_Fighters.empty()) {
+        m_Transfers.all_have_wishes();
+        return;
+    }
     const sLeagueDice dice(m_Dice, m_Rolling);
     m_Week = m_Start = this_week();
     for (const auto& star : stars()) {
@@ -641,6 +656,8 @@ void cLeague::remember(sFighter& fighter, bool won, sFighter& other) {
         fighter.Rival = 0;
         tell(past.Wins > past.Losses ? fighter.Name + " has beaten her rival " + other.Name + " for good. The quarrel is over."
                                      : other.Name + " has beaten her rival " + fighter.Name + " for good. The quarrel is over.");
+    } else if (std::count(fighter.Terms.Friends.begin(), fighter.Terms.Friends.end(), other.Id)) {
+        return;     // they have made peace
     } else if (!fighter.Rival && past.Wins > 0 && past.Losses > 0 && past.Wins + past.Losses >= RIVALS_FROM) {
         fighter.Rival = other.Id;
         fighter.RivalWeek = m_Week;
@@ -733,6 +750,7 @@ std::optional<sBout> cLeague::fight(sGirl& girl, const Present& present) {
         record(*other, !won, points, her.Id);
         remember(her, won, *other);
         remember(*other, !won, her);
+        m_Transfers.fought(her, *other, won, m_Week);
         after_fight(*other, !won, lead);
         note(won ? her : *other, won ? *other : her, won ? hers.Result.Hers : hers.Result.Others,
              won ? hers.Result.Others : hers.Result.Hers);
@@ -902,6 +920,7 @@ void cLeague::play_cup(const Present& present) {
                 auto& fighter = is_first ? a : b;
                 const auto person = who(fighter);
                 if (person.Owner != EOwner::PLAYER) continue;
+                m_Transfers.fought(fighter, is_first ? b : a, is_first == won, m_Week);
                 sGirl& girl = *person.Girl;
                 auto& run = m_Runs[girl.GetID()];
                 const bool wins = is_first == won;
@@ -943,7 +962,10 @@ void cLeague::play_cup(const Present& present) {
         const auto old = std::find_if(m_Legends.begin(), m_Legends.end(), [](const sLegend& entry) { return entry.Kind == sLegend::CHAMPION && !entry.Own; });
         if (old != m_Legends.end()) m_Legends.erase(old);
     }
-    if (m_Cup.Own) thank(m_Cup.Organiser, *champion.Girl);
+    if (m_Cup.Own) {
+        thank(m_Cup.Organiser, *champion.Girl);
+        m_Transfers.won_cup(*field.front(), *champion.Girl, m_Week);
+    }
 }
 
 std::optional<sCupRun> cLeague::cup_fight(sGirl& girl, const Present& present) {
@@ -1107,7 +1129,22 @@ void cLeague::week_end() {
     const int round = std::clamp(m_Week - m_Start, 0, SEASON_WEEKS - 1) + 1;
     auto drop_gone = [&] {
         for (auto it = m_Fighters.begin(); it != m_Fighters.end();) {
-            it = owner(it->second) == EOwner::GONE ? m_Fighters.erase(it) : std::next(it);
+            auto& fighter = it->second;
+            const auto person = who(fighter);
+            const auto* famous = person.Owner == EOwner::GONE && !person.Girl && fighter.Star ? star(fighter.Name) : nullptr;
+            if (famous) {
+                // she had enough of her owner, or he of her, and fights on her own account
+                const auto& before = famous->Fighter;
+                fighter.Kind = EKind::STAR;
+                fighter.Girl = 0;
+                fighter.Style = before.Style;
+                fighter.Skills = before.Skills;
+                fighter.Experience = before.Experience;
+                fighter.Gear = before.Gear;
+                fighter.Owner.clear();
+                fighter.Terms.left_player();
+            }
+            it = person.Owner == EOwner::GONE && !famous ? m_Fighters.erase(it) : std::next(it);
         }
     };
     drop_gone();
@@ -1153,6 +1190,7 @@ void cLeague::week_end() {
     sign_up();
     refill();
     stories();
+    m_Transfers.week(m_Week);
 
     // the next week
     ++m_Week;
@@ -1420,6 +1458,8 @@ void cLeague::save(tinyxml2::XMLElement& el) const {
         if (!fighter.Nickname.empty()) node.SetAttribute("Nickname", fighter.Nickname.c_str());
         if (fighter.HighWeeks) node.SetAttribute("HighWeeks", fighter.HighWeeks);
         if (const auto* patron = noble(fighter.Patron)) node.SetAttribute("Patron", patron->Name.c_str());
+        if (fighter.Star) node.SetAttribute("Star", true);
+        fighter.Terms.save(node);
     }
     if (m_Cup.Season > 0) {
         auto& cup = PushNewElement(el, "Tournament");
@@ -1443,6 +1483,7 @@ void cLeague::save(tinyxml2::XMLElement& el) const {
         if (entry.Own) node.SetAttribute("Own", true);
     }
     for (const auto& text : m_News) PushNewElement(el, "News").SetText(text.c_str());
+    m_Transfers.save(el);
 }
 
 void cLeague::load(const tinyxml2::XMLElement* el) {
@@ -1492,6 +1533,8 @@ void cLeague::load(const tinyxml2::XMLElement* el) {
             const auto found = std::find_if(all.begin(), all.end(), [&](const auto& noble) { return noble.Name == patron; });
             if (found != all.end()) fighter.Patron = static_cast<int>(found - all.begin());
         }
+        fighter.Star = fighter.Kind == EKind::STAR || node.BoolAttribute("Star", false);
+        fighter.Terms.load(node);
         m_NextId = std::max(m_NextId, fighter.Id + 1);
         m_Fighters[fighter.Id] = std::move(fighter);
     }
@@ -1515,5 +1558,6 @@ void cLeague::load(const tinyxml2::XMLElement* el) {
     for (const auto& text : IterateChildElements(*el, "News")) {
         if (text.GetText()) m_News.emplace_back(text.GetText());
     }
+    m_Transfers.load(*el);
 }
 } // namespace league

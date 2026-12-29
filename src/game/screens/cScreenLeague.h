@@ -16,6 +16,7 @@
 
 #pragma once
 
+#include <string>
 #include <vector>
 #include "ScreenBase.h"
 
@@ -24,7 +25,8 @@ namespace league { struct sFighter; }
 /**
  * The league of the arena: the girls of the player with their places and their next opponents, the tables of the three
  * leagues and the qualification, the ranking of the year, the last big tournament and the hall of fame. Nothing has to be
- * done here, but the player can end the career of a great fighter.
+ * done here, but the player can end the career of a great fighter, make peace between two rivals, and win over or buy the
+ * women of others (Transfers.h).
  */
 class cScreenLeague : public screens::cLeagueScreenBase
 {
@@ -43,6 +45,11 @@ private:
     void update_woman();
     void update_fame();
     void retire();
+    void offer();               ///< to a free woman or to the owner of a slave; a rival's woman is found in his house
+    void scout();
+    void contract();
+    void make_peace();
+    void tell(const std::string& text, bool good);  ///< shows what came of it
 
     int m_Tab = 0;
     int m_Woman = 0;            ///< her ID in the league

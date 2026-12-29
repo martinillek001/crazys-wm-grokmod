@@ -19,6 +19,7 @@
 
 #include "DungeonActions.h"
 #include "ArenaKit.h"
+#include "League.h"
 #include "Law.h"
 
 #include <algorithm>
@@ -217,7 +218,8 @@ int sell_slaves(cDungeon& dungeon, const sSelection& selection)
         // she's a living slave, she's out of here; stage 3b: a slave without papers tells what was done to her
         law::testify(*girl);
         cGirls::UpdateAskPrice(*girl, false);
-        int cost = g_Game->tariff().slave_sale_price(*girl);
+        int cost = g_Game->league().transfers().sale_prices({girl}).front();
+        g_Game->league().transfers().sold(*girl);
         kit::take_off(*girl);       // the arena keeps its weapons
         g_Game->gold().slave_sales(cost);
         g_Game->player().slaves_sold(1);

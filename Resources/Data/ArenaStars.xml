@@ -1,78 +1,131 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- The 24 women who make up the gold league at the start of a game (League.h), three of each style. Martin chose them.
      Style, Skills (0 to 100), Experience (0 to 100) and Gear (0 to 20) are what she brings to a fight. A woman without
-     an Owner is free. All of them are grown women, at least 25 years old in the game. -->
+     an Owner is free. All of them are grown women, at least 25 years old in the game.
+     Wish is what decides whether she comes to the player, Second what helps, Dislike what she can not stand (Transfers.h):
+     half, glory, gear, teacher, safety, fights, faith, strong, revenge, learning or friend (with the name of the Friend);
+     fear, cruelty, word, robbery, slaves, weak, church, war, work or woman (with the name of the Foe). There are no horses
+     in the game yet: they will be the second wish of Xena and Arwen and the first one of Eowyn and Freya, before glory.
+     Traits are those she has as a girl of the player, Rival is the woman who becomes her rival when one of them is his. -->
 <ArenaStars>
-    <Star Name="Xena" Style="sword" Skills="91" Experience="96" Gear="19">
+    <Star Name="Xena" Style="sword" Skills="91" Experience="96" Gear="19"
+          Wish="friend" Friend="Brunhild" Dislike="fear" Rival="Diana"
+          Traits="Strong, Fearless, Adventurer">
         Once a warlord called the Destroyer of Nations, now a woman who wants to make up for it. She fell into the catacombs while she hunted an old enemy. The first person she met here was Brunhild, whom the slavers were leading away in chains, and she has not forgotten it.
     </Star>
-    <Star Name="Arwen" Style="sword" Skills="86" Experience="90" Gear="16">
+    <Star Name="Arwen" Style="sword" Skills="86" Experience="90" Gear="16"
+          Wish="safety" Dislike="cruelty" Rival="Eowyn"
+          Traits="Elf, Princess, Compassionate">
         An elf of Rivendell, more than two and a half thousand years old. At the ford she followed a voice into the mist and came out below the city. She fights with a light elven blade, and after the fight she binds the wounds of the woman she has beaten.
     </Star>
-    <Star Name="Kitana" Style="sword" Skills="82" Experience="66" Gear="13" Owner="a merchant of the harbour">
+    <Star Name="Kitana" Style="sword" Skills="82" Experience="66" Gear="13" Owner="a merchant of the harbour"
+          Wish="revenge" Second="teacher" Dislike="word" Rival="Freya"
+          Traits="Princess, Agile, Assassin">
         A princess of conquered Edenia, more than ten thousand years old, who fights with fans of steel. A portal threw her out in Crossgate, and she looked for an army against the conqueror at once. A merchant promised her one and laid a contract before her. Where she comes from a word is kept, so she signed it without reading. It was her own slavery.
     </Star>
-    <Star Name="Eowyn" Style="ironclad" Skills="90" Experience="94" Gear="18">
+    <Star Name="Eowyn" Style="ironclad" Skills="90" Experience="94" Gear="18"
+          Wish="glory" Dislike="work" Rival="Arwen"
+          Traits="Noble, Fearless, Tomboy">
         The shieldmaiden of Rohan who slew the Witch-king, although nobody wanted her in the battle. She fell asleep in a fever and woke up here. She can not bear to be locked up at home, and she rides better than any man in town.
     </Star>
-    <Star Name="Athena" Style="ironclad" Skills="85" Experience="86" Gear="17" Owner="an organiser of the big tournament">
+    <Star Name="Athena" Style="ironclad" Skills="85" Experience="86" Gear="17" Owner="an organiser of the big tournament"
+          Wish="learning" Second="gear" Dislike="weak" Rival="Medusa"
+          Traits="Fallen Goddess, Quick Learner, Iron Will">
         The goddess of wisdom, war and the crafts, born grown up and in armor. She bet her freedom that she would win the big tournament without her divine power. She lost in the first round, to Medusa of all women, whom she had cursed herself, as the myths tell. Now she belongs to the man who took the bet.
     </Star>
-    <Star Name="Brunhild" Style="ironclad" Skills="78" Experience="80" Gear="13" Owner="the slavers of the harbour">
+    <Star Name="Brunhild" Style="ironclad" Skills="78" Experience="80" Gear="13" Owner="the slavers of the harbour"
+          Wish="strong" Second="faith" Dislike="word" Rival="Hippolyta"
+          Traits="Queen, Strong, Iron Will">
         A queen whom only the man who beat her could win, and who was beaten by a trick. She sailed away from all of them and landed in Crossgate instead of at home. In the harbour she proclaimed what she had proclaimed there: she would belong to whoever beat her. She expected one opponent after another. The slavers came all at once.
     </Star>
-    <Star Name="Diana" Style="net" Skills="92" Experience="97" Gear="20">
+    <Star Name="Diana" Style="net" Skills="92" Experience="97" Gear="20"
+          Wish="faith" Second="safety" Dislike="slaves" Rival="Xena"
+          Traits="Princess, Strong, Heroine">
         The princess of the Amazons and the number one of the arena. She came down into Crossgate of her own will when she heard of the people who get lost in the catacombs. Her lasso makes people tell the truth, and she wants to show that one can win without cruelty.
     </Star>
-    <Star Name="Ivy Valentine" Style="net" Skills="84" Experience="90" Gear="15" Owner="an arms dealer">
+    <Star Name="Ivy Valentine" Style="net" Skills="84" Experience="90" Gear="15" Owner="an arms dealer"
+          Wish="gear" Second="learning" Dislike="weak" Rival="Vlasta"
+          Traits="Noble, Merciless, Quick Learner">
         A noblewoman and an alchemist whose sword falls apart into a whip of blades. The trail of a cursed sword led her into the catacombs. She borrowed money for the experiment that should destroy it and pledged herself, for she had no doubt how it would end. It blew up the workshop, and an arms dealer bought the debt together with her.
     </Star>
-    <Star Name="Sylvanas Windrunner" Style="net" Skills="79" Experience="74" Gear="15">
+    <Star Name="Sylvanas Windrunner" Style="net" Skills="79" Experience="74" Gear="15"
+          Wish="strong" Second="revenge" Dislike="church" Rival="Morana"
+          Traits="Undead, Elf, Iron Will">
         An elven general whom the enemy killed and raised as a banshee. She took her own will back. She found Crossgate on her way out of the realm of the dead, and somebody here tried to rule her once more. She fights with a bow and a net of chains, and the priests keep out of her way.
     </Star>
-    <Star Name="Red Sonja" Style="berserker" Skills="89" Experience="94" Gear="18" Owner="a slaver who drinks water">
+    <Star Name="Red Sonja" Style="berserker" Skills="89" Experience="94" Gear="18" Owner="a slaver who drinks water"
+          Wish="fights" Second="half" Dislike="robbery" Rival="Morgana"
+          Traits="Chaste, Tough, Aggressive">
         The red-haired swordswoman of the Hyrkanian steppes came down into the catacombs for a treasure. In the first tavern behind them she bet her freedom that she could drink any man under the table. She beat eleven. The twelfth was a slaver, and there had been water in his cup all night. She saves what she earns to buy herself free.
     </Star>
-    <Star Name="Vlasta" Style="berserker" Skills="85" Experience="87" Gear="15">
+    <Star Name="Vlasta" Style="berserker" Skills="85" Experience="87" Gear="15"
+          Wish="teacher" Second="friend" Friend="Hippolyta" Dislike="fear" Rival="Ivy Valentine"
+          Traits="Fearless, Charismatic, Tough">
         She led the women in the Maidens' War and founded the castle of Devin. When they stormed Vysehrad the ground opened below her, and instead of death she found Crossgate. She fights with an axe, in leather, and other women follow her without asking where.
     </Star>
-    <Star Name="Hippolyta" Style="berserker" Skills="78" Experience="72" Gear="12" Owner="a collector of antiquities">
+    <Star Name="Hippolyta" Style="berserker" Skills="78" Experience="72" Gear="12" Owner="a collector of antiquities"
+          Wish="glory" Second="fights" Dislike="word" Rival="Brunhild"
+          Traits="Queen, Muscular, Fearless">
         The queen of the Amazons whose war belt Heracles took. She followed it to Crossgate and found it with a collector. She challenged his fighter and staked her freedom against the belt. Only in the arena did she see that the other woman was wearing it, and the strength it gives decided the fight.
     </Star>
-    <Star Name="Triss Merigold" Style="fire" Skills="88" Experience="93" Gear="18" Owner="a usurer">
+    <Star Name="Triss Merigold" Style="fire" Skills="88" Experience="93" Gear="18" Owner="a usurer"
+          Wish="friend" Second="learning" Friend="Yennefer of Vengerberg" Dislike="cruelty" Rival="Yennefer of Vengerberg"
+          Traits="Powerful Magic, Compassionate, Charming">
         A kind sorceress whom a teleport gone wrong threw out here. She felt sorry for a man who owed money to a usurer and stood surety for him with herself. By the morning the man was gone. The usurer keeps her in shackles that dampen her magic and takes them off for the fights only.
     </Star>
-    <Star Name="Mei Terumi" Style="fire" Skills="84" Experience="80" Gear="16" Owner="the owner of a gambling den">
+    <Star Name="Mei Terumi" Style="fire" Skills="84" Experience="80" Gear="16" Owner="the owner of a gambling den"
+          Wish="half" Second="strong" Dislike="war" Rival="Unohana Retsu"
+          Traits="Powerful Magic, Charming, Elegant">
         She ruled a village of ninjas, and she spits lava instead of flames. A whirlpool in the middle of a battle tore her away to Crossgate. She wanted to double her savings for the way home in one evening of cards. When everything was gone she staked herself on the last card.
     </Star>
-    <Star Name="Maleficent" Style="fire" Skills="80" Experience="70" Gear="13">
+    <Star Name="Maleficent" Style="fire" Skills="80" Experience="70" Gear="13"
+          Wish="revenge" Second="strong" Dislike="robbery" Rival="Galadriel"
+          Traits="Demon, Shape Shifter, Merciless">
         The mistress of all evil, who can turn into a dragon. Her raven told her about a town ruled by criminals, and she likes it here. But in her first week somebody did not invite her to a feast, and she does not forget such things.
     </Star>
-    <Star Name="Jaina Proudmoore" Style="ice" Skills="90" Experience="95" Gear="19">
+    <Star Name="Jaina Proudmoore" Style="ice" Skills="90" Experience="95" Gear="19"
+          Wish="learning" Second="safety" Dislike="war" Rival="The Snow Queen"
+          Traits="Powerful Magic, Quick Learner, Nerd">
         An archmage who led a city by the sea until a war destroyed it. The portal through which she saved the others threw her out here. She wants a library, pupils and peace, and she fights because the arena pays for all three.
     </Star>
-    <Star Name="The Snow Queen" Style="ice" Skills="85" Experience="82" Gear="16">
+    <Star Name="The Snow Queen" Style="ice" Skills="85" Experience="82" Gear="16"
+          Wish="half" Second="glory" Dislike="work" Rival="Jaina Proudmoore"
+          Traits="Queen, Not Human, Elegant">
         A beautiful lady of ice whose kiss freezes. In a storm she drove her sleigh right down into the catacombs, and she stayed because it is cold there. She collects everything that glitters. When she fights the crowd holds its breath.
     </Star>
-    <Star Name="Morana" Style="ice" Skills="79" Experience="75" Gear="13" Owner="a slaver of the catacombs">
+    <Star Name="Morana" Style="ice" Skills="79" Experience="75" Gear="13" Owner="a slaver of the catacombs"
+          Wish="revenge" Second="half" Dislike="church" Rival="Sylvanas Windrunner"
+          Traits="Fallen Goddess, Iron Will, Twisted">
         The Slavic goddess of winter and death, whom the people burn and drown every spring. Once the river carried her farther than usual, below Crossgate, where slavers pulled her out. She laughed at them that death can not be bound and held out her hands. The shackles came from the catacombs, and they held.
     </Star>
-    <Star Name="Unohana Retsu" Style="ward" Skills="91" Experience="98" Gear="18" Owner="the master of a stable">
+    <Star Name="Unohana Retsu" Style="ward" Skills="91" Experience="98" Gear="18" Owner="the master of a stable"
+          Wish="fights" Second="teacher" Dislike="weak" Rival="Mei Terumi"
+          Traits="Doctor, Merciless, Iron Will">
         The best healer of her world, who was once one of its worst killers. She is quiet, she smiles, and nobody talks back to her. She came to find a woman who could beat her. She challenged the whole stable of a trader, one after another and without a rest, with her freedom at stake. Nine she beat. The tenth found her tired.
     </Star>
-    <Star Name="Yennefer of Vengerberg" Style="ward" Skills="86" Experience="80" Gear="17">
+    <Star Name="Yennefer of Vengerberg" Style="ward" Skills="86" Experience="80" Gear="17"
+          Wish="half" Second="gear" Dislike="woman" Foe="Triss Merigold" Rival="Triss Merigold"
+          Traits="Powerful Magic, Elegant, Quick Learner">
         An ambitious, cold and very clever sorceress in black and white. She opened the portal herself, only it was meant to lead somewhere else. She fights for the money for a house of her own and does not deny it. Triss is her old friend and her rival, and they quarrel as soon as they share a roof.
     </Star>
-    <Star Name="Galadriel" Style="ward" Skills="80" Experience="66" Gear="14">
+    <Star Name="Galadriel" Style="ward" Skills="80" Experience="66" Gear="14"
+          Wish="safety" Second="faith" Dislike="fear" Rival="Maleficent"
+          Traits="Elf, Queen, Psychic">
         The immortal lady of the elves, who bears one of the rings of power. She saw Crossgate in her mirror and came to prevent what the mirror showed next. She looks for allies against the darkness and thinks that Maleficent is a part of it.
     </Star>
-    <Star Name="Morgana" Style="illusion" Skills="90" Experience="94" Gear="19" Owner="a collector of books">
+    <Star Name="Morgana" Style="illusion" Skills="90" Experience="94" Gear="19" Owner="a collector of books"
+          Wish="learning" Second="gear" Dislike="church" Rival="Red Sonja"
+          Traits="Shape Shifter, Doctor, Strong Magic">
         The half-sister of King Arthur, a healer and an enchantress who changes her shape. There was no other way to the books of a certain collector, so she let herself be sold to him as a slave, sure that she could dissolve the shackles whenever she liked. She has read all the books. The shackles still hold.
     </Star>
-    <Star Name="Medusa" Style="illusion" Skills="84" Experience="86" Gear="16" Owner="a trader in curiosities">
+    <Star Name="Medusa" Style="illusion" Skills="84" Experience="86" Gear="16" Owner="a trader in curiosities"
+          Wish="safety" Second="revenge" Dislike="cruelty" Rival="Athena"
+          Traits="Reptilian, Strange Eyes, Iron Will">
         The gorgon with snakes for hair, whose look turns people into stone. She felt safe in the catacombs, for every enemy ended as a statue. A trader sent a blind hunter for her. They let her into the arena only with a veil over her eyes. She fights blind, and she wins all the same.
     </Star>
-    <Star Name="Freya" Style="illusion" Skills="78" Experience="70" Gear="14">
+    <Star Name="Freya" Style="illusion" Skills="78" Experience="70" Gear="14"
+          Wish="glory" Dislike="word" Rival="Kitana"
+          Traits="Goddess, Charismatic, Fearless">
         The northern goddess of love and war, whose chariot is drawn by two cats and to whom half of the fallen belong. She came to fetch the fallen of the arena and learned that nobody dies here. She stayed for the crowd. She wears a cloak of falcon feathers.
     </Star>
 </ArenaStars>

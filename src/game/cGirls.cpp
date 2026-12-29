@@ -21,6 +21,7 @@
 #include "cTariff.h"
 #include "cGirls.h"
 #include "ArenaKit.h"
+#include "League.h"
 #include "character/sanity.h"
 #include <tinyxml2.h>
 #include "utils/algorithms.hpp"
@@ -3999,6 +4000,10 @@ void cGirls::FreeGirls(const std::vector<sGirl*>& targets, bool party) {
     } else {
         ss << ".";
     }
+    // a fighter who came out of the league decides whether she stays
+    for(sGirl* girl : targets) {
+        if(const auto text = g_Game->league().transfers().freed(*girl); !text.empty()) ss << " " << text;
+    }
 
     g_Game->push_message(ss.str(), COLOR_NEUTRAL);
 }
@@ -4008,9 +4013,9 @@ void cGirls::SellSlaves(const std::vector<sGirl*>& target) {
     std::stringstream ss;
     ss << "You sell ";
 
-    auto price_of = [&](int i) {
-        return g_Game->tariff().slave_sale_price(*target.at(i), i);
-    };
+    // a fighter of the arena is worth more
+    const auto prices = g_Game->league().transfers().sale_prices(target);
+    auto price_of = [&](int i) { return prices.at(i); };
 
     if (sellsize == 1) ss << target.front()->FullName() << " for " << price_of(0) << " gold";
     else if (sellsize == 2) {
@@ -4019,8 +4024,8 @@ void cGirls::SellSlaves(const std::vector<sGirl*>& target) {
     } else {
         ss << sellsize << " slaves:\n";
         for (int i = 0; i < sellsize; i++) {
-            if (i != 0) ss << ",\n";
-            else if (i == sellsize - 1) ss << ", and\n";
+            if (i == sellsize - 1) ss << " and\n";
+            else if (i != 0) ss << ",\n";
             ss << target.at(i)->FullName() << " for " << price_of(i) << " gold";
         }
     }
@@ -4040,7 +4045,8 @@ void cGirls::SellSlaves(const std::vector<sGirl*>& target) {
         // stage 3b: a slave without papers tells what was done to her
         law::testify(*girl);
         kit::take_off(*girl);       // the arena keeps its weapons
-        g_Game->gold().slave_sales(g_Game->tariff().slave_sale_price(*girl));
+        g_Game->gold().slave_sales(g_Game->league().transfers().sale_prices({girl}).front());
+        g_Game->league().transfers().sold(*girl);
         g_Game->player().slaves_sold(1);
         g_Game->girl_pool().GiveGirl(girl->m_Building->remove_girl(girl));
     }

@@ -679,16 +679,20 @@ namespace screens {
         protected:
             int m_BackBtn_id         = -1;
             int m_BronzeBtn_id       = -1;
+            int m_ContractBtn_id     = -1;
             int m_CupList_id         = -1;
             int m_FameBtn_id         = -1;
             int m_FameList_id        = -1;
             int m_GoldBtn_id         = -1;
             int m_KitBtn_id          = -1;
             int m_LeagueName_id      = -1;
+            int m_OfferBtn_id        = -1;
             int m_OwnHeading_id      = -1;
             int m_OwnList_id         = -1;
+            int m_PeaceBtn_id        = -1;
             int m_QualificationBtn_id = -1;
             int m_RetireBtn_id       = -1;
+            int m_ScoutBtn_id        = -1;
             int m_SeasonTxt_id       = -1;
             int m_SilverBtn_id       = -1;
             int m_TableHeading_id    = -1;

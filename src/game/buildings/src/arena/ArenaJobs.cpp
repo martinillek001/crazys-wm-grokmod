@@ -302,29 +302,6 @@ namespace {
         girl.tiredness(10 - girl.strength() / 20);
     }
 
-    /// The beaten opponent as a girl of the player: her name, her style and what she can.
-    std::shared_ptr<sGirl> come_alive(const sArenaOpponent& opponent) {
-        auto girl = g_Game->CreateRandomGirl(SpawnReason::ARENA);
-        if (!girl) return girl;
-        const auto space = opponent.Name.find(' ');
-        girl->SetName(opponent.Name.substr(0, space), "",
-                      space == std::string::npos ? std::string() : opponent.Name.substr(space + 1));
-        const auto& style = gladiators::data(gladiators::EStyle(opponent.Style));
-        const int skills = static_cast<int>(std::lround(opponent.Skills));
-        // the player gets what he saw in the ring, whatever her traits add
-        const auto set = [&](SKILLS id, int value) { girl->set_skill_direct(id, value); };
-        const auto set_stat = [&](STATS id, int value) { girl->set_stat(id, value); };
-        const auto exactly = [&](auto setter, auto id) {
-            setter(id, skills);
-            setter(id, std::clamp(2 * skills - girl->get_attribute_bare(id), 0, 100));
-        };
-        exactly(set, style.Magic ? SKILL_MAGIC : SKILL_COMBAT);
-        for (STATS stat : {style.First, style.Second, STAT_CONSTITUTION}) exactly(set_stat, stat);
-        girl->m_Gladiator.Style = opponent.Style;
-        girl->m_Gladiator.Experience = opponent.Experience;
-        return girl;
-    }
-
     /// One win in ten brings a girl: one of the unique girls who fight in arenas if there are any left, or the loser
     /// herself if she is new here and nobody owns her. The festive cloak wins over more of them, and not only the new ones.
     bool loser_joins(sGirl& girl, cGirlShift& shift, const sArenaOpponent& opponent) {
@@ -335,7 +312,7 @@ namespace {
         auto joins = lucky ? g_Game->GetRandomUniqueGirl(false, false, true) : nullptr;
         const bool unique = joins != nullptr;
         if (!joins && (cloak || (opponent.Free && opponent.Experience <= gladiators::NEWCOMER_LIMIT))) {
-            joins = come_alive(opponent);
+            joins = transfers::come_alive(opponent);
             if (joins) g_Game->league().leaves(opponent.Id);
         }
         if (!joins) return false;

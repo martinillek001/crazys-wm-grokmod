@@ -9,6 +9,7 @@
 #include "cTariff.h"
 #include "buildings/cBuilding.h"
 #include "IGame.h"
+#include "League.h"
 #include "cGangs.h"
 #include "cGangManager.hpp"
 #include "character/cCustomers.h"
@@ -1220,7 +1221,7 @@ FormattedCellData sGirl::GetDetail(const std::string& detailName) const
     {
         // TODO this should not be modifying the girl
         cGirls::UpdateAskPrice(*const_cast<sGirl*>(this), false);
-        return mk_num((int)g_Game->tariff().slave_price(*const_cast<sGirl*>(this), false));
+        return mk_num(g_Game->league().transfers().sale_prices({const_cast<sGirl*>(this)}).front());
     }
     else if (detailName == "SO")
     {

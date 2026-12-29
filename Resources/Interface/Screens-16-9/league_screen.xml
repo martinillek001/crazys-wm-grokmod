@@ -55,6 +55,11 @@
 </ListBox>
 
 <Button     Name="RetireButton"     Label="End her career" Style="secondary"  XPos="14" YPos="970"  Width="281"   Height="56"     Transparency="true" Tooltip="The end of her career" TooltipText="From an experience of 80 a fighter of yours can end her career with a last fight that brings a lot of gold and a place in the hall of fame."/>
+<!-- a woman of the player: her career, her contract and her rival; the woman of somebody else: an offer and a scout -->
+<Button     Name="OfferButton"     Label="Make an offer" Style="secondary"  XPos="14" YPos="970"  Width="281"   Height="56"     Transparency="true" Tooltip="An offer" TooltipText="A free woman signs a contract for half a year, a slave of the town can be bought."/>
+<Button     Name="ContractButton"     Label="Contract" Style="secondary"  XPos="305" YPos="970"  Width="281"   Height="56"     Transparency="true" Tooltip="Contracts" TooltipText="A free fighter with a contract can not be lured away by a rival. The contracts go on by themselves as long as you want that and have the gold."/>
+<Button     Name="ScoutButton"     Label="Send a scout" Style="secondary"  XPos="305" YPos="970"  Width="281"   Height="56"     Transparency="true" Tooltip="A scout" TooltipText="For 50 gold he finds out what else she wants from an owner and what she can not stand."/>
+<Button     Name="PeaceButton"     Label="Make peace" Style="secondary"  XPos="596" YPos="970"  Width="281"   Height="56"     Transparency="true" Tooltip="Peace between rivals" TooltipText="A feast for 300 gold makes two rivals friends. The crowd pays no more for their fights after that, but if the other one is free she comes to you more easily."/>
 <Button     Name="KitButton"        Label="Kit" Style="secondary"         XPos="1296" YPos="970"  Width="281"   Height="56"     Transparency="true" PushWindow="Kit" Tooltip="The kit" TooltipText="Weapons, armor, accessories and draughts for your fighters: order them in the workshop or buy them in the town."/>
 <Button     Name="BackButton"       Label="Back" Icon="back" Style="secondary"         XPos="1588" YPos="970"  Width="281"   Height="56"     Transparency="true" PushWindow="<back>"/>
 </Screen>

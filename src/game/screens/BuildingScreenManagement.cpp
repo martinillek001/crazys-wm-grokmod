@@ -7,6 +7,7 @@
 #include "cTariff.h"
 #include "InterfaceProcesses.h"
 #include "IGame.h"
+#include "League.h"
 #include "buildings/queries.h"
 #include "character/cPlayer.h"
 #include <sstream>
@@ -550,9 +551,9 @@ void IBuildingScreenManagement::fire_girls() {
     }
 
     if(!slave_girls.empty()) {
-        int price = 0, sold = 0;
-        for(auto& girl : slave_girls) {
-            price += g_Game->tariff().slave_sale_price(*girl, sold++);
+        int price = 0;
+        for(const int one : g_Game->league().transfers().sale_prices(slave_girls)) {
+            price += one;
         }
         if(slave_girls.size() == 1) {
             options.push_back("Sell " + slave_girls.front()->FullName());

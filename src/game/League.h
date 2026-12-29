@@ -24,6 +24,7 @@
 #include <string>
 #include <vector>
 #include "Gladiators.h"
+#include "Transfers.h"
 #include "cRng.h"
 
 class cBuilding;
@@ -46,7 +47,7 @@ namespace tinyxml2 { class XMLElement; }
  * has the job of a fighter takes part, and the arena chooses her next opponent a week ahead.
  *
  * What the player's women make of it by themselves: rivals, nicknames and noble patrons, and after a great career a place
- * in the hall of fame.
+ * in the hall of fame. How the women of others come to the player and his to them is in Transfers.h.
  *
  * The league has its own dice, so nothing else in the game goes another way because of it.
  */
@@ -144,11 +145,26 @@ namespace league {
         int HighWeeks = 0;                              ///< in the silver and the gold league
         int Patron = -1;                                ///< patrons::all()
 
+        bool Star = false;                              ///< one of the 24, also when she is a real girl now
+        transfers::sTerms Terms;                        ///< what she wants from an owner
+
         int rating() const;                             ///< of the year
         int recent_wins() const;
         /// The points by which she is paired: those of the season, or in the qualification those of the last fights.
         int score() const;
     };
+
+    /// One of the 24 women of ArenaStars.xml.
+    struct sStar {
+        sFighter Fighter;
+        std::string Story;
+        std::string Rival;                              ///< the name of the star with whom she has a quarrel
+        std::vector<std::string> Traits;                ///< those she has as a girl of the player
+    };
+    const std::vector<sStar>& stars();
+    const sStar* star(const std::string& name);         ///< nullptr if there is no such one
+    /// Somebody of the town who keeps a fighter, always the same for the same number: "a merchant".
+    const char* an_owner(std::uint64_t number);
 
     /// A fight of one of the player's girls, for the text of her shift.
     struct sBout {
@@ -210,6 +226,10 @@ namespace league {
 
     class cLeague {
     public:
+        cLeague() : m_Transfers(*this) {}
+        cLeague(const cLeague&) = delete;
+        cLeague& operator=(const cLeague&) = delete;
+
         void reset();
         void save(tinyxml2::XMLElement& el) const;
         void load(const tinyxml2::XMLElement* el);
@@ -278,6 +298,10 @@ namespace league {
         /// She is no record any more: she has joined the player as a girl.
         void leaves(int id);
 
+        // ----- the women who change their owner, and what they want
+        transfers::cTransfers& transfers() { return m_Transfers; }
+        const transfers::cTransfers& transfers() const { return m_Transfers; }
+
         // ----- what the player hears of it
         const sNote& best_fight() const { return m_Best; }          ///< the best one of the last week
         const std::vector<std::string>& news() const { return m_News; }
@@ -293,6 +317,8 @@ namespace league {
         void seed(unsigned value) { m_Dice.seed(value); }
 
     private:
+        friend class transfers::cTransfers;
+
         struct sPerson {
             sGirl* Girl = nullptr;
             EOwner Owner = EOwner::FREE;
@@ -354,6 +380,7 @@ namespace league {
         int m_LicenceDiscount = 0;
         int m_Blessings = 0;
         std::vector<sLegend> m_Legends;                 ///< the champions and the ended careers by time, then the streaks
+        transfers::cTransfers m_Transfers;
         cRng m_Dice;
         bool m_Rolling = false;                         ///< g_Dice are the dice of the league now
     };
