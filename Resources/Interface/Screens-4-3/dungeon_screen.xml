@@ -11,7 +11,8 @@
 <Button     Name="SellButton"           Label="Sell Slave" Icon="sell" Style="danger"                   XPos="892"     YPos="550"      Width="90"     Height="24"     Transparency="true" Tooltip="Sell slaves" TooltipText="Sell the selected slaves. Free girls cannot be sold."/>
 <Button     Name="TortureButton"        Label="Torture" Icon="bolt" Style="danger"                     XPos="787"     YPos="600"      Width="90"     Height="24"     Transparency="true" Tooltip="Torture" TooltipText="Each prisoner can be tortured once a week."/>
 <Button     Name="ReleaseButton"        Label="Release" Icon="unlock" Style="secondary"                     XPos="892"     YPos="600"      Width="90"     Height="24"     Transparency="true" Tooltip="Release" TooltipText="Girls go to the building chosen below, if it has room. Customers go free, which lowers your evil and the suspicion against you."/>
-<Button     Name="HandOverButton"       Label="Hand over to the Guard" Icon="security" Style="secondary"  XPos="787"     YPos="648"      Width="195"     Height="24"     Transparency="true" Tooltip="Hand over to the guard" TooltipText="The guard takes customers who did not pay, beat your girls or spied on you, but nobody you tortured. It pays 50 gold for each and thinks better of you: +2, at most +4 a week."/>
+<Button     Name="FreedomButton"        Label="Fight for her freedom" Icon="b-arena" Style="secondary"  XPos="787"     YPos="628"      Width="195"     Height="24"     Transparency="true" Tooltip="Fight for her freedom" TooltipText="You promise a prisoner that she is free after six wins over other women in your arena."/>
+<Button     Name="HandOverButton"       Label="Hand over to the Guard" Icon="security" Style="secondary"  XPos="787"     YPos="656"      Width="195"     Height="24"     Transparency="true" Tooltip="Hand over to the guard" TooltipText="The guard takes customers who did not pay, beat your girls or spied on you, but nobody you tortured. It pays 50 gold for each and thinks better of you: +2, at most +4 a week."/>
 <Button     Name="InteractButton"       Label="Interact" Icon="talk" Style="secondary"                        XPos="825"     YPos="366"      Width="120"     Height="32"     Transparency="true" Tooltip="Interact" TooltipText="Talk to the selected girl. Uses one interaction."/>
 <Text       Name="InteractCount"        Text="Interactions Left: 0"         XPos="825"     YPos="399"      Width="120"     Height="15"     FontSize="6"  />
 <Text       Name="AntiPregPotions"      Text="Anti-pregnancy potions: 0"    XPos="787"     YPos="430"      Width="205"     Height="18"     FontSize="11"  Tooltip="Anti-pregnancy potions" TooltipText="Prisoners use them so that sex and torture do not make them pregnant. One is taken whenever a girl needs it."/>
@@ -24,16 +25,16 @@
 
 <ListBox    Name="GirlList"                                                 XPos="7"       YPos="35"       Width="765"     Height="632"    FontSize="11"       RowHeight="21"      Border="1"          Events="true"      Multi="true"   ShowHeaders="true"   HeaderDiv="true"   HeaderClicksSort="true"   >
 <Column     Name="Name"           Header="Girl Name"                  Offset="0"  />
-<Column     Name="Health"         Header="Health"                     Offset="150"  />
-<Column     Name="Happiness"      Header="Happy"                      Offset="187"  />
-<Column     Name="Obedience"      Header="Obey"                       Offset="224"  />
-<Column     Name="LegalStatus"    Header="Status"                     Offset="261"  />
-<Column     Name="is_addict"      Header="Addict"                     Offset="317"  />
-<Column     Name="has_disease"    Header="Disease"                    Offset="373"  />
-<Column     Name="Duration"       Header="Weeks In"                   Offset="429"  />
-<Column     Name="Regime"         Header="Regime"                     Offset="485"  />
-<Column     Name="Tortured"       Header="Tortured"                   Offset="541"  />
-<Column     Name="Reason"         Header="Reason for Imprisonment"    Offset="597"  />
+<Column     Name="Health"         Header="Health"                     Offset="122"  />
+<Column     Name="Happiness"      Header="Happy"                      Offset="170"  />
+<Column     Name="Obedience"      Header="Obey"                       Offset="214"  />
+<Column     Name="LegalStatus"    Header="Status"                     Offset="251"  />
+<Column     Name="is_addict"      Header="Addict"                     Offset="316"  />
+<Column     Name="has_disease"    Header="Disease"                    Offset="364"  />
+<Column     Name="Duration"       Header="Weeks In"                   Offset="419"  />
+<Column     Name="Regime"         Header="Regime"                     Offset="477"  />
+<Column     Name="Tortured"       Header="Tortured"                   Offset="526"  />
+<Column     Name="Reason"         Header="Reason for Imprisonment"    Offset="587"  />
 </ListBox>                                                                                                                  
 <!-- Where released girls go: the screen labels these with the names of your buildings, shows only those you own,
      highlights the chosen one and lays them out in a row under the list. -->

@@ -159,6 +159,7 @@ namespace gladiators {
         int Armor = 0;
         int Accessory = 0;          ///< the grip or focus made to measure
         int Draught = 0;
+        int Food = 0;               ///< the hearty food of the farm (Kitchen.h)
         int Advantage = 0;
         int Tactics = 0;
         double Tired = 0;           ///< what tiredness, wounds and a mage's empty mana take

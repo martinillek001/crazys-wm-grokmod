@@ -35,4 +35,7 @@
     <Event Name="arena:bet" Script="ArenaBet.lua" Function="Ask" />
     <!-- Stage 7 of the arena: a fighter of the player has won the big tournament (see WinnersEvening.h). -->
     <Event Name="arena:evening" Script="WinnersEvening.lua" Function="Ask" />
+    <!-- Stage 7 of the arena: a prisoner has won the six fights after which the player promised her freedom (see
+         FreedomFight.h). -->
+    <Event Name="arena:freedom" Script="FreedomFight.lua" Function="Ask" />
 </EventMapping>

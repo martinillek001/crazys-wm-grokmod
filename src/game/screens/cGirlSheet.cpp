@@ -25,7 +25,9 @@
 #include "Audience.h"
 #include "Family.h"
 #include "ArenaKit.h"
+#include "FreedomFight.h"
 #include "Gladiators.h"
+#include "Kitchen.h"
 #include "League.h"
 #include "IGame.h"
 #include "Stamina.h"
@@ -355,6 +357,17 @@ namespace {
                                           who + " likes her style and pays you " + std::to_string(pay) + " gold a week. " + who + " leaves when she goes down into the "
                                           "bronze league or loses " + std::to_string(league::PATRON_LOSSES) + " fights in a row."));
             }
+        }
+        if (freedom::promised(girl)) {
+            arena.rows.push_back(fact("Freedom", std::to_string(freedom::wins(girl)) + " of " + std::to_string(freedom::WINS) + " wins", ESheetTone::BRASS,
+                                      "You have promised her that she is free after so many wins over other women. She never refuses a fight, and all that "
+                                      "she earns is yours."));
+        }
+        if (league.transfers().loyal(girl)) {
+            arena.rows.push_back(fact("Freedom", "Won, and loyal to you", ESheetTone::GOOD, "You kept your word and set her free. She stays for good, needs no contract and never refuses a fight."));
+        }
+        if (kitchen::hearty(girl)) {
+            arena.rows.push_back(fact("Food", "Hearty", ESheetTone::GOOD, "Your farm feeds her well: " + std::to_string(kitchen::STRENGTH) + " points of strength, a fifth fewer wounds and bruises, and the big tournament tires her less."));
         }
         const bool rests = other.Name.empty();
         const auto others = g::EStyle(other.Style);

@@ -26,6 +26,8 @@
 #include "Establishment.h"
 #include "Feasts.h"
 #include "Household.h"
+#include "Kitchen.h"
+#include "sStorage.h"
 #include "Audience.h"
 #include "ShowFight.h"
 #include "Trophies.h"
@@ -102,6 +104,12 @@ void cScreenBuildingSetup::setup_callbacks()
     // the workshop and the farm sell what they make by themselves
     SetCheckBoxCallback(m_AutoSellToggle_id, [this](bool on) {
         active_building().set_auto_sell(on);
+    });
+
+    // and the farm feeds the fighters of the arena
+    SetCheckBoxCallback(m_HeartyFoodToggle_id, [this](bool on) {
+        active_building().set_feeds_fighters(on);
+        update_class_widgets();
     });
 
     // the clinic can hire a doctor of the town
@@ -287,6 +295,7 @@ void cScreenBuildingSetup::update_class_widgets()
     HideWidget(m_HighMarginToggle_id, building.type() != BuildingType::CASINO);
     HideWidget(m_FighterBedsBtn_id, building.type() != BuildingType::CLINIC);
     HideWidget(m_ScholarshipBtn_id, building.type() != BuildingType::SCHOOL);
+    HideWidget(m_HeartyFoodToggle_id, building.type() != BuildingType::FARM);
     update_residence_widgets();
     EditTextItem(house ? "Onboarding" : "Class", m_ClassHeading_id);
     EditTextItem(house ? "Feasts" : "Equipment", m_EquipmentHeading_id);
@@ -322,6 +331,10 @@ void cScreenBuildingSetup::update_class_widgets()
     }
     if (building.type() == BuildingType::SCHOOL) {
         update_school_widgets();
+        return;
+    }
+    if (building.type() == BuildingType::FARM) {
+        update_farm_widgets();
         return;
     }
     if (!brothel) {
@@ -401,6 +414,22 @@ void cScreenBuildingSetup::update_book_widgets()
     const std::string week = bets::last_week(building), noble = bets::noble_status(building);
     EditTextItem((week.empty() ? std::string("No bets yet. Before a big tournament a noble may come with a large sum.") : week) +
                  (noble.empty() ? "" : "\n" + noble), m_EquipmentInfo_id);
+}
+
+void cScreenBuildingSetup::update_farm_widgets()
+{
+    const cBuilding& building = active_building();
+    SetCheckBox(m_HeartyFoodToggle_id, building.feeds_fighters());
+    EditTextItem("Food for your girls", m_ClassHeading_id);
+    EditTextItem("Food for the fighters", m_EquipmentHeading_id);
+    const int eaters = kitchen::eaters(), fighters = kitchen::fighters();
+    EditTextItem("Your " + std::to_string(eaters) + (eaters == 1 ? " girl eats " : " girls eat ") + std::to_string(eaters * kitchen::RATION) +
+                 " units of food a week. Your store has " + std::to_string(g_Game->storage().food()) + " now. What it lacks is bought in the town.",
+                 m_ClassInfo_id);
+    EditTextItem(fighters == 0 ? std::string("You have no fighters in an arena who could eat it.")
+                 : "It costs " + std::to_string(kitchen::HEARTY) + " units more for each fighter, worth " + std::to_string(kitchen::worth(kitchen::HEARTY)) +
+                   " gold at the market: " + std::to_string(fighters * kitchen::HEARTY) + " for " + (fighters == 1 ? "the one" : "all " + std::to_string(fighters)) +
+                   ". They are stronger and hurt less, and a tournament tires them less.", m_EquipmentInfo_id);
 }
 
 void cScreenBuildingSetup::update_ward_widgets()

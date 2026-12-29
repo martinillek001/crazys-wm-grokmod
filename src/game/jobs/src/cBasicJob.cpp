@@ -24,6 +24,9 @@
 #include "traits/ITraitsManager.h"
 #include "character/sGirl.h"
 #include "cGirls.h"
+#include "FreedomFight.h"
+#include "Gladiators.h"
+#include "League.h"
 #include "CLog.h"
 #include "utils/string.hpp"
 #include "IGame.h"
@@ -348,6 +351,11 @@ int cBasicJob::EstimateRefuseChance(const sGirl& girl) const {
 IGenericJob::sRefusalEstimate cBasicJob::EstimateRefusal(const sGirl& girl) const {
     auto result = evaluate_willingness(girl);
     sRefusalEstimate estimate;
+    if (never_refuses(girl)) {
+        estimate.Chance = 0;
+        estimate.Reason = freedom::promised(girl) ? "fights for her freedom" : "loyal to you";
+        return estimate;
+    }
     float horny = horny_refuse_chance(girl);
     if(willingness::is_forced(girl)) {
         // she does not refuse, but working against her will makes her unhappy
@@ -372,8 +380,16 @@ IGenericJob::sRefusalEstimate cBasicJob::EstimateRefusal(const sGirl& girl) cons
     return estimate;
 }
 
+bool cBasicJob::never_refuses(const sGirl& girl) const {
+    return gladiators::is_fight(job()) && (freedom::promised(girl) || g_Game->league().transfers().loyal(girl));
+}
+
 void cBasicJob::disobey_check(cGirlShift& shift) const {
     auto& girl = shift.girl();
+    if (never_refuses(girl)) {
+        shift.set_result(ECheckWorkResult::ACCEPTS);
+        return;
+    }
     auto result = evaluate_willingness(girl);
 
     if(get_setting_bool(settings::USER_SHOW_NUMBERS)) {

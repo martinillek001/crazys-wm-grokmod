@@ -154,6 +154,7 @@ void cBuildingSetupScreenBase::set_ids() {
     m_Gold_id            = get_id("Gold");
     m_GownsToggle_id     = get_id("GownsToggle");
     m_GrandFeastToggle_id = get_id("GrandFeastToggle");
+    m_HeartyFoodToggle_id = get_id("HeartyFoodToggle");
     m_HighMarginToggle_id = get_id("HighMarginToggle");
     m_LetterBtn_id       = get_id("LetterButton");
     m_MassToggle_id      = get_id("MassToggle");
@@ -219,6 +220,7 @@ void cDungeonScreenBase::set_ids() {
     m_DetailsBtn_id      = get_id("DetailsButton");
     m_DungeonHeader_id   = get_id("DungeonHeader");
     m_Farm_id            = get_id("Farm");
+    m_FreedomBtn_id      = get_id("FreedomButton");
     m_GirlImage_id       = get_id("GirlImage");
     m_GirlList_id        = get_id("GirlList");
     m_Gold_id            = get_id("Gold");

@@ -23,6 +23,8 @@
 #include <tinyxml2.h>
 #include "ArenaBusiness.h"
 #include "ArenaKit.h"
+#include "FreedomFight.h"
+#include "Kitchen.h"
 #include "ArenaPatients.h"
 #include "CLog.h"
 #include "cGirls.h"
@@ -984,7 +986,8 @@ void cLeague::play_cup(const Present& present) {
             const bool won = bout(a, b, lead, chance);
             auto &winner = won ? a : b, &loser = won ? b : a;
             bet_on(winner, loser, won ? chance : 1 - chance, true);
-            tired[&winner] += CUP_TIRED;
+            const auto* own = who(winner).Girl;
+            tired[&winner] += CUP_TIRED - (own && kitchen::hearty(*own) ? kitchen::LESS_TIRED : 0);
             const bool final_fight = field.size() == 2;
             const int left = static_cast<int>(field.size());        // 16, 8, 4, 2
             const int out = left > 8 ? 4 : left > 4 ? 3 : left > 2 ? 2 : 1;
@@ -1431,6 +1434,7 @@ std::string cLeague::why_not_retire(const sGirl& girl) const {
     if (experience < RETIRE_FROM) {
         return "A career ends with honours from an experience of " + std::to_string(RETIRE_FROM) + ". She has " + std::to_string(experience) + ".";
     }
+    if (freedom::promised(girl)) return "She fights for her freedom. You have promised it to her.";
     if (gladiators::wounded(girl)) return "She is wounded. Her last fight has to wait.";
     return "";
 }

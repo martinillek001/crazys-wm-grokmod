@@ -221,6 +221,8 @@ public:
     static void TakeGold(sGirl& girl);
 
     static void FireGirls(const std::vector<sGirl*>& target);
+    /// She has fought for her freedom, as a slave or as a captive, and the player keeps his word (FreedomFight.h).
+    static void KeepPromise(sGirl& girl);
     static void FreeGirls(const std::vector<sGirl*>& target, bool party);
     static void SellSlaves(const std::vector<sGirl*>& target);
 private:

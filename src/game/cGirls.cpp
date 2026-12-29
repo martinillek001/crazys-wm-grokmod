@@ -22,6 +22,7 @@
 #include "cGirls.h"
 #include "ArenaKit.h"
 #include "League.h"
+#include "FreedomFight.h"
 #include "character/sanity.h"
 #include <tinyxml2.h>
 #include "utils/algorithms.hpp"
@@ -3931,6 +3932,36 @@ void cGirls::FireGirls(const std::vector<sGirl*>& targets) {
     g_Game->push_message(ss.str(), COLOR_NEUTRAL);
 }
 
+namespace {
+    /// She is no slave and nobody's prisoner any more, and she has nothing to tell about the player.
+    void end_slavery(sGirl& girl, const char* reason) {
+        // stage 3b: setting a slave free never hurts you, whatever she thinks of you (it used to send a slave without
+        // papers who hates you to the guard); the church is pleased
+        girl.m_SlaveOrigin = ESlaveOrigin::MARKET;
+        girl.m_FromPrison = false;
+        law::forget_record(girl);       // the unregistered brand and what she could tell
+        freedom::forget(girl);
+        g_Game->factions().change(factions::EFaction::CHURCH, factions::FREEING_CHURCH, reason);
+        if (girl.is_slave()) {
+            girl.remove_status(STATUS_SLAVE);
+            girl.m_AccLevel = g_Game->settings().get_integer(settings::USER_ACCOMODATION_FREE);
+        }
+        girl.set_default_house_percent();
+    }
+
+    void thank_for_freedom(sGirl& girl) {
+        g_Game->player().disposition(5);
+        girl.pclove(35);
+        girl.pcfear(-20);
+        girl.happiness(35);
+    }
+}
+
+void cGirls::KeepPromise(sGirl& girl) {
+    end_slavery(girl, "a promise you kept");
+    thank_for_freedom(girl);
+}
+
 void cGirls::FreeGirls(const std::vector<sGirl*>& targets, bool party) {
     std::stringstream ss;
     ss << "You grant ";
@@ -3945,12 +3976,7 @@ void cGirls::FreeGirls(const std::vector<sGirl*>& targets, bool party) {
     for(int i = 0; i < targets.size(); ++i) {
         auto girl = targets[i];
         assert(girl->is_slave());
-        // stage 3b: setting a slave free never hurts you, whatever she thinks of you (it used to send a slave without
-        // papers who hates you to the guard); the church is pleased
-        girl->m_SlaveOrigin = ESlaveOrigin::MARKET;
-        girl->m_FromPrison = false;
-        law::forget_record(*girl);      // the unregistered brand and what she could tell
-        g_Game->factions().change(factions::EFaction::CHURCH, factions::FREEING_CHURCH, "freeing slaves");
+        end_slavery(*girl, "freeing slaves");
         if(i == 0) {
             ss << girl->FullName();
         } else if (i == targets.size() - 1) {
@@ -3959,10 +3985,6 @@ void cGirls::FreeGirls(const std::vector<sGirl*>& targets, bool party) {
             ss << ", " << girl->FullName();
         }
         assert(girl->m_Building);
-
-        girl->remove_status(STATUS_SLAVE);
-        girl->m_AccLevel = g_Game->settings().get_integer(settings::USER_ACCOMODATION_FREE);
-        girl->set_default_house_percent();
 
         if(party) {
             g_Game->player().disposition(7);
@@ -3983,10 +4005,7 @@ void cGirls::FreeGirls(const std::vector<sGirl*>& targets, bool party) {
             girl->confidence(5);
             girl->tiredness(5);
         } else {
-            g_Game->player().disposition(5);
-            girl->pclove(35);
-            girl->pcfear(-20);
-            girl->happiness(35);
+            thank_for_freedom(*girl);
         }
     }
 
@@ -4047,6 +4066,7 @@ void cGirls::SellSlaves(const std::vector<sGirl*>& target) {
         law::testify(*girl);
         kit::take_off(*girl);       // the arena keeps its weapons
         g_Game->gold().slave_sales(g_Game->league().transfers().sale_prices({girl}).front());
+        freedom::break_word(*girl);     // after the price: it makes her unhappy
         g_Game->league().transfers().sold(*girl);
         g_Game->player().slaves_sold(1);
         g_Game->girl_pool().GiveGirl(girl->m_Building->remove_girl(girl));

@@ -119,6 +119,19 @@ function wm.WinnersEveningOption(index) end
 ---@param choice number
 ---@return string
 function wm.WinnersEveningAnswer(choice) end
+--- Stage 7 of the arena: the question about the next prisoner who has won her freedom, or "" if there is none.
+---@return string
+function wm.FreedomFightText() end
+--- Stage 7 of the arena: how many answers there are, and the words of each (from 0).
+---@return number
+function wm.FreedomFightOptions() end
+---@param index number
+---@return string
+function wm.FreedomFightOption(index) end
+--- Stage 7 of the arena: the answer chosen (from 0). Returns what happens.
+---@param choice number
+---@return string
+function wm.FreedomFightAnswer(choice) end
 --- Stage 4c: the words of the incident of the theatre that waits for the player (the critic, the crystals, the
 --- admirer, the jealousy), or "" without one.
 ---@return string
