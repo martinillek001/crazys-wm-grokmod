@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Girls>
+	<Girl
+		Name="Medusa"
+		Desc="The gorgon with snakes for hair, whose look turns people into stone. She felt safe in the catacombs, for every enemy ended as a statue. A trader sent a blind hunter for her. They let her into the arena only with a veil over her eyes. She fights blind, and she wins all the same."
+		Status="Arena"
+		Virgin="No"
+		Gold="0"
+		Age="32"
+		Level="0"
+		Experience="0"
+		Health="100"
+		Happiness="70"
+		Tiredness="0"
+		Obedience="50"
+		Fame="0"
+		PCFear="0"
+		PCLove="0"
+		Charisma="84"
+		Beauty="65"
+		Intelligence="84"
+		Confidence="40"
+		Spirit="22"
+		Strength="50"
+		Agility="60"
+		Libido="20"
+		Mana="55"
+		Morality="-10"
+		Refinement="35"
+		Dignity="55"
+		Sanity="35"
+		Constitution="84"
+		Combat="45"
+		Magic="74"
+		Medicine="15"
+		Performance="35"
+		Crafting="20"
+		Herbalism="20"
+		AnimalHandling="40"
+		Service="5"
+		Cooking="10"
+		Farming="10"
+		Anal="0"
+		BDSM="0"
+		Beastiality="0"
+		Group="0"
+		Lesbian="0"
+		Strip="0"
+		OralSex="0"
+		TittySex="0"
+		Handjob="0"
+		Footjob="0"
+		Brewing="0"
+		NormalSex="0">
+		<Trait Name="Reptilian" />
+		<Trait Name="Strange Eyes" />
+		<Trait Name="Iron Will" />
+		<Trait Name="Exotic" />
+		<Trait Name="Strong Magic" />
+	</Girl>
+</Girls>

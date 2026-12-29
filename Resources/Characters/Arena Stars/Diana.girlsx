@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Girls>
+	<Girl
+		Name="Diana"
+		Desc="The princess of the Amazons and the number one of the arena. She came down into Crossgate of her own will when she heard of the people who get lost in the catacombs. Her lasso makes people tell the truth, and she wants to show that one can win without cruelty."
+		Status="Arena"
+		Virgin="No"
+		Gold="0"
+		Age="30"
+		Level="0"
+		Experience="0"
+		Health="100"
+		Happiness="70"
+		Tiredness="0"
+		Obedience="50"
+		Fame="0"
+		PCFear="0"
+		PCLove="0"
+		Charisma="70"
+		Beauty="85"
+		Intelligence="92"
+		Confidence="65"
+		Spirit="88"
+		Strength="62"
+		Agility="72"
+		Libido="30"
+		Mana="40"
+		Morality="80"
+		Refinement="30"
+		Dignity="55"
+		Sanity="85"
+		Constitution="72"
+		Combat="77"
+		Magic="25"
+		Medicine="40"
+		Performance="35"
+		Crafting="25"
+		Herbalism="25"
+		AnimalHandling="60"
+		Service="30"
+		Cooking="20"
+		Farming="20"
+		Anal="0"
+		BDSM="0"
+		Beastiality="0"
+		Group="0"
+		Lesbian="0"
+		Strip="0"
+		OralSex="0"
+		TittySex="0"
+		Handjob="0"
+		Footjob="0"
+		Brewing="0"
+		NormalSex="0">
+		<Trait Name="Princess" />
+		<Trait Name="Strong" />
+		<Trait Name="Heroine" />
+		<Trait Name="Tall" />
+		<Trait Name="Muscular" />
+		<Trait Name="Flight" />
+	</Girl>
+</Girls>

@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Girls>
+	<Girl
+		Name="Triss Merigold"
+		FirstName="Triss"
+		Surname="Merigold"
+		Desc="A kind sorceress whom a teleport gone wrong threw out here. She felt sorry for a man who owed money to a usurer and stood surety for him with herself. By the morning the man was gone. The usurer keeps her in shackles that dampen her magic and takes them off for the fights only."
+		Status="Arena"
+		Virgin="No"
+		Gold="0"
+		Age="29"
+		Level="0"
+		Experience="0"
+		Health="100"
+		Happiness="70"
+		Tiredness="0"
+		Obedience="50"
+		Fame="0"
+		PCFear="0"
+		PCLove="0"
+		Charisma="62"
+		Beauty="58"
+		Intelligence="82"
+		Confidence="88"
+		Spirit="88"
+		Strength="35"
+		Agility="55"
+		Libido="50"
+		Mana="60"
+		Morality="75"
+		Refinement="60"
+		Dignity="45"
+		Sanity="65"
+		Constitution="88"
+		Combat="25"
+		Magic="73"
+		Medicine="65"
+		Performance="45"
+		Crafting="40"
+		Herbalism="65"
+		AnimalHandling="30"
+		Service="40"
+		Cooking="30"
+		Farming="15"
+		Anal="0"
+		BDSM="0"
+		Beastiality="0"
+		Group="0"
+		Lesbian="0"
+		Strip="0"
+		OralSex="0"
+		TittySex="0"
+		Handjob="0"
+		Footjob="0"
+		Brewing="0"
+		NormalSex="0">
+		<Trait Name="Powerful Magic" />
+		<Trait Name="Compassionate" />
+		<Trait Name="Charming" />
+		<Trait Name="Great Figure" />
+		<Trait Name="Long Legs" />
+	</Girl>
+</Girls>

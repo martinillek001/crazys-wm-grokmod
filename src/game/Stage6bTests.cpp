@@ -158,10 +158,18 @@ TEST_CASE("stage 6b: a rival's businesses and fear go by its own district") {
     empty_town();
     cRival& harbour = rivals().CreateRival(EClass::DIVE, "brothel_3", 6000, 0, 5, 0);
     CHECK(harbour.home() == EDistrict::HARBOUR);
-    // a new rival takes most of its businesses at home
-    const Counts start = districts::split_for_rival(30, districts::free_businesses(), EDistrict::HARBOUR);
-    CHECK(districts::total(start) == 30);
-    CHECK(districts::at(start, EDistrict::HARBOUR) == *std::max_element(start.begin(), start.end()));
+    // a new rival takes most of its businesses at home: not in every single draw, but over a hundred of them
+    Counts all{};
+    int home_first = 0;
+    for (int i = 0; i < 100; ++i) {
+        const Counts start = districts::split_for_rival(30, districts::free_businesses(), EDistrict::HARBOUR);
+        CHECK(districts::total(start) == 30);
+        home_first += districts::at(start, EDistrict::HARBOUR) == *std::max_element(start.begin(), start.end());
+        for (std::size_t d = 0; d < all.size(); ++d) all[d] += start[d];
+    }
+    CAPTURE(home_first);
+    CHECK(districts::at(all, EDistrict::HARBOUR) == *std::max_element(all.begin(), all.end()));
+    CHECK(home_first > 50);
     // its majority is the majority of the Harbour
     harbour.m_Businesses = Counts{};
     districts::at(harbour.m_Businesses, EDistrict::HARBOUR) = districts::majority(EDistrict::HARBOUR);

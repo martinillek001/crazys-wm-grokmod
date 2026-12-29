@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Girls>
+	<Girl
+		Name="The Snow Queen"
+		FirstName="The"
+		Surname="Snow Queen"
+		Desc="A beautiful lady of ice whose kiss freezes. In a storm she drove her sleigh right down into the catacombs, and she stayed because it is cold there. She collects everything that glitters. When she fights the crowd holds its breath."
+		Status="Arena"
+		Virgin="No"
+		Gold="0"
+		Age="38"
+		Level="0"
+		Experience="0"
+		Health="100"
+		Happiness="70"
+		Tiredness="0"
+		Obedience="50"
+		Fame="0"
+		PCFear="0"
+		PCLove="0"
+		Charisma="47"
+		Beauty="82"
+		Intelligence="85"
+		Confidence="67"
+		Spirit="85"
+		Strength="40"
+		Agility="40"
+		Libido="0"
+		Mana="65"
+		Morality="-40"
+		Refinement="30"
+		Dignity="60"
+		Sanity="40"
+		Constitution="85"
+		Combat="10"
+		Magic="75"
+		Medicine="10"
+		Performance="45"
+		Crafting="60"
+		Herbalism="10"
+		AnimalHandling="45"
+		Service="0"
+		Cooking="0"
+		Farming="0"
+		Anal="0"
+		BDSM="0"
+		Beastiality="0"
+		Group="0"
+		Lesbian="0"
+		Strip="0"
+		OralSex="0"
+		TittySex="0"
+		Handjob="0"
+		Footjob="0"
+		Brewing="0"
+		NormalSex="0">
+		<Trait Name="Queen" />
+		<Trait Name="Not Human" />
+		<Trait Name="Elegant" />
+		<Trait Name="Tall" />
+		<Trait Name="Strong Magic" />
+	</Girl>
+</Girls>

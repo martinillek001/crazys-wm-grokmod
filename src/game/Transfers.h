@@ -125,6 +125,11 @@ namespace transfers {
 
     /// The girl whom the player saw in the ring: her name, her style and what she can.
     std::shared_ptr<sGirl> come_alive(const sArenaOpponent& opponent);
+    /// Where the girl files of the 24 stars are, in the folder of the characters. The game does not put these girls into
+    /// the town: each of them is in the league already. The pictures of a star are in a folder of her name beside her file.
+    constexpr const char* STARS_FOLDER = "Arena Stars";
+    /// The star as her file "<name>.girlsx" describes her; nullptr if there is none.
+    std::shared_ptr<sGirl> star_from_file(const std::string& name);
 
     std::string short_wish(int wish);           ///< "Half", "A teacher"
     int wish_from(const char* id);              ///< "half"; NO_WISH for an unknown one

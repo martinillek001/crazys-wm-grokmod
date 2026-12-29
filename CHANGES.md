@@ -1,4 +1,18 @@
 # After Velvet Crown 1.5 alpha
+## The arena: a girl file for each of the 24 stars
+* **Each star of the gold league has a file of her own** in `Resources/Characters/Arena Stars`: her age, all of her stats and
+  skills, her traits and her story. Until now a star who joined you got what she fights with and three traits, and the rest came
+  from a random girl. Now Unohana is a healer, Athena knows the crafts and Eowyn is good with horses.
+* What she fights with is still what the league says, so she is as strong as you saw her in the ring. She costs the same as before.
+* **Pictures**: put them into a folder with her name beside her file, for example `Arena Stars/Xena/profile1.png`. Without
+  pictures the game shows the default ones.
+* These girls are only in the league. You do not meet them in town or on the slave market, and there is only one of each.
+* Old games: a star who is with you already stays as she is. The others come by their files.
+
+### Repaired
+* Maleficent was to have the traits Demon and Shape Shifter, but a girl can only be one of the two, so she never got the second one. She has
+  Flight instead.
+
 ## The arena and the town: a preacher at the gate and a duel at a ball
 The third part of the eighth step of the new arena. Two events of the town for a player with an arena. They come like the others: at most
 one event in three weeks, and the same one not again within half a year.

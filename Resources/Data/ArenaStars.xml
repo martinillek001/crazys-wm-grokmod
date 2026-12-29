@@ -6,7 +6,8 @@
      half, glory, gear, teacher, safety, fights, faith, strong, revenge, learning or friend (with the name of the Friend);
      fear, cruelty, word, robbery, slaves, weak, church, war, work or woman (with the name of the Foe). There are no horses
      in the game yet: they will be the second wish of Xena and Arwen and the first one of Eowyn and Freya, before glory.
-     Traits are those she has as a girl of the player, Rival is the woman who becomes her rival when one of them is his. -->
+     Traits are those she has as a girl of the player if her file in Resources/Characters/Arena Stars is missing; the file has
+     them, too. Rival is the woman who becomes her rival when one of them is his. -->
 <ArenaStars>
     <Star Name="Xena" Style="sword" Skills="91" Experience="96" Gear="19"
           Wish="friend" Friend="Brunhild" Dislike="fear" Rival="Diana"
@@ -80,7 +81,7 @@
     </Star>
     <Star Name="Maleficent" Style="fire" Skills="80" Experience="70" Gear="13"
           Wish="revenge" Second="strong" Dislike="robbery" Rival="Galadriel"
-          Traits="Demon, Shape Shifter, Merciless">
+          Traits="Demon, Flight, Merciless">
         The mistress of all evil, who can turn into a dragon. Her raven told her about a town ruled by criminals, and she likes it here. But in her first week somebody did not invite her to a feast, and she does not forget such things.
     </Star>
     <Star Name="Jaina Proudmoore" Style="ice" Skills="90" Experience="95" Gear="19"

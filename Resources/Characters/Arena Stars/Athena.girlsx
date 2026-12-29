@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Girls>
+	<Girl
+		Name="Athena"
+		Desc="The goddess of wisdom, war and the crafts, born grown up and in armor. She bet her freedom that she would win the big tournament without her divine power. She lost in the first round, to Medusa of all women, whom she had cursed herself, as the myths tell. Now she belongs to the man who took the bet."
+		Status="Arena"
+		Virgin="No"
+		Gold="0"
+		Age="38"
+		Level="0"
+		Experience="0"
+		Health="100"
+		Happiness="70"
+		Tiredness="0"
+		Obedience="50"
+		Fame="0"
+		PCFear="0"
+		PCLove="0"
+		Charisma="75"
+		Beauty="85"
+		Intelligence="75"
+		Confidence="62"
+		Spirit="25"
+		Strength="85"
+		Agility="65"
+		Libido="10"
+		Mana="60"
+		Morality="65"
+		Refinement="70"
+		Dignity="90"
+		Sanity="80"
+		Constitution="85"
+		Combat="85"
+		Magic="50"
+		Medicine="45"
+		Performance="40"
+		Crafting="85"
+		Herbalism="40"
+		AnimalHandling="40"
+		Service="15"
+		Cooking="30"
+		Farming="30"
+		Anal="0"
+		BDSM="0"
+		Beastiality="0"
+		Group="0"
+		Lesbian="0"
+		Strip="0"
+		OralSex="0"
+		TittySex="0"
+		Handjob="0"
+		Footjob="0"
+		Brewing="0"
+		NormalSex="0">
+		<Trait Name="Fallen Goddess" />
+		<Trait Name="Quick Learner" />
+		<Trait Name="Iron Will" />
+		<Trait Name="Teacher" />
+		<Trait Name="Tall" />
+	</Girl>
+</Girls>

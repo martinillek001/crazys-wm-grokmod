@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Girls>
+	<Girl
+		Name="Sylvanas Windrunner"
+		FirstName="Sylvanas"
+		Surname="Windrunner"
+		Desc="An elven general whom the enemy killed and raised as a banshee. She took her own will back. She found Crossgate on her way out of the realm of the dead, and somebody here tried to rule her once more. She fights with a bow and a net of chains, and the priests keep out of her way."
+		Status="Arena"
+		Virgin="No"
+		Gold="0"
+		Age="36"
+		Level="0"
+		Experience="0"
+		Health="100"
+		Happiness="70"
+		Tiredness="0"
+		Obedience="50"
+		Fame="0"
+		PCFear="0"
+		PCLove="0"
+		Charisma="60"
+		Beauty="78"
+		Intelligence="69"
+		Confidence="55"
+		Spirit="30"
+		Strength="60"
+		Agility="69"
+		Libido="5"
+		Mana="45"
+		Morality="-30"
+		Refinement="45"
+		Dignity="70"
+		Sanity="25"
+		Constitution="79"
+		Combat="69"
+		Magic="40"
+		Medicine="10"
+		Performance="20"
+		Crafting="20"
+		Herbalism="20"
+		AnimalHandling="25"
+		Service="5"
+		Cooking="0"
+		Farming="5"
+		Anal="0"
+		BDSM="0"
+		Beastiality="0"
+		Group="0"
+		Lesbian="0"
+		Strip="0"
+		OralSex="0"
+		TittySex="0"
+		Handjob="0"
+		Footjob="0"
+		Brewing="0"
+		NormalSex="0">
+		<Trait Name="Undead" />
+		<Trait Name="Elf" />
+		<Trait Name="Iron Will" />
+		<Trait Name="Hunter" />
+		<Trait Name="Sharp-Eyed" />
+	</Girl>
+</Girls>

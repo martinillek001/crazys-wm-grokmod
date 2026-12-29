@@ -38,6 +38,7 @@
 #include "Patrons.h"
 #include "Treatments.h"
 #include "TownEvents.h"
+#include "Transfers.h"
 #include "Applicants.h"
 #include "ArenaBets.h"
 #include "WinnersEvening.h"
@@ -376,6 +377,7 @@ void cGame::LoadGirlFiles(const DirPath& location,
     // and recurse into subdirectories
     auto subdirs = FileList::ListSubdirs(location.str());
     for(auto& dir : subdirs) {
+        if (dir == transfers::STARS_FOLDER) continue;   // they are in the league of the arena
         LoadGirlFiles(DirPath(location) << dir.c_str(), error_handler);
     }
 }

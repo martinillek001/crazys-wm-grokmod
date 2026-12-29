@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Girls>
+	<Girl
+		Name="Ivy Valentine"
+		FirstName="Ivy"
+		Surname="Valentine"
+		Desc="A noblewoman and an alchemist whose sword falls apart into a whip of blades. The trail of a cursed sword led her into the catacombs. She borrowed money for the experiment that should destroy it and pledged herself, for she had no doubt how it would end. It blew up the workshop, and an arms dealer bought the debt together with her."
+		Status="Arena"
+		Virgin="No"
+		Gold="0"
+		Age="32"
+		Level="0"
+		Experience="0"
+		Health="100"
+		Happiness="70"
+		Tiredness="0"
+		Obedience="50"
+		Fame="0"
+		PCFear="0"
+		PCLove="0"
+		Charisma="55"
+		Beauty="65"
+		Intelligence="84"
+		Confidence="80"
+		Spirit="78"
+		Strength="60"
+		Agility="84"
+		Libido="40"
+		Mana="45"
+		Morality="-10"
+		Refinement="50"
+		Dignity="60"
+		Sanity="35"
+		Constitution="84"
+		Combat="74"
+		Magic="55"
+		Medicine="40"
+		Performance="30"
+		Crafting="80"
+		Herbalism="50"
+		AnimalHandling="10"
+		Service="10"
+		Cooking="10"
+		Farming="5"
+		Anal="0"
+		BDSM="0"
+		Beastiality="0"
+		Group="0"
+		Lesbian="0"
+		Strip="0"
+		OralSex="0"
+		TittySex="0"
+		Handjob="0"
+		Footjob="0"
+		Brewing="0"
+		NormalSex="0">
+		<Trait Name="Noble" />
+		<Trait Name="Merciless" />
+		<Trait Name="Quick Learner" />
+		<Trait Name="Tall" />
+		<Trait Name="Great Figure" />
+	</Girl>
+</Girls>

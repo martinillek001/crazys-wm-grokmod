@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Girls>
+	<Girl
+		Name="Red Sonja"
+		FirstName="Red"
+		Surname="Sonja"
+		Desc="The red-haired swordswoman of the Hyrkanian steppes came down into the catacombs for a treasure. In the first tavern behind them she bet her freedom that she could drink any man under the table. She beat eleven. The twelfth was a slaver, and there had been water in his cup all night. She saves what she earns to buy herself free."
+		Status="Arena"
+		Virgin="No"
+		Gold="0"
+		Age="29"
+		Level="0"
+		Experience="0"
+		Health="100"
+		Happiness="70"
+		Tiredness="0"
+		Obedience="50"
+		Fame="0"
+		PCFear="0"
+		PCLove="0"
+		Charisma="60"
+		Beauty="75"
+		Intelligence="60"
+		Confidence="78"
+		Spirit="74"
+		Strength="89"
+		Agility="80"
+		Libido="35"
+		Mana="5"
+		Morality="35"
+		Refinement="0"
+		Dignity="55"
+		Sanity="60"
+		Constitution="89"
+		Combat="69"
+		Magic="0"
+		Medicine="20"
+		Performance="25"
+		Crafting="20"
+		Herbalism="15"
+		AnimalHandling="55"
+		Service="15"
+		Cooking="25"
+		Farming="15"
+		Anal="0"
+		BDSM="0"
+		Beastiality="0"
+		Group="0"
+		Lesbian="0"
+		Strip="0"
+		OralSex="0"
+		TittySex="0"
+		Handjob="0"
+		Footjob="0"
+		Brewing="0"
+		NormalSex="0">
+		<Trait Name="Chaste" />
+		<Trait Name="Tough" />
+		<Trait Name="Aggressive" />
+		<Trait Name="Adventurer" />
+		<Trait Name="Long Legs" />
+	</Girl>
+</Girls>

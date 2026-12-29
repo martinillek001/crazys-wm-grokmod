@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Girls>
+	<Girl
+		Name="Brunhild"
+		Desc="A queen whom only the man who beat her could win, and who was beaten by a trick. She sailed away from all of them and landed in Crossgate instead of at home. In the harbour she proclaimed what she had proclaimed there: she would belong to whoever beat her. She expected one opponent after another. The slavers came all at once."
+		Status="Arena"
+		Virgin="No"
+		Gold="0"
+		Age="34"
+		Level="0"
+		Experience="0"
+		Health="100"
+		Happiness="70"
+		Tiredness="0"
+		Obedience="50"
+		Fame="0"
+		PCFear="0"
+		PCLove="0"
+		Charisma="45"
+		Beauty="68"
+		Intelligence="55"
+		Confidence="32"
+		Spirit="18"
+		Strength="58"
+		Agility="50"
+		Libido="30"
+		Mana="20"
+		Morality="35"
+		Refinement="5"
+		Dignity="50"
+		Sanity="50"
+		Constitution="68"
+		Combat="63"
+		Magic="15"
+		Medicine="20"
+		Performance="20"
+		Crafting="25"
+		Herbalism="15"
+		AnimalHandling="45"
+		Service="15"
+		Cooking="20"
+		Farming="15"
+		Anal="0"
+		BDSM="0"
+		Beastiality="0"
+		Group="0"
+		Lesbian="0"
+		Strip="0"
+		OralSex="0"
+		TittySex="0"
+		Handjob="0"
+		Footjob="0"
+		Brewing="0"
+		NormalSex="0">
+		<Trait Name="Queen" />
+		<Trait Name="Strong" />
+		<Trait Name="Iron Will" />
+		<Trait Name="Tall" />
+		<Trait Name="Muscular" />
+	</Girl>
+</Girls>
