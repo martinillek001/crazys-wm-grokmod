@@ -21,6 +21,7 @@
 #include <tinyxml2.h>
 #include "ArenaKit.h"
 #include "ArenaPatients.h"
+#include "Trophies.h"
 #include "Audience.h"
 #include "Constants.h"
 #include "Factions.h"
@@ -502,6 +503,7 @@ int cTransfers::chance(const sFighter& fighter, sPromise promise) const {
             break;
         }
     }
+    points += trophies::CHANCE * trophies::shown();
     const int fear = fear_of_arena() / FEAR_PART;
     points += terms.Wish == STRONG_OWNER || terms.Second == STRONG_OWNER ? fear : -fear;
     return std::clamp(points, CHANCE_LEAST, CHANCE_MOST);

@@ -1052,7 +1052,7 @@ namespace {
 
         // without a girl in the house, there is nothing to explain yet
         if (count == 0 && trainees.empty() && idle.empty() && moved.empty()) return;
-        std::string note = "Your house is a household now, with room for three of four positions: the Head Girl saves you "
+        std::string note = "Your house is a household now, with room for three of five positions: the Head Girl saves you "
                            "taxes, the Mistress teaches the new girls, the best hostess leads your feasts, and a Scribe "
                            "leaves you more time. You give lessons yourself when you talk to a girl.";
         if (!trainees.empty()) {

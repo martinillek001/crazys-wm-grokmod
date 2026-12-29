@@ -906,7 +906,7 @@ std::vector<cGirls::sJobRatings> cGirls::GetJobRatings(const sGirl& girl)
             JobRating(girl, {{JOB_BLACKSMITH, '-'}, {JOB_COBBLER, '-'}, {JOB_JEWELER, '-'}, {JOB_TAILOR, '-'}, {JOB_MAKEITEM, '-'}})}});
     }
     all.push_back({BuildingType::HOUSE, "House", {
-        JobRating(girl, {{JOB_HEADGIRL, '-'}, {JOB_HOSTESS, '-'}, {JOB_HOUSECOOK, '-'}, {JOB_SCRIBE, '-'}, {JOB_TRAINING, '!'},
+        JobRating(girl, {{JOB_HEADGIRL, '-'}, {JOB_HOSTESS, '-'}, {JOB_HOUSECOOK, '-'}, {JOB_SCRIBE, '-'}, {JOB_BODYGUARD, '-'}, {JOB_TRAINING, '!'},
                          {JOB_FAKEORGASM, '!'}, {JOB_SO_STRAIGHT, '!'}, {JOB_SO_BISEXUAL, '!'}, {JOB_SO_LESBIAN, '!'}})}});
 
     // `J` Show the current building first

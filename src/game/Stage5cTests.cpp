@@ -32,6 +32,9 @@
 #include "cTariff.h"
 #include "Establishment.h"
 #include "Poaching.h"
+#include "Bodyguard.h"
+#include "cGold.h"
+#include "buildings/cBuildingManager.h"
 #include "RivalGirls.h"
 #include "gang_missions.h"
 #include "buildings/cBuilding.h"
@@ -399,10 +402,98 @@ TEST_CASE("poaching: a rival hurt by the player's raids on its girls takes one o
         CHECK(in_brothel(game, id));
         CHECK(messages_with("They drive them off.") == 1);
     }
+    SUBCASE("a bodyguard stands in their way, and nobody takes her") {
+        slave.m_DayJob = slave.m_NightJob = JOB_RESTING;
+        auto guarding = new_girl(true);
+        for (SKILLS skill : {SKILL_COMBAT, SKILL_MAGIC}) guarding->set_skill_direct(skill, 60);
+        for (STATS stat : {STAT_CONSTITUTION, STAT_AGILITY, STAT_STRENGTH, STAT_CONFIDENCE, STAT_SPIRIT, STAT_OBEDIENCE}) guarding->set_stat(stat, 80);
+        cBuilding& house = *g_Game->buildings().building_with_type(BuildingType::HOUSE);
+        const std::uint64_t guard_id = guarding->GetID();
+        house.add_girl(guarding);
+        guarding->m_DayJob = guarding->m_NightJob = JOB_BODYGUARD;
+        int stopped = 0, beaten = 0;
+        for (int i = 0; i < 40 && in_brothel(game, id); ++i) {
+            guarding->set_stat(STAT_HEALTH, 100);
+            rival.m_NumGangs = 1;
+            next_revenge_week(rival);
+            const bool ran = messages_with("was there before them, and they ran.") == 1;
+            stopped += ran;
+            beaten += messages_with("fought them, but there were too many. She is hurt. They took ");
+            CHECK(in_brothel(game, id) == ran);
+            CHECK((guarding->health() == 100) == ran);
+        }
+        CHECK(beaten == 1);
+        CHECK(stopped >= 1);
+        CHECK(house.girls().find_by_id(guard_id) != nullptr);
+        // without another slave they do not come for her
+        rival.m_NumGangs = 1;
+        next_revenge_week(rival);
+        CHECK(messages_with("came for your slaves") == 0);
+        CHECK(house.girls().find_by_id(guard_id) != nullptr);
+    }
     SUBCASE("after another blow it goes for his business again") {
         rivals().player_took(rival, districts::EDistrict::ROSE_STREET);
         CHECK_FALSE(rival.m_HitGirls);
     }
+}
+
+TEST_CASE("rivals: who beats the guards of the player does as much harm as who meets none, and a bodyguard saves the gold") {
+    g_Dice.seed(78u);
+    test_game::sHeadlessGame game;
+    empty_town();
+    g_Game->gold().misc_credit(100000);
+    cRival& rival = quiet_rival(EClass::DIVE, ECharacter::VENGEFUL);
+    rival.m_Power = 5;
+    bool with_guard = false;
+    SUBCASE("beaten guards") { with_guard = true; }
+    SUBCASE("no guards") {}
+    int raids = 0;
+    for (int i = 0; i < 60 && raids < 5; ++i) {
+        districts::Counts mine{};
+        for (auto district : districts::ALL) districts::at(mine, district) = 10;
+        gangs().set_businesses(mine);
+        while (!gangs().GetPlayerGangs().empty()) gangs().RemoveGang(gangs().GetPlayerGangs().front().get());
+        if (with_guard) guard(false);
+        rival.m_NumGangs = 1;
+        rivals().player_sabotaged(rival, false);
+        const long gold = g_Game->gold().ival();
+        next_revenge_week(rival);
+        CHECK(messages_with("destroy 0") == 0);
+        CHECK(messages_with("attacks..") == 0);
+        if (messages_with(with_guard ? "Your men are defeated." : "You have no guards") == 0 || messages_with("They destroy ") == 0) continue;
+        ++raids;
+        const int lost = 10 * static_cast<int>(districts::COUNT) - districts::total(gangs().businesses());
+        CHECK(lost >= 1);
+        CHECK(lost <= 3);
+        CHECK(messages_with("They get away with ") == 1);
+        CHECK(g_Game->gold().ival() < gold);
+    }
+    CHECK(raids == 5);
+
+    // the same with a bodyguard: they rob him only if they beat her
+    auto guarding = new_girl(true);
+    cBuilding& house = *g_Game->buildings().building_with_type(BuildingType::HOUSE);
+    house.add_girl(guarding);
+    guarding->m_DayJob = guarding->m_NightJob = JOB_BODYGUARD;
+    int saved = 0, robbed = 0;
+    for (int i = 0; i < 200 && (saved == 0 || robbed == 0); ++i) {
+        guarding->set_stat(STAT_HEALTH, 100);
+        while (!gangs().GetPlayerGangs().empty()) gangs().RemoveGang(gangs().GetPlayerGangs().front().get());
+        rival.m_NumGangs = 1;
+        rivals().player_sabotaged(rival, false);
+        const long gold = g_Game->gold().ival();
+        next_revenge_week(rival);
+        if (messages_with("they got none of your gold.") > 0) {
+            ++saved;
+            CHECK(messages_with("They get away with ") == 0);
+            CHECK(g_Game->gold().ival() == gold);
+        } else if (messages_with("She is hurt.") > 0) {
+            ++robbed;
+            CHECK(messages_with("They get away with ") == 1);
+        }
+    }
+    CHECK(saved > 0);
+    CHECK(robbed > 0);
 }
 
 TEST_CASE("poaching: a cautious rival buys back a girl it lost") {

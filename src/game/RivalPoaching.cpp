@@ -20,6 +20,7 @@
 #include <vector>
 #include "cRival.h"
 #include "Poaching.h"
+#include "Bodyguard.h"
 #include "Audience.h"
 #include "Family.h"
 #include "Church.h"
@@ -501,7 +502,8 @@ void cRivalManager::poach_week(cRival& rival)
 
 bool cRivalManager::take_player_slave(cRival& rival, const std::string& revenge_for)
 {
-    auto slaves = player_girls([](const sGirl& girl) { return girl.is_slave(); });
+    // nobody tries to carry off the bodyguard of the player
+    auto slaves = player_girls([](const sGirl& girl) { return girl.is_slave() && girl.m_DayJob != JOB_BODYGUARD && girl.m_NightJob != JOB_BODYGUARD; });
     if (slaves.empty()) return false;
     sGirl* girl = slaves[g_Dice % slaves.size()];
     std::string text = revenge_for;
@@ -527,6 +529,12 @@ bool cRivalManager::take_player_slave(cRival& rival, const std::string& revenge_
         text += " Your men are beaten.";
     } else {
         text += "The men of " + rival.m_Name + " came for your slaves, and you had no guard.";
+    }
+    const auto met = bodyguard::stands(false);
+    text += met.Text;
+    if (met.What == bodyguard::EMet::STOPPED) {
+        AddMessage(text, EVENT_GANG);
+        return true;
     }
     const std::string name = girl->FullName();
     const std::string from = girl->m_Building ? girl->m_Building->name() : std::string("your house");

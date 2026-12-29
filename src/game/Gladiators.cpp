@@ -25,6 +25,7 @@
 #include "cNameList.h"
 #include "cRng.h"
 #include "HeroPlay.h"
+#include "WinnersEvening.h"
 #include "IGame.h"
 #include "Inventory.h"
 #include "League.h"
@@ -583,6 +584,12 @@ int weeks_wounded(const sGirl& girl) { return std::max(0, girl.m_Gladiator.Heale
 
 bool on_stage(const sGirl& girl) { return girl.m_Gladiator.StageWeek == this_week(); }
 
+std::string away(const sGirl& girl) {
+    if (on_stage(girl)) return "plays herself in the theatre this week";
+    if (evening::tonight(girl)) return "is the guest of " + girl.m_Gladiator.EveningAt + " this week";
+    return "";
+}
+
 bool fought(const sGirl& girl) { return girl.m_Gladiator.Kit.WornWeek == this_week(); }
 
 bool is_fight(JOBS job) { return job == JOB_FIGHTARENAGIRLS || job == JOB_FIGHTBEASTS; }
@@ -649,6 +656,11 @@ void sGladiator::save(tinyxml2::XMLElement& girl) const {
     if (Tactics != 0) element.SetAttribute("Tactics", Tactics);
     if (Retired) element.SetAttribute("Retired", true);
     if (StageWeek >= 0) element.SetAttribute("StageWeek", StageWeek);
+    if (EveningOffer) element.SetAttribute("EveningOffer", true);
+    if (EveningWeek >= 0) {
+        element.SetAttribute("EveningWeek", EveningWeek);
+        element.SetAttribute("EveningAt", EveningAt.c_str());
+    }
     if (HealedWeek > 0) element.SetAttribute("HealedWeek", HealedWeek);
     if (Wins > 0) element.SetAttribute("Wins", Wins);
     if (Losses > 0) element.SetAttribute("Losses", Losses);
@@ -682,6 +694,9 @@ void sGladiator::load(const tinyxml2::XMLElement& girl) {
     Tactics = element->IntAttribute("Tactics", 0);
     Retired = element->BoolAttribute("Retired", false);
     StageWeek = element->IntAttribute("StageWeek", -1);
+    EveningOffer = element->BoolAttribute("EveningOffer", false);
+    EveningWeek = element->IntAttribute("EveningWeek", -1);
+    if (const char* at = element->Attribute("EveningAt")) EveningAt = at;
     HealedWeek = element->IntAttribute("HealedWeek", 0);
     Wins = element->IntAttribute("Wins", 0);
     Losses = element->IntAttribute("Losses", 0);

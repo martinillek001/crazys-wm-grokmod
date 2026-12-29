@@ -22,6 +22,7 @@
 #include "Prison.h"
 #include "RivalGirls.h"
 #include "Poaching.h"
+#include "Bodyguard.h"
 #include "Fear.h"
 #include "Church.h"
 #include "Rule.h"
@@ -453,7 +454,6 @@ void cRivalManager::Update(districts::Counts& player)
                     else if (who == m_Rivals.size() && !player_safe_from(*curr) &&
                         (districts::total(reach) > 0 || reaches_anywhere(*curr)))    // a valid target
                     {
-                        int num = 0;
                         bool damage = false;
                         if (revenge) ss << revenge_for;
                         sGang* miss1 = g_Game->gang_manager().GetGangOnMission(MISS_GUARDING);
@@ -478,15 +478,13 @@ void cRivalManager::Update(districts::Counts& player)
                         else
                         {
                             ss << "You have no guards so your rival " << curr->m_Name << " attacks.";
-                            if (districts::total(reach) > 0 || g_Game->gold().ival() > 0)
-                            {
-                                // stage 2c: at most a tenth of the businesses, at least one
-                                num = std::min((g_Dice % 3) + 1, law::sabotage_cap(districts::total(reach)));
-                                damage = true;
-                            }
+                            damage = districts::total(reach) > 0 || g_Game->gold().ival() > 0;
                         }
                         if (damage)
                         {
+                            // stage 2c: at most a tenth of the businesses, at least one; as many when they had to beat
+                            // the guards first
+                            const int num = std::min((g_Dice % 3) + 1, law::sabotage_cap(districts::total(reach)));
                             if (districts::total(reach) > 0)
                             {
                                 ss << "\nThey destroy ";
@@ -504,9 +502,12 @@ void cRivalManager::Update(districts::Counts& player)
                                 else /*               */    ss << destroyed;
                                 ss << " of your territories.";
                             }
-                            else ss << ".";
 
-                            ss << rivals_plunder_pc_gold(curr.get());
+                            if (g_Game->gold().ival() > 0) {
+                                const auto met = bodyguard::stands(true);
+                                ss << met.Text;
+                                if (met.What != bodyguard::EMet::STOPPED) ss << rivals_plunder_pc_gold(curr.get());
+                            }
                             AddMessage(ss.str(), EVENT_DANGER);
                             // stage 5d: the church judges a sabotage as it judges the player's
                             church::judge_rival(*curr, church::SABOTAGE);

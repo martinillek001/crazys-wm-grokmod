@@ -41,6 +41,7 @@ public:
     void choose_beds();
     void update_school_widgets();
     void choose_scholar();
+    void choose_show_fight();
     void downgrade_class();
     void buy_equipment(unsigned equipment);
     /// Only for your house: the next building the girls can go to after the onboarding.

@@ -30,6 +30,8 @@
 #include "IGame.h"
 #include "Kitchen.h"
 #include "Outfits.h"
+#include "Trophies.h"
+#include "WinnersEvening.h"
 #include "Stamina.h"
 #include "buildings/cBuilding.h"
 #include "buildings/cBuildingManager.h"
@@ -82,6 +84,10 @@ namespace {
         std::string text;
         if (building.m_Given.Guests > 0) {
             text = "Your casino sent it " + count(building.m_Given.Guests, "rich guest", "rich guests") + " last week.";
+        }
+        if (building.m_Given.Admirers > 0) {
+            text += (text.empty() ? "" : " ") + count(building.m_Given.Admirers, "rich guest", "rich guests") + " came last week to see " +
+                    building.m_Given.Winner + ", who won the big tournament, for " + thousands(building.m_Given.Admirers * evening::SEAT) + " gold.";
         }
         if (outfits::wears(building)) {
             const int need = outfits::needed(building);
@@ -187,7 +193,7 @@ namespace {
     std::string house(const cBuilding& building) {
         std::string who;
         for (auto [job, what] : {std::pair{JOB_HEADGIRL, "runs your house"}, std::pair{JOB_MISTRESS, "teaches"},
-                                 std::pair{JOB_SCRIBE, "writes your letters"}}) {
+                                 std::pair{JOB_SCRIBE, "writes your letters"}, std::pair{JOB_BODYGUARD, "guards you"}}) {
             const sGirl* girl = building.girls().get_first_girl(
                     [job = job](const sGirl& g) { return g.m_DayJob == job || g.m_NightJob == job; });
             if (girl) who += (who.empty() ? "" : ", ") + girl->FullName() + " " + what;
@@ -204,6 +210,7 @@ namespace {
         if (const long saved = g_Game->household().saved_last_week()) {
             add("Your housekeeper saved you " + thousands((int)saved) + " gold last week.");
         }
+        add(trophies::card());
         add(feasts::text(building));
         if (residence::is_residence(building)) {
             const std::string wings = residence::wings(building);

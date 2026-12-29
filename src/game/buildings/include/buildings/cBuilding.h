@@ -234,6 +234,8 @@ public:
         int Girls = 0;          ///< the clinic: girls it cared for on its rounds, the tiredness it took from them,
         int Tiredness = 0;
         int Cured = 0;          ///< and the diseases it cured
+        int Admirers = 0;       ///< a brothel: rich guests who came to see the winner of the big tournament (WinnersEvening.h),
+        std::string Winner;     ///< and her name
         int Bettors = 0;        ///< the arena: the gold of those who had a bet in your casino (ArenaBets.h)
     } m_Given;
     int                m_GuestsMissing[2] = {0, 0};    // the guests the district did not have, by day and at night (this week)

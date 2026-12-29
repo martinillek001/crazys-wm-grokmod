@@ -255,6 +255,7 @@ bool cJobManager::is_job_Paid_Player(JOBS Job)
         Job ==    JOB_RECRUITER            ||    //
         Job ==    JOB_HOUSECOOK            ||    //
         Job ==    JOB_SCRIBE                ||    //
+        Job ==    JOB_BODYGUARD            ||    //
         Job ==    JOB_CLEANHOUSE            ||    //
         Job ==    JOB_FAKEORGASM            ||    //
         Job ==    JOB_SO_STRAIGHT            ||    //

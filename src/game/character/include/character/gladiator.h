@@ -74,6 +74,9 @@ struct sGladiator {
     double Experience = -1;     ///< 0..100; below 0 until she fights or trains
     int Tactics = 0;            ///< gladiators::ETactics
     int StageWeek = -1;         ///< the week in which she plays herself in the theatre and does not fight (HeroPlay.h)
+    bool EveningOffer = false;  ///< she has won the big tournament, and the player has not said yet how she spends the week after it
+    int EveningWeek = -1;       ///< the week of her evening in a brothel of the player, in which she does not fight (WinnersEvening.h)
+    std::string EveningAt;      ///< and the name of the brothel
     int HealedWeek = 0;         ///< a wound keeps her out of the arena until this week
     int Wins = 0;
     int Losses = 0;

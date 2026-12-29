@@ -335,7 +335,7 @@ TEST_CASE("onboarding: she waits for a room, and the player may keep her or choo
 //                                       the positions
 // ---------------------------------------------------------------------------------------------------------------------
 
-TEST_CASE("positions: the house has room for three of four, however the player asks") {
+TEST_CASE("positions: the house has room for three of them, however the player asks") {
     test_game::sHeadlessGame game;
     auto head = add_worker(house(), JOB_RESTING);
     auto mistress = add_worker(house(), JOB_RESTING);
@@ -396,8 +396,10 @@ TEST_CASE("positions: two girls who come back to the same one, or to a fourth, d
     add_worker(house(), JOB_MISTRESS);
     add_worker(house(), JOB_HOSTESS);
     auto scribe = add_worker(house(), JOB_SCRIBE);
+    auto guard = add_worker(house(), JOB_BODYGUARD);
     game.sink->messages.clear();
     home().begin_week();
+    CHECK(guard->m_DayJob == JOB_RESTING);
     CHECK(first->m_DayJob == JOB_HEADGIRL);
     CHECK(second->m_DayJob == JOB_RESTING);
     CHECK(scribe->m_NightJob == JOB_RESTING);

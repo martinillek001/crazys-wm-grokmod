@@ -301,6 +301,9 @@ namespace league {
         int patron_pay(const sFighter& fighter) const;
         /// What the patrons of the girls of this building pay this week; tells it the girls.
         int patrons_pay(cBuilding& building);
+        /// She has fought in front of nobles (ShowFight.h): true if one of them is her patron now. Who does not win in the
+        /// silver or the gold league finds none.
+        bool seen_by_nobles(sGirl& girl, int percent);
 
         // ----- the end of a career and the hall of fame
         /// Empty if she can end her career with honours.
@@ -389,7 +392,7 @@ namespace league {
         int rival_style(const sGirl& girl) const;
         void rivals_enter(bool first);
         void stories();                                 ///< the nicknames, the rivals and the patrons of the week
-        void find_patron(sFighter& fighter, sGirl& girl);
+        void find_patron(sFighter& fighter, sGirl& girl, int percent = PATRON_CHANCE);
         void tell(const std::string& text);
 
         std::map<int, sFighter> m_Fighters;

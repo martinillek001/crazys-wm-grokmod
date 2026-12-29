@@ -248,6 +248,7 @@ namespace screens {
             int m_ScholarshipBtn_id  = -1;
             int m_SexHint_id         = -1;
             int m_SexRestrictions_id = -1;
+            int m_ShowFightBtn_id    = -1;
             int m_TownDoctorToggle_id = -1;
             int m_UpgradeClassBtn_id = -1;
     };

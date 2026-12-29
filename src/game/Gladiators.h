@@ -229,6 +229,9 @@ namespace gladiators {
     int weeks_wounded(const sGirl& girl);
     /// Whether she stands on the stage of a theatre this week, so she does not fight.
     bool on_stage(const sGirl& girl);
+    /// Why she is not in the arena this week though she could fight: she plays herself in the theatre, or a brothel of the
+    /// player gives the evening of the winner. Empty if she is there.
+    std::string away(const sGirl& girl);
     /// Whether she has fought this week.
     bool fought(const sGirl& girl);
     /// The chance of a wound, 0..1; without a style in her own.

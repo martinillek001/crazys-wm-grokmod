@@ -306,6 +306,7 @@ enum JOBS {
     JOB_HOUSECOOK,            // cooks for the harem, (helps keep them happy, and increase job performance)
     JOB_HOSTESS,              // prepares the feasts for the nobility, see Feasts.h
     JOB_SCRIBE,               // keeps the player's letters and calendar: more talks a week, see Household.h
+    JOB_BODYGUARD,            // stands between the player and the men of the rivals, see Bodyguard.h
     //JOB_HOUSEDATE,
     //JOB_HOUSEVAC,
     JOB_CLEANHOUSE,            //

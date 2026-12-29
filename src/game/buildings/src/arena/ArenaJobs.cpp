@@ -242,8 +242,8 @@ bool ArenaFight::CheckCanWork(cGirlShift& shift) const {
                           std::string(weeks > 1 ? " and the next." : "."));
         return false;    // not refusing
     }
-    if (gladiators::on_stage(girl)) {
-        shift.add_literal("${name} plays herself in the theatre this week, so she does not fight.");
+    if (const std::string away = gladiators::away(girl); !away.empty()) {
+        shift.add_literal("${name} " + away + ", so she does not fight.");
         return false;    // not refusing
     }
     if (girl.health() < gladiators::TOO_HURT) {
@@ -469,7 +469,7 @@ FightGirls::FightGirls() : ArenaFight(JOB_FIGHTARENAGIRLS, "ArenaFightGirls.xml"
 
 void FightGirls::JobProcessing(sGirl& girl, cGirlShift& shift) const {
     const league::Present present = [&shift](const sGirl& other) {
-        return other.m_Building == &shift.building() && !gladiators::on_stage(other) && shift.shift().works(other, JOB_FIGHTARENAGIRLS);
+        return other.m_Building == &shift.building() && gladiators::away(other).empty() && shift.shift().works(other, JOB_FIGHTARENAGIRLS);
     };
     if (g_Game->league().cup_week()) tournament(girl, shift, present);
     else round_of_league(girl, shift, present);

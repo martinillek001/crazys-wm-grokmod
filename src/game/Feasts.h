@@ -17,6 +17,7 @@
 #define WM_FEASTS_H
 
 #include <map>
+#include "ShowFight.h"
 #include <string>
 #include <vector>
 
@@ -94,11 +95,18 @@ namespace feasts {
         /// What the feast in preparation costs.
         int price() const { return cost(m_Guests.Guests) * (m_Grand ? GRAND_COST : 1); }
 
+        /// Who shows a fight at the feasts (ShowFight.h). The poor of the church get none.
+        void show(show::EWho who) { m_Show = who; }
+        show::EWho show() const { return m_Show; }
+        /// What the trophies of the arena and the show fight would add to the quality of the feast in preparation now.
+        int extra() const;
+
         int weeks() const { return m_Weeks; }           ///< of work done for the next feast
         int quality() const;                            ///< of this work, as a performance
         bool unpaid() const { return m_Unpaid; }        ///< the last feast had to wait for the gold
         int last_grade() const { return m_LastGrade; }  ///< of the feast of last week, or -1
         int last_favour() const { return m_LastFavour; }
+        bool last_show() const { return m_LastShow; }   ///< two women of the arena fought there
         const sInvitation& last_guests() const { return m_LastGuests; }
 
         void save(tinyxml2::XMLElement& el) const;
@@ -117,6 +125,8 @@ namespace feasts {
         double m_Work = 0;              // the sum of the quality of these weeks
         bool m_Unpaid = false;
         bool m_Grand = false;
+        show::EWho m_Show = show::NOBODY;
+        bool m_LastShow = false;
         int m_LastGrade = -1;
         int m_LastFavour = 0;
     };

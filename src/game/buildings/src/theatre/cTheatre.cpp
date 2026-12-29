@@ -29,6 +29,7 @@
 #include "Factions.h"
 #include "Gladiators.h"
 #include "HeroPlay.h"
+#include "WinnersEvening.h"
 #include "League.h"
 #include "TownEvents.h"
 #include "CLog.h"
@@ -211,8 +212,9 @@ void sTheatre::update_heroic_offer() {
 
 void sTheatre::call_guest() {
     if (!m_Current || !m_Current->Guest || g_Game->league().cup_week()) return;
-    m_Current->Guest = false;
     sGirl* girl = heroplay::girl_of(*m_Current);
+    if (girl && evening::tonight(*girl)) return;    // next week
+    m_Current->Guest = false;
     if (!girl) return;
     girl->m_Gladiator.StageWeek = static_cast<int>(g_Game->get_weeks_played());
     AddMessage(girl->FullName() + " plays herself this week, so she does not fight in the arena.", EVENT_GOODNEWS);

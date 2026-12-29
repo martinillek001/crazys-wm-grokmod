@@ -103,6 +103,7 @@ EPosition position_of(JOBS job) {
         case JOB_MISTRESS: return EPosition::TEACHER;
         case JOB_HOSTESS:  return EPosition::COMPANION;
         case JOB_SCRIBE:   return EPosition::SCRIBE;
+        case JOB_BODYGUARD: return EPosition::BODYGUARD;
         default:           return EPosition::NONE;
     }
 }
@@ -140,7 +141,8 @@ std::string why_not(const sGirl& girl, JOBS job) {
     if (position != EPosition::COMPANION && among(positions(*girl.m_Building, &girl))) {
         return position == EPosition::HOUSEKEEPER ? "There can be only one Head Girl!"
              : position == EPosition::TEACHER ? "There can be only one Mistress in your house."
-                                              : "There can be only one Scribe.";
+             : position == EPosition::SCRIBE ? "There can be only one Scribe."
+                                             : "There can be only one Bodyguard.";
     }
     if (family::is_wife(girl)) return "";
     const auto taken = positions_beside_wife(*girl.m_Building, &girl);
@@ -345,7 +347,7 @@ void cHousehold::begin_week() {
             take_job(girl, job);
             g_Game->push_message(girl.FullName() + " is no longer your " + get_job_name(job) + ": " + why, COLOR_WARNING);
         };
-        for (JOBS job : {JOB_HEADGIRL, JOB_MISTRESS, JOB_SCRIBE}) {
+        for (JOBS job : {JOB_HEADGIRL, JOB_MISTRESS, JOB_SCRIBE, JOB_BODYGUARD}) {
             bool held = false;
             building->girls().apply([&](sGirl& girl) {
                 if (!has_job(girl, job)) return;
@@ -353,9 +355,13 @@ void cHousehold::begin_week() {
                 held = true;
             });
         }
-        if ((int)positions_beside_wife(*building).size() > residence::positions(*building)) {
+        for (JOBS job : {JOB_SCRIBE, JOB_BODYGUARD}) {
+            if ((int)positions_beside_wife(*building).size() <= residence::positions(*building)) break;
             building->girls().apply([&](sGirl& girl) {
-                if (has_job(girl, JOB_SCRIBE) && !family::is_wife(girl)) lose(girl, JOB_SCRIBE, "your house has room for three positions.");
+                if (has_job(girl, job) && !family::is_wife(girl)) {
+                    lose(girl, job, residence::is_residence(*building) ? "your residence has room for four positions."
+                                                                      : "your house has room for three positions.");
+                }
             });
         }
     }

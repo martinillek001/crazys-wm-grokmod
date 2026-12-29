@@ -24,7 +24,7 @@ namespace tinyxml2 { class XMLElement; }
 /*!
  * Your house becomes a residence (stage 4 of the changes to the player's house, December 2026).
  *
- * The player rebuilds his house once. A residence costs gold every week, but it has room for more girls and for all four
+ * The player rebuilds his house once. A residence costs gold every week, but it has room for more girls and for four
  * positions of the household (Household.h), and he can add wings to it. Each wing is bought once and gives him something
  * new to do: grand feasts in the great hall (Feasts.h), letters from the study (Audience.h), masses in the chapel, and
  * evenings in the garden (Family.h).
@@ -38,8 +38,8 @@ namespace residence {
     constexpr int POSITIONS = 4;
 
     /// A bit set.
-    enum EWing : unsigned { GREAT_HALL = 1u, STUDY = 2u, CHAPEL = 4u, GARDEN = 8u };
-    constexpr EWing ALL_WINGS[] = {GREAT_HALL, STUDY, CHAPEL, GARDEN};
+    enum EWing : unsigned { GREAT_HALL = 1u, STUDY = 2u, CHAPEL = 4u, GARDEN = 8u, TROPHY_HALL = 16u };
+    constexpr EWing ALL_WINGS[] = {GREAT_HALL, STUDY, CHAPEL, GARDEN, TROPHY_HALL};
     struct sWing {
         const char* Name;                       ///< "great hall"
         int Price;

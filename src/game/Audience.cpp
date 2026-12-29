@@ -14,6 +14,7 @@
  */
 
 #include "Audience.h"
+#include "Bodyguard.h"
 #include <algorithm>
 #include <cmath>
 #include <iterator>
@@ -538,7 +539,7 @@ prison::sChance cAudiences::shelter_chance(const sGuest& guest) const {
 int cAudiences::more_chance(const sGuest& guest) const {
     const cRival* master = rival(guest);
     if (!master) return 0;
-    int chance = MORE_CHANCE + WORD_PERCENT * word();
+    int chance = MORE_CHANCE + WORD_PERCENT * word() + (bodyguard::on_duty() ? bodyguard::ENVOY : 0);
     if (master->m_OffersTruce) chance += MORE_LOSING;
     if (master->is(diplomacy::ECharacter::CAUTIOUS)) chance += MORE_CAUTIOUS;
     if (master->is(diplomacy::ECharacter::VENGEFUL)) chance += MORE_VENGEFUL;

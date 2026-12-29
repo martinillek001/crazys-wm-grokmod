@@ -28,6 +28,7 @@
 #include "jobs/cJobManager.h"
 #include "cGirls.h"
 #include "Household.h"
+#include "Gladiators.h"
 #include "IGame.h"
 #include "Feasts.h"
 #include "Recruiting.h"
@@ -48,6 +49,14 @@ namespace {
     struct Scribe: public cSimpleJob {
         Scribe();
         void JobProcessing(sGirl& girl, cGirlShift& shift) const override;
+    };
+
+    /// She stands between the player and the men of his rivals (see Bodyguard.h).
+    struct Bodyguard: public cSimpleJob {
+        Bodyguard();
+        void JobProcessing(sGirl& girl, cGirlShift& shift) const override;
+        /// Weapons and magic are worth the same: her style counts, as in the arena.
+        double GetPerformance(const sGirl& girl, bool estimate) const override;
     };
 
     struct Recruiter: public cSimpleJob {
@@ -89,6 +98,18 @@ void Scribe::JobProcessing(sGirl& girl, cGirlShift& shift) const {
     g_Game->household().scribe(shift.performance(), shift.is_night_shift());
     add_performance_text(shift);
     shift_enjoyment(shift);
+}
+
+Bodyguard::Bodyguard() : cSimpleJob(JOB_BODYGUARD, "Bodyguard.xml") {
+}
+
+void Bodyguard::JobProcessing(sGirl& girl, cGirlShift& shift) const {
+    add_performance_text(shift);
+    shift_enjoyment(shift);
+}
+
+double Bodyguard::GetPerformance(const sGirl& girl, bool estimate) const {
+    return m_PerformanceData.eval(girl, estimate, static_cast<float>(gladiators::skills(girl, gladiators::style(girl))), 4.f);
 }
 
 Recruiter::Recruiter() : cSimpleJob(JOB_RECRUITER, "Recruiter.xml") {
@@ -152,5 +173,6 @@ void RegisterHouseJobs(cJobManager& mgr) {
     mgr.register_job(std::make_unique<HouseCook>());
     mgr.register_job(std::make_unique<Hostess>());
     mgr.register_job(std::make_unique<Scribe>());
+    mgr.register_job(std::make_unique<Bodyguard>());
     mgr.register_job(std::make_unique<Recruiter>());
 }
