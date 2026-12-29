@@ -35,6 +35,7 @@
 #include "cArena.h"
 #include "buildings/cDungeon.h"
 #include "jobs/IBuildingShift.h"
+#include "jobs/cBasicJob.h"
 #include "jobs/cCrafting.h"
 #include "jobs/cJobManager.h"
 
@@ -57,6 +58,8 @@ public:
     double GetPerformance(const sGirl& girl, bool estimate) const override;
 
 protected:
+    /// Who has ended her career does not come back (League.h).
+    sJobValidResult on_is_valid(const sGirl& girl, bool night_shift) const override;
     /// The healer of the arena does not let the wounded in.
     bool CheckCanWork(cGirlShift& shift) const override;
     /// A fight teaches her what her style needs: combat or magic quickly, the stats slowly. A night without a fight
@@ -67,8 +70,8 @@ protected:
                     const sArenaOpponent& opponent, const std::string& whose) const;
     void tire(cGirlShift& shift) const;
     /// The crowd comes for `gold` in all, more or less for her fame, her looks and her armor. It pays when all fights of
-    /// the shift are known. `ticket`: what a seat costs.
-    void crowd_pays(cGirlShift& shift, double gold, double ticket) const;
+    /// the shift are known. `ticket`: what a seat costs. `league`: of the fight, league::NUM_LEAGUES for one with a beast.
+    void crowd_pays(cGirlShift& shift, double gold, double ticket, int league, bool rivals = false) const;
 };
 
 class FightBeasts : public ArenaFight {
@@ -91,6 +94,15 @@ public:
 private:
     void round_of_league(sGirl& girl, cGirlShift& shift, const league::Present& present) const;
     void tournament(sGirl& girl, cGirlShift& shift, const league::Present& present) const;
+};
+
+/// She tells the crowd who the fighters are and what it sees, so that it likes styles it did not care for
+/// (ArenaBusiness.h). One in an arena.
+class AnnouncerJob : public cBasicJob {
+public:
+    AnnouncerJob() : cBasicJob(JOB_ANNOUNCER, "ArenaAnnouncer.xml") { m_Info.Singleton = true; }
+
+    void DoWork(cGirlShift& shift) const override;
 };
 
 class FightTraining : public cSimpleJob {
@@ -117,13 +129,16 @@ bool CityGuard::CheckCanWork(cGirlShift& shift) const {
 
 /// what the guard pays for a shift: enough to keep her
 constexpr int GUARD_PAY = 55;
+constexpr int GUARD_PAY_LEGEND = 130;
 
 void CityGuard::JobProcessing(sGirl& girl, cGirlShift& shift) const {
     auto& ss = shift.data().EventMessage;
     int roll_a = shift.d100();
     int enjoy = 0, sus = 0;
 
-    shift.data().Earnings = GUARD_PAY;
+    // the captain is glad to have a legend of the arena among his women
+    const int pay = girl.has_active_trait(traits::ARENA_LEGEND) ? GUARD_PAY_LEGEND : GUARD_PAY;
+    shift.data().Earnings = pay;
 
     if (roll_a >= 50)
     {
@@ -133,7 +148,7 @@ void CityGuard::JobProcessing(sGirl& girl, cGirlShift& shift) const {
     else if (roll_a >= 25)
     {
         int catch_thief = girl.agility() / 2 + shift.uniform(0, girl.constitution() / 2);;
-        shift.data().Earnings = GUARD_PAY + catch_thief / 5;
+        shift.data().Earnings = pay + catch_thief / 5;
         int chance_catch = std::max(5, std::min(95, 2 * catch_thief - 50));
         if( shift.chance(chance_catch)) {
             if(catch_thief > 80) {
@@ -201,6 +216,25 @@ double ArenaFight::GetPerformance(const sGirl& girl, bool estimate) const {
     return m_PerformanceData.eval(girl, estimate, static_cast<float>(gladiators::skills(girl, gladiators::style(girl))), 4.f);
 }
 
+sJobValidResult ArenaFight::on_is_valid(const sGirl& girl, bool night_shift) const {
+    if (girl.m_Gladiator.Retired) return {false, "${name} has ended her career in the arena. She does not fight there any more."};
+    return cSimpleJob::on_is_valid(girl, night_shift);
+}
+
+void AnnouncerJob::DoWork(cGirlShift& shift) const {
+    auto& arena = dynamic_cast<sArena&>(shift.building());
+    const int fights = arena.num_girls_on_job(JOB_FIGHTARENAGIRLS, SHIFT_NIGHT) + arena.num_girls_on_job(JOB_FIGHTBEASTS, SHIFT_NIGHT);
+    if (fights == 0) {
+        shift.add_text("no-fights");
+    } else {
+        arena.record_announcer(shift.performance());
+        shift.add_text("work");
+        shift.add_literal(" ");
+        add_performance_text(shift);
+    }
+    shift.data().EventImage = EImageBaseType::ADVERTISE;
+}
+
 bool ArenaFight::CheckCanWork(cGirlShift& shift) const {
     const sGirl& girl = shift.girl();
     if (const int weeks = gladiators::weeks_wounded(girl)) {
@@ -253,9 +287,9 @@ namespace {
         }
         if (!result.Wounded) return;
         shift.data().EventType = EVENT_DANGER;
-        const bool salve = result.WeeksOut < gladiators::WOUND_WEEKS;
+        const bool salve = result.WeeksOut < gladiators::WOUND_WEEKS && !result.Infirmary;
         const std::string out = result.WeeksOut == 1 ? "a week" : std::to_string(result.WeeksOut) + " weeks";
-        shift.data().EventMessage << "\n\nShe was wounded. The healer closed the wound" << (salve ? " and put your salve on it" : "")
+        shift.data().EventMessage << "\n\nShe was wounded. The healer closed the wound" << (salve ? " and put your salve on it" : result.Infirmary ? " in the infirmary of your arena" : "")
                                   << ", and she can not fight for " << out << ".";
         g_Game->push_message(shift.girl().FullName() + " was wounded in the arena and can not fight for " + out + ".", COLOR_WARNING);
     }
@@ -328,13 +362,13 @@ namespace {
     }
 }
 
-void ArenaFight::crowd_pays(cGirlShift& shift, double gold, double ticket) const {
+void ArenaFight::crowd_pays(cGirlShift& shift, double gold, double ticket, int league, bool rivals) const {
     const sGirl& girl = shift.girl();
     // it likes to see her in armor, her own or the arena's (Outfits.h)
     gold *= gladiators::appeal(girl) * outfits::armor_factor(shift.building(), girl) * shift.uniform(85, 115) / 100.0;
     shift.data().Earnings = static_cast<int>(gold);
     if (auto* arena = dynamic_cast<sArena*>(&shift.building())) {
-        arena->record_fight(shift.data(), std::max(1, static_cast<int>(std::lround(gold / ticket))), static_cast<int>(gold));
+        arena->record_fight(shift.data(), std::max(1, static_cast<int>(std::lround(gold / ticket))), static_cast<int>(gold), league, rivals);
     }
 }
 
@@ -446,7 +480,7 @@ void FightBeasts::JobProcessing(sGirl& girl, cGirlShift& shift) const {
     shift.generate_event();
 
     crowd_pays(shift, gladiators::spectators(result.Hers, result.Others) * sArena::BEAST_TICKET *
-                      (result.Won ? gladiators::WINNER_PAY : gladiators::LOSER_PAY), sArena::BEAST_TICKET);
+                      (result.Won ? gladiators::WINNER_PAY : gladiators::LOSER_PAY), sArena::BEAST_TICKET, league::NUM_LEAGUES);
 
     girl.enjoyment(EActivity::FIGHTING, enjoy);
 }
@@ -477,6 +511,7 @@ void FightGirls::round_of_league(sGirl& girl, cGirlShift& shift, const league::P
     tell_fight(shift, bout->Strength, result, bout->Opponent, bout->Owner == league::EOwner::PLAYER ? ", who is yours, too" : "");
     tire(shift);
 
+    if (bout->Rivals) ss << "The two are old rivals, and the stands were full of people who had come only for this fight.\n\n";
     shift.add_line(result.Won ? "victory" : "defeat");
     const int enjoy = result.Won ? shift.uniform(1, 3) : -shift.uniform(1, 3);
     const int fame = result.Won ? shift.uniform(1, 4) : -shift.uniform(0, 2);
@@ -501,7 +536,7 @@ void FightGirls::round_of_league(sGirl& girl, cGirlShift& shift, const league::P
     girl.enjoyment(EActivity::FIGHTING, enjoy);
 
     const auto& pay = league::PAY[bout->League];
-    crowd_pays(shift, (result.Won ? pay.Win : pay.Loss) / sArena::OWNER_SHARE, sArena::TICKETS[bout->League]);
+    crowd_pays(shift, (result.Won ? pay.Win : pay.Loss) / sArena::OWNER_SHARE, sArena::TICKETS[bout->League], bout->League, bout->Rivals);
 }
 
 void FightGirls::tournament(sGirl& girl, cGirlShift& shift, const league::Present& present) const {
@@ -1017,6 +1052,7 @@ void RegisterArenaJobs(cJobManager& mgr) {
     mgr.register_job(std::make_unique<FightBeasts>());
     mgr.register_job(std::make_unique<FightGirls>());
     mgr.register_job(std::make_unique<FightTraining>());
+    mgr.register_job(std::make_unique<AnnouncerJob>());
     mgr.register_job(std::make_unique<cBlacksmithJob>());
     mgr.register_job(std::make_unique<cCobblerJob>());
     mgr.register_job(std::make_unique<cJewelerJob>());

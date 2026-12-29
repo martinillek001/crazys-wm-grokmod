@@ -18,11 +18,15 @@
 */
 
 #include <algorithm>
+#include <cmath>
 #include <sstream>
 
 #include "cArena.h"
 #include "cGangs.h"
 #include "Gladiators.h"
+#include "League.h"
+#include "Factions.h"
+#include "cTariff.h"
 #include "buildings/cBuilding.h"
 #include "IGame.h"
 #include "sStorage.h"
@@ -54,12 +58,22 @@ sArena::sArena() : cBuilding(BuildingType::ARENA, "Arena")
 
 sArena::~sArena() = default;
 
-double sArena::share(int place) {
-    return place < FULL_FIGHTS ? 1.0 : place < 2 * FULL_FIGHTS ? 0.5 : 0.15;
+double sArena::share(int place, int full) {
+    return place < full ? 1.0 : place < full + FULL_FIGHTS ? 0.5 : 0.15;
 }
 
-void sArena::record_fight(sGirlShiftData& shift, int spectators, int gold) {
-    m_Fights.push_back({&shift, spectators, gold});
+void sArena::record_fight(sGirlShiftData& shift, int spectators, int gold, int league, bool rivals) {
+    m_Fights.push_back({&shift, spectators, static_cast<double>(gold), league, rivals});
+}
+
+void sArena::save_xml(tinyxml2::XMLElement& root) const {
+    cBuilding::save_xml(root);
+    m_Business.save(root);
+}
+
+void sArena::load_xml(const tinyxml2::XMLElement& root) {
+    cBuilding::load_xml(root);
+    m_Business.load(root);
 }
 
 void sArena::OnShiftPrepared(bool is_night) {
@@ -81,30 +95,75 @@ int arena::beasts_needed() {
 }
 
 void sArena::OnEndShift(bool is_night) {
+    const auto crowd = arena::crowd(*this);
+    const double announcer = arena::announcer_points(m_Announcer), posters = arena::posters_factor(crowd);
+    const double house = posters * arena::fame_factor();
+    double called = 0, posted = 0;      // what the announcer and the posters brought
+    for (auto& fight : m_Fights) {
+        const double liked = arena::style_factor(crowd, gladiators::style(fight.Shift->girl()));
+        fight.Style = std::min(1.0 + arena::STYLE_LIMIT, liked + announcer);
+        fight.Gold *= arena::class_factor(m_Business.Class, fight.League) * house * (fight.Rivals ? arena::RIVALS_PAY : 1.0) * fight.Style;
+    }
     std::stable_sort(m_Fights.begin(), m_Fights.end(), [](const sFight& a, const sFight& b) { return a.Gold > b.Gold; });
     int place = 0;
     long lost = 0;
     for (const auto& fight : m_Fights) {
         sGirl& girl = fight.Shift->girl();
         if (girl.is_dead()) continue;       // the shift can end badly for another reason
-        const int paid = int(fight.Gold * share(place));
+        const double part = share(place, full_fights());
+        const int paid = int(fight.Gold * part + 0.001);
         fight.Shift->Earnings = paid;
-        lost += fight.Gold - paid;
+        lost += int(fight.Gold) - paid;
+        const double liked = arena::style_factor(crowd, gladiators::style(girl));
+        called += paid * (fight.Style - liked) / fight.Style;
+        posted += paid * (posters - 1) / posters;
         std::stringstream ss;
         ss << "${name} drew in " << fight.Spectators << " people, who paid " << paid << " gold to watch her.";
-        if (paid < fight.Gold) {
+        if (part < 1) {
             ss << " It was number " << place + 1 << " among the fights of the shift, and the crowd paid only "
-               << (share(place) >= 0.5 ? "half" : "15 percent") << " for it.";
+               << (part >= 0.5 ? "half" : "15 percent") << " for it.";
+        }
+        if (fight.Rivals) ss << " The two are rivals, and that brought a quarter more.";
+        if (fight.League < arena::class_data(m_Business.Class).League) {
+            ss << " The " << league::name(fight.League) << " does not fight in your arena, so 15 percent stayed elsewhere.";
+        }
+        if (const int percent = int(std::lround(100 * (fight.Style - 1)))) {
+            ss << (percent > 0 ? " The crowd likes her style and paid " : " The crowd does not like her style much and paid ")
+               << std::abs(percent) << " percent " << (percent > 0 ? "more." : "less.");
         }
         girl.AddMessage(ss.str(), EImageBaseType::PROFILE, is_night ? EVENT_NIGHTSHIFT : EVENT_DAYSHIFT);
         ++place;
     }
     if (lost > 0) {
         AddMessage("There were " + std::to_string(place) + " fights. The crowd pays in full for the best " +
-                   std::to_string(FULL_FIGHTS) + " of a night, half for the next " + std::to_string(FULL_FIGHTS) +
+                   std::to_string(full_fights()) + " of a night, half for the next " + std::to_string(FULL_FIGHTS) +
                    " and 15 percent for the rest. The weaker fighters could train instead.");
     }
+    if (called >= 1) {
+        AddMessage("Your announcer won the crowd over for your fighters. It paid " + std::to_string(int(called)) + " gold more.");
+    }
+    m_AdvertisingGold += std::lround(posted);
     m_Fights.clear();
+    m_Announcer = 0;
+}
+
+void sArena::OnEndWeek() {
+    if (m_AdvertisingBudget > 0) {
+        const int cost = g_Game->tariff().advertising_costs(m_AdvertisingBudget);
+        m_Finance.advertising_costs(cost);
+        AddMessage("The posters of your arena cost " + std::to_string(cost) + " gold. " +
+                   (m_AdvertisingGold > 0 ? "The rich guests they brought paid about " + std::to_string(m_AdvertisingGold) + " gold more."
+                                          : std::string("Nobody fought here, so they brought nothing.")));
+    }
+    if (const int gold = g_Game->league().patrons_pay(*this)) m_Finance.arena_income(gold);
+    if (g_Game->league().cup_week() && arena::host() == this) {
+        m_Finance.arena_income(arena::GATE);
+        g_Game->factions().change(factions::EFaction::NOBILITY, arena::GATE_NOBILITY, "the big tournament in your colosseum");
+        const std::string text = "The big tournament was held in your colosseum. The gate brought " + std::to_string(arena::GATE) +
+                                 " gold, and a noble guest had the seat of honour.";
+        AddMessage(text);
+        g_Game->push_message(text, COLOR_POSITIVE);
+    }
 }
 
 void sArena::auto_assign_job(sGirl& target, std::stringstream& message, bool is_night)
@@ -114,7 +173,9 @@ void sArena::auto_assign_job(sGirl& target, std::stringstream& message, bool is_
 
     ss << "The Doctore assigns " << target.FullName() << " to ";
     constexpr double GOOD_FIGHTER = 55;     // of 100, a new one of the bronze league or better
-    const bool fighter = gladiators::skills(target, gladiators::style(target)) >= GOOD_FIGHTER && !gladiators::wounded(target);
+    const bool fighter = gladiators::skills(target, gladiators::style(target)) >= GOOD_FIGHTER && !gladiators::wounded(target) &&
+                         !target.m_Gladiator.Retired;
+    constexpr int GOOD_ANNOUNCER = 50, FIGHTERS = 3;
 
     // need at least 1 guard and 1 cleaner (because guards must be free, they get assigned first)
     if (target.is_free() && num_girls_on_job(JOB_CITYGUARD, is_night) < 1)
@@ -138,6 +199,15 @@ void sArena::auto_assign_job(sGirl& target, std::stringstream& message, bool is_
     {
         target.m_DayJob = target.m_NightJob = JOB_GROUNDSKEEPER;
         ss << "work cleaning the arena.";
+    }
+
+        // somebody has to win the crowd over for the fighters
+    else if (!fighter && target.charisma() >= GOOD_ANNOUNCER && !arena::has_announcer(*this) &&
+             num_girls_on_job(JOB_FIGHTARENAGIRLS, SHIFT_NIGHT) >= FIGHTERS)
+    {
+        target.m_DayJob = JOB_RESTING;
+        target.m_NightJob = JOB_ANNOUNCER;
+        ss << "announce the fights.";
     }
 
         // Assign fighters who are good in their style, with weapons or magic. The fights are at night only, by day the

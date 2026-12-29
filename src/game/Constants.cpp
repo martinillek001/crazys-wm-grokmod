@@ -197,7 +197,7 @@ const std::array<const char*, NUM_JOBS>& get_job_names() {
             "Game Dealer", "Entertainer", "XXX Entertainer", "Casino Stripper",
             "Executive", "Director", "Herald", "Lighting", "Stagehand", "Actress",
             "Fight Beasts", "Cage Match", "Combat Training", "Doctore",
-            "City Guard",
+            "City Guard", "Announcer",
             "Grounds Keeper", "Counselor", "Rehab",
             "Therapy", "Extreme Therapy", "Anger Management", "Get Healing",
             "Cure Diseases", "Abortion", "Cosmetic Surgery",

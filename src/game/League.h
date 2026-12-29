@@ -26,6 +26,7 @@
 #include "Gladiators.h"
 #include "cRng.h"
 
+class cBuilding;
 class cRival;
 struct sGirl;
 namespace tinyxml2 { class XMLElement; }
@@ -43,6 +44,9 @@ namespace tinyxml2 { class XMLElement; }
  * The women of the town are only records. The girls of the player and of his rivals are the real ones: a record points to
  * the girl, so she keeps her place when somebody lures her away. The player has nothing to do for all this: a girl who
  * has the job of a fighter takes part, and the arena chooses her next opponent a week ahead.
+ *
+ * What the player's women make of it by themselves: rivals, nicknames and noble patrons, and after a great career a place
+ * in the hall of fame.
  *
  * The league has its own dice, so nothing else in the game goes another way because of it.
  */
@@ -79,7 +83,29 @@ namespace league {
     const char* organiser_name(int organiser);          ///< "the city hall"
     const char* organiser_thanks(int organiser);        ///< what the owner of the winner gets besides the gold
     constexpr int FAVOUR = 8;                           ///< the points of standing with the organiser
-    constexpr int LICENCE_DISCOUNT = 25;                ///< percent of the next licence of a brothel
+    constexpr int LICENCE_DISCOUNT = 25;                ///< percent of the next licence of a brothel or an arena
+
+    // ----- rivals: two women who have met often and have beaten each other
+    constexpr int RIVALS_FROM = 3;                      ///< the fights that make them rivals
+    constexpr int RIVALS_AGAIN = 4;                     ///< the weeks between two of their fights if an announcer stirs it up
+    constexpr int RIVALS_SETTLED = 3;                   ///< so many more wins of one of them end it
+    // ----- the nickname: from the gold league, or a year in the silver one
+    constexpr int NICKNAME_WEEKS = 52;
+    constexpr int NICKNAME_FAME = 10;
+    // ----- the noble patron of a fighter of the silver or the gold league, whose style he likes to watch
+    constexpr int PATRON_CHANCE = 20;                   ///< percent a week, for one who has won two of her last three fights
+    constexpr int PATRON_LOSSES = 4;                    ///< so many defeats in a row are too many for him
+    constexpr int PATRON_SHOW = 10;                     ///< percent a week that she shows her art at his ball
+    constexpr int PATRON_NOBILITY = 1;                  ///< what a show brings with the nobility
+    constexpr int PATRON_PAY[] = {33, 22};              ///< percent of his budget, in the gold and in the silver league
+    // ----- the end of her career
+    constexpr int RETIRE_FROM = 80;                     ///< the experience of a woman who can end it with honours
+    constexpr int RETIRE_FIGHTS = 3;                    ///< her last fight brings as much as so many wins in her league
+    constexpr int RETIRE_FAME = 20;
+    // ----- the hall of fame
+    constexpr int STREAKS = 5;                          ///< it keeps so many streaks of wins
+    constexpr int STREAK_FROM = 5;                      ///< in a league, not in the qualification
+    constexpr std::size_t CHAMPIONS = 40;               ///< ten years of tournaments
 
     enum class EKind { STAR, WOMAN, GIRL };
     enum class EOwner { FREE, TOWN, RIVAL, PLAYER, GONE };
@@ -107,6 +133,16 @@ namespace league {
         int Weeks = 0;                                  ///< in the qualification
         int HealedWeek = 0;
         int FoughtWeek = -1;
+        int Streak = 0;                                 ///< the wins since her last defeat
+
+        // only for the player's girls
+        struct sMet { int Wins = 0, Losses = 0; };
+        std::map<int, sMet> Past;                       ///< her fights with each of the others who are still here
+        int Rival = 0;                                  ///< the Id of her rival; 0 for none
+        int RivalWeek = 0;                              ///< when they fought last
+        std::string Nickname;                           ///< "the Red Storm"
+        int HighWeeks = 0;                              ///< in the silver and the gold league
+        int Patron = -1;                                ///< patrons::all()
 
         int rating() const;                             ///< of the year
         int recent_wins() const;
@@ -122,6 +158,7 @@ namespace league {
         EOwner Owner = EOwner::FREE;                    ///< of the opponent
         int League = QUALIFICATION;
         bool First = false;                             ///< her first one in the league
+        bool Rivals = false;                            ///< the two are rivals
         std::string Standing;                           ///< "She has 8 points in the bronze league."
     };
 
@@ -151,6 +188,18 @@ namespace league {
         std::string Champion;
         bool Own = false;                               ///< the champion is the player's
         bool Played = false;
+    };
+
+    /// An entry of the hall of fame.
+    struct sLegend {
+        enum EKind { CHAMPION, STREAK, RETIRED };
+        int Kind = CHAMPION;
+        int Id = 0;                                     ///< of the fighter, for her streak
+        int Season = 1;
+        std::string Name;
+        std::string Text;                               ///< "won the tournament of the city hall"
+        int Count = 0;                                  ///< the wins of the streak
+        bool Own = false;                               ///< she was the player's then
     };
 
     /// Whether the player wants her to fight in the league: she has the job, or goes back to it after a rest.
@@ -201,6 +250,24 @@ namespace league {
         sArenaOpponent as_opponent(const sFighter& fighter) const;
         std::string story(const sFighter& fighter) const;
         int weeks_wounded(const sFighter& fighter) const;
+        const sFighter* rival(const sFighter& fighter) const;       ///< nullptr for none
+        /// Her name with her nickname: "Runa Hale, the Red Storm".
+        static std::string full_name(const sFighter& fighter);
+
+        // ----- the patrons of the player's fighters
+        /// What her patron pays the player a week; 0 without one.
+        int patron_pay(const sFighter& fighter) const;
+        /// What the patrons of the girls of this building pay this week; tells it the girls.
+        int patrons_pay(cBuilding& building);
+
+        // ----- the end of a career and the hall of fame
+        /// Empty if she can end her career with honours.
+        std::string why_not_retire(const sGirl& girl) const;
+        int farewell(const sGirl& girl) const;                      ///< the gold of her last fight
+        /// She fights once more for the crowd and never again. Returns what happens, for the player.
+        std::string retire(sGirl& girl);
+        const std::vector<sLegend>& hall_of_fame() const { return m_Legends; }
+        int own_legends() const;                        ///< the player's champions and women who ended their careers there
 
         // ----- who comes and goes
         /// The girls who have the job of a fighter and are not in the league yet start in the qualification. The league does
@@ -252,6 +319,9 @@ namespace league {
         bool bout(sFighter& a, sFighter& b, double lead, double chance);
         void note(const sFighter& winner, const sFighter& loser, double winners, double losers);
         void play_rest();
+        /// What a fight makes of the two for each other, if she is the player's.
+        void remember(sFighter& fighter, bool won, sFighter& other);
+        void count_streak(sFighter& fighter, bool won);
 
         // the tournament
         void invite();
@@ -266,6 +336,8 @@ namespace league {
         void rivals_train();
         int rival_style(const sGirl& girl) const;
         void rivals_enter(bool first);
+        void stories();                                 ///< the nicknames, the rivals and the patrons of the week
+        void find_patron(sFighter& fighter, sGirl& girl);
         void tell(const std::string& text);
 
         std::map<int, sFighter> m_Fighters;
@@ -281,6 +353,7 @@ namespace league {
         std::vector<std::string> m_News;
         int m_LicenceDiscount = 0;
         int m_Blessings = 0;
+        std::vector<sLegend> m_Legends;                 ///< the champions and the ended careers by time, then the streaks
         cRng m_Dice;
         bool m_Rolling = false;                         ///< g_Dice are the dice of the league now
     };

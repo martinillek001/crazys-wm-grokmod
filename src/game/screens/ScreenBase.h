@@ -194,6 +194,7 @@ namespace screens {
             int m_AdvertisingResult_id = -1;
             int m_AdvertisingSlider_id = -1;
             int m_AdvertisingValue_id = -1;
+            int m_ArenaEquipmentBtn_id = -1;
             int m_ArmorToggle_id     = -1;
             int m_AutoBuyPotionToggle_id = -1;
             int m_AutoRestEndSlider_id = -1;
@@ -679,12 +680,15 @@ namespace screens {
             int m_BackBtn_id         = -1;
             int m_BronzeBtn_id       = -1;
             int m_CupList_id         = -1;
+            int m_FameBtn_id         = -1;
+            int m_FameList_id        = -1;
             int m_GoldBtn_id         = -1;
             int m_KitBtn_id          = -1;
             int m_LeagueName_id      = -1;
             int m_OwnHeading_id      = -1;
             int m_OwnList_id         = -1;
             int m_QualificationBtn_id = -1;
+            int m_RetireBtn_id       = -1;
             int m_SeasonTxt_id       = -1;
             int m_SilverBtn_id       = -1;
             int m_TableHeading_id    = -1;

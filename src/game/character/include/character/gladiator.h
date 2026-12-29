@@ -72,6 +72,7 @@ struct sGladiator {
     int HealedWeek = 0;         ///< a wound keeps her out of the arena until this week
     int Wins = 0;
     int Losses = 0;
+    bool Retired = false;       ///< she has ended her career and does not fight any more (League.h)
     sArenaOpponent Opponent;
     sArenaKit Kit;
 

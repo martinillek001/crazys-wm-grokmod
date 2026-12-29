@@ -17,6 +17,7 @@
 #include "cScreenLeague.h"
 #include <cctype>
 #include <cmath>
+#include <iterator>
 #include <sstream>
 #include "character/sGirl.h"
 #include "interface/TableCells.h"
@@ -25,6 +26,8 @@
 #include "Gladiators.h"
 #include "IGame.h"
 #include "League.h"
+#include "ArenaBusiness.h"
+#include "Patrons.h"
 
 namespace {
     std::string capital(std::string text) {
@@ -63,7 +66,8 @@ namespace {
 }
 
 void cScreenLeague::setup_callbacks() {
-    const int buttons[] = {m_GoldBtn_id, m_SilverBtn_id, m_BronzeBtn_id, m_QualificationBtn_id, m_YearBtn_id, m_TournamentBtn_id};
+    const int buttons[] = {m_GoldBtn_id, m_SilverBtn_id, m_BronzeBtn_id, m_QualificationBtn_id, m_YearBtn_id, m_TournamentBtn_id, m_FameBtn_id};
+    SetButtonCallback(m_RetireBtn_id, [this]() { retire(); });
     for (int tab = 0; tab < NUM_TABS; ++tab) SetButtonCallback(buttons[tab], [this, tab]() { show(tab); });
     SetListBoxSelectionCallback(m_OwnList_id, [this](int id) {
         const auto* fighter = g_Game->league().find(id);
@@ -91,7 +95,7 @@ void cScreenLeague::init(bool back) {
             for (const auto* fighter : league.table(tier)) {
                 if (league.owner(*fighter) != league::EOwner::PLAYER) continue;
                 m_Woman = fighter->Id;
-                m_Tab = tier;
+                if (m_Tab != FAME) m_Tab = tier;            // a fighter who has just ended her career is there
                 break;
             }
         }
@@ -102,9 +106,10 @@ void cScreenLeague::init(bool back) {
 
 void cScreenLeague::show(int tab) {
     m_Tab = tab;
-    const int buttons[] = {m_GoldBtn_id, m_SilverBtn_id, m_BronzeBtn_id, m_QualificationBtn_id, m_YearBtn_id, m_TournamentBtn_id};
+    const int buttons[] = {m_GoldBtn_id, m_SilverBtn_id, m_BronzeBtn_id, m_QualificationBtn_id, m_YearBtn_id, m_TournamentBtn_id, m_FameBtn_id};
     for (int i = 0; i < NUM_TABS; ++i) DisableWidget(buttons[i], i == tab);
-    HideWidget(m_TableList_id, tab == TOURNAMENT);
+    HideWidget(m_TableList_id, tab >= TOURNAMENT);
+    HideWidget(m_FameList_id, tab != FAME);
     HideWidget(m_CupList_id, tab != TOURNAMENT);
     update_table();
     update_woman();
@@ -162,7 +167,57 @@ void cScreenLeague::update_own() {
                        : std::string("Nobody Fights for You Yet: Give a Girl of the Arena the Job"), m_OwnHeading_id);
 }
 
+void cScreenLeague::update_fame() {
+    const auto& league = g_Game->league();
+    ClearListBox(m_FameList_id);
+    int row = 0;
+    auto add = [&](const league::sLegend& entry) {
+        AddToListBox(m_FameList_id, row++, std::vector<FormattedCellData>{mk_num(entry.Season), mk_text(entry.Name), mk_text(capital(entry.Text))},
+                     entry.Own ? COLOR_POSITIVE : COLOR_NEUTRAL);
+    };
+    // the streaks are the last ones; before them the newest first
+    const auto& all = league.hall_of_fame();
+    const auto streaks = std::find_if(all.begin(), all.end(), [](const auto& entry) { return entry.Kind == league::sLegend::STREAK; });
+    std::for_each(streaks, all.end(), add);
+    std::for_each(std::make_reverse_iterator(streaks), all.rend(), add);
+    EditTextItem("The Hall of Fame", m_TableHeading_id);
+    const int own = std::min(arena::LEGENDS, league.own_legends());
+    std::string text = "The longest streaks of wins, the winners of the big tournaments and your women who ended a great career. ";
+    if (all.empty()) text += "Nobody is here yet.";
+    else if (own == 0) text += "None of them won a tournament or ended her career as yours yet.";
+    else text += "Your winners and veterans bring your arenas " + std::to_string(own) + " percent more.";
+    EditTextItem(text, m_TableTxt_id);
+}
+
+void cScreenLeague::retire() {
+    auto& league = g_Game->league();
+    const auto* fighter = league.find(m_Woman);
+    sGirl* girl = fighter ? league.girl(*fighter) : nullptr;
+    if (!girl || league.owner(*fighter) != league::EOwner::PLAYER) return;
+    if (const auto why_not = league.why_not_retire(*girl); !why_not.empty()) {
+        push_message(why_not, COLOR_WARNING);
+        return;
+    }
+    input_choice("Shall " + fighter->Name + " end her career? She fights once more, which brings " + std::to_string(league.farewell(*girl)) +
+                 " gold and a place in the hall of fame. After that she never fights again. As a Doctore she teaches your fighters 40 percent "
+                 "more, and she is better as an announcer, a guard and a recruiter.", {"One last fight", "Not yet"}, [this](int choice) {
+        if (choice != 0) return;
+        auto& league = g_Game->league();
+        const auto* fighter = league.find(m_Woman);
+        sGirl* girl = fighter ? league.girl(*fighter) : nullptr;
+        if (!girl) return;
+        push_message(league.retire(*girl), COLOR_POSITIVE);
+        m_Woman = 0;
+        m_Tab = FAME;
+        init(false);
+    });
+}
+
 void cScreenLeague::update_table() {
+    if (m_Tab == FAME) {
+        update_fame();
+        return;
+    }
     auto& league = g_Game->league();
     std::stringstream heading, text;
     if (m_Tab == TOURNAMENT) {
@@ -241,6 +296,14 @@ void cScreenLeague::update_table() {
 void cScreenLeague::update_woman() {
     auto& league = g_Game->league();
     const auto* fighter = league.find(m_Woman);
+    const sGirl* own = fighter && league.owner(*fighter) == league::EOwner::PLAYER ? league.girl(*fighter) : nullptr;
+    HideWidget(m_RetireBtn_id, !own);
+    if (own) {
+        const auto why_not = league.why_not_retire(*own);
+        DisableWidget(m_RetireBtn_id, !why_not.empty());
+        SetWidgetTooltip(m_RetireBtn_id, "The end of her career", why_not.empty() ? "One last fight for " + std::to_string(league.farewell(*own)) +
+                         " gold and a place in the hall of fame. After that she never fights again." : why_not);
+    }
     if (!fighter) {
         EditTextItem("", m_WomanHeading_id);
         EditTextItem("", m_WomanTxt_id);
@@ -276,9 +339,17 @@ void cScreenLeague::update_woman() {
                    << gladiators::percent_text(gladiators::win_chance(girl, other)) << " to win.";
             }
         }
+        if (const auto* rival = league.rival(*fighter)) {
+            const auto& past = fighter->Past.at(rival->Id);
+            ss << "\nHer rival is " << league::cLeague::full_name(*rival) << ": " << past.Wins << " won, " << past.Losses
+               << " lost. The crowd pays a quarter more to see them fight.";
+        }
+        if (const int pay = league.patron_pay(*fighter)) {
+            ss << "\nHer patron " << patrons::cPatrons::patron(fighter->Patron)->Name << " pays you " << pay << " gold a week.";
+        }
     }
     if (const std::string story = league.story(*fighter); !story.empty()) ss << "\n\n" << story;
-    EditTextItem(fighter->Name, m_WomanHeading_id);
+    EditTextItem(league::cLeague::full_name(*fighter), m_WomanHeading_id);
     EditTextItem(ss.str(), m_WomanTxt_id);
 }
 

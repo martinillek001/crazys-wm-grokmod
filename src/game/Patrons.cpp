@@ -25,6 +25,7 @@
 #include "Establishment.h"
 #include "Feasts.h"
 #include "Factions.h"
+#include "Gladiators.h"
 #include "cInventory.h"
 #include "cRng.h"
 #include "events.h"
@@ -142,6 +143,10 @@ std::vector<sPatron> load(const tinyxml2::XMLElement& root) {
         p.Fetish = fetish_id(el.Attribute("Fetish") ? el.Attribute("Fetish") : "");
         p.Rough = std::max(0, std::min(3, el.IntAttribute("Rough", 0)));
         p.Budget = el.IntAttribute("Budget", 500);
+        std::istringstream styles(el.Attribute("Fighters") ? el.Attribute("Fighters") : "");
+        for (std::string word; styles >> word;) {
+            if (const int style = gladiators::style_from(word.c_str()); style >= 0) p.Fighters.push_back(style);
+        }
         if (const auto* evenings = el.FirstChildElement("Evenings")) {
             for (int i = 0; i < NUM_EVENINGS; ++i) p.Weights[i] = evenings->IntAttribute(EVENING_KEYS[i], 0);
         }

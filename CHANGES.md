@@ -1,4 +1,61 @@
 # After Velvet Crown 1.5 alpha
+## The arena: a business with a class, a crowd and stories
+The fifth step of the new arena. It grows in three classes, its crowd has a taste, and your fighters have rivals, patrons
+and an end of their career. Nothing of it needs a click every week.
+* **Three classes**, in the setup of the building. A new arena is a courtyard:
+
+  | | Crowd: poor, middle, rich | Licence | Needs | Fights of |
+  |---|---|---|---|---|
+  | Courtyard | 60, 35, 5 % | none | | the qualification and the bronze league |
+  | City arena | 35, 50, 15 % | 6,000 | stands, infirmary | the silver league, too |
+  | Colosseum | 15, 50, 35 % | 20,000 | rune fence, boxes | the gold league, too; every fight brings 15 % more |
+
+  A fight of a league above the class of your arena takes place elsewhere and brings 15 percent less. The city hall sets the
+  price of the licence by what it thinks of you, and it does not allow a colosseum to an enemy.
+* **Equipment**, each once: stands (3,000: the crowd pays the best four fights of a night in full, not three), an infirmary
+  (2,500: once in four weeks a wound heals a week sooner), a rune fence (4,000: only the condition for a colosseum) and boxes
+  (6,000: a second noble can be a patron).
+* **The taste of the crowd**: the poor like berserkers and fire mages, the middle class ironclads, netfighters, ice and ward
+  mages, the rich swordswomen and illusionists. That is up to 10 percent more or less for a fight. Each group likes as many
+  styles with a weapon as with magic.
+* **Posters** with the slider for advertising: they bring richer guests, who pay more. The setup shows what they brought.
+* **The announcer**, a new job of the night, one in an arena. She wins the crowd over for the styles it does not care for, up to
+  10 percent more for a fight.
+* **Rivals**: two women who have met three times and have both won at least once. Their fight brings a quarter more. They meet
+  once in a season, with an announcer every fourth week, until one of them is three wins ahead.
+* **Patrons**: a noble who likes the style of a fighter of the silver or the gold league pays 100 to 300 gold a week for her.
+  He comes after two wins in three fights and leaves when she loses four in a row or goes down into the bronze league. Now and
+  then she shows her art at his ball, and the nobility likes you a little more for it.
+* **A nickname** for a woman who rises into the gold league or stays a year in the silver one, with 10 points of fame.
+* **The end of a career**: from an experience of 80 you can let a fighter retire, with the button "End her career" in the league.
+  Her last fight brings as much as three wins. She never fights again and gets the trait Arena Legend: as a Doctore she
+  teaches 40 percent more (others 25), and she is better as an announcer, a guard, a recruiter and in the city guard.
+* **The hall of fame**, a new tab of the league: the winners of the big tournaments, your retired fighters and the five longest
+  streaks of wins. Each winner and veteran of yours brings your arenas 1 percent more, five at the most.
+* **The big tournament in your colosseum** brings 3,000 gold at the gate and 3 points of standing with the nobility.
+* **Old games**: your arena is a city arena with stands and an infirmary, so it earns what it did.
+
+### Measured
+Gold the whole arena earns in a week, after all costs, with skills of 60 and a decent weapon and armor. Each number is right
+to about 5 percent:
+
+| | 4 fighters, first year | second year | 10 fighters, first year | second year |
+|---|---|---|---|---|
+| Courtyard | 1,045 | 1,715 | 1,819 | 3,712 |
+| City arena | 1,265 | 2,384 | 2,252 | 4,870 |
+| Colosseum | 1,615 | 2,846 | 3,084 | 6,427 |
+
+* With ten fighters a colosseum returns its 30,000 gold in 19 weeks of the second year or 36 of the first. With four fighters
+  it takes more than a year. The 11,500 for a city arena come back in 10 weeks of the second year with ten fighters and in
+  17 with four.
+* Posters for 100 gold bring 160 with four fighters and 306 with eight in the second year, before their price. For 300 gold
+  they bring about 600 to 670 with eight and 1,106 with 14.
+* An announcer brings 328 with four fighters, 611 to 762 with eight and 1,043 with 14, before her wage.
+* Eight warriors bring a colosseum 5,532 gold a week and eight mages 5,149, which is 7 percent, as before this step.
+* Without an announcer a woman fights a rival about once in two and a half years, with one a little more than once a year.
+* Four girls in a city arena earn in the second year what they did before: 665, 907 and 1,093 each with skills of 45, 60 and 80,
+  against 630, 842 and 1,139.
+
 ## The arena: the kit of the fighters, from your workshop
 The fourth step of the new arena. You order a weapon, armor, an accessory or a draught for one fighter, and the workshop and
 the brewer of the farm make it before anything they sell. The new screen "Kit" (a button in the management of the arena and

@@ -69,6 +69,7 @@ namespace patrons {
         std::vector<SKILLS> BedSkills;              ///< what he asks for in bed
         EFetish Fetish = EFetish::NONE;
         int Rough = 0;                              ///< how rough he likes the bed, 0 to 3
+        std::vector<int> Fighters;                  ///< the styles he likes to watch in the arena (gladiators::EStyle)
         int Budget = 0;                             ///< gold a week for a girl of grade A at satisfaction 50
         std::string Intro;                          ///< the first words of his offer
     };

@@ -92,6 +92,7 @@ namespace gladiators {
     constexpr double TRAINING_STEP = 0.5;               ///< a shift
     constexpr double DOCTORE_FROM = 80;                 ///< a doctore of this experience teaches what she knows
     constexpr double DOCTORE_BONUS = 0.25;
+    constexpr double LEGEND_BONUS = 0.40;               ///< the same from one who has ended her career (League.h)
     double experience(const sGirl& girl);
     /// Before her first fight or training: writes down what style() and experience() say.
     void settle(sGirl& girl);
@@ -175,6 +176,7 @@ namespace gladiators {
         bool Wounded = false;
         bool Blessed = false;       ///< she was wounded, and the blessing of the church healed her at once
         bool Again = false;         ///< a talisman gave the winner a second breath when she was beaten already
+        bool Infirmary = false;     ///< the infirmary of her arena heals the wound a week sooner
         int WeeksOut = 0;           ///< how many weeks the wound costs her
         double Chance = 0;          ///< 0..1, before the fight
         double Hers = 0;            ///< the strengths

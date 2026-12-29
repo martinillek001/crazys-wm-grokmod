@@ -248,6 +248,7 @@ enum JOBS {
     // `J` Job Arena - Staff
     JOB_DOCTORE,            //Matron of arena
     JOB_CITYGUARD,            //
+    JOB_ANNOUNCER,            // wins the crowd over for the fighters (ArenaBusiness.h)
     // (the blacksmith, cobbler and jeweler moved to the workshop in stage 2a)
     //JOB_BATTLEMASTER    = ;
     //JOB_ARENAPROMOTER    = ;

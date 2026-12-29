@@ -21,6 +21,7 @@
 #include <set>
 #include <sstream>
 #include <tinyxml2.h>
+#include "ArenaBusiness.h"
 #include "ArenaKit.h"
 #include "CLog.h"
 #include "cGirls.h"
@@ -30,12 +31,14 @@
 #include "IGame.h"
 #include "Patrons.h"
 #include "Stamina.h"
+#include "cGold.h"
 #include "buildings/cBuilding.h"
 #include "buildings/cBuildingManager.h"
 #include "buildings/cDungeon.h"
 #include "character/cGirlPool.h"
 #include "character/sGirl.h"
 #include "interface/constants.h"
+#include "traits/ids.h"
 #include "utils/DirPath.h"
 #include "xml/util.h"
 
@@ -158,7 +161,7 @@ namespace {
 }
 
 bool planned(const sGirl& girl) {
-    return !girl.is_dead() && girl.m_Building && girl.m_Building->type() == BuildingType::ARENA &&
+    return !girl.is_dead() && !girl.m_Gladiator.Retired && girl.m_Building && girl.m_Building->type() == BuildingType::ARENA &&
            stamina::planned(girl, true) == JOB_FIGHTARENAGIRLS;
 }
 
@@ -174,7 +177,7 @@ const char* organiser_name(int organiser) {
 
 const char* organiser_thanks(int organiser) {
     static const char* thanks[] = {
-        "the favour of the city hall and a quarter off the next licence of a brothel",
+        "the favour of the city hall and a quarter off your next licence of a brothel or an arena",
         "rare raw materials for two masterpieces",
         "the favour of the nobility, and a noble patron may come sooner",
         "the favour of the church and a blessing: the next wound of a fighter heals at once"};
@@ -397,6 +400,7 @@ void cLeague::reset() {
     m_News.clear();
     m_LicenceDiscount = 0;
     m_Blessings = 0;
+    m_Legends.clear();
     cRng dice = g_Dice;         // the game goes on as if there were no league
     m_Dice.seed(static_cast<unsigned>(dice.random(1 << 30)));
 }
@@ -528,6 +532,8 @@ sFighter* cLeague::choose(const sGirl& girl, const sFighter* her, const Present&
     const sFighter* best_own = nullptr;
     double cost = 0, cost_own = 0;
     const auto lot = gladiators::lot(girl);
+    // two rivals want each other: once a season, or more often if the announcer of her arena stirs it up
+    const bool stirred = her && girl.m_Building && m_Week - her->RivalWeek >= RIVALS_AGAIN && arena::has_announcer(*girl.m_Building);
     for (const auto& [id, other] : m_Fighters) {
         if (other.League != league || &other == her || other.FoughtWeek == m_Week || reserved.count(id) || busy.count(id)) continue;
         if (!healthy(other)) continue;
@@ -536,6 +542,7 @@ sFighter* cLeague::choose(const sGirl& girl, const sFighter* her, const Present&
         const bool own = person.Owner == EOwner::PLAYER;
         if (own && (!her || person.Girl == &girl || !(present ? present(*person.Girl) : planned(*person.Girl)))) continue;
         const bool met = her && std::count(her->Met.begin(), her->Met.end(), id) > 0;
+        if (her && id == her->Rival && (!met || stirred)) return const_cast<sFighter*>(&other);
         const double costs = std::abs(other.score() - score) + (met ? 1000 : 0) + chance_of(lot, id, m_Week);
         if (own ? !best_own || costs < cost_own : !best || costs < cost) {
             (own ? best_own : best) = &other;
@@ -604,6 +611,45 @@ void cLeague::record(sFighter& fighter, bool won, int others_points, int other) 
     ++(won ? fighter.Wins : fighter.Losses);
     if (won) fighter.Seasons[0] += WIN_RATING[fighter.League];
     fighter.FoughtWeek = m_Week;
+    count_streak(fighter, won);
+}
+
+/// The longest streaks of wins in the leagues are in the hall of fame, one of each woman.
+void cLeague::count_streak(sFighter& fighter, bool won) {
+    fighter.Streak = won && fighter.League != QUALIFICATION ? fighter.Streak + 1 : 0;
+    if (fighter.Streak < STREAK_FROM) return;
+    const auto first = std::find_if(m_Legends.begin(), m_Legends.end(), [](const sLegend& entry) { return entry.Kind == sLegend::STREAK; });
+    auto known = std::find_if(first, m_Legends.end(), [&](const sLegend& entry) { return entry.Id == fighter.Id; });
+    if (known != m_Legends.end() && known->Count >= fighter.Streak) return;
+    if (known != m_Legends.end()) m_Legends.erase(known);
+    sLegend entry{sLegend::STREAK, fighter.Id, m_Season, full_name(fighter),
+                  "won " + std::to_string(fighter.Streak) + " fights in a row in the " + name(fighter.League), fighter.Streak,
+                  owner(fighter) == EOwner::PLAYER};
+    const auto from = std::find_if(m_Legends.begin(), m_Legends.end(), [](const sLegend& other) { return other.Kind == sLegend::STREAK; });
+    m_Legends.insert(std::find_if(from, m_Legends.end(), [&](const sLegend& other) { return other.Count < entry.Count; }), std::move(entry));
+    const auto streaks = std::count_if(m_Legends.begin(), m_Legends.end(), [](const sLegend& other) { return other.Kind == sLegend::STREAK; });
+    if (streaks > STREAKS) m_Legends.pop_back();
+}
+
+void cLeague::remember(sFighter& fighter, bool won, sFighter& other) {
+    if (owner(fighter) != EOwner::PLAYER) return;
+    auto& past = fighter.Past[other.Id];
+    ++(won ? past.Wins : past.Losses);
+    if (fighter.Rival == other.Id) {
+        fighter.RivalWeek = m_Week;
+        if (std::abs(past.Wins - past.Losses) < RIVALS_SETTLED) return;
+        fighter.Rival = 0;
+        tell(past.Wins > past.Losses ? fighter.Name + " has beaten her rival " + other.Name + " for good. The quarrel is over."
+                                     : other.Name + " has beaten her rival " + fighter.Name + " for good. The quarrel is over.");
+    } else if (!fighter.Rival && past.Wins > 0 && past.Losses > 0 && past.Wins + past.Losses >= RIVALS_FROM) {
+        fighter.Rival = other.Id;
+        fighter.RivalWeek = m_Week;
+        // two girls of the player tell it once
+        if (other.Rival != fighter.Id) {
+            tell(fighter.Name + " and " + other.Name + " have met " + std::to_string(past.Wins + past.Losses) + " times in the arena, and "
+                 "each has beaten the other. They are rivals now, and the crowd pays a quarter more to see them fight.");
+        }
+    }
 }
 
 void cLeague::after_fight(sFighter& fighter, bool won, double lead) {
@@ -658,6 +704,7 @@ std::optional<sBout> cLeague::fight(sGirl& girl, const Present& present) {
     hers.Owner = other ? owner(*other) : hers.Opponent.Free ? EOwner::FREE : EOwner::TOWN;
     hers.League = her.League;
     hers.First = her.Wins + her.Losses == 0;
+    hers.Rivals = other && her.Rival == other->Id;
     hers.Strength = gladiators::strength(girl, hers.Opponent);
     auto standing = [&](const sFighter& fighter) {
         if (fighter.League == QUALIFICATION) {
@@ -673,6 +720,8 @@ std::optional<sBout> cLeague::fight(sGirl& girl, const Present& present) {
         others.Opponent = as_opponent(her);
         others.Owner = EOwner::PLAYER;
         others.League = her.League;
+        others.Rivals = hers.Rivals || other->Rival == her.Id;
+        hers.Rivals = others.Rivals;
         others.Strength = gladiators::strength(*second, others.Opponent);
     }
     hers.Result = gladiators::fight(girl, hers.Opponent, false);
@@ -682,6 +731,8 @@ std::optional<sBout> cLeague::fight(sGirl& girl, const Present& present) {
         const int points = her.score(), others_points = other->score();
         record(her, won, others_points, other->Id);
         record(*other, !won, points, her.Id);
+        remember(her, won, *other);
+        remember(*other, !won, her);
         after_fight(*other, !won, lead);
         note(won ? her : *other, won ? *other : her, won ? hers.Result.Hers : hers.Result.Others,
              won ? hers.Result.Others : hers.Result.Hers);
@@ -840,6 +891,7 @@ void cLeague::play_cup(const Present& present) {
             for (auto* fighter : {&a, &b}) {
                 ++((fighter == &winner) ? fighter->Wins : fighter->Losses);
                 fighter->FoughtWeek = m_Week;
+                count_streak(*fighter, fighter == &winner);
             }
             // what she drew the crowd with counts the style for the one who has the advantage
             const double shown_a = hers + std::max(0, advantage), shown_b = others + std::max(0, -advantage);
@@ -881,6 +933,16 @@ void cLeague::play_cup(const Present& present) {
     m_Cup.Champion = field.front()->Name;
     const auto champion = who(*field.front());
     m_Cup.Own = champion.Owner == EOwner::PLAYER;
+    const auto streaks = [](const std::vector<sLegend>& all) {
+        return std::find_if(all.begin(), all.end(), [](const sLegend& entry) { return entry.Kind == sLegend::STREAK; });
+    };
+    m_Legends.insert(streaks(m_Legends), {sLegend::CHAMPION, field.front()->Id, m_Season, full_name(*field.front()),
+                                          std::string("won the big tournament of ") + organiser_name(m_Cup.Organiser), 0, m_Cup.Own});
+    // the oldest champion of somebody else makes way
+    if (std::count_if(m_Legends.begin(), m_Legends.end(), [](const sLegend& entry) { return entry.Kind == sLegend::CHAMPION; }) > static_cast<long>(CHAMPIONS)) {
+        const auto old = std::find_if(m_Legends.begin(), m_Legends.end(), [](const sLegend& entry) { return entry.Kind == sLegend::CHAMPION && !entry.Own; });
+        if (old != m_Legends.end()) m_Legends.erase(old);
+    }
     if (m_Cup.Own) thank(m_Cup.Organiser, *champion.Girl);
 }
 
@@ -911,7 +973,7 @@ void cLeague::thank(int organiser, sGirl& champion) {
         case CITY_HALL:
             factions.change(factions::EFaction::CITY_HALL, FAVOUR, "the tournament of the arena");
             m_LicenceDiscount = LICENCE_DISCOUNT;
-            text += "The city hall is proud of her and gives you a quarter off the next licence of a brothel.";
+            text += "The city hall is proud of her and gives you a quarter off your next licence of a brothel or an arena.";
             break;
         case MERCHANTS: {
             constexpr int MATERIALS = 2;
@@ -1090,6 +1152,7 @@ void cLeague::week_end() {
     rivals_enter(false);
     sign_up();
     refill();
+    stories();
 
     // the next week
     ++m_Week;
@@ -1110,9 +1173,170 @@ void cLeague::week_end() {
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
+//  The stories of the player's women
+// ---------------------------------------------------------------------------------------------------------------------
+const sFighter* cLeague::rival(const sFighter& fighter) const { return fighter.Rival ? find(fighter.Rival) : nullptr; }
+
+std::string cLeague::full_name(const sFighter& fighter) {
+    return fighter.Nickname.empty() ? fighter.Name : fighter.Name + ", " + fighter.Nickname;
+}
+
+namespace {
+    constexpr int NICKNAMES_EACH = 5;
+    /// What the crowd calls her, by her style.
+    constexpr const char* NICKNAMES[gladiators::NUM_STYLES][NICKNAMES_EACH] = {
+            {"the Silver Blade", "the Swift", "the Dancing Sword", "the Duelist", "the Needle"},
+            {"the Iron Wall", "the Anvil", "the Unbroken", "the Tower", "the Iron Rose"},
+            {"the Spider", "the Fisher", "the Tide", "the Huntress", "the Snare"},
+            {"the She-Wolf", "the Red Storm", "the Untamed", "the Bear", "the Thunder"},
+            {"the Flame", "the Red Star", "the Salamander", "the Ember", "the Firebird"},
+            {"the Ice Queen", "the Winter", "the White Lady", "the Frost", "the Snow Leopard"},
+            {"the Untouchable", "the Guardian", "the Rune", "the Lantern", "the Stone Circle"},
+            {"the Mirage", "the Thousand Faces", "the Moth", "the Mirror", "the Night Fox"},
+    };
+
+    const patrons::sPatron* noble(int index) { return patrons::cPatrons::patron(index); }
+}
+
+int cLeague::patron_pay(const sFighter& fighter) const {
+    const auto* patron = noble(fighter.Patron);
+    if (!patron || fighter.League > SILVER) return 0;
+    return static_cast<int>(std::lround(patron->Budget * PATRON_PAY[fighter.League] / 1000.0)) * 10;
+}
+
+int cLeague::patrons_pay(cBuilding& building) {
+    int gold = 0;
+    building.girls().apply([&](sGirl& girl) {
+        const auto* fighter = find(girl);
+        const int pay = fighter ? patron_pay(*fighter) : 0;
+        if (pay <= 0) return;
+        gold += pay;
+        girl.AddMessage("Her patron in the arena, " + noble(fighter->Patron)->Name + ", paid " + std::to_string(pay) + " gold for her this week.",
+                        EImageBaseType::PROFILE, EVENT_SUMMARY);
+    });
+    return gold;
+}
+
+void cLeague::find_patron(sFighter& fighter, sGirl& girl) {
+    const auto& form = fighter.Form;
+    if (fighter.League > SILVER || form.size() < 3 || std::count(form.end() - 3, form.end(), 'W') < 2) return;
+    int patrons = 0;
+    std::set<int> taken;
+    for (const auto& [id, other] : m_Fighters) {
+        if (other.Patron < 0) continue;
+        ++patrons;
+        taken.insert(other.Patron);
+    }
+    if (patrons >= (arena::any_has(arena::BOXES) ? 2 : 1) || !g_Dice.percent(PATRON_CHANCE)) return;
+    const int style = gladiators::style(girl);
+    std::vector<int> fans;
+    for (int i = 0; i < static_cast<int>(patrons::all().size()); ++i) {
+        const auto& likes = noble(i)->Fighters;
+        if (std::count(likes.begin(), likes.end(), style) && !taken.count(i) && !g_Game->patrons().engaged(i)) fans.push_back(i);
+    }
+    if (fans.empty()) return;
+    fighter.Patron = fans[g_Dice.random(static_cast<int>(fans.size()))];
+    tell(noble(fighter.Patron)->Name + " likes to watch " + fighter.Name + " fight and has become her patron: " +
+         std::to_string(patron_pay(fighter)) + " gold a week, as long as she stays in the " + name(fighter.League) +
+         (fighter.League == SILVER ? " or rises" : " or the one below") + " and does not lose " + std::to_string(PATRON_LOSSES) + " fights in a row.");
+}
+
+void cLeague::stories() {
+    for (auto& [id, fighter] : m_Fighters) {
+        const auto person = who(fighter);
+        if (person.Owner != EOwner::PLAYER) {
+            // she has another owner now
+            fighter.Patron = -1;
+            fighter.Rival = 0;
+            fighter.Past.clear();
+            continue;
+        }
+        sGirl& girl = *person.Girl;
+        for (auto it = fighter.Past.begin(); it != fighter.Past.end();) it = m_Fighters.count(it->first) ? std::next(it) : fighter.Past.erase(it);
+        if (fighter.Rival && !m_Fighters.count(fighter.Rival)) fighter.Rival = 0;
+
+        if (fighter.League <= SILVER) ++fighter.HighWeeks;
+        if (fighter.Nickname.empty() && (fighter.League == GOLD || fighter.HighWeeks >= NICKNAME_WEEKS)) {
+            fighter.Nickname = NICKNAMES[gladiators::style(girl)][gladiators::lot(girl) % NICKNAMES_EACH];
+            girl.fame(NICKNAME_FAME);
+            tell("The crowd has given " + fighter.Name + " a name of her own: " + fighter.Nickname + ".");
+        }
+
+        if (fighter.Patron < 0) {
+            find_patron(fighter, girl);
+            continue;
+        }
+        const std::string patron = noble(fighter.Patron) ? noble(fighter.Patron)->Name : "";
+        const auto& form = fighter.Form;
+        const bool beaten = form.size() >= PATRON_LOSSES && std::count(form.end() - PATRON_LOSSES, form.end(), 'L') == PATRON_LOSSES;
+        if (patron.empty() || fighter.League > SILVER || beaten) {
+            fighter.Patron = -1;
+            tell(patron + " is no longer the patron of " + fighter.Name + (beaten ? ": she lost " + std::to_string(PATRON_LOSSES) + " fights in a row."
+                                                                                  : ": she has gone down into the " + std::string(name(fighter.League)) + "."));
+        } else if (!gladiators::wounded(girl) && g_Dice.percent(PATRON_SHOW)) {
+            g_Game->factions().change(factions::EFaction::NOBILITY, PATRON_NOBILITY, "a show of your fighter at a ball");
+            girl.fame(2);
+            tell(patron + " asked " + fighter.Name + " to show her art at a ball, against one of the guards of the house. The nobility liked it.");
+        }
+    }
+}
+
+std::string cLeague::why_not_retire(const sGirl& girl) const {
+    if (girl.m_Gladiator.Retired) return "She has ended her career.";
+    if (!find(girl)) return "She does not fight in the league.";
+    const int experience = static_cast<int>(gladiators::experience(girl));
+    if (experience < RETIRE_FROM) {
+        return "A career ends with honours from an experience of " + std::to_string(RETIRE_FROM) + ". She has " + std::to_string(experience) + ".";
+    }
+    if (gladiators::wounded(girl)) return "She is wounded. Her last fight has to wait.";
+    return "";
+}
+
+int cLeague::farewell(const sGirl& girl) const {
+    const auto* her = find(girl);
+    return her ? RETIRE_FIGHTS * PAY[her->League].Win : 0;
+}
+
+std::string cLeague::retire(sGirl& girl) {
+    if (const auto why_not = why_not_retire(girl); !why_not.empty()) return why_not;
+    const auto& her = *get(girl);
+    const int gold = farewell(girl);
+    const auto streaks = std::find_if(m_Legends.begin(), m_Legends.end(), [](const sLegend& entry) { return entry.Kind == sLegend::STREAK; });
+    m_Legends.insert(streaks, {sLegend::RETIRED, her.Id, m_Season, full_name(her), "retired from the " + std::string(name(her.League)) + ", " + std::to_string(her.Wins) + " won, " +
+                               std::to_string(her.Losses) + " lost", 0, true});
+    const std::string text = full_name(her) + " fought for the last time, and the whole town came to see it. It brought " + std::to_string(gold) +
+                             " gold, and her name is in the hall of fame. Now she can be the Doctore or the announcer of your arena, a guard, "
+                             "or a recruiter.";
+    leaves(her.Id);
+    for (auto& [id, other] : m_Fighters) {
+        if (other.Rival && !m_Fighters.count(other.Rival)) other.Rival = 0;
+    }
+    g_Game->gold().misc_credit(gold);
+    kit::take_off(girl);
+    girl.fame(RETIRE_FAME);
+    girl.gain_trait(traits::ARENA_LEGEND);
+    girl.m_Gladiator.Retired = true;
+    girl.m_Gladiator.Opponent = {};
+    for (JOBS* job : {&girl.m_DayJob, &girl.m_NightJob}) {
+        if (gladiators::is_fight(*job)) *job = JOB_RESTING;
+    }
+    return text;
+}
+
+int cLeague::own_legends() const {
+    std::set<int> women;
+    for (const auto& entry : m_Legends) {
+        if (entry.Own && entry.Kind != sLegend::STREAK) women.insert(entry.Id);
+    }
+    return static_cast<int>(women.size());
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
 //  Saves
 // ---------------------------------------------------------------------------------------------------------------------
 namespace {
+    constexpr const char* LEGEND_KINDS[] = {"champion", "streak", "retired"};
+
     const char* kind_id(EKind kind) { return kind == EKind::STAR ? "star" : kind == EKind::GIRL ? "girl" : "woman"; }
 
     template<class Container>
@@ -1183,6 +1407,19 @@ void cLeague::save(tinyxml2::XMLElement& el) const {
         if (fighter.Weeks) node.SetAttribute("Weeks", fighter.Weeks);
         if (fighter.HealedWeek) node.SetAttribute("HealedWeek", fighter.HealedWeek);
         if (fighter.FoughtWeek >= 0) node.SetAttribute("FoughtWeek", fighter.FoughtWeek);
+        if (fighter.Streak) node.SetAttribute("Streak", fighter.Streak);
+        if (!fighter.Past.empty()) {
+            std::vector<int> past;
+            for (const auto& [other, met] : fighter.Past) past.insert(past.end(), {other, met.Wins, met.Losses});
+            node.SetAttribute("Past", numbers(past).c_str());
+        }
+        if (fighter.Rival) {
+            node.SetAttribute("Rival", fighter.Rival);
+            node.SetAttribute("RivalWeek", fighter.RivalWeek);
+        }
+        if (!fighter.Nickname.empty()) node.SetAttribute("Nickname", fighter.Nickname.c_str());
+        if (fighter.HighWeeks) node.SetAttribute("HighWeeks", fighter.HighWeeks);
+        if (const auto* patron = noble(fighter.Patron)) node.SetAttribute("Patron", patron->Name.c_str());
     }
     if (m_Cup.Season > 0) {
         auto& cup = PushNewElement(el, "Tournament");
@@ -1195,6 +1432,16 @@ void cLeague::save(tinyxml2::XMLElement& el) const {
         for (const auto& fight : m_Cup.Fights) save_note(PushNewElement(cup, "Fight"), fight);
     }
     if (!m_Best.Winner.empty()) save_note(PushNewElement(el, "BestFight"), m_Best);
+    for (const auto& entry : m_Legends) {
+        auto& node = PushNewElement(el, "Legend");
+        node.SetAttribute("Kind", LEGEND_KINDS[entry.Kind]);
+        node.SetAttribute("Id", entry.Id);
+        node.SetAttribute("Season", entry.Season);
+        node.SetAttribute("Name", entry.Name.c_str());
+        node.SetAttribute("Text", entry.Text.c_str());
+        if (entry.Count) node.SetAttribute("Count", entry.Count);
+        if (entry.Own) node.SetAttribute("Own", true);
+    }
     for (const auto& text : m_News) PushNewElement(el, "News").SetText(text.c_str());
 }
 
@@ -1233,6 +1480,18 @@ void cLeague::load(const tinyxml2::XMLElement* el) {
         fighter.Weeks = node.IntAttribute("Weeks", 0);
         fighter.HealedWeek = node.IntAttribute("HealedWeek", 0);
         fighter.FoughtWeek = node.IntAttribute("FoughtWeek", -1);
+        fighter.Streak = node.IntAttribute("Streak", 0);
+        const auto past = numbers(node, "Past");
+        for (std::size_t i = 0; i + 2 < past.size(); i += 3) fighter.Past[past[i]] = {past[i + 1], past[i + 2]};
+        fighter.Rival = node.IntAttribute("Rival", 0);
+        fighter.RivalWeek = node.IntAttribute("RivalWeek", 0);
+        fighter.Nickname = text_of(node, "Nickname");
+        fighter.HighWeeks = node.IntAttribute("HighWeeks", 0);
+        if (const std::string patron = text_of(node, "Patron"); !patron.empty()) {
+            const auto& all = patrons::all();
+            const auto found = std::find_if(all.begin(), all.end(), [&](const auto& noble) { return noble.Name == patron; });
+            if (found != all.end()) fighter.Patron = static_cast<int>(found - all.begin());
+        }
         m_NextId = std::max(m_NextId, fighter.Id + 1);
         m_Fighters[fighter.Id] = std::move(fighter);
     }
@@ -1246,6 +1505,13 @@ void cLeague::load(const tinyxml2::XMLElement* el) {
         for (const auto& fight : IterateChildElements(*cup, "Fight")) m_Cup.Fights.push_back(load_note(fight));
     }
     if (const auto* best = el->FirstChildElement("BestFight")) m_Best = load_note(*best);
+    for (const auto& node : IterateChildElements(*el, "Legend")) {
+        const std::string kind = text_of(node, "Kind");
+        const int id = static_cast<int>(std::find(std::begin(LEGEND_KINDS), std::end(LEGEND_KINDS), kind) - std::begin(LEGEND_KINDS));
+        if (id > sLegend::RETIRED) continue;
+        m_Legends.push_back({id, node.IntAttribute("Id", 0), node.IntAttribute("Season", 1), text_of(node, "Name"), text_of(node, "Text"),
+                             node.IntAttribute("Count", 0), node.BoolAttribute("Own", false)});
+    }
     for (const auto& text : IterateChildElements(*el, "News")) {
         if (text.GetText()) m_News.emplace_back(text.GetText());
     }

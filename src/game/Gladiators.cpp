@@ -17,6 +17,7 @@
 #include <algorithm>
 #include <cmath>
 #include <tinyxml2.h>
+#include "ArenaBusiness.h"
 #include "ArenaKit.h"
 #include "cGirls.h"
 #include "cInventory.h"
@@ -114,14 +115,14 @@ namespace {
     }
 
     double pupil_factor(const sGirl& girl) {
-        bool taught = false;
+        double more = 0;
         if (girl.m_Building) {
             girl.m_Building->girls().visit([&](const sGirl& other) {
                 if (&other != &girl && !other.is_dead() && (other.m_DayJob == JOB_DOCTORE || other.m_NightJob == JOB_DOCTORE) &&
-                    experience(other) > DOCTORE_FROM) taught = true;
+                    experience(other) > DOCTORE_FROM) more = std::max(more, other.m_Gladiator.Retired ? LEGEND_BONUS : DOCTORE_BONUS);
             });
         }
-        return taught ? 1.0 + DOCTORE_BONUS : 1.0;
+        return 1.0 + more;
     }
 
     std::string signed_part(int amount, const char* what) {
@@ -422,7 +423,8 @@ void suffer(sGirl& girl, sResult& result) {
         result.Blessed = true;
     }
     if (result.Wounded) {
-        result.WeeksOut = g_Game->armory().use_salve(girl) ? kit::SALVE_WEEKS : WOUND_WEEKS;
+        result.Infirmary = arena::infirmary_takes(girl);
+        result.WeeksOut = result.Infirmary ? WOUND_WEEKS - 1 : g_Game->armory().use_salve(girl) ? kit::SALVE_WEEKS : WOUND_WEEKS;
         girl.m_Gladiator.HealedWeek = this_week() + result.WeeksOut + 1;
         if (girl.health() > WOUNDED_TO) girl.health(WOUNDED_TO - girl.health());
         girl.add_temporary_trait(traits::BRUISES, result.WeeksOut);
@@ -502,6 +504,7 @@ void sGladiator::save(tinyxml2::XMLElement& girl) const {
     }
     if (Experience >= 0) element.SetAttribute("Experience", Experience);
     if (Tactics != 0) element.SetAttribute("Tactics", Tactics);
+    if (Retired) element.SetAttribute("Retired", true);
     if (HealedWeek > 0) element.SetAttribute("HealedWeek", HealedWeek);
     if (Wins > 0) element.SetAttribute("Wins", Wins);
     if (Losses > 0) element.SetAttribute("Losses", Losses);
@@ -530,6 +533,7 @@ void sGladiator::load(const tinyxml2::XMLElement& girl) {
     StyleWeek = element->IntAttribute("StyleWeek", -1);
     Experience = element->DoubleAttribute("Experience", -1);
     Tactics = element->IntAttribute("Tactics", 0);
+    Retired = element->BoolAttribute("Retired", false);
     HealedWeek = element->IntAttribute("HealedWeek", 0);
     Wins = element->IntAttribute("Wins", 0);
     Losses = element->IntAttribute("Losses", 0);

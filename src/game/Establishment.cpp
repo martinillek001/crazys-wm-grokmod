@@ -14,6 +14,7 @@
  */
 
 #include "Establishment.h"
+#include "ArenaBusiness.h"
 #include <algorithm>
 #include <array>
 #include <cmath>
@@ -250,7 +251,7 @@ int advertising_shift(const cBuilding& building) {
 }
 
 bool can_advertise(const cBuilding& building) {
-    return building.type() == BuildingType::BROTHEL || building.type() == BuildingType::CASINO;
+    return building.type() == BuildingType::BROTHEL || building.type() == BuildingType::CASINO || building.type() == BuildingType::ARENA;
 }
 
 long advertising_gold(const cBuilding& building) {
@@ -266,7 +267,8 @@ long advertising_gold(const cBuilding& building) {
 }
 
 std::string advertising_result(const cBuilding& building) {
-    if (!can_advertise(building)) return "Guests come to a brothel or a casino. Advertising does nothing here.";
+    if (!can_advertise(building)) return "Guests come to a brothel, a casino or an arena. Advertising does nothing here.";
+    if (building.type() == BuildingType::ARENA) return arena::crowd_text(building);
     auto guests = [](int number) { return std::to_string(number) + (number == 1 ? " guest" : " guests"); };
     const int brought = building.m_AdvertisingGuests;
     if (building.type() == BuildingType::CASINO) {
