@@ -65,6 +65,7 @@ install(DIRECTORY
 install(DIRECTORY DESTINATION Saves)
 
 install(FILES Resources/Characters/randoms.rgirlsx DESTINATION Resources/Characters)
+install(DIRECTORY "Resources/Characters/Arena Stars" DESTINATION Resources/Characters)
 if(NOT ${PROJECT_VERSION_TYPE} STREQUAL "alpha")
     install(DIRECTORY Resources/DefaultImages DESTINATION Resources)
 endif()

@@ -17,10 +17,13 @@
 #include "Transfers.h"
 #include <algorithm>
 #include <cmath>
+#include <fstream>
 #include <sstream>
+#include <stdexcept>
 #include <tinyxml2.h>
 #include "ArenaKit.h"
 #include "ArenaPatients.h"
+#include "CLog.h"
 #include "Trophies.h"
 #include "Audience.h"
 #include "Constants.h"
@@ -47,10 +50,14 @@
 #include "character/predicates.h"
 #include "character/sGirl.h"
 #include "interface/constants.h"
+#include "sConfig.h"
 #include "traits/ITraitSpec.h"
 #include "traits/ITraitsCollection.h"
+#include "utils/DirPath.h"
+#include "xml/util.h"
 
 extern cRng g_Dice;
+extern cConfig cfg;
 
 namespace transfers {
 using league::EKind;
@@ -184,6 +191,29 @@ std::string short_wish(int wish) {
 int wish_from(const char* id) { return find_id(WISHES, NUM_WISHES, id); }
 
 int dislike_from(const char* id) { return find_id(DISLIKES, NUM_DISLIKES, id); }
+
+std::shared_ptr<sGirl> star_from_file(const std::string& name) {
+    for (const auto& path : DirPath::split_search_path(cfg.characters())) {
+        const DirPath folder = DirPath(DirPath::expand_path(path).c_str()) << STARS_FOLDER;
+        const std::string file = (DirPath(folder) << (name + ".girlsx")).str();
+        if (!std::ifstream(file)) continue;
+        try {
+            const auto doc = LoadXMLDocument(file);
+            const auto* root = doc->RootElement();
+            const auto* el = root ? root->FirstChildElement("Girl") : nullptr;
+            if (!el) throw std::runtime_error("there is no girl in it");
+            auto girl = sGirl::LoadFromTemplate(*el);
+            // she is a woman of the league, and not one of the girls one can meet in town
+            girl->SetUnique(false);
+            girl->SetImageFolder(DirPath(folder) << name);
+            cGirls::CalculateGirlType(*girl);
+            return girl;
+        } catch (const std::exception& error) {
+            g_LogFile.error("arena", "Can not read the girl file '", file, "': ", error.what());
+        }
+    }
+    return nullptr;
+}
 
 std::shared_ptr<sGirl> come_alive(const sArenaOpponent& opponent) {
     auto girl = g_Game->CreateRandomGirl(SpawnReason::ARENA);
@@ -530,27 +560,42 @@ int cTransfers::known_chance(const sFighter& fighter, sPromise promise) const {
 
 int cTransfers::signing(const sFighter& fighter) const { return SIGNING[fighter.League]; }
 
+namespace {
+    /// Without her file a star is a random girl with the traits and the story of ArenaStars.xml.
+    void make_star(sGirl& girl, const sFighter& fighter, const sArenaOpponent& as) {
+        const auto* star = league::star(fighter.Name);
+        if (!star) return;
+        std::vector<const char*> traits;
+        for (const auto& info : girl.raw_traits().get_trait_info()) traits.push_back(info.trait->name().c_str());
+        for (const char* trait : traits) {
+            girl.raw_traits().remove_inherent_trait(trait);
+            girl.raw_traits().remove_permanent_trait(trait);
+        }
+        girl.raw_traits().update();
+        for (const auto& trait : star->Traits) girl.gain_trait(trait.c_str());
+        girl.m_Desc = star->Story;
+        girl.set_stat(STAT_AGE, std::max(STAR_AGE, girl.age()));
+        set_skills(girl, as);
+    }
+}
+
 std::shared_ptr<sGirl> cTransfers::make(const sFighter& fighter) const {
     const auto as = m_League.as_opponent(fighter);
     std::shared_ptr<sGirl> girl;
     {
         const sOwnDice dice(number_of(fighter.Name, 2));
-        girl = come_alive(as);
-        if (!girl) return girl;
-        if (const auto* star = fighter.Star ? league::star(fighter.Name) : nullptr) {
-            std::vector<const char*> traits;
-            for (const auto& info : girl->raw_traits().get_trait_info()) traits.push_back(info.trait->name().c_str());
-            for (const char* trait : traits) {
-                girl->raw_traits().remove_inherent_trait(trait);
-                girl->raw_traits().remove_permanent_trait(trait);
-            }
-            girl->raw_traits().update();
-            for (const auto& trait : star->Traits) girl->gain_trait(trait.c_str());
-            girl->m_Desc = star->Story;
+        if (fighter.Star) girl = star_from_file(fighter.Name);
+        if (girl) {
+            girl->m_Gladiator.Style = as.Style;
+            girl->m_Gladiator.Experience = as.Experience;
             girl->set_stat(STAT_AGE, std::max(STAR_AGE, girl->age()));
             set_skills(*girl, as);
+        } else {
+            girl = come_alive(as);
+            if (girl && fighter.Star) make_star(*girl, fighter, as);
         }
     }
+    if (!girl) return girl;
     girl->remove_status(STATUS_ARENA);
     if (!as.Free) girl->set_slave();
     girl->set_default_house_percent();

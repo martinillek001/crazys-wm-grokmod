@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Girls>
+	<Girl
+		Name="Maleficent"
+		Desc="The mistress of all evil, who can turn into a dragon. Her raven told her about a town ruled by criminals, and she likes it here. But in her first week somebody did not invite her to a feast, and she does not forget such things."
+		Status="Arena"
+		Virgin="No"
+		Gold="0"
+		Age="42"
+		Level="0"
+		Experience="0"
+		Health="100"
+		Happiness="70"
+		Tiredness="0"
+		Obedience="50"
+		Fame="0"
+		PCFear="0"
+		PCLove="0"
+		Charisma="75"
+		Beauty="80"
+		Intelligence="85"
+		Confidence="80"
+		Spirit="80"
+		Strength="45"
+		Agility="35"
+		Libido="10"
+		Mana="70"
+		Morality="-40"
+		Refinement="75"
+		Dignity="85"
+		Sanity="30"
+		Constitution="80"
+		Combat="15"
+		Magic="70"
+		Medicine="15"
+		Performance="50"
+		Crafting="40"
+		Herbalism="55"
+		AnimalHandling="50"
+		Service="0"
+		Cooking="5"
+		Farming="5"
+		Anal="0"
+		BDSM="0"
+		Beastiality="0"
+		Group="0"
+		Lesbian="0"
+		Strip="0"
+		OralSex="0"
+		TittySex="0"
+		Handjob="0"
+		Footjob="0"
+		Brewing="0"
+		NormalSex="0">
+		<Trait Name="Demon" />
+		<Trait Name="Flight" />
+		<Trait Name="Merciless" />
+		<Trait Name="Tall" />
+		<Trait Name="Strong Magic" />
+	</Girl>
+</Girls>

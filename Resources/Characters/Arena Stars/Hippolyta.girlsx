@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Girls>
+	<Girl
+		Name="Hippolyta"
+		Desc="The queen of the Amazons whose war belt Heracles took. She followed it to Crossgate and found it with a collector. She challenged his fighter and staked her freedom against the belt. Only in the arena did she see that the other woman was wearing it, and the strength it gives decided the fight."
+		Status="Arena"
+		Virgin="No"
+		Gold="0"
+		Age="40"
+		Level="0"
+		Experience="0"
+		Health="100"
+		Happiness="70"
+		Tiredness="0"
+		Obedience="50"
+		Fame="0"
+		PCFear="0"
+		PCLove="0"
+		Charisma="53"
+		Beauty="68"
+		Intelligence="65"
+		Confidence="78"
+		Spirit="43"
+		Strength="68"
+		Agility="55"
+		Libido="25"
+		Mana="15"
+		Morality="45"
+		Refinement="10"
+		Dignity="60"
+		Sanity="55"
+		Constitution="63"
+		Combat="73"
+		Magic="10"
+		Medicine="25"
+		Performance="25"
+		Crafting="20"
+		Herbalism="15"
+		AnimalHandling="75"
+		Service="5"
+		Cooking="15"
+		Farming="15"
+		Anal="0"
+		BDSM="0"
+		Beastiality="0"
+		Group="0"
+		Lesbian="0"
+		Strip="0"
+		OralSex="0"
+		TittySex="0"
+		Handjob="0"
+		Footjob="0"
+		Brewing="0"
+		NormalSex="0">
+		<Trait Name="Queen" />
+		<Trait Name="Muscular" />
+		<Trait Name="Fearless" />
+		<Trait Name="Tall" />
+		<Trait Name="Cool Scars" />
+	</Girl>
+</Girls>

@@ -47,10 +47,14 @@
 #include "buildings/cDungeon.h"
 #include "buildings/src/arena/cArena.h"
 #include "character/cPlayer.h"
+#include "character/gladiator.h"
 #include "character/sGirl.h"
 #include "screens/cScreenLeague.h"
 #include "screens/cScreenRivalGirls.h"
+#include "traits/ITraitsCollection.h"
 #include "traits/ids.h"
+#include "utils/DirPath.h"
+#include "xml/util.h"
 #include "widgets/cListBox.h"
 
 extern cRng g_Dice;
@@ -196,6 +200,51 @@ TEST_CASE("Transfers: each of the 24 stars has her wish, what she can not stand 
     }
     CHECK(free_women == 12);
     CHECK(league::star("Somebody") == nullptr);
+}
+
+TEST_CASE("Transfers: each of the 24 stars has a girl file of her own that fits what the league knows of her") {
+    sTransferGame game;
+    for (const auto& star : league::stars()) {
+        CAPTURE(star.Fighter.Name);
+        const auto girl = transfers::star_from_file(star.Fighter.Name);
+        REQUIRE(girl);
+        CHECK(girl->FullName() == star.Fighter.Name);
+        CHECK(girl->m_Desc == star.Story);
+        CHECK(girl->age() >= 25);
+        CHECK_FALSE(girl->IsUnique());
+        CHECK_FALSE(girl->is_slave());
+        CHECK_FALSE(girl->has_active_trait(traits::VIRGIN));
+        for (const auto& trait : star.Traits) {
+            CAPTURE(trait);
+            CHECK(girl->has_active_trait(trait.c_str()));
+        }
+        // no trait of the file is unknown to the game, and none shuts out another
+        const auto doc = LoadXMLDocument("Resources/Characters/Arena Stars/" + star.Fighter.Name + ".girlsx");
+        for (const auto& el : IterateChildElements(*doc->RootElement()->FirstChildElement("Girl"), "Trait")) {
+            CAPTURE(el.Attribute("Name"));
+            CHECK(girl->has_active_trait(el.Attribute("Name")));
+        }
+        CHECK(gladiators::skills(*girl, gladiators::EStyle(star.Fighter.Style)) == doctest::Approx(star.Fighter.Skills).epsilon(0.02));
+        CHECK(girl->GetImageFolder().str().find("Arena Stars/" + star.Fighter.Name) != std::string::npos);
+    }
+    CHECK(transfers::star_from_file("Somebody") == nullptr);
+}
+
+TEST_CASE("Transfers: a star is only in the league, not in the town, and joins the player as her file says") {
+    sTransferGame game;
+    for (int i = 0; const auto* girl = g_Game->girl_pool().GetGirl(i); ++i) {
+        CAPTURE(girl->FullName());
+        CHECK_FALSE((girl->IsUnique() && league::star(girl->FullName())));
+    }
+    const int id = named("Ivy Valentine").Id;
+    REQUIRE(market().buy(id).Yes);
+    const auto& girl = *the_league().girl(*the_league().find(id));
+    CHECK(girl.is_slave());
+    CHECK(girl.m_FileName == "Ivy Valentine");
+    CHECK(girl.age() == 32);
+    CHECK(girl.has_active_trait("Tall"));
+    CHECK(girl.crafting() >= 70);
+    CHECK(gladiators::skills(girl, gladiators::NET) == doctest::Approx(84).epsilon(0.02));
 }
 
 TEST_CASE("Transfers: every woman wants something, always the same one, and it is in the save") {

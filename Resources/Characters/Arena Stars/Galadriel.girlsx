@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Girls>
+	<Girl
+		Name="Galadriel"
+		Desc="The immortal lady of the elves, who bears one of the rings of power. She saw Crossgate in her mirror and came to prevent what the mirror showed next. She looks for allies against the darkness and thinks that Maleficent is a part of it."
+		Status="Arena"
+		Virgin="No"
+		Gold="0"
+		Age="45"
+		Level="0"
+		Experience="0"
+		Health="100"
+		Happiness="70"
+		Tiredness="0"
+		Obedience="50"
+		Fame="0"
+		PCFear="0"
+		PCLove="0"
+		Charisma="75"
+		Beauty="85"
+		Intelligence="70"
+		Confidence="70"
+		Spirit="80"
+		Strength="35"
+		Agility="45"
+		Libido="10"
+		Mana="70"
+		Morality="90"
+		Refinement="50"
+		Dignity="65"
+		Sanity="80"
+		Constitution="85"
+		Combat="25"
+		Magic="70"
+		Medicine="65"
+		Performance="55"
+		Crafting="45"
+		Herbalism="70"
+		AnimalHandling="45"
+		Service="40"
+		Cooking="35"
+		Farming="45"
+		Anal="0"
+		BDSM="0"
+		Beastiality="0"
+		Group="0"
+		Lesbian="0"
+		Strip="0"
+		OralSex="0"
+		TittySex="0"
+		Handjob="0"
+		Footjob="0"
+		Brewing="0"
+		NormalSex="0">
+		<Trait Name="Elf" />
+		<Trait Name="Queen" />
+		<Trait Name="Psychic" />
+		<Trait Name="Strong Magic" />
+		<Trait Name="Tall" />
+	</Girl>
+</Girls>

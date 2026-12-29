@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Girls>
+	<Girl
+		Name="Freya"
+		Desc="The northern goddess of love and war, whose chariot is drawn by two cats and to whom half of the fallen belong. She came to fetch the fallen of the arena and learned that nobody dies here. She stayed for the crowd. She wears a cloak of falcon feathers."
+		Status="Arena"
+		Virgin="No"
+		Gold="0"
+		Age="31"
+		Level="0"
+		Experience="0"
+		Health="100"
+		Happiness="70"
+		Tiredness="0"
+		Obedience="50"
+		Fame="0"
+		PCFear="0"
+		PCLove="0"
+		Charisma="48"
+		Beauty="95"
+		Intelligence="78"
+		Confidence="90"
+		Spirit="50"
+		Strength="55"
+		Agility="50"
+		Libido="65"
+		Mana="60"
+		Morality="40"
+		Refinement="60"
+		Dignity="75"
+		Sanity="55"
+		Constitution="78"
+		Combat="60"
+		Magic="68"
+		Medicine="30"
+		Performance="60"
+		Crafting="30"
+		Herbalism="40"
+		AnimalHandling="70"
+		Service="20"
+		Cooking="20"
+		Farming="35"
+		Anal="0"
+		BDSM="0"
+		Beastiality="0"
+		Group="0"
+		Lesbian="0"
+		Strip="0"
+		OralSex="0"
+		TittySex="0"
+		Handjob="0"
+		Footjob="0"
+		Brewing="0"
+		NormalSex="0">
+		<Trait Name="Goddess" />
+		<Trait Name="Charismatic" />
+		<Trait Name="Fearless" />
+		<Trait Name="Strong Magic" />
+		<Trait Name="Flight" />
+	</Girl>
+</Girls>

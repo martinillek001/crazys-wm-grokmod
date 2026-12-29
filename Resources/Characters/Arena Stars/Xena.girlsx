@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Girls>
+	<Girl
+		Name="Xena"
+		Desc="Once a warlord called the Destroyer of Nations, now a woman who wants to make up for it. She fell into the catacombs while she hunted an old enemy. The first person she met here was Brunhild, whom the slavers were leading away in chains, and she has not forgotten it."
+		Status="Arena"
+		Virgin="No"
+		Gold="0"
+		Age="33"
+		Level="0"
+		Experience="0"
+		Health="100"
+		Happiness="70"
+		Tiredness="0"
+		Obedience="50"
+		Fame="0"
+		PCFear="0"
+		PCLove="0"
+		Charisma="75"
+		Beauty="70"
+		Intelligence="70"
+		Confidence="81"
+		Spirit="58"
+		Strength="65"
+		Agility="81"
+		Libido="45"
+		Mana="10"
+		Morality="25"
+		Refinement="10"
+		Dignity="45"
+		Sanity="50"
+		Constitution="81"
+		Combat="66"
+		Magic="5"
+		Medicine="45"
+		Performance="40"
+		Crafting="25"
+		Herbalism="20"
+		AnimalHandling="60"
+		Service="20"
+		Cooking="25"
+		Farming="15"
+		Anal="0"
+		BDSM="0"
+		Beastiality="0"
+		Group="0"
+		Lesbian="0"
+		Strip="0"
+		OralSex="0"
+		TittySex="0"
+		Handjob="0"
+		Footjob="0"
+		Brewing="0"
+		NormalSex="0">
+		<Trait Name="Strong" />
+		<Trait Name="Fearless" />
+		<Trait Name="Adventurer" />
+		<Trait Name="Tall" />
+		<Trait Name="Muscular" />
+		<Trait Name="Long Legs" />
+	</Girl>
+</Girls>
