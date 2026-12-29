@@ -211,6 +211,9 @@ Open:
 * [x] Stage 3, the league, the qualification and the big tournament (`League.h`, `LeagueTests.cpp`, `cScreenLeague.cpp`,
   `Resources/Data/ArenaStars.xml`)
 * [ ] Pictures of the 24 stars, for the screen of the league
+* [ ] The winner of the big tournament walks through a district the player picks: more guests there for four weeks, less fear,
+  or new men for the gangs
+* [ ] `RandomGirlNames.txt` has names of men in it (Henry, Maxim), and the tables of the league show many names
 * [ ] The later stages: items of the workshop, with a raw material for masterpieces as the prize of the merchants; the arena
   as a business; gladiators who change their owner; the other buildings; the town and the rivals
 * [x] A unique girl whom you meet and do not hire stays in the game (`Meeting.h`, `MeetingTests.cpp`)
