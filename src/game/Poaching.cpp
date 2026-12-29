@@ -19,6 +19,7 @@
 #include <limits>
 #include <vector>
 #include "IGame.h"
+#include "League.h"
 #include "RivalGirls.h"
 #include "cRival.h"
 #include "cTariff.h"
@@ -152,9 +153,11 @@ int sale_attitude(const cRival& rival, const sGirl& girl) {
 
 int asking_price(const cRival& rival, sGirl& girl) {
     if (!g_Game || !why_no_price(rival, girl).empty()) return -1;
-    long long price = std::max(1, g_Game->tariff().slave_buy_price(girl));
+    // a fighter of the arena has a least price at the market (Transfers.h)
+    long long price = std::max({1, g_Game->tariff().slave_buy_price(girl), g_Game->league().transfers().least_worth(girl)});
     price = price * (friendly(rival) ? PRICE_FAVOURABLE : PRICE_NEUTRAL) / 100;
-    price = price * grade_percent(rival_girls::grade(girl)) / 100;
+    // a fighter of the arena costs as much as her league asks for, if that is more than what her grade does
+    price = price * std::max(grade_percent(rival_girls::grade(girl)), g_Game->league().transfers().league_percent(girl)) / 100;
     if (is_pride(rival, girl) && pride_costs_more(rival)) price = price * PRIDE_PERCENT / 100;
     return static_cast<int>(std::min<long long>(price, std::numeric_limits<int>::max()));
 }
@@ -165,11 +168,15 @@ int sale_price(const cRival& rival, sGirl& girl) {
 
 std::string price_text(const cRival& rival, sGirl& girl) {
     if (!g_Game || !why_no_price(rival, girl).empty()) return "";
-    std::string text = "the market price of " + std::to_string(std::max(1, g_Game->tariff().slave_buy_price(girl))) +
+    const int market = std::max(1, g_Game->tariff().slave_buy_price(girl)), least = g_Game->league().transfers().least_worth(girl);
+    std::string text = (least > market ? "the least price of a fighter of " : "the market price of ") + std::to_string(std::max(market, least)) +
                        " " + times(friendly(rival) ? PRICE_FAVOURABLE : PRICE_NEUTRAL);
     if (friendly(rival)) text += " (a friend's price)";
     const int grade = rival_girls::grade(girl);
-    if (grade_percent(grade) != 100) {
+    const int fighter = g_Game->league().transfers().league_percent(girl);
+    if (fighter > 100 && fighter >= grade_percent(grade)) {
+        text += " " + times(fighter) + " (" + league::name(g_Game->league().find(girl)->League) + " of the arena)";
+    } else if (grade_percent(grade) != 100) {
         text += " " + times(grade_percent(grade)) + " (grade " + establishment::grade_letter(grade) + ")";
     }
     const bool pride = is_pride(rival, girl);

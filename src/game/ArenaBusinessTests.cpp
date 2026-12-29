@@ -18,14 +18,12 @@
 
 #include "doctest.h"
 #include "HeadlessTestGame.h"
+#include "ScreenTestGame.h"
 #include <algorithm>
 #include <functional>
-#include <initializer_list>
 #include <memory>
-#include <set>
 #include <string>
 #include <utility>
-#include <SDL.h>
 #include <tinyxml2.h>
 #include "ArenaBusiness.h"
 #include "ArenaKit.h"
@@ -33,35 +31,30 @@
 #include "Factions.h"
 #include "Gladiators.h"
 #include "IGame.h"
-#include "InterfaceProcesses.h"
 #include "League.h"
 #include "Patrons.h"
 #include "cGold.h"
-#include "cNameList.h"
 #include "cRng.h"
 #include "buildings/cBuilding.h"
 #include "buildings/cBuildingManager.h"
 #include "buildings/src/arena/cArena.h"
 #include "character/sGirl.h"
-#include "interface/CGraphics.h"
-#include "interface/cTheme.h"
-#include "interface/cWindowManager.h"
 #include "jobs/cJobManager.h"
 #include "jobs/IGenericJob.h"
 #include "jobs/sGirlShiftData.h"
 #include "screens/cGirlSheet.h"
-#include "screens/cHud.h"
 #include "screens/cScreenBuildingSetup.h"
 #include "screens/cScreenLeague.h"
 #include "traits/ids.h"
-#include "widgets/cTextItem.h"
 
 extern cRng g_Dice;
-extern cNameList g_GirlNameList, g_BoysNameList, g_SurnameList;
 
 namespace {
     using arena::EClass;
     using gladiators::EStyle;
+    using test_game::sheet;
+    using test_game::sNames;
+    using sBusinessUi = test_game::sScreens;
 
     constexpr unsigned EVERYTHING = arena::STANDS | arena::INFIRMARY | arena::FENCE | arena::BOXES;
 
@@ -110,17 +103,6 @@ namespace {
         return std::any_of(news.begin(), news.end(), [&](const std::string& line) { return line.find(text) != std::string::npos; });
     }
 
-    /// What her sheet says about a line of the arena.
-    std::string sheet(sGirl& girl, const std::string& label) {
-        for (const auto& page : build_girl_sheet(girl).pages) {
-            for (const auto& section : page.sections) {
-                if (section.title != "Arena") continue;
-                for (const auto& row : section.rows) if (row.label == label) return row.value;
-            }
-        }
-        return "";
-    }
-
     bool valid(JOBS job, const sGirl& girl, bool night) { return g_Game->job_manager().get_job(job)->IsJobValid(girl, night).IsValid; }
 
     /// Changes what the league knows of a girl, by way of its save.
@@ -151,16 +133,6 @@ namespace {
         arena.OnEndShift(true);
         return shift.Earnings;
     }
-
-    struct sNames {
-        sNames() { LoadNames(); }
-        ~sNames() {
-            g_GirlNameList = girls;
-            g_BoysNameList = boys;
-            g_SurnameList = surnames;
-        }
-        const cNameList girls = g_GirlNameList, boys = g_BoysNameList, surnames = g_SurnameList;
-    };
 }
 
 TEST_CASE("Business: a new arena is a courtyard, and one of an older save a city arena") {
@@ -826,99 +798,6 @@ TEST_CASE("Business: the save keeps the stories") {
 // ---------------------------------------------------------------------------------------------------------------------
 //  The screens
 // ---------------------------------------------------------------------------------------------------------------------
-namespace {
-    struct sBusinessUi {
-        sBusinessUi(int width, int height) : width(width), height(height) {
-            g_Dice.seed(41);
-            SDL_setenv("SDL_VIDEODRIVER", "dummy", 1);
-            SDL_setenv("SDL_AUDIODRIVER", "dummy", 1);
-            if (!gfx.InitGraphics("test", width, height, false)) return;
-            auto theme = std::make_unique<cTheme>();
-            theme->load("Default");
-            gfx.SetTheme(*theme);
-            InitInterface(&gfx, std::move(theme));
-            window_manager().SetHud(std::make_shared<cHud>());
-            ok = true;
-        }
-        ~sBusinessUi() {
-            if (ok) ShutdownInterface();
-        }
-
-        void open(const std::shared_ptr<cGameWindow>& window, cBuilding& building) {
-            window->SetHasHud(true);
-            screen = window.get();
-            window_manager().SetActiveBuilding(&building);
-            if (known.insert(window->name()).second) window_manager().add_window(window);
-            window_manager().PopAll();
-            window_manager().push(window->name());
-            window_manager().UpdateCurrent();
-        }
-        cUIWidget* widget(const std::string& name) {
-            auto* w = screen->GetWidget(screen->get_id(name));
-            REQUIRE_MESSAGE(w, name);
-            return w;
-        }
-        std::string text(const std::string& name) { return dynamic_cast<cTextItem*>(widget(name))->GetText(); }
-        void click(const std::string& name) {
-            auto* w = widget(name);
-            const int x = w->GetXPos() + w->GetWidth() / 2, y = w->GetYPos() + w->GetHeight() / 2;
-            window_manager().UpdateMouseMovement(x, y);
-            window_manager().OnMouseClick(x, y, true);
-            window_manager().OnMouseClick(x, y, false);
-        }
-        void press(SDL_Keycode key) {
-            SDL_Keysym sym{SDL_GetScancodeFromKey(key), key, KMOD_NONE, 0};
-            window_manager().OnKeyEvent(sym, true);
-            window_manager().OnKeyEvent(sym, false);
-        }
-        void choose(int option) {
-            window_manager().UpdateCurrent();
-            for (int i = 0; i <= option; ++i) press(SDLK_DOWN);
-            press(SDLK_RETURN);
-            for (int i = 0; i < 2; ++i) window_manager().UpdateCurrent();
-        }
-        void read_message() {
-            press(SDLK_RETURN);
-            for (int i = 0; i < 2; ++i) window_manager().UpdateCurrent();
-        }
-        /// Every text fits its box and nothing is outside of the window.
-        void check_texts(std::initializer_list<const char*> names) {
-            for (const char* name : names) {
-                CAPTURE(name);
-                auto* w = widget(name);
-                CHECK(w->GetXPos() + w->GetWidth() <= width);
-                CHECK(w->GetYPos() + w->GetHeight() <= height);
-                if (auto* item = dynamic_cast<cTextItem*>(w)) {
-                    CAPTURE(item->GetText());
-                    CHECK(item->HeightTotal() <= item->GetHeight());
-                }
-            }
-        }
-        void save(const std::string& name) {
-            const char* folder = std::getenv("WM_UI_SHOTS");
-            window_manager().UpdateCurrent();
-            if (!folder) return;
-            SDL_Renderer* renderer = gfx.GetRenderer();
-            SDL_SetRenderDrawColor(renderer, 20, 17, 26, 255);
-            SDL_RenderClear(renderer);
-            window_manager().Draw();
-            SDL_Surface* shot = SDL_CreateRGBSurfaceWithFormat(0, width, height, 32, SDL_PIXELFORMAT_ARGB8888);
-            SDL_RenderReadPixels(renderer, nullptr, SDL_PIXELFORMAT_ARGB8888, shot->pixels, shot->pitch);
-            SDL_SaveBMP(shot, (std::string(folder) + "/" + name + "_" + std::to_string(width) + ".bmp").c_str());
-            SDL_FreeSurface(shot);
-        }
-
-        const sNames names_of_the_game;
-        test_game::sHeadlessGame game;
-        int width;
-        int height;
-        CGraphics gfx;
-        bool ok = false;
-        std::set<std::string> known;
-        cGameWindow* screen = nullptr;
-    };
-}
-
 TEST_CASE("Business: the setup of the arena buys its equipment and its class") {
     for (auto size : {std::make_pair(1920, 1080), std::make_pair(1024, 768)}) {
         sBusinessUi ui(size.first, size.second);

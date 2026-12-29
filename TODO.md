@@ -222,8 +222,10 @@ Open:
   merchants (`ArenaKit.h`, `ArenaKitTests.cpp`, `cScreenKit.cpp`)
 * [x] Stage 5, the arena as a business: classes, equipment, posters, an announcer, rivals, patrons, the end of a career and the
   hall of fame (`ArenaBusiness.h`, `ArenaBusinessTests.cpp`)
-* [ ] The later stages: gladiators who change their owner; the other buildings; the town and the rivals
-* [ ] Two rivals who make peace and become friends, together with the gladiators who change their owner
+* [x] Stage 6, gladiators who change their owner: wishes, contracts, the price of a slave by her league, rivals who lure, two
+  rivals who make peace (`Transfers.h`, `TransfersTests.cpp`, `cScreenLeague.cpp`)
+* [ ] The later stages: the other buildings; the town and the rivals
+* [ ] A wish for a horse of her own (Eowyn, Freya, Xena, Arwen), together with the breeding of horses
 * [ ] A veteran of the arena as a bodyguard of the player and as a trainer of the gangs: neither job exists yet
 * [x] A unique girl whom you meet and do not hire stays in the game (`Meeting.h`, `MeetingTests.cpp`)
 * [ ] Work out the chariot races and the breeding of horses in the same detail as the gladiators: stables, drivers and

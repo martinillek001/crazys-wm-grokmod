@@ -26,6 +26,7 @@
 #include "Fear.h"
 #include "RivalGirls.h"
 #include "IGame.h"
+#include "League.h"
 #include "Prison.h"
 #include "cGold.h"
 #include "cTariff.h"
@@ -247,7 +248,10 @@ int cRivalManager::court_asks(const cRival& rival, sGirl& girl) const
     // she named her price when he began
     if (rival.m_CourtGirl == girl.GetID()) return rival.m_CourtAsks;
     const poaching::sCourtEnd end = poaching::court_end(rival, girl);
-    return poaching::gold_for(end.Happiness, end.House, poaching::player_house_percent(), worth_of(girl),
+    // a fighter of the arena is worth more, and it counts whether she finds with the player what she wants (Transfers.h)
+    const auto& transfers = g_Game->league().transfers();
+    return poaching::gold_for(end.Happiness - transfers.court_points(girl), end.House, poaching::player_house_percent(),
+                              static_cast<int>(static_cast<long long>(std::max(worth_of(girl), transfers.least_worth(girl))) * transfers.league_percent(girl) / 100),
                               poaching::is_pride(rival, girl));
 }
 
@@ -309,6 +313,7 @@ std::string cRivalManager::court_text(const cRival& rival, sGirl& girl) const
                     ? " She is the pride of its house: it will leave her more to keep her, which is counted in."
                     : " She is the pride of its house.";
     }
+    text += g_Game->league().transfers().court_text(girl);
     text += " Its attitude falls by " + std::to_string(-lure_attitude(rival, girl)) + ".";
     if (const sGirl* other = courted(rival)) {
         text += " You court " + other->FullName() + " of this house now: one girl at a time.";
@@ -473,7 +478,8 @@ void cRivalManager::poach_week(cRival& rival)
     // it wants a girl who earns her room in its house (stage 5b), or it would let her go again
     for (sGirl* girl : player_girls([&](sGirl& g) {
         // a girl who works off her fine from the prison is not free to go
-        return !g.is_slave() && !prison::in_debt(g) && !audience::is_ward(g) && !family::is_wife(g) && g.happiness() < poaching::UNHAPPY_BELOW &&
+        // and a fighter of the arena with a contract stays until it ends
+        return !g.is_slave() && !g_Game->league().transfers().contracted(g) && !prison::in_debt(g) && !audience::is_ward(g) && !family::is_wife(g) && g.happiness() < poaching::UNHAPPY_BELOW &&
                std::find(wanted_by_others.begin(), wanted_by_others.end(), g.GetID()) == wanted_by_others.end() &&
                rival_girls::net_income(g, rival.m_Class) > 0;
     })) {

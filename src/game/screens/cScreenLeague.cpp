@@ -28,6 +28,10 @@
 #include "League.h"
 #include "ArenaBusiness.h"
 #include "Patrons.h"
+#include "Transfers.h"
+#include "cRival.h"
+#include "cScreenRivalGirls.h"
+#include "widgets/cButton.h"
 
 namespace {
     std::string capital(std::string text) {
@@ -68,6 +72,10 @@ namespace {
 void cScreenLeague::setup_callbacks() {
     const int buttons[] = {m_GoldBtn_id, m_SilverBtn_id, m_BronzeBtn_id, m_QualificationBtn_id, m_YearBtn_id, m_TournamentBtn_id, m_FameBtn_id};
     SetButtonCallback(m_RetireBtn_id, [this]() { retire(); });
+    SetButtonCallback(m_OfferBtn_id, [this]() { offer(); });
+    SetButtonCallback(m_ScoutBtn_id, [this]() { scout(); });
+    SetButtonCallback(m_ContractBtn_id, [this]() { contract(); });
+    SetButtonCallback(m_PeaceBtn_id, [this]() { make_peace(); });
     for (int tab = 0; tab < NUM_TABS; ++tab) SetButtonCallback(buttons[tab], [this, tab]() { show(tab); });
     SetListBoxSelectionCallback(m_OwnList_id, [this](int id) {
         const auto* fighter = g_Game->league().find(id);
@@ -132,6 +140,7 @@ void cScreenLeague::update_season() {
         ss << "\nThe fight of the last week: " << best.Winner << " beat " << best.Loser << " (strength " << best.WinnerStrength
            << " to " << best.LoserStrength << ").";
     }
+    ss << "\nA star in the tables marks a free woman who finds with you what she wants most.";
     EditTextItem(ss.str(), m_SeasonTxt_id);
 }
 
@@ -213,6 +222,111 @@ void cScreenLeague::retire() {
     });
 }
 
+void cScreenLeague::tell(const std::string& text, bool good) {
+    init(false);
+    push_message(text, good ? COLOR_POSITIVE : COLOR_WARNING);
+}
+
+void cScreenLeague::offer() {
+    auto& league = g_Game->league();
+    auto& transfers = league.transfers();
+    const auto* fighter = league.find(m_Woman);
+    if (!fighter) return;
+    const auto owner = league.owner(*fighter);
+    if (owner == league::EOwner::RIVAL) {
+        const auto* rival = g_Game->rivals().rival_named(league.owner_text(*fighter));
+        if (!rival || rival->m_Lot.empty()) return;
+        cScreenRivalGirls::show(rival->m_Lot);
+        push_window("Rival Girls");
+        return;
+    }
+    if (const auto why_not = transfers.why_not(*fighter); !why_not.empty()) {
+        push_message(why_not, COLOR_WARNING);
+        return;
+    }
+    const int id = m_Woman;
+    if (owner == league::EOwner::TOWN) {
+        const std::string gold = std::to_string(transfers.price(*fighter));
+        input_choice("Shall " + fighter->Name + " fight for you? Her owner asks " + gold + " gold. She keeps her place in the " +
+                     league::name(fighter->League) + ".", {"Buy her for " + gold + " gold", "Not now"}, [this, id](int choice) {
+            if (choice != 0) return;
+            const auto answer = g_Game->league().transfers().buy(id);
+            tell(answer.Text, answer.Yes);
+        });
+        return;
+    }
+    // what he can promise her, if he knows that it helps
+    std::vector<transfers::sPromise> promises;
+    std::vector<std::string> options;
+    for (const transfers::sPromise promise : {transfers::sPromise{}, {true, false}, {false, true}, {true, true}}) {
+        const auto helps = [&](bool given, int wish) {
+            return !given || (!transfers.fulfils(wish, *fighter) && (fighter->Terms.Wish == wish || (transfers.knows(*fighter) && fighter->Terms.Second == wish)));
+        };
+        if (!helps(promise.Half, transfers::HALF) || !helps(promise.OnlyFights, transfers::ONLY_FIGHTS)) continue;
+        promises.push_back(promise);
+        options.push_back(std::string(!promise.Half && !promise.OnlyFights ? "Only the gold" : promise.Half && promise.OnlyFights ? "Half of what she earns, and only fights"
+                                      : promise.Half ? "Half of what she earns" : "Your word that she only has to fight") + " (" + std::to_string(transfers.known_chance(*fighter, promise)) + " %)");
+    }
+    options.emplace_back("Not now");
+    input_choice("What do you offer " + fighter->Name + " for " + std::to_string(transfers::CONTRACT_WEEKS) + " weeks? She asks for " +
+                 std::to_string(transfers.signing(*fighter)) + " gold if she signs. If she says no she does not talk to you for " +
+                 std::to_string(transfers::REFUSED_WEEKS) + " weeks. The chance that she says yes is in brackets" +
+                 (transfers.knows(*fighter) ? "." : ", without what a scout could still find out."), options, [this, id, promises](int choice) {
+        if (choice < 0 || choice >= static_cast<int>(promises.size())) return;
+        const auto answer = g_Game->league().transfers().offer(id, promises[choice]);
+        tell(answer.Text, answer.Yes);
+    });
+}
+
+void cScreenLeague::scout() {
+    auto& league = g_Game->league();
+    const auto* fighter = league.find(m_Woman);
+    if (!fighter) return;
+    if (const auto why_not = league.transfers().why_not_scout(*fighter); !why_not.empty()) push_message(why_not, COLOR_WARNING);
+    else league.transfers().scout(m_Woman);
+    update_woman();
+}
+
+void cScreenLeague::contract() {
+    auto& transfers = g_Game->league().transfers();
+    const auto* fighter = g_Game->league().find(m_Woman);
+    if (!fighter) return;
+    const auto why_not = transfers.why_no_contract(*fighter);
+    std::vector<std::string> options;
+    if (why_not.empty()) options.push_back("A contract for " + std::to_string(transfers.again(*fighter)) + " gold");
+    options.emplace_back(transfers.Keeps ? "Do not let contracts go on by themselves" : "Let all contracts go on by themselves");
+    options.emplace_back("Leave it as it is");
+    input_choice((why_not.empty() ? "With a contract for " + std::to_string(transfers::CONTRACT_WEEKS) + " weeks no rival can lure " + fighter->Name + " away."
+                                  : why_not) +
+                 (transfers.Keeps ? " Your contracts go on by themselves, and you outbid a rival who wants a fighter of yours, as long as you have the gold."
+                                  : " Your contracts do not go on by themselves, and you do not outbid a rival."), options,
+                 [this, id = m_Woman, signs = why_not.empty()](int choice) {
+        auto& transfers = g_Game->league().transfers();
+        if (signs && choice == 0) {
+            if (transfers.sign(id)) tell(g_Game->league().find(id)->Name + " has signed.", true);
+        } else if (choice == (signs ? 1 : 0)) {
+            transfers.Keeps = !transfers.Keeps;
+            update_woman();
+        }
+    });
+}
+
+void cScreenLeague::make_peace() {
+    auto& transfers = g_Game->league().transfers();
+    const auto* fighter = g_Game->league().find(m_Woman);
+    if (!fighter) return;
+    if (const auto why_not = transfers.why_no_peace(*fighter); !why_not.empty()) {
+        push_message(why_not, COLOR_WARNING);
+        return;
+    }
+    const std::string other = g_Game->league().rival(*fighter)->Name;
+    input_choice("Shall " + fighter->Name + " and " + other + " make peace at a feast for " + std::to_string(transfers::PEACE) +
+                 " gold? The crowd pays no more for their fights after that. If " + other + " is free, she comes to you more easily.",
+                 {"A feast for the two", "Let them quarrel"}, [this, id = m_Woman](int choice) {
+        if (choice == 0) tell(g_Game->league().transfers().make_peace(id), true);
+    });
+}
+
 void cScreenLeague::update_table() {
     if (m_Tab == FAME) {
         update_fame();
@@ -264,7 +378,10 @@ void cScreenLeague::update_table() {
                 mk_num(place), mk_text(fighter->Name), mk_text(capital(style_name(*fighter))),
                 mk_num(static_cast<int>(std::lround(league.strength(*fighter)))), mk_text(won_lost(*fighter)),
                 mk_num(m_Tab == YEAR ? fighter->rating() : fighter->score()), mk_text(short_owner(*fighter))},
-                owner == league::EOwner::PLAYER ? COLOR_POSITIVE : COLOR_NEUTRAL);
+                owner == league::EOwner::PLAYER ? COLOR_POSITIVE
+                // she would like it with him
+                : owner == league::EOwner::FREE && fighter->Terms.RefusedWeek < 0 && league.transfers().fulfils(fighter->Terms.Wish, *fighter) ? COLOR_EMPHASIS
+                                                                                                                                : COLOR_NEUTRAL);
     }
     if (m_Tab == YEAR) {
         heading << "The Ranking of the Year";
@@ -303,6 +420,36 @@ void cScreenLeague::update_woman() {
         DisableWidget(m_RetireBtn_id, !why_not.empty());
         SetWidgetTooltip(m_RetireBtn_id, "The end of her career", why_not.empty() ? "One last fight for " + std::to_string(league.farewell(*own)) +
                          " gold and a place in the hall of fame. After that she never fights again." : why_not);
+    }
+    HideWidget(m_ContractBtn_id, !own);
+    HideWidget(m_PeaceBtn_id, !own);
+    HideWidget(m_OfferBtn_id, !fighter || own);
+    HideWidget(m_ScoutBtn_id, !fighter || own);
+    auto& transfers = league.transfers();
+    if (own) {
+        const auto why_not = transfers.why_no_contract(*fighter);
+        // while it goes on he can still change what happens at its end
+        const bool useless = own->is_slave();
+        DisableWidget(m_ContractBtn_id, useless);
+        SetWidgetTooltip(m_ContractBtn_id, "Contracts", !why_not.empty() ? why_not : "With a contract for " + std::to_string(transfers.again(*fighter)) +
+                         " gold no rival can lure her away for half a year.");
+        const auto no_peace = transfers.why_no_peace(*fighter);
+        DisableWidget(m_PeaceBtn_id, !no_peace.empty());
+        SetWidgetTooltip(m_PeaceBtn_id, "Peace between rivals", !no_peace.empty() ? no_peace : "A feast for " + std::to_string(transfers::PEACE) +
+                         " gold makes the two friends. The crowd pays no more for their fights after that.");
+    } else if (fighter) {
+        const auto owner = league.owner(*fighter);
+        const bool house = owner == league::EOwner::RIVAL;
+        GetButton(m_OfferBtn_id)->SetLabel(house ? "Go to her house" : owner == league::EOwner::TOWN ? "Buy her" : "Make an offer");
+        const auto why_not = transfers.why_not(*fighter);
+        DisableWidget(m_OfferBtn_id, !house && !why_not.empty());
+        SetWidgetTooltip(m_OfferBtn_id, "An offer", !why_not.empty() ? why_not : owner == league::EOwner::TOWN
+                         ? "Her owner asks " + std::to_string(transfers.price(*fighter)) + " gold. She keeps her place in the league."
+                         : "She signs for half a year, if she wants to. Look at what you can promise her.");
+        const auto no_scout = transfers.why_not_scout(*fighter);
+        DisableWidget(m_ScoutBtn_id, !no_scout.empty());
+        SetWidgetTooltip(m_ScoutBtn_id, "A scout", !no_scout.empty() ? no_scout : "For " + std::to_string(transfers::SCOUT) +
+                         " gold he finds out what else she wants and what she can not stand.");
     }
     if (!fighter) {
         EditTextItem("", m_WomanHeading_id);
@@ -348,6 +495,7 @@ void cScreenLeague::update_woman() {
             ss << "\nHer patron " << patrons::cPatrons::patron(fighter->Patron)->Name << " pays you " << pay << " gold a week.";
         }
     }
+    ss << transfers.text(*fighter);
     if (const std::string story = league.story(*fighter); !story.empty()) ss << "\n\n" << story;
     EditTextItem(league::cLeague::full_name(*fighter), m_WomanHeading_id);
     EditTextItem(ss.str(), m_WomanTxt_id);

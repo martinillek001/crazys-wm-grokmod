@@ -334,8 +334,10 @@ void ICharacter::SetName(std::string first, std::string middle, std::string last
         m_FullName.append(1, ' ');
         m_FullName.append(m_MiddleName);
     }
-    m_FullName.append(1, ' ');
-    m_FullName.append(m_Surname);
+    if(!m_Surname.empty()) {
+        m_FullName.append(1, ' ');
+        m_FullName.append(m_Surname);
+    }
 }
 
 void ICharacter::SetSurname(std::string surname)

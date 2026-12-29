@@ -24,6 +24,7 @@
 #include "character/cPlayer.h"
 #include "cGirlGangFight.h"
 #include "IGame.h"
+#include "League.h"
 #include "traits/ITraitsCollection.h"
 #include "Law.h"
 
@@ -147,6 +148,7 @@ void cGirlTorture::DoTorture()
         }
         return;
     }
+    g_Game->league().transfers().tortured(static_cast<int>(g_Game->get_weeks_played()));     // some fighters do not stand it
 
     m_Girl->m_Tort = true;
     if (m_DungeonGirl) m_DungeonGirl->m_EverTortured = true;
