@@ -1093,7 +1093,7 @@ TEST_CASE("girl details: the sheet of a fighter shows her strength, and the aren
         CHECK(ui.mela->m_Gladiator.NewStyle == gladiators::ICE);
         const auto& text = ui.page(SHEET_OVERVIEW).sections.at(ui.find("Style").first).text;
         CHECK(text.find("She learns to be an ice mage: 4 weeks more") != std::string::npos);
-        choose(1, 0);
+        choose(2, 0);       // after her style and her second style
         CHECK(ui.mela->m_Gladiator.Tactics == gladiators::CAREFUL);
         CHECK(ui.row("Strength").value == "38");
         ui.save(size.first == 1920 ? "arena_after_1080p" : "arena_after_4_3");

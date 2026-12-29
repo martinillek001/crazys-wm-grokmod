@@ -242,6 +242,10 @@ bool ArenaFight::CheckCanWork(cGirlShift& shift) const {
                           std::string(weeks > 1 ? " and the next." : "."));
         return false;    // not refusing
     }
+    if (gladiators::on_stage(girl)) {
+        shift.add_literal("${name} plays herself in the theatre this week, so she does not fight.");
+        return false;    // not refusing
+    }
     if (girl.health() < gladiators::TOO_HURT) {
         shift.add_literal("${name} is in no state to fight. The healer of the arena sent her home to recover.");
         return false;
@@ -251,13 +255,13 @@ bool ArenaFight::CheckCanWork(cGirlShift& shift) const {
 
 std::vector<sPractice> ArenaFight::shift_practice(cGirlShift& shift) const {
     if (!gladiators::fought(shift.girl())) return {};
-    const auto& style = gladiators::data(gladiators::style(shift.girl()));
+    const auto& style = gladiators::data(gladiators::style_today(shift.girl()));
     return {{style.Magic ? SKILL_MAGIC : SKILL_COMBAT, true}, {style.First}, {style.Second}, {STAT_CONSTITUTION}};
 }
 
 void ArenaFight::tell_fight(cGirlShift& shift, const gladiators::sStrength& strength, const gladiators::sResult& result,
                             const sArenaOpponent& opponent, const std::string& whose) const {
-    const auto hers = gladiators::style(shift.girl()), others = gladiators::EStyle(opponent.Style);
+    const auto hers = strength.Style, others = gladiators::EStyle(opponent.Style);
     auto& ss = shift.data().EventMessage;
     ss << "${name}, " << gladiators::with_article(hers) << " of strength " << std::lround(result.Hers)
        << " (" << strength.text() << "), met " << opponent.Name;
@@ -274,10 +278,7 @@ void ArenaFight::tell_fight(cGirlShift& shift, const gladiators::sStrength& stre
 void ArenaFight::tire(cGirlShift& shift) const {
     sGirl& girl = shift.girl();
     girl.tiredness(std::max(0, static_cast<int>((300 - shift.performance()) / 10)));    // as Stamina.cpp says
-    if (gladiators::practise_style(girl)) {
-        girl.AddMessage("${name} has learned a new style. She fights as " +
-                        gladiators::with_article(gladiators::style(girl)) + " now.", EImageBaseType::COMBAT, EVENT_GOODNEWS);
-    }
+    if (const auto learned = gladiators::practise(girl); !learned.empty()) girl.AddMessage(learned, EImageBaseType::COMBAT, EVENT_GOODNEWS);
 }
 
 namespace {
@@ -468,7 +469,7 @@ FightGirls::FightGirls() : ArenaFight(JOB_FIGHTARENAGIRLS, "ArenaFightGirls.xml"
 
 void FightGirls::JobProcessing(sGirl& girl, cGirlShift& shift) const {
     const league::Present present = [&shift](const sGirl& other) {
-        return other.m_Building == &shift.building() && shift.shift().works(other, JOB_FIGHTARENAGIRLS);
+        return other.m_Building == &shift.building() && !gladiators::on_stage(other) && shift.shift().works(other, JOB_FIGHTARENAGIRLS);
     };
     if (g_Game->league().cup_week()) tournament(girl, shift, present);
     else round_of_league(girl, shift, present);
@@ -635,9 +636,7 @@ void FightTraining::JobProcessing(sGirl& girl, cGirlShift& shift) const {
 
     // her first training writes down her experience, or the trait below would make her a veteran
     gladiators::train(girl);
-    if (gladiators::practise_style(girl)) {
-        ss << "She has learned a new style and fights as " << gladiators::with_article(gladiators::style(girl)) << " now.\n";
-    }
+    if (const auto learned = gladiators::practise(girl); !learned.empty()) ss << learned << "\n";
     if (girl.combat() >= GLADIATRIX_COMBAT) {
         cGirls::PossiblyGainNewTrait(girl, traits::GLADIATRIX, GLADIATRIX_STEP, "Her training has turned ${name} into a Gladiatrix.",
                                      EImageBaseType::COMBAT, EVENT_GOODNEWS);

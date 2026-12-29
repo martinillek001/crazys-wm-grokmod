@@ -245,6 +245,7 @@ namespace screens {
             int m_ResidenceInfo_id   = -1;
             int m_RoomAddCost_id     = -1;
             int m_RoomsHeading_id    = -1;
+            int m_ScholarshipBtn_id  = -1;
             int m_SexHint_id         = -1;
             int m_SexRestrictions_id = -1;
             int m_TownDoctorToggle_id = -1;

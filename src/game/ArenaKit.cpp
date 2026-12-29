@@ -234,7 +234,11 @@ int makers(JOBS craft) {
 // ---------------------------------------------------------------------------------------------------------------------
 int grade(const sGirl& girl, ESlot slot, EStyle style) {
     const auto& piece = girl.m_Gladiator.Kit.Pieces[slot == ARMOR ? 1 : 0];
-    if (piece.Grade <= 0 || piece.Magic != magic(style)) return NO_GRADE;
+    if (piece.Grade <= 0) return NO_GRADE;
+    // who has two styles has it made for both of them
+    const EStyle second = gladiators::second_style(girl);
+    const bool both = second != gladiators::NO_STYLE && (style == second || style == gladiators::style(girl));
+    if (piece.Magic != magic(style) && !(both && magic(second) != magic(gladiators::style(girl)))) return NO_GRADE;
     return gladiators::experience(girl) >= gladiators::MASTER_FROM ? piece.Grade : std::min<int>(piece.Grade, EXCELLENT);
 }
 
@@ -246,6 +250,11 @@ bool has(const sGirl& girl, EAccessory accessory) {
     const auto& hers = girl.m_Gladiator.Kit;
     return hers.Accessory == accessory && hers.Evenings > 0 && gladiators::experience(girl) >= ACCESSORY_FROM &&
            (accessory != GUARD || hers.AccessoryStyle == gladiators::style(girl));
+}
+
+bool guards(const sGirl& girl, EStyle style) {
+    const auto& hers = girl.m_Gladiator.Kit;
+    return hers.Accessory == GUARD && hers.AccessoryStyle == style && hers.Evenings > 0 && gladiators::experience(girl) >= ACCESSORY_FROM;
 }
 
 bool drinks(const sGirl& girl) {
@@ -558,7 +567,7 @@ void cArmory::week_end() {
             double repairs = 0;
             for (const ESlot slot : {WEAPON, ARMOR}) {
                 const auto& piece = hers.Pieces[slot];
-                if (piece.Grade < DECENT || piece.Magic != magic(style)) continue;
+                if (piece.Grade < DECENT || grade(girl, slot, style) == NO_GRADE) continue;
                 const JOBS craft = offer({slot, piece.Grade}, style).Craft;
                 repairs += GRADES[piece.Grade].Price * REPAIRS / 100.0 * (makers(craft) > 0 ? REPAIRS_WORKSHOP / 100.0 : 1.0);
             }

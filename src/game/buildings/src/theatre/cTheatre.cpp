@@ -17,6 +17,7 @@
 #include <algorithm>
 #include <cmath>
 #include <functional>
+#include <iterator>
 #include <set>
 #include <sstream>
 #include "IGame.h"
@@ -26,6 +27,9 @@
 #include "events.h"
 #include "Establishment.h"
 #include "Factions.h"
+#include "Gladiators.h"
+#include "HeroPlay.h"
+#include "League.h"
 #include "TownEvents.h"
 #include "CLog.h"
 #include "character/sGirl.h"
@@ -58,7 +62,7 @@ namespace {
     }
 
     std::string quoted(const sPlay& play) {
-        return "\"" + play.Title + "\" (" + play.info().Name + ")";
+        return "\"" + play.Title + "\" (" + play.kind() + ")";
     }
 }
 
@@ -132,8 +136,13 @@ bool sTheatre::may_choose(int index) const {
     return !needs_licence(m_Offers[index]) || licence_available();
 }
 
-bool sTheatre::choose_offer(int index) {
+bool sTheatre::choose_offer(int index, bool guest) {
     if (!may_choose(index)) return false;
+    const bool heroic = m_Offers[index].heroic();
+    if (heroic && !heroplay::girl_of(m_Offers[index])) {
+        if (!g_Game->gold().afford(heroplay::STORY_PRICE)) return false;
+        g_Game->gold().misc_debit(heroplay::STORY_PRICE);
+    }
     if (needs_licence(m_Offers[index]) && !m_Licensed) {
         m_Licensed = true;
         AddMessage("The city hall grants the theatre a licence for sex on the stage: " +
@@ -146,7 +155,13 @@ bool sTheatre::choose_offer(int index) {
     play.Rehearsed = 0;
     play.Costumes = 0;
     play.Weeks = 0;
+    play.Guest = heroic && guest;
     m_Next = std::move(play);
+    if (heroic) {
+        m_HeroicWeek = static_cast<int>(g_Game->get_weeks_played());
+        m_Offers.erase(m_Offers.begin() + index);
+        return true;
+    }
     m_Offers[index] = generate_play(m_Offers[index].Genre, g_Dice);
     return true;
 }
@@ -169,9 +184,38 @@ void sTheatre::premiere() {
     m_Current->Weeks = 0;
     m_Current->Spectators = m_Current->Revenue = 0;
     m_Current->TotalSpectators = m_Current->TotalRevenue = 0;
-    m_Offers = generate_offers(g_Dice);
+    // new plays on offer; the one about a champion stays
+    std::vector<sPlay> offers = generate_offers(g_Dice);
+    std::copy_if(m_Offers.begin(), m_Offers.end(), std::back_inserter(offers), [](const sPlay& play) { return play.heroic(); });
+    m_Offers = std::move(offers);
+    update_heroic_offer();
     AddMessage(quoted(*m_Current) + " opens this week, rehearsed to " + percent(m_Current->Rehearsed) + ".",
                EVENT_GOODNEWS);
+    call_guest();
+}
+
+void sTheatre::update_heroic_offer() {
+    const auto hero = heroplay::hero();
+    const int week = static_cast<int>(g_Game->get_weeks_played());
+    const bool wanted = hero && (m_HeroicWeek < 0 || week - m_HeroicWeek >= heroplay::EVERY);
+    const auto offer = std::find_if(m_Offers.begin(), m_Offers.end(), [](const sPlay& play) { return play.heroic(); });
+    if (offer != m_Offers.end()) {
+        if (wanted && offer->About == hero->Name && offer->AboutGirl == hero->Girl) return;
+        m_Offers.erase(offer);
+    }
+    if (!wanted) return;
+    m_Offers.push_back(heroplay::play(*hero, g_Dice));
+    AddMessage("The poets of the town write of " + hero->Name + ", who won the big tournament of the arena. Their play \"" + m_Offers.back().Title +
+               "\" is among those on offer, and your theatre can rehearse one like it once a year.", EVENT_GOODNEWS);
+}
+
+void sTheatre::call_guest() {
+    if (!m_Current || !m_Current->Guest || g_Game->league().cup_week()) return;
+    m_Current->Guest = false;
+    sGirl* girl = heroplay::girl_of(*m_Current);
+    if (!girl) return;
+    girl->m_Gladiator.StageWeek = static_cast<int>(g_Game->get_weeks_played());
+    AddMessage(girl->FullName() + " plays herself this week, so she does not fight in the arena.", EVENT_GOODNEWS);
 }
 
 std::vector<sGirl*> sTheatre::actresses() {
@@ -227,6 +271,8 @@ sShowResult sTheatre::estimate(const sPlay& play) {
     in.HeraldPerformance = herald;
     in.Seats = m_Seats;
     in.Costumes = double(play.Costumes) / std::max(1, play.Roles);
+    in.Attraction = play.heroic() ? heroplay::INTEREST : 0;
+    for (int role = 0; role < playing; ++role) if (heroplay::conjures(*cast[role].second)) in.LightPoints += heroplay::CONJURED;
     return evaluate_show(in);
 }
 
@@ -301,9 +347,9 @@ void sTheatre::OnBeginWeek() {
                        EVENT_WARNING);
         }
     }
-    if (static_cast<int>(m_Offers.size()) != NUM_GENRES) {
-        m_Offers = generate_offers(g_Dice);
-    }
+    if (m_Offers.size() < NUM_GENRES) m_Offers = generate_offers(g_Dice);
+    update_heroic_offer();
+    call_guest();
     m_HeraldPerformance = -1;
     m_LastWeek = sWeekReport{};
     // a question of last week that nobody answered is gone
@@ -461,6 +507,9 @@ void sTheatre::end_night() {
     in.Weeks = play.Weeks;
     in.Review = play.Review;
     in.Costumes = double(play.Costumes) / play.Roles;
+    sGirl* hero = heroplay::girl_of(play);
+    const bool guest = hero && gladiators::on_stage(*hero);
+    in.Attraction = (play.heroic() ? heroplay::INTEREST : 0) + (guest ? heroplay::GUEST : 0);
     const sShowResult show = evaluate_show(in);
 
     m_Finance.theatre_income(show.Revenue);
@@ -484,6 +533,7 @@ void sTheatre::end_night() {
     if (fullness >= 0.95) fame_change += FULL_HOUSE_FAME;
     else if (fullness < EMPTY_HOUSE) fame_change += EMPTY_HOUSE_FAME;
     if (premiere_week && fullness >= 0.9) fame_change += PREMIERE_FAME;
+    if (premiere_week && play.heroic()) fame_change += heroplay::THEATRE_FAME;
     if (fame_change > 0) m_Fame = static_cast<unsigned char>(std::min(100, m_Fame + fame_change));
     else if (fame_change < 0) change_fame(fame_change);
     for (std::size_t i = 0; i < performers.size(); ++i) {
@@ -500,6 +550,10 @@ void sTheatre::end_night() {
     ss.precision(0);
     ss << " The show had a strength of " << show.Strength << " against the " << play.info().Threshold
        << " its audience asks for.";
+    if (hero) {
+        hero->fame(guest ? heroplay::GUEST_FAME : 1);
+        ss << " The town talks of " << hero->FullName() << (guest ? ", who played herself." : ", and her fights draw more people.");
+    }
     if (licence > 0) ss << " The licence from the city hall cost " << licence << " gold.";
     if (show.Demand < show.Capacity * 0.5) ss << " The town is losing interest in it.";
     // censorship: the church minds nudity and sex on the stage
@@ -521,6 +575,8 @@ void sTheatre::end_night() {
     AddMessage(ss.str(), EVENT_SUMMARY);
 
     m_LastWeek.Premiere = premiere_week;
+    m_LastWeek.Heroic = play.heroic();
+    m_LastWeek.Guest = guest;
     m_LastWeek.Church = church;
     m_LastWeek.Cast = role_players;
     m_LastWeek.Lights = m_LightGirls;
@@ -1246,6 +1302,7 @@ void sTheatre::save_xml(tinyxml2::XMLElement& root) const {
     for (const auto& offer : m_Offers) offer.save(PushNewElement(offers, "Play"));
     m_Patrons.save(PushNewElement(stage, "Patrons"));
     if (m_Licensed) stage.SetAttribute("Licensed", true);
+    if (m_HeroicWeek >= 0) stage.SetAttribute("HeroicWeek", m_HeroicWeek);
     m_IncidentLog.save(PushNewElement(stage, "Incidents"));
 }
 
@@ -1258,10 +1315,12 @@ void sTheatre::load_xml(const tinyxml2::XMLElement& root) {
     m_Patrons.load(nullptr);
     m_IncidentLog.load(nullptr);
     m_Licensed = false;
+    m_HeroicWeek = -1;
     if (const auto* stage = root.FirstChildElement("Stage")) {
         m_Patrons.load(stage->FirstChildElement("Patrons"));
         m_IncidentLog.load(stage->FirstChildElement("Incidents"));
         m_Seats = std::max(START_SEATS, std::min(MAX_SEATS, stage->IntAttribute("Seats", START_SEATS)));
+        m_HeroicWeek = stage->IntAttribute("HeroicWeek", -1);
         if (const auto* el = stage->FirstChildElement("Current")) m_Current = sPlay::load(*el);
         if (const auto* el = stage->FirstChildElement("Next")) m_Next = sPlay::load(*el);
         if (const auto* offers = stage->FirstChildElement("Offers")) {
@@ -1272,5 +1331,5 @@ void sTheatre::load_xml(const tinyxml2::XMLElement& root) {
         m_Licensed = stage->BoolAttribute("Licensed", sex_play && !stage->FirstChildElement("Incidents"));
     }
     // a theatre that was a film studio (save format 10) has no plays yet
-    if (static_cast<int>(m_Offers.size()) != NUM_GENRES) m_Offers = generate_offers(g_Dice);
+    if (m_Offers.size() < NUM_GENRES) m_Offers = generate_offers(g_Dice);
 }

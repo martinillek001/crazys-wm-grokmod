@@ -24,6 +24,7 @@
 #include "traits/ids.h"
 #include "images/ids.h"
 #include "images/sImageSpec.h"
+#include "HeroPlay.h"
 #include "IGame.h"
 #include "CLog.h"
 #include "xml/util.h"
@@ -140,6 +141,12 @@ namespace {
     class LightingJob : public cTheatreJob {
     public:
         LightingJob() : cTheatreJob(JOB_LIGHTING, "Lighting.xml") {}
+
+        /// The mages of the arena know how to make light.
+        double GetPerformance(const sGirl& girl, bool estimate) const override {
+            const double performance = cTheatreJob::GetPerformance(girl, estimate);
+            return performance > 0 ? performance * heroplay::lights(girl) : performance;
+        }
 
         bool has_work(cGirlShift& shift, sTheatre& theatre) const override {
             return shift.is_night_shift() && theatre.playing() != nullptr;
@@ -260,6 +267,7 @@ namespace {
                 shift.data().EventImage = EImageBaseType::PROFILE;
                 return;
             }
+            if (heroplay::conjures(girl)) theatre.record_light(girl, heroplay::CONJURED);
             shift.add_text(std::string("show.") + play.info().Key, {{"play", play.Title}, {"part", part}});
             shift.add_literal(" ");
             add_performance_text(shift);

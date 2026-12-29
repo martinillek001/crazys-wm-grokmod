@@ -1,4 +1,52 @@
 # After Velvet Crown 1.5 alpha
+## The arena and the other buildings: the school and the theatre
+The second part of the seventh step of the new arena. Nothing of it needs a click every week.
+* **A second style.** A fighter with an experience of 60 can learn one more style in 13 weeks of fights or training. From then on
+  she takes the better of the two into each fight by herself. It is in the Arena dialog in her details. A Doctore in her arena
+  teaches the styles of the weapons. For a style of magic you need a school: a mage from the town asks 40 gold a week, and a
+  teacher of yours with 60 magic nothing. The fighter stays in the arena all the time, and the armory serves both of her styles.
+* **A scholarship.** The school pays 200 gold a week for a gifted young woman whom nobody knows yet. You choose one of three, 19
+  to 24 years old, and see what she wants. After 13 weeks she has 12 points of skills more, or 20 if a teacher has a free place.
+  Then she moves into your arena, free, with a contract for a year. She stays longer if she has what she wants.
+* **The magic course** trains mages for the ring as well, up to an experience of 15.
+* **A play about a champion.** Who wins the big tournament gets a play, and your theatre can rehearse one like it once a year. The
+  town is 25 percent more interested. A woman who is not yours wants 500 gold for her story. If she is yours, it costs nothing,
+  10 percent more people come to her fights while it is played, and she becomes more famous.
+* **She plays herself**, if you want, in the week of the premiere. Many more people come, but she does not fight in that week. If
+  it is the week of the big tournament, she fights and plays a week later.
+* **The mages know how to make light.** An ice mage or an illusionist from an experience of 20 is 25 percent better at the lights
+  of the theatre, and an illusionist who has a role also makes some of the light.
+* The cards of the arena, the school and the theatre in the town say what they had from each other.
+
+### Measured
+Gold a week, with the same city arena and four fighters unless it says something else:
+
+| A second style, a year, 100 games each | Skills 60 | Skills 80 |
+|---|---|---|
+| None | 2,019 | 2,966 |
+| Of the same kind (weapons and weapons) | 2,098 | 3,079 |
+| Of the other kind (weapons and magic) | 2,103 | 3,069 |
+
+| Who comes to three fighters, a year and a half | Gold a week | Games |
+|---|---|---|
+| Nobody | 2,093 | 110 |
+| A free woman of the bronze league, for 3,500 at once | 2,202 | 110 |
+| A scholarship, no teacher | 2,176 | 110 |
+| A teacher only | 2,088 | 150 |
+| A scholarship and a teacher | 2,104 | 150 |
+
+| The theatre with 60 seats, 16 weeks, 200 games each | Gold a week |
+|---|---|
+| A farce | 609 |
+| A play about somebody else's champion | 801 |
+| About your own champion | 854 |
+| She plays herself in the first week | 846 |
+
+* Two styles are worth about 100 gold a week for four women, of whichever kinds they are. They fight in the second one half of the time.
+* The scholarship pays for itself within the year and a half. What it earns beyond that, 83 gold a week without a teacher and 16
+  with one, is not much more than what chance does in these games (50 either way). It is the slow and cheap way to a fighter.
+* Whether she plays herself makes no difference in gold, because she misses a fight. She does it for her fame.
+
 ## The arena and the other buildings: the casino and the clinic
 The first part of the seventh step of the new arena. The league has fights and wounds every week, and now two of your buildings
 live on them, even in a week in which you win nothing and even if you own no arena. Nothing of it needs a click every week.

@@ -21,6 +21,7 @@
 #define WM_CSCHOOL_H
 
 #include "buildings/cBuilding.h"
+#include "Scholarship.h"
 
 class cGirlShift;
 
@@ -30,13 +31,23 @@ class cGirlShift;
  * confidence; the stage: agility and beauty; the crafts: constitution and strength). Work teaches a trade too, but more
  * slowly, and the attributes hardly at all. A student learns the whole week and does
  * not work. A teacher takes up to four students a shift and teaches them up to her own value; without a teacher the
- * school hires a tutor for a fee, who teaches up to 60. See school::lesson_gain for the gains.
+ * school hires a tutor for a fee, who teaches up to 60. See school::lesson_gain for the gains. What it does for the arena
+ * is in Scholarship.h, and in Gladiators.h for the mages.
  */
 struct sSchool : public cBuilding
 {
     sSchool();
 
     void auto_assign_job(sGirl& target, std::stringstream& message, bool is_night) override;
+    void OnEndWeek() override;
+    void save_xml(tinyxml2::XMLElement& root) const override;
+    void load_xml(const tinyxml2::XMLElement& root) override;
+
+    /// The girl who learns here for the player's arena (Scholarship.h).
+    scholarship::sGrant& grant() { return m_Grant; }
+
+private:
+    scholarship::sGrant m_Grant;
 };
 
 namespace school {

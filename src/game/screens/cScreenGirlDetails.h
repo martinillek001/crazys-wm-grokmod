@@ -51,6 +51,7 @@ public:
     /// Her style and her tactics in the arena.
     void choose_fight();
     void choose_style();
+    void choose_second_style();
     void choose_tactics();
 
     void release_from_dungeon();

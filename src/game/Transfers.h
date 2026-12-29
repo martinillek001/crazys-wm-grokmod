@@ -166,6 +166,9 @@ namespace transfers {
         sAnswer offer(int id, sPromise promise = {});
         /// The player buys the slave.
         sAnswer buy(int id);
+        /// A woman of the player's school moves into his arena, with a contract for `weeks` (Scholarship.h). Returns the name
+        /// of the arena, or nothing as long as none of them has a free room.
+        std::string graduate(const sArenaOpponent& woman, int age, int weeks);
         std::string why_not_scout(const league::sFighter& fighter) const;
         bool scout(int id);
 

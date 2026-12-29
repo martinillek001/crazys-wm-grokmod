@@ -177,6 +177,7 @@ void cBuildingSetupScreenBase::set_ids() {
     m_ResidenceInfo_id   = get_id("ResidenceInfo");
     m_RoomAddCost_id     = get_id("RoomAddCost");
     m_RoomsHeading_id    = get_id("RoomsHeading");
+    m_ScholarshipBtn_id  = get_id("ScholarshipButton");
     m_SexHint_id         = get_id("SexHint");
     m_SexRestrictions_id = get_id("SexRestrictions");
     m_TownDoctorToggle_id = get_id("TownDoctorToggle");

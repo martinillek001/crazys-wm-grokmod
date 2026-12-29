@@ -32,6 +32,18 @@ sSchool::sSchool() : cBuilding(BuildingType::SCHOOL, "Courtesan School")
     declare_interaction(TeachingInteractionId);
 }
 
+void sSchool::OnEndWeek() { scholarship::week(*this); }
+
+void sSchool::save_xml(tinyxml2::XMLElement& root) const {
+    cBuilding::save_xml(root);
+    m_Grant.save(root);
+}
+
+void sSchool::load_xml(const tinyxml2::XMLElement& root) {
+    cBuilding::load_xml(root);
+    m_Grant.load(root);
+}
+
 void sSchool::auto_assign_job(sGirl& target, std::stringstream& message, bool is_night)
 {
     message << "The Headmistress assigns " << target.FullName() << " to ";

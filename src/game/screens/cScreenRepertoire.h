@@ -42,6 +42,7 @@ private:
     /// The play whose cast is shown: the next one or the current one.
     theatre::sPlay* shown_play() const;
 
+    void choose_offer(int index, bool guest);
     void update_hall();
     void update_plays();
     void update_offers();

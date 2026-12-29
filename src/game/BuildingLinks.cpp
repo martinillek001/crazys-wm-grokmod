@@ -25,6 +25,8 @@
 #include "Audience.h"
 #include "Household.h"
 #include "Residence.h"
+#include "Scholarship.h"
+#include "HeroPlay.h"
 #include "IGame.h"
 #include "Kitchen.h"
 #include "Outfits.h"
@@ -133,8 +135,18 @@ namespace {
 
     std::string theatre(const cBuilding& building) {
         const auto* house = dynamic_cast<const sTheatre*>(&building);
-        if (!house || house->last_week().Nobility <= 0) return "";
-        const int tenths = house->last_week().Nobility;
+        if (!house) return "";
+        const auto& week = house->last_week();
+        std::string play;
+        if (const auto* current = house->current(); current && week.Heroic) {
+            play = "Its play about " + current->About + (week.Guest ? ", who played herself," : "") + " drew " +
+                   std::to_string(std::lround(100 * (heroplay::INTEREST + (week.Guest ? heroplay::GUEST : 0)))) + " % more of the town.";
+        }
+        if (week.Nobility <= 0) return play;
+        const int tenths = week.Nobility;
+        if (!play.empty()) {
+            return "Last week its play won you " + std::to_string(tenths / 10) + "." + std::to_string(tenths % 10) + " points of favour with the nobility. " + play;
+        }
         return "Last week its play won you " + std::to_string(tenths / 10) + "." + std::to_string(tenths % 10) +
                " points of favour with the nobility. A friendly nobility sends your brothels rich guests and patrons.";
     }
@@ -142,21 +154,33 @@ namespace {
     std::string arena(const cBuilding& building) {
         std::string wait = fighters_wait();
         if (const int gold = building.m_Given.Bettors) {
-            wait = "Guests with a bet in your casino paid it " + thousands(gold) + " gold more last week." + (wait.empty() ? "" : " " + wait);
+            wait = "Bettors of your casino paid it " + thousands(gold) + " gold more last week." + (wait.empty() ? "" : " " + wait);
         }
+        building.girls().visit([&](const sGirl& girl) {
+            if (girl.is_dead() || !heroplay::played(girl)) return;
+            wait = "The play about " + girl.FullName() + " draws " + std::to_string(std::lround(100 * heroplay::CROWD)) +
+                   " % more people to her fights." + (wait.empty() ? "" : " " + wait);
+        });
         const int guards = workers(building, JOB_CITYGUARD);
         if (guards == 0) return wait;
         const int points = std::min(factions::CITY_GUARD_MAX_POINTS, guards * factions::CITY_GUARD_POINTS);
         return count(guards, "girl", "girls") + " on patrol with the city guard: +" + count(points, "point", "points") +
-               " a week with the captain, and less suspicion." + (wait.empty() ? "" : " " + wait);
+               " a week with the captain" + (wait.empty() ? ", and less suspicion." : ". " + wait);     // the card has five lines
     }
 
     std::string school(const cBuilding& building) {
         int students = 0;
         for (JOBS course : {JOB_COURSE_SERVICE, JOB_COURSE_MEDICINE, JOB_COURSE_STAGE, JOB_COURSE_CRAFTS, JOB_COURSE_MAGIC}) students += workers(building, course);
-        if (students == 0) return "";
-        return count(students, "girl", "girls") + " in its courses. A trade takes about two months: a nurse for your clinic, "
-               "an actress, a waitress or a smith.";
+        std::string scholar;
+        if (const auto* grant = scholarship::of(building); grant && grant->active()) {
+            scholar = grant->Pupil.Name + " learns on your scholarship and fights in your arena in " + count(std::max(1, grant->WeeksLeft), "week", "weeks") + ".";
+        } else if (grant && grant->Fighters > 0) {
+            scholar = "Its scholarships have given your arena " + count(grant->Fighters, "fighter", "fighters") + ".";
+        }
+        if (students == 0) return scholar;
+        const std::string courses = count(students, "girl", "girls") + " in its courses. ";
+        if (!scholar.empty()) return courses + scholar;
+        return courses + "A trade takes about two months: a nurse for your clinic, an actress, a waitress or a smith.";
     }
 
     /// Who runs the household, and what it did last week.
@@ -203,13 +227,13 @@ const sOutline& outline(BuildingType type) {
                                "Brewers first. Farmers and shepherds feed your girls, a rancher breeds beasts for a marketer to sell.", 1300, 3200};
     static const sOutline arena{"Girls on patrol win over the city guard and calm the suspicion. Fights win you girls.",
                                 "Fighters with a combat or a magic of 60 or more, for one shift each. A wound costs two weeks.", 2200, 6400};
-    static const sOutline theatre{"The favour of the nobility: rich guests for your brothels, and patrons for your girls.",
+    static const sOutline theatre{"The favour of the nobility: rich guests for your brothels, and patrons for your girls. A play about a champion fills it.",
                                   "A director, four actresses, a girl each for the lights, the sets and the streets.", 200, 900};
     static const sOutline clinic{"It cares for the tired and the hurt in all your buildings, cures diseases and does surgery. Wounded fighters pay.",
                                  "A nurse and a doctor. The doctor can be one of the town, for 200 gold a week.", -200, 0};
     static const sOutline house{"New girls start here. Your household saves you taxes and time, and its feasts win over the nobility.",
                                 "New girls and a Mistress. A Head Girl for a big business, a Scribe, or hostesses and a cook for a feast every four weeks.", -500, -300};
-    static const sOutline school{"Girls with a trade for every building: nurses, actresses, waitresses and smiths, with better attributes too.",
+    static const sOutline school{"Girls with a trade for every building: nurses, actresses, waitresses and smiths. A scholarship makes a fighter for your arena.",
                                  "Students, and a teacher for every four of them.", -600, -300};
     static const sOutline workshop{"Costumes for the theatre, gowns for a townhouse or a salon, the kit of the arena. Who wears "
                                    "them earns 10 % more.",

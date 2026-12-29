@@ -102,7 +102,7 @@ void sArena::OnEndShift(bool is_night) {
     const double house = posters * arena::fame_factor() * bettors;
     double called = 0, posted = 0, bet = 0;     // what the announcer, the posters and the bets brought
     for (auto& fight : m_Fights) {
-        const double liked = arena::style_factor(crowd, gladiators::style(fight.Shift->girl()));
+        const double liked = arena::style_factor(crowd, gladiators::style_today(fight.Shift->girl()));
         fight.Style = std::min(1.0 + arena::STYLE_LIMIT, liked + announcer);
         fight.Gold *= arena::class_factor(m_Business.Class, fight.League) * house * (fight.Rivals ? arena::RIVALS_PAY : 1.0) * fight.Style;
     }
@@ -116,7 +116,7 @@ void sArena::OnEndShift(bool is_night) {
         const int paid = int(fight.Gold * part + 0.001);
         fight.Shift->Earnings = paid;
         lost += int(fight.Gold) - paid;
-        const double liked = arena::style_factor(crowd, gladiators::style(girl));
+        const double liked = arena::style_factor(crowd, gladiators::style_today(girl));
         called += paid * (fight.Style - liked) / fight.Style;
         posted += paid * (posters - 1) / posters;
         bet += paid * (bettors - 1) / bettors;

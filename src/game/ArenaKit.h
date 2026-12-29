@@ -98,6 +98,8 @@ namespace kit {
     bool wears_armor(const sGirl& girl);
     /// Whether she has this accessory and it helps her.
     bool has(const sGirl& girl, EAccessory accessory);
+    /// Whether the accessory of a style guards her while she fights in this one.
+    bool guards(const sGirl& girl, gladiators::EStyle style);
     /// Whether she fights with a draught this week.
     bool drinks(const sGirl& girl);
     /// "excellent sword (+6)", "Long Sword (+4)", "nothing"

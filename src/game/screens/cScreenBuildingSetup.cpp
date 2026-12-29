@@ -28,6 +28,7 @@
 #include "Household.h"
 #include "Audience.h"
 #include "Residence.h"
+#include "Scholarship.h"
 #include "buildings/cBuildingManager.h"
 #include <algorithm>
 #include <cmath>
@@ -93,6 +94,7 @@ void cScreenBuildingSetup::setup_callbacks()
         update_class_widgets();
     });
     SetButtonCallback(m_FighterBedsBtn_id, [this](){ choose_beds(); });
+    SetButtonCallback(m_ScholarshipBtn_id, [this](){ choose_scholar(); });
 
     // the workshop and the farm sell what they make by themselves
     SetCheckBoxCallback(m_AutoSellToggle_id, [this](bool on) {
@@ -280,6 +282,7 @@ void cScreenBuildingSetup::update_class_widgets()
     HideWidget(m_FeastGuestsBtn_id, !house);
     HideWidget(m_HighMarginToggle_id, building.type() != BuildingType::CASINO);
     HideWidget(m_FighterBedsBtn_id, building.type() != BuildingType::CLINIC);
+    HideWidget(m_ScholarshipBtn_id, building.type() != BuildingType::SCHOOL);
     update_residence_widgets();
     EditTextItem(house ? "Onboarding" : "Class", m_ClassHeading_id);
     EditTextItem(house ? "Feasts" : "Equipment", m_EquipmentHeading_id);
@@ -305,6 +308,10 @@ void cScreenBuildingSetup::update_class_widgets()
     }
     if (building.type() == BuildingType::CLINIC) {
         update_ward_widgets();
+        return;
+    }
+    if (building.type() == BuildingType::SCHOOL) {
+        update_school_widgets();
         return;
     }
     if (!brothel) {
@@ -405,6 +412,45 @@ void cScreenBuildingSetup::choose_beds()
         if (choice < patients::NOBODY || choice > patients::EVERYBODY) return;
         if (auto* ward = patients::of(active_building())) ward->Beds = choice;
         update_class_widgets();
+    });
+}
+
+void cScreenBuildingSetup::update_school_widgets()
+{
+    const cBuilding& building = active_building();
+    EditTextItem("A scholarship for the arena", m_ClassHeading_id);
+    EditTextItem("The mages of the arena", m_EquipmentHeading_id);
+    EditTextItem(scholarship::status(building), m_ClassInfo_id);
+    EditTextItem(scholarship::magic_text(building), m_EquipmentInfo_id);
+}
+
+void cScreenBuildingSetup::choose_scholar()
+{
+    auto& building = active_building();
+    const auto* grant = scholarship::of(building);
+    if (!grant) return;
+    if (grant->active()) {
+        input_choice(grant->Pupil.Name + " still learns for " + std::to_string(grant->WeeksLeft) + (grant->WeeksLeft == 1 ? " week." : " weeks.") +
+                     " If you end her scholarship, she leaves, and the " + std::to_string(grant->Paid) + " gold you have paid is lost.",
+                     {"Let her learn", "End her scholarship"}, [this](int choice) {
+            if (choice != 1) return;
+            scholarship::end(active_building());
+            init(false);
+        });
+        return;
+    }
+    if (const auto why_not = scholarship::why_not(building); !why_not.empty()) {
+        push_notice(why_not, COLOR_WARNING);
+        return;
+    }
+    std::vector<std::string> options;
+    for (const auto& woman : scholarship::candidates(building)) options.push_back(scholarship::woman_text(woman) + ", " + scholarship::wish_text(woman));
+    options.emplace_back("Nobody now");
+    input_choice("For whom do you pay " + std::to_string(scholarship::FEE) + " gold a week? She learns for " + std::to_string(scholarship::WEEKS) +
+                 " weeks, " + std::to_string(int(std::lround(scholarship::ALONE * scholarship::WEEKS))) + " points of skills alone or " +
+                 std::to_string(int(std::lround(scholarship::TAUGHT * scholarship::WEEKS))) + " with a teacher who has a free place. "
+                 "Then she moves into your arena, free, with a contract for a year. She stays longer if she has what she wants.", options, [this](int choice) {
+        if (scholarship::give(active_building(), choice)) init(false);
     });
 }
 

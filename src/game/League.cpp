@@ -176,7 +176,7 @@ const char* an_owner(std::uint64_t number) { return OWNERS[number % OWNERS.size(
 
 bool planned(const sGirl& girl) {
     return !girl.is_dead() && !girl.m_Gladiator.Retired && girl.m_Building && girl.m_Building->type() == BuildingType::ARENA &&
-           stamina::planned(girl, true) == JOB_FIGHTARENAGIRLS;
+           stamina::planned(girl, true) == JOB_FIGHTARENAGIRLS && !gladiators::on_stage(girl);
 }
 
 const char* name(int league) {
@@ -259,25 +259,26 @@ const std::map<int, sFighter>& cLeague::fighters() {
     return m_Fighters;
 }
 
-sArenaOpponent cLeague::as_opponent(const sFighter& fighter) const {
+sArenaOpponent cLeague::as_opponent(const sFighter& fighter, const sArenaOpponent* against) const {
     sArenaOpponent result;
     const auto person = who(fighter);
     result.Id = fighter.Id;
     result.Name = person.Girl ? person.Girl->FullName() : fighter.Name;
     result.Week = m_Week;
     if (person.Girl) {
-        auto hers = gladiators::strength(*person.Girl);
+        const auto style = against ? gladiators::style(*person.Girl, *against) : gladiators::style(*person.Girl);
+        auto hers = gladiators::strength(*person.Girl, style);
         if (person.Owner == EOwner::RIVAL) {
             hers.Tired = 0;         // the rival looks after her
             hers.Weapon = std::max<int>(hers.Weapon + hers.Armor, std::lround(fighter.Gear));
             hers.Armor = 0;
         }
-        result.Style = gladiators::style(*person.Girl);
+        result.Style = style;
         result.Skills = hers.Skills;
         result.Experience = hers.Experience;
         result.Gear = static_cast<int>(std::lround(hers.total() - hers.Skills * hers.used()));
         result.Free = person.Girl->is_free();
-        result.Guarded = kit::has(*person.Girl, kit::GUARD);
+        result.Guarded = kit::guards(*person.Girl, style);
         result.SecondBreath = kit::has(*person.Girl, kit::TALISMAN);
     } else {
         result.Style = fighter.Style;
@@ -419,6 +420,16 @@ void cLeague::add_candidate(const sGirl& girl) {
     fighter.Gear = chance_of(gladiators::lot(girl), m_NextId, 5) * 5;
     if (girl.is_slave()) fighter.Owner = an_owner(gladiators::lot(girl));
     add(std::move(fighter), QUALIFICATION);
+}
+
+sFighter& cLeague::add_scholar(const sArenaOpponent& woman) {
+    start();
+    sFighter fighter;
+    fighter.Name = woman.Name;
+    fighter.Style = woman.Style;
+    fighter.Skills = woman.Skills;
+    fighter.Experience = woman.Experience;
+    return add(std::move(fighter), QUALIFICATION);
 }
 
 void cLeague::leaves(int id) { m_Fighters.erase(id); }
@@ -606,8 +617,9 @@ sFighter* cLeague::opponent_of(sGirl& girl, const sFighter* her, const Present& 
         chosen = {};
         return nullptr;
     }
-    chosen = as_opponent(*other);
-    if (const auto person = who(*other); her && person.Owner == EOwner::PLAYER) person.Girl->m_Gladiator.Opponent = as_opponent(*her);
+    const auto hers = her ? as_opponent(*her) : sArenaOpponent{};
+    chosen = as_opponent(*other, her ? &hers : nullptr);
+    if (const auto person = who(*other); her && person.Owner == EOwner::PLAYER) person.Girl->m_Gladiator.Opponent = as_opponent(*her, &chosen);
     return other;
 }
 
@@ -764,12 +776,12 @@ std::optional<sBout> cLeague::fight(sGirl& girl, const Present& present) {
     sGirl* second = hers.Owner == EOwner::PLAYER ? this->girl(*other) : nullptr;
     sBout others;
     if (second) {
-        others.Opponent = as_opponent(her);
+        others.Opponent = as_opponent(her, &hers.Opponent);
         others.Owner = EOwner::PLAYER;
         others.League = her.League;
         others.Rivals = hers.Rivals || other->Rival == her.Id;
         hers.Rivals = others.Rivals;
-        others.Strength = gladiators::strength(*second, others.Opponent);
+        others.Strength = gladiators::strength(*second, gladiators::EStyle(hers.Opponent.Style), others.Opponent);
     }
     hers.Result = gladiators::fight(girl, hers.Opponent, false);
     const bool won = hers.Result.Won;
@@ -796,6 +808,7 @@ std::optional<sBout> cLeague::fight(sGirl& girl, const Present& present) {
         result.Others = gladiators::strength(others.Opponent);
         result.Chance = 1 - hers.Result.Chance;
         result.Again = hers.Result.Again;
+        second->m_Gladiator.FoughtStyle = result.Style = others.Strength.Style;
         gladiators::learn(*second, result.Won, lead);
         gladiators::suffer(*second, result);
         others.Standing = standing(*other);
@@ -962,7 +975,8 @@ void cLeague::play_cup(const Present& present) {
         std::vector<sFighter*> next;
         for (std::size_t i = 0; i + 1 < field.size(); i += 2) {
             auto &a = *field[i], &b = *field[i + 1];
-            const auto first = as_opponent(a), second = as_opponent(b);
+            const auto usual = as_opponent(b);
+            const auto first = as_opponent(a, &usual), second = as_opponent(b, &first);
             const int advantage = gladiators::advantage(first, second);
             const double hers = gladiators::strength(first) - tired[&a], others = gladiators::strength(second) - tired[&b];
             const double lead = hers + advantage - others;
@@ -999,6 +1013,7 @@ void cLeague::play_cup(const Present& present) {
                 run.Last.Hers = is_first ? hers + advantage : others - advantage;
                 run.Last.Others = is_first ? others : hers;
                 run.Last.Chance = is_first ? chance : 1 - chance;
+                girl.m_Gladiator.FoughtStyle = run.Last.Style = gladiators::EStyle((is_first ? first : second).Style);
                 gladiators::learn(girl, wins, run.Last.Others - run.Last.Hers);
                 static const char* rounds[] = {"In the first round", "In the quarterfinal", "In the semifinal", "In the final"};
                 const auto& other = is_first ? second : first;

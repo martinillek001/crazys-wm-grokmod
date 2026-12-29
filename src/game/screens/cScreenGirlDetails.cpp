@@ -397,6 +397,41 @@ void cScreenGirlDetails::choose_treatment()
                  });
 }
 
+namespace {
+    std::string capitalized(std::string text) {
+        if (!text.empty()) text[0] = (char)std::toupper((unsigned char)text[0]);
+        return text;
+    }
+
+    /// "Ice mage, strength 48 (now), strong against swordswoman, weak against fire mage"
+    std::string style_text(const sGirl& girl, gladiators::EStyle style, const char* note)
+    {
+        std::string text = capitalized(gladiators::data(style).Name) + ", strength " +
+                           std::to_string(std::lround(gladiators::strength(girl, style).total())) + note;
+        for (const int points : {8, -8}) {
+            std::string others;
+            for (int j = 0; j < gladiators::NUM_STYLES; ++j) {
+                if (gladiators::advantage(style, gladiators::EStyle(j)) != points) continue;
+                others += (others.empty() ? "" : " and ") + std::string(gladiators::data(gladiators::EStyle(j)).Name);
+            }
+            if (!others.empty()) text += (points > 0 ? ", strong against " : ", weak against ") + others;
+        }
+        return text;
+    }
+
+    std::string second_style_text(const sGirl& girl)
+    {
+        const auto& her = girl.m_Gladiator;
+        if (const auto second = gladiators::second_style(girl); second != gladiators::NO_STYLE) return gladiators::data(second).Name;
+        if (her.Second < 0 || her.SecondWeeks <= 0) {
+            return "none" + std::string(gladiators::experience(girl) < gladiators::SECOND_FROM
+                                        ? ", from an experience of " + std::to_string(gladiators::SECOND_FROM) : "");
+        }
+        return "learns to be " + gladiators::with_article(gladiators::EStyle(her.Second)) + ", " + std::to_string(her.SecondWeeks) +
+               (her.SecondWeeks == 1 ? " week left" : " weeks left");
+    }
+}
+
 void cScreenGirlDetails::choose_fight()
 {
     if (!m_SelectedGirl) return;
@@ -405,10 +440,12 @@ void cScreenGirlDetails::choose_fight()
             ? ", and learns to be " + gladiators::with_article(gladiators::EStyle(girl.m_Gladiator.NewStyle)) : std::string();
     input_choice("How should " + girl.FullName() + " fight?",
                  {"Her style: " + std::string(gladiators::data(gladiators::style(girl)).Name) + learns,
+                  "Her second style: " + second_style_text(girl),
                   "Her tactics: " + std::string(gladiators::tactics_text(girl.m_Gladiator.Tactics)),
                   "Leave it so"}, [this](int choice) {
                      if (choice == 0) choose_style();
-                     if (choice == 1) choose_tactics();
+                     if (choice == 1) choose_second_style();
+                     if (choice == 2) choose_tactics();
                  });
 }
 
@@ -420,19 +457,7 @@ void cScreenGirlDetails::choose_style()
     std::vector<std::string> options;
     for (int i = 0; i < gladiators::NUM_STYLES; ++i) {
         const auto style = gladiators::EStyle(i);
-        std::string text = gladiators::data(style).Name;
-        text[0] = (char)std::toupper((unsigned char)text[0]);
-        text += ", strength " + std::to_string(std::lround(gladiators::strength(*girl, style).total()));
-        if (style == hers) text += " (now)";
-        for (const int points : {8, -8}) {
-            std::string others;
-            for (int j = 0; j < gladiators::NUM_STYLES; ++j) {
-                if (gladiators::advantage(style, gladiators::EStyle(j)) != points) continue;
-                others += (others.empty() ? "" : " and ") + std::string(gladiators::data(gladiators::EStyle(j)).Name);
-            }
-            if (!others.empty()) text += (points > 0 ? ", strong against " : ", weak against ") + others;
-        }
-        options.push_back(text);
+        options.push_back(style_text(*girl, style, style == hers ? " (now)" : style == gladiators::second_style(*girl) ? " (her second)" : ""));
     }
     const bool learns = gladiators::experience(*girl) > 0;
     input_choice("In which style should " + girl->FullName() + " fight?" +
@@ -441,6 +466,48 @@ void cScreenGirlDetails::choose_style()
                  std::move(options), [this, girl](int choice) {
                      if (choice < 0 || choice >= gladiators::NUM_STYLES) return;
                      gladiators::choose_style(*girl, gladiators::EStyle(choice));
+                     m_Refresh = true;
+                 });
+}
+
+void cScreenGirlDetails::choose_second_style()
+{
+    if (!m_SelectedGirl) return;
+    auto girl = m_SelectedGirl;
+    if (gladiators::experience(*girl) < gladiators::SECOND_FROM) {
+        push_notice(gladiators::why_not_second(*girl, gladiators::NO_STYLE), COLOR_WARNING);
+        return;
+    }
+    std::vector<gladiators::EStyle> styles;
+    std::vector<std::string> options, missing;
+    for (int i = 0; i < gladiators::NUM_STYLES; ++i) {
+        const auto style = gladiators::EStyle(i);
+        if (style == gladiators::style(*girl)) continue;
+        const std::string why = gladiators::why_not_second(*girl, style);
+        if (!why.empty()) {
+            if (std::find(missing.begin(), missing.end(), why) == missing.end()) missing.push_back(why);
+            continue;
+        }
+        styles.push_back(style);
+        options.push_back(style_text(*girl, style, style == girl->m_Gladiator.Second ? " (her second)" : ""));
+    }
+    std::string text;
+    for (const auto& why : missing) text += " " + why;
+    if (const auto second = gladiators::second_style(*girl); second != gladiators::NO_STYLE) {
+        text += " She can have two styles, so she forgets how to fight as " + gladiators::with_article(second) + ".";
+    }
+    if (styles.empty()) {
+        push_notice("Nobody can teach " + girl->FullName() + " a second style." + text, COLOR_WARNING);
+        return;
+    }
+    options.emplace_back("Leave it so");
+    input_choice("Which second style should " + girl->FullName() + " learn? It takes " + std::to_string(gladiators::SECOND_WEEKS) +
+                 " weeks of fights or training. Then she takes the better of the two into each fight. A mage from the town costs " +
+                 std::to_string(gladiators::MAGIC_FEE) + " gold a week, a teacher of your school with " +
+                 std::to_string(gladiators::MAGIC_TEACHER) + " magic nothing." + text,
+                 std::move(options), [this, girl, styles](int choice) {
+                     if (choice < 0 || choice >= (int)styles.size()) return;
+                     gladiators::choose_second(*girl, styles[choice]);
                      m_Refresh = true;
                  });
 }
