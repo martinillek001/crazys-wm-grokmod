@@ -37,7 +37,7 @@ Gold a week over a year, 80 games each. The casino has eight girls, the clinic a
   is worth her place only if the first one is weak.
 * The book loses gold in one week of a hundred. Of the bets of the nobles they won 15 percent, as their odds say, and the casino
   kept about 320 gold of each.
-* The clinic costs 217 gold a week without the strangers, 3 with those of the two best leagues, and earns 83 with all of them.
+* The clinic (40 games) costs 217 gold a week without the strangers, 3 with those of the two best leagues, and earns 83 with all of them.
 
 ### Repaired
 * The card of the arena in the town said that weak fighters may die. Nobody has died there since the second step.
