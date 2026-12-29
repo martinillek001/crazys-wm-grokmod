@@ -18,7 +18,9 @@
 */
 
 #include <algorithm>
+#include <fstream>
 #include <memory>
+#include <set>
 #include <string>
 #include <utility>
 #include <vector>
@@ -1120,5 +1122,38 @@ TEST_CASE("level, fame and constitution are balanced against looks and skill") {
         CHECK(cGirls::customers_per_shift(100, 100, 100, 20) == 4);
         CHECK(cGirls::customers_per_shift(50, 50, 0, 100) == 4);
         CHECK(cGirls::customers_per_shift(0, 0, 0, 0) == 2);
+    }
+}
+
+TEST_CASE("the list of girls' names has no names of men") {
+    std::ifstream in("Resources/Data/RandomGirlNames.txt");
+    REQUIRE(in.good());
+    std::string line;
+    std::getline(in, line);
+    const int announced = std::stoi(line);
+    std::set<std::string> names;
+    int count = 0;
+    while (std::getline(in, line)) {
+        while (!line.empty() && (line.back() == '\r' || line.back() == ' ')) line.pop_back();
+        if (line.empty()) continue;
+        ++count;
+        names.insert(line);
+    }
+    CHECK(count == announced);
+    CHECK(names.size() == static_cast<std::size_t>(count));
+    for (const char* man : {"Adam", "Albert", "Andrew", "Anthony", "Antonio", "Arthur", "Brian", "Carl", "Carlos", "Charles",
+                            "Christopher", "Daniel", "David", "Dennis", "Donald", "Edward", "Eric", "Eugene", "Francis", "Frank",
+                            "Gabriel", "Gary", "George", "Gerald", "Gregory", "Harold", "Henry", "Jack", "James", "Jan", "Jason",
+                            "Jeffrey", "Jeremy", "Jesus", "Joe", "John", "Jose", "Joseph", "Joshua", "Juan", "Justin", "Kamil",
+                            "Karel", "Keith", "Kenneth", "Kevin", "Larry", "Lawrence", "Louis", "Mario", "Mark", "Martin",
+                            "Matthew", "Maxim", "Michael", "Michal", "Norman", "Oscar", "Patrick", "Paul", "Peter", "Raymond",
+                            "Richard", "Robert", "Ronald", "Russell", "Ryan", "Samuel", "Scott", "Sean", "Stephen", "Steven",
+                            "Thomas", "Timothy", "Victor", "Walter", "William"}) {
+        CAPTURE(man);
+        CHECK(names.count(man) == 0);
+    }
+    for (const char* woman : {"Anna", "Catherine", "Elizabeth", "Maria", "Robin", "Sydney"}) {
+        CAPTURE(woman);
+        CHECK(names.count(woman) == 1);
     }
 }

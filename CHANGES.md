@@ -27,6 +27,10 @@ sign nobody up.
 * Your daughters may fight in the league, but never against beasts.
 * **Old games**: the league begins with the next week, and your fighters start in the qualification.
 
+### Repairs on the way
+* A girl could be called Henry, Maxim or John: the list of girls' names had 360 names of men in it. They are gone, and 8,145
+  names are left. Names for both, such as Robin or Sydney, stay. Girls you have already met keep their names.
+
 ### Measured
 Gold a girl earns the arena in a week, after all costs; 4 girls with a decent weapon and armor, games of two years in which nobody
 left the player. "Now" is with the four rivals and their girls in the league:

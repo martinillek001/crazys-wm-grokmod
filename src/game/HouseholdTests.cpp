@@ -22,6 +22,7 @@
 #include "HeadlessTestGame.h"
 #include "cGirls.h"
 #include "cGold.h"
+#include "cObjectiveManager.hpp"
 #include "cRng.h"
 #include "Household.h"
 #include "HouseSize.h"
@@ -173,6 +174,8 @@ TEST_CASE("household: who arrives while the week runs moves in when it is over, 
     int brought = 0;
     for (int week = 0; week < 80 && brought < 3; ++week) {
         recruiter->set_stat(STAT_OBEDIENCE, 100);
+        // only the recruiter may bring girls here, not an objective that is met by chance
+        if (auto* objective = g_Game->get_objective(); objective && objective->m_Reward == REWARD_GIRLS) objective->m_Reward = REWARD_GOLD;
         rested_week();
         const auto& events = recruiter->GetEvents();
         const int before = brought;
