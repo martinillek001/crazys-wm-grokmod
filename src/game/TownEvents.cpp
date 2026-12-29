@@ -20,6 +20,7 @@
 #include <cstring>
 #include <string>
 #include <tinyxml2.h>
+#include "ArenaEvents.h"
 #include "Audience.h"
 #include "IGame.h"
 #include "Establishment.h"
@@ -40,7 +41,7 @@ namespace factions {
 
 namespace {
     constexpr const char* KEYS[TOWN_EVENT_COUNT] = {
-            "captain", "street", "bridge", "taxes", "ball", "guest", "preacher", "priest", "works"
+            "captain", "street", "bridge", "taxes", "ball", "guest", "preacher", "priest", "works", "sermon", "duel"
     };
 
     int current_week() { return g_Game ? (int)g_Game->get_weeks_played() : 0; }
@@ -162,6 +163,10 @@ bool cTownEvents::fits(ETownEvent event) const {
         case ETownEvent::WORKS:
             return tier(EFaction::CITY_HALL) >= ETier::NEUTRAL && tax_free_weeks() == 0 &&
                    g_Game->moneylender().average_profit() >= house_size::WORKS_MIN_PROFIT;
+        case ETownEvent::SERMON:
+            return tier(EFaction::CHURCH) <= ETier::NEUTRAL && arena_events::arena();
+        case ETownEvent::DUEL:
+            return tier(EFaction::NOBILITY) >= ETier::NEUTRAL && arena_events::duel_possible();
         case ETownEvent::NONE:
             break;
     }
@@ -179,6 +184,8 @@ std::vector<ETownEvent> cTownEvents::fitting() const {
 
 bool cTownEvents::prepare(ETownEvent event) {
     if (!fits(event)) return false;
+    m_Other = event == ETownEvent::DUEL ? arena_events::find_opponent() : 0;
+    if (event == ETownEvent::DUEL && !m_Other) return false;
     m_Pending = event;
     m_Gold = 0;
     m_Chance = 0;
@@ -208,6 +215,10 @@ bool cTownEvents::prepare(ETownEvent event) {
         case ETownEvent::PREACHER:
             m_Brothel = index_of(busiest_brothel());
             break;
+        case ETownEvent::SERMON:
+            m_Brothel = index_of(arena_events::arena());
+            m_Gold = std::max(arena_events::GIFT, round_gold((long)arena_events::arena()->m_Finance.total_income() * arena_events::GIFT_PERCENT / 100));
+            break;
         case ETownEvent::BALL: {
             girl = belle();
             if (!girl->has_item(BALL_GOWN) && !girl->has_item(ROYAL_GOWN)) {
@@ -223,6 +234,7 @@ bool cTownEvents::prepare(ETownEvent event) {
             m_Gold = (int)house_size::works_price();
             break;
         case ETownEvent::BRIDGE:
+        case ETownEvent::DUEL:
         case ETownEvent::NONE:
             break;
     }
@@ -243,6 +255,8 @@ const char* cTownEvents::script_event() const {
         case ETownEvent::PREACHER: return events::TOWN_PREACHER;
         case ETownEvent::BALL:     return events::GIRL_TOWN_BALL;
         case ETownEvent::PRIEST:   return events::GIRL_TOWN_PRIEST;
+        case ETownEvent::SERMON:   return events::TOWN_SERMON;
+        case ETownEvent::DUEL:     return events::TOWN_DUEL;
         case ETownEvent::NONE:     break;
     }
     return "";
@@ -350,13 +364,17 @@ sGirl* cTownEvents::girl() const {
 void cTownEvents::keep_away(int percent, std::string reason) {
     if (!brothel()) return;
     m_AwayBrothel = m_Brothel;
-    m_AwayPercent = std::max(0, std::min(100, percent));
+    m_AwayPercent = std::max(-100, std::min(100, percent));
     m_AwayReason = std::move(reason);
 }
 
 int cTownEvents::kept_away(const cBuilding& brothel) const {
     if (m_AwayPercent <= 0 || building_at(m_AwayBrothel) != &brothel) return 0;
     return m_AwayPercent;
+}
+
+int cTownEvents::crowd_percent(const cBuilding& arena) const {
+    return building_at(m_AwayBrothel) == &arena ? -m_AwayPercent : 0;
 }
 
 void cTownEvents::free_of_profit_tax(int weeks) {
@@ -402,7 +420,7 @@ void cTownEvents::load(const tinyxml2::XMLElement* el) {
     el->QueryIntAttribute("LastWeek", &m_LastWeek);
     el->QueryIntAttribute("AwayBrothel", &m_AwayBrothel);
     el->QueryIntAttribute("AwayPercent", &m_AwayPercent);
-    m_AwayPercent = std::max(0, std::min(100, m_AwayPercent));
+    m_AwayPercent = std::max(-100, std::min(100, m_AwayPercent));
     if (const char* reason = el->Attribute("AwayReason")) m_AwayReason = reason;
 }
 
