@@ -1,11 +1,10 @@
 <!DOCTYPE Job SYSTEM "job.dtd">
 <Job ShortName="FiBs" Title="Gladiatrix">
     <Description>
-        She will fight against beasts you own, by her style with weapons or with magic. She does
-        not die there, but a wound keeps her out for two weeks, and some of the beasts do die. She
-        learns half as much as from a fight against another girl. The crowd pays 40 percent more
-        than for a fight between girls, in full for the best four fights of a night, half for the next four and a
-        quarter for the rest.
+        She will fight against beasts you own, by her style with weapons or with magic. It does not
+        count for the league and the crowd pays little for it, but a girl can see there how she fights:
+        she learns half as much as from a fight against another girl. She does not die there, but a
+        wound keeps her out for two weeks, and some of the beasts do die.
     </Description>
 
     <Config Shift="night-only" DefaultImage="Combat" FightingJob="1" BaseWages="100">

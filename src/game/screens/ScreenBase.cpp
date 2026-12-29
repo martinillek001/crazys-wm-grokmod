@@ -458,6 +458,30 @@ void cItemmanagementScreenBase::set_ids() {
     setup_callbacks();
 }
 
+cLeagueScreenBase::cLeagueScreenBase() : cGameWindow("league_screen.xml") { };
+
+void cLeagueScreenBase::set_ids() {
+    m_BackBtn_id         = get_id("BackButton");
+    m_BronzeBtn_id       = get_id("BronzeButton");
+    m_CupList_id         = get_id("CupList");
+    m_GoldBtn_id         = get_id("GoldButton");
+    m_LeagueName_id      = get_id("LeagueName");
+    m_OwnHeading_id      = get_id("OwnHeading");
+    m_OwnList_id         = get_id("OwnList");
+    m_QualificationBtn_id = get_id("QualificationButton");
+    m_SeasonTxt_id       = get_id("SeasonTxt");
+    m_SilverBtn_id       = get_id("SilverButton");
+    m_TableHeading_id    = get_id("TableHeading");
+    m_TableList_id       = get_id("TableList");
+    m_TableTxt_id        = get_id("TableTxt");
+    m_TournamentBtn_id   = get_id("TournamentButton");
+    m_WomanHeading_id    = get_id("WomanHeading");
+    m_WomanTxt_id        = get_id("WomanTxt");
+    m_YearBtn_id         = get_id("YearButton");
+
+    setup_callbacks();
+}
+
 cMainMenuBase::cMainMenuBase() : cInterfaceWindowXML("main_menu.xml") { };
 
 void cMainMenuBase::set_ids() {

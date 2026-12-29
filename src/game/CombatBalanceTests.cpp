@@ -201,7 +201,7 @@ TEST_CASE("Combat: the toughness of a gang counts for all its members") {
     CHECK(health(100) > 1.2 * health(20));
 }
 
-TEST_CASE("Arena: a daughter who loses to a beast is taken out of the ring") {
+TEST_CASE("Arena: a daughter never meets a beast in the ring") {
     test_game::sHeadlessGame game;
     g_Dice.seed(9);
     auto& arena = g_Game->buildings().AddBuilding(BrothelCreationData{20, "x", BuildingType::ARENA});
@@ -237,7 +237,8 @@ TEST_CASE("Arena: a daughter who loses to a beast is taken out of the ring") {
     }
     CHECK(punished[0] > 0);
     CHECK(punished[1] == 0);
-    CHECK(rescued[1] > 0);
+    CHECK(rescued[1] == 0);
+    for (int i = 1; i < 6; i += 2) CHECK(girls[i]->m_Gladiator.Wins + girls[i]->m_Gladiator.Losses == 0);
 }
 
 TEST_CASE("Catacombs: a daughter has no fun with what she caught") {

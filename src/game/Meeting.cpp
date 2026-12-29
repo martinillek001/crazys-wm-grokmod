@@ -19,6 +19,8 @@
 #include "CLog.h"
 #include "IGame.h"
 #include "cGirls.h"
+#include "events.h"
+#include "League.h"
 #include "scripting.h"
 #include "xml/util.h"
 #include "character/sGirl.h"
@@ -49,8 +51,12 @@ void run(const std::shared_ptr<sGirl>& girl, const std::string& event) {
     g_Game->girl_pool().GiveGirl(girl);
     auto script = girl->TriggerEvent(event);
     if (!script) return;
-    script->SetDoneCallback([stranger](const scripting::sScriptValue&) {
-        if (g_Game && g_Game->girl_pool().TakeGirl(&stranger.girl())) stranger.goes_away();
+    const bool tryouts = event == events::GIRL_MEET_ARENA;
+    script->SetDoneCallback([stranger, tryouts](const scripting::sScriptValue&) {
+        if (!g_Game || !g_Game->girl_pool().TakeGirl(&stranger.girl())) return;
+        stranger.goes_away();
+        // she wanted to fight, so she tries it on her own
+        if (tryouts) g_Game->league().add_candidate(stranger.girl());
     });
 }
 

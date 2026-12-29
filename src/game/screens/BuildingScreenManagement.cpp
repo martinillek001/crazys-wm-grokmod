@@ -627,6 +627,12 @@ cScreenArenaManagement::cScreenArenaManagement() :
     add_job_filter(JOBFILTER_ARENA);
 }
 
+void cScreenArenaManagement::set_ids()
+{
+    IBuildingScreenManagement::set_ids();
+    SetButtonHotKey(get_id("LeagueButton"), SDLK_l);
+}
+
 // --------------------------------------------------------------------
 //                  Farm
 // --------------------------------------------------------------------

@@ -30,6 +30,7 @@
 #include "buildings/cBuildingManager.h"
 #include "jobs/cJobManager.h"
 #include "jobs/sGirlShiftData.h"
+#include "character/predicates.h"
 #include "character/sGirl.h"
 #include "events.h"
 #include "cGirls.h"
@@ -54,7 +55,7 @@ sArena::sArena() : cBuilding(BuildingType::ARENA, "Arena")
 sArena::~sArena() = default;
 
 double sArena::share(int place) {
-    return place < FULL_FIGHTS ? 1.0 : place < 2 * FULL_FIGHTS ? 0.5 : 0.25;
+    return place < FULL_FIGHTS ? 1.0 : place < 2 * FULL_FIGHTS ? 0.5 : 0.15;
 }
 
 void sArena::record_fight(sGirlShiftData& shift, int spectators, int gold) {
@@ -93,7 +94,7 @@ void sArena::OnEndShift(bool is_night) {
         ss << "${name} drew in " << fight.Spectators << " people, who paid " << paid << " gold to watch her.";
         if (paid < fight.Gold) {
             ss << " It was number " << place + 1 << " among the fights of the shift, and the crowd paid only "
-               << (share(place) >= 0.5 ? "half" : "a quarter") << " for it.";
+               << (share(place) >= 0.5 ? "half" : "15 percent") << " for it.";
         }
         girl.AddMessage(ss.str(), EImageBaseType::PROFILE, is_night ? EVENT_NIGHTSHIFT : EVENT_DAYSHIFT);
         ++place;
@@ -101,7 +102,7 @@ void sArena::OnEndShift(bool is_night) {
     if (lost > 0) {
         AddMessage("There were " + std::to_string(place) + " fights. The crowd pays in full for the best " +
                    std::to_string(FULL_FIGHTS) + " of a night, half for the next " + std::to_string(FULL_FIGHTS) +
-                   " and a quarter for the rest. The weaker fighters could train instead.");
+                   " and 15 percent for the rest. The weaker fighters could train instead.");
     }
     m_Fights.clear();
 }
@@ -140,27 +141,25 @@ void sArena::auto_assign_job(sGirl& target, std::stringstream& message, bool is_
     }
 
         // Assign fighters who are good in their style, with weapons or magic. The fights are at night only, by day the
-        // fighters are free
-
+        // fighters are free. The league comes first: it pays, and a woman who does not fight loses her place in it
+    else if (fighter && num_girls_on_job(JOB_FIGHTARENAGIRLS, SHIFT_NIGHT) < 2 * FULL_FIGHTS)
+    {
+        target.m_DayJob = JOB_RESTING;
+        target.m_NightJob = JOB_FIGHTARENAGIRLS;
+        ss << "work fighting other girls in the arena.";
+    }
         /*    Only fight beasts if there are 10 or more available
         *        and 1 girl per 10 beasts so they don't get depleted too fast.
         *    You can manually assign more if you want but I prefer to save beasts for the brothel
         *        until each building has their own beast supply.
         *    The farm will supply them when more work gets done to it
         */
-    else if (fighter && g_Game->storage().beasts() >= 10 &&
+    else if (fighter && !is_your_daughter(target) && g_Game->storage().beasts() >= 10 &&
             num_girls_on_job(JOB_FIGHTBEASTS, SHIFT_NIGHT) < g_Game->storage().beasts() / 10)
     {
         target.m_DayJob = JOB_RESTING;
         target.m_NightJob = JOB_FIGHTBEASTS;
         ss << "work fighting beast in the arena.";
-    }
-        // if there are not enough beasts, have the girls fight other girls
-    else if (fighter && num_girls_on_job(JOB_FIGHTARENAGIRLS, SHIFT_NIGHT) < FULL_FIGHTS)
-    {
-        target.m_DayJob = JOB_RESTING;
-        target.m_NightJob = JOB_FIGHTARENAGIRLS;
-        ss << "work fighting other girls in the arena.";
     }
 
     else    // assign anyone else to Training

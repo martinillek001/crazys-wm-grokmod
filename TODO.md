@@ -208,9 +208,11 @@ Open:
 * [x] In a fight the fastest acts first (`Combat::round`)
 * [x] The arena counts gear she does not wear; a warrior and a mage of the same strength do as well against its beasts
 * [ ] A second style for a fighter with an experience of 60: 13 weeks, weapons in the arena and magic in the school
-* [ ] The later stages: the league, the qualification and the big tournament; items of the workshop; the arena as a
-  business; gladiators who change their owner; the other buildings; the town and the rivals. Until the league comes, the
-  opponents of `Gladiators.cpp` are drawn for each fight
+* [x] Stage 3, the league, the qualification and the big tournament (`League.h`, `LeagueTests.cpp`, `cScreenLeague.cpp`,
+  `Resources/Data/ArenaStars.xml`)
+* [ ] Pictures of the 24 stars, for the screen of the league
+* [ ] The later stages: items of the workshop, with a raw material for masterpieces as the prize of the merchants; the arena
+  as a business; gladiators who change their owner; the other buildings; the town and the rivals
 * [x] A unique girl whom you meet and do not hire stays in the game (`Meeting.h`, `MeetingTests.cpp`)
 * [ ] Work out the chariot races and the breeding of horses in the same detail as the gladiators: stables, drivers and
   horses with names, rules, items and links to the farm and the workshop. They are built after the farm or together with it

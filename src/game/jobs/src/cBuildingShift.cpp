@@ -193,6 +193,11 @@ sGirlShiftData& cBuildingShift::get_girl_data(const sGirl& girl) {
     }
 }
 
+bool cBuildingShift::works(const sGirl& girl, JOBS job) const {
+    const auto found = m_GirlShiftData.find(girl.GetID());
+    return found != m_GirlShiftData.end() && found->second.Job == job && found->second.Refused == ECheckWorkResult::ACCEPTS;
+}
+
 cBuilding* cBuildingShift::Building() {
     return m_Building;
 }

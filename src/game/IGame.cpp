@@ -35,6 +35,7 @@
 #include "Prison.h"
 #include "TownEvents.h"
 #include "Applicants.h"
+#include "League.h"
 #include "Audience.h"
 #include "Family.h"
 #include "Household.h"
@@ -82,6 +83,7 @@ IGame::IGame() :
     m_Patrons( std::make_unique<patrons::cPatrons>() ),
     m_TownEvents( std::make_unique<factions::cTownEvents>() ),
     m_Applicants( std::make_unique<applicants::cApplicants>() ),
+    m_League( std::make_unique<league::cLeague>() ),
     m_Household( std::make_unique<household::cHousehold>() ),
     m_Family( std::make_unique<family::cFamily>() ),
     m_Audiences( std::make_unique<audience::cAudiences>() )
@@ -284,6 +286,11 @@ prison::cPrison& IGame::prison()
 factions::cTownEvents& IGame::town_events()
 {
     return *m_TownEvents;
+}
+
+league::cLeague& IGame::league()
+{
+    return *m_League;
 }
 
 applicants::cApplicants& IGame::applicants()

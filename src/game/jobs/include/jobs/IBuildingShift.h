@@ -70,6 +70,8 @@ public:
 
     virtual bool IsNightShift() const = 0;
     virtual cBuilding* Building() = 0;
+    /// Whether this girl does this job in the shift: she has it, and she did not refuse and could come.
+    [[nodiscard]] virtual bool works(const sGirl& girl, JOBS job) const = 0;
 
     static std::unique_ptr<IBuildingShift> create(cBuilding* building);
 

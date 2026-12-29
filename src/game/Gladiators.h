@@ -51,6 +51,8 @@ namespace gladiators {
         const char* Fights;         ///< "a staff and a winter cloak"
     };
     const sStyle& data(EStyle style);
+    const char* style_id(int style);                ///< in the save; empty for none
+    int style_from(const char* id);                 ///< NO_STYLE for an unknown one
     std::string with_article(EStyle style);         ///< "an ice mage"
 
     /// What her style adds to her strength against the other style: -8, -4, 0, 4 or 8.
@@ -135,14 +137,14 @@ namespace gladiators {
     // ---------------------------------------------------------------------------------------------------------------
     //  Her opponents
     // ---------------------------------------------------------------------------------------------------------------
-    /// The women of the arena are of four levels, as the leagues will be.
+    /// The women of the arena are of four levels, one for the qualification and each league (League.h).
     enum ELevel { NEWCOMER, BRONZE, SILVER, GOLD, NUM_LEVELS };
     constexpr int NEWCOMER_LIMIT = 20;                  ///< the most experience of a newcomer
     sArenaOpponent draw_opponent(ELevel level);
-    /// The arena looks for somebody of her strength: the closest of a few it knows.
-    sArenaOpponent find_opponent(const sGirl& girl);
-    /// The one she fights next. The arena chooses her when somebody asks, and she waits until the fight; the dice of the
-    /// game do not notice.
+    /// About `mean`, two thirds of the time not more than `spread` away.
+    double around(double mean, double spread);
+    /// The one she fights next: the league chooses her, and she waits until the fight. Without a name if there is none, in
+    /// the week of the big tournament.
     const sArenaOpponent& opponent(sGirl& girl);
     /// A beast has no style, no experience and no gear.
     sArenaOpponent draw_beast();
@@ -158,6 +160,7 @@ namespace gladiators {
     struct sResult {
         bool Won = false;
         bool Wounded = false;
+        bool Blessed = false;       ///< she was wounded, and the blessing of the church healed her at once
         double Chance = 0;          ///< 0..1, before the fight
         double Hers = 0;            ///< the strengths
         double Others = 0;
@@ -165,6 +168,11 @@ namespace gladiators {
     /// Every fight has a winner. She gains experience and bruises, and may get a wound that keeps her out of the arena for
     /// WOUND_WEEKS weeks. She never dies. `beast`: half the experience.
     sResult fight(sGirl& girl, const sArenaOpponent& opponent, bool beast);
+    /// The parts of it that come after the winner is known. What she learns; `lead` is how much stronger the other one is
+    /// and `part` how much of it counts.
+    void learn(sGirl& girl, bool won, double lead, double part = 1.0);
+    /// Her bruises and maybe a wound, by `result.Won`; says in the result whether she is wounded.
+    void suffer(sGirl& girl, sResult& result);
     bool wounded(const sGirl& girl);
     int weeks_wounded(const sGirl& girl);
     /// The chance of a wound, 0..1.
@@ -176,6 +184,7 @@ namespace gladiators {
     struct sOutlook {
         double Wins = 0;            ///< 0..1
         double Wound = 0;           ///< 0..1
+        bool Rests = false;         ///< it is the week of the big tournament and she is not in it
     };
     sOutlook outlook(sGirl& girl, JOBS job);
     std::string percent_text(double chance);            ///< "about 64 %", "under 1 %"

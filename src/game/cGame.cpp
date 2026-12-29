@@ -39,6 +39,7 @@
 #include "Treatments.h"
 #include "TownEvents.h"
 #include "Applicants.h"
+#include "League.h"
 #include "Audience.h"
 #include "Family.h"
 #include "Household.h"
@@ -160,6 +161,7 @@ void cGame::NewGame(const std::function<void(std::string)>& callback) {
     patrons().reset();
     town_events().reset();
     applicants().reset();
+    league().reset();
     household().reset();
     family().reset();
     audiences().reset();
@@ -240,6 +242,8 @@ void cGame::LoadGame(const tinyxml2::XMLElement& source, const std::function<voi
     // stage 3b: the events of the factions (none yet in an older save)
     town_events().load(source.FirstChildElement("TownEvents"));
     applicants().load(source.FirstChildElement("Applicant"));
+    // the league of the arena (an older save starts with a new one)
+    league().load(source.FirstChildElement("League"));
     household().load(source.FirstChildElement("Household"));
     family().load(source.FirstChildElement("Family"));
     audiences().load(source.FirstChildElement("Audiences"));
@@ -464,6 +468,7 @@ void cGame::SaveGame(tinyxml2::XMLElement& root) {
     patrons().save(PushNewElement(el, "Patrons"));
     town_events().save(PushNewElement(el, "TownEvents"));
     applicants().save(PushNewElement(el, "Applicant"));
+    league().save(PushNewElement(el, "League"));
     household().save(PushNewElement(el, "Household"));
     family().save(PushNewElement(el, "Family"));
     audiences().save(PushNewElement(el, "Audiences"));
@@ -643,6 +648,10 @@ void cGame::NextWeek()
     g_LogFile.info("turn", "Prison");
     prison::settle_debts();
     prison().week_end();
+
+    // the other women of the arena fight, and the league is ready for the next week
+    g_LogFile.info("turn", "League");
+    league().week_end();
 
     g_LogFile.info("turn", "Runaways");
     UpdateRunaways();

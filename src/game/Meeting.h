@@ -45,7 +45,8 @@ namespace meeting {
     };
 
     /// Runs the script of a meeting with a girl who was taken out of the pool or made for it. If she has not come to
-    /// the player (or into his dungeon, or into prison) when it is over, she goes away.
+    /// the player (or into his dungeon, or into prison) when it is over, she goes away. From the try-outs of the arena she
+    /// goes into the qualification of the league.
     void run(const std::shared_ptr<sGirl>& girl, const std::string& event);
 }
 
