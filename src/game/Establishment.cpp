@@ -19,6 +19,7 @@
 #include <cmath>
 #include <sstream>
 #include "IGame.h"
+#include "League.h"
 #include "Factions.h"
 #include "Residence.h"
 #include "cGold.h"
@@ -291,7 +292,8 @@ int licence_price(const cBuilding& building) {
     if (building.brothel_class() == EClass::SALON) return 0;
     const int price = class_data(next_class(building.brothel_class())).Licence;
     const int city_hall = g_Game->factions().standing(factions::EFaction::CITY_HALL);
-    return price * factions::licence_percent(city_hall) / 100;
+    // the city hall thanks the owner of a winner of the arena (League.h)
+    return price * factions::licence_percent(city_hall) / 100 * (100 - g_Game->league().licence_discount()) / 100;
 }
 
 std::string why_not_upgrade(const cBuilding& building) {
@@ -321,6 +323,7 @@ bool upgrade(cBuilding& building) {
     if (!why_not_upgrade(building).empty()) return false;
     const EClass next = next_class(building.brothel_class());
     if (!purse().brothel_cost(licence_price(building))) return false;
+    g_Game->league().licence_bought();
     building.set_brothel_class(next);
     return true;
 }

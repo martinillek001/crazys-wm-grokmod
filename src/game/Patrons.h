@@ -194,6 +194,8 @@ namespace patrons {
         /// You gave a feast of this grade in your house (see Feasts.h): your patrons were among the guests, and after a
         /// good one a new patron need not wait the usual weeks with his offer.
         void feast(int grade);
+        /// A new patron need not wait the usual weeks with his offer.
+        void offer_soon();
         /// Her patron asks for something (a ball, a better room, to buy her out); the event asks the player.
         void demand(sGirl& girl, EPending kind);
         /// The words of the pending offer or demand, and the two choices.

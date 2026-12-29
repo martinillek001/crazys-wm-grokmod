@@ -1,4 +1,62 @@
 # After Velvet Crown 1.5 alpha
+## The arena: the league, the qualification and the big tournament
+The third step of the new arena. Whoever has the job of a fighter takes part by herself. You choose nobody's opponent and
+sign nobody up.
+* **Three leagues**: gold with 24 women, silver with 32 and bronze with 48. A season has 12 rounds. In a round everybody
+  fights once, against somebody with about as many points whom she has not met yet. A win is worth 2 points. After rounds
+  6 and 12 three women change between gold and silver, and four between silver and bronze.
+* **The qualification** takes everybody. Every fourth week its best four take the places of the last four of the bronze
+  league. A girl whom you do not take at the try-outs tries it there on her own.
+* **The big tournament** follows in the 13th week, while the others rest: 10 women of the gold league, 4 of the silver one
+  and 2 of the bronze one, in one evening. The prize is 16,500 gold before the share of the girl. The city hall, the
+  merchants, the nobility and the church hold it in turns, and each thanks the owner of the winner in its own way: a
+  quarter off the next licence of a brothel, a weapon or an armor of the best quality, a patron who comes sooner, a
+  blessing that heals the next wound.
+* **24 famous women** start the gold league, three of each style, from Xena to Morgana. They have no pictures yet. Twelve
+  are free. Twelve are slaves of townspeople, and each has a story of the mistake that cost her her freedom.
+* **Your rivals** send two to eight girls each. They are the real girls of their houses, so a girl who comes to you brings
+  her place in the league along.
+* **The screen "League"** (a button in the management of the arena, or the key L) shows your fighters with their next
+  opponent and their chance to win, the tables, the ranking of the year and the last tournament. Her sheet and the job
+  picker show her league and her place, too.
+* **The pay depends on the league.** After the share of a free girl a win brings you about 1,750 gold in the gold league,
+  1,250 in the silver one, 700 in the bronze one and 250 in the qualification, and a defeat a little less than half of it.
+  The crowd pays the best four fights of a night in full, the next four half and the rest 15 percent (it was 25).
+* **Fights against beasts** pay about a quarter of what they did. They are practice and an entertainment now. The Doctore
+  fills the league first.
+* Your daughters may fight in the league, but never against beasts.
+* **Old games**: the league begins with the next week, and your fighters start in the qualification.
+
+### Repairs on the way
+* A girl could be called Henry, Maxim or John: the list of girls' names had 360 names of men in it, and 18 words that are not
+  names, such as Hyundai or Ashamed. They are gone, and 8,127 names are left. Names for both, such as Robin or Sydney, stay.
+  Girls you have already met keep their names.
+* A man of a gang, or you in a new game, could be called Patricia or Mary: 56 names of women are gone from the list of men's
+  names, and 2,224 are left.
+* The same dice give the same game again. The shop and the things of the girls were gone through in the order of their places
+  in the memory of the computer, so two games with the same dice went apart after some weeks. You do not notice it when you
+  play, but the tests and the measurements do.
+
+### Measured
+Gold a girl earns the arena in a week, after all costs; 4 girls with a decent weapon and armor, games of two years in which nobody
+left the player. "Now" is with the four rivals and their girls in the league:
+
+| Skills | | First quarter | Third quarter | Second year | Two years |
+|---|---|---|---|---|---|
+| 45 | before | 200 | 361 | 691 | 505 |
+| | now | 168 | 319 | 667 | 473 |
+| 60 | before | 282 | 458 | 829 | 622 |
+| | now | 184 | 423 | 897 | 632 |
+| 80 | before | 446 | 721 | 1104 | 877 |
+| | now | 303 | 759 | 1200 | 916 |
+
+After a year a girl with skills of 60 fights in the silver or the bronze league, and after two years one of three such girls is
+in the gold league. With 40 fighters no week passed without an opponent for somebody who could fight.
+
+Without the player, 24 games of ten years: after two years the rivals have two or three women in the gold league and 20 of the
+24 stars are still there; from the fourth year on it stays at about six and 18. In the first four years the four styles with magic
+win 48 of 100 tournaments, and no style wins fewer than 8 or more than 16.
+
 ## The arena: an honest fight
 The second step of the new arena. The fights of the arena have rules of their own now, and you see them before you send a
 girl in. The gangs, the catacombs and the city guard fight as before.

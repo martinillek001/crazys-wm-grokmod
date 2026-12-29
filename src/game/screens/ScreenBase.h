@@ -623,6 +623,39 @@ namespace screens {
             int m_UnequipRightBtn_id = -1;
     };
 
+    class cLeagueScreenBase : public cGameWindow 
+    {
+        public:
+            cLeagueScreenBase();
+            
+            static std::shared_ptr<cInterfaceWindow> create();
+            
+        private:
+            void process() override { };
+            void set_ids() override;
+            
+            virtual void setup_callbacks() = 0;
+    
+        protected:
+            int m_BackBtn_id         = -1;
+            int m_BronzeBtn_id       = -1;
+            int m_CupList_id         = -1;
+            int m_GoldBtn_id         = -1;
+            int m_LeagueName_id      = -1;
+            int m_OwnHeading_id      = -1;
+            int m_OwnList_id         = -1;
+            int m_QualificationBtn_id = -1;
+            int m_SeasonTxt_id       = -1;
+            int m_SilverBtn_id       = -1;
+            int m_TableHeading_id    = -1;
+            int m_TableList_id       = -1;
+            int m_TableTxt_id        = -1;
+            int m_TournamentBtn_id   = -1;
+            int m_WomanHeading_id    = -1;
+            int m_WomanTxt_id        = -1;
+            int m_YearBtn_id         = -1;
+    };
+
     class cMainMenuBase : public cInterfaceWindowXML 
     {
         public:

@@ -23,6 +23,7 @@
 #include "cRng.h"
 #include "IGame.h"
 #include "Inventory.h"
+#include "League.h"
 #include "Outfits.h"
 #include "buildings/cBuilding.h"
 #include "buildings/cBuildingManager.h"
@@ -62,36 +63,18 @@ namespace {
 
     constexpr double MAIN = 0.35, FIRST = 0.25, SECOND = 0.20, CONSTITUTION = 0.20;    ///< the parts of her skills
     constexpr double LEARNING = 0.8;        ///< with an equal opponent every week: 22 after a quarter, 42 after half a year
-    constexpr int OPPONENT_WAITS = 8;       ///< weeks; then the arena finds another one
-    constexpr int KNOWN_FIGHTERS = 3;       ///< the arena takes the closest of so many
 
     struct sLevel {
-        int Weight;                         ///< how many of the women are of this level
         double Skills, Spread;
         int LeastExperience, MostExperience;
         double Gear;
     };
     constexpr sLevel LEVELS[NUM_LEVELS] = {
-        {40, 42, 7, 0, NEWCOMER_LIMIT, 3}, {48, 52, 7, 15, 42, 7}, {32, 63, 7, 40, 65, 11}, {24, 86, 5, 68, 98, 16}};
+        {42, 7, 0, NEWCOMER_LIMIT, 3}, {52, 7, 15, 42, 7}, {63, 7, 40, 65, 11}, {74, 7, 65, 90, 15}};
 
     int this_week() { return static_cast<int>(g_Game->get_weeks_played()); }
 
     EStyle valid(int style) { return style >= 0 && style < NUM_STYLES ? EStyle(style) : NO_STYLE; }
-
-    /// What the player looks at before a fight must not change how the week goes: other dice until the end of the scope.
-    class sOwnDice {
-    public:
-        explicit sOwnDice(unsigned seed) : m_Before(g_Dice) { g_Dice.seed(seed); }
-        ~sOwnDice() { g_Dice = m_Before; }
-    private:
-        const cRng m_Before;
-    };
-
-    double around(double mean, double spread) {
-        double sum = -6;
-        for (int i = 0; i < 12; ++i) sum += g_Dice.randomd(1.0);
-        return mean + spread * sum;
-    }
 
     int bonus(const sInventoryItem& item, sEffect::What what, int id) {
         int sum = 0;
@@ -151,6 +134,15 @@ namespace {
 // ---------------------------------------------------------------------------------------------------------------------
 //  Styles
 // ---------------------------------------------------------------------------------------------------------------------
+const char* style_id(int style) { return valid(style) == NO_STYLE ? "" : data(EStyle(style)).Id; }
+
+int style_from(const char* id) {
+    for (int i = 0; id && i < NUM_STYLES; ++i) {
+        if (std::string(id) == style_id(i)) return i;
+    }
+    return NO_STYLE;
+}
+
 const sStyle& data(EStyle style) { return STYLES.at(std::max(0, static_cast<int>(style))); }
 
 std::string with_article(EStyle style) { return std::string(data(style).Article) + " " + data(style).Name; }
@@ -184,13 +176,19 @@ double skills(const sGirl& girl, EStyle style) {
            SECOND * girl.get_attribute_bare(s.Second) + CONSTITUTION * girl.get_attribute_bare(STAT_CONSTITUTION);
 }
 
+std::uint64_t lot(const sGirl& girl) {
+    std::uint64_t number = 14695981039346656037ull;     // FNV-1a
+    for (const unsigned char letter : girl.FullName()) number = (number ^ letter) * 1099511628211ull;
+    return number ^ number >> 32;
+}
+
 EStyle suggested(const sGirl& girl) {
     int best = 0;
     for (int i = 1; i < NUM_STYLES; ++i) {
         if (skills(girl, EStyle(i)) > skills(girl, EStyle(best)) + 1e-9) best = i;
     }
     // these two ask for the same
-    if (best == IRONCLAD && girl.GetID() % 2) best = BERSERKER;
+    if (best == IRONCLAD && lot(girl) % 2) best = BERSERKER;
     return EStyle(best);
 }
 
@@ -345,30 +343,15 @@ sArenaOpponent draw_opponent(ELevel level) {
     return result;
 }
 
-sArenaOpponent find_opponent(const sGirl& girl) {
-    const auto hers = strength(girl);
-    const double rested = hers.total() - hers.Tactics + hers.Tired;
-    int women = 0;
-    for (const auto& level : LEVELS) women += level.Weight;
-    sArenaOpponent closest;
-    for (int i = 0; i < KNOWN_FIGHTERS; ++i) {
-        int pick = g_Dice.random(women), level = 0;
-        while (pick >= LEVELS[level].Weight) pick -= LEVELS[level++].Weight;
-        auto other = draw_opponent(ELevel(level));
-        if (closest.Name.empty() || std::abs(strength(other) - rested) < std::abs(strength(closest) - rested)) {
-            closest = std::move(other);
-        }
-    }
-    return closest;
+double around(double mean, double spread) {
+    double sum = -6;
+    for (int i = 0; i < 12; ++i) sum += g_Dice.randomd(1.0);
+    return mean + spread * sum;
 }
 
 const sArenaOpponent& opponent(sGirl& girl) {
-    auto& her = girl.m_Gladiator;
-    if (her.Opponent.Name.empty() || this_week() - her.Opponent.Week > OPPONENT_WAITS) {
-        const sOwnDice dice(static_cast<unsigned>(girl.GetID() * 1000003u + this_week() * 7919u + her.Wins + her.Losses));
-        her.Opponent = find_opponent(girl);
-    }
-    return her.Opponent;
+    g_Game->league().draw(girl);
+    return girl.m_Gladiator.Opponent;
 }
 
 sArenaOpponent draw_beast() {
@@ -392,29 +375,39 @@ double wound_chance(const sGirl& girl, bool won) {
     return chance * through_armor(girl);
 }
 
-sResult fight(sGirl& girl, const sArenaOpponent& opponent, bool beast) {
+void learn(sGirl& girl, bool won, double lead, double part) {
     settle(girl);
     auto& her = girl.m_Gladiator;
+    ++(won ? her.Wins : her.Losses);
+    her.Experience = std::min(100.0, her.Experience + experience_gain(her.Experience, won, lead) * pupil_factor(girl) * part);
+}
+
+void suffer(sGirl& girl, sResult& result) {
+    // what she can lose of her health; nobody dies in the arena
+    constexpr int LEAST_HEALTH = 5, WOUNDED_TO = 30;
+    result.Wounded = g_Dice.randomd(1.0) < wound_chance(girl, result.Won);
+    const double bruises = (result.Won ? g_Dice.closed_uniform(3, 10) : g_Dice.closed_uniform(10, 22)) * through_armor(girl);
+    girl.health(-std::clamp(static_cast<int>(std::lround(bruises)), 0, std::max(0, girl.health() - LEAST_HEALTH)));
+    if (result.Wounded && g_Game->league().use_blessing()) {
+        result.Wounded = false;
+        result.Blessed = true;
+    }
+    if (result.Wounded) {
+        girl.m_Gladiator.HealedWeek = this_week() + WOUND_WEEKS + 1;
+        if (girl.health() > WOUNDED_TO) girl.health(WOUNDED_TO - girl.health());
+        girl.add_temporary_trait(traits::BRUISES, WOUND_WEEKS);
+    }
+}
+
+sResult fight(sGirl& girl, const sArenaOpponent& opponent, bool beast) {
+    settle(girl);
     sResult result;
     result.Hers = strength(girl, opponent).total();
     result.Others = strength(opponent);
     result.Chance = win_chance(result.Hers - result.Others);
     result.Won = g_Dice.randomd(1.0) < result.Chance;
-    result.Wounded = g_Dice.randomd(1.0) < wound_chance(girl, result.Won);
-    ++(result.Won ? her.Wins : her.Losses);
-
-    // what she can lose of her health; nobody dies in the arena
-    constexpr int LEAST_HEALTH = 5, WOUNDED_TO = 30;
-    const double bruises = (result.Won ? g_Dice.closed_uniform(3, 10) : g_Dice.closed_uniform(10, 22)) * through_armor(girl);
-    girl.health(-std::clamp(static_cast<int>(std::lround(bruises)), 0, std::max(0, girl.health() - LEAST_HEALTH)));
-    if (result.Wounded) {
-        her.HealedWeek = this_week() + WOUND_WEEKS + 1;
-        if (girl.health() > WOUNDED_TO) girl.health(WOUNDED_TO - girl.health());
-        girl.add_temporary_trait(traits::BRUISES, WOUND_WEEKS);
-    }
-
-    her.Experience = std::min(100.0, her.Experience + experience_gain(her.Experience, result.Won, result.Others - result.Hers) *
-                                                      pupil_factor(girl) * (beast ? 0.5 : 1.0));
+    suffer(girl, result);
+    learn(girl, result.Won, result.Others - result.Hers, beast ? 0.5 : 1.0);
     return result;
 }
 
@@ -435,6 +428,10 @@ sOutlook outlook(sGirl& girl, JOBS job) {
         }
     } else {
         const auto& other = opponent(girl);
+        if (other.Name.empty()) {
+            result.Rests = true;
+            return result;
+        }
         result.Wins = win_chance(strength(girl, other).total() - strength(other));
     }
     result.Wound = result.Wins * wound_chance(girl, true) + (1 - result.Wins) * wound_chance(girl, false);
@@ -457,17 +454,7 @@ double appeal(const sGirl& girl) {
 // ---------------------------------------------------------------------------------------------------------------------
 //  Saves
 // ---------------------------------------------------------------------------------------------------------------------
-namespace {
-    const char* style_id(int style) { return style >= 0 && style < gladiators::NUM_STYLES ? gladiators::data(gladiators::EStyle(style)).Id : ""; }
-
-    int style_from(const tinyxml2::XMLElement& element, const char* attribute) {
-        const char* id = element.Attribute(attribute);
-        for (int i = 0; id && i < gladiators::NUM_STYLES; ++i) {
-            if (std::string(id) == style_id(i)) return i;
-        }
-        return gladiators::NO_STYLE;
-    }
-}
+using gladiators::style_id;
 
 void sGladiator::save(tinyxml2::XMLElement& girl) const {
     // most girls never see the arena
@@ -486,6 +473,7 @@ void sGladiator::save(tinyxml2::XMLElement& girl) const {
     if (Losses > 0) element.SetAttribute("Losses", Losses);
     if (Opponent.Name.empty()) return;
     auto& other = PushNewElement(element, "Opponent");
+    if (Opponent.Id) other.SetAttribute("Id", Opponent.Id);
     other.SetAttribute("Name", Opponent.Name.c_str());
     other.SetAttribute("Style", style_id(Opponent.Style));
     other.SetAttribute("Skills", Opponent.Skills);
@@ -499,8 +487,8 @@ void sGladiator::load(const tinyxml2::XMLElement& girl) {
     *this = sGladiator{};
     const auto* element = girl.FirstChildElement("Gladiator");
     if (!element) return;
-    Style = style_from(*element, "Style");
-    NewStyle = style_from(*element, "NewStyle");
+    Style = gladiators::style_from(element->Attribute("Style"));
+    NewStyle = gladiators::style_from(element->Attribute("NewStyle"));
     StyleWeeks = element->IntAttribute("StyleWeeks", 0);
     StyleWeek = element->IntAttribute("StyleWeek", -1);
     Experience = element->DoubleAttribute("Experience", -1);
@@ -510,8 +498,9 @@ void sGladiator::load(const tinyxml2::XMLElement& girl) {
     Losses = element->IntAttribute("Losses", 0);
     const auto* other = element->FirstChildElement("Opponent");
     if (!other || !other->Attribute("Name")) return;
+    Opponent.Id = other->IntAttribute("Id", 0);
     Opponent.Name = other->Attribute("Name");
-    Opponent.Style = style_from(*other, "Style");
+    Opponent.Style = gladiators::style_from(other->Attribute("Style"));
     Opponent.Skills = other->DoubleAttribute("Skills", 0);
     Opponent.Experience = other->DoubleAttribute("Experience", 0);
     Opponent.Gear = other->IntAttribute("Gear", 0);

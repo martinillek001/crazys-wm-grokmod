@@ -18,7 +18,10 @@
 */
 
 #include <algorithm>
+#include <fstream>
+#include <initializer_list>
 #include <memory>
+#include <set>
 #include <string>
 #include <utility>
 #include <vector>
@@ -42,8 +45,10 @@
 #include "traits/ids.h"
 #include "jobs/IGenericJob.h"
 #include "character/obedience.h"
+#include "cRival.h"
 #include "cRng.h"
 #include "cGirlTorture.h"
+#include "HeadlessTestGame.h"
 #include "traits/ITraitsCollection.h"
 #include "traits/ITraitSpec.h"
 
@@ -1120,5 +1125,92 @@ TEST_CASE("level, fame and constitution are balanced against looks and skill") {
         CHECK(cGirls::customers_per_shift(100, 100, 100, 20) == 4);
         CHECK(cGirls::customers_per_shift(50, 50, 0, 100) == 4);
         CHECK(cGirls::customers_per_shift(0, 0, 0, 0) == 2);
+    }
+}
+
+namespace {
+    /// The names of a file in Resources/Data; its first line says how many there are, and none is there twice.
+    std::set<std::string> names_in(const std::string& file) {
+        std::ifstream in("Resources/Data/" + file);
+        REQUIRE(in.good());
+        std::string line;
+        std::getline(in, line);
+        const int announced = std::stoi(line);
+        std::set<std::string> names;
+        int count = 0;
+        while (std::getline(in, line)) {
+            while (!line.empty() && (line.back() == '\r' || line.back() == ' ')) line.pop_back();
+            if (line.empty()) continue;
+            ++count;
+            names.insert(line);
+        }
+        CHECK(count == announced);
+        CHECK(names.size() == static_cast<std::size_t>(count));
+        return names;
+    }
+
+    void check_names(const std::set<std::string>& names, bool there, std::initializer_list<const char*> some) {
+        for (const char* name : some) {
+            CAPTURE(name);
+            CHECK((names.count(name) == 1) == there);
+        }
+    }
+}
+
+TEST_CASE("the list of girls' names has no names of men, and only names") {
+    const auto names = names_in("RandomGirlNames.txt");
+    check_names(names, false, {"Adam", "Albert", "Andrew", "Anthony", "Antonio", "Arthur", "Brian", "Carl", "Carlos", "Charles",
+                               "Christopher", "Daniel", "David", "Dennis", "Donald", "Edward", "Eric", "Eugene", "Francis", "Frank",
+                               "Gabriel", "Gary", "George", "Gerald", "Gregory", "Harold", "Henry", "Jack", "James", "Jan", "Jason",
+                               "Jeffrey", "Jeremy", "Jesus", "Joe", "John", "Jose", "Joseph", "Joshua", "Juan", "Justin", "Kamil",
+                               "Karel", "Keith", "Kenneth", "Kevin", "Larry", "Lawrence", "Louis", "Mario", "Mark", "Martin",
+                               "Matthew", "Maxim", "Michael", "Michal", "Norman", "Oscar", "Patrick", "Paul", "Peter", "Raymond",
+                               "Richard", "Robert", "Ronald", "Russell", "Ryan", "Samuel", "Scott", "Sean", "Stephen", "Steven",
+                               "Thomas", "Timothy", "Victor", "Walter", "William"});
+    check_names(names, false, {"Angle", "Ashamed", "Heater", "Hyundai", "Llv", "Many", "Miss", "Numbers", "Pasty"});
+    check_names(names, true, {"Anna", "Catherine", "Elizabeth", "Heather", "Maria", "Robin", "Sydney"});
+}
+
+TEST_CASE("the list of boys' names has no names of women") {
+    const auto names = names_in("RandomBoysNames.txt");
+    check_names(names, false, {"Antonia", "Ashley", "Bella", "Carol", "Connie", "Erin", "Frances", "Gail", "Joan", "Jocelyn", "Lauren",
+                               "Lindsay", "Lynn", "Maria", "Marie", "Mary", "Mercedes", "Numbers", "Patricia", "Samara", "Shirley",
+                               "Stacy", "Vivian", "Whitney"});
+    check_names(names, true, {"Adam", "Henry", "John", "Martin", "Robin", "Sydney", "William"});
+}
+
+TEST_CASE("the same dice give the same game, whatever was played before it") {
+    // the shop and the things of the girls were in the order of their places in memory, and the league went by the IDs
+    auto play = [](unsigned dice) {
+        g_Dice.seed(dice);
+        test_game::sHeadlessGame game;
+        g_Game->rivals().CreateStartingRivals();
+        g_Game->gold().misc_credit(50000);
+        auto& arena = g_Game->buildings().AddBuilding(BrothelCreationData{20, "x", BuildingType::ARENA});
+        std::string story;
+        for (int week = 0; week < 25; ++week) {
+            for (cBuilding* building : {game.brothel, &arena}) {
+                if (building->num_girls() >= 8) continue;
+                auto girl = g_Game->CreateRandomGirl(SpawnReason::RECRUITED);
+                for (int i = 0; i < 4; ++i) girl->add_item(g_Game->inventory_manager().GetRandomItem(), 1);
+                girl->m_Money = 2000;       // she goes shopping
+                building->add_girl(girl);
+                girl->m_NightJob = building == &arena ? JOB_FIGHTARENAGIRLS : JOB_WHOREBROTHEL;
+            }
+            g_Game->NextWeek();
+            for (const auto& message : game.sink->messages) story += message.first + "\n";
+            game.sink->messages.clear();
+            story += std::to_string(g_Game->gold().ival()) + " gold, dice " + std::to_string(g_Dice.random(1000000)) + "\n";
+        }
+        return story;
+    };
+    for (unsigned dice : {11u, 12u, 13u}) {
+        CAPTURE(dice);
+        const std::string first = play(dice);
+        play(dice + 100);
+        const std::string second = play(dice);
+        const auto differs = std::mismatch(first.begin(), first.end(), second.begin(), second.end()).first - first.begin();
+        CAPTURE(first.substr(std::max<long>(0, differs - 100), 200));
+        CHECK(first == second);
     }
 }

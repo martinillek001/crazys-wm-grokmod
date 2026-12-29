@@ -22,6 +22,7 @@
 #include <cctype>
 #include <variant>
 #include "Gladiators.h"
+#include "League.h"
 #include "IGame.h"
 #include "Stamina.h"
 #include "buildings/cBuilding.h"
@@ -561,12 +562,14 @@ void cJobPicker::update_pane() {
         if (gladiators::is_fight(row.job)) {
             sGirl& girl = *m_Girls.front();
             const bool beasts = row.job == JOB_FIGHTBEASTS;
-            const auto hers = beasts ? gladiators::strength(girl) : gladiators::strength(girl, gladiators::opponent(girl));
             const auto fight = gladiators::outlook(girl, row.job);
+            const auto hers = beasts || fight.Rests ? gladiators::strength(girl) : gladiators::strength(girl, gladiators::opponent(girl));
             add_info("Strength", std::to_string(std::lround(hers.total())) + " = " + hers.text(), TEXT_100);
             if (beasts) {
                 add_info("Against", "a beast of " + std::to_string(gladiators::WEAKEST_BEAST) + " to " +
                                     std::to_string(gladiators::STRONGEST_BEAST), TEXT_100);
+            } else if (fight.Rests) {
+                add_info("Against", "nobody: it is the week of the big tournament", TEXT_100);
             } else {
                 const auto& other = gladiators::opponent(girl);
                 add_info("Against", std::to_string(std::lround(gladiators::strength(other))) + ", " +
@@ -574,9 +577,16 @@ void cJobPicker::update_pane() {
                                     (hers.Advantage ? std::string(", ") + gladiators::advantage_text(hers.Advantage) : ""),
                          hers.Advantage < 0 ? WARNING : TEXT_100);
             }
-            add_info("Wins the fight", gladiators::percent_text(fight.Wins), TEXT_100);
-            add_info("Risk of a wound", gladiators::percent_text(fight.Wound) + ", then " +
-                                        std::to_string(gladiators::WOUND_WEEKS) + " weeks off", TEXT_100);
+            if (!fight.Rests) {
+                add_info("Wins the fight", gladiators::percent_text(fight.Wins), TEXT_100);
+                add_info("Risk of a wound", gladiators::percent_text(fight.Wound) + ", then " +
+                                            std::to_string(gladiators::WOUND_WEEKS) + " weeks off", TEXT_100);
+            }
+            if (!beasts) {
+                const auto* place = g_Game->league().find(girl);
+                add_info("League", place ? std::string(league::name(place->League)) + ", place " + std::to_string(g_Game->league().place(*place))
+                                         : std::string("starts in the qualification"), TEXT_100);
+            }
             if (const int weeks = gladiators::weeks_wounded(girl)) {
                 add_info("Wounded", std::to_string(weeks) + (weeks == 1 ? " week more" : " weeks more"), LOSS);
             }

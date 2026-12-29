@@ -124,8 +124,11 @@ struct CBuildingManagementScreenDispatch: public cInterfaceWindow
 
 // the specialized screens
 
+/// The girls of the arena; the league has a screen of its own.
 class cScreenArenaManagement : public IBuildingScreenManagement
 {
+private:
+    void set_ids() override;
 public:
     cScreenArenaManagement();
 };

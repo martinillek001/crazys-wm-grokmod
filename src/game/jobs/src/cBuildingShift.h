@@ -66,6 +66,7 @@ public:
 
     cGold& Finance() override;
     cBuilding* Building() override;
+    bool works(const sGirl& girl, JOBS job) const override;
 
     void begin_shift(bool is_night) override;
     void update_girls(EJobPhase phase) override;

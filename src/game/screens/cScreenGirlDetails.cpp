@@ -501,7 +501,9 @@ void cScreenGirlDetails::RefreshJobList()
             if (job && job->IsJobValid(*m_SelectedGirl, m_EditNightShift)) {
                 if (gladiators::is_fight((JOBS)i)) {
                     // first and short: the list is narrow
-                    btext << "  [Wins " << std::lround(100 * gladiators::outlook(*m_SelectedGirl, (JOBS)i).Wins) << "%]";
+                    const auto fight = gladiators::outlook(*m_SelectedGirl, (JOBS)i);
+                    if (fight.Rests) btext << "  [Rests]";
+                    else btext << "  [Wins " << std::lround(100 * fight.Wins) << "%]";
                 }
                 auto refuse = job->EstimateRefusal(*m_SelectedGirl);
                 if (refuse.Forced) {

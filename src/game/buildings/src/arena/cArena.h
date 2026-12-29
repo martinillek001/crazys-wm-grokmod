@@ -45,12 +45,16 @@ public:
     /// she is paid at the end of the shift, when all fights are known (see share).
     void record_fight(sGirlShiftData& shift, int spectators, int gold);
 
-    /// The crowd pays in full for the best FULL_FIGHTS fights of a night, half for the next FULL_FIGHTS and a quarter for
-    /// the rest. `place` is 0 for the fight that draws the most.
+    /// The crowd pays in full for the best FULL_FIGHTS fights of a night, half for the next FULL_FIGHTS and 15 % for the
+    /// rest. `place` is 0 for the fight that brings the most.
     static constexpr int FULL_FIGHTS = 4;
     static double share(int place);
-    /// A fight against a beast is worth this much more to the crowd, in percent: it uses up beasts.
-    static constexpr int BEAST_BONUS = 40;
+    /// What a seat costs, by the league of the fight. A fight against a beast counts for no league and fills few seats
+    /// that cost anything.
+    static constexpr double TICKETS[] = {22, 17, 13, 10};
+    static constexpr double BEAST_TICKET = 3.5;
+    /// What League.h says about the pay is what the player keeps of it after the girl's share, about this part.
+    static constexpr double OWNER_SHARE = 0.6;
 
 private:
     struct sFight {

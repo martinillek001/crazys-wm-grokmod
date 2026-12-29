@@ -208,12 +208,28 @@ Open:
 * [x] In a fight the fastest acts first (`Combat::round`)
 * [x] The arena counts gear she does not wear; a warrior and a mage of the same strength do as well against its beasts
 * [ ] A second style for a fighter with an experience of 60: 13 weeks, weapons in the arena and magic in the school
-* [ ] The later stages: the league, the qualification and the big tournament; items of the workshop; the arena as a
-  business; gladiators who change their owner; the other buildings; the town and the rivals. Until the league comes, the
-  opponents of `Gladiators.cpp` are drawn for each fight
+* [x] Stage 3, the league, the qualification and the big tournament (`League.h`, `LeagueTests.cpp`, `cScreenLeague.cpp`,
+  `Resources/Data/ArenaStars.xml`)
+* [ ] Pictures of the 24 stars, for the screen of the league
+* [ ] The winner of the big tournament walks through a district the player picks: more guests there for four weeks, less fear,
+  or new men for the gangs
+* [x] `RandomGirlNames.txt` had names of men in it (Henry, Maxim)
+* [x] `RandomBoysNames.txt` had names of women in it (Patricia, Mary)
+* [x] The same dice give the same game (`Inventory::by_name`, `gladiators::lot`)
+* [ ] An item whose effect varies (Underground Plastic Surgery, Lobotomy, MDMA) is several items with one name. A save keeps
+  the name only: after loading, all of them are the first one, and of two kinds in one inventory only one is left
+* [ ] The later stages: items of the workshop, with a raw material for masterpieces as the prize of the merchants; the arena
+  as a business; gladiators who change their owner; the other buildings; the town and the rivals
 * [x] A unique girl whom you meet and do not hire stays in the game (`Meeting.h`, `MeetingTests.cpp`)
 * [ ] Work out the chariot races and the breeding of horses in the same detail as the gladiators: stables, drivers and
   horses with names, rules, items and links to the farm and the workshop. They are built after the farm or together with it
+
+## The list of items (Martin's decision of 29 December)
+* [ ] Go through all of the items (`Resources/Items`, about 800 in 771 files). Those with an unclear effect and those that make
+  no sense in the game are taken out, so that the list is shorter. Martin gets the list of what goes before it goes
+  * The 16 items whose effect varies are several items with one name (see the arena above): one effect each, or out
+  * What an old save does with an item that is gone: today it is lost without a word
+  * What needs an item by its name: scripts, the workshop, the gear of the stars and the gangs, the rewards, the tests
 
 ## Scripting
 * [ ] Extend lua scripting to cover everything the old scripts did

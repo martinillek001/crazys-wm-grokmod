@@ -25,6 +25,7 @@
 #include "Audience.h"
 #include "Family.h"
 #include "Gladiators.h"
+#include "League.h"
 #include "IGame.h"
 #include "Stamina.h"
 #include "Prison.h"
@@ -309,26 +310,38 @@ namespace {
         }
 
         const auto percent = [](double chance) { return std::to_string(std::max(1L, std::lround(100 * chance))) + " %"; };
+        auto& league = g_Game->league();
         const auto& other = g::opponent(girl);
+        if (const auto* place = league.find(girl)) {
+            arena.rows.push_back(fact("League", capitalized(league::name(place->League)) + ", " + std::to_string(league.place(*place)) + ".",
+                                      place->League < league::QUALIFICATION ? ESheetTone::GOOD : ESheetTone::NEUTRAL,
+                                      "Her place, with " + std::to_string(place->score()) + " points. The League button among the "
+                                      "girls of the arena shows all tables."));
+        }
+        const bool rests = other.Name.empty();
         const auto others = g::EStyle(other.Style);
-        strength = g::strength(girl, other);
+        if (!rests) strength = g::strength(girl, other);
         const auto fight = g::outlook(girl, JOB_FIGHTARENAGIRLS);
         const auto tone = strength.Advantage > 0 ? ESheetTone::GOOD : strength.Advantage < 0 ? ESheetTone::WARNING : ESheetTone::NEUTRAL;
         arena.rows.push_back(fact("Strength", std::to_string(std::lround(strength.total())), ESheetTone::NEUTRAL,
-                                  "In her next fight."));
-        arena.rows.push_back(fact("Opponent", other.Name + ", " + std::to_string(std::lround(g::strength(other))), tone,
-                                  capitalized(g::with_article(others)) + ", " + g::advantage_text(strength.Advantage) + "."));
-        arena.rows.push_back(fact("Chance", percent(fight.Wins), ESheetTone::NEUTRAL,
-                                  "Every fight has a winner."));
+                                  rests ? strength.text() : "In her next fight."));
+        if (rests) {
+            arena.rows.push_back(fact("Opponent", "None this week", ESheetTone::NEUTRAL,
+                                      "It is the week of the big tournament, and she is not one of the sixteen. She has a rest."));
+        } else {
+            arena.rows.push_back(fact("Opponent", other.Name + ", " + std::to_string(std::lround(g::strength(other))), tone,
+                                      capitalized(g::with_article(others)) + ", " + g::advantage_text(strength.Advantage) + "."));
+            arena.rows.push_back(fact("Chance", percent(fight.Wins), ESheetTone::NEUTRAL, "Every fight has a winner."));
+        }
         arena.rows.push_back(fact("Tactics", capitalized(g::tactics_text(her.Tactics))));
         if (const int out = g::weeks_wounded(girl)) {
             arena.rows.push_back(fact("Wounded", weeks(out) + " more", ESheetTone::DANGER, "The healer does not let her fight before."));
-        } else {
+        } else if (!rests) {
             arena.rows.push_back(fact("Wound risk", percent(fight.Wound), ESheetTone::NEUTRAL,
                                       "A wound keeps her out of the arena for " + weeks(g::WOUND_WEEKS) + ". Nobody dies there."));
         }
         arena.text = "Her strength: " + strength.text() + ".";
-        const std::string why = strength.Advantage > 0 ? g::reason(style, others) : g::reason(others, style);
+        const std::string why = rests ? "" : strength.Advantage > 0 ? g::reason(style, others) : g::reason(others, style);
         if (!why.empty()) arena.text += "\n" + why;
         if (her.NewStyle >= 0) {
             arena.text += "\nShe learns to be " + g::with_article(g::EStyle(her.NewStyle)) + ": " + weeks(her.StyleWeeks) +

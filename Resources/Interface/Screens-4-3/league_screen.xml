@@ -1,0 +1,50 @@
+<Screen Name="League">
+<Window     Name="League Window"                                        XPos="10"       YPos="14"       Width="1005"    Height="740"   Border="1"  />
+
+<!-- the season and the girls of the player -->
+<Text       Name="LeagueName"       Text="The League of the Arena"      XPos="7"       YPos="9"       Width="484"     Height="28"     FontSize="18" Red="217"  Green="164"  Blue="65" />
+<Text       Name="SeasonTxt"        Text=""                             XPos="7"       YPos="40"       Width="484"     Height="84"    FontSize="11" />
+<Text       Name="OwnHeading"       Text="Your Fighters"                XPos="7"       YPos="126"      Width="484"     Height="21"     FontSize="13" />
+<ListBox    Name="OwnList"                                              XPos="7"       YPos="150"      Width="484"     Height="252"    FontSize="11"       RowHeight="21"      Border="1"          Events="true"      Multi="false"   ShowHeaders="true"   HeaderDiv="true"   HeaderClicksSort="true"   >
+<Column     Name="Name"             Header="Girl"                       Offset="0"  />
+<Column     Name="League"           Header="League"                     Offset="112"  />
+<Column     Name="Place"            Header="Pl."                      Offset="182"  />
+<Column     Name="Points"           Header="Pts."                     Offset="214"  />
+<Column     Name="Fights"           Header="W-L"                   Offset="250"  />
+<Column     Name="Next"             Header="Next opponent"              Offset="294"  />
+<Column     Name="Chance"           Header="Win"                     Offset="424"  />
+</ListBox>
+
+<!-- who is picked in one of the lists -->
+<Text       Name="WomanHeading"     Text=""                             XPos="7"       YPos="410"      Width="484"     Height="21"     FontSize="13" />
+<Text       Name="WomanTxt"         Text=""                             XPos="7"       YPos="434"      Width="484"     Height="250"    FontSize="11" />
+
+<!-- the tables -->
+<Button     Name="GoldButton"       Label="Gold" Style="secondary"         XPos="507"  YPos="9"   Width="79"   Height="33"     Transparency="true" Tooltip="Gold league" TooltipText="The 24 best women of the town."/>
+<Button     Name="SilverButton"     Label="Silver" Style="secondary"       XPos="589" YPos="9"   Width="79"   Height="33"     Transparency="true" Tooltip="Silver league" TooltipText="32 women. The best three change places with the last three of the gold league twice in a season."/>
+<Button     Name="BronzeButton"     Label="Bronze" Style="secondary"       XPos="671" YPos="9"   Width="79"   Height="33"     Transparency="true" Tooltip="Bronze league" TooltipText="48 women. The best four change places with the last four of the silver league twice in a season."/>
+<Button     Name="QualificationButton" Label="Qualify" Style="secondary"   XPos="753" YPos="9"   Width="79"   Height="33"     Transparency="true" Tooltip="Qualification" TooltipText="Everybody can fight here. Every fourth week the best four move up into the bronze league."/>
+<Button     Name="YearButton"       Label="Year" Style="secondary"         XPos="835" YPos="9"   Width="79"   Height="33"     Transparency="true" Tooltip="Ranking of the year" TooltipText="The points of the last four seasons. The best four are seeded in the big tournament."/>
+<Button     Name="TournamentButton" Label="Finals" Style="secondary"       XPos="917" YPos="9"   Width="79"   Height="33"     Transparency="true" Tooltip="Big tournament" TooltipText="The fights of the last big tournament."/>
+<Text       Name="TableHeading"     Text=""                             XPos="507"      YPos="50"       Width="489"     Height="21"     FontSize="13" />
+<Text       Name="TableTxt"         Text=""                             XPos="507"      YPos="73"      Width="489"     Height="34"     FontSize="11" />
+<ListBox    Name="TableList"                                            XPos="507"      YPos="112"      Width="489"     Height="564"    FontSize="11"       RowHeight="21"      Border="1"          Events="true"      Multi="false"   ShowHeaders="true"   HeaderDiv="true"   HeaderClicksSort="true"   >
+<Column     Name="Place"            Header="Pl."                      Offset="0"  />
+<Column     Name="Name"             Header="Name"                       Offset="36"  />
+<Column     Name="Style"            Header="Style"                      Offset="164"  />
+<Column     Name="Strength"         Header="Str."                   Offset="250"  />
+<Column     Name="Fights"           Header="W-L"                   Offset="294"  />
+<Column     Name="Points"           Header="Pts."                     Offset="338"  />
+<Column     Name="Owner"            Header="Owner"                      Offset="382"  />
+</ListBox>
+<!-- instead of the table: the tournament -->
+<ListBox    Name="CupList"                                              XPos="507"      YPos="112"      Width="489"     Height="564"    FontSize="11"       RowHeight="21"      Border="1"          Events="true"      Multi="false"   ShowHeaders="true"   HeaderDiv="true"   HeaderClicksSort="false"   >
+<Column     Name="Round"            Header="Round"                      Offset="0"  />
+<Column     Name="Winner"           Header="Winner"                     Offset="90"  />
+<Column     Name="WinnerStrength"   Header="Str."                   Offset="232"  />
+<Column     Name="Loser"            Header="Beat"                       Offset="286"  />
+<Column     Name="LoserStrength"    Header="Str."                   Offset="428"  />
+</ListBox>
+
+<Button     Name="BackButton"       Label="Back" Icon="back" Style="secondary"         XPos="847" YPos="690"  Width="150"   Height="40"     Transparency="true" PushWindow="<back>"/>
+</Screen>

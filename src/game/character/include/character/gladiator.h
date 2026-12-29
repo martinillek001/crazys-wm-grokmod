@@ -24,6 +24,7 @@ namespace tinyxml2 {
 
 /// The woman (or the beast) that a girl of the arena fights next. She exists only as these numbers.
 struct sArenaOpponent {
+    int Id = 0;                 ///< in the league (League.h); 0 for somebody from outside of it
     std::string Name;           ///< empty: nobody is chosen yet
     int Style = 0;              ///< gladiators::EStyle
     double Skills = 0;          ///< 0..100

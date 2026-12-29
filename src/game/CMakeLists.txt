@@ -29,6 +29,7 @@ set(SCREENS_SRC
         screens/cScreenLoadGame.hpp
         screens/cScreenMainMenu.cpp
         screens/cScreenRepertoire.cpp
+        screens/cScreenLeague.cpp
         screens/cScreenNewGame.cpp
         screens/cScreenPreparingGame.cpp
         screens/cScreenPrison.cpp
@@ -60,7 +61,7 @@ set(SRC cEvents.cpp
         Factions.cpp
         Patrons.cpp
         TownEvents.cpp
-        Applicants.cpp
+        Applicants.cpp League.cpp
         Gladiators.cpp
         Meeting.cpp
         Districts.cpp
@@ -247,7 +248,7 @@ add_executable(WhoreMasterTest EXCLUDE_FROM_ALL ${AllWmObjects} unittest.cpp ../
         MainMenuTests.cpp
         GalleryTests.cpp
         TheatreTests.cpp
-        AnalysisFixesTests.cpp BugPackageTests.cpp ProduceTests.cpp ApplicantsTests.cpp GladiatorTests.cpp MeetingTests.cpp AdvertisingTests.cpp PrisonTests.cpp
+        AnalysisFixesTests.cpp BugPackageTests.cpp ProduceTests.cpp ApplicantsTests.cpp GladiatorTests.cpp LeagueTests.cpp MeetingTests.cpp AdvertisingTests.cpp PrisonTests.cpp
         BalanceTests.cpp
         LinksTests.cpp
         RebuildTests.cpp

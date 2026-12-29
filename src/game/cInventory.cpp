@@ -613,6 +613,7 @@ bool cInventory::LoadItemsXML(const string& filename)
                 continue;
             }
             g_LogFile.debug("items", "Loading item ", item->m_Name);
+            item->m_Number = static_cast<int>(m_Items.size());
             m_Items.push_back(std::move(item));
         } catch (std::runtime_error& error) {
             g_LogFile.error("items", "Could not load item from '", filename, "' (", el.GetLineNum(), "): ", error.what());

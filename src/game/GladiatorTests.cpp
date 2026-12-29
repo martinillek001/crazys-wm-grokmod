@@ -26,6 +26,7 @@
 #include <numeric>
 #include <tinyxml2.h>
 #include "Gladiators.h"
+#include "League.h"
 #include "Outfits.h"
 #include "cGirlGangFight.h"
 #include "cGold.h"
@@ -260,18 +261,25 @@ TEST_CASE("Gladiators: a new girl who can do everything does not beat the best")
     }
     CHECK(wins[BRONZE] == doctest::Approx(0.68).epsilon(0.05));
     CHECK(wins[SILVER] == doctest::Approx(0.42).epsilon(0.08));
-    CHECK(wins[GOLD] <= 0.10);
-    CHECK(win_chance(53 - strongest) < 0.05);
+    CHECK(wins[GOLD] < 0.25);
     CHECK(wins[NEWCOMER] > 0.75);
 
+    // the 24 stars of the gold league are stronger still
+    const auto against_the_stars = [&](sGirl& her) {
+        auto& league = g_Game->league();
+        double sum = 0;
+        for (const auto* star : league.table(league::GOLD)) {
+            const auto other = league.as_opponent(*star);
+            strongest = std::max(strongest, strength(other));
+            sum += win_chance(strength(her, other).total() - strength(other)) / league::PLACES[league::GOLD];
+        }
+        return sum;
+    };
+    CHECK(against_the_stars(*girl) < 0.11);
+    CHECK(win_chance(53 - strongest) < 0.05);
     // two years later she is one of them
     girl->m_Gladiator.Experience = 95;
-    double later = 0;
-    for (int i = 0; i < FIGHTS; ++i) {
-        const auto other = draw_opponent(GOLD);
-        later += win_chance(strength(*girl, other).total() - strength(other)) / FIGHTS;
-    }
-    CHECK(later > 0.4);
+    CHECK(against_the_stars(*girl) > 0.4);
 }
 
 TEST_CASE("Gladiators: each style wins half of its fights") {
@@ -284,11 +292,11 @@ TEST_CASE("Gladiators: each style wins half of its fights") {
         girl->m_Gladiator.Experience = 50;
         girl->m_Gladiator.Style = i;
         for (int j = 0; j < FIGHTS; ++j) {
-            const auto other = find_opponent(*girl);
+            const auto other = draw_opponent(j % 2 ? BRONZE : SILVER);
             all[i] += win_chance(strength(*girl, other).total() - strength(other)) / FIGHTS;
         }
         CAPTURE(data(EStyle(i)).Name);
-        CHECK(all[i] > 0.48);
+        CHECK(all[i] > 0.42);
         CHECK(all[i] < 0.55);
         if (!data(EStyle(i)).Magic) weapons += all[i] / 4;
     }
@@ -343,6 +351,13 @@ TEST_CASE("Gladiators: the player chooses her style, and a fighter learns a new 
     girl->set_stat(STAT_STRENGTH, 90);
     girl->set_stat(STAT_SPIRIT, 80);
     CHECK((suggested(*girl) == IRONCLAD || suggested(*girl) == BERSERKER));
+    // it is her name that decides between the two, not how many girls there were before her
+    for (int i = 0; i < 2; ++i) {
+        auto twin = fighter(50);
+        twin->set_stat(STAT_STRENGTH, 90);
+        twin->set_stat(STAT_SPIRIT, 80);
+        CHECK(suggested(*twin) == suggested(*girl));
+    }
     girl->set_skill_direct(SKILL_MAGIC, 90);
     CHECK(data(suggested(*girl)).Magic);
 
@@ -462,6 +477,8 @@ TEST_CASE("Arena: weeks of fights without a draw, a death or a wrong sum") {
     for (int week = 0; week < 30; ++week) {
         g_Game->storage().add_to_beasts(10);
         for (int i = 0; i < 8; ++i) refresh(*girls[i], i % 2 ? JOB_FIGHTARENAGIRLS : JOB_FIGHTBEASTS);
+        // in its last week the season has the big tournament instead of a round
+        const bool cup = g_Game->league().cup_week();
         std::vector<int> before;
         std::vector<bool> could;
         for (auto& girl : girls) {
@@ -476,9 +493,10 @@ TEST_CASE("Arena: weeks of fights without a draw, a death or a wrong sum") {
             REQUIRE_FALSE(girl.is_dead());
             CHECK_FALSE(says(girl, "draw."));
             const int fought = girl.m_Gladiator.Wins + girl.m_Gladiator.Losses - before[i];
-            CHECK(fought <= 1);
+            const bool tournament = cup && i % 2;
+            CHECK(fought <= (tournament ? league::CUP_ROUNDS : 1));
             fights += fought;
-            if (fought) {
+            if (fought && !tournament) {
                 CHECK(says(girl, "drew in "));
                 CHECK(says(girl, "She had "));
             }
@@ -531,6 +549,28 @@ namespace {
         girl.m_Gladiator.Opponent = other;
         g_Game->NextWeek();
     }
+}
+
+TEST_CASE("Arena: your daughter fights in the league, but never against beasts") {
+    g_Dice.seed(5);
+    test_game::sHeadlessGame game;
+    auto& arena = new_arena();
+    auto girl = fighter(70);
+    arena.add_girl(girl);
+    const auto* beasts = g_Game->job_manager().get_job(JOB_FIGHTBEASTS);
+    const auto* league = g_Game->job_manager().get_job(JOB_FIGHTARENAGIRLS);
+    CHECK(beasts->IsJobValid(*girl, true).IsValid);
+    girl->gain_trait(traits::YOUR_DAUGHTER);
+    CHECK_FALSE(beasts->IsJobValid(*girl, true).IsValid);
+    CHECK(league->IsJobValid(*girl, true).IsValid);
+    // an old game in which she has the job
+    g_Game->storage().add_to_beasts(20);
+    refresh(*girl, JOB_FIGHTBEASTS);
+    g_Game->NextWeek();
+    CHECK(girl->m_Gladiator.Wins + girl->m_Gladiator.Losses == 0);
+    refresh(*girl, JOB_FIGHTARENAGIRLS);
+    g_Game->NextWeek();
+    CHECK(girl->m_Gladiator.Wins + girl->m_Gladiator.Losses == 1);
 }
 
 TEST_CASE("Arena: a newcomer who lost may join you, with what she can and what she knows") {

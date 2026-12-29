@@ -1,10 +1,12 @@
 <!DOCTYPE Job SYSTEM "job.dtd">
 <Job ShortName="Cage" Title="Gladiatrix">
     <Description>
-        She will fight against other girls, by her style with weapons or with magic. Every fight
-        has a winner and nobody dies, but a wound keeps her out for two weeks. The crowd pays more
-        for strong fighters and for a win. It pays in full for the best four fights of a night, half for the next four and a
-        quarter for the rest.
+        She will fight in the league of the arena, by her style with weapons or with magic: once a
+        week, against a woman with about as many points. Everybody starts in the qualification and can
+        rise to the bronze, the silver and the gold league, where the crowd pays more. Every 13 weeks the
+        best sixteen meet in the big tournament. Every fight has a winner and nobody dies, but a wound
+        keeps her out for two weeks. The crowd pays in full for the best four fights of a night, half for
+        the next four and 15 percent for the rest.
     </Description>
 
     <Config Shift="night-only" DefaultImage="Combat" FightingJob="1" BaseWages="50">

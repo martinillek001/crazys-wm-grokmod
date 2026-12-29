@@ -455,8 +455,10 @@ void cPatrons::demand(sGirl& girl, EPending kind) {
 void cPatrons::feast(int grade) {
     const int change = grade >= feasts::GOOD_GRADE ? FEAST_SATISFACTION : grade < MIN_GRADE - 1 ? -FEAST_SATISFACTION : 0;
     for (auto& contract : m_Contracts) contract.Satisfaction = std::clamp(contract.Satisfaction + change, 0, 100);
-    if (grade >= feasts::GOOD_GRADE) m_LastOffer = std::min(m_LastOffer, current_week() - OFFER_EVERY_WEEKS);
+    if (grade >= feasts::GOOD_GRADE) offer_soon();
 }
+
+void cPatrons::offer_soon() { m_LastOffer = std::min(m_LastOffer, current_week() - OFFER_EVERY_WEEKS); }
 
 void cPatrons::maybe_offer() {
     if (m_Pending.Kind != EPending::NONE) return;

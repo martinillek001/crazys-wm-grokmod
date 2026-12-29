@@ -177,7 +177,7 @@ TEST_CASE("arena: the crowd pays in full for four fights, half for four more and
     CHECK(sArena::share(3) == doctest::Approx(1));
     CHECK(sArena::share(4) == doctest::Approx(0.5));
     CHECK(sArena::share(7) == doctest::Approx(0.5));
-    CHECK(sArena::share(8) == doctest::Approx(0.25));
+    CHECK(sArena::share(8) == doctest::Approx(0.15));
 
     test_game::sHeadlessGame game;
     sArena arena;
@@ -198,8 +198,8 @@ TEST_CASE("arena: the crowd pays in full for four fights, half for four more and
     CHECK(shifts[5]->Earnings == 600);
     CHECK(shifts[4]->Earnings == 250);
     CHECK(shifts[1]->Earnings == 100);
-    CHECK(shifts[0]->Earnings == 25);
-    CHECK(says(girls[0]->GetEvents(), "It was number 9 among the fights of the shift, and the crowd paid only a quarter"));
+    CHECK(shifts[0]->Earnings == 15);
+    CHECK(says(girls[0]->GetEvents(), "It was number 9 among the fights of the shift, and the crowd paid only 15 percent"));
     CHECK_FALSE(says(girls[8]->GetEvents(), "the crowd paid only"));
     CHECK(says(arena.m_Events, "There were 9 fights."));
 }
