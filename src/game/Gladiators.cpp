@@ -24,7 +24,9 @@
 #include "cInventory.h"
 #include "cNameList.h"
 #include "cRng.h"
+#include "FreedomFight.h"
 #include "HeroPlay.h"
+#include "Kitchen.h"
 #include "WinnersEvening.h"
 #include "IGame.h"
 #include "Inventory.h"
@@ -426,12 +428,12 @@ sGear gear(const sGirl& girl, EStyle style) {
 double sStrength::used() const { return 0.5 + 0.5 * Experience / 100.0; }
 
 double sStrength::total() const {
-    return std::max(1.0, Skills * used() + Weapon + Armor + Accessory + Draught + Advantage + Tactics - Tired);
+    return std::max(1.0, Skills * used() + Weapon + Armor + Accessory + Draught + Food + Advantage + Tactics - Tired);
 }
 
 std::string sStrength::text() const {
     std::string text = std::to_string(std::lround(Skills * used())) + " skills";
-    text += signed_part(Weapon + Armor + Accessory, "gear") + signed_part(Draught, "draught") + signed_part(Advantage, "style") +
+    text += signed_part(Weapon + Armor + Accessory, "gear") + signed_part(Draught, "draught") + signed_part(Food, "food") + signed_part(Advantage, "style") +
             signed_part(Tactics, "tactics");
     return text + signed_part(-static_cast<int>(std::lround(Tired)), "tired");
 }
@@ -448,6 +450,7 @@ sStrength strength(const sGirl& girl, EStyle hers) {
     result.Armor = worn.ArmorPoints;
     if (kit::has(girl, kit::GRIP)) result.Accessory = kit::GRIP_POINTS;
     if (kit::drinks(girl)) result.Draught = kit::DRAUGHT_POINTS;
+    if (kitchen::hearty(girl)) result.Food = kitchen::STRENGTH;
     result.Tactics = TACTICS_POINTS * std::clamp(girl.m_Gladiator.Tactics, -1, 1);
     result.Tired = std::max(0, girl.tiredness() - 50) / 5.0 + std::max(0, 60 - girl.health()) / 6.0;
     if (data(hers).Magic) result.Tired += std::max(0, 30 - girl.mana()) / 3.0;
@@ -530,6 +533,7 @@ double wound_chance(const sGirl& girl, bool won, EStyle fights_as) {
     if (girl.m_Gladiator.Tactics > 0) chance *= 3;
     if (girl.m_Gladiator.Tactics < 0) chance /= 3;
     if (kit::has(girl, kit::PADDING)) chance /= 2;
+    if (kitchen::hearty(girl)) chance *= kitchen::LESS_HURT;
     return chance * through_armor(girl);
 }
 
@@ -546,7 +550,7 @@ void suffer(sGirl& girl, sResult& result) {
     constexpr int LEAST_HEALTH = 5, WOUNDED_TO = 30;
     result.Wounded = g_Dice.randomd(1.0) < wound_chance(girl, result.Won, result.Style);
     const double bruises = (result.Won ? g_Dice.closed_uniform(3, 10) : g_Dice.closed_uniform(10, 22)) * through_armor(girl) *
-                           (kit::has(girl, kit::PADDING) ? 0.5 : 1.0);
+                           (kit::has(girl, kit::PADDING) ? 0.5 : 1.0) * (kitchen::hearty(girl) ? kitchen::LESS_HURT : 1.0);
     girl.health(-std::clamp(static_cast<int>(std::lround(bruises)), 0, std::max(0, girl.health() - LEAST_HEALTH)));
     if (result.Wounded && g_Game->league().use_blessing()) {
         result.Wounded = false;
@@ -575,6 +579,7 @@ sResult fight(sGirl& girl, const sArenaOpponent& opponent, bool beast) {
     result.Again = result.Won != (roll < win_chance(result.Hers - result.Others));
     suffer(girl, result);
     learn(girl, result.Won, result.Others - result.Hers, beast ? 0.5 : 1.0);
+    if (beast && result.Won) freedom::beast_won(girl);
     return result;
 }
 
@@ -626,7 +631,7 @@ double spectators(double hers, double others) { return std::pow(std::max(0.0, (h
 
 double appeal(const sGirl& girl) {
     return std::clamp(1.0 + (girl.fame() + girl.beauty() - 100) / 500.0 + girl.get_trait_modifier("work.fightarena") / 100.0,
-                      0.5, 1.4) * (heroplay::played(girl) ? 1 + heroplay::CROWD : 1.0);
+                      0.5, 1.4) * (heroplay::played(girl) ? 1 + heroplay::CROWD : 1.0) * freedom::crowd(girl);
 }
 } // namespace gladiators
 
@@ -637,7 +642,7 @@ using gladiators::style_id;
 
 void sGladiator::save(tinyxml2::XMLElement& girl) const {
     // most girls never see the arena
-    if (Style < 0 && Experience < 0 && Tactics == 0 && Opponent.Name.empty() && Kit.empty()) return;
+    if (Style < 0 && Experience < 0 && Tactics == 0 && Opponent.Name.empty() && Kit.empty() && FreedomFrom < 0) return;
     auto& element = PushNewElement(girl, "Gladiator");
     if (Style >= 0) element.SetAttribute("Style", style_id(Style));
     if (NewStyle >= 0) {
@@ -661,6 +666,8 @@ void sGladiator::save(tinyxml2::XMLElement& girl) const {
         element.SetAttribute("EveningWeek", EveningWeek);
         element.SetAttribute("EveningAt", EveningAt.c_str());
     }
+    if (FedWeek >= 0) element.SetAttribute("FedWeek", FedWeek);
+    if (FreedomFrom >= 0) element.SetAttribute("FreedomFrom", FreedomFrom);
     if (HealedWeek > 0) element.SetAttribute("HealedWeek", HealedWeek);
     if (Wins > 0) element.SetAttribute("Wins", Wins);
     if (Losses > 0) element.SetAttribute("Losses", Losses);
@@ -697,6 +704,8 @@ void sGladiator::load(const tinyxml2::XMLElement& girl) {
     EveningOffer = element->BoolAttribute("EveningOffer", false);
     EveningWeek = element->IntAttribute("EveningWeek", -1);
     if (const char* at = element->Attribute("EveningAt")) EveningAt = at;
+    FedWeek = element->IntAttribute("FedWeek", -1);
+    FreedomFrom = element->IntAttribute("FreedomFrom", -1);
     HealedWeek = element->IntAttribute("HealedWeek", 0);
     Wins = element->IntAttribute("Wins", 0);
     Losses = element->IntAttribute("Losses", 0);

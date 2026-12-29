@@ -145,6 +145,10 @@ public:
     bool buy_beasts() const { return m_BuyBeasts && can_buy_beasts(); }
     void set_buy_beasts(bool enabled) { m_BuyBeasts = enabled; }
 
+    /// The farm only: hearty food for the fighters of the arena (Kitchen.h).
+    bool feeds_fighters() const { return m_FeedsFighters && m_Type == BuildingType::FARM; }
+    void set_feeds_fighters(bool enabled) { m_FeedsFighters = enabled; }
+
     /// The outfits the workshop does not make (costumes, gowns, armor) are bought in the town; see Outfits.h.
     bool buy_outfits() const { return m_BuyOutfits; }
     void set_buy_outfits(bool enabled) { m_BuyOutfits = enabled; }
@@ -237,6 +241,8 @@ public:
         int Admirers = 0;       ///< a brothel: rich guests who came to see the winner of the big tournament (WinnersEvening.h),
         std::string Winner;     ///< and her name
         int Bettors = 0;        ///< the arena: the gold of those who had a bet in your casino (ArenaBets.h)
+        int Fighters = 0;       ///< the farm: who had its hearty food, and how much of it (Kitchen.h)
+        int Hearty = 0;
     } m_Given;
     int                m_GuestsMissing[2] = {0, 0};    // the guests the district did not have, by day and at night (this week)
     int                m_TotalCustomers = 0;            // the total number of customers for the last week
@@ -362,6 +368,7 @@ private:
     bool m_AutoSell = false;
     bool m_TownDoctor = false;
     bool m_BuyBeasts = true;
+    bool m_FeedsFighters = false;
     bool m_BuyOutfits = false;
     int m_ClosedWeeks = 0;
     establishment::EClass m_Class = establishment::EClass::DIVE;

@@ -41,6 +41,7 @@
 #include "Applicants.h"
 #include "ArenaBets.h"
 #include "WinnersEvening.h"
+#include "FreedomFight.h"
 #include "ArenaKit.h"
 #include "League.h"
 #include "Audience.h"
@@ -666,6 +667,7 @@ void cGame::NextWeek()
     league().week_end();
     bets::noble_comes();
     evening::ask();
+    freedom::ask();
 
     g_LogFile.info("turn", "Runaways");
     UpdateRunaways();

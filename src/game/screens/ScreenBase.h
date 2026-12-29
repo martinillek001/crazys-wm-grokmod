@@ -222,6 +222,7 @@ namespace screens {
             int m_Gold_id            = -1;
             int m_GownsToggle_id     = -1;
             int m_GrandFeastToggle_id = -1;
+            int m_HeartyFoodToggle_id = -1;
             int m_HighMarginToggle_id = -1;
             int m_LetterBtn_id       = -1;
             int m_MassToggle_id      = -1;
@@ -305,6 +306,7 @@ namespace screens {
             int m_DetailsBtn_id      = -1;
             int m_DungeonHeader_id   = -1;
             int m_Farm_id            = -1;
+            int m_FreedomBtn_id      = -1;
             int m_GirlImage_id       = -1;
             int m_GirlList_id        = -1;
             int m_Gold_id            = -1;

@@ -18,6 +18,7 @@
 */
 #include "Fear.h"
 #include <sstream>
+#include "FreedomFight.h"
 #include "Law.h"
 #include "character/sGirl.h"
 #include "traits/ITraitsCollection.h"
@@ -200,6 +201,7 @@ bool cDungeon::LoadDungeonDataXML(const tinyxml2::XMLElement* pDungeon)    // lo
 
 void cDungeon::AddGirl(std::shared_ptr<sGirl> girl, int reason)
 {
+    freedom::break_word(*girl);
     if (reason == DUNGEON_GIRLKIDNAPPED)
     {
         if (g_Game->get_objective() && g_Game->get_objective()->m_Objective == OBJECTIVE_KIDNAPXGIRLS)

@@ -230,8 +230,9 @@ Open:
   the theatre (`Scholarship.h`, `HeroPlay.h`, `Gladiators.h`, `ArenaLessonsTests.cpp`)
 * [x] Stage 7, the third part: the evening of the winner in the brothel, and in your house the trophies, the show fight and the
   bodyguard (`WinnersEvening.h`, `Trophies.h`, `ShowFight.h`, `Bodyguard.h`, `ArenaHouseTests.cpp`)
-* [ ] Stage 7, the rest: the farm (food for fighters), the dungeon (a fight for her freedom) and what a star brings to other
-  buildings
+* [x] Stage 7, the fourth part: hearty food from the farm for the fighters, and the fight of a prisoner for her freedom
+  (`Kitchen.h`, `FreedomFight.h`, `ArenaFarmTests.cpp`)
+* [ ] Stage 7, the rest: what a star brings to other buildings
 * [ ] Stage 8: the town and the rivals
 * [ ] A wish for a horse of her own (Eowyn, Freya, Xena, Arwen), together with the breeding of horses
 * [ ] A veteran of the arena as a trainer of the gangs: the job does not exist yet (the bodyguard does)

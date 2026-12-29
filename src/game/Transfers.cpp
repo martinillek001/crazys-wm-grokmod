@@ -27,6 +27,7 @@
 #include "Factions.h"
 #include "Family.h"
 #include "Fear.h"
+#include "FreedomFight.h"
 #include "Gladiators.h"
 #include "IGame.h"
 #include "League.h"
@@ -35,6 +36,7 @@
 #include "Stamina.h"
 #include "cGangManager.hpp"
 #include "cGangs.h"
+#include "cGirls.h"
 #include "cGold.h"
 #include "cRival.h"
 #include "cRng.h"
@@ -200,7 +202,7 @@ std::shared_ptr<sGirl> come_alive(const sArenaOpponent& opponent) {
 void sTerms::left_player() {
     JoinedWeek = -1;
     End = 0;
-    Came = OnlyFights = Met = false;
+    Came = OnlyFights = Loyal = Met = false;
     Unmet = 0;
     AskedWeek = -1;
     Friends.clear();
@@ -217,11 +219,13 @@ void sTerms::save(tinyxml2::XMLElement& el) const {
     if (Scouted) el.SetAttribute("Scouted", true);
     if (BeatenWeek >= 0) el.SetAttribute("BeatenWeek", BeatenWeek);
     if (NursedWeek >= 0) el.SetAttribute("NursedWeek", NursedWeek);
+    if (KeptWeek >= 0) el.SetAttribute("KeptWeek", KeptWeek);
     if (RefusedWeek >= 0) el.SetAttribute("RefusedWeek", RefusedWeek);
     if (JoinedWeek >= 0) el.SetAttribute("JoinedWeek", JoinedWeek);
     if (End) el.SetAttribute("ContractEnd", End);
     if (Came) el.SetAttribute("ByContract", true);
     if (OnlyFights) el.SetAttribute("OnlyFights", true);
+    if (Loyal) el.SetAttribute("Loyal", true);
     if (Met) el.SetAttribute("WishMet", true);
     if (Unmet) el.SetAttribute("WishUnmet", Unmet);
     if (AskedWeek >= 0) el.SetAttribute("AskedWeek", AskedWeek);
@@ -245,11 +249,13 @@ void sTerms::load(const tinyxml2::XMLElement& el) {
     Scouted = el.BoolAttribute("Scouted", false);
     BeatenWeek = el.IntAttribute("BeatenWeek", -1);
     NursedWeek = el.IntAttribute("NursedWeek", -1);
+    KeptWeek = el.IntAttribute("KeptWeek", -1);
     RefusedWeek = el.IntAttribute("RefusedWeek", -1);
     JoinedWeek = el.IntAttribute("JoinedWeek", -1);
     End = el.IntAttribute("ContractEnd", 0);
     Came = el.BoolAttribute("ByContract", false);
     OnlyFights = el.BoolAttribute("OnlyFights", false);
+    Loyal = el.BoolAttribute("Loyal", false);
     Met = el.BoolAttribute("WishMet", false);
     Unmet = el.IntAttribute("WishUnmet", 0);
     AskedWeek = el.IntAttribute("AskedWeek", -1);
@@ -459,6 +465,8 @@ std::string cTransfers::text(const sFighter& fighter) const {
     }
     const int week = this_week();
     if (!his && lately(terms.NursedWeek, patients::NURSED_WEEKS)) ss << " She remembers how your clinic nursed her.";
+    if (!his && lately(terms.KeptWeek, CONTRACT_WEEKS)) ss << " You kept your word and set her free, and she has not forgotten it.";
+    if (girl && freedom::promised(*girl)) ss << "\n" << freedom::status(*girl) << " More people come to see her for it.";
     if (girl && girl->is_slave()) {
         const int percent = sale_percent(*girl);
         if (percent > 100) ss << "\nA buyer pays you " << gold_text(sale_prices({const_cast<sGirl*>(girl)}).front()) << " for her now.";
@@ -468,6 +476,8 @@ std::string cTransfers::text(const sFighter& fighter) const {
             ss << "\nA buyer pays you " << times_text(PRICE_PERCENT[fighter.League]) << ", but only in " << weeks_text(std::max({1, hers, last})) << ".";
         }
         if (terms.AskedWeek >= 0) ss << " She won the big tournament and asks you for her freedom.";
+    } else if (girl && terms.Loyal) {
+        ss << "\nYou kept your word and set her free, and she stays with you for good. She needs no contract and never refuses a fight.";
     } else if (girl && terms.End) {
         ss << "\nHer contract ends in " << weeks_text(std::max(1, terms.End - week)) << ". The next one costs " << gold_text(again(fighter)) << ".";
         if (terms.Unmet) ss << " She leaves in " << weeks_text(std::max(1, GRACE_WEEKS + 1 - terms.Unmet)) << " if you do not give her what she wants.";
@@ -496,6 +506,7 @@ int cTransfers::chance(const sFighter& fighter, sPromise promise) const {
     if (!stands(fighter)) points += CHANCE_DISLIKE;
     if (lately(terms.BeatenWeek, BEATEN_WEEKS)) points += CHANCE_BEATEN;
     if (lately(terms.NursedWeek, patients::NURSED_WEEKS)) points += patients::CHANCE_NURSED;
+    if (lately(terms.KeptWeek, CONTRACT_WEEKS)) points += freedom::CHANCE_KEPT;
     for (const auto& [id, other] : m_League.fighters()) {
         const auto& friends = other.Terms.Friends;
         if (std::count(friends.begin(), friends.end(), fighter.Id) && m_League.owner(other) == EOwner::PLAYER) {
@@ -725,7 +736,7 @@ std::string cTransfers::why_no_contract(const sFighter& fighter) const {
     const auto* girl = m_League.owner(fighter) == EOwner::PLAYER ? m_League.girl(fighter) : nullptr;
     if (!girl) return "She is not yours.";
     if (girl->is_slave()) return "She is a slave and needs no contract.";
-    if (bound(*girl)) return "She stays with you without a contract.";
+    if (bound(*girl) || fighter.Terms.Loyal) return "She stays with you without a contract.";
     if (fighter.Terms.End) {
         return fighter.Terms.Came ? "She has a contract. It goes on by itself, if she wants to stay and you have the gold."
                                   : "She has a contract, and no rival can lure her away until it ends.";
@@ -748,7 +759,7 @@ bool cTransfers::sign(int id) {
 
 bool cTransfers::contracted(const sGirl& girl) const {
     const auto* fighter = m_League.find(girl);
-    return fighter && !girl.is_slave() && fighter->Terms.End > 0;
+    return fighter && !girl.is_slave() && (fighter->Terms.End > 0 || fighter->Terms.Loyal);
 }
 
 std::string cTransfers::why_no_peace(const sFighter& fighter) const {
@@ -812,6 +823,7 @@ void cTransfers::sold(const sGirl& girl) {
 }
 
 void cTransfers::parted(sGirl& girl) {
+    freedom::forget(girl);
     auto* fighter = m_League.get(girl);
     if (!fighter || girl.IsUnique() || girl.is_dead()) return;
     kit::take_off(girl);
@@ -833,6 +845,53 @@ std::string cTransfers::freed(sGirl& girl) {
     }
     return fighter->Name + " wants " + wish_text(terms.Wish, *fighter) + ". She waits " + weeks_text(GRACE_WEEKS) + " for it and leaves if she does not get it.";
 }
+
+int cTransfers::stay_chance(const sGirl& girl) const {
+    const auto* fighter = m_League.find(girl);
+    if (!fighter || bound(girl)) return 100;
+    int points = chance(*fighter) + freedom::CHANCE_KEPT + girl.pclove() / freedom::CHANCE_LOVE;
+    // until now she got nothing of what she earned, but from now on she gets what every free girl gets
+    if (girl.house() > 50 && poaching::player_house_percent() <= 50) {
+        if (fighter->Terms.Wish == HALF) points += CHANCE_WISH;
+        if (fighter->Terms.Second == HALF) points += CHANCE_SECOND;
+    }
+    return std::clamp(points, CHANCE_LEAST, CHANCE_MOST);
+}
+
+std::string cTransfers::won_freedom(sGirl& girl, bool stays) {
+    auto* fighter = m_League.get(girl);
+    if (!fighter || bound(girl) || !girl.m_Building) return "She stays with you.";
+    auto& terms = fighter->Terms;
+    terms.AskedWeek = -1;
+    terms.Scouted = true;
+    if (!stays) {
+        terms.KeptWeek = this_week();
+        kit::take_off(girl);
+        parted(girl);
+        g_Game->girl_pool().GiveGirl(girl.m_Building->remove_girl(&girl));
+        return "Then she goes out through the gate, and she does not look back. She fights on her own account now, and she will not forget "
+               "that you kept your word.";
+    }
+    terms.Came = false;
+    terms.End = 0;
+    terms.Loyal = true;
+    girl.house(freedom::LOYAL_HOUSE);
+    return "She walks to the gate, stops and comes back: she stays with you for good. She needs no contract, asks only for a fifth of what she earns, "
+           "and never refuses a fight.";
+}
+
+bool cTransfers::loyal(const sGirl& girl) const {
+    const auto* fighter = m_League.find(girl);
+    return fighter && fighter->Terms.Loyal && !girl.is_slave();
+}
+
+void cTransfers::not_loyal(const sGirl& girl) {
+    if (auto* fighter = m_League.get(girl)) fighter->Terms.Loyal = false;
+}
+
+void cTransfers::broke_word() { m_BrokenWeek = this_week(); }
+
+int cTransfers::mistrust() const { return lately(m_BrokenWeek, BROKEN_WEEKS) ? BROKEN_WEEKS - (this_week() - m_BrokenWeek) : 0; }
 
 void cTransfers::becomes_record(sFighter& fighter, const sGirl& girl, const std::string& owner) {
     const auto style = gladiators::style(girl);
@@ -861,6 +920,7 @@ void cTransfers::go(sFighter& fighter, sGirl& girl) {
 
 void cTransfers::contract_week(sFighter& fighter, sGirl& girl, int week) {
     auto& terms = fighter.Terms;
+    if (terms.Loyal) return;
     if (bound(girl)) {
         // she is his wife or his ward now
         terms.End = 0;
@@ -975,7 +1035,7 @@ void cTransfers::lure_week(int week) {
     auto& rivals = g_Game->rivals();
     const auto wants_more = [&](const sFighter& fighter) {
         const auto* girl = m_League.owner(fighter) == EOwner::PLAYER ? m_League.girl(fighter) : nullptr;
-        return girl && girl->m_Building && !girl->is_slave() && !bound(*girl) && !g_Game->family().leaving(*girl) && !fighter.Terms.End;
+        return girl && girl->m_Building && !girl->is_slave() && !bound(*girl) && !g_Game->family().leaving(*girl) && !fighter.Terms.End && !fighter.Terms.Loyal;
     };
     if (m_Lured) {
         auto* fighter = m_League.get(m_Lured);

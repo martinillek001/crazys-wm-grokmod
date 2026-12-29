@@ -10,6 +10,7 @@
 #include "buildings/cBuilding.h"
 #include "IGame.h"
 #include "League.h"
+#include "FreedomFight.h"
 #include "cGangs.h"
 #include "cGangManager.hpp"
 #include "character/cCustomers.h"
@@ -379,6 +380,7 @@ int sGirl::get_stat(STATS stat_id) const
 
 void sGirl::run_away()
 {
+    freedom::forget(*this);
     // stage 3b: a girl the law protects tells the guard what was done to her; stage 2c: a slave without papers who has
     // nothing to tell still gives you away
     if (!law::testify(*this) && is_illegal_slave()) {

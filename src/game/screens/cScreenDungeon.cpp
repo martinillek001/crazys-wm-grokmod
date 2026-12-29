@@ -26,6 +26,7 @@
 #include "buildings/cDungeon.h"
 #include "character/cPlayer.h"
 #include "DungeonActions.h"
+#include "FreedomFight.h"
 #include "Law.h"
 #include "cTariff.h"
 #include "IGame.h"
@@ -101,6 +102,12 @@ void cScreenDungeon::setup_callbacks()
         init(true);         // the building chosen in the "release to" row stays
     });
 
+    SetButtonCallback(m_FreedomBtn_id, [this]() {
+        fight_for_freedom();
+        selection = -1;
+        init(true);         // the building chosen in the "release to" row stays
+    });
+
     SetListBoxSelectionCallback(m_GirlList_id, [this](int selected) {
         selection_change();
         if (IsMultiSelected(m_GirlList_id))         // disable buttons based on multiselection
@@ -160,6 +167,7 @@ void cScreenDungeon::init(bool back)
     }
     DisableWidget(m_ReleaseBtn_id);
     DisableWidget(m_HandOverBtn_id);
+    set_freedom_button(nullptr);
     DisableWidget(m_BrandSlaveBtn_id);
     DisableWidget(m_TortureBtn_id);
     DisableWidget(m_SellBtn_id);
@@ -193,6 +201,7 @@ void cScreenDungeon::selection_change()
         DisableWidget(m_InteractBtn_id);
         DisableWidget(m_ReleaseBtn_id);
         DisableWidget(m_HandOverBtn_id);
+        set_freedom_button(nullptr);
         DisableWidget(m_TortureBtn_id);
         DisableWidget(m_DetailsBtn_id);
         DisableWidget(m_SellBtn_id);
@@ -221,6 +230,7 @@ void cScreenDungeon::selection_change()
             return;
         }
         DisableWidget(m_DetailsBtn_id);
+        set_freedom_button(nullptr);
         DisableWidget(m_InteractBtn_id);
         DisableWidget(m_AllowFoodBtn_id, cust->m_Feeding);
         DisableWidget(m_StopFeedingBtn_id, !cust->m_Feeding);
@@ -249,7 +259,25 @@ void cScreenDungeon::selection_change()
         // stage 3b: what branding her costs with the law, for a single girl
         set_brand_tooltip(IsMultiSelected(m_GirlList_id) ? nullptr : dgirl->m_Girl.get(), dgirl->m_Reason);
     }
+    set_freedom_button(IsMultiSelected(m_GirlList_id) ? nullptr : girl.get());
     set_active_girl(std::move(girl));
+}
+
+void cScreenDungeon::set_freedom_button(const sGirl* girl)
+{
+    const std::string why_not = girl ? freedom::why_not(*girl) : "Choose one woman.";
+    DisableWidget(m_FreedomBtn_id, !why_not.empty());
+    const std::string wins = std::to_string(freedom::WINS);
+    SetWidgetTooltip(m_FreedomBtn_id, "Fight for her freedom", why_not.empty() || !girl ?
+                     "You promise that she is free after " + wins + " wins over other women. Until then she never refuses a fight, all "
+                     "she earns is yours, and more people come. You can still break your word." : why_not);
+}
+
+void cScreenDungeon::fight_for_freedom()
+{
+    const auto chosen = selected_prisoners();
+    if (chosen.Girls.size() != 1) return;
+    push_message(freedom::promise(g_Game->dungeon(), *chosen.Girls.front()), COLOR_NEUTRAL);
 }
 
 void cScreenDungeon::set_brand_tooltip(const sGirl* girl, int reason)

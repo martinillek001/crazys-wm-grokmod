@@ -72,6 +72,9 @@ namespace events {
     // WinnersEvening.lua: Ask
     constexpr const char* ARENA_EVENING = "arena:evening";
 
+    // FreedomFight.lua: Ask
+    constexpr const char* ARENA_FREEDOM = "arena:freedom";
+
 
 
     // DefaultGirl.xml

@@ -69,6 +69,9 @@ private:
     /// stage 3b: the brand button's tooltip from the screen file; a free girl's says what branding her costs
     std::string m_BrandTooltip;
     void set_brand_tooltip(const sGirl* girl, int reason);
+    /// Whether the chosen prisoner can fight for her freedom, and why not.
+    void set_freedom_button(const sGirl* girl);
+    void fight_for_freedom();
 
 public:
     // for tests
@@ -76,6 +79,7 @@ public:
     const cDestinationRow& destinations() const { return m_Destinations; }
     int list_id() const { return m_GirlList_id; }
     int hand_over_button() const { return m_HandOverBtn_id; }
+    int freedom_button() const { return m_FreedomBtn_id; }
     int release_button() const { return m_ReleaseBtn_id; }
     int rooms_text_id() const { return m_RoomsFree_id; }
     int brand_button() const { return m_BrandSlaveBtn_id; }

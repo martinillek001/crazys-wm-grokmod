@@ -7,6 +7,7 @@
 #include "cTariff.h"
 #include "InterfaceProcesses.h"
 #include "IGame.h"
+#include "FreedomFight.h"
 #include "League.h"
 #include "buildings/queries.h"
 #include "character/cPlayer.h"
@@ -539,6 +540,11 @@ void IBuildingScreenManagement::fire_girls() {
         return;
     }
 
+    std::string warning;
+    for (const sGirl* girl : slave_girls) {
+        if (freedom::promised(*girl)) warning = "You have promised " + girl->FullName() + " her freedom. If you sell her, you break your word.";
+    }
+
     std::vector<std::string> options;
     if(!free_girls.empty()) {
         if(free_girls.size() == 1) {
@@ -566,7 +572,7 @@ void IBuildingScreenManagement::fire_girls() {
     }
     options.emplace_back("Do nothing");
 
-    input_choice("", options, [free_girls=std::move(free_girls), slave_girls=std::move(slave_girls)](int selected) {
+    input_choice(warning, options, [free_girls=std::move(free_girls), slave_girls=std::move(slave_girls)](int selected) {
         if(selected == 0) {
             if(!free_girls.empty()) {
                 cGirls::FireGirls(free_girls);

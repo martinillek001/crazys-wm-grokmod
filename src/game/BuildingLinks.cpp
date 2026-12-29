@@ -32,6 +32,7 @@
 #include "Outfits.h"
 #include "Trophies.h"
 #include "WinnersEvening.h"
+#include "FreedomFight.h"
 #include "Stamina.h"
 #include "buildings/cBuilding.h"
 #include "buildings/cBuildingManager.h"
@@ -105,6 +106,9 @@ namespace {
             text = "It fed " + count(std::max(1, building.m_FoodEaten / kitchen::RATION), "girl", "girls") +
                    " last week and saved you " + std::to_string(kitchen::saves(building.m_FoodEaten)) + " gold.";
         }
+        if (building.m_Given.Fighters > 0) {
+            text += (text.empty() ? "" : " ") + count(building.m_Given.Fighters, "fighter", "fighters") + " had hearty food.";
+        }
         if (const int beasts = building.m_Produce[produce::BEASTS]) {
             text += (text.empty() ? "It bred " : " It bred ") + count(beasts, "beast", "beasts") + ".";
         }
@@ -167,6 +171,7 @@ namespace {
             wait = "The play about " + girl.FullName() + " draws " + std::to_string(std::lround(100 * heroplay::CROWD)) +
                    " % more people to her fights." + (wait.empty() ? "" : " " + wait);
         });
+        if (const std::string free = freedom::status(building); !free.empty()) wait = free + (wait.empty() ? "" : " " + wait);
         const int guards = workers(building, JOB_CITYGUARD);
         if (guards == 0) return wait;
         const int points = std::min(factions::CITY_GUARD_MAX_POINTS, guards * factions::CITY_GUARD_POINTS);

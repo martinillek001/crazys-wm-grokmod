@@ -38,6 +38,7 @@ public:
     // what the casino and the clinic have with the arena (ArenaBets.h, ArenaPatients.h)
     void update_book_widgets();
     void update_ward_widgets();
+    void update_farm_widgets();
     void choose_beds();
     void update_school_widgets();
     void choose_scholar();

@@ -95,11 +95,13 @@ namespace transfers {
         int BeatenWeek = -1;                    ///< when one of the player's women beat her last
         int RefusedWeek = -1;
         int NursedWeek = -1;                    ///< when the player's clinic healed her wound (ArenaPatients.h)
+        int KeptWeek = -1;                      ///< when the player kept his word and set her free (FreedomFight.h)
         // while she is the player's
         int JoinedWeek = -1;                    ///< since when she fights for him
         int End = 0;                            ///< the week in which her contract ends; 0 for none
         bool Came = false;                      ///< out of the league: a free one goes if there is no new contract
         bool OnlyFights = false;                ///< the player gave his word
+        bool Loyal = false;                     ///< the player set her free as he had promised, and she stays for good (FreedomFight.h)
         bool Met = false;                       ///< her wish was fulfilled in this contract
         int Unmet = 0;                          ///< for so many weeks it has not been any more
         int AskedWeek = -1;                     ///< a slave who won the big tournament asked for her freedom
@@ -191,6 +193,15 @@ namespace transfers {
         void parted(sGirl& girl);
         /// The player set her free: she stays with a contract, or she goes. Returns the sentence about it, or nothing.
         std::string freed(sGirl& girl);
+        /// She has won her freedom (FreedomFight.h): how likely it is that she stays with the player, and what she does.
+        int stay_chance(const sGirl& girl) const;
+        std::string won_freedom(sGirl& girl, bool stays);
+        bool loyal(const sGirl& girl) const;
+        /// She stays no longer for his sake, because of what he does to her.
+        void not_loyal(const sGirl& girl);
+        /// The player has broken his word, and for how many weeks nobody forgets it.
+        void broke_word();
+        int mistrust() const;
         /// Contracts go on by themselves and a rival is outbid, as long as there is gold for it.
         bool Keeps = true;
 

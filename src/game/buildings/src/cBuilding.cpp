@@ -534,6 +534,7 @@ void cBuilding::save_settings_xml(tinyxml2::XMLElement& root) const
     if (m_AutoSell) root.SetAttribute("AutoSell", true);
     if (m_TownDoctor) root.SetAttribute("TownDoctor", true);
     if (!m_BuyBeasts) root.SetAttribute("BuyBeasts", false);
+    if (m_FeedsFighters) root.SetAttribute("FeedsFighters", true);
     if (m_BuyOutfits) root.SetAttribute("BuyOutfits", true);
     if (m_Outfits > 0) root.SetAttribute("Outfits", m_Outfits);
     if (m_OrderWork[0] > 0) root.SetAttribute("SewingBegun", m_OrderWork[0]);
@@ -579,6 +580,7 @@ void cBuilding::load_settings_xml(const tinyxml2::XMLElement& root)
     m_AutoSell = root.BoolAttribute("AutoSell", false);
     m_TownDoctor = root.BoolAttribute("TownDoctor", false);
     m_BuyBeasts = root.BoolAttribute("BuyBeasts", true);
+    m_FeedsFighters = root.BoolAttribute("FeedsFighters", false);
     m_BuyOutfits = root.BoolAttribute("BuyOutfits", false);
     m_Outfits = std::max(0.0, root.DoubleAttribute("Outfits", 0));
     m_OrderWork[0] = std::clamp(root.IntAttribute("SewingBegun", 0), 0, outfits::WORK - 1);
@@ -645,6 +647,8 @@ void cBuilding::load_xml(const tinyxml2::XMLElement& root)
         m_Given.Cured = week->IntAttribute("Cured", 0);
         m_Given.Bettors = week->IntAttribute("Bettors", 0);
         m_Given.Admirers = week->IntAttribute("Admirers", 0);
+        m_Given.Fighters = week->IntAttribute("FightersFed", 0);
+        m_Given.Hearty = week->IntAttribute("HeartyFood", 0);
         if (const char* winner = week->Attribute("Winner")) m_Given.Winner = winner;
         for (int i = 0; i < outfits::NUM_OUTFITS; ++i) {
             m_OutfitsMade[i] = week->IntAttribute(("Outfits" + std::to_string(i)).c_str(), 0);
@@ -682,6 +686,10 @@ void cBuilding::save_xml(tinyxml2::XMLElement& root) const
     if (m_Given.Tiredness > 0) week.SetAttribute("TirednessTaken", m_Given.Tiredness);
     if (m_Given.Cured > 0) week.SetAttribute("Cured", m_Given.Cured);
     if (m_Given.Bettors > 0) week.SetAttribute("Bettors", m_Given.Bettors);
+    if (m_Given.Fighters > 0) {
+        week.SetAttribute("FightersFed", m_Given.Fighters);
+        week.SetAttribute("HeartyFood", m_Given.Hearty);
+    }
     if (m_Given.Admirers > 0) {
         week.SetAttribute("Admirers", m_Given.Admirers);
         week.SetAttribute("Winner", m_Given.Winner.c_str());
@@ -1812,7 +1820,7 @@ long cBuilding::store_worth() const {
 }
 
 long cBuilding::own_use_worth() const {
-    long worth = kitchen::saves(m_FoodEaten) + m_KitWorth;
+    long worth = kitchen::saves(m_FoodEaten) + kitchen::worth(m_Given.Hearty) + m_KitWorth;
     for (int made : m_OutfitsMade) worth += made * outfits::WORTH;
     return worth;
 }

@@ -1,4 +1,51 @@
 # After Velvet Crown 1.5 alpha
+## The arena and the other buildings: the farm and the dungeon
+The fourth part of the seventh step of the new arena. The farm makes your fighters stronger, and a prisoner can win her freedom.
+Nothing of it needs a click every week.
+* **Hearty food**, a box in the setup of the farm. At the end of a week each fighter eats 240 units of food more from your store,
+  the strongest first, after all your girls have had their common food. That is worth 24 gold at the market. Nobody buys it in the
+  town: what the store does not have, they do not get. In the next week a fighter who had it has 2 points of strength more, with
+  weapons and with magic, and a fifth fewer wounds and bruises, and a fight of the big tournament costs her 3 points of strength
+  in place of 4. The marketer leaves this food in the store, too.
+* **The fight for her freedom**, a button in the dungeon. You promise a captive or a slave that she is free after six wins over
+  other women. She moves into your arena, she never refuses a fight, and all that she earns is yours. A quarter more people come
+  to see her, and half more to the fight that can set her free. A win over a beast does not count. Your daughters can not be
+  promised it.
+* **Do you keep your word?** After the sixth win the game asks you.
+  * You keep it: she is free, has nothing to tell the guard, and the church likes it (+3). She may stay with you, more likely if
+    you have what she wants and if she loves you. A **loyal fighter** stays for good: she needs no contract, asks only for a fifth of
+    what she earns, never refuses a fight, and no rival can lure her. If she goes, she fights on in the league on her own account
+    and signs with you more easily for half a year (+25 percent).
+  * You break it: she stays yours with all that she earns, but she is unhappy, obeys less and hates you for it. The others who
+    fight for their freedom trust you less, the church minds it (-3), for a year no prisoner believes you, and some women of the
+    league do not sign with a man who breaks his word. To sell her or to throw her back into the dungeon breaks it, too.
+* The question before a sale and the news say that you break your word.
+* The cards of the farm and of the arena in the town, her sheet and the League say how far she is and who had the hearty food.
+
+### Measured
+| Four fighters with skills of 60, two years, 100 games each | Gold a week, less the worth of the hearty food |
+|---|---|
+| Common food | 2,080 |
+| Hearty food | 2,150 |
+
+* The difference is small and not quite certain (each number can be off by 40), and that is what it should be: the food is worth it if
+  your farm makes more than the town pays well for, and more so for strong fighters.
+
+| A captive from the catacombs with skills of about 50, one year | Gold in all | |
+|---|---|---|
+| You sell her at once | 660 | |
+| You keep your word | 7,700 | 71 of 100 stay |
+| You break it | 11,500 | nobody believes you for a year |
+| You brand her, and she fights | 14,400 | she remains a slave |
+
+* The six wins take 13 weeks and bring 2,300 gold, with skills of 76 they take 10 weeks and bring 4,100. A branded woman needs 15 to
+  18 weeks for six wins and brings 1,900 gold until then, because she refuses fights and fewer people come.
+* 40 to 100 games each. The gold of a whole year can be off by 1,000 to 1,600.
+
+### Repaired
+* In the small window (1024 x 768) the list of the dungeon cut the words "Catacombs", "Health" and "Happy". Its columns have the right
+  width now.
+
 ## The arena and the other buildings: the brothel and your house
 The third part of the seventh step of the new arena. To win the big tournament means more now: the town wants to see the winner,
 and her cup stays in your house. Nothing of it needs a click every week.
