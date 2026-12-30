@@ -271,7 +271,12 @@ std::shared_ptr<sGirl> cRandomGirls::create_from_template(const sRandomGirl& tem
 
     // load triggers
     for(auto& trigger : template_.Triggers) {
-        newGirl->m_EventMapping->SetEventHandler(trigger.Event, trigger.Script, trigger.Function);
+        try {
+            newGirl->m_EventMapping->SetEventHandler(trigger.Event, trigger.Script, trigger.Function);
+        } catch (const std::exception& error) {
+            // a script that is missing costs only its event, not the girl
+            g_LogFile.error("girls", "Random girl ", template_.Name, ": ", error.what());
+        }
     }
 
     // `J` more usefull log for rgirl
@@ -326,7 +331,7 @@ namespace {
     void process_trait_xml(sRandomGirl& target, const tinyxml2::XMLElement& el, bool is_v0)
     {
         std::string trait_name = GetStringAttribute(el, "Name");
-        if(is_v0 && trait_name == "Dependant") {
+        if(trait_name == "Dependant") {
             trait_name = traits::DEPENDENT;
             g_LogFile.debug("traits", "Found misspelled trait `Dependant` for random girl ", target.Name);
         } else if(trait_name == "Incorporial") {
@@ -458,7 +463,8 @@ namespace {
         set_from_attr("Arena", target.SpawnWeights[static_cast<int>(SpawnReason::ARENA)]);
         set_from_attr("YourDaughter", target.SpawnWeights[static_cast<int>(SpawnReason::PLAYER_DAUGHTER)]);
 
-        if(!get_yesno_attr("Human")) {
+        // a file that does not say it is about a human, like the girls with a name
+        if(el.Attribute("Human") && !get_yesno_attr("Human")) {
             target.Traits.emplace_back(sRandomGirl::sTraitSpawnInfo{traits::NOT_HUMAN, 100});
         }
 

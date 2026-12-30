@@ -101,6 +101,9 @@ struct sEffect
     // only items that are used up (food and makeup) roll for it: an item she wears must take back what it gave
     int m_Chance = 100;
 
+    // 0: she always gets it; otherwise the number of the outcome of the item it belongs to, see sInventoryItem
+    int m_Outcome = 0;
+
     // end mod
 };
 
@@ -185,6 +188,17 @@ struct sInventoryItem
      *    the number of effects this item has
      */
     std::vector<sEffect> m_Effects;
+    /*
+     *    food and makeup may have several outcomes (<Outcome Weight="2"> around the effects): whoever uses the item
+     *    gets one of them, by their weights. The effect of outcome i + 1 has the weight m_OutcomeWeights[i].
+     */
+    std::vector<int> m_OutcomeWeights;
+    /// Rolls the outcome of one use, 0 if the item has none.
+    int roll_outcome() const;
+    /// The chance in percent that using the item has this effect, in whichever of its outcomes.
+    int chance_of(const sEffect& effect) const;
+    /// Whether an earlier outcome has the same effect; chance_of() counts them together. `effect` is one of m_Effects.
+    bool repeats_effect(const sEffect& effect) const;
     /*
      *    how much the item is worth?
      */

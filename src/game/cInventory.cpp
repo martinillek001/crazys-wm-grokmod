@@ -19,6 +19,7 @@
 #include <tinyxml2.h>
 #include "cInventory.h"
 #include <iostream>
+#include <numeric>
 #include "cGirls.h"
 #include "character/pregnancy.h"
 #include "character/sGirl.h"
@@ -30,6 +31,7 @@
 #include "xml/util.h"
 #include "xml/getattr.h"
 #include "Inventory.h"
+#include "traits/ITraitsCollection.h"
 
 #include "utils/algorithms.hpp"
 
@@ -85,11 +87,12 @@ void cInventory::GivePlayerAllItems()
 /*
  * should make this part of the cInventoryItem
  */
-static void do_effects(tinyxml2::XMLElement *parent, sInventoryItem *item)
+static void do_effects(tinyxml2::XMLElement *parent, sInventoryItem *item, int outcome = 0)
 {
     for (auto el = parent->FirstChildElement("Effect"); el; el = el->NextSiblingElement("Effect"))
     {
         sEffect eff;
+        eff.m_Outcome = outcome;
         if (auto pt = el->Attribute("What")) eff.set_what(pt);
         if (auto pt = el->Attribute("Name"))
         {
@@ -133,6 +136,72 @@ static void do_effects(tinyxml2::XMLElement *parent, sInventoryItem *item)
         item->m_Effects.push_back(std::move(eff));
     }
 }
+
+/// Reads the outcomes of an item, of which each use has one.
+static void do_outcomes(tinyxml2::XMLElement& parent, sInventoryItem& item)
+{
+    for (auto* el = parent.FirstChildElement("Outcome"); el; el = el->NextSiblingElement("Outcome"))
+    {
+        if (item.m_Type != sInventoryItem::Food && item.m_Type != sInventoryItem::Makeup) {
+            // what she wears must take back what it gave
+            g_LogFile.error("items", "Item '", item.m_Name, "': only food and makeup can have an Outcome, skipping it.");
+            return;
+        }
+        item.m_OutcomeWeights.push_back(std::max(1, el->IntAttribute("Weight", 1)));
+        do_effects(el, &item, static_cast<int>(item.m_OutcomeWeights.size()));
+    }
+}
+
+static bool same_effect(const sEffect& a, const sEffect& b)
+{
+    if (a.m_Affects != b.m_Affects || a.m_Amount != b.m_Amount || a.m_Duration != b.m_Duration) return false;
+    return a.m_Affects == sEffect::Trait ? a.m_Trait == b.m_Trait : a.m_EffectID == b.m_EffectID;
+}
+
+/// The name without the blanks, dots and commas that told variants of an item apart in older versions.
+static std::string plain_item_name(const std::string& name)
+{
+    std::string plain;
+    bool gap = false;
+    for (const char c : name) {
+        if (c == ' ' || c == '.' || c == ',') { gap = !plain.empty(); continue; }
+        if (gap) plain += ' ';
+        gap = false;
+        plain += c;
+    }
+    return plain;
+}
+
+int sInventoryItem::roll_outcome() const
+{
+    if (m_OutcomeWeights.empty()) return 0;
+    int roll = g_Dice.random(std::accumulate(begin(m_OutcomeWeights), end(m_OutcomeWeights), 0));
+    int outcome = 0;
+    while (roll >= m_OutcomeWeights[outcome]) roll -= m_OutcomeWeights[outcome++];
+    return outcome + 1;
+}
+
+int sInventoryItem::chance_of(const sEffect& effect) const
+{
+    if (effect.m_Outcome == 0) return effect.m_Chance;
+    const int sum = std::accumulate(begin(m_OutcomeWeights), end(m_OutcomeWeights), 0);
+    int chance = 0;
+    for (const auto& other : m_Effects) {
+        if (other.m_Outcome != 0 && same_effect(other, effect)) chance += other.m_Chance * m_OutcomeWeights[other.m_Outcome - 1];
+    }
+    return (chance + sum / 2) / sum;
+}
+
+bool sInventoryItem::repeats_effect(const sEffect& effect) const
+{
+    if (effect.m_Outcome == 0) return false;
+    for (const auto& other : m_Effects) {
+        if (&other == &effect) return false;
+        if (other.m_Outcome != 0 && same_effect(other, effect)) return true;
+    }
+    return false;
+}
+
 /*
 void cInventory::AddItem(sInventoryItem* item)
 {
@@ -238,6 +307,13 @@ const sInventoryItem* cInventory::GetItem(const string& name)
     {
         if (item->m_Name == name) return item.get();
     }
+    // Older saves and girl files may have one of the variants, like "Cold  Turkey ", that are one item now
+    const std::string plain = plain_item_name(name);
+    if (plain.empty()) return nullptr;
+    for (auto& item : m_Items)
+    {
+        if (plain_item_name(item->m_Name) == plain) return item.get();
+    }
     return nullptr;
 }
 
@@ -271,22 +347,23 @@ void cInventory::Equip(sGirl& girl, const sInventoryItem* item, bool force)
     }
     else if (stringtolowerj(item->m_Name) == stringtolowerj("Reset Potion MK ii"))
     {
-        /// TODO (traits) RESET POTION MK ii
-        /*
-        // remove all traits
+        // Everything that is hers goes, also what sleeps in her. What she wears still gives its traits.
         girl.set_stat(STAT_HEALTH, 100);        // `J` revive dead girls
-        for (int i = 0; i < MAXNUM_TRAITS; i++)
-        {
-            if (girl.m_Traits[i]) girl.remove_trait(girl.m_Traits[i]->name(), false, true, false);
+        auto& her_traits = girl.raw_traits();
+        her_traits.update();
+        for (const auto& info : her_traits.get_trait_info()) {
+            switch (info.type) {
+                case traits::sTraitInfo::INHERENT:  her_traits.remove_inherent_trait(info.trait); break;
+                case traits::sTraitInfo::PERMANENT: her_traits.remove_permanent_trait(info.trait); break;
+                case traits::sTraitInfo::DYNAMIC:   her_traits.remove_temporary_trait(info.trait); break;
+            }
         }
-        cGirls::RemoveAllRememberedTraits(girl);
+        her_traits.update();
 
         g_Game->push_message(girl.FullName() + ": " + item->m_Name +
-                             ": The use of this item has removed all her traits.", COLOR_BLUE);
+                             ": The use of this item has removed all her traits.", COLOR_NEUTRAL);
         girl.remove_item(item);
-        cGirls::ApplyTraits(girl);
         cGirls::CalculateGirlType(girl);
-         */
         return;
     }
     else if (girl.is_dead() ||                    // dead girls shouldn't be able to equip or use anything
@@ -304,6 +381,9 @@ void cInventory::Equip(sGirl& girl, const sInventoryItem* item, bool force)
         }
     }
 
+    // if the item has several outcomes, this use has one of them
+    const int outcome = item->roll_outcome();
+
     bool usenewpreg = false;
 #if 1        // `J` Pregnancy item fix
     usenewpreg = true;
@@ -314,7 +394,7 @@ void cInventory::Equip(sGirl& girl, const sInventoryItem* item, bool force)
 
     for (auto effect : item->m_Effects)
     {
-        if(g_Dice % 100 >= effect.m_Chance) {
+        if((effect.m_Outcome != 0 && effect.m_Outcome != outcome) || g_Dice % 100 >= effect.m_Chance) {
             continue;
         }
         int affects = effect.m_Affects;
@@ -434,6 +514,7 @@ void cInventory::Equip(sGirl& girl, const sInventoryItem* item, bool force)
     bool is_consumed = item->m_Type == sInventoryItem::Food || item->m_Type == sInventoryItem::Makeup;
     for (int i = 0; i < item->m_Effects.size(); i++)
     {
+        if (item->m_Effects[i].m_Outcome != 0 && item->m_Effects[i].m_Outcome != outcome) continue;
         // Only what is used up rolls for its effects: what she wears must take back what it gave when she takes it off.
         // The pregnancies had their roll above.
         if (is_consumed && !g_Dice.percent(item->m_Effects[i].m_Chance)) continue;
@@ -596,6 +677,7 @@ static std::unique_ptr<sInventoryItem> handle_element(tinyxml2::XMLElement& el)
     }
 
     do_effects(&el, item.get());
+    do_outcomes(el, *item);
     //    do_tests(el, item);        //    `J` will be added in the future (hopefully)
     return item;
 }
@@ -610,6 +692,12 @@ bool cInventory::LoadItemsXML(const string& filename)
             auto item = handle_element(el);
             if (item->m_Name.empty()) {
                 g_LogFile.error("items","Item in '", filename, "' has no name!");
+                continue;
+            }
+            if (std::any_of(begin(m_Items), end(m_Items), [&](const auto& other) { return other && other->m_Name == item->m_Name; })) {
+                // girls, saves and scripts know an item by its name, so a second one would turn into the first
+                g_LogFile.warning("items", "There is already an item '", item->m_Name, "', skipping the one in '",
+                                  filename, "' (", el.GetLineNum(), ")");
                 continue;
             }
             g_LogFile.debug("items", "Loading item ", item->m_Name);

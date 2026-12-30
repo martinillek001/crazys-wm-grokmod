@@ -64,7 +64,8 @@ install(DIRECTORY
 # make sure there is a Saves directory
 install(DIRECTORY DESTINATION Saves)
 
-install(FILES Resources/Characters/randoms.rgirlsx DESTINATION Resources/Characters)
+install(FILES Resources/Characters/randoms.rgirlsx Resources/Characters/arena.girlsx Resources/Characters/digimon.girlsx
+              "Resources/Characters/China Dress.rgirlsx" DESTINATION Resources/Characters)
 install(DIRECTORY "Resources/Characters/Arena Stars" DESTINATION Resources/Characters)
 if(NOT ${PROJECT_VERSION_TYPE} STREQUAL "alpha")
     install(DIRECTORY Resources/DefaultImages DESTINATION Resources)

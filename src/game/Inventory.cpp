@@ -167,18 +167,15 @@ void Inventory::load_from_xml(const tinyxml2::XMLElement& root, ICharacter* char
             std::string name = elItem.Attribute("Name");
             const sInventoryItem* item = g_Game->inventory_manager().GetItem(name);
             if (!item) {
-                // the Art Easel had a space after its name in older saves
-                name.erase(name.find_last_not_of(' ') + 1);
-                item = g_Game->inventory_manager().GetItem(name);
-            }
-            if (!item) {
                 // TODO log error
                 continue;
             }
 
             int amount = 1;
             if (elItem.Attribute("Amount"))    elItem.QueryIntAttribute("Amount", &amount);
-            m_ItemCounts[item].count = GetIntAttribute(elItem, "Amount");
+            // several entries may have become one item
+            const int had = get_num_items(item);
+            m_ItemCounts[item].count = std::min(int(MAX_ITEM_COUNT), had + GetIntAttribute(elItem, "Amount"));
             int num_eq = elItem.IntAttribute("Equip", 0);
             if(num_eq > 0) {
                 assert(character);

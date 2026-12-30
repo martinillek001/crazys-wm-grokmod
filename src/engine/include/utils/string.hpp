@@ -79,6 +79,12 @@ struct sCaseInsensitiveEqual {
     bool operator()(const T& left, const T& right) const { return iequals(left, right); };
 };
 
+/// Removes the last character of UTF-8 text, however many bytes it has.
+inline void pop_utf8(std::string& text) {
+    while (!text.empty() && (static_cast<unsigned char>(text.back()) & 0xC0) == 0x80) text.pop_back();
+    if (!text.empty()) text.pop_back();
+}
+
 // Read one line from `is`. The terminating newline is '\n', '\r' (or
 // '\r\n'. End-of-file also ends the line.
 std::string readline(std::istream& is);

@@ -309,7 +309,7 @@ TEST_CASE("rival kidnapping: a gang that beats her guards takes her, and the riv
 }
 
 TEST_CASE("rival kidnapping: a beaten gang goes home, and the house is on its guard") {
-    g_Dice.seed(404u);
+    g_Dice.seed(5u);
     test_game::sHeadlessGame game;
     empty_town();
     cRival& rival = quiet_rival(EClass::TOWNHOUSE);

@@ -485,7 +485,7 @@ function emptyView() {
         F.game ? h('p', null, GE.t('Editor čte dívky ze hry v {0}.', F.game.path)) : kept ? h('p', null, GE.t('Editor si pamatuje složku hry. Prohlížeč se jen zeptá, jestli do ní smí.')) : F.canOpen() ? h('p', null, GE.t('Otevři složku hry, ve které je config.xml. Podle něj editor najde složku s dívkami, i když je jinde. Prohlížeč se zeptá na povolení, protože editor bude soubory v ní měnit.')) :
             h('p', null, GE.t('Tenhle prohlížeč neumí ukládat přímo do složky. Soubory tu otevřeš a upravené si stáhneš. V Chromu nebo Edgi se ukládají rovnou.')),
         kept ? h('div', {class: 'row'}, h('button', {class: 'main', onclick: openKept}, GE.t('Načíst dívky ze hry')), h('span', {class: 'note'}, GE.t('Složka z minula: {0}', kept.dir.name))) : null,
-        F.game ? null : h('p', {class: 'note'}, GE.t('Nechceš složku vybírat? Nahraj do složky hry i soubory Editor divek.cmd a GirlEditor.ps1 a editor spouštěj souborem Editor divek.cmd.')),
+        F.game ? null : h('p', {class: 'note'}, GE.t('Nechceš složku vybírat? Nahraj do složky hry i soubory GirlEditor.cmd a GirlEditor.ps1 a editor spouštěj souborem GirlEditor.cmd.')),
         h('div', {class: 'row'}, F.game ? h('button', {class: 'main', onclick: readGame}, GE.t('Načíst dívky ze hry')) : F.canOpen() ? h('button', {class: kept ? '' : 'main', onclick: openFolder}, kept ? GE.t('Otevřít jinou složku') : GE.t('Otevřít složku')) : null, h('button', {onclick: openFiles, class: F.canOpen() ? '' : 'main'}, GE.t('Otevřít soubory')),
             h('button', {onclick: newGirl}, GE.t('Nová dívka')), h('button', {onclick: () => { S.view = 'gen'; render(); }}, GE.t('Vygenerovat nové dívky'))),
         h('p', {class: 'note'}, GE.t('Před prvním přepsáním souboru vznikne vedle něj záloha s koncovkou .zaloha. Nic se neposílá na internet.')));
@@ -705,7 +705,7 @@ function traitsTab(v, o) {
         if (sig === signature) return;
         signature = sig;
         heading.textContent = random ? GE.t('Možné vlastnosti ({0})', w.traits.length) : GE.t('Její vlastnosti ({0})', w.traits.length);
-        const list = w.traits.map(t => GE.traitAs(t.name, !version));
+        const list = w.traits.map(t => GE.traitAs(t.name));
         chosen.replaceChildren(...w.traits.map((t, i) => {
             const trait = list[i], against = trait ? list.filter((p, j) => p && j !== i && p !== trait && GE.conflict(p, trait)).map(p => p.name) : [];
             const blocked = !random && trait && w.blocked.find(b => b.trait === trait);
@@ -717,7 +717,7 @@ function traitsTab(v, o) {
         fill();
     });
     function fill() {
-        const w = viewOf(find(S.sel)), mine = w.traits.map(t => GE.traitAs(t.name, !version)).filter(Boolean), words = lower(traitFind).split(/\s+/).filter(Boolean);
+        const w = viewOf(find(S.sel)), mine = w.traits.map(t => GE.traitAs(t.name)).filter(Boolean), words = lower(traitFind).split(/\s+/).filter(Boolean);
         const hits = D.traits.filter(t => !GE.RETIRED.includes(lower(t.name)) && !mine.includes(t) && words.every(x => lower(t.name + ' ' + traitText(t) + ' ' + t.desc).includes(x)));
         const files = FILE_ORDER.concat(D.traits.map(t => t.file)).filter((f, i, all) => all.indexOf(f) === i);
         offer.replaceChildren(...files.flatMap(f => {
@@ -753,7 +753,7 @@ function itemsTab(v) {
         signature = sig;
         heading.textContent = random ? GE.t('Možné předměty ({0})', w.items.length) : GE.t('Její předměty ({0})', w.items.length);
         chosen.replaceChildren(...w.items.map(t => {
-            const item = D.itemLookup.get(t.name);
+            const item = GE.item(t.name);
             return h('div', {class: 'entry'}, h('div', {class: 'grow'}, t.name === null ? GE.t('(bez názvu)') : t.name, h('small', null, item ? itemKind(item[1]) + ' · ' + item[2] : GE.t('Hra tento předmět nezná'))),
                 random ? [percentInput(t.index, 'items', t.name || ''), '%'] : null, h('button', {class: 'small', 'aria-label': GE.t('Odebrat {0}', t.name), onclick: () => { changeGirl(S.sel, s => GE.removeChild(s, t.index)); refresh(); }}, GE.t('Odebrat')));
         }), w.items.length ? '' : h('p', {class: 'note'}, GE.t('Zatím žádné. Oblečení a zbraně si dívka rovnou nasadí.')));
@@ -780,7 +780,7 @@ function moreTab(v, o) {
     }
     if (v.kind === 'unique' || v.version) {
         const set = (t, name) => (s, text) => v.kind === 'unique' ? GE.setTrigger(s, t.index, {[name]: text}) : GE.setChild(s, t.index, {[name]: text});
-        box.append(h('div', {class: 'col'}, h('h3', null, GE.t('Vlastní události')), h('p', {class: 'note'}, GE.t('Skript .lua ze složky Resources/Scripts a jeho funkce. Když neexistují, hra dívku nenačte.')),
+        box.append(h('div', {class: 'col'}, h('h3', null, GE.t('Vlastní události')), h('p', {class: 'note'}, GE.t('Skript .lua ze složky Resources/Scripts a jeho funkce. Když neexistují, hra událost přeskočí.')),
             v.triggers.map(t => h('div', {class: 'row'}, edit(GE.t('Událost'), t.event, set(t, 'Name')), edit(GE.t('Skript'), t.script, set(t, 'Script')), edit(GE.t('Funkce'), t.fn, set(t, 'Function')),
                 bin(s => v.kind === 'unique' ? GE.setTrigger(s, t.index, null) : GE.removeChild(s, t.index)))),
             h('div', null, h('button', {onclick: () => redo2(s => v.kind === 'unique' ? GE.setTrigger(s, -1, {Name: 'girl:meet:town', Script: 'MeetTownDefault.lua', Function: 'MeetTown'}) : GE.addChild(s, 'Trigger', {Name: '', Script: '', Function: ''}))}, GE.t('Přidat událost')))));
@@ -806,7 +806,7 @@ function tryTab(v, o) {
         const cols = ['Beauty', 'Charisma', 'Intelligence', 'Constitution', 'Agility', 'Combat', 'Magic', 'Service'];
         const count = new Map(), total = 2000, dice = GE.rng('often' + S.sample);
         for (let i = 0; i < total; ++i) for (const t of GE.roll(w, dice).traits) count.set(t.name, (count.get(t.name) || 0) + 1);
-        const wish = new Map(w.traits.map(t => [GE.traitAs(t.name, !w.version), t.percent]).filter(e => e[0]).map(e => [e[0].name, e[1]]));
+        const wish = new Map(w.traits.map(t => [GE.traitAs(t.name), t.percent]).filter(e => e[0]).map(e => [e[0].name, e[1]]));
         for (const n of wish.keys()) if (!count.has(n)) count.set(n, 0);
         table.replaceChildren(h('div', {style: 'overflow-x:auto'}, h('table', null, h('thead', null, h('tr', null, h('th', null, GE.t('Jméno')), h('th', {class: 'num'}, GE.t('Věk')), cols.map(c => h('th', {class: 'num', title: meaning(c)}, c)), h('th', null, GE.t('Účinné vlastnosti')))),
             h('tbody', null, girls.map(g => h('tr', null, h('td', null, g.name), h('td', {class: 'num'}, g.result.Age), cols.map(c => h('td', {class: 'num'}, g.result[c])), h('td', null, g.traits.map(t => t.name).join(', ') + (g.items.length ? ' · ' + g.items.join(', ') : ''))))))),

@@ -21,6 +21,7 @@
 #include <algorithm>
 #include <cstdlib>
 #include "IGame.h"
+#include "utils/string.hpp"
 #include "cGold.h"
 #include "buildings/cBuildingManager.h"
 #include "buildings/cBuilding.h"
@@ -91,12 +92,6 @@ namespace {
 
     bool inside(const SDL_Rect& r, int x, int y) {
         return x >= r.x && y >= r.y && x < r.x + r.w && y < r.y + r.h;
-    }
-
-    /// Removes the last character of UTF-8 text.
-    void pop_utf8(std::string& text) {
-        while (!text.empty() && (static_cast<unsigned char>(text.back()) & 0xC0) == 0x80) text.pop_back();
-        if (!text.empty()) text.pop_back();
     }
 
     /// At most `max_lines` lines; if there were more, the last one ends with an ellipsis and still fits `width`.

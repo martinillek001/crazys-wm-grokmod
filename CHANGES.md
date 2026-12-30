@@ -5,7 +5,7 @@
   converts them. It is in Czech, with the English names of the game.
 * It shows what the traits do to each number, rolls ten girls of a random type as the game would, and finds mistakes before the game does.
   The first save of a file leaves a copy of the old one beside it. One click makes the suggested repair and saves it.
-  On Windows, `Editor divek.cmd` beside it opens it with the girls of the game, without picking a folder.
+  On Windows, `GirlEditor.cmd` beside it opens it with the girls of the game, without picking a folder.
   A new girl can be unique or a type, empty or generated at random. The editor speaks Czech, English, German, Spanish, French,
   Russian and Chinese.
   It finds the girls where `config.xml` says, also in several folders or outside of the game. It remembers the folder of the game, so the next time one click and the permission of the browser are enough.
@@ -19,6 +19,17 @@
 
 ## Girl files and traits: repairs
 ### Repaired
+* **Letters with accents on Windows** (10 version 1903 and later): the game finds girl files, image folders and pictures with any
+  letters in their names, and saves a game under such a name. Before, it did not find them and could not write such a save.
+* **An event of a girl that names a missing script or function** costs only that event. Before, the game did not load the girl, and a
+  random type with such an event broke the moment she should appear.
+* A random girl of the older format whose file does not say `Human` is human. Only `Human="No"` makes her Not Human.
+* The misspelled trait `Dependant` counts as Dependent in the newer format of random girls as well.
+* **Dice from below zero to above it** gave one more than the maximum at times, also to scripts. The small luck in parrying and
+  evading keeps its size, 5 % either way.
+* The width of text with accents is measured as it is drawn, so lines break and labels fit where they should. Backspace in a text
+  field removes a whole letter with an accent, not half of it.
+* `arena.girlsx`, `digimon.girlsx` and `China Dress.rgirlsx` are installed with the game, without their pictures.
 * **Random girls of the newer file format** (`<Girls Version="1">`) appear where their file says. The game read the `Spawn` weights and
   threw them away, so such a girl hardly ever came. A girl without any `Spawn` appears like one of the old format: everywhere but
   in the catacombs, in the arena and as your daughter.
@@ -30,6 +41,22 @@
 * If a girl file has two traits that exclude each other, the same one counts as before. Girls in old games keep the traits that work now.
 * Cow Tits, Dry Milk, Scarce Lactation and Abundant Lactation exclude each other, and so do Construct and Half-Construct. Both
   were meant to, but were misspelled in the files.
+
+## Items: one name, one item
+* **16 items were in the files two to six times under the same name.** Bought, they were one of these by chance, but after loading a
+  save always the first. Now each is there once, and a second item of a name is left out with a warning in the log.
+* **What an item does by chance is part of the item**: `<Outcome Weight="2">` around some of its effects, for food and makeup. Each use
+  has one of the outcomes, and the card of the item shows the chances. Bonding Session, Lobotomy, Puppy Training, Reputable and
+  Underground Plastic Surgery and Scarrification have them, with the chances their copies had.
+* The other ten differed only in price, in where they are found, or not at all. The version for the shop stays, and the
+  catacombs give it as well. Honeygrass costs 175, the Scrolls of Transcendance 10000.
+* **Items whose names differed only in blanks, dots or commas** are one item each: 69 variants of 18 items are gone, among them 18 of
+  Doctor's Quick Order and 10 of Fragment of the Other Side. What they did by chance is in the outcomes of the one that is left.
+  Items that are worn or kept cannot have outcomes, so one version stays: Hidden Blade without Assassin, Living Panties with Fast
+  Orgasms, Mistletoe with Good Kisser, Punching Bag with Tough, Invincible Armlet for 50000 and the lasting Workout Video.
+  A variant in an old game or a girl file becomes the item that is left.
+* **Reset Potion MK ii** works: it takes all traits of a girl, also those that sleep in her, and revives her. What she wears
+  still gives its traits. Until now nothing happened.
 
 ## The arena: a girl file for each of the 24 stars
 * **Each star of the gold league has a file of her own** in `Resources/Characters/Arena Stars`: her age, all of her stats and

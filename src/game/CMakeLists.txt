@@ -228,6 +228,7 @@ add_executable(WhoreMasterTest EXCLUDE_FROM_ALL ${AllWmObjects} unittest.cpp ../
         GirlLoaderTests.cpp
         GirlFileFixesTests.cpp
         GirlEditorTests.cpp
+        RemainingFixesTests.cpp
         ChoiceTests.cpp
         TooltipTests.cpp
         ToastTests.cpp
@@ -271,7 +272,10 @@ set_target_properties(WhoreMaster WhoreMasterFuzz WhoreMasterTest PROPERTIES RUN
 # the game is called Velvet Crown; the targets keep their old names
 set_target_properties(WhoreMaster PROPERTIES OUTPUT_NAME "VelvetCrown")
 if(WIN32)
-    # the crown icon of VelvetCrown.exe
+    # the crown icon of VelvetCrown.exe, and its manifest, which makes the names of files UTF-8
     enable_language(RC)
     target_sources(WhoreMaster PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/res/velvet_crown.rc)
+    target_sources(WhoreMasterTest PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/res/velvet_crown.rc)
+    set_property(SOURCE ${CMAKE_CURRENT_SOURCE_DIR}/res/velvet_crown.rc APPEND PROPERTY OBJECT_DEPENDS
+                 ${CMAKE_CURRENT_SOURCE_DIR}/res/velvet_crown.manifest)
 endif()

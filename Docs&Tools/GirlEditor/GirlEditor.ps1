@@ -1,4 +1,4 @@
-# Opens the girl editor with the girls of the game this folder belongs to. Started by "Editor divek.cmd".
+# Opens the girl editor with the girls of the game this folder belongs to. Started by "GirlEditor.cmd".
 # A page from the disk may not read files by itself, so this little server reads and writes them for it. It listens to
 # this computer only, answers nobody without the secret in the address, and touches nothing but girl files.
 # Written for Windows PowerShell 5.1, plain ASCII. The tests use -NoBrowser, which only prints the address, and -Linger.

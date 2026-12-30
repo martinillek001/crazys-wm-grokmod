@@ -139,8 +139,7 @@ TEST_CASE("random girls made by the editor are rolled within their ranges") {
                 CAPTURE(attribute);
                 const int min = child->IntAttribute("Min"), max = child->IntAttribute("Max");
                 CHECK(value >= min);
-                // cRng::in_range gives one more than asked for if the range goes from below zero to above it
-                CHECK(value <= (min < 0 && max >= 0 ? max + 1 : max));
+                CHECK(value <= max);
             }
         }
     }

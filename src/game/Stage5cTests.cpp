@@ -374,7 +374,7 @@ TEST_CASE("poaching: a rival lures away an unhappy free girl of the player, with
 }
 
 TEST_CASE("poaching: a rival hurt by the player's raids on its girls takes one of his slaves") {
-    g_Dice.seed(76u);
+    g_Dice.seed(22u);     // she has to win the first of the meetings below, which is about an even chance
     test_game::sHeadlessGame game;
     empty_town();
     cRival& rival = quiet_rival(EClass::DIVE, ECharacter::VENGEFUL);

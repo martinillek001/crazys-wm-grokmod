@@ -118,7 +118,7 @@ for (const f of Object.keys(files)) files[f] = fs.readFileSync(path.join(chars, 
     assert.strictEqual(await page.getByText('nenajde').count(), 0);
     await button('Duplikovat').click();
     await page.getByText('vlastní složku s obrázky podle jména: Anna Černá 2.').waitFor();
-    await page.getByText('jinými než anglickými písmeny nenajde').waitFor();
+    assert.strictEqual(await page.getByText('nenajde').count(), 0);
     await button('Zpět').click();
     await button('Zpět').click();
     assert.strictEqual(await page.getByLabel('Jméno', {exact: true}).inputValue(), 'Anna Black');

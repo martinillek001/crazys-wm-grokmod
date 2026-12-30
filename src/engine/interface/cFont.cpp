@@ -71,7 +71,7 @@ void cFont::SetFontBold(bool Bold)
 
 void cFont::GetSize(const std::string& text, int& width, int& height) const
 {
-    TTF_SizeText(m_Font.get(), text.c_str(), &width, &height);
+    TTF_SizeUTF8(m_Font.get(), text.c_str(), &width, &height);
 }
 
 cSurface cFont::RenderText(std::string text) const

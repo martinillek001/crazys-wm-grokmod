@@ -9,7 +9,7 @@ Jazyk se přepíná nahoře: čeština, angličtina, němčina, španělština, 
 
 ## Nejjednodušší spuštění (Windows)
 
-Nech `Editor divek.cmd`, `GirlEditor.ps1` a `GirlEditor.html` pohromadě kdekoli ve složce hry a spusť **Editor divek.cmd**. Editor sám najde hru, přečte její `config.xml` a otevře dívky. Nic nevybíráš a funguje to v každém prohlížeči.
+Nech `GirlEditor.cmd`, `GirlEditor.ps1` a `GirlEditor.html` pohromadě kdekoli ve složce hry a spusť **GirlEditor.cmd**. Editor sám najde hru, přečte její `config.xml` a otevře dívky. Nic nevybíráš a funguje to v každém prohlížeči.
 
 * Otevře se i malé černé okno. Nech ho běžet, čte a zapisuje za editor soubory. Po zavření editoru se do dvou minut zavře samo.
 * Přístup má jen k souborům dívek v téhle hře a ve složkách z `config.xml`, a jen z tohoto počítače.

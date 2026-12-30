@@ -234,7 +234,8 @@ void cScriptManager::LoadEventMapping(IEventMapping& ev, const tinyxml2::XMLElem
             const char* script = GetStringAttribute(el, "Script");
             const char* fn     = GetStringAttribute(el, "Function");
             ev.SetEventHandler(name, script, fn);
-        } catch (std::runtime_error& error) {
+        } catch (const std::exception& error) {
+            // a script that is missing costs only its event, not the girl it belongs to
             g_LogFile.log(ELogLevel::ERROR, "Could not load event handler from line ", el.GetLineNum(), ":", error.what());
         }
     }
