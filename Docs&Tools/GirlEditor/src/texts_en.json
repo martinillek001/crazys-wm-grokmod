@@ -365,7 +365,6 @@
   "nového řádku": "a line break",
   "{0} nesmí začínat mezerou ani končit mezerou nebo tečkou. Windows takovou složku nevytvoří.": "{0} must not start with a space or end with a space or a dot. Windows would not create such a folder.",
   "{0} {1} si vyhrazují Windows, taková složka nejde vytvořit.": "{0} {1} is reserved by Windows, such a folder cannot be created.",
-  "Jméno má jiná písmena než anglická. Hra ve Windows nemusí najít složku s obrázky.": "The name has letters other than English ones. The game may not find the image folder on Windows.",
   "Jméno {0} už má jiná dívka. Obě by sdílely složku s obrázky.": "Another girl already has the name {0}. Both would share one image folder.",
   "Věk {0} je pod 18. Všechny dívky jsou dospělé.": "Age {0} is below 18. All girls are adults.",
   "Zvednout na 18": "Raise to 18",
@@ -793,6 +792,9 @@
   "varování|varování|varování": "warning|warnings",
   "Toto jméno": "This name",
   "{0} v souboru {1}": "{0} in the file {1}",
-  "Nechat jen {0}": "Keep only {0}"
+  "Nechat jen {0}": "Keep only {0}",
+  "Složka s obrázky se jmenuje podle tohoto jména, ne podle souboru, a hra ve Windows ji s jinými než anglickými písmeny nenajde.": "The image folder is named after this name, not after the file, and on Windows the game does not find it with letters other than English ones.",
+  "Po opravě se ve hře dál ukáže {0}, jen složka se bude jmenovat {1}.": "After the fix the game still shows {0}, only the folder will be called {1}.",
+  "Změnit na {0}": "Change to {0}"
  }
 }

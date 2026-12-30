@@ -365,7 +365,6 @@
   "nového řádku": "换行符",
   "{0} nesmí začínat mezerou ani končit mezerou nebo tečkou. Windows takovou složku nevytvoří.": "{0}不能以空格开头，也不能以空格或句点结尾。Windows 不会创建这样的文件夹。",
   "{0} {1} si vyhrazují Windows, taková složka nejde vytvořit.": "{0} {1} 是 Windows 的保留名称，无法创建这样的文件夹。",
-  "Jméno má jiná písmena než anglická. Hra ve Windows nemusí najít složku s obrázky.": "名字中有英文以外的字母。在 Windows 上游戏可能找不到图片文件夹。",
   "Jméno {0} už má jiná dívka. Obě by sdílely složku s obrázky.": "另一个女孩已经叫 {0}。两人会共用同一个图片文件夹。",
   "Věk {0} je pod 18. Všechny dívky jsou dospělé.": "年龄 {0} 低于 18。所有女孩都是成年人。",
   "Zvednout na 18": "提高到 18",
@@ -793,6 +792,9 @@
   "varování|varování|varování": "个警告",
   "Toto jméno": "这个名字",
   "{0} v souboru {1}": "{0}，文件 {1}",
-  "Nechat jen {0}": "只保留 {0}"
+  "Nechat jen {0}": "只保留 {0}",
+  "Složka s obrázky se jmenuje podle tohoto jména, ne podle souboru, a hra ve Windows ji s jinými než anglickými písmeny nenajde.": "图片文件夹以这个名字命名，而不是文件名；在 Windows 上，如果含有英文以外的字母，游戏就找不到它。",
+  "Po opravě se ve hře dál ukáže {0}, jen složka se bude jmenovat {1}.": "修正后游戏仍会显示 {0}，只是文件夹改名为 {1}。",
+  "Změnit na {0}": "改为 {0}"
  }
 }

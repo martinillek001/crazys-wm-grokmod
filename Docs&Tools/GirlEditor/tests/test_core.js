@@ -227,6 +227,18 @@ test('a new girl may be generated in part only, and the rest is as in an empty o
         assert.deepStrictEqual(GE.check(src, kind, 0).filter(x => x.level === 'error'), [], what);
     }
 });
+test('a name with other than English letters: the folder gets English ones, the girl on the screen keeps hers', () => {
+    const repair = (src, kind) => { const found = GE.check(src, kind, 0).filter(x => x.field === 'Name'); assert.strictEqual(found.length, 1); return found[0].fix && GE.view(found[0].fix.apply(src), kind, 0); };
+    for (const [name, plain] of [['Eva Janáčková', 'Eva Janackova'], ['Žofie Ďurišová Růžová', 'Zofie Durisova Ruzova'], ['Łucja Weiß', 'Lucja Weiss']]) {
+        const v = repair(GE.newUnique(name), 'unique');
+        assert.deepStrictEqual([v.name, v.shown], [plain, name]);
+    }
+    const parts = repair(GE.setAttr(GE.setAttr(GE.newUnique('Šárka'), 'FirstName', 'Šárka'), 'Surname', 'Bílá'), 'unique');
+    assert.deepStrictEqual([parts.name, parts.shown], ['Sarka', 'Šárka Bílá']);
+    assert.strictEqual(repair(GE.newUnique('Šárka'), 'unique').name, 'Sarka');
+    assert.strictEqual(repair(GE.newRandom('Víla'), 'random').name, 'Vila');
+    assert.strictEqual(repair(GE.newUnique('Анна'), 'unique'), null);
+});
 test('every language has every text, with the same gaps to fill', () => {
     const fs = require('fs'), path = require('path'), keys = new Set();
     for (const f of ['core', 'files', 'generator_data', 'generator', 'ui']) {

@@ -662,13 +662,35 @@ GE.nameProblem = function (name, isFile = false) {
     if (/^(con|prn|aux|nul|com\d|lpt\d)(\.|$)/i.test(name)) return GE.t('{0} {1} si vyhrazují Windows, taková složka nejde vytvořit.', what, name);
     return null;
 };
+/// The name in English letters, or null if that can not be done
+GE.plainName = function (name) {
+    const other = {ß: 'ss', æ: 'ae', Æ: 'Ae', œ: 'oe', Œ: 'Oe', ø: 'o', Ø: 'O', ł: 'l', Ł: 'L', đ: 'd', Đ: 'D', ı: 'i', '’': "'"};
+    const plain = name.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^\x20-\x7e]/g, c => other[c] || c);
+    return /[^\x20-\x7e]/.test(plain) || GE.nameProblem(plain) ? null : plain;
+};
+/// The girl is shown under the same name as in the view v, although her Name is another one now
+GE.keepShownName = function (src, v) {
+    const words = v.name.split(/\s+/).filter(Boolean);
+    if ((v.first && v.surname) || words.length < 2 || words.length > 3) return src;     // the parts are there, or one word can only be the Name
+    src = GE.setAttr(src, 'FirstName', words[0]);
+    if (words.length === 3) src = GE.setAttr(src, 'MiddleName', words[1]);
+    return GE.setAttr(src, 'Surname', words[words.length - 1]);
+};
 /// [{level: 'error' | 'warn' | 'info', tab, field, text, fix: {label, apply(src)}}]
 GE.check = function (src, kind, version, context = {}) {
     const v = GE.view(src, kind, version), out = [];
     const add = (level, tab, field, text, label, apply) => out.push({level, tab, field, text, fix: apply ? {label, apply} : null});
     const bad = GE.nameProblem(v.name);
     if (bad) add('error', 'base', 'Name', bad);
-    else if (/[^\x20-\x7e]/.test(v.name)) add('warn', 'base', 'Name', GE.t('Jméno má jiná písmena než anglická. Hra ve Windows nemusí najít složku s obrázky.'));
+    else if (/[^\x20-\x7e]/.test(v.name)) {
+        // the game opens folders by the narrow functions of Windows, so it does not find one with such letters; on the screen they are fine
+        const plain = GE.plainName(v.name), text = GE.t('Složka s obrázky se jmenuje podle tohoto jména, ne podle souboru, a hra ve Windows ji s jinými než anglickými písmeny nenajde.');
+        if (!plain) add('warn', 'base', 'Name', text);
+        else {
+            const apply = s => GE.keepShownName(GE.setAttr(s, 'Name', plain), v), keeps = kind === 'unique' && GE.view(apply(src), kind, version).shown === v.shown;
+            add('warn', 'base', 'Name', text + (keeps ? ' ' + GE.t('Po opravě se ve hře dál ukáže {0}, jen složka se bude jmenovat {1}.', v.shown, plain) : ''), GE.t('Změnit na {0}', plain), kind === 'unique' ? apply : s => GE.setAttr(s, 'Name', plain));
+        }
+    }
     if (context.names && context.names.get(lower(v.name)) > 1) add('warn', 'base', 'Name', GE.t('Jméno {0} už má jiná dívka. Obě by sdílely složku s obrázky.', v.name));
     const named = tag => (tag === 'Trait' ? v.traits : v.items);
     if (kind === 'unique') {

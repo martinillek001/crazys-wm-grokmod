@@ -365,7 +365,6 @@
   "nového řádku": "un salto de línea",
   "{0} nesmí začínat mezerou ani končit mezerou nebo tečkou. Windows takovou složku nevytvoří.": "{0} no puede empezar con un espacio ni terminar con un espacio o un punto. Windows no crearía esa carpeta.",
   "{0} {1} si vyhrazují Windows, taková složka nejde vytvořit.": "{0} {1} está reservado por Windows, no se puede crear esa carpeta.",
-  "Jméno má jiná písmena než anglická. Hra ve Windows nemusí najít složku s obrázky.": "El nombre tiene letras que no son inglesas. En Windows es posible que el juego no encuentre la carpeta de imágenes.",
   "Jméno {0} už má jiná dívka. Obě by sdílely složku s obrázky.": "Otra chica ya se llama {0}. Las dos compartirían la carpeta de imágenes.",
   "Věk {0} je pod 18. Všechny dívky jsou dospělé.": "La edad {0} es menor de 18. Todas las chicas son adultas.",
   "Zvednout na 18": "Subir a 18",
@@ -793,6 +792,9 @@
   "varování|varování|varování": "aviso|avisos",
   "Toto jméno": "Este nombre",
   "{0} v souboru {1}": "{0} en el archivo {1}",
-  "Nechat jen {0}": "Dejar solo {0}"
+  "Nechat jen {0}": "Dejar solo {0}",
+  "Složka s obrázky se jmenuje podle tohoto jména, ne podle souboru, a hra ve Windows ji s jinými než anglickými písmeny nenajde.": "La carpeta de imágenes se llama como este nombre, no como el archivo, y en Windows el juego no la encuentra si tiene letras que no son inglesas.",
+  "Po opravě se ve hře dál ukáže {0}, jen složka se bude jmenovat {1}.": "Tras la corrección el juego seguirá mostrando {0}, solo la carpeta se llamará {1}.",
+  "Změnit na {0}": "Cambiar a {0}"
  }
 }

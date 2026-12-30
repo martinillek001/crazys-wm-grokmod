@@ -45,6 +45,7 @@ Jiné prohlížeče složku otevřít neumí. Tam použij **Otevřít soubory** 
 ## Kdy se změna ve hře projeví
 
 * Obrázky patří do složky se stejným jménem, jako má dívka nebo typ, vedle souboru. Bez nich hra ukáže výchozí.
+* Na názvu souboru přitom nezáleží. Složku s českými písmeny hra ve Windows nenajde, proto editor nabídne jméno bez diakritiky. Na obrazovce zůstane dívce celé jméno, protože ho uloží do křestního jména a příjmení.
 * Unikátní dívky si uložená hra pamatuje. Úpravy se jistě projeví až v nové hře. Nový soubor s novým názvem načte i rozehraná hra, protože si pamatuje názvy souborů, které už četla. Proto soubory s dívkami nepřejmenovávej.
 * Změny typů platí i v rozehrané hře, ale jen pro nově vylosované dívky.
 * Vlastní váha pro každé místo výskytu (formát verze 1) potřebuje hru s opravou z konce prosince 2026. Bez zaškrtnutí vznikne běžný formát, který čte i starší hra.

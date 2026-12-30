@@ -365,7 +365,6 @@
   "nového řádku": "перенос строки",
   "{0} nesmí začínat mezerou ani končit mezerou nebo tečkou. Windows takovou složku nevytvoří.": "{0} не может начинаться с пробела и заканчиваться пробелом или точкой. Windows не создаст такую папку.",
   "{0} {1} si vyhrazují Windows, taková složka nejde vytvořit.": "{0} {1} зарезервировано Windows, такую папку создать нельзя.",
-  "Jméno má jiná písmena než anglická. Hra ve Windows nemusí najít složku s obrázky.": "В имени есть буквы кроме английских. В Windows игра может не найти папку с картинками.",
   "Jméno {0} už má jiná dívka. Obě by sdílely složku s obrázky.": "Имя {0} уже есть у другой девушки. У обеих была бы одна папка с картинками.",
   "Věk {0} je pod 18. Všechny dívky jsou dospělé.": "Возраст {0} меньше 18. Все девушки совершеннолетние.",
   "Zvednout na 18": "Поднять до 18",
@@ -793,6 +792,9 @@
   "varování|varování|varování": "предупреждение|предупреждения|предупреждений",
   "Toto jméno": "Это имя",
   "{0} v souboru {1}": "{0} в файле {1}",
-  "Nechat jen {0}": "Оставить только {0}"
+  "Nechat jen {0}": "Оставить только {0}",
+  "Složka s obrázky se jmenuje podle tohoto jména, ne podle souboru, a hra ve Windows ji s jinými než anglickými písmeny nenajde.": "Папка с картинками называется по этому имени, а не по файлу, и в Windows игра не находит её, если в имени есть буквы кроме английских.",
+  "Po opravě se ve hře dál ukáže {0}, jen složka se bude jmenovat {1}.": "После исправления игра по-прежнему покажет {0}, только папка будет называться {1}.",
+  "Změnit na {0}": "Изменить на {0}"
  }
 }

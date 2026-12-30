@@ -365,7 +365,6 @@
   "nového řádku": "un saut de ligne",
   "{0} nesmí začínat mezerou ani končit mezerou nebo tečkou. Windows takovou složku nevytvoří.": "{0} ne doit pas commencer par une espace ni finir par une espace ou un point. Windows ne créerait pas un tel dossier.",
   "{0} {1} si vyhrazují Windows, taková složka nejde vytvořit.": "{0} {1} est réservé par Windows, un tel dossier ne peut pas être créé.",
-  "Jméno má jiná písmena než anglická. Hra ve Windows nemusí najít složku s obrázky.": "Le nom contient des lettres non anglaises. Sous Windows, le jeu risque de ne pas trouver le dossier d'images.",
   "Jméno {0} už má jiná dívka. Obě by sdílely složku s obrázky.": "Une autre fille porte déjà le nom {0}. Les deux partageraient le même dossier d'images.",
   "Věk {0} je pod 18. Všechny dívky jsou dospělé.": "L'âge {0} est inférieur à 18. Toutes les filles sont adultes.",
   "Zvednout na 18": "Relever à 18",
@@ -793,6 +792,9 @@
   "varování|varování|varování": "avertissement|avertissements",
   "Toto jméno": "Ce nom",
   "{0} v souboru {1}": "{0} dans le fichier {1}",
-  "Nechat jen {0}": "Garder seulement {0}"
+  "Nechat jen {0}": "Garder seulement {0}",
+  "Složka s obrázky se jmenuje podle tohoto jména, ne podle souboru, a hra ve Windows ji s jinými než anglickými písmeny nenajde.": "Le dossier d'images porte ce nom, pas celui du fichier, et sous Windows le jeu ne le trouve pas s'il contient des lettres non anglaises.",
+  "Po opravě se ve hře dál ukáže {0}, jen složka se bude jmenovat {1}.": "Après la correction, le jeu affichera toujours {0}, seul le dossier s'appellera {1}.",
+  "Změnit na {0}": "Changer en {0}"
  }
 }
