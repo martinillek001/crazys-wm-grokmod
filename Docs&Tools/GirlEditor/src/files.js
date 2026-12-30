@@ -50,6 +50,29 @@ F.openFolder = async function (dir, progress) {
 F.openHandles = async handles => Promise.all(handles.map(async h => F.read(h.name, h.name, await bytesOf(await h.getFile()), h, null)));
 F.openUploads = async list => Promise.all(Array.from(list).filter(f => F.kindOf(f.name)).map(async f => F.read(f.name, f.name, await bytesOf(f), null, null)));
 
+// The browser keeps the folder for the next time, but not always the permission to read it. All pages from the disk share
+// one store, so the folder is kept for the place of this page: a copy in another game does not open the wrong girls.
+const place = () => location.href.split(/[?#]/)[0];
+const store = (mode, act) => new Promise((resolve, reject) => {
+    const open = indexedDB.open('velvet-crown-girl-editor', 1);
+    open.onupgradeneeded = () => open.result.createObjectStore('folders');
+    open.onerror = () => reject(open.error);
+    open.onsuccess = () => {
+        const t = open.result.transaction('folders', mode), request = act(t.objectStore('folders'));
+        t.oncomplete = () => { open.result.close(); resolve(request.result); };
+        t.onerror = t.onabort = () => { open.result.close(); reject(t.error); };
+    };
+});
+F.keepFolder = dir => store('readwrite', s => s.put(dir, place())).catch(e => console.warn('The folder is not remembered: ' + e));
+F.forgetFolder = () => store('readwrite', s => s.delete(place())).catch(() => {});
+/// {dir, allowed}, or null
+F.keptFolder = async function () {
+    try {
+        const dir = await store('readonly', s => s.get(place()));
+        return dir ? {dir, allowed: await dir.queryPermission({mode: 'readwrite'}) === 'granted'} : null;
+    } catch (e) { return null; }
+};
+
 F.download = function (name, bytes) {
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob([bytes], {type: 'application/octet-stream'}));

@@ -136,11 +136,28 @@ function take(files, replace) {
 }
 const openFolder = guard(async () => {
     if (!await canLeave()) return;
-    const picked = await root.showDirectoryPicker({id: 'characters', mode: 'readwrite'});
+    await readFolder(await root.showDirectoryPicker({id: 'characters', mode: 'readwrite'}));
+});
+async function readFolder(picked, stillWanted = () => true) {
     toast('Hledám soubory dívek…');
     const {dir, files} = await F.openFolder(picked, n => toast('Hledám soubory dívek… ' + n));
-    S.dir = dir;
+    if (!stillWanted()) return;
+    if (files.length) { S.dir = dir; F.keepFolder(dir); }
     take(files, true);
+}
+/// The folder from the last time: read at once if the browser allows it, otherwise after one click on the first screen
+let kept = null;
+const lost = e => { kept = null; F.forgetFolder(); render(); toast('Složku z minula už nejde přečíst, vyber ji znovu.'); console.warn(e); };
+const openKept = guard(async () => {
+    if (await kept.requestPermission({mode: 'readwrite'}) !== 'granted') { toast('Bez povolení prohlížeče editor složku nepřečte.'); return; }
+    try { await readFolder(kept); } catch (e) { lost(e); }
+});
+const start = guard(async () => {
+    const last = F.canOpen() ? await F.keptFolder() : null, untouched = () => !S.files.length;
+    if (!last || !untouched()) return;
+    kept = last.dir;
+    if (!last.allowed) { render(); return; }
+    try { await readFolder(kept, untouched); } catch (e) { lost(e); }
 });
 const openFiles = guard(async () => {
     if (!F.canOpen()) { $('upload').click(); return; }
@@ -374,9 +391,10 @@ function renderTop() {
 }
 function emptyView() {
     return h('div', {class: 'empty'}, h('h2', null, 'Uprav dívky ze hry, nebo si vytvoř nové'),
-        F.canOpen() ? h('p', null, 'Otevři složku hry, nebo přímo její složku Resources/Characters. Prohlížeč se zeptá na povolení, protože editor bude soubory v ní měnit.') :
+        kept ? h('p', null, 'Editor si pamatuje složku hry. Prohlížeč se jen zeptá, jestli do ní smí.') : F.canOpen() ? h('p', null, 'Otevři složku hry, nebo přímo její složku Resources/Characters. Prohlížeč se zeptá na povolení, protože editor bude soubory v ní měnit.') :
             h('p', null, 'Tenhle prohlížeč neumí ukládat přímo do složky. Soubory tu otevřeš a upravené si stáhneš. V Chromu nebo Edgi se ukládají rovnou.'),
-        h('div', {class: 'row'}, F.canOpen() ? h('button', {class: 'main', onclick: openFolder}, 'Otevřít složku') : null, h('button', {onclick: openFiles, class: F.canOpen() ? '' : 'main'}, 'Otevřít soubory'),
+        kept ? h('div', {class: 'row'}, h('button', {class: 'main', onclick: openKept}, 'Načíst dívky ze hry'), h('span', {class: 'note'}, 'Složka z minula: ' + kept.name)) : null,
+        h('div', {class: 'row'}, F.canOpen() ? h('button', {class: kept ? '' : 'main', onclick: openFolder}, kept ? 'Otevřít jinou složku' : 'Otevřít složku') : null, h('button', {onclick: openFiles, class: F.canOpen() ? '' : 'main'}, 'Otevřít soubory'),
             h('button', {onclick: () => { S.view = 'gen'; render(); }}, 'Vygenerovat nové dívky')),
         h('p', {class: 'note'}, 'Před prvním přepsáním souboru vznikne vedle něj záloha s koncovkou .zaloha. Nic se neposílá na internet.'));
 }
@@ -796,4 +814,5 @@ function card(p, g, i) {
     h('div', {class: 'locks'}, h('span', {class: 'dim'}, 'Zamknout:'), G.PARTS.map(part => h('label', null, h('input', {type: 'checkbox', checked: g.locked.includes(part.id), onchange: e => { g.locked = e.target.checked ? g.locked.concat(part.id) : g.locked.filter(x => x !== part.id); }}), part.cs))));
 }
 render();
+start();
 })(typeof globalThis !== 'undefined' ? globalThis : this);

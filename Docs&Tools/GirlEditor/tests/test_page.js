@@ -248,6 +248,38 @@ for (const f of Object.keys(files)) files[f] = fs.readFileSync(path.join(chars, 
     assert(list.includes('Moje divky.girlsx') && list.includes('Moje typy.rgirlsx'), list.join());
     ok('a batch of 50, wishes, locks, types, and all of it is saved');
 
+    // the next time: at once if the browser still allows it, otherwise one click; never for a copy in another place
+    await page.reload();
+    await page.locator('.girl').first().waitFor();
+    assert((await page.locator('.girl').count()) > 79);
+    const again = await context.newPage();
+    again.setDefaultTimeout(10000);
+    again.on('pageerror', e => problems.push(e.stack));
+    await again.addInitScript(() => {
+        let state = 'prompt';
+        FileSystemHandle.prototype.queryPermission = async () => state;
+        FileSystemHandle.prototype.requestPermission = async () => state = window.answer;
+    });
+    await again.goto(url);
+    await button('Načíst dívky ze hry', again).waitFor();
+    if (shots) await again.screenshot({path: path.join(shots, 'znovu.png')});
+    await again.evaluate(() => { window.answer = 'denied'; });
+    await button('Načíst dívky ze hry', again).click();
+    await again.getByText('Bez povolení prohlížeče').waitFor();
+    assert.strictEqual(await again.locator('.girl').count(), 0);
+    await again.evaluate(() => { window.answer = 'granted'; });
+    await button('Načíst dívky ze hry', again).click();
+    await again.locator('.girl').first().waitFor();
+    await again.goto(url + '/copy.html');
+    await button('Otevřít složku', again).first().waitFor();
+    await again.waitForTimeout(300);
+    assert.strictEqual(await button('Načíst dívky ze hry', again).count(), 0);
+    await page.evaluate(async () => (await navigator.storage.getDirectory()).removeEntry('game', {recursive: true}));
+    await page.reload();
+    await page.getByText('Složku z minula už nejde přečíst').waitFor();
+    await button('Otevřít složku').first().waitFor();
+    ok('the folder is opened by itself the next time');
+
     // other browsers: upload and download, from the disk and without internet
     const other = await context.newPage();
     other.on('pageerror', e => problems.push(e.stack));
