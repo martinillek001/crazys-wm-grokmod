@@ -169,15 +169,18 @@ std::shared_ptr<sGirl> cRandomGirls::create_from_template(const sRandomGirl& tem
                 sPercent dormant_chance = get_chance_with_default(new_trait.DormantChance, trait_spec,
                                                                   traits::properties::DEFAULT_CHANCE_DORMANT);
                 if(g_Dice.percent(dormant_chance)) {
-                    newGirl->raw_traits().add_inherent_trait(trait_spec, false);
+                    newGirl->raw_traits().add_starting_trait(trait_spec, true, false);
                 } else {
-                    newGirl->raw_traits().add_inherent_trait(trait_spec, true);
+                    newGirl->raw_traits().add_starting_trait(trait_spec, true);
                 }
             } else {
-                newGirl->raw_traits().add_permanent_trait(trait_spec, true);
+                newGirl->raw_traits().add_starting_trait(trait_spec, false);
             }
         }
     }
+
+    // some of them may exclude each other
+    newGirl->raw_traits().settle_starting_traits();
 
     // The traits added above are not active yet until the collection is updated. Equipping an item
     // checks whether the girl is dead, which reads the active traits (is Incorporeal?), so update now.
@@ -410,7 +413,26 @@ namespace {
 
     void process_spawn_xml(sRandomGirl& target, const tinyxml2::XMLElement& el) {
         SpawnReason reason = get_spawn_id(GetStringAttribute(el, "Reason"));
-        int weight = GetIntAttribute(el, "Weight");
+        target.SpawnWeights[static_cast<int>(reason)] = std::max(0, GetIntAttribute(el, "Weight"));
+    }
+
+    /// A girl whose file does not say where she appears can appear everywhere but in these three places.
+    void set_default_spawn_weights(sRandomGirl& target) {
+        target.SpawnWeights.fill(1);
+        target.SpawnWeights[static_cast<int>(SpawnReason::CATACOMBS)] = 0;
+        target.SpawnWeights[static_cast<int>(SpawnReason::ARENA)] = 0;
+        target.SpawnWeights[static_cast<int>(SpawnReason::PLAYER_DAUGHTER)] = 0;
+    }
+
+    /// A range that is the wrong way around would be rolled as 0 to 100, whatever it says.
+    template<class Range>
+    void sort_ranges(const sRandomGirl& girl, Range& min, Range& max, const char* (*get_name)(int)) {
+        for (int i = 0; i < static_cast<int>(min.size()); ++i) {
+            if (min[i] <= max[i]) continue;
+            g_LogFile.warning("girls", "Random girl ", girl.Name, ": the Min of ", get_name(i), " (", min[i],
+                              ") is above its Max (", max[i], "), swapping them");
+            std::swap(min[i], max[i]);
+        }
     }
 
     void load_from_xml_v0(sRandomGirl& target, const tinyxml2::XMLElement& el)
@@ -442,10 +464,7 @@ namespace {
 
         // if no spawn weights are set, make a default of 1 for each except the ones that can be set with this old code
         if(std::all_of(begin(target.SpawnWeights), end(target.SpawnWeights), [](int w){ return w == 0; })) {
-            target.SpawnWeights.fill(1);
-            target.SpawnWeights[static_cast<int>(SpawnReason::CATACOMBS)] = 0;
-            target.SpawnWeights[static_cast<int>(SpawnReason::ARENA)] = 0;
-            target.SpawnWeights[static_cast<int>(SpawnReason::PLAYER_DAUGHTER)] = 0;
+            set_default_spawn_weights(target);
         }
 
         // loop through children
@@ -481,6 +500,8 @@ namespace {
         target.Name = GetStringAttribute(el, "Name");
         g_LogFile.log(ELogLevel::NOTIFY, "Loading random girl : ", target.Name);
         target.Desc = GetDefaultedStringAttribute(el, "Desc", "-");
+
+        if (!el.FirstChildElement("Spawn")) set_default_spawn_weights(target);
 
         // loop through children
         for (auto& child : IterateChildElements(el))
@@ -555,6 +576,9 @@ void cRandomGirls::load_random_girl_imp(const std::string& filename, const std::
         auto& girl = m_RandomGirls.back();
         try {
             load(girl, el);
+            if (girl.MinMoney > girl.MaxMoney) std::swap(girl.MinMoney, girl.MaxMoney);
+            sort_ranges(girl, girl.MinStats, girl.MaxStats, [](int i) { return get_stat_name(static_cast<STATS>(i)); });
+            sort_ranges(girl, girl.MinSkills, girl.MaxSkills, [](int i) { return get_skill_name(static_cast<SKILLS>(i)); });
             girl.ImageDirectory = DirPath(base_path.c_str()) << girl.Name;
         } catch (const std::exception& error) {
             g_LogFile.error("girls", "Could not load rgirl from file '", filename, "': ", error.what());

@@ -21,94 +21,82 @@ namespace {
     }
 }
 
+bool cTraitsCollection::insert_trait(std::vector<PermanentTrait>& list, const ITraitSpec* trait, bool active) {
+    auto existing = std::find_if(begin(list), end(list),
+                                 [trait](const PermanentTrait& entry){ return entry.spec == trait; });
+    if(existing == end(list)) {
+        list.emplace_back(trait, active);
+        return true;
+    }
+    // if either the existing one or the added one are active, make this trait active.
+    const bool changed = active && !existing->active;
+    existing->active |= active;
+    return changed;
+}
+
+bool cTraitsCollection::drop_excluded_by(const ITraitSpec* trait) {
+    bool changed = false;
+    // inherent traits only become dormant: her children can still inherit them
+    for(auto& inh : m_InherentTraits) {
+        if(inh.active && trait->excludes(inh.spec->name())) {
+            inh.active = false;
+            changed = true;
+        }
+    }
+    // permanent traits are gone for good
+    if(erase_if(m_PermanentTraits, [&](const PermanentTrait& perm) { return trait->excludes(perm.spec->name()); }))
+        changed = true;
+    return changed;
+}
+
 bool cTraitsCollection::_add_inherent_trait(sTraitID id, bool active) {
     const ITraitSpec* trait = id_to_spec(id);
-
-    auto existing = std::find_if(begin(m_InherentTraits), end(m_InherentTraits),
-                                 [trait](const PermanentTrait& entry){ return entry.spec == trait; });
-
-    bool has_added = false;
-    // update an existing trait or add a new one
-    if(existing != end(m_InherentTraits)) {
-        // if either the existing one or the added one are active, make this trait active.
-        has_added = active && !existing->active;
-        existing->active |= active;
-        active = existing->active;
-    } else {
-        m_InherentTraits.emplace_back(trait, active);
-        has_added = true;
-    }
-
+    bool changed = insert_trait(m_InherentTraits, trait, active);
     // TODO check whether this trait is blocked by an existing permanent trait. How do we handle that?
     // this is only relevant in cases where the exclusions are non-symmetric.
-    if(active) {
-        // make dormant all inherent traits that conflict with this newly acquired one.
-        for (auto& inh : m_InherentTraits) {
-            if (inh.active && trait->excludes(inh.spec->name())) {
-                inh.active = false;
-            }
-        }
-
-        // remove all permanent traits that conflict with this newly acquire one.
-        for(auto it = begin(m_PermanentTraits); it != end(m_PermanentTraits); ++it) {
-            if(trait->excludes(it->spec->name())) {
-                it = m_PermanentTraits.erase(it);
-                if(it == end(m_PermanentTraits)) {
-                    break;
-                }
-            }
-        }
-    }
-
-    if(has_added)
-        m_DirtyFlag = true;
-
-    return has_added;
+    if(active) changed |= drop_excluded_by(trait);
+    m_DirtyFlag |= changed;
+    return changed;
 }
 
 bool cTraitsCollection::_add_permanent_trait(sTraitID id, bool active) {
     const ITraitSpec* trait = id_to_spec(id);
+    bool changed = insert_trait(m_PermanentTraits, trait, active);
+    if(active) changed |= drop_excluded_by(trait);
+    m_DirtyFlag |= changed;
+    return changed;
+}
 
-    auto existing = std::find_if(begin(m_PermanentTraits), end(m_PermanentTraits),
-                                 [trait](const PermanentTrait& entry){ return entry.spec == trait; });
-
-    // update an existing
-    bool has_added = false;
-    if(existing != end(m_PermanentTraits)) {
-        // if either the existing one or the added one are active, make this trait active.
-        has_added = active && !existing->active;
-        existing->active |= active;
-        active = existing->active;
-    } else {
-        m_PermanentTraits.emplace_back(trait, active);
-        has_added = true;
-    }
-
-    // handle trait exclusions
-    if(active) {
-        // any inherent trait that is excluded by this trait will be deactivated
-        for(auto& inh : m_InherentTraits) {
-            if(trait->excludes(inh.spec->name()))
-            {
-                inh.active = false;
-            }
-        }
-
-        // any permanent trait that is excluded by this trait will be removed
-        for(auto it = begin(m_PermanentTraits); it != end(m_PermanentTraits); ++it) {
-            if(trait->excludes(it->spec->name()))
-            {
-                it = m_PermanentTraits.erase(it);
-                if(it == end(m_PermanentTraits))
-                    break;
-            }
-        }
-    }
-
-    if(has_added)
+void cTraitsCollection::_add_starting_trait(sTraitID id, bool inherent, bool active) {
+    if(insert_trait(inherent ? m_InherentTraits : m_PermanentTraits, id_to_spec(id), active))
         m_DirtyFlag = true;
+}
 
-    return has_added;
+void cTraitsCollection::settle_starting_traits() {
+    // in the order of `update`, so that the traits that stay are the ones that had an effect all along
+    std::vector<const ITraitSpec*> kept;
+    auto is_excluded = [&](const PermanentTrait& entry) {
+        if(!entry.active) return false;
+        for(auto* other : kept) {
+            if(other->excludes(entry.spec->name())) return true;
+        }
+        kept.push_back(entry.spec);
+        return false;
+    };
+    for(auto it = begin(m_PermanentTraits); it != end(m_PermanentTraits);) {
+        if(is_excluded(*it)) {
+            it = m_PermanentTraits.erase(it);
+            m_DirtyFlag = true;
+        } else {
+            ++it;
+        }
+    }
+    for(auto& inh : m_InherentTraits) {
+        if(is_excluded(inh)) {
+            inh.active = false;
+            m_DirtyFlag = true;
+        }
+    }
 }
 
 hDynamicTraitHandle cTraitsCollection::_add_dynamic_trait(sTraitID id, bool block) {
@@ -297,6 +285,8 @@ const std::unordered_set<const ITraitSpec *> &cTraitsCollection::get_active_trai
 }
 
 void cTraitsCollection::load_from_xml(const tinyxml2::XMLElement &root) {
+    // Traits are taken as they were saved. Older saves may have several active ones that exclude each other;
+    // `update` picks the same one of them as before.
     for (const auto& elItem : IterateChildElements(root, "Trait"))
     {
         try {
@@ -304,12 +294,12 @@ void cTraitsCollection::load_from_xml(const tinyxml2::XMLElement &root) {
                 bool active = GetBoolAttribute(elItem, "Active");
                 const char* name = GetStringAttribute(elItem, "Name");
                 if (is_retired_trait(name)) continue;
-                add_inherent_trait(name, active);
+                add_starting_trait(name, true, active);
             } else if (elItem.Attribute("Type", "Permanent")) {
                 bool active = GetBoolAttribute(elItem, "Active");
                 const char* name = GetStringAttribute(elItem, "Name");
                 if (is_retired_trait(name)) continue;
-                add_permanent_trait(name, active);
+                add_starting_trait(name, false, active);
             } else if (elItem.Attribute("Type", "Dynamic")) {
                 bool block = GetBoolAttribute(elItem, "Block");
                 const char* name = GetStringAttribute(elItem, "Name");

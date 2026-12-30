@@ -6,6 +6,7 @@
 #include "CLog.h"
 #include <boost/algorithm/string.hpp>
 #include "Constants.h"
+#include <algorithm>
 #include <regex>
 
 using namespace traits;
@@ -96,7 +97,9 @@ const std::vector<std::string>& cTraitSpec::exclusions() const {
 }
 
 bool cTraitSpec::excludes(const std::string& trait_name) const {
-    return false;
+    return std::any_of(m_Exclusions.begin(), m_Exclusions.end(), [&](const std::string& excluded) {
+        return boost::algorithm::iequals(excluded, trait_name);
+    });
 }
 
 IKeyValueStore& cTraitSpec::get_properties() const {

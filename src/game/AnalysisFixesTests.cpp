@@ -275,9 +275,9 @@ TEST_CASE("clinic: the nurses and doctors make their rounds in all buildings") {
     CHECK(sClinic::cure_chance(150) == 50);
     CHECK(sClinic::cure_chance(900) == 90);
 
-    // the same worn out girls with and without a clinic
+    // the same worn out girls with and without a clinic, three times each: a single week can go either way
     int health[2] = {0, 0}, tiredness[2] = {0, 0};
-    for (int with : {0, 1}) {
+    for (int with : {0, 1, 0, 1, 0, 1}) {
         test_game::sHeadlessGame round;
         set_gold(5000);
         auto& clinic = g_Game->buildings().AddBuilding(BrothelCreationData{40, "Clinic.jpg", BuildingType::CLINIC});
@@ -316,7 +316,7 @@ TEST_CASE("clinic: the nurses and doctors make their rounds in all buildings") {
         }
     }
     MESSAGE("health ", health[0], " and ", health[1], ", tiredness ", tiredness[0], " and ", tiredness[1]);
-    CHECK(health[1] > health[0] + 40);
+    CHECK(health[1] > health[0] + 120);
     CHECK(tiredness[1] < tiredness[0]);
 }
 
