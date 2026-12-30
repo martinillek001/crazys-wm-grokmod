@@ -5,7 +5,7 @@
   converts them. It is in Czech, with the English names of the game.
 * It shows what the traits do to each number, rolls ten girls of a random type as the game would, and finds mistakes before the game does.
   The first save of a file leaves a copy of the old one beside it. One click makes the suggested repair and saves it.
-  On Windows, `Editor divek.cmd` beside it opens it with the girls of the game, without picking a folder.
+  On Windows, `GirlEditor.cmd` beside it opens it with the girls of the game, without picking a folder.
   A new girl can be unique or a type, empty or generated at random. The editor speaks Czech, English, German, Spanish, French,
   Russian and Chinese.
   It finds the girls where `config.xml` says, also in several folders or outside of the game. It remembers the folder of the game, so the next time one click and the permission of the browser are enough.

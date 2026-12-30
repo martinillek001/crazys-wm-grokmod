@@ -26,12 +26,12 @@ F.read = function (name, path, bytes, handle, dir) {
 };
 const bytesOf = async f => new Uint8Array(await f.arrayBuffer());
 
-// ----- the game when "Editor divek.cmd" has opened this page: GirlEditor.ps1 reads and writes the files. Its folders and files
+// ----- the game when "GirlEditor.cmd" has opened this page: GirlEditor.ps1 reads and writes the files. Its folders and files
 // look like those of the browser, so everything else works the same.
 const call = async (what, path, body) => {
     let answer;
     try { answer = await fetch(location.origin + location.pathname + what, {method: 'POST', headers: {'X-Path': encodeURIComponent(path)}, body}); }
-    catch (e) { throw new Error(GE.t('Spouštěč editoru už neběží. Spusť znovu Editor divek.cmd.')); }
+    catch (e) { throw new Error(GE.t('Spouštěč editoru už neběží. Spusť znovu GirlEditor.cmd.')); }
     if (answer.status === 404) throw new DOMException(path, 'NotFoundError');
     if (!answer.ok) throw new Error(GE.t('Soubor {0} nejde přečíst ani zapsat: {1}', path, await answer.text()));
     return answer;
