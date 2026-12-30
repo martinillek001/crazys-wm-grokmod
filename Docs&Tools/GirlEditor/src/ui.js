@@ -164,18 +164,20 @@ $('upload').addEventListener('change', guard(async e => {
     take(fresh, false);
 }));
 
-const save = guard(async () => {
-    if (!dirtyFiles().length) { toast('Není co ukládat.'); return; }
+/// Saves all files, or only the one with this id
+const save = guard(async only => {
+    const wanted = () => dirtyFiles().filter(f => !Number.isInteger(only) || f.id === only);
+    if (!wanted().length) { toast('Není co ukládat.'); return; }
     // nobody is saved younger than 18
     let raised = 0;
     const grown = S.files.map(f => {
-        if (!isDirty(f)) return f;
+        if (!wanted().includes(f)) return f;
         const parts = f.parts.map(p => { if (typeof p === 'string') return p; const src = GE.adult(p.src, f.kind, f.version); if (src !== p.src) ++raised; return src === p.src ? p : {id: p.id, src}; });
         return Object.assign({}, f, {parts});
     });
     if (raised) commit(grown);
     const blocked = [], ready = [];
-    for (const file of dirtyFiles()) {
+    for (const file of wanted()) {
         const wrong = [];
         for (const girl of GE.girlsOf(file.parts)) {
             if (!isChanged(file, girl)) continue;       // what was wrong on the disk already does not stop the others
@@ -454,8 +456,11 @@ function issuesView(o) {
     const list = issuesOf(o);
     if (!list.length) return h('p', {class: 'ok note'}, 'Bez chyb, hra ji načte.');
     const cut = allIssues || list.length < 5 ? list : list.slice(0, 3), label = {error: 'Chyba', warn: 'Varování', info: 'Poznámka'};
-    return h('div', {class: 'issues'}, cut.map(i => h('div', null, h('b', {class: i.level, style: 'width:78px;flex:none'}, label[i.level]), h('span', {class: 'grow'}, i.text),
-        i.fix ? h('button', {class: 'small', onclick: () => { changeGirl(o.girl.id, i.fix.apply); render(); }}, i.fix.label) : null,
+    const repair = i => { if (document.activeElement) document.activeElement.blur(); changeGirl(o.girl.id, i.fix.apply); render(); };
+    // leaving a field draws this list again; without preventDefault the button would be gone before the click is complete
+    return h('div', {class: 'issues', onmousedown: e => { if (e.target.tagName === 'BUTTON') e.preventDefault(); }}, cut.map(i => h('div', null, h('b', {class: i.level, style: 'width:78px;flex:none'}, label[i.level]), h('span', {class: 'grow'}, i.text),
+        i.fix ? h('button', {class: 'small', onclick: () => repair(i)}, i.fix.label) : null,
+        i.fix ? h('button', {class: 'small', title: i.fix.label + ' a hned uložit soubor ' + o.file.name + ' i s jeho ostatními změnami', onclick: () => { repair(i); save(o.file.id); }}, F.canOpen() ? 'Opravit a uložit' : 'Opravit a stáhnout') : null,
         i.tab !== S.tab ? h('button', {class: 'small', onclick: () => { S.tab = i.tab; render(); }}, 'Ukázat') : null)),
     list.length > cut.length || allIssues && list.length >= 5 ? h('div', null, h('button', {class: 'link', onclick: () => { allIssues = !allIssues; render(); }}, allIssues ? 'Ukázat jen první' : 'Ukázat všech ' + list.length)) : null);
 }
@@ -528,8 +533,9 @@ function baseTab(v, o) {
 }
 
 // ----- values
-const STAT_GROUPS = [['Tělo', ['Constitution', 'Strength', 'Agility', 'Beauty', 'Lactation']], ['Mysl', ['Charisma', 'Intelligence', 'Confidence', 'Mana', 'Sanity']],
-    ['Povaha', ['Spirit', 'Obedience', 'Morality', 'Refinement', 'Dignity', 'Libido', 'Lust']], ['Stav', ['Age', 'Health', 'Happiness', 'Tiredness', 'Level', 'Experience', 'Fame', 'AskPrice']], ['Vztah k hráči', ['PCFear', 'PCLove']]];
+const STAT_GROUPS = [['Stav', ['Age', 'Health', 'Happiness', 'Tiredness', 'Level', 'Experience', 'Fame', 'AskPrice']],
+    ['Tělo', ['Constitution', 'Strength', 'Agility', 'Beauty', 'Lactation']], ['Mysl', ['Charisma', 'Intelligence', 'Confidence', 'Mana', 'Sanity']],
+    ['Povaha', ['Spirit', 'Obedience', 'Morality', 'Refinement', 'Dignity', 'Libido', 'Lust']], ['Vztah k hráči', ['PCFear', 'PCLove']]];
 const SKILL_GROUPS = [['Práce', ['Service', 'Cooking', 'Brewing', 'Crafting', 'Farming', 'AnimalHandling', 'Herbalism', 'Medicine', 'Performance']], ['Boj a magie', ['Combat', 'Magic']], ['Sex', G.SEX_SKILLS]];
 const rest = (groups, names) => { const left = names.filter(n => !groups.some(g => g[1].includes(n))); return left.length ? groups.concat([['Ostatní', left]]) : groups; };
 const statGroups = () => rest(STAT_GROUPS, D.statNames), skillGroups = () => rest(SKILL_GROUPS, D.skillNames);
@@ -723,12 +729,20 @@ function generatorView() {
     const seg = (label, key, options) => h('div', {class: 'seg', role: 'group', 'aria-label': label}, options.map(([value, text]) => h('button', {type: 'button', class: p[key] === value ? 'on' : '', 'aria-pressed': String(p[key] === value), onclick: () => { p[key] = value; render(); }}, text)));
     const unique = p.kind === 'unique';
     const seed = h('input', {class: 'grow', value: p.seed, 'aria-label': 'Semínko', onchange: e => { p.seed = e.target.value.trim() || '1'; }});
+    const ages = h('div', {style: 'display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center'}, num('Věk od', 'ageMin', 18, 100), 'až', num('Věk do', 'ageMax', 18, 100)), high = h('div', {class: 'row', role: 'status'}, h('span', {class: 'warn grow'}, 'Věk sahá nad ' + GE.HIGH_AGE + '.'), h('button', {type: 'button', class: 'small', onclick: () => {
+        p.ageMax = GE.HIGH_AGE; p.ageMin = Math.min(p.ageMin, GE.HIGH_AGE);
+        [p.ageMin, p.ageMax].forEach((x, i) => { ages.querySelectorAll('input')[i].value = x; });
+        checkAge();
+    }}, 'Snížit na ' + GE.HIGH_AGE));
+    const checkAge = () => { high.style.display = p.ageMax > GE.HIGH_AGE ? '' : 'none'; };
+    ages.addEventListener('change', checkAge);
+    checkAge();
     const form = h('div', {id: 'form'}, seg('Druh', 'kind', [['unique', 'Unikátní dívky'], ['random', 'Generické typy']]),
         h('label', {class: 'f'}, h('span', null, 'Počet (1 až 50)'), num('Počet', 'count', 1, 50)),
         select('Zaměření', 'focus', G.FOCUS.map(f => [f.id, f.cs]).concat([['random', 'Náhodné']])),
         select('Síla', 'power', G.POWER.map(x => [x.id, x.cs])), select('Původ', 'origin', G.ORIGIN.map(o => [o.id, o.cs]).concat([['random', 'Náhodný (z větší části lidé)']])),
         unique ? select('Kde ji potkáš', 'status', GE.STATUS.map(s => [s.id, s.cs])) : select('Kde se typ objeví', 'place', [['', 'Všude ve městě']].concat(GE.PLACES.map(x => [x.id, 'Jen ' + ({Catacomb: 'v katakombách', Arena: 'v aréně', YourDaughter: 'jako tvoje dcera'})[x.id]]))),
-        h('div', {class: 'col', style: 'gap:3px'}, h('span', {class: 'note'}, 'Věk (nejméně 18)'), h('div', {style: 'display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center'}, num('Věk od', 'ageMin', 18, 100), 'až', num('Věk do', 'ageMax', 18, 100))),
+        h('div', {class: 'col', style: 'gap:3px'}, h('span', {class: 'note'}, 'Věk (nejméně 18)'), ages, high),
         unique ? null : select('Rozdíly mezi dívkami', 'width', [['10', 'Malé (rozsah 10)'], ['20', 'Střední (rozsah 20)'], ['36', 'Velké (rozsah 36)']]),
         traitPicker('Musí mít', 'must'), traitPicker('Nesmí mít', 'mustNot'),
         h('label', {class: 'f'}, h('span', null, 'Semínko: stejné dá stejný výsledek'), h('div', {class: 'row', style: 'flex-wrap:nowrap'}, seed, h('button', {type: 'button', onclick: () => { p.seed = String(Math.floor(Math.random() * 1e6)); seed.value = p.seed; }}, 'Jiné'))),

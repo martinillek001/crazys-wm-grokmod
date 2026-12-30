@@ -5,7 +5,7 @@
 const GE = root.GE, G = GE.G;
 const lower = s => s.toLowerCase();
 
-G.defaults = () => ({kind: 'unique', count: 5, focus: 'random', power: 'skilled', origin: 'human', status: '', place: '', ageMin: 19, ageMax: 35,
+G.defaults = () => ({kind: 'unique', count: 5, focus: 'random', power: 'skilled', origin: 'human', status: '', place: '', ageMin: 19, ageMax: 30,
     must: [], mustNot: [], width: 20, seed: '1'});
 G.PARTS = [{id: 'name', cs: 'jméno'}, {id: 'stats', cs: 'statistiky'}, {id: 'skills', cs: 'dovednosti'}, {id: 'traits', cs: 'vlastnosti'}, {id: 'desc', cs: 'popis'}];
 G.SEX_SKILLS = ['Anal', 'BDSM', 'NormalSex', 'Beastiality', 'Group', 'Lesbian', 'Strip', 'OralSex', 'TittySex', 'Handjob', 'Footjob'];

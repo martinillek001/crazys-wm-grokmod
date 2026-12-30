@@ -11,7 +11,7 @@ Chisuzu Starks|Fame|0
 Chisuzu Starks|Level|0
 Chisuzu Starks|AskPrice|0
 Chisuzu Starks|Experience|0
-Chisuzu Starks|Age|35
+Chisuzu Starks|Age|30
 Chisuzu Starks|Obedience|25
 Chisuzu Starks|Spirit|53
 Chisuzu Starks|Beauty|48
@@ -60,7 +60,7 @@ Salima Adolphson|Fame|0
 Salima Adolphson|Level|0
 Salima Adolphson|AskPrice|0
 Salima Adolphson|Experience|0
-Salima Adolphson|Age|24
+Salima Adolphson|Age|22
 Salima Adolphson|Obedience|33
 Salima Adolphson|Spirit|50
 Salima Adolphson|Beauty|63
@@ -109,7 +109,7 @@ Margit Hattaway|Fame|0
 Margit Hattaway|Level|0
 Margit Hattaway|AskPrice|0
 Margit Hattaway|Experience|0
-Margit Hattaway|Age|34
+Margit Hattaway|Age|30
 Margit Hattaway|Obedience|33
 Margit Hattaway|Spirit|54
 Margit Hattaway|Beauty|55
@@ -158,7 +158,7 @@ Chiyoe Studebaker|Fame|0
 Chiyoe Studebaker|Level|0
 Chiyoe Studebaker|AskPrice|0
 Chiyoe Studebaker|Experience|0
-Chiyoe Studebaker|Age|28
+Chiyoe Studebaker|Age|25
 Chiyoe Studebaker|Obedience|8
 Chiyoe Studebaker|Spirit|95
 Chiyoe Studebaker|Beauty|50
@@ -256,7 +256,7 @@ Summer Piscopo|Fame|0
 Summer Piscopo|Level|0
 Summer Piscopo|AskPrice|0
 Summer Piscopo|Experience|0
-Summer Piscopo|Age|31
+Summer Piscopo|Age|27
 Summer Piscopo|Obedience|60
 Summer Piscopo|Spirit|35
 Summer Piscopo|Beauty|55
@@ -305,7 +305,7 @@ Monica Gearing|Fame|0
 Monica Gearing|Level|0
 Monica Gearing|AskPrice|0
 Monica Gearing|Experience|0
-Monica Gearing|Age|30
+Monica Gearing|Age|26
 Monica Gearing|Obedience|1
 Monica Gearing|Spirit|40
 Monica Gearing|Beauty|58
@@ -354,7 +354,7 @@ Anette Mccuin|Fame|0
 Anette Mccuin|Level|0
 Anette Mccuin|AskPrice|0
 Anette Mccuin|Experience|0
-Anette Mccuin|Age|31
+Anette Mccuin|Age|28
 Anette Mccuin|Obedience|35
 Anette Mccuin|Spirit|40
 Anette Mccuin|Beauty|60
@@ -403,7 +403,7 @@ Surupa Schlichter|Fame|0
 Surupa Schlichter|Level|0
 Surupa Schlichter|AskPrice|0
 Surupa Schlichter|Experience|0
-Surupa Schlichter|Age|21
+Surupa Schlichter|Age|20
 Surupa Schlichter|Obedience|20
 Surupa Schlichter|Spirit|75
 Surupa Schlichter|Beauty|65
@@ -452,7 +452,7 @@ Viveka Walser|Fame|5
 Viveka Walser|Level|0
 Viveka Walser|AskPrice|0
 Viveka Walser|Experience|0
-Viveka Walser|Age|31
+Viveka Walser|Age|27
 Viveka Walser|Obedience|0
 Viveka Walser|Spirit|40
 Viveka Walser|Beauty|80
@@ -501,7 +501,7 @@ Birkita Lowman|Fame|0
 Birkita Lowman|Level|0
 Birkita Lowman|AskPrice|0
 Birkita Lowman|Experience|0
-Birkita Lowman|Age|20
+Birkita Lowman|Age|19
 Birkita Lowman|Obedience|39
 Birkita Lowman|Spirit|45
 Birkita Lowman|Beauty|53
@@ -550,7 +550,7 @@ Avoca Banfield|Fame|0
 Avoca Banfield|Level|0
 Avoca Banfield|AskPrice|0
 Avoca Banfield|Experience|0
-Avoca Banfield|Age|26
+Avoca Banfield|Age|24
 Avoca Banfield|Obedience|39
 Avoca Banfield|Spirit|36
 Avoca Banfield|Beauty|60

@@ -39,6 +39,7 @@ for (const f of Object.keys(files)) files[f] = fs.readFileSync(path.join(chars, 
     }, name);
     const button = (name, in_ = page) => in_.getByRole('button', {name, exact: true});
 
+    page.setDefaultTimeout(10000);
     await page.goto(url);
     await both('prazdny');
     await page.evaluate(async files => {
@@ -171,11 +172,42 @@ for (const f of Object.keys(files)) files[f] = fs.readFileSync(path.join(chars, 
     assert.strictEqual(await page.getByLabel('Jméno', {exact: true}).getAttribute('readonly'), '');
     ok('a star of the arena keeps her name and place');
 
+    // above 30: a warning, and one click that repairs and saves that file only
+    await page.getByLabel('Hledat', {exact: true}).fill('LadyDevimon');
+    await page.locator('.girl').first().click();
+    await page.getByRole('tab', {name: 'Statistiky'}).click();
+    await page.getByLabel('Age', {exact: true}).fill('44');
+    await page.getByText('Věk 44 je nad 30.').waitFor();
+    await both('vek');
+    await button('Snížit na 30').click();              // straight from the field
+    assert.strictEqual(await page.getByLabel('Age', {exact: true}).inputValue(), '30');
+    await page.getByLabel('Age', {exact: true}).fill('44');
+    const unsaved = await page.locator('#dirty').innerText(), row = page.locator('.issues>div', {hasText: 'Věk 44 je nad 30.'});
+    assert.strictEqual(await button('Snížit na 30', row).count(), 1);
+    await button('Opravit a uložit', row).click();
+    await page.getByText('Uloženo: digimon.girlsx').waitFor();
+    assert.strictEqual(await page.getByLabel('Age', {exact: true}).inputValue(), '30');
+    assert(/Name="LadyDevimon"[^>]*Age="30"|Age="30"[^>]*Name="LadyDevimon"/.test(await disk('digimon.girlsx')));
+    assert.notStrictEqual(unsaved, 'Vše uloženo');
+    assert(/^Neuloženo/.test(await page.locator('#dirty').innerText()), 'the other files are left alone');
+    ok('an age above 30 is lowered and saved with one click');
+
     // the generator
     await button('Generátor').click();
     await both('generator-prazdny');
     const go = await button('Vygenerovat').boundingBox();
     assert(go.y + go.height <= 768, 'the main button of the generator is below the edge of a small screen');
+    assert.strictEqual(await page.getByText('Věk sahá nad 30.').isVisible(), false);
+    await page.getByLabel('Věk od').fill('33');
+    await page.getByLabel('Věk do').fill('40');
+    await page.getByLabel('Věk do').press('Tab');
+    await page.getByText('Věk sahá nad 30.').waitFor();
+    await both('generator-vek');
+    await page.getByLabel('Věk do').fill('45');       // and straight from the field again
+    await button('Snížit na 30').click();
+    assert.deepStrictEqual([await page.getByLabel('Věk od').inputValue(), await page.getByLabel('Věk do').inputValue()], ['30', '30']);
+    assert.strictEqual(await page.getByText('Věk sahá nad 30.').isVisible(), false);
+    await page.getByLabel('Věk od').fill('19');
     await button('Vygenerovat').click();
     assert.strictEqual(await page.locator('.card').count(), 5);
     const first = await page.locator('.card').first().innerText();
@@ -230,6 +262,10 @@ for (const f of Object.keys(files)) files[f] = fs.readFileSync(path.join(chars, 
     assert.strictEqual(download.suggestedFilename(), 'digimon.girlsx');
     const old = fs.readFileSync(path.join(chars, 'digimon.girlsx'), 'utf8');
     assert.strictEqual(fs.readFileSync(await download.path(), 'utf8'), old.replace('Desc="-"', 'Desc="A lady."'));
+    await other.getByRole('tab', {name: 'Statistiky'}).click();
+    await other.getByLabel('Age', {exact: true}).fill('40');
+    const [second] = await Promise.all([other.waitForEvent('download'), other.locator('.issues>div', {hasText: 'je nad 30'}).getByRole('button', {name: 'Opravit a stáhnout'}).click()]);
+    assert(fs.readFileSync(await second.path(), 'utf8').includes('Age="30"'));
     ok('without access to files they are uploaded and downloaded');
     const third = await context.newPage();
     await third.goto('file://' + path.join(here, 'GirlEditor.html').split('/').map(encodeURIComponent).join('/'));

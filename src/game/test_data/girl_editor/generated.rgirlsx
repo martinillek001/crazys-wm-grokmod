@@ -21,7 +21,7 @@
 		<Stat Name="Level" Min="0" Max="0" />
 		<Stat Name="AskPrice" Min="0" Max="0" />
 		<Stat Name="Experience" Min="0" Max="0" />
-		<Stat Name="Age" Min="19" Max="35" />
+		<Stat Name="Age" Min="19" Max="30" />
 		<Stat Name="Obedience" Min="15" Max="35" />
 		<Stat Name="Spirit" Min="35" Max="55" />
 		<Stat Name="Beauty" Min="40" Max="60" />
@@ -95,7 +95,7 @@
 		<Stat Name="Level" Min="0" Max="0" />
 		<Stat Name="AskPrice" Min="0" Max="0" />
 		<Stat Name="Experience" Min="0" Max="0" />
-		<Stat Name="Age" Min="19" Max="35" />
+		<Stat Name="Age" Min="19" Max="30" />
 		<Stat Name="Obedience" Min="23" Max="43" />
 		<Stat Name="Spirit" Min="40" Max="60" />
 		<Stat Name="Beauty" Min="43" Max="63" />
@@ -170,7 +170,7 @@
 		<Stat Name="Level" Min="0" Max="0" />
 		<Stat Name="AskPrice" Min="0" Max="0" />
 		<Stat Name="Experience" Min="0" Max="0" />
-		<Stat Name="Age" Min="19" Max="35" />
+		<Stat Name="Age" Min="19" Max="30" />
 		<Stat Name="Obedience" Min="23" Max="43" />
 		<Stat Name="Spirit" Min="39" Max="59" />
 		<Stat Name="Beauty" Min="45" Max="65" />
@@ -245,7 +245,7 @@
 		<Stat Name="Level" Min="0" Max="0" />
 		<Stat Name="AskPrice" Min="0" Max="0" />
 		<Stat Name="Experience" Min="0" Max="0" />
-		<Stat Name="Age" Min="19" Max="35" />
+		<Stat Name="Age" Min="19" Max="30" />
 		<Stat Name="Obedience" Min="13" Max="33" />
 		<Stat Name="Spirit" Min="25" Max="45" />
 		<Stat Name="Beauty" Min="40" Max="60" />

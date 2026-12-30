@@ -83,6 +83,21 @@ test('what would break a girl is an error, and its repair repairs it', () => {
     }
     for (const name of ['', 'a/b', 'CON', 'x.', ' x', 'a?']) assert.strictEqual(errors(GE.setAttr(u, 'Name', name), 'unique').length, 1, name);
 });
+test('an age above 30 is a warning, and one click lowers the upper end only', () => {
+    const u = GE.newUnique('Anna Black'), r = GE.newRandom('Some Type'), fixed = (src, kind, version) => {
+        const list = GE.check(src, kind, version);
+        assert.deepStrictEqual(list.map(i => [i.level, i.field]), [['warn', 'Age']], src);
+        const out = list[0].fix.apply(src);
+        assert.deepStrictEqual(GE.check(out, kind, version), []);
+        return GE.view(out, kind, version);
+    };
+    assert.deepStrictEqual(GE.check(GE.setAttr(u, 'Age', 30), 'unique', 0), []);
+    for (const age of [31, 100, 150]) assert.strictEqual(fixed(GE.setAttr(u, 'Age', age), 'unique', 0).values.Age, 30);
+    assert.deepStrictEqual(GE.check(GE.setRange(r, 0, 'Age', [18, 30]), 'random', 0), []);
+    assert.deepStrictEqual(fixed(GE.setRange(r, 0, 'Age', [22, 35]), 'random', 0).ranges.Age, [22, 30]);
+    assert.deepStrictEqual(fixed(GE.setRange(r, 0, 'Age', [40, 130]), 'random', 0).ranges.Age, [30, 30]);
+    assert.deepStrictEqual(fixed(GE.setRange(GE.toVersion1(r), 1, 'Age', [22, 35]), 'random', 1).ranges.Age, [22, 30]);
+});
 test('nobody is saved under 18', () => {
     assert.strictEqual(GE.attr(GE.adult(GE.setAttr(GE.newUnique('A B'), 'Age', 3), 'unique', 0), 'Age'), '18');
     assert.deepStrictEqual(GE.view(GE.adult(GE.setRange(GE.newRandom('A'), 0, 'Age', [12, 17]), 'random', 0), 'random', 0).ranges.Age, [18, 18]);
@@ -150,14 +165,14 @@ test('girls of every profession, power and origin keep the rules', () => {
             assert(sentences >= 1 && sentences <= 3 && !/[{}]|undefined/.test(g.desc) && !/\b(girl|child|kid|teen|young)\b/i.test(g.desc), g.desc);
             if (kind === 'unique') {
                 assert(all.length >= 4 && all.length <= 8, all.length + what);
-                assert(v.values.Age >= 19 && v.values.Age <= 35);
+                assert(v.values.Age >= 19 && v.values.Age <= 30);
                 assert(v.values.Health === 100 && v.values.Happiness === 100 && ['Tiredness', 'Fame', 'Level', 'AskPrice', 'Experience', 'PCFear', 'PCLove'].every(n => v.values[n] === 0));
                 const cap = G.SKILL_CAP[G.POWER.indexOf(power)];
                 for (const n of D.skillNames) assert(v.result[n] <= cap, n + v.result[n] + what);
                 assert(GE.fighting(v.result) < D.girls.weakestStar, what);
             } else {
                 assert(all.length >= 10 && all.length <= 20, all.length + what);
-                assert.deepStrictEqual(v.ranges.Age, [19, 35]);
+                assert.deepStrictEqual(v.ranges.Age, [19, 30]);
             }
             made[kind].push({src, focus: focus.id, power: power.id});
         }

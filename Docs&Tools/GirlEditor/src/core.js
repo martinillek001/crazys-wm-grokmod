@@ -231,6 +231,7 @@ GE.int = function (text) {
 };
 const lower = s => s.toLowerCase();
 GE.MIN_AGE = 18;
+GE.HIGH_AGE = 30;         // above it there is a warning, nothing more
 GE.RETIRED = ['lolita'];
 GE.MISSPELLED = {'Dependant': 'Dependent', 'Incorporial': 'Incorporeal'};
 GE.OBSOLETE = ['House', 'PCHate', 'NPCLove'];
@@ -625,6 +626,7 @@ GE.check = function (src, kind, version, context = {}) {
     if (kind === 'unique') {
         if (!v.missing.includes('Age') && v.values.Age < GE.MIN_AGE)
             add('error', 'stats', 'Age', 'Věk ' + v.values.Age + ' je pod 18. Všechny dívky jsou dospělé.', 'Zvednout na 18', s => GE.setAttr(s, 'Age', GE.MIN_AGE));
+        if (v.values.Age > GE.HIGH_AGE) add('warn', 'stats', 'Age', 'Věk ' + v.values.Age + ' je nad ' + GE.HIGH_AGE + '.', 'Snížit na ' + GE.HIGH_AGE, s => GE.setAttr(s, 'Age', GE.HIGH_AGE));
         if (v.missing.includes('Age')) add('warn', 'stats', 'Age', 'Věk chybí, hra dosadí 18.', 'Doplnit 18', s => GE.setAttr(s, 'Age', GE.MIN_AGE));
         if (v.values.Health <= 0) add('error', 'stats', 'Health', (v.missing.includes('Health') ? 'Zdraví chybí' : 'Zdraví je 0') + ', dívka se načte mrtvá.', 'Nastavit 100', s => GE.setAttr(s, 'Health', 100));
         const rest = v.missing.filter(n => GE.D.isStat[n] && n !== 'Age' && n !== 'Health');
@@ -634,7 +636,7 @@ GE.check = function (src, kind, version, context = {}) {
         for (const n of Object.keys(v.values)) {
             const raw = GE.attr(src, n), l = GE.D.limits[n];
             if (raw !== null && !/^\s*[+-]?\d+\s*$/.test(raw)) add('warn', GE.D.isStat[n] ? 'stats' : 'skills', n, n + ' má hodnotu „' + raw + '“, hra přečte ' + v.values[n] + '.', 'Zapsat ' + v.values[n], s => GE.setAttr(s, n, v.values[n]));
-            if ((v.values[n] < l.min || v.values[n] > l.max) && !(n === 'Age' && v.values[n] < 18))
+            if ((v.values[n] < l.min || v.values[n] > l.max) && n !== 'Age')
                 add('warn', GE.D.isStat[n] ? 'stats' : 'skills', n, n + ' ' + v.values[n] + ' je mimo limit ' + l.min + ' až ' + l.max + '.', 'Upravit na ' + GE.clamp(n, v.values[n]), s => GE.setValue(s, n, GE.clamp(n, v.values[n])));
         }
         if (!!v.first !== !!v.surname) add('warn', 'base', 'FirstName', 'Křestní jméno a příjmení platí jen společně. Hra teď použije ' + v.shown + '.');
@@ -658,6 +660,10 @@ GE.check = function (src, kind, version, context = {}) {
             }
             if (a > b) { add('error', tab, n, cs + ': Min ' + a + ' je větší než Max ' + b + '. Hra by je prohodila, starší sestavení losovalo 0 až 100.', 'Prohodit', set([b, a])); continue; }
             if (n === 'Gold') continue;
+            if (n === 'Age' && b > GE.HIGH_AGE) {
+                add('warn', tab, n, 'Věk ' + a + ' až ' + b + ' sahá nad ' + GE.HIGH_AGE + '.', 'Snížit na ' + GE.HIGH_AGE, set([Math.min(a, GE.HIGH_AGE), GE.HIGH_AGE]));
+                continue;
+            }
             const l = GE.D.limits[n];
             if (a < l.min || b > l.max) add('warn', tab, n, n + ' ' + a + ' až ' + b + ' přesahuje limit ' + l.min + ' až ' + l.max + '.', 'Oříznout', set([GE.clamp(n, a), GE.clamp(n, b)]));
         }

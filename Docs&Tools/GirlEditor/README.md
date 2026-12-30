@@ -18,7 +18,8 @@ Jiné prohlížeče složku otevřít neumí. Tam použij **Otevřít soubory** 
 * Než editor soubor poprvé přepíše, uloží vedle něj původní verzi, třeba `arena.girlsx.20261230-102151.zaloha`. Chceš-li ji zpátky, smaž nový soubor a záloze odmaž konec názvu od data dál.
 * Mění se jen to, co upravíš. Zbytek souboru zůstane bajt po bajtu stejný, i s poznámkami.
 * **Chyba** uložení zastaví, **varování** a **poznámka** ne. U většiny nálezů je tlačítko, které je opraví nebo ukáže.
-* Všem je aspoň 18 let a vypnout to nejde.
+* **Opravit a uložit** provede navrženou opravu a hned uloží soubor té dívky, i s jeho ostatními změnami. Ostatní soubory nechá být.
+* Všem je aspoň 18 let a vypnout to nejde. Nad 30 let editor jen varuje a na kliknutí sníží horní hranici na 30. Stejně varuje i generátor.
 
 ## Nová dívka a generátor
 
