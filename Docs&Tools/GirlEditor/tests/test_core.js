@@ -227,18 +227,21 @@ test('a new girl may be generated in part only, and the rest is as in an empty o
         assert.deepStrictEqual(GE.check(src, kind, 0).filter(x => x.level === 'error'), [], what);
     }
 });
-test('a name with other than English letters: the folder gets English ones, the girl on the screen keeps hers', () => {
-    const repair = (src, kind) => { const found = GE.check(src, kind, 0).filter(x => x.field === 'Name'); assert.strictEqual(found.length, 1); return found[0].fix && GE.view(found[0].fix.apply(src), kind, 0); };
-    for (const [name, plain] of [['Eva Janáčková', 'Eva Janackova'], ['Žofie Ďurišová Růžová', 'Zofie Durisova Ruzova'], ['Łucja Weiß', 'Lucja Weiss']]) {
-        const v = repair(GE.newUnique(name), 'unique');
-        assert.deepStrictEqual([v.name, v.shown], [plain, name]);
-    }
-    const parts = repair(GE.setAttr(GE.setAttr(GE.newUnique('Šárka'), 'FirstName', 'Šárka'), 'Surname', 'Bílá'), 'unique');
-    assert.deepStrictEqual([parts.name, parts.shown], ['Sarka', 'Šárka Bílá']);
-    assert.strictEqual(repair(GE.newUnique('Šárka'), 'unique').name, 'Sarka');
-    assert.strictEqual(repair(GE.newRandom('Víla'), 'random').name, 'Vila');
-    assert.strictEqual(repair(GE.newUnique('Анна'), 'unique'), null);
-    assert.deepStrictEqual(GE.check(GE.newUnique('Eva Janáčková'), 'unique', 0, {alone: true}), [], 'alone in her file: the folder has the name of the file');
+test('what the game takes since it was repaired needs no repair here', () => {
+    for (const name of ['Eva Janáčková', 'Анна']) for (const kind of ['unique', 'random'])
+        assert.deepStrictEqual(GE.check(kind === 'unique' ? GE.newUnique(name) : GE.newRandom(name), kind, 0), [], name);
+    // a type that does not say whether she is human is one
+    const unsaid = GE.setAttr(GE.newRandom('A'), 'Human', null);
+    assert.strictEqual(GE.view(unsaid, 'random', 0).human, true);
+    assert.deepStrictEqual(GE.check(unsaid, 'random', 0).map(x => [x.level, x.field]), [['info', 'Human']]);
+    assert.strictEqual(GE.view(GE.setAttr(unsaid, 'Human', 'No'), 'random', 0).human, false);
+    // Dependant counts in both formats
+    const type = GE.addChild(GE.newRandom('A'), 'Trait', {Name: 'Dependant', Percent: 100});
+    for (const [src, version] of [[type, 0], [GE.addChild(GE.toVersion1(GE.newRandom('A')), 'Trait', {Name: 'Dependant', Percent: 100}), 1]])
+        assert([1, 2, 3, 4, 5].some(seed => GE.roll(GE.view(src, 'random', version), GE.rng(String(seed)), false).traits.some(t => t.name === 'Dependent')), 'version ' + version);
+    // a broken event costs only the event
+    const event = GE.addChild(GE.toVersion1(GE.newRandom('A')), 'Trigger', {Name: 'girl:meet', Script: 'x.txt', Function: 'F'});
+    assert.deepStrictEqual(GE.check(event, 'random', 1).map(x => x.level), ['warn']);
 });
 test('every language has every text, with the same gaps to fill', () => {
     const fs = require('fs'), path = require('path'), keys = new Set();

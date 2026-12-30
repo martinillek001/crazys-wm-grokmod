@@ -705,7 +705,7 @@ function traitsTab(v, o) {
         if (sig === signature) return;
         signature = sig;
         heading.textContent = random ? GE.t('Možné vlastnosti ({0})', w.traits.length) : GE.t('Její vlastnosti ({0})', w.traits.length);
-        const list = w.traits.map(t => GE.traitAs(t.name, !version));
+        const list = w.traits.map(t => GE.traitAs(t.name));
         chosen.replaceChildren(...w.traits.map((t, i) => {
             const trait = list[i], against = trait ? list.filter((p, j) => p && j !== i && p !== trait && GE.conflict(p, trait)).map(p => p.name) : [];
             const blocked = !random && trait && w.blocked.find(b => b.trait === trait);
@@ -717,7 +717,7 @@ function traitsTab(v, o) {
         fill();
     });
     function fill() {
-        const w = viewOf(find(S.sel)), mine = w.traits.map(t => GE.traitAs(t.name, !version)).filter(Boolean), words = lower(traitFind).split(/\s+/).filter(Boolean);
+        const w = viewOf(find(S.sel)), mine = w.traits.map(t => GE.traitAs(t.name)).filter(Boolean), words = lower(traitFind).split(/\s+/).filter(Boolean);
         const hits = D.traits.filter(t => !GE.RETIRED.includes(lower(t.name)) && !mine.includes(t) && words.every(x => lower(t.name + ' ' + traitText(t) + ' ' + t.desc).includes(x)));
         const files = FILE_ORDER.concat(D.traits.map(t => t.file)).filter((f, i, all) => all.indexOf(f) === i);
         offer.replaceChildren(...files.flatMap(f => {
@@ -780,7 +780,7 @@ function moreTab(v, o) {
     }
     if (v.kind === 'unique' || v.version) {
         const set = (t, name) => (s, text) => v.kind === 'unique' ? GE.setTrigger(s, t.index, {[name]: text}) : GE.setChild(s, t.index, {[name]: text});
-        box.append(h('div', {class: 'col'}, h('h3', null, GE.t('Vlastní události')), h('p', {class: 'note'}, GE.t('Skript .lua ze složky Resources/Scripts a jeho funkce. Když neexistují, hra dívku nenačte.')),
+        box.append(h('div', {class: 'col'}, h('h3', null, GE.t('Vlastní události')), h('p', {class: 'note'}, GE.t('Skript .lua ze složky Resources/Scripts a jeho funkce. Když neexistují, hra událost přeskočí.')),
             v.triggers.map(t => h('div', {class: 'row'}, edit(GE.t('Událost'), t.event, set(t, 'Name')), edit(GE.t('Skript'), t.script, set(t, 'Script')), edit(GE.t('Funkce'), t.fn, set(t, 'Function')),
                 bin(s => v.kind === 'unique' ? GE.setTrigger(s, t.index, null) : GE.removeChild(s, t.index)))),
             h('div', null, h('button', {onclick: () => redo2(s => v.kind === 'unique' ? GE.setTrigger(s, -1, {Name: 'girl:meet:town', Script: 'MeetTownDefault.lua', Function: 'MeetTown'}) : GE.addChild(s, 'Trigger', {Name: '', Script: '', Function: ''}))}, GE.t('Přidat událost')))));
@@ -806,7 +806,7 @@ function tryTab(v, o) {
         const cols = ['Beauty', 'Charisma', 'Intelligence', 'Constitution', 'Agility', 'Combat', 'Magic', 'Service'];
         const count = new Map(), total = 2000, dice = GE.rng('often' + S.sample);
         for (let i = 0; i < total; ++i) for (const t of GE.roll(w, dice).traits) count.set(t.name, (count.get(t.name) || 0) + 1);
-        const wish = new Map(w.traits.map(t => [GE.traitAs(t.name, !w.version), t.percent]).filter(e => e[0]).map(e => [e[0].name, e[1]]));
+        const wish = new Map(w.traits.map(t => [GE.traitAs(t.name), t.percent]).filter(e => e[0]).map(e => [e[0].name, e[1]]));
         for (const n of wish.keys()) if (!count.has(n)) count.set(n, 0);
         table.replaceChildren(h('div', {style: 'overflow-x:auto'}, h('table', null, h('thead', null, h('tr', null, h('th', null, GE.t('Jméno')), h('th', {class: 'num'}, GE.t('Věk')), cols.map(c => h('th', {class: 'num', title: meaning(c)}, c)), h('th', null, GE.t('Účinné vlastnosti')))),
             h('tbody', null, girls.map(g => h('tr', null, h('td', null, g.name), h('td', {class: 'num'}, g.result.Age), cols.map(c => h('td', {class: 'num'}, g.result[c])), h('td', null, g.traits.map(t => t.name).join(', ') + (g.items.length ? ' · ' + g.items.join(', ') : ''))))))),

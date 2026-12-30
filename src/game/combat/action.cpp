@@ -194,8 +194,8 @@ ActionResult PhysicalAttack::calc_score(Combatant& self, Combatant& target) cons
 }
 
 void PhysicalAttack::do_act(Combatant& self, Combatant& target) const {
-    double parry = parry_chance(self, target) + rng().in_range(-5, 5) / 100.0;
-    double evade = evade_chance(self, target) + rng().in_range(-5, 5) / 100.0;
+    double parry = parry_chance(self, target) + rng().closed_uniform(-5, 5) / 100.0;
+    double evade = evade_chance(self, target) + rng().closed_uniform(-5, 5) / 100.0;
     bool feeble = false;
     int followed = 0;
 
@@ -389,8 +389,8 @@ void MagicalAttack::do_act(Combatant& self, Combatant& target) const {
         return;
     }
 
-    double parry = deflect(self, target) + rng().in_range(-5, 5) / 100.0;
-    double evade = std::max(0.0, evade_chance(self, target) + rng().in_range(-5, 5) / 100.0);
+    double parry = deflect(self, target) + rng().closed_uniform(-5, 5) / 100.0;
+    double evade = std::max(0.0, evade_chance(self, target) + rng().closed_uniform(-5, 5) / 100.0);
     bool smart = rng().percent(target.get_smarts());
     bool success = false;
 

@@ -87,7 +87,7 @@ namespace {
     sTraitChanges trait_changes(const sInventoryItem& item, const sGirl& girl) {
         sTraitChanges changes;
         for (const auto& effect : item.m_Effects) {
-            if (effect.m_Affects != sEffect::Trait || effect.m_Chance < 100) continue;
+            if (effect.m_Affects != sEffect::Trait || item.chance_of(effect) < 100) continue;
             const ITraitSpec* spec = g_Game->traits().lookup(effect.m_Trait.c_str());
             if (!spec) continue;
             const bool has = girl.has_active_trait(effect.m_Trait.c_str());
@@ -302,7 +302,7 @@ sGirlSheet build_item_card(const sItemCardContext& context) {
             case sEffect::Nothing:
                 continue;
         }
-        if (effect.m_Chance < 100) row.value += "  (" + std::to_string(effect.m_Chance) + "%)";
+        if (const int chance = item.chance_of(effect); chance < 100) row.value += "  (" + std::to_string(chance) + "%)";
         effects.rows.push_back(std::move(row));
     }
     if (preview) {
@@ -329,7 +329,7 @@ sGirlSheet build_item_card(const sItemCardContext& context) {
     std::vector<std::string> notes;
     if (girl && !misc && preview) notes.push_back("Her values now, and after; with what the traits it gives add.");
     if (misc) notes.push_back("Misc items cannot be put on.");
-    if (std::any_of(item.m_Effects.begin(), item.m_Effects.end(), [](const sEffect& e) { return e.m_Chance < 100; })) {
+    if (std::any_of(item.m_Effects.begin(), item.m_Effects.end(), [&](const sEffect& e) { return item.chance_of(e) < 100; })) {
         notes.push_back("A percentage is the chance that it works.");
     }
     if (effects.rows.empty()) notes.push_back("It changes nothing about her.");

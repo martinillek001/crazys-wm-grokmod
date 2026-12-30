@@ -25,6 +25,7 @@
 #include "interface/sColor.h"
 #include "interface/cTheme.h"
 #include "theme_ids.h"
+#include "utils/string.hpp"
 using namespace widgets_theme;
 
 void cEditBox::DrawWidget(const CGraphics& gfx)
@@ -84,7 +85,7 @@ bool cEditBox::HandleKeyPress(SDL_Keysym sym)
 
         if(m_Text.length() > 0)
         {
-            m_Text.erase(m_Text.length()-1);
+            pop_utf8(m_Text);
             UpdateText();
         }
     }
@@ -99,12 +100,13 @@ bool cEditBox::HandleKeyPress(SDL_Keysym sym)
 }
 
 void cEditBox::HandleTextInput(const char* t) {
+    const std::string before = m_Text;
     m_Text += t;
     int w = 0, h = 0;
     m_Font.GetSize(m_Text, w, h);
     if(w > m_Width) {
-        // too long, remove that character again
-        m_Text.erase(m_Text.length()-1);
+        // too long, remove it again
+        m_Text = before;
         return;
     }
     UpdateText();

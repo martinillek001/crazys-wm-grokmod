@@ -176,7 +176,7 @@ void cEventMapping::SetEventHandler(sEventID id, std::string script, std::string
     }
     // ensure that script is valid
     if(!m_Manager->VerifyScript(script, function)) {
-        throw std::logic_error("Cannot set event handler for" + id.name + ", because the script " + function + "@" + script + "is not valid.");
+        throw std::logic_error("Cannot set event handler for " + id.name + ", because the script " + function + "@" + script + " is not valid.");
     }
 
     // check that the id is a valid specific id

@@ -144,26 +144,20 @@ TEST_CASE("a patient the player cannot afford goes back to the waiting room") {
     CHECK(has_event_containing(*patient, "cannot afford the operation"));
 }
 
-TEST_CASE("no item is defined twice with the same data") {
-    // Items with the same name and different data are variants on purpose (the outcomes of Underground Plastic
-    // Surgery, a shop and a catacomb version); identical variants among them weigh the outcomes. An item whose every
-    // definition is the same was copied by mistake, and the copies only made it more common in the shop.
-    std::map<std::string, std::vector<std::string>> definitions;
+TEST_CASE("no two items have the same name") {
+    // The game knows an item by its name: a second one would turn into the first when a game is loaded. What an item
+    // may do by chance belongs into its outcomes.
+    std::map<std::string, int> count;
     for (const auto& entry : std::filesystem::directory_iterator("Resources/Items")) {
         if (entry.path().extension() != ".itemsx") continue;
         auto doc = LoadXMLDocument(entry.path().string());
         for (auto* el = doc->RootElement()->FirstChildElement("Item"); el; el = el->NextSiblingElement("Item")) {
-            tinyxml2::XMLPrinter printer(nullptr, true);
-            el->Accept(&printer);
-            definitions[el->Attribute("Name") ? el->Attribute("Name") : ""].emplace_back(printer.CStr());
+            ++count[el->Attribute("Name") ? el->Attribute("Name") : ""];
         }
     }
-    CHECK(definitions.size() > 800);
-    for (const auto& [name, texts] : definitions) {
-        if (texts.size() < 2) continue;
-        const bool all_same = std::all_of(texts.begin(), texts.end(), [&](const std::string& t) { return t == texts.front(); });
-        if (all_same) {
-            FAIL_CHECK("item '" << name << "' is defined " << texts.size() << " times with the same data");
-        }
+    CHECK(count.size() > 800);
+    for (const auto& [name, times] : count) {
+        CAPTURE(name);
+        CHECK(times == 1);
     }
 }

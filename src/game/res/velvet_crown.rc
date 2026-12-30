@@ -1,2 +1,4 @@
 // the icon of VelvetCrown.exe on Windows
 1 ICON "velvet_crown.ico"
+// file names are UTF-8 (1 = the manifest of a program, 24 = RT_MANIFEST)
+1 24 "velvet_crown.manifest"

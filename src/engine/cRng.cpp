@@ -40,7 +40,6 @@ double cRng::randomd(double n)
 int cRng::in_range(int min, int max, int range)
 {
     int diff = max - min;
-    if (min < 0 && max>0) diff++;
     if(diff == 0) return max;
     if(diff < 0) return random(range);
     return min + random(diff);
