@@ -225,6 +225,29 @@ TEST_CASE("gangs: the mission list offers every mission once, grouped, with its 
     CHECK(gang_mission_notes(MISS_GUARDING).empty());
 }
 
+TEST_CASE("gangs: with an arena the list has two orders more and still fits on a small screen") {
+    for (const auto& [width, height] : {std::pair{1024, 768}, std::pair{1366, 768}, std::pair{1920, 1080}}) {
+        CAPTURE(width);
+        sGangsUi ui(width, height);
+        if (!ui.ok) return;
+        g_Game->buildings().AddBuilding(BrothelCreationData{30, "The Pit", BuildingType::ARENA});
+        ui.click_mission_cell(0);
+        REQUIRE(ui.picker().IsOpen());
+        const SDL_Rect list = ui.picker().Rect();
+        CHECK(inside(SDL_Rect{0, 0, width, height}, list));
+        for (int row = 0; row < static_cast<int>(ui.picker().Rows().size()); ++row) CHECK(inside(list, ui.picker().RowRect(row)));
+        const int scouts = ui.find_row(MISS_SCOUT);
+        REQUIRE(scouts > 0);
+        REQUIRE(ui.find_row(MISS_ESCORT) == scouts - 1);
+        const SDL_Rect row = ui.picker().RowRect(scouts);
+        ui.move(row.x + row.w / 2, row.y + row.h / 2);
+        ui.save("gangs_arena_" + std::to_string(width));
+        ui.click_row(scouts);
+        CHECK_FALSE(ui.picker().IsOpen());
+        CHECK(ui.mission(0) == MISS_SCOUT);
+    }
+}
+
 TEST_CASE("gangs: a click on a gang's mission opens the list, and a click in it sets the mission") {
     sGangsUi ui;
     if (!ui.ok) return;

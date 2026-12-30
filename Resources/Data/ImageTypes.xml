@@ -5,7 +5,7 @@
     <Display> how to display the image name e.g. in the gallery
     <Description> Used in the tagger to display help.
     <Fallback> Fallback image type (its <Name>). Can be given multiple times. Fallbacks can have an optional Cost
-               attribute (default value: 10). Fallbacks are only considered if no fallback with lower const value can be
+               attribute (default value: 100). Fallbacks are only considered if no fallback with lower const value can be
                found. The cost of a Fallback has to be at least 1. Going from a pregnant to a non-pregnant version of
                an image has a cost of 5. A fallback can require the target image to be in `TiedUp` state.
     -->

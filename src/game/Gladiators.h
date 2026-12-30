@@ -162,6 +162,7 @@ namespace gladiators {
         int Food = 0;               ///< the hearty food of the farm (Kitchen.h)
         int Advantage = 0;
         int Tactics = 0;
+        int Scouts = 0;             ///< her opponent was watched by a gang of the player (ArenaWatch.h)
         int Admirers = 0;           ///< what an evening with her admirers takes (Admirers.h), below 0
         double Tired = 0;           ///< what tiredness, wounds and a mage's empty mana take
 

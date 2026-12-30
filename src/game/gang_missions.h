@@ -140,6 +140,20 @@ public:
     bool execute_mission(sGang& gang, std::stringstream& event_text) override;
 };
 
+/// The men look after the best fighters of the arena, see ArenaWatch.h.
+class cMissionEscort : public IGangMission {
+public:
+    cMissionEscort();
+    bool execute_mission(sGang& gang, std::stringstream& event_text) override;
+};
+
+/// The men watch the next opponents of the best fighters, see ArenaWatch.h.
+class cMissionScout : public IGangMission {
+public:
+    cMissionScout();
+    bool execute_mission(sGang& gang, std::stringstream& event_text) override;
+};
+
 /// A gang's own part of a planned heist: it recruits or trains, unless the gangs strike this week. The scouting and the
 /// strike are done by all of them together, see heist::cPlan::week.
 class cMissionHeist : public IGangMission {

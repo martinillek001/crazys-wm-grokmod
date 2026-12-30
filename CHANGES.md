@@ -1,4 +1,30 @@
 # After Velvet Crown 1.5 alpha
+## The arena and the town: the gangs and the city guard
+The last part of the eighth step of the new arena. All of it are standing orders, so nothing needs a click every week.
+* **Escort fighters**, a new order for your gangs, if you have an arena. They look after your best fighters, one for every five men, the
+  gold league first.
+  * When a rival sends its men for one of them, they have to beat her escort as well.
+  * The envoys of the rivals do not get near her, neither to an unhappy one nor to one whose wish you do not fulfil.
+  * An evening with her admirers takes 2 points of strength in the next fight instead of 4.
+* **Scout the league**, another new order. They watch the next opponents of your best fighters, one for any gang and one more for each 40
+  points of its intelligence.
+  * A fighter who knows her opponent is 6 points stronger. You see it as "scouts" where her strength is shown.
+  * They find out all about one of the 24 stars each week, for nothing. The scout of the town costs 50 gold.
+  * They tell you which free woman of the league would come to you now, for how much and how likely.
+* **Stewards.** Your women in the city guard keep order at the big tournament. The captain pays 150 gold for each and thinks a point
+  better of you, and the guard has more men left for the town: each of them makes thieves in that week 10 % less likely. Three count.
+* A woman who has ended her career in the arena counts as two in the city guard, in every week.
+* The card of the arena shows what your gangs do for it, and the list of the orders names the fighters.
+
+### Measured
+* Scouts who watch the opponents of two out of four fighters make the crowd pay about 240 gold a week more, with skills of 60 as with
+  skills of 80 (80 pairs of games each, ±50). After the share of the women that is about 140 gold for a gang that costs 60. They win no more
+  often, but in better places, for the league gives them stronger opponents.
+
+### Repaired
+* The game knows pictures of the type `tentacle*.png` by the names of their files. Before, it needed an `images.xml` for them.
+* `ImageTypes.xml` said that a fallback costs 10 if nothing else is written there. It costs 100.
+
 ## Tools: an editor and generator of girl files
 * **`Docs&Tools/GirlEditor/GirlEditor.html`** opens in Chrome or Edge, needs no installation and no internet. It edits everything the game
   reads from the files of unique girls (`.girlsx`) and of random girls (`.rgirlsx`), makes new ones, copies, moves, deletes and

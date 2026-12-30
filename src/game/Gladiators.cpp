@@ -13,6 +13,7 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 
+#include "ArenaWatch.h"
 #include "Gladiators.h"
 #include <algorithm>
 #include <cmath>
@@ -429,13 +430,13 @@ sGear gear(const sGirl& girl, EStyle style) {
 double sStrength::used() const { return 0.5 + 0.5 * Experience / 100.0; }
 
 double sStrength::total() const {
-    return std::max(1.0, Skills * used() + Weapon + Armor + Accessory + Draught + Food + Advantage + Tactics + Admirers - Tired);
+    return std::max(1.0, Skills * used() + Weapon + Armor + Accessory + Draught + Food + Advantage + Tactics + Scouts + Admirers - Tired);
 }
 
 std::string sStrength::text() const {
     std::string text = std::to_string(std::lround(Skills * used())) + " skills";
     text += signed_part(Weapon + Armor + Accessory, "gear") + signed_part(Draught, "draught") + signed_part(Food, "food") + signed_part(Advantage, "style") +
-            signed_part(Tactics, "tactics") + signed_part(Admirers, "admirers");
+            signed_part(Tactics, "tactics") + signed_part(Scouts, "scouts") + signed_part(Admirers, "admirers");
     return text + signed_part(-static_cast<int>(std::lround(Tired)), "tired");
 }
 
@@ -452,7 +453,8 @@ sStrength strength(const sGirl& girl, EStyle hers) {
     if (kit::has(girl, kit::GRIP)) result.Accessory = kit::GRIP_POINTS;
     if (kit::drinks(girl)) result.Draught = kit::DRAUGHT_POINTS;
     if (kitchen::hearty(girl)) result.Food = kitchen::STRENGTH;
-    if (admirers::tired(girl)) result.Admirers = -admirers::TIRED;
+    if (admirers::tired(girl)) result.Admirers = -admirers::tired_points(girl);
+    if (arena_watch::is_scouted(girl)) result.Scouts = arena_watch::KNOWN;
     result.Tactics = TACTICS_POINTS * std::clamp(girl.m_Gladiator.Tactics, -1, 1);
     result.Tired = std::max(0, girl.tiredness() - 50) / 5.0 + std::max(0, 60 - girl.health()) / 6.0;
     if (data(hers).Magic) result.Tired += std::max(0, 30 - girl.mana()) / 3.0;
@@ -467,8 +469,8 @@ sStrength strength(const sGirl& girl, EStyle chosen, const sArenaOpponent& oppon
     hers.Style = chosen;
     hers.Guarded = kit::guards(girl, chosen);
     result.Advantage = advantage(hers, opponent);
-    // nobody wastes a draught on a beast
-    if (valid(opponent.Style) == NO_STYLE) result.Draught = 0;
+    // nobody wastes a draught on a beast, and no scout has seen it before
+    if (valid(opponent.Style) == NO_STYLE) result.Draught = result.Scouts = 0;
     return result;
 }
 
@@ -672,6 +674,7 @@ void sGladiator::save(tinyxml2::XMLElement& girl) const {
     if (FreedomFrom >= 0) element.SetAttribute("FreedomFrom", FreedomFrom);
     if (MetWeek >= 0) element.SetAttribute("MetWeek", MetWeek);
     if (Guests > 0) element.SetAttribute("Guests", Guests);
+    if (InTime) element.SetAttribute("InTime", InTime);
     if (HealedWeek > 0) element.SetAttribute("HealedWeek", HealedWeek);
     if (Wins > 0) element.SetAttribute("Wins", Wins);
     if (Losses > 0) element.SetAttribute("Losses", Losses);
@@ -712,6 +715,7 @@ void sGladiator::load(const tinyxml2::XMLElement& girl) {
     FreedomFrom = element->IntAttribute("FreedomFrom", -1);
     MetWeek = element->IntAttribute("MetWeek", -1);
     Guests = std::max(0, element->IntAttribute("Guests", 0));
+    InTime = element->BoolAttribute("InTime", false);
     HealedWeek = element->IntAttribute("HealedWeek", 0);
     Wins = element->IntAttribute("Wins", 0);
     Losses = element->IntAttribute("Losses", 0);

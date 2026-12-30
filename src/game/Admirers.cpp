@@ -13,6 +13,7 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 
+#include "ArenaWatch.h"
 #include "Admirers.h"
 #include <algorithm>
 #include "ArenaBusiness.h"
@@ -144,6 +145,7 @@ void week() {
             const int number_of = brings(*girl);
             std::string result = what(where, number_of);
             her.MetWeek = this_week();
+            her.InTime = arena_watch::is_escorted(*girl);
             her.Guests = where == BROTHEL || where == CASINO ? number_of : 0;
             building->m_Given.Fans += her.Guests;
             if (where == GANGS) {
@@ -164,6 +166,7 @@ void week() {
     }
 }
 
+int tired_points(const sGirl& girl) { return girl.m_Gladiator.InTime ? arena_watch::HOME_IN_TIME : TIRED; }
 bool tired(const sGirl& girl) { return girl.m_Gladiator.MetWeek >= 0 && girl.m_Gladiator.MetWeek == this_week() - 1; }
 
 int guests(cBuilding& building, bool night) {
@@ -194,7 +197,7 @@ std::string question(const cBuilding& building) {
     std::string text = "Who meets her admirers after her fight? Only fighters of the silver and the gold league have some. The rich like swordswomen and "
                        "illusionists and go on to your brothel. The middle class likes ironclads, netfighters, ice and ward mages and goes on to your "
                        "casino. The poor like berserkers and fire mages: some join your gangs, and they tell the guard nothing. In her next "
-                       "fight she is " + std::to_string(TIRED) + " points weaker.";
+                       "fight she is " + std::to_string(TIRED) + " points weaker, or " + std::to_string(arena_watch::HOME_IN_TIME) + " if a gang escorts her.";
     constexpr std::size_t SHOWN = 8;            // the window has room for so many
     std::string list;
     const auto all = stars(building);

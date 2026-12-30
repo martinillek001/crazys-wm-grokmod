@@ -178,6 +178,7 @@ namespace transfers {
         std::string graduate(const sArenaOpponent& woman, int age, int weeks);
         std::string why_not_scout(const league::sFighter& fighter) const;
         bool scout(int id);
+        void found_out(int id);                                 ///< the same by a gang of the player, for nothing (ArenaWatch.h)
 
         // ----- the player's own women
         int again(const league::sFighter& fighter) const;       ///< the gold for the next contract

@@ -366,6 +366,8 @@ TEST_CASE("the school: a teacher teaches four students up to her own value; with
     };
     // her trade
     auto trade = [](const sGirl& girl, int before) { return girl.get_skill(SKILL_PERFORMANCE) - before; };
+    // she has learned nothing of it; a skill can fall by one in any week
+    auto no_trade = [&](const sGirl& girl, int before) { return trade(girl, before) == 0 || trade(girl, before) == -1; };
     auto knows = [](sGirl& teacher, int value) {
         for (auto stat : {STAT_AGILITY, STAT_BEAUTY, STAT_INTELLIGENCE}) teacher.set_stat(stat, value);
         teacher.set_skill_direct(SKILL_PERFORMANCE, value);
@@ -397,7 +399,7 @@ TEST_CASE("the school: a teacher teaches four students up to her own value; with
         g_Game->NextWeek();
         CHECK(events_with(*girl, "The tutor has nothing more to teach") == 2);
         CHECK(learned(*girl, 60) == 0);
-        CHECK(trade(*girl, 60) == 0);
+        CHECK(no_trade(*girl, 60));
     }
     SUBCASE("a teacher teaches up to her own value") {
         auto teacher = plain_girl(school, JOB_TEACHER);
@@ -406,7 +408,7 @@ TEST_CASE("the school: a teacher teaches four students up to her own value; with
         g_Game->NextWeek();
         CHECK(events_with(*girl, "has nothing more to teach") == 2);
         CHECK(learned(*girl, 50) == 0);
-        CHECK(trade(*girl, 50) == 0);
+        CHECK(no_trade(*girl, 50));
     }
     SUBCASE("without the gold for a tutor, no lesson") {
         g_Game->gold().misc_debit(g_Game->gold().ival());
@@ -414,7 +416,7 @@ TEST_CASE("the school: a teacher teaches four students up to her own value; with
         g_Game->NextWeek();
         CHECK(events_with(*girl, "could not pay a tutor") == 2);
         CHECK(learned(*girl, 30) == 0);
-        CHECK(trade(*girl, 30) == 0);
+        CHECK(no_trade(*girl, 30));
     }
     SUBCASE("above 70 she learns half as fast") {
         auto teacher = plain_girl(school, JOB_TEACHER);
