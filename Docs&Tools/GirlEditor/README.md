@@ -5,7 +5,15 @@
 * `.girlsx` jsou unikátní dívky. Každá je ve hře jen jednou a má pevné hodnoty.
 * `.rgirlsx` jsou generické typy. Hra z typu losuje další a další dívky, každou trochu jinou.
 
-## Jak začít
+## Nejjednodušší spuštění (Windows)
+
+Nech `Editor divek.cmd`, `GirlEditor.ps1` a `GirlEditor.html` pohromadě kdekoli ve složce hry a spusť **Editor divek.cmd**. Editor sám najde hru, přečte její `config.xml` a otevře dívky. Nic nevybíráš a funguje to v každém prohlížeči.
+
+* Otevře se i malé černé okno. Nech ho běžet, čte a zapisuje za editor soubory. Po zavření editoru se do dvou minut zavře samo.
+* Přístup má jen k souborům dívek v téhle hře a ve složkách z `config.xml`, a jen z tohoto počítače.
+* Windows se u staženého souboru můžou napoprvé zeptat, jestli ho chceš spustit.
+
+## Bez spouštěče
 
 1. Otevři `GirlEditor.html` v Chrome nebo Edge.
 2. Zmáčkni **Otevřít složku** a vyber složku hry, tedy tu, kde je `config.xml`. Editor si v něm najde, odkud hra čte dívky, takže najde i vlastní složku. Prohlížeč se zeptá, jestli smí soubory měnit. Příště už složku hledat nemusíš, stačí **Načíst dívky ze hry** a povolit přístup.
@@ -47,6 +55,7 @@ Jiné prohlížeče složku otevřít neumí. Tam použij **Otevřít soubory** 
 python3 build.py            sestaví GirlEditor.html
 python3 build.py --check    jen řekne, jestli je aktuální
 node tests/test_core.js     čtení, zápis, pravidla a generátor
+node tests/test_launcher.js pwsh   spouštěč se soubory na disku (potřebuje i PowerShell)
 node tests/test_page.js     průchod v prohlížeči (potřebuje Playwright)
 ```
 

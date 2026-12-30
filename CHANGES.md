@@ -5,6 +5,7 @@
   converts them. It is in Czech, with the English names of the game.
 * It shows what the traits do to each number, rolls ten girls of a random type as the game would, and finds mistakes before the game does.
   The first save of a file leaves a copy of the old one beside it. One click makes the suggested repair and saves it.
+  On Windows, `Editor divek.cmd` beside it opens it with the girls of the game, without picking a folder.
   It finds the girls where `config.xml` says, also in several folders or outside of the game. It remembers the folder of the game, so the next time one click and the permission of the browser are enough.
 * **The generator** makes 1 to 50 girls or types at once, by profession, origin, strength and age. Keep what you like and roll the rest
   again. The same seed gives the same girls.

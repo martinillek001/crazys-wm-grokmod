@@ -7,6 +7,8 @@ F.disk = new Map();         // id of an open file -> {handle, dir, bytes, backed
 F.STARS = 'Arena Stars';
 
 F.canOpen = () => typeof root.showOpenFilePicker === 'function' && typeof root.showDirectoryPicker === 'function';
+/// Can files be written where they are? Otherwise the changed ones are downloaded.
+F.canSave = () => !!F.game || F.canOpen();
 F.kindOf = name => /\.rgirlsx$/i.test(name) ? 'random' : /\.girlsx$/i.test(name) ? 'unique' : null;
 F.isStar = file => file.kind === 'unique' && (file.path.split('/').slice(-2, -1)[0] === F.STARS ||
     (!file.path.includes('/') && GE.D.starNames.has(file.name.replace(/\.girlsx$/i, ''))));
@@ -24,12 +26,59 @@ F.read = function (name, path, bytes, handle, dir) {
 };
 const bytesOf = async f => new Uint8Array(await f.arrayBuffer());
 
+// ----- the game when "Editor divek.cmd" has opened this page: GirlEditor.ps1 reads and writes the files. Its folders and files
+// look like those of the browser, so everything else works the same.
+const call = async (what, path, body) => {
+    let answer;
+    try { answer = await fetch(location.origin + location.pathname + what, {method: 'POST', headers: {'X-Path': encodeURIComponent(path)}, body}); }
+    catch (e) { throw new Error('Spouštěč editoru už neběží. Spusť znovu Editor divek.cmd.'); }
+    if (answer.status === 404) throw new DOMException(path, 'NotFoundError');
+    if (!answer.ok) throw new Error('Soubor ' + path + ' nejde přečíst ani zapsat: ' + await answer.text());
+    return answer;
+};
+class GameEntry {
+    constructor(kind, path) { this.kind = kind; this.path = path; this.name = path.split(/[\\/]/).filter(Boolean).pop() || path; }
+    async isSameEntry(other) { return this.path === other.path; }
+    async queryPermission() { return 'granted'; }
+    async requestPermission() { return 'granted'; }
+}
+class GameFile extends GameEntry {
+    constructor(path) { super('file', path); }
+    async getFile() { const bytes = await (await call('read', this.path)).arrayBuffer(); return {arrayBuffer: async () => bytes}; }
+    async createWritable() { let all = null; return {write: async bytes => { all = bytes; }, abort: async () => {}, close: async () => { await call('write', this.path, all); }}; }
+}
+class GameDir extends GameEntry {
+    constructor(path) { super('directory', path); }
+    static async at(path) { return new GameDir((await (await call('list', path)).json()).path); }
+    child(name) { return this.path.replace(/[\\/]$/, '') + (this.path.includes('\\') ? '\\' : '/') + name; }
+    async getDirectoryHandle(name) { return GameDir.at(this.child(name)); }
+    async getFileHandle(name, options) {
+        const file = new GameFile(this.child(name));
+        if (!options || !options.create) await call('read', file.path);
+        return file;
+    }
+    async *entries() {
+        const {dirs, files} = await (await call('list', this.path)).json();
+        for (const name of dirs) yield [name, new GameDir(this.child(name))];
+        for (const name of files) yield [name, new GameFile(this.child(name))];
+    }
+}
+const told = typeof document === 'undefined' ? null : document.querySelector('meta[name="girl-editor-game"]');
+F.game = told ? new GameDir(told.content) : null;
+if (F.game) {
+    // the server ends when the page is gone, and hears from a page that is still there
+    root.setInterval(() => call('ping', '').catch(() => {}), 20000);
+    root.addEventListener('pagehide', () => navigator.sendBeacon(location.origin + location.pathname + 'bye'));
+    root.addEventListener('pageshow', e => { if (e.persisted) call('ping', '').catch(() => {}); });
+}
+
 async function childDir(dir, name) { try { return await dir.getDirectoryHandle(name); } catch (e) { return null; } }
 async function below(dir, names) { for (const name of names) dir = dir && await childDir(dir, name); return dir; }
 /// Whoever picks the folder of the game or Resources gets Characters.
 const usual = async dir => await below(dir, ['Resources', 'Characters']) || await below(dir, ['Characters']) || dir;
 /// Where the picked folder is on the disk. The browser does not tell, but this page knows its own place, and may be in that folder.
 async function homeOf(dir) {
+    if (dir === F.game) return dir.path;
     if (location.protocol !== 'file:' || location.host) return null;
     const parts = decodeURIComponent(location.pathname).split('/').filter(Boolean), page = parts.pop();
     for (let i = parts.length - 1; i >= 0; --i) {
@@ -48,9 +97,10 @@ F.folders = async function (dir, others) {
     const list = [], missing = [], home = paths.length ? await homeOf(dir) : null;
     for (const path of paths) {
         const inside = GE.insideGame(path, home);
-        const handle = inside ? await below(dir, inside) : others[path] || null;
-        if (inside && !handle) missing.push(path);
-        else list.push({path, handle, outside: !inside});
+        const outside = !inside && dir !== F.game;                      // with the launcher every folder of config.xml can be read
+        const handle = inside ? await below(dir, inside) : outside ? others[path] || null : await GameDir.at(path).catch(e => { if (e.name === 'NotFoundError') return null; throw e; });
+        if (!outside && !handle) missing.push(path);
+        else list.push({path, handle, outside});
     }
     const named = list.length > 0;
     if (!named) list.push({path: 'Resources/Characters', handle: await usual(dir), outside: false});
@@ -136,6 +186,8 @@ F.save = async function (file, dir, force) {
     F.disk.set(file.id, disk);
     const bytes = GE.encode(GE.fileText(file.parts), file.encoding);
     let backup = null;
+    // without the launcher the work of the user can still be saved as a download
+    if (F.game && !await call('ping', '').then(() => true, () => false)) { F.download(file.name, bytes); disk.bytes = bytes; return {how: 'downloaded', backup}; }
     if (!disk.handle && dir && !disk.bytes) {                       // a new file in the open folder
         if (await exists(dir, file.name)) throw new Error('Soubor ' + file.name + ' už ve složce je. Zvol jiný název.');
         const handle = await dir.getFileHandle(file.name, {create: true});

@@ -155,7 +155,7 @@ async function readFolder(picked, others = {}, alone = false) {
     if (!use.length) { toast('Bez složky z config.xml není co načíst.'); return true; }
     const files = await F.readFolders(use.map(f => f.handle), n => toast('Hledám soubory dívek… ' + n));
     if (alone && S.files.length) return true;
-    if (files.length || found.config) { S.dir = use[0].handle; F.keepFolder({dir: picked, others: keep}); }
+    if (files.length || found.config) { S.dir = use[0].handle; if (picked !== F.game) F.keepFolder({dir: picked, others: keep}); }
     const standard = p => /^(\.[\\/])?resources[\\/]characters[\\/]?$/i.test(p);
     take(files, true, (found.named && !use.every(f => standard(f.path)) ? ' Podle config.xml: ' + use.map(f => f.path).join(', ') + '.' : '') +
         (found.missing.length ? ' Složka ' + found.missing.join(', ') + ' z config.xml neexistuje.' : ''));
@@ -186,7 +186,9 @@ const openKept = guard(async () => {
     if (await kept.dir.requestPermission({mode: 'readwrite'}) !== 'granted') { toast('Bez povolení prohlížeče editor složku nepřečte.'); return; }
     try { await readFolder(kept.dir, kept.others); } catch (e) { lost(e); }
 });
+const readGame = guard(async () => { if (await canLeave()) await readFolder(F.game); });
 const start = guard(async () => {
+    if (F.game) { await readFolder(F.game); return; }
     const last = F.canOpen() ? await F.keptFolder() : null;
     if (!last || S.files.length) return;
     kept = last;
@@ -260,7 +262,7 @@ const save = guard(async only => {
             blocked.length > 12 ? h('p', null, 'A dalších ' + (blocked.length - 12) + '.') : null, done.length ? h('p', null, 'Uloženo: ' + done.join(', ')) : null), []);
         return;
     }
-    toast([done.length ? 'Uloženo: ' + done.join(', ') + '.' : '', down.length ? 'Staženo: ' + down.join(', ') + '. Přesuň do složky Resources/Characters.' : '',
+    toast([done.length ? 'Uloženo: ' + done.join(', ') + '.' : '', down.length ? 'Staženo: ' + down.join(', ') + (F.game ? '. Spouštěč editoru už neběží, soubor přesuň do složky ' + S.dir.path + ' a editor spusť znovu.' : '. Přesuň do složky Resources/Characters.') : '',
         backups.length ? 'Původní verze je v záloze ' + backups[0] + (backups.length > 1 ? ' a v dalších' : '') + '.' : '', raised ? 'Věk pod 18 byl zvednut na 18 (' + girlsWord(raised) + ').' : ''].filter(Boolean).join(' '));
 });
 root.addEventListener('beforeunload', e => { if (dirtyFiles().length) { e.preventDefault(); e.returnValue = ''; } });
@@ -418,18 +420,19 @@ function renderTop() {
     const dirty = dirtyFiles();
     $('top').replaceChildren(h('h1', null, 'Editor dívek'),
         h('div', {class: 'views'}, [['edit', 'Dívky'], ['gen', 'Generátor']].map(([id, text]) => h('button', {class: S.view === id ? 'on' : '', 'aria-pressed': String(S.view === id), onclick: () => { S.view = id; render(); }}, text))),
-        F.canOpen() ? h('button', {onclick: openFolder}, 'Otevřít složku') : null, h('button', {onclick: openFiles}, 'Otevřít soubory'), h('button', {onclick: newGirl}, 'Nová dívka'),
+        F.game ? h('button', {onclick: readGame}, 'Načíst znovu') : F.canOpen() ? h('button', {onclick: openFolder}, 'Otevřít složku') : null, h('button', {onclick: openFiles}, 'Otevřít soubory'), h('button', {onclick: newGirl}, 'Nová dívka'),
         h('span', {class: 'grow'}), h('span', {class: dirty.length ? 'warn' : 'dim', id: 'dirty'}, dirty.length ? 'Neuloženo: ' + number(dirty.length, 'soubor', 'soubory', 'souborů') : S.files.length ? 'Vše uloženo' : ''),
         h('button', {onclick: undo, disabled: !S.past.length, title: 'Ctrl+Z'}, 'Zpět'), h('button', {onclick: redo, disabled: !S.future.length, title: 'Ctrl+Y'}, 'Znovu'),
-        h('button', {class: 'main', onclick: save, disabled: !dirty.length, title: dirty.map(f => f.path).join('\n') || 'Ctrl+S'}, F.canOpen() ? 'Uložit' : 'Stáhnout změněné'));
+        h('button', {class: 'main', onclick: save, disabled: !dirty.length, title: dirty.map(f => f.path).join('\n') || 'Ctrl+S'}, F.canSave() ? 'Uložit' : 'Stáhnout změněné'));
     document.title = (dirty.length ? '• ' : '') + 'Velvet Crown: editor dívek';
 }
 function emptyView() {
     return h('div', {class: 'empty'}, h('h2', null, 'Uprav dívky ze hry, nebo si vytvoř nové'),
-        kept ? h('p', null, 'Editor si pamatuje složku hry. Prohlížeč se jen zeptá, jestli do ní smí.') : F.canOpen() ? h('p', null, 'Otevři složku hry, ve které je config.xml. Podle něj editor najde složku s dívkami, i když je jinde. Prohlížeč se zeptá na povolení, protože editor bude soubory v ní měnit.') :
+        F.game ? h('p', null, 'Editor čte dívky ze hry v ' + F.game.path + '.') : kept ? h('p', null, 'Editor si pamatuje složku hry. Prohlížeč se jen zeptá, jestli do ní smí.') : F.canOpen() ? h('p', null, 'Otevři složku hry, ve které je config.xml. Podle něj editor najde složku s dívkami, i když je jinde. Prohlížeč se zeptá na povolení, protože editor bude soubory v ní měnit.') :
             h('p', null, 'Tenhle prohlížeč neumí ukládat přímo do složky. Soubory tu otevřeš a upravené si stáhneš. V Chromu nebo Edgi se ukládají rovnou.'),
         kept ? h('div', {class: 'row'}, h('button', {class: 'main', onclick: openKept}, 'Načíst dívky ze hry'), h('span', {class: 'note'}, 'Složka z minula: ' + kept.dir.name)) : null,
-        h('div', {class: 'row'}, F.canOpen() ? h('button', {class: kept ? '' : 'main', onclick: openFolder}, kept ? 'Otevřít jinou složku' : 'Otevřít složku') : null, h('button', {onclick: openFiles, class: F.canOpen() ? '' : 'main'}, 'Otevřít soubory'),
+        F.game ? null : h('p', {class: 'note'}, 'Nechceš složku vybírat? Nahraj do složky hry i soubory Editor divek.cmd a GirlEditor.ps1 a editor spouštěj souborem Editor divek.cmd.'),
+        h('div', {class: 'row'}, F.game ? h('button', {class: 'main', onclick: readGame}, 'Načíst dívky ze hry') : F.canOpen() ? h('button', {class: kept ? '' : 'main', onclick: openFolder}, kept ? 'Otevřít jinou složku' : 'Otevřít složku') : null, h('button', {onclick: openFiles, class: F.canOpen() ? '' : 'main'}, 'Otevřít soubory'),
             h('button', {onclick: () => { S.view = 'gen'; render(); }}, 'Vygenerovat nové dívky')),
         h('p', {class: 'note'}, 'Před prvním přepsáním souboru vznikne vedle něj záloha s koncovkou .zaloha. Nic se neposílá na internet.'));
 }
@@ -513,7 +516,7 @@ function issuesView(o) {
     // leaving a field draws this list again; without preventDefault the button would be gone before the click is complete
     return h('div', {class: 'issues', onmousedown: e => { if (e.target.tagName === 'BUTTON') e.preventDefault(); }}, cut.map(i => h('div', null, h('b', {class: i.level, style: 'width:78px;flex:none'}, label[i.level]), h('span', {class: 'grow'}, i.text),
         i.fix ? h('button', {class: 'small', onclick: () => repair(i)}, i.fix.label) : null,
-        i.fix ? h('button', {class: 'small', title: i.fix.label + ' a hned uložit soubor ' + o.file.name + ' i s jeho ostatními změnami', onclick: () => { repair(i); save(o.file.id); }}, F.canOpen() ? 'Opravit a uložit' : 'Opravit a stáhnout') : null,
+        i.fix ? h('button', {class: 'small', title: i.fix.label + ' a hned uložit soubor ' + o.file.name + ' i s jeho ostatními změnami', onclick: () => { repair(i); save(o.file.id); }}, F.canSave() ? 'Opravit a uložit' : 'Opravit a stáhnout') : null,
         i.tab !== S.tab ? h('button', {class: 'small', onclick: () => { S.tab = i.tab; render(); }}, 'Ukázat') : null)),
     list.length > cut.length || allIssues && list.length >= 5 ? h('div', null, h('button', {class: 'link', onclick: () => { allIssues = !allIssues; render(); }}, allIssues ? 'Ukázat jen první' : 'Ukázat všech ' + list.length)) : null);
 }
@@ -828,7 +831,7 @@ function fillResults(box) {
         h('button', {class: 'main', disabled: !chosen().length, onclick: guard(async () => {
             const picker = filePicker(p.kind), clash = chosen().filter(g => nameCount.has(lower(g.name)));
             if (clash.length) { toast('Jméno ' + clash[0].name + ' už v otevřených souborech je. Přegeneruj ho.'); return; }
-            if (!await ask('Přidat vybrané (' + chosen().length + ')', h('div', {class: 'col'}, picker.el, h('p', {class: 'note'}, 'Na disk se zapíšou až tlačítkem ' + (F.canOpen() ? 'Uložit' : 'Stáhnout změněné') + '.')), [['ok', 'Přidat']], picker.problem)) return;
+            if (!await ask('Přidat vybrané (' + chosen().length + ')', h('div', {class: 'col'}, picker.el, h('p', {class: 'note'}, 'Na disk se zapíšou až tlačítkem ' + (F.canSave() ? 'Uložit' : 'Stáhnout změněné') + '.')), [['ok', 'Přidat']], picker.problem)) return;
             const list = chosen().map(g => G.write(p, g));
             S.made = S.made.filter(g => S.skip.has(g.index));
             add(p.kind, list, picker.value(), 0);
