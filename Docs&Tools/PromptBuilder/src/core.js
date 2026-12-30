@@ -1,5 +1,5 @@
 // The rules: how a prompt is put together. Nothing here touches the page, so the tests run it in Node.
-const FORMAT = 1;
+const FORMAT = 2;        // 1 had the girls and the negative prompts inside of prompty.json and of the common sets
 const KINDS = ['Obličej', 'Vlasy', 'Postava', 'Znamení', 'Výchozí oblečení', 'Spouštěcí slovo LoRA', 'Jiné'];
 const OUTFIT = 'Výchozí oblečení', TRIGGER = 'Spouštěcí slovo LoRA', ONE_ONLY = ['Vlasy', OUTFIT];
 const TARGETS = {
@@ -169,7 +169,8 @@ const obj = v => v && typeof v === 'object' && !Array.isArray(v) ? v : {};
 const makeVariant = v => ({...v, id: str(v.id) || newId(), name: str(v.name) || 'Varianta', pos: str(v.pos), neg: str(v.neg), note: str(v.note), omit: str(v.omit), outfit: !!v.outfit, size: str(v.size)});
 const makePart = p => ({...p, id: str(p.id) || newId(), name: str(p.name) || str(p.kind) || 'Část', kind: KINDS.includes(p.kind) ? p.kind : 'Jiné', pos: str(p.pos), neg: str(p.neg), on: p.on !== false});
 const makeGirl = g => ({...g, id: str(g.id) || newId(), name: str(g.name) || 'Bez jména', lora: str(g.lora), loraWeight: str(g.loraWeight), parts: list(g.parts).map(makePart)});
-const makeCommon = c => ({...c, id: str(c.id) || newId(), name: str(c.name) || 'Sada', start: str(c.start), end: str(c.end), neg: str(c.neg)});
+const makeCommon = c => ({...c, id: str(c.id) || newId(), name: str(c.name) || 'Sada', start: str(c.start), end: str(c.end)});
+const makeNegative = n => ({...n, id: str(n.id) || newId(), name: str(n.name) || 'Sada', neg: str(n.neg)});
 const emptyGirl = name => makeGirl({name, parts: KINDS.map(kind => ({name: kind, kind}))});
 const SIZE = '832 × 1216';
 const firstVariants = type => (type.variants && type.variants.length ? type.variants : [{name: 'Základní'}]).map(v => makeVariant({size: SIZE, ...v}));
@@ -182,15 +183,27 @@ const SAMPLE = {name: 'Xena (ukázka)', parts: [
     {name: 'Bronzová zbroj', kind: OUTFIT, pos: 'wearing dark brown leather battle dress with knee-length leather strips, bronze breastplate with swirl ornaments, bronze shoulder guards, bronze armbands, tall leather boots, colour palette of dark brown, black, aged bronze'},
     {name: 'Spouštěcí slovo', kind: TRIGGER, pos: 'vcxena', on: false}]};
 const COMMON = {name: 'Kreslený styl SDXL', start: 'masterpiece, best quality, very aesthetic, 1girl, solo, adult woman',
-    end: 'fantasy game illustration, digital painting, clean line art, soft painterly shading, detailed face',
-    neg: 'worst quality, low quality, bad anatomy, bad hands, extra fingers, missing fingers, extra limbs, deformed, text, logo, watermark, signature, photo, photorealistic, 3d render, multiple views, child, teen'};
+    end: 'fantasy game illustration, digital painting, clean line art, soft painterly shading, detailed face'};
+const NEGATIVE = {name: 'Kreslený styl SDXL', neg: 'worst quality, low quality, bad anatomy, bad hands, extra fingers, missing fingers, extra limbs, deformed, text, logo, watermark, signature, photo, photorealistic, 3d render, multiple views, child, teen'};
 
 /// Makes sound data out of whatever was in the file. Fields it does not know stay.
 function normalize(data, groups) {
     const d = {...obj(data)};
     d.format = FORMAT;
-    d.common = list(d.common).map(makeCommon);
+    const hadNegative = Array.isArray(d.negative);
+    d.negative = list(d.negative).map(makeNegative);
+    d.ui = {...obj(d.ui)};
+    d.common = list(d.common).map(c => {
+        if (typeof c.neg !== 'string') return makeCommon(c);
+        // format 1: the negative prompt was a part of the common set
+        const {neg, ...rest} = c, common = makeCommon(rest);
+        let own = d.negative.find(n => n.neg === neg);
+        if (!own) d.negative.push(own = makeNegative({name: common.name, neg}));
+        if (!d.ui.negative && (!d.ui.common || d.ui.common === common.id)) d.ui.negative = own.id;
+        return common;
+    });
     if (!d.common.length) d.common = [makeCommon(COMMON)];
+    if (!d.negative.length) d.negative = [makeNegative(hadNegative ? {name: 'Prázdná'} : NEGATIVE)];
     d.girls = list(d.girls).map(makeGirl);
     d.preg = typeof d.preg === 'string' ? d.preg : 'pregnant';
     d.order = [...new Set((Array.isArray(d.order) ? d.order : []).filter(s => typeof s === 'string' && Object.hasOwn(STEPS, s)))];
@@ -203,7 +216,6 @@ function normalize(data, groups) {
         const variants = t ? list(t.variants).map(makeVariant) : firstVariants(type);
         d.types[type.id] = {...t, variants: variants.length ? variants : firstVariants({}), fav: !!(t && t.fav)};
     }
-    d.ui = {...obj(d.ui)};
     for (const k of ['sel', 'closed', 'number', 'file']) d.ui[k] = {...obj(d.ui[k])};
     if (!Object.hasOwn(TARGETS, d.ui.target)) d.ui.target = 'comfy';
     return d;
@@ -224,14 +236,75 @@ function readSaved(text, groups) {
     return {data: normalize(raw, groups)};
 }
 
+// ---- the files: prompty.json has everything but the girls, and each girl has a file of her own in the folder "divky"
+const MARK = 'velvet-crown-prompty', MAIN = 'prompty.json', GIRLS = 'divky/';
+const write1 = v => JSON.stringify(v, null, 1);
+const girlText = g => write1({kind: MARK, format: FORMAT, what: 'girl', girls: [g]});
+const mainText = d => write1({...d, girls: undefined, girlOrder: d.girls.map(g => g.id)});
+/// A name of a file that Windows takes and that is not in `taken` (names in small letters, without the folder).
+function girlFile(name, taken) {
+    let base = name.normalize('NFC').replace(/[\\/:*?"<>|\u0000-\u001f]/g, '_').slice(0, 80).replace(/[. ]+$/, '').trim() || 'divka';
+    if (/^(con|prn|aux|nul|com\d|lpt\d)(\.|$)/i.test(base)) base = '_' + base;
+    for (let i = 1; ; i++) { const file = base + (i > 1 ? ' (' + i + ')' : '') + '.json'; if (!taken.includes(file.toLowerCase())) return file; }
+}
+/// The girls in one file, or null if it is not such a file.
+function readGirls(text) {
+    let raw;
+    try { raw = JSON.parse(text.replace(/^\uFEFF/, '')); } catch { return null; }
+    if (!raw || typeof raw !== 'object' || raw.kind !== MARK || !(raw.format <= FORMAT)) return null;
+    const girls = list(raw.girls).map(makeGirl);
+    return girls.length ? girls : null;
+}
+/// Puts the files together. `files` is [{name, text, version}]. Gives {data, disk, broken} or {error}.
+/// `disk` remembers what is saved: disk.main {text, version} and disk.girls: id to {file, text, version, name}.
+function assemble(files, groups) {
+    const main = files.find(f => f.name === MAIN), disk = {main: null, girls: new Map()}, broken = [], girls = [];
+    let read = {data: null};
+    if (main) { read = readSaved(main.text, groups); if (read.error) return read; disk.main = {text: main.text, version: main.version}; }
+    for (const f of files.filter(f => f.name.startsWith(GIRLS)).sort((a, b) => a.name.localeCompare(b.name))) {
+        const found = readGirls(f.text);
+        if (!found) { broken.push(f.name.slice(GIRLS.length)); continue; }
+        found.forEach((g, i) => {
+            if (girls.some(o => o.id === g.id)) g.id = newId();       // a file that somebody copied
+            girls.push(g);
+            if (!i) disk.girls.set(g.id, {file: f.name.slice(GIRLS.length), text: f.text, version: f.version, name: g.name});
+        });
+    }
+    if (!main && !girls.length) return {data: null, disk, broken};
+    const data = read.data || normalize({}, groups);
+    // girls of format 1 move into files with the first save
+    for (const g of data.girls) if (!girls.some(o => o.id === g.id)) girls.push(g);
+    const order = Array.isArray(data.girlOrder) ? data.girlOrder : data.girls.map(g => g.id), at = g => { const i = order.indexOf(g.id); return i < 0 ? order.length : i; };
+    data.girls = girls.sort((a, b) => at(a) - at(b));
+    delete data.girlOrder;
+    return {data, disk, broken};
+}
+/// Joins the changes of two windows. A part is one girl, or all the rest. Gives {data, clash}: with `mine`, a part changed
+/// in both stays as it is here, otherwise as it is there.
+function merge(base, here, there, mine) {
+    const rest = d => JSON.stringify({...d, girls: undefined, ui: undefined}), clash = [];
+    const choose = (b, h, t, name) => { if (h === t || t === b) return true; if (h === b) return false; clash.push(name); return mine; };
+    const data = choose(rest(base), rest(here), rest(there), 'Varianty a společné nastavení') ? {...here} : {...there, ui: here.ui};
+    const find = (d, id) => d.girls.find(g => g.id === id), text = g => g ? JSON.stringify(g) : '', girls = [];
+    for (const id of new Set([...here.girls, ...there.girls].map(g => g.id))) {
+        const h = find(here, id), t = find(there, id), one = choose(text(find(base, id)), text(h), text(t), (h || t).name) ? h : t;
+        if (one) girls.push(one);
+    }
+    return {data: {...data, girls}, clash};
+}
+/// A new girl after another one: the same parts, with the texts of those in `keep`.
+function girlFrom(source, name, keep, lora) {
+    return makeGirl({name, lora: lora ? source.lora : '', loraWeight: lora ? source.loraWeight : '',
+        parts: source.parts.map(p => ({...p, id: '', pos: keep.includes(p.id) ? p.pos : '', neg: keep.includes(p.id) ? p.neg : ''}))});
+}
+
 // ---- export and import
-const MARK = 'velvet-crown-prompty';
 function exportData(data, what, id) {
     const head = {kind: MARK, format: FORMAT, what};
     if (what === 'girl') return {...head, girls: data.girls.filter(g => g.id === id)};
     if (what === 'type') return {...head, own: data.own.filter(t => t.id === id), types: {[id]: {variants: data.types[id].variants}}};
-    const {girls, common, own, types} = data;
-    return {...head, girls, common, own, types};
+    const {girls, common, negative, own, types} = data;
+    return {...head, girls, common, negative, own, types};
 }
 const sameText = (a, b, fields) => fields.every(f => (a[f] || '') === (b[f] || ''));
 const V_FIELDS = ['name', 'pos', 'neg', 'note', 'omit', 'outfit', 'size'];
@@ -254,8 +327,9 @@ function planImport(text, data) {
             variants.push({type, variant});
         }
     }
-    const common = list(raw.common).map(makeCommon).filter(c => !data.common.some(o => sameText(o, c, ['name', 'start', 'end', 'neg'])));
-    return {girls, own, variants, common, unknown};
+    const common = list(raw.common).map(({neg, ...c}) => makeCommon(c)).filter(c => !data.common.some(o => sameText(o, c, ['name', 'start', 'end'])));
+    const negative = [...list(raw.negative), ...list(raw.common).filter(c => str(c.neg))].map(n => makeNegative({name: n.name, neg: n.neg})).filter(n => !data.negative.some(o => sameText(o, n, ['name', 'neg'])));
+    return {girls, own, variants, common, negative, unknown};
 }
 function freeName(name, taken) {
     if (!taken.includes(name)) return name;
@@ -277,6 +351,7 @@ function applyImport(data, plan, clash = {}) {
     }
     for (const t of plan.own) if (!data.types[t.id].variants.length) data.types[t.id].variants = firstVariants({});
     for (const c of plan.common) data.common.push({...c, id: newId(), name: freeName(c.name, data.common.map(o => o.name))});
+    for (const n of plan.negative) data.negative.push({...n, id: newId(), name: freeName(n.name, data.negative.map(o => o.name))});
 }
 
-if (typeof module !== 'undefined') module.exports = {splitPrompt, convert, keyOf, members, compose, write, findYoung, checkAdult, variantFromEdit, fileName, normalize, firstData, readSaved, exportData, planImport, applyImport, emptyGirl, TARGETS, DEFAULT_ORDER, KINDS, FORMAT};
+if (typeof module !== 'undefined') module.exports = {splitPrompt, convert, keyOf, members, compose, write, findYoung, checkAdult, variantFromEdit, fileName, normalize, firstData, readSaved, exportData, planImport, applyImport, emptyGirl, girlFrom, girlFile, girlText, mainText, readGirls, assemble, merge, TARGETS, DEFAULT_ORDER, KINDS, FORMAT};

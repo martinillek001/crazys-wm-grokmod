@@ -3,6 +3,8 @@
 * **`Docs&Tools/PromptBuilder/PromptBuilder.cmd`** puts together prompts for ComfyUI, InvokeAI and Easy Diffusion: what happens in the
   picture, and what the girl looks like. Both are kept in as many variants as you like, saved by themselves beside the tool.
   It lists all 86 types of pictures, the most useful first, with the file name the game expects. It is in Czech.
+  Each girl has a file of her own in the folder `divky`, and a new one can start from another. Common texts and negative
+  prompts are kept and chosen apart.
 * **Pictures named `tentacle*`** are found by the game. Until now that type worked only in packs with an `images.xml`.
 
 ## Tools: an editor and generator of girl files

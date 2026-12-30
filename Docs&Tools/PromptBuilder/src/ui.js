@@ -12,7 +12,8 @@ function h(tag, props = {}, ...children) {
     return el;
 }
 const store = makeStore();
-let data, version = null, edit = null, search = '', paused = false, saved = '', savedDoc = '', timer = 0, saving = null, dirty = false;
+let data, edit = null, search = '', paused = false, saved = '', timer = 0, saving = null, dirty = false;
+let disk = {main: null, girls: new Map()}, base = null, broken = [];       // what is saved, as files and as data
 const past = [], future = [];
 let lastKey = '', lastTime = 0;
 
@@ -22,6 +23,7 @@ const variants = (t = type()) => data.types[t.id].variants;
 const variant = () => variants().find(v => v.id === data.ui.sel[type().id]) || variants()[0];
 const girl = () => data.girls.find(g => g.id === data.ui.girl) || data.girls[0] || null;
 const common = () => data.common.find(c => c.id === data.ui.common) || data.common[0];
+const negative = () => data.negative.find(n => n.id === data.ui.negative) || data.negative[0];
 const typeFile = (t = type()) => { const f = data.ui.file[t.id]; return f && [t.file, ...(t.files || [])].includes(f) ? f : t.file; };
 const typeNumber = () => Math.max(1, Number(data.ui.number[type().id]) || 1);
 const filled = v => !!(v.pos || v.neg);
@@ -62,39 +64,80 @@ function showStatus(error) {
     s.textContent = error ? 'Neuloženo: ' + error : paused ? 'Ukládání čeká' : dirty || saving ? 'Ukládám…' : saved ? 'Uloženo ' + saved + (store.file ? '' : ' (jen v tomto prohlížeči)') : '';
     if ($('undo')) { $('undo').disabled = !past.length; $('redo').disabled = !future.length; }
 }
-async function save(force = false) {
+const CLASH = 'clash';
+async function save() {
     clearTimeout(timer);
-    if (paused && !force) return;
-    if (saving) { await saving; if (!dirty && !force) return; }
+    if (paused) return;
+    if (saving) { await saving; if (!dirty) return; }
     saving = (async () => {
-        const text = JSON.stringify(data, null, 1);
         dirty = false;
         showStatus();
         let error = '';
-        try {
-            const answer = await store.save(text, version, force);
-            if (answer.conflict) { dirty = true; await conflict(); }
-            else { version = answer.version; savedDoc = docOf(JSON.parse(text)); saved = new Date().toLocaleTimeString('cs-CZ', {hour: '2-digit', minute: '2-digit'}); }
-        } catch (e) { dirty = true; error = e.message; clearTimeout(timer); timer = setTimeout(save, 5000); }
+        try { await writeFiles(JSON.parse(JSON.stringify(data))); saved = new Date().toLocaleTimeString('cs-CZ', {hour: '2-digit', minute: '2-digit'}); }
+        catch (e) {
+            dirty = true;
+            try { if (e !== CLASH) throw e; await together(); } catch (x) { error = x.message; clearTimeout(timer); timer = setTimeout(save, 5000); }
+        }
         saving = null;
         showStatus(error);
     })();
     return saving;
 }
-/// Somebody else saved in the meantime: another window, or an editor of text.
-async function conflict() {
-    const other = await store.load(), read = other ? readSaved(other.text, GROUPS) : {error: 'broken'};
-    if (read.data) {
-        const theirs = docOf(read.data);
-        if (theirs === savedDoc || theirs === docOf(data)) { version = other.version; timer = setTimeout(save, 0); return; }     // only the selection differs
-        if (docOf(data) === savedDoc) { data = {...read.data, ui: data.ui}; version = other.version; savedDoc = theirs; timer = setTimeout(save, 0); render(); toast('Načteno, co se uložilo v jiném okně.'); return; }
+/// Writes what differs from the disk: the girls first, so that nothing is lost if it ends half way.
+async function writeFiles(now) {
+    const sure = answer => { if (answer.conflict) throw CLASH; return answer.version; };
+    const taken = () => [...broken, ...[...disk.girls.values()].map(d => d.file)].map(f => f.toLowerCase());
+    // the girls without a file go first: a file may still have held them
+    for (const g of [...now.girls].sort((a, b) => disk.girls.has(a.id) - disk.girls.has(b.id))) {
+        const text = girlText(g), d = disk.girls.get(g.id);
+        if (!d) { const file = girlFile(g.name, taken()); disk.girls.set(g.id, {file, text, name: g.name, version: sure(await store.write(GIRLS + file, text, 'none'))}); continue; }
+        if (d.text !== text) { d.version = sure(await store.write(GIRLS + d.file, text, d.version)); d.text = text; }
+        if (d.name !== g.name && document.activeElement !== $('girlname')) {         // not while the name is being typed
+            const file = girlFile(g.name, taken().filter(f => f !== d.file.toLowerCase()));
+            if (file !== d.file) { sure(await store.rename(GIRLS + d.file, GIRLS + file, d.version)); d.file = file; showFile(); }
+            d.name = g.name;
+        }
     }
-    paused = true;
-    dialog('Data se mezitím změnila jinde', [h('p', {}, 'Skladač je nejspíš otevřený dvakrát a v druhém okně se uložila jiná úprava. Která verze má platit?')], [
-        read.data && ['Načíst tu novější', () => { past.push(docOf(data)); data = read.data; version = other.version; savedDoc = docOf(data); paused = false; dirty = false; edit = null; render(); showStatus(); toast('Načteno. Svou verzi vrátíš tlačítkem Zpět.'); }],
-        ['Uložit tuhle', () => { paused = false; save(true); }, 'main']].filter(Boolean), false);
+    for (const [id, d] of [...disk.girls]) if (!now.girls.some(g => g.id === id)) { sure(await store.remove(GIRLS + d.file, d.version)); disk.girls.delete(id); }
+    const text = mainText(now);
+    if (!disk.main || disk.main.text !== text) disk.main = {text, version: sure(await store.write(MAIN, text, disk.main ? disk.main.version : 'none'))};
+    base = now;
+    showFile();
 }
-addEventListener('beforeunload', e => { if ((dirty || saving) && !paused) { save(); e.preventDefault(); } });
+async function readFiles(copy = '') {
+    const names = await store.list(copy), files = await Promise.all(names.map(f => store.read((copy ? 'zalohy/' + copy + '/' : '') + f.name)));
+    return files.map((f, i) => f && {...f, name: names[i].name}).filter(Boolean);
+}
+/// The files changed elsewhere: in another window, or somebody put a girl into the folder. Joins both, and asks only
+/// about what was changed here and there.
+async function together() {
+    const found = assemble(await readFiles(), GROUPS);
+    if (!found.data) throw new Error('soubor prompty.json je poškozený nebo chybí, spusť skladač znovu');
+    const before = docOf(data), old = base || data;
+    const take = joined => {
+        data = joined; disk = found.disk; broken = found.broken; base = found.data; paused = false; edit = null;
+        if (docOf(data) !== before) { render(); toast('Načteno, co se změnilo v souborech.'); }
+        touch();
+    };
+    const mine = merge(old, data, found.data, true);
+    if (!mine.clash.length) { take(mine.data); return; }
+    paused = true;
+    dialog('Data se mezitím změnila jinde', [h('p', {}, 'Skladač je nejspíš otevřený dvakrát a upravilo se v něm totéž:'), h('ul', {}, mine.clash.map(c => h('li', {}, c))), h('p', {}, 'Která verze má platit? Ostatní změny zůstanou.')], [
+        ['Načíst tu novější', () => { past.push(before); take(merge(old, data, found.data, false).data); toast('Načteno. Svou verzi vrátíš tlačítkem Zpět.'); }],
+        ['Uložit tuhle', () => { store.snapshot().catch(() => {}).then(() => take(merge(old, data, found.data, true).data)); }, 'main']], false);
+}
+/// Coming back to the page: are there new or changed files?
+addEventListener('focus', async () => {
+    if (!data || !base || dirty || saving || paused || document.querySelector('dialog[open]')) return;
+    try {
+        const known = new Map([...disk.girls.values()].map(d => [GIRLS + d.file, d.version])), now = await store.list();
+        if (disk.main) known.set(MAIN, disk.main.version);
+        const other = now.filter(f => !broken.includes(f.name.slice(GIRLS.length)));
+        if (dirty || saving || other.length === known.size && other.every(f => known.get(f.name) === f.version)) return;
+        await together();
+    } catch { /* the next save says what is wrong */ }
+});
+addEventListener('beforeunload', e => { if (dirty || saving) { save(); e.preventDefault(); } });
 document.addEventListener('visibilitychange', () => { if (document.hidden && dirty) save(); });
 
 // ---- small helpers of the page
@@ -155,9 +198,18 @@ function renderTop() {
     showStatus();
 }
 function addGirl() {
-    const input = h('input', {type: 'text', id: 'newgirl'});
-    const d = dialog('Nová dívka', [h('label', {className: 'field'}, h('span', {}, 'Jméno'), input), h('p', {className: 'hint'}, 'Dostane prázdné části pro obličej, vlasy, postavu a další, které jen vyplníš.')], [['Vytvořit', () => {
-        const made = emptyGirl(freeName(input.value.trim() || 'Nová dívka', data.girls.map(g => g.name)));
+    const input = h('input', {type: 'text', id: 'newgirl'}), place = h('div', {});
+    const from = h('select', {id: 'template', onchange: () => showParts()}, h('option', {value: ''}, 'Prázdná'), data.girls.map(g => h('option', {value: g.id}, g.name)));
+    const source = () => data.girls.find(g => g.id === from.value);
+    const showParts = () => {
+        const g = source();
+        place.replaceChildren(...(g ? [h('span', {className: 'cap'}, 'Převzít text částí (ostatní vzniknou prázdné)'), h('div', {className: 'picks'}, g.parts.map(p => h('label', {className: 'check'}, h('input', {type: 'checkbox', value: p.id, checked: p.kind !== TRIGGER}), p.name + (p.pos || p.neg ? '' : ' (prázdná)'))),
+            (g.lora || g.loraWeight) && h('label', {className: 'check'}, h('input', {type: 'checkbox', id: 'takelora'}), 'Soubor a síla LoRA'))] : [h('p', {className: 'hint'}, 'Dostane prázdné části pro obličej, vlasy, postavu a další, které jen vyplníš.')]));
+    };
+    showParts();
+    const d = dialog('Nová dívka', [h('label', {className: 'field'}, h('span', {}, 'Jméno'), input), h('label', {className: 'field'}, h('span', {}, 'Šablona'), from), place], [['Vytvořit', () => {
+        const g = source(), name = freeName(input.value.trim() || 'Nová dívka', data.girls.map(x => x.name));
+        const made = g ? girlFrom(g, name, [...place.querySelectorAll('.picks input[value]:checked')].map(x => x.value), !!($('takelora') && $('takelora').checked)) : emptyGirl(name);
         change(() => data.girls.push(made));
         data.ui.girl = made.id; edit = null;
         render();
@@ -256,17 +308,21 @@ function renderGirl() {
         return card;
     });
     $('girl').replaceChildren(h('div', {className: 'box girl'},
-        h('div', {className: 'row end'}, field('Dívka', g, 'name', {after: () => { const o = $('girlselect').selectedOptions[0]; if (o) o.textContent = g.name; renderResult(); }}), field('Soubor LoRA', g, 'lora', {placeholder: 'nepovinné'}),
+        h('div', {className: 'row end'}, field('Dívka', g, 'name', {id: 'girlname', after: () => { const o = $('girlselect').selectedOptions[0]; if (o) o.textContent = g.name; renderResult(); }}), field('Soubor LoRA', g, 'lora', {placeholder: 'nepovinné'}),
             h('div', {style: 'width:80px'}, field('Síla LoRA', g, 'loraWeight', {placeholder: '0.8'})),
             h('button', {onclick: () => { const made = makeGirl({...JSON.parse(JSON.stringify(g)), id: '', name: freeName(g.name, data.girls.map(x => x.name)), parts: g.parts.map(p => ({...p, id: ''}))}); change(() => data.girls.splice(data.girls.indexOf(g) + 1, 0, made)); data.ui.girl = made.id; edit = null; render(); }}, 'Duplikovat'),
             h('button', {onclick: () => confirmDelete('Dívka „' + g.name + '“ zmizí i se svými částmi.', () => { change(() => data.girls.splice(data.girls.indexOf(g), 1)); edit = null; render(); })}, 'Smazat dívku')),
+        h('p', {className: 'hint', id: 'girlfile'}),
         h('p', {className: 'hint'}, 'Popiš vlastní kreslenou postavu, ne skutečného člověka. Zaškrtnuté části se použijí. Vlasy a oblečení platí vždy jen jedny.'),
         cards, h('div', {}, h('button', {onclick: () => { change(() => g.parts.push(makePart({name: 'Nová část', kind: 'Jiné'}))); render(); [...$('girl').querySelectorAll('.part')].pop().querySelector('textarea').focus(); }}, '+ Přidat část'))));
+    $('girlname').addEventListener('blur', () => { if (disk.girls.has(g.id) && disk.girls.get(g.id).name !== g.name) touch(); });
+    showFile();
 }
+function showFile() { const g = girl(), d = g && disk.girls.get(g.id); if ($('girlfile')) $('girlfile').textContent = d && store.file ? 'Uloženo v souboru ' + GIRLS + d.file : ''; }
 const PLACE = {'Obličej': 'oval face, green eyes, freckles', 'Vlasy': 'long wavy red hair', 'Postava': 'tall, athletic build, tanned skin', 'Znamení': 'small scar on the left cheek', 'Výchozí oblečení': 'wearing a dark green traveling cloak, leather boots', 'Spouštěcí slovo LoRA': 'slovo, na které je LoRA naučená', 'Jiné': ''};
 
 // ---- the result on the right
-const composed = () => compose({common: common(), girl: girl(), variant: variant(), order: data.order, preg: data.ui.preg ? data.preg : ''});
+const composed = () => compose({common: {...common(), neg: negative().neg}, girl: girl(), variant: variant(), order: data.order, preg: data.ui.preg ? data.preg : ''});
 function finished() {
     const c = composed(), target = data.ui.target;
     if (!edit) return {c, pos: write(c.pos, target), neg: write(c.neg, target), young: checkAdult(c.pos)};
@@ -291,6 +347,7 @@ function renderResult() {
     const scroll = ['outpos', 'outneg'].map(id => $(id) ? $(id).scrollTop : 0);
     $('result').replaceChildren(
         h('div', {className: 'row'}, h('h2', {className: 'grow'}, 'Výsledek'), h('span', {className: 'legend row'}, h('span', {className: 'k-girl'}, 'dívka'), h('span', {className: 'k-type'}, 'typ'), h('span', {className: 'k-common'}, 'společné'))),
+        h('div', {className: 'sets'}, [['common', 'Společné nastavení', common()], ['negative', 'Společný negativní', negative()]].map(([key, label, now]) => h('label', {className: 'field'}, h('span', {}, label), h('select', {id: 'pick-' + key, onchange: e => { data.ui[key] = e.target.value; edit = null; touch(); renderResult(); }}, data[key].map(x => h('option', {value: x.id, selected: x === now}, x.name)))))),
         h('div', {id: 'notes', style: 'display:contents'}),
         edit ? area('pos', 'Pozitivní prompt, ruční úprava') : show(f.c.pos, 'outpos'),
         h('button', {className: 'main', id: 'copypos', title: 'Ctrl+Enter', onclick: () => copy('pos')}, 'Kopírovat pozitivní'),
@@ -354,13 +411,16 @@ function settings(orderOpen = false) {
     const again = (open = false) => { render(); settings(open === true); };
     if (old) old.close();
     const steps = h('ol', {style: 'margin:0;padding-left:22px'}, data.order.map((s, i) => h('li', {}, STEPS[s] + ' ', h('button', {type: 'button', className: 'icon', 'aria-label': STEPS[s] + ' výš', disabled: !i, onclick: () => { change(() => moveTo(data.order, i, i - 1)); again(true); }}, '↑'), ' ', h('button', {type: 'button', className: 'icon', 'aria-label': STEPS[s] + ' níž', disabled: i === data.order.length - 1, onclick: () => { change(() => moveTo(data.order, i, i + 1)); again(true); }}, '↓'))));
-    const d = dialog('Společné nastavení', [
+    // the common texts and the negative prompts are two lists, each with its own choice
+    const sets = (key, title, now, fresh, fields) => h('fieldset', {id: 'set-' + key}, h('legend', {}, title),
+        h('div', {className: 'row end'}, h('label', {className: 'field grow'}, h('span', {}, 'Použít'), h('select', {id: 'set-pick-' + key, onchange: e => { data.ui[key] = e.target.value; edit = null; touch(); again(); }}, data[key].map(x => h('option', {value: x.id, selected: x === now}, x.name)))),
+            [['Nová', fresh], ['Duplikovat', now]].map(([text, like]) => h('button', {type: 'button', onclick: () => { const made = {...like, id: newId(), name: freeName(like.name, data[key].map(x => x.name))}; change(() => data[key].push(made)); data.ui[key] = made.id; edit = null; again(); const el = $('set-name-' + key); el.focus(); el.select(); }}, text)),
+            h('button', {type: 'button', disabled: data[key].length < 2, onclick: () => confirmDelete('„' + now.name + '“ zmizí.', () => { change(() => data[key].splice(data[key].indexOf(now), 1)); edit = null; again(); })}, 'Smazat')),
+        field('Název', now, 'name', {id: 'set-name-' + key, after: () => { $('set-pick-' + key).selectedOptions[0].textContent = now.name; renderResult(); }}), fields);
+    const n = negative(), d = dialog('Společné nastavení', [
         h('p', {className: 'hint'}, 'Přidá se ke každému obrázku. Všechno jde upravit i smazat, nástroj sám nic navíc nepřidává.'),
-        h('div', {className: 'row end'}, h('label', {className: 'field grow'}, h('span', {}, 'Sada'), h('select', {id: 'commonset', onchange: e => { data.ui.common = e.target.value; edit = null; touch(); again(); }}, data.common.map(x => h('option', {value: x.id, selected: x === c}, x.name)))),
-            h('button', {type: 'button', onclick: () => { const made = {...c, id: newId(), name: freeName(c.name, data.common.map(x => x.name))}; change(() => data.common.push(made)); data.ui.common = made.id; again(); }}, 'Duplikovat'),
-            h('button', {type: 'button', disabled: data.common.length < 2, onclick: () => confirmDelete('Sada „' + c.name + '“ zmizí.', () => { change(() => data.common.splice(data.common.indexOf(c), 1)); again(); })}, 'Smazat')),
-        field('Název sady', c, 'name', {after: () => { $('commonset').selectedOptions[0].textContent = c.name; }}),
-        field('Začátek', c, 'start', {rows: 2, after, id: 'c-start'}), field('Konec', c, 'end', {rows: 2, after, id: 'c-end'}), field('Negativní', c, 'neg', {rows: 3, after, id: 'c-neg'}),
+        sets('common', 'Kvalita a styl', c, makeCommon({name: 'Nové nastavení'}), [field('Začátek', c, 'start', {rows: 2, after, id: 'c-start'}), field('Konec', c, 'end', {rows: 2, after, id: 'c-end'})]),
+        sets('negative', 'Negativní prompt', n, makeNegative({name: 'Nový negativní'}), [field('Text', n, 'neg', {rows: 3, after, id: 'c-neg'})]),
         field('Text pro zaškrtnuté „Těhotná“', data, 'preg', {after, id: 'c-preg'}),
         h('details', {open: orderOpen}, h('summary', {}, 'Pořadí částí v pozitivním promptu'), steps, h('button', {type: 'button', onclick: () => { change(() => { data.order = [...DEFAULT_ORDER]; }); again(true); }}, 'Výchozí pořadí'))]);
     d.classList.add('settings');
@@ -377,27 +437,35 @@ async function files() {
         h('h3', {}, 'Export do souboru'), h('div', {className: 'row'}, h('button', {type: 'button', onclick: () => download('prompty-vse', exportData(data, 'all'))}, 'Všechno'), g && h('button', {type: 'button', onclick: () => download('divka-' + g.name, exportData(data, 'girl', g.id))}, 'Dívka ' + g.name), h('button', {type: 'button', onclick: () => download('typ-' + t.file, exportData(data, 'type', t.id))}, 'Typ ' + t.cs)),
         h('h3', {}, 'Import ze souboru'), h('p', {className: 'hint'}, 'Nejdřív uvidíš, co se přidá.'), input, place]);
     if (!store.file) { place.append(h('p', {className: 'note'}, 'Data jsou jen v tomto prohlížeči. Do souboru se ukládají, když skladač spustíš přes PromptBuilder.cmd.')); return; }
-    const names = await store.backups().catch(() => []);
-    place.append(h('h3', {}, 'Zálohy'), h('p', {className: 'hint'}, 'Každý den se před první úpravou uloží předchozí stav. Zůstává posledních 10.'), names.length ? h('div', {className: 'row'}, h('select', {id: 'backup', className: 'grow', style: 'width:auto'}, names.map(n => h('option', {value: n}, niceBackup(n)))), h('button', {type: 'button', onclick: async () => {
-        const text = await store.backup($('backup').value).catch(() => null), read = text ? readSaved(text, GROUPS) : {error: 'broken'};
-        if (!read.data) { toast('Tahle záloha nejde přečíst.'); return; }
+    const names = await store.copies().catch(() => []);
+    place.append(h('h3', {}, 'Zálohy'), h('p', {className: 'hint'}, 'Každý den se před první úpravou uloží předchozí stav, a taky před smazáním dívky. Zůstává posledních 10 od každého.'), names.length ? h('div', {className: 'row'}, h('select', {id: 'backup', className: 'grow', style: 'width:auto'}, names.map(n => h('option', {value: n}, niceBackup(n)))), h('button', {type: 'button', onclick: async () => {
+        const read = await readCopy($('backup').value);
+        if (!read) { toast('Tahle záloha nejde přečíst.'); return; }
         d.close();
-        change(() => { data = {...read.data, ui: data.ui}; }); edit = null;
+        change(() => { data = {...read, ui: data.ui}; }); edit = null;
         render();
         toast('Záloha je obnovená. Předchozí stav vrátíš tlačítkem Zpět.');
     }}, 'Obnovit')) : h('p', {}, 'Zatím žádná.'));
 }
-function niceBackup(name) { const m = /(\d{4})-(\d\d)-(\d\d)(?:-(\d\d)(\d\d))?/.exec(name); return m ? Number(m[3]) + '. ' + Number(m[2]) + '. ' + m[1] + (m[4] ? ' v ' + m[4] + ':' + m[5] + ', před přepsáním' : ', stav před první úpravou') : name; }
+/// The data in a copy, or null. The first version kept them in one file.
+async function readCopy(name) {
+    try {
+        const files = name.endsWith('.json') ? [{...await store.read('zalohy/' + name), name: MAIN}] : await readFiles(name);
+        return assemble(files, GROUPS).data || null;
+    } catch { return null; }
+}
+function niceBackup(name) { const m = /(\d{4})-(\d\d)-(\d\d)(?:-(\d\d)(\d\d))?/.exec(name); return m ? Number(m[3]) + '. ' + Number(m[2]) + '. ' + m[1] + (m[4] ? ' v ' + m[4] + ':' + m[5] + ', před smazáním nebo přepsáním' : ', stav před první úpravou') : name; }
 function importText(text) {
     const plan = planImport(text, data);
     if (plan.error) { dialog('Import se nepovedl', [h('p', {}, plan.error)]); return; }
-    const {girls, variants: vs, common: cs, own, unknown} = plan;
-    if (!girls.length && !vs.length && !cs.length && !own.length) { dialog('Import', [h('p', {}, 'V souboru není nic, co by tu ještě nebylo.' + (unknown ? ' Neznámých typů: ' + unknown + '.' : ''))]); return; }
+    const {girls, variants: vs, common: cs, negative: ns, own, unknown} = plan;
+    if (!girls.length && !vs.length && !cs.length && !ns.length && !own.length) { dialog('Import', [h('p', {}, 'V souboru není nic, co by tu ještě nebylo.' + (unknown ? ' Neznámých typů: ' + unknown + '.' : ''))]); return; }
     const clash = {}, body = [];
     if (girls.length) body.push(h('h3', {}, 'Dívky: ' + girls.length), h('ul', {}, girls.map(({girl: g, clash: same}) => h('li', {}, g.name + ' ', same && h('select', {style: 'width:auto', 'aria-label': 'Co s dívkou ' + g.name, onchange: e => { clash[g.id] = e.target.value; }}, h('option', {value: 'copy'}, 'už tu je: přidat jako další'), h('option', {value: 'replace'}, 'už tu je: nahradit'), h('option', {value: 'skip'}, 'už tu je: vynechat'))))));
     if (vs.length) { const by = {}; for (const v of vs) (by[v.type] = by[v.type] || []).push(v.variant.name); body.push(h('h3', {}, 'Varianty: ' + vs.length), h('ul', {}, Object.entries(by).map(([k, n]) => h('li', {}, (own.find(o => o.id === k) || {cs: nameOf(k)}).cs + ': ' + n.join(', '))))); }
     if (own.length) body.push(h('p', {}, 'Vlastní typy: ' + own.map(o => o.cs).join(', ')));
-    if (cs.length) body.push(h('p', {}, 'Společné sady: ' + cs.map(c => c.name).join(', ')));
+    if (cs.length) body.push(h('p', {}, 'Společné nastavení: ' + cs.map(c => c.name).join(', ')));
+    if (ns.length) body.push(h('p', {}, 'Negativní prompty: ' + ns.map(c => c.name).join(', ')));
     if (unknown) body.push(h('p', {className: 'note'}, 'Typy, které tahle verze nezná, se vynechají: ' + unknown));
     dialog('Co se přidá', body, [['Přidat', () => { change(() => applyImport(data, plan, clash)); edit = null; render(); toast('Přidáno.'); }, 'main']]);
 }
@@ -419,19 +487,30 @@ document.addEventListener('keydown', e => {
         if (next) { next.focus(); pick(next.dataset.type); } else if (at === 0) $('search').focus();
     }
 });
-function begin(d, v = null) { data = d; version = v; savedDoc = v === null ? '' : docOf(d); render(); }
+function begin(found) { data = found.data; disk = found.disk; broken = found.broken; base = found.disk.main ? JSON.parse(JSON.stringify(data)) : null; render();
+    if (broken.length) dialog('Některé dívky nejdou přečíst', [h('p', {}, 'Tyhle soubory skladač nechal, jak jsou, a dívky z nich neukáže:'), h('ul', {}, broken.map(f => h('li', {}, GIRLS + f))), h('p', {}, 'Starší verzi najdeš ve složce zalohy.')]); }
 async function start() {
-    let found;
-    try { found = await store.load(); } catch (e) { document.body.replaceChildren(h('p', {style: 'padding:30px'}, 'Data nejde načíst: ' + e.message)); return; }
-    if (!found) { begin(firstData(GROUPS)); touch(); return; }
-    const read = readSaved(found.text, GROUPS);
-    if (read.data) { begin(read.data, found.version); return; }
-    if (read.error === 'newer') { document.body.replaceChildren(h('p', {style: 'padding:30px'}, 'Tvoje prompty uložila novější verze skladače. Použij ji, tahle by je mohla poškodit, a proto je neotevře.')); return; }
-    // broken: it is put aside, never overwritten
+    let files, found;
+    try { files = await readFiles(); found = assemble(files, GROUPS); } catch (e) { document.body.replaceChildren(h('p', {style: 'padding:30px'}, 'Data nejde načíst: ' + e.message)); return; }
+    if (found.data) {
+        begin(found);
+        // girls that are not in files of their own yet (format 1), or a copied file
+        if (!disk.main || data.girls.some(g => !disk.girls.has(g.id) || disk.girls.get(g.id).text !== girlText(g)) || disk.main.text !== mainText(data)) touch();
+        return;
+    }
+    if (found.error === 'newer') { document.body.replaceChildren(h('p', {style: 'padding:30px'}, 'Tvoje prompty uložila novější verze skladače. Použij ji, tahle by je mohla poškodit, a proto je neotevře.')); return; }
+    if (!found.error) { begin({...found, data: firstData(GROUPS)}); touch(); return; }
+    // prompty.json is broken: it is put aside, never overwritten. The girls have their own files and stay.
     let good = null;
-    for (const name of await store.backups().catch(() => [])) { const text = await store.backup(name).catch(() => null), r = text ? readSaved(text, GROUPS) : {}; if (r.data) { good = {name, data: r.data}; break; } }
-    const use = async d => { try { await store.aside(); } catch (e) { dialog('Nejde to', [h('p', {}, 'Poškozený soubor nejde přejmenovat: ' + e.message)]); return; } begin(d); touch(); };
-    dialog('Uložené prompty nejdou přečíst', [h('p', {}, store.file ? 'Soubor prompty.json je poškozený. Zůstane vedle nástroje pod názvem prompty-poskozene.' : 'Data v prohlížeči jsou poškozená. Zůstanou v něm stranou.'), h('p', {}, good ? 'Poslední dobrá záloha: ' + niceBackup(good.name) + '.' : 'Žádná dobrá záloha tu není.')], [
+    for (const name of await store.copies().catch(() => [])) { const d = await readCopy(name); if (d) { good = {name, data: d}; break; } }
+    const girls = assemble(files.filter(f => f.name !== MAIN), GROUPS);
+    const use = async d => {
+        try { await store.aside(); } catch (e) { dialog('Nejde to', [h('p', {}, 'Poškozený soubor nejde přejmenovat: ' + e.message)]); return; }
+        const here = girls.data ? girls.data.girls : [];
+        begin({...girls, data: {...d, girls: here.length ? here : d.girls}});
+        touch();
+    };
+    dialog('Uložené prompty nejdou přečíst', [h('p', {}, store.file ? 'Soubor prompty.json je poškozený. Zůstane vedle nástroje pod názvem prompty-poskozene. Dívky mají vlastní soubory a zůstanou.' : 'Data v prohlížeči jsou poškozená. Zůstanou v něm stranou.'), h('p', {}, good ? 'Poslední dobrá záloha: ' + niceBackup(good.name) + '.' : 'Žádná dobrá záloha tu není.')], [
         ['Začít znovu', () => { use(firstData(GROUPS)); }, good ? '' : 'main'], good && ['Obnovit zálohu', () => { use(good.data); }, 'main']].filter(Boolean), false);
 }
 start();

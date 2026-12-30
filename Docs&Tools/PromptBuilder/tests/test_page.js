@@ -10,8 +10,8 @@ const html = fs.readFileSync(path.join(__dirname, '../PromptBuilder.html')), sho
     const page = await context.newPage(), problems = [], watch = p => { p.on('pageerror', e => problems.push(e.stack)); p.on('console', m => { if (m.type() === 'error') problems.push(m.text()); }); p.setDefaultTimeout(8000); };
     watch(page);
     const ok = t => console.log('ok   ' + t), button = (name, in_ = page) => in_.getByRole('button', {name, exact: true}), clip = () => page.evaluate(() => navigator.clipboard.readText());
-    const type = id => page.locator(`.type[data-type="${id}"]`).first(), pos = () => page.locator('#outpos').innerText(), stored = () => page.evaluate(() => JSON.parse(localStorage.getItem('velvet-crown-prompty')));
-    const isSaved = (p = page) => p.waitForFunction(() => /^Uloženo/.test(document.getElementById('status').textContent));
+    const type = id => page.locator(`.type[data-type="${id}"]`).first(), pos = () => page.locator('#outpos').innerText(), girlFiles = () => page.evaluate(() => Object.keys(localStorage).filter(k => k.includes('/divky/')).map(k => k.split('/divky/')[1]).sort());
+    const isSaved = (p = page) => p.waitForFunction(() => /^Uloženo/.test((document.getElementById('status') || {}).textContent));
     const look = async name => {        // nothing may be wider than its place, at both sizes and in both colours
         for (const [w, h] of [[1366, 768], [1920, 1080]]) for (const colorScheme of ['light', 'dark']) {
             await page.setViewportSize({width: w, height: h}); await page.emulateMedia({colorScheme});
@@ -127,6 +127,38 @@ const html = fs.readFileSync(path.join(__dirname, '../PromptBuilder.html')), sho
         eq(await page.locator('#girlselect option:checked').innerText(), 'Jana <b>Žlutá</b>');
         ok('the next start goes on where the last one ended');
 
+        assert.deepStrictEqual(await girlFiles(), ['Jana _b_Žlutá__b_.json', 'Xena (ukázka).json']);
+        await page.locator('#girlname').fill('Jana'); await page.locator('#girlname').blur();
+        await page.waitForFunction(() => localStorage.getItem('velvet-crown-prompty/divky/Jana.json'));
+        assert.deepStrictEqual(await girlFiles(), ['Jana.json', 'Xena (ukázka).json']);
+        ok('each girl has a file with her name');
+
+        await button('Nová dívka').click();
+        await page.locator('#newgirl').fill('Dcera');
+        await page.locator('#template').selectOption({label: 'Xena (ukázka)'});
+        await page.getByRole('checkbox', {name: 'Obličej', exact: true}).last().uncheck();
+        await look('sablona');
+        await button('Vytvořit').click();
+        eq(await page.getByLabel('Obličej, pozitivní').inputValue(), '');
+        assert((await page.getByLabel('Bronzová zbroj, pozitivní').inputValue()).startsWith('wearing dark brown leather'));
+        eq(await page.locator('.part').count(), 7);
+        await page.locator('#girlselect').selectOption({label: 'Jana'});
+        ok('a new girl after another one');
+
+        await button('Společné nastavení').click();
+        await button('Nová', page.locator('#set-negative')).click();
+        await page.locator('#set-name-negative').fill('Tmavé scény'); await page.locator('#c-neg').fill('overexposed');
+        await button('Nová', page.locator('#set-common')).click();
+        await page.locator('#set-name-common').fill('Olej'); await page.locator('#c-start').fill('oil painting');
+        await look('sady');
+        await button('Zavřít').click();
+        assert((await pos()).startsWith('oil painting, ')); eq(await page.locator('#outneg').innerText(), 'overexposed, sword');
+        await page.locator('#pick-negative').selectOption({label: 'Kreslený styl SDXL'});
+        assert((await pos()).startsWith('oil painting, ')); eq(await page.locator('#outneg').innerText(), 'sword');
+        await page.locator('#pick-common').selectOption({label: 'Kreslený styl SDXL'});
+        ok('common texts and negative prompts are chosen apart');
+        await isSaved();
+
         const second = await context.newPage(); watch(second);
         await second.goto(url); await second.locator('#vpos').waitFor();
         await second.locator('#target').selectOption('invoke'); await isSaved(second);       // only a selection: no question
@@ -142,16 +174,16 @@ const html = fs.readFileSync(path.join(__dirname, '../PromptBuilder.html')), sho
 
         await page.reload(); await page.locator('#outpos').waitFor();
         await button('Export, import').click();
-        const [file] = await Promise.all([page.waitForEvent('download'), button('Dívka Jana <b>Žlutá</b>').click()]);
+        const [file] = await Promise.all([page.waitForEvent('download'), button('Dívka Jana').click()]);
         const exported = fs.readFileSync(await file.path());
         await button('Zavřít').click();
         await button('Smazat dívku').click(); await button('Smazat', page.locator('dialog')).click();
-        eq(await page.locator('#girlselect option').count(), 1);
+        eq(await page.locator('#girlselect option').count(), 2);
         await button('Export, import').click();
         await page.locator('#importfile').setInputFiles({name: 'x.json', mimeType: 'application/json', buffer: exported});
         await page.getByText('Dívky: 1').waitFor();
         await button('Přidat').click();
-        eq(await page.locator('#girlselect option').count(), 2);
+        eq(await page.locator('#girlselect option').count(), 3);
         ok('export, delete and import of a girl');
 
         await isSaved();
@@ -162,8 +194,8 @@ const html = fs.readFileSync(path.join(__dirname, '../PromptBuilder.html')), sho
         await button('Začít znovu').click();
         await isSaved();
         eq(await page.evaluate(() => localStorage.getItem('velvet-crown-prompty-poskozene')), '{"format":1,');
-        eq((await stored()).girls.length, 1);
-        ok('broken data are put aside');
+        eq(await page.locator('#girlselect option').count(), 3);
+        ok('broken data are put aside, the girls stay');
 
         await page.evaluate(() => { navigator.clipboard.writeText = () => Promise.reject(new Error('no')); document.execCommand = () => false; });
         await button('Kopírovat pozitivní').click();

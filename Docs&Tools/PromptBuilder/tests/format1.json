@@ -1,0 +1,2256 @@
+{
+ "girls": [
+  {
+   "name": "Xena (ukázka)",
+   "parts": [
+    {
+     "name": "Věk",
+     "kind": "Postava",
+     "pos": "woman in her early 30s",
+     "id": "mya6npl42hrp4",
+     "neg": "",
+     "on": true
+    },
+    {
+     "name": "Obličej",
+     "kind": "Obličej",
+     "pos": "long face with a strong square jaw, broad chin, high prominent cheekbones, straight medium-width nose, full lips with a firm set, thick straight dark eyebrows, slightly hooded eyes, intense gaze, piercing ice-blue eyes",
+     "id": "mya6npl43dp4y",
+     "neg": "",
+     "on": true
+    },
+    {
+     "name": "Vlasy",
+     "kind": "Vlasy",
+     "pos": "long straight black hair past the shoulders, blunt bangs",
+     "id": "mya6npl44f8aq",
+     "neg": "",
+     "on": true
+    },
+    {
+     "name": "Postava",
+     "kind": "Postava",
+     "pos": "sun-tanned skin, about 180 cm tall, athletic mesomorph build, broad shoulders, toned muscular arms, medium-large firm bust, defined waist, flat strong abdomen, moderate hips, long muscular legs",
+     "id": "mya6npl45kol3",
+     "neg": "",
+     "on": true
+    },
+    {
+     "name": "Jizva",
+     "kind": "Znamení",
+     "pos": "thin old scar on the left forearm",
+     "id": "mya6npl46d89i",
+     "neg": "",
+     "on": true
+    },
+    {
+     "name": "Bronzová zbroj",
+     "kind": "Výchozí oblečení",
+     "pos": "wearing dark brown leather battle dress with knee-length leather strips, bronze breastplate with swirl ornaments, bronze shoulder guards, bronze armbands, tall leather boots, colour palette of dark brown, black, aged bronze",
+     "id": "mya6npl47x2p2",
+     "neg": "",
+     "on": true
+    },
+    {
+     "name": "Spouštěcí slovo",
+     "kind": "Spouštěcí slovo LoRA",
+     "pos": "vcxena",
+     "on": false,
+     "id": "mya6npl489plc",
+     "neg": ""
+    }
+   ],
+   "id": "mya6npl41rnhm",
+   "lora": "",
+   "loraWeight": ""
+  },
+  {
+   "name": "Jana",
+   "parts": [
+    {
+     "name": "Obličej",
+     "kind": "Obličej",
+     "id": "mya6nppw4wqkxt",
+     "pos": "green eyes",
+     "neg": "",
+     "on": true
+    },
+    {
+     "name": "Vlasy",
+     "kind": "Vlasy",
+     "id": "mya6nppw4xgfdz",
+     "pos": "",
+     "neg": "",
+     "on": true
+    },
+    {
+     "name": "Postava",
+     "kind": "Postava",
+     "id": "mya6nppw4yt6d8",
+     "pos": "",
+     "neg": "",
+     "on": true
+    },
+    {
+     "name": "Znamení",
+     "kind": "Znamení",
+     "id": "mya6nppw4z5sil",
+     "pos": "",
+     "neg": "",
+     "on": true
+    },
+    {
+     "name": "Výchozí oblečení",
+     "kind": "Výchozí oblečení",
+     "id": "mya6nppw5090m3",
+     "pos": "",
+     "neg": "",
+     "on": true
+    },
+    {
+     "name": "Spouštěcí slovo LoRA",
+     "kind": "Spouštěcí slovo LoRA",
+     "id": "mya6nppw51q4wx",
+     "pos": "",
+     "neg": "",
+     "on": true
+    },
+    {
+     "name": "Jiné",
+     "kind": "Jiné",
+     "id": "mya6nppw526gjb",
+     "pos": "",
+     "neg": "",
+     "on": true
+    }
+   ],
+   "id": "mya6nppw4vw741",
+   "lora": "",
+   "loraWeight": ""
+  }
+ ],
+ "format": 1,
+ "common": [
+  {
+   "name": "Kreslený styl SDXL",
+   "start": "masterpiece, best quality, very aesthetic, 1girl, solo, adult woman",
+   "end": "fantasy game illustration, digital painting, clean line art, soft painterly shading, detailed face",
+   "neg": "my negative",
+   "id": "mya6npl30fk93"
+  }
+ ],
+ "preg": "pregnant",
+ "order": [
+  "start",
+  "trigger",
+  "girl",
+  "outfit",
+  "scene",
+  "preg",
+  "end"
+ ],
+ "own": [],
+ "types": {
+  "profile": {
+   "variants": [
+    {
+     "size": "832 × 1216",
+     "name": "Základní",
+     "pos": "upper body portrait, standing, looking at viewer, simple neutral background, soft light",
+     "id": "mya6npl49ydp5",
+     "neg": "",
+     "note": "",
+     "omit": "",
+     "outfit": false
+    },
+    {
+     "size": "832 × 1216",
+     "name": "Celá postava",
+     "pos": "full body, standing, one hand on hip, looking at viewer, simple neutral background, soft light",
+     "id": "mya6npl4axauv",
+     "neg": "",
+     "note": "",
+     "omit": "",
+     "outfit": false
+    },
+    {
+     "size": "832 × 1216",
+     "name": "U okna",
+     "pos": "upper body, leaning on a stone window sill, slight smile, looking at viewer, daylight",
+     "id": "mya6npl4bd8j3",
+     "neg": "",
+     "note": "",
+     "omit": "",
+     "outfit": false
+    }
+   ],
+   "fav": false
+  },
+  "portrait": {
+   "variants": [
+    {
+     "size": "832 × 1216",
+     "name": "Základní",
+     "pos": "close-up portrait, head and shoulders, looking at viewer, plain dark background, soft studio light",
+     "id": "mya6npl4cthfk",
+     "neg": "",
+     "note": "",
+     "omit": "",
+     "outfit": false
+    },
+    {
+     "size": "832 × 1216",
+     "name": "Tříčtvrteční pohled",
+     "pos": "head and shoulders portrait, three-quarter view, calm expression, plain dark background, rim light",
+     "id": "mya6npl4dvvtl",
+     "neg": "",
+     "note": "",
+     "omit": "",
+     "outfit": false
+    },
+    {
+     "size": "832 × 1216",
+     "name": "Úsměv",
+     "pos": "close-up portrait, warm smile, looking at viewer, blurred castle hall in the background",
+     "id": "mya6npl4ed6f0",
+     "neg": "",
+     "note": "",
+     "omit": "",
+     "outfit": false
+    }
+   ],
+   "fav": false
+  },
+  "combat": {
+   "variants": [
+    {
+     "size": "832 × 1216",
+     "name": "Základní",
+     "pos": "boxing",
+     "outfit": true,
+     "id": "mya6npl4fs4l5",
+     "neg": "",
+     "note": "",
+     "omit": ""
+    },
+    {
+     "size": "832 × 1216",
+     "name": "Obrana se štítem",
+     "pos": "full body, defensive stance, holding a round shield and a sword, wearing chainmail and leather armor, dusty arena",
+     "outfit": true,
+     "id": "mya6npl4gnefe",
+     "neg": "",
+     "note": "",
+     "omit": ""
+    },
+    {
+     "size": "832 × 1216",
+     "name": "Výpad kopím",
+     "pos": "full body, lunging forward with a spear, wearing leather armor, motion lines, forest clearing, stormy sky",
+     "outfit": true,
+     "id": "mya6npl4he2ex",
+     "neg": "",
+     "note": "",
+     "omit": ""
+    }
+   ],
+   "fav": false
+  },
+  "refuse": {
+   "variants": [
+    {
+     "size": "832 × 1216",
+     "name": "Základní",
+     "pos": "upper body, arms crossed, annoyed expression, turning away",
+     "id": "mya6npl4iqiix",
+     "neg": "",
+     "note": "",
+     "omit": "",
+     "outfit": false
+    },
+    {
+     "size": "832 × 1216",
+     "name": "Zvednutá dlaň",
+     "pos": "upper body, holding up one palm, stern expression, frowning, plain wall background",
+     "id": "mya6npl4j7swd",
+     "neg": "",
+     "note": "",
+     "omit": "",
+     "outfit": false
+    },
+    {
+     "size": "832 × 1216",
+     "name": "Odchází",
+     "pos": "walking away, looking back over the shoulder, annoyed expression, stone corridor",
+     "id": "mya6npl4kdxpv",
+     "neg": "",
+     "note": "",
+     "omit": "",
+     "outfit": false
+    }
+   ],
+   "fav": false
+  },
+  "formal": {
+   "variants": [
+    {
+     "size": "832 × 1216",
+     "name": "Základní",
+     "pos": "standing in a candle-lit ballroom, wearing an elegant long evening gown",
+     "outfit": true,
+     "id": "mya6npl4lmttr",
+     "neg": "",
+     "note": "",
+     "omit": ""
+    },
+    {
+     "size": "832 × 1216",
+     "name": "Na schodišti",
+     "pos": "descending a marble staircase, wearing a dark velvet gown with long sleeves, chandelier light",
+     "outfit": true,
+     "id": "mya6npl4mkr3b",
+     "neg": "",
+     "note": "",
+     "omit": ""
+    },
+    {
+     "size": "832 × 1216",
+     "name": "S vějířem",
+     "pos": "upper body, holding a folding fan, wearing a high-collared ball gown, palace hall",
+     "outfit": true,
+     "id": "mya6npl4nzm8n",
+     "neg": "",
+     "note": "",
+     "omit": ""
+    }
+   ],
+   "fav": false
+  },
+  "death": {
+   "variants": [
+    {
+     "size": "832 × 1216",
+     "name": "Základní",
+     "pos": "lying on the ground, eyes closed, wearing torn cloak, bandaged arm, dim light, somber mood",
+     "outfit": true,
+     "id": "mya6npl4oe8uq",
+     "neg": "",
+     "note": "",
+     "omit": ""
+    },
+    {
+     "size": "832 × 1216",
+     "name": "Na nosítkách",
+     "pos": "lying on a stretcher, eyes closed, covered with a blanket up to the shoulders, infirmary, somber mood",
+     "id": "mya6npl4pdgnu",
+     "neg": "",
+     "note": "",
+     "omit": "",
+     "outfit": false
+    },
+    {
+     "size": "832 × 1216",
+     "name": "Hrob",
+     "pos": "lying in state on a stone bier, eyes closed, wearing a long white robe, hands folded, candles, flowers",
+     "outfit": true,
+     "id": "mya6npl4qqg10",
+     "neg": "",
+     "note": "",
+     "omit": ""
+    }
+   ],
+   "fav": false
+  },
+  "ecchi": {
+   "variants": [
+    {
+     "size": "832 × 1216",
+     "name": "Základní",
+     "id": "mya6npl4r9s4s",
+     "pos": "",
+     "neg": "",
+     "note": "",
+     "omit": "",
+     "outfit": false
+    }
+   ],
+   "fav": false
+  },
+  "nude": {
+   "variants": [
+    {
+     "size": "832 × 1216",
+     "name": "Základní",
+     "id": "mya6npl4sjlyf",
+     "pos": "",
+     "neg": "",
+     "note": "",
+     "omit": "",
+     "outfit": false
+    }
+   ],
+   "fav": false
+  },
+  "sex": {
+   "variants": [
+    {
+     "size": "832 × 1216",
+     "name": "Základní",
+     "id": "mya6npl4te8oi",
+     "pos": "",
+     "neg": "",
+     "note": "",
+     "omit": "",
+     "outfit": false
+    }
+   ],
+   "fav": false
+  },
+  "oral": {
+   "variants": [
+    {
+     "size": "832 × 1216",
+     "name": "Základní",
+     "id": "mya6npl4u1bsk",
+     "pos": "",
+     "neg": "",
+     "note": "",
+     "omit": "",
+     "outfit": false
+    }
+   ],
+   "fav": false
+  },
+  "strip": {
+   "variants": [
+    {
+     "size": "832 × 1216",
+     "name": "Základní",
+     "id": "mya6npl4v55z3",
+     "pos": "",
+     "neg": "",
+     "note": "",
+     "omit": "",
+     "outfit": false
+    }
+   ],
+   "fav": false
+  },
+  "bunny": {
+   "variants": [
+    {
+     "size": "832 × 1216",
+     "name": "Základní",
+     "id": "mya6npl4wthic",
+     "pos": "",
+     "neg": "",
+     "note": "",
+     "omit": "",
+     "outfit": false
+    }
+   ],
+   "fav": false
+  },
+  "security": {
+   "variants": [
+    {
+     "size": "832 × 1216",
+     "name": "Základní",
+     "pos": "standing guard at a heavy wooden door, wearing a guard uniform, holding a spear, lantern light",
+     "outfit": true,
+     "id": "mya6npl4xz70w",
+     "neg": "",
+     "note": "",
+     "omit": ""
+    },
+    {
+     "size": "832 × 1216",
+     "name": "Noční obchůzka",
+     "pos": "walking along a castle wall at night, holding a lantern, wearing a guard uniform and cloak, moonlight",
+     "outfit": true,
+     "id": "mya6npl4yekgf",
+     "neg": "",
+     "note": "",
+     "omit": ""
+    },
+    {
+     "size": "832 × 1216",
+     "name": "U brány",
+     "pos": "standing at a city gate, arms crossed, sword at the belt, wearing chainmail and tabard, morning light",
+     "outfit": true,
+     "id": "mya6npl4z9soz",
+     "neg": "",
+     "note": "",
+     "omit": ""
+    }
+   ],
+   "fav": false
+  },
+  "maid": {
+   "variants": [
+    {
+     "size": "832 × 1216",
+     "name": "Základní",
+     "pos": "sweeping a stone hall with a broom, wearing a long black maid dress with white apron, sunlight through tall windows",
+     "outfit": true,
+     "id": "mya6npl410bzg3",
+     "neg": "",
+     "note": "",
+     "omit": ""
+    },
+    {
+     "size": "832 × 1216",
+     "name": "Utírání prachu",
+     "pos": "dusting a bookshelf with a feather duster, wearing a long black maid dress with white apron, sunlit library",
+     "outfit": true,
+     "id": "mya6npl411jevi",
+     "neg": "",
+     "note": "",
+     "omit": ""
+    },
+    {
+     "size": "832 × 1216",
+     "name": "Mytí oken",
+     "pos": "washing a tall window with a cloth, wearing a long maid dress with rolled-up sleeves, bucket on the floor, daylight",
+     "outfit": true,
+     "id": "mya6npl412gq4m",
+     "neg": "",
+     "note": "",
+     "omit": ""
+    }
+   ],
+   "fav": false
+  },
+  "cook": {
+   "variants": [
+    {
+     "size": "832 × 1216",
+     "name": "Základní",
+     "pos": "stirring a big pot in a castle kitchen, wearing a linen dress and apron, steam",
+     "outfit": true,
+     "id": "mya6npl413jr83",
+     "neg": "",
+     "note": "",
+     "omit": ""
+    },
+    {
+     "size": "832 × 1216",
+     "name": "Krájení zeleniny",
+     "pos": "chopping vegetables on a wooden board, wearing a linen dress and apron, castle kitchen",
+     "outfit": true,
+     "id": "mya6npl414ca1e",
+     "neg": "",
+     "note": "",
+     "omit": ""
+    },
+    {
+     "size": "832 × 1216",
+     "name": "Ochutnávání",
+     "pos": "tasting soup from a wooden spoon, wearing an apron and headscarf, copper pots, warm light",
+     "outfit": true,
+     "id": "mya6npl41549cf",
+     "neg": "",
+     "note": "",
+     "omit": ""
+    }
+   ],
+   "fav": false
+  },
+  "bake": {
+   "variants": [
+    {
+     "size": "832 × 1216",
+     "name": "Základní",
+     "pos": "kneading dough at a floury table, wearing an apron, glowing bread oven behind",
+     "outfit": true,
+     "id": "mya6npl416apev",
+     "neg": "",
+     "note": "",
+     "omit": ""
+    },
+    {
+     "size": "832 × 1216",
+     "name": "Chleba z pece",
+     "pos": "taking fresh bread out of a stone oven with a long peel, wearing an apron, warm glow",
+     "outfit": true,
+     "id": "mya6npl417vof7",
+     "neg": "",
+     "note": "",
+     "omit": ""
+    },
+    {
+     "size": "832 × 1216",
+     "name": "Zdobení dortu",
+     "pos": "decorating a cake with cream, wearing an apron, bakery counter, morning light",
+     "outfit": true,
+     "id": "mya6npl4189ipl",
+     "neg": "",
+     "note": "",
+     "omit": ""
+    }
+   ],
+   "fav": false
+  },
+  "craft": {
+   "variants": [
+    {
+     "size": "832 × 1216",
+     "name": "Základní",
+     "pos": "working at a workbench with tools, wearing a leather apron, forge glow",
+     "outfit": true,
+     "id": "mya6npl4192lfb",
+     "neg": "",
+     "note": "",
+     "omit": ""
+    },
+    {
+     "size": "832 × 1216",
+     "name": "Kovárna",
+     "pos": "hammering glowing metal on an anvil, wearing a leather apron and gloves, sparks, dark forge",
+     "outfit": true,
+     "id": "mya6npl41aksd1",
+     "neg": "",
+     "note": "",
+     "omit": ""
+    },
+    {
+     "size": "832 × 1216",
+     "name": "Šití",
+     "pos": "sewing a cloak at a tailor table, wearing a simple wool dress, fabric rolls, window light",
+     "outfit": true,
+     "id": "mya6npl41bd5q6",
+     "neg": "",
+     "note": "",
+     "omit": ""
+    }
+   ],
+   "fav": false
+  },
+  "teacher": {
+   "variants": [
+    {
+     "size": "832 × 1216",
+     "name": "Základní",
+     "pos": "pointing at a chalkboard, wearing a long-sleeved blouse and long skirt, lecture hall",
+     "outfit": true,
+     "id": "mya6npl41co2y9",
+     "neg": "",
+     "note": "",
+     "omit": ""
+    },
+    {
+     "size": "832 × 1216",
+     "name": "Čtení z knihy",
+     "pos": "standing at a lectern, reading aloud from an open book, wearing a long robe, lecture hall",
+     "outfit": true,
+     "id": "mya6npl41d4faw",
+     "neg": "",
+     "note": "",
+     "omit": ""
+    },
+    {
+     "size": "832 × 1216",
+     "name": "Glóbus",
+     "pos": "explaining a map next to a large globe, wearing a buttoned vest and long skirt, study room",
+     "outfit": true,
+     "id": "mya6npl41ema11",
+     "neg": "",
+     "note": "",
+     "omit": ""
+    }
+   ],
+   "fav": false
+  },
+  "nurse": {
+   "variants": [
+    {
+     "size": "832 × 1216",
+     "name": "Základní",
+     "pos": "rolling a bandage in a clean infirmary, wearing a long white nurse dress and cap",
+     "outfit": true,
+     "id": "mya6npl41ftf6b",
+     "neg": "",
+     "note": "",
+     "omit": ""
+    },
+    {
+     "size": "832 × 1216",
+     "name": "Míchání léků",
+     "pos": "mixing medicine with a mortar and pestle, wearing a long white nurse dress and cap, shelves with bottles",
+     "outfit": true,
+     "id": "mya6npl41g4mr2",
+     "neg": "",
+     "note": "",
+     "omit": ""
+    },
+    {
+     "size": "832 × 1216",
+     "name": "U lůžka",
+     "pos": "sitting beside an infirmary bed, taking notes, wearing a long white nurse dress, soft daylight",
+     "outfit": true,
+     "id": "mya6npl41huuxa",
+     "neg": "",
+     "note": "",
+     "omit": ""
+    }
+   ],
+   "fav": false
+  },
+  "wait": {
+   "variants": [
+    {
+     "size": "832 × 1216",
+     "name": "Základní",
+     "pos": "carrying a tray with mugs in a busy medieval tavern, wearing a tavern dress",
+     "outfit": true,
+     "id": "mya6npl41ivq2p",
+     "neg": "",
+     "note": "",
+     "omit": ""
+    },
+    {
+     "size": "832 × 1216",
+     "name": "Zapisuje objednávku",
+     "pos": "taking an order with a notepad, friendly smile, wearing a tavern dress and apron, wooden tables",
+     "outfit": true,
+     "id": "mya6npl41j8xyv",
+     "neg": "",
+     "note": "",
+     "omit": ""
+    },
+    {
+     "size": "832 × 1216",
+     "name": "Nalévá",
+     "pos": "pouring wine from a jug into a goblet, wearing a tavern dress, candlelight",
+     "outfit": true,
+     "id": "mya6npl41k44pl",
+     "neg": "",
+     "note": "",
+     "omit": ""
+    }
+   ],
+   "fav": false
+  },
+  "card": {
+   "variants": [
+    {
+     "size": "832 × 1216",
+     "name": "Základní",
+     "pos": "dealing cards at a green casino table, wearing a white shirt and black vest, chandelier light",
+     "outfit": true,
+     "id": "mya6npl41lkt5u",
+     "neg": "",
+     "note": "",
+     "omit": ""
+    },
+    {
+     "size": "832 × 1216",
+     "name": "Míchá karty",
+     "pos": "shuffling cards, cards in the air, wearing a white shirt and black vest, casino, dark background",
+     "outfit": true,
+     "id": "mya6npl41mrtqp",
+     "neg": "",
+     "note": "",
+     "omit": ""
+    },
+    {
+     "size": "832 × 1216",
+     "name": "U rulety",
+     "pos": "standing behind a roulette table, wearing a white shirt and bow tie, chandelier light",
+     "outfit": true,
+     "id": "mya6npl41nhvfi",
+     "neg": "",
+     "note": "",
+     "omit": ""
+    }
+   ],
+   "fav": false
+  },
+  "sing": {
+   "variants": [
+    {
+     "size": "832 × 1216",
+     "name": "Základní",
+     "pos": "singing on a small theatre stage, wearing a stage gown, spotlight",
+     "outfit": true,
+     "id": "mya6npl41ovv0n",
+     "neg": "",
+     "note": "",
+     "omit": ""
+    },
+    {
+     "size": "832 × 1216",
+     "name": "V hostinci",
+     "pos": "singing with closed eyes in a tavern, wearing a long folk dress, audience silhouettes, warm light",
+     "outfit": true,
+     "id": "mya6npl41pml7d",
+     "neg": "",
+     "note": "",
+     "omit": ""
+    },
+    {
+     "size": "832 × 1216",
+     "name": "Opera",
+     "pos": "singing on a grand opera stage, one arm raised, wearing a stage gown, red curtain",
+     "outfit": true,
+     "id": "mya6npl41qi7px",
+     "neg": "",
+     "note": "",
+     "omit": ""
+    }
+   ],
+   "fav": false
+  },
+  "piano": {
+   "variants": [
+    {
+     "size": "832 × 1216",
+     "name": "Základní",
+     "pos": "playing a grand piano, side view, both hands on the keys, wearing an evening dress",
+     "outfit": true,
+     "id": "mya6npl41rgzpv",
+     "neg": "",
+     "note": "",
+     "omit": ""
+    },
+    {
+     "size": "832 × 1216",
+     "name": "Pohled zepředu",
+     "pos": "playing an upright piano, seen from the front, smiling, wearing an evening dress, candles on the piano",
+     "outfit": true,
+     "id": "mya6npl41sao1l",
+     "neg": "",
+     "note": "",
+     "omit": ""
+    },
+    {
+     "size": "832 × 1216",
+     "name": "Koncertní sál",
+     "pos": "playing a grand piano in a concert hall, wide shot, wearing a long black dress, spotlight",
+     "outfit": true,
+     "id": "mya6npl41tm9mb",
+     "neg": "",
+     "note": "",
+     "omit": ""
+    }
+   ],
+   "fav": false
+  },
+  "music": {
+   "variants": [
+    {
+     "size": "832 × 1216",
+     "name": "Základní",
+     "pos": "playing a lute, sitting on a wooden stool, tavern stage, warm light",
+     "id": "mya6npl41ueocr",
+     "neg": "",
+     "note": "",
+     "omit": "",
+     "outfit": false
+    },
+    {
+     "size": "832 × 1216",
+     "name": "Housle",
+     "pos": "playing a violin, eyes closed, music room, window light",
+     "id": "mya6npl41v0qji",
+     "neg": "",
+     "note": "",
+     "omit": "",
+     "outfit": false
+    },
+    {
+     "size": "832 × 1216",
+     "name": "Flétna",
+     "pos": "playing a wooden flute, sitting on a stone wall, meadow, evening light",
+     "id": "mya6npl41w3yuf",
+     "neg": "",
+     "note": "",
+     "omit": "",
+     "outfit": false
+    }
+   ],
+   "fav": false
+  },
+  "dance": {
+   "variants": [
+    {
+     "size": "832 × 1216",
+     "name": "Základní",
+     "pos": "dancing, twirling, wearing a long flowing dress, festival lanterns",
+     "outfit": true,
+     "id": "mya6npl41xir2r",
+     "neg": "",
+     "note": "",
+     "omit": ""
+    },
+    {
+     "size": "832 × 1216",
+     "name": "Lidový tanec",
+     "pos": "folk dancing, holding the hem of a long embroidered skirt, village square, daylight",
+     "id": "mya6npl41yruva",
+     "neg": "",
+     "note": "",
+     "omit": "",
+     "outfit": false
+    },
+    {
+     "size": "832 × 1216",
+     "name": "Valčík",
+     "pos": "waltz pose, wearing a long ball gown, ballroom, chandeliers",
+     "outfit": true,
+     "id": "mya6npl41ztxs5",
+     "neg": "",
+     "note": "",
+     "omit": ""
+    }
+   ],
+   "fav": false
+  },
+  "advertise": {
+   "variants": [
+    {
+     "size": "832 × 1216",
+     "name": "Základní",
+     "pos": "holding up a blank poster on a town square, friendly gesture",
+     "id": "mya6npl420ua0f",
+     "neg": "",
+     "note": "",
+     "omit": "",
+     "outfit": false
+    },
+    {
+     "size": "832 × 1216",
+     "name": "Letáky",
+     "pos": "handing out leaflets on a busy street, friendly smile, daylight",
+     "id": "mya6npl421ai2x",
+     "neg": "",
+     "note": "",
+     "omit": "",
+     "outfit": false
+    },
+    {
+     "size": "832 × 1216",
+     "name": "Zvonec",
+     "pos": "ringing a hand bell and calling out, standing on a wooden crate, market square",
+     "id": "mya6npl422pnfp",
+     "neg": "",
+     "note": "",
+     "omit": "",
+     "outfit": false
+    }
+   ],
+   "fav": false
+  },
+  "escort": {
+   "variants": [
+    {
+     "size": "832 × 1216",
+     "name": "Základní",
+     "pos": "walking arm in arm with an adult man in a suit, wearing an elegant dress, evening street",
+     "outfit": true,
+     "id": "mya6npl423xlxk",
+     "neg": "",
+     "note": "",
+     "omit": ""
+    },
+    {
+     "size": "832 × 1216",
+     "name": "Divadelní lóže",
+     "pos": "sitting in a theatre box next to an adult man in a suit, wearing an elegant long dress, dim light",
+     "outfit": true,
+     "id": "mya6npl424vrjn",
+     "neg": "",
+     "note": "",
+     "omit": ""
+    },
+    {
+     "size": "832 × 1216",
+     "name": "Příjezd kočárem",
+     "pos": "stepping out of a carriage, holding the hand of an adult man in a suit, wearing a long dress and coat, night city",
+     "outfit": true,
+     "id": "mya6npl425v6je",
+     "neg": "",
+     "note": "",
+     "omit": ""
+    }
+   ],
+   "fav": false
+  },
+  "farm": {
+   "variants": [
+    {
+     "size": "832 × 1216",
+     "name": "Základní",
+     "pos": "carrying a basket of vegetables in a field, wearing work clothes and straw hat, blue sky",
+     "outfit": true,
+     "id": "mya6npl426i2hm",
+     "neg": "",
+     "note": "",
+     "omit": ""
+    },
+    {
+     "size": "832 × 1216",
+     "name": "Sklizeň obilí",
+     "pos": "harvesting wheat with a sickle, wearing a linen shirt and long skirt, golden field",
+     "outfit": true,
+     "id": "mya6npl4278mfy",
+     "neg": "",
+     "note": "",
+     "omit": ""
+    },
+    {
+     "size": "832 × 1216",
+     "name": "Zalévání",
+     "pos": "watering a vegetable garden with a watering can, wearing work clothes and boots, morning light",
+     "outfit": true,
+     "id": "mya6npl428sfbu",
+     "neg": "",
+     "note": "",
+     "omit": ""
+    }
+   ],
+   "fav": false
+  },
+  "herd": {
+   "variants": [
+    {
+     "size": "832 × 1216",
+     "name": "Základní",
+     "pos": "leading a horse by the bridle on a pasture, wearing riding clothes",
+     "outfit": true,
+     "id": "mya6npl4298kbl",
+     "neg": "",
+     "note": "",
+     "omit": ""
+    },
+    {
+     "size": "832 × 1216",
+     "name": "Ovce",
+     "pos": "walking with a flock of sheep, holding a shepherd staff, wearing a wool cloak, green hills",
+     "outfit": true,
+     "id": "mya6npl42a5jdq",
+     "neg": "",
+     "note": "",
+     "omit": ""
+    },
+    {
+     "size": "832 × 1216",
+     "name": "Krmení",
+     "pos": "feeding cows with hay in a barn, wearing work clothes and boots, warm light",
+     "outfit": true,
+     "id": "mya6npl42bq3wy",
+     "neg": "",
+     "note": "",
+     "omit": ""
+    }
+   ],
+   "fav": false
+  },
+  "magic": {
+   "variants": [
+    {
+     "size": "832 × 1216",
+     "name": "Základní",
+     "pos": "casting a spell, glowing magic circle, wearing a long mage robe, night",
+     "outfit": true,
+     "id": "mya6npl42cleo7",
+     "neg": "",
+     "note": "",
+     "omit": ""
+    },
+    {
+     "size": "832 × 1216",
+     "name": "Kniha kouzel",
+     "pos": "reading a floating spell book, glowing runes around her, wearing a long mage robe, tower library",
+     "outfit": true,
+     "id": "mya6npl42dx06l",
+     "neg": "",
+     "note": "",
+     "omit": ""
+    },
+    {
+     "size": "832 × 1216",
+     "name": "Ohnivá koule",
+     "pos": "holding a ball of fire above the palm, wearing a hooded mage robe, dark cave, dramatic light",
+     "outfit": true,
+     "id": "mya6npl42eek6q",
+     "neg": "",
+     "note": "",
+     "omit": ""
+    }
+   ],
+   "fav": false
+  },
+  "massage": {
+   "variants": [
+    {
+     "size": "832 × 1216",
+     "name": "Základní",
+     "id": "mya6npl42fuzrs",
+     "pos": "",
+     "neg": "",
+     "note": "",
+     "omit": "",
+     "outfit": false
+    }
+   ],
+   "fav": false
+  },
+  "bed": {
+   "variants": [
+    {
+     "size": "832 × 1216",
+     "name": "Základní",
+     "pos": "sitting on the edge of a bed, wearing a long nightgown, reading a book, morning light",
+     "outfit": true,
+     "id": "mya6npl42gugst",
+     "neg": "",
+     "note": "",
+     "omit": ""
+    },
+    {
+     "size": "832 × 1216",
+     "name": "Probuzení",
+     "pos": "sitting up in bed, stretching, wearing long pajamas, blanket over the legs, morning light",
+     "outfit": true,
+     "id": "mya6npl42h6zr6",
+     "neg": "",
+     "note": "",
+     "omit": ""
+    },
+    {
+     "size": "832 × 1216",
+     "name": "Spánek",
+     "pos": "sleeping in bed, covered with a blanket up to the shoulders, wearing a long nightgown, moonlight",
+     "outfit": true,
+     "id": "mya6npl42ij3kc",
+     "neg": "",
+     "note": "",
+     "omit": ""
+    }
+   ],
+   "fav": false
+  },
+  "rest": {
+   "variants": [
+    {
+     "size": "832 × 1216",
+     "name": "Základní",
+     "pos": "resting in an armchair by a fireplace, cup of tea, relaxed expression, casual clothes",
+     "outfit": true,
+     "id": "mya6npl42jkyle",
+     "neg": "",
+     "note": "",
+     "omit": ""
+    },
+    {
+     "size": "832 × 1216",
+     "name": "Na zahradě",
+     "pos": "resting on a garden bench, eyes closed, wearing casual clothes, trees, dappled sunlight",
+     "outfit": true,
+     "id": "mya6npl42kmoxm",
+     "neg": "",
+     "note": "",
+     "omit": ""
+    },
+    {
+     "size": "832 × 1216",
+     "name": "Houpací síť",
+     "pos": "lying in a hammock, holding a book, wearing casual clothes, summer afternoon",
+     "outfit": true,
+     "id": "mya6npl42lokuy",
+     "neg": "",
+     "note": "",
+     "omit": ""
+    }
+   ],
+   "fav": false
+  },
+  "bath": {
+   "variants": [
+    {
+     "size": "832 × 1216",
+     "name": "Základní",
+     "pos": "drying her hair with a towel, wearing a thick bathrobe, wooden bathtub in the background, steam",
+     "outfit": true,
+     "id": "mya6npl42myz4y",
+     "neg": "",
+     "note": "",
+     "omit": ""
+    },
+    {
+     "size": "832 × 1216",
+     "name": "Mytí obličeje",
+     "pos": "washing her face at a stone basin, wearing a long bathrobe, mirror, morning light",
+     "outfit": true,
+     "id": "mya6npl42nux9d",
+     "neg": "",
+     "note": "",
+     "omit": ""
+    },
+    {
+     "size": "832 × 1216",
+     "name": "Česání po koupeli",
+     "pos": "combing wet hair in front of a mirror, wearing a thick bathrobe, bathroom, steam",
+     "outfit": true,
+     "id": "mya6npl42ofm7l",
+     "neg": "",
+     "note": "",
+     "omit": ""
+    }
+   ],
+   "fav": false
+  },
+  "swim": {
+   "variants": [
+    {
+     "size": "832 × 1216",
+     "name": "Základní",
+     "pos": "standing on a lake shore, wearing a one-piece swimsuit, towel over the shoulder, sunny day",
+     "outfit": true,
+     "id": "mya6npl42pr2di",
+     "neg": "",
+     "note": "",
+     "omit": ""
+    },
+    {
+     "size": "832 × 1216",
+     "name": "Na molu",
+     "pos": "sitting on a wooden pier, feet in the water, wearing a one-piece swimsuit and a sun hat, lake",
+     "outfit": true,
+     "id": "mya6npl42qqy26",
+     "neg": "",
+     "note": "",
+     "omit": ""
+    },
+    {
+     "size": "832 × 1216",
+     "name": "Plave",
+     "pos": "swimming in a clear lake, head and shoulders above the water, wearing a one-piece swimsuit, sunny day",
+     "outfit": true,
+     "id": "mya6npl42rjjik",
+     "neg": "",
+     "note": "",
+     "omit": ""
+    }
+   ],
+   "fav": false
+  },
+  "shop": {
+   "variants": [
+    {
+     "size": "832 × 1216",
+     "name": "Základní",
+     "pos": "choosing goods at a market stall, basket on the arm, sunny street",
+     "id": "mya6npl52s7r0b",
+     "neg": "",
+     "note": "",
+     "omit": "",
+     "outfit": false
+    },
+    {
+     "size": "832 × 1216",
+     "name": "Výloha",
+     "pos": "looking into a shop window, carrying paper bags, old town street",
+     "id": "mya6npl52tt7fz",
+     "neg": "",
+     "note": "",
+     "omit": "",
+     "outfit": false
+    },
+    {
+     "size": "832 × 1216",
+     "name": "Látky",
+     "pos": "feeling a roll of fabric in a tailor shop, thoughtful expression, colorful shelves",
+     "id": "mya6npl52unjdz",
+     "neg": "",
+     "note": "",
+     "omit": "",
+     "outfit": false
+    }
+   ],
+   "fav": false
+  },
+  "sport": {
+   "variants": [
+    {
+     "size": "832 × 1216",
+     "name": "Základní",
+     "pos": "training with a wooden practice dummy in a courtyard, wearing a linen tunic and trousers, morning light",
+     "outfit": true,
+     "id": "mya6npl52vk4dj",
+     "neg": "",
+     "note": "",
+     "omit": ""
+    },
+    {
+     "size": "832 × 1216",
+     "name": "Běh",
+     "pos": "running on a forest path, wearing a linen tunic and trousers, morning mist",
+     "outfit": true,
+     "id": "mya6npl52wtn6x",
+     "neg": "",
+     "note": "",
+     "omit": ""
+    },
+    {
+     "size": "832 × 1216",
+     "name": "Protahování",
+     "pos": "stretching her arms in a courtyard, wearing a loose shirt and long trousers, sunrise",
+     "outfit": true,
+     "id": "mya6npl52x1nhl",
+     "neg": "",
+     "note": "",
+     "omit": ""
+    }
+   ],
+   "fav": false
+  },
+  "study": {
+   "variants": [
+    {
+     "size": "832 × 1216",
+     "name": "Základní",
+     "pos": "reading a thick book at a library desk, candles, stacks of books",
+     "id": "mya6npl52yitph",
+     "neg": "",
+     "note": "",
+     "omit": "",
+     "outfit": false
+    },
+    {
+     "size": "832 × 1216",
+     "name": "Psaní",
+     "pos": "writing with a quill at a desk, open books, inkwell, candlelight",
+     "id": "mya6npl52z1eru",
+     "neg": "",
+     "note": "",
+     "omit": "",
+     "outfit": false
+    },
+    {
+     "size": "832 × 1216",
+     "name": "U police",
+     "pos": "standing on a library ladder, taking a book from a shelf, dust in the sunlight",
+     "id": "mya6npl530fsfx",
+     "neg": "",
+     "note": "",
+     "omit": "",
+     "outfit": false
+    }
+   ],
+   "fav": false
+  },
+  "dinner": {
+   "variants": [
+    {
+     "size": "832 × 1216",
+     "name": "Základní",
+     "pos": "sitting at a richly set table, holding a goblet, warm candlelight",
+     "id": "mya6npl531xbjt",
+     "neg": "",
+     "note": "",
+     "omit": "",
+     "outfit": false
+    },
+    {
+     "size": "832 × 1216",
+     "name": "Přípitek",
+     "pos": "sitting at a dinner table, raising a goblet, smiling at viewer, roasted food, candlelight",
+     "id": "mya6npl53292sv",
+     "neg": "",
+     "note": "",
+     "omit": "",
+     "outfit": false
+    },
+    {
+     "size": "832 × 1216",
+     "name": "Terasa",
+     "pos": "eating dinner on a terrace, evening city in the background, lanterns",
+     "id": "mya6npl53374bn",
+     "neg": "",
+     "note": "",
+     "omit": "",
+     "outfit": false
+    }
+   ],
+   "fav": false
+  },
+  "drinks": {
+   "variants": [
+    {
+     "size": "832 × 1216",
+     "name": "Základní",
+     "pos": "raising a glass of wine at a tavern table, smiling, warm light",
+     "id": "mya6npl534nc6y",
+     "neg": "",
+     "note": "",
+     "omit": "",
+     "outfit": false
+    },
+    {
+     "size": "832 × 1216",
+     "name": "U baru",
+     "pos": "leaning on a tavern bar, holding a mug, friendly smile, bottles in the background",
+     "id": "mya6npl535556r",
+     "neg": "",
+     "note": "",
+     "omit": "",
+     "outfit": false
+    },
+    {
+     "size": "832 × 1216",
+     "name": "U krbu",
+     "pos": "sitting by a fireplace, holding a glass of wine, relaxed expression, warm light",
+     "id": "mya6npl5364rx1",
+     "neg": "",
+     "note": "",
+     "omit": "",
+     "outfit": false
+    }
+   ],
+   "fav": false
+  },
+  "pray": {
+   "variants": [
+    {
+     "size": "832 × 1216",
+     "name": "Základní",
+     "pos": "kneeling in a temple, hands folded, eyes lowered, light from a high window",
+     "id": "mya6npl537fwvk",
+     "neg": "",
+     "note": "",
+     "omit": "",
+     "outfit": false
+    },
+    {
+     "size": "832 × 1216",
+     "name": "Zapalování svíčky",
+     "pos": "lighting a candle in a temple, calm expression, dim light, stone columns",
+     "id": "mya6npl538hqk6",
+     "neg": "",
+     "note": "",
+     "omit": "",
+     "outfit": false
+    },
+    {
+     "size": "832 × 1216",
+     "name": "Venkovní kaplička",
+     "pos": "standing before a small roadside shrine, hands folded, flowers, morning light",
+     "id": "mya6npl539z6bv",
+     "neg": "",
+     "note": "",
+     "omit": "",
+     "outfit": false
+    }
+   ],
+   "fav": false
+  },
+  "jail": {
+   "variants": [
+    {
+     "size": "832 × 1216",
+     "name": "Základní",
+     "pos": "sitting on a bench in a stone dungeon cell, iron bars, wearing a plain linen dress, dim torchlight",
+     "outfit": true,
+     "id": "mya6npl53a8na5",
+     "neg": "",
+     "note": "",
+     "omit": ""
+    },
+    {
+     "size": "832 × 1216",
+     "name": "U mříží",
+     "pos": "standing behind iron bars, hands on the bars, wearing a plain linen dress, dark stone cell",
+     "outfit": true,
+     "id": "mya6npl53bf6nf",
+     "neg": "",
+     "note": "",
+     "omit": ""
+    },
+    {
+     "size": "832 × 1216",
+     "name": "Malé okno",
+     "pos": "sitting on a straw bed in a dungeon cell, looking up at a small barred window, wearing a plain linen dress, light beam",
+     "outfit": true,
+     "id": "mya6npl53ceqvh",
+     "neg": "",
+     "note": "",
+     "omit": ""
+    }
+   ],
+   "fav": false
+  },
+  "torture": {
+   "variants": [
+    {
+     "size": "832 × 1216",
+     "name": "Základní",
+     "id": "mya6npl53dpo5q",
+     "pos": "",
+     "neg": "",
+     "note": "",
+     "omit": "",
+     "outfit": false
+    }
+   ],
+   "fav": false
+  },
+  "presented": {
+   "variants": [
+    {
+     "size": "832 × 1216",
+     "name": "Základní",
+     "id": "mya6npl53ea3wj",
+     "pos": "",
+     "neg": "",
+     "note": "",
+     "omit": "",
+     "outfit": false
+    }
+   ],
+   "fav": false
+  },
+  "sub": {
+   "variants": [
+    {
+     "size": "832 × 1216",
+     "name": "Základní",
+     "id": "mya6npl53fybpz",
+     "pos": "",
+     "neg": "",
+     "note": "",
+     "omit": "",
+     "outfit": false
+    }
+   ],
+   "fav": false
+  },
+  "dom": {
+   "variants": [
+    {
+     "size": "832 × 1216",
+     "name": "Základní",
+     "id": "mya6npl53gj6lv",
+     "pos": "",
+     "neg": "",
+     "note": "",
+     "omit": "",
+     "outfit": false
+    }
+   ],
+   "fav": false
+  },
+  "brand": {
+   "variants": [
+    {
+     "size": "832 × 1216",
+     "name": "Základní",
+     "id": "mya6npl53hmpr6",
+     "pos": "",
+     "neg": "",
+     "note": "",
+     "omit": "",
+     "outfit": false
+    }
+   ],
+   "fav": false
+  },
+  "hand": {
+   "variants": [
+    {
+     "size": "832 × 1216",
+     "name": "Základní",
+     "id": "mya6npl53ilms6",
+     "pos": "",
+     "neg": "",
+     "note": "",
+     "omit": "",
+     "outfit": false
+    }
+   ],
+   "fav": false
+  },
+  "finger": {
+   "variants": [
+    {
+     "size": "832 × 1216",
+     "name": "Základní",
+     "id": "mya6npl53jb2yb",
+     "pos": "",
+     "neg": "",
+     "note": "",
+     "omit": "",
+     "outfit": false
+    }
+   ],
+   "fav": false
+  },
+  "lick": {
+   "variants": [
+    {
+     "size": "832 × 1216",
+     "name": "Základní",
+     "id": "mya6npl53kefq5",
+     "pos": "",
+     "neg": "",
+     "note": "",
+     "omit": "",
+     "outfit": false
+    }
+   ],
+   "fav": false
+  },
+  "titty": {
+   "variants": [
+    {
+     "size": "832 × 1216",
+     "name": "Základní",
+     "id": "mya6npl53lysvj",
+     "pos": "",
+     "neg": "",
+     "note": "",
+     "omit": "",
+     "outfit": false
+    }
+   ],
+   "fav": false
+  },
+  "foot": {
+   "variants": [
+    {
+     "size": "832 × 1216",
+     "name": "Základní",
+     "id": "mya6npl53mzzz7",
+     "pos": "",
+     "neg": "",
+     "note": "",
+     "omit": "",
+     "outfit": false
+    }
+   ],
+   "fav": false
+  },
+  "anal": {
+   "variants": [
+    {
+     "size": "832 × 1216",
+     "name": "Základní",
+     "id": "mya6npl53nzh5a",
+     "pos": "",
+     "neg": "",
+     "note": "",
+     "omit": "",
+     "outfit": false
+    }
+   ],
+   "fav": false
+  },
+  "bdsm": {
+   "variants": [
+    {
+     "size": "832 × 1216",
+     "name": "Základní",
+     "id": "mya6npl53ot1qj",
+     "pos": "",
+     "neg": "",
+     "note": "",
+     "omit": "",
+     "outfit": false
+    }
+   ],
+   "fav": false
+  },
+  "deepthroat": {
+   "variants": [
+    {
+     "size": "832 × 1216",
+     "name": "Základní",
+     "id": "mya6npl53ptp4o",
+     "pos": "",
+     "neg": "",
+     "note": "",
+     "omit": "",
+     "outfit": false
+    }
+   ],
+   "fav": false
+  },
+  "dildo": {
+   "variants": [
+    {
+     "size": "832 × 1216",
+     "name": "Základní",
+     "id": "mya6npl53qh91s",
+     "pos": "",
+     "neg": "",
+     "note": "",
+     "omit": "",
+     "outfit": false
+    }
+   ],
+   "fav": false
+  },
+  "strapon": {
+   "variants": [
+    {
+     "size": "832 × 1216",
+     "name": "Základní",
+     "id": "mya6npl53rw5gv",
+     "pos": "",
+     "neg": "",
+     "note": "",
+     "omit": "",
+     "outfit": false
+    }
+   ],
+   "fav": false
+  },
+  "fisting": {
+   "variants": [
+    {
+     "size": "832 × 1216",
+     "name": "Základní",
+     "id": "mya6npl53sbm8c",
+     "pos": "",
+     "neg": "",
+     "note": "",
+     "omit": "",
+     "outfit": false
+    }
+   ],
+   "fav": false
+  },
+  "suckballs": {
+   "variants": [
+    {
+     "size": "832 × 1216",
+     "name": "Základní",
+     "id": "mya6npl53tbauj",
+     "pos": "",
+     "neg": "",
+     "note": "",
+     "omit": "",
+     "outfit": false
+    }
+   ],
+   "fav": false
+  },
+  "sixtynine": {
+   "variants": [
+    {
+     "size": "832 × 1216",
+     "name": "Základní",
+     "id": "mya6npl53u45av",
+     "pos": "",
+     "neg": "",
+     "note": "",
+     "omit": "",
+     "outfit": false
+    }
+   ],
+   "fav": false
+  },
+  "cumshot": {
+   "variants": [
+    {
+     "size": "832 × 1216",
+     "name": "Základní",
+     "id": "mya6npl53v812i",
+     "pos": "",
+     "neg": "",
+     "note": "",
+     "omit": "",
+     "outfit": false
+    }
+   ],
+   "fav": false
+  },
+  "creampie": {
+   "variants": [
+    {
+     "size": "832 × 1216",
+     "name": "Základní",
+     "id": "mya6npl53wgsfp",
+     "pos": "",
+     "neg": "",
+     "note": "",
+     "omit": "",
+     "outfit": false
+    }
+   ],
+   "fav": false
+  },
+  "doggy": {
+   "variants": [
+    {
+     "size": "832 × 1216",
+     "name": "Základní",
+     "id": "mya6npl53xw5qh",
+     "pos": "",
+     "neg": "",
+     "note": "",
+     "omit": "",
+     "outfit": false
+    }
+   ],
+   "fav": false
+  },
+  "missionary": {
+   "variants": [
+    {
+     "size": "832 × 1216",
+     "name": "Základní",
+     "id": "mya6npl53yv1ez",
+     "pos": "",
+     "neg": "",
+     "note": "",
+     "omit": "",
+     "outfit": false
+    }
+   ],
+   "fav": false
+  },
+  "cowgirl": {
+   "variants": [
+    {
+     "size": "832 × 1216",
+     "name": "Základní",
+     "id": "mya6npl53zfne0",
+     "pos": "",
+     "neg": "",
+     "note": "",
+     "omit": "",
+     "outfit": false
+    }
+   ],
+   "fav": false
+  },
+  "revcowgirl": {
+   "variants": [
+    {
+     "size": "832 × 1216",
+     "name": "Základní",
+     "id": "mya6npl540bfjk",
+     "pos": "",
+     "neg": "",
+     "note": "",
+     "omit": "",
+     "outfit": false
+    }
+   ],
+   "fav": false
+  },
+  "scissor": {
+   "variants": [
+    {
+     "size": "832 × 1216",
+     "name": "Základní",
+     "id": "mya6npl541gcqq",
+     "pos": "",
+     "neg": "",
+     "note": "",
+     "omit": "",
+     "outfit": false
+    }
+   ],
+   "fav": false
+  },
+  "kiss": {
+   "variants": [
+    {
+     "size": "832 × 1216",
+     "name": "Základní",
+     "id": "mya6npl542sgpm",
+     "pos": "",
+     "neg": "",
+     "note": "",
+     "omit": "",
+     "outfit": false
+    }
+   ],
+   "fav": false
+  },
+  "fondle": {
+   "variants": [
+    {
+     "size": "832 × 1216",
+     "name": "Základní",
+     "id": "mya6npl543yc78",
+     "pos": "",
+     "neg": "",
+     "note": "",
+     "omit": "",
+     "outfit": false
+    }
+   ],
+   "fav": false
+  },
+  "spanking": {
+   "variants": [
+    {
+     "size": "832 × 1216",
+     "name": "Základní",
+     "id": "mya6npl544wff9",
+     "pos": "",
+     "neg": "",
+     "note": "",
+     "omit": "",
+     "outfit": false
+    }
+   ],
+   "fav": false
+  },
+  "chastity": {
+   "variants": [
+    {
+     "size": "832 × 1216",
+     "name": "Základní",
+     "id": "mya6npl545o7il",
+     "pos": "",
+     "neg": "",
+     "note": "",
+     "omit": "",
+     "outfit": false
+    }
+   ],
+   "fav": false
+  },
+  "milk": {
+   "variants": [
+    {
+     "size": "832 × 1216",
+     "name": "Základní",
+     "id": "mya6npl546rdyu",
+     "pos": "",
+     "neg": "",
+     "note": "",
+     "omit": "",
+     "outfit": false
+    }
+   ],
+   "fav": false
+  },
+  "beast": {
+   "variants": [
+    {
+     "size": "832 × 1216",
+     "name": "Základní",
+     "id": "mya6npl547tvg7",
+     "pos": "",
+     "neg": "",
+     "note": "",
+     "omit": "",
+     "outfit": false
+    }
+   ],
+   "fav": false
+  },
+  "tentacle": {
+   "variants": [
+    {
+     "size": "832 × 1216",
+     "name": "Základní",
+     "id": "mya6npl5489klt",
+     "pos": "",
+     "neg": "",
+     "note": "",
+     "omit": "",
+     "outfit": false
+    }
+   ],
+   "fav": false
+  },
+  "rape": {
+   "variants": [
+    {
+     "size": "832 × 1216",
+     "name": "Základní",
+     "id": "mya6npl549krtg",
+     "pos": "",
+     "neg": "",
+     "note": "",
+     "omit": "",
+     "outfit": false
+    }
+   ],
+   "fav": false
+  },
+  "rapebeast": {
+   "variants": [
+    {
+     "size": "832 × 1216",
+     "name": "Základní",
+     "id": "mya6npl54a8zt2",
+     "pos": "",
+     "neg": "",
+     "note": "",
+     "omit": "",
+     "outfit": false
+    }
+   ],
+   "fav": false
+  },
+  "studiocrew": {
+   "variants": [
+    {
+     "size": "832 × 1216",
+     "name": "Základní",
+     "pos": "standing on a film set, holding a clipboard, stage lights",
+     "id": "mya6npl54b8zpe",
+     "neg": "",
+     "note": "",
+     "omit": "",
+     "outfit": false
+    },
+    {
+     "size": "832 × 1216",
+     "name": "Přestávka",
+     "pos": "sitting on an equipment crate, holding a cup of coffee, film set in the background",
+     "id": "mya6npl54czg39",
+     "neg": "",
+     "note": "",
+     "omit": "",
+     "outfit": false
+    },
+    {
+     "size": "832 × 1216",
+     "name": "Klapka",
+     "pos": "holding a film clapperboard, smiling, film set, stage lights",
+     "id": "mya6npl54da54n",
+     "neg": "",
+     "note": "",
+     "omit": "",
+     "outfit": false
+    }
+   ],
+   "fav": false
+  },
+  "stagehand": {
+   "variants": [
+    {
+     "size": "832 × 1216",
+     "name": "Základní",
+     "pos": "moving props on a film set, wearing work clothes and gloves, wooden scenery",
+     "outfit": true,
+     "id": "mya6npl54exmu6",
+     "neg": "",
+     "note": "",
+     "omit": ""
+    },
+    {
+     "size": "832 × 1216",
+     "name": "Malování kulis",
+     "pos": "painting a wooden stage backdrop, wearing work overalls, paint buckets",
+     "outfit": true,
+     "id": "mya6npl54fw0zh",
+     "neg": "",
+     "note": "",
+     "omit": ""
+    },
+    {
+     "size": "832 × 1216",
+     "name": "Reflektory",
+     "pos": "adjusting a stage light on a ladder, wearing work clothes and gloves, dark studio",
+     "outfit": true,
+     "id": "mya6npl54g1iq0",
+     "neg": "",
+     "note": "",
+     "omit": ""
+    }
+   ],
+   "fav": false
+  },
+  "director": {
+   "variants": [
+    {
+     "size": "832 × 1216",
+     "name": "Základní",
+     "pos": "sitting in a director chair, pointing forward, film set, stage lights",
+     "id": "mya6npl54hve29",
+     "neg": "",
+     "note": "",
+     "omit": "",
+     "outfit": false
+    },
+    {
+     "size": "832 × 1216",
+     "name": "S megafonem",
+     "pos": "standing and shouting through a megaphone, film set, stage lights",
+     "id": "mya6npl54iicop",
+     "neg": "",
+     "note": "",
+     "omit": "",
+     "outfit": false
+    },
+    {
+     "size": "832 × 1216",
+     "name": "Scénář",
+     "pos": "reading a script, thoughtful expression, sitting in a director chair, film set",
+     "id": "mya6npl54j61z5",
+     "neg": "",
+     "note": "",
+     "omit": "",
+     "outfit": false
+    }
+   ],
+   "fav": false
+  },
+  "cameramage": {
+   "variants": [
+    {
+     "size": "832 × 1216",
+     "name": "Základní",
+     "pos": "operating a large magical camera with a glowing crystal lens, film set",
+     "id": "mya6npl54kxrnc",
+     "neg": "",
+     "note": "",
+     "omit": "",
+     "outfit": false
+    },
+    {
+     "size": "832 × 1216",
+     "name": "Detail kamery",
+     "pos": "looking through a brass magical camera, close-up, glowing crystal lens, dark background",
+     "id": "mya6npl54ljm64",
+     "neg": "",
+     "note": "",
+     "omit": "",
+     "outfit": false
+    },
+    {
+     "size": "832 × 1216",
+     "name": "Venkovní záběr",
+     "pos": "filming outdoors with a magical camera on a tripod, meadow, daylight",
+     "id": "mya6npl54mo01a",
+     "neg": "",
+     "note": "",
+     "omit": "",
+     "outfit": false
+    }
+   ],
+   "fav": false
+  },
+  "crystalpurifier": {
+   "variants": [
+    {
+     "size": "832 × 1216",
+     "name": "Základní",
+     "pos": "examining a glowing crystal at a desk, magical film editing room, dark room",
+     "id": "mya6npl54ngk6w",
+     "neg": "",
+     "note": "",
+     "omit": "",
+     "outfit": false
+    },
+    {
+     "size": "832 × 1216",
+     "name": "Třídění krystalů",
+     "pos": "sorting glowing crystals on shelves, magical archive, blue light",
+     "id": "mya6npl54oi7i5",
+     "neg": "",
+     "note": "",
+     "omit": "",
+     "outfit": false
+    },
+    {
+     "size": "832 × 1216",
+     "name": "Lupa",
+     "pos": "looking at a crystal through a magnifying glass, concentrated expression, desk lamp",
+     "id": "mya6npl54ptt91",
+     "neg": "",
+     "note": "",
+     "omit": "",
+     "outfit": false
+    }
+   ],
+   "fav": false
+  },
+  "puppygirl": {
+   "variants": [
+    {
+     "size": "832 × 1216",
+     "name": "Základní",
+     "id": "mya6npl54qhb2h",
+     "pos": "",
+     "neg": "",
+     "note": "",
+     "omit": "",
+     "outfit": false
+    }
+   ],
+   "fav": false
+  },
+  "ponygirl": {
+   "variants": [
+    {
+     "size": "832 × 1216",
+     "name": "Základní",
+     "id": "mya6npl54re5nn",
+     "pos": "",
+     "neg": "",
+     "note": "",
+     "omit": "",
+     "outfit": false
+    }
+   ],
+   "fav": false
+  },
+  "catgirl": {
+   "variants": [
+    {
+     "size": "832 × 1216",
+     "name": "Základní",
+     "id": "mya6npl54sxlvm",
+     "pos": "",
+     "neg": "",
+     "note": "",
+     "omit": "",
+     "outfit": false
+    }
+   ],
+   "fav": false
+  },
+  "birthhuman": {
+   "variants": [
+    {
+     "size": "832 × 1216",
+     "name": "Základní",
+     "id": "mya6npl54tczvj",
+     "pos": "",
+     "neg": "",
+     "note": "",
+     "omit": "",
+     "outfit": false
+    }
+   ],
+   "fav": false
+  },
+  "birthbeast": {
+   "variants": [
+    {
+     "size": "832 × 1216",
+     "name": "Základní",
+     "id": "mya6npl54ucmx7",
+     "pos": "",
+     "neg": "",
+     "note": "",
+     "omit": "",
+     "outfit": false
+    }
+   ],
+   "fav": false
+  }
+ },
+ "ui": {
+  "sel": {},
+  "closed": {
+   "Další sexuální obrázky": true
+  },
+  "number": {},
+  "file": {},
+  "target": "comfy",
+  "girl": "mya6nppw4vw741",
+  "type": "combat"
+ }
+}

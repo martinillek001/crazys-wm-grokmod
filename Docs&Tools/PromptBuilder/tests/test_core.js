@@ -79,7 +79,7 @@ test('first data, saving and reading, unknown fields and broken files', () => {
     eq(C.readSaved(JSON.stringify(d), GROUPS).data, d);
     eq(d.types.combat.variants.length, 3); eq(d.types.nude.variants.map(v => v.pos), ['']);
     for (const bad of ['', '{', 'null', '[]', '{}', '{"format":1}']) eq(C.readSaved(bad, GROUPS), {error: 'broken'}, bad);
-    eq(C.readSaved('{"format":2,"types":{}}', GROUPS), {error: 'newer'});
+    eq(C.readSaved('{"format":3,"types":{}}', GROUPS), {error: 'newer'});
     const odd = C.readSaved('{"format":1,"types":{"combat":7},"girls":[3,{"name":5,"parts":"x"}],"order":["end","nonsense"],"ui":{"target":"toString"}}', GROUPS).data;
     eq([odd.girls.length, odd.girls[0].name, odd.ui.target], [1, '5', 'comfy']); eq([...odd.order].sort(), [...C.DEFAULT_ORDER].sort());
     d.girls = []; d.types.combat.variants.length = 1;
@@ -88,7 +88,7 @@ test('first data, saving and reading, unknown fields and broken files', () => {
 });
 test('export and import', () => {
     const a = C.firstData(GROUPS), b = C.firstData(GROUPS);
-    eq(C.planImport(JSON.stringify(C.exportData(a, 'all')), b), {girls: [], own: [], variants: [], common: [], unknown: 0});
+    eq(C.planImport(JSON.stringify(C.exportData(a, 'all')), b), {girls: [], own: [], variants: [], common: [], negative: [], unknown: 0});
     a.girls[0].parts[0].pos = 'woman in her 40s';
     a.types.combat.variants[0].pos = 'boxing';
     a.own.push({id: 'own-1', cs: 'Můj', file: 'profile'}); a.types['own-1'] = {variants: [{id: 'q', name: 'V', pos: 'x', neg: ''}]};
@@ -101,4 +101,43 @@ test('export and import', () => {
     eq(b.types.combat.variants.map(v => v.name), ['Základní', 'Obrana se štítem', 'Výpad kopím', 'Základní (2)']);
     C.applyImport(b, C.planImport(JSON.stringify(C.exportData(a, 'all')), b)); eq(b.types['own-1'].variants[0].pos, 'x');
     assert(C.planImport('{}', b).error && C.planImport('x', b).error);
+});
+test('a file for each girl, and the first version of the data', () => {
+    // as the first version saved it: girls and negative prompts inside
+    const old = {format: 1, common: [{id: 'c1', name: 'A', start: 's', end: 'e', neg: 'bad'}, {id: 'c2', name: 'B', start: '', end: '', neg: 'worse'}], girls: [{id: 'g2', name: 'Jana', parts: []}, {id: 'g1', name: 'Eva', parts: [{id: 'p', name: 'Vlasy', kind: 'Vlasy', pos: 'red', neg: '', on: true}]}], types: {}, ui: {common: 'c2', girl: 'g1'}};
+    const first = C.assemble([{name: 'prompty.json', text: JSON.stringify(old), version: 'v'}], GROUPS);
+    eq(first.data.girls.map(g => g.name), ['Jana', 'Eva']); eq(first.disk.girls.size, 0);
+    eq(first.data.negative.map(n => [n.name, n.neg]), [['A', 'bad'], ['B', 'worse']]);
+    eq(first.data.negative.find(n => n.id === first.data.ui.negative).neg, 'worse', 'the choice stays');
+    assert(!('neg' in first.data.common[0]));
+    const files = [{name: 'prompty.json', text: C.mainText(first.data), version: 'v'}, ...first.data.girls.map(g => ({name: 'divky/' + g.name + '.json', text: C.girlText(g), version: g.id}))];
+    assert(!('girls' in JSON.parse(files[0].text)));
+    const second = C.assemble(files, GROUPS);
+    eq(second.data, first.data); eq(second.disk.girls.get('g1'), {file: 'Eva.json', text: files[2].text, version: 'g1', name: 'Eva'});
+    // half way through the change the girls are in both places
+    eq(C.assemble([files[2], {name: 'prompty.json', text: JSON.stringify(old), version: 'v'}], GROUPS).data.girls.map(g => g.name), ['Jana', 'Eva']);
+    // a copied file is another girl, a broken one is only named, without prompty.json the girls are still there
+    const odd = C.assemble([...files, {...files[2], name: 'divky/Eva kopie.json'}, {name: 'divky/x.json', text: '{', version: ''}], GROUPS);
+    eq([odd.data.girls.length, new Set(odd.data.girls.map(g => g.id)).size, odd.broken], [3, 3, ['x.json']]);
+    eq(C.assemble(files.slice(1), GROUPS).data.girls.length, 2);
+    eq(C.assemble([], GROUPS).data, null); eq(C.assemble([{name: 'prompty.json', text: '{'}], GROUPS), {error: 'broken'});
+});
+test('names of the files of girls', () => {
+    for (const [name, want] of [['Růžena Žlutá', 'Růžena Žlutá.json'], ['A/B: "C"?', 'A_B_ _C__.json'], ['con', '_con.json'], ['Eva', 'Eva (2).json'], ['..', 'divka.json'], ['x. ', 'x.json']]) eq(C.girlFile(name, ['eva.json']), want);
+});
+test('changes in two windows', () => {
+    const base = C.firstData(GROUPS), copy = () => JSON.parse(JSON.stringify(base)), a = copy(), b = copy();
+    a.girls[0].name = 'A'; b.types.combat.variants[0].pos = 'b'; b.girls.push(C.emptyGirl('New'));
+    const m = C.merge(base, a, b, true);
+    eq([m.clash, m.data.girls.map(g => g.name), m.data.types.combat.variants[0].pos], [[], ['A', 'New'], 'b']);
+    b.girls[0].name = 'B';
+    eq([C.merge(base, a, b, true).data.girls[0].name, C.merge(base, a, b, false).data.girls[0].name, C.merge(base, a, b, true).clash], ['A', 'B', ['A']]);
+    b.girls.shift(); eq(C.merge(base, copy(), b, true).data.girls.map(g => g.name), ['New'], 'deleted there'); eq(C.merge(base, a, b, true).clash, ['A']);
+});
+test('a girl after another one', () => {
+    const from = C.firstData(GROUPS).girls[0]; from.lora = 'x.safetensors';
+    const made = C.girlFrom(from, 'Nová', [from.parts[3].id], false);
+    eq(made.parts.map(p => [p.name, p.kind]), from.parts.map(p => [p.name, p.kind]));
+    eq(made.parts.filter(p => p.pos).map(p => p.pos), [from.parts[3].pos]); eq(made.lora, '');
+    assert(!made.parts.some(p => from.parts.some(o => o.id === p.id)) && made.id !== from.id);
 });
