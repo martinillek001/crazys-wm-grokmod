@@ -1,8 +1,11 @@
 // The repairs of the girl files: where a random girl of the newer format appears, ranges that are the wrong way around,
 // and traits that exclude each other.
+#include <filesystem>
+#include <fstream>
 #include <map>
 #include <memory>
 #include <string>
+#include <vector>
 #include <tinyxml2.h>
 #include "doctest.h"
 #include "IGame.h"
@@ -204,4 +207,53 @@ TEST_CASE("an old save with traits that exclude each other keeps the one that ha
     CHECK(girl.gain_trait(traits::FRAGILE));
     CHECK(girl.has_active_trait(traits::FRAGILE));
     CHECK(!girl.has_active_trait(traits::TOUGH));
+}
+
+TEST_CASE("the image folder has the name of the girl file") {
+    namespace fs = std::filesystem;
+    FilesGame game;
+    const fs::path top = fs::temp_directory_path() / "wm_image_folder_test";
+    fs::remove_all(top);
+    fs::create_directories(top);
+    const auto write = [&](const std::string& file, const std::vector<std::string>& names) {
+        std::ofstream out(top / file);
+        out << "<Girls>";
+        for (const auto& name : names) out << "<Girl Name=\"" << name << "\" Desc=\"-\" Human=\"Yes\" Age=\"25\" Health=\"100\"/>";
+        out << "</Girls>";
+    };
+    const auto folder_of = [&](const std::string& file, const std::string& name) {
+        g_Game->girl_pool().LoadGirlsXML((top / file).string(), top.string(), [](const std::string& e) { FAIL_CHECK(e); });
+        std::string folder;
+        for (int i = 0; auto* girl = g_Game->girl_pool().GetGirl(i); ++i)
+            if (girl->m_FileName == name) folder = fs::path(girl->GetImageFolder().str()).filename().string();
+        return folder;
+    };
+    // one girl: the file decides, whatever her name is
+    write("EvaJanackova.girlsx", {"Eva Jan\xC3\xA1\xC4\x8Dkov\xC3\xA1"});
+    CHECK(folder_of("EvaJanackova.girlsx", "Eva Jan\xC3\xA1\xC4\x8Dkov\xC3\xA1") == "EvaJanackova");
+    fs::create_directories(top / "Both File");
+    fs::create_directories(top / "Both Name");
+    write("Both File.girlsx", {"Both Name"});
+    CHECK(folder_of("Both File.girlsx", "Both Name") == "Both File");
+    // an older pack, with a folder by the name of the girl only
+    fs::create_directories(top / "Old Name");
+    write("old.pack.girlsx", {"Old Name"});
+    CHECK(folder_of("old.pack.girlsx", "Old Name") == "Old Name");
+    // several girls: each has her own, and one without it takes that of the file
+    fs::create_directories(top / "several");
+    fs::create_directories(top / "Several One");
+    write("several.girlsx", {"Several One", "Several Two"});
+    CHECK(folder_of("several.girlsx", "Several One") == "Several One");
+    CHECK(folder_of("several.girlsx", "Several Two") == "several");
+    write("none.girlsx", {"None One", "None Two"});
+    CHECK(folder_of("none.girlsx", "None Two") == "None Two");
+    // types
+    std::ofstream(top / "My.Type.rgirlsx") << "<Girls Version=\"1\"><Girl Name=\"Other Name\" Desc=\"-\" Human=\"Yes\">"
+        "<Spawn Reason=\"Slave Market\" Weight=\"1000000\"/></Girl></Girls>";
+    load_random((top / "My.Type.rgirlsx").string(), top.string());
+    std::shared_ptr<sGirl> girl;
+    for (int i = 0; i < 20 && !(girl && girl->m_FileName == "Other Name"); ++i) girl = g_Game->CreateRandomGirl(SpawnReason::SLAVE_MARKET);
+    REQUIRE(girl->m_FileName == "Other Name");
+    CHECK(fs::path(girl->GetImageFolder().str()).filename().string() == "My.Type");
+    fs::remove_all(top);
 }

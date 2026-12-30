@@ -1,4 +1,22 @@
 # After Velvet Crown 1.5 alpha
+## Tools: an editor and generator of girl files
+* **`Docs&Tools/GirlEditor/GirlEditor.html`** opens in Chrome or Edge, needs no installation and no internet. It edits everything the game
+  reads from the files of unique girls (`.girlsx`) and of random girls (`.rgirlsx`), makes new ones, copies, moves, deletes and
+  converts them. It is in Czech, with the English names of the game.
+* It shows what the traits do to each number, rolls ten girls of a random type as the game would, and finds mistakes before the game does.
+  The first save of a file leaves a copy of the old one beside it. One click makes the suggested repair and saves it.
+  On Windows, `Editor divek.cmd` beside it opens it with the girls of the game, without picking a folder.
+  A new girl can be unique or a type, empty or generated at random. The editor speaks Czech, English, German, Spanish, French,
+  Russian and Chinese.
+  It finds the girls where `config.xml` says, also in several folders or outside of the game. It remembers the folder of the game, so the next time one click and the permission of the browser are enough.
+* **The generator** makes 1 to 50 girls or types at once, by profession, origin, strength and age. Keep what you like and roll the rest
+  again. The same seed gives the same girls.
+* Everyone it makes or saves is at least 18. An age above 30 gives a warning, and one click lowers it.
+* **The images of a girl are in the folder with the name of her file**, no matter what her name is: `EvaJanackova.girlsx` has them in
+  `EvaJanackova` beside it. Until now the folder needed her exact name, and on Windows one with accents was not found. If a file has
+  several girls or types, each has a folder by her name, as before. If only the folder by the other of the two names exists, the game takes that,
+  so older packs keep their images. Girls who are already in an old game keep the folder they had.
+
 ## Girl files and traits: repairs
 ### Repaired
 * **Random girls of the newer file format** (`<Girls Version="1">`) appear where their file says. The game read the `Spawn` weights and

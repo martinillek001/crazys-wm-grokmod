@@ -22,3 +22,4 @@ add_custom_command(
 
 
 install(FILES "jobs.html" "traits.html" DESTINATION "Docs&Tools")
+install(FILES "GirlEditor/GirlEditor.html" "GirlEditor/GirlEditor.ps1" "GirlEditor/Editor divek.cmd" "GirlEditor/README.md" DESTINATION "Docs&Tools/GirlEditor")

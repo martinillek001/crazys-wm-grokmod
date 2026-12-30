@@ -1,0 +1,215 @@
+// What goes together: professions, origins, traits and sentences of the generator. Written by hand; a test checks that
+// every trait, stat and skill in here exists in the game.
+(function (root) {
+'use strict';
+const G = root.GE.G = {};
+
+G.POWER = [{id: 'beginner', cs: 'Začátečnice'}, {id: 'skilled', cs: 'Zkušená'}, {id: 'exceptional', cs: 'Výjimečná'}];
+
+// stats and skills: 1 = what she lives from, 2 = what helps, -1 = weak. core, extra: traits. text: a sentence for each power.
+G.FOCUS = [
+{id: 'fighter', cs: 'Bojovnice', stats: {Strength: 1, Agility: 1, Constitution: 1, Confidence: 2, Spirit: 2, Refinement: -1, Mana: -1}, skills: {Combat: 1, AnimalHandling: 2, Medicine: 2, Magic: -1},
+ core: ['Tough', 'Strong', 'Brawler', 'Muscular', 'Fearless', 'Gladiatrix', 'Agile'], extra: ['Aggressive', 'Adventurer', 'Cool Scars', 'Iron Will', 'Tall', 'Sharp-Eyed', 'Merciless', 'Fleet of Foot', 'Small Scars'],
+ nouns: ['Swordswoman', 'Shieldmaiden', 'Spearwoman', 'Mercenary', 'Guardswoman', 'Duellist', 'Sellsword', 'Axewoman'], adjs: ['Wandering', 'Iron', 'Border', 'Scarred', 'Harbour', 'Northern', 'Caravan', 'Steppe'],
+ roles: ['guarded caravans', 'served in the watch of a border fort', 'fought for whoever paid on time', 'learned the sword from an old soldier', 'stood on the wall of a besieged town', 'collected bounties'],
+ text: {beginner: ['She knows how to hold a blade, and she is still learning when to use it.', 'Her first real fight is behind her, and she would like the next one to go better.', 'She trains every morning, for she knows how much she has yet to learn.'],
+  skilled: ['She keeps her blade sharp and her guard up.', 'She has won enough fights to stay calm in the next one.', 'She fights without haste and wastes no blow.'],
+  exceptional: ['Few women in Crossgate would face her with a weapon, and fewer would do it twice.', 'Veterans stop their own training to watch hers.', 'She reads a fight as others read a letter.']}},
+{id: 'mage', cs: 'Mágyně', stats: {Mana: 1, Intelligence: 1, Spirit: 2, Confidence: 2, Strength: -1, Constitution: -1}, skills: {Magic: 1, Herbalism: 2, Medicine: 2, Combat: -1},
+ core: ['Strong Magic', 'Psychic', 'Quick Learner', 'Powerful Magic'], extra: ['Nerd', 'Strange Eyes', 'Iron Will', 'Elegant', 'Different Colored Eyes', 'Exotic', 'Teacher', 'Flight', 'Twisted'],
+ nouns: ['Sorceress', 'Enchantress', 'Spellweaver', 'Seeress', 'Rune Reader', 'Conjurer', 'Hedge Witch', 'Star Reader'], adjs: ['Silver', 'Banished', 'Tower', 'Veiled', 'Moonlit', 'Travelling', 'Ember', 'Frost'],
+ roles: ['studied in a tower by the sea', 'copied forbidden scrolls at night', 'read the stars for a duke', 'left her academy after an argument about demons', 'kept the wards of an old temple', 'sold small charms at the market'],
+ text: {beginner: ['Her spells work on most days, and she writes down why they did not on the others.', 'She can light a candle without a match and is proud of it.', 'Her talent is plain to see, and so is her lack of practice.'],
+  skilled: ['Her spells are clean and quick, and she never brags about them.', 'She draws a circle of runes faster than others find their chalk.', 'She treats magic as a craft and does it well.'],
+  exceptional: ['The air hums when she loses her temper.', 'Other mages lower their voices when she comes in.', 'She does with a gesture what others need a ritual for.']}},
+{id: 'healer', cs: 'Léčitelka', stats: {Intelligence: 1, Morality: 1, Sanity: 2, Charisma: 2, Dignity: 2, Strength: -1}, skills: {Medicine: 1, Herbalism: 1, Service: 2, Magic: 2, Combat: -1, Cooking: 2},
+ core: ['Compassionate', 'Doctor', 'Priestess', 'Quick Learner'], extra: ['Optimist', 'Teacher', 'Meek', 'Charming', 'Elegant', 'Country Gal', 'Chaste', 'Cute'],
+ nouns: ['Healer', 'Herbalist', 'Field Surgeon', 'Midwife', 'Temple Sister', 'Apothecary', 'Physician', 'Bone Setter'], adjs: ['Village', 'Wandering', 'Harbour', 'Quiet', 'Hill', 'Temple', 'Riverside', 'Patient'],
+ roles: ['ran the sickroom of a monastery', 'learned about herbs from her grandmother', 'sewed up soldiers behind the front', 'looked after the sick of three villages', 'mixed medicines for an apothecary', 'worked through a plague and never fell ill'],
+ text: {beginner: ['She can clean a wound and calm the one who has it.', 'She knows the common herbs and asks about the others.', 'She still turns pale at the sight of a bad wound, but she stays.'],
+  skilled: ['Her hands are steady and her advice is short.', 'She has a remedy for most things and honest words for the rest.', 'Many people in the harbour walk on legs she has set.'],
+  exceptional: ['People whom the doctors gave up get well under her hands.', 'She has saved more lives than she cares to count.', 'Surgeons twice as famous send her their hardest cases.']}},
+{id: 'artist', cs: 'Umělkyně', stats: {Charisma: 1, Beauty: 2, Confidence: 1, Refinement: 2, Agility: 2, Strength: -1}, skills: {Performance: 1, Strip: 2, Crafting: 2, Service: 2, Combat: -1},
+ core: ['Singer', 'Actress', 'Beautiful Voice', 'Charismatic', 'Flexible'], extra: ['Elegant', 'Idol', 'Charming', 'Cool Person', 'Exotic', 'Optimist', 'Beauty Mark', 'Social Drinker', 'Exhibitionist'],
+ nouns: ['Singer', 'Dancer', 'Actress', 'Minstrel', 'Storyteller', 'Acrobat', 'Harpist', 'Mime'], adjs: ['Travelling', 'Masked', 'Golden', 'Street', 'Festival', 'Tavern', 'Painted', 'Midnight'],
+ roles: ['toured the provinces with a small theatre', 'sang in taverns for her supper', 'danced at the feasts of the southern coast', 'wrote plays that a bishop had banned', 'played the harp for a deaf count', 'walked the rope at country fairs'],
+ text: {beginner: ['Her knees still shake before she goes on stage, but never once she is there.', 'She knows six songs and sings them as if they were sixty.', 'She practises in front of a cracked mirror until the candles burn down.'],
+  skilled: ['She knows how to make a noisy room fall silent.', 'She has bowed on enough stages to know which boards creak.', 'She can make a tired crowd laugh and cry within an hour.'],
+  exceptional: ['People who have seen her on stage talk about it for years.', 'Tickets for her evenings are worth more than some houses.', 'She needs no scenery, only a little light.']}},
+{id: 'courtesan', cs: 'Společnice', stats: {Charisma: 1, Beauty: 1, Libido: 1, Confidence: 2, Refinement: 2, Strength: -1}, skills: {NormalSex: 1, OralSex: 2, Strip: 1, Service: 2, Performance: 2, Handjob: 2, TittySex: 2, Group: 2, Combat: -1},
+ core: ['Sexy Air', 'Charming', 'Good Kisser', 'Open Minded', 'Great Figure'], extra: ['Elegant', 'Exhibitionist', 'Long Legs', 'Natural Pheromones', 'Multi-Orgasmic', 'Social Drinker', 'Beauty Mark', 'Hourglass Figure', 'Bisexual', 'Nymphomaniac'],
+ nouns: ['Courtesan', 'Companion', 'Hostess', 'Temptress', 'Confidante', 'Silk Dancer', 'Night Hostess', 'Muse'], adjs: ['Velvet', 'Silken', 'Scarlet', 'Riverside', 'Candlelight', 'Perfumed', 'Southern', 'Masquerade'],
+ roles: ['kept company to merchants far from home', 'was the best kept secret of a bath house', 'hosted a salon for artists and officers', 'learned her trade in a famous house on the coast', 'travelled with an ambassador for two years', 'ran a card room behind a wine shop'],
+ text: {beginner: ['She is new to the trade and makes up for it with charm.', 'She chose this work with open eyes, and she is still finding out what she is good at.', 'She blushes less than she did last month.'],
+  skilled: ['She listens as well as she flirts, and her guests come back for both.', 'She knows what a guest wants before he has found the words.', 'She sets her own terms and keeps them with a smile.'],
+  exceptional: ['Men have crossed a sea for one evening with her.', 'Her diary could topple two governments, so she keeps it well locked.', 'She could charm the coins out of a miser and have him thank her.']}},
+{id: 'servant', cs: 'Služka', stats: {Obedience: 1, Constitution: 2, Agility: 2, Refinement: 2, Spirit: -1, Fame: 0}, skills: {Service: 1, Cooking: 1, Crafting: 2, Brewing: 2, Combat: -1, Magic: -1},
+ core: ['Maid', 'Waitress', 'Chef', 'Handyman'], extra: ['Meek', 'Optimist', 'Cute', 'Mixologist', 'Quick Learner', 'Shy', 'Country Gal', 'Nervous', 'Compassionate'],
+ nouns: ['Maid', 'Housekeeper', 'Chambermaid', 'Cook', 'Barmaid', 'Lady\'s Maid', 'Waitress', 'Stewardess'], adjs: ['Tidy', 'Manor', 'Tavern', 'Cheerful', 'Palace', 'Quiet', 'Early', 'Country'],
+ roles: ['kept the house of a retired general', 'carried trays in a crowded inn', 'cooked for a whole ship', 'polished the silver of a family that no longer has any', 'looked after the linen of a palace', 'served tea to people who never learned her name'],
+ text: {beginner: ['She breaks a plate now and then, and she pays for each of them.', 'She works hard and asks when she is not sure.', 'She is up before the others, because she still needs longer for everything.'],
+  skilled: ['A room is in order before one notices that she was there.', 'She remembers what every guest drinks.', 'She can run a kitchen, a cellar and two lazy footmen.'],
+  exceptional: ['Great houses have quarrelled over who may employ her.', 'She runs a household of forty as if it were a tea table.', 'There is no stain, no stove and no guest she can not handle.']}},
+{id: 'crafter', cs: 'Řemeslnice', stats: {Intelligence: 2, Constitution: 1, Agility: 1, Strength: 2, Refinement: -1}, skills: {Crafting: 1, Brewing: 2, Service: 2, Herbalism: 2, Performance: -1},
+ core: ['Handyman', 'Quick Learner', 'Sharp-Eyed', 'Mixologist'], extra: ['Strong', 'Tomboy', 'Nerd', 'City Girl', 'Tough', 'Cool Person', 'Small Scars', 'Tattooed', 'Muscular'],
+ nouns: ['Blacksmith', 'Tinkerer', 'Seamstress', 'Carpenter', 'Glassblower', 'Leatherworker', 'Brewer', 'Locksmith'], adjs: ['Sooty', 'Guild', 'Harbour', 'Stubborn', 'Journey', 'Copper', 'Street', 'Clever'],
+ roles: ['was the first woman in her guild', 'mended sails and nets in the harbour', 'built clocks for a man who was always late', 'took over the forge when her father went blind', 'sewed uniforms for both sides of a war', 'brewed beer for a village that never went thirsty'],
+ text: {beginner: ['Her first pieces are crooked, but they hold.', 'She measures twice and still cuts wrong now and then.', 'She owns three good tools and knows the names of thirty.'],
+  skilled: ['What she makes is plain, solid and lasts for years.', 'She can hear what is wrong with a machine.', 'Her work carries her mark, and people look for it.'],
+  exceptional: ['Collectors pay for her early mistakes.', 'She has made things that other masters still can not explain.', 'Guild masters bring her their failures and take home something better.']}},
+{id: 'farmer', cs: 'Farmářka', stats: {Constitution: 1, Strength: 1, Morality: 2, Obedience: 2, Refinement: -1, Mana: -1}, skills: {Farming: 1, AnimalHandling: 1, Herbalism: 2, Cooking: 2, Brewing: 2, Magic: -1, Performance: -1},
+ core: ['Farmer', 'Farmers Daughter', 'Country Gal', 'Strong'], extra: ['Tough', 'Optimist', 'Hunter', 'Large Hips', 'Tomboy', 'Compassionate', 'Chef', 'Plump', 'Fertile'],
+ nouns: ['Farmer', 'Dairymaid', 'Shepherdess', 'Horse Breeder', 'Beekeeper', 'Vintner', 'Orchard Keeper', 'Goat Herder'], adjs: ['Valley', 'Sunburnt', 'Hill', 'Meadow', 'Sturdy', 'Riverside', 'Harvest', 'Upland'],
+ roles: ['ran a farm on her own after the war', 'drove cattle over the northern pass', 'kept bees on a hill above the river', 'grew up between two cows and four brothers', 'sold cheese at every market along the road', 'lost her fields to a flood and kept her humour'],
+ text: {beginner: ['The cows do not always do what she says, but they like her.', 'She knows the work and does not have the strength for all of it yet.', 'She plants too early and learns from it.'],
+  skilled: ['She gets up with the sun and rarely needs to be told what is next.', 'She can tell by the smell of the soil when to sow.', 'Animals calm down when she talks to them.'],
+  exceptional: ['Things grow for her where others see only stones.', 'Breeders ask her opinion before they buy a horse.', 'Her harvest has fed a town through a winter.']}},
+{id: 'thief', cs: 'Zlodějka', stats: {Agility: 1, Intelligence: 2, Confidence: 2, Spirit: 1, Morality: -1, Obedience: -1, Dignity: -1}, skills: {Combat: 2, Crafting: 2, Performance: 1, Service: -1},
+ core: ['Agile', 'Fleet of Foot', 'Sharp-Eyed', 'Flexible', 'Audacity'], extra: ['City Girl', 'Homeless', 'Assassin', 'Merciless', 'Cool Person', 'Small Tattoos', 'Charming', 'Adventurer', 'Tsundere'],
+ nouns: ['Thief', 'Cutpurse', 'Burglar', 'Smuggler', 'Trickster', 'Safecracker', 'Spy', 'Card Sharp'], adjs: ['Rooftop', 'Alley', 'Nimble', 'Night', 'Harbour', 'Grinning', 'Shadow', 'Black Market'],
+ roles: ['lived on the roofs of a big city', 'smuggled spices past three customs houses', 'opened locks for people who had lost the key, and for others', 'cheated at cards until somebody noticed', 'carried messages that nobody was to read', 'robbed a tax collector and gave half of it away'],
+ text: {beginner: ['She is quick, but not yet quick enough to work alone.', 'She has been caught twice and talked her way out once.', 'Her fingers are clever and her plans are not.'],
+  skilled: ['Count your rings after you shake her hand.', 'She always knows where the back door is.', 'She takes only what is worth the risk.'],
+  exceptional: ['The best locks in town have her to thank for being so good.', 'The watch has five descriptions of her, and none of them fits.', 'She once stole a ship, crew and all.']}},
+{id: 'noble', cs: 'Šlechtična', stats: {Refinement: 1, Dignity: 1, Charisma: 1, Intelligence: 2, Beauty: 2, Confidence: 2, Strength: -1, Obedience: -1}, skills: {Performance: 1, Magic: 2, AnimalHandling: 2, Service: -1, Farming: -1, Cooking: -1},
+ core: ['Noble', 'Elegant', 'Princess', 'Charismatic'], extra: ['Former Official', 'Charming', 'Beauty Mark', 'Long Legs', 'Quick Learner', 'Iron Will', 'Tsundere', 'Social Drinker', 'Chaste'],
+ nouns: ['Baroness', 'Countess', 'Lady', 'Heiress', 'Court Lady', 'Duchess', 'Envoy', 'Marquise'], adjs: ['Exiled', 'Proud', 'Penniless', 'Eastern', 'Runaway', 'Marble', 'Widowed', 'Winter'],
+ roles: ['grew up in a castle that belongs to the bank now', 'ran away from an arranged wedding', 'spoke for her family at court', 'signed away her lands to save her brother', 'was sent abroad after a duel over her', 'hunted with falcons before the war took everything'],
+ text: {beginner: ['She has the manners of the court and no idea what bread costs.', 'She was taught how to give orders, and she is learning how to be obeyed.', 'She still turns around when somebody calls for a servant.'],
+  skilled: ['She can end a quarrel with one raised eyebrow.', 'She knows every family that matters, and what each of them hides.', 'She bows exactly as deep as she has to.'],
+  exceptional: ['Even without a crown people make way for her.', 'Ambassadors have learned to fear her politeness.', 'She could rule a small country, and she once nearly did.']}},
+{id: 'balanced', cs: 'Vyvážená', stats: {Constitution: 2, Intelligence: 2, Charisma: 2, Agility: 2, Confidence: 2}, skills: {Service: 2, Cooking: 2, Combat: 2, Crafting: 2, Performance: 2, Medicine: 2},
+ core: ['Quick Learner', 'Adventurer', 'Cool Person', 'Optimist'], extra: ['Charming', 'Agile', 'Tough', 'Cute', 'Long Legs', 'Compassionate', 'City Girl', 'Country Gal', 'Social Drinker', 'Handyman'],
+ nouns: ['Traveller', 'Wanderer', 'Drifter', 'Errand Runner', 'Pathfinder', 'Fortune Seeker', 'Newcomer', 'Peddler'], adjs: ['Restless', 'Easy-Going', 'Coastal', 'Curious', 'Lucky', 'Roadside', 'Autumn', 'Practical'],
+ roles: ['tried a dozen trades and stayed with none', 'travelled with a peddler and kept his books', 'crossed the mountains on foot', 'worked on a river boat', 'left home to see what lies behind the hills', 'took any honest job on the road'],
+ text: {beginner: ['She can do a little of everything and is not sure yet what she likes best.', 'She has not found her calling, so she tries everything once.', 'She learns whatever the day asks of her.'],
+  skilled: ['There is little she can not do reasonably well.', 'She finds her feet anywhere within a week.', 'She is the one people ask when nobody else has time.'],
+  exceptional: ['Whatever she takes up, she soon does better than most.', 'She has more talents than time.', 'She could make a living in six trades and be missed in each.']}},
+];
+
+// trait: the species; nh: the game should also know that she is Not Human
+G.ORIGIN = [
+{id: 'human', cs: 'Člověk', traits: [], who: ['woman'], type: [''], from: ['the harbour quarter', 'a village in the hills', 'the northern lands', 'a market town upriver', 'the islands', 'the plains beyond the river', 'a mining town', 'the old capital', 'the southern vineyards', 'a fishing village']},
+{id: 'elf', cs: 'Elfka', traits: ['Elf'], who: ['elf'], type: ['Elven', 'Wood Elf', 'High Elf'], from: ['the old woodlands', 'a city in the treetops', 'the silver forest', 'a grove no map shows', 'the misty valleys', 'the heart of the great forest']},
+{id: 'demon', cs: 'Démonka', traits: ['Demon'], nh: true, who: ['demoness'], type: ['Demon', 'Abyssal', 'Horned'], from: ['the abyss', 'a rift below the catacombs', 'a burning plain', 'the seventh gate', 'a court of ash and glass', 'the dark side of a mirror']},
+{id: 'catgirl', cs: 'Kočičí dívka', traits: ['Cat Girl'], nh: true, who: ['cat woman'], type: ['Feline', 'Cat-Eared', 'Lynx'], from: ['the warm rooftops of the south', 'a tribe of the savannah', 'a desert oasis', 'the spice islands', 'a clan of hunters', 'the ruins of a sun temple']},
+{id: 'cowgirl', cs: 'Kravská dívka', traits: ['Cow Girl'], nh: true, who: ['horned woman of the herds'], type: ['Horned Herd', 'Bovine', 'Meadowborn'], from: ['the green lowlands', 'a high pasture', 'the great river meadows', 'a valley full of bells', 'the grass sea', 'a quiet plateau']},
+{id: 'angel', cs: 'Andělka', traits: ['Angel'], nh: true, who: ['angel'], type: ['Angelic', 'Winged', 'Celestial'], from: ['a city above the clouds', 'the halls of the dawn', 'a palace of light', 'the seventh heaven', 'a temple in the sky', 'the land of the upper winds']},
+{id: 'vampire', cs: 'Upírka', traits: ['Vampire'], nh: true, who: ['vampire'], type: ['Vampire', 'Nightborn', 'Crimson'], from: ['a castle without mirrors', 'the crypts of the old capital', 'the mountains where the sun is rare', 'the house of a very old family', 'a tomb she got tired of', 'the winter provinces']},
+{id: 'succubus', cs: 'Sukuba', traits: ['Succubus'], nh: true, who: ['succubus'], type: ['Succubus', 'Dreamwalking', 'Infernal'], from: ['the dreams of a rich man', 'a palace in the abyss', 'the red gardens below', 'a sealed vault', 'the court of desire', 'a sealed cellar']},
+{id: 'dryad', cs: 'Dryáda', traits: ['Dryad'], nh: true, who: ['dryad'], type: ['Dryad', 'Barkskinned', 'Leafcrowned'], from: ['an oak older than the town', 'a flooded forest', 'an orchard gone wild', 'the roots of a sacred grove', 'a garden behind a ruin', 'the green heart of the woods']},
+{id: 'reptile', cs: 'Plazí žena', traits: ['Reptilian'], nh: true, who: ['scaled woman'], type: ['Scaled', 'Lizardfolk', 'Dragonblood'], from: ['the hot swamps', 'a city of sun-warmed stone', 'the land of black sand', 'a river delta', 'the canyon lands', 'an island of volcanoes']},
+{id: 'lamia', cs: 'Hadí žena', traits: ['Slitherer'], nh: true, who: ['lamia'], type: ['Lamia', 'Serpentine', 'Coiled'], from: ['a drowned temple', 'the caves under the desert', 'a palace of green marble', 'the warm springs', 'a sunken city', 'the jungle rivers']},
+{id: 'shifter', cs: 'Měňavka', traits: ['Shape Shifter'], nh: true, who: ['shape shifter'], type: ['Shape-Shifting', 'Changeling', 'Many-Faced'], from: ['a place she describes differently each time', 'the borderlands', 'the fog', 'a travelling circus', 'a village that denies she ever lived there', 'the far side of the moonlit hills']},
+{id: 'fallen', cs: 'Padlá bohyně', traits: ['Fallen Goddess'], nh: true, who: ['fallen goddess'], type: ['Fallen', 'Godless', 'Once-Worshipped'], from: ['an empty temple', 'a pantheon that no longer speaks to her', 'a mountain people used to pray to', 'the last altar of a dead city', 'the losing side of heaven', 'a sky she can not reach any more']},
+{id: 'undead', cs: 'Nemrtvá', traits: ['Undead'], nh: true, who: ['undead woman'], type: ['Undead', 'Graveborn', 'Risen'], from: ['a battlefield long overgrown', 'the lower catacombs', 'a grave with her name on it', 'a shipwreck', 'a forgotten crypt', 'the realm of the dead']},
+{id: 'construct', cs: 'Umělá bytost', traits: ['Construct'], nh: true, who: ['construct in the shape of a grown woman'], type: ['Clockwork', 'Porcelain', 'Runeforged'], from: ['the workshop of a dead alchemist', 'a vault under the academy', 'a tower full of gears', 'a kiln that burned for a year', 'a cabinet of strange machines', 'a wizard\'s estate']},
+{id: 'furry', cs: 'Žena se srstí', traits: ['Furry'], nh: true, who: ['woman with soft fur'], type: ['Furred', 'Fox-Tailed', 'Wolfkin'], from: ['the snow forests', 'the den of a great pack', 'the northern tundra', 'a mountain den', 'the birch woods', 'the hunting grounds of the east']},
+{id: 'half', cs: 'Míšenka', traits: ['Half-Breed'], who: ['woman of mixed blood'], type: ['Half-Blood', 'Mixed-Blood', 'Borderland'], from: ['two worlds that both turned her away', 'a border town', 'a house with a secret', 'the wild borderlands', 'a caravan camp', 'a valley where nobody asks']},
+];
+G.HUMAN_SHARE = 60;     // of a hundred girls of a random origin
+
+// what the generator adds to round her off: her nature, her looks and her past
+G.NATURE = ['Optimist', 'Pessimist', 'Shy', 'Nervous', 'Charming', 'Cool Person', 'Tsundere', 'Iron Will', 'Meek', 'Audacity', 'Compassionate', 'Aggressive', 'Tomboy', 'Quick Learner', 'Slow Learner', 'Nerd', 'Cute', 'Elegant', 'Dependent', 'Fearless', 'Clumsy', 'Dojikko', 'Social Drinker', 'Adventurer', 'Merciless'];
+G.LOOKS = ['Great Figure', 'Hourglass Figure', 'Plump', 'Muscular', 'Tall', 'Short', 'Long Legs', 'Big Boobs', 'Busty Boobs', 'Small Boobs', 'Great Arse', 'Tight Butt', 'Large Hips', 'Mature Body', 'Beauty Mark', 'Exotic', 'Strange Eyes', 'Different Colored Eyes', 'Small Scars', 'Cool Scars', 'Tattooed', 'Small Tattoos', 'Pierced Navel', 'Pierced Nose', 'Flexible', 'Sharp-Eyed', 'Middle Aged', 'Sexy Air'];
+G.PAST = ['City Girl', 'Country Gal', 'Homeless', 'Teacher', 'Waitress', 'Maid', 'Former Official', 'Hunter', 'Chef', 'Heroine', 'Priestess', 'Farmers Daughter', 'Has Boy Friend', 'Bisexual', 'Straight', 'Lesbian', 'Virgin', 'Chaste', 'Good Kisser', 'Fertile', 'Sterile', 'MILF'];
+
+G.MIN_AGE = {'Doctor': 26, 'Teacher': 24, 'Former Official': 28, 'MILF': 28, 'Mature Body': 28, 'Middle Aged': 42, 'Old': 62, 'Gladiatrix': 20, 'Porn Star': 21, 'Director': 25, 'Queen': 25};
+G.MAX_AGE = {'Middle Aged': 61, 'Cute': 45, 'Dojikko': 40, 'Virgin': 40, 'Fertile': 42, 'Farmers Daughter': 45, 'Princess': 45};
+
+// groups of traits that do not fit together although the game allows both: each of the left with each of the right
+G.CONTRADICT = [
+[['Shy', 'Nervous', 'Meek'], ['Charismatic', 'Cool Person', 'Audacity', 'Aggressive', 'Fearless', 'Iron Will', 'Idol', 'Exhibitionist', 'Dominatrix', 'Sexy Air', 'Singer', 'Actress', 'Gladiatrix', 'Brawler', 'Assassin', 'Merciless', 'Tsundere', 'Heroine', 'Queen', 'Director', 'Former Official', 'Slut', 'Porn Star', 'Tomboy', 'Manly', 'Nymphomaniac', 'Open Minded']],
+[['Dependent'], ['Iron Will', 'Adventurer', 'Fearless', 'Charismatic', 'Tsundere', 'Dominatrix', 'Assassin', 'Merciless', 'Heroine', 'Gladiatrix', 'Hunter', 'Queen']],
+[['Fragile', 'Delicate'], ['Muscular', 'Strong', 'Tough', 'Brawler', 'Gladiatrix', 'Farmer', 'Giant', 'Heroine', 'Manly', 'Adventurer', 'Hunter', 'Handyman']],
+[['Clumsy', 'Dojikko'], ['Agile', 'Fleet of Foot', 'Flexible', 'Elegant', 'Assassin', 'Brawler', 'Gladiatrix', 'Doctor', 'Waitress', 'Maid', 'Handyman', 'Sharp-Eyed', 'Hunter', 'Mixologist', 'Chef', 'Strong', 'Clipped Tendons']],
+[['Noble', 'Princess', 'Queen'], ['Homeless', 'Farmers Daughter', 'Farmer', 'Country Gal', 'Maid', 'Waitress', 'Handyman', 'Whore', 'Porn Star', 'Slut']],
+[['City Girl'], ['Country Gal', 'Farmer', 'Farmers Daughter', 'Hunter']],
+[['Homeless'], ['Former Official', 'Elegant', 'Teacher', 'Doctor']],
+[['Bimbo', 'Slow Learner', 'Idiot Savant', 'Retarded'], ['Nerd', 'Doctor', 'Teacher', 'Quick Learner', 'Former Official', 'Director', 'Powerful Magic', 'Psychic', 'Assassin', 'Bimbo', 'Slow Learner', 'Idiot Savant', 'Retarded']],
+[['Elegant'], ['Tomboy', 'Manly', 'Brawler', 'Farmer', 'Slut', 'Bimbo', 'Malformed']],
+[['Compassionate'], ['Aggressive', 'Assassin', 'Yandere', 'Twisted']],
+[['Priestess'], ['Slut', 'Whore', 'Porn Star', 'Nymphomaniac', 'Exhibitionist', 'Assassin', 'Demon', 'Succubus', 'Vampire', 'Twisted', 'Undead', 'Open Minded', 'Merciless']],
+[['Chaste', 'Virgin'], ['Slut', 'Whore', 'Porn Star', 'Nymphomaniac', 'Sexy Air', 'Succubus', 'MILF', 'Has Boy Friend', 'Has Girl Friend', 'Deep Throat', 'Open Minded', 'Good Kisser', 'Exhibitionist', 'Multi-Orgasmic', 'Fast Orgasms', 'Slow Orgasms', 'Broodmother', 'Fake Orgasm Expert', 'Dominatrix', 'Masochist', 'Sadistic', 'Bisexual', 'Natural Pheromones']],
+[['Muscular'], ['Plump', 'Fat', 'Hourglass Figure']],
+[['Muggle', 'Weak Magic'], ['Psychic', 'Flight', 'Shape Shifter']],
+[['Sterile'], ['Fertile', 'Broodmother', 'MILF']],
+[['Undead', 'Construct', 'Skeleton', 'Zombie'], ['Fertile', 'Broodmother', 'MILF', 'Farmers Daughter', 'Middle Aged', 'Old', 'Virgin', 'Has Boy Friend', 'Has Girl Friend']],
+[['Angel', 'Fallen Goddess', 'Goddess', 'Demon', 'Succubus', 'Dryad', 'Shape Shifter', 'Vampire'], ['Farmers Daughter', 'Homeless', 'Muggle', 'Middle Aged', 'Old']],
+[['Angel', 'Goddess'], ['Merciless', 'Assassin', 'Twisted', 'Sadistic', 'Slut', 'Whore', 'Demon']],
+[['Furry', 'Reptilian', 'Undead', 'Construct', 'Slitherer', 'Dryad'], ['Exotic', 'Beauty Mark', 'Large Hips']],
+[['Slitherer'], ['Long Legs', 'Fleet of Foot', 'Tight Butt', 'Great Arse', 'Short', 'Large Hips', 'No Legs', 'No Feet', 'One Leg', 'One Foot', 'Missing Toe', 'Missing Toes']],
+[['Short', 'Dwarf'], ['Long Legs', 'Mature Body']],
+[['Optimist'], ['Tsundere', 'Merciless', 'Twisted', 'Yandere']],
+[['Pessimist'], ['Adventurer', 'Cool Person', 'Charming', 'Idol']],
+[['Tsundere'], ['Charming', 'Compassionate', 'Meek']],
+[['Adventurer', 'Assassin', 'Fleet of Foot', 'Agile', 'Gladiatrix', 'Hunter', 'Flexible'], ['Fat', 'No Legs', 'One Leg', 'Blind', 'Clipped Tendons']],
+[['Strong', 'Tough', 'Gladiatrix', 'Brawler', 'Handyman'], ['No Arms', 'No Hands', 'Slow Learner']],
+[['Singer', 'Actress', 'Beautiful Voice', 'Teacher'], ['Mute', 'Deaf', 'No Tongue']],
+[['Small Scars', 'Cool Scars', 'Horrific Scars'], ['Small Scars', 'Cool Scars', 'Horrific Scars']],
+[['Has Boy Friend'], ['Has Girl Friend', 'Homeless']],
+[['Cool Person', 'Cute', 'Charming'], ['Merciless', 'Aggressive']],
+[['Social Drinker'], ['Priestess', 'Chaste']],
+[['Hourglass Figure', 'Great Figure'], ['Flat Chest', 'Flat Ass', 'Malformed']],
+[['Teacher', 'Former Official', 'Doctor'], ['Whore', 'Porn Star']],
+[['Mature Body', 'MILF', 'Middle Aged', 'Old'], ['Cute', 'Dojikko', 'Farmers Daughter', 'Princess']],
+];
+// The women are grown up and look it: nobody is made of one of the left and one of the right.
+G.GROWN_UP = [['Short', 'Dwarf'], ['Flat Chest', 'Petite Breasts', 'Small Boobs', 'Cute', 'Dojikko', 'Shy', 'Dependent', 'Meek', 'Nervous']];
+
+// the game gives these itself, or they are illnesses and addictions; one can still pick them by hand in the editor
+G.NEVER_FILES = ['Other', 'Diseases', 'Addiction'];
+G.NEVER = ['Branded on the Ass', 'Branded on the Forehead', 'Arena Legend', 'Incest', 'Broken Will', 'Mind Fucked', 'Bruises', 'Lolita'];
+
+// a sentence about a trait she surely has
+G.TRAIT_TEXT = {
+'Tough': ['She shrugs off blows that would fell a mule.', 'Pain does not impress her much.'], 'Strong': ['She lifts what two men leave lying.', 'Her grip has surprised many a braggart.'],
+'Brawler': ['She learned her manners in tavern brawls.', 'Give her a chair and she wins the argument.'], 'Muscular': ['Hard work has shaped her arms and shoulders.', 'Her muscles show under every sleeve.'],
+'Fearless': ['Nobody has ever seen her take a step back.', 'Fear is a word she uses for other people.'], 'Gladiatrix': ['She loves the roar of the arena.', 'The sand of the arena feels like home to her.'],
+'Agile': ['She moves like a cat on a wall.', 'She lands on her feet, whatever happens.'], 'Aggressive': ['Her temper is short, and her friends know the signs.', 'She answers an insult before it is finished.'],
+'Adventurer': ['She can not walk past an unopened door.', 'Maps with blank spots make her happy.'], 'Cool Scars': ['Each of her scars has a story, and she tells them well.', 'She wears her scars like medals.'],
+'Iron Will': ['Once she has made up her mind, nothing moves her.', 'Threats only make her more stubborn.'], 'Sharp-Eyed': ['Nothing small escapes her eyes.', 'She sees the rider before others see the dust.'],
+'Merciless': ['She does not give second chances.', 'Those who cross her regret it for a long time.'], 'Fleet of Foot': ['Nobody in her street could ever catch her.', 'She runs for the joy of it.'],
+'Strong Magic': ['There is real power in her, and she knows it.', 'Magic comes to her as easily as breathing.'], 'Powerful Magic': ['Her power is of the kind that others write books about.', 'She keeps most of her power hidden, out of politeness.'],
+'Psychic': ['She tends to answer questions nobody has asked yet.', 'She knows what people want, often before they do.'], 'Quick Learner': ['She needs to see a thing only once.', 'She picks up new skills at an unfair speed.'],
+'Nerd': ['There is always a book in her bag, and usually a second one.', 'She corrects people, and regrets it a moment too late.'], 'Strange Eyes': ['People remember her eyes long after they have forgotten her name.', 'It is hard to hold the look of her strange eyes.'],
+'Different Colored Eyes': ['One of her eyes is darker than the other.', 'Her eyes are of two colours, which some take for an omen.'], 'Elegant': ['She makes a plain dress look expensive.', 'Even her handwriting has style.'],
+'Exotic': ['The colour of her skin tells of a country far away.', 'Heads turn after her, for nobody here looks like her.'], 'Teacher': ['She used to teach, and it still shows when she explains something.', 'Her old pupils still write to her.'],
+'Flight': ['She prefers the window to the stairs, for she can fly.', 'She leaves the ground as others leave a room.'], 'Compassionate': ['She can not pass by anyone who suffers.', 'She gives away more than she can afford.'],
+'Doctor': ['She studied medicine and has the papers to prove it.', 'She was a doctor long before she came here.'], 'Priestess': ['She served in a temple and still says her evening prayer.', 'She has kept the calm of the temple where she used to live.'],
+'Optimist': ['She finds something good in every bad day.', 'Her good mood is hard to spoil.'], 'Pessimist': ['She expects the worst and is seldom surprised.', 'She takes an umbrella on sunny days.'],
+'Meek': ['She speaks softly and rarely says no.', 'She would rather give in than quarrel.'], 'Charming': ['It is very hard to stay angry with her.', 'She makes friends in every queue.'],
+'Singer': ['When she sings, people forget to drink.', 'Her songs stay in the ear for days.'], 'Actress': ['She can be anyone she wants to be until the curtain falls.', 'She cries real tears whenever a scene needs them.'],
+'Beautiful Voice': ['Her voice alone is worth the way.', 'She could read out a bill and people would listen.'], 'Charismatic': ['People follow her without quite knowing why.', 'When she talks, the room leans in.'],
+'Flexible': ['She can put a foot behind her head and drink tea like that.', 'She fits through gaps that stop a cat.'], 'Idol': ['She has admirers who know her favourite flower.', 'Strangers ask her for a lock of hair.'],
+'Cool Person': ['It is simply good to have her around.', 'She gets on with everyone from the beggar to the bishop.'], 'Beauty Mark': ['A small beauty mark sits just where one looks first.', 'She is a little vain about her beauty mark.'],
+'Social Drinker': ['She knows her wines and knows when to stop.', 'She can drink with sailors and still walk straight.'], 'Exhibitionist': ['She enjoys it when people look at her.', 'Curtains are for other people, she says.'],
+'Sexy Air': ['She turns heads by just crossing the street.', 'There is something in the way she moves.'], 'Good Kisser': ['Her kisses are the talk of the town.', 'Whoever kissed her once does not forget it.'],
+'Open Minded': ['There is little that shocks her.', 'She is curious about nearly everything.'], 'Great Figure': ['Dressmakers love her figure.', 'She has a figure that sculptors ask about.'],
+'Long Legs': ['Her legs seem to go on for ever.', 'She crosses a room in five long steps.'], 'Hourglass Figure': ['Her waist is narrow and the rest of her is not.', 'She has the curves of an hourglass.'],
+'Maid': ['She was trained as a maid and folds sheets like a master.', 'Years as a maid taught her to see dust from across the room.'], 'Waitress': ['She can carry five plates and a conversation.', 'She once waited tables and never forgets an order.'],
+'Chef': ['Her stew has ended more than one feud.', 'She cooks as if every guest were a king.'], 'Handyman': ['Give her a wire and a spoon, and she repairs the clock.', 'Nothing stays broken for long around her.'],
+'Cute': ['Her smile disarms even tax collectors.', 'She has dimples and knows what they are worth.'], 'Mixologist': ['Her drinks have names, and some of them have victims.', 'She mixes a drink to fit the guest.'],
+'Shy': ['She needs a while before she talks to strangers.', 'Compliments make her look at her shoes.'], 'Nervous': ['Her hands are never quite still.', 'She counts the exits of every room.'],
+'Country Gal': ['She misses the smell of hay.', 'She can tell the weather by the birds.'], 'City Girl': ['She grew up in the noise of a big city and sleeps badly without it.', 'She has never milked anything and does not mean to start.'],
+'Tomboy': ['She climbs trees in her good clothes.', 'She prefers boots to slippers and says so.'], 'Farmer': ['She knows the fields like the back of her hand.', 'There is soil under her nails, and she does not mind.'],
+'Farmers Daughter': ['She grew up on a farm and rises with the cock.', 'Her parents still keep the farm where she was born.'], 'Hunter': ['She can follow a track over bare rock.', 'She has lived from her bow for whole winters.'],
+'Large Hips': ['Her hips sway whether she means it or not.', 'She fills a doorway in the best possible way.'], 'Audacity': ['She says to dukes what others only think.', 'Her cheek has got her into trouble and out of it.'],
+'Homeless': ['She has slept under bridges and keeps a crust in her pocket to this day.', 'She knows every dry doorway in three cities.'], 'Assassin': ['Some say she used to kill for money, and she does not deny it.', 'She sits with her back to the wall, a habit of her old trade.'],
+'Tsundere': ['She is rude to those she likes best.', 'Her kindness comes wrapped in insults.'], 'Noble': ['Her name opens doors that money can not.', 'She was born with a title and carries it lightly.'],
+'Princess': ['Somewhere there is a throne that waits for her.', 'She is a princess, though she rarely mentions it.'], 'Former Official': ['She once held an office and still reads the small print.', 'Half the clerks in her home town owe her a favour.'],
+'Heroine': ['There is a song about her, and most of it is true.', 'She has risked her neck for strangers more than once.'], 'Tall': ['She looks most men straight in the eye.', 'She has to duck in low taverns.'],
+'Plump': ['She is soft and round and likes it that way.', 'She enjoys good food, and it suits her.'], 'Mature Body': ['She has the calm of a woman who knows her worth.', 'The years have been kind to her.'],
+'Middle Aged': ['She has seen half a century of fashions come and go, or nearly.', 'She is past her youth and glad to be rid of its worries.'], 'MILF': ['Her children send her drawings and letters.', 'She has raised a family and has patience for everyone else, too.'],
+'Clumsy': ['Vases are not safe near her.', 'She apologises to furniture.'], 'Slow Learner': ['She needs a while to learn a thing, but then it stays.', 'One has to explain things to her twice.'],
+'Dependent': ['She does not like to be alone.', 'She is happiest when somebody else decides.'], 'Tattooed': ['The tattoo on her shoulder is a memory of a journey.', 'She will explain her tattoo after the second glass.'],
+'Chaste': ['She turns down suitors kindly and without exception.', 'She made a vow and keeps it.'], 'Twisted': ['Her sense of humour makes people move their chairs.', 'She laughs at the wrong places.'],
+'Nymphomaniac': ['She never makes a secret of her appetite.', 'She falls in love often, and for one night.'], 'Bisexual': ['She falls for a person and does not mind which kind.', 'Her love letters go to men and women alike.'],
+};
+// how the first sentence starts; {who} with an article, {from}, {role}
+G.OPEN = [
+'{A who} from {from} who {role}.', 'She comes from {from}, where she {role}.', '{A who} who {role} before she came to Crossgate from {from}.',
+'Before Crossgate she {role}, far away in {from}.', 'She left {from} behind, and on the way here she {role}.', 'This {who} from {from} {role}.',
+'In {from} they still talk about the {who} who {role}.', 'She {role}, until the road led her from {from} to Crossgate.',
+];
+})(typeof globalThis !== 'undefined' ? globalThis : this);

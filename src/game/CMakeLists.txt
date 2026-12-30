@@ -227,6 +227,7 @@ add_executable(WhoreMasterTest EXCLUDE_FROM_ALL ${AllWmObjects} unittest.cpp ../
         JobBalanceTests.cpp
         GirlLoaderTests.cpp
         GirlFileFixesTests.cpp
+        GirlEditorTests.cpp
         ChoiceTests.cpp
         TooltipTests.cpp
         ToastTests.cpp

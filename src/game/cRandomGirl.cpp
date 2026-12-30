@@ -535,6 +535,20 @@ namespace {
     }
 }
 
+DirPath girl_image_folder(const std::string& filename, const std::string& base_path, const std::string& girl_name,
+                          bool alone_in_file)
+{
+    const auto slash = filename.find_last_of("/\\");
+    std::string file = slash == std::string::npos ? filename : filename.substr(slash + 1);
+    file = file.substr(0, file.rfind('.'));
+
+    const DirPath by_file = DirPath(base_path.c_str()) << file;
+    const DirPath by_name = DirPath(base_path.c_str()) << girl_name;
+    const DirPath& first = alone_in_file ? by_file : by_name;
+    const DirPath& second = alone_in_file ? by_name : by_file;
+    return !first.is_directory() && second.is_directory() ? second : first;
+}
+
 const sRandomGirl* cRandomGirls::get_spec(const std::string& name)
 {
     for(auto& rg : m_RandomGirls) {
@@ -570,6 +584,8 @@ void cRandomGirls::load_random_girl_imp(const std::string& filename, const std::
         }
     }();
 
+    const auto* first_girl = root_element->FirstChildElement();
+    const bool alone = first_girl && !first_girl->NextSiblingElement();
     for (auto& el : IterateChildElements(*root_element))
     {
         m_RandomGirls.emplace_back();
@@ -579,7 +595,7 @@ void cRandomGirls::load_random_girl_imp(const std::string& filename, const std::
             if (girl.MinMoney > girl.MaxMoney) std::swap(girl.MinMoney, girl.MaxMoney);
             sort_ranges(girl, girl.MinStats, girl.MaxStats, [](int i) { return get_stat_name(static_cast<STATS>(i)); });
             sort_ranges(girl, girl.MinSkills, girl.MaxSkills, [](int i) { return get_skill_name(static_cast<SKILLS>(i)); });
-            girl.ImageDirectory = DirPath(base_path.c_str()) << girl.Name;
+            girl.ImageDirectory = girl_image_folder(filename, base_path, girl.Name, alone);
         } catch (const std::exception& error) {
             g_LogFile.error("girls", "Could not load rgirl from file '", filename, "': ", error.what());
             if(error_handler)
