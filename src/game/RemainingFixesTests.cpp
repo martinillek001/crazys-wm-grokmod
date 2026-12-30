@@ -19,6 +19,7 @@
 #include "HeadlessTestGame.h"
 #include "character/cGirlPool.h"
 #include "character/sGirl.h"
+#include "images/cImageList.h"
 #include "interface/CGraphics.h"
 #include "interface/cFont.h"
 #include "interface/cTheme.h"
@@ -299,4 +300,21 @@ TEST_CASE("remaining fixes: files and folders with accents are found, also on Wi
     CHECK(SaveGameXML(top + "/" + name + ".gam"));
     CHECK(fs::exists(fs::u8path(top + "/" + name + ".gam")));
     fs::remove_all(top);
+}
+
+TEST_CASE("remaining fixes: pictures of tentacles are known by the names of their files") {
+    namespace fs = std::filesystem;
+    test_game::sHeadlessGame game;
+    const std::string folder = "tentacle_name_test";
+    fs::remove_all(folder);
+    fs::create_directories(folder);
+    for (const char* name : {"tentacle1.png", "pregtentacle1.png", "beast1.png"}) std::ofstream(folder + "/" + name) << "x";
+
+    cImageLoader loader;
+    loader.load_file_name_matchers((DirPath() << "Resources" << "Data" << "ImageFiles.xml").str());
+    const cImageList& images = loader.lookup_files(folder);
+    std::map<std::string, ETriValue> found;
+    for (const auto& image : images.iterate(EImageBaseType::TENTACLE)) found[image.FileName] = image.Attributes.IsPregnant;
+    CHECK(found == std::map<std::string, ETriValue>{{"tentacle1.png", ETriValue::No}, {"pregtentacle1.png", ETriValue::Yes}});
+    fs::remove_all(folder);
 }

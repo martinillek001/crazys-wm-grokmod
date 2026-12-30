@@ -43,6 +43,14 @@ will be assigned the associated image type -->
         <Participants>hetero</Participants>
     </FileType>
     <FileType>
+        <Pattern>tentacle.*</Pattern>
+        <Type>tentacle</Type>
+        <Pregnant>no</Pregnant>
+        <Futa>no</Futa>
+        <TiedUp>no</TiedUp>
+        <Participants>hetero</Participants>
+    </FileType>
+    <FileType>
         <Pattern>group.*</Pattern>
         <Pattern>gangbang.*</Pattern>
         <Type>sex</Type>
