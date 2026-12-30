@@ -1,4 +1,10 @@
 # After Velvet Crown 1.5 alpha
+## Tools: a builder of prompts for pictures
+* **`Docs&Tools/PromptBuilder/PromptBuilder.cmd`** puts together prompts for ComfyUI, InvokeAI and Easy Diffusion: what happens in the
+  picture, and what the girl looks like. Both are kept in as many variants as you like, saved by themselves beside the tool.
+  It lists all 86 types of pictures, the most useful first, with the file name the game expects. It is in Czech.
+* **Pictures named `tentacle*`** are found by the game. Until now that type worked only in packs with an `images.xml`.
+
 ## Tools: an editor and generator of girl files
 * **`Docs&Tools/GirlEditor/GirlEditor.html`** opens in Chrome or Edge, needs no installation and no internet. It edits everything the game
   reads from the files of unique girls (`.girlsx`) and of random girls (`.rgirlsx`), makes new ones, copies, moves, deletes and

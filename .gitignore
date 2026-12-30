@@ -17,3 +17,6 @@
 gamelog.txt
 src/engine/include/Revision.h
 __pycache__/
+# the prompts of whoever uses the prompt builder
+/Docs&Tools/PromptBuilder/prompty*.json*
+/Docs&Tools/PromptBuilder/zalohy/

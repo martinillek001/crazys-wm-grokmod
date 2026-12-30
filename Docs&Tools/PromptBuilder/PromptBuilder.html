@@ -1,0 +1,858 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Skladač promptů</title>
+<link rel="icon" href="data:,">
+<style>:root { color-scheme: light dark;
+    --bg: light-dark(#f4f2ef, #1b1a1e); --card: light-dark(#fff, #26242b); --line: light-dark(#d8d3cb, #403c48); --ink: light-dark(#25222b, #ece8f0); --dim: light-dark(#655f6e, #a9a2b5);
+    --main: light-dark(#7b2d52, #e08bb0); --main-ink: light-dark(#fff, #26121c); --soft: light-dark(#f3e4eb, #3b2632); --bad: light-dark(#a8201a, #ff9b93); --bad-bg: light-dark(#fdeceb, #43211f); --warn-bg: light-dark(#fff4d6, #3d3318);
+    --girl: light-dark(#dcebfb, #21405f); --type: light-dark(#dff2dc, #24492a); --common: light-dark(#ece8f2, #3b3548); }
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body { display: flex; flex-direction: column; background: var(--bg); color: var(--ink); font: 15px/1.45 "Segoe UI", system-ui, sans-serif; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { background: var(--card); border: 1px solid var(--line); border-radius: 7px; padding: 5px 11px; cursor: pointer; }
+button:hover { border-color: var(--main); }
+button.main { background: var(--main); border-color: var(--main); color: var(--main-ink); font-weight: 600; }
+button.icon { padding: 3px 8px; }
+button:disabled { opacity: .45; cursor: default; }
+:focus-visible { outline: 2px solid var(--main); outline-offset: 1px; }
+input[type=text], input[type=search], select, textarea { width: 100%; background: var(--card); border: 1px solid var(--line); border-radius: 7px; padding: 5px 8px; }
+textarea { resize: vertical; min-height: 34px; display: block; line-height: 1.4; }
+input[type=checkbox] { width: 17px; height: 17px; accent-color: var(--main); margin: 0; flex: none; }
+label.field { display: block; min-width: 0; }
+label.field > span, .cap { display: block; font-size: 13px; color: var(--dim); margin-bottom: 2px; }
+label.check { display: inline-flex; gap: 7px; align-items: center; }
+.row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.row.end { align-items: flex-end; }
+.grow { flex: 1; min-width: 0; }
+.hint { font-size: 13px; color: var(--dim); margin: 0; }
+h2 { font-size: 18px; margin: 0; } h3 { font-size: 15px; margin: 0; }
+#top { display: flex; gap: 10px; align-items: center; padding: 8px 14px; background: var(--card); border-bottom: 1px solid var(--line); }
+#top h1 { font-size: 17px; margin: 0; white-space: nowrap; }
+#top label { display: flex; gap: 6px; align-items: center; color: var(--dim); font-size: 14px; }
+#top button { white-space: nowrap; flex: none; }
+#top select { width: auto; max-width: 190px; color: var(--ink); }
+#status { margin-left: auto; font-size: 13px; color: var(--dim); text-align: right; min-width: 0; line-height: 1.2; }
+#status.bad { color: var(--bad); font-weight: 600; }
+main { flex: 1; min-height: 0; display: grid; grid-template-columns: 285px minmax(0, 1fr) 400px; }
+@media (min-width: 1700px) { main { grid-template-columns: 340px minmax(0, 1fr) 560px; } }
+#types, #work, #result { overflow-y: auto; min-height: 0; padding: 12px; }
+#types { border-right: 1px solid var(--line); padding-top: 0; }
+#types .find { position: sticky; top: 0; background: var(--bg); padding: 12px 0 8px; z-index: 1; }
+#types .group { width: 100%; text-align: left; border: 0; background: none; font-weight: 600; font-size: 13px; color: var(--dim); padding: 9px 2px 4px; }
+#types .type { display: flex; width: 100%; gap: 6px; align-items: center; border: 1px solid transparent; background: none; text-align: left; padding: 4px 6px; border-radius: 7px; }
+#types .type:hover { background: var(--card); }
+#types .type[aria-current=true] { background: var(--soft); border-color: var(--main); }
+#types .type .name { flex: 1; min-width: 0; }
+#types .type small { display: block; color: var(--dim); font-size: 12px; line-height: 1.2; overflow-wrap: anywhere; }
+#types .count { font-size: 12px; min-width: 21px; text-align: center; border-radius: 10px; background: var(--common); padding: 1px 6px; }
+#types .count.none { background: none; border: 1px dashed var(--line); color: var(--dim); }
+.box { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 12px; margin-bottom: 12px; display: flex; flex-direction: column; gap: 9px; }
+.box.type { border-top: 4px solid light-dark(#7fbf76, #4c9a57); } .box.girl { border-top: 4px solid light-dark(#7fb0e0, #4a86c2); }
+.tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+.tabs button[aria-pressed=true] { background: var(--soft); border-color: var(--main); font-weight: 600; }
+.part { border: 1px solid var(--line); border-radius: 8px; padding: 8px; display: flex; flex-direction: column; gap: 6px; }
+.part.off { opacity: .62; }
+.part .head { display: grid; grid-template-columns: auto auto minmax(0, 1fr) 190px auto; gap: 7px; align-items: center; }
+.handle { cursor: grab; padding: 3px 7px; color: var(--dim); }
+.drop { outline: 2px dashed var(--main); outline-offset: 1px; }
+details > summary { cursor: pointer; font-size: 13px; color: var(--dim); }
+#result { border-left: 1px solid var(--line); display: flex; flex-direction: column; gap: 9px; }
+.out { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 8px; overflow-wrap: anywhere; overflow-y: auto; line-height: 1.65; flex: 0 1 auto; min-height: 60px; }
+#outpos { max-height: 38vh; } #outneg { max-height: 20vh; }
+.out span { border-radius: 4px; padding: 1px 3px; cursor: pointer; }
+.k-girl { background: var(--girl); } .k-type { background: var(--type); } .k-common { background: var(--common); }
+.legend span { border-radius: 4px; padding: 0 6px; font-size: 13px; }
+.bad { color: var(--bad); }
+.note { border-radius: 7px; padding: 6px 9px; background: var(--warn-bg); font-size: 14px; }
+.note.stop { background: var(--bad-bg); color: var(--bad); font-weight: 600; }
+.note button { font-weight: 400; color: var(--ink); }
+code { background: var(--common); border-radius: 4px; padding: 1px 5px; }
+dialog { width: min(720px, 94vw); max-height: 90vh; border: 1px solid var(--line); border-radius: 12px; background: var(--card); color: var(--ink); padding: 18px; }
+dialog::backdrop { background: #0008; }
+dialog form { display: flex; flex-direction: column; gap: 11px; margin: 0; }
+dialog .foot { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; }
+dialog ul { margin: 0; padding-left: 20px; } dialog p { margin: 0; }
+#toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: var(--ink); color: var(--bg); padding: 9px 18px; border-radius: 9px; opacity: 0; pointer-events: none; transition: opacity .15s; }
+#toast.show { opacity: 1; }
+.flash { animation: flash 1.2s; } @keyframes flash { from { box-shadow: 0 0 0 4px var(--main); } }
+@media (max-width: 1100px) { html, body { height: auto; } main { display: block; } #types { max-height: 45vh; border-right: 0; } #result { border-left: 0; } #top { flex-wrap: wrap; } .part .head { grid-template-columns: auto auto 1fr auto; } .part .head select { grid-column: 1 / -1; } }
+</style>
+</head>
+<body>
+<header id="top"></header>
+<main>
+<nav id="types" aria-label="Typy obrázků"></nav>
+<section id="work"><div id="variant"></div><div id="girl"></div></section>
+<aside id="result" aria-label="Výsledek"></aside>
+</main>
+<div id="toast" role="status"></div>
+<script>
+const GROUPS = [{"name":"Základ a hlavní zástupci","types":[{"id":"profile","cs":"Profil","file":"profile","files":["xmas"],"variants":[{"name":"Základní","pos":"upper body portrait, standing, looking at viewer, simple neutral background, soft light"},{"name":"Celá postava","pos":"full body, standing, one hand on hip, looking at viewer, simple neutral background, soft light"},{"name":"U okna","pos":"upper body, leaning on a stone window sill, slight smile, looking at viewer, daylight"}],"missing":["portrait"],"serves":["portrait","dom","sub","maid","nurse","music","studiocrew","security","cook","bake","farm","advertise","sport","study","teacher","magic","rest","pray","shop","craft","birthhuman","birthbeast","refuse","death","jail","formal","presented","combat","bed","spanking","nude","sing","wait","card","piano","dance","stagehand","crystalpurifier","director","cameramage","herd","escort","torture","brand","bdsm"]},{"id":"portrait","cs":"Portrét","file":"portrait","variants":[{"name":"Základní","pos":"close-up portrait, head and shoulders, looking at viewer, plain dark background, soft studio light"},{"name":"Tříčtvrteční pohled","pos":"head and shoulders portrait, three-quarter view, calm expression, plain dark background, rim light"},{"name":"Úsměv","pos":"close-up portrait, warm smile, looking at viewer, blurred castle hall in the background"}],"missing":["profile"],"serves":["profile","dom","sub","maid","nurse","music","studiocrew","security","cook","bake","farm","advertise","sport","study","teacher","magic","rest","pray","shop","craft","birthhuman","birthbeast","refuse","death","jail","formal","presented","combat","bed","spanking","nude","sing","wait","card","piano","dance","stagehand","crystalpurifier","director","cameramage","herd","escort","torture","brand"]},{"id":"combat","cs":"Boj","file":"combat","variants":[{"name":"Základní","pos":"full body, dynamic fighting pose, holding a sword, wearing leather armor, sand arena, torches","outfit":true},{"name":"Obrana se štítem","pos":"full body, defensive stance, holding a round shield and a sword, wearing chainmail and leather armor, dusty arena","outfit":true},{"name":"Výpad kopím","pos":"full body, lunging forward with a spear, wearing leather armor, motion lines, forest clearing, stormy sky","outfit":true}],"missing":["security","profile","sport","portrait"],"serves":["security","dom"]},{"id":"refuse","cs":"Odmítnutí","file":"refuse","variants":[{"name":"Základní","pos":"upper body, arms crossed, annoyed expression, turning away"},{"name":"Zvednutá dlaň","pos":"upper body, holding up one palm, stern expression, frowning, plain wall background"},{"name":"Odchází","pos":"walking away, looking back over the shoulder, annoyed expression, stone corridor"}],"missing":["profile","portrait"],"serves":[]},{"id":"formal","cs":"Společenské šaty","file":"formal","variants":[{"name":"Základní","pos":"standing in a candle-lit ballroom, wearing an elegant long evening gown","outfit":true},{"name":"Na schodišti","pos":"descending a marble staircase, wearing a dark velvet gown with long sleeves, chandelier light","outfit":true},{"name":"S vějířem","pos":"upper body, holding a folding fan, wearing a high-collared ball gown, palace hall","outfit":true}],"missing":["profile","portrait"],"serves":["music","dance","director","escort","sing","piano","strip","dinner","drinks"]},{"id":"death","cs":"Smrt nebo těžké zranění","file":"death","variants":[{"name":"Základní","pos":"lying on the ground, eyes closed, wearing torn cloak, bandaged arm, dim light, somber mood","outfit":true},{"name":"Na nosítkách","pos":"lying on a stretcher, eyes closed, covered with a blanket up to the shoulders, infirmary, somber mood"},{"name":"Hrob","pos":"lying in state on a stone bier, eyes closed, wearing a long white robe, hands folded, candles, flowers","outfit":true}],"missing":["profile","portrait"],"serves":[]},{"id":"ecchi","cs":"Odhalující obrázek","file":"ecchi","variants":[],"missing":["nude","bunny","strip","massage"],"serves":["strip","kiss","fondle","chastity","nude","bunny","massage","puppygirl","ponygirl","catgirl","titty","hand","foot","escort","bdsm","milk","wait","card","bed","bath","swim","sex","oral","cumshot","sing","dinner","drinks","rest"]},{"id":"nude","cs":"Nahá","file":"nude","variants":[],"missing":["ecchi","strip","massage","profile","bunny","dance","portrait"],"serves":["bdsm","strip","ecchi","milk","bed","bath","swim","rest","spanking","rape","kiss","fondle","chastity","bunny","massage","puppygirl","ponygirl","catgirl","sub","sex","titty","hand","foot","escort"]},{"id":"sex","cs":"Sex","file":"sex","files":["les","group","gangbang","ffm","mmf","orgy"],"variants":[],"missing":["doggy","missionary","cowgirl","revcowgirl","scissor","finger","lick","anal","dildo","fisting","oral","hand","titty","foot","bdsm","deepthroat","spanking","beast","tentacle","ecchi","nude","strip","suckballs"],"serves":["scissor","doggy","missionary","cowgirl","revcowgirl","bdsm","rape","anal","beast","strapon","sixtynine","spanking","tentacle","oral","sub","finger","rapebeast","cumshot","titty","hand","foot","deepthroat","suckballs"]},{"id":"oral","cs":"Orální sex","file":"oral","files":["eatout"],"variants":[],"missing":["deepthroat","suckballs","hand","foot","sex","doggy","missionary","cowgirl","revcowgirl","scissor","finger","lick","titty","anal","dildo","ecchi","fisting"],"serves":["bdsm","sixtynine","cumshot","titty","hand","foot","deepthroat","suckballs","spanking","creampie","rape","sex","lick","milk","sub","scissor","doggy","missionary","cowgirl","revcowgirl"]},{"id":"strip","cs":"Striptýz","file":"strip","variants":[],"missing":["ecchi","nude","dance","formal","bunny","music","sing","piano","massage"],"serves":["nude","bdsm","ecchi","milk","bed","bath","swim","sex","rest"]},{"id":"bunny","cs":"Kostým zajíčka","file":"bunny","variants":[],"missing":["ecchi","nude"],"serves":["ecchi","wait","card","puppygirl","ponygirl","catgirl","sing","music","strip","kiss","fondle","chastity","nude","massage","titty","hand","foot","escort"]}]},{"name":"Práce","types":[{"id":"security","cs":"Stráž","file":"security","variants":[{"name":"Základní","pos":"standing guard at a heavy wooden door, wearing a guard uniform, holding a spear, lantern light","outfit":true},{"name":"Noční obchůzka","pos":"walking along a castle wall at night, holding a lantern, wearing a guard uniform and cloak, moonlight","outfit":true},{"name":"U brány","pos":"standing at a city gate, arms crossed, sword at the belt, wearing chainmail and tabard, morning light","outfit":true}],"missing":["combat","profile","portrait","sport"],"serves":["combat","dom"]},{"id":"maid","cs":"Úklid","file":"maid","variants":[{"name":"Základní","pos":"sweeping a stone hall with a broom, wearing a long black maid dress with white apron, sunlight through tall windows","outfit":true},{"name":"Utírání prachu","pos":"dusting a bookshelf with a feather duster, wearing a long black maid dress with white apron, sunlit library","outfit":true},{"name":"Mytí oken","pos":"washing a tall window with a cloth, wearing a long maid dress with rolled-up sleeves, bucket on the floor, daylight","outfit":true}],"missing":["profile","portrait"],"serves":["stagehand"]},{"id":"cook","cs":"Vaření","file":"cook","variants":[{"name":"Základní","pos":"stirring a big pot in a castle kitchen, wearing a linen dress and apron, steam","outfit":true},{"name":"Krájení zeleniny","pos":"chopping vegetables on a wooden board, wearing a linen dress and apron, castle kitchen","outfit":true},{"name":"Ochutnávání","pos":"tasting soup from a wooden spoon, wearing an apron and headscarf, copper pots, warm light","outfit":true}],"missing":["bake","profile","portrait"],"serves":["bake"]},{"id":"bake","cs":"Pečení","file":"bake","variants":[{"name":"Základní","pos":"kneading dough at a floury table, wearing an apron, glowing bread oven behind","outfit":true},{"name":"Chleba z pece","pos":"taking fresh bread out of a stone oven with a long peel, wearing an apron, warm glow","outfit":true},{"name":"Zdobení dortu","pos":"decorating a cake with cream, wearing an apron, bakery counter, morning light","outfit":true}],"missing":["cook","profile","portrait"],"serves":["cook"]},{"id":"craft","cs":"Dílna a řemeslo","file":"craft","variants":[{"name":"Základní","pos":"working at a workbench with tools, wearing a leather apron, forge glow","outfit":true},{"name":"Kovárna","pos":"hammering glowing metal on an anvil, wearing a leather apron and gloves, sparks, dark forge","outfit":true},{"name":"Šití","pos":"sewing a cloak at a tailor table, wearing a simple wool dress, fabric rolls, window light","outfit":true}],"missing":["profile","portrait"],"serves":["stagehand"]},{"id":"teacher","cs":"Výuka","file":"teacher","variants":[{"name":"Základní","pos":"pointing at a chalkboard, wearing a long-sleeved blouse and long skirt, lecture hall","outfit":true},{"name":"Čtení z knihy","pos":"standing at a lectern, reading aloud from an open book, wearing a long robe, lecture hall","outfit":true},{"name":"Glóbus","pos":"explaining a map next to a large globe, wearing a buttoned vest and long skirt, study room","outfit":true}],"missing":["profile","portrait"],"serves":[]},{"id":"nurse","cs":"Ošetřovatelka","file":"nurse","variants":[{"name":"Základní","pos":"rolling a bandage in a clean infirmary, wearing a long white nurse dress and cap","outfit":true},{"name":"Míchání léků","pos":"mixing medicine with a mortar and pestle, wearing a long white nurse dress and cap, shelves with bottles","outfit":true},{"name":"U lůžka","pos":"sitting beside an infirmary bed, taking notes, wearing a long white nurse dress, soft daylight","outfit":true}],"missing":["profile","portrait"],"serves":[]},{"id":"wait","cs":"Servírka","file":"wait","variants":[{"name":"Základní","pos":"carrying a tray with mugs in a busy medieval tavern, wearing a tavern dress","outfit":true},{"name":"Zapisuje objednávku","pos":"taking an order with a notepad, friendly smile, wearing a tavern dress and apron, wooden tables","outfit":true},{"name":"Nalévá","pos":"pouring wine from a jug into a goblet, wearing a tavern dress, candlelight","outfit":true}],"missing":["bunny","profile","ecchi","portrait"],"serves":[]},{"id":"card","cs":"Krupiérka","file":"card","variants":[{"name":"Základní","pos":"dealing cards at a green casino table, wearing a white shirt and black vest, chandelier light","outfit":true},{"name":"Míchá karty","pos":"shuffling cards, cards in the air, wearing a white shirt and black vest, casino, dark background","outfit":true},{"name":"U rulety","pos":"standing behind a roulette table, wearing a white shirt and bow tie, chandelier light","outfit":true}],"missing":["bunny","profile","ecchi","portrait"],"serves":[]},{"id":"sing","cs":"Zpěv","file":"sing","variants":[{"name":"Základní","pos":"singing on a small theatre stage, wearing a stage gown, spotlight","outfit":true},{"name":"V hostinci","pos":"singing with closed eyes in a tavern, wearing a long folk dress, audience silhouettes, warm light","outfit":true},{"name":"Opera","pos":"singing on a grand opera stage, one arm raised, wearing a stage gown, red curtain","outfit":true}],"missing":["music","piano","bunny","formal","dance","profile","portrait","ecchi"],"serves":["music","piano","dance","strip"]},{"id":"piano","cs":"Klavír","file":"piano","variants":[{"name":"Základní","pos":"playing a grand piano, side view, both hands on the keys, wearing an evening dress","outfit":true},{"name":"Pohled zepředu","pos":"playing an upright piano, seen from the front, smiling, wearing an evening dress, candles on the piano","outfit":true},{"name":"Koncertní sál","pos":"playing a grand piano in a concert hall, wide shot, wearing a long black dress, spotlight","outfit":true}],"missing":["music","sing","formal","dance","profile","portrait"],"serves":["music","sing","dance","strip"]},{"id":"music","cs":"Jiný hudební nástroj","file":"music","variants":[{"name":"Základní","pos":"playing a lute, sitting on a wooden stool, tavern stage, warm light"},{"name":"Housle","pos":"playing a violin, eyes closed, music room, window light"},{"name":"Flétna","pos":"playing a wooden flute, sitting on a stone wall, meadow, evening light"}],"missing":["sing","piano","formal","dance","profile","portrait","bunny"],"serves":["sing","piano","dance","strip"]},{"id":"dance","cs":"Tanec","file":"dance","variants":[{"name":"Základní","pos":"dancing, twirling, wearing a long flowing dress, festival lanterns","outfit":true},{"name":"Lidový tanec","pos":"folk dancing, holding the hem of a long embroidered skirt, village square, daylight"},{"name":"Valčík","pos":"waltz pose, wearing a long ball gown, ballroom, chandeliers","outfit":true}],"missing":["formal","music","sing","piano","profile","portrait"],"serves":["music","strip","sing","piano","nude"]},{"id":"advertise","cs":"Vyvolávání a reklama","file":"advertise","variants":[{"name":"Základní","pos":"holding up a blank poster on a town square, friendly gesture"},{"name":"Letáky","pos":"handing out leaflets on a busy street, friendly smile, daylight"},{"name":"Zvonec","pos":"ringing a hand bell and calling out, standing on a wooden crate, market square"}],"missing":["profile","portrait"],"serves":[]},{"id":"escort","cs":"Doprovod klienta","file":"escort","variants":[{"name":"Základní","pos":"walking arm in arm with an adult man in a suit, wearing an elegant dress, evening street","outfit":true},{"name":"Divadelní lóže","pos":"sitting in a theatre box next to an adult man in a suit, wearing an elegant long dress, dim light","outfit":true},{"name":"Příjezd kočárem","pos":"stepping out of a carriage, holding the hand of an adult man in a suit, wearing a long dress and coat, night city","outfit":true}],"missing":["dinner","drinks","formal","ecchi","profile","portrait","nude","bunny"],"serves":["dinner","drinks"]},{"id":"farm","cs":"Práce na farmě","file":"farm","variants":[{"name":"Základní","pos":"carrying a basket of vegetables in a field, wearing work clothes and straw hat, blue sky","outfit":true},{"name":"Sklizeň obilí","pos":"harvesting wheat with a sickle, wearing a linen shirt and long skirt, golden field","outfit":true},{"name":"Zalévání","pos":"watering a vegetable garden with a watering can, wearing work clothes and boots, morning light","outfit":true}],"missing":["profile","herd","portrait"],"serves":["herd"]},{"id":"herd","cs":"Péče o zvířata","file":"herd","variants":[{"name":"Základní","pos":"leading a horse by the bridle on a pasture, wearing riding clothes","outfit":true},{"name":"Ovce","pos":"walking with a flock of sheep, holding a shepherd staff, wearing a wool cloak, green hills","outfit":true},{"name":"Krmení","pos":"feeding cows with hay in a barn, wearing work clothes and boots, warm light","outfit":true}],"missing":["farm","profile","portrait"],"serves":["farm"]},{"id":"magic","cs":"Kouzlení","file":"magic","variants":[{"name":"Základní","pos":"casting a spell, glowing magic circle, wearing a long mage robe, night","outfit":true},{"name":"Kniha kouzel","pos":"reading a floating spell book, glowing runes around her, wearing a long mage robe, tower library","outfit":true},{"name":"Ohnivá koule","pos":"holding a ball of fire above the palm, wearing a hooded mage robe, dark cave, dramatic light","outfit":true}],"missing":["profile","portrait"],"serves":[]},{"id":"massage","cs":"Masáž","file":"massage","variants":[],"missing":["ecchi","nude","bunny"],"serves":["nude","bdsm","strip","ecchi","milk","bed","bath","swim"]}]},{"name":"Volný čas a soukromí","types":[{"id":"bed","cs":"V posteli","file":"bed","variants":[{"name":"Základní","pos":"sitting on the edge of a bed, wearing a long nightgown, reading a book, morning light","outfit":true},{"name":"Probuzení","pos":"sitting up in bed, stretching, wearing long pajamas, blanket over the legs, morning light","outfit":true},{"name":"Spánek","pos":"sleeping in bed, covered with a blanket up to the shoulders, wearing a long nightgown, moonlight","outfit":true}],"missing":["nude","rest","profile","portrait","ecchi","strip","massage"],"serves":["rest"]},{"id":"rest","cs":"Odpočinek","file":"rest","variants":[{"name":"Základní","pos":"resting in an armchair by a fireplace, cup of tea, relaxed expression, casual clothes","outfit":true},{"name":"Na zahradě","pos":"resting on a garden bench, eyes closed, wearing casual clothes, trees, dappled sunlight","outfit":true},{"name":"Houpací síť","pos":"lying in a hammock, holding a book, wearing casual clothes, summer afternoon","outfit":true}],"missing":["bed","profile","portrait","nude","ecchi","strip"],"serves":["bed"]},{"id":"bath","cs":"Koupel a mytí","file":"bath","variants":[{"name":"Základní","pos":"drying her hair with a towel, wearing a thick bathrobe, wooden bathtub in the background, steam","outfit":true},{"name":"Mytí obličeje","pos":"washing her face at a stone basin, wearing a long bathrobe, mirror, morning light","outfit":true},{"name":"Česání po koupeli","pos":"combing wet hair in front of a mirror, wearing a thick bathrobe, bathroom, steam","outfit":true}],"missing":["nude","swim","ecchi","strip","massage"],"serves":["swim"]},{"id":"swim","cs":"Plavání","file":"swim","variants":[{"name":"Základní","pos":"standing on a lake shore, wearing a one-piece swimsuit, towel over the shoulder, sunny day","outfit":true},{"name":"Na molu","pos":"sitting on a wooden pier, feet in the water, wearing a one-piece swimsuit and a sun hat, lake","outfit":true},{"name":"Plave","pos":"swimming in a clear lake, head and shoulders above the water, wearing a one-piece swimsuit, sunny day","outfit":true}],"missing":["nude","bath","ecchi","strip","massage"],"serves":["bath"]},{"id":"shop","cs":"Nákupy","file":"shop","variants":[{"name":"Základní","pos":"choosing goods at a market stall, basket on the arm, sunny street"},{"name":"Výloha","pos":"looking into a shop window, carrying paper bags, old town street"},{"name":"Látky","pos":"feeling a roll of fabric in a tailor shop, thoughtful expression, colorful shelves"}],"missing":["profile","portrait"],"serves":[]},{"id":"sport","cs":"Cvičení","file":"sport","variants":[{"name":"Základní","pos":"training with a wooden practice dummy in a courtyard, wearing a linen tunic and trousers, morning light","outfit":true},{"name":"Běh","pos":"running on a forest path, wearing a linen tunic and trousers, morning mist","outfit":true},{"name":"Protahování","pos":"stretching her arms in a courtyard, wearing a loose shirt and long trousers, sunrise","outfit":true}],"missing":["profile","portrait"],"serves":["combat","security","dom"]},{"id":"study","cs":"Studium","file":"study","variants":[{"name":"Základní","pos":"reading a thick book at a library desk, candles, stacks of books"},{"name":"Psaní","pos":"writing with a quill at a desk, open books, inkwell, candlelight"},{"name":"U police","pos":"standing on a library ladder, taking a book from a shelf, dust in the sunlight"}],"missing":["profile","portrait"],"serves":[]},{"id":"dinner","cs":"Večeře","file":"dinner","variants":[{"name":"Základní","pos":"sitting at a richly set table, holding a goblet, warm candlelight"},{"name":"Přípitek","pos":"sitting at a dinner table, raising a goblet, smiling at viewer, roasted food, candlelight"},{"name":"Terasa","pos":"eating dinner on a terrace, evening city in the background, lanterns"}],"missing":["escort","drinks","formal","ecchi"],"serves":["escort","drinks"]},{"id":"drinks","cs":"Pití","file":"drink","variants":[{"name":"Základní","pos":"raising a glass of wine at a tavern table, smiling, warm light"},{"name":"U baru","pos":"leaning on a tavern bar, holding a mug, friendly smile, bottles in the background"},{"name":"U krbu","pos":"sitting by a fireplace, holding a glass of wine, relaxed expression, warm light"}],"missing":["escort","dinner","formal","ecchi"],"serves":["escort","dinner"]},{"id":"pray","cs":"Modlitba","file":"pray","variants":[{"name":"Základní","pos":"kneeling in a temple, hands folded, eyes lowered, light from a high window"},{"name":"Zapalování svíčky","pos":"lighting a candle in a temple, calm expression, dim light, stone columns"},{"name":"Venkovní kaplička","pos":"standing before a small roadside shrine, hands folded, flowers, morning light"}],"missing":["profile","portrait"],"serves":[]}]},{"name":"Žalář a trh s otrokyněmi","types":[{"id":"jail","cs":"Vězení","file":"jail","variants":[{"name":"Základní","pos":"sitting on a bench in a stone dungeon cell, iron bars, wearing a plain linen dress, dim torchlight","outfit":true},{"name":"U mříží","pos":"standing behind iron bars, hands on the bars, wearing a plain linen dress, dark stone cell","outfit":true},{"name":"Malé okno","pos":"sitting on a straw bed in a dungeon cell, looking up at a small barred window, wearing a plain linen dress, light beam","outfit":true}],"missing":["profile","portrait"],"serves":["torture","presented","sub","brand"]},{"id":"torture","cs":"Mučení","file":"torture","variants":[],"missing":["jail","sub","profile","presented","portrait","bdsm"],"serves":[]},{"id":"presented","cs":"Vystavená na trhu","file":"presented","variants":[],"missing":["profile","jail","sub","portrait","bdsm"],"serves":["sub","brand","spanking","torture","bdsm"]},{"id":"sub","cs":"Podřízená","file":"sub","variants":[],"missing":["profile","presented","portrait","bdsm","sex","finger","anal","deepthroat","spanking","beast","tentacle","oral","jail","hand","titty","foot","doggy","missionary","cowgirl","revcowgirl","scissor","nude","lick","dildo","suckballs"],"serves":["spanking","torture","presented","brand","bdsm","rape"]},{"id":"dom","cs":"Domina","file":"dom","variants":[],"missing":["combat","profile","portrait","security","sport"],"serves":[]},{"id":"brand","cs":"Značka otrokyně","file":"brand","variants":[],"missing":["presented","sub","profile","jail","portrait","bdsm"],"serves":[]}]},{"name":"Další sexuální obrázky","closed":true,"types":[{"id":"hand","cs":"Uspokojení rukou","file":"hand","variants":[],"missing":["oral","titty","foot","ecchi","deepthroat","suckballs","nude","sex","bunny"],"serves":["bdsm","oral","cumshot","titty","foot","spanking","creampie","sixtynine","rape","sex","deepthroat","suckballs","milk","sub","scissor","doggy","missionary","cowgirl","revcowgirl"]},{"id":"finger","cs":"Prsty, masturbace","file":"finger","files":["mast"],"variants":[],"missing":["lick","dildo","fisting","sex","doggy","missionary","cowgirl","revcowgirl","scissor","anal"],"serves":["bdsm","sex","scissor","doggy","missionary","cowgirl","revcowgirl","dildo","lick","fisting","rape","spanking","anal","beast","strapon","sixtynine","sub","tentacle","oral","rapebeast"]},{"id":"lick","cs":"Lízání","file":"lick","variants":[],"missing":["finger","oral","dildo","fisting","deepthroat","suckballs"],"serves":["sex","sixtynine","scissor","doggy","missionary","cowgirl","revcowgirl","bdsm","finger","rape","anal","beast","strapon","spanking","tentacle","oral","dildo","fisting","sub","rapebeast"]},{"id":"titty","cs":"Sex mezi prsy","file":"titty","variants":[],"missing":["oral","hand","foot","ecchi","deepthroat","suckballs","nude","sex","bunny"],"serves":["bdsm","hand","foot","milk","spanking","rape","sex","oral","cumshot","sub","scissor","doggy","missionary","cowgirl","revcowgirl","creampie","sixtynine"]},{"id":"foot","cs":"Uspokojení nohama","file":"footjob","variants":[],"missing":["oral","hand","titty","ecchi","deepthroat","suckballs","nude","sex","bunny"],"serves":["bdsm","oral","titty","hand","spanking","sixtynine","rape","sex","cumshot","deepthroat","suckballs","milk","sub","scissor","doggy","missionary","cowgirl","revcowgirl","creampie"]},{"id":"anal","cs":"Anální sex","file":"anal","variants":[],"missing":["sex","doggy","missionary","cowgirl","revcowgirl","scissor","finger","lick","dildo","fisting"],"serves":["bdsm","sex","scissor","doggy","missionary","cowgirl","revcowgirl","rape","spanking","beast","strapon","sixtynine","sub","tentacle","oral","finger","rapebeast"]},{"id":"bdsm","cs":"BDSM","file":"bdsm","variants":[],"missing":["sex","finger","anal","deepthroat","spanking","beast","tentacle","oral","hand","titty","foot","doggy","missionary","cowgirl","revcowgirl","scissor","nude","lick","dildo","suckballs","sub","fisting","ecchi","strip","massage","profile","presented"],"serves":["spanking","rape","sub","sex","scissor","doggy","missionary","cowgirl","revcowgirl","torture","presented","brand"]},{"id":"deepthroat","cs":"Hluboký orální sex","file":"deep","variants":[],"missing":["oral","suckballs","hand","foot","sex"],"serves":["bdsm","oral","sixtynine","spanking","rape","cumshot","titty","hand","foot","suckballs","sub","creampie","sex","scissor","doggy","missionary","cowgirl","revcowgirl","lick","milk"]},{"id":"dildo","cs":"Dildo","file":"dildo","variants":[],"missing":["finger","lick","fisting"],"serves":["sex","scissor","doggy","missionary","cowgirl","revcowgirl","bdsm","finger","rape","anal","beast","strapon","sixtynine","spanking","lick","fisting","tentacle","oral","sub"]},{"id":"strapon","cs":"Připínací penis","file":"strapon","variants":[],"missing":["sex","doggy","missionary","cowgirl","revcowgirl","scissor","finger","lick","anal","dildo","fisting"],"serves":[]},{"id":"fisting","cs":"Fisting","file":"fist","variants":[],"missing":["finger","lick","dildo"],"serves":["sex","finger","scissor","doggy","missionary","cowgirl","revcowgirl","bdsm","rape","anal","beast","dildo","strapon","lick","sixtynine","spanking","tentacle","oral"]},{"id":"suckballs","cs":"Lízání varlat","file":"balls","variants":[],"missing":["oral","deepthroat","hand","foot","sex"],"serves":["oral","bdsm","deepthroat","sixtynine","cumshot","titty","hand","foot","spanking","creampie","rape","sex","lick","milk","sub"]},{"id":"sixtynine","cs":"Poloha 69","file":"sixtynine","files":["les69"],"variants":[],"missing":["oral","lick","sex","deepthroat","suckballs","doggy","missionary","cowgirl","revcowgirl","scissor","hand","finger","foot","anal","dildo","fisting","titty"],"serves":[]},{"id":"cumshot","cs":"Vyvrcholení na ni","file":"cumshot","variants":[],"missing":["oral","hand","creampie","deepthroat","suckballs","titty","foot","ecchi","sex"],"serves":["creampie"]},{"id":"creampie","cs":"Vyvrcholení do ní","file":"creampie","variants":[],"missing":["cumshot","oral","hand","deepthroat","suckballs","titty","foot"],"serves":["cumshot"]},{"id":"doggy","cs":"Poloha zezadu","file":"doggy","variants":[],"missing":["sex","missionary","cowgirl","revcowgirl","scissor","finger","lick","anal","dildo","fisting","oral","hand","titty","foot","bdsm","deepthroat","spanking","beast","tentacle"],"serves":["sex","scissor","missionary","cowgirl","revcowgirl","bdsm","rape","anal","beast","strapon","sixtynine","spanking","tentacle","oral","sub","finger","rapebeast"]},{"id":"missionary","cs":"Misionář","file":"missionary","variants":[],"missing":["sex","doggy","cowgirl","revcowgirl","scissor","finger","lick","anal","dildo","fisting","oral","hand","titty","foot","bdsm","deepthroat","spanking","beast","tentacle"],"serves":["sex","scissor","doggy","cowgirl","revcowgirl","bdsm","rape","anal","beast","strapon","sixtynine","spanking","tentacle","oral","sub","finger","rapebeast"]},{"id":"cowgirl","cs":"Na koníčka","file":"cowgirl","variants":[],"missing":["revcowgirl","sex","doggy","missionary","scissor","finger","lick","anal","dildo","fisting","oral","hand","titty","foot","bdsm","deepthroat","spanking","beast","tentacle"],"serves":["revcowgirl","sex","scissor","doggy","missionary","bdsm","rape","anal","beast","strapon","sixtynine","spanking","tentacle","oral","sub","finger","rapebeast"]},{"id":"revcowgirl","cs":"Na koníčka obráceně","file":"revcowgirl","variants":[],"missing":["cowgirl","sex","doggy","missionary","scissor","finger","lick","anal","dildo","fisting","oral","hand","titty","foot","bdsm","deepthroat","spanking","beast","tentacle"],"serves":["cowgirl","sex","scissor","doggy","missionary","bdsm","rape","anal","beast","strapon","sixtynine","spanking","tentacle","oral","sub","finger","rapebeast"]},{"id":"scissor","cs":"Nůžky","file":"scissor","variants":[],"missing":["sex","doggy","missionary","cowgirl","revcowgirl","finger","lick","anal","dildo","fisting","oral","hand","titty","foot","bdsm","deepthroat","spanking","beast","tentacle"],"serves":["sex","doggy","missionary","cowgirl","revcowgirl","bdsm","rape","anal","beast","strapon","sixtynine","spanking","tentacle","oral","sub","finger","rapebeast"]},{"id":"kiss","cs":"Polibek","file":"kiss","variants":[],"missing":["ecchi","fondle","nude","bunny"],"serves":["fondle"]},{"id":"fondle","cs":"Osahávání","file":"fondle","variants":[],"missing":["ecchi","kiss","nude","bunny"],"serves":["kiss"]},{"id":"spanking","cs":"Výprask","file":"spanking","variants":[],"missing":["sub","bdsm","sex","finger","anal","deepthroat","beast","tentacle","oral","hand","titty","foot","doggy","missionary","cowgirl","revcowgirl","scissor","nude","lick","profile","presented","dildo","suckballs","fisting","portrait"],"serves":["bdsm","rape","sub","sex","scissor","doggy","missionary","cowgirl","revcowgirl"]},{"id":"chastity","cs":"Pás cudnosti","file":"chastity","variants":[],"missing":["ecchi","nude","bunny"],"serves":[]},{"id":"milk","cs":"Dojení","file":"milk","variants":[],"missing":["nude","titty","ecchi","oral","strip","hand","foot","massage","deepthroat","suckballs"],"serves":[]},{"id":"beast","cs":"Sex s netvorem","file":"beast","variants":[],"missing":["tentacle","sex","doggy","missionary","cowgirl","revcowgirl","scissor","finger","lick","anal","dildo","fisting"],"serves":["bdsm","tentacle","rapebeast","spanking","rape","sub","sex","scissor","doggy","missionary","cowgirl","revcowgirl"]},{"id":"tentacle","cs":"Chapadla","file":"tentacle","variants":[],"missing":["beast","sex","doggy","missionary","cowgirl","revcowgirl","scissor","finger","lick","anal","dildo","fisting"],"serves":["beast","bdsm","rapebeast","spanking","rape","sub","sex","scissor","doggy","missionary","cowgirl","revcowgirl"]},{"id":"rape","cs":"Znásilnění","file":"rape","variants":[],"missing":["sex","doggy","missionary","cowgirl","revcowgirl","scissor","finger","lick","anal","bdsm","deepthroat","dildo","spanking","beast","tentacle","oral","hand","titty","foot","fisting","nude","suckballs","sub"],"serves":[]},{"id":"rapebeast","cs":"Znásilnění netvorem","file":"rapebeast","variants":[],"missing":["beast","tentacle","sex","doggy","missionary","cowgirl","revcowgirl","scissor","finger","lick","anal"],"serves":[]}]},{"name":"Filmové studio","types":[{"id":"studiocrew","cs":"Filmový štáb (společný zástupce)","file":"studiocrew","variants":[{"name":"Základní","pos":"standing on a film set, holding a clipboard, stage lights"},{"name":"Přestávka","pos":"sitting on an equipment crate, holding a cup of coffee, film set in the background"},{"name":"Klapka","pos":"holding a film clapperboard, smiling, film set, stage lights"}],"missing":["profile","portrait"],"serves":["stagehand","crystalpurifier","director","cameramage"]},{"id":"stagehand","cs":"Pomocnice na scéně","file":"stagehand","variants":[{"name":"Základní","pos":"moving props on a film set, wearing work clothes and gloves, wooden scenery","outfit":true},{"name":"Malování kulis","pos":"painting a wooden stage backdrop, wearing work overalls, paint buckets","outfit":true},{"name":"Reflektory","pos":"adjusting a stage light on a ladder, wearing work clothes and gloves, dark studio","outfit":true}],"missing":["maid","craft","studiocrew","profile","portrait"],"serves":[]},{"id":"director","cs":"Režisérka","file":"director","variants":[{"name":"Základní","pos":"sitting in a director chair, pointing forward, film set, stage lights"},{"name":"S megafonem","pos":"standing and shouting through a megaphone, film set, stage lights"},{"name":"Scénář","pos":"reading a script, thoughtful expression, sitting in a director chair, film set"}],"missing":["formal","studiocrew","profile","portrait"],"serves":[]},{"id":"cameramage","cs":"Kameramanka","file":"cameramage","variants":[{"name":"Základní","pos":"operating a large magical camera with a glowing crystal lens, film set"},{"name":"Detail kamery","pos":"looking through a brass magical camera, close-up, glowing crystal lens, dark background"},{"name":"Venkovní záběr","pos":"filming outdoors with a magical camera on a tripod, meadow, daylight"}],"missing":["studiocrew","profile","portrait"],"serves":[]},{"id":"crystalpurifier","cs":"Čistička krystalů","file":"crystalpurifier","variants":[{"name":"Základní","pos":"examining a glowing crystal at a desk, magical film editing room, dark room"},{"name":"Třídění krystalů","pos":"sorting glowing crystals on shelves, magical archive, blue light"},{"name":"Lupa","pos":"looking at a crystal through a magnifying glass, concentrated expression, desk lamp"}],"missing":["studiocrew","profile","portrait"],"serves":[]}]},{"name":"Vzácné a kostýmy","types":[{"id":"puppygirl","cs":"Psí kostým","file":"puppy","variants":[],"missing":["ecchi","bunny","nude"],"serves":[]},{"id":"ponygirl","cs":"Koňský kostým","file":"ponygirl","variants":[],"missing":["ecchi","bunny","nude"],"serves":[]},{"id":"catgirl","cs":"Kočičí kostým","file":"catgirl","variants":[],"missing":["ecchi","bunny","nude"],"serves":[]},{"id":"birthhuman","cs":"Porod člověka","file":"birthhuman","variants":[],"missing":["profile","portrait"],"serves":[]},{"id":"birthbeast","cs":"Porod netvora","file":"birthbeast","variants":[],"missing":["profile","portrait"],"serves":[]}]}];
+// The rules: how a prompt is put together. Nothing here touches the page, so the tests run it in Node.
+const FORMAT = 1;
+const KINDS = ['Obličej', 'Vlasy', 'Postava', 'Znamení', 'Výchozí oblečení', 'Spouštěcí slovo LoRA', 'Jiné'];
+const OUTFIT = 'Výchozí oblečení', TRIGGER = 'Spouštěcí slovo LoRA', ONE_ONLY = ['Vlasy', OUTFIT];
+const TARGETS = {
+    comfy: {name: 'ComfyUI', weights: 'colon'},
+    invoke: {name: 'InvokeAI', weights: 'after'},
+    easy: {name: 'Easy Diffusion (novější, verze 4)', weights: 'colon'},
+    easyold: {name: 'Easy Diffusion (starší)', weights: 'after'},
+    plain: {name: 'Bez vah (FLUX a podobné)', weights: 'none'},
+};
+const STEPS = {start: 'Společný začátek', trigger: 'Spouštěcí slovo LoRA', girl: 'Části dívky', outfit: 'Výchozí oblečení', scene: 'Text varianty typu', preg: 'Těhotná', end: 'Společný konec'};
+const DEFAULT_ORDER = Object.keys(STEPS);
+let counter = 0;
+const newId = () => Date.now().toString(36) + (counter++).toString(36) + Math.random().toString(36).slice(2, 6);
+
+// ---- text to expressions. A comma or a new line ends one, but not inside of brackets.
+function splitPrompt(text) {
+    const out = [];
+    let depth = 0, one = '';
+    for (let i = 0; i < text.length; i++) {
+        const c = text[i];
+        if (c === '\\' && i + 1 < text.length) { one += c + text[++i]; continue; }
+        if ('([{'.includes(c)) depth++;
+        else if (')]}'.includes(c)) depth = Math.max(0, depth - 1);
+        if ((c === ',' && !depth) || c === '\n' && !depth) { out.push(one); one = ''; } else one += c === '\n' ? ' ' : c;
+    }
+    // a bracket nobody closed must not swallow the rest
+    if (depth && one.includes(',') && !balanced(one)) out.push(...one.split(/,/)); else out.push(one);
+    return out.map(t => t.replace(/\s+/g, ' ').trim()).filter(Boolean);
+}
+function balanced(text) {
+    let depth = 0;
+    for (let i = 0; i < text.length; i++) {
+        if (text[i] === '\\') { i++; continue; }
+        if (text[i] === '(') depth++;
+        if (text[i] === ')' && --depth < 0) return false;
+    }
+    return !depth;
+}
+function closing(text, from) {      // where the bracket opened at `from` closes, or -1
+    let depth = 0;
+    for (let i = from; i < text.length; i++) {
+        if (text[i] === '\\') { i++; continue; }
+        if (text[i] === '(') depth++;
+        if (text[i] === ')' && !--depth) return i;
+    }
+    return -1;
+}
+// A piece is a text or {weight, inner}. "(a:1.2)" is a weight anywhere, "(a)" only when it is the whole expression:
+// "ivy (soul calibur)" is a name with a bracket in it.
+function parseWeights(text) {
+    const out = [];
+    let plain = '';
+    const flush = () => { if (plain) out.push(plain); plain = ''; };
+    for (let i = 0; i < text.length; i++) {
+        const c = text[i];
+        if (c === '\\' && i + 1 < text.length) { plain += c + text[++i]; continue; }
+        if (c === '(') {
+            const end = closing(text, i);
+            if (end > 0) {
+                const inside = text.slice(i + 1, end), m = /^([\s\S]*[^\\\s:])\s*:\s*(\d*\.?\d+)\s*$/.exec(inside);
+                if (m || (i === 0 && end === text.length - 1 && inside.trim())) {
+                    flush();
+                    out.push({weight: m ? Number(m[2]) : 1.1, inner: splitPrompt(m ? m[1] : inside).map(parseWeights)});
+                    i = end;
+                    continue;
+                }
+            }
+        }
+        plain += c === '(' || c === ')' ? '\\' + c : c;
+    }
+    flush();
+    return out;
+}
+const round = n => String(Math.round(n * 100) / 100);
+function writePieces(pieces, how) {
+    return pieces.map(p => {
+        if (typeof p === 'string') return how === 'none' ? p.replace(/\\([()])/g, '$1') : p;
+        const inner = p.inner.map(one => writePieces(one, how)).join(', ');
+        return how === 'none' ? inner : how === 'after' ? '(' + inner + ')' + round(p.weight) : '(' + inner + ':' + round(p.weight) + ')';
+    }).join('');
+}
+const convert = (expression, target) => writePieces(parseWeights(expression), TARGETS[target].weights);
+// the same expression whatever its letters and weight
+const keyOf = expression => writePieces(parseWeights(expression), 'none').toLowerCase().replace(/\s+/g, ' ').trim();
+const isWeighted = expression => parseWeights(expression).some(p => typeof p !== 'string');
+// single expressions, also those inside of brackets
+const members = expression => splitPrompt(keyOf(expression));
+
+function join(sources, omit) {
+    const out = [], at = new Map(), gone = new Set(splitPrompt(omit || '').map(keyOf));
+    for (const source of sources) for (const text of splitPrompt(source.text || '')) {
+        const key = keyOf(text);
+        if (!key || gone.has(key)) continue;
+        if (at.has(key)) {
+            const old = out[at.get(key)];
+            if (!isWeighted(old.text) && isWeighted(text)) old.text = text;
+            continue;
+        }
+        at.set(key, out.length);
+        out.push({text, key, source});
+    }
+    return out;
+}
+
+// ---- the whole prompt. Only what is written in some field gets into it.
+function compose({common = {}, girl, variant = {}, order = DEFAULT_ORDER, preg = ''}) {
+    const parts = ((girl && girl.parts) || []).filter(p => p.on), from = (p, field) => ({text: p[field], kind: 'girl', id: p.id, field, label: girl.name + ': ' + p.name});
+    const own = {start: [{text: common.start, kind: 'common', field: 'start', label: 'Společný začátek'}],
+        end: [{text: common.end, kind: 'common', field: 'end', label: 'Společný konec'}],
+        trigger: parts.filter(p => p.kind === TRIGGER).map(p => from(p, 'pos')),
+        girl: parts.filter(p => p.kind !== TRIGGER && p.kind !== OUTFIT).map(p => from(p, 'pos')),
+        outfit: variant.outfit ? [] : parts.filter(p => p.kind === OUTFIT).map(p => from(p, 'pos')),
+        scene: [{text: variant.pos, kind: 'type', field: 'pos', label: 'Varianta: ' + variant.name}],
+        preg: [{text: preg, kind: 'common', field: 'preg', label: 'Těhotná'}]};
+    const positive = order.flatMap(step => own[step] || []);
+    const negative = [{text: common.neg, kind: 'common', field: 'neg', label: 'Společný negativní'},
+        ...parts.filter(p => !(variant.outfit && p.kind === OUTFIT)).map(p => from(p, 'neg')),
+        {text: variant.neg, kind: 'type', field: 'neg', label: 'Varianta: ' + variant.name}];
+    const pos = join(positive, variant.omit), neg = join(negative, variant.omit), bad = new Set(neg.flatMap(t => members(t.text)));
+    return {pos, neg, both: [...new Set(pos.flatMap(t => members(t.text)).filter(k => bad.has(k)))]};
+}
+const write = (tokens, target) => tokens.map(t => convert(t.text, target)).join(', ');
+
+// ---- everyone is an adult. This looks at the positive text and adds nothing to it.
+const YOUNG = ['child', 'children', 'childlike', 'kid', 'kids', 'teen', 'teens', 'teenage', 'teenaged', 'teenager', 'teenagers', 'preteen', 'preteens', 'pre-teen', 'tween', 'adolescent', 'adolescents', 'juvenile', 'loli', 'lolis', 'lolita', 'lolicon', 'shota', 'shotacon', 'toddler', 'toddlers', 'underage', 'underaged', 'schoolgirl', 'schoolgirls', 'schoolboy', 'schoolchild', 'school girl', 'school girls', 'young girl', 'young girls', 'little girl', 'little girls', 'elementary school', 'middle school', 'junior high', 'high school', 'high schooler', 'dítě', 'děti', 'dětská', 'školačka', 'školačky', 'holčička', 'holčičky', 'nezletilá', 'náctiletá'];
+const SMALL = ['one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen'];
+const EDGE = ['(?<![\\p{L}\\p{N}])', '(?![\\p{L}\\p{N}])'];
+const YOUNG_RE = new RegExp(EDGE[0] + '(?:' + [...YOUNG].sort((a, b) => b.length - a.length).map(w => w.replace(/[ -]/g, '[ -]?')).join('|') + ')' + EDGE[1], 'iu');
+const NUMBER = '(\\d{1,3}|' + SMALL.join('|') + ')';
+const AGE_RES = [NUMBER + '[ -]*(?:years?|yrs?)[ -]*(?:old|of age)', NUMBER + ' ?(?:yo|y/o|y\\.o\\.?|let)', '(?:age|aged|age of|age is|věk)[ :=]*' + NUMBER].map(r => new RegExp(EDGE[0] + r + EDGE[1], 'giu'));
+function findYoung(text) {      // the words that describe a child, or ''
+    const plain = keyOf(String(text || '').replace(/,/g, ' , ')).replace(/_/g, ' ').replace(/ , /g, ', ');
+    const word = YOUNG_RE.exec(plain);
+    if (word) return word[0];
+    for (const re of AGE_RES) for (const m of plain.matchAll(re)) {
+        const age = /^\d/.test(m[1]) ? Number(m[1]) : SMALL.indexOf(m[1].toLowerCase()) + 1;
+        if (age < 18) return m[0];
+    }
+    return '';
+}
+/// Where the finished positive prompt describes a child: [{word, source}]
+function checkAdult(tokens) {
+    const out = [];
+    for (const t of tokens) { const word = findYoung(t.text); if (word) out.push({word, source: t.source}); }
+    if (!out.length) { const word = findYoung(tokens.map(t => t.text).join(', ')) || findYoung(tokens.map(t => t.text).join(' ')); if (word) out.push({word, source: null}); }
+    return out;
+}
+
+/// A result changed by hand becomes a variant: what is not from elsewhere is its text, what is missing is left out.
+function variantFromEdit(text, negText, composed) {
+    const read = t => new Map(splitPrompt(t).map(x => [keyOf(x), x]));
+    const take = (map, tokens) => {
+        const others = new Map(tokens.filter(t => t.source.kind !== 'type').map(t => [t.key, t.text]));
+        return {own: [...map].filter(([k, x]) => !others.has(k) || isWeighted(x) && others.get(k) !== x).map(([, x]) => x).join(', '),
+            lost: [...others].filter(([k]) => !map.has(k)).map(([, x]) => x)};
+    };
+    const p = take(read(text), composed.pos), n = take(read(negText), composed.neg);
+    return {pos: p.own, neg: n.own, omit: [...new Set([...p.lost, ...n.lost])].join(', ')};
+}
+
+const fileName = (base, number, preg) => (preg ? 'preg' : '') + base + number + '.png';
+
+// ---- the saved data
+const str = v => typeof v === 'string' ? v : v == null ? '' : String(v);
+const list = v => Array.isArray(v) ? v.filter(x => x && typeof x === 'object' && !Array.isArray(x)) : [];
+const obj = v => v && typeof v === 'object' && !Array.isArray(v) ? v : {};
+const makeVariant = v => ({...v, id: str(v.id) || newId(), name: str(v.name) || 'Varianta', pos: str(v.pos), neg: str(v.neg), note: str(v.note), omit: str(v.omit), outfit: !!v.outfit, size: str(v.size)});
+const makePart = p => ({...p, id: str(p.id) || newId(), name: str(p.name) || str(p.kind) || 'Část', kind: KINDS.includes(p.kind) ? p.kind : 'Jiné', pos: str(p.pos), neg: str(p.neg), on: p.on !== false});
+const makeGirl = g => ({...g, id: str(g.id) || newId(), name: str(g.name) || 'Bez jména', lora: str(g.lora), loraWeight: str(g.loraWeight), parts: list(g.parts).map(makePart)});
+const makeCommon = c => ({...c, id: str(c.id) || newId(), name: str(c.name) || 'Sada', start: str(c.start), end: str(c.end), neg: str(c.neg)});
+const emptyGirl = name => makeGirl({name, parts: KINDS.map(kind => ({name: kind, kind}))});
+const SIZE = '832 × 1216';
+const firstVariants = type => (type.variants && type.variants.length ? type.variants : [{name: 'Základní'}]).map(v => makeVariant({size: SIZE, ...v}));
+const SAMPLE = {name: 'Xena (ukázka)', parts: [
+    {name: 'Věk', kind: 'Postava', pos: 'woman in her early 30s'},
+    {name: 'Obličej', kind: 'Obličej', pos: 'long face with a strong square jaw, broad chin, high prominent cheekbones, straight medium-width nose, full lips with a firm set, thick straight dark eyebrows, slightly hooded eyes, intense gaze, piercing ice-blue eyes'},
+    {name: 'Vlasy', kind: 'Vlasy', pos: 'long straight black hair past the shoulders, blunt bangs'},
+    {name: 'Postava', kind: 'Postava', pos: 'sun-tanned skin, about 180 cm tall, athletic mesomorph build, broad shoulders, toned muscular arms, medium-large firm bust, defined waist, flat strong abdomen, moderate hips, long muscular legs'},
+    {name: 'Jizva', kind: 'Znamení', pos: 'thin old scar on the left forearm'},
+    {name: 'Bronzová zbroj', kind: OUTFIT, pos: 'wearing dark brown leather battle dress with knee-length leather strips, bronze breastplate with swirl ornaments, bronze shoulder guards, bronze armbands, tall leather boots, colour palette of dark brown, black, aged bronze'},
+    {name: 'Spouštěcí slovo', kind: TRIGGER, pos: 'vcxena', on: false}]};
+const COMMON = {name: 'Kreslený styl SDXL', start: 'masterpiece, best quality, very aesthetic, 1girl, solo, adult woman',
+    end: 'fantasy game illustration, digital painting, clean line art, soft painterly shading, detailed face',
+    neg: 'worst quality, low quality, bad anatomy, bad hands, extra fingers, missing fingers, extra limbs, deformed, text, logo, watermark, signature, photo, photorealistic, 3d render, multiple views, child, teen'};
+
+/// Makes sound data out of whatever was in the file. Fields it does not know stay.
+function normalize(data, groups) {
+    const d = {...obj(data)};
+    d.format = FORMAT;
+    d.common = list(d.common).map(makeCommon);
+    if (!d.common.length) d.common = [makeCommon(COMMON)];
+    d.girls = list(d.girls).map(makeGirl);
+    d.preg = typeof d.preg === 'string' ? d.preg : 'pregnant';
+    d.order = [...new Set((Array.isArray(d.order) ? d.order : []).filter(s => typeof s === 'string' && Object.hasOwn(STEPS, s)))];
+    for (const step of DEFAULT_ORDER) if (!d.order.includes(step)) d.order.splice(step === 'end' ? d.order.length : Math.min(DEFAULT_ORDER.indexOf(step), d.order.length), 0, step);
+    d.own = list(d.own).map(t => ({...t, id: str(t.id) || 'own-' + newId(), cs: str(t.cs) || str(t.file) || 'Vlastní typ', file: str(t.file) || 'profile'}));
+    const old = obj(d.types), all = [...groups.flatMap(g => g.types), ...d.own];
+    d.types = {...old};
+    for (const type of all) {
+        const t = Object.hasOwn(old, type.id) ? obj(old[type.id]) : null;
+        const variants = t ? list(t.variants).map(makeVariant) : firstVariants(type);
+        d.types[type.id] = {...t, variants: variants.length ? variants : firstVariants({}), fav: !!(t && t.fav)};
+    }
+    d.ui = {...obj(d.ui)};
+    for (const k of ['sel', 'closed', 'number', 'file']) d.ui[k] = {...obj(d.ui[k])};
+    if (!Object.hasOwn(TARGETS, d.ui.target)) d.ui.target = 'comfy';
+    return d;
+}
+function firstData(groups) {
+    const d = normalize({girls: [SAMPLE]}, groups);
+    d.ui.girl = d.girls[0].id;
+    d.ui.type = 'profile';
+    for (const g of groups) if (g.closed) d.ui.closed[g.name] = true;
+    return d;
+}
+/// Reads the text of a saved file: {data} or {error: 'broken' | 'newer'}
+function readSaved(text, groups) {
+    let raw;
+    try { raw = JSON.parse(text.replace(/^\uFEFF/, '')); } catch { return {error: 'broken'}; }
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw) || !(Number(raw.format) >= 1) || !raw.types) return {error: 'broken'};
+    if (raw.format > FORMAT) return {error: 'newer'};
+    return {data: normalize(raw, groups)};
+}
+
+// ---- export and import
+const MARK = 'velvet-crown-prompty';
+function exportData(data, what, id) {
+    const head = {kind: MARK, format: FORMAT, what};
+    if (what === 'girl') return {...head, girls: data.girls.filter(g => g.id === id)};
+    if (what === 'type') return {...head, own: data.own.filter(t => t.id === id), types: {[id]: {variants: data.types[id].variants}}};
+    const {girls, common, own, types} = data;
+    return {...head, girls, common, own, types};
+}
+const sameText = (a, b, fields) => fields.every(f => (a[f] || '') === (b[f] || ''));
+const V_FIELDS = ['name', 'pos', 'neg', 'note', 'omit', 'outfit', 'size'];
+/// What a file would add: {girls: [{girl, clash}], variants: [{type, variant}], common, own} or {error}
+function planImport(text, data) {
+    let raw;
+    try { raw = JSON.parse(text.replace(/^\uFEFF/, '')); } catch { return {error: 'Tohle není soubor ze skladače promptů.'}; }
+    if (!raw || typeof raw !== 'object' || (raw.kind !== MARK && !(raw.format && raw.types))) return {error: 'Tohle není soubor ze skladače promptů.'};
+    if (raw.format > FORMAT) return {error: 'Soubor je z novější verze skladače.'};
+    const plain = g => JSON.stringify([g.name, g.lora, g.loraWeight, g.parts.map(p => [p.name, p.kind, p.pos, p.neg, p.on])]);
+    const girls = list(raw.girls).map(makeGirl).filter(g => !data.girls.some(o => plain(o) === plain(g))).map(girl => ({girl, clash: data.girls.some(o => o.name === girl.name)}));
+    const own = list(raw.own).filter(t => typeof t.id === 'string' && !Object.hasOwn(data.types, t.id)).map(t => ({id: t.id, cs: str(t.cs) || 'Vlastní typ', file: str(t.file) || 'profile'}));
+    const variants = [];
+    let unknown = 0;
+    for (const [type, t] of Object.entries(obj(raw.types))) {
+        const known = Object.hasOwn(data.types, type);
+        if (!known && !own.some(o => o.id === type)) { unknown++; continue; }
+        for (const variant of list(obj(t).variants).map(makeVariant)) {
+            if (known && data.types[type].variants.some(v => sameText(v, variant, V_FIELDS)) || !variant.pos && !variant.neg && !variant.note && !variant.omit) continue;
+            variants.push({type, variant});
+        }
+    }
+    const common = list(raw.common).map(makeCommon).filter(c => !data.common.some(o => sameText(o, c, ['name', 'start', 'end', 'neg'])));
+    return {girls, own, variants, common, unknown};
+}
+function freeName(name, taken) {
+    if (!taken.includes(name)) return name;
+    for (let i = 2; ; i++) if (!taken.includes(name + ' (' + i + ')')) return name + ' (' + i + ')';
+}
+/// `clash` says for each girl with a known name: copy, replace or skip.
+function applyImport(data, plan, clash = {}) {
+    for (const {girl, clash: same} of plan.girls) {
+        const what = same ? clash[girl.id] || 'copy' : 'copy', fresh = {...girl, id: newId(), parts: girl.parts.map(p => ({...p, id: newId()}))};
+        if (what === 'skip') continue;
+        const at = data.girls.findIndex(g => g.name === girl.name);
+        if (what === 'replace' && at >= 0) data.girls[at] = {...fresh, id: data.girls[at].id};
+        else data.girls.push({...fresh, name: freeName(girl.name, data.girls.map(g => g.name))});
+    }
+    for (const t of plan.own) { data.own.push({...t}); data.types[t.id] = {variants: [], fav: false}; }
+    for (const {type, variant} of plan.variants) {
+        const there = data.types[type].variants;
+        there.push({...variant, id: newId(), name: freeName(variant.name, there.map(v => v.name))});
+    }
+    for (const t of plan.own) if (!data.types[t.id].variants.length) data.types[t.id].variants = firstVariants({});
+    for (const c of plan.common) data.common.push({...c, id: newId(), name: freeName(c.name, data.common.map(o => o.name))});
+}
+
+if (typeof module !== 'undefined') module.exports = {splitPrompt, convert, keyOf, members, compose, write, findYoung, checkAdult, variantFromEdit, fileName, normalize, firstData, readSaved, exportData, planImport, applyImport, emptyGirl, TARGETS, DEFAULT_ORDER, KINDS, FORMAT};
+
+// Where the data are kept. Started by PromptBuilder.cmd, the page talks to its little server, which keeps prompty.json
+// beside the tool. Opened by itself, it can only use the memory of the browser.
+// load() gives {text, version} or null, save() gives {version}, {conflict: true} or throws.
+function makeStore() {
+    if (document.querySelector('meta[name="prompt-builder-server"]')) {
+        const ask = async (what, headers = {}, body = '') => {
+            let answer;
+            try { answer = await fetch(what, {method: 'POST', body, headers, cache: 'no-store'}); } catch { throw new Error('okno spouštěče je zavřené, spusť PromptBuilder.cmd znovu'); }
+            if (!answer.ok && answer.status !== 404 && answer.status !== 409) throw new Error(await answer.text() || 'chyba ' + answer.status);
+            return answer;
+        };
+        addEventListener('pagehide', () => navigator.sendBeacon('bye'));
+        addEventListener('pageshow', () => ask('ping').catch(() => {}));
+        return {
+            file: true,
+            async load() { const a = await ask('load'); return a.status === 404 ? null : {text: await a.text(), version: a.headers.get('X-Version')}; },
+            async save(text, version, force) {
+                const a = await ask('save', {'X-Base': version || 'none', 'X-Force': force ? '1' : '0'}, text);
+                return a.status === 409 ? {conflict: true} : {version: a.headers.get('X-Version')};
+            },
+            async backups() { return (await ask('backups')).json(); },
+            async backup(name) { const a = await ask('backup', {'X-Name': name}); return a.status === 404 ? null : a.text(); },
+            async aside() { await ask('aside'); },
+        };
+    }
+    const KEY = 'velvet-crown-prompty', read = () => localStorage.getItem(KEY);
+    return {
+        file: false,
+        async load() { const text = read(); return text === null ? null : {text, version: text}; },
+        async save(text, version, force) {
+            if (!force && (read() ?? '') !== (version ?? '')) return {conflict: true};
+            localStorage.setItem(KEY, text);
+            return {version: text};
+        },
+        async backups() { return []; },
+        async backup() { return null; },
+        async aside() { localStorage.setItem(KEY + '-poskozene', read() || ''); localStorage.removeItem(KEY); },
+    };
+}
+
+// The page itself. Texts of the user get into it only as text, never as HTML.
+const $ = id => document.getElementById(id);
+function h(tag, props = {}, ...children) {
+    const el = document.createElement(tag);
+    for (const [k, v] of Object.entries(props || {})) {
+        if (v === undefined || v === null) continue;
+        if (k.startsWith('on')) el.addEventListener(k.slice(2), v);
+        else if (k in el && k !== 'list' && !k.startsWith('aria')) el[k] = v;
+        else el.setAttribute(k, v);
+    }
+    for (const c of children.flat()) if (c !== null && c !== undefined && c !== false) el.append(c);
+    return el;
+}
+const store = makeStore();
+let data, version = null, edit = null, search = '', paused = false, saved = '', savedDoc = '', timer = 0, saving = null, dirty = false;
+const past = [], future = [];
+let lastKey = '', lastTime = 0;
+
+const allTypes = () => [...GROUPS.flatMap(g => g.types), ...data.own];
+const type = () => allTypes().find(t => t.id === data.ui.type) || allTypes()[0];
+const variants = (t = type()) => data.types[t.id].variants;
+const variant = () => variants().find(v => v.id === data.ui.sel[type().id]) || variants()[0];
+const girl = () => data.girls.find(g => g.id === data.ui.girl) || data.girls[0] || null;
+const common = () => data.common.find(c => c.id === data.ui.common) || data.common[0];
+const typeFile = (t = type()) => { const f = data.ui.file[t.id]; return f && [t.file, ...(t.files || [])].includes(f) ? f : t.file; };
+const typeNumber = () => Math.max(1, Number(data.ui.number[type().id]) || 1);
+const filled = v => !!(v.pos || v.neg);
+const nameOf = id => (allTypes().find(t => t.id === id) || {cs: id}).cs;
+
+// ---- changes, undo and saving
+const docOf = d => JSON.stringify({...d, ui: undefined});
+/// A change of the data that can be undone. Typing into one field (the same `key`) is one step.
+function change(fn, key = '') {
+    const now = Date.now();
+    if (!key || key !== lastKey || now - lastTime > 1500) { past.push(docOf(data)); if (past.length > 100) past.shift(); }
+    future.length = 0;
+    lastKey = key; lastTime = now;
+    fn();
+    touch();
+}
+/// A change of what is selected: saved, but not a step of undo.
+function touch() {
+    dirty = true;
+    clearTimeout(timer);
+    timer = setTimeout(save, 350);
+    showStatus();
+}
+function step(from, to) {
+    if (!from.length) return;
+    to.push(docOf(data));
+    data = normalize({...JSON.parse(from.pop()), ui: data.ui}, GROUPS);
+    lastKey = ''; edit = null;
+    touch();
+    render();
+}
+const undo = () => step(past, future), redo = () => step(future, past);
+
+function showStatus(error) {
+    const s = $('status');
+    if (!s) return;
+    s.className = error ? 'bad' : '';
+    s.textContent = error ? 'Neuloženo: ' + error : paused ? 'Ukládání čeká' : dirty || saving ? 'Ukládám…' : saved ? 'Uloženo ' + saved + (store.file ? '' : ' (jen v tomto prohlížeči)') : '';
+    if ($('undo')) { $('undo').disabled = !past.length; $('redo').disabled = !future.length; }
+}
+async function save(force = false) {
+    clearTimeout(timer);
+    if (paused && !force) return;
+    if (saving) { await saving; if (!dirty && !force) return; }
+    saving = (async () => {
+        const text = JSON.stringify(data, null, 1);
+        dirty = false;
+        showStatus();
+        let error = '';
+        try {
+            const answer = await store.save(text, version, force);
+            if (answer.conflict) { dirty = true; await conflict(); }
+            else { version = answer.version; savedDoc = docOf(JSON.parse(text)); saved = new Date().toLocaleTimeString('cs-CZ', {hour: '2-digit', minute: '2-digit'}); }
+        } catch (e) { dirty = true; error = e.message; clearTimeout(timer); timer = setTimeout(save, 5000); }
+        saving = null;
+        showStatus(error);
+    })();
+    return saving;
+}
+/// Somebody else saved in the meantime: another window, or an editor of text.
+async function conflict() {
+    const other = await store.load(), read = other ? readSaved(other.text, GROUPS) : {error: 'broken'};
+    if (read.data) {
+        const theirs = docOf(read.data);
+        if (theirs === savedDoc || theirs === docOf(data)) { version = other.version; timer = setTimeout(save, 0); return; }     // only the selection differs
+        if (docOf(data) === savedDoc) { data = {...read.data, ui: data.ui}; version = other.version; savedDoc = theirs; timer = setTimeout(save, 0); render(); toast('Načteno, co se uložilo v jiném okně.'); return; }
+    }
+    paused = true;
+    dialog('Data se mezitím změnila jinde', [h('p', {}, 'Skladač je nejspíš otevřený dvakrát a v druhém okně se uložila jiná úprava. Která verze má platit?')], [
+        read.data && ['Načíst tu novější', () => { past.push(docOf(data)); data = read.data; version = other.version; savedDoc = docOf(data); paused = false; dirty = false; edit = null; render(); showStatus(); toast('Načteno. Svou verzi vrátíš tlačítkem Zpět.'); }],
+        ['Uložit tuhle', () => { paused = false; save(true); }, 'main']].filter(Boolean), false);
+}
+addEventListener('beforeunload', e => { if ((dirty || saving) && !paused) { save(); e.preventDefault(); } });
+document.addEventListener('visibilitychange', () => { if (document.hidden && dirty) save(); });
+
+// ---- small helpers of the page
+let toastTimer = 0;
+function toast(text) { $('toast').textContent = text; $('toast').classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(() => $('toast').classList.remove('show'), 2600); }
+/// buttons: [text, action, class]; an action that returns false keeps the dialog open
+function dialog(title, body, buttons = [], closable = true) {
+    const d = h('dialog', {'aria-label': title}), form = h('form', {method: 'dialog', onsubmit: e => e.preventDefault()}, h('h2', {}, title), body);
+    const foot = h('div', {className: 'foot'});
+    if (closable) foot.append(h('button', {type: 'button', onclick: () => d.close()}, buttons.length ? 'Zrušit' : 'Zavřít'));
+    for (const [text, action, cls] of buttons) foot.append(h('button', {type: 'button', className: cls || '', onclick: () => { if (action() !== false) d.close(); }}, text));
+    form.append(foot);
+    d.append(form);
+    d.addEventListener('cancel', e => { if (!closable) e.preventDefault(); });
+    d.addEventListener('close', () => d.remove());
+    document.body.append(d);
+    d.showModal();
+    form.querySelectorAll('textarea').forEach(fit);
+    return d;
+}
+const confirmDelete = (what, action, needed = true) => needed ? dialog('Smazat?', [h('p', {}, what + ' Vrátit to jde tlačítkem Zpět.')], [['Smazat', action, 'main']]) : action();
+function fit(t) { t.style.height = 'auto'; t.style.height = Math.min(t.scrollHeight + 2, 260) + 'px'; }
+/// A labelled text field of `object[key]` which saves as one types.
+function field(label, object, key, {rows = 0, hint, after, id, placeholder} = {}) {
+    const el = h(rows ? 'textarea' : 'input', {value: object[key] || '', placeholder: placeholder || '', id, spellcheck: false, ...(rows ? {rows} : {type: 'text'}),
+        oninput: () => { change(() => { object[key] = el.value; }, (object.id || '') + key); if (rows) fit(el); (after || afterTyping)(); }});
+    return h('label', {className: 'field grow'}, h('span', {}, label), el, hint && h('span', {className: 'hint'}, hint));
+}
+function afterTyping() { renderResult(); renderCounts(); }
+function moveTo(array, from, to) { const [x] = array.splice(from, 1); array.splice(to, 0, x); }
+/// Lets an element be dragged among its siblings; with the keyboard, the arrows on `handle` do the same.
+let dragged = null;
+function sortable(el, handle, array, index, kind) {
+    const go = to => { if (to < 0 || to >= array.length || to === index) return; change(() => moveTo(array, index, to)); render(); const again = document.querySelector(`[data-sort="${kind}-${to}"]`); if (again) again.focus(); };
+    handle.dataset.sort = kind + '-' + index;
+    handle.draggable = true;
+    handle.addEventListener('dragstart', e => { dragged = {array, index}; e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', el.textContent.slice(0, 40)); });
+    handle.addEventListener('dragend', () => { dragged = null; });
+    handle.addEventListener('keydown', e => { const by = {ArrowUp: -1, ArrowLeft: -1, ArrowDown: 1, ArrowRight: 1}[e.key]; if (by && (kind !== 'variant' || e.altKey)) { e.preventDefault(); e.stopPropagation(); go(index + by); } });
+    el.addEventListener('dragover', e => { if (dragged && dragged.array === array) { e.preventDefault(); el.classList.add('drop'); } });
+    el.addEventListener('dragleave', () => el.classList.remove('drop'));
+    el.addEventListener('drop', e => { el.classList.remove('drop'); if (!dragged || dragged.array !== array) return; e.preventDefault(); const from = dragged.index; dragged = null; if (from !== index) { change(() => moveTo(array, from, index)); render(); } });
+}
+
+// ---- the top
+function renderTop() {
+    const g = girl();
+    $('top').replaceChildren(
+        h('h1', {}, 'Skladač promptů'),
+        h('label', {}, 'Dívka', h('select', {id: 'girlselect', onchange: e => { data.ui.girl = e.target.value; edit = null; touch(); render(); }}, data.girls.length ? data.girls.map(x => h('option', {value: x.id, selected: x === g}, x.name)) : h('option', {}, 'žádná'))),
+        h('button', {onclick: addGirl}, 'Nová dívka'),
+        h('label', {}, 'Program', h('select', {id: 'target', onchange: e => { data.ui.target = e.target.value; touch(); renderResult(); }}, Object.entries(TARGETS).map(([k, t]) => h('option', {value: k, selected: k === data.ui.target}, t.name)))),
+        h('button', {onclick: () => settings()}, 'Společné nastavení'),
+        h('button', {onclick: files}, 'Export, import' + (store.file ? ', zálohy' : '')),
+        h('button', {id: 'undo', className: 'icon', title: 'Zpět (Ctrl+Z)', 'aria-label': 'Zpět', onclick: undo}, '↶'),
+        h('button', {id: 'redo', className: 'icon', title: 'Znovu (Ctrl+Y)', 'aria-label': 'Znovu', onclick: redo}, '↷'),
+        h('div', {id: 'status', role: 'status'}));
+    showStatus();
+}
+function addGirl() {
+    const input = h('input', {type: 'text', id: 'newgirl'});
+    const d = dialog('Nová dívka', [h('label', {className: 'field'}, h('span', {}, 'Jméno'), input), h('p', {className: 'hint'}, 'Dostane prázdné části pro obličej, vlasy, postavu a další, které jen vyplníš.')], [['Vytvořit', () => {
+        const made = emptyGirl(freeName(input.value.trim() || 'Nová dívka', data.girls.map(g => g.name)));
+        change(() => data.girls.push(made));
+        data.ui.girl = made.id; edit = null;
+        render();
+    }, 'main']]);
+    input.focus();
+    input.addEventListener('keydown', e => { if (e.key === 'Enter') d.querySelector('button.main').click(); });
+}
+
+// ---- types on the left
+const plainText = s => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+function renderTypes(keep) {
+    const nav = $('types'), top = nav.scrollTop, words = plainText(search.trim());
+    const matches = t => !words || plainText([t.cs, t.id, t.file, ...(t.files || [])].join(' ')).includes(words);
+    const row = (t, where) => h('button', {className: 'type', 'data-type': t.id, 'data-where': where, 'aria-current': String(t.id === type().id), onclick: () => pick(t.id)},
+        h('span', {className: 'name'}, t.cs, h('small', {}, t.id === t.file ? t.id : t.id + ' · ' + t.file)), h('span', {className: 'count'}));
+    const groups = [{name: '★ Oblíbené', id: 'fav', types: allTypes().filter(t => data.types[t.id].fav)}, ...GROUPS, {name: 'Vlastní typy', types: data.own}];
+    const out = [];
+    for (const g of groups) {
+        const show = g.types.filter(matches), closed = !words && data.ui.closed[g.name];
+        if (!show.length) continue;
+        out.push(h('button', {className: 'group', 'aria-expanded': String(!closed), onclick: () => { data.ui.closed[g.name] = !data.ui.closed[g.name]; touch(); renderTypes(); }}, (closed ? '▸ ' : '▾ ') + g.name + ' (' + show.length + ')'));
+        if (!closed) out.push(...show.map(t => row(t, g.id || 'list')));
+    }
+    if (!out.length) out.push(h('p', {className: 'hint'}, 'Nic takového tu není.'));
+    if (!keep) nav.replaceChildren(h('div', {className: 'find'}, h('input', {type: 'search', id: 'search', placeholder: 'Hledat typ…', 'aria-label': 'Hledat typ', value: search, oninput: e => { search = e.target.value; renderTypes(true); }})), h('div', {id: 'typelist'}), h('button', {onclick: ownType, style: 'margin-top:12px'}, 'Přidat vlastní typ'));
+    $('typelist').replaceChildren(...out);
+    nav.scrollTop = top;
+    renderCounts();
+}
+function renderCounts() {
+    for (const b of document.querySelectorAll('.type[data-type]')) {
+        const n = variants({id: b.dataset.type}).filter(filled).length, c = b.querySelector('.count');
+        c.textContent = n;
+        c.className = 'count' + (n ? '' : ' none');
+        c.title = n ? 'Vyplněných variant: ' + n : 'Zatím bez textu';
+    }
+}
+function pick(id) { data.ui.type = id; edit = null; touch(); renderWork(); renderResult(); for (const b of document.querySelectorAll('.type[data-type]')) b.setAttribute('aria-current', String(b.dataset.type === id)); $('work').scrollTop = 0; }
+function ownType() {
+    const cs = h('input', {type: 'text'}), file = h('input', {type: 'text', placeholder: 'například profile'}), bad = h('p', {className: 'bad'});
+    dialog('Vlastní typ', [h('label', {className: 'field'}, h('span', {}, 'Název'), cs), h('label', {className: 'field'}, h('span', {}, 'Začátek názvu souboru'), file), h('p', {className: 'hint'}, 'Hra použije jen názvy, které zná. Jiný název se hodí pro obrázky mimo hru.'), bad], [['Přidat', () => {
+        const f = file.value.trim();
+        if (!cs.value.trim() || !/^[\w -]+$/.test(f)) { bad.textContent = 'Vyplň název a název souboru z písmen bez diakritiky a číslic.'; return false; }
+        const made = {id: 'own-' + newId(), cs: cs.value.trim(), file: f};
+        change(() => { data.own.push(made); data.types[made.id] = {variants: firstVariants({}), fav: false}; });
+        data.ui.type = made.id; edit = null;
+        render();
+    }, 'main']]);
+    cs.focus();
+}
+
+// ---- the middle: variants of the type and parts of the girl
+function renderWork() { renderVariant(); renderGirl(); $('work').querySelectorAll('textarea').forEach(fit); }
+function renderVariant() {
+    const t = type(), own = data.own.includes(t), all = variants(), v = variant(), entry = data.types[t.id];
+    const names = ids => ids.slice(0, 5).map(nameOf).join(', ') + (ids.length > 5 ? ' a dalších ' + (ids.length - 5) : '');
+    const select = id => { data.ui.sel[t.id] = id; edit = null; };
+    const tabs = all.map((x, i) => {
+        const b = h('button', {'aria-pressed': String(x === v), title: 'Přetažením nebo Alt+šipkou změníš pořadí', onclick: () => { select(x.id); touch(); renderWork(); renderResult(); }}, x.name);
+        sortable(b, b, all, i, 'variant');
+        return b;
+    });
+    $('variant').replaceChildren(h('div', {className: 'box type'},
+        h('div', {className: 'row'}, h('h2', {}, t.cs), h('code', {}, t.id.startsWith('own-') ? t.file : t.id), h('span', {className: 'grow'}),
+            h('button', {className: 'icon', 'aria-pressed': String(entry.fav), title: 'Oblíbené typy jsou i nahoře v seznamu', onclick: () => { change(() => { entry.fav = !entry.fav; }); renderTypes(); renderVariant(); }}, entry.fav ? '★ Oblíbený' : '☆ Oblíbený'),
+            own && h('button', {onclick: () => confirmDelete('Typ „' + t.cs + '“ zmizí i se svými variantami.', () => { change(() => { data.own.splice(data.own.indexOf(t), 1); delete data.types[t.id]; }); data.ui.type = 'profile'; render(); })}, 'Smazat typ')),
+        !own && h('p', {className: 'hint'}, t.missing.length ? 'Když chybí, hra použije: ' + names(t.missing) + '. Když chybí i ty, výchozí obrázky hry.' : 'Když chybí, hra použije výchozí obrázky.', h('br'), t.serves.length ? 'Sám zastoupí: ' + names(t.serves) + '.' : 'Jiný typ nezastoupí.'),
+        h('div', {className: 'tabs', role: 'group', 'aria-label': 'Varianty'}, tabs, h('button', {onclick: () => { const made = makeVariant({name: freeName('Varianta ' + (all.length + 1), all.map(x => x.name)), size: v.size}); change(() => all.push(made)); select(made.id); render(); $('vpos').focus(); }}, '+ Nová varianta')),
+        field('Co je na obrázku (pozitivní, anglicky)', v, 'pos', {rows: 2, id: 'vpos', placeholder: 'full body, reading a book in a garden, wearing a long coat'}),
+        field('Co na něm nemá být (negativní)', v, 'neg', {rows: 1, id: 'vneg'}),
+        h('label', {className: 'check'}, h('input', {type: 'checkbox', id: 'voutfit', checked: v.outfit, onchange: e => { change(() => { v.outfit = e.target.checked; }); renderResult(); }}), 'Má vlastní oblečení (výchozí oblečení dívky se vynechá)'),
+        h('div', {className: 'row end'}, field('Název varianty', v, 'name', {after: () => { const b = document.querySelector('.tabs [aria-pressed=true]'); if (b) b.textContent = v.name; renderResult(); }}),
+            h('button', {onclick: () => { const made = {...v, id: newId(), name: freeName(v.name, all.map(x => x.name))}; change(() => all.splice(all.indexOf(v) + 1, 0, made)); select(made.id); render(); }}, 'Duplikovat'),
+            h('button', {onclick: () => confirmDelete('Varianta „' + v.name + '“ zmizí.', () => { change(() => { all.splice(all.indexOf(v), 1); if (!all.length) all.push(...firstVariants({})); }); edit = null; render(); }, filled(v) || !!v.note)}, 'Smazat')),
+        h('details', {id: 'more', open: !!(v.omit || v.note)}, h('summary', {}, 'Vynechat výrazy, rozměr, poznámka'), h('div', {style: 'display:flex;flex-direction:column;gap:9px;margin-top:6px'},
+            field('Vynechat z výsledku', v, 'omit', {id: 'vomit', placeholder: 'solo', hint: 'Výrazy oddělené čárkou, které sem nemají přijít od dívky ani ze společného nastavení.'}),
+            h('div', {className: 'row end'},
+                (() => { const f = field('Rozměr', v, 'size'); f.querySelector('input').setAttribute('list', 'sizes'); return f; })(), h('datalist', {id: 'sizes'}, ['832 × 1216', '1216 × 832', '1024 × 1024', '896 × 1152'].map(s => h('option', {value: s}))),
+                field('Poznámka pro tebe', v, 'note', {}))))));
+}
+function renderGirl() {
+    const g = girl();
+    if (!g) { $('girl').replaceChildren(h('div', {className: 'box girl'}, h('h2', {}, 'Žádná dívka'), h('p', {}, 'Přidej dívku a popiš její vzhled. Použije se u všech jejích obrázků.'), h('div', {}, h('button', {className: 'main', onclick: addGirl}, 'Nová dívka')))); return; }
+    const alone = p => { if (p.on && ONE_ONLY.includes(p.kind)) for (const o of g.parts) if (o !== p && o.kind === p.kind) o.on = false; };
+    const cards = g.parts.map((p, i) => {
+        const handle = h('span', {className: 'handle', role: 'button', tabIndex: 0, title: 'Přetáhni, nebo použij šipky', 'aria-label': 'Přesunout část ' + p.name}, '⠿');
+        const card = h('div', {className: 'part' + (p.on ? '' : ' off'), 'data-part': p.id},
+            h('div', {className: 'head'}, handle,
+                h('input', {type: 'checkbox', checked: p.on, 'aria-label': 'Používat část ' + p.name, title: 'Používat', onchange: e => { change(() => { p.on = e.target.checked; alone(p); }); renderGirl(); $('girl').querySelectorAll('textarea').forEach(fit); renderResult(); }}),
+                h('input', {type: 'text', value: p.name, 'aria-label': 'Název části', oninput: e => { change(() => { p.name = e.target.value; }, p.id + 'name'); renderResult(); }}),
+                h('select', {'aria-label': 'Druh', onchange: e => { change(() => { p.kind = e.target.value; alone(p); }); renderGirl(); $('girl').querySelectorAll('textarea').forEach(fit); renderResult(); }}, KINDS.map(k => h('option', {selected: k === p.kind}, k))),
+                h('button', {className: 'icon', 'aria-label': 'Smazat část ' + p.name, title: 'Smazat', onclick: () => confirmDelete('Část „' + p.name + '“ zmizí.', () => { change(() => g.parts.splice(g.parts.indexOf(p), 1)); render(); }, !!(p.pos || p.neg))}, '✕')),
+            h('textarea', {rows: 1, value: p.pos, spellcheck: false, 'aria-label': p.name + ', pozitivní', 'data-field': 'pos', placeholder: PLACE[p.kind], oninput: e => { change(() => { p.pos = e.target.value; }, p.id + 'pos'); fit(e.target); renderResult(); }}),
+            h('details', {open: !!p.neg}, h('summary', {}, 'Negativní'), h('textarea', {rows: 1, value: p.neg, spellcheck: false, 'aria-label': p.name + ', negativní', 'data-field': 'neg', oninput: e => { change(() => { p.neg = e.target.value; }, p.id + 'neg'); fit(e.target); renderResult(); }})));
+        sortable(card, handle, g.parts, i, 'part');
+        return card;
+    });
+    $('girl').replaceChildren(h('div', {className: 'box girl'},
+        h('div', {className: 'row end'}, field('Dívka', g, 'name', {after: () => { const o = $('girlselect').selectedOptions[0]; if (o) o.textContent = g.name; renderResult(); }}), field('Soubor LoRA', g, 'lora', {placeholder: 'nepovinné'}),
+            h('div', {style: 'width:80px'}, field('Síla LoRA', g, 'loraWeight', {placeholder: '0.8'})),
+            h('button', {onclick: () => { const made = makeGirl({...JSON.parse(JSON.stringify(g)), id: '', name: freeName(g.name, data.girls.map(x => x.name)), parts: g.parts.map(p => ({...p, id: ''}))}); change(() => data.girls.splice(data.girls.indexOf(g) + 1, 0, made)); data.ui.girl = made.id; edit = null; render(); }}, 'Duplikovat'),
+            h('button', {onclick: () => confirmDelete('Dívka „' + g.name + '“ zmizí i se svými částmi.', () => { change(() => data.girls.splice(data.girls.indexOf(g), 1)); edit = null; render(); })}, 'Smazat dívku')),
+        h('p', {className: 'hint'}, 'Popiš vlastní kreslenou postavu, ne skutečného člověka. Zaškrtnuté části se použijí. Vlasy a oblečení platí vždy jen jedny.'),
+        cards, h('div', {}, h('button', {onclick: () => { change(() => g.parts.push(makePart({name: 'Nová část', kind: 'Jiné'}))); render(); [...$('girl').querySelectorAll('.part')].pop().querySelector('textarea').focus(); }}, '+ Přidat část'))));
+}
+const PLACE = {'Obličej': 'oval face, green eyes, freckles', 'Vlasy': 'long wavy red hair', 'Postava': 'tall, athletic build, tanned skin', 'Znamení': 'small scar on the left cheek', 'Výchozí oblečení': 'wearing a dark green traveling cloak, leather boots', 'Spouštěcí slovo LoRA': 'slovo, na které je LoRA naučená', 'Jiné': ''};
+
+// ---- the result on the right
+const composed = () => compose({common: common(), girl: girl(), variant: variant(), order: data.order, preg: data.ui.preg ? data.preg : ''});
+function finished() {
+    const c = composed(), target = data.ui.target;
+    if (!edit) return {c, pos: write(c.pos, target), neg: write(c.neg, target), young: checkAdult(c.pos)};
+    const asTokens = text => splitPrompt(text).map(t => ({text: t, source: null}));
+    return {c, pos: write(asTokens(edit.pos), target), neg: write(asTokens(edit.neg), target), young: checkAdult(asTokens(edit.pos))};
+}
+function goTo(source) {
+    if (!source) return;
+    if (source.kind === 'common') { settings(); const el = $('c-' + source.field); if (el) el.focus(); return; }
+    const el = source.kind === 'type' ? $(source.field === 'neg' ? 'vneg' : 'vpos') : document.querySelector(`[data-part="${source.id}"] [data-field="${source.field}"]`);
+    if (!el) return;
+    if (el.closest('details')) el.closest('details').open = true;
+    el.scrollIntoView({block: 'center'});
+    el.focus();
+    const box = el.closest('.part') || el;
+    box.classList.remove('flash'); void box.offsetWidth; box.classList.add('flash');
+}
+function renderResult() {
+    const f = finished(), target = data.ui.target, g = girl(), v = variant(), file = fileName(typeFile(), typeNumber(), data.ui.preg), t = type();
+    const show = (tokens, id) => h('div', {className: 'out', id, tabIndex: 0, role: 'group', 'aria-label': id === 'outpos' ? 'Pozitivní prompt' : 'Negativní prompt'}, tokens.length ? tokens.flatMap((x, i) => [i ? ', ' : '', h('span', {className: 'k-' + x.source.kind, title: x.source.label + ' (kliknutím upravíš)', onclick: () => goTo(x.source)}, convert(x.text, target))]) : h('em', {className: 'hint'}, 'prázdný'));
+    const area = (key, label) => h('textarea', {id: 'edit' + key, rows: key === 'pos' ? 9 : 5, value: edit[key], spellcheck: false, 'aria-label': label, oninput: e => { edit[key] = e.target.value; renderNotes(finished()); }});
+    const scroll = ['outpos', 'outneg'].map(id => $(id) ? $(id).scrollTop : 0);
+    $('result').replaceChildren(
+        h('div', {className: 'row'}, h('h2', {className: 'grow'}, 'Výsledek'), h('span', {className: 'legend row'}, h('span', {className: 'k-girl'}, 'dívka'), h('span', {className: 'k-type'}, 'typ'), h('span', {className: 'k-common'}, 'společné'))),
+        h('div', {id: 'notes', style: 'display:contents'}),
+        edit ? area('pos', 'Pozitivní prompt, ruční úprava') : show(f.c.pos, 'outpos'),
+        h('button', {className: 'main', id: 'copypos', title: 'Ctrl+Enter', onclick: () => copy('pos')}, 'Kopírovat pozitivní'),
+        edit ? area('neg', 'Negativní prompt, ruční úprava') : show(f.c.neg, 'outneg'),
+        h('button', {className: 'main', id: 'copyneg', title: 'Ctrl+Shift+Enter', onclick: () => copy('neg')}, 'Kopírovat negativní'),
+        edit ? h('div', {className: 'row'}, h('button', {onclick: () => { edit = null; renderResult(); }}, 'Zahodit ruční úpravu'), h('button', {onclick: saveEdit}, 'Uložit jako novou variantu'))
+            : h('div', {}, h('button', {onclick: () => { edit = {pos: f.c.pos.map(x => x.text).join(', '), neg: f.c.neg.map(x => x.text).join(', ')}; renderResult(); $('editpos').focus(); }}, 'Upravit ručně')),
+        h('div', {className: 'box', style: 'margin:0'},
+            h('div', {className: 'row'}, h('span', {}, 'Soubor'), h('code', {id: 'filename'}, file), h('span', {className: 'grow'}),
+                h('button', {className: 'icon', 'aria-label': 'Nižší číslo', disabled: typeNumber() < 2, onclick: () => { data.ui.number[t.id] = typeNumber() - 1; touch(); renderResult(); }}, '−'), h('button', {className: 'icon', 'aria-label': 'Vyšší číslo', onclick: () => { data.ui.number[t.id] = typeNumber() + 1; touch(); renderResult(); }}, '+')),
+            t.files && h('label', {className: 'row'}, 'Druh souboru', h('select', {id: 'filekind', className: 'grow', style: 'width:auto', onchange: e => { data.ui.file[t.id] = e.target.value; touch(); renderResult(); }}, [t.file, ...t.files].map(x => h('option', {selected: x === typeFile()}, x)))),
+            h('div', {className: 'row'}, h('button', {id: 'copyfile', onclick: () => put(file, 'Název souboru zkopírován.')}, 'Kopírovat název souboru'), h('label', {className: 'check'}, h('input', {type: 'checkbox', id: 'preg', checked: !!data.ui.preg, onchange: e => { data.ui.preg = e.target.checked; edit = null; touch(); renderResult(); }}), 'Těhotná')),
+            v.size && h('div', {}, 'Rozměr: ' + v.size),
+            g && g.lora && h('div', {id: 'lora'}, 'V programu nastav LoRA: ' + g.lora + (g.loraWeight ? ', síla ' + g.loraWeight : '')),
+            h('p', {className: 'hint'}, 'Obrázek patří do složky vedle souboru dívky, která se jmenuje stejně jako ten soubor. Když je v ní images.xml, hra se řídí jím.')));
+    if ($('outpos')) $('outpos').scrollTop = scroll[0];
+    if ($('outneg')) $('outneg').scrollTop = scroll[1];
+    renderNotes(f);
+}
+function renderNotes(f) {
+    const v = variant(), out = [];
+    for (const y of f.young) out.push(h('div', {className: 'note stop', role: 'alert'}, '„' + y.word + '“ popisuje dítě nebo dospívající' + (y.source ? ' (' + y.source.label + ')' : '') + '. Postavy jsou dospělé, dokud to neopravíš, pozitivní prompt nejde zkopírovat. ', y.source && h('button', {onclick: () => goTo(y.source)}, 'Ukázat')));
+    if (edit) out.push(h('div', {className: 'note'}, 'Ruční úprava je jednorázová. Při změně dívky nebo typu zmizí, pokud ji neuložíš jako variantu.'));
+    else {
+        if (!v.pos.trim()) out.push(h('div', {className: 'note'}, 'Tahle varianta je prázdná, výsledek je jen z dívky a společného nastavení.'));
+        if (f.c.both.length) out.push(h('div', {className: 'note'}, 'V pozitivním i negativním je zároveň: ' + f.c.both.join(', ')));
+    }
+    if (data.ui.target === 'plain') out.push(h('div', {className: 'note'}, 'Některé modely, třeba FLUX, negativní prompt nepoužívají.'));
+    $('notes').replaceChildren(...out);
+    $('copypos').disabled = !!f.young.length;
+}
+async function put(text, done, from) {
+    try { await navigator.clipboard.writeText(text); toast(done); return; } catch { /* the old way */ }
+    const t = h('textarea', {value: text, readOnly: true, style: 'position:fixed;top:0;left:0;opacity:0'});
+    document.body.append(t); t.select();
+    let ok = false;
+    try { ok = document.execCommand('copy'); } catch { /* neither */ }
+    t.remove();
+    if (ok) { toast(done); return; }
+    const shown = h('textarea', {value: text, readOnly: true, rows: 8});
+    dialog('Schránka nefunguje', [h('p', {}, 'Text je označený, zkopíruj ho klávesami Ctrl+C.'), shown]);
+    shown.focus(); shown.select();
+}
+function copy(which) {
+    const f = finished();
+    if (which === 'pos' && f.young.length) { toast('Nejdřív oprav výraz „' + f.young[0].word + '“.'); return; }
+    return put(f[which], which === 'pos' ? 'Pozitivní prompt zkopírován.' : 'Negativní prompt zkopírován.');
+}
+function saveEdit() {
+    const v = variant(), all = variants(), diff = variantFromEdit(edit.pos, edit.neg, composed());
+    const made = makeVariant({name: freeName(v.name, all.map(x => x.name)), size: v.size, outfit: v.outfit, ...diff, omit: [v.omit, diff.omit].filter(Boolean).join(', ')});
+    change(() => all.splice(all.indexOf(v) + 1, 0, made));
+    data.ui.sel[type().id] = made.id; edit = null;
+    render();
+    toast('Uloženo jako „' + made.name + '“.');
+}
+
+// ---- common settings, export, import and backups
+function settings(orderOpen = false) {
+    const c = common(), old = document.querySelector('dialog.settings'), after = () => renderResult();
+    const again = (open = false) => { render(); settings(open === true); };
+    if (old) old.close();
+    const steps = h('ol', {style: 'margin:0;padding-left:22px'}, data.order.map((s, i) => h('li', {}, STEPS[s] + ' ', h('button', {type: 'button', className: 'icon', 'aria-label': STEPS[s] + ' výš', disabled: !i, onclick: () => { change(() => moveTo(data.order, i, i - 1)); again(true); }}, '↑'), ' ', h('button', {type: 'button', className: 'icon', 'aria-label': STEPS[s] + ' níž', disabled: i === data.order.length - 1, onclick: () => { change(() => moveTo(data.order, i, i + 1)); again(true); }}, '↓'))));
+    const d = dialog('Společné nastavení', [
+        h('p', {className: 'hint'}, 'Přidá se ke každému obrázku. Všechno jde upravit i smazat, nástroj sám nic navíc nepřidává.'),
+        h('div', {className: 'row end'}, h('label', {className: 'field grow'}, h('span', {}, 'Sada'), h('select', {id: 'commonset', onchange: e => { data.ui.common = e.target.value; edit = null; touch(); again(); }}, data.common.map(x => h('option', {value: x.id, selected: x === c}, x.name)))),
+            h('button', {type: 'button', onclick: () => { const made = {...c, id: newId(), name: freeName(c.name, data.common.map(x => x.name))}; change(() => data.common.push(made)); data.ui.common = made.id; again(); }}, 'Duplikovat'),
+            h('button', {type: 'button', disabled: data.common.length < 2, onclick: () => confirmDelete('Sada „' + c.name + '“ zmizí.', () => { change(() => data.common.splice(data.common.indexOf(c), 1)); again(); })}, 'Smazat')),
+        field('Název sady', c, 'name', {after: () => { $('commonset').selectedOptions[0].textContent = c.name; }}),
+        field('Začátek', c, 'start', {rows: 2, after, id: 'c-start'}), field('Konec', c, 'end', {rows: 2, after, id: 'c-end'}), field('Negativní', c, 'neg', {rows: 3, after, id: 'c-neg'}),
+        field('Text pro zaškrtnuté „Těhotná“', data, 'preg', {after, id: 'c-preg'}),
+        h('details', {open: orderOpen}, h('summary', {}, 'Pořadí částí v pozitivním promptu'), steps, h('button', {type: 'button', onclick: () => { change(() => { data.order = [...DEFAULT_ORDER]; }); again(true); }}, 'Výchozí pořadí'))]);
+    d.classList.add('settings');
+}
+function download(name, value) {
+    const a = h('a', {href: URL.createObjectURL(new Blob([JSON.stringify(value, null, 1)], {type: 'application/json'})), download: name.replace(/[\\/:*?"<>|]/g, '_') + '.json'});
+    document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+}
+async function files() {
+    const g = girl(), t = type(), input = h('input', {type: 'file', id: 'importfile', accept: '.json,application/json', onchange: async () => { if (input.files[0]) { const text = await input.files[0].text(); d.close(); importText(text); } }});
+    const place = h('div', {});
+    const d = dialog('Export, import a zálohy', [
+        h('h3', {}, 'Export do souboru'), h('div', {className: 'row'}, h('button', {type: 'button', onclick: () => download('prompty-vse', exportData(data, 'all'))}, 'Všechno'), g && h('button', {type: 'button', onclick: () => download('divka-' + g.name, exportData(data, 'girl', g.id))}, 'Dívka ' + g.name), h('button', {type: 'button', onclick: () => download('typ-' + t.file, exportData(data, 'type', t.id))}, 'Typ ' + t.cs)),
+        h('h3', {}, 'Import ze souboru'), h('p', {className: 'hint'}, 'Nejdřív uvidíš, co se přidá.'), input, place]);
+    if (!store.file) { place.append(h('p', {className: 'note'}, 'Data jsou jen v tomto prohlížeči. Do souboru se ukládají, když skladač spustíš přes PromptBuilder.cmd.')); return; }
+    const names = await store.backups().catch(() => []);
+    place.append(h('h3', {}, 'Zálohy'), h('p', {className: 'hint'}, 'Každý den se před první úpravou uloží předchozí stav. Zůstává posledních 10.'), names.length ? h('div', {className: 'row'}, h('select', {id: 'backup', className: 'grow', style: 'width:auto'}, names.map(n => h('option', {value: n}, niceBackup(n)))), h('button', {type: 'button', onclick: async () => {
+        const text = await store.backup($('backup').value).catch(() => null), read = text ? readSaved(text, GROUPS) : {error: 'broken'};
+        if (!read.data) { toast('Tahle záloha nejde přečíst.'); return; }
+        d.close();
+        change(() => { data = {...read.data, ui: data.ui}; }); edit = null;
+        render();
+        toast('Záloha je obnovená. Předchozí stav vrátíš tlačítkem Zpět.');
+    }}, 'Obnovit')) : h('p', {}, 'Zatím žádná.'));
+}
+function niceBackup(name) { const m = /(\d{4})-(\d\d)-(\d\d)(?:-(\d\d)(\d\d))?/.exec(name); return m ? Number(m[3]) + '. ' + Number(m[2]) + '. ' + m[1] + (m[4] ? ' v ' + m[4] + ':' + m[5] + ', před přepsáním' : ', stav před první úpravou') : name; }
+function importText(text) {
+    const plan = planImport(text, data);
+    if (plan.error) { dialog('Import se nepovedl', [h('p', {}, plan.error)]); return; }
+    const {girls, variants: vs, common: cs, own, unknown} = plan;
+    if (!girls.length && !vs.length && !cs.length && !own.length) { dialog('Import', [h('p', {}, 'V souboru není nic, co by tu ještě nebylo.' + (unknown ? ' Neznámých typů: ' + unknown + '.' : ''))]); return; }
+    const clash = {}, body = [];
+    if (girls.length) body.push(h('h3', {}, 'Dívky: ' + girls.length), h('ul', {}, girls.map(({girl: g, clash: same}) => h('li', {}, g.name + ' ', same && h('select', {style: 'width:auto', 'aria-label': 'Co s dívkou ' + g.name, onchange: e => { clash[g.id] = e.target.value; }}, h('option', {value: 'copy'}, 'už tu je: přidat jako další'), h('option', {value: 'replace'}, 'už tu je: nahradit'), h('option', {value: 'skip'}, 'už tu je: vynechat'))))));
+    if (vs.length) { const by = {}; for (const v of vs) (by[v.type] = by[v.type] || []).push(v.variant.name); body.push(h('h3', {}, 'Varianty: ' + vs.length), h('ul', {}, Object.entries(by).map(([k, n]) => h('li', {}, (own.find(o => o.id === k) || {cs: nameOf(k)}).cs + ': ' + n.join(', '))))); }
+    if (own.length) body.push(h('p', {}, 'Vlastní typy: ' + own.map(o => o.cs).join(', ')));
+    if (cs.length) body.push(h('p', {}, 'Společné sady: ' + cs.map(c => c.name).join(', ')));
+    if (unknown) body.push(h('p', {className: 'note'}, 'Typy, které tahle verze nezná, se vynechají: ' + unknown));
+    dialog('Co se přidá', body, [['Přidat', () => { change(() => applyImport(data, plan, clash)); edit = null; render(); toast('Přidáno.'); }, 'main']]);
+}
+
+// ---- keys, and the start
+function render() { renderTop(); renderTypes(); renderWork(); renderResult(); }
+document.addEventListener('keydown', e => {
+    if (!data) return;
+    const ctrl = e.ctrlKey || e.metaKey, key = e.key.toLowerCase(), modal = document.querySelector('dialog[open]');
+    if (ctrl && e.key === 'Enter' && !modal) { e.preventDefault(); copy(e.shiftKey ? 'neg' : 'pos'); }
+    else if (ctrl && !e.altKey && (key === 'z' || key === 'y') && !(e.target.id || '').startsWith('edit') && e.target.id !== 'search') {
+        if (modal) return;
+        e.preventDefault();
+        (key === 'y' || e.shiftKey ? redo : undo)();
+    } else if (ctrl && key === 's') { e.preventDefault(); save(); }
+    else if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && (e.target.id === 'search' || e.target.classList.contains('type'))) {
+        e.preventDefault();
+        const rows = [...document.querySelectorAll('.type[data-type]')], at = e.target.id === 'search' ? -1 : rows.indexOf(e.target), next = rows[at + (e.key === 'ArrowDown' ? 1 : -1)];
+        if (next) { next.focus(); pick(next.dataset.type); } else if (at === 0) $('search').focus();
+    }
+});
+function begin(d, v = null) { data = d; version = v; savedDoc = v === null ? '' : docOf(d); render(); }
+async function start() {
+    let found;
+    try { found = await store.load(); } catch (e) { document.body.replaceChildren(h('p', {style: 'padding:30px'}, 'Data nejde načíst: ' + e.message)); return; }
+    if (!found) { begin(firstData(GROUPS)); touch(); return; }
+    const read = readSaved(found.text, GROUPS);
+    if (read.data) { begin(read.data, found.version); return; }
+    if (read.error === 'newer') { document.body.replaceChildren(h('p', {style: 'padding:30px'}, 'Tvoje prompty uložila novější verze skladače. Použij ji, tahle by je mohla poškodit, a proto je neotevře.')); return; }
+    // broken: it is put aside, never overwritten
+    let good = null;
+    for (const name of await store.backups().catch(() => [])) { const text = await store.backup(name).catch(() => null), r = text ? readSaved(text, GROUPS) : {}; if (r.data) { good = {name, data: r.data}; break; } }
+    const use = async d => { try { await store.aside(); } catch (e) { dialog('Nejde to', [h('p', {}, 'Poškozený soubor nejde přejmenovat: ' + e.message)]); return; } begin(d); touch(); };
+    dialog('Uložené prompty nejdou přečíst', [h('p', {}, store.file ? 'Soubor prompty.json je poškozený. Zůstane vedle nástroje pod názvem prompty-poskozene.' : 'Data v prohlížeči jsou poškozená. Zůstanou v něm stranou.'), h('p', {}, good ? 'Poslední dobrá záloha: ' + niceBackup(good.name) + '.' : 'Žádná dobrá záloha tu není.')], [
+        ['Začít znovu', () => { use(firstData(GROUPS)); }, good ? '' : 'main'], good && ['Obnovit zálohu', () => { use(good.data); }, 'main']].filter(Boolean), false);
+}
+start();
+
+</script>
+</body>
+</html>
