@@ -8,10 +8,12 @@
 ## Jak začít
 
 1. Otevři `GirlEditor.html` v Chrome nebo Edge.
-2. Zmáčkni **Otevřít složku** a vyber složku hry nebo její `Resources/Characters`. Prohlížeč se zeptá, jestli smí soubory měnit. Příště už složku hledat nemusíš, stačí **Načíst dívky ze hry** a povolit přístup.
+2. Zmáčkni **Otevřít složku** a vyber složku hry, tedy tu, kde je `config.xml`. Editor si v něm najde, odkud hra čte dívky, takže najde i vlastní složku. Prohlížeč se zeptá, jestli smí soubory měnit. Příště už složku hledat nemusíš, stačí **Načíst dívky ze hry** a povolit přístup.
 3. Vlevo vyber dívku, vpravo ji uprav a zmáčkni **Uložit** (Ctrl+S). Krok vrátíš tlačítkem **Zpět** (Ctrl+Z) a zopakuješ tlačítkem **Znovu** (Ctrl+Y).
 
 Úplně bez dotazu to nejde. Stránce otevřené z disku prohlížeč nedovolí číst soubory, ani když leží vedle nich, a povolení po zavření zapomene. Složku si editor pamatuje podle toho, kde sám leží, takže po přesunutí ji vyber znovu.
+
+Když `config.xml` ukazuje na složku mimo hru, třeba `D:\Divky`, editor ti řekne kterou a jednou ji vybereš. Víc složek oddělených středníkem otevře najednou, nové soubory ukládá do první z nich.
 
 Jiné prohlížeče složku otevřít neumí. Tam použij **Otevřít soubory** a hotové si stáhni tlačítkem **Stáhnout změněné**. Stažené soubory pak zkopíruj do hry.
 

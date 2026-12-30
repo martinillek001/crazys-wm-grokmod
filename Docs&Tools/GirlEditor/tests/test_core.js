@@ -124,6 +124,22 @@ test('a girl becomes a type and back', () => {
         for (const n of Object.keys(one.ranges)) { const x = GE.view(back, 'unique', 0).values[n]; assert(x >= one.ranges[n][0] && x <= one.ranges[n][1], n); }
     }
 });
+test('the folders of the girls come from config.xml', () => {
+    const config = fs.readFileSync(path.join(root, 'config.xml'), 'utf8'), of = v => GE.characterFolders('<Config><Entry Key="folders.items" Value="x"/><Entry Key="folders.characters" Value="' + v + '"/></Config>');
+    assert.deepStrictEqual(GE.characterFolders(config), ['./Resources/Characters']);
+    assert.deepStrictEqual(of('D:\\Girls &amp; more;;.\\Mine;'), ['D:\\Girls & more', '.\\Mine']);
+    for (const none of [of(''), GE.characterFolders('<Config/>'), GE.characterFolders('<Config><Entry')]) assert.deepStrictEqual(none, []);
+    const go = (p, home) => { const x = GE.insideGame(p, home); return x && x.join('/'); };
+    assert.strictEqual(go('./Resources/Characters'), 'Resources/Characters');
+    assert.strictEqual(go('.\\Resources\\..\\Mine\\'), 'Mine');
+    assert.strictEqual(go('.'), '');
+    for (const p of ['../Girls', 'D:\\Girls', '/girls', '\\\\server\\girls']) assert.strictEqual(go(p), null, p);
+    assert.strictEqual(go('c:\\games\\vc\\Mine', 'C:/Games/VC'), 'Mine');
+    assert.strictEqual(go('..\\VC\\Mine', 'C:/Games/VC'), 'Mine');
+    for (const p of ['C:\\Games\\VC2', 'C:\\Games', '..\\Girls', 'D:\\Games\\VC']) assert.strictEqual(go(p, 'C:/Games/VC'), null, p);
+    assert.strictEqual(go('/home/a/vc/Mine', '/home/a/vc'), 'Mine');
+    assert.strictEqual(go('/home/A/vc/Mine', '/home/a/vc'), null);
+});
 test('triggers and weights', () => {
     let u = GE.setTrigger(GE.newUnique('A B'), -1, {Name: 'girl:meet:town', Script: 'MeetTownDefault.lua', Function: 'x'});
     u = GE.setTrigger(u, -1, {Name: 'e2', Script: 's.lua', Function: 'f'});

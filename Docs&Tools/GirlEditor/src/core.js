@@ -168,6 +168,26 @@ GE.removeChild = function (src, index) {
 // ------------------------------------------------------------------------------------------------- a file
 let nextId = 1;
 GE.newId = () => nextId++;
+/// The folders of the girls that config.xml names, split like the game does it on Windows. Empty: it uses Resources/Characters.
+GE.characterFolders = function (text) {
+    let value = '';
+    try {
+        const top = GE.parseXml(text).children[0];
+        for (const e of top.children) if (e.name === 'Entry' && GE.valueOf(e, 'Key') === 'folders.characters') value = GE.valueOf(e, 'Value') || '';
+    } catch (e) { return []; }                                      // the game uses its defaults then, too
+    return value.split(';').filter(Boolean);
+};
+/// The way from the folder of the game to `path` as a list of names, or null if it leads out of it.
+/// home: where the folder of the game is on the disk, if that is known
+GE.insideGame = function (path, home) {
+    const parts = p => p.replace(/\\/g, '/').split('/').filter(x => x && x !== '.');
+    const fromTop = /^([a-z]:|[\\/])/i.test(path), base = home ? parts(home) : ['?'];
+    if (fromTop && !home) return null;
+    const full = fromTop ? [] : base.slice();
+    for (const x of parts(path)) { if (x !== '..') full.push(x); else full.pop(); }
+    const same = (a, b) => a === b || /^[a-z]:/i.test(home || '') && b !== undefined && lower(a) === lower(b);
+    return base.every((x, i) => same(x, full[i])) ? full.slice(base.length) : null;
+};
 /// {kind, version, parts}: a part is either plain text or a girl {id, src}
 GE.parseFile = function (text, kind) {
     const top = GE.parseXml(text);

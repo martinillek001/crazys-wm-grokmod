@@ -280,6 +280,42 @@ for (const f of Object.keys(files)) files[f] = fs.readFileSync(path.join(chars, 
     await button('Otevřít složku').first().waitFor();
     ok('the folder is opened by itself the next time');
 
+    // config.xml may name another folder, or several, also outside of the game
+    const far = await context.newPage();
+    far.setDefaultTimeout(10000);
+    far.on('pageerror', e => problems.push(e.stack));
+    await far.goto(url + '/far');
+    await far.evaluate(async files => {
+        const top = await navigator.storage.getDirectory(), make = async (way, text) => {
+            const parts = way.split('/'), leaf = parts.pop();
+            let d = top;
+            for (const p of parts) d = await d.getDirectoryHandle(p, {create: true});
+            const w = await (await d.getFileHandle(leaf, {create: true})).createWritable();
+            await w.write(text);
+            await w.close();
+        };
+        const bytes = name => Uint8Array.from(atob(files[name]), c => c.charCodeAt(0));
+        await make('g2/config.xml', '<Config><Entry Key="folders.characters" Value=".\\\\Moje;D:\\\\Jinde\\\\Extra;.\\\\Nic"/></Config>'.replace(/\\\\/g, '\\'));
+        await make('g2/Resources/Characters/arena.girlsx', bytes('arena.girlsx'));
+        await make('g2/Moje/digimon.girlsx', bytes('digimon.girlsx'));
+        await make('Extra/sub/dress.rgirlsx', bytes('China Dress.rgirlsx'));
+        const g2 = await top.getDirectoryHandle('g2'), turn = [g2, g2, await top.getDirectoryHandle('Extra')];
+        window.showDirectoryPicker = async () => turn.shift();
+    }, files);
+    await button('Otevřít složku', far).first().click();
+    await far.getByText('je hra čte ze složky D:\\Jinde\\Extra').waitFor();
+    if (shots) await far.screenshot({path: path.join(shots, 'mimo.png')});
+    await button('Vybrat složku', far).click();
+    await far.getByText('Vybraná složka se jmenuje g2, ale hra čte Extra.').waitFor();
+    await button('Vybrat složku', far).click();
+    await far.locator('.girl').first().waitFor();
+    await far.getByText('Podle config.xml: .\\Moje, D:\\Jinde\\Extra. Složka .\\Nic z config.xml neexistuje.').waitFor();
+    assert.deepStrictEqual((await far.getByLabel('Soubor', {exact: true}).locator('option').allInnerTexts()).slice(1), ['Extra/sub/dress.rgirlsx', 'Moje/digimon.girlsx']);
+    await far.reload();
+    await far.locator('.girl').first().waitFor();
+    assert.strictEqual(await far.getByLabel('Soubor', {exact: true}).locator('option').count(), 3);
+    ok('the girls come from the folders that config.xml names');
+
     // other browsers: upload and download, from the disk and without internet
     const other = await context.newPage();
     other.on('pageerror', e => problems.push(e.stack));

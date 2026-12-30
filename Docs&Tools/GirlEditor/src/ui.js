@@ -119,8 +119,8 @@ const guard = f => (...a) => Promise.resolve().then(() => f(...a)).catch(failed)
 // ------------------------------------------------------------------------------------------------- opening and saving
 const canLeave = async () => !dirtyFiles().length || await ask('Zahodit neuložené změny?',
     h('p', null, 'Neuložené jsou tyto soubory: ' + dirtyFiles().map(f => f.name).join(', ') + '.'), [['yes', 'Zahodit a otevřít jiné']]) === 'yes';
-function take(files, replace) {
-    if (!files.length) { toast('Nebyl nalezen žádný soubor .girlsx ani .rgirlsx.'); return; }
+function take(files, replace, note = '') {
+    if (!files.length) { toast('Nebyl nalezen žádný soubor .girlsx ani .rgirlsx.' + note); return; }
     const broken = files.filter(f => f.error);
     files.filter(f => !f.error).forEach(remember);
     S.files = replace ? files : S.files.concat(files);
@@ -132,32 +132,67 @@ function take(files, replace) {
     S.view = 'edit';
     render();
     if (broken.length) ask('Některé soubory nejdou přečíst', h('div', {class: 'col'}, broken.map(f => h('p', null, h('b', null, f.path), ': ' + f.error))), []);
-    else toast('Otevřeno: ' + number(files.length, 'soubor', 'soubory', 'souborů') + ', ' + girlsWord(files.reduce((n, f) => n + GE.girlsOf(f.parts).length, 0)) + '.');
+    else toast('Otevřeno: ' + number(files.length, 'soubor', 'soubory', 'souborů') + ', ' + girlsWord(files.reduce((n, f) => n + GE.girlsOf(f.parts).length, 0)) + '.' + note);
 }
 const openFolder = guard(async () => {
     if (!await canLeave()) return;
     await readFolder(await root.showDirectoryPicker({id: 'characters', mode: 'readwrite'}));
 });
-async function readFolder(picked, stillWanted = () => true) {
+/// Reads the girls of the game in this folder. others: folders outside of it that were picked before.
+/// alone: nobody has clicked, so no questions; returns false if one would be needed
+async function readFolder(picked, others = {}, alone = false) {
     toast('Hledám soubory dívek…');
-    const {dir, files} = await F.openFolder(picked, n => toast('Hledám soubory dívek… ' + n));
-    if (!stillWanted()) return;
-    if (files.length) { S.dir = dir; F.keepFolder(dir); }
-    take(files, true);
+    const found = await F.folders(picked, others), use = [], keep = {};
+    for (const f of found.list) {
+        if (f.outside && !(f.handle && await F.allowed(f.handle))) {
+            if (alone) return false;
+            f.handle = await outsideFolder(f);
+            if (!f.handle) continue;
+        }
+        if (f.outside) keep[f.path] = f.handle;
+        use.push(f);
+    }
+    if (!use.length) { toast('Bez složky z config.xml není co načíst.'); return true; }
+    const files = await F.readFolders(use.map(f => f.handle), n => toast('Hledám soubory dívek… ' + n));
+    if (alone && S.files.length) return true;
+    if (files.length || found.config) { S.dir = use[0].handle; F.keepFolder({dir: picked, others: keep}); }
+    const standard = p => /^(\.[\\/])?resources[\\/]characters[\\/]?$/i.test(p);
+    take(files, true, (found.named && !use.every(f => standard(f.path)) ? ' Podle config.xml: ' + use.map(f => f.path).join(', ') + '.' : '') +
+        (found.missing.length ? ' Složka ' + found.missing.join(', ') + ' z config.xml neexistuje.' : ''));
+    return true;
+}
+/// A folder outside of the game: the browser needs a permission of its own for it, and the first time somebody has to pick it
+async function outsideFolder(f) {
+    if (f.handle) {
+        try { if (await f.handle.requestPermission({mode: 'readwrite'}) === 'granted') return f.handle; } catch (e) { console.warn(e); }      // too long since the click
+        const again = await ask('Dívky jsou mimo složku hry', h('p', null, 'Podle config.xml je hra čte ze složky ' + f.path + '. Prohlížeč se zeptá, jestli do ní smí.'), [['yes', 'Povolit']]);
+        return again && await f.handle.requestPermission({mode: 'readwrite'}) === 'granted' ? f.handle : null;
+    }
+    const last = f.path.split(/[\\/]/).filter(x => x && !/^(\.+|[a-z]:)$/i.test(x)).pop();
+    for (let wrong = ''; ;) {
+        if (!await ask('Dívky jsou mimo složku hry', h('div', {class: 'col'}, h('p', null, 'Podle config.xml je hra čte ze složky ' + f.path + '. Prohlížeč ji nesmí otevřít sám, proto ji jednou vyber.'),
+            wrong ? h('p', {class: 'error'}, wrong) : null), [['yes', 'Vybrat složku']])) return null;
+        try {
+            const dir = await root.showDirectoryPicker({id: 'outside', mode: 'readwrite'});
+            if (!last || lower(dir.name) === lower(last)) return dir;
+            wrong = 'Vybraná složka se jmenuje ' + dir.name + ', ale hra čte ' + last + '.';
+        } catch (e) { if (e.name !== 'AbortError') throw e; }
+    }
 }
 /// The folder from the last time: read at once if the browser allows it, otherwise after one click on the first screen
 let kept = null;
 const lost = e => { kept = null; F.forgetFolder(); render(); toast('Složku z minula už nejde přečíst, vyber ji znovu.'); console.warn(e); };
 const openKept = guard(async () => {
-    if (await kept.requestPermission({mode: 'readwrite'}) !== 'granted') { toast('Bez povolení prohlížeče editor složku nepřečte.'); return; }
-    try { await readFolder(kept); } catch (e) { lost(e); }
+    if (await kept.dir.requestPermission({mode: 'readwrite'}) !== 'granted') { toast('Bez povolení prohlížeče editor složku nepřečte.'); return; }
+    try { await readFolder(kept.dir, kept.others); } catch (e) { lost(e); }
 });
 const start = guard(async () => {
-    const last = F.canOpen() ? await F.keptFolder() : null, untouched = () => !S.files.length;
-    if (!last || !untouched()) return;
-    kept = last.dir;
-    if (!last.allowed) { render(); return; }
-    try { await readFolder(kept, untouched); } catch (e) { lost(e); }
+    const last = F.canOpen() ? await F.keptFolder() : null;
+    if (!last || S.files.length) return;
+    kept = last;
+    try { if (last.allowed && await readFolder(kept.dir, kept.others, true)) return; } catch (e) { lost(e); return; }
+    $('toast').classList.remove('show');
+    render();
 });
 const openFiles = guard(async () => {
     if (!F.canOpen()) { $('upload').click(); return; }
@@ -391,9 +426,9 @@ function renderTop() {
 }
 function emptyView() {
     return h('div', {class: 'empty'}, h('h2', null, 'Uprav dívky ze hry, nebo si vytvoř nové'),
-        kept ? h('p', null, 'Editor si pamatuje složku hry. Prohlížeč se jen zeptá, jestli do ní smí.') : F.canOpen() ? h('p', null, 'Otevři složku hry, nebo přímo její složku Resources/Characters. Prohlížeč se zeptá na povolení, protože editor bude soubory v ní měnit.') :
+        kept ? h('p', null, 'Editor si pamatuje složku hry. Prohlížeč se jen zeptá, jestli do ní smí.') : F.canOpen() ? h('p', null, 'Otevři složku hry, ve které je config.xml. Podle něj editor najde složku s dívkami, i když je jinde. Prohlížeč se zeptá na povolení, protože editor bude soubory v ní měnit.') :
             h('p', null, 'Tenhle prohlížeč neumí ukládat přímo do složky. Soubory tu otevřeš a upravené si stáhneš. V Chromu nebo Edgi se ukládají rovnou.'),
-        kept ? h('div', {class: 'row'}, h('button', {class: 'main', onclick: openKept}, 'Načíst dívky ze hry'), h('span', {class: 'note'}, 'Složka z minula: ' + kept.name)) : null,
+        kept ? h('div', {class: 'row'}, h('button', {class: 'main', onclick: openKept}, 'Načíst dívky ze hry'), h('span', {class: 'note'}, 'Složka z minula: ' + kept.dir.name)) : null,
         h('div', {class: 'row'}, F.canOpen() ? h('button', {class: kept ? '' : 'main', onclick: openFolder}, kept ? 'Otevřít jinou složku' : 'Otevřít složku') : null, h('button', {onclick: openFiles, class: F.canOpen() ? '' : 'main'}, 'Otevřít soubory'),
             h('button', {onclick: () => { S.view = 'gen'; render(); }}, 'Vygenerovat nové dívky')),
         h('p', {class: 'note'}, 'Před prvním přepsáním souboru vznikne vedle něj záloha s koncovkou .zaloha. Nic se neposílá na internet.'));

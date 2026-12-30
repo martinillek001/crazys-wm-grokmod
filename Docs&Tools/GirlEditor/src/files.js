@@ -25,27 +25,59 @@ F.read = function (name, path, bytes, handle, dir) {
 const bytesOf = async f => new Uint8Array(await f.arrayBuffer());
 
 async function childDir(dir, name) { try { return await dir.getDirectoryHandle(name); } catch (e) { return null; } }
-/// All girl files of a folder. Whoever picks the folder of the game or Resources gets Characters.
-F.openFolder = async function (dir, progress) {
-    for (const step of [['Resources', 'Characters'], ['Characters']]) {
-        let d = dir;
-        for (const name of step) d = d && await childDir(d, name);
-        if (d) { dir = d; break; }
+async function below(dir, names) { for (const name of names) dir = dir && await childDir(dir, name); return dir; }
+/// Whoever picks the folder of the game or Resources gets Characters.
+const usual = async dir => await below(dir, ['Resources', 'Characters']) || await below(dir, ['Characters']) || dir;
+/// Where the picked folder is on the disk. The browser does not tell, but this page knows its own place, and may be in that folder.
+async function homeOf(dir) {
+    if (location.protocol !== 'file:' || location.host) return null;
+    const parts = decodeURIComponent(location.pathname).split('/').filter(Boolean), page = parts.pop();
+    for (let i = parts.length - 1; i >= 0; --i) {
+        if (parts[i] !== dir.name) continue;
+        const d = await below(dir, parts.slice(i + 1));
+        if (d && await exists(d, page)) return (/^[a-z]:$/i.test(parts[0]) ? '' : '/') + parts.slice(0, i + 1).join('/');
     }
-    const files = [];
+    return null;
+}
+/// The folders the game reads its girls from, as its config.xml says: {list: [{path, handle, outside}], missing: [path], named}
+/// others: folders outside of the game that were picked before, by their path. One that was not has no handle.
+F.folders = async function (dir, others) {
+    let config = null;
+    try { config = await dir.getFileHandle('config.xml'); } catch (e) { if (e.name !== 'NotFoundError') throw e; }
+    const paths = config ? GE.characterFolders(GE.decode(await bytesOf(await config.getFile())).text) : [];
+    const list = [], missing = [], home = paths.length ? await homeOf(dir) : null;
+    for (const path of paths) {
+        const inside = GE.insideGame(path, home);
+        const handle = inside ? await below(dir, inside) : others[path] || null;
+        if (inside && !handle) missing.push(path);
+        else list.push({path, handle, outside: !inside});
+    }
+    const named = list.length > 0;
+    if (!named) list.push({path: 'Resources/Characters', handle: await usual(dir), outside: false});
+    return {list, missing, named, config: !!config};
+};
+/// All girl files of these folders
+F.readFolders = async function (dirs, progress) {
+    const files = [], seen = [];
     const walk = async (d, path) => {
-        const dirs = [];
+        const inner = [];
         for await (const [name, handle] of d.entries()) {
-            if (handle.kind === 'directory') { if (!name.startsWith('.')) dirs.push([name, handle]); continue; }
+            if (handle.kind === 'directory') { if (!name.startsWith('.')) inner.push([name, handle]); continue; }
             if (!F.kindOf(name)) continue;
             files.push(F.read(name, path + name, await bytesOf(await handle.getFile()), handle, d));
             if (progress) progress(files.length);
         }
-        for (const [name, handle] of dirs) await walk(handle, path + name + '/');
+        for (const [name, handle] of inner) await walk(handle, path + name + '/');
     };
-    await walk(dir, '');
-    files.sort((a, b) => a.path.localeCompare(b.path));
-    return {dir, files};
+    for (const d of dirs) {
+        let again = false;
+        for (const s of seen) if (await s.isSameEntry(d)) again = true;
+        if (again) continue;
+        seen.push(d);
+        const alike = seen.filter(s => s.name === d.name).length;
+        await walk(d, dirs.length > 1 ? d.name + (alike > 1 ? ' (' + alike + ')' : '') + '/' : '');
+    }
+    return files.sort((a, b) => a.path.localeCompare(b.path));
 };
 F.openHandles = async handles => Promise.all(handles.map(async h => F.read(h.name, h.name, await bytesOf(await h.getFile()), h, null)));
 F.openUploads = async list => Promise.all(Array.from(list).filter(f => F.kindOf(f.name)).map(async f => F.read(f.name, f.name, await bytesOf(f), null, null)));
@@ -54,8 +86,8 @@ F.openUploads = async list => Promise.all(Array.from(list).filter(f => F.kindOf(
 // one store, so the folder is kept for the place of this page: a copy in another game does not open the wrong girls.
 const place = () => location.href.split(/[?#]/)[0];
 const store = (mode, act) => new Promise((resolve, reject) => {
-    const open = indexedDB.open('velvet-crown-girl-editor', 1);
-    open.onupgradeneeded = () => open.result.createObjectStore('folders');
+    const open = indexedDB.open('velvet-crown-girl-editor', 2);
+    open.onupgradeneeded = () => { if (open.result.objectStoreNames.contains('folders')) open.result.deleteObjectStore('folders'); open.result.createObjectStore('folders'); };
     open.onerror = () => reject(open.error);
     open.onsuccess = () => {
         const t = open.result.transaction('folders', mode), request = act(t.objectStore('folders'));
@@ -63,13 +95,15 @@ const store = (mode, act) => new Promise((resolve, reject) => {
         t.onerror = t.onabort = () => { open.result.close(); reject(t.error); };
     };
 });
-F.keepFolder = dir => store('readwrite', s => s.put(dir, place())).catch(e => console.warn('The folder is not remembered: ' + e));
+/// kept: {dir, others}, the folder of the game and those outside of it by their path in config.xml
+F.keepFolder = kept => store('readwrite', s => s.put(kept, place())).catch(e => console.warn('The folder is not remembered: ' + e));
+F.allowed = async dir => await dir.queryPermission({mode: 'readwrite'}) === 'granted';
 F.forgetFolder = () => store('readwrite', s => s.delete(place())).catch(() => {});
-/// {dir, allowed}, or null
+/// {dir, others, allowed}, or null
 F.keptFolder = async function () {
     try {
-        const dir = await store('readonly', s => s.get(place()));
-        return dir ? {dir, allowed: await dir.queryPermission({mode: 'readwrite'}) === 'granted'} : null;
+        const kept = await store('readonly', s => s.get(place()));
+        return kept ? Object.assign(kept, {allowed: await F.allowed(kept.dir)}) : null;
     } catch (e) { return null; }
 };
 
