@@ -5,6 +5,8 @@
 * `.girlsx` jsou unikátní dívky. Každá je ve hře jen jednou a má pevné hodnoty.
 * `.rgirlsx` jsou generické typy. Hra z typu losuje další a další dívky, každou trochu jinou.
 
+Jazyk se přepíná nahoře: čeština, angličtina, němčina, španělština, francouzština, ruština a čínština. Editor si ho pamatuje a napoprvé vezme jazyk prohlížeče. Názvy statistik a vlastností a popisy dívek zůstávají anglicky, protože tak je používá hra.
+
 ## Nejjednodušší spuštění (Windows)
 
 Nech `Editor divek.cmd`, `GirlEditor.ps1` a `GirlEditor.html` pohromadě kdekoli ve složce hry a spusť **Editor divek.cmd**. Editor sám najde hru, přečte její `config.xml` a otevře dívky. Nic nevybíráš a funguje to v každém prohlížeči.
@@ -35,7 +37,7 @@ Jiné prohlížeče složku otevřít neumí. Tam použij **Otevřít soubory** 
 
 ## Nová dívka a generátor
 
-* **Nová dívka** založí prázdnou unikátní dívku nebo typ. Kopii uděláš tlačítkem **Duplikovat**. Z unikátní dívky jde udělat typ a z typu vylosovat unikátní dívku.
+* **Nová dívka** založí unikátní dívku nebo generický typ. Buď prázdnou, nebo náhodně vygenerovanou: zvolíš zaměření, sílu, původ a věk a zaškrtneš, co se má vygenerovat (statistiky, dovednosti, vlastnosti, popis). Náhled ukáže výsledek a **Vylosovat jinou** zkusí další. Kopii uděláš tlačítkem **Duplikovat**. Z unikátní dívky jde udělat typ a z typu vylosovat unikátní dívku.
 * **Generátor** vytvoří 1 až 50 dívek nebo typů podle zaměření, síly, původu a věku. Co se ti líbí, zamkni a zbytek nech přegenerovat. Stejné semínko a stejné nastavení dají stejný výsledek.
 * Do souboru se nic nezapíše, dokud výsledek nepřidáš a neuložíš.
 * **Zkušební losování** u typu ukáže deset dívek, jaké by z něj mohly ve hře vyjít.
@@ -58,5 +60,7 @@ node tests/test_core.js     čtení, zápis, pravidla a generátor
 node tests/test_launcher.js pwsh   spouštěč se soubory na disku (potřebuje i PowerShell)
 node tests/test_page.js     průchod v prohlížeči (potřebuje Playwright)
 ```
+
+Texty editoru jsou v kódu česky a překlady v `src/texts_<jazyk>.json`, kde je český text klíčem. Když v některém jazyce něco chybí, `test_core.js` to vypíše.
 
 Že vygenerované soubory přečte i hra, hlídá `src/game/GirlEditorTests.cpp`. Jeho vzorky obnoví `node tests/export_samples.js ../../src/game/test_data/girl_editor`.

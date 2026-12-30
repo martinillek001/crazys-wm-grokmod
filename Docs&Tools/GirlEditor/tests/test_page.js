@@ -12,7 +12,7 @@ for (const f of Object.keys(files)) files[f] = fs.readFileSync(path.join(chars, 
     const server = http.createServer((q, r) => { r.setHeader('Content-Type', 'text/html'); r.end(html); }).listen(0);
     const url = 'http://localhost:' + server.address().port;
     const browser = await chromium.launch();
-    const context = await browser.newContext({viewport: {width: 1366, height: 768}, acceptDownloads: true, deviceScaleFactor: shots ? 2 : 1});
+    const context = await browser.newContext({viewport: {width: 1366, height: 768}, acceptDownloads: true, deviceScaleFactor: shots ? 2 : 1, locale: 'cs-CZ'});
     const page = await context.newPage(), problems = [];
     page.on('pageerror', e => problems.push(e.stack));
     page.on('console', m => { if (m.type() === 'error' && !/favicon/.test(m.text())) problems.push(m.text()); });
@@ -152,6 +152,49 @@ for (const f of Object.keys(files)) files[f] = fs.readFileSync(path.join(chars, 
     await page.locator('dialog').getByRole('button', {name: 'Smazat'}).click();
     ok('rolling, converting, copying, moving and deleting');
 
+    // a new girl from the dice, of both kinds and in part only
+    const dialog = page.locator('dialog'), field = dialog.locator('.fields input').first(), preview = dialog.locator('.box');
+    await button('Nová dívka').click();
+    assert.strictEqual(await preview.isVisible(), false);
+    await shot('nova-prazdna');
+    await dialog.getByLabel(/Náhodně vygenerovat/).check();
+    const rolled = await field.inputValue();
+    assert(/^\S+ \S+/.test(rolled), rolled);
+    await button('Vylosovat jinou').click();
+    assert.notStrictEqual(await field.inputValue(), rolled);
+    await dialog.getByLabel('Věk od').fill('12');
+    await dialog.getByLabel('Věk od').press('Tab');
+    assert.strictEqual(await dialog.getByLabel('Věk od').inputValue(), '18');
+    await dialog.getByLabel('Zaměření').selectOption('mage');
+    await dialog.getByText(/Mágyně · Člověk · věk/).waitFor();
+    await field.fill('Zora Dark');
+    await button('Vylosovat jinou').click();
+    assert.strictEqual(await field.inputValue(), 'Zora Dark', 'a typed name stays');
+    const wanted = await preview.locator('.chip').allInnerTexts(), told = await preview.locator('p').nth(1).innerText();
+    await shot('nova-unikatni');
+    await button('Vytvořit').click();
+    await page.getByText('Unikátní dívka v souboru').waitFor();
+    assert.strictEqual(await page.getByLabel('Jméno', {exact: true}).inputValue(), 'Zora Dark');
+    assert.strictEqual(await page.getByLabel('Popis (anglicky)').inputValue(), told);
+    await page.getByRole('tab', {name: 'Vlastnosti'}).click();
+    await page.getByText('Její vlastnosti (' + wanted.length + ')').waitFor();
+    await button('Nová dívka').click();
+    await dialog.getByLabel(/Generický typ/).check();
+    await dialog.getByLabel(/Náhodně vygenerovat/).check();
+    await dialog.getByLabel('vlastnosti').uncheck();
+    assert.strictEqual(await dialog.getByLabel('Původ').isDisabled(), true);
+    assert.strictEqual(await preview.locator('.chip').count(), 0);
+    await dialog.getByLabel('vlastnosti').check();
+    await dialog.getByLabel('Původ').selectOption('elf');
+    await shot('nova-typ');
+    const create = await button('Vytvořit').boundingBox();
+    assert(create.y + create.height <= 768 * 0.95, 'the button of the dialog is in sight');
+    const box = await dialog.boundingBox();
+    assert(box.y >= 0 && box.y + box.height <= 768);
+    await button('Vytvořit').click();
+    await page.getByText('Generický typ v souboru').waitFor();
+    ok('a new girl or a type from the dice, with a preview');
+
     // the newer format
     await button('Nová dívka').click();
     await page.getByLabel(/Generický typ/).check();
@@ -163,6 +206,51 @@ for (const f of Object.keys(files)) files[f] = fs.readFileSync(path.join(chars, 
     await page.getByText('Zápis v souboru').click();
     await page.getByText('Reason="Slave Market" Weight="7"').waitFor();
     ok('a type with its own weights');
+
+    // the languages: nothing is lost, nothing is too wide, and no Czech is left
+    const language = page.getByLabel('Jazyk / Language'), unsavedText = await page.locator('#dirty').innerText(), count = await page.locator('.girl').count();
+    const czech = /[ěščřžýůďťňĚŠČŘŽÝŮĎŤŇ]|souboru|Nechat/;
+    for (const id of ['en', 'de', 'es', 'fr', 'ru', 'zh', 'cs']) {
+        await language.selectOption(id);
+        assert.strictEqual(await page.evaluate(() => document.documentElement.lang), id);
+        assert.strictEqual(await page.locator('.girl').count(), count);
+        const see = async what => {
+            await both('jazyk-' + id + '-' + what);
+            if (id !== 'cs') {
+                const left = await page.evaluate(() => { const o = []; const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); while (walk.nextNode()) { const e = walk.currentNode.parentElement; if (!e.closest('script,style,.language,.girl,#toast')) o.push(walk.currentNode.data); } for (const e of document.querySelectorAll('[title],[placeholder],[aria-label]')) if (!e.closest('.girl') && !e.matches('.language')) o.push(e.title, e.placeholder || '', e.getAttribute('aria-label') || ''); return o; });
+                assert.deepStrictEqual(left.filter(t => czech.test(t.replace(/ñ/g, ''))), [], id + ' ' + what);
+            }
+        };
+        const tabs = page.getByRole('tab');
+        for (let i = 0; i < await tabs.count(); ++i) { await tabs.nth(i).click(); await see(String(i)); }
+        await page.locator('.views button').nth(1).click();
+        if (!await page.locator('.card').count()) await page.locator('#form button.main').click();
+        await see('generator');
+        assert(await page.evaluate(() => { const d = document.getElementById('dirty'); return d.scrollWidth <= d.clientWidth + 1 && document.getElementById('top').offsetHeight < 62; }), id + ': the top bar does not fit');
+        const go = await page.locator('#form button.main').boundingBox();
+        assert(go.y + go.height <= 768, id + ': the main button of the generator is below the edge');
+        await page.locator('.views button').nth(0).click();
+        await page.locator('button.new').click();
+        await dialog.locator('input[name=fill]').nth(1).check();
+        await see('nova');
+        await dialog.locator('form>.row button').first().click();
+        await dialog.waitFor({state: 'detached'});
+    }
+    assert.strictEqual(await page.locator('#dirty').innerText(), unsavedText);
+    const german = await context.newPage();
+    await german.goto(url);
+    await german.getByLabel('Jazyk / Language').selectOption('de');
+    await german.reload();
+    await button('Neues Mädchen', german).first().waitFor();
+    await german.getByLabel('Jazyk / Language').selectOption('cs');
+    await german.close();
+    for (const [locale, title] of [['es-MX', 'Editor de chicas'], ['ja-JP', 'Girl editor']]) {
+        const visitor = await browser.newContext({locale}), theirs = await visitor.newPage();
+        await theirs.goto(url);
+        assert.strictEqual(await theirs.locator('h1').innerText(), title);
+        await visitor.close();
+    }
+    ok('seven languages, the choice is kept, and the first one is that of the browser');
 
     // a star
     await page.getByLabel('Hledat', {exact: true}).fill('Xena');

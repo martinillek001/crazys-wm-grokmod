@@ -106,13 +106,14 @@ def build():
     stats, skills = attributes("get_all_stats"), attributes("get_all_skills")
     assert len(stats) == 27 and len(skills) == 22, "Constants.cpp has changed, see attributes()"
     traits = load_traits()
-    texts = json.loads((HERE / "src/texts_cs.json").read_text(encoding="utf-8"))
-    missing = [t["name"] for t in traits if t["name"] not in texts["traits"]]
-    if missing:
-        print("No Czech text for these traits, the English one is shown:", ", ".join(missing), file=sys.stderr)
+    texts = {f.stem[len("texts_"):]: json.loads(f.read_text(encoding="utf-8")) for f in sorted((HERE / "src").glob("texts_*.json"))}
+    for language, text in texts.items():
+        missing = [t["name"] for t in traits if t["name"] not in text["traits"]]
+        if missing:
+            print(f"No {language} text for these traits, the English one is shown:", ", ".join(missing), file=sys.stderr)
     data = {"stats": stats, "skills": skills, "traits": traits, "items": load_items(),
             "first": " ".join(load_names("RandomGirlNames.txt")), "last": " ".join(load_names("RandomLastNames.txt")),
-            "girls": measure_girls(stats, skills), "cs": texts}
+            "girls": measure_girls(stats, skills), "texts": texts}
     packed = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
     page = (HERE / "src/page.html").read_text(encoding="utf-8")
     code = "\n".join((HERE / "src" / name).read_text(encoding="utf-8") for name in SCRIPTS)

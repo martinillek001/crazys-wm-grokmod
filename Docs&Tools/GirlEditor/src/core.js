@@ -7,10 +7,37 @@
 'use strict';
 const GE = root.GE = root.GE || {};
 
+// ------------------------------------------------------------------------------------------------- languages
+// The Czech text is the key, the other languages are in src/texts_<language>.json. tests/test_core.js finds what is missing there.
+GE.LANGUAGES = [['cs', 'Čeština'], ['en', 'English'], ['de', 'Deutsch'], ['es', 'Español'], ['fr', 'Français'], ['ru', 'Русский'], ['zh', '中文']];
+GE.lang = 'cs';
+/// Names of stats, skills, traits and so on in the current language: GE.texts().stats
+GE.texts = () => GE.D.texts[GE.lang];
+const translated = key => {
+    if (GE.lang === 'cs' || !GE.D) return key;
+    return GE.texts().ui[key] || GE.D.texts.en.ui[key] || key;
+};
+/// GE.t('Věk {0} je nad {1}.', 35, 30): the text in the current language. Spaces around the key stay.
+GE.t = function (key, ...args) {
+    const core = key.trim(), at = key.indexOf(core);
+    return key.slice(0, at) + translated(core).replace(/\{(\d)\}/g, (all, i) => args[i]) + key.slice(at + core.length);
+};
+/// GE.number(3, 'soubor', 'soubory', 'souborů'): the other languages have their forms under 'soubor|soubory|souborů'
+GE.number = function (n, one, few, many) {
+    if (GE.lang === 'cs') return n + ' ' + (n === 1 ? one : n >= 2 && n <= 4 ? few : many);
+    const forms = translated([one, few, many].join('|')).split('|'), form = new Intl.PluralRules(GE.lang).select(n);
+    return n + ' ' + forms[Math.min(forms.length - 1, form === 'one' ? 0 : form === 'few' ? 1 : 2)];
+};
+/// Marks a text that GE.t gets later, when it is shown
+GE.key = text => text;
+/// Gives every item with a text cs a label in the current language
+const labels = list => { for (const item of list) Object.defineProperty(item, 'label', {get: () => GE.t(item.cs)}); return list; };
+GE.labels = labels;
+
 // ------------------------------------------------------------------------------------------------- bytes and text
 GE.decode = function (bytes) {
     if ((bytes[0] === 0xFF && bytes[1] === 0xFE) || (bytes[0] === 0xFE && bytes[1] === 0xFF))
-        throw new Error('Soubor je uložený v kódování UTF-16, které hra nepřečte. Ulož ho v Poznámkovém bloku jako UTF-8.');
+        throw new Error(GE.t('Soubor je uložený v kódování UTF-16, které hra nepřečte. Ulož ho v Poznámkovém bloku jako UTF-8.'));
     try {
         return {text: new TextDecoder('utf-8', {fatal: true, ignoreBOM: true}).decode(bytes), encoding: 'utf-8'};
     } catch (e) {
@@ -44,12 +71,12 @@ const SPACE = /[ \t\r\n]*/y;
 GE.parseXml = function (text) {
     let pos = text.charCodeAt(0) === 0xFEFF ? 1 : 0;
     const fail = (message, at = pos) => {
-        throw new Error(message + ' (řádek ' + text.slice(0, at).split('\n').length + ')');
+        throw new Error(GE.t('{0} (řádek {1})', message, text.slice(0, at).split('\n').length));
     };
     const match = re => { re.lastIndex = pos; const m = re.exec(text); if (m) pos = re.lastIndex; return m ? m[0] : ''; };
     const skipTo = (end, what) => {
         const at = text.indexOf(end, pos);
-        if (at < 0) fail(what + ' nemá konec');
+        if (at < 0) fail(GE.t('{0} nemá konec', what));
         pos = at + end.length;
     };
     const top = {name: '', children: [], attrs: []};
@@ -60,20 +87,20 @@ GE.parseXml = function (text) {
         if (text[pos] !== '<') {
             const next = text.indexOf('<', pos);
             pos = next < 0 ? text.length : next;
-            if (parent === top && text.slice(start, pos).trim()) fail('Text mimo značky', start);
+            if (parent === top && text.slice(start, pos).trim()) fail(GE.t('Text mimo značky'), start);
             continue;
         }
-        if (text.startsWith('<!--', pos)) { skipTo('-->', 'Komentář'); continue; }
-        if (text.startsWith('<![CDATA[', pos)) { skipTo(']]>', 'Blok CDATA'); continue; }
-        if (text.startsWith('<?', pos)) { skipTo('?>', 'Hlavička XML'); continue; }
-        if (text.startsWith('<!', pos)) { skipTo('>', 'Značka <!'); continue; }
+        if (text.startsWith('<!--', pos)) { skipTo('-->', GE.t('Komentář')); continue; }
+        if (text.startsWith('<![CDATA[', pos)) { skipTo(']]>', GE.t('Blok CDATA')); continue; }
+        if (text.startsWith('<?', pos)) { skipTo('?>', GE.t('Hlavička XML')); continue; }
+        if (text.startsWith('<!', pos)) { skipTo('>', GE.t('Značka <!')); continue; }
         if (text.startsWith('</', pos)) {
             pos += 2;
             const name = match(NAME);
             match(SPACE);
-            if (text[pos] !== '>') fail('Uzavírací značka nemá konec');
+            if (text[pos] !== '>') fail(GE.t('Uzavírací značka nemá konec'));
             ++pos;
-            if (open.length < 2 || parent.name !== name) fail('Značka </' + name + '> nepatří k žádné otevřené', start);
+            if (open.length < 2 || parent.name !== name) fail(GE.t('Značka </{0}> nepatří k žádné otevřené', name), start);
             parent.closeStart = start;
             parent.end = pos;
             open.pop();
@@ -81,7 +108,7 @@ GE.parseXml = function (text) {
         }
         ++pos;
         const el = {name: match(NAME), start, attrs: [], children: [], parent};
-        if (!el.name) fail('Za znakem < chybí název značky', start);
+        if (!el.name) fail(GE.t('Za znakem < chybí název značky'), start);
         el.nameEnd = pos;
         for (;;) {
             const before = pos;
@@ -89,22 +116,22 @@ GE.parseXml = function (text) {
             if (text[pos] === '>') { el.tail = before; el.openEnd = ++pos; open.push(el); break; }
             if (text.startsWith('/>', pos)) { el.tail = before; pos += 2; el.openEnd = el.end = pos; el.empty = true; break; }
             const at = pos, name = match(NAME);
-            if (!name) fail(pos >= text.length ? 'Značka <' + el.name + '> nemá konec' : 'Nečitelný atribut ve značce <' + el.name + '>');
-            if (el.attrs.some(a => a.name === name)) fail('Značka <' + el.name + '> má atribut ' + name + ' dvakrát', at);
+            if (!name) fail(pos >= text.length ? GE.t('Značka <{0}> nemá konec', el.name) : GE.t('Nečitelný atribut ve značce <{0}>', el.name));
+            if (el.attrs.some(a => a.name === name)) fail(GE.t('Značka <{0}> má atribut {1} dvakrát', el.name, name), at);
             match(SPACE);
-            if (text[pos] !== '=') fail('Za atributem ' + name + ' chybí rovnítko');
+            if (text[pos] !== '=') fail(GE.t('Za atributem {0} chybí rovnítko', name));
             ++pos;
             match(SPACE);
             const quote = text[pos];
-            if (quote !== '"' && quote !== "'") fail('Hodnota atributu ' + name + ' není v uvozovkách');
+            if (quote !== '"' && quote !== "'") fail(GE.t('Hodnota atributu {0} není v uvozovkách', name));
             const from = ++pos, to = text.indexOf(quote, pos);
-            if (to < 0) fail('Hodnota atributu ' + name + ' nemá konec', at);
+            if (to < 0) fail(GE.t('Hodnota atributu {0} nemá konec', name), at);
             pos = to + 1;
             el.attrs.push({name, value: GE.unescape(text.slice(from, to)), before, nameStart: at, from, to, end: pos});
         }
         parent.children.push(el);
     }
-    if (open.length > 1) fail('Značka <' + open[open.length - 1].name + '> není uzavřená', open[open.length - 1].start);
+    if (open.length > 1) fail(GE.t('Značka <{0}> není uzavřená', open[open.length - 1].name), open[open.length - 1].start);
     return top;
 };
 
@@ -192,12 +219,12 @@ GE.insideGame = function (path, home) {
 GE.parseFile = function (text, kind) {
     const top = GE.parseXml(text);
     const rootEl = top.children[0];
-    if (!rootEl) throw new Error('V souboru není žádná značka');
+    if (!rootEl) throw new Error(GE.t('V souboru není žádná značka'));
     let version = 0;
     if (kind === 'random') {
         const v = GE.valueOf(rootEl, 'Version');
         version = v === null ? 0 : GE.int(v) || 0;
-        if (version !== 0 && version !== 1) throw new Error('Verzi ' + v + ' hra nezná');
+        if (version !== 0 && version !== 1) throw new Error(GE.t('Verzi {0} hra nezná', v));
     }
     const parts = [];
     let at = 0;
@@ -255,12 +282,12 @@ GE.HIGH_AGE = 30;         // above it there is a warning, nothing more
 GE.RETIRED = ['lolita'];
 GE.MISSPELLED = {'Dependant': 'Dependent', 'Incorporial': 'Incorporeal'};
 GE.OBSOLETE = ['House', 'PCHate', 'NPCLove'];
-GE.STATUS = [
-    {id: '', cs: 'Ve městě', long: 'Bez stavu: hráč ji potká ve městě'},
+GE.STATUS = labels([
+    {id: '', cs: 'Ve městě'},
     {id: 'Arena', cs: 'Aréna', old: 'Arena'}, {id: 'Catacombs', cs: 'Katakomby', old: 'Catacombs'},
-    {id: 'Slave', cs: 'Trh s otroky', old: 'Slave'}, {id: 'Is Daughter', cs: 'Tvoje dcera', old: 'IsDaughter'}];
-GE.PLACES = [{id: 'Catacomb', cs: 'Katakomby', reason: 'Catacombs'}, {id: 'Arena', cs: 'Aréna', reason: 'Arena'},
-    {id: 'YourDaughter', cs: 'Tvoje dcera', reason: 'PlayerDaughter'}];
+    {id: 'Slave', cs: 'Trh s otroky', old: 'Slave'}, {id: 'Is Daughter', cs: 'Tvoje dcera', old: 'IsDaughter'}]);
+GE.PLACES = labels([{id: 'Catacomb', cs: 'Katakomby', reason: 'Catacombs'}, {id: 'Arena', cs: 'Aréna', reason: 'Arena'},
+    {id: 'YourDaughter', cs: 'Tvoje dcera', reason: 'PlayerDaughter'}]);
 
 GE.setData = function (data) {
     const D = GE.D = data;
@@ -394,7 +421,7 @@ function viewRandom(src, version) {
     v.humanAttr = GE.valueOf(el, 'Human');
     v.human = version ? !v.traits.some(t => lower(t.name || '') === 'not human') : yes(v.humanAttr);
     v.weights = {};
-    for (const reason of Object.keys(GE.D.cs.spawn)) v.weights[reason] = 0;
+    for (const reason of Object.keys(GE.D.texts.cs.spawn)) v.weights[reason] = 0;
     const special = GE.PLACES.map(p => p.reason);
     if (version) {
         v.spawns = list('Spawn').map(o => ({index: o.index, reason: Object.keys(v.weights).find(r => lower(r) === lower(GE.valueOf(o.c, 'Reason') || '')),
@@ -626,12 +653,13 @@ GE.freeName = function (name, taken) {
 };
 
 // ------------------------------------------------------------------------------------------------- checks
-GE.nameProblem = function (name) {
-    if (!name.trim()) return 'Jméno chybí. Hra podle něj hledá složku s obrázky.';
+GE.nameProblem = function (name, isFile = false) {
+    const what = isFile ? GE.t('Název souboru') : GE.t('Toto jméno');
+    if (!name.trim()) return isFile ? GE.t('Název souboru chybí.') : GE.t('Jméno chybí. Hra podle něj hledá složku s obrázky.');
     const bad = /[<>:"\/\\|?*\u0000-\u001f]/.exec(name);
-    if (bad) return 'Jméno obsahuje znak ' + (bad[0] < ' ' ? 'nového řádku' : bad[0]) + ', který Windows v názvu složky nedovolí.';
-    if (/^[ ]|[ .]$/.test(name)) return 'Jméno nesmí začínat mezerou ani končit mezerou nebo tečkou. Windows takovou složku nevytvoří.';
-    if (/^(con|prn|aux|nul|com\d|lpt\d)(\.|$)/i.test(name)) return 'Jméno ' + name + ' si vyhrazují Windows, taková složka nejde vytvořit.';
+    if (bad) return GE.t('{0} obsahuje znak {1}, který Windows v názvu složky nedovolí.', what, bad[0] < ' ' ? GE.t('nového řádku') : bad[0]);
+    if (/^[ ]|[ .]$/.test(name)) return GE.t('{0} nesmí začínat mezerou ani končit mezerou nebo tečkou. Windows takovou složku nevytvoří.', what);
+    if (/^(con|prn|aux|nul|com\d|lpt\d)(\.|$)/i.test(name)) return GE.t('{0} {1} si vyhrazují Windows, taková složka nejde vytvořit.', what, name);
     return null;
 };
 /// [{level: 'error' | 'warn' | 'info', tab, field, text, fix: {label, apply(src)}}]
@@ -640,84 +668,84 @@ GE.check = function (src, kind, version, context = {}) {
     const add = (level, tab, field, text, label, apply) => out.push({level, tab, field, text, fix: apply ? {label, apply} : null});
     const bad = GE.nameProblem(v.name);
     if (bad) add('error', 'base', 'Name', bad);
-    else if (/[^\x20-\x7e]/.test(v.name)) add('warn', 'base', 'Name', 'Jméno má jiná písmena než anglická. Hra ve Windows nemusí najít složku s obrázky.');
-    if (context.names && context.names.get(lower(v.name)) > 1) add('warn', 'base', 'Name', 'Jméno ' + v.name + ' už má jiná dívka. Obě by sdílely složku s obrázky.');
+    else if (/[^\x20-\x7e]/.test(v.name)) add('warn', 'base', 'Name', GE.t('Jméno má jiná písmena než anglická. Hra ve Windows nemusí najít složku s obrázky.'));
+    if (context.names && context.names.get(lower(v.name)) > 1) add('warn', 'base', 'Name', GE.t('Jméno {0} už má jiná dívka. Obě by sdílely složku s obrázky.', v.name));
     const named = tag => (tag === 'Trait' ? v.traits : v.items);
     if (kind === 'unique') {
         if (!v.missing.includes('Age') && v.values.Age < GE.MIN_AGE)
-            add('error', 'stats', 'Age', 'Věk ' + v.values.Age + ' je pod 18. Všechny dívky jsou dospělé.', 'Zvednout na 18', s => GE.setAttr(s, 'Age', GE.MIN_AGE));
-        if (v.values.Age > GE.HIGH_AGE) add('warn', 'stats', 'Age', 'Věk ' + v.values.Age + ' je nad ' + GE.HIGH_AGE + '.', 'Snížit na ' + GE.HIGH_AGE, s => GE.setAttr(s, 'Age', GE.HIGH_AGE));
-        if (v.missing.includes('Age')) add('warn', 'stats', 'Age', 'Věk chybí, hra dosadí 18.', 'Doplnit 18', s => GE.setAttr(s, 'Age', GE.MIN_AGE));
-        if (v.values.Health <= 0) add('error', 'stats', 'Health', (v.missing.includes('Health') ? 'Zdraví chybí' : 'Zdraví je 0') + ', dívka se načte mrtvá.', 'Nastavit 100', s => GE.setAttr(s, 'Health', 100));
+            add('error', 'stats', 'Age', GE.t('Věk {0} je pod 18. Všechny dívky jsou dospělé.', v.values.Age), GE.t('Zvednout na 18'), s => GE.setAttr(s, 'Age', GE.MIN_AGE));
+        if (v.values.Age > GE.HIGH_AGE) add('warn', 'stats', 'Age', GE.t('Věk {0} je nad {1}.', v.values.Age, GE.HIGH_AGE), GE.t('Snížit na {0}', GE.HIGH_AGE), s => GE.setAttr(s, 'Age', GE.HIGH_AGE));
+        if (v.missing.includes('Age')) add('warn', 'stats', 'Age', GE.t('Věk chybí, hra dosadí 18.'), GE.t('Doplnit 18'), s => GE.setAttr(s, 'Age', GE.MIN_AGE));
+        if (v.values.Health <= 0) add('error', 'stats', 'Health', GE.t('{0}, dívka se načte mrtvá.', v.missing.includes('Health') ? GE.t('Zdraví chybí') : GE.t('Zdraví je 0')), GE.t('Nastavit 100'), s => GE.setAttr(s, 'Health', 100));
         const rest = v.missing.filter(n => GE.D.isStat[n] && n !== 'Age' && n !== 'Health');
-        if (rest.length) add('info', 'stats', rest[0], 'V souboru chybí ' + rest.join(', ') + '. Hra za ně dosadí 0.', 'Zapsat nuly', s => rest.reduce((x, n) => GE.setValue(x, n, 0), s));
-        if (v.statuses.length > 1) add('error', 'base', 'Status', 'Dívka má víc stavů najednou (' + v.statuses.join(', ') + '). Hra ji pak nikde neukáže.', 'Nechat jen ' + v.status, s => GE.setStatus(s, v.status));
-        if (v.badStatus) add('warn', 'base', 'Status', 'Stav ' + v.badStatus + ' hra nezná a dívka se objeví ve městě.', 'Odebrat stav', s => GE.setStatus(s, v.status));
+        if (rest.length) add('info', 'stats', rest[0], GE.t('V souboru chybí {0}. Hra za ně dosadí 0.', rest.join(', ')), GE.t('Zapsat nuly'), s => rest.reduce((x, n) => GE.setValue(x, n, 0), s));
+        if (v.statuses.length > 1) add('error', 'base', 'Status', GE.t('Dívka má víc stavů najednou ({0}). Hra ji pak nikde neukáže.', v.statuses.join(', ')), GE.t('Nechat jen {0}', v.status), s => GE.setStatus(s, v.status));
+        if (v.badStatus) add('warn', 'base', 'Status', GE.t('Stav {0} hra nezná a dívka se objeví ve městě.', v.badStatus), GE.t('Odebrat stav'), s => GE.setStatus(s, v.status));
         for (const n of Object.keys(v.values)) {
             const raw = GE.attr(src, n), l = GE.D.limits[n];
-            if (raw !== null && !/^\s*[+-]?\d+\s*$/.test(raw)) add('warn', GE.D.isStat[n] ? 'stats' : 'skills', n, n + ' má hodnotu „' + raw + '“, hra přečte ' + v.values[n] + '.', 'Zapsat ' + v.values[n], s => GE.setAttr(s, n, v.values[n]));
+            if (raw !== null && !/^\s*[+-]?\d+\s*$/.test(raw)) add('warn', GE.D.isStat[n] ? 'stats' : 'skills', n, GE.t('{0} má hodnotu „{1}“, hra přečte {2}.', n, raw, v.values[n]), GE.t('Zapsat {0}', v.values[n]), s => GE.setAttr(s, n, v.values[n]));
             if ((v.values[n] < l.min || v.values[n] > l.max) && n !== 'Age')
-                add('warn', GE.D.isStat[n] ? 'stats' : 'skills', n, n + ' ' + v.values[n] + ' je mimo limit ' + l.min + ' až ' + l.max + '.', 'Upravit na ' + GE.clamp(n, v.values[n]), s => GE.setValue(s, n, GE.clamp(n, v.values[n])));
+                add('warn', GE.D.isStat[n] ? 'stats' : 'skills', n, GE.t('{0} {1} je mimo limit {2} až {3}.', n, v.values[n], l.min, l.max), GE.t('Upravit na {0}', GE.clamp(n, v.values[n])), s => GE.setValue(s, n, GE.clamp(n, v.values[n])));
         }
-        if (!!v.first !== !!v.surname) add('warn', 'base', 'FirstName', 'Křestní jméno a příjmení platí jen společně. Hra teď použije ' + v.shown + '.');
-        for (const o of v.traits) if (o.name === null) add('error', 'traits', null, 'Jedna vlastnost nemá název a hra kvůli ní celou dívku nenačte.', 'Odebrat ji', s => GE.removeChild(s, o.index));
-        for (const o of v.items) if (o.name === null) add('error', 'items', null, 'Jeden předmět nemá název a hra kvůli němu celou dívku nenačte.', 'Odebrat ho', s => GE.removeChild(s, o.index));
-        for (const o of v.daughters) if (o.name === null) add('error', 'more', null, 'Jedna dcera (Canonical_Daughters) nemá jméno a hra kvůli ní celou dívku nenačte.', 'Odebrat ji', s => GE.removeChild(s, o.index));
+        if (!!v.first !== !!v.surname) add('warn', 'base', 'FirstName', GE.t('Křestní jméno a příjmení platí jen společně. Hra teď použije {0}.', v.shown));
+        for (const o of v.traits) if (o.name === null) add('error', 'traits', null, GE.t('Jedna vlastnost nemá název a hra kvůli ní celou dívku nenačte.'), GE.t('Odebrat ji'), s => GE.removeChild(s, o.index));
+        for (const o of v.items) if (o.name === null) add('error', 'items', null, GE.t('Jeden předmět nemá název a hra kvůli němu celou dívku nenačte.'), GE.t('Odebrat ho'), s => GE.removeChild(s, o.index));
+        for (const o of v.daughters) if (o.name === null) add('error', 'more', null, GE.t('Jedna dcera (Canonical_Daughters) nemá jméno a hra kvůli ní celou dívku nenačte.'), GE.t('Odebrat ji'), s => GE.removeChild(s, o.index));
         for (const t of v.triggers) {
-            if (t.event === null || t.script === null || t.fn === null) add('warn', 'more', null, 'Události chybí název, skript nebo funkce. Hra ji přeskočí.');
-            else if (!t.event || !t.fn) add('error', 'more', null, 'Událost má prázdný název nebo funkci a hra by kvůli ní dívku nenačetla. Doplň je, nebo událost odeber.');
-            else if (!/.\.lua$/.test(t.script)) add('error', 'more', null, 'Událost ' + t.event + ' odkazuje na skript ' + t.script + '. Hra čte jen soubory .lua a dívku by nenačetla.');
+            if (t.event === null || t.script === null || t.fn === null) add('warn', 'more', null, GE.t('Události chybí název, skript nebo funkce. Hra ji přeskočí.'));
+            else if (!t.event || !t.fn) add('error', 'more', null, GE.t('Událost má prázdný název nebo funkci a hra by kvůli ní dívku nenačetla. Doplň je, nebo událost odeber.'));
+            else if (!/.\.lua$/.test(t.script)) add('error', 'more', null, GE.t('Událost {0} odkazuje na skript {1}. Hra čte jen soubory .lua a dívku by nenačetla.', t.event, t.script));
         }
-        for (const b of v.blocked) add('warn', 'traits', b.trait.name, b.trait.name + ' se vylučuje s ' + b.by.name + '. Platit bude jen ' + b.by.name + '.', 'Odebrat ' + b.trait.name, s => GE.removeTraits(s, kind, version, b.trait.name));
+        for (const b of v.blocked) add('warn', 'traits', b.trait.name, GE.t('{0} se vylučuje s {1}. Platit bude jen {2}.', b.trait.name, b.by.name, b.by.name), GE.t('Odebrat {0}', b.trait.name), s => GE.removeTraits(s, kind, version, b.trait.name));
     } else {
         for (const n of Object.keys(v.ranges).concat('Gold')) {
             const [a, b] = n === 'Gold' ? v.gold : v.ranges[n];
-            const tab = n === 'Gold' ? 'base' : GE.D.isStat[n] ? 'stats' : 'skills', cs = n === 'Gold' ? 'Peníze' : n;
+            const tab = n === 'Gold' ? 'base' : GE.D.isStat[n] ? 'stats' : 'skills', cs = n === 'Gold' ? GE.t('Peníze') : n;
             const set = r => s => GE.setRange(s, version, n, r);
             if (n === 'Age' && (a < GE.MIN_AGE || b < GE.MIN_AGE)) {
-                add('error', tab, n, 'Věk ' + a + ' až ' + b + ' sahá pod 18. Všechny dívky jsou dospělé.', 'Zvednout na 18', set([a, b].map(x => Math.max(x, GE.MIN_AGE)).sort((x, y) => x - y)));
+                add('error', tab, n, GE.t('Věk {0} až {1} sahá pod 18. Všechny dívky jsou dospělé.', a, b), GE.t('Zvednout na 18'), set([a, b].map(x => Math.max(x, GE.MIN_AGE)).sort((x, y) => x - y)));
                 continue;
             }
-            if (a > b) { add('error', tab, n, cs + ': Min ' + a + ' je větší než Max ' + b + '. Hra by je prohodila, starší sestavení losovalo 0 až 100.', 'Prohodit', set([b, a])); continue; }
+            if (a > b) { add('error', tab, n, GE.t('{0}: Min {1} je větší než Max {2}. Hra by je prohodila, starší sestavení losovalo 0 až 100.', cs, a, b), GE.t('Prohodit'), set([b, a])); continue; }
             if (n === 'Gold') continue;
             if (n === 'Age' && b > GE.HIGH_AGE) {
-                add('warn', tab, n, 'Věk ' + a + ' až ' + b + ' sahá nad ' + GE.HIGH_AGE + '.', 'Snížit na ' + GE.HIGH_AGE, set([Math.min(a, GE.HIGH_AGE), GE.HIGH_AGE]));
+                add('warn', tab, n, GE.t('Věk {0} až {1} sahá nad {2}.', a, b, GE.HIGH_AGE), GE.t('Snížit na {0}', GE.HIGH_AGE), set([Math.min(a, GE.HIGH_AGE), GE.HIGH_AGE]));
                 continue;
             }
             const l = GE.D.limits[n];
-            if (a < l.min || b > l.max) add('warn', tab, n, n + ' ' + a + ' až ' + b + ' přesahuje limit ' + l.min + ' až ' + l.max + '.', 'Oříznout', set([GE.clamp(n, a), GE.clamp(n, b)]));
+            if (a < l.min || b > l.max) add('warn', tab, n, GE.t('{0} {1} až {2} přesahuje limit {3} až {4}.', n, a, b, l.min, l.max), GE.t('Oříznout'), set([GE.clamp(n, a), GE.clamp(n, b)]));
         }
-        if (v.ranges.Health[0] <= 0) add(v.ranges.Health[1] <= 0 ? 'error' : 'warn', 'stats', 'Health', 'Zdraví může vyjít 0 a taková dívka by byla mrtvá.', 'Nastavit 100', s => GE.setRange(s, version, 'Health', [100, 100]));
+        if (v.ranges.Health[0] <= 0) add(v.ranges.Health[1] <= 0 ? 'error' : 'warn', 'stats', 'Health', GE.t('Zdraví může vyjít 0 a taková dívka by byla mrtvá.'), GE.t('Nastavit 100'), s => GE.setRange(s, version, 'Health', [100, 100]));
         const rest = v.missing.filter(n => GE.D.isStat[n]);
-        if (v.missing.length) add('info', rest.length ? 'stats' : 'skills', v.missing[0], 'V souboru chybí ' + v.missing.length + ' hodnot (' + v.missing.slice(0, 4).join(', ') + (v.missing.length > 4 ? '…' : '') + '). Hra použije výchozí rozsahy.', 'Zapsat výchozí',
+        if (v.missing.length) add('info', rest.length ? 'stats' : 'skills', v.missing[0], GE.t('V souboru chybí {0} hodnot ({1}{2}). Hra použije výchozí rozsahy.', v.missing.length, v.missing.slice(0, 4).join(', '), v.missing.length > 4 ? '…' : ''), GE.t('Zapsat výchozí'),
             s => v.missing.reduce((x, n) => GE.setRange(x, version, n, v.ranges[n]), s));
-        for (const n of new Set(v.dup)) add('warn', GE.D.isStat[n] ? 'stats' : 'skills', n, n + ' je v souboru dvakrát, platí poslední.');
-        for (const u of v.unknownStats) if (!u.obsolete || version) add('warn', 'more', null, (u.tag === 'Stat' ? 'Statistiku ' : 'Dovednost ') + (u.name || 'bez názvu') + ' hra nezná a přeskočí ji.');
-        if (!version && v.humanAttr === null) add('info', 'base', 'Human', 'Není uvedeno, zda je člověk. Hra ji proto bere jako Not Human.', 'Je člověk', s => GE.setAttr(s, 'Human', 'Yes'));
-        if (GE.el(src).name !== 'Girl') add('warn', 'more', null, 'Značka <' + GE.el(src).name + '> není <Girl>, hra ji přesto načte jako typ.');
+        for (const n of new Set(v.dup)) add('warn', GE.D.isStat[n] ? 'stats' : 'skills', n, GE.t('{0} je v souboru dvakrát, platí poslední.', n));
+        for (const u of v.unknownStats) if (!u.obsolete || version) add('warn', 'more', null, GE.t('{0}{1} hra nezná a přeskočí ji.', u.tag === 'Stat' ? GE.t('Statistiku ') : GE.t('Dovednost '), u.name || GE.t('bez názvu')));
+        if (!version && v.humanAttr === null) add('info', 'base', 'Human', GE.t('Není uvedeno, zda je člověk. Hra ji proto bere jako Not Human.'), GE.t('Je člověk'), s => GE.setAttr(s, 'Human', 'Yes'));
+        if (GE.el(src).name !== 'Girl') add('warn', 'more', null, GE.t('Značka <{0}> není <Girl>, hra ji přesto načte jako typ.', GE.el(src).name));
         if (version) {
-            for (const a of ['Human', 'Catacomb', 'Arena', 'YourDaughter']) if (GE.attr(src, a) !== null) add('warn', 'more', null, 'Atribut ' + a + ' hra v souboru verze 1 nečte.', 'Odebrat', s => GE.setAttr(s, a, null));
-            for (const s of v.spawns) if (!s.reason) add('warn', 'base', null, 'Místo výskytu ' + (s.raw || 'bez názvu') + ' hra nezná.', 'Odebrat', x => GE.removeChild(x, s.index));
-            if (Object.values(v.weights).every(w => w === 0)) add('warn', 'base', null, 'Všechny váhy jsou 0, typ se nikde neobjeví.');
-            for (const t of v.triggers) if (!t.event || !t.fn || !/.\.lua$/.test(t.script || '')) add('error', 'more', null, 'Událost musí mít název, skript .lua i funkci, jinak losování dívky selže.', 'Odebrat ji', x => GE.removeChild(x, t.index));
+            for (const a of ['Human', 'Catacomb', 'Arena', 'YourDaughter']) if (GE.attr(src, a) !== null) add('warn', 'more', null, GE.t('Atribut {0} hra v souboru verze 1 nečte.', a), GE.t('Odebrat'), s => GE.setAttr(s, a, null));
+            for (const s of v.spawns) if (!s.reason) add('warn', 'base', null, GE.t('Místo výskytu {0} hra nezná.', s.raw || GE.t('bez názvu')), GE.t('Odebrat'), x => GE.removeChild(x, s.index));
+            if (Object.values(v.weights).every(w => w === 0)) add('warn', 'base', null, GE.t('Všechny váhy jsou 0, typ se nikde neobjeví.'));
+            for (const t of v.triggers) if (!t.event || !t.fn || !/.\.lua$/.test(t.script || '')) add('error', 'more', null, GE.t('Událost musí mít název, skript .lua i funkci, jinak losování dívky selže.'), GE.t('Odebrat ji'), x => GE.removeChild(x, t.index));
         }
-        for (const t of v.traits.concat(v.items)) if (t.percent < 0 || t.percent > 100) add('warn', v.traits.includes(t) ? 'traits' : 'items', t.name, t.name + ' má pravděpodobnost ' + t.percent + ' %.', 'Upravit', s => GE.setChild(s, t.index, {Percent: Math.min(100, Math.max(0, t.percent))}));
-        for (const tag of ['Trait', 'Item']) for (const o of named(tag)) if (o.name === null) add('warn', tag === 'Trait' ? 'traits' : 'items', null, 'Jedna položka nemá název a hra ji přeskočí.', 'Odebrat ji', s => GE.removeChild(s, o.index));
+        for (const t of v.traits.concat(v.items)) if (t.percent < 0 || t.percent > 100) add('warn', v.traits.includes(t) ? 'traits' : 'items', t.name, GE.t('{0} má pravděpodobnost {1} %.', t.name, t.percent), GE.t('Upravit'), s => GE.setChild(s, t.index, {Percent: Math.min(100, Math.max(0, t.percent))}));
+        for (const tag of ['Trait', 'Item']) for (const o of named(tag)) if (o.name === null) add('warn', tag === 'Trait' ? 'traits' : 'items', null, GE.t('Jedna položka nemá název a hra ji přeskočí.'), GE.t('Odebrat ji'), s => GE.removeChild(s, o.index));
         const list = v.traits.map(t => GE.traitAs(t.name, !version)).filter(Boolean), pairs = [];
         list.forEach((a, i) => list.slice(i + 1).forEach(b => { if (a !== b && GE.conflict(a, b)) pairs.push(a.name + ' a ' + b.name); }));
-        if (pairs.length) add('info', 'traits', null, 'Vzájemně se vylučují: ' + pairs.slice(0, 5).join(', ') + (pairs.length > 5 ? ' a dalších ' + (pairs.length - 5) + ' dvojic' : '') + '. Když vyjdou obě, platí jen jedna.');
+        if (pairs.length) add('info', 'traits', null, GE.t('Vzájemně se vylučují: {0}{1}. Když vyjdou obě, platí jen jedna.', pairs.slice(0, 5).join(', '), pairs.length > 5 ? GE.t(' a dalších {0} dvojic', pairs.length - 5) : ''));
     }
     const seen = new Set();
     for (const t of v.traits) {
         if (t.name === null) continue;
         const key = lower(t.name), better = GE.MISSPELLED[t.name];
-        if (GE.RETIRED.includes(key)) add('error', 'traits', t.name, 'Vlastnost Lolita byla ze hry odstraněna a do souboru nepatří.', 'Odebrat', s => GE.removeTraits(s, kind, version, t.name));
-        else if (better) add('warn', 'traits', t.name, t.name + ' je překlep, správně je ' + better + '.', 'Opravit', s => GE.setChild(s, t.index, {Name: better}));
-        else if (!GE.trait(t.name)) add('warn', 'traits', t.name, 'Vlastnost ' + (t.name || 'bez názvu') + ' hra nezná a přeskočí ji.', 'Odebrat', s => GE.removeTraits(s, kind, version, t.name));
-        else if (seen.has(key)) add('warn', 'traits', t.name, t.name + ' je v seznamu dvakrát.', 'Odebrat druhou', s => GE.removeChild(s, t.index));
+        if (GE.RETIRED.includes(key)) add('error', 'traits', t.name, GE.t('Vlastnost Lolita byla ze hry odstraněna a do souboru nepatří.'), GE.t('Odebrat'), s => GE.removeTraits(s, kind, version, t.name));
+        else if (better) add('warn', 'traits', t.name, GE.t('{0} je překlep, správně je {1}.', t.name, better), GE.t('Opravit'), s => GE.setChild(s, t.index, {Name: better}));
+        else if (!GE.trait(t.name)) add('warn', 'traits', t.name, GE.t('Vlastnost {0} hra nezná a přeskočí ji.', t.name || GE.t('bez názvu')), GE.t('Odebrat'), s => GE.removeTraits(s, kind, version, t.name));
+        else if (seen.has(key)) add('warn', 'traits', t.name, GE.t('{0} je v seznamu dvakrát.', t.name), GE.t('Odebrat druhou'), s => GE.removeChild(s, t.index));
         seen.add(key);
     }
-    for (const i of v.items) if (i.name !== null && !GE.D.itemLookup.has(i.name)) add('warn', 'items', i.name, 'Předmět ' + (i.name || 'bez názvu') + ' hra nezná a přeskočí ho.', 'Odebrat', s => GE.removeChild(s, i.index));
+    for (const i of v.items) if (i.name !== null && !GE.D.itemLookup.has(i.name)) add('warn', 'items', i.name, GE.t('Předmět {0} hra nezná a přeskočí ho.', i.name || GE.t('bez názvu')), GE.t('Odebrat'), s => GE.removeChild(s, i.index));
     const rank = {error: 0, warn: 1, info: 2};
     return out.sort((a, b) => rank[a.level] - rank[b.level]);
 };

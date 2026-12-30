@@ -95,10 +95,10 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
 pre{background:#120e15;border:1px solid var(--line);border-radius:6px;padding:10px;overflow:auto;max-height:420px;font:12.5px/1.5 Consolas,monospace;margin:0;tab-size:4}
 #gen{flex:1;min-width:0;display:flex}
 #form{width:352px;flex:none;overflow-y:auto;background:var(--panel);border-right:1px solid var(--line);padding:14px 16px 12px;display:flex;flex-direction:column;gap:12px}
-#form label.f{display:grid;grid-template-columns:minmax(0,1fr);gap:3px}
+#form label.f,dialog label.f{display:grid;grid-template-columns:minmax(0,1fr);gap:3px}
 #form label.f input{width:100%}
 #form>button.main{position:sticky;bottom:0;flex:none;padding:9px;box-shadow:0 0 0 12px var(--panel)}
-#form label.f>span{font-size:13.5px;color:var(--dim)}
+#form label.f>span,dialog label.f>span{font-size:13.5px;color:var(--dim)}
 #results{flex:1;min-width:0;overflow-y:auto;padding:16px 20px 40px;display:flex;flex-direction:column;gap:12px}
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(430px,1fr));gap:12px}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px 14px;display:flex;flex-direction:column;gap:9px}
@@ -123,3 +123,14 @@ dialog .fields{grid-template-columns:140px minmax(0,1fr)}
 label.check{display:flex;gap:8px;align-items:center}
 @media(max-width:1240px){.values{grid-template-columns:minmax(0,1fr)}.split{grid-template-columns:minmax(0,1fr)}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+button.new{border-color:var(--gold);color:var(--gold)}
+#top .language{width:auto;flex:none}
+#top button{white-space:nowrap}
+#dirty{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+@media(max-width:1500px){#top{gap:6px}#top button,#top .language{padding-left:8px;padding-right:8px}#top h1{font-size:16px}#top h1,#top .views{margin-right:4px}}
+/* the buttons of a long dialog stay in sight */
+dialog .foot{justify-content:flex-end;position:sticky;bottom:-20px;margin:0 -22px -20px;padding:12px 22px 18px;background:var(--panel)}
+/* the new girl: the preview beside the choices */
+dialog:has(.beside){width:min(1040px,94vw)}
+.beside{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:start}
+@media(max-width:900px){.beside{grid-template-columns:minmax(0,1fr)}}

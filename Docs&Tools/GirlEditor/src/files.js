@@ -31,9 +31,9 @@ const bytesOf = async f => new Uint8Array(await f.arrayBuffer());
 const call = async (what, path, body) => {
     let answer;
     try { answer = await fetch(location.origin + location.pathname + what, {method: 'POST', headers: {'X-Path': encodeURIComponent(path)}, body}); }
-    catch (e) { throw new Error('Spouštěč editoru už neběží. Spusť znovu Editor divek.cmd.'); }
+    catch (e) { throw new Error(GE.t('Spouštěč editoru už neběží. Spusť znovu Editor divek.cmd.')); }
     if (answer.status === 404) throw new DOMException(path, 'NotFoundError');
-    if (!answer.ok) throw new Error('Soubor ' + path + ' nejde přečíst ani zapsat: ' + await answer.text());
+    if (!answer.ok) throw new Error(GE.t('Soubor {0} nejde přečíst ani zapsat: {1}', path, await answer.text()));
     return answer;
 };
 class GameEntry {
@@ -175,7 +175,7 @@ async function put(handle, bytes) {
     try { await w.write(bytes); } catch (e) { await w.abort().catch(() => {}); throw e; }
     await w.close();
     const back = await bytesOf(await handle.getFile());
-    if (!GE.sameBytes(back, bytes)) throw new Error('Po zápisu je v souboru něco jiného, než se ukládalo.');
+    if (!GE.sameBytes(back, bytes)) throw new Error(GE.t('Po zápisu je v souboru něco jiného, než se ukládalo.'));
 }
 async function exists(dir, name) { try { await dir.getFileHandle(name); return true; } catch (e) { if (e.name === 'NotFoundError') return false; throw e; } }
 
@@ -189,14 +189,14 @@ F.save = async function (file, dir, force) {
     // without the launcher the work of the user can still be saved as a download
     if (F.game && !await call('ping', '').then(() => true, () => false)) { F.download(file.name, bytes); disk.bytes = bytes; return {how: 'downloaded', backup}; }
     if (!disk.handle && dir && !disk.bytes) {                       // a new file in the open folder
-        if (await exists(dir, file.name)) throw new Error('Soubor ' + file.name + ' už ve složce je. Zvol jiný název.');
+        if (await exists(dir, file.name)) throw new Error(GE.t('Soubor {0} už ve složce je. Zvol jiný název.', file.name));
         const handle = await dir.getFileHandle(file.name, {create: true});
         await put(handle, bytes);
         Object.assign(disk, {handle, dir, backedUp: true});
     } else if (disk.handle) {
         const now = await bytesOf(await disk.handle.getFile());
-        if (!force && !GE.sameBytes(now, disk.bytes)) throw Object.assign(new Error('Soubor ' + file.name + ' mezitím změnil jiný program.'), {changed: true});
-        if (disk.handle.requestPermission && await disk.handle.requestPermission({mode: 'readwrite'}) !== 'granted') throw new Error('Prohlížeč nedostal povolení k zápisu.');
+        if (!force && !GE.sameBytes(now, disk.bytes)) throw Object.assign(new Error(GE.t('Soubor {0} mezitím změnil jiný program.', file.name)), {changed: true});
+        if (disk.handle.requestPermission && await disk.handle.requestPermission({mode: 'readwrite'}) !== 'granted') throw new Error(GE.t('Prohlížeč nedostal povolení k zápisu.'));
         if (!disk.backedUp || force) {
             backup = F.backupName(file.name);
             if (disk.dir) await put(await disk.dir.getFileHandle(backup, {create: true}), now);

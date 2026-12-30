@@ -7,7 +7,8 @@ const lower = s => s.toLowerCase();
 
 G.defaults = () => ({kind: 'unique', count: 5, focus: 'random', power: 'skilled', origin: 'human', status: '', place: '', ageMin: 19, ageMax: 30,
     must: [], mustNot: [], width: 20, seed: '1'});
-G.PARTS = [{id: 'name', cs: 'jméno'}, {id: 'stats', cs: 'statistiky'}, {id: 'skills', cs: 'dovednosti'}, {id: 'traits', cs: 'vlastnosti'}, {id: 'desc', cs: 'popis'}];
+G.PARTS = GE.labels([{id: 'name', cs: 'jméno'}, {id: 'stats', cs: 'statistiky'}, {id: 'skills', cs: 'dovednosti'}, {id: 'traits', cs: 'vlastnosti'}, {id: 'desc', cs: 'popis'}]);
+[G.POWER, G.FOCUS, G.ORIGIN].forEach(GE.labels);
 G.SEX_SKILLS = ['Anal', 'BDSM', 'NormalSex', 'Beastiality', 'Group', 'Lesbian', 'Strip', 'OralSex', 'TittySex', 'Handjob', 'Footjob'];
 
 // ------------------------------------------------------------------------------------------------- what the girls of the game are like
@@ -51,28 +52,28 @@ const isSpecies = name => { const t = GE.trait(name); return !!t && t.file === '
 /// What is wrong with the settings, in Czech; null if nothing is
 G.problem = function (p) {
     const must = p.must.map(GE.trait);
-    if (!(p.count >= 1 && p.count <= 50)) return 'Počet musí být 1 až 50.';
-    if (!(p.ageMin >= GE.MIN_AGE && p.ageMax >= p.ageMin && p.ageMax <= 100)) return 'Věk musí být v rozsahu 18 až 100 a první číslo nesmí být větší než druhé.';
-    for (const t of must) if (!t || !G.allowed(t)) return 'Vlastnost ' + (t ? t.name : '') + ' generátor nepoužívá. Přidej ji potom ručně v editoru.';
-    for (const t of must) if (p.mustNot.some(n => lower(n) === lower(t.name))) return t.name + ' nemůže být zároveň povinná i zakázaná.';
-    if (must.length > (p.kind === 'unique' ? 6 : 15)) return 'Povinných vlastností je moc, vejde se jich nejvýš ' + (p.kind === 'unique' ? 6 : 15) + '.';
+    if (!(p.count >= 1 && p.count <= 50)) return GE.t('Počet musí být 1 až 50.');
+    if (!(p.ageMin >= GE.MIN_AGE && p.ageMax >= p.ageMin && p.ageMax <= 100)) return GE.t('Věk musí být v rozsahu 18 až 100 a první číslo nesmí být větší než druhé.');
+    for (const t of must) if (!t || !G.allowed(t)) return GE.t('Vlastnost {0} generátor nepoužívá. Přidej ji potom ručně v editoru.', t ? t.name : '');
+    for (const t of must) if (p.mustNot.some(n => lower(n) === lower(t.name))) return GE.t('{0} nemůže být zároveň povinná i zakázaná.', t.name);
+    if (must.length > (p.kind === 'unique' ? 6 : 15)) return GE.t('Povinných vlastností je moc, vejde se jich nejvýš {0}.', p.kind === 'unique' ? 6 : 15);
     for (let i = 0; i < must.length; ++i) for (let j = 0; j < i; ++j) {
-        if (GE.conflict(must[i], must[j])) return must[j].name + ' a ' + must[i].name + ' se ve hře vylučují.';
-        if (G.contradict(must[i].name, must[j].name)) return must[j].name + ' a ' + must[i].name + ' si odporují.';
+        if (GE.conflict(must[i], must[j])) return GE.t('{0} a {1} se ve hře vylučují.', must[j].name, must[i].name);
+        if (G.contradict(must[i].name, must[j].name)) return GE.t('{0} a {1} si odporují.', must[j].name, must[i].name);
     }
     const origin = G.ORIGIN.find(o => o.id === p.origin);
     if (origin) {
         const species = must.find(t => isSpecies(t.name) && !origin.traits.includes(t.name));
-        if (species) return 'Vlastnost ' + species.name + ' nesedí k původu ' + origin.cs + '. Vyber jiný původ, nebo náhodný.';
+        if (species) return GE.t('Vlastnost {0} nesedí k původu {1}. Vyber jiný původ, nebo náhodný.', species.name, origin.label);
         for (const o of origin.traits.map(GE.trait)) {
-            if (p.mustNot.some(n => lower(n) === lower(o.name))) return o.name + ' patří k původu ' + origin.cs + ', proto nejde zakázat.';
+            if (p.mustNot.some(n => lower(n) === lower(o.name))) return GE.t('{0} patří k původu {1}, proto nejde zakázat.', o.name, origin.label);
             const other = must.find(t => t !== o && (GE.conflict(t, o) || G.contradict(t.name, o.name)));
-            if (other) return other.name + ' nesedí k původu ' + origin.cs + '.';
+            if (other) return GE.t('{0} nesedí k původu {1}.', other.name, origin.label);
         }
     }
     for (const t of must) {
-        if (G.MIN_AGE[t.name] > p.ageMax) return t.name + ' potřebuje věk aspoň ' + G.MIN_AGE[t.name] + '.';
-        if (G.MAX_AGE[t.name] < p.ageMin) return t.name + ' se hodí nejvýš do věku ' + G.MAX_AGE[t.name] + '.';
+        if (G.MIN_AGE[t.name] > p.ageMax) return GE.t('{0} potřebuje věk aspoň {1}.', t.name, G.MIN_AGE[t.name]);
+        if (G.MAX_AGE[t.name] < p.ageMin) return GE.t('{0} se hodí nejvýš do věku {1}.', t.name, G.MAX_AGE[t.name]);
     }
     return null;
 };
@@ -273,6 +274,21 @@ G.again = function (p, girls, index, names = []) {
     return make(p, girl, locked, taken, used);
 };
 /// The text of a generated girl for a file
+/// A new girl of this name. Only the chosen parts are generated, the others are as in an empty one.
+/// parts: {stats, skills, traits, desc}
+G.partly = function (p, made, name, parts) {
+    const girl = Object.assign({}, made);
+    if (name !== girl.name) Object.assign(girl, {name, first: '', surname: ''});
+    if (!parts.traits) { girl.traits = []; makeDesc(p, girl, new Set()); }
+    if (!parts.desc) girl.desc = '';
+    let src = G.write(p, girl);
+    const blank = GE.plainValues();
+    for (const [part, names] of [['stats', GE.D.statNames], ['skills', GE.D.skillNames]]) {
+        if (parts[part]) continue;
+        for (const n of names) if (n !== 'Age') src = p.kind === 'unique' ? GE.setValue(src, n, blank[n]) : GE.setRange(src, 0, n, GE.defaultRange(n));
+    }
+    return src;
+};
 G.write = function (p, girl) {
     if (p.kind === 'unique')
         return GE.writeUnique({name: girl.name, first: girl.first, surname: girl.surname, desc: girl.desc, status: p.status, gold: 0,

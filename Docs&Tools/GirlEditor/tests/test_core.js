@@ -210,6 +210,48 @@ test('the powers differ, and each profession is good at its own work', () => {
         assert(m[0] + 8 < m[1] && m[1] + 5 < m[2], f.id + ' ' + m);
     }
 });
+test('a new girl may be generated in part only, and the rest is as in an empty one', () => {
+    const all = ['stats', 'skills', 'traits', 'desc'];
+    for (const kind of ['unique', 'random']) for (let seed = 0; seed < 40; ++seed) for (const only of [[], ...all.map(x => [x]), all]) {
+        const p = Object.assign(G.defaults(), {kind, count: 1, seed: String(seed), focus: 'mage', origin: only.includes('traits') ? 'random' : 'human'});
+        const src = G.partly(p, G.generate(p)[0], 'Anna Black', Object.fromEntries(all.map(x => [x, only.includes(x)])));
+        const v = GE.view(src, kind, 0), blank = GE.view(kind === 'unique' ? GE.newUnique('Anna Black') : GE.newRandom('Anna Black'), kind, 0);
+        const values = x => names => JSON.stringify(names.filter(n => n !== 'Age').map(n => kind === 'unique' ? x.values[n] : x.ranges[n]));
+        const what = kind + seed + only;
+        assert.strictEqual(v.name, 'Anna Black');
+        assert.strictEqual(values(v)(D.statNames) === values(blank)(D.statNames), !only.includes('stats'), what);
+        assert.strictEqual(values(v)(D.skillNames) === values(blank)(D.skillNames), !only.includes('skills'), what);
+        assert.strictEqual(v.traits.length > 0, only.includes('traits'), what);
+        assert.strictEqual(v.desc.length > 20, only.includes('desc'), what);
+        assert((kind === 'unique' ? v.values.Age : v.ranges.Age[0]) >= 18, what);
+        assert.deepStrictEqual(GE.check(src, kind, 0).filter(x => x.level === 'error'), [], what);
+    }
+});
+test('every language has every text, with the same gaps to fill', () => {
+    const fs = require('fs'), path = require('path'), keys = new Set();
+    for (const f of ['core', 'files', 'generator_data', 'generator', 'ui']) {
+        const code = fs.readFileSync(path.join(__dirname, '../src', f + '.js'), 'utf8').replace(/^\s*\/\/.*$/gm, ''), text = x => Function('return ' + x)();
+        for (const m of code.matchAll(/(?:GE\.t\(|GE\.key\(|\bcs: )('(?:[^'\\]|\\.)*')/g)) keys.add(text(m[1]).trim());
+        for (const m of code.matchAll(/GE\.number\([^']*('[^']*'), ('[^']*'), ('[^']*')\)/g)) keys.add(m.slice(1).map(text).join('|'));
+    }
+    assert(keys.size > 400);
+    const gaps = t => (t.match(/\{\d\}/g) || []).sort().join('');
+    assert.deepStrictEqual(Object.keys(D.texts).sort(), GE.LANGUAGES.map(l => l[0]).sort());
+    for (const [id] of GE.LANGUAGES) {
+        const texts = D.texts[id];
+        for (const part of ['stats', 'skills', 'files', 'spawn', 'traits']) assert.deepStrictEqual(Object.keys(D.texts.cs[part]).filter(k => !texts[part][k]), [], id + ' ' + part);
+        assert.deepStrictEqual(D.traits.filter(t => !texts.traits[t.name]).map(t => t.name), [], id);
+        if (id === 'cs') continue;
+        assert.deepStrictEqual([...keys].filter(k => !texts.ui[k] || gaps(k) !== gaps(texts.ui[k])), [], id);
+        assert.deepStrictEqual(Object.keys(texts.ui).filter(k => !keys.has(k)), [], id + ' has texts nobody uses');
+    }
+    try {
+        const say = id => { GE.lang = id; return [GE.t('Věk {0} je nad {1}.', 35, 30), ...[1, 3, 5].map(n => GE.number(n, 'soubor', 'soubory', 'souborů')), GE.STATUS[1].label, GE.t(' a v dalších')]; };
+        assert.deepStrictEqual(say('cs'), ['Věk 35 je nad 30.', '1 soubor', '3 soubory', '5 souborů', 'Aréna', ' a v dalších']);
+        assert.deepStrictEqual(say('en'), ['Age 35 is above 30.', '1 file', '3 files', '5 files', 'Arena', ' and others']);
+        assert.deepStrictEqual(say('ru').slice(1, 4), ['1 файл', '3 файла', '5 файлов']);
+    } finally { GE.lang = 'cs'; }
+});
 test('the same seed gives the same girls, and locked parts stay', () => {
     const p = Object.assign(G.defaults(), {origin: 'random', count: 10, seed: 'same'});
     const a = G.generate(p), b = G.generate(p);

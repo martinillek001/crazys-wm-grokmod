@@ -26,7 +26,7 @@ const until = async (what, test, ms = 15000) => { for (const end = Date.now() + 
     let {p, url} = await start();
     const browser = await chromium.launch(), problems = [];
     try {
-        const context = await browser.newContext({acceptDownloads: true, viewport: {width: 1366, height: 768}}), page = await context.newPage();
+        const context = await browser.newContext({acceptDownloads: true, viewport: {width: 1366, height: 768}, locale: 'cs-CZ'}), page = await context.newPage();
         page.setDefaultTimeout(10000);
         page.on('pageerror', e => problems.push(e.stack));
         await page.addInitScript(() => { delete window.showDirectoryPicker; delete window.showOpenFilePicker; });      // like Firefox
@@ -51,6 +51,7 @@ const until = async (what, test, ms = 15000) => { for (const end = Date.now() + 
         await page.locator('dialog .fields input').first().fill('Anna Black');
         await page.getByLabel('Název nového souboru').fill('Nové dívky');
         await page.getByRole('button', {name: 'Vytvořit', exact: true}).click();
+        await page.locator('#dirty', {hasText: 'Neuloženo'}).waitFor();
         await page.keyboard.press('Control+s');
         await page.getByText('Uloženo: Nové dívky.girlsx').waitFor();
         assert(fs.readFileSync(path.join(game, 'Moje', 'Nové dívky.girlsx'), 'utf8').includes('Name="Anna Black"'));
@@ -68,12 +69,15 @@ const until = async (what, test, ms = 15000) => { for (const end = Date.now() + 
         await page.locator('.girl').first().waitFor();
         await new Promise(r => setTimeout(r, 4000));
         assert(!p.over, 'a reload does not end it');
+        await page.getByLabel('Jazyk / Language').selectOption('en');
         await page.goto('about:blank');
         await until('the end after the page is closed', () => p.over);
         ok('it ends by itself after the page is closed');
 
         ({p, url} = await start());
         await page.goto(url);
+        await page.getByRole('button', {name: 'New girl', exact: true}).first().waitFor();       // kept although the port is another one
+        await page.getByLabel('Jazyk / Language').selectOption('cs');
         await page.locator('.girl').first().click();
         await page.getByLabel('Popis (anglicky)').fill('Lost?');
         p.kill();
