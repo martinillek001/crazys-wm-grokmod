@@ -753,7 +753,7 @@ function itemsTab(v) {
         signature = sig;
         heading.textContent = random ? GE.t('Možné předměty ({0})', w.items.length) : GE.t('Její předměty ({0})', w.items.length);
         chosen.replaceChildren(...w.items.map(t => {
-            const item = D.itemLookup.get(t.name);
+            const item = GE.item(t.name);
             return h('div', {class: 'entry'}, h('div', {class: 'grow'}, t.name === null ? GE.t('(bez názvu)') : t.name, h('small', null, item ? itemKind(item[1]) + ' · ' + item[2] : GE.t('Hra tento předmět nezná'))),
                 random ? [percentInput(t.index, 'items', t.name || ''), '%'] : null, h('button', {class: 'small', 'aria-label': GE.t('Odebrat {0}', t.name), onclick: () => { changeGirl(S.sel, s => GE.removeChild(s, t.index)); refresh(); }}, GE.t('Odebrat')));
         }), w.items.length ? '' : h('p', {class: 'note'}, GE.t('Zatím žádné. Oblečení a zbraně si dívka rovnou nasadí.')));

@@ -152,7 +152,12 @@ TEST_CASE("no two items have the same name") {
         if (entry.path().extension() != ".itemsx") continue;
         auto doc = LoadXMLDocument(entry.path().string());
         for (auto* el = doc->RootElement()->FirstChildElement("Item"); el; el = el->NextSiblingElement("Item")) {
-            ++count[el->Attribute("Name") ? el->Attribute("Name") : ""];
+            // names that differ only in blanks, dots or commas look the same to the player
+            std::string name;
+            for (const char c : std::string(el->Attribute("Name") ? el->Attribute("Name") : "")) {
+                if (c != ' ' && c != '.' && c != ',') name += c;
+            }
+            ++count[name];
         }
     }
     CHECK(count.size() > 800);

@@ -307,6 +307,9 @@ GE.setData = function (data) {
     D.lastNames = D.last.split(' ');
     D.starNames = new Set(D.girls.starNames);
 };
+/// The item the game takes for this name: variants that differed only in blanks, dots and commas are one item now
+GE.plainItem = name => (name || '').replace(/[ .,]+/g, ' ').trim();
+GE.item = name => GE.D.itemLookup.get(name) || GE.D.itemLookup.get(GE.plainItem(name));
 GE.trait = name => GE.D.traitLookup.get(lower(name || ''));
 /// The trait the game takes for this name; undefined if it skips it
 GE.traitAs = name => GE.trait(GE.MISSPELLED[name] || name);
@@ -523,7 +526,7 @@ GE.roll = function (view, rng, addictions = true) {
     }
     const first = rng.pick(GE.D.firstNames), last = rng.percent(90) ? rng.pick(GE.D.lastNames) : '';
     return {first, last, name: first + (last ? ' ' + last : ''), gold: between(view.gold), values, traits,
-        items: view.items.filter(i => GE.D.itemLookup.has(i.name) && rng.percent(i.percent)).map(i => i.name), result: GE.withTraits(values, traits)};
+        items: view.items.filter(i => GE.item(i.name) && rng.percent(i.percent)).map(i => i.name), result: GE.withTraits(values, traits)};
 };
 
 // ------------------------------------------------------------------------------------------------- writing a girl
@@ -744,7 +747,7 @@ GE.check = function (src, kind, version, context = {}) {
         else if (seen.has(key)) add('warn', 'traits', t.name, GE.t('{0} je v seznamu dvakrát.', t.name), GE.t('Odebrat druhou'), s => GE.removeChild(s, t.index));
         seen.add(key);
     }
-    for (const i of v.items) if (i.name !== null && !GE.D.itemLookup.has(i.name)) add('warn', 'items', i.name, GE.t('Předmět {0} hra nezná a přeskočí ho.', i.name || GE.t('bez názvu')), GE.t('Odebrat'), s => GE.removeChild(s, i.index));
+    for (const i of v.items) if (i.name !== null && !GE.item(i.name)) add('warn', 'items', i.name, GE.t('Předmět {0} hra nezná a přeskočí ho.', i.name || GE.t('bez názvu')), GE.t('Odebrat'), s => GE.removeChild(s, i.index));
     const rank = {error: 0, warn: 1, info: 2};
     return out.sort((a, b) => rank[a.level] - rank[b.level]);
 };

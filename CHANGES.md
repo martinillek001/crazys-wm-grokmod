@@ -50,6 +50,11 @@
   Underground Plastic Surgery and Scarrification have them, with the chances their copies had.
 * The other ten differed only in price, in where they are found, or not at all. The version for the shop stays, and the
   catacombs give it as well. Honeygrass costs 175, the Scrolls of Transcendance 10000.
+* **Items whose names differed only in blanks, dots or commas** are one item each: 69 variants of 18 items are gone, among them 18 of
+  Doctor's Quick Order and 10 of Fragment of the Other Side. What they did by chance is in the outcomes of the one that is left.
+  Items that are worn or kept cannot have outcomes, so one version stays: Hidden Blade without Assassin, Living Panties with Fast
+  Orgasms, Mistletoe with Good Kisser, Punching Bag with Tough, Invincible Armlet for 50000 and the lasting Workout Video.
+  A variant in an old game or a girl file becomes the item that is left.
 * **Reset Potion MK ii** works: it takes all traits of a girl, also those that sleep in her, and revives her. What she wears
   still gives its traits. Until now nothing happened.
 

@@ -15,6 +15,7 @@
 #include "IGame.h"
 #include "cGirls.h"
 #include "cInventory.h"
+#include "Inventory.h"
 #include "HeadlessTestGame.h"
 #include "character/cGirlPool.h"
 #include "character/sGirl.h"
@@ -182,6 +183,36 @@ TEST_CASE("remaining fixes: a second item of the same name is left out, and only
     REQUIRE(items.GetItem("Twice"));
     CHECK(items.GetItem("Twice")->m_Cost == 1);
     CHECK(items.GetItem("Luck")->m_Effects.size() == 1);
+}
+
+TEST_CASE("remaining fixes: the variants of an item in an old save are the one item that is left") {
+    test_game::sHeadlessGame game;
+    auto& items = g_Game->inventory_manager();
+    auto* turkey = items.GetItem("Cold Turkey");
+    REQUIRE(turkey);
+    CHECK(turkey->m_Name == "Cold Turkey");
+    CHECK(items.GetItem("Cold  Turkey  ") == turkey);
+    CHECK(items.GetItem("Doctor's Quick Order, ,") == items.GetItem("Doctor's Quick Order"));
+    CHECK(items.GetItem("Mistletoe.") == items.GetItem("Mistletoe"));
+    CHECK_FALSE(items.GetItem("Cold Goose"));
+    CHECK_FALSE(items.GetItem(" ."));
+
+    tinyxml2::XMLDocument doc;
+    REQUIRE(doc.Parse("<Items><Item Name=\"Cold Turkey\" Amount=\"1\"/><Item Name=\"Cold  Turkey \" Amount=\"2\"/></Items>") == tinyxml2::XML_SUCCESS);
+    Inventory chest;
+    chest.load_from_xml(*doc.RootElement(), nullptr);
+    CHECK(chest.get_num_items(turkey) == 3);
+
+    // the card counts the same effect of several outcomes together
+    auto* cigarette = items.GetItem("Cigarette");
+    REQUIRE(cigarette);
+    int shown = 0;
+    for (const auto& effect : cigarette->m_Effects) {
+        if (cigarette->repeats_effect(effect)) continue;
+        if (effect.m_Affects == sEffect::Trait) CHECK(cigarette->chance_of(effect) == 33);
+        ++shown;
+    }
+    CHECK(shown == 7);      // happiness 1, 2; health -1, -2; tiredness -1, -2; Smoker
 }
 
 TEST_CASE("remaining fixes: Reset Potion MK ii takes all of her traits") {

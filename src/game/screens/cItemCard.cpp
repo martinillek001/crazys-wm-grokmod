@@ -87,7 +87,7 @@ namespace {
     sTraitChanges trait_changes(const sInventoryItem& item, const sGirl& girl) {
         sTraitChanges changes;
         for (const auto& effect : item.m_Effects) {
-            if (effect.m_Affects != sEffect::Trait || item.chance_of(effect) < 100) continue;
+            if (effect.m_Affects != sEffect::Trait || item.repeats_effect(effect) || item.chance_of(effect) < 100) continue;
             const ITraitSpec* spec = g_Game->traits().lookup(effect.m_Trait.c_str());
             if (!spec) continue;
             const bool has = girl.has_active_trait(effect.m_Trait.c_str());
@@ -232,6 +232,7 @@ sGirlSheet build_item_card(const sItemCardContext& context) {
                       ". " + std::to_string(after) + " is as far as it goes." : ".");
     };
     for (const auto& effect : item.m_Effects) {
+        if (item.repeats_effect(effect)) continue;
         sSheetRow row;
         int delta = effect.m_Amount;
         switch (effect.m_Affects) {

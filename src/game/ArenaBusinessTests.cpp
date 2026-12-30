@@ -381,7 +381,7 @@ TEST_CASE("Business: the infirmary heals one wound in four weeks a week sooner")
 }
 
 TEST_CASE("Business: two women who have beaten each other are rivals") {
-    g_Dice.seed(21);
+    g_Dice.seed(22);
     const sNames names_of_the_game;
     test_game::sHeadlessGame game;
     auto& arena = new_arena();

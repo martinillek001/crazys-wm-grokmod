@@ -239,6 +239,10 @@ test('what the game takes since it was repaired needs no repair here', () => {
     const type = GE.addChild(GE.newRandom('A'), 'Trait', {Name: 'Dependant', Percent: 100});
     for (const [src, version] of [[type, 0], [GE.addChild(GE.toVersion1(GE.newRandom('A')), 'Trait', {Name: 'Dependant', Percent: 100}), 1]])
         assert([1, 2, 3, 4, 5].some(seed => GE.roll(GE.view(src, 'random', version), GE.rng(String(seed)), false).traits.some(t => t.name === 'Dependent')), 'version ' + version);
+    // an item that had several variants
+    for (const item of ['Cold  Turkey ', 'Cold Turkey', 'Mistletoe.'])
+        assert.deepStrictEqual(GE.check(GE.addChild(GE.newUnique('A'), 'Item', {Name: item}), 'unique', 0), [], item);
+    assert.strictEqual(GE.check(GE.addChild(GE.newUnique('A'), 'Item', {Name: 'Cold Goose'}), 'unique', 0).length, 1);
     // a broken event costs only the event
     const event = GE.addChild(GE.toVersion1(GE.newRandom('A')), 'Trigger', {Name: 'girl:meet', Script: 'x.txt', Function: 'F'});
     assert.deepStrictEqual(GE.check(event, 'random', 1).map(x => x.level), ['warn']);

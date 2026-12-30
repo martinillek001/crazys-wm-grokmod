@@ -195,8 +195,10 @@ struct sInventoryItem
     std::vector<int> m_OutcomeWeights;
     /// Rolls the outcome of one use, 0 if the item has none.
     int roll_outcome() const;
-    /// The chance in percent that using the item has this effect.
+    /// The chance in percent that using the item has this effect, in whichever of its outcomes.
     int chance_of(const sEffect& effect) const;
+    /// Whether an earlier outcome has the same effect; chance_of() counts them together. `effect` is one of m_Effects.
+    bool repeats_effect(const sEffect& effect) const;
     /*
      *    how much the item is worth?
      */

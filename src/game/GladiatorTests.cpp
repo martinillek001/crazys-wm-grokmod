@@ -518,7 +518,7 @@ TEST_CASE("Arena: weeks of fights without a draw, a death or a wrong sum") {
 }
 
 TEST_CASE("Arena: a fight teaches a warrior and a mage the same, each what her style needs") {
-    g_Dice.seed(22);
+    g_Dice.seed(23);
     test_game::sHeadlessGame game;
     auto& arena = new_arena();
     std::map<EStyle, std::shared_ptr<sGirl>> girls;

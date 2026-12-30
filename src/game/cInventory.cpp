@@ -152,6 +152,26 @@ static void do_outcomes(tinyxml2::XMLElement& parent, sInventoryItem& item)
     }
 }
 
+static bool same_effect(const sEffect& a, const sEffect& b)
+{
+    if (a.m_Affects != b.m_Affects || a.m_Amount != b.m_Amount || a.m_Duration != b.m_Duration) return false;
+    return a.m_Affects == sEffect::Trait ? a.m_Trait == b.m_Trait : a.m_EffectID == b.m_EffectID;
+}
+
+/// The name without the blanks, dots and commas that told variants of an item apart in older versions.
+static std::string plain_item_name(const std::string& name)
+{
+    std::string plain;
+    bool gap = false;
+    for (const char c : name) {
+        if (c == ' ' || c == '.' || c == ',') { gap = !plain.empty(); continue; }
+        if (gap) plain += ' ';
+        gap = false;
+        plain += c;
+    }
+    return plain;
+}
+
 int sInventoryItem::roll_outcome() const
 {
     if (m_OutcomeWeights.empty()) return 0;
@@ -165,7 +185,21 @@ int sInventoryItem::chance_of(const sEffect& effect) const
 {
     if (effect.m_Outcome == 0) return effect.m_Chance;
     const int sum = std::accumulate(begin(m_OutcomeWeights), end(m_OutcomeWeights), 0);
-    return (effect.m_Chance * m_OutcomeWeights[effect.m_Outcome - 1] + sum / 2) / sum;
+    int chance = 0;
+    for (const auto& other : m_Effects) {
+        if (other.m_Outcome != 0 && same_effect(other, effect)) chance += other.m_Chance * m_OutcomeWeights[other.m_Outcome - 1];
+    }
+    return (chance + sum / 2) / sum;
+}
+
+bool sInventoryItem::repeats_effect(const sEffect& effect) const
+{
+    if (effect.m_Outcome == 0) return false;
+    for (const auto& other : m_Effects) {
+        if (&other == &effect) return false;
+        if (other.m_Outcome != 0 && same_effect(other, effect)) return true;
+    }
+    return false;
 }
 
 /*
@@ -272,6 +306,13 @@ const sInventoryItem* cInventory::GetItem(const string& name)
     for (auto& item : m_Items)
     {
         if (item->m_Name == name) return item.get();
+    }
+    // Older saves and girl files may have one of the variants, like "Cold  Turkey ", that are one item now
+    const std::string plain = plain_item_name(name);
+    if (plain.empty()) return nullptr;
+    for (auto& item : m_Items)
+    {
+        if (plain_item_name(item->m_Name) == plain) return item.get();
     }
     return nullptr;
 }
@@ -653,7 +694,7 @@ bool cInventory::LoadItemsXML(const string& filename)
                 g_LogFile.error("items","Item in '", filename, "' has no name!");
                 continue;
             }
-            if (GetItem(item->m_Name)) {
+            if (std::any_of(begin(m_Items), end(m_Items), [&](const auto& other) { return other && other->m_Name == item->m_Name; })) {
                 // girls, saves and scripts know an item by its name, so a second one would turn into the first
                 g_LogFile.warning("items", "There is already an item '", item->m_Name, "', skipping the one in '",
                                   filename, "' (", el.GetLineNum(), ")");
