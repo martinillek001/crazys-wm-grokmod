@@ -42,14 +42,18 @@ function* everyGirl() { for (const file of S.files) for (const girl of GE.girlsO
 function find(id) { for (const o of everyGirl()) if (o.girl.id === id) return o; return null; }
 const viewOf = o => GE.view(o.girl.src, o.file.kind, o.file.version);
 function names() { const m = new Map(); for (const o of everyGirl()) { const n = lower(viewOf(o).name); m.set(n, (m.get(n) || 0) + 1); } return m; }
+const isAlone = file => GE.girlsOf(file.parts).length === 1;
+/// Where the game looks for the images, see girl_image_folder in cRandomGirl.cpp
+const folderText = (v, o) => isAlone(o.file) ? GE.t('Obrázky hra hledá vedle souboru ve složce se stejným názvem: {0}. Bez ní ukáže výchozí obrázky.', o.file.name.replace(/\.r?girlsx$/i, '')) :
+    GE.t('V souboru jich je víc, proto má každá vlastní složku s obrázky podle jména: {0}. Leží vedle souboru a bez ní hra ukáže výchozí obrázky.', v.name);
 const checks = new Map();
 let nameCount = new Map();
 function issuesOf(o) {
-    const twice = nameCount.get(lower(viewOf(o).name)) > 1, key = o.file.kind + o.file.version + twice + o.girl.src;
+    const twice = nameCount.get(lower(viewOf(o).name)) > 1, alone = isAlone(o.file), key = o.file.kind + o.file.version + twice + alone + o.girl.src;
     let list = checks.get(key);
     if (!list) {
         if (checks.size > 4000) checks.clear();
-        checks.set(key, list = GE.check(o.girl.src, o.file.kind, o.file.version, {names: nameCount}));
+        checks.set(key, list = GE.check(o.girl.src, o.file.kind, o.file.version, {names: nameCount, alone}));
     }
     return list;
 }
@@ -406,7 +410,7 @@ const remove = guard(async o => {
 });
 const move = guard(async o => {
     const picker = filePicker(o.file.kind, o.file.version, o.file.id);
-    if (!await ask(GE.t('Přesunout do jiného souboru'), h('div', {class: 'col'}, picker.el, h('p', {class: 'note'}, GE.t('Obrázky zůstanou, kde jsou. Hra je hledá ve složce se jménem dívky vedle souboru, takže při přesunu do jiné složky přesuň i je.'))), [['ok', GE.t('Přesunout')]], picker.problem)) return;
+    if (!await ask(GE.t('Přesunout do jiného souboru'), h('div', {class: 'col'}, picker.el, h('p', {class: 'note'}, GE.t('Obrázky zůstanou, kde jsou. Složka s nimi musí ležet vedle souboru a jmenovat se stejně jako soubor. Když je v něm víc dívek, jmenuje se podle dívky.'))), [['ok', GE.t('Přesunout')]], picker.problem)) return;
     const without = withFile(o.file.id, f => ({parts: GE.removeGirl(f.parts, o.girl.id)}));
     const {files, ids} = place(without, picker.value(), o.file.kind, [o.girl.src], o.file.version);
     commit(files);
@@ -601,7 +605,8 @@ function choice(label, options, get, set) {
 }
 const ACCOMM = ['Bare Bones', 'Very Poor', 'Poor', 'Adequate', 'Comfortable', 'Nice', 'Good', 'Great', 'Wonderful', 'High Class'];
 function baseTab(v, o) {
-    const star = F.isStar(o.file), box = h('div', {class: 'fields'});
+    const star = F.isStar(o.file), box = h('div', {class: 'fields'}), folderNote = h('p', {class: 'note'});
+    live.push((x, of) => { folderNote.textContent = folderText(x, of); });
     if (v.kind === 'unique') {
         const part = (name, label) => {
             const input = field(label, x => ({FirstName: x.first, MiddleName: x.middle, Surname: x.surname})[name], (s, t) => GE.setAttr(s, name, t || null), {input: {placeholder: label}})[1];
@@ -610,7 +615,7 @@ function baseTab(v, o) {
         };
         const shownName = h('p', {class: 'note'});
         live.push(x => { shownName.textContent = GE.t('Ve hře se ukáže jako {0}.', x.shown || '…'); });
-        box.append(...field(GE.t('Jméno'), x => x.name, (s, t) => GE.setAttr(s, 'Name', t), {input: {readOnly: star}, note: GE.t('Stejně se musí jmenovat složka s jejími obrázky vedle souboru. Bez ní hra ukáže výchozí obrázky.')}),
+        box.append(...field(GE.t('Jméno'), x => x.name, (s, t) => GE.setAttr(s, 'Name', t), {input: {readOnly: star}}), h('span'), folderNote,
             h('span', {style: 'align-self:start;padding-top:6px'}, GE.t('Části jména')), h('div', {class: 'col', style: 'gap:4px'}, h('div', {class: 'three'}, part('FirstName', GE.t('Křestní')), part('MiddleName', GE.t('Prostřední')), part('Surname', GE.t('Příjmení'))), shownName),
             ...field(GE.t('Popis (anglicky)'), x => x.desc, (s, t) => GE.setAttr(s, 'Desc', t), {area: true}),
             ...(star ? [] : choice(GE.t('Kde ji potkáš'), GE.STATUS.map(s => [s.id, s.label]), x => x.status, GE.setStatus)),
@@ -621,7 +626,7 @@ function baseTab(v, o) {
         box.append(h('label', null, GE.t('Ubytování')), h('div', null, accomm));
         return box;
     }
-    box.append(...field(GE.t('Název typu'), x => x.name, (s, t) => GE.setAttr(s, 'Name', t), {note: GE.t('Stejně se musí jmenovat složka s obrázky vedle souboru. Jméno každé dívky vylosuje hra.')}),
+    box.append(...field(GE.t('Název typu'), x => x.name, (s, t) => GE.setAttr(s, 'Name', t), {note: GE.t('Jméno každé dívky vylosuje hra.')}), h('span'), folderNote,
         ...field(GE.t('Popis (anglicky)'), x => x.desc, (s, t) => GE.setAttr(s, 'Desc', t), {area: true}),
         h('span', null, GE.t('Peníze')), h('div', {class: 'row'}, numberInput(GE.t('Peníze Min'), 0, 1000000, x => x.gold[0], (s, n) => { const g = GE.view(s, 'random', o.file.version).gold; return GE.setRange(s, o.file.version, 'Gold', [n, Math.max(n, g[1])]); }, 'gold0'), GE.t('až'),
             numberInput(GE.t('Peníze Max'), 0, 1000000, x => x.gold[1], (s, n) => { const g = GE.view(s, 'random', o.file.version).gold; return GE.setRange(s, o.file.version, 'Gold', [Math.min(n, g[0]), n]); }, 'gold1')));

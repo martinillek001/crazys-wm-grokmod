@@ -360,7 +360,6 @@
   "Název souboru": "El nombre del archivo",
   "Jméno": "Nombre",
   "Název souboru chybí.": "Falta el nombre del archivo.",
-  "Jméno chybí. Hra podle něj hledá složku s obrázky.": "Falta el nombre. El juego lo usa para buscar la carpeta de imágenes.",
   "{0} obsahuje znak {1}, který Windows v názvu složky nedovolí.": "{0} contiene {1}, que Windows no permite en el nombre de una carpeta.",
   "nového řádku": "un salto de línea",
   "{0} nesmí začínat mezerou ani končit mezerou nebo tečkou. Windows takovou složku nevytvoří.": "{0} no puede empezar con un espacio ni terminar con un espacio o un punto. Windows no crearía esa carpeta.",
@@ -590,7 +589,6 @@
   "Zmizí ze souboru {0}. Do uložení jde smazání vrátit tlačítkem Zpět.": "Desaparecerá del archivo {0}. Hasta que guardes, puedes recuperarla con el botón Deshacer.",
   "Smazat": "Eliminar",
   "Přesunout do jiného souboru": "Mover a otro archivo",
-  "Obrázky zůstanou, kde jsou. Hra je hledá ve složce se jménem dívky vedle souboru, takže při přesunu do jiné složky přesuň i je.": "Las imágenes se quedan donde están. El juego las busca en una carpeta con el nombre de la chica junto al archivo, así que si la mueves a otra carpeta, mueve también las imágenes.",
   "Přesunout": "Mover",
   "Udělat z dívky generický typ": "Convertir a la chica en un tipo genérico",
   "Odchylka hodnot ±": "Variación de los valores ±",
@@ -668,7 +666,6 @@
   "Ukázat jen první": "Mostrar solo los primeros",
   "Ukázat všech {0}": "Mostrar los {0}",
   "Ve hře se ukáže jako {0}.": "En el juego aparecerá como {0}.",
-  "Stejně se musí jmenovat složka s jejími obrázky vedle souboru. Bez ní hra ukáže výchozí obrázky.": "La carpeta con sus imágenes junto al archivo debe llamarse igual. Sin ella el juego muestra las imágenes predeterminadas.",
   "Části jména": "Partes del nombre",
   "Křestní": "Nombre de pila",
   "Prostřední": "Segundo nombre",
@@ -681,7 +678,6 @@
   "Ne": "No",
   "Ubytování": "Alojamiento",
   "Podle nastavení hry": "Según los ajustes del juego",
-  "Stejně se musí jmenovat složka s obrázky vedle souboru. Jméno každé dívky vylosuje hra.": "La carpeta de imágenes junto al archivo debe llamarse igual. El juego sortea el nombre de cada chica.",
   "Peníze Min": "Dinero Min",
   "Peníze Max": "Dinero Max",
   "Kde se objeví": "Dónde aparece",
@@ -793,8 +789,13 @@
   "Toto jméno": "Este nombre",
   "{0} v souboru {1}": "{0} en el archivo {1}",
   "Nechat jen {0}": "Dejar solo {0}",
-  "Složka s obrázky se jmenuje podle tohoto jména, ne podle souboru, a hra ve Windows ji s jinými než anglickými písmeny nenajde.": "La carpeta de imágenes se llama como este nombre, no como el archivo, y en Windows el juego no la encuentra si tiene letras que no son inglesas.",
   "Po opravě se ve hře dál ukáže {0}, jen složka se bude jmenovat {1}.": "Tras la corrección el juego seguirá mostrando {0}, solo la carpeta se llamará {1}.",
-  "Změnit na {0}": "Cambiar a {0}"
+  "Změnit na {0}": "Cambiar a {0}",
+  "Jméno chybí.": "Falta el nombre.",
+  "V souboru jich je víc, takže se složka s obrázky jmenuje podle tohoto jména, a hra ve Windows ji s jinými než anglickými písmeny nenajde.": "En el archivo hay varias, así que la carpeta de imágenes se llama como este nombre, y en Windows el juego no la encuentra si tiene letras que no son inglesas.",
+  "Obrázky zůstanou, kde jsou. Složka s nimi musí ležet vedle souboru a jmenovat se stejně jako soubor. Když je v něm víc dívek, jmenuje se podle dívky.": "Las imágenes se quedan donde están. Su carpeta debe estar junto al archivo y llamarse igual que él. Si contiene varias chicas, se llama como la chica.",
+  "Obrázky hra hledá vedle souboru ve složce se stejným názvem: {0}. Bez ní ukáže výchozí obrázky.": "El juego busca las imágenes junto al archivo, en la carpeta del mismo nombre: {0}. Sin ella muestra las predeterminadas.",
+  "V souboru jich je víc, proto má každá vlastní složku s obrázky podle jména: {0}. Leží vedle souboru a bez ní hra ukáže výchozí obrázky.": "En el archivo hay varias, así que cada una tiene su propia carpeta de imágenes con su nombre: {0}. Está junto al archivo y sin ella el juego muestra las predeterminadas.",
+  "Jméno každé dívky vylosuje hra.": "El juego sortea el nombre de cada chica."
  }
 }

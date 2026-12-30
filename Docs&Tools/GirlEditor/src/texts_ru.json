@@ -360,7 +360,6 @@
   "Název souboru": "Имя файла",
   "Jméno": "Имя",
   "Název souboru chybí.": "Нет имени файла.",
-  "Jméno chybí. Hra podle něj hledá složku s obrázky.": "Нет имени. По нему игра ищет папку с картинками.",
   "{0} obsahuje znak {1}, který Windows v názvu složky nedovolí.": "{0} содержит {1}, Windows не допускает этого в имени папки.",
   "nového řádku": "перенос строки",
   "{0} nesmí začínat mezerou ani končit mezerou nebo tečkou. Windows takovou složku nevytvoří.": "{0} не может начинаться с пробела и заканчиваться пробелом или точкой. Windows не создаст такую папку.",
@@ -590,7 +589,6 @@
   "Zmizí ze souboru {0}. Do uložení jde smazání vrátit tlačítkem Zpět.": "Она исчезнет из файла {0}. До сохранения её можно вернуть кнопкой «Отменить».",
   "Smazat": "Удалить",
   "Přesunout do jiného souboru": "Переместить в другой файл",
-  "Obrázky zůstanou, kde jsou. Hra je hledá ve složce se jménem dívky vedle souboru, takže při přesunu do jiné složky přesuň i je.": "Картинки останутся на месте. Игра ищет их в папке с именем девушки рядом с файлом, поэтому при переносе в другую папку перенесите и их.",
   "Přesunout": "Переместить",
   "Udělat z dívky generický typ": "Сделать из девушки общий тип",
   "Odchylka hodnot ±": "Разброс значений ±",
@@ -668,7 +666,6 @@
   "Ukázat jen první": "Показать только первые",
   "Ukázat všech {0}": "Показать все ({0})",
   "Ve hře se ukáže jako {0}.": "В игре она будет показана как {0}.",
-  "Stejně se musí jmenovat složka s jejími obrázky vedle souboru. Bez ní hra ukáže výchozí obrázky.": "Папка с её картинками рядом с файлом должна называться так же. Без неё игра покажет стандартные картинки.",
   "Části jména": "Части имени",
   "Křestní": "Имя (личное)",
   "Prostřední": "Второе имя",
@@ -681,7 +678,6 @@
   "Ne": "Нет",
   "Ubytování": "Жильё",
   "Podle nastavení hry": "По настройкам игры",
-  "Stejně se musí jmenovat složka s obrázky vedle souboru. Jméno každé dívky vylosuje hra.": "Папка с картинками рядом с файлом должна называться так же. Имя каждой девушки выбирает игра.",
   "Peníze Min": "Деньги Min",
   "Peníze Max": "Деньги Max",
   "Kde se objeví": "Где появляется",
@@ -793,8 +789,13 @@
   "Toto jméno": "Это имя",
   "{0} v souboru {1}": "{0} в файле {1}",
   "Nechat jen {0}": "Оставить только {0}",
-  "Složka s obrázky se jmenuje podle tohoto jména, ne podle souboru, a hra ve Windows ji s jinými než anglickými písmeny nenajde.": "Папка с картинками называется по этому имени, а не по файлу, и в Windows игра не находит её, если в имени есть буквы кроме английских.",
   "Po opravě se ve hře dál ukáže {0}, jen složka se bude jmenovat {1}.": "После исправления игра по-прежнему покажет {0}, только папка будет называться {1}.",
-  "Změnit na {0}": "Изменить на {0}"
+  "Změnit na {0}": "Изменить на {0}",
+  "Jméno chybí.": "Нет имени.",
+  "V souboru jich je víc, takže se složka s obrázky jmenuje podle tohoto jména, a hra ve Windows ji s jinými než anglickými písmeny nenajde.": "В файле их несколько, поэтому папка с картинками называется по этому имени, и в Windows игра не находит её, если в имени есть буквы кроме английских.",
+  "Obrázky zůstanou, kde jsou. Složka s nimi musí ležet vedle souboru a jmenovat se stejně jako soubor. Když je v něm víc dívek, jmenuje se podle dívky.": "Картинки останутся на месте. Папка с ними должна лежать рядом с файлом и называться так же, как файл. Если в нём несколько девушек, папка называется по имени девушки.",
+  "Obrázky hra hledá vedle souboru ve složce se stejným názvem: {0}. Bez ní ukáže výchozí obrázky.": "Игра ищет картинки рядом с файлом в папке с тем же названием: {0}. Без неё она покажет стандартные.",
+  "V souboru jich je víc, proto má každá vlastní složku s obrázky podle jména: {0}. Leží vedle souboru a bez ní hra ukáže výchozí obrázky.": "В файле их несколько, поэтому у каждой своя папка с картинками по её имени: {0}. Она лежит рядом с файлом, без неё игра покажет стандартные картинки.",
+  "Jméno každé dívky vylosuje hra.": "Имя каждой девушки выбирает игра."
  }
 }

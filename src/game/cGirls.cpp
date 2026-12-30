@@ -1252,12 +1252,15 @@ void cGirls::LoadGirlsXML(const std::string& file_path, const std::string& base_
         throw std::runtime_error("ERROR: No XML root element");
     }
 
+    const auto* first_girl = root->FirstChildElement("Girl");
+    const bool alone = first_girl && !first_girl->NextSiblingElement("Girl");
+
     // loop over the elements attached to the root
     for (auto& el : IterateChildElements(*root, "Girl"))
     {
         try {
             auto girl = sGirl::LoadFromTemplate(el);
-            girl->SetImageFolder(DirPath(base_path.c_str()) << girl->m_FileName);
+            girl->SetImageFolder(girl_image_folder(file_path, base_path, girl->m_FileName, alone));
 
             if (girl->age() < 18) girl->set_stat(STAT_AGE, 18);    // `J` Legal Note: 18 is the Legal Age of Majority for the USA where I live
 

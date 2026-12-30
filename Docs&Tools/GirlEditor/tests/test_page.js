@@ -113,6 +113,15 @@ for (const f of Object.keys(files)) files[f] = fs.readFileSync(path.join(chars, 
     await page.getByText('Soubor arena.girlsx už je otevřený').waitFor();
     await page.getByLabel('Název nového souboru').fill('Anna');
     await button('Vytvořit').click();
+    await page.getByText('ve složce se stejným názvem: Anna.').waitFor();
+    await page.getByLabel('Jméno', {exact: true}).fill('Anna Černá');
+    assert.strictEqual(await page.getByText('nenajde').count(), 0);
+    await button('Duplikovat').click();
+    await page.getByText('vlastní složku s obrázky podle jména: Anna Černá 2.').waitFor();
+    await page.getByText('jinými než anglickými písmeny nenajde').waitFor();
+    await button('Zpět').click();
+    await button('Zpět').click();
+    assert.strictEqual(await page.getByLabel('Jméno', {exact: true}).inputValue(), 'Anna Black');
     await page.getByLabel('Popis (anglicky)').fill('<img src=x onerror=alert(1)> & "quotes"\nsecond line');
     await button('Uložit').click();
     await page.getByText('Uloženo: Anna.girlsx').waitFor();

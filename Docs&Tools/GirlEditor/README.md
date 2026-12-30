@@ -44,8 +44,10 @@ Jiné prohlížeče složku otevřít neumí. Tam použij **Otevřít soubory** 
 
 ## Kdy se změna ve hře projeví
 
-* Obrázky patří do složky se stejným jménem, jako má dívka nebo typ, vedle souboru. Bez nich hra ukáže výchozí.
-* Na názvu souboru přitom nezáleží. Složku s českými písmeny hra ve Windows nenajde, proto editor nabídne jméno bez diakritiky. Na obrazovce zůstane dívce celé jméno, protože ho uloží do křestního jména a příjmení.
+* Obrázky patří do složky vedle souboru, která se jmenuje stejně jako soubor: k `EvaJanackova.girlsx` složka `EvaJanackova`. Bez ní hra ukáže výchozí.
+* Když je v souboru dívek nebo typů víc, má každá složku podle svého jména. Která ji nemá, vezme si složku se jménem souboru.
+* Starší balíčky fungují dál: když složka podle souboru není a složka podle jména dívky ano, hra použije tu.
+* Platí to od úpravy hry z konce prosince 2026. Starší hra hledá obrázky vždy podle jména dívky.
 * Unikátní dívky si uložená hra pamatuje. Úpravy se jistě projeví až v nové hře. Nový soubor s novým názvem načte i rozehraná hra, protože si pamatuje názvy souborů, které už četla. Proto soubory s dívkami nepřejmenovávej.
 * Změny typů platí i v rozehrané hře, ale jen pro nově vylosované dívky.
 * Vlastní váha pro každé místo výskytu (formát verze 1) potřebuje hru s opravou z konce prosince 2026. Bez zaškrtnutí vznikne běžný formát, který čte i starší hra.

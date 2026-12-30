@@ -83,6 +83,11 @@ struct sRandomGirl
 };
 
 
+/// The folder with the images of a girl or type from a file, beside that file. It has the name of the file. A file with
+/// several girls has a folder with the name of each. The other of the two names is taken if only that folder exists.
+DirPath girl_image_folder(const std::string& filename, const std::string& base_path, const std::string& girl_name,
+                          bool alone_in_file);
+
 class cRandomGirls {
 public:
     void load_from_file(const std::string& filename, const std::string& base_path,

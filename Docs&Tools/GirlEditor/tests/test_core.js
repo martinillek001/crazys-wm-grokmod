@@ -238,6 +238,7 @@ test('a name with other than English letters: the folder gets English ones, the 
     assert.strictEqual(repair(GE.newUnique('Šárka'), 'unique').name, 'Sarka');
     assert.strictEqual(repair(GE.newRandom('Víla'), 'random').name, 'Vila');
     assert.strictEqual(repair(GE.newUnique('Анна'), 'unique'), null);
+    assert.deepStrictEqual(GE.check(GE.newUnique('Eva Janáčková'), 'unique', 0, {alone: true}), [], 'alone in her file: the folder has the name of the file');
 });
 test('every language has every text, with the same gaps to fill', () => {
     const fs = require('fs'), path = require('path'), keys = new Set();

@@ -360,7 +360,6 @@
   "Název souboru": "The file name",
   "Jméno": "Name",
   "Název souboru chybí.": "The file name is missing.",
-  "Jméno chybí. Hra podle něj hledá složku s obrázky.": "The name is missing. The game uses it to find the image folder.",
   "{0} obsahuje znak {1}, který Windows v názvu složky nedovolí.": "{0} contains {1}, which Windows does not allow in a folder name.",
   "nového řádku": "a line break",
   "{0} nesmí začínat mezerou ani končit mezerou nebo tečkou. Windows takovou složku nevytvoří.": "{0} must not start with a space or end with a space or a dot. Windows would not create such a folder.",
@@ -590,7 +589,6 @@
   "Zmizí ze souboru {0}. Do uložení jde smazání vrátit tlačítkem Zpět.": "She will disappear from the file {0}. Until you save, the Undo button brings her back.",
   "Smazat": "Delete",
   "Přesunout do jiného souboru": "Move to another file",
-  "Obrázky zůstanou, kde jsou. Hra je hledá ve složce se jménem dívky vedle souboru, takže při přesunu do jiné složky přesuň i je.": "The images stay where they are. The game looks for them in a folder with the girl's name beside the file, so if you move her to another folder, move the images too.",
   "Přesunout": "Move",
   "Udělat z dívky generický typ": "Turn the girl into a generic type",
   "Odchylka hodnot ±": "Spread of the values ±",
@@ -668,7 +666,6 @@
   "Ukázat jen první": "Show only the first ones",
   "Ukázat všech {0}": "Show all {0}",
   "Ve hře se ukáže jako {0}.": "The game will show her as {0}.",
-  "Stejně se musí jmenovat složka s jejími obrázky vedle souboru. Bez ní hra ukáže výchozí obrázky.": "The folder with her images beside the file must have the same name. Without it the game shows the default images.",
   "Části jména": "Parts of the name",
   "Křestní": "First name",
   "Prostřední": "Middle name",
@@ -681,7 +678,6 @@
   "Ne": "No",
   "Ubytování": "Accommodation",
   "Podle nastavení hry": "As set in the game",
-  "Stejně se musí jmenovat složka s obrázky vedle souboru. Jméno každé dívky vylosuje hra.": "The image folder beside the file must have the same name. The game rolls the name of each girl.",
   "Peníze Min": "Money Min",
   "Peníze Max": "Money Max",
   "Kde se objeví": "Where it appears",
@@ -793,8 +789,13 @@
   "Toto jméno": "This name",
   "{0} v souboru {1}": "{0} in the file {1}",
   "Nechat jen {0}": "Keep only {0}",
-  "Složka s obrázky se jmenuje podle tohoto jména, ne podle souboru, a hra ve Windows ji s jinými než anglickými písmeny nenajde.": "The image folder is named after this name, not after the file, and on Windows the game does not find it with letters other than English ones.",
   "Po opravě se ve hře dál ukáže {0}, jen složka se bude jmenovat {1}.": "After the fix the game still shows {0}, only the folder will be called {1}.",
-  "Změnit na {0}": "Change to {0}"
+  "Změnit na {0}": "Change to {0}",
+  "Jméno chybí.": "The name is missing.",
+  "V souboru jich je víc, takže se složka s obrázky jmenuje podle tohoto jména, a hra ve Windows ji s jinými než anglickými písmeny nenajde.": "There are more of them in the file, so the image folder is named after this name, and on Windows the game does not find it with letters other than English ones.",
+  "Obrázky zůstanou, kde jsou. Složka s nimi musí ležet vedle souboru a jmenovat se stejně jako soubor. Když je v něm víc dívek, jmenuje se podle dívky.": "The images stay where they are. Their folder must be beside the file and have the same name as the file. If there are more girls in it, the folder is named after the girl.",
+  "Obrázky hra hledá vedle souboru ve složce se stejným názvem: {0}. Bez ní ukáže výchozí obrázky.": "The game looks for images beside the file in the folder of the same name: {0}. Without it the default images are shown.",
+  "V souboru jich je víc, proto má každá vlastní složku s obrázky podle jména: {0}. Leží vedle souboru a bez ní hra ukáže výchozí obrázky.": "There are more of them in the file, so each has an image folder of her own, named after her: {0}. It is beside the file, and without it the game shows the default images.",
+  "Jméno každé dívky vylosuje hra.": "The game rolls the name of each girl."
  }
 }

@@ -360,7 +360,6 @@
   "Název souboru": "Le nom du fichier",
   "Jméno": "Nom",
   "Název souboru chybí.": "Le nom du fichier manque.",
-  "Jméno chybí. Hra podle něj hledá složku s obrázky.": "Le nom manque. Le jeu s'en sert pour trouver le dossier d'images.",
   "{0} obsahuje znak {1}, který Windows v názvu složky nedovolí.": "{0} contient {1}, que Windows n'autorise pas dans un nom de dossier.",
   "nového řádku": "un saut de ligne",
   "{0} nesmí začínat mezerou ani končit mezerou nebo tečkou. Windows takovou složku nevytvoří.": "{0} ne doit pas commencer par une espace ni finir par une espace ou un point. Windows ne créerait pas un tel dossier.",
@@ -590,7 +589,6 @@
   "Zmizí ze souboru {0}. Do uložení jde smazání vrátit tlačítkem Zpět.": "Elle disparaîtra du fichier {0}. Jusqu'à l'enregistrement, le bouton Annuler la ramène.",
   "Smazat": "Supprimer",
   "Přesunout do jiného souboru": "Déplacer vers un autre fichier",
-  "Obrázky zůstanou, kde jsou. Hra je hledá ve složce se jménem dívky vedle souboru, takže při přesunu do jiné složky přesuň i je.": "Les images restent où elles sont. Le jeu les cherche dans un dossier au nom de la fille à côté du fichier ; si vous la changez de dossier, déplacez donc aussi les images.",
   "Přesunout": "Déplacer",
   "Udělat z dívky generický typ": "Faire de la fille un type générique",
   "Odchylka hodnot ±": "Écart des valeurs ±",
@@ -668,7 +666,6 @@
   "Ukázat jen první": "Afficher seulement les premiers",
   "Ukázat všech {0}": "Afficher les {0}",
   "Ve hře se ukáže jako {0}.": "Le jeu l'affichera comme {0}.",
-  "Stejně se musí jmenovat složka s jejími obrázky vedle souboru. Bez ní hra ukáže výchozí obrázky.": "Le dossier de ses images à côté du fichier doit porter le même nom. Sans lui, le jeu montre les images par défaut.",
   "Části jména": "Parties du nom",
   "Křestní": "Prénom",
   "Prostřední": "Deuxième prénom",
@@ -681,7 +678,6 @@
   "Ne": "Non",
   "Ubytování": "Logement",
   "Podle nastavení hry": "Selon les réglages du jeu",
-  "Stejně se musí jmenovat složka s obrázky vedle souboru. Jméno každé dívky vylosuje hra.": "Le dossier d'images à côté du fichier doit porter le même nom. Le jeu tire le nom de chaque fille.",
   "Peníze Min": "Argent Min",
   "Peníze Max": "Argent Max",
   "Kde se objeví": "Où il apparaît",
@@ -793,8 +789,13 @@
   "Toto jméno": "Ce nom",
   "{0} v souboru {1}": "{0} dans le fichier {1}",
   "Nechat jen {0}": "Garder seulement {0}",
-  "Složka s obrázky se jmenuje podle tohoto jména, ne podle souboru, a hra ve Windows ji s jinými než anglickými písmeny nenajde.": "Le dossier d'images porte ce nom, pas celui du fichier, et sous Windows le jeu ne le trouve pas s'il contient des lettres non anglaises.",
   "Po opravě se ve hře dál ukáže {0}, jen složka se bude jmenovat {1}.": "Après la correction, le jeu affichera toujours {0}, seul le dossier s'appellera {1}.",
-  "Změnit na {0}": "Changer en {0}"
+  "Změnit na {0}": "Changer en {0}",
+  "Jméno chybí.": "Le nom manque.",
+  "V souboru jich je víc, takže se složka s obrázky jmenuje podle tohoto jména, a hra ve Windows ji s jinými než anglickými písmeny nenajde.": "Le fichier en contient plusieurs, le dossier d'images porte donc ce nom, et sous Windows le jeu ne le trouve pas s'il contient des lettres non anglaises.",
+  "Obrázky zůstanou, kde jsou. Složka s nimi musí ležet vedle souboru a jmenovat se stejně jako soubor. Když je v něm víc dívek, jmenuje se podle dívky.": "Les images restent où elles sont. Leur dossier doit se trouver à côté du fichier et porter le même nom que lui. S'il contient plusieurs filles, le dossier porte le nom de la fille.",
+  "Obrázky hra hledá vedle souboru ve složce se stejným názvem: {0}. Bez ní ukáže výchozí obrázky.": "Le jeu cherche les images à côté du fichier, dans le dossier du même nom : {0}. Sans lui, il montre les images par défaut.",
+  "V souboru jich je víc, proto má každá vlastní složku s obrázky podle jména: {0}. Leží vedle souboru a bez ní hra ukáže výchozí obrázky.": "Le fichier en contient plusieurs, chacune a donc son propre dossier d'images à son nom : {0}. Il se trouve à côté du fichier ; sans lui, le jeu montre les images par défaut.",
+  "Jméno každé dívky vylosuje hra.": "Le jeu tire le nom de chaque fille."
  }
 }

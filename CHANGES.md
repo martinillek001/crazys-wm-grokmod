@@ -11,7 +11,11 @@
   It finds the girls where `config.xml` says, also in several folders or outside of the game. It remembers the folder of the game, so the next time one click and the permission of the browser are enough.
 * **The generator** makes 1 to 50 girls or types at once, by profession, origin, strength and age. Keep what you like and roll the rest
   again. The same seed gives the same girls.
-* Everyone it makes or saves is at least 18. An age above 30 gives a warning, and one click lowers it. The game itself is not changed.
+* Everyone it makes or saves is at least 18. An age above 30 gives a warning, and one click lowers it.
+* **The images of a girl are in the folder with the name of her file**, no matter what her name is: `EvaJanackova.girlsx` has them in
+  `EvaJanackova` beside it. Until now the folder needed her exact name, and on Windows one with accents was not found. If a file has
+  several girls or types, each has a folder by her name, as before. If only the folder by the other of the two names exists, the game takes that,
+  so older packs keep their images. Girls who are already in an old game keep the folder they had.
 
 ## Girl files and traits: repairs
 ### Repaired

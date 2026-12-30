@@ -655,7 +655,7 @@ GE.freeName = function (name, taken) {
 // ------------------------------------------------------------------------------------------------- checks
 GE.nameProblem = function (name, isFile = false) {
     const what = isFile ? GE.t('Název souboru') : GE.t('Toto jméno');
-    if (!name.trim()) return isFile ? GE.t('Název souboru chybí.') : GE.t('Jméno chybí. Hra podle něj hledá složku s obrázky.');
+    if (!name.trim()) return isFile ? GE.t('Název souboru chybí.') : GE.t('Jméno chybí.');
     const bad = /[<>:"\/\\|?*\u0000-\u001f]/.exec(name);
     if (bad) return GE.t('{0} obsahuje znak {1}, který Windows v názvu složky nedovolí.', what, bad[0] < ' ' ? GE.t('nového řádku') : bad[0]);
     if (/^[ ]|[ .]$/.test(name)) return GE.t('{0} nesmí začínat mezerou ani končit mezerou nebo tečkou. Windows takovou složku nevytvoří.', what);
@@ -677,21 +677,22 @@ GE.keepShownName = function (src, v) {
     return GE.setAttr(src, 'Surname', words[words.length - 1]);
 };
 /// [{level: 'error' | 'warn' | 'info', tab, field, text, fix: {label, apply(src)}}]
+/// context: {names: Map of the names in use, alone: she is the only one in her file, so the image folder has the name of the file}
 GE.check = function (src, kind, version, context = {}) {
     const v = GE.view(src, kind, version), out = [];
     const add = (level, tab, field, text, label, apply) => out.push({level, tab, field, text, fix: apply ? {label, apply} : null});
     const bad = GE.nameProblem(v.name);
     if (bad) add('error', 'base', 'Name', bad);
-    else if (/[^\x20-\x7e]/.test(v.name)) {
+    else if (!context.alone && /[^\x20-\x7e]/.test(v.name)) {
         // the game opens folders by the narrow functions of Windows, so it does not find one with such letters; on the screen they are fine
-        const plain = GE.plainName(v.name), text = GE.t('Složka s obrázky se jmenuje podle tohoto jména, ne podle souboru, a hra ve Windows ji s jinými než anglickými písmeny nenajde.');
+        const plain = GE.plainName(v.name), text = GE.t('V souboru jich je víc, takže se složka s obrázky jmenuje podle tohoto jména, a hra ve Windows ji s jinými než anglickými písmeny nenajde.');
         if (!plain) add('warn', 'base', 'Name', text);
         else {
             const apply = s => GE.keepShownName(GE.setAttr(s, 'Name', plain), v), keeps = kind === 'unique' && GE.view(apply(src), kind, version).shown === v.shown;
             add('warn', 'base', 'Name', text + (keeps ? ' ' + GE.t('Po opravě se ve hře dál ukáže {0}, jen složka se bude jmenovat {1}.', v.shown, plain) : ''), GE.t('Změnit na {0}', plain), kind === 'unique' ? apply : s => GE.setAttr(s, 'Name', plain));
         }
     }
-    if (context.names && context.names.get(lower(v.name)) > 1) add('warn', 'base', 'Name', GE.t('Jméno {0} už má jiná dívka. Obě by sdílely složku s obrázky.', v.name));
+    if (!context.alone && context.names && context.names.get(lower(v.name)) > 1) add('warn', 'base', 'Name', GE.t('Jméno {0} už má jiná dívka. Obě by sdílely složku s obrázky.', v.name));
     const named = tag => (tag === 'Trait' ? v.traits : v.items);
     if (kind === 'unique') {
         if (!v.missing.includes('Age') && v.values.Age < GE.MIN_AGE)
