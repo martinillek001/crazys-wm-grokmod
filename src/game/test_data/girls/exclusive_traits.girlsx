@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Girls>
+    <Girl Name="ExclusiveTraitsTest" Desc="test" Health="100" Age="20">
+    <Trait Name="Tough" />
+    <Trait Name="Cute" />
+    <Trait Name="Fragile" />
+    </Girl>
+</Girls>

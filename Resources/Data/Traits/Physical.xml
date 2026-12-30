@@ -539,10 +539,10 @@
     </Trait>
 
     <TraitGroup>
-        <Trait>Cow Tits</Trait>
-        <Trait>Dry Milk</Trait>
-        <Trait>Scarce Lactation</Trait>
-        <Trait>Abundant Lactation</Trait>
+        <Entry>Cow Tits</Entry>
+        <Entry>Dry Milk</Entry>
+        <Entry>Scarce Lactation</Entry>
+        <Entry>Abundant Lactation</Entry>
     </TraitGroup>
 
     <!-- AGE -->

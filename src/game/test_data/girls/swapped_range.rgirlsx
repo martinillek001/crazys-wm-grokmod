@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Girls Version="1">
+    <Girl Name="SwappedRangeTest" Desc="test">
+    <Gold Min="1200" Max="1100" />
+    <Spawn Reason="Clinic" Weight="1000000" />
+    <Stat Name="Age" Min="40" Max="30" />
+    <Skill Name="Farming" Min="60" Max="50" />
+    </Girl>
+</Girls>

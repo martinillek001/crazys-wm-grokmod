@@ -3016,7 +3016,7 @@
 		<Stat
 			Name="Age"
 			Min="18"
-			Max="0" />
+			Max="30" />
 		<Stat
 			Name="Obedience"
 			Min="20"

@@ -247,7 +247,7 @@
             <Setting Name="default:chance:inherent" Value="90"/>
         </Properties>
 
-        <Excludes>Half Construct</Excludes>
+        <Excludes>Half-Construct</Excludes>
     </Trait>
 
 

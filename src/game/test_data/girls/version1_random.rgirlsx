@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Girls Version="1">
+    <Girl Name="SpawnMarketTest" Desc="only on the slave market">
+    <Spawn Reason="Slave Market" Weight="1000000" />
+    <Spawn Reason="Arena" Weight="0" />
+    <Trait Name="Tough" Percent="100" Inherent="100" Dormant="0" />
+    <Trait Name="Cute" Percent="100" Inherent="100" Dormant="0" />
+    <Trait Name="Fragile" Percent="100" Inherent="100" Dormant="0" />
+    </Girl>
+    <Girl Name="SpawnNowhereTest" Desc="says where, but nowhere">
+    <Spawn Reason="Slave Market" Weight="0" />
+    </Girl>
+    <Girl Name="SpawnUnsaidTest" Desc="does not say where">
+    </Girl>
+</Girls>

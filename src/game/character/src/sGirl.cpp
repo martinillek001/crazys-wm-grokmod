@@ -827,7 +827,7 @@ std::shared_ptr<sGirl> sGirl::LoadFromTemplate(const tinyxml2::XMLElement& root)
                                   ", skipping this trait");
                 continue;
             }
-            girl->raw_traits().add_inherent_trait(trait_name.c_str());
+            girl->raw_traits().add_starting_trait(trait_name.c_str(), true);
             }
         if (tag == "Item")    //get the item name
             {
@@ -865,6 +865,7 @@ std::shared_ptr<sGirl> sGirl::LoadFromTemplate(const tinyxml2::XMLElement& root)
         }
     }
 
+    girl->raw_traits().settle_starting_traits();
     girl->raw_traits().update();
 
     // load triggers

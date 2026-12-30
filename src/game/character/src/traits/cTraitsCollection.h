@@ -32,6 +32,8 @@ namespace traits {
 
         void update() override;
 
+        void settle_starting_traits() override;
+
         void tick() override;
 
         void load_from_xml(const tinyxml2::XMLElement& root) override;
@@ -61,6 +63,7 @@ namespace traits {
         // virtual functions to support the non-virtual interface
         bool _add_inherent_trait(sTraitID trait, bool active) override;
         bool _add_permanent_trait(sTraitID trait, bool active) override;
+        void _add_starting_trait(sTraitID trait, bool inherent, bool active) override;
         hDynamicTraitHandle _add_dynamic_trait(sTraitID trait, bool block) override;
 
         void _add_temporary_trait(sTraitID trait, bool block, int duration) override;
@@ -122,6 +125,13 @@ namespace traits {
         std::array<int, NUM_ACTIVITIES> m_EnjoymentEffect;
         id_lookup_t<int> m_Modifiers;
         id_lookup_t<int> m_ModifierBonuses;     // only the positive effects
+
+        /// Adds the trait to the list, or wakes it if it sleeps there. Returns whether anything changed.
+        static bool insert_trait(std::vector<PermanentTrait>& list, const ITraitSpec* trait, bool active);
+
+        /// Removes the permanent traits that `trait` excludes, and makes the inherent ones dormant.
+        /// Returns whether anything changed.
+        bool drop_excluded_by(const ITraitSpec* trait);
 
         bool _remove_trait_from_list(sTraitID trait, std::vector<PermanentTrait>& tl, bool deactivate);
 

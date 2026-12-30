@@ -134,6 +134,16 @@ namespace traits {
 
         bool disable_permanent_trait(sTraitID trait) { return _remove_permanent_trait(trait, true); };
 
+        /// Adds a trait of a girl who is just being created, without a look at the traits it excludes. Call
+        /// `settle_starting_traits` once she has all of them.
+        void add_starting_trait(sTraitID trait, bool inherent, bool active = true) {
+            _add_starting_trait(trait, inherent, active);
+        }
+
+        /// Of the traits that exclude each other, only the one that has an effect stays active: permanent ones come
+        /// before inherent ones, and earlier ones before later ones.
+        virtual void settle_starting_traits() = 0;
+
         // traits bestowed by items, spells etc.
         hDynamicTraitHandle add_dynamic_trait(sTraitID trait, bool block = false) {
             return _add_dynamic_trait(trait, block);
@@ -191,6 +201,8 @@ namespace traits {
         virtual bool _add_inherent_trait(sTraitID trait, bool active) = 0;
 
         virtual bool _add_permanent_trait(sTraitID trait, bool active) = 0;
+
+        virtual void _add_starting_trait(sTraitID trait, bool inherent, bool active) = 0;
 
         virtual bool _remove_inherent_trait(sTraitID trait, bool deactivate) = 0;
 

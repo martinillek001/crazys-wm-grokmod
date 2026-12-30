@@ -1,4 +1,18 @@
 # After Velvet Crown 1.5 alpha
+## Girl files and traits: repairs
+### Repaired
+* **Random girls of the newer file format** (`<Girls Version="1">`) appear where their file says. The game read the `Spawn` weights and
+  threw them away, so such a girl hardly ever came. A girl without any `Spawn` appears like one of the old format: everywhere but
+  in the catacombs, in the arena and as your daughter.
+* **Demon Girl3** is 18 to 30 years old. Her file said 18 to 0, and the game made it anything up to 99.
+* A `Min` above its `Max` in the file of a random girl is not rolled as 0 to 99 any more. The game swaps the two, and says so in the log.
+* **Traits that exclude each other**: a new trait takes the place of the old one, as the description of the traits always said. Until now
+  a Tough girl who became Fragile was told so, but stayed Tough, and the new trait did nothing. A trait she was born with only
+  sleeps, and her daughters can still inherit it.
+* If a girl file has two traits that exclude each other, the same one counts as before. Girls in old games keep the traits that work now.
+* Cow Tits, Dry Milk, Scarce Lactation and Abundant Lactation exclude each other, and so do Construct and Half-Construct. Both
+  were meant to, but were misspelled in the files.
+
 ## The arena: a girl file for each of the 24 stars
 * **Each star of the gold league has a file of her own** in `Resources/Characters/Arena Stars`: her age, all of her stats and
   skills, her traits and her story. Until now a star who joined you got what she fights with and three traits, and the rest came
