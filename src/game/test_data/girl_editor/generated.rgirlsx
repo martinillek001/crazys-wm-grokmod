@@ -1,0 +1,302 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Girls>
+	<Girl
+		Name="Caravan Shieldmaiden"
+		Desc="In a mining town they still talk about the woman who guarded caravans. Her first real fight is behind her, and she would like the next one to go better. She moves like a cat on a wall."
+		Human="Yes"
+		Catacomb="No"
+		Arena="No"
+		YourDaughter="No">
+		<Gold Min="0" Max="10" />
+		<Stat Name="Charisma" Min="16" Max="36" />
+		<Stat Name="Happiness" Min="100" Max="100" />
+		<Stat Name="Libido" Min="15" Max="35" />
+		<Stat Name="Lust" Min="0" Max="0" />
+		<Stat Name="Constitution" Min="35" Max="55" />
+		<Stat Name="Intelligence" Min="38" Max="58" />
+		<Stat Name="Confidence" Min="30" Max="50" />
+		<Stat Name="Mana" Min="0" Max="14" />
+		<Stat Name="Agility" Min="48" Max="68" />
+		<Stat Name="Fame" Min="0" Max="0" />
+		<Stat Name="Level" Min="0" Max="0" />
+		<Stat Name="AskPrice" Min="0" Max="0" />
+		<Stat Name="Experience" Min="0" Max="0" />
+		<Stat Name="Age" Min="19" Max="35" />
+		<Stat Name="Obedience" Min="15" Max="35" />
+		<Stat Name="Spirit" Min="35" Max="55" />
+		<Stat Name="Beauty" Min="40" Max="60" />
+		<Stat Name="Tiredness" Min="0" Max="0" />
+		<Stat Name="Health" Min="100" Max="100" />
+		<Stat Name="PCFear" Min="0" Max="0" />
+		<Stat Name="PCLove" Min="0" Max="0" />
+		<Stat Name="Morality" Min="-4" Max="16" />
+		<Stat Name="Refinement" Min="-10" Max="10" />
+		<Stat Name="Dignity" Min="18" Max="38" />
+		<Stat Name="Lactation" Min="0" Max="0" />
+		<Stat Name="Strength" Min="38" Max="58" />
+		<Stat Name="Sanity" Min="8" Max="28" />
+		<Skill Name="Anal" Min="0" Max="0" />
+		<Skill Name="Magic" Min="0" Max="12" />
+		<Skill Name="BDSM" Min="0" Max="12" />
+		<Skill Name="NormalSex" Min="0" Max="14" />
+		<Skill Name="Beastiality" Min="0" Max="0" />
+		<Skill Name="Group" Min="0" Max="12" />
+		<Skill Name="Lesbian" Min="0" Max="0" />
+		<Skill Name="Service" Min="0" Max="14" />
+		<Skill Name="Strip" Min="0" Max="15" />
+		<Skill Name="Combat" Min="0" Max="10" />
+		<Skill Name="OralSex" Min="0" Max="13" />
+		<Skill Name="TittySex" Min="0" Max="0" />
+		<Skill Name="Medicine" Min="0" Max="20" />
+		<Skill Name="Performance" Min="0" Max="12" />
+		<Skill Name="Handjob" Min="0" Max="0" />
+		<Skill Name="Crafting" Min="0" Max="12" />
+		<Skill Name="Herbalism" Min="0" Max="12" />
+		<Skill Name="Farming" Min="0" Max="14" />
+		<Skill Name="Brewing" Min="0" Max="12" />
+		<Skill Name="AnimalHandling" Min="0" Max="20" />
+		<Skill Name="Footjob" Min="0" Max="0" />
+		<Skill Name="Cooking" Min="0" Max="14" />
+		<Trait Name="Brawler" Percent="70" />
+		<Trait Name="Muscular" Percent="85" />
+		<Trait Name="Agile" Percent="90" />
+		<Trait Name="Aggressive" Percent="60" />
+		<Trait Name="Tall" Percent="30" />
+		<Trait Name="Merciless" Percent="55" />
+		<Trait Name="Sharp-Eyed" Percent="30" />
+		<Trait Name="Tattooed" Percent="35" />
+		<Trait Name="Pierced Navel" Percent="35" />
+		<Trait Name="Great Arse" Percent="35" />
+		<Trait Name="Small Scars" Percent="15" />
+		<Trait Name="Iron Will" Percent="10" />
+		<Trait Name="Pessimist" Percent="25" />
+		<Trait Name="Fearless" Percent="25" />
+		<Trait Name="Waitress" Percent="20" />
+		<Trait Name="Sterile" Percent="15" />
+	</Girl>
+	<Girl
+		Name="Celestial Silver Sorceress"
+		Desc="She left a palace of light behind, and on the way here she sold small charms at the market. She draws a circle of runes faster than others find their chalk."
+		Human="No"
+		Catacomb="No"
+		Arena="Yes"
+		YourDaughter="No">
+		<Gold Min="0" Max="10" />
+		<Stat Name="Charisma" Min="25" Max="45" />
+		<Stat Name="Happiness" Min="100" Max="100" />
+		<Stat Name="Libido" Min="25" Max="45" />
+		<Stat Name="Lust" Min="0" Max="0" />
+		<Stat Name="Constitution" Min="25" Max="45" />
+		<Stat Name="Intelligence" Min="55" Max="75" />
+		<Stat Name="Confidence" Min="43" Max="63" />
+		<Stat Name="Mana" Min="5" Max="25" />
+		<Stat Name="Agility" Min="40" Max="60" />
+		<Stat Name="Fame" Min="0" Max="0" />
+		<Stat Name="Level" Min="0" Max="0" />
+		<Stat Name="AskPrice" Min="0" Max="0" />
+		<Stat Name="Experience" Min="0" Max="0" />
+		<Stat Name="Age" Min="19" Max="35" />
+		<Stat Name="Obedience" Min="23" Max="43" />
+		<Stat Name="Spirit" Min="40" Max="60" />
+		<Stat Name="Beauty" Min="43" Max="63" />
+		<Stat Name="Tiredness" Min="0" Max="0" />
+		<Stat Name="Health" Min="100" Max="100" />
+		<Stat Name="PCFear" Min="0" Max="0" />
+		<Stat Name="PCLove" Min="0" Max="0" />
+		<Stat Name="Morality" Min="3" Max="23" />
+		<Stat Name="Refinement" Min="11" Max="31" />
+		<Stat Name="Dignity" Min="19" Max="39" />
+		<Stat Name="Lactation" Min="0" Max="0" />
+		<Stat Name="Strength" Min="18" Max="38" />
+		<Stat Name="Sanity" Min="16" Max="36" />
+		<Skill Name="Anal" Min="0" Max="15" />
+		<Skill Name="Magic" Min="30" Max="50" />
+		<Skill Name="BDSM" Min="0" Max="14" />
+		<Skill Name="NormalSex" Min="0" Max="13" />
+		<Skill Name="Beastiality" Min="0" Max="0" />
+		<Skill Name="Group" Min="0" Max="14" />
+		<Skill Name="Lesbian" Min="0" Max="16" />
+		<Skill Name="Service" Min="0" Max="17" />
+		<Skill Name="Strip" Min="0" Max="16" />
+		<Skill Name="Combat" Min="0" Max="12" />
+		<Skill Name="OralSex" Min="0" Max="15" />
+		<Skill Name="TittySex" Min="0" Max="14" />
+		<Skill Name="Medicine" Min="13" Max="33" />
+		<Skill Name="Performance" Min="0" Max="14" />
+		<Skill Name="Handjob" Min="0" Max="15" />
+		<Skill Name="Crafting" Min="0" Max="14" />
+		<Skill Name="Herbalism" Min="13" Max="33" />
+		<Skill Name="Farming" Min="0" Max="16" />
+		<Skill Name="Brewing" Min="0" Max="14" />
+		<Skill Name="AnimalHandling" Min="0" Max="14" />
+		<Skill Name="Footjob" Min="0" Max="12" />
+		<Skill Name="Cooking" Min="0" Max="18" />
+		<Trait Name="Angel" Percent="100" />
+		<Trait Name="Psychic" Percent="85" />
+		<Trait Name="Quick Learner" Percent="85" />
+		<Trait Name="Strong Magic" Percent="85" />
+		<Trait Name="Nerd" Percent="55" />
+		<Trait Name="Elegant" Percent="60" />
+		<Trait Name="Flight" Percent="35" />
+		<Trait Name="Iron Will" Percent="30" />
+		<Trait Name="Short" Percent="25" />
+		<Trait Name="Sexy Air" Percent="30" />
+		<Trait Name="Small Scars" Percent="25" />
+		<Trait Name="Small Tattoos" Percent="20" />
+		<Trait Name="Fearless" Percent="30" />
+		<Trait Name="Audacity" Percent="25" />
+		<Trait Name="Social Drinker" Percent="30" />
+		<Trait Name="Waitress" Percent="20" />
+		<Trait Name="Sterile" Percent="5" />
+	</Girl>
+	<Girl
+		Name="Serpentine Quiet Temple Sister"
+		Desc="A lamia who looked after the sick of three villages before she came to Crossgate from a sunken city. She has saved more lives than she cares to count."
+		Human="No"
+		Catacomb="Yes"
+		Arena="No"
+		YourDaughter="No">
+		<Gold Min="0" Max="10" />
+		<Stat Name="Charisma" Min="30" Max="50" />
+		<Stat Name="Happiness" Min="100" Max="100" />
+		<Stat Name="Libido" Min="30" Max="50" />
+		<Stat Name="Lust" Min="0" Max="0" />
+		<Stat Name="Constitution" Min="40" Max="60" />
+		<Stat Name="Intelligence" Min="80" Max="100" />
+		<Stat Name="Confidence" Min="40" Max="60" />
+		<Stat Name="Mana" Min="10" Max="30" />
+		<Stat Name="Agility" Min="50" Max="70" />
+		<Stat Name="Fame" Min="0" Max="0" />
+		<Stat Name="Level" Min="0" Max="0" />
+		<Stat Name="AskPrice" Min="0" Max="0" />
+		<Stat Name="Experience" Min="0" Max="0" />
+		<Stat Name="Age" Min="19" Max="35" />
+		<Stat Name="Obedience" Min="23" Max="43" />
+		<Stat Name="Spirit" Min="39" Max="59" />
+		<Stat Name="Beauty" Min="45" Max="65" />
+		<Stat Name="Tiredness" Min="0" Max="0" />
+		<Stat Name="Health" Min="100" Max="100" />
+		<Stat Name="PCFear" Min="0" Max="0" />
+		<Stat Name="PCLove" Min="0" Max="0" />
+		<Stat Name="Morality" Min="68" Max="88" />
+		<Stat Name="Refinement" Min="15" Max="35" />
+		<Stat Name="Dignity" Min="60" Max="80" />
+		<Stat Name="Lactation" Min="0" Max="0" />
+		<Stat Name="Strength" Min="32" Max="52" />
+		<Stat Name="Sanity" Min="55" Max="75" />
+		<Skill Name="Anal" Min="0" Max="15" />
+		<Skill Name="Magic" Min="28" Max="48" />
+		<Skill Name="BDSM" Min="0" Max="14" />
+		<Skill Name="NormalSex" Min="0" Max="17" />
+		<Skill Name="Beastiality" Min="0" Max="0" />
+		<Skill Name="Group" Min="0" Max="17" />
+		<Skill Name="Lesbian" Min="0" Max="17" />
+		<Skill Name="Service" Min="20" Max="40" />
+		<Skill Name="Strip" Min="0" Max="16" />
+		<Skill Name="Combat" Min="0" Max="20" />
+		<Skill Name="OralSex" Min="0" Max="17" />
+		<Skill Name="TittySex" Min="0" Max="16" />
+		<Skill Name="Medicine" Min="51" Max="71" />
+		<Skill Name="Performance" Min="6" Max="26" />
+		<Skill Name="Handjob" Min="0" Max="15" />
+		<Skill Name="Crafting" Min="6" Max="26" />
+		<Skill Name="Herbalism" Min="65" Max="85" />
+		<Skill Name="Farming" Min="6" Max="26" />
+		<Skill Name="Brewing" Min="6" Max="26" />
+		<Skill Name="AnimalHandling" Min="6" Max="26" />
+		<Skill Name="Footjob" Min="0" Max="15" />
+		<Skill Name="Cooking" Min="20" Max="40" />
+		<Trait Name="Slitherer" Percent="100" />
+		<Trait Name="Quick Learner" Percent="75" />
+		<Trait Name="Compassionate" Percent="65" />
+		<Trait Name="Priestess" Percent="70" />
+		<Trait Name="Country Gal" Percent="30" />
+		<Trait Name="Cute" Percent="40" />
+		<Trait Name="Charming" Percent="30" />
+		<Trait Name="Optimist" Percent="30" />
+		<Trait Name="Strange Eyes" Percent="15" />
+		<Trait Name="Flexible" Percent="35" />
+		<Trait Name="Different Colored Eyes" Percent="20" />
+		<Trait Name="Sexy Air" Percent="15" />
+		<Trait Name="Dependent" Percent="30" />
+		<Trait Name="Tomboy" Percent="15" />
+		<Trait Name="Cool Person" Percent="25" />
+		<Trait Name="Bisexual" Percent="20" />
+		<Trait Name="Fertile" Percent="10" />
+	</Girl>
+	<Girl
+		Name="Furred Midnight Dancer"
+		Desc="In the den of a great pack they still talk about the woman with soft fur who danced at the feasts of the southern coast. She knows six songs and sings them as if they were sixty."
+		Human="No"
+		Catacomb="No"
+		Arena="No"
+		YourDaughter="Yes">
+		<Gold Min="0" Max="10" />
+		<Stat Name="Charisma" Min="25" Max="45" />
+		<Stat Name="Happiness" Min="100" Max="100" />
+		<Stat Name="Libido" Min="16" Max="36" />
+		<Stat Name="Lust" Min="0" Max="0" />
+		<Stat Name="Constitution" Min="35" Max="55" />
+		<Stat Name="Intelligence" Min="30" Max="50" />
+		<Stat Name="Confidence" Min="40" Max="60" />
+		<Stat Name="Mana" Min="5" Max="25" />
+		<Stat Name="Agility" Min="40" Max="60" />
+		<Stat Name="Fame" Min="0" Max="0" />
+		<Stat Name="Level" Min="0" Max="0" />
+		<Stat Name="AskPrice" Min="0" Max="0" />
+		<Stat Name="Experience" Min="0" Max="0" />
+		<Stat Name="Age" Min="19" Max="35" />
+		<Stat Name="Obedience" Min="13" Max="33" />
+		<Stat Name="Spirit" Min="25" Max="45" />
+		<Stat Name="Beauty" Min="40" Max="60" />
+		<Stat Name="Tiredness" Min="0" Max="0" />
+		<Stat Name="Health" Min="100" Max="100" />
+		<Stat Name="PCFear" Min="0" Max="0" />
+		<Stat Name="PCLove" Min="0" Max="0" />
+		<Stat Name="Morality" Min="-14" Max="6" />
+		<Stat Name="Refinement" Min="23" Max="43" />
+		<Stat Name="Dignity" Min="18" Max="38" />
+		<Stat Name="Lactation" Min="0" Max="0" />
+		<Stat Name="Strength" Min="0" Max="20" />
+		<Stat Name="Sanity" Min="13" Max="33" />
+		<Skill Name="Anal" Min="0" Max="0" />
+		<Skill Name="Magic" Min="0" Max="14" />
+		<Skill Name="BDSM" Min="0" Max="0" />
+		<Skill Name="NormalSex" Min="0" Max="14" />
+		<Skill Name="Beastiality" Min="0" Max="0" />
+		<Skill Name="Group" Min="0" Max="15" />
+		<Skill Name="Lesbian" Min="0" Max="0" />
+		<Skill Name="Service" Min="0" Max="15" />
+		<Skill Name="Strip" Min="0" Max="16" />
+		<Skill Name="Combat" Min="0" Max="14" />
+		<Skill Name="OralSex" Min="0" Max="14" />
+		<Skill Name="TittySex" Min="0" Max="0" />
+		<Skill Name="Medicine" Min="0" Max="14" />
+		<Skill Name="Performance" Min="0" Max="10" />
+		<Skill Name="Handjob" Min="0" Max="14" />
+		<Skill Name="Crafting" Min="5" Max="25" />
+		<Skill Name="Herbalism" Min="0" Max="12" />
+		<Skill Name="Farming" Min="0" Max="14" />
+		<Skill Name="Brewing" Min="0" Max="14" />
+		<Skill Name="AnimalHandling" Min="0" Max="14" />
+		<Skill Name="Footjob" Min="0" Max="0" />
+		<Skill Name="Cooking" Min="0" Max="16" />
+		<Trait Name="Furry" Percent="100" />
+		<Trait Name="Singer" Percent="85" />
+		<Trait Name="Actress" Percent="70" />
+		<Trait Name="Flexible" Percent="75" />
+		<Trait Name="Optimist" Percent="55" />
+		<Trait Name="Social Drinker" Percent="50" />
+		<Trait Name="Charming" Percent="45" />
+		<Trait Name="Elegant" Percent="40" />
+		<Trait Name="Great Figure" Percent="30" />
+		<Trait Name="Sharp-Eyed" Percent="20" />
+		<Trait Name="Sexy Air" Percent="20" />
+		<Trait Name="Long Legs" Percent="15" />
+		<Trait Name="Cool Person" Percent="30" />
+		<Trait Name="Quick Learner" Percent="25" />
+		<Trait Name="Compassionate" Percent="25" />
+		<Trait Name="Fertile" Percent="10" />
+		<Trait Name="Farmers Daughter" Percent="15" />
+	</Girl>
+</Girls>

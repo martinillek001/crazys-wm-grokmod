@@ -1,0 +1,48 @@
+# Editor a generátor dívek
+
+`GirlEditor.html` upravuje a vytváří soubory dívek pro Velvet Crown. Nic se neinstaluje a nic se neposílá na internet.
+
+* `.girlsx` jsou unikátní dívky. Každá je ve hře jen jednou a má pevné hodnoty.
+* `.rgirlsx` jsou generické typy. Hra z typu losuje další a další dívky, každou trochu jinou.
+
+## Jak začít
+
+1. Otevři `GirlEditor.html` v Chrome nebo Edge.
+2. Zmáčkni **Otevřít složku** a vyber složku hry nebo její `Resources/Characters`. Prohlížeč se zeptá, jestli smí soubory měnit.
+3. Vlevo vyber dívku, vpravo ji uprav a zmáčkni **Uložit** (Ctrl+S). Krok vrátíš tlačítkem **Zpět** (Ctrl+Z) a zopakuješ tlačítkem **Znovu** (Ctrl+Y).
+
+Jiné prohlížeče složku otevřít neumí. Tam použij **Otevřít soubory** a hotové si stáhni tlačítkem **Stáhnout změněné**. Stažené soubory pak zkopíruj do hry.
+
+## Zálohy a chyby
+
+* Než editor soubor poprvé přepíše, uloží vedle něj původní verzi, třeba `arena.girlsx.20261230-102151.zaloha`. Chceš-li ji zpátky, smaž nový soubor a záloze odmaž konec názvu od data dál.
+* Mění se jen to, co upravíš. Zbytek souboru zůstane bajt po bajtu stejný, i s poznámkami.
+* **Chyba** uložení zastaví, **varování** a **poznámka** ne. U většiny nálezů je tlačítko, které je opraví nebo ukáže.
+* Všem je aspoň 18 let a vypnout to nejde.
+
+## Nová dívka a generátor
+
+* **Nová dívka** založí prázdnou unikátní dívku nebo typ. Kopii uděláš tlačítkem **Duplikovat**. Z unikátní dívky jde udělat typ a z typu vylosovat unikátní dívku.
+* **Generátor** vytvoří 1 až 50 dívek nebo typů podle zaměření, síly, původu a věku. Co se ti líbí, zamkni a zbytek nech přegenerovat. Stejné semínko a stejné nastavení dají stejný výsledek.
+* Do souboru se nic nezapíše, dokud výsledek nepřidáš a neuložíš.
+* **Zkušební losování** u typu ukáže deset dívek, jaké by z něj mohly ve hře vyjít.
+
+## Kdy se změna ve hře projeví
+
+* Obrázky patří do složky se stejným jménem, jako má dívka nebo typ, vedle souboru. Bez nich hra ukáže výchozí.
+* Unikátní dívky si uložená hra pamatuje. Úpravy se jistě projeví až v nové hře. Nový soubor s novým názvem načte i rozehraná hra, protože si pamatuje názvy souborů, které už četla. Proto soubory s dívkami nepřejmenovávej.
+* Změny typů platí i v rozehrané hře, ale jen pro nově vylosované dívky.
+* Vlastní váha pro každé místo výskytu (formát verze 1) potřebuje hru s opravou z konce prosince 2026. Bez zaškrtnutí vznikne běžný formát, který čte i starší hra.
+
+## Pro toho, kdo mění hru
+
+`GirlEditor.html` se sestavuje z `src/` a z dat hry. Po změně vlastností, předmětů, jmen nebo dívek ho sestav znovu:
+
+```
+python3 build.py            sestaví GirlEditor.html
+python3 build.py --check    jen řekne, jestli je aktuální
+node tests/test_core.js     čtení, zápis, pravidla a generátor
+node tests/test_page.js     průchod v prohlížeči (potřebuje Playwright)
+```
+
+Že vygenerované soubory přečte i hra, hlídá `src/game/GirlEditorTests.cpp`. Jeho vzorky obnoví `node tests/export_samples.js ../../src/game/test_data/girl_editor`.

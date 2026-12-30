@@ -1,4 +1,14 @@
 # After Velvet Crown 1.5 alpha
+## Tools: an editor and generator of girl files
+* **`Docs&Tools/GirlEditor/GirlEditor.html`** opens in Chrome or Edge, needs no installation and no internet. It edits everything the game
+  reads from the files of unique girls (`.girlsx`) and of random girls (`.rgirlsx`), makes new ones, copies, moves, deletes and
+  converts them. It is in Czech, with the English names of the game.
+* It shows what the traits do to each number, rolls ten girls of a random type as the game would, and finds mistakes before the game does.
+  The first save of a file leaves a copy of the old one beside it.
+* **The generator** makes 1 to 50 girls or types at once, by profession, origin, strength and age. Keep what you like and roll the rest
+  again. The same seed gives the same girls.
+* Everyone it makes or saves is at least 18. The game itself is not changed.
+
 ## Girl files and traits: repairs
 ### Repaired
 * **Random girls of the newer file format** (`<Girls Version="1">`) appear where their file says. The game read the `Spawn` weights and
