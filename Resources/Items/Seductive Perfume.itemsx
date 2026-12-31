@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Items>
 <Item Name="Seductive Perfume"
-      Desc="The heady, spicy aromas of this sultry perfume are a perfect companion in any bedroom. Animals can't seem to abide by the odor, however. (A) (+16 Cha, -100 Best, +10 all other sex skills, temporary)"
+      Desc="The heady, spicy aromas of this sultry perfume are a perfect companion in any bedroom. Animals can't seem to abide by the odor, however. (A) (+40 Cha, -100 Best, +10 all other sex skills, temporary)"
       Type="Food"
       Badness="0"
       Special="Temporary"

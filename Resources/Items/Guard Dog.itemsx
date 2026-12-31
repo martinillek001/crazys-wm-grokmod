@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Items>
 <Item Name="Guard Dog"
-      Desc="This large dog has been bred and trained to watch over and protect its owner. It is quite strong and entirely capable of tearing a human being to shreds, but it is unfaillingly loyal and obedient to its charge. (+15 Comb, +5 Best, +5 Happ, +5 Conf, +5 Obed, -20 Fear)"
+      Desc="This large dog has been bred and trained to watch over and protect its owner. It is quite strong and entirely capable of tearing a human being to shreds, but it is unfaillingly loyal and obedient to its charge. (+15 Comb, +5 Best, +5 Happ, +5 Conf, +5 Obed, -10 Fear)"
       Type="Misc"
       Badness="0"
       Special="None"

@@ -1,4 +1,44 @@
 # After Velvet Crown 1.5 alpha
+## The list of items is shorter
+461 items are left of 830. What went: 151 that do not belong into the world of the game (computers, rifles, brands), 90 that did the
+same as another one, 67 whose effect nobody could tell, 39 services that the house offers itself, 17 that did next to nothing, and
+5 that broke the game.
+* **Your old games keep their worth.** 46 of the items that went have become a similar one, also when a woman wears it. For all others
+  the shop pays what it always paid: yours goes to your gold, and the news of the week say how much, hers goes to her own money.
+  `Resources/Data/OldItems.xml` has the list. Girl files that name such an item get the same one.
+* Eight items have a clearer name: Ring of Strength and Minor Ring of Strength (Ring of the Schwarzenegger), Dar-E-Pills,
+  Breast Reduction Pill and Strong Breast Reduction Pill (B and A), Aoshima Beef, Crossgate Burger, Attitude Readjuster.
+* Unpack this version into a folder of its own. In a folder with an older version the old item files stay, and with them the old items.
+* The Aggressive Girl brings a dagger with her instead of an assault rifle. Shepherds find other strays instead of ducks and a shark tooth.
+* The workshops make fewer different things. Smiths earn less than before, farmers and shepherds more, see below.
+
+### Measured
+What the shop asks for the things that come out of one point of work, before and after:
+
+| | skill 60 | skill 100 |
+|---|---|---|
+| Blacksmith | 12.3 → 8.6 | 29.6 → 16.8 |
+| Brewer | 35.1 → 22.9 | 45.5 → 46.2 |
+| Cobbler | 12.5 → 13.0 | 14.3 → 14.6 |
+| Farmer | 23.1 → 31.3 | 28.2 → 38.8 |
+| Gardener | 7.9 → 7.9 | 13.0 → 13.9 |
+| Jeweler | 20.3 → 13.6 | 13.2 → 16.1 |
+| Make items | 34.1 → 30.5 | 30.2 → 15.2 |
+| Shepherd | 25.9 → 38.4 | 31.8 → 45.8 |
+| Tailor | 25.6 → 21.7 | 19.4 → 15.8 |
+
+(60 points of work with a skill of 60, 200 with a skill of 100; farmers and shepherds 100.)
+
+### Repaired
+* A thing in an old save that the game did not know was gone without a word.
+* **The rings of strength** are put on automatically by a woman who is weak. Before, the game looked at her constitution, which they do
+  not change.
+* **Hat of Beauty** takes 10 intelligence, as its card says. It gave 10.
+* **Kite Shield and Scutum** make her Tough. They turned her into a construct.
+* **Incense of Serenity (L)** costs 800. It was cheaper than the middle one.
+* The texts of 24 items named other numbers than they had.
+* The game looked for a "Small pack of Cigarettes", which never existed.
+
 ## The arena and the town: the gangs and the city guard
 The last part of the eighth step of the new arena. All of it are standing orders, so nothing needs a click every week.
 * **Escort fighters**, a new order for your gangs, if you have an arena. They look after your best fighters, one for every five men, the

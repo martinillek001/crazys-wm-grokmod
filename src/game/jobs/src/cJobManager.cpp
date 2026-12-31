@@ -808,13 +808,11 @@ bool cJobManager::security_stops_rape(sGirl& girl, sGang *enemy_gang, int day_ni
                 SGmsg << "him.";
                 int dildo = 0;
                 /* */if (SecGuard->has_item("Compelling Dildo"))    dildo = 1;
-                else if (SecGuard->has_item("Dreidel Dildo"))    dildo = 2;
                 else if (SecGuard->has_item("Double Dildo"))        dildo = 3;
                 if (dildo > 0)
                 {
                     SGmsg << "\n \n" << SecName << " decided to give this customer a taste of his own medicine and shoved her ";
                     /* */if (dildo == 1) SGmsg << "Compelling Dildo";
-                    else if (dildo == 2) SGmsg << "Dreidel Dildo";
                     else if (dildo == 3) SGmsg << "Double Dildo";
                     SGmsg << " up his ass.";
                     g_Game->player().suspicion(g_Dice % 2, "locked-up customers");

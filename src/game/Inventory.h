@@ -32,6 +32,7 @@ namespace tinyxml2 {
 
 class sInventoryItem;
 class ICharacter;
+struct sGoneItems;
 
 /// TODO maybe we should separate Inventory and Equipment
 class Inventory {
@@ -92,7 +93,7 @@ public:
     void unequip_all_of_type(int type, ICharacter& target);
 
     // io
-    void load_from_xml(const tinyxml2::XMLElement& root, ICharacter* character);
+    sGoneItems load_from_xml(const tinyxml2::XMLElement& root, ICharacter* character);
     void save_to_xml(tinyxml2::XMLElement& root);
 private:
     item_map_t m_ItemCounts;

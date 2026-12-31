@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Items>
 <Item Name="Silver Cape"
-      Desc="This elegant cape is lined with threads of enchanted silver. It purifies the ambient arcane energy flowing around its wearer, making it easier to cast spells. (C) (+15 Mag, +15 Int, -5 Agi, -5 Fear, -5 Hate, -5 Comb)"
+      Desc="This elegant cape is lined with threads of enchanted silver. It purifies the ambient arcane energy flowing around its wearer, making it easier to cast spells. (C) (+15 Mag, +15 Int, +5 Agi, +5 Love, -5 Fear, -5 Comb)"
       Type="Armor"
       Badness="0"
       Special="None"

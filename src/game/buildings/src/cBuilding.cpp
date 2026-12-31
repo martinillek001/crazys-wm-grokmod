@@ -985,80 +985,15 @@ void cBuilding::do_daily_items(sGirl& girl)
         girl.combat(1);
         girl.confidence(1);
     }
-    else if (girl.has_item("Ladonna's Dress"))
-    {
-        ss << girlName << " went around wearing Ladonna's Dress today making her look fashonable but hideous.\n \n";
-        girl.pclove(-(g_Dice % 2));
-        girl.refinement(1);
-        girl.dignity(-1);
-    }
-    else if (girl.has_item("Jessica's Dress"))
-    {
-        ss << girlName << " went around wearing Jessica's Dress today making her look extremely sexy.\n \n";
-        girl.libido(g_Dice % 10);
-        girl.beauty(1);
-        girl.strip(1);
-        girl.refinement(-1);
-        girl.dignity(1);
-    }
-    else if (girl.has_item("Minerva's Dress"))
-    {
-        ss << girlName << " went around wearing Minerva's Dress today making her look quite slinky.\n \n";
-        girl.libido(g_Dice % 10);
-        girl.beauty(1);
-        girl.strip(1);
-        girl.refinement(-1);
-        girl.dignity(1);
-    }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-    if (g_Dice.percent(15) && (
-            girl.has_item("Chainmail Bikini") ||
-            girl.has_item("Goron Blessed Swimsuit") ||
-            girl.has_item("Kokiri Blessed Swimsuit") ||
-            girl.has_item("Red Swimsuit") ||
-            girl.has_item("Zora Blessed Swimsuit") ||
-            girl.has_item("White String Bikini") ||
-            girl.has_item("Black String Bikini")))
+    std::vector<const char*> swimwear;
+    for (const char* piece : {"Chainmail Bikini", "Red Swimsuit", "White String Bikini"})
+        if (girl.has_item(piece)) swimwear.push_back(piece);
+    if (g_Dice.percent(15) && !swimwear.empty())
     {
 #if 1
-        std::string wearwhat; std::string wearwhere;
-        while (wearwhat.empty())
-        {
-            switch (g_Dice % 7)
-            {
-            case 0:        if (girl.has_item("Chainmail Bikini"))            wearwhat = "Chainmail Bikini";            break;
-            case 1:        if (girl.has_item("Goron Blessed Swimsuit"))        wearwhat = "Goron Blessed Swimsuit";    break;
-            case 2:        if (girl.has_item("Kokiri Blessed Swimsuit"))    wearwhat = "Kokiri Blessed Swimsuit";    break;
-            case 3:        if (girl.has_item("Red Swimsuit"))                wearwhat = "Red Swimsuit";                break;
-            case 4:        if (girl.has_item("Zora Blessed Swimsuit"))        wearwhat = "Zora Blessed Swimsuit";        break;
-            case 5:        if (girl.has_item("White String Bikini"))        wearwhat = "White String Bikini";        break;
-            default:    if (girl.has_item("Black String Bikini"))        wearwhat = "Black String Bikini";        break;
-            }
-        }
+        const std::string wearwhat = swimwear[g_Dice % int(swimwear.size())];
+        std::string wearwhere;
         while (wearwhere.empty())
         {
             switch (g_Dice % 4)
@@ -1113,16 +1048,6 @@ void cBuilding::do_daily_items(sGirl& girl)
 
     // Robots, Decorations and things that get used without her
 #if 1
-    if (girl.has_item("Android, Assistance") && g_Dice.percent(50))
-    {
-        ss << "Her Assistance Android swept up and took out the trash for her.\n \n";
-        m_Filthiness -= 10;
-    }
-    if (girl.has_item("Claptrap") && g_Dice.percent(10))
-    {
-        ss << "Thanks to Claptrap's sense of humor she is a better mood.\n \n";
-        girl.happiness(5);
-    }
     if (girl.has_item("Pet Spider") && g_Dice.percent(15))
     {
         ss << girlName;
@@ -1571,20 +1496,6 @@ void cBuilding::do_daily_items(sGirl& girl)
         if (g_Dice.percent(10))    girl.constitution(1);    // working out will make her healthier
         if (g_Dice.percent(50))    girl.strength(1);        // working out will make her stronger
     }
-    if (girl.has_item("Television Set"))
-    {
-        if (girl.is_resting())
-        {
-            ss << girl.FullName() << " spent most of her day lounging in front of her Television Set.\n \n";
-            girl.tiredness(-5);
-            if (g_Dice.percent(5))        girl.intelligence(1);
-        }
-        else
-        {
-            ss << "At the end of her long day, " << girlName << " flopped down in front of her Television Set and relaxed.\n \n";
-            girl.tiredness(-3);
-        }
-    }
     if (girl.has_item("Art Easel") && g_Dice.percent(girl.fame() / 10))
     {
 #if 1
@@ -1669,55 +1580,6 @@ void cBuilding::do_daily_items(sGirl& girl)
             ss << "Spent her time off practicing on her Stripper Pole.\n \n";
             girl.strip(2);
             strip = true;
-        }
-    }
-    if (girl.has_item("Android, Combat MK I") && g_Dice.percent(5))
-    {
-        if (girl.is_resting())
-        {
-            ss << "Spent her time off training with her Android, Combat MK I.\n \n";
-            girl.combat(1);
-            combat = true;
-        }
-    }
-    if (girl.has_item("Android, Combat MK II") && g_Dice.percent(10))
-    {
-        if (girl.is_resting())
-        {
-            ss << "Spent her time off training with her Android, Combat MK II.\n \n";
-            girl.combat(2);
-            combat = true;
-        }
-    }
-    if (girl.has_item("Computer") && g_Dice.percent(15) && girl.is_resting())
-    {
-        if (girl.has_active_trait(traits::NYMPHOMANIAC))
-        {
-            if (will_masturbate(girl))
-            {
-                ss << girlName << "'s lust got the better of her while she was on the her Computer looking at porn.\n \n";
-                girl.lust_release_regular();
-                mast = true;
-            }
-            else
-            {
-                ss << "She spent the day on her Computer looking at porn making her become horny.\n \n";
-                make_horny(girl, 15);
-            }
-        }
-        else
-        {
-            ss << "She spent her free time playing on her Computer.\n \n";
-            if (g_Dice.percent(5))        girl.intelligence(1);
-        }
-    }
-
-    if (girl.has_item("Anger Management Tapes") && g_Dice.percent(2))
-    {
-        if (girl.is_resting())
-        {
-            ss << "Spent her time off listen to her Anger Management Tapes.\n \n";
-            girl.spirit(-2);
         }
     }
     if (girl.has_item("Short Sword") && g_Dice.percent(5))

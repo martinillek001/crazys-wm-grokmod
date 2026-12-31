@@ -1047,11 +1047,12 @@ TEST_CASE("jobs that a girl's body makes impossible cannot be assigned") {
 
 TEST_CASE("items cannot change AskPrice") {
     HeadlessGame game;
-    const auto* item = g_Game->inventory_manager().GetItem("Doctor Degree");
-    REQUIRE(item);
-    for(const auto& effect : item->m_Effects) {
-        CHECK_FALSE((effect.m_Affects == sEffect::Stat && effect.m_EffectID == STAT_ASKPRICE));
-    }
+    REQUIRE(g_Game->inventory_manager().GetRandomItem());
+    CHECK_FALSE(g_Game->inventory_manager().GetRandomItem([](const sInventoryItem& item) {
+        return std::any_of(item.m_Effects.begin(), item.m_Effects.end(), [](const auto& effect) {
+            return effect.m_Affects == sEffect::Stat && effect.m_EffectID == STAT_ASKPRICE;
+        });
+    }));
 }
 
 TEST_CASE("refinement matters for rich clients and elegant jobs") {

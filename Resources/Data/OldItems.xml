@@ -1,0 +1,382 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Items that are not in the game any more. An old save or girl file may still have them:
+     Becomes: the item that is there instead. Price: what it cost; the owner gets what the shop paid for it. -->
+<OldItems>
+    <Item Name="150 Piece Drum Kit" Price="15000"/>
+    <Item Name="A Bunch of Baby Ducks" Price="440"/>
+    <Item Name="Adamantine arm fetter" Price="20000"/>
+    <Item Name="Adamantine leg fetter" Price="20000"/>
+    <Item Name="Amazing Boob Job" Price="2750"/>
+    <Item Name="Amulet of Incest" Price="1700"/>
+    <Item Name="Amulet of Pinocchio" Becomes="Amulet of Fleshy Softness"/>
+    <Item Name="Amy's Hammer" Price="9100"/>
+    <Item Name="Android, Assistance" Price="9990"/>
+    <Item Name="Android, Combat MK I" Price="10990"/>
+    <Item Name="Android, Combat MK II" Price="14990"/>
+    <Item Name="Android, Sex MK I" Price="9990"/>
+    <Item Name="Android, Sex MK II" Price="9990"/>
+    <Item Name="Android, Sex MK III" Price="12990"/>
+    <Item Name="Angelic Breast Milk (g)" Price="5000"/>
+    <Item Name="Angelic Breast Milk (pt)" Price="1000"/>
+    <Item Name="Angelic Breast Milk (qt)" Price="2000"/>
+    <Item Name="Anger Management Tapes" Price="4995"/>
+    <Item Name="Aoshima BEEF!!" Becomes="Aoshima Beef"/>
+    <Item Name="Armor of the Lost" Price="10000"/>
+    <Item Name="Asexual Armlet" Price="1800"/>
+    <Item Name="Assault Rifle" Price="1200"/>
+    <Item Name="Atlas Combat Rifle" Price="11000"/>
+    <Item Name="Attitude Reajustor" Becomes="Attitude Readjuster"/>
+    <Item Name="Aya's Pistol" Price="11000"/>
+    <Item Name="Back Alley Tattoo Session" Price="75"/>
+    <Item Name="Bad Nurse Costume" Becomes="Sexy Nurse Costume"/>
+    <Item Name="Bag of Magic Dry Water" Price="1000"/>
+    <Item Name="Bag of Magic S.F." Price="1000"/>
+    <Item Name="Bayonetta's Heels" Price="9750"/>
+    <Item Name="Beanie Baby" Price="20"/>
+    <Item Name="Big Cash Money Wad!" Price="10000"/>
+    <Item Name="Big Goron's Sword" Price="4000"/>
+    <Item Name="Bimbo Brain Surgery" Price="2200"/>
+    <Item Name="Bio-Protean Shield" Price="25000"/>
+    <Item Name="Black Knight Uniform Coat" Price="1500"/>
+    <Item Name="Black Stole" Becomes="White Stole"/>
+    <Item Name="Black String Bikini" Becomes="White String Bikini"/>
+    <Item Name="Blessing of Life" Price="3500"/>
+    <Item Name="Blonde Ring" Price="2800"/>
+    <Item Name="Bloomers" Price="375"/>
+    <Item Name="Blue Bunny Egg" Price="250"/>
+    <Item Name="Bolt-action Rifle" Price="600"/>
+    <Item Name="Bonding Session" Price="3000"/>
+    <Item Name="Boob Job" Price="750"/>
+    <Item Name="Boob reduction A" Price="750"/>
+    <Item Name="Boob reduction B" Price="750"/>
+    <Item Name="Bowl of Nails" Price="350"/>
+    <Item Name="Box of Sugar Cookies" Becomes="Box of Cookies"/>
+    <Item Name="Bracelet of Refreshing Desire" Price="2500"/>
+    <Item Name="Bracer of Danny Phantom" Price="17550"/>
+    <Item Name="Bracer of the Phantom" Price="8550"/>
+    <Item Name="Brain Surgery" Price="2200"/>
+    <Item Name="BrainMax" Price="1300"/>
+    <Item Name="Breast Milk (g)" Price="400"/>
+    <Item Name="Breast Milk (pt)" Price="100"/>
+    <Item Name="Breast Milk (qt)" Price="200"/>
+    <Item Name="Breast Reduction Pill A" Becomes="Strong Breast Reduction Pill"/>
+    <Item Name="Breast Reduction Pill B" Becomes="Breast Reduction Pill"/>
+    <Item Name="C.G. Bacon Cheese Burger" Becomes="Crossgate Burger"/>
+    <Item Name="C.G. Burger" Becomes="Crossgate Burger"/>
+    <Item Name="C.G. Cheese Burger" Becomes="Crossgate Burger"/>
+    <Item Name="Carton of Cigarettes" Becomes="Pack of Cigarettes"/>
+    <Item Name="Cat Maid Headband" Becomes="Cat Ears Headband"/>
+    <Item Name="Cat-Girl Milk (g)" Price="2000"/>
+    <Item Name="Cat-Girl Milk (pt)" Price="400"/>
+    <Item Name="Cat-Girl Milk (qt)" Price="800"/>
+    <Item Name="Cattleya's Apron" Price="9800"/>
+    <Item Name="Certificate of Royalty (P)" Price="2300"/>
+    <Item Name="Chain Leash" Becomes="Leash"/>
+    <Item Name="Chaos Knife" Price="10"/>
+    <Item Name="Chii's Ears" Price="14500"/>
+    <Item Name="Clambake for Dummies" Price="5000"/>
+    <Item Name="Clambake for Dummies V2" Price="5000"/>
+    <Item Name="Claptrap" Price="2900"/>
+    <Item Name="Cloche Hat" Price="100"/>
+    <Item Name="Computer" Price="899"/>
+    <Item Name="Cool Ice Cream" Price="750"/>
+    <Item Name="Corrupted Rifle" Price="6660"/>
+    <Item Name="Cotton Panties" Becomes="Plain Underwear"/>
+    <Item Name="Cow Ears Headband" Price="150"/>
+    <Item Name="Cow Tail Plug" Becomes="Cat Tail Plug"/>
+    <Item Name="Cow-Print Glove" Price="300"/>
+    <Item Name="Cow-Print Lingerie" Price="750"/>
+    <Item Name="Cowbell Collar" Price="150"/>
+    <Item Name="Cowbell Nipple Rings of Lactation" Becomes="Nipple Rings of Lactation"/>
+    <Item Name="Crossgate Egg Nog" Price="750"/>
+    <Item Name="Cutoff Shorts" Price="4800"/>
+    <Item Name="Cybernetic Arm" Price="1700"/>
+    <Item Name="Cybernetic Eyes" Price="1200"/>
+    <Item Name="Cybernetic Leg" Price="1700"/>
+    <Item Name="Daddy's Girl Necklace" Price="1050"/>
+    <Item Name="Dar-E-Pills (Blue)" Becomes="Dar-E-Pills"/>
+    <Item Name="Dar-E-Pills (Green)" Becomes="Dar-E-Pills"/>
+    <Item Name="Dar-E-Pills (Orange)" Becomes="Dar-E-Pills"/>
+    <Item Name="Dar-E-Pills (Red)" Becomes="Dar-E-Pills"/>
+    <Item Name="Dar-E-Pills (Yellow)" Becomes="Dar-E-Pills"/>
+    <Item Name="Death Mullet" Price="1750"/>
+    <Item Name="Death Note" Price="23000"/>
+    <Item Name="Death Sandwich" Price="666"/>
+    <Item Name="Death Shorts" Price="2250"/>
+    <Item Name="Deathtrap" Price="9300"/>
+    <Item Name="Demonic Power Armor" Price="6660"/>
+    <Item Name="Derringer" Price="199"/>
+    <Item Name="Digistruct Module MK I" Price="1100"/>
+    <Item Name="Digistruct Module MK II" Price="2200"/>
+    <Item Name="Digistruct Module MK III" Price="22200"/>
+    <Item Name="Dixie's Chaps" Price="12300"/>
+    <Item Name="DIY insemination kit" Price="250"/>
+    <Item Name="Do Me a Solid" Price="290"/>
+    <Item Name="Doctor Degree" Price="4500"/>
+    <Item Name="Doctor's Quick Order" Price="1190"/>
+    <Item Name="Double Glazed Donut" Price="190"/>
+    <Item Name="Dreidel Dildo" Becomes="Studded Dildo"/>
+    <Item Name="E Tech Mod" Price="11000"/>
+    <Item Name="Eggscellent Challenge" Price="990"/>
+    <Item Name="Eggscellent Hat" Price="9990"/>
+    <Item Name="Enchanted Tramp Stamp" Price="3850"/>
+    <Item Name="Engraved Revolver" Price="3300"/>
+    <Item Name="Epic Bracer of Babeosity" Becomes="Epic Bracer of Seduction"/>
+    <Item Name="Epic Necklace of Babeosity" Becomes="Epic Bracer of Seduction"/>
+    <Item Name="Eridium Artifact (Ad)" Price="10000"/>
+    <Item Name="Eridium Artifact (Ag)" Price="10000"/>
+    <Item Name="Eridium Artifact (As)" Price="10000"/>
+    <Item Name="Eridium Artifact (Co)" Price="10000"/>
+    <Item Name="Eridium Artifact (Ma)" Price="10000"/>
+    <Item Name="Eridium Artifact (Mn)" Price="10000"/>
+    <Item Name="Eridium Artifact (Ps)" Price="10000"/>
+    <Item Name="Eridium Artifact (Sg)" Price="10000"/>
+    <Item Name="Eridium Artifact (SM)" Price="10000"/>
+    <Item Name="Eridium Artifact (St)" Price="10000"/>
+    <Item Name="Eridium Artifact (To)" Price="10000"/>
+    <Item Name="Eridium Jewelry" Price="12000"/>
+    <Item Name="Execute" Price="1000"/>
+    <Item Name="Exocore (Beast)" Price="1599"/>
+    <Item Name="Exocore (Evil Maid)" Price="1599"/>
+    <Item Name="Exocore (Legend Fighter)" Price="7000"/>
+    <Item Name="Extensive Psychologist Sessions" Price="15000"/>
+    <Item Name="Fancy Glasses" Becomes="Elegant Glasses"/>
+    <Item Name="Fancy TV Interview" Price="3800"/>
+    <Item Name="Finn's Sword" Price="14500"/>
+    <Item Name="FlipFlops" Price="5"/>
+    <Item Name="Forced Sexual Reorientation (Bisexual)" Price="2000"/>
+    <Item Name="Forced Sexual Reorientation (Lesbian)" Price="2000"/>
+    <Item Name="Forced Sexual Reorientation (Straight)" Price="2000"/>
+    <Item Name="Fragment of the Other Side" Price="6000"/>
+    <Item Name="Free Samples" Price="400"/>
+    <Item Name="Frilled Cotton Panties" Becomes="Plain Underwear"/>
+    <Item Name="Fruitcake" Becomes="Turducken"/>
+    <Item Name="Fuck Blossom" Price="950"/>
+    <Item Name="Fujiko's Catsuit" Price="13400"/>
+    <Item Name="Fuzzy Dice" Price="99999"/>
+    <Item Name="Gantz Suit" Price="5250"/>
+    <Item Name="Gene Therapy" Becomes="Humanity Elixir"/>
+    <Item Name="Glasses of Singular Brilliance" Price="2000"/>
+    <Item Name="Golden Cookie" Price="10000"/>
+    <Item Name="Good Fortune" Becomes="Leprechaun Biscuit"/>
+    <Item Name="Goron Blessed Swimsuit" Price="3500"/>
+    <Item Name="Green Lantern Ring" Price="12700"/>
+    <Item Name="Grilled Cheese Deluxe" Price="95"/>
+    <Item Name="Guardian Stand" Price="5550"/>
+    <Item Name="Hamstring" Price="1200"/>
+    <Item Name="Harley's Costume" Price="11000"/>
+    <Item Name="Hearts and Hooves Potion" Becomes="Love Potion"/>
+    <Item Name="Heelless Heels" Price="1500"/>
+    <Item Name="Helmet of the Lost" Price="10000"/>
+    <Item Name="Hermione's Wand" Price="19000"/>
+    <Item Name="Holy Water (D)" Price="5000"/>
+    <Item Name="Holy Water (M)" Price="500"/>
+    <Item Name="Holy Water (T)" Becomes="Holy Water (S)"/>
+    <Item Name="Homemade Sybian DeLuxe" Price="1100"/>
+    <Item Name="Hot Stilettos" Price="100"/>
+    <Item Name="Hour Man's Medicine" Price="9000"/>
+    <Item Name="House Rules" Price="4150"/>
+    <Item Name="Hybrid Injection" Price="3600"/>
+    <Item Name="Iron Man's Armor" Price="12000"/>
+    <Item Name="Isadora's Eyepatch" Becomes="Eye patch"/>
+    <Item Name="Jeepers Peepers X Infinity" Price="8888"/>
+    <Item Name="Jessica's Dress" Price="14000"/>
+    <Item Name="Jetpack" Price="15000"/>
+    <Item Name="Jungle Camo Leotard" Price="400"/>
+    <Item Name="Kasumi's Stockings" Price="15400"/>
+    <Item Name="Kokiri Blessed Swimsuit" Price="3500"/>
+    <Item Name="Ladonna's Dress" Price="6650"/>
+    <Item Name="Large Anal Beads" Becomes="Anal Beads"/>
+    <Item Name="Laser Rifle" Price="2900"/>
+    <Item Name="Leather Cap" Price="30"/>
+    <Item Name="Leopard Lingerie" Price="1000"/>
+    <Item Name="Leopard Platform Heels" Price="250"/>
+    <Item Name="Lesser Bracer of the Phantom" Price="2550"/>
+    <Item Name="Living Panties" Price="1200"/>
+    <Item Name="Lobotomy" Price="5000"/>
+    <Item Name="Lobster Dinner" Price="1100"/>
+    <Item Name="Lois's Thong" Price="19000"/>
+    <Item Name="Long Latex Glove" Price="350"/>
+    <Item Name="Lover's Last Bloom" Price="12000"/>
+    <Item Name="Lower Body Surgery" Price="1800"/>
+    <Item Name="Lumps of Coal" Price="350"/>
+    <Item Name="Magic Carton of Cigarettes" Becomes="Pack of Cigarettes"/>
+    <Item Name="Magic Christmas Present" Price="12000"/>
+    <Item Name="Magic Clit Hood Piercing" Becomes="Magic Clit Piercing"/>
+    <Item Name="Magic Ear-Series Piercings" Price="700"/>
+    <Item Name="Magic Facial Piercings" Price="800"/>
+    <Item Name="Magic Labia Piercings" Price="1400"/>
+    <Item Name="Magic Pack of Cigarettes" Becomes="Pack of Cigarettes"/>
+    <Item Name="Magical Girl Staff" Price="2800"/>
+    <Item Name="Magical Girl Wand" Price="300"/>
+    <Item Name="Mana's Manacles" Price="17500"/>
+    <Item Name="Maximum Glove" Price="2400"/>
+    <Item Name="MDMA" Price="3500"/>
+    <Item Name="Mecha Bunny Egg" Price="250"/>
+    <Item Name="Mechanic's Degree" Price="3500"/>
+    <Item Name="Mega Buster" Price="7500"/>
+    <Item Name="Miko Sleeves" Price="250"/>
+    <Item Name="Milk (g)" Price="30"/>
+    <Item Name="Milk (pt)" Price="10"/>
+    <Item Name="Milk (qt)" Price="20"/>
+    <Item Name="Minerva's Dress" Price="10"/>
+    <Item Name="Minor Ring of the Schwarzenegger" Becomes="Minor Ring of Strength"/>
+    <Item Name="Mississippi Queen (Ch)" Price="1850"/>
+    <Item Name="Mississippi Queen (De)" Price="1850"/>
+    <Item Name="Mississippi Queen (FF)" Price="1850"/>
+    <Item Name="Mississippi Queen (Fg)" Price="1850"/>
+    <Item Name="Mississippi Queen (Fl)" Price="1850"/>
+    <Item Name="Mississippi Queen (IW)" Price="1850"/>
+    <Item Name="Mississippi Queen (MF)" Price="1850"/>
+    <Item Name="Mississippi Queen (Mk)" Price="1850"/>
+    <Item Name="Mississippi Queen (Ml)" Price="1850"/>
+    <Item Name="Mississippi Queen (Op)" Price="1850"/>
+    <Item Name="Mississippi Queen (Ps)" Price="1850"/>
+    <Item Name="Mississippi Queen (Rt)" Price="1850"/>
+    <Item Name="Mississippi Queen (St)" Price="1850"/>
+    <Item Name="Mississippi Queen (To)" Price="1850"/>
+    <Item Name="Mississippi Queen (Tw)" Price="1850"/>
+    <Item Name="Mother Emerald" Price="23000"/>
+    <Item Name="Mother Emerald Fragment" Price="13000"/>
+    <Item Name="Moxxi Makeover" Price="2800"/>
+    <Item Name="Moxxi's Corset" Price="18000"/>
+    <Item Name="Mystic Anal Beads" Becomes="Anal Beads"/>
+    <Item Name="Mystique's Boots" Price="8500"/>
+    <Item Name="Nami's Quarterstaff" Price="11500"/>
+    <Item Name="Nightmare Fuel" Price="250"/>
+    <Item Name="Nightmare Fuel X" Price="650"/>
+    <Item Name="Nightmare Fuel XY" Price="950"/>
+    <Item Name="Nightmare Fuel XYZ" Price="1900"/>
+    <Item Name="Nipple Barbells" Becomes="Nipple Rings"/>
+    <Item Name="Nipple Rings of Puffiness" Becomes="Nipple Rings of Perkiness"/>
+    <Item Name="NO MORE SLEEP! Brand Sleeping Pills" Price="1250"/>
+    <Item Name="Oil of Lesser Breast Growth" Price="400"/>
+    <Item Name="Onimurasa Armor" Price="5550"/>
+    <Item Name="Oracle's Wheelchair" Price="16500"/>
+    <Item Name="Orientation Dissortering Orb (D)" Price="2500"/>
+    <Item Name="Orientation Dissortering Orb (P)" Price="2500"/>
+    <Item Name="Orientation Dissortering Orb (W)" Price="2500"/>
+    <Item Name="Orihime's Hairclip" Price="9200"/>
+    <Item Name="Pacifist's Armlet" Price="300"/>
+    <Item Name="Panda Fur Stole" Becomes="Fur Stole"/>
+    <Item Name="Park Journal" Price="7110"/>
+    <Item Name="Pillbox Hat" Price="100"/>
+    <Item Name="Pills of Regression" Price="1600"/>
+    <Item Name="Pink Bangle" Price="60"/>
+    <Item Name="Pink Stole" Becomes="White Stole"/>
+    <Item Name="Pitch Black Underwear" Price="8000"/>
+    <Item Name="Pizza Cake" Price="500"/>
+    <Item Name="Planet Chaser Starlight Excellent" Price="2900"/>
+    <Item Name="Plastic Surgery" Price="1600"/>
+    <Item Name="Platform Heels" Becomes="Six Inch Heels"/>
+    <Item Name="Playco Armboy" Price="100"/>
+    <Item Name="Plugsuit" Price="1750"/>
+    <Item Name="Plugsuit X" Price="2750"/>
+    <Item Name="Ponytail Plug" Becomes="Cat Tail Plug"/>
+    <Item Name="Pot Helmet" Price="60"/>
+    <Item Name="Potion of Broken Ascendance" Price="10000"/>
+    <Item Name="Power Armor" Price="6000"/>
+    <Item Name="Power Girl's Costume" Price="13000"/>
+    <Item Name="Power Limiter" Price="1450"/>
+    <Item Name="Premium Hot Dogs" Price="170"/>
+    <Item Name="Promotional Ice Sculpture" Price="800"/>
+    <Item Name="Psychologist Session (Aggresive)" Price="5000"/>
+    <Item Name="Psychologist Session (Broken Will)" Price="5000"/>
+    <Item Name="Psychologist Session (Shy)" Price="5000"/>
+    <Item Name="Psychologist Session (Tsundere)" Price="5000"/>
+    <Item Name="Psychologist Session (Yandere)" Price="5000"/>
+    <Item Name="Public Show" Price="400"/>
+    <Item Name="Pudding's Teddy" Price="20000"/>
+    <Item Name="Puppy Training" Price="2500"/>
+    <Item Name="Quistis's Whip" Price="12000"/>
+    <Item Name="Radicola" Price="29"/>
+    <Item Name="Rangiku's Sword" Price="11800"/>
+    <Item Name="Raven's Cloak" Price="12700"/>
+    <Item Name="Raw Eridium" Price="15000"/>
+    <Item Name="Rejuvenation Chamber" Price="10440"/>
+    <Item Name="Replica Sword" Price="200"/>
+    <Item Name="Reputable Plastic Surgery" Price="6500"/>
+    <Item Name="Revolver" Price="320"/>
+    <Item Name="RigJuice" Price="190"/>
+    <Item Name="Ring of Breast Reduction" Becomes="Strong Breast Reduction Pill"/>
+    <Item Name="Ring of Limited Freedom (Jade)" Price="1200"/>
+    <Item Name="Ring of Limited Freedom (Onyx)" Price="1400"/>
+    <Item Name="Ring of Limited Freedom (Ruby)" Price="800"/>
+    <Item Name="Ring of Reliance" Price="650"/>
+    <Item Name="Ring of the Schwarzenegger" Becomes="Ring of Strength"/>
+    <Item Name="Ritual of Domination" Price="3000"/>
+    <Item Name="Rose of Enchantment" Price="250"/>
+    <Item Name="Royal Blue Scarab" Price="5000"/>
+    <Item Name="Rune of Sexual Obsession" Price="12000"/>
+    <Item Name="Safe by Marcus" Price="390"/>
+    <Item Name="Scandalous Pictures" Price="920"/>
+    <Item Name="Scarrification" Price="695"/>
+    <Item Name="Scroll of the Hadoken" Price="15000"/>
+    <Item Name="Scroll of the Raging Demon" Price="20000"/>
+    <Item Name="Sexologist Session (Bisexual)" Price="5000"/>
+    <Item Name="Sexologist Session (Lesbian)" Price="5000"/>
+    <Item Name="Sexologist Session (Straight)" Price="5000"/>
+    <Item Name="Sexy X-Mas Lingerie" Price="5000"/>
+    <Item Name="Shackles of the Mundane" Price="600"/>
+    <Item Name="Shield of the Lost" Price="10000"/>
+    <Item Name="Shroud Cola" Price="100"/>
+    <Item Name="Silk Lingerie" Becomes="Lace Lingerie"/>
+    <Item Name="Sill's Rags" Price="17000"/>
+    <Item Name="SnS Combat Rifle" Price="11000"/>
+    <Item Name="Sombrero" Price="100"/>
+    <Item Name="Soul Ball" Price="49990"/>
+    <Item Name="Spice of Momentary Arousal" Becomes="Sinspice"/>
+    <Item Name="Spiked Nipple Barbells" Becomes="Nipple Rings"/>
+    <Item Name="Staff of Palutena" Price="5750"/>
+    <Item Name="Staff of Sammy" Price="6800"/>
+    <Item Name="Starfire's Miniskirt" Price="9500"/>
+    <Item Name="Stasis chamber" Price="4440"/>
+    <Item Name="Stick Hockey Game" Price="4900"/>
+    <Item Name="Stim pack" Price="750"/>
+    <Item Name="Stoneskin Elixir" Price="8000"/>
+    <Item Name="Stop Smoking Now Patch" Becomes="Stop Smoking Patch"/>
+    <Item Name="Storm Vine" Price="4000"/>
+    <Item Name="Striped Socks" Price="1250"/>
+    <Item Name="Stripper Boots" Becomes="Stripper Shoes"/>
+    <Item Name="Submachine Gun" Price="1900"/>
+    <Item Name="Super Fertilizer XP 8 Omega Plus !!!!" Price="9001"/>
+    <Item Name="Super Stim pack" Price="1999"/>
+    <Item Name="Teddy Doll" Price="1100"/>
+    <Item Name="Television Set" Price="699"/>
+    <Item Name="The D" Price="990"/>
+    <Item Name="The Joker's Face Paint" Price="6500"/>
+    <Item Name="The Power" Price="19000"/>
+    <Item Name="The Russian" Price="1490"/>
+    <Item Name="Thigh-High Latex Boots" Becomes="Thigh High Boots"/>
+    <Item Name="Tiger Shark Tooth" Price="10"/>
+    <Item Name="Time Turner" Price="22000"/>
+    <Item Name="Titanium handcuffs" Price="20000"/>
+    <Item Name="Top TV Interview" Price="4100"/>
+    <Item Name="Tramp Stamp" Price="850"/>
+    <Item Name="True Rattle of Entropy" Price="15000"/>
+    <Item Name="Tsundere - Yandere Treatment" Price="2000"/>
+    <Item Name="Tsundere Treatment" Price="1500"/>
+    <Item Name="TV Interview" Price="800"/>
+    <Item Name="Ulala's Microphone" Price="8400"/>
+    <Item Name="Undead One Piece" Price="3500"/>
+    <Item Name="Underground Plastic Surgery" Price="400"/>
+    <Item Name="Underwear of Endowment" Price="2500"/>
+    <Item Name="Velma's Glasses" Price="7500"/>
+    <Item Name="Vilethorn" Price="550"/>
+    <Item Name="Weekly Social Therapy Session" Price="8000"/>
+    <Item Name="Whipping Session" Price="250"/>
+    <Item Name="White Fedora" Price="100"/>
+    <Item Name="Whole Wheat Donut" Price="15"/>
+    <Item Name="Whore's Horror" Price="5000"/>
+    <Item Name="Workout Video" Price="890"/>
+    <Item Name="XJ-9's Power Supply" Price="21000"/>
+    <Item Name="Yandere Treatment" Price="1500"/>
+    <Item Name="Yoruichi's Bandages" Price="18500"/>
+    <Item Name="Yummi Gummi Lingere" Price="1000"/>
+    <Item Name="Yummy Cookie Bra" Price="10"/>
+    <Item Name="Zatanna's Fishnets" Price="12500"/>
+    <Item Name="Zone Gauntlets of Mana Zu" Price="6000"/>
+    <Item Name="Zone-Tan News" Price="550"/>
+    <Item Name="Zone-Tan News - Special Report" Price="550"/>
+    <Item Name="Zora Blessed Swimsuit" Price="3500"/>
+</OldItems>

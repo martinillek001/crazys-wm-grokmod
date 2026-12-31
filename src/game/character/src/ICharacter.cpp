@@ -256,7 +256,7 @@ void ICharacter::LoadXML(const tinyxml2::XMLElement& elRoot)
 
     auto inv = elRoot.FirstChildElement("Inventory");
     if(inv)
-        m_Inventory->load_from_xml(*inv, this);
+        m_Gone = m_Inventory->load_from_xml(*inv, this);
 
     // ensure consistent skill caps. Practice at work takes the main skill of a job above the level cap, up to 90 (and
     // the skill-cap modifiers of her traits, see practice::limit), so that much is kept.

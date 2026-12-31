@@ -340,7 +340,7 @@ TEST_CASE("equipping and unequipping items") {
     }
 
     SUBCASE("misc items cannot be equipped") {
-        auto misc = g_Game->inventory_manager().GetItem("150 Piece Drum Kit");
+        auto misc = g_Game->inventory_manager().GetItem("Art Easel");
         REQUIRE(misc != nullptr);
         REQUIRE(misc->m_Type == sInventoryItem::Misc);
         girl->add_item(misc);

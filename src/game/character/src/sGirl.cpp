@@ -33,6 +33,7 @@ extern cRng g_Dice;
 
 
 namespace settings {
+    extern const char* MONEY_SELL_ITEM;
     extern const char* PREG_CONTRA_FAIL;
     extern const char* USER_KEEP_TIPS_SLAVE;
     extern const char* USER_KEEP_TIPS_FREE;
@@ -469,6 +470,8 @@ bool sGirl::LoadGirlXML(const tinyxml2::XMLElement* pGirl)
 
     // load money
     pGirl->QueryIntAttribute("Money", &m_Money);
+    // for things of hers that are not in the game any more
+    m_Money += int(m_Gone.price * g_Game->settings().get_percent(settings::MONEY_SELL_ITEM).as_ratio());
 
     // load working day counter
     pGirl->QueryIntAttribute("TreatmentProgress", &m_TreatmentProgress.Progress);
